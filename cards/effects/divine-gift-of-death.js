@@ -87,8 +87,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
     if (getDeadHeroes(gs).length < 2) return false;
-    const ps = gs.players[pi];
-    return supportMagicLevelOfHero(engine, ps, heroIdx) >= 2;
+    return supportMagicLevelOfHero(engine, gs.players[engine.heldSeiteFuer(pi, heroIdx)], heroIdx) >= 2;   // Zonen des Wirkers auf seiner Brettseite (geliehener Held)
   },
 
   /**

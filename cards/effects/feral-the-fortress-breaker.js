@@ -119,10 +119,11 @@ module.exports = {
       });
     }
     await engine._delay(ZERPLATZEN_MS);
-    const removed = await engine.removeAllAreas(-2, CARD_NAME);
+    const negiertVor = engine.zerstoerungenNegiert;
+    const removed = await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
     await engine._delay(NACH_WELLE_MS);   // die Welle läuft aus
     engine.log('feral_area_sweep', { player: gs.players[pi]?.username, removed });
     engine.sync();
-    return removed > 0;
+    return removed > 0 || engine.zerstoerungenNegiert > negiertVor;   // negiert (Enhanced Guard Dog) ist trotzdem benutzt
   },
 };

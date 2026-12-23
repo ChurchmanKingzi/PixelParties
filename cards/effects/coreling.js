@@ -48,6 +48,7 @@ const { PHASES } = require('./_hooks');
 const CARD_NAME = 'Coreling';
 const BASE_LEVEL = 3;
 const SPIRIT = 'Spirit of the Ultimate Gun';
+const HASTE_SPIRIT = 'spirit';   // Wert von `counters._hasHaste`, wenn die Marke vom Spirit kommt (andere Karten setzen true)
 const DAMAGE = 50;
 const DAMAGE_MIT_AREA = 150;
 const BOLTS = 3;
@@ -115,10 +116,11 @@ function hasteAbgleichen(engine, inst, ausserId = null) {
   // `ausserId`: der Spirit, der GERADE geht (W16d, C01-09) - zur Hook-Zeit steht seine Instanz noch als 'support'.
   if (kontrolliertSpirit(engine, pi, ausserId)) {
     if (!inst.counters) inst.counters = {};
-    inst.counters._hasHaste = 1;
-  } else if (inst.counters?._hasHaste && inst.turnPlayed === engine.gs.turn) {
+    if (!inst.counters._hasHaste) inst.counters._hasHaste = HASTE_SPIRIT;
+  } else if (inst.counters?._hasHaste === HASTE_SPIRIT && inst.turnPlayed === engine.gs.turn) {
     // Nur zuruecknehmen, solange die Starre ueberhaupt noch griffe —
-    // ein spaeter verlorener Spirit soll keine alte Kreatur laehmen.
+    // ein spaeter verlorener Spirit soll keine alte Kreatur laehmen. Und nur die EIGENE Marke: „may activate its active effect this turn“
+    // von Divine Gift of the Deepsea, Garius & Co. gehoert nicht dem Spirit.
     delete inst.counters._hasHaste;
   }
 }

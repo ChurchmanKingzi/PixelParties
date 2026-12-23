@@ -73,7 +73,6 @@
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
 const { hasCardType } = require('./_hooks');
-const { loadCardEffect } = require('./_loader');
 
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 const CARD_NAME = 'Mean Cute Cat';
@@ -101,15 +100,11 @@ function einsatzBuchen(inst, gs, delta) {
 // ─── ZIELE ───────────────────────────────────
 
 /** Gehoert dieser Schaden zu etwas, das nicht umgeleitet werden darf (Acid Vial & Co.)? */
-function nichtUmleitbar(source, extra) {
+function nichtUmleitbar(engine, source, extra) {
   if (extra) return true;
   if (!source) return false;
   if (source[REDIRECT_MARK]) return true;      // eigene Umleitung: nie zweimal
-  if (source.cannotBeRedirected) return true;
-  if (source.name) {
-    try { if (loadCardEffect(source.name)?.cannotBeRedirected) return true; } catch { /* unbekannte Quelle: normal */ }
-  }
-  return false;
+  return engine.schadenNichtUmleitbar(source);
 }
 
 /** Offene Kreaturen mit Level >= 3, die `pi` kontrolliert (ohne `ausser`, lebend, nicht gerade im Sterben). */
@@ -376,7 +371,7 @@ module.exports = {
         if (e.inst.zone !== 'support' || e.inst._deathResolved) continue;
         if ((e.inst.controller ?? e.inst.owner) !== pi) continue;            // „a target you control"
         if (!(e.amount > 0)) continue;
-        if (nichtUmleitbar(e.source, e[REDIRECT_MARK] || e.cannotBeRedirected)) continue;
+        if (nichtUmleitbar(engine, e.source, e[REDIRECT_MARK] || e.cannotBeRedirected)) continue;
         if (!((e.inst.counters?.currentHp ?? 0) > 0)) continue;
 
         const betrag = e.amount;
@@ -416,7 +411,7 @@ async function umleitungHeld(ctx, istTrue) {
   if (!(betrag > 0)) return;
   const seite = engine._findHeroOwner(hero);
   if (seite < 0 || engine.heroSideOf(seite, hero) !== pi) return;            // „a target you control"
-  if (nichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;
+  if (nichtUmleitbar(engine, ctx.source, ctx.cannotBeRedirected)) return;
   if (einsaetzeUebrig(cat, gs) <= 0) return;
 
   const ziel = await angebot(engine, pi, cat, {

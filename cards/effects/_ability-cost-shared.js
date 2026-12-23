@@ -182,6 +182,7 @@ async function sendCardsLoopKern(engine, pi, heroIdx, opts) {
     const ziel = ziele.find(z => z.id === gewaehlt[0]);
     if (!ziel?._send) continue;
     let weg = false;
+    const negiertVor = engine.zerstoerungenNegiert;
     if (ziel._send.kind === 'ability') {
       // v1335: `opts.sourceOwner` — wenn ein FREMDER Effekt den Spieler zum
       // Ablegen zwingt (Memory Wipe), ist der Verursacher dessen Besitzer.
@@ -197,6 +198,7 @@ async function sendCardsLoopKern(engine, pi, heroIdx, opts) {
       if (weg && ziel._send.kind === 'ability') abilitiesSent--; else if (weg) equipsSent--;
       break;
     }
+    if (engine.zerstoerungenNegiert > negiertVor) break;   // Enhanced Guard Dog hat den Effekt negiert: nicht noch einmal fragen
     if (!weg) continue;
     sent++;
     if (typeof opts.onSent === 'function') opts.onSent(ziel);

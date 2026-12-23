@@ -53,6 +53,7 @@ function hatEthan(engine, pi) {
 
 /** Freie Support-Zonen, in die `pi` beschwoeren darf. */
 function freieZonen(engine, pi) {
+  if (engine.gs.players[pi]?.summonLocked || engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // Beschwörungssperre: kein Angebot
   return engine.getFreeSupportZones(pi, { nachKontrolle: true, livingHeroesOnly: true })
     .filter(z => darfUeberHeld(engine, pi, z.owner, z.heroIdx));
 }
@@ -70,7 +71,7 @@ function darfUeberHeld(engine, pi, feld, hi) {
   const hero = engine.gs.players[feld]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return false;
   const st = hero.statuses || {};
-  if (st.frozen || st.stunned || st.webbed || st.bound) return false;   // W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
+  if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;   // Berserk: „cannot … summon Creatures". W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
   return engine.heroMeetsLevelReq(feld, hi, engine._getCardDB()[CARD_NAME], { levelSourcePi: pi });
 }
 

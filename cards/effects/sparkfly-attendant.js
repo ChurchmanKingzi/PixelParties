@@ -43,6 +43,7 @@ module.exports = {
         && ctx.fromZone === 'support' && ctx.toZone !== 'support';
       refreshAttendantAura(ctx._engine, ctx.cardOwner, selbst ? { ausserId: ctx.card.id } : {});
     },
+    onNameChanged: (ctx) => { refreshAttendantAura(ctx._engine, ctx.cardOwner); },   // Shroomasaur bekommt/verliert den Namen „Sparkfly Queen"
     onPlay: (ctx) => {
       // Initial sync the moment Attendant is placed.
       refreshAttendantAura(ctx._engine, ctx.cardOwner);

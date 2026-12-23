@@ -45,8 +45,9 @@
 //  „place a level 0 Creature …") laufen schon in
 //  `summonCreatureWithHooks` und waeren sonst noch nicht gesperrt.
 //  `summonCreatureWithHooks` selbst prueft `summonLocked` nicht — der
-//  Riegel blockiert die eigene Beschwoerung also nicht. Scheitert sie,
-//  wird er zurueckgenommen.
+//  Riegel blockiert die eigene Beschwoerung also nicht. Er bleibt auch,
+//  wenn der Partner negiert (Off Duty) oder sein Tribut abgebrochen wird:
+//  Old Couple selbst hat gewirkt.
 // ═══════════════════════════════════════════
 
 const { hasCardType, hasNumericCreatureLevel, sameCardName, cardVariantTag, kreaturZonenZahl } = require('./_hooks');
@@ -75,23 +76,24 @@ function besteWirkerStufe(engine, pi) {
  * Bewusst dieselben Pruefungen wie der normale Beschwoerungsweg — die
  * Karte beschwoert, sie platziert nicht.
  */
-function beschwoerbar(engine, pi, heroIdx, name, cd) {
+function beschwoerbar(engine, pi, heroIdx, name, cd, seite) {
   const gs = engine.gs;
-  const ps = gs.players[pi];
-  if (ps?.summonLocked) return false;
+  const ps = gs.players[seite];   // Brettseite des Beschwörers (übernommener Hero: Gegenspalte)
+  if (gs.players[pi]?.summonLocked) return false;
+  if (seite !== pi && !engine.kontrollRechte(seite, heroIdx).beschwoeren) return false;
   // Welle 11 (Al, R5): „summon … with the same Hero" — der Beschwörer muss aktionsfähig sein (nicht Frozen/Stunned/Webbed/Bound/Negated).
   if (!require('./_summon-eligibility').heroAgiert(ps?.heroes?.[heroIdx], engine, pi)) return false;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden
-  if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx, seite)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   try {
     if (engine.getSummonBlocked(pi).includes(name)) return false;
   } catch { /* eine defekte Sperre darf die Karte nicht sprengen */ }
-  if (!engine.heroMeetsLevelReq(pi, heroIdx, cd)) return false;       // Summoning-Magic-Stufe
-  if (!engine.isCreatureSummonable(name, pi, heroIdx)) return false;  // Karteneigene Schranke
+  if (!engine.heroMeetsLevelReq(seite, heroIdx, cd)) return false;       // Summoning-Magic-Stufe
+  if (!engine.isCreatureSummonable(name, seite, heroIdx)) return false;  // Karteneigene Schranke
   const zonen = ps?.supportZones?.[heroIdx] || [];
   let frei = false;
   for (let z = 0; z < kreaturZonenZahl(zonen); z++) if ((zonen[z] || []).length === 0) { frei = true; break; }
   // W62a: oder (Alice-Teilung) die Zone einer GLEICHNAMIGEN Creature — `engine.beschwoerZonenFuer`, dieselbe Auslegung wie der Hand-Weg
-  return frei || engine.hatBeschwoerZone(pi, name, { heroIdx, nurBasis: true });
+  return frei || engine.hatBeschwoerZone(pi, name, { heroIdx, seite, nurBasis: true });
 }
 
 /**
@@ -109,7 +111,7 @@ function variante(name) {
 }
 
 /** Alle Deck-Kreaturen, die als Partner in Frage kommen. */
-function partnerImDeck(engine, pi, heroIdx, level, ausgeschlossenerName) {
+function partnerImDeck(engine, pi, heroIdx, level, ausgeschlossenerName, seite) {
   const ps = engine.gs.players[pi];
   const cardDB = engine._getCardDB();
   const gesehen = new Set();
@@ -122,7 +124,7 @@ function partnerImDeck(engine, pi, heroIdx, level, ausgeschlossenerName) {
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;          // Artifact Creatures haben kein Level (Als Ruling 9.10.)
     if (engine.effectiveCardLevel(cd, pi) !== level) continue;   // „the same level": die aktuelle Stufe im Deck (Elven Forager)
-    if (!beschwoerbar(engine, pi, heroIdx, name, cd)) continue;
+    if (!beschwoerbar(engine, pi, heroIdx, name, cd, seite)) continue;
     out.push(name);
   }
   return out;
@@ -131,7 +133,7 @@ function partnerImDeck(engine, pi, heroIdx, level, ausgeschlossenerName) {
 /**
  * Das offene Beschwoerungs-Fenster auswerten: Wer hat beschworen, was,
  * und welcher eigene Held koennte Old Couple darauf wirken?
- * Liefert `{ pi, heroIdx, level, name }` oder null.
+ * Liefert `{ pi, heroIdx, seite, level, name }` oder null (`seite` = Brettseite des Beschwörers).
  */
 function fensterPasst(gs, pi, engine, chainCtx) {
   // Zwei Quellen fuer dasselbe Fenster: beim PRUEFEN reicht die Engine
@@ -144,8 +146,10 @@ function fensterPasst(gs, pi, engine, chainCtx) {
   if (h.summonerIdx !== pi) return null;                 // „when YOU summon"
   const heroIdx = h.heroIdx;
   if (!(heroIdx >= 0)) return null;
-  const hero = gs.players[pi]?.heroes?.[heroIdx];
+  const seite = h.heldSeite ?? pi;
+  const hero = gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return null;
+  if (engine.heroSideOf(seite, hero) !== pi) return null;   // in die Zone eines fremden Heroes gelegt: kein eigener Hero hat beschworen
 
   // „with level 1/2/3 or lower" — die Stufe kommt vom WIRKER (irgendein
   // eigener Held mit Support Magic), nicht zwingend vom Beschwoerer.
@@ -157,8 +161,8 @@ function fensterPasst(gs, pi, engine, chainCtx) {
   const level = h.level ?? 0;   // stufe-ok: Stufe der beschworenen KREATUR (Beschwörungsfenster)
   if (level > stufe) return null;
 
-  if (partnerImDeck(engine, pi, heroIdx, level, h.cardName).length === 0) return null;
-  return { pi, heroIdx, level, name: h.cardName };
+  if (partnerImDeck(engine, pi, heroIdx, level, h.cardName, seite).length === 0) return null;
+  return { pi, heroIdx, seite, level, name: h.cardName };
 }
 
 module.exports = {
@@ -180,9 +184,9 @@ module.exports = {
     const gs = engine.gs;
     const treffer = fensterPasst(gs, pi, engine, chainCtx);
     if (!treffer) return;
-    const { heroIdx, level, name } = treffer;
+    const { heroIdx, seite, level, name } = treffer;
 
-    const kandidaten = partnerImDeck(engine, pi, heroIdx, level, name);
+    const kandidaten = partnerImDeck(engine, pi, heroIdx, level, name, seite);
     if (kandidaten.length === 0) return;
 
     let gewaehlt = kandidaten[0];
@@ -213,7 +217,7 @@ module.exports = {
     // W62a/W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): `beschwoerZonenFuer` — geteilte Zone
     // einer gleichnamigen Creature (Alice) vorn, dahinter die freien; Old Couple waehlt die Zone nicht selbst, also `[0]`.
     let slot = -1;
-    const zielZone = engine.beschwoerZonenFuer(pi, gewaehlt, { heroIdx, nurBasis: true })[0];
+    const zielZone = engine.beschwoerZonenFuer(pi, gewaehlt, { heroIdx, seite, nurBasis: true })[0];
     if (zielZone) slot = zielZone.slotIdx;
     if (slot < 0) return;
 
@@ -223,15 +227,14 @@ module.exports = {
     engine._broadcastEvent('card_reveal', { cardName: gewaehlt, playerIdx: pi });
     await engine._delay(350);
 
-    // Sperre VOR der Beschwoerung (siehe Kopfkommentar); bei Scheitern zurueck.
-    const warGesperrt = !!ps.summonLocked;
+    // Sperre VOR der Beschwoerung (siehe Kopfkommentar); sie bleibt, auch wenn der Partner nicht ankommt.
     ps.summonLocked = true;
-    const res = await engine.summonCreatureWithHooks(gewaehlt, pi, heroIdx, slot, {
+    const res = await engine.summonCreatureWithHooks(gewaehlt, seite, heroIdx, slot, {
+      ...(seite !== pi ? { controller: pi } : {}),   // Beschwörer = der Kontrolleur des übernommenen Heroes
       source: CARD_NAME, alsZusatzaktion: true, hookExtras: engine.deckHookExtras(),   // v1393
       _ignoreSummonLock: true,   // Z6: der Riegel steht absichtlich schon VOR der eigenen Beschwoerung
     });
     if (!res?.inst) {
-      ps.summonLocked = warGesperrt;
       // Beschwoerung abgelehnt: die Karte gehoert zurueck ins Deck,
       // nicht in die Ablage — sie hat das Deck nie wirklich verlassen.
       engine.deckRueckgabe(genommen);   // v1393
@@ -244,7 +247,7 @@ module.exports = {
 
     engine.log('old_couple', {
       player: ps.username, trigger: name, summoned: gewaehlt,
-      level, hero: ps.heroes?.[heroIdx]?.name,
+      level, hero: gs.players[seite]?.heroes?.[heroIdx]?.name,
     });
     engine.sync();
   },

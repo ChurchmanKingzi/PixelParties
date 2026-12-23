@@ -65,6 +65,7 @@ module.exports = makeCrusaderArtifact({
     if (artefakte.length === 0) return;
 
     let abgeworfen = 0;
+    await engine.gemeinsamerAbgang(artefakte, async () => {
     for (const inst of artefakte) {
       if (!inst || inst.zone !== 'support') continue;
       if (await artefaktInDieAblage(engine, inst)) abgeworfen++;
@@ -72,6 +73,7 @@ module.exports = makeCrusaderArtifact({
       // in einem Zustandsversand und die Einzelfluege kommen zu spaet.
       await takten(engine, TAKT_MS);
     }
+    });
     engine.log('crusader_flintlock_strip', {
       player: engine.gs.players[pi]?.username,
       hero: engine.gs.players[opferSeite]?.heroes?.[opferHeld]?.name,

@@ -45,11 +45,8 @@ function getOwnControlledCreatureInsts(engine, pi) {
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
-    // Styx 28.9.: „you control" = Kontrolle. Die Hand-Rueckkehr geht an
-    // `crossSideControlled ?? owner` (returnSupportCreatureToHand) — nur
-    // Kreaturen, die dabei auf UNSERE Hand gehen (keine gestohlenen).
-    if ((inst.controller ?? inst.owner) !== pi) continue;
-    if ((inst.counters?.crossSideControlled ?? inst.owner) !== pi) continue;
+    // Styx 28.9.: „you control" = Kontrolle — auch gestohlene: die Rückkehr geht seit W64c auf die Hand des KONTROLLEURS (returnSupportCreatureToHand), die Karte bleibt Eigentum ihres Besitzers.
+    if (engine.kontrolleurVon(inst) !== pi) continue;
     if (inst.faceDown) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;

@@ -29,10 +29,11 @@
 //
 //  • Ausloeser-Erkennung „besiegt ein Ziel mit einem Angriff" nach dem
 //    Muster von Explosivo's Sword (dieselbe Textstelle):
-//      – HELD als Ziel  → `afterDamage`, `ctx.type === 'attack'`, Quelle
-//        ist der entsprechende Held, `target.hp <= 0` nach dem Treffer.
+//      – HELD als Ziel  → `onHeroKO` (nur dort steht fest, dass die Niederlage nicht ersetzt wurde: Guardian Angel) mit dem toedlichen Schaden
+//        (`heldKoDurchSchaden`), Typ 'attack', Quelle ist der entsprechende Held.
 //      – CREATURE als Ziel → `afterCreatureDamageBatch`, je Eintrag
 //        dieselben Tore plus `inst.counters.currentHp <= 0`.
+//      – ohne Schaden besiegt (Midnight Assault, Off with His Head!, Ultimate Destroyer Punch) → `ctx.heldQuelle` in `onHeroKO`/`onCreatureDeath`.
 //    `source.zone === 'support'` schliesst Kreaturen aus, die im selben
 //    Slot sitzen und denselben `heroIdx` tragen — der Held soll
 //    zuschlagen, nicht sein Gefolge.
@@ -51,6 +52,8 @@
 //    selbst nicht ueberlebt hat (Rueckstoss): der Wert ist dauerhaft,
 //    besiegte Helden bleiben auf dem Brett und sind wiederbelebbar.
 // ═══════════════════════════════════════════
+
+const { heldKoDurchSchaden } = require('./_hooks');
 
 const CARD_NAME = 'Wavilion';
 const ATK_BONUS = 100;
@@ -149,22 +152,16 @@ module.exports = {
 
   hooks: {
     // ── Der entsprechende Held besiegt einen HELDEN ──────────────────
-    // `afterDamage` laeuft, nachdem die HP verrechnet sind und bevor
-    // ON_HERO_KO feuert — dieselbe Stelle, an der Explosivo's Sword
-    // seinen Treffer erkennt.
-    afterDamage: async (ctx) => {
-      const engine = ctx._engine;
-      const ich = ctx.card;
-      if (!ich) return;
-      const quelle = ctx.source;
-      if (!vomEntsprechendenHelden(engine, ich, quelle, ctx.type)) return;
+    onHeroKO: async (ctx) => {
+      const s = ctx.heldQuelle ? { quelle: ctx.heldQuelle, typ: 'attack' } : heldKoDurchSchaden(ctx, { auchTot: true });
+      if (!ctx.card || !s || !vomEntsprechendenHelden(ctx._engine, ctx.card, s.quelle, s.typ)) return;
+      await gibZuwachs(ctx, s.quelle);
+    },
 
-      const ziel = ctx.target;
-      // Helden tragen `.statuses`; Kreaturen laufen ueber den Batch-Hook.
-      if (!ziel || ziel.hp === undefined || !ziel.statuses) return;
-      if (ziel.hp > 0) return;                       // ueberlebt → kein Zuwachs
-
-      await gibZuwachs(ctx, quelle);
+    /** CREATURE ohne Schaden besiegt („defeat it" einer Attack). */
+    onCreatureDeath: async (ctx) => {
+      if (!ctx.card || !vomEntsprechendenHelden(ctx._engine, ctx.card, ctx.heldQuelle, 'attack')) return;
+      await gibZuwachs(ctx, ctx.heldQuelle);
     },
 
     // ── Der entsprechende Held besiegt eine CREATURE ─────────────────

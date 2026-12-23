@@ -6347,6 +6347,13 @@ function stSichtHand(gs, pi, hand) {
   return gs && gs.skillTest && gs.skillTest.virtualAttack === pi ? hand.slice(0, -1) : hand;
 }
 
+/** Hand-Abzüge für die Stufenanzeige: eine Karte, deren Stufe nie sinkt (Last Resort), zeigt keinen — die Engine rechnet ihn auch nicht (`stufeUnsenkbar`). */
+function senkbareAbzuege(engine, ps, map) {
+  const out = { ...(map || {}) };
+  for (const k of Object.keys(out)) if (engine?.stufeUnsenkbar(ps.hand?.[k])) delete out[k];
+  return out;
+}
+
 /**
  * 23.10. (Great Vanguard Demon): eine AUFGEDECKTE Handkarte des Gegners zeigt ihre gesenkte Stufe — sie ist öffentlich, sobald die Karte aufliegt. `handLevel` = die Stufe in
  * der Hand (gedruckt + Handindex-Senkungen, nie unter 0), nur gesetzt, wenn sie von der gedruckten abweicht; der Client malt sie wie auf der eigenen Hand.
@@ -7008,7 +7015,7 @@ function sendGameState(room, playerIdx, extra) {
       // — carries onto the summoned support instance). Owner-only:
       // the opponent shouldn't see which copies are reduced. Maps
       // hand-index → numeric offset (currently always negative).
-      handLevelOffsets: pi === playerIdx ? { ...(ps._handLevelOffsets || {}) } : {},
+      handLevelOffsets: pi === playerIdx ? senkbareAbzuege(room.engine, ps, ps._handLevelOffsets) : {},
       // 23.10.: absolut gesetzte Stufe je Handkopie (Index → Stufe; Puzzle-Creator, Inconspicuous Lawn Gnome). Nur der Besitzer; der Client malt sie als Basis,
       // auf die die Senkungen darüber weiterwirken.
       handLevelSet: pi === playerIdx && room.engine ? (() => {
@@ -7034,7 +7041,7 @@ function sendGameState(room, playerIdx, extra) {
       // Transient sibling (Sparkfly Queen's "as if levels were reduced
       // by 3" rebate). Same hand-index keying; the offset evaporates
       // when the card leaves the hand.
-      handLevelOffsetsTransient: pi === playerIdx ? { ...(ps._handLevelOffsetsTransient || {}) } : {},
+      handLevelOffsetsTransient: pi === playerIdx ? senkbareAbzuege(room.engine, ps, ps._handLevelOffsetsTransient) : {},
       // Ancient Guardian Statue: Handplätze, deren Spell JETZT als zusätzliche Aktion zählt (Marke gilt: Statue wirkt, Stufe 0) — nur für die eigene Hand (Tooltip-Hinweis).
       handZusatzaktion: pi === playerIdx && room.engine && ps._handZusatzaktion
         ? Object.fromEntries(Object.keys(ps._handZusatzaktion).filter(k => room.engine.handKopieZusatzaktion(pi, +k)).map(k => [k, true])) : {},
@@ -9782,6 +9789,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         },
       });
 
+      if (chainResult.ersetzt) await room.engine._payCardCost(pi, cost, { cardName });   // Flesh-Eating Swarm Trap: der Effekt wurde ersetzt, nicht negiert — die Kosten bleiben
       if (chainResult.negated) room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);
       if (chainResult.negated) room.engine.consumeFreeArtifact(pi, cardName);   // Dajan: auch negiert eingelöst
       if (chainResult.negated) room.engine.verbraucheArtefaktRabatt(pi);   // „the next Artifact you play": auch eine negierte Karte war das nächste Artefakt
@@ -10382,7 +10390,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, { handIdx: fromCreation ? undefined : handIndex }),   // Pharaoh
     };
   } catch { delete gs._gewirkteStufe; }
-  room.engine.verbrauchNaechsterSpellRabatt(pi, cardData);   // W74c (Wendy): der naechste Spell des Zuges hat den Rabatt verbraucht
+  const _rabattBeleg = room.engine.verbrauchNaechsterSpellRabatt(pi, cardData);   // W74c (Wendy): der naechste Spell des Zuges hat den Rabatt verbraucht (Abbruch gibt ihn unten zurueck)
   beginHandResolve(ps, cardName, handIndex, fromCreation);
 
   // Spell-in-flight counter — gates advancePhase so the turn can't end
@@ -10709,6 +10717,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // refund the Hero pre-action cost. Marked Potion stays in hand.
       await room.engine.refundHeroActionCost(heroOwner, heroIdx);
       _heroCostFinalized = true;
+      room.engine.spellRabattZurueck(_rabattBeleg);
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
       ps._resolvingCard = null;
@@ -11373,7 +11382,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   if (!anyPlayer && (inst.controller ?? inst.owner) !== pi) return false;
   const actHero = anyPlayer ? room.engine.anyPlayerActorHero(pi, { auchHandlungsunfaehig: !_spyZugriff }) : heroIdx;
   if (anyPlayer && actHero == null
-      && !(_spyZugriff && !loadCardEffect(inst.counters?._effectOverride || creatureName)?.creatureActionCost)) return false;   // Spy: ein freier Effekt braucht keinen Akteur
+      && !(_spyZugriff && !room.engine.kreaturKostetAktion(inst, loadCardEffect(inst.counters?._effectOverride || creatureName)))) return false;   // Spy: ein freier Effekt braucht keinen Akteur
   const actHeroOwner = anyPlayer ? pi : (charmedOwner ?? pi);
   // CC-locked creatures cannot fire their own effects — mirrors the
   // engine-side filter in getActivatableCreatures and the hook gate in
@@ -11439,7 +11448,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // action provider that covers the 'ability_activation' category.
   const isActionPhase = gs.currentPhase === 3;
   const isMainPhase   = gs.currentPhase === 2 || gs.currentPhase === 4;
-  const isActionCost  = !!script.creatureActionCost;
+  const isActionCost  = room.engine.kreaturKostetAktion(inst, script);
   // Action-resource gate. Creatures with `creatureActionCost: true`
   // consume the player's per-Action-Phase Action — same resource as
   // Spells / Attacks / abilities with `actionCost: true`. By default
@@ -11976,7 +11985,10 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   if (hero.statuses?.stunned || room.engine.netzSperrtAbilities(hero)) return false;
   if (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
-  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) return false;   // vom Gegner übernommener eigener Hero
+  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) {   // vom Gegner übernommener eigener Hero
+    if (hero.controlledBy !== pi) return false;
+    charmedOwner = pi;   // Controlled Attack steuert ihn zurück: aktiviert wie ein übernommener Hero, Brettseite ist die eigene
+  }
 
   // v769: Der Stapel kann in einer SUPPORT Zone liegen (Xal).
   // W73a: `(heroIdx, zoneIdx)` ist nur zusammen mit der Zonenart eindeutig; ein Support-Stapel zaehlt nur, solange der Held Abilities in Support Zonen nimmt (die Engine-Listen
@@ -12301,6 +12313,9 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     : null;
   const _hauptZuerst = _hauptOffen && !_engeGewaehrung;
   const isInherentAction = !!v.isInherentAction && !_hauptOffen;
+  // Ist es schon durch den EIGENEN Text der Karte eine Zusatzaktion (Dragonegg auf leerem Brett, White Dragoneer mit Opfer …), verbraucht es keine Gewährung des Heros (Maho).
+  let _eigeneZusatzaktion = isInherentAction && room.engine.cardHasInherentAction(pi, heroIdx, cardData, {
+    ohneHeld: true, zoneSlot, ...(!fromCreation && Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
 
   // ★ EINMAL PRO SPIEL — AUCH FUER BESCHWOERUNGEN (v1030, Als Auftrag
   // 12.9.). Zauber, Artefakte, Ueberraschungen und (seit v1028)
@@ -12552,6 +12567,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, { handIdx: fromCreation ? undefined : handIndex });   // Pharaoh: vor Kosten und Landung
     const _kostenOk = await room.engine._payCreatureSummonCost(cardName, pi, heroIdx,
       { isInherentAction, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
+    if (_kostenOk && room.engine._summonKostenBezahlt?.data?.special) _eigeneZusatzaktion = true;   // „Special" (Opfer, Zusatzaktion) gewählt
     if (!_kostenOk) {
       await room.engine.refundHeroActionCost(heroOwner, heroIdx);
       _heroCostFinalized = true;
@@ -12683,6 +12699,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     let effectiveIsInherent = isInherentAction;
     if (gs._summonModeUpgradedToInherent === pi) {
       delete gs._summonModeUpgradedToInherent;
+      _eigeneZusatzaktion = true;
       // Hauptaktion zuerst: die genommene Hauptaktion bleibt verbraucht — außer die Karte bietet die Wahl ausdrücklich an (`freiwilligeZusatzaktion`, nach
       // `engine.zusatzaktionAngebotOffen`): dann zahlt nicht die Hauptaktion (Spielgestalter 14.12.2026, wie Fire Bolts im Zauberweg).
       if (!isInherentAction && (!_hauptZuerst || script?.freiwilligeZusatzaktion === true)) {
@@ -12866,6 +12883,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       actionType: 'creature', playerIdx: pi, cardName, playedCardName: cardName, heroIdx, heroOwner,
       isAdditional: !!usingAdditional,
       isInherent: !!effectiveIsInherent,
+      ...(_eigeneZusatzaktion ? { eigeneZusatzaktion: true } : {}),   // durch den Text der Karte selbst, nicht durch ihren Hero (Maho)
       isFree: false,
       isReaction: !!isReactionSubtype,   // ★ 14.12.2026: eine Reaktion ist keine Aktion der Aktionsfolge (`zweiteAktionOffen`)
       ...(_istPlatzieren ? { platzieren: true } : {}),   // ★ 14.12.2026: ein Place ist keine Aktion (kein Eintrag in der Aktionsfolge)
@@ -12969,7 +12987,10 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
   const hero = ps?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
-  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) return false;   // vom Gegner übernommener eigener Hero
+  if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) {   // vom Gegner übernommener eigener Hero
+    if (hero.controlledBy !== pi) return false;
+    charmedOwner = pi;   // Controlled Attack steuert ihn zurück: aktiviert wie ein übernommener Hero, Brettseite ist die eigene
+  }
   if (borrowedFromOwner == null && !room.engine.comboSperreErlaubt(pi, heroIdx, charmedOwner ?? pi)) return false;   // Styx 28.9.: mit Seite
   // One-turn action lock (Treasure Hunter's Backpack, etc.)
   if (hero._actionLockedTurn === gs.turn) return false;
@@ -13382,7 +13403,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     || (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)));
   if (heldStumm && !trueFormRevert) return false;
   // Wer den Hero nicht kontrolliert, benutzt weder seinen Effekt noch die daran hängenden — außer einer Karte, die er selbst kontrolliert (Fern: `angelegterEffektGehoert`).
-  const heldMein = room.engine.heroSideOf(heroOwner, hero) === pi || hero.controlledBy === pi;
+  const heldMein = room.engine.steuertHero(pi, heroOwner, hero);
+  if (charmedOwner == null && heldMein && room.engine.heroSideOf(pi, hero) !== pi) charmedOwner = pi;   // eigener, übernommener Hero per Controlled Attack (wie bei den Abilities)
   // _actionLockedTurn (Treasure Hunter's Backpack, etc.) blocks "Actions"
   // only — Spell/Attack/Creature plays and `actionCost` Ability activations.
   // Hero-effect activations are an "effect", not an Action, so the lock
@@ -13800,6 +13822,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   // die den Helden gerade nicht kontrolliert. `heroOwner` (optional) nennt die Spalte; ohne Angabe: die eigene Spalte, sofern der Held dort mir
   // gehoert und dort etwas liegt, sonst ein von mir kontrollierter Fremdheld mit dieser Karte an (heroIdx, zoneSlot).
   let _brett = _crossInst ? room.engine.physicalSide(_crossInst) : pi;
+  let _leiher = null;   // Lizbeth/Smugbeth leihen eine als Ability zählende Ausrüstung (Cloak of Edge)
   if (!_crossInst) {
     const _hatKarte = (seite) => ((gs.players[seite]?.supportZones?.[heroIdx] || [])[zoneSlot] || []).length > 0;
     const _meinHeld = (seite) => {
@@ -13812,8 +13835,14 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       const fremd = room.engine.heroesControlledBy(pi).find(e => e.physOwner !== pi && e.heroIdx === heroIdx && _hatKarte(e.physOwner));
       if (fremd) _brett = fremd.physOwner;
     }
-    // Wer den Helden nicht kontrolliert, aktiviert nichts an ihm.
-    if (!_meinHeld(_brett)) return false;
+    // Wer den Helden nicht kontrolliert, aktiviert nichts an ihm — außer ein eigener Hero leiht seine Abilities.
+    if (!_meinHeld(_brett)) {
+      const geliehen = room.engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
+        && (instId == null || c.id === instId) && room.engine.physicalSide(c) === _brett && room.engine.countsAsAbilityInZone(c.name, c));
+      _leiher = room.engine.equipAlsAbilityLeiher(pi, geliehen);
+      if (!_leiher) return false;
+      instId = geliehen.id;
+    }
   }
   const ps = gs.players[_brett];
   const hero = ps.heroes?.[heroIdx];
@@ -13849,9 +13878,12 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   if (!script?.equipEffect || !script?.onEquipEffect) return false;
   if (_nurJederzeit && !script.equipEffectJederzeit) return false;
   // W16e (F01-22): als Ability zaehlende Ausruestung (Cloak of Edge) — The Thing in the Ship sperrt ihren aktiven Effekt auch auf dem Socket-Weg.
-  if (script.countsAsAbilityInZone && room.engine.abilityActivationBlocked()) return false;
+  const _alsAbility = !!script.countsAsAbilityInZone;
+  if (_alsAbility && room.engine.abilityActivationBlocked()) return false;
+  if (_alsAbility && room.engine._abilityNegatedOnHero(_brett, heroIdx, cardName, pi)) return false;   // negierte Abilities (Sparky Slime), Ragnarock-Sperre: wie `doActivateFreeAbility`
+  const _wirkInst = _leiher ? room.engine.geliehenesEquip(pi, inst, _leiher) : inst;   // „as if they were attached to it"
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): auch auf dem Socket-Weg — gesperrt nur, wenn der Traeger-Held (Kontrolleur `pi`) den Effekt nur gegen Gegner richten koennte.
-  if (!_crossInst && room.engine.blindedEffektGesperrt(pi, _brett, heroIdx, inst.counters?._effectOverride || cardName, { script })) return false;
+  if (!_crossInst && room.engine.blindedEffektGesperrt(pi, _leiher?.borrowerOwner ?? _brett, _leiher?.borrowerHeroIdx ?? heroIdx, inst.counters?._effectOverride || cardName, { script })) return false;
   // W27a (Al, 21.10.2026): Spell-Anhängsel (Prayer) liegen bei Frozen/Stunned nicht still; W29a (Al, 21.10.2026: „Webbed negiert NICHT Attachments!"): auch nicht bei Webbed.
   if (!script.bypassHostStatusFilter) {
     const _anhaengsel = room.engine._istSpellAnhaengsel(inst);
@@ -13866,7 +13898,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
 
   if (script.canActivateEquipEffect) {
-    const checkCtx = room.engine._createContext(inst, { event: 'canEquipEffectCheck' });
+    const checkCtx = room.engine._createContext(_wirkInst, { event: 'canEquipEffectCheck' });
     if (!script.canActivateEquipEffect(checkCtx)) return false;
   }
 
@@ -13885,18 +13917,34 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   // declines from this activation's prompts.
   room.engine._lastPromptGerryDeclined = false;
 
-  room.engine._setPendingPlayLog('equip_effect_activated', { player: gs.players[pi].username, card: cardName, hero: hero.name });
-
   try {
+    // „treated as an Ability": die Aktivierung öffnet dieselben Fenster wie die einer freien Ability (`doActivateFreeAbility`) — Kette (Ragnarock …), danach Surprises (Cybug LADYBUG).
+    if (_alsAbility) {
+      room.engine.armEffectAnnounce(cardName, pi, 'board', { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx });
+      const kette = await room.engine.executeCardWithChain({
+        cardName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
+        abilityZone: { heroOwner: _brett, heroIdx, zoneIdx: zoneSlot, zoneKind: 'support', level: 1 },
+      });
+      const surprise = kette.negated ? null : await room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneSlot, cardName, _brett, 'support');
+      if (kette.negated || surprise?.negateEffect) {
+        room.engine.announceActiveEffect();
+        room.engine.clearEffectAnnounce();
+        hoptReserved = false;   // negiert ≠ abgebrochen: die Sperre bleibt, auch die je Name und Spieler
+        if (script.hoptKeyFor) gs.hoptUsed[script.hoptKeyFor(pi)] = gs.turn;
+        for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+        return true;
+      }
+    }
+    room.engine._setPendingPlayLog('equip_effect_activated', { player: gs.players[pi].username, card: cardName, hero: hero.name });
     gs._pendingCardReveal = { cardName, ownerIdx: pi };
     // Live CPU: stream the equip before its effect resolves
     // (no-op for humans / PvP / MCTS sim; idempotent below).
     room.engine.maybeFireCpuRevealEarly();
-    const ctx = room.engine._createContext(inst, {});
+    const ctx = room.engine._createContext(_wirkInst, {});
     // v353: Auftritt — das Artefakt liegt ausgeruestet am Brett
     // (`'board'`), NICHT in der Hand. Angemeldet vor dem Handler,
     // ausgeloest erst danach.
-    room.engine.armEffectAnnounce(cardName, pi, 'board', _crossInst ? undefined : { seite: _brett, heroIdx });
+    if (!_alsAbility) room.engine.armEffectAnnounce(cardName, pi, 'board', _crossInst ? undefined : { seite: _brett, heroIdx });
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     let resolved = await room.engine._alsAkteur(ctx, () => script.onEquipEffect(ctx));
     if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
@@ -14812,6 +14860,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
   // Merker steht — sonst sucht `getResolvingHandIndex` in der
   // Hand, findet nichts, und die Vorratskarte bliebe liegen.
   beginHandResolve(ps, cardName, handIndex, fromCreation);
+  const besitzerVorab = fromCreation ? pi : (room.engine._handOriginAt(ps, handIndex) ?? pi);   // für Tränke, die sich selbst aus der Hand räumen (Elixir of Quickness)
 
   try {
     const oi = opponentOfGs(gs, pi);
@@ -14912,20 +14961,23 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
       // Trainings-Recorder für diese Potions blind. Kein Pile-Push
       // hier: die Karte hat ihren Zonen-Transfer bereits selbst erledigt.
       if (!chainResult.negated && !chainResult.resolveResult?.cancelled) {
+        // Sie liegt im Gelöscht-Stapel ihres ursprünglichen Besitzers (gestohlen: nicht beim Benutzer) — derselbe Vertrag wie bei Reaktionen (`_rxPotionAbschluss`: `imStapel` + `pileOwner`).
+        const warSchonPlatziert = !!chainResult.resolveResult?.placed;
+        const liegt = !warSchonPlatziert && (gs.players[besitzerVorab]?.deletedPile || []).includes(cardName);
         const selbstHookCtx = {
           potionName: cardName, potionOwner: pi,
           fromHandIndex: -1,
-          placed: !!chainResult.resolveResult?.placed, _skipReactionCheck: true,
+          placed: warSchonPlatziert, _skipReactionCheck: true,
+          ...(liegt ? { pileOwner: besitzerVorab, imStapel: true } : null),
         };
-        const warSchonPlatziert = selbstHookCtx.placed;
         await room.engine.runHooks('afterPotionUsed', selbstHookCtx);
         // ★ Biomancy-Bug (Als Befund 9.10.): Elixir of Quickness legt sich VOR dem
         // Ziehen selbst in den Deleted Pile (damit der Flug stimmt). Uebernimmt jetzt
         // ein Listener die verbrauchte Potion (Biomancy: Token aufs Brett, Saint
         // Nicolas: Hand des Gegners), darf KEINE Kopie im Deleted Pile bleiben — die
         // eine Potion IST der Token. Die uebrigen Wege (oben) pushen erst NACH dem Hook.
-        if (selbstHookCtx.placed && !warSchonPlatziert) {
-          room.engine.takeFromPileSync(pi, 'deleted', cardName, {
+        if (selbstHookCtx.placed && selbstHookCtx.imStapel) {
+          room.engine.takeFromPileSync(besitzerVorab, 'deleted', cardName, {
             last: true, _verwahrungFreigabe: true, source: 'afterPotionUsed',
           });
         }

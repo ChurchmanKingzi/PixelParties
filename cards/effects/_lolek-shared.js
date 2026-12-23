@@ -33,17 +33,18 @@ const HELMET_NAME   = 'Diver Helmet';
  * der Ablage); die gewaehlte Kopie selbst verlaesst die Ablage und zaehlt nicht mit
  * (Ruling 21.8.). BEWUSST nicht dabei: handindizierte Rabatte und einmalige
  * Gutscheine fuers SPIELEN einer Handkarte (Shu'Chaku, Misfire, Dajan).
+ * `quelle` 'hand' | 'deck' | 'discard': aus der Hand zaehlen alle Ablage-Kopien (Darion), aus dem Deck gilt der Handrabatt nicht („Cost in your hand").
  */
-function wirksamerPreis(engine, pi, name, cd, ausHand = false) {
+function wirksamerPreis(engine, pi, name, cd, quelle = 'discard') {
   const { applyRustingCrystalCostMultiplier } = require('./_crystals-shared');
   const { loadCardEffect } = require('./_loader');
   cd = cd || engine._getCardDB()[name];
-  let kosten = applyRustingCrystalCostMultiplier(engine.gs, pi, name, cd?.cost || 0, engine, { nichtAusHand: !ausHand });   // Deck/Ablage: ohne Race Boat Captain
+  let kosten = applyRustingCrystalCostMultiplier(engine.gs, pi, name, cd?.cost || 0, engine, { nichtAusHand: quelle !== 'hand' });   // Deck/Ablage: ohne Race Boat Captain
   let sk = null;
   try { sk = loadCardEffect(name); } catch { sk = null; }
-  if (typeof sk?.selfCostReduction !== 'function') return Math.max(0, kosten);
+  if (quelle === 'deck' || typeof sk?.selfCostReduction !== 'function') return Math.max(0, kosten);
   const ps = engine.gs.players[pi];
-  const idx = (ps?.discardPile || []).lastIndexOf(name);
+  const idx = quelle === 'discard' ? (ps?.discardPile || []).lastIndexOf(name) : -1;
   const probe = idx >= 0 ? engine.takeFromPileSync(ps, 'discard', idx, { source: 'Lolek' }) : null;
   try {
     kosten -= (sk.selfCostReduction(engine.gs, pi, cd, engine) || 0);
@@ -55,8 +56,8 @@ function wirksamerPreis(engine, pi, name, cd, ausHand = false) {
 
 /** Halber Preis, aufgerundet — wie „Spirit of the Shattered Trident" es ausschreibt. Mit `engine`/`pi`: vom wirksamen Preis (Q125), sonst vom gedruckten.
  *  `ziel` = `{ side, heroIdx }`: Preis an diesem Helden (Idej Swords kosten am passenden Lord 0). */
-function halfCost(cd, engine, pi, ziel = null, ausHand = false) {
-  let preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd, ausHand) : (cd?.cost || 0);
+function halfCost(cd, engine, pi, ziel = null, quelle = 'discard') {
+  let preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd, quelle) : (cd?.cost || 0);
   if (ziel && engine) preis = preisAmTraeger(engine, pi, cd, preis, ziel.side, ziel.heroIdx);
   return Math.ceil(preis / 2);
 }

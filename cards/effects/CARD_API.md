@@ -12592,7 +12592,7 @@ Divine Gifts) NICHT; dazu `_stempelAbzug`/`_stempelZurueck`, `link._opgNeu`, `re
   `postTarget: { targetedHeroes, sourceCard }`): die Engine ruft ihn mit dem Ausspielen — nach Kosten, vor dem Gegenreaktions-Fenster. Damit gilt die Grenze schon im Kettenfenster (eine zweite Kopie
   desselben Spielers kann nicht mehr in derselben Kette antworten). Genutzt von The Master's Plan, Magic Topaz, Core Explosion, Pawn Chain, Cosmic Manipulation, Bamboo Shield, Future Tech Escape Device
   (wählt den entkommenden Helden schon dort, `engine._ftEscapeWahl`, und stempelt „1 je Held pro Zug"). Die `resolve`-Teile dieser Skripte prüfen die Sperre nicht mehr, sondern stempeln idempotent.
-  Trample Sounds in the Forest (Ascension-Fenster) hat kein Gegenreaktions-Fenster: der Stempel (`claimHOPT`) steht am Anfang der Auflösung, es gibt nichts zu negieren.
+  Trample Sounds in the Forest (Ascension-Fenster) öffnet ebenfalls das Gegenreaktions-Fenster (`_reaktionGespielt`).
   *Held-/Board-Creature-Reaktionen* (Key, Spearman, Celia) und die *Ausrüstungs-Reaktion* (Bow of the Hunt Goddess) stempeln wie bisher beim Aktivieren (`payActivationCost`, `equipReactionCommit`); die Hooks
   `refundOnNegation` und `equipReactionRefund` sind entfernt (W19c überholt).
 * *Aktivierungen* (Kreatureneffekt `doActivateCreatureEffect`, Heldeneffekt `resolveHeroEffectActivation`, Ability `doActivateFreeAbility`/`doActivateAbility`/Sofort-Zusatzaktion): eine negierte Aktivierung
@@ -28938,3 +28938,56 @@ Führt dieser Held eine Attack aus, schießt er seinen roten Laser; Rammen, Hieb
 * `play_catapult_shot { from, to }` — Treffer 480 ms. `play_adventure_gold { owner, heroIdx, level }` — Münzfontäne.
 * `play_moana_storm { from, to, creatures }` — Treffer 1100 ms; Stärke = Zahl der Creatures, Wolke ab 3, Gewitter über dem ganzen Brett ab 4.
 * Zeitpunkte stehen im Client (`PP_FX137`) und im Kartenskript; `test/film-animationen.test.js` hält sie gleich.
+* **„Trials and Tribulations", mittlere Fehler (23.12.2026), neue Verträge:**
+  * `engine._rxInDieLoeschung(q, cardData, script, seite, heroIdx)` / `engine.rxStapel(q, cardName, seite, heroIdx)` ('deleted' | 'discard'): Zielstapel einer Hand-Reaktion (Potion, `deleteOnUse`, Atta), beim Einsetzen festgestellt und an `q.loescht` gemerkt — Reaktionen, die sich über ihren Hook selbst einsetzen, legen und fliegen über `rxStapel`.
+  * `engine.verbrauchNaechsterSpellRabatt(pi, cardData)` liefert einen Beleg; bricht der Spell ab, `engine.spellRabattZurueck(beleg)` (Wendy). Alle Wege (Sofort-Guss, Reaktion, Kette, Surprise) verbrauchen den Rabatt selbst.
+  * `engine._meldeAusfuehrung(cardName, cardData, pi, heroOwner, heroIdx)`: „Hero performs an Attack or Spell"-Fenster (Nasty Prank) auch nach Reactions und Surprises.
+  * `handZugangSync(…, { quelleSeite })` → Hook `onBoardCardToHand` trägt `quelleSeite` (Spieler, dessen Karte die Rückkehr bewirkt); `returnSupportCreatureToHand` reicht `sourceOwner` durch.
+  * `engine.cardHasInherentAction(…, { ohneHeld: true })` fragt nur den Text der Karte, keinen Heldenvertrag; `onAnyActionResolved` trägt `eigeneZusatzaktion: true`, wenn die Beschwörung durch die Karte selbst eine Zusatzaktion war (Maho).
+  * `_lolek-shared` `halfCost(cd, engine, pi, ziel, quelle)`: `quelle` = 'hand' | 'deck' | 'discard' (Default) statt Wahrheitswert — „Cost in your hand"-Rabatte gelten nur für 'hand'.
+  * `engine.zugHatAktion(pi)`: hat der Spieler in diesem Zug schon irgendeine Aktion ausgeführt, auch eine freie/zusätzliche (Off with His Head!, Difficulty Lever)?
+  * `engine.negateChainLink(chain, i, { ersetzt: true })`: der Effekt der Karte WIRD ein anderer (Flesh-Eating Swarm Trap) — Potion/Artifact ohne Brettplatz kommt als aufgelöst zurück (bezahlt, Potion gelöscht), Equip/Attachment/Ability auf dem Negiert-Weg mit `chainResult.ersetzt` (Kosten bleiben).
+  * Creature-Vertrag `schadenAmHeldenUnnegierbar: true` (Bulwark Snake): Effekt-Immunitäten halten den Schaden am zugehörigen Hero nicht ab; Schadenspfade fragen `engine._immunGegenSchaden`, alles andere weiter `hasEffectImmunity`.
+  * `addHeroStatus(…, { ohneLaufendeImmunitaet: true })`: Status einer Karte, die nicht zur gerade abgewehrten Auflösung gehört (Nasty Prank auf Barrier of Faith).
+  * `actionStealFromHand(…, { alsGabe: true })`: der Beraubte GIBT die Karte selbst (Text „give/add to your opponent's hand"): feuert je Karte zusätzlich `onCardTransferredToOppHand` (Mary Crestmas, Letter of Misinformations). Charme 2 feuert es selbst.
+  * `afterPotionUsed`: auch Potions, die sich selbst aus dem Stapel nehmen (Elixir of Quickness), melden jetzt `pileOwner` + `imStapel: true`; der Stapel ist der des Kartenbesitzers. Skripte, die die Karte weiterreichen, nehmen sie aus DIESEM Stapel.
+  * `_cardBlockedBySearchLock` sperrt reine Deck-/Ablage-Sucher auch unter der Stapel-Ausgangssperre (`pileOutAllowed` false: Knight of Kings [B], Remora …); Ausnahme am Skript: `blockedByPileLock: false`.
+  * Namenssperre (`namenGesperrt`, Divine Gift of Creation/Inventing) gilt auch beim Anlegen einer Ability per Effekt (`canAttachAbilityToHero`, `attachAbilityFromHand`).
+  * Frost „until the end of YOUR next turn", im Zug eines anderen Spielers gesetzt: `addHeroStatus`/`applyCreatureStatus(…, 'frozen', { duration: 1, endetMitZugVon: pi })` — zählt an den Zugenden von `pi` statt an denen des Trägers (`_taueMitZugende`), nie im Zug der Anwendung; `duration` verlängert wie sonst.
+  * `newTargets` mit gleicher Ziel-ID (Ersatz in derselben Zone, Deepsea Encounter): `promptEffectTarget`/`kreaturenWahlFenster` schreiben die neue `cardInstance` in den vorhandenen Eintrag der Zielliste des Aufrufers (`_neuesZielEintragen`).
+  * `postTargetKreaturWahl: true` tragen jetzt auch Divine Gift of Rain und Deepsea Encounter (sehen gewählte Creatures aus `promptEffectTarget`, Ziel-Potions/-Artifacts).
+  * „You can only summon 1 X per turn" immer über `playLimitKey` (Eintritt stempelt), nie im eigenen `onPlay`: die Cycling Demons sind umgestellt.
+  * Wer Boni an einen Anhang-Wirt bucht: beim Teleport `onCardLeaveZone` mit `_teleportBewegung` (alter Wirt) + `attachmentMovedToHost` (neuer Wirt) — Divine Gift of Coolness ist die Vorlage für Buffs.
+  * `onCardLeaveZone` von Sonderwegen (Brett → Deck/Hand/Gelöscht ohne `actionMoveCard`) immer mit `source` UND `sourceOwner` feuern — „leaves the board because of your own card or effect" (Shroomasaur) verlangt sie; `_nest-shared.deleteWithoutDefeat` nimmt `opts.sourceOwner`.
+  * `onStatusApplied` trägt `warStumm`: lag der Hero schon VOR diesem Status still (Frozen/Stunned/negiert)? Für Hero-Effekte, die auf ihren eigenen Stun/Freeze/Negate reagieren (Stellan), zusammen mit `bypassStatusFilterHooks: ['onStatusApplied']`.
+  * Niederlagen-Zählung (`_vermerkeHeldNiederlage`, `_zieleBesiegt`, REVENGE!!!) erfasst auch Heroes, die sofort wiederbelebt wurden (Extra Life, Scarab, Cheat Chair, Fans) — „would be defeated … instead" zählt weiter nicht.
+  * `_hero-creature-shared.platzieren` (Hulijing) ist eine Beschwörung: öffnet das Kettenfenster (Off Duty), feuert `onCardEnterZone`; Rückgabe `{ negiert: true }`, wenn negiert; `opts.beimAuflegen()` läuft erst, wenn die Creature wirklich aufliegt.
+  * „choose a Creature and defeat it" mit eigener Zielliste: `_hero-creature-shared.zielEintraegeAlle(engine, seiteFilter, kartenname)` dazunehmen (`type: 'hero', alsKreatur: true`) und den Erfolg mit `kreaturBesiegt(engine, inst)` prüfen (die Überlagerung bleibt bis zum Zugende liegen).
+  * Preise „heal … from X" (Candlestick Squire): nur Ziele, deren Status heilbar ist, dürfen bezahlen.
+  * Umgelenkter Schaden: „if defeated by redirected damage" über `onHeroKO` + Marke an der Quelle entscheiden (läuft nach Guardian Angel & Co.), nicht über `hp <= 0` direkt nach dem Schaden.
+  * Artifact-Sammler auf dem Brett (`isEquipInZone`) überspringen Karten mit `engine.countsAsAbilityInZone(name, inst)` (Cloak of Edge).
+  * Ausrüstung mit `countsAsAbilityInZone` + `equipEffect` wird wie eine freie Ability aktiviert: gesperrt bei negierten Abilities, Ketten- und Surprise-Fenster mit `abilityZone.zoneKind 'support'`, leihbar durch Lizbeth/Smugbeth (`equipAlsAbilityLeiher`, `geliehenesEquip`; Eintrag in `activatableEquips` mit `geliehen: true`). `hoptKeyFor(pi)` am Skript nennt die Sperre je Name.
+  * Atk-Sperren an einem bestimmten Hero (Doomed Pirate) merken sich den Hero selbst, nicht nur seinen Platz (Teleport verschiebt ihn).
+  * `engine.schadenNichtUmleitbar(source, extra)`: die eine Frage aller Schadens-Umleiter („cannot be redirected": Quelle/Quellskript `cannotBeRedirected`, Truth-Seeing Eye); neue Umleiter rufen nur sie.
+  * `engine.zerstoerungenNegiert` (Zähler): steigt, wenn eine Zerstörungs-Reaktion (Enhanced Guard Dog) negiert; wer nach dem Ablegen noch etwas tut, vergleicht vorher/nachher und bricht ab (`_spellNegatedByEffect` kann alt sein).
+  * Das Hund-Fenster öffnen jetzt auch `sendBoardCardToDiscard` (nicht bei `ignoreGateShield`/`unnegierbar`), `removeArea` und `removeAllAreas(ausser, name, { sourceOwner, vorab, gefragt })`; `areasAbraeumenNegiert(name, sourceOwner, { ausser, vorab })` fragt vorab (Cataclysm).
+  * Wer mehrere Karten ablegt, klammert mit `beginDestroyScope(anzahl)`; `beginDestroyScope(n, null, { jeSeite: instanzen })` zählt je Seite (nur, wenn der Aufrufer nach einer Negation auch den Rest liegen lässt).
+  * `dealDamageToTargets(…, { vorTreffern })`: liefert der Aufruf `false`, gilt die Karte als negiert, kein Treffer.
+  * `engine.stufeUnsenkbar(name)`: Karten, deren Stufe nicht gesenkt werden kann (Last Resort); alle Stufenwege und `senkbareAbzuege` in server.js (Hand-Abzeichen) fragen sie.
+  * `_notifyPlayValidated(boardSide, heroIdx, cd, handIndex, lvOpts)` / `onPlayValidated(cd, engine, brettseite, inst, heroIdx, handIndex, lvOpts)`: `brettseite` ist die Seite des Heroes, nicht der Spieler.
+  * `engine.spellOhneAktionMelden(pi, seite, heroIdx, cardName, lvOpts)` ruft den Skript-Haken `onSpellOhneAktion(engine, inst, { pi, heroIdx, cardName })` für Reactions und Surprises (Forbidden Grimoire).
+  * `engine.zonenSchutzAbgleichen()`: setzt/entfernt den Schutz der Creatures in unberührbaren Support Zones (Charme Lv3); nach jedem Kontrollwechsel eines Heroes aufrufen (Marke `counters._zonenSchutz`).
+  * `isSubmergedProtected(inst, { source, schaden })`: Quelle und Schadensart mitgeben, damit Immunitäten der anderen Creatures zählen.
+  * `counters._hasHaste === 'spirit'`: Haste von Coreling; nur die eigene Marke wieder entfernen. `ps.searchLocked`: `'deck'` sperrt nur Deck-Suchen, `true` alles.
+  * `engine.kreaturKostetAktion(inst, script)` / `creatureActionCostFuer(engine, inst)` (Kreaturskript): kostet der aktive Effekt JETZT eine Action (Sleeping Beauty: der verbundene Hero); nie `script.creatureActionCost` direkt lesen.
+  * `leiheAbgleich(engine, inst)` (Hero-Skript): läuft nach jedem Abgang einer Ability; Lizbeth rechnet damit geliehene ATK sofort neu.
+  * Lizbeth-Spiegel: Ability-Hooks laufen mit `ctx._isLizbethMirror`; „du“ ist der Leiher, der Stapel (Stufe) liegt bei `ctx.card.owner`/`ctx.card.heroIdx`.
+  * `_isHeroPiggyfied(pi, hi)`: nur ein WIRKENDES Schwein zählt (negiert/gefroren ruht die ganze Verwandlung).
+  * `afterBleedDamage` & Bleed-Fenster nur, wenn wirklich Schaden ankam, mit dem echten Betrag.
+  * `engine.gemeinsamerAbgang(insts, fn)`: Klammer für „mehrere Karten verlassen gleichzeitig das Brett“ (setzt `engine._abgangGruppe`); Ersatz-Effekte (Spirit of the Shattered Trident) fragen je Gruppe einmal. Jede Karte, die mehrere Karten zugleich zerstört, klammert ihre Schleife damit.
+  * Ersatz-Fenster/Abgangs-Hook bekommt `toOwner` (Zielspieler bei Diebstahl in die Hand); `stealBoardCardToHand` liefert `false`, wenn der Besitzer die Karte zurückgeholt hat.
+  * `lethalProtection.consumeSelf` fragt zuerst `sonderwegHeimgeholt`.
+  * Nach-Schaden-Handfenster öffnen auch innerhalb einer laufenden Nach-Schaden-Reaction, wenn das Ziel besiegt wurde (`firesOnLethalDamage`, Corpse Explosion auf Corpse Explosion).
+  * `isAscensionReaction` (Trample Sounds) öffnet das Gegenreaktions-Fenster (`_reaktionGespielt`); Einmal-Limit bei Aktivierung über `stempelBeiAktivierung`.
+  * `engine.steuertHero(pi, seite, hero)`: darf `pi` Abilities/aktiven Effekt benutzen — Kontrolle oder Controlled Attack, auch am eigenen, vom Gegner übernommenen Hero. Zaubern/Ausrüsten weiter über `heroSideOf`.
+  * `onCreatureSummoned` / `engine._summonWindow`: `heldSeite` = Brettseite des Heroes, in dessen Zone die Creature steht (≠ `summonerIdx` bei übernommenem Hero).

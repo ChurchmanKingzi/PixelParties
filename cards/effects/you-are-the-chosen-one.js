@@ -85,15 +85,13 @@ module.exports = {
     // ★ Spielgestalter 14.12.2026 („Auch die verbrauchen Ladungen."): unter Mission of the Light Brigade kostet die Karte ZWEI Ladungen — sich selbst („This counts as an additional
     // Action", zu Beginn gebucht) und die Pflichtaktion. Mit nur einer Ladung verpuffte die Pflichtaktion (Hand trotzdem gesperrt): dann gar nicht spielbar.
     if (engine.missionLockActive?.(pi) && engine.missionChargesLeft(pi) < 2) return false;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (andereKarten(engine, pi, hi, pi).length > 0) return true;
-    return false;
+    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => andereKarten(engine, pi, heroIdx, physOwner).length > 0);   // auch geliehene Helden
   },
 
   /** Je Nutzer: mindestens eine Attack oder ein anderer Spell aus der Hand, den DIESER Held ausführen darf. */
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return true;
-    try { return andereKarten(engine, pi, heroIdx, pi).length > 0; } catch { return true; }
+    try { return andereKarten(engine, pi, heroIdx, engine.heldSeiteFuer(pi, heroIdx)).length > 0; } catch { return true; }
   },
 
   hooks: {

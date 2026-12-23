@@ -91,6 +91,7 @@ function sammleKandidaten(engine, pi = null) {
 
     let grund = null;
     if (inst.counters?.negated || inst.counters?.nulled) grund = 'negated';
+    else if (engine.isCreatureEffectSuppressed(inst)) grund = 'effects suppressed';   // Frozen, Stunned, …: `reactivateCreatureEffect` bräche ab
     else if (engine.isCreatureActiveEffectLocked(inst)) grund = 'active effects locked';   // W15a (Al, R6): Unwanted Audience sperrt auch die geliehene Aktivierung — ausgegraut statt wählbar-und-wirkungslos
     else if (inst.counters?._effectLockedTurn === engine.gs.turn) grund = 'used this turn';
     else if (!hasNumericCreatureLevel(cd)) grund = 'no level';   // Artifact Creatures haben kein Level (Als Ruling 9.10.)

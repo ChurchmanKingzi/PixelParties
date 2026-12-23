@@ -40,6 +40,8 @@
 //  ohne dass irgendein Negationspfad eine Ausnahme braeuchte.
 // ═══════════════════════════════════════════
 
+const { hatEffekt } = require('./_gained-effects-shared');
+
 const ALICE_NAME = 'Alice, the Transfer Student';
 
 /**
@@ -89,7 +91,7 @@ function sharingActive(gs, pi) {
   let aliceBeiAnderen = false;
   for (let seite = 0; seite < (gs.players || []).length; seite++) {
     for (const h of (gs.players[seite]?.heroes || [])) {
-      if (h?.name !== ALICE_NAME) continue;
+      if (!hatEffekt(h, ALICE_NAME)) continue;   // auch gelernt (Dangerous Knowledge, Initiation Ritual, Pseudonia)
       const kontrolleur = h.charmedBy ?? h.permaControlBy ?? seite;
       if (kontrolleur === pi) {
         if (seite === pi) ps._aliceShareActive = true;   // eigene Spalte: Schalter wie bisher

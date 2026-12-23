@@ -30,6 +30,7 @@ const FLUG_MS = 900;   // Flugzeit der Karte (Handplatz erreicht), bevor die Akt
 /** Karten aus den Ablagen aller Gegner: je Name ein Eintrag (erster Gegner, der ihn hält). */
 function kandidaten(engine, pi) {
   const out = new Map();
+  if (engine.borisHidesOpponentSide(pi)) return [];   // Boris des Gegners: keine seiner Karten auf meine Hand (wie Xiong, Herbithorn Demon)
   for (const oi of engine.opponentsOf(pi)) {
     const ps = engine.gs.players[oi];
     for (const name of (ps?.discardPile || [])) {

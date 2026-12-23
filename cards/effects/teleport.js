@@ -182,8 +182,12 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   tauscheIndexInListe(ps.heroesAttackedThisTurn, a, b);
   // Zweis Leihgaben gehen an denselben Hero zurück, nicht an seinen alten Platz.
   for (const e of gs._zweiLeihen || []) if (e.seite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  // Verzögerte Spells (Atta, Ghostly Warning): „this Hero" wirkt sie, egal an welchem Platz er dann steht.
+  for (const e of gs._verzoegerteZauber || []) if (e.wirkerSeite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
   // Soulmates (Hook-Up Haunting): die Verbindung gehört dem Hero, nicht seinem Platz.
   for (const e of [gs.soulmates?.a, gs.soulmates?.b]) if (e?.owner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  // Vengeful Attack: „a target that has defeated a target you control" ist der Hero, nicht sein alter Platz.
+  for (const { taeter: t } of gs._toetungen || []) if (t?.art === 'hero' && t.seite === seite) t.heroIdx = t.heroIdx === a ? b : t.heroIdx === b ? a : t.heroIdx;
   if (ps.comboLockHeroIdx === a) ps.comboLockHeroIdx = b; else if (ps.comboLockHeroIdx === b) ps.comboLockHeroIdx = a;
   tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
   if (gs.hoptUsed) {

@@ -353,6 +353,9 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // server (post-hero-cost, pre-chain) — once we've claimed the card
   // the cast is committed and counts even if the reaction chain negates.
   const _zaehlerVorher = { n: ps._actionsPlayedThisPhase, bonus: ps._bonusMainActions };   // W13 (Q129): bei Abbruch zurückgeben
+  // „may immediately use ANOTHER Spell“ (Silence): der Nachguss ist dieser eine Spell und verbraucht den Bonus sofort, wie `doPlaySpell` und der Sofort-Guss; ein Abbruch gibt ihn zurück.
+  const _bonusVorher = ps._silenceBonusSpell;
+  if (ps._spellLockTurn === gs.turn && _bonusVorher === gs.turn) ps._silenceBonusSpell = -1;
   if (gs.currentPhase === 3 && engine.zusatzaktionZaehltInAktionsphase(pi)) {
     ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
     if (ps._actionsPlayedThisPhase === 2 && (ps._bonusMainActions || 0) > 0) {
@@ -398,6 +401,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   const abbrechen = () => {
     if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
     ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
+    ps._silenceBonusSpell = _bonusVorher;
     engine.zusatzaktionErstatten(_ladung);   // 14.12.2026: auch die vorgebuchte Mission-Ladung zurück
     engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
     zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck

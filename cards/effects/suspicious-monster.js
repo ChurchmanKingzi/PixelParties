@@ -164,15 +164,16 @@ async function landeNachTausch(engine, pi, data) {
   });
   engine.sync();
 
+  const opfer = engine.takeTributeSummonExtras(CARD_NAME, pi, { _tributePaid: true });   // der Tausch IST eine Beschwörung durch ein Opfer (Rubin, the Dragoneer Champion)
   const hostHero = fps?.heroes?.[heroIdx];
   const onDeadHero = !hostHero?.name || hostHero.hp <= 0;
   await engine.runHooks('onPlay', {
     _onlyCard: newInst, playedCard: newInst, cardName: CARD_NAME,
     zone: 'support', heroIdx, zoneSlot: slotIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   engine.sync();
   return false; // placement consumed (`_placementConsumedByCard`) — wie bei den Deepsea-Tauschen `false`: der Server platziert nicht selbst, und Wege mit `summonCreatureWithHooks` (Sofort-Aktion aus der Hand) legen nicht ein zweites Mal (N3-06, W24).
@@ -311,15 +312,16 @@ async function sacrificeSwapAtomar(ctx) {
   engine._untrackCard(occ.id);
 
   // (6) Suspicious Monster's own on-summon lifecycle.
+  const opfer = engine.takeTributeSummonExtras(CARD_NAME, pi, { _tributePaid: true });   // der Tausch IST eine Beschwörung durch ein Opfer (Rubin, the Dragoneer Champion)
   const hostHero = fps?.heroes?.[heroIdx];
   const onDeadHero = !hostHero?.name || hostHero.hp <= 0;
   await engine.runHooks('onPlay', {
     _onlyCard: newInst, playedCard: newInst, cardName: CARD_NAME,
     zone: 'support', heroIdx, zoneSlot: slotIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   engine.sync();
 

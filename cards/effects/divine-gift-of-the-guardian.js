@@ -97,9 +97,10 @@ module.exports = {
       const handIdx = q ? q.idx : -1;
       if (q) {
         // Einsatz-Beleg für den Trainings-Recorder: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
+        const stapel = engine.rxStapel(q, 'Divine Gift of the Guardian', wirkerPlan.casterSeite ?? pi, wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: 'Divine Gift of the Guardian',
-          from: q.ausVorrat ? 'creation' : 'hand', to: 'discard', asPlay: true,
+          from: q.ausVorrat ? 'creation' : 'hand', to: stapel, asPlay: true,
           fromHandIdx: handIdx,
         });
         engine.rxNimm(ps, q);
@@ -109,7 +110,7 @@ module.exports = {
         // nach dem Flug wieder auf (Als Befund 18.9. zu „Dive Down").
         engine.sync();
         engine.notePlayedFromHand(pi);
-        engine.legeInStapel(engine._rxAblagePs(ps, 'Divine Gift of the Guardian', q), 'discard', 'Divine Gift of the Guardian');   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(engine._rxAblagePs(ps, 'Divine Gift of the Guardian', q), stapel, 'Divine Gift of the Guardian');   // W3/W5a: Stapel des permanenten Besitzers
       }
       await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
 

@@ -110,6 +110,14 @@ module.exports = {
       });
       await engine._delay(RITUAL_MS);
 
+      // Der Abstieg selbst ist ein Effekt auf den Helden und prallt an Resistance, Barrier of Faith und Escape Device ab — das Ruling ① oben nimmt nur die HP-REDUKTION vom Schutz aus.
+      if (engine.hasEffectImmunity(ziel.owner, ziel.heroIdx, ctx.card)
+          || await engine.heroNonDamageEffectBlocked(ziel.owner, ziel.heroIdx, 'descend', { sourceOwner: pi, source: ctx.card })) {
+        engine.log('audience_fizzle', { player: ps.username, target: obersteForm, reason: 'protected' });
+        engine.sync();
+        return;
+      }
+
       // Der eigentliche Abstieg: Ein-Ebenen-Pop, oberste Form in die
       // Ablage (Standardweg), HP-Regel v674 (Boden bei 1, kein Revive,
       // kein Schutz). KEIN `notADescend` — das hier IST ein Descend.

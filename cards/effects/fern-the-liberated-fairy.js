@@ -99,7 +99,7 @@ module.exports = {
   /** Der Preis, Teil 2: die drei gewählten Ausrüstungen gehen GLEICHZEITIG in die Ablage. */
   async payAscensionCost(engine, pi, heroIdx, hs, gewaehlt) {
     const insts = (Array.isArray(gewaehlt) ? gewaehlt : []).filter(i => i && i.zone === 'support');   // eine Reaktion kann eine Ausrüstung inzwischen weggenommen haben
-    await Promise.all(insts.map(inst => engine.sendBoardCardToDiscard(inst, { source: CARD_NAME, sourceOwner: pi })));
+    await engine.gemeinsamerAbgang(insts, () => Promise.all(insts.map(inst => engine.sendBoardCardToDiscard(inst, { source: CARD_NAME, sourceOwner: pi }))));
     engine.sync();
     await engine._delay(350);
   },

@@ -131,7 +131,7 @@ async function wirken(ctx) {
   const noch = engine.cardInstances.find(c => c.id === inst.id && (c.zone === 'surprise' || c.zone === 'support'));
   if (!noch) { engine.log('trap_sabotage_fizzle', { player: ps.username }); engine.sync(); return; }
   const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: heroSeite };
-  const vorher = noch.zone;
+  const vorher = noch.zone, negiertVor = engine.zerstoerungenNegiert;
   if (vorher === 'surprise') {
     await engine.actionDestroyCard(quelle, noch, { sourceName: CARD_NAME });
   } else {
@@ -139,6 +139,7 @@ async function wirken(ctx) {
   }
   const abgelegt = noch.zone !== vorher;
   engine.sync();
+  if (engine.zerstoerungenNegiert > negiertVor) return;   // Enhanced Guard Dog: „Negate that card" — auch die Kopien aus Hand und Deck bleiben
 
   // ── 4. Alle Kopien aus Hand und Deck des Kontrolleurs ──
   const gleich = (n) => baseCardName(n) === baseCardName(name);

@@ -107,7 +107,7 @@ function aktivierbareEintraege(engine, playerIdx) {
       const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
       if (!script?.creatureEffect) continue;
       if (engine.oncePerGameEffectUsed(playerIdx, script, inst.name)) continue;
-      const isActionCost = !!script.creatureActionCost;
+      const isActionCost = engine.kreaturKostetAktion(inst, script);
       if (isActionCost) {
         if (engine.areActionsBlocked(playerIdx)) continue;
         if (!isAction && !engine.hasAdditionalActionForCategory(playerIdx, 'ability_activation')) continue;
@@ -255,7 +255,8 @@ function anlegenOhneEinsatz(engine, seite, heroIdx, name) {
  * Die Karte `name` aus `pile` ('hand' | 'deck') auf den Helden legen. Zählt als Platzierung (= Beschwörung im Sinne der Zähler): Flug zur Heldenzone, Einsatz-Hook
  * (`onPlay`, „When you summon this Creature"), Beschwörungszähler, Eintritts-Limit. Die Karte darf sofort ihren aktiven Effekt benutzen („Haste": der Held selbst
  * war nicht beschwörungsmüde).
- * @returns {Promise<object|null>} die Überlagerung oder null
+ * `opts.beimAuflegen()`: läuft, sobald das Auflegen feststeht (Verwandlungsbild).
+ * @returns {Promise<object|null>} die Überlagerung, `{ negiert: true }` (vom Gegner negiert, Karte ist weggeräumt) oder null
  */
 async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
   const gs = engine.gs;
@@ -265,6 +266,21 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
   if (ablehnungsgrund(engine, pi, seite, heroIdx, name)) return null;
   const kosten = await engine.platzKosten(name, seite, heroIdx, -1, pi, opts.source, { quelle: pile });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
   if (!kosten) return null;
+  // „place" ist Beschwörung: das Kettenfenster des Gegners (Off Duty …) öffnet wie in `actionPlaceCreature` VOR der Entnahme; negiert, findet das Auflegen nie statt (der Effekt ist verbraucht).
+  if (!engine._inMctsSim && engine._placementReactorHeld(pi)) {
+    const aeussereKette = engine._inReactionCheck;
+    let kette;
+    try {
+      kette = await engine.executeCardWithChain({ cardName: name, owner: pi, cardType: 'Creature', goldCost: 0, resolve: null, fromBoard: pile !== 'hand', isPlacement: true, mitOpfer: !!kosten._tributePaid });
+    } finally { engine._inReactionCheck = aeussereKette; }
+    if (kette?.negated) {
+      if (pile === 'deck') await engine.takeFromPile(pi, 'deck', name, { source: opts.source });
+      await engine._negatedPlacementRoute(name, pi, pile === 'deck' ? 'none' : 'hand', {}, kette);
+      engine.sync();
+      return { negiert: true };
+    }
+  }
+  if (typeof opts.beimAuflegen === 'function') opts.beimAuflegen();
   const taken = await engine.takeFromPile(pi, pile, name, { source: opts.source, shuffle: pile === 'deck' });
   if (!taken) return null;
   engine._pileFlight(pi, taken.name, pile, 'hero', {
@@ -279,6 +295,12 @@ async function platzieren(engine, pi, seite, heroIdx, name, pile, opts = {}) {
     _onlyCard: inst, playedCard: skriptSicht(inst), cardName: taken.name, zone: 'support', heroIdx, zoneSlot: -1,
     ...kosten, _isPlacement: true, _summonedFromPile: pile, _skipReactionCheck: true,
   });
+  // Eintritt wie jede Platzierung: Zugzähler, On-Summon-Fenster (`onCreatureSummoned`, Surprise-on-Summon). Die Karte liegt AUF dem Helden, betritt also keine Support Zone (`_skipEnterSupportSurprise`).
+  if (istUeberlagerung(inst) && engine.cardInstances.includes(inst)) {
+    await engine.runHooks('onCardEnterZone', {
+      enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, ...kosten, _isPlacement: true, _summonedFromPile: pile, _skipReactionCheck: true, _skipEnterSupportSurprise: true,
+    });
+  }
   engine.sync();
   return inst;
 }
@@ -433,7 +455,22 @@ function zielEintraege(engine, brettSeite, seiteFilter, config, quellName) {
   return out;
 }
 
+/**
+ * `zielEintraege` über alle Brettseiten — für Karten mit eigener Kreaturenliste, die „choose a Creature and defeat it" sagen (Burned Contract, Goldify, Ultimate Destroyer Punch).
+ * `seiteFilter(inst)` wie oben (leer = beide Seiten).
+ */
+function zielEintraegeAlle(engine, seiteFilter, quellName) {
+  return engine.gs.players.flatMap((_, seite) => zielEintraege(engine, seite, seiteFilter, null, quellName));
+}
+
+/** Wurde die Kreatur besiegt? Eine Überlagerung bleibt bis zum Zugende liegen (`_tot`), jede andere Kreatur hat ihre Support Zone verlassen. */
+function kreaturBesiegt(engine, inst) {
+  if (istUeberlagerung(inst)) return !!wirtVon(engine, inst)?.hero?.heldKreatur?._tot;
+  return !engine.cardInstances.includes(inst) || inst.zone !== 'support';
+}
+
 module.exports = {
+  zielEintraegeAlle, kreaturBesiegt,
   ZONE, skriptSicht, istUeberlagerung, spiegeln, ueberlagerung, istHeldKreatur, wirtVon, aktivierbareEintraege, ablehnungsgrund, schulStufe, kandidaten,
   platzieren, anlegenOhneEinsatz, entfernen, maxHpZurueck, zugendeAufraeumen, heldStirbt, bewegungAbfangen, zielEintraege, alsKreaturWaehlbar, WEGBEWEGENDE_WAHL, entferneFremdeUeberlagerungen,
 };

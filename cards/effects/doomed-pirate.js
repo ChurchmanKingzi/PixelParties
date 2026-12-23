@@ -97,8 +97,10 @@ module.exports = {
       const engine = ctx._engine;
       const bind = card.counters?.doomedHero;
       if (!bind) return;
-      const hero = engine.gs.players[bind.owner]?.heroes?.[bind.heroIdx];
-      if (hero) engine.atkSperreLoesen(hero, bind.owner, bind.heroIdx, card.id);
+      // Der Held trägt die Sperre bei sich (`hero.atkSperren`): dort suchen, nicht am gemerkten Platz — Teleport kann ihn verschoben haben.
+      engine.gs.players.forEach((p, seite) => (p?.heroes || []).forEach((hero, heroIdx) => {
+        if (hero?.atkSperren?.includes(card.id)) engine.atkSperreLoesen(hero, seite, heroIdx, card.id);
+      }));
       delete card.counters.doomedHero;
       engine.sync();
     },

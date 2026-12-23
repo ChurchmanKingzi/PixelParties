@@ -396,7 +396,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   if (!engine.tokenAbgang(inst)) {   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
     const _besitzer = engine.kartenBesitzerVon(inst);
     // Welle 12: Handindex-Sperren (Lawn Gnome) wandern mit · W64c: bleibt Eigentum des Besitzers (Platzmarke), auch wenn der Kontrolleur nicht der Besitzer ist
-    await engine.handZugangFenster(ps, cardName, { vonInst: inst, source: sourceName, ...(_vampir ? { flugVorab: true } : {}), ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
+    await engine.handZugangFenster(ps, cardName, { vonInst: inst, source: sourceName, quelleSeite: opts.sourceOwner, ...(_vampir ? { flugVorab: true } : {}), ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
   }
 
   engine.log('deepsea_return_to_hand', {

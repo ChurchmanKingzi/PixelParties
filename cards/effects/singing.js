@@ -63,6 +63,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { hasCardType }    = require('./_hooks');
+const { heldenEffektWirkt } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Singing';
 
@@ -97,7 +98,7 @@ function _einsetzbar(engine, pi, inst, script, held) {
   if (engine.isCreatureEffectSuppressed(inst)) return false;       // negated / nulled / frozen / stunned …
   if (engine.isCreatureActiveEffectLocked(inst)) return false;     // W14b (Q152): Unwanted Audience sperrt den aktiven Effekt
   if (inst.counters?._effectLockedTurn === engine.gs.turn) return false;   // „in any way" gesperrt (Spirit of the Forbidden Grimoire)
-  if (script.creatureActionCost && !_aktionsGeber(engine, pi, held)) return false;
+  if (engine.kreaturKostetAktion(inst, script) && !_aktionsGeber(engine, pi, held)) return false;
   if (typeof script.canActivateCreatureEffect !== 'function') return true;
   const zurueck = _leihen(engine, inst, pi);
   try {
@@ -147,14 +148,14 @@ function _benutzbareKreaturen(engine, gs, pi, kontrolleur, level, held, eigene) 
   return results;
 }
 
-function _isMeguHosted(gs, pi, heroIdx) {
-  return gs.players[pi]?.heroes?.[heroIdx]?.name === 'Cute Starlet Megu';
+function _isMeguHosted(engine, seite, heroIdx) {
+  return heldenEffektWirkt(engine, seite, heroIdx, 'Cute Starlet Megu');   // auch gewonnen (Dangerous Knowledge); negiert ruht der Effekt
 }
 
 function _getAllSingableCreatures(engine, gs, pi, heroIdx, level, feld = pi) {
   const held = { heroIdx, heroOwner: feld };
   const opponents = _benutzbareKreaturen(engine, gs, pi, engine.opponentOf(pi), level, held, false);
-  if (!_isMeguHosted(gs, feld, heroIdx)) return opponents;
+  if (!_isMeguHosted(engine, feld, heroIdx)) return opponents;
   return opponents.concat(_benutzbareKreaturen(engine, gs, pi, pi, level, held, true));
 }
 
@@ -192,7 +193,7 @@ module.exports = {
     const hero   = gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
     if (!hero?.name) return false;
 
-    const isMegu     = _isMeguHosted(gs, feld, ctx.cardHeroIdx);
+    const isMegu     = _isMeguHosted(engine, feld, ctx.cardHeroIdx);
     const candidates = _getAllSingableCreatures(engine, gs, pi, ctx.cardHeroIdx, level, feld);
     if (candidates.length === 0) return false;
 
@@ -271,7 +272,7 @@ module.exports = {
 
     // Aktionskosten der Kreatur zahlt der singende Held (Lovely Teddy / Spy in the Enemy's Camp: ein eigener Held) — VOR dem Effekt, bei Abbruch zurück.
     let aktionInst = null;
-    if (script.creatureActionCost) {
+    if (engine.kreaturKostetAktion(realInst, script)) {
       aktionInst = engine.consumeAdditionalAction(pi, _aktionsGeber(engine, pi, held));
       if (!aktionInst) return false;
     }

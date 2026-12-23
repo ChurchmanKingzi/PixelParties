@@ -59,20 +59,8 @@
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { getCleansableStatuses } = require('./_hooks');
-const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Johanna, Crusader of Light';
-
-/** Schaden, der laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt) — `cannotBeRedirected` an Quelle oder Quellskript (wie Mean Cute Cat). */
-function _nichtUmleitbar(source, extra) {
-  if (extra) return true;
-  if (!source) return false;
-  if (source.cannotBeRedirected) return true;
-  if (source.name) {
-    try { if (loadCardEffect(source.name)?.cannotBeRedirected) return true; } catch { /* unbekannte Quelle: normal */ }
-  }
-  return false;
-}
 
 /** Text der Bestätigung: normal = Umleitung der Hälfte; unreduzierbar = Ziel nimmt alles, Johanna ZUSÄTZLICH die Hälfte. */
 function _umleitungsText(redirected, amount, fromName, additiv) {
@@ -172,7 +160,7 @@ async function _heldUmleitung(ctx, istTrue) {
   const target = ctx.target;
   if (!target || target.hp == null) return;
   if (ctx.amount == null || ctx.amount <= 0) return;
-  if (_nichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;   // Acid Vial: „cannot be … redirected"
+  if (engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;   // Acid Vial: „cannot be … redirected"
 
   const ownerIdx = johannaInst.owner;
   const ownerPs = gs.players[ownerIdx];
@@ -339,7 +327,7 @@ module.exports = {
         if (e.amount == null || e.amount <= 0) continue;
         const targetCtrl = e.inst.controller ?? e.inst.owner;
         if (targetCtrl !== ctrl) continue;
-        if (_nichtUmleitbar(e.source, e.cannotBeRedirected)) continue;   // Acid Vial / Glasowt: „cannot be … redirected"
+        if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;   // Acid Vial / Glasowt: „cannot be … redirected"
 
         const redirected = Math.ceil(e.amount / 2);
         if (redirected <= 0) continue;

@@ -52,7 +52,7 @@ function heroHasEquipment(ps, heroIdx, cardDB, engine) {
     if (engine) {
       // Use centralized equip detection (handles treatAsEquip, Hero-in-support, etc.)
       const inst = engine.cardInstances.find(c => c.owner === seite && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si);
-      if (engine.isEquipInZone(slot[0], inst)) return true;
+      if (engine.isEquipInZone(slot[0], inst) && !engine.countsAsAbilityInZone(slot[0], inst)) return true;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     } else {
       const cd = cardDB[slot[0]];
       if (cd && (cd.subtype || '').toLowerCase() === 'equipment') return true;

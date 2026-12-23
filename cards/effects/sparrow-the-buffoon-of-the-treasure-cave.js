@@ -317,7 +317,7 @@ module.exports = {
       if (ctx.potionName === 'Boulder in a Bottle' && s.gs._boulderSelbstPlatziert != null) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;
       const potionName = ctx.potionName;
-      const selbstGelegt = ctx.fromHandIndex === -1;
+      const selbstGelegt = ctx.fromHandIndex === -1 && !ctx.imStapel;
       const pileOwner = ctx.pileOwner ?? (selbstGelegt ? ctx.potionOwner : null);
       if (zonenFuer(engine, pi, feld, heroIdx, potionName).length === 0) return;
       if (pileOwner == null || !gs.players[pileOwner]) {

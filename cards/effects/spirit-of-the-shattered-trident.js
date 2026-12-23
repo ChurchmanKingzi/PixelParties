@@ -39,9 +39,11 @@
 //    `actionMoveCard` (Vorbild The White Eye), die dafuer ab v759 nicht
 //    mehr nur die Ablage abdeckt, sondern jedes Ziel ausser der Hand.
 //
-//    Gefragt wird JE ARTEFAKT. Raeumt ein Effekt mehrere auf einmal ab
-//    (Blind Destruction), kommt die Frage mehrfach — die Umleitung
-//    haengt am einzelnen Kartenzug, eine Buendelung gibt es dort nicht.
+//    „Whenever ArtifactS … discard 1 card to add THEM back": raeumt EIN
+//    Effekt mehrere gleichzeitig ab (Blind Destruction, Disarm, Tod des
+//    Traegers), kommt EINE Frage und EIN Abwurf fuer alle. Der Effekt
+//    meldet die Gruppe ueber `engine.gemeinsamerAbgang(insts, fn)`; das
+//    Gold gibt es je Karte, sobald sie wirklich geht.
 // ═══════════════════════════════════════════
 
 const { hasCardType, heldSeite } = require('./_hooks');
@@ -66,6 +68,7 @@ function ausruestungAm(engine, pi, heroIdx) {
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     if (!cd || !hasCardType(cd, 'Artifact')) continue;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.isEquipInZone(inst.name, inst)) continue;
     out.push(inst);
   }
@@ -78,6 +81,47 @@ function spiritSteht(engine, pi) {
     c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
     && (c.controller ?? c.owner) === pi
     && !c.counters?.negated && !c.counters?.nulled);
+}
+
+/** Ist `weg` ein Artefakt an einem Helden, den `pi` kontrolliert? */
+function rettbar(engine, pi, weg, seite, heroIdx) {
+  const cd = engine.getEffectiveCardData(weg) || engine._getCardDB()[weg.name];
+  if (!cd || !hasCardType(cd, 'Artifact') || !engine.isEquipInZone(weg.name, weg)) return false;
+  const wirt = engine.gs.players[seite]?.heroes?.[heroIdx];
+  return !!wirt?.name && engine.heroSideOf(seite, wirt) === pi;
+}
+
+/** Halbe Kosten, aufgerundet. */
+function goldFuer(engine, weg) {
+  const cd = engine.getEffectiveCardData(weg) || engine._getCardDB()[weg.name];
+  return Math.ceil((cd?.cost || 0) / 2);
+}
+
+/** Frage + Abwurf für alle Karten in `gehende` zusammen. `true` = bezahlt. */
+async function rueckholungBezahlt(engine, pi, gehende) {
+  // Kosten: eine Handkarte. Ohne Hand kein Angebot.
+  const ps = engine.gs.players[pi];
+  if (!ps || (ps.hand || []).length === 0 || ps.handLocked) return false;
+  const gold = gehende.reduce((n, i) => n + goldFuer(engine, i), 0);
+  const namen = gehende.map(i => i.name).join(', ');
+  const ja = await engine.promptGeneric(pi, {
+    type: 'confirm', title: CARD_NAME,
+    message: `${namen} ${gehende.length > 1 ? 'are' : 'is'} about to leave the board. Discard 1 card to take ${gehende.length > 1 ? 'them' : 'it'} back to your hand instead${gold > 0 ? ` and gain ${gold} Gold` : ''}?`,
+    showCard: gehende[0].name,
+    showCardLeft: CARD_NAME,
+    confirmLabel: '🔱 Reclaim',
+    cancelLabel: 'Let it go',
+    cancellable: true,
+  });
+  if (!engine._confirmSaidYes(ja)) return false;
+
+  // ★ W74c: von Boris erlassene Kosten gelten als bezahlt (`zahleAbwurfKosten`).
+  const kosten = await engine.zahleAbwurfKosten(pi, 1, {
+    title: CARD_NAME, source: CARD_NAME,
+    cancellable: true,
+    description: `Discard 1 card to reclaim ${namen}.`,
+  });
+  return !!kosten.bezahlt;   // sonst abgebrochen
 }
 
 module.exports = {
@@ -97,7 +141,7 @@ module.exports = {
   /** ② Die Zusatzaktion steht nur, wenn die Kosten zahlbar sind. */
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
-    return ausruestungAm(engine, pi, heroIdx).length > 0;
+    return ausruestungAm(engine, heldSeite(gs, pi, heroIdx), heroIdx).length > 0;   // Brettseite des übernommenen Helden
   },
 
   /**
@@ -221,46 +265,26 @@ module.exports = {
       if (!weg) return;
       if (engine._tridentPayingCost) return;       // eigene Kosten, s.o.
       if (ctx.fromZone !== 'support') return;
-      if (ctx.toZone === 'hand') return;           // „except your hand\"
+      const pi = ctx.cardOwner;
+      if (ctx.toZone === 'hand' && (ctx.toOwner == null || ctx.toOwner === pi)) return;   // „except YOUR hand\" — die des Gegners zaehlt (Mine! Mine! Mine!)
       if (weg._returnToHand) return;               // schon jemand schneller
 
       // Der Spirit muss stehen und wirksam sein.
-      const pi = ctx.cardOwner;
       if (!spiritSteht(engine, pi)) return;
 
       // Artefakt an einem Helden, den ICH kontrolliere.
-      const cd = engine.getEffectiveCardData(weg) || engine._getCardDB()[weg.name];
-      if (!cd || !hasCardType(cd, 'Artifact')) return;
-      if (!engine.isEquipInZone(weg.name, weg)) return;
-      const spaltenBesitzer = ctx.fromOwner ?? weg.owner;
-      const wirt = gs.players[spaltenBesitzer]?.heroes?.[ctx.fromHeroIdx ?? weg.heroIdx];
-      if (!wirt?.name) return;
-      if (engine.heroSideOf(spaltenBesitzer, wirt) !== pi) return;
-
-      // Kosten: eine Handkarte. Ohne Hand kein Angebot.
+      if (!rettbar(engine, pi, weg, ctx.fromOwner ?? weg.owner, ctx.fromHeroIdx ?? weg.heroIdx)) return;
       const ps = gs.players[pi];
-      if (!ps || (ps.hand || []).length === 0) return;
-      if (ps.handLocked) return;
+      const gold = goldFuer(engine, weg);
 
-      const gold = Math.ceil((cd.cost || 0) / 2);
-      const ja = await engine.promptGeneric(pi, {
-        type: 'confirm', title: CARD_NAME,
-        message: `${weg.name} is about to leave the board. Discard 1 card to take it back to your hand instead${gold > 0 ? ` and gain ${gold} Gold` : ''}?`,
-        showCard: weg.name,
-        showCardLeft: CARD_NAME,
-        confirmLabel: '🔱 Reclaim',
-        cancelLabel: 'Let it go',
-        cancellable: true,
-      });
-      if (!engine._confirmSaidYes(ja)) return;
-
-      // ★ W74c: von Boris erlassene Kosten gelten als bezahlt (`zahleAbwurfKosten`).
-      const kosten = await engine.zahleAbwurfKosten(pi, 1, {
-        title: CARD_NAME, source: CARD_NAME,
-        cancellable: true,
-        description: `Discard 1 card to reclaim ${weg.name}.`,
-      });
-      if (!kosten.bezahlt) return;   // abgebrochen
+      // Gehen mehrere gleichzeitig, gilt die erste Antwort (und ihr Abwurf) fuer alle — auch bei gleichzeitigen Fenstern (Fern), darum das Versprechen statt des Ergebnisses.
+      const gruppe = engine._abgangGruppe?.insts.includes(weg) ? engine._abgangGruppe : null;
+      if (gruppe) {
+        gruppe.trident = gruppe.trident || {};
+        gruppe.trident[pi] = gruppe.trident[pi] || rueckholungBezahlt(engine, pi, gruppe.insts.filter(i => i === weg
+          || (i.zone === 'support' && !i._returnToHand && rettbar(engine, pi, i, engine.physicalSide(i), i.heroIdx))));
+        if (!(await gruppe.trident[pi])) return;
+      } else if (!(await rueckholungBezahlt(engine, pi, [weg]))) return;
 
       // Ab hier laeuft es: Umleitung setzen und Gold gutschreiben.
       weg._returnToHand = true;

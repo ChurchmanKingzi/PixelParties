@@ -26,10 +26,11 @@
 //  durch, war das Grimoire unentbehrlich → Merkzettel am Zaehler.
 //
 //  Eingeloest wird der Merkzettel in `onAnyActionResolved` (feuert
-//  fuer jedes Handspiel, auch negierte — „casts" ist der Cast, nicht
+//  fuer jedes Handspiel; negierte: `afterSpellPrevented` — „casts" ist der Cast, nicht
 //  die Aufloesung; ein ABGEBROCHENER Cast erreicht den Hook nicht, der
 //  Zettel wird dann von der naechsten Pruefung ueberschrieben oder
-//  am Zugbeginn geloescht). Effekt-Casts aus Deck/Ablage laufen nicht
+//  am Zugbeginn geloescht); Reactions und Surprises sind keine Aktion
+//  und melden sich ueber `onSpellOhneAktion`. Effekt-Casts aus Deck/Ablage laufen nicht
 //  ueber die Pruefung — sie zaehlen nicht („normally use" meint das
 //  Handspiel gegen die Heldenstufe).
 //
@@ -48,6 +49,23 @@ function heroHasGrimoire(engine, playerIdx, heroIdx) {
   return engine.cardInstances.some(c =>
     c.owner === playerIdx && c.zone === 'support' && c.heroIdx === heroIdx
     && (c.counters?._effectOverride || c.name) === CARD_NAME);
+}
+
+/** Der vermerkte Cast ist gewirkt: Grimoire in die Ablage. */
+async function einloesen(engine, inst, heroIdx, cardName) {
+  const zettel = inst?.counters?._grimoireCrutch;
+  if (!zettel || heroIdx !== inst.heroIdx) return;
+  const trifft = zettel.some(z => z.cardName === cardName && z.turn === engine.gs.turn);
+  if (!trifft || inst.zone !== 'support') return;
+  delete inst.counters._grimoireCrutch;
+  const seite = engine.physicalSide(inst), pi = inst.controller ?? inst.owner;
+  await engine.effectSourceGlow(seite, CARD_NAME);
+  engine.log('grimoire_spent', {
+    player: engine.gs.players[pi]?.username, card: CARD_NAME, spell: cardName,
+    hero: engine.gs.players[seite]?.heroes?.[inst.heroIdx]?.name,
+  });
+  await engine.actionMoveCard(inst, 'discard');
+  engine.sync();
 }
 
 module.exports = {
@@ -71,22 +89,23 @@ module.exports = {
 
   /**
    * Merkzettel: dieser Spell dieses Helden waere OHNE das Grimoire
-   * nicht spielbar gewesen. Gleicher Spieler, gleicher Held, Spell.
+   * nicht spielbar gewesen. Gleiche Brettseite, gleicher Held, Spell.
+   * Je Spell ein Eintrag: waehrend ein Spell laeuft, kann der Held einen
+   * zweiten wirken (Ersatzaktion von Invisibility Cloak).
    */
-  onPlayValidated(cardData, engine, ownerIdx, inst, heroIdx, _handIndex) {
+  onPlayValidated(cardData, engine, ownerIdx, inst, heroIdx, _handIndex, lvOpts = {}) {
     if (!cardData || !hasCardType(cardData, 'Spell')) return;
-    if (inst.heroIdx !== heroIdx || inst.owner !== ownerIdx) return;
-    const ohneGrimoire = engine.heroMeetsLevelReq(ownerIdx, heroIdx, cardData, {
-      excludeReducerInstId: inst.id,
-      handIdx: _handIndex,   // W15b (C2): GENAU diese Handkopie (Rabatt einer anderen Kopie zählt nicht)
-    });
+    if (inst.heroIdx !== heroIdx || engine.physicalSide(inst) !== ownerIdx) return;
     if (!inst.counters) inst.counters = {};
-    if (ohneGrimoire) {
-      delete inst.counters._grimoireCrutch;
-    } else {
-      inst.counters._grimoireCrutch = { cardName: cardData.name, turn: engine.gs.turn };
+    const zettel = (inst.counters._grimoireCrutch || []).filter(z => z.cardName !== cardData.name);
+    if (!engine.heroMeetsLevelReq(ownerIdx, heroIdx, cardData, { ...lvOpts, excludeReducerInstId: inst.id })) {   // W15b (C2): `lvOpts.handIdx` = GENAU diese Handkopie
+      zettel.push({ cardName: cardData.name, turn: engine.gs.turn });
     }
+    if (zettel.length) inst.counters._grimoireCrutch = zettel; else delete inst.counters._grimoireCrutch;
   },
+
+  /** Reaction oder Surprise: kein `onAnyActionResolved`, der Cast loest den Zettel gleich ein. */
+  onSpellOhneAktion: (engine, inst, { heroIdx, cardName }) => einloesen(engine, inst, heroIdx, cardName),
 
   hooks: {
     onTurnStart: (ctx) => {
@@ -95,26 +114,15 @@ module.exports = {
 
     onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
-      const inst = ctx.card;
-      const mark = inst?.counters?._grimoireCrutch;
-      if (!mark) return;
       if (ctx.actionType !== 'spell') return;
-      if (ctx.playerIdx !== inst.owner || ctx.heroIdx !== inst.heroIdx) return;
-      // Nur der vermerkte Cast loest ein; alles andere verwirft den Zettel.
-      const trifft = ctx.playedCardName === mark.cardName && mark.turn === ctx._engine.gs.turn;
-      delete inst.counters._grimoireCrutch;
-      if (!trifft) return;
-      if (inst.zone !== 'support') return;
+      if ((ctx.heroOwner ?? ctx.playerIdx) !== ctx._engine.physicalSide(ctx.card)) return;   // Brettseite: auch ein uebernommener Held verbraucht es
+      await einloesen(ctx._engine, ctx.card, ctx.heroIdx, ctx.playedCardName);
+    },
 
-      const engine = ctx._engine;
-      const ps = engine.gs.players[inst.owner];
-      await engine.effectSourceGlow(inst.owner, CARD_NAME);
-      engine.log('grimoire_spent', {
-        player: ps?.username, card: CARD_NAME, spell: ctx.playedCardName,
-        hero: ps?.heroes?.[inst.heroIdx]?.name,
-      });
-      await engine.actionMoveCard(inst, 'discard');
-      engine.sync();
+    // In der Kette negiert (The Master's Plan, Silence): gewirkt ist gewirkt.
+    afterSpellPrevented: async (ctx) => {
+      if ((ctx.heroOwner ?? ctx.casterIdx) !== ctx._engine.physicalSide(ctx.card)) return;
+      await einloesen(ctx._engine, ctx.card, ctx.heroIdx, ctx.spellName);
     },
   },
 };

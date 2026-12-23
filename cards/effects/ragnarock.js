@@ -104,7 +104,7 @@ module.exports = {
       // v800: ueber die Engine-Primitive (Instanz wandert mit, Fighting
       // nimmt seinen ATK-Bonus zurueck) statt der alten Namens-Schleife.
       const eintrag = engine.getAbilityTargets(oppPi, { heroIdx, cardName: abilityName })
-        .find(z => z.zoneKind === 'ability');
+        .find(z => z.zoneKind === (initialLink.abilityZone?.zoneKind === 'support' ? 'support' : 'ability'));   // Support Zone: Cloak of Edge, Xal/Xalibur
       if (eintrag && await engine.discardAbilityTopCopy(eintrag, { source: 'Ragnarock', sourceOwner: pi })) {
         engine.log('ragnarock_discard_ability', {
           player: oppPs.username, ability: abilityName,
