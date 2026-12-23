@@ -34,10 +34,7 @@ module.exports = {
     async 7(z) { await z.CR(TR, 2, 'Aggressive Town Guard', [['hero-0-0']]); await z.PH(3); await z.letzteKarte(() => z.SP('Heavy Hit', TR, [['hero-0-1']])); },
     async 8(z) { await z.S('Ska Harpyformer', KA, 1, [ja]); await z.FA(MO, 1, 'Singing', [['equip-1-2-2'], ['hero-1-2']]); await z.H(MO, 'Moana', [['hero-1-2']]); },
     async 9(z) { await z.CR(TR, 2, 'Aggressive Town Guard', [['hero-0-0']]); await z.PH(3); await z.letzteKarte(() => z.SP('Heavy Hit', TR, [['hero-0-2']])); },
-    async 10(z, gs) {
-      // Abweichung vom Spiel: Resuscitation Potion schreibt Heinz' max HP auf 50 fest, die Engine deckelt Golden Ankh darauf. Der Film zeigt die 100 HP des Kartentexts.
-      const h = gs.players[0].heroes[HE]; h.maxHp = h.maxHpCapped = 100;
-      await z.N('Golden Ankh', ['hero-0-1']); await z.PH(3); await z.SP('Attack', HE, [['hero-1-2']]); },
+    async 10(z) { await z.N('Golden Ankh', ['hero-0-1']); await z.PH(3); await z.SP('Attack', HE, [['hero-1-2']]); },
   },
   // Pflichtabwürfe außerhalb der Schritte (Handlimit durch Pollution): die unwichtigste Karte des Gegners
   ablegen: (gs, pi) => { const h = gs.players[pi].hand, i = h.findLastIndex(c => c !== 'Heavy Hit' && c !== 'Eraser Beam'); return { cardName: h[i], handIndex: i }; },
