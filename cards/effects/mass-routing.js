@@ -134,6 +134,7 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null, unberueh
     card: inst, leavingCard: inst, fromZone: 'support',   // leavingCard: Vertrag fuer Selbst-Aufraeumer (A07-05, Dream Lander)
     fromOwner: kontrolleur, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
     toZone: 'deck', toOwner: heim,
+    source: { name: CARD_NAME, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
   engine._untrackCard(inst.id);

@@ -180,12 +180,13 @@ function refreshAttendantAura(engine, playerIdx, opts = {}) {
 
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
-    if (inst.name !== QUEEN_NAME) continue;
+    const istQueen = hatName(inst, QUEEN_NAME);   // Shroomasaur mit dem Zusatznamen ist eine „Sparkfly Queen"; ist der Name fort, fällt die Aura
+    if (!istQueen && !inst.counters?._sparkflyAttendantAura) continue;
     if ((inst.controller ?? inst.owner) !== playerIdx) continue;
     if (!inst.counters) inst.counters = {};
 
     // engine-direkt-ok: laufende Aura des eigenen Attendant an der eigenen Queen — Abgleich beim Lesen (setzen/fallen lassen), kein Effekt-Zugriff
-    if (hasAttendant) {
+    if (hasAttendant && istQueen) {
       inst.counters._oppEffectImmune = 1;
       inst.counters._oppDamageImmune = 1;
       inst.counters._sparkflyAttendantAura = 1;
@@ -466,6 +467,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
     fromOwner: owner,
     fromHeroIdx: heroIdx,
     fromZoneSlot: zoneSlot,
+    source: { name: sourceName, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 

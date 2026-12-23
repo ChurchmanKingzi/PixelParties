@@ -60,7 +60,7 @@ function ziele(engine, wirker = null) {
     heroes.forEach((h, hi) => {
       if (!h?.name || h.hp <= 0) return;
       const t = { id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name };
-      if (h.hp > HELD_HP_GRENZE || !erreicht(h)) t.ineligible = true;
+      if ((h.hp > HELD_HP_GRENZE && !h.heldKreatur) || !erreicht(h)) t.ineligible = true;   // „any Creature": Hulijing, solange sie eine Creature ist, ohne HP-Grenze
       out.push(t);
     });
   }

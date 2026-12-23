@@ -276,11 +276,11 @@ function tryFire(ctx, opts = {}) {
   // ★ ALS RULING (18.8.): „Stellan sollte auch noch auslösen, wenn er
   // durch den auslösenden Schaden stirbt, aber NICHT, wenn er im
   // Vorfeld eingefroren, negiert etc. war."
-  //   • Frozen / Stunned / Negiert → sein Effekt ist ueberhaupt
+  //   • VORHER Frozen / Stunned / Negiert → sein Effekt ist ueberhaupt
   //     blockiert, es findet nie ein Placing statt. Darum kuemmert
-  //     sich die Engine bereits: `runHooks` filtert Helden-Hooks
-  //     dieser Zustaende heraus, und dieses Skript setzt bewusst KEIN
-  //     `bypassStatusFilter`. Hier ist also nichts zu tun
+  //     sich die Engine: `runHooks` filtert Helden-Hooks dieser
+  //     Zustaende heraus. Einzige Ausnahme `onStatusApplied`: der
+  //     Status, der ihn stumm schaltet, loest selbst aus (`warStumm`)
   //   • Toedlicher Schaden → „zuerst 'when he takes damage, immediately
   //     place', DANN stirbt er". Der Tod darf den Ausloeser also nicht
   //     mehr verschlucken. Der Schadenspfad ruft deshalb mit
@@ -326,6 +326,8 @@ module.exports = {
   // sollen ihn weiterhin stumm schalten, denn dann ist sein Effekt
   // blockiert und es findet nie ein Placing statt.
   bypassDeadHeroFilter: true,
+  // Der Status, der ihn stumm schaltet, ist selbst der Auslöser (Al 26.10.: „egal, ob Schaden, Status oder sonstwas"); war er schon VORHER stumm, sperrt `warStumm` unten.
+  bypassStatusFilterHooks: ['onStatusApplied'],
 
   // Gerrymander redirect — pick `deck` (single search) over `hand`
   // (potentially multiple). Limits opp's volume payoff.
@@ -374,6 +376,7 @@ module.exports = {
       // Match: status landed on THIS Stellan instance.
       if (ctx.heroOwner !== ctx.cardOriginalOwner) return;
       if (ctx.heroIdx !== ctx.card.heroIdx) return;
+      if (ctx.warStumm ?? ctx._engine._isHeroEffectSilenced(ctx.cardOriginalOwner, ctx.card.heroIdx)) return;   // im Vorfeld eingefroren/betäubt/negiert
       // Card text is "affected by an OPPONENT's card or effect" —
       // self-inflicted statuses (Sickly Cheese self-poison, Zsos'Ssar
       // Decay-cost self-poison, any Pollution / Biomancy friendly-fire,

@@ -268,7 +268,7 @@ module.exports = {
           player: engine.gs.players[pi]?.username,
           card: oben.name, nest: CARD_NAME,
         });
-        await nest.deleteWithoutDefeat(engine, oben, { source: CARD_NAME });
+        await nest.deleteWithoutDefeat(engine, oben, { source: CARD_NAME, sourceOwner: pi });
       }
       await nest.reconcile(engine, inst);
     },

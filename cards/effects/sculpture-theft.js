@@ -186,6 +186,7 @@ module.exports = {
       fromZoneSlot: inst.zoneSlot,
       fromOwner: physicalSide,
       toZone: 'hand',
+      source: { name: CARD_NAME, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
       _skipReactionCheck: true,
     });
 

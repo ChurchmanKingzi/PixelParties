@@ -57,6 +57,7 @@ function ausruestung(engine) {
     const hero = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && engine.isEquipInZone(inst.name, inst))) continue;   // auch ein als Artifact angelegter Hero
     out.push(inst);
   }

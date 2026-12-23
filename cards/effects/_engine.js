@@ -4649,7 +4649,7 @@ class GameEngine {
         // `placesOnOpponentBoard`) liegt auf der Gastgeberseite (`controller`/
         // `owner` = Gastgeber), angelegt hat sie ihr urspruenglicher Besitzer.
         const _platzierer = hookCtx._equipAnleger ?? this._anlegerEinerSupportKarte(enteringCard);   // W50a: Umhaengen -> der Ausfuehrende
-        await this._checkSurpriseOnPlacement(_platzierer, enteringCard, 'support');
+        if (enteringCard.zone !== ZONES.HERO_OVERLAY) await this._checkSurpriseOnPlacement(_platzierer, enteringCard, 'support');   // Held als Kreatur: die Karte liegt in keiner Support Zone
       }
       if (enteringCard && toZone === 'ability') {
         // Styx 28.9.: Anleger = Kontrolleur des Helden (uebernommen: der
@@ -12563,6 +12563,8 @@ class GameEngine {
 
     let _ersterDurchlauf = false;
     let _toeterBesitzer = -1;
+    // „Revived" heißt, er WAR besiegt (Ruling 20): auch nach Extra Life oder Rettung zählt der Fall als besiegtes Ziel (REVENGE!!!, Doom Clock, Ritual Chamber, Darion).
+    const vermerken = async () => { if (_ersterDurchlauf) await this._vermerkeHeldNiederlage(target, ownerIdx, source, _koKontrolle); };
     let _koKontrolle = ownerIdx;   // W16b (A01-pollution-06): Kontrolleur zum Todeszeitpunkt (das Aufräumen kann die Übernahme lösen)
     try { _koKontrolle = this.heroSideOf(ownerIdx, target) ?? ownerIdx; } catch { /* Rückfall: Besitzer */ }
     if (!target._koProcessed) {
@@ -12605,6 +12607,7 @@ class GameEngine {
       this.sync();
       // ★ v1491: auch ein Extra Life ist eine Wiederbelebung (Hand-Fenster Triumphant Return).
       await this._checkHeroRevivedHandReactions(target, ownerIdx, 'Extra Life');
+      await vermerken();
       return true;
     }
 
@@ -12629,6 +12632,7 @@ class GameEngine {
     if (rettung?.heroRevived && target.hp > 0) {
       delete target.diedOnTurn;
       this.sync();
+      await vermerken();
       return true;
     }
 
@@ -12639,18 +12643,19 @@ class GameEngine {
     if (handRettung && target.hp > 0) {
       delete target.diedOnTurn;
       this.sync();
+      await vermerken();
       return true;
     }
     // W25a (Corpse-Explosion-Nachtrag c): ein uebernommener Held — Reaktionen mit `heroDefeatedFuerKontrolleur` gehoeren dem KONTROLLEUR, nicht der Brettseite.
     if (Number.isInteger(_koKontrolle) && _koKontrolle !== ownerIdx && target.hp <= 0) {
       const rettungDrueben = await this._checkHeroDefeatedHandReactions(target, source, ownerIdx, { ohneSchaden: !!opts.ohneSchaden, kontrolleur: _koKontrolle, reaktor: _koKontrolle });
-      if (rettungDrueben && target.hp > 0) { delete target.diedOnTurn; this.sync(); return true; }   // Fans in High Positions
+      if (rettungDrueben && target.hp > 0) { delete target.diedOnTurn; this.sync(); await vermerken(); return true; }   // Fans in High Positions
     }
 
     if (!opts.skipAllDeadCheck) await this.checkAllHeroesDead();
-    // ★ W16b (A01-pollution-06): endgültig besiegt (kein Extra Life, keine Rettung) — „targets are defeated" zählt auch Helden. NACH der
+    // ★ W16b (A01-pollution-06): „targets are defeated" zählt auch Helden. NACH der
     // Spielende-Prüfung: ist die Partie entschieden („alle Gegner getötet" geht vor, Welle 9), legen Zuhörer (Doom Clock) nichts mehr.
-    if (_ersterDurchlauf) await this._vermerkeHeldNiederlage(target, ownerIdx, source, _koKontrolle);
+    await vermerken();
     return false;
   }
 
@@ -26737,7 +26742,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const sourceOwner = source?.controller ?? source?.owner;
     const targetController = inst.controller ?? inst.owner;
     // W5b-Z3: die Attendant-Aura gilt nur, solange ein NICHT negierter Attendant steht – beim Lesen frisch rechnen.
-    if (inst.name === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);
+    if (inst.name === 'Sparkfly Queen' || inst.counters?._zusatzName === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);
     if (inst.counters?._oppEffectImmune && sourceOwner != null && sourceOwner !== targetController) return true;
     // v818: Fenster-Immunitaet (Rook of Kings [B], Castling) und
     // dynamische Brett-Waechter (Board of Kings).
@@ -26771,7 +26776,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Board-of-Kings-Wächter) fallen für Idas Zauberschaden weg (`opts.ignoreUnaffected`, siehe `kreaturGegnerEffektImmun`).
     if (opts?.ignoreUnaffected) return false;
     const targetController = inst.controller ?? inst.owner;
-    if (inst.name === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);   // W5b-Z3
+    if (inst.name === 'Sparkfly Queen' || inst.counters?._zusatzName === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);   // W5b-Z3
     if (inst.counters?._oppDamageImmune && sourceOwner != null && sourceOwner !== targetController) return true;
     // v818: Fenster-Immunitaet einer Kreatur (Rook of Kings [B],
     // Castling) und dynamische Brett-Waechter (Board of Kings).
@@ -47986,7 +47991,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * ★ W16b (A01-pollution-06): ein Held ist endgültig besiegt (nach Extra Life / Rettung). Gehört zum selben Vorgang wie die Kreaturentode
+   * ★ W16b (A01-pollution-06): ein Held ist besiegt worden (gemeldet nach Extra Life / Rettung, auch wenn er wiederbelebt wurde). Gehört zum selben Vorgang wie die Kreaturentode
    * eines Flächenschlags, wenn ein Sammler offen ist (`_mitNiederlagenSammler`); sonst sofort als eigener Vorgang. Nur der Hook
    * `onTargetsDefeated` sieht Helden — `onCreaturesDefeated` und die Hand-Fenster bleiben reine Kreaturen-Wege.
    */
@@ -61701,6 +61706,25 @@ this._deathWatch = (this._deathWatchStack || []).length
     return !gs.players.some((_, i) => this.eigenerEffektLaeuft(i)) || this._equipJederzeitVon === playerIdx;
   }
 
+  /**
+   * Leiht ein Hero von `pi` (Lizbeth, Smugbeth) die als Ability zählende Ausrüstung `inst` (`countsAsAbilityInZone`: Cloak of Edge) eines gegnerischen Heroes?
+   * `{ borrowerHeroIdx, borrowerOwner }` wie `_getAbilityBorrowerForOppSlot`, sonst null.
+   */
+  equipAlsAbilityLeiher(pi, inst) {
+    if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown || !this.countsAsAbilityInZone(inst.name, inst) || !loadCardEffect(inst.name)?.equipEffect) return null;
+    const seite = this.physicalSide(inst);
+    if (this.netzSperrtAbilities(this.gs.players[seite]?.heroes?.[inst.heroIdx])) return null;
+    for (const { physOwner, heroIdx } of this.heroesControlledBy(pi)) {
+      if (this._getAbilityBorrowSources(physOwner, heroIdx, 'active').some(q => q.playerIdx === seite && q.heroIdx === inst.heroIdx)) return { borrowerHeroIdx: heroIdx, borrowerOwner: physOwner };
+    }
+    return null;
+  }
+
+  /** Sicht auf die geliehene Karte, als läge sie am Leiher („as if they were attached to it") — die echte Instanz bleibt unverändert liegen. */
+  geliehenesEquip(pi, inst, leiher) {
+    return Object.assign(Object.create(Object.getPrototypeOf(inst)), inst, { controller: pi, owner: leiher.borrowerOwner, heroOwner: leiher.borrowerOwner, heroIdx: leiher.borrowerHeroIdx });
+  }
+
   getActivatableEquips(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
@@ -61736,6 +61760,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (jederzeit && !script.equipEffectJederzeit) continue;
         // W16e (F01-22): eine Ausruestung, die als ABILITY zaehlt (Cloak of Edge), hat einen „active effect of an Ability" — The Thing in the Ship sperrt ihn.
         if (script.countsAsAbilityInZone && this.abilityActivationBlocked()) continue;
+        // … und wie jede Ability nicht aktivierbar, solange die Abilities des Heroes negiert sind (Sparky Slime) oder dieser Name gesperrt ist (Ragnarock, Uncool Malfunction).
+        if (script.countsAsAbilityInZone && this._abilityNegatedOnHero(seite, hi, cardName, playerIdx)) continue;
         // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Traeger-Held fuehrt den Ausruestungs-Effekt aus — gesperrt nur, wenn er nur gegnerische Ziele waehlen kann.
         if (this.blindedEffektGesperrt(playerIdx, seite, hi, inst.counters?._effectOverride || cardName, { script })) continue;
         // Bound doesn't block equip-effect activation — equip effects
@@ -61773,6 +61799,23 @@ this._deathWatch = (this._deathWatchStack || []).length
     // liegt (Future Tech Control Device). `owner: oi` sagt der
     // Oberflaeche, in WESSEN Zonen die Karte steht.
     if (jederzeit) return result;
+    // Lizbeth/Smugbeth: eine als Ability zählende Ausrüstung (Cloak of Edge) an einem gegnerischen Hero lässt sich leihen wie dessen freie Abilities.
+    if (this._anyBorrowerActive(playerIdx)) {
+      for (const inst of this.cardInstances) {
+        const leiher = this.equipAlsAbilityLeiher(playerIdx, inst);
+        if (!leiher) continue;
+        const script = loadCardEffect(inst.name);
+        const seite = this.physicalSide(inst);
+        if (this.abilityActivationBlocked() || this._abilityNegatedOnHero(seite, inst.heroIdx, inst.name, playerIdx)) continue;
+        if (this.blindedEffektGesperrt(playerIdx, leiher.borrowerOwner, leiher.borrowerHeroIdx, inst.name, { script })) continue;
+        const exhausted = this.gs.hoptUsed?.[`equip-effect:${inst.id}`] === this.gs.turn;
+        let canActivate = !exhausted;
+        if (canActivate && script.canActivateEquipEffect) {
+          try { canActivate = !!script.canActivateEquipEffect(this._createContext(this.geliehenesEquip(playerIdx, inst, leiher), { event: 'canEquipEffectCheck' })); } catch { canActivate = false; }
+        }
+        result.push({ owner: seite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst.name, canActivate, exhausted, instId: inst.id, geliehen: true });
+      }
+    }
     for (const e of this.getActivatableEquipsCrossSide(playerIdx)) {
       const doppelt = result.findIndex(x => x.instId === e.instId);   // am eigenen Helden schon als „nicht aktivierbar" geführt
       if (doppelt >= 0) result.splice(doppelt, 1);
@@ -65693,6 +65736,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hero.statuses[statusName]?.unhealable) statusOpts.unhealable = true;
     if (hero.statuses[statusName]?.permanent) { statusOpts.permanent = true; delete statusOpts.duration; }
     const _warAktiv = !!hero.statuses[statusName];   // Welle 10 (Q55): Erneuerung, kein initiales Hinzufuegen
+    const _warStumm = this._isHeroEffectSilenced(playerIdx, heroIdx);   // Stellan: „im Vorfeld eingefroren/negiert" zählt, dieser Status selbst nicht
     hero.statuses[statusName] = statusOpts;
     this.log('status_add', { target: hero.name, status: statusName, owner: playerIdx });
     // Surface `animationType` (and the original opts) so absorb-style
@@ -65708,6 +65752,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       animationType: opts.animationType || _DEFAULT_STATUS_ANIM_HERO[statusName] || null,
       opts,
       wasAlreadyActive: _warAktiv,
+      warStumm: _warStumm,
       schutzAufgehoben: schutzAus,   // 23.10.: Abfänger (Resistance …) lassen den Status stehen
       _skipReactionCheck: opts._skipReactionCheck || !!stapel,
     });

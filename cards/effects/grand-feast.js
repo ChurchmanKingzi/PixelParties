@@ -54,8 +54,7 @@ module.exports = {
     }
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== pi || inst.zone !== 'support') continue;
-      const seite = engine.physicalSide(inst);
-      if (!(gs.players[seite]?.heroes?.[inst.heroIdx]?.hp > 0)) continue;
+      const seite = engine.physicalSide(inst);   // auch an einem besiegten Hero: „all targets you control"
       const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
       if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
       ziele.push({ art: 'creature', seite, heroIdx: inst.heroIdx, slot: inst.zoneSlot, inst });

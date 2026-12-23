@@ -63,6 +63,7 @@ function countBurnedTargets(engine) {
   return n;
 }
 
+/** Als Preis zählt nur ein Brand, der sich heilen lässt (nicht „cannot be healed": Perilous Journey; nicht festgehalten: Aged, Chilly Wizard). */
 function buildBurnedTargets(engine) {
   const targets = [];
   for (let pi = 0; pi < (engine.gs.players?.length || 0); pi++) {
@@ -71,7 +72,7 @@ function buildBurnedTargets(engine) {
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const h = ps.heroes[hi];
       if (!h?.name || h.hp <= 0) continue;
-      if (!h.statuses?.burned) continue;
+      if (!h.statuses?.burned || !engine.getRemovableHeroStatuses(h).includes('burned') || engine._heroStatusRemovalBlocked(pi, hi, 'burned')) continue;
       targets.push({
         id: `hero-${pi}-${hi}`, type: 'hero',
         owner: pi, heroIdx: hi, cardName: h.name,
@@ -80,7 +81,7 @@ function buildBurnedTargets(engine) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    if (!inst.counters?.burned) continue;
+    if (!inst.counters?.burned || !engine.getRemovableCreatureStatuses(inst).includes('burned')) continue;
     targets.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip',
@@ -116,7 +117,7 @@ module.exports = {
   // Action Phase ohne freie Aktion). In der Action Phase MIT freier Aktion und einem Brand auf dem Brett fragt `beforeSummon`
   // „Special (heilen, Aktion zurück)" oder „Normal (Aktion des Helden, keine Heilung)".
   inherentAction(gs, pi, heroIdx, engine) {
-    return countBurnedTargets(engine) > 0 && erzwungen(gs, pi, heroIdx);
+    return buildBurnedTargets(engine).length > 0 && erzwungen(gs, pi, heroIdx);
   },
 
   /** CPU: „Special" (Brand heilen, Aktion sparen) wie bisher auf dem inhärenten Weg. */
@@ -169,7 +170,7 @@ module.exports = {
     // Q70: freie Aktion UND ein Brand auf dem Brett → beide Wege; „Normal" (oder Effekt-Beschwörung, kein Brand) = Standardweg.
     let alsSpecial = false;
     if (!ctx.isInherentAction) {
-      if (ctx._isNormalSummon !== true || !ps || countBurnedTargets(engine) === 0) return true;   // standard summon path
+      if (ctx._isNormalSummon !== true || !ps || buildBurnedTargets(engine).length === 0) return true;   // standard summon path
       // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion
       // der Action Phase („Hauptaktion zuerst") — „Special" heilt und die Hauptaktion bleibt frei (`freiwilligeZusatzaktion`). Bezahlt dort eine
       // Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen, gibt es keine Wahl (`ZusatzaktionKosten.angebotGilt`).
@@ -205,7 +206,7 @@ module.exports = {
     const hostZones = [];
     for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
       if (!h?.name || h.hp <= 0) continue;
-      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound) continue;
+      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.webbed || h.statuses?.bound) continue;
       // Styx 28.9.: geliehene Helden der Gegenspalte — Ermaessigungen aus
       // der Hand von `pi` (fuer eigene Helden identisch zu vorher).
       if (cd && !engine.heroMeetsLevelReq(physOwner, hi, cd, { levelSourcePi: pi })) continue;
@@ -296,14 +297,16 @@ module.exports = {
     await engine._delay(ANIM_HOLD_MS);
 
     // Remove Burn (the only status this card cleanses, per text).
+    let geheilt = [];
     if (target.type === 'hero') {
       const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (hero) {
-        await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, ['burned'], CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
+        geheilt = await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, ['burned'], CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
       }
     } else if (target.cardInstance) {
-      await engine.cleanseCreatureStatusesGefragt(target.cardInstance, ['burned'], CARD_NAME, { sourceOwner: pi });
+      geheilt = await engine.cleanseCreatureStatusesGefragt(target.cardInstance, ['burned'], CARD_NAME, { sourceOwner: pi });
     }
+    if (!geheilt?.includes('burned')) return false;   // nichts geheilt (abgefangen) → die Beschwörung ist nicht bezahlt (wie Waitress)
 
     // ── Step 4: redirect placement if host/slot differs from drop ──
     const drop = ps._requestedNormalSummonSlot;
