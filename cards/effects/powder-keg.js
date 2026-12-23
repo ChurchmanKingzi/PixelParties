@@ -36,14 +36,9 @@
 //    (whoever fired Powder Keg from hand) — so
 //    the corpse routes to THEIR discard pile per
 //    the engine's standard discard-routing rule.
-//    Overwritten after `summonCreatureWithHooks`
-//    returns; any hooks that fired during
-//    placement saw the default (= owner). Powder
-//    Keg has 1 HP and could theoretically die
-//    inside its own placement hook chain, but no
-//    placement hook in the codebase damages a
-//    freshly-placed Creature, so this is a
-//    theoretical edge only.
+//    Stamped before the placement hooks (`_vorHooks`),
+//    so a Keg that dies inside its own placement
+//    windows already routes correctly.
 //
 //  Death payload
 //  ─────────────
@@ -303,7 +298,10 @@ module.exports = {
       // in `summonCreatureWithHooks` (Als Ruling 17.8.): eine Artifact Creature
       // darf nur von sich selbst platziert werden, nie von einem fremden Effekt
       // als Creature beschworen. Powder Keg IST diese eine Stelle.
-      { source: CARD_NAME, isPlacement: true, crossSidePlacement: true, selfPlacement: true },
+      // `controller`: ein eigener, vom Gegner übernommener Held liegt auf MEINER Brettseite; die Zone füllt trotzdem der Gegner. `_equipAnleger`: gelegt hat das Fass der Spieler.
+      { source: CARD_NAME, isPlacement: true, crossSidePlacement: true, selfPlacement: true, controller: engine.kontrolleurVonHeld(hostOwner, hostHeroIdx), hookExtras: { _equipAnleger: pi },
+        // Der wahre Besitzer steht schon vor den Fenstern fest: fällt das Fass darin (Cybug RHINOCEROS, Bounce Trap), geht es in MEINEN Stapel.
+        _vorHooks: (inst) => { inst.originalOwner = pi; } },
     );
     if (!placed?.inst) return { aborted: true };
 

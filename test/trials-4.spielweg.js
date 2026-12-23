@@ -187,6 +187,15 @@ const SZENEN = {
     }
     return r;
   },
+  // Reverse Trap: ein normaler Spell oder eine normale Attack auf ihren Hero löst sie nicht aus, eine Reaktion schon
+  umkehrfalle: async () => {
+    const r = [], dran = [MA, DE, SU];
+    for (const k of ['Fireball', 'Quick Attack', 'Reaktion']) { const re = k === 'Reaktion';
+      const g = await game({ hand: [re ? 'Fireball' : k], heroes: [{ abil: re ? [DM, MA, DE] : [DM, KF, SM], ...(re ? { sur: 'Reverse Trap' } : {}) }] }, { hand: re ? [MP] : [], heroes: [{ abil: dran, ...(re ? {} : { sur: 'Reverse Trap' }) }] }, { phase: 3 });
+      g.on(/^(Fireball|Quick Attack)/, ['hero-1-0'], { kind: 'target' }); g.on(/different/, { cancelled: true }, { always: true }); g.on(/Reverse Trap/, 'yes'); g.on(/Master's Plan/, 'yes', { p: 1 }); await g.play(0, re ? 'Fireball' : k, { hero: 0 });
+      r.push([k, zahl(g, /Reverse Trap/), g.hp(1, 0) < 400, g.ps[0].hand.includes(MP)]); }
+    return r;
+  },
 };
 
 (async () => {

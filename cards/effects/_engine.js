@@ -20738,7 +20738,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} [o]  { fromHand: Karte kam aus der Hand, mitOpfer: durch ein Opfer beschworen (Drowned Remains), besitzer: Stapelbesitzer (sonst der Instanz) }
    */
   async eigenLandungNegiert(inst, pi, o = {}) {
-    if (!inst || this._inMctsSim || !this._placementReactorHeld(pi) || this.isTokenCard(inst) || !hasCardType(this._getCardDB()[inst.name], 'Creature')) return false;
+    // `o.alsKreatur`: eine echte Karte, die auf dem Brett zur Creature wird (Boulder in a Bottle); negiert geht sie als Token mit Karte darunter in den Gelöscht-Stapel, nie ins Main Deck.
+    if (!inst || this._inMctsSim || !this._placementReactorHeld(pi) || (!o.alsKreatur && (this.isTokenCard(inst) || !hasCardType(this._getCardDB()[inst.name], 'Creature')))) return false;
     this.sync();
     const _aeussere = this._inReactionCheck;
     let k;
@@ -20752,7 +20753,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const stapel = o.besitzer ?? this.kartenBesitzerVon(inst);
     await this._negatedPlacementRoute(inst.name, isSeat(this, stapel) ? stapel : pi, 'support', {
       zoneOwner: this.physicalSide(inst), hostHeroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, instId: inst.id,
-    }, k);
+    }, o.alsKreatur ? { ...k, negatedToDeck: false, negatedToDeleted: true } : k);
     return true;
   }
 
@@ -28967,7 +28968,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cd = this._getCardDB()[cardName];
     if (!ps || !cd) return true;
     const script = loadCardEffect(cardName);
-    if (script?.neverPlayable) return true;
+    if (script?.neverPlayable && this._stackSpiel !== cardName) return true;   // `_stackSpiel`: vom Coolness Stack gespielt
     if (this.isBorisBlocked(cardName, playerIdx)) return true;
     // Divine Gift of Creation: „you cannot use those cards … for the rest of the turn"
     if (ps._creationLockedNames?.has(baseCardName(cardName))) return true;
@@ -30226,7 +30227,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // CPU-Piloten ist. Artefakte laufen an validateActionPlay vorbei
     // und sind in server.js separat abgesichert.
     try {
-      if (loadCardEffect(cardName)?.neverPlayable) return null;
+      if (loadCardEffect(cardName)?.neverPlayable && this._stackSpiel !== cardName) return null;   // `_stackSpiel`: vom Coolness Stack gespielt
     } catch { /* kein Skript → normal weiter */ }
 
     const isActionPhase = gs.currentPhase === 3;
@@ -31990,6 +31991,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('spell_cast_from_deck', { player: ps.username, card: cardName, by: opts.by || null });
     }
     const inst = this._trackCard(cardName, playerIdx, 'hand', heroIdx, -1);
+    if (opts.stackInst) inst.vomCoolnessStack = opts.stackInst;   // Bifab, String of Fine: wirken nur vom Coolness Stack
     if (wirkerSeite !== playerIdx) inst.heroOwner = wirkerSeite;   // Als Vorgabe 29.9.
     const _cancelVorher = this.gs._spellCancelled;
     const _negStandGuss = this.negationsStand();
@@ -32295,6 +32297,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _ablIdx = ps.discardPile.lastIndexOf(cardName);
         if (_ablIdx >= 0) { this._takeFromPileCore(playerIdx, ps, ps.discardPile, 'discard', _ablIdx, cardName, {}); this.sync(); }
       }
+    } else if (opts.stackInst) {
+      await this.stackSpellBezahlen(playerIdx, opts.stackInst);   // negiert, bevor die Karte zahlen konnte
     } else if (fromZone === 'deck' && opts.bereitsInAblage) {
       // Die Karte liegt SCHON in der Ablage (Chaos-Diamond: Aufdecken vor
       // dem Wirken) — weder Flug noch zweiter Eintrag.
@@ -33351,6 +33355,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       case PHASES.MAIN1:
       case PHASES.MAIN2:
         // Compute which targeting artifacts/potions have no valid targets
+        require('./_multizone-shared').alleZonenNachziehen(this);   // Boulder in a Bottle
         this.gs.unactivatableArtifacts = this.getUnactivatableArtifacts(this.gs.activePlayer);
         // Player-controlled phase — wait for manual advance
         this.sync();
@@ -33386,6 +33391,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // JEDER Action Phase eine Zusatz-Action (derselbe zweite Platz wie Torchure, `_bonusMainActions`).
         this._zusatzActionJePhase(this.gs.activePlayer);
         // Compute which creatures have custom summon conditions that block them
+        require('./_multizone-shared').alleZonenNachziehen(this);   // Boulder in a Bottle
         this.gs.summonBlocked = this.getSummonBlocked(this.gs.activePlayer);
         // Opp-Action-Phase hand reaction window (Burning Fuse, etc.).
         // Fires AFTER the active player's per-phase setup so the reactor's
@@ -46057,7 +46063,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._surpriseNestingBlocked()) return null;
     if (!cardInstance || placerIdx == null || placerIdx < 0) return null;
     const opponentIdx = this.opponentOf(placerIdx);
-    const cd = this.getEffectiveCardData(cardInstance) || this._getCardDB()[cardInstance.name];
+    const cd = this.getEffectiveCardData(cardInstance) || this._getCardDB()[cardInstance.name];   // Boulder, Biomancy Token: auf dem Brett eine Creature
     const info = {
       placerIdx,
       cardName: cardInstance.name,
@@ -46131,7 +46137,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _checkSurpriseOnCreatureEnterSupport(enterCard, extras = {}) {
     if (this._surpriseNestingBlocked()) return null;
     if (!enterCard || enterCard.faceDown) return null;
-    const cd = this.getEffectiveCardData(enterCard) || this._getCardDB()[enterCard.name];   // wie sie JETZT liegt: ein Biomancy Token ist eine Creature, seine Karte ein Trank
+    const cd = this.getEffectiveCardData(enterCard) || this._getCardDB()[enterCard.name];   // Boulder, Biomancy Token: auf dem Brett eine Creature
     if (!cd || !hasCardType(cd, 'Creature')) return null;
     // Styx 28.9.: Zonenseite und Kontrolleur getrennt. `zoneOwner` ist die
     // BRETTSEITE der betretenen Zone (Heldenname, „that Hero's Support
@@ -49128,7 +49134,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   kreaturLevelJetzt(inst) {
     if (!inst) return 0;
     const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
-    return Math.max(0, (cd?.level || 0) + (inst.counters?.level || 0));   // stufe-ok: Kreatur auf dem Brett (Kartendaten + Level-Zähler), kein Spell
+    // „This card's level … on the board is reduced by …" (Phatnir, Thrysh): Skriptvertrag `brettStufenSenkung(engine, pi, inst)`
+    let ab = 0;
+    const senker = loadCardEffect(inst.counters?._effectOverride || inst.name)?.brettStufenSenkung;
+    if (senker && inst.zone === ZONES.SUPPORT && !this.isCardPassiveDormant(inst)) ab = senker(this, inst.controller ?? inst.owner, inst) || 0;
+    return Math.max(0, (cd?.level || 0) + (inst.counters?.level || 0) - ab);   // stufe-ok: Kreatur auf dem Brett (Kartendaten + Level-Zähler), kein Spell
   }
 
   /**
@@ -50797,6 +50807,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             script.surpriseStatusTrigger || script.surpriseHeroEffectTrigger || script.surpriseAbilityTrigger ||
             script.surpriseAbilityActivationTrigger ||
             script.surpriseAfterDamageTrigger ||
+            script.surpriseReactionPlayedTrigger ||   // Reverse Trap: ein normaler Spell oder eine normale Attack löst sie nicht aus
             script.surpriseHeroDefeatTrigger ||
             script.surprisePlacementTrigger ||
             script.surpriseResourceGainTrigger ||
@@ -56838,7 +56849,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Nichts löst mehr auf: eine liegengebliebene Marke „diese Karte liegt schon auf dem Brett" (`placeArea` außerhalb eines Zaubers: Aquanian Orkallion) darf nicht die
     // NÄCHSTE gespielte Karte treffen — sie verschwände spurlos, statt in die Ablage zu gehen.
     if (this.gs?._spellPlacedOnBoard && !((this.gs._spellResolutionDepth || 0) > 0) && !(this.gs.players || []).some(p => p?._resolvingCard)) delete this.gs._spellPlacedOnBoard;
-    if (!this._postChainActions || this._postChainActions.length === 0) return;
     // Board-idle gate. A deferred action (e.g. Lunar Eclipse's
     // replacement-Action prompt) must only run when the triggering
     // play handler has FULLY unwound — otherwise its still-held
@@ -56853,6 +56863,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (gs?.surprisePending) return;
     if ((gs?._spellResolutionDepth || 0) > 0) return;
     if ((gs?.players || []).some(p => p && p._resolvingCard)) return;
+    const { alleZonenNachziehen } = require('./_multizone-shared');
+    alleZonenNachziehen(this);   // Boulder in a Bottle: frisch frei gewordene Zonen seines Helden
+    if (!this._postChainActions || this._postChainActions.length === 0) return;
     this._runningPostChain = true;
     try {
       // Drain the CURRENT batch exactly once (snapshot + clear). A
@@ -56884,6 +56897,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
       await this._negierteAktionMelden();
+      alleZonenNachziehen(this);
     } finally {
       this._runningPostChain = false;
     }
@@ -69793,11 +69807,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (Cool Rescue, Ragnarock, Wowhallas Selbstschutz, Bifab …), prüft `getCoolnessStackSize(pi) > 0`. Liegt Wowhalla nicht mehr, gilt der
    * Stack wie bisher als gelöscht/nicht vorhanden.
    */
+  // `_coolnessStackVergeht`: diese Wowhalla verlässt gerade das Feld (Name steht noch in der Zone) — Hipdall legt dann nichts mehr nach.
   hasCoolnessStack(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!Array.isArray(ps?.coolnessStack)) return false;
     if (ps.coolnessStack.length > 0) return true;
-    return (this.gs.areaZones?.[playerIdx] || []).includes('Wowhalla, the Hall of the Cool');
+    return !this._coolnessStackVergeht?.has(playerIdx) && (this.gs.areaZones?.[playerIdx] || []).includes('Wowhalla, the Hall of the Cool');
   }
 
   getCoolnessStackTop(playerIdx) {
@@ -69841,6 +69856,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return null;
     if (opts.requireStack && !this.hasCoolnessStack(playerIdx)) return null;
     if (!ps.mainDeck?.length) return null;
+    if (!this.pileOutAllowed(playerIdx, 'deck', {})) {   // Knight of Kings [B]
+      this.log('pile_out_blocked', { player: ps.username, pile: 'deck', reason: opts.source || null });
+      return null;
+    }
     const cardName = ps.mainDeck.shift();
     if (ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
     ps.coolnessStack.push(cardName);
@@ -69918,7 +69937,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async actionSearchAndPushToCoolnessStack(playerIdx, opts = {}) {
     if (!this.hasCoolnessStack(playerIdx)) return null;
     const ps = this.gs.players[playerIdx];
-    if (!ps?.mainDeck?.length) return null;
+    if (!ps?.mainDeck?.length || !this.pileOutAllowed(playerIdx, 'deck', {})) return null;   // Knight of Kings [B]
     const filter = opts.filter || (() => true);
     const candidates = ps.mainDeck.filter(filter);
     if (candidates.length === 0) return null;
@@ -69980,10 +69999,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     return gelegt.zone === ZONES.SUPPORT && this.cardInstances.includes(gelegt);
   }
 
+  /** Abgebrochenes Ausspielen: die mit `actionPopCoolnessStackTo(…, 'board')` entnommene Karte (samt Instanz und Besitzer) zurück an ihren Platz im Stack. */
+  coolnessStackZurueck(playerIdx, { cardName, inst, platz }) {
+    const stack = this.gs.players[playerIdx].coolnessStack;
+    stack.splice(Math.min(platz ?? stack.length, stack.length), 0, cardName);
+    if (inst) this.cardInstances.push(inst); else this._trackCard(cardName, playerIdx, ZONES.COOLNESS_STACK);
+    this.sync();
+  }
+
   async actionPopCoolnessStackTo(playerIdx, dest, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps?.coolnessStack?.length) return null;
-    const cardName = ps.coolnessStack.pop();
+    if (dest === 'hand' && this.handZugangGesperrt(playerIdx)) return null;   // Hand-Sperre: die Karte bleibt auf dem Stack
+    // `opts.name`: die oberste Kopie dieses Namens, egal wie tief sie liegt (Thrysh).
+    const platz = opts.name ? ps.coolnessStack.lastIndexOf(opts.name) : ps.coolnessStack.length - 1;
+    if (platz < 0) return null;
+    const cardName = ps.coolnessStack.splice(platz, 1)[0];
     let gerettet = false;   // „deleted from anywhere"-Rettung (Cute Hydra) hat gegriffen
     // Match the rightmost (top) inst — there can be multiple stacked
     // copies of the same name on the Stack, and the inst we're popping
@@ -70004,10 +70035,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // disappears just after the summon animation lands.
     if (dest === 'board') {
       if (inst) this._untrackCard(inst.id);
-      this._broadcastEvent('coolness_stack_change', {
-        owner: playerIdx, mode: 'pop', card: cardName, dest: 'board',
-      });
-      return { cardName, inst };
+      // `opts.still`: gespielte Karte, deren Kettenfenster noch kommt — der Aufrufer meldet den Abgang beim Flug selbst.
+      if (!opts.still) this._broadcastEvent('coolness_stack_change', { owner: playerIdx, mode: 'pop', card: cardName, dest: 'board' });
+      return { cardName, inst, platz };
     }
 
     let toZone = null;
@@ -70178,13 +70208,50 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this.zusatzaktionGesperrt(playerIdx)) return 'additional_actions_locked';
     }
     if (beschwoerung && this.getSummonBlockedFor(playerIdx, cardName)) return 'summon_locked';   // „You cannot summon Creatures for the rest of the turn" (Create Illusion …)
+    const typ = this._getCardDB()[cardName]?.cardType;
+    if (typ === 'Artifact' && ps._artifactLockTurn === this.gs.turn) return 'artifacts_locked';   // „You cannot play any Artifacts for the rest of this turn" (Boomerang)
+    if (typeof script.stackSpielBedingung === 'function' && !script.stackSpielBedingung(this, playerIdx)) return 'condition';
+    if (typ === 'Spell' && this.stackSpellWirker(playerIdx, cardName).length === 0) return 'no_caster';
     return null;
+  }
+
+  /** Helden, die `cardName` jetzt vom Coolness Stack wirken dürfen — ein vom Stack gespielter Spell ist ein gespielter Spell: Wirker, Spell-Sperren (Howling, Null Zone, Silence, Trials …). */
+  stackSpellWirker(playerIdx, cardName) {
+    const vorher = this._stackSpiel;
+    this._stackSpiel = cardName;
+    try {
+      return this.heroesControlledBy(playerIdx).filter(h => this.kannSofortWirken(playerIdx, h.heroIdx, cardName, h.physOwner, { alsZusatzaktion: true }));
+    } finally { this._stackSpiel = vorher; }
+  }
+
+  /** „You may play it from there by deleting it": löscht die vom Stack gespielte Karte, falls sie noch dort liegt (Preis, einmal). */
+  async stackSpellBezahlen(playerIdx, stackInst) {
+    if (stackInst.zone !== ZONES.COOLNESS_STACK || !this.cardInstances.includes(stackInst)) return;
+    await this.actionPopCoolnessStackTo(playerIdx, 'delete', { source: stackInst.name, name: stackInst.name });
+  }
+
+  /** Spell vom Coolness Stack: ein Hero wirkt ihn wie jeden gespielten Spell (`_castSpellImmediately`: Kettenfenster, Zähler, Zusatzaktion). Abbruch: die Karte bleibt oben liegen. */
+  async _spieleStackSpell(playerIdx, inst) {
+    const helden = this.stackSpellWirker(playerIdx, inst.name);   // nie leer (`coolnessStackSperre`)
+    let held = helden[0];
+    if (helden.length > 1) {
+      const pick = await this.promptEffectTarget(playerIdx, helden.map(h => ({ id: `hero-${h.physOwner}-${h.heroIdx}`, type: 'hero', owner: h.physOwner, heroIdx: h.heroIdx, cardName: h.hero.name })), {
+        title: 'Coolness Stack', sourceCardName: inst.name, description: 'Choose the Hero that performs this Spell.', confirmLabel: '✨ This Hero!', confirmClass: 'btn-success',
+        cancellable: false, maxTotal: 1, minRequired: 1,   // abbrechen lässt sich danach der Spell selbst
+      });
+      held = helden.find(h => `hero-${h.physOwner}-${h.heroIdx}` === pick?.[0]) || held;
+    }
+    const erg = await this._castSpellImmediately(playerIdx, held.heroIdx, inst.name, {
+      fromZone: 'coolnessStack', pool: [inst.name], poolIndex: 0, stackInst: inst, by: 'Coolness Stack', alsZusatzaktion: true,
+      ...(held.physOwner !== playerIdx ? { heroOwner: held.physOwner } : {}),
+    });
+    return erg.cancelled ? { aborted: true, reason: 'cancelled' } : { played: true, additionalAction: true };
   }
 
   /**
    * Resolve the top of a player's Coolness Stack as a "play from
    * Stack" action. The top card's script must export either
-   *   • `playableFromCoolnessStack: true` + `resolveFromCoolnessStack(ctx)`
+   *   • `playableFromCoolnessStack: true` + `resolveFromCoolnessStack(ctx)` (Spells: ihr `onPlay`, `ctx.card.vomCoolnessStack`)
    *   • or `summonableFromCoolnessStack: true` (Creature — invokes
    *     `resolveFromCoolnessStack(ctx)` if defined, otherwise falls
    *     back to a generic summon flow).
@@ -70200,7 +70267,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const isPlayable = script.playableFromCoolnessStack === true;
     const isSummonable = script.summonableFromCoolnessStack === true;
     if (!isPlayable && !isSummonable) return { aborted: true, reason: 'not_playable_from_stack' };
-    if (typeof script.resolveFromCoolnessStack !== 'function') return { aborted: true, reason: 'no_resolver' };
+    const istSpell = this._getCardDB()[cardName]?.cardType === 'Spell';
+    if (!istSpell && typeof script.resolveFromCoolnessStack !== 'function') return { aborted: true, reason: 'no_resolver' };
     // Spielgestalter-Entscheidung 18.11.2026 (Aktionssperre sperrt "as an additional Action", wie Cooldin): das Beschwoeren vom Coolness Stack (Hipdall, Swagdri, Wildur: "summon it as an additional
     // Action from there") und das Spielen von String of Fine/Bifab (`stackPlayIstZusatzaktion`: "play it from there as an additional Action" / "This counts as an additional Action") sind
     // Zusatzaktionen — unter der Aktionssperre (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) passiert nichts, die Karte bleibt oben auf dem Stapel.
@@ -70211,6 +70279,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ohne Ladung (`zusatzaktionGesperrt`); mit Ladung bucht die Beschwörung sie (`meldeBeschwoerungAlsAktion`).
     const inst = this.getCoolnessStackTopInst(playerIdx);
     if (!inst) return { aborted: true, reason: 'no_inst' };
+    if (istSpell) return this._spieleStackSpell(playerIdx, inst);   // Bifab, String of Fine: ihr `onPlay` ist der Effekt
     const ctx = this._createContext(inst, { event: 'playFromCoolnessStack' });
     return script.resolveFromCoolnessStack(ctx);
   }

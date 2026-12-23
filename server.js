@@ -13946,7 +13946,11 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     // ausgeloest erst danach.
     if (!_alsAbility) room.engine.armEffectAnnounce(cardName, pi, 'board', _crossInst ? undefined : { seite: _brett, heroIdx });
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
-    let resolved = await room.engine._alsAkteur(ctx, () => script.onEquipEffect(ctx));
+    // Zählt die Karte in der Support Zone als Ability (Cloak of Edge), ist das eine Ability-Aktivierung: Kettenfenster (Ragnarock, Sinister Idol …) und Surprise-Fenster (Cybug LADYBUG).
+    const _abFenster = script.countsAsAbilityInZone
+      ? await room.engine.abilityAktivierungsFenster({ pi, heroIdx, heroOwner: _brett, zoneIdx: zoneSlot, zoneKind: 'support', abilityName: cardName, level: 1, inst }) : null;
+    if (_abFenster?.negated && script.hoptKeyFor) gs.hoptUsed[script.hoptKeyFor(pi)] = gs.turn;   // negiert: die Zug-Sperre (je Name) ist verbraucht
+    let resolved = _abFenster?.negated ? true : await room.engine._alsAkteur(ctx, () => script.onEquipEffect(ctx));
     if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
     if (resolved !== false) room.engine.announceActiveEffect();
     room.engine.clearEffectAnnounce();
@@ -13958,7 +13962,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       // darf den eben vollzogenen Lauf wiederholen (ohne zweite Sperre, ohne Aktion). Ein Abbruch/Fizzle des ZWEITEN Laufs ändert am ersten nichts.
       try {
         const _zweit = room.engine.heroScript(hero);   // auch gewonnene Effekte (Pseudonia, Night …)
-        if (typeof _zweit?.zweiterEquipLauf === 'function') {
+        if (typeof _zweit?.zweiterEquipLauf === 'function' && !_abFenster?.negated) {
           await _zweit.zweiterEquipLauf({ engine: room.engine, pi, hero, heroIdx, brett: _brett, inst, script });
         }
       } catch (err) { console.error('[doActivateEquipEffect:zweiterLauf]', err.message); }
@@ -13973,7 +13977,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       } else if (room.engine.negiertSeit(_negStand)) {
         // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung wurde NACH der Zielwahl NEGIERT (Zielfenster-Reaktion/-Surprise/-Wächter: Cool Tech Jetpack, Rolling Boulder, Glass Wall …;
         // der Picker lieferte `null`, das Skript brach ab) — kein Abbruch durch den Spieler: wie bei Kreatur-/Helden-/Ability-Aktivierungen ist die Einmal-pro-Zug-Sperre verbraucht.
-        // (Ausrüstungs-Effekte haben kein Kettenfenster; Abbruch/„Nein" gibt die Sperre weiter frei.)
+        // (Ausrüstungs-Effekte haben kein Kettenfenster, außer sie zählen als Ability; Abbruch/„Nein" gibt die Sperre weiter frei.)
         hoptReserved = false; // keep HOPT consumed
       } else {
         releaseHopt();
@@ -14408,7 +14412,8 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
       // the next card play.
       delete gs._spellPlacedOnBoard;
     } else if (cardType === 'Potion') {
-      const potionHookCtx = { potionName, potionOwner: pi, placed: false, _skipReactionCheck: true, flugMs: (fruehFlug == null && !_gestohlen) ? 560 : 0, pileOwner };   // flugMs: der Handflug nach Gelöscht läuft gerade (Biomancy wartet ihn ab, bevor ihr Fenster/Reveal aufgeht); pileOwner/imStapel: Biomancy legt die Potion schon VOR der Rückfrage sichtbar in den Gelöscht-Stapel (biomancy.js)
+      // `placed` vorab: die Potion liegt schon selbst auf dem Brett (Boulder in a Bottle) — auch wenn sie im eigenen Platzierungs-Fenster gleich wieder fiel (Off Duty, Cybug RHINOCEROS), keine zweite Kopie.
+      const potionHookCtx = { potionName, potionOwner: pi, placed: !!chainResult.resolveResult?.placed, _skipReactionCheck: true, flugMs: (fruehFlug == null && !_gestohlen) ? 560 : 0, pileOwner };   // flugMs: der Handflug nach Gelöscht läuft gerade (Biomancy wartet ihn ab, bevor ihr Fenster/Reveal aufgeht); pileOwner/imStapel: Biomancy legt die Potion schon VOR der Rückfrage sichtbar in den Gelöscht-Stapel (biomancy.js)
       await room.engine.runHooks('afterPotionUsed', potionHookCtx);
       _markOncePerGamePotion(ps, loadCardEffect(potionName), potionName);   // ★ v1028
       if (potionHookCtx.imStapel) {

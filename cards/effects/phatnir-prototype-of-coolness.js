@@ -28,9 +28,10 @@ module.exports = {
   reduceCardLevel(cardData, engine, ownerIdx, inst) {
     if (cardData?.name !== CARD_NAME) return 0;
     if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx)) return 0;   // v1293
-    const size = engine.gs.players[ownerIdx]?.coolnessStack?.length || 0;
-    return size;
+    return engine.getCoolnessStackSize(ownerIdx);
   },
+  /** Dieselbe Senkung für `kreaturLevelJetzt` (Kreatur auf dem Brett). */
+  brettStufenSenkung: (engine, pi) => engine.getCoolnessStackSize(pi),
 
   canActivateCreatureEffect(ctx) {
     // Soft once-per-turn (per Phatnir instance) — two Phatnirs each

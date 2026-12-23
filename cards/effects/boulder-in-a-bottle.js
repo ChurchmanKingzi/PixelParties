@@ -39,10 +39,12 @@
 //    eine Potion, sie soll beim Verlassen des Bretts in den
 //    GELOESCHT-Stapel gehen, nicht in die Ablage.
 //
-//  • „occupies all free Support Zones": `_multizone-shared` mit der
-//    Standardzahl 3 — `claimZones` belegt jede noch FREIE Zone des
-//    Gastgebers mit dem Platzhalter und laesst belegte in Ruhe. Genau
-//    das sagt der Text. Bewusst OHNE `multiZone: 3` am Modul: dieses
+//  • „occupies all free Support Zones": `_multizone-shared` mit
+//    `BELEGT_ALLE` — `claimZones` belegt jede noch FREIE Zone des
+//    Gastgebers (auch Inselzonen) mit dem Platzhalter und laesst
+//    belegte in Ruhe. Wird spaeter eine Zone frei, belegt der Fels sie
+//    ebenfalls (Spielgestalter 23.12.2026, `alleZonenNachziehen`).
+//    Bewusst OHNE `multiZone: 3` am Modul: dieses
 //    Flag verspricht „braucht 3 Zonen", und der Brocken darf auch zu
 //    einem Helden mit nur einer freien Zone.
 //
@@ -122,7 +124,7 @@ module.exports = {
 
   // ★ Engine-Vertrag (v958): diese Karte kommt in keiner Opferauswahl vor.
   cannotBeSacrificed: true,
-  belegtZonen: multizone.BELEGT_STANDARD,   // für das Räumen beim Abgang (`_multizone-shared.raeumeZonen`)
+  belegtZonen: multizone.BELEGT_ALLE,   // auch später frei werdende Zonen; für das Räumen beim Abgang (`_multizone-shared.raeumeZonen`)
 
   canActivate(gs, playerIdx) {
     return zielZonen(gs, playerIdx).length > 0;
@@ -167,7 +169,7 @@ module.exports = {
     if (geflogen) await engine._delay(700);
 
     // Platzierung in die Zone des GEGNERS — der Besitzer ist damit er.
-    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung);
+    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung, { alsCreature: true });
     if (!platz?.inst) return;
     const inst = platz.inst;
     // Besitzer-Regel: die Karte ist MEIN Potion — beim Abgang (Löschen) in MEINEN Stapel, nicht in den des Gegners, auf dessen Brett sie liegt
@@ -182,6 +184,9 @@ module.exports = {
     // Kreatur mit 150 HP und Stufe 3.
     const potionData = engine._getCardDB()[CARD_NAME];
     inst.counters = { ...(inst.counters || {}), ...boulderCounters(potionData) };
+
+    // „place" ist eine Beschwörung: Off Duty & Co. nach dem Landen, vor allem Weiteren. Negiert liegt die Karte schon im Gelöscht-Stapel.
+    if (await engine.eigenLandungNegiert(inst, pi, { fromHand: true, alsKreatur: true })) return { placed: true };
 
     // ── Steinschlag auf die ÜBRIGEN freien Zonen (Als Vorgabe 12.9.: gestaffelt, damit es nach Steinschlag klingt) — die Landezone hat der Fels schon selbst ──
     const uebrige = treffer.filter(z => z !== landung);
@@ -203,7 +208,7 @@ module.exports = {
       hero: ziel.cardName,
     });
     await engine.runHooks('onCardEnterZone', {
-      enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx,
+      enteringCard: inst, toZone: 'support', toHeroIdx: ziel.heroIdx, _equipAnleger: pi,   // gelegt hat ihn der Spieler, nicht der Gastgeber (Cybug RHINOCEROS)
     });
     engine.sync();
     // Die Potion liegt jetzt auf dem Brett: NICHT verbrauchen. Vom Trankstapel gespielt (Potion Launcher, Tuscan Mystic: `potionBleibtLiegen`) zählt nur dieser

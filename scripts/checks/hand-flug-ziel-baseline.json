@@ -1,5 +1,6 @@
 {
   "cards/effects/_ability-verwahrung-shared.js": 1,
+  "cards/effects/_coolness-shared.js": 2,
   "cards/effects/_engine.js": 29,
   "cards/effects/anti-magic-enchantment.js": 1,
   "cards/effects/divine-gift-of-the-guardian.js": 1,

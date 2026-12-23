@@ -32,6 +32,7 @@ module.exports = {
     // Als Ruling (Al 26.10.): der Stack existiert, solange Wowhalla liegt — auch leer (`hasCoolnessStack`); Prophecy legt nur eine Karte DARAUF.
     const eng = engine || gs._engineRef;
     if (!(eng?.hasCoolnessStack ? eng.hasCoolnessStack(pi) : (Array.isArray(ps.coolnessStack) && ps.coolnessStack.length > 0))) return false;
+    if (eng?.pileOutAllowed && !eng.pileOutAllowed(pi, 'deck', {})) return false;   // Knight of Kings [B]: nichts verlässt das Deck
     return Array.isArray(ps.mainDeck) && ps.mainDeck.length > 0;
   },
 

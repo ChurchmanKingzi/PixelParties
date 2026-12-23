@@ -150,55 +150,12 @@ module.exports = {
 // places there directly. No popup gallery.
 //
 // Eligibility:
-//   • Hero must be alive (hp > 0).
-//   • Frozen / Stunned / Mummified Heroes cannot summon.
-//   • Negated Heroes: effect-only negation summons normally; with the
-//     ABILITIES negated (hard form) only Lv-0 Creatures (Welle 12, Al).
-//   • Hero must have at least one free Support Zone.
-//   • Hero must meet the Creature's level requirement ("summon", Q25).
+//   wie jede Beschwörung als Zusatzaktion (`eligibleSummonZones`): Stufe, Handlungsfähigkeit, freie
+//   (oder mit Alice geteilte) Zone; übernommene Heroes zählen, abgegebene nicht.
 async function summonFromStack(engine, pi, cardName) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return { aborted: true, reason: 'no_player' };
-  const cardDB = engine._getCardDB();
-  const cd = cardDB[cardName];
-
-  const targets = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (Frozen/Stunned/Webbed/Bound; gleiche Menge wie `canHeroSummon`).
-    // Welle 12 (Al, Rückfrage 2): ein Negierter beschwört wieder — Effekt-negiert normal, Abilities-negiert (harte Form) nur Lv-0 (die Ausnahme
-    // „Negated + Lv0" gilt wieder): das erledigt die Stufenprüfung `heroMeetsLevelReq` unten (harte Form -> leere Zonenmenge).
-    if (!require('./_summon-eligibility').heroAgiert(hero, engine, pi)) continue;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden
-    if (engine._isHeroMummified?.(pi, hi)) continue;
-    // ★ Al, Welle 9 (Q25): „Sagt der Effekt 'summon', ist das Level nötig, bei
-    // 'place' nicht." Hipdall/Swagdri/Wildur werden vom Coolness Stack
-    // BESCHWOREN — der Held braucht die Stufe (Wildur Lv1: Summoning Magic 1).
-    // (Glorious Rebirth „Place that Creature" bleibt ohne Stufe.)
-    if (cd && !engine.heroMeetsLevelReq(pi, hi, cd)) continue;
-    // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit Alice-Teilung —
-    // die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`); der Helden-Klick nimmt die erste Zone der Liste, also die geteilte.
-    let leftmostFree = -1;
-    for (const zz of engine.beschwoerZonenFuer(pi, cardName, { heroIdx: hi, namedHeroesOnly: true })) {
-      if (leftmostFree < 0) leftmostFree = zz.slotIdx;
-      targets.push({
-        id: `equip-${pi}-${hi}-${zz.slotIdx}`,
-        type: 'equip',
-        owner: pi, heroIdx: hi, slotIdx: zz.slotIdx,
-        cardName: '',
-        ...(zz.shared ? { shared: true } : {}),
-      });
-    }
-    if (leftmostFree >= 0) {
-      targets.push({
-        id: `hero-${pi}-${hi}`,
-        type: 'hero',
-        owner: pi, heroIdx: hi,
-        cardName: hero.name,
-        _autoSlot: leftmostFree,
-      });
-    }
-  }
+  // Der Helden-Klick nimmt die erste Zone der Liste, also mit Alice die geteilte (W63a).
+  const targets = require('./_coolness-shared').platzZiele(engine, require('./_summon-eligibility').eligibleSummonZones(engine, pi, cardName, { nachKontrolle: true })
+    .map(({ owner, heroIdx, slotIdx, shared }) => ({ seite: owner, heroIdx, slotIdx, ...(shared ? { shared: true } : {}) })));
   if (targets.length === 0) return { aborted: true, reason: 'no_legal_target' };
 
   const pick = await engine.promptEffectTarget(pi, targets, {
@@ -216,6 +173,7 @@ async function summonFromStack(engine, pi, cardName) {
   if (!sel) return { aborted: true, reason: 'invalid_pick' };
 
   const heroIdx = sel.heroIdx;
+  const seite = sel.owner;   // Brettseite des Helden (übernommen: die des Gegners)
   const slotIdx = sel.type === 'hero' ? sel._autoSlot : sel.slotIdx;
 
   // Fly first (Stack still has card), commit after — see Modnir for
@@ -223,15 +181,15 @@ async function summonFromStack(engine, pi, cardName) {
   const popInst = engine.getCoolnessStackTopInst(pi);
   engine._broadcastEvent('attach_hero_fly', {
     ownerIdx: pi, source: 'coolnessStack', cardName,
-    destOwner: pi, destHeroIdx: heroIdx, destZoneSlot: slotIdx,
+    destOwner: seite, destHeroIdx: heroIdx, destZoneSlot: slotIdx,
   });
   await engine._delay(620);
 
   const popped = await engine.actionPopCoolnessStackTo(pi, 'board', { source: cardName });
   if (!popped) return { aborted: true, reason: 'pop_failed' };
-  const placed = engine.safePlaceInSupport(cardName, pi, heroIdx, slotIdx);
-  if (!placed?.inst) return { aborted: true, reason: 'placement_failed' };
-  placed.inst.zone = 'support';
+  const placed = engine.safePlaceInSupport(cardName, seite, heroIdx, slotIdx, { controller: pi });
+  if (!placed?.inst) { engine.coolnessStackZurueck(pi, popped); return { aborted: true, reason: 'placement_failed' }; }
+  placed.inst.originalOwner = popInst ? engine.kartenBesitzerVon(popInst) : pi;   // gestohlene Karte bleibt Eigentum ihres Besitzers
 
   engine.sync();
   // Distinct cyan-themed Stack-summon animation — the brass/cyan
@@ -239,10 +197,14 @@ async function summonFromStack(engine, pi, cardName) {
   // visually separate from a normal hand summon.
   engine._broadcastEvent('play_zone_animation', {
     type: 'coolness_summon',
-    owner: pi, heroIdx, zoneSlot: placed.actualSlot,
+    owner: seite, heroIdx, zoneSlot: placed.actualSlot,
   });
 
   if (!(await engine.meldeStackAbgangAufsFeld(pi, popInst, placed.inst))) return { played: true, additionalAction: true };   // Hipdall hat sie auf die Hand geholt
+  if (await engine.eigenLandungNegiert(placed.inst, pi)) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen); die Zusatzaktion ist verbraucht
+    await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, null, seite);
+    return { played: true, additionalAction: true };
+  }
   await engine.runHooks('onPlay', {
     _onlyCard: placed.inst,
     playedCard: placed.inst, cardName,
@@ -251,14 +213,14 @@ async function summonFromStack(engine, pi, cardName) {
   });
   await engine.runHooks('onCardEnterZone', {
     enteringCard: placed.inst, cardName,
-    toZone: 'support', toOwner: pi, toHeroIdx: heroIdx,
+    toZone: 'support', toOwner: seite, toHeroIdx: heroIdx,
     fromZone: 'coolnessStack',
   });
   // „… summon it as an additional Action from there": eine ausgefuehrte
   // Aktion. Dieser Weg setzt die Karte selbst (nicht ueber
   // `summonCreatureWithHooks`) und meldete sie bisher nirgends — Back to
   // Basics (SC) blieb stehen, Madame Guillotine & Co. sahen nichts.
-  await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, placed.inst);
+  await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, placed.inst, seite);
   return { played: true, additionalAction: true };
 }
 
