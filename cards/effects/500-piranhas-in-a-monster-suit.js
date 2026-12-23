@@ -171,6 +171,8 @@ module.exports = {
   // ★ Spielgestalter 14.12.2026: „Place this Creature …" — ein PLACE ist keine Aktion: kein Eintrag in der Aktionsfolge, keine Mission-Ladung,
   // keine Duigno-/Mission-Sperre, nimmt nicht die Hauptaktion (`engine.inherentIstPlatzieren`, `doPlayCreature`).
   inherentIstPlatzieren: true,
+  // Der Server nimmt die Karte auch mit einem BESETZTEN Platz an, der Client bietet sie bei vollen eigenen Zonen weiter an (`doPlayCreature`, `selbstPlatzierendCards`).
+  platziertSelbst: true,
   // Doesn't need a free zone on a hero on OUR side; the placement
   // happens on the OPP's side after the target's defeat.
   canBypassFreeZoneRequirement: () => true,

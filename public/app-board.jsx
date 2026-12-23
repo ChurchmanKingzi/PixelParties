@@ -45959,6 +45959,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // nehmen — sonst faellt der Held hier ganz heraus.
                 let slot = findFreeSupportSlot(me, hi);
                 if (slot < 0) slot = findShareableSupportSlot(me, hi, cardName);
+                if (slot < 0 && (gameState.selbstPlatzierendCards || []).includes(cardName)) slot = 0;   // 500 Piranhas: legt sich selbst beim Gegner ab
                 if (slot < 0) continue;
                 eligible.push({ idx: hi, name: me.heroes[hi].name, zoneSlot: slot });
               }
@@ -46153,7 +46154,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             return null;
           }
 
-          if (prev.targetHero < 0 || prev.targetSlot < 0) return null;
+          if (prev.targetHero < 0 || prev.targetSlot < 0) {
+            // Eine Karte, die sich selbst anderswo platziert (500 Piranhas), braucht keinen freien eigenen Platz: sind alle belegt, gilt der Zug aufs Feld trotzdem.
+            if ((gameState.selbstPlatzierendCards || []).includes(prev.cardName) && !isHeroAction) {
+              const _hi = (me.heroes || []).findIndex((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, prev.fromCreation ? null : prev.idx));
+              if (_hi >= 0 && !(me.heroes || []).some((h, i) => h?.name && canHeroPlayCard(me, i, prev.card || card, prev.fromCreation ? null : prev.idx) && findFreeSupportSlot(me, i) >= 0)) {
+                socket.emit('play_creature', {
+                  roomId: gameState.roomId, cardName: prev.cardName, handIndex: prev.idx, heroIdx: _hi, zoneSlot: 0,
+                  fromCreation: prev.fromCreation || undefined,
+                });
+              }
+            }
+            return null;
+          }
 
           // Same-side Chilly Wizard drop: a `playOnAnyHeroSide` Creature
           // dropped onto an OWN slot still goes through the summoner

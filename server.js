@@ -7289,6 +7289,8 @@ function sendGameState(room, playerIdx, extra) {
     // for the real host. Drag-drop bypasses both flows because the
     // explicit drop slot is the player's host pick (signalled via
     // `viaDragDrop` on the play_creature payload).
+    // Karten, die sich selbst anderswo platzieren (`platziertSelbst`): spielbar auch, wenn alle eigenen Support Zones belegt sind.
+    selbstPlatzierendCards: [...new Set(gs.players[playerIdx]?.hand || [])].filter(cn => loadCardEffect(cn)?.platziertSelbst),
     customHostPickCards: (() => {
       const ps2 = gs.players[playerIdx];
       const names = new Set();
@@ -8128,6 +8130,7 @@ function sendSpectatorGameState(room) {
     abilitySupportHeroesBySeat: [],
     customPlacementCards: [],
     customHostPickCards: [],
+    selbstPlatzierendCards: [],
     ascendedOnlyAbilities: [],
     proactiveReactionArtifacts: [],
     awaitingFirstChoice: gs.awaitingFirstChoice || false,
@@ -12352,8 +12355,9 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   }
   if ((zonenPs.supportZones[heroIdx][zoneSlot] || []).length > 0) {
     const occCardScript = loadCardEffect(cardName);
-    let allowOccupied = false;
-    if (typeof occCardScript?.canPlaceOnOccupiedSlot === 'function') {
+    // `platziertSelbst` (500 Piranhas): die Karte legt sich in ihrem `beforeSummon` selbst an einen anderen Ort — der genannte eigene Platz wird nie belegt.
+    let allowOccupied = occCardScript?.platziertSelbst === true;
+    if (!allowOccupied && typeof occCardScript?.canPlaceOnOccupiedSlot === 'function') {
       try {
         // 6. Argument (Styx 28.9.): physische Seite des Zielplatzes.
         allowOccupied = !!occCardScript.canPlaceOnOccupiedSlot(gs, pi, heroIdx, zoneSlot, room.engine, heroOwner);

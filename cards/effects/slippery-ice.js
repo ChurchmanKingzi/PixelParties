@@ -147,6 +147,7 @@ async function moveCreature(engine, pi, inst, destHeroIdx, destSlot) {
   });
 
   engine.zoneEntnehmen(ps, srcHeroIdx, srcSlot, inst.name, { index: idxInSlot });
+  engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
 
   // Slide animation source → destination.
   engine._broadcastEvent('play_card_transfer', {

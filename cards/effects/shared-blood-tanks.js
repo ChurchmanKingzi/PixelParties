@@ -131,9 +131,9 @@ module.exports = {
    * bluten; fuer den toten Helden greift der Zweig oben in
    * `heroMeetsLevelReq` ohnehin nicht.
    */
-  canBypassLevelReq(gs, playerIdx, heroIdx, cardData) {
+  canBypassLevelReq(gs, playerIdx, heroIdx, cardData, engine) {
     if (cardData?.name !== CARD_NAME) return false;
-    const hero = gs?.players?.[playerIdx]?.heroes?.[heroIdx];
+    const hero = gs?.players?.[engine?.heldSeiteFuer ? engine.heldSeiteFuer(playerIdx, heroIdx) : playerIdx]?.heroes?.[heroIdx];   // Brettseite (übernommener Held)
     return !!hero?.name && hero.hp > 0 && !!hero.statuses?.bleeding;
   },
 
@@ -156,7 +156,10 @@ module.exports = {
       const getroffen = ctx.bleedTarget;
       if (!getroffen || !(ctx.amount > 0)) return;      // 0 Schaden = kein Treffer
 
-      const besitzer = getroffen.owner;
+      // „all other … targets its CONTROLLER controls": `owner` ist die Brettseite — bei einem übernommenen Helden bzw. einer gestohlenen Kreatur zählt der Kontrolleur.
+      const besitzer = getroffen.kind === 'hero'
+        ? engine.heroSideOf(getroffen.owner, engine.gs.players[getroffen.owner]?.heroes?.[getroffen.heroIdx])
+        : (getroffen.inst?.controller ?? getroffen.owner);
       if (besitzer == null) return;
 
       // ★ W61a (Al): ein Helm-Ziel (Held mit Helm / Karte in dessen Support Zones) DARF die Kette ausloesen — der Helm schuetzt nur vor der Wirkung der Area (Kettenschaden), nicht

@@ -28714,3 +28714,10 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Skulltop-Marke aufs Brett:** `_trackCard` und `placeArea` übernehmen sie selbst (`_skulltopAufsBrett`), auch solange die auflösende Karte noch in der Hand liegt. Wer eine Karte an beiden vorbei aufs Brett legt, ruft den Helfer.
 * **`ctx._isMove` bei `onCardEnterZone`** heißt verschoben/übernommen: weder beschworen noch gespielt (Summoning Circle, `_card-played-shared`).
 * **Performance zählt als Kopie:** Stapelhöhe über `engine.abilityStapelVon(inst)` / `engine.abilityStapelListe(pi, heroIdx)`, nie über gleiche Namen zählen (Cannibalism, Terror).
+* **`platziertSelbst: true`** (500 Piranhas): die Kreatur legt sich in ihrem `beforeSummon` selbst an einen anderen Ort. Server und Client nehmen sie dann auch bei vollen eigenen Support Zones an.
+* **Quelle in einem Kreatureneffekt** (`_wirktKreaturDieseQuelle`): nur die Kreatur selbst und die Spells/Attacks ihrer Seite gelten als von ihr gewirkt. Artifacts, Abilities, Heroes, andere Kreaturen und Karten des anderen Spielers, die mittendrin auslösen, behalten ihre eigene Quelle.
+* **Umsetzen auf dem Brett von Hand** (`zoneEntnehmen` + `zoneEinsetzen` einer Kreatur): direkt nach `zoneEntnehmen` `engine._surfaceNestedUnder(inst)` rufen, sonst bleibt ein Monster Nest darunter bis zum Zugende verdeckt.
+* **`onCardLeaveZone` beim Kontrollwechsel** trägt `isTransfer: true`: die Kreatur bleibt auf dem Brett; was „while this remains on the board" gilt, darf dabei nicht enden (Water Golem).
+* **`handZugangFenster` feuert `onHandGrew` selbst** (außer `von: 'rueckgabe'/'transit'` und Tausch mit `vonInst`), eigene Aufrufe sind nicht mehr nötig.
+* **`_fireBoardSentToDiscard`** läuft nicht, wenn die Karte unterwegs gelöscht statt abgelegt wurde (The Root of all Evil, Forsaken).
+* **`collectPlayerTargets(engine, pi)`** (`_bleed-shared`) liefert, was `pi` KONTROLLIERT; `owner` am Ziel ist die Brettseite.

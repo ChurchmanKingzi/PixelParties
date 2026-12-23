@@ -281,6 +281,8 @@ module.exports = {
       if (ctx.fromZone !== 'support') return;
       const weg = ctx.leavingCard || ctx._onlyCard;
       if (!weg || weg.id !== ctx.card.id) return;
+      // Kontrollwechsel/Umzug auf dem Brett (Dark Gear, Diplomacy …): der Golem bleibt auf dem Brett, das Ziel gemerkt. Ist er danach stillgelegt, ruht die Negierung nur (`alleGolemsAbgleichen`).
+      if (ctx.isTransfer || ctx._isMove || ctx.toZone === 'support') return;
       if (!weg.counters?._golemTarget) return;
       await negationLoesen(engine, weg);
     },

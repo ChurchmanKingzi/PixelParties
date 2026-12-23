@@ -64,7 +64,7 @@ module.exports = {
           if (!cd) continue;
           // Exclude immovable cards (Divine Gift, etc.)
           const inst = engine.cardInstances.find(c =>
-            c.owner === pIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
+            engine.physicalSide(c) === pIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
           );
           if (inst?.counters?.immovable) continue;
           if (inst?.faceDown) continue; // Face-down surprises are not targetable
@@ -108,6 +108,8 @@ module.exports = {
     const tPs = gs.players[tOwner];
 
     if (await engine.supportKarteGeschuetzt(tInst, 'Afflicted Pests', pi)) return null;   // Defending the Gate, Cool Birthday Girl Monia
+    // Eine Kreatur, die gegen diese Surprise geschützt ist (Balloons, Cool Rescuer Monia …), bleibt liegen — dieses Skript räumt die Zone selbst, fragt also selbst (wie Afflicted Vermin über die Engine).
+    if (tInst && engine._istKreaturenInstanz(tInst) && !(await engine.kreaturBetroffen(tInst, 'destroy', { name: 'Afflicted Pests', owner: pi }, { sourceOwner: pi }))) { engine.sync(); return null; }
 
     // Dark purple swarm animation on the target
     engine._broadcastEvent('play_zone_animation', {

@@ -302,6 +302,7 @@ module.exports = {
 
     // Remove from source
     engine.zoneEntnehmen(ps, heroIdx, srcSlot, inst.name);
+    engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
 
     // Animate slide (reuse Slippery Fridge's play_card_transfer)
     engine._broadcastEvent('play_card_transfer', {

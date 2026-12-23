@@ -233,7 +233,11 @@ module.exports = {
     }
     if (!attackerHero || attackerHero.hp <= 0) return null;
 
-    const freeSlot = findFreeSupportSlot(attackerPs, attackerHi);
+    // Das Netz betrifft den Angreifer: Balloons & Co. („would be affected by an opponent's Surprise") kommen VOR dem Anlegen dran. Ist er unbeeinflusst, haftet das Netz nicht („if possible") —
+    // negiert wird trotzdem, die Karte geht in die Ablage (derselbe Rückfall wie ohne freien Platz).
+    await engine.heroAffectWindow(attackerOwner, attackerHi, ctx.card);
+    const haftetNicht = engine.hasEffectImmunity(attackerOwner, attackerHi, ctx.card);
+    const freeSlot = haftetNicht ? -1 : findFreeSupportSlot(attackerPs, attackerHi);
     const ownerPs = gs.players[zonenSeite];
     const inst = ctx.card;
 
@@ -252,7 +256,7 @@ module.exports = {
       engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst) engine._untrackCard(inst.id);
       engine.log('crimson_web_no_attach', {
-        reason: 'no_free_slot_on_attacker',
+        reason: haftetNicht ? 'attacker_unaffected' : 'no_free_slot_on_attacker',
         player: ownerPs?.username,
       });
       engine.sync();

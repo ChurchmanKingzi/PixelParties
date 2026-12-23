@@ -217,6 +217,7 @@ module.exports = {
       // Splice old slot (wherever the engine initially placed us — the
       // chosen summoner's first free Support Zone on their side).
       engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
+      engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
       // Insert into the chosen destination slot
       engine.zoneEinsetzen(toPs, hint.heroIdx, hint.slotIdx, CARD_NAME, { ersetzen: true });
 

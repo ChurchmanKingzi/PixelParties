@@ -85,7 +85,9 @@ module.exports = {
     // is true through the entire activation, so the inner call's
     // `_checkSurpriseOnResourceGain` bails immediately and no
     // infinite loop is possible.
-    if (amount > 0) {
+    // Die Umleitung betrifft den SPIELER, der das Gold bekäme: Balloons („… or yourself would be affected by an opponent's Surprise") kommt vorher dran — dann behält er sein Gold.
+    const geschuetzt = await engine.spielerBetroffenFenster(triggerInfo.activatorIdx);
+    if (amount > 0 && !geschuetzt) {
       await engine.actionGainGold(pi, amount);
     }
 
@@ -135,6 +137,7 @@ module.exports = {
       }
     }
 
+    if (geschuetzt) { engine.sync(); return null; }
     engine.log('gold_trap_redirect', {
       player: engine.gs.players[pi]?.username,
       from: engine.gs.players[triggerInfo.activatorIdx]?.username,

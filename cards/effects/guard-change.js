@@ -194,6 +194,7 @@ async function moveCreature(engine, pi, inst, destOwner, destHeroIdx, destSlot) 
 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
   engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
+  engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: aSeite, sourceHeroIdx: sH, sourceZoneSlot: sS,
     targetOwner: destOwner, targetHeroIdx: destHeroIdx, targetZoneSlot: destSlot,

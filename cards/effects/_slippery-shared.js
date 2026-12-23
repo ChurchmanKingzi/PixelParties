@@ -148,6 +148,7 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
   });
 
   engine.zoneEntnehmen(ps, srcHeroIdx, srcSlot, inst.name, { index: srcIdx });
+  engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
 
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: seite,

@@ -68,6 +68,7 @@ async function weiterreichen(engine, inst, holder, ziel) {
   const alt = gs.players[altSeite];
   const altSlot = alt?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
   if (altSlot) engine.zoneEntnehmen(altSeite, inst.heroIdx, inst.zoneSlot, CARD_NAME);
+  engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
   const altHeld = inst.heroIdx, altSlot2 = inst.zoneSlot;   // für das Fenster „Kreatur wurde bewegt" (Explosion Toss)
   const to = gs.players[oppIdx];
   // Sprung (Pixelart `hot_potato_throw` + Klang): die KARTE selbst hüpft von der alten zur neuen Zone; währenddessen liegt sie in keiner, erst bei der Landung steht sie in der neuen.
@@ -195,6 +196,7 @@ module.exports = {
       const fromPs = gs.players[pi];
       const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
       if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
+      engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
       const toPs = gs.players[oppIdx];
       engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
       inst.heroIdx = dest.heroIdx;

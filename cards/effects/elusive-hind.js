@@ -137,6 +137,7 @@ module.exports = {
       const fromPs = gs.players[pi];
       const fromSlot = fromPs.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
       if (fromSlot) engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
+      engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
       const toPs = gs.players[oppIdx];
       engine.zoneEinsetzen(toPs, dest.heroIdx, dest.slotIdx, CARD_NAME, { ersetzen: true });
       inst.heroIdx = dest.heroIdx;

@@ -77,7 +77,8 @@ function potionZugBeiHandlung({ name, useKey, held, passt, anlass = 'Action', gl
     // 1) Der richtige Held, die richtige Handlung.
     const wer = held(ctx);
     if (!wer) return;
-    if (ctx.playerIdx !== wer.owner || ctx.heroIdx !== wer.heroIdx) return;
+    // `wer.owner` ist die BRETTSEITE des Helden; `playerIdx` der Handelnde (bei einem übernommenen Helden der andere Spieler).
+    if ((ctx.heroOwner ?? ctx.playerIdx) !== wer.owner || ctx.heroIdx !== wer.heroIdx) return;
     if (typeof passt === 'function' && !passt(ctx)) return;
 
     // 2) Einmal pro Runde, je Instanz.

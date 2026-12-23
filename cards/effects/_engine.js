@@ -15808,6 +15808,10 @@ class GameEngine {
     pi = this._resolvePi(pi);
     if (await this._handZugangErsetzt(pi, cardName, opts)) return null;
     const inst = this.handZugangSync(pi, cardName, opts);
+    // Handlimit-Wächter (Charm of Balance) erfahren von JEDEM Zuwachs; nicht bei Rückgaben (die Karte war nie weg) und Tauschwegen (`vonInst`: die gespielte Karte ersetzt die zurückgeholte).
+    if (inst !== false && opts.von !== 'rueckgabe' && opts.von !== 'transit' && !opts.vonInst) {
+      await this.runHooks('onHandGrew', { playerIdx: pi, cardName, _skipReactionCheck: true });
+    }
     if (inst !== false && !_KEIN_EFFEKT_ZUGANG.has(opts.von) && !opts.vonInst && !opts.ohneZugangsFenster) {
       await this.runHooks('onHandZugangPerEffekt', { playerIdx: pi, cardName, _skipReactionCheck: true });   // Analyzer/Gatherer
     }
@@ -17438,7 +17442,11 @@ class GameEngine {
       const rest = [];
       for (const n of items) {
         const r = engine.stapelEntscheid(pi, 'discard', n, { verbrauchen: true });
-        if (r.pile === 'discard' && r.owner === pi) rest.push(n); else engine._stapelPlatzieren(r, n);
+        if (r.pile === 'discard' && r.owner === pi) rest.push(n);
+        else {
+          if (r.pile !== 'discard') { engine._ablageVerfehltNr = (engine._ablageVerfehltNr || 0) + 1; engine._ablageVerfehlt = { name: n, nr: engine._ablageVerfehltNr }; }   // gelöscht statt abgelegt (s. `_fireBoardSentToDiscard`)
+          engine._stapelPlatzieren(r, n);
+        }
       }
       return rest;
     };
@@ -18281,6 +18289,7 @@ class GameEngine {
   }
 
   async _actionMoveCardKern(cardInstance, toZone, toHeroIdx, toSlot, opts = {}) {
+    const _verfehltVorher = this._ablageVerfehltNr || 0;   // s. `_ablageUmleitungVerfolgen`: gelöscht statt abgelegt?
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die aufgelegte Kreatur verlässt ihren Helden nie über eine Zonenbewegung — Zerstören/Ablegen/Löschen besiegt den HELDEN
     // (die Karte bleibt bis zum Zugende), jedes andere Ziel läuft ins Leere.
     if (cardInstance?.counters?._heldKreatur) return await require('./_hero-creature-shared').bewegungAbfangen(this, cardInstance, toZone, opts);
@@ -19093,7 +19102,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Bounces, Verschiebungen); Schadenstode laufen nicht hier durch.
     if (toZone === ZONES.DISCARD
         && (fromZone === ZONES.SUPPORT || fromZone === ZONES.SURPRISE
-            || fromZone === ZONES.ABILITY || fromZone === ZONES.AREA)) {
+            || fromZone === ZONES.ABILITY || fromZone === ZONES.AREA)
+        // The Root of all Evil, Forsaken …: unterwegs GELÖSCHT statt abgelegt — „sent to the discard pile" ist dann nicht geschehen (Water Golem, Furious Anger …)
+        && !(this._ablageVerfehlt?.name === cardInstance.name && this._ablageVerfehlt.nr > _verfehltVorher)) {
       const _src = opts.deathSource?.name || (typeof opts.source === 'string' ? opts.source : opts.source?.name) || opts.sourceName || null;
       const _srcOwner = (typeof opts.sourceOwner === 'number') ? opts.sourceOwner
         : (typeof opts.source === 'object' && opts.source ? (opts.source.controller ?? opts.source.owner) : undefined);
@@ -21442,6 +21453,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const srcSlot = (fromZonenPs.supportZones[srcHeroIdx] || [])[srcSlotIdx] || [];
     const srcIdx = srcSlot.indexOf(cardName);
     if (srcIdx >= 0) srcSlot.splice(srcIdx, 1);
+    this._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf (wie beim zentralen Abgang)
     // Mehrzonen-Kreatur (Land Sharks …): die Platzhalter beim bisherigen Helden räumen (der Hook der Karte räumt beim Kontrollwechsel nicht).
     const _mzBedarf = this.mehrzonenBedarf(inst);
     if (_mzBedarf) require('./_multizone-shared').raeumePlatzhalter(fromZonenPs, srcHeroIdx, _mzBedarf - 1);
@@ -42076,6 +42088,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         player: ps.username,
       });
 
+      // Abschluss wie in jedem anderen Hand-Reaktionsweg: der Held, der sich stellt, hat die Attack/den Spell AUSGEFÜHRT (`afterSpellResolved`, `onReactionResolved`: The Brewer's Blade …).
+      await this._rxAufgeloest(ps, cardName, plan.casterIdx ?? plan.heroIdx, { heroOwner: plan.casterSeite ?? plan.heroSeite ?? targetOwnerIdx });
       return result.redirectTo;
     }
 
@@ -61994,6 +62008,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     return false;
   }
 
+  /**
+   * Wirkt die Kreatur `cc` diese Quelle SELBST? Nur Karten, die eine Kreatur wirken kann (Spells/Attacks, namenlose Effektquellen und sie selbst). Eigene Quellen bleiben, was sie sind:
+   * Artifacts, Abilities, Potions, Heroes und andere Kreaturen, die MITTEN in ihrem Effekt auslösen (Shield of Life/Death), und Karten des anderen Spielers.
+   */
+  _wirktKreaturDieseQuelle(source, cc) {
+    const name = source.name ?? source.cardName ?? source.cardInstance?.name;
+    if (!name || name === cc.name) return true;
+    const cd = this._getCardDB()[name];
+    if (cd && !hasCardType(cd, 'Spell') && !hasCardType(cd, 'Attack')) return false;
+    const seite = source.controller ?? source.owner;
+    return !isSeat(this, seite) || [cc.controller, cc.owner, cc.originalOwner].includes(seite);
+  }
+
   _rewriteSourceForCreatureCaster(source) {
     const cc = this.gs._spellCasterCreature;
     if (!cc || !source) return source;
@@ -62004,6 +62031,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const srcInstId = source.cardInstance?.id ?? source.id;
     if (srcInstId != null && srcInstId === cc.id) return source;
     if (source._creatureCasterForSource?.id === cc.id) return source;
+    if (!this._wirktKreaturDieseQuelle(source, cc)) return source;
     return {
       ...source,
       _creatureCasterForSource: cc,

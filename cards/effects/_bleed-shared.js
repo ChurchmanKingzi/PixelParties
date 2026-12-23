@@ -74,24 +74,22 @@ async function bleedTarget(engine, t, sourceName, appliedBy, opts = {}) {
 }
 
 /**
- * Alle Ziele eines Spielers als Picker-Objekte: lebende Helden + offene
- * Support-Instanzen, die wie Creatures waehlbar sind (inkl. Puppets).
+ * Alle Ziele, die ein Spieler KONTROLLIERT, als Picker-Objekte: lebende Helden (auch uebernommene; ein abgegebener eigener zaehlt beim Kontrolleur)
+ * + offene Support-Instanzen, die wie Creatures waehlbar sind (inkl. Puppets). `owner` ist wie ueberall die BRETTSEITE des Ziels, nicht der Kontrolleur.
  */
 function collectPlayerTargets(engine, pi, opts = {}) {
-  const gs = engine.gs;
-  const ps = gs.players[pi];
   const cardDB = engine._getCardDB();
   const out = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const h = ps.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    out.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name });
+  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
+    if (!hero?.name || !(hero.hp > 0)) continue;
+    out.push({ id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name });
   }
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi || inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-    out.push({ id: `equip-${pi}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: pi, heroIdx: inst.heroIdx,
+    const seite = engine.physicalSide(inst);
+    out.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx,
       slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
   }
   return opts.notBleeding ? out.filter(t => !isTargetBleeding(engine, t)) : out;
