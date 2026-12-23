@@ -175,6 +175,18 @@ const SZENEN = {
     }
     return r;
   },
+  // Nasty Prank: auch eine negierte Reaktion oder Surprise des Gegners wurde ausgeführt
+  prankReaktion: async () => {
+    const r = [], dran = [MA, DE, SU];
+    for (const art of ['Reaktion', 'Surprise']) for (const neg of [false, true]) {
+      const reaktion = art === 'Reaktion', konter = reaktion ? 'Cute Camera' : 'Boots of Hermes';
+      const g = await game({ hand: reaktion ? [MP] : [], heroes: [{ abil: dran, ...(reaktion ? {} : { sur: 'Frost Rune' }) }] }, { hand: ['Fireball', 'Nasty Prank', ...(neg ? [konter] : [])], gold: 30, heroes: [{ abil: [DM, MA, SU] }, { abil: [MA] }] }, { phase: 3, active: 1 });
+      g.on(/Fireball/, ['hero-0-0'], { kind: 'target' }); g.on(/different/, { cancelled: true }, { always: true }); g.on(/Master's Plan|Frost Rune/, 'yes', { p: 0 });
+      if (neg) g.on(new RegExp(konter), 'yes', { p: 1 }); g.on(/Nasty Prank/, 'yes', { p: 1 }); await g.play(1, 'Fireball', { hero: 0 });
+      r.push([art, neg && !g.ps[1].hand.includes(konter), zahl(g, /Nasty Prank/), g.ps[1].hand.includes('Nasty Prank'), g.hp(0, 0)]);
+    }
+    return r;
+  },
 };
 
 (async () => {

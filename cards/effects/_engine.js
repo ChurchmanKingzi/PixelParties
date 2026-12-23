@@ -48565,6 +48565,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _seite = Number.isInteger(extra.casterSeite) ? extra.casterSeite : ownerIdx;
       await this._meldeZauberVerhindert(ownerIdx, cardName, extra.casterIdx, _seite, { spellFromHand: true, isReaction: true });
       await this.meldeAktionVerhindert({ actionType: cardType.toLowerCase(), playerIdx: ownerIdx, heroIdx: extra.casterIdx, heroOwner: _seite, cardName, isReaction: true });
+      await this._meldeAusfuehrung(cardName, this._getCardDB()[cardName], ownerIdx, _seite, extra.casterIdx);
     }
     return true;
   }
@@ -54148,6 +54149,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!isBakhmSlot && heroIdx >= 0) {
           await this._meldeZauberVerhindert(steuerer, cardName, heroIdx, playerIdx, { spellFromHand: false });
           await this._meldeSurpriseHandlung(cardName, cardDataForCost.cardType.toLowerCase(), { playerIdx: steuerer, heroIdx, heroOwner: playerIdx, wurdeNegiert: true });
+          await this._meldeAusfuehrung(cardName, cardDataForCost, steuerer, playerIdx, heroIdx);
         }
       }
     }
@@ -56201,6 +56203,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           const _seite = link.heroOwner ?? link.owner;
           await this._meldeZauberVerhindert(link.owner, link.cardName, link.casterHeroIdx, _seite, { spellFromHand: !link.fromSurprise && !link.fromDeck, isReaction: true });
           await this.meldeAktionVerhindert({ actionType: link.cardType.toLowerCase(), playerIdx: link.owner, heroIdx: link.casterHeroIdx, heroOwner: _seite, cardName: link.cardName, isReaction: true });
+          await this._meldeAusfuehrung(link.cardName, this._getCardDB()[link.cardName], link.owner, _seite, link.casterHeroIdx);   // Nasty Prank: ausgeführt, auch negiert
         }
         // „Whenever you negate an opponent's card or effect" (Natas).
         if (link.negated) {
@@ -56659,7 +56662,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this._meldeZauberVerhindert(owner, cardName, heroIdx, casterOwner, extra);
       // Nasty Prank („performs an Attack or Spell"): auch nach einer negierten Karte (nicht nach einer verpufften).
       if (!extra?.verpufft && !this.gs._bartasSecondCast) {
-        await this._checkSpellPerformedHandReactions({ spellName: cardName, cardType, cardData: this._getCardDB()[cardName], performerOwner: owner, heroOwner: Number.isInteger(casterOwner) ? casterOwner : owner, heroIdx });
+        await this._meldeAusfuehrung(cardName, this._getCardDB()[cardName], owner, Number.isInteger(casterOwner) ? casterOwner : owner, heroIdx);
       }
     }
   }

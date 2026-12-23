@@ -112,7 +112,6 @@ module.exports = {
       if (ctx.card?.counters?._grimoireCrutch) delete ctx.card.counters._grimoireCrutch;
     },
 
-    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'spell') return;
       if ((ctx.heroOwner ?? ctx.playerIdx) !== ctx._engine.physicalSide(ctx.card)) return;   // Brettseite: auch ein uebernommener Held verbraucht es
