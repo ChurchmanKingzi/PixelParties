@@ -14377,6 +14377,7 @@ class GameEngine {
     delete c[key + 'AppliedBy'];
     delete c[key + 'AppliedTurn'];
     delete c[key + 'Duration'];
+    delete c[key + 'EndetMitZugVon'];
     delete c[key + 'Cleansable'];
     delete c[key + 'SourceBound'];
     delete c[key + 'UntilDamaged'];
@@ -14954,6 +14955,9 @@ class GameEngine {
     if ((script.blockedBySearchLock || script.blockedBySearchLockDiscard) && ps.handLocked) return true;
     if (script.blockedBySearchLockDiscard && this.isDiscardOutHardLocked?.(pi)) return true;
     if (script.blockedBySearchLock && stufe.deck) return true;
+    // Stapel-Ausgangssperre (Knight of Kings [B]): nichts verlässt das Deck bzw. die Ablage — eine reine Such-Karte wäre verbraucht, ohne etwas zu holen. `blockedByPileLock: false` = holt von anderswo.
+    if (script.blockedByPileLock !== false && pi >= 0
+        && ((script.blockedBySearchLock && !this.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) || (script.blockedBySearchLockDiscard && !this.pileOutAllowed(pi, 'discard', { sourceOwner: pi })))) return true;
     // Allgemeine Regel (Spielgestalter 23.12.2026): leeres Hauptdeck → keine reinen Such-Karten, leeres Potion Deck → keine reinen Potion-Such-/-Ziehkarten. Welcher Stapel zählt, sagt
     // `leererStapelSperrt` ('main' | 'potion' | false); ohne Angabe gilt für reine Deck-Sucher (`blockedBySearchLock`) das Hauptdeck.
     const stapel = script.leererStapelSperrt ?? (script.blockedBySearchLock ? 'main' : false);
@@ -24988,6 +24992,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const prev = inst.counters[statusName + 'Duration'] || 0;
       inst.counters[statusName + 'Duration'] = Math.max(prev, opts.duration);
     }
+    if (opts.endetMitZugVon != null) inst.counters[statusName + 'EndetMitZugVon'] = opts.endetMitZugVon;   // Frost „until the end of your next turn" (`_taueMitZugende`)
     // v1058 („Trunk Sand"): Ablaufform „bis zum naechsten Schaden".
     // Kreaturen-Status sind blosse Praesenz-Flaggen (`counters[name] = 1`),
     // koennen das Merkmal also nicht am Statusobjekt tragen — deshalb ein
@@ -28277,6 +28282,19 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Umlenkung (`newTargets`) in die Zielliste des Aufrufers eintragen. Liegt der Ersatz in DERSELBEN Zone (Deepsea Encounter), ist die Ziel-ID gleich:
+   * dann nennt der vorhandene Eintrag ab jetzt die neue Creature, sonst wirkte der Effekt auf die Karte, die schon zurück auf der Hand ist.
+   */
+  _neuesZielEintragen(validTargets, nt) {
+    const da = validTargets.find(t => t.id === nt.id);
+    if (!da) { validTargets.push(nt); return; }
+    if (!nt.cardInstance) return;
+    if (da._cardInstance) da._cardInstance = nt.cardInstance;
+    if (da.cardInstance || !da._cardInstance) da.cardInstance = nt.cardInstance;
+    da.cardName = nt.cardName;
+  }
+
+  /**
    * ★ Als Ruling (Al 26.10., Winged Skeleton): Nach-Ziel-Fenster für die GEWÄHLTEN KREATUREN einer Ziel-Sitzung am Zielwähler vorbei (Ziel-Tränke/-Artefakte:
    * `gs.potionTargeting` → `doConfirmPotion`). Dort läuft keiner der drei Zielwähler — und damit nie das Fenster „Kreatur gewählt" (`postTargetKreaturWahl`: Winged Skeleton,
    * Dream Dust). Gewählte Helden gehen seit 23.12.2026 ebenso hinein („chosen/affected by a card or effect": Cool Tech Jetpack, Divine Gift of Rain, Barrier of Faith …). Umlenkungen (`newTargets`)
@@ -28299,7 +28317,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const pt = await this._checkPostTargetHandReactions(helden.concat(kreaturen), quelle, { ausZielwahl: true, damageType: config?.damageType, dealsDamage: config?.dealsDamage === true });
       if (pt?.effectNegated) await this.negationsBilder(quelle, helden.length ? helden : kreaturen, pt);
       else if (Array.isArray(pt?.newTargets) && Array.isArray(selectedIds)) for (const nt of pt.newTargets) {
-        if (!validTargets.some(t => t.id === nt.id)) validTargets.push(nt);
+        this._neuesZielEintragen(validTargets, nt);
         const i = selectedIds.indexOf(nt._ersetzt ?? nt.id);
         if (i >= 0) selectedIds[i] = nt.id; else if (!selectedIds.includes(nt.id)) selectedIds.push(nt.id);
       }
@@ -32880,10 +32898,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Soul Shards: per-name 1/turn cap. Wipe the whole map so every
         // Shard becomes summonable again (subject to its other gates).
         delete ps._soulShardSummonedThisTurn;
-        // Cycling Demons: per-name 1/turn cap (counts hand summons AND
-        // defeat-chain placements). Wipe so each demon name is summonable
-        // / placeable again next turn.
-        delete ps._cyclingDemonSummonedThisTurn;
+
         // Snapshot the names already in this player's discard pile at
         // turn start — universal "was the card sent here this turn?"
         // gate. Covers EVERY card type (Creatures, Spells, Attacks,
@@ -36089,7 +36104,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // nach `bisher` genommenen Karten sitzt der ursprüngliche Platz `j` auf `j − bisher`.
     const sortiert = [...validated].sort((a, b) => a - b);
     const tStart = Date.now();
-    const stolen = [];
+    const stolen = [], gaben = [];
     let bisher = 0;
     for (let k = 0; k < sortiert.length; k++) {
       const warte = highlightMs + k * 100 + flightMs + 40 - (Date.now() - tStart);
@@ -36120,6 +36135,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       inst.originalOwner = herkunft;
       this._setHandSlotOrigin(pi, cardName, herkunft, neuerPlatz);
       stolen.push(cardName);
+      gaben.push({ fromPi: oppIdx, toPi: pi, cardName, transferredCardName: cardName, originalOwner: herkunft, fromHandIdx: sortiert[k], toHandIdx: neuerPlatz, transferredInstId: inst.id });
       this.sync();
     }
 
@@ -36143,6 +36159,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           takerPi: pi, fromZone: 'hand', cardName,
         });
       }
+      // `opts.alsGabe` („your opponent ADDS a card from their hand to yours": At the Source of the Light, Gather Intel): für den Gegner ist es ein „added from your hand to your
+      // opponent's hand" (Mary Crestmas, Letter of Misinformations) — wie bei `actionTradeHandCards` erst, wenn alle Karten liegen.
+      if (opts.alsGabe) for (const g of gaben) await this.runHooks(HOOKS.ON_CARD_TRANSFERRED_TO_OPP_HAND, { ...g, source: opts.sourceName || null, _skipReactionCheck: true });
     }
     this.sync();
     return { stolen, cancelled: false, fizzled: false };
@@ -41260,7 +41279,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // damit der Aufrufer es ueber seine eigene Liste findet.
           if (Array.isArray(pt?.newTargets) && pt.newTargets.length > 0 && Array.isArray(_pickedIds)) {
             for (const nt of pt.newTargets) {
-              if (!validTargets.some(t => t.id === nt.id)) validTargets.push(nt);
+              this._neuesZielEintragen(validTargets, nt);
               const alt = nt._ersetzt ?? nt.id;
               const i = _pickedIds.indexOf(alt);
               if (i >= 0) _pickedIds[i] = nt.id;
@@ -53334,6 +53353,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (key === 'poisoned') delete inst.counters.poisonStacks;   // B2/E2: gleiche Namensfalle wie in `cleanseCreatureStatuses`
       delete inst.counters[key + 'AppliedBy'];
       delete inst.counters[key + 'Duration'];
+      delete inst.counters[key + 'EndetMitZugVon'];
       delete inst.counters[key + 'Cleansable'];
     }
     // Schaden zurücknehmen: `currentHp` ist der laufende Wert; ohne ihn
@@ -62229,7 +62249,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // ★ 12.11. (Al: „Effekte/Ascension-Boni, die Abilities von der Hand anlegen, auch aus der Extra-Hand“): Quelle = Hand zuerst, dann Crestinas Vorrat (nur benutzbar).
     const quelle0 = this._rxQuelleFuer(ps, cardName);
-    if (!quelle0) return { success: false };
+    if (!quelle0 || this.namenGesperrt(playerIdx, cardName)) return { success: false };   // Namenssperre s. `canAttachAbilityToHero`
     // v1356: ohne „additional" muss der Held sein Anlegen noch frei haben.
     if (!opts.skipAbilityGivenCheck && !this.kannAbilityAnlegen(playerIdx, heroIdx)) return { success: false };
     // ★ Welle 14 (Al, Q5 aus W13b): Resistance blockt auch EIGENE Effekte auf den Träger — „allerdings z.B. beim Anlegen von Abilities NICHT die normale
@@ -64969,6 +64989,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Ruling 1.12.2026: an einen übernommenen Helden, den die Kontrolle gegen die Karten von `playerIdx` schützt (Golden Apple, Sixth Circle, Charme Lv3, Tree),
     // legt `playerIdx` keine Ability an — weder von der Hand noch per Effekt (Training, Pressed Skill, Alex …).
     if (hero.statuses?.charmed && (this.heroImmunGegenEigene(hs, heroIdx, playerIdx) || this.kontrollSchutzGegenAlle(hero))) return false;
+    // Namenssperre („you cannot use … cards with the same names", Divine Gift of Creation): gilt auch fürs Anlegen per Effekt. Es legt der Kontrolleur an (Aufrufer übergeben bei geliehenen Heroes auch nur die Brettseite).
+    if (this.namenGesperrt(hs === playerIdx && !opts.beliebigerHeld ? this.heroSideOf(hs, hero) : playerIdx, cardName)) return false;
     // `opts.beliebigerHeld` (Search for the Leader: „to a Hero that is not the user“): ein Effekt, der an JEDEN Helden anlegt, auch an einen gegnerischen — keine Kontrollprüfung.
     if (hs !== playerIdx && !opts.beliebigerHeld) {
       const _kr = this.kontrollRechte(hs, heroIdx);
@@ -65814,6 +65836,26 @@ this._deathWatch = (this._deathWatchStack || []).length
     return null;
   }
 
+  /**
+   * Frost mit `endetMitZugVon: <Spieler>` („until the end of YOUR next turn", Icy Slime im Gegnerzug): zählt an den Zugenden DIESES Spielers statt an denen des Trägers,
+   * nie im Zug der Anwendung. Verlängerungen (Gon) stehen wie sonst in `duration`/`frozenDuration`.
+   */
+  async _taueMitZugende(ap) {
+    for (let pi = 0; pi < this.playerCount(); pi++) for (const [hi, hero] of (this.gs.players[pi]?.heroes || []).entries()) {
+      const fr = hero?.statuses?.frozen;
+      if (fr?.endetMitZugVon !== ap || fr.appliedTurn === this.gs.turn) continue;
+      if (fr.duration > 1) { fr.duration--; continue; }
+      await this.removeHeroStatus(pi, hi, 'frozen', { natuerlichesEnde: true });
+      await this.addHeroStatus(pi, hi, 'immune', {});
+    }
+    for (const { counters: c, name, zone } of this.cardInstances) {
+      if (zone !== 'support' || !c?.frozen || c.frozenEndetMitZugVon !== ap || c.frozenAppliedTurn === this.gs.turn) continue;
+      if (c.frozenDuration > 1) { c.frozenDuration--; continue; }
+      for (const k of ['', 'Duration', 'EndetMitZugVon', 'AppliedBy', 'AppliedByHero', 'AppliedByInst', 'AppliedByCard', 'AppliedTurn']) delete c['frozen' + k];
+      this.log('status_remove', { target: name, status: 'frozen', by: 'duration' });
+    }
+  }
+
   async processStatusExpiry(phaseName) {
     const ap = this.gs.activePlayer;
     const ps = this.gs.players[ap];
@@ -65838,6 +65880,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     if (phaseName === 'END') {
+      await this._taueMitZugende(ap);
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || !hero.statuses) continue;
@@ -65849,7 +65892,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           await this.removeHeroStatus(ap, hi, 'damage_proof', { natuerlichesEnde: true });
         }
         let clearedCC = false;
-        if (hero.statuses.frozen) {
+        if (hero.statuses.frozen && hero.statuses.frozen.endetMitZugVon == null) {   // `endetMitZugVon`: eigener Ablauf (`_taueMitZugende`)
           // Frozen supports a multi-turn `duration` counter (Cold Coffin etc.),
           // matching the pattern used by Baihu's multi-turn stun. Statuses
           // applied without a duration retain the single-turn default —
@@ -65953,7 +65996,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Dauer 2 an) taute bei Kreaturen NIE auf — die Schleife ueberging sie. Fehlend zaehlt als 1, wie beim Helden.
       for (const inst of this.cardInstances) {
         if (inst.owner !== ap || inst.zone !== 'support') continue;
-        if (!inst.counters.frozen) continue;
+        if (!inst.counters.frozen || inst.counters.frozenEndetMitZugVon != null) continue;
         if ((inst.counters.frozenDuration || 1) > 1) {
           inst.counters.frozenDuration--;
           this.log('status_tick', { target: inst.name, status: 'frozen', remaining: inst.counters.frozenDuration });

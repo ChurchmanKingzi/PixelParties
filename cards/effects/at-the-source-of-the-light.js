@@ -139,6 +139,7 @@ module.exports = {
           preselectedIndices: treffer,
           title: CARD_NAME,
           sourceName: CARD_NAME,
+          alsGabe: true,   // „Your opponent adds …": Mary Crestmas/Letter of Misinformations des Gegners
         });
         hinzu = (res?.stolen || []).length;
       }

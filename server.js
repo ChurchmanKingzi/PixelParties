@@ -14803,6 +14803,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
   // Merker steht — sonst sucht `getResolvingHandIndex` in der
   // Hand, findet nichts, und die Vorratskarte bliebe liegen.
   beginHandResolve(ps, cardName, handIndex, fromCreation);
+  const besitzerVorab = fromCreation ? pi : (room.engine._handOriginAt(ps, handIndex) ?? pi);   // für Tränke, die sich selbst aus der Hand räumen (Elixir of Quickness)
 
   try {
     const oi = opponentOfGs(gs, pi);
@@ -14903,20 +14904,23 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
       // Trainings-Recorder für diese Potions blind. Kein Pile-Push
       // hier: die Karte hat ihren Zonen-Transfer bereits selbst erledigt.
       if (!chainResult.negated && !chainResult.resolveResult?.cancelled) {
+        // Sie liegt im Gelöscht-Stapel ihres ursprünglichen Besitzers (gestohlen: nicht beim Benutzer) — derselbe Vertrag wie bei Reaktionen (`_rxPotionAbschluss`: `imStapel` + `pileOwner`).
+        const warSchonPlatziert = !!chainResult.resolveResult?.placed;
+        const liegt = !warSchonPlatziert && (gs.players[besitzerVorab]?.deletedPile || []).includes(cardName);
         const selbstHookCtx = {
           potionName: cardName, potionOwner: pi,
           fromHandIndex: -1,
-          placed: !!chainResult.resolveResult?.placed, _skipReactionCheck: true,
+          placed: warSchonPlatziert, _skipReactionCheck: true,
+          ...(liegt ? { pileOwner: besitzerVorab, imStapel: true } : null),
         };
-        const warSchonPlatziert = selbstHookCtx.placed;
         await room.engine.runHooks('afterPotionUsed', selbstHookCtx);
         // ★ Biomancy-Bug (Als Befund 9.10.): Elixir of Quickness legt sich VOR dem
         // Ziehen selbst in den Deleted Pile (damit der Flug stimmt). Uebernimmt jetzt
         // ein Listener die verbrauchte Potion (Biomancy: Token aufs Brett, Saint
         // Nicolas: Hand des Gegners), darf KEINE Kopie im Deleted Pile bleiben — die
         // eine Potion IST der Token. Die uebrigen Wege (oben) pushen erst NACH dem Hook.
-        if (selbstHookCtx.placed && !warSchonPlatziert) {
-          room.engine.takeFromPileSync(pi, 'deleted', cardName, {
+        if (selbstHookCtx.placed && selbstHookCtx.imStapel) {
+          room.engine.takeFromPileSync(besitzerVorab, 'deleted', cardName, {
             last: true, _verwahrungFreigabe: true, source: 'afterPotionUsed',
           });
         }

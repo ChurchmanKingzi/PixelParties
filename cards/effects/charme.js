@@ -601,8 +601,9 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     // Herkunft markieren (Regel v692/v693, wie Infiltration): beim Abwerfen/Spielen/Rückmischen
     // kehrt die Karte zum Besitzer zurück. `originalOwner` kurz auf den Halter, damit
     // `_tagHandCardOrigin` DIESE Instanz markiert statt eine zweite anzulegen.
+    const _neuerPlatz = (gs.players[pi].hand.length || 1) - 1;
     if (_gestInst) _gestInst.originalOwner = pi;
-    if (_besitzer !== pi) engine._tagHandCardOrigin(pi, cardName, _besitzer, (gs.players[pi].hand.length || 1) - 1);
+    if (_besitzer !== pi) engine._tagHandCardOrigin(pi, cardName, _besitzer, _neuerPlatz);
     const charmerSid = gs.players[pi]?.socketId;
     if (charmerSid && engine.io) {
       engine.io.to(charmerSid).emit('card_reveal', { cardName });
@@ -615,6 +616,11 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     // fire N times.
     await engine.runHooks('onCardTakenFromOpponent', {
       takerPi: pi, fromZone: 'hand', cardName,
+    });
+    // „make your opponent ADD a card from their hand to yours": für ihn eine Gabe (Mary Crestmas, Letter of Misinformations)
+    await engine.runHooks('onCardTransferredToOppHand', {
+      fromPi: oi, toPi: pi, cardName, transferredCardName: cardName, originalOwner: _besitzer,
+      fromHandIdx: stealHandIdx, toHandIdx: _neuerPlatz, transferredInstId: _gestInst?.id, source: 'Charme', _skipReactionCheck: true,
     });
   }
 

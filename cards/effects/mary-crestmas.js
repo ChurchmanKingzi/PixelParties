@@ -28,6 +28,9 @@
 
 const CARD_NAME = 'Mary Crestmas';
 
+/** Handplätze des Gegners mit Karten, die ursprünglich `pi` gehören — über die Herkunftsmarke des Platzes und ohne die Karte, die er gerade spielt. */
+const meineBeimGegner = (engine, pi, ops) => engine._handIndizesOhneAufloesende(ops).filter(i => engine._handOriginAt(ops, i) === pi);
+
 module.exports = {
   // CPU: confirm this Hero's beneficial "you may" prompts (draw-on-transfer,
   // negate-damage) — the default brain declines cancellable confirms raised
@@ -44,22 +47,6 @@ module.exports = {
   activeIn: ['hero'],
 
   hooks: {
-    /**
-     * Reset Mary's per-turn damage-negation HOPT at the start of her
-     * controller's turn. Stored on the inst so multiple Marys would
-     * each get their own HOPT slot — though deck rules generally
-     * prevent that.
-     */
-    onTurnStart: (ctx) => {
-      // v1275 (Als Ruling 22.9.): Merker am SPIELER statt an der Instanz —
-      // alle Traeger dieses Effekts auf einer Seite teilen ihn. Die
-      // bisherige Eigenheit bleibt: frei wird er zu Beginn des eigenen Zuges.
-      // Styx 28.9.: der Merker liegt beim Kontrolleur, der ihn nutzte —
-      // freigegeben wird der des Spielers, dessen Zug beginnt (auch wenn
-      // Mary ihm inzwischen nicht mehr gehoert).
-      const ps = ctx._engine.gs.players[ctx.activePlayer];
-      if (ps?._maryNegateUsed) delete ps._maryNegateUsed;
-    },
 
     /**
      * Effect ①: draw on hand-to-opp-hand transfers initiated by
@@ -103,7 +90,7 @@ module.exports = {
     beforeDamage: async (ctx) => {
       const inst = ctx.card;
       if (!inst) return;
-      if (ctx._engine.gs.players[ctx.cardOwner]?._maryNegateUsed) return;   // v1275: pro Spieler
+      if (ctx._engine.gs.players[ctx.cardOwner]?._maryNegateUsed === ctx._engine.gs.turn) return;   // „Once per turn" (jeder Zug, auch der des Gegners), v1275: pro Spieler
 
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
@@ -116,27 +103,9 @@ module.exports = {
       if (ctx.target !== myHero) return;
 
       // Mary needs an opp-hand card originally owned by us to use
-      // as the discard cost. Walk opp's tracked instances and find
-      // those with `originalOwner === pi`.
+      // as the discard cost.
       const ops = engine.gs.players[oi];
-      if (!ops) return;
-      const eligibleHandIdxs = [];
-      for (let i = 0; i < (ops.hand || []).length; i++) {
-        const cn = ops.hand[i];
-        let rank = 0;
-        for (let j = 0; j < i; j++) if (ops.hand[j] === cn) rank++;
-        let seen = 0;
-        for (const c of (engine.cardInstances || [])) {
-          if (c.owner !== oi || c.zone !== 'hand' || c.name !== cn) continue;
-          if (seen === rank) {
-            const orig = c.originalOwner ?? oi;
-            if (orig === pi) eligibleHandIdxs.push(i);
-            break;
-          }
-          seen++;
-        }
-      }
-      if (eligibleHandIdxs.length === 0) return;
+      if (!ops || meineBeimGegner(engine, pi, ops).length === 0) return;
 
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,
@@ -149,22 +118,7 @@ module.exports = {
       // discard is mandatory (forceDiscard, non-cancellable) once
       // Mary's controller commits — opp picks WHICH card.
       // Re-collect indices in case the hand mutated mid-prompt.
-      const reEligible = [];
-      for (let i = 0; i < (ops.hand || []).length; i++) {
-        const cn = ops.hand[i];
-        let rank = 0;
-        for (let j = 0; j < i; j++) if (ops.hand[j] === cn) rank++;
-        let seen = 0;
-        for (const c of (engine.cardInstances || [])) {
-          if (c.owner !== oi || c.zone !== 'hand' || c.name !== cn) continue;
-          if (seen === rank) {
-            const orig = c.originalOwner ?? oi;
-            if (orig === pi) reEligible.push(i);
-            break;
-          }
-          seen++;
-        }
-      }
+      const reEligible = meineBeimGegner(engine, pi, ops);
       if (reEligible.length === 0) return;
 
       // ★ W74c: ERST Erstrunden-Schutz und Ambush the Scout (das Fenster fehlte hier), DANN Boris des Gegners. Ignoriert der Gegner den erzwungenen
@@ -195,7 +149,7 @@ module.exports = {
       }
 
       // Cost paid — claim Mary's HOPT and cancel the damage.
-      engine.gs.players[pi]._maryNegateUsed = true;   // v1275: pro Spieler
+      engine.gs.players[pi]._maryNegateUsed = engine.gs.turn;   // v1275: pro Spieler
       if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.cardHeroIdx, { quelle: ctx.source })) { engine.sync(); return; }   // „may … to negate": kettbar (Unguarded Gate)
       ctx.cancel();
       engine.log('mary_crestmas_negate', {

@@ -39,6 +39,13 @@ module.exports = {
 
       const count = uniqueNames.size;
       if (count === 0) return;
+      // „you MAY draw …": Ja/Nein-Frage, wie beim Stufenanstieg (die CPU zieht wie bisher immer).
+      const ja = await ctx.promptConfirmEffect({
+        title: 'Shiny Slime',
+        message: `Draw ${count} card${count === 1 ? '' : 's'}?`,
+        cpuAutoConfirm: true,
+      });
+      if (!ja) return;
 
       engine.log('shiny_draw', { player: ps.username, count, creatures: [...uniqueNames] });
 

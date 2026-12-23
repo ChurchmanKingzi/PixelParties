@@ -250,7 +250,7 @@ module.exports = {
 
       const ps = gs.players[spellCasterIdx];
       if (!ps) return;
-      const hero = ps.heroes?.[spellHeroIdx];
+      const hero = gs.players[ctx.heroOwner ?? spellCasterIdx]?.heroes?.[spellHeroIdx];   // Wirker auf seiner Brettseite (geliehener Held)
       if (!hero?.name || hero.hp <= 0) return;
 
       // Welle 14 (Q168, Al): „the first time every turn" = EINMAL PRO ZUG (egal welcher Held),
