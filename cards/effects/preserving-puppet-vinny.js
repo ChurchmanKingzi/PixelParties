@@ -37,7 +37,7 @@
 
 const {
   PUPPET_TOKEN_BASE, PUPPET_TOKEN_HOOKS, VINNY, canUsePuppetActive, lockPuppetActives,
-  collectAllyTargets,
+  collectAllyTargets, PRESERVE_GUARD, tokenGuard,
 } = require('./_puppets-shared');
 
 const CARD_NAME = VINNY;
@@ -45,6 +45,7 @@ const CARD_NAME = VINNY;
 module.exports = {
   ...PUPPET_TOKEN_BASE,
   hooks: { ...PUPPET_TOKEN_HOOKS },
+  boardGuards: [tokenGuard(PRESERVE_GUARD)],   // gestohlen, ohne eigenen Tri Fecta/Tri Ad (sonst löst der Held ein)
 
   canActivateCreatureEffect(ctx) {
     if (!canUsePuppetActive(ctx)) return false;

@@ -96,20 +96,10 @@ module.exports = {
       if (!gs[RESOLVING]) gs[RESOLVING] = {};
       gs[RESOLVING][pi] = true;
       try {
-        const bezahlt = await engine.actionSpendGold(pi, betrag);
-        if (!bezahlt) return;
-        // Die Quelle ist jetzt verbraucht — kein weiterer Monkee reagiert
-        // auf dieses Gewinn-Ereignis.
-        verbraucheGoldSource(ctx);
-        // Zielplatz nach der Zahlung neu bestimmen und den Spieler
-        // waehlen lassen, wenn es mehrere Moeglichkeiten gibt — wie bei
-        // einer normalen Beschwoerung (Als Vorgabe 8.8.). Nicht
-        // abbrechbar: bestaetigt und bezahlt ist bereits verbindlich.
-        const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
-        if (zonen.length === 0) {
-          engine.log('nimble_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
-          return;
-        }
+        // Erst die Zone, dann das Gold: sie ist für die Dauer der Bezahlung reserviert (Spielgestalter 23.12.2026) — daran gekettete Effekte (Criminal Monkee …) können sie nicht nehmen.
+        const zonenJetzt = () => eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });   // Kontrolle statt Seite (Styx 28.9.)
+        const zonen = zonenJetzt();
+        if (zonen.length === 0) return;
         let ziel = zonen[0];
         if (zonen.length > 1) {
           const wahl = await ctx.promptZonePick(zonen, {
@@ -121,6 +111,16 @@ module.exports = {
             z.heroIdx === wahl.heroIdx && z.slotIdx === (wahl.slotIdx ?? wahl.zoneSlot)
             && z.owner === (wahl.owner ?? pi));   // Kontrolle statt Seite (Styx 28.9.)
           if (gewaehlt) ziel = gewaehlt;
+        }
+        const bezahlt = await engine.mitReservierterZone(ziel.owner, ziel.heroIdx, ziel.slotIdx, () => engine.actionSpendGold(pi, betrag));
+        if (!bezahlt) return;
+        verbraucheGoldSource(ctx);
+        // Der gewählte Held kann inzwischen gefallen sein: dann eine andere Zone, ohne Zone verpufft es.
+        const danach = zonenJetzt();
+        ziel = danach.find(z => z.owner === ziel.owner && z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx) || danach[0];
+        if (!ziel) {
+          engine.log('nimble_monkee_fizzle', { player: ps.username, reason: 'no_eligible_caster' });
+          return;
         }
         const q = engine._rxQuelleFuer(ps, CARD_NAME);
         if (!q) return;

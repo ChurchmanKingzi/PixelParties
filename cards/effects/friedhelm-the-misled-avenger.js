@@ -241,7 +241,7 @@ module.exports = {
         fromZone: 'deck',
         pool: ps.mainDeck,
         poolIndex,
-        by: CARD_NAME,
+        by: CARD_NAME, wieAusHand: true,   // „as if you played it from your hand": The Master's Plan, Lunar Eclipse … dürfen antworten (Spielgestalter 23.12.2026)
         ...(feld !== pi ? { heroOwner: feld } : {}),   // Als Vorgabe 29.9.
       });
       if (r?.cancelled) return false;

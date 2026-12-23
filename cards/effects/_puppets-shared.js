@@ -133,6 +133,7 @@ const PUPPET_TOKEN_HOOKS = {
     const pi = ctx.fromOwner ?? (me.controller ?? me.owner);
     const hi = ctx.fromHeroIdx ?? me.heroIdx;
     await checkPuppetHeroDefeat(engine, pi, hi, { name: me.name, owner: pi, heroIdx: hi }, me.id);
+    if (me.name === LAKI || me.name === VINNY) purgePuppetCountersIfOrphaned(engine, me.controller ?? me.owner, me.id);
   },
 };
 
@@ -407,6 +408,28 @@ function playerControlsPuppetHero(engine, pi) {
   return (engine.gs.players[pi]?.heroes || []).some(h => h?.name && h.hp > 0 && heroHasPuppetEffect(h));
 }
 
+/** Kontrolliert der Spieler das Token `name` selbst (gestohlene Laki/Vinny) an einem lebenden Helden? */
+function playerControlsPuppetToken(engine, pi, name, excludeId) {
+  return engine.cardInstances.some(c => c.name === name && c.zone === ZONES.SUPPORT && c.id !== excludeId && (c.controller ?? c.owner) === pi
+    && (engine.gs.players[engine.physicalSide(c)]?.heroes?.[c.heroIdx]?.hp || 0) > 0);
+}
+
+/**
+ * Wächter für das Token SELBST (Spielgestalter 23.12.2026: wer Laki stiehlt, darf die Luck Counter auch ohne eigenen Tri Fecta/Tri Ad einlösen; ebenso Vinny).
+ * Wer einen lebenden Puppet-Helden führt, löst über diesen ein — keine doppelte Frage.
+ */
+function tokenGuard(guard) {
+  const g = { ...guard };
+  for (const k of ['canBoardRedirect', 'canGuardEffect', 'canGuardAoe']) {
+    if (typeof guard[k] !== 'function') continue;
+    g[k] = (gs, ownerIdx, ...rest) => {
+      const engine = gs?._engineRef;
+      return !!engine && !playerControlsPuppetHero(engine, ownerIdx) && guard[k](gs, ownerIdx, ...rest);
+    };
+  }
+  return g;
+}
+
 function hasLuck(engine, ownerIdx, t) {
   if (!t) return false;
   if (t.type === 'hero') return !!engine.gs.players[t.owner ?? ownerIdx]?.heroes?.[t.heroIdx]?._luckCounter;   // physische Adresse
@@ -433,9 +456,10 @@ function removeAllPreserve(engine, pi) {
 }
 
 /** Ohne Tri Fecta/Tri Ad verschwinden alle Luck/Preserve Counter des Spielers. */
-function purgePuppetCountersIfOrphaned(engine, pi) {
+function purgePuppetCountersIfOrphaned(engine, pi, excludeId) {
   if (playerControlsPuppetHero(engine, pi)) return 0;
-  const n = removeAllLuck(engine, pi) + removeAllPreserve(engine, pi);
+  const n = (playerControlsPuppetToken(engine, pi, LAKI, excludeId) ? 0 : removeAllLuck(engine, pi))
+    + (playerControlsPuppetToken(engine, pi, VINNY, excludeId) ? 0 : removeAllPreserve(engine, pi));
   if (n > 0) {
     engine.log('puppet_counters_purged', { player: engine.gs.players[pi]?.username, removed: n });
     engine.sync();
@@ -618,5 +642,5 @@ module.exports = {
   placePuppetToken, swapPuppetTokens,
   collectAllyTargets, isOpponentSource, instForTarget, scriptOf,
   playerControlsPuppetHero, purgePuppetCountersIfOrphaned, removeAllLuck, removeAllPreserve,
-  LUCK_GUARD, PRESERVE_GUARD, PUPPET_HERO_GUARDS,
+  LUCK_GUARD, PRESERVE_GUARD, PUPPET_HERO_GUARDS, tokenGuard,
 };

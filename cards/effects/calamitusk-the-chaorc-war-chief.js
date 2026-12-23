@@ -74,14 +74,26 @@ function replacements(engine, pi, calaHi, excludeName, feld = pi) {
 /** Sacrificing this tribute must (a) have ≥1 valid replacement and (b)
  *  leave Calamitusk a free Support slot — either one is free already,
  *  or the tribute sits in his column and frees one. */
+/**
+ * Das Opfer selbst zählt schon mit (Spielgestalter 23.12.2026): Chaorc Ruin Mourner (Level in der Hand − Opfer dieses Zuges) ist bei der Frage „gibt es nach dem Opfer
+ * etwas zu beschwören?" ein Level niedriger. Der Zähler steht nur für die Dauer der Prüfung um 1 höher.
+ */
+function replacementsNachOpfer(engine, pi, ...rest) {
+  const ps = engine.gs.players[pi];
+  const vorher = ps._creaturesSacrificedThisTurn;
+  ps._creaturesSacrificedThisTurn = (vorher || 0) + 1;
+  try { return replacements(engine, pi, ...rest); }
+  finally { if (vorher === undefined) delete ps._creaturesSacrificedThisTurn; else ps._creaturesSacrificedThisTurn = vorher; }
+}
+
 function tributeViable(engine, pi, calaHi, c, feld = pi) {
-  if (replacements(engine, pi, calaHi, c.cardName, feld).length === 0) return false;
+  if (replacementsNachOpfer(engine, pi, calaHi, c.cardName, feld).length === 0) return false;
   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden — ein
   // Tribut macht nur dann Platz, wenn er in Calamitusks Spalte steht.
   return firstFreeSupportSlot(engine, feld, calaHi) >= 0
     || (c.inst.heroIdx === calaHi && (c.inst.owner ?? pi) === feld)
     // W63a (Al): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature fuer eine der Ersatzkreaturen
-    || replacements(engine, pi, calaHi, c.cardName, feld).some(o => firstFreeSupportSlot(engine, feld, calaHi, o.name, pi) >= 0);
+    || replacementsNachOpfer(engine, pi, calaHi, c.cardName, feld).some(o => firstFreeSupportSlot(engine, feld, calaHi, o.name, pi) >= 0);
 }
 
 module.exports = {

@@ -3470,6 +3470,14 @@ class GameEngine {
       if (_an?.zone === ZONES.SUPPORT) require('./_skullmael-shared').abgleichen(this);   // vor den Zuhörern: ein Skeleton neben Skullmael löst seine Einsatz-Effekte unnegiert aus
     }
 
+    // „can only use 1 Spell per turn" (Idej Sword - Kogarasu): jeder Held merkt sich den Zug seines letzten Spells, auch vor dem Ausrüsten (Spielgestalter 23.12.2026).
+    if ((hookName === 'afterSpellResolved' || hookName === 'afterSpellPrevented') && hookCtx.spellCardData?.cardType === 'Spell') {
+      const _h = this.gs.players?.[hookCtx.heroOwner ?? hookCtx.casterIdx]?.heroes?.[hookCtx.heroIdx];
+      if (_h?.name) _h._letzterSpellZug = this.gs.turn;
+    }
+    if (hookName === 'afterSpellResolved' && hookCtx.damageTargets?.some(t => t?._aufgehoben && !t._getroffen)) {
+      hookCtx.damageTargets = hookCtx.damageTargets.filter(t => !(t?._aufgehoben && !t._getroffen));   // negierter Treffer = kein „hit" (`_zielTrefferMerken`)
+    }
     if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“
     // ★ Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger kehren an den Haltepunkten
     // zurück, nachdem der Effekt der Karte gelaufen ist, die das Opfer verlangte (`_loeseOpferWiederbelebungen`) — vor den Zuhörern, damit z. B. ein Elixir of Immortality sie nicht
@@ -4265,6 +4273,9 @@ class GameEngine {
       // korrekte Ruling: die Effekte der aszendierten Form überschreiben
       // die der schwächeren Form (Regelheft, Ascended Heroes).
       if (typeof hookFn !== 'function') continue;
+      // Spielgestalter 23.12.2026 (Chaorc Rider Warg): „That Creature is treated as having been sacrificed" — ab da gilt sie als geopfert, nicht mehr als vom Gegner besiegt
+      // (zweiter Rider Warg, Core Explosion, Loyal Shepherd … sehen den Opfernden als Quelle).
+      if (hookName === 'onCreatureDeath' && hookCtx.creature?._alsGeopfertVon != null) hookCtx.source = { name: 'Chaorc Rider Warg', owner: hookCtx.creature._alsGeopfertVon, controller: hookCtx.creature._alsGeopfertVon, heroIdx: -1 };
       const ctx = this._createContext(card, hookCtx);
       // Als Befund 29.9.: Animationen eines geliehenen Helden (bzw. einer
       // Karte an ihm) auf seine Brettseite umschreiben — siehe `_akteurRein`.
@@ -7626,7 +7637,8 @@ class GameEngine {
       const _res = await this._actionDealDamageImpl(source, target, amount, type, opts);
       // W50a (Ricochet, Al 22.10.2026): ein abgebrochener/negierter/immuner Treffer hat Kettenbetrag 0 — alle Folgetreffer sind dann 0
       // (treffen aber weiter, On-Hit-Effekte bleiben).
-      if (opts?.vollOut && _res?.cancelled) opts.vollOut.wert = 0;
+      if (opts?.vollOut && (_res?.cancelled || _res?.umgeleitet)) opts.vollOut.wert = 0;
+      if (this.gs?._spellDamageLog?.length) this._zielTrefferMerken(target, null, !!_res?.cancelled);
       if (this._multiHitScope?._todgeweihte && target?.hp > 0) this._schlagTodgeweihtFreigeben(target);   // ★ W78: der Held hat seinen Treffer ueberstanden — nicht mehr todgeweiht
       return _res;
     } finally {
@@ -8336,7 +8348,27 @@ class GameEngine {
    * unloesbares Schloss. Der Aufrufer fragt deshalb nach einem
    * STATUS-Namen — die Karte selbst ist keiner.
    */
+  /**
+   * Chilly Wizard (Spielgestalter 23.12.2026: „ALLE Statuseffekte der beiden sind linked — solange Wizard einen Status behält, behält der Hero ihn auch unbedingt."): die Instanz des
+   * Wizards in einer Support Zone dieses Heldenplatzes, die `statusName` trägt — oder null. Solange sie ihn trägt, fällt der Status am Helden weder durch Heilung noch durch Ablauf.
+   */
+  _statusVonKreaturGehalten(pi, heroIdx, statusName) {
+    return this.cardInstances.find(c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && !c.faceDown && !!c.counters?.[statusName] && !c.counters._dying
+      && !c._wizardGeht && this.physicalSide(c) === pi && loadCardEffect(c.name)?.haeltStatusAmWirt) || null;
+  }
+
+  /** Vor dem Entfernen eines Heldenstatus: hält ihn ein Chilly Wizard, bleibt er und hängt ab jetzt an ihm (`_chillyWizardId`). */
+  _statusBleibtDurchKreatur(pi, heroIdx, statusName) {
+    const halter = this._statusVonKreaturGehalten(pi, heroIdx, statusName);
+    const st = halter && this.gs.players[pi]?.heroes?.[heroIdx]?.statuses?.[statusName];
+    if (!st) return false;
+    if (typeof st === 'object') { st._chillyWizardId = halter.id; delete st._wizardAnteil; }
+    this.log('status_remove_blocked', { hero: this.gs.players[pi].heroes[heroIdx].name, status: statusName, reason: 'chilly_wizard' });
+    return true;
+  }
+
   _heroStatusRemovalBlocked(pi, heroIdx, statusName) {
+    if (statusName && this._statusVonKreaturGehalten(pi, heroIdx, statusName)) return true;
     const sperrer = this._hostAttachmentWith(pi, heroIdx, 'blocksHostStatusRemoval');
     if (!sperrer) return false;
     // ★★ v1143: „OTHER" — der Status des sperrenden Anhaengsels selbst
@@ -11247,6 +11279,9 @@ class GameEngine {
       if (betrag > 0) await this.actionHealHero(hookCtx._poisonHealsInstead, target, betrag);
       return { dealt: 0, cancelled: true };
     }
+    // Spielgestalter 23.12.2026: wird NUR der Schaden umgeleitet (Prophecy of Tempeste, Mean Cute Cat, Gigantisaur Brachion), ist der Treffer nicht negiert — die übrigen Wirkungen
+    // (Freeze von Icebolt, Stun von Heavy Hit …) treffen das ursprüngliche Ziel. Darum meldet der Rückgabewert dann `cancelled: false, umgeleitet: true`.
+    if (hookCtx.cancelled && hookCtx._umgeleitet) return { dealt: 0, cancelled: false, umgeleitet: true };
     if (hookCtx.cancelled) return { dealt: 0, cancelled: true };
 
     // ── Anti Magic immunity ──
@@ -11611,7 +11646,9 @@ class GameEngine {
     // dispatches, applies returned damage overrides, and consumes
     // protectors that opt in via `consumeSelf`. Loop stops as soon
     // as damage falls below lethal.
-    if (!hookCtx.trueDamage && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
+    // Spielgestalter 23.12.2026: Champion, the Eye of the Storm senkt VOR Smug Coin — liegt ein aktives Eye, das hier gefragt wird, prüft der Schützer erst danach (unten).
+    const _muenzeNachAuge = !hookCtx.cannotBeReduced && !!loadCardEffect('Champion, the Eye of the Storm')?.hatAktivesAuge?.(this);
+    if (!_muenzeNachAuge && !hookCtx.trueDamage && target?.hp > 0 && target.hp !== undefined && hookCtx.amount >= target.hp) {
       await this._lethalProtectionPruefen(target, source, type, hookCtx);
     }
 
@@ -11675,6 +11712,7 @@ class GameEngine {
     // the own-side window so defender's shields get priority.
     if (target && target.hp !== undefined && hookCtx.amount > 0) {
       const oppReactRes = await this._checkOppPreDamageHandReactions(target, source, hookCtx.amount, type);
+      if (oppReactRes.nachTreffer) _nachTrefferKarte = oppReactRes.nachTreffer;
       if (oppReactRes.negated && hookCtx.cannotBeNegated) {
         this.log('piercing_override', { source: source?.name, reason: 'opp_pre_damage_negation' });
       } else if (oppReactRes.negated) {
@@ -11703,6 +11741,7 @@ class GameEngine {
         hookCtx.amount = _augeNeu;
       }
     }
+    if (_muenzeNachAuge && !hookCtx.trueDamage && target?.hp > 0 && hookCtx.amount >= target.hp) await this._lethalProtectionPruefen(target, source, type, hookCtx);
     // ★ Definitely not Andras, the Human Weapon: „… but they can never deal more than 100 damage" — Heldenvertrag `attackSchadenDeckel`, GANZ am Ende (nach allen Boni und Senkungen).
     { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && hookCtx.amount > _dk) { this._kettenSenkung(opts?.vollOut, hookCtx.amount, _dk); hookCtx.amount = _dk; } }
     const actualAmount = Math.max(0, hookCtx.amount);
@@ -11944,7 +11983,7 @@ class GameEngine {
         const hookCtx = { source: bq, target, amount, type, sourceHeroIdx: bq?.heroIdx ?? -1, trueDamage: true, cannotBeReduced: true, cannotBeNegated: true, angriffsBoni: _atkBoni };
         hookCtx._kBase = amount; hookCtx._kMul = 1; hookCtx._kFlat = 0;
         await this.runHooks(HOOKS.BEFORE_TRUE_DAMAGE, hookCtx);
-        if (hookCtx.cancelled && hookCtx._umgeleitet) return { dealt: 0, cancelled: true };   // Mean Cute Cat: umgeleitet (der Schaden liegt schon beim neuen Ziel)
+        if (hookCtx.cancelled && hookCtx._umgeleitet) return { dealt: 0, cancelled: false, umgeleitet: true };   // Mean Cute Cat: umgeleitet (der Schaden liegt schon beim neuen Ziel)
         // ★ R-4 (Als Ruling Al 26.10.): Unreasonable Anger („any damage the user deals to single targets is increased by 100") ERHÖHT auch True Damage gegen Helden — wie
         // schon gegen Kreaturen (`processCreatureDamageBatch` rechnet es für jeden Eintrag, auch `trueDamage`). Erhöhen ist erlaubt („cannot be reduced or negated"); Teil der Basis
         // (wird wie im Normalweg mitverdoppelt).
@@ -14805,6 +14844,10 @@ class GameEngine {
     if ((script.blockedBySearchLock || script.blockedBySearchLockDiscard) && ps.handLocked) return true;
     if (script.blockedBySearchLockDiscard && this.isDiscardOutHardLocked?.(pi)) return true;
     if (script.blockedBySearchLock && stufe.deck) return true;
+    // Allgemeine Regel (Spielgestalter 23.12.2026): leeres Hauptdeck → keine reinen Such-Karten, leeres Potion Deck → keine reinen Potion-Such-/-Ziehkarten. Welcher Stapel zählt, sagt
+    // `leererStapelSperrt` ('main' | 'potion' | false); ohne Angabe gilt für reine Deck-Sucher (`blockedBySearchLock`) das Hauptdeck.
+    const stapel = script.leererStapelSperrt ?? (script.blockedBySearchLock ? 'main' : false);
+    if (stapel && pi >= 0 && this.deckLeer(pi, stapel)) return true;
     if (script.blockedBySearchLockDiscard && stufe.discard) return true;
     return false;
   }
@@ -20883,6 +20926,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
     }
 
+    // Gleichzeitige Beschwörungen (Rebelliokai Terror Tengu, Spielgestalter 23.12.2026): `nachLandung` legt die nächste Creature, BEVOR Fenster und Einsatz-Effekte dieser laufen.
+    if (typeof opts.nachLandung === 'function') await opts.nachLandung(inst, actualSlot);
+
     // Beschwoerungs-Kettenfenster NACH dem Landen (`summonWindow`, s. oben).
     if (typeof opts._landungsFenster === 'function') {
       const _neg = await opts._landungsFenster(inst, actualSlot);
@@ -21035,6 +21081,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * freien und hat nichts zu verlieren.
    */
   isSlotReservedForSummon(playerIdx, heroIdx, zoneSlot) {
+    if (this._zoneIstReserviert(playerIdx, heroIdx, zoneSlot)) return true;
     if (this.isSwapSlotHeld(playerIdx, heroIdx, zoneSlot)) return true;   // W4b: Tauschplatz bleibt bis zur Landung gehalten
     const r = this._reservedSummonSlot;
     if (!r) return false;
@@ -24201,6 +24248,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       const hi = seite >= 0 ? (this.gs.players[seite].heroes || []).indexOf(target) : -1;
       if (hi >= 0 && await this.heldStatusEntfernenAbgefangen(seite, hi, { ...opts, statuses: [statusName] })) return false;
       if (!target.statuses?.[statusName]) return false;
+    }
+    if (target.hp !== undefined) {   // Chilly Wizard hält den Status am Helden
+      const seite = this._findHeroOwner(target);
+      if (seite >= 0 && this._statusBleibtDurchKreatur(seite, (this.gs.players[seite].heroes || []).indexOf(target), statusName)) return false;
     }
     delete target.statuses[statusName];
     this.log('status_remove', { target: target.name || this._heroLabel(target), status: statusName });
@@ -31448,10 +31499,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Der Aufrufer löst NICHT auf, wenn `negated` (Zauberrumpf überspringen, Karte in die Ablage — bzw. in den Löschstapel bei `negatedToDeleted`: Ghostly Warning, Lunar Eclipse; keine Wisdom-Kosten).
    * Der Wirker ist ein HELD (`casterCheck`, wie beim normalen Spielen: Ghostly Warning/Celia/Shamanic Curse lesen ihn): wird er WÄHREND der Kette handlungsunfähig, fizzelt der Guss wie beim normalen Spielen.
    * Ausnahme `trotzStatus` („in spite of any negative status effects": verzögerter Guss von Ghostly Warning/Atta): keine Wirkerprüfung.
-   * @param {object} o  { cardName, pi (Spieler), heroIdx, heroOwner (Brettseite des Wirkers, Standard pi), ausHand (Herkunft Hand/Vorrat: kein `fromBoard`), trotzStatus }
+   * @param {object} o  { cardName, pi (Spieler), heroIdx, heroOwner (Brettseite des Wirkers, Standard pi), ausHand (Herkunft Hand/Vorrat: kein `fromBoard`; auch „as if you played it from your hand": Friedhelm, Tushu), trotzStatus, aktionBezahlt }
    * @returns {Promise<{ negated: boolean, negatedToDeleted: boolean, fizzled: boolean, kette: object|null }>}
    */
-  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false }) {
+  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, aktionBezahlt }) {
     const keine = { negated: false, negatedToDeleted: false, fizzled: false, kette: null };
     if (this._inReactionCheck || this._inMctsSim) return keine;
     const cd = this._getCardDB()[cardName];
@@ -31464,7 +31515,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const kette = await this.executeCardWithChain({
       cardName, owner: pi, cardType: cd.cardType, goldCost: 0, heroIdx,
       casterOwner: Number.isInteger(heroOwner) ? heroOwner : pi, casterCheck: !trotzStatus,
-      fromBoard: !ausHand, resolve: null,
+      fromBoard: !ausHand, resolve: null, aktionBezahlt,
     });
     // Ein Wirker, der während der Kette handlungsunfähig wurde (`fizzled`), wirkt wie beim normalen Spielen NICHT: der Aufrufer behandelt es wie eine Negation (Rumpf läuft nie, die Karte ist gespielt).
     return { negated: !!kette.negated || !!kette.fizzled, negatedToDeleted: !!kette.negatedToDeleted && !!kette.negated, fizzled: !!kette.fizzled && !kette.negated, kette };
@@ -31641,7 +31692,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       let _pfeileVorher = 0;
       if (!opts.ohneKette && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack')) {
         _pfeileVorher = (hero._armedArrows || []).length;
-        const _pk = await this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: fromZone === 'hand' && pool === ps.hand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature });   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
+        const _pk = await this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: (fromZone === 'hand' && pool === ps.hand) || !!opts.wieAusHand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature, aktionBezahlt: opts.wieAusHand ? !opts.alsZusatzaktion : undefined });   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
         if (_pk.negated) {
           _kettenNegiert = true;
           this.gs._spellNegatedByEffect = true;
@@ -46553,11 +46604,13 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       let negated = false;
       let amountOverride;
+      let nachTreffer;   // wie im eigenen Fenster (Elixir of Rage)
       this._inPreDamageReaction = true;
       try {
         if (script.oppPreDamageResolve) {
           const result = await script.oppPreDamageResolve(this, pi, target, targetHeroIdx, source, amount, type);
           negated = !!result?.negated;
+          if (typeof result?.nachTreffer?.karte === 'string') nachTreffer = result.nachTreffer;
           if (result && typeof result.amountOverride === 'number') {
             amountOverride = Math.max(0, result.amountOverride);
           }
@@ -46573,7 +46626,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Card was already routed to its destination pile alongside
       // the hand splice above.)
       this.sync();
-      return { negated, amountOverride };
+      return { negated, amountOverride, nachTreffer };
     }
     return NULL_RESULT;
   }
@@ -53940,6 +53993,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // der Hand, keine Aktion — nur Reaktionen mit `reactsToPlacement`
       // (Off Duty) greifen ein.
       isPlacement: !!cardInfo.isPlacement,
+      ...(typeof cardInfo.aktionBezahlt === 'boolean' ? { aktionBezahlt: cardInfo.aktionBezahlt } : {}),   // „as if you played it from your hand" (Friedhelm: seine Action; Tushu: Zusatzaktion) — liest `kostetteAktion`
       // 24.10. (See through the Ruse): die AKTIVIERUNG einer Surprise als Kettenglied — Reaktionen mit `reactsToSurpriseActivation` hängen sich daran und negieren es (`surpriseHost` = Zone der Karte).
       isSurpriseActivation: !!cardInfo.isSurpriseActivation,
       ...(Number.isInteger(cardInfo.sourceOwner) && cardInfo.sourceOwner >= 0 ? { sourceOwner: cardInfo.sourceOwner } : {}),   // ausgelöste Negation: Besitzer der abgewehrten Quelle
@@ -53958,6 +54012,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // verlangen (Shamanic Curse: der Zauber müsste in den Ablagestapel gehen), schließen solche Glieder aus.
       zaehltAlsArt: cardInfo.zaehltAlsArt || null,
       goldCost: goldCost || 0,
+      ohneBezahlung: !!cardInfo.ohneBezahlung,   // „without paying its Cost": gespielt für 0, der Cost der Karte bleibt (Tool Freezer)
       handFlug: cardInfo.handFlug || null,   // Handkarte des Initialglieds: { handIdx, to, toOwner } — Flug beim Aufloesen des Glieds (`_resolveReactionChain`)
       // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): eine Attack mit Zielwahl (`requiresTarget`) bietet Pfeile und Magic Topaz erst NACH der Zielwahl an (`_pfeilFensterNachZielwahl`);
       // dieses Fenster (beim Ausspielen) zeigt sie nicht (`arrowTriggerCondition`, Bow of the Hunt Goddess). `nurPfeile` = das spaetere Pfeil-Fenster selbst: am Basisglied nur Pfeile.
@@ -56781,6 +56836,23 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (`gs._spellDamageLog._treffer`, je Eintrag Ziel + Seite der Quelle); `spellFremdeTreffer` zählt am Ende die Ziele AUSSER dem Wirker selbst. Nicht bekannte
    * Quellen zählen mit, Quellen der Gegenseite (Reaktionen) nicht.
    */
+  /**
+   * Spielgestalter 23.12.2026: Effekte, die auslösen, wenn der Träger ein Ziel „hits" (Blade of the Frostbringer, Reiza, Idej Sword - Onima, Bartas …), lösen NICHT aus, wenn der Treffer
+   * negiert wurde (Idej Projection, Homerun!, Accidental Dodge …). Hier merkt sich das Zielprotokoll je gewähltem Ziel, ob ein Schaden ankam (`_getroffen`) oder aufgehoben wurde
+   * (`_aufgehoben`); `runHooks('afterSpellResolved')` streicht Ziele, die NUR aufgehobene Treffer bekamen, aus `damageTargets`. Umgeleiteter Schaden gilt als Treffer. Ziele ohne jeden
+   * Schaden (Status-Zauber) bleiben unberührt.
+   */
+  _zielTrefferMerken(held, inst, aufgehoben) {
+    for (const t of this.gs._spellDamageLog) {
+      if (!t) continue;
+      const passt = held
+        ? (t.type === 'hero' && this.gs.players[t.owner]?.heroes?.[t.heroIdx] === held)
+        : (t.type !== 'hero' && (t.cardInstance ? t.cardInstance.id === inst.id
+          : (t.heroIdx === inst.heroIdx && t.slotIdx === inst.zoneSlot && t.owner === this.physicalSide(inst))));
+      if (passt) t[aufgehoben ? '_aufgehoben' : '_getroffen'] = true;
+    }
+  }
+
   _trefferBeobachten(hookName, ctx) {
     const log = this.gs._spellDamageLog;
     if (!Array.isArray(log) || !ctx) return;
@@ -64812,9 +64884,25 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Eine Zone, die gerade entfernt wird, nimmt nichts mehr auf: Todes-Effekte der dort besiegten Creatures (Cute Bird, Bone Dog …) legten ihre Karte
     // sonst hinein, und sie verschwand mit der Zone.
     if (this.zoneWirdEntfernt(playerIdx, heroIdx, slotIdx)) return true;
+    if (this._zoneIstReserviert(playerIdx, heroIdx, slotIdx)) return true;   // Nimble/Resilient Monkee: Zone schon vergeben
     const slot = this.gs.players[playerIdx]?.supportZones?.[heroIdx]?.[slotIdx] || [];
     if (slot.length > 0) return true;
     return require('./_ability-verwahrung-shared').versiegelt(this.gs, playerIdx, heroIdx, 'support', slotIdx);
+  }
+
+  /**
+   * Spielgestalter 23.12.2026 (Nimble Monkee): eine Support Zone für die Dauer von `fn` RESERVIEREN — die Karte wählt ihre Zone, dann wird bezahlt, dann landet sie. Alles, was an
+   * die Bezahlung gekettet wird (Criminal Monkee …), sieht die Zone als belegt; war sie die letzte freie, wird es gar nicht angeboten.
+   */
+  async mitReservierterZone(seite, heroIdx, slotIdx, fn) {
+    const r = { seite, heroIdx, slotIdx };
+    (this._zonenReserviert || (this._zonenReserviert = [])).push(r);
+    try { return await fn(); }
+    finally { this._zonenReserviert = this._zonenReserviert.filter(x => x !== r); }
+  }
+
+  _zoneIstReserviert(seite, heroIdx, slotIdx) {
+    return !!this._zonenReserviert && this._zonenReserviert.some(r => r.seite === seite && r.heroIdx === heroIdx && r.slotIdx === slotIdx);
   }
 
   /**
@@ -65258,6 +65346,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return;
     }
     if (!hero.statuses?.[statusName]) return;   // während der Frage anderweitig gegangen
+    if (this._statusBleibtDurchKreatur(playerIdx, heroIdx, statusName)) return;
     delete hero.statuses[statusName];
     this.log('status_remove', { target: hero.name, status: statusName, owner: playerIdx });
     // Canonical field name is `status`. The two other callers
@@ -66708,6 +66797,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     try {
       return await this._mitNiederlagenSammler(() => this._processCreatureDamageBatchKern(entries));
     } finally {
+      // Nur der SCHADEN umgeleitet (`_umgeleitet`): für den Aufrufer ein Treffer ohne Schaden, keine Negierung — die übrigen Wirkungen bleiben beim ursprünglichen Ziel (s. `actionDealDamage`).
+      for (const e of (entries || [])) if (e?._umgeleitet && e.cancelled) { e.cancelled = false; e.amount = 0; }
+      if (this.gs?._spellDamageLog?.length) for (const e of (entries || [])) if (e?.inst) this._zielTrefferMerken(null, e.inst, !!e.cancelled);
       // ★ W78: wer den Stapel ueberlebt hat, ist nicht (mehr) todgeweiht — Stempel des Stapels und Vormerkung des Schlags weg
       // (Immune/abgewehrte/herabgesetzte/gerettete Eintraege liessen sonst einen stehen). Sterbende (HP <= 0, Tod aufgeschoben) behalten ihn.
       for (const e of (entries || [])) {
@@ -68166,7 +68258,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // damage-immune buff, gate-shield rerouting, and any future
     // post-damage negation. Shape matches actionDealDamage:
     // `{ dealt, cancelled }`.
-    return { dealt: entry.cancelled ? 0 : (entry.amount || 0), cancelled: !!entry.cancelled };
+    return { dealt: entry.cancelled ? 0 : (entry.amount || 0), cancelled: !!entry.cancelled, ...(entry._umgeleitet ? { umgeleitet: true } : {}) };
   }
 
   /**

@@ -138,6 +138,9 @@ async function zurueckverwandeln(engine) {
       if (buff !== 'anti_magic_enchanted') await engine.actionRemoveCreatureBuff(inst, buff, { forceClear: true });   // Anti Magic Enchantment liegt auf dem ARTEFAKT
     }
     c._moanaSchlaf = { currentHp: c.currentHp, maxHp: c.maxHp, level: c.level };   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
+    // Als Ausrüstung/Anhängsel gehört sie wieder zu ihrem Helden; erwacht sie erneut, hat sie ihren Kontrolleur zurück.
+    const seite = engine.physicalSide(inst), ktrl = engine.kontrolleurVon(inst);
+    if (inst.stolenBy == null && ktrl !== seite) { c._moanaSchlaf.kontrolleur = ktrl; inst.owner = seite; inst.controller = seite; delete c.crossSideControlled; }
     delete c._moanaCreature;
     if (c._cardDataOverride?.name === inst.name) delete c._cardDataOverride;   // eine inzwischen geliehene Identität (Copy Device) bleibt
     delete c.currentHp;
@@ -163,12 +166,20 @@ function zuErwecken(engine) {
 function alsCreature(engine, inst, stand = {}) {
   const c = inst.counters || (inst.counters = {});
   const cd = engine._getCardDB()[inst.name];
+  // Spielgestalter 23.12.2026: die erweckte Karte hat wie jede Creature ihren EIGENEN Kontrolleur — wer sie gerade führt (am übernommenen Helden: der Übernehmer). Danach folgt sie
+  // nicht mehr dem Helden, sondern wechselt nur wie eine Creature.
+  const ktrl = stand.kontrolleur ?? engine.effektiveSeiten(inst).controller;
   c._moanaCreature = true;
   c._cardDataOverride = { ...cd, cardType: `${cd.cardType}/Creature`, hp: CREATURE_HP, level: 0 };
   c.maxHp = stand.maxHp ?? CREATURE_HP;   // engine-direkt-ok: Startwerte (Artifact/Spell zählt ab jetzt als Kreatur mit 50 HP bzw. dem gemerkten Stand)
   c.currentHp = stand.currentHp ?? c.maxHp;   // engine-direkt-ok: wie oben
   if (stand.level) c.level = stand.level;   // stufe-ok: Kreaturen-Level-Zähler auf dem Brett, kein Spell
   delete c._moanaSchlaf;
+  if (inst.stolenBy == null && inst.zone === ZONES.SUPPORT && Number.isInteger(ktrl) && ktrl >= 0 && ktrl !== engine.physicalSide(inst)) {
+    inst.owner = engine.physicalSide(inst);
+    inst.controller = ktrl;
+    c.crossSideControlled = ktrl;
+  }
 }
 
 /**

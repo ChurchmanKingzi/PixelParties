@@ -80,7 +80,7 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   const from = opts.from || 'hand';
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): „aus der Hand“ = Hand zuerst, dann benutzbarer Vorrat.
   let vorratQ = null;
-  const pool = from === 'deck' ? ps.mainDeck : from === 'discard' ? ps.discardPile : ps.hand;
+  const pool = from === 'deck' ? ps.mainDeck : from === 'discard' ? ps.discardPile : from === 'potionDeck' ? ps.potionDeck : ps.hand;
   let idx = (pool || []).indexOf(cardName);
   if (from === 'hand' && idx < 0) {
     const q = engine._rxQuelleFuer(ps, cardName);
@@ -145,14 +145,16 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   if (inst.faceDown) return null;
   const engine = ctx._engine;
   const heroIdx = ctx.fromHeroIdx ?? inst.heroIdx;
+  // Unter Moana ist das Instrument eine Creature: es gilt der Kontrolleur der CREATURE, auch wenn ihr Held inzwischen jemand anderem gehört (Spielgestalter 23.12.2026).
+  const alsCreature = !!inst.counters?._moanaCreature;
   const seiten = engine.effektiveSeiten(inst);
-  const du = seiten.controller ?? inst.owner;
+  const du = alsCreature ? engine.kontrolleurVon(inst) : (seiten.controller ?? inst.owner);
   // Orchester-Muster (Karte gehoert A, liegt bei B): Besitz und Kontrolle
   // laufen auseinander — wie bisher kein „Hero you control".
-  if ((seiten.owner ?? inst.owner) !== du) return null;
+  if (!alsCreature && (seiten.owner ?? inst.owner) !== du) return null;
   const heroOwner = engine.physicalSide(inst);
   const held = engine.gs.players[heroOwner]?.heroes?.[heroIdx];
-  if (engine.heroSideOf(heroOwner, held) !== du) return null;   // „equipped to a Hero YOU control"
+  if (!alsCreature && engine.heroSideOf(heroOwner, held) !== du) return null;   // „equipped to a Hero YOU control"
   if (!engine.claimHOPT(hoptKey, du)) return null;              // „once per turn" je Kartenname
   return { pi: du, heroIdx, heroOwner };
 }

@@ -134,7 +134,7 @@ async function pruefeUndBiete(ctx) {
   // Spell/Attack noch Artifact ist (Kreatur, Held, Ability: Hell Fox …), gehört nicht zum gerade aufgelösten Zauber/Artefakt.
   {
     const quellKarte = tally.source ? engine._getCardDB()[tally.source] : null;
-    const quelleOk = !quellKarte || hasCardType(quellKarte, 'Spell') || hasCardType(quellKarte, 'Attack') || hasCardType(quellKarte, 'Artifact');
+    const quelleOk = !quellKarte || hasCardType(quellKarte, 'Spell') || hasCardType(quellKarte, 'Artifact');
     if ((tally.turn != null && tally.turn !== gs.turn) || !quelleOk) { engine._deckAddTally = null; return; }
   }
   if (tally.names.length !== 1) { engine._deckAddTally = null; return; }

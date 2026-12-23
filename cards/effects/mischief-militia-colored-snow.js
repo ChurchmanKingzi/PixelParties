@@ -20,7 +20,8 @@
 
 const { loadCardEffect } = require('./_loader');
 const { loesePotionAus } = require('./_potion-shared');
-const { checkPotionLock } = require('./_potion-lock');
+const { haltenImZentrum, gibFrei } = require('./_deck-top-shared');
+const { spieleAusPotionDeck } = require('./_potion-deck-play-shared');
 
 const CARD_NAME = 'Mischief Militia - Colored Snow';
 
@@ -62,10 +63,16 @@ async function _resolveTopPotion(engine, pi) {
   const cardDB = engine._getCardDB();
   const cd = cardDB[cardName];
   if (!cd || cd.cardType !== 'Potion' || !script?.isPotion) {
-    // Defensive — Potion Deck should only contain Potions, but if a
-    // foreign card slipped in, just delete-fizzle it (no animation).
-    engine.takeFromPileSync(ps, 'potionDeck', 0, { source: 'Colored Snow' });   // Engine-direkt: Stapel-Schicht
-    engine.legeInStapel(ps, 'deleted', cardName);
+    // Kerthwack, Chaos-Diamond, Pinta: andere Karten im Potion Deck. Spielgestalter 23.12.2026: Creatures werden beschworen, Spells/Attacks gewirkt, Artifacts
+    // gespielt — wenn möglich und MIT Kosten; sonst verpufft der Effekt und die Karte geht in den Gelöscht-Stapel (wie eine Potion, die nicht wirken kann).
+    const key = await haltenImZentrum(engine, pi, cardName, { source: CARD_NAME, from: 'potionDeck' });
+    if (await spieleAusPotionDeck(engine, pi, cardName, { source: CARD_NAME, key })) return 'success';
+    await engine.zeigeFizzle(cardName, { playerIdx: pi, log: true, grund: 'not_possible' });
+    if ((ps.potionDeck || [])[0] === cardName) {
+      engine.takeFromPileSync(ps, 'potionDeck', 0, { source: 'Colored Snow' });   // Engine-direkt: Stapel-Schicht
+      await gibFrei(engine, pi, key, cardName, { dest: 'deleted' });
+      engine.legeInStapel(ps, 'deleted', cardName, { still: true });
+    }
     return 'fizzle';
   }
 
@@ -118,7 +125,6 @@ async function _resolveTopPotion(engine, pi) {
     engine._potionHerkunft = { pi, name: cardName, pile: 'potionDeck' };
     try { await _runAfterPotionUsedRouting(engine, pi, cardName, ergebnis); }
     finally { engine._potionHerkunft = erster; }
-    checkPotionLock(ps, engine.gs, pi);   // „as if you played it from your hand": zählt als gespielte Potion
   }
 
   // ── Phase 2: fly from center to final destination ──

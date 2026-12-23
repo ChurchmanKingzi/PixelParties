@@ -66,7 +66,8 @@ module.exports = {
     const letzter = chainCtx.chain[chainCtx.chain.length - 1];
     if (!letzter) return false;
     if (letzter.owner === pi) return false;            // muss der Gegner sein
-    if (letzter.cardType !== 'Creature') return false; // nur Beschwoerungen
+    // nur Beschwoerungen — auch „Artifact Creatures" (Pollution Spewer): sie laufen als Artifact durch die Kette, werden aber beschworen (Spielgestalter 23.12.2026)
+    if (letzter.cardType !== 'Creature' && !(letzter.cardType === 'Artifact' && hasCardType(engine._getCardDB()[letzter.cardName], 'Creature'))) return false;
     if (letzter.fromBoard && !letzter.isPlacement) return false;   // aus der HAND — oder Platzierung
     return true;
   },

@@ -68,6 +68,7 @@ const MAX_REVEALS = 5;
 const REVEAL_MS = 2000; // matches the kassaran-flip CSS duration
 
 module.exports = {
+  leererStapelSperrt: 'main',   // ganzer Ertrag kommt aus dem Hauptdeck: bei leerem Deck nicht spielbar (Spielgestalter 23.12.2026)
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;

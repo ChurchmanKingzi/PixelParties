@@ -52,7 +52,7 @@ const { gainedNames } = require('./_gained-effects-shared');
 // `_drago-shared` / `_monkee-shared`).
 const {
   TEMPELUNA: CARD_NAME, LUNA, TEMPESTE, GRUNDFEEN,
-  istFeenHeld, andereGrundfeeVon, tempelunaBedingung,
+  istFeenHeld, andereGrundfeenVon, tempelunaBedingung,
 } = require('./_fairy-shared');
 
 /** Freie Support Zones dieses Helden. */
@@ -136,11 +136,25 @@ module.exports = {
   // von „defeat" unterscheidet.
   // Als Vorgabe 29.9.: `pi` = Kontrolleur, `heroOwner` = Brettseite des
   // Aufsteigers; die andere Fee kann in einer anderen Spalte stehen.
-  async payAscensionCost(engine, pi, heroIdx, heroOwner) {
+  /** Mehrere passende Feen (zwei Tempestes …): der Spieler wählt, welche er löscht — vor dem Reaktionsfenster, abbrechbar (Spielgestalter 23.12.2026). */
+  async chooseAscensionCost(engine, pi, heroIdx, heroOwner) {
+    const alle = andereGrundfeenVon(engine, pi, heroIdx, heroOwner ?? pi);
+    if (alle.length <= 1) return alle[0] || {};
+    const ziele = alle.map(a => ({ id: `hero-${a.seite}-${a.idx}`, type: 'hero', owner: a.seite, heroIdx: a.idx, cardName: engine.gs.players[a.seite].heroes[a.idx].name }));
+    const w = await engine.promptEffectTarget(pi, ziele, {
+      title: CARD_NAME, source: CARD_NAME, description: 'Choose the Hero to delete, along with all Abilities attached to it.',
+      confirmLabel: '✨ Ascend!', confirmClass: 'btn-danger', cancellable: true, maxTotal: 1, minRequired: 1, ignoreUntargetable: true, _skipRedirectCheck: true, _skipPostTargetReactions: true,
+    });
+    const id = Array.isArray(w) ? w[0] : w;
+    return id ? (alle.find(a => `hero-${a.seite}-${a.idx}` === id) || null) : null;
+  },
+
+  async payAscensionCost(engine, pi, heroIdx, heroOwner, wahl) {
     const hs = heroOwner ?? pi;
     // ★ Als Ruling 18.9.: die andere Fee darf TOT sein — sie wird
     // ohnehin geloescht. `deleteHero` fragt nur nach dem Namen.
-    const andere = andereGrundfeeVon(engine, pi, heroIdx, hs);
+    const moeglich = andereGrundfeenVon(engine, pi, heroIdx, hs);
+    const andere = moeglich.find(a => a.seite === wahl?.seite && a.idx === wahl?.idx) || moeglich[0];
     if (!andere) return;
 
     // ═══ INSZENIERUNG (Als Vorgabe 18.9.) ══════════════════════════

@@ -85,7 +85,7 @@ module.exports = {
       const helden = boot.heldenMitVerschiedenenBooten(engine, pi);
       if (!helden || helden.every(h => kandidaten(engine, pi, h).length === 0)) { gs._spellCancelled = true; return; }
 
-      let ersteWahl = true;
+      let gelegt = 0;
       for (const h of helden) {
         // Wer inzwischen besiegt ist (frueherer Platzier-Effekt), bekommt nichts mehr.
         if (!h.hero || h.hero.hp <= 0) continue;
@@ -100,14 +100,11 @@ module.exports = {
           showCardLeft: h.hero.name,   // die Karte des Helden links neben dem Text
           confirmLabel: '✨ Begin the Race!',
           confirmClass: 'btn-success',
+          cancelLabel: 'Skip this Hero',
           cancellable: true,
         });
-        const abgebrochen = !wahl || wahl.cancelled || !wahl.cardName;
-        if (abgebrochen) {
-          if (ersteWahl) { gs._spellCancelled = true; return; }   // noch nichts passiert: Karte bleibt auf der Hand
-          continue;   // „up to": dieser Held bekommt nichts
-        }
-        ersteWahl = false;
+        if (!wahl || wahl.cancelled || !wahl.cardName) continue;   // „up to": JEDER Held darf leer ausgehen, auch der erste (Spielgestalter 23.12.2026)
+        gelegt++;
         const name = wahl.cardName;
 
         // Zone: genau eine → automatisch, sonst waehlt der Spieler.
@@ -130,6 +127,7 @@ module.exports = {
         });
         if (!res?.inst) continue;   // Platzierung gescheitert (Sperre/Reaktion): dieser Held bleibt leer; das Platzieren selbst steht im Log (`placement`)
       }
+      if (gelegt === 0) { gs._spellCancelled = true; return; }   // für keinen Helden gewählt: nichts passiert, die Karte bleibt auf der Hand
       engine.sync();
     },
   },

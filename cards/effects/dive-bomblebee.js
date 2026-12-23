@@ -23,6 +23,8 @@
 
 const { hasCardType } = require('./_hooks');
 const { isOpponentTargetDeath } = require('./_bomblebee-shared');
+const { areaTargetId } = require('./_targeting-shared');
+const { bounceToDeck } = require('./tengu-windstorm');
 
 const CARD_NAME   = 'Dive Bomblebee';
 const ANIM_TYPE   = 'bomblebee_dive';
@@ -33,10 +35,7 @@ const HOPT_PREFIX = 'dive-bomblebee';
 // Ruling (Al 26.10.: „Pollution Tokens und verdeckte Surprises sind bei
 // ‚card … that is not a Hero' WÄHLBAR") — verdeckte Surprises (Surprise Zone
 // und verdeckte Surprise-Creatures in Support Zones; der Name erscheint dem
-// Wähler maskiert, `potionTargetingFuer`). (Areas live in their own zone and don't
-// contribute to the per-hero support array, so they're naturally
-// excluded — text says "card on your opponent's side of the board",
-// which we read as the support+ability+surprise zones, the standard "board" set.)
+// Wähler maskiert, `potionTargetingFuer`). Auch die gegnerische Area ist wählbar (Spielgestalter 23.12.2026).
 //
 // Cardinal Beasts and other `_omniImmune` creatures REMAIN TARGETABLE —
 // the picker offers them, the animation plays on them, but the actual
@@ -102,6 +101,14 @@ function pickableOppCards(engine, listenerOwner) {
     });
   }
 
+  // Areas des Gegners (jede ein eigenes Ziel, ID wie Tengu Windstorm).
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== 'area' || inst.owner !== oi) continue;
+    const platz = (engine.gs.areaZones?.[oi] || []).indexOf(inst.name);
+    if (platz < 0) continue;
+    out.push({ id: areaTargetId(oi, platz), type: 'area', owner: oi, heroIdx: -1, cardName: inst.name, cardInstance: inst, _cardInstance: inst, _zone: 'area' });
+  }
+
   return out;
 }
 
@@ -126,7 +133,7 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     confirmClass: 'btn-info',
     cancellable: true,
     exclusiveTypes: false,
-    maxPerType: { equip: 1, ability: 1, surprise: 1 },
+    maxPerType: { equip: 1, ability: 1, surprise: 1, area: 1 },
   });
   if (!picked || picked.length === 0) return;
 
@@ -139,6 +146,14 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
   }
 
   const targetInst = target.cardInstance;
+  if (targetInst.zone === 'area') {   // Schutzfenster (Pawn of Kings, Wowhalla …), dann unter das Deck des Besitzers
+    const name = targetInst.name, quelle = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx };
+    const weg = !engine.areaUnentfernbar(targetInst) && !(await engine.tryAreaProtection(targetInst, quelle, pi))
+      && await bounceToDeck(engine, targetInst, 'bottom', CARD_NAME, { sourceOwner: pi });
+    engine.log(weg ? 'dive_bomblebee_strike' : 'dive_bomblebee_blocked', { player: gs.players[pi]?.username, target: name });
+    engine.sync();
+    return;
+  }
   const ops = gs.players[oi];
   // Brettseite des Ziels: eine gestohlene Kreatur liegt weiter auf der Seite
   // ihres Besitzers (`physicalSide`), obwohl `oi` sie kontrolliert (A05-03).

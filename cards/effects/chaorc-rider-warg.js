@@ -101,6 +101,7 @@ module.exports = {
       // sacrifice / self-destruct).
       const srcOwner = ctx.source?.owner ?? ctx.source?.controller;
       if (srcOwner == null || srcOwner === pi) return;
+      if (death._alsGeopfertVon != null) return;   // schon als Opfer gewertet (anderer Rider Warg): nicht mehr „defeated by an opponent" (Spielgestalter 23.12.2026)
 
       const ps = gs.players[pi];
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;   // Hand oder Crestinas Vorrat
@@ -159,6 +160,7 @@ module.exports = {
       // a sacrifice event for the (already-dead) Creature so the Chaorc
       // payoffs see it. Pass a creature-shaped object built from the
       // death info — the original instance is mid-untrack.
+      death._alsGeopfertVon = pi;
       await treatAsSacrificed(engine, {
         name: death.name, owner: death.owner ?? pi,
         controller: death.controller ?? death.owner ?? pi,

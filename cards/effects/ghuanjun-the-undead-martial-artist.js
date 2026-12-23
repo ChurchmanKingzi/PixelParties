@@ -125,13 +125,17 @@ module.exports = {
 
       if (ctx.playerIdx !== pi) return;
       if ((ctx.heroOwner ?? ctx.playerIdx) !== feld) return;
-      if (ctx.actionType !== 'attack') return;
-
       const ps = gs.players[pi];
+      // ★ Spielgestalter 23.12.2026: die 2 zusätzlichen Attacks gibt es auch, wenn seine Action keine Attack war (Spell, Creature, Ability …) — dann nur gefragt, wenn eine Attack auf der Hand liegt.
+      if (ctx.actionType !== 'attack') {
+        const db = engine._getCardDB();
+        if (!(ps.hand || []).some(n => hasCardType(db[n], 'Attack') && !(hero.ghuanjunAttacksUsed || []).includes(n))) return;
+      }
 
       // Track Attack name (duplicate ban)
+      const istAttack = ctx.actionType === 'attack';
       if (!hero.ghuanjunAttacksUsed) hero.ghuanjunAttacksUsed = [];
-      if (!hero.ghuanjunAttacksUsed.includes(ctx.playedCardName)) {
+      if (istAttack && !hero.ghuanjunAttacksUsed.includes(ctx.playedCardName)) {
         hero.ghuanjunAttacksUsed.push(ctx.playedCardName);
       }
 
@@ -139,6 +143,7 @@ module.exports = {
 
       // ── BONUS ACTION CONTINUATION ──
       if (engine.bonusAktionFuer(pi, heroIdx, feld)) {
+        if (!istAttack) return;
         ps.bonusActions.remaining--;
         if (ps.bonusActions.remaining > 0) gs._preventPhaseAdvance = true;
         engine.sync();

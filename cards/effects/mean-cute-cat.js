@@ -389,6 +389,7 @@ module.exports = {
         einsatzBuchen(cat, gs, -1);
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: e.source });
         e.cancelled = true;
+        e._umgeleitet = true;
         await umleiten(engine, pi, cat, ziel, ankerKreatur(engine, e.inst),
           { amount: betrag, type: e.type, source: e.source, fromName: e.inst.name },
           { pierce: e.canBeNegated === false, cannotBeReduced: e.cannotBeReduced, isStatusDamage: e.isStatusDamage,

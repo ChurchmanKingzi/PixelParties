@@ -45,6 +45,7 @@ const UHR_MS = 900;           // Länge der Animation (deckt sich mit `time_dist
 const UHR_VOR_MS = 650;       // bis das Zifferblatt aufbricht, dann beginnt das Aufdecken
 
 module.exports = {
+  leererStapelSperrt: 'main',   // ganzer Ertrag kommt aus dem Hauptdeck: bei leerem Deck nicht spielbar (Spielgestalter 23.12.2026)
   // Nichts Besonderes an der Spielbarkeit: ohne Deckkarten tut sie nichts („if possible"), bleibt aber spielbar.
   hooks: {
     onPlay: async (ctx) => {

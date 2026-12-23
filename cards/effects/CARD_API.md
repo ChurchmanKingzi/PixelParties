@@ -28833,3 +28833,22 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **`gs._spellCasterCreature`**: gesetzt, solange ein von einer Creature gewirkter Spell (Wolflesia) aufgelöst wird — Rückschläge treffen die Creature, nicht den Hero.
 * **„When this Hero takes damage" bei tödlichen Treffern** (Smugness, The Stormblade, Monsieur Pete): `bypassDeadHeroFilterHooks: ['afterDamage']`. Smugness rechnet mit `ctx.realDealt` (höchstens die HP vor dem Treffer).
 * **Angebote „einmal je Auslöser"** (Sculpture Guards, Bamboo Shield) vergessen nach dem Ende JEDES Effekts (`afterCreatureEffect`, `afterPotionUsed`, `afterArtifactUsed`, `onActiveEffectUsed`), nicht erst nach dem nächsten Spell.
+
+### Entscheidungen aus „Around the World 2" (Spielgestalter 23.12.2026)
+
+* **„As if you played it from your hand"** (`wieAusHand`): jede Reaktion auf eine aus der Hand gespielte Karte darf antworten. **Bezahlte Zusatzaktionen** markiert `aktionBezahlt`.
+* **Karten aus dem Potion Deck** (Colored Snow): `_potion-deck-play-shared.js` spielt JEDE Karte (Chaos-Diamond, Kerthwack, Pinta) mit ihren Kosten; gratis nur, was der Text gratis nennt. `_free-artifact-shared.js`: `{ stapel: 'potionDeck', mitKosten: true, pflicht: true }`. Potions aus einem Effekt zählen als gespielt, außer der Aufrufer setzt `zaehltNicht` (nur der Effekt wird benutzt).
+* **Reihenfolge der Schadensdeckel:** Champion, the Eye of the Storm vor Smug Coin; Reflexionen rechnen immer mit dem wirklich erlittenen Schaden.
+* **„In your deck"** zählt nur das Hauptdeck, nie das Side Deck (`countInDeck(deck, X, 'side')` im Deckbau).
+* **Leeres Deck:** leeres Hauptdeck sperrt reine Such-Karten (`blockedBySearchLock`), leeres Potion Deck reine Potion-Such-/-Ziehkarten. Abweichende Quelle: `leererStapelSperrt: 'main' | 'potion' | false`.
+* **Reservierte Zone** (`engine.mitReservierterZone`, `_zoneIstReserviert`): wer eine Zone wählt und dann bezahlt, reserviert sie; ein Effekt, der an die Bezahlung gekettet wird, findet sie nicht frei.
+* **Rettung durch Opfer** (Chaorc Rider Warg): das gerettete Ziel ist geopfert, nicht mehr besiegt (`_alsGeopfertVon`) — ein zweiter fragt nicht mehr.
+* **Moanas Creatures** haben einen eigenen Kontrolleur (Artifact → der der Karte), nicht den der Brettseite.
+* **Umleitung:** Wird nur der SCHADEN umgeleitet, liefert der Schadensweg `{ dealt: 0, cancelled: false, umgeleitet: true }` — Zusätze (Frozen, Stunned) treffen weiter das ursprüngliche Ziel. Wird der ganze Effekt umgeleitet, nimmt das neue Ziel alles. Batch-Einträge tragen dafür `_umgeleitet`.
+* **„Hits a target":** ein vollständig negierter Treffer ist keiner. `_zielTrefferMerken` streicht solche Ziele aus `damageTargets` von `afterSpellResolved`.
+* **„Has used a Spell this turn"** (`hero._letzterSpellZug`): gilt auch für negierte Spells und unabhängig davon, ob die fragende Karte schon lag.
+* **Mehrere Beschwörungen „at the same time"** (Terror Tengu): alles zuerst wählen (Karten, Zonen), dann nacheinander zeigen; `summonOpts.nachLandung` läuft nach der Landung, vor dem Landungsfenster. Der Zug endet erst nach der äußersten.
+* **Chilly Wizard** (`haeltStatusAmWirt: true`): solange die Creature einen Status trägt, verliert ihn der Hero ihrer Zone nicht (Heilung, Ablauf). `_statusVonKreaturGehalten`.
+* **„A Hero takes damage" in der Hand der Gegenseite:** `isOppPreDamageReaction` (`oppPreDamageCondition`, `oppPreDamageResolve`) darf ebenfalls `{ nachTreffer: { karte } }` liefern (Elixir of Rage).
+* **„The negated Artifact's Cost"** (Tool Freezer): der Cost der Karte, auch wenn sie gratis gespielt wurde (`link.ohneBezahlung`).
+* **Pflicht-Auswahl im Deck-Blick:** `deckPeekPick` mit `pflicht: true` zeigt keinen „nichts nehmen"-Knopf.

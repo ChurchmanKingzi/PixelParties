@@ -6741,12 +6741,12 @@ function hasNicolasHero(deck) {
 // "The Sacred Jewel" deck-building clause: "If you have 4 copies of this
 // card in your deck, your deck may contain 5 copies of every Artifact."
 // Returns true when the deck currently has ≥ 4 copies of The Sacred Jewel
-// anywhere (main + potion + side + heroes — though it'll only be in main
-// or side in practice). When active, every Artifact's per-card cap is
+// (main + potion + heroes; the Side Deck does not count, Spielgestalter
+// 23.12.2026). When active, every Artifact's per-card cap is
 // raised by one (4 → 5), including The Sacred Jewel itself.
 const SACRED_JEWEL = 'The Sacred Jewel';
 function hasSacredJewelArtifactBonus(deck) {
-  return countInDeck(deck, SACRED_JEWEL) >= 4;
+  return countInDeck(deck, SACRED_JEWEL, 'side') >= 4;   // „in your deck": ohne Side Deck (Spielgestalter 23.12.2026)
 }
 
 // „The Sacred Blade": „If you have 4 copies of this card in your deck, your
@@ -6755,7 +6755,7 @@ function hasSacredJewelArtifactBonus(deck) {
 const SACRED_BLADE = 'The Sacred Blade';
 const SACRED_BLADE_TYPES = new Set(['Attack', 'Spell', 'Creature']);
 function hasSacredBladeBonus(deck) {
-  return countInDeck(deck, SACRED_BLADE) >= 4;
+  return countInDeck(deck, SACRED_BLADE, 'side') >= 4;
 }
 
 // „The Sacred Mirror": „If you have 4 copies of this card in your deck, your
@@ -6763,7 +6763,7 @@ function hasSacredBladeBonus(deck) {
 // haben (sonst genau 60). Cube-Decks haben ihre eigene Groesse.
 const SACRED_MIRROR = 'The Sacred Mirror';
 function hasSacredMirrorBonus(deck) {
-  return countInDeck(deck, SACRED_MIRROR) >= 4;
+  return countInDeck(deck, SACRED_MIRROR, 'side') >= 4;
 }
 function mainDeckMax(deck) {
   if (isCubeDeck(deck)) return CUBE_SIZE;
@@ -6865,7 +6865,7 @@ function spiceMainDeckAllowance(deck, potionName) {
   const faktor = hasSpiceRajah(deck) ? 2 : 1;
   let plaetze = 0;
   for (const spice of spices) {
-    const pool = Math.floor((countInDeck(deck, spice) * faktor) / 2);
+    const pool = Math.floor((countInDeck(deck, spice, 'side') * faktor) / 2);   // Side Deck zählt nicht (Spielgestalter 23.12.2026)
     if (pool <= 0) continue;
     let belegt = 0;
     for (const andere of tabelle[spice]) {

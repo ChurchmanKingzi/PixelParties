@@ -34,7 +34,7 @@
 
 const {
   PUPPET_TOKEN_BASE, PUPPET_TOKEN_HOOKS, LAKI, canUsePuppetActive, lockPuppetActives,
-  collectAllyTargets,
+  collectAllyTargets, LUCK_GUARD, tokenGuard,
 } = require('./_puppets-shared');
 
 const CARD_NAME = LAKI;
@@ -42,6 +42,7 @@ const CARD_NAME = LAKI;
 module.exports = {
   ...PUPPET_TOKEN_BASE,
   hooks: { ...PUPPET_TOKEN_HOOKS },
+  boardGuards: [tokenGuard(LUCK_GUARD)],   // gestohlen, ohne eigenen Tri Fecta/Tri Ad (sonst löst der Held ein)
 
   canActivateCreatureEffect(ctx) { return canUsePuppetActive(ctx); },
 

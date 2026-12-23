@@ -30,9 +30,13 @@
 //                   normales Artifact (Spielgestalter 22.12.2026: „beides erlauben"). Ist der Platz dafür nicht frei (eigene Area Zone / eine Support Zone eines
 //                   gegnerischen Helden), sind sie nicht spielbar; der Aufrufer zeigt das sichtbare Fizzeln (`fizzleOhnePlatz`).
 //    • NICHT spielbar (bleiben im Deck): Reaction ohne `proactivePlay`, Surprise, die übrigen Artifact Creatures (feste Beschwörungsbedingungen), `neverPlayable`,
-//      Boomerangs Artifact-Sperre, Hand-/Zieh-/Stapel-/Beschwörungs-/Such-Sperren der Karte, das kartenseitige Spielbarkeits-Tor (`canPlayWithHero`,
+//      (mit `mitKosten`: auch bei fehlendem Gold) Boomerangs Artifact-Sperre, Hand-/Zieh-/Stapel-/Beschwörungs-/Such-Sperren der Karte, das kartenseitige Spielbarkeits-Tor (`canPlayWithHero`,
 //      `canActivate`), eine Zielkarte ohne gültiges Ziel, Item Lock ohne Handkarte zum Löschen.
 // ═══════════════════════════════════════════
+
+//  ── `opts.mitKosten` / `opts.stapel` (Spielgestalter 23.12.2026: Colored Snow & Co. „as if you played it from your hand") ──
+//    `stapel: 'potionDeck'`: die Karte liegt oben im POTION Deck (Kerthwack). `mitKosten: true`: der Preis wird bezahlt (Grundpreis wie von der Hand; `manualGoldCost`
+//    rechnet im `resolve` selbst, also ohne Gratis-Scope), `payArtifactCost` (Opfer, Abwurf) ebenso; das Kettenglied gilt als Handspiel (The Master's Plan, Tool Freezer).
 
 const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
 const { hasCardType } = require('./_hooks');
@@ -42,11 +46,23 @@ const { gibFrei } = require('./_deck-top-shared');
 /** Zielkarte? (Skript liefert Ziele und eine Zielkonfiguration.) */
 const istZielend = (script) => !!(script && typeof script.getValidTargets === 'function' && script.targetingConfig);
 
-function zielKonfig(engine, pi, script, name) {
+const FELD = { deck: 'mainDeck', potionDeck: 'potionDeck' };
+const stapelVon = (o) => (o && o.stapel) || 'deck';
+const liegtOben = (ps, name, o) => (ps?.[FELD[stapelVon(o)]] || [])[0] === name;
+const preisVon = (engine, pi, name, o) => (o?.mitKosten ? (engine.artifactPlayCost(pi, name).cost || 0) : 0);
+
+function zielKonfig(engine, pi, script, name, o = {}) {
   const config = typeof script.targetingConfig === 'function'
-    ? script.targetingConfig(engine.gs, pi, 0, engine)
+    ? script.targetingConfig(engine.gs, pi, preisVon(engine, pi, name, o), engine)
     : { ...script.targetingConfig };
   // Karten mit eigener Kostenrechnung deckeln ihre Zielzahl am Budget; gratis gibt es keins.
+  if (o.mitKosten) {
+    if (script.manualGoldCost && !config.maxTotal) {
+      const preis = preisVon(engine, pi, name, o), budget = engine.goldBudget(pi, name);
+      config.maxTotal = preis > 0 && budget !== Infinity ? Math.floor(budget / preis) : 99;
+    }
+    return config;
+  }
   if (script.manualGoldCost && !config.maxTotal) config.maxTotal = 99;
   if (config.dynamicCostPerTarget != null) config.dynamicCostPerTarget = 0;
   return config;
@@ -58,7 +74,7 @@ function zielListe(engine, pi, script) {
 }
 
 /** Welchen Weg nähme `name` als Gratis-Spiel — oder `null`, wenn die Karte jetzt nicht spielbar ist. Ändert nichts. */
-function spielweg(engine, pi, name) {
+function spielweg(engine, pi, name, o = {}) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const cd = engine._getCardDB()[name];
@@ -68,10 +84,16 @@ function spielweg(engine, pi, name) {
   // Item Lock: jedes Artifact kostet das Löschen einer Handkarte — ohne Handkarte kein Spiel.
   if (ps.itemLocked && (ps.hand || []).length < 1) return null;
   // Die Karte verlässt das Deck.
-  if (!engine.pileOutAllowed(pi, 'deck', {})) return null;
+  if (stapelVon(o) === 'deck' && !engine.pileOutAllowed(pi, 'deck', {})) return null;
 
   const script = loadCardEffect(name);
   if (script?.neverPlayable) return null;
+  if (o.mitKosten) {   // dieselben Tore wie `doUseArtifactEffect`: Preis, Einmal pro Spiel
+    const preis = preisVon(engine, pi, name, o);
+    if (!script?.manualGoldCost && !engine.canAffordGold(pi, preis, name)) return null;
+    if (script?.manualGoldCost && script.goldPerTarget && preis > 0 && engine.goldSpendBlocked(pi)) return null;
+    if ((script?.oncePerGame || script?.oncePerGameKey) && ps._oncePerGameUsed?.has?.(script.oncePerGameKey || name)) return null;
+  }
 
   if (isEquipArtifact(cd)) return equipDestinations(engine, pi, name).length > 0 ? 'equip' : null;
 
@@ -102,7 +124,7 @@ function spielweg(engine, pi, name) {
 
   if (istZielend(script)) {
     try {
-      const config = zielKonfig(engine, pi, script, name);
+      const config = zielKonfig(engine, pi, script, name, o);
       if (!config.alwaysConfirmable && zielListe(engine, pi, script).filter(t => !t?.ineligible).length === 0) return null;
     } catch { return null; }   // eine Zielkonfiguration, die wirft, macht die Karte unspielbar
     return 'artifact';
@@ -125,7 +147,7 @@ async function fizzleOhnePlatz(engine, pi, name, source) {
 }
 
 /** Equipment: Platz wählen (Karte liegt in der Mitte), Flug aus der Mitte auf den Platz, anlegen. */
-async function legeAn(engine, pi, name, key, source) {
+async function legeAn(engine, pi, name, key, source, o = {}) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const ziele = equipDestinations(engine, pi, name);
@@ -138,26 +160,27 @@ async function legeAn(engine, pi, name, key, source) {
     }));
     const wahl = await engine.promptGeneric(pi, {
       type: 'zonePick', title: source || name,
-      description: `Equip ${name} to which Hero? (without paying its Cost)`,
-      zones: zonen, cancellable: true, heroShortcut: false,
+      description: `Equip ${name} to which Hero?${o.mitKosten ? '' : ' (without paying its Cost)'}`,
+      zones: zonen, cancellable: !o.pflicht, heroShortcut: false,
     });
     if (!wahl || wahl.cancelled) return false;
     platz = ziele.find(z => z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx && (z.side ?? pi) === (wahl.owner ?? pi)) || null;
     if (!platz) return false;
   }
-  if ((ps.mainDeck || [])[0] !== name) return false;
+  if (!liegtOben(ps, name, o)) return false;
   const seite = platz.side ?? pi;
   // ★ Welle 14 (Al, Q5): Resistance blockt „Ausrüsten per Effekt" — vor dem Flug (die Karte bleibt im Deck).
   if (await engine.heroNonDamageEffectBlocked(seite, platz.heroIdx, 'equip', { sourceOwner: pi, source })) return false;
+  { const preis = preisVon(engine, pi, name, o); if (preis > 0) await engine._payCardCost(pi, preis, { cardName: name }); }
   await gibFrei(engine, pi, key, name, { dest: 'support', destHeroIdx: platz.heroIdx, destSlotIdx: platz.slotIdx, destSide: seite });
-  const inst = await equipArtifactToHero(engine, pi, name, seite, platz.heroIdx, platz.slotIdx, { from: 'deck', source, animDelay: 120, resistanzGeprueft: true });
+  const inst = await equipArtifactToHero(engine, pi, name, seite, platz.heroIdx, platz.slotIdx, { from: stapelVon(o), source, animDelay: 120, resistanzGeprueft: true });
   if (!inst) return false;
   engine.log('free_artifact_played', { player: ps.username, card: name, as: 'equipment', by: source });
   return 'equip';
 }
 
 /** Normales Artifact: Ziel wählen, Karte nehmen, Kette, Wirkung (gratis), Ablage. */
-async function spieleNormal(engine, pi, name, key, source) {
+async function spieleNormal(engine, pi, name, key, source, o = {}) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const script = loadCardEffect(name);
@@ -168,19 +191,24 @@ async function spieleNormal(engine, pi, name, key, source) {
   const zielend = istZielend(script);
   if (zielend) {
     validTargets = zielListe(engine, pi, script);
-    const config = zielKonfig(engine, pi, script, name);
+    const config = zielKonfig(engine, pi, script, name, o);
     if (validTargets.length === 0 && !config.alwaysConfirmable) return false;
     config.title = config.title || name;
     config.sourceCardName = name;
-    config.description = (config.description || `Play ${name}.`) + ' (without paying its Cost)';
-    config.cancellable = true;
+    config.description = (config.description || `Play ${name}.`) + (o.mitKosten ? '' : ' (without paying its Cost)');
+    config.cancellable = !o.pflicht;
     const pick = await engine.promptEffectTarget(pi, validTargets, config);
     if (pick == null) return false;
     if (pick.length === 0 && !config.alwaysConfirmable) return false;
     if (pick.length > 0 && script.validateSelection && !script.validateSelection(pick, validTargets)) return false;
     selectedIds = pick;
   }
-  if ((ps.mainDeck || [])[0] !== name) return false;
+  if (!liegtOben(ps, name, o)) return false;
+  const preis = preisVon(engine, pi, name, o);
+  if (o.mitKosten) {
+    engine.goldAnkerOeffnen(pi, name, { neu: true });
+    if (!(await engine._payArtifactCost(name, pi, selectedIds, validTargets)).ok) { engine.goldAnkerSchliessen(pi, name); return false; }
+  }
 
   // Item Lock: „delete 1 card from your hand to use an Artifact" — wie beim Handspiel (`doUseArtifactEffect`).
   if (ps.itemLocked && (ps.hand || []).length > 0) {
@@ -192,23 +220,23 @@ async function spieleNormal(engine, pi, name, key, source) {
   }
 
   // ② Die Karte verlässt das Deck (sie darf bei ihrer Wirkung nicht mehr oben liegen — ein „ziehe eine Karte" zöge sonst sie selbst).
-  if (!(await engine.takeFromPile(pi, 'deck', 0, { source }))) return false;
+  if (!(await engine.takeFromPile(pi, stapelVon(o), 0, { source }))) { if (o.mitKosten) engine._verwerfeArtefaktKosten(); return false; }
   engine.log('free_artifact_played', { player: ps.username, card: name, as: 'artifact', by: source });
   engine._trackTerrorResolvedEffect?.(pi, name);
   // Eine Area legt sich als INSTANZ aufs Brett (`placeArea`); von der Hand kommt sie hier nicht.
   const areaInst = (engine._getCardDB()[name]?.subtype || '').toLowerCase() === 'area' ? engine._trackCard(name, pi, 'deck', -1, -1) : null;
-  const zurueck = () => { engine.returnToPile(pi, 'deck', name, 0); engine.sync(); };   // unverrichtet zurück oben aufs Deck
+  const zurueck = () => { engine.returnToPile(pi, stapelVon(o), name, 0); engine.sync(); };   // unverrichtet zurück oben aufs Deck
 
   // ③ Kettenfenster + Wirkung (Gratis-Scope erst für die Wirkung selbst: die Reaktionen des Spielers sind nicht gratis)
   let kette;
   try {
     kette = await engine.executeCardWithChain({
-      fromBoard: true,   // aus dem DECK gespielt — kein Handspiel (The Master's Plan & Co.)
-      cardName: name, owner: pi, cardType: 'Artifact', goldCost: 0,
-      resolve: async () => engine.kostenlosSpielen(pi, async () => {
+      fromBoard: !o.mitKosten,   // aus dem DECK gespielt — kein Handspiel (The Master's Plan & Co.); „as if you played it from your hand" (`mitKosten`) schon
+      cardName: name, owner: pi, cardType: 'Artifact', goldCost: preis, ohneBezahlung: !o.mitKosten,
+      resolve: async () => (o.mitKosten ? (p, fn) => fn() : engine.kostenlosSpielen.bind(engine))(pi, async () => {
         if (zielend) await engine.gateVorZielen(pi, name, selectedIds, validTargets);
         engine._gratisArtifactInst = areaInst;
-        try { return script.resolve ? await script.resolve(engine, pi, selectedIds, validTargets) : undefined; } finally { engine._gratisArtifactInst = null; }
+        try { return script.resolve ? await script.resolve(engine, pi, selectedIds, validTargets, ...(o.mitKosten ? [engine._takePaidArtifactCost(name, pi)] : [])) : undefined; } finally { engine._gratisArtifactInst = null; }
       }),
     });
   } catch (err) {
@@ -220,7 +248,14 @@ async function spieleNormal(engine, pi, name, key, source) {
   if (areaInst && areaInst.zone !== 'area') engine._untrackCard(areaInst.id);   // negiert/abgebrochen: die Karte ist wieder nur ein Stapeleintrag
   const rr = kette.resolveResult;
   if (engine.nimmOpferFizzle?.() && rr) { delete rr.aborted; delete rr.cancelled; }   // gerettetes Opfer: fizzelt, ist aber gespielt
-  if (!kette.negated && (rr?.aborted || rr?.cancelled)) { zurueck(); return false; }
+  if (o.mitKosten) engine._verwerfeArtefaktKosten();
+  if (!kette.negated && (rr?.aborted || rr?.cancelled)) { if (o.mitKosten) engine.goldAnkerSchliessen(pi, name); zurueck(); return false; }
+  if (o.mitKosten) {
+    if (!kette.negated && (script.oncePerGame || script.oncePerGameKey)) (ps._oncePerGameUsed instanceof Set ? ps._oncePerGameUsed : (ps._oncePerGameUsed = new Set())).add(script.oncePerGameKey || name);
+    if (preis > 0 && !script.manualGoldCost && !kette.negated) await engine._payCardCost(pi, preis, { cardName: name });
+    engine.goldAnkerSchliessen(pi, name);
+    engine.verbraucheArtefaktRabatt(pi);
+  }
 
   // ④ Wohin die Karte danach kommt
   const aufAblage = async (dest) => {
@@ -271,13 +306,13 @@ async function spieleNormal(engine, pi, name, key, source) {
 
 async function spieleKostenlos(engine, pi, name, opts = {}) {
   const ps = engine.gs.players[pi];
-  const weg = spielweg(engine, pi, name);
-  if (!weg || !ps || (ps.mainDeck || [])[0] !== name) return false;
+  const weg = spielweg(engine, pi, name, opts);
+  if (!weg || !ps || !liegtOben(ps, name, opts)) return false;
   const key = opts.key;
   const source = opts.source || null;
   return weg === 'equip'
-    ? await legeAn(engine, pi, name, key, source)
-    : await spieleNormal(engine, pi, name, key, source);
+    ? await legeAn(engine, pi, name, key, source, opts)
+    : await spieleNormal(engine, pi, name, key, source, opts);
 }
 
 module.exports = { spielweg, spieleKostenlos, fizzleOhnePlatz };

@@ -35,7 +35,8 @@ const CARD_NAME = 'Undurdle';
 
 /** Level-Deckel: Summoning-Magic-Level des Helden an dem Platz. */
 function levelDeckel(engine, feld, heroIdx) {
-  return engine.heroSchoolLevel('Summoning Magic', feld, heroIdx);   // W4a: harte Negierung -> Stufe 0
+  // „level 1/2/3 or lower": mindestens Level 1, auch ohne (wirkende) Summoning Magic (Spielgestalter 23.12.2026)
+  return Math.max(1, engine.heroSchoolLevel('Summoning Magic', feld, heroIdx) || 0);   // W4a: harte Negierung -> Stufe 0
 }
 
 /** Wiederbelebbare Kreaturen aus der eigenen Ablage. */

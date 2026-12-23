@@ -1359,7 +1359,7 @@ function HandMaterializeFx({ x, y }) {
 //              chosen: null|string, done: bool }
 //   `interactive`: der Wahlberechtigte hat den `deckPeekPick`-Prompt
 //   offen — nur dann sind waehlbare Karten anklickbar.
-function DeckPeekReveal({ state, interactive, onPick, onDone, title }) {
+function DeckPeekReveal({ state, interactive, pflicht, onPick, onDone, title }) {
   const { cards, src, chosen, leaving, takeTo } = state;
   const PRO_REIHE = 5, BREITE = 92, HOEHE = 129, LUECKE = 10;
   const reihen = Math.ceil(cards.length / PRO_REIHE);
@@ -1404,7 +1404,7 @@ function DeckPeekReveal({ state, interactive, onPick, onDone, title }) {
       {!chosen && !leaving && (
         <div className="deck-peek-bar" style={{ top: (oben + gesamtHoehe + 14) + 'px' }}>
           <div className="deck-peek-title">{title}</div>
-          {interactive && (
+          {interactive && !pflicht && (
             <button className="btn btn-info" style={{ padding: '6px 18px', fontSize: 12 }}
               onClick={() => { if (window.playSFX) window.playSFX('ui_click'); onDone(); }}>✓ DONE</button>
           )}
@@ -63882,6 +63882,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           state={deckPeek}
           title={deckPeek.title}
           interactive={!!(isMyEffectPrompt && gameState.effectPrompt?.type === 'deckPeekPick')}
+          pflicht={!!(isMyEffectPrompt && gameState.effectPrompt?.pflicht)}
           onPick={(cardName) => respondToPrompt({ cardName, source: 'deck' })}
           onDone={() => respondToPrompt({ cancelled: true })}
         />

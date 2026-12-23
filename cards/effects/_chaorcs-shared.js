@@ -57,7 +57,9 @@ function isChaorcCreature(name, engine) {
  */
 function chaorcSacrificeFilter(engine) {
   const turn = engine.gs.turn;
-  return (c) => c.inst.turnPlayed !== turn || c.cardName === CANNON_FODDER;
+  // Spielgestalter 23.12.2026: ein negierter Cannon Fodder hat seine Ausnahme nicht.
+  const negiert = (inst) => !!(inst.counters?.negated || inst.counters?.nulled) && !engine._creatureNegationProof?.(inst);
+  return (c) => c.inst.turnPlayed !== turn || (c.cardName === CANNON_FODDER && !negiert(c.inst));
 }
 
 /**

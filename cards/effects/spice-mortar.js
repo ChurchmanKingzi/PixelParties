@@ -57,6 +57,7 @@ module.exports = {
   // aus dem GEGNERDECK auf die eigene Hand - der Effekt kann so nicht feuern, also ist die Karte nicht spielbar
   // (`_cardBlockedBySearchLock`: Server-Weg, Ausgrau-Liste, Sofort-Wege; die Hand-Sperre prueft `canActivate`).
   blockedBySearchLock: true,
+  leererStapelSperrt: false,   // sucht im Deck des GEGNERS (prüft `canActivate`)
   stealsOpponentCards: true,
   activeIn: ['hand'],
 
@@ -120,8 +121,10 @@ module.exports = {
     await engine._delay(oben.length * REVEAL_TAKT + 450);
 
     // ── Die liegenden Karten SIND die Galerie ───────────────────────
+    // „Add a Potion …, if possible": liegt eine Potion darunter, ist die Wahl Pflicht (Spielgestalter 23.12.2026).
     const wahl = await engine.promptGeneric(pi, {
       type: 'deckPeekPick',
+      ...(potions.length > 0 ? { pflicht: true, cancellable: false } : {}),
       cards: eintraege,
       title: CARD_NAME,
       description: potions.length > 0
@@ -129,8 +132,8 @@ module.exports = {
         : 'No Potion among them.',
     });
 
-    const gewaehlt = (wahl?.cardName && !wahl.cancelled && istPotion(wahl.cardName))
-      ? wahl.cardName : null;
+    const gewaehlt = (wahl?.cardName && !wahl.cancelled && potions.includes(wahl.cardName))
+      ? wahl.cardName : (potions[0] || null);
 
     // Aufloesung der Mitten-Galerie: die gewaehlte Karte fliegt von
     // ihrem Platz in die Hand, der Rest sinkt ab.
