@@ -20,7 +20,7 @@ window.THUMB = {
     star(ex, ey, { r: 74, ramp: RAMP.blood, dur: 1000, n: 11 }); star(ex, ey, { r: 46, ramp: RAMP.fire, dur: 1000, n: 9, z: 13 }); burst(ex, ey, { n: 230, ramp: RAMP.fire, v: [120, 620], s: [2, 6], L: [500, 1100] }); burst(ex, ey, { n: 60, ramp: RAMP.chaos, v: [120, 420], s: [3, 7], L: [600, 1100] }); for (let i = 0; i < 12; i++) FX.step(33, 33); FX.draw('w', l); FX.clear();
     // Schrift
     const s = B.ebene(); const wort = (t, x, y, k, r, al = 0) => { txt(s, t, x, y, k, '#000000', { al, sh: '#000000', shd: k }); txt(s, t, x, y, k, r[2], { al, sh: r[4], shd: 2 }); txt(s, t, x, y - 1, k, r[1], { al }); };
-    box(s, 150, 219, 40, 69, '#000000');   // Heinz' Bein schaut sonst zwischen den Wörtern hervor
+    box(s, 150, 219, 40, 74, '#000000');   // Heinz' Bein schaut sonst zwischen den Wörtern hervor
     wort('ONE LAST', 14, 205, 7, RAMP.gold); wort('TURN!', 14, 268, 7, RAMP.gold); const lw = 214, lh = Math.round(LOGO.height * lw / LOGO.width); s.drawImage(LOGO, W - lw - 12, 10, lw, lh);
   },
 };

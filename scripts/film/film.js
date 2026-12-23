@@ -68,5 +68,5 @@ async function fertig(name, dauer, teile) {
   else if (befehl === 'thumbnail') { await mitServer(() => lauf('node', [L('thumbnail.js'), Z('thumbnail.png')])); }
   else if (befehl === 'fertig') await fertig('film', +zeige('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', Z('film.wav')]), fs.readFileSync(Z('liste.txt'), 'utf-8').trim().split('\n').length);
   else if (befehl === 'server') { await server(); console.log(O.BASIS + '/film/buehne.html', 'läuft bis Strg+C'); }
-  else { console.log(fs.readFileSync(__filename, 'utf-8').split('\n').slice(3, 33).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 1; }
+  else { console.log(fs.readFileSync(__filename, 'utf-8').split('\n').slice(3).filter((l, i, a) => a.slice(0, i + 1).every(q => q.startsWith('//'))).map(l => l.replace(/^\/\/ ?/, '')).join('\n')); process.exitCode = 1; }
 })().catch(e => { console.error(e.message); process.exit(1); });
