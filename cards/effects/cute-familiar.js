@@ -74,7 +74,7 @@ function eligibleCharmeHeroes(engine, pi) {
   // Gegnerheld zählt (Schulen aus SEINEN Ability Zones). Eintrag: Index in der eigenen Spalte (Zahl, wie bisher) bzw. { owner, heroIdx } für einen übernommenen Helden.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound) continue;
+    if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
     if (h._actionLockedTurn === gs.turn) continue;
     if (schoolLevelMitSupport(engine, 'Charme', physOwner, hi) < REQUIRED_CHARME) continue;   // W4a: harte Negierung -> Stufe 0
     out.push({ owner: physOwner, heroIdx: hi });

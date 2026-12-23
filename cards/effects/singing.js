@@ -97,7 +97,7 @@ function _einsetzbar(engine, pi, inst, script, held) {
   if (engine.isCreatureEffectSuppressed(inst)) return false;       // negated / nulled / frozen / stunned …
   if (engine.isCreatureActiveEffectLocked(inst)) return false;     // W14b (Q152): Unwanted Audience sperrt den aktiven Effekt
   if (inst.counters?._effectLockedTurn === engine.gs.turn) return false;   // „in any way" gesperrt (Spirit of the Forbidden Grimoire)
-  if (script.creatureActionCost && !_aktionsGeber(engine, pi, held)) return false;
+  if (engine.kreaturKostetAktion(inst, script) && !_aktionsGeber(engine, pi, held)) return false;
   if (typeof script.canActivateCreatureEffect !== 'function') return true;
   const zurueck = _leihen(engine, inst, pi);
   try {
@@ -271,7 +271,7 @@ module.exports = {
 
     // Aktionskosten der Kreatur zahlt der singende Held (Lovely Teddy / Spy in the Enemy's Camp: ein eigener Held) — VOR dem Effekt, bei Abbruch zurück.
     let aktionInst = null;
-    if (script.creatureActionCost) {
+    if (engine.kreaturKostetAktion(realInst, script)) {
       aktionInst = engine.consumeAdditionalAction(pi, _aktionsGeber(engine, pi, held));
       if (!aktionInst) return false;
     }

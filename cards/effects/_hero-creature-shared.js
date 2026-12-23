@@ -107,7 +107,7 @@ function aktivierbareEintraege(engine, playerIdx) {
       const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
       if (!script?.creatureEffect) continue;
       if (engine.oncePerGameEffectUsed(playerIdx, script, inst.name)) continue;
-      const isActionCost = !!script.creatureActionCost;
+      const isActionCost = engine.kreaturKostetAktion(inst, script);
       if (isActionCost) {
         if (engine.areActionsBlocked(playerIdx)) continue;
         if (!isAction && !engine.hasAdditionalActionForCategory(playerIdx, 'ability_activation')) continue;

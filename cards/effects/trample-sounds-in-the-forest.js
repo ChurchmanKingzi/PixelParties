@@ -61,7 +61,7 @@ module.exports = {
   },
 
   /**
-   * Resolve: claim HOPT, then hand the ascending player a
+   * Resolve: hand the ascending player a
    * "use one free Action WITH THE ASCENDED HERO" prompt. The prompt
    * cancels cleanly if they change their mind (the Reaction is still
    * spent). Any chain the chosen action spawns runs through the normal
@@ -70,8 +70,10 @@ module.exports = {
    */
   // Als Vorgabe 29.9.: `heroOwner` = Brettseite eines GELIEHENEN
   // aufgestiegenen Helden (fehlt er, ist es die eigene Spalte).
+  /** „1 per turn" stempelt mit dem Ausspielen — auch eine negierte Kopie ist verbraucht. */
+  stempelBeiAktivierung(engine, pi) { engine.claimHOPT(HOPT_KEY, pi); },
+
   ascensionReactionResolve: async (engine, pi, castingHeroIdx, ascendedHeroIdx, heroOwner, ablage) => {
-    if (!engine.claimHOPT(HOPT_KEY, pi)) return;
 
     // The free Action is locked to the Hero that just Ascended — matches
     // the card text. `performImmediateAction(pi, heroIdx)` opens the

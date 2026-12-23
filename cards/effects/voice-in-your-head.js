@@ -44,10 +44,7 @@ function _playerHasAscendedHero(gs, pi, engine) {
   if (!ps) return false;
   const cardDB = engine?._getCardDB ? engine._getCardDB() : null;
   if (!cardDB) return false;
-  for (const hero of (ps.heroes || [])) {
-    if (_heroIsAscended(hero, cardDB)) return true;
-  }
-  return false;
+  return engine.heroesControlledBy(pi).some(({ hero }) => _heroIsAscended(hero, cardDB));   // auch ein übernommener
 }
 
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden

@@ -3365,16 +3365,17 @@ class GameEngine {
     this._broadcastEvent('bleed_tick', { heroes: [{ owner: seite, heroIdx: hi, heroName: hero.name }] });
     this._broadcastEvent('play_zone_animation', { type: 'bleed_tick', owner: seite, heroIdx: hi, zoneSlot: -1 });
     await this._delay(350);
-    await this.actionDealDamage({ name: 'Bleed' }, hero, amount, 'status', {
+    const treffer = await this.actionDealDamage({ name: 'Bleed' }, hero, amount, 'status', {
       isStatusDamage: true, skipSurpriseCheck: true, canBeNegated: true,
     });
+    if (!(treffer?.dealt > 0)) { this.sync(); return true; }   // „takes Bleed damage": verhindert/auf 0 gesenkt ist kein Treffer
     // ★ Fenster „ein Ziel hat Bleed-Schaden genommen" (v951, Shared Blood
     // Tanks). Gegenstueck zu `beforeBleedDamage`: dort wird der Betrag
     // verhandelt, hier ist er gefallen. Beide Bleed-Wege feuern es mit
     // derselben Nutzlast, damit eine Karte nicht zwei Faelle braucht.
     await this.runHooks('afterBleedDamage', {
       bleedTarget: { kind: 'hero', owner: seite, heroIdx: hi },
-      amount, after: info.actionType, _skipReactionCheck: true,
+      amount: treffer.dealt, after: info.actionType, _skipReactionCheck: true,
     });
     this.sync();
     return true;
@@ -3387,14 +3388,16 @@ class GameEngine {
     const amount = await this._bleedDamageAmount({ kind: 'creature', owner, heroIdx: inst.heroIdx, inst });
     if (amount <= 0) return false;
     this.log('bleed_damage', { player: this.gs.players[owner]?.username, creature: inst.name, amount, after: 'creature_effect' });
-    await this.processCreatureDamageBatch([{
+    const eintrag = {
       inst, amount, type: 'status', source: { name: 'Bleed' }, sourceOwner: -1,
       canBeNegated: true, isStatusDamage: true, animType: 'bleed_tick',
-    }]);
+    };
+    await this.processCreatureDamageBatch([eintrag]);
+    if (eintrag.cancelled || !(eintrag.realDealt > 0)) { this.sync(); return true; }
     // ★ Dasselbe Fenster wie im Heldenpfad (v951).
     await this.runHooks('afterBleedDamage', {
       bleedTarget: { kind: 'creature', owner, heroIdx: inst.heroIdx, inst },
-      amount, after: 'creature_effect', _skipReactionCheck: true,
+      amount: eintrag.realDealt, after: 'creature_effect', _skipReactionCheck: true,
     });
     this.sync();
     return true;
@@ -4532,6 +4535,18 @@ class GameEngine {
       }
     }
 
+    // Eine Ability verlässt das Brett: wer Abilities leiht (Lizbeth, Skript-Vertrag `leiheAbgleich`), rechnet NACH dem Abgang neu — hier, weil viele Entfern-Wege nur die gehende Karte
+    // selbst benachrichtigen (`_onlyCard`: Rain of Death, Fire Bomb …).
+    if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx) {
+      const _ab = hookCtx.leavingCard || hookCtx.card;
+      if (_ab?.id != null && this.istWirksameAbility(_ab)) {
+        for (const h of this.cardInstances) {
+          const leihe = h.zone === ZONES.HERO && loadCardEffect(h.name)?.leiheAbgleich;
+          if (leihe) this.nachAbgangEinmal(_ab, 'leihe:' + h.id, () => leihe(this, h));
+        }
+      }
+    }
+
     // Mehrzonen-Kreaturen (Land Sharks, Populated Island Turtle, Boulder): Belegen/Räumen ihrer Zonen gehört zum Spielfeld, nicht zu ihrem (negierbaren) Effekt — `_multizone-shared.js`.
     if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx?.fromZone === ZONES.SUPPORT && !hookCtx.isTransfer && !hookCtx._equipLostGemeldet) {
       const _g = hookCtx.leavingCard || hookCtx.card;
@@ -4615,6 +4630,7 @@ class GameEngine {
             zoneSlot: enteringCard.zoneSlot, cardName: enteringCard.name,
             level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,   // stufe-ok: Stufe der gerade beschworenen Kreatur (Beschwörungsfenster), kein Spell
             vorherKopien: hookCtx._vorherKopien || 0,   // 15.12.2026 (First Contact): wie viele Kopien dieser Kreatur der Beschwörer im Spiel schon beschworen hatte
+            heldSeite: this.physicalSide(enteringCard),   // Brettseite des Heroes, in dessen Zone sie steht (übernommener Hero; Old Couple: „with the same Hero“)
             creature: enteringCard,   // 15.12.2026 (Epic Entrance): die beschworene Instanz — die Auflösung einer Hand-Reaktion bekommt nur die Kette
             originalLevel: _origLevel,
           };
@@ -4624,6 +4640,7 @@ class GameEngine {
             cardName: enteringCard.name,
             summonerIdx: _sumOwner,
             heroIdx: enteringCard.heroIdx,
+            heldSeite: this.physicalSide(enteringCard),
             zoneSlot: enteringCard.zoneSlot,
             level: cd.level ?? 0,   // stufe-ok: Stufe der gerade beschworenen Kreatur (Beschwörungsfenster), kein Spell
             originalLevel: _origLevel,   // gedrucktes Level (Epic Entrance)
@@ -4850,7 +4867,9 @@ class GameEngine {
       // dieselbe Wahrheit wie `kontrolleurVon`/`getCreatureTargets`. Wechsel nur ueber Kreaturen-Wechsel (Dark Gear, Steal Creature, Charme der Kreatur).
       const _istKreatur = cardInstance.zone === 'support'
         && engine._istKreaturenInstanz(cardInstance);
-      if (heroObj?.charmedBy != null && !_istKreatur) {
+      // Controlled Attack auf den EIGENEN, vom Gegner übernommenen Hero: für die laufende Aktivierung hat der Server Besitzer/Kontrolleur schon gesetzt (`heroOwner`), der Charme des Gegners überschreibt das nicht.
+      const _zurueckGesteuert = cardInstance.heroOwner != null && heroObj?.controlledBy != null && heroObj.controlledBy === cardInstance.controller;
+      if (heroObj?.charmedBy != null && !_istKreatur && !_zurueckGesteuert) {
         effectiveController = heroObj.charmedBy;
         effectiveOwner = heroObj.charmedBy;
         effectiveHeroOwner = cardInstance.owner; // hero is still physically on original owner's side
@@ -4934,7 +4953,7 @@ class GameEngine {
   _aktivierungsKontext(inst, pi, hookCtx) {
     const ctx = this._createContext(inst, hookCtx);
     const hero = this.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
-    if (hero?.controlledBy === pi && hero.charmedBy == null) { ctx.cardOwner = pi; ctx.cardController = pi; ctx.cardHeroOwner = inst.owner; }
+    if (this.steuertHero(pi, inst.owner, hero) && this.heroSideOf(inst.owner, hero) !== pi) { ctx.cardOwner = pi; ctx.cardController = pi; ctx.cardHeroOwner = inst.owner; }
     return ctx;
   }
 
@@ -12082,7 +12101,8 @@ class GameEngine {
         for (const [, bd] of Object.entries(target.buffs || {})) {
           if (bd && bd.damageMultiplier > 1) hookCtx._mul = (hookCtx._mul ?? 1) * bd.damageMultiplier;
         }
-        const proj = this._projectedAmount(hookCtx);
+        let proj = this._projectedAmount(hookCtx);
+        if (hookCtx.cannotBeIncreased && hookCtx._noIncreaseFrom != null) proj = Math.min(proj, hookCtx._noIncreaseFrom);   // Obergrenze des Spirit of the Ultimate Gun, wie im Normalweg
         if (proj !== undefined && proj > amount) amount = proj;
         if (_atkBoni) {
           // B2/E4: Elixir of Strength (+150, der Buff wird verbraucht) und bewaffnete Pfeile (flat) wie im Normalweg; nur Erhöhungen zählen —
@@ -12809,7 +12829,8 @@ class GameEngine {
               const res = lp.onTrigger ? lp.onTrigger(this, inst, params) : null;
               if (!res) continue;
               if (typeof res.newAmount === 'number') hookCtx.amount = res.newAmount;
-              if (res.consumeSelf) {
+              // „would be moved from the board" (Spirit of the Shattered Trident): erst das Ersatz-Fenster — heimgeholt wird nichts gelöscht.
+              if (res.consumeSelf && !(await this.sonderwegHeimgeholt(inst, { toZone: ZONES.DELETED, source: inst.name, sourceOwner: inst.controller ?? inst.owner }))) {
                 const ps = this.gs.players[targetOwner];
                 // W52a: dieser Weg nimmt die Ausruestung OHNE `onCardLeaveZone` aus der Zone (Smug Coin) — der Equip-Verlust wird trotzdem gemeldet (`onEquipLost`).
                 await this.fireEquipLost(inst, { reason: 'deleted', toZone: ZONES.DELETED, fromOwner: this.physicalSide(inst), fromHeroIdx: heroIdx, fromZoneSlot: inst.zoneSlot, source: inst.name });
@@ -22037,12 +22058,19 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Vorab-Flug und überspringt, was hier schon gefragt wurde (`inst._ersatzGefragt`). Aufrufer räumen `_ersatzGefragt` nach dem Abgang weg (`_ersatzFensterEnde`).
    * Setzt ein Skript `_returnToHand`, nennt es zusätzlich `_heimkehrFlug = 'ersatz'` (kein Vorab-Flug zur Ablage, der Handflug läuft ohne Funken).
    */
+  /** Mehrere Karten verlassen das Brett durch EINEN Effekt gleichzeitig: `fn` räumt sie ab, Ersatz-Fenster (`onAbgangErsatz`) fragen dabei nur einmal für alle (`engine._abgangGruppe.insts`). */
+  async gemeinsamerAbgang(insts, fn) {
+    const vorher = this._abgangGruppe;
+    this._abgangGruppe = { insts: (insts || []).filter(Boolean) };
+    try { return await fn(); } finally { this._abgangGruppe = vorher; }
+  }
+
   async _abgangErsatzFenster(inst, hookCtx) {
     if (this.gs.result || !inst || this._inMctsSim || this._fastMode || inst._ersatzGefragt) return;
     inst._ersatzGefragt = true;
     await this.runHooks('onAbgangErsatz', {
       leavingCard: inst, fromZone: hookCtx.fromZone, fromOwner: hookCtx.fromOwner, fromHeroIdx: hookCtx.fromHeroIdx, fromZoneSlot: hookCtx.fromZoneSlot,
-      toZone: hookCtx.toZone ?? 'discard', source: hookCtx.source ?? null, ...(typeof hookCtx.sourceOwner === 'number' ? { sourceOwner: hookCtx.sourceOwner } : {}),
+      toZone: hookCtx.toZone ?? 'discard', ...(Number.isInteger(hookCtx.toOwner) ? { toOwner: hookCtx.toOwner } : {}), source: hookCtx.source ?? null, ...(typeof hookCtx.sourceOwner === 'number' ? { sourceOwner: hookCtx.sourceOwner } : {}),
       _ersatzFenster: true, _skipReactionCheck: true,
     });
   }
@@ -27004,6 +27032,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   isCreatureActiveEffectLocked(inst) {
     if (!inst?.counters?.active_locked) return false;
     return !this._creatureNegStatusImmune(inst);
+  }
+
+  /** Kostet der aktive Effekt dieser Creature eine Action? Fest (`creatureActionCost`) oder je Instanz (`creatureActionCostFuer(engine, inst)`: Sleeping Beauty — wie der geliehene Hero-Effekt). */
+  kreaturKostetAktion(inst, script) {
+    return !!(script?.creatureActionCostFuer ? script.creatureActionCostFuer(this, inst) : script?.creatureActionCost);
   }
 
   /**
@@ -37080,6 +37113,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Darf `pi` Abilities und aktiven Effekt dieses Heroes benutzen? Kontrolle ODER Controlled Attack (`controlledBy`) — auch am EIGENEN Hero, den gerade der Gegner kontrolliert
+   * („Choose a Hero your opponent controls"). Zaubern, Ausrüsten usw. bleiben bei `heroSideOf`.
+   */
+  steuertHero(pi, seite, hero) {
+    return !!hero && (this.heroSideOf(seite, hero) === pi || hero.controlledBy === pi);
+  }
+
+  /**
    * ★ Clone (Al, 24.10.): „Der Clone SELBST führt die Kopie aus." Solange `gs._klonKopie` ({ heroIdx, feld, spellName }) läuft, ist jede Schadensquelle, die wie
    * der kopierte Wurf des Helden aussieht (gleicher Held-Platz, Kartenname der Kopie), in Wahrheit der Klon — kein Held. Skripte bauen ihre Quelle selbst
    * (`{ name, owner, heroIdx, heroOwner }`), darum erkennt die Engine sie hier an Platz und Namen.
@@ -42133,7 +42174,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!slots) return false;
     for (const slot of slots) {
       if (!slot) continue;
-      for (const cardName of slot) { if (loadCardEffect(cardName)?.piggyfiesHost) return true; }
+      for (const cardName of slot) {
+        // Ein negiertes, gefrorenes … Schwein ruht (wie Plant Golem, Mummy Token): der Held hat dann Effekt und Abilities wieder. Ohne geführte Instanz zählt die Liste.
+        if (loadCardEffect(cardName)?.piggyfiesHost && this.wirksamerMummyToken(playerIdx, heroIdx, cardName) !== null) return true;
+      }
     }
     return false;
   }
@@ -45844,7 +45888,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._surpriseNestingBlocked()) return null;
     if (!cardInstance || placerIdx == null || placerIdx < 0) return null;
     const opponentIdx = this.opponentOf(placerIdx);
-    const cd = this._getCardDB()[cardInstance.name];
+    const cd = this.getEffectiveCardData(cardInstance) || this._getCardDB()[cardInstance.name];
     const info = {
       placerIdx,
       cardName: cardInstance.name,
@@ -45918,7 +45962,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _checkSurpriseOnCreatureEnterSupport(enterCard, extras = {}) {
     if (this._surpriseNestingBlocked()) return null;
     if (!enterCard || enterCard.faceDown) return null;
-    const cd = this._getCardDB()[enterCard.name];
+    const cd = this.getEffectiveCardData(enterCard) || this._getCardDB()[enterCard.name];   // wie sie JETZT liegt: ein Biomancy Token ist eine Creature, seine Karte ein Trank
     if (!cd || !hasCardType(cd, 'Creature')) return null;
     // Styx 28.9.: Zonenseite und Kontrolleur getrennt. `zoneOwner` ist die
     // BRETTSEITE der betretenen Zone (Heldenname, „that Hero's Support
@@ -49009,7 +49053,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Dark Ocean: kein Reagieren auf Effekte gegnerischer Creatures.
     // Jedes Hand-Reaktionsfenster ist ein EIGENER Weg — die Sperre
     // muss deshalb an jedem einzeln haengen (Als Ruling 5.8.).
-    if (this._inAfterDamageReaction) return;
+    // Die Sperre hält nur Rückstoß-Ketten auf; ein BESIEGTES Ziel öffnet das Fenster auch mitten in einer solchen Reaktion (Corpse Explosion besiegt → zweite Corpse Explosion; nur `firesOnLethalDamage`-Karten).
+    if (this._inAfterDamageReaction && !opts.defeated) return;
     // When the triggering hit DEFEATED the target, only cards that
     // explicitly opt in (`firesOnLethalDamage`) may react. Survival-
     // only reactions (Fireshield "is not defeated by it") have no such
@@ -49174,6 +49219,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           this.sync(); break;
         }
 
+        const _sperreVorher = this._inAfterDamageReaction;
         this._inAfterDamageReaction = true;
         let _angelegt = false, _ersetzt = false;
         // Ein Anhaengsel, das HIER angelegt wird (`placeAttachment` setzt `_spellPlacedOnBoard`), darf die Marke der noch laufenden Karte nicht setzen: deren Aufloesung hielte sich
@@ -49190,7 +49236,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         } catch (err) {
           if (!err?._reaktionNegiert) throw err;
         } finally {
-          this._inAfterDamageReaction = false;
+          this._inAfterDamageReaction = _sperreVorher;
           if (_haengtAn) this.gs._spellPlacedOnBoard = _brettMarkeVorher;
         }
         // Anhaengsel-Reaktion, die nicht angelegt werden konnte (Anti Magic, Resistance, keine freie Support Zone …): wie jede Reaktion → Ablage.
@@ -49279,7 +49325,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Dark Ocean: kein Reagieren auf Effekte gegnerischer Creatures.
     // Jedes Hand-Reaktionsfenster ist ein EIGENER Weg — die Sperre
     // muss deshalb an jedem einzeln haengen (Als Ruling 5.8.).
-    if (this._inAfterCreatureDamageReaction) return;
+    if (this._inAfterCreatureDamageReaction && !opts.defeated) return;   // besiegt: auch mitten in einer solchen Reaktion (siehe Heldenweg)
     if (!creatureInst) return;
     // Lethal-hit gate — mirrors the hero hub: a defeated Creature only
     // triggers reactions that opt in via `firesOnLethalDamage`.
@@ -49401,6 +49447,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // N5-04: „when your opponent plays a Reaction" (Cute Camera, Front Soldier) gilt auch in diesem Fenster (löst inline auf, nicht über `_rxHandkarteEinsetzen`)
         if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { casterIdx: rxCast?.casterIdx, casterSeite: rxCast?.casterSeite, sourceOwner: this._rxQuellBesitzer(source) })) { this.sync(); break; }
 
+        const _sperreVorher = this._inAfterCreatureDamageReaction;
         this._inAfterCreatureDamageReaction = true;
         let _ersetzt = false;   // Doomsday Bomb (siehe Heldenweg)
         try {
@@ -49413,7 +49460,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         } catch (err) {
           this._rxFehler(`AfterCreatureDamageReaction`, cardName, err);
         } finally {
-          this._inAfterCreatureDamageReaction = false;
+          this._inAfterCreatureDamageReaction = _sperreVorher;
         }
 
         // Spell-type reactions fire afterSpellResolved so cast-completion
@@ -52489,7 +52536,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Ablegen der ausgespielten Karte: Flug Hand → Ablage VOR der Entnahme, dann Entnahme, Ablage und Abgleich in einem Zug (Hausregel wie beim
       // Sofort-Guss; eine gestohlene Handkarte geht in die Ablage ihres Besitzers). Idempotent. `mitVorlauf`: nach dem Flug kurz warten, damit der
       // Flug des gewählten Zaubers gleich danach als zweiter folgt.
-      let _aszAbgelegt = false;
+      let _aszAbgelegt = false, _negiert = false, _rahmen = null;
       const _aszAblegen = async (mitVorlauf) => {
         if (_aszAbgelegt) return;
         _aszAbgelegt = true;
@@ -52521,6 +52568,14 @@ this._deathWatch = (this._deathWatchStack || []).length
           });
         }
 
+        // Gegenreaktionen (Silence, The Master's Plan, Cute Camera, Reverse Trap …) wie in jedem Hand-Fenster. Die Karte liegt noch auf der Hand (`ort: 'hand'`): negiert legt sie die Engine ab.
+        if (await this._reaktionGespielt(pi, cardName, cardData?.cardType, { casterIdx: castingHeroIdx, casterSeite: castingSeite, ort: 'hand', goldCost: cost })) {
+          _aszAbgelegt = _negiert = true;
+          return;
+        }
+        // Die Zusatzaktion ist eine eigene Handlung, keine Wirkung dieser Karte: ihr Trefferrahmen ruht so lange (geschlossen wird er in `_rxAufgeloest`, erst dann zählt Terror sie).
+        if (this._rxLauf?.length && this._rxLauf[this._rxLauf.length - 1].name === cardName) _rahmen = this._rxLauf.pop();
+
         // Resolve
         this._inAscensionReactionCheck = true;
         try {
@@ -52532,6 +52587,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         await _aszAblegen(false);   // Rückfall: kein Zauber aus der Hand gewirkt (Kreatur, Ability, Abbruch) → jetzt ablegen
       });
+      if (_negiert) { this.sync(); return; }
+      if (_rahmen) this._rxLauf.push(_rahmen);
 
       // Parity with post-target reactions: fire afterSpellResolved for
       // Spell-type ascension reactions so hero passives like Zsos'Ssar
@@ -59995,7 +60052,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Frozen also silences UNLESS the controller has Chilly Dog
       // (Mischief Militia) in play — its aura keeps own-side Frozen
       // Heroes' Abilities usable.
-      if (this.heroSideOf(hs, hero) !== playerIdx) continue;   // vom Gegner übernommen: nur dessen Listen führen ihn
+      if (!this.steuertHero(playerIdx, hs, hero)) continue;   // vom Gegner übernommen: nur dessen Listen führen ihn (außer per Controlled Attack zurückgesteuert)
       if ((hero.statuses?.stunned || hero.statuses?.webbed)) continue;
       if (hero.statuses?.frozen && !chillyDogOwnSide) continue;
       if (hero._actionLockedTurn === this.gs.turn) continue;
@@ -60271,30 +60328,33 @@ this._deathWatch = (this._deathWatchStack || []).length
     const script = loadCardEffect(card.name);
     if (script?.disableLizbethMirror) return;
 
-    const cardSide = card.controller ?? card.owner;
+    // Kontrolle statt Seite: Leiher und Verleiher können beide übernommene Heroes sein; `_getAbilityBorrowSources` nennt die Brettseite des Verleihers.
     const activePi = this.gs.activePlayer ?? -1;
-    if (activePi < 0 || activePi === cardSide) return;
+    if (activePi < 0 || activePi === this.effektiveSeiten(card).controller) return;
+    if (!this.gs.players[activePi]) return;
 
-    const ps = this.gs.players[activePi];
-    if (!ps) return;
-
-    for (let bhi = 0; bhi < (ps.heroes || []).length; bhi++) {
-      const sources = this._getAbilityBorrowSources(activePi, bhi, 'passive');
-      const hosted = sources.some(s => s.playerIdx === cardSide && s.heroIdx === card.heroIdx);
+    for (const { physOwner: feld, heroIdx: bhi, hero: leiher } of this.heroesControlledBy(activePi)) {
+      const sources = this._getAbilityBorrowSources(feld, bhi, 'passive');
+      const hosted = sources.some(s => s.playerIdx === this.physicalSide(card) && s.heroIdx === card.heroIdx);
       if (!hosted) continue;
 
-      const mirrorCtx = this._createContext(card, { ...hookCtx, _isLizbethMirror: true });
+      // DERSELBE hookCtx (keine Kopie): was der Spiegel am Ereignis ändert, muss ankommen (Wealth: `modifyAmount` am Rundeneinkommen).
+      hookCtx._isLizbethMirror = true;
+      const mirrorCtx = this._createContext(card, hookCtx);
       mirrorCtx.cardOwner = activePi;
       mirrorCtx.cardController = activePi;
-      mirrorCtx.cardHeroOwner = activePi;
+      mirrorCtx.cardHeroOwner = feld;
       mirrorCtx.cardHeroIdx = bhi;
-      mirrorCtx.attachedHero = ps.heroes[bhi];
+      mirrorCtx.attachedHero = leiher;
       mirrorCtx.isMyTurn = true; // mirror only fires on borrower's turn
 
       try {
         await Promise.resolve(hookFn(mirrorCtx));
       } catch (err) {
+        if (err?._mctsOverload || err?._actionRecursionExceeded || err?._effektNegiert) throw err;
         console.error(`[Engine] Lizbeth-mirror hook "${hookName}" on "${card.name}" failed:`, err.message);
+      } finally {
+        delete hookCtx._isLizbethMirror;
       }
       // Triggers raised during a mirror dispatch follow the standard
       // pendingTriggers path so reactions still chain correctly.
@@ -60688,6 +60748,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Geltungsbereich wie die spielerweite Sperre: nur Effekte mit
       // Aktionskosten. Die Pruefung sitzt unten beim `isActionCost`.
       const heroLocked = hero._actionLockedTurn === this.gs.turn;
+      if (!this.steuertHero(playerIdx, hs, hero)) continue;   // vom Gegner übernommen: nur dessen Liste führt ihn (wie bei den Abilities; der Server lehnte den Klick ab)
       // Bound restricts only "Actions" (Spell/Attack/Creature plays).
       // Hero-effect activations are an "effect" per the spec and stay
       // available under Bound. Stunned / Negated still silence them.
@@ -60710,7 +60771,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (this.oncePerGameEffectUsed(playerIdx, mScript, 'Mummy Token')) continue;
         if (mScript.canActivateHeroEffect) {
           try {
-            if (!mScript.canActivateHeroEffect(this._createContext(mumieInst, { event: 'canHeroEffectCheck' }))) continue;
+            if (!mScript.canActivateHeroEffect(this._aktivierungsKontext(mumieInst, playerIdx, { event: 'canHeroEffectCheck' }))) continue;
           } catch (err) {
             console.error('[Engine] canActivateHeroEffect failed for "Mummy Token":', err.message);
             continue;
@@ -60791,7 +60852,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             c.owner === hs && c.zone === 'hero' && c.heroIdx === hi
           );
           if (!inst) continue;
-          const ctx = this._createContext(inst, { event: 'canHeroEffectCheck' });
+          const ctx = this._aktivierungsKontext(inst, playerIdx, { event: 'canHeroEffectCheck' });
           if (!script.canActivateHeroEffect(ctx)) continue;
         } catch (err) {
           console.error(`[Engine] canActivateHeroEffect failed for "${hero.name}":`, err.message);
@@ -60969,7 +61030,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (script?.equipEffektNachKartenkontrolle) return this.kontrolleurVon(inst) === pi;
     const seite = this.physicalSide(inst);
     const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
-    return this.heroSideOf(seite, hero) === pi || (hero?.controlledBy === pi && hero.charmedBy == null);
+    return this.steuertHero(pi, seite, hero);
   }
 
   // ─── ACTIVE CREATURE EFFECTS ─────────────
@@ -61226,7 +61287,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // Phase gate: free creature effects are Main-Phase-only
           // action-cost creatures are Action Phase or Main Phase with
           // an additional-action provider for 'ability_activation'.
-          const isActionCost = !!script.creatureActionCost;
+          const isActionCost = this.kreaturKostetAktion(inst, script);
           if (isActionCost) {
             if (actionsBlockedCr) continue;
             if (!isActionPhase && !hasAdditionalForActionCost) continue;
@@ -61330,7 +61391,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!script?.creatureEffect) continue;
         if (this.blindedKreaturGesperrt(inst, playerIdx, effectName, script)) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026)
 
-        const isActionCost = !!script.creatureActionCost;
+        const isActionCost = this.kreaturKostetAktion(inst, script);
         if (isActionCost) {
           if (actionsBlockedCr) continue;
           if (!isActionPhase && !hasAdditionalForActionCost) continue;
@@ -61842,7 +61903,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
-      if (this.heroSideOf(playerIdx, hero) !== playerIdx) continue;   // vom Gegner übernommen: seine Abilities gehören dem Kontrolleur (`charmedOwner`-Zweig unten)
+      if (!this.steuertHero(playerIdx, playerIdx, hero)) continue;   // vom Gegner übernommen (und nicht per Controlled Attack zurückgesteuert): seine Abilities gehören dem Kontrolleur (`charmedOwner`-Zweig unten)
       if (hero.statuses?.stunned || this.netzSperrtAbilities(hero)) continue;
       if (hero.statuses?.frozen && !chillyDogFreeAbilLift) continue;
 
@@ -61916,7 +61977,7 @@ this._deathWatch = (this._deathWatchStack || []).length
               c.owner === playerIdx && c.zone === (_eintrag.zoneKind === 'support' ? 'support' : 'ability') && c.heroIdx === hi && c.zoneSlot === zi
             );
             if (inst) {
-              const ctx = this._createContext(inst, { event: 'canFreeActivateCheck' });
+              const ctx = this._aktivierungsKontext(inst, playerIdx, { event: 'canFreeActivateCheck' });
               canActivate = !!script.canFreeActivate(ctx, slot.length);
             } else {
               canActivate = false;
@@ -68335,8 +68396,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // own `afterCreatureDamageCondition` does the damage-type ('attack')
     // and opponent-source filtering — the hub stays type-agnostic like
     // its hero sibling. `_inAfterCreatureDamageReaction` (set during
-    // resolve) prevents a recoil-spawned nested batch from re-entering.
-    if (!this._inAfterCreatureDamageReaction) {
+    // resolve) prevents a recoil-spawned nested batch from re-entering
+    // (der Hub prüft sie selbst: nur besiegte Kreaturen kommen dann durch).
+    {
       for (const e of entries) {
         if (!e.inst || (e.realDealt || 0) <= 0) continue;
         // Survivor → all after-creature-damage reactions eligible.
@@ -69080,6 +69142,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Fern zuerst: er soll heimkehren, bevor die übrigen Karten des Wirts abgeräumt werden.
       destroyableInstances.sort((a, b) => (b.counters?._fernAusgeruestet ? 1 : 0) - (a.counters?._fernAusgeruestet ? 1 : 0));
+      await this.gemeinsamerAbgang(destroyableInstances, async () => {   // der Tod räumt alles auf einmal ab
       for (const inst of destroyableInstances) {
         // ★ „Fern, the Liberated Fairy": stirbt der Wirt, wird der angelegte Fern nicht abgelegt, sondern kehrt in seine Heldenzone zurück.
         if (inst.counters?._fernAusgeruestet
@@ -69168,6 +69231,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this.sync();
         await this._delay(DEATH_EQUIP_PACE_MS);
       }
+      });
       // ★ v1469 (Als Befund 28.9.: „Der Clouded-Buff bleibt nach dem Tod
       // eines Heroes (im Test via Recoil) bestehen! Der Tod sollte immer
       // alle Statuseffekte, Buffs und Debuffs abräumen!"). Oben wurden nur

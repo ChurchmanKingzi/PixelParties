@@ -165,7 +165,7 @@ module.exports = {
     if ((ps.mainDeck || []).indexOf(gewaehlt) < 0) return false;
 
     // Ab hier laeuft es durch: Kosten zahlen …
-    await engine.removeAllAreas(-2, CARD_NAME);
+    if (!(await engine.removeAllAreas(-2, CARD_NAME) > 0)) { engine.sync(); return true; }   // „(min. 1)": alles geschützt (Wowhalla) — keine neue Area
 
     // … und die neue Area aus dem Deck holen.
     const _taken_idx = await engine.takeFromPile(ps, 'deck', gewaehlt, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht

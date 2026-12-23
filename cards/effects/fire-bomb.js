@@ -126,6 +126,13 @@ module.exports = {
   async resolve(engine, playerIdx, selectedIds, validTargets) {
     const targets = selectedIds.map(id => validTargets.find(t => t.id === id)).filter(Boolean);
 
+    const instanzenVon = (t) => (t.cardInstance && t.cardInstance.zone === 'support' && t.cardInstance.heroIdx === t.heroIdx && t.cardInstance.zoneSlot === t.slotIdx && t.cardInstance.name === t.cardName)
+      ? engine.gewaehlteInstanzen(t)
+      : [engine.cardInstances.find(c =>
+        c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
+      )].filter(Boolean);
+
+    await engine.gemeinsamerAbgang(targets.filter(t => t.type === 'equip').flatMap(instanzenVon), async () => {
     for (const t of targets) {
       const ps = engine.gs.players[t.owner];
       if (t.type === 'ability') {
@@ -174,11 +181,7 @@ module.exports = {
         // Remove equip from support zone — fires onCardLeaveZone
         // Darion: bei einem Stapel hat die Rueckfrage die Karte gewaehlt (`t.cardInstance`).
         // Mehrfachwahl in einem Stapel: `gewaehlteInstanzen` liefert alle gewaehlten Karten dieses Platzes.
-        const einzeln = (t.cardInstance && t.cardInstance.zone === 'support' && t.cardInstance.heroIdx === t.heroIdx && t.cardInstance.zoneSlot === t.slotIdx && t.cardInstance.name === t.cardName)
-          ? engine.gewaehlteInstanzen(t)
-          : [engine.cardInstances.find(c =>
-            c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
-          )].filter(Boolean);
+        const einzeln = instanzenVon(t);
         for (const inst of einzeln) {
           if (inst.zone !== 'support') continue;
           // ★ Als Befund 28.8.: hier stand eine HANDGESCHRIEBENE
@@ -207,5 +210,6 @@ module.exports = {
         }
       }
     }
+    });
   },
 };

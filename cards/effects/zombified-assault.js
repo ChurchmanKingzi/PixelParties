@@ -152,11 +152,11 @@ async function waehleOpfer(engine, pi, liste) {
 }
 
 /** 50 × Level an den Angreifer — Held, oder die wirkende Creature. */
-async function schlageZurueck(engine, pi, casterIdx, d, level) {
+async function schlageZurueck(engine, pi, casterIdx, casterSeite, d, level) {
   const betrag = SCHADEN_JE_LEVEL * Math.max(0, level || 0);
   const quelle = engine._rewriteSourceForCreatureCaster(d.source);
   const seite = quellSeite(quelle);
-  const spellQuelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: typeof casterIdx === 'number' ? casterIdx : -1 };
+  const spellQuelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: typeof casterIdx === 'number' ? casterIdx : -1, heroOwner: casterSeite ?? pi };   // Brettseite des Wirkers (übernommener Held)
   if (betrag <= 0 || seite < 0) return { betrag: 0, ziel: null };
 
   if (isCreatureSource(engine, quelle)) {
@@ -193,7 +193,7 @@ module.exports = {
     return kandidaten(engine, pi, defeated).length > 0;
   },
 
-  async creaturesDefeatedResolve(engine, pi, defeated, { casterIdx } = {}) {
+  async creaturesDefeatedResolve(engine, pi, defeated, { casterIdx, casterSeite } = {}) {
     const gs = engine.gs;
     const ps = gs.players[pi];
     const liste = kandidaten(engine, pi, defeated);
@@ -220,7 +220,7 @@ module.exports = {
     await engine._delay(250);
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     const level = cd?.level ?? 0; // stufe-ok: Kreatur, kein Spell (wiederbelebte Kreatur, Schaden = Stufe wie bisher)
-    const treffer = await schlageZurueck(engine, pi, casterIdx, d, level);
+    const treffer = await schlageZurueck(engine, pi, casterIdx, casterSeite, d, level);
     engine.log('zombified_assault', {
       player: ps?.username, card: inst.name, level,
       damage: treffer.betrag, target: treffer.ziel,

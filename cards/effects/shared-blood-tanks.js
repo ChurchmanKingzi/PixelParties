@@ -100,10 +100,10 @@ async function kettenTick(engine, ziel) {
     engine._broadcastEvent('play_zone_animation', {
       type: 'bleed_tick', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1,
     });
-    await engine.actionDealDamage({ name: 'Bleed' }, hero, betrag, 'status', {
+    const treffer = await engine.actionDealDamage({ name: 'Bleed' }, hero, betrag, 'status', {
       isStatusDamage: true, skipSurpriseCheck: true, canBeNegated: true,
     });
-    return betrag;
+    return treffer?.dealt || 0;
   }
   const inst = ziel.cardInstance;
   if (!inst || inst.zone !== 'support') return 0;
