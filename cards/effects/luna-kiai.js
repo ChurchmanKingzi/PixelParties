@@ -67,6 +67,61 @@ function heroCanBeBurned(hero, engine = null, quelle = null) {
   return true;
 }
 
+// ── CPU-Lagewert des Vorzeigens (siehe `cpuMeta.activationScoreBonus`) ──
+const BRAND_STATUS_KARTEN = ['Waitress', 'Coffee', 'Outbreak'];   // brauchen einen (negativen) Status am eigenen Helden
+function brennendeZiele(engine) {
+  let n = 0;
+  for (const ps of (engine.gs.players || [])) for (const h of (ps?.heroes || [])) if (h?.name && h.hp > 0 && h.statuses?.burned) n++;
+  for (const inst of engine.cardInstances) if (inst.zone === 'support' && !inst.faceDown && inst.counters?.burned) n++;
+  return n;
+}
+function kiaiBrandWert(engine, pi, helpers) {
+  const gs = engine.gs;
+  const ps = gs.players[pi];
+  if (!ps) return 0;
+  const eigene = liveOwnHeroes(gs, pi, engine);
+  const brennbar = eigene.filter(({ hero }) => heroCanBeBurned(hero, engine, pi));
+  if (brennbar.length === 0) return 0;
+  const { loadCardEffect } = require('./_loader');
+  const kontrolliert = (inst) => (inst.controller ?? inst.owner) === pi;
+  const kiaiAufBrett = engine.cardInstances.some(i => i.zone === 'support' && !i.faceDown && i.name === CARD_NAME && kontrolliert(i));
+  // Tod-Check am robustesten Kandidaten: ohne Kiai auf dem Brett lohnt kein Dauerbrand, wenn jeder brennbare Held nur noch zwei Ticks hält.
+  const ziel = brennbar.slice().sort((a, b) => b.hero.hp - a.hero.hp)[0];
+  if (!kiaiAufBrett && ziel.hero.hp <= 2 * 60) return 0;
+  let wert = 0;
+  if (kiaiAufBrett) wert += 20;
+  // Luna Pele (oder eine andere Brand-Zieh-Quelle des Helden): noch Ladungen in diesem Zug → 1 Karte.
+  try {
+    const { usesLeft } = require('./_charges');
+    for (const { hero } of eigene) {
+      const sc = loadCardEffect(hero.name);
+      if (sc?.chargeKey === 'lunaBurnDraw' && usesLeft(hero, gs, { key: sc.chargeKey, max: sc.chargesPerTurn || 4 }) > 0) { wert += 20; break; }
+    }
+  } catch { /* ohne Ladungsstand kein Zuschlag */ }
+  // „Alle verbrannt" → Kiai aus der Hand als zusätzliche Action (die vorgezeigte Kopie bleibt auf der Hand).
+  const vorher = eigene.every(({ hero }) => !!hero.statuses?.burned);
+  if (!vorher && brennbar.length === eigene.filter(({ hero }) => !hero.statuses?.burned).length && brennbar.length === 1) {
+    const beschwoerbar = typeof helpers?.kreaturBeschwoerbar === 'function' ? helpers.kreaturBeschwoerbar(engine, pi, CARD_NAME) : true;
+    if (beschwoerbar) wert += 40;
+  }
+  // Brand-Zähler-Karten: Heart of the Mountain (Hand), Candlestick Squire (Brett: einmal je Zug ziehen; Hand: braucht ein Brandziel).
+  const n = brennendeZiele(engine);
+  if (n < 4) {
+    const hand = ps.hand || [];
+    if (hand.includes('Heart of the Mountain') && loadCardEffect('Heart of the Mountain')?.canActivate?.(gs, pi) !== false) wert += 10;
+    for (const inst of engine.cardInstances) {
+      if (inst.zone !== 'support' || inst.faceDown || inst.name !== 'Candlestick Squire' || !kontrolliert(inst)) continue;
+      if (gs.hoptUsed?.[`creature-effect:${inst.id}`] !== gs.turn) wert += 10;
+    }
+    if (n === 0 && hand.includes('Candlestick Squire')) wert += 10;
+  }
+  // Waitress / Coffee / Outbreak brauchen einen Status am eigenen Helden.
+  const negativ = require('./_hooks').getNegativeStatuses();
+  const statusFrei = eigene.every(({ hero }) => !negativ.some(k => hero.statuses?.[k]));
+  if (statusFrei && (ps.hand || []).some(c => BRAND_STATUS_KARTEN.includes(c))) wert += 8;
+  return wert;
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -242,6 +297,18 @@ module.exports = {
         amount: HP_PER_BURN_TICK,
       });
     },
+  },
+
+  // ── CPU: Wert des Vorzeigens für das Brand-Deck (Spielgestalter 23.12.2026) ──
+  // Befund (Burning Inferno, 40 Partien): Die CPU bot das Vorzeigen 325-mal an, das Gate lehnte 253-mal ab — fast immer mit dem
+  // Delta −20…−12, also genau der Brand-Strafe der Bewertung für einen eigenen Helden. Was das Deck dafür bekommt, sieht die
+  // Sofortbewertung nicht: Kiai auf dem Brett macht jeden Tick zu +60 max HP, „alle verbrannt" macht Kiai zur Gratis-Beschwörung,
+  // Heart of the Mountain / Candlestick Squire ziehen je verbranntem Ziel, Waitress/Coffee/Outbreak brauchen einen Status, Luna
+  // Pele zieht je neuem Brand. `activationScoreBonus` senkt die Schwelle des Gates um genau diesen Lagewert; ohne Nutzen bleibt er 0
+  // und das Gate entscheidet wie bisher.
+  cpuMeta: {
+    brandTickNeutral: true,   // eigener Brand-Tick ist mit Kiai auf dem Brett kein Verlust (+60 max HP, Heilung um 60)
+    activationScoreBonus: (engine, pi, helpers) => kiaiBrandWert(engine, pi, helpers),
   },
 
   // ── CPU: treat "burn my own Hero" as a POSITIVE action ──────────────
