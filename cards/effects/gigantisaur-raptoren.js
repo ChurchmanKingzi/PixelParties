@@ -44,6 +44,7 @@ function eligibleHostSlots(engine, pi, cardData) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
   if (ps.summonLocked) return [];
+  if (engine.zusatzaktionGesperrt(pi)) return [];   // „as an additional Action": gesperrte Zusatzaktionen (Duigno, Mission ohne Ladung)
   const out = [];
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const h = ps.heroes[hi];
@@ -241,14 +242,14 @@ module.exports = {
           if (ausVorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
             placed = await engine.summonFromCreation(pi, chosenName, slot.heroIdx, slot.slotIdx, {
-              source: CARD_NAME,
+              source: CARD_NAME, alsZusatzaktion: true,
               hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
             });
           } else {
             placed = await engine.summonCreatureWithHooks(
               chosenName, pi, slot.heroIdx, slot.slotIdx,
               {
-                source: CARD_NAME, fromHand: true,
+                source: CARD_NAME, fromHand: true, alsZusatzaktion: true,
                 hookExtras: {
                   _summonedBy: CARD_NAME,
                   _summonedAsAdditional: true,

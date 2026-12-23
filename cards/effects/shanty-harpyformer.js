@@ -45,6 +45,7 @@ module.exports = {
       if (!ps) return;
 
       // Check if any Navigation Ability exists in deck
+      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       const hasCopy = (ps.mainDeck || []).includes(ABILITY_NAME);
       if (!hasCopy) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al)
 

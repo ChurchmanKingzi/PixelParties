@@ -13853,7 +13853,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       // Future Tech Mecha Pilot Heinz: „The once per turn effects of Artifacts equipped to this Hero trigger a second time" — der Träger-Held
       // darf den eben vollzogenen Lauf wiederholen (ohne zweite Sperre, ohne Aktion). Ein Abbruch/Fizzle des ZWEITEN Laufs ändert am ersten nichts.
       try {
-        const _zweit = loadCardEffect(hero.name);
+        const _zweit = room.engine.heroScript(hero);   // auch gewonnene Effekte (Pseudonia, Night …)
         if (typeof _zweit?.zweiterEquipLauf === 'function') {
           await _zweit.zweiterEquipLauf({ engine: room.engine, pi, hero, heroIdx, brett: _brett, inst, script });
         }

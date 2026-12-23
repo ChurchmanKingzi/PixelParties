@@ -31,31 +31,17 @@
 //    Action (`inherentAction: true` so the action
 //    slot isn't consumed).
 //
-//  ③ PASSIVE — While controlled, every "Gigantisaur"
-//    Creature in your hand is treated as Lv0 for
-//    spell-school checks. Implemented by stamping
-//    `levelOverrideCards[name] = 0` on every alive
-//    own Hero for each Gigantisaur Creature name,
-//    tracked via a per-player registry so we only
-//    tear down the entries WE wrote (no clobbering
-//    Sol Rym / Fiedel-style overrides).
-//
-//  ★ W7a (A07-20, Al 14.10.2026: „Freeze, Stun und
-//  Negated unterbrechen alle laufenden passiven
-//  Effekte"): der Stempel ist ein laufender Passiv.
-//  Er bleibt als Eintrag stehen, GILT aber nur,
-//  solange mindestens ein Trex der Seite wirksam ist
-//  (nicht gefroren/betäubt/negiert/Aura-negiert):
-//  die Engine liest die Stufen-Stempel über
-//  `_heroLevelOverride` und fragt dafür `stempelWirkt`
-//  (unten). Eine Abfrage statt Auf-/Abräumen bei jedem
-//  Zustandswechsel — gilt damit sofort und für
-//  jeden Weg (auch Clown-Aura, die kein Status ist).
+//  ③ PASSIVE — „While you control this Creature, the
+//    levels of all "Gigantisaur" Creatures in your
+//    hand are reduced to 0": laufende Senkung über den
+//    Vertrag `reduceCardLevel` (unten), keine Stempel
+//    an Helden. Freeze/Stun/Negation legen sie still
+//    (Engine, `isCardPassiveDormant`).
 // ═══════════════════════════════════════════
 
 const { anyName, hatName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
-  isGigantisaurCreature,
+  isGigantisaurCreature, heroHasGigantisaur, beschwoerHelden,
 } = require('./_gigantisaurs-shared');
 
 const T = require('./_teocuilatl-shared');   // W17a: Landung im frei gewordenen Platz (`placeAfterSacrificeSwap`), Held-Prüfung
@@ -98,107 +84,6 @@ function _wurfZiele(engine, pi) {
     out.push(seite !== pi ? { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: seite } : { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot });
   }
   return out;
-}
-
-/**
- * Number of NON-NEGATED King Trex instances the player still
- * controls. Used to know whether the "I just left, clean up" cleanup
- * should fire (only the LAST King Trex leaving triggers a sweep).
- */
-function _activeKingTrexCount(engine, pi, excludeInstId = null, nurWirksame = false) {
-  let n = 0;
-  for (const c of engine.cardInstances) {
-    if (c.zone !== 'support') continue;
-    if ((c.controller ?? c.owner) !== pi) continue;
-    if (c.name !== CARD_NAME) continue;
-    if (excludeInstId && c.id === excludeInstId) continue;
-    // W7a: `nurWirksame` — wirksam = nicht gefroren/betäubt/negiert/genullt/Aura-negiert (`isCreatureEffectSuppressed`, wie der
-    // Hook-Verteiler). Ohne das Flag (Aufräumen beim Abgang) zählt wie bisher jede nicht negierte/genullte Kopie.
-    if (nurWirksame && engine.isCreatureEffectSuppressed(c, { honorNegStatusImmune: false })) continue;
-    if (!nurWirksame && (c.counters?.negated || c.counters?.nulled)) continue;
-    n++;
-  }
-  return n;
-}
-
-/**
- * Apply Lv0 overrides on every alive own Hero for every Gigantisaur
- * Creature card name. Stamps `levelOverrideCards[name] = 0` ONLY when
- * no override (or a higher override) is currently set — preserves
- * lower-wins semantics so an unrelated `Chain Lightning = 0`-style
- * override is never disturbed. Tracks which names WE stamped per Hero
- * in `ps._kingTrexOverrideRegistry` so cleanup can be precise.
- */
-function _applyOverrides(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return;
-  if (!ps._kingTrexOverrideRegistry) ps._kingTrexOverrideRegistry = {};
-  const registry = ps._kingTrexOverrideRegistry;
-
-  const cardDB = engine._getCardDB();
-  const gigantisaurNames = [];
-  for (const name of Object.keys(cardDB)) {
-    if (isGigantisaurCreature(name, engine)) gigantisaurNames.push(name);
-  }
-
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (!hero.levelOverrideCards) hero.levelOverrideCards = {};
-    if (!registry[hi]) registry[hi] = [];
-
-    for (const name of gigantisaurNames) {
-      const existing = hero.levelOverrideCards[name];
-      // Lower wins — leave a Sol Rym-style hard zero alone, but also
-      // re-stamp our own 0 when nothing's there.
-      if (existing == null || existing > 0) {
-        // Only track in the registry if we ACTUALLY set it (i.e. no
-        // prior value). If there was a higher prior override, we're
-        // replacing it — but we still want cleanup to restore the
-        // prior value rather than blindly deleting. Snapshot under
-        // an inner key.
-        if (!registry[hi].some(e => e.name === name)) {
-          registry[hi].push({
-            name,
-            prevValue: existing === undefined ? null : existing,
-          });
-        }
-        hero.levelOverrideCards[name] = 0;
-      }
-    }
-  }
-}
-
-/**
- * Roll back every override we stamped — delete the level entry when
- * `prevValue` was null (didn't exist before us) OR restore the prior
- * value when we replaced an existing higher override.
- */
-function _clearOverrides(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return;
-  const registry = ps._kingTrexOverrideRegistry;
-  if (!registry) return;
-
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    const entries = registry[hi];
-    if (!hero || !entries) continue;
-    if (!hero.levelOverrideCards) continue;
-    for (const e of entries) {
-      // Only roll back if the current value is still our 0. If
-      // something LOWER got installed since (unlikely — 0 is the
-      // floor), leave it alone.
-      if (hero.levelOverrideCards[e.name] === 0) {
-        if (e.prevValue == null) {
-          delete hero.levelOverrideCards[e.name];
-        } else {
-          hero.levelOverrideCards[e.name] = e.prevValue;
-        }
-      }
-    }
-  }
-  delete ps._kingTrexOverrideRegistry;
 }
 
 /**
@@ -256,9 +141,17 @@ module.exports = {
 
   activeIn: ['support'],
   /**
-   * W7a: gelten die Stufen-Stempel dieser Seite gerade? (Engine `_heroLevelOverride`) — ja, solange ein Trex wirksam ist.
+   * „While you control this Creature, the levels of all "Gigantisaur" Creatures in your hand are reduced to 0" — laufende Senkung über den Engine-Vertrag:
+   * gilt sofort, für jeden kontrollierten Helden, nur für Handkarten; stillgelegte Trexe (gefroren/betäubt/negiert) lässt die Engine selbst aus. Mehrere Trexe
+   * zählen einmal, damit Zuschläge (Celia & Co.) nicht mit weggesenkt werden.
    */
-  stempelWirkt: (engine, pi) => _activeKingTrexCount(engine, pi, null, true) > 0,
+  reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
+    if (!cardData || evalOpts?.pileSide || (evalOpts?.inst && evalOpts.inst.zone === 'support')) return 0;
+    if (!isGigantisaurCreature(cardData.name, engine)) return 0;
+    const erster = engine.cardInstances.find(c => c.zone === 'support' && !c.faceDown && c.name === inst.name
+      && engine.effektiveSeiten(c).controller === ownerIdx && !engine.isCardPassiveDormant(c));
+    return !erster || erster.id === inst.id ? (cardData.level || 0) : 0;   // stufe-ok: Kreatur, kein Spell; Senkung um die gedruckte Stufe = 0
+  },
   // Free additional Action — the play itself doesn't consume the
   // host Hero's action slot. Same pattern as 500 Piranhas.
   inherentAction: true,
@@ -301,35 +194,21 @@ module.exports = {
     // in-flight Trex dummy).
     const strict = ctx._bypassBeforeSummon === true;
 
-    const heroHostsAnotherGigantisaur = (hi) => {
-      for (const c of engine.cardInstances) {
-        if (c.zone !== 'support') continue;
-        if ((c.controller ?? c.owner) !== pi) continue;
-        if (c.heroIdx !== hi) continue;
-        if (selfId && c.id === selfId) continue;
-        if (anyName(c, (n) => isGigantisaurCreature(n, engine))) return true;
-      }
-      return false;
-    };
+    // Brettseite des Helden, nicht Kontrolle der Kreatur („in its Support Zones"); ein übernommener Held steht auf der anderen Seite.
+    const belegt = (seite, hi) => heroHasGigantisaur(engine, seite, hi, selfId);
+    const opferDort = (seite, hi) => candidates.some(c => c.inst.heroIdx === hi && engine.physicalSide(c.inst) === seite);
 
     if (typeof heroIdx === 'number' && heroIdx >= 0) {
-      if (!heroHostsAnotherGigantisaur(heroIdx)) return true;
+      const seite = ctx.cardHeroOwner ?? pi;
+      if (!belegt(seite, heroIdx)) return true;
       if (strict) return false;
       // Hero hosts a Gigantisaur — must be sacrificable.
-      return candidates.some(c => c.inst.heroIdx === heroIdx);
+      return opferDort(seite, heroIdx);
     }
 
     const cardData = engine._getCardDB()[ctx.cardName];
     if (!cardData) return true;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
-      if (!engine.heroMeetsLevelReq(pi, hi, cardData)) continue;
-      if (!heroHostsAnotherGigantisaur(hi)) return true;
-      if (strict) continue;
-      if (candidates.some(c => c.inst.heroIdx === hi)) return true;
-    }
+    if (beschwoerHelden(engine, pi, cardData).some(h => !belegt(h.physOwner, h.heroIdx) || (!strict && opferDort(h.physOwner, h.heroIdx)))) return true;
     return false;
   },
 
@@ -369,7 +248,8 @@ module.exports = {
 
     // Auto-sacrifice path: a sacrificable Gigantisaur sits ON the
     // target Hero. Pick it without prompting.
-    const onHero = candidates.find(c => c.inst.heroIdx === heroIdx);
+    const seite = ctx.cardHeroOwner ?? pi;
+    const onHero = candidates.find(c => c.inst.heroIdx === heroIdx && engine.physicalSide(c.inst) === seite);
     if (onHero) {
       return (await _opfereTribut(engine, pi, heroIdx, onHero)) ? { kind: 'none' } : false;
     }
@@ -426,48 +306,5 @@ module.exports = {
     return _wurfZiele(engine, pi);
   },
 
-  hooks: {
-    /**
-     * Apply overrides when THIS King Trex enters support.
-     */
-    onPlay: (ctx) => {
-      if (ctx.playedCard?.id !== ctx.card.id) return;
-      if (ctx.cardZone !== 'support') return;
-      _applyOverrides(ctx._engine, ctx.cardOwner);
-    },
-
-    /**
-     * Re-apply each turn start (defensive — covers Hero swaps, Ascension,
-     * future "hero added mid-game" cases, and re-asserts the override on
-     * Heroes whose levelOverrideCards map might have been wiped).
-     */
-    onTurnStart: (ctx) => {
-      const engine = ctx._engine;
-      const inst = ctx.card;
-      if (!inst || inst.zone !== 'support') return;
-      _applyOverrides(engine, ctx.cardOwner);
-    },
-
-    /**
-     * Cleanup on leave (death, bounce, deletion, etc.). Only the LAST
-     * King Trex leaving triggers the rollback — sibling copies keep
-     * the override alive.
-     */
-    onCardLeaveZone: (ctx) => {
-      const engine = ctx._engine;
-      const inst = ctx.card;
-      // `actionTransferCreature` (dauerhafte Uebernahme) feuert den Hook ohne
-      // `leavingCard`, nur mit `_onlyCard: inst` — auch das ist ein Abgang
-      // aus der Kontrolle des bisherigen Kontrolleurs (A07-11).
-      const leaving = ctx.leavingCard || (ctx._onlyCard && ctx._onlyCard.id === ctx.card?.id ? ctx.card : null);
-      if (!inst || !leaving) return;
-      if (leaving.id !== inst.id) return;
-      if (ctx.fromZone !== 'support') return;
-      // Sibling check: any OTHER non-negated King Trex still in play
-      // on the same controller's side?
-      const pi = ctx.cardOwner;
-      if (_activeKingTrexCount(engine, pi, inst.id) > 0) return;
-      _clearOverrides(engine, pi);
-    },
-  },
+  hooks: {},
 };

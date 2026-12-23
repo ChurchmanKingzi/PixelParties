@@ -99,6 +99,8 @@ module.exports = {
     if (initial.cardType !== 'CreatureEffect') return false;
     if (initial.owner === pi) return false;
     if (gs.activePlayer === pi) return false;
+    // Der Effekt ist schon negiert oder eine Skull der Kette wird ihn negieren: kein zweites Angebot.
+    if (initial.negated || chainCtx.chain.some(l => !l.negated && l.cardName === CARD_NAME)) return false;
     const ctx = gs._creatureEffectActivationContext;
     if (!ctx?.activatingInst) return false;
     const inst = ctx.activatingInst;
@@ -171,14 +173,13 @@ module.exports = {
         engine.log('skull_fizzle', { reason: 'cannot_freeze', target: inst?.name });
         return false;
       }
-      // Negate the in-flight CreatureEffect link directly below us.
+      // Negate the in-flight CreatureEffect link (the chain's initial link, not whatever reaction sits right below us).
       // Cute Camera pattern — engine.negateChainLink stamps `negated:
       // true` and the server's `if (chainResult.negated)` branch in
       // doActivateCreatureEffect bails out of `script.onCreatureEffect`
       // entirely.
-      if (chain && typeof myIndex === 'number' && myIndex > 0) {
-        engine.negateChainLink(chain, myIndex - 1, { negationStyle: 'ice' });
-      }
+      const ziel = chain ? chain.findIndex(l => l.isInitialCard && l.cardType === 'CreatureEffect') : -1;
+      if (ziel >= 0) engine.negateChainLink(chain, ziel, { negationStyle: 'ice' });
       engine.log('skull_reactive', {
         target: inst.name, owner: inst.owner,
         by: gs.players[pi]?.username,

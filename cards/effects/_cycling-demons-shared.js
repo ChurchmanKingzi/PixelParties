@@ -421,6 +421,7 @@ function buildDemonHooks(cardName) {
         // The vacated slot must still be free.
         const sup = sps.supportZones?.[death.heroIdx] || [];
         if ((sup[death.zoneSlot] || []).length !== 0) return;
+        if (engine.isSlotReservedForSummon(seite, death.heroIdx, death.zoneSlot)) return;   // Platz ist für die laufende Beschwörung gehalten (Opfer für Blue-Ice Dragon, Foresta …)
 
         // "You may."
         const confirmed = await engine.promptGeneric(pi, {
@@ -437,6 +438,7 @@ function buildDemonHooks(cardName) {
         if (wasDemonSummonedThisTurn(gs, pi, successor)) return;
         const sup2 = sps.supportZones?.[death.heroIdx] || [];
         if ((sup2[death.zoneSlot] || []).length !== 0) return;
+        if (engine.isSlotReservedForSummon(seite, death.heroIdx, death.zoneSlot)) return;
 
         // Pull from deck, then PLACE (not summon) into the vacated slot.
         // `isPlacement` bypasses host summon-gates and fires the

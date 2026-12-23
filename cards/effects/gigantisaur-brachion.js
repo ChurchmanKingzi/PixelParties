@@ -252,6 +252,7 @@ module.exports = {
         if (!e || !e.inst) continue;
         if (e.inst.id !== inst.id) continue;
         e.cannotBeReduced = true;
+        e.canBeNegated = false;     // Tor, Schilde und Marken lesen dieses Feld (wie Test Dummy)
         e.cannotBeNegated = true;
       }
     },

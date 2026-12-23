@@ -28700,3 +28700,7 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 - **`bypassDeadHeroFilterHooks` / `bypassStatusFilterHooks`** (Kartenskript, Liste von Hook-Namen): nur diese Hooks laufen trotz totem Hero bzw. Status-Sperre; `bypassStatusFilterOnLeave: true` für das eigene Verlassen (Toughness).
 - **`goldStateRule(engine, pi, info)`**: `info.ausgabe` = die Goldänderung war eine Zahlung (Kent).
 - Reaktions-Potions melden sich nach der Auflösung über `afterPotionUsed` mit `imStapel: true`, `_reaktion: true` (und der Karte im Stapel `pileOwner`).
+* **Schutz, der nur NEGIERT** (Divine Gift of the Guardian, Resilient Monkee, Egg of God) trägt am Eintrag `_nurNegiert`: macht erst die Hook-Runde den Schaden unnegierbar (`canBeNegated = false` in `beforeCreatureDamageBatch`: Gigantisaur Brachion, Test Dummy, Club of Gobbo), wird die Immunität neu bewertet. Echte Immunitäten („unaffected by …“) setzen die Marke nicht.
+* **`engine.gigantisaurJeHeldBelegt(inst, seite, heroIdx, tauschMit)`**: „only 1 per Hero“ beim Versetzen; `kreaturVersetzenGesperrt(…, { tauschMit })` lässt den Tauschpartner außer Acht (Guard Change).
+* **`engine.kannAbilityAnlegen(pi, heroIdx, heroOwner)` / `verbraucheAbilityAnlegen(…)`**: `heroOwner` = Brettseite; das Anlege-Limit eines übernommenen Helden steht am Helden (`hero._abilityZug`).
+* **Suchsperre vor der Frage prüfen**: ein „you may search“-Effekt fragt nicht und nimmt keine Kosten, solange `ps.handLocked` bzw. eine Suchsperre gilt (Harpyformer).

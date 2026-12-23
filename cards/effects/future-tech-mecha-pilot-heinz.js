@@ -84,7 +84,11 @@ function hpAbgleich(engine, seite, heroIdx, ausser) {
   const diff = soll - ist;
   if (diff === 0) return 0;
   let gebucht = 0;
-  if (diff > 0) {
+  if (ausser === 'wiederbelebt' && diff < 0) {
+    // Die Ausrüstungen fielen mit dem Helden: nur das Maximum sinkt, die HP der Wiederbelebung werden darauf begrenzt.
+    gebucht = -(engine.decreaseMaxHp(hero, -diff, { source: CARD_NAME, sourceOwner: seite }) || 0);
+    hero._heinzHp = ist + gebucht;
+  } else if (diff > 0) {
     gebucht = engine.increaseMaxHp(hero, diff, { source: CARD_NAME, sourceOwner: seite }) || 0;
     hero._heinzHp = ist + gebucht;
   } else {
@@ -277,6 +281,14 @@ module.exports = {
       if (ctx.fromZone !== ZONES.SUPPORT) return;
       hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx.leavingCard?.id);
     },
+    // Wechsel, die er verpasst hat (gefallen, negiert), holt er nach: bei der Wiederbelebung, am Ende der Negation und je Phasenbeginn (leises Abklingen).
+    onHeroRevive: (ctx) => {
+      const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
+      if (ctx.hero !== ctx._engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx]) return;
+      hpAbgleich(ctx._engine, seite, ctx.cardHeroIdx, 'wiederbelebt');
+    },
+    onStatusRemoved: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
+    onPhaseStart: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
   }),
 
   // ── CPU ──

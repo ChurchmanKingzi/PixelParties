@@ -122,9 +122,9 @@ function destsFor(engine, pi, inst) {
 
 /** Engine-direkt: Tausch nur, wenn die Engine BEIDE Versetzungen zulässt. */
 function tauschErlaubt(engine, pi, a, b, still = true) {
-  const q = { source: { name: 'Guard Change', owner: pi }, sourceOwner: pi, still };
-  return !engine.kreaturVersetzenGesperrt(a, engine.physicalSide(b), b.heroIdx, b.zoneSlot, q)
-    && !engine.kreaturVersetzenGesperrt(b, engine.physicalSide(a), a.heroIdx, a.zoneSlot, q);
+  const q = (partner) => ({ source: { name: 'Guard Change', owner: pi }, sourceOwner: pi, still, tauschMit: partner });
+  return !engine.kreaturVersetzenGesperrt(a, engine.physicalSide(b), b.heroIdx, b.zoneSlot, q(b))
+    && !engine.kreaturVersetzenGesperrt(b, engine.physicalSide(a), a.heroIdx, a.zoneSlot, q(a));
 }
 
 /**

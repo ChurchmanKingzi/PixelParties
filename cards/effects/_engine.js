@@ -17175,7 +17175,9 @@ class GameEngine {
       const live = liste.filter(s => !(this.gs.turn > s.turn && this.gs.activePlayer === p));
       if (live.length !== liste.length) { if (live.length) ps._kreaturenSchild = live; else delete ps._kreaturenSchild; }
       for (const s of live.slice()) {
-        const e = (entries || []).find(x => x && !x.cancelled && x.inst && (x.inst.controller ?? x.inst.owner) === p);
+        // Nur ein Treffer, den die Kreatur wirklich nähme und der sich senken lässt.
+        const e = (entries || []).find(x => x && !x.cancelled && !x._immuneCreature && !x.cannotBeReduced && !(x.amount <= 0) && x.inst && (x.inst.controller ?? x.inst.owner) === p
+          && !(x.sourceOwner >= 0 && this.gs.players[x.sourceOwner]?.damageLocked && this.kontrolleurVon(x.inst) !== x.sourceOwner));   // Flame-Avalanche-Sperre: 0 Schaden
         if (!e) break;
         // flat (Punkt vor Strich). W51a (Al): „the next damage … is reduced by 100" (Harpyformer Choir) verringert den Treffer selbst = SENKUNG und kuerzt
         // den Ricochet-Kettenbetrag mit (vorher als `schild` ausgenommen). Reicht der Treffer nicht an `reduce` heran, zaehlt fuer den Kettenbetrag der volle Abzug.
@@ -27539,6 +27541,17 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * „A Hero can only have 1 "Gigantisaur" Creature in its Support Zones at a time": läge `inst` beim Helden (`seite` = Brettseite, `heroIdx`), wäre es dort der zweite?
+   * Gemeinsame Regel fürs Versetzen (`kreaturVersetzenGesperrt`) und Übernehmen (`uebernahmeUnzulaessig`). `tauschMit`: Kreatur, die im selben Zug dort weggeht (Guard Change).
+   */
+  gigantisaurJeHeldBelegt(inst, seite, heroIdx, tauschMit = null) {
+    const g = require('./_gigantisaurs-shared');
+    if (!g.istGigantisaurInst(this, inst)) return false;
+    return this.cardInstances.some(c => c.id !== inst.id && c.id !== tauschMit?.id && c.zone === ZONES.SUPPORT && !c.faceDown
+      && c.heroIdx === heroIdx && this.physicalSide(c) === seite && g.istGigantisaurInst(this, c));
+  }
+
+  /**
    * TOR FÜR EIGENBAU-VERSETZER (Guard Change, Slippery Ice/Skates/Pengu …): darf `inst` (Kreatur in einer Support Zone) auf den Platz
    * (`zielSeite`, `zielHeld`, `zielSlot`) versetzt werden? Dieselben Sperren wie `actionMoveCard` für Support → Support, die diese Karten
    * bisher übersprangen: `immovable`, „cannot be moved to a different Support Zone" (`cannotChangeSupportZone`, Puppets/Bonded Companion,
@@ -27569,6 +27582,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     else if (andereSpalte && this.isSupportZoneLocked(ziel, zielHeld, { source: opts.source, cardName: inst.name, via: 'move', instId: inst.id })) grund = 'support_zones_locked';
     else if (this.kreaturSpellImmun(inst, opts.source, opts)) grund = 'spell_immunity';
     else if (this._versetzenOmniImmun(inst, opts)) grund = 'unaffected';
+    else if (andereSpalte && this.gigantisaurJeHeldBelegt(inst, ziel, zielHeld, opts.tauschMit)) grund = 'gigantisaur_per_hero';   // „A Hero can only have 1 Gigantisaur Creature in its Support Zones"
     if (grund && !opts.still) this.log('move_blocked', { card: inst.name, reason: grund, by: (typeof opts.source === 'string' ? opts.source : opts.source?.name) || null });
     return grund;
   }
@@ -56753,12 +56767,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!inst || neuerKtrl == null) return null;
     if ((inst.controller ?? inst.owner) !== neuerKtrl && this.nurEinerSchonKontrolliert(neuerKtrl, inst.name, inst)) return 'only_control_1';
     if (zielSeite != null && zielHeroIdx != null && zielHeroIdx >= 0) {
-      const { isGigantisaurCreature } = require('./_gigantisaurs-shared');
-      if (isGigantisaurCreature(inst.name, this)) {
-        const belegt = this.cardInstances.some(c => c.id !== inst.id && c.zone === ZONES.SUPPORT && !c.faceDown
-          && this.physicalSide(c) === zielSeite && c.heroIdx === zielHeroIdx && isGigantisaurCreature(c.name, this));
-        if (belegt) return 'gigantisaur_per_hero';
-      }
+      if (this.gigantisaurJeHeldBelegt(inst, zielSeite, zielHeroIdx)) return 'gigantisaur_per_hero';
     }
     return null;
   }
@@ -60958,17 +60967,26 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Server-Handweg; der Engine-Helfer setzte lediglich die Marke und
    * pruefte gar nicht, ob sie schon gesetzt war.
    */
-  kannAbilityAnlegen(playerIdx, heroIdx) {
+  kannAbilityAnlegen(playerIdx, heroIdx, heroOwner = playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return false;
+    if (heroOwner !== playerIdx) {   // übernommener Held: Merker am Helden wie `doPlayAbilityFremd` (die Stempel seines Besitzers stammen aus dessen letztem Zug)
+      const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
+      return !!hero?.name && hero._abilityZug !== this.gs.turn;
+    }
     if (!ps.abilityGivenThisTurn?.[heroIdx]) return true;
     return (ps._bonusAbilityAttachments?.[heroIdx] || 0) > 0;
   }
 
   /** Verbraucht das Anlegen (Standard zuerst, sonst Bonus). @returns {boolean} */
-  verbraucheAbilityAnlegen(playerIdx, heroIdx) {
+  verbraucheAbilityAnlegen(playerIdx, heroIdx, heroOwner = playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return false;
+    if (heroOwner !== playerIdx) {
+      if (!this.kannAbilityAnlegen(playerIdx, heroIdx, heroOwner)) return false;
+      this.gs.players[heroOwner].heroes[heroIdx]._abilityZug = this.gs.turn;
+      return true;
+    }
     if (!ps.abilityGivenThisTurn) ps.abilityGivenThisTurn = [];
     let bonus = false;
     if (!ps.abilityGivenThisTurn[heroIdx]) {
@@ -61030,7 +61048,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts.skipAbilityGivenCheck && !this.kannAbilityAnlegen(playerIdx, heroIdx)) return { success: false };
     // ★ Welle 14 (Al, Q5 aus W13b): Resistance blockt auch EIGENE Effekte auf den Träger — „allerdings z.B. beim Anlegen von Abilities NICHT die normale
     // Ability per turn, sondern nur eine per Effekt angelegte". `skipAbilityGivenCheck` = „additional attachment" = Anlegen PER EFFEKT (Pressed Skill, Training,
-    // Peter Röll, Lesson in the Arts, Super Fan, Waflav); das normale Anlegen (ohne das Flag, Standard-Spielaktion/Ska) fragt nicht. Aufrufer, die die Karte
+    // Peter Röll, Lesson in the Arts, Super Fan, Waflav); das normale Anlegen (ohne das Flag, Standard-Spielaktion) fragt nicht. Aufrufer, die die Karte
     // schon aus Deck/Ablage geholt haben, fragen VORHER selbst (`abilityAnlegenDurchResistanceBlockiert`) und setzen `resistanzGeprueft`.
     if (opts.skipAbilityGivenCheck && !opts.resistanzGeprueft
         && await this.abilityAnlegenDurchResistanceBlockiert(playerIdx, feld, heroIdx, opts.source)) return { success: false, blocked: true };
@@ -62750,25 +62768,17 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * ★ W7a (A07-20, H04-02, Al): Stufen-Stempel eines HELDEN-Eintrags (`hero.levelOverrideCards[name]`) — der EINE Lesezugriff der drei
-   * Stufenrechnungen (`heroMeetsLevelReq`, `effectiveCardLevel`, `getWisdomDiscardCost`). Ein Stempel von „Gigantisaur King Trex"
-   * ist ein laufender Passiv und gilt nur, solange ein Trex der Seite wirksam ist (`stempelWirkt`: nicht gefroren/betäubt/negiert);
-   * sonst zählt der frühere Wert (`prevValue`) bzw. keiner. Stempel des Helden selbst (Skript-Flag `levelOverridesArePassive`: Sol Rym, Fiedel)
+   * Stufenrechnungen (`heroMeetsLevelReq`, `effectiveCardLevel`, `getWisdomDiscardCost`). Stempel des Helden selbst (Skript-Flag `levelOverridesArePassive`: Sol Rym, Fiedel)
    * ruhen, solange der Held stillgelegt ist; alle anderen Einträge (Archibald, Shamanic Curse: Wirk-Zeitfenster) unverändert.
    * @returns {number|null} die gesetzte Stufe oder `null` (kein Eintrag)
    */
   _heroLevelOverride(playerIdx, heroIdx, cardName) {
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
-    let v = hero?.levelOverrideCards?.[cardName];
+    const v = hero?.levelOverrideCards?.[cardName];
     if (v == null) return null;
-    const e = v === 0 ? ps._kingTrexOverrideRegistry?.[heroIdx]?.find(x => x.name === cardName) : null;
-    let vomTrex = false;
-    if (e) {
-      if (loadCardEffect('Gigantisaur King Trex')?.stempelWirkt?.(this, playerIdx)) vomTrex = true;
-      else v = e.prevValue ?? null;
-    }
     // Stempel, die der HELD selbst als laufenden Passiv schreibt (`levelOverridesArePassive`: Sol Rym, Fiedel), ruhen mit ihm.
-    if (v != null && !vomTrex && this.heroScript(hero)?.levelOverridesArePassive && this._isHeroEffectSilenced(playerIdx, heroIdx)) return null;
+    if (this.heroScript(hero)?.levelOverridesArePassive && this._isHeroEffectSilenced(playerIdx, heroIdx)) return null;
     return v;
   }
 
@@ -65836,7 +65846,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ist der Effekt der Kreatur selbst negiert/stumm, auch. Zeigt „0".
       if (inst && e.canBeNegated !== false && loadCardEffect(inst.name)?.negatesOwnDamage
           && this.isCardEffectActive(inst)) {
-        e._immuneCreature = true;
+        e._immuneCreature = true; e._nurNegiert = true;
         this.log('damage_blocked', { target: inst.name, reason: 'self_negated' });
         continue;
       }
@@ -65920,9 +65930,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         // `canBeNegated !== false` ist Als Ruling: NUR Schaden wird
         // abgewehrt, und Schaden, der Negation durchbricht (Idas Zauber
         // und Verwandte), kommt durch und toetet trotzdem.
-        e._immuneCreature = true;
+        e._immuneCreature = true; e._nurNegiert = true;
       } else if (this._guardianSchutzFuer(inst) && e.canBeNegated !== false) {   // W25b (N2-05): Spieler-Marke, nicht Momentaufnahme
-        e._immuneCreature = true;
+        e._immuneCreature = true; e._nurNegiert = true;
       } else if (inst?.counters?._stealImmortal && !e.ignoreUnaffected && !e.durchschlagSchutz) {
         // Temporarily stolen (Deepsea Succubus): cannot take damage while stolen.
         // Spielgestalter-Entscheidung 16.11.2026 (Ida): Idas Zauberschaden ignoriert auch diesen Schutz (`e.ignoreUnaffected`).
@@ -66359,7 +66369,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       entries,
       _skipReactionCheck: true,
     });
-    this._kreaturenSchadenSchilde(entries);   // W7a (A07-29): vergebene Schilde (Harpyformer Choir) hängen am Spieler, nicht an der Karte
     // 23.10. (Black-Thorn Dragon, Ida: „ignore any effects that make a target unaffected by them"): Idas Hook stempelt `canBeNegated = false` erst
     // in der Hook-Runde oben — die Markierung der Immunitäten lief davor. Ein Piercing-Eintrag bei einer Spell-immunen Kreatur wird deshalb neu bewertet.
     // Spielgestalter-Entscheidung 16.11.2026: dasselbe für Idas Stempel `ignoreUnaffected` bei JEDER „unaffected by (opponent's) cards and effects"-Immunität (Golden Wings, Sparkfly Attendant,
@@ -66368,7 +66377,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!e?._immuneCreature || !e.inst) continue;
       if (e.ignoreUnaffected !== true) {
         if (e.canBeNegated !== false) continue;
-        if (!loadCardEffect(e.inst.counters?._effectOverride || e.inst.name)?.unaffectedBySpells) continue;
+        // `_nurNegiert`: der Schutz NEGIERT nur (Guardian, Resilient Monkee, Egg of God) — gegen Schaden, den erst die Hook-Runde unnegierbar macht (Brachion, Test Dummy, Club of Gobbo), hält er nicht.
+        if (!e._nurNegiert && !loadCardEffect(e.inst.counters?._effectOverride || e.inst.name)?.unaffectedBySpells) continue;
       }
       e._immuneCreature = false;
       this._markCreatureDamageImmunity([e]);
@@ -66463,6 +66473,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         e._gateBlocked = true;
       }
     }
+    // W7a (A07-29): vergebene Schilde (Harpyformer Choir) hängen am Spieler, nicht an der Karte. Erst HINTER Immunitäten und Tor: ein Treffer, der ohnehin
+    // keinen Schaden macht, verbraucht den Schild nicht.
+    this._kreaturenSchadenSchilde(entries);
 
     // Flame Avalanche lock: if source player's damageLocked is true,
     // ALL damage to opponent's creatures becomes 0 (ABSOLUTE — overrides everything)

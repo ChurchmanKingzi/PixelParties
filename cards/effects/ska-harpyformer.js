@@ -24,6 +24,19 @@ const { loadCardEffect } = require('./_loader');
 const CARD_NAME    = 'Ska Harpyformer';
 const ABILITY_NAME = 'Performance';
 
+/**
+ * Helden, die `pi` kontrolliert und an die Ska JETZT etwas aus dem Deck anlegen könnte: `[{ physOwner, heroIdx, hero, opts }]`. Per Effekt auch übernommene Helden
+ * (Ruling Welle 14); kein „additional": das eine Anlegen des Helden muss noch frei sein.
+ */
+function anlegeHelden(engine, pi) {
+  const db = engine._getCardDB();
+  const deck = [...new Set(engine.gs.players[pi]?.mainDeck || [])].filter(cn => db[cn] && hasCardType(db[cn], 'Ability'));
+  return engine.heroesControlledBy(pi)
+    .map(h => ({ ...h, opts: h.physOwner !== pi ? { heroOwner: h.physOwner, byEffect: true } : undefined }))
+    .filter(h => h.hero.hp > 0 && engine.kannAbilityAnlegen(pi, h.heroIdx, h.physOwner)
+      && deck.some(cn => engine.canAttachAbilityToHero(pi, cn, h.heroIdx, h.opts)));
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -193,6 +206,7 @@ module.exports = {
       const hero = gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];   // Styx 28.9.: Brettseite
       if (!ps || !hero?.name || hero.hp <= 0) return;
 
+      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       // Offer the 50-damage trade
@@ -228,15 +242,8 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
     if (!(ps?.hand || []).includes(ABILITY_NAME)) return false;
-    // v1356: nur, wenn ein Held sein Anlegen noch frei hat und eine
-    // passende Ability im Deck liegt — sonst waere Performance umsonst weg.
-    const engine = ctx._engine;
-    const pi = ctx.cardOwner;
-    const db = engine._getCardDB();
-    return (ps.heroes || []).some((h, hi) => h?.name && h.hp > 0
-      && engine.heroSideOf(pi, h) === pi   // W25a (N1-11, Al: „nach aktueller Kontrolle"): „a Hero you control" — kein abgegebener Held
-      && engine.kannAbilityAnlegen(pi, hi)
-      && (ps.mainDeck || []).some(cn => db[cn] && hasCardType(db[cn], 'Ability') && engine.canAttachAbilityToHero(pi, cn, hi)));
+    // v1356: nur, wenn ein Held sein Anlegen noch frei hat und eine passende Ability im Deck liegt — sonst waere Performance umsonst weg.
+    return anlegeHelden(ctx._engine, ctx.cardOwner).length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -258,25 +265,11 @@ module.exports = {
 
     // Build list of living heroes that have room for at least one deck ability
     const cardDB = engine._getCardDB();
-    const heroOptions = [];
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name || h.hp <= 0) continue;
-      if (engine.heroSideOf(pi, h) !== pi) continue;   // W25a (N1-11): „a Hero you control" = aktuelle Kontrolle
-      // v1356 (Als Befund): Ska legt NICHT „additionally" an — das Anlegen
-      // kostet das eine Anlegen des Ziel-Helden fuer diesen Zug. Ein Held,
-      // der es schon verbraucht hat (und keinen Bonus-Platz hat), ist kein Ziel.
-      if (!engine.kannAbilityAnlegen(pi, hi)) continue;
-
-      // Check there is at least one attachable ability in deck for this hero
-      const hasDeckAbility = (ps.mainDeck || []).some(cn => {
-        const cd = cardDB[cn];
-        return cd && hasCardType(cd, 'Ability') && engine.canAttachAbilityToHero(pi, cn, hi);
-      });
-      if (!hasDeckAbility) continue;
-
-      heroOptions.push({ id: String(hi), label: h.name, description: `Hero ${hi + 1}`, color: 'var(--accent)' });
-    }
+    const helden = anlegeHelden(engine, pi);
+    const heroOptions = helden.map((h, i) => ({
+      id: String(i), label: h.hero.name, color: 'var(--accent)',
+      description: `Hero ${h.heroIdx + 1}${h.physOwner !== pi ? ' (opponent\'s side)' : ''}`,
+    }));
 
     if (heroOptions.length === 0) {
       // No valid hero/ability combinations — effect fizzles after discard
@@ -285,9 +278,9 @@ module.exports = {
     }
 
     // If only one eligible hero, skip the picker
-    let targetHeroIdx;
+    let ziel;
     if (heroOptions.length === 1) {
-      targetHeroIdx = parseInt(heroOptions[0].id, 10);
+      ziel = helden[0];
     } else {
       const heroPick = await engine.promptGeneric(pi, {
         type: 'optionPicker',
@@ -297,15 +290,16 @@ module.exports = {
         cancellable: false, // Performance already discarded
       });
       if (!heroPick || heroPick.cancelled) return true;
-      targetHeroIdx = parseInt(heroPick.optionId, 10);
+      ziel = helden[parseInt(heroPick.optionId, 10)] || helden[0];
     }
+    const { physOwner: feld, heroIdx: targetHeroIdx } = ziel;
 
     // Build deduplicated gallery of attachable abilities from deck for the chosen hero
     const countMap = {};
     for (const cn of (ps.mainDeck || [])) {
       const cd = cardDB[cn];
       if (!cd || !hasCardType(cd, 'Ability')) continue;
-      if (!engine.canAttachAbilityToHero(pi, cn, targetHeroIdx)) continue;
+      if (!engine.canAttachAbilityToHero(pi, cn, targetHeroIdx, ziel.opts)) continue;
       countMap[cn] = (countMap[cn] || 0) + 1;
     }
     const galleryCards = Object.entries(countMap)
@@ -314,7 +308,7 @@ module.exports = {
 
     if (galleryCards.length === 0) return true;
 
-    const heroName = ps.heroes[targetHeroIdx]?.name || 'Hero';
+    const heroName = ziel.hero.name || 'Hero';
     const abilityPick = await engine.promptGeneric(pi, {
       type: 'cardGallery',
         searchToHand: true,   // v1119: Suche AUF DIE HAND
@@ -332,20 +326,27 @@ module.exports = {
     // Das Anlegen verbraucht wie bisher das Anlegen des Helden (v1356, kein „additional"); eine Such-/Hand-Sperre betrifft die Karte nie (W5b-B11).
     const deckIdx = ps.mainDeck.indexOf(chosenAbility);
     if (deckIdx < 0) return true;
-    const ort = await engine.abilityOrtWaehlen(pi, pi, targetHeroIdx, chosenAbility);
+    // Resistance fängt ein Anlegen PER EFFEKT ab (Ruling Welle 14) — vor jeder Kartenbewegung, die Ability bleibt im Deck.
+    if (await engine.abilityAnlegenDurchResistanceBlockiert(pi, feld, targetHeroIdx, CARD_NAME)) {
+      engine.log('ska_attach_blocked', { player: ps.username, card: chosenAbility, hero: heroName });
+      engine.sync();
+      return true;
+    }
+    const ort = await engine.abilityOrtWaehlen(pi, feld, targetHeroIdx, chosenAbility);
     if (!ort) {
       engine.log('ska_attach_failed', { player: ps.username, card: chosenAbility });
       engine.sync();
       return true;
     }
-    await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, pi, targetHeroIdx, ort);   // Flug Deck → Ability Zone, gebucht mit der Landung
+    await engine.abilityFlugVonStapel(pi, 'deck', chosenAbility, feld, targetHeroIdx, ort);   // Flug Deck → Ability Zone, gebucht mit der Landung
     if (!(await engine.takeFromPile(ps, 'deck', deckIdx, { source: CARD_NAME }))) { engine.sync(); return true; }   // Stapel-Schicht (Knight-[B]-Sperre …)
-    engine.verbraucheAbilityAnlegen(pi, targetHeroIdx);   // v1356: KEIN „additional" — verbraucht das Anlegen des Helden
-    const inst = engine.abilityOrtBelegen(pi, targetHeroIdx, chosenAbility, ort);
+    engine.verbraucheAbilityAnlegen(pi, targetHeroIdx, feld);   // v1356: KEIN „additional" — verbraucht das Anlegen des Helden
+    const inst = engine.abilityOrtBelegen(feld, targetHeroIdx, chosenAbility, ort);
+    if (feld !== pi) inst.originalOwner = pi;   // liegt beim übernommenen Helden, gehört weiter dem Anlegenden
     engine._broadcastEvent('deck_search_add', { cardName: chosenAbility, playerIdx: pi });
     await engine.abilityOrtHooks(inst, ort, { _skipReactionCheck: true });
     engine._broadcastEvent('ability_activated', {
-      owner: pi, heroIdx: targetHeroIdx, zoneIdx: ort.slot, zoneKind: ort.art, abilityName: chosenAbility,
+      owner: feld, heroIdx: targetHeroIdx, zoneIdx: ort.slot, zoneKind: ort.art, abilityName: chosenAbility,
     });
     engine.log('ability_attached', { player: ps.username, card: chosenAbility, hero: heroName });
     engine.log('ska_attach', { player: ps.username, ability: chosenAbility, hero: heroName });
