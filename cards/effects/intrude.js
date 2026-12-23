@@ -15,7 +15,7 @@
 //    - Cancel (do nothing)
 // ═══════════════════════════════════════════
 
-const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { attachmentHostsFor, attachToHero, nutzerHatPlatz } = require('./_attachment-shared');
 const { ziehenGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Intrude';
 
@@ -76,6 +76,9 @@ module.exports = {
   // also alle FREIEN Zonen eines eigenen lebenden Helden; welcher davon
   // der Wirker ist, entscheidet der Server beim Spielen.
   attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
+
+  /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
+  canPlayWithHero: nutzerHatPlatz(CARD_NAME),
 
   hooks: {
     // ── Placement: auto-attach to caster's first free Support Zone ──
@@ -161,7 +164,7 @@ module.exports = {
       const result = await engine.promptGeneric(intrudeOwner, {
         type: 'confirm',
         title: 'Intrude',
-        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from their ${deckLabel}.\n${nurZiehen ? 'Draw the same number?' : 'Negate the draw or copy it?'}`,
+        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from ${ctx.deckOwner === intrudeOwner ? 'your' : 'their'} ${deckLabel}.\n${nurZiehen ? 'Draw the same number?' : 'Negate the draw or copy it?'}`,
         confirmLabel: nurZiehen ? `📥 Draw ${drawCount} as well` : `🚫 Negate Draw`,
         // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „… OR draw the same number of cards" — kann der Intrude-Besitzer gerade gar nicht ziehen
         // (Hand-/Zieh-Sperre, z. B. MOE Shield; Tuscan Artist bei genau 2/3), fehlt der Knopf; „Negate" und „Cancel" (die Reaktion ist ein „you may") bleiben.

@@ -79,7 +79,8 @@ module.exports = {
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         targets.push({
           kind: 'creature', heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-          id: `equip-${oi}-${inst.heroIdx}-${inst.zoneSlot}`,
+          physOwner: engine.physicalSide(inst),   // geborgte Creature steht auf meiner Seite
+          id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
           cardName: inst.name, instId: inst.id,
         });
       }
@@ -108,26 +109,27 @@ module.exports = {
 
       // Opp counter-window: each spare costs 1 hand card. Iterate
       // discard → spare-pick until opp opts out (cancel) or runs out
-      // of either hand cards or targets to spare. Cap at
-      // `min(opp.hand.length, targets.length)` so neither side runs
-      // dry mid-loop.
+      // of hand cards. „ANY number of cards": sind alle Ziele verschont,
+      // darf er weiter abwerfen (Abwurf-Auslöser) — ohne Zielwahl.
       const sparedIds = new Set();
       let discardsPaid = 0;
       // Die gerade aufgelöste Karte selbst ist keine Handkarte mehr (Magic Mirror: der Gegner bekommt seine eigene Laser Volley zurück).
       const abwerfbar = () => { const aufl = require('./_hand-resolve').getResolvingHandIndex(ops); return (ops.hand || []).map((_, i) => i).filter(i => i !== aufl); };
-      const maxIter = Math.min(abwerfbar().length, targets.length);
+      const maxIter = abwerfbar().length;
       const borisGegner = engine.borisStapel(oi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c: Boris des Gegners, einmal für den ganzen Schonen-Stapel
 
       await engine.withDiscardBatch(oi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
       for (let iter = 0; iter < maxIter; iter++) {
         const remaining = targets.filter(t => !sparedIds.has(t.id));
-        if (remaining.length === 0) break;
+        if (remaining.length === 0 && engine.isCpuPlayer(oi)) break;   // die CPU wirft nichts ohne Gegenwert ab
         if (abwerfbar().length === 0) break;
 
         const dRes = await engine.promptGeneric(oi, {
           type: 'forceDiscardCancellable',
           title: CARD_NAME,
-          description: `Discard a card to spare 1 of your targets from ${VOLLEY_DAMAGE} damage. (${discardsPaid} discarded so far) — Cancel to stop.`,
+          description: remaining.length
+            ? `Discard a card to spare 1 of your targets from ${VOLLEY_DAMAGE} damage. (${discardsPaid} discarded so far) — Cancel to stop.`
+            : `All your targets are spared. You may discard more cards. (${discardsPaid} discarded so far)`,
           instruction: 'Click a card in your hand to discard it.',
           eligibleIndices: abwerfbar(),
           cancellable: true,
@@ -143,6 +145,7 @@ module.exports = {
         });
         if (!ok) break;
         discardsPaid++;
+        if (remaining.length === 0) continue;
 
         // Spare-target picker — non-cancellable; the discard already
         // committed.
@@ -239,7 +242,7 @@ module.exports = {
           .filter(t => !sparedIds.has(t.id))
           .map(t => t.kind === 'hero'
             ? { type: 'hero', owner: t.physOwner, heroIdx: t.heroIdx, cardName: t.cardName }
-            : { type: 'creature', owner: oi, heroIdx: t.heroIdx, slotIdx: t.slotIdx, cardName: t.cardName });
+            : { type: 'creature', owner: t.physOwner, heroIdx: t.heroIdx, slotIdx: t.slotIdx, cardName: t.cardName });
         const _negR = idaEinzel ? null : await engine.preDamageMultiTargetWindow(source, allUnspared);
         // Full-negate reaction (Storm Ring / Invisibility Cloak): bail
         // before any damage so the whole Spell is negated.

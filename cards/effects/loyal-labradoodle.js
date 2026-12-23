@@ -55,6 +55,7 @@ module.exports = {
         // Only reduce damage to OUR Creatures.
         const targetController = e.inst.controller ?? e.inst.owner;
         if (targetController !== ownerIdx) continue;
+        if (engine.kreaturGegnerEffektImmun(e.inst, ctx.card, { sourceOwner: ownerIdx })) continue;   // „unaffected by your other cards and effects" (Blackport Soldier #55)
         // Non-stacking: another Labradoodle (also our own) already
         // applied this turn. Bail without doubling.
         if (e._labradoodleReduced) continue;

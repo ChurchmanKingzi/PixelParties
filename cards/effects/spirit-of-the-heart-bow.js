@@ -42,23 +42,19 @@ function hatBogen(engine, pi, heroIdx) {
 }
 
 /**
- * Erste freie Support Zone des Wirtshelden dieses Spirits. Styx 28.9.:
+ * Support Zone des Wirtshelden dieses Spirits für `ziel` (-1 = kein Platz). Styx 28.9.:
  * der Wirt steht auf der BRETTSEITE (seitenfremd beschworen: B).
  */
-function freieZoneAmWirt(engine, inst, name = null) {
+function freieZoneAmWirt(engine, inst, ziel) {
   const seite = engine.physicalSide(inst);
-  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit `name` (der geholten Kreatur)
-  // zaehlt auch die Zone einer GLEICHNAMIGEN Creature (Alice-Teilung des Kontrolleurs), und sie kommt zuerst — `engine.ersteBeschwoerZone`.
-  if (name) {
-    const z = engine.ersteBeschwoerZone(inst.controller ?? inst.owner, name, { seite, heroIdx: inst.heroIdx, namedHeroesOnly: true });
-    return z ? z.slotIdx : -1;
-  }
-  const slots = engine.gs.players[seite]?.supportZones?.[inst.heroIdx] || [];
-  const anzahl = Math.max(3, slots.length);
-  for (let si = 0; si < anzahl; si++) {
-    if (!slots[si] || slots[si].length === 0) return si;
-  }
-  return -1;
+  const ktrl = inst.controller ?? inst.owner;
+  // Dieselben Tore wie `actionTransferCreature`: Mehrzonen-Kreatur (Land Sharks) braucht ALLE ihre Zonen, „you can only control 1", Gigantisaur je Hero —
+  // sonst wäre die Beute wählbar und es geschähe nichts.
+  if (engine.mehrzonenPlatzFehlt(ziel, ktrl, seite, inst.heroIdx) || engine.uebernahmeUnzulaessig(ziel, ktrl, seite, inst.heroIdx)) return -1;
+  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): auch die Zone einer
+  // GLEICHNAMIGEN Creature zaehlt (Alice-Teilung des Kontrolleurs), und sie kommt zuerst — `engine.ersteBeschwoerZone`.
+  const z = engine.ersteBeschwoerZone(ktrl, ziel.name, { seite, heroIdx: inst.heroIdx, namedHeroesOnly: true });
+  return z ? z.slotIdx : -1;
 }
 
 /** Alle Creatures, die der Gegner kontrolliert und die man holen kann. */
@@ -88,7 +84,7 @@ function beute(engine, pi, geist = null) {
 
 /** Infighting (`infighting.js`): darf `k` (andere Creature des Kontrolleurs) gewaehlt werden — nicht schon im Wirtshelden, und eine freie Zone fuer sie ist da. */
 function infightingZiel(engine, geist, k) {
-  return !imWirtsheld(engine, geist, k) && freieZoneAmWirt(engine, geist, k.name) >= 0;
+  return !imWirtsheld(engine, geist, k) && freieZoneAmWirt(engine, geist, k) >= 0;
 }
 
 module.exports = {
@@ -119,14 +115,14 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
-    return beute(engine, ctx.cardOwner, ctx._infighting ? ctx.card : null).some(t => freieZoneAmWirt(engine, ctx.card, t.name) >= 0);   // kein Platz → nicht aktivierbar (W63a: frei oder — Alice — geteilt, je Beute)
+    return beute(engine, ctx.cardOwner, ctx._infighting ? ctx.card : null).some(t => freieZoneAmWirt(engine, ctx.card, t) >= 0);   // kein Platz → nicht aktivierbar (W63a: frei oder — Alice — geteilt, je Beute)
   },
 
   /** ② Stufe 1: nur waehlen. */
   async prepareCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const kandidaten = beute(engine, pi, ctx._infighting ? ctx.card : null).filter(t => freieZoneAmWirt(engine, ctx.card, t.name) >= 0);   // W63a: nur Beute mit Platz (frei oder geteilt)
+    const kandidaten = beute(engine, pi, ctx._infighting ? ctx.card : null).filter(t => freieZoneAmWirt(engine, ctx.card, t) >= 0);   // W63a: nur Beute mit Platz (frei oder geteilt)
     if (kandidaten.length === 0) return null;
 
     const ziele = kandidaten.map(inst => ({
@@ -169,7 +165,7 @@ module.exports = {
     if (!ziel || ziel.zone !== 'support') return false;
     if (!ctx._infighting && (ziel.controller ?? ziel.owner) === pi) return false;   // schon meins (Infighting: gerade die eigene Creature wird bewegt)
 
-    const slot = freieZoneAmWirt(engine, spirit, ziel.name);   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
+    const slot = freieZoneAmWirt(engine, spirit, ziel);   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
     if (slot < 0) return false;
 
     // Herzpfeil vom Spirit zum Ziel. Das Emoji 💘 zeigt von Haus aus

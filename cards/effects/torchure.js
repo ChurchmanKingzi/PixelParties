@@ -26,6 +26,17 @@
 
 const POISON_STACKS = 4;
 
+/**
+ * Kann dieser Hero die Kosten tragen („Inflict 4 Stacks of Poison … to play this card")? Lebend, nicht vergiftet, und das Gift muss landen: giftimmun, Stoneskin, Resistance … scheiden aus
+ * (wie Sickly Cheese). Ausnahme W31a: beim temporär übernommenen Hero verpufft es nur (`ohneCharme`; die Abprall-Probe fragt darum ohne `sourceOwner`). Eine Prüfung für Spielbarkeit und Wahl.
+ */
+function kannVergiftetWerden(engine, pi, seite, heroIdx) {
+  const h = engine.gs.players[seite]?.heroes?.[heroIdx];
+  if (!h?.name || h.hp <= 0 || h.statuses?.poisoned) return false;
+  if (engine.heroBlocksStatusNow(seite, heroIdx, 'poisoned', { appliedBy: pi, ohneCharme: true, festesZiel: true })) return false;
+  return !engine.heldWirkungWuerdeAbprallen(seite, heroIdx, { source: 'Torchure' });
+}
+
 module.exports = {
   inherentAction: true,   // v1444: Zusatz-Action, verbraucht die Action nicht
   requiresTarget: true,
@@ -38,7 +49,7 @@ module.exports = {
     if (engine) {
       // W31a (Al, 22.10.2026: „temporäre Heroes sind mögliche Ziele, auch wenn der Schaden verpufft"): ein temporär übernommener (Charme-)Gegnerheld IST ein gültiges
       // Kostenziel — das Gift verpufft dort (Charme-Schutz), die Kosten sind bezahlt (W28a hatte ihn ausgeschlossen).
-      return engine.heroesControlledBy(pi).some(({ hero: h }) => h?.name && h.hp > 0 && !h.statuses?.poisoned);
+      return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => kannVergiftetWerden(engine, pi, physOwner, heroIdx));
     }
     const ps = gs.players[pi];
     return (ps.heroes || []).some(h => h?.name && h.hp > 0 && !h.statuses?.poisoned);
@@ -70,11 +81,7 @@ module.exports = {
         confirmLabel: '\u2620\uFE0F Torchure!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        condition: (t) => {
-          const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
-          // W31a: kein Ausschluss mehr fuer einen temporaer uebernommenen (Charme-)Gegnerheld — gueltiges Ziel, das Gift verpufft dort (Kosten bezahlt).
-          return h && !h.statuses?.poisoned;
-        },
+        condition: (t) => kannVergiftetWerden(engine, pi, t.owner, t.heroIdx),
       });
 
       if (!target) {

@@ -156,7 +156,9 @@ module.exports = {
       // von Kohta nicht wiederholen. Vorher kam die Rueckfrage, die
       // Zusage lief ins Leere und der Spieler sah nichts passieren
       // (Als Befund 5.9.).
-      if (inst.counters?._effectLockedTurn === gs.turn) return;
+      // Dieselbe Prüfung, die auch die Wiederholung selbst macht: Sperre, eigenes hartes Limit
+      // (Greatmaw Shark), kein Ziel mehr (Skeleton Reaper).
+      if (!engine.kreaturWiederholungMoeglich(inst, { borrowed: true })) return;
 
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm',

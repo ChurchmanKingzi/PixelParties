@@ -129,6 +129,7 @@ module.exports = {
         if ((e.inst.controller ?? e.inst.owner) !== pi) continue;
         if (!e.isStatusDamage) continue;
         if (e.originalLevel !== 0) continue;
+        if (engine.kreaturGegnerEffektImmun(e.inst, ctx.card, { sourceOwner: pi })) continue;   // „unaffected by your other cards and effects" (Blackport Soldier #55)
         e.cancelled = true;
         engine.log('diamond_status_immune', { creature: e.inst.name, type: e.type, hero: hero.name });
       }

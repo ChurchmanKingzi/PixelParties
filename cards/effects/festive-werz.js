@@ -41,6 +41,8 @@ const CARD_NAME = 'Festive Werz';
 const GOLD_PRO_KARTE = 5;
 const MAX_KARTEN = 4;
 
+const { ziehenGesperrt } = require('./_pfad-shared');
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -76,7 +78,10 @@ module.exports = {
         Math.floor(gold / GOLD_PRO_KARTE),
         deck,
       );
-      if (maxStufen <= 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      // Keine Zahlung für einen Zug, der ganz ausfiele: Hand-/Zieh-Sperre (alle Stufen), Tuscan Artist (genau 2 oder 3 Karten).
+      const stufen = [];
+      for (let k = 1; k <= maxStufen; k++) if (!ziehenGesperrt(engine, pi, k)) stufen.push(k);
+      if (stufen.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       // Nur die sinnvollen Stufen anbieten (siehe Kopf, Punkt ②).
       //
@@ -91,7 +96,7 @@ module.exports = {
       //     Mit der Null am Ende haette die CPU ohne Profil IMMER nichts
       //     gezahlt.
       const optionen = [{ id: '0', label: 'Pay 0 Gold  —  draw nothing' }];
-      for (let k = 1; k <= maxStufen; k++) {
+      for (const k of stufen) {
         const kosten = k * GOLD_PRO_KARTE;
         optionen.push({
           id: String(kosten),
@@ -107,12 +112,14 @@ module.exports = {
       // Antwortform.
       const wahl = await engine.promptGeneric(pi, {
         type: 'optionPicker',
-        renderAs: 'slider',
-        sliderMin: 0,
-        sliderMax: maxStufen * GOLD_PRO_KARTE,     // = min(Budget, 20)
-        sliderStep: GOLD_PRO_KARTE,                // nur Fuenferschritte
-        sliderDefault: 0,
-        sliderUnit: ' Gold',
+        ...(stufen.length === maxStufen ? {          // mit Lücken (Tuscan Artist): Knöpfe, der Regler kennt nur gleichmäßige Schritte
+          renderAs: 'slider',
+          sliderMin: 0,
+          sliderMax: maxStufen * GOLD_PRO_KARTE,     // = min(Budget, 20)
+          sliderStep: GOLD_PRO_KARTE,                // nur Fuenferschritte
+          sliderDefault: 0,
+          sliderUnit: ' Gold',
+        } : {}),
         title: CARD_NAME,
         showCard: CARD_NAME,
         description: `Pay ${ops.username} Gold to draw 1 card per ${GOLD_PRO_KARTE} Gold (max ${MAX_KARTEN}).`,
@@ -126,8 +133,8 @@ module.exports = {
       const kosten = Number(wahl?.optionId ?? wahl?.id ?? 0);
       if (!(kosten > 0)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       // N3-17 (W24): Antwort des Clients nachpruefen (Haertung, wie W7b/W20 fuer Zielwahlen): nur die angebotenen Stufen — ganzzahliges Vielfaches
-      // von 5 bis `maxStufen` × 5 (also höchstens `MAX_KARTEN` Karten); alles andere gilt wie „nichts bezahlt".
-      if (!Number.isInteger(kosten) || kosten % GOLD_PRO_KARTE !== 0 || kosten > maxStufen * GOLD_PRO_KARTE) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
+      // von 5 aus `stufen` (also höchstens `MAX_KARTEN` Karten); alles andere gilt wie „nichts bezahlt".
+      if (!stufen.includes(kosten / GOLD_PRO_KARTE)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
 
       // Nach der Abfrage neu pruefen — waehrend des Ueberlegens kann
       // ein Effekt das Gold oder das Deck veraendert haben.

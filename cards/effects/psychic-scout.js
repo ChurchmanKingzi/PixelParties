@@ -216,6 +216,7 @@ module.exports = {
         if (e.cannotBeReduced) continue;
         const entryOwner = e.inst?.controller ?? e.inst?.owner;   // „your level 0 Creatures" (Kontrolle)
         if (entryOwner !== pi) continue;
+        if (ctx._engine.kreaturGegnerEffektImmun(e.inst, ctx.card, { sourceOwner: pi })) continue;   // „unaffected by your other cards and effects" (Blackport Soldier #55)
         // „your level 0 Creatures" = AKTUELLES Level (nur Diamond sagt „original level"); ohne Level (Artifact Creatures, Tokens) nicht Level 0.
         if (!hasNumericCreatureLevel(engine.getEffectiveCardData(e.inst) || engine._getCardDB()[e.inst.name]) || engine.kreaturLevelJetzt(e.inst) !== 0) continue;
         e.modifyAmount(-DAMAGE_REDUCTION);   // flat (Punkt vor Strich), UNGEKÜRZT: die Projektion klemmt am Ende bei 0 — ein Pfeil-Bonus (kommt nach der Hook-Runde) darf die Senkung nicht umgehen (Al 28.10.)
