@@ -70,7 +70,7 @@ const CSS = `.phase-debuffs,.phase-debuffs *,.phase-column,.hand-actions,.game-h
 .game-board,.board-center,.game-layout,.screen-full,body{background:#000!important}
 *{cursor:none!important}
 body::after,body::before,.screen-full::after,.screen-full::before,.game-layout::after,.game-layout::before,.crt-line{display:none!important}
-.board-area-line{display:none!important}
+.board-area-line,.hero-idle-schatten{display:none!important}
 .game-hand-opp,.game-hand-opp *,.film-weg,.film-weg *{visibility:hidden!important}
 .film-gegnerhand .game-hand-opp,.film-gegnerhand .game-hand-opp .game-hand-cards,.film-gegnerhand .game-hand-opp .game-hand-cards *{visibility:visible!important}
 .board-mid-row,.board-mid-row::before,.board-mid-row::after{background:none!important;border:none!important;box-shadow:none!important}`;
