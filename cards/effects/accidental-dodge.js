@@ -37,12 +37,13 @@ function quellStufe(engine, sourceCard, damageType) {
 }
 
 /**
- * Darf der getroffene Held `hi` (Brettseite `seite`, Standard = `pi`) Accidental Dodge gegen diese Stufe wirken? (Stufe der Quelle ≤ Luck-Stufe, Held kann die Karte wirken.)
+ * Darf der getroffene Held `hi` (Brettseite `seite`) Accidental Dodge gegen diese Stufe wirken? (Stufe der Quelle ≤ Luck-Stufe, Held kann die Karte wirken.)
  * W20c (Al 20.10.): „a Hero you control" — auch ein von `pi` übernommener Held der Gegenspalte (`seite` ≠ `pi`); Stufe aus SEINEN Ability Zones.
  */
-function heldPasst(engine, pi, hi, stufe, seite = pi) {
+function heldPasst(engine, pi, hi, stufe, seite, sourceCard) {
   const hero = engine.gs.players[seite]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return false;
+  if (engine.hasEffectImmunity(seite, hi, sourceCard)) return false;   // schon gegen diese Quelle geschützt (erste Kopie, Escape …): er würde nicht mehr getroffen
   const darf = seite === pi
     ? engine._canHeroActivateSurprise(pi, hi, CARD_NAME, { spellInHand: true })
     : engine._canHeroActivateSurprise(seite, hi, CARD_NAME, { spellInHand: true, reaktor: pi });
@@ -61,7 +62,7 @@ module.exports = {
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
     const stufe = quellStufe(engine, sourceCard, opts?.damageType);
     if (stufe == null) return false;
-    return (targetedHeroes || []).some(t => t.type === 'hero' && engine.zielSeite(t) === pi && heldPasst(engine, pi, t.heroIdx, stufe, t.owner));
+    return (targetedHeroes || []).some(t => t.type === 'hero' && engine.zielSeite(t) === pi && heldPasst(engine, pi, t.heroIdx, stufe, t.owner, sourceCard));
   },
 
   /** Wirker: nur ein GETROFFENER eigener Held, dessen Luck-Stufe die der Quelle erreicht oder übertrifft. */
@@ -70,7 +71,7 @@ module.exports = {
     const stufe = quellStufe(engine, info.sourceCard, info.damageType);
     if (stufe == null) return false;
     const getroffen = (info.targetedHeroes || []).some(t => t.owner === seite && t.type === 'hero' && t.heroIdx === heroIdx && engine.zielSeite(t) === pi);
-    return getroffen && heldPasst(engine, pi, heroIdx, stufe, seite);
+    return getroffen && heldPasst(engine, pi, heroIdx, stufe, seite, info.sourceCard);
   },
 
   async postTargetResolve(engine, pi, targetedHeroes, sourceCard, opts) {

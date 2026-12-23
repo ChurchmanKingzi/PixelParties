@@ -120,21 +120,15 @@ function passendeZauber(engine, pi) {
 
 /** Helden, die den Zauber ausfuehren koennen (`zauber`: nur Helden, die genau diesen Spell jetzt wirken duerfen). */
 function faehigeHelden(engine, pi, zauber = null) {
-  const ps = engine.gs.players[pi];
   const out = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
+  // Kontrolle statt Seite (Styx 28.9.): „a Hero you control" — auch ein übernommener der Gegenspalte (`owner` = Brettseite, der Guss bekommt sie als `heroOwner`), ein abgegebener eigener nicht.
+  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    // Kontrolle statt Seite (Styx 28.9.) — ein abgegebener Held ist nicht
-    // „a Hero you control". (Uebernommene Helden der Gegenspalte kann der
-    // Sofort-Zauberweg nicht als Wirker fuehren — er zaubert aus der
-    // eigenen Spalte.)
-    if (engine.heroSideOf(pi, hero) !== pi) continue;
     const s = hero.statuses || {};
     if (s.frozen || s.stunned || s.webbed || s.negated) continue;
     if (hero._actionLockedTurn === engine.gs.turn) continue;
-    if (zauber && !engine.kannSofortWirken(pi, hi, zauber, pi, { alsZusatzaktion: true })) continue;
-    out.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: hero.name });
+    if (zauber && !engine.kannSofortWirken(pi, hi, zauber, physOwner, { alsZusatzaktion: true })) continue;
+    out.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
   }
   return out;
 }
@@ -278,6 +272,7 @@ module.exports = {
         cast = await engine._castSpellImmediately(pi, held.heroIdx, zauber, {
           fromZone: 'hand', pool: ps.hand, poolIndex: handIdx, by: CARD_NAME,
           alsZusatzaktion: true,   // v1352
+          ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
         });
       } finally {
         delete engine._promptCancelLabel;

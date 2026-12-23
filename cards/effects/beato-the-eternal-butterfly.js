@@ -100,7 +100,9 @@ module.exports = {
 
     if (!result || !result.selectedCards || result.selectedCards.length === 0) return;
 
-    const chosen = result.selectedCards;
+    // „different": jeder Name höchstens einmal und nur Angebotenes — die Antwort kommt vom Client.
+    const chosen = [...new Set(result.selectedCards)].filter(n => seen.has(n)).slice(0, maxPicks);
+    if (chosen.length === 0) return;
 
     // Move chosen cards from deck to hand. Route each through the
     // canonical helper so ON_CARD_ADDED_TO_HAND fires per add (Cosmic
