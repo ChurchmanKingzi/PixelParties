@@ -13607,7 +13607,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
       isActionPhase,
       istZusatzaktion: !!consumedAdditionalHeroInst,
       zusatzInst: consumedAdditionalHeroInst || null,
-      hauptSlotVerbraucht: mainSlotConsumedHere,
+      hauptSlotVerbraucht: isActionCost && isActionPhase,   // auch als zweite Aktion (Bonus-Platz, Geber): weiter wie beim Ability-Weg; `advanceToPhase` hält die Phase, solange noch eine offen ist
       onCancel: refundActionCost,
     });
   } catch (err) {
@@ -14128,11 +14128,11 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
         await room.engine._disambiguateStackedTargets(pi, validTargets, selectedIds, _ptConfig || (typeof script.targetingConfig === 'object' ? script.targetingConfig : null));   // ausgewertet (Book of Doom: maxTotal aus dem Gold), nicht die Funktion
         // Als Ruling (Al 26.10., Winged Skeleton): auch die GEWÄHLTEN KREATUREN eines Ziel-Tranks/-Artefakts öffnen das Wahl-Fenster der Kreaturen-Reaktionen (negiert: die Karte ist gespielt, wirkt aber nicht).
         const _kreaturWahl = await room.engine.kreaturenWahlFenster(pi, selectedIds, validTargets, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' });
-        if (_kreaturWahl?.effectNegated) return {};
+        if (_kreaturWahl?.effectNegated) { await room.engine._noteFizzledPlay(pi, potionName, -1, cardType); return {}; }   // gespielt: „1 pro Zug"-Limits sind verbraucht
         // ★ Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — geschuetzte Ziele sind waehlbar und verpuffen: sie fallen aus der Auswahl; bleibt nichts uebrig, wirkt die Karte nicht (gespielt, bezahlt).
         const _ftAuswahl = room.engine._ersterZugZielAbziehen(pi, validTargets, selectedIds, _ptConfig || {});
         if (_ftAuswahl.abgezogen) {
-          if (_ftAuswahl.ids.length === 0) return {};
+          if (_ftAuswahl.ids.length === 0) { await room.engine._noteFizzledPlay(pi, potionName, -1, cardType); return {}; }
           selectedIds = _ftAuswahl.ids;
         }
         return await room.engine.alsEinEffekt(() => script.resolve(room.engine, pi, selectedIds, validTargets, room.engine._takePaidArtifactCost(potionName, pi)));

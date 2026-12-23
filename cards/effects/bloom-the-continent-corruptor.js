@@ -32,7 +32,7 @@
 // ═══════════════════════════════════════════
 
 const {
-  BLOOM, countParaseedsOnHero, heroHasParaseed,
+  BLOOM, countParaseedsOnHero, paraseedsOnHero, paraseedWirkt,
   aufstiegsStempel: stempelKey,   // Stempel, den der KO-Hook setzt und die Bedingung liest
 } = require('./_paraseed-shared');
 
@@ -114,7 +114,7 @@ module.exports = {
       // „defeated by the Poison of a 'Paraseed'\" — Giftschaden UND
       // eine Paraseed in seinen Zonen.
       if (ctx.type !== 'poison') return;
-      if (!heroHasParaseed(engine, owner, heroIdx)) return;
+      if (!paraseedsOnHero(engine, owner, heroIdx).some(i => paraseedWirkt(engine, i))) return;   // eine negierte Paraseed vergiftet nicht: fremdes Gift zählt nicht
 
       const q = gs.players[pi] ? engine._rxQuelleFuer(gs.players[pi], CARD_NAME) : null;   // Hand oder Crestinas Vorrat
       if (!q) return;

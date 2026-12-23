@@ -207,10 +207,11 @@ module.exports = {
       if (!inst || inst.zone !== 'support') return { cancelled: true };
       const beforeHp = getCreatureHp(engine, inst);
       const stand = engine.koStand(inst);
-      await engine.actionDealCreatureDamage(
+      const voll = {};
+      const treffer = await engine.actionDealCreatureDamage(
         { name: CARD_NAME, owner: pi },
         inst, damage, 'other',
-        { sourceOwner: pi, canBeNegated: true },
+        { sourceOwner: pi, canBeNegated: true, vollOut: voll },
       );
       // `actionDealCreatureDamage` doesn't return — derive dealt
       // from the HP delta (or full beforeHp if the instance is no
@@ -219,6 +220,8 @@ module.exports = {
       if (stillThere) {
         const afterHp = getCreatureHp(engine, stillThere);
         dealt = Math.max(0, beforeHp - afterHp);
+        // Statt zu sterben (oder gleich danach) geheilt, z. B. Great Immortal Hydra: es zählt der zugefügte Schaden, nicht der HP-Unterschied (wie beim Helden).
+        if (afterHp >= beforeHp && voll.wert > 0 && !treffer?.cancelled) dealt = treffer?.dealt || 0;
         defeated = afterHp <= 0 || engine.besiegtSeit(inst, stand);
       } else {
         dealt = beforeHp;

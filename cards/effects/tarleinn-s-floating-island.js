@@ -86,7 +86,7 @@ module.exports = {
       if (ctx.card.counters?.[HOPT_KEY] === turn) return;
 
       const target = ctx.target;
-      const targetOwner = ctx.targetOwner;
+      const targetOwner = ctx.target && ctx.target.counters === undefined ? engine.heroSideOf(ctx.targetOwner, ctx.target) : ctx.targetOwner;   // Held: „a target a player CONTROLS"
       const healed = ctx.healedAmount || 0;
       if (!target || targetOwner == null || targetOwner < 0) return;
       if (healed <= 0) return;

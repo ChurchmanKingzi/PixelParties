@@ -134,7 +134,7 @@ module.exports = {
         }
         await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: kontrolleur });
         await engine.actionReviveHero(e.seite, e.idx, e.hp, {
-          source: CARD_NAME, animationType: 'rick_dug_out', animDuration: DIG_MS, lebenNachMs: DIG_UP_MS, animDelay: DIG_MS,
+          source: CARD_NAME, ueberMaxHp: true, animationType: 'rick_dug_out', animDuration: DIG_MS, lebenNachMs: DIG_UP_MS, animDelay: DIG_MS,
         });
         delete held._rickGrab;   // engine-direkt-ok: reine Anzeige-Marke (das Loch ist zu)
         rick._rickRevive = rick._rickRevive.filter(x => x !== e);                // engine-direkt-ok: Vormerkung abgearbeitet — erst NACH der Wiederkehr (bis dahin gilt das Loch)

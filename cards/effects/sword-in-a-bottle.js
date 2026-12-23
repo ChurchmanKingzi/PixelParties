@@ -287,12 +287,12 @@ module.exports = {
     if (seiteVon(held.owner, angreiferHeld) !== pi) return;
     if (!engine.heroKannAngreifen(held.owner, held.heroIdx, pi, { blindedName: CARD_NAME })) return { aborted: true };   // W32a: zwischen Wahl und Aufloesung eingefroren/betaeubt/gesperrt → blockiert, Karte bleibt auf der Hand (Konvention `aborted`)
 
-    const schaden = angriffswert(engine, held.owner, held.heroIdx);
-    if (!(schaden > 0)) return;
-
-    // Punkt ohne Rueckkehr — jetzt die Einmal-pro-Zug-Sperre stempeln.
+    // Punkt ohne Rueckkehr — jetzt die Einmal-pro-Zug-Sperre stempeln (auch bei 0 Attack: gespielt ist gespielt).
     if (!gs.hoptUsed) gs.hoptUsed = {};
     gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
+
+    const schaden = angriffswert(engine, held.owner, held.heroIdx);
+    if (!(schaden > 0)) return;
 
     // `heroIdx` an der Quelle ist entscheidend: daran erkennen die
     // Angriffs-Zuhoerer, WELCHER Held zuschlaegt („treated as this

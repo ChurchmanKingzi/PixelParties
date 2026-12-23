@@ -13165,7 +13165,7 @@ class GameEngine {
       const heroOwnerIdx = source.heroOwner != null ? source.heroOwner : source.owner;
       const flagKey = `${heroOwnerIdx}-${source.heroIdx}`;
       // W16f (H03-01): "When this Hero heals" - eine Kreatur in Naos Spalte (Skeleton Healer ...) ist nicht Nao.
-      if (this.heroFlagsLive(heroOwnerIdx, source.heroIdx)?.overhealPassive && target.hp <= maxHp && !require('./_hooks').isCreatureSource(this, source)) allowOverheal = true;
+      if (this.heroFlagsLive(heroOwnerIdx, source.heroIdx)?.overhealPassive && target.hp <= maxHp && !target._hpFest && !require('./_hooks').isCreatureSource(this, source)) allowOverheal = true;   // `_hpFest`: Paraseed Control („current and max HP … cannot be increased in any way")
     }
     const hpBefore = target.hp;
     // Allow Resistance to cancel healing
@@ -13462,7 +13462,7 @@ class GameEngine {
     // v1466: die max HP NACH der Wiederbelebung (fester Wert der Karte
     // oder die eigene) — vorher `hero.maxHp || 400`, s. `reviveMaxHp`.
     const maxHp = this.reviveMaxHp(hero, opts);
-    const reviveHp = Math.min(hp, maxHp);
+    const reviveHp = opts.ueberMaxHp && !hero._hpFest && opts.maxHpCap == null ? hp : Math.min(hp, maxHp);   // `ueberMaxHp`: „with the same amount of HP" (Rick)
     if (!(reviveHp > 0)) return false;
     hero.hp = reviveHp;
     // ★ W57a: traegt der Besiegte (auf irgendeinem Weg) noch einen Fluch-Zustand, wird der Zwischenspeicher vor dem Leeren der Status zurueckgegeben —
@@ -13479,7 +13479,9 @@ class GameEngine {
     delete hero._forceKillSource;
     this.zaehleHeldenWiederbelebung(hero, opts.source);
 
+    delete hero._hpFest;
     if (opts.maxHpCap != null && !this.heroIgnoresMaxHpReduction(hero)) {
+      if (opts.hpFest) hero._hpFest = true;
       hero.maxHp = opts.maxHpCap;
       hero.maxHpCapped = opts.maxHpCap;
       // ★ Die max HP sind jetzt ein FESTER Wert der Karte (Divine Gift of Death/Equality, Paraseed Control, Resuscitation Potion): was Toughness vorher
@@ -15927,6 +15929,14 @@ class GameEngine {
     return false;
   }
 
+  /** Eine Brettkarte `inst` liegt jetzt als LETZTE Karte auf der Hand von `ps` (Bounce, Homecoming …): ihr Skript darf Sperren auf die Handkopie übertragen (`beimRueckgangInHand`). */
+  _sperrenAufHand(ps, inst) {
+    const idx = (ps?.hand?.length || 0) - 1;
+    if (idx < 0 || ps.hand[idx] !== inst.name) return;
+    try { loadCardEffect(inst.name)?.beimRueckgangInHand?.(this, ps, idx, inst); }
+    catch (err) { console.error(`[beimRueckgangInHand] ${inst.name} threw:`, err.message); }
+  }
+
   /**
    * ★ Ankhota × Sonderweg „Brett → Deck/Hand" (Mass Routing, Enemy of my Enemy, Dive Bomblebee, Tengu Windstorm, Staff of Illusions, Sculpture Theft, Gold Trap, Rha'Bi …), der den zentralen Move
    * umgeht (Gegenstück zu `handZugangSync` mit `vonInst`): löscht Ankhota die Kreatur (`ankhotaLoeschtVomBrett`), kommt sie in den GELÖSCHT-Stapel des Besitzers `besitzerIdx` (meldet die Löschung —
@@ -15961,11 +15971,15 @@ class GameEngine {
       return null;
     }
     if (!ps.hand) ps.hand = [];
+    // Skulltop Castle: die Marke der Brettkarte wandert auf den neuen Handplatz mit.
+    const skulltop = !!opts.vonInst?.counters?._skulltop;
+    if (skulltop) delete opts.vonInst.counters._skulltop;
     const idx = (opts.idx != null && opts.idx >= 0 && opts.idx <= ps.hand.length) ? opts.idx : ps.hand.length;
     ps.hand.splice(idx, 0, cardName);
     const inst = opts.ohneInstanz ? null : this._trackCard(cardName, pi, ZONES.HAND);
     if (opts.originalOwner != null && opts.originalOwner !== pi) this._tagHandCardOrigin(pi, cardName, opts.originalOwner, idx);
     this._autoRevealOnEnterHand(pi, idx, cardName);
+    if (skulltop) this.skulltopMarkieren(pi, idx);
     // ★ Welle 12 (Al, Rueckfrage 14, Lawn Gnome): „die Sperre wandert mit der Karte" — kommt die Karte vom BRETT (`opts.vonInst`: die verlassende Instanz),
     // darf das Skript (`beimRueckgangInHand(engine, ps, handIdx, inst)`) Handindex-Felder fuer die neue Handkopie setzen.
     if (opts.vonInst || opts.von === 'brett') {
@@ -17088,7 +17102,7 @@ class GameEngine {
       // Diff-Animator schickt sie gleich darauf noch einmal weiter.
       // Genau das stand in Als Protokoll: zwei „Start"-Zeilen fuer
       // dieselbe Karte, 26 ms auseinander.
-      const _selbstLoeschend = !!loadCardEffect(targetCard.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(targetCard);   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
+      const _selbstLoeschend = !!loadCardEffect(targetCard.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(targetCard) && !targetCard._todEffekteGesperrt;   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
       // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
       // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
       if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(targetCard))) {
@@ -19087,6 +19101,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         (this.gs.players[_zuFremderHand]?.hand?.length || 1) - 1);
     }
 
+    // Wie `handZugangSync` mit `vonInst`: eine Brettkarte, die auf die Hand geht (Homecoming, Bounces …), nimmt ihre Sperren mit (Lawn Gnome).
+    if (toZone === ZONES.HAND && (fromZone === ZONES.SUPPORT || fromZone === ZONES.SURPRISE)) {
+      this._sperrenAufHand(this.gs.players[_zuFremderHand ?? cardInstance.owner], cardInstance);
+    }
     if (_auraAbgleichNoetig) this.syncAlleAtkAuren();   // v1166
     // ★ v1360: Wiederbelebungsabsicht auch auf dem Zerstoerungsweg einloesen
     // (vorher nur im Schadens-Batch). Die Karte liegt jetzt in der Ablage;
@@ -22877,7 +22895,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Skulltop Castle: Marke der Karte VOR dem Verbrauch der Herkunft lesen (Platz bzw. Entfernt-Liste des Splice-Abfangs)
     const skMarke = vorSplice ? !!hps?._skulltopHand?.[handIdx] : !!hps?._handOriginsRemoved?.find(e => e.cardName === cardName)?.sk;
     const besitzer = this._consumeHandCardOriginKern(pi, cardName, handIdx);
-    if (skMarke && besitzer !== pi) this._skulltopMerken(cardName, besitzer);
+    if (skMarke) this._skulltopMerken(cardName, besitzer);   // auch in der Hand ihres Besitzers (zurückgestohlen)
     this._letzteHandHerkunft = { pi, cardName, besitzer };   // W67a: in wessen Stapel die Karte gerade gelegt wurde (Hand-Reaktion × Inyas Buddy: `reaktionsBuddyTicket`)
     if (besitzer !== pi) {
       // W63c: Fremd-Abgangsbuch — die Karte hat ihren Stapel gefunden. Vor dem Splice: der Splice darf sie nicht mehr buchen.
@@ -35257,14 +35275,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hps = this.gs.players[holderIdx];
     if (Number.isInteger(handIdx) && hps?.hand?.[handIdx] === cardName) {
       const o = this._handOriginAt(hps, handIdx);
-      if (o != null && o !== holderIdx && hps._skulltopHand?.[handIdx]) this._skulltopMerken(cardName, o);   // Skulltop Castle: wird beim Ablegen gelöscht
+      if (hps._skulltopHand?.[handIdx]) this._skulltopMerken(cardName, o ?? holderIdx);   // Skulltop Castle: wird beim Ablegen gelöscht
       return (o != null && o !== holderIdx) ? o : holderIdx;
     }
     const rem = this._takeRemovedHandOrigin(holderIdx, cardName);
     if (rem.found) {
       // Fuer die Folgeaufrufe (z. B. `_consumeHandCardOrigin` im selben Ablauf) wieder hinlegen.
       (hps._handOriginsRemoved = hps._handOriginsRemoved || []).unshift({ cardName, owner: rem.owner, ...(rem.sk ? { sk: true } : {}) });
-      if (rem.sk && rem.owner != null && rem.owner !== holderIdx) this._skulltopMerken(cardName, rem.owner);
+      if (rem.sk) this._skulltopMerken(cardName, rem.owner ?? holderIdx);
       // W63c: Aufruf NACH dem Splice = die Karte geht jetzt in ihren Stapel — das Fremd-Abgangsbuch darf sie nicht mehr fuer ein spaeteres
       // Brett-Anlegen gleichen Namens bereithalten (sonst bekaeme eine EIGENE Karte desselben Namens die fremde Herkunft).
       if (rem.owner != null && rem.owner !== holderIdx) this._nimmFremdAbgang(holderIdx, cardName);
@@ -51931,6 +51949,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** ★ W20c: erster castfaehiger Wirker fuer die Fenster mit einfacher Suche — eigene Helden zuerst, dann uebernommene Helden der Gegenspalte. `null` = keiner. */
   _rxErsterWirker(pi, cardName, script = null) {
+    const cd = this._getCardDB()[cardName];
+    if (cd?.cardType === 'Spell' && this.thaliaSupportSperre(pi, cd)) return null;   // Thalia: keine zweite Kopie desselben Support Spells anbieten
     const w = this.reaktionsWirkerFuer(pi, cardName, script, { spellInHand: true });
     return w.length ? { heroIdx: w[0].heroIdx, seite: w[0].seite } : null;
   }
@@ -60570,7 +60590,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // `player` ist der Hausname fuer den Handelnden und das Feld, das
       // Log-Renderer und Recorder zuerst lesen; `activator` bleibt fuer
       // den Bestand daneben stehen (12.8.).
-      this.log('area_effect_activated', {
+      if (resolved || this._lastPromptGerryDeclined) this.log('area_effect_activated', {
         area: areaName,
         player: gs.players[activatorPi]?.username,
         activator: gs.players[activatorPi]?.username,
@@ -67330,7 +67350,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _ghazmaLoescht = ((typeof e._geloeschtVorab === 'boolean') ? e._geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(e.inst);   // Bottomless Sand Hole (Area): nie ein Mitfallen, also nicht vorab gestempelt
       delete e._geloeschtVorab;   // gilt nur fuer DIESEN Tod (ein wiederverwendeter Eintrag bekommt beim naechsten Durchgang einen frischen Wert)
       if (_ghazmaLoescht && this._wurzelAktiv()) this._wurzelNebel(e.inst.owner, e.inst.heroIdx, e.inst.zoneSlot);   // Root: schwarzer Nebel
-      const _eigenLoeschend = (!!loadCardEffect(e.inst.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(e.inst)) || _ghazmaLoescht;   // W8
+      const _eigenLoeschend = (!!loadCardEffect(e.inst.name)?.deletesSelfOnDeath && !this.isCardPassiveDormant(e.inst) && !e.inst._todEffekteGesperrt) || _ghazmaLoescht;   // W8
       // ★ D1 (Baustein-Phase, G12 E1): der Schadenstod IST ein „would be sent to the discard pile". Karten, die das ersetzen (The Bonegrinder: Skelett loeschen und 1 ziehen;
       // Vacarn: besiegte Kreaturen seiner Support Zones werden geloescht), hoeren im Zerstoerungsweg auf `onCardLeaveZone` (`toZone: 'discard'`, setzen `_redirectToDeleted`);
       // hier gibt es dafuer nur `_onlyCard`. Darum meldet der Tod vor dem Ablegen `onCreatureWouldBeDiscarded` (gleiche Felder wie dort) und liest die Marke aus.
@@ -67363,6 +67383,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         delete e.inst._returnToHand; delete e.inst._returnToHandBesitzer;
         creatureDiscardPs.hand.push(e.inst.name);
         this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+        this._sperrenAufHand(creatureDiscardPs, e.inst);
         _creatureDest = 'hand';
         this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Homecoming' });
       } else if ((effectiveCd && hasCardType(effectiveCd, 'Token')) || _selbstLoeschend) {
@@ -67378,6 +67399,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         delete e.inst._returnToHand;
         creatureDiscardPs.hand.push(e.inst.name);
         this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+        this._sperrenAufHand(creatureDiscardPs, e.inst);
         _creatureDest = 'hand';
         this.log('card_added_to_hand', { player: creatureDiscardPs.username, card: e.inst.name, by: 'Rückkehr statt Ablage' });
       } else {
@@ -67463,6 +67485,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           creatureDiscardPs.discardPile.splice(_ri, 1);
           creatureDiscardPs.hand.push(e.inst.name);
           this._trackCard(e.inst.name, e.inst.originalOwner, ZONES.HAND);
+          this._sperrenAufHand(creatureDiscardPs, e.inst);
           _creatureDest = 'hand';
           deathInfo.ziel = 'hand';
           this._broadcastEvent('play_pile_transfer', { owner: e.inst.originalOwner, cardName: e.inst.name, from: 'discard', to: 'hand', toHandIdx: creatureDiscardPs.hand.length - 1, finalHandSize: creatureDiscardPs.hand.length });   // MIT Handplatz: ohne ihn zielt der Client auf die Mitte des Handbereichs (Wächter test/hand-flug-ziel.test.js)
@@ -69954,6 +69977,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Zielkarte muesste an 28 Karten haengen und waere auf jedem
       // anderen Aufstiegsweg falsch.
     } else if (this._heroHasAscensionSkip(hs, heroIdx)
+               && this.getAscendedFormsFor(hero.name).includes(cardName)   // „an APPROPRIATE Ascended Hero"
                && !this.isAscensionConditionUnskippable(cardName)) {
       // ── „Divine Awakening" ─────────────────────────────────────────
       // „That Hero can Ascend to an appropriate Ascended Hero without
@@ -70294,6 +70318,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks(HOOKS.ON_ASCENSION, {
         playerIdx: pi, heroIdx, oldHeroName: oldName, newHeroName: cardName,
         hero, ascendedCardData: newCardData, heroOwner: hs,
+        ausgespielt: !opts.skipCondition && !opts.fromDeck,   // regulär aus der Hand gespielt („plays a card": Luck), nicht durch einen Effekt
       });
     }
 

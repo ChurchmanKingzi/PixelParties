@@ -103,6 +103,7 @@ function aufstiegsziele(engine, pi, heroIdx) {
     // jeder neu gebauten Karte — deshalb ist die Zahl hier nirgends
     // festgeschrieben, sondern wird bei jedem Aufruf erhoben.
     if (!loadCardEffect(name)) return false;
+    if (engine.isAscensionConditionUnskippable(name)) return false;   // „cannot be ignored or substituted": der Aufstieg würde abgelehnt
     return true;
   };
 

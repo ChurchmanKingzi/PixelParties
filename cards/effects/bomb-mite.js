@@ -82,8 +82,6 @@ module.exports = {
     impact: { type: 'explosion' }, impactMs: 260,
   },
 
-  creatureEffect: true,
-
   hooks: {
     /**
      * ★ Der Zuender. Siehe Kopf: erst am ZWEITEN eigenen Zugende.

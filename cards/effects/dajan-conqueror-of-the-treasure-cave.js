@@ -39,7 +39,7 @@ function artifactInHand(ps, cardDB, engine) {
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): Hand + Vorrat.
   const pi = engine?.gs?.players?.indexOf(ps);
   const liste = (engine && pi >= 0) ? engine.handUndVorratListe(pi) : (ps.hand || []);
-  return liste.some(n => hasCardType(cardDB[n], 'Artifact'));
+  return liste.some(n => hasCardType(cardDB[n], 'Artifact') && !require('./_loader').loadCardEffect(n)?.manualGoldCost);   // „with a set Cost": X-Kosten zählen nicht
 }
 
 /** Styx 28.9.: Gehoert der scharfe Riegel DIESEM Dajan (Seite + Index)? */

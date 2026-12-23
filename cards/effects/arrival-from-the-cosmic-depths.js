@@ -292,7 +292,7 @@ module.exports = {
 
       // Splice the chosen copy out of the deck. Match by exact name —
       // any copy is equivalent for placement purposes.
-      const _taken_firstDeckIdx = await engine.deckEntnahme(ps,  firstName, { source: CARD_NAME });   // v820: Stapel-Schicht
+      const _taken_firstDeckIdx = await engine.deckEntnahme(ps,  firstName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
       if (!_taken_firstDeckIdx) return; // Shouldn't happen post-prompt
 
       engine._broadcastEvent('play_zone_animation', {
@@ -372,8 +372,7 @@ module.exports = {
         return;
       }
 
-      const secondDeckIdx = ps.mainDeck.indexOf(secondName);
-      if (secondDeckIdx < 0) return;
+      if (!ps.mainDeck.includes(secondName)) return;
 
       // ── STEP 4: Pick own-side zone, summon with hooks.
       // Only Heroes that can NORMALLY summon `secondName` are offered —
@@ -405,7 +404,7 @@ module.exports = {
       if (!ownZiel) return;
       const ownSeite = ownZiel.owner;
 
-      if (!(await engine.deckEntnahme(ps,  secondDeckIdx, { source: CARD_NAME }))) return;   // v820: Stapel-Schicht
+      if (!(await engine.deckEntnahme(ps,  secondName, { source: CARD_NAME, shuffle: true }))) return;   // v820: Stapel-Schicht
 
       engine._broadcastEvent('play_zone_animation', {
         type: ANIM_PORTAL,

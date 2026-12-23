@@ -41,7 +41,8 @@ module.exports = {
           const slot = (ps.supportZones[hi] || [])[si] || [];
           if (slot.length === 0 || engine?.platzVerdeckt?.(pi, hi, si)) continue;   // verdeckt: keine Identität
           const pvCD = pvCardDB[slot[0]];
-          if (!pvCD || !hasCardType(pvCD, 'Creature')) continue;
+          const pvInst = engine?.kreaturAnBrett?.(pi, hi, si);
+          if (!pvCD || !(pvInst ? engine.isChoosableAsCreature(pvInst, engine.getEffectiveCardData(pvInst) || pvCD) : hasCardType(pvCD, 'Creature'))) continue;   // auch Puppets
           targets.push({
             id: `equip-${pi}-${hi}-${si}`,
             type: 'equip',

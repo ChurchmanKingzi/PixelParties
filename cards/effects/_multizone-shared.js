@@ -72,6 +72,9 @@ function freieZonen(engine, pi, heroIdx, cardName, selfInstId, opts = {}) {
     const slot = sup[z] || [];
     if (slot.length === 0) { frei.push(z); continue; }
     if (slot.length === 1 && slot[0] === ZONE_BLOCKED && selfInstId) { frei.push(z); continue; }
+    // Die Kreatur, die diesen Platz gerade räumt (Opfer in Zahlung, `mitAbgang`: Monster Nest, Shapeshift …), zählt nicht mehr.
+    if (engine._opferInZahlungIds?.size && engine.cardInstances.some(c => c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === z
+      && engine._opferInZahlungIds.has(c.id) && engine.physicalSide(c) === pi)) { frei.push(z); continue; }
     if (!selfInstId || slot[0] !== cardName) continue;
     const inst = engine.cardInstances.find(c =>
       c.owner === pi && c.zone === 'support'

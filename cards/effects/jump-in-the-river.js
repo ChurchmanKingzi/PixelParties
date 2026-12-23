@@ -248,6 +248,8 @@ async function doJumpCascade(engine, pi) {
       hero._jumpLastUsedTurn = gs.turn;
       usedThisCascade.add(`${seite}:${selectedHeroIdx}`);
       engine.log('jump_in_river', { player: ps.username, hero: hero.name });
+      // Abschluss wie jede andere Reaction-Attack: „after performing an Attack“ (Gobbo zahlt HP) und Reaktions-Zähler
+      await engine._rxAufgeloest(ps, 'Jump in the River', selectedHeroIdx, { heroOwner: seite });
     }
     engine.sync();
 

@@ -108,6 +108,7 @@ function riderSeite(deathInfo, ownerIdx) {
  *    Angebot: der Rider bleibt auf der Hand, nichts wird verbraucht. Die Hand-Ermaessigungen zaehlen vom Kontrolleur (`levelSourcePi`).
  */
 function heldBeschwoertRider(engine, deathInfo, ownerIdx) {
+  if (engine.gs.players[ownerIdx]?.summonLocked) return false;   // „you cannot summon Creatures for the rest of the turn" (Create Illusion …)
   const rider = engine._getCardDB()[CARD_NAME];
   const se = require('./_summon-eligibility');
   const seite = riderSeite(deathInfo, ownerIdx);
@@ -249,7 +250,8 @@ async function riderAngebot(engine, pi, riderId, death) {
   // letting the second fizzle, we gate on an event key so only
   // ONE prompt per death.
   gs._elvenRiderTriggered = gs._elvenRiderTriggered || {};
-  const evtKey = `${pi}:${death.heroIdx}:${death.zoneSlot}:${death.name}:${gs.turn}`;
+  // Je abgehende KREATUR (Instanz): eine zweite gleichnamige Elven am selben Platz ist im selben Zug ein neues Ereignis.
+  const evtKey = `${pi}:${death.heroIdx}:${death.zoneSlot}:${death.instId ?? death.name}:${gs.turn}`;
   if (gs._elvenRiderTriggered[evtKey]) return;
 
   // Also a per-player in-flight guard against overlapping effects

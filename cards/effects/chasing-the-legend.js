@@ -32,6 +32,7 @@ const CARD_NAME = 'Chasing the Legend';
 function bedingung(gs, pi, engine, inst, source, amount) {
   if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
   if (!(amount > 0)) return false;
+  if (engine.handZugangGesperrt(engine.kartenBesitzerVon(inst))) return false;   // „cannot add cards to your hand" (wie Homecoming)
   return true;
 }
 
