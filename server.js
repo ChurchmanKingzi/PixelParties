@@ -13349,7 +13349,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     || room.engine._isHeroPiggyfied(heroOwner, heroIdx)   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
     || (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)));
   if (heldStumm && !trueFormRevert) return false;
-  if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
+  // Wer den Hero nicht kontrolliert, benutzt weder seinen Effekt noch die daran hängenden — außer einer Karte, die er selbst kontrolliert (Fern: `angelegterEffektGehoert`).
+  const heldMein = room.engine.heroSideOf(heroOwner, hero) === pi || hero.controlledBy === pi;
   // _actionLockedTurn (Treasure Hunter's Backpack, etc.) blocks "Actions"
   // only — Spell/Attack/Creature plays and `actionCost` Ability activations.
   // Hero-effect activations are an "effect", not an Action, so the lock
@@ -13361,8 +13362,8 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   const mummyScript = hasMummyToken ? loadCardEffect('Mummy Token') : null;
   const ownScript = heroScriptOf(hero);
 
-  if (heldStumm) {
-    // nur die Rückverwandlung (s. oben)
+  if (heldStumm || !heldMein) {
+    // nur die Rückverwandlung (s. oben) bzw. angelegte Karten unter eigener Kontrolle
   } else if (hasMummyToken && mummyScript?.heroEffect && mummyScript?.onHeroEffect) {
     const mummyInst = room.engine.cardInstances.find(c =>
       c.owner === heroOwner && c.zone === 'support' && c.heroIdx === heroIdx && c.name === 'Mummy Token'
@@ -13410,6 +13411,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     if (ci.counters?._suppressEquipHooks) continue;
     const eqScript = loadCardEffect(ci.name);
     if (!eqScript?.heroEffect || !eqScript?.onHeroEffect) continue;
+    if (!room.engine.angelegterEffektGehoert(pi, ci, eqScript)) continue;
     const hoptKey = room.engine.heroHoptKey(ci.name, pi);
     if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
     // Spielstart-Schutz: rein schaedliche Helden-Effekte sind gesperrt.
@@ -13425,7 +13427,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   }
 
   // ★ W78 (True Form): „Transform back" steht im selben Menü wie der Effekt des verwandelten Helden (Klick auf den Helden → Wahl).
-  if (trueFormRevert) {
+  if (trueFormRevert && heldMein) {
     const heroInst = room.engine.cardInstances.find(c => c.owner === heroOwner && c.zone === 'hero' && c.heroIdx === heroIdx);
     if (heroInst) availableEffects.push({
       name: 'Transform back', trueFormRevert: true, inst: heroInst, hoptKey: null,

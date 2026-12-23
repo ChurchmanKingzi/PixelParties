@@ -4071,7 +4071,7 @@ class GameEngine {
       if (!_isSupportCreatureOrToken
           && (c.zone === 'hero' || c.zone === 'ability' || c.zone === 'support') && c.heroIdx >= 0) {
         const hero = this.gs.players[c.controller ?? c.owner]?.heroes?.[c.heroIdx];
-        // ★ „Fern, the Liberated Fairy" (angelegt): ihr Heimplatz ist leer (`_fernVakant`), Abilities und Ausrüstungen ruhen — Spell-ANHÄNGSEL
+        // ★ „Fern, the Liberated Fairy" (angelegt): sein Heimplatz ist leer (`_fernVakant`), Abilities und Ausrüstungen ruhen — Spell-ANHÄNGSEL
         // (Gathering Storm …) liegen aber weiter und wirken weiter.
         const _fernAnhaengsel = !!(hero && !hero.name && hero._fernVakant && c.zone === 'support' && this._istSpellAnhaengsel(c));
         if (!hero || (!hero.name && !_fernAnhaengsel)) return false; // Empty hero slot
@@ -4840,7 +4840,7 @@ class GameEngine {
   }
 
   /**
-   * Der WIRT einer Support-Karte für ihr Skript (`ctx.attachedHero`). Normalfall: der Held auf dem Platz. ★ „Fern, the Liberated Fairy" (angelegt): ihr Heimplatz
+   * Der WIRT einer Support-Karte für ihr Skript (`ctx.attachedHero`). Normalfall: der Held auf dem Platz. ★ „Fern, the Liberated Fairy" (angelegt): sein Heimplatz
    * ist leer (`_fernVakant`), die liegen gebliebenen Anhängsel/Kreaturen sehen weiter ihren Wirt — das lebende ABBILD Ferns (`snap`; beim Zurücklegen wird es
    * zurückgespielt, Änderungen während der Zeit als Ausrüstung bleiben also erhalten). Ohne diese Sicht ginge „Host must be alive" in Gathering Storm & Co. ins Leere.
    */
@@ -22103,6 +22103,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // 12.10. (Inheritance Ceremony): wessen Support-Feld haelt die Karte PHYSISCH? Normalfall: `owner` (= Seite des Wirts). Ausnahme Crimson Web: `owner` ist der Wirker
     // der Karte, die Zone liegt beim Betroffenen (`controller`) — wie in `_removeCardFromState` zaehlt zuerst die physische Seite.
     const quellSeite = this.physicalSide(inst);
+    const _quellKontrolle = this.kontrolleurVonHeld(quellSeite, inst.heroIdx);
     const fromPs = gs.players[fromPlayerIdx];
     const toPs = gs.players[toPlayerIdx];
     if (!fromPs || !toPs) return { success: false };
@@ -22159,7 +22160,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts.skipAnimation) {
       const dur = opts.animDuration || 800;
       this._broadcastEvent('play_card_transfer', {
-        sourceOwner: fromPlayerIdx, sourceHeroIdx: srcHeroIdx, sourceZoneSlot: srcSlotIdx,
+        sourceOwner: quellSeite, sourceHeroIdx: srcHeroIdx, sourceZoneSlot: srcSlotIdx,
         targetOwner: toPlayerIdx, targetHeroIdx: destHeroIdx, targetZoneSlot: destSlotIdx,
         cardName, duration: dur,
       });
@@ -22178,6 +22179,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     inst.zone = ZONES.SUPPORT;
     inst.heroIdx = destHeroIdx;
     inst.zoneSlot = destSlotIdx;
+    if (inst.counters?._fernAusgeruestet) require('./_fern-liberated-shared').nachUmhaengen(this, inst, fromPlayerIdx, _quellKontrolle, this.kontrolleurVonHeld(toPlayerIdx, destHeroIdx));
     this.sync();
 
     await this.runHooks('onCardEnterZone', {
@@ -36703,6 +36705,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async actionReturnHeroControl(heroOwnerPi, heroIdx, opts = {}) {
     const gs = this.gs;
     const hero = gs.players[heroOwnerPi]?.heroes?.[heroIdx];
+    if (hero?._fernVakant) return require('./_fern-liberated-shared').kontrolleZurueck(this, heroOwnerPi, heroIdx);
     if (!hero?.name) return false;
     const vorher = this.heroSideOf(heroOwnerPi, hero);
     const gesteuert = hero.controlledBy != null && hero.controlledBy !== heroOwnerPi;
@@ -59843,8 +59846,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // heroEffectActionCost isn't a meaningful pattern for the equip
     // (it's not the player's primary Hero spending an Action). Skip in
     // Action Phase entirely.
-    if (isMainPhase) for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
+    // Auch an Heroes der Gegenspalte (Eintrag mit `charmedOwner` = Brettseite): wem der Effekt gehört, sagt `angelegterEffektGehoert`.
+    if (isMainPhase) for (const { seite, hi, hero } of [playerIdx, ...this.gs.players.map((_, s) => s).filter(s => s !== playerIdx)]
+      .flatMap(s => (this.gs.players[s].heroes || []).map((h, k) => ({ seite: s, hi: k, hero: h })))) {
       if (!hero?.name || hero.hp <= 0) continue;
       // Same Bound rationale as the main hero-effect branch — Bound
       // doesn't block effects, only Actions. Chilly Dog lifts Frozen.
@@ -59852,7 +59856,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (hero.statuses?.frozen && !chillyDogOwnSideHE) continue;
 
       for (const inst of this.cardInstances) {
-        if (inst.owner !== playerIdx || inst.zone !== 'support' || inst.heroIdx !== hi) continue;
+        if (inst.zone !== 'support' || inst.heroIdx !== hi || inst.owner !== seite) continue;
         if (!inst.counters?.treatAsEquip) continue;
         // ★ 28.8.: Eine Ausruestung, die KEINE eigenstaendige
         // Effektquelle ist (die Gestalt von „???, the Shapeshifter" —
@@ -59862,8 +59866,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (inst.counters?._suppressEquipHooks) continue;
         const equipScript = loadCardEffect(inst.name);
         if (!equipScript?.heroEffect) continue;
+        if (!this.angelegterEffektGehoert(playerIdx, inst, equipScript)) continue;
         // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Traeger-Held fuehrt den Effekt dieser angelegten Karte aus — gesperrt nur, wenn er nur gegnerische Ziele waehlen kann.
-        if (this.blindedEffektGesperrt(playerIdx, playerIdx, hi, inst.name, { script: equipScript })) continue;
+        if (this.blindedEffektGesperrt(playerIdx, seite, hi, inst.name, { script: equipScript })) continue;
         if (this.isBorisBlocked(equipScript, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
 
         const hoptKey = this.heroHoptKey(inst.name, playerIdx);
@@ -59876,7 +59881,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           } catch { continue; }
         }
 
-        result.push({ heroIdx: hi, heroName: hero.name, equippedCard: inst.name });
+        result.push({ heroIdx: hi, heroName: hero.name, equippedCard: inst.name, ...(seite !== playerIdx ? { charmedOwner: seite } : {}) });
         // No break — allow multiple equipped hero effects per hero
       }
     }
@@ -59979,6 +59984,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     return result;
+  }
+
+  /**
+   * Darf `pi` den Heldeneffekt der angelegten Karte `inst` (`counters.treatAsEquip`) benutzen? Normalfall: wer den Wirt kontrolliert (Initiation Ritual, Tempeluna …);
+   * mit Skript-Flag `equipEffektNachKartenkontrolle` (Fern) wer die KARTE kontrolliert, egal bei wem der Wirt gerade ist.
+   */
+  angelegterEffektGehoert(pi, inst, script) {
+    if (script?.equipEffektNachKartenkontrolle) return this.kontrolleurVon(inst) === pi;
+    const seite = this.physicalSide(inst);
+    const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
+    return this.heroSideOf(seite, hero) === pi || (hero?.controlledBy === pi && hero.charmedBy == null);
   }
 
   // ─── ACTIVE CREATURE EFFECTS ─────────────
@@ -67966,10 +67982,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         return true;
       });
 
-      // Fern zuerst: ihr Kontrolleur ist der dauerhafte des Wirts, und ein Mind Control am Wirt würde ihn beim Abgang ändern.
+      // Fern zuerst: er soll heimkehren, bevor die übrigen Karten des Wirts abgeräumt werden.
       destroyableInstances.sort((a, b) => (b.counters?._fernAusgeruestet ? 1 : 0) - (a.counters?._fernAusgeruestet ? 1 : 0));
       for (const inst of destroyableInstances) {
-        // ★ „Fern, the Liberated Fairy": stirbt der Wirt, wird die angelegte Fern nicht abgelegt, sondern kehrt in ihre Heldenzone zurück.
+        // ★ „Fern, the Liberated Fairy": stirbt der Wirt, wird der angelegte Fern nicht abgelegt, sondern kehrt in seine Heldenzone zurück.
         if (inst.counters?._fernAusgeruestet
             && await require('./_fern-liberated-shared').zurueck(this, inst, { grund: 'hostDefeated' })) continue;
         // Fire onCardLeaveZone (triggers Sun Sword cleanup, Flying Island, etc.)

@@ -60054,7 +60054,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const isBerserked = !!hero?.statuses?.berserked;
           const isCursed = !!hero?.statuses?.cursed;
           // Check if this hero has an active hero effect
-          const heroEffectEntry = (gameState.activeHeroEffects || []).find(e => e.heroIdx === i && ((!isOpp && !e.charmedOwner) || (isOpp && e.charmedOwner === pi)));
+          const heroEffectEntry = (gameState.activeHeroEffects || []).find(e => e.heroIdx === i && ((!isOpp && e.charmedOwner == null) || (isOpp && e.charmedOwner === pi)));
           // ── Helden-Effekt als ZUSATZAKTION (Als Ruling 28.8.) ──────
           // Waehrend eines heroAction-Prompts (Overflowing Chalice,
           // Coffee, Mana Beacon …) darf der Held seine geschenkte
@@ -60067,12 +60067,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // W35a (Guardian Beast Hu, Al: „Ja, sollen sie!"): auch ein UEBERNOMMENER Gegnerheld bietet seinen Effekt an (Eintrag mit `charmedOwner` = seine Brettseite).
           const heroActionEffectEntry = (gameState.effectPrompt?.type === 'heroAction'
             && gameState.effectPrompt?.ownerIdx === myIdx)
-            ? (gameState.effectPrompt.activatableHeroEffects || []).find(e => e.heroIdx === i && (isOpp ? e.charmedOwner === oppIdx : !e.charmedOwner))
+            ? (gameState.effectPrompt.activatableHeroEffects || []).find(e => e.heroIdx === i && (isOpp ? e.charmedOwner === oppIdx : e.charmedOwner == null))
             : null;
           const isHeroEffectActive = (!!heroEffectEntry || !!heroActionEffectEntry) && !klickPfadOffen;   // Klick-Pfad einer Handkarte: kein Heldeneffekt (s. klickPfadOffen)
           // ★ HELD ALS KREATUR (Hulijing): der aktive Effekt der aufliegenden Kreatur (`zoneSlot: -1`) — ein Klick auf die Heldenzone benutzt ihn.
           const heldKreaturEntry = hero?.heldKreatur
-            ? (gameState.activatableCreatures || []).find(c => c.heldKreatur && c.heroIdx === i && ((!isOpp && !c.charmedOwner) || (isOpp && c.charmedOwner === pi)))
+            ? (gameState.activatableCreatures || []).find(c => c.heldKreatur && c.heroIdx === i && ((!isOpp && c.charmedOwner == null) || (isOpp && c.charmedOwner === pi)))
             : null;
           const isHeldKreaturActivatable = heldKreaturEntry?.canActivate === true && !klickPfadOffen && !isEffectLocked;
           // Skill Test: bereit (noch nicht erschöpft) / erschöpft — gilt für alle Spieler (Vorschau der Round).
@@ -60837,7 +60837,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // and enable the click handler.
                 // 24.10.: Einträge einer SUPPORT Zone (`zoneKind: 'support'`, Xal / Xalibur) gehören nicht zur gleichnummerierten Ability Zone.
                 const activatableEntry = cards.length > 0 && (
-                  (!isOpp && (gameState.activatableAbilities || []).find(a => a.zoneKind !== 'support' && a.heroIdx === i && a.zoneIdx === z && !a.charmedOwner && !a.borrowedFromOwner)) ||
+                  (!isOpp && (gameState.activatableAbilities || []).find(a => a.zoneKind !== 'support' && a.heroIdx === i && a.zoneIdx === z && a.charmedOwner == null && a.borrowedFromOwner == null)) ||
                   (isOpp && (gameState.activatableAbilities || []).find(a => a.zoneKind !== 'support' && a.heroIdx === i && a.zoneIdx === z && (a.charmedOwner === pi || a.borrowedFromOwner === pi)))
                 );
                 const isActivatable = !!activatableEntry;
@@ -60846,7 +60846,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // borrowedFromOwner), charm/control (`charmedOwner === pi`),
                 // and Lizbeth/Smugbeth borrow (`borrowedFromOwner === pi`).
                 const freeAbilityEntry = cards.length > 0 && (
-                  (!isOpp && (gameState.freeActivatableAbilities || []).find(a => a.zoneKind !== 'support' && a.heroIdx === i && a.zoneIdx === z && !a.charmedOwner && !a.borrowedFromOwner)) ||
+                  (!isOpp && (gameState.freeActivatableAbilities || []).find(a => a.zoneKind !== 'support' && a.heroIdx === i && a.zoneIdx === z && a.charmedOwner == null && a.borrowedFromOwner == null)) ||
                   (isOpp && (gameState.freeActivatableAbilities || []).find(a => a.zoneKind !== 'support' && a.heroIdx === i && a.zoneIdx === z && (a.charmedOwner === pi || a.borrowedFromOwner === pi)))
                 );
                 const isFreeActivatable = freeAbilityEntry?.canActivate === true;
@@ -60855,7 +60855,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // Also activatable during heroAction if listed
                 // W35a (Guardian Beast Hu): auch die Abilities eines UEBERNOMMENEN Gegnerhelden (Eintrag mit `charmedOwner` = Brettseite).
                 const heroActionPromptAbilities = (gameState.effectPrompt?.type === 'heroAction' && gameState.effectPrompt?.ownerIdx === myIdx)
-                  ? (gameState.effectPrompt.activatableAbilities || []).filter(a => isOpp ? a.charmedOwner === oppIdx : !a.charmedOwner) : [];
+                  ? (gameState.effectPrompt.activatableAbilities || []).filter(a => isOpp ? a.charmedOwner === oppIdx : a.charmedOwner == null) : [];
                 // W73a: (heroIdx, zoneIdx) gilt nur MIT der Zonenart — ein Eintrag einer SUPPORT Zone (Xal, `zoneKind: 'support'`) gehoert nicht zur gleichnummerierten Ability Zone
                 // (vorher leuchtete z. B. die Toughness in Ability Zone 1, sobald die Zusatzaktion eine Ability in Support Zone 1 anbot).
                 const isHeroActionActivatable = heroActionPromptAbilities.some(a => a.zoneKind !== 'support' && a.heroIdx === i && a.zoneIdx === z);
@@ -61168,7 +61168,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // 24.10.: auch die Support-Zonen-Abilities eines GEGNERHELDEN, den ich kontrolliere (Charme Lv3 …, `charmedOwner`) oder von dem ich leihe
               // (Lizbeth / Smugbeth, `borrowedFromOwner`) — gleiche Matcher wie bei den Ability Zonen.
               const _supGehoert = (a) => !isOpp
-                ? (!a.charmedOwner && !a.borrowedFromOwner)
+                ? (a.charmedOwner == null && a.borrowedFromOwner == null)
                 : (a.charmedOwner === pi || a.borrowedFromOwner === pi);
               // W73a: Boris beim Gegner sperrt Steal-/Kontroll-Abilities — wie bei den Ability Zonen (`isBorisBlockedAbility`) wird die Support-Ability dann nicht angeboten.
               const isBorisBlockedSupportAbility = !isOpp && istSupportAbility
@@ -61177,7 +61177,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const heroActionSupportEntry = (!isOpp && !klickPfadOffen && !isBorisBlockedSupportAbility
                   && gameState.effectPrompt?.type === 'heroAction' && gameState.effectPrompt?.ownerIdx === myIdx)
                 ? (gameState.effectPrompt.activatableAbilities || []).find(a =>
-                    a.zoneKind === 'support' && a.heroIdx === i && a.zoneIdx === z && !a.charmedOwner && !a.borrowedFromOwner)
+                    a.zoneKind === 'support' && a.heroIdx === i && a.zoneIdx === z && a.charmedOwner == null && a.borrowedFromOwner == null)
                 : null;
               const supportAbilityEntry = (!klickPfadOffen && !isBorisBlockedSupportAbility)
                 ? (heroActionSupportEntry
@@ -61429,7 +61429,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const isProviderSelectionActive = !isOpp && !!pendingAdditionalPlay;
               // Active creature effect check
               const creatureEffectEntry = cards.length > 0 && (gameState.activatableCreatures || []).find(c =>
-                c.heroIdx === i && c.zoneSlot === z && ((!isOpp && !c.charmedOwner) || (isOpp && c.charmedOwner === pi))
+                c.heroIdx === i && c.zoneSlot === z && ((!isOpp && c.charmedOwner == null) || (isOpp && c.charmedOwner === pi))
               );
               const isCreatureActivatable = creatureEffectEntry?.canActivate === true && !klickPfadOffen;
               // Skill Test: eigene Kreatur OHNE aktiven Effekt — ein Klick benutzt sie (ergraut) und gibt den Zug weiter.
@@ -61927,7 +61927,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       <>
                         {equipStapelAnzeige
                           ? <EquipStack cards={cards} skins={gameSkins} rarities={rarCards} />
-                          : <BoardCard cardName={cards[cards.length-1]} style={_fremdRing && cards[cards.length-1] === 'Pollution Token' ? _fremdRing : undefined} scroll={!!cc?._scrollToken} alsAnhaengsel={!!PP_ALS_ANHAENGSEL_AUF_BRETT[cards[cards.length-1]]} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
+                          : <BoardCard cardName={cards[cards.length-1]} style={_fremdRing && ['Pollution Token', 'Fern, the Liberated Fairy'].includes(cards[cards.length-1]) ? _fremdRing : undefined} scroll={!!cc?._scrollToken} alsAnhaengsel={!!PP_ALS_ANHAENGSEL_AUF_BRETT[cards[cards.length-1]]} skins={gameSkins} rarity={rarCards[cards.length-1] || undefined} />}
                         {ladung ? (
                           <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
                             onMouseEnter={e => showGameTooltip(e, ladung.max != null

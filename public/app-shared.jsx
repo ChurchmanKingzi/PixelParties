@@ -9630,8 +9630,12 @@ const CROSS_SIDE_BADGE = {
   tooltip: 'Foreign Ground: This Creature was summoned with a borrowed Hero. '
     + 'It sits in that Hero\'s Support Zone on the opposing board, but it is '
     + 'permanently controlled by its summoner.',
-  tokenTooltip: 'Foreign Ground: This Pollution Token was placed by the other player. '
-    + 'It reduces the max hand size of the player who placed it, not of the player whose side it is on.',
+  jeKarte: {
+    'Pollution Token': 'Foreign Ground: This Pollution Token was placed by the other player. '
+      + 'It reduces the max hand size of the player who placed it, not of the player whose side it is on.',
+    'Fern, the Liberated Fairy': 'Foreign Ground: Fern protects the Hero he is equipped to, but he is still controlled by the other player. '
+      + 'Only that player can unequip him, and he returns under their control.',
+  },
 };
 
 /**
@@ -10106,7 +10110,7 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   // sie stehen in der rechten Spalte (`BuffColumn`, Prop `statuses`),
   // nicht mehr hier in der Status-Spalte.
   if (c.crossSideControlled != null) {
-    badges.push({ key: 'crossSide', icon: CROSS_SIDE_BADGE.icon, tooltip: cardName === 'Pollution Token' ? CROSS_SIDE_BADGE.tokenTooltip : CROSS_SIDE_BADGE.tooltip, big: true });
+    badges.push({ key: 'crossSide', icon: CROSS_SIDE_BADGE.icon, tooltip: CROSS_SIDE_BADGE.jeKarte[cardName] || CROSS_SIDE_BADGE.tooltip, big: true });
   }
   // ★ v1364 (Als Vorgabe): Untargetable (Butterfly Cloud) ist ein BUFF —
   // er steht in der rechten Spalte (`BuffColumn`), nicht mehr hier.

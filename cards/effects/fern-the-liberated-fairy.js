@@ -113,6 +113,8 @@ module.exports = {
   // `activeIn: ['hero']`: auch als angelegte Karte (`treatAsEquip`) laufen die Haken aus der Support Zone.
   activeIn: ['hero'],
   heroEffect: true,
+  // Angelegt gehört der Effekt dem Kontrolleur der KARTE, nicht dem des Wirts (Spielgestalter 23.12.2026): nur er kann Fern von Hand lösen.
+  equipEffektNachKartenkontrolle: true,
 
   // „While equipped … that Hero is immune to negative status effects" — gelesen von `heroHasStatusImmunityAttachment`.
   immuneToNegativeStatuses: true,
@@ -122,7 +124,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     // Angelegt: lösen — geht immer, solange der Heimatplatz leer wartet (sonst fällt `zurueck` auf die Ablage zurück).
     if (ctx.cardZone === 'support') return shared.istAusgeruestet(ctx.card);
-    // In der Heldenzone: anlegen — nur unter dauerhafter Kontrolle (eigene oder dauerhaft übernommene Fern), mit einem Wirt.
+    // In der Heldenzone: anlegen — nur unter dauerhafter Kontrolle (eigener oder dauerhaft übernommener Fern), mit einem Wirt.
     const feld = ctx.cardHeroOwner ?? pi;
     const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
     if (!hero?.name || hero.hp <= 0 || (hero.permaControlBy ?? feld) !== pi) return false;
@@ -196,7 +198,7 @@ module.exports = {
     if (kind !== 'effectTarget' || !promptData?.config?._fernKosten) return undefined;
     return (promptData.validTargets || []).filter(t => !t.ineligible).slice(0, ANZAHL).map(t => t.id);
   },
-  // Die CPU legt Fern an, sobald sie angeschlagen ist (unter 60 % der Leben) — der Wirt bekommt den halben Schaden.
+  // Die CPU legt Fern an, sobald er angeschlagen ist (unter 60 % der Leben) — der Wirt bekommt den halben Schaden.
   cpuShouldUseHeroEffect(engine, pi, hi) {
     const h = engine.gs.players[pi]?.heroes?.[hi];
     return !!h?.name && h.maxHp > 0 && h.hp / h.maxHp < 0.6;

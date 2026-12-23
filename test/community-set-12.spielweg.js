@@ -11,7 +11,7 @@ const nimm = async (g, seite, hi) => { await g.run(g.e.actionTakeHeroPermanently
 const gib = async (g, seite, hi) => { await g.run(g.e.actionReturnHeroControl(seite, hi, {})); await g.settle(); };
 const lege = async (g, pi, n) => { await g.run(P.placePollutionTokens(g.e, pi, n, 'x', {})); await g.settle(); };
 const zonen = (g, pi) => P.getFreeZones(g.gs, pi).map(z => `${z.owner ?? pi}:${z.heroIdx}:${z.slotIdx}`);
-/** Fern: Name am Heimplatz, wer sie dauerhaft kontrolliert */
+/** Fern: Name am Heimplatz, wer ihn dauerhaft kontrolliert */
 const fern = (g, seite = 0, hi = 1) => { const h = g.ps[seite].heroes[hi]; return h?.name ? [h.name, h.permaControlBy ?? seite, g.e.heroSideOf(seite, h)] : null; };
 
 const SZENEN = {
@@ -50,13 +50,47 @@ const SZENEN = {
     g.on(/^Sun/, ['equip-0-0-1'], { kind: 'target' }); await g.play(0, 'Sun Beam'); const a = g.find(/^Pollution Spewer/).length;
     const h = await game({ heroes: [{ sup: ['Pollution Spewer', PT] }] }, {}, { phase: 2 }); await h.run(P.removePollutionTokens(h.e, 0, 1, 'x')); return [a, h.find(/^Pollution Spewer/).length];
   },
-  // Fern am Wirt; der Wirt wird dauerhaft übernommen: beim Ablegen steht sie auf ihrem Heimplatz unter dem Dieb, nach Rückgabe des Wirts wieder unter dem Besitzer.
+  // Der Wirt wechselt die Kontrolle, Fern nicht: nur SEIN Beherrscher bekommt den Klick angeboten, der andere kommt auch auf dem Socket-Weg nicht durch; heim geht es unter dem Beherrscher.
+  // Je Fall: [Angebot 0, Angebot 1, fremder Versuch, eigener Versuch, Heimplatz, Kontrolleur des Wirts]
   fernWirt: async () => {
-    const leg = async (...z) => { const g = await game({ heroes: [{ sup: [] }, FERN] }, {}, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1); const an = sup(g, 0, 0)[0]; for (const f of z) await f(g);
-      const i = g.e.cardInstances.find(c => c.name === FERN && c.zone === 'support'); await g.run(require('../cards/effects/_fern-liberated-shared.js').zurueck(g.e, i, 'x')); await g.settle(); return [an, fern(g), g.inv || []]; };
-    return { eigen: await leg(), genommen: await leg(g => nimm(g, 0, 0)), zurueck: await leg(g => nimm(g, 0, 0), g => gib(g, 0, 0)), geliehen: await leg(g => { g.ps[0].heroes[0].charmedBy = 1; }) };
+    const klick = (g, pi) => (g.state[pi].activeHeroEffects || []).filter(e => e.equippedCard === FERN).map(e => `${e.charmedOwner ?? pi}:${e.heroIdx}`).join(' ');
+    const zug = async (g, pi) => { if (g.gs.activePlayer !== pi) await g.end(); await g.phase(2); await g.settle(); return klick(g, pi); };
+    // `sitz` = Ferns Beherrscher; `f` = Kontrollwechsel des Wirts (sein Hero 0)
+    const leg = async (sitz, f) => {
+      const seiten = [{}, {}]; seiten[sitz] = { heroes: [{}, FERN] }; const g = await game(seiten[0], seiten[1], { phase: 2, active: sitz });
+      const wirt = `hero-${sitz}-0`, seite = (pi) => (pi === sitz ? {} : { charmedOwner: sitz }); g.on(/Fern/, wirt); await g.heroFx(sitz, 1);
+      const fremd = 1 - sitz; await zug(g, fremd); if (f) await f(g, sitz); await g.settle(); const aF = klick(g, fremd);
+      await g.heroFx(fremd, 0, seite(fremd)); const nochDa = sup(g, sitz, 0).includes(FERN);
+      const aE = await zug(g, sitz); await g.heroFx(sitz, 0); return [aE, aF, nochDa ? 'bleibt' : 'gelöst', sup(g, sitz, 0).join(''), fern(g, sitz), g.e.heroSideOf(sitz, g.ps[sitz].heroes[0]), g.inv || []];
+    };
+    return { ohne: await leg(0), genommen: await leg(0, (g, s) => nimm(g, s, 0)), genommenSitz2: await leg(1, (g, s) => nimm(g, s, 0)), zurueck: await leg(0, async (g, s) => { await nimm(g, s, 0); await gib(g, s, 0); }) };
   },
-  // Treasure Theft nimmt Fern vom Wirt: sie hängt am Hero des Diebs, kehrt unter ihm heim und kann sich für ihn wieder anlegen.
+  // Der Schutz bleibt am Wirt, egal wer ihn kontrolliert: halber Schaden und keine Statuseffekte; stirbt er, kehrt Fern unter seinem Beherrscher heim.
+  fernSchutz: async () => {
+    const g = await game({ heroes: [{ hp: 400 }, FERN] }, {}, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1); await nimm(g, 0, 0); const h = g.ps[0].heroes[0], v = h.hp;
+    await g.run(g.e.actionDealDamage({ name: 'x', owner: 0, heroIdx: 2 }, h, 100, 'attack')); const schaden = v - h.hp;
+    await g.run(g.e.addHeroStatus(0, 0, 'frozen', { appliedBy: 0 })); const frost = !!h.statuses?.frozen;
+    await g.run(g.e.actionDealDamage({ name: 'x', owner: 0, heroIdx: 2 }, h, 9000, 'other')); await g.settle(); return [schaden, frost, h.hp, fern(g), g.inv || []];
+  },
+  // Fern dauerhaft übernommen und vom Dieb angelegt: endet die Übernahme, während sein Platz leer steht, gehört er wieder dem Besitzer.
+  fernRueckgabe: async () => {
+    const g = await game({ heroes: [{}, FERN] }, {}, { phase: 2, active: 1 }); await nimm(g, 0, 1); await g.phase(2); g.on(/Fern/, 'hero-1-0'); await g.heroFx(1, 1, { charmedOwner: 0 });
+    const an = sup(g, 1, 0).join(''), i = g.e.cardInstances.find(c => c.name === FERN && c.zone === 'support'), vor = g.e.kontrolleurVon(i); await gib(g, 0, 1); const nach = g.e.kontrolleurVon(i);
+    await g.end(); await g.phase(2); await g.heroFx(0, 0, { charmedOwner: 1 }); return [an, vor, nach, sup(g, 1, 0).join(''), fern(g), g.inv || []];
+  },
+  // Umhängen zwischen Heroes desselben Spielers ändert Ferns Kontrolleur nicht, auch wenn dieser Spieler nur die Wirte kontrolliert.
+  fernUmhaengen: async () => {
+    const g = await game({ heroes: [{}, FERN] }, {}, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1); await nimm(g, 0, 0);
+    const i = g.e.cardInstances.find(c => c.name === FERN && c.zone === 'support'); await g.run(g.e.actionTransferAttachment(i, 1, 2, 0, {})); await g.settle();
+    const a = [sup(g, 1, 2)[0], g.e.kontrolleurVon(i)]; await g.run(g.e.actionTransferAttachment(i, 0, 2, 0, {})); await g.settle(); return [...a, sup(g, 0, 2)[0], g.e.kontrolleurVon(i)];
+  },
+  // Andere angelegte Heroes (Initiation Ritual) gehören weiter dem Kontrolleur ihres Wirts: auch er bekommt den Klick, der bisherige nicht mehr.
+  ritual: async () => {
+    const g = await game({ hand: ['Initiation Ritual'], gold: 30, heroes: [{}, { name: 'Champion, the Stormbringer', hp: 0 }] }, {}, { phase: 2 }); g.on(/Initiation/, 'hero-0-1'); g.on(/Initiation/, 'hero-0-0'); await g.play(0, 'Initiation Ritual');
+    const an = sup(g, 0, 0).join(''), i = g.e.cardInstances.find(c => c.zone === 'support' && c.counters?.treatAsEquip), s = require('../cards/effects/_loader').loadCardEffect('Champion, the Stormbringer');
+    const darf = () => i ? [g.e.angelegterEffektGehoert(0, i, s), g.e.angelegterEffektGehoert(1, i, s)] : null; const a = darf(); await nimm(g, 0, 0); return [an, a, darf()];
+  },
+  // Treasure Theft nimmt Fern vom Wirt: er hängt am Hero des Diebs, kehrt unter diesem heim und kann sich für ihn wieder anlegen.
   fernDiebstahl: async () => {
     const g = await game({ heroes: [{}, FERN] }, { hand: ['Treasure Theft'], heroes: [{ abil: [x3('Decay Magic')] }] }, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1); await g.end();
     await g.phase(3); g.on(/Treasure/, 'equip-0-0-0'); await g.play(1, 'Treasure Theft'); const an = sup(g, 1, 0).includes(FERN);

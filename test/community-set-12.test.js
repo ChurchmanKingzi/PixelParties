@@ -20,7 +20,13 @@ gleich('Ein Token belastet den, der ihn gelegt hat, auch auf der Gegenseite', 'b
 gleich('Goldify legt den Token zum übernommenen Hero und löscht sich nicht selbst', 'goldify', ['1:2:0→0', 6, ['Bird', 'Bird'], ['Goldify']]);
 gleich('Living Illusion eines übernommenen Heroes nutzt dessen Zonen', 'illusion', [['Bird', PT, ''], 0, '1:1:1→0']);
 gleich('Pollution Spewer reagiert auch auf zerstörte Tokens, je Token einmal', 'spewer', [1, 1]);
-gleich('Fern kehrt unter dem dauerhaften Kontrolleur ihres Wirts heim', 'fernWirt', { eigen: [F, [F, 0, 0], []], genommen: [F, [F, 1, 1], []], zurueck: [F, [F, 0, 0], []], geliehen: [F, [F, 0, 0], []] });
-gleich('Gestohlene Fern kehrt unter dem Dieb heim und legt sich für ihn wieder an', 'fernDiebstahl', [true, [F, 1, 1], F, null, []]);
+// Je Fall: Angebot an Ferns Beherrscher (Brettseite:Hero), Angebot an den anderen, sein Versuch, Wirt nach dem eigenen Lösen, Heimplatz, Kontrolleur des Wirts
+const wirt = (sitz, host) => [`${sitz}:0`, '', 'bleibt', '', [F, sitz, sitz], host, []];
+gleich('Fern gehorcht nur seinem Beherrscher, egal wer den Wirt kontrolliert', 'fernWirt', { ohne: wirt(0, 0), genommen: wirt(0, 1), genommenSitz2: wirt(1, 0), zurueck: wirt(0, 0) });
+gleich('Ferns Schutz bleibt am übernommenen Wirt; stirbt der, kehrt Fern unter seinem Beherrscher heim', 'fernSchutz', [50, false, 0, [F, 0, 0], []]);
+gleich('Endet die Übernahme des angelegten Fern, gehört er wieder seinem Besitzer', 'fernRueckgabe', [F, 1, 0, '', [F, 0, 0], []]);
+gleich('Umhängen zwischen Heroes eines Spielers ändert Ferns Kontrolleur nicht', 'fernUmhaengen', [F, 0, F, 0]);
+gleich('Andere angelegte Heroes gehören dem Kontrolleur ihres Wirts', 'ritual', ['Champion, the Stormbringer', [true, false], [false, true]]);
+gleich('Gestohlener Fern kehrt unter dem Dieb heim und legt sich für ihn wieder an', 'fernDiebstahl', [true, [F, 1, 1], F, null, []]);
 const passend = [false, true, false, true, true];   // Idej Sword (unpassend/passend), Crusader's (unpassend/passend), Cute Crown
 gleich('Idej Swords und Crusader\'s nur an passende Heroes stehlbar, Cute Crown an jeden', 'diebstahl', { 'Treasure Theft': passend, 'Loot the Princess': passend });
