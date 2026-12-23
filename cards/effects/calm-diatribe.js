@@ -134,6 +134,7 @@ module.exports = {
 
   /** Grauton: ohne einen weiteren lebenden Helden gibt es nichts zu waehlen. */
   spellPlayCondition(gs, pi, engine) {
+    if (gs && gs.currentPhase !== 2 && gs.currentPhase !== 3) return false;   // nur Main Phase 1 oder Action Phase (der Zauberweg fragt `canActivate` nicht)
     if (!engine) return true;
     try { return kontrollierteHeldenZiele(engine, pi).length >= 2; } catch { return true; }
   },

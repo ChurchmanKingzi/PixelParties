@@ -98,6 +98,7 @@ module.exports = {
       if (inst.zone !== 'support') continue;
       if (inst.faceDown) continue;
       if (!inst.counters?.frozen) continue;
+      if (!engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // „a Frozen Creature": keine eingefrorene Ausrüstung
       if (ausloeser && !ausloeser.has(inst.id)) continue;
       if (nurEigene && inst.owner !== pi) { borisVerbirgt = true; continue; }
       candidates.push({
@@ -202,6 +203,7 @@ module.exports = {
       }
     }
     engine._untrackCard(inst.id);
+    engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf (wie beim zentralen Abgang)
     engine.log('sculpture_theft', {
       player: engine.gs.players[pi]?.username,
       card: inst.name, stolenFrom: inst.owner,

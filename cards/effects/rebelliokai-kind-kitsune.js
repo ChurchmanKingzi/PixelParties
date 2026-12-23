@@ -77,7 +77,8 @@ module.exports = {
       // Only the just-discarded Kitsune's listener should act.
       if (!ctx._fromHand) return;
       if (ctx.discardedCardName !== CARD_NAME) return;
-      if (ctx.playerIdx !== ctx.cardOwner) return;
+      const pi = ctx.playerIdx;   // „When you discard this card from your hand": wer abwirft (auch eine gestohlene Karte)
+      if (pi == null) return;
       // Source filter — must be a Rebelliokai-tagged discard.
       // Als Ruling (Al 26.10.): „Erlauben" — auch ein Abwurf, den der Effekt einer Rebelliokai-KREATUR auslöst, zählt: Timid Tanuki (Strafe beim
       // Besiegtwerden: „discard 2 cards") meldet sich unter seinem Kartennamen statt unter der Marke.
@@ -94,7 +95,7 @@ module.exports = {
       if (ctx.discardedInstId !== ctx.card?.id) return;
 
       const engine = ctx._engine;
-      const ps     = engine.gs.players[ctx.cardOwner];
+      const ps     = engine.gs.players[pi];
       if (!ps) return;
       // Hand-lock gate: the recovery would silently fizzle and waste
       // the player's prompt. Bail before the prompt UI fires.
@@ -118,7 +119,7 @@ module.exports = {
         .map(([name, count]) => ({ name, source: 'discard', count }));
       if (gallery.length === 0) return;
 
-      const picked = await engine.promptGeneric(ctx.cardOwner, {
+      const picked = await engine.promptGeneric(pi, {
         type:        'cardGallery',
         cards:       gallery,
         title:       CARD_NAME,
@@ -144,7 +145,7 @@ module.exports = {
       // landed there a moment ago — net hand delta is 0, net discard
       // delta is 0, the auto-branches go nowhere).
       engine._broadcastEvent('play_pile_transfer', {
-        owner:     ctx.cardOwner,
+        owner:     pi,
         cardName:  chosenName,
         from:      'discard',
         to:        'hand',
@@ -155,7 +156,7 @@ module.exports = {
       // helper so ON_CARD_ADDED_FROM_DISCARD_TO_HAND fires (Bamboo
       // Staff, Bamboo Shield reveal, etc.).
       const handInst = await engine.addCardFromDiscardToHand(
-        ctx.cardOwner, chosenName, ctx.cardOwner,
+        pi, chosenName, pi,
         { source: CARD_NAME },
       );
       if (!handInst) return;

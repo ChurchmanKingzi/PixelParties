@@ -36,8 +36,8 @@ module.exports = companionSpell({
       const ps = engine.gs.players[pi];
       if (!ps) return;
       if (drawBlockedFor(engine, pi, 1)) return;
-      const darfMischen = !shuffleIntoDeckBlocked(engine, pi);
-      const waehlbar = darfMischen ? engine.shuffleBackEligibleHandSlots(pi) : [];
+      if (shuffleIntoDeckBlocked(engine, pi)) return;   // Distracting Crystal: „cannot activate effects that include adding cards from your hand … to your deck" — kein Angebot
+      const waehlbar = engine.shuffleBackEligibleHandSlots(pi);
 
       let gewaehlt = [];
       if (engine.isCpuPlayer(pi)) {

@@ -43,12 +43,11 @@
 //      negation visual.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
 const {
   isRebelliokaiCreature,
   DISCARD_SOURCE_TAG,
 } = require('./_rebelliokai-shared');
-const { canShareInto } = require('./_alice-shared');
+const { eligibleSummonZones } = require('./_summon-eligibility');
 
 const CARD_NAME = 'Rebelliokai Courtly Kirin';
 
@@ -72,59 +71,14 @@ function _eligibleCostCards(engine, pi) {
 }
 
 /**
- * Is this Hero in a state where it can NORMAL-SUMMON a Creature right
- * now? Mirrors the engine-wide gate the standard hand-play path
- * applies — alive + not Frozen / Stunned / Negated / Bound. Spell-
- * school / level requirements are checked separately via
- * `engine.heroMeetsLevelReq`. Identical to Tengu's `_heroCanSummon`.
- */
-function _heroCanSummon(hero) {
-  if (!hero?.name || hero.hp <= 0) return false;
-  const s = hero.statuses || {};
-  // Welle 12 (Al): ein bloss Effekt-negierter Held beschwoert normal; harte Form (Abilities negiert) -> nur Stufe 0 ueber `heroMeetsLevelReq`.
-  if (s.frozen || s.stunned || s.bound) return false;
-  return true;
-}
-
-/**
- * First free support slot on a Hero who can legally HOST Kirin —
- * alive, not CC'd, AND satisfies Kirin's Summoning Magic Lv1
- * requirement via `engine.heroMeetsLevelReq`. Without the level /
- * status checks, Kirin would summon onto ANY Hero (dead, frozen,
- * negated, or just lacking Summoning Magic), bypassing the same
- * eligibility rules a hand-played Creature would face.
+ * Erster Platz, auf den Kirin beschworen werden darf (`_summon-eligibility`: lebender, handlungsfähiger Held unter Kontrolle von `pi` mit passender Stufe; Beschwörungssperren,
+ * Grinning Cat, Webbed, Berserk …). Eigene Spalte zuerst; mit Alice-Teilung die Zone eines gleichnamigen Kirin vor der ersten freien (Al 18.12.2026).
  */
 function _findFreeSupportSlot(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return null;
-  const cardDB = engine._getCardDB();
-  const cd = cardDB[CARD_NAME];
-  if (!cd) return null;
-  // Kontrolle statt Seite (Styx 28.9.): alle Helden, die `pi` kontrolliert
-  // (eigene Spalte zuerst, dann uebernommene der Gegenspalte); `owner` =
-  // physische Seite, geprueft ueber die physische Adresse.
-  const helden = engine.heroesControlledBy(pi)
-    .sort((a, b) => (a.physOwner === pi ? 0 : 1) - (b.physOwner === pi ? 0 : 1));
-  // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): Kirin wählt den Platz selbst — mit Alice-Teilung zuerst die Zone eines
-  // GLEICHNAMIGEN Kirin (W63a, über alle Helden), dann die erste freie. Vorher zählte nur ein leerer Platz.
-  const tauglich = helden.filter(({ physOwner, heroIdx: hi, hero: h }) => _heroCanSummon(h) && engine.heroMeetsLevelReq(physOwner, hi, cd));
-  for (const { physOwner, heroIdx: hi } of tauglich) {
-    const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
-      if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, hi, zi, CARD_NAME, physOwner)) {
-        return { owner: physOwner, heroIdx: hi, slotIdx: zi, shared: true };
-      }
-    }
-  }
-  for (const { physOwner, heroIdx: hi } of tauglich) {
-    const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [[], [], []];
-    for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
-      if ((zones[zi] || []).length === 0) {
-        return { owner: physOwner, heroIdx: hi, slotIdx: zi };
-      }
-    }
-  }
-  return null;
+  const frei = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true, alsAktion: false })
+    .map(z => ({ owner: z.owner ?? pi, heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.shared ? { shared: true } : {}) }));
+  const rang = (z) => (z.shared ? 0 : 2) + (z.owner === pi ? 0 : 1);
+  return frei.sort((x, y) => rang(x) - rang(y))[0] || null;   // stabil: innerhalb eines Rangs bleibt die Reihenfolge der Helden/Zonen
 }
 
 module.exports = {
@@ -183,81 +137,39 @@ module.exports = {
     return true;
   },
 
+  /** Kosten („by discarding a different "Rebelliokai" Creature from your hand"): Wahl beim Aktivieren, abbrechbar → keine Reaktion. Bei nur einer Möglichkeit ohne Frage. */
+  async reactionKostenWahl(engine, pi) {
+    const eligible = _eligibleCostCards(engine, pi);
+    if (eligible.length === 0) return null;
+    if (eligible.length === 1) return { name: eligible[0].name };
+    const picked = await engine.promptGeneric(pi, {
+      type:        'cardGallery',
+      cards:       eligible.map(e => ({ name: e.name, source: 'hand', count: e.count })),
+      title:       CARD_NAME,
+      description: 'Discard a different "Rebelliokai" Creature from your hand to summon Courtly Kirin and negate the opponent\'s effect.',
+      confirmLabel: '🦄 Pay & Negate!',
+      cancellable: true,
+    });
+    return picked?.cardName && eligible.some(e => e.name === picked.cardName) ? { name: picked.cardName } : null;
+  },
+
+  /** Bezahlt vor dem Reaktionsfenster auf Kirin: wird sie negiert, bleibt die Karte abgeworfen. ★ W74c: Boris darf den Abwurf ignorieren. */
+  async reactionKostenZahlen(engine, pi, wahl) {
+    if (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) return;
+    await engine.actionDiscardHandCard(pi, wahl.name, null, { source: DISCARD_SOURCE_TAG });   // Quellmarke des Archetyps (Kind Kitsune, Backup Bakus)
+  },
+
   /**
-   * Resolve sequence (chain runs LIFO — Kirin resolves before the
-   * initial opp hero effect):
-   *
-   *   1. Pick the Rebelliokai cost from hand. One card → auto.
-   *      Two+ → mandatory gallery (cancellable: false; Kirin was
-   *      already committed at the chain window).
-   *   2. Discard the chosen cost via `actionDiscardHandCard` with
-   *      the standard Rebelliokai source tag — Kind Kitsune's
-   *      onDiscard listener picks this up if she happens to be
-   *      the cost.
-   *   3. Find a free support slot and `summonCreatureWithHooks`
-   *      for Kirin. Listeners that fire on Kirin's onPlay /
-   *      onCardEnterZone behave as a normal summon would.
-   *   4. Mark the initial chain link as negated. The engine's
-   *      chain resolution then skips its resolve and plays the
-   *      negation visual instead of the hero-effect resolve.
-   *
-   * Failure-mode: if for any reason the discard or the summon
-   * can't complete (race condition during the chain — extremely
-   * rare with our reactionCondition gate), Kirin's resolve falls
-   * through and the engine treats this as a no-op success. The
-   * `skipPostResolveDiscard` flag means Kirin would be lost —
-   * push Kirin to discard manually as a defensive cleanup so the
-   * card doesn't vanish from the game.
+   * Auflösung (LIFO, vor dem gegnerischen Heldeneffekt): Kirin beschwören (`summonCreatureWithHooks`) und das Startglied der Kette negieren.
    */
   async resolve(engine, pi, _selectedIds, _validTargets, chain /*, myIdx */) {
     const ps = engine.gs.players[pi];
     if (!ps) return false;
 
-    // Defensive cleanup helper — if anything below fails, push Kirin
-    // to discard so the cardName isn't permanently lost from any pile.
+    // Bezahlt ist schon (`reactionKostenZahlen`, vor dem Fenster auf Kirin selbst). Kann Kirin jetzt nicht mehr landen, geht sie in die Ablage.
     const fallbackDiscard = () => {
       engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'discard', CARD_NAME);   // W64c: Ablage des permanenten Besitzers (gestohlene Handkarte)
     };
-
-    const eligible = _eligibleCostCards(engine, pi);
-    if (eligible.length === 0) {
-      // Hand changed mid-chain (rare). Bail.
-      fallbackDiscard();
-      return false;
-    }
-
-    let costName;
-    if (eligible.length === 1) {
-      costName = eligible[0].name;
-    } else {
-      const picked = await engine.promptGeneric(pi, {
-        type:        'cardGallery',
-        cards:       eligible.map(e => ({ name: e.name, source: 'hand', count: e.count })),
-        title:       CARD_NAME,
-        description: 'Discard a different "Rebelliokai" Creature from your hand to summon Courtly Kirin and negate the opponent\'s effect.',
-        confirmLabel: '🦄 Pay & Negate!',
-        cancellable: false,
-      });
-      if (!picked || !picked.cardName) {
-        // Cancellable: false should make this unreachable, but the
-        // prompt API allows graceful failure modes (timeout etc.).
-        fallbackDiscard();
-        return false;
-      }
-      costName = picked.cardName;
-    }
-
-    // Pay the cost — discard the chosen Rebelliokai with the standard
-    // archetype source tag so Kind Kitsune's hook + Backup Bakus's
-    // recur trigger fire correctly off this discard.
-    // ★ W74c: Boris darf diese Abwurf-KOSTEN ignorieren — die Karte bleibt, Kirin wird trotzdem beschworen und der Effekt negiert.
-    const discarded = (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) || await engine.actionDiscardHandCard(pi, costName, null, {
-      source: DISCARD_SOURCE_TAG,
-    });
-    if (!discarded) {
-      fallbackDiscard();
-      return false;
-    }
 
     // Find a free support slot for Kirin's body.
     const dest = _findFreeSupportSlot(engine, pi);
@@ -296,7 +208,6 @@ module.exports = {
 
     engine.log('rebelliokai_courtly_kirin', {
       player:    ps.username,
-      paid:      costName,
       negated:   initial?.cardName || null,
       heroIdx:   dest.heroIdx,
       slotIdx:   dest.slotIdx,

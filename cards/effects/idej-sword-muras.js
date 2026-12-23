@@ -21,7 +21,7 @@
 //  • "must be the only Attack": the Sword self-stamps `treatAsEquip`
 //    so the engine consults its `canPlayCard`, which blocks any
 //    further Attack by the equipped Hero once it has attacked this
-//    turn (engine-tracked via `heroesAttackedThisTurn`).
+//    turn (engine-tracked via `hero._attacksThisTurn`).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -75,9 +75,11 @@ module.exports = {
 
   // "it must be the only Attack the equipped Hero uses this turn" —
   // once the equipped Hero has attacked, block further Attacks by it.
-  canPlayCard(gs, pi, heroIdx, cardData /*, engine */) {
+  // Gezählt wird am HELDEN (`_attacksThisTurn`), nicht an der Liste des Spielers: ein übernommener Lord bzw. ein gleich nummerierter fremder Held zählt sonst falsch.
+  canPlayCard(gs, pi, heroIdx, cardData, engine) {
     if (!cardData || cardData.cardType !== 'Attack') return true;
-    return !((gs.players?.[pi]?.heroesAttackedThisTurn) || []).includes(heroIdx);
+    if ((gs.players?.[pi]?.heroes?.[heroIdx]?._attacksThisTurn || 0) > 0) return false;
+    return !(engine || gs._engineRef)?.heldKarteLaeuft?.(pi, heroIdx, 'Attack');   // die laufende Attack (Reaction-Attack mitten darin)
   },
 
   hooks: {

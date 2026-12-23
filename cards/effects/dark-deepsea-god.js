@@ -66,6 +66,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 const { returnSupportCreatureToHand, fireReturnedBatch } = require('./_deepsea-shared');
 
 const CARD_NAME = 'Dark Deepsea God';
@@ -87,6 +88,12 @@ const SACRIFICE_SPEC = {
   returnsToHand: true,   // W16b: Tribut = Rückgabe auf die Hand, kein Besiegen — geliehene (`_stealImmortal`) Kreaturen bleiben zulässig
 };
 
+/**
+ * „not summoned this turn" — Ausnahme per Karten-Vertrag (`isDeepseaBounceableSameTurn`, Infected Squirrel: „You may add this Creature back to your hand for the effect
+ * of a ‚Deepsea' Creature from your hand the turn it was summoned"). Der Preis (`locksSummonsWhenBouncedSameTurn`) steht in den Kosten-Daten (`lockSummonsAfter`).
+ */
+const _tributZugOk = (inst, turn) => (inst?.turnPlayed || 0) !== turn || !!loadCardEffect(inst?.name)?.isDeepseaBounceableSameTurn;
+
 function _collectTributeCandidates(engine, playerIdx, selfId) {
   let cs = engine.getSacrificableCreatures(playerIdx);
   if (selfId != null) cs = cs.filter(c => c.inst.id !== selfId);
@@ -97,7 +104,7 @@ function _collectTributeCandidates(engine, playerIdx, selfId) {
   // like Sacrifice to Divinity sacrifice anything you control), so
   // DDG enforces it here.
   const currentTurn = engine.gs.turn || 0;
-  cs = cs.filter(c => c.inst.turnPlayed !== currentTurn);
+  cs = cs.filter(c => _tributZugOk(c.inst, currentTurn));
   // Der Tribut zaehlt Levels zusammen — Artifact Creatures haben keins (Als Ruling 9.10.).
   cs = cs.filter(c => hasNumericCreatureLevel(engine.getEffectiveCardData(c.inst) || engine._getCardDB()[c.inst.name]));
   return cs;
@@ -366,6 +373,7 @@ async function _zahleTribut(ctx) {
   // ★ Welle 10 (Al, R3 / A02-deepsea-16): „returning 2 or more Creatures" ist EIN Rückgabe-Ereignis — Siphem/Teppes/Analyzer/Gatherer
   // reagieren einmal (nicht je Kreatur); Blood Moon zählt weiter je Kreatur (liest `returnedInsts`).
   const batch = [];
+  const lockSummonsAfter = chosenInsts.some(i => (i.turnPlayed || 0) === (gs.turn || 0) && !!loadCardEffect(i.name)?.locksSummonsWhenBouncedSameTurn);
   for (const inst of others) {
     if (!inst) continue;
     await returnSupportCreatureToHand(engine, inst, CARD_NAME, { toPlayer: pi, batch, sourceOwner: pi, kosten: true });   // W71b: Tribut = Kosten, kein Monia-Fenster
@@ -379,6 +387,7 @@ async function _zahleTribut(ctx) {
   return {
     heroIdx: zonePick.heroIdx, slotIdx: zonePick.slotIdx, landSeite,
     tributed: chosenInsts.map(i => i.name),
+    lockSummonsAfter,
   };
 }
 
@@ -437,7 +446,7 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(ctx.cardOwner, {
       ...SACRIFICE_SPEC,
-      filter: (c) => (c.inst?.turnPlayed || 0) !== turn,
+      filter: (c) => _tributZugOk(c.inst, turn),
     }, ctx.card?.id);
   },
 
@@ -445,7 +454,7 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(pi, {
       ...SACRIFICE_SPEC,
-      filter: (c) => (c.inst?.turnPlayed || 0) !== turn,
+      filter: (c) => _tributZugOk(c.inst, turn),
     }, null)
       && (() => { const cs = _collectTributeCandidates(engine, pi, null); const ids = new Set(cs.map(c => c.inst.id)); return cs.some(c => _landingAllowed(engine, pi, c.inst, ids)); })();   // W17a/W19a: es muss eine freiwerdende Zone geben
   },
@@ -514,6 +523,7 @@ module.exports = {
     const zonePick = { heroIdx: kosten.heroIdx, slotIdx: kosten.slotIdx };
     const landSeite = kosten.landSeite;
     const chosenTargetsNamen = kosten.tributed;
+    const sperren = () => { if (kosten.lockSummonsAfter) ps.summonLocked = true; };   // Infected Squirrel: erst nach der eigenen Landung
 
     // ── Step 4: start the manifest, then wait to the midpoint ───────
     engine._broadcastEvent('dark_deepsea_god_manifest', { owner: pi });
@@ -528,7 +538,7 @@ module.exports = {
       fireHooks: true,
       ...(landSeite !== pi ? { heldSeite: landSeite } : {}),   // Styx 28.9.
     });
-    if (!result) return false;
+    if (!result) { sperren(); return false; }
 
     // ── Step 6: wait the remaining half of the animation ────────────
     await engine._delay(MANIFEST_HALF_MS);
@@ -537,6 +547,7 @@ module.exports = {
     await _fireAoEAsSource(engine, pi, result.inst, /*isCopy*/ false);
 
     // ── Step 9: server skips summonCreature ─────────────────────────
+    sperren();
     ps._placementConsumedByCard = CARD_NAME;
     engine.log('ddg_summon', {
       player: ps.username,

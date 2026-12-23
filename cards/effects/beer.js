@@ -58,13 +58,11 @@ module.exports = {
 
   getValidTargets: (gs, pi, engine) => {
     if (!engine) return [];
-    const negKeys = getCleansableStatuses();
 
     // Kontrolle statt Seite (Styx 28.9.): „targets you control" — IDs physisch.
     const heroes = engine.heroesControlledBy(pi)
       .filter(({ hero, physOwner, heroIdx }) => hero?.name && hero.hp > 0
-        && hero.statuses && (negKeys.some(k => hero.statuses[k])
-          || engine.heroHatRuhendesAnhaengsel(physOwner, heroIdx)))   // 18.11.2026: auch ein RUHENDES Status-Anhaengsel (`attach:`-Eintrag) macht den Helden zum Ziel
+        && engine.cleansableHeroEntries(physOwner, heroIdx).length > 0)   // nur was sich wirklich entfernen lässt (ohne unheilbare Status, samt ruhender Status-Anhängsel)
       .map(({ physOwner, heroIdx, hero }) => ({
         id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name,
       }));

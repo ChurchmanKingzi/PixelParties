@@ -269,6 +269,7 @@ module.exports = {
       sourceLabel:       CARD_NAME,
     });
     engine.grantAdditionalAction(inst, typeId);
+    inst.counters._nachwirkung = true;   // engine-direkt-ok: Merker — der Zuschlag überlebt, wenn die Karte die Ablage verlässt (Guardian Beast Gou)
 
     // Stamp the player-level "On Steroids" flag — the client reads
     // `me.onSteroids` / `opp.onSteroids` and renders the buff badge

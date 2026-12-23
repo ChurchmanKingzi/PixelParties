@@ -242,7 +242,7 @@ module.exports = {
       let opfer = null;
       await engine.opferEreignis(pi, async (ereignis) => {   // Held und Creatures sind EIN Opfer (Temple of Sacrifice fragt einmal je Art)
       opfer = await engine.actionDefeatHero(quelle, hero, { reason: CARD_NAME, respectFirstTurnProtection: false, isSacrifice: true });
-      if (!opfer?.defeated || gs.result) return;
+      if (!(opfer?.defeated || opfer?.wiederbelebt) || gs.result) return;   // `wiederbelebt`: Guardian Angel holte den Helden sofort zurück — geopfert WURDE er
       ereignis.held();
       // ── ③ Alle Creatures in seinen Support Zones werden geopfert ──
       for (const c of insassenVon(engine, pi, heroIdx)) {
@@ -251,7 +251,7 @@ module.exports = {
         await engine.opfereKreatur(c, quelle, {});
       }
       });
-      if (!opfer?.defeated) {
+      if (!opfer?.defeated && !opfer?.wiederbelebt) {
         // Eine Reaktion hat die Niederlage ersetzt/negiert (oder verhindert): das Opfer ist nicht bezahlt, die Karte ist gespielt, der Rest entfällt.
         // (Ein Extra-Leben-Held gilt weiter als besiegt: `defeated: true`, die Wirkung läuft.)
         if (mitFigur) bc('abort');

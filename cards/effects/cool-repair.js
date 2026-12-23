@@ -23,7 +23,7 @@ const { loadCardEffect } = require('./_loader');
 const { getCardDB: _getCardDB } = require('./_card-db');
 // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): „a Hero you control" = die EINE Auslegungsstelle fuer Effekt-Ausruester
 // (`_equip-shared.js`): eigene Helden ohne die abgegebenen, plus uebernommene Gegnerhelden mit Recht `ausruesten` (Regel 29.9.).
-const { ausruestTraegerMitSeite, waehleAusruestPlatz } = require('./_equip-shared');
+const { ausruestTraegerMitSeite, waehleAusruestPlatz, preisAmTraeger } = require('./_equip-shared');
 
 // ─── MODULE-LEVEL CARD DB (cached) ───────
 
@@ -65,10 +65,9 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
   return false;
 }
 
-/** W16e (F01-01) / W28a: gibt es einen kontrollierten, lebenden, nicht eingefrorenen Helden mit freier Zone, der `cardName` laut Ausruestregeln tragen darf? */
-function _hatLegalenTraeger(engine, ps, cardName) {
-  const pi = engine.gs.players.indexOf(ps);
-  return ausruestTraegerMitSeite(engine, pi, cardName).length > 0;
+/** „This Artifact's Cost becomes half the equipped Artifact's Cost": an diesem Helden (Idej Swords kosten am passenden Lord 0). */
+function _halberPreis(engine, pi, cd, seite, heroIdx) {
+  return Math.ceil(preisAmTraeger(engine, pi, cd, cd.cost || 0, seite, heroIdx) / 2);
 }
 
 /**
@@ -85,15 +84,19 @@ function _buildEligibleGallery(gs, pi, engine) {
     if (!_isEquipByData(cardName)) continue;
     const cd = cardDB[cardName];
     const equipCost = cd.cost || 0;
-    // Bezahlbarkeit des halben Preises (inkl. Kreditrahmen).
-    if (engine && !engine.canAffordGold(pi, Math.ceil(equipCost / 2), 'Cool Repair')) continue;
     if (!engine && Math.ceil(equipCost / 2) > gold) continue;
 
     // W16e (F01-01): nur Ausruestung, die irgendein eigener Held tragen darf (`canEquipToHero`: Crusader's, Grimoire, Cloak …).
-    if (engine && !_hatLegalenTraeger(engine, ps, cardName)) continue;
+    // Dazu muss der halbe Preis an ihm bezahlbar sein (inkl. Kreditrahmen).
+    let repairCost = Math.ceil(equipCost / 2);
+    if (engine) {
+      const preise = ausruestTraegerMitSeite(engine, pi, cardName).map(h => _halberPreis(engine, pi, cd, h.seite, h.heroIdx)).filter(p => engine.canAffordGold(pi, p, 'Cool Repair'));
+      if (preise.length === 0) continue;
+      repairCost = Math.max(...preise);   // Anzeige: der übliche Preis; am passenden Lord ist er 0
+    }
 
     if (seen.has(cardName)) continue; // Dedup — count handled below
-    seen.set(cardName, { cost: equipCost, count: _countIn(ps.discardPile, cardName) });
+    seen.set(cardName, { cost: equipCost, repairCost, count: _countIn(ps.discardPile, cardName) });
   }
 
   return [...seen.entries()]
@@ -102,7 +105,7 @@ function _buildEligibleGallery(gs, pi, engine) {
       name,
       source: 'discard',
       cost: data.cost,
-      repairCost: Math.ceil(data.cost / 2),
+      repairCost: data.repairCost,
       count: data.count,
     }));
 }
@@ -161,14 +164,12 @@ module.exports = {
     if (!_isEquipByData(equipName)) return { cancelled: true };
 
     // ── Step 2: Calculate and check dynamic cost ──
-    const equipCost = cd.cost || 0;
-    const repairCost = Math.ceil(equipCost / 2);
-
-    // Bezahlbarkeit inkl. Kreditrahmen (16.8.): ohne den blockiert
-    // diese Zeile genau die Zahlung, die der Ziel-Waehler oben
-    // bereits erlaubt hat — Als Book-of-Doom-Report.
-    if (!engine.canAffordGold(pi, repairCost, 'Cool Repair')) {
-      engine.log('cool_repair_no_gold', { player: ps.username, needed: repairCost, have: ps.gold || 0 });
+    // Der Preis hängt am Träger (Idej Swords): wählbar sind nur Helden, an denen er bezahlbar ist (inkl. Kreditrahmen).
+    const preisAn = (seite, hi) => _halberPreis(engine, pi, cd, seite, hi);
+    const bezahlbar = (seite, hi) => engine.canAffordGold(pi, preisAn(seite, hi), 'Cool Repair');
+    const preise = [...new Set(ausruestTraegerMitSeite(engine, pi, equipName).filter(h => bezahlbar(h.seite, h.heroIdx)).map(h => preisAn(h.seite, h.heroIdx)))].sort((a, b) => a - b);
+    if (preise.length === 0) {
+      engine.log('cool_repair_no_gold', { player: ps.username, needed: Math.ceil((cd.cost || 0) / 2), have: ps.gold || 0 });
       return { cancelled: true };
     }
 
@@ -178,17 +179,19 @@ module.exports = {
     const negVorher = engine.negationsStand();
     const platz = await waehleAusruestPlatz(engine, pi, equipName, {
       title: 'Cool Repair',
-      description: `Select a Support Zone to equip ${equipName} to. (Cost: ${repairCost}G)`,
+      description: `Select a Support Zone to equip ${equipName} to. (Cost: ${preise.join('G or ')}G${preise.length > 1 ? ', depending on the Hero' : ''})`,
+      filter: bezahlbar,
       confirmLabel: '🔧 Equip!',
     });
     if (!platz) {
       if (!engine.negiertSeit(negVorher)) return { cancelled: true };
-      if (repairCost > 0) await engine._payCardCost(pi, repairCost);   // in der Zielwahl negiert (Party Crasher): gespielt, der Preis bleibt bezahlt
+      if (preise[0] > 0) await engine._payCardCost(pi, preise[0]);   // in der Zielwahl negiert (Party Crasher): gespielt, der Preis bleibt bezahlt
       return true;
     }
     const destHeroIdx = platz.heroIdx;
     const destSlot = platz.slot;
     const destSeite = platz.seite;
+    const repairCost = preisAn(destSeite, destHeroIdx);
     const dps = gs.players[destSeite];
 
     // Final validation: slot still free? (Darion: der Equip-Stapel des Helden nimmt weitere Equips auf — dort ist „belegt" der Normalfall.)

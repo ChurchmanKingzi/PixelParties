@@ -6,7 +6,7 @@
 //  Special poison handling: stacks transfer.
 // ═══════════════════════════════════════════
 
-const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
+const { STATUS_EFFECTS } = require('./_hooks');
 const { freieZonenZiele } = require('./_zonen-ziele-shared');
 
 function getTargetStatuses(target, engine) {
@@ -76,7 +76,6 @@ function kreaturAblauf(engine, inst, key, daten) {
 
 function getOwnStatusedTargets(gs, pi, engine) {
   if (!engine) return [];
-  const negKeys = getCleansableStatuses();
 
   // Kontrolle statt Seite (Styx 28.9.): „a target you control" — Helden
   // beider Spalten, sofern `pi` sie kontrolliert (Ziel bleibt physisch).
@@ -84,7 +83,7 @@ function getOwnStatusedTargets(gs, pi, engine) {
     const hero = gs.players[t.owner].heroes[t.heroIdx];
     if (engine.heroSideOf(t.owner, hero) !== pi) return false;
     // 18.11.2026: auch ein RUHENDES Status-Anhaengsel (`attach:`-Eintrag) macht den Helden zum Ziel
-    return hero.statuses && (negKeys.some(k => hero.statuses[k]) || engine.heroHatRuhendesAnhaengsel(t.owner, t.heroIdx));
+    return engine.cleansableHeroEntries(t.owner, t.heroIdx).length > 0;   // nur was sich wirklich entfernen lässt
   });
 
   const creatures = engine.getCreatureTargets(pi).filter(t => {
@@ -179,26 +178,7 @@ module.exports = {
   isTargetingArtifact: true,
 
   canActivate: (gs, pi, engine) => {
-    // Schnellpfad: Helden-Status.
-    // Kontrolle statt Seite (Styx 28.9.): beide Spalten, nur kontrollierte
-    // Helden (charmedBy > permaControlBy > physischer Besitzer).
-    const negKeys = getCleansableStatuses();
-    for (let p = 0; p < (gs.players || []).length; p++) {
-      const heroes = gs.players[p]?.heroes || [];
-      for (let hi = 0; hi < heroes.length; hi++) {
-        const hero = heroes[hi];
-        if (!hero?.name || hero.hp <= 0) continue;
-        if ((hero.charmedBy ?? hero.permaControlBy ?? p) !== pi) continue;
-        if (hero.statuses && negKeys.some(k => hero.statuses[k])) return true;
-      }
-    }
-    // BUGFIX: Der Kartentext erlaubt JEDES eigene Ziel ("Choose a
-    // target you control") — Kreaturen-Status (der häufige Fall:
-    // Freezes!) machten Tea spielbar, aber canActivate prüfte nur
-    // Helden. Der CPU-Planner übergibt engine als 3. Argument; damit
-    // deckt die getValidTargets-Prüfung (inkl. Kreaturen) den Rest ab.
-    // Ergebnis vorher: Tea war für die CPU in JEDEM Test unsichtbar,
-    // sobald nur Kreaturen verstatust waren.
+    // Dieselbe Liste wie die Zielwahl: kontrollierte Heroes und Creatures mit einem Status, der sich wirklich entfernen lässt (ein unheilbarer macht Tea nicht spielbar).
     if (engine) {
       try { return getOwnStatusedTargets(gs, pi, engine).length > 0; }
       catch { return false; }

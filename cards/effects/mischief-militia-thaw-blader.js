@@ -142,8 +142,10 @@ module.exports = {
     if (target.type === 'hero') {
       const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (tgtHero && tgtHero.hp > 0) {
-        await ctx.dealDamage(tgtHero, DAMAGE, 'creature');
-        if (tgtHero.hp > 0 && tgtHero.statuses?.frozen) {
+        const treffer = await ctx.dealDamage(tgtHero, DAMAGE, 'creature');
+        // Sculpture Guards („Negate that damage and any effects associated with it to that target"): negierter Schaden taut nicht auf — wie im Creature-Zweig.
+        const negiert = !!treffer?.cancelled && !treffer.healedInstead;
+        if (!negiert && tgtHero.hp > 0 && tgtHero.statuses?.frozen) {
           await engine.cleanseHeroStatuses(tgtHero, target.owner, target.heroIdx, ['frozen'], CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
         }
       }

@@ -169,11 +169,10 @@ module.exports = {
     },
 
     // Heroes — draw 3 per sacrificed Hero (flagged via isSacrifice).
-    onHeroKO: async (ctx) => {
+    // `onHeroSacrificed` statt `onHeroKO`: feuert auch, wenn Guardian Angel den geopferten Helden sofort wiederbelebt (er WAR geopfert); Tod durch HP-Kosten (Foresta) nie.
+    onHeroSacrificed: async (ctx) => {
       if (ctx.cardZone !== 'area') return;
-      if (!ctx.isSacrifice) return;
       if (ctx._engine._opferEreignis) return;   // mehrere Opfer auf einmal (`engine.opferEreignis`): `onSacrificeBatch` fragt einmal
-      if (ctx.hpKosten) return;   // Welle 12 (Al): Tod durch HP-Kosten (Foresta) ist kein Opfer
       const drawPlayer = ctx.source?.owner ?? ctx.source?.controller;
       await offerDraw(ctx._engine, drawPlayer, 3);
     },

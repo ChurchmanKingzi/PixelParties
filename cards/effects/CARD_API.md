@@ -28865,6 +28865,22 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **„A Hero takes damage" in der Hand der Gegenseite:** `isOppPreDamageReaction` (`oppPreDamageCondition`, `oppPreDamageResolve`) darf ebenfalls `{ nachTreffer: { karte } }` liefern (Elixir of Rage).
 * **„The negated Artifact's Cost"** (Tool Freezer): der Cost der Karte, auch wenn sie gratis gespielt wurde (`link.ohneBezahlung`).
 * **Pflicht-Auswahl im Deck-Blick:** `deckPeekPick` mit `pflicht: true` zeigt keinen „nichts nehmen"-Knopf.
+* **Läuft an diesem Hero gerade eine Karte?** `engine.heldKarteLaeuft(seite, heroIdx, 'Attack')` — auch während ihrer Kette, bevor die Zähler sie kennen („1 Attack per turn", Idej Sword - Muras).
+* **Karten, die sich beim Ablegen selbst löschen:** `engine.ablageSelbstLoeschung(p, name, { source })` gilt auf jedem Weg in die Ablage (Timid Tanuki, Magenta).
+* **Preis einer Ausrüstung am gewählten Träger:** `preisAmTraeger` (`_equip-shared.js`); `waehleAusruestPlatz` nimmt `cfg.filter`. Lolek/Cool Repair fragen damit den Rabatt der Idej Swords.
+* **„Hero wurde geopfert"** (`onHeroSacrificed`, `engine._meldeHeldenOpfer`): auch wenn Guardian Angel ihn rettet; `actionDefeatHero` liefert dann `{ defeated: false, wiederbelebt: true }`.
+* **Karten, die sich HP mit dem Hero teilen:** `increaseMaxHp` erhöht die max HP des Heroes.
+* **Koperniko** (`onHandAddFromPile`) reagiert auf jede Suche „you may add … from your deck", auch außerhalb des normalen Ausspielens.
+* **Hero aus dem Deck unter einen Dream Lander:** nur über `heldHolbar(engine, pi, name)` (`_dream-lander-shared.js`; Knight of Kings sperrt das Deck, nicht die Hand).
+* **Ziel-Reaktionen bei Flächenwirkung:** `preDamageMultiTargetWindow` markiert mit `_isAoeCheck`, wenn `opts.simultan` oder `opts.flaeche` gesetzt ist — „wähle"-Reaktionen (Dream World Switcheroo) bleiben dann zu.
+* **Rückkehr vom Brett auf die Hand** (`returnSupportCreatureToHand`, Deepsea-Tausch) feuert `onCardLeaveZone` VOR dem Zonenwechsel mit `leavingCard`, `source`, `sourceOwner`: „leaves the board" gilt auch hier.
+* **`lockSummonsAfter`** in den Beschwörungskosten (`paySummonCost`): die Sperre von Infected Squirrel gilt auch, wenn die Beschwörung negiert wird.
+* **Zauber, der aus der Ablage weiterwirkt:** `engine.zauberWirktAusDerAblage(inst)` hält die Träger-Instanz am Leben, auch wenn die Karte die Ablage verlässt (`counters._nachwirkung`: nicht die Karte selbst; Stapel-Entnahmen übergehen sie).
+* **Übernommener Hero und seine Abilities:** freie und Aktions-Abilities gehören dem Kontrolleur; die Listen und `doActivate…Ability` weisen den alten Besitzer ab. Rüstungen am Hero (`applyRedirectWindows`) fragen ebenfalls den Kontrolleur.
+* **`performImmediateAction` mit `heroOwner`** (Coffee, Triumphant Return, Junshi): der übernommene Hero bekommt Creatures, Abilities und Heldeneffekte wie ein eigener. Die Frage trägt dann `fremdeHelden` statt `heroIdx`.
+* **`cleansableHeroEntries`** führt nur, was sich wirklich entfernen lässt (nicht `unhealable`, nicht Poison unter Stinky Stables). Zielfilter und `canActivate` von Heilkarten fragen `.length > 0` statt die Status selbst zu lesen; `cleanseHeroStatuses` liefert die entfernten Schlüssel („if you removed at least 1 …").
+* **Equipment, das ein Effekt SPIELT** (Experimentation, Deepsea Treasure, Dajan), öffnet vor dem Anlegen ein Kettenfenster (`executeCardWithChain`, `ohneBezahlung`); `equipArtifactToHero(…, { from: 'genommen' })` nimmt eine schon entnommene Karte. Bloßes ANLEGEN per Effekt (Lolek, Orchester) ist kein Spielen.
+* **Creature-Filter bei Zielen in Support Zones:** `engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))`.
 
 ### `play_guard_rush` — eine Kreatur schlägt selbst zu (Aggressive Town Guard)
 

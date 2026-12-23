@@ -210,7 +210,7 @@ async function runAntoniaEffect(ctx) {
 
 const { usesLeft, spendUse, refundUse, charges } = require('./_charges');
 const USE_KEY = 'antonia';
-const { heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
+const { heldHolbar, heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
 
 module.exports = {
   // Ladungsanzeige oben rechts (Als Vorgabe 16.8.). SONDERFALL: den
@@ -233,8 +233,7 @@ module.exports = {
     if (ctx.card.counters?.attachedHero) return false;
     const ps = ctx._engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
-    const hasMonia = ctx._engine.handUndVorratListe(ctx.cardOwner).includes(ATTACHABLE)   /* 12.11.: Hand + Crestinas Vorrat */
-      || (ps.mainDeck || []).includes(ATTACHABLE);
+    const hasMonia = heldHolbar(ctx._engine, ctx.cardOwner, ATTACHABLE);
     return hasMonia;
   },
 

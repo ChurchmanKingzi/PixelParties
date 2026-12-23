@@ -48,9 +48,10 @@ module.exports = {
 
   // "the equipped Hero can only use 1 Spell per turn." Consulted by the
   // engine's equip-restriction gate (enabled by the treatAsEquip stamp).
-  canPlayCard(gs, pi, heroIdx, cardData /*, engine */) {
+  canPlayCard(gs, pi, heroIdx, cardData, engine) {
     if (!cardData || cardData.cardType !== 'Spell') return true;
     const hero = gs.players?.[pi]?.heroes?.[heroIdx];
+    if (hero && (engine || gs._engineRef)?.heldKarteLaeuft?.(pi, heroIdx, 'Spell')) return false;   // der laufende Spell (Reaction-Spell in seiner Kette)
     return !hero || hero._letzterSpellZug !== gs.turn;   // zentral gestempelt (`runHooks`): zählt auch Spells vor dem Ausrüsten (Spielgestalter 23.12.2026)
   },
 

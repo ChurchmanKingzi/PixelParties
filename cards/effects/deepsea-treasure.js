@@ -172,9 +172,24 @@ module.exports = {
             cancellable: true,
           });
           if (!platz) continue;
-          const _ausgeruestet = await equipArtifactToHero(engine, pi, name, platz.owner ?? pi, platz.heroIdx, platz.slotIdx, {
-            from: 'hand', source: CARD_NAME,
+          // Das Artifact wird GESPIELT: Kettenfenster vor dem Anlegen (Tool Freezer, Rusty Touch …). Die Karte wartet solange auf der Hand.
+          let _ausgeruestet = null;
+          const kette = await engine.executeCardWithChain({
+            fromBoard: true, cardName: name, owner: pi, cardType: 'Artifact', goldCost: 0, ohneBezahlung: true,
+            chosenHero: { owner: platz.owner ?? pi, heroIdx: platz.heroIdx },
+            resolve: async () => {
+              _ausgeruestet = await equipArtifactToHero(engine, pi, name, platz.owner ?? pi, platz.heroIdx, platz.slotIdx, { from: 'hand', source: CARD_NAME });
+              return true;
+            },
           });
+          if (kette.negated && (await engine.takeFromPile(pi, 'hand', name, { source: CARD_NAME }))) {
+            const dieb = kette.negatedToHandOf;
+            if (kette.negatedToDeck) engine.legeInStapel(pi, 'deck', name, { mischen: true });
+            else if (Number.isInteger(dieb) && gs.players[dieb]) {
+              await engine.handZugangFenster(dieb, name, { source: CARD_NAME });
+              engine._tagHandCardOrigin?.(dieb, name, pi);   // kehrt später zum Besitzer zurück
+            } else engine.legeInStapel(pi, kette.negatedToDeleted ? 'deleted' : 'discard', name);
+          }
           if (_ausgeruestet) engine.log('deepsea_treasure_played', { player: ps.username, card: name, as: 'equipment' });   // W14: Resistance kann das Ausrüsten blocken (Karte bleibt auf der Hand)
           engine.sync();
           continue;

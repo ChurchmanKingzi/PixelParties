@@ -407,9 +407,10 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
   // Fire the standard leave-zone hook so listeners (Slime Rancher,
   // creature-count watchers, etc.) see it.
   await engine.runHooks('onCardLeaveZone', {
-    card: inst, fromZone: 'support',
+    card: inst, leavingCard: inst, fromZone: 'support',
     fromOwner: seite, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,   // Styx 28.9.
     toZone: 'hand', toOwner: ownerIdx,
+    ...(typeof opts.sourceOwner === 'number' ? { source: { name: sourceName, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 
@@ -763,15 +764,17 @@ async function tryBouncePlace(ctx) {
   //  listeners see it as "now in hand" rather than "still in support",
   //  then untrack it (hand uses names, not CardInstances).
   // ════════════════════════════════════════════
+  // Erst der Abgang (die Kreatur steht für ihre eigenen „leaves the board"-Effekte noch auf ihrem Platz), dann ist sie auf der Hand.
+  await engine.runHooks('onCardLeaveZone', {
+    card: bouncedInst, leavingCard: bouncedInst, fromZone: 'support',
+    fromOwner: seite, fromHeroIdx: bouncedHeroIdx, fromZoneSlot: bouncedSlotIdx,   // Styx 28.9.
+    toZone: 'hand', toOwner: pi,
+    source: { name: cardName, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`)
+    _skipReactionCheck: true,
+  });
   bouncedInst.zone = 'hand';
   bouncedInst.heroIdx = -1;
   bouncedInst.zoneSlot = -1;
-  await engine.runHooks('onCardLeaveZone', {
-    card: bouncedInst, fromZone: 'support',
-    fromOwner: seite, fromHeroIdx: bouncedHeroIdx, fromZoneSlot: bouncedSlotIdx,   // Styx 28.9.
-    toZone: 'hand', toOwner: pi,
-    _skipReactionCheck: true,
-  });
   await engine.runHooks('onCardsReturnedToHand', {
     ownerIdx: pi, returnedCards: [bouncedName], returnedInsts: [bouncedInst],
     fromHeroIdxs: [bouncedHeroIdx], fromZoneSlots: [bouncedSlotIdx],
@@ -912,15 +915,17 @@ async function payBouncePlace(ctx) {
   });
   engine.sync();
 
+  // Erst der Abgang (die Kreatur steht für ihre eigenen „leaves the board"-Effekte noch auf ihrem Platz), dann ist sie auf der Hand.
+  await engine.runHooks('onCardLeaveZone', {
+    card: bouncedInst, leavingCard: bouncedInst, fromZone: 'support',
+    fromOwner: seite, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
+    toZone: 'hand', toOwner: pi,
+    source: { name: cardName, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`)
+    _skipReactionCheck: true,
+  });
   bouncedInst.zone = 'hand';
   bouncedInst.heroIdx = -1;
   bouncedInst.zoneSlot = -1;
-  await engine.runHooks('onCardLeaveZone', {
-    card: bouncedInst, fromZone: 'support',
-    fromOwner: seite, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
-    toZone: 'hand', toOwner: pi,
-    _skipReactionCheck: true,
-  });
   await engine.runHooks('onCardsReturnedToHand', {
     ownerIdx: pi, returnedCards: [bouncedName], returnedInsts: [bouncedInst],
     fromHeroIdxs: [heroIdx], fromZoneSlots: [slotIdx],
@@ -943,7 +948,7 @@ async function landeNachBounce(ctx, data) {
   // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch. ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit GLEICHNAMIGER
   // Creature (auch der gehaltene Platz selbst) ist Landeplatz, vor der ersten leeren (W63a) — und die Karte stapelt sich dort (`zoneEintragen`).
   const slotIdx = require('./_alice-shared').ausweichPlatz(engine, seite, heroIdx, data.slotIdx, cardName, pi);
-  if (slotIdx < 0) return false;
+  if (slotIdx < 0) { if (lockSummonsAfter) ps.summonLocked = true; return false; }
 
   // (B) neue Kreatur in den Platz, frische Instanz.
   engine.zoneEintragen(seite, heroIdx, slotIdx, cardName, pi);
@@ -1430,15 +1435,17 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
 
   // (G) Post-sync hooks. Update the bounced inst's zone fields so
   // onCardLeaveZone listeners see it as "now in hand".
+  // Erst der Abgang (die Kreatur steht für ihre eigenen „leaves the board"-Effekte noch auf ihrem Platz), dann ist sie auf der Hand.
+  await engine.runHooks('onCardLeaveZone', {
+    card: bouncedInst, leavingCard: bouncedInst, fromZone: 'support',
+    fromOwner: seite, fromHeroIdx: bouncedHeroIdx, fromZoneSlot: bouncedSlotIdx,   // Styx 28.9.
+    toZone: 'hand', toOwner: pi,
+    source: { name: sourceName, owner: pi }, sourceOwner: pi,   // Verursacher (`entferntVon`)
+    _skipReactionCheck: true,
+  });
   bouncedInst.zone = 'hand';
   bouncedInst.heroIdx = -1;
   bouncedInst.zoneSlot = -1;
-  await engine.runHooks('onCardLeaveZone', {
-    card: bouncedInst, fromZone: 'support',
-    fromOwner: seite, fromHeroIdx: bouncedHeroIdx, fromZoneSlot: bouncedSlotIdx,   // Styx 28.9.
-    toZone: 'hand', toOwner: pi,
-    _skipReactionCheck: true,
-  });
   await engine.runHooks('onCardsReturnedToHand', {
     ownerIdx: pi, returnedCards: [bouncedName], returnedInsts: [bouncedInst],
     fromHeroIdxs: [bouncedHeroIdx], fromZoneSlots: [bouncedSlotIdx],

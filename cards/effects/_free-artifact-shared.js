@@ -146,6 +146,24 @@ async function fizzleOhnePlatz(engine, pi, name, source) {
   return true;
 }
 
+/** Eine in der Kette negierte Karte (sie liegt in der Bildmitte) geht dorthin, wohin die Negation sie schickt. */
+async function negiertWeglegen(engine, pi, key, name, source, kette) {
+  const dieb = kette.negatedToHandOf;
+  if (kette.negatedToDeck) {
+    await gibFrei(engine, pi, key, name, { dest: 'deck' });
+    engine.legeInStapel(pi, 'deck', name, { mischen: true });
+  } else if (Number.isInteger(dieb) && engine.gs.players[dieb]) {
+    await gibFrei(engine, pi, key, name, { dest: 'center' });
+    await engine.handZugangFenster(dieb, name, { source });
+    engine._tagHandCardOrigin?.(dieb, name, pi);   // kehrt später zum Besitzer zurück
+  } else {
+    const dest = kette.negatedToDeleted ? 'deleted' : 'discard';
+    await gibFrei(engine, pi, key, name, { dest });
+    engine.legeInStapel(pi, dest, name);
+    engine.sync();
+  }
+}
+
 /** Equipment: Platz wählen (Karte liegt in der Mitte), Flug aus der Mitte auf den Platz, anlegen. */
 async function legeAn(engine, pi, name, key, source, o = {}) {
   const gs = engine.gs;
@@ -171,10 +189,22 @@ async function legeAn(engine, pi, name, key, source, o = {}) {
   const seite = platz.side ?? pi;
   // ★ Welle 14 (Al, Q5): Resistance blockt „Ausrüsten per Effekt" — vor dem Flug (die Karte bleibt im Deck).
   if (await engine.heroNonDamageEffectBlocked(seite, platz.heroIdx, 'equip', { sourceOwner: pi, source })) return false;
-  { const preis = preisVon(engine, pi, name, o); if (preis > 0) await engine._payCardCost(pi, preis, { cardName: name }); }
-  await gibFrei(engine, pi, key, name, { dest: 'support', destHeroIdx: platz.heroIdx, destSlotIdx: platz.slotIdx, destSide: seite });
-  const inst = await equipArtifactToHero(engine, pi, name, seite, platz.heroIdx, platz.slotIdx, { from: stapelVon(o), source, animDelay: 120, resistanzGeprueft: true });
-  if (!inst) return false;
+  const preis = preisVon(engine, pi, name, o);
+  // Auch ein Equipment-Artifact wird GESPIELT: Kettenfenster vor dem Anlegen (Tool Freezer, Rusty Touch …) — wie bei Dajan und den normalen Artifacts.
+  if (!(await engine.takeFromPile(pi, stapelVon(o), 0, { source }))) return false;
+  let inst = null;
+  const kette = await engine.executeCardWithChain({
+    fromBoard: !o.mitKosten, cardName: name, owner: pi, cardType: 'Artifact', goldCost: preis, ohneBezahlung: !o.mitKosten,
+    chosenHero: { owner: seite, heroIdx: platz.heroIdx },
+    resolve: async () => {
+      if (preis > 0) await engine._payCardCost(pi, preis, { cardName: name });
+      await gibFrei(engine, pi, key, name, { dest: 'support', destHeroIdx: platz.heroIdx, destSlotIdx: platz.slotIdx, destSide: seite });
+      inst = await equipArtifactToHero(engine, pi, name, seite, platz.heroIdx, platz.slotIdx, { from: 'genommen', source, animDelay: 120, resistanzGeprueft: true });
+      if (!inst) { engine.legeInStapel(pi, 'discard', name); engine.sync(); }   // Platz inzwischen belegt: gespielt und verpufft
+      return true;
+    },
+  });
+  if (kette.negated) { await negiertWeglegen(engine, pi, key, name, source, kette); return 'equip'; }
   engine.log('free_artifact_played', { player: ps.username, card: name, as: 'equipment', by: source });
   return 'equip';
 }
@@ -264,17 +294,7 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
     engine.sync();
   };
   if (kette.negated) {
-    const dieb = kette.negatedToHandOf;
-    if (kette.negatedToDeck) {
-      await gibFrei(engine, pi, key, name, { dest: 'deck' });
-      engine.legeInStapel(pi, 'deck', name, { mischen: true });
-    } else if (Number.isInteger(dieb) && gs.players[dieb]) {
-      await gibFrei(engine, pi, key, name, { dest: 'center' });
-      await engine.handZugangFenster(dieb, name, { source });
-      engine._tagHandCardOrigin?.(dieb, name, pi);   // kehrt später zum Besitzer zurück
-    } else {
-      await aufAblage(kette.negatedToDeleted ? 'deleted' : 'discard');
-    }
+    await negiertWeglegen(engine, pi, key, name, source, kette);
   } else if (gs._spellPlacedOnBoard) {
     delete gs._spellPlacedOnBoard;                    // die Karte hat sich selbst aufs Brett gelegt
     await gibFrei(engine, pi, key, name, { dest: 'center' });

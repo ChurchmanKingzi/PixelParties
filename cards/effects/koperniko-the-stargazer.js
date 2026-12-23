@@ -162,5 +162,13 @@ module.exports = {
   hooks: {
     afterSpellResolved: async (ctx) => { await pruefeUndBiete(ctx); },
     afterArtifactUsed: async (ctx) => { await pruefeUndBiete(ctx); },
+    // Suchen außerhalb des normalen Ausspielens (Reaction-Artifacts wie Idol of Crestina, Brett- und Phasen-Effekte: Rain Viola, New Moon, Snake Race Boat,
+    // Spatial Crevice) erreichen die beiden Fenster oben nicht. Die Engine meldet jeden Zugang aus dem Deck am Ende SEINER Wirkung mit allen Karten dieser
+    // Quelle. Bei einem normalen Ausspielen war die Strichliste dann schon ausgewertet und leer.
+    onHandAddFromPile: async (ctx) => {
+      const tally = ctx._engine._deckAddTally;
+      if (!tally || tally.pi !== ctx.playerIdx || tally.source !== ctx.sourceName || ctx._engine.gs._spellResolutionDepth > 0) return;
+      await pruefeUndBiete(ctx);
+    },
   },
 };

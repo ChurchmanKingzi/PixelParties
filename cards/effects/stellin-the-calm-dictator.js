@@ -98,7 +98,7 @@ function isHostable(engine, pi, heroIdx, cardData, physOwner = pi) {
   if (hero.hp <= 0) return false;
   const s = hero.statuses || {};
   // Welle 12 (Al): ein bloss Effekt-negierter Held beschwoert normal; harte Form (Abilities negiert) -> nur Stufe 0 ueber `heroMeetsLevelReq`.
-  if (s.frozen || s.stunned || s.bound) return false;
+  if (s.frozen || s.stunned || s.bound || s.webbed) return false;
   // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte): eine freie ODER — mit Alice-Teilung des Beschwoerers — die Zone einer
   // GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
   if (firstFreeSlot(ps, heroIdx) < 0 && !(cardData.name && engine.hatBeschwoerZone(pi, cardData.name, { seite: physOwner, heroIdx, nurBasis: true, namedHeroesOnly: true }))) return false;
@@ -203,6 +203,8 @@ async function runStellinEffect(ctx) {
   const ps      = gs.players[pi];
   if (!ps) return false;
   if (ps.summonLocked) return false;
+  // „as an additional Action" — unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich (die Ladung bucht `meldeBeschwoerungAlsAktion`).
+  if (engine.zusatzaktionGesperrt(pi)) return false;
 
   const cardDB = engine._getCardDB();
 
@@ -249,6 +251,7 @@ async function runStellinEffect(ctx) {
     let userCancelled = false;
     for (const cardName of chosen) {
       if (userCancelled) break;
+      if (placed > 0 && engine.zusatzaktionGesperrt(pi)) break;   // jede Kreatur ist eine eigene Zusatzaktion (Ladungen der Mission)
       // Re-verify hand presence — previous placements' onPlay hooks
       // could have moved cards around.
       if (!engine._rxQuelleFuer(ps, cardName)) continue;   // Hand oder Crestinas Vorrat
@@ -277,7 +280,10 @@ async function runStellinEffect(ctx) {
         hookExtras,
         animationType: 'summon',
       });
-      if (res?.inst) placed++;
+      if (res?.inst) {
+        placed++;
+        await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, res.inst, seite);   // „as additional Actions" (wie Vullary)
+      }
     }
     if (placed === 0) return false;
     engine.log('stellin_trigger_hand', { player: ps.username, placed });
@@ -315,6 +321,7 @@ async function runStellinEffect(ctx) {
     return false;
   }
 
+  if (summonRes.inst) await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, chosenName, summonRes.inst, seite);   // „as an additional Action"
   engine.shuffleDeck(pi, 'main');
   engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
   const oi = engine.opponentOf(pi);
@@ -330,7 +337,7 @@ async function runStellinEffect(ctx) {
   return true;
 }
 
-const { heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
+const { heldHolbar, heldFolgtAbgang } = require('./_dream-lander-shared');   // A07-05
 
 module.exports = {
   activeIn: ['support'],
@@ -350,8 +357,7 @@ module.exports = {
     if (ctx.card.counters?.attachedHero) return false;
     const ps = ctx._engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
-    const hasStellan = ctx._engine.handUndVorratListe(ctx.cardOwner).includes(ATTACHABLE)   // 12.11.: Hand + Crestinas Vorrat
-      || (ps.mainDeck || []).includes(ATTACHABLE);
+    const hasStellan = heldHolbar(ctx._engine, ctx.cardOwner, ATTACHABLE);
     return hasStellan;
   },
 
