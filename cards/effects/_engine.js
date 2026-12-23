@@ -3349,6 +3349,29 @@ class GameEngine {
     }
   }
 
+  /**
+   * ★ Spielgestalter 23.12.2026 („mach das zur generellen Regel"): eine NEGIERTE Aktion wurde trotzdem ausgeführt — „when this Hero performs an Action / uses an Attack or Spell /
+   * summons a Creature" löst auch dann aus. Eigener Hook `onActionPrevented` (Felder wie `onAnyActionResolved` bzw. mit `isReaction` wie `onReactionResolved`, dazu `wurdeNegiert`), weil an
+   * `onAnyActionResolved` die Buchungen der Aktion hängen (Aktionsfolge, Mission-Ladung, Ersatzaktion). Bleed gilt ebenso. Nur an Stellen rufen, an denen `onAnyActionResolved` NICHT mehr folgt.
+   */
+  async meldeAktionVerhindert(info = {}) {
+    if (this.gs.result || this._aborted || !Number.isInteger(info.playerIdx)) return;
+    const ctx = { isAdditional: false, isInherent: false, isFree: false, ...info, wurdeNegiert: true, _skipReactionCheck: true };
+    if (ctx.cardName && !ctx.playedCardName) ctx.playedCardName = ctx.cardName;
+    try {
+      await this.runHooks('onActionPrevented', ctx);
+      if (!ctx.isReaction && !ctx.isSurprise) await this._processBleedAfterAction(ctx);
+      await this._flushSurpriseDrawChecks();
+    } catch (err) { console.error('[Engine] onActionPrevented:', err.message); }
+  }
+
+  /** Gegenstück zu `meldeAktivEffekt` für eine NEGIERTE Aktivierung (Madame Guillotine: „uses the active effect of a Hero or Ability"): Hook `onActiveEffectPrevented`. */
+  async meldeAktivEffektVerhindert(info = {}) {
+    if (this.gs.result || this._aborted) return;
+    try { await this.runHooks('onActiveEffectPrevented', { ...info, wurdeNegiert: true, _skipReactionCheck: true }); }
+    catch (err) { console.error('[Engine] onActiveEffectPrevented:', err.message); }
+  }
+
   async _processBleedAfterAction(info) {
     if (!info || this._aborted) return false;
     if (!this._bleedTriggersForAction(info)) return false;
@@ -15082,8 +15105,8 @@ class GameEngine {
     // selbst „outside their Resource Phase" verlangen (Pure Advantage
     // Camel), pruefen die Phase weiterhin selbst (`drawInfo.phase`).
     if (!opts._skipBatchHook && !opts._unpreventable && !opts._isResourceDraw) {
-      const batchCtx = { playerIdx, amount: count, deckType: 'main', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}) };
-      batchCtx.effektNegieren = () => { batchCtx.amount = 0; batchCtx.effektNegiert = true; };
+      const batchCtx = { playerIdx, amount: count, deckType: 'main', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}), unnegierbar: !!opts.unnegierbar };   // „This effect cannot be negated" (Pharaoh)
+      batchCtx.effektNegieren = () => { if (batchCtx.unnegierbar) return; batchCtx.amount = 0; batchCtx.effektNegiert = true; };
       await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
       if (batchCtx.effektNegiert) this.laufendenEffektAbbrechen();
       count = Math.max(0, batchCtx.amount);
@@ -15788,8 +15811,8 @@ class GameEngine {
     // Regel wie v1344 fuer den Hauptdeck-Weg: nur `_isResourceDraw`
     // ueberspringt das Fenster).
     {
-      const batchCtx = { playerIdx, amount: count, deckType: 'potion', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}) };
-      batchCtx.effektNegieren = () => { batchCtx.amount = 0; batchCtx.effektNegiert = true; };
+      const batchCtx = { playerIdx, amount: count, deckType: 'potion', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}), unnegierbar: !!opts.unnegierbar };   // „This effect cannot be negated" (Pharaoh)
+      batchCtx.effektNegieren = () => { if (batchCtx.unnegierbar) return; batchCtx.amount = 0; batchCtx.effektNegiert = true; };
       await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
       if (batchCtx.effektNegiert) this.laufendenEffektAbbrechen();
       count = Math.max(0, batchCtx.amount);
@@ -20675,6 +20698,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._inReactionCheck = _aeussere;
     }
     if (!k?.negated) return false;
+    this._negierteLandung = { name: inst.name, turn: this.gs.turn };
     const stapel = o.besitzer ?? this.kartenBesitzerVon(inst);
     await this._negatedPlacementRoute(inst.name, isSeat(this, stapel) ? stapel : pi, 'support', {
       zoneOwner: this.physicalSide(inst), hostHeroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, instId: inst.id,
@@ -20689,6 +20713,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const alsReaction = !!opts?.alsReaction && !alsZusatzaktion && !platzieren;   // Reaction-Creature OHNE „additional Action" (Doomed Town Guard, Batling, Kirin): ihr Hero beschwört sie trotzdem
     delete rest.alsZusatzaktion;
     delete rest.alsReaction;
+    let _negiert = false;
+    this._negierteLandung = null;
     // ── REACTION-CREATURES AUS DER HAND SIND „GESPIELTE REACTIONS" (Front Soldier, Als Vorgabe 10.10.) ──────────────
     // Doomed Town Guard, Explosive Drone, Enhanced Guard Dog, Chaorc Rider Warg und Elven Rider beschwören sich über ihren EIGENEN Hook-Weg
     // (kein Kettenfenster): nach dem Ja nehmen sie die Karte aus der Hand und rufen hier `summonCreatureWithHooks` mit `fromHandIdx` +
@@ -20707,6 +20733,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           });
           this.handKartenBesitzerPs(_rBesitzer, cardName)?.discardPile?.push(cardName);   // W63c: Ablage des permanenten Besitzers
           this.sync();
+          await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx: _rBesitzer, heroIdx, heroOwner: playerIdx, cardName, isReaction: true });
           return { negated: true, inst: null };
         }
       }
@@ -20747,6 +20774,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           this._inReactionCheck = _aeussere;
         }
         if (!k?.negated) return false;
+        _negiert = true;
+        this._negierteLandung = { name: cardName, turn: this.gs.turn };
         // Stapel des WAHREN Besitzers (aus wessen Deck die Karte kommt): fremde Ablage (`_stapelBesitzer`), gestohlene Handkarte (Stempel der Instanz).
         const _stapel = rest._stapelBesitzer ?? this.kartenBesitzerVon(inst);
         await this._negatedPlacementRoute(cardName, isSeat(this, _stapel) ? _stapel : _besitzer, 'support', {
@@ -20779,7 +20808,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       _bezahlungZurueck();
       if (ergebnis?.inst) this.zusatzaktionFest(_zusatzLadung); else this.zusatzaktionErstatten(_zusatzLadung);
     }
-    if (alsZusatzaktion && ergebnis?.inst) {
+    if (_negiert && !ergebnis?.inst && (alsZusatzaktion || alsReaction)) {
+      this._negierteLandung = null;
+      await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx: rest.controller ?? playerIdx, heroIdx, heroOwner: playerIdx, cardName, isAdditional: !alsReaction, isReaction: alsReaction });
+    } else if (alsZusatzaktion && ergebnis?.inst) {
       // Die Aktion gehoert dem BESCHWOERER (`controller`), nicht der
       // Feldseite — bei einem uebernommenen Helden der Gegenspalte (Styx).
       await this.meldeBeschwoerungAlsAktion(rest.controller ?? playerIdx, heroIdx, cardName, ergebnis.inst, playerIdx, { ohneMissionLadung: true, hauptaktion: !!_zusatzLadung?.haupt });   // Ladung oben gebucht
@@ -20828,6 +20860,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       isAdditional: !haupt, isInherent: false, isFree: false,
       _skipReactionCheck: true,
     });
+  }
+
+  /**
+   * Gegenstück zu `meldeBeschwoerungAlsAktion`, wenn die Beschwörung „as an additional Action" keine Creature ergab: wurde sie beim Landen NEGIERT (Off Duty), hat der Hero die Aktion trotzdem
+   * ausgeführt (`meldeAktionVerhindert`); war es ein Abbruch, passiert nichts. Aufruf im `else` der Erfolgsmeldung; `true` = sie war negiert (Limits bleiben verbraucht).
+   */
+  async meldeNegierteBeschwoerung(playerIdx, heroIdx, cardName, heroOwner = playerIdx) {
+    const n = this._negierteLandung;
+    if (n?.name !== cardName || n.turn !== this.gs.turn) return false;
+    this._negierteLandung = null;
+    await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx, heroIdx, heroOwner, cardName, isAdditional: true });
+    return true;
   }
 
   /**
@@ -24356,6 +24400,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // v1399: ein bestehendes Gift behaelt den Verursacher des ERSTEN Stapels.
     const _vorher = target.statuses[statusName];
     target.statuses[statusName] = { ...opts, appliedTurn: this.gs.turn, ...(_vorher && typeof _vorher === 'object' ? { seitZug: _vorher.seitZug ?? _vorher.appliedTurn } : {}) };
+    if (statusName === 'burned') this._burnIstDauerhaft(target.statuses[statusName]);
     if (statusName === 'poisoned' && _vorher && typeof _vorher === 'object' && _vorher.appliedByCard !== undefined) {
       for (const k of ['appliedBy', 'appliedByHero', 'appliedByInst', 'appliedByCard']) target.statuses[statusName][k] = _vorher[k];
     } else {
@@ -31046,6 +31091,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // für den Zug über `_abilityHeroLocks`).
         this._broadcastEvent('ability_activated', { owner: abSeite, heroIdx, zoneIdx, zoneKind, abilityName });
         this.sync();
+        await this.meldeAktionVerhindert({ actionType: 'ability_activation', playerIdx, abilityName, heroIdx, heroOwner: abSeite, isAdditional: true });
         return { retry: true };
       }
       const _fInst = fenster.inst || inst;
@@ -31084,6 +31130,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // ★ Spielgestalter-Entscheidung 16.11.2026: NACH der Zielwahl negiert ist kein Abbruch — der Einmal-Stempel bleibt verbraucht, die Zusatzaktion bleibt wie bei der Negation in der Kette (oben)
           // unverbraucht (zurück zur Auswahl).
           this.sync();
+          await this.meldeAktionVerhindert({ actionType: 'ability_activation', playerIdx, abilityName, heroIdx, heroOwner: abSeite, isAdditional: true });
           return { retry: true };
         }
         delete this.gs.hoptUsed[hoptKey];
@@ -31185,6 +31232,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         } else if (this.raeumtNegiert(cardName)) {   // Off Duty: gespielt und negiert — kein Zurück, die Aktion ist verbraucht
           this.log('immediate_action', { hero: hero.name, card: cardName, cardType: 'Creature', by: config.title, negated: true });
           this.sync();
+          await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx, heroIdx, heroOwner: _leihSeite ?? playerIdx, cardName, isAdditional: !angebot.ladung?.haupt });
           return { played: true, cardName, cardType: cardData.cardType, negated: true };
         } else {
           // An die URSPRUENGLICHE Stelle zurueck, nicht ans Ende —
@@ -31995,7 +32043,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this.gs._spellNegatedByEffect) {
         const _schonGemeldet = _kettenNegiert && (this.gs._gussAusHand || !!opts.wieAusHand);   // Handguss, in der Kette negiert: `executeCardWithChain` hat ihn gemeldet
         if (!_schonGemeldet) await this._meldeNegiertGespielt(playerIdx, cardName);
-        if (!_schonGemeldet) await this._noteFizzledPlay(playerIdx, cardName, heroIdx, cardData.cardType, opts.heroOwner ?? playerIdx);   // `onFizzledPlay`: Marken, die `onPlay` nach der Zielwahl setzen würde (idempotent)
+        if (!_schonGemeldet) await this._noteFizzledPlay(playerIdx, cardName, heroIdx, cardData.cardType, opts.heroOwner ?? playerIdx, { nachZielwahl: !_kettenNegiert });   // `onFizzledPlay`: Marken, die `onPlay` nach der Zielwahl setzen würde (idempotent)
       }
       delete this.gs._spellNegatedByEffect;
       delete this.gs._negationWhole;
@@ -48344,7 +48392,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Negiert ist gespielt (Spielgestalter 23.12.2026). Artifacts, Potions und Creatures hat schon ihr Handflug gemeldet (`asPlay` → `onHandPlaySignal`);
     // nur eine gestohlene Reaction-Creature (Reverse Trap) fliegt nie in den Stapel.
     if (cardType === 'Spell' || cardType === 'Attack' || (extra.ohneKette && Number.isInteger(rxHook._reactionStolenTo))) await this._meldeNegiertGespielt(ownerIdx, cardName, { vielleichtGezaehlt: true });
-    if (cardType === 'Spell' && Number.isInteger(extra.casterIdx) && extra.casterIdx >= 0) await this._meldeZauberVerhindert(ownerIdx, cardName, extra.casterIdx, extra.casterSeite, { spellFromHand: true });
+    if ((cardType === 'Spell' || cardType === 'Attack') && Number.isInteger(extra.casterIdx) && extra.casterIdx >= 0) {
+      const _seite = Number.isInteger(extra.casterSeite) ? extra.casterSeite : ownerIdx;
+      await this._meldeZauberVerhindert(ownerIdx, cardName, extra.casterIdx, _seite, { spellFromHand: true, isReaction: true });
+      await this.meldeAktionVerhindert({ actionType: cardType.toLowerCase(), playerIdx: ownerIdx, heroIdx: extra.casterIdx, heroOwner: _seite, cardName, isReaction: true });
+    }
     return true;
   }
 
@@ -53866,9 +53918,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _spVorher = this._surpriseLauf;
       this._surpriseLauf = { inst: _sicht, steuerer, cur: this._currentEffectSource, act: this._activationSource };
       const _rahmen = this._rxRahmenAuf(cardName, steuerer, { inst: _sicht, casterIdx: heroIdx, seiten: [playerIdx, _sicht.owner, _sicht.controller] });
+      const _effNr = this.effektBeginn();   // eine Surprise = ein Effekt (auch ohne umgebende Klammer, z. B. am Zugende)
       try { result = await script.onSurpriseActivate(ctx, sourceInfo); }
-      catch (err) { if (!err?._reaktionNegiert && !err?._effektNegiert) throw err; }   // im Trefferfenster negiert (MOE Shield …) bzw. vom Effekt-Abbruch (Intrude): der Rest der Surprise entfällt
-      finally { this._surpriseLauf = _spVorher; this._rxRahmenZu(_rahmen); }
+      catch (err) {   // im Trefferfenster negiert (MOE Shield …): der Rest der Surprise entfällt
+        if (!err?._reaktionNegiert && !err?._effektNegiert) throw err;
+        // „negate that effect" (Intrude, Tuscan Artist): die GANZE Surprise ist negiert — keine Platzierung (Jumper Spider), kein Liegenbleiben (Spider Silk Bridge).
+        if (err._effektNegiert) { surpriseNegated = true; surpriseHookCtx._surpriseNegated = true; surpriseHookCtx._surpriseNegatedBy = 'a draw negation'; }
+      }
+      finally { this.effektEnde(_effNr); this._surpriseLauf = _spVorher; this._rxRahmenZu(_rahmen); }
       this._merkeGanzeNegation(script, result);   // Z7b
     }
     // W47a: Pfeile/Magic Topaz, die das Kettenfenster „performs" einer Attack-Surprise (Bluff) bewaffnet hat, fallen nach der Auflösung (idempotent, wie `alsAttackKette`).
@@ -53886,7 +53943,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this._meldeNegation({
         negatedOwner: steuerer, negatorOwner: undefined, cardName, kind: 'surprise',
       });
-      if (cardDataForCost?.cardType === 'Spell' || cardDataForCost?.cardType === 'Attack') await this._meldeNegiertGespielt(steuerer, cardName);   // die übrigen zählt `onSurpriseActivated`
+      if (cardDataForCost?.cardType === 'Spell' || cardDataForCost?.cardType === 'Attack') {
+        await this._meldeNegiertGespielt(steuerer, cardName);   // die übrigen zählt `onSurpriseActivated`
+        // Ihr Hero hat sie benutzt, auch wenn sie negiert wurde (nicht der Creature-Wirt eines Bakhm-Slots).
+        if (!isBakhmSlot && heroIdx >= 0) {
+          await this._meldeZauberVerhindert(steuerer, cardName, heroIdx, playerIdx, { spellFromHand: false });
+          await this._meldeSurpriseHandlung(cardName, cardDataForCost.cardType.toLowerCase(), { playerIdx: steuerer, heroIdx, heroOwner: playerIdx, wurdeNegiert: true });
+        }
+      }
     }
 
     // Fire afterSpellResolved for Spell-type surprises (Toxic Trap, Magic
@@ -54052,7 +54116,10 @@ this._deathWatch = (this._deathWatchStack || []).length
           cardName, owner: steuerer ?? playerIdx, cardType: 'Creature', goldCost: 0,
           resolve: null, fromBoard: true, isPlacement: true,
         });
-        if (k?.negated) _beschwoerungNegiert = k;
+        if (k?.negated) {
+          _beschwoerungNegiert = k;
+          await this._meldeSurpriseHandlung(cardName, 'creature', { playerIdx: steuerer ?? playerIdx, heroIdx, heroOwner: playerIdx, wurdeNegiert: true });   // beschworen, nur negiert
+        }
       } finally {
         this._inReactionCheck = _aeussere;
       }
@@ -54447,7 +54514,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // „ganz negiert stempelt nicht"). Fähigkeiten/Helden-/Kreatureneffekte (Board-Aktivierungen, `fromBoard`) stempeln in ihren Aktivierungs-Wegen (server.js, `resolveHeroEffectActivation`).
     if ((result.fizzled || result.negated) && !fromBoard && !cardInfo.isPlacement
         && (cardType === 'Spell' || cardType === 'Attack' || cardType === 'Artifact' || cardType === 'Potion' || cardType === 'Creature')) {
-      await this._noteFizzledPlay(owner, cardName, heroIdx, cardType, cardInfo.casterOwner, result.negatedLimitBleibt ? { limitBleibt: true } : null);
+      await this._noteFizzledPlay(owner, cardName, heroIdx, cardType, cardInfo.casterOwner, { ...(result.negatedLimitBleibt ? { limitBleibt: true } : {}), verpufft: !result.negated });
     }
     // Aus der Hand gespielt und negiert = gespielt (Luck & Co.); auch Abilities, Ascended Heroes und aus der Hand beschworene/platzierte Creatures.
     if ((result.fizzled || result.negated) && !fromBoard && GESPIELTE_ARTEN.has(cardType)) await this._meldeNegiertGespielt(owner, cardName);
@@ -55922,8 +55989,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         await this._delay(_fl ? TK.negRest : TK.negRest + TK.Fl);   // Rest des Negations-Takts (die Leiste zerbroeselt das Glied, siehe app-fx-53)
         // Spielgestalter 23.12.2026: ein negierter Spell zählt als gespielt — auch eine Reaction in der Kette (die Karte am Kettenanfang meldet `_noteFizzledPlay`).
         if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature) await this._meldeNegiertGespielt(link.owner, link.cardName);
-        if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && link.cardType === 'Spell' && link.casterHeroIdx >= 0) {
-          await this._meldeZauberVerhindert(link.owner, link.cardName, link.casterHeroIdx, link.heroOwner ?? link.owner, { spellFromHand: !link.fromSurprise && !link.fromDeck });
+        if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && (link.cardType === 'Spell' || link.cardType === 'Attack') && link.casterHeroIdx >= 0) {
+          const _seite = link.heroOwner ?? link.owner;
+          await this._meldeZauberVerhindert(link.owner, link.cardName, link.casterHeroIdx, _seite, { spellFromHand: !link.fromSurprise && !link.fromDeck, isReaction: true });
+          await this.meldeAktionVerhindert({ actionType: link.cardType.toLowerCase(), playerIdx: link.owner, heroIdx: link.casterHeroIdx, heroOwner: _seite, cardName: link.cardName, isReaction: true });
         }
         // „Whenever you negate an opponent's card or effect" (Natas).
         if (link.negated) {
@@ -56379,6 +56448,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (cardType === 'Spell') this.thaliaNotiereSupportZauber(owner, cardName);   // W49a: auch eine negierte/fizzelnde Kopie zählt für „1 Kopie je Support Spell pro Zug"
     if ((cardType === 'Spell' || cardType === 'Attack') && Number.isInteger(heroIdx) && heroIdx >= 0) {
       await this._meldeZauberVerhindert(owner, cardName, heroIdx, casterOwner, extra);
+      // Nasty Prank („performs an Attack or Spell"): auch nach einer negierten Karte (nicht nach einer verpufften).
+      if (!extra?.verpufft && !this.gs._bartasSecondCast) {
+        await this._checkSpellPerformedHandReactions({ spellName: cardName, cardType, cardData: this._getCardDB()[cardName], performerOwner: owner, heroOwner: Number.isInteger(casterOwner) ? casterOwner : owner, heroIdx });
+      }
     }
   }
 
@@ -56393,6 +56466,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks(_cd?.cardType === 'Attack' ? 'afterAttackPrevented' : 'afterSpellPrevented', {
         heroOwner: Number.isInteger(casterOwner) ? casterOwner : owner,
         spellName: cardName, spellCardData: _cd, heroIdx, casterIdx: owner, isSecondCast: !!this.gs._bartasSecondCast,
+        wurdeNegiert: true, damageTargets: [], isReaction: !!extra?.isReaction, heroIdxWirkzeit: heroIdx,
+        _spellRound: this._spellRoundSeq = (this._spellRoundSeq || 0) + 1,   // Ellie: ein eigener Durchgang
+        fremdTreffer: extra?.nachZielwahl && this.gs._spellDamageLog ? this.spellFremdeTreffer({ casterIdx: owner, heroOwner: Number.isInteger(casterOwner) ? casterOwner : owner, heroIdx }) : 0,   // Firework Cannon
         // Spielgestalter-Entscheidung 17.11.2026 (Friendship): ein negierter Support-Spell, der als Zusatzaktion eines Gebers gespielt wurde, bleibt ein EINGESETZTER Zusatzaktions-Zauber — der Geber
         // (`consumedInst`, wie bei `afterSpellResolved`) wird mitgegeben, damit sein „then draw" trotzdem feuern kann. Ohne `extra` (Kettennegation, Sofort-Guss): wie bisher kein Geber.
         viaAdditionalProvider: extra?.viaAdditionalProvider ?? null,
@@ -60404,6 +60480,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     const heroOwner = charmedOwner != null ? charmedOwner : pi;
     const hero = this.gs.players[heroOwner]?.heroes?.[heroIdx];
     if (!hero?.name || !chosen?.script?.onHeroEffect || !chosen?.inst) return false;
+    const negiertMelden = async () => {
+      await this.meldeAktivEffektVerhindert({ kind: 'hero', playerIdx: pi, heroIdx, heroOwner, cardName: chosen.name, isActionCost: !!isActionCost });
+      if (isActionCost) {
+        this.aktionsfolgeNegiert(pi, { art: 'hero_effect', karte: chosen.name, zusatz: !!istZusatzaktion });
+        await this.meldeAktionVerhindert({ actionType: 'hero_effect', playerIdx: pi, heroIdx, heroOwner, cardName: chosen.name, isAdditional: !!istZusatzaktion });
+        // Die Aktion ist bezahlt: weiter wie nach der aufgelösten Aktivierung (vorher blieb die Action Phase offen und der Spieler hatte eine zweite Aktion).
+        const _halten = !!this.gs._preventPhaseAdvance;
+        delete this.gs._preventPhaseAdvance;
+        if (isActionPhase && hauptSlotVerbraucht && !_halten) await this.advanceToPhase(pi, 4);
+      }
+      else await this._processBleedAfterAction({ actionType: 'hero_effect', playerIdx: pi, heroIdx, heroOwner });   // wie der aufgelöste Heldeneffekt ohne Aktionskosten
+    };
 
     // `actionCost` discriminator — true iff this hero-effect
     // activation consumed the Action resource (heroEffectActionCost
@@ -60439,6 +60527,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung hat begonnen — die in der Kette negierte Aktivierung verbraucht ihr Einmal-Limit (Rundensperre, „1 pro Spiel", Ladung);
       // bezahlte Kosten (Aktion) bleiben bezahlt. (Früher Z7b: ganz negiert = nie aufgelöst = Sperre frei.)
       this.negierteAktivierungStempeln(pi, chosen.script, chosen.name, chosen.hoptKey, hero);
+      await negiertMelden();
       return true;
     }
 
@@ -60447,6 +60536,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.negierteAktivierungStempeln(pi, chosen.script, chosen.name, chosen.hoptKey, hero);   // dieselbe Regel für die per Surprise negierte Aktivierung
       delete this.gs._pendingCardReveal;
       delete this.gs._pendingPlayLog;
+      await negiertMelden();
       return true;
     }
 
@@ -60599,6 +60689,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung wurde NACH der Zielwahl NEGIERT (der Picker lieferte `null`, das Skript brach ab) — kein Abbruch durch den Spieler. Wie bei der
         // Negation in der Kette (oben): Einmal-Limits verbraucht (Rundensperre, „1 pro Spiel", Ladung), bezahlte Kosten (Aktion) bleiben bezahlt — keine Rückerstattung (`onCancel`).
         this.negierteAktivierungStempeln(pi, chosen.script, chosen.name, chosen.hoptKey, hero, { ziele: negZiele });
+        await negiertMelden();
         return { ok: true, resolved: false, negated: true };
       } else if (isActionCost) {
         // Plain cancellation (no Gerrymander veto, no commitment past
@@ -65330,7 +65421,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * ★ Burn (Spielgestalter 23.12.2026: „ein verbranntes Ziel sollte nicht verbrennbar sein"): wer brennt, wird nicht noch einmal verbrannt — kein `onStatusApplied`
-   * (Fiona, Flamebathed Waflav …), auch kein „for the rest of the game" obendrauf. Gift stapelt weiter.
+   * (Fiona, Flamebathed Waflav …). Jeder Burn gilt „for the rest of the game" (`_burnIstDauerhaft`); „That Burn cannot be healed" (Perilous Journey) wertet einen
+   * heilbaren Burn auf, ohne ihn neu zu setzen. Gift stapelt weiter.
    * ★ Keine Erneuerung von Betäubung/Frost: Hat ein Held `stunned`/`frozen` schon, ersetzt ein neuer Auftrag den laufenden Status
    * NICHT (ein 1-Runden-Stun wird nicht gegen einen frischen 2+-Runden-Stun getauscht, die Laufzeit beginnt nicht von vorn).
    * Ausnahme nur, wenn die Karte es ausdrücklich verlangt (`opts.renew === true`). Verlängerungen, die einen Status gezielt
@@ -65340,7 +65432,18 @@ this._deathWatch = (this._deathWatchStack || []).length
   _statusErneuerungGesperrt(target, statusName, opts = {}) {
     if (statusName !== 'stunned' && statusName !== 'frozen' && statusName !== 'burned') return false;
     if (opts.renew === true) return false;
-    return !!(target && target.statuses && target.statuses[statusName]);
+    const liegt = target?.statuses?.[statusName];
+    if (statusName === 'burned' && liegt && typeof liegt === 'object') {
+      this._burnIstDauerhaft(liegt);
+      if (opts.unhealable) liegt.unhealable = true;
+    }
+    return !!liegt;
+  }
+
+  /** JEDER Burn gilt für den Rest des Spiels (Spielgestalter 23.12.2026), auch wenn der Text es nicht dazuschreibt: keine Dauer, kein Ablauf — nur Heilen/Abgang beendet ihn. */
+  _burnIstDauerhaft(st) {
+    st.permanent = true;
+    for (const k of ['duration', 'expiresAtTurn', 'expiresForPlayer', 'untilDamaged']) delete st[k];
   }
 
   /**
@@ -65690,6 +65793,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (statusName === 'webbed') statusOpts.abilitiesFrei = true; else statusOpts.effectOnly = true;
     }
     // Einmal unheilbar bzw. „for the rest of the game", immer unheilbar: eine neue Anwendung hebt das nicht auf (Poison-Stapel: oben).
+    if (statusName === 'burned') this._burnIstDauerhaft(statusOpts);
     if (hero.statuses[statusName]?.unhealable) statusOpts.unhealable = true;
     if (hero.statuses[statusName]?.permanent) { statusOpts.permanent = true; delete statusOpts.duration; }
     const _warAktiv = !!hero.statuses[statusName];   // Welle 10 (Q55): Erneuerung, kein initiales Hinzufuegen

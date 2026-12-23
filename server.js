@@ -10590,7 +10590,11 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       if (!isInherentAction && !additionalConsumed && !isReactionSubtype && !ps.heroesActedThisTurn.includes(heroIdx)) ps.heroesActedThisTurn.push(heroIdx);
       if (!heroless && hero._maxActionsPerTurn) hero._actionsThisTurn = (hero._actionsThisTurn || 0) + 1;
       room.engine.aktionsfolgeNegiert(pi, { art: cardData.cardType.toLowerCase(), karte: cardName, zusatz: !!additionalConsumed || !!isInherentAction, reaktion: !!isReactionSubtype });
-      if (isActionPhase && !additionalConsumed && !isInherentAction) {
+      // „performs an Action" gilt auch negiert (Spielgestalter 23.12.2026) — vor dem Phasenwechsel („during your Action Phase").
+      if (!heroless) await room.engine.meldeAktionVerhindert({ actionType: cardData.cardType.toLowerCase(), playerIdx: pi, heroIdx: heroIdxPub, heroOwner, cardName, isAdditional: !!additionalConsumed, isInherent: !!isInherentAction, isReaction: !!isReactionSubtype });
+      const _phaseHalten = !!gs._preventPhaseAdvance;   // Rafflesia: der Folge-Spell steht noch aus
+      delete gs._preventPhaseAdvance;
+      if (isActionPhase && !additionalConsumed && !isInherentAction && !_phaseHalten) {
         // Die Aufloesung ist zu Ende (der Zauber wurde in der Kette negiert): erst die Tiefe freigeben, sonst weist `advanceToPhase` den Wechsel ab
         // (`_spellResolutionDepth > 0`) und der Spieler bleibt nach Shamanic Curse / Silence / MOE Shield … in der Action Phase haengen (Tester 29.10.).
         _releaseSpellDepth();
@@ -10852,7 +10856,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Negation nach der Zielwahl: `onPlay` ist früh ausgestiegen — Marken, die er sonst erst NACH der Zielwahl setzt, meldet die Karte über `onFizzledPlay` (idempotent, `_noteFizzledPlay`).
     if (gs._spellNegatedByEffect && !_gefizzelt) {
       if (!gs._bartasSecondCast) await room.engine._meldeNegiertGespielt(pi, cardName);   // negiert ist gespielt (Luck & Co.)
-      await room.engine._noteFizzledPlay(pi, cardName, heroIdx, cardData.cardType, heroOwner, { viaAdditionalProvider: additionalConsumed ? consumedInst : null });   // Friendship: „then draw" trotz Negation
+      await room.engine._noteFizzledPlay(pi, cardName, heroIdx, cardData.cardType, heroOwner, { viaAdditionalProvider: additionalConsumed ? consumedInst : null, nachZielwahl: true });   // Friendship: „then draw" trotz Negation
     }
     if (cardData.cardType === 'Spell') room.engine.thaliaNotiereSupportZauber(pi, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
     if (!gs._spellNegatedByEffect) {
@@ -12097,6 +12101,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
       // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung hat BEGONNEN — die negierte Aktivierung (Master's Plan, Cybug LADYBUG …) behält die Rundensperre
       // (vorab gestempelt, siehe oben); Auftritt/Kosten bleiben. Nur Abbruch/Fehler geben sie frei. (Früher Z7b: ganz negiert = Sperre frei.)
       hoptReserved = false;
+      await room.engine.meldeAktivEffektVerhindert({ kind: 'ability', playerIdx: pi, heroIdx, heroOwner, cardName: abilityName, isActionCost: false });
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -12218,6 +12223,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
         // ★ Spielgestalter-Entscheidung 16.11.2026: NACH der Zielwahl negiert (Zielfenster-Reaktion/-Surprise/-Wächter) ist kein Abbruch durch den Spieler — die Rundensperre bleibt verbraucht,
         // wie bei der Negation in der Kette (oben).
         hoptReserved = false;
+        await room.engine.meldeAktivEffektVerhindert({ kind: 'ability', playerIdx: pi, heroIdx, heroOwner, cardName: abilityName, isActionCost: false });
       } else {
         releaseHopt();
       }
@@ -12617,6 +12623,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // seit jeher; der Negat-Zweig ist jetzt angeglichen — samt der
       // v991-Pruefung „der zweite Zuschlag muss auch EINLOESBAR sein".
       room.engine.aktionsfolgeNegiert(pi, { art: 'creature', karte: cardName, zusatz: !!usingAdditional || !!isInherentAction, reaktion: !!isReactionSubtype });
+      if (!_istPlatzieren) await room.engine.meldeAktionVerhindert({ actionType: 'creature', playerIdx: pi, heroIdx, heroOwner, cardName, isAdditional: !!usingAdditional, isInherent: !!isInherentAction, isReaction: !!isReactionSubtype });
       if (isActionPhase && !usingAdditional && !isInherentAction) {
         await room.engine.advanceToPhase(pi, 4);
       }
@@ -13118,8 +13125,10 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
       if (bonusMainActionsConsumedHere) actingPs._bonusMainActions = 1;
     } else if (isActionPhase) {
       room.engine.aktionsfolgeNegiert(pi, { art: 'ability_activation', karte: abilityName });
-      await room.engine.advanceToPhase(pi, 4);
     }
+    await room.engine.meldeAktivEffektVerhindert({ kind: 'ability', playerIdx: pi, heroIdx, heroOwner, cardName: abilityName, isActionCost: true });
+    await room.engine.meldeAktionVerhindert({ actionType: 'ability_activation', playerIdx: pi, abilityName, heroIdx, heroOwner, isAdditional: !!consumedAdditionalInst });
+    if (!consumedAdditionalInst && isActionPhase) await room.engine.advanceToPhase(pi, 4);
   };
 
   try {
@@ -18530,6 +18539,7 @@ io.on('connection', (socket) => {
         await room.engine._negatedPlacementRoute(cardName, _negBesitzer, 'surprise', { zoneOwner: seite, hostHeroIdx: heroIdx, instId: inst.id }, _ushabtiNegiert);
         room.engine.log('creature_negated', { card: cardName, player: ps.username });
       }
+      await room.engine.meldeAktionVerhindert({ actionType: 'creature', playerIdx: pi, heroIdx, heroOwner: seite, cardName, isAdditional: true });   // Zusatzaktion, nur negiert
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return;
     }

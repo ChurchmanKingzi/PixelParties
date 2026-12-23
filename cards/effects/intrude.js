@@ -135,6 +135,9 @@ module.exports = {
 
       const drawCount = ctx.amount;
       if (drawCount <= 0) return;
+      // „This effect cannot be negated" (Pharaoh): nur das Mitziehen bleibt — ist auch das gesperrt, gibt es nichts zu wählen.
+      const nurZiehen = !!ctx.unnegierbar;
+      if (nurZiehen && ziehenGesperrt(engine, intrudeOwner, drawCount)) return;
 
       // Pre-check HOPT without claiming — claim only after the
       // player commits via Negate or Copy. Cancelling the prompt
@@ -156,11 +159,11 @@ module.exports = {
       const result = await engine.promptGeneric(intrudeOwner, {
         type: 'confirm',
         title: 'Intrude',
-        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from their ${deckLabel}.\nNegate the draw or copy it?`,
-        confirmLabel: `🚫 Negate Draw`,
+        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from their ${deckLabel}.\n${nurZiehen ? 'Draw the same number?' : 'Negate the draw or copy it?'}`,
+        confirmLabel: nurZiehen ? `📥 Draw ${drawCount} as well` : `🚫 Negate Draw`,
         // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „… OR draw the same number of cards" — kann der Intrude-Besitzer gerade gar nicht ziehen
         // (Hand-/Zieh-Sperre, z. B. MOE Shield; Tuscan Artist bei genau 2/3), fehlt der Knopf; „Negate" und „Cancel" (die Reaktion ist ein „you may") bleiben.
-        ...(ziehenGesperrt(engine, intrudeOwner, drawCount) ? {} : { thirdOption: `📥 Draw ${drawCount} as well` }),
+        ...(nurZiehen || ziehenGesperrt(engine, intrudeOwner, drawCount) ? {} : { thirdOption: `📥 Draw ${drawCount} as well` }),
         cancelLabel: '❌ Cancel',
         showCard: 'Intrude',
         cancellable: true,
@@ -178,7 +181,7 @@ module.exports = {
         cardName: 'Intrude', playerIdx: intrudeOwner,
       });
 
-      if (result.confirmed) {
+      if (result.confirmed && !nurZiehen) {
         // „negate that effect": der GANZE ziehende Effekt entfällt, nicht nur das Ziehen (Spielgestalter 23.12.2026; Wheels: auch der Abwurf)
         ctx.effektNegieren();
 
@@ -192,7 +195,7 @@ module.exports = {
           target: gs.players[drawingPlayer]?.username,
         });
         engine.sync();
-      } else if (result.option === 'third') {
+      } else if (result.option === 'third' || nurZiehen) {
         // Copy — draw same count from own deck of same type
         gs._intrudeResolving = true;
         try {

@@ -36,6 +36,7 @@ module.exports = {
   activeIn: ['hero'],
 
   hooks: {
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -45,7 +46,7 @@ module.exports = {
       const feld = ctx.cardHeroOwner ?? pi;
       if ((ctx.heroOwner ?? ctx.casterIdx) !== feld || ctx.heroIdx !== heroIdx) return;
       if (ctx.isSecondCast || gs._bartasSecondCast) return;
-      if (gs._spellNegatedByEffect) return;
+      if (gs._spellNegatedByEffect && !ctx.wurdeNegiert) return;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
@@ -93,6 +94,9 @@ module.exports = {
       gs._spellDamageLog = [];
       require('./_monia-shared').neuerGuss(gs);   // W83a (Al 28.10.): der Zweitguss ist für Cool Rescuer Monia ein EIGENER Effekt (eigenes Angebot, 2 Karten)
       gs._bartasSecondCast = true;
+      // Wurde der Erstguss negiert, wirkt der Zweitguss für sich: die Negations-Marken gehören dem Erstguss (danach zurückgestellt).
+      const _negMarken = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_surpriseCheckedHeroes'].map(k => [k, gs[k]]);
+      if (ctx.wurdeNegiert) for (const [k] of _negMarken) delete gs[k];
       const tempInst = engine._trackCard(ctx.spellName, pi, 'hand', heroIdx, -1);
       if (feld !== pi) tempInst.heroOwner = feld;   // Styx 28.9.: wie der Server bei Uebernahme
       try {
@@ -117,6 +121,7 @@ module.exports = {
       }
       engine._untrackCard(tempInst.id);
       delete gs._bartasSecondCast;
+      if (ctx.wurdeNegiert) for (const [k, v] of _negMarken) { if (v === undefined) delete gs[k]; else gs[k] = v; }
       engine.sync();
     },
   },

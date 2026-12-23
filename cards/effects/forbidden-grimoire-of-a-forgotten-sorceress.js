@@ -93,6 +93,7 @@ module.exports = {
       if (ctx.card?.counters?._grimoireCrutch) delete ctx.card.counters._grimoireCrutch;
     },
 
+    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       const inst = ctx.card;
       const mark = inst?.counters?._grimoireCrutch;

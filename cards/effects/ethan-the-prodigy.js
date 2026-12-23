@@ -100,6 +100,7 @@ module.exports = {
      * und deckt auch die Sonderwege ab (zusaetzliche, freie, sofortige
      * und Ersatz-Aktionen) — dieselbe Wahl wie bei Pharaoh und Santa.
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const inst = ctx.card;

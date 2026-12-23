@@ -58,6 +58,7 @@ module.exports = {
 
   hooks: {
     // ── Effect 1: Decay Spell cost — inflict 2 Poison to own Hero ──
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;

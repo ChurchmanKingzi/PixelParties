@@ -37,6 +37,7 @@ module.exports = {
     onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
     onSurpriseResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
 
+    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       if (ctx.actionType !== 'creature') return;
       const engine = ctx._engine;

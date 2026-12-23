@@ -22,8 +22,18 @@
 //    hooks: { ...handlungsHooks(async (ctx) => { … }) }
 // ═══════════════════════════════════════════
 
+//  ★ REGEL (Spielgestalter 23.12.2026, für ALLE Karten): „when … uses/performs an Attack/Spell/Action" löst auch aus, wenn die Attack/der Spell/
+//  die Action NEGIERT wurde — benutzt ist benutzt. Die Engine meldet das getrennt:
+//    • `onActionPrevented`   — negierte Aktion oder Reaktion (Felder wie `onAnyActionResolved`, dazu `wurdeNegiert: true`; Reaktion: `isReaction`);
+//    • `afterSpellPrevented` / `afterAttackPrevented` — negierter Spell / negierte Attack (Felder wie `afterSpellResolved`, `damageTargets: []`).
+//  `handlungsHooks` und `gewirktHooks` hören beides. NICHT gemeint sind Texte, die ein Ergebnis verlangen („hits", „defeats", „after it has resolved").
 function handlungsHooks(fn) {
-  return { onAnyActionResolved: fn, onReactionResolved: fn };
+  return { onAnyActionResolved: fn, onReactionResolved: fn, onActionPrevented: fn };
 }
 
-module.exports = { handlungsHooks };
+/** „When this Hero uses/performs an Attack or Spell": aufgelöst ODER negiert (`ctx.wurdeNegiert`). */
+function gewirktHooks(fn) {
+  return { afterSpellResolved: fn, afterSpellPrevented: fn, afterAttackPrevented: fn };
+}
+
+module.exports = { handlungsHooks, gewirktHooks };

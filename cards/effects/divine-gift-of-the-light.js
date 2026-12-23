@@ -224,6 +224,7 @@ module.exports = {
      * After any spell resolves: check if it was a non-healing Support Spell,
      * and trigger the healing prompt for the caster (einmal pro Zug, Q168).
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       // Only triggers while on the board as a permanent, not from hand
       if (ctx.card.zone !== 'permanent') return;

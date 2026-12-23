@@ -111,6 +111,7 @@ module.exports = {
      * least one matching Spell she can actually cast — no point
      * burning the HOPT on a no-op.
      */
+    afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;

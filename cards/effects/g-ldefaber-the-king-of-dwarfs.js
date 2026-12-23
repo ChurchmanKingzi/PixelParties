@@ -110,6 +110,7 @@ module.exports = {
       await module.exports.hooks.onAnyActionResolved(ctx);
     },
 
+    onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {
       // Actor must be Güldefaber on Güldefaber's owning player.
       if (ctx.playerIdx !== ctx.cardOwner) return;

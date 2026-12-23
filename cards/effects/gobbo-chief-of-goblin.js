@@ -87,6 +87,7 @@ module.exports = {
      * Fighting level, reduce this Hero's current and max HP by 100
      * times the difference."
      */
+    afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     afterSpellResolved: async (ctx) => {
       const engine = ctx._engine;
       const cd = ctx.spellCardData;

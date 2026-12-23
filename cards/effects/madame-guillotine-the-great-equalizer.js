@@ -129,6 +129,8 @@ module.exports = {
   activeIn: ['hero'],
 
   hooks: {
+    onActionPrevented: (ctx) => (ctx.isReaction ? module.exports.hooks.onReactionResolved(ctx) : module.exports.hooks.onAnyActionResolved(ctx)),   // negiert ist benutzt (`_action-shared.js`)
+    onActiveEffectPrevented: (ctx) => module.exports.hooks.onActiveEffectUsed(ctx),
     onAnyActionResolved: async (ctx) => {
       if (!gegnerHandelt(ctx, ctx.playerIdx)) return;
       const t = String(ctx.actionType || '');
