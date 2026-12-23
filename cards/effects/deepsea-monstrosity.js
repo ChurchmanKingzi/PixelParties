@@ -91,7 +91,7 @@ module.exports = {
         if (engine._boardGuardsCreatureOwn(inst, pi, { owner: pi, name: CARD_NAME })) continue;   // Blackport Soldier #55: von eigenen Karten unberührt
         candidates.push(inst);
       }
-      if (candidates.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (candidates.length === 0 || engine.handZugangGesperrt(pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (!(await promptOptionalOnSummon(ctx, CARD_NAME,
         'Bounce one of your other Deepsea Creatures and copy its on-summon effect?'

@@ -95,6 +95,7 @@ const SACRIFICE_SPEC = {
 const _tributZugOk = (inst, turn) => (inst?.turnPlayed || 0) !== turn || !!loadCardEffect(inst?.name)?.isDeepseaBounceableSameTurn;
 
 function _collectTributeCandidates(engine, playerIdx, selfId) {
+  if (engine.handZugangGesperrt(playerIdx)) return [];   // „returning … to your hand": unter einer Hand-Sperre nicht bezahlbar
   let cs = engine.getSacrificableCreatures(playerIdx);
   if (selfId != null) cs = cs.filter(c => c.inst.id !== selfId);
   // W5a (A02-37, Al 14.10.2026: „Auch geliehene Creatures sollen sogar möglich sein!"): eine GELIEHENE Kreatur (Succubus & Co.)

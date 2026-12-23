@@ -12045,7 +12045,7 @@ class GameEngine {
       });
     }
 
-    return { dealt: actualAmount, cancelled: false };
+    return { dealt: actualAmount, realDealt, cancelled: false };   // `realDealt`: wirklich verlorene HP (höchstens der Rest vor dem Treffer) — auch wenn den Helden danach etwas heilt (Guardian Angel)
   }
 
   /**
@@ -14375,7 +14375,22 @@ class GameEngine {
     }
     if (werte.maxHp != null) hero.maxHp = werte.maxHp;
     if (werte.hp != null) hero.hp = werte.hp;
+    if (opts.sourceOwner != null) await this.meldeHeldHpGesetzt(hero, opts);
     return true;
+  }
+
+  /**
+   * Meldung „eine Karte hat die HP dieses Helden gesetzt" (`afterHeroHpSet`: weder Schaden noch Heilung, aber „affected by a card or effect" — `_affected-shared`). `actionSetHeroHp` meldet
+   * selbst, sobald `opts.sourceOwner` dabei ist; wer mehrere Ziele zusammen ändert (Voodoo Curse), lässt es dort weg und ruft dies nach der ganzen Änderung.
+   */
+  async meldeHeldHpGesetzt(hero, opts = {}) {
+    const targetOwner = this._findHeroOwner(hero);
+    if (targetOwner < 0) return;
+    const quelle = opts.source && typeof opts.source === 'object' ? opts.source : { name: opts.source || '', owner: opts.sourceOwner, controller: opts.sourceOwner };
+    await this.runHooks('afterHeroHpSet', {
+      target: hero, source: quelle, sourceOwner: opts.sourceOwner,
+      targetOwner, targetHeroIdx: this.gs.players[targetOwner].heroes.indexOf(hero), _skipReactionCheck: true,
+    });
   }
 
   /**
@@ -25590,6 +25605,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Creature buffs
     for (const inst of this.cardInstances) {
       if (inst.zone !== ZONES.SUPPORT || !inst.counters?.buffs) continue;
+      // Spott mit Frist (Hardy Slime, Deepsea Horror Clown): der Zwang endet über `forcesTargeting_untilTurn` von selbst, sein 🎯-Symbol (Anzeige-Spiegel) geht hier mit.
+      // Nur im späten Durchgang: bei einem übersprungenen Zug hat `fristenNachSkip` die Frist dann schon verschoben.
+      if (filterEarly !== true && inst.counters.buffs.forcesTargeting && currentTurn > (inst.counters.forcesTargeting_untilTurn ?? Infinity)) {
+        delete inst.counters.buffs.forcesTargeting;
+        expired = true;
+      }
       for (const [buffName, buffData] of Object.entries(inst.counters.buffs)) {
         if (!opts.uebersprungen && this._grantsAblaufen(buffData)) {
           await this.actionRemoveCreatureBuff(inst, buffName, { ablauf: true });
@@ -28599,9 +28620,14 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Instanz in der Support Zone (`heroIdx`, `zoneSlot`) auf der BRETTSEITE `seite` — unabhaengig von Besitzer/Kontrolleur. */
   kreaturAnBrett(seite, heroIdx, zoneSlot, name = null) {
-    return this.cardInstances.find(c =>
-      c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
-      && this.physicalSide(c) === seite && (name == null || c.name === name)) || null;
+    const passt = c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
+      && this.physicalSide(c) === seite && (name == null || c.name === name);
+    const erste = this.cardInstances.find(passt);
+    if (!erste) return null;
+    // Todesfenster: eine besiegte Creature hängt bis zum Ende ihrer Todes-Zuhörer noch als Instanz an der Zone. Hat einer davon schon eine neue hineingelegt (Cycling Demons), ist die gemeint.
+    const da = this.gs.players[seite]?.supportZones?.[heroIdx]?.[zoneSlot] || [];
+    const steht = c => !c._deathResolved && da.includes(c.name);
+    return steht(erste) ? erste : (this.cardInstances.find(c => passt(c) && steht(c)) || erste);
   }
 
   /** „Seite" einer Zielwahl (`my` / `enemy` / `any`) fuer eine Kreatur: nach KONTROLLE, nicht nach Brettseite (Z1). */
@@ -36725,6 +36751,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     return () => { fz.ausgeschlossen = alt.ausgeschlossen; fz.festesZiel = alt.festesZiel; };
   }
 
+  /**
+   * Fenster `afterCreatureEffect` nach JEDEM abgeschlossenen aktiven Kreatureneffekt (reguläre Aktivierung im Server, Wiederholung/Leihe hier). `ersterEinsatzImZug` = diese
+   * Creature hat ihren aktiven Effekt diesen Zug zum ersten Mal benutzt (Pyraga) — vermerkt an der Creature selbst, damit es auch stimmt, wenn der Zuhörer erst später kam oder ruhte.
+   */
+  async nachKreaturEffekt(inst, daten = {}) {
+    const zug = this.gs.turn || 0;
+    const ersterEinsatzImZug = inst._aktivEffektZug !== zug;
+    inst._aktivEffektZug = zug;
+    await this.runHooks('afterCreatureEffect', { creature: inst, cardName: inst.name, ersterEinsatzImZug, ...daten, _skipReactionCheck: true });
+  }
+
   async reactivateCreatureEffect(inst, playerIdx, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT) return false;
     if (opts.stempeln && !this.kreaturEffektFremdEinsetzbar(inst, opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { infighting: opts.fremdeZielwahl } : {})) return false;   // fremde Zielwahl: Einmal-Limit wird geprueft (s. o.)
@@ -36839,11 +36876,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Server. Sonst sah Kohta einen Kill, den ein per Grimoire
       // geliehener Effekt gemacht hat, nie (Als Befund 5.9.).
       try {
-        await this.runHooks('afterCreatureEffect', {
-          creature: inst, cardName: inst.name,
-          activator: playerIdx, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-          _isRetrigger: true, _skipReactionCheck: true,
-        });
+        await this.nachKreaturEffekt(inst, { activator: playerIdx, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, _isRetrigger: true });
       } catch (err) {
         console.error('[afterCreatureEffect retrigger]', err.message);
       }
@@ -52264,7 +52297,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Check post-target condition. 6th arg surfaces the runtime
         // damage tag so reactions can detect Hero-effect damage that
         // is "treated as a Spell" (Alice the Puppeteer Girl, …).
-        if (script.negatesWholeCard && opts.nachmeldung && this._ganzNegGefragt(pi, cardName)) continue;   // schon fuer DIESE Karte gefragt (s. `processCreatureDamageBatch`)
+        const _jeKarte = script.negatesWholeCard || script.fragtJeKarteEinmal;   // `fragtJeKarteEinmal` (Divine Gift of Rain): schützt vor der GANZEN Karte, ohne sie zu negieren
+        if (_jeKarte && opts.nachmeldung && this._ganzNegGefragt(pi, cardName)) continue;   // schon fuer DIESE Karte gefragt (s. `processCreatureDamageBatch`)
         if (script.postTargetCondition &&
             !script.postTargetCondition(this.gs, pi, this, targetedHeroes, sourceCard, { damageType, dealsDamage, heroChoiceIsCost: opts.heroChoiceIsCost === true, ...(opts.tautVorherAuf ? { tautVorherAuf: true } : {}), ...(opts.affect ? { affect: true, weitereZiele: opts.weitereZiele === true } : {}) })) continue;
 
@@ -52306,7 +52340,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Effekte einsetzen, die nicht verhindert werden können" — Accidental Dodge gegen Rockfall). Siehe `_reaktionVerhindertNurWirkung`.
         const _ptNutzlos = _ptGanzNeg || (_ptSchadenFlag && this._reaktionVerhindertNurWirkung(script, cardName));
 
-        if (script.negatesWholeCard) this._ganzNegGefragt(pi, cardName, true);
+        if (_jeKarte) this._ganzNegGefragt(pi, cardName, true);
         const confirmed = await this.promptGeneric(pi, {
           type: 'confirm',
           title: cardName,
@@ -69295,7 +69329,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // damage-immune buff, gate-shield rerouting, and any future
     // post-damage negation. Shape matches actionDealDamage:
     // `{ dealt, cancelled }`.
-    return { dealt: entry.cancelled ? 0 : (entry.amount || 0), cancelled: !!entry.cancelled, ...(entry._umgeleitet ? { umgeleitet: true } : {}) };
+    return { dealt: entry.cancelled ? 0 : (entry.amount || 0), ...(!entry.cancelled && entry.realDealt != null ? { realDealt: entry.realDealt } : {}), cancelled: !!entry.cancelled, ...(entry._umgeleitet ? { umgeleitet: true } : {}) };
   }
 
   /**

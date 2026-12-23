@@ -35,6 +35,7 @@ function opponentCreatureTargets(engine, pi) {
     if ((inst.controller ?? inst.owner) !== oppIdx) continue;   // Kontrolle statt Seite (Styx 28.9.)
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
+    if (engine.handZugangGesperrt(engine.kartenBesitzerVon(inst))) continue;   // Hand-Sperre des Besitzers: sie käme nicht auf die Hand
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     out.push({

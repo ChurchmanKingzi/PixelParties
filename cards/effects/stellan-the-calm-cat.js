@@ -22,6 +22,8 @@
 //  GEGNER-Quelle erkennbar ist:
 //    • Schaden (jeder Quelle, s. (a));
 //    • Heilung (`afterHeal`) und Buff (`afterBuff`) des Gegners;
+//    • HP-Setzen durch den Gegner (`afterHeroHpSet`: Voodoo
+//      Curse, Phoenix Bombardment, Paraseed Zombie …);
 //    • Status (`onStatusApplied`): jeder vom Gegner gesetzte
 //      Status — auch ein positiver; ohne erkennbare Quelle
 //      wie bisher nur ein negativer;
@@ -32,9 +34,10 @@
 //      bekanntem Gegner als Verursacher: Treasure Theft);
 //  NICHT abgedeckt (kein Engine-Signal mit Quelle): bloße
 //  Zielwahl ohne Wirkung, Fähigkeits-Entfernen/-Verschieben,
-//  Kontrollwechsel (er läuft über den neuen Kontrolleur),
+//  Kontrollwechsel (der Auslöser gehörte dann dem NEUEN
+//  Kontrolleur — offene Regelfrage),
 //  Statusentfernung/Reinigung durch den Gegner, vom Gegner
-//  gesetzte Stats (ATK/Max-HP), Kreaturen, die der Gegner in
+//  gesetzte ATK, Kreaturen, die der Gegner in
 //  Stellans Zonen setzt (Elusive Hind, Plant Golem).
 //
 //  Effect — the controller picks ONE of:
@@ -49,7 +52,8 @@
 //  the same effect's animation window can't slip
 //  through) but REFUNDED if the player cancels at
 //  any prompt or picks nothing. Reset on
-//  onTurnStart.
+//  onTurnStart. Negiert der Gegner die Platzierung (Off
+//  Duty), ist der Effekt benutzt: KEINE Rückgabe.
 //
 //  Welle 10 (Q47): Platzierungen zaehlen als Beschwoerung
 //  (`actionPlaceCreature` zaehlt immer, `countAsSummon` wird
@@ -162,7 +166,8 @@ async function runStellanEffect(ctx) {
   const teilt = require('./_alice-shared').sharingActive(gs, pi);   // W63a: Alice-Teilung — die Zahl freier Zonen begrenzt dann nicht mehr
   // W63a: nur Namen, fuer die Stellan eine Zone hat (frei oder geteilt)
   const handEligible = levelZeroCreatureNames(engine, pi, engine.handUndVorratListe(pi)).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn).length > 0);
-  const deckEligible = levelZeroCreatureNames(engine, pi, ps.mainDeck).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn, 'deck').length > 0);
+  // Knight of Kings [B]: aus dem Deck geht nichts — dann nur die Hand (oder keine Frage)
+  const deckEligible = levelZeroCreatureNames(engine, pi, require('./_pfad-shared').deckAusgangGesperrt(engine, pi) ? [] : ps.mainDeck).filter(cn => zonenFuer(engine, pi, feld, heroIdx, cn, 'deck').length > 0);
   if (freeSlots.length === 0 && !teilt) return false;
   if (handEligible.length === 0 && deckEligible.length === 0) return false;
 
@@ -177,7 +182,10 @@ async function runStellanEffect(ctx) {
     ],
     maxJeQuelle: { ...(handEligible.length > 0 ? { hand: handCap } : {}), ...(deckEligible.length > 0 ? { deck: 1 } : {}) },
     title: CARD_NAME,
-    description: `Choose up to ${handCap} Level 0 Creature${handCap > 1 ? 's' : ''} with different names from your hand — or 1 from your deck — to summon onto ${CARD_NAME}.`,
+    description: `${[
+      handCap > 1 ? `Choose up to ${handCap} Level 0 Creatures with different names from your hand` : handCap === 1 ? 'Choose 1 Level 0 Creature from your hand' : '',
+      deckEligible.length === 0 ? '' : handCap > 0 ? ' — or 1 from your deck —' : 'Choose 1 Level 0 Creature from your deck',
+    ].join('')} to summon onto ${CARD_NAME}.`,
     confirmLabel: '✨ Summon!',
     confirmClass: 'btn-success',
   });
@@ -190,7 +198,7 @@ async function runStellanEffect(ctx) {
     // Re-snapshot the free slot list — nothing has mutated state between the
     // earlier read and here (prompts are pure), but we want the freshest
     // view in case a future hook interleaves something.
-    let placed = 0;
+    let placed = 0, negiert = false;
     for (let i = 0; i < chosen.length; i++) {
       const cardName = chosen[i];
       // Re-verify the card is still in hand — a prior placement's onPlay
@@ -205,11 +213,12 @@ async function runStellanEffect(ctx) {
         sourceName: CARD_NAME,
         countAsSummon: false,
         animationType: 'summon',
+        beiNegation: () => { negiert = true; },   // Off Duty: der Effekt ist benutzt
         ...seitenOpt,
       });
       if (res?.inst) placed++;
     }
-    if (placed === 0) return false;
+    if (placed === 0) return negiert;
     engine.log('stellan_trigger_hand', { player: ps.username, placed });
     engine.sync();
     return true;
@@ -236,6 +245,7 @@ async function runStellanEffect(ctx) {
     hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
   });
   if (!summonRes) {
+    if (engine.raeumtNegiert(chosenName)) { engine.sync(); return true; }   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel, der Effekt ist benutzt
     // beforeSummon refused — put card back, shuffle, fizzle.
     engine.returnToPile(ps, 'deck', chosenName);
     engine.shuffleDeck(pi, 'main');
@@ -408,6 +418,10 @@ module.exports = {
     },
     afterBuff: async (ctx) => {
       if (!vomGegnerGetroffen('afterBuff', ctx)) return;
+      tryFire(ctx);
+    },
+    afterHeroHpSet: async (ctx) => {
+      if (!vomGegnerGetroffen('afterHeroHpSet', ctx)) return;
       tryFire(ctx);
     },
     // Der Gegner legt eine Ausruestung / ein Anhaengsel an Stellan an oder haengt eine um (`engine.fireEquipGained`; `equipOwner` = Anleger).

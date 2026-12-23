@@ -70,7 +70,8 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const inst = ctx.card;
     if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
-    return !riegelBenutzt(ctx._engine.gs, inst.controller ?? inst.owner);
+    const pi = inst.controller ?? inst.owner;
+    return !riegelBenutzt(ctx._engine.gs, pi) && !ctx._engine.handZugangGesperrt(pi);
   },
 
   /** „add this Creature you control back to your hand. If you do, the next Spell you use this turn has its level reduced by 3." */

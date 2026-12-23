@@ -11722,11 +11722,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     // ein Eingriff in eine offene Aufloesung.
     if (resolved !== false) {
       try {
-        await room.engine.runHooks('afterCreatureEffect', {
-          creature: inst, cardName: inst.name,
-          activator: pi, heroIdx, zoneSlot,
-          _skipReactionCheck: true,
-        });
+        await room.engine.nachKreaturEffekt(inst, { activator: pi, heroIdx, zoneSlot });
       } catch (err) {
         console.error('[afterCreatureEffect]', err.message);
       }

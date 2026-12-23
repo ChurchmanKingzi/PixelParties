@@ -51,6 +51,8 @@
 //  never loaded as a card.
 // ═══════════════════════════════════════════
 
+const { deckAusgangGesperrt, ziehenGesperrt } = require('./_pfad-shared');
+
 const ARCHETYPE = 'Cycling Demons';
 
 // name → { predecessor (whose defeat placed me → fires my bonus),
@@ -313,7 +315,7 @@ async function bonusDeal50x3(ctx, engine, pi) {
 // Serpentous Demon — draw 2 cards.
 async function bonusDraw2(ctx, engine, pi) {
   const ps = engine.gs.players[pi];
-  if (!ps || ps.handLocked) return;
+  if (!ps || ziehenGesperrt(engine, pi, 2)) return;   // Hand-/Zieh-Sperre, Tuscan Artist: nichts anbieten
   const confirmed = await engine.promptGeneric(pi, {
     type: 'confirm', title: 'Serpentous Demon',
     message: 'Draw 2 cards?', confirmLabel: '🐍 Draw', cancelLabel: 'No', cancellable: true,
@@ -406,7 +408,7 @@ function buildDemonHooks(cardName) {
         // Need a copy in the deck. The deck array is `mainDeck` (NOT
         // `deck`, which doesn't exist on player state).
         const deckIdx = (ps.mainDeck || []).indexOf(successor);
-        if (deckIdx < 0) return;
+        if (deckIdx < 0 || deckAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B]: das Deck ist zu, nichts anbieten
 
         // The vacated slot must still be free.
         const sup = sps.supportZones?.[death.heroIdx] || [];
