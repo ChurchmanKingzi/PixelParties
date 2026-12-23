@@ -217,6 +217,33 @@ const SZENEN = {
     const g = await game({ hand: ['The Sun Sword'], gold: 60, heroes: [{ name: 'Taio, the Sun Fencer' }] }, {}, { phase: 2 }); await g.play(0, 'The Sun Sword', { hero: 0, slot: 0 }); const a = g.ps[0].heroes[0].atk;
     await g.run(g.e.addHeroStatus(0, 0, 'negated', { appliedBy: 1, source: 'x' })); await g.settle(); return [a, g.ps[0].heroes[0].atk, !!g.ps[0].heroes[0].statuses.negated];
   },
+  // Luck, Liquid Luck, Great Vanguard Demon: eine negierte Karte zählt als gespielt — jede Kartenart genau einmal, ob negiert oder nicht
+  luckNegiert: async () => {
+    const r = [], MP = "The Master's Plan";
+    for (const [k, n] of [['Fireball', MP], ['Fireball', 'MOE Shield'], ['Quick Attack', MP], ['Bird', MP], ['Bird', 'Off Duty'], ['Beer', MP], ['Snow Cannon', MP], ['Jungle Wall', MP], ['Toughness', MP], ['Fireball', null], ['Bird', null], ['Beer', null]]) {
+      const g = await game({ hand: [k], gold: 60, heroes: [{ abil: [DM, KF, SM] }, {}] }, { hand: n ? [n] : [], gold: 60, heroes: [{ abil: [DE, MA, SU] }, { abil: [['Luck']] }] }, { phase: ['Fireball', 'Quick Attack', 'Bird'].includes(k) ? 3 : 2 });
+      Object.assign(g.e.cardInstances.find(c => c.name === 'Luck').counters, { luckTarget: k, luckLevel: 1, luckOwner: 1 });
+      g.on(/^(Snow Cannon|Fireball|Quick Attack)/, 'hero-1-0', { kind: 'target' }); await g.play(0, k, { hero: k === 'Toughness' ? 1 : 0, slot: 0 });
+      r.push([k, n, g.log().filter(l => l.type === 'luck_trigger').length, g.log().some(l => l.type === 'card_negated' || l.type === 'moe_shield_negate')]);
+    }
+    return r;
+  },
+  // Luck, Great Vanguard Demon: negierte Reactions und Surprises zählen genau einmal als gespielt (Demon: nur eigene Reaction-Attacks, -Spells und -Creatures)
+  luckReaction: async () => {
+    const r = [];
+    for (const [k, R, n] of [['Fireball', 'MOE Shield', 'Front Soldier'], ['Fireball', 'MOE Shield', "The Master's Plan"], ['Fireball', 'Silence', 'Front Soldier'], ['Bird', 'Off Duty', 'Silence'], ['Fireball', 'Explosive Drone', 'Reverse Trap'], ['Fireball', 'Frost Rune', 'Front Soldier'], ['Quick Attack', 'Cloud in a Bottle', "The Master's Plan"], ['Fireball', 'MOE Shield', null]]) {
+      const g = await game({ hand: ['Great Vanguard Demon', ...(R === 'Frost Rune' ? [] : [R])], gold: 60, heroes: [{ hp: R === 'Explosive Drone' ? 100 : 400, abil: [DE, SM, SU], ...(R === 'Frost Rune' ? { sur: R } : {}) }, {}] },
+        { hand: [k, ...(n && n !== 'Reverse Trap' ? [n] : [])], gold: 60, heroes: [{ abil: [DM, KF, SM] }, { abil: [DE, ['Luck'], ['Summoning Magic']], ...(n === 'Reverse Trap' ? { sur: n } : {}) }] }, { active: 1, phase: 3 });
+      Object.assign(g.e.cardInstances.find(c => c.name === 'Luck').counters, { luckTarget: R, luckLevel: 1, luckOwner: 1 }); g.on(/^(Fireball|Quick Attack)/, 'hero-0-0', { kind: 'target', p: 1 }); await g.play(1, k, { hero: 0, slot: 0 });
+      r.push([R, n, g.log().filter(l => l.type === 'luck_trigger').length, Object.values(g.ps[0]._handLevelOffsetsTransient || {})[0] || 0, zahl(g, new RegExp(n || '^$')) > 0]);
+    }
+    return r;
+  },
+  // Liquid Luck: der vorhergesagte Spell zählt auch, wenn er negiert wird
+  liquidLuck: async () => {
+    const g = await game({ hand: ['Liquid Luck', "The Master's Plan"], deck: ['Tea', 'Heal'], heroes: [{ abil: [DE] }] }, { hand: ['Fireball'], heroes: [{ abil: [DM] }] }, { phase: 2 }); g.on(/Liquid Luck/, { cardName: 'Fireball' }, { kind: 'cardNamePicker' }); g.on(/Liquid Luck/, 'Tea', { kind: 'cardGallery' });
+    await g.play(0, 'Liquid Luck'); await g.end(); await g.phase(3); g.on(/Fireball/, 'hero-0-0', { kind: 'target' }); await g.play(1, 'Fireball', { hero: 0 }); return [g.ps[0].hand.includes('Tea'), g.log().filter(l => l.type === 'liquid_luck_trigger').length];
+  },
 };
 
 (async () => {

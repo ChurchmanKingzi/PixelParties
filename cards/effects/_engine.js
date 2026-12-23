@@ -33,6 +33,7 @@ const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', '
 // ★ Spielgestalter 14.12.2026: Aktionsmeldungen — eine Meldung mit `platzieren` („place" ist keine Aktion) erreicht keinen ihrer Zuhörer (`runHooks`).
 const AKTIONS_HAKEN = new Set(['onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
 /** Abschluss-Hooks einer Attack, die frisch Erbeutetes nicht erreichen (`beuteSchweigt`). */
+const GESPIELTE_ARTEN = new Set(['Spell', 'Attack', 'Artifact', 'Potion', 'Creature', 'Ability', 'Ascended Hero']);   // `_meldeNegiertGespielt`
 const ANGRIFF_ABSCHLUSS_HOOKS = new Set(['afterSpellResolved', 'onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
 const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellResolved', 'afterCreatureEffect', 'onAnyActionResolved', 'onActiveEffectUsed', 'onPhaseEnd']);
 // Spielgestalter-Entscheidung 17.11.2026 (JOH-01, ATT-15): Meldungen, bei denen sich die Status-Immunität eines Helden ändern kann (Johanna fällt, Light Ball kommt/geht, Zugbeginn nach dem Ende von Schutz/Buff) —
@@ -31879,6 +31880,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Spielgestalter-Entscheidung 16.11.2026: ganz negiert (MOE Shield, Frost Rune …) oder nur das Ergebnis verhindert (Teil-Negierung) = Aktivierung begonnen = verbraucht
       // (Stempel aus dem `onPlay` und „1 pro Spiel" unten bleiben); Zaehler-Lauscher hoeren `afterSpellPrevented`.
       if (this.gs._spellNegatedByEffect) {
+        const _schonGemeldet = _kettenNegiert && (this.gs._gussAusHand || !!opts.wieAusHand);   // Handguss, in der Kette negiert: `executeCardWithChain` hat ihn gemeldet
+        if (!_schonGemeldet) await this._meldeNegiertGespielt(playerIdx, cardName);
         await this._noteFizzledPlay(playerIdx, cardName, heroIdx, cardData.cardType, opts.heroOwner ?? playerIdx);   // `onFizzledPlay`: Marken, die `onPlay` nach der Zielwahl setzen würde (idempotent)
       }
       delete this.gs._spellNegatedByEffect;
@@ -48206,6 +48209,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       stolenTo: rxHook._reactionStolenTo, stufeNull: !!rxHook._stufeNull, geloescht: !!viaKette?.geloescht,
       preisZurueck: viaKette?.negated ? viaKette.preis : 0,   // nur ein Diebstahl DURCH DIE KETTE (Key) erstattet den Preis; Reverse Trap im Hand-Fenster bleibt wie bisher
     });
+    // Negiert ist gespielt (Spielgestalter 23.12.2026). Artifacts, Potions und Creatures hat schon ihr Handflug gemeldet (`asPlay` → `onHandPlaySignal`);
+    // nur eine gestohlene Reaction-Creature (Reverse Trap) fliegt nie in den Stapel.
+    if (cardType === 'Spell' || cardType === 'Attack' || (extra.ohneKette && Number.isInteger(rxHook._reactionStolenTo))) await this._meldeNegiertGespielt(ownerIdx, cardName, { vielleichtGezaehlt: true });
+    if (cardType === 'Spell' && Number.isInteger(extra.casterIdx) && extra.casterIdx >= 0) await this._meldeZauberVerhindert(ownerIdx, cardName, extra.casterIdx, extra.casterSeite, { spellFromHand: true });
     return true;
   }
 
@@ -53747,6 +53754,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this._meldeNegation({
         negatedOwner: steuerer, negatorOwner: undefined, cardName, kind: 'surprise',
       });
+      if (cardDataForCost?.cardType === 'Spell' || cardDataForCost?.cardType === 'Attack') await this._meldeNegiertGespielt(steuerer, cardName);   // die übrigen zählt `onSurpriseActivated`
     }
 
     // Fire afterSpellResolved for Spell-type surprises (Toxic Trap, Magic
@@ -54149,7 +54157,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     'beforeDamage', 'afterDamage', 'beforeLevelChange',
     'onResourceSpend', 'onReactionActivated', 'onCardActivation',
     'onActionUsed', 'onAdditionalActionUsed', 'onReactionResolved',
-    'onHeroTargeted', 'onSurpriseActivated', 'onHandPlaySignal',
+    'onHeroTargeted', 'onSurpriseActivated', 'onHandPlaySignal', 'onPlayedCardNegated',
   ]);
 
   /**
@@ -54307,6 +54315,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         && (cardType === 'Spell' || cardType === 'Attack' || cardType === 'Artifact' || cardType === 'Potion' || cardType === 'Creature')) {
       await this._noteFizzledPlay(owner, cardName, heroIdx, cardType, cardInfo.casterOwner);
     }
+    // Aus der Hand gespielt und negiert = gespielt (Luck & Co.); auch Abilities, Ascended Heroes und aus der Hand beschworene/platzierte Creatures.
+    if ((result.fizzled || result.negated) && !fromBoard && GESPIELTE_ARTEN.has(cardType)) await this._meldeNegiertGespielt(owner, cardName);
     return result;
   }
 
@@ -55765,6 +55775,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
         await this._delay(_fl ? TK.negRest : TK.negRest + TK.Fl);   // Rest des Negations-Takts (die Leiste zerbroeselt das Glied, siehe app-fx-53)
         // Spielgestalter 23.12.2026: ein negierter Spell zählt als gespielt — auch eine Reaction in der Kette (die Karte am Kettenanfang meldet `_noteFizzledPlay`).
+        if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature) await this._meldeNegiertGespielt(link.owner, link.cardName);
         if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature && link.cardType === 'Spell' && link.casterHeroIdx >= 0) {
           await this._meldeZauberVerhindert(link.owner, link.cardName, link.casterHeroIdx, link.heroOwner ?? link.owner, { spellFromHand: !link.fromSurprise && !link.fromDeck });
         }
@@ -70164,6 +70175,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       return { pi: w.pi, heroOwner: w.heroOwner, heroIdx: w.heroIdx, zoneSlot: null };
     }
     return null;
+  }
+
+  /**
+   * ★ Spielgestalter 23.12.2026: eine negierte (oder fizzelnde) Karte zählt als GESPIELT. Meldet sie den Zählern „plays a card" (Hook `onPlayedCardNegated`: Luck, Liquid Luck, Great Vanguard
+   * Demon über `_card-played-shared.js`) — nur an Stellen, an denen keiner der übrigen Spiel-Hooks (`afterSpellResolved`, `afterPotionUsed`, Zonen-Eintritt …) feuert.
+   */
+  async _meldeNegiertGespielt(pi, cardName, extra = null) {
+    if (!cardName || !this.gs.players?.[pi]) return;
+    await this.runHooks('onPlayedCardNegated', { playedCardName: cardName, playedByOwner: pi, vielleichtGezaehlt: !!extra?.vielleichtGezaehlt, _skipReactionCheck: true });
   }
 
   /** Merkt einen Hand-Play (Reaction, selbstspielende Karte) für den Hook `onHandPlaySignal` vor (Luck, Liquid Luck). */

@@ -22,7 +22,8 @@
 //     meldet sich selbst.
 //   · Die Rückkehr einer verwahrten Ability (Madame Guillotine) ist kein
 //     Ausspielen (`_verwahrungRueckkehr`).
-//   · Ein negierter Spell (`_spellNegatedByEffect`) zählt nicht.
+//   · Eine NEGIERTE Karte (jeder Art) zählt als gespielt (Spielgestalter 23.12.2026) — sie meldet sich über `onPlayedCardNegated`
+//     (`engine._meldeNegiertGespielt`), genau dort, wo keiner der Hooks oben feuert.
 //   · Surprises zählen bei der AKTIVIERUNG, nicht beim verdeckten Setzen (Al 23.10.); Reactions zählen beim Ausspielen
 //     (Spell-Reactions über `afterSpellResolved`).
 //   · Wiederbelebte Creatures aus der Ablage zählen (Zonen-Eintritt), wiederbelebte Helden nicht (Al 23.10.).
@@ -54,8 +55,14 @@ function kartenSpielBeobachter(trigger) {
       await trigger(ctx, name, ctx.playedByOwner);
     },
 
+    // Negiert oder verpufft: trotzdem gespielt. `vielleichtGezaehlt`: das Hand-Fenster hat den Handflug dieser Karte evtl. schon gemeldet.
+    onPlayedCardNegated: async (ctx) => {
+      if (ctx.vielleichtGezaehlt && schonGezaehlt(ctx, ctx.playedCardName, ctx.playedByOwner)) return;
+      await trigger(ctx, ctx.playedCardName, ctx.playedByOwner);
+    },
+
     afterSpellResolved: async (ctx) => {
-      if (ctx._engine.gs._spellNegatedByEffect) return;
+      if (ctx._engine.gs._spellNegatedByEffect) return;   // meldet sich über `onPlayedCardNegated`
       if (ctx._alsEffekt) return;
       if (istReaction(ctx._engine, ctx.spellName) && schonGezaehlt(ctx, ctx.spellName, ctx.casterIdx)) return;
       await trigger(ctx, ctx.spellName, ctx.casterIdx);
