@@ -116,6 +116,7 @@ function aktionFrei(engine, pi, heroIdx) {
 module.exports = {
   // ★ Spielgestalter 14.12.2026: die Wahl „Area löschen (Zusatzaktion) / Normal" bleibt auch als erste Aktion der Action Phase.
   freiwilligeZusatzaktion: true,
+  kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
   // 'support' = Brett, 'discard' = Ablage-Instanz für den Klick-Weg.
   activeIn: ['support', 'discard'],
   discardEffect: true,

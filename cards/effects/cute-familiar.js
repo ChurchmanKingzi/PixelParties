@@ -77,6 +77,7 @@ function eligibleCharmeHeroes(engine, pi) {
     if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
     if (h._actionLockedTurn === gs.turn) continue;
     if (schoolLevelMitSupport(engine, 'Charme', physOwner, hi) < REQUIRED_CHARME) continue;   // W4a: harte Negierung -> Stufe 0
+    if (!engine.canPerformImmediateActionAnyHero(pi, { nurHeld: { seite: physOwner, heroIdx: hi } })) continue;   // nichts Spielbares: die Zusatzaktion fände nicht statt
     out.push({ owner: physOwner, heroIdx: hi });
   }
   return out;

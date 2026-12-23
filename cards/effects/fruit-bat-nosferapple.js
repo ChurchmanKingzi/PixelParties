@@ -79,13 +79,15 @@ module.exports = {
 
     const vorher = trefferpunkte(engine, ziel);
     const quelle = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx };
+    let treffer = null;
     if (ziel.type === 'hero') {
       const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-      if (h?.name && h.hp > 0) await engine.actionDealDamage(quelle, h, DAMAGE, 'creature');
+      if (h?.name && h.hp > 0) treffer = await engine.actionDealDamage(quelle, h, DAMAGE, 'creature');
     } else if (ziel.cardInstance) {
-      await engine.actionDealCreatureDamage(quelle, ziel.cardInstance, DAMAGE, 'creature', { sourceOwner: pi, canBeNegated: true });
+      treffer = await engine.actionDealCreatureDamage(quelle, ziel.cardInstance, DAMAGE, 'creature', { sourceOwner: pi, canBeNegated: true });
     }
-    const verloren = Math.max(0, vorher - trefferpunkte(engine, ziel));   // WIRKLICH angerichtet: HP-Verlust des Ziels
+    // WIRKLICH angerichtet: der HP-Verlust des Ziels, wie ihn der Treffer meldet (Guardian Angel heilt danach wieder voll); ohne Meldung (geteilter HP-Pool) der Vergleich vorher/nachher.
+    const verloren = treffer?.realDealt > 0 ? treffer.realDealt : Math.max(0, vorher - trefferpunkte(engine, ziel));
 
     await engine._delay(FLUG_MS);
     if (verloren > 0 && inst.zone === 'support') await engine.actionHealCreature(inst, inst, verloren);

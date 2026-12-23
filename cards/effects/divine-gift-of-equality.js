@@ -16,7 +16,6 @@
 //  authoritative anchor for the revive.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
 const SPELL_SCHOOLS = new Set([
   'Destruction Magic', 'Support Magic', 'Magic Arts',
   'Decay Magic', 'Summoning Magic',
@@ -54,34 +53,10 @@ function getDeadOwnedTargetsNoSchool(gs, pi, engine) {
   return targets;
 }
 
+/** „any target on the board": Heroes und Creatures beider Seiten — Ausrüstung, Attachments und Tokens ohne HP sind keine Ziele. */
 function buildAnyTargetList(engine) {
-  const gs = engine.gs;
   const targets = [];
-  for (let p = 0; p < (gs.players || []).length; p++) {
-    const ps = gs.players[p];
-    if (!ps) continue;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (h?.name && h.hp > 0) {
-        targets.push({
-          id: `hero-${p}-${hi}`, type: 'hero', owner: p, heroIdx: hi, cardName: h.name,
-        });
-      }
-      for (let z = 0; z < kreaturZonenZahl(ps.supportZones?.[hi]); z++) {
-        const slot = ps.supportZones?.[hi]?.[z] || [];
-        if (slot.length === 0) continue;
-        const inst = engine.cardInstances.find(c =>
-          c.owner === p && c.zone === 'support' &&
-          c.heroIdx === hi && c.zoneSlot === z
-        );
-        if (!inst) continue;
-        targets.push({
-          id: `equip-${p}-${hi}-${z}`, type: 'equip', owner: p,
-          heroIdx: hi, slotIdx: z, cardName: slot[0], cardInstance: inst,
-        });
-      }
-    }
-  }
+  for (let p = 0; p < engine.playerCount(); p++) targets.push(...engine.getHeroTargets(p), ...engine.getCreatureTargets(p));
   return targets;
 }
 
@@ -208,7 +183,7 @@ module.exports = {
           type: 'gold_sparkle', owner: secondT.owner, heroIdx: secondT.heroIdx, zoneSlot: -1,
         });
         await engine._delay(500);
-        await engine.actionSetHeroHp(tgtHero, { hp: leftover }, { torGeprueft: true });   // Tor oben gefragt (vor der Animation)
+        await engine.actionSetHeroHp(tgtHero, { hp: leftover }, { torGeprueft: true, sourceOwner: pi, source: ctx.card });   // Tor oben gefragt (vor der Animation)
       } else {
         const inst = secondT.cardInstance || engine.cardInstances.find(c =>
           c.owner === secondT.owner && c.zone === 'support' &&

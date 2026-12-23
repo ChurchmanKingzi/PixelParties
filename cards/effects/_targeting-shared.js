@@ -231,7 +231,7 @@ function istVerdecktFuer(engine, inst, viewer) {
   if (inst.zone === 'surprise') {
     if (inst.originalOwner === viewer) return false;
     if (inst.originalOwner == null && inst.owner === viewer) return false;
-    if (typeof engine?._surpriseKontrolleurRoh === 'function' && engine._surpriseKontrolleurRoh(inst.owner, inst.heroIdx) === viewer) return false;
+    if (engine?.siehtSurpriseAlsKontrolleur?.(viewer, inst)) return false;
     return true;
   }
   if (inst.zone === 'support' && inst.counters?._rhabiPlaced) return true;   // Rha'Bi: auch der Inhaber der Zone sieht nur die Rückseite (keine Identität)

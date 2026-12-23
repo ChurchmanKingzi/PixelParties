@@ -66,6 +66,7 @@ module.exports = {
     const inst = ctx.card;
     if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
     const pi = inst.controller ?? inst.owner;
+    if (engine.handZugangGesperrt(pi)) return false;   // „add this Creature … to your hand"
     // „that was not summoned this turn"
     if ((inst.turnPlayed || 0) === (engine.gs.turn || 0)) return false;
     // W20b (Al, 20.10.2026: Opfer-Zonen-Regel gilt für jede Opfer-Beschwörung): der Gott kommt in die Zone des Villagers - nur wenn dessen Rückgabe sie leert (kein Alice-Stapel; sonst überschriebe er den Mitbewohner).

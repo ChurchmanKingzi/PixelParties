@@ -155,12 +155,13 @@ module.exports = {
 
   heroDefeatedCondition(gs, pi, engine, info) {
     if (!info?.ohneSchaden || !info.hero) return false;
-    if ((info.kontrolleur ?? info.ownerIdx) !== pi) return false;   // Kontrolle statt Seite: nur der Kontrolleur reagiert
+    // Kontrolle statt Seite: der Kontrolleur reagiert — und im Gegner-Durchgang (`firesForOpponentDefeat`) sein Gegner, wie beim Schadenstod.
+    if (!info.gegnerDurchgang && (info.kontrolleur ?? info.ownerIdx) !== pi) return false;
     return quelleIstAttackOderSpell(engine, info.source);
   },
 
   async heroDefeatedResolve(engine, pi, info) {
-    await explode(engine, info.kontrolleur ?? pi, { owner: info.ownerIdx ?? pi, heroIdx: info.heroIdx, zoneSlot: -1 });
+    await explode(engine, info.kontrolleur ?? info.ownerIdx, { owner: info.ownerIdx, heroIdx: info.heroIdx, zoneSlot: -1 });
     return false;                                               // der Held bleibt besiegt
   },
 

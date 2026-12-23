@@ -11,8 +11,8 @@
 //  Wege — Schaden und Status. Heilungen und Buffs des Gegners liefen
 //  daran vorbei.
 //
-//  ── DIE VIER WEGE ─────────────────────────────────────────────────
-//  Ein Held kann auf genau vier Arten von einem Effekt erreicht
+//  ── DIE WEGE ─────────────────────────────────────────────────
+//  Ein Held kann auf diese Arten von einem Effekt erreicht
 //  werden, und fuer jede gibt es einen Hook, der erst feuert, wenn
 //  wirklich etwas angekommen ist:
 //
@@ -23,9 +23,11 @@
 //                       das abbrechbare BEFORE_HERO_EFFECT, das zu
 //                       frueh feuert und spaeter abgebrochene Buffs
 //                       mitzaehlen wuerde)
+//    afterHeroHpSet   — HP gesetzt (Voodoo Curse, Phoenix Bombardment;
+//                       weder Schaden noch Heilung)
 //
 //  Jeder Hook liefert Ziel und Quelle in einer ANDEREN Form. Genau
-//  diese vier Formen kennt dieses Modul — und sonst niemand. Wer den
+//  diese Formen kennt dieses Modul — und sonst niemand. Wer den
 //  Trigger nachbaut, ruft `getroffenVon` und muss die Formen nicht
 //  kennen.
 //
@@ -57,7 +59,7 @@ function heldenPlatz(engine, hero) {
  * Hat ein GEGNER von `meineSeite` gerade den Helden
  * (`meineSeite`, `meinHeroIdx`) getroffen?
  *
- * @param {string} art  'afterDamage' | 'afterHeal' | 'onStatusApplied' | 'afterBuff'
+ * @param {string} art  'afterDamage' | 'afterHeal' | 'onStatusApplied' | 'afterBuff' | 'afterHeroHpSet'
  * @param {object} ctx  der Hook-Kontext, unveraendert
  * @returns {number|null} die Seite des Verursachers, oder null
  */
@@ -103,6 +105,10 @@ function getroffenVon(art, ctx, meineSeite, meinHeroIdx, ichSeite) {
     const o = ctx.opts || {};
     quelle = (typeof o.sourceOwner === 'number') ? { owner: o.sourceOwner } : o.source;
 
+  } else if (art === 'afterHeroHpSet') {
+    zielOwner = ctx.targetOwner; zielHeroIdx = ctx.targetHeroIdx;
+    quelle = { owner: ctx.sourceOwner };
+
   } else {
     return null;
   }
@@ -129,8 +135,8 @@ function hooksVereint(...saetze) {
   return aus;
 }
 
-/** Die vier Hook-Namen, damit Karten sie nicht abschreiben. */
-const TREFFER_HOOKS = ['afterDamage', 'afterHeal', 'onStatusApplied', 'afterBuff'];
+/** Die Hook-Namen, damit Karten sie nicht abschreiben. */
+const TREFFER_HOOKS = ['afterDamage', 'afterHeal', 'onStatusApplied', 'afterBuff', 'afterHeroHpSet'];
 
 /**
  * „Je Karte/Effekt nur einmal" (Spielgestalter 22.12.2026: Heavy Hit = Schaden + Stun = EIN Counter): mehrere Treffer derselben Quelle zählen zusammen, bis eine Karte dieses

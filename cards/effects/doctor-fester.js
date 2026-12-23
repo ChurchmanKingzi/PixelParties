@@ -49,6 +49,7 @@ module.exports = {
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: das Bluten-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
   freiwilligeZusatzaktion: true,
+  kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
   creatureEffect: true,
   requiresTarget: true,
   // v714: der Fighting-2-Bypass ist ein NORMALER Beschwoerungsweg — der

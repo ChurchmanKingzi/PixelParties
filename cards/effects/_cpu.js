@@ -1901,7 +1901,7 @@ async function fireHandActivations(engine, helpers) {
       fired = !!(await engine.doHandActivate(cpuIdx, pick.cardName, pick.handIndex));
     };
     const committed = await mctsGatedActivation(engine, helpers,
-      `hand-activate ${pick.cardName}`, actionFn, { alwaysCommit });
+      `hand-activate ${pick.cardName}`, actionFn, { alwaysCommit, diagKey: 'handact', diagCard: pick.cardName });
     swapDiag(engine, committed
       ? (fired ? `handact:ok:${pick.cardName}` : `handact:gefeuert-nein:${pick.cardName}`)
       : `handact:gate-nein:${pick.cardName}`);
@@ -7942,6 +7942,15 @@ function negativOhneEigeneZiele(engine, playerIdx, validTargets, config) {
   return rest.length > 0 ? rest : validTargets;
 }
 
+// Kontrolliert `pi` eine offene Karte mit `cpuMeta.brandTickNeutral` im Support (Luna Kiai)? Nur gefragt, wenn ein eigener Held brennt.
+function eigenerBrandNeutral(engine, pi) {
+  for (const inst of engine.cardInstances || []) {
+    if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== pi) continue;
+    if (loadCardEffect(inst.name)?.cpuMeta?.brandTickNeutral) return true;
+  }
+  return false;
+}
+
 function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
   // Schaden auf eigene Ziele (auch im Rollout für den Gegner-Spieler): die allgemeine Rangfolge (`_cpu-eigenschaden.js`).
   {
@@ -10118,7 +10127,13 @@ function isTargetImmune(engine, target, trueDamage = false) {
 // duplizieren — `isTargetImmune` deckt tot, immun, Baihu-Petrify,
 // gecharmt, submerged und den Erstzug-Schild ab. Bewusst ein Objekt:
 // weitere Helfer lassen sich ergänzen, ohne jede Signatur anzufassen.
-const CPU_META_HELPERS = { isTargetImmune, dryRun: cpuDryRun };
+const CPU_META_HELPERS = { isTargetImmune, dryRun: cpuDryRun,
+  // Kann `pi` die Creature `name` aus der Hand gerade bei irgendeinem Helden beschwören (Level, Status, freie Zone)?
+  kreaturBeschwoerbar: (engine, pi, name) => {
+    try { const cd = engine._getCardDB()[name]; return !!cd && listEligibleHeroesForActionCard(engine, pi, cd).length > 0; }
+    catch { return false; }
+  },
+};
 
 /**
  * ★ TROCKENLAUF IM SANDKASTEN (fuer Karten-Vertraege wie `forcePlay`).
@@ -13758,8 +13773,9 @@ function evaluateStateRoh(engine, cpuIdx) {
     const poison = statusStacks(h, 'poisoned');
     const totalDmg = STATUS_DMG_PER_STACK * (burn + poison);
     if (totalDmg >= h.hp) { score -= 400; continue; } // anticipated kill — crisis
-    // Burn always drains (no "good burn" synergy exists in this game).
-    if (burn > 0) score -= 0.5 * STATUS_DMG_PER_STACK * burn;
+    // Burn drains — außer eine eigene Karte macht den Tick zum Gewinn (`cpuMeta.brandTickNeutral`: Luna Kiai, +60 max HP und Heilung
+    // je Tick; Spielgestalter 23.12.2026, Brand-Deck). Dann ist ein eigener verbrannter Held kein Verlust.
+    if (burn > 0 && !eigenerBrandNeutral(engine, cpuIdx)) score -= 0.5 * STATUS_DMG_PER_STACK * burn;
     // Non-lethal own poison is intentionally ignored — see comment above.
   }
   for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
@@ -14823,7 +14839,7 @@ async function mctsGatedActivation(engine, helpers, desc, actionFn, options = {}
   // `additional` and `hero-effect h<idx>` are non-name patterns and
   // resolve to null (falling through to the default threshold).
   const cardScript = (() => {
-    let m = /^(?:artifact|potion|spell|attack|free-ability|creature-effect|equip-effect|area|permanent|ascend) (.+)$/.exec(desc);
+    let m = /^(?:artifact|potion|spell|attack|free-ability|creature-effect|equip-effect|area|permanent|ascend|hand-activate) (.+)$/.exec(desc);   // hand-activate: Hand-Aktivierungen (Luna Kiai) — ohne den Eintrag kam ihr cpuMeta nie an
     if (!m) m = /^additional (?:Spell|Attack|Creature) (.+)$/.exec(desc);
     return m ? loadCardEffect(m[1]) : null;
   })();
@@ -15867,4 +15883,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele } };
+  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };

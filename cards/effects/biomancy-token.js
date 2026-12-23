@@ -44,7 +44,6 @@ module.exports = {
       for (const ci of engine.cardInstances) {
         if (ci.owner !== pIdx || ci.zone !== 'support') continue;
         if (ci.faceDown) continue;
-        if (ci.id === inst.id) continue; // Can't target self
         const cd = engine.getEffectiveCardData(ci) || cardDB[ci.name];
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         targets.push({

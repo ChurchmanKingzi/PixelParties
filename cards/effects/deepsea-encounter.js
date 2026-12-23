@@ -94,7 +94,7 @@ module.exports = {
   postTargetKreaturWahl: true,   // „chooses a Creature … with an Attack, Spell or Creature effect": auch aus der allgemeinen Zielwahl (`promptEffectTarget`: Rocky Slime …)
 
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
-    if (!targetedHeroes?.length) return false;
+    if (!targetedHeroes?.length || engine.handZugangGesperrt(pi)) return false;   // Hand-Sperre: die Creature kann nicht zurück auf die Hand
 
     // Source must belong to the opponent.
     const srcOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;

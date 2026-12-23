@@ -14,6 +14,7 @@
 // ═══════════════════════════════════════════
 
 const { HIVE_CROWN_NAME } = require('./_sparkfly-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Sparkfly Architect';
 
@@ -87,7 +88,8 @@ module.exports = {
       if (ps.handLocked) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       // W24d (N4-14, W11/R4): unter Such-Sperre wie Deepsea Witch gar nicht erst anbieten – der Effekt wirkt nicht → Blob stumm.
-      if (engine._isSearchBlocked(pi, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
+      // Knight of Kings [B]: das Deck ist zu, die Suche brächte nichts.
+      if (engine._isSearchBlocked(pi, {}, 'deck') || deckAusgangGesperrt(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
 
       const cardDB = engine._getCardDB();
       const seen = new Set();

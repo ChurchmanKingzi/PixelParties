@@ -68,7 +68,7 @@ module.exports = {
       // „Artifacts on the board EQUIPPED to any Heroes": ausgerüstete Artifacts und Heroes in Support Zones (Initiation Ritual) — keine Artifact-Creatures
       // (Spielgestalter 23.12.2026: „die Karte sagt ausdrücklich equipped", wie Disarm).
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        if (!ps.heroes[hi]?.name || ps.heroes[hi]?.hp <= 0) continue;
+        if (!ps.heroes[hi]?.name) continue;   // auch besiegte Heroes, wie bei den Abilities oben und bei Disarm („equipped to any Heroes")
         for (let zi = 0; zi < (ps.supportZones[hi] || []).length; zi++) {
           const cards = (ps.supportZones[hi] || [])[zi] || [];
           if (engine?.platzVerdeckt?.(pi, hi, zi)) continue;   // verdeckt: keine Identität

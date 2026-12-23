@@ -104,6 +104,7 @@ module.exports = {
       if (!inst) return false;
 
       await engine.actionAddCreatureBuff(inst, 'cloudy', {
+        sourceOwner: pi,
         expiresAtTurn: expiresTurn,
         expiresForPlayer: pi,
         fristBeginn: true,

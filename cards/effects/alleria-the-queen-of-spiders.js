@@ -207,13 +207,16 @@ module.exports = {
 
     // Mark the redirected damage as only reducible by Surprises
     // This flag is checked by the engine's BEFORE_DAMAGE hook handlers
-    gs._redirectedOnlyReducibleBySurprise = true;
-    // W24d (N4-02): die Sperre gilt nur fuer den Schaden DIESES Effekts – Stempel mit Zielheld, Zug und
-    // Quellspieler; `actionDealDamage` verbraucht ihn nur beim passenden Treffer und verwirft ihn im naechsten Zug.
-    gs._redirectedOnlyReducibleStamp = {
-      owner: redirectTarget.owner, heroIdx: redirectTarget.heroIdx, turn: gs.turn,
-      srcOwner: sourceCard?.controller ?? sourceCard?.owner ?? null,
-    };
+    // Nur „that Attack's or Spell's damage": ein umgeleiteter Creature-Effekt bleibt reduzierbar.
+    if (['attack', 'spell'].includes(engine.sourceEffectKind(sourceCard))) {
+      gs._redirectedOnlyReducibleBySurprise = true;
+      // W24d (N4-02): die Sperre gilt nur fuer den Schaden DIESES Effekts – Stempel mit Zielheld, Zug und
+      // Quellspieler; `actionDealDamage` verbraucht ihn nur beim passenden Treffer und verwirft ihn im naechsten Zug.
+      gs._redirectedOnlyReducibleStamp = {
+        owner: redirectTarget.owner, heroIdx: redirectTarget.heroIdx, turn: gs.turn,
+        srcOwner: sourceCard?.controller ?? sourceCard?.owner ?? null,
+      };
+    }
 
     // Sparkle on Alleria
     engine._broadcastEvent('play_zone_animation', {

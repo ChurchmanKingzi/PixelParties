@@ -46,6 +46,7 @@ module.exports = {
   // fragt Tobi trotzdem: „Ja" = Zusatzaktion (Aufdecken in `onAnyActionResolved`, dort `isInherent`), die Hauptaktion bleibt frei; „Nein" =
   // normale Beschwörung ohne Aufdecken. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
   freiwilligeZusatzaktion: true,
+  kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
   async beforeSummon(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;

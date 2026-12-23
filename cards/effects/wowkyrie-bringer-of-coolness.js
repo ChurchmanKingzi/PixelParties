@@ -7,7 +7,7 @@
 
 const CARD_NAME = 'Wowkyrie, Bringer of Coolness';
 const STACK_THRESHOLD = 3;
-const HOPT_KEY = 'wowkyriePushedThisTurn';
+const EINMAL = require('./_coolness-shared').einmalProZug('wowkyriePushedThisTurn');
 
 module.exports = {
   activeIn: ['support'],
@@ -16,9 +16,11 @@ module.exports = {
   // an activate option on the Creature.
   creatureEffect: true,
 
+  creatureEffectHoptKeys: EINMAL.schluessel,   // Field Standard löst diese Sperre mit
+
   canActivateCreatureEffect(ctx) {
     // Soft once-per-turn (per Wowkyrie instance).
-    if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === ctx._engine.gs.turn) return false;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
+    if (EINMAL.benutzt(ctx)) return false;   // W12 (Q5): geliehene Verwendung ignoriert den Stempel
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     if (!engine.hasCoolnessStack(pi) || !engine.pileOutAllowed(pi, 'deck', {})) return false;   // Knight of Kings [B]: nichts verlässt das Deck
@@ -29,10 +31,9 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (!ctx._borrowedUse && ctx.card?.counters?.[HOPT_KEY] === engine.gs.turn) return false;
+    if (EINMAL.benutzt(ctx)) return false;
     if (!engine.hasCoolnessStack(pi)) return false;
-    if (!ctx.card.counters) ctx.card.counters = {};
-    if (!ctx._borrowedUse) ctx.card.counters[HOPT_KEY] = engine.gs.turn;   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt
+    EINMAL.stempeln(ctx);   // W13 (Al, Rueckfrage 9): geliehen = Stempel bleibt
     await ctx.pushDeckTopToCoolnessStack(pi, { source: CARD_NAME, requireStack: true });
     return true;
   },

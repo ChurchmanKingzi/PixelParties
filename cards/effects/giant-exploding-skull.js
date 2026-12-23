@@ -31,10 +31,9 @@
 //  BEIDE Seiten, ohne Ausnahme — auch die eigenen. Der Schaedel selbst
 //  ist zu diesem Zeitpunkt schon draussen.
 //
-//  ★ ZERSTOERUNGS-KLAMMER (v1057): hier fallen viele Karten auf einmal,
-//  „Enhanced Guard Dog" darf also nicht feuern. Gezaehlt wird die ECHTE
-//  Menge; bleibt am Ende nur eine Kreatur uebrig, ist es korrekt eine
-//  Einzelzerstoerung.
+//  ★ ZERSTOERUNGS-KLAMMER (v1057): „Enhanced Guard Dog" darf nur feuern,
+//  wenn GENAU EINE Karte seiner Seite faellt (`jeSeite`) — er negiert
+//  dann den ganzen Schlag.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -231,11 +230,13 @@ module.exports = {
 
       // „Would affect more than 1 target" (Rook of Kings [B]): das Brett-Fenster wie bei jedem Flächenschlag.
       await engine._checkPostTargetBoardReactions(opfer.map(i => engine.kreaturZiel(i)), quelle, { dealsDamage: false });
-      // ★ Zerstoerungs-Klammer: hier faellt nie nur eine Karte.
-      engine.beginDestroyScope(opfer.length, opfer);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
+      // ★ Zerstoerungs-Klammer; Enhanced Guard Dog zaehlt die Karten seiner Seite und negiert dann den ganzen Schlag.
+      const reihe = engine.zerstoerReihenfolge(opfer, quelle.controller), negiertVor = engine.zerstoerungenNegiert;
+      engine.beginDestroyScope(opfer.length, opfer, { jeSeite: opfer });   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
       try {
         await engine.mitSchutzVorab(opfer, quelle, async () => {   // Brett-Schutz (Board of Kings) nach dem Stand vor dem Schlag
-        for (const ziel of opfer) {
+        for (const ziel of reihe) {
+          if (engine.zerstoerungenNegiert > negiertVor) break;
           // Schon weg: auch eine Kreatur, die ein vorher gesprengter Exploding Skull per Schaden besiegt hat, ist nur aus `cardInstances` ausgetragen (ihre `zone` bleibt 'support') —
           // ohne die Prüfung käme sie ein zweites Mal in die Ablage.
           if (ziel.zone !== 'support' || !engine.cardInstances.includes(ziel)) continue;

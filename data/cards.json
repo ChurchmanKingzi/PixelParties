@@ -25186,7 +25186,7 @@
     "name": "Biomancy Token",
     "cardType": "Creature/Token",
     "subtype": "",
-    "level": null,
+    "level": 0,
     "hp": 80,
     "atk": null,
     "cost": null,

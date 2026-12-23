@@ -28,7 +28,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { attachmentHostsFor, attachToHero, nutzerHatPlatz } = require('./_attachment-shared');
 const deckProfile = require('./_deck-profile');
 
 const CARD_NAME = 'Prayer';
@@ -62,6 +62,9 @@ module.exports = {
   attachmentHosts(gs, pi, engine) {
     return attachmentHostsFor(gs, pi, engine, {});
   },
+
+  /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
+  canPlayWithHero: nutzerHatPlatz(CARD_NAME),
 
   hooks: {
     onPlay: async (ctx) => {

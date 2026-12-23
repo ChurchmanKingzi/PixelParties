@@ -114,6 +114,18 @@ function attachmentHostsFor(gs, pi, engine, opts = {}) {
 }
 
 /**
+ * „Attach this card to THE USER": hat DIESER Wirker einen Platz für `cardName` (Alliance, Prayer, Intrude, Gathering Storm)? Als `canPlayWithHero` der Karte — dieselbe Wirtsliste, aus der
+ * `onPlay` anlegt; ohne sie leuchtete die Karte auch bei einem Hero mit vollen Support Zones und tat dort nichts.
+ */
+function nutzerHatPlatz(cardName) {
+  return (gs, pi, heroIdx, cardData, engine) => {
+    if (!engine) return true;
+    const seite = require('./_hooks').heldSeite(gs, pi, heroIdx);   // geliehener Wirker: seine Brettseite
+    return candidateHosts(gs, pi, engine, { anhaengsel: cardName, heroFilter: (h, hi, side) => hi === heroIdx && side === seite }).length > 0;
+  };
+}
+
+/**
  * Wirtswahl MIT Treffer-Fenstern: legt ein Anhaengsel-Spell sich an einen
  * GEGNERISCHEN Helden (Overheal Shock, Curse, Berserk, …), „trifft" der Spell
  * ihn — Surprises („chosen by a Spell": Booby Trap, Frost Rune …), Hand-
@@ -781,7 +793,7 @@ function heldenFuerImmunitaet(engine, pi) {
 }
 
 module.exports = {
-  freeSlots, candidateHosts, attachmentHostsFor, pickAttachmentHost, placeAttachment, attachToHero,
+  freeSlots, candidateHosts, attachmentHostsFor, nutzerHatPlatz, pickAttachmentHost, placeAttachment, attachToHero,
   setzeAnhaengselStatus, anhaengselStatusHooks, anhaengselUmgelenkt, anhaengselQuelle, wirtErlaubt, anhaengselUmlenken,
   setzeOderRuhe, statusErgebnisBuchen, statusAnhaengselAbgleichen, wirtStatusImmun,
   abgleichHalten, heldenFuerImmunitaet,

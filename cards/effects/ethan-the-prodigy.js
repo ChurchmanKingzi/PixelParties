@@ -41,6 +41,8 @@
 //  hands" und ist kein Versehen.
 // ═══════════════════════════════════════════
 
+const { sofortAusHandBeschwoeren, eligibleSummonZones } = require('./_summon-eligibility');
+
 const CARD_NAME = 'Ethan, the Prodigy';
 const AUSLOESE_STUFE = 4;
 
@@ -51,28 +53,9 @@ function hatEthan(engine, pi) {
     && (c.controller ?? c.owner) === pi);
 }
 
-/** Freie Support-Zonen, in die `pi` beschwoeren darf. */
+/** Zonen, in die `pi` Ethan jetzt beschwören darf — dieselbe Frage wie in `sofortAusHandBeschwoeren` (Sperren, Status, Stufe, auch übernommene Heroes). */
 function freieZonen(engine, pi) {
-  if (engine.gs.players[pi]?.summonLocked || engine.getSummonBlockedFor(pi, CARD_NAME)) return [];   // Beschwörungssperre: kein Angebot
-  return engine.getFreeSupportZones(pi, { nachKontrolle: true, livingHeroesOnly: true })
-    .filter(z => darfUeberHeld(engine, pi, z.owner, z.heroIdx));
-}
-
-// Kontrolle statt Seite (Styx 28.9.) — beschworen wird mit „a Hero you
-// control": auch ein uebernommener Held der Gegenspalte (Zone traegt
-// `owner` = physische Seite), ein abgegebener eigener dagegen nicht.
-// `_canHeroActivateSurprise` kennt nur die eigene Spalte — fuer den
-// uebernommenen Helden dieselben Kernpruefungen an der physischen Adresse.
-function darfUeberHeld(engine, pi, feld, hi) {
-  if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
-  // W13 (Al, A2): dieselbe Prüfung wie jede Beschwörung (`canHeroSummon`): Frozen/Stunned/Webbed/Bound sperren, `negated` nicht.
-  if (feld === pi) return engine._canHeroActivateSurprise(pi, hi, CARD_NAME) && !engine.gs.players[pi]?.heroes?.[hi]?.statuses?.bound;
-  if (engine._reaktionGesperrt(pi)) return false;
-  const hero = engine.gs.players[feld]?.heroes?.[hi];
-  if (!hero?.name || hero.hp <= 0) return false;
-  const st = hero.statuses || {};
-  if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;   // Berserk: „cannot … summon Creatures". W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
-  return engine.heroMeetsLevelReq(feld, hi, engine._getCardDB()[CARD_NAME], { levelSourcePi: pi });
+  return engine._reaktionGesperrt(pi) ? [] : eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
 }
 
 module.exports = {
@@ -117,8 +100,10 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;
       if (hatEthan(engine, pi)) return;               // ③ nur einer
-      const zonen = freieZonen(engine, pi);
-      if (zonen.length === 0) return;
+      if (freieZonen(engine, pi).length === 0) return;
+
+      if (ctx._ethanAngebot) return;                  // eine Frage je Ereignis, auch mit mehreren Ethans auf der Hand
+      ctx.setFlag('_ethanAngebot', true);
 
       const ja = await engine.promptGeneric(pi, {
         type: 'confirm',
@@ -131,49 +116,11 @@ module.exports = {
       });
       if (!ja) return;
 
-      // Nach der Abfrage neu pruefen — das Brett kann sich waehrend des
-      // Ueberlegens geaendert haben.
-      if (!engine._rxQuelleFuer(ps, CARD_NAME)) return;
-      if (hatEthan(engine, pi)) return;
-      const zonenJetzt = freieZonen(engine, pi);
-      if (zonenJetzt.length === 0) return;
-
-      let ziel = zonenJetzt[0];
-      if (zonenJetzt.length > 1) {
-        const wahl = await engine.promptGeneric(pi, {
-          type: 'zonePick',
-          title: CARD_NAME,
-          description: `Summon ${CARD_NAME} into which Support Zone?`,
-          zones: zonenJetzt,
-          cancellable: true,
-        });
-        if (!wahl || wahl.cancelled) return;
-        ziel = zonenJetzt.find(z => z.owner === (wahl.owner ?? pi) && z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx)
-          || zonenJetzt.find(z => z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx);
-        if (!ziel) return;
-      }
-      const feld = ziel.owner ?? pi;   // Kontrolle statt Seite (Styx 28.9.)
-
-      const q = engine._rxQuelleFuer(ps, CARD_NAME);
-      if (!q) return;
-      const handIdx = q.idx;
-      engine.rxNimm(ps, q);
-      const res = await engine.summonCreatureWithHooks(
-        CARD_NAME, feld, ziel.heroIdx, ziel.slotIdx,
-        {
-          source: CARD_NAME, alsZusatzaktion: true, fromHand: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), ...(feld !== pi ? { controller: pi } : {}),
-          // Kontrolle statt Seite (Styx 28.9.): `beforeSummon` sieht als
-          // `cardOwner` die Feldseite — der Beschwoerer kommt extra mit.
-          hookExtras: { _isNormalSummon: false, ethanKontrolleur: pi },
-        },
-      );
-      if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return; }   // v1395
+      // Zonenwahl, erneute Prüfung, Entnahme und Rückgabe an den alten Platz (samt Handinstanz) macht der gemeinsame Baustein.
+      if (!await sofortAusHandBeschwoeren(engine, pi, CARD_NAME, { source: CARD_NAME })) return;
 
       engine.log('ethan_prodigy_summon', {
         player: ps.username, trigger: ctx.spellName || null, level: cd.level,   // stufe-ok: original level laut Kartentext (Logeintrag)
-      });
-      engine._broadcastEvent('summon_effect', {
-        owner: feld, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx,
       });
       engine.sync();
     },
@@ -191,8 +138,7 @@ module.exports = {
    */
   async beforeSummon(ctx) {
     const engine = ctx._engine;
-    const pi = ctx.ethanKontrolleur ?? ctx.cardOwner;   // Styx 28.9. (s. Sofort-Weg)
-    return !hatEthan(engine, pi);
+    return !hatEthan(engine, ctx.cardOwner);
   },
 
   /** CPU: eine Gratis-Kreatur, die beiden Seiten die Stufen senkt. */

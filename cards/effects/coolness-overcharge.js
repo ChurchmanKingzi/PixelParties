@@ -66,16 +66,6 @@ module.exports = {
       if (!sel) { engine.gs._spellCancelled = true; return; }
       const targetInst = sel._cardInstance;
 
-      // Pre-block immovable so we don't play the ram animation for a
-      // hit that fizzles. Stack-top picks have no `_cardInstance`
-      // (actionPopCoolnessStackTo handles untracking) — those skip
-      // this gate.
-      if (targetInst?.counters?.immovable) {
-        engine.log('coolness_overcharge_blocked', { card: sel.cardName, reason: 'immovable' });
-        engine.gs._spellCancelled = true;
-        return;
-      }
-
       // ── Ram animation — mirrors The Yeeting ──
       // The casting Hero (ctx.cardHeroIdx for hand-cast spells) rams
       // into the picked card's zone, then an explosion fires on the
@@ -165,6 +155,7 @@ function collectTargets(engine) {
   for (const inst of engine.cardInstances) {
     if (inst.zone === 'hand' || inst.zone === 'discard' || inst.zone === 'deleted'
         || inst.zone === 'hero' || inst.zone === 'deck') continue;
+    if (inst.counters?.immovable) continue;   // „cannot be removed" (Divine Gifts): kein Ziel
     if (seen.has(inst.id)) continue;
     seen.add(inst.id);
     if (inst.zone === 'support') {

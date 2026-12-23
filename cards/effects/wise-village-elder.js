@@ -149,9 +149,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const h = entsprechenderHeld(engine, ctx.card);
-    if (!h) return false;
-    if (handAbilities(engine, h.pi, h.feld, h.heroIdx).length > 0) return true;
-    return deckErlaubt(engine, h.feld, h.heroIdx) && deckAbilities(engine, h.pi, h.feld, h.heroIdx).length > 0;
+    return !!h && galerieFuer(engine, h.pi, h.feld, h.heroIdx).length > 0;   // dieselbe Liste wie beim Ausführen (samt Deck-Sperre von Knight of Kings [B])
   },
 
   async onCreatureEffect(ctx) {

@@ -25,7 +25,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { attachmentHostsFor, attachToHero, nutzerHatPlatz } = require('./_attachment-shared');
 
 const CARD_NAME = 'Gathering Storm';
 const EYE_NAME  = 'The White Eye';
@@ -164,6 +164,9 @@ module.exports = {
     return attachmentHostsFor(gs, pi, engine).length > 0;
   },
   attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
+
+  /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
+  canPlayWithHero: nutzerHatPlatz(CARD_NAME),
 
   hooks: {
     onPlay: async (ctx) => {

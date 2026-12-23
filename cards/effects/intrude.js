@@ -15,7 +15,7 @@
 //    - Cancel (do nothing)
 // ═══════════════════════════════════════════
 
-const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { attachmentHostsFor, attachToHero, nutzerHatPlatz } = require('./_attachment-shared');
 const { ziehenGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Intrude';
 
@@ -77,6 +77,9 @@ module.exports = {
   // der Wirker ist, entscheidet der Server beim Spielen.
   attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
 
+  /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
+  canPlayWithHero: nutzerHatPlatz(CARD_NAME),
+
   hooks: {
     // ── Placement: auto-attach to caster's first free Support Zone ──
     onPlay: async (ctx) => {
@@ -137,15 +140,17 @@ module.exports = {
       if (drawCount <= 0) return;
       // „This effect cannot be negated" (Pharaoh): nur das Mitziehen bleibt — ist auch das gesperrt, gibt es nichts zu wählen.
       const nurZiehen = !!ctx.unnegierbar;
-      if (nurZiehen && ziehenGesperrt(engine, intrudeOwner, drawCount)) return;
+      const deckType = ctx.deckType || 'main';
+      const ps = gs.players[intrudeOwner];
+      // Gesperrt ist das Mitziehen auch bei leerem eigenem Deck derselben Art.
+      const keinMitziehen = ziehenGesperrt(engine, intrudeOwner, drawCount) || !(deckType === 'potion' ? ps.potionDeck : ps.mainDeck)?.length;
+      if (nurZiehen && keinMitziehen) return;
 
       // Pre-check HOPT without claiming — claim only after the
       // player commits via Negate or Copy. Cancelling the prompt
       // shouldn't burn Intrude's once-per-turn slot.
       if (engine.gs.hoptUsed?.[`intrude_intercept:${intrudeOwner}`] === engine.gs.turn) return;
 
-      const deckType = ctx.deckType || 'main';
-      const ps = gs.players[intrudeOwner];
       const deckLabel = deckType === 'potion' ? 'Potion Deck' : 'Deck';
 
       // Glow animation on the Intrude card
@@ -159,11 +164,11 @@ module.exports = {
       const result = await engine.promptGeneric(intrudeOwner, {
         type: 'confirm',
         title: 'Intrude',
-        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from their ${deckLabel}.\n${nurZiehen ? 'Draw the same number?' : 'Negate the draw or copy it?'}`,
+        message: `${gs.players[drawingPlayer]?.username} is drawing ${drawCount} card${drawCount > 1 ? 's' : ''} from ${ctx.deckOwner === intrudeOwner ? 'your' : 'their'} ${deckLabel}.\n${nurZiehen ? 'Draw the same number?' : 'Negate the draw or copy it?'}`,
         confirmLabel: nurZiehen ? `📥 Draw ${drawCount} as well` : `🚫 Negate Draw`,
         // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „… OR draw the same number of cards" — kann der Intrude-Besitzer gerade gar nicht ziehen
         // (Hand-/Zieh-Sperre, z. B. MOE Shield; Tuscan Artist bei genau 2/3), fehlt der Knopf; „Negate" und „Cancel" (die Reaktion ist ein „you may") bleiben.
-        ...(nurZiehen || ziehenGesperrt(engine, intrudeOwner, drawCount) ? {} : { thirdOption: `📥 Draw ${drawCount} as well` }),
+        ...(nurZiehen || keinMitziehen ? {} : { thirdOption: `📥 Draw ${drawCount} as well` }),
         cancelLabel: '❌ Cancel',
         showCard: 'Intrude',
         cancellable: true,

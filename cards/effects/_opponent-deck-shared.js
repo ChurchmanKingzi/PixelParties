@@ -31,7 +31,7 @@
 //  einfach still.
 // ═══════════════════════════════════════════
 
-const { HOOKS, PHASES } = require('./_hooks');
+const { PHASES } = require('./_hooks');
 
 /**
  * Flug „Gegnerdeck → eigene Hand": NUR der Nehmende sieht die echte Karte fliegen. Gegner und Zuschauer bekommen einen verdeckten
@@ -166,9 +166,8 @@ async function zieheAusGegnerDeck(engine, pi, count, opts = {}) {
   }
 
   // Vor-Zieh-Fenster: Tuscan Artist / Intrude (Menge aendern), Surprises (Cybug Centipede).
-  const batchCtx = { playerIdx: pi, amount: count, deckType: 'main', _skipReactionCheck: true };
-  await engine.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
-  count = Math.max(0, batchCtx.amount);
+  const batchCtx = { playerIdx: pi, amount: count, deckType: 'main', deckOwner: oi, _skipReactionCheck: true };   // `deckOwner`: gezogen wird aus dem Deck des Gegners (Intrude nennt es)
+  count = await engine.vorZiehFenster(batchCtx);   // negiert Intrude/Tuscan Artist, bricht der ganze Effekt hier ab
   if (count === 0) return gezogen;
   const vorher = await engine._checkSurpriseBeforeOppDraw(pi, count);
   if (vorher?.drawRedirected) return gezogen;
