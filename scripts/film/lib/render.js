@@ -5,7 +5,7 @@ const A = {}; process.argv.slice(2).forEach((x, i, a) => { if (x.startsWith('--'
 const fps = +(A.fps || 30), dt = 1000 / fps, from = +(A.from || 0), to = +(A.to || 1e9), every = +(A.stills || 0), at = (A.at || '').split(',').filter(Boolean).map(Number), dir = A.dir || 'shots/st';
 (async () => {
   const B = await boot(); const { ev, G } = B; if (!A.out) fs.mkdirSync(dir, { recursive: true });
-  console.log('Beats', await ev('film.load()')); await ev(`film.attach(${A.raw ? 1 : 0})`); if (!A.raw) await ev('film.karten(window.SCHAU || [])'); await B.stopPump(); await ev(`${G}.__clk.freeze()`);
+  console.log('Beats', await ev(`film.load(${A.raw ? 1 : 0})`)); await ev(`film.attach(${A.raw ? 1 : 0})`); if (!A.raw) await ev('film.karten(window.SCHAU || [])'); await B.stopPump(); await ev(`${G}.__clk.freeze()`);
   for (let i = 0; i < 2000; i++) { const d = await ev('film.prep(40)'); B.ticks += 40; await B.S('HeadlessExperimental.beginFrame', { frameTimeTicks: B.ticks, interval: 40 }); if (d) break; }
   if (A.pre) await ev(A.pre); await ev(A.raw ? 'film.startRaw()' : 'film.start()'); let ff = null; if (A.out) { ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-c:v', 'png', '-framerate', String(fps), '-i', '-', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '12', '-pix_fmt', 'yuv444p', '-threads', '2', A.out], { stdio: ['pipe', 'inherit', 'inherit'] }); }
   let n = 0, sh = 0; const t0 = Date.now(); let r;
@@ -15,5 +15,6 @@ const fps = +(A.fps || 30), dt = 1000 / fps, from = +(A.from || 0), to = +(A.to 
     if (A.evt && t >= +A.evt && t - dt < +A.evt) console.log('EVAL', await ev(A.eval));
     if (n % 600 === 0) console.log((t / 1000).toFixed(1) + 's', ((Date.now() - t0) / n).toFixed(0) + 'ms/Bild', await ev('JSON.stringify(window.ERR||[]).slice(0,200)')); if (r.done || t >= to) break; }
   console.log('Ende', (r.t / 1000).toFixed(2), 's', n, 'Bilder', sh, 'gespeichert', ((Date.now() - t0) / 1000).toFixed(0) + 's'); console.log(await ev('JSON.stringify({m:MARK})')); console.log('Fehler', await ev('JSON.stringify((window.ERR||[]).slice(0,5))'), await ev(`JSON.stringify(${G}.__clk.err||[]).slice(0,600)`));
+  if (!A.raw && r.done) { const offen = JSON.parse(await ev('JSON.stringify(film.offen())')); if (offen.length) console.log('Nie ausgelöst:', offen.join(', '), '— das Drehbuch wartet auf Ereignisse, die die Aufnahme nicht enthält (siehe ZERLEGE in buehne/regie.js)'); }
   fs.writeFileSync((A.out || dir + '/ton') + '.json', await ev('JSON.stringify(SND)'), { encoding: 'utf-8' }); if (ff) { ff.stdin.end(); await new Promise(q => ff.on('exit', q)); } B.close();
 })().catch(e => { console.error(String(e.stack || e).slice(0, 1500)); process.exit(1); });
