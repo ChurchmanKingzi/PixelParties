@@ -32665,7 +32665,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async rammeBisKontakt(ev) {
     const dauer = ev.duration || 1600;
     this._broadcastEvent('play_ram_animation', { ...ev, duration: dauer });
-    const anteil = ev.rueckwaerts ? 0.26 : ((ev.trailType === 'fire' || ev.trailType === 'rakete') ? 0.45 : 0.12);   // Tail Slap: Rückwärts-Rammen prallt bei 26 % auf; Raketen-Rammen (Future Tech Fists, app-fx-27/133) wie der Jetpack bei 45 %
+    const anteil = ev.rueckwaerts ? 0.26 : ((ev.trailType === 'fire' || ev.trailType === 'rakete' || ev.trailType === 'phoenix') ? 0.45 : 0.12);   // Tail Slap: Rückwärts-Rammen prallt bei 26 % auf; Raketen-Rammen (Future Tech Fists, app-fx-27/133) wie der Jetpack bei 45 %
     await this._delay(Math.round(dauer * anteil) + 30);
   }
   /**
@@ -71538,7 +71538,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _rammLadenAnmelden(data) {
     if (!RAMM_LADEN_MS || data.lade != null) return data;                              // abgeschaltet bzw. das Skript legt es selbst fest (0 = nie)
-    if (data.rueckwaerts || data.trailType === 'fire' || data.trailType === 'rakete' || data.trailType === 'fire_stars') return data;
+    if (data.rueckwaerts || data.trailType === 'fire' || data.trailType === 'rakete' || data.trailType === 'phoenix' || data.trailType === 'fire_stars') return data;
     if (data.sourceZoneSlot != null && data.sourceZoneSlot >= 0) return data;          // Kreatur rammt
     if (!(data.sourceHeroIdx >= 0)) return data;
     const key = data.sourceOwner + ':' + data.sourceHeroIdx, jetzt = Date.now();

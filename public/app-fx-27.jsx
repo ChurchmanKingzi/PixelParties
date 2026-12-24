@@ -327,7 +327,8 @@ function ppFx27Figur(srcEl, tgtEl, opt) {
   F.freigeben = (zurueck) => {
     if (F.platz) {
       try { F.platz.style.translate = ''; } catch (e) { /* weg */ }
-      if (F.canvas) { try { F.canvas.style.scale = ''; } catch (e) { /* weg */ } }
+      if (F.canvas) { try { F.canvas.style.scale = ''; if (F.versteckt) F.canvas.style.visibility = ''; } catch (e) { /* weg */ } }
+      F.versteckt = false;
     }
     for (const G of F.geist) { try { G.g.style.visibility = 'hidden'; G.da = false; } catch (e) { /* weg */ } }   // bleiben im Platz (Pool)
     F.geist = [];
@@ -361,6 +362,12 @@ function ppFx27Figur(srcEl, tgtEl, opt) {
     raketeAchsen(v);
     const p = z.p || 0;
     let x = Math.round(v.x * p + (z.wackeln || 0)), y = Math.round(v.y * p);
+    // `z.versteckt` (Phoenix Tackle, app-fx-139): die Figur ist gerade ein Phönix — sie wartet unsichtbar an ihrer Stelle, ohne Staub und Nachbilder; beim Wiedererscheinen federt sie wie nach einem Halt
+    if (z.versteckt) {
+      F.platz.style.translate = x + 'px ' + y + 'px'; if (!F.versteckt) { F.canvas.style.visibility = 'hidden'; F.versteckt = true; }
+      F.hist.length = 0; F.letzt = { x, y, xs: x }; F.wasFahrt = false; F.seitFahrt = 99; F.ruhe = -1; return;
+    }
+    if (F.versteckt) { F.canvas.style.visibility = ''; F.versteckt = false; }
     const xs = rakete ? Math.round(v.x * p) : x;   // Rakete: das Zittern (Zünden, Einschlag) zählt nicht als Fahrt — sonst würde die Figur dabei gestreckt statt gestaucht
     const schritt = F.letzt ? Math.hypot(xs - (F.letzt.xs ?? F.letzt.x), y - F.letzt.y) : 0;
     const fahrt = schritt >= Math.max(2, v.a.w * 0.045);
