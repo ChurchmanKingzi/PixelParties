@@ -164,6 +164,8 @@ module.exports = {
         c.heroIdx === ctx.fromHeroIdx && c.zoneSlot === ctx.fromZoneSlot,
       );
       if (!leavingInst || leavingInst.id !== ctx.card.id) return;
+      // Siege (Spielgestalter 23.12.2026): „cannot add cards from their … discard pile to their hand" — unter der Sperre bleibt die Karte in der Ablage.
+      if (engine._isSearchBlocked(engine.kartenBesitzerVon(leavingInst), {}, 'discard')) return;
 
       // Signal actionMoveCard to route to hand instead of discard — the OWNER's hand (their discard pile was the target), even if
       // the opponent controlled it.
@@ -183,6 +185,7 @@ module.exports = {
       const weg = ctx.leavingCard;
       if (!weg || weg.id !== ctx.card.id) return;
       if (ctx.toZone !== 'discard') return;
+      if (ctx._engine._isSearchBlocked(ctx._engine.kartenBesitzerVon(weg), {}, 'discard')) return;   // Siege, siehe oben
       weg._returnToHand = true;
       ctx._engine.log('white_eye_return', {
         player: ctx._engine.gs.players[ctx.cardOwner]?.username,

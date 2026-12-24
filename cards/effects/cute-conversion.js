@@ -49,7 +49,7 @@ function beuteliste(engine, oi) {
     // Kreaturen sind keine Beute.
     if ((inst.controller ?? inst.owner) !== oi || inst.zone !== 'support' || inst.faceDown) continue;
     if (inst.stolenBy != null) continue;
-    if (engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !hasCardType(cd, 'Creature')) continue;   // "all Creatures": Tokens/Artifact Creatures zaehlen auf dem Brett (Als Sweep 9.10.)
     out.push(inst);

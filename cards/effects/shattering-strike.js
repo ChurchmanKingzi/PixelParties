@@ -96,13 +96,14 @@ module.exports = {
       while (defeated) {
         defeats++;
         const rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.id));
+        const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true });   // mit Boni wie Warhorse, wie im ersten Fenster
         if (rest.length === 0) break;                          // „if possible"
         let next = rest[0];
         if (rest.length > 1) {
           const wahl = await engine.promptEffectTarget(pi, rest, {
             title: CARD_NAME,
-            description: `The Creature was defeated! Choose another opponent's Creature to deal ${amount} damage to.`,
-            confirmLabel: `🔨 Shatter again! (${amount})`,
+            description: `The Creature was defeated! Choose another opponent's Creature to deal ${anzeige} damage to.`,
+            confirmLabel: `🔨 Shatter again! (${anzeige})`,
             confirmClass: 'btn-danger',
             cancellable: false,
             maxTotal: 1,

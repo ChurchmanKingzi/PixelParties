@@ -236,7 +236,7 @@ module.exports = {
     // ── Defending the Gate (v1444) ──
     // Hat das Tor den Effekt schon abgewehrt, gibt es nichts zu
     // uebernehmen. Die Kosten gehoeren zum Spielen der Karte.
-    if (engine._isGateShielded(oppIdx, pi)) {
+    if (engine._isGateShielded(engine.torSeite(target.cardInstance, oppIdx), pi)) {
       await zahle(engine, pi, totalCost);
       engine.log('dark_gear_fizzle', { player: ps.username, reason: 'defending_the_gate', creature: target.cardName });
       engine.sync();

@@ -115,7 +115,14 @@ module.exports = {
         // Necklace, etc.) wait until BOTH counter-discards have
         // landed in the pile before resolving. Each iteration shrinks
         // the eligible set so the same slot can't be picked twice.
-        const discarded = await engine.withDiscardBatch(oppPi, { source: CARD_NAME }, async () => {
+        // Boris erlässt den ganzen Abwurf (beide Karten) mit EINER Antwort, vor der ersten Wahl.
+        // Ambush the Scout: das Fenster öffnet, sobald der Zielspieler „ich werfe ab" gewählt hat — er negiert damit die Spike Trap, ohne die Karten zu verlieren.
+        if (await engine.checkHandInteractionReaction(oppPi, 'discard', { byPi: ownerPi, count: COUNTER_DISCARD_COST, sourceName: CARD_NAME, verschachtelt: true })) {
+          engine.log('spike_trap_countered', { player: opp.username, by: CARD_NAME });
+          engine.sync();
+          return null;
+        }
+        const discarded = await engine.borisVerzicht(oppPi, COUNTER_DISCARD_COST, { source: CARD_NAME }) ? COUNTER_DISCARD_COST : await engine.withDiscardBatch(oppPi, { source: CARD_NAME }, async () => {
           let n = 0;
           for (let step = 0; step < COUNTER_DISCARD_COST; step++) {
             const eligible = [];
@@ -132,7 +139,7 @@ module.exports = {
               cancellable: false,
             });
             if (!result || result.cardName == null) break;
-            const ok = /* v1324: Boris darf auch Abwurf-KOSTEN ignorieren — der Effekt laeuft dann ohne Abwurf */ (await engine.borisVerzicht(oppPi, 1, { source: CARD_NAME })) || await engine.actionDiscardHandCard(
+            const ok = await engine.actionDiscardHandCard(
               oppPi, result.cardName, result.handIndex,
               { source: CARD_NAME },
             );

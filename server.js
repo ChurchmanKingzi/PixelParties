@@ -64,7 +64,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { GameEngine } = require('./cards/effects/_engine');
 const { loadCardEffect, hasCardEffect } = require('./cards/effects/_loader');
-const { spyHat } = require('./cards/effects/_spy-shared');   // Spy in the Enemy's Camp
+const { spyZugriff } = require('./cards/effects/_spy-shared');   // Spy in the Enemy's Camp
 // ★ v1186: „This Hero gains the effects of X" — dieselbe Aufloesung wie
 // in der Engine, ohne Engine-Referenz (siehe _gained-effects-shared).
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
@@ -11354,8 +11354,8 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // EIGENER Held (`actHero`), nicht der Wirt der fremden Kreatur.
   // ★ „SPY IN THE ENEMY'S CAMP": eine Kreatur des Gegners mit MEINER Spionage-Marke darf ich in meinem Zug aktivieren, „as if you control it". Sie bleibt beim Gegner (Brettseite wie
   // Kontrolle); nur für die Dauer dieser Aktivierung gilt sie als meine (`_leiheKontrolle`, unten). Die Aktion (falls der Effekt eine kostet) zahlt ein EIGENER Held — wie bei `anyPlayer`.
-  const _spyZugriff = charmedOwner != null && charmedOwner !== pi && inst.stolenBy == null
-    && (inst.controller ?? inst.owner) !== pi && spyHat(inst, pi, gs.turn);   // `gs.turn`: die befristete Leihe von Lovely Teddy gilt nur in ihrem Zug
+  // Auch auf MEINER Brettseite (dann ohne `charmedOwner`): der Gegner hat sie unter einem von mir übernommenen Hero beschworen.
+  const _spyZugriff = spyZugriff(room.engine, inst, pi);
   const anyPlayer = _spyZugriff || (charmedOwner != null && charmedOwner !== pi
     && !!loadCardEffect(inst.counters?._effectOverride || creatureName)?.activatableByAnyPlayer
     && inst.stolenBy !== pi && (inst.controller ?? inst.owner) !== pi);

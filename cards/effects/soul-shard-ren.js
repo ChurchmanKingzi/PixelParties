@@ -208,6 +208,7 @@ module.exports = {
         engine.log('soul_shard_ren_to_discard', {
           player: ps.username, card: chosenName,
         });
+        await engine.meldeDeckInAblage(pi, chosenName, { source: CARD_NAME });   // Jean & Co.
         // Reveal to opp — same disclosure as a normal tutor.
         engine.sync();
         await engine._delay(500);

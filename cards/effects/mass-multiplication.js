@@ -225,7 +225,9 @@ module.exports = {
       if (selfIdx >= 0) {
         engine.takeFromPileSync(ps, 'hand', selfIdx);
         engine.notePlayedFromHand(pi);
-        engine.legeInStapel(engine.handKartenBesitzerPs(ps, ctx.cardName), 'discard', ctx.cardName);   // W3/W5a: Stapel des permanenten Besitzers
+        const besitzerPs = engine.handKartenBesitzerPs(ps, ctx.cardName);   // W3/W5a: Stapel des permanenten Besitzers
+        engine.legeInStapel(besitzerPs, 'discard', ctx.cardName);
+        gs._spellFruehAbgelegt = { besitzer: gs.players.indexOf(besitzerPs), name: ctx.cardName };   // Inyas Fantasy Buddy ERSETZT diese Ablage-Karte
         engine._untrackCard(ctx.card.id);
       }
       ps._resolvingCard = null;

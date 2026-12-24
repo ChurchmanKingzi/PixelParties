@@ -92,6 +92,7 @@ module.exports = {
   // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
   blockedByFirstTurnProtection: true,
   blockedByHandLock: true,
+  blockedBySearchLock: true,   // Siege: 2 der 3 Deckkarten kämen auf die eigene Hand
   // W64b: kein `deferBroadcast` mehr — der Auftritt kommt zentral (`commitAppearance()` unten).
 
   canActivate(gs, pi) {
@@ -108,7 +109,7 @@ module.exports = {
     const oppPs  = gs.players[oppIdx];
     if (!ps || !oppPs) return { cancelled: true };
     if (gegnerHandGesperrt(gs, pi)) return { cancelled: true };
-    if ((ps.mainDeck?.length || 0) < REVEAL_COUNT) return { cancelled: true };
+    if ((ps.mainDeck?.length || 0) < REVEAL_COUNT || engine._isSearchBlocked(pi, { source: CARD_NAME })) return { cancelled: true };
     // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — gegen den Erste-Runden-Geschuetzten (kein Karte-Schenken moeglich) ist die Karte spielbar und verpufft
     // ohne Aufdecken (Karte gespielt, Kosten bezahlt; das Deck bleibt unberuehrt). Frueher: `blockedByFirstTurnProtection` = unspielbar.
     if (engine.ersterZugGeschuetzt(oppIdx, pi)) { engine.log('birthday_present_fizzle', { player: ps.username, reason: 'first-turn protection' }); return {}; }

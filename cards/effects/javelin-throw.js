@@ -44,6 +44,7 @@
 
 const { hasCardType } = require('./_hooks');
 
+const { istAngelegtesArtefakt } = require('./_equip-shared');
 const CARD_NAME = 'Javelin Throw';
 const HOPT_KEY = 'javelin-throw';
 
@@ -57,6 +58,7 @@ function equippedArtifacts(engine, pi, heroIdx) {
   return engine.cardInstances.filter(inst => {
     if (inst.zone !== 'support' || inst.faceDown) return false;
     if ((inst.controller ?? inst.owner) !== pi || inst.heroIdx !== heroIdx) return false;
+    if (inst.counters?.treatAsEquip) return istAngelegtesArtefakt(engine, inst);   // als Artifact angelegter Hero (???, the Shapeshifter, Initiation Ritual)
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
     return !!cd && hasCardType(cd, 'Artifact') && !hasCardType(cd, 'Creature');
   });

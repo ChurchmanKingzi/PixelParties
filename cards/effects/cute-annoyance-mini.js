@@ -107,7 +107,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = ctx.players[pi];
     if (!ps) return false;
-    if (ps.handLocked) return false;       // tutor adds to hand → locked is wasteful
+    if (engine._isSearchBlocked(pi, {}, 'deck')) return false;   // Hand- oder Such-Sperre (Siege, Cats of the Pharaoh): der Abwurf brächte nichts
     if ((ps.hand?.length || 0) < 1 && !engine.discardCostWaived(pi)) return false; // cost requires ≥1 discard (Boris erlässt ihn)
     return getCuteCreaturesInDeck(engine, ps).length > 0;
   },

@@ -92,9 +92,6 @@ function _isEligible(engine, inst, pi) {
   const script = loadCardEffect(effectName);
   if (!script?.onCreatureEffect) return false;
 
-  const host = engine.gs.players[pi]?.heroes?.[inst.heroIdx];
-  if (!host?.name || host.hp <= 0) return false;
-
   const hoptKey = `creature-effect:${inst.id}`;
   if (engine.gs.hoptUsed?.[hoptKey] !== engine.gs.turn) return false;
 
@@ -193,26 +190,19 @@ module.exports = {
   },
 
   /**
-   * One eligible target per DISTINCT name in the controller's set
-   * of Lv≤1 effect-used Creatures. First inst encountered wins —
-   * the gameplay outcome (one Creature of that name becomes re-
-   * activatable) is identical regardless of which physical copy
-   * gets the reimbursement. Same dedupe pattern Cool Presents uses
-   * for "any number of different-named cards from your hand".
+   * Alle Lv≤1-Creatures, die ihren Effekt schon benutzt haben — auch gleichnamige: der Spieler entscheidet, welche Kopie erneut wirken darf (Drill Sergeant beschwört
+   * nur unter seinem eigenen Hero). „With different names" hält `uniqueBy: 'grundname'` in der Auswahl ein.
    */
   getValidTargets(gs, pi, engine) {
     const out = [];
     if (!engine) return out;
-    const seenNames = new Set();
     for (const inst of engine.cardInstances) {
       if (!_isEligible(engine, inst, pi)) continue;
-      if (seenNames.has(baseCardName(inst.name))) continue;
-      seenNames.add(inst.name);
       out.push({
         id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',
         owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-        cardName: inst.name, cardInstance: inst,
+        cardName: inst.name, grundname: baseCardName(inst.name), cardInstance: inst,
         ownSupport: true,
       });
     }
@@ -235,21 +225,20 @@ module.exports = {
     exclusiveTypes: false,
     maxPerType: { equip: MAX_PICKS },
     maxTotal: MAX_PICKS,
+    uniqueBy: 'grundname',   // höchstens eine Creature je Name
     minRequired: 1,
   },
 
-  validateSelection(selectedIds /*, validTargets */) {
-    return Array.isArray(selectedIds)
-      && selectedIds.length >= 1
-      && selectedIds.length <= MAX_PICKS;
+  validateSelection(selectedIds, validTargets) {
+    if (!Array.isArray(selectedIds) || selectedIds.length < 1 || selectedIds.length > MAX_PICKS) return false;
+    const namen = selectedIds.map(id => (validTargets || []).find(t => t.id === id)?.grundname).filter(Boolean);
+    return new Set(namen).size === namen.length;
   },
 
   /**
    * CPU target-picker override. Returns the maximum number of valid
    * targets the picker allows (cap = `maxPerType.equip` = MAX_PICKS).
-   * The "different names" constraint is structurally enforced by
-   * `getValidTargets` (one inst per distinct name) — so the first N
-   * valid targets are by construction N different names.
+   * Je Name nur die erste Kopie ("different names").
    *
    * What this hook does NOT decide: WHEN to play Field Standard. That
    * stays an MCTS gate decision via `cpuMeta.evaluateThroughTurnEnd`
@@ -269,7 +258,8 @@ module.exports = {
     const cap = payload?.config?.maxPerType?.equip
       ?? payload?.config?.maxTotal
       ?? MAX_PICKS;
-    return validTargets.slice(0, Math.min(cap, validTargets.length)).map(t => t.id);
+    const jeName = validTargets.filter((t, i) => validTargets.findIndex(u => u.grundname === t.grundname) === i);
+    return jeName.slice(0, cap).map(t => t.id);
   },
 
   async resolve(engine, pi, selectedIds, validTargets) {
@@ -277,7 +267,7 @@ module.exports = {
 
     const picked = selectedIds
       .map(id => (validTargets || []).find(t => t.id === id))
-      .filter(t => t && t.cardInstance);
+      .filter((t, i, alle) => t && t.cardInstance && alle.findIndex(u => u?.grundname === t.grundname) === i);   // höchstens eine je Name
     if (picked.length === 0) return { cancelled: true };
 
     // Defensive re-validate — eligibility filter ran at play-time;

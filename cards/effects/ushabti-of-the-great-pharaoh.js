@@ -66,8 +66,9 @@ module.exports = {
 
     if ((ps.surpriseZones?.[heroIdx] || []).length > 0) return false;
 
-    await engine._triggerGateCheck(heroOwner, 'Ushabti of the Great Pharaoh');
-    if (engine._isGateShielded(heroOwner)) return false;
+    const torSeite = engine.torSeite(inst, heroOwner);   // Defending the Gate: wessen Hero die Zone gehoert
+    await engine._triggerGateCheck(torSeite, 'Ushabti of the Great Pharaoh', pi);
+    if (engine._isGateShielded(torSeite, pi)) return false;
     // W71b (Al, 25.10.2026): das Verschwinden der Kreatur in die Surprise Zone ist ein Effekt auf sie — Schutzfenster (Cool Rescuer Monia & Co.), NACH dem Tor, VOR der ersten Änderung.
     if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Ushabti of the Great Pharaoh', owner: pi }, { sourceOwner: pi, detail: 'entomb' }))) return false;
 

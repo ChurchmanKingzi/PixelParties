@@ -29,8 +29,10 @@
 //  Standard-Reaktion der CPU („sofort feuern", wenn spielbar); die CPU benutzt Spionagekreaturen über denselben Aktivierungs-Sammler wie eigene.
 // ═══════════════════════════════════════════
 
+const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { spyVormerken } = require('./_spy-shared');
+const { CARDINAL_NAMES } = require('./_cardinal-shared');
 
 module.exports = {
   // Wird die Karte NEGIERT, läuft `resolve` nie — die Engine spielt dann dieses Bild (wie Off Duty).
@@ -50,8 +52,9 @@ module.exports = {
     const letzter = chain[chain.length - 1];
     if (!letzter || !letzter.isInitialCard) return false;
     if (letzter.owner === pi) return false;                         // muss der Gegner sein
-    if (letzter.cardType !== 'Creature') return false;              // nur Beschwörungen
+    if (letzter.cardType !== 'Creature' && !(letzter.cardType === 'Artifact' && hasCardType(engine._getCardDB()[letzter.cardName], 'Creature'))) return false;   // nur Beschwörungen, auch Artifact-Creatures
     if (letzter.fromBoard && !letzter.isPlacement) return false;    // aus der HAND — oder Platzierung
+    if (CARDINAL_NAMES.includes(letzter.cardName)) return false;    // „unaffected by all cards and effects": der Spion käme nie an den Effekt
     const script = loadCardEffect(letzter.cardName);
     return !!script?.creatureEffect;                                // ohne aktiven Effekt gibt es nichts zu benutzen
   },

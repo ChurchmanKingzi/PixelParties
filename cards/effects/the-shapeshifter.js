@@ -261,6 +261,33 @@ function aufstiegsbereitschaftPruefen(engine, pi, heroIdx) {
     delete hero.ascensionReady;
     delete hero.ascensionTarget;
     delete hero.ascensionTargets;
+    // Eine schon angelegte Karte kann der neuen Gestalt den Aufstieg öffnen (Earth-Shattering Hammer an „Layn, Defender of Deri").
+    for (const c of engine.cardInstances) {
+      if (c.zone !== 'support' || c.faceDown || c.heroIdx !== heroIdx || engine.physicalSide(c) !== pi) continue;
+      loadCardEffect(c.name)?.traegerVerwandelt?.(hero, engine, c);
+    }
+  }
+}
+
+/**
+ * Der verwandelte Shapeshifter ist aufgestiegen (`performAscension`, jede Form): er ist jetzt der Ascended Hero, die geliehene Gestalt endet nicht mehr.
+ * Die angelegten Karten gehen trotzdem am Ende der Gegnerrunde in die Ablage — die Frist wandert dafür vom Helden auf sie (`onIdentityExpire`, Zweig `support`).
+ */
+function aufstiegGefestigt(engine, pi, heroIdx) {
+  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
+  if (!hero?._shapeshiftBase) return;
+  delete hero._shapeshiftBase;
+  const inst = heldeninstanz(engine, pi, heroIdx);
+  const ablauf = inst?.counters?._identityExpiresTurn;
+  if (inst?.counters) {
+    delete inst.counters._identityExpiresTurn;
+    delete inst.counters._identityCleanupCard;
+    delete inst.counters._identityAnchorInst;
+  }
+  if (!Number.isInteger(ablauf)) return;
+  for (const c of angelegteGestalten(engine, pi, heroIdx)) {
+    c.counters._identityExpiresTurn = ablauf;
+    c.counters._identityCleanupCard = CARD_NAME;
   }
 }
 
@@ -274,19 +301,17 @@ async function gestaltAblegen(engine, eq) {
 
 /** Alle als Gestalt angelegten Helden dieses Slots. */
 function angelegteGestalten(engine, pi, heroIdx) {
-  // ★★ v1167 (Tester-Meldung 17.9.): NICHT auf die urspruengliche Zone
-  // festnageln. „Slippery Fridge" & Co. verschieben die angelegte Karte
-  // zu einem anderen Helden — vorher fand die Ruecknahme sie dort nicht
-  // mehr, und die geliehene Gestalt blieb fuer immer im Support liegen.
-  // Die MARKE ist der Anker; sie ueberlebt den Umzug.
-  void heroIdx;
+  // Verschiebt „Slippery Fridge" & Co. die angelegte Karte zu einem anderen Helden, verwandelt sich der
+  // Shapeshifter sofort zurueck (`_checkIdentityAnchors`); die Karte bekommt dort ihre eigene Frist
+  // (`onIdentityExpire`) und geht am Ende der Gegnerrunde in die Ablage.
   return engine.cardInstances.filter(c =>
-    c.owner === pi && c.zone === 'support' && c.counters?._shapeshiftEquip);
+    c.owner === pi && c.zone === 'support' && c.heroIdx === heroIdx && c.counters?._shapeshiftEquip);
 }
 
 // ─── MODULE EXPORTS ──────────────────────
 
 module.exports = {
+  aufstiegGefestigt,
   activeIn: ['hero'],
   heroEffect: true,
 
@@ -547,9 +572,11 @@ module.exports = {
       await gestaltAblegen(engine, eq);
     }
     } finally { engine.endDestroyScope(); }
-    // Eine gestohlene Gestalt bleibt bis zur selben Frist beim Dieb liegen.
+    // Eine gestohlene oder zu einem anderen eigenen Hero verschobene Gestalt bleibt bis zur selben Frist dort liegen.
+    const verankert = new Set(engine.cardInstances.map(c => c.counters?._identityAnchorInst).filter(id => id != null));
     for (const c of engine.cardInstances) {
-      if (c.zone !== 'support' || c.owner === pi || !c.counters?._shapeshiftEquip || c.originalOwner !== pi || !Number.isInteger(ablauf)) continue;
+      if (c.zone !== 'support' || !c.counters?._shapeshiftEquip || !Number.isInteger(ablauf)) continue;
+      if (c.owner === pi ? c.heroIdx === heroIdx || verankert.has(c.id) : c.originalOwner !== pi) continue;
       c.counters._identityExpiresTurn = ablauf;
       c.counters._identityCleanupCard = CARD_NAME;
     }

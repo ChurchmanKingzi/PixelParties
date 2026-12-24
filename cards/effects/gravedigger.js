@@ -272,6 +272,13 @@ module.exports = {
     },
   },
 
+  /** Leeres Gegnerdeck oder nichts darf hinaus (Knight of Kings [B]): der Effekt täte nichts. */
+  canActivateCreatureEffect(ctx) {
+    const engine = ctx._engine;
+    const oi = engine.opponentOf(ctx.cardOwner);
+    return (engine.gs.players[oi]?.mainDeck || []).length > 0 && engine.pileOutAllowed(oi, 'deck', { source: CARD_NAME });
+  },
+
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;

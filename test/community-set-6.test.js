@@ -16,7 +16,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 });
 gleich('Elven Druid und Elven Rider: Zusatzaktion eines handlungsfähigen Helden (frei, Mission leer, Berserk)', 'elven', { druid: ['Elven Archer', '', ''], rider: ['Elven Rider', '', ''] });
 gleich('Hatusbal: Sperre und Bonus gelten für jedes Zurückmischen', 'hatusbal', {
-  massRouting: { eigen: [true, 0, 1], gegner: [true, 2, 0] }, expedition: { eigen: [true, 0, 1], gegner: [false, 2, 0] }, brainstorming: { eigen: [true, 1], gegner: [false, 0] },
+  massRouting: { eigen: [true, 0, 1], gegner: [false, 2, 0] }, expedition: { eigen: [true, 0, 1], gegner: [false, 2, 0] }, brainstorming: { eigen: [true, 1], gegner: [false, 0] },
   ghazma: { eigen: [0, 1], gegner: [3, 0] }, escape: { eigen: [400, 0, 1], gegner: [400, 2, 0] }, forgetting: { eigen: [false, 0], gegner: [true, 1] }, marketeer: { eigen: 1, gegner: 2 }, apfel: [false, true],
 });
 gleich('Loyals: Erstattung, Zusatzaktion, Negation vor dem On-Summon-Effekt, Beschwörungssperre', 'loyals', { nein: false, mission: 2, shepherd: ['Loyal Pinpom', '', true], rottweiler: ['Loyal Beagle', 'Loyal Rottweiler'] });

@@ -91,6 +91,7 @@ function eligibleDestinations(engine, pi, creatureName) {
   const cardDB = engine._getCardDB();
   const cd = cardDB[creatureName];
   if (!cd) return [];
+  if (engine.getSummonBlockedFor(pi, creatureName)) return [];   // Beschwörungssperren (`summonLocked`, Grinning Cat, Greatmaw Remora) wie Necromancy
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.): alle Helden, die `pi` kontrolliert;
   // Pruefungen ueber die physische Adresse, `owner` = physische Seite.
@@ -101,8 +102,8 @@ function eligibleDestinations(engine, pi, creatureName) {
         || hero.statuses?.webbed
         || hero.statuses?.bound) continue;   // Welle 12 (Al): Negated sperrt „summon" nicht; die harte Form (Abilities negiert) begrenzt ueber `heroMeetsLevelReq` auf Stufe 0
     if (heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperren (Mission, Duigno, Kent …) wie Necromancy
-    if (!engine.heroMeetsLevelReq(physOwner, hi, cd, { pileSide: 'discard' })) continue;
-    if (!engine.isCreatureSummonable(creatureName, physOwner, hi)) continue;
+    if (!engine.heroMeetsLevelReq(physOwner, hi, cd, { pileSide: 'discard', levelSourcePi: pi })) continue;
+    if (!engine.isCreatureSummonable(creatureName, physOwner, hi, { beschwoerer: pi })) continue;
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): freie Zonen UND — mit
     // Alice-Teilung des Beschwoerers — die Zone einer GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
     for (const zz of engine.beschwoerZonenFuer(pi, creatureName, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) {
@@ -295,12 +296,8 @@ module.exports = {
 };
 
 /**
- * Splice the chosen Creature out of the player's discard pile and run
- * the full summon pipeline (beforeSummon + safePlaceInSupport + onPlay
- * + onCardEnterZone). Restores to discard on a clean failure; honours
- * the `_placementConsumedByCard` self-place signal (DDG, 500
- * Piranhas) so cards that place themselves inside beforeSummon don't
- * get falsely restored.
+ * Beschwört die gewählte Creature aus der Ablage als zusätzliche Aktion über `engine.summonFromDiscard` (Kosten beim Beschwörer, Beschwörungssperren, Fenster für
+ * Off Duty & Co.; scheitert die Beschwörung, bleibt die Karte in der Ablage).
  */
 async function reviveFromDiscard(engine, ctx, pi, chosenName) {
   const gs = engine.gs;
@@ -337,102 +334,19 @@ async function reviveFromDiscard(engine, ctx, pi, chosenName) {
     ) || dests[0];
   }
 
-  // Pay any beforeSummon cost FIRST so a cancelled / unpayable cost
-  // doesn't strand us with a half-spliced discard. Cosmic Depths uses
-  // the same explicit ordering for the same reason.
-  // v1389: zentrale Sperre VOR der Kostenzahlung (Gigantisaur, Ifrit).
-  if (!engine.darfAusAblageAufsFeld(chosenName)) {
-    engine.log('tharxian_horse_revive_blocked', { creature: chosenName });
-    return;
-  }
-  const hookExtras = { ...engine.ablageHookExtras(), _summonedBy: CARD_NAME };
-  const beforeOk = await engine._runBeforeSummon(chosenName, pi, chosenDest.heroIdx, hookExtras);
-  const placementConsumed = ps._placementConsumedByCard === chosenName;
-  if (placementConsumed) delete ps._placementConsumedByCard;
-  if (!beforeOk && !placementConsumed) {
-    engine.log('tharxian_horse_revive_cost_unpaid', { creature: chosenName });
-    return;
-  }
-
-  // Splice the discard entry + untrack the orphan inst before the
-  // engine creates a fresh on-board instance.
-  // v1389: Entnahme über die EINE Ablage-Stelle (Lethe, Beleg für Rückgabe).
-  const ab = await engine.ablageEntnahme(pi, pi, chosenName, { source: CARD_NAME, last: true });
-  if (!ab) return;
-  const discardInst = engine.cardInstances.find(c =>
-    c.owner === pi && c.zone === 'discard' && c.name === chosenName
-  );
-  if (discardInst) engine._untrackCard(discardInst.id);
-
-  let inst = null;
-  if (placementConsumed) {
-    // Self-placing creature (DDG, 500 Piranhas) — beforeSummon already
-    // installed it into a Support Zone. Find the resulting inst so
-    // post-summon hooks can target it.
-    const matches = engine.cardInstances.filter(c =>
-      c.name === chosenName && c.zone === 'support'
-      && (c.controller ?? c.owner) === pi
-    );
-    inst = matches[matches.length - 1] || null;
-  } else {
-    // Kontrolle statt Seite (Styx 28.9.): Feldseite = physische Seite des Helden.
-    const summonRes = engine.summonCreature(chosenName, chosenDest.owner, chosenDest.heroIdx, chosenDest.slotIdx, {
-      source: CARD_NAME,
-      ...(chosenDest.owner !== pi ? { controller: pi } : {}),
-    });
-    if (!summonRes) {
-      // safePlaceInSupport rejected (no free zone after all). Restore
-      // the discard entry — the player lost nothing.
-      engine.ablageRueckgabe(ab);
-      engine.log('tharxian_horse_revive_no_slot', { creature: chosenName });
-      return;
-    }
-    inst = summonRes.inst;
-  }
+  // Zentraler Weg: Sperren und Kosten zuerst (der Beschwörer zahlt, auch unter einem übernommenen Hero), Abbruch lässt die Karte in der Ablage;
+  // dann die volle Beschwörung samt Reaktionsfenster (Off Duty …) und die Meldung als Zusatzaktion.
+  const res = await engine.summonFromDiscard(pi, pi, chosenName, chosenDest.heroIdx, chosenDest.slotIdx, {
+    mode: 'summon', source: CARD_NAME, last: true,
+    ...(chosenDest.owner !== pi ? { heldSeite: chosenDest.owner } : {}),
+    hookExtras: { _isNormalSummon: false, _summonedBy: CARD_NAME },
+    summonOpts: { alsZusatzaktion: true },
+  });
+  const inst = res?.inst;
   if (!inst) {
-    engine.ablageRueckgabe(ab);
+    engine.log('tharxian_horse_revive_fizzle', { reason: 'not_summoned', creature: chosenName });
     return;
   }
-  engine.ablageLandung(inst, ab, 'summon');   // Lethe, Heimkehr, SC, Signal-Stempel
-
-  engine._broadcastEvent('summon_effect', {
-    owner: inst.owner ?? pi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,   // Kontrolle statt Seite (Styx 28.9.): physische Seite
-    cardName: chosenName,
-  });
-
-  // onPlay + onCardEnterZone — full hook battery, since the revived
-  // Creature is NOT negated. `_summonedFromDiscard` lets archetype
-  // triggers (Soul Shards' discard-trigger family) recognize the
-  // revival.
-  if (!placementConsumed) {
-    try {
-      await engine.runHooks('onPlay', {
-        _onlyCard: inst, playedCard: inst, cardName: chosenName,
-        zone: 'support', heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-        ...hookExtras,
-      });
-      await engine.runHooks('onCardEnterZone', {
-        enteringCard: inst, toZone: 'support', toHeroIdx: inst.heroIdx,
-        ...hookExtras,
-      });
-    } catch (err) {
-      console.error(`[${CARD_NAME}] revive onPlay/onCardEnterZone error:`, err.message);
-    }
-  }
-
-  // Tharxian Horse's revive counts as an additional Action.
-  await engine.runHooks('onActionUsed', {
-    actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-    cardName: chosenName, heroIdx: inst.heroIdx,
-    _skipReactionCheck: true,
-  });
-  await engine.runHooks('onAdditionalActionUsed', {
-    actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-    cardName: chosenName, heroIdx: inst.heroIdx,
-    _skipReactionCheck: true,
-  });
-  // ausgeführte Zusatzaktion melden (Hat of Madness, Pharaoh …; Mission-Ladung) — wie Necromancy
-  await engine.meldeBeschwoerungAlsAktion(pi, inst.heroIdx, chosenName, inst, chosenDest.owner);
 
   engine.log('tharxian_horse_revive', {
     player: gs.players[pi]?.username,

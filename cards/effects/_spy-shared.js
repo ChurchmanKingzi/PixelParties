@@ -13,6 +13,8 @@
 //  Die Benutzung selbst (Klickweg + Kontrolle für die Dauer des Effekts) liegt in `server.js` `doActivateCreatureEffect` und `engine.getActivatableCreatures`.
 // ═══════════════════════════════════════════
 
+const { cardinalNameImmun } = require('./_cardinal-shared');
+
 const MARKE = '_spyMask';
 // Lovely Teddy (Entscheidung Al) und Aligning Goals (23.12.2026): „use that Creature's active effects as if you controlled it for the rest of the turn" — dieselbe Benutzung wie bei der Spionage-Marke
 // (Klickweg + Kontrolle nur fuer die Dauer des Effekts, `_leiheKontrolle`), aber befristet: `counters._teddyLeihe = { by: Sitz, turn: Zugnummer }` gilt nur in genau diesem Zug.
@@ -24,6 +26,15 @@ function spyHat(inst, pi, turn) {
   if ((((inst.counters && inst.counters[MARKE]) || 0) & (1 << pi)) !== 0) return true;
   const leihe = inst.counters && inst.counters[LEIHE];
   return !!leihe && leihe.by === pi && turn != null && leihe.turn === turn;
+}
+
+/**
+ * Darf `pi` den aktiven Effekt von `inst` über Spionage/Leihe benutzen? Nur bei einer Creature, die er nicht kontrolliert — egal auf wessen Brettseite sie steht (ein Hero, den der Gegner von mir
+ * übernommen hat, liegt auf meiner Seite). Unberührbare Creatures (Cardinal Beasts, Golden Wings: „unaffected by all cards and effects") nie.
+ */
+function spyZugriff(engine, inst, pi) {
+  return !!inst && inst.stolenBy == null && (inst.controller ?? inst.owner) !== pi && spyHat(inst, pi, engine.gs.turn)
+    && !inst.counters?._cardinalImmune && !cardinalNameImmun(engine, inst);
 }
 
 /**
@@ -99,4 +110,4 @@ function spyLandung(engine, enteringCard, summoningPi) {
   return neu;
 }
 
-module.exports = { MARKE, LEIHE, spyHat, leiheEffekte, spySitze, spyVormerken, spyKetteBeendet, spyLandung };
+module.exports = { MARKE, LEIHE, spyHat, spyZugriff, leiheEffekte, spySitze, spyVormerken, spyKetteBeendet, spyLandung };

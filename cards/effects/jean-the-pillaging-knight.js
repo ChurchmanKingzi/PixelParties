@@ -71,14 +71,13 @@ module.exports = {
       const need = Math.min(BONUS_MILL, oppPs.mainDeck.length);
       const chosen = [];
       const pool = oppPs.mainDeck.slice();
-      const gallery = [];
-      const seen = new Set();
-      for (const cn of pool) { if (!seen.has(cn)) { seen.add(cn); gallery.push({ name: cn, source: 'deck' }); } }
+      const gallery = [...new Set(pool)].map(name => ({ name, source: 'deck', count: pool.filter(n => n === name).length }));
       const picked = await engine.promptGeneric(oppIdx, {
         type: 'cardGalleryMulti',
         cards: gallery,
         title: CARD_NAME,
         description: `Choose ${need} card${need === 1 ? '' : 's'} from your deck to send to the discard pile.`,
+        allowDuplicates: true,   // zwei Kopien derselben Karte sind erlaubt (und bei einem Deck aus nur einem Namen nötig)
         selectCount: need,
         minSelect: need,
         confirmLabel: '🗑️ Discard',

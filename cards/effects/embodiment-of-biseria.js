@@ -44,7 +44,7 @@ function brettStufen(engine) {
   let summe = 0;
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || inst.name === CARD_NAME) continue;
-    if (engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
     const lvl = Number(cd.level);   // stufe-ok: Kreaturen, Kartentext „original levels“

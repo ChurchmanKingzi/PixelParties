@@ -184,7 +184,16 @@ module.exports = {
           heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
         });
         await engine._delay(200);
-        const ok = await engine.reactivateCreatureEffect(inst, pi);
+        // Spielgestalter 23.12.2026: der Gegner darf auf jeden dieser Effekte reagieren (Spearman, Dark Deal …) — dasselbe Fenster wie bei der
+        // normalen Aktivierung. Und jeder ist ein EIGENER Effekt: Defending the Gate gilt nur fuer den, an den es gekettet wurde.
+        const ok = await engine.mitEigenemTorFenster(async () => {
+          if (!engine.kreaturWiederholungMoeglich(inst)) return false;
+          try {
+            const kette = await engine.kreaturAktivierungsFenster(inst, pi);
+            if (kette?.negated) return false;
+            return await engine.reactivateCreatureEffect(inst, pi, kette?.chainFormed ? { ignoreOwnCondition: true } : {});
+          } finally { engine.beendeDarkDeal(inst); }
+        });
         if (ok) {
           gefeuert++;
           await engine._delay(180);

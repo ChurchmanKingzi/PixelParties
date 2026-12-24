@@ -99,7 +99,7 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   });
   if (!engine._confirmSaidYes(bestaetigt)) { eff.abgelehnt.push(inst.id); return false; }
 
-  // Zahlung: die Kopie vom Deck in die Ablage (kein Abwurf, kein Mill-Effekt — „send").
+  // Zahlung: die Kopie vom Deck in die Ablage (kein Abwurf; gemeldet wird sie wie jede Karte, die vom Deck in die Ablage geht: `meldeDeckInAblage`).
   const genommen = await engine.takeFromPile(pi, 'deck', name, { source: NAME });
   if (!genommen) { eff.abgelehnt.push(inst.id); return false; }
   engine.legeInStapel(pi, 'discard', genommen.name || name, { flug: { von: 'deck' }, quelle: NAME });
@@ -116,6 +116,7 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   });
   engine.sync();
   await engine._delay(Math.round(DASH_MS * 0.45) + 250);
+  await engine.meldeDeckInAblage(pi, genommen.name || name, { source: NAME });   // Jean, the Undead Clergy & Co.
   await engine.ablageSelbstLoeschung?.(pi, genommen.name || name, { source: NAME });   // Rebelliokai-Creatures löschen sich („sent from anywhere except …")
   return true;
 }

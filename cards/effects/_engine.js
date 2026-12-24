@@ -14913,6 +14913,7 @@ class GameEngine {
     if (!ps) return false;
     if (ps.handLocked && !opts._bypassHandLock) return true;
     if (opts._bypassHandLock) return false;
+    if (quelle === 'deleted') return false;   // Spielgestalter 23.12.2026 (Siege): Karten aus dem Gelöscht-Stapel sperrt keine Such-Sperre, nur die Hand-Sperre
     const stufe = this.searchLockLevel(playerIdx);
     return quelle === 'discard' ? stufe.discard : stufe.deck;
   }
@@ -15828,20 +15829,22 @@ class GameEngine {
       this.log('discard_blocked', { player: ps.username, reason: 'shielded' });
       return;
     }
-    const toDiscard = Math.min(count, ps.hand.length);
+    const abwerfbar = () => this._handIndizesOhneAufloesende(ps);   // die gerade auflösende Karte (Chaos Magic) wird nicht mit abgeworfen
+    const toDiscard = Math.min(count, abwerfbar().length);
     if (toDiscard <= 0) return;
     // ★ W74c: Boris auch beim blinden Mehrfach-Abwurf (Chaos Magic, künftig `ctx.discardCards`) — einmal für den ganzen Stapel.
     if (!opts._borisGefragt && await this.borisVerzicht(playerIdx, toDiscard, { source: opts.source, sourceOwner: opts.sourceOwner })) return;
     if (opts.source) await this.effectSourceGlow(opts.sourceOwner ?? playerIdx, opts.source);
     await this._paceHandDiscard();   // v696: Abstand zum vorigen Hand-Abwurf
     // ★ Hammer Horse: genau 1 Karte (blind, die letzte Handkarte) → zurück ins Deck mischen + 1 ziehen.
-    if (toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 0 && await this._hammerHorseErsatz(playerIdx, ps.hand[ps.hand.length - 1], { source: opts.source, handIdx: ps.hand.length - 1 })) return;
+    if (toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 0 && await this._hammerHorseErsatz(playerIdx, ps.hand[abwerfbar().at(-1)], { source: opts.source, handIdx: abwerfbar().at(-1) })) return;
     const _abwurfOp = toDiscard > 1 ? this._neueAbwurfVorgangsId() : undefined;   // W16b (A03-futuretech-07): ein Vorgang
     // Ab 2 Karten EIN Abwurf-Vorgang (`abwurfStapel`: `onDiscard` erst, wenn alle in der Ablage liegen; Cute Bunny).
     await this.abwurfStapel(playerIdx, toDiscard, { source: opts.source }, async () => {
     for (let i = 0; i < toDiscard; i++) {
-      const cardName = ps.hand.splice(ps.hand.length - 1, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
-      const fromHandIdx = ps.hand.length; // Pre-Splice-Index des gepoppten Slots
+      const fromHandIdx = abwerfbar().at(-1);
+      if (fromHandIdx === undefined) break;
+      const cardName = ps.hand.splice(fromHandIdx, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
       // Gestohlene Karten gehen zurück ins Ursprungs-Deck — siehe
       // `_handCardPileOwner` und actionDiscardHandCard.
       const pileOwner = this._handCardPileOwner(playerIdx, cardName);
@@ -18000,6 +18003,7 @@ class GameEngine {
     for (const n of items) {
       this._zugendeAnkunft(n, 'ablage');
       if (!this._hatRueckkehrVertrag(n)) continue;
+      if (this._isSearchBlocked(pi, {}, 'discard')) { this._rueckkehrAustragen(n); continue; }   // Siege: „cannot add cards from their … discard pile to their hand" (23.12.2026)
       if (this._rueckkehrAustragen(n)) continue;   // kam von der Hand (bzw. war schon in der Ablage) oder verließ negiert das Brett: bleibt liegen
       // Negiert am Brett und noch nicht ausgetragen (der Aufrufer legt ab, bevor er die Instanz entfernt): bleibt liegen
       const negiertNochDa = this.cardInstances.find(c => c.name === n && this.kartenBesitzerVon(c) === pi && !c._rueckkehrAbgelegt && this._rueckkehrNegiertAmBrett(c));
@@ -18590,9 +18594,9 @@ class GameEngine {
   async _checkBoardSentToDiscardHandReactions(roh) {
     // ★ W34a (Al, 22.10.2026, Dark Ocean): „generell darf man unter Dark Ocean immer auf SEINE EIGENEN Creatures reagieren, nur nicht auf gegnerische" — die Sperre hängt am
     // Reagierenden (`darkOceanBlocksReaction(reaktor)`: Quelle = Creature UND Kontrolleur ≠ Reagierender), nicht pauschal an jeder Creature-Quelle.
-    if (this.darkOceanBlocksReaction(roh.ownerIdx, null)) return;
+    const ownerIdx = roh.kontrolleurVorher ?? roh.ownerIdx;
+    if (this.darkOceanBlocksReaction(ownerIdx, null)) return;
     if (this._inBoardDiscardReaction) return;
-    const ownerIdx = roh.ownerIdx;
     const ps = this.gs.players[ownerIdx];
     if (!ps) return;
     if (this.gs.firstTurnProtectedPlayer === ownerIdx) return;
@@ -18600,7 +18604,7 @@ class GameEngine {
     const verursacher = (isSeat(this, roh.sourceOwner))
       ? roh.sourceOwner
       : this._deriveEffectOwner({ source: roh.source }, ownerIdx);
-    const info = { ...roh, sourceOwner: verursacher, cardData: allCards[roh.cardName] || null };
+    const info = { ...roh, ownerIdx, sourceOwner: verursacher, cardData: allCards[roh.cardName] || null };
 
     const seen = new Set();
     for (const { cardName, ausVorrat: _av, idx: hi } of this._rxKandidaten(ps)) {
@@ -18624,7 +18628,7 @@ class GameEngine {
         type: 'confirm',
         title: cardName,
         _handReactionWindow: true,
-        message: `${roh.cardName} was sent to your discard pile! Activate ${cardName}?`,
+        message: `${roh.cardName} was sent to ${ownerIdx === roh.ownerIdx ? 'your' : 'the'} discard pile! Activate ${cardName}?`,
         showCard: cardName,
         showCardLeft: roh.cardName,
         confirmLabel: '💢 Activate!',
@@ -18696,6 +18700,7 @@ class GameEngine {
       await this._checkBoardSentToDiscardHandReactions({
         cardName, ownerIdx, fromZone, fromHeroIdx, zoneSlot, source: source || null,
         sourceOwner: (typeof sourceOwner === 'number') ? sourceOwner : null,
+        warCreature: !!args.warCreature, kontrolleurVorher: args.kontrolleurVorher,
       });
     } catch (err) {
       console.error('[board-discard hand window]', err.message);
@@ -19207,6 +19212,7 @@ class GameEngine {
     // die Herkunft bleibt (Platzmarke unten), spaeteres Abwerfen/Loeschen/Spielen/Mischen geht in die Stapel des Besitzers. Brett → Ablage/Loeschstapel/Deck
     // einer gestohlenen/uebernommenen Karte geht dagegen zum BESITZER (W63c, Al: „IMMER in die Stapel des permanenten Besitzers").
     const _kontrolleur = cardInstance.controller ?? cardInstance.owner;
+    const _warCreature = fromZone === ZONES.SUPPORT && hasCardType(this.getEffectiveCardData(cardInstance) || {}, 'Creature');   // vor dem Zonenwechsel: auch Equipment unter Tempeste Moana
     const _heimkehr = _zuFremderHand != null ? _zuFremderHand
       : (fromZone === ZONES.SUPPORT && toZone === ZONES.HAND)
         ? ((_kontrolleur !== cardInstance.owner || cardInstance.counters?.crossSideControlled != null) ? _kontrolleur : null)
@@ -19598,13 +19604,17 @@ this._deathWatch = (this._deathWatchStack || []).length
         && !(this._ablageVerfehlt?.name === cardInstance.name && this._ablageVerfehlt.nr > _verfehltVorher)) {
       const _src = opts.deathSource?.name || (typeof opts.source === 'string' ? opts.source : opts.source?.name) || opts.sourceName || null;
       const _srcOwner = (typeof opts.sourceOwner === 'number') ? opts.sourceOwner
-        : (typeof opts.source === 'object' && opts.source ? (opts.source.controller ?? opts.source.owner) : undefined);
+        : (typeof opts.source === 'object' && opts.source ? (opts.source.controller ?? opts.source.owner)
+          : (opts._quellBesitzer ?? opts.deathSource?.controller ?? opts.deathSource?.owner));   // nie über den Kartennamen raten, wenn die Quelle bekannt ist (Furious Anger)
       await this._fireBoardSentToDiscard({
         cardName: cardInstance.name,
         ownerIdx: cardInstance.controller ?? cardInstance.owner,
         fromZone, fromHeroIdx, zoneSlot: _warBakhmSurprise ? _bakhmVonSlot : cardInstance.zoneSlot,   // Bakhm-Slot: Platz VOR dem Zonenwechsel
         source: _src, sourceOwner: _srcOwner,
         alsSurprise: _warBakhmSurprise,
+        // „a Surprise or Creature you control" (Furious Anger): wer sie VOR dem Abgang kontrolliert hat — gestohlene Creature, Surprise eines übernommenen Heroes
+        warCreature: _warCreature,
+        kontrolleurVorher: fromZone === ZONES.SURPRISE ? this.surpriseKontrolleur(_kontrolleur, fromHeroIdx) : (_warCreature ? _kontrolleur : undefined),
       });
     }
 
@@ -19676,7 +19686,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const traeger of verankert) {
       const ankerId = traeger.counters._identityAnchorInst;
       const anker = this.cardInstances.find(c => c.id === ankerId && c.zone === ZONES.SUPPORT);
-      if (anker && (traeger.zone !== ZONES.HERO || this.physicalSide(anker) === this.physicalSide(traeger))) continue;   // Traeger liegt noch, Identitaet haelt (gestohlene Gestalt des Shapeshifters: nicht mehr an ihm)
+      if (anker && (traeger.zone !== ZONES.HERO || (this.physicalSide(anker) === this.physicalSide(traeger) && anker.heroIdx === traeger.heroIdx))) continue;   // Traeger liegt noch, Identitaet haelt (gestohlene Gestalt des Shapeshifters: nicht mehr an ihm)
       await this.loseHeroEffect(traeger, 'identityAnchorLost');   // wie im Zugende-Sweep: erst das GELIEHENE Skript aufraeumen
       const eigenes = loadCardEffect(traeger.counters._identityCleanupCard || traeger.name);
       if (typeof eigenes?.onIdentityExpire === 'function') {
@@ -20074,7 +20084,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // hand immediately"): ein Mill schickt die Karte in die EIGENE Ablage (Deck des Besitzers) — sie kommt stattdessen sofort auf die Hand, wie die
       // Umleitung `_returnToHand` vom Brett. Skript-Vertrag `returnsToHandWhenSentToDiscard` (CARD_API). Kein Ablegen, kein Flug zur Ablage, nicht unter
       // den gemillten Karten; gelöschte Karten (`deleteMode`) gehen nicht in die Ablage und bleiben unberührt.
-      if (!opts.deleteMode && loadCardEffect(cardName)?.returnsToHandWhenSentToDiscard) {
+      if (!opts.deleteMode && loadCardEffect(cardName)?.returnsToHandWhenSentToDiscard && !this._isSearchBlocked(playerIdx, {}, 'discard')) {
         ps.hand.push(cardName);
         this._trackCard(cardName, playerIdx, ZONES.HAND);
         this._autoRevealOnEnterHand(playerIdx, ps.hand.length - 1, cardName);
@@ -22709,7 +22719,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       _equipAnleger: opts.anleger ?? toPlayerIdx, _fromOwner: quellSeite, _fromHeroIdx: srcHeroIdx, _equipQuelle: opts.sourceName || null,
     });
 
-    if (toPlayerIdx !== quellSeite) await this._checkIdentityAnchors();   // gestohlene Gestalt des Shapeshifters: er verwandelt sich sofort zurück
+    await this._checkIdentityAnchors();   // verschobene oder gestohlene Gestalt des Shapeshifters: er verwandelt sich sofort zurück
 
     // ── Anlege-Effekt auf dem NEUEN Traeger (Als Befund 19.8.) ──
     // `onCardLeaveZone` hat den Buff beim alten Helden zurueckgezogen
@@ -27883,8 +27893,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       return !!(await this.addCardFromDiscardToHand(pi, cardName, pi, { ...opts, out })) || !!out.geloescht;   // gelöscht (Vampire on Fire) = gewirkt, wie beim Deck
     }
     const ps = this.gs.players[pi];
-    // v1068: aus dem ABLAGESTAPEL — nur die staerkere Stufe sperrt hier.
-    if (!ps || this._isSearchBlocked(pi, opts, 'discard')) return false;
+    if (!ps) return false;
+    // Geloescht-Stapel (Spielgestalter 23.12.2026): Siege nennt nur Deck und Ablage — hier sperrt allein die allgemeine Hand-Sperre. Potion/Side Deck wie bisher.
+    if (pile === 'deleted' ? (!!ps.handLocked && !opts._bypassHandLock) : this._isSearchBlocked(pi, opts, 'discard')) return false;
     // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — Gelöscht-Stapel: die Karte bleibt dort (sie ist schon gelöscht); Potion/Side Deck: wird gelöscht.
     if (!opts.ohneZugangsFenster && (this._pileArray(ps, pile) || []).includes(cardName)
         && await this.handZugangErsatz(pi, cardName, { art: pile, source: opts.source || null, ziel: { pile, owner: pi } })) {
@@ -33106,6 +33117,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Reset per-turn flags
     const activePs = this.gs.players[this.gs.activePlayer];
     if (activePs) activePs.abilityGivenThisTurn = [false, false, false];
+    // Hammer Throw: „during their next turn" — die Sperre greift erst jetzt (ein übersprungener Zug kommt hier nicht an) und endet mit diesem Zug (`_switchTurnInner`).
+    if (activePs?._itemLockNaechsterZug) { delete activePs._itemLockNaechsterZug; activePs.itemLocked = true; }
     this._resetTerrorTracking();
     // Clear summon lock for both players (it's a per-turn restriction)
     for (const ps of this.gs.players) {
@@ -36004,6 +36017,23 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
   }
 
+  /**
+   * Gegenstück für die ABLAGE: ein Effekt schickt Karten vom Deck in die Ablage, ohne über `actionMillCards` zu gehen (Soul Shard Ren, Cool Birthday Girl Monia).
+   * Meldet `onMill` wie ein Mill (Jean, the Undead Clergy …); die Karten liegen beim Aufruf schon in der Ablage.
+   */
+  async meldeDeckInAblage(pi, namen, opts = {}) {
+    const liste = (Array.isArray(namen) ? namen : [namen]).filter(n => typeof n === 'string' && n);
+    if (!liste.length || !this.gs.players[pi]) return;
+    for (const n of liste) {
+      const da = this.cardInstances.find(c => c.owner === pi && c.name === n && c.zone === ZONES.DISCARD);
+      if (!da && loadCardEffect(n)?.hooks?.onMill) this._trackCard(n, pi, ZONES.DISCARD);
+    }
+    await this.runHooks(HOOKS.ON_MILL, {
+      playerIdx: pi, milledCards: liste, count: liste.length, source: opts.source || null,
+      deleteMode: false, _skipReactionCheck: true,
+    });
+  }
+
   // ─── GENERIC EFFECT PRIMITIVES ──────────────
   //
   // The methods below were previously scattered across archetype-
@@ -36674,13 +36704,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _leiheKontrolle(inst, pi) {
     if (!inst || inst.zone !== ZONES.SUPPORT || !isSeat(this, pi)) return null;
-    if (this.kontrolleurVon(inst) === pi || this.physicalSide(inst) !== inst.owner) return null;
-    const alt = { stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner, controller: inst.controller };
+    if (this.kontrolleurVon(inst) === pi) return null;
+    const alt = { stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner, controller: inst.controller, owner: inst.owner, originalOwner: inst.originalOwner };
+    this._brettseiteFestschreiben(inst);   // liegt sie nicht auf der Seite ihres Besitzers, hält `owner` für die Dauer der Leihe die Brettseite
     inst.stolenBy = pi;
-    inst.stolenFromOwner = alt.controller ?? inst.owner;
+    inst.stolenFromOwner = alt.controller ?? alt.owner;
     inst.controller = pi;
+    const gestempelt = inst.owner;
     return () => {
-      for (const k of ['stolenBy', 'stolenFromOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
+      if (inst.owner === gestempelt) inst.owner = alt.owner;
+      for (const k of ['stolenBy', 'stolenFromOwner', 'originalOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
       inst.controller = alt.controller;
     };
   }
@@ -36854,6 +36887,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ersterEinsatzImZug = inst._aktivEffektZug !== zug;
     inst._aktivEffektZug = zug;
     await this.runHooks('afterCreatureEffect', { creature: inst, cardName: inst.name, ersterEinsatzImZug, ...daten, _skipReactionCheck: true });
+  }
+
+  /**
+   * Reaktionsfenster auf die Aktivierung eines Kreatureneffekts, den eine KARTE ausloest (Singing, Great Offensive) — dasselbe Fenster wie bei der regulaeren
+   * Aktivierung im Server (Spearman, Dark Deal, Gigantisaur Skull …). Liefert das Kettenergebnis (`negated`: der Effekt faellt aus, `chainFormed`). Der Aufrufer
+   * ruft danach `reactivateCreatureEffect` und am Ende `beendeDarkDeal(inst)`.
+   */
+  async kreaturAktivierungsFenster(inst, pi) {
+    const gs = this.gs;
+    gs._creatureEffectActivationContext = { activatingInst: inst, activator: pi, creatureName: inst.name, heroIdx: inst.heroIdx };
+    try {
+      return await this.executeCardWithChain({
+        cardName: inst.name, owner: pi, heroIdx: inst.heroIdx, cardType: 'CreatureEffect', goldCost: 0, resolve: null, fromBoard: true,
+      });
+    } finally { delete gs._creatureEffectActivationContext; }
   }
 
   async reactivateCreatureEffect(inst, playerIdx, opts = {}) {
@@ -43979,7 +44027,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Nur Galerien, die ausdruecklich aus Deck oder Ablage anbieten,
    * zaehlen. Eine Auswahl aus der Hand oder vom Brett ist keine Suche.
    *
-   * @returns {'deck'|'discard'|null}
+   * @returns {'deck'|'discard'|'deleted'|null}
    */
   _suchQuelleDerAbfrage(promptData) {
     if (!promptData) return null;
@@ -44011,7 +44059,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Leere. Das ist die sichere Richtung: lieber ein Dialog zu viel
     // als ein blockierter Garius.
     if (promptData.searchToHand !== true) return null;
-    if (promptData.searchPile === 'deck' || promptData.searchPile === 'discard') {
+    if (promptData.searchPile === 'deck' || promptData.searchPile === 'discard' || promptData.searchPile === 'deleted') {
       return promptData.searchPile;
     }
     return 'deck';
@@ -44037,6 +44085,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (promptData.previewCardName) return promptData;
     const titel = String(promptData.title || '').split(' — ')[0].trim();
     return this._getCardDB()[titel] ? { ...promptData, showCardLeft: titel } : promptData;
+  }
+
+  /**
+   * `allowDuplicates: true` an einer Mehrfachgalerie: gleichnamige Karten dürfen mehrfach gewählt werden. Der Client wählt nach Eintrag, nicht nach Name — ein Name mit `count: n`
+   * wird darum zu höchstens `selectCount` einzelnen Einträgen. Ohne das war eine Pflichtwahl mit weniger NAMEN als `minSelect` unerfüllbar (Jean, Sparkfly Queen: das Spiel hing).
+   */
+  _galerieKopien(promptData) {
+    if (promptData?.type !== 'cardGalleryMulti' || !promptData.allowDuplicates) return promptData;
+    const max = promptData.selectCount ?? promptData.maxSelect ?? 3;
+    return { ...promptData, cards: (promptData.cards || []).flatMap(({ count = 1, ...c }) => Array.from({ length: Math.max(1, Math.min(count, max)) }, () => ({ ...c }))) };
   }
 
   /**
@@ -44077,6 +44135,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (v.auto) return v.auto;
       promptData = v.promptData;
     }
+    promptData = this._galerieKopien(promptData);
     this._beobachtePrompt(playerIdx, promptData);   // Atta: jedes Zeigen gesuchter Karten ist ein Aufdecken
     if ((promptData?.type === 'cardGallery' || promptData?.type === 'cardGalleryMulti') && promptData.role !== 'krates-search') {
       const namen = (promptData.cards || []).filter(c => c?.name && (c.source === 'deck' || (c.source == null && promptData.searchPile === 'deck'))).map(c => c.name);
@@ -45169,8 +45228,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (Cool Birthday Girl Monia, `_monia-geburtstag-shared.js`). `zielInst` nur, wo der Aufrufer die einzelne Karte kennt.
    */
   async _triggerGateCheck(targetOwnerIdx, sourceName = null, quelleBesitzer = undefined, zielName = null, zielInst = null) {
-    const r = await this._triggerGateCheckTor(targetOwnerIdx, sourceName, quelleBesitzer, zielName);
-    if (zielInst && !this._isGateShielded(targetOwnerIdx, quelleBesitzer)) {
+    const r = await this._triggerGateCheckTor(this.torSeite(zielInst, targetOwnerIdx), sourceName, quelleBesitzer, zielName);
+    if (zielInst && !this._isGateShielded(this.torSeite(zielInst, targetOwnerIdx), quelleBesitzer)) {
       await require('./_monia-geburtstag-shared').fenster(this, zielInst, quelleBesitzer, sourceName);
     }
     return r;
@@ -45313,7 +45372,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx)
         : null);
       if (!inst || inst.zone !== 'support' || inst.faceDown) continue;
-      const seite = inst.controller ?? inst.owner;
+      const seite = this.torSeite(inst, inst.controller ?? inst.owner);
       if (seite !== pi) seiten.add(seite);
     }
     for (const seite of seiten) await this._triggerGateCheck(seite, sourceName || null, pi);
@@ -45322,8 +45381,21 @@ this._deathWatch = (this._deathWatchStack || []).length
   _isGateShielded(targetOwnerIdx, quelleBesitzer = undefined, zielInst = null) {
     // Cool Birthday Girl Monia: die EINZELNE Karte ist für diesen Effekt unbetroffen (Fenster `_monia-geburtstag-shared.fenster`).
     if (zielInst && require('./_monia-geburtstag-shared').geschuetzt(this, zielInst)) return this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer);
-    if (this.gs._gateShieldActive !== targetOwnerIdx) return false;
-    return this._gateQuelleIstGegner(targetOwnerIdx, quelleBesitzer);   // v1377
+    const seite = this.torSeite(zielInst, targetOwnerIdx);
+    if (this.gs._gateShieldActive !== seite) return false;
+    return this._gateQuelleIstGegner(seite, quelleBesitzer);   // v1377
+  }
+
+  /**
+   * „cards in YOUR Support Zones" (Defending the Gate, Spielgestalter 23.12.2026): massgeblich ist, wer den HERO kontrolliert, in dessen Support Zone die Karte
+   * liegt — nicht, wer die Karte kontrolliert. Eine eigene Creature unter einem gegnerischen Hero schuetzt das Tor nicht, jede Karte unter einem (auch nur
+   * voruebergehend) kontrollierten Hero schon. Ohne Instanz in einer Support Zone gilt `sonst`.
+   */
+  torSeite(inst, sonst = -1) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return sonst;
+    const feld = this.physicalSide(inst);
+    const hero = this.gs.players[feld]?.heroes?.[inst.heroIdx];
+    return hero ? this.heroSideOf(feld, hero) : sonst;
   }
 
   /**
@@ -61814,7 +61886,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (inst.faceDown) continue;
           // W33a (Al, 22.10.2026: „Nur der aktuelle Kontrolleur einer Creature kann ihren Effekt aktivieren!"): eine Kreatur auf meiner Brettseite, die ein anderer
           // kontrolliert (vom Gegner gestohlen, seitenfremd beschworen), bekommt der BESITZER/Brettinhaber nicht angeboten. Gegenstück: die Schleife unten.
-          if (this.kontrolleurVon(inst) !== playerIdx) continue;
+          // Ausnahme Spy in the Enemy's Camp: mit meiner Spionage-Marke darf ich auch diese benutzen (unter einem von mir übernommenen Hero beschworen).
+          const _spyEigen = SpyShared.spyZugriff(this, inst, playerIdx);
+          if (this.kontrolleurVon(inst) !== playerIdx && !_spyEigen) continue;
           // CC-locked creatures cannot fire their own effects — mirrors the
           // engine's hook filter at runHooks (frozen/stunned/negated/nulled
           // creatures are skipped). Spawn Mother's bounce, Slime's split,
@@ -61861,6 +61935,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (isActionCost) {
             if (actionsBlockedCr) continue;
             if (!isActionPhase && !hasAdditionalForActionCost) continue;
+            if (_spyEigen && this.anyPlayerActorHero(playerIdx) == null) continue;   // die Aktion zahlt ein EIGENER Held
           } else {
             if (!isMainPhase) continue;
           }
@@ -61882,7 +61957,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // `onPlay` / `onStatusApplied`, which are bypassed for
           // pre-existing puzzle-mode boards — so we re-derive the
           // condition live here too).
-          const hasSummoningSickness = this.beschwoerungsSchlaf(inst, playerIdx);
+          const hasSummoningSickness = !_spyEigen && this.beschwoerungsSchlaf(inst, playerIdx);
 
           // Soft HOPT per creature instance
           const hoptKey = `creature-effect:${inst.id}`;
@@ -61891,12 +61966,16 @@ this._deathWatch = (this._deathWatchStack || []).length
 
           // Check script's activation condition — zentrale Definition,
           // siehe creatureEffectScriptAllows.
-          if (canActivate) canActivate = this.creatureEffectScriptAllows(inst);
+          if (canActivate) {
+            const _undo = _spyEigen ? this._leiheKontrolle(inst, playerIdx) : null;   // Spy: das Karten-Gate liest „you" aus MEINER Sicht
+            try { canActivate = this.creatureEffectScriptAllows(inst); } finally { if (_undo) _undo(); }
+          }
 
           result.push({
             owner: pi, heroIdx: hi, zoneSlot: zi,
             cardName: creatureName, canActivate, exhausted,
             instId: inst.id,
+            ...(_spyEigen ? { spy: true } : {}),
             actionCost: isActionCost,
             charmedOwner: charmedOwner != null ? pi : undefined,
           });
@@ -61937,7 +62016,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // (`markiereSeitenfremd`: Brettseite = Gegner, Controller = ich); vorher nur die gestohlenen (`inst.owner === oi && stolenBy`).
         if (this.physicalSide(inst) !== oi) continue;
         // Spy in the Enemy's Camp: eine Kreatur des Gegners mit meiner Spionage-Marke darf ich in MEINEM Zug benutzen, „as if I control it" (Kontrolle nur für die Dauer des Effekts).
-        const _spyZugriff = this.kontrolleurVon(inst) !== playerIdx && inst.stolenBy == null && SpyShared.spyHat(inst, playerIdx, this.gs.turn);   // `turn`: befristete Leihe (Lovely Teddy)
+        const _spyZugriff = SpyShared.spyZugriff(this, inst, playerIdx);   // `turn`: befristete Leihe (Lovely Teddy)
         if (this.kontrolleurVon(inst) !== playerIdx && !_spyZugriff) continue;
         if (inst.faceDown) continue;
         // (Der frühere Ausschluss „Host-Held von uns verzaubert" entfällt: der Charme-Scan der Gegenseite ist seit v1197 weg, die Kreatur ginge sonst ganz verloren.)
@@ -66625,8 +66704,12 @@ this._deathWatch = (this._deathWatchStack || []).length
           delete hero.statuses.negated._fremd;
           this.log('status_remove', { target: hero.name, status: 'negated', owner: ap, overlay: true });
         }
-        if (hero.statuses.negated && !hero.statuses.negated.sourceBound
-            && !hero.statuses.negated._fromAttachment && !hero.statuses.negated.permanent) {
+        const neg = hero.statuses.negated;
+        if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent && neg.duration > 1) {
+          // Mehrrundige Negierung (Null: „for 2 turns", Spielgestalter 23.12.2026) zaehlt wie Frost/Betaeubung je Zugende des Betroffenen herunter.
+          neg.duration--;
+          this.log('status_tick', { target: hero.name, status: 'negated', remaining: neg.duration });
+        } else if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent) {
           await this.removeHeroStatus(ap, hi, 'negated', { natuerlichesEnde: true }); clearedCC = true;
           // ★ Z2 (A08-20): lag eine FREMDE Negation auf dem Helden, hielt die Kristall-Anlage still (sie
           // ueberschreibt Fremdes nicht); laeuft die Fremde ab, gilt der Kristall in der Hand wieder SOFORT
@@ -68469,7 +68552,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gateCheckedPlayers = new Set();
     for (const e of entries) {
       if (e.cancelled) continue;
-      const controllerIdx = e.inst.controller ?? e.inst.owner;
+      const controllerIdx = this.torSeite(e.inst, e.inst.controller ?? e.inst.owner);
       if (gateCheckedPlayers.has(controllerIdx)) continue;
       gateCheckedPlayers.add(controllerIdx);
       await this._triggerGateCheck(controllerIdx, e.source?.name || null, this._gateQuelleVon(e.source));   // v1377
@@ -68477,7 +68560,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Cool Birthday Girl Monia: EIN Fenster je betroffener Karte (jede Annahme verbraucht eine Ladung).
     for (const e of entries) {
       if (e.cancelled || e.canBeNegated === false || !e.inst || e.inst.zone !== 'support') continue;
-      if (this._isGateShielded(e.inst.controller ?? e.inst.owner, this._gateQuelleVon(e.source))) continue;   // das Tor schützt schon
+      if (this._isGateShielded(this.torSeite(e.inst, e.inst.controller ?? e.inst.owner), this._gateQuelleVon(e.source))) continue;   // das Tor schützt schon
       await require('./_monia-geburtstag-shared').fenster(this, e.inst, this._gateQuelleVon(e.source), e.source?.name || null);
     }
     // Cancel entries for gate-shielded players
@@ -69954,6 +70037,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       break;
     }
+    await this._checkIdentityAnchors();   // ein verwandelter Shapeshifter hat seine angelegte Gestalt verloren: er ist wieder ???, auch nach einer Wiederbelebung
   }
 
   /**
@@ -71913,6 +71997,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // voller Kontrolle zurueck: das Heldenobjekt bleibt dasselbe, die
     // Kontrollmarken fallen wie gewohnt am Zugbeginn.
     if (hs !== pi && this.heroSideOf(hs, hero) !== pi) return { success: false };
+    // Spielgestalter 23.12.2026 (Golden Apple): „unaffected by your other cards and effects while you control it" — auch kein Aufstieg mit der eigenen
+    // Ascended-Karte. Gilt fuer jede Uebernahme mit dieser Klausel (`heroImmunGegenEigene`: Charme Lv3, The Sixth Circle of Hell …).
+    if (hs !== pi && this.heroImmunGegenEigene(hs, heroIdx, pi)) return { success: false };
     // ── AUFSTIEG AUS DEM TOD HERAUS (v718) ───────────────────────────
     // Der Normalfall verlangt einen lebenden Helden. Eine Ascended-
     // Karte, deren gedruckte Bedingung GENAU der Tod der Grundform ist
@@ -72292,10 +72379,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `formsAscensionStack`. Ohne Zwang am Aufrufer bliebe der Stapel
     // leer, und der spaetere Descend wuerde still fehlschlagen, weil
     // `performDescend` ohne `_formStack` sofort aussteigt.
-    if (ascendedScript?.formsAscensionStack || opts.forceFormStack) {
+    if (ascendedScript?.formsAscensionStack || opts.forceFormStack || hero._shapeshiftBase) {
       if (!Array.isArray(hero._formStack)) hero._formStack = [];
-      hero._formStack.push(oldName);
+      hero._formStack.push(hero._shapeshiftBase || oldName);   // ein verwandelter ??? liegt darunter, nicht seine geliehene Gestalt
     }
+    require('./the-shapeshifter').aufstiegGefestigt(this, hs, heroIdx);   // die neue Form ist seine eigene: keine Rückverwandlung mehr
     // v707 (Puppets, Als Befund): der Formwechsel ist ab HIER im Gang —
     // die Zeit bis `onPlainFormPlaced` (Flourish + 800 ms) war ein
     // Fenster, in dem Brett-Effekte der Spalte noch klickbar waren.
@@ -72752,6 +72840,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.namenGesperrt(pi, cardName)) return false;
     const hero = this.gs.players[hs]?.heroes?.[heroIdx];
     if (!hero?.name || hero.name === cardName) return false;
+    if (hs !== pi && this.heroImmunGegenEigene(hs, heroIdx, pi)) return false;   // Golden Apple & Co.: „unaffected by your other cards"
     const script = loadCardEffect(cardName);
     if (hero.hp <= 0 && !script?.ascendsFromDefeat) return false;
     const formen = this.getAscendedFormsFor(hero.name);

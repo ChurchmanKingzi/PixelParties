@@ -2763,7 +2763,16 @@ A Creature whose position has no special influence goes to the Hero with the **l
 
 ### Hand-Aktivierungen und Brand-Decks (Spielgestalter 23.12.2026)
 
-The CPU fires `handActivatedEffect` cards through the activation gate (`fireHandActivations`, desc `hand-activate <card>`); the gate now resolves that desc to the card script, so `cpuMeta.activationScoreBonus` / `activationGateThreshold` work for hand activations too (before, they were silently ignored). Luna Kiai uses the bonus to price what burning an own Hero is worth to the deck right now (Pele charges, Kiai on board, completing "all Burned" with a summonable Kiai, Heart of the Mountain / Candlestick Squire, status-hungry cards); with no payoff it adds nothing. `cpuMeta.brandTickNeutral: true` on a board card means its controller's own Burn ticks are no loss — `evaluateState` then drops the own-Burn penalty (Luna Kiai: +60 max HP and heal per tick).
+The CPU fires `handActivatedEffect` cards through the activation gate (`fireHandActivations`, desc `hand-activate <card>`); the gate now resolves that desc to the card script, so `cpuMeta.activationScoreBonus` / `activationGateThreshold` work for hand activations too (before, they were silently ignored). Luna Kiai uses the bonus to price what burning an own Hero is worth to the deck right now (Pele charges, Kiai on board, Heart of the Mountain / Candlestick Squire, status-hungry cards, a small bonus for completing "all Burned"), minus the Heat Wave cost (below); with no payoff it adds nothing.
+
+Burn decks win by burning the **opponent's** targets, then Goff (doubled Burn with Gon) and Heat Wave (150 to every already Burned target, own ones included, never its caster) — at the moment of a Heat Wave as few own targets as possible should burn. The CPU reads contracts via `_brand-cpu.js`, no card names:
+
+| Contract | On | Effect |
+| --- | --- | --- |
+| `cpuMeta.gegnerBrandFaktor(engine, inst)` | board card | factor on Burn damage to the controller's enemies (Goff: 2 with Gon) — `evaluateState` and Heat Wave's veto use it |
+| `cpuMeta.brandTickNeutral: true` | board card | own Burn ticks cost the controller nothing (Luna Kiai) — `evaluateState` drops the own-Burn penalty, Heat Wave stops counting new own burns as loss |
+| `cpuMeta.brandZiehen: true` + `chargeKey`/`chargesPerTurn` | Hero | draws per newly Burned target (Luna Pele) — Heat Wave and Kiai count the cards |
+| `cpuMeta.brandFlaeche: true` | Spell | hits Burned targets and spares its caster (Heat Wave): while such a Spell is in hand/deck, burning an own Hero costs unless it is the likely caster (highest Destruction Magic, `brandFlaechenWirker`); Kiai therefore burns the caster first |
 
 ### Rein negative Effekte nie auf die eigene Seite (Spielgestalter 21.12.2026)
 
@@ -16986,6 +16995,7 @@ Al hat die Frage „gilt das immer?" in vier Gruppen entschieden:
 | **A** | sucht im **DECK**, Suche ist der ganze Ertrag — auch mit Kosten/Nachteil daneben | unspielbar unter der **schwachen** Sperre |
 | **B** | sucht in der **ABLAGE** | unspielbar unter der **starken** Sperre |
 | **C** | legt gar nicht auf die HAND (Masterpiece → Surprise-Zone, Prophecy of Coolness → Coolness-Stack, Teleportal → vor sich hin) | **nicht betroffen** |
+| **C2** | nimmt aus dem GELÖSCHT-Stapel auf die Hand (Liberation, The Second Circle of Hell; 23.12.2026) | **nicht betroffen**, nur die Hand-Sperre zählt (`searchPile: 'deleted'`) |
 | **D** | Add aus BRETT oder GEGNERHAND (Capture Net, Kidnapping, Secret Entrance, Loot the Leftovers, Gold Trap) | **nicht betroffen** |
 
 **★ KOSTEN SIND KEIN ERTRAG — und ein syntaktischer Erkenner sieht das
@@ -21599,7 +21609,7 @@ Gemeinsam: Kartenbilder aus den Bildern 43–47 (nativ **96×65**, Live Show **7
 
 ### Masterpiece — Spell (Magic Arts Lv0, Normal) — Text unverändert
 „Search your deck for a Surprise and place it face-down into the Surprise Zone of any Hero you control without showing it to your opponent. If the user has at least Magic Arts 1 or Trapping 1, this counts as an additional Action."
-- Private Galerie der verschiedenen Surprises des Hauptdecks (`_privat: true`), Held mit freier ECHTER Surprise Zone (lebend, kontrolliert; auch ein geliehener), kein Reveal an den Gegner (verdeckte Flüge, Log ohne Kartennamen), Deck wird danach gemischt; `blockedBySearchLock`. `inherentAction` als Funktion (Magic Arts ODER Trapping ≥ 1 des Wirkers). Leere Suche: gespielt, nichts gelegt, Deck gemischt (`masterpiece_none`).
+- Private Galerie der verschiedenen Surprises des Hauptdecks (`_privat: true`), Held mit freier ECHTER Surprise Zone (lebend, kontrolliert; auch ein geliehener), kein Reveal an den Gegner (verdeckte Flüge, Log ohne Kartennamen), Deck wird danach gemischt; die Such-Sperre gilt nicht (kommt nicht auf die Hand, 23.12.2026). `inherentAction` als Funktion (Magic Arts ODER Trapping ≥ 1 des Wirkers). Leere Suche: gespielt, nichts gelegt, Deck gemischt (`masterpiece_none`).
 - **Bild und Klang:** `masterpiece_paint` (Goldrahmen, Pinsel malt bunte Striche, Glanz). Logs `masterpiece_set`, `masterpiece_none`.
 
 
@@ -25994,7 +26004,7 @@ Quelle: alle Kartentexte in `data/cards.json` mit „next turn", „end of your/
 | Null Zone | „Until the end of your next turn, negate the effects of all Creatures and Heroes cannot use any Spells." | Skip des EIGENEN Zuges: **ja**; Skip des Gegners: nein (der eigene Zug ist ein echter) | Skip des eigenen Zuges: **nein**; Rest unverändert | N · `expiresAtTurn = T+3` (Gegner-Zugbeginn nach dem eigenen nächsten Zug) |
 | Smoke Vial | „All Heroes your opponent controls are Blinded until the end of your next turn." | Skip des EIGENEN Zuges: **ja**; Skip des Gegners: nein (der eigene Zug ist ein echter) | Skip des eigenen Zuges: **nein**; Rest unverändert | N · `expiresAtTurn = T+3` (Gegner-Zugbeginn nach dem eigenen nächsten Zug) |
 | Rool, the Troll Guard | „When a target your opponent controls deals damage to a target you control, it takes double damage until the end of your next turn." | Skip des EIGENEN Zuges: **ja**; Skip des Gegners: nein (der eigene Zug ist ein echter) | Skip des eigenen Zuges: **nein**; Rest unverändert | N · `expiresAtTurn = T+3` (Gegner-Zugbeginn nach dem eigenen nächsten Zug) |
-| Null, the Mage Slayer | „Negate the effects of any targets hit by this Hero's Attacks for 2 turns." | Kreatur: wie E/N, **ja** bei Skip; Held: nein (`duration: 2` tickt am Ende des Betroffenen, ein Skip des Betroffenen tickt nicht) | Kreatur **nein**; Held unverändert | Kreatur `expiresAtTurn = T+2` (Standardart); Held `duration` (Ticker, Abschnitt D) |
+| Null, the Mage Slayer | „Negate the effects of any targets hit by this Hero's Attacks for 2 turns." | Kreatur: wie E/N, **ja** bei Skip; Held: nein (`duration: 2` tickt am Ende des Betroffenen, ein Skip des Betroffenen tickt nicht) | **nein** | Seit 23.12.2026: 2 Züge des KONTROLLEURS (eigenes Ziel: bis Ende des eigenen nächsten Zuges; gegnerisches: bis Ende des übernächsten Gegnerzuges); Held `duration` zählt am Zugende herunter, Kreatur über `fristCreature` |
 
 #### B) Zugnummern-Fristen mit Beginn-Klausel (`fristBeginn: true`)
 
@@ -29038,3 +29048,13 @@ Führt dieser Held eine Attack aus, schießt er seinen roten Laser; Rammen, Hieb
   * `heroRedirect`: ein Hero leitet denselben Effekt höchstens einmal um (`config._umgeleitetVonHeroes`, zentral in `_checkTargetRedirect`).
   * **`kostenVorFenster: true`** (Creature): „you may discard/heal/delete X to summon this Creature as an additional Action", die ganze Kostenwahl steht in `beforeSummon`. Die Engine lässt `beforeSummon` dann vor dem Reaktionsfenster laufen (Regel W4b). Wird die Beschwörung negiert, bleibt der Preis bezahlt; bei gewähltem „Special" (`gs._summonModeUpgradedToInherent`) bleibt die Hauptaktion frei, ohne Ersatzaktion von Off Duty. Setzt sich die Karte selbst (Waitress, Candlestick Squire), gibt sie das als `ctx._kostenVorab.danach` ab. Gleichwertig: `paySummonCost` mit `{ special: true }`.
   * Entscheidungen 23.12.2026 (Nachtrag): Biomancy Token hat ein Level (Kartendaten 0, je Instanz Biomancy-Stufe − 1 über `_cardDataOverride`) und zählt als Level-0-Creature. `_secret-room-shared.halter(engine, inst)` = „you" der Geheimraum-Karte: der Einsetzende, nach dauerhafter Übernahme des Heroes der neue Kontrolleur (sehen, auf die Hand nehmen, aktivieren), nie bei zeitweiser Kontrolle. „Would be affected" bietet einen gegen die Quelle schon geschützten Hero nicht an (`engine.hasEffectImmunity`: Accidental Dodge, Test Flight, Escape Device). Golden Apple löst Stellan NICHT aus: im Moment des Affected-Werdens kontrolliert ihn der Apple-Spieler, es ist also seine eigene Karte.
+  * `cardGalleryMulti` + `allowDuplicates: true` (23.12.2026): `promptGeneric` macht aus `count: n` höchstens `selectCount` einzelne Einträge (`_galerieKopien`) — Pflicht, sobald gleichnamige Karten mehrfach gewählt werden dürfen; eine nach Namen zusammengefasste Galerie mit `minSelect` > Zahl der Namen hängt sonst im Client.
+  * Aufstieg eines verwandelten ???, the Shapeshifter: `performAscension` ruft `aufstiegGefestigt` (keine Rückverwandlung mehr; die angelegte Karte geht am Ende der Gegnerrunde ab); auf dem Formstapel liegt „???, the Shapeshifter".
+  * Entscheidungen 23.12.2026 (PP SOD): Golden Apple/geliehener Hero steigt nicht mit eigenen Karten auf (`_aufstiegMoeglich`). Zwei Layns = +200 HP. Spearman reagiert auch auf Creature-Effekte aus Great Offensive (`engine.kreaturAktivierungsFenster(inst, pi)`). Magic Topaz ist kein „Arrow" für Archer. The White Eye bleibt unter Siege in der Ablage. Deepsea Treasure und Birthday Present („add … to your hand" aus dem Deck) sind unter jeder Such-Sperre unspielbar, Masterpiece nicht.
+  * `engine.torSeite(inst, sonst)` = wessen Defending the Gate eine Karte in der Support Zone schützt: wer den HERO der Zone kontrolliert (auch zeitweise), nicht der Besitzer der Creature. Eigenständige spätere Effekte derselben Auflösung (Archers Schüsse, jede Creature aus Great Offensive) öffnen ein eigenes Tor-Fenster (`mitEigenemTorFenster`).
+  * `engine.meldeDeckInAblage(pi, namen, { source })`: Pflicht für jeden Weg, der Karten am Mill vorbei aus dem Deck in die Ablage legt (Jean). `ps._itemLockNaechsterZug` = Artefakt-Sperre, die erst mit dem Beginn des nächsten eigenen Zuges scharf wird (Hammer Throw).
+  * Ausrüstung, die Tempeste Moana zur Creature macht (`counters._moanaCreature`), zählt für „Creatures" mit; Filter „keine Ausrüstung" brauchen die Ausnahme (Mass Routing, Cute Conversion, Biseria, `_frost-shared`, Point Blank).
+  * Brettabgang per Effekt: `_fireBoardSentToDiscard` meldet `warCreature` und `kontrolleurVorher` (wer Creature oder Surprise VOR dem Abgang kontrolliert hat) an die Hand-Reaktionen (`isBoardSentToDiscardReaction`, Furious Anger); der Verursacher kommt aus der Quelle, nie aus dem Kartennamen.
+  * Spionage-Marke und befristete Leihe: immer über `_spy-shared.spyZugriff(engine, inst, pi)` fragen (Kontrolle, Zug, unberührbare Creatures); die Creature darf auch auf meiner eigenen Brettseite stehen (Hero vom Gegner übernommen), dann ohne `charmedOwner`.
+  * „Different names" bei Zielen: alle Kopien anbieten und `uniqueBy` auf ein Namensfeld des Ziels setzen (Field Standard), nicht die Zielliste entdoppeln — welche Kopie, ist eine Entscheidung des Spielers.
+  * Freiwilliger Abwurf auf Angebot eines Gegnereffekts (Spike Trap): vor den Abwürfen `checkHandInteractionReaction(…, { verschachtelt: true })`, danach gelten sie als eigene Kosten.
