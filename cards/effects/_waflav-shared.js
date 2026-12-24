@@ -39,7 +39,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { hasCardType, heldKoDurchSchaden } = require('./_hooks');
+const { hasCardType, heldKoDurchSchaden, opferTod } = require('./_hooks');
 
 const BASE_FORM = 'Waflav, the Metamorphing Monstrosity';
 const ARCHETYPE = 'Waflav';
@@ -286,7 +286,7 @@ async function performWaflavDescend(engine, pi, heroIdx, gain, hs = pi) {
  *     rejected explicitly.
  */
 function isDirectDefeatByThisHero(ctx, source) {
-  if (!source) return false;
+  if (!source || opferTod(ctx)) return false;   // Opfer sind nicht „besiegt"
   if (ctx.type === 'creature') return false;
   if (source.zone === 'support') return false;
   // Styx 28.9.: „dieser Held" = Brettseite + Index. Ein uebernommener Held

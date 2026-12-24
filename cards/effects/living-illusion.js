@@ -202,8 +202,7 @@ module.exports = {
         return;
       }
       const creatureName = picked.cardName;
-      const creatureCd = cardDB[creatureName];
-      const creatureLevel = creatureCd?.level || 0;   // stufe-ok: Kreatur (Pollution = Level der Kreatur + 1)
+      const deckLevel = engine.kreaturStufeIn(pi, creatureName, 'deck');
 
       // ── Pick which of the user's free slots to place it into ──
       // W63a: Zonen der gewaehlten Karte — geteilte Zone (Alice) zuerst, dahinter die freien.
@@ -254,7 +253,8 @@ module.exports = {
       await engine._delay(300);
 
       // ── Place (level + 1) Pollution Tokens ──
-      const tokenCount = creatureLevel + 1;
+      const gelegt = placeResult?.inst?.zone === 'support' ? placeResult.inst : null;
+      const tokenCount = (gelegt ? engine.kreaturLevelJetzt(gelegt) : deckLevel) + 1;   // aktuelles Level der gelegten Creature
       const { placed } = await placePollutionTokens(engine, pi, tokenCount, 'Living Illusion', {
         promptCtx: ctx,
       });
@@ -274,7 +274,7 @@ module.exports = {
 
       engine.log('living_illusion', {
         player: ps.username, creature: creatureName,
-        level: creatureLevel, tokensPlaced: placed,
+        level: tokenCount - 1, tokensPlaced: placed,
       });
 
       engine.sync();

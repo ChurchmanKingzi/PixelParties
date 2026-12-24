@@ -10,6 +10,7 @@
 //  sind mit Trapping („lv 1 or lower Surprise") NICHT holbar: ohne Level gibt es kein „Level ≤ N".
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const { loadCardEffect } = require('./_loader');
 const { heroScriptOf } = require('./_gained-effects-shared');
 
@@ -211,7 +212,7 @@ function _getFreePlacementZones(ps, heroIdx, pi, engine) {
   let hasBakhmSlot = false;
   const bakhmFreeSlots = [];
 
-  if (hero?.name && hero.hp > 0 && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated) {
+  if (hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !hero.statuses?.negated) {
     const heroScript = heroScriptOf(hero);
     if (heroScript?.isBakhmHero) {
       for (let si = 0; si < (ps.supportZones?.[heroIdx] || []).length; si++) {   // alle Support Zones, auch die Zusatzzonen von Flying Island in the Sky

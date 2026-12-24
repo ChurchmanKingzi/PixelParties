@@ -58,6 +58,7 @@ const HOOKS = {
   // for her draw trigger; Letter of Misinformations reads it for its
   // self-trigger when it's the card being transferred.
   ON_CARD_TRANSFERRED_TO_OPP_HAND: 'onCardTransferredToOppHand',
+  ON_CARDS_TRANSFERRED_TO_OPP_HAND: 'onCardsTransferredToOppHand',   // EIN Verschenken (eine oder mehrere Karten, `engine.alsEineGabe`): { fromPi, toPi, cardNames, anzahl } — nach den Einzelhooks
   BEFORE_PLAY:      'beforePlay',
   ON_PLAY:          'onPlay',
   ON_DISCARD:       'onDiscard',
@@ -1408,8 +1409,17 @@ function verlaesstSelbst(ctx) {
     && ctx.fromHeroIdx === ctx.card.heroIdx && (ctx.fromZoneSlot == null || ctx.fromZoneSlot === ctx.card.zoneSlot);
 }
 
+/**
+ * „this Hero defeats a target": Opfer sind nicht vom Hero besiegt (Spielgestalter 24.12.2026), auch wenn sein Effekt oder die Karte, die er wirkt, sie verlangt. Für `onHeroKO`,
+ * `onHeroDefeatedWithoutDamage`, `onCreatureDeath`, `onCreatureDeathClaim` und die Einträge von `onTargetsDefeated`/`targetsDefeatedCondition`.
+ */
+function opferTod(e) {
+  return !!(e && (e.istOpfer || e.isSacrifice));
+}
+
 module.exports = {
   verlaesstSelbst,
+  opferTod,
   getrageneStatus,
   frostStumm,
   heldKoDurchSchaden,

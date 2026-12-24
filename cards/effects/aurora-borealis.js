@@ -74,7 +74,7 @@ async function loescheAusHand(engine, pi, name) {
     owner: pi, cardName: name, from: 'hand', to: 'deleted', fromHandIdx: idx,
   });
   engine.takeFromPileSync(ps, 'hand', idx);
-  const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === name);
+  const inst = engine.entnommeneHandinstanz(pi, name);
   if (inst) engine._untrackCard(inst.id);
   await engine._delay(650);
   engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'deleted', name);   // W3/W5a: Stapel des permanenten Besitzers
@@ -91,7 +91,7 @@ function loescheAusHandSync(engine, pi, name) {
     owner: pi, cardName: name, from: 'hand', to: 'deleted', fromHandIdx: idx,
   });
   engine.takeFromPileSync(ps, 'hand', idx);
-  const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === name);
+  const inst = engine.entnommeneHandinstanz(pi, name);
   if (inst) engine._untrackCard(inst.id);
   engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'deleted', name);   // W3/W5a: Stapel des permanenten Besitzers
   engine.sync();

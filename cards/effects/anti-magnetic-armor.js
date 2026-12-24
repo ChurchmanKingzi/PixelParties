@@ -34,9 +34,11 @@
 // ═══════════════════════════════════════════
 
 const { usesLeft, spendUse } = require('./_charges');
+const { verdoppelt } = require('./_zweitlauf-shared');
 
 const CARD_NAME = 'Anti-Magnetic Armor';
-const ZAEHLER = { key: 'antiMagneticArmorRedirect', max: 1 };
+/** „Once per turn", an Future Tech Mecha Pilot Heinz zweimal (Spielgestalter 24.12.2026). */
+const zaehler = (engine, inst) => ({ key: 'antiMagneticArmorRedirect', max: verdoppelt(engine, inst) ? 2 : 1 });
 
 /** Andere gueltige Ziele des Effekts, die der Ruestungsbesitzer kontrolliert. */
 function ersatzZiele(engine, ownerIdx, selected, validTargets) {
@@ -59,7 +61,7 @@ module.exports = {
     // „an opponent's card or effect".
     const quellSeite = sourceCard?.controller ?? sourceCard?.owner;
     if (quellSeite == null || quellSeite < 0 || quellSeite === ownerIdx) return false;
-    if (usesLeft(inst, gs, ZAEHLER) <= 0) return false;
+    if (usesLeft(inst, gs, zaehler(engine, inst)) <= 0) return false;
     return ersatzZiele(engine, ownerIdx, selected, validTargets).length > 0;
   },
 
@@ -70,7 +72,7 @@ module.exports = {
   // ★ Spielgestalter-Entscheidung 16.11.2026: das Once-per-turn wird bei der Aktivierung gestempelt (Hub `_checkTargetRedirectOnce`: Bestätigung → `payBoardRedirectCost` → Kettenfenster →
   // `onBoardRedirect`), nicht erst bei der Wirkung. `false` = schon verbraucht → keine Aktivierung.
   async payBoardRedirectCost(engine, ownerIdx, inst) {
-    return spendUse(inst, engine.gs, ZAEHLER) ? { begrenzt: true } : false;
+    return spendUse(inst, engine.gs, zaehler(engine, inst)) ? { begrenzt: true } : false;
   },
 
   async onBoardRedirect(engine, ownerIdx, inst, selected, validTargets, config, sourceCard) {

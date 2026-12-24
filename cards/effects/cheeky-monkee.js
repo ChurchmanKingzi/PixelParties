@@ -202,7 +202,7 @@ module.exports = {
     const ziel = ziele.find(t => t.id === id);
     if (!ziel) return false;
 
-    if (!await payInvestCounters(engine, pi, 4, CARD_NAME)) return false;
+    if (!await engine.alsAktivierungsZahler(ctx, (zahler) => payInvestCounters(engine, zahler, 4, CARD_NAME))) return false;
     if (!ctx._borrowedUse) markInvestHopt(engine.gs, ctx.card);   // W13 (Al, Rueckfrage 9): geliehene Verwendung verbraucht den Stempel NICHT
     // v349 (Als Vorgabe, Muster Book of Doom): der Karten-Auftritt kommt
     // ERST jetzt — Ziel steht, Kosten sind bezahlt. Der Server hat ihn

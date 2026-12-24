@@ -31,7 +31,7 @@ function sendables(engine, pi, heroIdx) {
     if (abilityInstIds.has(t.cardInstance.id)) return false;
     if (t.cardInstance.counters?.immovable || t.cardInstance.counters?._cardinalImmune) return false;
     const cd = engine.getEffectiveCardData(t.cardInstance) || db[t.cardName];
-    return String(cd?.subtype || '').toLowerCase() === 'equipment';
+    return String(cd?.subtype || '').toLowerCase() === 'equipment' || engine.istEquipArtifact(t.cardInstance);   // auch ein als Artifact angelegter Hero
   });
   return { abilities, equips };
 }

@@ -63,6 +63,9 @@ module.exports = {
   requiresTarget: true,
   inherentAction: true,
 
+  // Einmal-Limits sind mit Beginn der Aktivierung verbraucht: auch ein negierter Stomp zählt (Spielgestalter 16.11.2026) — Negation in der Kette und nach der Zielwahl.
+  onFizzledPlay: ({ gs, pi, heroIdx, heroOwner }) => { if (heroIdx >= 0) (gs.hoptUsed || (gs.hoptUsed = {}))[_hoptKey(pi, heroOwner ?? pi, heroIdx)] = gs.turn; },
+
   /**
    * Per-Hero gate: caster's Hero hosts a 400+ HP Creature AND hasn't
    * already cast Stomp this turn. The engine calls this for both the

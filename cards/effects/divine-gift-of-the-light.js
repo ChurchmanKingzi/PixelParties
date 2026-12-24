@@ -186,12 +186,9 @@ module.exports = {
       ps.permanents.push({ name: 'Divine Gift of The Light', id: permId });
 
       // Re-track card instance as permanent
-      const oldInst = engine.cardInstances.find(c =>
-        c.owner === pi && c.name === 'Divine Gift of The Light' && c.zone === 'hand'
-      );
-      if (oldInst) engine._untrackCard(oldInst.id);
-
+      engine.aufloesendeKarteVonDerHand(pi, 'Divine Gift of The Light');
       const inst = engine._trackCard('Divine Gift of The Light', pi, 'permanent', -1, -1);
+      if (Number.isInteger(ctx.card?.originalOwner)) inst.originalOwner = ctx.card.originalOwner;   // gestohlen: bleibt Karte ihres Besitzers
       inst.counters.permId = permId;
 
       // Prevent the spell handler from discarding this card

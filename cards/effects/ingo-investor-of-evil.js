@@ -62,8 +62,8 @@ module.exports = {
 
       // Only trigger for creatures entering this player's own support zones
       const entering = ctx.enteringCard;
-      // Kontrolle statt Seite (Styx 28.9.): zaehlt, wer die Kreatur kontrolliert.
-      if (!entering || (entering.controller ?? entering.owner) !== pi) return;
+      // „one of YOUR Heroes' Support Zones": es zählt, wer den Hero der Zone kontrolliert, nicht wer die Creature kontrolliert.
+      if (!entering || engine.zonenHerr(entering) !== pi) return;
 
       const cd = engine.getEffectiveCardData(entering) || engine._getCardDB()[entering.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;

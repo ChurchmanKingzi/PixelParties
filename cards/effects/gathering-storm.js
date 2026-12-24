@@ -24,7 +24,6 @@
 //  order.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { attachmentHostsFor, attachToHero, nutzerHatPlatz } = require('./_attachment-shared');
 
 const CARD_NAME = 'Gathering Storm';
@@ -237,7 +236,7 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         const seite = engine.physicalSide(inst);
         targets.push({
           id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,

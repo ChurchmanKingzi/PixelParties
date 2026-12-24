@@ -48,131 +48,132 @@ function istAusloeserTyp(type) {
   return TRIGGER_TYPES.has(type) || (typeof type === 'string' && /_spell$/.test(type));
 }
 
+/** Der Rückstoß nach einem Schadens-Durchgang: je Stegon und Zug einmal, für den ersten passenden Treffer. `heroIdx` = Stegons Platz zur Zeit des Treffers. */
+async function rueckstoss(ctx, entries, heroIdx) {
+  const engine = ctx._engine;
+  const inst = ctx.card;
+  const pi = ctx.cardOwner;
+  const gs = engine.gs;
+  const ps = gs.players[pi];
+  if (!ps) return;
+
+  // Spielgestalter 22.12.2026: „Once per turn" gilt je Stegon (Instanz).
+  const hoptKey = `${HOPT_KEY}:${inst.id}`;
+  if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
+
+  for (const e of entries) {
+    if (!e || !e.inst || !((e.realDealt || 0) > 0)) continue;
+    // Full negation (Spectral Armor zero-cap, Anti Magic void,
+    // future damage-cancellation reactions on the Gigantisaur
+    // owner's side) → the Gigantisaur didn't actually take
+    // damage, so no recoil should fire.
+    if (e.cancelled) continue;
+    // Damaged Creature is owned by us AND is a Gigantisaur.
+    const target = e.inst;
+    if ((target.controller ?? target.owner) !== pi) continue;
+    if (!anyName(target, (n) => isGigantisaurCreature(n, engine))) continue;
+    // Damage type qualifies.
+    const type = e.type || 'normal';
+    if (!istAusloeserTyp(type)) continue;
+
+    const src = e.source;
+    if (!src) continue;
+    // Attacker side — exclude self-hits (recoil shouldn't fire
+    // on a Gigantisaur that damaged itself somehow).
+    const srcOwner = src.controller ?? src.owner;
+    if (srcOwner == null || srcOwner === pi) continue;
+
+    // Der Angreifer zentral (`resolveAttacker`): die angreifende Creature selbst (nie ersatzweise ihr Träger-Hero) oder der handelnde Hero, auch ein übernommener
+    // auf der anderen Brettseite. Ist er fort, gibt es keinen Rückstoß.
+    const angreifer = resolveAttacker(engine, src);
+    if (!angreifer) continue;
+    const attackerKind = angreifer.kreatur ? 'creature' : 'hero';
+    const attackerInst = angreifer.kreatur || null;
+    const attackerHero = angreifer.held || null;
+
+    // Need ≥1 hand card to pay the discard cost — silently
+    // skip otherwise (don't prompt for an impossible cost).
+    if ((ps.hand?.length || 0) < 1) return;
+
+    const recoilAmount = e.realDealt;   // „the same damage": höchstens, was wirklich genommen wurde (wie Punch in the Box, Smugness, Spiky Armor)
+    const attackerLabel = attackerKind === 'hero'
+      ? attackerHero.name
+      : attackerInst?.name;
+    const confirmed = await engine.promptGeneric(pi, {
+      type: 'confirm',
+      title: CARD_NAME,
+      message: `${target.name} took ${recoilAmount} damage from ${attackerLabel || 'the attacker'}. Discard 1 card to recoil that damage back?`,
+      showCard: CARD_NAME,
+      confirmLabel: `🦕 Recoil! (${recoilAmount})`,
+      cancelLabel: 'No',
+      cancellable: true,
+    });
+    if (!confirmed) return;
+
+    // Pay the discard cost. If it fails (race), bail.
+    // ★ W74c: von Boris erlassene Kosten gelten als bezahlt.
+    const kosten = await engine.zahleAbwurfKosten(pi, 1, {
+      costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
+      costKind: 'protect',
+      title: CARD_NAME,
+      source: CARD_NAME,
+    });
+    if (!kosten.bezahlt) return;
+
+    // Claim the HOPT.
+    if (!gs.hoptUsed) gs.hoptUsed = {};
+    gs.hoptUsed[hoptKey] = gs.turn;
+
+    // Apply the recoil.
+    //
+    // SCHADENSTYP `recoil` (Als Vorgabe 20.8.). Das Wort stand
+    // schon im Vokabular der Engine — `SURPRISE_SKIP_TYPES` und
+    // Zsos Ssars Filter fuehren es beide auf —, nur hat es bis
+    // hierher keine Karte je BENUTZT. Stegon ist der erste
+    // Traeger.
+    //
+    // Heute verhaelt es sich genau wie das vorherige `other`:
+    // kein Standard-Surprise-Fenster, Dark Ocean blockt es,
+    // Angler Angel erhoeht es (es ist Effektschaden). Der Wert
+    // liegt in der Unterscheidbarkeit — eine kuenftige Karte
+    // („wenn eine Kreatur Rueckstoss-Schaden nimmt …") kann jetzt
+    // darauf zeigen, ohne alles andere unter `other` mitzunehmen.
+    const recoilSource = { name: CARD_NAME, owner: pi, heroIdx };
+    if (attackerKind === 'hero') {
+      await engine.actionDealDamage(
+        recoilSource, attackerHero, recoilAmount, 'recoil',
+        { _skipReactionCheck: true },
+      );
+    } else if (attackerInst) {
+      await engine.actionDealCreatureDamage(
+        recoilSource, attackerInst, recoilAmount, 'recoil',
+        { sourceOwner: pi, canBeNegated: true },
+      );
+    }
+
+    engine.log('stegon_recoil', {
+      player: ps.username, target: target.name,
+      attacker: attackerLabel, amount: recoilAmount,
+    });
+    engine.sync();
+    return; // One recoil per turn — bail out of the batch loop.
+  }
+}
+
 module.exports = {
   activeIn: ['support'],
   canSummon: gigantisaursCanSummon,
 
   hooks: {
     /**
-     * Recoil trigger. Iterates the batch entries: for each entry
-     * that damaged an own Gigantisaur via a qualifying source type,
-     * offer the controller a discard-to-recoil prompt. Only ONE
-     * recoil per turn (shared across Stegons via the per-controller
-     * HOPT).
+     * VOR dem Schaden anmelden (`entries._nachSchaden`): auch ein Stegon, der an genau diesem Treffer fällt, schlägt noch zurück („takes damage" gilt auch tödlich) —
+     * gleich, ob ihn ein Einzeltreffer oder eine Fläche trifft.
      */
-    afterCreatureDamageBatch: async (ctx) => {
-      const engine = ctx._engine;
+    beforeCreatureDamageBatch: (ctx) => {
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'support') return;
-      if (inst.counters?.negated || inst.counters?.nulled) return;
-
-      const pi = ctx.cardOwner;
-      const gs = engine.gs;
-      const ps = gs.players[pi];
-      if (!ps) return;
-
-      // Spielgestalter 22.12.2026: „Once per turn" gilt je Stegon (Instanz).
-      const hoptKey = `${HOPT_KEY}:${inst.id}`;
-      if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
-
-      const entries = Array.isArray(ctx.entries) ? ctx.entries : [];
-      for (const e of entries) {
-        if (!e || !e.inst || !(e.amount > 0)) continue;
-        // Full negation (Spectral Armor zero-cap, Anti Magic void,
-        // future damage-cancellation reactions on the Gigantisaur
-        // owner's side) → the Gigantisaur didn't actually take
-        // damage, so no recoil should fire.
-        if (e.cancelled) continue;
-        // Damaged Creature is owned by us AND is a Gigantisaur.
-        const target = e.inst;
-        if ((target.controller ?? target.owner) !== pi) continue;
-        if (!anyName(target, (n) => isGigantisaurCreature(n, engine))) continue;
-        // Damage type qualifies.
-        const type = e.type || 'normal';
-        if (!istAusloeserTyp(type)) continue;
-
-        const src = e.source;
-        if (!src) continue;
-        // Attacker side — exclude self-hits (recoil shouldn't fire
-        // on a Gigantisaur that damaged itself somehow).
-        const srcOwner = src.controller ?? src.owner;
-        if (srcOwner == null || srcOwner === pi) continue;
-
-        // Der Angreifer zentral (`resolveAttacker`): die angreifende Creature selbst (nie ersatzweise ihr Träger-Hero) oder der handelnde Hero, auch ein übernommener
-        // auf der anderen Brettseite. Ist er fort, gibt es keinen Rückstoß.
-        const angreifer = resolveAttacker(engine, src);
-        if (!angreifer) continue;
-        const attackerKind = angreifer.kreatur ? 'creature' : 'hero';
-        const attackerInst = angreifer.kreatur || null;
-        const attackerHero = angreifer.held || null;
-
-        // Need ≥1 hand card to pay the discard cost — silently
-        // skip otherwise (don't prompt for an impossible cost).
-        if ((ps.hand?.length || 0) < 1) return;
-
-        const recoilAmount = e.amount;
-        const attackerLabel = attackerKind === 'hero'
-          ? attackerHero.name
-          : attackerInst?.name;
-        const confirmed = await engine.promptGeneric(pi, {
-          type: 'confirm',
-          title: CARD_NAME,
-          message: `${target.name} took ${recoilAmount} damage from ${attackerLabel || 'the attacker'}. Discard 1 card to recoil that damage back?`,
-          showCard: CARD_NAME,
-          confirmLabel: `🦕 Recoil! (${recoilAmount})`,
-          cancelLabel: 'No',
-          cancellable: true,
-        });
-        if (!confirmed) return;
-
-        // Pay the discard cost. If it fails (race), bail.
-        // ★ W74c: von Boris erlassene Kosten gelten als bezahlt.
-        const kosten = await engine.zahleAbwurfKosten(pi, 1, {
-      costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
-      costKind: 'protect',
-          title: CARD_NAME,
-          source: CARD_NAME,
-        });
-        if (!kosten.bezahlt) return;
-
-        // Claim the HOPT.
-        if (!gs.hoptUsed) gs.hoptUsed = {};
-        gs.hoptUsed[hoptKey] = gs.turn;
-
-        // Apply the recoil.
-        //
-        // SCHADENSTYP `recoil` (Als Vorgabe 20.8.). Das Wort stand
-        // schon im Vokabular der Engine — `SURPRISE_SKIP_TYPES` und
-        // Zsos Ssars Filter fuehren es beide auf —, nur hat es bis
-        // hierher keine Karte je BENUTZT. Stegon ist der erste
-        // Traeger.
-        //
-        // Heute verhaelt es sich genau wie das vorherige `other`:
-        // kein Standard-Surprise-Fenster, Dark Ocean blockt es,
-        // Angler Angel erhoeht es (es ist Effektschaden). Der Wert
-        // liegt in der Unterscheidbarkeit — eine kuenftige Karte
-        // („wenn eine Kreatur Rueckstoss-Schaden nimmt …") kann jetzt
-        // darauf zeigen, ohne alles andere unter `other` mitzunehmen.
-        const recoilSource = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx };
-        if (attackerKind === 'hero') {
-          await engine.actionDealDamage(
-            recoilSource, attackerHero, recoilAmount, 'recoil',
-            { _skipReactionCheck: true },
-          );
-        } else if (attackerInst) {
-          await engine.actionDealCreatureDamage(
-            recoilSource, attackerInst, recoilAmount, 'recoil',
-            { sourceOwner: pi, canBeNegated: true },
-          );
-        }
-
-        engine.log('stegon_recoil', {
-          player: ps.username, target: target.name,
-          attacker: attackerLabel, amount: recoilAmount,
-        });
-        engine.sync();
-        return; // One recoil per turn — bail out of the batch loop.
-      }
+      if (!inst || inst.zone !== 'support' || inst.counters?.negated || inst.counters?.nulled) return;
+      const heroIdx = inst.heroIdx;
+      (ctx.entries._nachSchaden || (ctx.entries._nachSchaden = [])).push((entries) => rueckstoss(ctx, entries, heroIdx));
     },
   },
 };

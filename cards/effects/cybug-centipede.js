@@ -87,7 +87,7 @@ module.exports = {
     // Koerper auch ohne Ziehung haben will, faellt genau diese
     // Zeile weg.
     if (gs.players[ownerIdx]?.handLocked) return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

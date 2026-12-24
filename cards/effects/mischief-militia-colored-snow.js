@@ -20,7 +20,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { loesePotionAus } = require('./_potion-shared');
-const { spieleOderLoesche } = require('./_potion-deck-play-shared');
+const { spieleOderLoesche, istAnderePotionDeckKarte } = require('./_potion-deck-play-shared');
 
 const CARD_NAME = 'Mischief Militia - Colored Snow';
 
@@ -260,7 +260,9 @@ module.exports = {
       }
       if (targetOwner == null || targetOwner === pi) return;
 
-      if ((engine.gs.players[pi]?.potionDeck || []).length === 0) return;   // nichts zum Auflösen: nicht fragen, nichts verbrauchen
+      const deck = engine.gs.players[pi]?.potionDeck || [];
+      if (deck.length === 0) return;   // nichts zum Auflösen: nicht fragen, nichts verbrauchen
+      if (engine.arePotionsLockedFor(pi) && !deck.some(n => istAnderePotionDeckKarte(engine, n))) return;   // keine Potion wirkte (gegnerischer Tuscan Mystic, Potion-Limit): kein Angebot, wie dort
 
       // Optional prompt — "may".
       const confirmed = await engine.promptGeneric(pi, {

@@ -66,7 +66,7 @@ function zurueckholbare(engine, pi) {
     // Kardinalbestien & Co. lassen sich von nichts anfassen — sie
     // wuerden in `actionTransferCreature` ohnehin abprallen, sollen
     // die Option aber auch nicht kuenstlich am Leben halten.
-    if (engine.isOmniImmune(inst, pi)) continue;   // W17b: Golden Wings quellenbewusst
+    if (engine.isOmniImmune(inst, { name: CARD_NAME, owner: pi }, { sourceOwner: pi })) continue;   // W17b: Golden Wings quellenbewusst; mit Name: „unaffected by all Spells" zählt schon vor dem Guss
     out.push(inst);
   }
   return out;
@@ -166,11 +166,11 @@ async function bergen(engine, pi, ctx) {
       if (!ok) break;                       // Discard-Sperre (Eye of Ren)
     } else {
       if (!(await engine.takeFromPile(ps, 'deleted', idx, { source: CARD_NAME }))) break;   // v820: Stapel-Schicht
-      await engine.handZugangFenster(ps, wahl.cardName, { von: 'geloescht', source: CARD_NAME });
+      const neu = await engine.handZugangFenster(ps, wahl.cardName, { von: 'geloescht', source: CARD_NAME });
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: wahl.cardName,
         from: 'deleted', to: 'hand',
-        toHandIdx: ps.hand.length - 1, finalHandSize: ps.hand.length,
+        toHandIdx: Math.max(0, engine.handPlatzVon(pi, wahl.cardName, neu)), finalHandSize: ps.hand.length,
       });
       engine.sync();
       await engine._delay(320);

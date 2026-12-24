@@ -243,7 +243,9 @@ module.exports = {
     // Kartendaten (ein Moana-Equip IST dann Creature), Tokens/Puppets wie bei „any target".
     const _kreaturenDesGegners = () => engine.collectAoeCreatureTargets([oppIdx], {}, ['hero', 'creature']).map(({ inst: k }) => k);
     const _oppKreaturen = _kreaturenDesGegners();
-    let oppCreatures = [];
+    // Redirecting Aura: eigene Trefferschleife, also hier fragen; das neue Ziel steht danach zweimal in der Liste.
+    const treffer = [..._oppHelden().map(({ physOwner, heroIdx, hero }) => ({ type: 'hero', owner: physOwner, heroIdx, hero })), ..._oppKreaturen.map(k => ({ type: 'creature', inst: k }))];
+    await engine.flaecheUmleiten({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, zone: 'support' }, treffer, 'creature');
     // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen an das
     // Anti-AoE-Fenster (Deepsea Idol).
     await engine.beginAoeStrike(_lebendeHelden + _oppKreaturen.length, {
@@ -253,13 +255,12 @@ module.exports = {
       amount: DAMAGE, type: 'creature', sourceOwner: pi,
     });
     try {
-    for (const { hero } of _oppHelden()) {
+    for (const { hero } of treffer) {
       if (!hero?.name || !(hero.hp > 0)) continue;
       await ctx.dealDamage(hero, DAMAGE, 'creature');
     }
-    oppCreatures = _kreaturenDesGegners();
-    for (const victim of oppCreatures) {
-      if (victim.zone !== 'support') continue;        // zwischenzeitlich weg
+    for (const { inst: victim } of treffer) {
+      if (victim?.zone !== 'support') continue;        // zwischenzeitlich weg
       await engine.actionDealCreatureDamage(
         { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx },
         victim, DAMAGE, 'creature',
@@ -273,7 +274,7 @@ module.exports = {
     engine.log('thebinxan_punish', {
       player: ps.username, damage: DAMAGE,
       heroes: _oppHelden().length,
-      creatures: oppCreatures.length,
+      creatures: _kreaturenDesGegners().length,
     });
     engine.sync();
     return true;

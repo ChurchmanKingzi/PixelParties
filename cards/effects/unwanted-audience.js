@@ -219,8 +219,7 @@ module.exports = {
       // nach dem Flug wieder auf (Als Befund 18.9. zu „Dive Down").
       engine.sync();
       await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
-      const inst = q.ausVorrat ? _vorratInst : engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
+      const inst = q.ausVorrat ? _vorratInst : engine.entnommeneHandinstanz(pi, CARD_NAME);
 
       // Reveal to opponent + spectators (same etiquette as Jump in the River).
       const oppIdx = engine.opponentOf(pi);

@@ -135,7 +135,7 @@ module.exports = {
     if (!engine?.canEquipCardToHero?.(info.cardName, seite, heroIdx)) return false;
     // Als Vorgabe: zwei freie Zonen, sonst gar nicht erst anbieten.
     if (platzFuer(engine, seite, heroIdx, info.cardName) < 0) return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

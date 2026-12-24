@@ -78,7 +78,7 @@ module.exports = {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         if (inst.id === spirit.id) continue;              // „any OTHER Creature\"
         const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         if (engine.isOmniImmune(inst, spirit)) continue;
         ziele.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,

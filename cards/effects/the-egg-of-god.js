@@ -162,6 +162,7 @@ module.exports = {
   // Styx 28.9.: geliehene Helden der Gegenspalte — Bypass nur fuer eigene
   // Plaetze (gefragt wird nur fuer Helden der eigenen Spalte); Wurf auf
   // einen belegten Platz mit physischer Seite `heroOwner`.
+  requiresActiveCaster: true,   // geopfert und BESCHWOREN, nicht platziert: der Hero muss handeln können (Frozen, Stunned, Bound, besiegt sperren)
   canBypassFreeZoneRequirement: (gs, pi, heroIdx, cardData, engine) =>
     occupiedDropSlots(gs, pi, engine).some(sl => sl.heroIdx === heroIdx && (sl.owner ?? pi) === pi),
   getBouncePlacementTargets: (gs, pi, engine) => occupiedDropSlots(gs, pi, engine),

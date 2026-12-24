@@ -26,7 +26,7 @@
 //  selbst besiegt (Spielgestalter 24.12.2026).
 // ═══════════════════════════════════════════
 
-const { offeneSupportNamen } = require('./_hooks');
+const { offeneSupportNamen, opferTod, verlaesstSelbst } = require('./_hooks');
 
 const CARD_NAME = 'Wanted Poster';
 const DRAW_COUNT = 2;
@@ -38,12 +38,17 @@ const DRAW_COUNT = 2;
  * Swamp Witch / Ghuanjun.
  */
 function _isHeroSource(ctx) {
+  return vomTraeger(ctx._engine, ctx, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx);
+}
+
+function vomTraeger(engine, ctx, seite, heroIdx) {
+  if (opferTod(ctx)) return false;   // Opfer sind nicht „besiegt" (Spielgestalter 24.12.2026): Heroes (Rick …) wie Creatures
   // Welle 12 (Q101, Al): ein Knife-Kill zählt als Kill des Helden (`heldQuelle` = Angriffs-Quelle des Helden).
-  if (ctx.heldQuelle && ctx._engine.quelleIstHeld(ctx.heldQuelle, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return true;
+  if (ctx.heldQuelle && engine.quelleIstHeld(ctx.heldQuelle, seite, heroIdx)) return true;
   const src = ctx.source;
   if (!src) return false;
   // Styx 28.9.: „dieser Held" = Brettseite + Index (geliehener Held).
-  if (!ctx._engine.quelleIstHeld(src, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return false;
+  if (!engine.quelleIstHeld(src, seite, heroIdx)) return false;
   // A Creature sitting in the equipped Hero's Support Zone shares the
   // same `heroIdx` (the host) — but the Creature is the source of its
   // own attacks/effects, not the Hero. Synthetic sources from Attack /
@@ -52,6 +57,17 @@ function _isHeroSource(ctx) {
   return true;
 }
 
+/** „draw 2 cards" je besiegtem Ziel. */
+async function ziehe(engine, pi, besiegt) {
+  await zeigeAuftritt(engine, pi);
+  await engine.actionDrawCards(pi, DRAW_COUNT, { source: CARD_NAME });
+  engine.log('wanted_poster_draw', {
+    player: engine.gs.players[pi]?.username,
+    defeated: besiegt || '?',
+    drawCount: DRAW_COUNT,
+  });
+  engine.sync();
+}
 
 /**
  * Auftritt links am Feld beim AUSLOESEN (Als Regel 21.8.).
@@ -72,6 +88,7 @@ module.exports = {
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
   activeIn: ['support'],
+  bypassDeadHeroFilterHooks: ['onCardLeaveZone'],   // der eigene Abgang mit dem gefallenen Träger (`onCardLeaveZone`) muss ankommen
 
   /**
    * One Wanted Poster per Hero. Same anti-stack guard the rest of the
@@ -92,16 +109,22 @@ module.exports = {
      */
     onHeroKO: async (ctx) => {
       if (!_isHeroSource(ctx)) return;
-      const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      await zeigeAuftritt(engine, pi);
-      await engine.actionDrawCards(pi, DRAW_COUNT, { source: CARD_NAME });
-      engine.log('wanted_poster_draw', {
-        player: engine.gs.players[pi]?.username,
-        defeated: ctx.hero?.name || '?',
-        drawCount: DRAW_COUNT,
+      await ziehe(ctx._engine, ctx.cardOwner, ctx.hero?.name);
+    },
+
+    /**
+     * Fällt der Träger im selben Schlag, geht das Poster vor den übrigen Niederlagen dieses Schlags vom Brett — es zählt sie trotzdem
+     * (Spielgestalter 24.12.2026: 2 Karten je besiegtem Ziel, unabhängig vom Sitz).
+     */
+    onCardLeaveZone: async (ctx) => {
+      if (!verlaesstSelbst(ctx) || ctx.fromZone !== 'support') return;
+      const engine = ctx._engine, pi = ctx.cardOwner;
+      const seite = ctx.cardHeroOwner ?? pi, heroIdx = ctx.fromHeroIdx ?? ctx.cardHeroIdx;
+      const traeger = engine.gs.players[seite]?.heroes?.[heroIdx];
+      if (!traeger || traeger.hp > 0) return;
+      engine.nachhallImSchlag(async (hook, h) => {
+        if (vomTraeger(engine, h, seite, heroIdx)) await ziehe(engine, pi, h.hero?.name || h.creature?.name);
       });
-      engine.sync();
     },
 
     /**
@@ -110,19 +133,7 @@ module.exports = {
      */
     onCreatureDeath: async (ctx) => {
       if (!_isHeroSource(ctx)) return;
-      const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      // Opfer sind nicht „besiegt" (Spielgestalter 24.12.2026, wie Idej Sword - Kunagi)
-      const tot = ctx.creature?.instId ? engine.cardInstances.find(c => c.id === ctx.creature.instId) : null;
-      if ((tot?.counters?._sacrificedTurn ?? ctx.creature?.counters?._sacrificedTurn) === engine.gs.turn) return;
-      await zeigeAuftritt(engine, pi);
-      await engine.actionDrawCards(pi, DRAW_COUNT, { source: CARD_NAME });
-      engine.log('wanted_poster_draw', {
-        player: engine.gs.players[pi]?.username,
-        defeated: ctx.creature?.name || '?',
-        drawCount: DRAW_COUNT,
-      });
-      engine.sync();
+      await ziehe(ctx._engine, ctx.cardOwner, ctx.creature?.name);
     },
   },
 };

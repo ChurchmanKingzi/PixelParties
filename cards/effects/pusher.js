@@ -19,24 +19,12 @@
 //  then dies → discard, and its copies are swept).
 // ═══════════════════════════════════════════
 
-const { hasCardType, sameCardName } = require('./_hooks');
+const { sameCardName } = require('./_hooks');
 
 const CARD_NAME = 'Pusher';
 const RAM_DUR    = 1200; // Hero charge-and-return round trip.
 const REACH_MS   = 170;  // Hero reaches the Creature (~14% of RAM_DUR).
 const FLING_DUR  = 720;  // Creature launch → hold → plop back.
-
-/** Is there any Creature on the board to target? */
-function anyCreatureOnBoard(engine) {
-  const cardDB = engine._getCardDB();
-  for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || inst.faceDown) continue;
-    if (inst.counters?.treatAsEquip) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (cd && hasCardType(cd, 'Creature')) return true;
-  }
-  return false;
-}
 
 module.exports = {
   // ★ Als Ruling (Al 26.10., Flame Avalanche: „Wenn du andere Schadenskarten unspielbar machst, müssen das Vial und Rockfall auch sein!"): die Karte richtet NUR Schaden an Zielen an (die Abwurf-Folge hängt nur am Besiegen durch diesen Schaden) —
@@ -45,10 +33,7 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js.
 
-  spellPlayCondition: (gs, pi, engine) => {
-    if (!engine) return true; // optimistic without engine
-    return anyCreatureOnBoard(engine);
-  },
+  requiresTargetKind: 'anyCreature',   // zentral (`hasRequiredTargetKind`): eine WÄHLBARE Creature, Thicket zählt nicht
 
   hooks: {
     onPlay: async (ctx) => {

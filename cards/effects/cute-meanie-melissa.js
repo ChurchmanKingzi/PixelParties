@@ -43,7 +43,7 @@ module.exports = {
         hero._melissaBatch = batch;
       }
       const ps = gs.players[owner];
-      if ((ps.mainDeck || []).length === 0) return;
+      if ((ps.mainDeck || []).length === 0 || require('./_draw-block-shared').drawBlockedFor(engine, owner, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
       const ok = await engine.promptGeneric(owner, {
         type: 'confirm',
         title: CARD_NAME,

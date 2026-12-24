@@ -249,6 +249,7 @@ module.exports = {
   // obwohl das Opfern dort genau den nötigen Platz schafft.
   // Styx 28.9.: geliehene Helden der Gegenspalte — gefragt wird nur fuer
   // Helden der eigenen Spalte, also nur eigene Plaetze.
+  requiresActiveCaster: true,   // geopfert und BESCHWOREN, nicht platziert: der Hero muss handeln können (Frozen, Stunned, Bound, besiegt sperren)
   canBypassFreeZoneRequirement: (gs, pi, heroIdx, cardData, engine) =>
     occupiedDropSlots(gs, pi, engine).some(sl => sl.heroIdx === heroIdx && (sl.owner ?? pi) === pi),
 

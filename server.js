@@ -68,7 +68,7 @@ const { spyZugriff } = require('./cards/effects/_spy-shared');   // Spy in the E
 // ★ v1186: „This Hero gains the effects of X" — dieselbe Aufloesung wie
 // in der Engine, ohne Engine-Referenz (siehe _gained-effects-shared).
 const { heroScriptOf, eigenesHeldenSkript } = require('./cards/effects/_gained-effects-shared');   // v1286
-const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType } = require('./cards/effects/_hooks');
+const { BUFF_EFFECTS, heroCanBeEquipped, hasSpellSchool, baseCardName, hasCardType, frostStumm } = require('./cards/effects/_hooks');
 const { biomancyTokenCounters } = require('./cards/effects/_biomancy-shared');
 const { potionCreatureCounters } = require('./cards/effects/_potion-creature-shared');
 const { containsProfanity, MESSAGE_MAX_LEN } = require('./public/profanity.js');
@@ -7806,7 +7806,7 @@ function sendGameState(room, playerIdx, extra) {
       for (let hi = 0; hi < (ps2?.heroes || []).length; hi++) {
         const hero = ps2.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
+        if (frostStumm(room.engine, hero) || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) continue;
         if (room.engine._isHeroPiggyfied(playerIdx, hi)) continue;   // Piggyfied Hero: keine Aktionen, Effekt negiert
         if (room.engine._isHeroMummified(playerIdx, hi)) continue;   // Mummy Token: Bakhms Effekt ist ersetzt
         const heroScript = heroScriptOf(hero);
@@ -10466,6 +10466,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Zauber nicht zur Freiaktion machen.
     delete gs._spellFreeAction;
     const inst = room.engine._trackCard(cardName, pi, 'hand', heroIdxPub, -1);
+    inst._spielInstanz = true;   // steht NEBEN der Handinstanz dieser Karte und zählt nicht als Handkarte (`istSpielInstanz`)
     if (charmedOwner != null) inst.heroOwner = charmedOwner;
     // W63c: gestohlene Handkarte — die Spell-Instanz traegt den BESITZER (Area/Attachment bleiben Eigentum des Besitzers, Ablage dort).
     if (!fromCreation && Number.isInteger(handIndex)) { const _hk = room.engine._handCardPileOwner(pi, cardName, handIndex); if (_hk !== pi) inst.originalOwner = _hk; }
@@ -11659,6 +11660,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       return true;
     }
 
+    const _umgelenkt = inst._darkDealVon ?? null;   // Dark Deal: für diese Auflösung ist es SEIN Effekt
     const ctx = room.engine._createContext(inst, _modus != null ? { modus: _modus } : {});
     // Mark this Creature as the ambient prompt source so any confirm /
     // optionPicker its activated effect opens via promptGeneric shows its
@@ -11672,7 +11674,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     // erst danach, wenn der Marker schon wieder weg ist (Als Befund 5.8.).
     const prevSrc = room.engine._currentEffectSource;
     room.engine._currentEffectSource = {
-      cardName: inst.name, owner: pi, cardType: room.engine.aktivEffektTyp(inst),
+      cardName: inst.name, owner: _umgelenkt ?? pi, cardType: room.engine.aktivEffektTyp(inst),
     };
     // v740: HOOK-FESTER Marker fuer „welcher AKTIVE Kreatureffekt laeuft
     // gerade?". `_currentEffectSource` taugt dafuer nicht — `runHooks`
@@ -11682,7 +11684,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     // Aufloesung selbst an.
     const prevAktiv = room.engine._activeCreatureEffect;
     room.engine._activeCreatureEffect = {
-      instId: inst.id, cardName: inst.name, owner: pi,
+      instId: inst.id, cardName: inst.name, owner: _umgelenkt ?? pi,
     };
     // v347: Karten-Auftritt links — generelle Regel fuer JEDEN aktiven
     // Effekt (siehe engine.announceActiveEffect).
@@ -11802,7 +11804,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       // even though `resolved` came back false — the activator did
       // commit, opp's Gerrymander declined for them. Stamp HOPT so
       // the activation can't be retried this turn.
-      const _negZiele = room.engine.negiertSeit(_negStand);
+      const _negZiele = room.engine.negiertSeit(_negStand) || (_umgelenkt != null ? [] : null);   // umgelenkt: auch ein Abbruch des Dark-Deal-Spielers verbraucht die Aktivierung
       if (room.engine._lastPromptGerryDeclined) {
         room.engine._lastPromptGerryDeclined = false;
         if (!gs.hoptUsed) gs.hoptUsed = {};
@@ -11826,6 +11828,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   } catch (err) {
     console.error('[Engine] doActivateCreatureEffect error:', err.message, '\n' + String(err.stack || '').split('\n').slice(1, 4).join('\n'));
   } finally {
+    room.engine.beendeDarkDeal(inst);   // auch nach einem Fehler (sonst längst beendet)
     if (_laufPs) delete _laufPs._hauptaktionLaeuft;
     room.engine.aktionEndet(_rahmen);
     // Die Auflösung ist zu Ende (nur oberste Ebene): Schutzfenster und Immunitäten gelten je Aktivierung — der zweite gleichnamige Kreatureffekt im Zug fragt neu (Cool Rescuer Monia, Accidental Dodge …).
@@ -11865,12 +11868,8 @@ async function doTriggerTreacherousCrystal(room, pi) {   // W71b: async — das 
   const oi = opponentOfGs(gs, pi);
   const oppPs = gs.players[oi];
   if (!oppPs) return false;
-  if (!(oppPs.hand || []).includes('Treacherous Crystal')) return false;
-
-  // BGG suppression aura on opp's side — same gate the engine's
-  // `isTreacherousLent` honors.
-  const { selfRevealEffectsSuppressed } = require('./cards/effects/_crystals-shared');
-  if (selfRevealEffectsSuppressed(room.engine, oi)) return false;
+  // Kristall auf der Hand, Big Gwen Guard, Boris: dieselbe Frage wie das Leuchten beim Klickenden.
+  if (!room.engine.isTreacherousLent(pi, oi)) return false;
 
   // Per-side non-damage shield (The Great Wall of Deri etc.) on the
   // crystal-holder's side. Treacherous Crystal's steal is a non-
@@ -11983,7 +11982,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   // the activator has Chilly Dog (Mischief Militia) in play — its
   // aura lifts the Frozen-only silence on own-side Heroes' Abilities.
   if (hero.statuses?.stunned || room.engine.netzSperrtAbilities(hero)) return false;
-  if (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)) return false;
+  if (hero.statuses?.frozen && !(borrowedFromOwner != null ? room.engine.frostWirkungslos(hero) : room.engine._isChillyDogActiveFor(pi))) return false;   // geliehen (Lizbeth): die Ability gehört dem Gegner, sein Chilly Dog zählt
   if (charmedOwner != null && hero.charmedBy !== pi && hero.controlledBy !== pi) return false;
   if (charmedOwner == null && borrowedFromOwner == null && room.engine.heroSideOf(pi, hero) !== pi) {   // vom Gegner übernommener eigener Hero
     if (hero.controlledBy !== pi) return false;
@@ -14549,7 +14548,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   // Bakhm Support-Zone placement: Surprise Creatures can go into Bakhm's own
   // Support Zones instead of the Surprise Zone.
   if (bakhmSlot != null && bakhmSlot >= 0) {
-    if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return false;
+    if (frostStumm(room.engine, hero) || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated || hero.statuses?.bound) return false;
     if (room.engine._isHeroPiggyfied(pi, heroIdx)) return false;   // Piggyfied Hero
     if (room.engine._isHeroMummified(pi, heroIdx)) return false;   // Mummy Token: Bakhms Effekt ist ersetzt
     const heroScript = heroScriptOf(hero);
@@ -25968,4 +25967,4 @@ initDatabase().then(async () => {
 });
 
 // Für die Headless-Simulation des Skill-Test-Modus (skilltest/sim-bridge.js; PP_ST_SIM=1).
-module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };
+module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };

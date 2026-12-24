@@ -186,12 +186,12 @@ module.exports = {
         if (existing) engine._untrackCard(existing.id);
         const inst = await engine.handZugangFenster(ps, cardName, { source: CARD_NAME, originalOwner: herkunft });
         if (!inst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
-        const newHandIdx = ps.hand.length - 1;
+        const newHandIdx = Math.max(0, engine.handPlatzVon(pi, cardName, inst));   // nicht das Handende: Albrecht kann beim Zugang schon gezogen haben
         inst.originalOwner = herkunft;
         engine._broadcastEvent('play_pile_transfer', {
           fromOwner: oi, toOwner: pi, cardName,
           from: 'hand', to: 'hand',
-          toHandIdx: newHandIdx, finalHandSize: newHandIdx + 1,
+          toHandIdx: newHandIdx, finalHandSize: ps.hand.length,
         });
         genommen.push(cardName);
         engine.log('letter_take', { player: ps.username, card: cardName });

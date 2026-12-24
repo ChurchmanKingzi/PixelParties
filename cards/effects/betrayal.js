@@ -60,6 +60,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
+const { uebernahmeZonenAmHeld } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Betrayal';
 const SCHOOL = 'Magic Arts';
@@ -90,11 +91,7 @@ function freieZonen(engine, hs, heroIdx, pi = null, inst = null) {
   const gs = engine.gs;
   let zonen;
   if (inst) {
-    zonen = engine.beschwoerZonenFuer(pi, inst.name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true })
-      .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
-    if (engine.uebernahmeUnzulaessig(inst, pi, hs, heroIdx)) zonen = [];
-    if (engine.mehrzonenPlatzFehlt(inst, pi, hs, heroIdx)) zonen = [];   // Mehrzonen-Kreatur (Land Sharks, Turtle): der Nutzer-Held braucht genug freie Zonen für ALLE ihre Zonen
-    return zonen;
+    return uebernahmeZonenAmHeld(engine, pi, inst, hs, heroIdx);
   }
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   zonen = [];
@@ -118,15 +115,13 @@ function istZiel(engine, pi, inst, maxLv, mitSchutz, ziel = null) {
   if (!hasNumericCreatureLevel(cd)) return false;                       // Artifact-Kreaturen haben kein Level
   if (engine.effectiveCardLevel(cd, ktrl, { heroIdx: inst.heroIdx, inst }) > maxLv) return false;
   // Kontrolle nicht wechselbar: Cardinal Beasts, „Control of this Creature cannot change", control_immune, „You can only control 1 …" des Wirkers
-  if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst) || engine.isCreatureImmune(inst, 'control_immune')) return false;
+  if (engine.isOmniImmune(inst, { name: CARD_NAME, owner: pi }, { sourceOwner: pi }) || engine.controlIsLocked(inst) || engine.isCreatureImmune(inst, 'control_immune')) return false;
   if (engine.uebernahmeUnzulaessig(inst, pi) === 'only_control_1') return false;
-  // Mehrzonen-Kreatur (Land Sharks, Turtle): braucht am Nutzer-Helden `ziel` (Seite `hs`, `heroIdx`) genug freie Zonen für ALLE ihre Zonen — sonst nicht wählbar.
-  if (ziel && engine.mehrzonenPlatzFehlt(inst, pi, ziel.hs, ziel.heroIdx)) return false;
+  // Am Nutzer-Helden `ziel` (Seite `hs`, `heroIdx`) muss Platz für DIESE Kreatur sein (alle Zonen einer Mehrzonen-Kreatur, „1 Gigantisaur je Hero") — sonst nicht wählbar.
+  if (ziel && uebernahmeZonenAmHeld(engine, pi, inst, ziel.hs, ziel.heroIdx).length === 0) return false;
   if (mitSchutz) {
-    if (inst.counters?.untargetable_all || engine.isCreatureImmune(inst, 'targeting_immune')) return false;
+    if (engine.kreaturWahlGesperrt(inst, pi) || engine.isCreatureImmune(inst, 'targeting_immune')) return false;
     if (typeof engine._isSideNondamageShielded === 'function' && engine._isSideNondamageShielded(ktrl)) return false;
-    if (inst.counters?.untargetable_by_opponent && inst.counters.untargetable_by_opponent_pi === pi) return false;   // Golden Wings & Co.
-    if (typeof engine._boardGuardsCreatureChoice === 'function' && engine._boardGuardsCreatureChoice(inst, pi)) return false;   // Board of Kings
     // (Erste-Runden-Immunität des Gegners: Spielgestalter-Entscheidung 16.11.2026 — Kreatur waehlbar, die Uebernahme verpufft in `actionTransferCreature`.)
   }
   return true;

@@ -91,7 +91,7 @@ module.exports = {
     // Statusticks zählen nicht.
     if (info.owner == null || info.owner < 0) return false;
     if ((info.controller ?? info.owner) === ownerIdx) return false;   // 29.9.: Spieler, nicht Seite
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

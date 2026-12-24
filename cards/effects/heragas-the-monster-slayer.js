@@ -166,6 +166,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const hi = ctx.cardHeroIdx;
       const quelle = ctx.source;
+      if (require('./_hooks').opferTod(ctx)) return;   // Opfer sind nicht „besiegt"
       // Styx 28.9.: Quelle = dieser Held (Brettseite `heroOwner` + Index).
       if (!quelle || (quelle.heroOwner ?? quelle.owner) !== (ctx.cardHeroOwner ?? pi) || quelle.heroIdx !== hi) return;
       // „this Hero defeats": ein Kreatureneffekt aus seiner Spalte (Quelle mit dem `heroIdx` der Spalte: Haressassin, Mr. Jiggles …) ist nicht der Held.

@@ -89,7 +89,7 @@ function lizbethActiveBorrower(ctx, { ohneStatus, auchTot } = {}) {
   const hero = ctx.attachedHero;
   if (!hero?.name || (hero.hp <= 0 && !auchTot)) return false;
   const s = hero.statuses || {};
-  if (['frozen', 'stunned', 'negated', 'bound'].some(k => s[k] && k !== ohneStatus)) return false;
+  if (['frozen', 'stunned', 'negated', 'bound'].some(k => s[k] && k !== ohneStatus && !(k === 'frozen' && !frostStumm(engine, hero)))) return false;
   if ((engine.gs.activePlayer ?? -1) !== ctx.cardOwner) return false;
   return true;
 }
@@ -143,7 +143,7 @@ function recomputeFighting(ctx) {
 
   const isMyTurn = (engine.gs.activePlayer ?? -1) === pi;
   const canAct = hero.hp > 0
-    && !hero.statuses?.frozen
+    && !frostStumm(engine, hero)
     && !hero.statuses?.stunned
     && !hero.statuses?.negated
     && !hero.statuses?.bound;
@@ -536,6 +536,10 @@ module.exports = {
     },
 
     onCardEnterZone: (ctx) => {
+      if (ctx.toZone === 'support' && loadCardEffect(ctx.enteringCard?.name)?.liftsFrozenSilenceForOwnSide) {   // Chilly Dog kommt: gefrorene Heroes wirken wieder
+        recomputeFighting(ctx);
+        setupBorrowedFriendship(ctx);
+      }
       // Fighting recompute when any Fighting joins any ability zone.
       if (ctx.toZone === 'ability' && ctx.enteringCard?.name === 'Fighting') {
         recomputeFighting(ctx);

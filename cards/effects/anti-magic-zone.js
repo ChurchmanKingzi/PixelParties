@@ -14,12 +14,12 @@
 //   • is cleansable per-target via standard
 //     status healing (Juice, Beer, Cure, etc.).
 //
-//  Creatures summoned during the window
-//  auto-receive the status — this script's
-//  discard-zone `onCardEnterZone` listener
-//  watches for support-zone Creature arrivals
-//  and applies the status with the original
-//  cast's expiry.
+//  Everything entering play during the window
+//  auto-receives the status: the window lives in
+//  the game state (`gs._amzFenster`), the engine
+//  applies it to new Heroes and to new Creatures
+//  BEFORE their on-summon effects run
+//  (`amzFensterAufKreaturAnwenden`).
 //
 //  Duration wiring:
 //   • expiresAtTurn = gs.turn + 2  (caster's
@@ -46,8 +46,6 @@ const STATUS_NAME = 'magic_silenced';
 // telegraphing that the Spell can't touch them). The engine's
 // status-apply gate is what makes the rule actually enforced, even
 // for Heroes that wouldn't have been skipped here.
-
-const { windowActive } = require('./_zug-fristen');
 
 /** Apply the status to one Hero with the given expiry. Idempotent —
  *  later calls with the same target overwrite (refreshes expiry). */
@@ -92,6 +90,9 @@ async function applyToCreature(engine, inst, expiresAtTurn, expiresForPlayer, qu
 }
 
 module.exports = {
+  /** Für das Fenster im Spielstand (Engine, `amzFensterAufKreaturAnwenden`). */
+  creatureTreffen: (engine, inst, f) => applyToCreature(engine, inst, f.expiresAtTurn, f.expiresForPlayer, f.sourceOwner),
+
   // ★★ v1186 (Als Regel 18.9.): AoE OHNE SCHADEN. Die
   // Autoerkennung des Loaders haengt an der Schadensklammer —
   // diese Karte teilt keinen Schaden aus (negiert die Effekte ALLER Kreaturen, sperrt alle Spells), waere
@@ -106,12 +107,10 @@ module.exports = {
     impact: { type: 'dark_swarm' }, impactMs: 260,
   },
 
-  activeIn: ['hand', 'discard'],
+  activeIn: ['hand'],
 
   hooks: {
     onPlay: async (ctx) => {
-      // Only on the actual cast — the discard-zone listener uses
-      // onCardEnterZone, not onPlay.
       if (ctx.cardZone !== 'hand') return;
       if (ctx.playedCard?.id !== ctx.card.id) return;
 
@@ -126,6 +125,7 @@ module.exports = {
       const expiresAtTurn = (gs.turn || 0) + (gs.activePlayer === pi ? 2 : 3);   // im Zug des Gegners gewirkt (Magic Mirror): „your opponent's NEXT turn" ist erst der übernächste Zug
       const expiresForPlayer = pi;
 
+      let verschont = null;   // Redirecting Aura: Heroes, die der Spell nicht mehr trifft
       // ★ W15a (Al, R01-10 + Q156: „Jeder Treffer zählt, auch reines Status-Zufügen"): Fläche ohne Schaden öffnet wie ein Flächenschlag die „hit by"-Surprises
       // und die Hand-Reaktionen (Divine Gift of Rain, Barrier of Faith, Anti Magic Shield …) über ALLE Ziele des Bretts, bevor etwas wirkt.
       {
@@ -141,6 +141,7 @@ module.exports = {
         }
         const sr = await engine.statusHitSurpriseWindow(ctx.card, ziele.filter(z => z.type === 'hero'), 'decay_spell', { ziele });
         if (sr?.effectNegated) return;
+        verschont = sr?.verschont;
       }
 
       // Board-wide dark-magic swarm — hits every alive Hero AND
@@ -155,7 +156,7 @@ module.exports = {
         const ps = gs.players[p];
         for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
-          if (!hero?.name || hero.hp <= 0) continue;
+          if (!hero?.name || hero.hp <= 0 || verschont?.has(`${p}:${hi}`)) continue;
           // Anti-Magic-protected Heroes: skip the dark_swarm and play
           // the blue shield bubble instead (canonical "Anti Magic just
           // negated something" visual, shared with the per-target
@@ -186,6 +187,10 @@ module.exports = {
       }
       await engine._delay(500);
 
+      // W18b: das Fenster steht im Spielstand und VOR dem ersten Treffer — auch was mitten in dieser Auflösung ins Spiel kommt (Cactus Creature als Antwort), ist betroffen.
+      if (!Array.isArray(gs._amzFenster)) gs._amzFenster = [];
+      gs._amzFenster.push({ expiresAtTurn, expiresForPlayer, sourceOwner: pi });
+
       // Apply to every alive Hero, both sides. The engine's
       // `addHeroStatus` is responsible for honouring:
       //   • Karian's `magic_silence_immune` (per-status immuneKey),
@@ -199,7 +204,7 @@ module.exports = {
         const ps = gs.players[p];
         for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
-          if (engine._isHeroSpellProtected(hero, CARD_NAME)) continue;
+          if (engine._isHeroSpellProtected(hero, CARD_NAME) || verschont?.has(`${p}:${hi}`)) continue;
           await applyToHero(engine, p, hi, expiresAtTurn, expiresForPlayer, pi);
         }
       }
@@ -217,51 +222,11 @@ module.exports = {
       }
       });
 
-      // Stamp the cast's expiry on this card instance — the
-      // discard-zone listener below reads it from each AMZ in
-      // discard to decide whether the auto-apply window is still
-      // open for newly-summoned Creatures. Multiple AMZ casts
-      // coexist in discard; each applies independently with its
-      // own expiry.
-      ctx.card.counters = ctx.card.counters || {};
-      ctx.card.counters._amzExpiresAtTurn   = expiresAtTurn;
-      ctx.card.counters._amzExpiresForPlayer = expiresForPlayer;
-      // W16g (S01-07): ohne diese Marke entsorgte der Spielweg die Instanz nach der Aufloesung (`_untrackCard`) und mit ihr den
-      // Stempel — der Ablage-Haken unten (`onCardEnterZone`) fand nie eine Instanz und spaeter beschworene Kreaturen blieben
-      // ungestillt. Muster Weapon Unleashing / Mission of the Light Brigade.
-      gs._spellKeepInstance = true;
-      // W18b (Al 19.10.: „Wiederbelebte (oder via Teleport Powder zurückkehrende) Heroes bekommen automatisch den Status"): das Fenster steht
-      // im Spielstand; die Engine (`amzFensterAufHeldAnwenden`) belegt jeden Helden, der bis zum Ablauf neu ins Spiel kommt.
-      if (!Array.isArray(gs._amzFenster)) gs._amzFenster = [];
-      gs._amzFenster.push({ expiresAtTurn, expiresForPlayer, sourceOwner: pi });
-
       engine.log('anti_magic_zone_cast', {
         player: gs.players[pi]?.username,
         expiresAtTurn, expiresForPlayer,
       });
       engine.sync();
-    },
-
-    // While in discard, watch for new Creatures landing on the board
-    // and auto-apply the status — but only while THIS instance's
-    // window is still open. Multiple AMZ casts each get their own
-    // listener; addHeroStatus / applyCreatureStatus are idempotent
-    // so duplicate applications on the same target are harmless.
-    onCardEnterZone: async (ctx) => {
-      if (ctx.cardZone !== 'discard') return;
-      const entering = ctx.enteringCard;
-      if (!entering) return;
-      if (ctx.toZone !== 'support' || ctx._isMove) return;   // Umsetzen ist kein neues Ins-Spiel-Kommen: eine geheilte Creature bleibt geheilt
-      const engine = ctx._engine;
-      const cd = engine.getEffectiveCardData(entering) || engine._getCardDB()[entering.name];   // wirksame Daten (Als Sweep 9.10.)
-      if (!cd || !hasCardType(cd, 'Creature')) return;
-      if (entering.faceDown) return; // Bakhm face-down placement — not yet active
-
-      const expiresAtTurn = ctx.card.counters?._amzExpiresAtTurn;
-      const expiresForPlayer = ctx.card.counters?._amzExpiresForPlayer;
-      if (!windowActive(engine.gs, expiresAtTurn, expiresForPlayer)) return;
-
-      await applyToCreature(engine, entering, expiresAtTurn, expiresForPlayer, ctx.cardOwner);
     },
   },
 };

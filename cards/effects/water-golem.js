@@ -40,7 +40,6 @@
 //  Zustandswechsel mitbekommt, trägt sie `bypassStatusFilter` und fragt die Stilllegung selbst.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Water Golem';
 
@@ -240,7 +239,7 @@ module.exports = {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         if ((inst.controller ?? inst.owner) !== oppIdx) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         ziele.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
           owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,

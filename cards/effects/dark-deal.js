@@ -12,10 +12,12 @@
 //    hat (`requiresTarget` ODER Zielwahl-Aufruf im Quelltext — nicht alle Skripte tragen das Kennzeichen), und nur, solange sie aktiv ist
 //    (nicht Frozen/Stunned/Negated …).
 //  • „You choose the target … treated as controlled by you": fuer die Dauer dieser einen Aktivierung gilt die
-//    Creature als von DIR kontrolliert — `inst.stolenBy = ich` (dieselbe Marke wie beim vorueber-
-//    gehenden Diebstahl der Deepsea Succubus: `effektiveSeiten` macht Kontext, Zielwahl und „du/Gegner" des
-//    Effekts zu den meinen). Das Ende setzt der Server nach dem Effekt zurueck (`engine.beendeDarkDeal`),
-//    auch bei Negierung/Fehler; ein vorher gesetztes `stolenBy` wird wiederhergestellt.
+//    Creature als von DIR kontrolliert (`engine.beginneDarkDeal`: dieselben Felder wie beim vorueber-
+//    gehenden Diebstahl der Deepsea Succubus — Kontext, Zielwahl und „du/Gegner" des
+//    Effekts sind die meinen). Das Ende setzt der Server nach dem Effekt zurueck (`engine.beendeDarkDeal`),
+//    auch bei Negierung/Fehler; der Stand davor wird wiederhergestellt.
+//  • KOSTEN („discard/sacrifice/delete … to …") zahlt, wer aktiviert hat: ich lenke nur den bezahlten Effekt um
+//    (`engine.alsAktivierungsZahler` in den Skripten). Die Aktivierung ist in jedem Fall verbraucht.
 //  • Der Zauber wird NICHT proaktiv gespielt (`spellPlayCondition` false).
 //  • Bild/Klang: `dark_deal` — schwarzer Nebel und Goldmuenzen um die Creature.
 // ═══════════════════════════════════════════
@@ -51,6 +53,12 @@ function waehltZiel(name, script) {
   return ja;
 }
 
+/** „Treated as being controlled by you" ist eine Wirkung AUF die Creature: „unaffected by all / your opponent's cards and effects" (Cardinal Beasts, Golden Wings …) hält sie ab (Spielgestalter 24.12.2026). */
+function unbetroffen(engine, inst, pi) {
+  const quelle = { name: CARD_NAME, owner: pi, controller: pi };
+  return engine.isOmniImmune(inst, quelle) || engine.isOppEffectImmuneFrom(inst, quelle);
+}
+
 module.exports = {
   spellVisual: { impact: { type: 'dark_deal' }, impactMs: 260 },
 
@@ -74,13 +82,13 @@ module.exports = {
     const script = loadCardEffect(inst.name);
     if (!script?.onCreatureEffect || !waehltZiel(inst.name, script)) return false;   // „chooses a target"
     if (engine.isCreatureEffectSuppressed(inst)) return false;
-    return true;
+    return !unbetroffen(engine, inst, pi);
   },
 
   resolve: async (engine, pi, selectedIds, validTargets, chain, chainIdx) => {
     const gs = engine.gs;
     const inst = gs._creatureEffectActivationContext?.activatingInst;
-    if (!inst || inst.zone !== 'support') {
+    if (!inst || inst.zone !== 'support' || unbetroffen(engine, inst, pi)) {
       engine.log('reaction_fizzle', { card: CARD_NAME, reason: 'creature gone' });
       return false;
     }
@@ -89,13 +97,8 @@ module.exports = {
     });
     await engine._delay(1100);
     // Ab jetzt gehoert die Aktivierung mir: Zielwahl, „du" und „Gegner" des Effekts sind meine Seite.
-    // W24a (N1-03): zweite Kopie in derselben Kette — das "Vorher" der ersten Aufloesung gilt, nicht das von ihr schon gesetzte `stolenBy`.
-    if (inst._darkDealVon == null) inst._darkDealVorher = inst.stolenBy ?? null;
-    engine._brettseiteFestschreiben(inst);
-    inst._darkDealVon = pi;
-    inst.stolenBy = pi;
     engine.log('dark_deal', { player: gs.players[pi]?.username, creature: inst.name });
-    engine.sync();
+    engine.beginneDarkDeal(inst, pi);
     return true;
   },
 };

@@ -85,7 +85,7 @@ module.exports = {
    * Trigger: der GEGNER hat eine Karte in eine Area- oder Support-Zone
    * gelegt, sie liegt noch da, und der Treibstoff ist bezahlbar.
    */
-  surprisePlacementTrigger(gs, ownerIdx, heroIdx, info) {
+  surprisePlacementTrigger(gs, ownerIdx, heroIdx, info, engine) {
     if (!info) return false;
     if (info.placerIdx == null || info.placerIdx === ownerIdx) return false;
     const inst = info.cardInstance;
@@ -94,7 +94,7 @@ module.exports = {
     // ein früheres Fenster (Afflicted Pests, ein Summon-Surprise) kann
     // sie schon abgeräumt haben.
     if (inst.zone !== 'support' && inst.zone !== 'area') return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

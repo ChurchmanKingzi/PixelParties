@@ -116,7 +116,8 @@ function ausgeruesteteArtefakte(engine, pi) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if (!helden.has(`${engine.physicalSide(inst)}:${inst.heroIdx}`)) continue;
     const cd = db[inst.name];
-    if (cd && hasCardType(cd, 'Artifact') && !hasCardType(cd, 'Creature')) n++;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
+    if ((cd && hasCardType(cd, 'Artifact') && !hasCardType(cd, 'Creature')) || engine.istEquipArtifact(inst)) n++;   // auch ein als Artifact angelegter Hero
   }
   return n;
 }

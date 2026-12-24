@@ -40,7 +40,7 @@
 //    diese Luecke.
 // ═══════════════════════════════════════════
 
-const { hasCardType, isCreatureSource } = require('./_hooks');
+const { hasCardType, isCreatureSource, opferTod } = require('./_hooks');
 
 const CARD_NAME = 'Jack, the Crooked Killer';
 const FOG_MS = 2200;          // Laufzeit der Nebel-Animation (Client, app-fx-84)
@@ -49,7 +49,7 @@ const FOG_WARTEN_MS = 1300;   // so lange wartet die Engine (Nebel ist dicht); Z
 /** Ist die Todesquelle DIESER Held? (Vertrag wie Tryse, s. dort) */
 function istDieserHeld(ctx) {
   const src = ctx.source;
-  if (!src) return false;
+  if (!src || opferTod(ctx)) return false;   // Opfer sind nicht „besiegt"
   const srcOwner = src.heroOwner ?? src.controller ?? src.owner ?? -1;
   if (srcOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return false;
   if ((src.heroIdx ?? -1) !== ctx.cardHeroIdx) return false;

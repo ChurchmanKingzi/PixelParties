@@ -158,11 +158,11 @@ function zulaessigeZiele(engine, pi) {
       // ★ Darion: ein Platz kann MEHRERE Equips halten (ein Name je Karte) — jede Karte des Platzes ist ein eigenes Ziel (frueher zaehlte nur `zonen[si][0]`).
       for (const name of new Set(zonen[si] || [])) {
         const cd = cardDB[name];
-        if (!cd || !hasCardType(cd, 'Artifact') || cd.subtype !== 'Equipment') continue;
+        if (!cd) continue;
         for (const inst of engine.cardInstances.filter(c =>
           c.zone === 'support' && c.name === name
           && c.heroIdx === hi && c.zoneSlot === si
-          && !c.faceDown && engine.physicalSide(c) === seite)) {
+          && !c.faceDown && engine.physicalSide(c) === seite && engine.istEquipArtifact(c) && !engine.countsAsAbilityInZone(c.name, c))) {   // auch ein als Artifact angelegter Hero (Kosten 0); Cloak of Edge ist dort eine Ability
           const kandidaten = aufwertungenImDeck(engine, pi, seite, hi, kosten(engine.getEffectiveCardData(inst) || cd));   // Race Boat Captain: 4 statt 12
           if (kandidaten.length === 0) continue;     // ★ Als Vorgabe
           out.push({ seite, heroIdx: hi, slotIdx: si, cardName: name, inst, hero, kandidaten });

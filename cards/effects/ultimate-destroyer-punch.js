@@ -21,7 +21,7 @@
 //  auf den Helden GEWORFEN (`play_card_throw`, Modus `throw`: die Karte fliegt in Pixelschritten im Bogen zum Helden, kein Drehen; ihre Zone ist währenddessen leer) und schlägt dort ein (`udp_land`). Klang in ZONE_ANIM_SFX.
 // ═══════════════════════════════════════════
 
-const { hasCardType, selbstsenkungZaehlt } = require('./_hooks');
+const { selbstsenkungZaehlt } = require('./_hooks');
 const { zielEintraegeAlle, istUeberlagerung, kreaturBesiegt } = require('./_hero-creature-shared');   // Hulijing: „treated as a Creature"
 
 const CARD_NAME = 'Ultimate Destroyer Punch';
@@ -38,7 +38,7 @@ function kreaturenDesGegners(engine, pi) {
     if ((inst.controller ?? inst.owner) === pi) continue;
     if (engine.playerCount() > 2 && (inst.controller ?? inst.owner) !== engine.opponentOf(pi)) continue;
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
     const seite = engine.physicalSide(inst);
     out.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
   }
@@ -73,7 +73,7 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
-    return !eng || kreaturenDesGegners(eng, pi).length > 0;
+    return !eng || kreaturenDesGegners(eng, pi).some(t => eng.kreaturWaehlbarMit(t.cardInstance, pi, CARD_NAME));   // Thicket & Co.: nicht wählbar
   },
 
   /** CPU: die Creature mit den meisten Max-HP (bis 300) — das größte Loch und der größte Schaden. */

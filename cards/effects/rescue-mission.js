@@ -32,6 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { uebernahmeZonen } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Rescue Mission';
 const ANIM_MS = 1000;       // Dauer der Ketten-Animation (`rescue_chains`)
@@ -75,22 +76,8 @@ function hatZiele(engine, pi) {
   return rettbareHelden(engine, pi).length > 0 || rettbareKreaturen(engine, pi).length > 0;
 }
 
-/** Freie Zonen für die Kreatur: alle Helden, die `pi` kontrolliert (auch geliehene, Insel-Zonen) — wie Secret Spell Book. */
-function zonenFuerKreatur(engine, pi, inst) {
-  const gs = engine.gs;
-  const out = [];
-  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    const slots = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
-    const anzahl = Math.max(3, slots.length);
-    if (engine.isSupportZoneLocked(physOwner, heroIdx, { cardName: inst.name, via: 'move' })) continue;
-    for (let si = 0; si < anzahl; si++) {
-      if (engine.supportSlotBelegt(physOwner, heroIdx, si)) continue;
-      out.push({ owner: physOwner, heroIdx, slotIdx: si, label: `${hero.hp <= 0 ? hero.name + ' (KO)' : hero.name} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}` });
-    }
-  }
-  return require('./_alice-shared').mitGeteilten(engine, pi, inst.name, out, { nachKontrolle: true, livingHeroesOnly: false, nurBasis: true },
-    z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { cardName: inst.name, via: 'move' }));
-}
+/** Zonen für die Kreatur nach Kontrolle (auch besiegter und übernommener Heroes, geteilte unter Alice), ohne die, in die sie nicht darf (1 Gigantisaur je Hero, Platz für Mehrzonen-Kreaturen, Charme): `uebernahmeZonen`. */
+const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst, { nurHelden: true });
 
 /** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
 function kontrolleInPlace(engine, pi, inst) {

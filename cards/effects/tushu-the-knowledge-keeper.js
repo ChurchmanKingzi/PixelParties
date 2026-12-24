@@ -285,7 +285,7 @@ module.exports = {
       const slot = freierPlatz(engine, feld, heroIdx);
       if (slot < 0) return;
 
-      const _gespielt = engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];
+      const _gespielt = engine.aufloesendeInstanz(pi, spellName) || engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];   // DIESE Kopie, nicht eine gleichnamige (gestohlene) daneben
       const besitzer = Number.isInteger(ticket.kartenBesitzer) ? ticket.kartenBesitzer : _gespielt?.originalOwner;
       const placed = legeScrollToken(engine, pi, feld, heroIdx, slot, spellName, besitzer);
       if (!placed) return;

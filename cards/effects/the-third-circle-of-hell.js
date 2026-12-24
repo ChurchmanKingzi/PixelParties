@@ -145,8 +145,8 @@ module.exports = {
         // Nicht gespielt → gehoert zu „the remaining cards": aus der Hand zurueck in den Rest.
         const hi = ps.hand.lastIndexOf(wahl);
         if (hi >= 0) {
-          const inst = [...engine.cardInstances].reverse().find(c => c.name === wahl && c.zone === 'hand' && c.owner === pi);
           engine.takeFromPileSync(pi, 'hand', hi, { source: CARD_NAME });
+          const inst = engine.entnommeneHandinstanz(pi, wahl);
           if (inst) engine._untrackCard(inst.id);
         }
         gezeigt.push(wahl);

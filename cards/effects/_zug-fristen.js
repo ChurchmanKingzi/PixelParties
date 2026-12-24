@@ -87,7 +87,7 @@ function fristenNachSkip(engine, S, Ts) {
     // Perilous Journey: „During your next turn, you may Ascend …" — Fenster = GENAU dieser Zug.
     for (const g of Object.values(ps._handAscensionGrants || {})) wert(g, 'turn');
   }
-  for (const f of (gs._amzFenster || [])) stempel(f);   // Anti Magic Zone: Fenster neu beschworener Helden (gleiche Frist wie der Status)
+  for (const f of (gs._amzFenster || [])) stempel(f);   // Anti Magic Zone: Null Zone & Co.: Fenster für alles, was neu ins Spiel kommt (gleiche Frist wie der Status)
 
   /** Spott einer Kreatur/eines Helden: `forcesTargeting_untilTurn` = letzter Zug, in dem er gilt (Hardy Slime: bis zum BEGINN des nächsten eigenen Zuges). */
   function forcesTargeting(obj) {
@@ -106,12 +106,6 @@ function fristenNachSkip(engine, S, Ts) {
     }
     // Geliehene Identitäten (Throne Robber, Open Invitation, ???, the Shapeshifter, Future Tech): `_identityExpiresTurn` = Zug, an dessen ENDE sie enden.
     wert(c, '_identityExpiresTurn');
-    // Anti Magic Zone: Fenster an der Ablage-Instanz (Kreaturen, die später auf das Brett kommen).
-    if (typeof c._amzExpiresAtTurn === 'number' && typeof c._amzExpiresForPlayer === 'number') {
-      const s = { expiresAtTurn: c._amzExpiresAtTurn, expiresForPlayer: c._amzExpiresForPlayer };
-      stempel(s);
-      c._amzExpiresAtTurn = s.expiresAtTurn;
-    }
     // Resilient Monkee: „Any damage … until the start of your next turn is negated" — gilt, solange gs.turn < Stempel (= Beginn des Zuges `Stempel`).
     wert(c, '_monkeeShieldUntilTurn');
   }

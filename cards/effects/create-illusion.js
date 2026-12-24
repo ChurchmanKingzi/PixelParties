@@ -258,7 +258,7 @@ module.exports = {
         heroIdx:        destHeroIdx,
         slotIdx:        destSlot,
         oppTurnPending: true,
-        oppDrawCount:   level, // Create Illusion: opponent draws = creature's level
+        oppDrawCount:   level, // Zieh-Angebot des Gegners; gezogen wird das Level, das die Creature bei der Rückkehr hat
         turn:           gs.turn || 0,        // v1364: faellig am Ende des naechsten Gegnerzugs
         quelle:         CARD_NAME,
       });

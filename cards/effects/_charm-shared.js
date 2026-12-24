@@ -24,7 +24,7 @@
 //  Die RUECKNAHME am Zugende ist generisch (`charmedBy` wird dort
 //  gelöscht) — eine Karte muss dafür nichts tun.
 //  `fortsetzung` (nur The Master's Orders): dieselbe Übernahme setzt sich im
-//  selben Zug fort, nachdem eine Status-Immunität sie unterbrochen hat — ①–③
+//  selben Zug fort, nachdem eine Status-Immunität sie unterbrochen hat — ①–②
 //  entfallen, sie liefen beim Beginn schon (Resistance wird nicht ein zweites
 //  Mal verbraucht und nicht umgangen).
 //
@@ -57,7 +57,7 @@ async function temporaereKontrolle(engine, {
   marker = null,              // '_loveShot' | 'onlyFromController' | null
   supportZonesLocked = false, // nur, wenn der Kartentext sie nennt
   ohneMeldung = false,        // der Aufrufer meldet `onTakeControl` selbst (The Master's Orders)
-  fortsetzung = false,        // The Master's Orders: dieselbe Übernahme setzt sich im selben Zug fort (nach einer Status-Immunität) — ①–③ liefen beim Beginn schon, nicht erneut (Resistance nie ein zweites Mal)
+  fortsetzung = false,        // The Master's Orders: dieselbe Übernahme setzt sich im selben Zug fort (nach einer Status-Immunität) — ①–② liefen beim Beginn schon, nicht erneut (Resistance nie ein zweites Mal)
 }) {
   const gs = engine.gs;
   const ops = gs.players[ownerPi];
@@ -76,31 +76,20 @@ async function temporaereKontrolle(engine, {
     return { ok: false, grund: 'erstZug' };
   }
 
-  // ② Resistance & Co.
-  const effectCtx = {
-    playerIdx: ownerPi, heroIdx, hero,
-    effectType: 'charm', cancelled: false, _skipReactionCheck: true,
-  };
-  if (!fortsetzung) await engine.runHooks('beforeHeroEffect', effectCtx);
-  if (effectCtx.cancelled) {
+  // ② Dasselbe Tor wie jede Übernahme (Resistance, Effekt-Immunität, Anti Magic und Energy Aura gegen Spells wie Tree of Golden Apples / The Sixth Circle of Hell …)
+  if (!fortsetzung && await engine.heroNonDamageEffectBlocked(ownerPi, heroIdx, 'charm', { source: { name: sourceName, owner: controllerPi }, sourceOwner: controllerPi })) {
     engine.log('charm_blocked', { by: sourceName, target: hero.name });
     engine.sync();
     return { ok: false, grund: 'geblockt' };
   }
+  if (hero.hp <= 0 || zeitweiseUebernommen(hero)) return { ok: false, grund: 'kein Ziel' };   // im Fenster gefallen oder übernommen
 
-  // ③ Effekt-Immunitaet (Escape Device, Invisibility Cloak)
-  if (!fortsetzung && engine.hasEffectImmunity?.(ownerPi, heroIdx, null)) {
-    engine.log('effect_immunity', { hero: hero.name, status: 'charmed' });
-    engine.sync();
-    return { ok: false, grund: 'immun' };
-  }
-
-  // ④ Uebernehmen
+  // ③ Uebernehmen
   hero.charmedBy = controllerPi;
   hero.charmedFromOwner = ownerPi;
   hero.charmedHeroIdx = heroIdx;
   if (!hero.statuses) hero.statuses = {};
-  hero.statuses.charmed = { controller: controllerPi, appliedTurn: gs.turn };   // engine-direkt-ok: Kontroll-Zustand selbst (Tore ①–③ davor: Status-Fenster, Charme-Schutz, Effekt-Immunität)
+  hero.statuses.charmed = { controller: controllerPi, appliedTurn: gs.turn };   // engine-direkt-ok: Kontroll-Zustand selbst (Tore ①–② davor)
   engine._heldenStatusVerursacher(hero.statuses.charmed, { appliedBy: controllerPi });   // v1399
   if (marker) hero.statuses.charmed[marker] = true;
   // Als Vorgabe 29.9.: Charme („It and its Support Zones are unaffected")

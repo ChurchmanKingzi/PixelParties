@@ -170,7 +170,7 @@ module.exports = {
   /** Grau, solange keine gegnerische Creature einen aktiven Effekt hat, der eine andere Creature desselben Spielers wählen kann. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    return geeigneteKreaturen(engine, pi).length > 0;
+    return geeigneteKreaturen(engine, pi).some(k => !engine.isOmniImmune(k, { name: CARD_NAME, owner: pi }, { sourceOwner: pi }) && engine.kreaturWaehlbarMit(k, pi, CARD_NAME));   // „unaffected by all Spells", Thicket & Co.
   },
 
   hooks: {

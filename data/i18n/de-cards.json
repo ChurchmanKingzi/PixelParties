@@ -3287,7 +3287,7 @@
 },
 "Elusive Hind": {
 "name": "Flüchtige Hirschkuh",
-"effect": "Beschwöre diese Karte in die freie Unterstützungszone eines Helden, den dein Gegner kontrolliert. Wenn diese Kreatur von einer Karte oder einem Effekt betroffen würde, darf ihr Kontrolleur 2 Karten abwerfen, um alle Effekte zu negieren, die diese Karte oder dieser Effekt auf sie hätte (auch Schaden). Wenn diese Kreatur besiegt wird, darf der Spieler, der sie beschworen hat, sein Deck nach bis zu 2 Karten mit unterschiedlichen Namen durchsuchen und sie offen seiner Hand hinzufügen. Das Beschwören dieser Kreatur zählt als zusätzliche Aktion."
+"effect": "Es kann immer nur 1 \"Flüchtige Hirschkuh\" auf dem Spielfeld sein. Beschwöre diese Karte in die freie Unterstützungszone eines Helden, den dein Gegner kontrolliert. Wenn diese Kreatur von einer Karte oder einem Effekt betroffen würde, darf ihr Kontrolleur 2 Karten abwerfen, um alle Effekte zu negieren, die diese Karte oder dieser Effekt auf sie hätte (auch Schaden). Wenn diese Kreatur besiegt wird, darf der Spieler, der sie beschworen hat, sein Deck nach bis zu 2 Karten mit unterschiedlichen Namen durchsuchen und sie offen seiner Hand hinzufügen. Das Beschwören dieser Kreatur zählt als zusätzliche Aktion."
 },
 "Embodiment of Aeterna": {
 "name": "Verkörperung von Aeterna",

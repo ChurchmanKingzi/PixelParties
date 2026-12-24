@@ -11,13 +11,11 @@
 //    their hand to negate that damage.
 //
 //  Implementation:
-//   • Listener (a) hooks on the new
-//     `onCardTransferredToOppHand` and offers a
-//     "may draw" confirm. Triggers PER CARD —
-//     the helper fires the hook once per
-//     transferred card, so a multi-card transfer
-//     queues N independent prompts (the user
-//     can accept each individually).
+//   • Listener (a) hooks `onCardsTransferredToOppHand`
+//     (one giving = one trigger, `engine.alsEineGabe`)
+//     and offers ONE draw of the same number of cards —
+//     so "draw 2 or 3 cards" (Tuscan Artist) and
+//     Intrude see the whole draw.
 //   • Listener (b) hooks `beforeDamage`, gated
 //     to Mary herself + a per-turn HOPT. The
 //     "may" prompt opens only when opp has at
@@ -50,10 +48,10 @@ module.exports = {
 
     /**
      * Effect ①: draw on hand-to-opp-hand transfers initiated by
-     * Mary's controller. The hook fires once per card transferred,
-     * so multi-card transfers cascade naturally.
+     * Mary's controller. The hook fires once per giving, however
+     * many cards it moved.
      */
-    onCardTransferredToOppHand: async (ctx) => {
+    onCardsTransferredToOppHand: async (ctx) => {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       // Only fire when WE are the giver — receiving cards from opp
@@ -64,15 +62,15 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps || ps.handLocked) return;
 
-      // `ctx.cardName` ist hier Mary selbst (Listener-Kontext) — die verschenkte Karte steht in `transferredCardName`.
-      const verschenkt = ctx.transferredCardName || 'A card';
+      const n = ctx.anzahl;
+      const verschenkt = n > 1 ? `${n} cards` : (ctx.cardNames[0] || 'A card');
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,
-        message: `${verschenkt} just left your hand for ${engine.gs.players[ctx.toPi]?.username || 'your opponent'}'s. Draw 1 card?`,
+        message: `${verschenkt} just left your hand for ${engine.gs.players[ctx.toPi]?.username || 'your opponent'}'s. Draw ${n} card${n === 1 ? '' : 's'}?`,
       });
       if (!confirmed) return;
 
-      await engine.actionDrawCards(pi, 1);
+      await engine.actionDrawCards(pi, n);
       engine.log('mary_crestmas_draw', {
         player: ps.username, transferred: verschenkt,
       });
@@ -101,15 +99,18 @@ module.exports = {
       // The hook fires for every damage event in the engine — only
       // react when the target IS Mary herself.
       if (ctx.target !== myHero) return;
+      if (!(ctx.amount > 0) || ctx.cancelled) return;   // „would take damage": 0 Schaden oder schon negiert ist keiner
 
       // Mary needs an opp-hand card originally owned by us to use
       // as the discard cost.
       const ops = engine.gs.players[oi];
       if (!ops || meineBeimGegner(engine, pi, ops).length === 0) return;
 
+      // Unnegierbarer Schaden (Club of Gobbo …): erlaubt, aber mit dem üblichen Hinweis
+      const hinweis = ctx.cannotBeNegated ? `${engine._nutzlosHinweis({ cannotBeNegated: true, cannotBeReduced: ctx.cannotBeReduced }, 'damage')} ` : '';
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,
-        message: `${myHero.name} would take ${ctx.amount} damage. Force ${ops.username} to discard one of your originally-owned cards from their hand to negate it?`,
+        message: `${myHero.name} would take ${ctx.amount} damage. ${hinweis}Force ${ops.username} to discard one of your originally-owned cards from their hand to negate it?`,
       });
       if (!confirmed) return;
 

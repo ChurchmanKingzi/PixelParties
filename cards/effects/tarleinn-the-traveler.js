@@ -145,7 +145,7 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== pi || inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         targets.push({
           // Adresse = Brettseite (Styx 28.9.: seitenfremd beschworene Kreatur)
           id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,

@@ -50,6 +50,7 @@
 //    user spec.
 // ═══════════════════════════════════════════
 
+const { jederHeldAlsAdresse } = require('./_jeder-held-shared');
 const CARD_NAME = 'Mischief Militia - Chilly Wizard';
 
 const BASE_LEVEL = 2;
@@ -220,20 +221,8 @@ module.exports = {
   playOnAnyHeroSide: true,
   activeIn: ['support'],
 
-  /**
-   * "Any Hero on the board is just an address" — Chilly Wizard doesn't
-   * care whether the host Hero is alive, frozen, stunned, bound, or has
-   * empty Support Zones available specifically. The engine consults
-   * this hook in two places:
-   *   • `getHeroPlayableCards` — the dead/paralysed-hero gate AND the
-   *     "Hero needs a free zone" gate.
-   *   • `validateActionPlay` — the incapacitation gate.
-   * Returning `true` flat-out lets the player drag Chilly Wizard onto
-   * ANY Hero's Support Zone, mirroring his text ("any Hero").
-   */
-  canBypassFreeZoneRequirement() {
-    return true;
-  },
+  /** Der Hero der Zone ist nur eine Adresse (auch besiegt, gefroren …) — beschwören muss trotzdem ein handlungsfähiger eigener Hero mit der Stufe: `_jeder-held-shared.js`. */
+  ...jederHeldAlsAdresse((engine, seite, heroIdx) => _combinedSchoolLevel(engine, seite, heroIdx) >= BASE_LEVEL),
 
   // Sind die Support Zones des Beschwörers voll, legt `doPlayCreature` die Karte direkt in die gewählte Zone (`gegnerZone`; der Client liest `platziertSelbst`).
   platziertSelbst: true,
@@ -249,23 +238,6 @@ module.exports = {
     // negative statuses to whoever owns the zone). Future CPU bot reads
     // this flag from the script to pick the cross-side destination.
     preferOpponentSupportZone: true,
-  },
-
-  /**
-   * Engine consults this inside `_testLevelReqForZones`. Returns true
-   * if any OWN alive Hero meets Decay+Summoning Lv2 — the dragged-
-   * target Hero gets a pass.
-   */
-  canBypassLevelReq(gs, pi, heroIdx, cardData, engine, evalOpts) {
-    if (!engine) return false;
-    // `pi` = Brettseite des Helden, an dem gefragt wird; Beschwörer sind alle Helden, die der Spieler KONTROLLIERT (übernommene zählen, abgegebene nicht).
-    for (const { physOwner, heroIdx: hi, hero: sibling } of engine.heroesControlledBy(evalOpts?.levelSourcePi ?? pi)) {
-      if ((physOwner === pi && hi === heroIdx) || sibling.hp <= 0) continue;
-      if (sibling.statuses?.frozen || sibling.statuses?.stunned
-          || sibling.statuses?.negated || sibling.statuses?.bound) continue;
-      if (_combinedSchoolLevel(engine, physOwner, hi) >= BASE_LEVEL) return true;
-    }
-    return false;
   },
 
   hooks: {

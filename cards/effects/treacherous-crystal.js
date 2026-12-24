@@ -45,10 +45,7 @@
 const CARD_NAME = 'Treacherous Crystal';
 
 module.exports = {
-  // BORIS-SPERRE (Klausel 2): uebernimmt die Kontrolle ueber ein gegnerisches Ziel
-  // Solange der Gegner einen wirksamen Boris hat, ist diese Karte
-  // gar nicht erst aktivierbar. Siehe engine.borisBlockIdx.
-  takesControlOfTargets: true,
+  // KEIN `takesControlOfTargets`: das Ausspielen übernimmt nichts (15 Gold, Ablage) — Boris sperrt den KLICK des Gegners, siehe `isTreacherousLent`.
 
   isTargetingArtifact: true,
   revealOnEnterHand: true,

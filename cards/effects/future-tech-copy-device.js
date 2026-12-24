@@ -539,16 +539,9 @@ module.exports = {
     // `nimmIdentitaetAn` schon eingetragen; wirksam wird er in dem
     // Moment, in dem der Server den Namen in die Ablage schiebt.
     if (!boardInst) {
-      const inst = handInstanz(engine, pi);
-      if (inst) {
-        // Wie Ladder to the Sky: der Server schiebt den Namen in die
-        // Ablage, die INSTANZ muss man selbst umzonen, sonst fällt sie
-        // aus dem Hook-Filter.
-        inst.zone = 'discard';
-        inst.heroIdx = -1;
-        inst.zoneSlot = -1;
-        nimmIdentitaetAn(engine, inst, gewaehlt, false);
-      }
+      // Der Server schiebt nur den NAMEN in die Ablage; die INSTANZ dieser Kopie (nicht einer gleichnamigen, evtl. gestohlenen) geht mit der Identität dorthin.
+      const inst = engine.aufloesendeInstanzInDieAblage(pi, CARD_NAME) || handInstanz(engine, pi);
+      if (inst) nimmIdentitaetAn(engine, inst, gewaehlt, false);
     }
 
     engine.sync();

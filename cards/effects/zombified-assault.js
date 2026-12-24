@@ -218,6 +218,7 @@ module.exports = {
       engine.sync();
       return;
     }
+    if (d.turnPlayed != null) inst.turnPlayed = d.turnPlayed;   // „not as it being summoned again": sie gilt weiter als seit damals auf dem Brett (Wall Breaker General Ralzish …)
     await engine._delay(250);
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     const level = cd?.level == null ? 0 : engine.kreaturLevelJetzt(inst); // stufe-ok: hat sie überhaupt eine Stufe?

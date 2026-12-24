@@ -107,30 +107,32 @@ module.exports = {
       // „you MUST add 2 cards" — kein Ausstieg. Liegen wider Erwarten
       // weniger auf der Hand (ein Effekt hat sie waehrend der
       // Aufloesung geleert), wird gegeben, was da ist.
-      for (let n = 0; n < PREIS; n++) {
-        // ★ Z4 (H03-12): der soeben gewirkte Zauber liegt noch in der Hand, ist aber keine Geschenkkarte
-        // (`canPlayCard` rechnet ihn ebenfalls nicht als Reserve).
-        const eligibleIndices = engine._handIndizesOhneAufloesende(ps);
-        if (eligibleIndices.length === 0) break;
+      await engine.alsEineGabe(async () => {   // beide Karten EIN Vorgang (Mary Crestmas)
+        for (let n = 0; n < PREIS; n++) {
+          // ★ Z4 (H03-12): der soeben gewirkte Zauber liegt noch in der Hand, ist aber keine Geschenkkarte
+          // (`canPlayCard` rechnet ihn ebenfalls nicht als Reserve).
+          const eligibleIndices = engine._handIndizesOhneAufloesende(ps);
+          if (eligibleIndices.length === 0) break;
 
-        let handIndex = eligibleIndices[0];
-        if (eligibleIndices.length > 1) {
-          const wahl = await engine.promptGeneric(pi, {
-            type: 'pickHandCard',
-            giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
-            title: CARD_NAME,
-            description: `Give a card to ${ops.username} (${n + 1} of ${PREIS}).`,
-            eligibleIndices,
-            cancellable: false,   // „must"
+          let handIndex = eligibleIndices[0];
+          if (eligibleIndices.length > 1) {
+            const wahl = await engine.promptGeneric(pi, {
+              type: 'pickHandCard',
+              giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
+              title: CARD_NAME,
+              description: `Give a card to ${ops.username} (${n + 1} of ${PREIS}).`,
+              eligibleIndices,
+              cancellable: false,   // „must"
+            });
+            if (wahl && wahl.handIndex != null) handIndex = wahl.handIndex;
+          }
+
+          const ok = await engine.actionTransferCardToOppHand(pi, handIndex, {
+            source: CARD_NAME,
           });
-          if (wahl && wahl.handIndex != null) handIndex = wahl.handIndex;
+          if (!ok) break;   // Gegenseite kann nicht annehmen (handLocked)
         }
-
-        const ok = await engine.actionTransferCardToOppHand(pi, handIndex, {
-          source: CARD_NAME,
-        });
-        if (!ok) break;   // Gegenseite kann nicht annehmen (handLocked)
-      }
+      });
 
       engine.log('santa_klaus_gift', {
         player: ps.username, to: ops.username, card: ctx.spellName || null,

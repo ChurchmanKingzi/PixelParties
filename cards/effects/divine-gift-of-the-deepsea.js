@@ -244,13 +244,9 @@ module.exports = {
         const repQuelle = engine._rxQuelleFuer(ps, repName);   // Hand oder Crestinas Vorrat
         if (!repQuelle) { engine.sync(); return; }
         // Untrack the matching hand instance so the support track is clean (Vorratskarten raeumt `rxNimm` selbst ab).
-        if (!repQuelle.ausVorrat) {
-          const handInst = engine.cardInstances.find(c =>
-            c.owner === pi && c.zone === 'hand' && c.name === repName
-          );
-          if (handInst) engine._untrackCard(handInst.id);
-        }
         engine.rxNimm(ps, repQuelle);
+        const handInst = repQuelle.ausVorrat ? null : engine.entnommeneHandinstanz(pi, repName);
+        if (handInst) engine._untrackCard(handInst.id);
       }
 
       // ── Step 4: place into the bounced creature's slot ──

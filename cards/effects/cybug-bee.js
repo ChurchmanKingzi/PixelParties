@@ -75,7 +75,7 @@ module.exports = {
     // hand instead" — refuse to prompt so cost isn't wasted.
     if (gs.players[ownerIdx]?.handLocked) return false;
     if (engine?.borisHidesOpponentSide?.(ownerIdx)) return false;   // Boris: seine gesuchte Karte kann nicht auf unsere Hand
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

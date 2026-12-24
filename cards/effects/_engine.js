@@ -3501,8 +3501,13 @@ class GameEngine {
   }
 
   async runHooks(hookName, hookCtx = {}) {
+    if (hookName === 'onCardLeaveZone' && !hookCtx._isMove && hookCtx.leavingCard) delete hookCtx.leavingCard._angekommen;   // `_neuGekommen`
     if (hookName === 'onTakeControl' || hookName === 'onControlReturned') this.gebundeneAbgleichen();   // Puppets und Bakhms verdeckte Surprises wechseln mit ihrem Hero, bevor jemand zuhört
-    if (hookName === 'onPlay' || hookName === 'onCardEnterZone') this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
+    if (hookName === 'onPlay' || hookName === 'onCardEnterZone') {
+      this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
+      const _neu = this._neuGekommen(hookName, hookCtx);
+      if (_neu && this.gs._amzFenster?.length) await this.amzFensterAufKreaturAnwenden(_neu);   // Null Zone, Anti Magic Zone: schon ihr Einsatz-Effekt ist negiert
+    }
     if (HAND_ZUGANGS_HOOKS.has(hookName) && hookCtx.effektNr === undefined) hookCtx.effektNr = this._effektStapel?.at(-1) ?? null;
     if (hookName === 'onCardTakenFromOpponent' && hookCtx.takenCardName === undefined) hookCtx.takenCardName = hookCtx.cardName;   // `cardName` ist im Kontext des Zuhörers SEIN Name
     // Terror (Spielgestalter 22.12.2026): kommt eine Ability ins Spiel, während der Zugspieler die (neue, niedrigere) Schwelle schon erreicht hat, endet sein Zug sofort.
@@ -3785,7 +3790,7 @@ class GameEngine {
       }
       if (isSeat(this, seite) && this.gs.players[seite]) this.gs.players[seite]._letheTargetDefeated = true;
       const _kh = hookCtx.hero;
-      if (_kh?.name && !(_kh.statuses?.negated || _kh.statuses?.frozen || _kh.statuses?.stunned || _kh.statuses?.webbed)
+      if (_kh?.name && !(_kh.statuses?.negated || frostStumm(this, _kh) || _kh.statuses?.stunned || _kh.statuses?.webbed)
           && this.heroScript(_kh)?.potionLockAfterN) _kh._potionLockDiedTurn = this.gs.turn;
     }
     if (hookName === HOOKS.ON_TURN_END) {
@@ -4621,7 +4626,7 @@ class GameEngine {
     // selbst benachrichtigen (`_onlyCard`: Rain of Death, Fire Bomb …).
     if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx) {
       const _ab = hookCtx.leavingCard || hookCtx.card;
-      if (_ab?.id != null && this.istWirksameAbility(_ab)) {
+      if (_ab?.id != null && (this.istWirksameAbility(_ab) || loadCardEffect(_ab.name)?.liftsFrozenSilenceForOwnSide)) {   // auch Chilly Dog: eine gefrorene Lizbeth leiht ohne ihn nicht mehr
         for (const h of this.cardInstances) {
           const leihe = istHeldenTraeger(h) && loadCardEffect(h.name)?.leiheAbgleich;
           if (leihe) this.nachAbgangEinmal(_ab, 'leihe:' + h.id, () => leihe(this, h));
@@ -4706,11 +4711,12 @@ class GameEngine {
           // „original level" (Epic Entrance): das gedruckte Level der Kreatur aus der Kartendatenbank (nicht das von Effekten veränderte); Tokens ohne Datenbank-Kreatur: das wirksame Level.
           const _dbCd = this._getCardDB()[enteringCard.name];
           const _origLevel = (_dbCd && hasCardType(_dbCd, 'Creature') && Number.isFinite(_dbCd.level)) ? _dbCd.level : (Number.isFinite(cd.level) ? cd.level : 0);   // stufe-ok: „original level" einer beschworenen Kreatur (Epic Entrance), bewusst gedruckt; Kreatur, kein Spell
+          const _brettLevel = this.kreaturLevelJetzt(enteringCard);   // aktuelles Level auf dem Brett (Phatnir, Thrysh, Calamitusk …)
           const _vorherigesFenster = this._summonWindow;
           this._summonWindow = {
             summonerIdx: _sumOwner, heroIdx: enteringCard.heroIdx,
             zoneSlot: enteringCard.zoneSlot, cardName: enteringCard.name,
-            level: cd.level ?? 0, turn: this.gs.turn, vorher: _vorherBeschworen,   // stufe-ok: Stufe der gerade beschworenen Kreatur (Beschwörungsfenster), kein Spell
+            level: _brettLevel, turn: this.gs.turn, vorher: _vorherBeschworen,
             vorherKopien: hookCtx._vorherKopien || 0,   // 15.12.2026 (First Contact): wie viele Kopien dieser Kreatur der Beschwörer im Spiel schon beschworen hatte
             heldSeite: this.physicalSide(enteringCard),   // Brettseite des Heroes, in dessen Zone sie steht (übernommener Hero; Old Couple: „with the same Hero“)
             creature: enteringCard,   // 15.12.2026 (Epic Entrance): die beschworene Instanz — die Auflösung einer Hand-Reaktion bekommt nur die Kette
@@ -4724,7 +4730,7 @@ class GameEngine {
             heroIdx: enteringCard.heroIdx,
             heldSeite: this.physicalSide(enteringCard),
             zoneSlot: enteringCard.zoneSlot,
-            level: cd.level ?? 0,   // stufe-ok: Stufe der gerade beschworenen Kreatur (Beschwörungsfenster), kein Spell
+            level: _brettLevel,
             originalLevel: _origLevel,   // gedrucktes Level (Epic Entrance)
             vorher: _vorherBeschworen,   // Kreaturen, die in diesem Zug VOR dieser beschworen wurden (beide Spieler)
             vorherKopien: hookCtx._vorherKopien || 0,   // Kopien dieser Kreatur, die der Beschwörer im Spiel VOR dieser beschworen hatte (First Contact)
@@ -4827,6 +4833,9 @@ class GameEngine {
       // ausgeliefert, wenn der Durchgang fertig ist.
       await this._vermerkeNiederlage(hookCtx);
     }
+    if ((hookName === HOOKS.ON_CREATURE_DEATH || hookName === HOOKS.ON_HERO_KO) && this._nachhall?.length && !hookCtx._onlyCard) {
+      for (const n of [...this._nachhall]) await n.fn(hookName, hookCtx);
+    }
 
     // Universal post-summon hand-reaction window — fires whenever a
     // Creature enters a support zone via ANY path (hand play, revive,
@@ -4894,15 +4903,73 @@ class GameEngine {
   }
 
   /**
-   * Dark Deal: Ende der „fuer diesen Moment"-Kontrolle — stellt `stolenBy` auf den Wert vor der Reaktion zurueck.
-   * Der Server ruft es nach dem aktiven Kreatureneffekt (auch bei Negierung/Fehler).
+   * Dark Deal: „For that moment only, the Creature is treated as being controlled by you." — dieselben Felder wie jede andere Leihe (`_leiheKontrolle`: `stolenBy` UND `controller`), damit
+   * Skripte, die den Kontrolleur an der Instanz lesen, denselben Spieler sehen wie ihr Kontext. Bei einem zweiten Dark Deal in derselben Kette gilt das Vorher des ersten.
+   * Der Aufrufer der Aktivierung beendet es mit `beendeDarkDeal` (auch bei Negierung/Fehler).
    */
+  beginneDarkDeal(inst, pi) {
+    if (inst._darkDealVon == null) {
+      inst._darkDealVorher = { stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner, controller: inst.controller, owner: inst.owner, originalOwner: inst.originalOwner };
+      this._brettseiteFestschreiben(inst);
+      inst._darkDealBrett = inst.owner;
+    }
+    this._darkDealFelder(inst, pi);
+    inst._darkDealVon = pi;
+    this.sync();
+  }
+
+  _darkDealFelder(inst, pi) {
+    inst.stolenBy = pi;
+    inst.stolenFromOwner = inst._darkDealVorher.controller ?? inst._darkDealVorher.owner;
+    inst.controller = pi;
+  }
+
+  _darkDealVorherFelder(inst) {
+    const alt = inst._darkDealVorher;
+    for (const k of ['stolenBy', 'stolenFromOwner']) { if (alt[k] == null) delete inst[k]; else inst[k] = alt[k]; }
+    inst.controller = alt.controller;
+  }
+
   beendeDarkDeal(inst) {
     if (!inst || inst._darkDealVon == null) return;
-    if (inst._darkDealVorher == null) delete inst.stolenBy; else inst.stolenBy = inst._darkDealVorher;
+    const alt = inst._darkDealVorher;
+    if (inst.controller === inst._darkDealVon) this._darkDealVorherFelder(inst);
+    if (inst.owner === inst._darkDealBrett) { inst.owner = alt.owner; if (alt.originalOwner === undefined) delete inst.originalOwner; else inst.originalOwner = alt.originalOwner; }
     delete inst._darkDealVon;
     delete inst._darkDealVorher;
+    delete inst._darkDealBrett;
     this.sync();
+  }
+
+  /** Wer die Kosten eines aktiven Kreatureneffekts zahlt („discard/sacrifice/delete … to …"): wer ihn AKTIVIERT hat. Nur unter Dark Deal ist das nicht `cardOwner`. */
+  aktivierungsZahler(ctx) {
+    const v = ctx?.card?._darkDealVon != null ? ctx.card._darkDealVorher : null;
+    return v ? (v.stolenBy ?? v.controller ?? v.owner) : ctx?.cardOwner;
+  }
+
+  /**
+   * Kosten eines aktiven Kreatureneffekts zahlen: `fn(zahler, ctxDesZahlers)`. Dark Deal lenkt nur den schon bezahlten Effekt um (Spielgestalter 22.12.2026): der Aktivierende zahlt mit
+   * SEINEN Karten, Creatures und Countern, für die Dauer gehört die Creature wieder ihm, und zurückziehen kann er sich nicht mehr — die Reaktion ist gespielt. Sonst unverändert `ctx`.
+   */
+  async alsAktivierungsZahler(ctx, fn) {
+    const inst = ctx.card, von = inst?._darkDealVon;
+    if (von == null) return fn(ctx.cardOwner, ctx);
+    const zahler = this.aktivierungsZahler(ctx);
+    const quelle = this._currentEffectSource, aktiv = this._activeCreatureEffect;
+    if (quelle) this._currentEffectSource = { ...quelle, owner: zahler };
+    if (aktiv) this._activeCreatureEffect = { ...aktiv, owner: zahler };
+    this._darkDealVorherFelder(inst);
+    delete inst._darkDealVon;
+    this._forceNonCancellable = (this._forceNonCancellable || 0) + 1;
+    try {
+      return await fn(zahler, this._createContext(inst, {}));
+    } finally {
+      this._forceNonCancellable--;
+      inst._darkDealVon = von;
+      this._darkDealFelder(inst, von);
+      this._currentEffectSource = quelle;
+      this._activeCreatureEffect = aktiv;
+    }
   }
 
   /**
@@ -6744,6 +6811,7 @@ class GameEngine {
               dealsDamage: config.dealsDamage === false ? false : true,
               heroChoiceIsCost: config.heroChoiceIsCost === true,
               ...(config.tautVorherAuf ? { tautVorherAuf: true } : {}),
+              ...(config.baseDamage === 0 ? { nullSchaden: true } : {}),   // angesagter Schaden 0: „would take any damage" fragt erst (und nur), wenn doch Schaden ankommt
               ...(_ptSchaden > 0 ? { schaden: _ptSchaden } : {}),
             },
           );
@@ -7327,7 +7395,7 @@ class GameEngine {
             try { _ptSchaden = engine.estimateDamage(effectiveController, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: result.length === 1 }); } catch (e) { _ptSchaden = config.baseDamage; }
           }
           const ptResult = await engine._checkPostTargetHandReactions(
-            result, config.attackerSourceOverride || cardInstance, { damageType: config.damageType, dealsDamage: _ptDealsDamage, heroChoiceIsCost: config.heroChoiceIsCost === true, ...(_ptSchaden > 0 ? { schaden: _ptSchaden } : {}) },   // R-12: Quelle = der Held (`attackerSourceOverride`)
+            result, config.attackerSourceOverride || cardInstance, { damageType: config.damageType, dealsDamage: _ptDealsDamage, heroChoiceIsCost: config.heroChoiceIsCost === true, ...(config.baseDamage === 0 ? { nullSchaden: true } : {}), ...(_ptSchaden > 0 ? { schaden: _ptSchaden } : {}) },   // R-12: Quelle = der Held (`attackerSourceOverride`)
           );
           if (ptResult?.effectNegated) {
             engine._negiereLaufendeKarte(config.attackerSourceOverride || cardInstance, { immer: true });   // Befund 11.12.2026
@@ -8354,7 +8422,7 @@ class GameEngine {
     const hero = this.gs.players[pi]?.heroes?.[heroIdx];
     if (!hero?.name) return true;
     if (hero.statuses?.stunned || hero.statuses?.webbed) return true;
-    if (hero.statuses?.frozen && !this._isChillyDogActiveFor(pi)) return true;
+    if (frostStumm(this, hero)) return true;
     if (hero.statuses?.negated) return true;
     if (this._isHeroMummified(pi, heroIdx)) return true;
     if (this._isHeroPiggyfied(pi, heroIdx)) return true;   // Piggyfied Hero: Effekt negiert, ohne Status
@@ -8604,7 +8672,7 @@ class GameEngine {
     const hero = this.gs.players[pi]?.heroes?.[heroIdx];
     if (!hero?.name) return true;
     if (hero.statuses?.stunned || this.netzSperrtAbilities(hero)) return true;
-    if (hero.statuses?.frozen && !this._isChillyDogActiveFor(pi)) return true;
+    if (frostStumm(this, hero)) return true;
     const ng = hero.statuses?.negated;
     if (ng && (!(ng._byWeakeningCrystal || ng._fromAttachment || ng.effectOnly) || this.heroAbilitiesNegated(pi, heroIdx))) return true;
     // Mumie (Al, 28.10.): ersetzt NUR den Effekt des Helden (passiv + aktiv) — seine Abilities (Creativity bei Elana …) laufen weiter.
@@ -9277,6 +9345,23 @@ class GameEngine {
   /** Skript-Flag `immuneToUntargetability`: kein Effekt macht diese Kreatur unwählbar (auch kein Spott einer anderen). */
   nieUnzielbar(inst) {
     return !!(inst?.name && loadCardEffect(inst.counters?._effectOverride || inst.name)?.immuneToUntargetability);
+  }
+
+  /**
+   * Harte Wahlsperren einer Creature für den Wähler `pi`, wie sie das Zielfenster anwendet (Thicket, „cannot be chosen by your opponent", Board of Kings): für „ist die Karte überhaupt spielbar?" und eigene
+   * Ziellisten. Die weiche Form (Perfect Disguise: „außer als einziges Ziel") bleibt außen vor.
+   */
+  kreaturWahlGesperrt(inst, pi) {
+    if (!inst || this.nieUnzielbar(inst)) return false;
+    const c = inst.counters || {};
+    return !!c.untargetable_all || (!!c.untargetable_by_opponent && c.untargetable_by_opponent_pi === pi) || this._boardGuardsCreatureChoice(inst, pi);
+  }
+
+  /** Kann `pi` die Creature mit der Karte `cardName` wählen? Ohne `heroIdx`: mit irgendeinem Hero, den er kontrolliert — ein Truth-Seeing Eye am Wirker hebt die Wahlsperren auf. */
+  kreaturWaehlbarMit(inst, pi, cardName, heroIdx = null, heroOwner = pi) {
+    if (!this.kreaturWahlGesperrt(inst, pi)) return true;
+    const helden = heroIdx == null ? this.heroesControlledBy(pi) : [{ heroIdx, physOwner: heroOwner }];
+    return helden.some(h => this._sourceIgnoresTargetingRestrictions({ name: cardName, owner: pi, controller: pi, heroIdx: h.heroIdx, heroOwner: h.physOwner }));
   }
 
   /** Neurotoxic Mut-Ant: bis zum Beginn des nächsten Zuges von `bisZugVon` haben die Ziele der `seiten` keinen Schadensschutz („cannot be reduced or negated by their effects"). */
@@ -12897,7 +12982,7 @@ class GameEngine {
   async _geloeschtAberBesiegt(held, ownerIdx, heroIdx, source, kontrolleur, opts = {}) {
     await require('./_soulmates-shared').folge(this, { name: held.name }, { owner: ownerIdx, heroIdx });
     if (!opts.skipDefeatWindow) await this._checkHeroDefeatWindowReactions(held, source, ownerIdx, 'nach', heroIdx);
-    await this._vermerkeHeldNiederlage(held, ownerIdx, source, kontrolleur, heroIdx);
+    await this._vermerkeHeldNiederlage(held, ownerIdx, source, kontrolleur, heroIdx, opts.istOpfer);
   }
 
   async _heldNiederlageAblauf(target, source, ownerIdx, opts = {}) {
@@ -12953,7 +13038,7 @@ class GameEngine {
     let _ersterDurchlauf = false;
     let _toeterBesitzer = -1;
     // „Revived" heißt, er WAR besiegt (Ruling 20): auch nach Extra Life oder Rettung zählt der Fall als besiegtes Ziel (REVENGE!!!, Doom Clock, Ritual Chamber, Darion).
-    const vermerken = async () => { if (_ersterDurchlauf) await this._vermerkeHeldNiederlage(target, ownerIdx, source, _koKontrolle); };
+    const vermerken = async () => { if (_ersterDurchlauf) await this._vermerkeHeldNiederlage(target, ownerIdx, source, _koKontrolle, null, opts.istOpfer); };
     let _koKontrolle = ownerIdx;   // W16b (A01-pollution-06): Kontrolleur zum Todeszeitpunkt (das Aufräumen kann die Übernahme lösen)
     try { _koKontrolle = this.heroSideOf(ownerIdx, target) ?? ownerIdx; } catch { /* Rückfall: Besitzer */ }
     if (!target._koProcessed) {
@@ -13435,7 +13520,7 @@ class GameEngine {
     this._scNoteHeroHpLoss(target, _scHpVorher);
     // W24a (N1-05): Besiegen OHNE Schaden durch Attack/Spell → Corpse Explosion (ueber das Hand-Fenster "Held besiegt"); nicht bei Eigenabgang/HP-Kosten/unaufhaltsam.
     // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): auch ein Helden-Opfer (`isSacrifice`) zählt — die Karte prüft selbst, ob die Quelle eine Attack/ein Spell ist.
-    await this._runHeroDefeatSequence(target, source, targetOwner, { ohneSchaden: !_u && !opts.eigenerAbgang && !opts.hpKosten });
+    await this._runHeroDefeatSequence(target, source, targetOwner, { ohneSchaden: !_u && !opts.eigenerAbgang && !opts.hpKosten, istOpfer: !!opts.isSacrifice });
     // Welle 11 (Al, Q61: „Auch Heroes"): ein Helden-OPFER ist ein „sacrifice a target" — Hook NACH dem Todesablauf (Bonded Companion Thuly:
     // „when you sacrifice a target"). Opferer = `source.owner`; nicht mehr nach Spielende.
     // Welle 12 (Al, Rueckfrage 4, Foresta): „Der Hero stirbt ja nicht, weil er durch einen Effekt 'sacrificed' wird, sondern durch HP-Verlust!" —
@@ -14156,6 +14241,42 @@ class GameEngine {
         source,
         animationType,
       });
+    }
+  }
+
+  /**
+   * Die Creature, die mit dieser Meldung NEU ins Spiel kommt — genau einmal je Ankunft: bei ihrem eigenen `onPlay`, ohne `onPlay` erst bei `onCardEnterZone`. Umsetzen ist keine
+   * Ankunft, ein später noch einmal ausgelöster Einsatz-Effekt (Slime Rancher) auch nicht (`_angekommen`: 'onPlay' = `onCardEnterZone` steht noch aus, 'da' = im Spiel).
+   */
+  _neuGekommen(hookName, hookCtx) {
+    const inst = hookName === 'onPlay' ? hookCtx.playedCard : (hookCtx.toZone === ZONES.SUPPORT ? hookCtx.enteringCard : null);
+    if (hookCtx._isMove || !inst || inst.zone !== ZONES.SUPPORT || inst.faceDown) return null;
+    const vorher = inst._angekommen;
+    if (hookName === 'onPlay') {
+      if (vorher || inst.turnPlayed !== this.gs.turn) return null;
+      if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.moatIgnoriert) return null;   // ihr `onPlay` stempelt eine Dauerwirkung („unaffected …"), kein Einsatz-Effekt: erst danach treffen
+      inst._angekommen = 'onPlay';
+    } else {
+      if (hookCtx._angekommenGeprueft) return null;
+      hookCtx._angekommenGeprueft = true;
+      inst._angekommen = 'da';
+      if (vorher === 'onPlay') return null;
+    }
+    const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
+    return cd && hasCardType(cd, 'Creature') ? inst : null;
+  }
+
+  /**
+   * Gegenstück zu `amzFensterAufHeldAnwenden` für Creatures: „until the end of your next turn, negate the effects of all Creatures" (Null Zone, Anti Magic Zone) trifft auch, was während
+   * der Laufzeit ins Spiel kommt — VOR seinem Einsatz-Effekt. Die Fenster stehen im Spielstand, unabhängig davon, wo die Karte inzwischen liegt.
+   */
+  async amzFensterAufKreaturAnwenden(inst) {
+    const { windowActive } = require('./_zug-fristen');
+    for (const f of [...(this.gs._amzFenster || [])]) {
+      const status = f.status || 'magic_silenced';
+      if ((status !== 'magic_silenced' && status !== 'nulled') || !windowActive(this.gs, f.expiresAtTurn, f.expiresForPlayer)) continue;
+      if (inst.zone !== ZONES.SUPPORT || inst.counters?.[status] || loadCardEffect(inst.name)?.unaffectedByOthers) continue;
+      await loadCardEffect(status === 'nulled' ? 'Null Zone' : 'Anti Magic Zone').creatureTreffen(this, inst, f);
     }
   }
 
@@ -16748,6 +16869,7 @@ class GameEngine {
     ps.hand.splice(idx, 0, cardName);
     const inst = opts.ohneInstanz ? null : this._trackCard(cardName, pi, ZONES.HAND);
     if (opts.originalOwner != null && opts.originalOwner !== pi) this._tagHandCardOrigin(pi, cardName, opts.originalOwner, idx);
+    if (opts.nachZugang) opts.nachZugang(idx, inst);   // Marken an der Handkopie, BEVOR die Zugangs-Hooks laufen (Albrecht zieht dort schon, Charm of Balance wirft ab)
     this._autoRevealOnEnterHand(pi, idx, cardName);
     if (skulltop) this.skulltopMarkieren(pi, idx);
     // ★ Welle 12 (Al, Rueckfrage 14, Lawn Gnome): „die Sperre wandert mit der Karte" — kommt die Karte vom BRETT (`opts.vonInst`: die verlassende Instanz),
@@ -16794,6 +16916,7 @@ class GameEngine {
     if (this._tokenStattKarte(ps, cardName)) return;   // Z5: Token nie auf die Hand
     ps.hand.push(cardName);
     this.log('card_added_to_hand', { player: ps.username, card: cardName, by: source || null });
+    this.meldeZugangPerEffekt(playerIdx, cardName, { quelle: source || null });   // „adds a card to their hand via an effect" (Gold Trap, Teleportal): Analyzer, Gatherer, Skeleton Demon, Albrecht
     this.sync();
   }
 
@@ -19898,7 +20021,7 @@ class GameEngine {
         seite: this.physicalSide(cardInstance),   // Z1: BRETTSEITE der Zone (gestohlen: Besitzer, nicht Kontrolleur)
         heroIdx: fromHeroIdx,
         zoneSlot: cardInstance.zoneSlot,
-        instId: cardInstance.id,
+        instId: cardInstance.id, turnPlayed: cardInstance.turnPlayed,
         // ★ v1334: Level ZUM TODESZEITPUNKT (Grund + Aenderungen) — nach
         // dem Tod ist die Instanz weg („30 times its level", Core Explosion).
         level: this.kreaturLevelJetzt(cardInstance),
@@ -19921,6 +20044,7 @@ class GameEngine {
         // Welle 12 (Q101, Al): eine Zerstörung, die als „der Held besiegt das Ziel (mit einem Angriff)" zählt, nennt die Angriffs-Quelle des Helden hier
         // (Schutz-/Immunitätsprüfungen laufen weiter gegen `source`); Wanted Poster / Skullmael's Greatsword lesen sie.
         ...(opts.deathHeldQuelle ? { heldQuelle: opts.deathHeldQuelle } : {}),
+        istOpfer: cardInstance.counters?._sacrificedTurn === this.gs.turn,   // geopfert, nicht „besiegt" (`opferTod`)
         _skipReactionCheck: true,
       });
       if (this._deathWatch?.id === cardInstance.id) {
@@ -23954,6 +24078,11 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   _consumeHandCardOrigin(pi, cardName, handIdx) {
     const hps = this.gs.players[pi];
+    // Ohne Platzangabe, und die Karte löst gerade auf und liegt noch auf der Hand (Forbidden Zone, Cell Escape …): IHR Platz zählt, nicht eine gleichnamige gestohlene Kopie daneben.
+    if (!Number.isInteger(handIdx) && hps?._handResolving) {
+      const k = Object.keys(hps._handResolving).find(x => hps._handResolving[x]?.n === cardName && hps.hand?.[+x] === cardName);
+      if (k != null) handIdx = +k;
+    }
     const vorSplice = Number.isInteger(handIdx) && hps?.hand?.[handIdx] === cardName;   // Karte liegt noch an ihrem Platz
     // Skulltop Castle: Marke der Karte VOR dem Verbrauch der Herkunft lesen (Platz bzw. Entfernt-Liste des Splice-Abfangs)
     const skMarke = vorSplice ? !!hps?._skulltopHand?.[handIdx] : !!hps?._handOriginsRemoved?.find(e => e.cardName === cardName)?.sk;
@@ -29745,7 +29874,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ps._attackSpellLockedTurn === gs.turn) return true;   // Trial of Coolness
     if (istZauber && ps.supportSpellLocked && hasSpellSchool(cd, 'Support Magic')) return true;   // Friendship Lv1
     if (istZauber && ps._destructionSpellLockTurn === gs.turn && hasSpellSchool(cd, 'Destruction Magic')) return true;   // Rubin: „cannot perform other Destruction Magic Spells this turn"
-    if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind)) return true;
+    if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind, cd.name)) return true;
     if (script?.blockedByHandLock && ps.handLocked) return true;
     if (script?.blockedByDrawLock && ps.drawLocked) return true;
     if (this._cardBlockedBySearchLock(script, cd, ps, playerIdx)) return true;
@@ -29908,7 +30037,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // … und ausser dieser Crestina fällt gerade (`_heldImKO`, Todes-Reaktionen ihrer Vorratskarten — Quetzahuitl).
       if (hero.hp <= 0 && hero !== this._heldImKO && !(opts.schadensberechnung && this.heldTodAufgeschoben(hero))) continue;
       const st = hero.statuses || {};
-      if (st.frozen || st.stunned || st.webbed || st.negated || st.bound) continue;
+      if (frostStumm(this, hero) || st.stunned || st.webbed || st.negated || st.bound) continue;
       if (hero.hp > 0 && this._isHeroEffectSilenced(physOwner, heroIdx)) continue;   // Mummy Token, Piggyfied Hero: negiert ohne Status
       return true;
     }
@@ -31375,7 +31504,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Vertrag, den `getBlockedSpells` fuer den Grauton liest — hier als
     // Durchsetzung, damit ein direkter Socket-Zug nicht daran vorbei
     // kommt.
-    if (script?.requiresTargetKind && !this.hasRequiredTargetKind(pi, script.requiresTargetKind)) return null;
+    if (script?.requiresTargetKind && !this.hasRequiredTargetKind(pi, script.requiresTargetKind, cardData.name)) return null;
 
     // Card-level per-hero gate — same hook used by getPlayableActionCards
     // to filter the client-side eligible list, re-checked here so direct
@@ -32785,6 +32914,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('spell_cast_from_deck', { player: ps.username, card: cardName, by: opts.by || null });
     }
     const inst = this._trackCard(cardName, playerIdx, 'hand', heroIdx, -1);
+    inst._spielInstanz = true;   // neben der Handinstanz (`istSpielInstanz`)
     if (opts.stackInst) inst.vomCoolnessStack = opts.stackInst;   // Bifab, String of Fine: wirken nur vom Coolness Stack
     if (wirkerSeite !== playerIdx) inst.heroOwner = wirkerSeite;   // Als Vorgabe 29.9.
     const _cancelVorher = this.gs._spellCancelled;
@@ -35415,7 +35545,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Eine unbekannte Art gilt als erfuellt: ein Tippfehler im
    * Kartenskript darf keine Karte stillschweigend sperren.
    */
-  hasRequiredTargetKind(playerIdx, kinds) {
+  hasRequiredTargetKind(playerIdx, kinds, cardName = null) {
     const liste = Array.isArray(kinds) ? kinds : [kinds];
     const oppIdx = this.opponentOf(playerIdx);
     const cardDB = this._getCardDB();
@@ -35426,7 +35556,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (inst.counters?.treatAsEquip) continue;
         if (seite != null && (inst.controller ?? inst.owner) !== seite) continue;
         const cd = this.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || (cardName ? !this.isChoosableAsCreature(inst, cd) : !hasCardType(cd, 'Creature'))) continue;
+        if (cardName && !this.kreaturWaehlbarMit(inst, playerIdx, cardName)) continue;   // Thicket & Co.: die Zielwahl böte sie nicht an
         n++;
       }
       return n;
@@ -35533,7 +35664,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // nicht vergisst. Ausgewertet an DIESER einen Stelle und im
       // Server-Riegel `validateActionPlay` — Grauton ohne Durchsetzung
       // waere nur die halbe Miete.
-      if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind)) {
+      if (script?.requiresTargetKind && !this.hasRequiredTargetKind(playerIdx, script.requiresTargetKind, cardName)) {
         blocked.push(cardName); continue;
       }
       // Equipment Artifacts: blocked when their inherent `canEquipToHero`
@@ -37030,6 +37161,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         fromPi: g.fromPi, toPi: g.toPi, cardName: g.e.name, transferredCardName: g.e.name, originalOwner: g.e.herkunft,
         fromHandIdx: g.fromHandIdx, toHandIdx: g.l.neuerPlatz, transferredInstId: g.l.inst?.id, source: opts.sourceName || null, _skipReactionCheck: true,
       });
+      await this.meldeGabe(g.fromPi, g.toPi, g.e.name);
     }
     return { traded: true, a: eA.name, b: eB.name };
   }
@@ -37172,7 +37304,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       // `opts.alsGabe` („your opponent ADDS a card from their hand to yours": At the Source of the Light, Gather Intel): für den Gegner ist es ein „added from your hand to your
       // opponent's hand" (Mary Crestmas, Letter of Misinformations) — wie bei `actionTradeHandCards` erst, wenn alle Karten liegen.
-      if (opts.alsGabe) for (const g of gaben) await this.runHooks(HOOKS.ON_CARD_TRANSFERRED_TO_OPP_HAND, { ...g, source: opts.sourceName || null, _skipReactionCheck: true });
+      if (opts.alsGabe) await this.alsEineGabe(async () => {
+        for (const g of gaben) {
+          await this.runHooks(HOOKS.ON_CARD_TRANSFERRED_TO_OPP_HAND, { ...g, source: opts.sourceName || null, _skipReactionCheck: true });
+          await this.meldeGabe(g.fromPi, g.toPi, g.cardName);
+        }
+      });
     }
     this.sync();
     return { stolen, cancelled: false, fizzled: false };
@@ -37639,6 +37776,10 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async reactivateCreatureEffect(inst, playerIdx, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (inst._darkDealVon != null && !opts._kontrolleGeliehen) {   // im Aktivierungsfenster umgelenkt: der Effekt ist aktiviert und läuft für den Dark-Deal-Spieler
+      playerIdx = inst._darkDealVon;
+      opts = { ...opts, _kontrolleGeliehen: true, ignoreOwnCondition: true };
+    }
     if (opts.stempeln && !this.kreaturEffektFremdEinsetzbar(inst, opts.nurKreaturen && Number.isInteger(opts.fremdeZielwahl) ? { infighting: opts.fremdeZielwahl } : {})) return false;   // fremde Zielwahl: Einmal-Limit wird geprueft (s. o.)
     if (!opts._kontrolleGeliehen) {   // N3-04 (W24): geliehene Gegnerkreatur → Effekt fuer den Nutzer
       const undo = this._leiheKontrolle(inst, playerIdx);
@@ -37879,9 +38020,36 @@ this._deathWatch = (this._deathWatchStack || []).length
       transferredInstId: inst.id,
       _skipReactionCheck: opts._skipReactionCheck !== false,
     });
+    await this.meldeGabe(fromPi, toPi, cardName);
 
     this.sync();
     return true;
+  }
+
+  /**
+   * „Whenever you add one or more cards from your hand to your opponent's hand" (Mary Crestmas): EIN Effekt, der mehrere Karten nacheinander verschenkt (Cool Presents, Live Show, Santa Klaus,
+   * The Root of all Presents), ist EIN Vorgang. `alsEineGabe(fn)` sammelt, was in `fn` übergeben wird, und feuert `onCardsTransferredToOppHand` danach einmal je Geber; ohne Klammer feuert
+   * `meldeGabe` sofort (eine Karte). Wer eine Karte von Hand übergibt, ruft `meldeGabe` nach `onCardTransferredToOppHand`.
+   */
+  async alsEineGabe(fn) {
+    if (this._gabe) return fn();   // schon in einer Klammer: derselbe Vorgang
+    const gabe = this._gabe = [];
+    try { return await fn(); }
+    finally {
+      this._gabe = null;
+      for (const g of gabe) await this._gabeFeuern(g);
+    }
+  }
+
+  async meldeGabe(fromPi, toPi, cardName) {
+    if (!this._gabe) return this._gabeFeuern({ fromPi, toPi, cardNames: [cardName] });
+    const g = this._gabe.find(x => x.fromPi === fromPi && x.toPi === toPi);
+    if (g) g.cardNames.push(cardName);
+    else this._gabe.push({ fromPi, toPi, cardNames: [cardName] });
+  }
+
+  async _gabeFeuern({ fromPi, toPi, cardNames }) {
+    await this.runHooks(HOOKS.ON_CARDS_TRANSFERRED_TO_OPP_HAND, { fromPi, toPi, cardNames, anzahl: cardNames.length, _skipReactionCheck: true });
   }
 
   /**
@@ -38312,6 +38480,15 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Kontrolleur des Helden in Spalte (`seite`, `heroIdx`) — sonst `seite`. */
   kontrolleurVonHeld(seite, heroIdx) {
     return this.heroSideOf(seite, this.gs.players[seite]?.heroes?.[heroIdx]);
+  }
+
+  /**
+   * „placed into one of YOUR Heroes' Support Zones" (Ingo, Maya, Nero Zira, Pes'zet, Non-Fungible Monkee, The Golden Gate): der Spieler, der den Hero dieser Zone gerade kontrolliert —
+   * nicht der Kontrolleur der Creature. Ohne Hero deren Kontrolleur.
+   */
+  zonenHerr(inst) {
+    const seite = this.physicalSide(inst), hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
+    return hero?.name ? this.heroSideOf(seite, hero) : this.kontrolleurVon(inst);
   }
 
   /**
@@ -40156,6 +40333,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!inst) continue;   // laengst weg (besiegt, zurueckgenommen …) — erledigt
       const ps = gs.players[entry.owner];
       const seite = inst.owner;
+      const ziehen = entry.oppDrawCount != null ? this.kreaturLevelJetzt(inst) : 0;   // Create Illusion „as many cards as the Creature's level": das aktuelle, solange sie noch liegt
       // Homecoming: heimgeholt statt zurückgemischt — „and if you do" (Zieh-Angebot des Gegners) entfällt.
       if (await this.sonderwegHeimgeholt(inst, { toZone: 'deck', source: entry.quelle || 'Staff of Illusions', sourceOwner: entry.owner })) continue;
       this._broadcastEvent('play_pile_transfer', {
@@ -40186,7 +40364,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._untrackCard(inst.id);
       this.log('staff_illusion_return', { player: ps.username, creature: inst.name });
       this.sync();
-      if (!_ankhotaGeloescht && entry.oppDrawCount > 0 && !gs.result) {
+      if (!_ankhotaGeloescht && ziehen > 0 && !gs.result) {
         // ★ W14b (Q162, Al: „Ja, soll er ablehnen können"): „your opponent MAY draw as many cards as the Creature's level" — der Gegner
         // wird gefragt (Ja/Nein). Die CPU nimmt an, ausser ein Deck-Out droht (weniger Karten im Deck als zu ziehen sind;
         // Skript-`cpuResponse` von Create Illusion, Titel = Kartenname).
@@ -40194,18 +40372,18 @@ this._deathWatch = (this._deathWatchStack || []).length
         const frage = await this.promptGeneric(entry.opponent, {
           type: 'confirm',
           title: entry.quelle || 'Create Illusion',
-          message: `${inst.name} returned to ${ps.username}'s deck. Draw ${entry.oppDrawCount} card${entry.oppDrawCount > 1 ? 's' : ''}?`,
+          message: `${inst.name} returned to ${ps.username}'s deck. Draw ${ziehen} card${ziehen > 1 ? 's' : ''}?`,
           showCard: entry.quelle || 'Create Illusion',
-          confirmLabel: `🎴 Draw ${entry.oppDrawCount}`,
+          confirmLabel: `🎴 Draw ${ziehen}`,
           cancelLabel: 'No',
           cancellable: true,
-          illusionDraw: { count: entry.oppDrawCount, deckSize: (gegner?.mainDeck || []).length },
+          illusionDraw: { count: ziehen, deckSize: (gegner?.mainDeck || []).length },
         });
         if (this._confirmSaidYes(frage)) {
-          await this.alsEinEffekt(() => this.actionDrawCards(entry.opponent, entry.oppDrawCount, {}));
-          this.log('illusion_opp_draw', { player: gegner?.username, amount: entry.oppDrawCount });
+          await this.alsEinEffekt(() => this.actionDrawCards(entry.opponent, ziehen, {}));
+          this.log('illusion_opp_draw', { player: gegner?.username, amount: ziehen });
         } else {
-          this.log('illusion_opp_draw_declined', { player: gegner?.username, amount: entry.oppDrawCount });
+          this.log('illusion_opp_draw_declined', { player: gegner?.username, amount: ziehen });
         }
       }
     }
@@ -40975,6 +41153,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     const cardName = cardInstance.name;
+    this._handHerkunftFestschreiben(cardInstance.owner, cardInstance);   // Area-Artifact (Smuggler's Pier): die Handinstanz selbst wird zur Area
     gs.areaZones[playerIdx].push(cardName);
     cardInstance.zone = 'area';
     cardInstance.heroIdx = -1;
@@ -43142,7 +43321,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // KONTROLLE statt Brettseite: ein übernommener Hatusbal sperrt den Gegner des Übernehmers, nicht mehr diesen selbst.
     for (const { hero } of this.heroesControlledBy(gegner)) {
       if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned) continue;
+      if (hero.statuses?.negated || frostStumm(this, hero) || hero.statuses?.stunned) continue;
       if (this.heroScript(hero)?.blocksOpponentShuffleBack) return true;
     }
     for (const inst of (this.cardInstances || [])) {
@@ -43191,7 +43370,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const hero of (ps?.heroes || [])) {
         if (!hero?.name || hero.hp <= 0) continue;
         const st = hero.statuses || {};
-        if (st.frozen || st.stunned || st.negated) continue;
+        if (frostStumm(this, hero) || st.stunned || st.negated) continue;
         if (this.heroScript(hero)?.potionsToOpponentHand) return true;
       }
     }
@@ -43758,7 +43937,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const hero = this.gs.players[t.owner]?.heroes?.[t.heroIdx];
       return hero ? this.heroSideOf(t.owner, hero) : (t.owner ?? fallback);
     }
-    const inst = t.cardInstance || t._cardInstance || t.inst;
+    // Flächenlisten nennen nur den Platz (`type 'creature'` ohne Instanz): dort nachschlagen
+    const inst = t.cardInstance || t._cardInstance || t.inst || ((t.type === 'equip' || t.type === 'creature') && t.slotIdx >= 0 ? this.kreaturAnBrett(t.owner, t.heroIdx, t.slotIdx) : null);
     if (inst) return inst.controller ?? inst.owner;
     return t.owner ?? fallback;
   }
@@ -44106,7 +44286,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // NICHTS an (anders als bei „cannot be redirected/negated": dort Warnungsprinzip).
     for (const { physOwner, heroIdx: hi, hero } of (_reaktionZu ? [] : this.heroesControlledBy(targetOwnerIdx))) {
       if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
+      if (frostStumm(this, hero) || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
 
       const heroScript = this.heroScript(hero);
       if (!heroScript?.heroRedirect) continue;
@@ -46484,7 +46664,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const seite of [playerIdx, this.opponentOf(playerIdx)]) for (let heroIdx = 0; heroIdx < (this.gs.players[seite]?.heroes || []).length; heroIdx++) {
       const sps = this.gs.players[seite], hero = sps.heroes[heroIdx];
       if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
+      if (frostStumm(this, hero) || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
       if (this.surpriseKontrolleur(seite, heroIdx) !== playerIdx) continue;
       if (this._isHeroMummified(seite, heroIdx) || this._isHeroPiggyfied(seite, heroIdx)) continue;   // Effekt ersetzt (Mummy Token) bzw. negiert (Piggyfied Hero)
       // Check if this hero is Bakhm
@@ -49139,6 +49319,15 @@ this._deathWatch = (this._deathWatchStack || []).length
   //  `defeated` = [{ name, owner, originalOwner, controller, heroIdx,
   //  zoneSlot, instId, source, type }] — nur die Tode der Seite `pi`.
   // ═══════════════════════════════════════════════════════════════
+  /**
+   * Die Ziele eines Schlags fallen GLEICHZEITIG, abgewickelt werden sie nacheinander. Geht eine Karte mit ihrem Hero mitten darin vom Brett (Wanted Poster), hört sie so die übrigen Niederlagen
+   * desselben Schlags noch: `fn(hookName, hookCtx)` für `onHeroKO`/`onCreatureDeath`, bis der Schlag abgewickelt ist. Außerhalb eines Schlags wirkungslos.
+   */
+  nachhallImSchlag(fn) {
+    if (!(this._niederlagenTiefe > 0)) return;
+    (this._nachhall || (this._nachhall = [])).push({ fn });
+  }
+
   async _mitNiederlagenSammler(fn) {
     // W16d (C02-03): jeder aeusserste Sammler ist ein eigenes Sterbe-Ereignis (Kennung fuer „one or more targets", Doomed Town Guard).
     if (!(this._niederlagenTiefe > 0)) this._niederlagenEreignisId = (this._niederlagenEreignisId || 0) + 1;
@@ -49147,6 +49336,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return await fn();
     } finally {
       this._niederlagenTiefe--;
+      if (this._niederlagenTiefe === 0) this._nachhall = null;
       if (this._niederlagenTiefe === 0 && ((this._niederlagen || []).length > 0 || (this._niederlagenHelden || []).length > 0)) {
         const liste = this._niederlagen || [];
         const helden = this._niederlagenHelden || [];   // W16b (A01-pollution-06)
@@ -49289,7 +49479,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _vermerkeNiederlage(hookCtx) {
     const c = hookCtx?.creature;
     if (!c) return;
-    const eintrag = { ...c, source: hookCtx.source || null, type: hookCtx.type || null };
+    const eintrag = { ...c, source: hookCtx.source || null, type: hookCtx.type || null, istOpfer: !!hookCtx.istOpfer };
     if ((this._niederlagenTiefe || 0) > 0) {
       (this._niederlagen || (this._niederlagen = [])).push(eintrag);
       return;
@@ -49385,11 +49575,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    * eines Flächenschlags, wenn ein Sammler offen ist (`_mitNiederlagenSammler`); sonst sofort als eigener Vorgang. Nur der Hook
    * `onTargetsDefeated` sieht Helden — `onCreaturesDefeated` und die Hand-Fenster bleiben reine Kreaturen-Wege.
    */
-  async _vermerkeHeldNiederlage(hero, ownerIdx, source, kontrolleur, platz = null) {
+  async _vermerkeHeldNiederlage(hero, ownerIdx, source, kontrolleur, platz = null, istOpfer = false) {
     const heroIdx = platz ?? (this.gs.players[ownerIdx]?.heroes || []).indexOf(hero);
     const eintrag = {
       hero: true, name: hero.name, owner: ownerIdx, controller: kontrolleur ?? ownerIdx,
-      heroIdx, source: source || null, type: null,
+      heroIdx, source: source || null, type: null, istOpfer: !!istOpfer,
     };
     if ((this._niederlagenTiefe || 0) > 0) {
       (this._niederlagenHelden || (this._niederlagenHelden = [])).push(eintrag);
@@ -51308,7 +51498,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // damage" semantically.
       // W16e (F01-10): „Creatures YOU CONTROL" — nach Kontrolleur (wie `creatureDamageBatchResolve` des Idols), nicht nach `inst.owner`.
       const ownDmgEntries = entries.filter(e =>
-        !e.cancelled && !e._immuneCreature
+        !e.cancelled && !e._immuneCreature && e.amount > 0
         && e.inst && (e.inst.controller ?? e.inst.owner) === pi);
       if (ownDmgEntries.length < 2) continue;
 
@@ -52823,7 +53013,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return {
         type: 'creature',
         owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx,
-        cardName: t.cardName,
+        cardName: t.cardName, ...(t.inst ? { inst: t.inst } : {}),
       };
     });
     // ★ Z3: hat der Zielwahl-Dispatcher dieses Fenster fuer genau diese Ziele und diese wirkende Karte schon
@@ -53005,6 +53195,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async statusHitSurpriseWindow(cardInst, heroes, damageType = 'decay_spell', opts = {}) {
     if (!cardInst) return null;
+    const _alleZiele = opts.ziele;
     if (opts.ziele?.length > 0) {
       const geschuetzt = this.treffSchutzAlsImmunitaet(opts.ziele, cardInst, damageType);
       if (geschuetzt.size > 0) {   // wer nicht getroffen werden kann, reagiert auch nicht darauf
@@ -53032,13 +53223,46 @@ this._deathWatch = (this._deathWatchStack || []).length
     // betroffenen Ziele (Helden und Kreaturen). Negiert eine Reaktion den Zauber, ist das wie dort an Zauber/Quelle vermerkt: der Aufrufer bricht ab.
     if (opts.ziele?.length) {
       const alle = opts.ziele.map(z => ({
-        type: z.type, owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx,
+        type: z.type, owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...((z.inst || z.cardInstance) ? { inst: z.inst || z.cardInstance } : {}),
         cardName: z.cardName || z.name || (z.type === 'hero' ? this.gs.players[z.owner]?.heroes?.[z.heroIdx]?.name : z.inst?.name),
       }));
       const pr = await this.preDamageMultiTargetWindow(cardInst, alle, { dealsDamage: false, damageType, flaeche: true });
       if (pr?.effectNegated) return pr;
     }
-    return null;
+    const umgeleitet = await this.flaecheUmleiten(cardInst, _alleZiele, damageType);
+    if (umgeleitet.length === 0) return null;
+    const trifft = new Set(_alleZiele.filter(z => z.type === 'hero').map(z => `${z.owner}:${z.heroIdx}`));
+    return { umgeleitet, verschont: new Set(umgeleitet.map(({ von }) => `${von.owner}:${von.heroIdx}`).filter(k => !trifft.has(k))) };
+  }
+
+  /**
+   * Redirecting Aura gegen eine Fläche, die nicht über `dealDamageToTargets` läuft: ohne Schaden (Iceage, Poisoned Well, Yuki-Onna …; Spielgestalter 24.12.2026: „hit" = getroffen/betroffen;
+   * `statusHitSurpriseWindow` ruft es selbst) oder mit eigener Trefferschleife (Laser Volley, Thebinxan War Counselor). Ändert `ziele` an Ort und Stelle: der Eintrag des
+   * Wirts verschwindet, der des neuen Ziels steht ein zweites Mal darin (es wird zweimal getroffen). Wer mit eigenen Listen arbeitet, zieht sie über die Rückgabe `[{ von, nach }]` nach
+   * (`statusHitSurpriseWindow` → `{ umgeleitet, verschont }`, `verschont` = 'Brettseite:Index' der Heroes, die gar nichts mehr trifft).
+   * `ziele`: `{ type: 'hero', owner (Brettseite), heroIdx }` bzw. Creatures mit `inst`/`cardInstance` oder `owner`/`heroIdx`/`slotIdx`.
+   */
+  async flaecheUmleiten(quelle, ziele, damageType) {
+    if (!Array.isArray(ziele) || ziele.length < 2) return [];
+    const helden = [], kreaturen = [];
+    for (const z of ziele) {
+      if (z.type === 'hero') {
+        const hero = this.gs.players[z.owner]?.heroes?.[z.heroIdx];
+        if (hero?.name) helden.push({ hero, owner: z.owner, heroIdx: z.heroIdx, amount: 0, _z: z });
+      } else {
+        const inst = z.inst || z.cardInstance || this.cardInstances.find(c => c.zone === ZONES.SUPPORT && !c.faceDown && this.physicalSide(c) === z.owner && c.heroIdx === z.heroIdx && c.zoneSlot === z.slotIdx);
+        if (inst) kreaturen.push({ inst, amount: 0, _z: z });
+      }
+    }
+    const vorher = new Set(helden.map(h => h._z));
+    const paare = [];
+    await this._aoeUmleitungen(quelle, helden, kreaturen, {
+      reagierHelden: helden.filter(h => !this._aoeHeldImmun(h.owner, h.heroIdx, h.hero, quelle)), damageType, damage: 0,
+      beiUmleitung: (von, nach) => paare.push({ von: von._z, nach: nach._z }),
+    });
+    if (paare.length === 0) return [];
+    ziele.splice(0, ziele.length, ...ziele.filter(z => !vorher.has(z) && z.type === 'hero'), ...helden.map(h => h._z), ...kreaturen.map(k => k._z));
+    return paare;
   }
 
   /**
@@ -53470,7 +53694,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _jeKarte = script.negatesWholeCard || script.fragtJeKarteEinmal;   // `fragtJeKarteEinmal` (Divine Gift of Rain): schützt vor der GANZEN Karte, ohne sie zu negieren
         if (_jeKarte && opts.nachmeldung && this._ganzNegGefragt(pi, cardName)) continue;   // schon fuer DIESE Karte gefragt (s. `processCreatureDamageBatch`)
         if (script.postTargetCondition &&
-            !script.postTargetCondition(this.gs, pi, this, targetedHeroes, sourceCard, { damageType, dealsDamage, heroChoiceIsCost: opts.heroChoiceIsCost === true, ...(opts.tautVorherAuf ? { tautVorherAuf: true } : {}), ...(opts.affect ? { affect: true, weitereZiele: opts.weitereZiele === true } : {}) })) continue;
+            !script.postTargetCondition(this.gs, pi, this, targetedHeroes, sourceCard, { damageType, dealsDamage, heroChoiceIsCost: opts.heroChoiceIsCost === true, ...(opts.tautVorherAuf ? { tautVorherAuf: true } : {}), ...(opts.nullSchaden ? { nullSchaden: true } : {}), ...(opts.affect ? { affect: true, weitereZiele: opts.weitereZiele === true } : {}) })) continue;
 
         // Spell/Attack reactions: at least 1 hero must be able to cast it
         // Artifacts: skip hero check (only need gold). `spellInHand: true`
@@ -57999,7 +58223,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       ps._oncePerGameUsed.add(script.oncePerGameKey || cardName);
     }
     if (typeof script.onFizzledPlay === 'function') {
-      try { await script.onFizzledPlay({ engine: this, gs: this.gs, pi: owner, heroIdx, cardName, cardType, limitBleibt }); }
+      try { await script.onFizzledPlay({ engine: this, gs: this.gs, pi: owner, heroIdx, heroOwner: Number.isInteger(casterOwner) ? casterOwner : owner, cardName, cardType, limitBleibt }); }
       catch (err) { console.error(`[Engine] onFizzledPlay for ${cardName} failed:`, err.message); }
     }
     if (cardType === 'Spell') this.thaliaNotiereSupportZauber(owner, cardName);   // W49a: auch eine negierte/fizzelnde Kopie zählt für „1 Kopie je Support Spell pro Zug"
@@ -59022,7 +59246,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * to it" ist ab zwei erfuellt.
    */
   beginMultiHit(anzahl) {
-    this._multiHitScope = { total: anzahl || 0, tiefe: (this._multiHitScope?.tiefe || 0) + 1, ...(this._multiHitScope?._umleitZiele ? { _umleitZiele: this._multiHitScope._umleitZiele } : {}) };
+    this._multiHitScope = { total: anzahl || 0, tiefe: (this._multiHitScope?.tiefe || 0) + 1 };
     // Al 26.10. (Idej Sword - Onima „exactly 1 Hero und kein anderes Ziel"): `afterSpellResolved.damageTargets` kennt nur die GEWÄHLTEN Ziele
     // (Whirlwind Strikes Kreaturen im Support fehlen); die Klammer ist dann schon zu. Die größte Zielzahl einer Mehrziel-Klammer dieses Gusses
     // bleibt deshalb am Zielprotokoll (`gs._spellDamageLog._mehrziel`) lesbar, solange der Guss auflöst.
@@ -59065,41 +59289,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const fn of (nachTode || [])) {
       try { await fn(); } catch (err) { console.error('[nachFlaechenschlagTode]', err.message); }
     }
-  }
-
-  /**
-   * ★ Spielgestalter-Entscheidung 17.11.2026: „Doppelter Treffer ist normalerweise nicht erlaubt." Schadensumleiter, die den Schaden eines Ziels auf ein ANDERES Ziel verlegen (Mean Cute Cat,
-   * Gigantisaur Brachion, Johanna, Bubbles, Prophecy of Tempeste), bieten das Ziel NICHT an, das derselbe Mehrziel-Schlag ohnehin selbst trifft (Fireball auf Held UND Kreatur, Chain Lightning, Flächenschlag).
-   * Die Klammer `beginAoeStrike` merkt dafür ihre Ziele am Scope (Helden-OBJEKTE, Kreaturen-Ids); `schlagTrifftZiel(ziel)` fragt sie ab. Ohne laufende Klammer (Einzelziel-Treffer) immer false.
-   * Gegenstück im Zielwahl-Fenster: `applyRedirectWindows` (`_bereitsGewaehlt`). Ausnahme wie dort: Redirecting Aura (Text: „even if that target was already hit by the same Spell/effect").
-   */
-  _schlagZieleFuerUmleiter(scope, opts) {
-    try {
-      const helden = new Set(), insts = new Set();
-      for (const h of (opts.heroes || [])) {
-        const hero = h?.hero || ((h?.type === 'hero' || (h?.hp === undefined && h?.owner != null)) ? this.gs.players[h.owner]?.heroes?.[h.heroIdx] : h);
-        if (hero?.name) helden.add(hero);
-      }
-      for (const k of (opts.creatures || [])) {
-        const inst = (k && k.inst) ? k.inst : k;
-        if (inst && inst.id != null) insts.add(inst.id);
-      }
-      const vorher = scope._umleitZiele;   // verschachtelte Schläge (Booby Trap im Fireball …): die Ziele des äußeren bleiben stehen, es gilt die Vereinigung
-      if (vorher) { for (const h of vorher.helden) helden.add(h); for (const i of vorher.insts) insts.add(i); }
-      scope._umleitZiele = { helden, insts };
-    } catch { /* Buchführung darf den Schlag nie stören */ }
-  }
-
-  /**
-   * Trifft der laufende Mehrziel-Schlag dieses Ziel (Heldenobjekt, Kreaturen-Instanz oder Picker-Ziel `{type:'hero',owner,heroIdx}`) selbst? Siehe `_schlagZieleFuerUmleiter`.
-   * Ohne laufenden Schlag oder ohne Ziellisten-Merker: false (Verhalten wie bisher).
-   */
-  schlagTrifftZiel(ziel) {
-    const z = this._multiHitScope?._umleitZiele;
-    if (!z || !ziel) return false;
-    const t = this._todgeweihtZiel(ziel);
-    if (!t) return false;
-    return t.hero ? z.helden.has(t.hero) : (t.inst && t.inst.id != null && z.insts.has(t.inst.id));
   }
 
   /**
@@ -59183,7 +59372,6 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async _aoeStrikeBeginnen(zielzahl, opts = {}) {
     const scope = this.beginMultiHit(zielzahl);
-    this._schlagZieleFuerUmleiter(scope, opts);   // Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer durch Schadensumleiter (s. `schlagTrifftZiel`)
     // ★ W78 (Pythia): Helden, die dieser Schlag sicher faellt, gelten als todgeweiht (`istHeldTodgeweiht`) — `opts.heroes`: `{hero, heroIdx?, owner?, amount?}` bzw. Heldenobjekte (+ `opts.amount`).
     if (opts.heroes?.length) await this._schlagZieleMelden(opts, null, null);
     if (opts.zielKette) scope.zielKette = true;   // Ricochet: alle Glieder sind gewählte Ziele (`istEinzeltreffer`)
@@ -59570,12 +59758,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       && c.name !== cardName && this.zusatzNameVon(c) === cardName);
   }
 
+  /** Klausel „nur 1 auf dem ganzen Brett" im Kartentext, in beiden Fassungen (Great Immortal Hydra; Elusive Hind, Spielgestalter 24.12.2026). */
+  nurEinerAufBrettText(cd) {
+    const t = cd?.effect || '';
+    return t.includes(`Only 1 "${cd?.name}" can be on the board at a time`) || t.includes(`There can only be 1 "${cd?.name}" on the board at a time`);
+  }
+
   nurEinerSchonKontrolliert(pi, cardName, ausser = null) {
     const cd = this._getCardDB()[cardName];
     if (!cd || cd.cardType !== 'Creature') return false;
     // ★ Welle 6b (Great Immortal Hydra): „Only 1 "X" can be on the board at a time" — BRETTWEIT (beide Seiten, jede Kontrolle), nicht je Spieler.
-    if ((cd.effect || '').includes(`Only 1 "${cardName}" can be on the board at a time`)) {
-      return this.cardInstances.some(c => c !== ausser && this.instHatName(c, cardName) && c.zone === 'support' && !c.faceDown);
+    if (this.nurEinerAufBrettText(cd)) {
+      return this.cardInstances.some(c => c !== ausser && this.instHatName(c, cardName) && c.zone === 'support' && !c.faceDown && !this.faelltGerade(c));
     }
     // Welle 12 (Al, Rueckfrage 12): „You can only play 1 'X' per turn" (Mausoleum Worm) sperrt dieselben Wege wie „You can only control 1": Platzier-Effekte
     // (Glorious Rebirth …) und das Ausgrauen der Handkopien - der erste Eintritt dieses Zuges zaehlt (`playLimitKey`, `_eintrittsLimitErreicht`).
@@ -61408,7 +61602,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Zaehlt hier als Ability -> KEIN Artifact-Ziel.
         if (this.countsAsAbilityInZone(slot[0], inst || { zone: 'support' })) continue;
         const cd = (inst ? this.getEffectiveCardData(inst) : null) || cardDB[slot[0]];
-        if (!cd || !hasCardType(cd, 'Artifact')) continue;
+        if (!cd || !(hasCardType(cd, 'Artifact') || this.istEquipArtifact(inst))) continue;   // auch ein als Artifact angelegter Hero (Shapeshifter, Initiation Ritual, Fern)
         if (opts.cardName && slot[0] !== opts.cardName) continue;
         out.push({
           id: `equip-${playerIdx}-${hi}-${si}`, type: 'equip', owner: playerIdx,
@@ -61680,6 +61874,61 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this._findHandInstanceAt(playerIdx, aufloesenderIndex(ps), !!ps._resolvingCard.fromCreation);
   }
 
+  /**
+   * Eine Karte wird aus der Hand gezont, während ihr NAME noch dort liegt (der Server entnimmt ihn erst nach der Auflösung): Herkunft am auflösenden Handplatz festschreiben, sonst liest er später
+   * die Herkunft einer gleichnamigen Kopie (deren Instanz einen Rang vorrückt). Liefert den Besitzer; null, wenn `inst` nicht die auflösende Handkarte ist.
+   */
+  _handHerkunftFestschreiben(playerIdx, inst) {
+    const ps = this.gs.players[playerIdx];
+    if (inst?.zone !== ZONES.HAND || ps?._resolvingCard?.name !== inst.name || ps._resolvingCard.fromCreation) return null;
+    const platz = aufloesenderIndex(ps);
+    if (platz < 0 || this._findHandInstanceAt(playerIdx, platz) !== inst) return null;
+    const besitzer = this._handOriginAt(ps, platz) ?? playerIdx;
+    (ps._handOriginals = ps._handOriginals || {})[platz] = { o: besitzer, n: inst.name };
+    return besitzer;
+  }
+
+  /**
+   * Die gerade auflösende Karte `cardName` VOR dem Handabgang in die Ablage zonen, damit genau diese Instanz (samt Marken: geliehene Identität der Copy Device) dort liegt — sie geht zu ihrem
+   * Besitzer. Die Herkunft wird vorher am Handplatz festgeschrieben: ohne diese Instanz rückten die gleichnamigen einen Rang vor und der Server läse die Herkunft einer anderen Kopie.
+   */
+  aufloesendeInstanzInDieAblage(playerIdx, cardName) {
+    const inst = this.aufloesendeInstanz(playerIdx, cardName);
+    if (!inst || inst.zone === ZONES.DISCARD) return inst;
+    const ps = this.gs.players[playerIdx];
+    const besitzer = this._handHerkunftFestschreiben(playerIdx, inst) ?? playerIdx;
+    inst.zone = ZONES.DISCARD; inst.owner = besitzer; inst.heroIdx = -1; inst.zoneSlot = -1;
+    return inst;
+  }
+
+  /**
+   * Die auflösende Karte `cardName` legt sich selbst aufs Brett (Anhängsel, Permanents) und verlässt die Hand JETZT, nicht erst, wenn der Server nach `onPlay` aufräumt (die Handkopie blieb sonst
+   * bis zum Ende des Auftritts sichtbar); der Server findet danach keine aufzulösende Karte mehr und lässt den Slot in Ruhe. Es geht genau DIESE Kopie samt Instanz — neben einer gestohlenen
+   * gleichen Namens vertauschten die beiden sonst ihre Besitzer. Entnahme VOR dem Abmelden: der Hand-Abfang liest an der Instanz die Herkunft. Liefert die alte Handinstanz (oder null).
+   */
+  aufloesendeKarteVonDerHand(playerIdx, cardName) {
+    const ps = this.gs.players[playerIdx];
+    const inst = this.aufloesendeInstanz(playerIdx, cardName) || this.cardInstances.find(c => c.owner === playerIdx && c.zone === ZONES.HAND && c.name === cardName) || null;
+    if (ps?._resolvingCard?.name === cardName) {
+      const pool = ps._resolvingCard.fromCreation ? ps.creationZone : ps.hand;
+      const platz = aufloesenderIndex(ps);
+      const hi = platz >= 0 ? platz : (pool || []).indexOf(cardName);
+      if (hi >= 0) { pool.splice(hi, 1); this.notePlayedFromHand?.(playerIdx); }
+      ps._resolvingCard = null;
+    }
+    if (inst) this._untrackCard(inst.id);
+    return inst;
+  }
+
+  /** Nach dem Entnehmen einer Handkarte `cardName`: IHRE Instanz (der Hand-Abfang hat sie gemerkt) — nicht die erste gleichen Namens, sonst ginge bei zwei Kopien die falsche (eigen ↔ gestohlen). */
+  entnommeneHandinstanz(playerIdx, cardName) {
+    const kopien = this.cardInstances.filter(c => c.owner === playerIdx && c.zone === ZONES.HAND && c.name === cardName);
+    return kopien.findLast(c => c._ausHandEntnommen) || kopien[0] || null;
+  }
+
+  /** Die Wirk-Instanz eines gerade gewirkten Spells/Attacks (`_spielInstanz`, mit Heldenspalte): sie liegt neben der Instanz der Handkarte und ist selbst keine Handkarte. */
+  istSpielInstanz(inst) { return !!inst._spielInstanz && inst.zone === ZONES.HAND && inst.heroIdx >= 0; }
+
   _findHandInstanceAt(playerIdx, handIndex, fromCreation = false) {
     const ps = this.gs.players[playerIdx];
     // ★ 28.8. (Als Ruling): auch Crestinas Vorrat — die Karten sind
@@ -61690,21 +61939,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     const zone = fromCreation ? 'creationZone' : 'hand';
     if (!liste || handIndex < 0 || handIndex >= liste.length) return null;
     const targetName = liste[handIndex];
-    // Count how many times this name appears BEFORE the clicked slot —
-    // that's the inst rank we want.
-    let rankAmongName = 0;
-    for (let i = 0; i < handIndex; i++) {
-      if (liste[i] === targetName) rankAmongName++;
+    // Rang des Platzes unter den Kopien dieses Namens = Rang der gesuchten Instanz.
+    let rang = 0, soll = 0;
+    for (let i = 0; i < liste.length; i++) if (liste[i] === targetName) { if (i < handIndex) rang++; soll++; }
+    const alle = [];
+    for (const inst of this.cardInstances) if (inst.owner === playerIdx && inst.zone === zone && inst.name === targetName) alle.push(inst);
+    if (alle.length > soll) {   // Überzählige sind keine Handkarten: Wirk-Instanz eines laufenden Spells, schon entnommene Kopie — sonst verrutscht der Rang (eigene ↔ gestohlene Kopie)
+      const echte = alle.filter(c => !c._ausHandEntnommen && !this.istSpielInstanz(c));
+      if (echte.length >= soll) return echte[rang] || null;
     }
-    let seen = 0;
-    for (const inst of this.cardInstances) {
-      if (inst.owner !== playerIdx) continue;
-      if (inst.zone !== zone) continue;
-      if (inst.name !== targetName) continue;
-      if (seen === rankAmongName) return inst;
-      seen++;
-    }
-    return null;
+    return alle[rang] || null;
   }
 
   /**
@@ -61738,7 +61982,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Karteileichen der Hand abräumen (Spielgestalter-Abschlussprüfung 24.12.2026): eine ausgespielte Karte bekommt auf dem Brett eine NEUE Instanz, ihre alte blieb mit `zone: 'hand'`
    * liegen und wirkte weiter — ein ausgespieltes Chosen Sacrifice ließ sich beliebig oft „aus der Hand" opfern, Hand-Auslöser zweiter Kopien feuerten doppelt. Läuft nur, wenn nichts
-   * mehr auflöst (`_runPostChainActions`): je Name bleiben so viele Instanzen, wie Karten auf der Hand liegen; zuerst gehen die beim Entnehmen gemerkten (`_ausHandEntnommen`).
+   * mehr auflöst (`_runPostChainActions`): je Name bleiben so viele Instanzen, wie Karten auf der Hand liegen; zuerst gehen die beim Entnehmen gemerkten (`_ausHandEntnommen`), dann Wirk-Instanzen mit Heldenspalte.
    */
   _handInstanzWirktNach(name) {
     // Karten, die nach dem Ausspielen keinen Brettplatz haben und deren Wirkung oder Aufräumen an der alten Handinstanz hängt (Giga Steroids: zweite Aktion; Dive Down, Teleport …).
@@ -61762,7 +62006,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const n of (this.gs.players[g[0].owner]?.hand || [])) if (n === g[0].name) soll++;
       let zuviel = g.length - soll;
       if (zuviel > 0 && this._handInstanzWirktNach(g[0].name)) continue;
-      if (zuviel > 0) for (const c of [...g.filter(x => x._ausHandEntnommen), ...g.filter(x => !x._ausHandEntnommen)]) { if (zuviel-- <= 0) break; this._untrackCard(c.id); c._handLeiche = true; }
+      if (zuviel > 0) for (const c of g.map((x, i) => [x._ausHandEntnommen ? 0 : x.heroIdx >= 0 ? 1 : 2, i, x]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(e => e[2])) { if (zuviel-- <= 0) break; this._untrackCard(c.id); c._handLeiche = true; }
       for (const c of g) if (c._ausHandEntnommen) delete c._ausHandEntnommen;
     }
   }
@@ -61800,6 +62044,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       seen++;
     }
     return -1;
+  }
+
+  /**
+   * Handplatz der Karte, die eben über `handZugang`/`handZugangFenster` & Co. auf die Hand kam (−1 = schon wieder weg). Nie `hand.length - 1` nehmen: die Zugangs-Hooks können schon weitere Karten
+   * gezogen haben (Albrecht, the Nerd) oder abwerfen lassen. `inst` = Rückgabe des Zugangs; ohne Instanz die letzte Kopie des Namens.
+   */
+  handPlatzVon(pi, cardName, inst = null) {
+    if (inst) return this._findHandIndexForInst(inst);
+    return (this.gs.players[pi]?.hand || []).lastIndexOf(cardName);
   }
 
   /**
@@ -62026,7 +62279,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (let hi = 0; hi < (ops.heroes || []).length; hi++) {
         const hero = ops.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
+        if (frostStumm(this, hero) || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
         if (hero.charmedBy === playerIdx) continue; // already charmed
         if (hero.controlledBy === playerIdx && hero.charmedBy == null) continue; // already controlled
 
@@ -63264,13 +63517,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // CC-locked stolen creatures: same gate as the own-creature loop
         // above. Slimer / Null Zone debuffs apply regardless of whose
         // turn the creature is being fired on.
-        // Universal negative-status immunity (Lunatic Golem 2+) keeps
-        // the creature activatable despite the CC it still carries.
-        if (this.istHartNegiert(inst)) continue;   // v1444
-        if (this.creatureAuraNegiert(inst)) continue;   // Creepy Clown: Aura / Nachwirkung
-        if (!this._creatureNegStatusImmune(inst)
-            && (inst.counters?.frozen || inst.counters?.stunned
-                || inst.counters?.negated || inst.counters?.nulled)) continue;
+        if (this.isCreatureEffectSuppressed(inst)) continue;   // dasselbe Prädikat wie der Server (Chilly Dog, Lunatic Golem …)
 
         const cd = this.getEffectiveCardData(inst) || cardDB[inst.name];
         if (!cd || !this.isChoosableAsCreature(inst, cd)) continue; // v704: + choosableAsCreature
@@ -63684,7 +63931,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const { physOwner: seite, heroIdx: hi, hero } of this.heroesControlledBy(playerIdx)) {
       const sps = this.gs.players[seite];
       if (!hero?.name || hero.hp <= 0) continue;
-      const heroParalysed = !!(hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.webbed);
+      const heroParalysed = !!(frostStumm(this, hero) || hero.statuses?.stunned || hero.statuses?.webbed);
 
       for (let zi = 0; zi < (sps.supportZones[hi] || []).length; zi++) {
         const slot = (sps.supportZones[hi] || [])[zi] || [];
@@ -64023,7 +64270,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (let hi = 0; hi < (ops.heroes || []).length; hi++) {
         const hero = ops.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
+        if (frostStumm(this, hero) || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
         if (hero.charmedBy === playerIdx) continue;
         if (hero.controlledBy === playerIdx && hero.charmedBy == null) continue;
 
@@ -64340,6 +64587,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     return true;
   }
 
+  /** Lizbeths Leihe (Leiher wie Geber): wie `_heroCanAct`, aber Frost legt Effekt und Abilities unter Chilly Dog nicht still — geliehen wird, nicht gehandelt. */
+  _leiheWirkt(playerIdx, heroIdx) {
+    const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
+    if (!hero?.name || hero.hp <= 0) return false;
+    const s = hero.statuses || {};
+    return !(frostStumm(this, hero) || s.stunned || s.negated || s.bound);
+  }
+
   /**
    * ★ W32a (Al, 22.10.2026): „Sie werden geblockt, wenn der Hero nicht angreifen kann (etwa, weil er Frozen ist)." Kann dieser Held (Brettseite `seite`, Index `heroIdx`) gerade
    * ANGREIFEN? Eine Stelle für alle Effekte, die als Attack EINES HELDEN zählen (Javelin Throw, Sword in a Bottle, Crusader's ×4, Bamboo Staff, Sacrificial Dagger, Infected
@@ -64536,14 +64791,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const leiher = this.gs.players[playerIdx]?.heroes?.[heroIdx];
     const kontrolleur = leiher ? this.heroSideOf(playerIdx, leiher) : playerIdx;
     if ((this.gs.activePlayer ?? -1) !== kontrolleur) return [];
-    if (!this._heroCanAct(playerIdx, heroIdx)) return [];
+    if (!this._leiheWirkt(playerIdx, heroIdx)) return [];
     if (this.netzSperrtAbilities(leiher)) return [];   // Webbed negiert die Abilities des Leihers — auch die geliehenen
     if (!this._heroBorrowsAbilities(playerIdx, heroIdx, mode)) return [];
     const oppIdx = this.opponentOf(kontrolleur);
     if (!this.gs.players[oppIdx]) return [];
     const out = [];
     for (const { physOwner, heroIdx: hi } of this.heroesControlledBy(oppIdx)) {
-      if (this._heroCanAct(physOwner, hi)) out.push({ playerIdx: physOwner, heroIdx: hi });
+      if (this._leiheWirkt(physOwner, hi)) out.push({ playerIdx: physOwner, heroIdx: hi });
     }
     return out;
   }
@@ -65098,9 +65353,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if ((inst.controller ?? inst.owner) !== pi) continue;
       const script = loadCardEffect(inst.name);
       if (!script?.grantsCrossHeroSurpriseActivation) continue;
-      const c = inst.counters;
-      if (c?.frozen || c?.stunned || c?.negated || c?.nulled) continue;
-      const hp = c?.currentHp ?? this._getCardDB()[inst.name]?.hp ?? 0;
+      if (this.isCreatureEffectSuppressed(inst)) continue;
+      const hp = inst.counters?.currentHp ?? this._getCardDB()[inst.name]?.hp ?? 0;
       if (hp <= 0) continue;
       return true;
     }
@@ -68887,6 +69141,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           const neu = { ...wahl, amount: eintrag.amount, cancelled: false };
           creatureEntries.push(neu);
         }
+        kontext.beiUmleitung?.(eintrag, wahl);
         this.sync();
       }
     }
@@ -69681,6 +69936,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           heroIdx: e.inst.heroIdx,
           slotIdx: e.inst.zoneSlot,
           cardName: e.inst.name,
+          inst: e.inst,   // die Creature selbst (`owner` ist hier der Kontrolleur, nicht die Brettseite)
         }));
       if (targetedTargets.length > 0) {
         const firstSource = entries.find(e => e.source)?.source || null;
@@ -70636,7 +70892,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // etc.) can attribute the death to the correct side — a cross-side
     // placed Chilly Wizard dying counts as the CONTROLLER's creature,
     // not the original owner's.
-    const deathInfo = { name: e.inst.name, zusatzName: e.inst.counters?._zusatzName || null, owner: e.inst.owner, originalOwner: e.inst.originalOwner, controller: e.inst.controller ?? e.inst.owner, seite: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot, instId: e.inst.id, level: this.kreaturLevelJetzt(e.inst), todStapel: (typeof e.inst.counters?._dyingThisBatch === 'number') ? e.inst.counters._dyingThisBatch : null };   // v1334: level; todStapel: Schadens-Stapel, in dem sie stirbt
+    const deathInfo = { name: e.inst.name, zusatzName: e.inst.counters?._zusatzName || null, owner: e.inst.owner, originalOwner: e.inst.originalOwner, controller: e.inst.controller ?? e.inst.owner, seite: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot, instId: e.inst.id, turnPlayed: e.inst.turnPlayed, level: this.kreaturLevelJetzt(e.inst), todStapel: (typeof e.inst.counters?._dyingThisBatch === 'number') ? e.inst.counters._dyingThisBatch : null };   // v1334: level; todStapel: Schadens-Stapel, in dem sie stirbt
     // If this creature contributed to hand-size math (e.g. Royal Corgi's
     // -3 bonus, or a hypothetical reducer-creature), flag the owner for a
     // hand-limit recheck once the batch settles.
@@ -74454,8 +74710,10 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     const oldName = hero.name;
     const newName = stack[stack.length - 1];
-    const newCardData = cardDB[newName];
+    let newCardData = cardDB[newName];
     if (!newCardData) return { success: false };
+    // Night unter fremdem Namen: die Karte darunter ist weiter Night, ihr Grundwert also Nights Attack-Wert, nicht der der namensgebenden Karte.
+    if (hero._umbenannt?.name === newName && typeof cardDB[hero._umbenannt.karte]?.atk === 'number') newCardData = { ...newCardData, atk: cardDB[hero._umbenannt.karte].atk };
 
     // Night, the Herald of Chess (Spielgestalter 24.12.2026): der Aufstieg hat ihre HP nicht verändert, also nimmt auch der Abstieg von dieser Form nichts — die EINZIGE Ausnahme.
     const _hpUnveraendert = Array.isArray(hero._hpBleibtTiefen) && hero._hpBleibtTiefen.at(-1) === stack.length;
