@@ -136,7 +136,7 @@ module.exports = {
       let schleifen = 0;
       while (offen.length > 0 && schleifen++ < 8) {
         // Nur, was noch auf der Hand liegt.
-        const waehlbar = offen.filter(n => (ps.hand || []).includes(n));
+        const waehlbar = offen.filter(n => (ps.hand || []).includes(n) && !engine.handEinsatzGesperrt(pi, n));
         if (waehlbar.length === 0) break;
 
         const wahl = await engine.promptGeneric(pi, {

@@ -55,7 +55,7 @@ async function beschwoereMitGeliehenemHeld(engine, pi, feld, heroIdx, hostHero) 
   if (!ps || ps.summonLocked) return { played: false };
   const cardDB = engine._getCardDB();
   const passt = (z) => (z.owner ?? pi) === feld && z.heroIdx === heroIdx;
-  const namen = [...new Set(ps.hand || [])].filter(n => cardDB[n]?.cardType === 'Creature'
+  const namen = [...new Set(ps.hand || [])].filter(n => cardDB[n]?.cardType === 'Creature' && !engine.handEinsatzGesperrt(pi, n)
     && eligibleSummonZones(engine, pi, n, { nachKontrolle: true }).some(passt));
   if (namen.length === 0) return { played: false };
   const wahl = await engine.promptGeneric(pi, {

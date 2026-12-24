@@ -227,6 +227,7 @@ module.exports = {
         const wahl = await engine.promptGeneric(oi, {
           type: 'cardGalleryMulti',
           cards: (ops.discardPile || []).map(n => ({ name: n, source: 'discard' })),
+          stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
           title: CARD_NAME,
           description: `Choose ${LOESCHEN} cards from your discard pile to delete.`,
           selectCount: LOESCHEN,

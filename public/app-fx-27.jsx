@@ -76,7 +76,7 @@ function ppFx27Spur(ks) {
  * `p` = Weg (0 = auf der Zone, 1 = am Ziel), `spiegel` = Blickrichtung (1 | −1 | dünne Zwischenwerte), `wackeln` = Zittern in Pixeln, `laden` = Aufladen vor dem Start.
  * Die Anteile entsprechen den Keyframes in style.css (`ramCharge` 12 %, `ramJetCharge` 45 %, `ramBackCharge` 26 % Aufprall), der Server verlässt sich darauf.
  */
-function ppFx27Zeitlinie(art, dur, pZiel, durch) {
+function ppFx27Zeitlinie(art, dur, pZiel, durch, halt) {
   if (art === 'rakete') {
     // Zünden (Hocke, Zittern wird stärker) → kurzes Ausholen → Raketenstart bis zum Einschlag (45 %) → Halten am Ziel (Zittern, Federung) → Rückflug → Landung
     const K = PP_FX27_RAKETE, Z = dur * K.zuenden, S0 = dur * K.start, A = dur * K.aufprall, H = dur * K.halt, R = dur * K.heim;
@@ -117,7 +117,7 @@ function ppFx27Zeitlinie(art, dur, pZiel, durch) {
   }
   // Standard (`ramCharge`): Aufprall bei 12 %, Rückweg 22 → 30 %. Ist die Strecke dabei kürzer als 4 Bilder (kurze Dauer), beginnt der Hinweg früher — der Aufprall bleibt auf 12 %.
   const A = dur * 0.12, leg = Math.min(A, Math.max(dur * 0.07, 4 * PP_FX27_BILD)), s = A - leg;
-  const R0 = dur * 0.22, R1 = R0 + Math.max(dur * 0.08, 4 * PP_FX27_BILD);
+  const R0 = dur * 0.22 + Math.max(0, Math.min(800, halt || 0)), R1 = R0 + Math.max(dur * 0.08, 4 * PP_FX27_BILD);   // `halt` (ms): länger am Ziel stehen, bevor es zurückgeht (Phoenix Tackle)
   const f = ppFx27Spur([[0, 0], [s, 0, PP_FX27_IO], [A, 1], [R0, 1, PP_FX27_IO], [R1, 0]]);
   return { aufprall: A, ende: R1 + PP_FX27_BILD, pose(t) { return { p: f(t), spiegel: 1, wackeln: 0, laden: t < s && s >= PP_FX27_BILD }; } };
 }
@@ -333,6 +333,10 @@ function ppFx27Figur(srcEl, tgtEl, opt) {
     F.platz = F.canvas = F.steher = null;
     if (zurueck) F.hist.length = 0;
   };
+  // Kopfhöhe am eigenen Platz, vor der ersten Bewegung gemessen (HP-Balken eines Rammers, der unterwegs Schaden nimmt: Rückstoß)
+  F.kopfHeim = null;
+  try { srcEl._ppFigurFahrt = null; const k = window.ppFx52KopfOben ? window.ppFx52KopfOben(srcEl) : null; if (k != null) F.kopfHeim = k - srcEl.getBoundingClientRect().top; } catch (e) { /* ohne Kopfhöhe */ }
+  srcEl._ppFigurFahrt = F;
   if (!F.binde()) { srcEl._ppRammt = Math.max(0, (srcEl._ppRammt || 1) - 1); srcEl._ppFigurFahrt = null; HA.markiere(); return null; }
 
   F.lebt = () => !F.beendet && srcEl.isConnected && F.binde();
@@ -446,7 +450,7 @@ function ppFx27RammFigur(ev) {
   const durch = ppFx27Durch(ev);
   const fig = ppFx27Figur(ev.srcEl, ev.tgtEl, { art, durch: durch && art !== 'jet' && art !== 'rueck' && art !== 'rakete' });
   if (!fig) return null;
-  const zl0 = ppFx27Zeitlinie(art, dur, fig.pZiel, durch);
+  const zl0 = ppFx27Zeitlinie(art, dur, fig.pZiel, durch, ev.halt);
   // Aufladen vor dem Dash (app-fx-68; Server: `lade` im Ramm-Ereignis, die Engine wartet um dieselbe Zeit länger): die Figur bleibt `lade` ms in der Hocke (laden), erst dann läuft die
   // Zeitlinie — Aufprall und Ende verschieben sich um genau `lade`. Nicht für Rückwärtsrammen, Jetpack und Funkenlauf (die laden nicht).
   const lade = (ev.lade > 0 && art !== 'rueck' && art !== 'jet' && art !== 'sterne' && art !== 'rakete') ? ev.lade : 0;

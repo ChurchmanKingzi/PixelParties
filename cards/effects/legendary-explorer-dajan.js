@@ -38,17 +38,19 @@
 //      Phase activations.
 //    • neverPlayable     — the script self-declares
 //      "no effect when played" (Mystery Box).
-//    • manualGoldCost    — cost is computed dynamic-
-//      ally inside resolve (Dark Gear scales with
-//      target Creature level, etc.); the -10 rebate
-//      doesn't compose cleanly with a script-driven
-//      gold deduction.
+//    • einzigeAktion     — "must be the only Action"
+//      (Difficulty Lever): his effect costs one.
+//
+//  Artifacts that compute their own Cost (Beer, Dark
+//  Gear …) pay the finished Cost minus 10
+//  (`_imDeckSpiel`, `engine._deckSpielRabatt`).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { anlegeZonenZahl } = require('./_moana-shared');
 const { artefaktKreaturZonen } = require('./_free-artifact-shared');
+const { spielfrageNichtAusHand } = require('./_hand-resolve');
 
 const CARD_NAME = 'Legendary Explorer Dajan';
 const COST_REDUCTION = 10;
@@ -60,11 +62,11 @@ const COST_REDUCTION = 10;
 function _isPlayableArtifact(cd, script) {
   if (!cd || cd.cardType !== 'Artifact') return false;
   if (script?.neverPlayable) return false;
-  if (script?.manualGoldCost) return false;
+  if (script?.einzigeAktion) return false;   // „must be the only Action" (Difficulty Lever): Dajans Effekt hat die Aktion schon verbraucht
   const sub = (cd.subtype || '').toLowerCase();
   if (sub === 'reaction') return false;
   if (sub === 'surprise') return false;
-  // Spielgestalter 24.12.2026: Areas (Smuggler's Pier) und Artifact Creatures sind erlaubt; Artifacts mit veränderlichen Kosten (`manualGoldCost`: Beer, Book of Doom …) nicht.
+  // Spielgestalter 24.12.2026: alles andere ist erlaubt, auch Areas (Smuggler's Pier), Artifact Creatures und Artifacts mit veränderlichen Kosten (Beer, Book of Doom …).
   return true;
 }
 
@@ -84,8 +86,19 @@ function _countCopies(arr, cardName) {
  * Handkarte) und kein Gratis-Kauf des Conquerors (`ausDeck`: der gilt nur fuer Karten aus der Hand).
  */
 function _artifactCost(engine, pi, cardName) {
+  if (loadCardEffect(cardName)?.manualGoldCost) return 0;   // rechnet selbst (`_imDeckSpiel`): der Preis steht erst mit den gewählten Zielen fest
   const pc = engine.artifactPlayCost(pi, cardName, -1, { ausDeck: true });
   return Math.max(0, pc.cost - COST_REDUCTION);
+}
+
+/**
+ * Fragen an ein Artifact mit eigener Kostenrechnung (`manualGoldCost`), als würde es gerade aus dem Deck gespielt: die Engine zieht die 10 von den FERTIGEN Kosten ab
+ * („You must still pay the Artifact's Cost, but it is reduced by 10": Beer an 3 Zielen = 12 − 10 = 2; `engine._deckSpielRabatt`).
+ */
+function _imDeckSpiel(engine, pi, cardName, fn) {
+  const vorher = engine._deckSpielScope;
+  engine._deckSpielScope = { pi, cardName, rabatt: loadCardEffect(cardName)?.manualGoldCost ? COST_REDUCTION : 0 };
+  try { return fn(); } finally { engine._deckSpielScope = vorher; }
 }
 
 /** Verbraucht die einmaligen Rabatte, die in den Preis eingingen (wie der Hand-Weg im Server): Misfires Nullpreis und Shu'Chakus Rabatt aufs naechste Artefakt. */
@@ -114,13 +127,23 @@ function _jetztSpielbar(engine, pi, cardName, script) {
   const gs = engine.gs;
   if (engine.isBorisBlocked?.(script, pi)) return false;
   if (engine.zurueckmischAktivierungGesperrt?.(pi, script)) return false;
-  try { if (script?.canActivate && !script.canActivate(gs, pi, engine)) return false; }
+  // Heldenbezogenes Tor (Open Invitation): gesperrt nur, wenn die Karte bei KEINEM eigenen Helden spielbar wäre (wie `_free-artifact-shared.spielweg`).
+  if (typeof script?.canPlayWithHero === 'function') {
+    const cd = engine._getCardDB()[cardName];
+    const irgendwo = (gs.players[pi]?.heroes || []).some((h, hi) => {
+      if (!h?.name) return false;
+      try { return !!script.canPlayWithHero(gs, pi, hi, cd, engine); } catch { return true; }
+    });
+    if (!irgendwo) return false;
+  }
+  // Die Karte liegt im Deck: eine gleichnamige Handkarte ist eine andere (`_hand-resolve.andereHandIndizes`).
+  try { if (script?.canActivate && !_imDeckSpiel(engine, pi, cardName, () => spielfrageNichtAusHand(gs.players[pi], () => script.canActivate(gs, pi, engine)))) return false; }
   catch { /* kaputtes Tor sperrt nicht */ }
   const zielend = !!(script?.isTargetingArtifact && typeof script.getValidTargets === 'function' && script.targetingConfig);
   if (zielend) {
     try {
       const config = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, 0) : script.targetingConfig;
-      if (!config?.alwaysConfirmable && (script.getValidTargets(gs, pi, engine) || []).filter(t => !t?.ineligible).length === 0) return false;
+      if (!config?.alwaysConfirmable && (_imDeckSpiel(engine, pi, cardName, () => script.getValidTargets(gs, pi, engine)) || []).filter(t => !t?.ineligible).length === 0) return false;
     } catch { return false; }
   }
   return true;
@@ -154,6 +177,8 @@ function _buildEligibleGallery(engine, pi) {
     if (script?.blockedBySummonLock && ps.summonLocked) continue;
     if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.hasLegalEquipHero(cardName, pi)) continue;
     if (_istKreatur(cd, script) && artefaktKreaturZonen(engine, pi, cardName).length === 0) continue;
+    // Ein Artifact ohne Ausrüsten/Beschwören braucht eine Wirkung beim Spielen (Secret … Spice wirkt nur in der Hand).
+    if (!_istUnterart(cd, 'equipment') && !_istKreatur(cd, script) && typeof script?.resolve !== 'function') continue;
     if (_oncePerGameVerbraucht(ps, script, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
     // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
     // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.
@@ -163,7 +188,7 @@ function _buildEligibleGallery(engine, pi) {
     if (!engine.canAffordGold(pi, reducedCost, cardName)) continue;
     seen.add(cardName);
     out.push({
-      name: cardName, source: 'deck', cost: reducedCost,
+      name: cardName, source: 'deck', ...(script?.manualGoldCost ? {} : { cost: reducedCost }),
       count: _countCopies(ps.mainDeck, cardName),
     });
   }
@@ -370,7 +395,7 @@ async function _playCreature(engine, pi, cardName, cost) {
  * resolveResults — same contract doConfirmPotion / doUseArtifactEffect
  * use, so existing artifact scripts behave correctly.
  */
-async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn) {
+async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn, kettenPreis = cost) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
 
@@ -384,14 +409,14 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn) {
   delete engine.gs._spellPlacedOnBoard;
   const aus = async (...args) => {
     const vorher = engine._deckSpielScope;
-    engine._deckSpielScope = { pi, cardName };
+    engine._deckSpielScope = { pi, cardName, rabatt: loadCardEffect(cardName)?.manualGoldCost ? COST_REDUCTION : 0 };
     if (areaInst) engine._gratisArtifactInst = areaInst;
     try { return await resolveFn(...args); }
     finally { engine._deckSpielScope = vorher; if (areaInst) engine._gratisArtifactInst = null; }
   };
   const chainResult = await engine.executeCardWithChain({
     fromBoard: true,   // v1323: aus dem DECK gespielt — kein Hand-Spiel (The Master's Plan)
-    cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
+    cardName, owner: pi, cardType: 'Artifact', goldCost: kettenPreis,
     resolve: aus,
   });
 
@@ -533,7 +558,7 @@ module.exports = {
     if (!ps.mainDeck.includes(chosenName)) return false;
 
     // Per-script gating that doUseArtifactEffect normally honours.
-    if (script?.canActivate && !script.canActivate(gs, pi, engine)) return false;
+    if (!_jetztSpielbar(engine, pi, chosenName, script)) return false;
 
     const subLower = (cd.subtype || '').toLowerCase();
     const isEquip = subLower === 'equipment';
@@ -543,6 +568,7 @@ module.exports = {
 
     // ── Step 2: subtype dispatch ──
     let success = false;
+    const goldVorher = ps.gold || 0;
     if (isEquip) {
       success = await _playEquip(engine, pi, chosenName, cd, cost);
       if (!success) return false; // Cancelled before commitment.
@@ -552,10 +578,17 @@ module.exports = {
       if (!success) return false;
     } else if (isTargeting) {
       // Build validTargets + run the script's UI prompt inline.
-      const validTargets = script.getValidTargets(gs, pi, engine) || [];
-      const config = typeof script.targetingConfig === 'function'
-        ? script.targetingConfig(gs, pi, cost)
-        : { ...script.targetingConfig };
+      // Artifact mit eigener Kostenrechnung: Preis je Ziel und Zielzahl wie beim Handspiel (server.js), die 10 gehen vom fertigen Preis ab.
+      const eigenerPreis = !!script.manualGoldCost;
+      const { validTargets, config, jeZiel } = _imDeckSpiel(engine, pi, chosenName, () => {
+        const je = eigenerPreis ? engine.artifactPlayCost(pi, chosenName, -1, { ausDeck: true }).cost : cost;
+        const c = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, je, engine, -1) : { ...script.targetingConfig };
+        if (eigenerPreis && !c.maxTotal) {
+          const budget = engine.goldBudget(pi, chosenName);
+          c.maxTotal = je > 0 && budget !== Infinity ? Math.floor(budget / je) : 99;
+        }
+        return { validTargets: script.getValidTargets(gs, pi, engine) || [], config: c, jeZiel: je };
+      });
       if (validTargets.length === 0 && !config.alwaysConfirmable) return false;
 
       const selectedIds = await engine.promptEffectTarget(pi, validTargets, {
@@ -570,6 +603,7 @@ module.exports = {
         minRequired: config.minRequired,
         alwaysConfirmable: config.alwaysConfirmable,
         greenSelect: config.greenSelect,
+        dynamicCostPerTarget: config.dynamicCostPerTarget, dynamicCostRabatt: config.dynamicCostRabatt,
       });
       if (!selectedIds) return false;
       if (script.validateSelection
@@ -582,7 +616,8 @@ module.exports = {
       const deckIdx = _taken_deckIdx.idx;
 
       const result = await _runArtifactResolve(engine, pi, chosenName, cost,
-        async () => script.resolve(engine, pi, selectedIds, validTargets));
+        async () => script.resolve(engine, pi, selectedIds, validTargets),
+        eigenerPreis ? Math.max(0, _imDeckSpiel(engine, pi, chosenName, () => engine.eigenerArtefaktPreis(pi, chosenName, jeZiel, selectedIds, validTargets)) - COST_REDUCTION) : cost);
       if (result === null) {
         // Aborted — return to deck and bail.
         engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });
@@ -628,7 +663,7 @@ module.exports = {
 
     engine.log('dajan_play_from_deck', {
       player: ps.username, artifact: chosenName,
-      rawCost, paid: cost, reduction: COST_REDUCTION,
+      rawCost, paid: script?.manualGoldCost ? Math.max(0, goldVorher - (ps.gold || 0)) : cost, reduction: COST_REDUCTION,
     });
     engine.sync();
     return success;

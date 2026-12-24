@@ -72,15 +72,9 @@ async function maybeKeepGemInHand(engine, pi, gemName) {
   // die man „behalten" koennte — also keine Abwurfkosten, der Edelstein geht regulaer in die Ablage.
   if (engine._deckSpielScope && engine._deckSpielScope.pi === pi && engine._deckSpielScope.cardName === gemName) return { keepInHand: false };
 
-  // No discardable cards → can't pay the keep-in-hand cost.
-  // Reaction gems: hand has already had the gem spliced out by the
-  // engine before resolve, so 0 means truly empty. Non-reaction gems:
-  // the gem itself is still pinned in hand (the splice runs AFTER
-  // resolve), so 1 means "only the gem", which is also unpayable.
+  // Ohne eine ANDERE Handkarte ist das Behalten nicht bezahlbar.
   // ★ W77b (Al: „Eine Karte selbst zählt NIE als legales Abwurf-Material für ihre eigenen Kosten"): die Wahl trägt die Plätze OHNE die aufzulösende Karte
   // (`_handIndizesOhneAufloesende`) — vorher verließ sie sich auf die Sperre im Client; ein anderer Client / eine Antwort ohne Prüfung hätte das Juwel selbst abwerfen können.
-  const minHand = gemName === 'Magic Topaz' ? 1 : 2;
-  if ((ps.hand || []).length < minHand) return { keepInHand: false };
   const erlaubt = engine._handIndizesOhneAufloesende(ps);
   if (erlaubt.length === 0) return { keepInHand: false };
 

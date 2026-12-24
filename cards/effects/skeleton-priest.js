@@ -56,6 +56,7 @@ function eligibleSpells(ps, engine, pi, wirker = null) {
 }
 
 module.exports = {
+  effektBrauchtStapel: 'discard',   // Knight of Kings [B]: nichts verlässt die Ablage → ausgegraut
   activeIn: ['support'],
   creatureEffect: true,
 

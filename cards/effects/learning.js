@@ -195,7 +195,7 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
   // ★ Fix 14.12.2026 (Spielgestalter: Effekt-Güsse prüften die Spielvoraussetzungen nur teilweise): alle übrigen Tore der Engine — Einmal pro Spiel (Divine Gift),
   // Namenssperren (Divine Gift of Creation), Eraser Beam, Thalia, Friendship, Nulled/Silenced, Duignos Zusatzaktions-Sperre … („use it as an additional Action").
   // Stufe und Wisdom prüft Learning oben selbst (eigener Wisdom-Pool, der auslösende Zauber liegt noch in der Hand).
-  if (!engine.kannSofortWirken(pi, heroIdx, name, hs, { alsZusatzaktion: true })) return false;
+  if (!engine.kannSofortWirken(pi, heroIdx, name, hs, { alsZusatzaktion: true, ausHand: true })) return false;
   return true;
 }
 

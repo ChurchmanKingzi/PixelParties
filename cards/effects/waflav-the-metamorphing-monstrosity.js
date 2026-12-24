@@ -62,6 +62,7 @@ function effectAvailable(engine, id, pi, heroIdx, hs = pi) {
   if (engine.gs.hoptUsed?.[effKey(id, pi, heroIdx)] === engine.gs.turn) return false;
   const ps = engine.gs.players[pi];
   if (!ps) return false;
+  if (id === 'deck' && require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]
   if (id === 'deck') return W.attachableAbilitiesIn(engine, pi, heroIdx, ps.mainDeck, hs).length > 0;
   // ★ 12.11. (Al: „Effekte, die Abilities von der Hand anlegen, auch aus der Extra-Hand“): „from your hand“ = Hand + Crestinas Vorrat.
   if (id === 'hand') return W.attachableAbilitiesIn(engine, pi, heroIdx, engine.handUndVorratListe(pi), hs).length > 0;

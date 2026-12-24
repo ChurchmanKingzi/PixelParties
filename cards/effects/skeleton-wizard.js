@@ -88,6 +88,7 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
     const name = liste[i];
     const cd = cardDB[name];
     if (!cd) continue;
+    if (engine.handEinsatzGesperrt(pi, name)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     if (!hasCardType(cd, 'Spell')) continue;
     if ((cd.subtype || '').toLowerCase() !== 'normal') continue;
     if (!hasSpellSchool(cd, SCHOOL)) continue;

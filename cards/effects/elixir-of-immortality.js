@@ -499,6 +499,15 @@ function pileAufloesen(engine, ps, perm) {
   });
 }
 
+/** Wo ein gefallenes Ziel stand — zur Unterscheidung gleichnamiger Ziele. */
+function platzText(engine, pi, d) {
+  const seite = d.seite ?? pi;
+  const links = `Hero ${d.heroIdx + 1}`;
+  if (d.deathType === 'hero') return seite === pi ? links : `${links} (opponent's side)`;
+  const wirt = engine.gs.players[seite]?.heroes?.[d.heroIdx]?.name;
+  return `${links}${wirt ? ` (${wirt})` : ''}, Support Zone ${d.zoneSlot + 1}`;
+}
+
 async function resolveElixirPending(engine, pi, perm) {
   const ps = engine.gs.players[pi];
   pileAufloesen(engine, ps, perm);
@@ -539,10 +548,19 @@ async function resolveElixirPending(engine, pi, perm) {
       description: 'Multiple targets fell! Choose one to revive.',
       cancellable: false,
     });
-    if (result?.cardName) {
-      chosen = allDead.find(d => d.name === result.cardName) || allDead[0];
-    } else {
-      chosen = allDead[0];
+    // Die Galerie nennt nur Name und Quelle; Gleichnamige unterscheidet der Platz — sie kehren an verschiedene Orte zurück.
+    const quelle = (d) => (d.deathType === 'hero' ? 'hero' : 'discard');
+    const passend = allDead.filter(d => d.name === result?.cardName && (!result.source || quelle(d) === result.source));
+    chosen = passend[0] || allDead.find(d => d.name === result?.cardName) || allDead[0];
+    if (passend.length > 1) {
+      const wahl = await engine.promptGeneric(pi, {
+        type: 'optionPicker',
+        title: 'Elixir of Immortality',
+        description: `Which ${chosen.name} do you want to revive?`,
+        options: passend.map((d, i) => ({ id: String(i), label: platzText(engine, pi, d) })),
+        cancellable: false,
+      });
+      chosen = passend[Number(wahl?.optionId)] || chosen;
     }
   }
 

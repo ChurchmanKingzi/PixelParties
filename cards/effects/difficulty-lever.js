@@ -127,7 +127,7 @@ function faehigeHelden(engine, pi, zauber = null) {
     const s = hero.statuses || {};
     if (s.frozen || s.stunned || s.webbed || s.negated) continue;
     if (hero._actionLockedTurn === engine.gs.turn) continue;
-    if (zauber && !engine.kannSofortWirken(pi, hi, zauber, physOwner, { alsZusatzaktion: true })) continue;
+    if (zauber && !engine.kannSofortWirken(pi, hi, zauber, physOwner, { alsZusatzaktion: true, ausHand: true })) continue;
     out.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
   }
   return out;
@@ -150,6 +150,8 @@ function aktionNochFrei(engine, pi) {
 
 module.exports = {
   oncePerGame: true,
+  /** „This must be the only Action to perform this turn": Effekte, die selbst die Aktion kosten (Dajan), können die Karte nie spielen. */
+  einzigeAktion: true,
 
   canActivate(gs, pi, engine) {
     const ps = gs.players[pi];

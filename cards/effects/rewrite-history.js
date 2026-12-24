@@ -75,6 +75,7 @@ function maxLevelFuer(engine, ctxOrPi, heroIdx, feld) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   inherentAction: true,
   cpuMeta: { scalesWithSchool: 'Magic Arts' },
 

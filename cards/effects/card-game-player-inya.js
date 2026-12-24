@@ -152,12 +152,9 @@ module.exports = {
 
       // Must have a free base support zone on Inya.
       // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
-      const supZones = gs.players[feld]?.supportZones?.[heroIdx] || [];
       const spellName = ctx.spellName;
-      let hasFree = false;
-      for (let z = 0; z < 3; z++) {
-        if ((supZones[z] || []).length === 0) { hasFree = true; break; }
-      }
+      if (ps.summonLocked) return;   // Create Illusion: „cannot summon Creatures for the rest of the turn"
+      let hasFree = require('./_biomancy-shared').freeSupportSlots(engine, feld, heroIdx).length > 0;   // samt Zusatzzonen (Slippery Ice, Inseln)
       // W64a (Al, 23.10.2026: Creature-Tokens teilen bei aktiver Alice): auch die Zone eines Buddys GLEICHEN Namens (derselbe Zauber) zaehlt als frei.
       // W66b (Al, 23.10.2026): ALLE Fantasy Buddys teilen eine Zone, unabhaengig vom Zaubernamen (Teil-Name Fantasy Buddy Token).
       if (!hasFree) hasFree = require('./_biomancy-shared').teilbareSlots(engine, pi, feld, heroIdx, require('./_alice-shared').FANTASY_BUDDY_TEILNAME).length > 0;
@@ -184,7 +181,7 @@ module.exports = {
       // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden,
       // Kontrolle beim Spieler, der Inya gerade fuehrt.
       const placeResult = engine.safePlaceInSupport(spellName, feld, heroIdx, -1,
-        { teilName: require('./_alice-shared').FANTASY_BUDDY_TEILNAME, ...(feld !== pi ? { controller: pi } : {}) });   // W66b: Teil-Name aller Buddys
+        { alsCreature: true, teilName: require('./_alice-shared').FANTASY_BUDDY_TEILNAME, ...(feld !== pi ? { controller: pi } : {}) });   // W66b: Teil-Name aller Buddys
       if (!placeResult) return; // Race: zone filled mid-prompt.
 
       const { inst, actualSlot } = placeResult;

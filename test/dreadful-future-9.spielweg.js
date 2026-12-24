@@ -116,7 +116,7 @@ const SZENEN = {
   },
   // Spielbarkeit statt stummem Abbruch.
   spielbar: async () => {
-    const rumor = (datei, gesperrt) => { const t = szene(); if (gesperrt) t.ps._oppHandInteractionLockedTurn = t.gs.turn; return karte(datei).spellPlayCondition(t.gs, 0, t.e); };
+    const rumor = (datei, gesperrt) => { const t = szene({ handB: ['Bird'] }); if (gesperrt) t.ps._oppHandInteractionLockedTurn = t.gs.turn; return karte(datei).spellPlayCondition(t.gs, 0, t.e); };
     const blind = (wirker) => { const t = szene(); stelle(t, 'The Sun Sword', 0, 0, 0); return karte('blind-destruction').canPlayWithHero(t.gs, 0, wirker, null, t.e); };
     const bs = (deck) => { const t = szene(); t.ps.mainDeck = n('Bird', deck); t.ps.discardPile.push(...n('Heal', 4)); return karte('brainstorming').spellPlayCondition(t.gs, 0, t.e); };
     return { gesperrt: ['spreading-rumor', 'accusation', 'rain-of-spores'].map(d => rumor(d, true)), frei: ['spreading-rumor', 'accusation', 'rain-of-spores'].map(d => rumor(d, false)), blind: [blind(0), blind(1)], brainstorming: [bs(0), bs(1)] };

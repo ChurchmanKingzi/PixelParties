@@ -119,6 +119,7 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
   const choice = await engine.promptGeneric(pi, {
     type: 'cardGallery',
     cards: peeked.map(name => ({ name, source: 'deck' })),
+    stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
     title: CARD_NAME,
     description: `Choose 1 card from the top ${peekCount} of ${ops.username}'s deck. The rest go to the bottom of their deck.`,
     confirmLabel: '🎯 Take',

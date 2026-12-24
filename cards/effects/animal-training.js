@@ -8,7 +8,7 @@
 //
 //  ── ABLAUF ──────────────────────────────────────────────────────────────
 //  ① Zielwahl: die kanonische Schadens-Zielwahl (`ctx.promptDamageTarget`: Truth-Seeing Eye, Taunt, Zielschutz, Umleiter, Surprises, Post-Target-Reaktionen) — jedes Ziel, Held oder
-//     Creature, beide Seiten, nur nicht der Angreifer selbst (wie Hammer Throw/Tail Slap). Genau EIN Ziel (`neverMultiTarget`).
+//     Creature, beide Seiten, nur nicht der Angreifer selbst (wie Hammer Throw/Tail Slap). Genau EIN Ziel; Andras darf den Attack auf ein zweites ausdehnen.
 //  ② Schaden = die AKTUELLE Attack-Stat des Nutzers beim Auflösen (`usesHeroAtk`, Typ `attack`: Reduktionen, Schilde, Immunitäten & Co. greifen wie bei jeder Attack).
 //  ③ „If this Attack would defeat a Creature your opponent controls … instead": ENGINE-VERTRAG `quelleErsetztNiederlage` (`_engine.js` → `_quelleErsetztNiederlage`, Gegenstück zu
 //     `selfPreDefeat`). Die Engine ruft ihn im Schadens-Batch, wenn ein Attack-Treffer einer Heldenquelle eine Creature besiegen WÜRDE — NACH den Hand-Reaktionen des Kontrolleurs
@@ -112,7 +112,6 @@ module.exports = {
 
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
-  neverMultiTarget: true,   // „Choose a target": genau EIN Ziel
 
   /**
    * ★ ENGINE-VERTRAG `quelleErsetztNiederlage` (siehe `_engine.js`): „If this Attack would defeat a Creature your opponent controls, you may fully heal its HP instead and take permanent

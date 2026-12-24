@@ -38,8 +38,9 @@ const CARD_NAME = 'Paraseed Zombie';
 function findeParaseed(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return null;
-  const inHand = (ps.hand || []).find(n => isParaseedCreature(n, engine));
+  const inHand = (ps.hand || []).find(n => isParaseedCreature(n, engine) && !engine.handEinsatzGesperrt(pi, n));
   if (inHand) return { name: inHand, from: 'hand' };
+  if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return null;   // Knight of Kings [B]
   const imDeck = (ps.mainDeck || []).find(n => isParaseedCreature(n, engine));
   if (imDeck) return { name: imDeck, from: 'deck' };
   return null;

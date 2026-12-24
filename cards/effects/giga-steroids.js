@@ -246,12 +246,9 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return { cancelled: true };
 
-    // Locate this Giga Steroids' inst. doUseArtifactEffect splices the
-    // card from hand AFTER `resolve` returns, so at this point the
-    // inst is still tracked at zone='hand'.
-    const inst = engine.cardInstances.find(c =>
-      c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME,
-    );
+    // Die gespielte Karte trägt die Gewährung: aus der Hand oder Crestinas Vorrat ihre Instanz; aus dem Deck gespielt (Dajan, Sky Archeologist)
+    // gibt es keine — dann die Karte, wie sie gleich in der Ablage liegt.
+    const inst = engine.aufloesendeInstanz(pi, CARD_NAME) || engine._trackCard(CARD_NAME, pi, 'discard', -1, -1);
     if (!inst) return { cancelled: true };
 
     // Per-instance additional-action provider. Owner-wide

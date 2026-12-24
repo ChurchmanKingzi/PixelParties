@@ -37,6 +37,7 @@ function darfErsetzen(engine, pi, inst, name) {
 }
 
 module.exports = attachSteamEngine({
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   creatureEffect: true,
 
   /**

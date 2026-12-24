@@ -31,8 +31,7 @@ module.exports = {
     // Grundpreis aus (`selfPricedArtifacts`, server.js); der Zielwaehler deckelt die Zielzahl nach Budget (`maxTotal`).
     // Mindestens EIN Ziel muss bezahlbar sein (die Wahl verlangt eines), mit der billigsten Kopie der Hand.
     if (engine) {
-      const preise = (gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? engine.artifactPlayCost(pi, CARD_NAME, i).cost : null)).filter(p => p != null);
-      if (!engine.canAffordGold(pi, preise.length ? Math.min(...preise) : engine.artifactPlayCost(pi, CARD_NAME, -1).cost, CARD_NAME)) return false;
+      if (!engine.canAffordGold(pi, engine.stufenArtefaktPreis(pi, CARD_NAME, 1), CARD_NAME)) return false;
     }
     return true;
   },
@@ -48,26 +47,18 @@ module.exports = {
     return [...ownHeroes, ...ownCreatures, ...oppHeroes, ...oppCreatures];
   },
 
-  targetingConfig(gs, pi, cost, engine) {
-    const ps = gs.players[pi];
-    // Budget statt rohem Kontostand (Als Report 16.8.): mit Kent
-    // stehen 20 Gold mehr zur Verfuegung, und der Ziel-Waehler muss das
-    // wissen — sonst bietet er zu wenige Ziele an. `engine` liegt hier
-    // als 5. Parameter an; aeltere Aufrufer ohne ihn fallen sauber auf
-    // den Kontostand zurueck.
-    const budget = engine?.goldBudget ? engine.goldBudget(pi, CARD_NAME) : (ps.gold || 0);
-    const maxTargets = cost > 0
-      ? (budget === Infinity ? 99 : Math.floor(budget / cost))
-      : 99;
+  targetingConfig(gs, pi, cost, engine, handIdx) {
+    // Zielzahl nach Budget (samt Kents Kreditrahmen), Rabatte einmal auf die Summe (`engine.mengenKosten`).
+    const kosten = engine ? engine.mengenKosten(pi, CARD_NAME, handIdx) : { dynamicCostPerTarget: cost, maxTotal: cost > 0 ? Math.floor((gs.players[pi].gold || 0) / cost) : 99 };
+    const maxTargets = kosten.maxTotal;
     return {
       description: `Select up to ${maxTargets} target${maxTargets !== 1 ? 's' : ''} to deal ${DAMAGE_PER_TARGET} damage each.`,
       confirmLabel: '📖 Unleash!',
       confirmClass: 'btn-danger',
       cancellable: true,
-      dynamicCostPerTarget: cost,
       exclusiveTypes: false,
       maxPerType: { hero: 99, equip: 99 },
-      maxTotal: maxTargets,
+      ...kosten,
       // Per-target damage hint — read by the CPU's `inferDamage` so
       // the simulate-and-score targeting branch correctly evaluates
       // each candidate at 50 dmg. Without this the CPU treats Book
@@ -85,9 +76,8 @@ module.exports = {
   resolve: async (engine, pi, selectedIds, validTargets) => {
     if (!selectedIds || selectedIds.length === 0) return { cancelled: true };
 
-    // Preis je Ziel wie im Zielwaehler angezeigt (Rusting Crystal, Rabatte), Muster Beer.
-    const baseCost = engine.artifactPlayCost(pi, CARD_NAME, require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi])).cost;
-    const totalCost = baseCost * selectedIds.length;
+    // Preis wie im Zielwaehler angezeigt: Rabatte einmal auf die Summe (Muster Beer).
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, selectedIds.length, require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi]));
     const ps = engine.gs.players[pi];
 
     // Bezahlbarkeit inkl. Kreditrahmen — sonst blockiert diese Zeile

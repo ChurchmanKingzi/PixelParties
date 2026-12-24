@@ -169,6 +169,8 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     // Proactive: need at least 1 valid target (no engine access here, optimistic check)
+    // Dieselbe Zielliste wie `onPlay` (ohne unheilbare Status); der Wirker selbst fällt je Held in `canPlayWithHero` heraus.
+    if (engine) return getValidTargets(gs, engine, null).length > 0;
     const negKeys = getCleansableStatuses();
     for (let phi = 0; phi < gs.players.length; phi++) {
       const ps = gs.players[phi];
@@ -178,10 +180,16 @@ module.exports = {
         if (hero.statuses && negKeys.some(k => getrageneStatus(hero)[k])) return true;
       }
     }
-    // W24a (N1-06): „any target on the board" schliesst Kreaturen ein — auch eine Kreatur mit negativem Status (oder ein Held nur mit
-    // Decisive Defeat) macht Cure spielbar. Der Wirker ist hier noch unbekannt; `onPlay` schliesst ihn aus und bricht ohne Ziel ab.
-    if (engine && getValidTargets(gs, engine, null).length > 0) return true;
     return false;
+  },
+
+  /** „any target … except the user": für DIESEN Wirker muss ein anderes Ziel da sein (geliehener Held: Brettseite aus `gs._wirkerSeite`). */
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    const eng = engine || gs._engineRef;
+    if (!eng) return true;
+    const w = gs._wirkerSeite;
+    const seite = w && w.pi === pi && w.heroIdx === heroIdx ? w.heroOwner : pi;
+    return getValidTargets(gs, eng, `${seite}-${heroIdx}`).length > 0;
   },
 
   hooks: {

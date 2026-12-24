@@ -89,6 +89,7 @@ function eligibleFromDeck(engine, pi, nestInst = null) {
 }
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   // `nested` ist Pflicht: waehrend das Nest verdeckt ist, muss sein
   // Aufraeumen am Zugende trotzdem laufen. Ohne den Eintrag verwirft
   // `CardInstance.isActiveIn` alle Hooks der verdeckten Instanz und die

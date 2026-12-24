@@ -191,6 +191,7 @@ module.exports = {
       const pi     = ctx.cardOwner;
       const ps     = engine.gs.players[pi];
       if (!ps) return;
+      if (!engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return;   // Knight of Kings [B]: nichts darf das Deck verlassen — keine Frage ohne Wirkung
 
       const alex = ctx.attachedHero;
       if (!alex?.name || alex.hp <= 0) return;

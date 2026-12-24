@@ -53,6 +53,8 @@ async function bearbeiteZug(ctx, kartenName) {
   // „once per turn with the same name"
   if (!hero._kassaranAdded || hero._kassaranAdded.turn !== gs.turn) hero._kassaranAdded = { turn: gs.turn, names: [] };
   if (hero._kassaranAdded.names.includes(basis)) return null;
+  // Unter einer Such-/Hinzufüge- oder Stapel-Sperre käme keine Kopie auf die Hand: keine Frage ohne Wirkung.
+  if (!engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi }) || engine._isSearchBlocked(pi, {}, 'deck')) return null;
   // Eine Kopie muss im Deck liegen.
   const kopie = (ps.mainDeck || []).find(n => baseCardName(n) === basis);
   if (!kopie) return null;

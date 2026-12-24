@@ -7,7 +7,7 @@
 //  but support/creature effects still active.
 // ═══════════════════════════════════════════
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene, zielZone, BLITZ_MS } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -53,6 +53,8 @@ module.exports = {
 
       if (selected.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       const target = selected[0];
+      slimeSzene(ctx, 'sparky', zielZone(target));   // Blitze vom Slime zum Ziel
+      await engine._delay(BLITZ_MS);
 
       if (target.type === 'hero') {
         // W24d (N4-15): „until your next turn". Der Heldenstatus 'negated' faellt sonst am Zugende des Spielers,

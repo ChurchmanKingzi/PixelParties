@@ -6329,6 +6329,7 @@ const { checkPotionLock } = require('./cards/effects/_potion-lock');
 // bleibt als lokaler Name erhalten, damit alle Aufrufstellen gleich
 // bleiben.
 const {
+  spielfrageNichtAusHand,
   beginHandResolve,
   getResolvingHandIndex,
   commitHandResolve,
@@ -14179,7 +14180,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     chainResult = await room.engine.executeCardWithChain({
       cardName: potionName, owner: pi, cardType,
       // Karten mit eigener Kostenrechnung nennen dem Reaktionsfenster ihren WIRKLICHEN Preis (Key, Rusty Touch, Tool Freezer).
-      goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets) : (goldCost || 0),
+      goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets, handIndex) : (goldCost || 0),
       // W74b (Flesh-Eating Swarm Trap): waehlt der Trank genau EINEN Helden (und sonst nichts), ist das der gewaehlte Held.
       chosenHero: (() => {
         const ids = Array.isArray(selectedIds) ? selectedIds : [];
@@ -14263,7 +14264,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // (Kent gibt 20 dazu). Rueckwaertskompatibel: wer den Parameter
     // nicht liest, verhaelt sich unveraendert.
     const config = typeof script.targetingConfig === 'function'
-      ? script.targetingConfig(gs, pi, goldCost, room.engine)
+      ? script.targetingConfig(gs, pi, goldCost, room.engine, handIndex)
       : { ...script.targetingConfig };
     if (script.manualGoldCost && !config.maxTotal) {
       // Auch der Standard-Deckel rechnet mit Budget statt Kontostand —
@@ -14816,7 +14817,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
     const _opgKey = script.oncePerGameKey || cardName;
     if (ps._oncePerGameUsed?.has(_opgKey)) return false;
   }
-  if (script.canActivate && !script.canActivate(gs, pi, room.engine)) return false;
+  if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
   // Z6 (M01-24, M02-17): Zieh- und Such-Sperre auch auf dem Server-Trankweg (wie validateActionPlay / doUseArtifactEffect); vorher hing der Schutz allein am Client-Ausgrauen.
   if (script.blockedByDrawLock && ps.drawLocked) return false;
@@ -15120,7 +15121,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   // und waehrend der Scharfstellung nicht spielbar.
   if (script.manualGoldCost && room.engine.freeArtifactArmed(pi)) return false;
   if ((cardData.subtype || '').toLowerCase() === 'reaction' && !script.proactivePlay) return false;
-  if (script.canActivate && !script.canActivate(gs, pi, room.engine)) return false;
+  if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
   if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;   // v826: „nur Stapel-Bewegung" unter Knight of Kings [B]
   if (script.blockedBySummonLock && ps.summonLocked) return false;   // v834: „nur Beschwoerung" unter Summon-Lock
@@ -15143,7 +15144,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     // v409 hatte nur DIESE hier uebersehen, weshalb der Ziel-Waehler
     // bei <= 0 Gold weiter nichts anbot.
     const config = typeof script.targetingConfig === 'function'
-      ? script.targetingConfig(gs, pi, cost, room.engine)
+      ? script.targetingConfig(gs, pi, cost, room.engine, handIndex)
       : { ...script.targetingConfig };
     if (script.manualGoldCost && !config.maxTotal) {
       const budget = room.engine.goldBudget(pi, cardName);

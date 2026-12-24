@@ -56,40 +56,28 @@ const CARD_NAME = 'Sabrina, the Psychic Witch';
  *  • `canTelekinesisActivate: false` / Funktion: Surprises, die unter einem frei gewählten Auslöser nicht sinnvoll auflösen, bietet die Galerie nie an. Das Gating
  *    (Heldeneffekt nutzbar? Opfer-Kandidaten?) rechnete sie bisher mit — der Effekt galt als nutzbar, obwohl die Galerie leer geblieben wäre.
  */
-function sabrinaKannAktivieren(engine, pi, cn) {
+function sabrinaKannAktivieren(engine, pi, cn, nutzer) {
   if (!engine.surpriseAktivierbarJetzt(pi, cn)) return false;
   const sScript = loadCardEffect(cn);
   if (!sScript?.onSurpriseActivate) return false;
   if (sScript.canTelekinesisActivate === false || sScript.staysFaceUpOnActivation) return false;   // offen liegen bleibende Surprises brauchen eine echte Surprise Zone
-  if (typeof sScript.canTelekinesisActivate === 'function' && !sScript.canTelekinesisActivate(engine, pi)) return false;
+  if (typeof sScript.canTelekinesisActivate === 'function' && !sScript.canTelekinesisActivate(engine, pi, nutzer)) return false;
   return true;
 }
 
-/** Distinct Surprise levels present in `pi`'s main deck. */
-function deckSurpriseLevels(engine, pi) {
-  const ps = engine.gs.players[pi];
+/**
+ * Die Surprises im Deck, die Sabrina mit DIESEM Opfer aktivieren kann (Stufe höchstens die des Opfers) — EINE Liste für Nutzbarkeit, Opfer-Kandidaten und Galerie.
+ * Der Nutzer der Surprise ist Sabrina (Brettseite `seite`); die Zone des Opfers ist dann schon frei.
+ */
+function passendeSurprises(engine, pi, seite, heroIdx, opfer, stufe) {
+  if (!engine.pileOutAllowed(pi, 'deck')) return [];   // Knight of Kings [B]: nichts darf das Deck verlassen — VOR dem Opfer prüfen
   const cardDB = engine._getCardDB();
-  const seen = new Set();
-  const levels = [];
-  if (!engine.pileOutAllowed(pi, 'deck')) return levels;   // Knight of Kings [B]: nichts darf das Deck verlassen — VOR dem Opfer prüfen
-  for (const cn of (ps?.mainDeck || [])) {
-    if (seen.has(cn)) continue;
+  return [...new Set(engine.gs.players[pi]?.mainDeck || [])].filter(cn => {
     const cd = cardDB[cn];
-    if (!cd) continue;
-    if ((cd.subtype || '').toLowerCase() !== 'surprise') continue;
-    // ★ W75b (Al): eine in diesem Zug gesperrte Surprise (Aquatic Spear, `surpriseHartOPT`) ist KEIN legales Ziel der Suche — weder fürs Gating noch für die Galerie.
-    // ★ W76a: ebenso eine Surprise mit verbrauchter Pro-Spiel-Grenze (Tharxian Horse) und eine, die unter frei gewähltem Auslöser nicht auflöst.
-    if (!sabrinaKannAktivieren(engine, pi, cn)) continue;
-    seen.add(cn);
-    levels.push(engine.aktuelleStufe(cd, pi, { pileSide: 'deck' }));   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise im Deck
-  }
-  return levels;
-}
-
-/** Lowest level among Surprises in `pi`'s deck, or `Infinity` if none. */
-function minDeckSurpriseLevel(engine, pi) {
-  const levels = deckSurpriseLevels(engine, pi);
-  return levels.length === 0 ? Infinity : Math.min(...levels);
+    if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') return false;
+    if (engine.aktuelleStufe(cd, pi, { pileSide: 'deck' }) > stufe) return false;   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise im Deck
+    return sabrinaKannAktivieren(engine, pi, cn, { seite, heroIdx, opfer });   // W75b/W76a: gesperrte (Aquatic Spear) bzw. verbrauchte (Tharxian Horse) Surprise wird nicht angeboten
+  });
 }
 
 /** Own-controlled Creatures (face-up, support zone) with their levels. */
@@ -125,12 +113,8 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const minLvl = minDeckSurpriseLevel(engine, pi);
-    if (!Number.isFinite(minLvl)) return false;
-    for (const { level } of ownControlledCreatures(engine, pi)) {
-      if (level >= minLvl) return true;
-    }
-    return false;
+    const seite = ctx.cardHeroOwner ?? pi;
+    return ownControlledCreatures(engine, pi).some(({ inst, level }) => passendeSurprises(engine, pi, seite, ctx.cardHeroIdx, inst, level).length > 0);
   },
 
   async onHeroEffect(ctx) {
@@ -143,11 +127,9 @@ module.exports = {
     // Hand und Ablage bleiben beim Kontrolleur `pi`.
     const seite = ctx.cardHeroOwner ?? pi;
 
-    const minLvl = minDeckSurpriseLevel(engine, pi);
-    if (!Number.isFinite(minLvl)) return false;
-
     // ── 1. Pick a Creature to sacrifice ──
-    const candidates = ownControlledCreatures(engine, pi).filter(c => c.level >= minLvl); // stufe-ok: Kreatur, kein Spell (Opfer-Kreatur)
+    const candidates = ownControlledCreatures(engine, pi)
+      .filter(c => passendeSurprises(engine, pi, seite, heroIdx, c.inst, c.level).length > 0); // stufe-ok: Kreatur, kein Spell (Opfer-Kreatur)
     if (candidates.length === 0) return false;
 
     const sacTargets = candidates.map(c => ({
@@ -186,21 +168,7 @@ module.exports = {
     // Surprise that opts out via `canTelekinesisActivate: false`
     // can't sensibly resolve under a player-chosen trigger, so it's
     // hidden from the picker.
-    const cardDB = engine._getCardDB();
-    const eligibleSurprises = [];
-    {
-      const seen = new Set();
-      for (const cn of (ps.mainDeck || [])) {
-        if (seen.has(cn)) continue;
-        const cd = cardDB[cn];
-        if (!cd) continue;
-        if ((cd.subtype || '').toLowerCase() !== 'surprise') continue;
-        if (engine.aktuelleStufe(cd, pi, { pileSide: 'deck' }) > sacLevel) continue;   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise im Deck
-        if (!sabrinaKannAktivieren(engine, pi, cn)) continue;   // W75b/W76a: gesperrte (Aquatic Spear) bzw. verbrauchte (Tharxian Horse) Surprise wird nicht angeboten
-        seen.add(cn);
-        eligibleSurprises.push({ name: cn, source: 'deck' });
-      }
-    }
+    const eligibleSurprises = passendeSurprises(engine, pi, seite, heroIdx, sacInst, sacLevel).map(name => ({ name, source: 'deck' }));
     if (eligibleSurprises.length === 0) return false;
 
     // ── 2. Player picks a Surprise from the deck (abbrechbar — NOCH VOR den Kosten) ──

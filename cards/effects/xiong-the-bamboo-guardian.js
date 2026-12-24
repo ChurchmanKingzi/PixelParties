@@ -117,6 +117,7 @@ async function tryTutor(ctx) {
     type: 'cardGallery',
     searchToHand: true, searchPile: 'discard',   // v1121
     cards: galleryCards,
+    stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
     title: CARD_NAME,
     description: `Choose a card from either discard pile to add to your hand.`,
     cancellable: true,

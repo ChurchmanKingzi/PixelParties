@@ -48,7 +48,7 @@ const SZENEN = {
       g.on(/Book/, ['hero-1-0', 'hero-1-1'], { kind: 'target' }); await g.play(0, 'Book of Doom'); return [g.ps[0].gold, g.hp(1, 0)]; };
     const soi = async (o) => { const g = await game({ hand: ['Staff of Illusions', ...(o.extra || [])], deck: ['3-Headed Giant'], gold: o.gold, heroes: o.kent ? [{ name: KENT }] : [] }, {}, { phase: 2 }); if (o.pm) { g.on(/Play Money/, 'Staff of Illusions'); await g.play(0, 'Play Money'); }
       g.on(/Staff/, '3-Headed Giant', { kind: 'cardGallery' }); await g.play(0, 'Staff of Illusions'); return [g.ps[0].gold, g.ps[0].supportZones.flat(2).includes('3-Headed Giant')]; };
-    return { stufe: DB['3-Headed Giant'].level, bodPM: await bod({ gold: 0, pm: true, extra: ['Play Money'] }), bodRost: await bod({ gold: 24, extra: ['Rusting Crystal'] }), soiPM: await soi({ gold: 0, pm: true, extra: ['Play Money'] }), soiKent: await soi({ gold: 15, kent: true }), soiArm: await soi({ gold: 15 }) };
+    return { stufe: DB['3-Headed Giant'].level, bodPM: await bod({ gold: 0, pm: true, extra: ['Play Money'] }), bodRost: await bod({ gold: 24, extra: ['Rusting Crystal'] }), soiPM: await soi({ gold: 10, pm: true, extra: ['Play Money'] }), soiKent: await soi({ gold: 15, kent: true }), soiArm: await soi({ gold: 15 }) };
   },
   // Key zahlt für ein gestohlenes Artifact den ganzen Preis.
   key: async () => {

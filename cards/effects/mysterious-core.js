@@ -46,6 +46,7 @@ function artefakteImDeck(gs, pi, engine) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   isTargetingArtifact: false,
 
   // Gate auf das, was der Spieler wirklich anfassen kann (CARD_API,

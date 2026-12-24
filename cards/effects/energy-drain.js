@@ -49,6 +49,39 @@ module.exports = {
       const hero = ctx.attachedHero || gs.players[pi]?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero || hero.hp <= 0) return;
 
+      // Heilung und Schaden sind EIN Zauber: die Reaktionsfenster des Flächenschlags (`aoeHit`) laufen VOR der Heilung (`vorTreffern`) — negiert der Gegner
+      // den Zauber dort (Invisibility Cloak …), bleibt auch die Heilung aus. Angekündigt wird der erwartete Schaden, getroffen mit dem gemessenen.
+      const erwartet = Math.ceil(Math.max(0, Math.min(HEAL_AMOUNT, (hero.maxHp || 0) - hero.hp)) / 2);
+      let schon = false;
+      const schlag = (damage, vorTreffern) => ctx.aoeHit({
+        damage, vorTreffern,
+        damageType: 'destruction_spell',
+        side: 'enemy',
+        types: ['hero', 'creature'],
+        // Kein zusaetzlicher Zonen-Effekt: der gruene Strom IST die
+        // Animation dieser Karte.
+        animationType: null,
+        sourceName: CARD_NAME,
+      });
+      if (erwartet > 0) {
+        const treffer = await schlag(erwartet, async () => { schon = true; return { betrag: await heilen(ctx, hero) }; });
+        const negiert = gs._spellNegatedByEffect || (treffer?.cancelled && !treffer.wasSingleTarget);
+        if (!schon && !negiert) await heilen(ctx, hero);   // kein Ziel da: geheilt wird trotzdem
+      } else {   // volle HP: kein Schaden zu erwarten, also kein Fenster
+        const schaden = await heilen(ctx, hero);
+        if (schaden > 0) await schlag(schaden);
+      }
+      engine.sync();
+    },
+  },
+};
+
+/** Heilt den Wirker, misst den Zuwachs und zeigt den Blasenstrom; liefert den Schaden (die Hälfte, aufgerundet; 0 = nichts geheilt). */
+async function heilen(ctx, hero) {
+      const engine = ctx._engine;
+      const gs = engine.gs;
+      const pi = ctx.cardOwner;
+      const heroIdx = ctx.cardHeroIdx;
       // 1) Heilen — und den ECHTEN Zuwachs messen.
       const vorher = hero.hp;
       await ctx.healHero(hero, HEAL_AMOUNT);
@@ -69,7 +102,7 @@ module.exports = {
       // das Spielen bei vollen HP nicht.
       if (schaden <= 0) {
         engine.sync();
-        return;
+        return 0;
       }
 
       // ── ABSAUG-ANIMATION (Als Vorgabe 5.8.) ─────────────────────────
@@ -133,18 +166,5 @@ module.exports = {
         // erscheinen. Gesamtdauer bleibt damit knapp unter 2 s.
         await engine._delay(900);
       }
-
-      await ctx.aoeHit({
-        damage: schaden,
-        damageType: 'destruction_spell',
-        side: 'enemy',
-        types: ['hero', 'creature'],
-        // Kein zusaetzlicher Zonen-Effekt: der gruene Strom IST die
-        // Animation dieser Karte.
-        animationType: null,
-        sourceName: CARD_NAME,
-      });
-      engine.sync();
-    },
-  },
-};
+      return schaden;
+}

@@ -46,6 +46,7 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const pi = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
+    if (ctx.players[pi]?.summonLocked) return false;   // Beschwörungssperre (Create Illusion): es käme keine Illusion aufs Feld
     // Styx 28.9.: Zonen auf Omikrons Brettseite.
     const ps = ctx.players[ctx.cardHeroOwner ?? pi];
     // Spielgestalter-Entscheidung 17.11.2026: Charme Lv3 („It and its Support Zones are unaffected by other cards and effects") — der Kontrolleur darf Omikrons Effekt nicht nutzen

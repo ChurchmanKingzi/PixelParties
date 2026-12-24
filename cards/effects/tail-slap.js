@@ -44,7 +44,6 @@ module.exports = {
   spellVisual: { impact: { type: 'tail_slap_hit' }, impactMs: 360 },
 
   requiresTarget: true,
-  neverMultiTarget: true,   // genau EIN Ziel; die Opfer des Gegners sind Kosten, keine Ziele
 
   /** CPU als GEGNER: besiegt nie freiwillig eine eigene Creature (jede kostet nur Werte, spart 50 Schaden). Die Puzzle-CPU würde sonst blind das erste Ziel wählen. */
   cpuResponse(engine, kind, payload) {
@@ -68,6 +67,7 @@ module.exports = {
 
       // ① Der Gegner darf beliebig viele seiner Creatures besiegen.
       let besiegt = 0;
+      // Spielgestalter 24.12.2026: ein Treffer auf ein weiteres Ziel (Andras) fragt den Gegner erneut, solange noch Creatures da sind.
       const eigene = kreaturenVon(engine, opp).filter(inst => !inst.counters?._cardinalImmune);
       if (eigene.length > 0) {
         const kandidaten = eigene.map(inst => {
@@ -75,7 +75,7 @@ module.exports = {
           return { id: `equip-${s}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: s, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst };
         });
         const gewaehlt = await engine.promptEffectTarget(opp, kandidaten, {
-          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true,
+          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true, gegnerWahl: true,
           description: `Defeat any number of your Creatures? Each Creature you keep adds ${PRO_KREATUR} damage to the Tail Slap.`,
           confirmLabel: '🐍 Defeat selected', confirmClass: 'btn-danger',
           cancellable: true, minRequired: 0, maxTotal: kandidaten.length,

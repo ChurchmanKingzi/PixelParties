@@ -90,6 +90,7 @@ function deckKandidaten(engine, gs, pi, heroIdx, physOwner = null) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   placesPollutionTokens: true,
   // Reaction-equivalent-for-action-economy: no Action cost, playable in
   // both Main Phases (no additional-action provider needed) AND the

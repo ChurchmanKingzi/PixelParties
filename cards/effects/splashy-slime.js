@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════
 
 
-const { slimeLevelUpHook, levelNullNamen } = require('./_slime-shared');
+const { slimeLevelUpHook, levelNullNamen, slimeSzene } = require('./_slime-shared');
 
 module.exports = {
   activeIn: ['support'],
@@ -25,6 +25,7 @@ module.exports = {
       const goldAmount = 4 * count;
       engine.log('splashy_gold', { player: ps.username, count, amount: goldAmount, creatures: [...uniqueNames] });
 
+      slimeSzene(ctx, 'splashy', null, count);
       // Use standard gold gain action — triggers the +X animation automatically
       await engine.actionGainGold(pi, goldAmount);
     },

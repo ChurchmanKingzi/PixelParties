@@ -89,7 +89,7 @@ function _collectTargets(engine, gs) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     if (!inst.counters?._summonedByNecromancy) continue;
-    const owner = inst.controller ?? inst.owner;
+    const owner = engine.physicalSide(inst);   // Brettseite: IDs, Bilder und Reaktionsfenster rechnen in Zonen, nicht nach Kontrolle
     creatureTargets.push({
       inst, owner,
       heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,

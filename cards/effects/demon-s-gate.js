@@ -99,6 +99,7 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
     const name = liste[i];
     const cd = cardDB[name];
     if (!cd) continue;
+    if (engine.handEinsatzGesperrt(pi, name)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     if (cd.cardType !== 'Spell') continue;
     // Als Fix (Al 27.10.): eine Area als Zusatzaktion ist ein SPIELEN einer Area — Reality Crack („cannot play another Area") / Shipwrecked UND Area-Fassungsvermoegen (Limit 1, Spatial Crevice 3 VERSCHIEDENE,
     // keine Dublette): das Tor raeumt nichts ab. Bisher fragte es weder das eine noch das andere — eine zweite Area lag danach neben der ersten.

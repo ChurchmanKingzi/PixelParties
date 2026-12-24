@@ -58,6 +58,7 @@ function spielbar(engine, pi) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   /**
    * „If this is the first Spell you played this game, this counts as an additional Action.“ — Zähler `ps.spellsPlayedThisGame` (Engine, `zaehleAlsArt`: nur Spell-KARTEN,
    * gezählt NACH der Auflösung). Die Entscheidung fällt beim Spielen; während der eigenen Auflösung steht der Zähler noch auf 0.

@@ -124,9 +124,15 @@
       const P = mx(2, rd(1.3 * px));                    // Bildschirmpixel je Ziffernpixel (Trailer: K · 1,3 = 1,3 Hero-Pixel)
       const fo = root.ppFxScrollOffset ? root.ppFxScrollOffset() : { dx: 0, dy: 0 };
       const kt = (el.hasAttribute('data-hero-zone') && root.ppFx52KopfOben) ? root.ppFx52KopfOben(el) : null;
-      const ref = (kt != null ? mn(kt, r.top) : r.top) + fo.dy;                       // Kopfpunkt (Feldkoordinate)
-      const cx = r.left + r.width / 2 + fo.dx;
-      const d = 25 * S + sp.h * P / 2;                  // Abstand Kopfpunkt → Zahlenmitte im Ruhezustand: über der HP-Zahl des Balkens (Oberkante 24 Zellen)
+      let ref = (kt != null ? mn(kt, r.top) : r.top) + fo.dy;                       // Kopfpunkt (Feldkoordinate)
+      let cx = r.left + r.width / 2 + fo.dx;
+      let d = 25 * S + sp.h * P / 2;                  // Abstand Kopfpunkt → Zahlenmitte im Ruhezustand: über der HP-Zahl des Balkens (Oberkante 24 Zellen)
+      // Rückstoß im Aufprall (Phoenix Tackle): der Rammer klebt gerade am Ziel (app-fx-27) — seine Zahl steht neben der FIGUR, auf der Seite, von der sie kam; über ihr steht schon die Zahl des Ziels
+      const figur = el._ppRammt && el._ppFigurPlatz ? el._ppFigurPlatz.querySelector('canvas.hero-idle-canvas') : null, fr = figur ? figur.getBoundingClientRect() : null;
+      if (fr && fr.width > 4) {
+        const fx = fr.left + fr.width / 2 + fo.dx;
+        cx = fx + (fx > cx ? -1 : 1) * (fr.width / 2 + sp.w * P / 2 + 2 * S); ref = fr.top + fr.height * 0.45 + fo.dy; d = 0;
+      }
       // Platz am Ziel: die ersten freien von Mitte, rechts, links, dann eine Reihe höher
       const jetzt = performance.now(), liste = (PLAETZE.get(el) || []).filter((p) => p.bis > jetzt);
       let idx = 0; while (liste.some((p) => p.idx === idx)) idx++;

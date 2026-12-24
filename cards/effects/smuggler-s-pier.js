@@ -114,17 +114,8 @@ module.exports = {
     if (!engine.canPlaceAnotherArea(pi, CARD_NAME)) return { cancelled: true };   // Als Fix (Al 27.10.): Fassungsvermoegen/Dublette statt „Zone leer" (s. `canActivate`)
     if (engine.areaSpielGesperrt(pi)) return { cancelled: true };   // Als Ruling (Al 27.10.): Reality-Crack-/Shipwrecked-Sperre (s. `canActivate`)
 
-    // Find the resolving inst — the card currently held at the
-    // resolving hand-index. `getResolvingHandIndex` returns the
-    // index that matches `ps._resolvingCard` (name + nth), and
-    // `_findHandInstanceAt` looks up the tracked inst at that index.
-    // Gratis aus dem DECK gespielt (Sky Archeologist, Experimentation; `_free-artifact-shared`): es gibt keine Handkarte, die Instanz bringt der Aufrufer mit.
-    let inst = engine._gratisArtifactInst?.name === CARD_NAME ? engine._gratisArtifactInst : null;
-    if (!inst) {
-      const resolveHi = _getResolvingHandIndex(ps);
-      if (resolveHi < 0) return { cancelled: true };
-      inst = engine._findHandInstanceAt(pi, resolveHi);
-    }
+    // Hand, Crestinas Vorrat oder (aus dem Deck gespielt) die vom Aufrufer mitgebrachte Instanz.
+    const inst = engine.aufloesendeInstanz(pi, CARD_NAME);
     if (!inst) return { cancelled: true };
 
     await engine.placeArea(pi, inst);
@@ -225,26 +216,6 @@ module.exports = {
     return true;
   },
 };
-
-/**
- * Local copy of server.js's `getResolvingHandIndex` (re-implemented
- * here so the card script stays self-contained — no cross-process
- * import). Finds the hand index of the Nth occurrence of the
- * resolving card name, matching the `_resolvingCard` stamp that
- * `doUseArtifactEffect` set just before calling `resolve`.
- */
-function _getResolvingHandIndex(ps) {
-  const rc = ps?._resolvingCard;
-  if (!rc?.name) return -1;
-  const wantedNth = rc.nth || 1;
-  let seen = 0;
-  for (let i = 0; i < (ps.hand || []).length; i++) {
-    if (ps.hand[i] !== rc.name) continue;
-    seen++;
-    if (seen === wantedNth) return i;
-  }
-  return -1;
-}
 
 /**
  * CPU response handler for the optionPicker prompt that the area

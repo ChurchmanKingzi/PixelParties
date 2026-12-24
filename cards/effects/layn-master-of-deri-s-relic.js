@@ -106,6 +106,7 @@ function collectFreeZones(engine, pi, cardName) {
 }
 
 module.exports = {
+  effektBrauchtStapel: 'discard',   // Knight of Kings [B]: nichts verlässt die Ablage → ausgegraut
   activeIn: ['hero'],
   heroEffect: true,
 

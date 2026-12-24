@@ -71,6 +71,7 @@ module.exports = {
       type: 'cardGallery',
       searchToHand: true, searchPile: 'discard',   // Hand-Suche kennzeichnen (Such-Sperre / Hand-Sperre)
       cards: liste.map(k => ({ name: k.name, source: 'discard', count: k.anzahl })),
+      stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
       title: CARD_NAME,
       description: "Choose a card from your opponent's discard pile and add it to your hand. It cannot be shuffled into the deck and is deleted the next time it would be sent to the discard pile.",
       confirmLabel: 'Take it',

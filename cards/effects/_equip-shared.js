@@ -204,6 +204,7 @@ async function ruesteAusStapelAus(engine, pi, stapel, cardName, heroIdx, slot, o
     const hand = engine.gs.players[stapelBesitzer].hand || [];
     handIdx = Number.isInteger(opts.handIdx) ? opts.handIdx : hand.indexOf(cardName);
     if (handIdx < 0 || hand[handIdx] !== cardName) return null;
+    if (engine.handEinsatzGesperrt(stapelBesitzer, cardName) && stapelBesitzer === pi) return null;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     handInstVor = engine._findHandInstanceAt(stapelBesitzer, handIdx);
     herkunft = engine._handOriginAt(engine.gs.players[stapelBesitzer], handIdx)
       ?? (handInstVor && Number.isInteger(handInstVor.originalOwner) ? handInstVor.originalOwner : stapelBesitzer);

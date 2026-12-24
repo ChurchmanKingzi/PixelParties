@@ -279,7 +279,29 @@ async function mitEigenerAufloesung(ps, cardName, handIndex, fromCreation, fn) {
   }
 }
 
+/**
+ * „ANDERE Karten auf der Hand": die Handplätze ohne die Karte, die gespielt wird. Beantwortet dieselbe Frage VOR dem Spielen (`canActivate`: es zählt eine eigene Kopie auf der Hand
+ * nicht mit) und WÄHREND der Auflösung (`_resolvingCard`). Kommt die Karte nicht aus der Hand (Crestinas Vorrat, Dajans Deck), zählen alle Handkarten — `spielfrageNichtAusHand` sagt es dem Tor.
+ */
+function andereHandIndizes(ps, cardName) {
+  if (ps?._resolvingCard?.name === cardName) return handIndicesWithoutResolving(ps);
+  const hand = ps?.hand || [];
+  const eigen = ps?._spielfrageNichtAusHand ? -1 : hand.indexOf(cardName);
+  return hand.map((_, i) => i).filter(i => i !== eigen);
+}
+
+/** Führt ein Spielbarkeits-Tor für eine Karte aus, die NICHT auf der Hand liegt (siehe `andereHandIndizes`). */
+function spielfrageNichtAusHand(ps, fn) {
+  if (!ps) return fn();
+  const vorher = ps._spielfrageNichtAusHand;
+  ps._spielfrageNichtAusHand = true;
+  try { return fn(); }
+  finally { if (vorher) ps._spielfrageNichtAusHand = vorher; else delete ps._spielfrageNichtAusHand; }
+}
+
 module.exports = {
+  andereHandIndizes,
+  spielfrageNichtAusHand,
   mitEigenerAufloesung,
   mitZusatzAufloesung,
   handSizeWithoutResolving,

@@ -40,7 +40,7 @@ const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellRes
 // vor ihnen gleicht `statusAnhaengselAbgleichen` die Status der Anhängsel (Stowaway, Curse …) sofort ab, statt erst im nächsten `sync()`. Bewusst NICHT bei `onStatusRemoved`/`onStatusApplied`:
 // Johannas Heilung der Verbündeten (Auftauen) läuft über diese Meldung und soll VOR dem Ruhen laufen (geheilte Anhängsel gehen in die Ablage); den Rest holt das nächste `sync()`.
 const STATUS_ABGLEICH_HOOKS = new Set(['onHeroKO', 'onCardEnterZone', 'onCardLeaveZone', 'onTurnStart']);
-const { handSizeWithoutResolving, handIndicesWithoutResolving } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
+const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAusHand, getResolvingHandIndex: aufloesenderIndex } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
 const { loadCardEffect, nameToFile } = require('./_loader');
 const Stufenmarken = require('./_stufenmarken');   // dauerhafte Stufenmarken je Kartenkopie (Rocky Slime)
 const { schoolSpellSeenThisTurn } = require('./_log-scan-shared');   // Rubin 15.12.2026: „schon ein Spell der Schule diesen Zug?"
@@ -14609,13 +14609,16 @@ class GameEngine {
     if (!ziel || !(plus > 0)) return false;
     if (ziel.type === 'hero') {
       const hero = this.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-      if (!hero?.name || !hero.statuses?.[statusName]) return false;
+      // Grand Inquisitor Karian legt Frost/Betäubung still (`_karianSuspendedParalysis`): verlängert wird der Status dort, wo er liegt.
+      const traeger = () => (hero?.statuses?.[statusName] ? hero.statuses : (hero?._karianSuspendedParalysis?.[statusName] ? hero._karianSuspendedParalysis : null));
+      if (!hero?.name || !traeger()) return false;
       if (!opts.torGeprueft && await this.heldWertGesperrt(hero, { sourceOwner: opts.sourceOwner, source: opts.source, effectType: 'status_extend' })) return false;
-      const st = hero.statuses[statusName];
+      const ort = traeger();
+      const st = ort?.[statusName];
       if (!st) return false;
       if (typeof st === 'object') st.duration = (st.duration || 1) + plus;
       else {
-        const neu = hero.statuses[statusName] = { duration: 1 + plus };   // Altform `true` beim Verlängern normalisieren
+        const neu = ort[statusName] = { duration: 1 + plus };   // Altform `true` beim Verlängern normalisieren
         this._heldenStatusVerursacher(neu, opts);
       }
       return true;
@@ -14735,13 +14738,13 @@ class GameEngine {
       ...(opts.damageType ? { damageType: opts.damageType } : {}),
     });
 
-    if (!result) return [];
+    if (!result && this.gs.result) return [];   // Partie vorbei; sonst ist die Wahl Pflicht: ein Abbruch wird unten aufgefüllt
     // ★ W7b (S01-13, Al 14.10.: der Server prueft nach): die Kettenwahl des Clients wird gegen die Regel geprueft –
     // genau min(Schritte, Ziele) Ziele, paarweise verschieden, aus der Liste, und mit `heroesFirst` zuerst alle
     // lebenden Helden. Gueltig bleibt der Anfang der Antwort; was verletzt oder fehlt, fuellt der Server in
     // Listenreihenfolge auf (die Wahl ist nicht abbrechbar, eine Neu-Abfrage koennte haengen). Eine gueltige
     // Antwort (Standard-Client, CPU) bleibt unveraendert.
-    const wunsch = Array.isArray(result.selectedTargets) ? result.selectedTargets : [];
+    const wunsch = Array.isArray(result?.selectedTargets) ? result.selectedTargets : [];
     const soll = Math.min(Array.isArray(damages) ? damages.length : 0, targets.length);
     const gewaehlt = [];
     const nimm = (t) => { gewaehlt.push(t); };
@@ -21873,6 +21876,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   platzierbar(cardName, pi, o = {}) {
     const { seite = pi, heroIdx = -1, quelle = 'hand', abgang = null } = o;
     const script = loadCardEffect(cardName);
+    if (o.quelle === 'hand' && this.handEinsatzGesperrt(pi, cardName)) return false;   // Hand-Spielsperre: auch kein „place" aus der Hand
     if (script?.summonOnlyViaOwnEffect) return false;
     if (quelle !== 'hand' && script?.summonOnlyFromHand) return false;
     if (this.getSummonBlockedFor(pi, cardName)) return false;
@@ -27467,7 +27471,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     return !!this.gs.players?.[pi]?._creationLockedNames?.has(baseCardName(cardName));
   }
 
-  _handPlayLockedFor(ps, cardName) {
+  _handPlayLockedFor(ps, cardName, { ohneHandsperre = false } = {}) {
     if (cardName && ps?._creationLockedNames?.has(baseCardName(cardName))) return true;   // auch als Reaktion nicht spielbar
     if (this._reaktionsSperre && ps && (this._reaktionsSperre.gegen === 'alle' || this.gs?.players?.[this._reaktionsSperre.gegen] === ps)) return true;   // v1293 (+ 'alle': Clash of Champions)
     // v834: Summon-only-Karten unter `summonLocked`, Pile-only-Karten unter
@@ -27494,6 +27498,16 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (pi >= 0 && this.isPileLockedFor(pi)) return true;
       }
     }
+    return !ohneHandsperre && this._handSperreAktiv(ps, cardName);
+  }
+
+  /**
+   * ★ Spielgestalter 24.12.2026: „Die Handsperre sollte SOGAR place von der Hand verbieten" — nur die Hand-Spielsperre selbst („you can't play any more cards from your
+   * hand": Knight of Kings [W], You are the Chosen One!!!), ohne die übrigen Kartensperren. Sie gilt für JEDEN Einsatz aus der Hand (und Crestinas Vorrat), auch per Effekt:
+   * beschwören, wirken, platzieren, anlegen, ausrüsten, aufsteigen. Abwerfen, Löschen, Zurückmischen und Zeigen bleiben frei. `handUndVorratListe` und `_rxQuelleFuer`
+   * filtern von selbst; wer `ps.hand` direkt durchsucht, um eine Karte daraus einzusetzen, fragt je Name `handEinsatzGesperrt(pi, name)`.
+   */
+  _handSperreAktiv(ps, cardName) {
     const lock = ps?._handPlayLock;
     if (!lock || lock.turn !== (this.gs?.turn || 0)) return false;
     if (lock.allow === 'of-kings') {
@@ -27501,6 +27515,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (boardOfKingsOnBoard(this) && mentionsOfKings(this._getCardDB()[cardName])) return false;
     }
     return true;
+  }
+
+  handEinsatzGesperrt(pi, cardName) {
+    return this._handSperreAktiv(this.gs?.players?.[pi], cardName);
   }
 
   isHandPlayLocked(pi, cardName) {
@@ -27782,6 +27800,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     pi = this._resolvePi(pi);
     // A09-20: „You cannot summon this Creature, except with its own effect" (Elven Rider) – fremde Effekte duerfen sie aus keinem Stapel beschwoeren.
     if (loadCardEffect(cardName)?.summonOnlyViaOwnEffect) return null;
+    if (pile === 'hand' && this.handEinsatzGesperrt(pi, cardName)) return null;   // Hand-Spielsperre
     // v1393: Deck laeuft ueber die EINE Stelle (summonFromDeck).
     // Styx 28.9.: `opts.heldSeite` — physische Seite eines uebernommenen
     // Zielhelden; die Kreatur landet dort und gehoert `pi`.
@@ -27903,6 +27922,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     pi = this._resolvePi(pi);
     const placeOpts = { sourceName: opts.source || opts.sourceName || 'Placement', ...(opts.placeOpts || {}),
       ...(opts.heldSeite != null && opts.heldSeite !== pi ? { heldSeite: opts.heldSeite } : {}) };   // Styx 28.9.
+    if (pile === 'hand' && this.handEinsatzGesperrt(pi, cardName)) return null;   // Hand-Spielsperre
     if (pile === 'hand' || pile === 'discard') {
       return this.actionPlaceCreature(cardName, pi, heroIdx, slotIdx, { ...placeOpts, source: pile });
     }
@@ -29384,7 +29404,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   handUndVorratListe(playerIdx) {
     const ps = this.gs.players[playerIdx];
-    return [...(ps?.hand || []), ...(this.isCreationZoneUsable(playerIdx) ? (ps?.creationZone || []) : [])];
+    const liste = [...(ps?.hand || []), ...(this.isCreationZoneUsable(playerIdx) ? (ps?.creationZone || []) : [])];
+    return ps?._handPlayLock ? liste.filter(n => !this._handSperreAktiv(ps, n)) : liste;   // Hand-Spielsperre: gesperrte Karten stehen keinem Effekt zur Verfügung
   }
 
   /** Entnimmt die erste Kopie von `cardName` aus Hand, sonst benutzbarem Vorrat. @returns {{liste,ausVorrat,idx}|null} die Quelle (fuer `handkarteZurueck`) oder `null`. */
@@ -29441,6 +29462,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Erste Kopie von `cardName` in Hand, sonst im benutzbaren Vorrat: `{ liste, ausVorrat, idx }` oder `null`. */
   _rxQuelleFuer(ps, cardName) {
+    if (ps?._handPlayLock && this._handSperreAktiv(ps, cardName)) return null;   // Hand-Spielsperre
     let hi = (ps?.hand || []).indexOf(cardName);
     if (hi >= 0) {   // mehrere Kopien: die mit dem größten Rabatt (Play Money) — dieselbe, deren Preis `_rxArtefaktPreis` nennt
       ps.hand.forEach((n, i) => { if (n === cardName && this._rxHandRabatt(ps, i) > this._rxHandRabatt(ps, hi)) hi = i; });
@@ -29910,6 +29932,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             const s = loadCardEffect(cd.name);
             if (!s?.proactivePlay) continue;
           }
+          if (this._handPlayLockedFor(ps, cd.name)) continue;   // wie im eigenen Zweig (Love Shot, Gerrymander …)
           // W19b: Rechte-Sperre des Kontrolleffekts (`zauber/attacken === false`) — auch fuer den Kontrolleur.
           { const _kr = this.kontrollRechte(oppIdx, hi);
             if ((cd.cardType === 'Spell' && !_kr.zauber) || (cd.cardType === 'Attack' && !_kr.attacken)) continue; }
@@ -30450,7 +30473,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (Deepsea-Tauschplatz, 500 Piranhas), ist keine Aktion und läuft an ihr vorbei, wie es Effekt-Platzierungen seit dem Ruling vom 28.8. schon tun. Das gilt
     // GLOBAL für jede Spieler-Aktionssperre (Kent, Overflowing Chalice, Gather Intel, Crocodile Race Boat, The Master's Key, Difficulty Lever; Nachtrag 14.12.2026:
     // „Action-Sperre soll NICHT Place-Effekte verhindern").
-    if (this._handPlayLockedFor(ps, cardName)) return null;   // v818 (Knight of Kings [W])
+    // Ein Effekt-Guss (`sofortGuss`) aus Deck, Ablage … spielt nichts aus der Hand: die Hand-Spielsperre gilt dort nur mit `ausHand`.
+    if (this._handPlayLockedFor(ps, cardName, { ohneHandsperre: !!opts.sofortGuss && !opts.ausHand })) return null;   // v818 (Knight of Kings [W])
 
     // Re-entry guard. A card is mid-resolve for this player (e.g. a
     // Spell awaiting a picker / target prompt inside its own onPlay).
@@ -31709,13 +31733,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (Knife Throw, Rioting Village, Mirjam/Ghuanjun `canPlayCard`, Berserk-Limit, Trial of Coolness, Nasty Prank …), wieder ohne Hand und Stufe.
    * `ohneMission`: die Zusatzaktion bezahlt der Effekt selbst VOR allen anderen Quellen (Nieht), Mission of the Light Brigade ist dafür nicht gefragt (`zusatzaktionGesperrt`).
    */
-  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false, zugUnabhaengig = false, ohneMission = false } = {}) {
+  kannSofortWirken(playerIdx, heroIdx, cardName, wirkerSeite = playerIdx, { alsZusatzaktion = false, zugUnabhaengig = false, ohneMission = false, ausHand = false } = {}) {
     try {
       // Der Guss ist eine ZUSATZAKTION (Chaos-Diamond): Duigno („cannot perform
       // any other additional Actions") sperrt sie; Mission of the Light Brigade nur ohne freie Ladung (14.12.2026).
       if (alsZusatzaktion && this.zusatzaktionGesperrt(playerIdx, { ohneMission })) return false;
       return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell', 'Attack'], {
         sofortGuss: true,
+        ...(ausHand ? { ausHand: true } : {}),   // die Karte kommt aus der Hand: Hand-Spielsperre gilt
         ...(zugUnabhaengig ? { zugUnabhaengig: true } : {}),
         ...(wirkerSeite !== playerIdx ? { charmedOwner: wirkerSeite } : {}),
       });
@@ -34968,86 +34993,80 @@ this._deathWatch = (this._deathWatchStack || []).length
   getUnactivatableArtifacts(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
-    const blocked = [];
-    const seen = new Set();
-    for (const cardName of (ps.hand || [])) {
-      if (seen.has(cardName)) continue;
-      seen.add(cardName);
-      const script = loadCardEffect(cardName);
-      { // Artifact ohne jede Wirkung (Secret Spices): nie spielbar, also ausgegraut
-        const cd0 = script ? null : this._getCardDB()[cardName];
-        if (cd0?.cardType === 'Artifact' && (cd0.subtype || '').toLowerCase() === 'normal') { blocked.push(cardName); continue; }
-      }
-      // ★ ROBUSTHEIT (v574, nach Als Puzzle-Absturz 22.8.): dieser
-      // Sammler laeuft beim SPIELSTART ueber jede Handkarte. Wirft das
-      // Gate EINER Karte, kam bisher das ganze Spiel nicht hoch
-      // (`[Puzzle] startup error`). Ein Kartengate ist eine Meinung
-      // ueber EINE Karte — es darf nie den Start entscheiden. Der
-      // Fehler wird geloggt, nicht verschluckt, und die Karte gilt im
-      // Zweifel als nicht aktivierbar. Dieselbe Bauform, die
-      // `getBlockedSpells` fuer `canEquipToHero` schon benutzt.
-      if (script?.canActivate && (script.isTargetingArtifact || script.isPotion || script.resolve)) {
-        let aktivierbar = false;
-        try {
-          aktivierbar = !!script.canActivate(this.gs, playerIdx, this);
-        } catch (err) {
-          console.error(`[Engine] canActivate "${cardName}" warf:`, err.message);
-        }
-        if (!aktivierbar) blocked.push(cardName);
-      }
-      // Reaction cards: check reactionCondition for dimming.
-      // Cards with proactivePlay use canActivate for proactive availability instead,
-      // so reactionCondition only gates the reaction trigger window, not the hand dimming.
-      if (script?.isReaction && script.reactionCondition && !script.proactivePlay) {
-        let reagiert = false;
-        try {
-          reagiert = !!script.reactionCondition(this.gs, playerIdx, this);
-        } catch (err) {
-          console.error(`[Engine] reactionCondition "${cardName}" warf:`, err.message);
-        }
-        if (!reagiert) blocked.push(cardName);
-      }
-      // Boris beim GEGNER sperrt Steal-/Kontroll-Karten komplett.
-      if (this.isBorisBlocked(script, playerIdx)) blocked.push(cardName);
-      // G1 (A09-11): Goldsperre - Handartefakte mit Gold-Kosten > 0 sind nicht zahlbar (Kosten 0 bleiben moeglich). Preis je
-      // Kopie wie im Server (`artifactPlayCost`); Ausruestungen mit dem besten Zielheld-Rabatt (Tsu'Ki). Karten mit
-      // Stufen-Preis (`manualGoldCost` ohne `goldPerTarget`) filtern ihre Ziele selbst und fehlen hier.
-      if (this.goldSpendBlocked(playerIdx) && !blocked.includes(cardName)
-          && this._getCardDB()[cardName]?.cardType === 'Artifact'
-          && (!script?.manualGoldCost || script.goldPerTarget)) {
-        const equip = (this._getCardDB()[cardName].subtype || '').toLowerCase() === 'equipment';
-        let frei = false;
-        try {
-          (ps.hand || []).forEach((n, i) => {
-            if (frei || n !== cardName) return;
-            if (equip) {
-              for (let hi = 0; hi < (ps.heroes || []).length && !frei; hi++) {
-                if (this.artifactPlayCost(playerIdx, cardName, i, { heroIdx: hi, heroOwner: playerIdx }).cost <= 0) frei = true;
-              }
-            } else if (this.artifactPlayCost(playerIdx, cardName, i).cost <= 0) frei = true;
-          });
-        } catch (err) { frei = false; }
-        if (!frei) blocked.push(cardName);
-      }
-      // ★ 1.12.2026: Ausruestung ohne einen Helden, an den der Server sie anlegen wuerde (`handEquipHatZiel`) — ausgegraut statt angeboten.
-      if (!blocked.includes(cardName) && (this._getCardDB()[cardName]?.subtype || '').toLowerCase() === 'equipment'
-          && this._getCardDB()[cardName]?.cardType === 'Artifact') {
-        let ziel = false;
-        try { ziel = this.handEquipHatZiel(playerIdx, cardName); } catch (err) { console.error(`[Engine] handEquipHatZiel "${cardName}" warf:`, err.message); }
-        if (!ziel) blocked.push(cardName);
-      }
+    // Der Client graut nach NAMEN aus, auch Crestinas Vorrat: gesperrt ist ein Name nur, wenn keine seiner Kopien (Hand oder Vorrat) spielbar ist.
+    const hand = new Set(ps.hand || []), vorrat = new Set(ps.creationZone || []);
+    return [...new Set([...hand, ...vorrat])].filter(name => (!hand.has(name) || this._artefaktUnspielbar(playerIdx, name, false))
+      && (!vorrat.has(name) || spielfrageNichtAusHand(ps, () => this._artefaktUnspielbar(playerIdx, name, true))));
+  }
+
+  /** Eine Karte aus Hand bzw. Crestinas Vorrat (`ausVorrat`): scheitert sie jetzt an ihrem eigenen Tor, einer Sperre oder einem fehlenden Ausrüstungsziel? */
+  _artefaktUnspielbar(playerIdx, cardName, ausVorrat) {
+    const ps = this.gs.players[playerIdx];
+    const script = loadCardEffect(cardName);
+    { // Artifact ohne jede Wirkung (Secret Spices): nie spielbar, also ausgegraut
+      const cd0 = script ? null : this._getCardDB()[cardName];
+      if (cd0?.cardType === 'Artifact' && (cd0.subtype || '').toLowerCase() === 'normal') return true;
     }
-    // Dieselbe Ausruest-Frage fuer Crestinas Vorrat (der Client graut Vorratskarten ueber dieselbe Namensliste aus).
-    for (const cardName of (ps.creationZone || [])) {
-      if (seen.has(cardName)) continue;
-      seen.add(cardName);
-      const cd = this._getCardDB()[cardName];
-      if (cd?.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') continue;
+    // ★ ROBUSTHEIT (v574, nach Als Puzzle-Absturz 22.8.): dieser
+    // Sammler laeuft beim SPIELSTART ueber jede Handkarte. Wirft das
+    // Gate EINER Karte, kam bisher das ganze Spiel nicht hoch
+    // (`[Puzzle] startup error`). Ein Kartengate ist eine Meinung
+    // ueber EINE Karte — es darf nie den Start entscheiden. Der
+    // Fehler wird geloggt, nicht verschluckt, und die Karte gilt im
+    // Zweifel als nicht aktivierbar. Dieselbe Bauform, die
+    // `getBlockedSpells` fuer `canEquipToHero` schon benutzt.
+    if (script?.canActivate && (script.isTargetingArtifact || script.isPotion || script.resolve)) {
+      let aktivierbar = false;
+      try {
+        aktivierbar = !!script.canActivate(this.gs, playerIdx, this);
+      } catch (err) {
+        console.error(`[Engine] canActivate "${cardName}" warf:`, err.message);
+      }
+      if (!aktivierbar) return true;
+    }
+    // Reaction cards: check reactionCondition for dimming.
+    // Cards with proactivePlay use canActivate for proactive availability instead,
+    // so reactionCondition only gates the reaction trigger window, not the hand dimming.
+    if (script?.isReaction && script.reactionCondition && !script.proactivePlay) {
+      let reagiert = false;
+      try {
+        reagiert = !!script.reactionCondition(this.gs, playerIdx, this);
+      } catch (err) {
+        console.error(`[Engine] reactionCondition "${cardName}" warf:`, err.message);
+      }
+      if (!reagiert) return true;
+    }
+    // Boris beim GEGNER sperrt Steal-/Kontroll-Karten komplett.
+    if (this.isBorisBlocked(script, playerIdx)) return true;
+    // G1 (A09-11): Goldsperre - Handartefakte mit Gold-Kosten > 0 sind nicht zahlbar (Kosten 0 bleiben moeglich). Preis je
+    // Kopie wie im Server (`artifactPlayCost`); Ausruestungen mit dem besten Zielheld-Rabatt (Tsu'Ki). Karten mit
+    // Stufen-Preis (`manualGoldCost` ohne `goldPerTarget`) filtern ihre Ziele selbst und fehlen hier.
+    if (this.goldSpendBlocked(playerIdx)
+        && this._getCardDB()[cardName]?.cardType === 'Artifact'
+        && (!script?.manualGoldCost || script.goldPerTarget)) {
+      const equip = (this._getCardDB()[cardName].subtype || '').toLowerCase() === 'equipment';
+      let frei = false;
+      try {
+        (ausVorrat ? [cardName] : ps.hand || []).forEach((n, k) => {
+          if (frei || n !== cardName) return;
+          const i = ausVorrat ? -1 : k;
+          if (equip) {
+            for (let hi = 0; hi < (ps.heroes || []).length && !frei; hi++) {
+              if (this.artifactPlayCost(playerIdx, cardName, i, { heroIdx: hi, heroOwner: playerIdx }).cost <= 0) frei = true;
+            }
+          } else if (this.artifactPlayCost(playerIdx, cardName, i).cost <= 0) frei = true;
+        });
+      } catch (err) { frei = false; }
+      if (!frei) return true;
+    }
+    // ★ 1.12.2026: Ausruestung ohne einen Helden, an den der Server sie anlegen wuerde (`handEquipHatZiel`) — ausgegraut statt angeboten.
+    if ((this._getCardDB()[cardName]?.subtype || '').toLowerCase() === 'equipment'
+        && this._getCardDB()[cardName]?.cardType === 'Artifact') {
       let ziel = false;
       try { ziel = this.handEquipHatZiel(playerIdx, cardName); } catch (err) { console.error(`[Engine] handEquipHatZiel "${cardName}" warf:`, err.message); }
-      if (!ziel) blocked.push(cardName);
+      if (!ziel) return true;
     }
-    return blocked;
+    return false;
   }
 
   async actionGainGold(playerIdx, amount, opts = {}) {
@@ -35503,10 +35522,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Preis eines Artifacts mit eigener Kostenrechnung (`manualGoldCost`) fuer die gewaehlten Ziele: Grundpreis je Ziel (`goldPerTarget`: Beer, Book of Doom, Cool Presents) oder die Summe
    * der Zielpreise (`t.cost`: Capture Net, Dark Gear). Kartenpreise, die erst in der Aufloesung entstehen, bleiben beim Grundpreis.
    */
-  eigenerArtefaktPreis(playerIdx, cardName, grundpreis, selectedIds, validTargets) {
+  eigenerArtefaktPreis(playerIdx, cardName, grundpreis, selectedIds, validTargets, handIdx) {
     const sk = loadCardEffect(cardName);
     const gewaehlt = (selectedIds || []).map(id => (validTargets || []).find(t => t && t.id === id)).filter(Boolean);
-    if (sk?.goldPerTarget) return grundpreis * gewaehlt.length;
+    if (sk?.goldPerTarget) return this.stufenArtefaktPreis(playerIdx, cardName, gewaehlt.length, handIdx);
     const jeZiel = gewaehlt.filter(t => Number.isFinite(t.cost));
     return jeZiel.length > 0 ? jeZiel.reduce((n, t) => n + t.cost, 0) : grundpreis;
   }
@@ -35592,15 +35611,42 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * Preis eines Artifacts mit STUFENPREIS („This card's Cost is multiplied by the Creature's level": Capture Net, Dark Gear) für ein Ziel der Stufe `level`: Grundpreis (samt Rusting Crystal) × Stufe,
-   * danach Rabatte (Play Money, Shu'Chaku …); Nullpreis (Misfire) = 0. `handIdx` fehlt = die günstigste Handkopie (Ausgrauen). Bezahlbarkeit: `canAffordGold` (Kreditrahmen, Goldsperre, Gratis-Rahmen).
+   * danach EINMAL die Rabatte (Play Money, Shu'Chaku …); Nullpreis (Misfire) = 0. ★ Spielgestalter 24.12.2026 („zentral auf die Summe ist besser"): dieselbe Rechnung für ALLE Artifacts mit
+   * veränderlichen Kosten — `level` = Stufe (Capture Net, Dark Gear, Staff of Illusions) oder Zahl der Ziele/Karten (Beer, Book of Doom, Cool Presents). `handIdx` fehlt = die günstigste Handkopie (Ausgrauen). Bezahlbarkeit: `canAffordGold` (Kreditrahmen, Goldsperre, Gratis-Rahmen).
    */
   stufenArtefaktPreis(playerIdx, cardName, level, handIdx) {
     const ps = this.gs.players[playerIdx];
     if (ps?._freeArtifactNames?.[cardName]) return 0;
-    const preis = (i) => { const p = this.artifactPlayCost(playerIdx, cardName, i); return Math.max(0, p.rawCost * level - p.costReduction); };
+    const ausDeck = this._deckSpielScope?.cardName === cardName ? { ausDeck: true } : {};
+    const preis = (i) => { const p = this.artifactPlayCost(playerIdx, cardName, i, ausDeck); return Math.max(0, p.rawCost * level - p.costReduction); };
     if (Number.isInteger(handIdx) && handIdx >= 0) return preis(handIdx);
-    const kopien = (ps?.hand || []).flatMap((n, i) => (n === cardName ? [preis(i)] : []));
+    const kopien = this._deckSpielScope?.cardName === cardName ? [] : (ps?.hand || []).flatMap((n, i) => (n === cardName ? [preis(i)] : []));   // aus dem Deck gespielt: keine Handkarte
     return kopien.length ? Math.min(...kopien) : preis(-1);
+  }
+
+  /** Rabatt der (günstigsten) Kopie eines Artifacts: Play Money, Shu'Chaku … (ohne Grundpreis; Nullpreis, z. B. Misfire = Infinity). */
+  artefaktRabatt(playerIdx, cardName, handIdx) {
+    const ps = this.gs.players[playerIdx];
+    if (ps?._freeArtifactNames?.[cardName]) return Infinity;
+    const ausDeck = this._deckSpielScope?.cardName === cardName;
+    const plaetze = ausDeck ? [-1] : Number.isInteger(handIdx) && handIdx >= 0 ? [handIdx] : [-1, ...(ps?.hand || []).flatMap((n, i) => (n === cardName ? [i] : []))];
+    return Math.max(...plaetze.map(i => this.artifactPlayCost(playerIdx, cardName, i, ausDeck ? { ausDeck: true } : {}).costReduction));
+  }
+
+  /**
+   * Zielwahl-Angaben für Artifacts mit Preis je Ziel (`goldPerTarget`): Grundpreis je Ziel, Rabatt auf die SUMME und die höchste bezahlbare Zielzahl. Einsetzen in `targetingConfig`
+   * (`(gs, pi, cost, engine, handIdx)`); gezahlt wird `stufenArtefaktPreis(pi, name, anzahl, handIdx)`. `handIdx` fehlt = die günstigste Handkopie.
+   */
+  mengenKosten(playerIdx, cardName, handIdx) {
+    const ausDeck = this._deckSpielScope?.cardName === cardName;
+    const frei = this.artefaktRabatt(playerIdx, cardName, handIdx), rabatt = frei === Infinity ? 0 : frei;
+    const grund = frei === Infinity ? 0 : this.artifactPlayCost(playerIdx, cardName, -1, ausDeck ? { ausDeck: true } : {}).rawCost;
+    const budget = this.goldBudget(playerIdx, cardName);   // enthält den Rabatt eines Deck-Spiels schon (`_deckSpielRabatt`)
+    return {
+      dynamicCostPerTarget: grund,
+      dynamicCostRabatt: rabatt + this._deckSpielRabatt(playerIdx, cardName),
+      maxTotal: grund > 0 && budget !== Infinity ? Math.floor((budget + rabatt) / grund) : 99,
+    };
   }
 
   /** Trägt `playerIdx` einen lebenden, nicht stillgelegten Helden mit `isEquipCostHalver` (Fern, the Ship Slave)? */
@@ -35649,7 +35695,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   canAffordGold(playerIdx, cost, cardName, opts = {}) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return false;
-    const betrag = Number(cost) || 0;
+    const betrag = Math.max(0, (Number(cost) || 0) - this._deckSpielRabatt(playerIdx, cardName));
     if (betrag <= 0) return true;
     if (this._kostenlosScope && this._kostenlosScope.pi === playerIdx) return true;   // Gratis-Scope (kostenlosSpielen)
     // G1 (A09-11): Goldsperre (Golden Arrow: "cannot gain or SPEND Gold") - Kosten > 0 sind nicht zahlbar (Als Regel), Kosten 0
@@ -35695,7 +35741,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gold = ps.gold || 0;
     const boden = this._goldBoden(playerIdx, cardName);
     if (boden === -Infinity) return Infinity;
-    return Math.max(0, gold, gold - boden);
+    return Math.max(0, gold, gold - boden) + this._deckSpielRabatt(playerIdx, cardName);
+  }
+
+  /**
+   * Rabatt auf die FERTIGEN Kosten der Karte, die gerade per Effekt aus dem Deck gespielt wird (`_deckSpielScope.rabatt`: Legendary Explorer Dajan, „its Cost … is reduced by 10").
+   * Nur für Karten mit eigener Kostenrechnung (`manualGoldCost`); `canAffordGold`, `goldBudget` und `_payCardCost` fragen hier, die erste Zahlung löst ihn ein.
+   */
+  _deckSpielRabatt(playerIdx, cardName) {
+    const s = this._deckSpielScope;
+    return s?.rabatt && s.pi === playerIdx && cardName === s.cardName ? s.rabatt : 0;
   }
 
   /**
@@ -35955,7 +36010,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _payCardCost(playerIdx, cost, opts = {}) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return 0;
-    const betrag = Number(cost) || 0;
+    const rabatt = Number(cost) > 0 ? this._deckSpielRabatt(playerIdx, opts.cardName ?? this._deckSpielScope?.cardName) : 0;
+    if (rabatt) this._deckSpielScope.rabatt = 0;
+    const betrag = Math.max(0, (Number(cost) || 0) - rabatt);
     if (betrag <= 0 || (this._kostenlosScope && this._kostenlosScope.pi === playerIdx)) {   // nichts zu buchen (Gratis-Scope: kostenlosSpielen)
       // Auch eine Nullbuchung ist eine Zahlung dieser Karte: sie schliesst einen offenen Anker bzw. hinterlaesst einen frischen
       // geschlossenen (kein veralteter Bezug fuer einen nachgelagerten Aufpreis). Eine Teilzahlung von 0 oeffnet nichts.
@@ -41012,8 +41069,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async promptEffectTarget(playerIdx, validTargets, config = {}) {
     // ★ Definitely not Andras, Folgetreffer (`gs._zielAutomatik` + `_zweitzielId`): jede Wahl im Rumpf der wiederholten Attack nimmt das feste Ziel, wenn es angeboten wird — sonst wird nichts gewählt (die Wahl betrifft
-    // etwas anderes als dieses Ziel). Es wird nie gefragt.
-    if (this.gs._zielAutomatik && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
+    // etwas anderes als dieses Ziel). Der Angreifer wird nie gefragt; eine Wahl des GEGNERS im Rumpf (`config.gegnerWahl`: Tail Slap) bleibt eine Frage.
+    if (this.gs._zielAutomatik && !config?.gegnerWahl && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
       const _ft = validTargets.find(x => x && x.id === this.gs._zweitzielId && !x.ineligible);
       return _ft ? await this._zielwahlAbschliessen(playerIdx, validTargets, config, [_ft.id]) : [];
     }
@@ -44131,6 +44188,31 @@ this._deathWatch = (this._deathWatchStack || []).length
     return 'deck';
   }
 
+  /**
+   * STAPEL-AUSGANGSSPERRE VOR DER ABFRAGE (24.12.2026, Knight of Kings [B]): eine Galerie bietet keine eigenen Deck-/Ablagekarten an, die ihren Stapel gerade nicht verlassen dürfen — bisher
+   * wählte man ins Leere. Sind alle Einträge gesperrt (oder zu wenige für die Pflichtzahl), entfällt die Frage (`null` = abgebrochen); Hand-/Brettkarten derselben Galerie bleiben.
+   * Galerien, die nichts bewegen (Premonition) oder den Stapel des GEGNERS zeigen (Skulltop Castle, Sid …), tragen `stapelFrei: true`.
+   */
+  _galerieOhneGesperrteStapel(pi, promptData) {
+    if ((promptData?.type !== 'cardGallery' && promptData?.type !== 'cardGalleryMulti') || promptData.stapelFrei || promptData.role === 'krates-search' || !Array.isArray(promptData.cards)) return promptData;
+    const ps = this.gs?.players?.[pi];
+    if (!ps) return promptData;
+    const q = this._currentEffectSource;
+    if (q && q.name === promptData.title && (q.controller ?? q.owner) !== pi) return promptData;   // Effekt des Gegners: er bewegt, nicht `pi`
+    const zu = {};
+    const gesperrt = (c) => {
+      const pile = c?.source ?? promptData.searchPile;
+      if (pile !== 'deck' && pile !== 'discard') return false;
+      zu[pile] ??= !this.pileOutAllowed(pi, pile, { sourceOwner: pi });
+      return zu[pile] && (pile === 'deck' ? ps.mainDeck : ps.discardPile || []).includes(c?.name);
+    };
+    const frei = promptData.cards.filter(c => !gesperrt(c));
+    if (frei.length === promptData.cards.length) return promptData;
+    this.log('pile_prompt_suppressed', { player: ps.username, title: promptData.title || null, left: frei.length });
+    if (frei.length === 0 || frei.length < Math.max(promptData.minSelect || 0, Math.min(...(promptData.validCounts?.length ? promptData.validCounts : [0])))) return null;
+    return { ...promptData, cards: frei };
+  }
+
   /** v1404: Surprise-Aktivierungsfrage → Bild der Surprise links (siehe promptGeneric). */
   _surpriseBildLinks(promptData) {
     if (!promptData || promptData.type !== 'confirm' || promptData.showCardLeft) return promptData;
@@ -44355,6 +44437,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         return null;
       }
     }
+    // Stapel-Ausgangssperre (Knight of Kings [B]): Karten, die Deck bzw. Ablage gerade nicht verlassen dürfen, werden nicht angeboten.
+    promptData = this._galerieOhneGesperrteStapel(playerIdx, promptData);
+    if (!promptData) return null;
     // ── ERZWUNGENE AUFLOESUNG (v741) ─────────────────────────────────
     // Waehrend einer geschenkten Wiederholung (Kohta) darf der Spieler
     // den Effekt nicht doch noch abwuergen — er hat die Wiederholung
@@ -60583,6 +60668,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * hand was hand-rebuilt without re-tracking — shouldn't happen in
    * normal play).
    */
+  /** Instanz der gerade auflösenden Karte `cardName` (Hand oder Crestinas Vorrat); aus dem Deck gespielt: die mitgebrachte Instanz (`_gratisArtifactInst`). */
+  aufloesendeInstanz(playerIdx, cardName) {
+    if (this._gratisArtifactInst?.name === cardName) return this._gratisArtifactInst;
+    const ps = this.gs.players[playerIdx];
+    if (ps?._resolvingCard?.name !== cardName) return null;
+    return this._findHandInstanceAt(playerIdx, aufloesenderIndex(ps), !!ps._resolvingCard.fromCreation);
+  }
+
   _findHandInstanceAt(playerIdx, handIndex, fromCreation = false) {
     const ps = this.gs.players[playerIdx];
     // ★ 28.8. (Als Ruling): auch Crestinas Vorrat — die Karten sind
@@ -60660,6 +60753,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   Lizbeth-Leihe) auslassen — eine Zusatzaktion gehoert dem Helden,
    *   der sie bekommen hat.
    */
+  _abilityAktionOffen(playerIdx, heroIdx, heroOwner = playerIdx) {
+    if (this.gs.currentPhase === 3 && (!this.mainActionSpent(playerIdx, heroIdx) || this.bonusPlatzFuer(playerIdx, heroIdx, heroOwner))) return true;
+    return !!this.findAdditionalActionForCategory(playerIdx, 'ability_activation', heroIdx, heroOwner);
+  }
+
   getActivatableAbilities(playerIdx, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
@@ -60699,6 +60797,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // are Actions, so the lock applies. Mirror in the charmed/
       // controlled branches below (they consume the same Action slot).
       if (this.isHeroSkillLocked(hs, hi)) continue;
+      // Eine Zusatz- oder zweite Aktion kann an EINEN Helden gebunden sein (Soul Shard Ba) — nur der leuchtet.
+      if (!granted && !this._abilityAktionOffen(playerIdx, hi, hs)) continue;
       // Generic hero-script Action gate (Saint Nicolas no-Potion lock).
       if (!this.canHeroPerformAction(hs, hi)) continue;
 
@@ -60785,6 +60885,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // finds the acting player itself (`heroSideOf`); gefragt wird der
         // Held auf SEINER Brettseite `oi` (wie der Server), nicht der eigene Held am gleichen Platz.
         if (!this.canHeroPerformAction(oi, hi)) continue;
+        if (!granted && !this._abilityAktionOffen(playerIdx, hi, oi)) continue;
 
         for (const _e of this._aktivierungsStapel(oi, hi)) {
           const zi = _e.zi, slot = _e.slot;
@@ -60825,6 +60926,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (this.areActionsBlocked(playerIdx)) continue;
         if (this.isHeroSkillLocked(oi, hi)) continue;
         if (!this.canHeroPerformAction(oi, hi)) continue;
+        if (!granted && !this._abilityAktionOffen(playerIdx, hi, oi)) continue;
 
         for (const _e of this._aktivierungsStapel(oi, hi)) {
           const zi = _e.zi, slot = _e.slot;
@@ -67378,7 +67480,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const oppIdx = this.opponentOf(pi);
     const heroIdx = cardInst.heroIdx;
-    const damage = config.damage || 0;
+    let damage = config.damage || 0;
     const damageType = config.damageType || 'other';
     const sourceName = config.sourceName || cardInst.name;
     const types = config.types || ['hero', 'creature'];
@@ -67423,6 +67525,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
 
       if (!target) return { heroes: [], creatures: [], wasSingleTarget: true, cancelled: true };
+      // `vorTreffern` wie im Flächenweg (`dealDamageToTargets`): nach der Zielwahl und ihren Reaktionen, vor dem Treffer.
+      if (typeof config.vorTreffern === 'function') {
+        const vorab = await config.vorTreffern();
+        if (vorab === false || vorab?.betrag <= 0) return { heroes: [], creatures: [], wasSingleTarget: true, cancelled: vorab === false };
+        if (vorab?.betrag > 0) damage = vorab.betrag;
+      }
 
       // ★★ v1213 — WELLE VOM WIRKER (`config.waveAnimation`)
       // Generischer Vertrag statt Karten-Sonderweg: eine Flaechenkarte
@@ -67619,7 +67727,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const config = opts;
     const pi = quelle?.controller ?? quelle?.owner ?? 0;
     const heroIdx = quelle?.heroIdx ?? -1;
-    const damage = opts.damage || 0;
+    let damage = opts.damage || 0;
     const damageType = opts.damageType || 'other';
     const sourceName = opts.sourceName || quelle?.name;
     const animationType = opts.animationType;
@@ -67771,11 +67879,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Karten, die nach dem Schaden noch etwas tun, das eine getroffene Brettkarte verhindern darf (Cataclysm: Guardian of Teocuilatl schützt die Area), fragen hier —
     // nach allen Reaktionen (die Karte ist nicht negiert), vor dem ersten Treffer.
     // Liefert der Aufruf `false`, wurde die Karte dabei negiert (Enhanced Guard Dog): kein Treffer.
-    if (typeof opts.vorTreffern === 'function' && (await opts.vorTreffern()) === false) {
-      this._negiereLaufendeKarte(reaktionsQuelle);
+    // Liefert er `{ betrag }`, gilt dieser Schaden für alle Ziele (Energy Drain: die Hälfte der eben geheilten HP); 0 = kein Treffer.
+    const vorab = typeof opts.vorTreffern === 'function' ? await opts.vorTreffern() : undefined;
+    if (vorab === false || vorab?.betrag <= 0) {
+      if (vorab === false) this._negiereLaufendeKarte(reaktionsQuelle);
       for (const k of (this._aoeSurpriseKeys || [])) gs._surpriseCheckedHeroes?.delete(k);
       this._aoeSurpriseKeys = null;
-      return { heroes: [], creatures: [], cancelled: true };
+      return { heroes: [], creatures: [], cancelled: vorab === false };
+    }
+    if (vorab?.betrag > 0) {
+      damage = vorab.betrag;
+      for (const e of [...hitHeroes, ...creatureEntries]) e.amount = damage;
     }
 
     const _welle = await this._spieleWellenAnimation(config, quelle || quellObjekt, pi, heroIdx, [

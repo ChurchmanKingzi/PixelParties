@@ -23,6 +23,7 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
+    // Auch unter einer Hand-/Ziehsperre nutzbar: man darf nur eine Zone leerräumen wollen (Spielgestalter 24.12.2026).
     return _getSurpriseTargets(engine, pi).length > 0;
   },
 

@@ -120,6 +120,7 @@ module.exports = {
       const st = hero.statuses || {};
       if (st.frozen || st.stunned || st.webbed || st.negated || st.bound) return;
 
+      if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B]: nichts verlässt das Deck, also normal ziehen
       const cardDB = engine._getCardDB();
       // „search any card from your deck" — jeder Name einmal, damit die
       // Galerie bei vielen Kopien nicht zuwaechst.

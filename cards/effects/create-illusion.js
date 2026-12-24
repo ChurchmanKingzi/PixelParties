@@ -49,6 +49,7 @@ function deckHatIllusion(engine, pi, heroIdx, feld = pi) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   // ★ W14b (Q162, Al: „Ja, soll er ablehnen können"): die Ja/Nein-Frage „your opponent MAY draw …" (Engine `_illusionenZurueck`) geht an den GEGNER.
   // CPU: annehmen, ausser ein Deck-Out droht (weniger Karten im Deck als zu ziehen). Titel der Frage = Kartenname.
   cpuResponse(engine, kind, promptData) {

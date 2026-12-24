@@ -57,6 +57,7 @@ module.exports = {
     // Gold bliebe reiner Verlust. Gesperrt, und das Once-per-turn
     // bleibt unverbraucht.
     if (goldGainWouldBeBlocked(ctx._engine, ctx.cardOwner)) return false;
+    if (!ctx._engine.pileOutAllowed(ctx.cardOwner, 'deck', { sourceOwner: ctx.cardOwner })) return false;   // Knight of Kings [B]
     const ps = ctx.players[ctx.cardOwner];
     return (ps.mainDeck || []).length >= 5;
   },

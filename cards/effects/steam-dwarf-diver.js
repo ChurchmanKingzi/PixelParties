@@ -19,6 +19,7 @@ const CARD_NAME = 'Steam Dwarf Diver';
 const HP_COST = 100;
 
 module.exports = attachSteamEngine({
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   creatureEffect: true,
 
   canActivateCreatureEffect(ctx) {

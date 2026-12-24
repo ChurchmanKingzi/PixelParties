@@ -35,6 +35,7 @@ function kandidaten(engine, pi) {
   const cardDB = engine._getCardDB();
   const out = [];
   for (let po = 0; po < engine.gs.players.length; po++) {
+    if (po === pi && require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) continue;   // Knight of Kings [B]: nur die eigene Ablage ist zu
     const pile = engine.gs.players[po]?.discardPile || [];
     const gesehen = new Set();
     for (let i = 0; i < pile.length; i++) {

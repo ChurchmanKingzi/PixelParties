@@ -12,9 +12,8 @@
 //     bookkeeping (Action Phase main slot OR a
 //     Main-Phase additional-action provider) is
 //     handled entirely by server.js
-//     `doActivateHeroEffect`, and the engine's
-//     `hero-effect:{name}:{pi}:{heroIdx}` HOPT key
-//     gives us once-per-turn enforcement for free.
+//     `doActivateHeroEffect`. No once-per-turn limit:
+//     only the Action itself caps it.
 //
 //  2) Passive trigger — once per turn, when this
 //     Hero performs an Attack or Spell, gain 10
@@ -67,7 +66,14 @@ module.exports = {
     await engine._delay(700);
   },
 
+  /**
+   * Der Kartentext nennt für die 20 Gold KEINE Einmal-pro-Zug-Grenze („You may spend your Action to gain 20 Gold") — nur die Aktion begrenzt sie, wie bei Timeless King Zi.
+   * „Once per turn" gehört allein zum 10-Gold-Auslöser.
+   */
+  stempelNegierteAktivierung() { return false; },
+
   async onHeroEffect(ctx) {
+    ctx._skipHeroEffectHopt = true;
     const engine = ctx._engine;
     const ps = engine.gs.players[ctx.cardOwner];
     // Styx 28.9.: der Held selbst (Brettseite), Gold an den Kontrolleur.

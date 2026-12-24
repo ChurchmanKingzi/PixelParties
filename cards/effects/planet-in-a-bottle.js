@@ -72,6 +72,7 @@ function buildAreaGallery(ps, cardDB, engine, pi) {
     for (const [i, name] of (list || []).entries()) {
       const key = name + ':' + source;
       if (seen.has(key)) continue;
+      if (source === 'hand' && engine?.handEinsatzGesperrt?.(pi, name)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
       const cd = cardDB[name];
       // Stufen-Regel: „level 3 or lower" liest die AKTUELLE Stufe DIESER Fundstelle (Hand: Kopie `i` mit Ethan/Kristall/Handrabatt; Deck/Ablage: Stapel-Stufe).
       if (!isEligibleArea(cd, engine, pi, { pileSide: source, handIdx: i })) continue;
