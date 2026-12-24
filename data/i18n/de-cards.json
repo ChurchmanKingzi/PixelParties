@@ -5867,7 +5867,40 @@
 "name": "Zwei, der glückliche Dieb",
 "effect": "Du darfst einmal pro Zug eine Fähigkeit eines Helden wählen, den dein Gegner kontrolliert. Platziere sie auf eine Fähigkeit eines deiner Helden. Sie gilt als Kopie dieser Fähigkeit. Dies zählt als Anlegen einer Fähigkeit an diesen Helden. Am Ende des nächsten Zuges deines Gegners gib die Fähigkeit dem Helden deines Gegners zurück. Wird der Held deines Gegners besiegt oder ist seine Fähigkeit bereits auf Level 3, lösche sie stattdessen."
 },
+"Mut-Ant King's Egg": {
+"name": "Mutameisen-Königsei",
+"effect": "Du kannst pro Spiel nur 1 \"Mutameisen-Königsei\" beschwören. Am Ende jedes deiner Züge lege 1 Brutmarker auf diese Kreatur. Schaden, den diese Kreatur erleiden würde, kann nicht negiert (aber immer noch verringert) werden. Diese Kreatur kann nur durch Schaden besiegt werden. Diese Kreatur ist von keinen Effekten betroffen, die sie für Karten oder Effekte deines Gegners nicht anwählbar machen würden. Werden die LP dieser Kreatur geheilt oder erhöht, verringere ihre maximalen LP dauerhaft um 50. Die Effekte dieser Kreatur können nicht negiert werden."
+},
+"Formikael, the Mut-Ant King": {
+"name": "Formikael, der Mutameisenkönig",
+"effect": "Dieser Held kann nicht einer deiner Starthelden sein. Du darfst ein \"Mutameisen-Königsei\" mit einem oder mehr Brutmarkern, das du kontrollierst, opfern, um diese Karte auf einen unbesiegten Helden zu legen, den du kontrollierst, und ihn durch diesen zu ersetzen. Tust du das, verschiebe alle Brutmarker der geopferten Kreatur auf diesen Helden. Dann darfst du für je 4 so gelegte Brutmarker sofort eine \"Mutameisen\"-Kreatur aus deinem Deck in eine der freien Unterstützungszonen dieses Helden platzieren. Die aktuellen und maximalen LP dieses Helden werden um das 50-Fache der Anzahl der auf ihn gelegten Brutmarker erhöht. Jeder Schaden, den deine \"Mutameisen\"-Kreaturen zufügen, wird um das 10-Fache der Anzahl der Brutmarker auf diesem Helden erhöht."
+},
+"Mut-Ant Amber Fossil": {
+"name": "Mutameisen-Bernsteinfossil",
+"effect": "Solange keiner deiner Helden \"Formikael, der Mutameisenkönig\" ist, wird jeder Schaden, den diese Kreatur aus beliebigen Quellen erleiden würde, zu 0, aber sie kann ihren aktiven Effekt nicht nutzen. Du darfst einmal pro Zug genau 2 Ziele wählen und ihnen je 10 Schaden zufügen."
+},
+"Mut-Ant Caregiver": {
+"name": "Mutameisen-Pflegerin",
+"effect": "Wenn du diese Kreatur beschwörst, darfst du sofort als zusätzliche Aktion ein \"Mutameisen-Königsei\" aus deiner Hand oder deinem Deck beschwören, falls möglich. Du darfst einmal pro Zug 1 Brutmarker auf ein \"Mutameisen-Königsei\" legen, das du kontrollierst."
+},
+"Mut-Ant Larva": {
+"name": "Mutameisen-Larve",
+"effect": "Zu Beginn deines Zuges opfere diese Kreatur, die du kontrollierst, und wähle dann einen dieser Effekte:\n* Wähle eine \"Mutameisen\"-Kreatur aus deinem Deck, außer \"Mutameisen-Larve\", und platziere sie in dieselbe Unterstützungszone, die diese Kreatur belegt hat.\n* Lege 2 Brutmarker auf ein \"Mutameisen-Königsei\", das du kontrollierst."
+},
+"Mut-Ant Royal Guard": {
+"name": "Mutameisen-Leibgarde",
+"effect": "Aktiviere diese Überraschung, wenn ein \"Mutameisen\"-Held oder eine \"Mutameisen\"-Kreatur, die du kontrollierst, beliebigen Schaden erleiden würde. Verringere diesen Schaden um 50 und platziere diese Kreatur in eine der freien Unterstützungszonen des Anwenders. Du darfst einmal pro Zug einem Ziel 10 Schaden zufügen."
+},
+"Mut-Ant Soldier": {
+"name": "Mutameisen-Soldat",
+"effect": "Bis zu 3-mal pro Zug, wenn ein \"Mutameisen\"-Held oder eine \"Mutameisen\"-Kreatur, die du kontrollierst, beliebigen Schaden nimmt, darfst du sofort einem beliebigen Ziel auf dem Spielfeld 10 Schaden zufügen."
+},
+"Neurotoxic Mut-Ant": {
+"name": "Neurotoxische Mutameise",
+"effect": "Du darfst einmal pro Zug einem beliebigen Ziel auf dem Spielfeld 10 Schaden zufügen und es für 1 Zug betäuben. Bis zum Beginn deines nächsten Zuges kann Schaden an Zielen, die du kontrollierst, nicht durch deine Effekte verringert oder negiert werden. Ist einer deiner Helden \"Formikael, der Mutameisenkönig\", füge dem durch diesen Effekt getroffenen Ziel außerdem 1 Giftstapel zu; statt Schaden an deinen Zielen durch deine Effekte kann dann Schaden an den Zielen deines Gegners nicht durch dessen Effekte verringert oder negiert werden."
+},
 "_archetypes": {
+"Mut-Ants": "Mutameisen",
 "Aquatic": "Aquatisch",
 "Arrows": "Pfeile",
 "Bleed": "Blutung",
@@ -5927,6 +5960,14 @@
 "War Counselors": "Kriegsberater"
 },
 "_gender": {
+"Neurotoxic Mut-Ant": "w",
+"Mut-Ant Soldier": "m",
+"Mut-Ant Royal Guard": "w",
+"Mut-Ant Larva": "w",
+"Mut-Ant Caregiver": "w",
+"Mut-Ant Amber Fossil": "n",
+"Formikael, the Mut-Ant King": "m",
+"Mut-Ant King's Egg": "n",
 "\"Bloom\", the Continent Corruptor": "n",
 "3-Headed Giant": "m",
 "500 Piranhas in a Monster Suit": "p",

@@ -4533,6 +4533,72 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // ── Mut-Ants (app-fx-145.jsx) ──
+  // Brutmarker: zwei dumpfe Herzschläge und ein leises Funkeln.
+  mut_brut: [
+    { name: 'heavy_impact', opts: { rate: 0.55, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.28, delay: 250, category: null, dedupe: 0 } },
+    { name: 'pull_sparkle', opts: { rate: 0.9, volume: 0.25, delay: 60, category: null, dedupe: 200 } },
+  ],
+  mut_schale: [
+    { name: 'pull_crack', opts: { rate: 1.3, volume: 0.45, category: null, dedupe: 100 } },
+    { name: 'pull_shatter', opts: { rate: 1.6, volume: 0.25, delay: 90, category: null, dedupe: 100 } },
+  ],
+  mut_bernstein: [
+    { name: 'ping', opts: { rate: 1.9, volume: 0.35, category: null, dedupe: 80 } },
+    { name: 'pull_shatter', opts: { rate: 2.1, volume: 0.15, delay: 60, category: null, dedupe: 80 } },
+  ],
+  // Kokon: Fäden spinnen (leises Rascheln), bei 820 ms platzt er.
+  mut_kokon: [
+    { name: 'elem_biomancy', opts: { rate: 1.4, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'draw', opts: { rate: 0.7, volume: 0.35, delay: 300, category: null, dedupe: 0 } },
+    { name: 'pull_crack', opts: { rate: 0.8, volume: 0.6, delay: 820, category: null, dedupe: 0 } },
+    { name: 'placement', opts: { rate: 1.3, volume: 0.45, delay: 900, category: null, dedupe: 0 } },
+  ],
+  // Geburt: das Anschwellen, das Aufplatzen (520 ms), der König steigt heraus (dunkler Donner).
+  mut_geburt: [
+    { name: 'pull_swell', opts: { rate: 1.3, volume: 0.45, category: null, dedupe: 0 } },
+    { name: 'pull_crack', opts: { rate: 0.6, volume: 0.8, delay: 520, category: null, dedupe: 0 } },
+    { name: 'explosion_big', opts: { rate: 0.9, volume: 0.4, delay: 530, category: null, dedupe: 0 } },
+    { name: 'elem_dark', opts: { rate: 0.75, volume: 0.65, delay: 620, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.6, delay: 1250, category: null, dedupe: 0 } },
+  ],
+  mut_kugeln: [
+    { name: 'pull_sparkle', opts: { rate: 1.3, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 1.2, volume: 0.3, delay: 630, category: null, dedupe: 0 } },
+  ],
+  mut_honig: [
+    { name: 'elem_water', opts: { rate: 1.7, volume: 0.3, delay: 80, category: null, dedupe: 0 } },
+    { name: 'buff', opts: { rate: 1.3, volume: 0.35, delay: 540, category: null, dedupe: 0 } },
+  ],
+  mut_harz: [
+    { name: 'elem_acid', opts: { rate: 0.75, volume: 0.45, delay: 60, category: null, dedupe: 0 } },
+    { name: 'pull_crack', opts: { rate: 1.5, volume: 0.35, delay: 560, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 0.8, volume: 0.25, delay: 640, category: null, dedupe: 0 } },
+  ],
+  mut_schild: [
+    { name: 'attack_ram', opts: { rate: 1.2, volume: 0.45, delay: 40, category: null, dedupe: 0 } },
+    { name: 'negate', opts: { rate: 0.9, volume: 0.6, delay: 450, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.3, volume: 0.35, delay: 455, category: null, dedupe: 0 } },
+  ],
+  mut_klaue: [
+    { name: 'slash', opts: { rate: 1.2, volume: 0.5, delay: 270, category: null, dedupe: 0 } },
+    { name: 'damage', opts: { rate: 1.3, volume: 0.25, delay: 320, category: null, dedupe: 0 } },
+  ],
+  mut_stachel: [
+    { name: 'projectile', opts: { rate: 1.9, volume: 0.35, delay: 30, category: null, dedupe: 0 } },
+    { name: 'slash', opts: { rate: 1.9, volume: 0.3, delay: 290, category: null, dedupe: 0 } },
+  ],
+  mut_galle: [
+    { name: 'elem_acid', opts: { rate: 1.2, volume: 0.5, delay: 80, category: null, dedupe: 0 } },
+    { name: 'elem_water', opts: { rate: 0.6, volume: 0.35, delay: 590, category: null, dedupe: 0 } },
+  ],
+  mut_galle_gift: [
+    { name: 'elem_acid', opts: { rate: 1.1, volume: 0.5, delay: 80, category: null, dedupe: 0 } },
+    { name: 'elem_water', opts: { rate: 0.6, volume: 0.35, delay: 590, category: null, dedupe: 0 } },
+    { name: 'poison', opts: { rate: 1.0, volume: 0.6, delay: 700, category: null, dedupe: 0 } },
+  ],
+
   // Bulwark Snake — die Steinschicht um den Helden bricht auf (Stein-Klänge des Bestands: tiefer heavy_impact).
   bulwark_shatter: [
     // Stein-Idiom des Bestands (`rolling_boulder`, `stone_break`, `falling_boulder`: `heavy_impact`, tief gestimmt): leises Knacken beim Rissblitz (~110 ms), der Bruch selbst (~200 ms) tief und schwer
