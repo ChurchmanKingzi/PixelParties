@@ -2413,6 +2413,19 @@ const SFX_KATEGORIE_FENSTER_MS = 120;
 // 400-ms-Faltung wie zuvor ueber die Kategorie.
 const _AUTO_DEDUPE_SFX = { ui_cancel: 250, ui_click: 60, spell_cast: 400 };
 
+// Wann ein Klang zuletzt WIRKLICH lief (auch ohne `dedupe`), für `ppSummonNachklang`.
+const _sfxZuletzt = {};
+/** Klang zum `summon_effect` (Goldglanz auf dem Platz): eine von einem EFFEKT gelegte Karte (Layn, Army of the Cute, Necromancy …) loggt kein `creature_summoned` und
+ *  landete stumm. Kam in diesem Augenblick schon ein Beschwörungs- oder Ablegeklang aus dem Log, bleibt es bei dem. */
+function ppSummonNachklang() {
+  setTimeout(() => {
+    const t = performance.now();
+    if (t - (_sfxZuletzt.summon || -1e9) < 260 || t - (_sfxZuletzt.placement || -1e9) < 260) return;
+    playSFX('summon', { category: null });
+  }, 90);
+}
+window.ppSummonNachklang = ppSummonNachklang;
+
 function playSFX(name, opts = {}) {
   if (!name) return;
   // ── Verzoegerte Klaenge werden VERZOEGERT beurteilt (v702) ────────
@@ -2456,6 +2469,7 @@ function playSFX(name, opts = {}) {
     _sfxCategoryPlays[opts.category] = now;
   }
   if (dedupe) _sfxRecentPlays[name] = now;
+  _sfxZuletzt[name] = now;
   const intrinsic = SFX_VOLUME_OVERRIDES[name] != null ? SFX_VOLUME_OVERRIDES[name] : 1;
   const delaySec = opts.delay && opts.delay > 0 ? opts.delay / 1000 : 0;
   // Fanfare branch (victory / defeat) — same buffer pipeline as every
@@ -2739,6 +2753,7 @@ function playSFXForLog(entry) {
     // Setzen aus dem Log.
     case 'surprise_reset':
     case 'artifact_equipped':
+    case 'equip_placed':   // Ausrüstung, die ein Effekt anlegt (Lolek, The Weather Orchestra, Coolness-Stack)
     case 'artifact_creature_placed':
       playSFX('placement');
       return;
@@ -12856,7 +12871,7 @@ function PPDropdown({ value, options, onChange, style, className = 'select', min
   return (
     <>
       <button type="button" ref={knopf} className={className} onClick={auf} aria-haspopup="listbox" aria-expanded={offen} disabled={disabled} title={title}
-        style={{ textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth, ...style }}>
+        style={{ textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth, fontFamily: 'inherit', ...style }}>
         {aktuell ? aktuell.label : ''}
       </button>
       {offen && pos && ReactDOM.createPortal(
@@ -12864,7 +12879,7 @@ function PPDropdown({ value, options, onChange, style, className = 'select', min
           {(options || []).map((o, i) => o.disabled
             ? <div key={'t' + i} style={{ padding: '4px 10px', fontSize: 11, color: 'var(--text2)', whiteSpace: 'nowrap' }}>{o.label}</div>
             : <button type="button" key={o.value} role="option" aria-selected={o.value === value} onClick={() => { setOffen(false); if (o.value !== value) onChange(o.value); }}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', fontSize: 12, whiteSpace: 'nowrap', border: 'none', borderBottom: '1px solid var(--bg4)', background: o.value === value ? 'var(--bg4)' : 'transparent', color: o.value === value ? 'var(--player-color)' : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', fontSize: 12, fontFamily: 'inherit', whiteSpace: 'nowrap', border: 'none', borderBottom: '1px solid var(--bg4)', background: o.value === value ? 'var(--bg4)' : 'transparent', color: o.value === value ? 'var(--player-color)' : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit' }}>
                 {o.label}
               </button>)}
         </div>, document.body)}

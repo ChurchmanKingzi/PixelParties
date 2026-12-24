@@ -14534,9 +14534,8 @@ function HoleInTheSkyPullEffekt(props) {
       <R1HoleLeinwand {...props} />
       <div aria-hidden="true" style={{ position: 'fixed', left: links, top: oben, width: W, height: H, pointerEvents: 'none', zIndex: 10101, overflow: 'hidden', animation: `hitsBeben 420ms steps(1) ${Z - 40}ms both` }}>
         {karten.map((k) => (
-          <div key={k.name} style={{
-            position: 'absolute', left: mx - k.b / 2, top: my - k.h / 2, width: k.b, height: k.h,
-            backgroundImage: `url("${k.url}")`, backgroundSize: '100% 100%', boxShadow: '0 0 0 2px #ef2929',
+          <img key={k.name} src={k.url} alt="" draggable={false} style={{   // <img>, kein Hintergrundbild: Kartenbilder malt der Karten-Shim nur in <img>
+            position: 'absolute', left: mx - k.b / 2, top: my - k.h / 2, width: k.b, height: k.h, boxShadow: '0 0 0 2px #ef2929',
             animation: `${k.name} ${k.flug}ms linear ${k.verzug}ms both`,
           }} />
         ))}
@@ -47091,7 +47090,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setFightingAtkChanges(prev => [...prev, entry]);
       setTimeout(() => setFightingAtkChanges(prev => prev.filter(e => e.id !== entry.id)), 1800);
     };
-    const onSummon = ({ owner, heroIdx, zoneSlot, cardName }) => {
+    const onSummon = ({ owner, heroIdx, zoneSlot, cardName, nurGlanz }) => {
+      if (!nurGlanz && window.ppSummonNachklang) window.ppSummonNachklang();   // `nurGlanz`: es landet nichts (Singing leuchtet die geliehene Creature nur an)
       setSummonGlow({ owner, heroIdx, zoneSlot });
       setTimeout(() => setSummonGlow(null), 1200);
       // Slimes landen mit Lichtsäule und Schleimspritzer in ihrer Farbe (app-fx-138, aus dem Werbefilm)
@@ -50515,11 +50515,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           'position:fixed',
           `left:${sx - 40}px`, `top:${sy - 56}px`,
           'width:80px', 'height:112px',
-          'border-radius:10px',
-          'overflow:hidden',
-          // Soft cyan-white halo around the soul portrait.
-          'box-shadow:0 0 18px rgba(179,216,249,0.65), 0 0 38px rgba(102,182,255,0.4)',
-          'border:1.5px solid rgba(229,237,250,0.7)',
+          'overflow:hidden',   // eckig wie die Karte; der Schein sind die harten Ringe in `bodySwapGhostHalo`
+          'border:2px solid #e5edfa',
           'pointer-events:none', 'z-index:10080',
           'opacity:0',
           `--bsDx:${dx}px`, `--bsDy:${dy}px`,
