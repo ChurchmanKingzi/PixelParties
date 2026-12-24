@@ -2744,6 +2744,7 @@ class GameEngine {
         delete ps._handIndexedFieldPending;
         // Herkunft der entfernten Karten festhalten, damit Ablage-/Spiel-Wege NACH dem Splice noch wissen, ob die
         // Karte gestohlen war (siehe `_handCardPileOwner`). Nur bei echtem Entfernen ueberschreiben.
+        const weg = [];   // Instanzen der entnommenen Karten (s. `_handInstanzenAbgleichen`)
         if ((delCount ?? 0) > 0) {
           const om = ps._handOriginals;
           const rec = [];
@@ -2763,6 +2764,7 @@ class GameEngine {
           // 24.10. (Reverse Trap): die Stufe-0-Marke der gestohlenen Handkarte reist mit aufs Brett (`_stempelFremdHerkunft`).
           for (let i = 0; i < (delCount ?? 0) && start + i < this.length; i++) {
             const hinst = engine._findHandInstanceAt(pi, start + i);
+            if (hinst) weg.push(hinst);
             if (hinst?.counters?._rtLevel0) engine._bucheStufeNullAbgang(pi, this[start + i]);
           }
         }
@@ -2787,6 +2789,7 @@ class GameEngine {
         }
         if ((delCount ?? 0) > 0) engine._rarityTake(pi, 'hand', start, delCount);   // Rarity-Identitaet: die entfernte Kopie nimmt ihre Rarity mit
         for (let i = 0; i < (delCount ?? 0); i++) engine._zugendeAbgang(ps._handLoeschenAmZugende?.[start + i]);   // Crum: die geholte Kopie verlässt die Hand
+        for (const w of weg) w._ausHandEntnommen = true;
         const result = origSplice.call(this, start, delCount, ...items);
         for (const n of items) engine._zugendeAnkunft(n, 'anderswo');
         // The White Eye (`returnsToHandWhenSentToDiscard`): Hand-Abgang vormerken, Rückkehr in eine Hand austragen (`_rueckkehrBuch`).
@@ -39122,6 +39125,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const cd = cardDB[inst.name];
       const maxHp = inst.counters?.maxHp ?? cd?.hp ?? 0;
       const level = cd?.level || 0;   // stufe-ok: Kreatur (Opferkandidat), Stufe zählt wie im Opferpreis; kein Spell
+      // nie mehr als wirklich auf der Hand liegen: mitten in einer Auflösung hängt die Instanz der ausgespielten Kopie noch an der Hand
+      if (out.filter(o => o.cardName === inst.name).length >= (ps.hand || []).filter(n => n === inst.name).length) continue;
       out.push({ inst, maxHp, level, hasLevel: hasNumericCreatureLevel(cd), cardName: inst.name, _fromHand: true });
     }
     return out;
@@ -57310,6 +57315,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (gs?.surprisePending) return;
     if ((gs?._spellResolutionDepth || 0) > 0) return;
     if ((gs?.players || []).some(p => p && p._resolvingCard)) return;
+    this._handInstanzenAbgleichen();
     const { alleZonenNachziehen } = require('./_multizone-shared');
     alleZonenNachziehen(this);   // Boulder in a Bottle: frisch frei gewordene Zonen seines Helden
     if (!this._postChainActions || this._postChainActions.length === 0) return;
@@ -60774,6 +60780,28 @@ this._deathWatch = (this._deathWatchStack || []).length
       seen++;
     }
     return null;
+  }
+
+  /**
+   * Karteileichen der Hand abräumen (Spielgestalter-Abschlussprüfung 24.12.2026): eine ausgespielte Karte bekommt auf dem Brett eine NEUE Instanz, ihre alte blieb mit `zone: 'hand'`
+   * liegen und wirkte weiter — ein ausgespieltes Chosen Sacrifice ließ sich beliebig oft „aus der Hand" opfern, Hand-Auslöser zweiter Kopien feuerten doppelt. Läuft nur, wenn nichts
+   * mehr auflöst (`_runPostChainActions`): je Name bleiben so viele Instanzen, wie Karten auf der Hand liegen; zuerst gehen die beim Entnehmen gemerkten (`_ausHandEntnommen`).
+   */
+  _handInstanzenAbgleichen() {
+    const gruppen = new Map();
+    for (const c of this.cardInstances) {
+      if (c.zone !== ZONES.HAND) continue;
+      const k = c.owner + '|' + c.name;
+      const g = gruppen.get(k);
+      if (g) g.push(c); else gruppen.set(k, [c]);
+    }
+    for (const g of gruppen.values()) {
+      let soll = 0;
+      for (const n of (this.gs.players[g[0].owner]?.hand || [])) if (n === g[0].name) soll++;
+      let zuviel = g.length - soll;
+      if (zuviel > 0) for (const c of [...g.filter(x => x._ausHandEntnommen), ...g.filter(x => !x._ausHandEntnommen)]) { if (zuviel-- <= 0) break; this._untrackCard(c.id); c._handLeiche = true; }
+      for (const c of g) if (c._ausHandEntnommen) delete c._ausHandEntnommen;
+    }
   }
 
   /**
