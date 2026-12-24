@@ -105,6 +105,7 @@ const { opponentOfGs } = require('./_opp');
 
 module.exports = {
   requiresTarget: true,
+  cpuMeta: { eigenBrandSchaden: 0.5 },   // `_brand-cpu.js`: eigene Verbrannte nehmen vom eigenen Heat Wave nur die Hälfte
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['hand', 'support'],
 

@@ -104,6 +104,7 @@ module.exports = {
   },
 
   requiresTarget: true,
+  cpuMeta: { brandErnte: { effekt: true }, brandHeiler: { beschwoerung: true, auchKreaturen: true } },   // Brand-Deck: erst je Brand ziehen, dann eigene Burns heilen (`_leitplanke-brand.js`)
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: die Special/Normal-Wahl bleibt auch als erste Aktion der Action Phase — „Special" spart die Hauptaktion.

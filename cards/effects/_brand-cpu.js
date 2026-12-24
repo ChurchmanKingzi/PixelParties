@@ -9,6 +9,11 @@
 //    • `cpuMeta.brandTickNeutral` an einer Support-Karte → eigene Brand-Ticks kosten den Kontrolleur nichts (Luna Kiai).
 //    • `cpuMeta.brandZiehen` an einem Helden mit `chargeKey`/`chargesPerTurn` → zieht je neu verbranntem Ziel (Luna Pele).
 //    • `cpuMeta.brandFlaeche` an einem Spell → trifft schon Verbrannte und verschont seinen Wirker (Heat Wave).
+//  Jonglieren (Spielgestalter 24.12.2026: „Es soll also mit Burns jonglieren" — zufügen, ernten, wieder heilen; Reihenfolge in `_leitplanke-brand.js`):
+//    • `cpuMeta.brandErnte: { artefakt | effekt | gratisBeschwoerung: true }` → Karte, die brennende Ziele belohnt (Heart of the Mountain, Candlestick Squire, Luna Kiai).
+//    • `cpuMeta.brandHeiler: { beschwoerung | effekt | artefakt: true, auchKreaturen?, nurAlte? }` → heilt eigene Brände (Waitress, Candlestick Squire, Coffee).
+//    • `cpuMeta.brandSeite: true` an einem Spell → verbrennt alle Ziele eines gewählten Spielers (Divine Gift of Fire).
+//    • `cpuMeta.eigenBrandSchaden: 0.5` an einer Support-Karte → eigene Verbrannte nehmen nur diesen Anteil (Dichotomy of Luna and Tempeste).
 // ═══════════════════════════════════════════
 const { loadCardEffect } = require('./_loader');
 
@@ -76,4 +81,110 @@ function brandFlaechenWirker(engine, pi) {
   return best > 0 ? wer : [];
 }
 
-module.exports = { gegnerBrandFaktor, eigenerBrandNeutral, brandZiehenRest, brandFlaechenVorrat, brandFlaechenWirker };
+// ── Jonglieren: Brände zählen, ernten, heilen ────────────────────────────────────────────────────
+
+const ZIEH_KAPPE = 4;   // Heart of the Mountain, Candlestick Squire: „max 4"
+const metaVon = (name) => loadCardEffect(name)?.cpuMeta || null;
+
+/** Alle brennenden Ziele auf dem Brett (beide Seiten, Helden und offene Support-Karten) — so zählen Heart of the Mountain und Candlestick Squire. */
+function brennendeZiele(engine) {
+  let n = 0;
+  for (const ps of (engine.gs.players || [])) for (const h of (ps?.heroes || [])) if (h?.name && h.hp > 0 && h.statuses?.burned) n++;
+  for (const inst of engine.cardInstances || []) if (offen(inst) && inst.counters?.burned) n++;
+  return n;
+}
+
+const eigeneHelden = (engine, pi) => (typeof engine.heroesControlledBy === 'function'
+  ? engine.heroesControlledBy(pi)
+  : (engine.gs.players[pi]?.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }))
+).filter(x => x.hero?.name && x.hero.hp > 0);
+
+/** Eigene Helden, deren Brand sich heilen lässt. `nurAlte`: nur Brände aus früheren Zügen (Coffee). */
+function heilbareHelden(engine, pi, { nurAlte = false } = {}) {
+  return eigeneHelden(engine, pi).filter(({ physOwner, heroIdx, hero }) => {
+    const b = hero.statuses?.burned;
+    if (!b || b.unhealable) return false;
+    if (nurAlte && !(b.appliedTurn < engine.gs.turn)) return false;
+    try { return !engine._heroStatusRemovalBlocked?.(physOwner, heroIdx, 'burned'); } catch { return true; }
+  });
+}
+
+/** Eigene brennende Kreaturen, deren Brand sich heilen lässt. */
+function heilbareKreaturen(engine, pi) {
+  return (engine.cardInstances || []).filter(i => offen(i) && kontrolle(i) === pi && i.counters?.burned
+    && (typeof engine.getRemovableCreatureStatuses !== 'function' || engine.getRemovableCreatureStatuses(i).includes('burned')));
+}
+
+const handlungsfaehig = (engine, x) => !(x.hero.statuses?.frozen || x.hero.statuses?.stunned || x.hero.statuses?.bound)
+  && (typeof engine.canHeroPerformAction !== 'function' || engine.canHeroPerformAction(x.physOwner, x.heroIdx));
+
+/** Eigene Helden, die die Handkarte `name` jetzt einsetzen können (Stufe, handlungsfähig; Creature: freie Support Zone). */
+function einsetzbarVon(engine, pi, name) {
+  const cd = engine._getCardDB()[name];
+  const ps = engine.gs.players[pi];
+  if (!cd || !ps) return [];
+  if (cd.cardType === 'Creature' && ps.summonLocked) return [];
+  return eigeneHelden(engine, pi).filter(x => {
+    if (x.physOwner !== pi || !handlungsfaehig(engine, x) || !engine.heroMeetsLevelReq(pi, x.heroIdx, cd)) return false;
+    if (cd.cardType !== 'Creature') return true;
+    const zonen = ps.supportZones?.[x.heroIdx] || [];
+    return [0, 1, 2].some(z => (zonen[z] || []).length === 0);
+  });
+}
+
+/** Aktiver Effekt einer eigenen Kreatur in diesem Zug noch frei (ohne das Karten-Gate: ein Heiler ohne brennendes Ziel zählt mit)? */
+const effektFrei = (engine, inst) => !(inst.turnPlayed === engine.gs.turn && !inst.counters?._hasHaste)
+  && engine.gs.hoptUsed?.[`creature-effect:${inst.id}`] !== engine.gs.turn;
+
+/** Wie viele eigene Brände kann `pi` in DIESEM Zug noch heilen (Kreaturen aus der Hand mit Gratis-Beschwörung + Kreatur-Effekte; Artefakte zählen nicht, Coffee heilt nur alte Brände)? */
+function heilKapazitaet(engine, pi) {
+  const ps = engine.gs.players[pi];
+  if (!ps || engine.gs.activePlayer !== pi) return 0;
+  let n = 0;
+  const jeName = new Map();
+  for (const c of (ps.hand || [])) if (metaVon(c)?.brandHeiler?.beschwoerung) jeName.set(c, (jeName.get(c) || 0) + 1);
+  let plaetze = 0;
+  if (jeName.size) for (const x of eigeneHelden(engine, pi)) if (x.physOwner === pi) for (let z = 0; z < 3; z++) if (!((ps.supportZones?.[x.heroIdx]?.[z] || []).length)) plaetze++;
+  for (const [c, k] of jeName) if (einsetzbarVon(engine, pi, c).length) n += k;
+  n = Math.min(n, plaetze);
+  for (const inst of engine.cardInstances || []) if (offen(inst) && kontrolle(inst) === pi && metaVon(inst.name)?.brandHeiler?.effekt && effektFrei(engine, inst)) n++;
+  return n;
+}
+
+/** Anteil des Schadens, den eigene Verbrannte nehmen (Dichotomy of Luna and Tempeste: 0,5; ihr Halbieren stapelt nicht). */
+function eigenBrandSchaden(engine, pi) {
+  let f = 1;
+  for (const inst of engine.cardInstances || []) {
+    if (!offen(inst) || kontrolle(inst) !== pi) continue;
+    const v = Number(metaVon(inst.name)?.eigenBrandSchaden);
+    if (v > 0 && v < f) f = v;
+  }
+  return f;
+}
+
+/** Ziele von Spieler `seite` (≠ `pi`), die jetzt neu verbrannt werden könnten: { helden, kreaturen, lebend } — geschützt in der ersten Runde = 0. */
+function verbrennbareGegner(engine, pi, seite) {
+  const gs = engine.gs;
+  const ps = gs.players[seite];
+  const helden = (ps?.heroes || []).filter(h => h?.name && h.hp > 0);
+  if (!ps || gs.firstTurnProtectedPlayer === seite) return { helden: 0, kreaturen: 0, lebend: helden.length };
+  const frei = helden.filter(h => !h.statuses?.burned && !h.statuses?.immune && !h.statuses?.burn_immune).length;
+  const db = engine._getCardDB();
+  const kreaturen = (engine.cardInstances || []).filter(i => offen(i) && kontrolle(i) === seite && !i.counters?.burned && db[i.name]?.cardType === 'Creature'
+    && (typeof engine.canApplyCreatureStatus !== 'function' || engine.canApplyCreatureStatus(i, 'burned'))).length;
+  return { helden: frei, kreaturen, lebend: helden.length };
+}
+
+/** Ein Held von `pi`, der jetzt einen Brand-Flächen-Spell der Hand wirken kann, den dessen eigene Abwägung (`cpuPlayVeto`) auch zulässt — sonst -1. */
+function flaechenSpellBereit(engine, pi, { ohneAbwaegung = false } = {}) {
+  const hand = [...new Set(engine.gs.players[pi]?.hand || [])].filter(n => metaVon(n)?.brandFlaeche);
+  for (const n of hand) for (const x of einsetzbarVon(engine, pi, n)) {
+    if (ohneAbwaegung || !loadCardEffect(n).cpuPlayVeto?.(engine, pi, x.heroIdx, { additional: false })) return x.heroIdx;
+  }
+  return -1;
+}
+
+module.exports = {
+  gegnerBrandFaktor, eigenerBrandNeutral, brandZiehenRest, brandFlaechenVorrat, brandFlaechenWirker,
+  ZIEH_KAPPE, brennendeZiele, eigeneHelden, heilbareHelden, heilbareKreaturen, einsetzbarVon, effektFrei, heilKapazitaet, eigenBrandSchaden, verbrennbareGegner, flaechenSpellBereit,
+};

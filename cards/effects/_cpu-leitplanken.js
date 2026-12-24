@@ -85,6 +85,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-dark-deepsea-god'),
   require('./_leitplanke-deepsea'),
   require('./_leitplanke-debt-o-tron'),
+  require('./_leitplanke-brand'),
 ];
 
 let _abschalter = null;

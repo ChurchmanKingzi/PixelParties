@@ -3757,7 +3757,8 @@ async function resolveTargetingPrompt(engine, helpers) {
     // Spielgestalter-Entscheidung 17.11.2026: `wirkungslos` (immunes Ziel, der Mensch bekommt einen Hinweis) waehlt die CPU nie; bleibt nichts anderes, bricht sie die Zielwahl ab (die Karte bleibt auf der Hand).
     const waehlbar = (tgt.validTargets || []).filter(t => !t?.ineligible && !t?.wirkungslos);
     if (waehlbar.length === 0 && (tgt.validTargets || []).some(t => t?.wirkungslos)) { engine.gs.potionTargeting = null; return; }
-    const picks = engine._getCpuTargetResponse(waehlbar, cfg);
+    // Deck-Leitplanke zuerst, wie in `promptEffectTarget` (Brand-Deck: Coffee dem Helden, der die geschenkte Action nutzt).
+    const picks = Leitplanken.ziel(engine, engine._cpuPlayerIdx, { validTargets: waehlbar, config: cfg }) ?? engine._getCpuTargetResponse(waehlbar, cfg);
     // W7b (Nachtrag 2, Al 15.10.): die CPU unterliegt denselben Picker-Regeln wie ein Spieler - eine regelwidrige Wahl wird auf eine gueltige
     // reduziert/aufgefuellt (`korrigiereZielAuswahl`), statt am Server-Tor abzuprallen (sonst 4 Fehlversuche, dann Abbruch).
     const korrigiert = engine.korrigiereZielAuswahl((tgt.validTargets || []).filter(t => !t?.wirkungslos), { ...engine.pickerRegelKonfig(tgt), cancellable: false }, Array.isArray(picks) ? picks : []);   // ohne `wirkungslos`: die Auffuellung greift nie zu einem immunen Ziel

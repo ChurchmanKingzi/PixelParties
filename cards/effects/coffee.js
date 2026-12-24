@@ -35,7 +35,7 @@ function getEligibleStatuses(hero, currentTurn, engine, owner, heroIdx) {
 }
 
 module.exports = {
-  cpuMeta: { statusHealChannel: true }, // Status-Heilungs-Lernkanal (siehe _deck-profile.js)
+  cpuMeta: { statusHealChannel: true, brandHeiler: { artefakt: true, nurAlte: true } }, // Status-Heilungs-Lernkanal (siehe _deck-profile.js)
   isTargetingArtifact: true,
 
   // W16e (F01-11): „a Hero you control" = Kontrolle (`heroesControlledBy`: eigene Spalte ohne abgegebene + uebernommene), IDs/`owner` = Brettseite.
