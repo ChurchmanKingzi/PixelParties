@@ -2,14 +2,14 @@
 //
 // ═════════════════════════════════════════════════════════════════
 //  Wenn eine Figur auf dem Brett erscheint (`HeroIdleSprite`, app-board.jsx), steigt sie aus der Karte empor (Canvas `.hero-idle-canvas`: 100 % der Höhe → 0
-//  in zehn Stufen), leuchtet auf (brightness 2,2 → 1,5 → 1) und ihr Bodenschatten (`.hero-idle-schatten`) wächst von 30 % auf volle Breite. Das waren drei
+//  in zehn Stufen), leuchtet auf (brightness 2,2 → 1,5 → 1) und ihr Bodenschatten (`.hero-idle-schatten`) wächst von 30 % auf volle Größe. Das waren drei
 //  CSS-Animationen (`heroIdleAuftritt`, `heroIdleSchatten`, `heroIdleKlipp`), die der Laufzeit-Backer (pixel-anim.js) bei JEDER Figur abtasten musste
 //  (Größe lesen, Probe-Animation, Filter-/Skalierungs-Quantisierung: ~3,5 ms je Auftritt). Filter und prozentuale/gebrochene Skalierung sind nie „schon
 //  konform" und lassen sich nicht statisch vorbacken (die Werte hängen an der Figurengröße) — darum rechnet `ppHeldAuftritt` dieselben Bilder selbst:
 //    • 17 Bilder (567 ms) im Takt von `ppTaktRaf`, die Stufen/Zeiten sind die, die der Backer aus den alten Keyframes abgetastet hat (steps(10) je
 //      Abschnitt, Schatten ease-out);
 //    • Versatz und Schattenbreite auf ganzen Hero-Pixeln (Canvas-Höhe / Frame-Höhe; ohne Angabe Kunstpixel 2 px), die Deckkraft des Schattens nur ein/aus (`visibility`; seine Fläche ist < 400 px²);
-//    • geschrieben wird nur, wenn sich das Bild ändert, inline `transform`/`filter` am Canvas und `transform`/`visibility` am Schatten; am Ende wird alles
+//    • geschrieben wird nur, wenn sich das Bild ändert, inline `transform`/`filter` am Canvas und `visibility` am Schatten (seine Größe malt app-figur-schatten.jsx neu); am Ende wird alles
 //      wieder entfernt (der Beschnitt `heroIdleKlipp` am Steher ist statisches CSS, `steps(1, end)`, gleiche Dauer).
 //  Spielstart (app-fx-51): `ppHeldAuftritt(platz, zone)` meldet die Figur an `ppFx51Held` und beginnt höchstens 0,13 s später, damit der Auftritt im Bild des Held-Ausbruchs startet.
 //  Nicht im Retro-Modus (hat eigenes CSS), nicht bei reduzierter Bewegung, nicht beim Aufstiegs-Morph (`hero-idle-aufstieg`: dort steht die Figur sofort).
@@ -72,7 +72,8 @@
     let verz = 0;
     try { if (zone && window.ppFx51Held) verz = window.ppFx51Held(platz, zone) || 0; } catch (e) { verz = 0; }
     let t0 = performance.now() + verz, letzt = -1, id = 0, fertig = false;
-    let cvT = '', cvF = '', schT = '', schV = '';
+    let cvT = '', cvF = '', schT = 1, schV = '';
+    const wachse = (w) => { try { window.ppFigurSchatten.male(sch, sch._ppSch, null, w); } catch (e) { /* ohne Schatten */ } };   // neu gemalt im Sprite-Raster, nicht skaliert
     const setze = (f) => {
       const bild = heldBild(f, h, b, qPx);
       const t = bild.y ? 'translateY(' + bild.y + 'px)' : '';
@@ -80,9 +81,9 @@
       if (t !== cvT) { cvT = t; cv.style.transform = t; }
       if (fi !== cvF) { cvF = fi; cv.style.filter = fi; }
       if (sch) {
-        const st = bild.sx < 0.9999 ? 'scaleX(' + bild.sx + ')' : '';
+        const st = bild.sx;
         const sv = bild.sichtbar ? '' : 'hidden';
-        if (st !== schT) { schT = st; sch.style.transform = st; }
+        if (st !== schT) { schT = st; wachse(st); }
         if (sv !== schV) { schV = sv; sch.style.visibility = sv; }
       }
     };
@@ -91,7 +92,7 @@
       if (id) { try { cancelAnimationFrame(id); } catch (e) { /* weg */ } id = 0; }
       if (cvT) cv.style.transform = '';
       if (cvF) cv.style.filter = '';
-      if (sch) { if (schT) sch.style.transform = ''; if (schV) sch.style.visibility = ''; }
+      if (sch) { if (schT !== 1) wachse(1); if (schV) sch.style.visibility = ''; }
       if (platz._ppAuftritt === aufraeumen) platz._ppAuftritt = null;
     };
     platz._ppAuftritt = aufraeumen;

@@ -4889,11 +4889,20 @@ function animMemo(art, bauen) {
   p.catch(() => { if (_animCache[art]?.p === p) _animCache[art] = null; });
   return p;
 }
+// Bodenschatten je Figur (`"hero:<datei>"` / `"creature:<datei>"`), vermessen von scripts/grafik/figur_schatten.py; der Client malt sie (app-figur-schatten.jsx).
+async function figurSchatten() {
+  try { return JSON.parse(await fs.promises.readFile(path.join(__dirname, 'data', 'figur-schatten.json'), 'utf-8')); }
+  catch (e) { console.error('[figur-schatten]', e.message); return {}; }
+}
+function schattenVon(alle, schluessel) {
+  const e = alle[schluessel];
+  return e ? { schatten: { teile: e.teile, schwebt: e.schwebt, hub: e.hub } } : null;
+}
 app.get('/api/hero-animations', async (req, res) => {
   const animations = await animMemo('hero', async () => {
   const animations = {};
   try {
-    const files = (await fs.promises.readdir(HERO_ANIM_DIR)).filter(f => f.endsWith('.json'));
+    const files = (await fs.promises.readdir(HERO_ANIM_DIR)).filter(f => f.endsWith('.json')), schatten = await figurSchatten();
     await Promise.all(files.map(async (f) => {
       try {
         const meta = JSON.parse(await fs.promises.readFile(path.join(HERO_ANIM_DIR, f), 'utf-8'));
@@ -4901,7 +4910,7 @@ app.get('/api/hero-animations', async (req, res) => {
         const st = await fs.promises.stat(path.join(HERO_ANIM_DIR, sheet));
         if (!(meta.frameWidth > 0 && meta.frameHeight > 0 && meta.frames > 0)) return;
         animations[f.replace(/\.json$/, '')] = {
-          ...meta,
+          ...meta, ...schattenVon(schatten, 'hero:' + f.replace(/\.json$/, '')),
           // Zeitstempel als Cache-Brecher: ein neu erzeugtes Sheet
           // ersetzt das alte sofort, auch unter demselben Namen.
           sheetUrl: '/data/hero-animations/' + encodeURIComponent(sheet) + '?v=' + Math.floor(st.mtimeMs),
@@ -4925,7 +4934,7 @@ app.get('/api/creature-animations', async (req, res) => {
   const animations = await animMemo('creature', async () => {
   const animations = {};
   try {
-    const files = (await fs.promises.readdir(CREATURE_ANIM_DIR)).filter(f => f.endsWith('.json'));
+    const files = (await fs.promises.readdir(CREATURE_ANIM_DIR)).filter(f => f.endsWith('.json')), schatten = await figurSchatten();
     await Promise.all(files.map(async (f) => {
       try {
         const meta = JSON.parse(await fs.promises.readFile(path.join(CREATURE_ANIM_DIR, f), 'utf-8'));
@@ -4937,7 +4946,7 @@ app.get('/api/creature-animations', async (req, res) => {
         const st = await fs.promises.stat(path.join(CREATURE_ANIM_DIR, meta.sheet));
         if (!(meta.frameWidth > 0 && meta.frameHeight > 0 && meta.frames > 0)) return;
         animations[key] = {
-          ...meta,
+          ...meta, ...schattenVon(schatten, 'creature:' + f.replace(/\.json$/, '')),
           sheetUrl: '/data/creature-animations/' + encodeURIComponent(meta.sheet) + '?v=' + Math.floor(st.mtimeMs),
         };
       } catch {}
