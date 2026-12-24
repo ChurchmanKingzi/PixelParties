@@ -137,7 +137,7 @@ module.exports = {
       });
     } else {
       _fireMusicNotesHero(engine, linked.owner, linked.heroIdx);
-      await engine.actionDealTrueDamage(selfInst, linked.hero, amount, { type: e.type || 'other' });
+      await engine.actionDealTrueDamage(selfInst, linked.hero, amount, { type: e.type || 'other', spiegel: true });   // `spiegel`: gleiche Höhe, Angler Angel & Co. erhöhen ihn nicht (Spielgestalter)
     }
     engine.log('siren_link_mirror', {
       siren: selfInst.name, target: linked.type === 'hero' ? linked.hero.name : linked.inst.name, amount,

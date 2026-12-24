@@ -422,9 +422,7 @@ module.exports = {
       if (!helHero || ctx.target !== helHero) return;       // only Hel
       if (!_findOwnEffectArtifact(engine, ownerIdx, helInst.heroIdx)) return;
 
-      // new = ceil(amount/2)  ⇒  reduce by floor(amount/2).
-      const reduction = Math.floor(ctx.amount / 2);
-      if (reduction > 0) ctx.modifyAmount(-reduction);
+      ctx.multiplyAmount(0.5);   // Punkt vor Strich (die Engine rundet auf): feste Boni und Abzüge anderer Karten kommen nach der Halbierung
     },
   },
 };

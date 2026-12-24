@@ -48,10 +48,15 @@ module.exports = {
 
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
-      if ((engine.gs._spellDamageLog?.length ?? 0) !== 1) return;
+      if (!engine.istEinzeltreffer({ folge: ctx._kettenFolge, nachWahl: true })) return;
 
       const n = abilityKarten(engine, seite, ctx.cardHeroIdx);
       if (n > 0) ctx.modifyAmount(BONUS_JE_ABILITY * n);
+    },
+
+    // Attacks mit True Damage (Surefire Shot, Clash of Champions): „cannot be reduced or negated" verbietet nur Senken, Erhöhungen gelten (`angriffsBoni`, wie The Master's Sword).
+    beforeTrueDamage: (ctx) => {
+      if (ctx.angriffsBoni) module.exports.hooks.beforeDamage(ctx);
     },
 
     // Kreaturenseite: ein Angriff auf eine Kreatur läuft über den Stapelpfad (wie Warhorse).
@@ -59,7 +64,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
       const engine = ctx._engine;
-      if ((engine.gs._spellDamageLog?.length ?? 0) !== 1) return;
+      if (!engine.istEinzeltreffer({ folge: ctx.entries?.[0]?.kettenFolge, nachWahl: true })) return;
       const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
       const n = abilityKarten(engine, seite, ctx.cardHeroIdx);
       if (n <= 0) return;

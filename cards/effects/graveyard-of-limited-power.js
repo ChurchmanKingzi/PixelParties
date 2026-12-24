@@ -74,6 +74,9 @@ module.exports = {
       ctx.modifyAmount(50);   // flat (Punkt vor Strich)
     },
 
+    // True Damage (Glasowt): „cannot be reduced or negated" verbietet nur Senken, erhöht wird.
+    beforeTrueDamage: (ctx) => { if (!ctx.spiegelschaden) module.exports.hooks.beforeDamage(ctx); },
+
     // Creature-target damage path (processCreatureDamageBatch).
     beforeCreatureDamageBatch: (ctx) => {
       if (ctx.cardZone !== 'area') return;

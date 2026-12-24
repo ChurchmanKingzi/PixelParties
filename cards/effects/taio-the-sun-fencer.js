@@ -301,6 +301,8 @@ function _grantForExistingEquipment(ctx) {
 function _grantAura(ctx, equipInst) {
   const hero = ctx.attachedHero;
   if (!hero || !hero.name) return;
+  // Umhängen ohne `quiet` (Loot the Princess, Treasure Theft, LOCUST) meldet die Ankunft zweimal: `onCardEnterZone` UND `onEquipGained` — gebucht wird einmal je Ausrüstung.
+  if (equipInst.counters?._taioAtkGranted && equipInst.counters._taioAtkGrantedBy === ctx.card?.id) return;
   const engine = ctx._engine;
   // Canonical engine ATK delta helper — routes through Curse's
   // suppression accumulator when Taio is cursed.

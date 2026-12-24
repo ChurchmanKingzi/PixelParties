@@ -208,12 +208,10 @@ module.exports = {
       engine.sync();
 
       // Revive the chosen dead hero with current = max = leftover.
-      // `maxHpCap: leftover` sets `hero.maxHpCapped = leftover`, locking
-      // future increases to that ceiling — matches the Resuscitation /
-      // Death pattern. The revive HP is also leftover.
+      // `ohneDeckel`: anders als Divine Gift of Death oder Resuscitation Potion verbietet der Text kein späteres Erhöhen (Toughness, Life Serum …).
       if (leftover > 0) {
         await engine.actionReviveHero(reviveT.owner ?? pi, reviveT.heroIdx, leftover, {
-          maxHpCap: leftover,
+          maxHpCap: leftover, ohneDeckel: true,
           source: 'Divine Gift of Equality',
         });
       } else {

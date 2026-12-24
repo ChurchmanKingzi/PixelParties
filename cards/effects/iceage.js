@@ -45,6 +45,25 @@ const STUFEN_PLUS = 1;
 // `_frost-shared.js` (auch Yuki-Onna, Heart of Ice).
 const { gegnerZiele, einfrieren } = require('./_frost-shared');
 const zieleDesGegners = (engine, oi) => gegnerZiele(engine, oi);
+const { getResolvingHandIndex } = require('./_hand-resolve');
+
+/**
+ * Was kostet die höhere Stufe den Nutzer über das hinaus, was er für die gedruckte ohnehin zahlt? Gefragt wird mit DIESER Handkopie (ihre Rabatte gelten für beide Stufen).
+ * `null` = er kann sie nicht wirken (oder die Wisdom-Karten nicht aufbringen). `divinity`: ohne Divinity ginge es nicht (Pharaoh).
+ */
+function hoehereStufe(engine, pi, seite, heroIdx, basis) {
+  const ps = engine.gs.players[pi];
+  const idx = ps?._resolvingCard?.name === CARD_NAME && !ps._resolvingCard.fromCreation ? getResolvingHandIndex(ps) : -1;
+  const handIdx = idx >= 0 && ps.hand[idx] === CARD_NAME ? idx : undefined;
+  const fremd = seite !== pi ? pi : undefined;
+  const hoch = { ...basis, level: (basis.level || 0) + STUFEN_PLUS };   // stufe-ok: Kartentext „treat this Spell's level as 4“: absolute Setzung auf 4
+  const opts = { ...(handIdx != null ? { handIdx } : {}), ...(fremd != null ? { levelSourcePi: fremd } : {}) };
+  if (!engine.heroMeetsLevelReq(seite, heroIdx, hoch, Object.keys(opts).length ? opts : undefined)) return null;
+  const kosten = (cd) => Math.max(0, engine.getWisdomDiscardCost(seite, heroIdx, cd, handIdx, fremd));
+  const gesamt = kosten(hoch);
+  if (engine._handIndizesOhneAufloesende(ps).length < gesamt) return null;
+  return { abwurf: Math.max(0, gesamt - kosten(basis)), divinity: engine.divinityNoetig(pi, seite, heroIdx, hoch, { handIdx }) };
+}
 
 module.exports = {
   // ★ Welle 12 (B-06, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): trifft NUR den Gegner — gegen den durch die
@@ -89,11 +108,7 @@ module.exports = {
       // ── ★ Stufe 4 statt 3? Nur, wenn der Nutzer das auch koennte ──
       let dauer = DAUER_NORMAL;
       const basis = engine._getCardDB()[CARD_NAME];
-      let starkMoeglich = false;
-      try {
-        starkMoeglich = !!basis
-          && engine.heroMeetsLevelReq(seite, heroIdx, { ...basis, level: (basis.level || 0) + STUFEN_PLUS }, seite !== pi ? { levelSourcePi: pi } : undefined);   // stufe-ok: Kartentext „treat this Spell's level as 4“: absolute Setzung auf 4
-      } catch { starkMoeglich = false; }
+      const hoch = basis ? hoehereStufe(engine, pi, seite, heroIdx, basis) : null;
 
       // v1308: das AKTUELLE Level dieser Kopie (Tobi, Mithuru, Ellie …),
       // nicht das gedruckte — gemerkt vom Server vor der Entnahme.
@@ -103,11 +118,11 @@ module.exports = {
         : engine._mitWirker(pi, heroIdx, seite, () => engine.effectiveCardLevel(basis, pi, { heroIdx }));
       // Kartentext „treat this Spell's level as 4“: die GEDRUCKTE Stufe wird auf 4 gesetzt, alle Modulationen (Castle, Ethan …) wirken danach.
       const stark = engine._mitWirker(pi, heroIdx, seite, () => engine.effectiveCardLevel({ ...basis, level: (basis.level || 0) + STUFEN_PLUS }, pi, { heroIdx }));   // stufe-ok: Setzung der gedruckten Stufe auf 4, Modulationen danach
-      if (starkMoeglich) {
+      if (hoch) {
         const ja = await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
-          message: `Increase this Spell's level by ${STUFEN_PLUS} to Freeze for ${DAUER_STARK} turns instead of ${DAUER_NORMAL}?`,
+          message: `Increase this Spell's level by ${STUFEN_PLUS} to Freeze for ${DAUER_STARK} turns instead of ${DAUER_NORMAL}?${hoch.abwurf ? ` (Wisdom: discard ${hoch.abwurf} more card${hoch.abwurf > 1 ? 's' : ''}.)` : ''}`,
           showCard: CARD_NAME,
           confirmLabel: `❄️ Level ${stark}`,
           cancelLabel: `Level ${aktuell}`,
@@ -115,7 +130,15 @@ module.exports = {
         });
         const bestaetigt = typeof engine._confirmSaidYes === 'function'
           ? engine._confirmSaidYes(ja) : !!(ja && !ja.cancelled);
-        if (bestaetigt) dauer = DAUER_STARK;
+        if (bestaetigt) {
+          dauer = DAUER_STARK;
+          // Ab hier IST der Zauber höher: Wisdom kostet die Differenz (die Kosten der gedruckten Stufe zahlt der Spielweg), Pharaoh sieht, ob Divinity dafür nötig war.
+          if (gemerkt && gemerkt.cardName === CARD_NAME && gemerkt.pi === pi && gemerkt.turn === gs.turn) {
+            gemerkt.level = stark;   // stufe-ok: Merkzettel der gewirkten Stufe
+            gemerkt.divinityNoetig = !!gemerkt.divinityNoetig || hoch.divinity;
+          }
+          if (hoch.abwurf > 0) await engine.actionPromptForceDiscard(pi, hoch.abwurf, { title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true });
+        }
       }
 
       // ★ W14b (Q156, Al: „Jeder Treffer zählt, auch reines Status-Zufügen"): „hit by"-Surprises (Booby Trap, Toxic Trap) öffnen auch hier.

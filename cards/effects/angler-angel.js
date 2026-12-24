@@ -91,7 +91,7 @@
 //  kuenftige Kreatur mit einem neuen Typ nicht wieder durchs Raster.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, quellStempel } = require('./_hooks');
 
 const CARD_NAME = 'Angler Angel';
 const BONUS = 50;
@@ -120,12 +120,15 @@ function quellKreatur(engine, quelle) {
   if (!quelle) return null;
   if (istInstanzObjekt(quelle)) return quelle;
   if (quelle.cardInstance?.id) return quelle.cardInstance;
+  const stempel = quellStempel(engine, quelle);   // Literal: die Kopie, deren Effekt gerade trifft (auch aus dem Jenseits)
+  if (stempel) return stempel.inst || { id: stempel.id };
   const besitzer = quelle.controller ?? quelle.owner;
   if (!Number.isInteger(besitzer)) return null;
   return (engine.cardInstances || []).find(c =>
     c.zone === 'support' && !c.faceDown && c.name === quelle.name
     && (c.controller ?? c.owner) === besitzer
     && (quelle.heroIdx == null || quelle.heroIdx < 0 || c.heroIdx === quelle.heroIdx)
+    && (quelle.heroOwner == null || engine.physicalSide(c) === quelle.heroOwner)
   ) || null;
 }
 
@@ -201,6 +204,7 @@ function heldenTreffer(ctx) {
   if (!inst || inst.zone !== 'support') return;
   if (KEIN_EFFEKTSCHADEN.has(ctx.type)) return;
   if (!(ctx.amount > 0)) return;                 // 0 verbraucht nichts
+  if (ctx.spiegelschaden) return;                // Spielgestalter 23.12.2026: Deepsea Sirens Spiegelschaden wird nicht erhöht
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
   if (!vonAndererEigenerKreatur(engine, ctx.source, pi, inst.id)) return;

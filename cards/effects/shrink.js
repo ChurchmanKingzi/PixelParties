@@ -159,6 +159,9 @@ module.exports = {
       if (ctx.target === host) ctx.multiplyAmount(2);
     },
 
+    /** True Damage (Surefire Shot): die Verdopplung am Wirt gilt, „becomes 1" prallt als Senkung ab (`cannotBeReduced`). */
+    beforeTrueDamage: (ctx) => module.exports.hooks.beforeDamage(ctx),
+
     /** Kreaturenziele: nur der „becomes 1"-Teil (der Wirt selbst ist ein Held). */
     beforeCreatureDamageBatch: (ctx) => {
       if (ctx.cardZone !== 'support') return;

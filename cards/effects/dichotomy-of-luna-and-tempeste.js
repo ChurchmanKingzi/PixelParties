@@ -234,7 +234,7 @@ module.exports = {
         if (e.amount == null || e.amount <= 0) continue;
 
         e.multiplyAmount(0.5);   // Punkt vor Strich
-        e.cannotBeReduced = true;
+        e.cannotBeReduced = true; e.lockReduction?.();   // auch schon gesammelte Abzüge (Psychic Scout vor Dichotomy) fallen weg, wie beim Hero
       }
     },
   },
