@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 const { v4: uuidv4 } = require('uuid');
-const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, frostStumm, getrageneStatus } = require('./_hooks');
+const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, istSurpriseKreatur, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, frostStumm, getrageneStatus } = require('./_hooks');
 /** Zonen, in denen eine Karte „auf dem Brett" liegt (nicht Hand, Deck, Ablage, gelöscht, Coolness Stack …). */
 const ZONES_AUF_DEM_BRETT = new Set([ZONES.ABILITY, ZONES.SUPPORT, ZONES.SURPRISE, ZONES.AREA, ZONES.HERO, ZONES.HERO_OVERLAY, ZONES.PERMANENT]);
 const ANGER_BONUS = 100;   // Unreasonable Anger: +100 an einem einzelnen Ziel
@@ -21147,6 +21147,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         });
         return false;
       }
+      // Surprise-Creatures: letzte Sicherung hinter `isCreatureSummonable`/`isSummonablePileCreature`.
+      if (!opts.wiederbelebung && istSurpriseKreatur(_acCd)) {
+        this.log('summon_blocked', { card: cardName, reason: 'face_down_only' });
+        return false;
+      }
     }
 
     return true;
@@ -21902,6 +21907,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   isCreatureSummonable(cardName, playerIdx, heroIdx = -1, ctxExtras = {}) {
+    if (!ctxExtras.wiederbelebung && istSurpriseKreatur(this._getCardDB()[cardName])) return false;   // nur verdeckt setzen und aufdecken (s. `istSurpriseKreatur`)
     const script = loadCardEffect(cardName);
     {
       const _h = heroIdx >= 0 ? this.gs.players[playerIdx]?.heroes?.[heroIdx] : null;
@@ -29676,6 +29682,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           }
           if (!ok) continue;
         }
+        // Surprises werden nur verdeckt gesetzt (`doPlaySurprise`), nie offen gespielt oder beschworen (Spiegel in `validateActionPlay`).
+        if ((cd.subtype || '').toLowerCase() === 'surprise') continue;
         // Reaction subtype: not proactively playable unless script opts in
         if ((cd.subtype || '').toLowerCase() === 'reaction') {
           const s = loadCardEffect(cd.name);
@@ -29927,6 +29935,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const playable = [];
         for (const cd of handCards) {
           // Reaction subtype: not proactively playable unless script opts in
+          if ((cd.subtype || '').toLowerCase() === 'surprise') continue;   // wie im eigenen Zweig
           if ((cd.subtype || '').toLowerCase() === 'reaction') {
             const s = loadCardEffect(cd.name);
             if (!s?.proactivePlay) continue;
@@ -30775,6 +30784,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Reaction subtype: not proactively playable unless script opts in
     if ((cardData.subtype || '').toLowerCase() === 'reaction' && !script?.proactivePlay) return null;
+    if ((cardData.subtype || '').toLowerCase() === 'surprise') return null;   // Surprises: nur verdeckt setzen (`doPlaySurprise`), nie offen spielen/beschwören
 
     // Once-per-game check (Z7c: bei Surprises begrenzt die AKTIVIERUNG, nicht das Setzen)
     if (script?.oncePerGame && !script.isSurprise) {
@@ -38213,6 +38223,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         });
         return null;
       }
+      if (!opts.wiederbelebung && istSurpriseKreatur(_acCd)) {   // nur verdeckt setzen und aufdecken (s. `istSurpriseKreatur`)
+        this.log('placement_blocked', { card: cardName, by: opts.sourceName || 'Placement', reason: 'face_down_only' });
+        return null;
+      }
     }
 
     if (this.getSummonBlockedFor(playerIdx, cardName)) {   // `summonLocked`, Greatmaw Remora, Grinning Cat auf der Hand („place" ist Beschwörung)
@@ -39249,7 +39263,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (reviveAfterDeath.ausweichen && this.supportSlotBelegt(reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot)
         && !require('./_alice-shared').canShareInto(this, reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot, reviveAfterDeath.name)) {
       const _frei = this.beschwoerZonenFuer(reviveAfterDeath.owner, reviveAfterDeath.name, { livingHeroesOnly: true })
-        .filter(z => this.isCreatureSummonable(reviveAfterDeath.name, reviveAfterDeath.owner, z.heroIdx, { _bypassBeforeSummon: true }));
+        .filter(z => this.isCreatureSummonable(reviveAfterDeath.name, reviveAfterDeath.owner, z.heroIdx, { _bypassBeforeSummon: true, wiederbelebung: true }));
       const _z = _frei.find(z => z.heroIdx === reviveAfterDeath.heroIdx) || _frei[0];
       if (_z) reviveAfterDeath = { ...reviveAfterDeath, heroIdx: _z.heroIdx, zoneSlot: _z.slotIdx };
     }
@@ -39324,7 +39338,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         reviveAfterDeath.owner,
         reviveAfterDeath.heroIdx,
         reviveAfterDeath.zoneSlot,
-        { skipHooks: !fireHooks, skipBeforeSummon: true, source: reviveAfterDeath.by,
+        { skipHooks: !fireHooks, skipBeforeSummon: true, wiederbelebung: true, source: reviveAfterDeath.by,
           ...(Number.isInteger(reviveAfterDeath.controller) && reviveAfterDeath.controller !== reviveAfterDeath.owner ? { controller: reviveAfterDeath.controller } : {}),
           // v1389: zaehlt die Wiederbelebung als Beschwoerung aus der
           // Ablage (Cute Phoenix, Als Ruling 25.9.), tragen auch die
@@ -49451,7 +49465,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ab) return null;
     // ★ W64a: Kosten (Opfer-/Tribut-Wahl der Karte) VOR jeder sichtbaren Animation; abgebrochen/gesperrt → nichts gezeigt, Karte zurueck in die Ablage.
     const kernOpts = mode === 'revive'
-      ? { skipHooks: true, skipBeforeSummon: true, playSummonAnim: false, skipLog: true, source: opts.source || 'revive', ...kontrolle }
+      ? { skipHooks: true, skipBeforeSummon: true, wiederbelebung: true, playSummonAnim: false, skipLog: true, source: opts.source || 'revive', ...kontrolle }
       : { source: opts.source || 'summonFromDiscard', _stapelBesitzer: pileOwner, ...(opts.summonOpts || {}), ...kontrolle, hookExtras: this.ablageHookExtras(opts.hookExtras || {}) };
     if (mode !== 'revive') {
       if (!(await this._beschwoerungKostenVorAuftritt(ab.name, feld, heroIdx, slotIdx, kernOpts))) {

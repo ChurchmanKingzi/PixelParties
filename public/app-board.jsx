@@ -43037,7 +43037,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // Also check Bakhm support zones for Surprise Creatures
         const canSetBakhm = card.cardType === 'Creature' && (gameState.bakhmSurpriseSlots || []).some(b => b.freeSlots.length > 0);
         if (canSetSurprise || canSetBakhm) return false; // Un-gray: can be set face-down
-        // Surprise can also be played normally if it has additional action coverage — fall through
+        return true;   // Surprises werden nur verdeckt gesetzt, nie offen gespielt oder beschworen
       }
       // Main Phase: gray out action types that can't be played on any hero
       // (server-side heroPlayableCards handles inherent/additional action economy)
@@ -44560,7 +44560,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // `summonBlocked`, das nur fuer Creatures gilt.
     const borisBlock = gameState.borisBlocked || {};
     const isBorisBlocked = (borisBlock.cards || []).includes(cardName);
+    // Surprises werden nie offen gespielt oder beschworen, nur verdeckt gesetzt — Klick und Ziehen laufen über `isSurprisePlayable`.
     const isPlayable = !dimmed && !isBorisBlocked && (isHeroAction || (isMyTurn && card && ACTION_TYPES.includes(card.cardType)
+      && (card.subtype || '').toLowerCase() !== 'surprise'
       && !(card.cardType === 'Creature' && (gameState.summonBlocked || []).includes(cardName))
       && (currentPhase === 2 || currentPhase === 3 || currentPhase === 4)));
     const isAbilityPlayable = !isBorisBlocked && (isAbilityAttachEligible || (!dimmed && isMyTurn && (currentPhase === 2 || currentPhase === 4) && card && card.cardType === 'Ability'));
@@ -44880,8 +44882,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } else if (isPlayable && card.cardType === 'Creature') {
         // Play-mode drag — find valid drop target
         let targetHero = -1, targetSlot = -1;
-        let targetBakhmSlot = -1;
-        let surpriseTarget = false;
         // Cross-side host: set when the cursor is over an OPP-side empty
         // Support Zone AND the card is cross-side-playable (e.g. Chilly
         // Wizard). The drop emit converts this into a `crossSideHost`
@@ -44892,57 +44892,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // gehoert dem Gegner, die Beschwoerung mir — der Server will
         // dafuer `charmedOwner` (v1198).
         let dropCharmedOwner;
-        let surpriseOpp = false;   // 29.9.: Surprise-Zone eines geliehenen Gegnerhelden
         const heroActionHeroIdx = heroActionPrompt?.heroIdx;
-        const isSurpriseCard = (card.subtype || '').toLowerCase() === 'surprise';
         const crossSidePlayable = (gameState.crossSidePlayableCards || []).includes(cardName);
 
-        // Surprise-subtype Creatures: check Surprise Zones (set face-down above
-        // hero) AND Bakhm support slots (set face-down into Bakhm's support).
-        // The `!isPlayable` surprise branch never matches for Creatures since
-        // they're always `isPlayable`; recover that functionality here. Falls
-        // through to the normal support-zone scan below for face-up summons.
-        if (isSurpriseCard && isSurprisePlayable) {
-          const surEls = document.querySelectorAll('[data-surprise-zone]');
-          for (const el of surEls) {
-            const r = el.getBoundingClientRect();
-            if (mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom) {
-              if (el.dataset.surpriseOwner === 'me') {
-                const hi = parseInt(el.dataset.surpriseHero);
-                const hero = me.heroes[hi];
-                if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && !eigenerHeldAbgegeben(hi)) {
-                  targetHero = hi;
-                  surpriseTarget = true;
-                }
-              } else if (kannSurpriseAnFremdHeld(parseInt(el.dataset.surpriseHero))) {
-                targetHero = parseInt(el.dataset.surpriseHero);
-                surpriseTarget = true; surpriseOpp = true;
-              }
-            }
-          }
-          // Bakhm support slots accept face-down Surprise Creatures too.
-          if (!surpriseTarget) {
-            const bakhmSlots = gameState.bakhmSurpriseSlots || [];
-            const supEls = document.querySelectorAll('[data-support-zone]');
-            for (const el of supEls) {
-              const r = el.getBoundingClientRect();
-              if (mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom) {
-                if (el.dataset.supportOwner === 'me') {
-                  const hi = parseInt(el.dataset.supportHero);
-                  const si = parseInt(el.dataset.supportSlot);
-                  const bEntry = bakhmSlots.find(b => b.heroIdx === hi);
-                  if (bEntry && bEntry.freeSlots.includes(si)) {
-                    targetHero = hi;
-                    targetBakhmSlot = si;
-                    surpriseTarget = true;
-                  }
-                }
-              }
-            }
-          }
-        }
-
-        if (!surpriseTarget) {
+        {
           // Two distinct drop modes:
           //  • Bounce mode (the card publishes bouncePlacementTargets): the
           //    destination slot is the one the bounced creature already
@@ -45124,7 +45077,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             }
           }
         }
-        setPlayDrag({ idx, cardName, card, mouseX: mx, mouseY: my, griffX, griffY, targetHero, targetSlot, targetBakhmSlot, isSurprise: surpriseTarget, surpriseOpp: surpriseTarget && surpriseOpp, crossSideHost, charmedOwner: dropCharmedOwner, fromCreation });
+        setPlayDrag({ idx, cardName, card, mouseX: mx, mouseY: my, griffX, griffY, targetHero, targetSlot, crossSideHost, charmedOwner: dropCharmedOwner, fromCreation });
       } else if (isEquipPlayable) {
         // Equip artifact drag — can drop on support zones OR heroes.
         // Cross-side artifacts (Powder Keg etc., server-published in
@@ -45287,10 +45240,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         let targetAttachOwner = undefined; // v651: Zielseite eines Cross-Side-Attachments
         let targetCharmedOwner = undefined;
         let herolosAngreifer = undefined;   // W78 (Backstab): der unter dem Zeiger gewählte Gegnerheld
-        let surpriseTarget = false;
         const heroActionHeroIdx2 = heroActionPrompt?.heroIdx;
         const isAttachmentCard = (card.subtype || '').toLowerCase() === 'attachment';
-        const isSurpriseCard = (card.subtype || '').toLowerCase() === 'surprise';
         const isAreaCard = (card.subtype || '').toLowerCase() === 'area';
 
         // Area-subtype drop target: the player's own Area Zone acts as a
@@ -45331,33 +45282,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           }
         }
 
-        // Surprise-subtype Spells/Attacks: check Surprise Zones first so
-        // the card can be set face-down by dropping onto them. The original
-        // `isSurprisePlayable && !isPlayable` branch above skips Spell/Attack
-        // Surprises because they are always `isPlayable`; we recover that
-        // functionality here. If no surprise-zone hit, fall through to the
-        // normal hero-zone targeting below for a face-up cast.
-        let surpriseOpp = false;   // 29.9.: geliehener Gegnerheld
-        if (isSurpriseCard && isSurprisePlayable) {
-          const surEls = document.querySelectorAll('[data-surprise-zone]');
-          for (const el of surEls) {
-            const r = el.getBoundingClientRect();
-            if (mx >= r.left && mx <= r.right && my >= r.top && my <= r.bottom) {
-              if (el.dataset.surpriseOwner === 'me') {
-                const hi = parseInt(el.dataset.surpriseHero);
-                const hero = me.heroes[hi];
-                if (hero && hero.name && hero.hp > 0 && ((me.surpriseZones || [])[hi] || []).length === 0 && !eigenerHeldAbgegeben(hi)) {
-                  targetHero = hi;
-                  surpriseTarget = true;
-                }
-              } else if (kannSurpriseAnFremdHeld(parseInt(el.dataset.surpriseHero))) {
-                targetHero = parseInt(el.dataset.surpriseHero);
-                surpriseTarget = true; surpriseOpp = true;
-              }
-            }
-          }
-        }
-
         // Attachment spells/attacks: also check support zones (like creatures/equipment)
         //
         // ★ 28.8., zweiter Anlauf: Es gibt ZWEI Ziehen-Zweige — einen
@@ -45370,7 +45294,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // auf die Hand. Genau das Muster „Anzeige und Klick auf
         // verschiedenen Bedingungen", das in dieser Sitzung schon
         // zweimal zugeschlagen hat.
-        if (!surpriseTarget && isAttachmentCard) {
+        if (isAttachmentCard) {
           const attHostsSp = (gameState.attachmentHostTargets || {})[cardName] || null;
           const supEls = document.querySelectorAll('[data-support-zone]');
           for (const el of supEls) {
@@ -45407,7 +45331,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // host hero zone).
         let creatureCasterSlot = -1;
         let creatureCasterInstId = null;
-        if (!surpriseTarget && card.cardType === 'Spell') {
+        if (card.cardType === 'Spell') {
           const casters = (gameState.creatureSpellCasters || [])
             .filter(c => (c.eligibleHandCards || []).includes(card.name));
           if (casters.length > 0) {
@@ -45517,7 +45441,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           }
         }
         }
-        setPlayDrag({ idx, cardName, card, mouseX: mx, mouseY: my, griffX, griffY, targetHero, hoverHero, hoverHeroRect, targetSlot: targetSlot, targetAttachOwner, herolosAngreifer, creatureCasterSlot, creatureCasterInstId, isSpell: !surpriseTarget, isSurprise: surpriseTarget, surpriseOpp: surpriseTarget && surpriseOpp, charmedOwner: surpriseTarget ? undefined : targetCharmedOwner , fromCreation });
+        setPlayDrag({ idx, cardName, card, mouseX: mx, mouseY: my, griffX, griffY, targetHero, hoverHero, hoverHeroRect, targetSlot: targetSlot, targetAttachOwner, herolosAngreifer, creatureCasterSlot, creatureCasterInstId, isSpell: true, charmedOwner: targetCharmedOwner, fromCreation });
       } else if (isAscensionPlayable) {
         // Ascended Hero drag — target hero zones with eligible base heroes
         let targetHero = -1;
@@ -46142,21 +46066,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         setPlayDrag(prev => {
           if (!prev) return null;
 
-          // Surprise placement path (dropped onto a Surprise Zone or Bakhm
-          // support slot). Set via the Creature drag branch above.
-          if (prev.isSurprise && prev.targetHero >= 0) {
-            socket.emit('play_surprise', {
-              roomId: gameState.roomId,
-              cardName: prev.cardName,
-              handIndex: prev.idx,
-              heroIdx: prev.targetHero,
-              bakhmSlot: prev.targetBakhmSlot >= 0 ? prev.targetBakhmSlot : undefined,
-              heroOwner: prev.surpriseOpp ? oppIdx : undefined,   // 29.9.
-            fromCreation: prev.fromCreation || undefined,
-          });
-            return null;
-          }
-
           // Cross-side drop (Chilly Wizard) on an OPP-side zone: route
           // through the summoner picker / auto-summoner flow. The
           // destination is the opp-side slot the cursor dropped on.
@@ -46292,20 +46201,6 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       } else if (isPlayable && (card.cardType === 'Spell' || card.cardType === 'Attack')) {
         setPlayDrag(prev => {
           if (!prev || prev.targetHero < 0) return null;
-
-          // Surprise placement path (dragged onto a Surprise Zone) — the
-          // onMove branch above sets isSurprise when the cursor hits one.
-          if (prev.isSurprise) {
-            socket.emit('play_surprise', {
-              roomId: gameState.roomId,
-              cardName: prev.cardName,
-              handIndex: prev.idx,
-              heroIdx: prev.targetHero,
-              heroOwner: prev.surpriseOpp ? oppIdx : undefined,   // 29.9.
-            fromCreation: prev.fromCreation || undefined,
-          });
-            return null;
-          }
 
           // Hero Action mode (Coffee) — send as effect_prompt_response
           if (isHeroAction) {

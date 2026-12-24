@@ -742,6 +742,16 @@ function isPileCreature(cd) {
 }
 
 /**
+ * Surprise-Creature (Water Golem, Cybugs, Jumper Spider …). Spielgestalter 24.12.2026: „Die können NUR verdeckt gesetzt und aus ihrer verdeckten Lage heraus beschworen werden.“
+ * Kein Handspiel (auch nicht als Zusatzaktion) und kein fremder Effekt („summon" wie „place") bringt sie aus Hand, Deck, Ablage oder
+ * Löschstapel OFFEN aufs Feld. Erlaubt: verdeckt setzen, die Aktivierung (`_activateSurprise`), eine verdeckt eingelagerte Ushabti-Kreatur und die Rückkehr
+ * einer besiegten Kreatur („revive"/Extra Life: dieselbe Kreatur bleibt, `{ wiederbelebung: true }`). Bewegungen auf dem Brett sind keine Beschwörung.
+ */
+function istSurpriseKreatur(cd) {
+  return !!cd && cd.cardType === 'Creature' && String(cd.subtype || '').toLowerCase().split('/').some(t => t.trim() === 'surprise');
+}
+
+/**
  * Creature im Stapel, die ein FREMDER Effekt auf die EIGENE Brettseite
  * beschwoeren oder platzieren darf: `isPileCreature`, aber ohne Artifact
  * Creatures (feste Beschwoerungsbedingungen, s. dort) und ohne Karten mit
@@ -752,6 +762,7 @@ function isPileCreature(cd) {
  */
 function isSummonablePileCreature(cd, cardName) {
   return isPileCreature(cd)
+    && !istSurpriseKreatur(cd)
     && !isArtifactCreature(cd)
     && isOwnSideSummonableCreature(cd, cardName);
 }
@@ -1374,7 +1385,7 @@ module.exports = {
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
-  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
+  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, istSurpriseKreatur, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
   heroCanBeEquipped,
   zeitweiseUebernommen, kontrollRechteVon,
   KONTROLL_RECHTE,
