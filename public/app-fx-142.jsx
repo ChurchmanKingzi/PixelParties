@@ -7,7 +7,7 @@
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
   const L = root.ppFx141; if (!L) return;
-  const { schweb, sturz, sink, steig, kreisen, wurf, wirbel, flammen, zacken, ranken, risse, krone, fontaene, saeule, schock, funken, knall, rauch, kreis, blitz, ladung, kulisse, huelle, vorhang, schach, scan, ziel, hieb, komet, landung, spuren, licht, konfetti, puls, reifen, form, echo, tentakel, augen, dunkel, pfuetze, nebel, nebelbank, morgana, wind, kopf, dampf, graben, ketten, strahlen, aura, faden, helix, niederschlag, glitzer } = L.B;
+  const { schweb, sturz, sink, steig, kreisen, wurf, wirbel, flammen, zacken, ranken, risse, krone, fontaene, saeule, schock, funken, knall, rauch, kreis, blitz, ladung, kulisse, huelle, vorhang, schach, scan, ziel, hieb, komet, landung, spuren, licht, konfetti, puls, reifen, form, echo, tentakel, augen, dunkel, pfuetze, nebel, nebelbank, wellen, morgana, wind, kopf, dampf, graben, ketten, strahlen, aura, faden, helix, niederschlag, glitzer } = L.B;
   const KREATUR = {};
   const DAUER = 1420, FELD = { links: 78, rechts: 78, oben: 128, unten: 44 };
   const K = (name, r, ton, ...m) => { KREATUR[name] = { r, m, dauer: m.some((z) => z.m === 'morgana') ? 1950 : DAUER, ton: ton.split(';').map((z) => { const [n, v, q, ab] = z.trim().split(/\s+/); return [ab ? Number(ab.slice(1)) : 0, n, Number(v) || 0.45, Number(q) || 1]; }) }; };
@@ -277,7 +277,7 @@
   K('Deepsea Siren', 'meer', 'elem_water .4 1.4; pull_note .45 1; pull_note .4 1.4 @200', kulisse({ art: 'muschel', r: 'purpur', q: 22 }), steig({ spr: ['note1', 'note2', 'blase'], n: 14, bunt: true }), puls({ n: 3 }));
   K('Deepsea Skeleton', 'tief', 'elem_water .4 1.1; pull_crack .3 1.3', wurf({ spr: ['knochen', 'fisch'], r: 'meer', n: 12 }), krone({ hoch: 14 }), steig({ spr: 'blase', r: 'eis', n: 9 }), kulisse({ art: 'anker', r: 'rost', q: 16 }));
   K('Deepsea Stein', 'tief', 'elem_water .35 .8; elem_lightning .4 1', blitz({ n: 4, r: 'technik' }), krone({ hoch: 15 }), wurf({ spr: 'schraube', r: 'stahl', n: 8 }), steig({ spr: 'blase', r: 'eis', n: 8 }));
-  K('Deepsea Succubus', 'meer', 'elem_water .4 1.3; heal .3 .8', kulisse({ art: 'fluegel', r: 'tief' }), steig({ spr: ['herz', 'blase'], r: 'rosa', n: 13 }), pfuetze({ r: 'purpur' }));
+  K('Deepsea Succubus', 'meer', 'elem_water .5 1; elem_water .3 1.4 @420; heal .3 .8 @160', wellen({ r: 'wasser' }), kreisen({ spr: 'herz', r: 'rosa', n: 5, um: 0.9, hoch: 0.75, ab: 120 }), steig({ spr: 'herz', r: 'rosa', n: 12, hoch: 40, ab: 160 }));
   K('Deepsea Werewolf', 'tief', 'elem_water .4 .9; phoenix_cry .2 .7', kulisse({ art: 'mond', r: 'frost', q: 22, dy: -6 }), hieb({ n: 3, w: 0.75, r: 'eis', ab: 200, takt: 50 }), krone({ hoch: 16 }), steig({ spr: 'blase', n: 7, r: 'eis' }));
   K('Deepsea Witch', 'tief', 'elem_water .35 1.1; spell_cast .45 .9', kreis({ n: 6, r: 'purpur', zeichen: 'pentakel' }), steig({ spr: ['trank', 'blase', 'blaseg'], r: 'rosa', n: 12 }), kopf({ spr: 'besen' }), pfuetze({}));
   K('Deepsea Zombie', 'tief', 'elem_water .4 .7; pull_crack .3 .6', steig({ spr: ['ghosthand', 'blase'], r: 'meer', n: 10, hoch: 18 }), graben({ r: 'tief', n: 18 }), nebel({ n: 8, r: 'tief' }));
@@ -334,7 +334,7 @@
   K('Gigantisaur Brachion', 'stein', 'heavy_impact .6 .5 @220; phoenix_cry .2 .4', landung({ t0: 220, stark: 4, r: 'sand' }), sturz({ spr: 'blatt', r: 'laub', n: 16, staub: false, hoch: 60 }), risse({ n: 10, dunkel: true, ab: 220 }), puls({ n: 3, ab: 220, r: 'sand', fl: 0.4 }));
   K('Gigantisaur Chimera', 'orange', 'heavy_impact .5 .7 @200; elem_dark .3 .7', helix({ b: 'moos', dick: 4 }), landung({ t0: 200, stark: 3, r: 'erde' }), wurf({ spr: ['knochen', 'dorn', 'schaedel'], r: 'knochen', n: 14, ab: 180 }), kulisse({ art: 'spalt', r: 'glut', q: 28 }));
   K('Gigantisaur King Trex', 'gold', 'phoenix_cry .4 .45; heavy_impact .6 .6 @190', kulisse({ art: 'maul', r: 'gold', q: 34, d: 820 }), landung({ t0: 190, stark: 4, r: 'erde' }), kopf({ spr: 'krone', r: 'glut', faellt: true }), puls({ n: 4, ab: 200, r: 'orange' }));
-  K('Gigantisaur Pteranos', 'rost', 'phoenix_cry .35 .8; elem_wind .5 .8', kulisse({ art: 'fluegel', r: 'rost', q: 28 }), wirbel({ m: 3, r: 'sand', dick: 2, form: 'trichter', hoch: 46 }), wind({ n: 12, r: 'weiss', v: -1 }));
+  K('Gigantisaur Pteranos', 'rost', 'phoenix_cry .35 .8; elem_wind .5 .8', kulisse({ art: 'flughaut', r: 'rost', q: 30 }), wirbel({ m: 3, r: 'sand', dick: 2, form: 'trichter', hoch: 46 }), wind({ n: 12, r: 'weiss', v: -1 }));
   K('Gigantisaur Raptoren', 'moos', 'phoenix_cry .25 1.3; footstep .7 1.1; footstep .7 1.2 @70; slash .4 1.2 @170', spuren({ spr: 'pfote', r: 'erde', n: 15 }), hieb({ n: 6, w: 0.8, takt: 45, ab: 150, r: 'weiss' }), wind({ n: 13, spr: 'blatt', r: 'laub', hoch: 20 }));
   K('Gigantisaur Spinor', 'orange', 'elem_water .45 .7; heavy_impact .45 .7 @190', kulisse({ art: 'muschel', r: 'orange', q: 32, dy: -4 }), krone({ hoch: 22, r: 'wasser', ab: 160 }), landung({ t0: 190, stark: 3, r: 'sand' }), wurf({ spr: 'fisch', r: 'wasser', n: 7, ab: 190 }));
   K('Gigantisaur Stegon', 'laub', 'heavy_impact .5 .65 @200; elem_biomancy .3 .6', zacken({ n: 9, hoch: 34, breit: 6, schraeg: 0.2, r: 'rost' }), landung({ t0: 200, stark: 3, r: 'erde' }), ranken({ n: 6, hoch: 18, blatt: 'ahorn', br: 'herbst' }));
@@ -450,7 +450,7 @@
   K('Skeleton Archer', 'knochen', 'projectile .45 1.2; pull_crack .3 1.3', sturz({ spr: 'pfeilrunter', r: 'knochen', n: 9, steck: true }), graben({ n: 14 }), kopf({ spr: 'zielkreuz', r: 'blut' }));
   K('Skeleton Bard', 'wasser', 'pull_note .45 1.1; pull_note .4 1.4 @160; pull_crack .25 1.6', steig({ spr: ['note1', 'note2'], n: 13, r: 'wasser' }), kreisen({ spr: 'knochen', r: 'knochen', n: 6, um: 1.3, hoch: 0.2 }), licht({ n: 1, r: 'eis' }));
   K('Skeleton Death Knight', 'schwarz', 'elem_dark .45 .7; slash .4 .7 @180', sturz({ spr: 'schwertrunter', r: 'schwarz', n: 9, steck: true }), nebel({ n: 14, r: 'schwarz' }), aura({ r: 'nacht', n: 14 }), kulisse({ art: 'schaedel', r: 'stein', q: 18, dy: -8 }));
-  K('Skeleton Demon', 'blut', 'elem_dark .4 1; elem_fire .3 .7', kreis({ n: 5, r: 'blut', zeichen: 'schaedel' }), kulisse({ art: 'fluegel', r: 'hoelle' }), risse({ n: 7, r: 'glut' }));
+  K('Skeleton Demon', 'blut', 'elem_dark .4 1; elem_fire .3 .7', kreis({ n: 5, r: 'blut', zeichen: 'schaedel' }), kulisse({ art: 'schwinge', r: 'hoelle' }), risse({ n: 7, r: 'glut' }));
   K('Skeleton Healer', 'wald', 'heal .4 1; pull_crack .25 1.4', steig({ spr: 'kreuz', r: 'wald', n: 13 }), kreisen({ spr: 'trank', r: 'gift', n: 4, um: 0.9 }), saeule({ r: 'wald', w: 0.5, d: 420 }), wurf({ spr: 'knochen', r: 'knochen', n: 5 }));
   K('Skeleton King Skullmael', 'gold', 'ddg_manifest .35 .9; pull_crack .35 .8; match_found .3 .8', kulisse({ art: 'schaedel', r: 'gold', q: 25, dy: -4 }), kopf({ spr: 'krone', r: 'gold', faellt: true }), steig({ spr: ['ghosthand', 'knochen'], r: 'knochen', n: 11 }), sturz({ spr: 'schwertrunter', r: 'gold', n: 6, steck: true }));
   K('Skeleton Mage', 'purpur', 'spell_cast .45 1; pull_crack .25 1.2', kreis({ n: 6, r: 'purpur' }), kreisen({ spr: ['karte', 'schaedel'], r: 'purpur', n: 6, um: 1.1, hoch: 0.6 }), ladung({ r: 'lila', n: 26 }));
@@ -460,7 +460,7 @@
   K('Skeleton Skull Bat', 'schwarz', 'booster_card_whoosh .45 1.3; elem_dark .3 1.6', kreisen({ spr: ['fledermaus', 'schaedel'], n: 6, um: 1.9, hoch: 0.8 }), kulisse({ art: 'sichel', r: 'gold', q: 16, dy: -8 }), wurf({ spr: 'karte', r: 'schwarz', n: 6 }));
   K('Skeleton Wizard', 'wasser', 'spell_cast .5 1.2; pull_sparkle .3 1.3', kreis({ n: 7, zeichen: 'stern', r: 'wasser' }), glitzer({ n: 15, r: 'gold' }), wurf({ spr: 'knochen', r: 'knochen', n: 6 }), puls({ n: 2, r: 'technik' }));
   K('Treasure Skeleton', 'gold', 'gold_gain .55 1; gold_gain .4 1.2 @200', sturz({ spr: ['muenze', 'diamant', 'krone'], n: 18, streu: 420 }), strahlen({ n: 9 }), wurf({ spr: 'knochen', r: 'gold', n: 6 }));
-  K('Winged Skeleton', 'knochen', 'elem_wind .4 1.2; pull_crack .3 1.1', kulisse({ art: 'fluegel', r: 'knochen', q: 21 }), schweb({ spr: ['rippe', 'knochen'], n: 9, ende: 'rein', staub: false }), sink({ spr: 'feder', r: 'knochen', n: 9 }));
+  K('Winged Skeleton', 'knochen', 'elem_wind .4 1.2; pull_crack .3 1.1', kulisse({ art: 'schwinge', r: 'knochen', q: 23 }), schweb({ spr: ['rippe', 'knochen'], n: 9, ende: 'rein', staub: false }), sink({ spr: 'feder', r: 'knochen', n: 9 }));
 
   // ══ Slimes ohne „Slime" am Namensende (die übrigen: app-fx-138) ══
   K('Sandy Blob', 'sand', 'elem_wind .4 1; elem_acid .25 1.3', wirbel({ m: 3, dick: 3, form: 'kegel', hoch: 26 }), krone({ hoch: 14, r: 'sand' }), saeule({ w: 0.8, d: 480 }), wurf({ spr: 'kiesel', n: 8, r: 'sand' }));
