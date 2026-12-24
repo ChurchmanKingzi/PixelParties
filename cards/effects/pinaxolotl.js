@@ -128,16 +128,17 @@ module.exports = {
         engine.sync();
         return;
       }
-      const name = wahl.cardName;
-      if (ps.mainDeck.indexOf(name) < 0) { engine.shuffleDeck(pi, 'main'); engine.sync(); return; }
+      const gewaehlt = wahl.cardName;
+      if (ps.mainDeck.indexOf(gewaehlt) < 0) { engine.shuffleDeck(pi, 'main'); engine.sync(); return; }
 
       await engine.showTriggeredEffect(CARD_NAME);      // Auftritt erst jetzt: die Suche findet statt (nach dem „you may")
       // ── ② Auf die Hand (kanonischer Weg: ON_CARD_ADDED_TO_HAND feuert, Gegner sieht die Karte, Deck wird gemischt) ──
-      await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: true, shuffle: true });
-      engine.log('pinaxolotl', { player: ps.username, card: name });
+      const suche = { source: CARD_NAME, reveal: true, shuffle: true };
+      const name = engine.sucheErhalten(await engine.actionAddCardFromDeckToHand(pi, gewaehlt, suche), gewaehlt, suche);   // „it" = die Creature, die wirklich auf die Hand kam (Krates)
+      engine.log('pinaxolotl', { player: ps.username, card: name || gewaehlt });
 
       // ── ③ Lv0-Creature: darf sofort als Zusatzaktion beschworen werden ──
-      if (!(ps.hand || []).includes(name)) { engine.sync(); return; }       // die Hand-Aufnahme wurde verhindert
+      if (!name || !(ps.hand || []).includes(name)) { engine.sync(); return; }       // die Hand-Aufnahme wurde verhindert
       if (handStufe(engine, pi, name) !== 0 || engine.handEinsatzGesperrt(pi, name)) { engine.sync(); return; }
       const zonen = moeglicheZonen(engine, pi, name);
       if (zonen.length === 0) { engine.sync(); return; }

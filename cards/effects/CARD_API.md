@@ -29246,3 +29246,18 @@ Themenprüfung über den ganzen Kartenpool. Häufigste Fehlerquellen: Brettseite
 * **Ein gelöschter, aber besiegter Hero** (Soul Absorption, Soul Transmigration Ritual) zählt als besiegtes Ziel: `_geloeschtAberBesiegt` (Soulmates, Looting, REVENGE!!!).
 * **Dark Ocean** sperrt Reaction-Karten auf der Hand auch in ihren eigenen Hooks (`HAND_REAKTIONS_HOOKS`, zentral im Zuhörer-Filter).
 * **`actionPromptForceDiscard(…, { verschachtelt: true })`**: Zwangsabwurf mitten in einer Kette öffnet das Fenster von Ambush the Scout trotzdem.
+
+### Hand, Deck, Suchen und laufende Aktionen
+
+* **„that card" nach einer Suche:** `engine.sucheErhalten(ok, gewaehlt, suche)` = Name der Karte, die WIRKLICH auf die Hand kam (`ok` = Rückgabe von `actionAddCardFromDeckToHand` bzw. `'krates'` nach `interceptDeckSearch`, `suche` = dasselbe Optionen-Objekt); null bei Cybug BEE/Vampire on Fire/Atta. Instanz: `suche.erhaltenInst`. Folgen der Suche nie am gewählten Namen aufhängen.
+* **Ziehen aus beiden Decks ist EIN Ziehvorgang** (`actionDrawMainAndPotion`): gemeinsames `_drawBatch/_drawCount`, EIN `afterDrawBatch` mit der Summe (`potionAnzahl` = Anteil aus dem Potion Deck). `actionDrawFromPotionDeck` trägt jetzt ebenfalls `_drawBatch/_drawCount/_drawIndex`; Ziehen aus dem Gegnerdeck feuert `afterDrawBatch` (`deckOwner`) und `onDraw` mit `_ausFremdemDeck: true` und ist kein „Hinzufügen" (kein Fenster von Vampire on Fire).
+* **Nomu:** `_nomuZusatzFaellig(pi, count, opts)` / `_nomuZusatzZug(pi, quelle)` — jeder neue Ziehweg fragt beide.
+* **`actionAddCardFromDeckToHand(…, { ohneHandZugang: true })`**: die Hand ist nur Durchgang (Cooldin) — keine Ersatzfenster, kein `onCardAddedToHand`, kein Control Monitors.
+* **`engine.meldeZugangPerEffekt(pi, name, { quelle })`**: „adds a card to their hand via an effect" für Wege, die die Karte selbst auf die Hand legen (Rocket Fist, Key, Todesansprüche): `onHandZugangPerEffekt` nach der Kette. `spielkarteKehrtZurueck` ruft es selbst; folgt `handZugang`, `{ ohneMeldung: true }` mitgeben. `handZugangFenster(…, { vonStapel: 'deck' })`: Zugang aus dem eigenen Deck ohne Such-Hook (Future Tech Gear).
+* **`onCardTakenFromOpponent`**: `ctx.takenCardName` nennt die genommene Karte (`ctx.cardName` ist der Zuhörer). Wer eine Karte aus Deck/Hand des Gegners auf die Hand legt, feuert ihn je Karte — nur, wenn der Zugang eine Instanz lieferte. `onCardsReturnedToHand` trägt jetzt `ausloeserName/ausloeserBesitzer`.
+* **`queuePostChainAction(fn, { gleichDanach: true })`**: aus einer Nach-Ketten-Aktion heraus eingereiht, läuft noch im selben Durchgang.
+* **AKTIONSRAHMEN:** `engine.laeuftAktion(pi, { ausser, typen })` — läuft gerade eine (andere) Aktion von `pi`? Die Zugzähler steigen erst nach der Auflösung; „the first Action you perform this turn", „you cannot play other Attacks or Spells the turn …" fragen darum zusätzlich hier. Wer einen neuen Aktionsweg baut: `aktionBeginnt/aktionEndet` (im `finally`).
+* **`await engine.zahleAktivierungskosten(inst)`** vor `performKettenfenster`/`onPlay`, wenn eine Karte eine andere über einen eigenen Weg wirken/spielen lässt; `false` = Kostenwahl abgebrochen.
+* **Hero-Effekte mit Aktionskosten:** `ctx._aktionGebucht` = die Action ist beim Aufruf von `onHeroEffect` schon verbucht; Skript-Marke `aktionIstDieKarte: true` (Friedhelm): die Aktion IST die gewirkte Karte.
+* **`freieGeloeschte(gs, seite)`** (`_ability-verwahrung-shared.js`): Plätze im Deleted Pile, deren Karte ihn verlassen darf (Madame Guillotine) — für Galerien aus dem Gelöscht-Stapel.
+* **Sofortaktion (`performImmediateAction…`)** nimmt nur noch eine angebotene Karte an (`eligibleCards`), sonst fragt sie erneut.

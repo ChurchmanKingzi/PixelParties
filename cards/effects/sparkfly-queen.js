@@ -485,6 +485,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
   if (!ps._handLevelOffsetHeroFilter) ps._handLevelOffsetHeroFilter = {};
   const queenHostHeroIdx = inst.heroIdx;
+  const genommen = [];
 
   for (const name of accepted) {
     const sourceArr = bucket.deck === 'potion' ? oppPs.potionDeck : oppPs.mainDeck;
@@ -532,12 +533,15 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
       playerIdx: pi, card: newInst, cardName: name, vonStapel: 'gegnerDeck',
       source: CARD_NAME, _skipReactionCheck: true,
     });
+    genommen.push(name);
     engine.sync();
     await engine._delay(200);
   }
 
   if (bucket.deck === 'potion') engine.shuffleDeck(oi, 'potion');
   else engine.shuffleDeck(oi, 'main');
+  // Lilly („add a card from your opponent's deck … to your hand"): je Karte, erst wenn alle liegen — ihr Zug darf die Hand nicht mitten in der Übergabe verschieben.
+  for (const cardName of genommen) await engine.runHooks('onCardTakenFromOpponent', { takerPi: pi, fromZone: 'deck', cardName });
 
   engine.sync();
   return true;

@@ -127,7 +127,7 @@ module.exports = {
     // inst as an in-hand card on the controller's side.
     if (!(await engine.takeFromPile(oppPs, 'deck', deckIdx, { source: CARD_NAME, sourceOwner: pi }))) return;   // v820: Stapel-Schicht
     if (!ps.hand) ps.hand = [];
-    await engine.handZugang(ps, searchedCard, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
+    const genommen = await engine.handZugang(ps, searchedCard, { von: 'fremdesDeck', source: CARD_NAME, originalOwner: oppIdx });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
 
     // Shuffle opp's deck post-search (standard search ritual).
     engine.shuffleDeck(oppIdx, 'main');
@@ -138,6 +138,7 @@ module.exports = {
       from: oppPs.username,
     });
     engine.sync();
+    if (genommen) await engine.runHooks('onCardTakenFromOpponent', { takerPi: pi, fromZone: 'deck', cardName: searchedCard });   // Lilly: „add a card from your opponent's deck … to your hand"
 
     return { searchRedirected: true };
   },

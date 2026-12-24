@@ -269,12 +269,15 @@ module.exports = {
         // engine's canonical "card enters hand" path so fire-on-add
         // hooks (any future "when X enters your hand" listener)
         // compose correctly.
-        await engine.handZugangFenster(ps, revealedName, { source: CARD_NAME, ohneInstanz: true });
-        engine.noteHandZugangAusStapel(pi, revealedName, { pile: 'deck', source: CARD_NAME });   // W72a: die aufgedeckte Karte kommt aus dem Deck (Control Monitors)
-        engine._trackCard(revealedName, pi, 'hand', -1, -1);
-        await engine.runHooks('onCardAddedToHand', {
-          playerIdx: pi, cardName: revealedName, _skipReactionCheck: true,
-        });
+        // Cybug BEE („would add a card from their deck to their hand"): die aufgedeckte Karte zählt noch als Karte aus dem Deck.
+        const abgefangen = await engine.suchkarteAbgefangen(pi, revealedName, { entnommen: true });
+        const neu = abgefangen ? null : await engine.handZugangFenster(ps, revealedName, { source: CARD_NAME });
+        if (neu) {   // null auch, wenn Vampire on Fire sie gelöscht hat: kein Zugang
+          engine.noteHandZugangAusStapel(pi, revealedName, { pile: 'deck', source: CARD_NAME });   // W72a: die aufgedeckte Karte kommt aus dem Deck (Control Monitors)
+          await engine.runHooks('onCardAddedToHand', {
+            playerIdx: pi, card: neu, cardName: revealedName, addedCard: neu, addedCardName: revealedName, _skipReactionCheck: true,
+          });
+        }
         _stampHopt(gs, pi, HOPT_A);
         engine.log('kit_mode_a', {
           player: ps.username, card: revealedName,

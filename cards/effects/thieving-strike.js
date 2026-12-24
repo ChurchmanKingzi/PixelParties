@@ -23,9 +23,10 @@
 
 const CARD_NAME = 'Thieving Strike';
 
-/** True if the given hero has any copy of "Thieving" attached (auch in Support Zones: Xal). */
+/** True if the given hero has any copy of "Thieving" attached (auch in Support Zones: Xal; auch geliehen: Lizbeth „as if they were attached to it"). */
 function _heroHasThieving(gs, seite, heroIdx, engine) {
-  const zones = engine ? engine.abilityStapelNamen(seite, heroIdx) : gs.players[seite]?.abilityZones?.[heroIdx];
+  if (engine) return engine.heroSchoolLevel('Thieving', seite, heroIdx) > 0;
+  const zones = gs.players[seite]?.abilityZones?.[heroIdx];
   if (!Array.isArray(zones)) return false;
   for (const slot of zones) {
     if (!Array.isArray(slot)) continue;

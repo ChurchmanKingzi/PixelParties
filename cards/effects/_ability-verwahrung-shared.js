@@ -158,6 +158,16 @@ function darfGeloeschtVerlassen(gs, stapelBesitzer, name) {
   return vorhanden - 1 >= gebunden;
 }
 
+/** Plätze im Deleted Pile von `seite`, deren Karte ihn JETZT verlassen darf (gebundene Kopien fallen weg) — für Galerien, die gelöschte Karten herausholen: Gesperrtes wird nicht angeboten. */
+function freieGeloeschte(gs, seite) {
+  const gebunden = {}, frei = [];
+  (gs?.players?.[seite]?.deletedPile || []).forEach((n, i) => {
+    gebunden[n] ??= gebundenImGeloescht(gs, seite, n);
+    if (gebunden[n] > 0) gebunden[n]--; else frei.push(i);
+  });
+  return frei;
+}
+
 /** Für den Client: je Seite die versiegelten und belegten Verwahr-Zonen. */
 function zonenFuerAnzeige(gs, seite) {
   const out = [];
@@ -365,6 +375,7 @@ async function _landung(engine, e, slotIdx) {
 }
 
 module.exports = {
+  freieGeloeschte,
   zoneLegal,
   liste, ausstehend, versiegelt, nimmtAuf, verwahrterStapel,
   gebundenImGeloescht, darfGeloeschtVerlassen, zonenFuerAnzeige,

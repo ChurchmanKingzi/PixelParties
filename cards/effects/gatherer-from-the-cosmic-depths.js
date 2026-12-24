@@ -146,8 +146,8 @@ async function runMove(engine, inst, ctx) {
 
   // Step 3: pick destination CD Creature.
   const destEntries = destCreatures.map(c => ({
-    id: `equip-${c.owner}-${c.heroIdx}-${c.zoneSlot}`,
-    type: 'equip', owner: c.owner, heroIdx: c.heroIdx, slotIdx: c.zoneSlot,
+    id: `equip-${engine.physicalSide(c)}-${c.heroIdx}-${c.zoneSlot}`,
+    type: 'equip', owner: engine.physicalSide(c), heroIdx: c.heroIdx, slotIdx: c.zoneSlot,
     cardName: c.name, cardInstance: c,
   }));
   const dstPicked = await engine.promptEffectTarget(pi, destEntries, {
@@ -161,7 +161,7 @@ async function runMove(engine, inst, ctx) {
     maxPerType: { equip: 1 },
   });
   if (!dstPicked || dstPicked.length === 0) return false;
-  const dst = destCreatures.find(c => `equip-${c.owner}-${c.heroIdx}-${c.zoneSlot}` === dstPicked[0]);
+  const dst = destEntries.find(e => e.id === dstPicked[0])?.cardInstance;
   if (!dst) return false;
 
   moveChangeCounters(engine, srcRef, dst, n);

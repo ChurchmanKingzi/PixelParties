@@ -197,7 +197,7 @@ module.exports = {
         owner: pi, cardName: name, from: 'deck', to: 'hand', toHandIdx: ps.hand.length, finalHandSize: ps.hand.length + 1,
       });
       await engine._delay(600);
-      await engine.handZugangFenster(ps, name, {  });
+      await engine.handZugangFenster(ps, name, { vonStapel: 'deck' });
       engine.noteHandZugangAusStapel(pi, name, { pile: 'deck', source: 'Magic Lamp' });   // W72a: die 2 eigenen Karten kommen aus dem eigenen Deck (Control Monitors)
       // Self-routed cards: track for parity. originalOwner defaults to
       // pi (the holder), so no override needed.

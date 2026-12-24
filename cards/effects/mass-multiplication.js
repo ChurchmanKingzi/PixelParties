@@ -33,6 +33,7 @@
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { HOOKS } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { andereHandIndizes, getResolvingHandIndex, handIndicesWithoutResolving, abortHandResolve } = require('./_hand-resolve');
 const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');   // Ablage unter den Namen, die ihre Karten gerade tragen (umbenannte Prototypes)
 
 const MAX_COPIES = 3;
@@ -71,11 +72,8 @@ module.exports = {
     // Hand: we need to eventually be able to pick "some other card" — this
     // spell takes itself out when played, so a second hand card is needed
     // unless the source is in discard.
-    let eigene = false;   // nur DIE gespielte Kopie fällt heraus, eine zweite ist wählbar
-    for (const n of (ps.hand || [])) {
-      if (n === 'Mass Multiplication' && !eigene) { eigene = true; continue; }
-      if ((deckCounts[n] || 0) > 0) return true;
-    }
+    // nur DIE gespielte Kopie (und eine Karte, die diese gerade spielt: Time Distortion) fällt heraus, eine zweite ist wählbar
+    if (andereHandIndizes(ps, 'Mass Multiplication').some(i => (deckCounts[ps.hand[i]] || 0) > 0)) return true;
     // Quelle „Ablage" nur, solange die Ablage nicht gesperrt ist (Spielgestalter-Entscheidung 18.11.2026, `_pfad-shared.js`; siehe `onPlay`).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
     for (const n of ablageNamen(gs, pi)) {
@@ -116,9 +114,7 @@ module.exports = {
       const deckCounts = deckCountMap(ps);
 
       const handCountMap = {};
-      let eigene = false;
-      for (const name of (ps.hand || [])) {
-        if (name === ctx.cardName && !eigene) { eigene = true; continue; } // Exclude the ONE Mass Multiplication we're playing
+      for (const name of handIndicesWithoutResolving(ps).map(i => ps.hand[i])) {   // ohne auflösende Karten: diese Kopie und ggf. die, die sie spielt (Time Distortion, Call for Help)
         if ((deckCounts[name] || 0) === 0) continue; // No deck copies → not multipliable
         handCountMap[name] = (handCountMap[name] || 0) + 1;
       }
@@ -221,7 +217,10 @@ module.exports = {
       // post-`onPlay` cleanup no-op on this card (getResolvingHandIndex
       // returns -1 → hand-splice and discard-push branches skipped). The
       // fallback `_untrackCard` in that block is idempotent with ours.
-      const selfIdx = ps.hand.indexOf(ctx.cardName);
+      // Nur die EIGENE Kopie: beim direkten Wirken die auflösende Handkarte, bei einem Zusatz-Guss aus der Hand die vorgemerkte. Aus dem Deck gewirkt (Time Distortion, Call for Help) liegt keine
+      // auf der Hand — eine zweite Kopie dort bleibt liegen, und der Merker der äußeren Karte bleibt stehen (sie zählt weiter nicht als Handkarte).
+      const eigenerMerker = ps._resolvingCard?.name === ctx.cardName && !ps._resolvingCard.fromCreation;
+      const selfIdx = eigenerMerker ? getResolvingHandIndex(ps) : (ps._zusatzAufloesend || []).includes(ctx.cardName) ? ps.hand.indexOf(ctx.cardName) : -1;
       if (selfIdx >= 0) {
         engine.takeFromPileSync(ps, 'hand', selfIdx);
         engine.notePlayedFromHand(pi);
@@ -230,7 +229,7 @@ module.exports = {
         gs._spellFruehAbgelegt = { besitzer: gs.players.indexOf(besitzerPs), name: ctx.cardName };   // Inyas Fantasy Buddy ERSETZT diese Ablage-Karte
         engine._untrackCard(ctx.card.id);
       }
-      ps._resolvingCard = null;
+      if (eigenerMerker) abortHandResolve(ps);
       engine.sync();
       await engine._delay(450); // Let the hand → discard auto-animation play.
 
@@ -253,7 +252,7 @@ module.exports = {
           return;
         }
       } else {
-        await engine.deleteFromPile(pi, 'hand', chosenName, { source: 'Mass Multiplication' });   // Stapel des permanenten Besitzers, meldet „deleted from your hand" (Glass of Marbles)
+        await engine.deleteFromPile(pi, 'hand', chosenName, { source: 'Mass Multiplication', handIdx: handIndicesWithoutResolving(ps).find(i => ps.hand[i] === chosenName) });   // Stapel des permanenten Besitzers, meldet „deleted from your hand" (Glass of Marbles)
       }
       if (actualSource === 'discard') engine.legeInStapel(ps, 'deleted', geloeschteKarte);
 
@@ -278,11 +277,13 @@ module.exports = {
         }
         // Find the next copy in the deck (scan from the end for stable
         // behavior when the same card is duplicated).
+        if (await engine.suchkarteAbgefangen(pi, chosenName)) continue;   // Cybug BEE hat diese Kopie genommen
         const copyIdx = deck.lastIndexOf(chosenName);
         if (copyIdx < 0) break;
 
         if (!engine.takeFromPileSync(ps, 'deck', copyIdx, { source: 'Mass Multiplication', sourceOwner: pi })) break;   // Engine-direkt: Stapel-Schicht
-        await engine.handZugangFenster(ps, chosenName, { ohneInstanz: true });
+        const inst = await engine.handZugangFenster(ps, chosenName, { source: 'Mass Multiplication' });
+        if (!inst) continue;   // Vampire on Fire hat sie gelöscht
         engine.noteHandZugangAusStapel(pi, chosenName, { pile: 'deck', source: 'Mass Multiplication' });   // W72a: Control Monitors
         added++;
 
@@ -295,9 +296,8 @@ module.exports = {
 
         // Fire the generic "card was added to hand from deck" hook per
         // arrival so future tutor-reactive cards can plug in cleanly.
-        const inst = engine._trackCard(chosenName, pi, 'hand');
         await engine.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
-          playerIdx: pi, card: inst, cardName: chosenName,
+          playerIdx: pi, card: inst, cardName: chosenName, addedCard: inst, addedCardName: chosenName,
           source: 'Mass Multiplication', _skipReactionCheck: true,
         });
 
