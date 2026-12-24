@@ -258,7 +258,8 @@ function applyRustingCrystalCostMultiplier(gs, pi, cardName, baseCost, engine, o
 /**
  * Treacherous Crystal eligibility gate. True iff `victimPi` currently
  * holds a Treacherous Crystal in hand AND Big Gwen Guard isn't
- * suppressing self-reveal Crystal effects on the victim's side. Used
+ * suppressing self-reveal Crystal effects on the victim's side AND no
+ * Boris on the victim's side forbids taking control. Used
  * by the client-side pulse + click affordance and by the server-side
  * trigger handler to validate the click.
  */
@@ -268,6 +269,7 @@ function isTreacherousLent(engine, activatorPi, victimPi) {
   if (!ps) return false;
   if (!(ps.hand || []).includes(TREACHEROUS_CRYSTAL)) return false;
   if (selfRevealEffectsSuppressed(engine, victimPi)) return false;
+  if (engine.isBorisBlocked({ takesControlOfTargets: true }, activatorPi)) return false;   // Boris: „cannot activate effects that would take control of any targets you control"
   return true;
 }
 

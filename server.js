@@ -10466,6 +10466,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Zauber nicht zur Freiaktion machen.
     delete gs._spellFreeAction;
     const inst = room.engine._trackCard(cardName, pi, 'hand', heroIdxPub, -1);
+    inst._spielInstanz = true;   // steht NEBEN der Handinstanz dieser Karte und zählt nicht als Handkarte (`istSpielInstanz`)
     if (charmedOwner != null) inst.heroOwner = charmedOwner;
     // W63c: gestohlene Handkarte — die Spell-Instanz traegt den BESITZER (Area/Attachment bleiben Eigentum des Besitzers, Ablage dort).
     if (!fromCreation && Number.isInteger(handIndex)) { const _hk = room.engine._handCardPileOwner(pi, cardName, handIndex); if (_hk !== pi) inst.originalOwner = _hk; }
@@ -11867,12 +11868,8 @@ async function doTriggerTreacherousCrystal(room, pi) {   // W71b: async — das 
   const oi = opponentOfGs(gs, pi);
   const oppPs = gs.players[oi];
   if (!oppPs) return false;
-  if (!(oppPs.hand || []).includes('Treacherous Crystal')) return false;
-
-  // BGG suppression aura on opp's side — same gate the engine's
-  // `isTreacherousLent` honors.
-  const { selfRevealEffectsSuppressed } = require('./cards/effects/_crystals-shared');
-  if (selfRevealEffectsSuppressed(room.engine, oi)) return false;
+  // Kristall auf der Hand, Big Gwen Guard, Boris: dieselbe Frage wie das Leuchten beim Klickenden.
+  if (!room.engine.isTreacherousLent(pi, oi)) return false;
 
   // Per-side non-damage shield (The Great Wall of Deri etc.) on the
   // crystal-holder's side. Treacherous Crystal's steal is a non-
@@ -25970,4 +25967,4 @@ initDatabase().then(async () => {
 });
 
 // Für die Headless-Simulation des Skill-Test-Modus (skilltest/sim-bridge.js; PP_ST_SIM=1).
-module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };
+module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };

@@ -72,7 +72,7 @@ module.exports = {
   postTargetCondition(gs, pi, engine, targetedTargets, sourceCard, opts) {
     // "when a target you control takes ANY DAMAGE" — never chain to
     // non-damage targeting (Disruption Ray, …). See Spectral Armor.
-    if (opts && opts.dealsDamage === false) return false;
+    if (opts && (opts.dealsDamage === false || opts.nullSchaden)) return false;
     const offen = _collectOwnedHeroTargets(gs, pi, targetedTargets, engine)
       .filter(t => !_alreadyPrompted(gs, _dedupKey(gs, t.owner, t.heroIdx, sourceCard)));
     if (offen.length === 0) return false;

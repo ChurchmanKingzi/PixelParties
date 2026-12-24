@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { anhaengselStatusHooks, setzeOderRuhe } = require('./_attachment-shared');
+const { jederHeldAlsAdresse } = require('./_jeder-held-shared');
 
 const CARD_NAME = 'Stowaway';
 const BASE_LEVEL = 1;
@@ -122,25 +123,12 @@ module.exports = {
     },
   },
 
-  /** Jede Hero Zone ist nur eine Adresse (auch besiegte): Platz frei genuegt. */
-  canBypassFreeZoneRequirement() { return true; },
+  /** Der Hero der Zone ist nur eine Adresse (auch besiegt, gefroren …) — beschwören muss trotzdem ein handlungsfähiger eigener Hero mit der Stufe: `_jeder-held-shared.js`. */
+  ...jederHeldAlsAdresse((engine, seite, heroIdx) => _combinedSchoolLevel(engine, seite, heroIdx) >= BASE_LEVEL),
 
   cpuMeta: {
     onDeathBenefit: 0,
     preferOpponentSupportZone: true,
-  },
-
-  /** Level: irgendein EIGENER lebender Held mit Decay + Summoning >= 1 genuegt. */
-  canBypassLevelReq(gs, pi, heroIdx, cardData, engine, evalOpts) {
-    if (!engine) return false;
-    // `pi` = Brettseite des Helden, an dem gefragt wird; Beschwörer sind alle Helden, die der Spieler KONTROLLIERT (übernommene zählen, abgegebene nicht).
-    for (const { physOwner, heroIdx: hi, hero: sibling } of engine.heroesControlledBy(evalOpts?.levelSourcePi ?? pi)) {
-      if ((physOwner === pi && hi === heroIdx) || sibling.hp <= 0) continue;
-      if (sibling.statuses?.frozen || sibling.statuses?.stunned
-          || sibling.statuses?.negated || sibling.statuses?.bound) continue;
-      if (_combinedSchoolLevel(engine, physOwner, hi) >= BASE_LEVEL) return true;
-    }
-    return false;
   },
 
   cpuResponse() { return undefined; },

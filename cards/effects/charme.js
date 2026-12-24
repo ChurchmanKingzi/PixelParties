@@ -630,6 +630,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
       fromPi: oi, toPi: pi, cardName, transferredCardName: cardName, originalOwner: _besitzer,
       fromHandIdx: stealHandIdx, toHandIdx: _neuerPlatz, transferredInstId: _gestInst?.id, source: 'Charme', _skipReactionCheck: true,
     });
+    await engine.meldeGabe(oi, pi, cardName);
   }
 
   engine.sync();

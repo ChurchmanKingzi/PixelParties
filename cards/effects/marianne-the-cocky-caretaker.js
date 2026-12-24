@@ -32,6 +32,8 @@
 
 const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const { hatEffekt } = require('./_gained-effects-shared');
+const { uebernahmeZonenAmHeld } = require('./_zonen-ziele-shared');
+const { sharingActive } = require('./_alice-shared');
 
 const CARD_NAME = 'Marianne, the Cocky Caretaker';
 const MAX_ZIELE = 3;
@@ -46,17 +48,15 @@ function marianneVon(ctx) {
   return ctx.attachedHero ?? ctx._engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx];
 }
 
-/** Freie Support Zones unter Marianne (mit `name`: auch die Zone einer gleichnamigen Kreatur, Alice-Teilung; sonst nur leere). */
-function freieZonen(engine, ctx, name = null) {
+/** Freie Support Zones unter Marianne (mit `inst`: die Zonen für DIESE Kreatur, `uebernahmeZonenAmHeld` — auch die einer gleichnamigen, Alice-Teilung; sonst nur leere). */
+function freieZonen(engine, ctx, inst = null) {
   const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
   const ps = engine.gs.players[seite];
   const heroIdx = ctx.cardHeroIdx;
   const hero = ctx.attachedHero ?? ps?.heroes?.[heroIdx];
   if (!ps || !hero?.name || hero.hp <= 0) return [];
-  if (name) {
-    return engine.beschwoerZonenFuer(ctx.cardOwner, name, { seite, heroIdx, namedHeroesOnly: true })
-      .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
-  }
+  if (seite !== ctx.cardOwner && !engine.kontrollRechte(seite, heroIdx).beschwoeren) return [];   // Charme: „its Support Zones are unaffected"
+  if (inst) return uebernahmeZonenAmHeld(engine, ctx.cardOwner, inst, seite, heroIdx);
   const out = [];
   for (let z = 0; z < kreaturZonenZahl(ps.supportZones?.[heroIdx]); z++) {
     if (!engine.supportSlotBelegt(seite, heroIdx, z)) out.push({ heroIdx, slotIdx: z, label: `${hero.name} — Slot ${z + 1}` });
@@ -89,10 +89,20 @@ function uebernehmbar(engine, ctx, inst) {
   return true;
 }
 
-/** Vergiftete Kreaturen, die Marianne jetzt übernehmen dürfte. */
+/** Vergiftete Kreaturen, die Marianne jetzt übernehmen dürfte und für die sie Platz hat. */
 function ziele(engine, ctx) {
   const pi = ctx.cardOwner;
-  return engine.cardInstances.filter(c => c.counters?.poisoned && engine.kontrolleurVon(c) !== pi && uebernehmbar(engine, ctx, c));
+  return engine.cardInstances.filter(c => c.counters?.poisoned && engine.kontrolleurVon(c) !== pi && uebernehmbar(engine, ctx, c) && freieZonen(engine, ctx, c).length > 0);
+}
+
+/** Wie viele der `moegliche` passen höchstens unter Marianne? Je Kreatur eine leere Zone; mit Alice-Teilung belegen gleichnamige zusammen nur eine (oder gar keine, wenn schon eine dort liegt). */
+function platzFuer(engine, ctx, moegliche) {
+  const leer = freieZonen(engine, ctx).length;
+  if (!sharingActive(engine.gs, ctx.cardOwner)) return Math.min(leer, moegliche.length);
+  const geteilt = moegliche.filter(c => freieZonen(engine, ctx, c).some(z => z.shared));
+  const neu = {};
+  for (const c of moegliche) if (!geteilt.includes(c)) neu[c.name] = (neu[c.name] || 0) + 1;
+  return geteilt.length + Object.values(neu).sort((a, b) => b - a).slice(0, leer).reduce((s, n) => s + n, 0);
 }
 
 /** Kontrolliert ein Gegner (irgendein gegnerischer Sitz) eine Kreatur? Verdeckte Karten zählen nicht. */
@@ -154,7 +164,6 @@ module.exports = {
     const engine = ctx._engine;
     const marianne = marianneVon(ctx);
     if (!marianne?.name || marianne.hp <= 0) return false;
-    if (freieZonen(engine, ctx).length === 0) return false;
     return ziele(engine, ctx).length > 0;
   },
 
@@ -169,7 +178,7 @@ module.exports = {
     if (fremd && !engine.kontrollRechte(feld, ctx.cardHeroIdx).beschwoeren) return false;
 
     const moegliche = ziele(engine, ctx);
-    const limit = Math.min(MAX_ZIELE, freieZonen(engine, ctx).length);
+    const limit = Math.min(MAX_ZIELE, platzFuer(engine, ctx, moegliche));
     if (moegliche.length === 0 || limit === 0) return false;
 
     const gewaehlt = await engine.promptEffectTarget(pi, moegliche.map(i => engine.kreaturZiel(i)), {
@@ -190,8 +199,8 @@ module.exports = {
     for (const inst of insts) {
       // Neu prüfen: ein früherer Schritt (Reaktion, Tor) kann die Lage geändert haben.
       if (!uebernehmbar(engine, ctx, inst)) continue;
-      const zonen = freieZonen(engine, ctx, inst.name);
-      if (zonen.length === 0) break;
+      const zonen = freieZonen(engine, ctx, inst);
+      if (zonen.length === 0) continue;
       let gew;
       // Keine Wahl der Zone eines Helden (zentrale Regel in `engine.promptGeneric`): die linkeste freie gilt, also bei mehreren Kreaturen in Wahlreihenfolge von links nach rechts. Nur ein bestehender
       // Alice-Stack (`shared`) macht die Wahl nötig — dann stehen Stack und alle freien Zonen zur Auswahl.
@@ -199,7 +208,7 @@ module.exports = {
       else {
         const pick = await engine.promptGeneric(pi, {
           type: 'zonePick',
-          zones: fremd ? zonen.map(z => ({ ...z, owner: feld })) : zonen,
+          zones: zonen,
           title: CARD_NAME,
           description: `Choose a Support Zone under ${marianne.name} for "${inst.name}".`,
           cancellable: false,

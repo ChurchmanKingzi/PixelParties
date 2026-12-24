@@ -60,7 +60,7 @@ function allBoardCreatures(engine) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
     const owner = engine.physicalSide(inst);   // IDs = Brettseite (Styx 28.9.)
     out.push({
       id: `equip-${owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',

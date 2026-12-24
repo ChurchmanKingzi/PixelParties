@@ -235,15 +235,10 @@ module.exports = {
       // ── Self-damage equal to the revived Creature's max HP ───────
       const maxHp = inst.counters?.maxHp ?? cd.hp ?? 0;
       if (maxHp > 0) {
-        // Pre-resolution hook (Doq's guess, future "when this Hero
-        // attacks" effects) fires BEFORE the damage. The damage is
-        // self-inflicted on the user's own hero — pass that as the
-        // target so listeners can see what's about to be hit.
-        const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: hs };   // Als Befund 29.9.: Brettseite des Angreifers
-        const selfTarget = { type: 'hero', owner: hs, heroIdx, cardName: userHero.name };   // Als Befund 29.9.: Brettseite des Nutzers
-        const finalDmg = await engine._fireAttackDeclare(attackSource, selfTarget, maxHp);
-        // Selbstkosten des Nutzers: kein 'Ziel' unter mehreren — Submerged/Stealth & Co. schuetzen nicht (Als Ruling 9.10.).
-        await engine.actionDealDamage(attackSource, userHero, finalDmg, 'attack', { festesZiel: true });
+        // Selbstkosten des Nutzers, kein Treffer: zählt nicht als „hits exactly 1 target with an Attack" (Spielgestalter 24.12.2026) — kein Bonus (Glass Sword bleibt liegen), kein Treffer-Auslöser.
+        // Darum Rückstoß ohne Angriffsansage, wie bei Phoenix Bombardment/Victory Phoenix Cannon; Submerged/Stealth & Co. schützen davor nicht (Als Ruling 9.10.).
+        const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: hs };   // Als Befund 29.9.: Brettseite des Nutzers
+        await engine.actionDealDamage(quelle, userHero, maxHp, 'recoil', { festesZiel: true });
       }
 
       engine.log('forceful_revival', {

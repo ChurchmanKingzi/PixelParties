@@ -56,7 +56,7 @@ module.exports = {
 
       // Check if any entries target this player's creatures with negatable damage
       const myEntries = entries.filter(e =>
-        !e.cancelled && (e.inst.controller ?? e.inst.owner) === pi
+        !e.cancelled && e.amount > 0 && (e.inst.controller ?? e.inst.owner) === pi   // „would take damage": 0 ist keiner
       );
       if (myEntries.length === 0) return;
 
@@ -116,9 +116,7 @@ module.exports = {
       await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
 
       // Untrack hand instance
-      const handInst = (q && q.ausVorrat) ? null : engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'hand' && c.name === 'Divine Gift of the Guardian'
-      );
+      const handInst = (q && q.ausVorrat) ? null : engine.entnommeneHandinstanz(pi, 'Divine Gift of the Guardian');
       if (handInst) engine._untrackCard(handInst.id);
 
       // Reveal card to opponent

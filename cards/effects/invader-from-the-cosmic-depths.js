@@ -341,7 +341,7 @@ module.exports = {
       if (cInst.zone !== 'support') continue;
       if (cInst.faceDown) continue;
       const cd = engine.getEffectiveCardData(cInst) || cardDB[cInst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!cd || !engine.isChoosableAsCreature(cInst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
       targets.push({
         id: `equip-${cInst.owner}-${cInst.heroIdx}-${cInst.zoneSlot}`, type: 'equip',
         owner: cInst.owner, heroIdx: cInst.heroIdx, slotIdx: cInst.zoneSlot,

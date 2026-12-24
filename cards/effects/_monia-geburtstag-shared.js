@@ -79,7 +79,7 @@ function angebot(engine, inst, quelleOwner) {
   const frei = m ? ladungen(engine, pi) : 0;
   if (frei <= 0) return null;
   if (engine.isTokenCard?.(inst) || !(gs.players[pi]?.mainDeck || []).includes(inst.name)) return null;        // ohne Kopie im Deck keine Zahlung
-  if (engine.pileOutAllowed && !engine.pileOutAllowed(pi, 'deck', { source: NAME })) return null;
+  if (engine.pileOutAllowed && !engine.pileOutAllowed(pi, 'deck', { source: NAME, sourceOwner: pi })) return null;
   return { m, frei };
 }
 const kannRetten = (engine, inst) => !geschuetzt(engine, inst) && !!angebot(engine, inst);
@@ -111,7 +111,7 @@ async function fragen(engine, inst, quellName, { m, frei }) {
   if (!engine._confirmSaidYes(bestaetigt)) { eff.abgelehnt.push(inst.id); return false; }
 
   // Zahlung: die Kopie vom Deck in die Ablage (kein Abwurf; gemeldet wird sie wie jede Karte, die vom Deck in die Ablage geht: `meldeDeckInAblage`).
-  const genommen = await engine.takeFromPile(pi, 'deck', name, { source: NAME });
+  const genommen = await engine.takeFromPile(pi, 'deck', name, { source: NAME, sourceOwner: pi });
   if (!genommen) { eff.abgelehnt.push(inst.id); return false; }
   engine.legeInStapel(pi, 'discard', genommen.name || name, { flug: { von: 'deck' }, quelle: NAME });
   const schluessel = `${m.seite}:${m.heroIdx}`;

@@ -69,6 +69,15 @@ function uebernahmeZonen(engine, pi, inst, { nurHelden = false } = {}) {
   return [...zonen.filter(z => z.shared), ...zonen.filter(z => !z.shared)];
 }
 
+/**
+ * Wie `uebernahmeZonen`, aber nur die Zonen EINES Heroes (Brettseite `seite`): „place it into one of the user's / this Hero's free Support Zones" (Betrayal, Capture, Animal Training, Marianne, Molinda).
+ */
+function uebernahmeZonenAmHeld(engine, pi, inst, seite, heroIdx) {
+  if (engine.uebernahmeUnzulaessig(inst, pi, seite, heroIdx) || engine.mehrzonenPlatzFehlt(inst, pi, seite, heroIdx)) return [];
+  return engine.beschwoerZonenFuer(pi, inst.name, { seite, heroIdx, namedHeroesOnly: true })
+    .map(z => ({ owner: seite, heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
+}
+
 /** Antwort eines `zonePick` → Zone aus der Liste (Brettseite `owner`, fehlt sie, die eigene); null = keine davon. */
 function gewaehlteZone(zonen, pick, pi) {
   return (pick && zonen.find(z => (z.owner ?? pi) === (pick.owner ?? pi) && z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx)) || null;
@@ -79,4 +88,4 @@ function uebernahmeAblegen(engine, pi, inst, zone, opts = {}) {
   return engine.actionTransferCreature(inst, zone.owner, zone.heroIdx, zone.slotIdx, { ...opts, ...(zone.owner !== pi ? { controller: pi } : {}) });
 }
 
-module.exports = { ZONEN_CONFIG, zonenZiele, kontrollierteZonenZiele, zonenWahl, freieZonenZiele, uebernahmeZonen, gewaehlteZone, uebernahmeAblegen };
+module.exports = { ZONEN_CONFIG, zonenZiele, kontrollierteZonenZiele, zonenWahl, freieZonenZiele, uebernahmeZonen, uebernahmeZonenAmHeld, gewaehlteZone, uebernahmeAblegen };

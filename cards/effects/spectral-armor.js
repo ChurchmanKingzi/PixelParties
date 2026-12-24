@@ -72,7 +72,7 @@ module.exports = {
     // would take ANY DAMAGE". The post-target hub also fires for pure
     // non-damage targeting (Disruption Ray, Icy Slime, …); bail there
     // so it never chains to a Spell/effect that deals no damage.
-    if (opts && opts.dealsDamage === false) return false;
+    if (opts && (opts.dealsDamage === false || opts.nullSchaden)) return false;
     // v1378: je HELD und QUELLE, nicht mehr je Spieler (s. `_dedupKey`).
     // Kontrolle statt Seite (Styx 28.9.): Merker am PHYSISCHEN Helden
     // (t.owner), wie ihn der Pre-Damage-Rueckfall bildet.

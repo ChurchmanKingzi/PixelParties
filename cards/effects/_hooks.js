@@ -58,6 +58,7 @@ const HOOKS = {
   // for her draw trigger; Letter of Misinformations reads it for its
   // self-trigger when it's the card being transferred.
   ON_CARD_TRANSFERRED_TO_OPP_HAND: 'onCardTransferredToOppHand',
+  ON_CARDS_TRANSFERRED_TO_OPP_HAND: 'onCardsTransferredToOppHand',   // EIN Verschenken (eine oder mehrere Karten, `engine.alsEineGabe`): { fromPi, toPi, cardNames, anzahl } — nach den Einzelhooks
   BEFORE_PLAY:      'beforePlay',
   ON_PLAY:          'onPlay',
   ON_DISCARD:       'onDiscard',

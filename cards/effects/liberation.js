@@ -66,7 +66,7 @@ function zurueckholbare(engine, pi) {
     // Kardinalbestien & Co. lassen sich von nichts anfassen — sie
     // wuerden in `actionTransferCreature` ohnehin abprallen, sollen
     // die Option aber auch nicht kuenstlich am Leben halten.
-    if (engine.isOmniImmune(inst, pi)) continue;   // W17b: Golden Wings quellenbewusst
+    if (engine.isOmniImmune(inst, { name: CARD_NAME, owner: pi }, { sourceOwner: pi })) continue;   // W17b: Golden Wings quellenbewusst; mit Name: „unaffected by all Spells" zählt schon vor dem Guss
     out.push(inst);
   }
   return out;

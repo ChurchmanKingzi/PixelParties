@@ -53,7 +53,7 @@ function eigeneZiele(engine, pi, targets) {
       const inst = t.cardInstance || t._cardInstance || engine.kreaturImPlatz?.(t.owner, t.heroIdx, t.slotIdx)?.inst || null;
       if (!inst || inst.zone !== 'support') continue;
       const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
       if (engine.kontrolleurVon(inst) !== pi) continue;
       const seite = engine.physicalSide(inst);
       const id = `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`;

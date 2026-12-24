@@ -184,6 +184,10 @@ module.exports = {
       // sperren), hat der Gegner nichts GEFUNDEN: keine Zieh-Frage, die Aktion wird wie bei „nicht gefunden“ verbraucht.
       let gefunden = idx >= 0;
 
+      // Ambush the Scout (Spielgestalter 24.12.2026): „add it to their hand" legt dem Gegner eine Karte auf die Hand und greift damit in sie ein (Kategorie `insert`). Negiert: nichts gesucht,
+      // keine Zieh-Frage, die Aktion ist verbraucht (wie „nicht gefunden").
+      if (gefunden && await engine.checkHandInteractionReaction(oi, 'insert', { byPi: pi, count: 1, sourceName: CARD_NAME })) gefunden = false;
+
       if (gefunden) {
         const name = ops.mainDeck[idx];
         engine._broadcastEvent('card_reveal', { cardName: name });

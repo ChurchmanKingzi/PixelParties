@@ -246,7 +246,7 @@ module.exports = {
           if (!ausVorrat) {
             const wegIdx = ps.hand.indexOf(chosenName);
             if (wegIdx >= 0) engine.takeFromPileSync(ps, 'hand', wegIdx);
-            const wegInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === chosenName);
+            const wegInst = engine.entnommeneHandinstanz(pi, chosenName);
             if (wegInst) engine._untrackCard(wegInst.id);
           }
           engine.sync();
@@ -267,9 +267,7 @@ module.exports = {
         // flight animation below targets the correct source slot.
         const realIdx = ausVorrat ? -1 : ps.hand.indexOf(chosenName);
         if (realIdx >= 0) engine.takeFromPileSync(ps, 'hand', realIdx);
-        const handInst = ausVorrat ? null : engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'hand' && c.name === chosenName,
-        );
+        const handInst = ausVorrat ? null : engine.entnommeneHandinstanz(pi, chosenName);
         if (handInst) engine._untrackCard(handInst.id);
 
         // Visual: card flies from the hand slot to the destination

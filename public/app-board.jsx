@@ -62447,6 +62447,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               const oppHasTreacherous = revealEntry?.name === 'Treacherous Crystal';
               const isTreacherousClickable = oppHasTreacherous
                 && gameState.activePlayer === myIdx
+                && !gameState.borisBlocked?.active   // Boris: „cannot activate effects that would take control of any targets you control"
                 && !isEffectLocked
                 && (() => {
                   // Build the same eligibility check the server uses:

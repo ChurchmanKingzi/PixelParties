@@ -81,7 +81,7 @@ module.exports = {
           if (inst.owner !== pIdx || inst.zone !== 'support') continue;
           if (inst.faceDown) continue;
           const instCd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-          if (!instCd || !hasCardType(instCd, 'Creature')) continue;
+          if (!instCd || !engine.isChoosableAsCreature(inst, instCd)) continue;   // Puppets: „can still be chosen like" eine Creature
           targets.push({
             id: `equip-${pIdx}-${inst.heroIdx}-${inst.zoneSlot}`,
             type: 'equip', owner: pIdx, heroIdx: inst.heroIdx,

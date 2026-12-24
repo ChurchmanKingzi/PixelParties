@@ -45,6 +45,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, hasNumericCreatureLevel, kreaturZonenZahl } = require('./_hooks');
+const { uebernahmeZonenAmHeld } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Capture';
 const SCHOOL = 'Fighting';
@@ -59,13 +60,12 @@ function maxLevelFuer(engine, hs, heroIdx) {
 
 /**
  * Freie Support Zones DES Helden: [{ heroIdx, slotIdx, label }].
- * ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit `engine`/`pi`/`name` zaehlt
- * auch die Zone einer GLEICHNAMIGEN Creature des Nutzers (Alice-Teilung des Kontrolleurs `pi`) — die uebernommene Kreatur teilt sich die Zone; geteilte zuerst.
+ * ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit `engine`/`pi`/`inst` zaehlt
+ * auch die Zone einer GLEICHNAMIGEN Creature des Nutzers (Alice-Teilung des Kontrolleurs `pi`) — die uebernommene Kreatur teilt sich die Zone; geteilte zuerst. Gigantisaur-Riegel und Mehrzonen-Kreaturen prueft `uebernahmeZonenAmHeld`.
  */
-function freieZonen(gs, hs, heroIdx, engine = null, pi = null, name = null) {
-  if (engine && name) {
-    return engine.beschwoerZonenFuer(pi, name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true })
-      .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
+function freieZonen(gs, hs, heroIdx, engine = null, pi = null, inst = null) {
+  if (engine && inst) {
+    return uebernahmeZonenAmHeld(engine, pi, inst, hs, heroIdx);
   }
   const hero = gs.players[hs]?.heroes?.[heroIdx];
   const out = [];
@@ -98,10 +98,11 @@ function istZiel(engine, pi, inst, maxLv, mitSchutz, ziel = null) {
   if (engine.effectiveCardLevel(cd, ktrl, { heroIdx: inst.heroIdx, inst }) > maxLv) return false;
   // Kontrolle nicht wechselbar: Cardinal Beasts, „Control of this Creature cannot change", control_immune
   if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst) || engine.isCreatureImmune(inst, 'control_immune')) return false;
-  // Mehrzonen-Kreatur (Land Sharks, Turtle): braucht am Nutzer-Helden `ziel` (Seite `hs`, `heroIdx`) genug freie Zonen für ALLE ihre Zonen — sonst nicht wählbar.
-  if (ziel && engine.mehrzonenPlatzFehlt(inst, pi, ziel.hs, ziel.heroIdx)) return false;
+  if (engine.uebernahmeUnzulaessig(inst, pi) === 'only_control_1') return false;   // „You can only control 1 …" (Cykyran War Counselor)
+  // Am Nutzer-Helden `ziel` (Seite `hs`, `heroIdx`) muss Platz für DIESE Kreatur sein (alle Zonen einer Mehrzonen-Kreatur, „1 Gigantisaur je Hero") — sonst nicht wählbar.
+  if (ziel && uebernahmeZonenAmHeld(engine, pi, inst, ziel.hs, ziel.heroIdx).length === 0) return false;
   if (mitSchutz) {
-    if (inst.counters?.untargetable_all || engine.isCreatureImmune(inst, 'targeting_immune')) return false;
+    if (engine.kreaturWahlGesperrt(inst, pi) || engine.isCreatureImmune(inst, 'targeting_immune')) return false;
     if (typeof engine._isSideNondamageShielded === 'function' && engine._isSideNondamageShielded(ktrl)) return false;
   }
   return true;
@@ -120,9 +121,7 @@ function heldTauglich(engine, pi, heroIdx) {
   const mitSchutz = !heldHatAuge(engine, hs, heroIdx);
   const zs = ziele(engine, pi, maxLevelFuer(engine, hs, heroIdx), mitSchutz, { hs, heroIdx });
   if (zs.length === 0) return false;
-  if (freieZonen(gs, hs, heroIdx).length > 0) return true;
-  // W63a: keine freie Zone — mit Alice-Teilung reicht die Zone einer GLEICHNAMIGEN Creature fuer ein Ziel
-  return zs.some(t => freieZonen(gs, hs, heroIdx, engine, pi, t.name).length > 0);
+  return zs.some(t => freieZonen(gs, hs, heroIdx, engine, pi, t).length > 0);   // je Ziel: freie Zone oder (Alice) die einer gleichnamigen Creature
 }
 
 module.exports = {
@@ -197,7 +196,7 @@ module.exports = {
       if (!inst || !istZiel(engine, pi, inst, maxLv, false, { hs, heroIdx })) { gs._spellCancelled = true; return; }
 
       // ── Platz: eine freie Zone DES NUTZERS ──
-      const frei = freieZonen(gs, hs, heroIdx, engine, pi, inst.name);   // W63a: + Zone einer gleichnamigen Creature (Alice), geteilte zuerst
+      const frei = freieZonen(gs, hs, heroIdx, engine, pi, inst);   // W63a: + Zone einer gleichnamigen Creature (Alice), geteilte zuerst
       if (frei.length === 0) { gs._spellCancelled = true; return; }
       let zone = frei[0];
       if (frei.length > 1) {

@@ -58,19 +58,16 @@ function _isFromMolinda(source, ctx) {
  * `[]` if she's KO'd or her column has no empty slots —
  * matches dark-gear.js' getFreeZones, scoped to one hero.
  */
-function _molindaFreeZones(engine, ctx, name = null) {
+function _molindaFreeZones(engine, ctx, inst = null) {
   // Styx 28.9.: Zonen auf Molindas Brettseite.
   const ps = engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner];
   if (!ps) return [];
   const heroIdx = ctx.cardHeroIdx;
   const hero = ctx.attachedHero ?? ps.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
-  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit `name` zaehlt auch die Zone
-  // einer GLEICHNAMIGEN Creature (Alice-Teilung des Kontrolleurs) — `engine.beschwoerZonenFuer`, geteilte Zonen vorn.
-  if (name) {
-    return engine.beschwoerZonenFuer(ctx.cardOwner, name, { seite: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx, namedHeroesOnly: true })
-      .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
-  }
+  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit `inst` zaehlt auch die Zone
+  // einer GLEICHNAMIGEN Creature (Alice-Teilung des Kontrolleurs); Gigantisaur-Riegel und Mehrzonen-Creatures wie bei jeder Uebernahme.
+  if (inst) return uebernahmeZonenAmHeld(engine, ctx.cardOwner, inst, ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx);
   const slots = ps.supportZones?.[heroIdx] || [];
   const zones = [];
   for (let si = 0; si < slots.length; si++) {
@@ -86,6 +83,7 @@ function _molindaFreeZones(engine, ctx, name = null) {
   return zones;
 }
 
+const { uebernahmeZonenAmHeld } = require('./_zonen-ziele-shared');
 const { BOW_NAME, LOVE_SHOT, LOVE_SHOTS_NEEDED, hasEquipped, loveShotsCast, checkMolindaAscension } = require('./_molinda-shared');
 
 /** Schon in DIESER Auflösung gefragte Creatures (Schadensstapel zuerst, der Rest nach der Auflösung). */
@@ -146,8 +144,8 @@ async function uebernehmen(ctx, hits) {
     if (engine._guardianSchutzFuer(inst)) continue;   // W25b (N2-05): Spieler-Marke massgeblich
     if (inst.counters?._stealImmortal) continue;
 
-    const freeZones = _molindaFreeZones(engine, ctx, inst.name);   // W63a: + Zone einer gleichnamigen Creature (Alice), geteilte zuerst
-    if (freeZones.length === 0) break; // No room — bail on remaining hits.
+    const freeZones = _molindaFreeZones(engine, ctx, inst);   // W63a: + Zone einer gleichnamigen Creature (Alice), geteilte zuerst
+    if (freeZones.length === 0) continue; // kein Platz fuer DIESE Creature (Mehrzonen, Gigantisaur) — die naechste kann passen
 
     const confirmed = await ctx.promptConfirmEffect({
       title: CARD_NAME,
@@ -161,7 +159,7 @@ async function uebernehmen(ctx, hits) {
     } else {
       const picked = await engine.promptGeneric(ctx.cardOwner, {
         type: 'zonePick',
-        zones: fremd ? freeZones.map(z => ({ ...z, owner: feld })) : freeZones,
+        zones: freeZones,
         title: CARD_NAME,
         description: `Choose a Support Zone under ${hero.name} for "${inst.name}".`,
         cancellable: false,
