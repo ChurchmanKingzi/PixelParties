@@ -5125,7 +5125,7 @@ const ZONE_ANIM_SFX = {
   healing_hearts:          null,
   slimy_heal_goo:          null,
   heart_burst:             null,
-  steam_puff:              null,
+  steam_puff:              { name: 'elem_wind', opts: { rate: 1.6, volume: 0.45, category: null, dedupe: 300 } },
   // ★★ v1188 „Tempeluna, the Convergence Fairy": ZISCHENDER DAMPF.
   // Einen eigenen Dampf-Klang gibt es im 52er-Katalog nicht. Flamme
   // trifft Wasser, also zwei Schichten: `elem_water` deutlich HOEHER

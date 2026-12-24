@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN c104977bb1f02764 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 7f3e0e197a3113a0 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -636,7 +636,6 @@ select optgroup {
   left: calc(var(--zfx-w) * -0.5); top: calc(var(--zfx-h) * -0.5);
   width: var(--zfx-w); height: var(--zfx-h);
   border: 2px solid currentColor;
-  border-radius: 4px;
   box-shadow: currentcolor 0px 0px 0px 2px, color-mix(in srgb, currentcolor 70%, rgb(0, 0, 0) 30%) 0px 0px 0px 2px inset;
   opacity: 0;
   animation: zoneLandRing 680ms cubic-bezier(.2,.7,.3,1) forwards;
@@ -815,7 +814,6 @@ select optgroup {
   top: calc(var(--zfx-h) * -0.5);
   width: var(--zfx-w); height: var(--zfx-h);
   overflow: hidden;
-  border-radius: 4px;
   mix-blend-mode: normal;
 }
 .zone-summon-shine > b {
@@ -3138,7 +3136,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   height: var(--hand-card-h);
   flex-shrink: 0;
   border: 2px dashed var(--accent);
-  border-radius: 4px;
   background: rgba(102,182,255,.06); background-color: rgb(18, 16, 31);
 }
 /* Card draw animation — floating card slides diagonally from deck to hand */
@@ -3275,7 +3272,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .deck-hand-highlight {
   position: relative;
   z-index: 3;
-  border-radius: 6px;
   outline: 3px solid #ffe23d;
   outline-offset: 1px;
   box-shadow: rgb(250, 213, 74) 0px 0px 0px 3px, rgb(250, 213, 74) 0px 0px 0px 10px, rgb(90, 60, 20) 0px 0px 0px 12px;
@@ -4381,7 +4377,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -5px;
-  border-radius: 8px;
   border: 2px dashed rgba(250,213,74,.9);
   animation: crossSideRing 1.6s linear infinite;
   pointer-events: none;
@@ -5523,7 +5518,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -4px;
-  border-radius: 6px;
   border: 3px solid rgba(255,255,255,.8);
   animation: abilityActivateRing 0.6s ease-out 2;
   pointer-events: none;
@@ -5623,7 +5617,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -4px;
-  border-radius: 6px;
   border: 3px solid rgba(255,255,255,.95);
   animation: abilityBlockRing 0.6s ease-out 2;
   pointer-events: none;
@@ -7164,7 +7157,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 8px;
   overflow: hidden;
   box-shadow: rgb(0, 0, 0) 0px 16px 0px 0px;
 }
@@ -7235,7 +7227,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 }
 .bday-present-reveal-card.tk-casting .bday-present-reveal-inner {
   box-shadow: rgb(119, 200, 238) 0px 0px 0px 6px, rgb(34, 57, 98) 0px 0px 0px 8px;
-  border-radius: 8px;
 }
 @keyframes tk-zi-cast {
   0%   { transform: scale(1);    opacity: 1;   filter: brightness(1); }
@@ -7313,7 +7304,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 6px;
   overflow: hidden;
   box-shadow: rgb(0, 0, 0) 0px 8px 0px 0px;
 }
@@ -8236,7 +8226,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 /* Ice negation overlay (Tool Freezer) */
 /* Diebstahl-Negation (Key, the Cursed Thief, v691) */
 .chain-thief-overlay {
-  position: absolute; inset: 0; border-radius: 4px; overflow: hidden;
+  position: absolute; inset: 0; overflow: hidden;
   pointer-events: none; z-index: 5;
   animation: chainIceAppear .4s ease-out forwards;
 }
@@ -8245,7 +8235,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   background: linear-gradient(180deg, rgba(88,35,140,.55) 0%, rgba(64,26,102,.45) 55%, rgba(88,35,140,.55) 100%); background-image: url("data:image/png;base64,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"); background-position-x: center; background-position-y: center; background-size: 100% 100%; background-repeat: no-repeat; image-rendering: pixelated;
 }
 .chain-thief-overlay::after {
-  content: ''; position: absolute; inset: 0; border-radius: 4px;
+  content: ''; position: absolute; inset: 0;
   border: 2px solid rgba(209,161,72,.9);
   box-shadow: rgb(114, 84, 29) 0px 0px 0px 2px, rgb(90, 60, 20) 0px 0px 0px 4px inset;
 }
@@ -8278,7 +8268,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .chain-ice-overlay {
   position: absolute;
   inset: 0;
-  border-radius: 4px;
   overflow: hidden;
   pointer-events: none;
   z-index: 5;
@@ -8295,7 +8284,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   position: absolute;
   inset: 0;
   border: 2px solid rgba(180,223,248,.9);
-  border-radius: 4px;
   box-shadow: rgb(64, 95, 140) 0px 0px 0px 2px, rgb(64, 95, 140) 0px 0px 0px 4px inset;
 }
 .chain-ice-crystal {
@@ -12176,7 +12164,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .ascension-drop-glow {
   position: absolute;
   inset: -4px;
-  border-radius: 8px;
   border: 2px solid rgba(160,64,255,.9);
   box-shadow: rgb(144, 58, 230) 0px 0px 0px 4px, rgb(26, 10, 58) 0px 0px 0px 4px inset;
   z-index: 6;
@@ -12877,7 +12864,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   padding: calc(4px * var(--board-scale)) calc(14px * var(--board-scale));
   background: rgba(0,0,0,.5);
   border: 1px solid var(--bg4);
-  border-radius: 6px;
   z-index: 100;
   pointer-events: none;
 }
@@ -14129,7 +14115,6 @@ html:not([data-phase-bereit]) .phase-plate-a, html:not([data-phase-bereit]) .pha
 /* ===== CARD PING FLASH ===== */
 .ping-flash {
   border: 2px solid;
-  border-radius: 4px;
   animation: ping-flash-anim 1.2s ease-out forwards;
 }
 @keyframes ping-flash-anim {
@@ -19769,7 +19754,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .pile-card-activatable {
   outline: 2px solid var(--accent, #66b6ff);
   outline-offset: -2px;
-  border-radius: 6px;
   animation: pileUsablePulse 1.4s ease-in-out infinite;
 }
 @keyframes pileUsablePulse {
@@ -20156,7 +20140,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .card-slot.db-hero-slot-blocked {
   background: radial-gradient(ellipse at center, rgba(58,0,0,.55) 0%, rgba(8,6,12,.7) 80%);
   border: 2px dashed rgba(233,47,56,.55);
-  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20251,7 +20234,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .board-area-stack-card.area-stack-activatable .board-card {
   outline: calc(2px * var(--board-scale)) solid rgba(117,240,145,0.85);
   outline-offset: calc(-2px * var(--board-scale));
-  border-radius: calc(4px * var(--board-scale));
 }
 .board-area-stack .zone-charge-badge { z-index: 6; }
 
@@ -20418,7 +20400,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   font-size: 11px;
   line-height: 1;
   padding: 2px 4px;
-  border-radius: 4px;
   background: rgba(23,11,40,.85);
   border: 1px solid rgba(123,190,234,.7);
   color: #b3d8f9;

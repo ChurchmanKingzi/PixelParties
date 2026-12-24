@@ -636,7 +636,6 @@ select optgroup {
   left: calc(var(--zfx-w) * -0.5); top: calc(var(--zfx-h) * -0.5);
   width: var(--zfx-w); height: var(--zfx-h);
   border: 2px solid currentColor;
-  border-radius: 4px;
   box-shadow: 0 0 12px currentColor, inset 0 0 10px currentColor;
   opacity: 0;
   animation: zoneLandRing 680ms cubic-bezier(.2,.7,.3,1) forwards;
@@ -815,7 +814,6 @@ select optgroup {
   top: calc(var(--zfx-h) * -0.5);
   width: var(--zfx-w); height: var(--zfx-h);
   overflow: hidden;
-  border-radius: 4px;
   mix-blend-mode: screen;
 }
 .zone-summon-shine > b {
@@ -3146,7 +3144,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   height: var(--hand-card-h);
   flex-shrink: 0;
   border: 2px dashed var(--accent);
-  border-radius: 4px;
   background: rgba(102,182,255,.06);
 }
 /* Card draw animation — floating card slides diagonally from deck to hand */
@@ -3283,7 +3280,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .deck-hand-highlight {
   position: relative;
   z-index: 3;
-  border-radius: 6px;
   outline: 3px solid #ffe23d;
   outline-offset: 1px;
   box-shadow: 0 0 0 3px #fad54a, 0 0 18px 6px rgba(250,213,74,.8), 0 0 36px 12px rgba(255,198,28,.4);
@@ -4392,7 +4388,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -5px;
-  border-radius: 8px;
   border: 2px dashed rgba(250,213,74,.9);
   animation: crossSideRing 1.6s linear infinite;
   pointer-events: none;
@@ -5536,7 +5531,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -4px;
-  border-radius: 6px;
   border: 3px solid rgba(255,255,255,.8);
   animation: abilityActivateRing 0.6s ease-out 2;
   pointer-events: none;
@@ -5637,7 +5631,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -4px;
-  border-radius: 6px;
   border: 3px solid rgba(255,255,255,.95);
   animation: abilityBlockRing 0.6s ease-out 2;
   pointer-events: none;
@@ -7184,7 +7177,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 16px 44px rgba(0,0,0,.75);
 }
@@ -7255,7 +7247,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 }
 .bday-present-reveal-card.tk-casting .bday-present-reveal-inner {
   box-shadow: 0 0 26px rgba(119,200,238,.75), 0 0 60px rgba(109,155,248,.5);
-  border-radius: 8px;
 }
 @keyframes tk-zi-cast {
   0%   { transform: scale(1);    opacity: 1;   filter: brightness(1); }
@@ -7333,7 +7324,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0,0,0,.6);
 }
@@ -8256,7 +8246,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 /* Ice negation overlay (Tool Freezer) */
 /* Diebstahl-Negation (Key, the Cursed Thief, v691) */
 .chain-thief-overlay {
-  position: absolute; inset: 0; border-radius: 4px; overflow: hidden;
+  position: absolute; inset: 0; overflow: hidden;
   pointer-events: none; z-index: 5;
   animation: chainIceAppear .4s ease-out forwards;
 }
@@ -8265,7 +8255,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   background: linear-gradient(180deg, rgba(88,35,140,.55) 0%, rgba(64,26,102,.45) 55%, rgba(88,35,140,.55) 100%);
 }
 .chain-thief-overlay::after {
-  content: ''; position: absolute; inset: 0; border-radius: 4px;
+  content: ''; position: absolute; inset: 0;
   border: 2px solid rgba(209,161,72,.9);
   box-shadow: inset 0 0 16px rgba(209,161,72,.45), 0 0 12px rgba(209,161,72,.4);
 }
@@ -8298,7 +8288,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .chain-ice-overlay {
   position: absolute;
   inset: 0;
-  border-radius: 4px;
   overflow: hidden;
   pointer-events: none;
   z-index: 5;
@@ -8315,7 +8304,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   position: absolute;
   inset: 0;
   border: 2px solid rgba(180,223,248,.9);
-  border-radius: 4px;
   box-shadow: inset 0 0 16px rgba(102,182,255,.6), 0 0 12px rgba(104,198,253,.4);
 }
 .chain-ice-crystal {
@@ -12310,7 +12298,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .ascension-drop-glow {
   position: absolute;
   inset: -4px;
-  border-radius: 8px;
   border: 2px solid rgba(160,64,255,.9);
   box-shadow: 0 0 20px rgba(160,64,255,.7), inset 0 0 15px rgba(160,64,255,.3);
   z-index: 6;
@@ -13011,7 +12998,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   padding: calc(4px * var(--board-scale)) calc(14px * var(--board-scale));
   background: rgba(0,0,0,.5);
   border: 1px solid var(--bg4);
-  border-radius: 6px;
   z-index: 100;
   pointer-events: none;
 }
@@ -14272,7 +14258,6 @@ html:not([data-phase-bereit]) .phase-plate-a, html:not([data-phase-bereit]) .pha
 /* ===== CARD PING FLASH ===== */
 .ping-flash {
   border: 2px solid;
-  border-radius: 4px;
   animation: ping-flash-anim 1.2s ease-out forwards;
 }
 @keyframes ping-flash-anim {
@@ -19916,7 +19901,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .pile-card-activatable {
   outline: 2px solid var(--accent, #66b6ff);
   outline-offset: -2px;
-  border-radius: 6px;
   animation: pileUsablePulse 1.4s ease-in-out infinite;
 }
 @keyframes pileUsablePulse {
@@ -20303,7 +20287,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .card-slot.db-hero-slot-blocked {
   background: radial-gradient(ellipse at center, rgba(58,0,0,.55) 0%, rgba(8,6,12,.7) 80%);
   border: 2px dashed rgba(233,47,56,.55);
-  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20398,7 +20381,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .board-area-stack-card.area-stack-activatable .board-card {
   outline: calc(2px * var(--board-scale)) solid rgba(117,240,145,0.85);
   outline-offset: calc(-2px * var(--board-scale));
-  border-radius: calc(4px * var(--board-scale));
 }
 .board-area-stack .zone-charge-badge { z-index: 6; }
 
@@ -20565,7 +20547,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   font-size: 11px;
   line-height: 1;
   padding: 2px 4px;
-  border-radius: 4px;
   background: rgba(23,11,40,.85);
   border: 1px solid rgba(123,190,234,.7);
   color: #b3d8f9;

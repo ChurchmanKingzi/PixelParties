@@ -56295,6 +56295,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // targets through `setCreatureHealNumbers`. Either path renders
     // the entry as plain "0" via the components' amount-aware label.
     const onHealZero = ({ owner, heroIdx, zoneSlot }) => {
+      if (window.playSFX) window.playSFX('heal', { rate: 0.85, volume: 0.4, dedupe: 250 });   // „+0“: gedämpft, sonst wäre die Heil-Animation bei vollen HP stumm
       const ownerLabel = ownerLbl(owner, myIdx);
       const id = Date.now() + Math.random();
       const entry = { id, amount: 0, ownerLabel, heroIdx, zoneSlot };
