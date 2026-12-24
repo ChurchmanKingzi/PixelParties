@@ -12,7 +12,7 @@
 //   • Angenommen: die Karte ist für den GANZEN Effekt unbetroffen; abgelehnt: für diesen Effekt keine zweite Frage zur selben Karte.
 //   • Defending the Gate hat Vorrang (nimmt man das Tor an, kostet Monia keine Ladung).
 //   • Anzeige: `hero._moniaLadungen` (verbleibende Ladungen) → Plakette am Helden (app-fx-96.jsx, `schutz`).
-//   • Animation: der Dash — Monia rammt zur geschützten Karte (`play_ram_animation`, wie Cool Rescuer Monia).
+//   • Animation: bei jeder Annahme ihr Kartenbild links neben dem Feld (`showTriggeredEffect`), danach der Dash — Monia rammt zur geschützten Karte (`play_ram_animation`, wie Cool Rescuer Monia).
 //
 //  CPU: nimmt jedes Angebot an (die Zahlung — eine Kopie aus dem Deck — ist billig gegen den Verlust der Karte).
 // ═══════════════════════════════════════════
