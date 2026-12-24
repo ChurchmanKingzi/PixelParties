@@ -4,8 +4,9 @@
 //  Ereignisse (Server: cards/effects/_schutz-regie.js):
 //    play_schutz_dash      { id, art: 'schild'|'opfer', sourceOwner, sourceHeroIdx, ziele: [{ owner, heroIdx, zoneSlot }], flug, weiter }
 //    play_schutz_dash_vor  { sourceOwner, sourceHeroIdx }  Monias Karteneinblendung beginnt: ihre Figur steht ab jetzt (bis zum Dash) davor
+//    play_schild_treffer   { id }  der Angriff schlägt ein: er prallt an jeder Blase dieses Dashs sichtbar ab (Delle, Blitz, Wellen über die Haut, abspritzende Funken)
 //    play_schutz_dash_ende { id, rueck, tot }
-//  Ablauf: Hocke (2 Bilder) → Flug mit Nachbildern (`flug` ms ≈ 9 Bilder, je weiterem Ziel `weiter` ms; Tempo: _schutz-regie.js), WÄHREND die Animation des Angriffs läuft → Ankunft: um jedes gerettete Ziel wächst eine Blase
+//  Ablauf: Hocke (1 Bild) → Flug mit Nachbildern (`flug` ms ≈ 6 Bilder, je weiterem Ziel `weiter` ms; Tempo: _schutz-regie.js), WÄHREND die Animation des Angriffs läuft → Ankunft: um jedes gerettete Ziel wächst eine Blase
 //  (Dither-Füllung, deckend weißer Rand, wandernder Glanz) → beim Ende-Ereignis platzt sie, und die Figur fliegt in `rueck` ms langsamer im Bogen heim. 'opfer': keine Blase, die Figur steht VOR dem Ziel,
 //  zuckt beim Schaden (`ppFx140Treffer`) und trägt Schadenszahl und HP-Balken mit (`zone._ppFx140Ort`).
 //  Die Figur ist eine Kopie auf eigener Leinwand (eine Zelle je Sprite-Pixel), das Original ist solange verborgen: nur so liegt sie ÜBER der Karteneinblendung links (z 10050) und über allen Brettkarten.
@@ -41,14 +42,31 @@
   const lage = (el) => { const r = el.getBoundingClientRect(), fo = versatz(); return { x: r.left + fo.dx, y: r.top + fo.dy, w: r.width, h: r.height, cx: r.left + r.width / 2 + fo.dx, cy: r.top + r.height / 2 + fo.dy }; };
 
   // ── Schild-Blase ──────────────────────────────────────────
-  function blase(el) {
+  function blase(el, srcEl) {
     const S = typeof ppFxZelle === 'function' ? ppFxZelle(el) : 3, r = lage(el);
-    const rx = Math.max(11, Math.round(r.w * 0.66 / S)), ry = Math.max(14, Math.round(r.h * 0.72 / S)), M = 9;
-    const gw = 2 * (rx + M) + 1, gh = 2 * (ry + M) + 1, mx = rx + M, my = ry + M;
+    const rx = Math.max(11, Math.round(r.w * 0.66 / S)), ry = Math.max(14, Math.round(r.h * 0.72 / S)), M = 15;
+    const gw = 2 * (rx + M) + 1, gh = 2 * (ry + M) + 1, mx = rx + M, my = ry + M, my0 = my;
     const { c, g } = leinwand(schicht('pp-fx140-blase', 10105), Math.round(r.cx - gw * S / 2), Math.round(r.cy - r.h * 0.12 - gh * S / 2), gw, gh, S);
     const B = { auf: performance.now(), zu: 0, weg: false };
     const tropfen = Array.from({ length: 16 }, (_, i) => ({ w: i / 16 * Math.PI * 2 + (i % 3) * 0.13, v: 3 + (i * 7 % 5) }));
     const GROSS = [0.3, 0.68, 0.96, 1.1, 1.05, 0.98];
+    // Einschlag: der Angriff kommt von der anderen Brettseite, leicht schräg von der Seite, auf der Monia NICHT steht
+    const oben = r.cy > innerHeight / 2 + versatz().dy ? -1 : 1, seite = srcEl && lage(srcEl).cx > r.cx ? -1 : 1;
+    const PX = Math.round(mx + seite * rx * 0.42), PY = Math.round(my + oben * ry * 0.9), W0 = Math.atan2(PY - my, PX - mx);
+    const DELLE = [[1.1, 0.84, 2], [1.14, 0.8, 3], [1.06, 0.92, 2], [0.95, 1.06, 0], [0.97, 1.03, 0], [1.02, 0.98, 0]];
+    let funken = [];
+    B.prall = () => {
+      if (B.zu || B.weg) return;
+      B.hit = performance.now();
+      funken = Array.from({ length: 18 }, (_, i) => { const w = W0 + ((i + 0.5) / 18 - 0.5) * 2.7, v = 1.1 + (i * 5 % 7) * 0.27; return { x: PX, y: PY, vx: Math.cos(w) * v, vy: Math.sin(w) * v, l: 7 + (i * 3 % 6), s: i % 3 ? 1 : 2, f: [F.weiss, F.gelb, F.blau, F.creme][i % 4] }; });
+    };
+    /** Stern am Einschlagpunkt und abspritzende Funken (h = Bilder seit dem Einschlag). */
+    const stern = (h) => {
+      const lang = [4, 8, 10, 7, 0][Math.min(4, h)], innen = [0, 0, 3, 5, 0][Math.min(4, h)];
+      if (lang) for (let k = 0; k < 8; k++) for (let i = innen; i <= (k % 2 ? lang * 0.6 : lang); i++) { g.fillStyle = i < lang * 0.45 ? F.weiss : h < 2 ? F.gelb : F.orange; g.fillRect(PX + Math.round(Math.cos(k * Math.PI / 4) * i) - 1, PY + Math.round(Math.sin(k * Math.PI / 4) * i) - 1, i < lang * 0.5 ? 3 : 2, i < lang * 0.5 ? 3 : 2); }
+      for (const t of funken) { t.x += t.vx; t.y += t.vy; t.vy += 0.07; t.l--; if (t.l > 0) { g.fillStyle = t.f; g.fillRect(Math.round(t.x), Math.round(t.y), t.s, t.s); } }
+      funken = funken.filter(t => t.l > 0);
+    };
     B.tick = (jetzt) => {
       g.clearRect(0, 0, gw, gh);
       if (B.zu) {   // Platzen: Rand reißt in Bögen auf, Tropfen fliegen
@@ -60,14 +78,21 @@
         return;
       }
       const q = Math.floor((jetzt - B.auf) / BILD), f = q < GROSS.length ? GROSS[q] : 1;
-      const a = rx * f + 0.4, b = ry * f + 0.4, ai = a - 2, bi = b - 2, glanz = ((q - 5) % 34) / 20;   // Glanzstreifen: 20 Bilder Lauf, 14 Bilder Pause
+      const h = B.hit ? Math.floor((jetzt - B.hit) / BILD) : 99, delle = DELLE[h] || [1, 1, 0], my = my0 - oben * delle[2];   // Delle: gestaucht und vom Einschlag weggedrückt
+      const a = rx * f * delle[0] + 0.4, b = ry * f * delle[1] + 0.4, ai = a - 2, bi = b - 2, glanz = ((q - 5) % 34) / 20;   // Glanzstreifen: 20 Bilder Lauf, 14 Bilder Pause
       for (let y = Math.max(0, Math.floor(my - b)); y <= Math.min(gh - 1, my + b); y++) for (let x = Math.max(0, Math.floor(mx - a)); x <= Math.min(gw - 1, mx + a); x++) {
         const dx = x - mx, dy = y - my, d = dx * dx / (a * a) + dy * dy / (b * b);
         if (d > 1) continue;
         const innen = dx * dx / (ai * ai) + dy * dy / (bi * bi);
         let farbe = null;
         if (innen >= 1) farbe = F.weiss;                                                       // deckend weißer Rand (2 Zellen)
-        else {
+        else if (h < 11) {                                                                     // Einschlag: Aufblitzen, dann zwei Wellen vom Einschlagpunkt über die ganze Haut
+          const w = Math.hypot(x - PX, y - PY), R = 3 + h * 5;
+          if (Math.abs(w - R) < 1.6) farbe = F.weiss;
+          else if (h > 1 && Math.abs(w - R + 9) < 1.3) farbe = dicht(x, y, 0.75) ? F.eis : null;
+          else if (w < R && dicht(x, y, h < 2 ? 0.9 : h < 4 ? 0.55 : innen > 0.86 ? 0.5 : 0.25)) farbe = h < 3 ? F.weiss : F.blau;
+          else if (dicht(x, y, innen > 0.86 ? 0.5 : 0.2)) farbe = F.blau;
+        } else {
           const u = (dx / a + dy / b * 0.6 + 1.3) / 2.6;                                       // 0 links oben … 1 rechts unten
           if (q >= 5 && glanz <= 1 && Math.abs(u - (glanz * 1.3 - 0.15)) < 0.05) farbe = dicht(x, y, 0.75) ? F.weiss : null;
           else if (q >= 5 && glanz <= 1 && Math.abs(u - (glanz * 1.3 - 0.26)) < 0.02) farbe = dicht(x, y, 0.6) ? F.weiss : null;
@@ -77,6 +102,7 @@
         }
         if (farbe) { g.fillStyle = farbe; g.fillRect(x, y, 1, 1); }
       }
+      if (h < 14) stern(h);
     };
     B.platzen = () => { if (!B.zu) B.zu = performance.now(); };
     B.ende = () => { B.weg = true; c.remove(); };
@@ -180,13 +206,14 @@
   function start(o) {
     try {
       if (root._playAnimations === false || !o.srcEl || !(o.warten || (o.zielEls || []).length) || document.hidden) return false;
-      let ab = null;
-      for (const alt of DASH.values()) if (alt.srcEl === o.srcEl) { if (alt.G && !alt.warten && !alt.tot) ab = alt.G.stelle(); alt.schluss(); }
-      const D = { ...o, ab: ab && !o.warten ? ab : null, blasen: [], t0: performance.now(), zu: 0, hit: 0, fertig: false };
+      let ab = null; const alte = [];
+      for (const alt of DASH.values()) if (alt.srcEl === o.srcEl) { if (alt.G && !alt.warten && !alt.tot) ab = alt.G.stelle(); alte.push(...alt.blasen.filter(b => !b.weg)); alt.blasen = []; alt.schluss(); }   // Folgetreffer: ihre bisherigen Blasen platzen, während sie weiterfliegt
+      const D = { ...o, ab: ab && !o.warten ? ab : null, blasen: alte, t0: performance.now(), zu: 0, hit: 0, prall: 0, fertig: false };
+      alte.forEach(b => { if (!b.hit) b.platzen(); else setTimeout(b.platzen, Math.max(0, 330 - (performance.now() - b.hit))); });   // erst den Einschlag ausspielen
       const G = D.G = figur(D);
       if (!G && o.art === 'opfer') return false;
       if (!G && o.warten) return false;
-      const flug = o.flug || 430, weiter = o.weiter || 230, HOCKE = 66, n = o.zielEls.length;
+      const flug = o.flug || 200, weiter = o.weiter || 140, HOCKE = o.art === 'opfer' ? 66 : 33, n = o.zielEls.length;
       const an = o.zielEls.map((_, i) => flug + i * weiter);
       const sound = G ? 1 : 0;
       if (sound && !o.warten) ton('attack_ram', 0.8, 1.1);
@@ -218,7 +245,7 @@
         const t = jetzt - D.t0;
         if (!o.srcEl.isConnected) return D.schluss();
         if (t > NETZ_MS && !D.zu) { D.zu = jetzt; D.rueck = 750; }
-        while (gelandet < n && t >= an[gelandet] - 40) { if (o.art === 'schild' && !D.zu) D.blasen.push(blase(o.zielEls[gelandet])); gelandet++; }
+        while (gelandet < n && t >= an[gelandet] - 40) { if (o.art === 'schild' && !D.zu) D.blasen.push(blase(o.zielEls[gelandet], o.srcEl)); gelandet++; }
         D.blasen.forEach(b => { if (!b.weg) b.tick(jetzt); });
         if (!G) { if (D.zu && D.blasen.every(b => b.weg)) D.schluss(); return; }
         const Z = G.zell;
@@ -242,6 +269,8 @@
         if (!G.da) { G.da = true; G.staub(12); }
         const h = D.hit ? Math.floor((jetzt - D.hit) / BILD) : 99;
         if (h < 9) return G.pose({ x: P.x, y: P.y, sx: h < 2 ? 1.12 : 1, sy: h < 2 ? 0.88 : 1, dx: [3, -3, 3, -2, 2, -2, 1, -1, 0][h], ton: h === 0 || h === 2 ? F.weiss : h === 1 || h === 3 ? F.rot : null });
+        const pr = D.prall ? Math.floor((jetzt - D.prall) / BILD) : 99;
+        if (pr < 6) return G.pose({ x: P.x, y: P.y, sx: pr < 2 ? 1.1 : 1, sy: pr < 2 ? 0.9 : 1, dx: [2, -2, 2, -1, 1, 0][pr] });   // sie stemmt sich gegen den Einschlag
         G.pose({ x: P.x, y: P.y, sx: [1.14, 1.08, 0.96, 1][Math.min(3, q)], sy: [0.86, 0.94, 1.05, 1][Math.min(3, q)], geister: q < 3 });
       };
       const nrGerade = (jetzt) => (Math.floor(jetzt / BILD) & 3) === 0;
@@ -260,7 +289,19 @@
     if (D.tot) ton('pull_crack', 0.4, 0.9);
   }
 
+  /** Der Angriff schlägt ein und prallt an den Blasen dieses Dashs ab. */
+  function prall(o) {
+    const D = DASH.get(o.id);
+    if (!D || D.zu) return;
+    const da = D.blasen.filter(b => !b.zu && !b.weg);
+    if (!da.length) return;
+    D.prall = performance.now();
+    da.forEach(b => b.prall());
+    ton('heavy_impact', 0.5, 1.45); ton('negate', 0.35, 1.5, 30); ton('booster_glitter', 0.4, 1.5, 110);
+  }
+
   root.ppFx140Dash = start;
+  root.ppFx140Prall = prall;
   root.ppFx140Ende = ende;
   root.ppFx140Vor = (srcEl) => start({ id: 'vor', art: 'schild', warten: true, srcEl, zielEls: [] });
   /** Der Held dieser Zone steckt gerade am Platz eines anderen einen Treffer ein: die Kopie zuckt (statt der verborgenen Figur daheim). `true` = übernommen. */

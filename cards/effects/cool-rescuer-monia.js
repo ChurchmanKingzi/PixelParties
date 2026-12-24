@@ -81,7 +81,7 @@ const KB = require('./_kreaturen-bilanz');
 const regie = require('./_schutz-regie');   // Dash und Schild-Blase
 const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Cool Rescuer Monia';
-const AUFTRITT_MS = 600;   // Haltezeit zwischen Karteneinblendung und Dash (wie Cool Birthday Girl Monia)
+const AUFTRITT_MS = 300;   // Haltezeit zwischen Karteneinblendung und Dash (wie Cool Birthday Girl Monia)
 
 /**
  * Angenommen: Kosten zahlen (W77a: 2 Karten als EIN Batzen, einzeln abgeworfen; Boris darf sie ignorieren, die Negation gilt trotzdem), dann ist die Auslösung kettbar („you may … to
