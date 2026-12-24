@@ -22,13 +22,14 @@
 
 const { PFEIL_SCHILD_EVENTE } = require('./_arrows-shared');
 
-const FLUG_MS = 430;          // Hinflug zum (ersten) Ziel
-const FLUG_WEITER_MS = 230;   // je weiterem Ziel derselben Rettung
+const FLUG_MS = 300;          // Monias Hinflug zum (ersten) Ziel (9 Bilder; Spielgestalter 24.12.2026: 430 war etwas zu langsam)
+const FLUG_WEITER_MS = 200;   // je weiterem Ziel derselben Rettung
 const VORLAUF_MAX = 260;      // so weit darf der Angriff höchstens hinter dem Dash starten, damit der Retter vor dem Einschlag da ist
-const FLUG_FLAECHE_MS = 330;  // Flächenschaden: von Creature zu Creature (10 Bilder)
+const FLUG_FLAECHE_MS = 230;  // Flächenschaden: von Creature zu Creature (7 Bilder)
 const BLASE_STEHT_MS = 300;   // … so lange steht die letzte Blase, bevor die Schadenszahlen kommen
 const NACHLAUF_MS = 800;      // Rest der Animation nach dem Treffer, erst dann der Rückflug
-const RUECK_MS = 750;
+const RUECK_MS = 470;         // Monias Rückflug, weiter langsamer als der Hinflug (vorher 750)
+const OPFER_FLUG_MS = 430, OPFER_RUECK_MS = 750;   // Martyry/Challenge
 const WACHE_MS = 160;         // so lange (echte Zeit) ohne Fortschritt darf ein Puffer liegen bleiben
 const VIRTUELL_MAX = 5000;
 const BILD = /^play_.*(animation|_beam|_volley|_burst|_barrage|_swarm|_rush|_wurf|_catapult|_clash|_contact)$|^(camera_flash|flashbang_screen)$/;
@@ -214,7 +215,7 @@ function umleiten(engine, seite, heroIdx, selected, cardName, danach = null) {
 function losfliegen(engine, U) {
   U.id = engine._schutzNr = (engine._schutzNr || 0) + 1;
   U.start = Date.now();
-  engine._broadcastEvent('play_schutz_dash', { id: U.id, art: 'opfer', sourceOwner: U.seite, sourceHeroIdx: U.heroIdx, ziele: [U.von], flug: FLUG_MS, cardName: U.cardName });
+  engine._broadcastEvent('play_schutz_dash', { id: U.id, art: 'opfer', sourceOwner: U.seite, sourceHeroIdx: U.heroIdx, ziele: [U.von], flug: OPFER_FLUG_MS, cardName: U.cardName });
 }
 
 function umgeschrieben(engine, event, data, opts, z) {
@@ -248,7 +249,7 @@ async function vorTreffer(engine, hero) {
   const U = engine._schutzUmleitung;
   if (!U || stumm(engine) || engine.gs.players[U.seite]?.heroes?.[U.heroIdx] !== hero) return;
   if (!U.id) losfliegen(engine, U);
-  await warte(engine, U.start + FLUG_MS - Date.now());
+  await warte(engine, U.start + OPFER_FLUG_MS - Date.now());
 }
 /** Nach dem Schaden (das Zucken am Ziel macht der Client selbst): Nachlauf und Rückflug; ein weiterer Treffer desselben Effekts verlängert ihn. */
 function nachTreffer(engine, hero) {
@@ -263,7 +264,7 @@ function umleitungZu(engine) {
   engine._schutzUmleitung = null;
   clearTimeout(U.timer);
   if (!U.id || stumm(engine)) return;
-  engine._broadcastEvent('play_schutz_dash_ende', { id: U.id, rueck: RUECK_MS, tot: !(engine.gs.players[U.seite]?.heroes?.[U.heroIdx]?.hp > 0) });
+  engine._broadcastEvent('play_schutz_dash_ende', { id: U.id, rueck: OPFER_RUECK_MS, tot: !(engine.gs.players[U.seite]?.heroes?.[U.heroIdx]?.hp > 0) });
   if (U.danach) engine._broadcastEvent('play_zone_animation', { ...U.danach, ...U.von });
 }
 

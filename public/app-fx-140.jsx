@@ -5,7 +5,7 @@
 //    play_schutz_dash      { id, art: 'schild'|'opfer', sourceOwner, sourceHeroIdx, ziele: [{ owner, heroIdx, zoneSlot }], flug, weiter }
 //    play_schutz_dash_vor  { sourceOwner, sourceHeroIdx }  Monias Karteneinblendung beginnt: ihre Figur steht ab jetzt (bis zum Dash) davor
 //    play_schutz_dash_ende { id, rueck, tot }
-//  Ablauf: Hocke (2 Bilder) → Flug mit Nachbildern (`flug` ms ≈ 13 Bilder, je weiterem Ziel `weiter` ms), WÄHREND die Animation des Angriffs läuft → Ankunft: um jedes gerettete Ziel wächst eine Blase
+//  Ablauf: Hocke (2 Bilder) → Flug mit Nachbildern (`flug` ms ≈ 9 Bilder, je weiterem Ziel `weiter` ms; Tempo: _schutz-regie.js), WÄHREND die Animation des Angriffs läuft → Ankunft: um jedes gerettete Ziel wächst eine Blase
 //  (Dither-Füllung, deckend weißer Rand, wandernder Glanz) → beim Ende-Ereignis platzt sie, und die Figur fliegt in `rueck` ms langsamer im Bogen heim. 'opfer': keine Blase, die Figur steht VOR dem Ziel,
 //  zuckt beim Schaden (`ppFx140Treffer`) und trägt Schadenszahl und HP-Balken mit (`zone._ppFx140Ort`).
 //  Die Figur ist eine Kopie auf eigener Leinwand (eine Zelle je Sprite-Pixel), das Original ist solange verborgen: nur so liegt sie ÜBER der Karteneinblendung links (z 10050) und über allen Brettkarten.
