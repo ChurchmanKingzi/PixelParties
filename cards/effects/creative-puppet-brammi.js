@@ -25,6 +25,7 @@ const {
 const CARD_NAME = BRAMMI;
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   ...PUPPET_TOKEN_BASE,
   hooks: { ...PUPPET_TOKEN_HOOKS },
 

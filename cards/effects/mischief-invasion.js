@@ -143,7 +143,7 @@ function _buildHandCopies(engine, pi, slots) {
   const quellen = [...ps.hand.map((n, i) => ({ name: n, handIdx: i, vorrat: false })), ...vorratListe.map((n, i) => ({ name: n, handIdx: i, vorrat: true }))];
   for (const { name, handIdx, vorrat } of quellen) {
     const cd = cardDB[name];
-    if (!_isMmCreature(cd)) continue;
+    if (!_isMmCreature(cd) || engine.handEinsatzGesperrt(pi, name)) continue;
     const eligibleSlotIdxs = [];
     for (let s = 0; s < slots.length; s++) {
       if (_heroCanHostCreature(engine, slots[s].owner, slots[s].heroIdx, cd, pi)) {

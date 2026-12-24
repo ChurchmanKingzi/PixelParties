@@ -138,7 +138,7 @@ module.exports = {
 
       // ── ③ Lv0-Creature: darf sofort als Zusatzaktion beschworen werden ──
       if (!(ps.hand || []).includes(name)) { engine.sync(); return; }       // die Hand-Aufnahme wurde verhindert
-      if (handStufe(engine, pi, name) !== 0) { engine.sync(); return; }
+      if (handStufe(engine, pi, name) !== 0 || engine.handEinsatzGesperrt(pi, name)) { engine.sync(); return; }
       const zonen = moeglicheZonen(engine, pi, name);
       if (zonen.length === 0) { engine.sync(); return; }
       const ja = await engine.promptGeneric(pi, {

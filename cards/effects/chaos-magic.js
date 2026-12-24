@@ -103,9 +103,10 @@ module.exports = {
       let found = null;
       let revealedCount = 0;
       const ausDeckGeloescht = [];
+      let liegenGeblieben = 0;   // Knight of Kings [B]: aufgedeckte Karten verlassen das Deck nicht → die nächste darunter aufdecken
 
-      while (revealedCount < MAX_REVEALS && (ps.mainDeck || []).length > 0) {
-        const name = ps.mainDeck[0];
+      while (revealedCount < MAX_REVEALS && (ps.mainDeck || []).length > liegenGeblieben) {
+        const name = ps.mainDeck[liegenGeblieben];
 
         // Qualifying = NORMAL Spell (not Area / Reaction / Surprise /
         // Attachment), level ≤ 3, effect not resolved this game.
@@ -127,12 +128,12 @@ module.exports = {
 
         // Move the revealed card from the deck to the deleted pile.
         // v1397: Entnahme über die Stapel-Schicht (Deckkopf-Sicht inklusive).
-        engine.takeFromPileSync(ps, 'deck', 0, { source: 'Chaos Magic' });
-        engine.legeInStapel(ps, 'deleted', name);
+        const geloescht = engine.takeFromPileSync(ps, 'deck', liegenGeblieben, { source: 'Chaos Magic' });
+        if (geloescht) engine.legeInStapel(ps, 'deleted', name); else liegenGeblieben++;
         revealedCount++;
         engine.log('chaos_magic_reveal', { player: ps.username, card: name, n: revealedCount, qualifies });
         engine.sync();
-        ausDeckGeloescht.push(name);
+        if (geloescht) ausDeckGeloescht.push(name);
 
         if (qualifies) {
           found = name;
@@ -183,7 +184,7 @@ module.exports = {
           if (_placedVorher === undefined) delete gs._spellPlacedOnBoard; else gs._spellPlacedOnBoard = _placedVorher;
           if (_zurueckVorher === undefined) delete gs._spellReturnToHand; else gs._spellReturnToHand = _zurueckVorher;
           // Seine Karte wurde schon beim Aufdecken gelöscht: hat er seinen Weg selbst genommen, ist diese Kopie überzählig.
-          if (selbstEntsorgt) await engine.takeFromPile(ps, 'deleted', found, { source: CARD_NAME });
+          if (selbstEntsorgt) await engine.takeFromPile(ps, ausDeckGeloescht.includes(found) ? 'deleted' : 'deck', found, { source: CARD_NAME, _bypassPileLock: true });
           return selbstEntsorgt;
         };
         let _aufsBrett = false;

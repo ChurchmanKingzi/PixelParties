@@ -153,6 +153,7 @@ function _hasReplacement(engine, pi, candidateInst) {
 }
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   activeIn: ['hero'],
   heroEffect: true,
 

@@ -107,7 +107,7 @@ module.exports = {
         for (let i = 0; i < (ps.hand || []).length; i++) {
           if (i === laufend) continue;
           const cn = ps.hand[i];
-          if (!isGigantisaurCreature(cn, engine)) continue;
+          if (!isGigantisaurCreature(cn, engine) || engine.handEinsatzGesperrt(pi, cn)) continue;
           const cd = cardDB[cn];
           if (!cd) continue;
           if (eligibleHostSlots(engine, pi, cd).length === 0) continue;
@@ -121,7 +121,7 @@ module.exports = {
         const out = [];
         if (!engine.isCreationZoneUsable(pi)) return out;
         (ps.creationZone || []).forEach((cn, i) => {
-          if (!isGigantisaurCreature(cn, engine)) return;
+          if (!isGigantisaurCreature(cn, engine) || engine.handEinsatzGesperrt(pi, cn)) return;
           const cd = cardDB[cn];
           if (!cd || eligibleHostSlots(engine, pi, cd).length === 0) return;
           out.push(i);

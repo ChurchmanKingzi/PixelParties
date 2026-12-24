@@ -34,14 +34,8 @@ function platzFuer(engine, pi, name, quelle) {
 }
 
 /** Build deduplicated gallery entries for eligible deck + hand creatures. */
-/** Preis je Stufe: der Grundpreis der Karte samt Rabatten und Aufschlägen (Play Money, Rusting Crystal …). Ohne `handIdx` die billigste Kopie der Hand. */
-function preisJeStufe(engine, pi, handIdx) {
-  if (!engine) return COST_PER_LEVEL;
-  const preis = (i) => engine.artifactPlayCost(pi, CARD_NAME, i).cost;
-  if (handIdx != null) return preis(handIdx);
-  const kopien = (engine._deckSpielScope?.cardName === CARD_NAME ? [] : engine.gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? preis(i) : null)).filter(p => p != null);
-  return kopien.length ? Math.min(...kopien) : preis(-1);
-}
+/** Preis für eine Creature der Stufe `level`: 10 je Stufe (Rusting Crystal verdoppelt), Rabatte (Play Money …) einmal auf die Summe. Ohne `handIdx` die billigste Kopie der Hand. */
+const preisFuer = (engine, pi, level, handIdx) => (engine ? engine.stufenArtefaktPreis(pi, CARD_NAME, level, handIdx) : COST_PER_LEVEL * level);
 
 function buildCreatureGallery(ps, cardDB, engine, pi) {
   const entries = new Map(); // name → {name, source, level}
@@ -58,6 +52,7 @@ function buildCreatureGallery(ps, cardDB, engine, pi) {
     if (!entries.has(cn) && platzFuer(engine, pi, cn, 'deck')) entries.set(cn, { name: cn, source: 'deck', level: lvl });
   }
   for (const cn of (ps.hand || [])) {
+    if (engine?.handEinsatzGesperrt?.(pi, cn)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     const lvl = effLvl(cd);
@@ -85,8 +80,7 @@ module.exports = {
     // W4a (F03-13, Al: "Wenn die Kosten fuer lv 0 0 sind, ja."): Auch OHNE Goldsperre ist die Karte unter 10 Gold spielbar,
     // sobald eine waehlbare Kreatur effektiv Stufe 0 hat (Gesamtkosten 0). Kosten > 0 bleiben an Gold gebunden.
     // Preis je Stufe und Bezahlbarkeit über den Preisweg der Engine (Rabatte, Aufschläge, Kents Kredit, Goldsperre).
-    const je = preisJeStufe(engine, pi);
-    if (engine && !buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => engine.canAffordGold(pi, e.level * je, CARD_NAME))) return false; // stufe-ok: Kreatur, kein Spell
+    if (engine && !buildCreatureGallery(ps, engine._getCardDB(), engine, pi).some(e => engine.canAffordGold(pi, preisFuer(engine, pi, e.level), CARD_NAME))) return false; // stufe-ok: Kreatur, kein Spell
     // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): Helden, die `pi` kontrolliert
     // (nicht der abgegebene eigene Held, dafuer der uebernommene der Gegenspalte).
     const hasFreeZone = engine && engine.heroesControlledBy ? engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) =>
@@ -119,10 +113,10 @@ module.exports = {
 
     let gallery = buildCreatureGallery(ps, cardDB, engine, pi);
     // G1 (A09-11): Goldsperre - nur Auswahlen mit Gesamtkosten 0 (Stufe 0) sind waehlbar
-    const je = preisJeStufe(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
-    gallery = gallery.filter(e => engine.canAffordGold(pi, e.level * je, CARD_NAME)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
+    const platz = require('./_hand-resolve').getResolvingHandIndex(ps);
+    const { dynamicCostPerTarget: je, dynamicCostRabatt: rabatt } = engine.mengenKosten(pi, CARD_NAME, platz);   // samt Legendary Explorer Dajan
+    gallery = gallery.filter(e => engine.canAffordGold(pi, preisFuer(engine, pi, e.level, platz), CARD_NAME)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
     if (gallery.length === 0) return { cancelled: true };
-    const rabatt = engine._deckSpielRabatt(pi, CARD_NAME);   // Legendary Explorer Dajan
 
     const creaturePick = await engine.promptGeneric(pi, {
       type: 'cardGallery',
@@ -140,7 +134,7 @@ module.exports = {
     // Effective level — matches what the gallery shows the player (a
     // rebated Whoolmoth presented as Lv0 should also cost 0 gold).
     const level      = chosenCd ? engine.effectiveCardLevel(chosenCd, pi) : 0;
-    const goldCost   = level * je;
+    const goldCost   = preisFuer(engine, pi, level, platz);
 
     // Verify the player can afford it
     if (!engine.canAffordGold(pi, goldCost, CARD_NAME)) return { cancelled: true };   // G1 (A09-11): Goldsperre

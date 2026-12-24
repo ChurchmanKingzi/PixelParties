@@ -34,7 +34,7 @@ module.exports = {
     if (level >= 3) {
       const engine = ctx._engine;
       const pi     = ctx.cardOwner;
-      if (searchBlocked(engine, pi)) return false;   // Such-Template ②: unter der Deck-Such-Sperre nicht anbieten (der Abwurf waere umsonst)
+      if (searchBlocked(engine, pi) || require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return false;   // Such-Template ②: unter der Deck-Such-Sperre nicht anbieten (der Abwurf waere umsonst)
       // W16f (M01-09): es muss eine Handkarte H (die abgeworfen wird) und eine Deckkarte D mit anderem Namen geben (D != H) -
       // vorher verlangte der Test eine Deckkarte, deren Name auf KEINER Handkarte steht (`|| cn !== cn` war immer falsch).
       const handNames = [...new Set(ps.hand)];

@@ -194,7 +194,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     if (!_matchesKind(cd, kind)) continue;
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): dieselben Tore wie ein Effekt-Guss (`kannSofortWirken`): Frost/Betäubung, Duigno/Mission („as an additional Action"),
     // Rioting Village, Nasty Prank, Divine Gift of Creation, Thalia … — ohne Hand, Stufe und Wisdom (die prüft dieser Sammler selbst).
-    if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;
+    if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true, ausHand: true })) continue;
     seen.add(name);
     out.push({ name, source: 'hand' });
   }
@@ -217,7 +217,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     // Surprises und Karten, die aus der Hand nichts bewirken, sind keine Aktion (wie Friedhelm).
     if (unterarten.includes('surprise') || script?.neverPlayable || typeof script?.canPlayFromHandIdx === 'function') continue;
     if (typeof script?.canPlayWithHero === 'function') {
-      try { if (!script.canPlayWithHero(gs, pi, heroIdx, cd, engine)) continue; } catch { /* kaputtes Tor sperrt nicht */ }
+      try { if (!script.canPlayWithHero(engine.gs, pi, heroIdx, cd, engine)) continue; } catch { /* kaputtes Tor sperrt nicht */ }
     }
     // Als Vorgabe 29.9.: Stufe am Helden (`feld`), Ermaessigungen beim Kontrolleur.
     if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})) continue;

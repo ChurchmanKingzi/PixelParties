@@ -129,7 +129,7 @@ function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
           if (wisdomCost > 0 && wisdomPool < wisdomCost && !engine.discardCostWaived(pi)) ok = false;
         }
         // Alle übrigen Spielvoraussetzungen (s. o.) — „as an additional Action", „during either player's turn".
-        if (ok && !engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true, zugUnabhaengig: true })) ok = false;
+        if (ok && !engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true, zugUnabhaengig: true, ausHand: true })) ok = false;
       }
       cache.set(name, ok);
     }

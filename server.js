@@ -14180,7 +14180,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     chainResult = await room.engine.executeCardWithChain({
       cardName: potionName, owner: pi, cardType,
       // Karten mit eigener Kostenrechnung nennen dem Reaktionsfenster ihren WIRKLICHEN Preis (Key, Rusty Touch, Tool Freezer).
-      goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets) : (goldCost || 0),
+      goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets, handIndex) : (goldCost || 0),
       // W74b (Flesh-Eating Swarm Trap): waehlt der Trank genau EINEN Helden (und sonst nichts), ist das der gewaehlte Held.
       chosenHero: (() => {
         const ids = Array.isArray(selectedIds) ? selectedIds : [];
@@ -14264,7 +14264,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // (Kent gibt 20 dazu). Rueckwaertskompatibel: wer den Parameter
     // nicht liest, verhaelt sich unveraendert.
     const config = typeof script.targetingConfig === 'function'
-      ? script.targetingConfig(gs, pi, goldCost, room.engine)
+      ? script.targetingConfig(gs, pi, goldCost, room.engine, handIndex)
       : { ...script.targetingConfig };
     if (script.manualGoldCost && !config.maxTotal) {
       // Auch der Standard-Deckel rechnet mit Budget statt Kontostand —
@@ -15144,7 +15144,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     // v409 hatte nur DIESE hier uebersehen, weshalb der Ziel-Waehler
     // bei <= 0 Gold weiter nichts anbot.
     const config = typeof script.targetingConfig === 'function'
-      ? script.targetingConfig(gs, pi, cost, room.engine)
+      ? script.targetingConfig(gs, pi, cost, room.engine, handIndex)
       : { ...script.targetingConfig };
     if (script.manualGoldCost && !config.maxTotal) {
       const budget = room.engine.goldBudget(pi, cardName);

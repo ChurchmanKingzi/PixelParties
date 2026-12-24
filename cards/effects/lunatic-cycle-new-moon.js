@@ -54,6 +54,7 @@ function deckLunaticCycleNames(engine, pi) {
 }
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
   isEquip: true,

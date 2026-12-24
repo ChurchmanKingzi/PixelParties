@@ -45,7 +45,7 @@ function waehlbareHelden(engine, pi, vorrat = false) {
   const quelle = vorrat ? (engine.isCreationZoneUsable(pi) ? (ps?.creationZone || []) : []) : (ps?.hand || []);
   for (const n of quelle) {
     if (out.includes(n)) continue;
-    if (db[n]?.cardType !== 'Hero') continue;
+    if (db[n]?.cardType !== 'Hero' || engine.handEinsatzGesperrt(pi, n)) continue;
     if (namen.has(n)) continue;
     out.push(n);
   }

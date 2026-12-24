@@ -86,11 +86,12 @@ module.exports = {
       // obwohl der Kartentext wortgleich "a level 3 or lower Area" sagt.
       for (const [hi, n] of (ps.hand || []).entries()) {
         if (n === ctx.cardName) continue; // Exclude the Reality Crack being played
+        if (engine.handEinsatzGesperrt(pi, n)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
         if (!isTutorableArea(cardDB[n], engine, pi, { pileSide: 'hand', handIdx: hi })) continue;   // Stufen-Regel: aktuelle HAND-Stufe dieser Kopie (Ethan, Kristall, Handrabatt)
         if (!engine.canPlaceAnotherArea(pi, n)) continue;   // Als Fix (Al 27.10.): bleibt nach dem Abraeumen eine Area liegen (Gigalopolis, unentfernbar), ist dort kein Platz — nicht waehlbar
         areaFromHand[n] = (areaFromHand[n] || 0) + 1;
       }
-      for (const n of (ps.mainDeck || [])) {
+      for (const n of (require('./_pfad-shared').deckAusgangGesperrt(engine, pi) ? [] : ps.mainDeck || [])) {   // Knight of Kings [B]
         if (!isTutorableArea(cardDB[n], engine, pi)) continue;
         if (!engine.canPlaceAnotherArea(pi, n)) continue;   // Als Fix (Al 27.10.): s. o.
         areaFromDeck[n] = (areaFromDeck[n] || 0) + 1;

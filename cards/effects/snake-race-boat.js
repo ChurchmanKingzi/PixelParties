@@ -62,6 +62,7 @@ function kandidaten(engine, pi) {
 }
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   activeIn: ['support'],
   equipEffect: true,
 

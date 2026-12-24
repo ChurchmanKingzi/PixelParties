@@ -127,7 +127,7 @@ function faehigeHelden(engine, pi, zauber = null) {
     const s = hero.statuses || {};
     if (s.frozen || s.stunned || s.webbed || s.negated) continue;
     if (hero._actionLockedTurn === engine.gs.turn) continue;
-    if (zauber && !engine.kannSofortWirken(pi, hi, zauber, physOwner, { alsZusatzaktion: true })) continue;
+    if (zauber && !engine.kannSofortWirken(pi, hi, zauber, physOwner, { alsZusatzaktion: true, ausHand: true })) continue;
     out.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
   }
   return out;

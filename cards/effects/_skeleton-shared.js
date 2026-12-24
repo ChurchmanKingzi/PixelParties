@@ -60,6 +60,7 @@ function isSkeletonCreature(cardName, engine /*, inst = null */) {
  * Used by Skeleton Necromancer's tutor and Raise the Minions!.
  */
 function findSkeletonsInDiscard(ps, engine) {
+  if (engine?.gs && require('./_pfad-shared').ablageAusgangGesperrt(engine, engine.gs.players.indexOf(ps))) return [];   // Knight of Kings [B]: nichts verlässt die Ablage
   if (!ps || !engine) return [];
   const counts = new Map();
   for (const name of (ps.discardPile || [])) {

@@ -117,6 +117,7 @@ function teilbaresZielImDeck(engine, pi, heroIdx = null, seite = pi) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus dem Deck kommt nichts → unspielbar statt wirkungslos
   activeIn: ['hand'],
 
   /**

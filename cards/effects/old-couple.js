@@ -166,6 +166,7 @@ function fensterPasst(gs, pi, engine, chainCtx) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   isReaction: true,
   activeIn: ['hand'],
 

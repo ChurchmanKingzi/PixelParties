@@ -68,6 +68,7 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, zie
   for (const i of engine._handIndizesOhneAufloesende(ps)) {   // die erste Attack löst noch auf und liegt bis dahin in der Hand: nur eine ZWEITE Kopie zählt
     const cardName = ps.hand[i];
     if (seen.has(cardName)) continue;
+    if (engine.handEinsatzGesperrt(pi, cardName)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     const cd = cardDB[cardName];
     if (!cd || !hasCardType(cd, 'Attack')) continue;
     if (!gegenZiel(engine, pi, heroIdx, feld, cardName, cd, ziel)) continue;

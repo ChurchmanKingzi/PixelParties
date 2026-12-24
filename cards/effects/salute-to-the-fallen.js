@@ -34,6 +34,7 @@ const MILL_COUNT = 5;
 const DRAW_PER_CREATURE = 2;
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus dem Deck kommt nichts → unspielbar statt wirkungslos
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;

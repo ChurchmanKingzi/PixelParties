@@ -185,7 +185,7 @@ function aufstiegsKarten(engine, pi) {
   const db = engine._getCardDB();
   const out = [];
   for (const name of new Set(ps.hand || [])) {
-    if (db[name]?.cardType !== 'Ascended Hero') continue;
+    if (db[name]?.cardType !== 'Ascended Hero' || engine.handEinsatzGesperrt(pi, name)) continue;
     if (engine.isAscensionConditionUnskippable(name)) continue;   // Bloom, Beato, Chuck, … : gedruckt „kann nicht uebersprungen werden"
     if (loadCardEffect(name)?.plainHeroForm) continue;
     out.push(name);

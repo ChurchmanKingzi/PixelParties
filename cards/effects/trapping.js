@@ -16,6 +16,7 @@ const { loadCardEffect } = require('./_loader');
 const hatLevel = (cd) => cd?.level != null;   // stufe-ok: nur Existenzprüfung (Level null = nicht holbar), keine Stufenlesung
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   activeIn: ['ability'],
   freeActivation: true,
 

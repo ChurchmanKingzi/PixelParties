@@ -130,6 +130,7 @@ module.exports = {
       const choice = await engine.promptGeneric(pi, {
         type: 'cardGallery',
         cards: galleryCards,
+        stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
         title: CARD_NAME,
         description,
         confirmLabel: '🔮 Stash',

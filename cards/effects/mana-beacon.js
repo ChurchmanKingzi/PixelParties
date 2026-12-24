@@ -200,7 +200,7 @@ module.exports = {
 
       const eligibleHandSpells = (ps.hand || []).filter(n => {
         const cd = cardDB[n];
-        if (!cd || cd.cardType !== 'Spell') return false;
+        if (!cd || cd.cardType !== 'Spell' || engine.isHandPlayLocked(pi, n)) return false;
         const script = loadCardEffect(n);
         return !!script?.placesPollutionTokens;
       });

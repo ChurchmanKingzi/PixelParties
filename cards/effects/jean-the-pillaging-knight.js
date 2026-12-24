@@ -75,6 +75,7 @@ module.exports = {
       const picked = await engine.promptGeneric(oppIdx, {
         type: 'cardGalleryMulti',
         cards: gallery,
+        stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
         title: CARD_NAME,
         description: `Choose ${need} card${need === 1 ? '' : 's'} from your deck to send to the discard pile.`,
         allowDuplicates: true,   // zwei Kopien derselben Karte sind erlaubt (und bei einem Deck aus nur einem Namen nötig)

@@ -177,6 +177,25 @@ const NON_SUMMON_PATTERNS = [
   'attachToHero', 'placeArea', 'equipEffect', 'addBuff', 'applyBuff', 'actionChangeLevel', 'actionChangeAtk', 'modifyAtk',
   'actionRevealHand', 'actionDiscardHandCard', 'actionShuffleHandIntoDeck', 'lockSummons',
 ];
+/**
+ * AKTIVIERBARE EFFEKTE vom Brett, die ohne eine Karte aus dem eigenen Deck bzw. der eigenen Ablage nichts tun (`effektBrauchtStapel: 'deck' | 'discard'` am Modul): unter der
+ * Stapel-Ausgangssperre (Knight of Kings [B]) bzw. der Ablage-Sperre des Zuges sind sie ausgegraut statt wirkungslos. EINE Stelle für alle Aktivierungstore (Held, Creature,
+ * Ability, Ausrüstung, Area), die Engine, Server und CPU einzeln abfragen. Gespielte Karten benutzen `blockedByPileLock`.
+ */
+function stapelTor(mod) {
+  const { deckAusgangGesperrt, ablageAusgangGesperrt } = require('./_pfad-shared');
+  const zu = mod.effektBrauchtStapel === 'deck' ? deckAusgangGesperrt : ablageAusgangGesperrt;
+  const TORE = [['canActivateHeroEffect', 'onHeroEffect'], ['canActivateCreatureEffect', 'onCreatureEffect'], ['canFreeActivate', 'onFreeActivate'], ['canActivateEquipEffect', 'onEquipEffect'], ['canActivateAreaEffect', 'onAreaEffect']];
+  for (const [tor, wirkung] of TORE) {
+    const eigenes = mod[tor];
+    if (typeof eigenes !== 'function' && typeof mod[wirkung] !== 'function') continue;
+    mod[tor] = function (ctx, ...rest) {
+      if (ctx?._engine && zu(ctx._engine, ctx.cardOwner)) return false;
+      return typeof eigenes === 'function' ? eigenes.call(this, ctx, ...rest) : true;
+    };
+  }
+}
+
 /** Kommentare raus — die Muster-Erkennung soll nur CODE lesen (v834). */
 function stripComments(src) {
   return String(src || '')
@@ -489,6 +508,7 @@ function loadCardEffect(cardName) {
           }
         }
       }
+      if (mod?.effektBrauchtStapel) stapelTor(mod);
       // v1049: „trifft mehrere Ziele in einem Schlag". Gilt fuer JEDEN
       // Kartentyp (Spell, Attack, Creature, Artifact, Area), deshalb
       // ohne die handOnly/resolve-Einschraenkung oben. Manuelles

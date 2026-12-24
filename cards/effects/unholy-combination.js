@@ -110,6 +110,7 @@ async function bezahle(ctx) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   inherentAction: true,   // „This counts as an additional Action."
 
   // Negation durch eine Reaktion: der Rumpf läuft nie — die Szene (Geist in der Magie) muss trotzdem enden.

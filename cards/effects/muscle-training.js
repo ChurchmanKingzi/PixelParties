@@ -70,6 +70,7 @@ function brettseite(gs, pi, heroIdx) {
 // ─── MODULE EXPORTS ──────────────────────
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus dem Deck kommt nichts → unspielbar statt wirkungslos
   // Als Ruling (Al 28.10.): diese Attack richtet nie Schaden an — Schadens-Pfeile und Magic Topaz sind an ihr nicht ankettbar (`_arrows-shared`: `arrowTriggerCondition`).
   dealsNoAttackDamage: true,
 

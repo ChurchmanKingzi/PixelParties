@@ -30,6 +30,7 @@ const CARD_NAME = 'Sky Shaman';
 const CHANT_MS = 900;        // Länge der Beschwörung (deckt sich mit `sky_shaman_chant` im Client; +100 ms Einbau-Versatz)
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   activeIn: ['support'],
   creatureEffect: true,
   canSummon: () => true,

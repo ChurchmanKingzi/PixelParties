@@ -90,7 +90,7 @@ function zulaessigePaare(engine, pi) {
     if (gesehen.has(name)) continue;
     gesehen.add(name);
     const cd = cardDB[name];
-    if (!cd || cd.cardType !== 'Ascended Hero') continue;
+    if (!cd || cd.cardType !== 'Ascended Hero' || engine.handEinsatzGesperrt(pi, name)) continue;
     // Ruling ①: Open Invitation umgeht die Bedingung — genau das
     // verbieten diese Karten gedruckt.
     if (engine.isAscensionConditionUnskippable(name)) continue;

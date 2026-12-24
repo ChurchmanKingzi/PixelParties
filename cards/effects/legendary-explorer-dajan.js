@@ -582,12 +582,11 @@ module.exports = {
       const eigenerPreis = !!script.manualGoldCost;
       const { validTargets, config, jeZiel } = _imDeckSpiel(engine, pi, chosenName, () => {
         const je = eigenerPreis ? engine.artifactPlayCost(pi, chosenName, -1, { ausDeck: true }).cost : cost;
-        const c = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, je, engine) : { ...script.targetingConfig };
+        const c = typeof script.targetingConfig === 'function' ? script.targetingConfig(gs, pi, je, engine, -1) : { ...script.targetingConfig };
         if (eigenerPreis && !c.maxTotal) {
           const budget = engine.goldBudget(pi, chosenName);
           c.maxTotal = je > 0 && budget !== Infinity ? Math.floor(budget / je) : 99;
         }
-        if (c.dynamicCostPerTarget > 0) c.dynamicCostRabatt = COST_REDUCTION;
         return { validTargets: script.getValidTargets(gs, pi, engine) || [], config: c, jeZiel: je };
       });
       if (validTargets.length === 0 && !config.alwaysConfirmable) return false;
@@ -618,7 +617,7 @@ module.exports = {
 
       const result = await _runArtifactResolve(engine, pi, chosenName, cost,
         async () => script.resolve(engine, pi, selectedIds, validTargets),
-        eigenerPreis ? Math.max(0, engine.eigenerArtefaktPreis(pi, chosenName, jeZiel, selectedIds, validTargets) - COST_REDUCTION) : cost);
+        eigenerPreis ? Math.max(0, _imDeckSpiel(engine, pi, chosenName, () => engine.eigenerArtefaktPreis(pi, chosenName, jeZiel, selectedIds, validTargets)) - COST_REDUCTION) : cost);
       if (result === null) {
         // Aborted — return to deck and bail.
         engine.legeInStapel(ps, 'deck', chosenName, { mischen: true });

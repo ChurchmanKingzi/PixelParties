@@ -67,6 +67,7 @@ function zonenFuerWirker(engine, pi, seite, heroIdx) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus dem Deck kommt nichts → unspielbar statt wirkungslos
   leererStapelSperrt: 'main',   // ganzer Ertrag kommt aus dem Hauptdeck: bei leerem Deck nicht spielbar (Spielgestalter 23.12.2026)
   /** Grau, solange KEIN eigener Held eine Uhr legen kann (Reality Crack, Dublette, kein Platz). */
   spellPlayCondition(gs, pi, engine) {
