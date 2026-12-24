@@ -274,6 +274,12 @@ module.exports = {
   // ── LAUFENDER HP-ZUSCHLAG ───────────────────────────────────────────
   hooks: equipZustandHooks({
     // Effekt gewonnen (Pseudonia, Shapeshifter …): schon angelegte Ausrüstungen zählen sofort.
+    // „This Hero's …": der Zuschlag gehört Heinz, nicht der Form darunter — beim Abstieg (Audience with a hostile King, Throne Robber) geht er mit ihm.
+    onIdentityLost: (ctx) => {
+      const hero = ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
+      if (hero?._heinzHp > 0) ctx._engine.decreaseMaxHp(hero, hero._heinzHp, { alsoReduceCurrent: true, source: CARD_NAME });
+      if (hero) delete hero._heinzHp;
+    },
     onIdentityGained: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
     onCardEnterZone: (ctx) => {
       if (ctx.toZone !== ZONES.SUPPORT) return;

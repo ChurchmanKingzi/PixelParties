@@ -166,7 +166,7 @@ module.exports = {
       death._alsGeopfertVon = pi;
       if (totInst) (totInst.counters || (totInst.counters = {}))._sacrificedTurn = gs.turn;   // ein sterbender Rider Warg fragt dann nicht noch einmal
       await treatAsSacrificed(engine, {
-        name: death.name, owner: death.owner ?? pi,
+        id: death.instId, name: death.name, owner: death.owner ?? pi,   // `id`: die Tote löst ihren eigenen „when you sacrifice a Creature"-Effekt nicht für sich selbst aus (`isOwnSacrifice`)
         controller: death.controller ?? death.owner ?? pi,
         heroIdx: death.heroIdx, zoneSlot: death.zoneSlot,
       }, pi, CARD_NAME);

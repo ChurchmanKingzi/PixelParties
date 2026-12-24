@@ -139,6 +139,7 @@ module.exports = {
       // ── Die Instanz, die gerade stirbt ───────────────────────────
       const inst = engine.cardInstances.find(c => c.id === tot.instId);
       if (!inst) return;
+      if (engine.kehrtNachTodZurueck(inst)) return;   // der Besitzer hat sie schon gerettet (Loyal Bone Dog, Trial of Coolness)
 
       // ── Stufe 1: in die Hand statt in die Ablage ─────────────────
       if (stufe === 1) {

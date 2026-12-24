@@ -37,8 +37,9 @@
 //     hier kein eigener Sterbe-Hook.
 //
 //  ── WARUM DER LEBENSMARKER ZWEIMAL GESETZT WIRD ──────────────────
-//  `onAscensionBonus` deckt den regulaeren Weg ab. Eine im Puzzle
-//  VORPLATZIERTE Damsel steigt nie auf und saehe ihn sonst nie —
+//  `onAscendSetup` deckt jeden Aufstieg ab (auch ohne Bonus: ???, the
+//  Throne Robber) — „THIS ASCENDED HERO": das Leben gehoert der Form
+//  und geht mit ihr (`onIdentityLost`). Eine im Puzzle VORPLATZIERTE Damsel steigt nie auf und saehe ihn sonst nie —
 //  deshalb zieht `onTurnStart` ihn nach. `_damselLifeGranted` sorgt
 //  dafuer, dass er nach dem Verbrauch NICHT nachwaechst: sonst waere
 //  aus „the first time" ein Dauerschutz geworden.
@@ -51,13 +52,21 @@ const BASIS = 'Cecilia, the Harrowing Crusader';
 const BONUS_ABILITY = 'Charme';
 
 /** Einmalig den Wiederbelebungs-Marker setzen — und nur einmal. */
-function sicherstellenExtraLeben(hero) {
+function sicherstellenExtraLeben(hero, engine) {
   // ★ Welle 13 (Al, Q121): „Pseudonia bekommt mit Damsels Effekt das Extra-Leben, obwohl sie kein Ascended Hero ist." — `hatEffekt` erkennt
   // auch den GEWONNENEN Effekt (Pseudonia, Tempeluna …); nach der Verbrauchsmarke `_damselLifeGranted` wächst das Leben nicht nach.
   if (!hero || !hatEffekt(hero, CARD_NAME)) return;
   if (hero._damselLifeGranted) return;      // schon vergeben (oder verbraucht)
   hero._damselLifeGranted = true;
-  hero._extraLife = { by: CARD_NAME, passiv: true };   // W7a: laufender Passiv der Karte -> ruht bei Frost/Betäubung/Negation (Engine `_consumeExtraLife`)
+  engine.addExtraLife(hero, { by: CARD_NAME, passiv: true });   // dazu, nicht statt eines schon vorhandenen (Trial of Coolness). W7a: laufender Passiv der Karte -> ruht bei Frost/Betäubung/Negation (Engine `_consumeExtraLife`)
+}
+
+/** Die Form ist abgelegt: ihr noch nicht verbrauchtes Leben geht mit, fremde (Trial of Coolness) bleiben. */
+function extraLebenNehmen(hero) {
+  if (!hero?._damselLifeGranted) return;
+  delete hero._damselLifeGranted;
+  const rest = (Array.isArray(hero._extraLifeStack) ? hero._extraLifeStack : hero._extraLife ? [hero._extraLife] : []).filter(m => m?.by !== CARD_NAME);
+  if (rest.length) { hero._extraLifeStack = rest; hero._extraLife = rest[rest.length - 1]; } else { delete hero._extraLifeStack; delete hero._extraLife; }
 }
 
 module.exports = {
@@ -78,21 +87,23 @@ module.exports = {
   /** „Charme 3" — bis zu drei Charme an die frisch aufgestiegene Form. */
   async onAscensionBonus(engine, pi, heroIdx, heroOwner) {
     await engine.performAscensionBonus(pi, heroIdx, [BONUS_ABILITY], heroOwner);
-    sicherstellenExtraLeben(engine.gs?.players?.[heroOwner ?? pi]?.heroes?.[heroIdx]);
   },
 
+  onAscendSetup(gs, hs, heroIdx, engine) { sicherstellenExtraLeben(gs.players[hs]?.heroes?.[heroIdx], engine); },
+
   hooks: {
+    onIdentityLost: (ctx) => { extraLebenNehmen(ctx.attachedHero ?? ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.card?.heroIdx]); },
     // Nachziehen fuer vorplatzierte Exemplare (Puzzle Mode) — der
     // regulaere Weg hat den Marker schon.
     // Styx 28.9.: der Held selbst (Brettseite), nicht der gleich
     // indizierte Held des Kontrolleurs.
     onTurnStart: (ctx) => {
       const ps = ctx._engine?.gs?.players?.[ctx.cardHeroOwner ?? ctx.cardOwner];
-      sicherstellenExtraLeben(ctx.attachedHero ?? ps?.heroes?.[ctx.card?.heroIdx]);
+      sicherstellenExtraLeben(ctx.attachedHero ?? ps?.heroes?.[ctx.card?.heroIdx], ctx._engine);
     },
     onGameStart: (ctx) => {
       const ps = ctx._engine?.gs?.players?.[ctx.cardHeroOwner ?? ctx.cardOwner];
-      sicherstellenExtraLeben(ctx.attachedHero ?? ps?.heroes?.[ctx.card?.heroIdx]);
+      sicherstellenExtraLeben(ctx.attachedHero ?? ps?.heroes?.[ctx.card?.heroIdx], ctx._engine);
     },
   },
 

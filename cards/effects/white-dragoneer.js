@@ -183,8 +183,10 @@ module.exports = {
       const pi = ctx.cardOwner;
       if (!isDragoCreatureName(engine, ctx.source?.name)) return;       // Opfer fuer eine "Drago"-Kreatur
       // Es zieht, wer den Dragoneer im Moment des Opferns kontrolliert — auch wenn der Gegner ihn opfert (Spielgestalter 22.12.2026).
-      await engine.actionDrawCards(pi, 1);
-      engine.sync();
+      await engine.nachOpfer(ctx.creature, async () => {   // ein gerettetes Opfer löst nichts aus
+        await engine.actionDrawCards(pi, 1);
+        engine.sync();
+      });
     },
   },
 };

@@ -31,7 +31,7 @@
 //  den Spell gewirkt (Demon's Gate), trifft er sie — dieselbe Routung
 //  wie Spiky Armor / Fireshield.
 // ═══════════════════════════════════════════
-const { hasCardType, isArtifactCreature, isCreatureSource, resolveSourceCreature } = require('./_hooks');
+const { hasCardType, isCreatureSource, resolveSourceCreature } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Zombified Assault';
@@ -58,7 +58,7 @@ function durchGegnerAttackOderSpell(engine, pi, d) {
 /** Kann diese Karte ueberhaupt als Creature zurueck aufs Brett? */
 function belebbar(engine, name) {
   const cd = engine._getCardDB()[name];
-  if (!cd || !hasCardType(cd, 'Creature') || isArtifactCreature(cd)) return false;
+  if (!cd || !hasCardType(cd, 'Creature')) return false;   // Artifact Creatures zählen mit („one or more of your Creatures“): auf dem Brett waren sie welche
   // v1389: zentrale Sperre (Ifrit, Gigantisaur „cannot be revived").
   if (!engine.darfAusAblageAufsFeld(name)) return false;
   return true;

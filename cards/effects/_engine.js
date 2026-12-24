@@ -37,6 +37,8 @@ const AKTIONS_HAKEN = new Set(['onActionUsed', 'onAdditionalActionUsed', 'onAnyA
 /** Abschluss-Hooks einer Attack, die frisch Erbeutetes nicht erreichen (`beuteSchweigt`). */
 const GESPIELTE_ARTEN = new Set(['Spell', 'Attack', 'Artifact', 'Potion', 'Creature', 'Ability', 'Ascended Hero']);   // `_meldeNegiertGespielt`
 const ANGRIFF_ABSCHLUSS_HOOKS = new Set(['afterSpellResolved', 'onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
+// Zähler, die einen Token (bzw. eine Moana-Creature) AUSMACHEN — wer ihn wiederbelebt, setzt sie der neuen Instanz (`tokenZustand`).
+const TOKEN_ZUSTAND = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biomancyDamage', 'biomancyLevel', '_moanaCreature', '_fantasyBuddyToken', '_potionKreatur', 'cannotBeSacrificed'];
 const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellResolved', 'afterCreatureEffect', 'onAnyActionResolved', 'onActiveEffectUsed', 'onPhaseEnd']);
 // Spielgestalter-Entscheidung 17.11.2026 (JOH-01, ATT-15): Meldungen, bei denen sich die Status-Immunität eines Helden ändern kann (Johanna fällt, Light Ball kommt/geht, Zugbeginn nach dem Ende von Schutz/Buff) —
 // vor ihnen gleicht `statusAnhaengselAbgleichen` die Status der Anhängsel (Stowaway, Curse …) sofort ab, statt erst im nächsten `sync()`. Bewusst NICHT bei `onStatusRemoved`/`onStatusApplied`:
@@ -3943,6 +3945,7 @@ class GameEngine {
         ?? hookCtx.creature?.controller ?? hookCtx.creature?.owner;
       const sacPs = (sacrificer != null) ? this.gs.players[sacrificer] : null;
       if (sacPs) sacPs._creaturesSacrificedThisTurn = (sacPs._creaturesSacrificedThisTurn || 0) + 1;
+      if (hookCtx.creature instanceof CardInstance) hookCtx.creature._opferer = sacrificer;   // `_opferZuruecknehmen`, falls sie gerettet wird
       // Fortlaufende Nummer JEDES echten Opfers. `_runBeforeSummon`
       // vergleicht sie vorher/nachher und erkennt daran, ob eine
       // Beschwoerung ihre Kosten mit einem Tribut bezahlt hat (Vertrag
@@ -4134,7 +4137,7 @@ class GameEngine {
       if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx.leavingCard && c.id !== hookCtx.leavingCard.id
           && hookCtx.fromZone === 'support' && c.zone === ZONES.SUPPORT
           && c.heroIdx === hookCtx.fromHeroIdx && c.zoneSlot === hookCtx.fromZoneSlot
-          && this.istEquipArtifact(c) && this.istEquipArtifact(hookCtx.leavingCard)) return false;
+          && this.istEquipArtifact(c) && (this.istEquipArtifact(hookCtx.leavingCard) || /Hero$/.test(this._getCardDB()[hookCtx.leavingCard.name]?.cardType || ''))) return false;   // auch ein angelegter HERO (Gestalt des Shapeshifters)
       const hookFn = c.getHook(hookName);
       if (!hookFn) return false;
       if (this._beuteStumm?.id === c.id && ANGRIFF_ABSCHLUSS_HOOKS.has(hookName)) return false;
@@ -12680,8 +12683,14 @@ class GameEngine {
     // Fans in High Positions: „the user" setzt die Karte ein — war er beim Tod Frozen, Stunned oder negiert, kann er es nicht (das Aufräumen leert die Status).
     const stumm = !target._koProcessed && (frostStumm(this, target) || !!target.statuses?.stunned || !!target.statuses?.negated);
     if (stumm) target._stummBeimTod = true;
-    try { return await this._heldNiederlageAblauf(target, source, ownerIdx, opts); }
-    finally { if (sperre) delete target._heilsperreBeimTod; if (stumm) delete target._stummBeimTod; }
+    try {
+      const zurueck = await this._heldNiederlageAblauf(target, source, ownerIdx, opts);
+      if (zurueck || target.hp > 0 || this.gs.result || !(this.gs.players[ownerIdx]?.heroes || []).includes(target)) return zurueck;
+      // Die Niederlage ist VOLLSTÄNDIG abgewickelt (Ausrüstung weg, Fenster gelaufen, als besiegtes Ziel gezählt): erst jetzt belebt, was „the next time … is defeated" wiederbelebt
+      // (Elixir of Immortality bei einem Tod außerhalb von Spells/Attacks).
+      await this.runHooks('onHeroDefeatAbgeschlossen', { hero: target, source, heroOwner: ownerIdx, _bypassDeadHeroFilter: true, _skipReactionCheck: true });
+      return target.hp > 0;
+    } finally { if (sperre) delete target._heilsperreBeimTod; if (stumm) delete target._stummBeimTod; }
   }
 
   async _heldNiederlageAblauf(target, source, ownerIdx, opts = {}) {
@@ -17331,6 +17340,16 @@ class GameEngine {
    * „When you sacrifice a target …, you may …" (Sacrificial Dagger): der Folge-Effekt läuft erst, wenn das Opfer das Brett WIRKLICH verlassen hat — seine Support Zone ist dann frei
    * (Skullmael's Greatsword darf hineinbeschwören), und ein gerettetes Opfer löst nichts aus. `onCreatureSacrificed` selbst läuft vor dem Abgang (die Instanz ist dort noch lesbar).
    */
+  /** Ein GERETTETES Opfer (Barrier of Undying, Great Immortal Hydra …) wurde nie geopfert: Stempel und Zugzähler (Ruin Mourner, Pyre Grill Master) zurück. */
+  _opferZuruecknehmen(inst) {
+    if (inst._opferer === undefined || inst.counters?._sacrificedTurn !== this.gs.turn) return;
+    if (inst.zone !== ZONES.SUPPORT || inst._deathResolved || !this.cardInstances.includes(inst)) return;
+    delete inst.counters._sacrificedTurn;
+    const ps = this.gs.players[inst._opferer];
+    delete inst._opferer;
+    if (ps?._creaturesSacrificedThisTurn > 0) ps._creaturesSacrificedThisTurn--;
+  }
+
   nachOpfer(inst, fn) {
     if (!inst || inst.id == null || inst.zone !== ZONES.SUPPORT || !this.cardInstances.includes(inst)) return fn();
     (this._nachOpferListe ||= []).push({ id: inst.id, fn });
@@ -17353,6 +17372,7 @@ class GameEngine {
     let r;
     try { r = await this._mitNiederlagenSammler(() => this._actionDestroyCardKern(source, targetCard, opts)); } finally { this._ersatzFensterEnde(targetCard); }
     await this._nachAbgangAbarbeiten();   // v1365
+    if (targetCard) this._opferZuruecknehmen(targetCard);
     if (this._nachOpferListe && targetCard) await this._nachOpferLaufen(targetCard.id, { nurWennWeg: targetCard });
     // ★ W78: ein Opfer der Zerstoerungsschleife, das stehen blieb (Schutz, gerettet), ist nicht mehr todgeweiht.
     if (this._destroyScope?._todgeweihte?.length && targetCard?.zone === ZONES.SUPPORT && this.cardInstances.includes(targetCard)) this._markeAusKlammerLoesen(this._destroyScope, targetCard);
@@ -17361,6 +17381,8 @@ class GameEngine {
 
   async _actionDestroyCardKern(source, targetCard, opts = {}) {
     if (!targetCard) return;
+    // Inzwischen anders vom Brett genommen (Dive Bomblebee legt sie im Massentod unters Deck und meldet nur die Instanz ab): kein Ziel mehr, sonst gäbe es die Karte doppelt.
+    if (targetCard instanceof CardInstance && targetCard.zone === ZONES.SUPPORT && !this.cardInstances.includes(targetCard) && this._istKreaturenInstanz(targetCard)) return;
     if (targetCard._deathResolved && targetCard.zone === ZONES.SUPPORT && this._istKreaturenInstanz(targetCard)) return;   // schon besiegt, ihr Abgang läuft gerade (Super-Killing Knife gegen Bomb Mite, Giant Exploding Skull gegen den Skull, der ihn ausgelöst hat): sonst läge sie doppelt in der Ablage
     if (targetCard._schonZerstoert) return;   // Jungle Moat: sie stirbt gerade, ihr verschobener Einsatz-Effekt will sie noch einmal zerstören
     // W19a (Al, 19.10.2026: „any card on the board that is not a Hero" schließt die oberste Karte des Coolness Stacks ein): eine
@@ -17544,6 +17566,7 @@ class GameEngine {
       };
       this.log('extra_life_creature_revive', { creature: targetCard.name, by: lifeMark?.by || 'Extra Life' });
     }
+    this._wbTokenMerken(targetCard, targetCard._reviveAfterDeath);
     this.log('destroy', { source: source?.name, target: targetCard.name });
 
     // Zone-anchored discard flight for board → discard moves. The
@@ -17586,6 +17609,7 @@ class GameEngine {
           source, type: 'destroy', _skipReactionCheck: true,
           istOpfer: !!opts.isSacrifice || (targetCard.counters?._sacrificedTurn === this.gs.turn),
         });
+        if (targetCard._deathClaim && this.kehrtNachTodZurueck(targetCard)) delete targetCard._deathClaim;
         if (targetCard._deathClaim) this._sendDeathClaimHold(targetCard);
       }
     }
@@ -19549,7 +19573,7 @@ class GameEngine {
       if (cardInstance._reviveAfterDeath?.sofort && (toZone === ZONES.DISCARD || toZone === ZONES.DELETED)) {
         const _sofortRev = cardInstance._reviveAfterDeath;
         _sofortRev.instId = cardInstance.id;
-        if (toZone === ZONES.DELETED) _sofortRev.ziel = 'deleted';
+        _sofortRev.ziel = toZone;
         delete cardInstance._reviveAfterDeath;
         _sofortWiederbelebt = !!(await this._wiederbelebungNachTod(_sofortRev));
       }
@@ -19658,7 +19682,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (fromZone === ZONES.SUPPORT && cardInstance._reviveAfterDeath && (toZone === ZONES.DISCARD || toZone === ZONES.DELETED)) {
       const _rev = cardInstance._reviveAfterDeath;
       _rev.instId = cardInstance.id;
-      if (toZone === ZONES.DELETED) _rev.ziel = 'deleted';
+      _rev.ziel = toZone;
       delete cardInstance._reviveAfterDeath;
       if (_rev.nachEffekt) {
         // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): ein geopferter Träger von Extra Life kehrt erst NACH dem Effekt zurück, der das Opfer
@@ -20564,7 +20588,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // beiden Stellen derselbe.
     const { canShareInto } = require('./_alice-shared');
     // ★ W62a: bei einer seitenfremden Beschwoerung (Styx: `opts.controller` ≠ Brettseite) teilt der KONTROLLEUR, die Zone liegt auf `playerIdx`.
-    const mayShare = (z) => canShareInto(this, opts.controller ?? playerIdx, heroIdx, z, opts.teilName || cardName, playerIdx);   // W66b: `opts.teilName` (Inyas Fantasy Buddys: alle teilen)
+    const mayShare = (z) => (opts.nebenSterbenden && z === zoneSlot && this._nurSterbendeImPlatz(playerIdx, heroIdx, z)) || canShareInto(this, opts.controller ?? playerIdx, heroIdx, z, opts.teilName || cardName, playerIdx);   // W66b: `opts.teilName` (Inyas Fantasy Buddys: alle teilen)
 
     // Auto-find first free slot when no specific slot requested
     // ★★ v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
@@ -20754,7 +20778,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   summonCreature(cardName, playerIdx, heroIdx, zoneSlot = -1, opts = {}) {
     this._trailWrite('summon', { cardName, note: `p${playerIdx}/h${heroIdx}` });
-    const placeResult = this.safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, { coverNested: !!opts.coverNested, controller: opts.controller });
+    const placeResult = this.safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, { coverNested: !!opts.coverNested, controller: opts.controller, nebenSterbenden: !!opts.nebenSterbenden });
     if (!placeResult) {
       // Placement fizzled after a Spider cost-payment marker was set
       // (cost was paid but no free slot was found). Drop the marker
@@ -21162,7 +21186,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         return false;
       }
     }
-    if (!opts.crossSidePlacement) {
+    if (!opts.crossSidePlacement && !opts.wiederbelebung) {   // Wiederbelebung: sie kehrt in die Zone zurück, in der sie schon stand
       const _csScript = loadCardEffect(cardName);
       if (_csScript?.placesOnOpponentBoard) {
         this.log('cross_side_summon_blocked', {
@@ -21201,9 +21225,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // steht und nicht an einer Namensliste haengt. Der normale Spielweg
     // aus der Hand laeuft ohnehin nicht hier durch, sondern ueber
     // `doPlayArtifact` in server.js.
+    // Ebenso eine eben besiegte Creature (`wiederbelebung`: Trial of Coolness, Zombified Assault): auf dem Brett WAR sie eine Creature.
     if (!opts.selfPlacement) {
       const _acCd = this._getCardDB()[cardName];
-      if (isArtifactCreature(_acCd)) {
+      if (!opts.wiederbelebung && isArtifactCreature(_acCd)) {
         this.log('artifact_creature_summon_blocked', {
           card: cardName,
           player: this.gs.players[playerIdx]?.username,
@@ -22374,6 +22399,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async _checkCreatureLeftBoardHandReactions(inst, hookCtx) {
     if (this.gs.result || !inst) return;
+    if (this.kehrtNachTodZurueck(inst)) return;   // sie kehrt gleich zurück — es gibt keine Karte, die auf die Hand gehen könnte
     if ((this._creatureLeftWindowDepth || 0) >= 2) return;
     const eff = this.getEffectiveCardData(inst);
     if (!eff || inst.faceDown || !hasCardType(eff, 'Creature') || hasCardType(eff, 'Token') || inst.counters?._spiegelKopie) return;
@@ -39285,12 +39311,15 @@ this._deathWatch = (this._deathWatchStack || []).length
   opferExtraLebenVormerken(inst, platz = {}) {
     if (!inst?.counters?._extraLife || inst._reviveAfterDeath) return false;
     const lifeMark = this._popExtraLife(inst.counters);
-    (this.gs._opferRevives || (this.gs._opferRevives = [])).push({
+    const rev = {
       name: inst.name, owner: inst.owner, originalOwner: inst.originalOwner,
       heroIdx: platz.heroIdx ?? inst.heroIdx, zoneSlot: platz.zoneSlot ?? inst.zoneSlot,
       by: lifeMark?.by || 'Extra Life', fireHooks: true, bypassSummoningSickness: true,
       nachEffekt: true, ausweichen: true, instId: inst.id,
-    });
+    };
+    this._wbTokenMerken(inst, rev);
+    if (rev.token) rev.ziel = this.tokenStapelZiel(inst);
+    (this.gs._opferRevives || (this.gs._opferRevives = [])).push(rev);
     this.log('extra_life_creature_revive', { creature: inst.name, by: lifeMark?.by || 'Extra Life' });
     return true;
   }
@@ -39310,21 +39339,69 @@ this._deathWatch = (this._deathWatchStack || []).length
     try {
       for (const rev of liste) {
         if (gs.result) break;
-        const bps = gs.players[this.kartenBesitzerVon(rev)];
         const alt = this.cardInstances.find(c => c.id === rev.instId);
-        // Tokens liegen im Gelöscht-Stapel (`_wiederbelebungNachTod` holt sie wie bisher ohne Stapel-Eintrag zurück); jede andere Karte muss noch in der Ablage liegen.
-        if (!bps || !((bps.discardPile || []).includes(rev.name) || (alt && this.isTokenCard(alt) && (bps.deletedPile || []).includes(rev.name)))) continue;
+        if (!this._wbStapel(rev)) continue;   // die Karte liegt nicht mehr dort, wohin sie fiel (anders zurückgeholt)
         if (loadCardEffect(rev.name)?.sharesHpWithHero) {
           const wirt = gs.players[rev.owner]?.heroes?.[rev.heroIdx];
           if (!(wirt?.name && wirt.hp > 0)) continue;
         }
         if (await this._wiederbelebungNachTod(rev)) {
-          if (alt && alt.zone === ZONES.DISCARD) this._untrackCard(alt.id);   // wiederbelebt → die Ablage-Instanz ist verbraucht
+          if (alt && (alt.zone === ZONES.DISCARD || alt.zone === ZONES.DELETED)) this._untrackCard(alt.id);   // wiederbelebt → die Stapel-Instanz ist verbraucht
         }
       }
     } finally {
       this._opferReviveLaeuft = false;
     }
+  }
+
+  /**
+   * Kehrt die sterbende Creature gleich nach ihrem Tod in ihre Zone zurück (Loyal Bone Dog, Extra Life von Trial of Coolness — `_reviveAfterDeath` schon gestempelt)? Dann gibt es
+   * keinen Kadaver zu holen: Hunting, Sas'Za, Fun-Fun Circus Director, Paraseed und Homecoming fragen das vor ihrem Angebot („der Besitzer rettet zuerst"), die Karte gab es sonst doppelt.
+   */
+  kehrtNachTodZurueck(inst) {
+    return !!inst?._reviveAfterDeath && this.darfAusAblageAufsFeld(inst.name);
+  }
+
+  /** Ein Token ist kein Kartenname, sondern ein Satz Zähler auf der Instanz; wer ihn wiederbelebt (Extra Life, Elixir of Immortality), nimmt sie mit. `null` = keine Zähler-Identität. */
+  tokenZustand(inst) {
+    const c = inst?.counters;
+    if (!c || !c._cardDataOverride) return null;
+    const out = {};
+    for (const k of TOKEN_ZUSTAND) if (c[k] !== undefined) out[k] = k === '_cardDataOverride' ? { ...c[k] } : c[k];
+    return out;
+  }
+
+  /** Wiederbelebungsabsicht um das ergänzen, was der Tod wegräumt: ist es ein Token, liegt eine echte Karte darunter, welche Zähler machen ihn aus? VOR dem Abgang aufrufen. */
+  _wbTokenMerken(inst, rev) {
+    if (!inst || !rev || rev.token !== undefined) return;
+    const roh = this._getCardDB()[inst.name];
+    const ov = inst.counters?._cardDataOverride;
+    rev.token = !!((ov && hasCardType(ov, 'Token')) || (roh && hasCardType(roh, 'Token')));
+    if (!rev.token) return;
+    rev.unterkarte = !!(roh && !hasCardType(roh, 'Token'));
+    rev.tokenState = this.tokenZustand(inst);
+  }
+
+  /**
+   * Wo liegt die gefallene Karte, die zurückkehren soll? 'discard' | 'deleted' | 'stack' (Wildurs Coolness Stack) | 'token' (Token ohne Karte darunter: nirgends) | null = nicht mehr da
+   * (auf der Hand, übernommen, gerettet, anders zurückgeholt) — dann kehrt nichts zurück, sonst gäbe es sie zweimal.
+   */
+  _wbStapel(rev) {
+    if (rev.token && !rev.unterkarte) return 'token';
+    const besitzer = this.kartenBesitzerVon(rev);
+    const ps = this.gs.players[besitzer];
+    if (!ps || (rev.ziel !== undefined && rev.ziel !== 'discard' && rev.ziel !== 'deleted')) return null;
+    if (rev.ziel === 'deleted') return (ps.deletedPile || []).includes(rev.name) ? 'deleted' : null;
+    if ((ps.discardPile || []).includes(rev.name)) return 'discard';
+    const oben = this.getCoolnessStackTopInst(besitzer);
+    return oben && oben.name === rev.name && oben._wildurKadaver ? 'stack' : null;
+  }
+
+  /** Liegen auf diesem Platz nur noch Creatures, deren Tod schon feststeht (Alices geteilte Zone, alle Kopien im selben Schlag besiegt)? Für eine Rückkehr in „dieselbe Zone" ist er frei. */
+  _nurSterbendeImPlatz(seite, heroIdx, slotIdx) {
+    const slot = this.gs.players[seite]?.supportZones?.[heroIdx]?.[slotIdx] || [];
+    const da = this.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.zoneSlot === slotIdx && this.physicalSide(c) === seite && slot.includes(c.name));
+    return slot.length > 0 && da.length >= slot.length && da.every(c => c._deathResolved);
   }
 
   /** Ist die gefallene Creature mit dieser Instanz-Id über `_reviveAfterDeath` schon zurückgekehrt (Cute Phoenix, Loyal Bone Dog, Extra Life)? Gefragt vom Elixir of Immortality. */
@@ -39357,8 +39434,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // sichtbar — die Karte bleibt in der Ablage, kein Ausweichplatz.
     // ★ W64a: die Kreatur kehrt in IHRE Zone zurueck — liegen dort noch gleichnamige Kreaturen (Alice-Stapel, „identical names share 1 Support Zone"),
     // ist die Zone fuer sie nicht belegt, sondern geteilt: die Wiederbelebung stapelt sich (statt zu fizzeln, nachdem Bone Dog & Co. bezahlt sind).
+    const _nebenSterbenden = this._nurSterbendeImPlatz(reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot);
     const _wbTeilt = !!reviveAfterDeath && this.supportSlotBelegt(reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot)
-      && require('./_alice-shared').canShareInto(this, reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot, reviveAfterDeath.name);
+      && (_nebenSterbenden || require('./_alice-shared').canShareInto(this, reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot, reviveAfterDeath.name));
     if (reviveAfterDeath && !_wbTeilt && this.supportSlotBelegt(reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot)) {
       this.log('creature_revive_fizzle', { target: reviveAfterDeath.name, by: reviveAfterDeath.by || null, reason: 'zone_taken' });
       await this.zeigeFizzle(reviveAfterDeath.by || reviveAfterDeath.name, { playerIdx: reviveAfterDeath.owner, grund: 'zone_taken' });
@@ -39370,6 +39448,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Weigerung vorbei.
       this.log('creature_revive_fizzle', { target: reviveAfterDeath.name, by: reviveAfterDeath.by || null, reason: 'cannot_be_revived' });
       await this.zeigeFizzle(reviveAfterDeath.by || reviveAfterDeath.name, { playerIdx: reviveAfterDeath.owner, grund: 'cannot_be_revived' });
+      return false;
+    } else if (!this._wbStapel(reviveAfterDeath)) {
+      this.log('creature_revive_fizzle', { target: reviveAfterDeath.name, by: reviveAfterDeath.by || null, reason: 'card_gone' });
       return false;
     } else {
       // Eigene Wiederbelebungs-Animation (Cute Phoenix: Flammensammeln, Feuer-Ei, Explosion, `phoenix_rebirth`): der Stempel nennt Typ, Wartezeit (= Bild der Explosion + Mount-Vorlauf)
@@ -39385,28 +39466,27 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Pop the just-discarded card from its original owner's
       // discard pile so the revived instance isn't a duplicate.
       // ★ v1389: ueber die EINE Ablage-Stelle (Lethe, Heimkehr-Besitzer).
-      // Liegt die Karte nicht in der Ablage (Token → Deleted), wird wie
-      // bisher trotzdem zurueckgeholt.
+      // Ein Token ohne Karte darunter liegt in keinem Stapel (`_wbStapel`: 'token').
       const _pileOwner = this.kartenBesitzerVon(reviveAfterDeath);
       const origPs = this.gs.players[_pileOwner];
       let _ablage = null;
       let _ausGeloescht = null;
-      if (origPs) {
-        const dIdx = origPs.discardPile.lastIndexOf(reviveAfterDeath.name);
-        if (dIdx >= 0) _ablage = await this.ablageEntnahme(reviveAfterDeath.owner, _pileOwner, dIdx, { source: reviveAfterDeath.by });
-        else {
-          // Hat Wildur den Kadaver auf den Coolness Stack umgeleitet, liegt er dort
-          // obenauf: er ist die Karte, die wiederbelebt wird, keine zweite Kopie (A04-cute-17).
-          const sInst = this.getCoolnessStackTopInst(_pileOwner);
-          if (sInst && sInst.name === reviveAfterDeath.name && sInst._wildurKadaver) {
-            await this.actionPopCoolnessStackTo(_pileOwner, 'board');
-          } else if (reviveAfterDeath.ziel === 'deleted') {
-            // Wurde die besiegte Karte GELOESCHT statt abgelegt (Ghazma, The Root of all Evil, Vacarn …), liegt sie zuoberst im Geloescht-Stapel: genau
-            // diese Karte kehrt zurueck. Ohne Entnahme gab es sie danach zweimal (Brett UND Stapel). Tokens hinterlassen dort keine eigene Karte.
-            const gIdx = (origPs.deletedPile || []).lastIndexOf(reviveAfterDeath.name);
-            if (gIdx >= 0) _ausGeloescht = this.takeFromPileSync(_pileOwner, 'deleted', gIdx, { source: reviveAfterDeath.by });
-          }
-        }
+      const _stapel = this._wbStapel(reviveAfterDeath);   // nach der Animation noch einmal
+      if (_stapel === 'discard') {
+        _ablage = await this.ablageEntnahme(reviveAfterDeath.owner, _pileOwner, origPs.discardPile.lastIndexOf(reviveAfterDeath.name), { source: reviveAfterDeath.by });
+      } else if (_stapel === 'stack') {
+        // Hat Wildur den Kadaver auf den Coolness Stack umgeleitet, liegt er dort
+        // obenauf: er ist die Karte, die wiederbelebt wird, keine zweite Kopie (A04-cute-17).
+        await this.actionPopCoolnessStackTo(_pileOwner, 'board');
+      } else if (_stapel === 'deleted') {
+        // Wurde die besiegte Karte GELOESCHT statt abgelegt (Ghazma, The Root of all Evil, Vacarn …), liegt sie zuoberst im Geloescht-Stapel: genau
+        // diese Karte kehrt zurueck (beim Biomancy-/Boulder-Token die Potion darunter). Ohne Entnahme gab es sie danach zweimal (Brett UND Stapel).
+        _ausGeloescht = this.takeFromPileSync(_pileOwner, 'deleted', origPs.deletedPile.lastIndexOf(reviveAfterDeath.name), { source: reviveAfterDeath.by });
+      }
+      if (!_stapel || (_stapel === 'discard' && !_ablage) || (_stapel === 'deleted' && !_ausGeloescht)) {   // inzwischen weg, oder der Stapel gibt keine Karten her (The Eye of Ren …)
+        this.log('creature_revive_fizzle', { target: reviveAfterDeath.name, by: reviveAfterDeath.by || null, reason: 'card_gone' });
+        await this.zeigeFizzle(reviveAfterDeath.by || reviveAfterDeath.name, { playerIdx: reviveAfterDeath.owner, grund: 'card_gone' });
+        return false;
       }
       // Re-summon. Default (Bone Dog etc.) is hooks-suppressed: the
       // revived creature is the same one that just died, so on-summon
@@ -39422,7 +39502,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         reviveAfterDeath.owner,
         reviveAfterDeath.heroIdx,
         reviveAfterDeath.zoneSlot,
-        { skipHooks: !fireHooks, skipBeforeSummon: true, wiederbelebung: true, source: reviveAfterDeath.by,
+        { skipHooks: !fireHooks, skipBeforeSummon: true, wiederbelebung: true, source: reviveAfterDeath.by, nebenSterbenden: _nebenSterbenden,
+          // Token: seine Zähler VOR den Eintritts-Hooks setzen (`_effectOverride` bestimmt das Skript), mit vollen HP.
+          ...(reviveAfterDeath.tokenState ? { _vorHooks: (inst) => {
+            const z = reviveAfterDeath.tokenState;
+            Object.assign(inst.counters, { ...z, ...(z._cardDataOverride ? { _cardDataOverride: { ...z._cardDataOverride } } : {}) });
+            if (z._cardDataOverride?.hp != null) { inst.counters.maxHp = z._cardDataOverride.hp; inst.counters.currentHp = z._cardDataOverride.hp; }
+          } } : {}),
           ...(Number.isInteger(reviveAfterDeath.controller) && reviveAfterDeath.controller !== reviveAfterDeath.owner ? { controller: reviveAfterDeath.controller } : {}),
           // v1389: zaehlt die Wiederbelebung als Beschwoerung aus der
           // Ablage (Cute Phoenix, Als Ruling 25.9.), tragen auch die
@@ -39447,10 +39533,12 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (reviveResult?.inst) this.ablageLandung(reviveResult.inst, _ablage, reviveAfterDeath.alsAblageBeschwoerung ? 'place' : 'revive');
         else this.ablageRueckgabe(_ablage);
       }
-      if (_ausGeloescht) {
-        if (!reviveResult?.inst) this.returnToPile(_pileOwner, 'deleted', _ausGeloescht.name, _ausGeloescht.idx);
-        else if (_pileOwner !== (reviveResult.inst.controller ?? reviveResult.inst.owner)) reviveResult.inst.originalOwner = _pileOwner;
+      if (!reviveResult?.inst) {   // letzte Sperre (Zonenrecht, versiegelte Zone …): die Karte bleibt, wo sie lag
+        if (_ausGeloescht) this.returnToPile(_pileOwner, 'deleted', _ausGeloescht.name, _ausGeloescht.idx);
+        this.log('creature_revive_fizzle', { target: reviveAfterDeath.name, by: reviveAfterDeath.by || null, reason: 'summon_blocked' });
+        return false;
       }
+      if (_ausGeloescht && _pileOwner !== (reviveResult.inst.controller ?? reviveResult.inst.owner)) reviveResult.inst.originalOwner = _pileOwner;
       if (reviveResult?.inst && reviveAfterDeath.instId) (this._nachTodZurueck || (this._nachTodZurueck = new Set())).add(reviveAfterDeath.instId);
       if (reviveResult?.inst && !fireHooks) await this._runReviveHook(reviveResult.inst);
       if (reviveResult?.inst && reviveAfterDeath.bypassSummoningSickness) {
@@ -69795,6 +69883,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       },
       source: e.source, type: e.type, _skipReactionCheck: true,
     });
+    this._wbTokenMerken(e.inst, e.inst._reviveAfterDeath);
+    if (e.inst._deathClaim && this.kehrtNachTodZurueck(e.inst)) delete e.inst._deathClaim;   // der Besitzer rettet zuerst (Bone Dog, Extra Life): nichts zu übernehmen
     const _claim = e.inst._deathClaim || null;
     if (_claim) this._sendDeathClaimHold(e.inst);
     // PHYSICAL side is where the supportZones array actually contains
@@ -70020,6 +70110,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (e.inst._reviveAfterDeath?.sofort) {
       const _sofortRev = e.inst._reviveAfterDeath;
       _sofortRev.instId = e.inst.id;
+      _sofortRev.ziel = _creatureDest;
       e.inst._reviveAfterDeath = null;
       await this._wiederbelebungNachTod(_sofortRev);
     }
@@ -70052,7 +70143,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // protected".
     const reviveAfterDeath = e.inst._reviveAfterDeath;
     if (reviveAfterDeath) reviveAfterDeath.instId = e.inst.id;
-    if (reviveAfterDeath && !(e.inst.name && hasCardType(this.getEffectiveCardData(e.inst) || {}, 'Token'))) reviveAfterDeath.ziel = _creatureDest;   // wo die Karte gelandet ist (s. `_wiederbelebungNachTod`)
+    if (reviveAfterDeath) reviveAfterDeath.ziel = _creatureDest;   // wo die Karte gelandet ist (s. `_wbStapel`)
     // ── EINLOESUNG DES ANSPRUCHS (v679b) ────────────────────────
     // Laeuft nach ALLEN Todeslistenern und nach dem Untracking —
     // die Creature war fuer jeden on-death-Effekt regulaer tot.
@@ -72882,6 +72973,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // full 150 HP delta and ends up at 400/400, not at 350/350 (which
     // would silently revert the Resuscitation buff).
     const oldName = hero.name;
+    await this._formAblegen(hero, hs, heroIdx, true);
     const oldBaseMaxHp = cardDB[oldName]?.hp || 0;
     const newBaseMaxHp = newCardData.hp || oldBaseMaxHp;
     let ascensionDelta = newBaseMaxHp - oldBaseMaxHp;
@@ -72949,6 +73041,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ascendedScript?.onAscendSetup) {
       ascendedScript.onAscendSetup(gs, hs, heroIdx, this);
     }
+    if (plainForm) await this._formAntreten(hs, heroIdx);
     // ★ W55a: Formwechsel melden (Cykyran War Counselor u. a. buchen auf den neuen Grundwert um) — direkt hinter der Zustandsuebertragung, vor Animation/Bonus.
     await this.fireFormChanged(hero, { kind: 'ascend', heroOwner: hs, playerIdx: pi, heroIdx, oldHeroName: oldName, newHeroName: cardName, newCardData });
     // ★ Night, the Herald of Chess (20.12.2026): „it keeps all effects gained this way" — die Namen der gelöschten Helden (`hero._nightGewonnen`) bleiben als GEWONNENE Effekte. Der Name, den der Held
@@ -72975,16 +73068,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._broadcastEvent('hero_ascension', { owner: hs, heroIdx, oldHero: oldName, newHero: cardName, ...(_morph ? {} : { skipMorph: true }) });
     // ── Form stack ──
     // Cards that can Descend need to know what they came FROM. Pushed
-    // for every Ascension of a stack-forming card so a later Descend
-    // pops exactly one level (Waflav: base → Stormkissed → Deep-Drowned
-    // descends back to Stormkissed, not to base).
-    // ★ 28.8.: `opts.forceFormStack` — das Flag haengt an der Karte, zu
-    // der man aufsteigt, und genau das traegt hier nicht. Throne Robber
-    // steigt zu BELIEBIGEN Ascended Heroes auf; keiner der 28 fuehrt
-    // `formsAscensionStack`. Ohne Zwang am Aufrufer bliebe der Stapel
-    // leer, und der spaetere Descend wuerde still fehlschlagen, weil
-    // `performDescend` ohne `_formStack` sofort aussteigt.
-    if (ascendedScript?.formsAscensionStack || opts.forceFormStack || hero._shapeshiftBase) {
+    // for EVERY form change so a later Descend pops exactly one level
+    // (Waflav: base → Stormkissed → Deep-Drowned descends back to
+    // Stormkissed, not to base).
+    // Auch beim gewöhnlichen Aufstieg: die Abstammungslinie allein weiß nicht, WAS darunter liegt — eine per True Form aufgelegte Form ginge verloren, und Tempeluna
+    // (zwei Basisformen) würde immer zur ersten. `performDescend` leitet nur noch ohne Stapel (alte Stände, Puzzle) aus der Linie ab.
+    if (cardDB[hero._shapeshiftBase || oldName]) {
       if (!Array.isArray(hero._formStack)) hero._formStack = [];
       hero._formStack.push(hero._shapeshiftBase || oldName);   // ein verwandelter ??? liegt darunter, nicht seine geliehene Gestalt
     }
@@ -73035,6 +73124,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `opts.skipBonus`: „but you don't get the Ascension Bonus of the
     // Hero you Ascend to" (Throne Robber). Gilt fuer den WEG, nicht
     // fuer die Zielkarte — deshalb hier und nicht als Kartenflag.
+    // `onAscendEffect`: „When you Ascend this Hero, …" steht im EFFEKTTEXT (Stormkissed Waflav), nicht im Bonusfeld — das gilt auch beim Throne Robber.
+    if (ascendedScript?.onAscendEffect && !opts.notAnAscension) await ascendedScript.onAscendEffect(this, pi, heroIdx, hs);
     if (ascendedScript?.onAscensionBonus && !opts.skipBonus && !opts.notAnAscension) {
       await ascendedScript.onAscensionBonus(this, pi, heroIdx, hs);
     }
@@ -73499,6 +73590,25 @@ this._deathWatch = (this._deathWatchStack || []).length
         || /\bcondition cannot be (?:negated|ignored)\s+or\s+substituted/i.test(text);
   }
 
+  /**
+   * FORMWECHSEL — was ein Hero seinem Träger als Stempel gibt (Karians und Broghans Immunitäten, Idas Einzelziel, Friedhelms Aktionsgrenze, Taios ATK je Artefakt, Heinz' HP-Zuschlag,
+   * Damsel-Cecilias Extra-Leben …), gehört der FORM: beim Aufstieg, unter True Form und beim Abstieg geht es mit ihr (`hooks.onIdentityLost`, derselbe Vertrag wie bei der geliehenen
+   * Gestalt des Shapeshifters). Aufruf VOR der Umbenennung. Skript-Marke `formwechselBehaelt` (Pseudonia): was sie selbst aufgenommen hat, überdauert eine Form ÜBER ihr.
+   */
+  async _formAblegen(hero, hs, heroIdx, aufstieg) {
+    const inst = this.cardInstances.find(c => c.zone === 'hero' && c.owner === hs && c.heroIdx === heroIdx);
+    if (!inst || (aufstieg && !hero._shapeshiftBase && loadCardEffect(inst.name)?.formwechselBehaelt)) return;
+    await this.loseHeroEffect(inst, 'formwechsel');
+  }
+
+  /** Gegenstück NACH der Umbenennung: eine gewöhnliche Hero-Karte, die (wieder) oben liegt, richtet ihre Stempel sofort ein — nur Karten, die sie auch abräumen (`onIdentityLost`). */
+  async _formAntreten(hs, heroIdx) {
+    const inst = this.cardInstances.find(c => c.zone === 'hero' && c.owner === hs && c.heroIdx === heroIdx);
+    const script = inst && loadCardEffect(inst.name);
+    if (!script?.hooks?.onIdentityLost || script.onAscendSetup || script.formwechselBehaelt) return;
+    await this.initGainedHeroEffect(inst, 'formwechsel');
+  }
+
   async performDescend(pi, heroIdx, opts = {}) {
     const gs = this.gs;
     const ps = gs.players[pi];
@@ -73552,6 +73662,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     stack.pop();
     if (stack.length === 0) delete hero._formStack;
+    await this._formAblegen(hero, hs, heroIdx, false);
 
     // ── HP BEIM ABSTIEG (Als Ruling 31.8., BINDEND) ────────────────
     //   „Bei Abstieg soll der Hero niemals revived oder geheilt werden.
@@ -73573,7 +73684,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     //   Die Differenz wird aus den GEDRUCKTEN Werten gebildet, nicht aus
     //   `hero.maxHp`: Buffs und Ausruestung gehoeren dem Helden, nicht
     //   der Form, und duerfen beim Formwechsel nicht mitwandern.
-    const oldBaseMaxHp = cardDB[oldName]?.hp || 0;
+    const oldBaseMaxHp = cardDB[oldName]?.hp || newCardData.hp || 0;   // Styx, the Opened Gate: „stats are equal to its base Hero's stats" (keine gedruckten HP) → Differenz 0
     const newBaseMaxHp = newCardData.hp || oldBaseMaxHp;
     const descendDelta = newBaseMaxHp - oldBaseMaxHp;   // negative going down
     const alteHp = hero.hp || 0;
@@ -73652,6 +73763,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Let the form we land on re-install its passive (bypassLevelReq etc.).
     const newScript = loadCardEffect(newName);
     if (newScript?.onAscendSetup) newScript.onAscendSetup(gs, hs, heroIdx, this);
+    await this._formAntreten(hs, heroIdx);
     // ★ W55a: Formwechsel melden (siehe performAscension).
     await this.fireFormChanged(hero, { kind: 'descend', heroOwner: hs, playerIdx: pi, heroIdx, oldHeroName: oldName, newHeroName: newName, newCardData });
 

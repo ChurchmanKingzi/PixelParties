@@ -164,8 +164,12 @@ module.exports = {
       if (ctx.cardZone !== 'area') return;
       if (ctx._inSacrificeBatch) return; // batch handled above — no double-draw
       const drawPlayer = ctx.source?.owner ?? ctx.creature?.controller ?? ctx.creature?.owner;
-      await offerDraw(ctx._engine, drawPlayer, 1);
-      if (ctx._engine.zaehltAlsHeld?.(ctx.creature)) await offerDraw(ctx._engine, drawPlayer, 3);   // W79: Bull zaehlt auch als geopferter Hero
+      const auchHeld = ctx._engine.zaehltAlsHeld?.(ctx.creature);   // W79: Bull zaehlt auch als geopferter Hero
+      await ctx._engine.nachOpfer(ctx.creature, async () => {   // ein gerettetes Opfer löst nichts aus
+        if (ctx.card.zone !== 'area') return;
+        await offerDraw(ctx._engine, drawPlayer, 1);
+        if (auchHeld) await offerDraw(ctx._engine, drawPlayer, 3);
+      });
     },
 
     // Heroes — draw 3 per sacrificed Hero (flagged via isSacrifice).

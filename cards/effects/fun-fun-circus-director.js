@@ -91,7 +91,7 @@ async function reagieren(engine, director, pi, tot, toteInst) {
   });
 
   // ── Stufe 2: zweiter Abwurf → zurueck auf die Hand ────────────
-  if (toteInst._deathClaim) return true;
+  if (toteInst._deathClaim || engine.kehrtNachTodZurueck(toteInst)) return true;   // kehrt sie ohnehin aufs Brett zurück, geht sie nicht auf die Hand
   const wahl2 = await abwurfWaehlen(engine, pi,
     `Discard a second card to add ${tot.name} back to your hand instead of sending it to the discard pile?`);
   if (!wahl2 || toteInst._deathClaim) return true;

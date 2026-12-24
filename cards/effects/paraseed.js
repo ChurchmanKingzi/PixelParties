@@ -158,7 +158,7 @@ module.exports = {
       if (slot < 0) return;                                 // keine freie Zone → Ablage
 
       const inst = engine.cardInstances.find(c => c.id === tot.instId);
-      if (!inst) return;
+      if (!inst || engine.kehrtNachTodZurueck(inst)) return;   // Trial of Coolness holt sie in ihre alte Zone zurück
 
       inst._deathClaim = {
         to: 'support',

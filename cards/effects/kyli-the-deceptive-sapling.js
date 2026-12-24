@@ -244,7 +244,7 @@ module.exports = {
 
   hooks: {
     /**
-     * Stufe 1 — pruefen und vormerken. Hier NICHT platzieren: der
+     * Pruefen und vormerken. Hier NICHT platzieren: der
      * Tribut steht noch in seiner Zone (siehe Kopfkommentar).
      */
     onCreatureSacrificed: async (ctx) => {
@@ -256,41 +256,12 @@ module.exports = {
       // Anti-Schleife: Biomancy-Tokens sind Potions.
       if (isPotionCardName(engine, opferName)) return;
 
-      if (alreadyUsedThisTurn(engine, ctx.card)) return;
-      markUsedThisTurn(engine, ctx.card);
-
-      // Hand-Substitut (Chosen Sacrifice): kein Brett-Slot beteiligt, es
-      // kommt kein Death-Hook — sofort ausfuehren.
-      if (opfer?.zone === 'hand') { await resolveKyli(ctx); return; }
-
-      if (!ctx.card.counters) ctx.card.counters = {};
-      ctx.card.counters._kyliPendingId = opfer?.id ?? null;
-    },
-
-    /**
-     * Stufe 2 — ausfuehren. Der Slot des Tributs ist ab hier frei.
-     * `onCreatureDeath` feuert fuer JEDEN Tod, deshalb der Abgleich der
-     * vorgemerkten Instanz-ID.
-     */
-    onCreatureDeath: async (ctx) => {
-      const pending = ctx.card?.counters?._kyliPendingId;
-      if (pending == null) return;
-      const gestorben = ctx.creature?.instId ?? ctx.creature?.id;
-      if (gestorben !== pending) return;
-      delete ctx.card.counters._kyliPendingId;
-      await resolveKyli(ctx);
-    },
-
-    /**
-     * Aufraeumen: stirbt der Tribut wider Erwarten nie (abgefangene
-     * Zerstoerung, Partieende mitten in der Kette), darf die Vormerkung
-     * nicht in die naechste Runde lecken und dort einen fremden Tod
-     * einfangen.
-     */
-    onTurnEnd: async (ctx) => {
-      if (ctx.card?.counters?._kyliPendingId != null) {
-        delete ctx.card.counters._kyliPendingId;
-      }
+      // Der Slot des Tributs ist erst nach seinem Abgang frei; ein gerettetes Opfer löst nichts aus. Hand-Substitut (Chosen Sacrifice): sofort.
+      await engine.nachOpfer(opfer, async () => {
+        if (alreadyUsedThisTurn(engine, ctx.card)) return;
+        markUsedThisTurn(engine, ctx.card);
+        await resolveKyli(ctx);
+      });
     },
   },
 };

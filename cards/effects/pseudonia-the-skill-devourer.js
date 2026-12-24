@@ -214,6 +214,7 @@ function cpuSollAufnehmen(engine, d) {
 }
 
 module.exports = {
+  formwechselBehaelt: true,   // Engine `_formAblegen`: was sie selbst aufgenommen hat, behält sie auch unter einer aufgelegten Form
   activeIn: ['hero'],
 
   /**
