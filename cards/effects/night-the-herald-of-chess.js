@@ -138,6 +138,8 @@ module.exports = {
       for (const a of andere) {
         const h = gs.players[seite]?.heroes?.[a.idx];
         if (!h?.name) continue;
+        // Hel: ihr eigenes Artifact wandert mit. Dessen max-HP-Bonus hängt danach an Night, darum zählt für die Summe Hels Wert OHNE es.
+        if (await loadCardEffect(a.effekt)?.vorLoeschenMitnehmen?.(engine, { seite, von: a.idx, nach: heroIdx, durch: CARD_NAME })) a.maxHp = h.maxHp;
         const alt = { ...h };
         const ok = await engine.deleteHero(seite, a.idx, CARD_NAME, { skipAllDeadCheck: true });
         if (!ok) continue;

@@ -160,7 +160,7 @@ const SZENEN = {
     }
     return r;
   },
-  // Night löscht Hel, Sid und Kassaran (21): ihr Start-Teil läuft nicht noch einmal, Night erbt Hels Artifact-Namen, Kassarans Namen und Sids Karten; Tri Fecta über True Form bringt seine Puppets mit, mit der Form gehen sie wieder, ohne dass der Hero fällt
+  // Night löscht Hel, Sid und Kassaran (21): ihr Start-Teil läuft nicht noch einmal, Hels Artifact wandert mit zu Night (halbiert dort Schaden), Night erbt Kassarans Namen und Sids Karten; Tri Fecta über True Form bringt seine Puppets mit, mit der Form gehen sie wieder, ohne dass der Hero fällt
   startTeilNight: async () => {
     const r = [], N = 'Night, the Herald of Chess', T = 'Tri Fecta, the Puppet Master', A = 'Diver Helmet';
     const nacht = async (a, b, m) => {
@@ -170,7 +170,10 @@ const SZENEN = {
       g.on(/^Night/, 'yes'); h[0]._nightFirstTurn = g.gs.turn; await g.run(g.e.runHooks('onTurnStart', { activePlayer: 0, isMyTurn: true })); await g.settle();
       return [h.map(x => x.name), vor, z() - vor, ...m(g, h[0])];
     };
-    r.push(await nacht('Hel, the Bound Specter', 'Kassaran, Seer of Everything', (g, n) => [n._helEffectArtifactName, n._kassaranDeclared, g.ps[0].discardPile.includes(A)]));
+    r.push(await nacht('Hel, the Bound Specter', 'Kassaran, Seer of Everything', (g, n) => [n._helEffectArtifactName, n._kassaranDeclared, g.ps[0].discardPile.includes(A), g.sup(0), n.maxHp]));
+    { const g = await game({ heroes: [N, 'Hel, the Bound Specter', 'Santa Klaus'] }, {}, { phase: 2 }), h = g.ps[0].heroes; g.on(/^Hel, the/, A, { always: true }); g.ps[0].mainDeck.push(A); await g.run(g.e.runHooks('onBeforeHandDraw', {})); await g.settle(); g.on(/^Night/, 'yes');
+      h[0]._nightFirstTurn = g.gs.turn; await g.run(g.e.runHooks('onTurnStart', { activePlayer: 0, isMyTurn: true })); await g.settle(); const vor = h[0].hp; await g.run(g.e.actionDealDamage({ name: 'x', owner: 1, heroIdx: 0 }, h[0], 101, 'other')); const schaden = vor - h[0].hp; await g.end();
+      r.push([schaden, h[0].hp > 0, g.sup(0)[0], g.ps[0].discardPile.includes(A)]); }
     r.push(await nacht('Sid, the King of Thieves', 'Santa Klaus', (g) => [g.ps[0].hand, g.ps[0]._handLevelOffsetHeroFilter]));
     { const g = await game({ hand: ['True Form', T], heroes: [{ abil: [MA] }] }, {}, { phase: 2 }), h = g.ps[0].heroes[0]; g.on(/^True Form/, T); await g.play(0, 'True Form', { hero: 0 }); r.push([h.name, g.sup(0)[0], h.hp]); await g.run(g.e.performTrueFormRevert(0, 0, 0)); await g.settle(); r.push([h.name, g.sup(0)[0], h.hp]); }
     return r;

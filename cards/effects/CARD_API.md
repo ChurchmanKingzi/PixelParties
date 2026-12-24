@@ -29303,3 +29303,4 @@ Themenprüfung über den ganzen Kartenpool. Häufigste Fehlerquellen: Brettseite
 - **Teleport:** Karten, die nur als Ability gelten (`SM.geltendeAbilities`: Cloak of Edge), ziehen mit, wenn drüben Platz ist, und verhindern den Tausch nie.
 
 * **Opferziele tragen `istOpfer: true`** (`resolveSacrificeCost` setzt es selbst): „sacrifice" ist kein „choose" — Thicket sperrt sie nicht. Nennt der Text eine Wahl („choose Creatures … and sacrifice them", Gloomy Village), `untargetable_all` selbst ausfiltern.
+* **`vorLoeschenMitnehmen(engine, { seite, von, nach, durch })`** am Hero-Skript: läuft, BEVOR Night den Hero löscht; `true` = eine Karte ist mit umgezogen (nur Hel: ihr eigenes Artifact).

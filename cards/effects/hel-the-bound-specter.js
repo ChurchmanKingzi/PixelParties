@@ -202,6 +202,18 @@ module.exports = {
   /** Night, the Herald of Chess löscht Hel: ihr Start-Teil ist gelaufen, das Artifact bleibt „an Artifact with the same name". */
   startTeilErben(engine, { alt, neu }) { if (alt._helEffectArtifactName) neu._helEffectArtifactName = alt._helEffectArtifactName; },
 
+  /**
+   * Night löscht Hel (Spielgestalter 24.12.2026): das per EIGENEM Effekt angelegte Artifact geht ausnahmsweise nicht in die Ablage, sondern wandert mit zu Night — und zählt dort weiter als „equipped
+   * by its own effect" (Marke `_helEffectEquip` an der Instanz). Nur ohne freien Platz bzw. wenn das Artifact Night nicht erlaubt ist, gilt die Standardregel (Ablage). Läuft VOR dem Löschen.
+   */
+  async vorLoeschenMitnehmen(engine, { seite, von, nach, durch }) {
+    const inst = _findOwnEffectArtifact(engine, seite, von);
+    const slot = _firstFreeSupportSlot(engine.gs.players[seite], nach);
+    if (!inst || slot < 0) return false;
+    const r = await engine.actionTransferAttachment(inst, seite, nach, slot, { sourceName: durch, quiet: true, ignoreGateShield: true });
+    return r?.success === true;
+  },
+
   // CPU auto-responses for Hel's two prompts (routed here by title).
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic' || !promptData) return undefined;
