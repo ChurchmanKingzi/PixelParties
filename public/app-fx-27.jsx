@@ -259,6 +259,7 @@ function ppFx27KannFigur(zone) {
 function ppFx27Figur(srcEl, tgtEl, opt) {
   opt = opt || {};
   if (!ppFx27KannFigur(srcEl) || !tgtEl || !tgtEl.isConnected) return null;
+  if (srcEl._ppFx140) srcEl._ppFx140.schluss();   // noch auf dem Rückweg einer Rettung (app-fx-140): die echte Figur wird wieder gezeigt
   const HA = window.HeroIdleAnims;
   const ls0 = HA.lageInEbene(srcEl), lt0 = HA.lageInEbene(tgtEl);
   if (!ls0 || !lt0) return null;

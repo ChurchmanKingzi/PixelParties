@@ -1,6 +1,6 @@
 'use strict';
 // Cool Birthday Girl Monia: bis zu 3×/Zug schickt sie bei einem gegnerischen Effekt auf eine Karte in einer Support Zone eine Kopie dieser Karte vom Deck in die Ablage, damit die Karte unbetroffen bleibt.
-// Je betroffener Karte ein eigenes Fenster und eine Ladung; Ladungen als Zahl am Helden; Dash (`play_ram_animation`).
+// Je betroffener Karte ein eigenes Fenster und eine Ladung; Ladungen als Zahl am Helden; Dash mit Schild-Blase (`play_schutz_dash`).
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('fs');
@@ -56,9 +56,10 @@ test('Zerstören: Annahme → Karte unbetroffen, Kopie wandert Deck → Ablage, 
   assert.deepEqual(t.gs.players[0].mainDeck, ['Fireball'], 'die Kopie verließ das Deck');
   assert.ok(t.gs.players[0].discardPile.includes('Spearman'), '… und liegt in der Ablage');
   assert.equal(M.ladungen(t.e, 0), 2);
-  const ram = t.events.find(([n]) => n === 'play_ram_animation');
+  const ram = t.events.find(([n]) => n === 'play_schutz_dash');
   assert.ok(ram, 'Dash');
-  assert.equal(ram[1].targetOwner, 0); assert.equal(ram[1].targetHeroIdx, 1); assert.equal(ram[1].targetZoneSlot, 0);
+  assert.deepEqual(ram[1].ziele, [{ owner: 0, heroIdx: 1, zoneSlot: 0 }]); assert.equal(ram[1].art, 'schild');
+  assert.ok(t.events.findIndex(([n, d]) => n === 'play_schutz_dash_ende' && d.id === ram[1].id) > t.events.indexOf(ram), '… und fliegt danach zurück');
   assert.equal(ram[1].sourceHeroIdx, 0, 'Monia dasht');
   const auftritt = t.events.findIndex(([n, d]) => n === 'card_reveal' && d.cardName === CARD);
   assert.ok(auftritt >= 0, 'ihr Kartenbild erscheint links neben dem Feld');
