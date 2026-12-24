@@ -67,14 +67,10 @@ module.exports = {
 
       if (!target) return;
 
-      // Play phoenix ram animation: hero engulfed in flames, charges to target, returns
+      // Der Wirker verbrennt zum Phönix, stürzt ins Ziel und kehrt als er selbst zurück (`trailType: 'phoenix'`, ppFx139Tackle in public/app-fx-139.jsx); `stufe` = Wucht des Einschlags
       const tgtOwner = target.owner;
       const tgtHeroIdx = target.heroIdx;
       const tgtZoneSlot = target.type === 'hero' ? undefined : target.slotIdx;
-
-      // Engulf caster in flames
-      engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
-      await engine._delay(200);
 
       // Rammen bis zum Aufprall (Spielgestalter 24.12.2026: „Der volle Schaden, inklusive Recoil, soll beim Aufprall auf dem Gegner passieren!"):
       // Ziel und Wirker nehmen ihren Schaden im Kontakt-Moment, während die Figur noch am Ziel steht (`halt`); erst danach fliegt sie zurück.
@@ -82,15 +78,8 @@ module.exports = {
         sourceOwner: ctx.cardHeroOwner, sourceHeroIdx: heroIdx,
         targetOwner: tgtOwner, targetHeroIdx: tgtHeroIdx,
         targetZoneSlot: tgtZoneSlot,
-        cardName: hero.name, duration: 1200, halt: 240,
+        cardName: hero.name, duration: 2000, halt: 340, trailType: 'phoenix', stufe: Math.max(1, Math.min(3, damage / 100)),
       });
-
-      // Fire impact on target at moment of contact
-      if (target.type === 'hero') {
-        engine._broadcastEvent('play_zone_animation', { type: 'flame_engulf', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: -1 });
-      } else {
-        engine._broadcastEvent('play_zone_animation', { type: 'flame_engulf', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: target.slotIdx });
-      }
 
       // „If all Heroes both players control are defeated after this Spell resolves, you lose the game."
       // Spielende-Pruefung bis NACH dem Rueckstoss anhalten (Bauform Last Resort / Bunny Bombs) und den
