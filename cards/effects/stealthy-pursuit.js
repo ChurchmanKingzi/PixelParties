@@ -186,6 +186,13 @@ module.exports = {
       return;
     }
 
+    // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026)
+    if (await engine.heroNonDamageEffectBlocked(seite, heroIdx, 'untargetable', { sourceOwner: pi, source: CARD_NAME })) {
+      engine.log('stealthy_pursuit_blocked', { player: ps?.username, hero: held.name });
+      engine.sync();
+      return;
+    }
+
     // Nebel um den Helden — vorhandene Animation samt Klang (`elem_wind`).
     const NEBEL_MS = 1400;
     engine._broadcastEvent('play_zone_animation', {

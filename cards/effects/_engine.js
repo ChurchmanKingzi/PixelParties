@@ -14561,7 +14561,13 @@ class GameEngine {
     // ★ Ruling 2.12.2026 (2): „cannot be prevented or negated" (Exorcism mit Decay Magic 2, `piercing`) — Resistance fängt nicht ab.
     if (opts.piercing) return false;
     const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
-    if (await this.spellSchildFaengtAb(hero, quelle?.name || (typeof quelle === 'string' && quelle) || this._currentResolvingSpellName())) {   // „Energy Aura": Heilen von Status durch einen Spell
+    const _spell = quelle?.name || (typeof quelle === 'string' && quelle) || this._currentResolvingSpellName();
+    if (this._isHeroSpellProtected(hero, _spell)) {   // „immune to all other Spells" gilt auch fürs Heilen von Status, auch durch eigene Spells (Spielgestalter 24.12.2026)
+      this.log('status_remove_blocked', { target: hero.name, statuses: opts.statuses, source: _spell, reason: 'magic_immune' });
+      this._playAntiMagicBlockedAnim(hero);
+      return true;
+    }
+    if (await this.spellSchildFaengtAb(hero, _spell)) {   // „Energy Aura": Heilen von Status durch einen Spell
       this.log('status_remove_blocked', { target: hero.name, statuses: opts.statuses, source: quelle?.name || quelle, reason: 'spell_ward' });
       return true;
     }

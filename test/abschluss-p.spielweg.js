@@ -147,6 +147,44 @@ const SZENEN = {
       const i = g.inst(0, 0, 0); if (plus) i.counters.level = plus; await g.end(); const v = g.ps[1].hand.length; await g.end(); r.push([i.name, g.ps[1].hand.length - v]); }
     return r;
   },
+  // Anti Magic und Energy Aura schützen auch vor eigenen Spells: der Nutzer bleibt unverändert, der Spell ist gespielt, Karten anderer Stapel bleiben liegen; eine zweite Action mit ihm (Weapon Unleashing) bleibt erlaubt, die Aura liegt dann weiter
+  selbstNormal: async () => {
+    const r = [], KZ = 'Kazena, the Storming Rebel', SS = 'Legendary Sword of a Barbarian King';
+    const lauf = async (karte, stufe, p0, p1, wert, o = {}) => { for (const schutz of [null, 'am', 'Energy Aura']) {
+      const h = { abil: [MA, SU, DE], ...p0.held }, g = await game({ ...p0, hand: [karte, ...(p0.hand || [])], heroes: [{ ...h, sup: ['', '', schutz === 'Energy Aura' ? schutz : ''] }, ...(p0.rest || [])] }, p1, { phase: 2, ...o, mut: (g) => { if (schutz === 'am') g.ps[0].heroes[0].buffs = { magic_immune: { level: stufe, source: 'Anti Magic' } }; if (o.mut) o.mut(g); } });
+      if (o.on) o.on(g); await g.play(0, karte, { hero: 0 }); r.push([karte, schutz, wert(g), g.ps[0].hand.filter(c => c === karte).length, g.sup(0)[0].includes('Energy Aura')]); } };
+    await lauf('True Form', 1, { hand: [KZ] }, {}, g => [g.ps[0].heroes[0].name === KZ, g.ps[0].hand.includes(KZ)]);
+    await lauf('True Form', 0, { hand: [KZ] }, {}, g => [g.ps[0].heroes[0].name === KZ, g.ps[0].hand.includes(KZ)]);
+    await lauf('Dangerous Knowledge', 1, {}, { heroes: [{ name: KZ }] }, g => [(g.ps[0].heroes[0].gainedEffectNames || []).length, g.ps[0]._dangerousKnowledgeGained?.size || 0]);
+    await lauf('Weapon Unleashing', 1, {}, {}, g => [!!g.ps[0].heroes[0].buffs?.second_action_grant, g.ps[0].abilityZones[0].flat().length]);
+    await lauf('Treasure Theft', 1, {}, { heroes: [{ sup: [SS] }] }, g => [g.sup(0)[0].includes(SS), g.sup(1)[0][0]]);
+    return r;
+  },
+  // Eigene Spells mit mehreren Teilen: nur der Teil am geschützten Hero verpufft (Overcharge legt ab, Outbreak trifft weiter); Ultimate Weapon Experiment lässt die Karte im Deck, der Zug geht weiter
+  selbstTeile: async () => {
+    const r = [], ST = { stunned: { appliedTurn: 4, appliedBy: 1, duration: 5 } }, BR = { burned: { appliedTurn: 4, appliedBy: 1, permanent: true } };
+    const lauf = async (karte, p0, wert, o = {}) => { for (const schutz of [null, 'am', 'Energy Aura']) {
+      const g = await game({ ...p0, hand: [karte], heroes: [{ abil: [MA, SU, DM], ...p0.held, sup: [p0.sup || '', '', schutz === 'Energy Aura' ? schutz : ''] }, ...(p0.rest || [])] }, {}, { phase: 3, ...o, mut: (g) => { if (schutz === 'am') g.ps[0].heroes[0].buffs = { magic_immune: { level: 1, source: 'Anti Magic' } }; } });
+      if (o.on) o.on(g); const h = g.ps[0].hand.length, z = g.ps[0].mainDeck.length; await g.play(0, karte, { hero: 0, slot: 1 }); r.push([karte, schutz, ...wert(g), g.ps[0].hand.length - h, z - g.ps[0].mainDeck.length, g.gs.activePlayer]); } };
+    await lauf('Petrification Break', { held: { st: ST } }, g => [!!g.ps[0].heroes[0].statuses.stunned, g.sup(0)[0].includes('Petrification Break'), g.ps[0].discardPile.includes('Petrification Break')]);
+    await lauf('Outbreak', { held: { st: BR } }, g => [!!g.ps[0].heroes[0].statuses.burned, g.hp(1, 0)], { on: g => g.on(/Outbreak/, 'hero-1-0', { kind: 'target' }) });
+    await lauf('Overcharge', { sup: 'Club of Gobbo', deck: ['Cute Crown'] }, g => [g.sup(0)[0][0], g.ps[0].discardPile.includes('Club of Gobbo'), g.ps[0].mainDeck.includes('Cute Crown')]);
+    const TA = "Taio, Absorber of the Mountain's Heart";
+    for (const am of [0, 1]) { const g = await game({ hand: ['Ultimate Weapon Experiment'], deck: [TA], heroes: [{ name: 'Taio, the Sun Fencer', hp: 100, maxHp: 400, abil: [SU, DM] }] }, {}, { phase: 2, mut: (g) => { const h = g.ps[0].heroes[0]; Object.assign(h, { ascensionReady: true, ascensionTarget: TA }); if (am) h.buffs = { magic_immune: { level: 1, source: 'Anti Magic' } }; } }); await g.play(0, 'Ultimate Weapon Experiment', { hero: 0 }); r.push(['Ultimate Weapon Experiment', !!am, g.ps[0].heroes[0].name === TA, g.hp(0, 0) > 100, g.ps[0].mainDeck.includes(TA), g.ps[0].discardPile.includes('Ultimate Weapon Experiment'), g.gs.activePlayer]); }
+    for (const am of [0, 1]) { const g = await game({ hand: ['Trial of Coolness'], heroes: [{ abil: [SM] }, {}] }, {}, { phase: 3, mut: (g) => { if (am) g.ps[0].heroes[1].buffs = { magic_immune: { level: 1, source: 'Anti Magic' } }; } }); g.on(/Trial of Coolness/, 'hero-0-1', { kind: 'target' }); await g.play(0, 'Trial of Coolness', { hero: 0 }); r.push(['Trial of Coolness', !!am, !!g.ps[0].heroes[1]._extraLife, g.ps[0].hand.length]); }
+    return r;
+  },
+  // Eigene Reaktionen am geschützten Hero: Stealthy Pursuit, Dive Down und Looting verpuffen, die Energy Aura ist verbraucht (2 Karten)
+  selbstReaktion: async () => {
+    const r = [];
+    for (const schutz of [null, 'am', 'Energy Aura']) {
+      const P = (hand, x = {}) => ({ hand, heroes: [{ abil: [MA, SU, KF], sup: ['', '', schutz === 'Energy Aura' ? schutz : ''] }, {}], ...x }), mut = (g) => { if (schutz === 'am') g.ps[0].heroes[0].buffs = { magic_immune: { level: 3, source: 'Anti Magic' } }; };
+      const s = await game(P(['Quick Attack', 'Stealthy Pursuit']), {}, { phase: 3, mut }); s.on(/Quick Attack \|/, ['hero-1-0'], { kind: 'target' }); await s.play(0, 'Quick Attack', { hero: 0 }); r.push([schutz, (s.ps[0].heroes[0]._targetBlockers || []).length, s.ps[0].hand.length, s.sup(0)[0][2]]);
+      const d = await game(P(['Dive Down'], { area: WOW }), {}, { phase: 2, mut }); d.on(/Dive Down/, 'hero-0-0', { kind: 'target' }); await d.end(); r.push([(d.ps[0].heroes[0]._targetBlockers || []).length, d.ps[0].hand.length, d.ps[0].deletedPile.includes('Dive Down')]);
+      const l = await game(P(['Looting', 'Quick Attack'], { discard: ['Club of Gobbo'] }), { heroes: [{ hp: 5, maxHp: 400 }] }, { phase: 3, mut }); l.on(/Quick Attack \|/, ['hero-1-0'], { kind: 'target' }); await l.play(0, 'Quick Attack', { hero: 0 }); r.push([l.sup(0)[0].includes('Club of Gobbo'), l.ps[0].discardPile.includes('Club of Gobbo'), l.ps[0].discardPile.includes('Looting')]);
+    }
+    return r;
+  },
 };
 
 (async () => {

@@ -170,6 +170,13 @@ module.exports = {
         if (!ziel) { gs._spellCancelled = true; return false; }
       }
 
+      // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): der Nutzer lernt nichts, „once per game" bleibt für diesen Hero frei
+      if (await engine.heroNonDamageEffectBlocked(ctx.cardHeroOwner ?? pi, heroIdx, 'gain_effect', { sourceOwner: pi, source: CARD_NAME })) {
+        engine.log('dangerous_knowledge_blocked', { player: ps.username, hero: user.name });
+        engine.sync();
+        return true;
+      }
+
       // ── Das Wissen anhaengen ────────────────────────────────────────
       // Instanz OHNE Zonenplatz: sie belegt nichts, ist unsichtbar und
       // unzerstoerbar — aber `getActiveHeroEffects` (Equip-Zweig) und der

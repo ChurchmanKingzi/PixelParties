@@ -300,6 +300,13 @@ module.exports = {
         await engine.actionMoveCard(altInst, 'discard', -1, -1, { source: ctx.card });
         engine.sync();
 
+        // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): das Ablegen trifft die Ausrüstung, das Ausrüsten den Hero — die neue bleibt im Deck
+        if (await engine.heroNonDamageEffectBlocked(seite, heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+          engine.log('overcharge_blocked', { player: ps.username, hero: hero.name });
+          engine.sync();
+          return true;
+        }
+
         // ── 3b) Neue Ausruestung aus dem Deck in denselben Platz ───
         if (!(await engine.takeFromPile(ps, 'deck', neuName, { source: CARD_NAME }))) return;   // v820: Stapel-Schicht; per NAME, nicht per Index — Ablege-Ausloeser (Rain Viola) koennen das Deck davor umbauen (S03-18)
         engine._broadcastEvent('play_card_transfer', {
