@@ -94,7 +94,7 @@ module.exports = {
     // here just sends Wheels to the deletedPile by mistake.
     const resolvingHandIdx = () => {
       const r = ps._resolvingCard;
-      if (!r || r.name !== 'Wheels') return -1;
+      if (!r || r.name !== 'Wheels' || r.fromCreation) return -1;   // aus Crestinas Vorrat: alle Handkarten sind wählbar
       const target = r.nth || 1;
       let count = 0;
       for (let i = 0; i < ps.hand.length; i++) {

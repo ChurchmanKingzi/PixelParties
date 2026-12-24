@@ -189,6 +189,7 @@ module.exports = {
           level: 0,
         },
         heroIdx,
+        heroOwner: ctx.cardHeroOwner ?? pi,   // Brettseite: übernommene Alice füllt den Orb ihres eigenen Trägers, nicht den des Helden am gleichen Platz gegenüber
         casterIdx: pi,
         damageTargets,
         isSecondCast: false,

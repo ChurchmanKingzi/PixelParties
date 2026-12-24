@@ -31,6 +31,7 @@
 // ═══════════════════════════════════════════
 
 const { getCardDB } = require('./_card-db');
+const { andereHandIndizes } = require('./_hand-resolve');
 
 const ACTION_TYPES = new Set(['Attack', 'Spell', 'Creature']);
 const HERO_TYPES = new Set(['Hero', 'Ascended Hero']);   // Spielgestalter-Entscheidung 17.11.2026: EINE Typgruppe
@@ -79,19 +80,15 @@ module.exports = {
       if (!engine.pileOutAllowed?.(pi, 'discard', { sourceOwner: pi })) return false;
       if (engine._isSearchBlocked?.(pi, {}, 'discard')) return false;
     }
-    // Need 2+ cards in hand (Shard + at least 1 other)
-    if ((ps.hand || []).length < 2) return false;
-    // At least 1 hand card (not Shard) whose normalized type exists in discard
+    // Mindestens eine ANDERE Handkarte (auch eine zweite Shard of Chaos), deren Typgruppe in der Ablage liegt
     const discardTypes = new Set();
     for (const cn of (ps.discardPile || [])) {
       const cd = getCardDB()[cn];
       if (cd) discardTypes.add(normalizeType(cd.cardType));
     }
     if (discardTypes.size === 0) return false;
-    for (let i = 0; i < ps.hand.length; i++) {
-      const cn = ps.hand[i];
-      if (cn === 'Shard of Chaos') continue;
-      const cd = getCardDB()[cn];
+    for (const i of andereHandIndizes(ps, 'Shard of Chaos')) {
+      const cd = getCardDB()[ps.hand[i]];
       if (cd && discardTypes.has(normalizeType(cd.cardType))) return true;
     }
     return false;
@@ -114,16 +111,12 @@ module.exports = {
     }
 
     // ── Build eligible hand indices (ALL cards whose type exists in discard) ──
-    const resolveHi = ps._resolvingCard ? ps.hand.findIndex((c, i) => {
-      if (c !== ps._resolvingCard.name) return false;
-      const nth = ps.hand.slice(0, i + 1).filter(x => x === c).length;
-      return nth === ps._resolvingCard.nth;
-    }) : -1;
+    const andere = new Set(engine._handIndizesOhneAufloesende(ps));
 
     const eligibleIndices = [];
     const cardTypes = {}; // handIndex → normalizedType
     for (let i = 0; i < ps.hand.length; i++) {
-      if (i === resolveHi) continue; // Skip Shard itself
+      if (!andere.has(i)) continue; // Skip Shard itself
       const cn = ps.hand[i];
       const cd = cardDB[cn];
       if (!cd) continue;

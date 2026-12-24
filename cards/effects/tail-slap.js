@@ -44,7 +44,6 @@ module.exports = {
   spellVisual: { impact: { type: 'tail_slap_hit' }, impactMs: 360 },
 
   requiresTarget: true,
-  neverMultiTarget: true,   // genau EIN Ziel; die Opfer des Gegners sind Kosten, keine Ziele
 
   /** CPU als GEGNER: besiegt nie freiwillig eine eigene Creature (jede kostet nur Werte, spart 50 Schaden). Die Puzzle-CPU würde sonst blind das erste Ziel wählen. */
   cpuResponse(engine, kind, payload) {
@@ -68,7 +67,8 @@ module.exports = {
 
       // ① Der Gegner darf beliebig viele seiner Creatures besiegen.
       let besiegt = 0;
-      const eigene = kreaturenVon(engine, opp).filter(inst => !inst.counters?._cardinalImmune);
+      // Der Treffer auf ein zweites Ziel (Andras) ist derselbe Attack: die Wahl des Gegners gab es schon.
+      const eigene = gs._zweitzielWurf ? [] : kreaturenVon(engine, opp).filter(inst => !inst.counters?._cardinalImmune);
       if (eigene.length > 0) {
         const kandidaten = eigene.map(inst => {
           const s = engine.physicalSide(inst);

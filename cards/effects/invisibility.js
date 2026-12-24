@@ -91,13 +91,13 @@ function findFreeSlot(ps, heroIdx) {
  *  Excludes the Invisibility-Hero itself ("OTHER heroes" in card
  *  text) and dead heroes.
  */
-function _hasChoosableOtherHero(engine, pi, invisibilityHeroIdx) {
+function _hasChoosableOtherHero(engine, pi, invisibilityHeroIdx, seite) {
   // Kontrolle statt Seite (Styx 28.9.): „Heroes you control" — der
-  // Invisibility-Held selbst steht physisch bei `pi`.
+  // Invisibility-Held selbst steht auf der Brettseite `seite` (übernommener Träger: nicht die des Kontrolleurs).
   const living = [];
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (h.hp <= 0) continue;
-    living.push({ selbst: physOwner === pi && hi === invisibilityHeroIdx, h });
+    living.push({ selbst: physOwner === seite && hi === invisibilityHeroIdx, h });
   }
   const nonTagged = living.filter(({ h }) =>
     !h.statuses?.untargetable && !h.statuses?.invisible);
@@ -325,6 +325,11 @@ module.exports = {
       if (ctx.card.zone !== 'support') return;
       await _maybeDiscardForNoOthers(ctx);
     },
+    // Auch die Übernahme des letzten anderen Helden lässt keinen wählbaren übrig.
+    onTakeControl: async (ctx) => {
+      if (ctx.targetType !== 'hero' || ctx.card.zone !== 'support') return;
+      await _maybeDiscardForNoOthers(ctx);
+    },
 
     /**
      * Cleanup — when Invisibility leaves the Support Zone for ANY
@@ -393,6 +398,6 @@ async function _maybeDiscardForNoOthers(ctx) {
   const engine = ctx._engine;
   const ps = engine.gs.players[ctx.cardOwner];
   if (!ps) return;
-  if (_hasChoosableOtherHero(engine, ctx.cardOwner, ctx.cardHeroIdx)) return;
+  if (_hasChoosableOtherHero(engine, ctx.cardOwner, ctx.cardHeroIdx, ctx.cardHeroOwner ?? ctx.cardOwner)) return;
   await _selfDiscard(ctx, 'no_other_choosable_hero');
 }

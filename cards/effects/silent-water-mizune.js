@@ -9,6 +9,8 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, ZONES } = require('./_hooks');
+const { drawBlockedFor } = require('./_draw-block-shared');
+const { loadCardEffect } = require('./_loader');
 
 module.exports = {
   requiresTarget: true,
@@ -23,7 +25,10 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    return _getSurpriseTargets(engine, pi).length > 0;
+    const surprises = _getSurpriseTargets(engine, pi);
+    // Unter einer Hand-/Ziehsperre bringt der Effekt keine Karte: nur noch nutzbar, wenn eine Surprise selbst auf den Gang in die Ablage reagiert (Aquatic-Serie).
+    if (drawBlockedFor(engine, pi, 1)) return surprises.some(t => !!loadCardEffect(t.cardName)?.onBoardSentToDiscard);
+    return surprises.length > 0;
   },
 
   async onHeroEffect(ctx) {

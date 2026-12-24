@@ -15,10 +15,13 @@
 const CARD_NAME = 'Rain of Spores';
 
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
+const { andereHandIndizes } = require('./_hand-resolve');
 
 module.exports = {
   // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
-  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+  // Sind beide Hände leer (die eigene ohne diese Karte), gibt es nichts abzuwerfen — übrig bliebe nur die eigene Zieh-Sperre.
+  spellPlayCondition: (gs, pi, engine) => !gegnerHandGesperrt(gs, pi)
+    && (!engine || (gs.players[engine.opponentOf(pi)]?.hand || []).length > 0 || andereHandIndizes(gs.players[pi], 'Rain of Spores').length > 0),
 
   hooks: {
     onPlay: async (ctx) => {

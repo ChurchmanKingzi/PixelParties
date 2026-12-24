@@ -6329,6 +6329,7 @@ const { checkPotionLock } = require('./cards/effects/_potion-lock');
 // bleibt als lokaler Name erhalten, damit alle Aufrufstellen gleich
 // bleiben.
 const {
+  spielfrageNichtAusHand,
   beginHandResolve,
   getResolvingHandIndex,
   commitHandResolve,
@@ -14816,7 +14817,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
     const _opgKey = script.oncePerGameKey || cardName;
     if (ps._oncePerGameUsed?.has(_opgKey)) return false;
   }
-  if (script.canActivate && !script.canActivate(gs, pi, room.engine)) return false;
+  if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
   // Z6 (M01-24, M02-17): Zieh- und Such-Sperre auch auf dem Server-Trankweg (wie validateActionPlay / doUseArtifactEffect); vorher hing der Schutz allein am Client-Ausgrauen.
   if (script.blockedByDrawLock && ps.drawLocked) return false;
@@ -15120,7 +15121,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   // und waehrend der Scharfstellung nicht spielbar.
   if (script.manualGoldCost && room.engine.freeArtifactArmed(pi)) return false;
   if ((cardData.subtype || '').toLowerCase() === 'reaction' && !script.proactivePlay) return false;
-  if (script.canActivate && !script.canActivate(gs, pi, room.engine)) return false;
+  if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
   if (script.blockedByPileLock && room.engine.isPileLockedFor(pi)) return false;   // v826: „nur Stapel-Bewegung" unter Knight of Kings [B]
   if (script.blockedBySummonLock && ps.summonLocked) return false;   // v834: „nur Beschwoerung" unter Summon-Lock

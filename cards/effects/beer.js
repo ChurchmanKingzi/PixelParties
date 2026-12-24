@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════
 
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
-const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
+const { STATUS_EFFECTS } = require('./_hooks');
 
 // Diagnose-Name fuer die Gold-Schranke. Fehlte ganz — `canAffordGold(pi,
 // totalCost, CARD_NAME)` warf deshalb einen ReferenceError, noch bevor
@@ -37,22 +37,10 @@ module.exports = {
   cpuMeta: { statusHealChannel: true }, // Status-Heilungs-Lernkanal (siehe _deck-profile.js)
   isTargetingArtifact: true,
 
-  canActivate: (gs, pi) => {
-    // X-Kosten (4 je Ziel): mit 0 Zielen kostet die Karte nichts und ist bei jedem Goldstand spielbar - die Hand graut sie darum nicht am
-    // Grundpreis aus (`selfPricedArtifacts`, server.js); der Zielwaehler deckelt die Zielzahl nach Budget (`maxTotal`).
-    // Can activate if any own hero or creature has a negative status
-    const ps = gs.players[pi];
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses && getCleansableStatuses().some(k => getrageneStatus(hero)[k])) return true;
-      // Check creatures in support zones — need engine access, but canActivate doesn't have it
-      // For now, just check heroes. The full check happens in getValidTargets.
-    }
-    // Also check creature counters via gameState creatureCounters — but we don't have engine here
-    // Return true optimistically if any heroes are alive; the targeting will show 0 targets if none qualify
-    return true;
-  },
+  // X-Kosten (4 je Ziel): mit 0 Zielen kostet die Karte nichts und ist bei jedem Goldstand spielbar - die Hand graut sie darum nicht am
+  // Grundpreis aus (`selfPricedArtifacts`, server.js); der Zielwaehler deckelt die Zielzahl nach Budget (`maxTotal`).
+  // Ohne ein Ziel mit entfernbarem Status (Held oder Creature) ist sie wirkungslos: dieselbe Liste wie die Zielwahl.
+  canActivate: (gs, pi, engine) => !engine || module.exports.getValidTargets(gs, pi, engine).length > 0,
 
   getValidTargets: (gs, pi, engine) => {
     if (!engine) return [];

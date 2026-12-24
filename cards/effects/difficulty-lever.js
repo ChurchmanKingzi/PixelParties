@@ -150,6 +150,8 @@ function aktionNochFrei(engine, pi) {
 
 module.exports = {
   oncePerGame: true,
+  /** „This must be the only Action to perform this turn": Effekte, die selbst die Aktion kosten (Dajan), können die Karte nie spielen. */
+  einzigeAktion: true,
 
   canActivate(gs, pi, engine) {
     const ps = gs.players[pi];

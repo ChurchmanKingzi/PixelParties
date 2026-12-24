@@ -153,7 +153,7 @@ const SZENEN = {
   },
   // Wildur lenkt nach dem Wiederkommen sofort wieder die erste abgelegte Karte des Zuges auf den Coolness Stack
   wildurWieder: async () => {
-    const n = 'Wildur, the Shining Coolness', g = await mitStapel([], { hand: ['Beer'], heroes: [{ abil: [SM], sup: [n] }] }, { hand: ['Fireball'], heroes: [{ abil: [DM] }] }, { active: 1, phase: 3 });
+    const n = 'Wildur, the Shining Coolness', g = await mitStapel([], { hand: ['Beer'], heroes: [{ abil: [SM], sup: [n] }, { st: { poisoned: { appliedTurn: 3, appliedBy: 1, stacks: 1 } } }] }, { hand: ['Fireball'], heroes: [{ abil: [DM] }] }, { active: 1, phase: 3 });
     g.on(/Fireball/, 'equip-0-0-0', { kind: 'target' }); await g.play(1, 'Fireball'); const a = [...g.ps[0].coolnessStack]; await g.end(); await vomStapel(g); await g.play(0, 'Beer'); return [a, g.sup(0)[0][0], g.ps[0].coolnessStack.includes('Beer'), g.ps[0].discardPile];
   },
   // Wowkyrie kann Schaden nicht verhindern, der nicht negiert werden kann (Rockfall, Piercer of Heavens); gewöhnlichen Schaden schon

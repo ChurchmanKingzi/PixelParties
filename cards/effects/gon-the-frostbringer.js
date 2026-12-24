@@ -23,6 +23,8 @@
 //  skips him naturally).
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');
+
 module.exports = {
   activeIn: ['hero'],
 
@@ -74,13 +76,13 @@ module.exports = {
       // Engine-direkt (1.12.2026): über `actionStatusVerlaengern` — die Verlängerung ist Teil des eben angelegten Frosts (dessen Tore hat
       // `addHeroStatus`/`applyCreatureStatus` schon gefragt), darum `torGeprueft`.
       // ── Hero target ──
-      if (target.statuses?.frozen) {
+      if (getrageneStatus(target).frozen) {   // auch der bei Grand Inquisitor Karian ruhende Frost (ihr Hook kann vor diesem laufen)
         const seite = ctx.heroOwner ?? engine._findHeroOwner(target);
         const hi = ctx.heroIdx ?? engine.gs.players[seite]?.heroes?.indexOf(target);
         if (seite == null || seite < 0 || hi == null || hi < 0) return;
         if (await engine.actionStatusVerlaengern({ type: 'hero', owner: seite, heroIdx: hi }, 'frozen', 1, { torGeprueft: true, sourceOwner: wirker })) {
           engine.log('gon_freeze_extend', {
-            target: target.name, newDuration: target.statuses.frozen?.duration,
+            target: target.name, newDuration: getrageneStatus(target).frozen?.duration,
           });
         }
         return;

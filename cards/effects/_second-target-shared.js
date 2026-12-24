@@ -117,6 +117,9 @@ async function zweitzielAngebot(ctx, cfg) {
   const spellModul = loadCardEffect(ctx.spellName);
   if (!spellErlaubtZweitziel(spellModul)) return;
 
+  // Ein Effekt, der nur ALS Spell zählt (Alice), hat keinen Kartentext, der sich auf ein zweites Ziel richten ließe — kein Angebot ohne Wirkung.
+  if (!spellModul?.hooks?.onPlay) return;
+
   // Originalstufe der Karte < Stufe der Fähigkeit (Performance & Co. zählt `countAbilitiesForSchool` mit)
   // Stufen-Regel (16.12.2026): Bartas und Andras sagen "original level" (`cfg.stufe: 'original'`), Grisgar "whose level is lower" = die AKTUELLE Stufe des gewirkten Spells.
   const spellLevel = cfg.stufe === 'original'

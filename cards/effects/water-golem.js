@@ -153,6 +153,17 @@ async function alleGolemsAbgleichen(engine) {
 }
 
 module.exports = {
+  /**
+   * Von Telekinesis/Sabrina erzwungen: der Nutzer braucht eine freie Support Zone („into a free Support Zone of the user") — sonst käme die Creature nicht aufs Feld.
+   * `nutzer` = `{ seite, heroIdx, opfer }`; `opfer` ist eine Creature, die vorher geopfert wird (ihr Platz zählt als frei). Ohne `nutzer` wird nicht geprüft.
+   */
+  canTelekinesisActivate(engine, pi, nutzer) {
+    if (!nutzer) return true;
+    const { seite, heroIdx, opfer } = nutzer;
+    if (opfer && engine.physicalSide(opfer) === seite && opfer.heroIdx === heroIdx) return true;
+    return require('./_biomancy-shared').freeSupportSlots(engine, seite, heroIdx).length > 0;
+  },
+
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

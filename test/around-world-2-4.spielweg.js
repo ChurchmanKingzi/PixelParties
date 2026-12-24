@@ -221,7 +221,7 @@ const SZENEN = {
   luckNegiert: async () => {
     const r = [], MP = "The Master's Plan";
     for (const [k, n] of [['Fireball', MP], ['Fireball', 'MOE Shield'], ['Quick Attack', MP], ['Bird', MP], ['Bird', 'Off Duty'], ['Beer', MP], ['Snow Cannon', MP], ['Jungle Wall', MP], ['Toughness', MP], ['Fireball', null], ['Bird', null], ['Beer', null]]) {
-      const g = await game({ hand: [k], gold: 60, heroes: [{ abil: [DM, KF, SM] }, {}] }, { hand: n ? [n] : [], gold: 60, heroes: [{ abil: [DE, MA, SU] }, { abil: [['Luck']] }] }, { phase: ['Fireball', 'Quick Attack', 'Bird'].includes(k) ? 3 : 2 });
+      const g = await game({ hand: [k], gold: 60, heroes: [{ abil: [DM, KF, SM] }, { st: k === 'Beer' ? { poisoned: { appliedTurn: 3, appliedBy: 1, stacks: 1 } } : null }] }, { hand: n ? [n] : [], gold: 60, heroes: [{ abil: [DE, MA, SU] }, { abil: [['Luck']] }] }, { phase: ['Fireball', 'Quick Attack', 'Bird'].includes(k) ? 3 : 2 });
       Object.assign(g.e.cardInstances.find(c => c.name === 'Luck').counters, { luckTarget: k, luckLevel: 1, luckOwner: 1 });
       g.on(/^(Snow Cannon|Fireball|Quick Attack)/, 'hero-1-0', { kind: 'target' }); await g.play(0, k, { hero: k === 'Toughness' ? 1 : 0, slot: 0 });
       r.push([k, n, g.log().filter(l => l.type === 'luck_trigger').length, g.log().some(l => l.type === 'card_negated' || l.type === 'moe_shield_negate')]);

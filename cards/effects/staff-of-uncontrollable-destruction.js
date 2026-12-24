@@ -65,7 +65,7 @@ module.exports = {
     // accounting server.js's getResolvingHandIndex performs).
     const resolvingNth = ps._resolvingCard?.nth || 1;
     let nameCount = 0, staffIdx = -1;
-    for (let i = 0; i < ps.hand.length; i++) {
+    for (let i = 0; i < ps.hand.length && !ps._resolvingCard?.fromCreation; i++) {   // aus Crestinas Vorrat gespielt: jede Handkarte ist eine andere
       if (ps.hand[i] === CARD_NAME) {
         nameCount++;
         if (nameCount === resolvingNth) { staffIdx = i; break; }

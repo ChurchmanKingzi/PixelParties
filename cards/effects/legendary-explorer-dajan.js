@@ -49,6 +49,7 @@ const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { anlegeZonenZahl } = require('./_moana-shared');
 const { artefaktKreaturZonen } = require('./_free-artifact-shared');
+const { spielfrageNichtAusHand } = require('./_hand-resolve');
 
 const CARD_NAME = 'Legendary Explorer Dajan';
 const COST_REDUCTION = 10;
@@ -61,6 +62,7 @@ function _isPlayableArtifact(cd, script) {
   if (!cd || cd.cardType !== 'Artifact') return false;
   if (script?.neverPlayable) return false;
   if (script?.manualGoldCost) return false;
+  if (script?.einzigeAktion) return false;   // „must be the only Action" (Difficulty Lever): Dajans Effekt hat die Aktion schon verbraucht
   const sub = (cd.subtype || '').toLowerCase();
   if (sub === 'reaction') return false;
   if (sub === 'surprise') return false;
@@ -114,7 +116,17 @@ function _jetztSpielbar(engine, pi, cardName, script) {
   const gs = engine.gs;
   if (engine.isBorisBlocked?.(script, pi)) return false;
   if (engine.zurueckmischAktivierungGesperrt?.(pi, script)) return false;
-  try { if (script?.canActivate && !script.canActivate(gs, pi, engine)) return false; }
+  // Heldenbezogenes Tor (Open Invitation): gesperrt nur, wenn die Karte bei KEINEM eigenen Helden spielbar wäre (wie `_free-artifact-shared.spielweg`).
+  if (typeof script?.canPlayWithHero === 'function') {
+    const cd = engine._getCardDB()[cardName];
+    const irgendwo = (gs.players[pi]?.heroes || []).some((h, hi) => {
+      if (!h?.name) return false;
+      try { return !!script.canPlayWithHero(gs, pi, hi, cd, engine); } catch { return true; }
+    });
+    if (!irgendwo) return false;
+  }
+  // Die Karte liegt im Deck: eine gleichnamige Handkarte ist eine andere (`_hand-resolve.andereHandIndizes`).
+  try { if (script?.canActivate && !spielfrageNichtAusHand(gs.players[pi], () => script.canActivate(gs, pi, engine))) return false; }
   catch { /* kaputtes Tor sperrt nicht */ }
   const zielend = !!(script?.isTargetingArtifact && typeof script.getValidTargets === 'function' && script.targetingConfig);
   if (zielend) {
@@ -154,6 +166,8 @@ function _buildEligibleGallery(engine, pi) {
     if (script?.blockedBySummonLock && ps.summonLocked) continue;
     if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.hasLegalEquipHero(cardName, pi)) continue;
     if (_istKreatur(cd, script) && artefaktKreaturZonen(engine, pi, cardName).length === 0) continue;
+    // Ein Artifact ohne Ausrüsten/Beschwören braucht eine Wirkung beim Spielen (Secret … Spice wirkt nur in der Hand).
+    if (!_istUnterart(cd, 'equipment') && !_istKreatur(cd, script) && typeof script?.resolve !== 'function') continue;
     if (_oncePerGameVerbraucht(ps, script, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
     // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
     // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.

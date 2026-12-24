@@ -31,7 +31,9 @@ module.exports = {
   blockedByFirstTurnProtection: true,
   cpuMeta: { scalesWithSchool: 'Decay Magic' },
   /** Block play if the caster's opp-hand interaction is already locked. */
-  spellPlayCondition(gs, playerIdx) {
+  spellPlayCondition(gs, playerIdx, engine) {
+    // Leere Gegnerhand: es gäbe nichts abzuwerfen, nur die eigene Sperre.
+    if (engine && !(gs.players[engine.opponentOf(playerIdx)]?.hand || []).length) return false;
     // W16g (S03-02): EINE Regel („cannot interact with your opponent's hand“), zwei Flaggen — beide lesen (Spreading Rumor sperrt Slow).
     return !gs.players[playerIdx]?.oppHandLocked && gs.players[playerIdx]?._oppHandInteractionLockedTurn !== gs.turn;
   },

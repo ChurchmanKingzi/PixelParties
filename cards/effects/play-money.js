@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { getCardDB: _getCardDB } = require('./_card-db');
+const { andereHandIndizes } = require('./_hand-resolve');
 
 const COST_REDUCTION = 20;
 const CARD_NAME = 'Play Money';
@@ -115,20 +116,12 @@ module.exports = {
   canActivate(gs, pi) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    // Need at least 2 cost > 0 Artifacts in hand so that, after the
-    // resolving Play Money is excluded, at least one valid target
-    // remains. 0-cost Artifacts are filtered out entirely (discounting
-    // a free card does nothing). canActivate runs BEFORE the resolving-
-    // card pin is set, so the count includes Play Money itself; a
-    // second Play Money copy IS a valid "another" target.
+    // Mindestens EIN anderes Artifact mit Kosten > 0 auf der Hand (eine zweite Play Money zählt). „Anderes" beantwortet `andereHandIndizes`:
+    // aus Crestinas Vorrat gespielt liegt diese Karte nicht auf der Hand — dann zählen alle Handkarten.
     const dbCache = _getCardDB();
-    let costlyArtifactCount = 0;
-    for (const name of (ps.hand || [])) {
-      const cd = dbCache[name];
-      if (cd && cd.cardType === 'Artifact' && (cd.cost || 0) > 0) {
-        costlyArtifactCount++;
-        if (costlyArtifactCount >= 2) return true;
-      }
+    for (const i of andereHandIndizes(ps, CARD_NAME)) {
+      const cd = dbCache[ps.hand[i]];
+      if (cd && cd.cardType === 'Artifact' && (cd.cost || 0) > 0) return true;
     }
     return false;
   },
@@ -141,7 +134,7 @@ module.exports = {
     // pins the {name, nth} pair set by doUseArtifactEffect; map it
     // back to the n-th occurrence of `Play Money` in the hand.
     let resolvingIdx = -1;
-    if (ps._resolvingCard?.name === CARD_NAME) {
+    if (ps._resolvingCard?.name === CARD_NAME && !ps._resolvingCard.fromCreation) {
       const targetNth = ps._resolvingCard.nth;
       let seen = 0;
       for (let i = 0; i < ps.hand.length; i++) {
