@@ -37,6 +37,7 @@
 //  Bei einem Flaechenschaden auf fuenf Kreaturen sind das fuenf Fragen.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Bubbles, the Bouncy Bunny';
@@ -187,7 +188,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
       // Gesperrter Held leistet nichts — allgemeine CC-Regel.
       const st = hero.statuses || {};
-      if (st.frozen || st.stunned || st.negated) return;
+      if (frostStumm(engine, hero) || st.stunned || st.negated) return;
       // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — trifft derselbe Mehrziel-Schlag (Fireball auf Kreatur UND Bubbles, Flaechenschlag) Bubbles ohnehin selbst, wird nichts auf sie umgeleitet.
       if (engine.schlagTrifftZiel(hero)) return;
 

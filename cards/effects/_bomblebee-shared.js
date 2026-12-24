@@ -126,8 +126,7 @@ function findOwnBomblebees(engine, pi, opts = {}) {
     // Skip negated/nulled/frozen/stunned Bomblebees — same gate the
     // engine's hook filter applies; defensive when called from Burning
     // Fuse which doesn't go through runHooks.
-    if (inst.counters?.frozen || inst.counters?.stunned
-        || inst.counters?.negated || inst.counters?.nulled) continue;
+    if (engine.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) continue;
     if (opts.excludeSummonedThisTurn && inst.turnPlayed === currentTurn) continue;
     if (opts.excludeHoptUsed && bomblebeeHoptUsed(gs, inst)) continue;
     out.push(inst);

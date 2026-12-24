@@ -116,7 +116,7 @@ module.exports = {
   surpriseTrigger: (gs, ownerIdx, heroIdx, sourceInfo, engine) => {
     if (!sourceInfo || sourceInfo.owner == null || sourceInfo.owner < 0) return false;
     if (!isAttackSpellOrCreatureSource(engine, sourceInfo)) return false;
-    const stufe = quellStufe(engine, sourceInfo, { aktuell: true });
+    const stufe = quellStufe(engine, sourceInfo);
     return stufe != null && kandidaten(engine, ownerIdx, stufe).length > 0;
   },
 
@@ -126,7 +126,7 @@ module.exports = {
     const pi = ctx.cardOwner;                          // wer die Surprise auslöst (Hand, Prompts)
     const kiste = { owner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx };
     const ps = gs.players[pi];
-    const stufe = quellStufe(engine, sourceInfo, { aktuell: true });
+    const stufe = quellStufe(engine, sourceInfo);
     const verworfen = new Set();
 
     // ── Wahl: Kreatur und freie Zone — bei der Auflösung, nicht bei der Aktivierung ──

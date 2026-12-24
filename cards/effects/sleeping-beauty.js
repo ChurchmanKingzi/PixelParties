@@ -35,6 +35,7 @@
 //     dead or never linked.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Sleeping Beauty';
 const ON_DEFEAT_DAMAGE = 300;
 const BAND_MS = 1400;
@@ -172,7 +173,7 @@ module.exports = {
     if (!linkedHero?.name || linkedHero.hp <= 0) return false;
     // Silenced heroes (frozen / stunned / negated) can't transfer their
     // effect — it's negated at the source.
-    if (linkedHero.statuses?.frozen
+    if (frostStumm(ctx._engine, linkedHero)
         || linkedHero.statuses?.stunned
         || linkedHero.statuses?.negated) return false;
 

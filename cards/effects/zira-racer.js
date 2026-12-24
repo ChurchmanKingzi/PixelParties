@@ -64,6 +64,34 @@ function kostenPlaetze(engine, pi) {
   return out;
 }
 
+/** Eine Creature (Level ≤ 3) aus der Hand abwerfen: `{ name, level }` oder null (abgebrochen). */
+async function abwerfen(engine, pi) {
+  const ps = engine.gs.players[pi];
+  const eligibleIndices = kostenPlaetze(engine, pi);
+  if (eligibleIndices.length === 0) return null;
+  const wahl = await engine.promptGeneric(pi, {
+    type: 'forceDiscardCancellable',
+    costFor: CARD_NAME,
+    title: CARD_NAME,
+    description: `Discard a level ${MAX_LEVEL} or lower Creature to deal ${DAMAGE_PER_LEVEL} damage per level to a target.`,
+    instruction: 'Click a highlighted Creature in your hand to discard it.',
+    eligibleIndices,
+    cancellable: true,
+    cancelLabel: 'Cancel',
+  });
+  if (!wahl || wahl.cancelled || wahl.cardName == null) return null;
+  if (!eligibleIndices.includes(wahl.handIndex) || ps.hand[wahl.handIndex] !== wahl.cardName) return null;
+  const name = wahl.cardName;
+  const level = handLevel(engine, pi, wahl.handIndex);
+
+  if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
+    // `_noGlow`: sonst leuchtet die Quelle 500 ms auf, bevor die gewählte Karte abgeworfen wird (zu langer Delay nach dem Klick).
+    const ok = await engine.actionDiscardHandCard(pi, name, wahl.handIndex, { source: CARD_NAME, selfInflicted: true, _noGlow: true });
+    if (!ok) return null;
+  }
+  return { name, level };
+}
+
 module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
@@ -86,29 +114,10 @@ module.exports = {
     if (!ps) return false;
 
     // ① Kosten: eine Creature (Level ≤ 3) aus der Hand abwerfen — abbrechbar.
-    const eligibleIndices = kostenPlaetze(engine, pi);
-    if (eligibleIndices.length === 0) return false;
-    const wahl = await engine.promptGeneric(pi, {
-      type: 'forceDiscardCancellable',
-      costFor: CARD_NAME,
-      title: CARD_NAME,
-      description: `Discard a level ${MAX_LEVEL} or lower Creature to deal ${DAMAGE_PER_LEVEL} damage per level to a target.`,
-      instruction: 'Click a highlighted Creature in your hand to discard it.',
-      eligibleIndices,
-      cancellable: true,
-      cancelLabel: 'Cancel',
-    });
-    if (!wahl || wahl.cancelled || wahl.cardName == null) return false;
-    if (!eligibleIndices.includes(wahl.handIndex) || ps.hand[wahl.handIndex] !== wahl.cardName) return false;
-    const name = wahl.cardName;
-    const level = handLevel(engine, pi, wahl.handIndex);
+    const bezahlt = await engine.alsAktivierungsZahler(ctx, (zahler) => abwerfen(engine, zahler));
+    if (!bezahlt) return false;
+    const { name, level } = bezahlt;
     const schaden = DAMAGE_PER_LEVEL * level;
-
-    if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
-      // `_noGlow`: sonst leuchtet die Quelle 500 ms auf, bevor die gewählte Karte abgeworfen wird (zu langer Delay nach dem Klick).
-      const ok = await engine.actionDiscardHandCard(pi, name, wahl.handIndex, { source: CARD_NAME, selfInflicted: true, _noGlow: true });
-      if (!ok) return false;
-    }
 
     // Lv0: nichts zu verteilen.
     if (schaden <= 0) {

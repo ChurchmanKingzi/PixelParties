@@ -45,11 +45,11 @@ function harpyformerInherentAction(gs, pi) {
  *   if (!ok) return false;
  */
 async function harpyformerDiscardCost(engine, pi, abilityName, opts = {}) {
-  // Dark Deal (Spielgestalter 22.12.2026): der BESITZER der Harpy hat aktiviert und wirft ab — der Dark-Deal-Spieler lenkt nur den bezahlten Effekt um. Die Karte ist da schon
-  // gespielt, darum kann der Besitzer den Abwurf nicht mehr zurückziehen.
-  const umgelenkt = (engine.cardInstances || []).find(c => c._darkDealVon === pi);
-  const dunkel = !!umgelenkt;
-  if (dunkel) pi = umgelenkt._darkDealVorher ?? umgelenkt.controller ?? umgelenkt.owner;
+  const harpy = engine.cardInstances.find(c => c._darkDealVon === pi);   // Dark Deal: der Aktivierende wirft ab
+  return engine.alsAktivierungsZahler({ card: harpy, cardOwner: pi }, (zahler) => _abwurf(engine, zahler, abilityName, opts, !!harpy));
+}
+
+async function _abwurf(engine, pi, abilityName, opts, dunkel) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
 

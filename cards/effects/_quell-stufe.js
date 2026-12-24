@@ -3,22 +3,21 @@
 //  GETEILT: Stufe der QUELLE eines Attack-/Spell-/Creature-Effekts im „Held wurde gewählt"-Fenster
 //  (Glass Wall: „level 1 or lower …", Creepy Clown in the Box: „a Creature with the same level as it").
 //
-//  Attack/Spell: die Karte (Spell im Flug: die wirksame Stufe zum Zeitpunkt der Aktivierung, `engine.spellStufeImFlug`); Creature-Effekt: die Kreatur — gedruckt
-//  (Vorgabe Glass Wall) oder mit `{ aktuell: true }` ihre AKTUELLE Stufe (Brettinstanz, `engine.aktuelleStufe` mit `inst`; Stufen-Regel 16.12.2026). Als Attack eines Helden
+//  Attack/Spell: die Karte (Spell im Flug: die wirksame Stufe zum Zeitpunkt der Aktivierung, `engine.spellStufeImFlug`); Creature-Effekt: die AKTUELLE Stufe der
+//  Kreatur auf dem Brett (`engine.aktuelleStufe` mit `inst`; Spielgestalter 24.12.2026: „immer das aktuelle, bei allen Karten, die auf dem Brett ihr Level verändern"). Als Attack eines Helden
 //  geltende Effekte (`treatedAsAttack`) tragen das Fighting-Level, als Spell geltende Heldeneffekte (Alice …) ihre erklärte Stufe. `null` = keine Karte, keine Stufe.
 // ═══════════════════════════════════════════
 
 const { isCreatureSource, resolveSourceCreature } = require('./_hooks');
 
-/** `opts.aktuell`: bei einer Kreatur als Quelle ihre aktuelle statt der gedruckten Stufe. */
-function quellStufe(engine, quelle, opts = {}) {
+function quellStufe(engine, quelle) {
   const name = quelle?.cardName || quelle?.cardInstance?.name || quelle?.name;
   // W30a (Al, 21.10.2026): zählt der Effekt als Attack EINES HELDEN (Stempel `treatedAsAttack`: Infected Greatmaw, Bamboo Staff, Sacrificial Dagger, Alluring Light,
   // Clash of Champions), ist die Quellstufe das Fighting-Level dieses Helden — NICHT die gedruckte Stufe der Karte.
   const stempel = engine._stempelStufe?.(quelle, quelle?.damageType);
   if (stempel != null) return stempel;
   const cd = name ? engine._getCardDB()[name] : null;
-  if (opts.aktuell && cd && isCreatureSource(engine, quelle)) {
+  if (cd && isCreatureSource(engine, quelle)) {
     const inst = resolveSourceCreature(engine, quelle);
     if (inst) return engine.aktuelleStufe(cd, inst.controller ?? inst.owner, { inst });
   }

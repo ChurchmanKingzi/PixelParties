@@ -115,13 +115,12 @@ module.exports = {
 
     // ── Step 2: pay the sacrifice cost ──
     // Cancelling the picker returns false here → HOPT stays unclaimed.
-    const spec = buildGreatmawSacSpec(engine, pi, {
+    const paid = await engine.alsAktivierungsZahler(ctx, (zahler, zCtx) => engine.resolveSacrificeCost(zCtx, buildGreatmawSacSpec(engine, zahler, {
       selbstErlaubt: true,
       title: `${CARD_NAME} — Sacrifice`,
       description: `Sacrifice a Creature you control to give ${chosen.hero.name} +${ATK_BONUS} Attack.`,
       confirmLabel: '🗡️ Sacrifice!',
-    });
-    const paid = await engine.resolveSacrificeCost(ctx, spec);
+    })));
     if (!paid) return false;
 
     // ── Step 3: grant the ATK until the end of the turn ──

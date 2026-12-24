@@ -104,9 +104,7 @@ module.exports = {
     if (!ps) return;
     stampHopt(gs, pi);   // schon bei der Aktivierung gestempelt (`stempelBeiAktivierung`); die Bedingung hat die Sperre davor geprüft
 
-    const cardDB = engine._getCardDB();
-    const cd = cardDB[summonedInst.name];
-    const lvl = Math.max(0, cd?.level ?? 0);   // stufe-ok: Stufe der beschworenen Kreatur
+    const lvl = engine.kreaturLevelJetzt(summonedInst);   // aktuelles Level auf dem Brett
 
     // ── Step 1: Draw N (= summoned Creature's level) ──
     if (lvl > 0 && !ps.handLocked) {

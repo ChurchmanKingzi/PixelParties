@@ -47,7 +47,8 @@ module.exports = {
     // Pre-pick the target BEFORE consuming the hand. The caster
     // commits to the activation by choosing a target; cancelling
     // the target prompt refunds the discard cost entirely.
-    const handCount = ps.hand.length;
+    const zahler = engine.aktivierungsZahler(ctx), zahlerPs = engine.gs.players[zahler];   // unter Dark Deal: die Hand dessen, der aktiviert hat
+    const handCount = zahlerPs.hand.length;
     const damagePreview = PER_CARD_DAMAGE * handCount;
     const target = await ctx.promptDamageTarget({
       side: 'any',
@@ -63,8 +64,8 @@ module.exports = {
     // ★ W74c: Boris darf den Abwurf ignorieren — einmal gefragt (vor dem ersten Abwurf), die Antwort gilt für den ganzen Stapel. Die Wirkung hängt an der
     // ANZAHL der abgeworfenen Karten ("that many", "the same number"): bei Verzicht 0, der Effekt endet ohne Wirkung.
     // Der Effekt ist damit aktiviert (Sperre gestempelt), richtet aber keinen Schaden an („50 times the number of cards discarded" = 0).
-    if (handCount > 0 && await engine.borisVerzicht(pi, handCount, { source: CARD_NAME, skipVoidsEffect: true })) {
-      engine.log('spinor_boris_skipped', { player: ps.username });
+    if (handCount > 0 && await engine.borisVerzicht(zahler, handCount, { source: CARD_NAME, skipVoidsEffect: true })) {
+      engine.log('spinor_boris_skipped', { player: zahlerPs.username });
       engine.sync();
       return true;
     }
@@ -76,19 +77,19 @@ module.exports = {
     // card on-discard reactors resolve AFTER every card has landed
     // in the pile — multiple Glass of Marbles draws fire after the
     // entire hand is discarded, not interleaved between discards.
-    const discarded = await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {
+    const discarded = await engine.alsAktivierungsZahler(ctx, () => engine.withDiscardBatch(zahler, { source: CARD_NAME }, async () => {
       let n = 0;
-      while ((ps.hand?.length || 0) > 0) {
+      while ((zahlerPs.hand?.length || 0) > 0) {
         const handIdx = 0;
-        const cardName = ps.hand[handIdx];
-        const ok = await engine.actionDiscardHandCard(pi, cardName, handIdx, {
+        const cardName = zahlerPs.hand[handIdx];
+        const ok = await engine.actionDiscardHandCard(zahler, cardName, handIdx, {
           source: CARD_NAME,
         });
         if (!ok) break;
         n++;
       }
       return n;
-    });
+    }));
     if (discarded === 0) return false;
 
     const damage = PER_CARD_DAMAGE * discarded;

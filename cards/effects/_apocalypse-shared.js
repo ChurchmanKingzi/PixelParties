@@ -108,7 +108,6 @@ function damusPlatzierungOffen(engine, pi) {
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (!hatDamusEffekt(hero) || hero.hp <= 0) continue;     // Damus selbst ODER Erbe des Effekts
-    if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
     if (engine._isHeroEffectSilenced(pi, hi)) continue;
     if (gs.hoptUsed?.[engine.heroHoptKey(DAMUS, pi)] === gs.turn) continue;
     if (engine.hatBeschwoerZone(pi, IFRIT, { nachKontrolle: true, namedHeroesOnly: true })) return true;   // W62a: auch die Zone einer gleichnamigen Ifrit (Alice)

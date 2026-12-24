@@ -293,28 +293,29 @@ module.exports = {
     if (!ps) return false;
 
     const cardDB = engine._getCardDB();
+    const zahler = engine.aktivierungsZahler(ctx), zahlerPs = gs.players[zahler];   // unter Dark Deal: die Hand dessen, der aktiviert hat
 
     // Step 1: pick the discard from hand (Lv1-4 Attack/Spell).
     const eligibleIndices = [];
-    for (let i = 0; i < ps.hand.length; i++) {
-      const cn = ps.hand[i];
+    for (let i = 0; i < zahlerPs.hand.length; i++) {
+      const cn = zahlerPs.hand[i];
       const cd = cardDB[cn];
       if (!cd) continue;
       if (cd.cardType !== 'Attack' && cd.cardType !== 'Spell') continue;
-      const lvl = abwurfStufe(engine, pi, cd, i);
+      const lvl = abwurfStufe(engine, zahler, cd, i);
       if (lvl < 1 || lvl > 4) continue;
       eligibleIndices.push(i);
     }
     if (eligibleIndices.length === 0) return false;
 
-    const handPick = await engine.promptGeneric(pi, {
+    const handPick = await engine.alsAktivierungsZahler(ctx, () => engine.promptGeneric(zahler, {
       type: 'pickHandCard',
       title: CARD_NAME,
       description: `Discard a Lv1-4 Attack or Spell to deal ${DAMAGE_PER_LEVEL}×lvl damage to a target.`,
       eligibleIndices,
       confirmLabel: '🌌 Discard',
       cancellable: true,
-    });
+    }));
     // pickHandCard returns `{ cardName, handIndex }` on confirm, or
     // `{ cancelled: true }` on cancel — NOT a `selectedCards` array
     // (that's the cardGalleryMulti shape). Read both fields directly.
@@ -322,8 +323,8 @@ module.exports = {
     const discardName = handPick.cardName;
     const discardCd = cardDB[discardName];
     if (!discardCd) return false;
-    const pickIdx = Number.isInteger(handPick.handIndex) && ps.hand[handPick.handIndex] === discardName ? handPick.handIndex : ps.hand.indexOf(discardName);
-    const lvl = abwurfStufe(engine, pi, discardCd, pickIdx);
+    const pickIdx = Number.isInteger(handPick.handIndex) && zahlerPs.hand[handPick.handIndex] === discardName ? handPick.handIndex : zahlerPs.hand.indexOf(discardName);
+    const lvl = abwurfStufe(engine, zahler, discardCd, pickIdx);
     const damage = DAMAGE_PER_LEVEL * lvl;
 
     // Step 2: pick the target.
@@ -368,14 +369,15 @@ module.exports = {
     // same name in hand would otherwise route the wrong physical copy.
     const handIdx = handPick.handIndex != null
       ? handPick.handIndex
-      : ps.hand.indexOf(discardName);
+      : zahlerPs.hand.indexOf(discardName);
     // v1394: Abwurf über die zentrale Funktion — bis v1393 lief dieser
     // Kosten-Abwurf ohne onDiscard (Cute Dog, Cute Familiar & Co. sahen ihn nicht).
     // ★ W74c: Boris darf diese Abwurf-KOSTEN ignorieren — wie bei Zira Racer bleibt die Karte auf der Hand, der Schaden richtet sich weiter nach ihrem Level.
-    if (handIdx >= 0 && ps.hand[handIdx] === discardName && !(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
-      await engine.actionDiscardHandCard(pi, discardName, handIdx, { source: CARD_NAME, _noGlow: true });
-      engine.log('invader_discard', { player: ps.username, discarded: discardName, lvl });
-    }
+    await engine.alsAktivierungsZahler(ctx, async () => {
+      if (handIdx < 0 || zahlerPs.hand[handIdx] !== discardName || await engine.borisVerzicht(zahler, 1, { source: CARD_NAME })) return;
+      await engine.actionDiscardHandCard(zahler, discardName, handIdx, { source: CARD_NAME, _noGlow: true });
+      engine.log('invader_discard', { player: zahlerPs.username, discarded: discardName, lvl });
+    });
 
     const source = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, cardInstance: inst };
 

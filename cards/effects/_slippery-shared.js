@@ -316,8 +316,7 @@ async function _runMctsSlipperyLoop(engine, pi, collect, opts = {}) {
 function _slipperyEligibleNow(engine, inst) {
   if (!inst || inst.zone !== 'support') return false;
   if (inst.faceDown) return false;
-  if (inst.counters?.negated || inst.counters?.nulled) return false;
-  if (inst.counters?.frozen || inst.counters?.stunned) return false;
+  if (engine.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) return false;
   if (inst._slipperyMovedTurn === engine.gs.turn) return false;
   return true;
 }

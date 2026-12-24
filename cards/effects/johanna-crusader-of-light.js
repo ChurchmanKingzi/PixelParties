@@ -58,7 +58,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
-const { getCleansableStatuses } = require('./_hooks');
+const { getCleansableStatuses, frostStumm } = require('./_hooks');
 
 const { istHeldenTraeger } = require('./_gained-effects-shared');   // auch der Träger eines GEWONNENEN Effekts (Dangerous Knowledge, Pseudonia, Night …)
 
@@ -76,10 +76,10 @@ function _umleitungsText(redirected, amount, fromName, additiv) {
  * / negated. The status-immunity gate (in `_engine.js`'s
  * `actionAddStatus`) and the redirect hooks below all key off this.
  */
-function _johannaActive(johannaHero) {
+function _johannaActive(engine, johannaHero) {
   if (!johannaHero || johannaHero.hp <= 0) return false;
   const s = johannaHero.statuses;
-  if (s?.frozen || s?.stunned || s?.negated) return false;
+  if (frostStumm(engine, johannaHero) || s?.stunned || s?.negated) return false;
   return true;
 }
 
@@ -168,7 +168,7 @@ async function _heldUmleitung(ctx, istTrue) {
   const ownerPs = gs.players[ownerIdx];
   if (!ownerPs) return;
   const johannaHero = ownerPs.heroes?.[johannaInst.heroIdx];
-  if (!_johannaActive(johannaHero)) return;
+  if (!_johannaActive(engine, johannaHero)) return;
   if (johannaHero === target) return; // self-target — no redirect
   // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — trifft derselbe Mehrziel-Schlag Johanna ohnehin selbst (Fireball auf Johanna UND einen anderen Helden), wird nichts auf sie umgeleitet.
   if (engine.schlagTrifftZiel(johannaHero)) return;
@@ -313,7 +313,7 @@ module.exports = {
       const ownerPs = gs.players[ownerIdx];
       if (!ownerPs) return;
       const johannaHero = ownerPs.heroes?.[johannaInst.heroIdx];
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
 
       // Kontrolle statt Seite (Styx 28.9.): „target you control" meint
       // Johannas Kontrolleur; auch die Einmal-Sperre liegt bei ihm.
@@ -383,7 +383,7 @@ module.exports = {
       if (!inst) return;
       const ownerPs = engine.gs.players[inst.owner];
       const johannaHero = ctx.attachedHero ?? ownerPs?.heroes?.[inst.heroIdx];
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -400,7 +400,7 @@ module.exports = {
       // removals don't change her active/inactive state).
       if (ctx.target !== johannaHero) return;
       if (!['frozen', 'stunned', 'negated'].includes(ctx.status)) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -418,7 +418,7 @@ module.exports = {
       const johannaHero = ctx.attachedHero ?? ownerPs?.heroes?.[inst.heroIdx];
       if (!johannaHero) return;
       if (ctx.target !== johannaHero) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -437,7 +437,7 @@ module.exports = {
       // Kontrolle wechselt mit der Wiederbelebung — gereinigt wird erst in
       // `onTakeControl`, fuer den neuen Kontrolleur.
       if (johannaHero._uebernahmeNachWiederbelebung != null) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -452,7 +452,7 @@ module.exports = {
       if (!inst || !istHeldenTraeger(inst)) return;
       const johannaHero = ctx.attachedHero ?? engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
       if (!johannaHero || ctx.targetHero !== johannaHero) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, engine.heroSideOf(inst.owner, johannaHero), johannaHero);
     },
   },
