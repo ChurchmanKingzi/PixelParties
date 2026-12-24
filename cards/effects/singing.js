@@ -315,6 +315,7 @@ module.exports = {
       heroIdx: realInst.heroIdx,
       zoneSlot: realInst.zoneSlot,
       cardName: realInst.name,
+      nurGlanz: true,   // keine Beschwörung: nur der Schein, nicht die Beschwörungsszene
     });
     await engine._delay(200);
 

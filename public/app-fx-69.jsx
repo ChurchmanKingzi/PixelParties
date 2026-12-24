@@ -17,6 +17,7 @@
 //                     Grün gedithert; 0,6 s), 28 Strahlen (0,2 s), Lichtsäule (14 × 56 Quellpixel, Bayer-Dither, Kern Creme, Rand Grün; wächst in 3 Stufen, wird dann schmaler; 15 Bilder),
 //                     Splitter und aufsteigende Funken; der Kreis bleibt 0,45 s und schrumpft in 0,3 s
 //     BIOMANCY-TOKEN (`bio`): kein Kreis, keine Säule — Trailer „Token entsteht“: Ringe Lime 40 / Grün 30 / Creme 62 (gedithert), 20 Strahlen (Lime/Grün), Karte baut sich gedithert auf.
+//     LEISE (`leise`): die Creature hat eine eigene Beschwörungsszene (app-fx-142) — es bleiben Kraftstrom, Fußringe des Helden und das geditherte Erscheinen der Karte; Kreis, Säule, Ringe, Strahlen und Splitter entfallen.
 //  2. KRAFTSTROM-EREIGNISSE (`window.ppFx69Zone(payload, myIdx)` → true, wenn gespielt; aus `onZoneAnim` in app-board.jsx, VOR dem normalen Verteiler):
 //       `biomancy_bloom` mit `kraftstrom: true` (Engine: `placeBiomancyToken`, _biomancy-shared.js): 16 Kugeln (0,02 s / 0,30 s; Lime, Grün, Creme) aus der Biomancy-Fähigkeitskarte (`quelle: 'ability'`)
 //                         bzw. dem Helden (`quelle: 'hero'`, Kyli) in die Zone, kleine Funken beim Eintreffen. Die Blumen entfallen dann. Der Token landet 600 ms später (Engine) mit dem Token-Look oben.
@@ -298,7 +299,7 @@
       const r0 = zoneEl.getBoundingClientRect();
       if (!sichtbar(r0)) return fehl('Zone nicht im Bild');
       const mess0 = root.__ppFx69Messen ? performance.now() : 0;
-      const F = farben(), phone = phoneJa(), nF = nFaktor(), bio = opt.bio != null ? !!opt.bio : bioHolen(zoneEl);
+      const F = farben(), phone = phoneJa(), nF = nFaktor(), bio = opt.bio != null ? !!opt.bio : bioHolen(zoneEl), leise = !!opt.leise;
       const salz = Math.floor(Math.random() * 1e6) % 9973;
       const kosten = AKTIV >= 5;                                                      // viele gleichzeitig: Bodenscheibe und Kugeln entfallen
       const fo = fo0();
@@ -345,7 +346,7 @@
       const Rc = 1.05 * wL;
       let A = null;
       const RcZ = (Rc / wL) * (Math.hypot(ZQ[1][0] - ZQ[0][0], ZQ[1][1] - ZQ[0][1]) + Math.hypot(ZQ[2][0] - ZQ[3][0], ZQ[2][1] - ZQ[3][1])) / 2 / S;    // Radius in Zellen (Mittel)
-      if (!bio && !kosten) {
+      if (!bio && !kosten && !leise) {
         let ax0 = 1e9, ay0 = 1e9, ax1 = -1e9, ay1 = -1e9;
         for (let k = 0; k < 48; k++) {
           const a = k / 48 * PI * 2, pt = zmap.f(0.5 + Math.cos(a) * Rc * MAXBACK * 1.03 / wL, 0.5 + Math.sin(a) * Rc * MAXBACK * 1.03 / hL);
@@ -466,7 +467,7 @@
         }
         const gelandet = tL != null && f >= fL;
         const k = gelandet ? f - fL : -1;
-        if (tL != null && !teilchenFertig) { teilchenLandung(); teilchenFertig = true; }
+        if (tL != null && !teilchenFertig) { if (!leise) teilchenLandung(); teilchenFertig = true; }
         if (!tex && (gelandet || f >= 1)) kartePrep();                               // Textur und Karten-Leinwand schon im ersten Bild nach dem Start (verteilt die Kosten, die Landung bleibt billig)
 
         // — Boden (Leinwand A) —
@@ -520,7 +521,7 @@
           m.ring(HX, HRY, rd(easeOut(dt / 0.45) * 46 * rch * 0.7), th(2, rch), col, q0 > 0);
         }
         orbsZeichnen(m, ORB, t, F.cream);
-        if (gelandet) {
+        if (gelandet && !leise) {
           const dt = t - tL;
           // Lichtsäule (nur Beschwörung)
           if (!bio) {
@@ -576,7 +577,7 @@
   }
   root.ppFx69Beschwoerung = beschwoerung;
   /** Landet auf dieser Zone gerade ein Biomancy-Token (Kraftstrom-Ereignis hat sie gemerkt)? Dann spielt der Token-Look; sonst false. Der Belegungs-Vergleich kennt nur den Potion-Namen, darum der Umweg über die Marke. */
-  root.ppFx69BioLandung = function (zoneEl) { try { return bioHolen(zoneEl) ? beschwoerung(zoneEl, { bio: true }) : false; } catch (e) { return false; } };
+  root.ppFx69BioLandung = function (zoneEl) { try { return bioHolen(zoneEl) ? beschwoerung(zoneEl, { bio: true, leise: !!(root.ppFx142Hat && root.ppFx142Hat('Biomancy Token')) }) : false; } catch (e) { return false; } };
 
   // ═════════════════════════════════════════════════════════════════════════════════════
   //  2. KRAFTSTROM-EREIGNISSE (Biomancy-Token, Alchemy)
