@@ -96,6 +96,13 @@ module.exports = {
     const liste = kandidaten(engine, pi, seite, casterIdx);
     if (liste.length === 0) return;
 
+    // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): die Ausrüstung bleibt in ihrer Ablage
+    if (await engine.heroNonDamageEffectBlocked(seite, casterIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+      engine.log('looting_blocked', { player: gs.players[pi]?.username, hero: hero.name });
+      engine.sync();
+      return;
+    }
+
     // ── 1. Auswahl: die Ablagen beider Seiten (Karte schon gespielt: keine Abbruchmöglichkeit) ──
     const herkunft = new Map(liste.map(k => [k.name, k.besitzer]));
     const wahl = await engine.promptGeneric(pi, {
