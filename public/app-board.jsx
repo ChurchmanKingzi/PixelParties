@@ -51362,7 +51362,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const onProjectileAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, emoji, duration, trailClass, emojiStyle, projectileClass, projectileShape, noTrail, baseAngle, sfx, power, landMs }) => {
       // `sfx` (v613): optionaler Klang statt des Standard-`projectile`
       // (Javelin Throw: Wind). Nur Namen aus dem Katalog.
-      if (window.playSFX) window.playSFX(sfx || 'projectile', { category: 'effect' });
+      const eisblitz = projectileClass === 'projectile-ice-bolt' && !!window.ppFx139Eisblitz;   // Icebolt: eigene Leinwand mit eigenem Klang
+      if (window.playSFX && !eisblitz) window.playSFX(sfx || 'projectile', { category: 'effect' });
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
       const srcEl = (sourceZoneSlot != null && sourceZoneSlot >= 0)
@@ -51381,6 +51382,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         tgtEl = document.querySelector(`[data-hero-zone][data-hero-owner="${tgtLabel}"][data-hero-idx="${targetHeroIdx}"]`);
       }
       if (!srcEl || !tgtEl) return;
+      if (eisblitz) { if (window.ppFx139Eisblitz({ quelleEl: srcEl, zielEl: tgtEl, dur: landMs || duration })) return; if (window.playSFX) window.playSFX(sfx || 'projectile', { category: 'effect' }); }
       const sr = srcEl.getBoundingClientRect();
       const tr = tgtEl.getBoundingClientRect();
       const id = Date.now() + Math.random();

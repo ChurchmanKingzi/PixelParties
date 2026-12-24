@@ -47,7 +47,7 @@ test('Monia abgelehnt: die Bilder laufen im alten Takt, kein Dash, die Creature 
   await t.e.spielZauberBilder('Icebolt', { owner: 1, heroIdx: 0, targets: [kreaturZiel(t.inst)] });
   await schaden(t);
   const a = t.erste('play_projectile_animation'), b = t.erste('play_zone_animation');
-  assert.ok(b[2] - a[2] >= 400); assert.equal(t.stelle('play_schutz_dash'), -1);
+  assert.ok(b[2] - a[2] >= require('../cards/effects/icebolt').spellVisual.flightMs - 50); assert.equal(t.stelle('play_schutz_dash'), -1);
   assert.equal((t.gs.players[0].supportZones[2][1] || []).length, 0);
 });
 

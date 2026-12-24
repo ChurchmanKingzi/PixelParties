@@ -14,9 +14,9 @@ module.exports = {
     projectile: {
       projectileClass: 'projectile-ice-bolt',
       trailClass: 'projectile-ice-trail',
-      duration: 500,
+      duration: 320,
     },
-    flightMs: 450,
+    flightMs: 300, // Blitz aus Eis (`ppFx139Eisblitz`, app-fx-139): schlägt nach flightMs ein
     impact: { type: 'ice_encase' },
     impactMs: 300,
   },

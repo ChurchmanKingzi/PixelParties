@@ -111,6 +111,7 @@ test('app-fx-139: gebaut, verdrahtet, Einschlag und Schaden auf demselben Zeitpu
     assert.ok(brett.includes(`socket.on('${ev}'`) && brett.includes(`socket.off('${ev}'`), ev); assert.ok(lies(`cards/effects/${datei}.js`).includes(`'${ev}'`), datei);
     assert.equal(zahl(c, name), zahl(`cards/effects/${datei}.js`, 'TREFFER_MS'), datei);
   }
+  assert.ok(brett.includes('window.ppFx139Eisblitz(') && /projectileClass: 'projectile-ice-bolt'/.test(lies('cards/effects/icebolt.js')) && lies(c).includes('root.ppFx139Eisblitz ='));
   assert.ok(brett.includes('window.ppFx139Pfeil(')); assert.equal(zahl(c, 'PFEIL_MS'), zahl('cards/effects/rain-of-arrows.js', 'TREFFER_MS'));
   assert.ok(brett.includes("socket.on('play_arrow_muster'") && brett.includes("socket.off('play_arrow_muster'")); for (const n of ['MUSTER_MS', 'MUSTER_TAKT', 'MUSTER_MAX']) assert.equal(zahl(c, n), zahl('cards/effects/rain-of-arrows.js', n), n);
   assert.ok(brett.includes('window.ppFx139Tackle(') && /AUF = DUR \* 0\.45/.test(lies(c))); for (const n of ['phoenix_cry', 'explosion_big']) assert.ok(lies('public/app-shared.jsx').includes(`'${n}'`) && fs.existsSync(path.join(__dirname, '..', 'public/sounds', n + '.ogg')), n);
