@@ -2183,8 +2183,8 @@ function PuzzleCreator() {
     const zone = areaZones[si] || [];
     if (!window.canPlaceAnotherArea(zone, cardName)) {
       const grund = zone.includes(cardName)
-        ? `„${cardName}" liegt bereits — es sind nur VERSCHIEDENE Areas erlaubt.`
-        : `Area-Limit erreicht (${window.computeAreaLimit(zone)}). „Spatial Crevice" hebt es auf 3.`;
+        ? `"${cardName}" is already in play — only DIFFERENT Areas are allowed.`
+        : `Area limit reached (${window.computeAreaLimit(zone)}). "Spatial Crevice" raises it to 3.`;
       notify(grund, 'info');
       if (window.playSFX) window.playSFX('ui_cancel', { volume: 1.0 });
       return;

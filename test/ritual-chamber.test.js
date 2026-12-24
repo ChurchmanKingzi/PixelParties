@@ -40,26 +40,26 @@ test('Stufe 1: 50 Schaden an ALLEN eigenen Zielen (Helden + Kreaturen), nicht an
 
 test('Stufe 3: Kreatur aus der Ablage auf die Hand (nur Kreaturen angeboten), 3 Marker weg; Stufe 3 erst ab 3 Markern', () => {
   const x = ok('stufe3');
-  assert.deepEqual(x.galerie, ['Afflicted Pests', 'Aggressive Town Guard'], 'nur Kreaturen, keine Attack'); assert.deepEqual(x.optionen, ['1', '3'], 'mit 3 Markern: Stufe 1 und 3, noch nicht 5');
+  assert.deepEqual(x.galerie, ['Aggressive Town Guard', 'Bird'], 'nur Kreaturen, keine Attack'); assert.deepEqual(x.optionen, ['1', '3'], 'mit 3 Markern: Stufe 1 und 3, noch nicht 5');
   assert.deepEqual(x.hand, ['Aggressive Town Guard']); assert.equal(x.marker, 0); assert.ok(!x.ablage.includes('Aggressive Town Guard'));
   const w = ok('zuWenigMarker'); assert.equal(w.ok, false); assert.equal(w.optionen, null, 'weder Marker noch Ziele: kein Angebot');
 });
 
 test('Stufe 5: Level ≤ 3 aus der Ablage in eine freie Zone eines eigenen Helden PLATZIEREN (Level 5 nicht angeboten), 5 Marker weg; Ritual-Bild', () => {
   const x = ok('stufe5');
-  assert.deepEqual(x.optionen, ['1', '3', '5']); assert.deepEqual(x.galerie, ['Afflicted Pests'], 'Cute Hydra (Lv 5) nicht angeboten');
-  assert.deepEqual(x.kreatur, { heroIdx: 1, slot: 2, controller: 0 }); assert.deepEqual(x.brettA[1][2], ['Afflicted Pests']); assert.equal(x.marker, 0);
+  assert.deepEqual(x.optionen, ['1', '3', '5']); assert.deepEqual(x.galerie, ['Bird'], 'Cute Hydra (Lv 5) nicht angeboten');
+  assert.deepEqual(x.kreatur, { heroIdx: 1, slot: 2, controller: 0 }); assert.deepEqual(x.brettA[1][2], ['Bird']); assert.equal(x.marker, 0);
   assert.deepEqual(x.ablage, ['Cute Hydra']); assert.deepEqual(x.anim, ['ritual_counter', 'ritual_blood_summon']);
 });
 
 test('Stufe 5 platziert auch in Zonen toter und handlungsunfähiger Helden', () => {
   const x = ok('stufe5Tot');
   assert.equal(x.zonen, 9, 'alle neun Zonen wählbar'); assert.equal(x.hatToten, true); assert.equal(x.hatBetaeubten, true);
-  assert.deepEqual(x.brettA[0][1], ['Afflicted Pests'], 'Kreatur liegt in der Zone des toten Helden'); assert.equal(x.marker, 0);
+  assert.deepEqual(x.brettA[0][1], ['Bird'], 'Kreatur liegt in der Zone des toten Helden'); assert.equal(x.marker, 0);
 });
 
 test('Abbrechen kostet nichts (Marker bleiben, Sperre frei); beide Spieler dürfen aktivieren (eigene Ablage, eigene Sperre); CPU nie Stufe 1', () => {
-  const a = ok('abbrechen'); assert.equal(a.marker, 5); assert.equal(a.hopt, null); assert.deepEqual(a.ablage, ['Afflicted Pests']);
+  const a = ok('abbrechen'); assert.equal(a.marker, 5); assert.equal(a.hopt, null); assert.deepEqual(a.ablage, ['Bird']);
   const g = ok('gegnerAktiviert'); assert.equal(g.ok, true); assert.equal(g.marker, 0); assert.deepEqual(g.handB, ['Aggressive Town Guard']); assert.equal(g.hopt1, 3); assert.equal(g.hopt0, null);
   const c = ok('cpu'); assert.equal(c.nurEins, false, 'mit nur Stufe 1 aktiviert die CPU nie'); assert.equal(c.mitFuenf, true); assert.deepEqual(c.wahl, { optionId: '5' }); assert.equal(c.wahl1, null);
 });

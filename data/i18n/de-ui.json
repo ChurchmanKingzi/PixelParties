@@ -7727,5 +7727,13 @@
 "I am your friendly neighborhood Monia Bot, the coolest bot there is, here to guide you through the game.": "Ich bin dein freundlicher Monia-Bot von nebenan, der coolste Bot überhaupt, und führe dich durch das Spiel.",
 "If you want my help to learn the ropes, follow me to the tutorial under How to Play!": "Wenn ich dir beim Einstieg helfen soll, folge mir zum Tutorial unter Spielanleitung!",
 "You are playing as a guest right now: everything works, but nothing is saved.": "Du spielst gerade als Gast: Alles funktioniert, aber nichts wird gespeichert.",
-"Hit SIGN UP in the menu any time and everything you unlock as a guest stays in your new account!": "Drück jederzeit im Menü auf SIGN UP, und alles, was du als Gast freischaltest, bleibt in deinem neuen Konto!"
+"Hit SIGN UP in the menu any time and everything you unlock as a guest stays in your new account!": "Drück jederzeit im Menü auf SIGN UP, und alles, was du als Gast freischaltest, bleibt in deinem neuen Konto!",
+"{0} of {1} uses left this turn.": "Noch {0} von {1} Einsätzen in dieser Runde.",
+"Uses left this turn: {0}.": "Einsätze in dieser Runde übrig: {0}.",
+"The game board ran into an error.": "Das Spielfeld ist auf einen Fehler gelaufen.",
+"Your game is still running on the server — reloading brings you right back in. Please include the text below when you report this.": "Die Partie läuft auf dem Server weiter — Neuladen bringt dich zurück hinein. Bitte schick den Text unten mit, wenn du den Fehler meldest.",
+"Reload": "Neu laden",
+"Copy error text": "Fehlertext kopieren",
+"\"{0}\" is already in play — only DIFFERENT Areas are allowed.": "„{0}“ liegt bereits — es sind nur VERSCHIEDENE Areas erlaubt.",
+"Area limit reached ({0}). \"Spatial Crevice\" raises it to 3.": "Area-Limit erreicht ({0}). „Spatial Crevice“ hebt es auf 3."
 }

@@ -599,7 +599,7 @@ function findeLandeplatz(engine, pi, chosen) {
   // Trex re-apply their strict per-Hero archetype rule (no Gigantisaur-
   // occupied Hero when the auto-sacrifice can't run).
   const canPlaceOn = (hi) =>
-    engine.isCreatureSummonable(chosen.name, pi, hi, { _bypassBeforeSummon: true });
+    engine.isCreatureSummonable(chosen.name, pi, hi, { _bypassBeforeSummon: true, wiederbelebung: true });
 
   // ★ Spielgestalter-Entscheidung 16.11.2026 (Insel-Zonenentfernung): ein Tod durch die Entfernung der eigenen Zone belebt NUR bei einer anderen freien Zone DESSELBEN Helden und NUR dort —
   // nie der (nicht mehr vorhandene) alte Platz, nie ein anderer Held. Ohne solche Zone: kein Landeplatz, das Elixir löst nicht aus und bleibt liegen.

@@ -7047,6 +7047,7 @@ function sendGameState(room, playerIdx, extra) {
       // the named hero; the client repaints that slot's level badge
       // dark green to mark the limitation.
       handLevelOffsetHeroFilter: pi === playerIdx ? { ...(ps._handLevelOffsetHeroFilter || {}) } : {},
+      handLevelOffsetHeroSide: pi === playerIdx ? { ...(ps._handLevelOffsetHeroSide || {}) } : {},   // Brettseite dieses Heroes (fehlt = die eigene)
       // Dynamic-reduction sibling — populated by the same client-side
       // badge logic that already merges `handLevelOffsets` /
       // `handLevelOffsetsTransient`. Sources level reductions from
