@@ -33,6 +33,8 @@ const _KEIN_EFFEKT_ZUGANG = new Set(['rueckgabe', 'transit', 'brett']);
 const NACHGEWAEHRER = new Set(['Friendship', 'Marianne, the Cocky Caretaker', 'Cute Crown', 'Idej Sword - Muras']);
 const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', 'afterHeal', 'afterCreatureHeal', 'onStatusApplied', 'afterBuff', 'onCardEnterZone', 'onCreatureDeath', 'onCardLeaveZone', 'onTakeControl']);
 // ★ Spielgestalter 14.12.2026: Aktionsmeldungen — eine Meldung mit `platzieren` („place" ist keine Aktion) erreicht keinen ihrer Zuhörer (`runHooks`).
+// Zugfenster-Hooks: die Zuhörer-Schleife in `runHooks` prüft vor jedem Aufruf neu, ob er noch zuhört.
+const ZUGFENSTER_HOOKS = new Set([HOOKS.ON_TURN_START, HOOKS.ON_TURN_START_EARLY, HOOKS.ON_TURN_END, HOOKS.ON_PHASE_START, HOOKS.ON_PHASE_END]);
 /** Ereignisse, auf die eine Reaction-Karte AUS DER HAND über ihren eigenen Hook antwortet (Doomed Town Guard, Explosive Drone, Baby Batling, Rider Warg, Divine Gift of Time …) — dieselbe Dark-Ocean-Sperre wie in den Fenstern. */
 const HAND_REAKTIONS_HOOKS = new Set(['beforeDamage', 'beforeTrueDamage', 'beforeCreatureDamageBatch', 'onHeroKO', 'onCreatureDeath', 'onDiscard', 'onMill', 'onDraw', 'onBoardCardToHand', 'onCardsReturnedToHand', 'onStatusApplied']);
 const AKTIONS_HAKEN = new Set(['onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
@@ -4152,7 +4154,7 @@ class GameEngine {
     this._ensurePileListeners(hookName);
 
     // Gather all cards that have this hook AND are active in their current zone
-    const listeners = this.cardInstances.filter(c => {
+    const hoertZu = (c) => {
       // If _onlyCard is set, only that specific card fires this hook
       if (hookCtx._onlyCard && c.id !== hookCtx._onlyCard.id) return false;
       // Dark Ocean („neither player can react to or negate the effects of their opponent's Creatures"): das Schutzfenster NEGIERT — zu für den Gegner der wirkenden Creature (Elusive Hind, Cool Rescuer Monia, Warrior of Teocuilatl).
@@ -4311,7 +4313,8 @@ class GameEngine {
       // verdeckt liegt (Bluff: „when this card is removed from the board").
       if (c.faceDown && !(loadCardEffect(c.name)?.hooksWhileFaceDown || []).includes(hookName)) return false;
       return true;
-    });
+    };
+    const listeners = this.cardInstances.filter(hoertZu);
 
     // Sort: turn player's cards first, then opponent's
     //
@@ -4355,7 +4358,10 @@ class GameEngine {
     }
 
     // Execute each listener
+    const _lagIn = new Map(listeners.map(c => [c, c.zone]));
     for (const card of listeners) {
+      if (this._zuhoererWeg(card, _lagIn.get(card), hookName, hookCtx)) continue;
+      if (ZUGFENSTER_HOOKS.has(hookName) && !hoertZu(card)) continue;   // im selben Zugfenster besiegt (Hero) oder stummgeschaltet
       if (hookCtx.cancelled && hookCtx._bollwerk && !hookCtx._umgeleitet) hookCtx.cancelled = false;   // Bulwark Snake: keine Negation — die übrigen Zuhörer (und die Schlange) laufen weiter
       if (hookCtx.cancelled) break; // Allow early cancellation
 
@@ -7816,7 +7822,7 @@ class GameEngine {
   }
   /** Die Zusätze am ursprünglichen Ziel, dessen Schaden ganz weggeleitet wurde. */
   async _trefferZusaetzeOhneSchaden(source, target, type) {
-    if (!target || !source || (target.statuses !== undefined ? target.hp <= 0 : target.zone !== 'support')) return;
+    if (!target || !source || (target.zone === undefined ? target.hp <= 0 : !ZONES_AUF_DEM_BRETT.has(target.zone) || !this.cardInstances.includes(target))) return;
     await this._applyColdStrikeFreezeIfApplicable(source, target, type, 1);
     await require('./_arrows-shared').applyArrowsAfterDamage(this, source, target, 0, 0, type, 'status');
     const seite = source.heroOwner ?? source.owner ?? source.controller;
@@ -49324,6 +49330,20 @@ this._deathWatch = (this._deathWatchStack || []).length
   //  `defeated` = [{ name, owner, originalOwner, controller, heroIdx,
   //  zoneSlot, instId, source, type }] — nur die Tode der Seite `pi`.
   // ═══════════════════════════════════════════════════════════════
+  /**
+   * Zuhörer einer Hook-Runde werden VOR der Runde gesammelt. Wer das Brett durch einen früheren Zuhörer derselben Runde verlassen hat (besiegt, abgelegt, auf die Hand …), handelt nicht mehr —
+   * sonst wirkte eine schon besiegte Creature noch und verdoppelte sich (The Salt Dunes × Moonlight Butterfly). Der Schadenstod meldet die Instanz nur ab und lässt `inst.zone` stehen, darum
+   * beide Fragen. Weiter hören: die Karte, deren eigener Abgang/Tod gemeldet wird, Zuhörer außerhalb des Bretts (Hand, Ablage …)
+   * und Karten, die auch am neuen Ort zuhören (`activeIn`). Umsetzen auf dem Brett ist kein Abgang; „im selben Schlag gefallen und trotzdem gezählt" macht `nachhallImSchlag`.
+   */
+  _zuhoererWeg(card, lagIn, hookName, hookCtx) {
+    if (!ZONES_AUF_DEM_BRETT.has(lagIn)) return false;
+    const gefuehrt = this.cardInstances.includes(card);
+    if (gefuehrt && (ZONES_AUF_DEM_BRETT.has(card.zone) || card.isActiveIn(card.zone))) return false;
+    if (hookCtx._onlyCard?.id === card.id || hookCtx.leavingCard?.id === card.id || hookCtx.creature?.id === card.id || hookCtx.creature?.instId === card.id) return false;
+    return true;
+  }
+
   /**
    * Die Ziele eines Schlags fallen GLEICHZEITIG, abgewickelt werden sie nacheinander. Geht eine Karte mit ihrem Hero mitten darin vom Brett (Wanted Poster), hört sie so die übrigen Niederlagen
    * desselben Schlags noch: `fn(hookName, hookCtx)` für `onHeroKO`/`onCreatureDeath`, bis der Schlag abgewickelt ist. Außerhalb eines Schlags wirkungslos.
