@@ -773,7 +773,7 @@ async function bubbles(t, { quelle = 'Healing Melody', quelleOwner = 1, merkzett
   if (merkzettelHand != null) t.gs._gewirkteStufe = { cardName: quelle, turn: t.gs.turn, level: e.effectiveCardLevel(karte(quelle), quelleOwner, { handIdx: merkzettelHand }) };
   let warnung = 'unbefragt';
   e.promptGeneric = async (pi, cfg) => { warnung = cfg.warning; return { cancelled: true }; };
-  e._reaktionGesperrt = () => false; e.schlagTrifftZiel = () => false;
+  e._reaktionGesperrt = () => false;
   await script.hooks.beforeCreatureDamageBatch({ _engine: e, gameState: t.gs, cardOwner: 0, attachedHero: hero, cardHeroIdx: 0,
     entries: [{ inst, amount: 100, type: 'spell', source: { name: quelle, owner: quelleOwner } }] });
   return warnung;
