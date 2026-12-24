@@ -37,7 +37,6 @@ module.exports = {
     if (gs.skillTest && engine._stChooseOpponent) await engine._stChooseOpponent(pi, 'Cardinal Beast Qinglong', 'Choose the player you want to strike with the lightning.');
     const oppIdx = engine.opponentOf(pi);
     const heroIdx = ctx.cardHeroIdx;
-    const zoneSlot = ctx.cardZoneSlot;
     const cardDB = engine._getCardDB();
     const damages = [120, 80, 40];
 
@@ -82,7 +81,7 @@ module.exports = {
     await kettenblitz(engine, {
       quelle: { name: 'Cardinal Beast Qinglong', owner: pi, heroIdx }, zone: 'support',
       ziele: selectedTargets, alleZiele: targets, schaden: damages, typ: 'creature',
-      start: { owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot },   // Brettseite
+      start: { owner: engine.physicalSide(ctx.card), heroIdx, zoneSlot: ctx.card.zoneSlot },   // Brettseite; der erste Blitz springt von Qinglong selbst ab (`ctx` kennt keinen Platz, nur `ctx.card`)
     });
 
     return true;

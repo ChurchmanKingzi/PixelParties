@@ -236,6 +236,25 @@
     pfuetze(s, P, r, o) { const { d = 1100, ab = 0, q = P.b + 12 * P.k } = o, sa = rr(0, 50); s.fx(d, (c, p, t) => { const e = aus(k01(p / 0.3)), st = p > 0.75 ? (1 - p) / 0.25 : 1, Q = q * e; if (Q < 3) return; feld(c, P.x - Q - 2, P.y - Q * 0.38 - 1, Q * 2 + 4, Q * 0.76 + 4, r, (X, Y, G) => { const a = (X - P.x) / Q, b = (Y - P.y) / (Q * 0.36), w = Math.atan2(b, a), l = Math.sqrt(a * a + b * b) / (0.93 + 0.1 * S(w * 3 + sa) * C(w * 5 + sa)); if (l > 1) return -1; G.d = st; const z = (1 - l) * Q * 0.36; if (z < 0.8) return b > 0 ? 1 : 4.6; const m = S(l * 13 - t / 95 + rausch(X * 0.16 + sa, Y * 0.4) * 2.2) * (1 - l * 0.35), gl = rausch(X * 0.13 + sa + t / 900, Y * 0.62 + t / 500); return 2.9 - m * 1.05 + (1 - l) * 0.5 - (b > 0 ? 0.35 : 0) - (gl > 0.7 ? 1.9 : 0); }); }, { ab, z: -9 }); },
     /** Bodennebel. */
     nebel(s, P, r, o) { const { d = 1200, ab = 0, n = 10 } = o, T = Array.from({ length: Math.round(n * 1.3) }, (_, i) => ({ x: rr(-1, 1) * (P.b + 16 * P.k), y: rr(-4, 6), r: Math.round(rr(5, 9) * P.k), v: rr(-14, 14), vorn: i & 1, a: i })); tief(s, d, (c, p, t, vorn) => { const e = huell(p, 0.25, 0.6); for (const g of T) if (!!g.vorn === vorn) decke(c, puff(r, g.r, g.a, 0.55), P.x + g.x + g.v * t / 1000, P.y + g.y - (vorn ? 0 : 2), (vorn ? 0.5 : 0.7) * e); }, ab); },
+    /** Rollende Meereswellen: hinten eine hohe Woge, vorn flachere, mit überschlagenden Kämmen und Schaum; sie heben sich, ziehen durch und verlaufen. */
+    wellen(s, P, r, o) {
+      const { d = 1300, ab = 0, q = P.b + 26 * P.k, hoch = P.h * 0.62 + 8 * P.k, v = 1 } = o, sa = rr(0, 40), k = P.k;
+      const LAGEN = [{ z: -7, y: -4, h: 1, l: 46, t: 620, ph: 0.1, ton: 0.7 }, { z: -6, y: 1, h: 0.6, l: 34, t: 500, ph: 0.55, ton: 0.3 }, { z: 3, y: 8, h: 0.42, l: 30, t: 430, ph: 0.3, ton: 0 }];
+      for (const L of LAGEN) s.fx(d, (c, p, t) => {
+        const e = huell(p, 0.26, 0.66), st = p > 0.7 ? (1 - p) / 0.3 : 1, H = hoch * L.h * e; if (H < 1.5) return; const yb = P.y + L.y * k, tief1 = 7 * k, lam = L.l * k, R0 = Math.min(H * 0.3, lam * 0.16);
+        feld(c, P.x - q, yb - H - 3, q * 2, H + tief1 + 4, r, (X, Y, G) => {
+          const a = (X - P.x) / q, hu = 1 - a * a; if (hu <= 0) return -1; let u = X * v / lam - t / L.t + L.ph; u -= Math.floor(u); const Hx = H * Math.min(1, hu * 1.7);
+          // Rücken steigt sanft bis zum Kamm (u = 0.66), die Lippe rollt darüber hinaus und fällt vorn herunter; darunter liegt die Höhlung.
+          const top = u < 0.66 ? 0.3 + 0.7 * (0.5 - 0.5 * C(u / 0.66 * Math.PI)) ** 1.25 : 0.3 + 0.7 * Math.sqrt(Math.max(0, 1 - ((u - 0.66) / 0.24) ** 2)), T1 = Y - (yb - Hx * top); if (T1 < 0) return -1;
+          const tb = (Y - yb) / tief1, sch = rausch(X * 0.5 + sa, Y * 0.5 - t / 160), hx = (u - 0.8) * lam, hy = Y - (yb - Hx * 0.5), lo = Math.sqrt(hx * hx + hy * hy) / Math.max(1, R0 * Hx / H); G.d = st * (tb > 0 ? 1 - tb : 1) * Math.min(1, hu * 3.2);
+          if (lo < 1 && hx > -R0 * 0.75) return lo > 0.78 && hy < 0 ? 0.6 + sch : 4.9 - (hx < 0 ? 0.9 : 0);                                      // Höhlung, oben Schaumtropfen der Lippe
+          if (u > 0.5 && T1 < 1.2 + (u - 0.5) * 7 * k * (0.35 + sch)) return sch > 0.3 ? 0 : 1; if (T1 < 1) return 1.2;                     // Schaumkamm
+          if ((u > 0.84 || u < 0.16) && sch > 0.52 && T1 < (1 - Math.min(1, Math.abs((u < 0.5 ? u : u - 1)) / 0.16)) * 5 * k + 1) return sch > 0.66 ? 0 : 1.2;     // Gischt am Fuß
+          const lin = S(T1 * 1.05 / k - u * 9 + rausch(X * 0.09 + sa, Y * 0.2) * 2.4); return 2.5 + L.ton + Math.min(1.3, T1 / H * 1.4) - (lin > 0.62 ? 1.2 : 0) + (sch - 0.5) * 0.6 - (u > 0.3 && u < 0.6 ? 0.5 : 0);
+        });
+      }, { ab, z: L.z });
+      for (let i = 0, N = Z(26, k); i < N; i++) { const x = rr(-1, 1) * q * 0.8, gr = i % 4 === 0; teil(s, { x: P.x + x, y: P.y - hoch * rr(0.2, 0.75), vx: rr(-30, 30) * k, vy: -rr(30, 95) * k, g: 260 * k, ...(gr ? { spr: [bild('tropfen', r, 0, 1, rr(0.45, 0.8) * k)] } : { ramp: [r[0], r[1], r[2], r[3]], s: ri(1, 2) }), L: rr(320, 600), ab: ab + rr(200, d * 0.6), boden: P.y + 6 }); }
+    },
     /** Nebelbank: dichte, ziehende Schwaden hinter und vor der Figur; `frei` = Anteil der Zeit, nach dem sich der vordere Nebel lichtet. */
     nebelbank(s, P, r, o) {
       const { d = 1900, ab = 0, frei = 0.42, q = P.b + 24 * P.k, hoch = P.h + 16 * P.k } = o, sa = rr(0, 50);
