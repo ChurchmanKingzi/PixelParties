@@ -9784,6 +9784,7 @@ function tauschKarteNutzlos(engine, pi, name, eigeneWert) {
   const istKreatur = hasCardType(cd, 'Creature');
   if (istKreatur && text.includes(`You can only control 1 "${name}"`)
       && (engine.cardInstances || []).some(c => c.zone === 'support' && !c.faceDown && c.name === name && (c.controller ?? c.owner) === pi)) return 'einzigartig';
+  if (istKreatur && engine.nurEinerAufBrettText?.(cd) && engine.nurEinerSchonKontrolliert(pi, name)) return 'einzigartig';   // „nur 1 auf dem Brett" (Elusive Hind, Hydra)
   const sit = reviveCardSituation(engine, pi, name);
   if (sit && !sit.hasDead) return 'keine Wiederbelebung nötig';
   if (cd.cardType === 'Spell' || cd.cardType === 'Attack' || istKreatur) {

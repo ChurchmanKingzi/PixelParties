@@ -32,6 +32,12 @@
 //  gemeldet, falls doch nur eigene Kreaturen gemeint sind: dann faellt
 //  nur die eine Zeile mit dem Controller-Vergleich weg.
 //
+//  ── Auch bei Flaechenschaden, der Bubbles selbst trifft ──
+//  Spielgestalter 24.12.2026: „Bubbles darf JEDEN Schaden abfangen." Die Regel vom 17.11.2026
+//  (kein Doppeltreffer: trifft derselbe Schlag den Umleiter ohnehin selbst, keine Umleitung auf
+//  ihn) ist fuer alle Schadens-Umleiter zurueckgenommen — The Salt Dunes, Fireball auf Kreatur
+//  UND Bubbles: sie nimmt ihren eigenen Schaden und den umgeleiteten.
+//
 //  ── Kein Limit pro Zug ──
 //  Der Text nennt keines, also wird je Schadenseintrag einzeln gefragt.
 //  Bei einem Flaechenschaden auf fuenf Kreaturen sind das fuenf Fragen.
@@ -189,8 +195,6 @@ module.exports = {
       // Gesperrter Held leistet nichts — allgemeine CC-Regel.
       const st = hero.statuses || {};
       if (frostStumm(engine, hero) || st.stunned || st.negated) return;
-      // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — trifft derselbe Mehrziel-Schlag (Fireball auf Kreatur UND Bubbles, Flaechenschlag) Bubbles ohnehin selbst, wird nichts auf sie umgeleitet.
-      if (engine.schlagTrifftZiel(hero)) return;
 
       for (const entry of (ctx.entries || [])) {
         if (!isRedirectable(engine, entry)) continue;
