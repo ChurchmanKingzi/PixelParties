@@ -66,6 +66,19 @@ function betroffene(engine, maxLevel) {
   return out;
 }
 
+/** „1/2/3" = Decay-Magic-Stufe des Nutzers. */
+function maxLevelVon(engine, pi, heroIdx) {
+  let lvl = 0;
+  try { lvl = engine.effectiveSchoolLevelForCaster(SCHULE, pi, heroIdx) || 0; } catch { lvl = 0; }
+  return Math.max(1, Math.min(3, lvl));
+}
+
+/** Hatusbal beim Gegner: `pi` (der Mischende) darf nichts ins EIGENE Deck zurückmischen — diese Kreaturen bleiben stehen; fremde Decks sind frei. */
+function rueckmischbar(engine, pi, maxLevel) {
+  const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(pi);
+  return betroffene(engine, maxLevel).filter(inst => !(eigenesGesperrt && (inst.originalOwner ?? inst.owner) === pi));
+}
+
 /**
  * Eine Brettkreatur ins Deck ihres urspruenglichen Besitzers legen.
  * Bauform `returnSupportCreatureToHand` (_deepsea-shared), nur mit dem
@@ -171,6 +184,13 @@ module.exports = {
     return betroffene(engine, maxLevel).some(i => engine.physicalSide(i) === pi && !i.counters?._cardinalImmune && !engine.kreaturGegnerEffektImmun(i, pi) && !cardinalNameImmun(engine, i));
   },
 
+  /** Ohne passende Creature täte die Karte nichts: nicht spielbar. */
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    if (!engine) return true;
+    return rueckmischbar(engine, pi, maxLevelVon(engine, pi, heroIdx))
+      .some(i => !i.counters?._cardinalImmune && !engine.kreaturGegnerEffektImmun(i, pi) && !cardinalNameImmun(engine, i));
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
@@ -180,13 +200,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
 
-      let lvl = 0;
-      try { lvl = engine.effectiveSchoolLevelForCaster(SCHULE, pi, heroIdx) || 0; } catch { lvl = 0; }
-      const maxLevel = Math.max(1, Math.min(3, lvl));
-
-      // Hatusbal beim Gegner: `pi` (der Mischende) darf nichts ins EIGENE Deck zurückmischen — diese Kreaturen bleiben stehen; fremde Decks sind frei.
-      const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(pi);
-      const ziele = betroffene(engine, maxLevel).filter(inst => !(eigenesGesperrt && (inst.originalOwner ?? inst.owner) === pi));
+      const maxLevel = maxLevelVon(engine, pi, heroIdx);
+      const ziele = rueckmischbar(engine, pi, maxLevel);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });

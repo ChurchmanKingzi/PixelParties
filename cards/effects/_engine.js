@@ -36702,13 +36702,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _leiheKontrolle(inst, pi) {
     if (!inst || inst.zone !== ZONES.SUPPORT || !isSeat(this, pi)) return null;
-    if (this.kontrolleurVon(inst) === pi || this.physicalSide(inst) !== inst.owner) return null;
-    const alt = { stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner, controller: inst.controller };
+    if (this.kontrolleurVon(inst) === pi) return null;
+    const alt = { stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner, controller: inst.controller, owner: inst.owner, originalOwner: inst.originalOwner };
+    this._brettseiteFestschreiben(inst);   // liegt sie nicht auf der Seite ihres Besitzers, hält `owner` für die Dauer der Leihe die Brettseite
     inst.stolenBy = pi;
-    inst.stolenFromOwner = alt.controller ?? inst.owner;
+    inst.stolenFromOwner = alt.controller ?? alt.owner;
     inst.controller = pi;
+    const gestempelt = inst.owner;
     return () => {
-      for (const k of ['stolenBy', 'stolenFromOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
+      if (inst.owner === gestempelt) inst.owner = alt.owner;
+      for (const k of ['stolenBy', 'stolenFromOwner', 'originalOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
       inst.controller = alt.controller;
     };
   }
@@ -61881,7 +61884,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (inst.faceDown) continue;
           // W33a (Al, 22.10.2026: „Nur der aktuelle Kontrolleur einer Creature kann ihren Effekt aktivieren!"): eine Kreatur auf meiner Brettseite, die ein anderer
           // kontrolliert (vom Gegner gestohlen, seitenfremd beschworen), bekommt der BESITZER/Brettinhaber nicht angeboten. Gegenstück: die Schleife unten.
-          if (this.kontrolleurVon(inst) !== playerIdx) continue;
+          // Ausnahme Spy in the Enemy's Camp: mit meiner Spionage-Marke darf ich auch diese benutzen (unter einem von mir übernommenen Hero beschworen).
+          const _spyEigen = SpyShared.spyZugriff(this, inst, playerIdx);
+          if (this.kontrolleurVon(inst) !== playerIdx && !_spyEigen) continue;
           // CC-locked creatures cannot fire their own effects — mirrors the
           // engine's hook filter at runHooks (frozen/stunned/negated/nulled
           // creatures are skipped). Spawn Mother's bounce, Slime's split,
@@ -61928,6 +61933,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (isActionCost) {
             if (actionsBlockedCr) continue;
             if (!isActionPhase && !hasAdditionalForActionCost) continue;
+            if (_spyEigen && this.anyPlayerActorHero(playerIdx) == null) continue;   // die Aktion zahlt ein EIGENER Held
           } else {
             if (!isMainPhase) continue;
           }
@@ -61949,7 +61955,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // `onPlay` / `onStatusApplied`, which are bypassed for
           // pre-existing puzzle-mode boards — so we re-derive the
           // condition live here too).
-          const hasSummoningSickness = this.beschwoerungsSchlaf(inst, playerIdx);
+          const hasSummoningSickness = !_spyEigen && this.beschwoerungsSchlaf(inst, playerIdx);
 
           // Soft HOPT per creature instance
           const hoptKey = `creature-effect:${inst.id}`;
@@ -61958,12 +61964,16 @@ this._deathWatch = (this._deathWatchStack || []).length
 
           // Check script's activation condition — zentrale Definition,
           // siehe creatureEffectScriptAllows.
-          if (canActivate) canActivate = this.creatureEffectScriptAllows(inst);
+          if (canActivate) {
+            const _undo = _spyEigen ? this._leiheKontrolle(inst, playerIdx) : null;   // Spy: das Karten-Gate liest „you" aus MEINER Sicht
+            try { canActivate = this.creatureEffectScriptAllows(inst); } finally { if (_undo) _undo(); }
+          }
 
           result.push({
             owner: pi, heroIdx: hi, zoneSlot: zi,
             cardName: creatureName, canActivate, exhausted,
             instId: inst.id,
+            ...(_spyEigen ? { spy: true } : {}),
             actionCost: isActionCost,
             charmedOwner: charmedOwner != null ? pi : undefined,
           });
@@ -62004,7 +62014,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // (`markiereSeitenfremd`: Brettseite = Gegner, Controller = ich); vorher nur die gestohlenen (`inst.owner === oi && stolenBy`).
         if (this.physicalSide(inst) !== oi) continue;
         // Spy in the Enemy's Camp: eine Kreatur des Gegners mit meiner Spionage-Marke darf ich in MEINEM Zug benutzen, „as if I control it" (Kontrolle nur für die Dauer des Effekts).
-        const _spyZugriff = this.kontrolleurVon(inst) !== playerIdx && inst.stolenBy == null && SpyShared.spyHat(inst, playerIdx, this.gs.turn);   // `turn`: befristete Leihe (Lovely Teddy)
+        const _spyZugriff = SpyShared.spyZugriff(this, inst, playerIdx);   // `turn`: befristete Leihe (Lovely Teddy)
         if (this.kontrolleurVon(inst) !== playerIdx && !_spyZugriff) continue;
         if (inst.faceDown) continue;
         // (Der frühere Ausschluss „Host-Held von uns verzaubert" entfällt: der Charme-Scan der Gegenseite ist seit v1197 weg, die Kreatur ginge sonst ganz verloren.)
@@ -70025,6 +70035,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       break;
     }
+    await this._checkIdentityAnchors();   // ein verwandelter Shapeshifter hat seine angelegte Gestalt verloren: er ist wieder ???, auch nach einer Wiederbelebung
   }
 
   /**
