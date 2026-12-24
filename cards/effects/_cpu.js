@@ -1600,8 +1600,10 @@ async function tryAscend(engine, helpers, opts = {}) {
   for (let handIdx = 0; handIdx < _liste.length; handIdx++) {
     const cardName = _liste[handIdx];
     const cd = cardDB[cardName];
-    if (!cd || cd.cardType !== 'Ascended Hero') continue;
+    if (!cd) continue;
     const aScript = loadCardEffect(cardName);
+    // Helden-Formen, die die CPU selbst legen darf (Formikael), laufen wie Aufstiege mit.
+    if (cd.cardType !== 'Ascended Hero' && !aScript?.cpuSpieltForm) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -1619,6 +1621,15 @@ async function tryAscend(engine, helpers, opts = {}) {
     }
   }
   if (!candidates.length) return { ascended: false, endsTurn: false };
+
+  // Formen mit freier Wirtwahl: nur der beste Wirt je Karte (`cpuWirtWert`).
+  for (let i = candidates.length - 1; i >= 0; i--) {
+    const c = candidates[i];
+    const wert = loadCardEffect(c.cardName)?.cpuWirtWert;
+    if (!wert) continue;
+    const mitWert = (x) => wert(engine, cpuIdx, x.heroIdx);
+    if (candidates.some((x, j) => j !== i && x.cardName === c.cardName && x.handIdx === c.handIdx && (mitWert(x) > mitWert(c) || (mitWert(x) === mitWert(c) && j < i)))) candidates.splice(i, 1);
+  }
 
   // ── Form choice (multi-form archetypes) ──────────────────────────
   // With several affordable forms for the same Hero the choice is a real

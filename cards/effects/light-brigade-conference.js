@@ -139,7 +139,11 @@ async function verschiebe(engine, pi, g, n, x) {
 }
 function setzeHp(engine, pi, t, hp) {
   if (t.art === 'hero') engine.actionHeroHpKosten(t.obj, { hp }, { zahler: pi, quelle: CARD_NAME });
-  else t.obj.counters.currentHp = hp;   // engine-direkt-ok: Umbuchen von HP ohne Schaden/Heilung; Tor war `kreaturWertGesperrt` in `verschiebe`
+  else {
+    const max = t.obj.counters.maxHp ?? engine._getCardDB()[t.obj.name]?.hp ?? 0, vor = t.obj.counters.currentHp ?? max;
+    t.obj.counters.currentHp = hp;   // engine-direkt-ok: Umbuchen von HP ohne Schaden/Heilung; Tor war `kreaturWertGesperrt` in `verschiebe`
+    engine._kreaturHpZuwachs(t.obj, vor, max);   // „healed or increased" (Mut-Ant King's Egg)
+  }
 }
 
 /** Zielwahl-Einträge: EIN Eintrag je Platz (der Client kennt nur Plätze); `_stapelFest` — die Kopie wählt `waehleKopie`, nicht die allgemeine Rückfrage der Engine (die auch unzulässige Kopien anböte). */

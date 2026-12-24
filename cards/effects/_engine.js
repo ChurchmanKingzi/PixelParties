@@ -493,6 +493,7 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle) {
       if (engine.zielSeite(t, t.owner) !== forcerSide) continue;   // W24d (N4-07): Kontrolle statt Brettseite
       // Remove creatures AND heroes on the forcer's side.
       if (t.type !== 'equip' && t.type !== 'hero') continue;
+      if (t.type === 'equip' && engine.nieUnzielbar(t.cardInstance)) continue;   // Mut-Ant King's Egg
       if (nurCreatures && t.type !== 'equip') continue;   // Helden bleiben waehlbar
       targets.splice(i, 1);
     }
@@ -508,6 +509,7 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle) {
       if (forcerIds.has(t.id)) continue;
       if (t.owner !== hf.pi) continue;
       if (t.type !== 'equip' && t.type !== 'hero') continue;
+      if (t.type === 'equip' && engine.nieUnzielbar(t.cardInstance)) continue;   // Mut-Ant King's Egg
       targets.splice(i, 1);
     }
   }
@@ -6379,7 +6381,7 @@ class GameEngine {
             const t = targets[i];
             if (t.type !== 'equip' || !t.cardInstance) continue;
             const inst = t.cardInstance;
-            if (!inst.counters?.untargetable_by_opponent) continue;
+            if (!inst.counters?.untargetable_by_opponent || engine.nieUnzielbar(inst)) continue;
             // Check whose "opponent" this protection targets. If the current
             // caster (pi) matches the protected-from player, exclude.
             const shieldedFrom = inst.counters.untargetable_by_opponent_pi;
@@ -6413,7 +6415,7 @@ class GameEngine {
           for (let i = targets.length - 1; i >= 0; i--) {
             const t = targets[i];
             if (t.type !== 'equip' || !t.cardInstance) continue;
-            if (!t.cardInstance.counters?.untargetable_all) continue;
+            if (!t.cardInstance.counters?.untargetable_all || engine.nieUnzielbar(t.cardInstance)) continue;
             targets.splice(i, 1);
           }
           if (targets.length === 0) return null;
@@ -6441,7 +6443,7 @@ class GameEngine {
             const entry = softByOwner.get(seite);
             entry.all.push(t);
             const c = istKreatur ? t.cardInstance.counters : null;
-            if (c?.softUntargetable_by_opponent && c?.softUntargetable_by_opponent_pi === pi) {
+            if (c?.softUntargetable_by_opponent && c?.softUntargetable_by_opponent_pi === pi && !engine.nieUnzielbar(t.cardInstance)) {
               entry.soft.push(t);
             }
           }
@@ -6486,7 +6488,7 @@ class GameEngine {
               if (t.type !== 'equip' || !t.cardInstance) continue;
               const tgtCtrl = t.cardInstance.controller ?? t.cardInstance.owner;
               if (tgtCtrl === pi) continue;
-              if (engine._isSideNondamageShielded(tgtCtrl)) {
+              if (engine._isSideNondamageShielded(tgtCtrl) && !engine.nieUnzielbar(t.cardInstance)) {
                 targets.splice(i, 1);
               }
             }
@@ -7014,7 +7016,7 @@ class GameEngine {
             const t = targets[i];
             if (t.type !== 'equip' || !t.cardInstance) continue;
             const inst = t.cardInstance;
-            if (!inst.counters?.untargetable_by_opponent) continue;
+            if (!inst.counters?.untargetable_by_opponent || engine.nieUnzielbar(inst)) continue;
             if (inst.counters.untargetable_by_opponent_pi === pi) {
               targets.splice(i, 1);
             }
@@ -7043,7 +7045,7 @@ class GameEngine {
           for (let i = targets.length - 1; i >= 0; i--) {
             const t = targets[i];
             if (t.type !== 'equip' || !t.cardInstance) continue;
-            if (!t.cardInstance.counters?.untargetable_all) continue;
+            if (!t.cardInstance.counters?.untargetable_all || engine.nieUnzielbar(t.cardInstance)) continue;
             targets.splice(i, 1);
           }
           if (targets.length === 0) return [];
@@ -7063,7 +7065,7 @@ class GameEngine {
             const entry = softByOwner.get(seite);
             entry.all.push(t);
             const c = istKreatur ? t.cardInstance.counters : null;
-            if (c?.softUntargetable_by_opponent && c?.softUntargetable_by_opponent_pi === pi) {
+            if (c?.softUntargetable_by_opponent && c?.softUntargetable_by_opponent_pi === pi && !engine.nieUnzielbar(t.cardInstance)) {
               entry.soft.push(t);
             }
           }
@@ -7101,7 +7103,7 @@ class GameEngine {
               if (t.type !== 'equip' || !t.cardInstance) continue;
               const tgtCtrl = t.cardInstance.controller ?? t.cardInstance.owner;
               if (tgtCtrl === pi) continue;
-              if (engine._isSideNondamageShielded(tgtCtrl)) {
+              if (engine._isSideNondamageShielded(tgtCtrl) && !engine.nieUnzielbar(t.cardInstance)) {
                 targets.splice(i, 1);
               }
             }
@@ -9250,6 +9252,59 @@ class GameEngine {
     try { await this.runHooks(hookName, payload); } finally { this._surpriseLauf = vorher; }
   }
 
+  // ─── Mut-Ants (PP MBS1): kleine Kartenverträge ─────────────────
+  /** Skript-Flag `onlyDefeatedByDamage` („cannot be defeated, except by damage", Mut-Ant King's Egg): Zerstören, Opfern und Ablegen vom Brett prallen ab. `inst._opferErlaubt` = der eine, dessen Text das Opfer ausdrücklich verlangt (Formikael). */
+  nurSchadenBesiegbar(inst) {
+    if (!inst?.name || inst.zone !== ZONES.SUPPORT || inst.faceDown || inst._opferErlaubt) return false;
+    return !!loadCardEffect(inst.counters?._effectOverride || inst.name)?.onlyDefeatedByDamage;
+  }
+
+  /** Skript-Flag `immuneToUntargetability`: kein Effekt macht diese Kreatur unwählbar (auch kein Spott einer anderen). */
+  nieUnzielbar(inst) {
+    return !!(inst?.name && loadCardEffect(inst.counters?._effectOverride || inst.name)?.immuneToUntargetability);
+  }
+
+  /** Neurotoxic Mut-Ant: bis zum Beginn des nächsten Zuges von `bisZugVon` haben die Ziele der `seiten` keinen Schadensschutz („cannot be reduced or negated by their effects"). */
+  hebeSchadensSchutzAuf(seiten, bisZugVon) {
+    if (!Array.isArray(this.gs._schutzAufgehoben)) this.gs._schutzAufgehoben = [];
+    for (const seite of seiten) this.gs._schutzAufgehoben.push({ seite, bis: bisZugVon, seit: this.gs.turn });
+  }
+
+  schadensSchutzAufgehoben(seite) { return !!this.gs._schutzAufgehoben?.some(m => m.seite === seite); }
+
+  _schutzAufhebungVerfallen() {
+    if (!this.gs._schutzAufgehoben?.length) return;
+    this.gs._schutzAufgehoben = this.gs._schutzAufgehoben.filter(m => !(m.bis === this.gs.activePlayer && this.gs.turn > m.seit));
+  }
+
+  _heldSchutzAufgehoben(target) {
+    if (!this.gs._schutzAufgehoben?.length || target?.hp === undefined) return false;
+    const owner = this._findHeroOwner(target);
+    return owner >= 0 && this.schadensSchutzAufgehoben(this.heroSideOf(owner, target));
+  }
+
+  /** Schadensvertrag je Kreaturen-Eintrag: Schutz aufgehoben (Neurotoxic) bzw. Skript-Flag `damageCannotBeNegated` („cannot be negated (but it can still be reduced)", Egg; `_senkbar` hält Senkungen offen). */
+  _kreaturSchadensVertrag(e) {
+    const inst = e?.inst;
+    if (!inst?.name || inst.faceDown) return;
+    if (this.schadensSchutzAufgehoben(inst.controller ?? inst.owner)) {
+      e.canBeNegated = false; e.cannotBeNegated = true; e.cannotBeReduced = true; e.durchschlagSchutz = true; e._ungeschuetzt = true;
+    } else if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.damageCannotBeNegated) {
+      e.canBeNegated = false; e.cannotBeNegated = true; e._senkbar = true;
+    }
+  }
+
+  /** Vertrag `onOwnHpGained(engine, inst, { hp, max })`: aktuelle oder maximale HP der Kreatur sind gewachsen (Heilung, Erhöhung, Umbuchen) — nur, wenn wirklich etwas dazukam. */
+  _kreaturHpZuwachs(inst, vorherHp, vorherMax) {
+    if (!inst?.counters || inst.zone !== ZONES.SUPPORT || inst.faceDown) return;
+    const sc = loadCardEffect(inst.counters._effectOverride || inst.name);
+    if (typeof sc?.onOwnHpGained !== 'function') return;
+    const basis = this._getCardDB()[inst.name]?.hp ?? 0;
+    const dHp = (inst.counters.currentHp ?? basis) - vorherHp;
+    const dMax = (inst.counters.maxHp ?? basis) - vorherMax;
+    if (dHp > 0 || dMax > 0) sc.onOwnHpGained(this, inst, { hp: dHp, max: dMax });
+  }
+
   _isHeroDamageUnstoppable(target) {
     if (!target || target.hp === undefined || target.hp <= 0) return false;
     const owner = this._findHeroOwner(target);
@@ -11139,8 +11194,10 @@ class GameEngine {
     // Piano, Cheat Chair) statt ueber den Namen eines einzelnen Status.
     // Spielgestalter-Entscheidung 16.11.2026: Idas Zauberschaden schlägt „damage_proof" durch (`_quelleDurchschlaegtHeldenSchutz`; Charme Lv 3 usw. bleiben).
     const _idaDurch = (target && target.hp !== undefined && amount > 0) ? this._quelleDurchschlaegtHeldenSchutz(source, target, type) : false;
+    // Neurotoxic Mut-Ant: der Schutz dieses Ziels (Schilde, Senkungen, Negationen) gilt gerade nicht. Versteinerung (vom Gegner auferlegt) bleibt.
+    const _ungeschuetzt = amount > 0 && this._heldSchutzAufgehoben(target);
     const _schutzStatus = (target && target.hp !== undefined && amount > 0 && !_idaDurch) ? this._schadensSchutzStatus(target) : null;
-    if (_schutzStatus) {
+    if (_schutzStatus && !(_ungeschuetzt && _schutzStatus !== 'petrified')) {
       this.log('damage_blocked', { target: this._heroLabel(target), reason: _schutzStatus, amount, source: source?.name });
       this._flashHeroDamageZero(target);
       return { dealt: 0, cancelled: true };
@@ -11153,7 +11210,7 @@ class GameEngine {
     // sequence used by the first-turn-shielded buff. The prompt runs ONCE
     // per (spell, hero); subsequent actions in the same spell check the
     // cached shielded-hero set and silently no-op.
-    if (target && target.hp !== undefined && amount > 0
+    if (target && target.hp !== undefined && amount > 0 && !_ungeschuetzt
         && (type === 'destruction_spell' || type === 'spell')) {
       const shielded = await this._maybePromptAntiMagicEnchantment(target, source);
       if (shielded) {
@@ -11287,7 +11344,7 @@ class GameEngine {
             [{ type: 'hero', owner: tgtOwner, heroIdx: tgtHeroIdx, cardName: target.name }],
             syntheticSource, { damageType: type, _schadensFenster: true }
           );
-          if (surpriseResult?.effectNegated) {
+          if (surpriseResult?.effectNegated && !_ungeschuetzt) {
             // ★ v1325 (Tester-Befund 23.9., Frost Rune gegen Chain
             // Lightning): „Negate the Attack, Spell or effect" negiert den
             // GANZEN laufenden Zauber, nicht nur diesen Treffer. Ohne die
@@ -11342,9 +11399,9 @@ class GameEngine {
     // since "your opponent" must be the source.
     let _surpriseAbzug = 0;   // „Reduce that damage by X": wirkt erst mit der Hook-Runde (unten), wenn feststeht, ob der Schaden überhaupt senkbar ist
     if (!opts?.skipSurpriseCheck) {
-      const _dmgFlags = (this._quelleDurchschlaegtHeldenSchutz(source, target, type) || this._isHeroDamageUnstoppable(target)) ? { cannotBeReduced: true, cannotBeNegated: true } : null;
+      const _dmgFlags = (this._quelleDurchschlaegtHeldenSchutz(source, target, type) || this._isHeroDamageUnstoppable(target) || _ungeschuetzt) ? { cannotBeReduced: true, cannotBeNegated: true } : null;
       const dmgSurprise = await this._schadensSurpriseAmHelden(target, source, amount, type, _dmgFlags);
-      if (dmgSurprise?.effectNegated) {
+      if (dmgSurprise?.effectNegated && !_ungeschuetzt) {
         return { dealt: 0, cancelled: true, surpriseNegated: true };
       }
       // `_dmgFlags` gilt nach dem Stand VOR der Surprise: der Banner Bearer friert Tempeste erst ein, wenn die Senkung schon abgeprallt ist.
@@ -11441,7 +11498,7 @@ class GameEngine {
     // Handreaktionen wie Strong Shield) greifen dann ohnehin. KEIN
     // `trueDamage`: die Unsterblichkeits-Deckel bleiben — der Text
     // sagt „nicht verringert oder negiert", nicht „ignoriert alles".
-    if (target?.hp !== undefined && !hookCtx.cannotBeReduced && this._isHeroDamageUnstoppable(target)) {
+    if (target?.hp !== undefined && !hookCtx.cannotBeReduced && (this._isHeroDamageUnstoppable(target) || _ungeschuetzt)) {
       hookCtx.cannotBeNegated = true;
       hookCtx.cannotBeReduced = true;
       this.log('unstoppable_damage', { target: this._heroLabel(target), source: source?.name });
@@ -13761,6 +13818,7 @@ class GameEngine {
       return;
     }
     const currentHp = target.counters.currentHp ?? baseHp;
+    const _vorMaxHp = target.counters.maxHp ?? this._getCardDB()[target.name]?.hp ?? 0;
     // Check overheal passive
     let allowOverheal = false;
     if (source && source.owner != null && source.heroIdx >= 0) {
@@ -13789,6 +13847,7 @@ class GameEngine {
     }
     // v1382: Field Medic — tatsaechlicher Zuwachs, Ueberheilung eingeschlossen.
     this._scNoteHeal(source, target.counters.currentHp - currentHp, target.controller ?? target.owner);
+    this._kreaturHpZuwachs(target, currentHp, _vorMaxHp);
     // W16g (R02-17): eigener Haken `afterCreatureHeal` (NICHT `afterHeal`: dessen Leser — Lifeforce Howitzer, Stormblade … — meinen
     // Helden). Kontext wie `afterHeal`, `targetOwner` = Kontrolleur der Kreatur. Heute liest ihn nur Tarleinn's Floating Island.
     const _gewachsen = target.counters.currentHp - currentHp;
@@ -14474,6 +14533,7 @@ class GameEngine {
       target.counters.maxHp     = baseHp    + amount;
       target.counters.currentHp = currentHp + amount;
       this.log('max_hp_increase', { target: target.name, amount, newMax: target.counters.maxHp });
+      this._kreaturHpZuwachs(target, currentHp, baseHp);
       return amount;
     }
 
@@ -14813,8 +14873,11 @@ class GameEngine {
     if (!inst) return false;
     if (!opts.torGeprueft && await this.kreaturWertGesperrt(inst, quelle, opts)) return false;
     if (!inst.counters) inst.counters = {};
+    const _basisHp = this._getCardDB()[inst.name]?.hp ?? 0;
+    const _vorHp = inst.counters.currentHp ?? inst.counters.maxHp ?? _basisHp, _vorMax = inst.counters.maxHp ?? _basisHp;
     if (werte.maxHp != null) inst.counters.maxHp = werte.maxHp;
     if (werte.hp != null) inst.counters.currentHp = werte.hp;
+    this._kreaturHpZuwachs(inst, _vorHp, _vorMax);
     return true;
   }
 
@@ -17519,6 +17582,10 @@ class GameEngine {
     // die Erstrunden-Schonung — das ist eine Spielregel, kein Effekt.
     const _u = !!opts.unaufhaltsam;
     if (!_u && targetCard.counters?.immovable) return; // Cannot be destroyed or removed
+    if (!_u && this.nurSchadenBesiegbar(targetCard)) {
+      this.log('destroy_blocked', { card: targetCard.name, reason: 'only-defeated-by-damage' });
+      return;
+    }
     if (!_u && !opts.isSacrifice && this.angriffBeruehrtNicht(targetCard, source, opts.sourceOwner ?? source?.controller ?? source?.owner)) return;   // Sorin
     // v704 (Puppets, Vinny): Effekt-Waechter fuer Zerstoerung.
     if (targetCard.zone === ZONES.SUPPORT && !opts._skipBoardGuard && !_u) {
@@ -19048,6 +19115,10 @@ class GameEngine {
     const _u = !!opts.unaufhaltsam;
     // Immovable cards cannot leave their zone
     if (!_u && cardInstance.counters?.immovable && toZone !== cardInstance.zone) return;
+    if (!_u && !opts.ohneNiederlage && (toZone === ZONES.DISCARD || toZone === ZONES.DELETED) && this.nurSchadenBesiegbar(cardInstance)) {
+      this.log('destroy_blocked', { card: cardInstance.name, reason: 'only-defeated-by-damage' });
+      return;
+    }
     // v704 (Puppets): „Cannot be moved to a different Support Zone" —
     // Skript-Flag `cannotChangeSupportZone`; Zerstoerung/Ablage bleibt
     // moeglich (anders als `immovable`). Der Puppet-Tausch selbst laeuft
@@ -27389,7 +27460,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Zielwahl-Zwilling: `guardsCreatureChoice(engine, inst, choosingPi, guardInst) → bool`. */
   _boardGuardsCreatureChoice(inst, choosingPi) {
-    if (!inst) return false;
+    if (!inst || this.nieUnzielbar(inst)) return false;
     for (const g of this.cardInstances) {
       if (g.zone !== 'area' && g.zone !== 'support') continue;
       if (g.faceDown) continue;
@@ -27503,6 +27574,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   isCreatureEffectSuppressed(inst, opts = {}) {
     if (!inst) return true;
     if (inst.faceDown) return true;
+    if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.effectsCannotBeNegated) return false;   // „This Creature's effects cannot be negated" (Mut-Ant King's Egg)
     // ★ Aura-Negation (The Creepy Clown of Heaven): kein Status, sondern
     // abgeleitet — ein einziger Aufruf deckt Hook-Verteiler, Aktivierung,
     // Reaktionsfenster und Schutzauren ab. `ignoriereAura` gibt es nur fuer
@@ -33679,6 +33751,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // your next turn" — zu Beginn des Zuges ihres BESITZERS, VOR den
     // Status-Ticks (die Ticks des neuen Zuges sind nicht mehr gedeckt).
     this._einmalSchildeVerfallen();
+    this._schutzAufhebungVerfallen();   // Neurotoxic Mut-Ant: „until the start of your next turn"
 
     // ★ ALLERERSTER SCHRITT DES ZUGES (v867) ─────────────────────────
     // Vor Statusablauf und vor Burn/Poison. Gedacht fuer Effekte, die
@@ -39892,6 +39965,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async opfereKreatur(inst, quelle = {}, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (this.nurSchadenBesiegbar(inst)) return false;   // Mut-Ant King's Egg: auch kein Opfer (außer Formikael)
     const _ereignis = this._opferEreignis;
     const _auchHeld = !!_ereignis && this.zaehltAlsHeld(inst);
     delete this.gs._opferFizzle;
@@ -41428,7 +41502,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (seite === pi) continue;
       if (!je.has(seite)) je.set(seite, { frei: 0, weich: [] });
       const c = kreatur ? inst.counters : null;
-      if (c?.softUntargetable_by_opponent && c.softUntargetable_by_opponent_pi === pi) je.get(seite).weich.push(t);
+      if (c?.softUntargetable_by_opponent && c.softUntargetable_by_opponent_pi === pi && !this.nieUnzielbar(inst)) je.get(seite).weich.push(t);
       else je.get(seite).frei++;
     }
     return new Set([...je.values()].filter(e => e.frei > 0).flatMap(e => e.weich));
@@ -41617,7 +41691,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // v1294: markieren statt entfernen (ausgegraut, s.o.).
       for (const t of validTargets) {
         const inst = t?.cardInstance || t?._cardInstance;
-        if (inst?.counters?.untargetable_all) t.ineligible = true;
+        if (inst?.counters?.untargetable_all && !this.nieUnzielbar(inst)) t.ineligible = true;
       }
       // ★ Z3 (A06-05): die zwei uebrigen Kreatur-Schutzarten, die `promptDamageTarget`/`promptMultiTarget`
       // schon kennen, gelten auch fuer selbstgebaute Listen: „cannot be chosen by your opponent"
@@ -41626,7 +41700,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const t of validTargets) {
         if (!t || t.ineligible || t.type !== 'equip') continue;
         const inst = t.cardInstance || t._cardInstance;
-        if (!inst || !this._istKreaturenInstanz(inst)) continue;
+        if (!inst || !this._istKreaturenInstanz(inst) || this.nieUnzielbar(inst)) continue;
         if (inst.counters?.untargetable_by_opponent
             && inst.counters.untargetable_by_opponent_pi === playerIdx) t.ineligible = true;
         else if (this._boardGuardsCreatureChoice(inst, playerIdx)) t.ineligible = true;
@@ -41702,7 +41776,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (t?.type !== 'equip' || !t.cardInstance) continue;
           const tgtCtrl = t.cardInstance.controller ?? t.cardInstance.owner;
           if (tgtCtrl === playerIdx) continue;
-          if (this._isSideNondamageShielded(tgtCtrl)) t.ineligible = true;
+          if (this._isSideNondamageShielded(tgtCtrl) && !this.nieUnzielbar(t.cardInstance)) t.ineligible = true;
         }
       }
     }
@@ -51816,11 +51890,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _isStatusTick = (source?.owner == null || source.owner < 0)
       && (source?.name === 'Burn' || source?.name === 'Poison');
     if (!target || target.hp === undefined || !(amount > 0)) return null;
-    if (!(source?.owner >= 0 || _isStatusTick) || ['status', 'burn', 'poison'].includes(type)) return null;
+    // `nurJeder`: kein frischer Karteneffekt — nur für „would take ANY damage" (`firesOnEveryDamage`, Mut-Ant Royal Guard), bei True Damage auch ohne bekannten Verursacher.
+    const nurJeder = !(source?.owner >= 0 || _isStatusTick) || ['status', 'burn', 'poison'].includes(type);
+    if (nurJeder && !_isStatusTick && !flags) return null;
     const tgtOwner = this._findHeroOwner(target);
     const tgtHeroIdx = tgtOwner >= 0 ? (this.gs.players[tgtOwner]?.heroes || []).indexOf(target) : -1;
     if (tgtHeroIdx < 0) return null;
     // Die wirkende Creature („casts a Spell") setzt `_checkDamageSurpriseWindow` selbst als Quelle ein.
+    if (!source) source = { name: null, owner: -1 };
     const syntheticSource = source.cardInstance
       || (source.id && source.zone ? source : null)
       || { name: source.name, controller: source.controller ?? source.owner, owner: source.owner,
@@ -51832,7 +51909,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       { amount, source: syntheticSource, damageType: type, flags,
         // Eigener Schaden = Verursacher und Ziel unter DERSELBEN KONTROLLE (nicht: Brettseite des Ziels) — greift der Gegner einen Hero an, den ich ihm weggenommen habe, ist es fremder.
         selfSourced: !_isStatusTick && this._surpriseQuellenSpieler(syntheticSource) === this.surpriseKontrolleur(tgtOwner, tgtHeroIdx),
-        statusTick: _isStatusTick },
+        statusTick: _isStatusTick, nurJederSchaden: nurJeder },
     );
   }
 
@@ -51883,10 +51960,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!this.alsSurpriseAktivierbar(surpriseCardName)) continue;   // Ruling 2.12.2026 (Create Secret Room / Ushabti)
       if (script.firesOnAnyDamageTarget !== true) continue;
       if (!script.onSurpriseActivate) continue;
+      const _jeder = script.firesOnEveryDamage === true;   // Mut-Ant Royal Guard: „would take any damage"
+      if (dmgInfo.nurJederSchaden && !_jeder) continue;
       // Eigenquelliger Schaden (v697): nur ausdrueckliche Opt-ins.
-      if (dmgInfo.selfSourced && script.firesOnSelfSourcedDamage !== true) continue;
+      if (dmgInfo.selfSourced && !_jeder && script.firesOnSelfSourcedDamage !== true) continue;
       // Status-Ticks (v697): ebenfalls nur ausdrueckliche Opt-ins.
-      if (dmgInfo.statusTick && script.firesOnStatusTickDamage !== true) continue;
+      if (dmgInfo.statusTick && !_jeder && script.firesOnStatusTickDamage !== true) continue;
 
       // Per-zone re-entry guard — same shape as `_checkSurpriseWindow` (Bakhm: je Support Zone, `surpriseSperrSchluessel`).
       const heroKey = this.surpriseSperrSchluessel(seite, hi, entry.isBakhmSlot ? entry.zoneSlot : null);
@@ -60737,7 +60816,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // Liste. Dieser Sammler speist die Targeting-Artefakte
           // (Book of Doom, Dark Gear, Capture Net …), die sonst an den
           // Filtern der Prompt-Sammler vorbeilaufen.
-          if (inst?.counters?.untargetable_all) continue;
+          if (inst?.counters?.untargetable_all && !this.nieUnzielbar(inst)) continue;
           targets.push({
             id: `equip-${seite}-${hi}-${si}`, type: 'equip', owner: seite,
             heroIdx: hi, slotIdx: si, cardName: inst ? inst.name : slot[0], cardInstance: inst || null,
@@ -69088,6 +69167,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     entries = await this._reroutePooledCreatureDamage(entries);
     if (entries.length === 0) return;
 
+    // Mut-Ants: „cannot be negated" (Egg) und aufgehobener Schutz (Neurotoxic) — VOR dem ersten Wächter stempeln.
+    for (const e of entries) this._kreaturSchadensVertrag(e);
+
     // v704 (Puppets, Vinny): Effekt-Waechter fuer Schaden ohne Zielwahl-
     // Fenster (manuelle Schleifen). Status-Ticks fragen nicht.
     {
@@ -69103,10 +69185,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const { source, insts } of bySource.values()) {
         const negated = await this._offerBoardEffectGuard(insts, source, 'damage');
         if (negated.size === 0) continue;
+        const haelt = (e) => negated.has(e.inst?.id) && !e._ungeschuetzt && !e._senkbar;
         for (const e of entries) {
-          if (negated.has(e.inst?.id)) { e.cancelled = true; e._negatedByBoardGuard = true; }
+          if (haelt(e)) { e.cancelled = true; e._negatedByBoardGuard = true; }
         }
-        entries = entries.filter(e => !negated.has(e.inst?.id));
+        entries = entries.filter(e => !haelt(e));
       }
       if (entries.length === 0) return;
     }
@@ -69124,7 +69207,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (creature, artifact, status, other) bleibt geblockt, Gift-/Brand-Ticks ebenfalls (`isStatusDamage`).
       const durch = { has: (t) => t === 'attack' || t === 'spell' || (typeof t === 'string' && t.endsWith('_spell')) };
       // W16e (F01-18): Diver Helmet — Kreaturen am Helm-Helden sind „unaffected by Areas": Dark Ocean schuetzt sie nicht.
-      const geblockt = entries.filter(e => (e.isStatusDamage || !durch.has(e.type)) && !this._isDiverHelmetProtectedTarget(e.inst));
+      const geblockt = entries.filter(e => (e.isStatusDamage || !durch.has(e.type)) && !e._senkbar && !this._isDiverHelmetProtectedTarget(e.inst));
       for (const e of geblockt) {
         this.log('dark_ocean_damage_blocked', {
           creature: e.inst?.name,
@@ -69229,6 +69312,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     for (const e of entries) {
       e.cancelled = false;
+      if (e._ungeschuetzt || e._senkbar) e.cannotBeNegated = true;
       const cd = cardDB[e.inst.name];
       const maxHp = e.inst.counters.maxHp ?? cd?.hp ?? 0;
       if (!e.inst.counters.currentHp) e.inst.counters.currentHp = maxHp;
@@ -69254,7 +69338,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const negiert = this._multiHitScope?._aoeNegiert;
       if (negiert && negiert.size) {
         for (const e of entries) {
-          if (e.inst?.id != null && negiert.has(e.inst.id)) {
+          if (e.inst?.id != null && negiert.has(e.inst.id) && !e._ungeschuetzt && !e._senkbar) {
             e.cancelled = true;
             e._aoeNegiert = true;
           }
@@ -69310,7 +69394,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // Die Karte wurde HIER negiert: ihr Schaden faellt aus, und ihre uebrige Wirkung prallt an diesen Kreaturen ab. Frueher wurde das Ergebnis verworfen — die Reaktion war bezahlt, der Schaden kam trotzdem.
           await this.negationsBilder(firstSource, targetedTargets, _nachRes, { ohneZauberBilder: true });
           for (const e of entries) {
-            if (!e.inst || e.cancelled) continue;
+            if (!e.inst || e.cancelled || e._ungeschuetzt || e._senkbar) continue;
             if (firstSource && e.source !== firstSource && e.source?.name !== firstSource.name) continue;   // nur die negierte Karte, nicht fremder Schaden im selben Durchgang
             e.cancelled = true;
             e._aoeNegiert = true;
@@ -69344,8 +69428,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       // burns / sacrifice damage / friendly chain effects shouldn't
       // open the window. `sourceOwner` from `processCreatureDamageBatch`
       // entries is the canonical "who dealt this damage" field.
-      if (e.sourceOwner != null && e.sourceOwner >= 0 && e.sourceOwner === ownerIdx) continue;
-      if (CREATURE_DMG_SURPRISE_SKIP.has(e.type)) continue;
+      // (Eigenschaden und Status-Ticks filtert das Fenster je Skript: `firesOnSelfSourcedDamage`, `firesOnStatusTickDamage`, `firesOnEveryDamage`.)
+      const _eEigen = e.sourceOwner != null && e.sourceOwner >= 0 && e.sourceOwner === ownerIdx;
+      const _eTick = CREATURE_DMG_SURPRISE_SKIP.has(e.type);
       // Demon's Gate-style "Creature casts a Spell": present the
       // Creature as the source for surprise routing (no-op otherwise).
       const _csource = this._rewriteSourceForCreatureCaster(e.source);
@@ -69361,11 +69446,11 @@ this._deathWatch = (this._deathWatchStack || []).length
           inst,
           cardName: inst.name,
         },
-        { amount: e.amount, source: _csource, damageType: e.type,
+        { amount: e.amount, source: _csource, damageType: e.type, selfSourced: _eEigen, statusTick: _eTick,
           flags: _fest ? { cannotBeReduced: true, cannotBeNegated: true } : null },
       );
       if (!dmgSurprise) continue;
-      if (dmgSurprise.effectNegated) {
+      if (dmgSurprise.effectNegated && !e._ungeschuetzt && !e._senkbar) {
         e.cancelled = true;
         continue;
       }
@@ -69584,7 +69669,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Halbierung vor Einmal-Schilden/Flat-Boni/HP-Boeden greift. Die Karte legt „Cloudy" auf; der Durchgang darunter halbiert dann. Nicht senkbarer Schaden
       // (`cannotBeReduced`, `canBeNegated === false`) bekommt das Angebot trotzdem (Spielgestalter-Entscheidung 16.11.2026: nutzlose Aktivierungen sind erlaubt; Hinweis in der Frage,
       // ein zurueckgelieferter `multiplier` wird verworfen); Zerstoeren/Opfer sind kein Schaden.
-      const _eNichtSenkbar = e.canBeNegated === false || !!e.cannotBeReduced || !!e.cannotBeNegated || e.trueDamage === true;
+      const _eNichtSenkbar = !e._senkbar && (e.canBeNegated === false || !!e.cannotBeReduced || !!e.cannotBeNegated || e.trueDamage === true);
       if (e.inst && !e._immuneCreature && e.amount > 0
           && e.type !== 'destroy' && e.inst.zone === 'support' && (e.inst.counters?.currentHp || 0) > 0
           && !require('./_arrows-shared').hydraWirdNullen(this, e.source, { type: e.type, _unreduzierbar: e.trueDamage === true || e._unreduzierbar === true })) {   // R5: eine nullende Hydra — die Reaktion am Ziel sieht schon die 0
@@ -69599,7 +69684,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (e.inst.counters?.buffs) {
         for (const [, bd] of Object.entries(e.inst.counters.buffs)) {
           if (bd.damageMultiplier != null) {
-            if (e.canBeNegated === false && !(bd.damageMultiplier > 1)) continue;   // Als Ruling (Al 26.10., Disruption Ray): unnegierbarer/True Damage nimmt nur ERHOEHENDE Multiplikatoren mit (s. Heldenpfad)
+            if (e.canBeNegated === false && !e._senkbar && !(bd.damageMultiplier > 1)) continue;   // Als Ruling (Al 26.10., Disruption Ray): unnegierbarer/True Damage nimmt nur ERHOEHENDE Multiplikatoren mit (s. Heldenpfad)
             if (e.cannotBeReduced && bd.damageMultiplier < 1) continue;
             if (bd.damageMultiplier === 0) e._verhindert = true;   // wie im Heldenpfad
             if (typeof e.multiplyAmount === 'function') { e._mul = (e._mul ?? 1) * bd.damageMultiplier; e._kMul = (e._kMul ?? 1) * bd.damageMultiplier; }   // W50a: Buff-Senkung zaehlt
@@ -70146,6 +70231,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     await this.runHooks(HOOKS.AFTER_CREATURE_DAMAGE_BATCH, { entries, _skipReactionCheck: true });
+    for (const zuhoerer of (entries._nachSchaden || [])) await zuhoerer(entries);
 
     // ── After-creature-damage hand reactions (Spiky Armor, etc.) ──
     // Mirrors the hero path's post-AFTER_DAMAGE reaction window. Fires
@@ -73420,8 +73506,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (ASCENSION_MORPH_SYNC_MS) zurueckgehalten, damit der Kartenwechsel im
     // Licht verschwindet. Helden mit eigener Evolutions-Animation (Waflav)
     // behalten diese (`skipMorph`), die haelt den Sync ohnehin zurueck.
-    const _morph = !ascendedScript?.evolutionAnimation;
+    const _eigenesBild = typeof ascendedScript?.formWechselBild === 'function';   // Formikael: der Wirt platzt
+    const _morph = !ascendedScript?.evolutionAnimation && !_eigenesBild;
     this._broadcastEvent('hero_ascension', { owner: hs, heroIdx, oldHero: oldName, newHero: cardName, ...(_morph ? {} : { skipMorph: true }) });
+    if (_eigenesBild && !this._fastMode && !this._inMctsSim) await ascendedScript.formWechselBild(this, { owner: hs, heroIdx, oldHero: oldName, newHero: cardName });
     // ── Form stack ──
     // Cards that can Descend need to know what they came FROM. Pushed
     // for EVERY form change so a later Descend pops exactly one level
@@ -73813,7 +73901,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!hero?.name || hero.hp <= 0) continue;
       // ★ Skript-Flag `ascensionConditionLive: true` (Fern, the Liberated Fairy): die Karte prüft ihre eigene Bedingung (`ascensionCondition`) live — der Client
       // bekommt sie hier als aufsteigbar gemeldet, ohne dass ein Hook `hero.ascensionReady` pflegen muss.
-      const _live = this.getAscendedFormsFor(hero.name).filter(n => {
+      const _live = [...this.getAscendedFormsFor(hero.name), ...this.getPlainHeroFormNames().filter(n => loadCardEffect(n)?.formeAufJedenHelden)].filter(n => {
         const sk = loadCardEffect(n);
         if (!sk?.ascensionConditionLive || typeof sk.ascensionCondition !== 'function') return false;
         try { return !!sk.ascensionCondition(this.gs, playerIdx, hi, this, playerIdx); } catch { return false; }
@@ -73982,6 +74070,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Werten liegenbleibt, waere der schlimmere Zustand.
     if (!hero?.name) return { success: false };
     if (hero.hp <= 0 && !opts.evenIfDefeated) return { success: false };
+    if (loadCardEffect(hero.name)?.permanentHeroForm) return { success: false };   // Formikael: „Formikael kann dabei NICHT von dem Hero wieder entfernt werden"
 
     const cardDB = this._getCardDB();
     let stack = Array.isArray(hero._formStack) ? hero._formStack : null;

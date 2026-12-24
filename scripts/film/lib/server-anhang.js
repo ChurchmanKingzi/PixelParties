@@ -14,7 +14,7 @@ function buehne(app, express) {
     for (const n of PARTIE.karten) { const c = liste.find(x => x.name === n), k = kunst[n]; if (!c || !k) { console.error('[film] Karte ohne Eintrag/Kunst:', n); continue; } const nativ = `data/card-art/native/${k.id}.png`;
       karten[n] = { typ: c.cardType, karte: c, bild: fs.existsSync(path.join(O.WURZEL, nativ)) ? '/film/quelle/card-art/native/' + k.id + '.png' : '/cardgen/art/' + k.id + '.webp' }; }
     for (const id of PARTIE.figuren) { const ordner = ['hero-animations', 'creature-animations'].find(d => fs.existsSync(path.join(O.WURZEL, 'data', d, id + '.json'))); heroes[id] = { ...J(`data/${ordner}/${id}.json`), ordner }; }
-    res.set(KEIN_SPEICHER).json({ name: O.PARTIE, blick: PARTIE.blick || 0, palette: J('data/palette.json').farben.map(f => f.hex), karten, figuren: heroes }); });
+    res.set(KEIN_SPEICHER).json({ name: O.PARTIE, blick: PARTIE.blick || 0, offen: !!PARTIE.offen, ohneSkins: !!PARTIE.ohneSkins, palette: J('data/palette.json').farben.map(f => f.hex), karten, figuren: heroes }); });
   app.get('/film/ereignisse.json', (req, res) => res.set(KEIN_SPEICHER).sendFile(path.join(O.ARBEIT, 'ereignisse.json')));
   for (const d of ['card-art', 'hero-animations', 'creature-animations']) app.use('/film/quelle/' + d, express.static(path.join(O.WURZEL, 'data', d)));
   app.get('/film/quelle/logo.png', (req, res) => res.sendFile(path.join(O.WURZEL, 'data/logo.png')));
@@ -31,7 +31,7 @@ Module._extensions['.js'] = function (m, f) {
     rep("if (!unlocked.has(cpuDeckId)) { socket.emit('cpu_battle_error', 'Opponent not unlocked yet'); return; }", '');
     rep('room.engine._cpuDriver = makeCpuDriver(room);', 'global.__film.attach(room);');
     rep('await startGameEngine(room, roomId, firstPlayer, (engine) => {\n      engine.onGameOver = (r, winnerIdx, reason) => (campaign', 'global.__film.setup(room); await startGameEngine(room, roomId, firstPlayer, (engine) => {\n      engine.onGameOver = (r, winnerIdx, reason) => (campaign');
-    if (PARTIE.blick) rep('const DEBUG_REVEAL_NPC_HAND = false;', 'const DEBUG_REVEAL_NPC_HAND = true;');   // Film von der anderen Seite: beide Hände werden gebraucht
+    if (PARTIE.blick || PARTIE.offen) rep('const DEBUG_REVEAL_NPC_HAND = false;', 'const DEBUG_REVEAL_NPC_HAND = true;');   // Film von der anderen Seite: beide Hände werden gebraucht
     src += '\n;global.__filmFns = { io, doPlayAbility, doPlayArtifact, doPlaySpell, doActivateCreatureEffect, doActivateFreeAbility, doPlayCreature, doActivateAbility, doActivateHeroEffect, doActivateEquipEffect, doConfirmPotion, doUsePotion, doUseArtifactEffect, sendGameState };\n';
     return m._compile(src, f);
   }
@@ -59,9 +59,11 @@ global.__film = {
     engine.promptGeneric = async (pi, d) => { if (d?.type === 'deckSearchReveal') { await wait(120); return true; } const a = d?.type === 'forceDiscard' && d.title === 'Pollution' ? PARTIE.ablegen(gs, pi) : antwort('frage', pi, d); await wait(120); return a; };
     engine.promptEffectTarget = async (pi, z, cfg = {}) => { if (cfg._waehlbarProbe) return []; const a = antwort('ziel', pi, { ...cfg, eligibleIndices: (z || []).map(t => t.id) }); await wait(120); return a; };
     const H = (pi, n) => { const i = gs.players[pi].hand.indexOf(n); if (i < 0) console.log('[film] NICHT IN HAND', n, gs.players[pi].hand); return i; };
+    // FILM_STAND=1: ganzer Spielstand nach jedem Schritt (zum Entwerfen einer Partie)
+    const stand = () => gs.players.forEach((p, i) => console.log(`[film]    P${i} G${p.gold}`, p.heroes.map((h, hi) => `${h.name.split(',')[0].split(' ').pop()} ${h.hp}${h.deepseaCounters ? ' C' + h.deepseaCounters : ''}${Object.keys(h.statuses || {}).length ? ' ' + JSON.stringify(h.statuses).replace(/"|appliedTurn[^,}]*,?/g, '').slice(0, 90) : ''} [${(p.abilityZones?.[hi] || []).map(z => z.length ? z[0] + z.length : '-').join(',')}] {${(p.supportZones?.[hi] || []).map((z, si) => z.map(n => n + ((c => c ? ':' + (c.counters?.currentHp ?? '?') : '')(engine.cardInstances.find(c => c.zone === 'support' && c.controller === i && c.heroIdx === hi && c.zoneSlot === si)))).join('+') || '-').join(' | ')}}`).join('  ·  '), '\n[film]       Hand', p.hand.join(', '), '| Ablage', p.discardPile.join(', ')));
     const step = async (id, ant, fn, pause = 700) => { restack(gs); antworten = (ant || []).slice(); send('film_beat', { id, turn: gs.turn }); let r; try { r = await fn(); await engine._runPostChainActions?.(); } catch (e) { console.log('[film] FEHLER', id, e.stack); }
       if (r === false) console.log('[film] ABGELEHNT', id, JSON.stringify(engine._playRefusal || null), 'Phase', gs.currentPhase); if (antworten.length) console.log('[film] ANTWORTEN ÜBRIG', id, antworten.length);
-      for (let i = 0; i < 2; i++) F.sendGameState(room, i); send('film_beat_end', { id }); console.log('[film]', id, gs.players.map(p => p.heroes.map(h => h.hp + '/' + h.maxHp).join(' ')).join(' | '), 'G', gs.players.map(p => p.gold).join('/'), 'Hand', gs.players[0].hand.join(', ')); await wait(pause); };
+      for (let i = 0; i < 2; i++) F.sendGameState(room, i); send('film_beat_end', { id }); console.log('[film]', id, gs.players.map(p => p.heroes.map(h => h.hp + '/' + h.maxHp).join(' ')).join(' | '), 'G', gs.players.map(p => p.gold).join('/'), 'Hand', gs.players[0].hand.join(', ')); if (process.env.FILM_STAND) stand(); await wait(pause); };
     // Züge für partie.js: A Ability anlegen, E ausrüsten, N Artefakt, H Heldeneffekt, FA freie Ability, AA Ability als Aktion, Q Ausrüstung nutzen, S Kreatur, SP Spell/Attack, CR Kreatureffekt, PO Potion, AUF Aufstieg, PH Phase
     const Z = pi => { const t = () => 't' + gs.turn + '.'; return {
       A: (k, hi, z, a) => step(t() + `lege.${k}.${hi}`, a, () => F.doPlayAbility(room, pi, { cardName: k, handIndex: H(pi, k), heroIdx: hi, zoneSlot: z })),

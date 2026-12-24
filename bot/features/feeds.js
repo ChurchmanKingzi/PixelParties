@@ -4,7 +4,7 @@
 //   • Neue Karten: ändert sich data/cards.json (z. B. nach einem Deploy), postet der Bot die neuen
 //     Karten in den festen Kanal config.channels.newCards (774670375303905291) — je Karte eine Nachricht mit dem Kartenbild und der Tagline „**New card beep-boop:**“.
 //   • Patchnotes: Karten, deren Eintrag in data/cards.json sich seit dem letzten Stand VERÄNDERT hat (Text, Werte, Kosten …),
-//     als Bilder in PATCHNOTES_CHANNEL_ID — keine Commit-Texte. Ganz neue Karten gehören in den Neue-Karten-Feed.
+//     als Bilder in PATCHNOTES_CHANNEL_ID samt den genauen Änderungen (Werte alt → neu, geänderte Textstellen; lib/patch-diff.js) — keine Commit-Texte. Ganz neue Karten gehören in den Neue-Karten-Feed.
 //   • Bugfixes: inhaltliche Änderungen an bestehenden Karten-Skripten (cards/effects/*.js) und gemeinsamen Bausteinen für Wechselwirkungen
 //     (cards/effects/_*.js) seit dem letzten Stand, als Kartenbilder in BUGFIXES_CHANNEL_ID (siehe lib/bugfix.js).
 //  Beim allerersten Lauf wird der Ist-Stand nur gemerkt, nichts gepostet — sonst käme die ganze Geschichte.
@@ -15,6 +15,7 @@ const { execFile } = require('child_process');
 const { AttachmentBuilder } = require('discord.js');
 const renderer = require('../lib/card-renderer');
 const { findBugfixes, readNotes, applyCommitSkips, normName } = require('../lib/bugfix');
+const { describeChanges } = require('../lib/patch-diff');
 
 const MAX_CARDS_POSTED = 40;
 const NEW_CARD_TAGLINE = '**New card beep-boop:**';
@@ -59,6 +60,21 @@ module.exports = function register(ctx) {
     return ch.send(payload);
   }
 
+  /** Text in Nachrichten unter dem Discord-Limit teilen: an Zeilenenden, sonst an Leerzeichen. */
+  function stueckeln(text, max = 1900) {
+    const out = [];
+    let rest = text;
+    while (rest.length > max) {
+      let schnitt = rest.lastIndexOf('\n', max);
+      if (schnitt < max / 2) schnitt = rest.lastIndexOf(' ', max);
+      if (schnitt <= 0) schnitt = max;
+      out.push(rest.slice(0, schnitt));
+      rest = rest.slice(schnitt).replace(/^\s+/, '');
+    }
+    out.push(rest);
+    return out;
+  }
+
   /**
    * Kartenbilder in Päckchen zu je 10 posten (Discord-Grenze), höchstens MAX_CARDS_POSTED; der Rest steht als Namensliste dahinter.
    * @param {{card:object, note?:string, detail?:string}[]} items  `note` steht hinter dem Namen („changed: HP“); ist `note` ein leerer String, steht nur der fette Name (Bugfix-Feed), die Beschreibung darunter
@@ -80,7 +96,10 @@ module.exports = function register(ctx) {
         const buf = await ctx.cardPng(it.card.name);
         if (buf) files.push(new AttachmentBuilder(buf, { name: it.card.name.replace(/[^a-z0-9]+/gi, '_').slice(0, 60) + '.png' }));
       }
-      await ch.send({ content: (b === 0 ? heading + '\n' : '') + batch.map(line).join('\n'), files, allowedMentions: { parse: [] } });
+      // Ein einzelner langer Eintrag (Effekttext vorher/nachher) passt nicht in eine Discord-Nachricht → aufteilen; die Bilder hängen an der ersten.
+      const [erste, ...weitere] = stueckeln((b === 0 ? heading + '\n' : '') + batch.map(line).join('\n'));
+      await ch.send({ content: erste, files, allowedMentions: { parse: [] } });
+      for (const content of weitere) await ch.send({ content, allowedMentions: { parse: [] } });
     }
     if (items.length > shown.length) await ch.send({ content: `…and ${items.length - shown.length} more: ${items.slice(shown.length).map(it => it.card.name).join(', ')}`.slice(0, 1900), allowedMentions: { parse: [] } });
   }
@@ -119,7 +138,6 @@ module.exports = function register(ctx) {
     let stat;
     try { stat = fs.statSync(cardsFile); } catch { return; }
     if (!force && stat.mtimeMs === lastMtime && !neueKartenOffen) return;
-    lastMtime = stat.mtimeMs;
 
     await ctx.cardsReload();                       // neue Karten + neue Kunst einlesen
     let known = await db.kvGet('known_cards');
@@ -132,6 +150,8 @@ module.exports = function register(ctx) {
       console.log('[feeds] Karten der Welle als „noch nicht gezeigt“ zurückgesetzt:', WELLE_ZURUECK.karten.length);
     }
     const withArt = renderer.allCards().filter(c => renderer.canRender(c.name));
+    if (!withArt.length) { console.error('[feeds] Keine Karten geladen — neuer Versuch beim nächsten Lauf.'); return; }
+    lastMtime = stat.mtimeMs;                      // erst jetzt gilt dieser Dateistand als gelesen; nach einem Fehler davor wird er erneut versucht
     if (!known) {                                  // erster Lauf: nur merken
       await db.kvSet('known_cards', withArt.map(c => c.name));
       console.log('[feeds] Kartenstand gemerkt:', withArt.length);
@@ -220,10 +240,12 @@ module.exports = function register(ctx) {
     if (!last) { await db.kvSet('patch_last', head); return; }
     if (last === head) return;
 
-    let changed;
+    let changed, vorher, jetzt;
     try {
       const read = async ref => JSON.parse(await git('show', `${ref}:data/cards.json`));
-      changed = diffCards(await read(last), await read(head));
+      const [alt, neu] = [await read(last), await read(head)];
+      changed = diffCards(alt, neu);
+      vorher = new Map(alt.map(c => [c.name, c])); jetzt = new Map(neu.map(c => [c.name, c]));
     } catch { await db.kvSet('patch_last', head); return; }                         // alter Stand unbekannt (force-push) → neu ansetzen
     if (!changed.length) { await db.kvSet('patch_last', head); return; }
 
@@ -238,7 +260,7 @@ module.exports = function register(ctx) {
     await renderer.init();
     const byName = new Map(renderer.allCards().map(c => [c.name, c]));
     const items = changed.filter(c => byName.has(c.name) && renderer.canRender(c.name))
-      .map(c => ({ card: byName.get(c.name), note: 'changed: ' + c.fields.join(', ') }));
+      .map(c => ({ card: byName.get(c.name), note: '', detail: describeChanges(vorher.get(c.name), jetzt.get(c.name), IGNORED_FIELDS).join('\n  ↳ ') }));
     if (!items.length) return;
     await postCards(ch, `📝 **Patch notes** — ${items.length} card${items.length === 1 ? '' : 's'} changed`, items);
     console.log('[feeds] Patchnotes:', items.length, 'geänderte Karten');
@@ -317,15 +339,23 @@ module.exports = function register(ctx) {
     console.log('[feeds] Bugfixes:', list.length, 'Karten,', broad.length, 'breite Bausteine');
   }
 
+  // Die drei Feeds laufen NACHEINANDER (alle laden die Karten neu) und ein Takt überholt den vorigen nicht.
+  let laeuft = false;
+  async function pollAlle() {
+    if (laeuft) return;
+    laeuft = true;
+    try {
+      await pollCards().catch(e => console.error('[feeds] Karten:', e.message));
+      await pollPatchnotes().catch(e => console.error('[feeds] Patchnotes:', e.message));
+      await pollBugfixes().catch(e => console.error('[feeds] Bugfixes:', e.message));
+    } finally { laeuft = false; }
+  }
+
   ctx.onReady.push(() => {
-    const run = () => {
-      pollCards().catch(e => console.error('[feeds] Karten:', e.message));
-      pollPatchnotes().catch(e => console.error('[feeds] Patchnotes:', e.message));
-      pollBugfixes().catch(e => console.error('[feeds] Bugfixes:', e.message));
-    };
+    const run = () => { pollAlle(); };
     const t = setInterval(run, Math.max(1, config.feedPollMinutes) * 60 * 1000);
     t.unref && t.unref();
     setTimeout(run, 15 * 1000).unref();
   });
-  ctx._feeds = { pollCards, pollPatchnotes, pollBugfixes, diffCards };
+  ctx._feeds = { pollCards, pollPatchnotes, pollBugfixes, pollAlle, diffCards };
 };

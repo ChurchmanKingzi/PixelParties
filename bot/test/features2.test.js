@@ -118,14 +118,15 @@ test('Patchnotes: nur Bilder geänderter Karten (keine Commit-Texte, keine neuen
   assert.equal(sent.length, 0, 'erster Lauf postet nichts');
 
   // Commit 1: Text von Acid Rain und HP des Heroes geändert, Fireball bleibt, Alchemic Journal ist NEU, interne Markierung bei Fireball
+  const hpVorher = cards[2].hp;
   cards[0].effect += ' Test.'; cards[2].hp += 10; cards[1].skilltestLegal = !cards[1].skilltestLegal; cards.push(pick(names[3]));
   write(); commit('Balance: Acid Rain und Teocuilatl angepasst');
   await feeds.pollPatchnotes();
   assert.equal(sent.length, 1);
   const msg = sent[0];
   assert.match(msg.content, /Patch notes\*\* — 2 cards changed/);
-  assert.match(msg.content, /\*\*Acid Rain\*\* — changed: effect text/);
-  assert.match(msg.content, /\*\*Teocuilatl, the Embodiment of Gods\*\* — changed: HP/);
+  assert.match(msg.content, /\*\*Acid Rain\*\*\n  ↳ Effect: .*\*\*Test\.\*\*/);
+  assert.ok(msg.content.includes(`**Teocuilatl, the Embodiment of Gods**\n  ↳ HP: ${hpVorher} → ${hpVorher + 10}`), msg.content);
   assert.ok(!/Balance|angepasst/.test(msg.content), 'keine Commit-Texte');
   assert.ok(!/Fireball|Alchemic/.test(msg.content), 'weder interne Markierung noch neue Karte');
   assert.equal(msg.files.length, 2);
@@ -137,6 +138,17 @@ test('Patchnotes: nur Bilder geänderter Karten (keine Commit-Texte, keine neuen
   assert.equal(sent.length, 1);
   await feeds.pollPatchnotes();
   assert.equal(sent.length, 1, 'nichts Neues → nichts gepostet');
+
+  // Commit 3: ein sehr langer neuer Text → auf mehrere Nachrichten verteilt, jede unter dem Discord-Limit, die Bilder an der ersten
+  cards[0].effect = 'Sehr lang. ' + 'ganz neues Wort '.repeat(300) + 'Schluss.';
+  write(); commit('Acid Rain neu');
+  await feeds.pollPatchnotes();
+  const lang = sent.slice(1);
+  assert.ok(lang.length >= 3 && lang.every(m => m.content.length <= 2000), lang.map(m => m.content.length).join(','));
+  assert.match(lang[0].content, /↳ Effect rewritten\n  ↳ Before: /);
+  assert.ok(lang.map(m => m.content).join(' ').includes('Schluss.'), 'nichts abgeschnitten');
+  assert.equal(lang[0].files.length, 1);
+  assert.ok(lang.slice(1).every(m => !m.files), 'keine doppelten Bilder');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
@@ -270,4 +282,35 @@ test('Neue Karten: einmaliges Zurücksetzen der Wellenkarten — erscheinen beim
   await db.kvSet('known_cards', alle);                       // Schlüssel steht schon → kein zweites Zurücksetzen
   await ctx._feeds.pollCards(true);
   assert.equal(sent.length, 5);
+});
+
+test('Neue Karten gehen nicht verloren, wenn die anderen Feeds gleichzeitig neu laden (Start nach einem Deploy)', async () => {
+  const renderer = require('../lib/card-renderer');
+  config.repoRoot = path.resolve(__dirname, '..', '..');
+  const { ctx, client, db } = await setup();
+  const g = guild(); const sent = [];
+  const kanal = { isTextBased: () => true, send: async p => { sent.push(p); } };
+  g.channels.cache.set('NC', kanal); g.channels.cache.set('BF', kanal);
+  client.guilds.cache.set('G1', g);
+  config.channels.newCards = 'NC'; config.channels.bugfixes = 'BF'; config.channels.patchnotes = '';
+  await ctx.cardsReload();
+  const alle = renderer.allCards().filter(c => renderer.canRender(c.name)).map(c => c.name);
+  await db.kvSet('reset_welle_2026_10_24b', 'schon erledigt');
+
+  // Während eines Neuladens bleibt der alte Stand vollständig lesbar
+  const laedt = renderer.reload();
+  await new Promise(r => setImmediate(r));
+  assert.equal(renderer.allCards().filter(c => renderer.canRender(c.name)).length, alle.length, 'nie eine leere oder halbe Liste');
+  await laedt;
+
+  // Jeder neue Code-Stand lässt den Bugfix-Feed neu laden — alle drei gleichzeitig UND wie im Betrieb nacheinander
+  const neue = () => sent.filter(p => p.content === '**New card beep-boop:**').length;
+  for (const lauf of [() => Promise.all([ctx._feeds.pollCards(true), ctx._feeds.pollPatchnotes(), ctx._feeds.pollBugfixes()]), () => ctx._feeds.pollAlle()]) {
+    await db.kvSet('known_cards', alle.filter(n => n !== 'Mind Control' && n !== 'Kidnapping'));
+    await db.kvSet('bugfix_last', '0000000000000000000000000000000000000000');
+    sent.length = 0;
+    await lauf();
+    await ctx._feeds.pollCards(true);
+    assert.equal(neue(), 2);
+  }
 });

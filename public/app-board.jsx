@@ -4317,7 +4317,7 @@ function ppJackMaske(cv, op) {
   cv.style.maskRepeat = 'repeat'; cv.style.webkitMaskRepeat = 'repeat';
   cv.style.imageRendering = 'pixelated';
 }
-function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
+function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons, risse }) {
   const key = kreatur ? HeroIdleAnims.kreaturKey(cardName) : HeroIdleAnims.slug(cardName);
   // Eisblock: 'da' solange Frozen, danach kurz 'schmilzt' (zerspringt),
   // dann 'weg'.
@@ -4374,6 +4374,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   zustand.current.angehalten = !!angehalten;
   zustand.current.versteinert = !!versteinert;
   zustand.current.effekte = effekte || '';
+  zustand.current.risse = risse || 0;
   zustand.current.aufstieg = aufstieg || null;
   if (zustand.current.eingeklappt !== !!eingeklappt) HeroIdleAnims.markiere();
   zustand.current.eingeklappt = !!eingeklappt;
@@ -4449,6 +4450,10 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
         }
         ctx.restore();
       }
+      // Mut-Ant King's Egg: je Brutmarker ein Riss mehr (app-fx-145)
+      const risse = zustand.current.risse || 0;
+      if (risse && !stein && window.ppMutRisse) window.ppMutRisse(ctx, risse, eintrag.kern);
+      st.risseGemalt = risse;
       // Aufstiegs-Morph: weisse Silhouette (nicht ueber Stein)
       const weiss = zustand.current.weiss || 0;
       if (weiss > 0 && !stein) {
@@ -4599,7 +4604,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
         }
       }
       if (st.frame !== st.gemalt || st.stein !== st.steinGemalt
-        || effNun !== st.effekteGemalt || st.puls !== st.pulsGemalt
+        || effNun !== st.effekteGemalt || st.puls !== st.pulsGemalt || (zustand.current.risse || 0) !== (st.risseGemalt || 0)
         || (zustand.current.weiss || 0) !== (st.weissGemalt || 0)) sicher('Malen', male);
     }, { held: meta.hero || meta.creature || '?', art: meta.creature && !meta.hero ? 'Creature' : 'Held', frames, st, zustand });
     sicher('Zonenlage', folgeZone);
@@ -7478,6 +7483,7 @@ function PpZaehlerKreatur({ cc, cKey, name }) {
   if (cc.bloomCounter > 0) neu('bloomCounter', 'bluete', cc.bloomCounter, name === 'Heirloom Flower Peony'
     ? `Bloom Counters: ${cc.bloomCounter}. At 4 the Peony wilts: both players discard down to 4 cards and gain 4 Gold per discarded card. Whenever a player gains Gold through an effect (up to twice per turn), they draw ${cc.bloomCounter} card${cc.bloomCounter === 1 ? '' : 's'}.`
     : `Bloom Counters: ${cc.bloomCounter}. Thorns: whenever one of your Heroes is hit by an opponent's Attack, Spell or Creature effect, the attacker takes ${cc.bloomCounter * 40} damage. At 4 both players fully heal one Hero and the Rose wilts.`);
+  if (cc.incubationCounter > 0) neu('incubationCounter', 'brut', cc.incubationCounter, `Incubation Counters: ${cc.incubationCounter}. Formikael can use this Egg: he gets 50 HP per counter and your Mut-Ant Creatures deal ${cc.incubationCounter * 10} extra damage.`);
   if (cc.luck > 0) neu('luck', 'klee', cc.luck, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.');
   if (cc.preserve > 0) neu('preserve', 'schloss', cc.preserve, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.');
   // `anzahl`: die Plaketten teilen sich die Kartenbreite (nebeneinander statt nach oben unter die Figur)
@@ -7502,6 +7508,7 @@ function PpZaehlerHeld({ hero, pi, i, styx }) {
   if (h._investCounters > 0) neu('_investCounters', 'muenze', h._investCounters, `Invest Counters: ${h._investCounters}. At the end of your turn Logan can cash them in for ${h._investCounters} Gold or ${h._investCounters * 5} damage. Drop to 0 Gold and they are all lost.`);
   if (h._preyCounters > 0) neu('_preyCounters', 'skorpion', h._preyCounters, `Prey Counters: ${h._preyCounters}. Serket's once-per-turn sting deals ${h._preyCounters * 20} damage (20 per counter). Sacrificing a target you control adds 1 counter, a Hero 3.`);
   if (h._changeCounters > 0) neu('_changeCounters', 'stern', h._changeCounters, `Change Counters: ${h._changeCounters}. Cosmic Depths counters used by Argos and the Cosmic Depths archetype.`);
+  if (h._incubationCounters > 0) neu('_incubationCounters', 'brut', h._incubationCounters, `Incubation Counters: ${h._incubationCounters}. Your Mut-Ant Creatures deal ${h._incubationCounters * 10} extra damage.`);
   if (h._luckCounter > 0) neu('_luckCounter', 'klee', h._luckCounter, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.');
   if (styx) neu('styx', 'geist', styx.count || 0, `Heroes revived this game: ${styx.count || 0}`);
   return liste.length ? <>{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text, h.name)} />)}</> : null;
@@ -59193,6 +59200,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const p = playerByName(entry.player);
         return <span className="log-status">☠️ {cName('Doomed Pirate')} — {pName(p.name, p.color)} dooms {entry.hero}: its Attack stat becomes 0 and cannot be increased while the Pirate remains on the board.</span>;
       }
+      if (t === 'mut_ant_incubation') { const p = playerByName(entry.player); return <span className="log-info">🥚 {cName(entry.card)} of {pName(p.name, p.color)} gains <span className="log-amount">{entry.added}</span> Incubation Counter{entry.added === 1 ? '' : 's'} ({entry.total}).</span>; }
+      if (t === 'mut_ant_egg_shrink') return <span className="log-status">🥚 {cName(entry.card)} shrinks: its max HP drops by <span className="log-amount">{entry.amount}</span> ({entry.newMax}).</span>;
+      if (t === 'mut_ant_king') { const p = playerByName(entry.player); return <span className="log-status">🐜 {cName('Formikael, the Mut-Ant King')} bursts from {pName(p.name, p.color)}'s Hero with <span className="log-amount">{entry.counters}</span> Incubation Counter{entry.counters === 1 ? '' : 's'}.</span>; }
+      if (t === 'mut_ant_neurotoxic') { const p = playerByName(entry.player); return <span className="log-status">🧪 {cName('Neurotoxic Mut-Ant')} of {pName(p.name, p.color)} hits {entry.target}: {entry.king ? "the opponent's targets" : 'their own targets'} lose all damage protection until {pName(p.name, p.color)}'s next turn.</span>; }
+      if (t === 'mut_ant_amber') return <span className="log-info">🛡️ {cName(entry.card)} turns the damage to 0.</span>;
       if (t === 'zira_racer') {
         const p = playerByName(entry.player);
         return <span className="log-status">⚡ {cName('Zira Racer')} — {pName(p.name, p.color)} discards {cName(entry.discarded)} (level {entry.level}){entry.target ? <> and deals {entry.damage} damage to {entry.target}</> : <>: no damage</>}.</span>;
@@ -61934,6 +61946,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         ) : null}
                         {/* Zähler-Plaketten (app-fx-96.jsx): Luck/Preserve (Puppets), Balance (Charm of Balance) … — eine Reihe unten auf der Karte */}
                         {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} name={cards[cards.length - 1]} /> : null}
+                        {cc?.incubationCounter > 0 && window.PpFx145Eirisse ? <window.PpFx145Eirisse n={cc.incubationCounter} /> : null}
                         {cc ? <BuffColumn buffs={cc.buffs} statuses={cc} cardName={cards[cards.length-1]} /> : null}
                         {/* Regeneration (Spell-Anhängsel): Stufe, als die sie läuft (60/120/180 HP je Zug) */}
                         {cards[cards.length - 1] === 'Regeneration' && cc?.regenerationLevel > 0 ? (
@@ -62118,6 +62131,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           const stein = !!(cc?._petrified || cc?._baihuPetrify);
                           _kreaturFigurDa = true;
                           return <HeroIdleSprite key="figur" cardName={name} kreatur={kreatur} massstab={kreatur ? undefined : HeroIdleAnims.kreaturMass()} ohnePartikel
+                            risse={cc?.incubationCounter || 0}
                             statusIcons={ppKreaturStatusSymbole(cc, cards[0], p)}
                             abgeblendet={!!isIneligibleEquipTarget}   // Zielwahl: kein legales Ziel — die Figur lebt in eigener Ebene und bekommt den Filter der Zone nicht mit
                             eingeklappt={heldenDynamisch && (isTargeting || !!chainPickData)}
@@ -62219,6 +62233,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     {/* ★ Zähler-Plaketten (app-fx-96.jsx, wie die Terror-Plakette): Head/Demon/Skull/Bomb/Pythia/Change/Balance/Bunny-Bomb/Applause/Luck/Preserve
                         — eine Reihe unten auf der Karte über der HP-Zeile; Anstieg/Verbrauch animiert `ppFx96Melden` aus dem Zustandsvergleich. */}
                     {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} name={cards[cards.length - 1]} /> : null}
+                    {cc?.incubationCounter > 0 && window.PpFx145Eirisse ? <window.PpFx145Eirisse n={cc.incubationCounter} /> : null}
                     {/* Resilient Monkees Schutzschild (v347). Der Zaehler
                         traegt seine Verfallsrunde; `gs.turn` steht im
                         Zustand, also kann der Client selbst entscheiden,
