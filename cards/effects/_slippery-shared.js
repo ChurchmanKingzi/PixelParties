@@ -218,6 +218,9 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
  * `opts.moveOpts` is forwarded to every `moveSlipperyCreature` call
  * (e.g. `skipSlipperyMovedMark` for Pengu's rider path).
  *
+ * `opts.onNegiert(inst)`: das Verschieben scheiterte (negiert); der Aufrufer MUSS die Creature aus `collect` nehmen, dann geht es mit den übrigen
+ * weiter. Ohne ihn endet die Schleife.
+ *
  * `opts.onLiveMove(inst)` fires once per LIVE commit (not on the
  * snapshot-applies inside rollouts) so callers can track per-activation
  * state — Slippery Ice uses this to enforce "each Creature moves at
@@ -297,7 +300,7 @@ async function _runMctsSlipperyLoop(engine, pi, collect, opts = {}) {
     const ok = await moveSlipperyCreature(
       engine, pi, inst, best.destHeroIdx, best.destSlot, moveOpts,
     );
-    if (!ok) return;
+    if (!ok) { if (!opts.onNegiert) return; opts.onNegiert(inst); continue; }   // Verschieben negiert (Elusive Hind): der Aufrufer nimmt die Creature aus `collect`
     if (onLiveMove) onLiveMove(inst);
   }
 }
@@ -390,7 +393,7 @@ async function _runSlipperySubMode(engine, pi) {
     _collectMovableSlipperies(engine, pi).filter(e => initialIds.has(e.inst.id));
 
   if (engine.isCpuPlayer(pi)) {
-    await _runMctsSlipperyLoop(engine, pi, collect);
+    await _runMctsSlipperyLoop(engine, pi, collect, { onNegiert: (inst) => { inst._slipperyMovedTurn = engine.gs.turn; } });
     return;
   }
   for (let iter = 0; iter < 64; iter++) {

@@ -128,7 +128,7 @@ module.exports = {
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
   canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
-    && freieGegnerZonen(ctx._engine, ctx.cardOwner).length > 0,
+    && freieGegnerZonen(ctx._engine, ctx.cardOwner, CARD_NAME).length > 0,
 
   // CPU: bezahlen, wenn es billig ist (≤ 2 Karten) oder die Hand reichlich gefüllt ist; sonst lieber sprengen.
   cpuResponse(engine, kind, promptData) {
@@ -194,7 +194,7 @@ async function zugEnde(ctx) {
   inst.counters._kartoffelZug = gs.turn;
   const ps = gs.players[holder];
   const n = inst.counters[KEY] || 1;
-  const zonen = freieGegnerZonen(engine, holder);
+  const zonen = freieGegnerZonen(engine, holder, CARD_NAME);
 
   let weitergegeben = false;
   if (inEigenerZone(engine, inst, holder) && zonen.length > 0 && (ps.hand || []).length >= n) {

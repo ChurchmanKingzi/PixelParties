@@ -49,7 +49,7 @@ function szene({ hp = [300, 400, 200], kreaturen = [], skript = [], cpu = false,
 const hps = (t) => t.gs.players[0].heroes.map(h => h.hp);
 const zustand = (t, extra = {}) => ({
   hp: hps(t), kreaturHp: Object.fromEntries(Object.entries(t.insts).map(([k, i]) => [k, i.counters.currentHp ?? null])), prompts: t.prompts, rest: t.rest(),
-  transfers: t.events.filter(e => e.n === 'play_lbc_transfer').map(e => ({ von: e.from, nach: e.to, x: e.amount })), hopt: t.gs.hoptUsed?.[`area-effect:${AREA}:0`] ?? null, ...extra,
+  transfers: t.events.filter(e => e.n === 'play_lbc_transfer').map(e => ({ von: e.from, nach: e.to, x: e.amount })), hopt: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:0:`))?.[1] ?? null, ...extra,
 });
 const aktiviere = (t, pi = 0) => t.e.activateAreaEffect(pi, 0, AREA);
 

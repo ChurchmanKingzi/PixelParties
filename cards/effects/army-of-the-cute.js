@@ -58,7 +58,8 @@ function levelBudget(engine, pi, heroIdx) {
 }
 
 /** Free base Support slots (0–2) on a specific Hero. */
-function freeSlots(ps, heroIdx) {
+function freeSlots(ps, heroIdx, engine, hs) {
+  if (engine?.isSupportZoneLocked(hs, heroIdx, { via: 'place' })) return [];   // Tri Fecta & Co. nehmen nichts auf
   const sup = ps.supportZones?.[heroIdx] || [];
   const out = [];
   for (let s = 0; s < kreaturZonenZahl(sup); s++) {
@@ -72,7 +73,7 @@ function freeSlots(ps, heroIdx) {
  * auf denen schon nur GLEICHNAMIGE Kreaturen liegen (`canShareInto`). Eine Kopie, die kurz vorher in diesem Zauber gelegt wurde, zaehlt mit.
  */
 function slotsFor(engine, ps, pi, hs, heroIdx, name) {
-  const out = freeSlots(ps, heroIdx);
+  const out = freeSlots(ps, heroIdx, engine, hs);
   const { canShareInto } = require('./_alice-shared');
   // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, DANN die erste leere"): geteilte Plaetze VOR den freien.
   const geteilt = [];
@@ -171,7 +172,7 @@ module.exports = {
         return;
       }
 
-      const free = freeSlots(hps, heroIdx);
+      const free = freeSlots(hps, heroIdx, engine, hs);
       // W62a: mit Alice-Teilung des Wirkers zaehlen auch Zonen gleichnamiger Kreaturen — dann begrenzt nicht die Zahl freier Zonen
       // (gleichnamige Kopien stapeln sich); platziert wird je Wahl in die erste freie oder geteilte Zone, Ueberzaehliges bleibt auf der Hand.
       const { sharingActive } = require('./_alice-shared');

@@ -37,6 +37,7 @@ module.exports = {
     },
     /** Verlässt der Helm den Helden, wirken Barrel Home / Gigalopolis sofort wieder (wie bei Shipwrecked) — der Hook feuert VOR dem Zonenwechsel, darum ohne diese Karte rechnen. */
     onCardLeaveZone: async (ctx) => {
+      if (ctx._teleportBewegung) return;   // Teleport: der Helm bleibt liegen, die Spalte ist durchgehend geschützt
       if (ctx.leavingCard?.id !== ctx.card?.id || (ctx.fromZone && ctx.fromZone !== 'support')) return;
       await require('./_zonen-welt-shared').abgleichen(ctx._engine, { ausserHelm: ctx.card });
     },

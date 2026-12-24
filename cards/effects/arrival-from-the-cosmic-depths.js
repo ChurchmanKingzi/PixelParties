@@ -180,6 +180,7 @@ function oppFreeSlots(engine, oppIdx) {
     // including dead / Frozen / Stunned / negated Heroes. Only an
     // empty Hero slot (no Hero card at all) is skipped.
     if (!h?.name) continue;
+    if (engine.isSupportZoneLocked(physOwner, hi, { via: 'place' })) continue;   // Tri Fecta & Co. nehmen nichts auf
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {

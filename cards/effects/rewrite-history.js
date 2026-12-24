@@ -39,7 +39,9 @@ const CARD_NAME = 'Rewrite History';
 function zoneFrei(gs, side, heroIdx, slot, engine = null, pi = null, name = null) {
   const hero = gs.players[side]?.heroes?.[heroIdx];
   if (!hero?.name) return false;
-  if (((gs.players[side]?.supportZones?.[heroIdx]?.[slot]) || []).length === 0) return true;
+  const zone = gs.players[side]?.supportZones?.[heroIdx]?.[slot];
+  if (!Array.isArray(zone)) return false;   // die Zone gibt es nicht mehr (Zusatzzone einer inzwischen entfernten Flying Island in the Sky)
+  if (zone.length === 0) return true;
   return !!(engine && name && canShareInto(engine, pi, heroIdx, slot, name, side));
 }
 

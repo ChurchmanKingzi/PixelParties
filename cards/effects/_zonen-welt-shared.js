@@ -18,6 +18,8 @@
 //  Eine Kreatur zieht in eine freie Zone um (Inselzonen zuerst, damit Grundzonen für Ausrüstung frei bleiben). Gibt es keine, MUSS der Kontrolleur des Helden eine Karte aus seinen
 //  Support Zonen in die Ablage schicken (Pflichtwahl, `promptEffectTarget`), danach zieht der Rest um. Die Karte geht OHNE Niederlage in die Ablage (`opts.ohneNiederlage` von
 //  `actionMoveCard`: keine Todes-Hooks, aber `onCardLeaveZone` & Co.). Nichts davon ist „defeated".
+//  Gezählt werden KARTEN, nicht gesperrte Zonen: eine nur vom Boulder in a Bottle gesperrte Zone gilt als frei (`istFrei`); eine Mehrzonen-Kreatur (Land Sharks, Populated Island Turtle)
+//  rückt samt ihren Sperrmarken in die übrigen Zonen, solange ihre drei Zonen dort Platz finden — sonst muss auch für sie eine Karte gehen.
 //
 //  ── Zustand ────────────────────────────────────────────────────────────
 //  `ps._weltZonen[heldIdx] = { giga: <Zahl der von Gigalopolis angelegten Inselzonen>, siegel: [<Grundzonen-Indizes mit Fass-Platzhalter>] }`.
@@ -25,8 +27,8 @@
 //  (`engine._weltZonenLaeuft`): ein Hook, der mitten im Abgleich einen neuen Abgleich auslöst, merkt ihn nur vor.
 // ═══════════════════════════════════════════
 
-const { loadCardEffect } = require('./_loader');
 const { ZONES, hasCardType } = require('./_hooks');
+const { ZONE_BLOCKED, boulderZonen } = require('./_multizone-shared');
 
 const GIGA = 'Gigalopolis, the Mega-City';
 const FASS = 'Barrel Home';
@@ -59,14 +61,20 @@ function istKreatur(engine, inst) {
   return !!cd && hasCardType(cd, 'Creature');
 }
 
-/** Darf der Inhalt von Zone `z` umziehen? Nur ganz gewöhnliche Kreaturen (keine Mehrzonen-Kreatur, kein Platzhalter, keine Ausrüstung). */
+/** Leer — oder nur vom Boulder in a Bottle gesperrt (keine Karte). */
+function istFrei(engine, pi, hi, z) {
+  return (engine.gs.players[pi].supportZones[hi][z] || []).length === 0 || boulderZonen(engine, pi, hi).includes(z);
+}
+
+/** Darf der Inhalt von Zone `z` umziehen? Kreaturen (auch der Anker einer Mehrzonen-Kreatur) und deren Sperrmarken; kein Fass, keine Ausrüstung. */
 function umziehbar(engine, pi, hi, z) {
   const slot = (engine.gs.players[pi].supportZones[hi] || [])[z] || [];
   if (slot.length === 0) return false;
-  if (slot.some(n => n === SIEGEL || n === '_ZoneBlocked')) return false;
+  if (slot[0] === ZONE_BLOCKED) return true;
+  if (slot.some(n => n === SIEGEL)) return false;
   const insts = instanzenIn(engine, pi, hi, z);
   if (insts.length !== slot.length) return false;
-  return insts.every(c => istKreatur(engine, c) && !(Number(loadCardEffect(c.name)?.multiZone) >= 2) && c.zone === ZONES.SUPPORT);
+  return insts.every(c => istKreatur(engine, c) && c.zone === ZONES.SUPPORT);
 }
 
 function zoneVerschieben(engine, pi, hi, von, nach) {
@@ -81,8 +89,8 @@ function zoneVerschieben(engine, pi, hi, von, nach) {
 /** Freie Zone ≠ `ausser`, die den Inhalt aufnehmen darf (Inselzonen nur Kreaturen — hier immer Kreaturen). Inselzonen zuerst. */
 function freieZielZone(engine, pi, hi, ausser) {
   const sup = engine.gs.players[pi].supportZones[hi];
-  for (let z = BASIS; z < sup.length; z++) if (z !== ausser && (sup[z] || []).length === 0) return z;
-  for (let z = 0; z < Math.min(BASIS, sup.length); z++) if (z !== ausser && (sup[z] || []).length === 0) return z;
+  for (let z = BASIS; z < sup.length; z++) if (z !== ausser && istFrei(engine, pi, hi, z)) return z;
+  for (let z = 0; z < Math.min(BASIS, sup.length); z++) if (z !== ausser && istFrei(engine, pi, hi, z)) return z;
   return null;
 }
 
@@ -149,7 +157,8 @@ async function gigaZoneSchliessen(engine, pi, hi) {
   const z = BASIS;
   for (let versuch = 0; versuch < KAPUTT_MAX; versuch++) {
     const sup = ps.supportZones[hi];
-    if (sup.length <= z || (sup[z] || []).length === 0) break;
+    if (sup.length <= z) break;
+    if (istFrei(engine, pi, hi, z)) { sup[z] = []; break; }   // engine-direkt-ok: leer bzw. nur Sperrmarke des Boulders
     const ziel = umziehbar(engine, pi, hi, z) ? freieZielZone(engine, pi, hi, z) : null;
     if (ziel != null) { zoneVerschieben(engine, pi, hi, z, ziel); engine.sync(); break; }
     if (!(await karteSenden(engine, pi, hi, null, GIGA))) return false;
@@ -179,7 +188,7 @@ async function siegelSetzen(engine, pi, hi) {
     const inselRunde = kand.length === 0;
     if (inselRunde) for (let z = sup.length - 1; z >= BASIS; z--) if (offen(z)) kand.push(z);
     if (kand.length === 0) return null;
-    const leer = kand.find(z => (sup[z] || []).length === 0);
+    const leer = kand.find(z => (sup[z] || []).length === 0) ?? kand.find(z => istFrei(engine, pi, hi, z));
     if (leer != null) {
       sup[leer] = [SIEGEL];   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
       engine.log('zonen_welt_siegel', { hero: ps.heroes?.[hi]?.name, zone: leer, insel: leer >= BASIS });
@@ -187,7 +196,7 @@ async function siegelSetzen(engine, pi, hi) {
     }
     // Alle Kandidaten belegt (Grundrunde): eine Kreatur in eine freie Inselzone umsetzen …
     let frei = null;
-    if (!inselRunde) for (let z = BASIS; z < sup.length; z++) if (offen(z) && (sup[z] || []).length === 0) { frei = z; break; }
+    if (!inselRunde) for (let z = BASIS; z < sup.length; z++) if (offen(z) && istFrei(engine, pi, hi, z)) { frei = z; break; }
     if (frei != null) {
       const quelle = kand.find(z => umziehbar(engine, pi, hi, z));
       if (quelle != null) {
@@ -285,7 +294,7 @@ async function ablageNegiert(engine, pi) {
   gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, hi) => {
     const zonen = ps.supportZones?.[hi];
     if (!hero?.name || !Array.isArray(zonen) || engine.heldIstVonAreasAusgenommen(seite, hi)) return;
-    if (zonen.some(z => (z || []).length === 0) || alleKarten(engine, seite, hi).length === 0) return;
+    if (zonen.some((_z, z) => istFrei(engine, seite, hi, z)) || alleKarten(engine, seite, hi).length === 0) return;
     const wer = engine.heroSideOf(seite, hero);
     verlust.set(wer, [...(verlust.get(wer) || []), alleKarten(engine, seite, hi)]);
   }));

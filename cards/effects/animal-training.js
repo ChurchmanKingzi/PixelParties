@@ -82,7 +82,7 @@ function uebernehmbar(engine, pi, inst, { ohneBoris = false } = {}) {
 function freieZonen(engine, pi, hs, heroIdx, inst) {
   let zonen = engine.beschwoerZonenFuer(pi, inst.name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true })
     .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
-  if (engine.uebernahmeUnzulaessig(inst, pi, hs, heroIdx) === 'gigantisaur_per_hero') zonen = [];
+  if (engine.uebernahmeUnzulaessig(inst, pi, hs, heroIdx)) zonen = [];
   if (engine.mehrzonenPlatzFehlt(inst, pi, hs, heroIdx)) zonen = [];
   return zonen;
 }

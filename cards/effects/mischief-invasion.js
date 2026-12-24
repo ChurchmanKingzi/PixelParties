@@ -86,7 +86,7 @@ function _enumerateFreeOwnSlots(engine, pi) {
   // Kontrolle statt Seite (Styx 28.9.): alle Helden, die `pi` kontrolliert
   // (auch uebernommene der Gegenspalte); `owner` = physische Seite.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0) continue;
+    if (!hero?.name || hero.hp <= 0 || engine.isSupportZoneLocked(physOwner, hi, { via: 'summon' })) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
@@ -117,7 +117,7 @@ function _fremdeZonen(engine, pi, name) {
   if (require('./_loader').loadCardEffect(name)?.playOnAnyHeroSide !== true) return [];
   const oi = engine.opponentOf(pi), ops = engine.gs.players[oi], out = [];
   (ops?.heroes || []).forEach((h, hi) => {
-    if (!h?.name || h.hp <= 0 || engine.heroSideOf(oi, h) === pi) return;
+    if (!h?.name || h.hp <= 0 || engine.heroSideOf(oi, h) === pi || engine.isSupportZoneLocked(oi, hi, { cardName: name, via: 'summon' })) return;
     for (let si = 0; si < 3; si++) if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ owner: oi, heroIdx: hi, slotIdx: si, fremd: true });
   });
   return out;

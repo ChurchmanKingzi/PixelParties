@@ -55,7 +55,7 @@ function getFreeSupportZonesForHero(ps, heroIdx) {
  * liegen („Creatures with identical names … share 1 Support Zone"). W63a (Al): GETEILTE zuerst, dann die freien. Ohne `name` nur die freien.
  */
 function zonenFuerHeld(engine, ps, pi, heroIdx, name, seite = pi) {   // `ps`/`seite` = Brettseite des Helden, `pi` = der Spieler
-  if (name && !engine.platzierbar(name, pi, { heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
+  if (name && !engine.platzierbar(name, pi, { seite, heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
   const frei = getFreeSupportZonesForHero(ps, heroIdx);
   if (!name || !ps.heroes?.[heroIdx]?.name) return frei;
   const { canShareInto } = require('./_alice-shared');

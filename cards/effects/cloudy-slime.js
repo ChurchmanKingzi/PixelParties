@@ -74,6 +74,7 @@ module.exports = {
         const zones = [];
         for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
           if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
+          if (engine.isSupportZoneLocked(physOwner, hi, { cardName: forCardName, via: 'place' })) continue;   // Tri Fecta & Co. nehmen nichts auf
           if (forCardName
               && !engine.platzierbar(forCardName, pi, { seite: physOwner, heroIdx: hi })) continue;
           const supZones = gs[physOwner]?.supportZones?.[hi] || [];

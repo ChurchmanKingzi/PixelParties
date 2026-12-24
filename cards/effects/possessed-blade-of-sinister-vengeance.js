@@ -21,7 +21,7 @@ const BONUS_JE_ABILITY = 20;
 /** Zahl der Ability-Karten, die an `heroIdx` (Brettseite `seite`) angelegt sind. */
 function abilityKarten(engine, seite, heroIdx) {
   if (!engine || seite == null || heroIdx == null) return 0;
-  return engine.abilityStapelListe(seite, heroIdx).reduce((n, e) => n + (e.namen?.length || 0), 0);
+  return engine.abilityStapelListe(seite, heroIdx, { auchGeltende: true }).reduce((n, e) => n + (e.namen?.length || 0), 0);
 }
 
 module.exports = {

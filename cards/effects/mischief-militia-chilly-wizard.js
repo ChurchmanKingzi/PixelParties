@@ -98,6 +98,7 @@ function _consumeCrossSideHint(engine, casterPi, inst) {
   if (hint.slotIdx < 0 || hint.slotIdx >= Math.max(zones.length, 3)) return null;
   const slot = zones[hint.slotIdx];
   if (slot && slot.length > 0) return null;
+  if (engine.isSupportZoneLocked(hint.ownerIdx, hint.heroIdx, { cardName: CARD_NAME, via: 'place' })) return null;   // Tri Fecta & Co. nehmen nichts auf
   return hint;
 }
 
@@ -175,7 +176,7 @@ function freieZonenAller(engine) {
   for (let pi = 0; pi < engine.playerCount(); pi++) {
     const ps = engine.gs.players[pi];
     (ps?.heroes || []).forEach((h, hi) => {
-      if (!h?.name || h.hp <= 0) return;
+      if (!h?.name || h.hp <= 0 || engine.isSupportZoneLocked(pi, hi, { cardName: CARD_NAME, via: 'place' })) return;
       for (let si = 0; si < 3; si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
     });
   }
@@ -237,6 +238,9 @@ module.exports = {
   // Sind die Support Zones des Beschwörers voll, legt `doPlayCreature` die Karte direkt in die gewählte Zone (`gegnerZone`; der Client liest `platziertSelbst`).
   platziertSelbst: true,
   gegnerZone: direktZone,
+  /** Ohne eine Zone, die ihn aufnimmt (Brett voll, oder nur Tri Fectas Zonen sind frei), ist er nicht spielbar. */
+  canSummon: (ctx) => !!ctx._festeZone || freieZonenAller(ctx._engine).length > 0
+    || ctx._engine.beschwoerZonenFuer(ctx.cardOwner, CARD_NAME, { nachKontrolle: true }).length > 0,
 
   cpuMeta: {
     onDeathBenefit: 0,

@@ -298,6 +298,7 @@ function companionSpell({ name, ability, hooks = {}, extras = {} }) {
 
     hooks: {
       onPlay: async (ctx) => {
+        if (ctx._isMove || ctx.card?.zone === 'support') return;   // nur BEWEGT (Teleport, Inheritance Ceremony, Loot the Princess): schon angelegt, nicht noch einmal ausgespielt
         const engine = ctx._engine;
         const pi = ctx.cardOwner;
         const heroIdx = ctx.cardHeroIdx;

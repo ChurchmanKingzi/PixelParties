@@ -88,8 +88,9 @@ function biomancyLevelOf(engine, pi, heroIdx) {
   catch { return 0; }
 }
 
-/** Indizes der freien Support Zones eines Helden. */
+/** Indizes der freien Support Zones eines Helden (keine, wenn sie nichts aufnehmen dürfen: Tri Fecta). */
 function freeSupportSlots(engine, pi, heroIdx) {
+  if (engine?.isSupportZoneLocked?.(pi, heroIdx, { via: 'place' })) return [];
   const zones = engine?.gs?.players?.[pi]?.supportZones?.[heroIdx] || [[], [], []];
   const out = [];
   for (let z = 0; z < slotZahl(engine, pi, heroIdx); z++) {

@@ -40,7 +40,7 @@ const SZENEN = {
     const vor = hpKreatur();
     t.e.promptGeneric = async (pi, cfg) => (cfg.type === 'optionPicker' ? { optionId: '1' } : null);
     const ok = await t.e.activateAreaEffect(0, 0, AREA);
-    return stand(t, { ok, kreatur: [vor, hpKreatur()], gegnerKreatur: t.inst[1].counters?.currentHp, anim: typen(t), hopt: t.gs.hoptUsed?.[`area-effect:${AREA}:0`] });
+    return stand(t, { ok, kreatur: [vor, hpKreatur()], gegnerKreatur: t.inst[1].counters?.currentHp, anim: typen(t), hopt: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:0:`))?.[1] });
   },
   // Stufe 3: Kreatur aus der Ablage auf die Hand (Galerie), 3 Marker weg; Marker 2 → Stufe 3 nicht angeboten
   stufe3: async () => {
@@ -96,7 +96,7 @@ const SZENEN = {
     const t = szene({ marker: 5, discardA: [LOW] });
     t.e.promptGeneric = async (pi, cfg) => (cfg.type === 'optionPicker' ? { optionId: '5' } : { cancelled: true });
     const ok = await t.e.activateAreaEffect(0, 0, AREA);
-    return stand(t, { ok, hopt: t.gs.hoptUsed?.[`area-effect:${AREA}:0`] ?? null });
+    return stand(t, { ok, hopt: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:0:`))?.[1] ?? null });
   },
   // Beide Spieler: die Area liegt bei Spieler 0, Spieler 1 aktiviert in SEINEM Zug (eigene Ablage, eigene Ziele)
   gegnerAktiviert: async () => {
@@ -108,7 +108,7 @@ const SZENEN = {
       return null;
     };
     const ok = await t.e.activateAreaEffect(1, 0, AREA);
-    return { ok, marker: t.area.counters.sacrifice, handB: [...t.gs.players[1].hand], ablageB: [...t.gs.players[1].discardPile], hopt1: t.gs.hoptUsed?.[`area-effect:${AREA}:1`] ?? null, hopt0: t.gs.hoptUsed?.[`area-effect:${AREA}:0`] ?? null };
+    return { ok, marker: t.area.counters.sacrifice, handB: [...t.gs.players[1].hand], ablageB: [...t.gs.players[1].discardPile], hopt1: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:1:`))?.[1] ?? null, hopt0: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:0:`))?.[1] ?? null };
   },
   // CPU: nie Stufe 1 (nur 3/5)
   cpu: async () => {

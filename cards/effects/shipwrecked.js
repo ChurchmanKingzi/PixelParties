@@ -244,7 +244,7 @@ module.exports = {
 
     /** Austritt (Zerstörung, Bounce, Wirt besiegt …): die Wirkung endet — Abgleich ohne diese Karte. */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.cardZone !== 'support') return;
+      if (ctx.cardZone !== 'support' || ctx._teleportBewegung) return;   // Teleport: sie bleibt liegen (der Abgleich kommt nach dem Tausch)
       if (ctx.leavingCard?.id !== ctx.card?.id) return;
       if (ctx.fromZone && ctx.fromZone !== 'support') return;
       await abgleichenNachWechsel(ctx._engine, ctx.card);

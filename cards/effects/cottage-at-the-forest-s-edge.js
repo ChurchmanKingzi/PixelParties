@@ -10,8 +10,8 @@
 //
 //  Wiring:
 //    • "both players may once per turn" — `areaEffect`. The
-//      engine's HOPT key is `area-effect:<name>:<activator>`,
-//      i.e. per PLAYER, so the opponent gets their own use of
+//      engine's HOPT key is `area-effect:<name>:<activator>:<instId>`,
+//      i.e. per PLAYER and Area card, so the opponent gets their own use of
 //      an Area the other player owns. Activation is gated to
 //      the active player's Main Phase, which is also why
 //      "end of its owner's turn" collapses to "end of the

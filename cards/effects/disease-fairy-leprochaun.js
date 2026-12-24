@@ -23,6 +23,7 @@ const TOKEN = 'Leprochaun Token';
 
 /** Erste freie Support Zone (0–2) des Helden `hi` auf Brettseite `side`, sonst -1. */
 function ersteFreieZone(engine, side, hi) {
+  if (engine.isSupportZoneLocked(side, hi, { cardName: TOKEN, via: 'place' })) return -1;   // Tri Fecta & Co. nehmen nichts auf
   for (let z = 0; z < kreaturZonenZahl(engine.gs.players[side]?.supportZones?.[hi]); z++) if (!engine.supportSlotBelegt(side, hi, z)) return z;
   return -1;
 }

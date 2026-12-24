@@ -204,6 +204,17 @@ function raeumeZonen(engine, inst, { seite, heroIdx, slot }) {
 }
 
 /**
+ * Zonen eines Heros, die NUR ein Boulder in a Bottle („occupies all free Support Zones") sperrt — dort liegt keine Karte. Fällt so eine Zone weg oder braucht sie eine andere Karte beim
+ * Umbau (Barrel Home, Gigalopolis: `_zonen-welt-shared.js`), zählt sie als frei; der Boulder belegt eben, was übrig ist. Die festen drei Zonen von Land Sharks/Turtle bleiben gezählt.
+ */
+function boulderZonen(engine, seite, heroIdx) {
+  const am = mehrzonenAm(engine, seite, heroIdx);
+  if (!am.some(c => belegung(c) === BELEGT_ALLE)) return [];
+  const marken = (engine.gs.players[seite]?.supportZones?.[heroIdx] || []).flatMap((s, z) => (s?.length === 1 && s[0] === ZONE_BLOCKED ? [z] : []));
+  return marken.slice(am.reduce((a, c) => a + (belegung(c) === BELEGT_ALLE ? 0 : belegung(c) - 1), 0));
+}
+
+/**
  * ★ Spielgestalter 23.12.2026 („Ja, die frisch befreite Zone wird vom Boulder gesperrt"): solange der Boulder liegt, belegt er auch jede Zone seines Helden, die ERST SPÄTER frei wird —
  * Creature, Equip oder Anhängsel weg (besiegt, geopfert, Hand, umgezogen), neue Inselzone. Aufruf aus `engine._runPostChainActions` und zu Phasenbeginn, sobald nichts mehr auflöst: der Abgang samt Rückkehr in
  * dieselbe Zone (Wiederbelebung, „instead", Monster Nest darunter) ist dann fertig. Zustandslos, also egal, auf welchem Weg die Zone frei wurde.
@@ -374,6 +385,7 @@ module.exports = {
   belegung,
   belegeZonen,
   raeumeZonen,
+  boulderZonen,
   besetzePlatzhalter,
   handleIslandRemoval,
   multiZoneHooks,

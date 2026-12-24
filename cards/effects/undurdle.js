@@ -96,7 +96,7 @@ module.exports = {
       if (!ps || ps.summonLocked) return;
       const feld = engine.physicalSide(ctx.card);                    // Brettseite der Zone
       const hi = death.heroIdx, slot = death.zoneSlot;
-      const zoneFrei = () => ((gs.players[feld]?.supportZones?.[hi] || [])[slot] || []).length === 0;
+      const zoneFrei = () => !engine.supportSlotBelegt(feld, hi, slot);   // auch „belegt": eine Zone, die gerade mit Flying Island in the Sky verschwindet
       if (!zoneFrei()) return;
 
       if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) || !engine.zonenRechtAmHeld(pi, feld, hi)) return;   // nichts dürfte aus der Ablage bzw. in diese Zone

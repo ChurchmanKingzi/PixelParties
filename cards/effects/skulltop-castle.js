@@ -7,7 +7,7 @@
 //   they would be sent to the discard pile."
 //
 //  ── Aktivieren (Area-Effekt, wie Slippery Ice / Light Brigade Conference) ───────────
-//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an; die Engine sperrt „einmal pro Zug und Spieler" (`area-effect:<Name>:<pi>`), auch wenn die Area bei dem anderen liegt.
+//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an; die Engine sperrt „einmal pro Zug, Spieler und Area-Karte" (`area-effect:<Name>:<pi>:<Instanz>`), auch wenn die Area bei dem anderen liegt.
 //  Galerie mit den Karten aus der Ablage jedes Gegners (`opponentsOf`); die gewählte Karte kommt per `addCardFromDiscardToHand` auf die Hand (Hand-Sperre/Such-Sperre: kein Angebot; abgebrochen kostet nichts).
 //  Die Karte bleibt Eigentum ihres Besitzers (`originalOwner`): sie geht beim Ablegen dorthin — wird aber, wenn sie MARKIERT ist, stattdessen GELÖSCHT.
 //
