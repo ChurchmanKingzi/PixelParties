@@ -182,7 +182,7 @@ module.exports = {
     engine.meldeScZusatzaktion(pi);
 
     engine._broadcastEvent('summon_effect', {
-      owner: feld, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx,
+      owner: feld, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx, cardName: IFRIT,
     });
     engine.log('damus_place_ifrit', {
       player: ps.username, heroIdx: ziel.heroIdx, slot: ziel.slotIdx,

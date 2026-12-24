@@ -8294,7 +8294,10 @@ function spawnZoneLandFx(el, opts) {
   if (opts.variant === 'summon') {
     // ★ app-fx-69 (Trailer-Look): Beschwörungskreis in der Brettebene, gedithertes Kartenerscheinen, Lichtsäule, Kraftstrom vom Helden — Pixelart-Leinwand. Läuft der Look, entfällt der CSS-Kreis unten;
     // Rückfall (Retro, reduzierte Bewegung, Schalter `__ppFx69Aus`, Zone nicht messbar): false → der alte Kreis.
-    if (window.ppFx69Beschwoerung && window.ppFx69Beschwoerung(el, { color: farbe })) return;
+    // Hat die Creature eine eigene Szene (app-fx-142), ersetzt diese Kreis, Säule und Strahlen; hier erscheint dann nur die Karte (`leise`).
+    const leise = !!(window.ppFx142Hat && window.ppFx142Hat(opts.name));
+    if (window.ppFx69Beschwoerung && window.ppFx69Beschwoerung(el, { color: farbe, leise })) return;
+    if (leise) return;
     const wirt = el.closest('.board-plane-clip') || el.closest('.pz-plane-clip');
     const ebene = wirt && wirt.querySelector(':scope > .board-plane, :scope > .pz-board-plane');
 

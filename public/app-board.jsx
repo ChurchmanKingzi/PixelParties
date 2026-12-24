@@ -3702,6 +3702,8 @@ const HeroIdleAnims = (() => {
     },
     // Creature-Figuren: Liste, Schlüssel für `hole`/`schonDa`, „steht eine Figur bereit?" und der Clone-Sonderfall (`kopiert`: Figur des Heroes der Spalte)
     ladeKreaturListe, kreaturKey: kKey, kreaturenVorladen, kreaturMass,
+    /** Ruhefigur einer Creature in Hero-Pixeln { b, h } oder null (Liste noch nicht geladen, kein Sheet) — für Effekte, die sich nach der Figur richten, bevor sie steht (app-fx-141). */
+    kreaturGroesse: (name) => { const m = kListe && kListe[slug(name)]; if (!m || !(m.frameWidth > 0)) return null; const x = kreaturMeta(m), k = m.kern; return { b: (k ? k.w : m.frameWidth - (m.padLeft || 0) - (m.padRight || 0)) * x.boardScale * 1.13, h: (k ? k.h : m.frameHeight - (m.padTop || 0) - (m.padBottom || 0)) * x.boardScale * 1.13 }; },
     kreaturVorladeStand: () => { let n = 0, da = 0; if (kListe) for (const k in kListe) if (kListe[k].sheetUrl) { n++; if (fertig.get('c:' + k)) da++; } return { n, da }; },
     hatKreaturAnimation: (name) => {
       const k = slug(name);
@@ -40111,7 +40113,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!sel) continue;
       const name = String(wert).includes('|') ? String(wert).split('|').slice(1).join('|') : wert;
       const stil = window.zoneLandStyle?.(name) || {};
-      const einschlag = { selector: sel, key: schluessel, color: stil.color, variant: stil.variant };
+      const einschlag = { selector: sel, key: schluessel, name, color: stil.color, variant: stil.variant };
       // ★ Fähigkeits-Stufenaufstieg (app-fx-48.jsx, Trailer „Zug 1“): die Fähigkeitszone wächst von 1 auf 2 bzw. von 2 auf 3 Karten, oberste Karte gleich
       // geblieben → Einschlag, Kraftstrom zum Helden, Ringe um seine Füße, Lichtsäule, Stapelzahl. Läuft der Effekt, entfällt der Standard-Einschlag dieses Platzes.
       if (schluessel.charAt(0) === 'a' && window.ppFx48Stufe) {
@@ -46990,12 +46992,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setFightingAtkChanges(prev => [...prev, entry]);
       setTimeout(() => setFightingAtkChanges(prev => prev.filter(e => e.id !== entry.id)), 1800);
     };
-    const onSummon = ({ owner, heroIdx, zoneSlot, cardName, nurGlanz }) => {
+    // `ohneGlanz`: nur die Szene (die Karte hat ein eigenes Bild oder die Engine meldet den Auftritt nach) · `ohneSzene`/`nurGlanz`: nur der goldene Schein.
+    const onSummon = ({ owner, heroIdx, zoneSlot, cardName, auftritt, ohneGlanz, ohneSzene, nurGlanz }) => {
       if (!nurGlanz && window.ppSummonNachklang) window.ppSummonNachklang();   // `nurGlanz`: es landet nichts (Singing leuchtet die geliehene Creature nur an)
-      setSummonGlow({ owner, heroIdx, zoneSlot });
-      setTimeout(() => setSummonGlow(null), 1200);
-      // Slimes landen mit Lichtsäule und Schleimspritzer in ihrer Farbe (app-fx-138, aus dem Werbefilm)
-      if (window.ppFx138Auftritt && / Slime$/.test(cardName || '')) window.ppFx138Auftritt({ zoneEl: document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(owner, myIdx)}"][data-support-hero="${heroIdx}"][data-support-slot="${zoneSlot}"]`), name: cardName });
+      if (!ohneGlanz) { setSummonGlow({ owner, heroIdx, zoneSlot }); setTimeout(() => setSummonGlow(null), 1200); }
+      if (!cardName || ohneSzene || nurGlanz) return;
+      // Jede Creature hat ihre eigene Beschwörungsszene (app-fx-142; Slimes: app-fx-138). Fliegt die Karte noch (`_ppLandungUm`), beginnt sie mit der Landung.
+      const zone = () => document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(owner, myIdx)}"][data-support-hero="${heroIdx}"][data-support-slot="${zoneSlot}"]`);
+      const spiel = () => {
+        const zoneEl = zone(); if (!zoneEl) return;
+        if (window.ppFx138Auftritt && / Slime$/.test(cardName)) window.ppFx138Auftritt({ zoneEl, name: cardName });
+        else if (window.ppFx142Auftritt) window.ppFx142Auftritt({ zoneEl, name: cardName, auftritt });
+      };
+      const rest = (zone()?._ppLandungUm || 0) - performance.now();
+      if (rest > 30) setTimeout(spiel, rest); else spiel();
     };
     const onBurnTick = ({ heroes }) => {
       const keys = heroes.map(h => `${h.owner}-${h.heroIdx}`);
@@ -47669,6 +47679,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // (Befund: Treasure Chest flog zum mittleren Helden).
       }
       if (!sourceEl || !destEl) return;
+      if (zoneType === 'support') destEl._ppLandungUm = performance.now() + 640;   // die Beschwörungsszene (onSummon) wartet auf die Landung
       // ★ v1257: Mobile-Kamera folgt dem Landeplatz (no-op am Desktop
       // und im eigenen Zug, siehe ppBattleCamFocus).
       if (window.ppBattleCamFocus) window.ppBattleCamFocus(destEl);

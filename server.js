@@ -12798,6 +12798,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         destOwner: zielSeite,
       });
       {   // W63d: der Besitzer sofort, die Gegner über den zentralen Weg (Auftritts-Puffer)
+        if (!room.engine._inMctsSim && !room.engine._fastMode) room.engine._auftrittStempeln({ owner: zielSeite, heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, cardName });   // Beschwörungsszene gezeigt: die Hooks holen sie nicht noch einmal nach
         const _ownSid = gs.players[pi]?.socketId;
         if (_ownSid && !room.engine?._inMctsSim) io.to(_ownSid).emit('summon_effect', { owner: zielSeite, heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, cardName });
         if (!room.engine?._inMctsSim) emitToOpponentsGs(gs, io, pi, 'summon_effect', { owner: zielSeite, heroIdx: zielHeroIdx, zoneSlot: actualZoneSlot, cardName });
