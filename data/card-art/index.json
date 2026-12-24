@@ -6090,5 +6090,13 @@
   "Abandoned Baby Batling": { "id": "Abandoned_Baby_Batling", "kind": "a" },
   "Finders Keepers": { "id": "Finders_Keepers", "kind": "a" },
   "Bulwark Snake": { "id": "Bulwark_Snake", "kind": "a" },
-  "Longclaw": { "id": "Longclaw", "kind": "a" }
+  "Longclaw": { "id": "Longclaw", "kind": "a" },
+  "Mut-Ant King's Egg": { "id": "Mut_Ant_King_s_Egg", "kind": "b", "platzhalter": true },
+  "Formikael, the Mut-Ant King": { "id": "Formikael_the_Mut_Ant_King", "kind": "b", "platzhalter": true },
+  "Mut-Ant Amber Fossil": { "id": "Mut_Ant_Amber_Fossil", "kind": "b", "platzhalter": true },
+  "Mut-Ant Caregiver": { "id": "Mut_Ant_Caregiver", "kind": "b", "platzhalter": true },
+  "Mut-Ant Larva": { "id": "Mut_Ant_Larva", "kind": "b", "platzhalter": true },
+  "Mut-Ant Royal Guard": { "id": "Mut_Ant_Royal_Guard", "kind": "b", "platzhalter": true },
+  "Mut-Ant Soldier": { "id": "Mut_Ant_Soldier", "kind": "b", "platzhalter": true },
+  "Neurotoxic Mut-Ant": { "id": "Neurotoxic_Mut_Ant", "kind": "b", "platzhalter": true }
 }

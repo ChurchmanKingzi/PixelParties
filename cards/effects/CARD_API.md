@@ -28766,6 +28766,13 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Negierte Potions zählen** für „After you have played your second Potion“ (Nicolas): sie wurden gespielt.
 * **„summon … as an additional Action“** braucht beides: vor dem Angebot `heroActionLocked(engine, pi, heroIdx, seite)` (`_summon-eligibility.js`) und beim Beschwören `alsZusatzaktion: true`. „place“ dagegen ist eine Beschwörung ohne Aktion.
 
+## REGEL: Surprise-Creatures kommen nur verdeckt ins Spiel (Spielgestalter 24.12.2026)
+
+Kreaturen mit Subtyp Surprise „können NUR verdeckt gesetzt und aus ihrer verdeckten Lage heraus beschworen werden". Kein Effekt darf sie aus Hand, Deck oder Ablage beschwören oder platzieren.
+
+* Prüfung `istSurpriseKreatur(cd)` (`_hooks.js`); zentral durchgesetzt in `isCreatureSummonable`, `_summonSperrenOk` und `actionPlaceCreature`. Kandidatenlisten einer Karte filtern über `isCreatureSummonable`, nicht selbst.
+* Ausnahme `{ wiederbelebung: true }`: dieselbe, eben besiegte Kreatur bleibt bzw. kehrt zurück („revive", Extra Life). Test: `test/surprise-kreaturen.*`.
+
 ## Regeln aus „Around the World 1" (Spielgestalter 23.12.2026)
 
 * **Skalierende Spells/Attacks ohne passende Schule** (Wisdom, Future Tech Magic Modifier, geliehene Zauber): es gilt immer mindestens der **Lv-1-Effekt**. Stufe über `engine.skalierStufe(schule, pi, heroIdx, heroOwner?)` lesen, nicht über `heroSchoolLevel`. **Kein Skalieren** ist ein ausdrücklicher STUFENVERGLEICH („lower/higher than the user's Magic Arts level“: Test Flight, Anti Magic Shield, Surprise Party): dort zählt die echte Stufe, ohne Schule also 0 (`effectiveSchoolLevelForCaster`). Karten, die ausdrücklich „Level 0" oder „keine Ability" abfragen, bleiben bei `heroSchoolLevel`.
@@ -29099,3 +29106,23 @@ Zielt ein Bild (`play_zone_animation`, `play_projectile_animation`, `play_ram_an
 * **Flächenschaden** (Spielgestalter 24.12.2026): erst die Animation, dann fliegt Monia von Creature zu Creature (je eine Blase), dann erst Schadenszahlen und anderes Feedback, auch das der Heroes. Dafür fragt `beginAoeStrike` ab zwei Zielen beide Monias VOR dem ersten Treffer (`_moniaVorFlaeche`, Hook `beforeAoeCreatureDamage`). Also: Bilder und Wartezeit VOR `beginAoeStrike`, `creatures` mitgeben. Laufen die Bilder erst IN der Trefferschleife (Kettenblitz, Ricochet, Cute Hydra …): `nacheinander: true` — dann rettet sie je Treffer.
 * **Einschlag:** Mit `play_schild_treffer` prallt der Angriff sichtbar an der Blase ab (Delle, Wellen, Funken), im selben Augenblick fällt die „0". Damit das eigene Bild einer Karte auf Monia wartet, muss die Regie sein Ziel lesen können: `play_zone_animation`, `targetOwner/targetHeroIdx/targetZoneSlot` oder ein Eintrag in `FORM` (`_schutz-regie.js`). Ein neues Ereignis mit anderen Zielfeldern dort eintragen, sonst verpufft der Angriff vor ihrer Ankunft.
 * Umleiter, deren Anwender sich davorwirft (Martyry, Challenge): `onRedirect` gibt `davor: { seite, heroIdx, danach? }` zurück — die Bilder des Angriffs landen dann am Platz des ursprünglichen Ziels bei ihm.
+
+## ★ Mut-Ants (PP MBS1) — Verträge (Spielgestalter 24.12.2026)
+
+Gemeinsam: `_mut-ant-shared.js`; Archetyp `Mut-Ants`; Brutmarker `inst.counters.incubationCounter` bzw. `hero._incubationCounters` (Plakette `brut`, Puzzle-Editor über `puzzleCounters`); Bilder `play_zone_animation` `mut_*` (`public/app-fx-145.jsx`).
+
+**Skript-Flags (Kreaturen), allgemein benutzbar:**
+| Flag | Wirkung |
+| --- | --- |
+| `onlyDefeatedByDamage` | Zerstören, Opfern und Ablegen vom Brett prallen ab (`engine.nurSchadenBesiegbar`); Rückkehr auf Hand/Deck und `ohneNiederlage` bleiben. Wer sie ausdrücklich opfern darf, setzt vorher `inst._opferErlaubt = true`. |
+| `damageCannotBeNegated` | Schaden nicht negierbar (`canBeNegated: false`), Senkungen wirken weiter (`e._senkbar`). |
+| `immuneToUntargetability` | kein Effekt macht die Kreatur unwählbar (auch kein Spott anderer). |
+| `effectsCannotBeNegated` | `isCreatureEffectSuppressed` ist immer `false`. |
+| `onOwnHpGained(engine, inst, { hp, max })` | aktuelle oder max HP sind wirklich gewachsen (Heilung, `increaseMaxHp`, `actionSetCreatureHp`). |
+
+**Weitere Verträge:**
+* `engine.hebeSchadensSchutzAuf(seiten, bisZugVon)` / `schadensSchutzAufgehoben(seite)`: Schaden an Zielen dieser Seiten ist bis zum Beginn des nächsten Zuges von `bisZugVon` weder senk- noch negierbar (Neurotoxic). Erstrunden-Schutz und „unaffected by …" bleiben.
+* Surprise-Flag `firesOnEveryDamage`: öffnet das Schadensfenster auch bei Eigenschaden, Status-Ticks und True Damage („would take any damage").
+* `ctx.entries._nachSchaden` (Liste von `async (entries) => …`, in `beforeCreatureDamageBatch` anmelden): läuft nach dem Stapel, auch wenn die anmeldende Kreatur darin fällt.
+* Helden-Formen auf JEDEN eigenen Hero: `plainHeroForm` + `formeAufJedenHelden` + `ascensionConditionLive`; `permanentHeroForm` sperrt `performDescend`; `formWechselBild(engine, { owner, heroIdx, oldHero, newHero })` ersetzt das Aufstiegs-Licht; `cpuSpieltForm` + `cpuWirtWert` lassen die CPU die Form legen.
+* Royal Guard ist eine Surprise-Creature und kann nie offen platziert werden (wie Pure Advantage Camel).

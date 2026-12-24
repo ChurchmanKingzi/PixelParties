@@ -8092,6 +8092,11 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   max-height: calc(50dvh / var(--ui-scale, 1));
   overflow-y: auto;
 }
+/* Handy quer: zwei Karten sind ganz zu sehen, die Anzeige nutzt den Platz zwischen den beiden Handleisten. */
+@media (pointer: coarse) and (max-height: 600px) {
+  .reaction-chain-overlay { bottom: calc(17dvh / var(--ui-scale, 1)); }
+  .reaction-chain-cards { max-height: calc(58dvh / var(--ui-scale, 1)); }
+}
 .reaction-chain-card {
   position: relative;
   animation: chainSlideIn .35s ease-out backwards;
@@ -17412,7 +17417,7 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
     width: 26px !important; min-width: 26px;
     z-index: 455;
     background: rgba(8,6,12,.8);
-    border-radius: 6px 0 0 6px;
+    border-radius: 0;
   }
   .game-board.chat-eingeklappt > .board-center { margin-left: 0 !important; }
 
@@ -21285,7 +21290,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   100% { transform: translate(-50%, -62%) scale(1); opacity: 1; }
 }
 .ziel-blitz-flaeche {
-  border-radius: 10px; border: 3px solid rgba(239,41,41,1);
+  border-radius: 0; border: 3px solid rgba(239,41,41,1);
   background: rgba(255,26,26,.28);
   box-shadow: 0 0 34px rgba(255,26,26,1), inset 0 0 26px rgba(255,26,26,.7);
   animation: zielBlitzFlaeche 1.45s ease-out forwards;

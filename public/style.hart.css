@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN d80782a2bd43e5a7 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 022fa3b362f7830c — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -1487,7 +1487,7 @@ select optgroup {
    spielen kann. */
 .game-hand-me .hand-slot.hand-card-dimmed > .board-card:hover::before,
 .game-hand-me .creation-slot.hand-card-dimmed > .board-card:hover::before {
-  background: rgba(8,6,12,0.28); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  background: rgba(8,6,12,0.28); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 
 /* ===== TOOLTIP (full gallery column) ===== */
@@ -3422,7 +3422,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   z-index: 9500;
   background: rgba(0,0,0,.5);
   animation: announceFadeIn 3.5s ease-out forwards;
-  cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%23000000'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='4' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='6' y='2' width='2' height='2'/%3E%3Crect x='0' y='4' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='2' y='6' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3C/svg%3E"); background-size: 8px 8px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%23000000'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='4' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='6' y='2' width='2' height='2'/%3E%3Crect x='0' y='4' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='2' y='6' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3C/svg%3E"); background-size: 8px 8px; background-color: transparent; image-rendering: pixelated;
 }
 /* ★ Schriftzug „YOU GO FIRST/SECOND!" (Al 30.10.): umrandet statt weich leuchtend — Pixelart-Rand aus gestapelten harten
    Schatten, eine Schriftpixel-Einheit (`--u` = 1/8 der Schrifthoehe) breit: innen schwarz, aussen in der Textfarbe. */
@@ -5603,7 +5603,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
      wirkte deutlich finsterer als eine gedimmte Handkarte. */
   background: rgba(8,6,12,0.45);
   z-index: 3;
-  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 .zone-ability-boris-blocked .board-card-hp { opacity: .3; }
 
@@ -6800,7 +6800,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   inset: 0;
   background: rgba(8,6,12,0.7);
   z-index: 3;
-  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 .hand-card-dimmed .board-card {
   /* Unplayable cards are still draggable (reorder / attempt), so keep the
@@ -6816,7 +6816,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   inset: 0;
   background: rgba(8,6,12,0.7);
   z-index: 3;
-  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 .board-card.hand-card.hand-card-dimmed { cursor: inherit; }
 
@@ -6871,7 +6871,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   border-radius: 50%;
   box-shadow: rgb(114, 84, 29) 0px 0px 0px 2px;
   pointer-events: none;
-  z-index: 6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='0' y='1' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  z-index: 6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='0' y='1' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 
 /* Permanently revealed hand card — opp-side cards mechanically
@@ -8071,6 +8071,11 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   pointer-events: auto;
   max-height: calc(50dvh / var(--ui-scale, 1));
   overflow-y: auto; background-color: rgb(0, 0, 0);
+}
+/* Handy quer: zwei Karten sind ganz zu sehen, die Anzeige nutzt den Platz zwischen den beiden Handleisten. */
+@media (pointer: coarse) and (max-height: 600px) {
+  .reaction-chain-overlay { bottom: calc(17dvh / var(--ui-scale, 1)); }
+  .reaction-chain-cards { max-height: calc(58dvh / var(--ui-scale, 1)); }
 }
 .reaction-chain-card {
   position: relative;
@@ -9654,7 +9659,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   text-shadow: rgb(120, 0, 20) -2px 0px 0px, rgb(120, 0, 20) 2px 0px 0px, rgb(120, 0, 20) 0px -2px 0px, rgb(120, 0, 20) 0px 2px 0px, rgb(120, 0, 20) -2px -2px 0px, rgb(120, 0, 20) 2px -2px 0px, rgb(120, 0, 20) -2px 2px 0px, rgb(120, 0, 20) 2px 2px 0px, rgb(0, 0, 0) 0px 2px 0px;
   background: rgba(190,14,14,.28);
   pointer-events: none;
-  z-index: 6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%23be0e0e'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  z-index: 6; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%23be0e0e'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 
 /* Golden targeting — Divine Zeal and any radiant-flavor effect. The
@@ -9768,7 +9773,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   background: rgba(57,158,223,.26);
   pointer-events: none;
   z-index: 5;
-  animation: bouncePlaceVeil .9s ease-in-out infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%23399edf'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  animation: bouncePlaceVeil .9s ease-in-out infinite; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%23399edf'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 @keyframes bouncePlacePulse {
   0%, 100% {
@@ -10523,7 +10528,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   inset: 0;
   background: rgba(8,6,12,0.75);
   z-index: 3;
-  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-repeat: repeat; background-color: transparent; image-rendering: pixelated;
+  pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='1' height='1'/%3E%3Crect x='1' y='0' width='1' height='1'/%3E%3Crect x='2' y='0' width='1' height='1'/%3E%3Crect x='3' y='0' width='1' height='1'/%3E%3Crect x='1' y='1' width='1' height='1'/%3E%3Crect x='3' y='1' width='1' height='1'/%3E%3Crect x='0' y='2' width='1' height='1'/%3E%3Crect x='1' y='2' width='1' height='1'/%3E%3Crect x='2' y='2' width='1' height='1'/%3E%3Crect x='3' y='2' width='1' height='1'/%3E%3Crect x='1' y='3' width='1' height='1'/%3E%3Crect x='3' y='3' width='1' height='1'/%3E%3C/svg%3E"); background-size: 4px 4px; background-color: transparent; image-rendering: pixelated;
 }
 
 /* Play target highlight */
@@ -17213,7 +17218,7 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
   .game-hand-opp {
     position: absolute; top: 0; left: 0; right: 0;
     z-index: 450;
-    background: rgba(8,6,12,.55) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='2' y='0' width='2' height='2'/%3E%3Crect x='4' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='6' y='2' width='2' height='2'/%3E%3Crect x='0' y='4' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='2' y='6' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3C/svg%3E") !important; background-size: 8px 8px !important; background-repeat: repeat !important; background-color: transparent !important; image-rendering: pixelated !important;
+    background: rgba(8,6,12,.55) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='2' y='0' width='2' height='2'/%3E%3Crect x='4' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='6' y='2' width='2' height='2'/%3E%3Crect x='0' y='4' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='2' y='6' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3C/svg%3E") !important; background-size: 8px 8px !important; background-color: transparent !important; image-rendering: pixelated !important;
   }
   /* v1259: Knopf ueber dem Avatar — in der ~70-px-Zeile des Telefons
      etwas kleiner (Als Freigabe: „kannst du den Button auch etwas
@@ -17241,7 +17246,7 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
   .game-hand-topright-spalte { gap: 2px; }
   .game-hand-me {
     position: absolute; bottom: 0; left: 0; right: 0;
-    background: rgba(8,6,12,.55) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='2' y='0' width='2' height='2'/%3E%3Crect x='4' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='6' y='2' width='2' height='2'/%3E%3Crect x='0' y='4' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='2' y='6' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3C/svg%3E") !important; background-size: 8px 8px !important; background-repeat: repeat !important; background-color: transparent !important; image-rendering: pixelated !important;
+    background: rgba(8,6,12,.55) !important; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges' fill='%2308060c'%3E%3Crect x='0' y='0' width='2' height='2'/%3E%3Crect x='2' y='0' width='2' height='2'/%3E%3Crect x='4' y='0' width='2' height='2'/%3E%3Crect x='2' y='2' width='2' height='2'/%3E%3Crect x='6' y='2' width='2' height='2'/%3E%3Crect x='0' y='4' width='2' height='2'/%3E%3Crect x='4' y='4' width='2' height='2'/%3E%3Crect x='2' y='6' width='2' height='2'/%3E%3Crect x='6' y='6' width='2' height='2'/%3E%3C/svg%3E") !important; background-size: 8px 8px !important; background-color: transparent !important; image-rendering: pixelated !important;
   }
   /* Der Bloom der Handzeilen (Screen-Blending) leuchtet auf der jetzt
      durchsichtigen Flaeche zu stark — leiser drehen, Puls aus. */
@@ -17265,7 +17270,7 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
     width: 26px !important; min-width: 26px;
     z-index: 455;
     background: rgba(8,6,12,.8);
-    border-radius: 6px 0 0 6px; background-color: rgb(8, 6, 12);
+    border-radius: 0; background-color: rgb(8, 6, 12);
   }
   .game-board.chat-eingeklappt > .board-center { margin-left: 0 !important; }
 
@@ -21138,7 +21143,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   100% { transform: translate(-50%, -62%) scale(1); opacity: 1; }
 }
 .ziel-blitz-flaeche {
-  border-radius: 10px; border: 3px solid rgba(239,41,41,1);
+  border-radius: 0; border: 3px solid rgba(239,41,41,1);
   background: rgba(255,26,26,.28);
   box-shadow: rgb(255, 26, 26) 0px 0px 0px 6px, rgb(143, 0, 0) 0px 0px 0px 4px inset;
   animation: zielBlitzFlaeche 1.45s ease-out forwards;

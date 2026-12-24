@@ -1415,7 +1415,7 @@ function DeckPeekReveal({ state, interactive, pflicht, onPick, onDone, title }) 
   );
 }
 
-function BirthdayPresentReveal({ state, interactive, onPick }) {
+function BirthdayPresentReveal({ state, interactive, onPick, hinweis }) {
   const { cards, cardbackUrl, chosen, flights, sourceX, sourceY, castMode } = state;
   return (
     <>
@@ -1480,6 +1480,9 @@ function BirthdayPresentReveal({ state, interactive, onPick }) {
           </div>
         );
       })}
+      {hinweis && !chosen && (   /* Zeile wie beim Deck-Blick: ohne sie sah der Wählende nur drei Karten ohne Erklärung */
+        <div className="deck-peek-bar" style={{ top: 'calc(50vh + 92px)' }}><div className="deck-peek-title">{hinweis}</div></div>
+      )}
     </>
   );
 }
@@ -2938,7 +2941,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
     const start = (e) => {
       if (e.touches.length !== 1) { ende(); return; }
       const tg = e.target;
-      if (tg && tg.closest && tg.closest(ZW_KNOPF_SEL + ', .panel-zielwahl-aktiv')) return;
+      if (tg && tg.closest && tg.closest(ZW_KNOPF_SEL + ', .panel-zielwahl-aktiv, [data-eigenes-ziehen]')) return;
       if (_ppPanelHatScrollbaresKind(el)) return;
       const t = e.touches[0];
       st = { x: t.clientX, y: t.clientY, mode: 'warte', timer: 0 };
@@ -4314,7 +4317,7 @@ function ppJackMaske(cv, op) {
   cv.style.maskRepeat = 'repeat'; cv.style.webkitMaskRepeat = 'repeat';
   cv.style.imageRendering = 'pixelated';
 }
-function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons }) {
+function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons, risse }) {
   const key = kreatur ? HeroIdleAnims.kreaturKey(cardName) : HeroIdleAnims.slug(cardName);
   // Eisblock: 'da' solange Frozen, danach kurz 'schmilzt' (zerspringt),
   // dann 'weg'.
@@ -4371,6 +4374,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   zustand.current.angehalten = !!angehalten;
   zustand.current.versteinert = !!versteinert;
   zustand.current.effekte = effekte || '';
+  zustand.current.risse = risse || 0;
   zustand.current.aufstieg = aufstieg || null;
   if (zustand.current.eingeklappt !== !!eingeklappt) HeroIdleAnims.markiere();
   zustand.current.eingeklappt = !!eingeklappt;
@@ -4446,6 +4450,10 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
         }
         ctx.restore();
       }
+      // Mut-Ant King's Egg: je Brutmarker ein Riss mehr (app-fx-145)
+      const risse = zustand.current.risse || 0;
+      if (risse && !stein && window.ppMutRisse) window.ppMutRisse(ctx, risse, eintrag.kern);
+      st.risseGemalt = risse;
       // Aufstiegs-Morph: weisse Silhouette (nicht ueber Stein)
       const weiss = zustand.current.weiss || 0;
       if (weiss > 0 && !stein) {
@@ -4596,7 +4604,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
         }
       }
       if (st.frame !== st.gemalt || st.stein !== st.steinGemalt
-        || effNun !== st.effekteGemalt || st.puls !== st.pulsGemalt
+        || effNun !== st.effekteGemalt || st.puls !== st.pulsGemalt || (zustand.current.risse || 0) !== (st.risseGemalt || 0)
         || (zustand.current.weiss || 0) !== (st.weissGemalt || 0)) sicher('Malen', male);
     }, { held: meta.hero || meta.creature || '?', art: meta.creature && !meta.hero ? 'Creature' : 'Held', frames, st, zustand });
     sicher('Zonenlage', folgeZone);
@@ -7475,6 +7483,7 @@ function PpZaehlerKreatur({ cc, cKey, name }) {
   if (cc.bloomCounter > 0) neu('bloomCounter', 'bluete', cc.bloomCounter, name === 'Heirloom Flower Peony'
     ? `Bloom Counters: ${cc.bloomCounter}. At 4 the Peony wilts: both players discard down to 4 cards and gain 4 Gold per discarded card. Whenever a player gains Gold through an effect (up to twice per turn), they draw ${cc.bloomCounter} card${cc.bloomCounter === 1 ? '' : 's'}.`
     : `Bloom Counters: ${cc.bloomCounter}. Thorns: whenever one of your Heroes is hit by an opponent's Attack, Spell or Creature effect, the attacker takes ${cc.bloomCounter * 40} damage. At 4 both players fully heal one Hero and the Rose wilts.`);
+  if (cc.incubationCounter > 0) neu('incubationCounter', 'brut', cc.incubationCounter, `Incubation Counters: ${cc.incubationCounter}. Formikael can use this Egg: he gets 50 HP per counter and your Mut-Ant Creatures deal ${cc.incubationCounter * 10} extra damage.`);
   if (cc.luck > 0) neu('luck', 'klee', cc.luck, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it.');
   if (cc.preserve > 0) neu('preserve', 'schloss', cc.preserve, 'Preserve Counter (Preserving Puppet Vinny): when an opponent\'s card or effect would affect this Creature, Vinny may remove all Preserve Counters to negate its effects on the preserved Creatures.');
   // `anzahl`: die Plaketten teilen sich die Kartenbreite (nebeneinander statt nach oben unter die Figur)
@@ -7499,6 +7508,7 @@ function PpZaehlerHeld({ hero, pi, i, styx }) {
   if (h._investCounters > 0) neu('_investCounters', 'muenze', h._investCounters, `Invest Counters: ${h._investCounters}. At the end of your turn Logan can cash them in for ${h._investCounters} Gold or ${h._investCounters * 5} damage. Drop to 0 Gold and they are all lost.`);
   if (h._preyCounters > 0) neu('_preyCounters', 'skorpion', h._preyCounters, `Prey Counters: ${h._preyCounters}. Serket's once-per-turn sting deals ${h._preyCounters * 20} damage (20 per counter). Sacrificing a target you control adds 1 counter, a Hero 3.`);
   if (h._changeCounters > 0) neu('_changeCounters', 'stern', h._changeCounters, `Change Counters: ${h._changeCounters}. Cosmic Depths counters used by Argos and the Cosmic Depths archetype.`);
+  if (h._incubationCounters > 0) neu('_incubationCounters', 'brut', h._incubationCounters, `Incubation Counters: ${h._incubationCounters}. Your Mut-Ant Creatures deal ${h._incubationCounters * 10} extra damage.`);
   if (h._luckCounter > 0) neu('_luckCounter', 'klee', h._luckCounter, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.');
   if (styx) neu('styx', 'geist', styx.count || 0, `Heroes revived this game: ${styx.count || 0}`);
   return liste.length ? <>{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text, h.name)} />)}</> : null;
@@ -37726,6 +37736,19 @@ function ReactionChainOverlay({ chain, myIdx, fx }) {
     window.addEventListener('resize', neu);
     return () => { if (ro) ro.disconnect(); window.removeEventListener('resize', neu); };
   }, [messen]);
+  // Passt die Kette nicht in den Kasten (Handy ab drei Karten, Desktop bei langen Ketten), bleibt die aktuelle Karte sichtbar: die gerade aufgelöste, sonst die neueste.
+  // Der Kasten läuft von unten nach oben (`column-reverse`), `scrollTop` ist darin 0 (unten) oder negativ.
+  const phone = !!(window.ppIsPhone && window.ppIsPhone());
+  let aktuell = chain.findIndex(l => l.status === 'resolving');
+  if (aktuell < 0) for (let k = chain.length - 1; k >= 0; k--) if (chain[k].status !== 'gone' && chain[k].status !== 'resolved') { aktuell = k; break; }
+  useLayoutEffect(() => {
+    const kasten = ref.current && ref.current.querySelector('.reaction-chain-cards');
+    const karte = kasten && kasten.querySelector(`[data-chain-idx="${aktuell}"]`);
+    if (!karte || kasten.scrollHeight <= kasten.clientHeight + 1) return;
+    const oben = karte.offsetTop - kasten.offsetTop - 10, unten = oben + karte.offsetHeight + 20 - kasten.clientHeight;
+    if (kasten.scrollTop > oben) kasten.scrollTop = oben;
+    else if (kasten.scrollTop < unten) kasten.scrollTop = unten;
+  }, [aktuell, chain.length]);
   return (
     <div className={'reaction-chain-overlay' + (fx ? ' rc53' : '')} ref={ref} style={rechts != null ? { right: rechts } : undefined}>
       <div className="reaction-chain-label orbit-font">Chain</div>
@@ -37740,7 +37763,7 @@ function ReactionChainOverlay({ chain, myIdx, fx }) {
             + (!fx && link.status === 'negated' ? ' chain-negated' : '')
             + (!fx && link.status === 'resolved' ? ' chain-resolved' : '')
           }>
-            <BoardCard cardName={link.cardName} rarity={link.rarity || undefined} style={{ width: 80, height: 112, borderRadius: 4 }} />
+            <BoardCard cardName={link.cardName} rarity={link.rarity || undefined} style={{ width: phone ? 60 : 80, height: phone ? 84 : 112, borderRadius: 0 }} />
             {link.isInitialCard && <div className="chain-badge chain-badge-initial">INITIAL</div>}
             {!fx && link.status === 'negated' && <div className="chain-negate-symbol">🚫</div>}
             {link.status === 'negated' && link.negationStyle === 'thief' && (
@@ -37945,7 +37968,7 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
             onClick={clickable ? handleClick : undefined}
             style={{
               display: 'flex', alignItems: 'center', gap: 10,
-              padding: '8px 10px', borderRadius: 6,
+              padding: '8px 10px', borderRadius: 0,
               border: (markiert ? '2px solid ' : '1px solid ') + (hervor ? 'var(--accent, #ffd066)' : 'var(--border, rgba(255,255,255,.18))'),
               background: hervor ? 'rgba(255,208,102,.10)' : 'rgba(255,255,255,.04)',
               cursor: clickable ? 'pointer' : 'default',
@@ -37964,7 +37987,7 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
               </div>
               {/* Nur `transform` animieren — Projektregel fuer alles Bewegte. */}
               <div style={{
-                height: 5, borderRadius: 3, overflow: 'hidden',
+                height: 5, borderRadius: 0, overflow: 'hidden',
                 background: 'rgba(0,0,0,.45)',
               }}>
                 <div style={{
@@ -37986,21 +38009,21 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
                 <BuffColumn buffs={inst.counters?.buffs} statuses={inst.statuses} cardName={inst.name} />
                 {inst.summonedThisTurn && (
                   <span style={{
-                    fontSize: 10, padding: '1px 6px', borderRadius: 8,
+                    fontSize: 10, padding: '1px 6px', borderRadius: 0,
                     background: 'rgba(255,255,255,.10)',
                     border: '1px solid rgba(255,255,255,.28)',
                   }}>summoned this turn</span>
                 )}
                 {activatable && (
                   <span style={{
-                    fontSize: 10, padding: '1px 6px', borderRadius: 8, fontWeight: 700,
+                    fontSize: 10, padding: '1px 6px', borderRadius: 0, fontWeight: 700,
                     background: 'rgba(255,208,102,.22)',
                     border: '1px solid var(--accent, #ffd066)',
                   }}>⚡ Click to use effect</span>
                 )}
                 {markiert && (
                   <span style={{
-                    fontSize: 10, padding: '1px 6px', borderRadius: 8, fontWeight: 700,
+                    fontSize: 10, padding: '1px 6px', borderRadius: 0, fontWeight: 700,
                     background: 'rgba(255,208,102,.22)',
                     border: '1px solid var(--accent, #ffd066)',
                   }}>✓ Target</span>
@@ -38392,7 +38415,7 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingang
             fontSize: 12,
             background: 'var(--bg2)',
             border: '1px solid var(--bg4)',
-            borderRadius: 4,
+            borderRadius: 0,
             color: 'var(--text)',
             flexShrink: 0,
             boxSizing: 'border-box',
@@ -38453,7 +38476,7 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingang
                         position: 'absolute', top: 2, left: 2,
                         background: 'rgba(0,0,0,.85)',
                         color: stamp > 0 ? '#d6b3f9' : '#fff',
-                        padding: '2px 6px', borderRadius: 4,
+                        padding: '2px 6px', borderRadius: 0,
                         fontSize: 11, fontWeight: 700,
                         border: '1px solid ' + (stamp > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
                         pointerEvents: 'none', zIndex: 5,
@@ -38543,16 +38566,19 @@ function CardReorderPrompt({ ep, onRespond }) {
     if (window.playSFX) window.playSFX('ui_click');
     onRespond({ order });
   };
+  // Handy quer: kleinere Karten, sonst liegt der Bestätigen-Knopf unter dem Fensterrand (nur durch Wischen erreichbar).
+  const phone = !!(window.ppIsPhone && window.ppIsPhone());
+  const KW = phone ? 72 : 104, KH = phone ? 101 : 146;
   const ghostEntry = drag ? cards[order[drag.pos]] : null;
   const ghostCard = ghostEntry ? CARDS_BY_NAME[ghostEntry.name] : null;
   return (
     <div className="modal-overlay">
-      <DraggablePanel className="modal animate-in deck-viewer-modal" style={{ maxWidth: 760 }}>
+      <DraggablePanel className="modal animate-in deck-viewer-modal" style={phone ? { maxWidth: 760, maxHeight: 'calc(100 * var(--vh) - 12px)' } : { maxWidth: 760 }}>
         <div className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)', marginBottom: 6 }}>{ep.title || 'Reorder'}</div>
-        <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>
+        <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: phone ? 4 : 12 }}>
           {ep.description || 'Drag the cards into the order you want. Position 1 is drawn next.'}
         </div>
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'flex-start', padding: '6px 4px 10px' }}>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'flex-start', padding: phone ? '2px 4px' : '6px 4px 10px' }}>
           {order.map((ci, pos) => {
             const entry = cards[ci];
             const card = entry ? CARDS_BY_NAME[entry.name] : null;
@@ -38562,7 +38588,7 @@ function CardReorderPrompt({ ep, onRespond }) {
             const inUnten = markerPos >= 0 && pos > markerPos;
             const gruppenNr = markerPos >= 0 ? (inUnten ? pos - markerPos : pos + 1) : pos + 1;
             return (
-              <div key={ci} ref={el => { slotRefs.current[pos] = el; }}
+              <div key={ci} data-eigenes-ziehen="" ref={el => { slotRefs.current[pos] = el; }}
                 onPointerDown={(e) => start(e, pos)}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
@@ -38571,19 +38597,19 @@ function CardReorderPrompt({ ep, onRespond }) {
                 onMouseEnter={() => { if (card) { _boardTooltipLocked = true; setBoardTooltip(card); } }}
                 onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}
                 style={{
-                  width: 104, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                  width: KW, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: phone ? 3 : 6,
                   cursor: drag ? 'grabbing' : 'grab', opacity: gezogen ? 0.35 : 1, touchAction: 'none', userSelect: 'none',
-                  transform: ziel ? 'translateY(-6px) scale(1.05)' : 'none', transition: 'transform .12s',
+                  transform: ziel ? 'translateY(-6px)' : 'none', transition: 'transform .12s',
                 }}>
                 {istMarke ? (
                   <>
                     <div style={{ minWidth: 26, minHeight: 22 }} />
                     <div style={{
-                      width: 104, height: 146, borderRadius: 6, pointerEvents: 'none', boxSizing: 'border-box',
+                      width: KW, height: KH, borderRadius: 0, pointerEvents: 'none', boxSizing: 'border-box',
                       border: '2px dashed var(--accent)', display: 'flex', flexDirection: 'column', alignItems: 'center',
-                      justifyContent: 'center', gap: 8, textAlign: 'center', padding: 6, fontSize: 12, fontWeight: 800,
+                      justifyContent: 'center', gap: 8, textAlign: 'center', padding: phone ? 2 : 6, fontSize: phone ? 10 : 12, fontWeight: 800,
                       color: 'var(--accent)', background: 'rgba(127,223,255,.07)',
-                      boxShadow: ziel ? '0 0 0 3px var(--accent), 0 0 16px rgba(127,223,255,.8)' : 'none',
+                      boxShadow: ziel ? '0 0 0 3px var(--accent)' : 'none',
                     }}>
                       <div style={{ fontSize: 22 }}>⇅</div>
                       <div>{ep.splitLabel || 'Cards after this marker go to the BOTTOM'}</div>
@@ -38593,13 +38619,13 @@ function CardReorderPrompt({ ep, onRespond }) {
                 ) : (
                   <>
                     <div style={{
-                      minWidth: 26, textAlign: 'center', padding: '2px 8px', borderRadius: 10, fontSize: 13, fontWeight: 800,
+                      minWidth: 26, textAlign: 'center', padding: '2px 8px', borderRadius: 0, fontSize: 13, fontWeight: 800,
                       background: pos === 0 ? 'var(--accent)' : 'rgba(255,255,255,.12)', color: pos === 0 ? '#08060c' : 'var(--text)',
                       border: '1px solid rgba(255,255,255,.25)',
                     }}>{markerPos >= 0 ? (inUnten ? '⬇ ' : '⬆ ') + gruppenNr : gruppenNr}</div>
                     <div style={{
-                      width: 104, height: 146, borderRadius: 6, overflow: 'hidden', pointerEvents: 'none',
-                      boxShadow: ziel ? '0 0 0 3px var(--accent), 0 0 16px rgba(127,223,255,.8)' : '0 2px 8px rgba(0,0,0,.5)',
+                      width: KW, height: KH, borderRadius: 0, overflow: 'hidden', pointerEvents: 'none',
+                      boxShadow: ziel ? '0 0 0 3px var(--accent)' : '0 0 0 2px #08060c',
                       opacity: inUnten ? 0.8 : 1,
                     }}>
                       {card ? <CardMini card={card} style={{ width: '100%', height: '100%' }} />
@@ -38618,7 +38644,7 @@ function CardReorderPrompt({ ep, onRespond }) {
             );
           })}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: phone ? 4 : 8 }}>
           <button className="btn btn-info" style={{ padding: '8px 26px', fontSize: 13 }} onClick={fertig}>
             {ep.confirmLabel || '✔ Confirm'}
           </button>
@@ -38626,9 +38652,9 @@ function CardReorderPrompt({ ep, onRespond }) {
         {drag && ghostCard && ReactDOM.createPortal((
           // Per Portal an den body: die DraggablePanel traegt ein transform, `position: fixed` wuerde sich sonst auf sie beziehen.
           <div style={{
-            position: 'fixed', left: drag.x - 52, top: drag.y - 73, width: 104, height: 146, zIndex: 2147483000,
-            pointerEvents: 'none', borderRadius: 6, overflow: 'hidden', opacity: 0.92,
-            boxShadow: '0 8px 24px rgba(0,0,0,.7)', transform: 'rotate(-3deg)',
+            position: 'fixed', left: drag.x - KW / 2, top: drag.y - KH / 2, width: KW, height: KH, zIndex: 2147483000,
+            pointerEvents: 'none', borderRadius: 0, overflow: 'hidden', opacity: 0.92,
+            boxShadow: '0 0 0 2px #08060c',
           }}>
             <CardMini card={ghostCard} style={{ width: '100%', height: '100%' }} />
           </div>
@@ -38909,7 +38935,7 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
                 fontSize: 12,
                 background: 'rgba(0,0,0,.4)',
                 border: '1px solid rgba(255,255,255,.15)',
-                borderRadius: 4,
+                borderRadius: 0,
                 color: 'var(--text)',
                 boxSizing: 'border-box',
                 outline: 'none',
@@ -46804,7 +46830,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     gameState.potionTargeting ? 'pt' : '', gameState.mulliganPending ? 'mu' : '', showSurrender ? 'su' : '', showEndTurnConfirm ? 'et' : '',
     spellHeroPick ? 'sh' : '', pendingAbilityActivation ? 'pa' : '', summonerPick ? 'sm' : '', abilityAttachPick ? 'aa' : '', pendingBouncePick ? 'bp' : '', crossSidePlayPick ? 'cs' : '',
   ].join('|');
-  useEffect(() => { if (window._isTouchDevice && window._ppTipSchliessen) window._ppTipSchliessen(); }, [dialogSchluessel]);
+  // Auch die Hinweisblase (Zähler, Abzeichen): sie bleibt nach dem Antippen stehen und deckte sonst Knöpfe des neuen Fensters zu.
+  useEffect(() => { if (!window._isTouchDevice) return; if (window._ppTipSchliessen) window._ppTipSchliessen(); hideGameTooltip(); }, [dialogSchluessel]);
 
   const letzterPhasenWunsch = useRef({ ziel: -1, zeit: 0 });
   const phasenWunschDoppelt = (ziel) => {
@@ -59166,6 +59193,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const p = playerByName(entry.player);
         return <span className="log-status">☠️ {cName('Doomed Pirate')} — {pName(p.name, p.color)} dooms {entry.hero}: its Attack stat becomes 0 and cannot be increased while the Pirate remains on the board.</span>;
       }
+      if (t === 'mut_ant_incubation') { const p = playerByName(entry.player); return <span className="log-info">🥚 {cName(entry.card)} of {pName(p.name, p.color)} gains <span className="log-amount">{entry.added}</span> Incubation Counter{entry.added === 1 ? '' : 's'} ({entry.total}).</span>; }
+      if (t === 'mut_ant_egg_shrink') return <span className="log-status">🥚 {cName(entry.card)} shrinks: its max HP drops by <span className="log-amount">{entry.amount}</span> ({entry.newMax}).</span>;
+      if (t === 'mut_ant_king') { const p = playerByName(entry.player); return <span className="log-status">🐜 {cName('Formikael, the Mut-Ant King')} bursts from {pName(p.name, p.color)}'s Hero with <span className="log-amount">{entry.counters}</span> Incubation Counter{entry.counters === 1 ? '' : 's'}.</span>; }
+      if (t === 'mut_ant_neurotoxic') { const p = playerByName(entry.player); return <span className="log-status">🧪 {cName('Neurotoxic Mut-Ant')} of {pName(p.name, p.color)} hits {entry.target}: {entry.king ? "the opponent's targets" : 'their own targets'} lose all damage protection until {pName(p.name, p.color)}'s next turn.</span>; }
+      if (t === 'mut_ant_amber') return <span className="log-info">🛡️ {cName(entry.card)} turns the damage to 0.</span>;
       if (t === 'zira_racer') {
         const p = playerByName(entry.player);
         return <span className="log-status">⚡ {cName('Zira Racer')} — {pName(p.name, p.color)} discards {cName(entry.discarded)} (level {entry.level}){entry.target ? <> and deals {entry.damage} damage to {entry.target}</> : <>: no damage</>}.</span>;
@@ -61907,6 +61939,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         ) : null}
                         {/* Zähler-Plaketten (app-fx-96.jsx): Luck/Preserve (Puppets), Balance (Charm of Balance) … — eine Reihe unten auf der Karte */}
                         {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} name={cards[cards.length - 1]} /> : null}
+                        {cc?.incubationCounter > 0 && window.PpFx145Eirisse ? <window.PpFx145Eirisse n={cc.incubationCounter} /> : null}
                         {cc ? <BuffColumn buffs={cc.buffs} statuses={cc} cardName={cards[cards.length-1]} /> : null}
                         {/* Regeneration (Spell-Anhängsel): Stufe, als die sie läuft (60/120/180 HP je Zug) */}
                         {cards[cards.length - 1] === 'Regeneration' && cc?.regenerationLevel > 0 ? (
@@ -62091,6 +62124,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           const stein = !!(cc?._petrified || cc?._baihuPetrify);
                           _kreaturFigurDa = true;
                           return <HeroIdleSprite key="figur" cardName={name} kreatur={kreatur} massstab={kreatur ? undefined : HeroIdleAnims.kreaturMass()} ohnePartikel
+                            risse={cc?.incubationCounter || 0}
                             statusIcons={ppKreaturStatusSymbole(cc, cards[0], p)}
                             abgeblendet={!!isIneligibleEquipTarget}   // Zielwahl: kein legales Ziel — die Figur lebt in eigener Ebene und bekommt den Filter der Zone nicht mit
                             eingeklappt={heldenDynamisch && (isTargeting || !!chainPickData)}
@@ -62192,6 +62226,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     {/* ★ Zähler-Plaketten (app-fx-96.jsx, wie die Terror-Plakette): Head/Demon/Skull/Bomb/Pythia/Change/Balance/Bunny-Bomb/Applause/Luck/Preserve
                         — eine Reihe unten auf der Karte über der HP-Zeile; Anstieg/Verbrauch animiert `ppFx96Melden` aus dem Zustandsvergleich. */}
                     {cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} name={cards[cards.length - 1]} /> : null}
+                    {cc?.incubationCounter > 0 && window.PpFx145Eirisse ? <window.PpFx145Eirisse n={cc.incubationCounter} /> : null}
                     {/* Resilient Monkees Schutzschild (v347). Der Zaehler
                         traegt seine Verfallsrunde; `gs.turn` steht im
                         Zustand, also kann der Client selbst entscheiden,
@@ -63855,6 +63890,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           state={bdayPresent}
           interactive={!!(isMyEffectPrompt && gameState.effectPrompt?.type === 'birthdayPresentPick')}
           onPick={(cardName) => respondToPrompt({ cardName })}
+          hinweis={gameState.effectPrompt?.type !== 'birthdayPresentPick' ? null : isMyEffectPrompt ? gameState.effectPrompt.hinweis : 'Opponent is choosing...'}
         />
       )}
       {coloredSnowReveals.map(rev => (

@@ -153,6 +153,7 @@ module.exports = {
       type: 'birthdayPresentPick',
       cards: revealed,
       title: CARD_NAME,
+      hinweis: 'Choose 1 card to add to your hand. Your opponent gets the other 2.',   // Zeile unter den drei Karten
       cancellable: false,
     });
 
