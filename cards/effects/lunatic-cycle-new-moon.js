@@ -68,7 +68,7 @@ module.exports = {
     const ps = engine.gs.players[pi];
     if (!ps) return false;
     if ((ps.hand || []).length < 1) return false;   // need a card to discard
-    if (ps.handLocked) return false;                 // can't add the search → pointless
+    if (engine._isSearchBlocked(pi, {}, 'deck')) return false;   // Hand- oder Such-Sperre (Siege, Cats of the Pharaoh): der Abwurf brächte nichts
     return deckLunaticCycleNames(engine, pi).length > 0;
   },
 

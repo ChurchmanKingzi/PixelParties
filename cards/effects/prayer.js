@@ -88,15 +88,13 @@ module.exports = {
     },
   },
 
-  /** Klickbar, wenn es etwas zu tun gibt: eine Ability auf der Hand
-   *  ODER (Deck nicht leer und Zieh-Lock nicht gesetzt) fuer die Extra-Karte. */
+  /** Klickbar nur, wenn etwas zu ziehen ist: unter Zieh-/Hand-Sperre oder mit leerem Deck kostete der Effekt Abilities für nichts (bzw. verlöre die Partie). */
   canActivateEquipEffect(ctx) {
     const engine = ctx._engine;
     const inst = ctx.card;
     const pi = ctx.cardOwner ?? (inst?.controller ?? inst?.owner);   // Styx 28.9.: „you" = Kontrolleur
     const ps = engine.gs.players[pi];
     if (!ps) return false;
-    if (abilityIndices(engine, ps).length > 0) return true;
     return !ps.drawLocked && !ps.handLocked && (ps.mainDeck || []).length > 0;
   },
 

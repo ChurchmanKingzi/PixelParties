@@ -16,7 +16,6 @@ const {
   verlaesstBrett, loeschenUndSpielen, cpuBejahen,
 } = require('./_hell-circles-shared');
 
-const { skipIfSearchBlocked } = require('./_search-shared');
 
 // COST-DISCARD-CHANNEL: n/a — kein Abwurf als Kosten: die Karte WIRD abgelegt, der Effekt ist die Folge
 const CARD_NAME = 'The Second Circle of Hell';
@@ -41,11 +40,11 @@ module.exports = {
       const ps = engine.gs.players[pi];
       const namen = [...new Set(ps?.deletedPile || [])];
       if (namen.length === 0) return;
-      if (skipIfSearchBlocked(engine, pi, CARD_NAME, 'discard')) return;   // Such-Sperre: Angebot entfaellt
+      if (engine.gs.players[pi]?.handLocked) return;   // Hand-Sperre: Angebot entfaellt. Such-Sperren (Siege) treffen den Geloescht-Stapel nicht (Spielgestalter 23.12.2026)
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       const wahl = await engine.promptGeneric(pi, {
         type: 'cardGallery',
-        searchToHand: true, searchPile: 'discard',   // Template: Hand-Suche kennzeichnen (Geloescht-Stapel zaehlt wie die Ablage)
+        searchToHand: true, searchPile: 'deleted',   // Hand-Suche kennzeichnen (Geloescht-Stapel: von Siege nicht betroffen)
         cards: namen.map(name => ({ name, source: 'deleted', count: ps.deletedPile.filter(n => n === name).length })),
         title: CARD_NAME,
         description: 'You may choose one of your deleted cards and add it to your hand.',

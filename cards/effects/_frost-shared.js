@@ -32,7 +32,7 @@ function gegnerZiele(engine, oi) {
   }
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== oi || inst.zone !== 'support') continue;
-    if (engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // "all targets": Tokens/Artifact Creatures zaehlen (Als Sweep 9.10.)
     // `owner` = physische Seite (fuer Animationen): gestohlene Kreaturen
@@ -90,7 +90,7 @@ function alleGefrorenen(engine) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || !inst.counters?.frozen) continue;
-    if (engine.isEquipInZone(inst.name, inst)) continue;
+    if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
     const seite = inst.stolenBy != null ? inst.owner : (inst.controller ?? inst.owner);

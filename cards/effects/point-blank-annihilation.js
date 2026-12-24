@@ -61,7 +61,7 @@ function gegnerKreaturen(engine, oi) {
     if (c._deathResolved) return false;
     const cd = engine.getEffectiveCardData(c) || db[c.name];
     if (!cd || !engine.isChoosableAsCreature(c, cd)) return false;
-    return !engine.isEquipInZone(c.name, c);
+    return !engine.isEquipInZone(c.name, c) || !!c.counters?._moanaCreature;
   });
 }
 

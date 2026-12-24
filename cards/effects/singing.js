@@ -329,13 +329,7 @@ module.exports = {
     let negiert = false;
     const zurueck = _leihen(engine, realInst, pi);
     try {
-      gs._creatureEffectActivationContext = { activatingInst: realInst, activator: pi, creatureName: realInst.name, heroIdx: realInst.heroIdx };
-      let kette;
-      try {
-        kette = await engine.executeCardWithChain({
-          cardName: realInst.name, owner: pi, heroIdx: realInst.heroIdx, cardType: 'CreatureEffect', goldCost: 0, resolve: null, fromBoard: true,
-        });
-      } finally { delete gs._creatureEffectActivationContext; }
+      const kette = await engine.kreaturAktivierungsFenster(realInst, pi);
       negiert = !!kette?.negated;
       if (negiert) result = true;
       else {

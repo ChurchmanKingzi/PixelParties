@@ -43,13 +43,20 @@ function controlsAnyCreature(engine, pi) {
   return false;
 }
 
+/**
+ * „Arrow" Artifact: eine Pfeil-Reaktion (`isArrow`) MIT „Arrow" im Namen. Magic Topaz benutzt nur denselben Reaktions-Vertrag und zaehlt nicht — weder als
+ * Abwurf noch fuer den Schuss (Spielgestalter 23.12.2026; wie `geschossenePfeile` in `_arrows-shared.js`).
+ */
+function istPfeil(name) {
+  return !!loadCardEffect(name)?.isArrow && String(name).includes('Arrow');
+}
+
 /** Returns the hand indices (in `ps.hand`) that hold Arrow Artifacts. */
 function getArrowIndicesInHand(ps) {
   const out = [];
   const hand = ps?.hand || [];
   for (let i = 0; i < hand.length; i++) {
-    const script = loadCardEffect(hand[i]);
-    if (script?.isArrow) out.push(i);
+    if (istPfeil(hand[i])) out.push(i);
   }
   return out;
 }
@@ -135,9 +142,8 @@ module.exports = {
     });
     if (!result || result.cancelled || result.cardName == null) return false;
     // Defensive: only Arrows should pass eligibility, but verify the
-    // returned card name still has the isArrow flag.
-    const pickedScript = loadCardEffect(result.cardName);
-    if (!pickedScript?.isArrow) return false;
+    // returned card name still is one.
+    if (!istPfeil(result.cardName)) return false;
 
     const ok = /* v1324: Boris darf auch Abwurf-KOSTEN ignorieren — der Effekt laeuft dann ohne Abwurf */ (await engine.borisVerzicht(pi, 1, { source: CARD_NAME })) || await engine.actionDiscardHandCard(pi, result.cardName, result.handIndex, {
       source: CARD_NAME,
@@ -181,8 +187,7 @@ module.exports = {
       // Only trigger off OUR own Arrows — Archer doesn't fire on opp's plays.
       if (reactionOwner !== ctx.cardOwner) return;
 
-      const reactionScript = loadCardEffect(reactionName);
-      if (!reactionScript?.isArrow) return;
+      if (!istPfeil(reactionName)) return;
 
       const inst = ctx.card;
       if (!inst) return;
@@ -220,6 +225,8 @@ module.exports = {
       }
 
       const source = { name: CARD_NAME, owner: ctx.cardOwner, heroIdx: inst.heroIdx };
+      // Der Schuss ist ein eigener Effekt, nicht Teil des Attacks: Defending the Gate gegen den Attack (oder dessen Ablehnung) gilt fuer ihn nicht mit.
+      await engine.mitEigenemTorFenster(async () => {
       if (target.type === 'hero') {
         const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (hero && hero.hp > 0) {
@@ -233,6 +240,7 @@ module.exports = {
           { sourceOwner: ctx.cardOwner, _skipReactionCheck: true }
         );
       }
+      });
 
       engine.log('archer_shot', {
         player: engine.gs.players[ctx.cardOwner]?.username,

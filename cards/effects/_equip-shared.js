@@ -461,7 +461,7 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   for (const m of plan) {
     const { inst, owner: equipOwner, srcHeroIdx, destHeroIdx, destSlot } = m;
     const ps = gs.players[equipOwner];
-    if (nach(m) !== equipOwner) await engine._checkIdentityAnchors();
+    await engine._checkIdentityAnchors();   // die Gestalt des Shapeshifters liegt nicht mehr bei ihm: er verwandelt sich zurück
     // Eintritt nur fuer die bewegte Karte; `_equipAnleger` = wer ausruestet (Equip-Fenster), `_isMove`: kein frisches Spielen/Beschwoeren.
     await engine.runHooks('onCardEnterZone', {
       _onlyCard: inst, enteringCard: inst,

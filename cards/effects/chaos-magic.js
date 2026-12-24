@@ -175,6 +175,18 @@ module.exports = {
         const _cancelVorher = gs._spellCancelled;
         gs._spellCancelled = false;
         let _subAbgebrochen = false;
+        // Auch diese Marken gehören dem gefundenen Zauber, nicht Chaos Magic (Forbidden Zone löscht sich selbst, Divine Gift of Balance legt sich aufs Brett).
+        const _placedVorher = gs._spellPlacedOnBoard, _zurueckVorher = gs._spellReturnToHand;
+        delete gs._spellPlacedOnBoard; delete gs._spellReturnToHand;
+        const _markenZurueck = async () => {
+          const selbstEntsorgt = !!gs._spellPlacedOnBoard;
+          if (_placedVorher === undefined) delete gs._spellPlacedOnBoard; else gs._spellPlacedOnBoard = _placedVorher;
+          if (_zurueckVorher === undefined) delete gs._spellReturnToHand; else gs._spellReturnToHand = _zurueckVorher;
+          // Seine Karte wurde schon beim Aufdecken gelöscht: hat er seinen Weg selbst genommen, ist diese Kopie überzählig.
+          if (selbstEntsorgt) await engine.takeFromPile(ps, 'deleted', found, { source: CARD_NAME });
+          return selbstEntsorgt;
+        };
+        let _aufsBrett = false;
         try {
           const _kosten = loadCardEffect(found)?.payActivationCost;
           if (typeof _kosten === 'function') await _kosten.call(loadCardEffect(found), engine._createContext(subInst, {}));
@@ -200,6 +212,7 @@ module.exports = {
             cardName: found, zone: 'hand', heroIdx,
             _skipReactionCheck: true,
           });
+          _aufsBrett = await _markenZurueck();
           _subAbgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
           gs._spellCancelled = _cancelVorher;
           if (_subAbgebrochen) {
@@ -249,7 +262,7 @@ module.exports = {
         delete gs._spellDamageLog;
         delete gs._spellExcludeTargets;
         delete gs._bartasSecondCast;
-        engine._untrackCard(subInst.id);
+        if (!(_aufsBrett && subInst.zone !== 'hand')) engine._untrackCard(subInst.id);
         // The found Spell's physical card was already deleted during
         // its reveal — do NOT push it to discard. Chaos Magic itself
         // discards via the normal doPlaySpell flow.
@@ -260,7 +273,7 @@ module.exports = {
       // ── No qualifying Spell ──
       if (revealedCount >= MAX_REVEALS) {
         // Failure clause: discard the entire hand.
-        const handCount = (ps.hand || []).length;
+        const handCount = engine.handSizeWithoutResolving(pi);   // ohne Chaos Magic selbst: sie löst noch auf und geht danach regulär in die Ablage
         // ★ W74c: Boris wird von `actionDiscardCardsAnimated` selbst gefragt (einmal für den ganzen Stapel).
         if (handCount > 0) await engine.actionDiscardCardsAnimated(pi, handCount, { source: 'Chaos Magic' });
         engine.log('chaos_magic_fizzle', {

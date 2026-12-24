@@ -76,7 +76,7 @@ module.exports = {
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;
     if (info.fromZone === 'surprise') return true;
     if (info.fromZone !== 'support') return false;
-    return !!info.cardData && hasCardType(info.cardData, 'Creature');
+    return !!info.warCreature || (!!info.cardData && hasCardType(info.cardData, 'Creature'));
   },
 
   /** Nur Wirker, die danach auch wirklich einen Spell ≤ 2 wirken koennen. */

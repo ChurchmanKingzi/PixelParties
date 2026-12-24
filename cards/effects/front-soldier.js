@@ -56,7 +56,7 @@ function zonen(engine, pi) {
 
 /** Ist dieses Kettenglied eine Reaction des Gegners von `pi`? */
 function gegnerReaktion(engine, pi, link) {
-  if (!link || link.owner === pi || link.fromHero) return false;
+  if (!link || link.owner === pi || link.fromHero || link.fromCreature) return false;   // Creature-Effekte auf dem Brett (Spearman) sind keine gespielte Reaction
   if (!link.isInitialCard) return true;                        // jedes spätere Glied einer Kette IST eine Reaction
   const cd = engine._getCardDB()[link.cardName];               // als Erstes gespielt: nur eine Karte mit Untertyp Reaction …
   // … und KEINE Creature: der erste Glied eines Beschwörungsfensters („A creature was just summoned") ist die Beschwörung selbst. Reaction-Creatures

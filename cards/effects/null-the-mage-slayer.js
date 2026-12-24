@@ -23,10 +23,12 @@
 //    erreichen diese Haken ohnehin nicht: der Schadenspfad kehrt dort
 //    vor `afterDamage` zurueck, und Batch-Eintraege tragen `cancelled`.
 //
-//  • ★ „for 2 turns" ueber `duration: 2` — dieselbe Schreibweise wie
-//    Iceages Lv-4-Frost. Sie wird angezeigt UND heruntergezaehlt. Die
-//    Ablaufzug-Form (`expiresAtTurn`, Locke) ist fuer „bis Zug X"
-//    gedacht und traegt keine Rundenzahl. Und weil der
+//  • ★ „for 2 turns" = 2 Zuege des KONTROLLEURS des Ziels (Spielgestalter
+//    23.12.2026): ein eigener Hero bleibt bis zum Ende des eigenen
+//    naechsten Zuges negiert, ein gegnerischer bis zum Ende des
+//    UEBERNAECHSTEN Gegnerzuges. Helden: `duration: 2`, die Engine zaehlt
+//    am Ende jedes Zuges des Besitzers herunter (`processStatusExpiry`).
+//    Creatures: dieselbe Frist als Ablaufzug (`fristCreature`). Weil der
 //    Text es ausdruecklich sagt, laeuft es ueber die STATUS-Wege
 //    (`addHeroStatus` / `actionNegateCreature`), nicht ueber einen
 //    eigenen Zaehler: damit greifen Immunitaeten, „Defending the Gate"
@@ -43,6 +45,18 @@ function vonDiesemHelden(ctx, quelle, typ) {
   const besitzer = quelle?.heroOwner ?? quelle?.owner ?? quelle?.controller ?? -1;
   if (besitzer !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return false;
   return (quelle?.heroIdx ?? -1) === ctx.cardHeroIdx;
+}
+
+/**
+ * Frist einer getroffenen Creature: Ende des zweiten Zuges ihres Kontrolleurs (der laufende eigene Zug zaehlt mit). `expiresAtTurn` ist der Zug danach,
+ * faellig zu dessen Beginn (`_zug-fristen.js`, Standardart „ENDE": uebersprungene Zuege des Kontrolleurs verschieben sie).
+ */
+function fristCreature(engine, inst, pi) {
+  const gs = engine.gs;
+  if (gs.skillTest) return { expiresAtTurn: gs.turn + DAUER, expiresForPlayer: pi };   // Skill Test zaehlt Runden, nicht Spielerzuege
+  const ktrl = inst.controller ?? inst.owner;
+  const letzter = gs.turn + (gs.activePlayer === ktrl ? 2 * (DAUER - 1) : 2 * DAUER - 1);
+  return { expiresAtTurn: letzter + 1, expiresForPlayer: engine.opponentOf(ktrl) };
 }
 
 module.exports = {
@@ -113,13 +127,13 @@ module.exports = {
         // ★ Kreaturen: `applyCreatureStatus(…, 'negated', { duration })` legt
         // `negatedDuration` an, aber der Zugende-Abbau zaehlt nur Frost und
         // Betaeubung herunter — die Negation lief nie ab (H03-heroes-15).
-        // Deshalb der Weg mit Ablaufzug (Locke): „for 2 turns" = bis zum
-        // Beginn des eigenen uebernaechsten Zuges, wie beim Helden oben.
+        // Deshalb der Weg mit Ablaufzug: „for 2 turns" = bis zum Ende des
+        // zweiten Zuges ihres Kontrolleurs, wie beim Helden oben.
         // Die Status-Sperren (Immunitaeten, Light Ball …) prueft vorab
         // `canApplyCreatureStatus`; `cleansable`: „counts as a status effect".
         if (!engine.canApplyCreatureStatus(inst, 'negated', { name: CARD_NAME, owner: pi })) continue;
         await engine.actionNegateCreature(inst, CARD_NAME, {
-          expiresAtTurn: gs.turn + DAUER, expiresForPlayer: pi,
+          ...fristCreature(engine, inst, pi),
           buffKey: 'null_negated', removeAnim: 'status_remove', cleansable: true,
         });
         engine.log('null_silence', {

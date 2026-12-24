@@ -60,6 +60,9 @@ module.exports = {
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
 
+  /** Der Träger wurde nach dem Anlegen zu Layn (???, the Shapeshifter): jetzt ist der Aufstieg möglich. */
+  traegerVerwandelt(hero) { if (hero?.name === BASE_LAYN) enableAscension(hero); },
+
   hooks: {
     // ── Equip: grant ATK + enable ascension if on Layn ──────────────────
 

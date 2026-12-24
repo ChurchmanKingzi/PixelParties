@@ -101,8 +101,8 @@ function freieZonen(engine, pi, name = null) {
  * Die Sperren treffen nur den jeweiligen Weg, nicht die ganze Karte.
  *  • Weg „Kreaturen auf die Hand", Quelle ABLAGE: gesperrt unter der Stab-Sperre (Staff of the Teleporter: „cannot move any cards out of your discard pile"), Knight of Kings [B],
  *    Hand-Sperre („cannot draw or add cards") und der starken Such-Sperre (Siege) — `_isSearchBlocked(…, 'discard')`; die schwache Such-Sperre (Cats) lässt die Ablage offen.
- *  • Quelle GELÖSCHT: derselbe Weg „auf die Hand", aber nicht die Ablage — die Stab-Sperre trifft sie nicht; Hand-/starke Such-Sperre sperren sie wie bisher (früher war die ganze
- *    Karte darunter gesperrt).
+ *  • Quelle GELÖSCHT: derselbe Weg „auf die Hand", aber nicht die Ablage — die Stab-Sperre trifft sie nicht, und auch Siege nicht (Spielgestalter 23.12.2026: Karten aus dem
+ *    Gelöscht-Stapel sind frei). Nur die Hand-Sperre („cannot draw or add cards") sperrt sie.
  *  • Weg „Take back": von all diesen Sperren unberührt.
  */
 function ausAblageOffen(engine, pi) {
@@ -114,8 +114,7 @@ function ausAblageOffen(engine, pi) {
 
 function ausGeloeschtOffen(engine, pi) {
   const ps = engine.gs.players[pi];
-  return kreaturenIn(engine, ps?.deletedPile).length > 0
-    && !engine._isSearchBlocked(pi, {}, 'discard');
+  return !!ps && kreaturenIn(engine, ps.deletedPile).length > 0 && !ps.handLocked;
 }
 
 function kannBergen(engine, pi) {
@@ -170,7 +169,7 @@ async function bergen(engine, pi, ctx) {
       .map(name => ({ name, source: stapel, count: zaehler[name] }));
 
     const wahl = await engine.promptGeneric(pi, {
-      type: 'cardGallery', searchToHand: true, searchPile: 'discard',   // v1121
+      type: 'cardGallery', searchToHand: true, searchPile: stapel,   // v1121; der Gelöscht-Stapel ist von Siege nicht betroffen
       title: CARD_NAME,
       description: genommen.length + ersetzt === 0
         ? `Choose a Creature to add to your hand (up to ${MAX_PICKS}).`
