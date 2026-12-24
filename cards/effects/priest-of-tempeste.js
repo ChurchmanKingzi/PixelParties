@@ -100,7 +100,7 @@ module.exports = {
       if (!inst || inst.zone !== 'support' || inst.faceDown || !ctx.entries) return;
       if (genutzt(gs, inst) || !kannBezahlen(engine, pi, KOSTEN)) return;
       // Welle 11 (Al, Q62: „Ja sollte zählen, bei allen."): Gift-/Brand-Ticks zählen wie bei Helden als „would take damage" (kein isStatusDamage-Filter).
-      const treffer = ctx.entries.filter(e => e && !e.cancelled && e.inst
+      const treffer = ctx.entries.filter(e => e && !e.cancelled && !e._immuneCreature && e.inst   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         && e.amount > 0 && e.inst.name !== CARD_NAME
         && (e.inst.controller ?? e.inst.owner) === pi);
       if (treffer.length === 0) return;

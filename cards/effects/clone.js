@@ -212,7 +212,7 @@ module.exports = {
         // Silence, Anti-Magic-Reaktionen, Hand-Reaktionen auf Attacks (Pfeile) usw. kommen zum Zug; Master's Plan/Lunar Eclipse nicht (Herkunft nicht Hand). Wirker ist die KREATUR (`trotzStatus`: kein
         // Helden-Wirker, wie Demon's Gate). Nichts wird erneut bezahlt; das Limit „1 pro Zug" ist ab dem Ja verbraucht. Wird die Kopie in der Kette negiert, löst ihr Rumpf nie auf.
         const _pfeileVorher = (hero._armedArrows || []).length;
-        const _pk = await engine.performKettenfenster({ cardName: name, pi, heroIdx: inst.heroIdx, heroOwner: feld, ausHand: false, trotzStatus: true });
+        const _pk = await engine.performKettenfenster({ cardName: name, pi, heroIdx: inst.heroIdx, heroOwner: feld, ausHand: false, trotzStatus: true, kreaturWirkt: true });
         if (!_pk.negated) await engine.runHooks('onPlay', {
           _onlyCard: synth, playedCard: synth, cardName: name, zone: 'hand', heroIdx: inst.heroIdx, _skipReactionCheck: true,
         });

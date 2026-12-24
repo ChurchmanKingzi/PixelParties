@@ -78,6 +78,7 @@ async function versetze(engine, pi, inst, hs, heroIdx, si) {
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
   engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
   engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
+  engine.mehrzonenRaeumen(inst);      // Land Sharks, Populated Island Turtle: ihre übrigen Zonen gehen mit
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: aSeite, sourceHeroIdx: sH, sourceZoneSlot: sS,
     targetOwner: hs, targetHeroIdx: heroIdx, targetZoneSlot: si,

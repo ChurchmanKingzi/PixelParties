@@ -73,6 +73,7 @@ function ownSupportCreatures(engine, pi) {
     // W18b (Al 19.10., kehrt W16g um): auch gestohlene/seitenfremde Kreaturen (Kontrolle bei `pi`, Platz auf der Gegenseite) werden
     // angeboten; `moveCreature`/`swapCreatures` arbeiten über die Brettseite (`physicalSide`).
     if (inst.counters?.treatAsEquip) continue; // Equip Artifact, not a Creature
+    if (inst.counters?.untargetable_all) continue;   // Thicket: „cannot be chosen by cards and effects" (eigene Oberfläche, läuft nicht durch `promptEffectTarget`)
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     out.push(inst);
@@ -195,6 +196,7 @@ async function moveCreature(engine, pi, inst, destOwner, destHeroIdx, destSlot) 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
   engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
   engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
+  engine.mehrzonenRaeumen(inst);      // Land Sharks, Populated Island Turtle: ihre übrigen Zonen gehen mit
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: aSeite, sourceHeroIdx: sH, sourceZoneSlot: sS,
     targetOwner: destOwner, targetHeroIdx: destHeroIdx, targetZoneSlot: destSlot,
@@ -238,6 +240,7 @@ async function swapCreatures(engine, pi, a, b) {
   engine._broadcastEvent('creature_zone_move', { owner: bSeite, heroIdx: bH, zoneSlot: bS });
   engine.zoneEntnehmen(aPs, aH, aS, a.name, { index: aIdx });
   engine.zoneEntnehmen(bPs, bH, bS, b.name, { index: bIdx });
+  engine.mehrzonenRaeumen(a); engine.mehrzonenRaeumen(b);   // Land Sharks, Populated Island Turtle: ihre übrigen Zonen gehen mit
   // Simultaneous: A → B's slot, B → A's slot (both overlays animate
   // concurrently — onCardTransfer keys each by a unique id).
   engine._broadcastEvent('play_card_transfer', {

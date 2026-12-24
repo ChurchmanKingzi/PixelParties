@@ -103,6 +103,7 @@ module.exports = {
       const oppIdx = engine.opponentOf(pi);
       const opponentEntries = entries.filter(e =>
         !e.cancelled &&
+        !e._immuneCreature &&   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         (e.inst.controller ?? e.inst.owner) === pi &&
         e.sourceOwner === oppIdx &&
         e.originalLevel === 0

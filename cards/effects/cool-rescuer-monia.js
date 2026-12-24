@@ -187,7 +187,7 @@ const schadensFenster = (ctx) => regie.waehrendFrage(ctx._engine, async () => { 
   if (!ps || !kostenZahlbar(engine, pi)) return;
 
   // Find all entries that affect creatures (not cancelled, not status damage)
-  const promptable = entries.filter(e => !e.cancelled && !e.isStatusDamage);
+  const promptable = entries.filter(e => !e.cancelled && !e.isStatusDamage && !e._immuneCreature);   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
   if (promptable.length === 0) return;
 
   // Build prompt options (no "Cancel" — the panel has its own cancel button). W77a: EINE Option — beide Seiten auf einmal.

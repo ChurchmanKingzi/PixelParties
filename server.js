@@ -10516,6 +10516,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // gewirkter Spell hat keinen Helden-Wirker.
       casterOwner: heroOwner,
       casterCheck: !viaCreatureInstId && !heroless,
+      kreaturWirkt: !!viaCreatureInstId,
     });
     } finally {
       if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;

@@ -12117,6 +12117,7 @@ class GameEngine {
         type, schadenTyp: type, killerOwner: source?.owner ?? -1, logQuelle: source?.name || 'damage',
         // Elixir of Cold: der gerettete Held (Guardian Angel, Elixir of Immortality) ist getroffen worden — Frozen, wie bei Icebolt
         nachRettung: _zusatzZiel === target ? () => this._applyColdStrikeFreezeIfApplicable(source, target, type, realDealt) : null,
+        nachNiederlage: realDealt > 0 ? () => this._checkAfterDamageHandReactions(target, source, realDealt, type, { defeated: true, nachNiederlage: true, fullAmount: actualAmount, hpBefore, vollOut: opts?.vollOut }) : null,
       });
     }
 
@@ -12498,12 +12499,15 @@ class GameEngine {
       killerOwner: opts.killerOwner ?? source?.owner ?? -1,
       ...(opts.type !== undefined ? { type: opts.type } : {}),
     };
+    const _stand = this.koStand(target);
     await this.runHooks(HOOKS.ON_HERO_KO, {
       hero: target, source, ...(opts.type !== undefined ? { type: opts.type } : {}),
       ...(opts.schadenTyp !== undefined ? { schaden: { quelle: this._klonSicht(source), typ: opts.schadenTyp } } : {}),   // tödlicher Schaden: `heldKoDurchSchaden` (_hooks.js)
       _bypassDeadHeroFilter: true,
     });
     delete this.gs._heroKOContext;
+    // „when a target is defeated“ (Kartenvertrag `erstNachNiederlage`, Corpse Explosion): erst hier steht fest, dass keine Ersetzung (Guardian Angel) die Niederlage verhindert hat.
+    if (typeof opts.nachNiederlage === 'function' && this.koStand(target) !== _stand) await opts.nachNiederlage();
 
     // Generic "extra life" mark consumer (Trial of Coolness, etc.).
     // Runs AFTER onHeroKO so cards like Guardian Angel still get
@@ -17417,6 +17421,11 @@ class GameEngine {
     // Der Schadenstod kommt hier nie vorbei (siehe Kommentar am
     // Cosmic-Depths-Fenster darueber), womit Als „NUR direkte
     // Destruction" ohne Sonderregel erfuellt ist.
+    // Balloons: auch „destroy/defeat it" einer gegnerischen Surprise/Ability ohne Zielwahl (Cybug RHINOCEROS, Rolling Boulder, Man-Eater Birds) ist ein Betroffen-Werden.
+    if (!_u && !opts.isSacrifice && targetCard.zone === ZONES.SUPPORT && this._istKreaturenInstanz(targetCard) && await this.kreaturSAFenster(targetCard)) {
+      this.log('destroy_blocked', { card: targetCard.name, reason: 'effect-immunity' });
+      return;
+    }
     if (!_u) {
       const _opferSeite = targetCard.controller ?? targetCard.owner;
       const negiert = await this._checkDestroyReactions(_opferSeite, targetCard.name, source, {
@@ -20839,6 +20848,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   _merkeNegierteBeschwoerung(cardName) {
     this._negierteBeschwoerungen = (this._negierteBeschwoerungen || 0) + 1;   // Zähler: Aufrufer unterscheiden „negiert" (Karte ist weg) von „abgebrochen"
     this._merkeNegation([]);
+    this._merkeNegiertWeg(cardName);
+  }
+
+  _merkeNegiertWeg(cardName) {
     const marke = { name: cardName };
     this._negiertWeg = marke;
     setImmediate(() => { if (this._negiertWeg === marke) this._negiertWeg = null; });
@@ -22676,6 +22689,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (inst.counters?._keinEquip) {
       this.log('move_blocked', { card: inst.name, reason: 'attached_fairy' });
       return { success: false, feeBlocked: true };
+    }
+    // „This attached card cannot be removed from a Hero's Support Zone in any way“ (Divine Gift of Coolness): auch Umhängen ist Entfernen.
+    if (inst.counters?.immovable) {
+      this.log('move_blocked', { card: inst.name, reason: 'immovable' });
+      return { success: false, immovable: true };
     }
     const fromPlayerIdx = inst.controller ?? inst.owner;
     // 12.10. (Inheritance Ceremony): wessen Support-Feld haelt die Karte PHYSISCH? Normalfall: `owner` (= Seite des Wirts). Ausnahme Crimson Web: `owner` ist der Wirker
@@ -28492,6 +28510,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     else if (this.kreaturSpellImmun(inst, opts.source, opts)) grund = 'spell_immunity';
     else if (this._versetzenOmniImmun(inst, opts)) grund = 'unaffected';
     else if (andereSpalte && this.gigantisaurJeHeldBelegt(inst, ziel, zielHeld, opts.tauschMit)) grund = 'gigantisaur_per_hero';   // „A Hero can only have 1 Gigantisaur Creature in its Support Zones"
+    else if (andereSpalte && this.mehrzonenPlatzFehlt(inst, ziel, ziel, zielHeld, opts.tauschMit)) grund = 'multizone_no_room';   // Land Sharks, Populated Island Turtle: „occupies 3 Support Zones"
     if (grund && !opts.still) this.log('move_blocked', { card: inst.name, reason: grund, by: (typeof opts.source === 'string' ? opts.source : opts.source?.name) || null });
     return grund;
   }
@@ -32124,10 +32143,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Der Aufrufer löst NICHT auf, wenn `negated` (Zauberrumpf überspringen, Karte in die Ablage — bzw. in den Löschstapel bei `negatedToDeleted`: Ghostly Warning, Lunar Eclipse; keine Wisdom-Kosten).
    * Der Wirker ist ein HELD (`casterCheck`, wie beim normalen Spielen: Ghostly Warning/Celia/Shamanic Curse lesen ihn): wird er WÄHREND der Kette handlungsunfähig, fizzelt der Guss wie beim normalen Spielen.
    * Ausnahme `trotzStatus` („in spite of any negative status effects": verzögerter Guss von Ghostly Warning/Atta): keine Wirkerprüfung.
-   * @param {object} o  { cardName, pi (Spieler), heroIdx, heroOwner (Brettseite des Wirkers, Standard pi), ausHand (Herkunft Hand/Vorrat: kein `fromBoard`; auch „as if you played it from your hand": Friedhelm, Tushu), trotzStatus, aktionBezahlt }
+   * `kreaturWirkt`: eine Creature benutzt den Spell (immer mit `trotzStatus`), `heroIdx` ist nur ihr Wirt.
+   * @param {object} o  { cardName, pi (Spieler), heroIdx, heroOwner (Brettseite des Wirkers, Standard pi), ausHand (Herkunft Hand/Vorrat: kein `fromBoard`; auch „as if you played it from your hand": Friedhelm, Tushu), trotzStatus, kreaturWirkt, aktionBezahlt }
    * @returns {Promise<{ negated: boolean, negatedToDeleted: boolean, fizzled: boolean, kette: object|null }>}
    */
-  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, aktionBezahlt }) {
+  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, kreaturWirkt = false, aktionBezahlt }) {
     const keine = { negated: false, negatedToDeleted: false, fizzled: false, kette: null };
     if (this._inReactionCheck || this._inMctsSim) return keine;
     const cd = this._getCardDB()[cardName];
@@ -32139,7 +32159,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this.runHooks(HOOKS.ON_CHAIN_RESOLVE, {});
     const kette = await this.executeCardWithChain({
       cardName, owner: pi, cardType: cd.cardType, goldCost: 0, heroIdx,
-      casterOwner: Number.isInteger(heroOwner) ? heroOwner : pi, casterCheck: !trotzStatus,
+      casterOwner: Number.isInteger(heroOwner) ? heroOwner : pi, casterCheck: !trotzStatus, kreaturWirkt,
       fromBoard: !ausHand, resolve: null, aktionBezahlt,
     });
     // Ein Wirker, der während der Kette handlungsunfähig wurde (`fizzled`), wirkt wie beim normalen Spielen NICHT: der Aufrufer behandelt es wie eine Negation (Rumpf läuft nie, die Karte ist gespielt).
@@ -38331,7 +38351,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       if (kette?.negated) {
         await this._negatedPlacementRoute(cardName, playerIdx, source, opts, kette);
-        // Die Karte liegt jetzt schon an ihrem Ziel (Off Duty: Deck). Wer sie selbst entnommen hat, darf sie bei `null` NICHT noch einmal zurücklegen.
+        // Die Karte liegt jetzt schon an ihrem Ziel (Off Duty: Deck). Wer sie selbst entnommen hat, darf sie bei `null` NICHT noch einmal zurücklegen (`returnToPile` schluckt es einmal).
+        this._merkeNegiertWeg(cardName);
         if (typeof opts.beiNegation === 'function') opts.beiNegation();
         return null;
       }
@@ -49731,6 +49752,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // CPUs are deliberately never offered the opponent trigger — except cards that opt in (`cpuOpponentPass`) and veto themselves via `afterDamageCondition`.
         if (isOpponentPass && this.isCpuPlayer(reactorIdx) && !script.cpuOpponentPass) continue;
         if (_defeated && !script.firesOnLethalDamage) continue;
+        if (!!script.erstNachNiederlage !== !!opts.nachNiederlage) continue;   // zwei Durchgänge: „takes damage“ sofort, „is defeated“ erst nach den Todes-Ersetzungen
 
         const cardData = allCards[cardName];
         const cost = this._rxArtefaktPreis(ps, cardName, cardData?.cost || 0);
@@ -53115,7 +53137,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Card-specific condition (HOPT gate etc.)
       if (script.ascensionReactionCondition &&
-          !script.ascensionReactionCondition(this.gs, pi, this)) continue;
+          !script.ascensionReactionCondition(this.gs, pi, this, { seite: heroOwner, heroIdx: ascendedHeroIdx })) continue;
 
       // Spell/Attack reactions need a casting hero that meets school + level.
       // Artifacts don't require a caster. `spellInHand: true` so the
@@ -55040,6 +55062,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // geprueft wird (`_kettenWirkerFizzelt`).
       casterOwner: Number.isInteger(cardInfo.casterOwner) ? cardInfo.casterOwner : owner,
       casterCheck: cardInfo.casterCheck !== false,
+      ...(cardInfo.kreaturWirkt ? { kreaturWirkt: true } : {}),   // eine CREATURE benutzt den Spell (Demon's Gate, Wolflesia …), `heroIdx` nennt nur ihren Wirt — „an opponent's Hero uses a Spell" (Shamanic Curse) gilt nicht
       cardType: cardType || 'Unknown',
       // `fromBoard` distinguishes from-hand plays (default, undefined/false)
       // from board activations (hero effect, board-ability activate/free-
@@ -58718,7 +58741,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `zielSeite ?? neuerKtrl` hat genug. Wahlfenster und Zonenlisten der Übernahme-Karten blenden solche Ziele/Zonen aus (wie `controlIsLocked`), `actionTransferCreature` prallt sonst
    * ab. NICHT für zeitweilige Übernahmen (`actionStealCreature`): dort bleibt die Kreatur mit allen Zonen, wo sie ist.
    */
-  mehrzonenPlatzFehlt(inst, neuerKtrl, zielSeite = null, zielHeroIdx = null) {
+  mehrzonenPlatzFehlt(inst, neuerKtrl, zielSeite = null, zielHeroIdx = null, tauschMit = null) {
     const bedarf = this.mehrzonenBedarf(inst);
     if (!bedarf) return false;
     const seite = zielSeite ?? neuerKtrl;
@@ -58726,9 +58749,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return false;
     const mz = require('./_multizone-shared');
     // Umzug innerhalb desselben Helden (Paraseed Greenhouse …): die eigenen Zonen der Kreatur (Anker + Platzhalter) zählen als frei.
-    const hat = (hi) => mz.freieZonen(this, seite, hi, inst.name, (this.physicalSide(inst) === seite && inst.heroIdx === hi) ? inst.id : null).length >= bedarf;
+    // `tauschMit` (Guard Change): der Tauschpartner räumt seine Zone(n) am Ziel im selben Zug.
+    const vomPartner = (hi) => (tauschMit && this.physicalSide(tauschMit) === seite && tauschMit.heroIdx === hi) ? Math.max(1, this.mehrzonenBedarf(tauschMit)) : 0;
+    const hat = (hi) => mz.freieZonen(this, seite, hi, inst.name, (this.physicalSide(inst) === seite && inst.heroIdx === hi) ? inst.id : null).length + vomPartner(hi) >= bedarf;
     if (zielHeroIdx != null && zielHeroIdx >= 0) return !hat(zielHeroIdx);
     return !(ps.heroes || []).some((_, hi) => hat(hi));
+  }
+
+  /** Mehrzonen-Kreatur von Hand umsetzen: direkt nach `zoneEntnehmen` + `_surfaceNestedUnder` rufen, solange `inst` noch den alten Platz nennt — ihre übrigen Zonen dort werden frei (die neuen belegt `onCardEnterZone`). */
+  mehrzonenRaeumen(inst) {
+    require('./_multizone-shared').raeumeZonen(this, inst, { seite: this.physicalSide(inst), heroIdx: inst.heroIdx, slot: inst.zoneSlot });
   }
 
   /**
@@ -68271,8 +68301,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       // takes is negated", The Egg of God). Negiert, nicht immun: Schaden,
       // der nicht negiert werden kann (`canBeNegated: false`), kommt durch;
       // ist der Effekt der Kreatur selbst negiert/stumm, auch. Zeigt „0".
-      if (inst && e.canBeNegated !== false && loadCardEffect(inst.name)?.negatesOwnDamage
-          && this.isCardEffectActive(inst)) {
+      // Als Funktion `(engine, inst) => bool`, wenn der Schutz eine Bedingung hat (Wowkyrie: 3 Karten im Coolness Stack).
+      const _eigen = inst && e.canBeNegated !== false && loadCardEffect(inst.name)?.negatesOwnDamage;
+      if (_eigen && this.isCardEffectActive(inst) && (typeof _eigen !== 'function' || _eigen(this, inst))) {
         e._immuneCreature = true; e._nurNegiert = true;
         this.log('damage_blocked', { target: inst.name, reason: 'self_negated' });
         continue;
@@ -69898,7 +69929,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   besiegtSeit(ziel, stand) {
     if (!ziel) return true;
     if (this.koStand(ziel) !== stand) return true;
-    return ziel.zone === undefined ? !(ziel.hp > 0) : ziel.zone !== 'support';
+    if (ziel.zone === undefined) return !(ziel.hp > 0);
+    return ziel.zone === ZONES.DISCARD || ziel.zone === ZONES.DELETED;   // auf die Hand oder ins Deck gerettet (Chasing the Legend) ist nicht besiegt
   }
 
   /**

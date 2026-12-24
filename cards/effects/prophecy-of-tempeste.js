@@ -402,7 +402,7 @@ module.exports = {
       // First eligible entry whose target belongs to the controller.
       let candidate = null;
       for (const e of entries) {
-        if (e.cancelled) continue;
+        if (e.cancelled || e._immuneCreature) continue;   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         if (!e.inst) continue;
         // Controller-aware "Creatures you control" — the OR form
         // wrongly included cross-side-placed Creatures still owned by

@@ -86,6 +86,8 @@ module.exports = {
     const _fundPruef = findeParaseed(engine, ownerIdx);
     if (!_fundPruef) return false;
     if (freeSlotOnHero(engine, seite, heroIdx, _fundPruef.name, ownerIdx) < 0) return false;   // W63a: frei oder (Alice-Teilung) die Zone einer gleichnamigen Paraseed
+    // Beschwörungssperren (Grinning Cat, Greatmaw Remora …) gelten auch für „place": dieselbe Frage, die `actionPlaceCreature` stellt.
+    if (!engine.platzierbar(_fundPruef.name, ownerIdx, { seite, heroIdx, quelle: _fundPruef.from })) return false;
     return true;
   },
 
@@ -111,15 +113,18 @@ module.exports = {
       await engine._delay(520);
     }
 
+    let negiert = false;
     const gelegt = await engine.actionPlaceCreature(fund.name, ownerIdx, heroIdx, slot, {
       source: fund.from === 'hand' ? 'hand' : 'deck',
       sourceName: CARD_NAME,
       animationType: 'poison_splash',
       ...(seite !== ownerIdx ? { heldSeite: seite } : {}),
       ...(fund.from === 'deck' ? { hookExtras: engine.deckHookExtras() } : {}),   // v1393
+      beiNegation: () => { negiert = true; },   // Off Duty: die Karte liegt dann schon an ihrem Ziel
     });
-    if (!gelegt && fund.from === 'deck') engine.returnToPile(ps, 'deck', fund.name);   // abgelehnt (Beschwörungssperre …): Karte zurück
+    if (!gelegt && !negiert && fund.from === 'deck') engine.returnToPile(ps, 'deck', fund.name);   // abgelehnt (Beschwörungssperre …): Karte zurück
     if (fund.from === 'deck') engine.shuffleDeck(ownerIdx, 'main');
+    if (!gelegt) { engine.sync(); return null; }   // „and if you do": ohne gelegte Paraseed geht der Treffer durch
 
     // Das Gift der frisch gelegten Paraseed (der Eintritts-Hook legt
     // es bereits auf; der Abgleich ist die Sicherung fuer den Fall,

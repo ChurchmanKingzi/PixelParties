@@ -142,9 +142,7 @@ module.exports = {
       // The damage batch routes lethal damage through actionDestroyCard,
       // which untracks the instance. If it's gone (or HP <= 0), the
       // kill counts and we offer another fire. Otherwise stop.
-      const stillAlive = engine.cardInstances.some(c => c.id === inst.id)
-        && hpOf(engine, inst) > 0 && !engine.besiegtSeit(inst, koStand);
-      if (stillAlive) break;
+      if (hpOf(engine, inst) > 0 && !engine.besiegtSeit(inst, koStand)) break;   // auch auf die Hand gerettet (Chasing the Legend) ist nicht besiegt
 
       // W24d (N4-10): Gefroren/Betaeubt/Negiert (oder von der Wirkung vom Brett genommen) unterbricht die Kette
       // („use this effect again" ist ein Gebrauch des Effekts; Ruling Welle 7).

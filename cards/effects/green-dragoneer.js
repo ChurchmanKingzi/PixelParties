@@ -168,7 +168,8 @@ module.exports = {
     const pi = ctx.cardOwner;
     const inst = ctx.card;
 
-    // ── Ziel zuerst (siehe Kopfkommentar) ──
+    // ── Ziel zuerst (siehe Kopfkommentar), die Kosten gleich danach: VOR den Reaktionen auf die Zielwahl — eine Negation lässt sie bezahlt ──
+    let paid = false;
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
@@ -179,12 +180,10 @@ module.exports = {
       confirmLabel: `🔥 Fireball! (${DAMAGE})`,
       confirmClass: 'btn-danger',
       cancellable: true,
+      noSpellCancel: true,
+      onTargetChosen: async () => paid || (paid = !!(await engine.resolveSacrificeCost(ctx, makeSacrificeSpec(engine)))),
     });
-    if (!target) return false;
-
-    // ── Kosten ──
-    const paid = await engine.resolveSacrificeCost(ctx, makeSacrificeSpec(engine));
-    if (!paid) return false;
+    if (!target) return paid;
 
     const tgtZoneSlot = target.type === 'hero' ? -1 : target.slotIdx;
     engine._broadcastEvent('play_zone_animation', {

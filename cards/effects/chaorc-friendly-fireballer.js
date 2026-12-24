@@ -124,7 +124,7 @@ module.exports = {
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Fireball öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, The Master's
       // Plan [aus der Hand], …) — NACH der bezahlten Wahl (Opfer), vor seiner Wirkung. Wirker ist die KREATUR (`trotzStatus`). Negiert: der Fireball wirkt nicht (die Rückgabe `false` beendet die Zielwahl
       // ohne Ziele), das Opfer bleibt bezahlt und der Fireball wird wie sonst gelöscht („if you do, delete that Fireball").
-      const _pk = await engine.performKettenfenster({ cardName: FIREBALL, pi, heroIdx, heroOwner: pi, ausHand: true, trotzStatus: true });
+      const _pk = await engine.performKettenfenster({ cardName: FIREBALL, pi, heroIdx, heroOwner: pi, ausHand: true, trotzStatus: true, kreaturWirkt: true });
       if (_pk.negated) { kettenNegiert = true; return false; }
       // A Fireball could in theory have left the hand during the
       // sacrifice's reaction window — dann ist das Opfer bezahlt, der Fireball aber nicht mehr zu wirken.

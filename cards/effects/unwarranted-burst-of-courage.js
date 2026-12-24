@@ -35,6 +35,7 @@ function eigeneKreaturen(engine, pi) {
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.zone !== 'support' || inst.faceDown) continue;
+    if (inst.counters?.untargetable_all) continue;   // Thicket: „cannot be chosen by cards and effects"
     if (engine.kreaturImAbgang?.(inst)) continue;   // schon geopfert/besiegt, nur noch nicht abgewickelt
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature') || !hasNumericCreatureLevel(cd)) continue;

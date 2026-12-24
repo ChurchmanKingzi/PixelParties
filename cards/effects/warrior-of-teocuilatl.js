@@ -179,7 +179,7 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       if (ctx.card?.zone !== 'support') return;
-      const entries = (ctx.entries || []).filter(e => !e.cancelled && e.inst
+      const entries = (ctx.entries || []).filter(e => !e.cancelled && e.inst && !e._immuneCreature   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         && e.canBeNegated !== false && !e.cannotBeNegated);   // „cannot be reduced or negated" (Rockfall, Acid Vial …)
       if (entries.length === 0) return;
 

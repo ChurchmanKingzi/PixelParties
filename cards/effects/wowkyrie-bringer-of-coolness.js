@@ -38,31 +38,9 @@ module.exports = {
     return true;
   },
 
-  hooks: {
-    /**
-     * Stack-size-gated damage immunity. While owner's Stack has 3+
-     * cards, all damage Wowkyrie would take is negated.
-     */
-    beforeDamage: async (ctx) => {
-      if (ctx.cardZone !== 'support') return;
-      // beforeCreatureDamageBatch fires for creature damage; beforeDamage
-      // fires for hero damage. Wowkyrie is a creature — guard accordingly.
-      // The actual creature-batch path uses beforeCreatureDamageBatch.
-    },
-    beforeCreatureDamageBatch: async (ctx) => {
-      if (ctx.cardZone !== 'support') return;
-      const engine = ctx._engine;
-      if (engine.getCoolnessStackSize(ctx.cardOwner) < STACK_THRESHOLD) return;
-      const entries = ctx.entries || [];
-      for (const e of entries) {
-        // Spielgestalter-Entscheidung 16.11.2026 (Ida): Idas Zauberschaden ignoriert jeden Schutz, der Schaden verhindert/negiert (nur „unaffected by ALL cards and effects" bleibt) — `e.ignoreUnaffected`.
-        if (e.ignoreUnaffected === true) continue;
-        if (e.canBeNegated === false || e.cannotBeNegated) continue;   // „cannot be reduced or negated" (Glasowt, Rockfall, Surefire Shot …)
-        if (e.inst?.id === ctx.card.id) {
-          e.amount = 0;
-          e.negated = true;
-        }
-      }
-    },
-  },
+  /**
+   * Stack-size-gated damage immunity: while the controller's Stack has 3+ cards, all damage Wowkyrie would take is negated.
+   * Marke der Engine VOR der Hook-Runde (`_markCreatureDamageImmunity`): Diamond & Co. sehen, dass ihr kein Schaden droht. „Cannot be negated" und Ida kommen durch.
+   */
+  negatesOwnDamage: (engine, inst) => engine.getCoolnessStackSize(engine.kontrolleurVon(inst)) >= STACK_THRESHOLD,
 };

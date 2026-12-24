@@ -43,10 +43,11 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       markSummonedPerTurnLimit(ctx, CARD_NAME);
-      await ctx._engine.actionStealGold(ctx.cardOwner, STEAL_AMOUNT, {
+      const r = await ctx._engine.actionStealGold(ctx.cardOwner, STEAL_AMOUNT, {
         sourceName: CARD_NAME,
         verlustBleibtBeiSperre: true,   // Spielgestalter-Entscheidung 16.11.2026: unter Gold-Gewinn-Sperre verliert der Gegner, der Dieb bekommt nichts
       });
+      if (r?.fizzled) await ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // nichts zu holen (0 Gold, Erstzug-Schutz): wirkt nicht → Sandy Blob stumm
     },
   },
 };

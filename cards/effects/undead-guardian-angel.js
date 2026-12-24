@@ -49,6 +49,7 @@ module.exports = {
       const inst = ctx.card;
       const hero = ctx.hero;
       if (!inst || !hero || inst.zone !== 'support' || inst.faceDown) return;
+      if (ctx._ohneErsatz) return;   // Midnight Assault: die Niederlage lässt sich nicht verhindern
       const c = inst.counters || {};
       if (!c._summonedByNecromancy || c._ugaVerbraucht) return;         // nur die von Necromancy beschworene Instanz, nur einmal
       if (engine.isCardPassiveDormant?.(inst)) return;                  // gefroren/betäubt/negiert (nicht durch Necromancy): ruht

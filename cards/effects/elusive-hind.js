@@ -118,7 +118,7 @@ module.exports = {
       const inst = ctx.card;
       if (inst?.zone !== 'support') return;
       const ctrl = inst.controller ?? inst.owner;
-      const mein = (ctx.entries || []).filter(e => !e.cancelled && e.inst && e.inst.id === inst.id);
+      const mein = (ctx.entries || []).filter(e => !e.cancelled && !e._immuneCreature && e.inst && e.inst.id === inst.id);
       if (mein.length === 0) return;
       if (!(await bezahlen(engine, inst, ctrl, 'the damage'))) return;
       if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, inst.heroIdx, { quelle: mein[0].source, sourceOwner: mein[0].sourceOwner, negiert: 'schaden' })) { engine.sync(); return; }   // „may … to negate": kettbar (Unguarded Gate)

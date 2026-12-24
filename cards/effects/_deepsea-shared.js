@@ -1207,6 +1207,7 @@ function ownSupportCreatures(engine, pi, opts = {}) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     if (opts.heldenZonen) {
+      if (inst.counters?.untargetable_all) continue;   // Thicket: „cannot be chosen by cards and effects" — auch nicht über die eigene Zonenwahl dieser Karten
       const seite = engine.physicalSide(inst);
       if (engine.kontrolleurVonHeld(seite, inst.heroIdx) !== pi || engine.heroZonenGeschuetzt(seite, inst.heroIdx)) continue;
       if (engine.kartenBesitzerVon(inst) !== pi && engine.isBorisBlocked({ stealsOpponentCards: true }, pi)) continue;
