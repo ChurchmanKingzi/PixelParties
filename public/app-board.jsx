@@ -2941,7 +2941,7 @@ function DraggablePanel({ children, className, style, zielwahl }) {
     const start = (e) => {
       if (e.touches.length !== 1) { ende(); return; }
       const tg = e.target;
-      if (tg && tg.closest && tg.closest(ZW_KNOPF_SEL + ', .panel-zielwahl-aktiv')) return;
+      if (tg && tg.closest && tg.closest(ZW_KNOPF_SEL + ', .panel-zielwahl-aktiv, [data-eigenes-ziehen]')) return;
       if (_ppPanelHatScrollbaresKind(el)) return;
       const t = e.touches[0];
       st = { x: t.clientX, y: t.clientY, mode: 'warte', timer: 0 };
@@ -37729,6 +37729,19 @@ function ReactionChainOverlay({ chain, myIdx, fx }) {
     window.addEventListener('resize', neu);
     return () => { if (ro) ro.disconnect(); window.removeEventListener('resize', neu); };
   }, [messen]);
+  // Passt die Kette nicht in den Kasten (Handy ab drei Karten, Desktop bei langen Ketten), bleibt die aktuelle Karte sichtbar: die gerade aufgelöste, sonst die neueste.
+  // Der Kasten läuft von unten nach oben (`column-reverse`), `scrollTop` ist darin 0 (unten) oder negativ.
+  const phone = !!(window.ppIsPhone && window.ppIsPhone());
+  let aktuell = chain.findIndex(l => l.status === 'resolving');
+  if (aktuell < 0) for (let k = chain.length - 1; k >= 0; k--) if (chain[k].status !== 'gone' && chain[k].status !== 'resolved') { aktuell = k; break; }
+  useLayoutEffect(() => {
+    const kasten = ref.current && ref.current.querySelector('.reaction-chain-cards');
+    const karte = kasten && kasten.querySelector(`[data-chain-idx="${aktuell}"]`);
+    if (!karte || kasten.scrollHeight <= kasten.clientHeight + 1) return;
+    const oben = karte.offsetTop - kasten.offsetTop - 10, unten = oben + karte.offsetHeight + 20 - kasten.clientHeight;
+    if (kasten.scrollTop > oben) kasten.scrollTop = oben;
+    else if (kasten.scrollTop < unten) kasten.scrollTop = unten;
+  }, [aktuell, chain.length]);
   return (
     <div className={'reaction-chain-overlay' + (fx ? ' rc53' : '')} ref={ref} style={rechts != null ? { right: rechts } : undefined}>
       <div className="reaction-chain-label orbit-font">Chain</div>
@@ -37743,7 +37756,7 @@ function ReactionChainOverlay({ chain, myIdx, fx }) {
             + (!fx && link.status === 'negated' ? ' chain-negated' : '')
             + (!fx && link.status === 'resolved' ? ' chain-resolved' : '')
           }>
-            <BoardCard cardName={link.cardName} rarity={link.rarity || undefined} style={{ width: 80, height: 112, borderRadius: 0 }} />
+            <BoardCard cardName={link.cardName} rarity={link.rarity || undefined} style={{ width: phone ? 60 : 80, height: phone ? 84 : 112, borderRadius: 0 }} />
             {link.isInitialCard && <div className="chain-badge chain-badge-initial">INITIAL</div>}
             {!fx && link.status === 'negated' && <div className="chain-negate-symbol">🚫</div>}
             {link.status === 'negated' && link.negationStyle === 'thief' && (
@@ -37948,7 +37961,7 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
             onClick={clickable ? handleClick : undefined}
             style={{
               display: 'flex', alignItems: 'center', gap: 10,
-              padding: '8px 10px', borderRadius: 6,
+              padding: '8px 10px', borderRadius: 0,
               border: (markiert ? '2px solid ' : '1px solid ') + (hervor ? 'var(--accent, #ffd066)' : 'var(--border, rgba(255,255,255,.18))'),
               background: hervor ? 'rgba(255,208,102,.10)' : 'rgba(255,255,255,.04)',
               cursor: clickable ? 'pointer' : 'default',
@@ -37967,7 +37980,7 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
               </div>
               {/* Nur `transform` animieren — Projektregel fuer alles Bewegte. */}
               <div style={{
-                height: 5, borderRadius: 3, overflow: 'hidden',
+                height: 5, borderRadius: 0, overflow: 'hidden',
                 background: 'rgba(0,0,0,.45)',
               }}>
                 <div style={{
@@ -37989,21 +38002,21 @@ function SharedZoneInstanceList({ instances, onPick, canActivateFor, onActivate,
                 <BuffColumn buffs={inst.counters?.buffs} statuses={inst.statuses} cardName={inst.name} />
                 {inst.summonedThisTurn && (
                   <span style={{
-                    fontSize: 10, padding: '1px 6px', borderRadius: 8,
+                    fontSize: 10, padding: '1px 6px', borderRadius: 0,
                     background: 'rgba(255,255,255,.10)',
                     border: '1px solid rgba(255,255,255,.28)',
                   }}>summoned this turn</span>
                 )}
                 {activatable && (
                   <span style={{
-                    fontSize: 10, padding: '1px 6px', borderRadius: 8, fontWeight: 700,
+                    fontSize: 10, padding: '1px 6px', borderRadius: 0, fontWeight: 700,
                     background: 'rgba(255,208,102,.22)',
                     border: '1px solid var(--accent, #ffd066)',
                   }}>⚡ Click to use effect</span>
                 )}
                 {markiert && (
                   <span style={{
-                    fontSize: 10, padding: '1px 6px', borderRadius: 8, fontWeight: 700,
+                    fontSize: 10, padding: '1px 6px', borderRadius: 0, fontWeight: 700,
                     background: 'rgba(255,208,102,.22)',
                     border: '1px solid var(--accent, #ffd066)',
                   }}>✓ Target</span>
@@ -38546,16 +38559,19 @@ function CardReorderPrompt({ ep, onRespond }) {
     if (window.playSFX) window.playSFX('ui_click');
     onRespond({ order });
   };
+  // Handy quer: kleinere Karten, sonst liegt der Bestätigen-Knopf unter dem Fensterrand (nur durch Wischen erreichbar).
+  const phone = !!(window.ppIsPhone && window.ppIsPhone());
+  const KW = phone ? 72 : 104, KH = phone ? 101 : 146;
   const ghostEntry = drag ? cards[order[drag.pos]] : null;
   const ghostCard = ghostEntry ? CARDS_BY_NAME[ghostEntry.name] : null;
   return (
     <div className="modal-overlay">
-      <DraggablePanel className="modal animate-in deck-viewer-modal" style={{ maxWidth: 760 }}>
+      <DraggablePanel className="modal animate-in deck-viewer-modal" style={phone ? { maxWidth: 760, maxHeight: 'calc(100 * var(--vh) - 12px)' } : { maxWidth: 760 }}>
         <div className="orbit-font" style={{ fontSize: 13, color: 'var(--accent)', marginBottom: 6 }}>{ep.title || 'Reorder'}</div>
-        <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>
+        <div style={{ fontSize: 12, color: 'var(--text2)', marginBottom: phone ? 4 : 12 }}>
           {ep.description || 'Drag the cards into the order you want. Position 1 is drawn next.'}
         </div>
-        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'flex-start', padding: '6px 4px 10px' }}>
+        <div style={{ display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'flex-start', padding: phone ? '2px 4px' : '6px 4px 10px' }}>
           {order.map((ci, pos) => {
             const entry = cards[ci];
             const card = entry ? CARDS_BY_NAME[entry.name] : null;
@@ -38565,7 +38581,7 @@ function CardReorderPrompt({ ep, onRespond }) {
             const inUnten = markerPos >= 0 && pos > markerPos;
             const gruppenNr = markerPos >= 0 ? (inUnten ? pos - markerPos : pos + 1) : pos + 1;
             return (
-              <div key={ci} ref={el => { slotRefs.current[pos] = el; }}
+              <div key={ci} data-eigenes-ziehen="" ref={el => { slotRefs.current[pos] = el; }}
                 onPointerDown={(e) => start(e, pos)}
                 onMouseDown={(e) => e.stopPropagation()}
                 onTouchStart={(e) => e.stopPropagation()}
@@ -38574,19 +38590,19 @@ function CardReorderPrompt({ ep, onRespond }) {
                 onMouseEnter={() => { if (card) { _boardTooltipLocked = true; setBoardTooltip(card); } }}
                 onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}
                 style={{
-                  width: 104, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6,
+                  width: KW, flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: phone ? 3 : 6,
                   cursor: drag ? 'grabbing' : 'grab', opacity: gezogen ? 0.35 : 1, touchAction: 'none', userSelect: 'none',
-                  transform: ziel ? 'translateY(-6px) scale(1.05)' : 'none', transition: 'transform .12s',
+                  transform: ziel ? 'translateY(-6px)' : 'none', transition: 'transform .12s',
                 }}>
                 {istMarke ? (
                   <>
                     <div style={{ minWidth: 26, minHeight: 22 }} />
                     <div style={{
-                      width: 104, height: 146, borderRadius: 6, pointerEvents: 'none', boxSizing: 'border-box',
+                      width: KW, height: KH, borderRadius: 0, pointerEvents: 'none', boxSizing: 'border-box',
                       border: '2px dashed var(--accent)', display: 'flex', flexDirection: 'column', alignItems: 'center',
-                      justifyContent: 'center', gap: 8, textAlign: 'center', padding: 6, fontSize: 12, fontWeight: 800,
+                      justifyContent: 'center', gap: 8, textAlign: 'center', padding: phone ? 2 : 6, fontSize: phone ? 10 : 12, fontWeight: 800,
                       color: 'var(--accent)', background: 'rgba(127,223,255,.07)',
-                      boxShadow: ziel ? '0 0 0 3px var(--accent), 0 0 16px rgba(127,223,255,.8)' : 'none',
+                      boxShadow: ziel ? '0 0 0 3px var(--accent)' : 'none',
                     }}>
                       <div style={{ fontSize: 22 }}>⇅</div>
                       <div>{ep.splitLabel || 'Cards after this marker go to the BOTTOM'}</div>
@@ -38596,13 +38612,13 @@ function CardReorderPrompt({ ep, onRespond }) {
                 ) : (
                   <>
                     <div style={{
-                      minWidth: 26, textAlign: 'center', padding: '2px 8px', borderRadius: 10, fontSize: 13, fontWeight: 800,
+                      minWidth: 26, textAlign: 'center', padding: '2px 8px', borderRadius: 0, fontSize: 13, fontWeight: 800,
                       background: pos === 0 ? 'var(--accent)' : 'rgba(255,255,255,.12)', color: pos === 0 ? '#08060c' : 'var(--text)',
                       border: '1px solid rgba(255,255,255,.25)',
                     }}>{markerPos >= 0 ? (inUnten ? '⬇ ' : '⬆ ') + gruppenNr : gruppenNr}</div>
                     <div style={{
-                      width: 104, height: 146, borderRadius: 6, overflow: 'hidden', pointerEvents: 'none',
-                      boxShadow: ziel ? '0 0 0 3px var(--accent), 0 0 16px rgba(127,223,255,.8)' : '0 2px 8px rgba(0,0,0,.5)',
+                      width: KW, height: KH, borderRadius: 0, overflow: 'hidden', pointerEvents: 'none',
+                      boxShadow: ziel ? '0 0 0 3px var(--accent)' : '0 0 0 2px #08060c',
                       opacity: inUnten ? 0.8 : 1,
                     }}>
                       {card ? <CardMini card={card} style={{ width: '100%', height: '100%' }} />
@@ -38621,7 +38637,7 @@ function CardReorderPrompt({ ep, onRespond }) {
             );
           })}
         </div>
-        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: phone ? 4 : 8 }}>
           <button className="btn btn-info" style={{ padding: '8px 26px', fontSize: 13 }} onClick={fertig}>
             {ep.confirmLabel || '✔ Confirm'}
           </button>
@@ -38629,9 +38645,9 @@ function CardReorderPrompt({ ep, onRespond }) {
         {drag && ghostCard && ReactDOM.createPortal((
           // Per Portal an den body: die DraggablePanel traegt ein transform, `position: fixed` wuerde sich sonst auf sie beziehen.
           <div style={{
-            position: 'fixed', left: drag.x - 52, top: drag.y - 73, width: 104, height: 146, zIndex: 2147483000,
-            pointerEvents: 'none', borderRadius: 6, overflow: 'hidden', opacity: 0.92,
-            boxShadow: '0 8px 24px rgba(0,0,0,.7)', transform: 'rotate(-3deg)',
+            position: 'fixed', left: drag.x - KW / 2, top: drag.y - KH / 2, width: KW, height: KH, zIndex: 2147483000,
+            pointerEvents: 'none', borderRadius: 0, overflow: 'hidden', opacity: 0.92,
+            boxShadow: '0 0 0 2px #08060c',
           }}>
             <CardMini card={ghostCard} style={{ width: '100%', height: '100%' }} />
           </div>
@@ -46807,7 +46823,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     gameState.potionTargeting ? 'pt' : '', gameState.mulliganPending ? 'mu' : '', showSurrender ? 'su' : '', showEndTurnConfirm ? 'et' : '',
     spellHeroPick ? 'sh' : '', pendingAbilityActivation ? 'pa' : '', summonerPick ? 'sm' : '', abilityAttachPick ? 'aa' : '', pendingBouncePick ? 'bp' : '', crossSidePlayPick ? 'cs' : '',
   ].join('|');
-  useEffect(() => { if (window._isTouchDevice && window._ppTipSchliessen) window._ppTipSchliessen(); }, [dialogSchluessel]);
+  // Auch die Hinweisblase (Zähler, Abzeichen): sie bleibt nach dem Antippen stehen und deckte sonst Knöpfe des neuen Fensters zu.
+  useEffect(() => { if (!window._isTouchDevice) return; if (window._ppTipSchliessen) window._ppTipSchliessen(); hideGameTooltip(); }, [dialogSchluessel]);
 
   const letzterPhasenWunsch = useRef({ ziel: -1, zeit: 0 });
   const phasenWunschDoppelt = (ziel) => {

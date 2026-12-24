@@ -28766,6 +28766,13 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Negierte Potions zählen** für „After you have played your second Potion“ (Nicolas): sie wurden gespielt.
 * **„summon … as an additional Action“** braucht beides: vor dem Angebot `heroActionLocked(engine, pi, heroIdx, seite)` (`_summon-eligibility.js`) und beim Beschwören `alsZusatzaktion: true`. „place“ dagegen ist eine Beschwörung ohne Aktion.
 
+## REGEL: Surprise-Creatures kommen nur verdeckt ins Spiel (Spielgestalter 24.12.2026)
+
+Kreaturen mit Subtyp Surprise „können NUR verdeckt gesetzt und aus ihrer verdeckten Lage heraus beschworen werden". Kein Effekt darf sie aus Hand, Deck oder Ablage beschwören oder platzieren.
+
+* Prüfung `istSurpriseKreatur(cd)` (`_hooks.js`); zentral durchgesetzt in `isCreatureSummonable`, `_summonSperrenOk` und `actionPlaceCreature`. Kandidatenlisten einer Karte filtern über `isCreatureSummonable`, nicht selbst.
+* Ausnahme `{ wiederbelebung: true }`: dieselbe, eben besiegte Kreatur bleibt bzw. kehrt zurück („revive", Extra Life). Test: `test/surprise-kreaturen.*`.
+
 ## Regeln aus „Around the World 1" (Spielgestalter 23.12.2026)
 
 * **Skalierende Spells/Attacks ohne passende Schule** (Wisdom, Future Tech Magic Modifier, geliehene Zauber): es gilt immer mindestens der **Lv-1-Effekt**. Stufe über `engine.skalierStufe(schule, pi, heroIdx, heroOwner?)` lesen, nicht über `heroSchoolLevel`. **Kein Skalieren** ist ein ausdrücklicher STUFENVERGLEICH („lower/higher than the user's Magic Arts level“: Test Flight, Anti Magic Shield, Surprise Party): dort zählt die echte Stufe, ohne Schule also 0 (`effectiveSchoolLevelForCaster`). Karten, die ausdrücklich „Level 0" oder „keine Ability" abfragen, bleiben bei `heroSchoolLevel`.
