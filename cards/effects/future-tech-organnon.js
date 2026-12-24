@@ -59,15 +59,15 @@ const SCHADEN_JE_KOPIE = 50;
 const INVENTING_NOETIG = 3;
 
 /** Inventing-Stufe des Helden — Performance-Joker inklusive. */
-function inventingStufe(engine, pi, heroIdx) {
-  return engine.heroSchoolLevel('Inventing', pi, heroIdx);   // W4a: harte Negierung -> Stufe 0
+function inventingStufe(engine, seite, heroIdx) {
+  return engine.heroSchoolLevel('Inventing', seite, heroIdx);   // W4a: harte Negierung -> Stufe 0
 }
 
-/** Darf DIESER Held Organnon wirken? */
-function heldTaugt(engine, pi, heroIdx) {
-  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
+/** Darf DIESER Held (Brettseite `seite`) Organnon wirken? */
+function heldTaugt(engine, seite, heroIdx) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
-  return inventingStufe(engine, pi, heroIdx) >= INVENTING_NOETIG;
+  return inventingStufe(engine, seite, heroIdx) >= INVENTING_NOETIG;
 }
 
 module.exports = {
@@ -92,7 +92,7 @@ module.exports = {
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return true;
     if (gs.players[pi]?.dealtDamageToOpponent) return false;
-    return heldTaugt(engine, pi, heroIdx);
+    return heldTaugt(engine, engine.heldSeiteFuer(pi, heroIdx), heroIdx);
   },
 
   /**
@@ -107,12 +107,7 @@ module.exports = {
     // Flame-Avalanche-Klausel: wer schon Schaden gemacht hat, kann
     // „any other damage" nicht mehr einhalten.
     if (gs.players[pi]?.dealtDamageToOpponent) return false;
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (heldTaugt(engine, pi, hi)) return true;
-    }
-    return false;
+    return engine.irgendeinHeld(pi, (hi, seite) => heldTaugt(engine, seite, hi));
   },
 
   hooks: {

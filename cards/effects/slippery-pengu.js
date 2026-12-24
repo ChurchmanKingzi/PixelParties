@@ -64,18 +64,17 @@ function eligiblePartnerCreatures(engine, pi, excludeInstId) {
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.zone !== 'support') continue;
-    // Z1 (A02-28): verschoben wird zu „your adjacent … Heroes" — nur Kreaturen auf der eigenen
-    // BRETTSEITE sind Partner (eine geliehene Gegnerkreatur liegt bei den Helden des Gegners).
-    if (engine.physicalSide(inst) !== pi) continue;
     if (inst.id === excludeInstId) continue;
     if (inst.name === CARD_NAME) continue;
     if (inst.faceDown) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
+    // Verschoben wird zu „your adjacent … Heroes": ob es solche Nachbarn gibt, entscheidet `adjacentFreeUndefeatedZones` (Kontrolle statt Spalte).
+    const seite = engine.physicalSide(inst);
     out.push({
-      id: `equip-${pi}-${inst.heroIdx}-${inst.zoneSlot}`,
+      id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip',
-      owner: pi,
+      owner: seite,
       heroIdx: inst.heroIdx,
       slotIdx: inst.zoneSlot,
       cardName: inst.name,
@@ -87,24 +86,25 @@ function eligiblePartnerCreatures(engine, pi, excludeInstId) {
 
 /**
  * Free Support Zones on Heroes ADJACENT to `fromHeroIdx`, restricted to
- * Heroes that are alive (hp > 0). Empty columns and KO'd Heroes are
+ * Heroes `pi` CONTROLS that are alive (hp > 0). Empty columns and KO'd Heroes are
  * excluded per the card's "adjacent undefeated Heroes" wording. Returns
  * `{ owner, heroIdx, slotIdx, label }` entries for the zone-pick prompt.
  */
 function adjacentFreeUndefeatedZones(engine, pi, fromHeroIdx, inst = null) {
-  const ps = engine.gs.players[pi];
+  const seite = inst ? engine.physicalSide(inst) : pi;   // Nachbarn auf der Brettseite der Kreatur
+  const ps = engine.gs.players[seite];
   if (!ps) return [];
   const out = [];
   for (const hi of adjacentHeroIndices(fromHeroIdx)) {
     const hero = ps.heroes?.[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
+    if (!hero?.name || hero.hp <= 0 || engine.heroSideOf(seite, hero) !== pi) continue;   // „your Heroes" nach Kontrolle
     // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden (sonst Rueckholung auf die Hand durch `_enforceSupportZoneLock`).
-    if (inst && engine.isSupportZoneLocked?.(pi, hi, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) continue;
+    if (inst && engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({
-          owner: pi,
+          owner: seite,
           heroIdx: hi, slotIdx: zi,
           label: `${hero.name} — Slot ${zi + 1}`,
         });
@@ -112,14 +112,14 @@ function adjacentFreeUndefeatedZones(engine, pi, fromHeroIdx, inst = null) {
         // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): auch die Zone einer GLEICHNAMIGEN
         // Creature (Alice-Teilung des Kontrolleurs) ist ein Ziel; geteilte Zonen stehen vorn.
         out.push({
-          owner: pi, heroIdx: hi, slotIdx: zi, shared: true, stackDepth: zones[zi].length,
+          owner: seite, heroIdx: hi, slotIdx: zi, shared: true, stackDepth: zones[zi].length,
           label: `${hero.name} — Slot ${zi + 1} (×${zones[zi].length})`,
         });
       }
     }
   }
   // Nur, was die Engine auch versetzt (Sperren wie `moveSlipperyCreature`, u. a. „unaffected by all cards and effects").
-  const frei = !inst ? out : out.filter(z => !engine.kreaturVersetzenGesperrt(inst, pi, z.heroIdx, z.slotIdx, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, still: true }));
+  const frei = !inst ? out : out.filter(z => !engine.kreaturVersetzenGesperrt(inst, seite, z.heroIdx, z.slotIdx, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, still: true }));
   return frei.some(z => z.shared) ? [...frei.filter(z => z.shared), ...frei.filter(z => !z.shared)] : frei;
 }
 

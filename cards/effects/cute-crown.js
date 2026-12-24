@@ -36,7 +36,7 @@
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
-const { hasCardType } = require('./_hooks');
+const { hasCardType, verlaesstSelbst } = require('./_hooks');
 const { hasCuteInName, heroHasCuteWings } = require('./_cute-shared');
 
 const CARD_NAME = 'Cute Crown';
@@ -132,9 +132,7 @@ module.exports = {
       gewaehre(ctx._engine, ctx.card, ctx.cardOwner);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      if (!ctx.leavingCard && (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot)) return;
+      if (!verlaesstSelbst(ctx)) return;
       // Die Ladung geht mit der Krone.
       ctx.expireAdditionalAction();
     },

@@ -252,17 +252,14 @@ module.exports = {
    * if any OWN alive Hero meets Decay+Summoning Lv2 — the dragged-
    * target Hero gets a pass.
    */
-  canBypassLevelReq(gs, pi, heroIdx, cardData, engine) {
+  canBypassLevelReq(gs, pi, heroIdx, cardData, engine, evalOpts) {
     if (!engine) return false;
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (hi === heroIdx) continue;
-      const sibling = ps.heroes[hi];
-      if (!sibling?.name || sibling.hp <= 0) continue;
+    // `pi` = Brettseite des Helden, an dem gefragt wird; Beschwörer sind alle Helden, die der Spieler KONTROLLIERT (übernommene zählen, abgegebene nicht).
+    for (const { physOwner, heroIdx: hi, hero: sibling } of engine.heroesControlledBy(evalOpts?.levelSourcePi ?? pi)) {
+      if ((physOwner === pi && hi === heroIdx) || sibling.hp <= 0) continue;
       if (sibling.statuses?.frozen || sibling.statuses?.stunned
           || sibling.statuses?.negated || sibling.statuses?.bound) continue;
-      if (_combinedSchoolLevel(engine, pi, hi) >= BASE_LEVEL) return true;
+      if (_combinedSchoolLevel(engine, physOwner, hi) >= BASE_LEVEL) return true;
     }
     return false;
   },

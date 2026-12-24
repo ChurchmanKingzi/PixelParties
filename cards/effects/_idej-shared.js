@@ -67,16 +67,20 @@ function heroHasIdejSword(engine, pi, heroIdx) {
  * `opts.fromPile` ('deck' | 'hand' | 'discard') broadcasts a
  * `play_pile_transfer` so the card visibly flies from that pile into
  * the Support Zone slot.
+ *
+ * `opts.seite`: Brettseite des Heroes, wenn `pi` ihn nur übernommen hat — die Karte liegt dort, gehört aber `pi` (`originalOwner`).
  */
 async function attachIdejCardToHero(engine, pi, heroIdx, cardName, opts = {}) {
-  const ps = engine.gs.players[pi];
+  const seite = opts.seite ?? pi;
+  const ps = engine.gs.players[seite];
   if (!ps) return null;
   if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
   const slots = freeSupportSlots(ps, heroIdx);
   if (slots.length === 0) return null;
   const slot = (Number.isInteger(opts.slot) && slots.includes(opts.slot)) ? opts.slot : slots[0];   // opts.slot: vom Spieler gewählte freie Zone (Idej Projector)
-  engine.zoneEinsetzen(pi, heroIdx, slot, cardName, { ersetzen: true });
-  const inst = engine._trackCard(cardName, pi, 'support', heroIdx, slot);
+  engine.zoneEinsetzen(seite, heroIdx, slot, cardName, { ersetzen: true });
+  const inst = engine._trackCard(cardName, seite, 'support', heroIdx, slot);
+  if (seite !== pi) inst.originalOwner = pi;
   // Flight: the card visibly travels from its source pile into the slot.
   // Hoerbar wie jedes andere Anlegen (Als Befund 26.9.: zu Spielbeginn
   // war es stumm): Abflug mit dem Zieh-Woosh, Landung mit `placement` —
@@ -84,6 +88,7 @@ async function attachIdejCardToHero(engine, pi, heroIdx, cardName, opts = {}) {
   if (opts.fromPile) {
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName,
+      ...(seite !== pi ? { fromOwner: pi, toOwner: seite } : {}),
       from: opts.fromPile, to: 'support',
       toHeroIdx: heroIdx, toSlotIdx: slot,
       ...(opts.fromPile === 'deck' ? { sfx: 'draw' } : {}),

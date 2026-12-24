@@ -24,6 +24,8 @@
 //  LAST suppressor).
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const ATK_BONUS = 30;
 const CARD_NAME = 'Phalanx Pike';
 
@@ -82,9 +84,7 @@ module.exports = {
      * other Pike is still equipped to the same hero.
      */
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) return;   // Styx 28.9.: Brettseite
-      if (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
       _clearSurpriseSkipIfLast(ctx._engine, ctx.fromOwner, ctx.fromHeroIdx, ctx.card.id);
     },

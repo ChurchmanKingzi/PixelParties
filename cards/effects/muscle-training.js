@@ -90,14 +90,10 @@ module.exports = {
     const ps = gs.players[pi];
     if (!(ps.mainDeck || []).includes('Fighting')) return false;
 
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) continue;
-
-      if (heroCanAcceptFighting(ps, hi, engine, pi)) return true;
-    }
-    return false;
+    const taugt = (hi, seite, hero) => !!hero?.name && hero.hp > 0
+      && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated
+      && heroCanAcceptFighting(gs.players[seite], hi, engine, seite);
+    return engine ? engine.irgendeinHeld(pi, taugt) : (ps.heroes || []).some((h, hi) => taugt(hi, pi, h));
   },
 
   /**

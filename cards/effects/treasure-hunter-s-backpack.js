@@ -22,7 +22,7 @@
 
 const { getCardDB: _getCardDB } = require('./_card-db');
 const { loadCardEffect } = require('./_loader');
-const { waehleAusruestPlatz, ausruestTraegerMitSeite } = require('./_equip-shared');
+const { waehleAusruestPlatz, ausruestTraegerMitSeite, freieBasisZonen } = require('./_equip-shared');
 
 const CARD_NAME = "Treasure Hunter's Backpack";
 const MAX_EQUIP_COST = 50;
@@ -73,16 +73,20 @@ function buildEligibleGallery(gs, pi, engine) {
   return out.sort((a, b) => a.name.localeCompare(b.name));
 }
 
-/** True if this player has at least one alive hero with a free Support Zone (Darion: oder einem Equip-Stapel, der weitere Equips aufnimmt). */
+/** True if this player controls at least one alive hero with a free Support Zone (Darion: oder einem Equip-Stapel, der weitere Equips aufnimmt; übernommene Heroes zählen, abgegebene nicht). */
 function hasHeroWithFreeZone(ps, engine = null, pi = null) {
+  if (engine && pi != null) {
+    return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx, hero }) => hero.hp > 0 && (physOwner === pi || engine.kontrollRechte(physOwner, heroIdx).ausruesten)
+      && (freieBasisZonen(engine.gs.players[physOwner], heroIdx, engine, physOwner).length > 0
+        || (require('./_moana-shared').neueKarteDarf(engine) && (engine.gs.players[physOwner].supportZones[heroIdx] || []).some(z => (z || []).length === 0))   // Tempeste Moana: auch Zusatzzonen
+        || require('./_equip-stack-shared').hatStapelPlatz(engine, physOwner, heroIdx)));
+  }
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (!hero?.name || hero.hp <= 0) continue;
     for (let si = 0; si < 3; si++) {
       if (((ps.supportZones[hi] || [])[si] || []).length === 0) return true;
     }
-    if (engine && pi != null && require('./_moana-shared').neueKarteDarf(engine) && (ps.supportZones[hi] || []).some(z => (z || []).length === 0)) return true;   // Tempeste Moana: auch eine Zusatzzone
-    if (engine && pi != null && require('./_equip-stack-shared').hatStapelPlatz(engine, pi, hi)) return true;
   }
   return false;
 }

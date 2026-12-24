@@ -220,6 +220,7 @@ module.exports = {
         allowedCardTypes: ['Spell'],
         cardNameFilter: (n) => !!loadCardEffect(n)?.placesPollutionTokens,
         skipAbilities: true,
+        heroOwner: ctx.cardHeroOwner ?? pi,   // übernommener Nutzer: seine Brettseite, nicht der eigene Hero am gleichen Platz
       });
       engine.expireAdditionalAction(ctx.card);
 

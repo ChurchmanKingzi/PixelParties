@@ -72,43 +72,44 @@ function adjacentHeroIndices(heroIdx) {
 }
 
 /**
- * For a given creature instance on `pi`'s side, list every legal
- * destination — {heroIdx, slotIdx} of each free Support Zone on an
- * adjacent live-named Hero that `pi` still owns. Matches Slippery
- * Skates' definition of "adjacent ally Hero free zone".
+ * For a given creature instance `pi` controls, list every legal
+ * destination — { owner, heroIdx, slotIdx } of each free Support Zone on an
+ * adjacent Hero `pi` CONTROLS (Kontrolle statt Spalte: ein an den Gegner
+ * verlorener eigener Hero zählt nicht, ein übernommener schon; `owner` =
+ * Brettseite, auf der die Kreatur steht).
  */
 function destinationsFor(engine, pi, inst) {
-  const ps = engine.gs.players[pi];
+  const seite = engine.physicalSide(inst);
+  const ps = engine.gs.players[seite];
   if (!ps) return [];
   const out = [];
   for (const hi of adjacentHeroIndices(inst.heroIdx)) {
     const hero = ps.heroes?.[hi];
-    if (!hero?.name) continue;
+    if (!hero?.name || engine.heroSideOf(seite, hero) !== pi) continue;
     // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden — sonst bietet Slippery Ice den Platz an und die Engine
     // nimmt die Kreatur danach (`_enforceSupportZoneLock`) auf die Hand zurueck.
-    if (engine.isSupportZoneLocked?.(pi, hi, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) continue;
+    if (engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) continue;
     const zones = ps.supportZones?.[hi] || [[], [], []];
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
-      if ((zones[zi] || []).length === 0) out.push({ heroIdx: hi, slotIdx: zi });
+      if ((zones[zi] || []).length === 0) out.push({ owner: seite, heroIdx: hi, slotIdx: zi });
       // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Kontrolleurs auch die
       // Zone einer GLEICHNAMIGEN Creature (die Creatures teilen sich die Zone).
-      else if (teilbarZiel(engine, inst, hi, zi)) out.push({ heroIdx: hi, slotIdx: zi, shared: true, stackDepth: zones[zi].length });
+      else if (teilbarZiel(engine, inst, hi, zi)) out.push({ owner: seite, heroIdx: hi, slotIdx: zi, shared: true, stackDepth: zones[zi].length });
     }
   }
   // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",
   // angehängte Fee, gesperrte Zielspalte, Spell-Immunität) — dieselben Sperren wie `actionMoveCard`.
   // Ruling des Spielgestalters (2.12.2026, bestätigt): eine Kreatur, die „unaffected by all Spells" ist, lässt sich mit diesem Spell nicht versetzen.
-  const frei = out.filter(z => !engine.kreaturVersetzenGesperrt(inst, pi, z.heroIdx, z.slotIdx, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, still: true }));
+  const frei = out.filter(z => !engine.kreaturVersetzenGesperrt(inst, seite, z.heroIdx, z.slotIdx, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, still: true }));
   return frei.some(z => z.shared) ? [...frei.filter(z => z.shared), ...frei.filter(z => !z.shared)] : frei;   // Al: erst die geteilte Zone, DANN die erste leere
 }
 
 /**
- * Z1 (A02-07): „Creatures they control" UND „adjacent Heroes they also control" — eine geliehene
- * Kreatur (Succubus & Co.) steht in der Zone eines GEGNERISCHEN Helden; ihre Nachbarn gehoeren
- * nicht dem Aktivierenden. Es zaehlen nur Kreaturen auf der eigenen BRETTSEITE.
+ * Z1 (A02-07): „Creatures they control" UND „adjacent Heroes they also control" — ob eine Kreatur Nachbarn hat, die der
+ * Aktivierende kontrolliert, entscheidet `destinationsFor` (eine geliehene Kreatur zwischen gegnerischen Helden hat keine).
  */
 function beweglicheKreaturen(engine, pi) {
-  return ownSupportCreatures(engine, pi).filter(inst => engine.physicalSide(inst) === pi);
+  return ownSupportCreatures(engine, pi);
 }
 
 /** True when at least one own Creature has at least one legal destination. */
@@ -130,20 +131,21 @@ function hasAnyLegalMove(engine, pi) {
  * Creature is moving within the board, not leaving it.
  */
 async function moveCreature(engine, pi, inst, destHeroIdx, destSlot) {
-  const ps = engine.gs.players[pi];
+  const seite = engine.physicalSide(inst);   // Zonen der Brettseite der Kreatur (übernommene Heroes stehen beim Gegner)
+  const ps = engine.gs.players[seite];
   const srcHeroIdx = inst.heroIdx;
   const srcSlot = inst.zoneSlot;
   const srcZone = (ps.supportZones?.[srcHeroIdx] || [])[srcSlot] || [];
   const idxInSlot = srcZone.indexOf(inst.name);
   if (idxInSlot < 0) return false;
-  if (engine.kreaturVersetzenGesperrt(inst, pi, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
+  if (engine.kreaturVersetzenGesperrt(inst, seite, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
   // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
   if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Slippery Ice', owner: pi }, { sourceOwner: pi, detail: 'slide' }))) return false;
 
   // Suppress stray damage-number overlays on the source slot while it's
   // about to visually empty out.
   engine._broadcastEvent('creature_zone_move', {
-    owner: pi, heroIdx: srcHeroIdx, zoneSlot: srcSlot,
+    owner: seite, heroIdx: srcHeroIdx, zoneSlot: srcSlot,
   });
 
   engine.zoneEntnehmen(ps, srcHeroIdx, srcSlot, inst.name, { index: idxInSlot });
@@ -152,10 +154,10 @@ async function moveCreature(engine, pi, inst, destHeroIdx, destSlot) {
 
   // Slide animation source → destination.
   engine._broadcastEvent('play_card_transfer', {
-    sourceOwner: pi,
+    sourceOwner: seite,
     sourceHeroIdx: srcHeroIdx,
     sourceZoneSlot: srcSlot,
-    targetOwner: pi,
+    targetOwner: seite,
     targetHeroIdx: destHeroIdx,
     targetZoneSlot: destSlot,
     cardName: inst.name,
@@ -270,9 +272,9 @@ module.exports = {
       if (candidates.length === 0) break;
 
       const sourceZones = candidates.map(inst => {
-        const hero = ps.heroes[inst.heroIdx];
+        const seite = engine.physicalSide(inst), hero = gs.players[seite]?.heroes?.[inst.heroIdx];
         return {
-          heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+          owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
           label: `${hero?.name || 'Hero'} — ${inst.name} (Slot ${inst.zoneSlot + 1})`,
         };
       });
@@ -292,14 +294,15 @@ module.exports = {
       if (!src) break;
 
       const chosenInst = candidates.find(i =>
-        i.heroIdx === src.heroIdx && i.zoneSlot === src.slotIdx
+        i.heroIdx === src.heroIdx && i.zoneSlot === src.slotIdx && engine.physicalSide(i) === (src.owner ?? activator)
       );
       if (!chosenInst) break;
 
+      const seite = engine.physicalSide(chosenInst), feld = gs.players[seite];
       const destZones = destinationsFor(engine, activator, chosenInst).map(z => {
-        const hero = ps.heroes?.[z.heroIdx];
+        const hero = feld.heroes?.[z.heroIdx];
         return {
-          heroIdx: z.heroIdx, slotIdx: z.slotIdx,
+          owner: seite, heroIdx: z.heroIdx, slotIdx: z.slotIdx,
           label: `${hero?.name || 'Hero'} — Slot ${z.slotIdx + 1}${z.shared ? ` (×${z.stackDepth})` : ''}`,
           ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}),
         };
@@ -328,7 +331,7 @@ module.exports = {
           || stillThere.zoneSlot !== chosenInst.zoneSlot) {
         continue;
       }
-      if (((ps.supportZones[dst.heroIdx] || [])[dst.slotIdx] || []).length > 0 && !teilbarZiel(engine, stillThere, dst.heroIdx, dst.slotIdx)) continue;   // W63a: belegt nur ok, wenn geteilt (Alice)
+      if (((feld.supportZones[dst.heroIdx] || [])[dst.slotIdx] || []).length > 0 && !teilbarZiel(engine, stillThere, dst.heroIdx, dst.slotIdx)) continue;   // W63a: belegt nur ok, wenn geteilt (Alice)
 
       const ok = await moveCreature(engine, activator, stillThere, dst.heroIdx, dst.slotIdx);
       if (ok) {

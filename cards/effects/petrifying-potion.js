@@ -158,7 +158,7 @@ module.exports = {
     if (fremd?.obj) {
       // W69a (Al, 23.10.2026: nur 'echte' Zuege zaehlen): der fremde Stun tickt am Ende jedes TATSAECHLICH gespielten Zuges seines Traegers
       // (`processStatusExpiry('END')`) — verstrichen sind genau die echten Zuege des Traegers seit dem Auflegen, die schon zu Ende sind.
-      const vergangen = fremd.seit == null ? 0 : engine.echteEigeneZuegeBis(heroOwner, gs.turn - 1, fremd.seit);
+      const vergangen = fremd.seit == null ? 0 : engine.echteEigeneZuegeBis(engine.dauerKontrolleurVonHeld(heroOwner, heroIdx), gs.turn - 1, fremd.seit);
       const rest = (fremd.obj.duration || 1) - vergangen;
       if (rest > 0) {
         // engine-direkt-ok: der darunterliegende fremde Stun liegt wieder frei (er galt die ganze Zeit, kein neuer Effekt)

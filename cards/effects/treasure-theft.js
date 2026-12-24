@@ -100,9 +100,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return true;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (heldTauglich(eng, pi, hi)) return true;
-    return false;
+    return eng.irgendeinHeld(pi, hi => heldTauglich(eng, pi, hi));
   },
 
   /** Je Nutzer: freie Support Zone und eine Ausrüstung, die er tragen kann. */

@@ -18,7 +18,7 @@
 //  as inst.counters._circleBonus for cleanup.
 // ═══════════════════════════════════════════
 
-const { hasCardType, offeneSupportNamen } = require('./_hooks');
+const { hasCardType, offeneSupportNamen, verlaesstSelbst } = require('./_hooks');
 const { checkArthorAscension } = require('./_arthor-shared');
 
 const CARD_NAME = 'Summoning Circle';
@@ -43,7 +43,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
+      if (!verlaesstSelbst(ctx)) return;   // sonst zählte er sich beim Abgang JEDER anderen Karte selbst nicht mit und Arthors Aufstieg fiel aus
       checkArthorAscension(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx.card.id);   // Styx 28.9.: Brettseite
     },
 
