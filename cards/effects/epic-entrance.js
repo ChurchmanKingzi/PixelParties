@@ -80,11 +80,14 @@ module.exports = {
     engine._broadcastEvent('play_screen_shake', { intensity: level >= 3 ? 'heavy' : 'medium' });
 
     if (inst.zone === 'support' && engine.cardInstances.includes(inst)) {
-      await engine.actionDealCreatureDamage(
-        { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterHeroIdx, heroOwner: casterOwner, cardType: 'Attack' },
-        inst, damage, 'attack',
-        { sourceOwner: pi, canBeNegated: true },
-      );
+      await require('./_arrows-shared').reaktionsAttackSchlag(engine, { name: CARD_NAME, pi, heroIdx: casterHeroIdx, heroOwner: casterOwner }, async () => {
+        if (inst.zone !== 'support') return;
+        await engine.actionDealCreatureDamage(
+          { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterHeroIdx, heroOwner: casterOwner, cardType: 'Attack' },
+          inst, damage, 'attack',
+          { sourceOwner: pi, canBeNegated: true },
+        );
+      });
     }
     engine.log('epic_entrance', { player: gs.players[pi]?.username, target: inst.name, level, damage });
     await engine._delay(NACH_MS);

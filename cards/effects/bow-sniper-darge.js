@@ -28,10 +28,11 @@
 //
 //  The arrow count is captured at damage-time,
 //  not at chain-resolve-time, so it correctly
-//  accounts for every Arrow that was chained
-//  regardless of the Slit retrigger path (Slit
-//  is NOT an arrow, so retriggers via Slit
-//  don't inflate the count).
+//  accounts for every Arrow that was chained.
+//  „Arrow" Artifact ist eine Namensregel (Spielgestalter
+//  24.12.2026): Arrow Slit zählt selbst +50 (die zweite
+//  Aktivierung des Pfeils nicht noch einmal), Magic Topaz
+//  nicht, ein negierter Arrow auch nicht.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Bow Sniper Darge';

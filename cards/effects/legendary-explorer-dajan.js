@@ -27,15 +27,15 @@
 //    • Plain Normal    → call resolve() with no
 //      targets (mirrors doUseArtifactEffect at
 //      server.js:5301).
+//    • Area (Smuggler's Pier) → resolve() with a
+//      tracked instance, the card stays on the board.
+//    • Artifact-Creature → pick a zone, summon
+//      (`_playCreature`); Powder Keg places itself.
 //
 //  Subtypes left out of the eligible pool:
 //    • Reaction / Surprise — only legal on the chain
 //      / face-down placement paths, never Action
 //      Phase activations.
-//    • Area              — placement semantics
-//      diverge enough that they need their own flow.
-//    • Artifact-Creature — handled like Creatures,
-//      not Artifacts (gold-cost Creature summon).
 //    • neverPlayable     — the script self-declares
 //      "no effect when played" (Mystery Box).
 //    • manualGoldCost    — cost is computed dynamic-
@@ -48,6 +48,7 @@
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { anlegeZonenZahl } = require('./_moana-shared');
+const { artefaktKreaturZonen } = require('./_free-artifact-shared');
 
 const CARD_NAME = 'Legendary Explorer Dajan';
 const COST_REDUCTION = 10;
@@ -63,12 +64,13 @@ function _isPlayableArtifact(cd, script) {
   const sub = (cd.subtype || '').toLowerCase();
   if (sub === 'reaction') return false;
   if (sub === 'surprise') return false;
-  if (sub === 'area') return false;
-  // Artifact-Creature hybrids (Pollution Spewer pattern) play through
-  // the Creature-summon path, not the Artifact path.
-  if (sub.split('/').some(t => t.trim() === 'creature')) return false;
+  // Spielgestalter 24.12.2026: Areas (Smuggler's Pier) und Artifact Creatures sind erlaubt; Artifacts mit veränderlichen Kosten (`manualGoldCost`: Beer, Book of Doom …) nicht.
   return true;
 }
+
+const _istUnterart = (cd, art) => (cd?.subtype || '').toLowerCase().split('/').some(t => t.trim() === art);
+/** Artifact Creature, die beschworen wird (Pollution Spewer, Robird, Debt-O-Trons). Powder Keg legt sich selbst (`placesOnOpponentBoard`) und läuft wie eine Zielkarte. */
+const _istKreatur = (cd, script) => _istUnterart(cd, 'creature') && !script?.placesOnOpponentBoard;
 
 function _countCopies(arr, cardName) {
   let n = 0;
@@ -151,6 +153,7 @@ function _buildEligibleGallery(engine, pi) {
     if (script?.blockedByPileLock && engine.isPileLockedFor(pi)) continue;
     if (script?.blockedBySummonLock && ps.summonLocked) continue;
     if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.hasLegalEquipHero(cardName, pi)) continue;
+    if (_istKreatur(cd, script) && artefaktKreaturZonen(engine, pi, cardName).length === 0) continue;
     if (_oncePerGameVerbraucht(ps, script, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
     // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
     // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.
@@ -316,6 +319,51 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
 }
 
 /**
+ * Artifact Creature aus dem Deck (Spielgestalter 24.12.2026): Zone wie beim Handspiel (`artefaktKreaturZonen`), Kettenfenster, dann die normale Beschwörung samt
+ * `beforeSummon` (Debt-O-Tron löscht dort eine Handkarte). Rückgabe wie `_playEquip`; bricht der Spieler die Kosten ab, liegt die Karte wieder im Deck.
+ */
+async function _playCreature(engine, pi, cardName, cost) {
+  const ps = engine.gs.players[pi];
+  const zonen = artefaktKreaturZonen(engine, pi, cardName);
+  if (zonen.length === 0) return false;
+  const wahl = await engine.promptGeneric(pi, {
+    type: 'zonePick', title: `${CARD_NAME} — ${cardName}`, description: `Place ${cardName} into which Support Zone? (Cost ${cost})`, zones: zonen, cancellable: true, heroShortcut: false,
+  });
+  const platz = wahl && !wahl.cancelled && zonen.find(z => z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx && z.owner === (wahl.owner ?? pi));
+  if (!platz) return false;
+  if (!(await engine.takeFromPile(ps, 'deck', cardName, { source: CARD_NAME }))) return false;
+
+  engine.itemLockVormerken(pi);
+  const kette = await engine.executeCardWithChain({
+    fromBoard: true, cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
+    resolve: async () => {
+      const gelegt = await engine.summonCreatureWithHooks(cardName, platz.owner, platz.heroIdx, platz.slotIdx, {
+        source: CARD_NAME, selfPlacement: true, controller: pi, syncOnPlacement: true,
+      });
+      if (!gelegt) return { cancelled: true };
+      if (gelegt.inst) gelegt.inst.originalOwner = pi;
+      _rabatteEinloesen(engine, pi, cardName);
+      if (cost > 0) {
+        await engine._payCardCost(pi, cost);
+        engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
+      }
+      return true;
+    },
+  });
+  if (!kette.negated && kette.resolveResult?.cancelled) {
+    engine.itemLockVerwerfen();
+    engine.legeInStapel(ps, 'deck', cardName, { mischen: true });
+    return false;
+  }
+  await engine.itemLockFordern(pi);
+  if (kette.negated) {
+    engine.rueckkehrNegiertAblegen?.(cardName);
+    engine.legeInStapel(ps, 'discard', cardName);
+  }
+  return true;
+}
+
+/**
  * Common resolve-path for non-equipment Artifacts pulled from deck.
  * Wraps the script's resolve() in executeCardWithChain so reactions
  * fire normally. Pays gold on commit, refunds on `aborted`/`cancelled`
@@ -330,17 +378,27 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn) {
   engine.itemLockVormerken(pi);
   // Magic Gems („discard a card to keep this card in your hand"): die Karte kommt hier nicht aus der Hand — es gibt nichts zu behalten
   // und keine Abwurfkosten (`_magic-gem-shared.js` liest `engine._deckSpielScope`).
+  // Eine Area legt sich als INSTANZ aufs Brett (`placeArea`); eine Handkarte gibt es hier nicht (wie `_free-artifact-shared`).
+  const areaInst = _istUnterart(engine._getCardDB()[cardName], 'area') ? engine._trackCard(cardName, pi, 'deck', -1, -1) : null;
+  const platzMarke = engine.gs._spellPlacedOnBoard;
+  delete engine.gs._spellPlacedOnBoard;
   const aus = async (...args) => {
     const vorher = engine._deckSpielScope;
     engine._deckSpielScope = { pi, cardName };
+    if (areaInst) engine._gratisArtifactInst = areaInst;
     try { return await resolveFn(...args); }
-    finally { engine._deckSpielScope = vorher; }
+    finally { engine._deckSpielScope = vorher; if (areaInst) engine._gratisArtifactInst = null; }
   };
   const chainResult = await engine.executeCardWithChain({
     fromBoard: true,   // v1323: aus dem DECK gespielt — kein Hand-Spiel (The Master's Plan)
     cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
     resolve: aus,
   });
+
+  // Area/Powder Keg: die Karte liegt jetzt auf dem Brett und geht nicht in die Ablage.
+  const aufDemBrett = !chainResult.negated && !!engine.gs._spellPlacedOnBoard;
+  if (platzMarke) engine.gs._spellPlacedOnBoard = platzMarke; else delete engine.gs._spellPlacedOnBoard;
+  if (areaInst && areaInst.zone !== 'area') engine._untrackCard(areaInst.id);
 
   // Aborted (re-enter targeting path) — for Dajan's inline flow we
   // treat it the same as cancelled and refund the action via false
@@ -372,7 +430,8 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn) {
     // Negated artifacts go to discard regardless (matching doConfirmPotion).
     engine.legeInStapel(ps, 'discard', cardName);
   } else {
-    if (script?.deleteOnUse) engine.legeInStapel(ps, 'deleted', cardName);
+    if (aufDemBrett) { /* liegt auf dem Brett */ }
+    else if (script?.deleteOnUse) engine.legeInStapel(ps, 'deleted', cardName);
     else engine.legeInStapel(ps, 'discard', cardName);
     // Gespielt ist gespielt: Beobachter wie Luck, Liquid Luck und Koperniko haengen an `afterArtifactUsed` (wie beim Handspiel).
     try {
@@ -488,6 +547,9 @@ module.exports = {
       success = await _playEquip(engine, pi, chosenName, cd, cost);
       if (!success) return false; // Cancelled before commitment.
       if (success === 'blocked') return true;   // Resistance des Trägers fing das Ausrüsten ab (siehe `_playEquip`): Effekt verbraucht, Karte bleibt im Deck, kein Mischen/Aufdecken
+    } else if (_istKreatur(cd, script)) {
+      success = await _playCreature(engine, pi, chosenName, cost);
+      if (!success) return false;
     } else if (isTargeting) {
       // Build validTargets + run the script's UI prompt inline.
       const validTargets = script.getValidTargets(gs, pi, engine) || [];

@@ -27,8 +27,9 @@
 //  und wird mit den übrigen zurückgemischt.
 //
 //  ── „SHUFFLE THE OTHER CARDS BACK" ──────────────────────────────────────
-//  Die Reihenfolge des Textes zählt: ERST der gewählte Spell wird gewirkt (die übrigen aufgedeckten Karten liegen währenddessen noch neben dem Deck — Effekte des gewirkten Spells sehen
-//  das Deck ohne sie), DANACH kommen sie zurück ins Deck und das Deck wird gemischt (`engine.shuffleDeck`; im Puzzle bleibt die Reihenfolge fest: die Karten liegen dann wieder oben).
+//  Spielgestalter 24.12.2026: die übrigen Karten gehören schon wieder zum Deck, wenn der gewählte Spell wirkt — eine Meditation zieht bei genau 3 Deckkarten eine von ihnen (statt aus
+//  einem leeren Deck, was die Partie verlöre). Darum kommen sie direkt nach der Wahl zurück und das Deck wird gemischt (`engine.shuffleDeck`; im Puzzle bleibt die Reihenfolge fest:
+//  die Karten liegen dann wieder oben), DANN wirkt der Spell. Kam er doch nicht zustande (fizzelt), geht auch er zurück und es wird noch einmal gemischt.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  `play_zone_animation` `time_distortion` (Pixelart, ANIM_REGISTRY): ein Zifferblatt mit rasendem Zeiger wirbelt um den Helden, Wellen verzerren die Luft. Klänge in ZONE_ANIM_SFX; Log
@@ -97,6 +98,13 @@ module.exports = {
       await engine._delay(gezogen.length * REVEAL_MS + 150);
 
       let gewirkt = null;
+      // An ihre alten Plätze (Stapel-Schicht, ohne Mischen), dann EIN Mischvorgang.
+      const zurueckmischen = (liste) => {
+        if (liste.length === 0) return;
+        liste.forEach((n, k) => engine.returnToPile(pi, 'deck', n, k));
+        liste.length = 0;
+        engine.shuffleDeck(pi, 'main');
+      };
       try {
         // ── 2. Wählbare Spells: Stufe ≤ 3 und JETZT wirkbar ──
         const wirkbar = (n) => {
@@ -130,13 +138,15 @@ module.exports = {
           }
 
           // ── 4. Wirken als Zusatzaktion (Pflicht) ──
-          const idx = gezogen.indexOf(name);
+          const idx = 0, pool = gezogen.splice(gezogen.indexOf(name), 1);
+          zurueckmischen(gezogen);   // die übrigen Karten sind schon wieder Teil des Decks
+          gezogen.push(...pool);     // bleibt der Spell liegen (Fizzle), mischt ihn das `finally` zurück
           engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
           let r = null;
           try {
             r = await engine._castSpellImmediately(pi, heroIdx, name, {
               fromZone: 'deck',
-              pool: gezogen,
+              pool: gezogen,   // enthält jetzt nur noch den gewählten Spell
               poolIndex: idx,
               pruefenZusatz: true,      // der Guss ist eine Zusatzaktion: Duigno, Mission … sperren ihn
               pruefen: true,            // fällt der Spell JETZT durch (Null Zone, Eraser Beam …) → fizzelt
@@ -150,13 +160,8 @@ module.exports = {
           else if (r?.fizzled) engine.log('time_distortion_cast_fizzled', { player: ps.username, card: name });
         }
       } finally {
-        // ── 5. Die übrigen Karten zurück ins Deck, dann mischen ──
-        if (gezogen.length > 0) {
-          // An ihre alten Plätze (Stapel-Schicht, ohne Mischen), dann EIN Mischvorgang.
-          gezogen.forEach((n, k) => engine.returnToPile(pi, 'deck', n, k));
-          gezogen.length = 0;
-          engine.shuffleDeck(pi, 'main');
-        }
+        // ── 5. Was noch daneben liegt (kein wählbarer Spell, Fizzle), zurück ins Deck, dann mischen ──
+        zurueckmischen(gezogen);
         engine.log('time_distortion', { player: ps.username, revealed: aufgedeckt, cast: gewirkt });
         engine.sync();
       }

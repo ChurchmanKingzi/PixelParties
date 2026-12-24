@@ -21,6 +21,9 @@
 //  Hero's Support Zone — the Creature is the
 //  source, not the Hero. Detected via
 //  `source.zone === 'support'` skip.
+//  Ebenso nicht: Opfer (auch wenn ein Spell des Helden sie
+//  verlangt) und Creatures, die der Gegner bei Tail Slap
+//  selbst besiegt (Spielgestalter 24.12.2026).
 // ═══════════════════════════════════════════
 
 const { offeneSupportNamen } = require('./_hooks');
@@ -109,6 +112,9 @@ module.exports = {
       if (!_isHeroSource(ctx)) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
+      // Opfer sind nicht „besiegt" (Spielgestalter 24.12.2026, wie Idej Sword - Kunagi)
+      const tot = ctx.creature?.instId ? engine.cardInstances.find(c => c.id === ctx.creature.instId) : null;
+      if ((tot?.counters?._sacrificedTurn ?? ctx.creature?.counters?._sacrificedTurn) === engine.gs.turn) return;
       await zeigeAuftritt(engine, pi);
       await engine.actionDrawCards(pi, DRAW_COUNT, { source: CARD_NAME });
       engine.log('wanted_poster_draw', {

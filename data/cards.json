@@ -15626,7 +15626,7 @@
     "hp": 400,
     "atk": 40,
     "cost": null,
-    "effect": "You may once per turn place a copy of any Creature into one of this Hero's free Support Zones, but its effects are negated until the start of your next turn and its current and max HP become 1. This Hero can only summon a Creature with a given name once per game.",
+    "effect": "You may once per turn place a copy of any Creature into one of this Hero's free Support Zones, but its effects are negated until the start of your next turn and its current and max HP become 1. This Hero can only summon a Creature with a given name from outside the game once per game.",
     "archetype": "",
     "setID": "PP SET01",
     "banned": "",

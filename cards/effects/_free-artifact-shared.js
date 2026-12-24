@@ -450,4 +450,4 @@ async function spieleKostenlos(engine, pi, name, opts = {}) {
   } finally { if (aussen) engine.gs._spellPlacedOnBoard = aussen; }
 }
 
-module.exports = { spielweg, spieleKostenlos, fizzleOhnePlatz, itemLockZahlen };
+module.exports = { spielweg, spieleKostenlos, fizzleOhnePlatz, itemLockZahlen, artefaktKreaturZonen };

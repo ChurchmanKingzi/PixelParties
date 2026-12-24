@@ -5,7 +5,9 @@
 //  ① Equipped Hero gains +10 ATK.
 //  ② Whenever the equipped Hero deals damage to
 //    a target with an Attack, heal the Hero for
-//    half the amount dealt (rounded up).
+//    half the amount dealt (rounded up). „Amount" = die wirklich verlorenen HP
+//    (`realDealt`, Spielgestalter 24.12.2026): 110 Schaden auf 30 HP heilen 15;
+//    verhinderter oder gesenkter Schaden zählt so ebenfalls nicht.
 //  ③ Maximum 1 Vampiric Sword per Hero
 //    (canEquipToHero blocks a second copy).
 // ═══════════════════════════════════════════
@@ -53,16 +55,17 @@ module.exports = {
       if (ctx.sourceHeroIdx !== ctx.cardHeroIdx) return;
       // Styx 28.9.: „dieser Held" = Brettseite + Index (geliehener Held).
       if (!ctx._engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
-      if ((ctx.amount || 0) <= 0) return;
+      const verloren = ctx.realDealt ?? ctx.amount ?? 0;
+      if (verloren <= 0) return;
 
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
 
-      const healAmount = Math.ceil(ctx.amount / 2);
+      const healAmount = Math.ceil(verloren / 2);
       await ctx.healHero(hero, healAmount);
 
       ctx._engine.log('vampiric_heal', {
-        hero: hero.name, healed: healAmount, from: ctx.amount,
+        hero: hero.name, healed: healAmount, from: verloren,
       });
     },
 
@@ -74,12 +77,13 @@ module.exports = {
         if (e.cancelled || e.isStatusDamage || e.type !== 'attack') continue;
         if (e.source?.heroIdx !== ctx.cardHeroIdx) continue;
         if (!ctx._engine.quelleIstHeld(e.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) continue;
-        if ((e.amount || 0) <= 0) continue;
+        const verloren = e.realDealt ?? e.amount ?? 0;
+        if (verloren <= 0) continue;
         if (hero.hp <= 0) return;
-        const healAmount = Math.ceil(e.amount / 2);
+        const healAmount = Math.ceil(verloren / 2);
         await ctx.healHero(hero, healAmount);
         ctx._engine.log('vampiric_heal', {
-          hero: hero.name, healed: healAmount, from: e.amount,
+          hero: hero.name, healed: healAmount, from: verloren,
         });
       }
     },

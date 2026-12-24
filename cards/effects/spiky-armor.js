@@ -62,14 +62,15 @@ const CARD_NAME = 'Spiky Armor';
 
 /**
  * Valid trigger iff: the damage was from an Attack (`type === 'attack'`),
- * it came from the OPPONENT, and a live attacker is still around to
+ * and a live attacker is still around to
  * receive the recoil (the attacking Creature, or the attacking Hero).
- * Identical gate shape to Fireshield's `afterDamageCondition`.
+ * „a target you control takes damage from an Attack" nennt keinen Gegner: auch eine EIGENE
+ * Attack auf ein eigenes Ziel löst sie aus (Spielgestalter 24.12.2026) — anders als Fireshield
+ * („from an opponent's Attack …").
  */
 function _attackerValid(gs, ownerPi, engine, source, type) {
   if (type !== 'attack') return false;
   if (source?.owner == null || source.owner < 0) return false;
-  if (source.owner === ownerPi) return false; // only the opponent's Attack
   if (!gs.players[source.owner]) return false;
 
   if (isCreatureSource(engine, source)) {

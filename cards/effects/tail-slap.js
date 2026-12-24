@@ -63,7 +63,8 @@ module.exports = {
       const hero = ctx.attachedHero || gs.players[seite]?.heroes?.[heroIdx];
       if (!ps || !hero?.name || hero.hp <= 0) return;
       const opp = engine.opponentOf(pi);
-      const quelleKarte = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack' };
+      // Der GEGNER besiegt sie, nicht der Angreifer: ohne Helden an der Quelle zählt es für niemanden als „this Hero defeats a target" (Wanted Poster, Spielgestalter 24.12.2026).
+      const quelleKarte = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1, cardType: 'Attack' };
 
       // ① Der Gegner darf beliebig viele seiner Creatures besiegen.
       let besiegt = 0;

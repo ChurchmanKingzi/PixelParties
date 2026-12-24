@@ -4483,7 +4483,7 @@
 },
 "Omikron, the Faceless Illusionist": {
 "name": "Omikron, der gesichtslose Illusionist",
-"effect": "Du darfst einmal pro Zug eine Kopie einer beliebigen Kreatur in eine freie Unterstützungszone dieses Helden platzieren, aber ihre Effekte werden bis zum Beginn deines nächsten Zuges negiert und ihre aktuellen und maximalen LP werden zu 1. Dieser Held kann eine Kreatur mit einem bestimmten Namen nur einmal pro Spiel beschwören."
+"effect": "Du darfst einmal pro Zug eine Kopie einer beliebigen Kreatur in eine freie Unterstützungszone dieses Helden platzieren, aber ihre Effekte werden bis zum Beginn deines nächsten Zuges negiert und ihre aktuellen und maximalen LP werden zu 1. Dieser Held kann eine Kreatur mit einem bestimmten Namen nur einmal pro Spiel von außerhalb des Spiels beschwören."
 },
 "Open Invitation": {
 "name": "Offene Einladung",

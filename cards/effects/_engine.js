@@ -55251,6 +55251,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } else {
       ps.spellsPlayedThisTurn = (ps.spellsPlayedThisTurn || 0) + 1;
+      // Friendship 1: jeder gespielte Support Magic Spell gilt als benutzt — auch negiert (Spielgestalter 24.12.2026) und auch über Sofort-Aktionen (Coffee & Co.), nicht nur über `doPlaySpell`.
+      if ((karte || surprise) && hasSpellSchool(this._getCardDB()[name], 'Support Magic')) ps.supportSpellUsedThisTurn = true;
       if (karte || surprise) this.verbrauchNaechsterSpellRabatt(pi, { cardType: 'Spell' });   // Wendy: Wege ohne eigenen Verbrauch vor der Auflösung (Love Shot, Zi, Surprises …)
       if (karte) ps.spellsPlayedThisGame = (ps.spellsPlayedThisGame || 0) + 1;   // ganzes Spiel (Begin the Race!: „first Spell you played this game“): nur gespielte Spell-KARTEN, keine als Spell zählenden Effekte
       if (!karte && !surprise && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell === gs.turn) ps._silenceBonusSpell = -1;   // W48a (Al, 22.10.2026, Punkt 3a): eine aktivierte Spell-SURPRISE (`surprise: true`) verbraucht den Silence-Bonus-Spell NICHT   // der Silence-Bonus-Spell ist verbraucht (`doPlaySpell`); Karten: schon bei der Pruefung (doPlaySpell) bzw. am Anfang des Sofort-Gusses
@@ -60610,9 +60612,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (opts.onlyHeroIdx != null && hi !== opts.onlyHeroIdx) continue;
       const hero = hps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
-      // Bound blocks "Actions" (Spell/Attack/Creature plays from
-      // hand) only — Ability activations like Alchemy / Adventurousness
-      // stay live under Bound. Stunned still silences outright.
+      // Bound: `canHeroPerformAction` weiter unten (Spielgestalter 24.12.2026: auch Abilities mit Aktionskosten sind Aktionen). Stunned still silences outright.
       // Frozen also silences UNLESS the controller has Chilly Dog
       // (Mischief Militia) in play — its aura keeps own-side Frozen
       // Heroes' Abilities usable.
@@ -60697,8 +60697,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const hero = ops.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.charmedBy !== playerIdx) continue;
-        // Bound stays out of ability-activation gates — see same
-        // rationale as the own-side branch above. Frozen lifts for the
+        // Bound: `canHeroPerformAction` weiter unten. Frozen lifts for the
         // activator (charmer) when their Chilly Dog is active.
         if ((hero.statuses?.stunned || hero.statuses?.webbed)) continue;
         if (hero.statuses?.frozen && !chillyDogOwnSide) continue;
@@ -60711,10 +60710,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         // (and the Magic Arts threshold) read from there.
         if (this.isHeroSkillLocked(oi, hi)) continue;
         // Hero-script Action gate (Saint Nicolas, …) — the script
-        // reads against the ACTING player's hand (`playerIdx`), since
-        // they're the one who'd pay the cost when activating through
-        // the charmed Hero.
-        if (!this.canHeroPerformAction(playerIdx, hi)) continue;
+        // finds the acting player itself (`heroSideOf`); gefragt wird der
+        // Held auf SEINER Brettseite `oi` (wie der Server), nicht der eigene Held am gleichen Platz.
+        if (!this.canHeroPerformAction(oi, hi)) continue;
 
         for (const _e of this._aktivierungsStapel(oi, hi)) {
           const zi = _e.zi, slot = _e.slot;
@@ -60746,8 +60744,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero.controlledBy !== playerIdx) continue;
         if (hero.charmedBy != null) continue; // Charme takes priority
-        // Bound doesn't block ability activations — see own-side branch.
-        // Frozen lifts when the controller has Chilly Dog.
+        // Bound: `canHeroPerformAction` weiter unten. Frozen lifts when the controller has Chilly Dog.
         if ((hero.statuses?.stunned || hero.statuses?.webbed)) continue;
         if (hero.statuses?.frozen && !chillyDogOwnSide) continue;
         if (hero._actionLockedTurn === this.gs.turn) continue;
@@ -60755,6 +60752,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Geltungsbereich wie der Rundenstempel darueber.
         if (this.areActionsBlocked(playerIdx)) continue;
         if (this.isHeroSkillLocked(oi, hi)) continue;
+        if (!this.canHeroPerformAction(oi, hi)) continue;
 
         for (const _e of this._aktivierungsStapel(oi, hi)) {
           const zi = _e.zi, slot = _e.slot;
@@ -61391,9 +61389,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Aktionskosten. Die Pruefung sitzt unten beim `isActionCost`.
       const heroLocked = hero._actionLockedTurn === this.gs.turn;
       if (!this.steuertHero(playerIdx, hs, hero)) continue;   // vom Gegner übernommen: nur dessen Liste führt ihn (wie bei den Abilities; der Server lehnte den Klick ab)
-      // Bound restricts only "Actions" (Spell/Attack/Creature plays).
-      // Hero-effect activations are an "effect" per the spec and stay
-      // available under Bound. Stunned / Negated still silence them.
+      // Bound sperrt Heldeneffekte nur, wenn sie eine Aktion kosten (`canHeroPerformAction` beim Aktionskosten-Tor); freie Effekte bleiben. Stunned / Negated still silence them.
       // Frozen also silences UNLESS the controller has Chilly Dog in
       // play (its aura keeps own-side Frozen Heroes' effects usable).
       if ((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
@@ -63933,6 +63929,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts.ohneStatus) {
       const st = hero.statuses;
       if ((st?.frozen || st?.stunned || st?.webbed) && hero.hp > 0 && !this.heroIgnoresHaltStatuses(playerIdx, heroIdx)) return false;
+      // ★ Spielgestalter 24.12.2026: Bound („cannot perform an Action" — Forbidden Zone, Skeleton Death Knight) sperrt JEDE Aktion, auch Abilities und Heldeneffekte, die eine kosten
+      // (Adventurousness, Alchemy, Champion, Güldefaber …). Nur Sperren, die ausdrücklich Attacks, Spells oder Creatures nennen, lassen solche Effekte zu.
+      if (st?.bound && hero.hp > 0) return false;
     }
     // v640: Support-Karten in den Zonen dieses Helden koennen seine
     // Aktionen sperren (`blocksHostHeroActions: true` — Plant Golem:
