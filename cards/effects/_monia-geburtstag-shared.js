@@ -20,6 +20,7 @@
 const NAME = 'Cool Birthday Girl Monia';
 const LADUNGEN = 3;
 const DASH_MS = 600;
+const AUFTRITT_MS = 600;   // Haltezeit zwischen Karteneinblendung und Dash
 
 function ladungsStand(gs) {
   if (!gs._moniaGeb || gs._moniaGeb.turn !== gs.turn) gs._moniaGeb = { turn: gs.turn, used: {} };
@@ -108,14 +109,17 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   eff.geschuetzt.push(inst.id);
   engine.log('monia_birthday_protect', { player: ps.username, card: name, by: trigger, chargesLeft: ladungen(engine, pi) });
 
+  // Auftritt: erst die Zahlung (Kartenflug, Ladung −1) und Monias Kartenbild links neben dem Feld (bei JEDER Annahme, jede kostet eine eigene Ladung), DANN der Dash. Die Figurenfahrt dauert nur
+  // rund 260 ms; direkt nach dem Klick gestartet, ging sie unter dem schließenden Fenster, dem Kartenflug und der Ladungs-Plakette unter (Spielgestalter 24.12.2026).
+  engine.sync();
+  await engine.showTriggeredEffect(NAME, { playerIdx: pi, delayMs: AUFTRITT_MS });
   // Der Dash: Monia rammt zur geschützten Karte (Vorlage Cool Rescuer Monia, `play_ram_animation`).
   engine._broadcastEvent('play_ram_animation', {
     sourceOwner: m.seite, sourceHeroIdx: m.heroIdx,
     targetOwner: engine.physicalSide(inst), targetHeroIdx: inst.heroIdx, targetZoneSlot: inst.zoneSlot,
     cardName: NAME, duration: DASH_MS, trailType: 'fire_stars',
   });
-  engine.sync();
-  await engine._delay(Math.round(DASH_MS * 0.45) + 250);
+  await engine._delay(DASH_MS + 50);   // wie Cool Rescuer Monia: die Fahrt läuft aus, bevor der abgewehrte Effekt weitergeht
   await engine.meldeDeckInAblage(pi, genommen.name || name, { source: NAME });   // Jean, the Undead Clergy & Co.
   await engine.ablageSelbstLoeschung?.(pi, genommen.name || name, { source: NAME });   // Rebelliokai-Creatures löschen sich („sent from anywhere except …")
   return true;
