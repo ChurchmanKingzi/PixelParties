@@ -52,6 +52,6 @@ module.exports = {
   },
   // Für die Einblendungen
   karten: ['Teppes, the Deepsea Vampire', 'Siphem, the Deepsea Demon', 'Barker, the Monster Tamer', 'Arthor, the King of Blackport', 'Toras, Master of all Weapons', 'Fiona, the Princess of Blackport', PR, WI, MO, PI, MU, WW, GOTT, 'Cute Cheese', 'Juice', 'Alchemy', 'Leadership', 'Training', 'Necromancy', SM, 'Monster in a Bottle',
-    'Sickly Cheese', KL, 'Metal Harpyformer', 'Fighting', 'Wheels', 'Critical Strike', 'Quick Attack', 'Book of Doom', 'Golden Ankh', 'Dark Gear', 'Loot the Leftovers', 'Divine Gift of Sacrifice'],
+    'Sickly Cheese', KL, 'Metal Harpyformer', 'Fighting', 'Wheels', 'Critical Strike', 'Quick Attack', 'Controlled Attack', 'Book of Doom', 'Golden Ankh', 'Dark Gear', 'Loot the Leftovers', 'Divine Gift of Sacrifice'],
   figuren: ['teppes-the-deepsea-vampire', 'siphem-the-deepsea-demon', 'barker-the-monster-tamer', 'arthor-the-king-of-blackport', 'toras-master-of-all-weapons', 'fiona-the-princess-of-blackport', 'deepsea-primordium', 'deepsea-witch', 'deepsea-monstrosity', 'deepsea-pirate', 'deepsea-mummy', 'deepsea-werewolf', 'dark-deepsea-god', 'metal-harpyformer', 'deepsea-bats', 'deepsea-skeleton', 'deepsea-jack-o-lantern', 'deepsea-zombie'],
 };
