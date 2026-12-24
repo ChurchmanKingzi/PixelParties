@@ -10,7 +10,7 @@
 //
 //  ── AUFBAU ────────────────────────────────────────────────────────
 //   1. PREIS — `payActivationCost` (VOR dem Reaktionsfenster, bei Negation nicht
-//      erstattet: „when you play this card"). Der Spieler waehlt per Regler 0…Gold;
+//      erstattet: „when you play this card"); bringt ein Effekt sie ins Spiel, fragt `onPlay`. Der Spieler waehlt per Regler 0…Gold;
 //      der Betrag steht danach auf der Area (`counters._pyramidPaid`) und als
 //      Abzeichen `🪙N` am Area-Feld (`areaBadge`) — der Gegner sieht, was „Pay Up" kostet.
 //   2. SUMMON — `areaEffect`/`onAreaEffect`: „both players may once per turn". Die Engine
@@ -247,11 +247,9 @@ module.exports = {
       // Selbst-Platzierung — nur fuer DIESE Instanz, die gerade aus der Hand gespielt wird.
       if (ctx.cardZone !== 'hand') return;
       if (ctx.playedCard?.id !== ctx.card.id) return;
-      // Ohne Vorab-Zahlung (Spielweg ohne `payActivationCost`): Preis 0.
-      if (!ctx.card._pyramidKostenBezahlt) {
-        if (!ctx.card.counters) ctx.card.counters = {};
-        ctx.card.counters[PAID] = 0;
-      }
+      // „bring into play" (Planet in a Bottle, Aquanian Orkallion, Dante, Reality Crack, Spirit of the Barbarian Sword …) zahlt nichts vorab: gefragt wird trotzdem IMMER
+      // (Spielgestalter 24.12.2026) — jetzt, von dem, der sie ins Spiel bringt; die Area kommt auf jeden Fall, also ohne Abbruch (0 Gold ist erlaubt).
+      if (!ctx.card._pyramidKostenBezahlt) await ctx._engine.zahleAktivierungskosten(ctx.card, { pflicht: true });
       delete ctx.card._pyramidKostenBezahlt;
       await ctx._engine.placeArea(ctx.cardOwner, ctx.card);
     },

@@ -125,6 +125,7 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   // DANN die erste leere"): die geteilten Zonen (`shared: true`) stehen VORN, die freien dahinter (wer `[0]` nimmt, nimmt die geteilte);
   // `opts.geteilt === false` schaltet das ab (Aufrufer, die ausdruecklich einen LEEREN Platz brauchen).
   const { canShareInto } = require('./_alice-shared');
+  const { leereZoneReicht } = require('./_multizone-shared');
   const geteilt = [];
   for (const { physOwner, heroIdx: hi, hero } of helden) {
     if (!canHeroSummon(engine, pi, hi, cd, { ...pruef, physOwner })) continue;
@@ -133,9 +134,10 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
     // (`engine.platzierbar`). Vorher legten First Contact, Slippery Polar, Pinaxolotl … daran vorbei weitere Exemplare. `opts.quelle`: 'hand' (Standard) | 'deck' | 'discard' …; `ohneBedingungen` schaltet es ab.
     if (!opts.ohneBedingungen && engine.platzierbar && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: opts.quelle || (opts.levelOpts?.pileSide === 'discard' ? 'discard' : 'hand') })) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
+    const reicht = leereZoneReicht(engine, physOwner, hi, cardName);   // Land Sharks, Turtle: ohne genug freie Zonen bleibt nur die geteilte
     for (let zi = 0; zi < zones.length; zi++) {
       // v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
-      if (!engine.supportSlotBelegt(physOwner, hi, zi)) {
+      if (reicht && !engine.supportSlotBelegt(physOwner, hi, zi)) {
         out.push({
           heroIdx: hi, slotIdx: zi,
           label: `${hero.name} — Slot ${zi + 1}`,

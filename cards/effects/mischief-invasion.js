@@ -118,7 +118,7 @@ function _fremdeZonen(engine, pi, name) {
   const oi = engine.opponentOf(pi), ops = engine.gs.players[oi], out = [];
   (ops?.heroes || []).forEach((h, hi) => {
     if (!h?.name || h.hp <= 0 || engine.heroSideOf(oi, h) === pi || engine.isSupportZoneLocked(oi, hi, { cardName: name, via: 'summon' })) return;
-    for (let si = 0; si < 3; si++) if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ owner: oi, heroIdx: hi, slotIdx: si, fremd: true });
+    for (let si = 0; si < require('./_hooks').grundZonen(ops, hi); si++) if (((ops.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ owner: oi, heroIdx: hi, slotIdx: si, fremd: true });
   });
   return out;
 }

@@ -59,7 +59,7 @@ const {
 function freieZonen(ps, heroIdx) {
   const raus = [];
   const zonen = ps?.supportZones?.[heroIdx] || [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, heroIdx); s++) {
     if (((zonen[s]) || []).length === 0) raus.push(s);
   }
   return raus;

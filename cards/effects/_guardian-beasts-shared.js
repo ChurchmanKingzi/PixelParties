@@ -158,8 +158,9 @@ function buildDiscardGallery(engine, activatorIdx) {
   for (let pi = 0; pi < engine.playerCount(); pi++) {
     const ps = engine.gs?.players?.[pi];
     if (!ps) continue;
-    const dp = ps.discardPile || [];
     const isOwn = pi === activatorIdx;
+    if (isOwn && ablageAusgangGesperrt(engine, pi)) continue;   // gesperrt ist nur die eigene Ablage
+    const dp = ps.discardPile || [];
     const tag = isOwn ? '(yours)' : '(opp)';
     // `pileSide` is consumed by `CardGalleryMultiPrompt` to render a
     // corner badge so the player can tell at a glance which discard
@@ -224,7 +225,7 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
       if (dp[p.idx] !== p.cardName) continue;
       const cardName = dp[p.idx];
       // Engine-direkt: Entnahme über die Stapel-Schicht (v1398: die Kosten sind bezahlt → `_bypassPileLock`/`_bypassDiscardLock`, sonst würden sie halb
-      // bezahlt; die Sperren prüft `ablageLoeschKostenMoeglich` vor der Aktivierung), Ablage in den Gelöscht-Stapel über `legeInStapel`.
+      // bezahlt; gesperrte Karten bietet die Galerie gar nicht an), Ablage in den Gelöscht-Stapel über `legeInStapel`.
       const genommen = engine.takeFromPileSync(ps, 'discard', p.idx, { source: sourceName || ARCHETYPE, _bypassPileLock: true, _bypassDiscardLock: true });
       if (!genommen) continue;
       // ERST entnehmen, DANN die Rettung fragen („would be deleted … instead", Cute Hydra): eine gerettete Karte liegt jetzt auf dem Brett und zählt nicht als gelöscht
@@ -317,11 +318,10 @@ function ruecklegenGeloeschteAblagekarten(engine, geloescht) {
  */
 async function promptAndDeleteFromBothDiscards(ctx, opts = {}) {
   const engine = ctx?._engine;
-  const pi = opts.waehler ?? ctx?._infighting?.waehler ?? ctx?.cardOwner;   // Infighting (`ctx._infighting`, Guardian Beasts): der Infighting-Spieler waehlt und bezahlt die Loeschkosten
+  const pi = opts.waehler ?? zahler(ctx);   // Infighting (`ctx._infighting`, Guardian Beasts): der Infighting-Spieler waehlt und bezahlt die Loeschkosten
   if (engine == null || pi == null) return null;
 
-  const totalAvailable = (engine.gs.players[0]?.discardPile?.length || 0)
-    + (engine.gs.players[1]?.discardPile?.length || 0);
+  const totalAvailable = loeschbareAblage(ctx);
 
   // Filter validCounts to those achievable given the combined pile.
   const requested = Array.isArray(opts.validCounts)
@@ -442,6 +442,18 @@ function multiplesOfK(k, maxN) {
   return out;
 }
 
+/** Wer die Löschkosten bezahlt: der Kontrolleur, bei Infighting dessen Spieler. */
+const zahler = (ctx) => ctx?._infighting?.waehler ?? ctx?.cardOwner;
+
+/**
+ * Wie viele Karten kann er dafür aus BEIDEN Ablagen löschen? Eine Ablage-Sperre (The Eye of Ren, Stäbe, Knight of Kings [B]) betrifft nur die EIGENE Ablage — mit Karten aus der
+ * gegnerischen darf er weiter bezahlen (Spielgestalter 24.12.2026). Jede Aktivierung mit Löschkosten rechnet hiermit, nie mit den Stapelhöhen selbst.
+ */
+function loeschbareAblage(ctx) {
+  const engine = ctx?._engine, pi = zahler(ctx);
+  return engine.gs.players.reduce((n, ps, i) => n + (i === pi && ablageAusgangGesperrt(engine, pi) ? 0 : (ps?.discardPile?.length || 0)), 0);
+}
+
 /**
  * "Delete N cards from MY discard pile" — single-pile variant for
  * cards (Mao's Hero effect) that explicitly target one side. Uses the
@@ -451,19 +463,6 @@ function multiplesOfK(k, maxN) {
  * deletion order. Stops early if the pile runs out before reaching
  * the requested count.
  */
-/**
- * v1398 (Als Ruling 25.9.): Solange der Lockdown von Knight of Kings [B] oder die
- * Ablage-Sperre des Zuges (The Eye of Ren, Staebe) die eigene Ablage sperrt, können Effekte, die als KOSTEN Karten aus der
- * Ablage löschen, gar nicht erst aktiviert werden. Jede Guardian-Beast-
- * Aktivierung mit Löschkosten fragt das als erstes.
- */
-function ablageLoeschKostenMoeglich(ctx) {
-  const engine = ctx?._engine;
-  const pi = ctx?._infighting?.waehler ?? ctx?.cardOwner;   // Infighting: der Infighting-Spieler zahlt die Loeschkosten
-  if (!engine || pi == null) return true;
-  return !ablageAusgangGesperrt(engine, pi);
-}
-
 async function deleteTopOfOwnDiscard(engine, pi, count, sourceName) {
   const ps = engine.gs?.players?.[pi];
   if (!ps?.discardPile) return [];
@@ -476,7 +475,7 @@ async function deleteTopOfOwnDiscard(engine, pi, count, sourceName) {
     // semantics in similar games and is documented in Mao's text as
     // "delete 5 cards" without specifying which.
     const cardName = ps.discardPile[0];
-    // v1398: über die Stapel-Schicht; die Kosten sind bezahlt, die Aktivierungssperre (ablageLoeschKostenMoeglich) lag davor.
+    // v1398: über die Stapel-Schicht; die Kosten sind bezahlt, gesperrte Karten kamen gar nicht zur Wahl.
     const genommen = engine.takeFromPileSync(ps, 'discard', 0, { source: sourceName || ARCHETYPE, _bypassPileLock: true });
     if (!genommen) break;
     if (await engine.loeschRettungAusAblage(genommen, pi, sourceName || ARCHETYPE)) continue;   // gerettet: zählt nicht als gelöscht
@@ -541,7 +540,7 @@ function buildAllBoardTargets(engine, opts = {}) {
 }
 
 module.exports = {
-  ablageLoeschKostenMoeglich,
+  loeschbareAblage,
   ARCHETYPE,
   GUARDIAN_BEAST_CREATURES,
   PER_TURN_FLAG,

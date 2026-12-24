@@ -177,7 +177,7 @@ function freieZonenAller(engine) {
     const ps = engine.gs.players[pi];
     (ps?.heroes || []).forEach((h, hi) => {
       if (!h?.name || h.hp <= 0 || engine.isSupportZoneLocked(pi, hi, { cardName: CARD_NAME, via: 'place' })) return;
-      for (let si = 0; si < 3; si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
+      for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
     });
   }
   return out;

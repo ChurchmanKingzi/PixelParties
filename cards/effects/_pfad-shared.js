@@ -84,7 +84,7 @@ async function waehlePfad(engine, pi, pfade, prompt = {}) {
 function ablageAusgangGesperrt(engine, pi, opts = {}) {
   if (!engine?.gs?.players?.[pi]) return false;
   if (typeof engine.pileOutAllowed === 'function' && !engine.pileOutAllowed(pi, 'discard', { sourceOwner: opts.sourceOwner ?? pi })) return true;
-  return !!engine.isDiscardOutHardLocked?.(pi);
+  return (opts.sourceOwner ?? pi) === pi && !!engine.isDiscardOutHardLocked?.(pi);   // „YOU cannot move cards out of YOUR discard pile“: wer in die Ablage des Gegners greift, darf
 }
 
 /** Kann `pi` gerade keine Karten aus dem Deck bewegen? (Knight of Kings [B]; Ziehen zählt hier nicht.) */

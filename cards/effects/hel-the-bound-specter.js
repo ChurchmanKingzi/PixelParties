@@ -152,7 +152,7 @@ function _findOwnEffectArtifact(engine, ownerIdx, helHeroIdx) {
 /** First empty Support Zone slot index on Hel (0–2), or -1 if full. */
 function _firstFreeSupportSlot(ps, helHeroIdx) {
   const zones = ps.supportZones?.[helHeroIdx] || [[], [], []];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, helHeroIdx); s++) {
     if ((zones[s] || []).length === 0) return s;
   }
   return -1;

@@ -28,7 +28,7 @@ const {
   rangeValidCounts,
   buildAllBoardTargets,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
 
 const CARD_NAME = 'Guardian Beast She';
 const MAX_DELETE = 3;
@@ -50,11 +50,8 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 1) return false;
     return buildAllBoardTargets(engine).length > 0;
   },
@@ -62,8 +59,7 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     const cap = Math.min(MAX_DELETE, total, buildAllBoardTargets(engine).length, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
     if (cap <= 0) return false;
 

@@ -69,6 +69,7 @@ function freieZonen(engine, pi, heroIdx, cardName, selfInstId, opts = {}) {
   const sup = ps.supportZones?.[heroIdx] || [];
   const bis = opts.bis != null ? Math.min(opts.bis, sup.length) : sup.length;
   const frei = [];
+  if (selfInstId && imStapel(engine, engine.cardInstances.find(c => c.id === selfInstId))) selfInstId = null;   // Alice: die Zonen bleiben der Kopie, die liegen bleibt
   for (let z = 0; z < bis; z++) {
     const slot = sup[z] || [];
     if (slot.length === 0) { frei.push(z); continue; }
@@ -91,6 +92,27 @@ function genugZonenFrei(engine, pi, heroIdx, cardName, selfInstId, benoetigt) {
   return freieZonen(engine, pi, heroIdx, cardName, selfInstId).length >= benoetigt;
 }
 
+/** Alice, the Transfer Student: liegt an diesem Helden schon eine Kopie, deren Zone(n) `pi` mit der neuen teilt? Dann braucht sie keine freie Zone (Spielgestalter 24.12.2026). */
+function teiltZonen(engine, pi, seite, heroIdx, cardName) {
+  const { canShareInto } = require('./_alice-shared');
+  return (engine.gs.players[seite]?.supportZones?.[heroIdx] || []).some((_, z) => canShareInto(engine, pi, heroIdx, z, cardName, seite));
+}
+
+/** Liegt `inst` mit einer weiteren (noch nicht besiegten) Kreatur in derselben Zone (Alice-Stapel)? */
+function imStapel(engine, inst) {
+  return !!inst && engine.cardInstances.some(c => c.id !== inst.id && c.zone === 'support' && !c.faceDown && !c._deathResolved && c.heroIdx === inst.heroIdx
+    && c.zoneSlot === inst.zoneSlot && belegung(c) > 0 && engine.physicalSide(c) === engine.physicalSide(inst));
+}
+
+/**
+ * Eine LEERE Zone dieses Helden taugt für die Karte nur, wenn dort genug freie Zonen liegen; reicht es nicht, bleibt allein die geteilte Zone (`teiltZonen`).
+ * Wahr für jede Karte, die keine festen Zonen braucht. Gefragt von `safePlaceInSupport` und den Zonenlisten.
+ */
+function leereZoneReicht(engine, seite, heroIdx, cardName) {
+  const n = Number(cardName && require('./_loader').loadCardEffect(cardName)?.multiZone) || 0;
+  return n < 2 || genugZonenFrei(engine, seite, heroIdx, cardName, null, n);
+}
+
 /**
  * `canSummon` fuer eine Mehrzonen-Kreatur — beide Fragen, die die
  * Engine stellt:
@@ -109,7 +131,7 @@ function canSummonMultiZone(ctx, cardName, benoetigt = BELEGT_STANDARD) {
 
   if (typeof heroIdx === 'number' && heroIdx >= 0) {
     const seite = ctx.cardHeroOwner ?? engine.heldSeiteFuer(pi, heroIdx);   // Brettseite des Helden (Golden Apple, Mind Control …: die Zonen des ÜBERNOMMENEN Helden zählen)
-    return genugZonenFrei(engine, seite, heroIdx, cardName, ctx.card?.id, benoetigt);
+    return genugZonenFrei(engine, seite, heroIdx, cardName, ctx.card?.id, benoetigt) || teiltZonen(engine, pi, seite, heroIdx, cardName);
   }
 
   const cardData = engine._getCardDB()[ctx.cardName];
@@ -117,7 +139,7 @@ function canSummonMultiZone(ctx, cardName, benoetigt = BELEGT_STANDARD) {
   return engine.irgendeinHeld(pi, (hi, seite, hero) => hero.hp > 0 && !hero.statuses?.frozen && !hero.statuses?.stunned
     && (seite === pi || engine.kontrollRechte(seite, hi).beschwoeren)
     && engine.heroMeetsLevelReq(seite, hi, cardData, seite !== pi ? { levelSourcePi: pi } : {})
-    && genugZonenFrei(engine, seite, hi, cardName, null, benoetigt));
+    && (genugZonenFrei(engine, seite, hi, cardName, null, benoetigt) || teiltZonen(engine, pi, seite, hi, cardName)));
 }
 
 /**
@@ -132,6 +154,7 @@ function claimZones(ctx, logTyp, benoetigt = belegung(ctx.card) || BELEGT_STANDA
   if (!ps) return false;
   const heroIdx = ctx.cardHeroIdx;
   const eigenerPlatz = ctx.card.zoneSlot;
+  if (imStapel(engine, ctx.card)) return false;   // Alice: sie teilt die schon belegten Zonen
   const sup = ps.supportZones?.[heroIdx];
   if (!sup) return false;
   // Ueber die TATSAECHLICHE Zonenzahl laufen (Inselzonen haengen hinten
@@ -162,8 +185,21 @@ function belegung(inst) {
 }
 
 function mehrzonenAm(engine, seite, heroIdx, ohneId = null) {
-  return engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx && c.id !== ohneId && c.zoneSlot >= 0
-    && engine.physicalSide(c) === seite && belegung(c) > 0);
+  const plaetze = new Set();   // Kopien in EINER Zone (Alice) belegen ihre Zonen gemeinsam: je Platz zählt eine
+  return engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && !c._deathResolved && c.heroIdx === heroIdx && c.id !== ohneId && c.zoneSlot >= 0
+    && engine.physicalSide(c) === seite && belegung(c) > 0 && !plaetze.has(c.zoneSlot) && plaetze.add(c.zoneSlot));
+}
+
+/**
+ * Hat eine Mehrzonen-Kreatur weniger Zonen als ihr zustehen (Barrel Home hat welche geschlossen, eine andere Karte zog hinein), belegt sie frei gewordene Zonen ihres Helden wieder — bis zu
+ * ihrer Zahl. Aufruf beim Zonen-Umbau und mit `alleZonenNachziehen`. @returns {number} neu belegte Zonen
+ */
+function nachbelegen(engine, seite, heroIdx) {
+  const soll = mehrzonenAm(engine, seite, heroIdx).reduce((a, c) => a + (belegung(c) === BELEGT_ALLE ? 0 : belegung(c) - 1), 0);
+  if (!soll) return 0;
+  const ps = engine.gs.players[seite];
+  const marken = (ps.supportZones?.[heroIdx] || []).filter(z => z?.length === 1 && z[0] === ZONE_BLOCKED).length;
+  return besetzePlatzhalter(ps, heroIdx, -1, soll - marken);
 }
 
 /**
@@ -177,7 +213,7 @@ function belegeZonen(engine, inst) {
   const seite = engine.physicalSide(inst);
   const ps = engine.gs.players[seite];
   const sup = ps?.supportZones?.[inst.heroIdx];
-  if (!sup) return;
+  if (!sup || imStapel(engine, inst)) return;
   const marken = sup.filter(z => z?.length === 1 && z[0] === ZONE_BLOCKED).length;
   const anderer = mehrzonenAm(engine, seite, inst.heroIdx, inst.id).reduce((a, c) => a + belegung(c) - 1, 0);
   if (besetzePlatzhalter(ps, inst.heroIdx, inst.zoneSlot, Math.min(n - 1, n - 1 + anderer - marken)) > 0) engine.sync();
@@ -191,6 +227,7 @@ function raeumeZonen(engine, inst, { seite, heroIdx, slot }) {
   for (let z = 0; z < sup.length; z++) if (sup[z]?.length === 1 && sup[z][0] === ZONE_BLOCKED) marken.push(z);
   if (marken.length === 0) return;
   const reihe = mehrzonenAm(engine, seite, heroIdx, inst.id).map(c => ({ slot: c.zoneSlot, n: belegung(c) - 1 }));
+  if (reihe.some(r => r.slot === slot)) return;   // Alice: solange noch eine Kopie in der Zone liegt, bleiben die gemeinsamen Zonen belegt
   if (reihe.some(r => r.n === BELEGT_ALLE)) return;   // der Boulder am selben Helden hält jede freie Zone
   let meine = marken;
   if (n === BELEGT_ALLE) meine = marken.slice(reihe.reduce((a, r) => a + r.n, 0));   // die Zonen der übrigen Mehrzonen-Kreaturen bleiben gesperrt
@@ -204,14 +241,14 @@ function raeumeZonen(engine, inst, { seite, heroIdx, slot }) {
 }
 
 /**
- * Zonen eines Heros, die NUR ein Boulder in a Bottle („occupies all free Support Zones") sperrt — dort liegt keine Karte. Fällt so eine Zone weg oder braucht sie eine andere Karte beim
- * Umbau (Barrel Home, Gigalopolis: `_zonen-welt-shared.js`), zählt sie als frei; der Boulder belegt eben, was übrig ist. Die festen drei Zonen von Land Sharks/Turtle bleiben gezählt.
+ * Zonen eines Heros, die nur GESPERRT sind (Boulder in a Bottle, die weiteren Zonen von Land Sharks/Turtle) — dort liegt keine Karte. Fällt so eine Zone weg oder braucht sie eine andere
+ * Karte beim Umbau (Barrel Home, Gigalopolis: `_zonen-welt-shared.js`), zählt sie als frei; die Kreatur belegt eben, was übrig ist (Spielgestalter 24.12.2026: Land Sharks und Turtle
+ * „bleiben am Leben" und belegen „nur noch die vorhandenen Zonen"). Reihenfolge: erst die des Boulders, dann die der übrigen, je von rechts.
  */
-function boulderZonen(engine, seite, heroIdx) {
-  const am = mehrzonenAm(engine, seite, heroIdx);
-  if (!am.some(c => belegung(c) === BELEGT_ALLE)) return [];
+function gesperrteZonen(engine, seite, heroIdx) {
   const marken = (engine.gs.players[seite]?.supportZones?.[heroIdx] || []).flatMap((s, z) => (s?.length === 1 && s[0] === ZONE_BLOCKED ? [z] : []));
-  return marken.slice(am.reduce((a, c) => a + (belegung(c) === BELEGT_ALLE ? 0 : belegung(c) - 1), 0));
+  const fest = mehrzonenAm(engine, seite, heroIdx).reduce((a, c) => a + (belegung(c) === BELEGT_ALLE ? 0 : belegung(c) - 1), 0);
+  return [...marken.slice(fest).reverse(), ...marken.slice(0, fest).reverse()];
 }
 
 /**
@@ -223,6 +260,7 @@ function alleZonenNachziehen(engine) {
   const gs = engine.gs;
   if (engine._inReactionCheck || gs.surprisePending || (gs._spellResolutionDepth || 0) > 0 || gs.players.some(p => p?._resolvingCard)) return;   // es löst noch etwas auf
   let gesetzt = 0;
+  for (const c of engine.cardInstances) if (c.zone === 'support' && belegung(c) > 0) gesetzt += nachbelegen(engine, engine.physicalSide(c), c.heroIdx);   // Land Sharks, Turtle: wieder bis zu drei Zonen
   for (const c of engine.cardInstances) {
     if (c.zone !== 'support' || c.faceDown || !(c.zoneSlot >= 0) || belegung(c) !== BELEGT_ALLE) continue;
     const seite = engine.physicalSide(c), ps = gs.players[seite], sup = ps?.supportZones?.[c.heroIdx];
@@ -256,33 +294,25 @@ function alleZonenNachziehen(engine) {
  * Erkannt werden Mehrzonen-Kreaturen an `multiZone` in ihrem Skript —
  * der Zahl der Zonen, die sie einnehmen.
  */
-async function handleIslandRemoval(engine, pi, heroIdx, abIdx) {
+async function handleIslandRemoval(engine, pi, heroIdx, abIdx, platzDerInsel = null) {
   const ps = engine.gs?.players?.[pi];
   if (!ps) return;
   const sup = ps.supportZones?.[heroIdx];
   if (!sup) return;
 
-  let loader = null;
-  try { loader = require('./_loader'); } catch { return; }
-
-  const anker = engine.cardInstances.filter(c =>
-    c.zone === 'support' && c.heroIdx === heroIdx
-    && (c.controller ?? c.owner) === pi
-    && c.zoneSlot >= 0);
-
-  for (const inst of anker) {
-    let script = null;
-    try { script = loader.loadCardEffect(inst.name); } catch { script = null; }
-    const benoetigt = Number(script?.multiZone) || 0;
-    if (benoetigt < 2) continue;
+  for (const inst of mehrzonenAm(engine, pi, heroIdx)) {
+    if (belegung(inst) === BELEGT_ALLE) continue;
+    // Barrel Home versiegelte Zonen fehlen der Kreatur ohnehin: sie belegt dann eben nur die vorhandenen (Spielgestalter 24.12.2026).
+    // Der Platz der Insel selbst ist gleich frei und zählt mit; belegt wird er, sobald sie weg ist (`nachbelegen`).
+    const benoetigt = Math.max(1, belegung(inst) - sup.slice(0, abIdx).filter((z, i) => z?.[0] === '_ZoneBarrel' || i === platzDerInsel).length);
+    const kopien = engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx && c.zoneSlot === inst.zoneSlot && belegung(c) > 0 && engine.physicalSide(c) === pi);   // Alice-Stapel: alle ziehen mit
 
     // Welche Zonen gehoeren dieser Kreatur gerade?
     const eigene = [];
     for (let z = 0; z < sup.length; z++) {
       const slot = sup[z] || [];
-      if (slot.length !== 1) continue;
       if (z === inst.zoneSlot && slot[0] === inst.name) { eigene.push(z); continue; }
-      if (slot[0] === ZONE_BLOCKED) eigene.push(z);
+      if (slot.length === 1 && slot[0] === ZONE_BLOCKED) eigene.push(z);
     }
     // Nicht betroffen, wenn nichts davon im wegfallenden Abschnitt liegt.
     if (!eigene.some(z => z >= abIdx)) continue;
@@ -297,18 +327,18 @@ async function handleIslandRemoval(engine, pi, heroIdx, abIdx) {
 
     if (frei.length >= benoetigt) {
       const ziel = frei.slice(0, benoetigt);
-      sup[ziel[0]] = [inst.name];
-      inst.zoneSlot = ziel[0];
+      sup[ziel[0]] = kopien.map(c => c.name);
+      for (const c of kopien) c.zoneSlot = ziel[0];
       for (let i = 1; i < ziel.length; i++) sup[ziel[i]] = [ZONE_BLOCKED];
       engine.log('multizone_reseated', {
         player: ps.username, card: inst.name, hero: ps.heroes?.[heroIdx]?.name,
         slot: ziel[0],
       });
     } else {
-      engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
-      const zielPs = engine.gs.players[inst.originalOwner ?? inst.owner];
-      if (zielPs) {
-        engine.legeInStapel(zielPs, inst._swagdriRouteToDelete ? 'deleted' : 'discard', inst.name);   // W18a (Swagdri, A04-30): von Swagdri ausgespielt → gelöscht statt Ablage
+      engine.cardInstances = engine.cardInstances.filter(c => !kopien.includes(c));
+      for (const c of kopien) {
+        const zielPs = engine.gs.players[c.originalOwner ?? c.owner];
+        if (zielPs) engine.legeInStapel(zielPs, c._swagdriRouteToDelete ? 'deleted' : 'discard', c.name);   // W18a (Swagdri, A04-30): von Swagdri ausgespielt → gelöscht statt Ablage
       }
       engine.log('multizone_no_room', {
         player: ps.username, card: inst.name, hero: ps.heroes?.[heroIdx]?.name,
@@ -385,7 +415,11 @@ module.exports = {
   belegung,
   belegeZonen,
   raeumeZonen,
-  boulderZonen,
+  gesperrteZonen,
+  nachbelegen,
+  teiltZonen,
+  imStapel,
+  leereZoneReicht,
   besetzePlatzhalter,
   handleIslandRemoval,
   multiZoneHooks,

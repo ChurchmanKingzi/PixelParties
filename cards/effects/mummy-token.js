@@ -19,7 +19,7 @@ function tokenZonen(engine, gegner) {
   return kontrollierteZonenZiele(engine, gegner, (ps, hi) => {
     const zonen = ps.supportZones[hi] || [];
     if (zonen.some(slot => (slot || []).includes('Mummy Token'))) return null;
-    if (!zonen.slice(0, 3).some(slot => (slot || []).length === 0)) return null;
+    if (!zonen.slice(0, require('./_hooks').grundZonen(ps, hi)).some(slot => (slot || []).length === 0)) return null;
     return kreaturPlaetze(zonen).filter(si => (zonen[si] || []).length === 0);
   });
 }

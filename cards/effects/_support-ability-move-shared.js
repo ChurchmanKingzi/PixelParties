@@ -15,13 +15,13 @@
 //
 //  Die Mitwanderer sind Beschreibungen `{ art, seite, col, slot, namen, insts }`:
 //    art 'stapel'  Ability-Stapel (auch schlafende, die die Schlange hält); ganzer Slot
-//    art 'gilt'    Karte, die nur als Ability gilt (Cloak of Edge), nur Compulsory Body Swap
+//    art 'gilt'    Karte, die nur als Ability gilt (Cloak of Edge); bei Teleport nur, wenn drüben Platz ist
 //    art 'puppet'  Puppet-Token (Tri Fecta / Tri Ad), nur Teleport
 // ═══════════════════════════════════════════════════════════════════
 
 'use strict';
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, grundZonen } = require('./_hooks');
 
 function istAbilityName(engine, name) {
   const cd = engine._getCardDB()[name];
@@ -81,7 +81,7 @@ function planeVerlagerung(engine, A, B) {
     const alleZonen = Math.max(3, (gs.players[ziel.seite]?.supportZones?.[ziel.col] || []).length);
     const belegt = new Set();
     for (const m of [...q.von.movers].sort((x, y) => x.slot - y.slot)) {
-      const n = m.art === 'gilt' ? 3 : alleZonen;   // Zusatzzonen nehmen nur Creatures
+      const n = m.art === 'gilt' ? grundZonen(gs.players[ziel.seite], ziel.col) : alleZonen;   // Zusatzzonen nehmen nur Creatures
       let slot = -1;
       if (m.slot < n && !blockiert(ziel.seite, ziel.col, m.slot) && !belegt.has(m.slot)) slot = m.slot;
       else for (let s = 0; s < n; s++) if (!blockiert(ziel.seite, ziel.col, s) && !belegt.has(s)) { slot = s; break; }

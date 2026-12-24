@@ -51,7 +51,7 @@ function freieZonen(ps, hi, engine, pi, deadName) {
   const pflicht = engine && deadName ? engine.equipPflichtPlatz(pi, hi, deadName) : -1;
   if (pflicht >= 0) return [pflicht];
   const out = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) {
     if (((ps.supportZones[hi] || [])[si] || []).length === 0) out.push(si);
   }
   return out;

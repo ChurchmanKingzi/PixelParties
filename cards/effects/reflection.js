@@ -152,7 +152,7 @@ module.exports = {
       const basis = anh ? moeglichkeiten(engine, pi, sourceInfo, { mitGesperrten: true }) : ziele;
       const mitZonen = anh && !engine.isCpuPlayer(pi)
         ? basis.flatMap(t => (t.type === 'hero' && !t.ineligible)
-          ? [t, ...freieZonenZiele(t.owner, t.heroIdx, [0, 1, 2].filter(si => ((engine.gs.players[t.owner]?.supportZones?.[t.heroIdx] || [])[si] || []).length === 0))]
+          ? [t, ...freieZonenZiele(t.owner, t.heroIdx, [...Array(require('./_hooks').grundZonen(engine.gs.players[t.owner], t.heroIdx)).keys()].filter(si => ((engine.gs.players[t.owner]?.supportZones?.[t.heroIdx] || [])[si] || []).length === 0))]
           : [t])
         : basis;
       const ids = await engine.promptEffectTarget(pi, mitZonen, {

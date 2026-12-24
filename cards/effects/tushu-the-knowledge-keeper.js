@@ -34,7 +34,7 @@ function tokenName(spellName) { return `${spellName} Scroll Token`; }
 
 /** Erste echt freie Basis-Zone (Alice-Teilen gilt für Scrolls nie). -1 = keine. */
 function freierPlatz(engine, feld, heroIdx) {
-  for (let z = 0; z < 3; z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return z;
+  for (let z = 0; z < require('./_hooks').grundZonen(engine.gs.players[feld], heroIdx); z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return z;
   return -1;
 }
 

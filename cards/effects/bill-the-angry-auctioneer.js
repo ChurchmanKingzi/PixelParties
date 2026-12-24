@@ -130,7 +130,7 @@ module.exports = {
       const stapelSlot = (hi) => (ES.teilenAktiv(engine, pi, hi) ? ES.stapelPlatz(engine, pi, hi) : -1);
       const hasFreeZone = (hi) => {
         const supZones = ps.supportZones[hi] || [[], [], []];
-        for (let s = 0; s < 3; s++) {
+        for (let s = 0; s < require('./_hooks').grundZonen(ps, hi); s++) {
           if ((supZones[s] || []).length === 0) return true;
         }
         return stapelSlot(hi) >= 0;   // Darion: der Stapel nimmt weitere Equips auf
@@ -250,7 +250,7 @@ module.exports = {
           // Free support zone targets
           const supZones = ps.supportZones[h.heroIdx] || [[], [], []];
           const _stapel = stapelSlot(h.heroIdx);   // Darion: der Stapel ist der einzige Platz
-          for (let s = 0; s < 3; s++) {
+          for (let s = 0; s < require('./_hooks').grundZonen(ps, h.heroIdx); s++) {
             if (_stapel >= 0 ? s === _stapel : (supZones[s] || []).length === 0) {
               targets.push({
                 id: `equip-${pi}-${h.heroIdx}-${s}`, type: 'equip',
@@ -274,7 +274,7 @@ module.exports = {
         // Hero click → find first free support zone
         const supZones = ps.supportZones[target.heroIdx] || [[], [], []];
         if (stapelSlot(target.heroIdx) >= 0) return { heroIdx: target.heroIdx, slotIdx: stapelSlot(target.heroIdx) };   // Darion
-        for (let s = 0; s < 3; s++) {
+        for (let s = 0; s < require('./_hooks').grundZonen(ps, target.heroIdx); s++) {
           if ((supZones[s] || []).length === 0) return { heroIdx: target.heroIdx, slotIdx: s };
         }
         return null;

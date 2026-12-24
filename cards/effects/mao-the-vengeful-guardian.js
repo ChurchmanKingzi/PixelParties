@@ -31,7 +31,8 @@ const {
   promptAndDeleteFromBothDiscards,
   isGuardianBeastCreature,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Mao, the Vengeful Guardian';
 const DELETE_COST = 5;
@@ -80,7 +81,8 @@ function bestieNachZahlungAktivierbar(engine, inst, entfernen) {
   };
   if (entfernen) return mitEntfernt(entfernen);
   // je Ablage die Entfernungs-Reihenfolge: Nicht-Guardian-Beast-Karten zuerst
-  const reihenfolge = spieler.map(p => ((p && p.discardPile) || []).map((n, k) => ({ n, k }))
+  const gesperrt = ablageAusgangGesperrt(engine, inst.controller) ? inst.controller : -1;   // die eigene Ablage zahlt dann nicht mit
+  const reihenfolge = spieler.map((p, i) => ((p && i !== gesperrt && p.discardPile) || []).map((n, k) => ({ n, k }))
     .sort((a, b) => Number(isGuardianBeastCreature(a.n)) - Number(isGuardianBeastCreature(b.n))));
   // alle Verteilungen der DELETE_COST Karten auf die Ablagen durchprobieren
   const probiere = (pile, rest, rm) => {
@@ -120,16 +122,13 @@ module.exports = {
   heroEffect: true,
 
   canActivateHeroEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
     if (!ps) return false;
     // Cost may be paid out of EITHER discard pile, so the combined
     // total is what matters — same gate as the Guardian Beast Creatures.
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < DELETE_COST) return false;
     if (getRefirable(engine, pi).length === 0) return false;
     return true;
@@ -144,8 +143,7 @@ module.exports = {
 
     const refirable = getRefirable(engine, pi);
     if (refirable.length === 0) return false;
-    const totalDiscards = (gs.players[0]?.discardPile?.length || 0)
-      + (gs.players[1]?.discardPile?.length || 0);
+    const totalDiscards = loeschbareAblage(ctx);
     if (totalDiscards < DELETE_COST) return false;
 
     // Step 1: pick which Creature to re-fire. Surface ALL own face-up

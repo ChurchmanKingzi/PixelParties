@@ -2,8 +2,8 @@
 //  CARD EFFECT: "Codumbus, the Clueless Voyager"
 //  Hero · 400 HP · 80 ATK · Starting Abilities: Luck, Pillage
 //
-//  "Once per turn, when you would draw exactly 1 card through an
-//   effect, you may make your opponent declare a card type (Attack/
+//  "Once per turn, when you would draw exactly 1 card from your deck
+//   through an effect, you may make your opponent declare a card type (Attack/
 //   Spell/Creature, Ability, Artifact, Potion, Hero) and reveal the card
 //   instead. If it's a card of the declared type, add it to your hand
 //   and draw 2 additional cards. Otherwise, delete it and send the top
@@ -11,7 +11,7 @@
 //
 //  ── UMSETZUNG / LESARTEN ──────────────────────────────────────────
 //  • Hook `beforeDrawBatch` (feuert nur bei Effekt-Zuegen, nicht beim
-//    Rundeneinkommen, und nur fuer die Hauptziehung): eigener Zug,
+//    Rundeneinkommen, und nur fuer das HAUPTDECK: „from your deck“, Spielgestalter 24.12.2026): eigener Zug,
 //    `amount === 1`, Deck nicht leer. Die Ziehung wird mit
 //    `setAmount(0)` ersetzt („instead"); kann sie nicht reduziert werden
 //    (`cannotBeReduced`), passiert nichts und das HOPT bleibt frei.
@@ -55,7 +55,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
       if (!ps || ctx.playerIdx !== pi) return;                    // „you would draw"
-      if ((ctx.deckType || 'main') !== 'main') return;
+      if ((ctx.deckType || 'main') !== 'main' || (ctx.deckOwner ?? pi) !== pi) return;   // „from your deck“: weder Potion Deck noch Gegnerdeck
       if (ctx.amount !== 1 || ctx.effektGesamt > 1) return;        // „exactly 1" (der ganze Effekt: Haupt- und Potion Deck zusammen)
       if ((ps.mainDeck || []).length === 0) return;
       if (engine.gs.hoptUsed?.[`codumbus:${pi}`] === engine.gs.turn) return;

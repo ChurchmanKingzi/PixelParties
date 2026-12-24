@@ -57,7 +57,7 @@ const SZENEN = {
       h.on(/Teleport/, ['hero-0-0', 'hero-0-1'], { kind: 'target' }); await h.play(0, 'Teleport', { hero: 0 }); r.push([s, zahl(h, /Barrel Home/), h.sup(0), h.ps[0].discardPile]); }
     return r;
   },
-  // Barrel Home zählt Karten, nicht gesperrte Zonen: Boulder in a Bottle mit einer weiteren Creature verliert nichts, Land Sharks und Populated Island Turtle rücken aus der Gigalopolis-Zone in die Grundzonen; bei drei Karten muss weiter eine gehen
+  // Barrel Home zählt Karten, nicht gesperrte Zonen: Boulder in a Bottle mit einer weiteren Creature verliert nichts, Land Sharks und Populated Island Turtle rücken aus der Gigalopolis-Zone in die Grundzonen; bei drei Karten muss weiter eine gehen, neben einer weiteren Creature belegen die Haie nur die übrigen Zonen
   fass: async () => {
     const r = [], kurz = (g, p) => [g.sup(p)[0].map(x => x.replace('_ZoneBlocked', 'X').replace('_ZoneBarrel', 'Fass')), g.ps[p].discardPile, g.find(/Barrel Home/).length];
     for (const sup of [[BIRD], [BIRD, BIRD], []]) { const g = await game({ hand: ['Boulder in a Bottle', 'Barrel Home'], heroes: [{ abil: [DE] }] }, { heroes: [{ sup }] }, { phase: 2 }); g.on(/Boulder/, ['hero-1-0'], { kind: 'target' });

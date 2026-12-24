@@ -50,7 +50,7 @@ function geltendOrt(engine, seite, heroIdx, name, wunsch) {
   if (engine.isSupportZoneLocked(seite, heroIdx, { cardName: name, via: 'equip' })) return null;
   const pflicht = engine.equipPflichtPlatz(seite, heroIdx, name);
   if (pflicht >= 0) return { art: 'support', slot: pflicht };
-  const slot = [wunsch, 0, 1, 2].find(z => z >= 0 && z < 3 && !engine.supportSlotBelegt(seite, heroIdx, z));
+  const slot = [wunsch, ...Array(require('./_hooks').grundZonen(engine.gs.players[seite], heroIdx)).keys()].find(z => z >= 0 && z < require('./_hooks').grundZonen(engine.gs.players[seite], heroIdx) && !engine.supportSlotBelegt(seite, heroIdx, z));
   return slot == null ? null : { art: 'support', slot };
 }
 

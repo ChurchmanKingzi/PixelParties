@@ -77,7 +77,7 @@ function traegerPlaetze(engine, pi, name, ability = companionAbility(name), opts
   const { candidateHosts } = require('./_attachment-shared');
   const je = new Map();
   for (const h of candidateHosts(engine.gs, pi, engine, {
-    cardName: name, nurEigene: !!opts.start,
+    cardName: name, nurEigene: !!opts.start, nutzer: !opts.start,
     heroFilter: (hero, hi, side) => heldGeeignet(engine, side, hi, ability, opts),
   })) {
     const k = `${h.side}:${h.heroIdx}`;
@@ -310,7 +310,7 @@ function companionSpell({ name, ability, hooks = {}, extras = {} }) {
         }
         const { attachToHero } = require('./_attachment-shared');
         const res = await attachToHero(ctx, name, {
-          cardName: name, preferCaster: true,
+          cardName: name, preferCaster: true, nutzer: true,
           heroFilter: (h, hi, side) => hi === heroIdx && side === seite,
         });
         if (!res) return;

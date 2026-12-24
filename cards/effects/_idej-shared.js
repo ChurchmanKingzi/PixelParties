@@ -43,7 +43,7 @@ function isIdejProjection(name) {
 function freeSupportSlots(ps, heroIdx) {
   const sz = (ps?.supportZones || [])[heroIdx] || [];
   const out = [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, heroIdx); s++) {
     if (((sz[s] || []).length) === 0) out.push(s);
   }
   return out;

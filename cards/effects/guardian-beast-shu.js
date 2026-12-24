@@ -41,15 +41,15 @@ const {
   promptAndDeleteFromBothDiscards,
   multiplesOfK,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
-const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
+const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Guardian Beast Shu';
 
-/** Kopien des Namens in der eigenen Auswahlmenge (Deck + eigene Ablage); eine Such-Sperre nimmt ihren Stapel heraus. */
+/** Kopien des Namens in der eigenen Auswahlmenge (Deck + eigene Ablage); eine Such- oder Ausgangssperre nimmt ihren Stapel heraus. */
 function kopienZaehlen(engine, pi, name) {
   const ps = engine.gs.players[pi];
-  const deck = engine._isSearchBlocked(pi, {}, 'deck') ? 0 : (ps?.mainDeck || []).filter(n => n === name).length;
-  const ablage = engine._isSearchBlocked(pi, {}, 'discard') ? 0 : (ps?.discardPile || []).filter(n => n === name).length;
+  const deck = engine._isSearchBlocked(pi, {}, 'deck') || deckAusgangGesperrt(engine, pi) ? 0 : (ps?.mainDeck || []).filter(n => n === name).length;
+  const ablage = engine._isSearchBlocked(pi, {}, 'discard') || ablageAusgangGesperrt(engine, pi) ? 0 : (ps?.discardPile || []).filter(n => n === name).length;
   return { deck, ablage, summe: deck + ablage };
 }
 
@@ -82,12 +82,9 @@ module.exports = {
     // kommen auf SEINE Hand; Shu selbst ist kein Ziel. Ohne passende Karten in Deck und Ablage des Infighting-Spielers ist Shu dann nicht einsetzbar.
     const inf = ctx._infighting || null;
     const sucher = inf ? inf.waehler : pi;
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (inf ? ablageAusgangGesperrt(engine, sucher) : !ablageLoeschKostenMoeglich(ctx)) return false;
     // Z6 (A07-23): die Kopien kommen aus Deck/Ablage auf die Hand - sind beide Stapel gesperrt (Hand-/Such-Sperre), waeren nur die Kosten weg.
     if (engine._isSearchBlocked(sucher, {}, 'deck') && engine._isSearchBlocked(sucher, {}, 'discard')) return false;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 4) return false;
     // Need at least one own on-board creature whose name still appears
     // in our deck — otherwise there's nothing to search up. Token
@@ -108,8 +105,7 @@ module.exports = {
     const ps = engine.gs.players[sucher];
     if (!ps) return false;
     if (engine._isSearchBlocked(sucher, {}, 'deck') && engine._isSearchBlocked(sucher, {}, 'discard')) return false;   // Z6 (A07-23)
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 4) return false;
 
     // Surface ALL own on-board Creatures so the player can see what

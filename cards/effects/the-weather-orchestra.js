@@ -71,7 +71,7 @@ function ownFreeBaseZones(engine, pi) {
     if (hero.hp <= 0 || (seite !== pi && !engine.kontrollRechte(seite, hi).ausruesten)) continue;
     const zonen = engine.gs.players[seite].supportZones[hi] || [];
     let frei = 0;
-    for (let si = 0; si < 3; si++) if ((zonen[si] || []).length === 0) frei++;
+    for (let si = 0; si < require('./_hooks').grundZonen(engine.gs.players[seite], hi); si++) if ((zonen[si] || []).length === 0) frei++;
     if (ES.teilenAktiv(engine, seite, hi) && (frei > 0 || ES.stapelPlatz(engine, seite, hi) >= 0)) return Infinity;
     n += frei;
   }

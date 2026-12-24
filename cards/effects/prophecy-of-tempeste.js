@@ -89,7 +89,7 @@ function umleitFrage(wer, betrag, quelle, hostName, unreduzierbar) {
 
 function findFreeSlot(ps, heroIdx) {
   const sz = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if (((sz[si] || []).length) === 0) return si;
   }
   return -1;

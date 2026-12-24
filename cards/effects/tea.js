@@ -147,7 +147,7 @@ function getSecondTargets(gs, engine, firstTarget, removedStatuses, poisonStacks
       if (brauchtPlatz && !engine.hatFreienSupportPlatz(pi, t.heroIdx)) continue;   // v1168
       targets.push(t);
       // Held ODER freie Support Zone (Spielgestalter 18.12.2026): die Anhängsel-Karte zieht in die gewählte Zone um (`_zonen-ziele-shared.js`).
-      if (brauchtPlatz) targets.push(...freieZonenZiele(pi, t.heroIdx, [0, 1, 2].filter(si => ((gs.players[pi].supportZones?.[t.heroIdx] || [])[si] || []).length === 0)));
+      if (brauchtPlatz) targets.push(...freieZonenZiele(pi, t.heroIdx, [...Array(require('./_hooks').grundZonen(gs.players[pi], t.heroIdx)).keys()].filter(si => ((gs.players[pi].supportZones?.[t.heroIdx] || [])[si] || []).length === 0)));
     }
 
     // Creatures

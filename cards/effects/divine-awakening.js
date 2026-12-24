@@ -35,7 +35,7 @@ const CARD_NAME = 'Divine Awakening';
 /** Linkeste freie Support-Zone dieses Helden, sonst -1. */
 function findFreeSlot(ps, heroIdx) {
   const slots = ps.supportZones?.[heroIdx] || [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if (!slots[si] || slots[si].length === 0) return si;
   }
   return -1;
