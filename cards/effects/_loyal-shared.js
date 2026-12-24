@@ -91,6 +91,7 @@ function getLoyalsInHand(ps, engine, opts = {}) {
  * (different-name tutor) and Rottweiler (any Loyal from deck).
  */
 function getLoyalsInDeck(ps, engine, opts = {}) {
+  if (engine?.gs && require('./_pfad-shared').deckAusgangGesperrt(engine, engine.gs.players.indexOf(ps))) return [];   // Knight of Kings [B]: nichts verlässt das Deck
   const counts = {};
   for (const cn of (ps?.mainDeck || [])) {
     if (opts.exclude && cn === opts.exclude) continue;

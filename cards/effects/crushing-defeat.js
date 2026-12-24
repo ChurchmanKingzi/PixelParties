@@ -45,6 +45,7 @@ function kontrolliertCreature(engine, pi) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   activeIn: ['hand'],
   isCreaturesDefeatedReaction: true,
 

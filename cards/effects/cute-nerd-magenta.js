@@ -20,6 +20,7 @@ const { cpuBesteMillKarte } = require('./_mill-pick-shared');
 const CARD_NAME = 'Cute Nerd Magenta';
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   activeIn: ['hero'],
   heroEffect: true,
 

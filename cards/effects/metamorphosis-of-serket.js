@@ -134,7 +134,7 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
     }
   };
   pruefe(ps.hand || [], 'hand');
-  if (!(opts.erste && out.length) && !engine._isSearchBlocked(pi, { source: CARD_NAME }, 'deck')) pruefe(ps.mainDeck || [], 'deck');
+  if (!(opts.erste && out.length) && !engine._isSearchBlocked(pi, { source: CARD_NAME }, 'deck') && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) pruefe(ps.mainDeck || [], 'deck');
   return out.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));
 }
 

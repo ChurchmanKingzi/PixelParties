@@ -110,6 +110,7 @@ module.exports = {
       const choice = await engine.promptGeneric(pi, {
         type: 'cardGallery',
         cards: remainingPeeked.map(name => ({ name, source: 'deck' })),
+        stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
         title: CARD_NAME,
         description: `Choose a card from the top ${peekCount} of ${ops.username}'s deck to add to your Hand. (${p + 1}/${maxPicks})`,
         confirmLabel: '🎯 Take',

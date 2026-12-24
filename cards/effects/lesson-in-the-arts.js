@@ -32,6 +32,7 @@ function kannAufnehmen(engine, hs, hi) {
 
 // ★ 12.11. (Al: „Effekte, die Abilities von der Hand anlegen, auch aus der Extra-Hand“): 'hand' zählt Hand + nutzbaren Vorrat (Crestinas Extra-Hand).
 function kopien(ps, quelle, engine) {
+  if (quelle === 'deck' && engine && require('./_pfad-shared').deckAusgangGesperrt(engine, engine.gs.players.indexOf(ps))) return 0;   // Knight of Kings [B]
   const hand = engine ? engine.handUndVorratListe(engine.gs.players.indexOf(ps)) : (ps.hand || []);
   return (quelle === 'hand' ? hand : (ps.mainDeck || [])).filter(n => n === ABILITY).length;
 }

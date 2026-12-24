@@ -44139,6 +44139,31 @@ this._deathWatch = (this._deathWatchStack || []).length
     return 'deck';
   }
 
+  /**
+   * STAPEL-AUSGANGSSPERRE VOR DER ABFRAGE (24.12.2026, Knight of Kings [B]): eine Galerie bietet keine eigenen Deck-/Ablagekarten an, die ihren Stapel gerade nicht verlassen dürfen — bisher
+   * wählte man ins Leere. Sind alle Einträge gesperrt (oder zu wenige für die Pflichtzahl), entfällt die Frage (`null` = abgebrochen); Hand-/Brettkarten derselben Galerie bleiben.
+   * Galerien, die nichts bewegen (Premonition) oder den Stapel des GEGNERS zeigen (Skulltop Castle, Sid …), tragen `stapelFrei: true`.
+   */
+  _galerieOhneGesperrteStapel(pi, promptData) {
+    if ((promptData?.type !== 'cardGallery' && promptData?.type !== 'cardGalleryMulti') || promptData.stapelFrei || promptData.role === 'krates-search' || !Array.isArray(promptData.cards)) return promptData;
+    const ps = this.gs?.players?.[pi];
+    if (!ps) return promptData;
+    const q = this._currentEffectSource;
+    if (q && q.name === promptData.title && (q.controller ?? q.owner) !== pi) return promptData;   // Effekt des Gegners: er bewegt, nicht `pi`
+    const zu = {};
+    const gesperrt = (c) => {
+      const pile = c?.source ?? promptData.searchPile;
+      if (pile !== 'deck' && pile !== 'discard') return false;
+      zu[pile] ??= !this.pileOutAllowed(pi, pile, { sourceOwner: pi });
+      return zu[pile] && (pile === 'deck' ? ps.mainDeck : ps.discardPile || []).includes(c?.name);
+    };
+    const frei = promptData.cards.filter(c => !gesperrt(c));
+    if (frei.length === promptData.cards.length) return promptData;
+    this.log('pile_prompt_suppressed', { player: ps.username, title: promptData.title || null, left: frei.length });
+    if (frei.length === 0 || frei.length < Math.max(promptData.minSelect || 0, Math.min(...(promptData.validCounts?.length ? promptData.validCounts : [0])))) return null;
+    return { ...promptData, cards: frei };
+  }
+
   /** v1404: Surprise-Aktivierungsfrage → Bild der Surprise links (siehe promptGeneric). */
   _surpriseBildLinks(promptData) {
     if (!promptData || promptData.type !== 'confirm' || promptData.showCardLeft) return promptData;
@@ -44363,6 +44388,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         return null;
       }
     }
+    // Stapel-Ausgangssperre (Knight of Kings [B]): Karten, die Deck bzw. Ablage gerade nicht verlassen dürfen, werden nicht angeboten.
+    promptData = this._galerieOhneGesperrteStapel(playerIdx, promptData);
+    if (!promptData) return null;
     // ── ERZWUNGENE AUFLOESUNG (v741) ─────────────────────────────────
     // Waehrend einer geschenkten Wiederholung (Kohta) darf der Spieler
     // den Effekt nicht doch noch abwuergen — er hat die Wiederholung

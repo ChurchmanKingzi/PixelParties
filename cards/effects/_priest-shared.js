@@ -33,6 +33,7 @@ function ablageKreaturen(engine, pi, ausser = []) {
 
 /** Gibt es `n` Creatures mit verschiedenen Namen in der Ablage? */
 function kannBezahlen(engine, pi, n) {
+  if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]
   // Z6 (A09-06, A08-09): das Zurueckmischen ist die Kostenzahlung - Hatusbal (gegnerischer Held) und Distracting Crystal (auf der
   // eigenen Hand; Ablage-Herkunft) sperren es, dann ist die Zahlung nicht moeglich.
   if (engine.shuffleBackIntoOwnDeckBlocked?.(pi, { fromHandOrDiscard: true })) return false;

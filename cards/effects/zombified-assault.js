@@ -183,6 +183,7 @@ async function schlageZurueck(engine, pi, casterIdx, casterSeite, d, level) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   activeIn: ['hand'],
   // KEIN `isReaction` — das Flag ohne `reactionCondition` meldet die Karte
   // im generischen Kettenfenster bei jedem Kartenspiel (v830). Das

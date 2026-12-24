@@ -73,6 +73,7 @@ function heldTauglich(engine, pi, heroIdx) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus Deck/Ablage kommt nichts → unspielbar statt wirkungslos
   // Wie jede Karte mit Deck-Griff: ohne Karten im Deck gibt es nichts zu wählen (in `heldTauglich`).
 
   /** „Level treated as 0" bei Trapping ≥ 1 — als Senkung um die ganze Stufe, nur für die Handkopie. */

@@ -7357,6 +7357,10 @@ function installCpuBrain(engine) {
     }
 
     throwIfAborted(engine, 'promptGeneric');
+    if (engine.isCpuPlayer(playerIdx)) {   // Knight of Kings [B]: dieselbe Galerie wie für Menschen
+      promptData = engine._galerieOhneGesperrteStapel(playerIdx, promptData);
+      if (!promptData) return null;
+    }
 
     // ── MCTS scripted plan (peek, consume only on match) ──
     let scriptedValue = null;

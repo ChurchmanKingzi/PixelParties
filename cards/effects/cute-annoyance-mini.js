@@ -93,6 +93,7 @@ function eligibleSummonSlots(engine, pi, miniHeroIdx, creatureCd, feld = pi) {
 }
 
 module.exports = {
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   activeIn: ['hero'],
   heroEffect: true,
 

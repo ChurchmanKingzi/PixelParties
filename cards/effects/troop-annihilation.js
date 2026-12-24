@@ -100,6 +100,7 @@ function eigeneKreaturen(engine, pi, ausserInstId) {
 }
 
 module.exports = {
+  blockedByPileLock: true,   // Knight of Kings [B]: aus dem Deck kommt nichts → unspielbar statt wirkungslos
   // ★★ v1186 (Als Regel 18.9.): AoE OHNE SCHADEN. Die
   // Autoerkennung des Loaders haengt an der Schadensklammer —
   // diese Karte teilt keinen Schaden aus (besiegt ALLE anderen eigenen Kreaturen), waere

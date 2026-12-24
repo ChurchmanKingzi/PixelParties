@@ -90,7 +90,7 @@ module.exports = {
         if (!engine.canPlaceAnotherArea(pi, n)) continue;   // Als Fix (Al 27.10.): bleibt nach dem Abraeumen eine Area liegen (Gigalopolis, unentfernbar), ist dort kein Platz — nicht waehlbar
         areaFromHand[n] = (areaFromHand[n] || 0) + 1;
       }
-      for (const n of (ps.mainDeck || [])) {
+      for (const n of (require('./_pfad-shared').deckAusgangGesperrt(engine, pi) ? [] : ps.mainDeck || [])) {   // Knight of Kings [B]
         if (!isTutorableArea(cardDB[n], engine, pi)) continue;
         if (!engine.canPlaceAnotherArea(pi, n)) continue;   // Als Fix (Al 27.10.): s. o.
         areaFromDeck[n] = (areaFromDeck[n] || 0) + 1;

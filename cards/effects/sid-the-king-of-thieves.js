@@ -174,6 +174,7 @@ module.exports = {
           type: 'cardGalleryMulti',
           gameStartPi: pi,
           cards: galleryCards,
+          stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
           title: CARD_NAME,
           description: `Look at ${ops.username}'s deck. Choose up to ${maxPicks} Card${maxPicks > 1 ? 's' : ''} with different names to openly add to your Hand.`,
           selectCount: maxPicks,

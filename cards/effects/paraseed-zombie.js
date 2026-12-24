@@ -40,6 +40,7 @@ function findeParaseed(engine, pi) {
   if (!ps) return null;
   const inHand = (ps.hand || []).find(n => isParaseedCreature(n, engine));
   if (inHand) return { name: inHand, from: 'hand' };
+  if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return null;   // Knight of Kings [B]
   const imDeck = (ps.mainDeck || []).find(n => isParaseedCreature(n, engine));
   if (imDeck) return { name: imDeck, from: 'deck' };
   return null;

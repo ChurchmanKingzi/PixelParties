@@ -118,7 +118,7 @@ function aufstiegsziele(engine, pi, heroIdx) {
     }
   };
   sammle(ps.hand, 'hand');
-  sammle(ps.mainDeck, 'deck');
+  if (!require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) sammle(ps.mainDeck, 'deck');   // Knight of Kings [B]
   return raus;
 }
 
