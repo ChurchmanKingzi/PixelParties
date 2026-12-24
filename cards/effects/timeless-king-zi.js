@@ -291,6 +291,7 @@ module.exports = {
       cards: chosen.slice(),
       menuOwnerIdx: pi,
       title: CARD_NAME,
+      hinweis: `Choose the Spell ${CARD_NAME} performs. The other Spells are deleted.`,   // Zeile unter den Karten
       cancellable: false,
     });
     let oppChoice;

@@ -1415,7 +1415,7 @@ function DeckPeekReveal({ state, interactive, pflicht, onPick, onDone, title }) 
   );
 }
 
-function BirthdayPresentReveal({ state, interactive, onPick }) {
+function BirthdayPresentReveal({ state, interactive, onPick, hinweis }) {
   const { cards, cardbackUrl, chosen, flights, sourceX, sourceY, castMode } = state;
   return (
     <>
@@ -1480,6 +1480,9 @@ function BirthdayPresentReveal({ state, interactive, onPick }) {
           </div>
         );
       })}
+      {hinweis && !chosen && (   /* Zeile wie beim Deck-Blick: ohne sie sah der Wählende nur drei Karten ohne Erklärung */
+        <div className="deck-peek-bar" style={{ top: 'calc(50vh + 92px)' }}><div className="deck-peek-title">{hinweis}</div></div>
+      )}
     </>
   );
 }
@@ -63831,6 +63834,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           state={bdayPresent}
           interactive={!!(isMyEffectPrompt && gameState.effectPrompt?.type === 'birthdayPresentPick')}
           onPick={(cardName) => respondToPrompt({ cardName })}
+          hinweis={gameState.effectPrompt?.type !== 'birthdayPresentPick' ? null : isMyEffectPrompt ? gameState.effectPrompt.hinweis : 'Opponent is choosing...'}
         />
       )}
       {coloredSnowReveals.map(rev => (

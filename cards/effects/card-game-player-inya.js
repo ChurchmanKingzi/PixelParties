@@ -224,6 +224,8 @@ module.exports = {
         type: 'gold_sparkle', owner: feld,
         heroIdx, zoneSlot: actualSlot,
       });
+      // Beschwörungsglanz samt Klang — der Buddy landete stumm (er loggt kein `creature_summoned`).
+      engine._broadcastEvent('summon_effect', { owner: feld, heroIdx, zoneSlot: actualSlot, cardName: 'Fantasy Buddy Token' });
 
       // Fire onCardEnterZone so support-zone listeners (Pes'zet, Maya,
       // Ingo, etc.) react to the Buddy landing in Inya's zone.

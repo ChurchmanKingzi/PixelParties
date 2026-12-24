@@ -2444,6 +2444,8 @@ function playSFX(name, opts = {}) {
     return;
   }
   const now = performance.now();
+  // `nurStille: ms` — Begleitklang: entfällt, wenn in den letzten `ms` schon ein Spielklang lief (Klicks und Fenster der Oberfläche zählen nicht).
+  if (opts.nurStille && Object.keys(_sfxZuletzt).some(n => !n.startsWith('ui_') && now - _sfxZuletzt[n] < opts.nurStille)) return;
   // Zeitpunkt des letzten `draw` (auch eines abgewiesenen Aufrufs): der Puzzle-Editor spielt beim Loslassen einer gezogenen Karte den Klang der
   // Handkarten (`draw`) — hat die Ablage (Hand, Stapel, Umsortieren) waehrenddessen schon eines gespielt, entfaellt er (sonst zweimal).
   if (name === 'draw') window._ppDrawT = now;
@@ -4820,7 +4822,8 @@ const ZONE_ANIM_SFX = {
   // yet; if one is added later, swap `name` here.
   field_standard_rally:    { name: 'buff' },
   // Silent — redundant with a log or purely decorative
-  gold_sparkle:            null,
+  // Goldschimmer: begleitet meist einen eigenen Klang (Log, Beschwörung …) — `nurStille` lässt ihn nur dann leise glitzern, wenn sonst nichts zu hören ist (Fern, Mission of the Light Brigade …).
+  gold_sparkle:            { name: 'pull_sparkle', opts: { rate: 1.2, volume: 0.5, delay: 20, category: null, dedupe: 250, nurStille: 330 } },
   // Alliance (28.10.): Bündnisvertrag — Seil zischt von Held zu Held (~0–520 ms), Pergament rollt sich aus (~300 ms), Band zieht sich zu (~560 ms), beim Stempeln (~760 ms)
   // dumpfer Schlag + heller Siegel-Ton, danach goldener Dreiklang. Nur der erste Teil übernimmt die Sammelkategorie 'effect'.
   alliance_pact: [
