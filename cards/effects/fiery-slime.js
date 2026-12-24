@@ -6,7 +6,7 @@
 //  At the start of owner's turn, gain 1 level.
 // ═══════════════════════════════════════════
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene, zielZone, KLUMPEN_MS } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -55,6 +55,8 @@ module.exports = {
 
       if (selected.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       const target = selected[0];
+      slimeSzene(ctx, 'fiery', zielZone(target));   // brennender Klumpen fliegt zum Ziel, der Brand beginnt beim Einschlag
+      await engine._delay(KLUMPEN_MS);
 
       if (target.type === 'hero') {
         await engine.addHeroStatus(target.owner, target.heroIdx, 'burned', {

@@ -72,3 +72,25 @@ test('Client: Module gebaut, eingebunden und jedes Ereignis verdrahtet', () => {
     assert.ok(lies(`cards/effects/${datei}.js`).includes(`'${ev}'`), datei);
   }
 });
+
+// ── Slimes (app-fx-138) und Phoenix Tackle ──
+test('Slimes: Ereignis verdrahtet, Wartezeiten stimmen mit der Szene überein', () => {
+  const s = require('../cards/effects/_slime-shared'), c = 'public/app-fx-138.jsx';
+  assert.equal(zahl(c, 'KLUMPEN_MS'), s.KLUMPEN_MS); assert.equal(zahl(c, 'BLITZ_MS'), s.BLITZ_MS);
+  assert.ok(lies('scripts/build.js').includes("'app-fx-138'") && lies('public/index.html').includes('/dist/app-fx-138.js'));
+  const brett = lies('public/app-board.jsx'); assert.ok(brett.includes("socket.on('play_slime_effect'") && brett.includes("socket.off('play_slime_effect'"));
+  for (const art of ['splashy', 'shiny', 'fiery', 'sparky', 'shadowy', 'cloudy']) {
+    assert.ok(lies(`cards/effects/${art}-slime.js`).includes(`slimeSzene(ctx, '${art}'`), art); assert.match(lies(c), new RegExp(`\\n    ${art}\\(s, a`), art);
+  }
+  const lauf = [], ctx = { card: { heroIdx: 1, zoneSlot: 2 }, cardOwner: 0, _engine: { _broadcastEvent: (n, d) => lauf.push([n, d]) } };
+  s.slimeSzene(ctx, 'fiery', s.zielZone({ type: 'hero', owner: 1, heroIdx: 0 }));
+  assert.deepEqual(lauf, [['play_slime_effect', { art: 'fiery', from: { owner: 0, heroIdx: 1, zoneSlot: 2 }, to: { owner: 1, heroIdx: 0, zoneSlot: -1 } }]]);
+  s.slimeSzene({ ...ctx, card: { zoneSlot: -1 } }, 'shiny'); assert.equal(lauf.length, 1, 'außerhalb einer Support Zone kein Bild');
+});
+
+test('Phoenix Tackle: Schaden und Rückstoß fallen beim Aufprall, ohne Pause dazwischen', async () => {
+  const lauf = [], hero = { name: 'Ida', hp: 400 }, ziel = { name: 'Ziel', hp: 400 }, players = [{ heroes: [hero] }, { heroes: [ziel] }];
+  const e = { gs: { players }, opponentOf: () => 1, effectiveSchoolLevelForCaster: () => 2, _broadcastEvent: (n, d) => lauf.push(d.type || n), async _delay() { lauf.push('warten'); }, async rammeBisKontakt(ev) { lauf.push('kontakt'); assert.ok(ev.halt > 0); }, sync() {}, async checkAllHeroesDead() {} };
+  await require('../cards/effects/phoenix-tackle').hooks.onPlay({ _engine: e, cardOwner: 0, cardHeroOwner: 0, cardHeroIdx: 0, players, async promptDamageTarget() { return { type: 'hero', owner: 1, heroIdx: 0 }; }, async dealDamage(h, n) { lauf.push(h.name + n); h.hp -= n; } });
+  assert.deepEqual(lauf.slice(lauf.indexOf('kontakt')).filter((x) => !/^flame/.test(x)), ['kontakt', 'Ziel200', 'Ida100']);
+});

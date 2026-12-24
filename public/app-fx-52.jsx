@@ -680,6 +680,8 @@
   /** Fensterkoordinate der Oberkante des KOPFES der animierten Heldenfigur dieser Zone (Bezug für HP-Balken/Zahlen: über dem Kopf, nicht an der Zonenkante); null ohne sichtbare Figur. */
   function kopfOben(el) {
     try {
+      const fahrt = el && el._ppRammt && el._ppFigurFahrt;                          // rammt gerade (app-fx-27): die Figur ist unterwegs — der Balken bleibt über ihrem Platz
+      if (fahrt && fahrt.kopfHeim != null) return el.getBoundingClientRect().top + fahrt.kopfHeim;
       const platz = el && el._ppFigurPlatz;
       if (!platz || !platz.isConnected || platz.style.display === 'none') return null;
       const cl = platz.classList;

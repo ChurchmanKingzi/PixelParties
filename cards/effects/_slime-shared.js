@@ -41,4 +41,23 @@ function levelNullNamen(engine, pi) {
   return namen;
 }
 
-module.exports = { slimeLevelUpHook, levelNullNamen };
+/** Einschlag des brennenden Klumpens / der Blitze (`T` in public/app-fx-138.jsx): so lange wartet das Skript vor der Wirkung. */
+const KLUMPEN_MS = 520, BLITZ_MS = 120;
+
+/**
+ * Animation eines Slime-Effekts (`play_slime_effect` → app-fx-138). `art` = 'splashy' | 'shiny' | 'fiery' | 'sparky' | 'shadowy' | 'cloudy';
+ * `to` = Zone `{ owner, heroIdx, zoneSlot }` (−1 = Held), `staerke` = Zahl für die Größe (Splashy: verschiedene Creatures).
+ */
+function slimeSzene(ctx, art, to = null, staerke = undefined) {
+  const slot = ctx.card?.zoneSlot;
+  if (slot == null || slot < 0) return;   // liegt nicht in einer Support Zone: kein Bild
+  ctx._engine._broadcastEvent('play_slime_effect', {
+    art, from: { owner: ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx: ctx.card.heroIdx ?? ctx.cardHeroIdx, zoneSlot: slot },
+    ...(to ? { to } : null), ...(staerke != null ? { staerke } : null),
+  });
+}
+
+/** Zone eines gewählten Ziels (Held oder Creature) für `slimeSzene`. */
+const zielZone = (t) => ({ owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : (t.slotIdx ?? -1) });
+
+module.exports = { slimeLevelUpHook, levelNullNamen, slimeSzene, zielZone, KLUMPEN_MS, BLITZ_MS };

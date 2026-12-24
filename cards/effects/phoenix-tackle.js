@@ -76,14 +76,14 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
       await engine._delay(200);
 
-      // Ram: hero flies to target and back
-      engine._broadcastEvent('play_ram_animation', {
+      // Rammen bis zum Aufprall (Spielgestalter 24.12.2026: „Der volle Schaden, inklusive Recoil, soll beim Aufprall auf dem Gegner passieren!"):
+      // Ziel und Wirker nehmen ihren Schaden im Kontakt-Moment, während die Figur noch am Ziel steht (`halt`); erst danach fliegt sie zurück.
+      await engine.rammeBisKontakt({
         sourceOwner: ctx.cardHeroOwner, sourceHeroIdx: heroIdx,
         targetOwner: tgtOwner, targetHeroIdx: tgtHeroIdx,
         targetZoneSlot: tgtZoneSlot,
-        cardName: hero.name, duration: 1200,
+        cardName: hero.name, duration: 1200, halt: 240,
       });
-      await engine._delay(150); // Hero reaches target at ~12% of 1200ms
 
       // Fire impact on target at moment of contact
       if (target.type === 'hero') {
@@ -91,7 +91,6 @@ module.exports = {
       } else {
         engine._broadcastEvent('play_zone_animation', { type: 'flame_engulf', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: target.slotIdx });
       }
-      await engine._delay(200);
 
       // „If all Heroes both players control are defeated after this Spell resolves, you lose the game."
       // Spielende-Pruefung bis NACH dem Rueckstoss anhalten (Bauform Last Resort / Bunny Bombs) und den
@@ -122,12 +121,9 @@ module.exports = {
         }
 
         engine.sync();
-        await engine._delay(300);
 
-        // Recoil damage to caster
+        // Recoil damage to caster — im selben Moment, in derselben Flamme (die Figur klebt am Ziel; ihr eigener Platz ist gerade leer)
         if (hero.hp > 0) {
-          engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
-          await engine._delay(200);
           // `festesZiel`: Rueckstoss trifft immer den Wirker — kein Schutz der Bauart
           // „solange es andere Ziele gibt" (Submerged, Dive Down, …) greift.
           await ctx.dealDamage(hero, recoil, 'other', { festesZiel: true });

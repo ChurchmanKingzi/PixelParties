@@ -10,7 +10,7 @@
 
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -168,6 +168,7 @@ module.exports = {
         engine.log('summon_lock', { player: ps.username, by: 'Shadowy Slime' });
 
         // Emit summon effect glow + shadow animation
+        slimeSzene(ctx, 'shadowy', { owner: feld, heroIdx, zoneSlot: si });
         engine._broadcastEvent('summon_effect', { owner: feld, heroIdx, zoneSlot: si, cardName });
         engine._broadcastEvent('play_zone_animation', { type: 'shadow_summon', owner: feld, heroIdx, zoneSlot: si });
 

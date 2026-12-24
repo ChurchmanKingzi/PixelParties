@@ -28955,6 +28955,8 @@ Führt dieser Held eine Attack aus, schießt er seinen roten Laser; Rammen, Hieb
 ### Weitere Bilder aus dem Werbefilm (`app-fx-136` Bühne, `app-fx-137` Szenen)
 
 * `play_laser_volley { from, targets: [{ owner, heroIdx, zoneSlot, spared }] }` — `spared`: Schild vor dem Ziel, der Laser prallt ab. Treffer 900 ms + 60 ms je weiterem Ziel.
+* `play_slime_effect { art, from, to?, staerke? }` (`app-fx-138`; senden über `slimeSzene(ctx, art, to, staerke)` aus `_slime-shared.js`): Beschwörungs-Effekt eines Slimes. `fiery` trifft nach `KLUMPEN_MS` (520), `sparky` nach `BLITZ_MS` (120) — das Skript wartet so lange. Lichtsäule bei jeder Beschwörung eines „… Slime“ von selbst (`onSummon`).
+* **Rammen mit Schaden im Aufprall:** `rammeBisKontakt({ …, halt: 240 })` lässt die Figur `halt` ms länger am Ziel kleben (nur Standard-Rammen); direkt danach Schaden UND Rückstoß ohne `_delay` dazwischen (Phoenix Tackle). Nimmt der Rammer unterwegs Schaden, steht seine Zahl neben der Figur am Ziel, sein HP-Balken über seinem eigenen Platz; keine Zonen-Animation auf seinen leeren Platz senden.
 * `play_catapult_shot { from, to }` — Treffer 480 ms. `play_adventure_gold { owner, heroIdx, level }` — Münzfontäne.
 * `play_moana_storm { from, to, creatures }` — Treffer 1100 ms; Stärke = Zahl der Creatures, Wolke ab 3, Gewitter über dem ganzen Brett ab 4.
 * Zeitpunkte stehen im Client (`PP_FX137`) und im Kartenskript; `test/film-animationen.test.js` hält sie gleich.

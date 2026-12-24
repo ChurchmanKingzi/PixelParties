@@ -8,7 +8,7 @@
 // ═══════════════════════════════════════════
 
 
-const { slimeLevelUpHook, levelNullNamen } = require('./_slime-shared');
+const { slimeLevelUpHook, levelNullNamen, slimeSzene } = require('./_slime-shared');
 
 module.exports = {
   activeIn: ['support'],
@@ -32,6 +32,7 @@ module.exports = {
 
       engine.log('shiny_draw', { player: ps.username, count, creatures: [...uniqueNames] });
 
+      slimeSzene(ctx, 'shiny');
       // Draw cards
       await engine.actionDrawCards(pi, count);
     },

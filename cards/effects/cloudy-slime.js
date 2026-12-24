@@ -9,7 +9,7 @@
 
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -202,6 +202,7 @@ module.exports = {
         if (await engine.eigenLandungNegiert(inst, pi, { fromHand: true })) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         // Emit summon effect glow + wind animation
+        slimeSzene(ctx, 'cloudy', { owner: feld, heroIdx: hi, zoneSlot: si });
         engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: hi, zoneSlot: si, cardName });
         engine._broadcastEvent('play_zone_animation', { type: 'wind', owner: feld, heroIdx: hi, zoneSlot: si });
 
