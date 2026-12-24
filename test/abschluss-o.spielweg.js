@@ -189,6 +189,17 @@ const SZENEN = {
     for (const n of ['Cute Cat', BIRD]) { const g = await game({ hand: [n], heroes: [{ abil: [SM] }] }, { heroes: [{ sur: 'Bounce Trap' }] }, { phase: 3, def: 'yes' }); await g.play(0, n, { hero: 0, slot: 0 }); r.push([n, zahl(g, /Bounce Trap/), g.ps[1].surpriseZones[0].length, g.ps[0].hand.includes(n)]); }
     return r;
   },
+  // Redirecting Aura lenkt Heat Wave um: der umgelenkte Treffer richtet sich nach dem NEUEN Ziel — brannte es schon vorher, nimmt es dafür 150 Schaden, sonst nicht (egal, ob der Wirt brannte)
+  auraHeatWave: async () => {
+    const r = [];
+    for (const [wirt, neu] of [[0, 1], [1, 0], [1, 1], [0, 0]]) {
+      const st = (b) => b ? { burned: { permanent: true, appliedBy: 0 } } : {};
+      const g = await game({ hand: ['Heat Wave'], heroes: [{ abil: [DM] }] }, { heroes: [{ sup: ['Redirecting Aura'], st: st(wirt) }, { st: st(neu) }] }, { phase: 3 });
+      g.on(/Redirecting Aura/, ['hero-1-1'], { p: 1, kind: 'target', always: true }); const vor = [g.hp(1, 0), g.hp(1, 1)]; await g.play(0, 'Heat Wave', { hero: 0 });
+      r.push([wirt, neu, vor[0] - g.hp(1, 0), vor[1] - g.hp(1, 1), !!g.ps[1].heroes[0].statuses.burned, !!g.ps[1].heroes[1].statuses.burned]);
+    }
+    return r;
+  },
 };
 
 (async () => {
