@@ -114,6 +114,8 @@ module.exports = {
       if (!attacker) return false;
     } else if (heroes.length === 1) {
       attacker = heroes[0];
+      // „choose … one of your Heroes" mit nur einem Hero: keine Frage, aber gewählt — Party Crasher darf antworten (wie bei der Frage unten; Spielgestalter 24.12.2026)
+      if (await engine._anlegeWahlNegiert(pi, attacker.physOwner, attacker.heroIdx, ctx.card)) return false;
     } else {
       const targets = heroes.map(h => ({
         id: `hero-${h.physOwner}-${h.heroIdx}`,

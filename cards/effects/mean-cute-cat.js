@@ -384,6 +384,7 @@ module.exports = {
 
         einsatzBuchen(cat, gs, -1);
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: e.source });
+        if (await engine._passivAusloesungNegiert(CARD_NAME, pi, cat.heroIdx, { quelle: e.source, negiert: 'schaden' })) continue;   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
         e.cancelled = true;
         e._umgeleitet = true;
         await umleiten(engine, pi, cat, ziel, ankerKreatur(engine, e.inst),
@@ -423,6 +424,7 @@ async function umleitungHeld(ctx, istTrue) {
 
   einsatzBuchen(cat, gs, -1);
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: ctx.source });
+  if (await engine._passivAusloesungNegiert(CARD_NAME, pi, cat.heroIdx, { quelle: ctx.source, negiert: 'schaden' })) return;
   // Der Treffer am Helden entfaellt. `_umgeleitet`: die Engine soll das Abbrechen als UMLEITUNG werten und es nicht
   // wie eine Negierung bei „cannot be negated"-Schaden zuruecknehmen (sonst nimmt auch der Held den Treffer).
   ctx.cancelled = true;

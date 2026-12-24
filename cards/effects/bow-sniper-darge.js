@@ -62,12 +62,12 @@ function armedArrowCount(ctx) {
 
 /**
  * „If this Hero hits exactly 1 target": ein Flaechenschlag mit 2+ Zielen (Whirlwind Strike & Co.,
- * Mehrziel-Klammer `_multiHitScope`) bekommt den Bonus nicht. Ketten, die mit genau einem Ziel
- * beginnen (Ricochet: `ersterTrefferEinzel`), zaehlen wie bei Elixir of Strength (Welle 13, Q138).
+ * Mehrziel-Klammer `_multiHitScope`) bekommt den Bonus nicht — auch
+ * Ricochet nicht, solange die Kette mehr als ein Ziel trifft.
  */
 function trifftMehrereZiele(ctx) {
   const mh = ctx._engine?._multiHitScope;
-  return (mh?.total || 0) >= 2 && !mh.ersterTrefferEinzel;
+  return (mh?.total || 0) >= 2;
 }
 
 module.exports = {

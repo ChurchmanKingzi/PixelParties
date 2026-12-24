@@ -108,6 +108,9 @@ module.exports = {
 
       const ps = gs.players[pi];
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;   // Hand oder Crestinas Vorrat
+      // Homecoming & Co. holten den besiegten Rider Warg selbst auf die Hand: DIESES Verlassen löst ihn nicht gleich wieder aus (Spielgestalter 24.12.2026) — eine zweite Kopie schon.
+      if (death.name === CARD_NAME && death.ziel === 'hand' && (death.originalOwner ?? death.owner) === pi
+          && [...(ps.hand || []), ...(ps.creationZone || [])].filter(n => n === CARD_NAME).length < 2) return;
       let zones = summonableZones(engine, pi);
       if (zones.length === 0) return;
 

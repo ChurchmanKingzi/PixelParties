@@ -119,6 +119,7 @@ module.exports = {
           expiresAtTurn,
           expiresForPlayer,
           statusKey: 'nulled',
+          cleansable: true,   // „This counts as a negative status effect."
         });
         creaturesNulled++;
       }
@@ -167,7 +168,7 @@ module.exports = {
     },
 
     onCardEnterZone: async (ctx) => {
-      if (ctx.cardZone !== 'discard' || ctx.toZone !== 'support') return;
+      if (ctx.cardZone !== 'discard' || ctx.toZone !== 'support' || ctx._isMove) return;   // Umsetzen ist kein neues Ins-Spiel-Kommen: eine geheilte Creature bleibt geheilt
       const neu = ctx.enteringCard;
       if (!neu || neu.zone !== 'support' || neu.faceDown || neu.counters?.nulled) return;
       const engine = ctx._engine;
@@ -177,7 +178,7 @@ module.exports = {
       const expiresForPlayer = ctx.card.counters?._amzExpiresForPlayer;
       if (!windowActive(engine.gs, expiresAtTurn, expiresForPlayer)) return;
       engine._broadcastEvent('play_zone_animation', { type: 'null_zone_spiral', owner: engine.physicalSide(neu), heroIdx: neu.heroIdx, zoneSlot: neu.zoneSlot });
-      await engine.actionNegateCreature(neu, 'Null Zone', { gwSourceOwner: ctx.cardOwner, expiresAtTurn, expiresForPlayer, statusKey: 'nulled' });
+      await engine.actionNegateCreature(neu, 'Null Zone', { gwSourceOwner: ctx.cardOwner, expiresAtTurn, expiresForPlayer, statusKey: 'nulled', cleansable: true });
     },
   },
 };

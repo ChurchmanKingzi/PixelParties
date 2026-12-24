@@ -158,7 +158,7 @@ module.exports = {
     if (idx < 0) return { aborted: true };
     // ★ W16a (Al, Frage 2: „Attachments ja"): das Anlegen der Idej Projection per Effekt ist ein Nicht-Schaden-Effekt auf den Idej-Helden — Resistance fängt ihn ab (vor jeder
     // Kartenbewegung; die Projection bleibt in Hand/Deck/Ablage, der Projector ist verbraucht).
-    if (await engine.heroNonDamageEffectBlocked(dest.seite, dest.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME })) {
+    if (await engine.heroNonDamageEffectBlocked(dest.seite, dest.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME, anhaengsel: PROJECTION_NAME })) {
       engine.log('idej_projector_blocked', { player: ps.username, hero: dest.name });
       engine.sync();
       return true;

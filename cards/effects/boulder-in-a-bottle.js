@@ -118,6 +118,8 @@ module.exports = {
   // Erste-Runden-Immunität geschützten Spieler unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; `engine.ersterZugGeschuetzt`).
   blockedByFirstTurnProtection: true,
   isPotion: true,
+  // Sie legt sich in eine Support Zone und betrifft den Hero selbst nicht: Castling, Barrier of Faith & Co. reagieren nicht, ob Hero oder Zone angeklickt (Spielgestalter 24.12.2026).
+  zieltAufZone: true,
   // Hooks feuern vom Brett aus (Zonen halten, Zonen freigeben) UND aus
   // der Hand heraus braucht die Karte nichts — `afterPotionUsed` laeuft
   // fuer die schon platzierte Instanz.

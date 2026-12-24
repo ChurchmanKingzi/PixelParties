@@ -136,7 +136,7 @@ const SZENEN = {
     const g = await game({ hand: ['Rockfall'], heroes: [{ abil: [DM] }] }, { hand: [G], heroes: [{ abil: [SM], sup: [BIRD] }] }, { phase: 3 }), c = g.inst(1, 0, 0); c.counters.maxHp = c.counters.currentHp = 1000; g.on(/^Rockfall/, 'equip-1-0-0', { kind: 'target' }); await g.play(0, 'Rockfall', { hero: 0 }); const a = 1000 - c.counters.currentHp, n = zahl(g, /Guardian/);
     await g.run(g.e.actionDealCreatureDamage({ name: 'Coreling', owner: 0, heroIdx: 0 }, c, 50, 'creature', { sourceOwner: 0 })); r.push([n, a, 1000 - c.counters.currentHp]); return r;
   },
-  // Ricochet trifft zuerst genau 1 Ziel: Warhorse, The Master's Sword, Possessed Blade, Zsos'Ssar, Thorad und Frog Race Boat erhöhen den ersten Treffer wie Glass Sword, die Folgetreffer halbieren ihn nur
+  // Ricochet trifft mehr als ein Ziel: Warhorse, The Master's Sword, Possessed Blade, Zsos'Ssar, Thorad, Frog Race Boat und Glass Sword erhöhen keinen Treffer der Kette (Spielgestalter 24.12.2026)
   ricochetErster: async () => {
     const r = [];
     for (const [n, held, sup] of [['—', undefined, []], ['Glass Sword', undefined, ['Glass Sword']], ['Warhorse', undefined, ['Warhorse']], ["Master's Sword", undefined, ["The Master's Sword"]], ['Blade', undefined, ['Possessed Blade of Sinister Vengeance']], ["Zsos'Ssar", "Zsos'Ssar, the Serpent Warlord", []], ['Thorad', 'Thorad, Strength of Coolness', []], ['Frog', undefined, ['Frog Race Boat', BIRD]]]) {

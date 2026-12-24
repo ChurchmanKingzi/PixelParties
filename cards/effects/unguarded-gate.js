@@ -15,6 +15,8 @@
 //    • Surprises (Flooding, Booby Trap, Spike Trap, Rolling Boulder, Frost Rune …): das „performs"-Fenster ihrer Aktivierung.
 //    • Ausgelöste „you may negate"-Passive auf dem Brett (Cool Rescuer Monia, Diamond, Elusive Hind, Priest of Tempeste …): Glied `TriggeredEffect` nach
 //      bezahlten Kosten (`engine._passivAusloesungNegiert(…, { quelle, negiert })`).
+//    • Freiwillige Schadens-Umleitungen (`SCHADENSUMLEITER_NAMEN`: Johanna, Bubbles, Mean Cute Cat, Gigantisaur Brachion, Prophecy of Tempeste) ebenso.
+//  Auch eine EIGENE Negation/Umleitung darf man so zurücknehmen (Spielgestalter 24.12.2026).
 //  Rein passive Dauer-Negationen öffnen kein Fenster; auf sie gibt es keine Antwort.
 //
 //  ── Wirkung ──
@@ -22,7 +24,7 @@
 //  Der Gegner darf selbst wieder mit Unguarded Gate antworten (die Karte steht in der Negations-Liste) — Kette auf Kette, LIFO.
 // ═══════════════════════════════════════════
 
-const { istNegationsEffekt, negiertSchaden, wuerdeGeradeNegieren } = require('./_negation-shared');
+const { SCHADENSUMLEITER_NAMEN, istNegationsEffekt, negiertSchaden, wuerdeGeradeNegieren } = require('./_negation-shared');
 
 const CARD_NAME = 'Unguarded Gate';
 
@@ -33,13 +35,17 @@ module.exports = {
   // Hauptwirkung ist eine Negation, keine Stapel-Bewegung (wie Misfire).
   blockedByPileLock: false,
   isReaction: true,
+  reagiertAufEigeneReaktion: true,   // auch die eigene Hand-Reaktion darf man zurücknehmen (Spielgestalter 24.12.2026)
   canActivate: () => false,
 
   reactionCondition: (gs, pi, engine, chainCtx) => {
     const chain = chainCtx?.chain;
     if (!chain || chain.length < 1) return false;
     const letzte = chain[chain.length - 1];
-    if (!letzte || letzte.negated || letzte.owner === pi) return false;           // nur der Gegner negiert „deine" Sachen
+    if (!letzte || letzte.negated) return false;
+    // Auch die EIGENE Negation/Umleitung darf der Spieler zurücknehmen, wenn er will (Spielgestalter 24.12.2026); die CPU tut es nie.
+    if (letzte.owner === pi && engine.isCpuPlayer?.(pi)) return false;
+    if (SCHADENSUMLEITER_NAMEN.has(letzte.cardName) && letzte.cardType === 'TriggeredEffect') return true;   // „you may redirect that damage" (Johanna, Bubbles, Mean Cute Cat …): das Ziel nähme ihn nicht
     if (!istNegationsEffekt(letzte.cardName) || !wuerdeGeradeNegieren(engine, letzte, chain[chain.length - 2])) return false;
     // Eine gerade beschworene Kreatur (Spearman, Winged Skeleton …) negiert mit ihrer Beschwörung nichts — nur Reaktions-/Surprise-/Ausloese-Glieder.
     if (letzte.cardType === 'Creature' && letzte.isInitialCard && !letzte._zentral && !letzte.negiertGerade) return false;

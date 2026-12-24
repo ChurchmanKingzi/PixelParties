@@ -42,6 +42,8 @@ const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Fros
 const { getNegativeStatuses, getCleansableStatuses } = require('./_hooks');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
+
 const CARD_NAME = 'Outbreak';
 const DAMAGE    = 100;
 
@@ -69,7 +71,8 @@ module.exports = {
    * own hero qualifies) and server-side (validateActionPlay re-runs
    * this before the cast).
    */
-  canPlayWithHero(gs, pi, heroIdx /* , cardData, engine */) {
+  canPlayWithHero(gs, pi, heroIdx, _cd, engine) {
+    if (engine && kreaturAlsAnwender(engine)) return false;   // „can only be used by a HERO …": nicht durch Skeleton Priest oder Demon's Gate
     const hero = gs.players[heldSeite(gs, pi, heroIdx)]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
     return heroHasAnyNegativeStatus(hero);

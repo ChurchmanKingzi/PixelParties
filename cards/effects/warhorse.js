@@ -73,7 +73,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
 
-      if (!ctx._engine.istEinzeltreffer({ folge: ctx._kettenFolge, nachWahl: true })) return;
+      if (!ctx._engine.istEinzeltreffer({ nachWahl: true })) return;
 
       ctx.modifyAmount(BONUS);
     },
@@ -88,7 +88,7 @@ module.exports = {
     beforeCreatureDamageBatch: (ctx) => {
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
-      if (!ctx._engine.istEinzeltreffer({ folge: ctx.entries?.[0]?.kettenFolge, nachWahl: true })) return;
+      if (!ctx._engine.istEinzeltreffer({ nachWahl: true })) return;
       for (const e of (ctx.entries || [])) {
         if (e.cancelled || e.isStatusDamage || e.type !== 'attack') continue;
         if (e.source?.heroIdx !== ctx.cardHeroIdx) continue;

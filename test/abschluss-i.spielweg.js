@@ -187,7 +187,7 @@ const SZENEN = {
       await g.play(0, 'Fireball', { hero: 0 }); r.push([k, k ? g.prompts.filter(p => p.pi === 0 && p.title === k).length : 0, g.ps[1].hand.includes('Challenge'), g.ps[1].discardPile.includes('Divine Gift of Time')]); }
     return r;
   },
-  // „Negate it and add it to your hand" (Reverse Trap, Local Idol, Key): gegen Boris und unter einer Hand-Sperre bleibt die Karte in der Ablage ihres Besitzers, Vampire on Fire löscht sie; Surprising Opportunity nimmt Boris nichts weg
+  // „Negate it and add it to your hand" (Reverse Trap, Local Idol, Key): gegen Boris und unter einer Hand-Sperre bleibt die Karte in der Ablage ihres Besitzers (eine Potion wird gelöscht), Vampire on Fire löscht sie; Surprising Opportunity nimmt Boris nichts weg
   handraub: async () => {
     const r = [], B = 'Boris, the Guardian of Blackport', V = 'Vampire on Fire';
     for (const s of ['frei', 'boris', 'sperre', 'vampir']) for (const k of ['Reverse Trap', 'Local Idol', 'Key']) {

@@ -314,6 +314,7 @@ module.exports = {
       // mid-redirect cascade (extremely unlikely but defensive).
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[hoptKey] = gs.turn;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, ownerIdx, ctx.cardHeroIdx, { quelle: ctx.source, negiert: 'schaden' })) { engine.sync(); return; }   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
 
       // Cap before the redirect — Tempeste's own cap is exempt from
       // "cannot be reduced". Unreduzierbarer Schaden: kein Deckel (17.11.2026).
@@ -437,6 +438,7 @@ module.exports = {
 
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[hoptKey] = gs.turn;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, ownerIdx, ctx.cardHeroIdx, { quelle: candidate.source, negiert: 'schaden' })) { engine.sync(); return; }
 
       const cappedAmount = unreduzierbar ? incoming : Math.min(DAMAGE_CAP, incoming);
       candidate.cancelled = true;

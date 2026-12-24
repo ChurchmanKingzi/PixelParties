@@ -156,7 +156,7 @@ module.exports = {
       if (!source || (source.heroOwner ?? source.owner) !== (ctx.cardHeroOwner ?? pi) || source.heroIdx !== heroIdx) return;
 
       // Only during spell/attack resolution (spellDamageLog exists)
-      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ folge: ctx._kettenFolge, nachWahl: true })) return;
+      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ nachWahl: true })) return;
 
       // Skip status/self damage types. 'hero' (v905) kommt dazu:
       // Heldeneffekt-Schaden lief bis dahin als 'other' und war damit
@@ -190,7 +190,7 @@ module.exports = {
       const gs = engine.gs;
       const entries = ctx.entries || [];
       if (entries.length !== 1) return;
-      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ folge: entries[0].kettenFolge, nachWahl: true })) return;
+      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ nachWahl: true })) return;
       const skipTypes = new Set(['burn', 'poison', 'recoil', 'status', 'other', 'hero']);
       const e = entries[0];
       if (e.cancelled || e.isStatusDamage || skipTypes.has(e.type)) return;

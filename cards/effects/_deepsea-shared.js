@@ -1197,7 +1197,9 @@ async function promptOptionalOnSummon(ctx, title, message, opts = {}) {
  *  keine (Als Ruling 9.10.) und bleiben dann draussen.
  *  `opts.heldenZonen` (Shapeshift, Deepsea Castle, „a Creature in one of your Heroes' Support Zones"; Spielgestalter 22.12.2026): es zählt, wessen HELD die Zone hält — auch ein
  *  übernommener Gegnerheld samt der Kreaturen, die dort stehen; nicht: die Zonen eines abgetretenen eigenen oder eines fremden Helden und die von Charme Lv3
- *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris). */
+ *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris).
+ *  `opts.waehlt` (Shapeshift: „Choose a Creature …"): Thicket („cannot be chosen") schließt sie aus. Deepsea Castle („add a Creature … to their hand"), die Deepsea-Tausche und Slippery Ice/Skates
+ *  sagen nicht „choose" — dort zählt Thicket nicht (Spielgestalter 24.12.2026). */
 function ownSupportCreatures(engine, pi, opts = {}) {
   const { hasCardType, isArtifactCreature } = require('./_hooks');
   const cardDB = engine._getCardDB();
@@ -1206,8 +1208,8 @@ function ownSupportCreatures(engine, pi, opts = {}) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
+    if (opts.waehlt && inst.counters?.untargetable_all && !engine.nieUnzielbar(inst)) continue;
     if (opts.heldenZonen) {
-      if (inst.counters?.untargetable_all) continue;   // Thicket: „cannot be chosen by cards and effects" — auch nicht über die eigene Zonenwahl dieser Karten
       const seite = engine.physicalSide(inst);
       if (engine.kontrolleurVonHeld(seite, inst.heroIdx) !== pi || engine.heroZonenGeschuetzt(seite, inst.heroIdx)) continue;
       if (engine.kartenBesitzerVon(inst) !== pi && engine.isBorisBlocked({ stealsOpponentCards: true }, pi)) continue;

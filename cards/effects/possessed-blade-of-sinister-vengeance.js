@@ -48,7 +48,7 @@ module.exports = {
 
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
-      if (!engine.istEinzeltreffer({ folge: ctx._kettenFolge, nachWahl: true })) return;
+      if (!engine.istEinzeltreffer({ nachWahl: true })) return;
 
       const n = abilityKarten(engine, seite, ctx.cardHeroIdx);
       if (n > 0) ctx.modifyAmount(BONUS_JE_ABILITY * n);
@@ -64,7 +64,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
       const engine = ctx._engine;
-      if (!engine.istEinzeltreffer({ folge: ctx.entries?.[0]?.kettenFolge, nachWahl: true })) return;
+      if (!engine.istEinzeltreffer({ nachWahl: true })) return;
       const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
       const n = abilityKarten(engine, seite, ctx.cardHeroIdx);
       if (n <= 0) return;
