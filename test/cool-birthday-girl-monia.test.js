@@ -60,6 +60,9 @@ test('Zerstören: Annahme → Karte unbetroffen, Kopie wandert Deck → Ablage, 
   assert.ok(ram, 'Dash');
   assert.equal(ram[1].targetOwner, 0); assert.equal(ram[1].targetHeroIdx, 1); assert.equal(ram[1].targetZoneSlot, 0);
   assert.equal(ram[1].sourceHeroIdx, 0, 'Monia dasht');
+  const auftritt = t.events.findIndex(([n, d]) => n === 'card_reveal' && d.cardName === CARD);
+  assert.ok(auftritt >= 0, 'ihr Kartenbild erscheint links neben dem Feld');
+  assert.ok(auftritt < t.events.indexOf(ram), '… vor dem Dash');
   t.e.sync = () => {}; M.abgleichen(t.e);
   assert.equal(t.gs.players[0].heroes[0]._moniaLadungen, 2, 'Anzeige am Helden');
 });
