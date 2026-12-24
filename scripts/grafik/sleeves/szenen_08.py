@@ -82,7 +82,7 @@ def _():
     s = Szene(59, licht=(0, 1), rim='#fff196')
     s.himmel(['#08060c', '#12101f', '#14285a', '#223962'], 130); s.glanz(62, 96, 62, '#4e77ca', .5); G = ('#ffffff', '#ffe469', '#c68206')
     s.blitz(30, 96, 18, 160, G, 2, 2); s.blitz(94, 96, 106, 160, G, 2, 2); s.blitz(62, 98, 58, 150, G, 1, 2); s.wasser(144, ['#223962', '#14285a', '#08060c'], .4, glitz='#ffe469'); s.wolken(18, 14, ['#08060c', '#12101f', '#1a1a2e'], dichte=1.6, r=(7, 12))
-    s.wolken(100, 20, ['#08060c', '#1a1a2e', '#282834', '#3e3e51', '#59606e'], dichte=2.6, r=(8, 14)); s.fig('h:sol-rym-the-thunder-djinn', 62, 106, 4, schatten=0, kontur='#08060c', hell=.1); s.regen(60); s.vignette(.45); return s
+    s.wolken(100, 20, ['#08060c', '#1a1a2e', '#282834', '#3e3e51', '#59606e'], dichte=2.6, r=(8, 14)); s.fig('s:sol-rym-the-thunder-djinn-cloud', 62, 106, 4, schatten=0, kontur='#08060c'); s.fig('s:sol-rym-the-thunder-djinn-body', 62, 88, 5, schatten=0, kontur='#08060c', glut='#1ca9fd', gr=3); s.regen(60); s.vignette(.45); return s
 
 
 @sleeve('tiger-and-ox', 'rot', 'maeander', 'topas', 'mond')

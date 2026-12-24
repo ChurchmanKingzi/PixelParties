@@ -150,11 +150,11 @@ def _():
     s = Szene(3, licht=(0, -1), rim='#fff196')
     s.vorhang(0, 125, 146, ['#12101f', '#1a0a3a', '#2e0a51', '#401a66', '#58238c'], falten=13)
     s.kegel(62, 30, 62, 150, 26, 50, '#fff196', .45); s.wand('dielen', ['#3a2412', '#72541d', '#8b5b04', '#ca874e'], 144, 175, gr=7); s.leg('#fff196', np.where(np.hypot((XC - 62) / 48, (YC - 154) / 9) < 1, .5, 0))
-    P = (('saras', 28, 118, 3), ('shishi', 95, 118, 3), ('brammi', 30, 162, 3), ('laki', 96, 162, 3), ('pavi', 62, 142, 3)); N = dict(saras='clever-puppet', shishi='destructive', brammi='creative-pup', laki='lucky-pup', pavi='loving-pup')
-    for n, x, y, k in P:
-        a = spr('c:' + N[n]); t = y - a.shape[0] * k / 2
-        for q in (-6, 0, 6): s.linie(62 + (x - 62) * .55 + q * .6, 46, x + q, t + 6, '#d6b3f9', .8)
-    for n, x, y, k in P: s.fig('c:' + N[n], x, y, k, schatten=0)
+    P = (('clever-puppet', 29, 98, 2), ('destructive', 96, 98, 2), ('loving-pup', 62, 126, 2), ('creative-pup', 30, 156, 2), ('lucky-pup', 95, 156, 2))
+    for n, x, y, k in P: # zwei Fäden je Puppe, alle laufen in ihren Händen zusammen
+        t = y - spr('c:' + n).shape[0] * k / 2
+        for q in (-5, 5): s.linie(62 + (x - 62) * .3 + q * .4, 56, x + q, t + 6, '#d6b3f9', .9)
+    for n, x, y, k in P: s.fig('c:' + n, x, y, k, schatten=0, kontur='#12101f')
     s.fig('h:tri-ad-the', 62, 58, 3, schatten=0, kontur='#12101f'); m = (YC > 50) & (YC < 58); s.ramp(['#5a3c14', '#8b5b04', '#ca874e', '#ffd966'], 1 - (YC - 50) / 8, m); s.linie(0, 50, 125, 50, '#ffe469'); s.linie(0, 58, 125, 58, '#1f0f04')
     F = ['#2a0404', '#5b0102', '#a60f39', '#c0141c', '#ef2929']; s.vorhang(-8, 14, 178, F, falten=3); s.vorhang(111, 133, 178, F, falten=3); s.vignette(.4); return s
 
