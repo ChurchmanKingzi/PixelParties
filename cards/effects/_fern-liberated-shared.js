@@ -37,7 +37,7 @@ function freiePlaetze(engine, pi, hostIdx) {
   const pflicht = engine.equipPflichtPlatz(pi, hostIdx, CARD_NAME);
   if (pflicht >= 0) return [pflicht];
   const out = [];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, hostIdx); si++) {
     if (((ps?.supportZones?.[hostIdx] || [])[si] || []).length === 0) out.push(si);
   }
   return out;

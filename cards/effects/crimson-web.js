@@ -70,7 +70,7 @@ function loeser(engine, inst) {
 /** Find a free Support Zone slot index on the given Hero, or -1. */
 function findFreeSupportSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if ((zones[si] || []).length === 0) return si;
   }
   return -1;

@@ -99,7 +99,7 @@ function aktuelleHeldennamen(engine, pi) {
 function freieZonen(ps, heroIdx) {
   const zonen = [];
   const sup = ps.supportZones[heroIdx] || [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, heroIdx); s++) {
     if ((sup[s] || []).length === 0) {
       zonen.push({ heroIdx, slotIdx: s, label: `Support ${s + 1}` });
     }

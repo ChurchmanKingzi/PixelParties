@@ -35,7 +35,7 @@ module.exports = {
       // explicit count keeps stacked Flying Islands from wiping each other
       // out when just one is destroyed.
       const engine = ctx._engine;
-      await engine.removeIslandZones(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, 2);   // Styx 28.9.: Brettseite
+      await engine.removeIslandZones(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, 2, ctx.fromZoneSlot ?? ctx.card.zoneSlot);   // Styx 28.9.: Brettseite
     },
   },
 };

@@ -62,7 +62,8 @@ const {
   promptAndDeleteFromBothDiscards,
   ruecklegenGeloeschteAblagekarten,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Guardian Beast Hu';
 const DELETE_COST = 5;
@@ -75,14 +76,11 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
     if (!ps) return false;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < DELETE_COST) return false;
     // At least one alive Hero must exist on this side — otherwise the
     // bonus action has no possible recipient.
@@ -95,7 +93,7 @@ module.exports = {
     const aktion = { title: CARD_NAME, mitUebernommenenAktionen: true };   // W35a
     if (engine.canPerformImmediateActionAnyHero(pi, aktion)) return true;
     const eigene = ps.discardPile || [];
-    if (eigene.length > 0 && eigene.length <= DELETE_COST) {
+    if (eigene.length > 0 && eigene.length <= DELETE_COST && !ablageAusgangGesperrt(engine, pi)) {
       ps.discardPile = [];   // engine-direkt-ok: reine Probe (Kosten bezahlt gedacht), im finally sofort zurückgesetzt
       try { return engine.canPerformImmediateActionAnyHero(pi, aktion); }
       finally { ps.discardPile = eigene; }   // engine-direkt-ok: Rücksetzen der Probe

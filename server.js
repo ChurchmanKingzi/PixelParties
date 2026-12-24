@@ -6648,6 +6648,7 @@ function sendGameState(room, playerIdx, extra) {
         return slot;
       })),
       islandZoneCount: ps.islandZoneCount || [0,0,0],
+      vollZonen: ps._vollZonen || [0, 0, 0],   // davon vollwertig (Declare the Winner), gleich hinter den drei Grundzonen
       // Reveal CPU hand in singleplayer games so the human tester can
       // see what the CPU is holding. Has no effect on MP games or the
       // CPU itself (the CPU brain reads from gs directly, not the
@@ -7971,6 +7972,7 @@ function sendSpectatorGameState(room) {
         return slot;
       })),
       islandZoneCount: ps.islandZoneCount || [0, 0, 0],
+      vollZonen: ps._vollZonen || [0, 0, 0],   // davon vollwertig (Declare the Winner), gleich hinter den drei Grundzonen
       // CPU-vs-CPU spectator view reveals both hands so the watcher can
       // see every CPU decision in context. Normal spectator view keeps
       // hands hidden (fairness for real-player matches).

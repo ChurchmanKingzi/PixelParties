@@ -23,7 +23,7 @@ const {
   isGuardianBeastCreature,
   promptAndDeleteFromBothDiscards,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Guardian Beast Zhu';
 const PER_PILE_COST = 8;
@@ -56,8 +56,8 @@ module.exports = {
   },
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
+    // „delete 8 cards from EACH discard pile": unter einer Sperre der eigenen Ablage (Knight of Kings [B], The Eye of Ren …) nicht bezahlbar.
+    if (ablageAusgangGesperrt(ctx._engine, ctx.cardOwner)) return false;
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const gs = engine.gs;

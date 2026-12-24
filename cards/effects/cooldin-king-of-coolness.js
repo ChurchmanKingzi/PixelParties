@@ -129,10 +129,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // discarded — Cooldin's hero effect still counts as "used".
   // „Pay any amount of Gold when you play this card" (Pyramid of Schemers): Aktivierungskosten vor der Kette, wie beim normalen Ausspielen (Pflichtwahl — die Wahl der Area war der Commit).
   const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
-  const _zwangVorher = gs._forcedCommitPlayer;
-  gs._forcedCommitPlayer = pi;
-  try { await engine.zahleAktivierungskosten(inst); }
-  finally { if (_zwangVorher != null) gs._forcedCommitPlayer = _zwangVorher; else delete gs._forcedCommitPlayer; }
+  await engine.zahleAktivierungskosten(inst, { pflicht: true });
 
   const chainResult = await engine.executeCardWithChain({
     cardName, owner: pi, heroIdx, cardType: areaCardType, goldCost: 0,

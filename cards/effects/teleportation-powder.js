@@ -259,7 +259,7 @@ module.exports = {
     };
 
     // Support Zones: Ausruestung und Anhaenge mitnehmen, Creatures nicht.
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').grundZonen(ops, hi); si++) {
       const slot = (ops.supportZones?.[hi] || [])[si] || [];
       if (slot.length === 0) continue;
       const inst = engine.cardInstances.find(c =>
@@ -382,7 +382,7 @@ async function zurueckstellen(engine, auftrag) {
     let ziel = eintrag.slot;
     if ((ps.supportZones[hi][ziel] || []).length > 0) {
       ziel = -1;
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) {
         if ((ps.supportZones[hi][si] || []).length === 0) { ziel = si; break; }
       }
     }

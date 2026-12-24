@@ -84,7 +84,7 @@ function hasHeroWithFreeZone(ps, engine = null, pi = null) {
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (!hero?.name || hero.hp <= 0) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) {
       if (((ps.supportZones[hi] || [])[si] || []).length === 0) return true;
     }
   }

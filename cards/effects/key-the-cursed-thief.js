@@ -97,6 +97,10 @@ module.exports = {
     const ziel = zielArtefakt(chain, pi);
     if (!ziel) return;
     await engine.negiereUndNimm(chain, ziel.index, pi, { negationStyle: 'thief', source: 'Key, the Cursed Thief' });
+    // „If you do, your opponent doesn't have to pay" hängt am Auf-die-Hand-Nehmen: bekommt Key die Karte nicht (Boris, Hand-Sperre, Vampire on Fire), zahlt ihr Besitzer trotz Negation (Spielgestalter
+    // 24.12.2026). Reaktions-Artefakte sind schon bezahlt; ihren Preis erstattet die Engine nur bei gelungenem Diebstahl.
+    const { link } = ziel;
+    if (link.isInitialCard && link._negatedToHandOf !== pi && link.goldCost > 0) await engine._payCardCost(link.owner, link.goldCost, { cardName: link.cardName });
     engine.log('key_thief_steal', {
       player: engine.gs.players[pi]?.username, hero: heroIdx,
       artifact: ziel.link.cardName, from: engine.gs.players[ziel.link.owner]?.username,

@@ -192,7 +192,7 @@ module.exports = {
 
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true;
-    if (attachmentHostsFor(gs, playerIdx, engine, { anhaengsel: CARD_NAME }).length === 0) return false;
+    if (attachmentHostsFor(gs, playerIdx, engine, { anhaengsel: CARD_NAME, nutzer: true }).length === 0) return false;
     // Es muss einen waehlbaren gegnerischen Helden geben.
     const oi = opponentOfGs(gs, playerIdx);
     // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — waehlbar, die Wahl verpufft.)
@@ -247,7 +247,7 @@ module.exports = {
 
       // „Attach this card to the user" — nur der Wirker-Held.
       const res = await attachToHero(ctx, CARD_NAME, {
-        preferCaster: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
+        preferCaster: true, nutzer: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
         description: 'Attach Alliance to the Hero that used it.',
         confirmLabel: '🤝 Attach!',   // Als Fix (Al 28.10.): kein `gold_sparkle` mehr beim Anhängen — das Bündnis-Bild (`alliance_pact`) läuft nach der Wahl des Verbündeten
       });

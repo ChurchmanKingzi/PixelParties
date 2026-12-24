@@ -55,7 +55,7 @@ function freieBasisZonen(ps, heroIdx, engine = null, pi = null, cardName = null,
     return anlegePlaetze(engine, pi, heroIdx, cardName, { inst });   // mit Tempeste Moana auch Zusatzzonen; `inst` = die Karte liegt schon (Umhängen)
   }
   const out = [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < require('./_hooks').grundZonen(ps, heroIdx); z++) {
     if (engine && pi != null) {
       if (!engine.supportSlotBelegt(pi, heroIdx, z)) out.push(z);
     } else if (((ps?.supportZones?.[heroIdx] || [])[z] || []).length === 0) out.push(z);
@@ -335,7 +335,7 @@ function umhaengFreieZonen(engine, seite, hi, opts = {}) {
   }
   if (engine.isSupportZoneLocked?.(seite, hi, { cardName: opts.cardName, via: 'move', instId: opts.instId })) return out;
   const inst = opts.instId != null ? engine.cardInstances.find(c => c.id === opts.instId) : null;
-  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : 3;   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
+  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : require('./_hooks').grundZonen(ps, hi);   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
   for (let si = 0; si < zahl; si++) {
     if (opts.reserviert && opts.reserviert.has(`${seite}:${hi}:${si}`)) continue;
     const roh = (((ps?.supportZones?.[hi] || [])[si]) || []).length === 0;

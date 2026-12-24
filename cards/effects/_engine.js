@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 const { v4: uuidv4 } = require('uuid');
-const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, istSurpriseKreatur, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, frostStumm, getrageneStatus } = require('./_hooks');
+const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, istSurpriseKreatur, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, grundZonen, frostStumm, getrageneStatus } = require('./_hooks');
 /** Zonen, in denen eine Karte „auf dem Brett" liegt (nicht Hand, Deck, Ablage, gelöscht, Coolness Stack …). */
 const ZONES_AUF_DEM_BRETT = new Set([ZONES.ABILITY, ZONES.SUPPORT, ZONES.SURPRISE, ZONES.AREA, ZONES.HERO, ZONES.HERO_OVERLAY, ZONES.PERMANENT]);
 const ANGER_BONUS = 100;   // Unreasonable Anger: +100 an einem einzelnen Ziel
@@ -3225,7 +3225,12 @@ class GameEngine {
       this.log('pile_out_blocked', { player: ps.username, pile: 'discard' });
       return false;
     }
-    return ps._discardLockedTurn !== this.gs.turn;
+    return !this._ablageHartGesperrtFuer(pi, opts);
+  }
+
+  /** „YOU cannot move cards out of YOUR discard pile" (Stäbe, The Eye of Ren): nur die eigene Bewegung des Besitzers ist gesperrt — wer in seine Ablage greift (Xiong, Looting, Guardian Beasts), darf. */
+  _ablageHartGesperrtFuer(pi, opts = {}) {
+    return this.isDiscardOutHardLocked(pi) && this._stapelBeweger(opts) === pi;
   }
 
   async addCardFromDiscardToHand(toPlayerIdx, cardName, fromOwnerIdx, opts = {}) {
@@ -10073,13 +10078,17 @@ class GameEngine {
 
   /**
    * „… to use this Spell" / „Pay … when you play this card": die Aktivierungskosten einer Karte, die ein Effekt über einen eigenen Weg wirken lässt (Love Shot, Archibald, Taio, Zi, Cooldin) —
-   * VOR dem Kettenfenster und `onPlay`, wie im normalen Spielweg. `inst` = die Hand-Instanz des Gusses. @returns {Promise<boolean>} false = Kostenwahl abgebrochen, nichts bezahlt
+   * VOR dem Kettenfenster und `onPlay`, wie im normalen Spielweg. `inst` = die Hand-Instanz des Gusses. `pflicht`: die Karte kommt auf jeden Fall (die Wahl davor war der Commit) —
+   * die Kostenwahl lässt sich nicht abbrechen. @returns {Promise<boolean>} false = Kostenwahl abgebrochen, nichts bezahlt
    */
-  async zahleAktivierungskosten(inst) {
+  async zahleAktivierungskosten(inst, { pflicht = false } = {}) {
     const script = loadCardEffect(inst?.name);
     if (typeof script?.payActivationCost !== 'function' || script.payActivationCost.length > 1) return true;   // die Reaktions-Form `(engine, pi, …)` ist keine Spielkosten
+    const vorher = this.gs._forcedCommitPlayer;
+    if (pflicht) this.gs._forcedCommitPlayer = inst.controller ?? inst.owner;
     try { return (await script.payActivationCost(this._createContext(inst, {}))) !== false; }
     catch (err) { console.error(`[Engine] payActivationCost for ${inst.name} failed:`, err.message); return true; }
+    finally { if (pflicht) { if (vorher != null) this.gs._forcedCommitPlayer = vorher; else delete this.gs._forcedCommitPlayer; } }
   }
 
   /** Löst sich gerade ein SPELL auf, den ein Hero von `pi` wirkt (außer `ausser` und Chaos Magic, das der gefundene Spell WIRD)? Für „the only Spell you play this turn" bei Folgezaubern (Mana Beacon → Eraser Beam). */
@@ -20931,7 +20940,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Creatures dürfen auch auf die Zusatzzonen von Flying Island (Plätze ab 3); alles andere bleibt auf 0–2 (Ausnahme: Equips/Attachments mit Tempeste Moana, `_moana-shared.js`).
     // `opts.alsCreature`: die Karte liegt als Creature/Token (Biomancy: eine Potion).
     const _plaetze = opts.alsCreature || hasCardType(this._getCardDB()[cardName], 'Creature') ? Math.max(3, ps.supportZones[heroIdx].length) : require('./_moana-shared').anlegeZonenZahl(this, playerIdx, heroIdx, cardName);
-    const _frei = (z) => z < _plaetze && !this.supportSlotBelegt(playerIdx, heroIdx, z);
+    const _reicht = coverHere || require('./_multizone-shared').leereZoneReicht(this, playerIdx, heroIdx, cardName);   // Land Sharks, Turtle: ohne genug freie Zonen bleibt nur die geteilte
+    const _frei = (z) => z < _plaetze && _reicht && !this.supportSlotBelegt(playerIdx, heroIdx, z);
     if (actualSlot < 0) {
       // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, sofern Alices Effekt aktiv ist, DANN die erste leere"): bestimmt die Engine den Platz
       // selbst (kein Wunschplatz), kommt eine Zone mit GLEICHNAMIGER Creature (Alice-Teilung) vor der ersten leeren.
@@ -21878,11 +21888,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     const vacating = (sac && sac.playerIdx === playerIdx)
       ? sac.slots.filter(x => x.heroIdx === heroIdx).map(x => x.zoneSlot)
       : [];
-    // Nur die BASISZONEN 0-2: genau dort — und nur dort — sucht
+    // Nur die Grundzonen: genau dort — und nur dort — sucht
     // `safePlaceInSupport` einen Ersatzplatz, wenn der Wunschplatz besetzt
     // ist. Eine vierte Zone aus einem erweiterten Layout wuerde die
     // Beschwoerung also gar nicht retten und darf hier nicht mitzaehlen.
-    const max = Math.min(zones.length, 3);
+    const max = Math.min(zones.length, grundZonen(this.gs.players[playerIdx], heroIdx));
     for (let si = 0; si < max; si++) {
       if (si === exceptSlot) continue;
       const belegt = (zones[si] || []).length > 0;
@@ -22479,7 +22489,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // ★ Mehrzonen-Kreatur (Land Sharks, Populated Island Turtle: „occupies 3 Support Zones"): sie wechselt mit ALLEN Zonen — fehlt dem Übernehmer der Platz, bleibt sie (statt auf EINE Zone zu schrumpfen).
     // Die Wahlfenster der Übernahme-Karten blenden solche Ziele vorab aus (`mehrzonenPlatzFehlt`); das hier fängt die übrigen Wege ab.
-    if (this.mehrzonenPlatzFehlt(inst, neuerKtrl, toPlayerIdx, destHeroIdx)) {
+    // Alice: reichen die freien Zonen nicht, geht sie in die Zone der gleichnamigen Kreatur am Ziel.
+    if (this.mehrzonenPlatzFehlt(inst, neuerKtrl, toPlayerIdx, destHeroIdx, null, destSlotIdx)) {
+      const _t = this.beschwoerZonenFuer(neuerKtrl, inst.name, { heroIdx: destHeroIdx, seite: toPlayerIdx }).find(z => z.shared);
+      if (_t) destSlotIdx = _t.slotIdx;
+    }
+    if (this.mehrzonenPlatzFehlt(inst, neuerKtrl, toPlayerIdx, destHeroIdx, null, destSlotIdx)) {
       this.log('transfer_fizzle', { creature: inst.name, reason: 'multizone_no_room', from: fromPs.username, to: toPs.username });
       return { success: false, ruleBlocked: 'multizone_no_room' };
     }
@@ -22537,7 +22552,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!toPs.supportZones[destHeroIdx]) toPs.supportZones[destHeroIdx] = [[], [], []];
     if (!toPs.supportZones[destHeroIdx][destSlotIdx]) toPs.supportZones[destHeroIdx][destSlotIdx] = [];
     toPs.supportZones[destHeroIdx][destSlotIdx].push(cardName);
-    if (_mzBelegt) _mz.besetzePlatzhalter(toPs, destHeroIdx, destSlotIdx, _mzBelegt - 1);   // Mehrzonen-Kreatur: ihre weiteren Zonen am Ziel-Helden belegen
+    if (_mzBelegt && toPs.supportZones[destHeroIdx][destSlotIdx].length === 1) _mz.besetzePlatzhalter(toPs, destHeroIdx, destSlotIdx, _mzBelegt - 1);   // Mehrzonen-Kreatur: ihre weiteren Zonen am Ziel-Helden belegen
 
     // Permanent steal — the creature physically relocates to the new
     // side. Field semantics:
@@ -23037,7 +23052,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!hero?.name || hero.hp <= 0) continue;
       if (opts.requireFreeZone) {
         let frei = false;
-        for (let si = 0; si < 3; si++) {
+        for (let si = 0; si < grundZonen(ps, hi); si++) {
           if (((ps.supportZones[hi] || [])[si] || []).length === 0) { frei = true; break; }
         }
         if (!frei) frei = require('./_moana-shared').anlegePlaetze(this, playerIdx, hi, cardName).length > 0;   // Tempeste Moana: auch eine Zusatzzone
@@ -28011,10 +28026,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs?.players?.[pi];
     if (!ps) return false;
     if (opts._bypassPileLock) return true;
-    const mover = opts.sourceOwner ?? opts.source?.owner ?? opts.source?.controller
-      ?? this._currentEffectSource?.owner ?? this._activationSource?.owner ?? this.gs.activePlayer;
-    if (mover !== pi) return true;
+    if (this._stapelBeweger(opts) !== pi) return true;
     return !this._boardBlocksPileOut(pi, pile);
+  }
+
+  /** Wer bewegt gerade Karten aus einem Stapel? */
+  _stapelBeweger(opts = {}) {
+    return opts.sourceOwner ?? opts.source?.owner ?? opts.source?.controller
+      ?? this._currentEffectSource?.owner ?? this._activationSource?.owner ?? this.gs.activePlayer;
   }
 
   // ═══════════════════════════════════════════════════════════════
@@ -28143,7 +28162,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.log('pile_out_blocked', { player: ps.username, pile, card: name, reason: 'verwahrt' });
       return null;
     }
-    if (pile === 'discard' && !opts._bypassDiscardLock && ps._discardLockedTurn === this.gs.turn) {
+    if (pile === 'discard' && !opts._bypassDiscardLock && this._ablageHartGesperrtFuer(pi, opts)) {
       this.log('discard_out_blocked', { card: name, reason: 'discard_locked', by: opts.source || null });
       return null;
     }
@@ -28947,7 +28966,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     else if (this.kreaturSpellImmun(inst, opts.source, opts)) grund = 'spell_immunity';
     else if (this._versetzenOmniImmun(inst, opts)) grund = 'unaffected';
     else if (andereSpalte && this.gigantisaurJeHeldBelegt(inst, ziel, zielHeld, opts.tauschMit)) grund = 'gigantisaur_per_hero';   // „A Hero can only have 1 Gigantisaur Creature in its Support Zones"
-    else if (andereSpalte && this.mehrzonenPlatzFehlt(inst, ziel, ziel, zielHeld, opts.tauschMit)) grund = 'multizone_no_room';   // Land Sharks, Populated Island Turtle: „occupies 3 Support Zones"
+    else if ((andereSpalte || require('./_multizone-shared').imStapel(this, inst)) && this.mehrzonenPlatzFehlt(inst, this.heroSideOf(ziel, this.gs.players[ziel]?.heroes?.[zielHeld]) ?? ziel, ziel, zielHeld, opts.tauschMit, zielSlot)) grund = 'multizone_no_room';   // Land Sharks, Populated Island Turtle: „occupies 3 Support Zones"
     if (grund && !opts.still) this.log('move_blocked', { card: inst.name, reason: grund, by: (typeof opts.source === 'string' ? opts.source : opts.source?.name) || null });
     return grund;
   }
@@ -29618,7 +29637,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (ps._oncePerGameUsed?.has(opgKey)) continue;
       }
       // Spells/Attacks with custom play conditions
-      if (!this.spielbedingungErfuellt(script, playerIdx, true)) continue;
+      if (!this._mitWirker(playerIdx, heroIdx, fremd ? hs : null, () => this.spielbedingungErfuellt(script, playerIdx, true))) continue;
       // ★ Z7 (A01-32): Spiegel der Rundensperren aus `getHeroPlayableCards`/`validateActionPlay` —
       // „This must be the only Spell you play this turn" (Eraser Beam; Silence-Bonus ausgenommen)
       // und „You cannot play another Area for the rest of the turn" (Reality Crack) gelten auch für
@@ -30650,7 +30669,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (oppHasFreeSlot) break;
       if (!hero?.name) continue;
       const supZones = this.gs.players[physOwner].supportZones?.[hi] || [];
-      for (let z = 0; z < (moanaOffen ? Math.max(3, supZones.length) : 3); z++) {
+      for (let z = 0; z < (moanaOffen ? Math.max(3, supZones.length) : grundZonen(this.gs.players[physOwner], hi)); z++) {
         if ((supZones[z] || []).length === 0) { oppHasFreeSlot = true; break; }
       }
       // Darion: der Equip-Stapel des Gegnerhelden nimmt weitere Ausruestung auf, auch wenn alle Zonen belegt sind.
@@ -30826,7 +30845,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Als Vorgabe 29.9.: bezaubert sperrt nur, wenn die Uebernahme kein `ausruesten` erlaubt.
         if (!heroCanBeEquipped(h)) continue;
         const sz = sidePs.supportZones?.[hi] || [];
-        for (let z = 0; z < (moanaOffen ? Math.max(3, sz.length) : 3); z++) if ((sz[z] || []).length === 0) return true;
+        for (let z = 0; z < (moanaOffen ? Math.max(3, sz.length) : grundZonen(sidePs, hi)); z++) if ((sz[z] || []).length === 0) return true;
         if (require('./_equip-stack-shared').stapelPlatz(this, this.gs.players.indexOf(sidePs), hi) >= 0 && require('./_equip-stack-shared').teilenAktiv(this, this.gs.players.indexOf(sidePs), hi)) return true;   // Darion: der Equip-Stapel nimmt weitere auf
       }
       return false;
@@ -32573,11 +32592,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (alsZusatzaktion && (this.areActionsBlocked(playerIdx) || this.zusatzaktionGesperrt(playerIdx))) return false;
       const script = loadCardEffect(cardName);
       if (script?.oncePerGame && !script.isSurprise && ps._oncePerGameUsed?.has(script.oncePerGameKey || cardName)) return false;
-      if (!this.spielbedingungErfuellt(script, playerIdx, true)) return false;
+      const fremd = heroOwner !== playerIdx;
+      if (!this._mitWirker(playerIdx, heroIdx, fremd ? heroOwner : null, () => this.spielbedingungErfuellt(script, playerIdx, true))) return false;   // „the user" (Alliance, Intrude …) ist auch der übernommene Hero
       if (cd.cardType === 'Spell' && ps._spellLockTurn === gs.turn && ps._silenceBonusSpell !== gs.turn) return false;   // Eraser Beam (Silence-Bonus ausgenommen)
       if (cd.cardType === 'Spell' && this.thaliaSupportSperre(playerIdx, cd)) return false;
       if (this.areaKarteGesperrt(cd, playerIdx, { kapazitaet: !ohneAreaKapazitaet })) return false;
-      const fremd = heroOwner !== playerIdx;
       const vorKreatur = this._gussPruefungKreatur;
       this._gussPruefungKreatur = !!kreatur;   // „the user" ist die Creature, nicht ihr Wirts-Hero (`_kreatur-wirker-shared.kreaturAlsAnwender`)
       try {
@@ -38719,6 +38738,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Al 18.12.2026 (Creepy Clown in the Box): mit `opts.wirtFuehrt` führt der Beherrscher des Gastgebers die Kreatur — geteilt wird dann nach SEINER Alice-Teilung
     // („Creatures … in the Support Zones of a Hero you control share 1 Support Zone"), nicht nach der des Platzierers.
     const _teiler = wirt;
+    if (slotIdx >= 0 && !(fps.supportZones[heroIdx]?.[slotIdx] || []).length && !require('./_multizone-shared').leereZoneReicht(this, feld, heroIdx, cardName)) {   // Land Sharks, Turtle ohne genug freie Zonen: zur Kopie dazu
+      const _t = this.beschwoerZonenFuer(_teiler, cardName, { heroIdx, seite: feld }).find(z => z.shared);
+      if (_t) slotIdx = _t.slotIdx;
+    }
     if (slotIdx >= 0 && this.zoneMitLebendenBelegt(feld, heroIdx, slotIdx)) {
       const { canShareInto: _kannTeilen } = require('./_alice-shared');
       if (!_kannTeilen(this, _teiler, heroIdx, slotIdx, cardName, feld)) {
@@ -39356,7 +39379,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Deepsea Bats, Drill Sergeant & Co. eine freie Inselzone nie als
       // Ziel bekamen.
       // `nurBasis` — Basisplaetze 0-2 — gilt nur noch, wenn die genannte Karte KEINE Creature ist (oder keine genannt ist): fuer jede Creature sind die Zusatzzonen von Flying Island freie Zonen.
-      const slotCount = _nurBasis ? 3 : Math.max(3, (ps.supportZones[hi] || []).length);
+      const slotCount = _nurBasis ? grundZonen(ps, hi) : Math.max(3, (ps.supportZones[hi] || []).length);
+      if (opts.shareableFor && !require('./_multizone-shared').leereZoneReicht(this, playerIdx, hi, opts.shareableFor)) continue;   // Land Sharks, Turtle: hier kommt nur die geteilte Zone in Frage
       for (let si = 0; si < slotCount; si++) {
         const slot = (ps.supportZones[hi] || [])[si] || [];
         if (slot.length === 0) {
@@ -59506,8 +59530,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (die Zielzone eingerechnet; leere/tote Spalten zählen mit). Wahr, wenn dieser Platz FEHLT — mit `zielHeroIdx`: dieser Held hat zu wenige freie Zonen; ohne: kein Held der Seite
    * `zielSeite ?? neuerKtrl` hat genug. Wahlfenster und Zonenlisten der Übernahme-Karten blenden solche Ziele/Zonen aus (wie `controlIsLocked`), `actionTransferCreature` prallt sonst
    * ab. NICHT für zeitweilige Übernahmen (`actionStealCreature`): dort bleibt die Kreatur mit allen Zonen, wo sie ist.
+   * Alice, the Transfer Student: liegt am Ziel-Helden schon eine Kopie, teilt sie deren Zonen und braucht keine freie (`zielSlot`: genau dieser Platz ist gemeint — ein leerer braucht den vollen Platz).
    */
-  mehrzonenPlatzFehlt(inst, neuerKtrl, zielSeite = null, zielHeroIdx = null, tauschMit = null) {
+  mehrzonenPlatzFehlt(inst, neuerKtrl, zielSeite = null, zielHeroIdx = null, tauschMit = null, zielSlot = null) {
     const bedarf = this.mehrzonenBedarf(inst);
     if (!bedarf) return false;
     const seite = zielSeite ?? neuerKtrl;
@@ -59517,7 +59542,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Umzug innerhalb desselben Helden (Paraseed Greenhouse …): die eigenen Zonen der Kreatur (Anker + Platzhalter) zählen als frei.
     // `tauschMit` (Guard Change): der Tauschpartner räumt seine Zone(n) am Ziel im selben Zug.
     const vomPartner = (hi) => (tauschMit && this.physicalSide(tauschMit) === seite && tauschMit.heroIdx === hi) ? Math.max(1, this.mehrzonenBedarf(tauschMit)) : 0;
-    const hat = (hi) => mz.freieZonen(this, seite, hi, inst.name, (this.physicalSide(inst) === seite && inst.heroIdx === hi) ? inst.id : null).length + vomPartner(hi) >= bedarf;
+    const teilt = (hi) => zielSlot != null && zielSlot >= 0 ? require('./_alice-shared').canShareInto(this, neuerKtrl, hi, zielSlot, inst, seite) : mz.teiltZonen(this, neuerKtrl, seite, hi, inst);
+    // Am selben Helden (keine zweite Kopie in ihrer Zone) zieht sie mit den Zonen um, die sie hat — unter Barrel Home auch weniger.
+    const hat = (hi) => (this.physicalSide(inst) === seite && inst.heroIdx === hi && !mz.imStapel(this, inst)) || teilt(hi) || mz.freieZonen(this, seite, hi, inst.name, (this.physicalSide(inst) === seite && inst.heroIdx === hi) ? inst.id : null).length + vomPartner(hi) >= bedarf;
     if (zielHeroIdx != null && zielHeroIdx >= 0) return !hat(zielHeroIdx);
     return !(ps.heroes || []).some((_, hi) => hat(hi));
   }
@@ -71331,14 +71358,16 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Add island (creature-only) support zones to a hero.
    */
-  addIslandZones(playerIdx, heroIdx, count) {
+  addIslandZones(playerIdx, heroIdx, count, opts = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return;
     if (!ps.islandZoneCount) ps.islandZoneCount = [0, 0, 0];
-    for (let i = 0; i < count; i++) {
+    if (opts.voll) require('./_zonen-welt-shared').vollZonenAnlegen(this, playerIdx, heroIdx, count);   // „additional Support Zones" ohne Einschränkung (Declare the Winner): nehmen alles auf
+    else for (let i = 0; i < count; i++) {
       ps.supportZones[heroIdx].push([]);
     }
     ps.islandZoneCount[heroIdx] += count;
+    require('./_multizone-shared').nachbelegen(this, playerIdx, heroIdx);   // Land Sharks unter Barrel Home: wieder bis zu drei Zonen
   }
 
   /**
@@ -71349,8 +71378,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   previous behaviour for callers that weren't scoped — but Flying
    *   Island passes 2 so multiple stacked copies each only remove their
    *   own zones when destroyed.
+   * @param {number} [platzDerInsel] - Zone der gehenden Karte: wird gleich frei (Land Sharks, Turtle)
    */
-  async removeIslandZones(playerIdx, heroIdx, count) {
+  async removeIslandZones(playerIdx, heroIdx, count, platzDerInsel = null) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return;
     if (!ps.islandZoneCount) ps.islandZoneCount = [0, 0, 0];
@@ -71372,7 +71402,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // die eine bereits umgezogene Kreatur nicht mehr vorfindet.
     try {
       await require('./_multizone-shared')
-        .handleIslandRemoval(this, playerIdx, heroIdx, firstRemoveIdx);
+        .handleIslandRemoval(this, playerIdx, heroIdx, firstRemoveIdx, platzDerInsel);
     } catch (err) {
       console.error('[island] handleIslandRemoval:', err.message);
     }

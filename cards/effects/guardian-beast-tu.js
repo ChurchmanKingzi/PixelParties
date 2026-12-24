@@ -16,7 +16,7 @@ const {
   inherentActionForFirstSummon,
   promptAndDeleteFromBothDiscards,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
 // Regel von Al (D1, CARD_API „Zieh-Sperre und Aktivierungen“): NUR REINE Zieher graut die Hand-/Zieh-Sperre aus. Das Löschen aus den Ablagen ist etwas Eigenständiges – Tu bleibt unter
 // `drawLocked`/`handLocked` aktivierbar (die Kosten fallen an, gezogen wird nichts; ausdrücklich in der Liste „Aktivierbar bleibt …“). Nur Tuscan Artist (genau 2/3) bleibt in den Wahlmöglichkeiten.
 const { drawWouldBeBlocked } = require('./_draw-block-shared');
@@ -31,11 +31,8 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     // Smallest valid cost is 3; below that the effect can't fire.
     return total >= 3;
   },
@@ -43,8 +40,7 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 3) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {

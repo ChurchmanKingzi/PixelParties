@@ -50,7 +50,7 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
   if (engine) {
     for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
       if (!hero?.name || hero.hp <= 0) continue;
-      for (let si = 0; si < 3; si++) if (!engine.supportSlotBelegt(physOwner, heroIdx, si)) return true;
+      for (let si = 0; si < require('./_hooks').grundZonen(engine.gs.players[physOwner], heroIdx); si++) if (!engine.supportSlotBelegt(physOwner, heroIdx, si)) return true;
       if (require('./_moana-shared').neueKarteDarf(engine) && (engine.gs.players[physOwner].supportZones[heroIdx] || []).some((z, si) => si >= 3 && !engine.supportSlotBelegt(physOwner, heroIdx, si))) return true;   // Tempeste Moana: auch eine Zusatzzone
       if (require('./_equip-stack-shared').hatStapelPlatz(engine, physOwner, heroIdx)) return true;   // Darion: der Equip-Stapel nimmt weitere auf
     }
@@ -59,7 +59,7 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (!hero?.name || hero.hp <= 0) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) {
       if (((ps.supportZones[hi] || [])[si] || []).length === 0) return true;
     }
   }

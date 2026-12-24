@@ -596,10 +596,16 @@ const BUFF_EFFECTS = {
 /**
  * Support Zones eines Helden, in denen eine CREATURE liegen darf: die drei Basiszonen und dazu die Zusatzzonen von „Flying Island in the Sky" (Plätze ab 3, „can only be
  * occupied by Creatures"). Jede eigene Schleife, die einen Platz für eine Creature (auch Creature-Token) sucht oder Creatures zählt, läuft bis `kreaturZonenZahl(zonen)` bzw.
- * über `kreaturPlaetze(zonen)`; Ausrüstung, Attachments und Nicht-Creature-Tokens bleiben bei 0–2.
+ * über `kreaturPlaetze(zonen)`; Ausrüstung, Attachments und Nicht-Creature-Tokens bleiben in den Grundzonen (`grundZonen`).
  * @param {Array} zonen `supportZones[heroIdx]` der Brettseite (darf fehlen)
  */
 function kreaturZonenZahl(zonen) { return Math.max(3, zonen?.length || 0); }
+/**
+ * Support Zones, die ALLES aufnehmen (Creatures, Ausrüstung, Attachments, Nicht-Creature-Tokens): die drei Basiszonen und dazu vollwertige Zusatzzonen („The user gains … additional Support
+ * Zones": Declare the Winner). Sie liegen gleich hinter den Basiszonen, erst danach kommen die nur für Creatures (Gigalopolis, Flying Island in the Sky). Nie `< 3` schreiben.
+ * @param {object} ps Spieler der Brettseite
+ */
+function grundZonen(ps, heroIdx) { return 3 + (ps?._vollZonen?.[heroIdx] || 0); }
 function kreaturPlaetze(zonen) { return Array.from({ length: kreaturZonenZahl(zonen) }, (_, i) => i); }
 
 /**
@@ -1407,7 +1413,7 @@ module.exports = {
   getrageneStatus,
   frostStumm,
   heldKoDurchSchaden,
-  kreaturZonenZahl, kreaturPlaetze,
+  kreaturZonenZahl, kreaturPlaetze, grundZonen,
   equipZustandHooks,
   heldSeite,
   selbstsenkungZaehlt,

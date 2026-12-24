@@ -372,10 +372,12 @@ function istEquipKartenname(name) {
   return String(c.cardType || '').split('/').some(t => t.trim() === 'Artifact')
     && (c.subtype || '').toLowerCase() === 'equipment';
 }
+/** Support Zones, die alles aufnehmen: die drei Basiszonen und vollwertige Zusatzzonen (Declare the Winner); dahinter liegen die nur für Creatures (Spiegel von `_hooks.grundZonen`). */
+const grundZonenZahl = (sidePs, heroIdx) => 3 + (sidePs?.vollZonen?.[heroIdx] || 0);
 function equipStapelSlot(sidePs, heroIdx) {
   if (!sidePs?.equipShareHeroes?.[heroIdx]) return -1;
   const zones = sidePs.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < grundZonenZahl(sidePs, heroIdx); z++) {
     const slot = zones[z] || [];
     if (slot.length > 0 && istEquipKartenname(slot[0])) return z;
   }
@@ -387,11 +389,11 @@ function istArtefaktKreaturName(name) {
   return !!c && String(c.cardType || '').split('/').some(t => t.trim() === 'Artifact') && String(c.subtype || '').split('/').some(t => t.trim() === 'Creature');
 }
 /**
- * Zahl der Plaetze (0–2, bei Artifact-Creatures samt Inselzonen), die `cardName` bei diesem Helden belegen darf.
+ * Zahl der Plaetze (`grundZonenZahl`, bei Artifact-Creatures samt Inselzonen), die `cardName` bei diesem Helden belegen darf.
  * `sidePs.moanaInselOffen[heroIdx]` (Server): eine jetzt angelegte Ausruestung zaehlt durch Tempeste Moana als Creature und darf auch auf Inselzonen.
  */
 const equipPlatzZahl = (sidePs, heroIdx, cardName) => ((istArtefaktKreaturName(cardName) || sidePs?.moanaInselOffen?.[heroIdx])
-  ? Math.max(3, sidePs?.supportZones?.[heroIdx]?.length || 0) : 3);
+  ? Math.max(3, sidePs?.supportZones?.[heroIdx]?.length || 0) : grundZonenZahl(sidePs, heroIdx));
 /** Nimmt dieser Held eine weitere Ausruestung auf? Entweder ein Equip-Stapel (Darion) oder mindestens eine freie Zone fuer `cardName` (`equipPlatzZahl`). */
 function equipHeldHatPlatz(sidePs, heroIdx, cardName) {
   if (equipStapelSlot(sidePs, heroIdx) >= 0) return true;
@@ -404,7 +406,7 @@ function equipAutoSlot(sidePs, heroIdx) {
   const st = equipStapelSlot(sidePs, heroIdx);
   if (st >= 0) return st;
   const zones = sidePs?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < 3; z++) { if ((zones[z] || []).length === 0) return z; }
+  for (let z = 0; z < grundZonenZahl(sidePs, heroIdx); z++) { if ((zones[z] || []).length === 0) return z; }
   return -1;
 }
 /** Versatz (in Karten-Pixeln bei Massstab 1) je Stufe eines Equip-Stapels: wie beim Ability-Stapel ~5–6 px, bei vielen Karten kleiner, damit er in die Zone
@@ -44107,7 +44109,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (level > 3) return 0;   // „level 3 or lower"
       const pi = playerData === me ? myIdx : oppIdx;
       let best = 0;
-      for (let z = 0; z < 3; z++) {
+      for (let z = 0; z < grundZonenZahl(playerData, heroIdx); z++) {
         const zone = playerData.supportZones?.[heroIdx]?.[z] || [];
         if (!zone.includes('Summoning Instructions')) continue;
         const cc = (gameState.creatureCounters || {})[`${pi}-${heroIdx}-${z}`] || {};
@@ -45355,7 +45357,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 ? attHostsSp.some(h => (h.owner ?? myIdx) === zoneOwnerIdx && h.heroIdx === hi && h.slotIdx === si)
                 : (isOwn && canHeroPlayCard(me, hi, card, fromCreation ? null : idx));
               // Inselzonen: nur, wenn der Server sie nennt (`attachmentHostTargets`) bzw. eine Karte ohne Liste durch Tempeste Moana dorthin darf.
-              if (darfHier && (attHostsSp || (!isIsland && si < 3) || me.moanaInselOffen?.[hi])) {
+              if (darfHier && (attHostsSp || !isIsland || me.moanaInselOffen?.[hi])) {
                 const zonePs = isOwn ? me : opp;
                 const slotCards = (zonePs.supportZones?.[hi] || [])[si] || [];
                 if (slotCards.length === 0) { targetHero = hi; targetSlot = si; targetAttachOwner = zoneOwnerIdx; }
@@ -45462,7 +45464,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 if (isAttachmentCard) {
                   // Auto-place: only if hero has a free support zone
                   const supZones = me.supportZones[hi] || [];
-                  if (attHostsHz || [0,1,2].some(z => (supZones[z] || []).length === 0)
+                  if (attHostsHz || supZones.some((z, k) => k < grundZonenZahl(me, hi) && (z || []).length === 0)
                       || (me.moanaInselOffen?.[hi] && supZones.some(z => (z || []).length === 0))) targetHero = hi;
                 } else {
                   targetHero = hi;
@@ -60152,7 +60154,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // Darion: eine Ausruestung faellt bei einem Helden mit Equip-Stapel in den Stapel.
                 if (_csppIsEquip) { const st = equipStapelSlot(_csppHeroSide, i); if (st >= 0) return st; }
                 const zones = _csppHeroSide.supportZones?.[i] || [];
-                for (let z = 0; z < 3; z++) {
+                for (let z = 0; z < grundZonenZahl(_csppHeroSide, i); z++) {
                   if ((zones[z] || []).length === 0) return z;
                 }
                 return -1;
@@ -61055,11 +61057,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           // Left spacers (align with other player's islands)
           for (let s = 0; s < maxLeft - myLeft; s++) renderOrder.push({ z: -1, isIsland: false, isSpacer: true });
           // Left island zones
-          for (let li = 0; li < myLeft; li++) renderOrder.push({ z: baseCount + li, isIsland: true });
+          for (let li = 0; li < myLeft; li++) renderOrder.push({ z: baseCount + li, isIsland: baseCount + li >= grundZonenZahl(p, i) });
           // Base zones
           for (let bz = 0; bz < baseCount; bz++) renderOrder.push({ z: bz, isIsland: false });
           // Right island zones
-          for (let ri = 0; ri < myRight; ri++) renderOrder.push({ z: baseCount + myLeft + ri, isIsland: true });
+          for (let ri = 0; ri < myRight; ri++) renderOrder.push({ z: baseCount + myLeft + ri, isIsland: baseCount + myLeft + ri >= grundZonenZahl(p, i) });
           // Right spacers
           for (let s = 0; s < maxRight - myRight; s++) renderOrder.push({ z: -1, isIsland: false, isSpacer: true });
 
@@ -61335,7 +61337,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               // base Support Zone on opp's side is a valid drop target.
               // Host Hero must EXIST in the column but may be dead /
               // Frozen / Stunned / Negated per the card text. Restricted
-              // to base zones (z < 3) — Island zones aren't equipment-
+              // to base zones (`grundZonenZahl`) — Island zones aren't equipment-
               // legal even on own-side equipment plays.
               const _isCrossSideEquipDrag = !!(playDrag?.isEquip && playDrag.isCrossSideEquip);
               const _csPs = isOpp ? opp : me;   // Held nach Kontrolle: übernommene eigene Helden ja, von mir übernommene Gegnerhelden nein

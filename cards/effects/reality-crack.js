@@ -22,7 +22,6 @@
 //  (kein „play" über die Spielwege — „another" = alle weiteren). Auch ohne passende Area (leere Galerie) steht die Sperre.
 // ═══════════════════════════════════════════
 
-const { loadCardEffect } = require('./_loader');
 const { placePollutionTokens } = require('./_pollution-shared');
 const { hasCardType } = require('./_hooks');
 const { isTutorableArea } = require('./_area-shared');
@@ -172,9 +171,6 @@ module.exports = {
 
       // ── Step 5: create an instance, route it through placeArea ──
       const newInst = engine._trackCard(chosenName, pi, 'hand', userHeroIdx, -1);
-      // „when you play this card" (Pyramid of Schemers): der Preis wird gefragt wie beim normalen Spielen. Die Wahl der Area ist Pflicht — eine Absage zahlt nichts, die Area kommt trotzdem.
-      const zahle = loadCardEffect(chosenName)?.payActivationCost;
-      if (typeof zahle === 'function') await zahle(engine._createContext(newInst, {}));
       // Fire onPlay so the Area's own setup logic runs — but flag the ctx
       // so we don't loop (Reality Crack is still mid-resolve).
       await engine.runHooks('onPlay', {

@@ -43,6 +43,7 @@ const MILL_PRO_KARTE_MS = 800;
 module.exports = {
   activeIn: ['support'],
   creatureEffect: true,
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   canSummon: () => true,
 
   /** Aktivierbar, solange das Deck nicht leer ist. */

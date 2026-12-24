@@ -95,11 +95,13 @@ function mitwandererDerSpalte(engine, seite, col) {
  * Wohin wandern die Puppets UND die Support-Zonen-Abilities beim Tausch von Spalte `a` und `b`? { ok, moves: [{ mover, nach }] }.
  * Plätze der Zielspalte: leer, oder von einer Karte belegt, die selbst auszieht. Alle anderen Karten bleiben liegen und blockieren.
  * Gleicher Slot-Index, wenn frei, sonst der niedrigste freie.
+ * Karten, die nur als Ability GELTEN (Cloak of Edge), wandern mit, WENN drüben Platz ist, sonst bleiben sie liegen (Spielgestalter 24.12.2026) — sie verhindern den Tausch nie.
  */
 function puppetPlan(engine, seite, a, b) {
-  return SM.planeVerlagerung(engine,
-    { seite, col: a, movers: mitwandererDerSpalte(engine, seite, a) },
-    { seite, col: b, movers: mitwandererDerSpalte(engine, seite, b) });
+  const plan = (mitGeltenden) => SM.planeVerlagerung(engine, ...[a, b].map(col => ({ seite, col,
+    movers: [...mitwandererDerSpalte(engine, seite, col), ...(mitGeltenden ? SM.geltendeAbilities(engine, seite, col) : [])] })));
+  const ganz = plan(true);
+  return ganz.ok ? ganz : plan(false);
 }
 
 /** Darf dieses Paar tauschen? (zwei lebende Helden derselben Brettseite, Puppets finden Platz) */
@@ -153,7 +155,8 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   const plan = puppetPlan(engine, seite, a, b);
   if (!plan.ok) return false;   // Puppets fänden keinen Platz: kein Tausch (die Zielwahl lässt so ein Paar gar nicht zu)
   const traeger = engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === seite
-    && (c.heroIdx === a || c.heroIdx === b) && traegtWirtsbonus(engine, c));
+    && (c.heroIdx === a || c.heroIdx === b) && traegtWirtsbonus(engine, c)
+    && !plan.moves.some(m => m.mover.insts.includes(c)));   // Cloak of Edge zieht mit ihrem Hero: für sie wechselt der Wirt nicht
 
   // ── ① Abgang der Ausrüstung/Anhängsel vom ALTEN Wirt (Boni zurück) ──
   for (const inst of traeger) {

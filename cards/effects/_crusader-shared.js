@@ -90,7 +90,7 @@ function crusaderArtefaktAufHeld(engine, playerIdx, heroIdx, ausserInst) {
 /** Erste freie Basis-Support-Zone (0-2) des Helden, sonst -1. */
 function freierPlatz(ps, heroIdx) {
   const zonen = ps?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < 3; z++) if ((zonen[z] || []).length === 0) return z;
+  for (let z = 0; z < require('./_hooks').grundZonen(ps, heroIdx); z++) if ((zonen[z] || []).length === 0) return z;
   return -1;
 }
 
