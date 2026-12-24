@@ -190,7 +190,12 @@ test('Formikael: nur mit Ei ab 1 Brutmarker; erbt Abilities/HP/ATK, Ei geopfert,
 });
 
 test('Formikael: je 4 Marker ein Mut-Ant aus dem Deck in eine freie Zone (Royal Guard nicht, Ei nicht ein zweites Mal)', async () => {
-  const t = neu({ antwort: (p) => p.type === 'cardGallery' ? { cardName: SOLDIER } : (p.type === 'zonePick' ? { heroIdx: p.zones[0].heroIdx, slotIdx: p.zones[0].slotIdx } : { confirmed: true }) });
+  const hpBeiAbfrage = [];
+  const t = neu({ antwort: (p) => {
+    if (p.type !== 'cardGallery') return p.type === 'zonePick' ? { heroIdx: p.zones[0].heroIdx, slotIdx: p.zones[0].slotIdx } : { confirmed: true };
+    hpBeiAbfrage.push(t.ich.heroes[0].maxHp);
+    return { cardName: SOLDIER };
+  } });
   t.ich.mainDeck.push(SOLDIER, SOLDIER, GUARD, EGG);
   t.ich._mutAntEiBeschworen = true;
   const { r } = await koenig(t, { brut: 8 });
@@ -199,6 +204,7 @@ test('Formikael: je 4 Marker ein Mut-Ant aus dem Deck in eine freie Zone (Royal 
   const galerien = t.fragen.filter(p => p.type === 'cardGallery');
   assert.deepEqual(galerien[0].cards.map(c => c.name), [SOLDIER], 'weder Royal Guard noch das verbrauchte Ei');
   assert.equal(t.ich.heroes[0].maxHp, 400 + 400);
+  assert.deepEqual(hpBeiAbfrage, [800, 800], 'die Bonus-HP stehen schon bei den Platzier-Abfragen');
 });
 
 test('Formikael: entfernt Wirts-Spezifisches, behält Normales; nie wieder herunternehmbar', async () => {
