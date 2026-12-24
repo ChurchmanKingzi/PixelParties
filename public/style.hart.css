@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 7d45d5e78acb39cd — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 3cc3303c8bbd9a4f — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -12196,41 +12196,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   50%      { box-shadow: 0 0 0 6px #a040ff, inset 0 0 0 4px #401a66; }
 }
 
-/* ── Ascension Burst Overlay ── */
-.ascension-burst {
-  border-radius: 8px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at center, rgba(255,255,255,.95) 0%, rgba(160,64,255,.6) 30%, rgba(251,30,169,.3) 60%, transparent 80%);
-  animation: ascensionBurstAnim 2s ease-out forwards;
-}
-@keyframes ascensionBurstAnim {
-  0%   { opacity: 0; transform: scale(0.5); }
-  15%  { opacity: 1; transform: scale(1.3); }
-  40%  { opacity: .8; transform: scale(1.0); }
-  100% { opacity: 0; transform: scale(2.5); }
-}
-
-/* ── Ascension Particles ── */
-@keyframes ascensionParticle {
-  0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.3); }
-  20%  { opacity: 1; transform: translate(calc(-50% + var(--ap-x) * 0.3), calc(-50% + var(--ap-y) * 0.2)) scale(1.2); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--ap-x)), calc(-50% + var(--ap-y))) scale(0); }
-}
-
-/* ── Firework Sparks ── */
-@keyframes fireworkSpark {
-  0%   { opacity: 0; transform: translate(-50%,-50%) scale(0); }
-  15%  { opacity: 1; transform: translate(-50%,-50%) scale(1.5); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--fw-x)), calc(-50% + var(--fw-y))) scale(0.3); }
-}
-
-/* ── Ascension Ring ── */
-@keyframes ascensionRing {
-  0%   { width: 0; height: 0; opacity: 1; border-width: 3px; }
-  70%  { opacity: .8; border-width: 2px; }
-  100% { width: 250px; height: 250px; opacity: 0; border-width: 1px; }
-}
-
 /* ── Card Name Picker ── */
 .card-name-picker-row:hover { background: var(--bg4) !important; }
 
@@ -18748,47 +18713,6 @@ img, .card-tooltip-img img { image-rendering: pixelated; }
   z-index: 20;
 }
 
-@keyframes waflavEvoBeam {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scaleY(0.1) scaleX(0.6); }
-  20%  { opacity: 0.95; transform: translate(-50%, -50%) scaleY(1) scaleX(1); }
-  70%  { opacity: 0.75; transform: translate(-50%, -50%) scaleY(1) scaleX(0.8); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scaleY(1.2) scaleX(0.2); }
-}
-
-.waflav-evo-beam {
-  position: fixed;
-  width: 120px;
-  height: 320px;
-  pointer-events: none;
-  z-index: 9998;
-  background: linear-gradient(to top,
-    rgba(75,205,124,0) 0%,
-    rgba(104,253,193,0.85) 25%,
-    rgba(229,250,231,0.95) 55%,
-    rgba(104,253,193,0.6) 80%,
-    rgba(75,205,124,0) 100%);
-  filter: none;
-  animation: waflavEvoBeam var(--evo-ms, 1600ms) ease-out forwards;
-}
-
-@keyframes waflavEvoRing {
-  0%   { opacity: 0.9; transform: translate(-50%, -50%) scale(0.2); border-width: 6px; }
-  100% { opacity: 0;   transform: translate(-50%, -50%) scale(2.6); border-width: 1px; }
-}
-
-.waflav-evo-ring {
-  position: fixed;
-  width: 130px;
-  height: 130px;
-  margin: 0;
-  border: 4px solid #68fdc1;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9997;
-  box-shadow: rgb(75, 205, 124) 0px 0px 0px 4px, rgb(59, 145, 89) 0px 0px 0px 4px inset;
-  animation: waflavEvoRing var(--evo-ms, 1600ms) ease-out forwards;
-}
-
 /* Solange ein Tutorial-Highlight steht (TextBox setzt `body[data-tb-hl]`), zoomt die echte
    Brettzone unter dem Schleier nicht beim Hovern: das Highlight ist ein Klon in Ruhegroesse,
    ein daneben hochgezoomtes Original gaebe ein Doppelbild (grafischer Glitch). Ebenso
@@ -22323,20 +22247,20 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 /* v1308 — Handkarte wird gezeigt (`hand_card_present`) */
 .hand-present-fly {
   position: fixed; z-index: 10160; pointer-events: none;
-  border-radius: 5px; overflow: visible;
-  box-shadow: rgb(250, 213, 74) 0px 0px 0px 4px;
+  overflow: visible;
+  box-shadow: 0 0 0 3px #fad54a, 0 0 0 5px #000000;
   transition: transform 460ms cubic-bezier(.22,.8,.3,1), opacity 460ms ease-out;
   transform-origin: center center;
 }
-.hand-present-fly img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; display: block; }
+.hand-present-fly img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hand-present-fly.flip img { animation: handPresentFlip 280ms ease-in-out; }
 @keyframes handPresentFlip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 .hand-present-fly .hand-present-eye {
   position: absolute; top: -9px; right: -9px;
-  width: 18px; height: 18px; border-radius: 50%;
+  width: 18px; height: 18px;
   display: flex; align-items: center; justify-content: center; font-size: 11px;
-  background: rgba(8,6,12,.9); border: 1px solid rgba(250,213,74,.95);
-  opacity: 0; transform: scale(.4); transition: opacity 200ms, transform 240ms cubic-bezier(.3,1.6,.5,1); background-color: rgb(8, 6, 12);
+  background: #08060c; border: 2px solid #fad54a;
+  opacity: 0; transform: scale(.4); transition: opacity 200ms, transform 240ms cubic-bezier(.3,1.6,.5,1);
 }
 .hand-present-fly.eye-on .hand-present-eye { opacity: 1; transform: scale(1); }
 .hand-present-fly.back { opacity: 0; }

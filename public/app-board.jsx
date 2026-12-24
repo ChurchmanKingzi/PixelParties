@@ -7205,7 +7205,7 @@ function AreaStack({ cards, entries, onActivate, effectLocked, charge, targeting
           es am Stapel selbst. */}
       {charge ? (
         <div className={'zone-charge-badge' + (charge.remaining === 0 ? ' zone-charge-empty' : '')}
-          onMouseEnter={e => showGameTooltip(e, `Noch ${charge.remaining} von ${charge.max} Einsätzen in dieser Runde.`)}
+          onMouseEnter={e => showGameTooltip(e, `${charge.remaining} of ${charge.max} uses left this turn.`)}
           onMouseLeave={hideGameTooltip}
         >{charge.remaining}</div>
       ) : null}
@@ -7235,7 +7235,7 @@ const TypeDeclarationOverlay = React.memo(function TypeDeclarationOverlay({ decl
       }}>
         <div style={{
           fontSize: 15, letterSpacing: '3px', textTransform: 'uppercase',
-          color: '#d2d2db', textShadow: '0 2px 6px rgba(0,0,0,.9)', marginBottom: 6,
+          color: '#d2d2db', textShadow: '2px 2px 0 #000', marginBottom: 6,
         }}>
           {decl.declaredBy} declares
         </div>
@@ -7243,13 +7243,11 @@ const TypeDeclarationOverlay = React.memo(function TypeDeclarationOverlay({ decl
           fontFamily: '"Orbitron", "Rajdhani", sans-serif',
           fontSize: 54, fontWeight: 900, letterSpacing: '2px',
           color: decl.color,
-          textShadow: `0 0 18px ${decl.color}, 0 0 42px ${decl.color}88,`
-            + ' 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000',
+          textShadow: '3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000',
           padding: '10px 34px',
           border: `3px solid ${decl.color}`,
-          borderRadius: 10,
           background: 'rgba(8,6,12,.82)',
-          boxShadow: `0 0 30px ${decl.color}66, inset 0 0 24px ${decl.color}22`,
+          boxShadow: '0 0 0 3px #000000',
         }}>
           {decl.label}
         </div>
@@ -48326,73 +48324,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         return;
       }
       const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const cy = r.top + r.height / 2;
-
-      // Phase 1: radial light burst overlay
-      const burst = document.createElement('div');
-      burst.className = 'ascension-burst';
-      burst.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;z-index:9999;pointer-events:none;`;
-      document.body.appendChild(burst);
-      setTimeout(() => burst.remove(), 2200);
-
-      // Phase 2: spiraling particles rising from the hero
-      const colors = ['#fb1ea9','#a040ff','#4580f6','#4ceb70','#ffe23d','#f03232','#ffffff'];
-      for (let i = 0; i < 40; i++) {
-        const p = document.createElement('div');
-        const c = colors[i % colors.length];
-        const size = 3 + Math.random() * 5;
-        const angle = (i / 40) * 720 + Math.random() * 60;
-        const dist = 30 + Math.random() * 80;
-        const rise = 60 + Math.random() * 120;
-        const delay = Math.random() * 600;
-        p.style.cssText = `
-          position:fixed;left:${cx}px;top:${cy}px;width:${size}px;height:${size}px;
-          border-radius:50%;background:${c};pointer-events:none;z-index:10000;opacity:0;
-          box-shadow:0 0 ${size*2}px ${c};
-          animation:ascensionParticle 1.4s ease-out ${delay}ms forwards;
-          --ap-x:${Math.cos(angle*Math.PI/180)*dist}px;
-          --ap-y:${-rise}px;
-        `;
-        document.body.appendChild(p);
-        setTimeout(() => p.remove(), 2200);
-      }
-
-      // Phase 3: firework bursts at staggered heights
-      const fireworkColors = ['#fb1ea9','#a040ff','#ffe23d','#4ceb70','#4580f6'];
-      for (let f = 0; f < 5; f++) {
-        const fx = cx + (Math.random() - 0.5) * r.width * 2;
-        const fy = cy - 40 - Math.random() * 120;
-        const fDelay = 300 + f * 200 + Math.random() * 150;
-        const fc = fireworkColors[f % fireworkColors.length];
-        for (let s = 0; s < 14; s++) {
-          const sp = document.createElement('div');
-          const sa = (s / 14) * 360;
-          const sd = 15 + Math.random() * 35;
-          const ss = 2 + Math.random() * 3;
-          sp.style.cssText = `
-            position:fixed;left:${fx}px;top:${fy}px;width:${ss}px;height:${ss}px;
-            border-radius:50%;background:${fc};pointer-events:none;z-index:10001;opacity:0;
-            box-shadow:0 0 ${ss*3}px ${fc}, 0 0 ${ss*6}px ${fc}44;
-            animation:fireworkSpark .9s ease-out ${fDelay}ms forwards;
-            --fw-x:${Math.cos(sa*Math.PI/180)*sd}px;
-            --fw-y:${Math.sin(sa*Math.PI/180)*sd}px;
-          `;
-          document.body.appendChild(sp);
-          setTimeout(() => sp.remove(), fDelay + 1200);
-        }
-      }
-
-      // Phase 4: golden ring expanding from hero
-      const ring = document.createElement('div');
-      ring.style.cssText = `
-        position:fixed;left:${cx}px;top:${cy}px;width:0;height:0;
-        border:3px solid rgba(255,217,102,.9);border-radius:50%;pointer-events:none;z-index:10002;
-        transform:translate(-50%,-50%);box-shadow:0 0 20px rgba(255,198,28,.6),inset 0 0 20px rgba(255,198,28,.3);
-        animation:ascensionRing 1.2s ease-out 200ms forwards;
-      `;
-      document.body.appendChild(ring);
-      setTimeout(() => ring.remove(), 1600);
+      // Lichtstoß, aufsteigende Funken, Feuerwerk und Goldring: eine Pixelart-Canvas-Szene (app-fx-43)
+      if (window.PpFx43) window.PpFx43.aufstieg({ rect: r });
     };
     const onHeroFormPreview = ({ owner, heroIdx, cardName }) => {
       if (owner == null || heroIdx == null || !cardName) return;
@@ -48442,23 +48375,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       el.classList.add(up ? 'waflav-evolving' : 'waflav-devolving');
       setTimeout(() => el.classList.remove('waflav-evolving', 'waflav-devolving'), ms);
 
-      // Lichtsaeule
-      const beam = document.createElement('div');
-      beam.className = 'waflav-evo-beam';
-      beam.style.cssText = `left:${cx}px;top:${cy}px;--evo-ms:${ms}ms;`;
-      if (!up) beam.style.filter = 'hue-rotate(180deg)';
-      document.body.appendChild(beam);
-      setTimeout(() => beam.remove(), ms);
-
-      // Ringe + DNA-Partikel
-      for (let i = 0; i < 3; i++) {
-        const ring = document.createElement('div');
-        ring.className = 'waflav-evo-ring';
-        ring.style.cssText = `left:${cx}px;top:${cy}px;animation-delay:${i * 180}ms;--evo-ms:${ms}ms;`;
-        document.body.appendChild(ring);
-        setTimeout(() => ring.remove(), ms + i * 180);
-      }
-      // DNA-Partikel: Pixelsprites auf einer Canvas-Szene (app-fx-43), kein Emoji-Text mit CSS-Drehung
+      // Lichtsäule, Ringe und DNA-Partikel: eine Pixelart-Canvas-Szene (app-fx-43)
       if (window.PpFx43) window.PpFx43.evolution({ cx, cy, up, ms });
     };
     socket.on('play_evolution_animation', onEvolutionAnimation);
@@ -60454,7 +60371,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (!lad) return null;
                   return (
                     <div className={'zone-charge-badge' + (lad.remaining === 0 ? ' zone-charge-empty' : '')}
-                      onMouseEnter={e => showGameTooltip(e, `Noch ${lad.remaining} von ${lad.max} Einsätzen in dieser Runde.`)}
+                      onMouseEnter={e => showGameTooltip(e, `${lad.remaining} of ${lad.max} uses left this turn.`)}
                       onMouseLeave={hideGameTooltip}
                     >{lad.remaining}</div>
                   );
@@ -61071,8 +60988,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           return (
                             <div className={'zone-charge-badge' + (lad.remaining === 0 ? ' zone-charge-empty' : '')}
                               onMouseEnter={e => showGameTooltip(e, lad.max != null
-                                ? `Noch ${lad.remaining} von ${lad.max} Einsätzen in dieser Runde.`
-                                : `Noch ${lad.remaining} Einsätze in dieser Runde.`)}
+                                ? `${lad.remaining} of ${lad.max} uses left this turn.`
+                                : `Uses left this turn: ${lad.remaining}.`)}
                               onMouseLeave={hideGameTooltip}
                             >{lad.remaining}</div>
                           );
@@ -62010,8 +61927,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         {ladung ? (
                           <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
                             onMouseEnter={e => showGameTooltip(e, ladung.max != null
-                              ? `Noch ${ladung.remaining} von ${ladung.max} Einsätzen in dieser Runde.`
-                              : `Noch ${ladung.remaining} Einsätze in dieser Runde.`)}
+                              ? `${ladung.remaining} of ${ladung.max} uses left this turn.`
+                              : `Uses left this turn: ${ladung.remaining}.`)}
                             onMouseLeave={hideGameTooltip}
                           >{ladung.remaining}</div>
                         ) : null}
@@ -62365,8 +62282,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     {ladung ? (
                       <div className={'zone-charge-badge' + (ladung.remaining === 0 ? ' zone-charge-empty' : '')}
                         onMouseEnter={e => showGameTooltip(e, ladung.max != null
-                          ? `Noch ${ladung.remaining} von ${ladung.max} Einsätzen in dieser Runde.`
-                          : `Noch ${ladung.remaining} Einsätze in dieser Runde.`)}
+                          ? `${ladung.remaining} of ${ladung.max} uses left this turn.`
+                          : `Uses left this turn: ${ladung.remaining}.`)}
                         onMouseLeave={hideGameTooltip}
                       >{ladung.remaining}</div>
                     ) : null}

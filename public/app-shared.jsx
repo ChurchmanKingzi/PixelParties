@@ -5221,7 +5221,7 @@ const ZONE_ANIM_SFX = {
   juice_bubbles:           null,
   tea_steam:               null,
   coffee_steam:            null,
-  pollution_evaporate:     null,
+  pollution_evaporate:     { name: 'elem_wind', opts: { rate: 1.45, volume: 0.45, category: null, dedupe: 400 } },   // das Entfernen selbst hat keinen Log-Klang
   laser_burst:             { name: 'laser' },
   // Erdriss (Cybug RHINOCEROS) — schwerer Einschlag, leicht tiefer,
   // damit er nach aufbrechendem Boden klingt statt nach Aufprall.

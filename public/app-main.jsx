@@ -2985,17 +2985,17 @@ class GameErrorBoundary extends React.Component {
       <div style={{ position: 'fixed', inset: 0, zIndex: 99999, background: 'rgba(8,6,12,.96)',
         color: '#fae5eb', padding: '24px', overflow: 'auto', fontFamily: 'monospace', fontSize: 13 }}>
         <div style={{ fontSize: 18, marginBottom: 10, color: '#fe7476' }}>
-          Das Spielfeld ist auf einen Fehler gelaufen.
+          The game board ran into an error.
         </div>
         <div style={{ marginBottom: 14, color: '#d2d2db', fontFamily: 'inherit' }}>
-          Die Partie läuft auf dem Server weiter — Neuladen bringt dich zurück hinein.
-          Bitte den Text unten mitschicken.
+          Your game is still running on the server — reloading brings you right back in.
+          Please include the text below when you report this.
         </div>
         <div style={{ marginBottom: 14 }}>
           <button onClick={() => window.location.reload()}
-            style={{ marginRight: 8, padding: '6px 14px' }}>Neu laden</button>
+            style={{ marginRight: 8, padding: '6px 14px' }}>Reload</button>
           <button onClick={() => { try { navigator.clipboard.writeText(text); } catch {} }}
-            style={{ padding: '6px 14px' }}>Fehlertext kopieren</button>
+            style={{ padding: '6px 14px' }}>Copy error text</button>
         </div>
         <pre style={{ whiteSpace: 'pre-wrap', background: '#000', padding: 12, borderRadius: 6 }}>{text}</pre>
       </div>

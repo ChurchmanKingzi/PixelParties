@@ -9,7 +9,7 @@
 //      coolness_summon · biomancy_bloom · thicket_cover · biomancy_vines · druid_leaf_storm · deepsea_spores_growth · thought_bubbles · mushroom_spore · sand_reset ·
 //      poison_pollen_rain · spider_avalanche · cactus_burst · fan_blow · sand_twister · dark_swarm · mummy_wrap
 //    Imperative Ereignisse (socket-Handler in app-board.jsx; mounten eine Szene kurz an `document.body`): `PpFx43.willy({ rect })`, `PpFx43.alleria({ sx, sy, tx, ty })`,
-//      `PpFx43.evolution({ cx, cy, up, ms })` (nur die Glyphen-Partikel; Lichtsäule/Ringe bleiben beim Aufrufer).
+//      `PpFx43.evolution({ cx, cy, up, ms })` (Lichtsäule, drei Ringe, Glyphen-Partikel) und `PpFx43.aufstieg({ rect })` (Lichtstoß, Funken, Feuerwerk, Goldring).
 //  Zeitkurven wie die alten Keyframes (ease-out je Abschnitt; Positionen und Deckung getrennt gerechnet, wie CSS es tut).
 // ═════════════════════════════════════════════════════════════════
 const PP_FX43_BLUME = ['.aa.aa.', 'ahaaaab', 'aaccaab', '.acccb.', 'aaccaab', 'aaaabbb', '.ab.bb.'];
@@ -503,8 +503,23 @@ const PpFx43AlleriaSzene = ppSzene((g, t, sz, tl) => {
 PpFx43.alleria = ({ sx, sy, tx, ty }) => ppFx43Mount(PpFx43AlleriaSzene, { x: (sx + tx) / 2, y: (sy + ty) / 2, sx, sy, tx, ty }, 1900);
 
 const PP_FX43_EVO_UP = ['dna', 'funke', 'blitz', 'wirbel', 'raute'], PP_FX43_EVO_DOWN = ['dna', 'tropfen', 'wirbel'];
+const PP_FX43_EVO_LICHT = { auf: ['#e5fae7', '#68fdc1', '#4bcd7c'].map(ppFx43Hell), ab: ['#ffffff', '#f8b4df', '#c80480'].map(ppFx43Hell) };
 const PpFx43EvoSzene = ppSzene((g, t, sz, tl) => {
-  const S = sz.S, cx = sz.cx, cy = sz.cy, ms = sz.props.ms;
+  const S = sz.S, cx = sz.cx, cy = sz.cy, ms = sz.props.ms, F = PP_FX43_EVO_LICHT[sz.props.up ? 'auf' : 'ab'];
+  { const u = t / ms;                                                    // Lichtsäule: schießt auf, verschmälert sich, vergeht
+    if (u >= 0 && u <= 1) {
+      const [o, sx, sy] = ppKf(u, [[0, [0, .6, .1]], [.2, [.95, 1, 1]], [.7, [.75, .8, 1]], [1, [0, .2, 1.2]]]);
+      const bw = Math.round(60 / S * sx), bh = Math.round(Math.min(160, 160 * sy) / S);
+      for (let j = -bh; j <= bh; j++) {
+        const hoch = 1 - Math.abs(j) / (bh + 1), a = o * Math.min(1, hoch * 1.6);
+        for (let i = -bw; i <= bw; i++) { const q = Math.abs(i) / (bw + 1); g.put(cx + i, cy + j, q < 0.3 ? F[0] : q < 0.7 ? F[1] : F[2], a * (q < 0.3 ? .95 : q < 0.7 ? .7 : .4)); }
+      }
+    } }
+  for (let i = 0; i < 3; i++) {                                         // drei Ringe, je 180 ms versetzt
+    const u = (t - i * 180) / ms; if (u < 0 || u > 1) continue;
+    const [o, sc] = ppKf(u, [[0, [.9, .2]], [1, [0, 2.6]]]), r = 65 * sc / S;
+    g.ring(cx, cy, r, r, F[1], o); g.ring(cx, cy, r - 1, r - 1, F[2], o); if (u < 0.4) g.ring(cx, cy, r + 1, r + 1, F[0], o);
+  }
   tl.forEach((p) => {
     const u = (t - p.delay) / ms; if (u < 0 || u > 1) return;
     const k = ppFx43Aus(u), o = u < 0.2 ? u / 0.2 : 1 - (u - 0.2) / 0.8, sc = 0.4 + 0.9 * k;
@@ -516,5 +531,42 @@ const PpFx43EvoSzene = ppSzene((g, t, sz, tl) => {
     const w = ((i / n) * 360 + Math.random() * 24) * Math.PI / 180, dist = 30 + Math.random() * 70;
     return { dx: Math.cos(w) * dist, dy: Math.sin(w) * dist - (up ? 60 : -40), size: 12 + Math.random() * 12, delay: Math.random() * 400, spr: syms[i % syms.length] };
   });
-}, { radius: [140, 160], z: 10000 });
+}, { radius: [176, 176], z: 10000 });
 PpFx43.evolution = ({ cx, cy, up, ms }) => ppFx43Mount(PpFx43EvoSzene, { x: cx, y: cy, up, ms }, ms + 500);
+
+// Formwechsel ohne Morph (Abstieg, Waflav): Lichtstoß über der Karte, 40 aufsteigende Funken, fünf Feuerwerkskugeln, ein Goldring.
+const PP_FX43_AUF_FARBEN = ['#fb1ea9', '#a040ff', '#4580f6', '#4ceb70', '#ffe23d', '#f03232', '#ffffff'].map(ppFx43Hell);
+const PP_FX43_AUF_GOLD = ['#fff196', '#ffe23d', '#c79e05'].map(ppFx43Hell);
+const PpFx43AufstiegSzene = ppSzene((g, t, sz, tl) => {
+  const S = sz.S, cx = sz.cx, cy = sz.cy, w = sz.props.w, h = sz.props.h;
+  { const u = t / 2000;
+    if (u <= 1) {
+      const [o, sc] = ppKf(u, [[0, [0, .5]], [.15, [1, 1.3]], [.4, [.8, 1]], [1, [0, 2.5]]]);
+      g.radial(cx, cy, w / 2 * sc / S, h / 2 * sc / S, [[0, [255, 255, 255], .95], [.3, [160, 64, 255], .6], [.6, [251, 30, 169], .3], [.8, [251, 30, 169], 0], [1, [251, 30, 169], 0]], o);
+    } }
+  { const u = (t - 200) / 1200;
+    if (u >= 0 && u <= 1) {
+      const [o, r0] = ppKf(u, [[0, [1, 0]], [.7, [.8, 88]], [1, [0, 125]]]), r = r0 / S;
+      g.ring(cx, cy, r, r, PP_FX43_AUF_GOLD[1], o); g.ring(cx, cy, r + 1, r + 1, PP_FX43_AUF_GOLD[u < 0.5 ? 0 : 2], o); if (u < 0.7) g.ring(cx, cy, r - 1, r - 1, PP_FX43_AUF_GOLD[2], o);
+    } }
+  tl.funken.forEach((p) => {
+    const u = (t - p.delay) / 1400; if (u < 0 || u > 1) return;
+    const [fx, fy, sc, o] = ppKf(u, [[0, [0, 0, .3, 0]], [.2, [.3, .2, 1.2, 1]], [1, [1, 1, 0, 0]]]), n = Math.max(1, Math.round(p.size * sc / S));
+    g.rect(cx + p.dx * fx / S, cy - p.rise * fy / S, n, n, p.f, o);
+  });
+  tl.feuer.forEach((p) => {
+    const u = (t - p.delay) / 900; if (u < 0 || u > 1) return;
+    const [k, sc, o] = ppKf(u, [[0, [0, 0, 0]], [.15, [0, 1.5, 1]], [1, [1, .3, 0]]]), n = Math.max(1, Math.round(p.size * sc / S));
+    g.rect(cx + (p.x + p.dx * k) / S, cy + (p.y + p.dy * k) / S, n, n, p.f, o);
+  });
+}, 2300, (sz) => ({
+  funken: Array.from({ length: 40 }, (_, i) => {
+    const a = ((i / 40) * 720 + Math.random() * 60) * Math.PI / 180;
+    return { dx: Math.cos(a) * (30 + Math.random() * 80), rise: 60 + Math.random() * 120, size: 3 + Math.random() * 5, delay: Math.random() * 600, f: PP_FX43_AUF_FARBEN[i % 7] };
+  }),
+  feuer: Array.from({ length: 5 }, (_, f) => {
+    const x = (Math.random() - 0.5) * sz.props.w * 2, y = -40 - Math.random() * 120, delay = 300 + f * 200 + Math.random() * 150;
+    return Array.from({ length: 14 }, (_, s) => { const a = (s / 14) * Math.PI * 2, d = 15 + Math.random() * 35; return { x, y, dx: Math.cos(a) * d, dy: Math.sin(a) * d, size: 3 + Math.random() * 3, delay, f: PP_FX43_AUF_FARBEN[[0, 1, 4, 3, 2][f]] }; });
+  }).flat(),
+}), { radius: (p) => [Math.max(170, p.w * 1.3), Math.max(220, p.h * 1.3)], z: 10000 });
+PpFx43.aufstieg = ({ rect }) => ppFx43Mount(PpFx43AufstiegSzene, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, w: rect.width, h: rect.height }, 2500);
