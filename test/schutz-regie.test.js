@@ -91,3 +91,61 @@ test('In Simulationen macht die Regie nichts', async () => {
   regie.umleiten(t.e, 0, 1, kreaturZiel(t.inst), 'Martyry'); regie.vormerken(t.e, { seite: 0, heroIdx: 0, name: MONIA }, t.inst);
   assert.ok(!t.e._schutzUmleitung && !t.e._schutzRettungen);
 });
+
+// ── Flächenschaden (Spielgestalter 24.12.2026): Animation → Monia von Creature zu Creature → erst dann Schadenszahlen ──
+function flaeche(monia, ja = true, karten = [[1, 0], [2, 1]]) {
+  const t = neu(ja), ps = t.gs.players[0];
+  ps.heroes[0].name = monia; ps.supportZones[2][1] = []; t.e.cardInstances = t.e.cardInstances.filter(c => c !== t.inst);
+  ps.hand = ['Alchemy', 'Alchemy', 'Alchemy'];
+  t.insts = karten.map(([h, z]) => { ps.supportZones[h][z] = ['Spearman']; return t.e._trackCard('Spearman', 0, 'support', h, z); });
+  t.held = t.e._trackCard(monia, 0, 'hero', 0, -1);
+  if (monia === 'Cool Rescuer Monia') t.gs.heroFlags = { '0-0': { moniaProtection: true } };
+  t.insts.forEach(i => { i.counters.currentHp = 40; });
+  t.e.io = { to: (z) => ({ emit: (n, d) => { if (z === 'Ich') t.gesendet.push([n, d, Date.now()]); } }), emit() {} };   // nur eine Seite zählen
+  const alt = t.e.promptGeneric;
+  t.e.promptGeneric = async (pi, cfg) => {
+    await alt(pi, cfg);
+    if (cfg.type === 'optionPicker') return ja ? { optionId: 'save-all' } : null;
+    if (cfg.type === 'handPick') return { selectedCards: [0, 1].map(i => ({ handIndex: i, cardName: ps.hand[i] })) };
+    return ja;
+  };
+  const roh = t.e._actionDealDamageImpl;
+  t.e._actionDealDamageImpl = function (q, ziel, ...r) { t.gesendet.push(['held_schaden', { name: ziel.name }, 0]); return roh.call(this, q, ziel, ...r); };
+  t.alle = (n) => t.gesendet.map((x, i) => (x[0] === n ? i : -1)).filter(i => i >= 0);
+  t.quelle = t.e._trackCard('Icebolt', 1, 'hand', 0, -1);
+  return t;
+}
+for (const monia of [MONIA, 'Cool Rescuer Monia']) test(`Flächenschaden, ${monia}: Animation, dann eine Rundreise mit Blasen, dann erst die Treffer (auch die der Heroes)`, async () => {
+  const t = flaeche(monia);
+  await t.e.actionAoeHit(t.quelle, { damage: 100, damageType: 'destruction_spell', side: 'enemy', types: ['hero', 'creature'], animationType: 'explosion', sourceName: 'Icebolt', hitDelay: 0 });
+  const bilder = t.alle('play_zone_animation').filter(i => t.gesendet[i][1].type === 'explosion'), dash = t.alle('play_schutz_dash'), helden = t.alle('held_schaden');
+  assert.equal(bilder.length, 5, 'jedes Bild genau einmal'); assert.equal(dash.length, 1); assert.equal(helden.length, 3);
+  const frage = t.stelle('frage');
+  assert.ok(Math.max(...bilder) < frage && frage < dash[0] && dash[0] < helden[0], 'Animation < Frage < Dash < Schaden');
+  assert.deepEqual(t.gesendet[dash[0]][1].ziele.map(z => [z.heroIdx, z.zoneSlot]), [[1, 0], [2, 1]]);
+  assert.equal(t.alle('frage').filter(i => t.gesendet[i][1].type !== 'handPick').length, monia === MONIA ? 2 : 1, 'im Stapel keine zweite Frage');
+  assert.deepEqual(t.insts.map(i => t.gs.players[0].supportZones[i.heroIdx][i.zoneSlot].length), [1, 1], 'beide Creatures sind sicher');
+  assert.deepEqual(t.gs.players[0].heroes.map(h => h.hp), [300, 300, 300]);
+});
+
+test('Flächenschaden abgelehnt: keine zweite Frage, kein Dash, beide Creatures fallen', async () => {
+  const t = flaeche(MONIA, false);
+  await t.e.actionAoeHit(t.quelle, { damage: 100, damageType: 'destruction_spell', side: 'enemy', types: ['hero', 'creature'], animationType: 'explosion', sourceName: 'Icebolt', hitDelay: 0 });
+  assert.equal(t.alle('frage').length, 2); assert.equal(t.alle('play_schutz_dash').length, 0);
+  assert.deepEqual(t.insts.map(i => (t.gs.players[0].supportZones[i.heroIdx][i.zoneSlot] || []).length), [0, 0]);
+});
+
+test('Gestaffelte Bilder auf mehrere Ziele laufen im alten Takt, nichts bleibt liegen', async () => {
+  const t = flaeche(MONIA), z = [[1, 0], [2, 1], [1, -1]];
+  for (const [h, s] of z) { t.e._broadcastEvent('play_zone_animation', { type: 'explosion', owner: 0, heroIdx: h, zoneSlot: s }); await t.e._delay(80); }
+  const zeiten = t.gesendet.filter(x => x[0] === 'play_zone_animation').map(x => x[2]);
+  assert.equal(zeiten.length, 3); assert.ok(zeiten[1] - zeiten[0] >= 60 && zeiten[2] - zeiten[1] >= 60, zeiten.join('/')); assert.equal(t.e._schutzHalt, null);
+});
+
+test('Kettenblitz: jedes Glied hat sein eigenes Bild, Monia rettet je Treffer', async () => {
+  const t = flaeche('Cool Rescuer Monia'), { kettenblitz } = require('../cards/effects/_kettenblitz-shared');
+  const z = (i) => ({ id: `equip-0-${i.heroIdx}-${i.zoneSlot}`, type: 'equip', owner: 0, heroIdx: i.heroIdx, slotIdx: i.zoneSlot, cardName: i.name, cardInstance: i });
+  await kettenblitz(t.e, { quelle: Q, ziele: t.insts.map(z), schaden: [100, 80], typ: 'destruction_spell' });
+  assert.equal(t.alle('play_schutz_dash').length, 2, 'zu jeder Creature'); assert.equal(t.alle('frage').filter(i => t.gesendet[i][1].type === 'optionPicker').length, 1);
+  assert.deepEqual(t.insts.map(i => t.gs.players[0].supportZones[i.heroIdx][i.zoneSlot].length), [1, 1]);
+});

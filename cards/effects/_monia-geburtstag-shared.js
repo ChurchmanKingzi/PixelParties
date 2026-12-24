@@ -142,4 +142,4 @@ function abgleichen(engine) {
   }));
 }
 
-module.exports = { NAME, LADUNGEN, ladungen, ladungenVon, moniaFuer, geschuetzt, kannRetten, fenster, abraeumen, abgleichen };
+module.exports = { NAME, LADUNGEN, ladungen, ladungenVon, moniaFuer, geschuetzt, angebot, kannRetten, fenster, abraeumen, abgleichen };

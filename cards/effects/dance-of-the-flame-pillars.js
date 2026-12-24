@@ -165,6 +165,7 @@ module.exports = {
       // ein Schlag auf N Ziele ist. `beginAoeStrike` setzt beides; die
       // Saeulen fallen weiter nacheinander.
       await engine.beginAoeStrike(selected.length, {
+        nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
         creatures: selected.filter(t => t.type !== 'hero').map(t => t.cardInstance).filter(Boolean),
         heroes: selected.filter(t => t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
         source: dmgSource, amount: PER_TARGET_DAMAGE,
