@@ -43956,14 +43956,16 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // (server.js doPlayAbility recomputes on every attach).
     if (hero.buffs?.blessed_skill?.locked) return false;
     // Apply board-wide level reductions from `reduceCardLevel` hooks (Elven
-    // Forager, …) so the highlight agrees with `heroMeetsLevelReq`. Only
-    // meaningful for the own player — the charmed-summon path calls this
-    // with `me` too, so the opponent's side does not need its own delta.
+    // Forager, …) so the highlight agrees with `heroMeetsLevelReq`. Server
+    // data exists for MY hand only (see `ausMeinerHand` below).
     let rawLevel = card.level || 0;
+    // Die Karte kommt immer aus MEINER Hand: Abzüge und gesetzte Stufen gelten auch, wenn ein geliehener Hero der Gegnerspalte sie beschwört (Spiegel von `levelSourcePi`).
+    const ausMeinerHand = playerData === me || hero.charmedBy === myIdx;
+    const seite = playerData === me ? myIdx : oppIdx;
     // Als Ruling (Al 26.10.): die EINE gezogene/geklickte Handkopie (nur eigene Hand; `me.hand[handIdx]` muss die Karte sein), sonst `null` = Namensliste („irgendeine Kopie").
-    const nurKopie = (playerData === me && Number.isInteger(handIdx) && handIdx >= 0 && (me.hand || [])[handIdx] === card.name) ? handIdx : null;
+    const nurKopie = (ausMeinerHand && Number.isInteger(handIdx) && handIdx >= 0 && (me.hand || [])[handIdx] === card.name) ? handIdx : null;
     // 23.10.: absolut gesetzte Stufe einer Handkopie (Puzzle-Creator, Inconspicuous Lawn Gnome): ohne Index „darf IRGENDEINE Kopie", also die niedrigste Basis unter den Kopien; mit Index die dieser Kopie.
-    if (playerData === me && card.name && me.handLevelSet && Object.keys(me.handLevelSet).length) {
+    if (ausMeinerHand && card.name && me.handLevelSet && Object.keys(me.handLevelSet).length) {
       let beste = null;
       (me.hand || []).forEach((n, i) => {
         if (n !== card.name || (nurKopie != null && i !== nurKopie)) return;
@@ -43972,7 +43974,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       });
       if (beste != null) rawLevel = beste;
     }
-    const reduction = (playerData === me ? (gameState.cardLevelReductions || {})[card.name] : 0) || 0;
+    const reduction = (ausMeinerHand ? (gameState.cardLevelReductions || {})[card.name] : 0) || 0;
     let level = Math.max(0, rawLevel - reduction);
     // Per-instance hand-card level offsets (Rocky Slime + Sparkfly
     // Queen's transient rebate). Mirror of the server's
@@ -43982,10 +43984,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     // hero-filter map narrows the transient rebate to its bound hero
     // — so dragging a Queen-tutored Creature onto a non-host Hero
     // correctly evaluates at full level.
-    if (playerData === me && card.name) {
+    if (ausMeinerHand && card.name) {
       const offsets    = me.handLevelOffsets || {};
       const transient  = me.handLevelOffsetsTransient || {};
       const filter     = me.handLevelOffsetHeroFilter || {};
+      const filterSeite = me.handLevelOffsetHeroSide || {};
       const handArr = me.hand || [];
       let bestOffset = 0;
       // Als Ruling (Al 26.10.): dauerhafter + transienter Abzug EINER Kopie ADDIEREN sich (Spiegel von `_spielRohStufe`); über die Kopien gilt die am stärksten gesenkte.
@@ -43993,7 +43996,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         if (handArr[+k] !== card.name) continue;
         if (nurKopie != null && +k !== nurKopie) continue;   // Als Ruling (Al 26.10.): nur die Abzüge DIESER Kopie (Rocky Slime reduziert nur eine einzelne Kopie)
         // Der Heldenfilter (Sparkfly Queen, Sid) bindet nur den transienten Rabatt; ein dauerhafter Abzug (Rocky Slime, Tobi) gilt für jeden Helden.
-        const v = (offsets[k] || 0) + ((filter[k] != null && filter[k] !== heroIdx) ? 0 : (transient[k] || 0));
+        const v = (offsets[k] || 0) + ((filter[k] != null && (filter[k] !== heroIdx || (filterSeite[k] ?? myIdx) !== seite)) ? 0 : (transient[k] || 0));
         if (v < bestOffset) bestOffset = v;
       }
       if (bestOffset < 0) level = Math.max(0, level + bestOffset);
@@ -63757,7 +63760,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 if (handEffectiveLevel != null) {
                   const lvFarbe = handEffectiveLevel > (handCardData?.level ?? 0) ? '#fe5154' : '#75f091';
                   handNotes.push({ color: lvFarbe, text: `Level ${handEffectiveLevel} in your hand (printed ${handCardData?.level}).` });
-                  if (handLevelIsHeroFiltered) handNotes.push({ color: lvFarbe, text: `Reduced level only applies when ${me.heroes?.[handLevelHostHeroIdx]?.name || 'the corresponding Hero'} plays this card.` });
+                  if (handLevelIsHeroFiltered) handNotes.push({ color: lvFarbe, text: `Reduced level only applies when ${((me.handLevelOffsetHeroSide || {})[item.origIdx] === oppIdx ? opp : me).heroes?.[handLevelHostHeroIdx]?.name || 'the corresponding Hero'} plays this card.` });
                   if (manaCrystalBoost) handNotes.push({ color: '#fe5154', text: `Mana Absorbing Crystal in your hand: Spells read +${manaCrystalBoost} level${manaCrystalBoost > 1 ? 's' : ''}.` });
                 }
                 // Ancient Guardian Statue: die Karte zählt als zusätzliche Aktion, solange die Statue wirkt und die Stufe 0 ist.

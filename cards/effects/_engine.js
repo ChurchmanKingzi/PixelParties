@@ -20790,10 +20790,9 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Log
     if (!opts.skipLog) {
-      const ps = this.gs.players[playerIdx];
-      const heroName = ps?.heroes?.[heroIdx]?.name || '?';
-      this.log('creature_summoned', {
-        player: ps?.username, card: cardName, hero: heroName,
+      const heroName = this.gs.players[playerIdx]?.heroes?.[heroIdx]?.name || '?';
+      this.log('creature_summoned', {   // Beschwörer = Kontrolleur (übernommener Hero: nicht die Brettseite)
+        player: this.gs.players[opts.controller ?? playerIdx]?.username, card: cardName, hero: heroName,
         source: opts.source || null,
       });
     }
