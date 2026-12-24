@@ -131,7 +131,7 @@ function getEligibleCreatures(engine, pi, heroIdx, necromancyLevel, feld = pi) {
 
 // ─── CARD MODULE ─────────────────────────
 
-const { heroActionLocked } = require('./_summon-eligibility');   // Z6 (H02-21)
+const { heroActionLocked, heroAgiert } = require('./_summon-eligibility');   // Z6 (H02-21)
 
 module.exports = {
   activeIn: ['ability'],
@@ -245,6 +245,7 @@ module.exports = {
     // Z6 (H02-21): die Beschwoerung ist eine Zusatz-AKTION - Aktionssperren des Helden (Lethe `_actionLockedTurn`, Skill-/Aktionslimit,
     // Kent/Chalice) gelten (Ruling 28.8., `_summon-eligibility.heroActionLocked`).
     if (heroActionLocked(engine, pi, heroIdx, feld)) return false;
+    if (!heroAgiert(hps.heroes?.[heroIdx])) return false;   // „summon“: auch ein Bound-Hero (Forbidden Zone, Skeleton Death Knight) beschwört nicht
     // W62a: Zone frei ODER (Alice-Teilung) die Zone einer gleichnamigen Creature, je Kandidat
     return getEligibleCreatures(engine, pi, heroIdx, level, feld).some(c => getZonesFor(engine, pi, hps, heroIdx, feld, c.name).length > 0);
   },

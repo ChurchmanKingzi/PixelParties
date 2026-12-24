@@ -70,6 +70,11 @@ module.exports = {
       ctx.modifyAmount(hero.atk || 0);
     },
 
+    // Attacks mit True Damage (Surefire Shot, Clash of Champions): „cannot be reduced or negated" verbietet nur Senken, Erhöhungen gelten (`angriffsBoni`, wie bei Darge).
+    beforeTrueDamage: (ctx) => {
+      if (ctx.angriffsBoni) module.exports.hooks.beforeDamage(ctx);
+    },
+
     // Kreaturenseite (F03-14): ein Angriff auf eine Kreatur läuft über den Stapelpfad, nicht über `beforeDamage`.
     beforeCreatureDamageBatch: (ctx) => {
       const hero = ctx.attachedHero;

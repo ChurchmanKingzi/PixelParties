@@ -59,6 +59,17 @@ module.exports = {
       if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
       ziele.push({ art: 'creature', seite, heroIdx: inst.heroIdx, slot: inst.zoneSlot, inst });
     }
+    // Heilen ist „hit" (Spielgestalter 24.12.2026): Storm Ring darf das Festmahl negieren. Die Marke gehört nur DIESER Karte — der Spell, der es ausgelöst hat, läuft weiter.
+    if (ziele.length > 1) {
+      const aussen = gs._spellNegatedByEffect;
+      let fenster;
+      try {
+        fenster = await engine.preDamageMultiTargetWindow(quelle, ziele.map(z => ({
+          type: z.art, owner: z.seite, heroIdx: z.heroIdx, slotIdx: z.art === 'hero' ? undefined : z.slot, cardName: z.art === 'hero' ? z.hero.name : z.inst.name,
+        })), { dealsDamage: false, flaeche: true });
+      } finally { if (aussen === undefined) delete gs._spellNegatedByEffect; else gs._spellNegatedByEffect = aussen; }
+      if (fenster?.effectNegated) return;
+    }
     // Das Festmahl wird aufgetragen (auch auf Zielen, die nichts mehr heilen können) …
     for (const z of ziele) {
       engine._broadcastEvent('play_zone_animation', { type: 'grand_feast', owner: z.seite, heroIdx: z.heroIdx, zoneSlot: z.art === 'hero' ? -1 : z.slot, duration: 1500 });

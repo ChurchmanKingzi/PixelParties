@@ -62,17 +62,6 @@ function istVerkleidet(gs, held) {
   return liste.some(b => b.card === CARD_NAME && (b.untilTurn == null || gs.turn <= b.untilTurn));
 }
 
-/** Chuck, the Crazy Veteran (`ignoresOppUntargetable`): hebt Zielverbote fuer die Helden seines Kontrolleurs auf (wie der Engine-Filter). */
-function chuckAktiv(engine, seite) {
-  for (const { hero: h, physOwner, heroIdx: hi } of engine.heroesControlledBy(seite)) {
-    if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.webbed || h.statuses?.negated) continue;
-    if (engine._isHeroMummified?.(physOwner, hi)) continue;
-    if (engine.heroScript(h)?.ignoresOppUntargetable) return true;
-  }
-  return false;
-}
-
 /**
  * Gibt es auf der Seite des Besitzers ein ANDERES legales Ziel dieser Quelle?
  * Die Liste der legalen Ziele steht in `info.allTargets` (Helden und Kreaturen, soweit die Quelle sie
@@ -139,7 +128,7 @@ module.exports = {
     // „by your opponent": gesperrt ist nur der GEGNER des Kontrolleurs (Styx: Kontrolle statt Seite).
     const kontrolleur = engine.heroSideOf(info.heroOwner, held);
     if (info.chooserIdx === kontrolleur) return false;
-    if (chuckAktiv(engine, kontrolleur)) return false;
+    // Chuck, the Crazy Veteran hebt das Verbot vorher auf (`engine.wahlVerbotAufgehoben`), nur gegen Attacks, Spells und Creature-Effekte.
     return anderesLegalesZiel(engine, info, kontrolleur);
   },
 
@@ -254,10 +243,7 @@ module.exports = {
       // stashed in validTargets should still be live, but a chain
       // reaction between target-pick and resolve could in theory
       // remove it).
-      const inst = engine.cardInstances.find(c =>
-        c.zone === 'support' && c.owner === target.owner
-        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      ) || target.cardInstance;
+      const inst = engine.zielKreatur(target) || target.cardInstance;
       if (!inst || inst.zone !== 'support') return false;
       // W71b (Al, 25.10.2026): Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben; negiert = verbraucht, Kreatur unverändert.
       // Engine-direkt (1.12.2026): über `actionKreaturWirkung` — davor auch „unaffected by all cards and effects" (Cardinal Beasts, Hot Skull Potato …).

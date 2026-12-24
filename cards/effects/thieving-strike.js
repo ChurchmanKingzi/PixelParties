@@ -141,8 +141,9 @@ module.exports = {
       await engine._delay(100);
 
       // Snapshot HP pre-damage so we can decide whether the steal fires.
-      const prevHp = _snapshotHp(gs, target, engine);
-      const wasOppControlled = _targetControllerIdx(gs, target) !== pi;
+      // „If a target your opponent controls takes damage from this Attack": gezählt wird, was die Engine als Schaden DIESER Attack bucht — auch am Ersatzziel (Bubbles,
+      // Prophecy of Tempeste), am Helden hinter einem Clone und an einem Helden, den Guardian Angel danach voll heilt.
+      const vorher = engine._schadensMitschnitt, treffer = engine._schadensMitschnitt = [];
 
       if (target.type === 'hero') {
         const tgtHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
@@ -163,20 +164,18 @@ module.exports = {
       }
       await engine._delay(300);
 
-      // Did damage actually land? Hero's `.hp` drops; creature's
-      // `.counters.currentHp` drops (or zeroes out on death).
-      const postHp = _snapshotHp(gs, target, engine);
-      const damageDealt = Math.max(0, prevHp - postHp);
+      engine._schadensMitschnitt = vorher;
+      const beimGegner = treffer.some(t => t.source?.name === CARD_NAME && t.seite !== pi);
 
       engine.log('thieving_strike', {
         player: ps.username, hero: hero.name,
-        target: target.cardName, damage: damageDealt,
+        target: target.cardName, hit: beimGegner,
       });
 
       // Steal gate: opp-controlled target AND ≥1 damage landed. The
       // helper covers the rest (empty hand, first-turn protection,
       // cancellable blind pick).
-      if (wasOppControlled && damageDealt > 0) {
+      if (beimGegner) {
         await engine.actionStealFromHand(pi, {
           count: 1,
           title: `${CARD_NAME} — Steal`,

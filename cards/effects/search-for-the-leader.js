@@ -18,6 +18,7 @@
 //  CARD_API: Abschnitt „Search for the Leader".
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Search for the Leader';
@@ -51,7 +52,7 @@ function ziele(engine, pi, casterSeite, casterIdx) {
       if (seite === casterSeite && heroIdx === casterIdx) return;   // „that is not the user"
       const platz = platzAm(engine, pi, seite, heroIdx);
       if (platz <= 0) return;
-      const frozen = !!hero.statuses?.frozen;
+      const frozen = !!getrageneStatus(hero).frozen;
       const quellen = hand + (frozen ? deck : 0);
       if (quellen <= 0) return;
       out.push({ seite, heroIdx, hero, platz, frozen, hand, deck: frozen ? deck : 0, max: Math.min(MAX_COPIES, platz, quellen) });
@@ -108,7 +109,7 @@ module.exports = {
     gs.players.forEach((ps, seite) => (ps.heroes || []).forEach((h, i) => {
       if (!h?.name || !(h.hp > 0)) return;
       lebend++;
-      if (platzAm(engine, pi, seite, i) > 0 && (hand > 0 || h.statuses?.frozen)) kandidaten++;
+      if (platzAm(engine, pi, seite, i) > 0 && (hand > 0 || getrageneStatus(h).frozen)) kandidaten++;
     }));
     return kandidaten >= 1 && lebend >= 2;
   },

@@ -19,6 +19,7 @@
 //  Animation: green healing sparkle on target.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 
 /**
@@ -106,10 +107,7 @@ async function doCure(engine, pi, target, casterHeroIdx, casterSeite = pi) {
       await engine.actionHealHero(healSource, hero, healAmount);
     }
   } else if (target.type === 'equip') {
-    const inst = target.cardInstance || engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = target.cardInstance || engine.zielKreatur(target);
     if (!inst) return 0;
 
     // Play heal sparkle animation
@@ -177,7 +175,7 @@ module.exports = {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses && negKeys.some(k => hero.statuses[k])) return true;
+        if (hero.statuses && negKeys.some(k => getrageneStatus(hero)[k])) return true;
       }
     }
     // W24a (N1-06): „any target on the board" schliesst Kreaturen ein — auch eine Kreatur mit negativem Status (oder ein Held nur mit

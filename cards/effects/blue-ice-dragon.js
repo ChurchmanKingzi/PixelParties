@@ -1,3 +1,4 @@
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { kreaturPlaetze } = require('./_hooks');
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
@@ -187,7 +188,7 @@ function targetIsFrozen(engine, target) {
   if (!target) return false;
   if (target.type === 'hero') {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
-    return !!hero?.statuses?.frozen;
+    return !!getrageneStatus(hero).frozen;
   }
   const inst = target.cardInstance;
   return !!inst?.counters?.frozen;

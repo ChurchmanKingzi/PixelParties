@@ -120,6 +120,7 @@ async function waehleAusruestungUndPlatz(engine, pi) {
 
 module.exports = {
   isTargetingArtifact: true,
+  blockedByPileLock: true,   // Knight of Kings [B]: aus dem Deck kommt nichts (ausdrücklich — der Quelltext-Scan des Loaders erkennt die Karte seit dem Kettenfenster nicht mehr)
   activeIn: ['hand'],
 
   canActivate(gs, pi, engine) {
@@ -189,10 +190,57 @@ module.exports = {
     }
     const _taken_stillIdx = await engine.takeFromPile(ps, 'deck', equipName, { source: CARD_NAME });   // v820: Stapel-Schicht
     if (!_taken_stillIdx) return { aborted: true };
-    engine.zoneEinsetzen(zps, destHeroIdx, destSlot, equipName);
+    // „play it immediately": das Equipment wird GESPIELT — Kettenfenster vor dem Anlegen (Tool Freezer, Rusty Touch …), wie bei Dajan, Experimentation, Deepsea Treasure.
+    const kette = await engine.executeCardWithChain({
+      fromBoard: true, cardName: equipName, owner: pi, cardType: 'Artifact', goldCost: 0, ohneBezahlung: true,
+      chosenHero: { owner: seite, heroIdx: destHeroIdx },
+      resolve: async () => {
+        const da = !!zps.heroes[destHeroIdx]?.name && zps.heroes[destHeroIdx].hp > 0
+          && ((((zps.supportZones[destHeroIdx] || [])[destSlot] || []).length === 0) || engine.equipPflichtPlatz(seite, destHeroIdx, equipName) === destSlot);
+        if (!da) { engine.legeInStapel(ps, 'discard', equipName); return true; }   // in der Kette besiegt / Zone belegt
+        engine.zoneEinsetzen(zps, destHeroIdx, destSlot, equipName);
 
-    const inst = engine._trackCard(equipName, seite, 'support', destHeroIdx, destSlot);
-    if (seite !== pi) inst.originalOwner = pi;
+        const inst = engine._trackCard(equipName, seite, 'support', destHeroIdx, destSlot);
+        if (seite !== pi) inst.originalOwner = pi;
+        engine.sync();
+
+        // ── Step 4: explosion-y animation on the equipped slot ──
+        // Sequenced via awaits rather than fire-and-forget setTimeouts so the
+        // broadcasts CAN'T leak past an MCTS rollout boundary. `engine._delay`
+        // is a no-op while `_fastMode` is true, so rollouts skip the waits
+        // entirely; the broadcast itself is also gated on `_fastMode` inside
+        // `_broadcastEvent`. With setTimeouts, the timers were scheduled
+        // during a rollout and fired AFTER the rollout ended (with `_fastMode`
+        // back to false), causing the captured `destHeroIdx` / `destSlot`
+        // from imagined rollouts to paint explosions on real client zones.
+        engine._broadcastEvent('play_zone_animation', {
+          type: 'explosion', owner: seite,
+          heroIdx: destHeroIdx, zoneSlot: destSlot,
+        });
+        await engine._delay(220);
+        engine._broadcastEvent('play_zone_animation', {
+          type: 'gold_sparkle', owner: seite,
+          heroIdx: destHeroIdx, zoneSlot: destSlot,
+        });
+        await engine._delay(260);
+        engine._broadcastEvent('play_zone_animation', {
+          type: 'explosion', owner: seite,
+          heroIdx: destHeroIdx, zoneSlot: destSlot,
+        });
+        await engine._delay(420);
+
+        // ── Step 5: fire entry hooks for the just-equipped card ──
+        await engine.runHooks('onPlay', {
+          _onlyCard: inst, playedCard: inst, cardName: equipName,
+          zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
+        });
+        await engine.runHooks('onCardEnterZone', {
+          enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx,
+          _isEffectEquip: true,   // W16e (F03-21): per Effekt angelegt — Summoning Instructions: X = 1 ohne Frage
+        });
+        return true;
+      },
+    });
     // ★ Z7 (F03-06): … und die gespielte Ausrüstung verbraucht ihre Partie-Grenze.
     {
       const _es = loadCardEffect(equipName);
@@ -202,42 +250,14 @@ module.exports = {
       }
     }
 
-    engine.sync();
-
-    // ── Step 4: explosion-y animation on the equipped slot ──
-    // Sequenced via awaits rather than fire-and-forget setTimeouts so the
-    // broadcasts CAN'T leak past an MCTS rollout boundary. `engine._delay`
-    // is a no-op while `_fastMode` is true, so rollouts skip the waits
-    // entirely; the broadcast itself is also gated on `_fastMode` inside
-    // `_broadcastEvent`. With setTimeouts, the timers were scheduled
-    // during a rollout and fired AFTER the rollout ended (with `_fastMode`
-    // back to false), causing the captured `destHeroIdx` / `destSlot`
-    // from imagined rollouts to paint explosions on real client zones.
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'explosion', owner: seite,
-      heroIdx: destHeroIdx, zoneSlot: destSlot,
-    });
-    await engine._delay(220);
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'gold_sparkle', owner: seite,
-      heroIdx: destHeroIdx, zoneSlot: destSlot,
-    });
-    await engine._delay(260);
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'explosion', owner: seite,
-      heroIdx: destHeroIdx, zoneSlot: destSlot,
-    });
-    await engine._delay(420);
-
-    // ── Step 5: fire entry hooks for the just-equipped card ──
-    await engine.runHooks('onPlay', {
-      _onlyCard: inst, playedCard: inst, cardName: equipName,
-      zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
-    });
-    await engine.runHooks('onCardEnterZone', {
-      enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx,
-      _isEffectEquip: true,   // W16e (F03-21): per Effekt angelegt — Summoning Instructions: X = 1 ohne Frage
-    });
+    if (kette.negated) {
+      const dieb = kette.negatedToHandOf;
+      if (kette.negatedToDeck) engine.legeInStapel(pi, 'deck', equipName, { mischen: true });
+      else if (Number.isInteger(dieb) && gs.players[dieb]) {
+        await engine.handZugangFenster(dieb, equipName, { source: CARD_NAME });
+        engine._tagHandCardOrigin?.(dieb, equipName, pi);
+      } else engine.legeInStapel(pi, kette.negatedToDeleted ? 'deleted' : 'discard', equipName);
+    }
 
     // ── Step 6: lock the chosen Hero out of acting THIS turn ──
     // The engine clears `_actionLockedTurn` automatically when the turn
@@ -245,7 +265,7 @@ module.exports = {
     // the turn number changes, the stamp becomes stale and the gate no
     // longer fires).
     const destHero = zps.heroes[destHeroIdx];
-    if (destHero) {
+    if (destHero && !kette.negated) {
       destHero._actionLockedTurn = gs.turn;
       destHero._actionLockedFremd = gs.turn;   // W8: Fremdsperre (Lethes Selbstabgleich löst nur die eigene)
     }

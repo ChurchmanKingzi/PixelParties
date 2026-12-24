@@ -51,7 +51,7 @@ async function einfrieren(engine, ziel, { dauer = 1, appliedBy = -1, source = nu
     const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
     if (!h?.name || h.hp <= 0) return false;
     await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'frozen', { duration: dauer, appliedBy, source, ...(festesZiel ? { festesZiel: true } : {}) });
-    return !!h.statuses?.frozen;
+    return !!getrageneStatus(h).frozen;
   }
   if (!ziel.inst || ziel.inst.zone !== 'support') return false;
   const ok = await engine.applyCreatureStatus(ziel.inst, 'frozen', { sourceOwner: appliedBy, duration: dauer, source });
@@ -59,7 +59,7 @@ async function einfrieren(engine, ziel, { dauer = 1, appliedBy = -1, source = nu
 }
 
 function istGefroren(engine, ziel) {
-  if (ziel.type === 'hero') return !!engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx]?.statuses?.frozen;
+  if (ziel.type === 'hero') return !!getrageneStatus(engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx]).frozen;
   return !!(ziel.inst && ziel.inst.zone === 'support' && ziel.inst.counters?.frozen);
 }
 
@@ -85,7 +85,7 @@ function alleGefrorenen(engine) {
     const helden = gs.players[p]?.heroes || [];
     for (let hi = 0; hi < helden.length; hi++) {
       const h = helden[hi];
-      if (h?.name && h.hp > 0 && h.statuses?.frozen) out.push({ type: 'hero', owner: p, heroIdx: hi, slotIdx: -1, obj: h, name: h.name });
+      if (h?.name && h.hp > 0 && getrageneStatus(h).frozen) out.push({ type: 'hero', owner: p, heroIdx: hi, slotIdx: -1, obj: h, name: h.name });
     }
   }
   for (const inst of engine.cardInstances) {
@@ -107,4 +107,5 @@ function eisblockAnimation(engine, ziele) {
   }
 }
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 module.exports = { gegnerZiele, einfrieren, istGefroren, frostVerlaengern, eisblockAnimation, alleGefrorenen };

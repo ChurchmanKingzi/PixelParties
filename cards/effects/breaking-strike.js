@@ -123,9 +123,7 @@ module.exports = {
         const th = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (th && th.hp > 0) await engine.actionDealDamage(quelle, th, endgueltig, 'attack');
       } else {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support'
-          && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           await engine.actionDealCreatureDamage(quelle, inst, endgueltig, 'attack',
             { sourceOwner: pi, canBeNegated: true });

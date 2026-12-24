@@ -6,6 +6,7 @@
 //  additional Action with that Hero.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 
 /** Get non-this-turn negative statuses on a hero */
@@ -22,8 +23,8 @@ function getEligibleStatuses(hero, currentTurn, engine, owner, heroIdx) {
   const negKeys = getCleansableStatuses();
   return negKeys
     .filter(k => {
-      if (!hero.statuses[k]) return false;
-      const appliedTurn = hero.statuses[k].appliedTurn;
+      if (!getrageneStatus(hero)[k]) return false;
+      const appliedTurn = getrageneStatus(hero)[k].appliedTurn;
       return appliedTurn !== undefined && appliedTurn < currentTurn;
     })
     .map(k => {

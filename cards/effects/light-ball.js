@@ -77,6 +77,7 @@
 //  Spell doesn't care if its host is Frozen).
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { getCleansableStatuses } = require('./_hooks');
 
 const { attachmentHostsFor, attachToHero, abgleichHalten, heldenFuerImmunitaet } = require('./_attachment-shared');
@@ -111,7 +112,7 @@ async function heileAndereZiele(engine, pi, destSeite, destHero) {
     if (!ally.statuses) continue;
     // 18.11.2026: auch ein Held, der nur ein RUHENDES Status-Anhaengsel traegt (z. B. unter Johannas Schutz), ist ein Ziel der Heilung.
     const ruhend = engine.heroHatRuhendesAnhaengsel(physOwner, hi);
-    if (!ruhend && !cleansable.some(k => ally.statuses[k])) continue;
+    if (!ruhend && !cleansable.some(k => getrageneStatus(ally)[k])) continue;
     const removed = await engine.cleanseHeroStatuses(
       ally, physOwner, hi, cleansable, CARD_NAME, { sourceOwner: pi },   // Engine-direkt 1.12.2026: Quellen-Seite
     );

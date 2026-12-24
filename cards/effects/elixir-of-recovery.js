@@ -31,10 +31,7 @@ function getTargetStatuses(target, engine) {
     return engine.cleansableHeroEntries(target.owner, target.heroIdx);
   }
   if (target.type === 'equip') {
-    const inst = engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = engine.zielKreatur(target);
     if (!inst) return [];
     // Instance-aware: also includes per-instance-cleansable negation
     // (Unwanted Audience) on top of the global cleansable set.
@@ -156,10 +153,7 @@ module.exports = {
           type: 'recovery_drops', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1,
         });
       } else if (target.type === 'equip') {
-        const inst = engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = engine.zielKreatur(target);
         if (inst) {
           await engine.cleanseCreatureStatusesGefragt(inst, selectedStatuses, 'Elixir of Recovery');
         }

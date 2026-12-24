@@ -42,15 +42,25 @@ function targetSurvived(engine, target) {
     const hr = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
     return !!(hr && hr.hp > 0);
   }
-  const inst = target.cardInstance || engine.cardInstances.find(c =>
-    c.owner === target.owner && c.zone === 'support'
-    && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-  );
+  const inst = target.cardInstance || engine.zielKreatur(target);
   return !!(inst && inst.zone === 'support' && (inst.counters?.currentHp ?? 1) > 0);
 }
 
+/** Attacks ohne Angriffsziel: gegen „the same target" lassen sie sich nicht benutzen (24.12.2026). Eine Attack mit engerer Zielwahl trägt `gegenZielMoeglich` (Pusher, Capture, Alliance). */
+const OHNE_ZIEL = new Set([
+  'Amazing Finding', 'Breakthrough', 'Declare the Winner', 'Divine Gift of Coolness', 'Expedition', 'Forceful Revival', 'Mine! Mine! Mine!',
+  'Muscle Training', 'The Final Trial', 'Unlikely Encounter', "YOU'RE ALIVE?!", 'You! Help!',
+]);
+
+/** Kann diese Attack genau dieses Ziel treffen? */
+function gegenZiel(engine, pi, heroIdx, feld, cardName, cd, ziel) {
+  if ((cd.subtype || '').toLowerCase() === 'surprise' || OHNE_ZIEL.has(cardName)) return false;   // Surprises lassen sich nicht aus der Hand benutzen
+  const frage = loadCardEffect(cardName)?.gegenZielMoeglich;
+  return typeof frage !== 'function' || !ziel || !!frage(engine, { pi, heroIdx, feld, ziel });
+}
+
 /** Build the list of Attack cards in hand that pass the Lv1-or-lower gate. */
-function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false } = {}) {   // Styx 28.9.: `feld` = Brettseite des Helden
+function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, ziel = null } = {}) {   // Styx 28.9.: `feld` = Brettseite des Helden
   const ps = engine.gs.players[pi];
   const cardDB = engine._getCardDB();
   const out = [];
@@ -60,6 +70,7 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false } = 
     if (seen.has(cardName)) continue;
     const cd = cardDB[cardName];
     if (!cd || !hasCardType(cd, 'Attack')) continue;
+    if (!gegenZiel(engine, pi, heroIdx, feld, cardName, cd, ziel)) continue;
     // Effective level (Mana Absorbing Crystal's +1 / future hand-active
     // adjusters / per-slot offsets).
     const lvl = engine.effectiveCardLevel(cd, pi, { handIdx: i });
@@ -157,7 +168,7 @@ module.exports = {
       // Damit die Limits der Bonus-Attack (Rioting Village, Mirjam, Berserk …) sie sehen, wird sie vor der Prüfung gezählt; `gs._attackVorgezaehlt` macht den späteren
       // regulären Zählschritt zum No-op (`engine.zaehleAlsArt`). Ein Effekt, der als Attack zählt (`_alsEffekt`), ist schon gezählt.
       let vorgezaehlt = false;
-      if (!ctx._alsEffekt && ctx.spellName && eligibleAttacks(engine, pi, heroIdx, feld, { ohneTore: true }).length > 0) {
+      if (!ctx._alsEffekt && ctx.spellName && eligibleAttacks(engine, pi, heroIdx, feld, { ohneTore: true, ziel: target }).length > 0) {
         await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: ctx.spellName, karte: true });
         vorgezaehlt = true;
       }
@@ -167,7 +178,7 @@ module.exports = {
         if (vorgezaehlt) gs._attackVorgezaehlt = { pi, heroIdx, name: ctx.spellName };
       }
       async function bonusAttack() {
-      const eligible = eligibleAttacks(engine, pi, heroIdx, feld);
+      const eligible = eligibleAttacks(engine, pi, heroIdx, feld, { ziel: target });
       if (eligible.length === 0) return;
 
       const confirmed = await ctx.promptConfirmEffect({

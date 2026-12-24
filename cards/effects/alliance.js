@@ -179,6 +179,9 @@ module.exports = {
   // dazugehoert.
   attachmentBuff: 'alliance',
 
+  /** Nieht, the Blitz Blade („against the same target"): Verbündeter kann nur ein gegnerischer Hero werden. */
+  gegenZielMoeglich: (engine, { pi, ziel }) => ziel.type === 'hero' && engine.heroSideOf(ziel.owner, engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx]) === engine.opponentOf(pi),
+
   activeIn: ['hand', 'support'],
 
   /** Zonen fuer das Ziehen (siehe CARD_API, „Gezogene Zone gewinnt"). */
@@ -261,7 +264,9 @@ module.exports = {
       if (kandidaten.length === 0) return;
 
       let wahl = kandidaten[0];
-      if (kandidaten.length > 1) {
+      const fest = gs._forcedDamageTarget?.type === 'hero' ? kandidaten.find(k => k.owner === gs._forcedDamageTarget.owner && k.heroIdx === gs._forcedDamageTarget.heroIdx) : null;
+      if (fest) { wahl = fest; delete gs._forcedDamageTarget; }   // Niehts Bonus-Attack: dasselbe Ziel
+      else if (kandidaten.length > 1) {
         const ids = await engine.promptEffectTarget(pi, kandidaten, {
           maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
           title: CARD_NAME,

@@ -66,7 +66,7 @@ module.exports = {
           ...(eigeneSpalte ? { permanent: true, expiresAtTurn: engine.gs.turn + (engine.gs.activePlayer === ctx.cardOwner ? 2 : 1), expiresForPlayer: ctx.cardOwner, fristBeginn: true } : {}),
         });
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c => c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           // Animation plays unconditionally so the player sees the
           // strike land even when the status fizzles on an immune target.

@@ -28,6 +28,18 @@ module.exports = {
   equipOwnSideOnly: true,
   activeIn: ['support'],
 
+  /** Der Schaden ging an ein anderes Ziel (Prophecy of Tempeste, Bubbles …): getroffen ist das gewählte Ziel, es bekommt den Gift-Stapel (Engine `_trefferZusaetzeOhneSchaden`). */
+  async trefferOhneSchaden(engine, inst, source, target) {
+    const pi = engine.effektiveSeiten(inst).controller ?? inst.controller ?? inst.owner;
+    const seite = engine.physicalSide(inst);
+    if (engine.isCardPassiveDormant?.(inst)) return;
+    await engine.announceHookActivation(CARD_NAME, pi, { source });
+    if (target.statuses !== undefined) {
+      const tpi = engine._findHeroOwner(target);
+      await engine.addHeroStatus(tpi, engine.gs.players[tpi].heroes.indexOf(target), 'poisoned', { addStacks: 1, appliedBy: pi });
+    } else await engine.actionApplyCreaturePoison({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, heroOwner: seite }, target);
+  },
+
   hooks: {
     onPlay: (ctx) => {
       ctx.grantAtk(ATK_BONUS);
@@ -58,8 +70,12 @@ module.exports = {
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
-      const target = ctx.target;
+      const target = 'zusatzZiel' in ctx ? ctx.zusatzZiel : ctx.target;   // nur der Schaden umgeleitet: `null`; geteilter HP-Pool (Clone): die Creature
       if (!target) return;
+      if (target.zone === 'support') {
+        await engine.actionApplyCreaturePoison({ name: CARD_NAME, owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi }, target);
+        return;
+      }
 
       // Only hero objects have statuses
       if (target.hp === undefined || !target.statuses) return;

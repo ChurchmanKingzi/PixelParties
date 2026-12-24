@@ -20,6 +20,7 @@
 //  filters still see the Creature as fresh.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const CARD_NAME = 'Mischief Militia - Thaw Blader';
 const DAMAGE = 200;
 
@@ -65,7 +66,7 @@ module.exports = {
       if (!ps) continue;
       for (const hero of (ps.heroes || [])) {
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen) return true;
+        if (getrageneStatus(hero).frozen) return true;
       }
     }
     return false;
@@ -86,7 +87,7 @@ module.exports = {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (!hero.statuses?.frozen) continue;
+        if (!getrageneStatus(hero).frozen) continue;
         candidates.push({
           id: `hero-${pIdx}-${hi}`,
           type: 'hero',
@@ -145,7 +146,7 @@ module.exports = {
         const treffer = await ctx.dealDamage(tgtHero, DAMAGE, 'creature');
         // Sculpture Guards („Negate that damage and any effects associated with it to that target"): negierter Schaden taut nicht auf — wie im Creature-Zweig.
         const negiert = !!treffer?.cancelled && !treffer.healedInstead;
-        if (!negiert && tgtHero.hp > 0 && tgtHero.statuses?.frozen) {
+        if (!negiert && tgtHero.hp > 0 && getrageneStatus(tgtHero).frozen) {
           await engine.cleanseHeroStatuses(tgtHero, target.owner, target.heroIdx, ['frozen'], CARD_NAME, { sourceOwner: pi, _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
         }
       }

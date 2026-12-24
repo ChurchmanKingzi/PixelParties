@@ -268,7 +268,6 @@ module.exports = {
         // effects" extends to equipment-added on-hit riders — skip
         // the burn apply when the hit didn't actually land.
         if (e.cancelled) continue;
-        if (e.amount <= 0) continue;
 
         const inst = e.inst;
         if (!inst || inst.zone !== 'support') continue;

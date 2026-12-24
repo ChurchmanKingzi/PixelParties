@@ -157,9 +157,7 @@ module.exports = {
             await engine.actionDealDamage(quelle, th, schaden, 'destruction_spell');
           }
         } else {
-          const inst = ziel.cardInstance || engine.cardInstances.find(c =>
-            c.owner === ziel.owner && c.zone === 'support'
-            && c.heroIdx === ziel.heroIdx && c.zoneSlot === ziel.slotIdx);
+          const inst = ziel.cardInstance || engine.zielKreatur(ziel);
           if (inst) {
             await engine.actionDealCreatureDamage(quelle, inst, schaden, 'destruction_spell',
               { sourceOwner: pi, canBeNegated: true });

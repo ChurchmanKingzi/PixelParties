@@ -105,10 +105,7 @@ module.exports = {
         return h?.hp || 0;
       }
       // Creatures (whether tagged 'creature' or 'equip' by promptEffectTarget)
-      const inst = t.cardInstance || engine.cardInstances.find(c =>
-        c.owner === t.owner && c.zone === 'support' &&
-        c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx
-      );
+      const inst = t.cardInstance || engine.zielKreatur(t);
       const cd = inst ? cardDB[inst.name] : (cardDB[t.cardName] || null);
       return inst?.counters?.currentHp ?? cd?.hp ?? 0;
     };
@@ -310,9 +307,7 @@ module.exports = {
       await engine.beginAoeStrike(chosen.length, {
         creatures: chosen
           .filter(t => t.type !== 'hero')
-          .map(t => t.cardInstance || engine.cardInstances.find(c =>
-            c.owner === t.owner && c.zone === 'support' &&
-            c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx))
+          .map(t => t.cardInstance || engine.zielKreatur(t))
           .filter(Boolean),
         heroes: chosen.filter(t => t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
         source, amount: dmg, type: 'destruction_spell', sourceOwner: ownerIdx,
@@ -330,10 +325,7 @@ module.exports = {
               await engine.actionDealDamage(source, tgtHero, dmg, 'destruction_spell', { festesZiel: true });
             }
           } else {
-            const inst = t.cardInstance || engine.cardInstances.find(c =>
-              c.owner === t.owner && c.zone === 'support' &&
-              c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx
-            );
+            const inst = t.cardInstance || engine.zielKreatur(t);
             if (inst && inst.zone === 'support') {
               await engine.actionDealCreatureDamage(
                 source, inst, dmg, 'destruction_spell',

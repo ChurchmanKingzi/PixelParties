@@ -139,10 +139,7 @@ module.exports = {
       if (!opsHero || opsHero.hp <= 0) return;
       await engine.actionHealHero(source, opsHero, 100);
     } else if (chosen.type === 'equip') {
-      const inst = chosen.cardInstance || engine.cardInstances.find(c =>
-        c.owner === chosen.owner && c.zone === 'support' &&
-        c.heroIdx === chosen.heroIdx && c.zoneSlot === chosen.slotIdx
-      );
+      const inst = chosen.cardInstance || engine.zielKreatur(chosen);
       if (!inst) return;
       await engine.actionHealCreature(source, inst, 100);
     }

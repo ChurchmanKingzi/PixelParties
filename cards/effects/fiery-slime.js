@@ -62,7 +62,7 @@ module.exports = {
           animationType: 'flame_strike',
         });
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c => c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           // Animation plays unconditionally — the player needs to see
           // their effect "land" on the target even when the status

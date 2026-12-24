@@ -264,10 +264,7 @@ module.exports = {
     await engine._delay(290);
 
     // ── Move creature (centralized transfer) ──
-    const inst = target.cardInstance || engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = target.cardInstance || engine.zielKreatur(target);
     if (!inst) return false;
 
     const destHi = chosenZone.heroIdx;

@@ -119,10 +119,7 @@ module.exports = {
 
     // Resolve the live instance — re-look-up in case `cardInstance`
     // stale-pointered through an intervening effect.
-    const inst = target.cardInstance || engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support'
-      && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx,
-    );
+    const inst = target.cardInstance || engine.zielKreatur(target);
     if (!inst || (inst.zone !== 'support' && !istUeberlagerung(inst))) return;
 
     // Flame-strike animation on the doomed slot. Fires unconditionally

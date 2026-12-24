@@ -69,10 +69,7 @@ module.exports = {
           return !!h && !h.statuses?.burned;
         }
         if (t.type === 'creature' || t.type === 'equip') {
-          const inst = engine.cardInstances.find(c =>
-            c.zone === 'support' && c.owner === t.owner
-            && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx,
-          );
+          const inst = engine.zielKreatur(t);
           // Targeting-side gate — omni-immune Creatures stay selectable.
           return !!inst && !inst.counters?.burned && engine.canTargetForStatus(inst, 'burned');
         }
@@ -107,10 +104,7 @@ module.exports = {
         appliedBy: pi,
       });
     } else {
-      const inst = engine.cardInstances.find(c =>
-        c.zone === 'support' && c.owner === target.owner
-        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx,
-      );
+      const inst = engine.zielKreatur(target);
       if (inst) {
         // W16c (A05-20): Schutzkarten ("when a Creature is chosen by an opponent's card" - Winged Skeleton) lesen `beforeCreatureAffected`;
         // gleiche Bauform wie Grunge Harpyformer / Unwanted Audience.

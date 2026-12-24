@@ -60,6 +60,8 @@
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { getCleansableStatuses } = require('./_hooks');
 
+const { istHeldenTraeger } = require('./_gained-effects-shared');   // auch der Träger eines GEWONNENEN Effekts (Dangerous Knowledge, Pseudonia, Night …)
+
 const CARD_NAME = 'Johanna, Crusader of Light';
 
 /** Text der Bestätigung: normal = Umleitung der Hälfte; unreduzierbar = Ziel nimmt alles, Johanna ZUSÄTZLICH die Hälfte. */
@@ -155,14 +157,14 @@ async function _heldUmleitung(ctx, istTrue) {
   const engine = ctx._engine;
   const gs = engine.gs;
   const johannaInst = ctx.card;
-  if (!johannaInst || johannaInst.zone !== 'hero') return;
+  if (!johannaInst || !istHeldenTraeger(johannaInst)) return;
   if (istTrue && ctx.cancelled) return;   // z. B. von Mean Cute Cat schon umgeleitet
   const target = ctx.target;
   if (!target || target.hp == null) return;
   if (ctx.amount == null || ctx.amount <= 0) return;
   if (engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected)) return;   // Acid Vial: „cannot be … redirected"
 
-  const ownerIdx = johannaInst.owner;
+  const ownerIdx = ctx.cardHeroOwner ?? johannaInst.owner;
   const ownerPs = gs.players[ownerIdx];
   if (!ownerPs) return;
   const johannaHero = ownerPs.heroes?.[johannaInst.heroIdx];
@@ -305,8 +307,8 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const johannaInst = ctx.card;
-      if (!johannaInst || johannaInst.zone !== 'hero') return;
-      const ownerIdx = johannaInst.owner;
+      if (!johannaInst || !istHeldenTraeger(johannaInst)) return;
+      const ownerIdx = ctx.cardHeroOwner ?? johannaInst.owner;
       const ownerPs = gs.players[ownerIdx];
       if (!ownerPs) return;
       const johannaHero = ownerPs.heroes?.[johannaInst.heroIdx];
@@ -387,7 +389,7 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'hero') return;
+      if (!inst || !istHeldenTraeger(inst)) return;
       const ownerPs = gs.players[inst.owner];
       const johannaHero = ctx.attachedHero ?? ownerPs?.heroes?.[inst.heroIdx];
       if (!johannaHero) return;
@@ -409,7 +411,7 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'hero') return;
+      if (!inst || !istHeldenTraeger(inst)) return;
       const ownerPs = gs.players[inst.owner];
       const johannaHero = ctx.attachedHero ?? ownerPs?.heroes?.[inst.heroIdx];
       if (!johannaHero) return;
@@ -426,7 +428,7 @@ module.exports = {
     onHeroRevive: async (ctx) => {
       const engine = ctx._engine;
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'hero') return;
+      if (!inst || !istHeldenTraeger(inst)) return;
       const johannaHero = ctx.attachedHero ?? engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
       if (!johannaHero || ctx.hero !== johannaHero) return;
       // Styx (Opened Gate) holt sie fuer den anderen Spieler zurueck: die
@@ -445,7 +447,7 @@ module.exports = {
       if (ctx.targetType !== 'hero') return;
       const engine = ctx._engine;
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'hero') return;
+      if (!inst || !istHeldenTraeger(inst)) return;
       const johannaHero = ctx.attachedHero ?? engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
       if (!johannaHero || ctx.targetHero !== johannaHero) return;
       if (!_johannaActive(johannaHero)) return;

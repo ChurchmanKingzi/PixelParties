@@ -17,6 +17,7 @@
 //  is sufficient.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { applyFreezeToTarget } = require('./_mischief-militia-shared');
 
 const CARD_NAME = 'Mischief Militia - Heli Troopers';
@@ -51,7 +52,7 @@ module.exports = {
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
           if (!hero?.name || hero.hp <= 0) continue;
-          if (hero.statuses?.frozen) continue;
+          if (getrageneStatus(hero).frozen) continue;
           if (hero.statuses?.freeze_immune) continue;
           if (hero.buffs?.negative_status_immune) continue;
           candidates.push({

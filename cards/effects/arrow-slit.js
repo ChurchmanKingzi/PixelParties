@@ -38,7 +38,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { pickLastUntriggeredArrowLink } = require('./_arrows-shared');
+const { pickLastUntriggeredArrowLink, noteArrowActivated } = require('./_arrows-shared');
 
 const CARD_NAME = 'Arrow Slit';
 
@@ -91,6 +91,7 @@ module.exports = {
     // Arrow Artifact". An Arrow chained ON TOP of Slit (e.g. the
     // player plays Slit first, then another Arrow afterwards) resolves
     // earlier in LIFO order and is NOT what Slit's text targets.
+    noteArrowActivated(engine, pi, chain);   // selbst ein „Arrow" Artifact (Bow Sniper Darge, Spielgestalter 24.12.2026)
     const target = pickLastUntriggeredArrowLink(pi, chain, myIdx);
     if (!target) return false;
     const script = loadCardEffect(target.cardName);

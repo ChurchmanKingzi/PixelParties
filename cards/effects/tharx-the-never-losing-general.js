@@ -81,6 +81,7 @@ function _countCreatures(engine, pi) {
   let count = 0;
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi || inst.zone !== 'support') continue;
+    if (inst.faceDown) continue;   // verdeckt: keine Creature (Rha'Bi, Bakhms Surprises)
     if ((inst.turnPlayed || 0) === turn) continue;   // diesen Zug beschworen → zaehlt nicht
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (cd && hasCardType(cd, 'Creature')) count++;

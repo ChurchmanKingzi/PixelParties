@@ -110,9 +110,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
       ziel = hero;
     } else if (target.type === 'equip') {
-      ziel = engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support'
-        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+      ziel = engine.zielKreatur(target);
       if (!ziel || ziel.zone !== 'support') return;
     }
     if (!ziel) return;

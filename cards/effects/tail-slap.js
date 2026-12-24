@@ -63,7 +63,8 @@ module.exports = {
       const hero = ctx.attachedHero || gs.players[seite]?.heroes?.[heroIdx];
       if (!ps || !hero?.name || hero.hp <= 0) return;
       const opp = engine.opponentOf(pi);
-      const quelleKarte = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack' };
+      // Der GEGNER besiegt sie, nicht der Angreifer: ohne Helden an der Quelle zählt es für niemanden als „this Hero defeats a target" (Wanted Poster, Spielgestalter 24.12.2026).
+      const quelleKarte = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1, cardType: 'Attack' };
 
       // ① Der Gegner darf beliebig viele seiner Creatures besiegen.
       let besiegt = 0;
@@ -129,8 +130,7 @@ module.exports = {
         const th = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (th && th.hp > 0) await engine.actionDealDamage(attackSource, th, finalDmg, 'attack');
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) await engine.actionDealCreatureDamage(attackSource, inst, finalDmg, 'attack', { sourceOwner: pi, canBeNegated: true });
       }
 

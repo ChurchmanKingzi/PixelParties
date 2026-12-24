@@ -284,16 +284,14 @@ module.exports = {
       const gs = ctx.gameState;
       const pi = ctx.cardOwner;
       const casterHeroIdx = ctx.cardHeroIdx;
-      const casterPs = gs.players[pi];
 
-      // ── Determine play mode ──
-      //   A = Action Phase + caster Hero hasn't acted yet → wide
-      //       target list, post-pick reclassification.
-      //   B = otherwise (Main Phase, or Action Phase post-acted) →
-      //       restricted target list (qualifying Heroes only).
-      const isActionPhase = gs.currentPhase === 3;
-      const casterActed = (casterPs?.heroesActedThisTurn || []).includes(casterHeroIdx);
-      const isNormalActionMode = isActionPhase && !casterActed;
+      // ── Weite oder enge Zielwahl ──
+      // Weit: der Einsatz ist bezahlt — oder er ist die Zusatzaktion, ließe sich aber noch bezahlen (die Aktion geht dann erst bei einem nicht grünen Ziel weg).
+      // Eng (nur grüne Helden): die Zusatzaktion ist der einzige Weg.
+      // 24.12.2026: ob der Guss die Zusatzaktion IST, weiß die Engine (`_spellWasInherent`) — ein bezahlter Einsatz (zweite Aktion mit Duigno, Wolflesia …) trifft jeden Helden;
+      // ist er es, bleibt die weite Wahl offen, solange noch eine Aktion bezahlbar ist (wie Forbidden Curse of Aging).
+      const inhaerent = gs._spellWasInherent === true;
+      const isNormalActionMode = !inhaerent || !!engine.hasPayableActionFor?.(pi, CARD_NAME, casterHeroIdx);
       // Sofort gewirkt (Chaos-Diamond, Friedhelm …): der Guss IST schon die
       // Zusatzaktion — jeder Held mit freiem Support-Slot ist Ziel, und es
       // wird KEINE weitere Aktion verbraucht (kein `_spellForcesActionConsume`).
@@ -343,7 +341,7 @@ module.exports = {
       // the chosen Hero covers it. Bail BEFORE the support-zone
       // push + `_spellPlacedOnBoard` so the server's standard
       // post-resolve path routes the card to the caster's discard.
-      if (isNormalActionMode
+      if (inhaerent && !sofort && isNormalActionMode
           && !_heroQualifiesForCurse(engine, targetHero, targetOwner, targetHeroIdx)) {
         gs._spellForcesActionConsume = true;
       }

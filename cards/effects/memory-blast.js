@@ -61,7 +61,7 @@ function waehlbar(engine, pi) {
     if (engine.zielSeite(t) !== oi) return false;
     if (!sperre) return true;
     if (t.type === 'hero') return t.owner !== pi;
-    const inst = t.cardInstance || engine.cardInstances.find(c => c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx);
+    const inst = t.cardInstance || engine.zielKreatur(t);
     return !inst || (inst.originalOwner ?? inst.owner) !== pi;
   };
 }
@@ -140,9 +140,7 @@ module.exports = {
       // ④ Die Abzweigung ZUERST pruefen — sie ersetzt den Schaden.
       let inst = null;
       if (target.type !== 'hero') {
-        inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support'
-          && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        inst = target.cardInstance || engine.zielKreatur(target);
       }
       const warMeine = !!inst && (inst.originalOwner ?? inst.owner) === pi;
       // W16g (S03-07): ein HELD steht immer in der Spalte seines Besitzers — „originally controlled by you“ = meine Spalte, vom Gegner

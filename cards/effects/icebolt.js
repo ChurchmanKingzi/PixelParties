@@ -81,10 +81,7 @@ module.exports = {
           }
         }
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           const r = await engine.actionDealCreatureDamage(
             { name: 'Icebolt', owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Wirkers

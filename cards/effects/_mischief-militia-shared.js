@@ -10,6 +10,7 @@
 //  Per-card scripts stay thin and consume these.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { hasCardType } = require('./_hooks');
 
 const ARCHETYPE = 'Mischief Militia';
@@ -44,7 +45,7 @@ function countFrozenTargets(engine, opts = {}) {
     for (const hero of (ps.heroes || [])) {
       if (!hero?.name) continue;
       if (hero.hp <= 0) continue;
-      if (hero.statuses?.frozen) n++;
+      if (getrageneStatus(hero).frozen) n++;
     }
   }
   for (const inst of engine.cardInstances) {
@@ -82,7 +83,7 @@ function enumerateFrozenTargets(engine, opts = {}) {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (!hero.statuses?.frozen) continue;
+        if (!getrageneStatus(hero).frozen) continue;
         out.push({
           id: `hero-${pi}-${hi}`,
           type: 'hero',
@@ -140,7 +141,7 @@ function enumerateFreezableNonFrozenTargets(engine, opts = {}) {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen) continue;
+        if (getrageneStatus(hero).frozen) continue;
         if (hero.statuses?.freeze_immune) continue;
         // Smug / negative-status-immune buff blocks Freeze entirely.
         if (hero.buffs?.negative_status_immune) continue;
@@ -205,10 +206,7 @@ async function applyFreezeToTarget(engine, target, duration, appliedBy) {
     });
     return true;
   }
-  const inst = target.cardInstance || engine.cardInstances.find(c =>
-    c.owner === target.owner && c.zone === 'support'
-    && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-  );
+  const inst = target.cardInstance || engine.zielKreatur(target);
   if (!inst) return false;
   // applyCreatureStatus handles immunity + onStatusApplied hook fire.
   return await engine.applyCreatureStatus(inst, 'frozen', {

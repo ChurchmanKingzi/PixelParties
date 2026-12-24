@@ -64,9 +64,7 @@ async function wirkung(ctx) {
     const h = gs.players[retaliateTarget.owner]?.heroes?.[retaliateTarget.heroIdx];
     if (h && h.hp > 0) await engine.actionDealDamage(dmgSource, h, 100, 'artifact');
   } else {
-    const inst = retaliateTarget.cardInstance || engine.cardInstances.find(c =>
-      c.owner === retaliateTarget.owner && c.zone === 'support' && c.heroIdx === retaliateTarget.heroIdx && c.zoneSlot === retaliateTarget.slotIdx
-    );
+    const inst = retaliateTarget.cardInstance || engine.zielKreatur(retaliateTarget);
     if (inst) {
       await engine.actionDealCreatureDamage(dmgSource, inst, 100, 'artifact', { sourceOwner: pi, canBeNegated: true });
     }

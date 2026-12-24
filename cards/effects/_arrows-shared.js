@@ -243,8 +243,8 @@ function _countArrowLinks(chain) {
     if (link.isInitialCard) continue;
     if (link.negated) continue; // A negated arrow wasn't "played" in the effect sense.
     if (startOwner != null && link.owner != null && link.owner !== startOwner) continue;
-    const script = loadCardEffect(link.cardName);
-    if (script?.isArrow) n++;
+    // „Arrow" Artifact = Namensregel: Magic Topaz (`isArrow`, aber kein „Arrow" im Namen) zählt nicht, Arrow Slit zählt (Spielgestalter 24.12.2026).
+    if (/\bArrow\b/.test(link.cardName || '') && (link.cardName === 'Arrow Slit' || loadCardEffect(link.cardName)?.isArrow)) n++;
   }
   return n;
 }
@@ -347,7 +347,8 @@ function applyArrowsZero(engine, source, target, hookCtx) {
  * Attack (any future multi-target attacks). `clearArmedArrows` does
  * the cleanup after the Attack fully resolves.
  */
-async function applyArrowsAfterDamage(engine, source, target, dealt, _origAmount, type) {
+/** `teil`: 'status' = nur Burn/Gift (ursprüngliches Ziel eines umgeleiteten Schadens), 'gold' = nur die Goldzählung (Ersatzziel); ohne Angabe beides. */
+async function applyArrowsAfterDamage(engine, source, target, dealt, _origAmount, type, teil = null) {
   if (type !== 'attack') return;
   if (!source || !target) return;
   const hero = heroFromSource(engine, source);
@@ -362,17 +363,17 @@ async function applyArrowsAfterDamage(engine, source, target, dealt, _origAmount
 
   for (const arrow of hero._armedArrows) {
     // Burn rider (Flame Arrow).
-    if (arrow.applyBurn) {
+    if (arrow.applyBurn && teil !== 'gold') {
       await applyBurnToTarget(engine, pi, targetLoc, arrow.sourceCard || 'Arrow');
     }
     // 1-stack poison (Poisoned Arrow).
-    if (arrow.applyPoison1) {
+    if (arrow.applyPoison1 && teil !== 'gold') {
       await applyPoisonStacksToTarget(engine, pi, targetLoc, 1, arrow.sourceCard || 'Arrow');
     }
     // Would-have-damage-based poison (Hydra Blood Arrow). Uses the
     // pre-zero amount so the stacks are computed against what the
     // Attack WOULD have dealt before Hydra Blood zeroed it.
-    if (typeof arrow.poisonStacksPer === 'number' && arrow.poisonStacksPer > 0) {
+    if (typeof arrow.poisonStacksPer === 'number' && arrow.poisonStacksPer > 0 && teil !== 'gold') {
       const basis = arrow._preZeroByTarget?.has(target) ? arrow._preZeroByTarget.get(target) : (arrow._preZeroDamage || 0);   // je Ziel (Mehrzielangriff), sonst der letzte Wert
       const stacks = Math.floor(basis / arrow.poisonStacksPer);
       if (stacks > 0) {
@@ -382,7 +383,7 @@ async function applyArrowsAfterDamage(engine, source, target, dealt, _origAmount
     // Gold gain per N damage dealt (Golden Arrow).
     // W16d (A09-10): „hits EXACTLY 1 target" – ob der Angriff genau ein Ziel trifft, steht erst am Ende fest (Whirlwind Strike,
     // Ricochet & Co. treffen mehrere). Deshalb hier nur MITZÄHLEN (je Ziel); ausgezahlt wird in `clearArmedArrows`.
-    if (typeof arrow.goldRatio === 'number' && arrow.goldRatio > 0) {
+    if (typeof arrow.goldRatio === 'number' && arrow.goldRatio > 0 && teil !== 'status') {
       if (!arrow._goldTreffer) arrow._goldTreffer = new Map();
       const key = targetLoc.kind === 'hero' ? `h${targetLoc.owner}-${targetLoc.heroIdx}` : `c${targetLoc.inst?.id}`;
       arrow._goldTreffer.set(key, (arrow._goldTreffer.get(key) || 0) + (dealt > 0 ? dealt : 0));
@@ -752,7 +753,31 @@ function pickLastUntriggeredArrowLink(pi, chain, stopIdx = null) {
   return null;
 }
 
+/**
+ * Eine als REAKTION gespielte Attack, die Schaden macht (Epic Entrance, Party Crasher): vor dem Schlag öffnet das Pfeil-Fenster, danach werden die Pfeile abgeräumt
+ * (Spielgestalter 24.12.2026: „Sofern sie Schaden zufügen, ja"). Die Reaktion löst mitten in einer Kette auf (`_inReactionCheck`), deshalb eine eigene Mini-Kette wie
+ * `engine._pfeilFensterNachZielwahl`. `schlag` = der Schaden (läuft immer). Reaction-Attacks ohne Schaden (Decapitating Strike, REVENGE!!!, Escape …) rufen das nicht auf.
+ */
+async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner }, schlag) {
+  const seite = Number.isInteger(heroOwner) ? heroOwner : pi;
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  if (!hero?.name || engine._inMctsSim) return schlag();
+  const vorher = (hero._armedArrows || []).length;
+  if (hero.hp > 0 && !engine.gs.result) {
+    const aussen = engine._inReactionCheck;
+    engine._inReactionCheck = false;
+    try {
+      await engine.executeCardWithChain({
+        cardName: name, owner: pi, cardType: 'Attack', goldCost: 0, heroIdx, casterOwner: seite, casterCheck: false, resolve: null, fromBoard: true, nurPfeile: true,
+      });
+    } finally { engine._inReactionCheck = aussen; }
+  }
+  try { return await schlag(); }
+  finally { if (vorher === 0 && (hero._armedArrows || []).length > 0) await clearArmedArrows(engine, pi); }
+}
+
 module.exports = {
+  reaktionsAttackSchlag,
   kugelhagel, kugelhagelZiele, kugelSchildOeffnen, kugelhagelHeld, kugelSchildFuerFolgetreffer, kugelSchildVerwerfen, KUGELHAGEL_MS,
   arrowTriggerCondition,
   attackDealsNoDamage,

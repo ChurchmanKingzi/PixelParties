@@ -82,15 +82,8 @@ module.exports = {
   },
 
   hooks: {
-    // Per-instance counter clear on every turn start. Mirrors Stellan's
-    // pattern (stellan-the-calm-cat.js:303-305) — "once per turn"
-    // resets on either player's turn boundary, so a Reaction Spell on
-    // the opponent's turn and a regular Attack on your own turn each
-    // get their own 10-Gold trigger.
-    onTurnStart: (ctx) => {
-      if (ctx.card?.counters) delete ctx.card.counters[HOPT_KEY];
-    },
-
+    // „Once per turn": der Stempel trägt die ZUGNUMMER (kein Aufräumen zum Zugbeginn — der Hook liefe bei gefrorenem, betäubtem oder
+    // besiegtem Güldefaber nicht). Reaction Spell im Gegnerzug und Attack im eigenen Zug lösen je einmal aus.
     // Universal "any action resolved" — fires for Spell / Attack /
     // Creature / Ability / HeroEffect plays regardless of action-slot
     // category (main / additional / inherent / free-action). Gives
@@ -122,7 +115,7 @@ module.exports = {
       // Once per turn — counter on the card instance.
       const card = ctx.card;
       if (!card) return;
-      if (card.counters?.[HOPT_KEY]) return;
+      if (card.counters?.[HOPT_KEY] === ctx._engine.gs.turn) return;
 
       const engine = ctx._engine;
       const ps = engine.gs.players[ctx.cardOwner];
@@ -131,9 +124,9 @@ module.exports = {
 
       // Stamp the HOPT BEFORE the gold call so a re-entrant trigger
       // (chained reaction running another spell mid-resolve) can't
-      // double-fire. Cleared by onTurnStart above.
+      // double-fire.
       if (!card.counters) card.counters = {};
-      card.counters[HOPT_KEY] = true;
+      card.counters[HOPT_KEY] = engine.gs.turn;
 
       await module.exports._goldBild(ctx, TRIGGER_GOLD);
       await ctx.gainGold(TRIGGER_GOLD);

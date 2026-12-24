@@ -85,6 +85,7 @@ module.exports = {
         } else {
           if (!hero.statuses) hero.statuses = {};
           setztUntargetable = !hero.statuses.untargetable;
+          hero._untargetableWirker = pi;   // endet zu Beginn SEINES nächsten Zuges, auch an einem übernommenen Helden
           hero.statuses.untargetable = true;   // engine-direkt-ok: Tor `heroNonDamageEffectBlocked` direkt davor (kein Katalogstatus)
           engine.log('status_applied', { target: hero.name, status: 'untargetable', player: ps.username });
         }

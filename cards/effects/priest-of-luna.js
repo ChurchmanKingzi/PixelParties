@@ -58,8 +58,7 @@ async function anbieten(ctx, opferName) {
         const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
         return !!h && !h.statuses?.burned;
       }
-      const c = engine.cardInstances.find(x => x.zone === 'support' && x.owner === t.owner
-        && x.heroIdx === t.heroIdx && x.zoneSlot === t.slotIdx);
+      const c = engine.zielKreatur(t);
       return !!c && !c.counters?.burned && engine.canTargetForStatus(c, 'burned');
     },
   });
@@ -80,8 +79,7 @@ async function anbieten(ctx, opferName) {
   if (ziel.type === 'hero') {
     await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'burned', { appliedBy: pi });
   } else {
-    const c = engine.cardInstances.find(x => x.zone === 'support' && x.owner === ziel.owner
-      && x.heroIdx === ziel.heroIdx && x.zoneSlot === ziel.slotIdx);
+    const c = engine.zielKreatur(ziel);
     if (c) await engine.applyCreatureStatus(c, 'burned', { sourceOwner: pi, source: CARD_NAME });
   }
   engine.log('priest_of_luna_burn', { player: gs.players[pi]?.username, shuffled: namen });

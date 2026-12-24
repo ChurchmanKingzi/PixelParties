@@ -382,7 +382,7 @@ function collectAllyTargets(engine, pi, opts = {}) {
 /** Besitzt die Quelle des Effekts der Gegner des Zielbesitzers? */
 function isOpponentSource(sourceCard, ownerIdx) {
   if (!sourceCard) return false;
-  const so = sourceCard.heroOwner ?? sourceCard.controller ?? sourceCard.owner;
+  const so = sourceCard.controller ?? sourceCard.owner ?? sourceCard.heroOwner;   // der WIRKER, nicht die Brettseite des (übernommenen) Heroes
   return typeof so === 'number' && so >= 0 && so !== ownerIdx;
 }
 

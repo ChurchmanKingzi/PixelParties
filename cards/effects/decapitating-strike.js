@@ -89,7 +89,8 @@ module.exports = {
     await engine.actionDefeat(
       { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) },   // der wirkende Held besiegt das Ziel (Idej Sword - Kunagi …)
       target,
-      { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', wirkungsSchutz: true },
+      // `type`/`heldQuelle`: der HERO besiegt das Ziel mit einer Attack (Explosivo's Sword, Skullmael's Greatsword, Wavilion, Don Quisto, Xiong)
+      { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', type: 'attack', heldQuelle: { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) }, wirkungsSchutz: true },
     );
     engine.log('decapitating_strike', {
       player: engine.gs.players[pi]?.username,
@@ -122,7 +123,7 @@ module.exports = {
     await engine.actionDestroyCard(
       { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) },
       inst,
-      { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true },
+      { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, heldQuelle: { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) } },
     );
     engine.log('decapitating_strike', {
       player: engine.gs.players[pi]?.username, target: inst.name,

@@ -115,6 +115,14 @@ module.exports = {
         allTargets.push({ type: 'creature', heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, inst, ownerIdx: seite });
       }
 
+      // Heilen ist „hit" (Spielgestalter 24.12.2026): bei 2+ Zielen darf Storm Ring den Spell negieren. Das Fenster läuft wie bei einem Flächenzauber ohne Schaden;
+      // die Negationsbilder (`spellVisual`) spielt die Engine.
+      const fenster = await engine.preDamageMultiTargetWindow(ctx.card, allTargets.map(t => ({
+        type: t.type, owner: t.ownerIdx, heroIdx: t.heroIdx, slotIdx: t.type === 'hero' ? undefined : t.zoneSlot,
+        cardName: t.type === 'hero' ? gs.players[t.ownerIdx].heroes[t.heroIdx].name : t.inst.name,
+      })), { dealsDamage: false, flaeche: true });
+      if (fenster?.effectNegated) return;
+
       // ── Phase 1: Music notes on ALL friendly targets (staggered) ──
       // Awaited rather than scheduled via setTimeout so the broadcasts
       // can't leak past an MCTS rollout boundary (see Treasure Hunter's

@@ -72,6 +72,7 @@
 //  generic `onChainResolve` hook.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const CARD_NAME = 'Sculpture Guards';
 
 function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._sgPromptedFor) delete gs._sgPromptedFor; }
@@ -176,7 +177,7 @@ module.exports = {
 
   preDamageCondition(gs, ownerIdx, engine, target, targetHeroIdx /*, source, amount, type */) {
     if (_alreadyPrompted(gs, ownerIdx)) return false;
-    if (!target?.statuses?.frozen) return false;
+    if (!getrageneStatus(target).frozen) return false;
     if (!_hasCaster(gs, ownerIdx, engine)) return false;
     _markPrompted(gs, ownerIdx);
     return true;
@@ -356,7 +357,7 @@ function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets) {
     if (t.type === 'hero') {
       const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || hero.hp <= 0) continue;
-      if (!hero.statuses?.frozen) continue;
+      if (!getrageneStatus(hero).frozen) continue;
       // Kontrolle statt Seite (Styx 28.9.): „Frozen target you control".
       if (engine.heroSideOf(t.owner, hero) !== pi) continue;
       out.push({

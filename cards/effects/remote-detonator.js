@@ -132,8 +132,7 @@ module.exports = {
       if (hero && hero.hp > 0) await engine.actionDealDamage(quelle, hero, schaden, 'artifact');
     } else {
       const inst = target.cardInstance
-        || engine.cardInstances.find(c => c.owner === target.owner && c.zone === 'support'
-          && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        || engine.zielKreatur(target);
       if (inst && inst.zone === 'support') {
         await engine.actionDealCreatureDamage(quelle, inst, schaden, 'artifact',
           { sourceOwner: pi, canBeNegated: true });

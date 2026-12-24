@@ -31,8 +31,7 @@ function oppCreatureTargets(engine, pi) {
 }
 
 async function smash(engine, attackSource, target, amount) {
-  const inst = target.cardInstance || engine.cardInstances.find(c =>
-    c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+  const inst = target.cardInstance || engine.zielKreatur(target);
   if (!inst) return false;
   engine._broadcastEvent('play_zone_animation', {
     type: 'shattering_strike', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx,

@@ -156,10 +156,7 @@ module.exports = {
         return;
       }
 
-      const inst = target.cardInstance || engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      const inst = target.cardInstance || engine.zielKreatur(target);
       if (!inst) {
         if (!_vorab) gs._spellCancelled = true;
         return;

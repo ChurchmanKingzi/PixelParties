@@ -105,10 +105,7 @@ module.exports = {
 
       } else if (tgt.type === 'equip' && tgt.cardInstance) {
         const inst = tgt.cardInstance
-          || engine.cardInstances.find(c =>
-            c.owner === tgt.owner && c.zone === 'support' &&
-            c.heroIdx === tgt.heroIdx && c.zoneSlot === tgt.slotIdx
-          );
+          || engine.zielKreatur(tgt);
         if (!inst || inst.zone !== 'support') return;
         if (inst.counters.frozen) return;
         // W16e (F01-04): „A target cannot be Frozen in 2 consecutive turns by this effect" gilt auch fuer Kreaturen. Helden erledigt die

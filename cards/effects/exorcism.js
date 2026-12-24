@@ -37,6 +37,7 @@
 //  `play_zone_animation` `exorcism_light` (Pixelart, ANIM_REGISTRY): eine Lichtsäule fällt auf das Ziel, dunkle Schwaden steigen auf und lösen sich auf. Klänge in ZONE_ANIM_SFX; Log `exorcism`.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS, hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
@@ -336,7 +337,7 @@ module.exports = {
           const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
           if (h?.name && h.hp > 0) {
             // mit einem Anhängsel schon gegangen (`attach:`-Schlüssel: ruhendes Status-Anhängsel, kein Status am Helden)
-            const noch = entfernen.filter(k => h.statuses?.[k] || String(k).startsWith('attach:'));
+            const noch = entfernen.filter(k => getrageneStatus(h)[k] || String(k).startsWith('attach:'));
             // Ruling 2.12.2026: EIN Aufruf für alle gewählten Status — ein Effekt, eine Resistance-Frage je Held.
             // Decay Magic 2 (`piercing`): nicht negierbar, auch nicht durch eine Effekt-Immunität (Escape Device)
             if (noch.length) geheilt.push(...await engine.cleanseHeroStatuses(h, ziel.owner, ziel.heroIdx, noch, CARD_NAME, { piercing: hart, sourceOwner: pi, _wInst: ctx.card?.id }));

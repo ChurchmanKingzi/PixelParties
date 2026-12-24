@@ -59,9 +59,7 @@ module.exports = {
         });
         await ctx.healHero(hero, 80);
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (!inst) return;
         engine._broadcastEvent('play_zone_animation', {
           type: 'slimy_heal_goo',

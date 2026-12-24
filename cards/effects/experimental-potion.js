@@ -71,9 +71,7 @@ module.exports = {
       if (!engine._charmBlocksFrom(hero, pi)) hero._experimentalPotion = true;
       await engine.addHeroStatus(target.owner, target.heroIdx, 'poisoned', { addStacks: 1, appliedBy: pi });
     } else {
-      const inst = target.cardInstance || engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support'
-        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+      const inst = target.cardInstance || engine.zielKreatur(target);
       if (!inst || inst.zone !== 'support') return;
       // W71b (Al, 25.10.2026): Dauermarke + Gift sind EIN Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.) VOR der Marke; negiert = verbraucht, nichts geschieht.
       if (!(await engine.kreaturBetroffen(inst, 'status', CARD_NAME, { sourceOwner: pi, statusName: 'poisoned' }))) return;

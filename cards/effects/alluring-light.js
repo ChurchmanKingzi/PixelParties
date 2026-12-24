@@ -79,7 +79,7 @@ function waehlbareAngreifer(engine, pi, oppIdx, opts = {}) {
   const alle = kontrollierteHeldenZiele(engine, oppIdx).filter(z => engine.heroKannAngreifen(z.owner, z.heroIdx, oppIdx, { name: z.cardName }));
   const geschuetzt = new Set();
   if (!opts.ohneSchutz) {
-    for (const id of engine._untargetableHeroIds(alle, pi)) geschuetzt.add(id);
+    for (const id of engine._untargetableHeroIds(alle, pi, CARD_NAME)) geschuetzt.add(id);
     const quelle = engine._getCardDB()[CARD_NAME];
     for (const t of alle) {
       if (geschuetzt.has(t.id)) continue;
@@ -243,7 +243,7 @@ module.exports = {
               const hh = gs.players[opfer2.owner]?.heroes?.[opfer2.heroIdx];
               if (hh && hh.hp > 0) await engine.actionDealDamage(attackSource, hh, dmg2, 'attack');
             } else {
-              const inst2 = opfer2.cardInstance || engine.cardInstances.find(c => c.owner === opfer2.owner && c.zone === 'support' && c.heroIdx === opfer2.heroIdx && c.zoneSlot === opfer2.slotIdx);
+              const inst2 = opfer2.cardInstance || engine.zielKreatur(opfer2);
               if (inst2 && inst2.zone === 'support') await engine.actionDealCreatureDamage(attackSource, inst2, dmg2, 'attack', { sourceOwner: oppIdx, canBeNegated: true });
             }
             return true;
@@ -269,9 +269,7 @@ module.exports = {
             await engine.actionDealDamage(attackSource, h, finalDmg, 'attack');
           }
         } else {
-          const inst = opfer.cardInstance || engine.cardInstances.find(c =>
-            c.owner === opfer.owner && c.zone === 'support'
-            && c.heroIdx === opfer.heroIdx && c.zoneSlot === opfer.slotIdx);
+          const inst = opfer.cardInstance || engine.zielKreatur(opfer);
           if (inst && inst.zone === 'support') {
             await engine.actionDealCreatureDamage(
               attackSource, inst, finalDmg, 'attack',

@@ -57,10 +57,7 @@ module.exports = {
           heroIdx: target.heroIdx, zoneSlot: target.slotIdx,
         });
         await engine._delay(1450);   // Schaden nach dem Hit-Stop des Hammers (app-fx-57: Treffer 1,1 s + 7 Bilder Hit-Stop + Vorlauf des Mountens)
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           await engine.actionDealCreatureDamage(
             { name: 'Magic Hammer', owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Wirkers

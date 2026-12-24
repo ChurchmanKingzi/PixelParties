@@ -70,12 +70,7 @@ async function zahleOpfer(engine, pi, selectedIds, validTargets) {
   // _cardInstance attached if the artifact reopens after a cancel —
   // re-resolve from coordinates as a safety net.
   if (!sacInst && sel) {
-    sacInst = engine.cardInstances.find(c =>
-      c.zone === 'support'
-      && c.owner === sel.owner
-      && c.heroIdx === sel.heroIdx
-      && c.zoneSlot === sel.slotIdx,
-    );
+    sacInst = engine.zielKreatur(sel);
   }
   if (!sacInst) return false;
 
