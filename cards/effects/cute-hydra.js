@@ -525,6 +525,7 @@ module.exports = {
     // verschiedene Ziele, HOPT_DAMAGE auf jedes" ist ein Schlag auf
     // mehrere Ziele; die Koepfe schlagen weiter nacheinander zu.
     await engine.beginAoeStrike(selected.length, {
+      nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
       creatures: selected.filter(t => t.type !== 'hero').map(t => t.cardInstance).filter(Boolean),
       heroes: selected.filter(t => t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
       source: dmgSource, amount: HOPT_DAMAGE, type: 'creature', sourceOwner: pi,

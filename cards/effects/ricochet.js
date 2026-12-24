@@ -234,6 +234,7 @@ module.exports = {
       // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen der Kette an
       // das Anti-AoE-Fenster (Deepsea Idol).
       await engine.beginAoeStrike(kette.length, {
+        nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
         creatures: kette
           .filter(z => z.type !== 'hero')
           .map(z => z.cardInstance || engine.zielKreatur(z))

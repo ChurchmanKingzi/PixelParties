@@ -107,10 +107,12 @@
       vor = { x: t.cx, y: t.cy };
     }
     const rand = 16 * px, hoch = 30 * px;
-    const x0 = Math.min(...punkte.map(p => p.x)) - rand, y0 = Math.min(...punkte.map(p => p.y)) - hoch;
-    const gw = Math.ceil((Math.max(...punkte.map(p => p.x)) + r.width + rand - x0) / px), gh = Math.ceil((Math.max(...punkte.map(p => p.y)) + r.height + rand - y0) / px);
+    const alle = D.ab ? [...punkte, D.ab] : punkte;
+    const x0 = Math.min(...alle.map(p => p.x)) - rand, y0 = Math.min(...alle.map(p => p.y)) - hoch;
+    const gw = Math.ceil((Math.max(...alle.map(p => p.x)) + r.width + rand - x0) / px), gh = Math.ceil((Math.max(...alle.map(p => p.y)) + r.height + rand - y0) / px);
     const { c, g } = leinwand(schicht('pp-fx140-figur', 10090), x0, y0, gw, gh, px);
     const zell = punkte.map(p => ({ x: (p.x - x0) / px, y: (p.y - y0) / px }));
+    const ab = D.ab ? { x: (D.ab.x - x0) / px, y: (D.ab.y - y0) / px } : zell[0];   // Folgetreffer: Start dort, wo sie gerade ist
     // Fußlinie: unterstes deckendes Pixel des Sprites (Drehpunkt der Stauchung)
     const tmp = document.createElement('canvas'); tmp.width = fw; tmp.height = fh;
     const tg = tmp.getContext('2d', { willReadFrequently: false }); tg.imageSmoothingEnabled = false;
@@ -126,7 +128,7 @@
     const zeigen = () => { if (versteckt) versteckt.style.visibility = alteVis; versteckt = null; };
     el._ppRammt = (el._ppRammt || 0) + 1;
     if (root.HeroIdleAnims && root.HeroIdleAnims.markiere) root.HeroIdleAnims.markiere();
-    const G = { x: zell[0].x, y: zell[0].y, zell, hist: [], teile: [], px, x0, y0 };
+    const G = { x: ab.x, y: ab.y, ab, zell, hist: [], teile: [], px, x0, y0 };
     /** Silhouette der Figur in einer Farbe, im Raster ausgedünnt (`d` = Dichte). */
     const silhouette = (quelle, farbe, d, versatzBild) => {
       tg.globalCompositeOperation = 'source-over'; tg.clearRect(0, 0, fw, fh); tg.drawImage(quelle, 0, 0, fw, fh);
@@ -168,6 +170,7 @@
     G.staub = (n) => { for (let i = 0; i < n; i++) G.teile.push({ x: G.x + fw / 2 + (i / n - 0.5) * fw * 0.5, y: G.y + fuss, vx: (i / n - 0.5) * 2.6, vy: -0.3 - Math.random() * 0.6, l: 7 + (i % 5), f: [F.creme, F.grau, F.eis][i % 3], s: i % 2 ? 2 : 1 }); };
     /** Wo steht die Figur gerade (Feldkoordinaten)? Schadenszahl und HP-Balken richten sich danach. */
     G.ort = () => ({ cx: x0 + (G.x + fw / 2) * px, top: y0 + (G.y + Math.max(0, fuss - fh * 0.72)) * px });
+    G.stelle = () => ({ x: x0 + G.x * px, y: y0 + G.y * px });
     G.ende = () => { zeigen(); c.remove(); el._ppRammt = Math.max(0, (el._ppRammt || 1) - 1); if (root.HeroIdleAnims && root.HeroIdleAnims.markiere) root.HeroIdleAnims.markiere(); };
     return G;
   }
@@ -177,8 +180,9 @@
   function start(o) {
     try {
       if (root._playAnimations === false || !o.srcEl || !(o.warten || (o.zielEls || []).length) || document.hidden) return false;
-      for (const alt of DASH.values()) if (alt.srcEl === o.srcEl) alt.schluss();
-      const D = { ...o, blasen: [], t0: performance.now(), zu: 0, hit: 0, fertig: false };
+      let ab = null;
+      for (const alt of DASH.values()) if (alt.srcEl === o.srcEl) { if (alt.G && !alt.warten && !alt.tot) ab = alt.G.stelle(); alt.schluss(); }
+      const D = { ...o, ab: ab && !o.warten ? ab : null, blasen: [], t0: performance.now(), zu: 0, hit: 0, fertig: false };
       const G = D.G = figur(D);
       if (!G && o.art === 'opfer') return false;
       if (!G && o.warten) return false;
@@ -227,12 +231,12 @@
           if (u > 0.93 && !heimStaub) { heimStaub = true; G.staub(8); }
           return G.pose({ x: D.von.x + (Z[0].x - D.von.x) * e, y: D.von.y + (Z[0].y - D.von.y) * e - hoch, sx: u > 0.94 ? 1.08 : 1, sy: u > 0.94 ? 0.92 : 1, funken: (nrGerade(jetzt) && u < 0.9) ? 1 : 0 });
         }
-        if (t < HOCKE) return G.pose({ x: Z[0].x, y: Z[0].y, sx: 1.12, sy: 0.86 });
+        if (t < HOCKE) return G.pose({ x: G.ab.x, y: G.ab.y, sx: 1.12, sy: 0.86 });
         const i = an.findIndex(a => t < a);
         if (i >= 0) {
-          const ab = i ? an[i - 1] : HOCKE, u = k01((t - ab) / (an[i] - ab)), e = 1 - Math.pow(1 - u, 1.7);
+          const ab = i ? an[i - 1] : HOCKE, u = k01((t - ab) / (an[i] - ab)), e = 1 - Math.pow(1 - u, 1.7), A = i ? Z[i] : G.ab;
           if (t - HOCKE < BILD * 1.5 && !G.los) { G.los = true; G.staub(12); }
-          return G.pose({ x: Z[i].x + (Z[i + 1].x - Z[i].x) * e, y: Z[i].y + (Z[i + 1].y - Z[i].y) * e, sx: u > 0.9 ? 1 : 1.14, sy: u > 0.9 ? 1 : 0.92, geister: true, funken: 3 });
+          return G.pose({ x: A.x + (Z[i + 1].x - A.x) * e, y: A.y + (Z[i + 1].y - A.y) * e, sx: u > 0.9 ? 1 : 1.14, sy: u > 0.9 ? 1 : 0.92, geister: true, funken: 3 });
         }
         const P = Z[n], q = Math.floor((t - an[n - 1]) / BILD);
         if (!G.da) { G.da = true; G.staub(12); }

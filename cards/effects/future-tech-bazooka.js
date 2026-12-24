@@ -110,6 +110,7 @@ async function schiessen(ctx) {
   // ★★ v1185: Klammer meldet die Kreaturen an das Anti-AoE-Fenster
   // (Deepsea Idol) — die Bazooka trifft ausschliesslich Creatures.
   await engine.beginAoeStrike(ids.length, {
+    nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
     creatures: ids
       .map(id => kandidaten.find(t => t.id === id)?.cardInstance)
       .filter(Boolean),

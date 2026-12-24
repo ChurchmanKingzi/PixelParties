@@ -45,6 +45,7 @@ async function kettenblitz(engine, cfg) {
   const alle = Array.isArray(cfg.alleZiele) ? cfg.alleZiele : ziele;
 
   await engine.beginAoeStrike(ziele.length, {
+    nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
     creatures: ziele
       .map((t, i) => ({ inst: t.cardInstance, amount: schaden[i] }))
       .filter(k => k.inst),

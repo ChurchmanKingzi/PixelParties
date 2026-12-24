@@ -10,7 +10,10 @@
 //     Skripts laufen solange nur virtuell (`verzoegern`, aus `_delay`). Steht die Antwort fest, spielt `frei` alles im alten Takt ab — bei einer Annahme zusammen mit dem Dash (`play_schutz_dash`).
 //     An der Reihenfolge der Regeln ändert sich nichts: dieselben Fenster, dieselben Fragen, nur die Bilder kommen später. Öffnet sich doch kein Fenster, laufen die Bilder an der nächsten Stelle ab,
 //     die auf `frei` wartet (Schaden an einem Hero, eine andere Frage, Ende des Effekts); der Wächter (`WACHE_MS`) ist das Netz für alles Übrige.
-//     Kommt das Fenster erst NACH den Bildern (Flächenschlag, der zuerst Heroes trifft), spielt die letzte Zonen-Animation der geretteten Karte mit dem Dash noch einmal.
+//     Kommt das Fenster bei EINEM Ziel erst nach den Bildern, spielt die letzte Zonen-Animation der geretteten Karte mit dem Dash noch einmal.
+//  1b) FLÄCHENSCHADEN (Spielgestalter 24.12.2026: „nach der Animation, aber VOR Schadenszahlen und anderem Feedback"). Sobald die Bilder auf ein ZWEITES Ziel zeigen (`flaecheErkennen`), wird nichts
+//     mehr zurückgehalten: die Animation läuft, dann fragt `engine._moniaVorFlaeche` vor dem ersten Treffer, Monia fliegt von Creature zu Creature, jede bekommt ihre Blase. Die Blasen stehen noch, während
+//     die Schadenszahlen erscheinen; danach platzen sie, und sie fliegt zurück. Karten mit eigenem Bild je Treffer (`nacheinander`: Kettenblitz, Ricochet …) laufen je Treffer wie 1).
 //  2) UMLEITUNG (Martyry, Challenge). Das neue Ziel steht schon vor der Animation fest: `umleiten` merkt altes und neues Ziel; die Bilder, die auf das neue Ziel zeigen, werden auf den Platz des alten
 //     umgeschrieben, und mit dem ersten rast der Anwender dorthin. Er steht vor dem Ziel, bekommt die Animation und den Treffer ab und fliegt danach zurück.
 //
@@ -22,6 +25,8 @@ const { PFEIL_SCHILD_EVENTE } = require('./_arrows-shared');
 const FLUG_MS = 430;          // Hinflug zum (ersten) Ziel
 const FLUG_WEITER_MS = 230;   // je weiterem Ziel derselben Rettung
 const VORLAUF_MAX = 260;      // so weit darf der Angriff höchstens hinter dem Dash starten, damit der Retter vor dem Einschlag da ist
+const FLUG_FLAECHE_MS = 330;  // Flächenschaden: von Creature zu Creature (10 Bilder)
+const BLASE_STEHT_MS = 300;   // … so lange steht die letzte Blase, bevor die Schadenszahlen kommen
 const NACHLAUF_MS = 800;      // Rest der Animation nach dem Treffer, erst dann der Rückflug
 const RUECK_MS = 750;
 const WACHE_MS = 160;         // so lange (echte Zeit) ohne Fortschritt darf ein Puffer liegen bleiben
@@ -54,8 +59,10 @@ function rettbar(engine, inst) {
   if (!name || !engine._gateQuelleIstGegner(inst.controller ?? inst.owner)) return false;
   if (require('./_monia-geburtstag-shared').kannRetten(engine, inst)) return true;
   const R = require('./_monia-shared');
+  const entschieden = (engine.gs._moniaAngebote || []).filter(a => a.key === name);
+  if (entschieden.some(a => a.seite != null)) return !engine._schutzGezeigt?.has(inst.id);   // angenommen: sie dasht auch zur nächsten Creature dieses Effekts
   for (const pi of engine.gs.players.keys()) {
-    if ((engine.gs._moniaAngebote || []).some(a => a.key === name)) return false;   // schon entschieden
+    if (entschieden.length) return false;   // abgelehnt
     if (engine.heroesControlledBy(pi).some(({ physOwner, heroIdx, hero }) => hero?.name === 'Cool Rescuer Monia' && hero.hp > 0 && !engine._isHeroEffectSilenced?.(physOwner, heroIdx)) && R.kostenZahlbar(engine, pi)) return true;
   }
   return false;
@@ -66,15 +73,16 @@ function rettbar(engine, inst) {
 /** Aus `_broadcastEvent`: hält das Bild zurück (true) oder schreibt es für eine Umleitung um (Objekt) oder lässt es laufen (null). */
 function bild(engine, event, data, opts) {
   if (stumm(engine) || !istBild(event)) return null;
-  const S = engine._schutzHalt;
   if (event === 'play_heinz_laser') return null;   // eigener Takt nach echter Uhr (_heinz-laser-shared.js)
+  if (!engine._schutzSendet && flaecheErkennen(engine, event, data, opts)) return true;
+  const S = engine._schutzHalt;
   if (S && !S.pause) { S.puffer.push({ t: S.uhr, event, data, opts }); wache(engine, S); return true; }
   if (engine._schutzSendet) return null;
   const z = zielVon(event, data);
   if (!z) return null;
   const um = umgeschrieben(engine, event, data, opts, z);
   if (um) return um;
-  if (z.zoneSlot < 0 || S) return null;
+  if (z.zoneSlot < 0 || S || engine._schutzFlaeche) return null;
   if (event === 'play_zone_animation') (engine._schutzLetztes || (engine._schutzLetztes = new Map())).set(platz(z), { event, data, opts });
   let ja = false;
   try { ja = rettbar(engine, karteAuf(engine, z)); } catch { ja = false; }
@@ -83,6 +91,31 @@ function bild(engine, event, data, opts) {
   wache(engine, neu);
   return true;
 }
+
+/**
+ * Zeigen die Bilder seit dem letzten Treffer auf ein ZWEITES Ziel, ist es ein Flächenschlag: Zurückgehaltenes läuft los. true = dieses Bild folgt gleich selbst (im alten Abstand
+ * zum ersten; die nächste Wartezeit des Skripts verlängert sich um denselben Betrag, `_schutzSchuld`).
+ */
+function flaecheErkennen(engine, event, data, opts) {
+  const z = zielVon(event, data);
+  if (!z || engine._schutzFlaeche || engine._schutzHalt?.pause || (z.zoneSlot < 0 && !engine._gateQuelleIstGegner(z.owner))) return false;   // Bilder auf eigene Heroes zählen nicht (Wirk-Animation)
+  (engine._schutzPlaetze || (engine._schutzPlaetze = new Set())).add(platz(z));
+  if (engine._schutzPlaetze.size < 2) return false;
+  engine._schutzFlaeche = true;
+  const S = engine._schutzHalt;
+  if (!S) return false;
+  engine._schutzHalt = null; clearTimeout(S.timer);
+  const spaeter = (t, ev, d, o) => { const los = () => { if (engine._aborted) return; engine._schutzSendet = true; try { engine._broadcastEvent(ev, d, o); } finally { engine._schutzSendet = false; } }; if (t > 0) setTimeout(los, t); else los(); };
+  for (const b of S.puffer) spaeter(b.t, b.event, b.data, b.opts);
+  if (!(S.uhr > 0)) return false;
+  spaeter(S.uhr, event, data, opts);
+  engine._schutzSchuld = (engine._schutzSchuld || 0) + S.uhr;
+  return true;
+}
+/** Der Schlag trifft sicher mehrere Ziele (Engine, vor den Bildern). */
+function flaeche(engine) { if (!stumm(engine)) engine._schutzFlaeche = true; }
+/** Ein Treffer ist gefallen: die nächsten Bilder gehören zum nächsten. */
+function treffer(engine) { if (engine._schutzPlaetze || engine._schutzFlaeche) { engine._schutzPlaetze = null; engine._schutzFlaeche = false; } }
 
 /** Netz: läuft das Skript weiter, ohne dass je eine wartende Stelle kommt, spielen die Bilder von selbst ab. */
 function wache(engine, S) {
@@ -112,9 +145,12 @@ async function waehrendFrage(engine, fn) {
 /** Monias Karteneinblendung beginnt: ihre Figur steht davor, bis sie losfliegt. */
 const auftreten = (engine, seite, heroIdx) => engine._broadcastEvent('play_schutz_dash_vor', { sourceOwner: seite, sourceHeroIdx: heroIdx });
 
-/** Eine angenommene Rettung vormerken; `frei` spielt sie (mehrere Ziele derselben Monia = eine Rundreise). */
+/** Eine angenommene Rettung vormerken; `frei` spielt sie (mehrere Ziele derselben Monia = eine Rundreise). Je Effekt und Karte nur einmal. */
 function vormerken(engine, monia, inst) {
   if (stumm(engine) || !inst || inst.zone !== 'support') return;
+  const gezeigt = engine._schutzGezeigt || (engine._schutzGezeigt = new Set());
+  if (gezeigt.has(inst.id)) return;
+  gezeigt.add(inst.id);
   const liste = engine._schutzRettungen || (engine._schutzRettungen = []);
   let r = liste.find(x => x.seite === monia.seite && x.heroIdx === monia.heroIdx);
   if (!r) liste.push(r = { seite: monia.seite, heroIdx: monia.heroIdx, name: monia.name, ziele: [] });
@@ -122,22 +158,25 @@ function vormerken(engine, monia, inst) {
   if (!r.ziele.some(x => platz(x) === platz(z))) r.ziele.push(z);
 }
 
+const vorgemerkt = (engine, inst) => (engine._schutzRettungen || []).some(r => r.ziele.some(z => z.owner === engine.physicalSide(inst) && z.heroIdx === inst.heroIdx && z.zoneSlot === inst.zoneSlot));
+
 /** Zurückgehaltene Bilder abspielen, bei vorgemerkten Rettungen zusammen mit dem Dash. Ohne beides: nichts. */
-async function frei(engine) {
+async function frei(engine, vorFlaeche = false) {
   const S = engine._schutzHalt, R = engine._schutzRettungen;
   if (stumm(engine) || S?.pause || (!S && !R?.length)) return;   // in einer Simulation bleibt der Puffer der echten Partie liegen
   engine._schutzHalt = null; engine._schutzRettungen = null;
   if (S) clearTimeout(S.timer);
   let puffer = S ? S.puffer : [], uhr = S ? S.uhr : 0;
-  if (R?.length && !puffer.length) puffer = R.flatMap(r => r.ziele).map(z => engine._schutzLetztes?.get(platz(z))).filter(Boolean).map(b => ({ t: 0, ...b }));   // Bilder schon vorbei: die Animation am Ziel noch einmal
+  if (R?.length && !puffer.length && !engine._schutzFlaeche && R.flatMap(r => r.ziele).length === 1) puffer = R.flatMap(r => r.ziele).map(z => engine._schutzLetztes?.get(platz(z))).filter(Boolean).map(b => ({ t: 0, ...b }));   // Bilder schon vorbei: die Animation am Ziel noch einmal
+  const danach = !puffer.length && (vorFlaeche || engine._schutzFlaeche || (R || []).some(r => r.ziele.length > 1)), weiter = danach ? FLUG_FLAECHE_MS : FLUG_WEITER_MS;   // Flächenschaden: die Animation ist vorbei, die Zahlen kommen erst nach der letzten Blase
   let flug = 0, vorlauf = 0;
   const ids = [];
   for (const r of (R || [])) {
     const id = engine._schutzNr = (engine._schutzNr || 0) + 1;
     ids.push(id);
-    const f = FLUG_MS + (r.ziele.length - 1) * FLUG_WEITER_MS;
+    const f = FLUG_MS + (r.ziele.length - 1) * weiter;
     flug = Math.max(flug, f);
-    engine._broadcastEvent('play_schutz_dash', { id, art: 'schild', sourceOwner: r.seite, sourceHeroIdx: r.heroIdx, ziele: r.ziele, flug: FLUG_MS, weiter: FLUG_WEITER_MS, cardName: r.name });
+    engine._broadcastEvent('play_schutz_dash', { id, art: 'schild', sourceOwner: r.seite, sourceHeroIdx: r.heroIdx, ziele: r.ziele, flug: FLUG_MS, weiter, cardName: r.name });
   }
   if (ids.length && uhr > 0) vorlauf = Math.max(0, Math.min(VORLAUF_MAX, FLUG_MS - uhr));
   await warte(engine, vorlauf);
@@ -149,9 +188,15 @@ async function frei(engine) {
   }
   await warte(engine, uhr - t);
   if (!ids.length) return;
+  const heim = () => { for (const id of ids) engine._broadcastEvent('play_schutz_dash_ende', { id, rueck: RUECK_MS }); };
   await warte(engine, flug - vorlauf - uhr);
+  if (danach) {   // der Schaden fällt, während die Blasen stehen
+    await warte(engine, BLASE_STEHT_MS);
+    setTimeout(() => { if (!engine._aborted) heim(); }, NACHLAUF_MS);
+    return;
+  }
   await warte(engine, NACHLAUF_MS);
-  for (const id of ids) engine._broadcastEvent('play_schutz_dash_ende', { id, rueck: RUECK_MS });
+  heim();
 }
 
 // ── 2) Umleitung ────────────────────────────────────────────────────────
@@ -226,7 +271,8 @@ function umleitungZu(engine) {
 async function effektEnde(engine) {
   if (stumm(engine)) return;
   await frei(engine);
-  engine._schutzLetztes = null;
+  engine._schutzLetztes = null; engine._schutzGezeigt = null;
+  treffer(engine);
   const U = engine._schutzUmleitung;
   if (!U) return;
   if (U.timer && U.id) return;        // Rückflug läuft schon an
@@ -234,4 +280,4 @@ async function effektEnde(engine) {
   umleitungNachlauf(engine, U, NACHLAUF_MS);
 }
 
-module.exports = { bild, verzoegern, waehrendFrage, auftreten, vormerken, frei, umleiten, vorlaufSchuld, vorTreffer, nachTreffer, effektEnde, istBild, zielVon, FLUG_MS, NACHLAUF_MS, RUECK_MS };
+module.exports = { bild, flaeche, treffer, rettbar, vorgemerkt, verzoegern, waehrendFrage, auftreten, vormerken, frei, umleiten, vorlaufSchuld, vorTreffer, nachTreffer, effektEnde, istBild, zielVon, FLUG_MS, NACHLAUF_MS, RUECK_MS };
