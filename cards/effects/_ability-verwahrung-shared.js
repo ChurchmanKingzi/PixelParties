@@ -71,7 +71,7 @@ function zoneLegal(gs, e) {
   // Ability ZAEHLEN (Cloak of Edge, ein Equip): immer legal.
   const eigen = loadCardEffect(e.name);
   if (eigen?.countsAsAbilityInZone || eigen?.isEquip) return true;
-  if (loadCardEffect(hero.name)?.abilitiesInSupportZones) return true;
+  if (require('./_gained-effects-shared').heroScriptOf(hero)?.abilitiesInSupportZones) return true;
   for (const slot of (ps.supportZones?.[e.heroIdx] || [])) {
     for (const n of (slot || [])) {
       if (n && loadCardEffect(n)?.abilitiesInSupportZones) return true;

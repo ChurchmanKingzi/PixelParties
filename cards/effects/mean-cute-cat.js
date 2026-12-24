@@ -72,6 +72,7 @@
 // ═══════════════════════════════════════════
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { hasCardType } = require('./_hooks');
 
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
@@ -303,7 +304,7 @@ module.exports = {
       if (!ps) return;
       const pileOwner = engine.kartenBesitzerVon(ctx.card);
       if (!(gs.players[pileOwner]?.discardPile || []).includes(CARD_NAME)) return;   // z. B. von Wildur umgeleitet
-      if (!engine.darfAusAblageAufsFeld(CARD_NAME)) return;
+      if (!engine.darfAusAblageAufsFeld(CARD_NAME) || ablageAusgangGesperrt(engine, pileOwner)) return;   // auch unter einer Ablage-Sperre (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
 
       const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
       if (zonen.length === 0) return;                        // kein tauglicher Beschwoerer/Platz: entfaellt

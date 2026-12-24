@@ -9,6 +9,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { heroScriptOf } = require('./_gained-effects-shared');
 const { ZONES } = require('./_hooks');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 
@@ -52,7 +53,7 @@ module.exports = {
       if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
       // Bakhm support zones
       if (engine) {
-        const heroScript = loadCardEffect(hero.name);
+        const heroScript = heroScriptOf(hero);
         if (heroScript?.isBakhmHero) {
           for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
             const slot = (ps.supportZones[hi] || [])[si] || [];
@@ -186,7 +187,7 @@ function _getEligibleTelekinesisTargets(engine, playerIdx) {
     const hero = ps.heroes[hi];
     if (!hero?.name || hero.hp <= 0) continue;
     if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
-    const heroScript = loadCardEffect(hero.name);
+    const heroScript = heroScriptOf(hero);
     if (!heroScript?.isBakhmHero) continue;
 
     for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {

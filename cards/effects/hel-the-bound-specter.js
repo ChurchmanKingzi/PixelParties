@@ -89,6 +89,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, baseCardName } = require('./_hooks');
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Hel, the Bound Specter';
@@ -413,7 +414,7 @@ module.exports = {
     // ── Halve any damage Hel would take (rounded up) ──
     beforeDamage: async (ctx) => {
       const helInst = ctx.card;
-      if (!helInst || helInst.zone !== 'hero') return;
+      if (!istHeldenTraeger(helInst)) return;
       if (!(ctx.amount > 0)) return;
       const engine = ctx._engine;
       const ownerIdx = helInst.owner;

@@ -56,6 +56,7 @@ const CARD_NAME = 'Quetzahuitl, Receiver of Sacrifices';
 const DIVINITY  = 'Divinity';
 const ELIXIR    = 'Elixir of Immortality';
 const { loadCardEffect } = require('./_loader');
+const { hatEffekt, istHeldenTraeger } = require('./_gained-effects-shared');
 
 module.exports = {
   // Hooks need to fire from the hand (trigger) AND from the hero
@@ -79,7 +80,7 @@ module.exports = {
     onHeroKO: async (ctx) => {
       // Branch by zone — hand triggers the descent, hero triggers
       // the loss enforcement.
-      if (ctx.cardZone === 'hero') {
+      if (istHeldenTraeger(ctx.card)) {   // auch als gewonnener Effekt (Dangerous Knowledge, Pseudonia …)
         return handleLossOnDefeat(ctx);
       }
       if (ctx.cardZone === 'hand' || ctx.cardZone === 'creationZone') {   // Hand oder Crestinas Vorrat
@@ -112,7 +113,7 @@ async function handleHandTrigger(ctx) {
   // schon (dauerhaft; auf dem Gegnerzug gibt es keine temporaere Kontrolle des Spielers mehr).
   if (!isLastLivingHero(engine, pi, dyingHero)) return;
   if (dyingHero.hp > 0) return;                    // schon gerettet
-  if (dyingHero.name === CARD_NAME) return;        // „When this Hero is defeated, you immediately lose": eine zweite Kopie rettet nicht (Spielgestalter 23.12.2026)
+  if (hatEffekt(dyingHero, CARD_NAME)) return;        // „When this Hero is defeated, you immediately lose": eine zweite Kopie rettet nicht (Spielgestalter 23.12.2026)
   if (dyingHero._quetzGefragt === engine.koStand(dyingHero)) return;   // für diesen Tod schon abgelehnt (zweite Kopie, zweiter Weg)
 
   // Reentrancy guard — protects against a second hand-resident

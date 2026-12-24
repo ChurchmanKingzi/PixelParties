@@ -39,6 +39,7 @@
 // ═══════════════════════════════════════════
 
 const { secondActionGrant, secondActionHooks } = require('./_second-action-shared');
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Zhigao, the Heavenly Emperor';
 const AKTIONSPHASE = 3;
@@ -47,7 +48,7 @@ const AKTIONSPHASE = 3;
 async function zuschlagSetzen(ctx) {
   const engine = ctx._engine;
   const inst = ctx.card;
-  if (!inst || inst.zone !== 'hero') return;
+  if (!istHeldenTraeger(inst)) return;
   const pi = ctx.cardOwner;
   if (engine.gs.activePlayer !== pi) return;
   // Styx 28.9.: Zhigao selbst (Brettseite), nicht der gleich indizierte eigene Held.

@@ -60,8 +60,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    dazu ein schwerer Bildruettler. Dieselbe Explosion noch einmal
 //    auf dem Platz des Nutzers, wenn er faellt.
 //
-//  • Die Schadensperre (`ps.damageLocked`) wird ZULETZT gesetzt — vorher
-//    wuerde sie den eigenen Treffer blocken. Und wie bei Flame
+//  • Die Schadenssperre (`ps.damageLocked`) gilt schon waehrend des eigenen
+//    Treffers, nur er selbst ist frei (`mitSchadensSperre`). Und wie bei Flame
 //    Avalanche ist die Karte gar nicht erst spielbar, wenn in diesem
 //    Zug schon Schaden ausgeteilt wurde.
 // ═══════════════════════════════════════════
@@ -151,18 +151,20 @@ module.exports = {
         });
         await engine._delay(420);
 
-        if (ziel.type === 'hero') {
-          const th = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-          if (th?.name && th.hp > 0) {
-            await engine.actionDealDamage(quelle, th, schaden, 'destruction_spell');
+        await engine.mitSchadensSperre(pi, CARD_NAME, async () => {   // „any other damage": die Sperre gilt schon in den Treffer- und Todesfenstern
+          if (ziel.type === 'hero') {
+            const th = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
+            if (th?.name && th.hp > 0) {
+              await engine.actionDealDamage(quelle, th, schaden, 'destruction_spell');
+            }
+          } else {
+            const inst = ziel.cardInstance || engine.zielKreatur(ziel);
+            if (inst) {
+              await engine.actionDealCreatureDamage(quelle, inst, schaden, 'destruction_spell',
+                { sourceOwner: pi, canBeNegated: true });
+            }
           }
-        } else {
-          const inst = ziel.cardInstance || engine.zielKreatur(ziel);
-          if (inst) {
-            await engine.actionDealCreatureDamage(quelle, inst, schaden, 'destruction_spell',
-              { sourceOwner: pi, canBeNegated: true });
-          }
-        }
+        });
 
         // ── „The user is defeated afterwards." ────────────────────
         const lebt = gs.players[heldSeite]?.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers

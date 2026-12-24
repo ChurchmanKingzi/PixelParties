@@ -80,6 +80,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { heroScriptOf } = require('./_gained-effects-shared');
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
@@ -213,7 +214,7 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
 function getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, triggeringCd, hs = pi) {
   const cardDB = engine._getCardDB();
   const hero = ps.heroes?.[heroIdx];
-  const heroScript = hero?.name ? loadCardEffect(hero.name) : null;
+  const heroScript = heroScriptOf(hero);
 
   const requireMagicArts = level <= 1;
   const effHand = effectiveHandSize(engine, ps, pi, heroIdx, triggeringName, triggeringCd, hs);
@@ -249,7 +250,7 @@ function getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName
   if (!engine.isCreationZoneUsable(pi)) return [];
   const cardDB = engine._getCardDB();
   const hero = ps.heroes?.[heroIdx];
-  const heroScript = hero?.name ? loadCardEffect(hero.name) : null;
+  const heroScript = heroScriptOf(hero);
   const requireMagicArts = level <= 1;
   const wisdomPool = Math.max(0, effectiveHandSize(engine, ps, pi, heroIdx, triggeringName, triggeringCd, hs));
   const cache = new Map();

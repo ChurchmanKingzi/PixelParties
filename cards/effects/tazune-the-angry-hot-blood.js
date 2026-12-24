@@ -65,6 +65,8 @@
 //  Hero").
 // ═══════════════════════════════════════════
 
+const { istHeldenTraeger } = require('./_gained-effects-shared');
+
 const CARD_NAME = 'Tazune, the Angry Hot-Blood';
 const USES_PER_TURN = 2;
 
@@ -74,7 +76,7 @@ module.exports = {
   hooks: {
     beforeDamage: (ctx) => {
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'hero') return;
+      if (!istHeldenTraeger(inst)) return;
 
       // Nur echter Schaden verbraucht eine Ladung.
       if (!(ctx.amount > 0)) return;

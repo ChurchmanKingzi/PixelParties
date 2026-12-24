@@ -25,6 +25,7 @@
 const { monkeeGoldTrigger, eligibleSummonZones, goldSourceVerbraucht, verbraucheGoldSource,
   investHoptUsed, markInvestHopt, payInvestCounters, heroesWithInvest,
 } = require('./_monkee-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Resilient Monkee';
 const HOPT_KEY = (pi) => `monkee-summon:${CARD_NAME}:${pi}`;
@@ -91,6 +92,7 @@ module.exports = {
       if (!(ps.discardPile || []).includes(CARD_NAME) || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
       if (!engine.canAffordGold(pi, betrag) || engine.goldSpendBlocked(pi) || engine.zahlungSperrtAktionen(pi, betrag)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
 
+      if (ablageAusgangGesperrt(engine, pi)) return;   // käme nicht aus der Ablage heraus: kein Angebot, kein Gold
       if (engine.getSummonBlockedFor?.(pi, CARD_NAME)) return;   // Beschwörungssperre (Remora, Grinning Cat …): kein Angebot, sonst wäre das Gold umsonst bezahlt
       if (eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length === 0) return;   // Kontrolle statt Seite (Styx 28.9.)
 

@@ -44,6 +44,7 @@
 // ═══════════════════════════════════════════
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { areaTargetId } = require('./_targeting-shared');
 const { mainActionSlotFree } = require('./_of-kings-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
@@ -176,7 +177,8 @@ module.exports = {
   // ── Aus der Ablage ───────────────────────────────────────────────
   canActivateDiscardEffect(gs, pi, engine, inst) {
     if (!inst || inst.zone !== 'discard') return false;
-    if (areaZiele(engine).length === 0 || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return false;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // sie käme nicht aus der Ablage heraus — das Löschen der Area wäre umsonst
+    if (areaZiele(engine).length === 0) return false;
     return eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length > 0;
   },
 

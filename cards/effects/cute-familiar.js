@@ -37,6 +37,7 @@ const { kreaturZonenZahl } = require('./_hooks');
 const { kontrolliert } = require('./_double-shared');
 const { schoolLevelMitSupport } = require('./_cute-shared');   // W16c (A04-29)
 
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Cute Familiar';
 const REQUIRED_CHARME = 2;
 
@@ -257,6 +258,7 @@ module.exports = {
       const dummyCtx = { _engine: engine, cardOwner: pi, card: { id: -1 } };
       if (!module.exports.canSummon(dummyCtx)) return;
 
+      if (ablageAusgangGesperrt(engine, pileOwner)) return;   // sie käme nicht aus der Ablage heraus (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
       const hosts = getDiscardSummonHosts(engine, pi);
       if (hosts.length === 0) return;
 

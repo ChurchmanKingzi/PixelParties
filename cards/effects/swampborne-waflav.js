@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════
 
 const W = require('./_waflav-shared');
+const { hatEffekt } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Swampborne Waflav';
 const ASCEND_COST = 2;
@@ -108,7 +109,7 @@ module.exports = {
       const heroIdx = ctx.card?.heroIdx;
       if (typeof heroIdx !== 'number' || heroIdx < 0) return;
       const self = engine.gs.players[pi]?.heroes?.[heroIdx];
-      if (self?.name !== CARD_NAME || self.hp <= 0) return;
+      if (!hatEffekt(self, CARD_NAME) || self.hp <= 0) return;
       W.addEvo(engine, pi, heroIdx, 1, CARD_NAME);
       engine.sync();
     },

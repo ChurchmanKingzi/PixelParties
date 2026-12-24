@@ -22,7 +22,7 @@
 //  ② „You cannot deal any other damage … this turn" ist WORTGLEICH
 //     Flame Avalanche [Als Hinweis 22.8.]. Also exakt dessen Bauform,
 //     keine eigene:
-//       • `ps.damageLocked = true` NACH dem Schlag — die Sperre ist
+//       • `ps.damageLocked` ab dem Schlag (`mitSchadensSperre`: nur er selbst ist frei) — die Sperre ist
 //         absolut und wird im Schadenspfad an zwei Stellen gelesen
 //         (`_actionDealDamageImpl` und der Kreaturen-Stapel).
 //       • `spellPlayCondition` verlangt zusätzlich
@@ -142,7 +142,8 @@ module.exports = {
       engine.log('ft_organnon', { player: ps.username, copies: kopien, damage: schaden });
 
       if (schaden > 0) {
-        const ergebnis = await ctx.aoeHit({
+        const gelandet = (r) => !(r?.cancelled || gs._spellCancelled || gs._spellNegatedByEffect);
+        const ergebnis = await engine.mitSchadensSperre(pi, CARD_NAME, () => ctx.aoeHit({
           side: 'enemy',
           types: ['hero', 'creature'],
           damage: schaden,
@@ -154,11 +155,11 @@ module.exports = {
             description: `Ida has to concentrate on one target — choose! Deal ${schaden} damage.`,
             confirmLabel: `🎹 ${schaden} Damage!`,
           },
-        });
+        }), gelandet);   // Sperre schon während des Schlags (Treffer-/Todesfenster)
 
         // Sperre NUR, wenn der Schlag wirklich gelandet ist — sonst
         // gäbe es die Fessel geschenkt (Flame-Avalanche-Riegel).
-        if (ergebnis?.cancelled || gs._spellCancelled || gs._spellNegatedByEffect) return;
+        if (!gelandet(ergebnis)) return;
       }
 
       ps.damageLocked = true;

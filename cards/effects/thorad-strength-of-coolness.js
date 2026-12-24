@@ -5,6 +5,8 @@
 //  number of cards in your Coolness Stack.
 // ═══════════════════════════════════════════
 
+const { istHeldenTraeger } = require('./_gained-effects-shared');
+
 const CARD_NAME = 'Thorad, Strength of Coolness';
 const PER_STACK = 40;
 
@@ -13,7 +15,7 @@ const attackOderSpell = (t) => t === 'attack' || t === 'spell' || /_spell$/.test
 
 /** Heldenziel: ein einzelner Treffer von Thorad (normaler Schaden und True Damage). */
 async function erhoehe(ctx) {
-  if (ctx.cardZone !== 'hero') return;
+  if (!istHeldenTraeger(ctx.card)) return;
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
   if (engine.gs._spellCasterOverride) return;
@@ -62,7 +64,7 @@ module.exports = {
      * single-target Spell that hits a creature.
      */
     beforeCreatureDamageBatch: async (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
+      if (!istHeldenTraeger(ctx.card)) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       // Same creature-cast skip as the hero-damage branch above.

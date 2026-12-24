@@ -101,8 +101,7 @@ module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: ein Einmal-Limit ist mit dem Beginn der Aktivierung verbraucht).
   onFizzledPlay: ({ engine, gs, pi }) => { engine.claimHOPT(HOPT_KEY, pi); },
 
-  // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Zwangssuche) — gegen den durch die Erste-Runden-Immunität
-  // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
+  // Trifft nur die Gegnerseite (Zwangssuche): in der ersten Runde spielbar, aber der Geschützte sucht nicht (`ersterZugGeschuetzt` in `onPlay`).
   blockedByFirstTurnProtection: true,
   requiresTarget: false,
 
@@ -179,7 +178,8 @@ module.exports = {
 
       // ── Der Gegner sucht ────────────────────────────────────────
       const trifft = (n) => baseCardName(n) === baseCardName(genannt);   // v875
-      const idx = (ops.mainDeck || []).findIndex(trifft);
+      // Erste-Runden-Immunität: der Geschützte muss nicht suchen (Zwangssuche) — wie „nicht gefunden".
+      const idx = engine.ersterZugGeschuetzt(oi, pi) ? -1 : (ops.mainDeck || []).findIndex(trifft);
       // W16g (S03-11): „if possible“ / „if they find a card“ — verweigert `takeFromPile` die Entnahme (Siege, Knight of Kings [B], Such-/Hand-
       // sperren), hat der Gegner nichts GEFUNDEN: keine Zieh-Frage, die Aktion wird wie bei „nicht gefunden“ verbraucht.
       let gefunden = idx >= 0;

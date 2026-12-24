@@ -44,6 +44,7 @@
 const CARD_NAME = 'Pyramid of Schemers';
 const PAID = '_pyramidPaid';
 const { eligibleSummonZones } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const SUMMON_PHASES = [2, 4];            // Main Phase 1/2 — wie jede Area-Aktivierung
 const PAY_UP_PHASES = [1, 2, 3, 4, 5];   // „at any time during their turn"
@@ -96,6 +97,7 @@ function summonMoeglich(engine, pi, inst) {
   if (!SUMMON_PHASES.includes(engine.gs.currentPhase)) return false;
   if (summonSchonGenutzt(engine, pi, inst)) return false;
   if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // „as an additional Action"
+  if (ablageAusgangGesperrt(engine, pi)) return false;   // „from their discard pile" (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
   return kandidaten(engine, pi).length > 0;
 }
 

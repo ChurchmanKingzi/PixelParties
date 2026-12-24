@@ -43,6 +43,8 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { searchBlocked } = require('./_search-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { makeSingletonCanSummon, zahleGatheringGebuehr } = require('./_war-counselor-shared');
 
 const CARD_NAME = 'Thebinxan War Counselor';
@@ -155,6 +157,7 @@ module.exports = {
     // W5b-Z5 (Al, Welle 5): „Thebinxan unter Handsperre ist gesperrt!" – die aufgedeckte Karte käme nicht auf die Hand;
     // nicht aktivierbar, nichts verbraucht (Vorbild Camouflaged Kappa / Timid Tanuki).
     if (ps?.handLocked) return false;
+    if (searchBlocked(ctx._engine, ctx.cardOwner) || deckAusgangGesperrt(ctx._engine, ctx.cardOwner)) return false;   // ebenso unter Siege („cannot add cards from their deck … to their hand") und Knight of Kings [B]
     return (ps?.mainDeck || []).length > 0;
   },
 

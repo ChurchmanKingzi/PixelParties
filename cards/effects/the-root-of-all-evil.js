@@ -68,7 +68,7 @@ module.exports = {
   activeIn: ['support'],
   creatureEffect: true,   // OHNE dieses Kennzeichen listet der Server die Creature nicht als aktivierbar (nicht anklickbar!)
   hooks: {},   // rein aktiver Effekt + passive Engine-Pruefung (`_wurzelAktiv`); der Lader will ein `hooks`-Feld sehen
-  blockedByPileLock: true,
+  effektBrauchtStapel: 'discard',   // Ablage-Sperre (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B]): ausgegraut
   blockedBySummonLock: true,
 
   canActivateCreatureEffect(ctx) {

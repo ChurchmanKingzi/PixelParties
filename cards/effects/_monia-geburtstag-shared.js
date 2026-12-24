@@ -19,6 +19,7 @@
 
 const regie = require('./_schutz-regie');   // Dash und Schild-Blase
 
+const { hatEffekt } = require('./_gained-effects-shared');
 const NAME = 'Cool Birthday Girl Monia';
 const LADUNGEN = 3;
 const AUFTRITT_MS = 300;   // Haltezeit zwischen Karteneinblendung und Dash
@@ -46,7 +47,7 @@ function ladungen(engine, pi) {
 function moniasFuer(engine, pi) {
   const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (hero?.name !== NAME || !(hero.hp > 0)) continue;
+    if (!hatEffekt(hero, NAME) || !(hero.hp > 0)) continue;   // auch als gewonnener Effekt
     if (engine._isHeroEffectSilenced?.(physOwner, heroIdx)) continue;
     out.push({ seite: physOwner, heroIdx, hero });
   }
@@ -135,7 +136,7 @@ function abgleichen(engine) {
   if (!gs?.players) return;
   gs.players.forEach((ps, pi) => (ps?.heroes || []).forEach((h, hi) => {
     if (!h) return;
-    if (h.name === NAME && h.hp > 0) {
+    if (hatEffekt(h, NAME) && h.hp > 0) {
       const n = ladungenVon(engine, pi, hi);   // je Monia eigene Ladungen
       if (h._moniaLadungen !== n) h._moniaLadungen = n;   // engine-direkt-ok: reine Anzeige-Marke
     } else if (h._moniaLadungen != null) delete h._moniaLadungen;   // engine-direkt-ok: reine Anzeige-Marke
