@@ -85,8 +85,7 @@ function controlsActiveGreatmawSiren(engine, pi) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.name !== SIREN_NAME) continue;
     if (inst.faceDown) continue;
-    const c = inst.counters || {};
-    if (c.negated || c.nulled || c.frozen || c.stunned) continue;
+    if (engine.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) continue;
     return true;
   }
   return false;

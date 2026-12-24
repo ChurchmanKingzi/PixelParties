@@ -116,7 +116,7 @@ function kreaturBlockiert(inst) {
 /** Kann die eigene Kreatur `inst` ihren aktiven Effekt in diesem Zug (noch) nutzen? `mitGate`: auch das Karten-Gate (Kosten jetzt bezahlbar). */
 function effektBereit(engine, inst, mitGate) {
   const gs = engine.gs;
-  if (inst.turnPlayed === gs.turn && !inst.counters?._hasHaste) return false;   // Beschwörungsübelkeit
+  if (engine.beschwoerungsSchlaf?.(inst) ?? (inst.turnPlayed === gs.turn && !inst.counters?._hasHaste)) return false;   // Beschwörungsübelkeit
   if (kreaturBlockiert(inst)) return false;
   if (gs.hoptUsed?.[`creature-effect:${inst.id}`] === gs.turn) return false;
   if (!mitGate) return !!loadCardEffect(inst.counters?._effectOverride || inst.name)?.creatureEffect;

@@ -222,7 +222,7 @@ module.exports = {
     const ziel = ziele.find(t => t.id === id)?.cardInstance;
     if (!ziel) return false;
 
-    if (!await payInvestCounters(engine, pi, 10, CARD_NAME)) return false;
+    if (!await engine.alsAktivierungsZahler(ctx, (zahler) => payInvestCounters(engine, zahler, 10, CARD_NAME))) return false;
     if (!ctx._borrowedUse) markInvestHopt(engine.gs, ctx.card);   // W13 (Al, Rueckfrage 9)
     // v349: Auftritt erst nach bestaetigter Zielwahl (Muster Book of Doom).
     engine.announceActiveEffect();

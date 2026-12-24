@@ -122,7 +122,7 @@ function eigenerZug(engine) { return Math.ceil((engine.gs?.turn || 1) / 2); }
 /** Kann die Kreatur ihren aktiven Effekt in diesem Zug noch nutzen (Krankheit, Sperren, Karten-Gate)? */
 function bereit(engine, inst) {
   if (!inst || inst.faceDown) return false;
-  if (inst.turnPlayed === engine.gs.turn && !inst.counters?._hasHaste) return false;
+  if (engine.beschwoerungsSchlaf?.(inst) ?? (inst.turnPlayed === engine.gs.turn && !inst.counters?._hasHaste)) return false;
   if (typeof engine.creatureEffectStillAvailable === 'function') {
     try { return !!engine.creatureEffectStillAvailable(inst); } catch { return false; }
   }

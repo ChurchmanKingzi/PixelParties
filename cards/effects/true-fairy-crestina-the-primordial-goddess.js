@@ -31,6 +31,7 @@
 //  Anzeige und Server-Pruefung gemeinsam lesen.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const { heldenSperreFrei, heldenSperreSetzen } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { eligibleCreationIndices } = require('./_hand-resolve');
 
@@ -118,7 +119,7 @@ module.exports = {
       const hero = ctx.attachedHero ?? gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
       const st = hero.statuses || {};
-      if (st.frozen || st.stunned || st.webbed || st.negated || st.bound) return;
+      if (frostStumm(engine, hero) || st.stunned || st.webbed || st.negated || st.bound) return;
 
       if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B]: nichts verlässt das Deck, also normal ziehen
       const cardDB = engine._getCardDB();

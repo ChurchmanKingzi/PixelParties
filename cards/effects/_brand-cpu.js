@@ -133,7 +133,7 @@ function einsetzbarVon(engine, pi, name) {
 }
 
 /** Aktiver Effekt einer eigenen Kreatur in diesem Zug noch frei (ohne das Karten-Gate: ein Heiler ohne brennendes Ziel zählt mit)? */
-const effektFrei = (engine, inst) => !(inst.turnPlayed === engine.gs.turn && !inst.counters?._hasHaste)
+const effektFrei = (engine, inst) => !engine.beschwoerungsSchlaf(inst)
   && engine.gs.hoptUsed?.[`creature-effect:${inst.id}`] !== engine.gs.turn;
 
 /** Wie viele eigene Brände kann `pi` in DIESEM Zug noch heilen (Kreaturen aus der Hand mit Gratis-Beschwörung + Kreatur-Effekte; Artefakte zählen nicht, Coffee heilt nur alte Brände)? */

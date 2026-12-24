@@ -289,25 +289,9 @@ module.exports = {
       // handled by the standard `executeCardWithChain` window that
       // wraps every Spell cast and runs BEFORE this `onPlay`, so
       // we don't re-check it here.
-      if (engine._isHeroSpellProtected(targetHero, CARD_NAME)) {
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'anti_magic_block', owner: heroSeite, heroIdx: sel.heroIdx, zoneSlot: -1,
-        });
-        engine.log('love_shot_blocked', {
-          player: ps.username, target: targetHero.name, reason: 'anti_magic',
-        });
-        engine.sync();
-        return;
-      }
-      const beforeEffectCtx = {
-        playerIdx: heroSeite, heroIdx: sel.heroIdx, hero: targetHero,
-        effectType: 'love_shot', cancelled: false, _skipReactionCheck: true,
-      };
-      await engine.runHooks('beforeHeroEffect', beforeEffectCtx);
-      if (beforeEffectCtx.cancelled) {
-        engine.log('love_shot_blocked', {
-          player: ps.username, target: targetHero.name, reason: 'resistance',
-        });
+      // (Dasselbe Tor wie jede Kontrolle: Anti Magic, Energy Aura, Resistance, Effekt-Immunität …)
+      if (await engine.heroNonDamageEffectBlocked(heroSeite, sel.heroIdx, 'love_shot', { source: ctx.card, sourceOwner: pi })) {
+        engine.log('love_shot_blocked', { player: ps.username, target: targetHero.name });
         engine.sync();
         return;
       }
@@ -317,15 +301,6 @@ module.exports = {
       // already charmed-by-us via Charme Lv3) so the `finally`
       // restores it instead of stripping it. delete-via-undefined
       // is significant: a real `{...}` value must come back.
-      // ★ Effekt-Immunitaet respektieren (Als Vorgabe 21.8.) — wie bei
-      // Charme steht der Riegel hier von Hand, weil `charmed` kein
-      // Katalogstatus ist und nicht ueber `addHeroStatus` laeuft.
-      if (engine.hasEffectImmunity?.(heroSeite, sel.heroIdx, null)) {
-        engine.log('effect_immunity', { hero: targetHero.name, status: 'charmed' });
-        engine.sync();
-        return;
-      }
-
       const prev = {
         charmedBy: targetHero.charmedBy,
         charmedFromOwner: targetHero.charmedFromOwner,

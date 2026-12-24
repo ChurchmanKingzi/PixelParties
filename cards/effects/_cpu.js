@@ -2742,7 +2742,7 @@ async function activateCreatureEffects(engine, helpers) {
         if (!inst) continue;
         if ((inst.controller ?? inst.owner) !== cpuIdx) continue;   // W33a: nur der aktuelle Kontrolleur aktiviert (gestohlene Kreatur des CPU-Brettes nicht)
         if (inst.faceDown) continue; // face-down surprises aren't actives
-        if (inst.turnPlayed === gs.turn && !inst.counters?._hasHaste) continue; // summoning sickness
+        if (engine.beschwoerungsSchlaf(inst)) continue; // summoning sickness
 
         const effectName = inst.counters?._effectOverride || cardName;
         const script = loadCardEffect(effectName);

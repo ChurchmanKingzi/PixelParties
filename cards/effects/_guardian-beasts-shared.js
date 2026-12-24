@@ -318,6 +318,7 @@ function ruecklegenGeloeschteAblagekarten(engine, geloescht) {
  */
 async function promptAndDeleteFromBothDiscards(ctx, opts = {}) {
   const engine = ctx?._engine;
+  if (engine && ctx.card?._darkDealVon != null) return engine.alsAktivierungsZahler(ctx, (pi, c) => promptAndDeleteFromBothDiscards(c, opts));   // Dark Deal: der Aktivierende wählt und löscht
   const pi = opts.waehler ?? zahler(ctx);   // Infighting (`ctx._infighting`, Guardian Beasts): der Infighting-Spieler waehlt und bezahlt die Loeschkosten
   if (engine == null || pi == null) return null;
 
@@ -442,8 +443,8 @@ function multiplesOfK(k, maxN) {
   return out;
 }
 
-/** Wer die Löschkosten bezahlt: der Kontrolleur, bei Infighting dessen Spieler. */
-const zahler = (ctx) => ctx?._infighting?.waehler ?? ctx?.cardOwner;
+/** Wer die Löschkosten bezahlt: wer den Effekt aktiviert hat (auch unter Dark Deal), bei Infighting dessen Spieler. */
+const zahler = (ctx) => ctx?._infighting?.waehler ?? (ctx?._engine ? ctx._engine.aktivierungsZahler(ctx) : ctx?.cardOwner);
 
 /**
  * Wie viele Karten kann er dafür aus BEIDEN Ablagen löschen? Eine Ablage-Sperre (The Eye of Ren, Stäbe, Knight of Kings [B]) betrifft nur die EIGENE Ablage — mit Karten aus der

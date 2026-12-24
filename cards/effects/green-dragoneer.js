@@ -181,7 +181,7 @@ module.exports = {
       confirmClass: 'btn-danger',
       cancellable: true,
       noSpellCancel: true,
-      onTargetChosen: async () => paid || (paid = !!(await engine.resolveSacrificeCost(ctx, makeSacrificeSpec(engine)))),
+      onTargetChosen: async () => paid || (paid = !!(await engine.alsAktivierungsZahler(ctx, (zahler, zCtx) => engine.resolveSacrificeCost(zCtx, makeSacrificeSpec(engine))))),
     });
     if (!target) return paid;
 

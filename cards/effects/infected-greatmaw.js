@@ -140,7 +140,7 @@ module.exports = {
     const attackerOwner = attacker.physOwner;
 
     // Sacrifice spec — paid inside `onTargetChosen` below.
-    const spec = buildGreatmawSacSpec(engine, pi, {
+    const spec = (zahler) => buildGreatmawSacSpec(engine, zahler, {
       title: `${CARD_NAME} — Sacrifice`,
       description: 'Sacrifice another Creature you control to fuel the strike.',
       confirmLabel: '🗡️ Sacrifice!',
@@ -151,7 +151,7 @@ module.exports = {
     // picked, BEFORE the reaction windows. `attackerSourceOverride`
     // makes redirect / surprise / post-target reactions (and the
     // retaliation they drive) see the chosen Hero as the attacker.
-    if (wdh && !engine.canSatisfySacrifice(pi, spec, ctx.card?.id)) return false;   // W40a: kein weiteres Opfer → keine Wiederholung, nichts bezahlt
+    if (wdh && !engine.canSatisfySacrifice(engine.aktivierungsZahler(ctx), spec(engine.aktivierungsZahler(ctx)), ctx.card?.id)) return false;   // W40a: kein weiteres Opfer → keine Wiederholung, nichts bezahlt
     let paid = false;
     const atkPreview = Math.max(0, attacker.hero.atk || 0);
     // ★ R-12 (Al 26.10.): `heldenEffektZielwahl` trennt Negierung im Zielfenster (Surprise, Hand-Reaktion, Schutz-/Redirect-Fenster) vom Abbruch des Spielers (W36a, wie Broghan & Co.).
@@ -176,7 +176,7 @@ module.exports = {
       onTargetChosen: async () => {
         // Idempotent — a dead-target retarget re-enters promptDamageTarget.
         if (paid) return true;
-        paid = await engine.resolveSacrificeCost(ctx, spec);
+        paid = await engine.alsAktivierungsZahler(ctx, (zahler, zCtx) => engine.resolveSacrificeCost(zCtx, spec(zahler)));
         return paid;
       },
     });
