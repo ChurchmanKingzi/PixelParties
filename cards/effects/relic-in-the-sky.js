@@ -70,10 +70,10 @@ module.exports = {
     await engine._delay(650);
 
     // ④
-    await engine.handZugangFenster(ps, karte, { source: CARD_NAME });
+    const neu = await engine.handZugangFenster(ps, karte, { source: CARD_NAME });
     engine._broadcastEvent('card_reveal', { cardName: karte, playerIdx: pi });
-    await engine.runHooks('onCardAddedFromDiscardToHand', {
-      playerIdx: pi, cardName: karte, addedCardName: karte, _skipReactionCheck: true,
+    if (neu) await engine.runHooks('onCardAddedFromDiscardToHand', {   // null: Vampire on Fire hat sie gelöscht
+      playerIdx: pi, cardName: karte, addedCard: neu, addedCardName: karte, _skipReactionCheck: true,
     });
     engine.log('relic_in_the_sky', { player: ps.username, card: CARD_NAME, target: karte });
     engine.sync();

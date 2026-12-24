@@ -85,8 +85,8 @@ module.exports = {
 
   // Symmetric Attack/Spell lock (mirrors Trial of Coolness): the turn
   // must be Trial-or-nothing — refuse if an Attack/Spell already ran.
-  spellPlayCondition(gs, pi) {
-    return trialTurnIsClean(gs, pi);
+  spellPlayCondition(gs, pi, engine) {
+    return trialTurnIsClean(gs, pi, CARD_NAME, engine);
   },
 
   hooks: {

@@ -19,14 +19,14 @@ const SURPRISE_RESET_SPIELZAEHLER = new Set(['headCounter', 'changeCounter', 'de
 const AUSLOESER_HOOKS = new Set([
   HOOKS.BEFORE_DRAW_BATCH, HOOKS.AFTER_DRAW_BATCH, HOOKS.ON_CARD_ADDED_TO_HAND,
   HOOKS.ON_CARD_ADDED_FROM_DISCARD_TO_HAND, HOOKS.BEFORE_CREATURE_DAMAGE_BATCH, HOOKS.BEFORE_AOE_CREATURE_DAMAGE,
-  'onHandZugangPerEffekt', 'onCardTakenFromOpponent',
+  'onHandZugangPerEffekt', 'onCardTakenFromOpponent', 'onCardsReturnedToHand',
 ]);
 // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Haltepunkte, an denen zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger aufgelöst werden
 // (dieselben wie beim Elixir of Immortality; siehe `_loeseOpferWiederbelebungen`).
 // ★ Firework Cannon (7.12.2026): Meldungen, an denen die Engine mitschreibt, ob ein laufender Attack-/Spell-Guss ein ANDERES Ziel „getroffen“ hat (Schaden, Heilung, Status, Buff, Anhängsel).
 // Das Protokoll hängt am Wurfprotokoll des Gusses (`gs._spellDamageLog._treffer`), siehe `_trefferBeobachten` / `spellFremdeTreffer`.
 // Hooks, die sagen „Karte(n) kamen auf eine Hand": tragen `effektNr` (siehe `alsEinEffekt`).
-const HAND_ZUGANGS_HOOKS = new Set(['beforeDrawBatch', 'onCardAddedToHand', 'onCardAddedFromDiscardToHand', 'onHandZugangPerEffekt', 'onCardsReturnedToHand', 'onCardTakenFromOpponent']);
+const HAND_ZUGANGS_HOOKS = new Set(['beforeDrawBatch', 'onCardAddedToHand', 'onCardAddedFromDiscardToHand', 'onHandZugangPerEffekt', 'onCardsReturnedToHand', 'onCardTakenFromOpponent', 'onDraw']);
 // `von`-Angaben der Hand-Zugangs-Primitive ohne „via an effect"-Zugang: Rückgabe, Durchgang, vom Brett (meldet `onCardsReturnedToHand`).
 const _KEIN_EFFEKT_ZUGANG = new Set(['rueckgabe', 'transit', 'brett']);
 /** Karten, die ihrem Hero „once per turn" eine Zusatzaktion geben und sie nachreichen (`nachgewaehren(engine)`), wenn er erst mitten im Zug nutzbar wird (`_zusatzaktionenNachgewaehren`). */
@@ -3482,9 +3482,23 @@ class GameEngine {
    */
   beuteSchweigt(inst) { this._beuteStumm = { id: inst.id }; }
 
+  /** Welche Karte löst gerade aus, und wem gehört sie (`ausloeserName`/`ausloeserBesitzer` der `AUSLOESER_HOOKS`)? Die Ziehwege halten es VOR dem Ziehen fest: Zuhörer von `onDraw` ziehen selbst. */
+  _ausloeserJetzt() {
+    const _rxR = this._rxLauf?.length ? this._rxRahmenFuer(null) : null;
+    return {
+      ausloeserName: _rxR ? _rxR.name : this._effectSourceName(),
+      // Als Ruling (Al 26.10., Skeleton Demon): auch der KONTROLLEUR der auslösenden Karte/des Effekts — „with one of THEIR OWN effects" prüft, ob die Quelle dem
+      // Ziehenden/Aufnehmenden gehört. Gleiche Rangfolge wie `_effectSourceName` (innerster Effekt vor der Aktivierung); unbekannt = undefined.
+      ausloeserBesitzer: _rxR ? _rxR.owner : this._currentEffectSource?.cardName
+        ? this._currentEffectSource.owner
+        : (this._activationSource?.cardName && (this._activationSource.turn == null || this._activationSource.turn === this.gs?.turn) ? this._activationSource.owner : undefined),
+    };
+  }
+
   async runHooks(hookName, hookCtx = {}) {
     if (hookName === 'onPlay' || hookName === 'onCardEnterZone') this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
     if (HAND_ZUGANGS_HOOKS.has(hookName) && hookCtx.effektNr === undefined) hookCtx.effektNr = this._effektStapel?.at(-1) ?? null;
+    if (hookName === 'onCardTakenFromOpponent' && hookCtx.takenCardName === undefined) hookCtx.takenCardName = hookCtx.cardName;   // `cardName` ist im Kontext des Zuhörers SEIN Name
     // Terror (Spielgestalter 22.12.2026): kommt eine Ability ins Spiel, während der Zugspieler die (neue, niedrigere) Schwelle schon erreicht hat, endet sein Zug sofort.
     if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'ability' && !this._inMctsSim && this.gs._terrorTracking) this._checkTerrorThreshold(this.gs.activePlayer);
     // Tempeste Moana: ein erwecktes Equip/Attachment, das wie eine Creature den Platz wechselt, bleibt ein Equip — Bonus am alten Träger zurücknehmen, am neuen anlegen.
@@ -3688,13 +3702,7 @@ class GameEngine {
     // `triggerCardName` an ihren Prompt weiter.
     if (hookCtx && hookCtx.ausloeserName === undefined && AUSLOESER_HOOKS.has(hookName)) {
       // Playtest 22.12.2026: löst gerade eine Handreaktion/Surprise auf (ihr Rahmen liegt oben auf `_rxLauf`), ist SIE die Quelle — nicht der Zauber, auf den sie antwortet.
-      const _rxR = this._rxLauf?.length ? this._rxRahmenFuer(null) : null;
-      hookCtx.ausloeserName = _rxR ? _rxR.name : this._effectSourceName();
-      // Als Ruling (Al 26.10., Skeleton Demon): auch der KONTROLLEUR der auslösenden Karte/des Effekts — „with one of THEIR OWN effects" prüft, ob die Quelle dem
-      // Ziehenden/Aufnehmenden gehört. Gleiche Rangfolge wie `_effectSourceName` (innerster Effekt vor der Aktivierung); unbekannt = undefined.
-      hookCtx.ausloeserBesitzer = _rxR ? _rxR.owner : this._currentEffectSource?.cardName
-        ? this._currentEffectSource.owner
-        : (this._activationSource?.cardName && (this._activationSource.turn == null || this._activationSource.turn === this.gs?.turn) ? this._activationSource.owner : undefined);
+      Object.assign(hookCtx, this._ausloeserJetzt());
     }
     if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx && hookCtx.entferntVon === undefined) {
       const q = hookCtx.source;
@@ -10034,6 +10042,39 @@ class GameEngine {
       && (l.isInitialCard ? l.heroIdx : l.casterHeroIdx) === heroIdx && (l.casterOwner ?? l.heroOwner ?? l.owner) === seite));
   }
 
+  /**
+   * AKTIONSRAHMEN: welche AKTIONEN eines Spielers lösen sich gerade auf? Die Zähler (`_actionsPlayedThisTurn`, `spellsPlayedThisTurn`, `heroesActedThisTurn` …) steigen erst nach der Auflösung —
+   * eine Karte, die mitten darin gewirkt wird (Love Shot, You are the Chosen One!!!, Compulsory Body Swap, Time Distortion …), sieht sie noch auf null. Rahmen setzen die Spielwege des Servers
+   * (Spell/Attack, Beschwörung, Ability/Creature-/Hero-Effekt mit Aktionskosten), jeder Sofort-Guss und jede Beschwörung „as an additional Action". `ende` immer im `finally`.
+   */
+  aktionBeginnt(pi, name) {
+    const r = { pi, name: name || null };
+    (this._aktionsRahmen || (this._aktionsRahmen = [])).push(r);
+    return r;
+  }
+  aktionEndet(r) {
+    const i = r ? (this._aktionsRahmen || []).lastIndexOf(r) : -1;
+    if (i >= 0) this._aktionsRahmen.splice(i, 1);
+  }
+  /**
+   * Läuft gerade eine Aktion von `pi` — außer der der Karte `ausser` selbst (ihr eigener Guss) und Chaos Magic, das der gefundene Spell WIRD? `typen`: nur Karten dieser Typen
+   * (`['Attack', 'Spell']`), sonst jede Aktion. Für „the first Action you perform this turn" (The Final Trial) und „you cannot play other Attacks or Spells the turn …" (Trials).
+   */
+  laeuftAktion(pi, { ausser = null, typen = null } = {}) {
+    return (this._aktionsRahmen || []).some(r => r.pi === pi && r.name !== ausser && r.name !== 'Chaos Magic' && (!typen || typen.includes(this._getCardDB()[r.name]?.cardType)));
+  }
+
+  /**
+   * „… to use this Spell" / „Pay … when you play this card": die Aktivierungskosten einer Karte, die ein Effekt über einen eigenen Weg wirken lässt (Love Shot, Archibald, Taio, Zi, Cooldin) —
+   * VOR dem Kettenfenster und `onPlay`, wie im normalen Spielweg. `inst` = die Hand-Instanz des Gusses. @returns {Promise<boolean>} false = Kostenwahl abgebrochen, nichts bezahlt
+   */
+  async zahleAktivierungskosten(inst) {
+    const script = loadCardEffect(inst?.name);
+    if (typeof script?.payActivationCost !== 'function' || script.payActivationCost.length > 1) return true;   // die Reaktions-Form `(engine, pi, …)` ist keine Spielkosten
+    try { return (await script.payActivationCost(this._createContext(inst, {}))) !== false; }
+    catch (err) { console.error(`[Engine] payActivationCost for ${inst.name} failed:`, err.message); return true; }
+  }
+
   /** Löst sich gerade ein SPELL auf, den ein Hero von `pi` wirkt (außer `ausser` und Chaos Magic, das der gefundene Spell WIRD)? Für „the only Spell you play this turn" bei Folgezaubern (Mana Beacon → Eraser Beam). */
   eigenerSpellLaeuft(pi, ausser = null) {
     const wirker = this.gs._resolvingPlayWirker || [];
@@ -15441,7 +15482,7 @@ class GameEngine {
 
   async actionDrawCards(playerIdx, count, opts = {}) {
     this._drawBatchSeq = (this._drawBatchSeq || 0) + 1;
-    const batchId = this._drawBatchSeq;
+    const vorgang = opts._vorgang || { id: this._drawBatchSeq, zahl: null, ab: 0 };   // `_vorgang`: Teil eines Ziehvorgangs aus beiden Decks (`actionDrawMainAndPotion`)
     const ps = this.gs.players[playerIdx];
     if (!ps) return [];
     if (this.gs._itemLockOffen?.pi === playerIdx) await this.itemLockFordern(playerIdx);   // Welle 12 (Q92): Item-Lock-Kosten VOR dem Ziehen
@@ -15483,16 +15524,8 @@ class GameEngine {
       if (preDrawResult?.drawRedirected) return [];
     }
 
-    // Nomu check: if drawing exactly 1 card, auto-draw 1 extra from main deck
-    // Capped at 3 bonus draws per turn per player.
-    let nomuExtraDraw = false;
-    if (count === 1 && !opts._nomuBypass && !this._inNomuResolution) {
-      const nomuKey = `nomu_draws:${playerIdx}`;
-      const nomuDrawsThisTurn = this.gs._nomuDrawCount?.[nomuKey] || 0;
-      if (nomuDrawsThisTurn < 3) {
-        nomuExtraDraw = this._hasActiveNomu(playerIdx);
-      }
-    }
+    const nomuExtraDraw = this._nomuZusatzFaellig(playerIdx, count, opts);
+    const ausloeser = this._ausloeserJetzt();
 
     // ── VERURSACHER DER ZIEHUNG (12.8., Als Vorgabe) ─────────────────
     // „Bei der Draw-Zeile immer automatisch die Source mit anzeigen."
@@ -15564,7 +15597,7 @@ class GameEngine {
         // cards") feuert ON_DRAW je KARTE; Reaktionen, die je Vorgang
         // genau einmal antworten (Cute Meanie Melissa), entprellen
         // daran. `_drawCount` = bestellte Menge, `_drawIndex` = Position.
-        _drawBatch: batchId, _drawCount: count, _drawIndex: i,
+        _drawBatch: vorgang.id, _drawCount: vorgang.zahl ?? count, _drawIndex: vorgang.ab + i,
         _drawSource: opts.source || null,
       });
 
@@ -15591,29 +15624,9 @@ class GameEngine {
     }
 
     // Nomu extra draw: auto-draw 1 additional card from main deck
-    if (nomuExtraDraw && drawn.length > 0 && ps.mainDeck.length > 0) {
-      this._inNomuResolution = true;
-      try {
-        // Increment Nomu draw counter for this turn
-        const nomuKey = `nomu_draws:${playerIdx}`;
-        if (!this.gs._nomuDrawCount) this.gs._nomuDrawCount = {};
-        this.gs._nomuDrawCount[nomuKey] = (this.gs._nomuDrawCount[nomuKey] || 0) + 1;
-        const extraCard = ps.mainDeck.shift();
-        if (ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
-        ps.hand.push(extraCard);
-        const extraInst = this._trackCard(extraCard, playerIdx, ZONES.HAND);
-        this._autoRevealOnEnterHand(playerIdx, ps.hand.length - 1, extraCard);
-        drawn.push(extraInst);
-        this.log('draw', { player: ps.username, card: extraCard, ...quelle });
-        this._broadcastEvent('nomu_draw', { playerIdx, cardName: extraCard });
-        await this.runHooks(HOOKS.ON_DRAW, { playerIdx, card: extraInst, cardName: extraCard, drawnCard: extraInst, drawnCardName: extraCard });
-
-        // Find Nomu hero for logging
-        const nomuHero = (ps.heroes || []).find(h => h?.name && h.hp > 0 && this.heroScript(h)?.isNomuHero);
-        this.log('nomu_draw', { player: ps.username, hero: nomuHero?.name || 'Nomu' });
-      } finally {
-        this._inNomuResolution = false;
-      }
+    if (nomuExtraDraw && drawn.length > 0) {
+      const extraInst = await this._nomuZusatzZug(playerIdx, quelle);
+      if (extraInst) drawn.push(extraInst);
     }
 
     // After all draws, check reactive hand limits (Pollution Tokens, etc.)
@@ -15631,7 +15644,7 @@ class GameEngine {
     // Nach dem Ziehvorgang eines EFFEKTS (nie das Rundeneinkommen): Bonded Companions Mellvy/Orphy.
     if (drawn.length > 0 && !opts._isResourceDraw && !opts._skipAfterDrawBatch) {
       await this.runHooks(HOOKS.AFTER_DRAW_BATCH, {
-        playerIdx, deckType: 'main', amount: drawn.length, drawn: drawn.map(d => d.name),
+        playerIdx, deckType: 'main', amount: drawn.length, drawn: drawn.map(d => d.name), ...ausloeser,
         source: drawSource, _skipReactionCheck: true,
       });
     }
@@ -15652,6 +15665,43 @@ class GameEngine {
     }
 
     return drawn;
+  }
+
+  /**
+   * Nomu („Up to 3 times per turn, when you draw exactly 1 card, except through this effect: Draw 1 additional card from your deck"): ist für diesen Ziehvorgang die Zusatzkarte fällig? Eine
+   * Prüfung für alle drei Ziehwege — Hauptdeck, Potion Deck, Deck des Gegners (`zieheAusGegnerDeck`). `effektGesamt`: zieht der Effekt aus beiden Decks, zählt die Gesamtzahl.
+   */
+  _nomuZusatzFaellig(playerIdx, count, opts = {}) {
+    if (count !== 1 || opts.effektGesamt > 1 || opts._nomuBypass || this._inNomuResolution) return false;
+    return (this.gs._nomuDrawCount?.[`nomu_draws:${playerIdx}`] || 0) < 3 && this._hasActiveNomu(playerIdx);
+  }
+
+  /** Die Zusatzkarte (immer aus dem eigenen Hauptdeck). @returns {Promise<CardInstance|null>} */
+  async _nomuZusatzZug(playerIdx, quelle = {}) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps?.mainDeck?.length) return null;
+    this._inNomuResolution = true;
+    try {
+      // Increment Nomu draw counter for this turn
+      const nomuKey = `nomu_draws:${playerIdx}`;
+      if (!this.gs._nomuDrawCount) this.gs._nomuDrawCount = {};
+      this.gs._nomuDrawCount[nomuKey] = (this.gs._nomuDrawCount[nomuKey] || 0) + 1;
+      const extraCard = ps.mainDeck.shift();
+      if (ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
+      ps.hand.push(extraCard);
+      const extraInst = this._trackCard(extraCard, playerIdx, ZONES.HAND);
+      this._autoRevealOnEnterHand(playerIdx, ps.hand.length - 1, extraCard);
+      this.log('draw', { player: ps.username, card: extraCard, ...quelle });
+      this._broadcastEvent('nomu_draw', { playerIdx, cardName: extraCard });
+      await this.runHooks(HOOKS.ON_DRAW, { playerIdx, card: extraInst, cardName: extraCard, drawnCard: extraInst, drawnCardName: extraCard });
+
+      // Find Nomu hero for logging
+      const nomuHero = (ps.heroes || []).find(h => h?.name && h.hp > 0 && this.heroScript(h)?.isNomuHero);
+      this.log('nomu_draw', { player: ps.username, hero: nomuHero?.name || 'Nomu' });
+      return extraInst;
+    } finally {
+      this._inNomuResolution = false;
+    }
   }
 
   /**
@@ -16180,6 +16230,11 @@ class GameEngine {
     // Vor-Zieh-Fenster der Surprises (Cybug CENTIPEDE) wie in `actionDrawCards`.
     if ((await this._checkSurpriseBeforeOppDraw(playerIdx, count))?.drawRedirected) return [];
     const drawn = [];
+    // EIN Ziehvorgang wie in `actionDrawCards` (Melissa, Dirty Smuggler entprellen an `_drawBatch` und lesen `_drawCount`): bestellt ist höchstens, was im Potion Deck liegt.
+    this._drawBatchSeq = (this._drawBatchSeq || 0) + 1;
+    const vorgang = opts._vorgang || { id: this._drawBatchSeq, zahl: Math.min(count, (ps.potionDeck || []).length), ab: 0 };
+    const nomuExtraDraw = this._nomuZusatzFaellig(playerIdx, count, opts);
+    const ausloeser = this._ausloeserJetzt();
     // Visual pacing — sync EVERY draw (including the last) and wait
     // a short stagger between them so the cards' hand-fly-in
     // animations chain. The last card's stagger is replaced by a
@@ -16207,6 +16262,8 @@ class GameEngine {
         playerIdx, card: inst, cardName, drawnCard: inst, drawnCardName: cardName,
         _isResourceDraw: false,
         _isPotionDraw: true,
+        _drawBatch: vorgang.id, _drawCount: vorgang.zahl ?? count, _drawIndex: vorgang.ab + i,
+        _drawSource: opts.source || null,
       });
       // Sync THIS draw immediately so the client kicks off its
       // flight animation now, even when this is the final card.
@@ -16224,13 +16281,17 @@ class GameEngine {
         await this._delay(interDrawDelay);
       }
     }
+    // Nomu: die Zusatzkarte kommt aus dem Hauptdeck; sie zählt zum Ziehvorgang, steht aber nicht in der Rückgabe (die Aufrufer erwarten dort nur Potions).
+    const zusatz = nomuExtraDraw && drawn.length > 0 ? await this._nomuZusatzZug(playerIdx, opts.source ? { source: opts.source } : {}) : null;
+    if (zusatz) { this.sync(); await this._checkReactiveHandLimits(playerIdx); }
+    const alle = zusatz ? [...drawn, zusatz.name] : drawn;
     // Accumulate for surprise draw checks (same as regular draws)
     // Auch Zuege WAEHREND einer Surprise-Aufloesung zaehlen (Pure Advantage Camel
     // gegen Pure Advantage Camel): sie werden vorgemerkt und vom Flush NACH
     // der laufenden Aufloesung abgearbeitet.
     if (drawn.length > 0 && this.gs.currentPhase !== PHASES.RESOURCE) {
       if (!this._pendingSurpriseDraws) this._pendingSurpriseDraws = {};
-      this._pendingSurpriseDraws[playerIdx] = (this._pendingSurpriseDraws[playerIdx] || 0) + drawn.length;
+      this._pendingSurpriseDraws[playerIdx] = (this._pendingSurpriseDraws[playerIdx] || 0) + alle.length;
     }
     // Trailing — wait long enough for the LAST drawn card to finish
     // its hand-fly-in animation before this function returns. The
@@ -16243,7 +16304,7 @@ class GameEngine {
     // Potion-Zuege sind immer Effekt-Zuege (Bonded Companions Mellvy/Orphy lauschen darauf).
     if (drawn.length > 0 && !opts._skipAfterDrawBatch) {
       await this.runHooks(HOOKS.AFTER_DRAW_BATCH, {
-        playerIdx, deckType: 'potion', amount: drawn.length, drawn: [...drawn],
+        playerIdx, deckType: 'potion', amount: alle.length, drawn: [...alle], ...ausloeser,
         source: opts.source || null, _skipReactionCheck: true,
       });
     }
@@ -16256,14 +16317,28 @@ class GameEngine {
    * Tuscan-Mystic- und Philosopher's-Stone-Fenster, onDraw, Surprise-Zaehlung. Bis Dezember zogen Leadership, Horn in a Bottle,
    * Elana, Staff of the Teleporter und Crescent Moon den Potion-Teil per `potionDeck.shift()` an all dem vorbei.
    * Tuscan Artist bewertet die GESAMTZAHL des Effekts (`effektGesamt` im Batch-Kontext), nicht die beiden Teilzuege einzeln.
+   * Fuer alle Zuhoerer ist es EIN Ziehvorgang („draws 1 or more cards via an effect"): gemeinsame Kennung/Menge am `onDraw` (Melissa, Dirty Smuggler), EIN `afterDrawBatch` mit der Summe
+   * (Skeleton Demon, Orphy; `potionAnzahl` = Anteil aus dem Potion Deck, Mellvy).
    * @returns {Promise<Array>} gezogene Karten beider Teile
    */
   async actionDrawMainAndPotion(playerIdx, haupt, trank, opts = {}) {
     const h = Math.max(0, haupt | 0), t = Math.max(0, trank | 0);
     const effektGesamt = h + t;
-    const gezogen = [];
-    if (h > 0) gezogen.push(...(await this.actionDrawCards(playerIdx, h, { ...opts, effektGesamt }) || []));
-    if (t > 0) gezogen.push(...(await this.actionDrawFromPotionDeck(playerIdx, t, { effektGesamt }) || []));
+    if (t === 0) return h > 0 ? (await this.actionDrawCards(playerIdx, h, { ...opts, effektGesamt }) || []) : [];
+    if (h === 0) return await this.actionDrawFromPotionDeck(playerIdx, t, { source: opts.source, effektGesamt }) || [];
+    const ps = this.gs.players[playerIdx];
+    this._drawBatchSeq = (this._drawBatchSeq || 0) + 1;
+    const ausloeser = this._ausloeserJetzt();
+    const id = this._drawBatchSeq, zahl = h + (ps?.potionDrawBanned ? 0 : Math.min(t, (ps?.potionDeck || []).length));
+    const karten = await this.actionDrawCards(playerIdx, h, { ...opts, effektGesamt, _vorgang: { id, zahl, ab: 0 }, _skipAfterDrawBatch: true }) || [];
+    const traenke = await this.actionDrawFromPotionDeck(playerIdx, t, { source: opts.source, effektGesamt, _vorgang: { id, zahl, ab: h }, _skipAfterDrawBatch: true }) || [];
+    const gezogen = [...karten, ...traenke];
+    if (gezogen.length > 0 && !opts._skipAfterDrawBatch) {
+      await this.runHooks(HOOKS.AFTER_DRAW_BATCH, {
+        playerIdx, deckType: karten.length ? 'main' : 'potion', potionAnzahl: traenke.length, amount: gezogen.length, drawn: gezogen.map(d => d?.name || d), ...ausloeser,
+        source: (typeof opts.source === 'string' ? opts.source : opts.source?.name) || this._effectSourceName() || null, _skipReactionCheck: true,
+      });
+    }
     return gezogen;
   }
 
@@ -16360,9 +16435,22 @@ class GameEngine {
    * (server.js) und den Sofort-Guss. Spielgestalter 22.12.2026 (Vampire on Fire): „Ja, darf reagieren" — die Rückkehr IST ein Hinzufügen und läuft durch das Hand-Zugangs-Tor.
    * @returns {Promise<'hand'|'geloescht'|'ablage'>}   'ablage' = Hand-Sperre („cannot … add cards to your hand"): der normale Weg in die Ablage
    */
-  async spielkarteKehrtZurueck(pi, cardName) {
+  async spielkarteKehrtZurueck(pi, cardName, { ohneMeldung = false } = {}) {
     if (this.handZugangGesperrt(pi)) return 'ablage';
-    return await this.handZugangErsatz(pi, cardName, { art: 'spiel', source: cardName }) ? 'geloescht' : 'hand';
+    if (await this.handZugangErsatz(pi, cardName, { art: 'spiel', source: cardName })) return 'geloescht';
+    if (!ohneMeldung) this.meldeZugangPerEffekt(pi, cardName, { quelle: cardName });
+    return 'hand';
+  }
+
+  /**
+   * „adds cards to their hand via an effect" für Wege, die die Karte selbst auf die Hand legen und keines der Hand-Zugangs-Primitive rufen (Rocket Fist, Key, Hunting): meldet
+   * `onHandZugangPerEffekt` (Analyzer, Gatherer, Skeleton Demon, Albrecht) NACH der laufenden Kette — dann liegt die Karte. `quelle` = Karte, deren Effekt es war; er gehört dem Spieler `pi`.
+   */
+  meldeZugangPerEffekt(pi, cardName, { quelle = null } = {}) {
+    if (this._inMctsSim || this._fastMode) return;
+    this.queuePostChainAction(() => this.runHooks('onHandZugangPerEffekt', {
+      playerIdx: pi, cardName, addedCardName: cardName, ausloeserName: quelle, ausloeserBesitzer: pi, source: quelle, _skipReactionCheck: true,
+    }));
   }
 
   /** Hält ein Gegner der Hand `pi` eine Hand-Reaktion, die ein Hinzufügen ersetzt (Skript-Flag `ersetztHandZugang`)? Billige Vorprüfung für `handZugangErsatz`. */
@@ -16457,7 +16545,7 @@ class GameEngine {
       await this.runHooks('onHandGrew', { playerIdx: pi, cardName, _skipReactionCheck: true });
     }
     if (inst !== false && !_KEIN_EFFEKT_ZUGANG.has(opts.von) && !opts.vonInst && !opts.ohneZugangsFenster) {
-      await this.runHooks('onHandZugangPerEffekt', { playerIdx: pi, cardName, _skipReactionCheck: true });   // Analyzer/Gatherer
+      await this.runHooks('onHandZugangPerEffekt', { playerIdx: pi, cardName, addedCardName: cardName, _skipReactionCheck: true, ...(opts.vonStapel ? { vonStapel: opts.vonStapel } : {}) });   // Analyzer/Gatherer; `vonStapel: 'deck'` (Birthday Present, Magic Lamp): Future Tech Gear
     }
     return inst;
   }
@@ -16531,7 +16619,7 @@ class GameEngine {
       // ★ Z4 (F01-06): Rueckgabe/Bounce/Erzeugung/fremdes Deck feuern keinen Such-Hook — Handlimit-Waechter
       // (Charm of Balance) erfahren vom Zuwachs ueber `onHandGrew`. Kein Such-Hook, also keine Tutor-Zuhoerer.
       await this.runHooks('onHandGrew', { playerIdx: pi, cardName });
-      if (!_KEIN_EFFEKT_ZUGANG.has(opts.von) && !opts.vonInst) await this.runHooks('onHandZugangPerEffekt', { playerIdx: pi, cardName, _skipReactionCheck: true });
+      if (!_KEIN_EFFEKT_ZUGANG.has(opts.von) && !opts.vonInst) await this.runHooks('onHandZugangPerEffekt', { playerIdx: pi, cardName, addedCardName: cardName, _skipReactionCheck: true });
     }
     return inst;
   }
@@ -18432,6 +18520,12 @@ class GameEngine {
         this._brettKarteAufHandMelden(claim.owner, { inst: null, name: claim.name, seite: herkunft.owner, zone: ZONES.SUPPORT }, claim.owner);
         const zielIdx = zuPs.hand.length;   // Platz, auf dem sie landet
         zuPs.hand.push(claim.name);
+        this._trackCard(claim.name, claim.owner, ZONES.HAND);
+        // Fun-Fun Circus Director, Sas'Za: vom eigenen Brett zurück auf die Hand (Teppes, Siphem, Analyzer, Skeleton Demon …). Hunting: eine Creature des GEGNERS kommt per Effekt auf die Hand.
+        if (herkunft.inst && this.kontrolleurVonHeld(herkunft.seite, herkunft.heroIdx) === claim.owner) {
+          herkunft.inst._returnToHandVon = claim.owner;
+          this._rueckgabeNachUmleitung(claim.owner, { inst: herkunft.inst, seite: herkunft.seite, heroIdx: herkunft.heroIdx, slot: herkunft.zoneSlot, zone: ZONES.SUPPORT }, claim.by || null);
+        } else this.meldeZugangPerEffekt(claim.owner, claim.name, { quelle: claim.by || null });
         this._autoRevealOnEnterHand(claim.owner, zielIdx, claim.name);   // revealOnEnterHand auch beim Todes-Anspruch (Director → Elephant)
         // Herkunft (v693): gehoert weiter dem urspruenglichen Besitzer.
         this._tagHandCardOrigin(claim.owner, claim.name, herkunft.originalOwner ?? herkunft.owner);
@@ -19802,6 +19896,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           heroIdx: fromHeroIdx, zoneSlot: cardInstance.zoneSlot,
           turnPlayed: cardInstance.turnPlayed,
           originalOwner: cardInstance.originalOwner,
+          inst: cardInstance, seite: this.physicalSide(cardInstance),
         };
         this._untrackCard(cardInstance.id);
         await this._redeemDeathClaim(claim, herkunft);
@@ -21148,7 +21243,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   async summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot = -1, opts = {}) {
     // Als Zusatzaktion läuft sie immer in einem anderen Effekt: dessen Schutzfenster überdauern sie (`alsTeilaktion`).
     if (opts?.alsZusatzaktion && !opts.platzieren && !opts._teilaktion) {
-      return await this.alsTeilaktion(() => this.summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, _teilaktion: true }));
+      const _rahmen = this.aktionBeginnt(opts.controller ?? playerIdx, cardName);
+      try { return await this.alsTeilaktion(() => this.summonCreatureWithHooks(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, _teilaktion: true })); }
+      finally { this.aktionEndet(_rahmen); }
     }
     // ★ Spielgestalter 14.12.2026: `platzieren: true` — der Effekt sagt „place": keine Aktion, also auch keine Zusatzaktion (kein Tor, keine Ladung, keine Meldung).
     const { summonWindow, platzieren, ...rest } = opts || {};
@@ -29805,12 +29902,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     return null;
   }
 
-  /** Die Karte verlaesst ihre Quelle. Hand: reiner Splice (wie bisher); Vorrat: Splice + die Vorrats-Instanz wird abgeraeumt. */
-  _rxAbgang(ps, q, mitInstanz = q.ausVorrat) {
+  /**
+   * Die Karte verlaesst ihre Quelle. Hand: reiner Splice (wie bisher); Vorrat: Splice + die Vorrats-Instanz wird abgeraeumt. Ausnahme: Karten, deren Wirkung erst ihr eigener Haken einlöst
+   * (Bamboo Shield, Spectral Armor, Sculpture Guards: `beforeDamage`, `_handInstanzWirktNach`) — ihre Instanz bleibt, wie die einer gespielten Handkarte, als Handinstanz stehen.
+   */
+  _rxAbgang(ps, q, mitInstanz) {
     let inst = null;
-    if (mitInstanz) inst = this._findHandInstanceAt(this.gs.players.indexOf(ps), q.idx, q.ausVorrat);
+    if (mitInstanz ?? q.ausVorrat) inst = this._findHandInstanceAt(this.gs.players.indexOf(ps), q.idx, q.ausVorrat);
     q.liste.splice(q.idx, 1);
-    if (inst) this._untrackCard(inst.id);
+    if (inst && mitInstanz === undefined && this._handInstanzWirktNach(inst.name)) inst.zone = ZONES.HAND;
+    else if (inst) this._untrackCard(inst.id);
   }
 
   /**
@@ -31600,6 +31701,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Abbruch des Auswahl-Prompts = „ich will gar keine Aktion".
     if (!actionResult || actionResult.cancelled) return { played: false };
     if (fremd && actionResult.heroIdx != null && actionResult.heroIdx !== heroIdx) continue;   // nur DIESER Held handelt
+    if (actionResult.cardName && !actionResult.abilityActivation && !actionResult.heroEffectActivation && !eligible.includes(actionResult.cardName)) continue;   // nur eine ANGEBOTENE Karte (The Final Trial …)
 
     const ergebnis = await this._sofortaktionMitLadung(
       playerIdx, heroIdx, hero, actionResult, config, { activatableHeroEffects, ...(fremd ? { activatableAbilities, chainAnyHero: true } : {}) });
@@ -32465,7 +32567,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async _castSpellImmediately(playerIdx, heroIdx, cardName, opts = {}) {
-    return await this.alsTeilaktion(() => this._sofortGuss(playerIdx, heroIdx, cardName, opts));
+    const _rahmen = this.aktionBeginnt(playerIdx, cardName);
+    try { return await this.alsTeilaktion(() => this._sofortGuss(playerIdx, heroIdx, cardName, opts)); }
+    finally { this.aktionEndet(_rahmen); }
   }
 
   async _sofortGuss(playerIdx, heroIdx, cardName, opts) {
@@ -32818,7 +32922,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Rocket Fist: zurück auf die Hand statt in die Ablage — außer Vampire on Fire löscht sie stattdessen (`_attaLoescht`: derselbe Weg in den Gelöscht-Stapel).
     let _rueckGeloescht = false;
     if (_kehrtZurueck) {
-      const _ziel = await this.spielkarteKehrtZurueck(playerIdx, cardName);
+      const _ziel = await this.spielkarteKehrtZurueck(playerIdx, cardName, { ohneMeldung: fromZone === 'deck' });   // aus dem Deck gewirkt: `handZugang` unten meldet den Zugang
       if (_ziel !== 'hand') { _kehrtZurueck = false; if (_ziel === 'geloescht') _attaLoescht = _rueckGeloescht = true; }
     }
     if (_kehrtZurueck || (_rueckGeloescht && opts.bereitsInAblage)) {
@@ -33192,6 +33296,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Helden alle im selben Feld.
     const handelnderHeld = actionResult.heroIdx;
     if (handelnderHeld == null) return { played: false };
+    if (actionResult.cardName && !actionResult.abilityActivation && !actionResult.heroEffectActivation && !eligible.includes(actionResult.cardName)) continue;   // nur eine ANGEBOTENE Karte
     // ★ W34a: Antwort mit `heroOwner` = Brettseite eines UEBERNOMMENEN Helden (nur gueltig, wenn der Prompt ihn fuer genau diese Karte angeboten hat; Hand-Karten allein).
     const antwortSeite = isSeat(this, actionResult.heroOwner) && actionResult.heroOwner !== playerIdx ? actionResult.heroOwner : null;
     if (antwortSeite != null) {
@@ -36945,6 +37050,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * opponent before returning.
    */
   async actionAddCardFromDeckToHand(pi, cardName, opts = {}) {
+    // `ohneHandZugang` (Cooldin: „choose an Area from your … deck and play it"): die Hand ist nur Durchgang — keine Ersatzfenster (Cybug BEE, Krates, Vampire on Fire), kein `onCardAddedToHand`,
+    // keine Meldung an Control Monitors/Koperniko.
+    if (opts.ohneHandZugang) opts = { ...opts, _skipSurpriseCheck: true, ohneZugangsFenster: true };
     const ps = this.gs.players[pi];
     if (!ps) return false;
     if (this.gs._itemLockOffen?.pi === pi) await this.itemLockFordern(pi);   // Welle 12 (Q92): Item-Lock-Kosten VOR der Hand-Bewegung
@@ -37059,7 +37167,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // via an effect. Mass Multiplication already fires this directly
     // routing it through the canonical helper makes the hook reliable
     // for every script that uses this path.
-    await this.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
+    if (!opts.ohneHandZugang) await this.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
       playerIdx: pi, card: inst, cardName, addedCard: inst, addedCardName: cardName,   // v1307
     });
 
@@ -37073,7 +37181,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     //
     // Sie liegt bewusst auf der ENGINE, nicht auf `gs`: `searchSpec`
     // darf eine Funktion enthalten, und `gs` wird serialisiert.
-    this.noteDeckTutor(pi, cardName, opts.source || null, opts.searchSpec || null);
+    if (!opts.ohneHandZugang) this.noteDeckTutor(pi, cardName, opts.source || null, opts.searchSpec || null);
     if (!opts.ohneZugangsFenster) this.noteHandZugangAusStapel(pi, cardName, { pile: 'deck', source: opts.source || null });   // W72a: Control Monitors
 
     if (opts.shuffle) this.shuffleDeck(pi, 'main');
@@ -37103,6 +37211,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Nur für Suchen nach EXAKT EINER Karte (Mehrfach-Tutoren rufen es nicht).
    * `opts.searchSpec` wie bei `actionAddCardFromDeckToHand` (`{ label, filter(cd, name) }`).
    */
+  /**
+   * „that card" nach einer Suche: der Name der Karte, die der Suchende WIRKLICH auf die Hand bekam. `ok` = Rückgabe von `actionAddCardFromDeckToHand` (bzw. `'krates'`, wenn `interceptDeckSearch`
+   * gegriffen hat), `suche` = dessen Optionen-Objekt. Krates: die zugeteilte Karte; Cybug BEE, Vampire on Fire, Atta: null (nichts kam an) — die Folgen der Suche hängen hieran, nie am gewählten Namen.
+   */
+  sucheErhalten(ok, gewaehlt, suche = {}) {
+    return ok === true ? gewaehlt : ok === 'krates' ? (suche.erhalten || null) : null;
+  }
+
   async interceptDeckSearch(pi, cardName, opts = {}) {
     pi = this._resolvePi(pi);
     // `opts.pile: 'potionDeck'` (Alchemic Journal, Philosopher's Stone): das Potion Deck zählt als „their deck" (Krates; Spielgestalter 23.12.2026).
@@ -55681,6 +55797,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // discard — server play paths route via routeNegatedInitialCard.
           negatedToDeleted: !!initialLink._negatedToDeleted,
           negatedToHandOf: Number.isInteger(initialLink._negatedToHandOf) ? initialLink._negatedToHandOf : null,
+          negatedByCard: initialLink.negatedByCard || null,
           negatedStufeNull: !!initialLink._negatedStufeNull,                // 24.10. Reverse Trap
           negatedToDeck: !!initialLink._negatedToDeck,                    // v1017
           negatedLimitBleibt: !!initialLink._negatedLimitBleibt,          // Ghostly Warning
@@ -57187,6 +57304,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             ...(Number.isInteger(link.fromHandIdx) ? { fromHandIdx: link.fromHandIdx, chainLinkId: link.id } : {}),
           });
           this.log('negated_card_stolen', { card: link.cardName, from: oppPs?.username, to: diebPs.username });
+          this.meldeZugangPerEffekt(dieb, link.cardName, { quelle: link.negatedByCard || null });
           this.sync();
           _fl = true; await this._delay(TK.Fl);
         // Nur diese: eine HANDkarte mit derselben Flagge (Courtly Kirin, Front Soldier — sie legt sich in ihrer Wirkung selbst ab bzw. aufs Brett) hat negiert keine Wirkung und braucht den Stapel hier.
@@ -57785,6 +57903,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         toHandIdx: zielIdx, finalHandSize: diebPs.hand.length,
       });
       this.log('negated_card_stolen', { card: cardName, from: ps.username, to: diebPs.username });
+      this.meldeZugangPerEffekt(dieb, cardName, { quelle: chainResult.negatedByCard || null });
       this.sync();
       await this._delay(650);
       return;
@@ -57872,7 +57991,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   queuePostChainAction(fn, opts = {}) {
     if (typeof fn !== 'function') return;
-    if (opts.ersatzaktion) this._ersatzaktionWartet = true;   // „may immediately perform a different Action": s. `_runPostChainActions`
+    if (opts.ersatzaktion || (opts.gleichDanach && this._runningPostChain)) this._ersatzaktionWartet = true;   // „may immediately perform a different Action": s. `_runPostChainActions`; `gleichDanach`: aus einer Nach-Ketten-Aktion heraus eingereiht und noch in diesem Durchgang fällig
     // In einem CPU-Rollout (`_inMctsSim`) eingereiht = gehoert zur Simulation. Der Rollout spielt auch den Zug des
     // MENSCHEN nach (z. B. Gate to the Armory: Closure `advanceToPhase(pi, 5)`); im echten Spiel darf sie nie laufen
     // (`_runPostChainActions` verwirft markierte Eintraege). `restore()` kappt zusaetzlich die Warteschlange.
@@ -62108,11 +62227,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Duignos zweite Aktion sperrt dessen Zusatz-Casts schon waehrend des Effekts.)
     const _zusatzVorher = this.gs._heroEffectZusatzInst;
     this.gs._heroEffectZusatzInst = opts.zusatzInst || null;
-    let resolved;
+    let resolved, _rahmen = null;
     const negStand = this.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     try {
+      ctx._aktionGebucht = isActionCost && hauptSlotVerbraucht && !istZusatzaktion;   // „spend your Action“: der Hauptplatz ist beim Aufruf schon verbraucht (Friedhelm rechnet ihn für seine Kandidaten zurück)
+      if (isActionCost && !chosen.script.aktionIstDieKarte) _rahmen = this.aktionBeginnt(pi, chosen.name);   // `aktionIstDieKarte` (Friedhelm): die Aktion IST die gewirkte Karte
       resolved = await this._alsAkteur(ctx, () => chosen.script.onHeroEffect(ctx));
     } finally {
+      this.aktionEndet(_rahmen);
       if (_zusatzVorher === undefined) delete this.gs._heroEffectZusatzInst; else this.gs._heroEffectZusatzInst = _zusatzVorher;
     }
     if (this.nimmOpferFizzle()) resolved = true;   // v1313: gerettetes Opfer → fizzelt, aber verbraucht
@@ -70591,6 +70713,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot,
       turnPlayed: e.inst.turnPlayed,
       originalOwner: e.inst.originalOwner,
+      inst: e.inst, seite: this.physicalSide(e.inst),
     };
     this._untrackCard(e.inst.id);
     await this._redeemDeathClaim(_claim, _claimHerkunft);

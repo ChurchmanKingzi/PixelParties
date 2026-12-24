@@ -52,6 +52,10 @@ async function aufDemBrett(ctx, name) {
   const gs = engine.gs;
   const pi = ctx.cardOwner;
   const inst = ctx.card;
+  // Dieselbe Karte meldet sich auf manchen Wegen mehrfach (Karte vom Gegnerdeck: Zugang, „taken from opponent", `onDraw`): je Effekt und Kopie nur eine Frage.
+  const frage = `${gs.turn}:${ctx.effektNr ?? 'x'}:${name}:${(gs.players[pi]?.hand || []).filter(n => n === name).length}`;
+  if (inst._albrechtFrage === frage) return;
+  inst._albrechtFrage = frage;
   const cd = engine._getCardDB()[name];
   const ps = gs.players[pi];
   // Stufen-Regel (16.12.2026): „its level" = AKTUELLE Stufe des Double Spells (Castle of the Light Brigade, Handrabatte) — die gerade gezogene/hinzugefügte Kopie liegt hinten in der Hand.
@@ -101,6 +105,17 @@ module.exports = {
       if (ctx.playerIdx !== ctx.cardOwner || ctx.card.zone !== 'support') return;
       if (!istDoppelSpell(ctx._engine._getCardDB()[ctx.addedCardName])) return;
       return aufDemBrett(ctx, ctx.addedCardName);
+    },
+    // Aufgedeckte Karten (Birthday Present, Magic Lamp …), Karten aus dem Deck des Gegners und gestohlene Handkarten: auch „add … to your hand"
+    onHandZugangPerEffekt: async (ctx) => {
+      if (ctx.playerIdx !== ctx.cardOwner || ctx.card.zone !== 'support') return;
+      if (!istDoppelSpell(ctx._engine._getCardDB()[ctx.addedCardName])) return;
+      return aufDemBrett(ctx, ctx.addedCardName);
+    },
+    onCardTakenFromOpponent: async (ctx) => {
+      if (ctx.takerPi !== ctx.cardOwner || ctx.card.zone !== 'support' || (ctx.toZone != null && ctx.toZone !== 'hand')) return;
+      if (!istDoppelSpell(ctx._engine._getCardDB()[ctx.takenCardName])) return;
+      return aufDemBrett(ctx, ctx.takenCardName);
     },
   },
 

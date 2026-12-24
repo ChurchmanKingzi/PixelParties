@@ -157,7 +157,7 @@ module.exports = {
         cards: areas,
         cancellable: true,
       });
-      const name = wahl?.cardName;
+      let name = wahl?.cardName;
       // Abbruch ist erlaubt („you MAY"), der Guss bleibt gueltig: das
       // Abraeumen ist schon passiert.
       if (!name) {
@@ -168,10 +168,11 @@ module.exports = {
 
       // ① Auf die Hand — kanonischer Deck-Weg.
       // „openly add it to your hand" — die Karte wird beim Holen gezeigt.
-      const ok = await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: true });
+      const suche = { source: CARD_NAME, reveal: true };
+      name = engine.sucheErhalten(await engine.actionAddCardFromDeckToHand(pi, name, suche), name, suche);   // „that Area" = die, die wirklich auf die Hand kam (Krates; BEE/Vampire on Fire: keine)
       // (`actionAddCardFromDeckToHand` zeigt die Karte von sich aus —
       // „openly" ist damit erfuellt, ein zweiter Auftritt waere doppelt.)
-      if (!ok) { engine.sync(); return; }
+      if (!name) { engine.sync(); return; }
 
       // ② „If one of your Heroes can use that Area, you MAY immediately
       // use it."

@@ -79,11 +79,13 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // it out and drop it onto the end of the hand, then shuffle the deck
   // (search-from-deck convention). Pull AFTER we've committed, so a
   // cancelled prompt earlier doesn't leak. Routed through the canonical
-  // helper so ON_CARD_ADDED_TO_HAND fires (Cosmic Depths Analyzer /
-  // Gatherer key off this hook for any opp search effect, including
-  // Cooldin's Area-tutor flow). `reveal: false` skips the helper's
+  // helper (Stapel-Sperren, Mischen, Log). `reveal: false` skips the
   // reveal modal — the Area is about to land on the board anyway, so
   // the modal would just delay the play with no extra disclosure.
+  // „choose … from your hand or deck and PLAY it": nichts kommt auf die
+  // Hand — `ohneHandZugang` lässt alle Zuhörer von „from their deck to
+  // their hand" aus (Cybug BEE, Krates, Future Tech Gear, Skeleton
+  // Demon, Analyzer/Gatherer, Vampire on Fire, Control Monitors).
   //
   // `_bypassHandLock`: Cooldin tutors the Area deck→hand→board as ONE
   // motion — the hand is only a 1-tick staging step (spliced + played on
@@ -101,7 +103,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
       reveal: false,
       shuffle: true,
       _bypassHandLock: true,
-      ohneZugangsFenster: true,   // W72a: Zwischenschritt Deck → Hand → Brett in einem Zug, kein „add to hand" (Control Monitors)
+      ohneHandZugang: true,   // Zwischenschritt Deck → Hand → Brett in einem Zug, kein „add to hand"
     });
     if (!ok) return false;
   }
@@ -125,6 +127,13 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // Step B: Reaction chain. Gives the opponent a window to negate (The
   // Master's Plan, Anti Magic Shield, etc.). If negated, the Area is
   // discarded — Cooldin's hero effect still counts as "used".
+  // „Pay any amount of Gold when you play this card" (Pyramid of Schemers): Aktivierungskosten vor der Kette, wie beim normalen Ausspielen (Pflichtwahl — die Wahl der Area war der Commit).
+  const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
+  const _zwangVorher = gs._forcedCommitPlayer;
+  gs._forcedCommitPlayer = pi;
+  try { await engine.zahleAktivierungskosten(inst); }
+  finally { if (_zwangVorher != null) gs._forcedCommitPlayer = _zwangVorher; else delete gs._forcedCommitPlayer; }
+
   const chainResult = await engine.executeCardWithChain({
     cardName, owner: pi, heroIdx, cardType: areaCardType, goldCost: 0,
     // v1323: aus dem DECK gespielt ist kein Spiel „from their hand" —
@@ -135,6 +144,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // derselbe Ausgang wie eine Negation; die Logzeile schreibt die Engine.
   if (chainResult.negated || chainResult.fizzled) {
     areaNehmen();
+    engine._untrackCard(inst.id);
     engine.legeInStapel(vorratQ ? ps : engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (chainResult.negated) {
       engine.log('cooldin_area_negated', { player: ps.username, card: cardName });
@@ -143,8 +153,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
     return true;
   }
 
-  // Step C: Splice from hand + track a fresh in-hand instance so onPlay
-  // sees it exactly the way the normal spell-play handler would.
+  // Step C: Splice from hand (die Instanz fuer `onPlay` steht seit der Kostenzahlung).
   //
   // Play-Marker für den Trainings-Recorder (Als Befund: "The First
   // Circle of Hell wird nur in 12.4% der Spiele gespielt"). Cooldin
@@ -159,7 +168,6 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
     asPlay: 'sole', fromHandIdx: handIndex,
   });
   areaNehmen();
-  const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
   { const _hk = (fromDeck || vorratQ) ? pi : engine._consumeHandCardOrigin(pi, cardName); if (_hk !== pi) inst.originalOwner = _hk; }   // W63c: gestohlene Handkarte — die Area gehoert ihrem Besitzer
   // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang — sonst taucht die
   // abgeflogene Karte nach dem Flug wieder in der Hand auf (Als

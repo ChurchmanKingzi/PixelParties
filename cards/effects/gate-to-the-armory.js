@@ -210,11 +210,21 @@ module.exports = {
         searchToHand: true, searchPile: eligible.some(e => e.source === 'deck') ? 'deck' : 'discard',
       });
       if (!picked || !picked.cardName) { gs._spellCancelled = true; return; }
-      const pickedName = picked.cardName;
       // Re-resolve the source entry since the picker echoes only the
       // card name back. Prefer deck if both piles contain a copy.
-      const pickedEntry = eligible.find(e => e.name === pickedName);
+      const pickedEntry = eligible.find(e => e.name === picked.cardName);
       if (!pickedEntry) { gs._spellCancelled = true; return; }
+
+      // Krates, the Smartass & Co. bauen die Suche um (nur der DECK-Zweig): die Karten sind dann schon verteilt. „the Artifact" ist das, das wirklich auf die Hand kam — es darf von dort
+      // direkt ausgerüstet werden; hat Cybug BEE es genommen, gibt es nichts mehr auszurüsten.
+      const suche = { source: CARD_NAME, searchSpec: { label: 'Artifact', filter: (cd) => hasCardType(cd, 'Artifact') } };
+      const kratesUmgebaut = pickedEntry.source === 'deck' && await engine.interceptDeckSearch(pi, picked.cardName, suche);
+      if (kratesUmgebaut) {
+        engine.shuffleDeck(pi);
+        engine.log('gate_to_armory_tutor', { player: ps.username, card: picked.cardName, source: 'deck', krates: true });
+        engine.sync();
+      }
+      const pickedName = kratesUmgebaut ? engine.sucheErhalten('krates', picked.cardName, suche) : picked.cardName;
 
       // ── Direct-equip clause — JETZT VOR dem Weg auf die Hand ──
       // (Als Vorgabe 26.9.) Die Frage haengt nur an Karte und Held, nicht
@@ -267,19 +277,8 @@ module.exports = {
         return true;
       })();
 
-      // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt;
-      // weder Direkt-Ausrüsten noch Hand-Zugang gibt es dann (nur für den DECK-Zweig).
-      const kratesUmgebaut = pickedEntry.source === 'deck' && await engine.interceptDeckSearch(pi, pickedName, {
-        source: CARD_NAME, searchSpec: { label: 'Artifact', filter: (cd) => hasCardType(cd, 'Artifact') },
-      });
-      if (kratesUmgebaut) {
-        engine.shuffleDeck(pi);
-        engine.log('gate_to_armory_tutor', { player: ps.username, card: pickedName, source: 'deck', krates: true });
-        engine.sync();
-      }
-
       let direkt = false;
-      if (canOfferEquip && !kratesUmgebaut) {
+      if (canOfferEquip) {
         direkt = !!(await ctx.promptConfirmEffect({
           title: CARD_NAME,
           message: `Equip ${pickedName} directly to ${userHero.name}?`,
@@ -291,7 +290,12 @@ module.exports = {
       // ★ W15a (Al, R3 und Regel W14a Q5): das Direkt-Ausrüsten ist ein Effekt auf den Nutzer — Resistance fängt ihn ab; die Karte geht dann auf die Hand (Tutor-Teil bleibt).
       if (direkt && await engine.heroNonDamageEffectBlocked(userSeite, heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) direkt = false;
 
-      if (!kratesUmgebaut) {
+      const ausHand = kratesUmgebaut && direkt && _zielPlatz(engine, userSeite, heroIdx, pickedName) >= 0 ? ps.hand.lastIndexOf(pickedName) : -1;   // die von Krates zugeteilte Karte liegt schon auf der Hand
+      if (!kratesUmgebaut || ausHand >= 0) {
+      if (ausHand >= 0) {
+        engine.takeFromPileSync(ps, 'hand', ausHand);
+        if (suche.erhaltenInst) engine._untrackCard(suche.erhaltenInst.id);
+      } else {
       // Remove the chosen copy from its source pile.
       // Z6 (S02-22): ueber die Stapel-Schicht (Stapel-/Stab-/Eye-/Such-Sperre) statt eigenem Splice.
       // (Ziel ist die HAND, keine Creature aufs Feld - der Name des Stapels steht in einer Variable, nicht als Literal.)
@@ -316,6 +320,7 @@ module.exports = {
       engine.log('gate_to_armory_tutor', {
         player: ps.username, card: pickedName, source: pickedEntry.source,
       });
+      } // !ausHand
 
       const freeSlot = direkt ? _zielPlatz(engine, userSeite, heroIdx, pickedName) : -1;
       let placed = null;
@@ -368,7 +373,7 @@ module.exports = {
         engine.sync();
         await engine._delay(450);
       }
-      } // !kratesUmgebaut
+      } // !kratesUmgebaut || ausHand
 
       // ── End-turn clause ──
       // Only when this play actually used the inherent grant (no main

@@ -175,7 +175,9 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/uses" = „plays", `engine.performKettenfenster`): der Nachguss öffnet dasselbe Kettenfenster wie ein normal gespielter Spell (Silence, Ghostly
     // Warning, … — die Karte kommt aus der Ablage, nicht aus der Hand: kein Master's Plan). Negiert: der Rumpf läuft nie; der Nachguss zählt als gespielt, keine Wisdom-Kosten (Ghostly Warning/Lunar
     // Eclipse: die Karte wird aus der Ablage gelöscht).
-    const _pk = await engine.performKettenfenster({ cardName, pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld, ausHand: false });
+    const _bezahlt = await engine.zahleAktivierungskosten(synthInst);   // Cold Coffin, Eraser Beam …: Kosten vor dem Kettenfenster
+    if (!_bezahlt) gs._spellCancelled = true;
+    const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName, pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld, ausHand: false });
     if (_pk.negated) {
       kettenNegiert = true;
       gs._spellNegatedByEffect = true;
@@ -188,7 +190,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     }
     // Befund 30.11.: der Nachguss liegt während seiner Auflösung als gespielte Karte Archibalds im Auflösungsstapel (wie `_castSpellImmediately`) — sonst sah Cheering Rabbit
     // („first Attack or Spell") ihn nie als Spell dieses Helden (+50 fehlten bzw. hingen am zufällig gleichnamigen äußeren Zauber, `engine.laufenderWurf`).
-    if (!kettenNegiert) {
+    if (!kettenNegiert && _bezahlt) {
       engine._pushResolvingPlay(cardName, { seite: feld, heroIdx: ctx.cardHeroIdx });
       try {
         await engine.runHooks('onPlay', {

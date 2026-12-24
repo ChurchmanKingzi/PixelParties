@@ -56,7 +56,7 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps || ctx.playerIdx !== pi) return;                    // „you would draw"
       if ((ctx.deckType || 'main') !== 'main') return;
-      if (ctx.amount !== 1) return;                                // „exactly 1"
+      if (ctx.amount !== 1 || ctx.effektGesamt > 1) return;        // „exactly 1" (der ganze Effekt: Haupt- und Potion Deck zusammen)
       if ((ps.mainDeck || []).length === 0) return;
       if (engine.gs.hoptUsed?.[`codumbus:${pi}`] === engine.gs.turn) return;
 

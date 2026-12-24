@@ -21,7 +21,7 @@ module.exports = companionSpell({
   ability: 'Alchemy',
   hooks: {
     afterDrawBatch: async (ctx) => {
-      if (ctx.deckType !== 'potion') return;
+      if (ctx.deckType !== 'potion' && !ctx.potionAnzahl) return;   // `potionAnzahl`: der Effekt zog aus beiden Decks (Leadership, Horn in a Bottle)
       if (ctx.playerIdx !== ctx.cardOwner) return;
       if (!frei(ctx, USE_KEY)) return;
 

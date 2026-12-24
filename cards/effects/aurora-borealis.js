@@ -174,8 +174,7 @@ module.exports = {
         if (!(await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME, shuffle: true, toHand: true }))) continue;
         if (!_ereignis.fensterGezeigt) engine._broadcastEvent('card_reveal', { cardName: name });
         engine._broadcastEvent('deck_search_add', { cardName: name, playerIdx: pi });
-        await engine.handZugang(ps, name, { von: 'deck', source: CARD_NAME });
-        geholt.push(name);
+        if (await engine.handZugang(ps, name, { von: 'deck', source: CARD_NAME })) geholt.push(name);   // null: Vampire on Fire hat die Karte gelöscht — sie ist keine der „chosen Spells" auf der Hand mehr
         engine.sync();
         await engine._delay(320);
       }

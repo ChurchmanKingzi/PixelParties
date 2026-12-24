@@ -73,8 +73,8 @@ module.exports = {
   // `hand` in dieser Liste kaeme der Hook gar nicht an (18.8.).
   activeIn: ['hand'],
 
-  spellPlayCondition(gs, pi) {
-    return trialTurnIsClean(gs, pi);
+  spellPlayCondition(gs, pi, engine) {
+    return trialTurnIsClean(gs, pi, CARD_NAME, engine);
   },
 
   /**

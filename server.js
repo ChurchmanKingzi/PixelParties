@@ -11555,6 +11555,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   // Aktion „as an additional Action" darin eine echte Zusatzaktion (`engine.hauptaktionZuerst` liest den Merker).
   const _laufPs = creatureEffectIsMainAction ? gs.players[pi] : null;
   if (_laufPs) _laufPs._hauptaktionLaeuft = true;
+  const _rahmen = isActionCost ? room.engine.aktionBeginnt(pi, creatureName) : null;
   try {
     // Spy in the Enemy's Camp: Kontrolle für die Dauer des Effekts auf mich stellen (dieselben Felder wie `actionStealCreature`, ohne `onTakeControl` und ohne Immunitätsprüfung).
     if (_spyZugriff) _spyUndo = room.engine._leiheKontrolle(inst, pi);
@@ -11823,6 +11824,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     console.error('[Engine] doActivateCreatureEffect error:', err.message, '\n' + String(err.stack || '').split('\n').slice(1, 4).join('\n'));
   } finally {
     if (_laufPs) delete _laufPs._hauptaktionLaeuft;
+    room.engine.aktionEndet(_rahmen);
     // Die Auflösung ist zu Ende (nur oberste Ebene): Schutzfenster und Immunitäten gelten je Aktivierung — der zweite gleichnamige Kreatureffekt im Zug fragt neu (Cool Rescuer Monia, Accidental Dodge …).
     if (!((gs._spellResolutionDepth || 0) > 0)) { try { room.engine.endeEffektImmunitaeten(); } catch { /* reine Buchführung */ } }
     if (_spyUndo) { try { _spyUndo(); delete inst.heroOwner; } catch { /* Rückgabe darf nie werfen */ } room.engine.sync(); }
@@ -17410,10 +17412,21 @@ async function effektgrenzeNachAktion(room) {
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
   sendSpectatorGameState(room);
 }
+// ★ AKTIONSRAHMEN (`engine.aktionBeginnt`): diese Spielwege SIND eine Aktion — eine Karte, die mitten darin gewirkt wird, ist nicht mehr „the first Action" (The Final Trial, Trials).
+function mitAktionsRahmen(fn, name) {
+  const mitRahmen = async function (room, pi, ...rest) {
+    const engine = room?.engine;
+    const rahmen = engine ? engine.aktionBeginnt(pi, name(rest[0] || {})) : null;
+    try { return await fn(room, pi, ...rest); }
+    finally { if (rahmen) engine.aktionEndet(rahmen); }
+  };
+  Object.defineProperty(mitRahmen, 'name', { value: fn.name });
+  return mitRahmen;
+}
 /* eslint-disable no-func-assign */
 doPlayAbility = mitAktionsMarke(doPlayAbility);
 doPlaySurprise = mitAktionsMarke(doPlaySurprise);
-doActivateAbility = mitAktionsMarke(doActivateAbility);
+doActivateAbility = mitAktionsMarke(mitAktionsRahmen(doActivateAbility, () => 'Ability'));
 doActivateFreeAbility = mitAktionsMarke(doActivateFreeAbility);
 doActivateHeroEffect = mitAktionsMarke(doActivateHeroEffect);
 doActivateAreaEffect = mitAktionsMarke(doActivateAreaEffect);
@@ -17422,8 +17435,8 @@ doTriggerTreacherousCrystal = mitAktionsMarke(doTriggerTreacherousCrystal);
 doActivateDiscardEffect = mitAktionsMarke(doActivateDiscardEffect);
 doActivateEquipEffect = mitAktionsMarke(doActivateEquipEffect);
 doActivatePermanent = mitAktionsMarke(doActivatePermanent);
-doPlayCreature = mitAktionsMarke(doPlayCreature);
-doPlaySpell = mitAktionsMarke(doPlaySpell);
+doPlayCreature = mitAktionsMarke(mitAktionsRahmen(doPlayCreature, o => o.cardName));
+doPlaySpell = mitAktionsMarke(mitAktionsRahmen(doPlaySpell, o => o.cardName));
 doPlayArtifact = mitAktionsMarke(doPlayArtifact);
 doUsePotion = mitAktionsMarke(doUsePotion);
 doUseArtifactEffect = mitAktionsMarke(doUseArtifactEffect);

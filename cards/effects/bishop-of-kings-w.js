@@ -57,8 +57,10 @@ module.exports = {
         });
         if (res?.cardName) name = res.cardName;
       }
-      const ok = await engine.actionAddCardFromDeckToHand(pi, name, { reveal: true, source: CARD_NAME, sourceOwner: pi });
-      if (!ok) return;
+      const suche = { reveal: true, source: CARD_NAME, sourceOwner: pi };
+      const erhalten = engine.sucheErhalten(await engine.actionAddCardFromDeckToHand(pi, name, suche), name, suche);   // „that Creature" = die, die wirklich auf die Hand kam (Krates; BEE/Vampire on Fire: keine)
+      if (!erhalten) return;
+      name = erhalten;
       engine.log('bishop_of_kings_search', { player: ps.username, card: name });
 
       if (!boardOfKingsOnBoard(engine)) return;

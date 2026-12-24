@@ -298,7 +298,8 @@ function allChangeCounterTargets(engine) {
     const c = inst.counters?.changeCounter || 0;
     if (c > 0) {
       out.push({
-        kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx,
+        // `owner` = BRETTSEITE: am übernommenen Hero zeigt `inst.owner` während der Aktivierung auf den Kontrolleur — die Ziel-Id passte dann nicht zur Antwort der Zielwahl
+        kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
         slotIdx: inst.zoneSlot, ref: inst, count: c,
       });
     }
@@ -334,7 +335,7 @@ function allBoardTargets(engine) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     out.push({
-      kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx,
+      kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
       slotIdx: inst.zoneSlot, ref: inst,
     });
   }

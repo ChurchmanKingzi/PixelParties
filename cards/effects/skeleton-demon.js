@@ -9,7 +9,7 @@
 //  Hooks (mirrors Analyzer from the Cosmic Depths' trigger gating):
 //    • `afterDrawBatch` — einmal je Ziehvorgang eines Effekts (Haupt- und Potion Deck, samt Nomus Zusatzkarte) mit der TATSÄCHLICH
 //      gezogenen Menge; nie das Rundeneinkommen. Verhindertes oder ersetztes Ziehen (Intrude, Philosopher's Stone) zählt so von selbst nicht.
-//    • `onCardAddedToHand` / `onCardAddedFromDiscardToHand` — melden je Karte; die Karten EINES Effekts werden gesammelt.
+//    • `onCardAddedToHand` / `onCardAddedFromDiscardToHand` / `onCardsReturnedToHand` (vom Brett) — melden je Karte; die Karten EINES Effekts werden gesammelt.
 //  Ruling (Spielgestalter 22.12.2026): EIN Auslöser je Zieh-/Aufnahme-Vorgang mit 50 × X Schaden (Elixir of Mana mit 3 Spells: ein Treffer mit 150).
 //
 //  Als Ruling (Al 26.10.): „with one of their own effects" — NUR wenn die Quelle des Effekts dem Ziehenden/Aufnehmenden gehört (`ctx.ausloeserBesitzer`,
@@ -31,7 +31,8 @@ const PER_CARD = 50;
 /** Die Karte, deren Effekt den Gegner ziehen / aufnehmen liess. */
 function ausloeser(ctx) {
   if (ctx.ausloeserName) return ctx.ausloeserName;
-  return typeof ctx.source === 'string' ? ctx.source : null;
+  if (typeof ctx.source === 'string') return ctx.source;
+  return typeof ctx.by === 'string' ? ctx.by.replace(/ \([^)]*\)$/, '') : null;   // Rückgabe vom Brett: `by`, z. B. „Deepsea Bats (Bounce-Place)"
 }
 
 /**
@@ -62,7 +63,7 @@ function sammeln(ctx, art, seite = ctx.playerIdx) {
     delete offen[key];
     if (!n || inst.zone !== 'support' || !engine.cardInstances.includes(inst) || (inst.controller ?? inst.owner) !== pi || engine.isCreatureEffectSuppressed(inst)) return;
     await offerDamage(ctx, n);
-  });
+  }, { gleichDanach: true });   // auch, wenn die Meldung selbst erst nach der Kette kam (Rocket Fist, Key, Hunting, Homecoming)
 }
 
 async function offerDamage(ctx, multiplier) {
@@ -157,6 +158,13 @@ module.exports = {
       if (ctx.playerIdx === ctx.cardOwner) return;
       if (!eigenerEffektDesZiehenden(ctx)) return;
       sammeln(ctx, 'zugang');
+    },
+    // Vom Brett auf die Hand (Deepsea-Tausch, Shapeshift, Wendy, Shu'Chaku, Fun-Fun Circus Director …): auch „adds cards to their hand", wenn er sie selbst zurücknimmt.
+    onCardsReturnedToHand: async (ctx) => {
+      if (ctx.zugangGemeldet || ctx.ownerIdx === ctx.cardOwner) return;   // `zugangGemeldet`: kam schon über `onCardAddedToHand` (Capture Net)
+      const von = ctx.returnedBy ?? ctx.ausloeserBesitzer;
+      if (typeof von === 'number' && von !== ctx.ownerIdx) return;       // vom Demon-Besitzer zurückgeschickt: nicht „their own effects"
+      for (const inst of ctx.returnedInsts || []) if (!ctx._engine.isTokenCard(inst)) sammeln(ctx, 'rueckgabe', ctx.ownerIdx);
     },
     // Aus der HAND des Gegners genommen (Secret Entrance, Loot the Leftovers …); Karten aus seinem Deck melden sich schon oben.
     onCardTakenFromOpponent: async (ctx) => {

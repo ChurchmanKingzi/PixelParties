@@ -390,6 +390,9 @@ module.exports = {
       // den Wurf des Helden, Luck zaehlt einen sich selbst legenden Area-/Anhangs-Spell nur einmal.
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays"): Zis Spell öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, Ghostly Warning, … — nicht Master's Plan/Lunar Eclipse:
       // der Spell kommt aus dem Deck, „bereitgestellt" vom Helden). Wird er negiert, löst sein Rumpf nie auf; er zählt als benutzt und geht in die Ablage (Ghostly Warning: in den Löschstapel).
+      gs._forcedCommitPlayer = pi;   // auch die Kostenwahl ist Pflicht
+      try { await engine.zahleAktivierungskosten(subInst); }   // „… to use this Spell" (Cold Coffin, Eraser Beam): vor dem Kettenfenster, wie beim normalen Ausspielen
+      finally { if (_zwangVorher != null) gs._forcedCommitPlayer = _zwangVorher; else delete gs._forcedCommitPlayer; }
       const _pk = await engine.performKettenfenster({ cardName: oppChoice, pi, heroIdx, heroOwner: feld, ausHand: false });
       if (_pk.negated) gs._spellNegatedByEffect = true;
       _negiertGeloescht = !!_pk.negatedToDeleted;

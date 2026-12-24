@@ -236,7 +236,7 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   // motion and lands as React commits the new hand entry).
   if (istToken) { engine.tokenAbgang(inst); engine.sync(); return; }
   if (engine.ankhotaLoeschtSonderweg(inst, besitzer, { source: CARD_NAME, vorab: ankhotaVorab })) { engine.sync(); return; }   // Ankhota: gelöscht statt auf die Hand
-  if (geloescht) { engine.gs.players[besitzer]?.deletedPile?.push(cardName); engine.sync(); return; }
+  if (geloescht) { engine.legeInStapel(besitzer, 'deleted', cardName, { quelle: CARD_NAME }); engine.sync(); return; }
   engine.actionAddCardToHand(trapperIdx, cardName, CARD_NAME);
   // W5a (Al 14.10.2026, W3): die Karte bleibt Eigentum ihres permanenten Besitzers — spaeter in DESSEN Ablage/Deck/Gelöscht-Stapel.
   if (besitzer !== trapperIdx) engine._tagHandCardOrigin(trapperIdx, cardName, besitzer);

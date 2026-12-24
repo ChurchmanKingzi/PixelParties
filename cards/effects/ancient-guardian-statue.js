@@ -177,11 +177,12 @@ module.exports = {
         description: `Choose a level ${MAX_STUFE} or lower Spell from your deck. It is added to your hand and permanently revealed; its level is reduced by 1 at the end of each of your turns while this Creature stays on the board.`,
         cancellable: false,
       });
-      const name = picked?.cardName;
-      if (!name || !auswahl.some(e => e.name === name) || !(ps.mainDeck || []).includes(name)) return fizzle();
+      const gewaehlt = picked?.cardName;
+      if (!gewaehlt || !auswahl.some(e => e.name === gewaehlt) || !(ps.mainDeck || []).includes(gewaehlt)) return fizzle();
 
-      const ok = await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME, reveal: true });
-      if (ok !== true) return;   // gesperrt/umgeleitet (Krates): die Karte ist nicht auf unserer Hand — nichts zu knüpfen
+      const suche = { source: CARD_NAME, reveal: true };
+      const name = engine.sucheErhalten(await engine.actionAddCardFromDeckToHand(pi, gewaehlt, suche), gewaehlt, suche);   // Krates: „It" ist der Spell, der wirklich auf die Hand kam
+      if (!name) return;   // gesperrt, gelöscht oder abgefangen: keine Karte auf unserer Hand — nichts zu knüpfen
 
       // Die eben hinzugefügte Kopie: die letzte noch unverknüpfte gleichen Namens (sie wurde ans Ende der Hand gelegt).
       let idx = -1;

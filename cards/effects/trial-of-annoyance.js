@@ -53,8 +53,8 @@ module.exports = {
   // Nur der Rundenriegel — wie Loyalty bewusst OHNE Inhaltspruefung:
   // die Pruefung darf auch gegen eine kleine Gegnerhand abgelegt
   // werden.
-  spellPlayCondition(gs, pi) {
-    return trialTurnIsClean(gs, pi);
+  spellPlayCondition(gs, pi, engine) {
+    return trialTurnIsClean(gs, pi, CARD_NAME, engine);
   },
 
   hooks: {
