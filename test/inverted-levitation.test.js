@@ -68,7 +68,7 @@ test('„Cannot be negated"-Schaden (Ida, True Damage): angeboten, aber die Umke
 
 test('Engine-Vertrag und Client: healInstead in actionDealDamage, Animation verdrahtet', () => {
   const eng = lies('cards/effects/_engine.js');
-  assert.match(eng, /reactRes\.healInstead/); assert.match(eng, /return \{ negated, healInstead, amountOverride, multiplier, nachTreffer \}/);
+  assert.match(eng, /reactRes\.healInstead/); assert.match(eng, /return \{ karte: cardName, negated, healInstead, amountOverride, multiplier, nachTreffer \}/);
   const ui = lies('public/app-board.jsx'); assert.match(ui, /play_inverted_levitation/); assert.match(ui, /ppFx121Start/);
   const fx = lies('public/app-fx-121.jsx'); assert.match(fx, /root\.ppFx121Start/); assert.match(fx, /PP_FX121/);
   assert.ok(lies('scripts/build.js').includes("'app-fx-121'")); assert.ok(lies('public/index.html').includes('/dist/app-fx-121.js'));
