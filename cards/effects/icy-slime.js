@@ -32,6 +32,7 @@ function frostDauer(engine, casterIdx, targetOwnerIdx) {
   return { duration: targetOwnerIdx === casterIdx ? 2 : 1 };
 }
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { slimeLevelUpHook } = require('./_slime-shared');
 
 module.exports = {
@@ -64,7 +65,7 @@ module.exports = {
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return hero && !hero.statuses?.frozen && !hero.statuses?.immune;
+            return hero && !getrageneStatus(hero).frozen && !hero.statuses?.immune;
           }
           if (t.type === 'equip' && t.cardInstance) {
             return !t.cardInstance.counters?.frozen;
@@ -82,7 +83,7 @@ module.exports = {
           ...frostDauer(engine, ctx.cardOwner, target.owner),
           appliedBy: ctx.cardOwner, animationType: 'ice_encase' });
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c => c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           // Animation plays unconditionally so the player sees the
           // freeze land even when the status fizzles on an immune target.

@@ -68,9 +68,7 @@ async function wirkung(ctx) {
     const h = gs.players[healTarget.owner]?.heroes?.[healTarget.heroIdx];
     if (h && h.hp > 0) await engine.actionHealHero(healSource, h, 100);
   } else {
-    const inst = healTarget.cardInstance || engine.cardInstances.find(c =>
-      c.owner === healTarget.owner && c.zone === 'support' && c.heroIdx === healTarget.heroIdx && c.zoneSlot === healTarget.slotIdx
-    );
+    const inst = healTarget.cardInstance || engine.zielKreatur(healTarget);
     if (inst) await engine.actionHealCreature(healSource, inst, 100);
   }
 

@@ -1351,7 +1351,17 @@ function heldKoDurchSchaden(ctx, { auchTot = false } = {}) {
   return ctx.schaden;
 }
 
+/**
+ * Alle Status, die ein Held TRÄGT — auch Frost/Betäubung, die Grand Inquisitor Karian stillgelegt hat (Stash `_karianSuspendedParalysis`: sie IST Frozen/Stunned, nur
+ * unbehindert). Für Karten, die fragen, ob ein Hero Frozen/Stunned IST (Frost Breaker, Ice Sculpture Garden, Cure …). „Kann er handeln?" fragt weiter `hero.statuses`.
+ */
+function getrageneStatus(hero) {
+  const still = hero?._karianSuspendedParalysis;
+  return still ? { ...still, ...(hero.statuses || {}) } : (hero?.statuses || {});
+}
+
 module.exports = {
+  getrageneStatus,
   frostStumm,
   heldKoDurchSchaden,
   kreaturZonenZahl, kreaturPlaetze,

@@ -485,7 +485,7 @@ function normQuelle(quelle, opts = {}) {
   let name = '', owner;
   if (typeof quelle === 'string') name = quelle;
   else if (typeof quelle === 'number') owner = quelle;
-  else if (quelle && typeof quelle === 'object') { name = quelle.cardName || quelle.name || ''; owner = quelle.heroOwner ?? quelle.controller ?? quelle.owner; }
+  else if (quelle && typeof quelle === 'object') { name = quelle.cardName || quelle.name || ''; owner = quelle.controller ?? quelle.owner ?? quelle.heroOwner; }
   if (!name && opts.sourceName) name = opts.sourceName;
   if (typeof opts.sourceOwner === 'number') owner = opts.sourceOwner;
   const obj = { name, ...(typeof owner === 'number' ? { owner, controller: owner } : {}), heroIdx: Number.isInteger(opts.heroIdx) ? opts.heroIdx : (quelle && typeof quelle === 'object' && Number.isInteger(quelle.heroIdx) ? quelle.heroIdx : -1) };

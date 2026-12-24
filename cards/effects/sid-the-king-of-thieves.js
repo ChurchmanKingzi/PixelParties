@@ -220,6 +220,7 @@ module.exports = {
               && _sidGedruckt !== null && _sidGedruckt >= 1 && _sidStufe <= 3) {
             ps._handLevelOffsetsTransient[newHandIdx] = -cd.level;   // stufe-ok: Abzug bis auf 0 (klemmt bei 0), unabhängig von Senkungen
             ps._handLevelOffsetHeroFilter[newHandIdx] = sidHeroIdx;
+            (ps._handLevelOffsetHeroSide || (ps._handLevelOffsetHeroSide = {}))[newHandIdx] = ctx.cardHeroOwner ?? ctx.cardOwner;
           }
 
           // "Openly added" — both players see the card name in Sid's

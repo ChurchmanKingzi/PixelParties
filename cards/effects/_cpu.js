@@ -10091,9 +10091,7 @@ function isTargetImmune(engine, target, trueDamage = false) {
 
   if (target.type === 'creature' || target.type === 'equip') {
     const inst = target.cardInstance
-      || engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+      || engine.zielKreatur(target);
     if (!inst) return true;
     if (inst.faceDown) return true;
     if (inst.counters?.targeting_immune) return true;
@@ -10677,9 +10675,7 @@ function randomOf(arr) {
 
 function findSupportInstance(engine, t) {
   if (!t || t.owner == null || t.heroIdx == null || t.slotIdx == null) return null;
-  return engine.cardInstances.find(c =>
-    c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx
-  ) || null;
+  return engine.zielKreatur(t) || null;
 }
 
 function creatureCurrentHp(engine, inst, t) {
@@ -14575,9 +14571,7 @@ function mctsBuildVariationsFromRecord(record, { maxBranches = MCTS_MAX_BRANCHES
           for (const t of r.validTargets) {
             if (t.owner !== cpuIdx) continue;
             if (t.type !== 'equip' && t.type !== 'creature') continue;
-            const inst = engine.cardInstances.find(c =>
-              c.zone === 'support' && c.owner === t.owner
-              && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx);
+            const inst = engine.zielKreatur(t);
             if (!inst) continue;
             const v = _mctsEffectiveOnDeathValue(engine, inst, ownChainSources);
             if (v > 0) ownChainFuel.push({ target: t, value: v });

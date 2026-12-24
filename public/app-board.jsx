@@ -60085,8 +60085,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             || (zielWahlBrett && !!hero?.name && hero.hp > 0 && !zielListeIds.has(heroTargetId)));
           const isRedMarkedHeroTarget = isTargeting && (pt?.validTargets || []).some(t => t.markRed && t.id === heroTargetId);
           const isSelectedHeroTarget = selectedSet.has(heroTargetId);
-          const isFrozen = hero?.statuses?.frozen;
-          const isStunned = (hero?.statuses?.stunned || hero?.statuses?.webbed);
+          // Grand Inquisitor Karian: ihr Frost/Stun liegt still (sie handelt), sie IST es aber — Bild und Abzeichen zeigen ihn.
+          const isFrozen = hero?.statuses?.frozen || hero?._karianSuspendedParalysis?.frozen;
+          const isStunned = (hero?.statuses?.stunned || hero?._karianSuspendedParalysis?.stunned || hero?.statuses?.webbed);
           // 24.10. Stoneskin: trägt der Held die Karte, wird NUR sein animierter Sprite versteinert (Karte bleibt unverändert; Sprite läuft weiter) — keine Betäubung, nur Optik.
           const hatSteinhaut = (p.supportZones?.[i] || []).some(z => (z || []).includes('Stoneskin'));
           const regenAnzahl = (p.supportZones?.[i] || []).filter(z => (z || []).includes('Regeneration')).length;   // 24.10. Regeneration: nur Abzeichen (die Heilung rechnet der Server)
@@ -60512,7 +60513,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     die Darstellung; die Gift-Stapelzahl bleibt als Zahl. */}
                 {hero?.name && !figurDa && isFrozen && <FrozenOverlay />}
                 {hero?.name && !figurDa && isStunned && !isStunned._petrified && !isStunned._baihuPetrify
-                  && (hero.statuses?.stunned || !hero.statuses?.webbed)
+                  && (hero.statuses?.stunned || hero._karianSuspendedParalysis?.stunned || !hero.statuses?.webbed)
                   && <div className="status-stunned-overlay"><div className="stun-bolt s1" /><div className="stun-bolt s2" /><div className="stun-bolt s3" /></div>}
                 {/* ★ 26.9.: Crimson Web — statt der Betaeubungsblitze das rote Netz. */}
                 {hero?.name && !figurDa && (window.PpFx41Netz && !window.__ppFxAlt ? <window.PpFx41Netz aktiv={!!hero.statuses?.webbed} /> : <CrimsonWebOverlay aktiv={!!hero.statuses?.webbed} />)}
@@ -60531,7 +60532,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     die Bedingung davor war eine zweite Liste aller Status, die
                     jeder neue Status verfehlen konnte (v1142: „Aged"; nie in
                     ihr standen auch Bleeding und Charmed). */}
-                {hero?.name && <StatusBadges statuses={{ ...(hero.statuses || {}), _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark, _soulmate: hero._soulmate, _undeadLife: hero._undeadLife }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
+                {hero?.name && <StatusBadges statuses={{ ...(hero._karianSuspendedParalysis || {}), ...(hero.statuses || {}), _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark, _soulmate: hero._soulmate, _undeadLife: hero._undeadLife }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
                 {/* ★ v1342: Immune/Shielded sind STATUS — sie stehen jetzt auch beim
                     Helden in der linken Status-Spalte (wie bei Kreaturen), nicht
                     mehr als eigenes Schild oben rechts. */}

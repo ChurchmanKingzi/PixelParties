@@ -32,6 +32,7 @@
 //  Zweiter Durchgang (`mode: 'more'`): Frostfunken auf den Stäben — der gefrorene/betäubte Held hat „aufgeschlossen". Klänge in ZONE_ANIM_SFX.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const CARD_NAME = 'Cell Escape';
 const MENGE = 2;                 // „Draw 2" — und noch einmal 2
 const VORLAUF_MS = 480;          // die Gitter fallen, bevor die erste Karte fliegt
@@ -45,7 +46,7 @@ const { opponentOfGs } = require('./_opp');
 function gefrorenOderBetaeubt(engine, pi) {
   for (const { hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen || hero.statuses?.stunned) return true;
+    if (getrageneStatus(hero).frozen || getrageneStatus(hero).stunned) return true;
   }
   return false;
 }

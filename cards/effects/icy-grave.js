@@ -119,10 +119,7 @@ module.exports = {
           });
         }
       } else {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support'
-          && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx,
-        );
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst && inst.zone === 'support') {
           // `engine.applyCreatureStatus` runs `canApplyCreatureStatus`
           // (freeze_immune / Cardinal Beast / etc.) and fires

@@ -98,8 +98,7 @@ async function kettenblitz(engine, cfg) {
           negiert = !!(r?.surpriseNegated || r?.effectNegated);
         }
       } else {
-        const inst = tgt.cardInstance || engine.cardInstances.find(c =>
-          c.zone === 'support' && c.owner === tgt.owner && c.heroIdx === tgt.heroIdx && c.zoneSlot === tgt.slotIdx);
+        const inst = tgt.cardInstance || engine.zielKreatur(tgt);
         if (inst) {
           await engine.actionDealCreatureDamage(quelle, inst, dmg, typ, { sourceOwner: pi, canBeNegated: true });
         }

@@ -103,7 +103,7 @@ function ausfuehrende(engine, pi) {
  */
 function ohneZielschutz(engine, pi, liste) {
   const geschuetzt = new Set();
-  for (const id of engine._untargetableHeroIds(liste, pi)) geschuetzt.add(id);
+  for (const id of engine._untargetableHeroIds(liste, pi, CARD_NAME)) geschuetzt.add(id);
   const quelle = engine._getCardDB()[CARD_NAME];
   for (const t of liste) {
     if (geschuetzt.has(t.id)) continue;
@@ -302,8 +302,7 @@ module.exports = {
           const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
           if (tgtHero && tgtHero.hp > 0) await engine.actionDealDamage(attackSource, tgtHero, finalDmg, 'attack');
         } else {
-          const inst = target.cardInstance || engine.cardInstances.find(c =>
-            c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+          const inst = target.cardInstance || engine.zielKreatur(target);
           if (inst && inst.zone === 'support') {
             await engine.actionDealCreatureDamage(attackSource, inst, finalDmg, 'attack', { sourceOwner: pi, canBeNegated: true });
           }

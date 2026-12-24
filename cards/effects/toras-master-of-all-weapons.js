@@ -52,10 +52,10 @@ function countUniqueArtifacts(engine, pi, heroIdx, excludeId) {
     // duerfen Toras' Artefakt-Zaehlung deshalb nicht erhoehen
     // (Als Ruling 5.8.).
     if (engine.countsAsAbilityInZone(inst.name, inst)) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
     // „EQUIPPED" Artifact: eine Artifact Creature (Robird, Pollution Spewer, Powder Keg, Debt-O-Tron …) steht als Kreatur in der Zone, sie ist nicht ausgeruestet.
-    if (isArtifactCreature(cd)) continue;
+    // Angelegte Heroes (Initiation Ritual, Shapeshifter) zählen als Equipment Artifacts mit (`istEquipArtifact`).
+    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
+    if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && !isArtifactCreature(cd) && !inst.faceDown)) continue;
     names.add(baseCardName(inst.name));   // v876
   }
   return names.size;
@@ -122,6 +122,8 @@ function clearFlag(ctx) {
 
 module.exports = {
   activeIn: ['hero'],
+  // Die Boni gehören zur ZAHL der Artifacts, auch während Toras Stunned/Frozen/negiert ist (sie bleiben unter Negation bestehen) — nur das Nachrechnen läuft durch, keine aktive Wirkung.
+  bypassStatusFilterHooks: ['onCardEnterZone', 'onCardLeaveZone', 'onEquipGained', 'onEquipLost'],
 
   hooks: equipZustandHooks({
     // W51b: `equipZustandHooks` — Umhaengen (Slippery Fridge / Inheritance Ceremony) sendet Enter/Leave nur an die bewegte Karte; dieser Zustandslauscher bekommt es ueber
@@ -146,9 +148,6 @@ module.exports = {
 
       const enteringCard = ctx.enteringCard;
       if (!enteringCard) return;
-      const cd = ctx._engine.getEffectiveCardData(enteringCard)
-        || ctx._engine._getCardDB()[enteringCard.name];
-      if (!cd || !hasCardType(cd, 'Artifact')) return;
       // Neuberechnung ist unkritisch: die Zaehlfunktion oben laesst
       // als Ability zaehlende Karten bereits aus.
 
@@ -166,9 +165,6 @@ module.exports = {
         c.owner === (ctx.cardHeroOwner ?? ctx.cardOwner) && c.zone === 'support' &&
         c.heroIdx === ctx.fromHeroIdx && c.zoneSlot === ctx.fromZoneSlot,
       );
-      const cd = ctx._engine.getEffectiveCardData(leavingInst)
-        || ctx._engine._getCardDB()[leavingInst?.name];
-      if (!cd || !hasCardType(cd, 'Artifact')) return;
       // Neuberechnung ist unkritisch: die Zaehlfunktion oben laesst
       // als Ability zaehlende Karten bereits aus.
 
@@ -183,6 +179,16 @@ module.exports = {
     onHeroRevive: (ctx) => {
       if (!ctx.attachedHero || ctx.hero !== ctx.attachedHero) return;
       applyAtkBonus(ctx);
+    },
+
+    // ── Geliehene Gestalt (??? the Shapeshifter) endet: ATK-Bonus und Ein-Ziel-Schranke gehen mit ─
+    onIdentityLost: (ctx) => {
+      const hero = ctx.attachedHero, bonus = ctx.card?.counters?.torasAtkBonus || 0;
+      if (hero && bonus) {
+        ctx._engine.actionAtkAura(hero, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, -bonus, ctx.card);
+        ctx.card.counters.torasAtkBonus = 0;
+      }
+      clearFlag(ctx);
     },
 
     // ── Clean up flag and stored bonus when Toras is KO'd ───────────────────

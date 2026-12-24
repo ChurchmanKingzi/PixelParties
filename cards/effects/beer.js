@@ -6,6 +6,7 @@
 //  remove. Beer bubbles animation on cleanse.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 
 // Diagnose-Name fuer die Gold-Schranke. Fehlte ganz — `canAffordGold(pi,
@@ -22,10 +23,7 @@ function getTargetStatuses(target, engine) {
   }
   // Creature statuses (stored in counters)
   if (target.type === 'equip') {
-    const inst = engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = engine.zielKreatur(target);
     if (!inst) return [];
     // Instance-aware: includes any per-instance-cleansable negation
     // (Unwanted Audience) on top of the globally-cleansable set.
@@ -47,7 +45,7 @@ module.exports = {
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses && getCleansableStatuses().some(k => hero.statuses[k])) return true;
+      if (hero.statuses && getCleansableStatuses().some(k => getrageneStatus(hero)[k])) return true;
       // Check creatures in support zones — need engine access, but canActivate doesn't have it
       // For now, just check heroes. The full check happens in getValidTargets.
     }
@@ -164,7 +162,7 @@ module.exports = {
         const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (hero?.statuses) {
           // `attach:<instId>`: ruhendes Status-Anhaengsel (Stowaway, Decisive Defeat, Aged, Mind Control) — hat keinen Status am Helden, geht aber ueber `cleanseHeroStatuses` in die Ablage
-          const keys = statuses.filter(key => hero.statuses[key] || String(key).startsWith('attach:'));
+          const keys = statuses.filter(key => getrageneStatus(hero)[key] || String(key).startsWith('attach:'));
           // Ruling 2.12.2026: EIN Aufruf je Held — die Auswahl ist ein Effekt (Resistance fängt ihn einmal ab, nicht Status für Status).
           if (keys.length) await engine.cleanseHeroStatuses(hero, target.owner, target.heroIdx, keys, 'Beer', { sourceOwner: pi });   // Engine-direkt 1.12.2026: Quellen-Seite
         }
@@ -173,10 +171,7 @@ module.exports = {
         const sel = `[data-hero-zone][data-hero-owner="${ownerLabel}"][data-hero-idx="${target.heroIdx}"]`;
         engine._broadcastEvent('play_zone_animation', { type: 'beer_bubbles', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1 });
       } else if (target.type === 'equip') {
-        const inst = engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = engine.zielKreatur(target);
         if (inst) {
           await engine.cleanseCreatureStatusesGefragt(inst, statuses, 'Beer');
         }

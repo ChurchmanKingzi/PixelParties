@@ -32,6 +32,7 @@
 //     ${inst.id}` is exactly per-instance.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const {
   BEAR_RIDER_NAME,
   countFrozenTargets,
@@ -95,7 +96,7 @@ module.exports = {
       if (!ps) continue;
       for (const hero of (ps.heroes || [])) {
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses?.frozen) return true;
+        if (getrageneStatus(hero).frozen) return true;
       }
     }
     return false;
@@ -116,7 +117,7 @@ module.exports = {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (!hero.statuses?.frozen) continue;
+        if (!getrageneStatus(hero).frozen) continue;
         candidates.push({
           id: `hero-${pIdx}-${hi}`,
           type: 'hero',

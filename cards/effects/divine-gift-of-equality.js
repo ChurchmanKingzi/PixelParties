@@ -185,10 +185,7 @@ module.exports = {
         await engine._delay(500);
         await engine.actionSetHeroHp(tgtHero, { hp: leftover }, { torGeprueft: true, sourceOwner: pi, source: ctx.card });   // Tor oben gefragt (vor der Animation)
       } else {
-        const inst = secondT.cardInstance || engine.cardInstances.find(c =>
-          c.owner === secondT.owner && c.zone === 'support' &&
-          c.heroIdx === secondT.heroIdx && c.zoneSlot === secondT.slotIdx
-        );
+        const inst = secondT.cardInstance || engine.zielKreatur(secondT);
         if (!inst) { gs._spellCancelled = true; return; }
         const cd = cardDB[inst.name];
         const baseHp = inst.counters.maxHp ?? cd?.hp ?? 0;

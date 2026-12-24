@@ -64,7 +64,7 @@ const WAHL_TEXT = 'Choose the target that is hit instead.';
 
 function quelleIstGegner(sourceCard, ownerIdx) {
   if (!sourceCard) return false;
-  const so = sourceCard.heroOwner ?? sourceCard.controller ?? sourceCard.owner;
+  const so = sourceCard.controller ?? sourceCard.owner ?? sourceCard.heroOwner;
   return typeof so === 'number' && so >= 0 && so !== ownerIdx;
 }
 

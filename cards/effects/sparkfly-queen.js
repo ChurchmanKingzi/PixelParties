@@ -509,6 +509,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     if (cd && (cd.cardType === 'Attack' || cd.cardType === 'Spell' || cd.cardType === 'Creature') && engine.aktuelleStufe(cd, pi, { handIdx: newHandIdx, heroIdx: queenHostHeroIdx }) > 0) {   // nur bei aktueller Stufe > 0 gibt es etwas abzuziehen (Abzug klemmt bei 0)
       ps._handLevelOffsetsTransient[newHandIdx] = -3;
       ps._handLevelOffsetHeroFilter[newHandIdx] = queenHostHeroIdx;
+      (ps._handLevelOffsetHeroSide || (ps._handLevelOffsetHeroSide = {}))[newHandIdx] = engine.physicalSide(inst);
     }
 
     // Cross-player flight animation: card flies from the OPPONENT'S

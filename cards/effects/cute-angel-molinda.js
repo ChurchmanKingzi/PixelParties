@@ -88,6 +88,144 @@ function _molindaFreeZones(engine, ctx, name = null) {
 
 const { BOW_NAME, LOVE_SHOT, LOVE_SHOTS_NEEDED, hasEquipped, loveShotsCast, checkMolindaAscension } = require('./_molinda-shared');
 
+/** Schon in DIESER Auflösung gefragte Creatures (Schadensstapel zuerst, der Rest nach der Auflösung). */
+const GEFRAGT = new WeakMap();
+function gefragt(engine) {
+  let g = GEFRAGT.get(engine);
+  if (!g || g.turn !== engine.gs.turn) GEFRAGT.set(engine, g = { turn: engine.gs.turn, ids: new Set() });
+  return g.ids;
+}
+
+/** „you may take permanent control of it": je getroffener Creature eine Frage, solange Molinda eine freie Zone hat. */
+async function uebernehmen(ctx, hits) {
+  const engine = ctx._engine;
+  if (hits.length === 0) return;
+  // Boris, the Guardian of Blackport: Übernahmen sind verboten — sein Einspruch statt der Frage.
+  if (engine.isBorisBlocked(CARD_NAME, ctx.cardOwner)) {
+    await engine.borisGreiftEin(ctx.cardOwner, { art: 'control', quelle: CARD_NAME });
+    return;
+  }
+
+  // Molinda must still be alive to route stolen Creatures
+  // into her column.
+  const ps = engine.gs.players[ctx.cardOwner];
+  const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
+  const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
+  if (!hero?.name || hero.hp <= 0) return;
+  // Als Vorgabe 29.9.: eine geliehene Molinda holt die Kreatur in IHRE
+  // Zonen auf der Brettseite `feld`; Kontrolleur wird `ctx.cardOwner`
+  // (`actionTransferCreature` mit `controller`, seitenfremd). Nur, wenn
+  // die Uebernahme Beschwoeren in ihre Zonen erlaubt (Charme nicht).
+  const fremd = feld !== ctx.cardOwner;
+  if (fremd && !engine.kontrollRechte(feld, ctx.cardHeroIdx).beschwoeren) return;
+
+  for (const inst of hits) {
+    // Re-validate every iteration: a parallel damage source
+    // (status tick, chained reaction) could have killed the
+    // Creature, or an earlier steal in this loop could have
+    // moved it. Re-check immunity per Creature too — first-
+    // turn protection / control_immune / new immune flags can
+    // also be acquired mid-loop via reaction effects.
+    if (!inst || (inst.counters?.currentHp ?? 1) <= 0) continue;
+    const tgtCtrl = inst.controller ?? inst.owner;
+    if (tgtCtrl === ctx.cardOwner) continue;
+    // W5b-B3 (Al, Welle 5): „You can only control 1 …" gilt auch bei der Übernahme – nicht anbieten.
+    if (engine.nurEinerSchonKontrolliert?.(ctx.cardOwner, inst.name)) continue;
+    // Per-side non-damage shield (The Great Wall of Deri). Molinda's
+    // steal is a non-damage effect — opp's protected Creatures are
+    // unreachable even though the preceding damage hit them legally
+    // (damage targeting bypasses the shield, but the follow-up
+    // control flip does not).
+    if (engine._isSideNondamageShielded?.(tgtCtrl)) continue;
+    if (engine.isCreatureImmune?.(inst, 'control_immune')) continue;
+    if (engine.controlIsLocked(inst)) continue;   // Als Ruling (Al 26.10.): „Control of this Creature cannot change" (Creepy Villager) — keine Uebernahme-Frage
+    if (inst.counters?._cardinalImmune) continue;
+    if (engine.kreaturGegnerEffektImmun(inst, ctx.cardOwner)) continue;   // W17b: Golden Wings
+    if (inst.counters?._baihuPetrify || inst.counters?._petrified) continue;
+    if (inst.counters?._damageDestroyImmune) continue;
+    if (engine._guardianSchutzFuer(inst)) continue;   // W25b (N2-05): Spieler-Marke massgeblich
+    if (inst.counters?._stealImmortal) continue;
+
+    const freeZones = _molindaFreeZones(engine, ctx, inst.name);   // W63a: + Zone einer gleichnamigen Creature (Alice), geteilte zuerst
+    if (freeZones.length === 0) break; // No room — bail on remaining hits.
+
+    const confirmed = await ctx.promptConfirmEffect({
+      title: CARD_NAME,
+      message: `Take permanent control of "${inst.name}" and place it into one of ${hero.name}'s free Support Zones?`,
+    });
+    if (!confirmed) continue;
+
+    let chosen;
+    if (freeZones.length === 1) {
+      chosen = freeZones[0];
+    } else {
+      const picked = await engine.promptGeneric(ctx.cardOwner, {
+        type: 'zonePick',
+        zones: fremd ? freeZones.map(z => ({ ...z, owner: feld })) : freeZones,
+        title: CARD_NAME,
+        description: `Choose a Support Zone under ${hero.name} for "${inst.name}".`,
+        cancellable: false,
+      });
+      chosen = (picked && freeZones.find(z =>
+        z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx
+      )) || freeZones[0];
+    }
+
+    // ── Heart-burst flourish on charme ──
+    // Three simultaneous heart_burst pops (~18 hearts each =
+    // ~54 hearts total → "dozens of hearts") at the three
+    // visual loci of the steal: Molinda herself (the
+    // charmer), the Creature being whisked away (current
+    // location), and the destination slot. The bursts kick
+    // off BEFORE actionTransferCreature so they overlap with
+    // its 800-ms card-flight animation — the hearts trail
+    // the card as it crosses the board.
+    // Animation source = PHYSICAL side (where the slot currently
+    // renders, before the transfer flips it). Equivalent to
+    // `inst.owner` under the standard convention; defensive
+    // against temp-steal scenarios (Succubus) where the card
+    // stayed on its original side.
+    const srcOwner = engine.physicalSide(inst);
+    const srcHeroIdx = inst.heroIdx;
+    const srcSlotIdx = inst.zoneSlot;
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'heart_burst', owner: feld,
+      heroIdx: ctx.cardHeroIdx, zoneSlot: -1,
+    });
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'heart_burst', owner: srcOwner,
+      heroIdx: srcHeroIdx, zoneSlot: srcSlotIdx,
+    });
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'heart_burst', owner: feld,
+      heroIdx: chosen.heroIdx, zoneSlot: chosen.slotIdx,
+    });
+    await engine._delay(300);
+
+    const result = await engine.actionTransferCreature(
+      inst, feld, chosen.heroIdx, chosen.slotIdx,
+      fremd ? { controller: ctx.cardOwner } : {},
+    );
+    if (!result?.success) continue;
+
+    // Trailing burst on the destination slot — the Creature
+    // has just landed; finish the flourish where it now sits.
+    engine._broadcastEvent('play_zone_animation', {
+      type: 'heart_burst', owner: feld,
+      heroIdx: chosen.heroIdx, zoneSlot: chosen.slotIdx,
+    });
+    await engine._delay(400);
+
+    engine.log('cute_angel_molinda_steal', {
+      player: ps.username,
+      creature: inst.name,
+      toHero: hero.name,
+    });
+  }
+
+  engine.sync();
+}
+
 module.exports = {
   // ── Aufstieg (v664/v667) zu „Molinda, the Cutest Being in the Sky":
   // Heart-Shaped Bow UND mindestens 2 selbst gecastete Love Shots.
@@ -136,11 +274,17 @@ module.exports = {
     // Besitzer, heroIdx = ihr Platz), aufgeloest (negierte erreichen den
     // Hook nicht), Erst-Cast (kein Second-Cast-Echo). Die Bereitschaft
     // zieht der naechste sync() ueber refreshAscensionReadiness nach.
-    afterSpellResolved: (ctx) => {
-      if (ctx.spellName !== LOVE_SHOT || ctx.isSecondCast) return;
+    afterSpellResolved: async (ctx) => {
       // Styx 28.9.: „diese Molinda" = Brettseite + Index.
       if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner) || ctx.heroIdx !== ctx.cardHeroIdx) return;
       const engine = ctx._engine;
+      // „hits a Creature": auch ein Treffer OHNE Schaden (Icy Grave, Petrifier, Venom Infusion …) zählt (Q156) — der Schadensstapel unten sieht ihn nicht.
+      const schon = gefragt(engine);
+      const rest = [...new Set((ctx.damageTargets || []).filter(t => t?.type === 'equip' || t?.type === 'creature')
+        .map(t => t.cardInstance || engine.zielKreatur(t)))].filter(i => i?.zone === 'support' && !i.faceDown && !schon.has(i.id) && engine._istKreaturenInstanz(i));
+      schon.clear();
+      await uebernehmen(ctx, rest);
+      if (ctx.spellName !== LOVE_SHOT || ctx.isSecondCast) return;
       const hero = ctx.attachedHero ?? engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || hero.name !== 'Cute Angel Molinda') return;
       hero._loveShotsCast = (hero._loveShotsCast || 0) + 1;
@@ -221,6 +365,7 @@ module.exports = {
       for (const e of entries) {
         if (!_isAttackOrSpellType(e.type)) continue;
         if (!_isFromMolinda(e.source, ctx)) continue;
+        if (e.inst) gefragt(engine).add(e.inst.id);   // auch abgewehrte: sie werden nach der Auflösung nicht noch einmal gefragt
         if (e._immuneCreature) continue;
         // Full negation (Idej Projection-style "and all associated
         // effects") — even though Molinda's text counts hits on
@@ -235,126 +380,7 @@ module.exports = {
         seen.add(inst);
         hits.push(inst);
       }
-      if (hits.length === 0) return;
-
-      // Molinda must still be alive to route stolen Creatures
-      // into her column.
-      const ps = engine.gs.players[ctx.cardOwner];
-      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
-      const hero = ctx.attachedHero ?? engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
-      // Als Vorgabe 29.9.: eine geliehene Molinda holt die Kreatur in IHRE
-      // Zonen auf der Brettseite `feld`; Kontrolleur wird `ctx.cardOwner`
-      // (`actionTransferCreature` mit `controller`, seitenfremd). Nur, wenn
-      // die Uebernahme Beschwoeren in ihre Zonen erlaubt (Charme nicht).
-      const fremd = feld !== ctx.cardOwner;
-      if (fremd && !engine.kontrollRechte(feld, ctx.cardHeroIdx).beschwoeren) return;
-
-      for (const inst of hits) {
-        // Re-validate every iteration: a parallel damage source
-        // (status tick, chained reaction) could have killed the
-        // Creature, or an earlier steal in this loop could have
-        // moved it. Re-check immunity per Creature too — first-
-        // turn protection / control_immune / new immune flags can
-        // also be acquired mid-loop via reaction effects.
-        if (!inst || (inst.counters?.currentHp ?? 1) <= 0) continue;
-        const tgtCtrl = inst.controller ?? inst.owner;
-        if (tgtCtrl === ctx.cardOwner) continue;
-        // W5b-B3 (Al, Welle 5): „You can only control 1 …" gilt auch bei der Übernahme – nicht anbieten.
-        if (engine.nurEinerSchonKontrolliert?.(ctx.cardOwner, inst.name)) continue;
-        // Per-side non-damage shield (The Great Wall of Deri). Molinda's
-        // steal is a non-damage effect — opp's protected Creatures are
-        // unreachable even though the preceding damage hit them legally
-        // (damage targeting bypasses the shield, but the follow-up
-        // control flip does not).
-        if (engine._isSideNondamageShielded?.(tgtCtrl)) continue;
-        if (engine.isCreatureImmune?.(inst, 'control_immune')) continue;
-        if (engine.controlIsLocked(inst)) continue;   // Als Ruling (Al 26.10.): „Control of this Creature cannot change" (Creepy Villager) — keine Uebernahme-Frage
-        if (inst.counters?._cardinalImmune) continue;
-        if (engine.kreaturGegnerEffektImmun(inst, ctx.cardOwner)) continue;   // W17b: Golden Wings
-        if (inst.counters?._baihuPetrify || inst.counters?._petrified) continue;
-        if (inst.counters?._damageDestroyImmune) continue;
-        if (engine._guardianSchutzFuer(inst)) continue;   // W25b (N2-05): Spieler-Marke massgeblich
-        if (inst.counters?._stealImmortal) continue;
-
-        const freeZones = _molindaFreeZones(engine, ctx, inst.name);   // W63a: + Zone einer gleichnamigen Creature (Alice), geteilte zuerst
-        if (freeZones.length === 0) break; // No room — bail on remaining hits.
-
-        const confirmed = await ctx.promptConfirmEffect({
-          title: CARD_NAME,
-          message: `Take permanent control of "${inst.name}" and place it into one of ${hero.name}'s free Support Zones?`,
-        });
-        if (!confirmed) continue;
-
-        let chosen;
-        if (freeZones.length === 1) {
-          chosen = freeZones[0];
-        } else {
-          const picked = await engine.promptGeneric(ctx.cardOwner, {
-            type: 'zonePick',
-            zones: fremd ? freeZones.map(z => ({ ...z, owner: feld })) : freeZones,
-            title: CARD_NAME,
-            description: `Choose a Support Zone under ${hero.name} for "${inst.name}".`,
-            cancellable: false,
-          });
-          chosen = (picked && freeZones.find(z =>
-            z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx
-          )) || freeZones[0];
-        }
-
-        // ── Heart-burst flourish on charme ──
-        // Three simultaneous heart_burst pops (~18 hearts each =
-        // ~54 hearts total → "dozens of hearts") at the three
-        // visual loci of the steal: Molinda herself (the
-        // charmer), the Creature being whisked away (current
-        // location), and the destination slot. The bursts kick
-        // off BEFORE actionTransferCreature so they overlap with
-        // its 800-ms card-flight animation — the hearts trail
-        // the card as it crosses the board.
-        // Animation source = PHYSICAL side (where the slot currently
-        // renders, before the transfer flips it). Equivalent to
-        // `inst.owner` under the standard convention; defensive
-        // against temp-steal scenarios (Succubus) where the card
-        // stayed on its original side.
-        const srcOwner = engine.physicalSide(inst);
-        const srcHeroIdx = inst.heroIdx;
-        const srcSlotIdx = inst.zoneSlot;
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'heart_burst', owner: feld,
-          heroIdx: ctx.cardHeroIdx, zoneSlot: -1,
-        });
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'heart_burst', owner: srcOwner,
-          heroIdx: srcHeroIdx, zoneSlot: srcSlotIdx,
-        });
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'heart_burst', owner: feld,
-          heroIdx: chosen.heroIdx, zoneSlot: chosen.slotIdx,
-        });
-        await engine._delay(300);
-
-        const result = await engine.actionTransferCreature(
-          inst, feld, chosen.heroIdx, chosen.slotIdx,
-          fremd ? { controller: ctx.cardOwner } : {},
-        );
-        if (!result?.success) continue;
-
-        // Trailing burst on the destination slot — the Creature
-        // has just landed; finish the flourish where it now sits.
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'heart_burst', owner: feld,
-          heroIdx: chosen.heroIdx, zoneSlot: chosen.slotIdx,
-        });
-        await engine._delay(400);
-
-        engine.log('cute_angel_molinda_steal', {
-          player: ps.username,
-          creature: inst.name,
-          toHero: hero.name,
-        });
-      }
-
-      engine.sync();
+      await uebernehmen(ctx, hits);
     },
   },
 };

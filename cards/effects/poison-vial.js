@@ -89,10 +89,7 @@ module.exports = {
       await engine.addHeroStatus(target.owner, target.heroIdx, 'poisoned', { addStacks: 2, appliedBy: pi });
       applied = (hero?.statuses?.poisoned?.stacks || 0) > vorher;
     } else if (target.type === 'equip') {
-      const inst = engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      const inst = engine.zielKreatur(target);
       if (inst) {
         // canApplyCreatureStatus enforces every absolute-immunity gate
         // (Cardinal Beast / Golden Wings / face-down / Defending the Gate

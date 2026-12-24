@@ -19,6 +19,7 @@
 //  `freeze` animation.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { onSlipperyTurnStart, slipperyOnMoveGate } = require('./_slippery-shared');
 
 const CARD_NAME = 'Slippery Snowman';
@@ -28,7 +29,7 @@ const CARD_NAME = 'Slippery Snowman';
 function oppHasFrozenHero(engine, oi) {
   for (const { hero: h } of engine.heroesControlledBy(oi)) {
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.frozen) return true;
+    if (getrageneStatus(h).frozen) return true;
   }
   return false;
 }
@@ -74,7 +75,7 @@ module.exports = {
       if (oppHero.statuses?.immune || oppHero.statuses?.freeze_immune) return;
       // Re-freeze guard — the opp-has-frozen check above already
       // refuses if THIS Hero is Frozen, but defense-in-depth.
-      if (oppHero.statuses?.frozen) return;
+      if (getrageneStatus(oppHero).frozen) return;
 
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,

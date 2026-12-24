@@ -44,7 +44,9 @@
 //  (Beginn der END-Phase ihrer Seite bis nach der Zugende-Zaehlung), damit die Dauer wie gehabt herunterzaehlt. So sehen ALLE Pruefer
 //  (Reaktionen im Gegnerzug, Start-/Resource-/End-Phase, Fähigkeiten, Aktionen, Client) eine handlungsfaehige Karian. NEGIERUNG wird an den
 //  Direkt-Schreibern (Anhaengsel, Weakening Crystal) gar nicht erst angelegt (`engine.heroIgnoresHaltStatuses`, Marke `ignoresHaltStatuses`).
-//  Die Welle-7/8-Ruhe-Regeln gelten fuer sie damit nicht. Webbed (auch `paralysisLike`) bleibt bei der alten Phasen-Aussetzung.
+//  Die Welle-7/8-Ruhe-Regeln gelten fuer sie damit nicht.
+//  24.12.2026: Webbed ist weder Stunned noch Frozen → „any other negative status effect", also immun (`web_immune`), keine Bonus-Aktion.
+//  Sie IST trotz Stash Frozen/Stunned: Karten, die danach fragen (Frost Breaker, Ice Sculpture Garden, Cure …), und die Anzeige lesen `_hooks.getrageneStatus`.
 //
 //  Hooks fire while Karian is paralysed thanks to
 //  `bypassStatusFilter: true` (Beato's pattern,
@@ -100,7 +102,7 @@ function _applyImmunities(hero) {
   for (const name of getNegativeStatuses()) {
     const def = STATUS_EFFECTS[name];
     if (!def?.immuneKey) continue;
-    if (def.paralysisLike) continue;     // Bucket 2 — should still apply.
+    if (IMMER_AUSGESETZT.has(name)) continue;     // Bucket 2 — should still apply (Webbed nicht: weder Stunned noch Frozen).
     if (def.dealsTickDamage) continue;   // Bucket 1 — should still apply (heal-redirect).
     hero.statuses[def.immuneKey] = 1;   // engine-direkt-ok: eigener Heldeneffekt (Immunitäts-Stempel, Quelle = der Held selbst)
   }
@@ -246,8 +248,7 @@ module.exports = {
       // Nur der aktive Spieler — der Held handelt im Zug seines
       // KONTROLLEURS („your Action Phase", Styx 28.9.).
       if (engine.gs.activePlayer !== ctx.cardController) return;
-      const wasAfflicted = _suspendParalysis(hero) || dauerhaft || _hatImmerStash(hero);
-      if (!wasAfflicted) return;
+      if (!dauerhaft && !_hatImmerStash(hero)) return;
       // Die zweite Aktion bleibt der Action Phase vorbehalten.
       if (ctx.phaseIndex === PHASES.ACTION) {
         _grantBonusAction(engine, ctx.cardController, ctx.cardHeroIdx, ctx.cardHeroOwner ?? ctx.cardController);
@@ -321,16 +322,13 @@ module.exports = {
     // Late-applied paralysis (e.g. a Snow Cannon Surprise reacting to her first action, or a Fireball-Frost in the OPPONENT's turn).
     // ★ W12 (Al, Q114): Frost/Betaeubung werden SOFORT stillgelegt, in jeder Phase und jedem Zug - sie hindern Karian nie. Die Bonus-Aktion
     // ("while ... Stunned or Frozen ... during your Action Phase") wird weiterhin nur in der Action Phase ihres Kontrolleurs gewaehrt;
-    // Webbed (kein Text-Zustand) bleibt bei der alten Aussetzung nur in dieser Phase.
     onStatusApplied: async (ctx) => {
-      const def = STATUS_EFFECTS[ctx.statusName];
-      if (!def?.paralysisLike) return;
+      if (!IMMER_AUSGESETZT.has(ctx.statusName)) return;
       const engine = ctx._engine;
       const hero = _karianHero(ctx);
       if (!hero || hero !== ctx.target) return;
       const eigeneActionPhase = engine.gs.currentPhase === PHASES.ACTION && engine.gs.activePlayer === ctx.cardController;
-      if (!IMMER_AUSGESETZT.has(ctx.statusName) && !eigeneActionPhase) return;
-      const touched = _suspendParalysis(hero, !eigeneActionPhase);
+      const touched = _suspendParalysis(hero, true);
       if (!touched) return;
       if (eigeneActionPhase) {
         _grantBonusAction(engine, ctx.cardController, ctx.cardHeroIdx, ctx.cardHeroOwner ?? ctx.cardController);

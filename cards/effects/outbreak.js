@@ -38,6 +38,7 @@
 //    standard hero-locked prompt UX.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { getNegativeStatuses, getCleansableStatuses } = require('./_hooks');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 
@@ -47,7 +48,7 @@ const DAMAGE    = 100;
 function heroHasAnyNegativeStatus(hero) {
   if (!hero?.statuses) return false;
   for (const k of getNegativeStatuses()) {
-    if (hero.statuses[k]) return true;
+    if (getrageneStatus(hero)[k]) return true;
   }
   return false;
 }

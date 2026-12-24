@@ -134,6 +134,11 @@ module.exports = {
 
   // Boris-Sperre (Klausel 2): übernimmt die Kontrolle über ein gegnerisches Ziel.
   takesControlOfTargets: true,
+  /** Nieht, the Blitz Blade („against the same target"): kann der Nutzer genau dieses Ziel gefangen nehmen? */
+  gegenZielMoeglich(engine, { pi, heroIdx, feld, ziel }) {
+    const inst = ziel.type === 'hero' ? null : (ziel.cardInstance || engine.kreaturAnBrett(ziel.owner, ziel.heroIdx, ziel.slotIdx));
+    return !!inst && istZiel(engine, pi, inst, maxLevelFuer(engine, feld, heroIdx), true, { hs: feld, heroIdx });
+  },
 
   cpuMeta: { scalesWithSchool: SCHOOL },
 

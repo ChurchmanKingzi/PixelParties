@@ -204,6 +204,7 @@ module.exports = {
           const bleibt = [];
           for (const inst of liste) {
             // Snake: die Ability bleibt liegen, der Kontrolleur der Schlange zieht 1 Karte; nicht „removed" → zählt nicht für die Pollution Tokens.
+            if (engine.abilityZoneGeschuetzt(inst)) continue;   // Love Shot: „Cards in that Hero's Ability Zones are unaffected by all effects while it is controlled by you"
             if (await engine.abilityEntfernungVerhindert(inst, 'deleted', { source: { name: 'Rain of Death', owner: pi } })) continue;
             bleibt.push(inst);
           }

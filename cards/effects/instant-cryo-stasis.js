@@ -69,8 +69,7 @@ module.exports = {
       });
       await engine._delay(900);
 
-      const inst = target.cardInstance || engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+      const inst = target.cardInstance || engine.zielKreatur(target);
       if (inst && inst.zone === 'support') {
         const ok = await engine.applyCreatureStatus(inst, 'frozen', {
           duration: 9999, sourceOwner: pi, source: CARD_NAME,   // Bild kommt von cold_coffin_encase (oben)

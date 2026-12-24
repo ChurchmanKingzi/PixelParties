@@ -37,6 +37,7 @@
 //  lecken am Eis, Risse laufen, das Eis birst in Splitter, Dampf und Tropfen. Klänge in ZONE_ANIM_SFX.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { alleGefrorenen } = require('./_frost-shared');
 
 const CARD_NAME = 'Frost Breaker';
@@ -59,7 +60,7 @@ function zielObjekt(engine, t) {
 
 function istGefroren(t, obj) {
   if (!obj) return false;
-  if (t.type === 'hero') return obj.hp > 0 && !!obj.statuses?.frozen;
+  if (t.type === 'hero') return obj.hp > 0 && !!getrageneStatus(obj).frozen;
   return obj.zone === 'support' && !!obj.counters?.frozen;
 }
 

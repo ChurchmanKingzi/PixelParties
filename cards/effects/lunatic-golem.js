@@ -165,9 +165,7 @@ module.exports = {
         await ctx.dealDamage(hero, dmg, 'creature');
       }
     } else {
-      const cInst = target.cardInstance || engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support'
-        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+      const cInst = target.cardInstance || engine.zielKreatur(target);
       if (!cInst) return false;
       if (lethal) {
         await engine.actionDestroyCard(source, cInst);

@@ -236,9 +236,7 @@ module.exports = {
       await engine.beginAoeStrike(kette.length, {
         creatures: kette
           .filter(z => z.type !== 'hero')
-          .map(z => z.cardInstance || engine.cardInstances.find(c =>
-            c.owner === z.owner && c.zone === 'support'
-            && c.heroIdx === z.heroIdx && c.zoneSlot === z.slotIdx))
+          .map(z => z.cardInstance || engine.zielKreatur(z))
           .filter(Boolean),
         // W78 (Pythia): Helden der Kette, die der Kopf (Betrag `atk`) faellt, sind todgeweiht; die Folgeglieder (halbierter Betrag) zaehlen erst, wenn sie dran sind
         heroes: kette.slice(0, 1).filter(z => z.type === 'hero'),
@@ -287,9 +285,7 @@ module.exports = {
               await engine.actionDealDamage(attackSource, h, schaden, 'attack', trefferOpts);
             }
           } else {
-            const inst = ziel.cardInstance || engine.cardInstances.find(c =>
-              c.owner === ziel.owner && c.zone === 'support'
-              && c.heroIdx === ziel.heroIdx && c.zoneSlot === ziel.slotIdx);
+            const inst = ziel.cardInstance || engine.zielKreatur(ziel);
             if (inst && inst.zone === 'support') {
               await engine.actionDealCreatureDamage(
                 attackSource, inst, schaden, 'attack',

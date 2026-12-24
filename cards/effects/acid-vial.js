@@ -146,10 +146,7 @@ module.exports = {
     } else if (target.type === 'equip') {
       // Creature damage — dealTrueDamage wraps the batch internally, so
       // Monia can still react and the _damagedOnTurn tracker is set.
-      const inst = engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      const inst = engine.zielKreatur(target);
       if (!inst) return;
 
       await spuck(target.slotIdx);

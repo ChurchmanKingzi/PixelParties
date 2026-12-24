@@ -18,6 +18,7 @@
 //  affected target.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { hasCardType } = require('./_hooks');
 
 module.exports = {
@@ -49,7 +50,7 @@ module.exports = {
           const hero = ps.heroes[hi];
           if (!hero?.name || hero.hp <= 0) continue;
           const entry = { kind: 'hero', owner: p, heroIdx: hi, ref: hero };
-          if (hero.statuses?.stunned)  toPoison.push(entry);
+          if (getrageneStatus(hero).stunned)  toPoison.push(entry);
           if (hero.statuses?.poisoned) toStun.push(entry);
         }
       }

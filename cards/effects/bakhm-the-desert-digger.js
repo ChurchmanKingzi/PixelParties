@@ -91,10 +91,7 @@ module.exports = {
           await ctx.dealDamage(targetHero, 100, 'hero');
         }
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           await engine.actionDealCreatureDamage(
             { name: 'Bakhm, the Desert Digger', owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Wirkers

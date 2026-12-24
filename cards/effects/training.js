@@ -70,7 +70,7 @@ function getEligibleHandAbilities(engine, playerIdx, heroIdx, feld = playerIdx, 
  */
 function getEligibleDeckAbilities(engine, playerIdx, heroIdx, feld = playerIdx) {
   const ps = engine.gs.players[playerIdx];
-  if (!ps) return [];
+  if (!ps || !engine.pileOutAllowed(playerIdx, 'deck')) return [];   // Knight of Kings [B]: nichts verlässt das Deck — keine Abwurfkosten ohne Suche
   const cardDB = engine._getCardDB();
   const countMap = {};
   for (const cardName of (ps.mainDeck || [])) {

@@ -103,10 +103,7 @@ module.exports = {
           return true;
         }
         if (t.type === 'creature' || t.type === 'equip') {
-          const inst = engine.cardInstances.find(c =>
-            c.zone === 'support' && c.owner === t.owner
-            && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx,
-          );
+          const inst = engine.zielKreatur(t);
           if (!inst) return false;
           if (inst.counters?.negated) return false;
           if (inst.counters?.cc_immune) return false;
@@ -142,10 +139,7 @@ module.exports = {
         target: target.cardName,
       });
     } else {
-      const inst = engine.cardInstances.find(c =>
-        c.zone === 'support' && c.owner === target.owner
-        && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx,
-      );
+      const inst = engine.zielKreatur(target);
       if (inst) {
         // W16c (A05-20): Schutzkarten (Winged Skeleton: "chosen by an opponent's card") lesen `beforeCreatureAffected` (wie Grunge Harpyformer).
         const hookCtx = {

@@ -131,10 +131,7 @@ module.exports = {
         await engine.actionDealDamage(attackSource, targetHero, damage, 'attack');
       }
     } else if (target.type === 'equip') {
-      const inst = target.cardInstance || engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      const inst = target.cardInstance || engine.zielKreatur(target);
       if (inst) {
         await engine.actionDealCreatureDamage(
           attackSource, inst, damage, 'attack',

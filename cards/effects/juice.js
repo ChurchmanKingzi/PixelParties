@@ -7,6 +7,7 @@
 //  Can also be activated proactively on own turn.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 
 function getTargetStatuses(target, engine) {
@@ -16,10 +17,7 @@ function getTargetStatuses(target, engine) {
     return engine.cleansableHeroEntries(target.owner, target.heroIdx);
   }
   if (target.type === 'equip') {
-    const inst = engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = engine.zielKreatur(target);
     if (!inst) return [];
     // Instance-aware: includes any per-instance-cleansable negation
     // (Unwanted Audience) on top of the globally-cleansable set.
@@ -62,7 +60,7 @@ module.exports = {
     const negKeys = getCleansableStatuses();
     for (const h of (ps?.heroes || [])) {
       if (!h?.name || h.hp <= 0) continue;
-      if (h.statuses && negKeys.some(k => h.statuses[k])) return true;
+      if (h.statuses && negKeys.some(k => getrageneStatus(h)[k])) return true;
     }
     for (const inst of engine.cardInstances) {
       if (inst.zone !== 'support') continue;
@@ -88,7 +86,7 @@ module.exports = {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses && getCleansableStatuses().some(k => hero.statuses[k])) return true;
+        if (hero.statuses && getCleansableStatuses().some(k => getrageneStatus(hero)[k])) return true;
       }
     }
     return false;
@@ -204,10 +202,7 @@ module.exports = {
       }
       engine._broadcastEvent('play_zone_animation', { type: 'juice_bubbles', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1 });
     } else if (target.type === 'equip') {
-      const inst = engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      const inst = engine.zielKreatur(target);
       if (inst) {
         await engine.cleanseCreatureStatusesGefragt(inst, selectedStatuses, 'Juice');
       }

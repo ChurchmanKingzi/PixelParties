@@ -119,10 +119,7 @@ module.exports = {
 
     // Instanz frisch aufloesen — zwischen Zielwahl und Aufloesung kann
     // eine Reaktion das Brett gedreht haben.
-    const inst = engine.cardInstances.find(c =>
-      c.zone === 'support' && c.owner === target.owner
-      && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    ) || target.cardInstance;
+    const inst = engine.zielKreatur(target) || target.cardInstance;
     if (!inst || inst.zone !== 'support') return false;
     if (!darfInsDickicht(engine, inst, pi)) return false;
     // W71b (Al, 25.10.2026): die Sperre ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.) VOR dem Schreiben; negiert = verbraucht, Kreatur unverändert.

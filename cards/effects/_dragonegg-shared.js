@@ -145,9 +145,7 @@ async function eiTodesEffekt(ctx, cardName, art) {
       animationType: st.anim,
     });
   } else {
-    const inst = target.cardInstance || engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support'
-      && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx);
+    const inst = target.cardInstance || engine.zielKreatur(target);
     if (inst) {
       // Animation laeuft unabhaengig davon, ob der Status haftet — sonst
       // sieht der Spieler bei einem immunen Ziel gar nichts.

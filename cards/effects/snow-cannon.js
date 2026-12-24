@@ -14,6 +14,7 @@
 //  verdeckt, untargetable) steht weiter nicht in der Liste.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { hasCardType } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
@@ -46,7 +47,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) continue;
       if ((hero.charmedBy ?? hero.permaControlBy ?? po) !== oppIdx) continue;
       // `immune` (Auftau-Puffer), freeze_immune & Co. nehmen den Helden NICHT aus der Liste (Spielgestalter-Entscheidung 17.11.2026): wählbar, Warnung im Picker, der Frost verpufft.
-      if (hero.statuses?.frozen) continue;
+      if (getrageneStatus(hero).frozen) continue;
       targets.push({
         id: `hero-${po}-${hi}`,
         type: 'hero',

@@ -71,6 +71,7 @@ function deckSurpriseLevels(engine, pi) {
   const cardDB = engine._getCardDB();
   const seen = new Set();
   const levels = [];
+  if (!engine.pileOutAllowed(pi, 'deck')) return levels;   // Knight of Kings [B]: nichts darf das Deck verlassen — VOR dem Opfer prüfen
   for (const cn of (ps?.mainDeck || [])) {
     if (seen.has(cn)) continue;
     const cd = cardDB[cn];

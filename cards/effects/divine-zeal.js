@@ -26,6 +26,7 @@
 //  them in.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 
 const CARD_NAME = 'Divine Zeal';
@@ -43,17 +44,11 @@ function getTargetStatuses(target, engine) {
   if (target.type === 'hero') {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (!hero?.statuses) return [];
-    return Object.keys(hero.statuses)
-      .filter(k => STATUS_EFFECTS[k]?.negative && STATUS_EFFECTS[k]?.cleansable !== false)
-      .map(k => ({ key: k, label: STATUS_EFFECTS[k].label, icon: STATUS_EFFECTS[k].icon }))
-      // 18.11.2026: dazu die RUHENDEN Status-Anhaengsel (`attach:`-Eintraege der Heil-Liste: Stowaway, Decisive Defeat, Aged, Mind Control unter Status-Immunitaet)
-      .concat(engine.cleansableHeroEntries(target.owner, target.heroIdx).filter(e => String(e.key).startsWith('attach:')));
+    // Heil-Liste der Engine: ohne unheilbare Status (Stinky Stables, `unhealable`), mit den ruhenden Status-Anhaengseln (`attach:`)
+    return engine.cleansableHeroEntries(target.owner, target.heroIdx).map(({ key, label, icon }) => ({ key, label, icon }));
   }
   if (target.type === 'equip') {
-    const inst = target.cardInstance || engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support'
-      && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = target.cardInstance || engine.zielKreatur(target);
     if (!inst) return [];
     return engine.getCleansableCreatureStatusKeys(inst)
       .map(k => ({ key: k, label: STATUS_EFFECTS[k].label, icon: STATUS_EFFECTS[k].icon }));
@@ -69,13 +64,12 @@ function getTargetStatuses(target, engine) {
  */
 function getValidTargets(gs, engine) {
   if (!engine) return [];
-  const negKeys = getCleansableStatuses();
   const targets = [];
   for (let p = 0; p < gs.players.length; p++) {
     for (const t of engine.getHeroTargets(p)) {
       const hero = gs.players[p]?.heroes?.[t.heroIdx];
       if (!hero?.statuses) continue;
-      if (negKeys.some(k => hero.statuses[k]) || engine.heroHatRuhendesAnhaengsel(p, t.heroIdx)) targets.push(t);   // 18.11.2026: auch ein RUHENDES Status-Anhaengsel
+      if (engine.cleansableHeroEntries(p, t.heroIdx).length > 0) targets.push(t);
     }
     for (const t of engine.getCreatureTargets(p)) {
       const inst = t.cardInstance;
@@ -111,7 +105,7 @@ module.exports = {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (hero.statuses && negKeys.some(k => hero.statuses[k])) return true;
+        if (hero.statuses && negKeys.some(k => getrageneStatus(hero)[k])) return true;
       }
     }
     return false;
@@ -200,10 +194,7 @@ module.exports = {
             owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1,
           });
         } else if (target.type === 'equip') {
-          const inst = target.cardInstance || engine.cardInstances.find(c =>
-            c.owner === target.owner && c.zone === 'support'
-            && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-          );
+          const inst = target.cardInstance || engine.zielKreatur(target);
           if (!inst) continue;
           const removed = await engine.cleanseCreatureStatusesGefragt(inst, statuses, CARD_NAME);
           totalRemoved += (removed || []).length;

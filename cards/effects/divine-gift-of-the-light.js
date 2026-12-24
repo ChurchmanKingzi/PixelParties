@@ -322,10 +322,7 @@ module.exports = {
           await engine.actionHealHero(healSource, tgtHero, 100);
         }
       } else if (target.type === 'equip') {
-        const inst2 = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst2 = target.cardInstance || engine.zielKreatur(target);
         if (inst2) {
           await engine.actionHealCreature(healSource, inst2, 100);
         }

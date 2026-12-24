@@ -110,10 +110,7 @@ async function offerDamage(ctx, multiplier) {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (hero && hero.hp > 0) await ctx.dealDamage(hero, damage, 'creature');
   } else {
-    const inst = engine.cardInstances.find(c =>
-      c.zone === 'support' && c.owner === target.owner
-      && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx,
-    );
+    const inst = engine.zielKreatur(target);
     if (inst) {
       await engine.actionDealCreatureDamage(
         sourceCoord, inst, damage, 'creature',

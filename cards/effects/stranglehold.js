@@ -15,6 +15,7 @@
 //  scaleX squeeze on the target zone).
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { getNegativeStatuses, STATUS_EFFECTS } = require('./_hooks');
 
 const DAMAGE_PER_STATUS = 50;
@@ -45,15 +46,12 @@ function countNegativeStatuses(target, engine) {
   if (target.type === 'hero') {
     const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
     if (!hero) return 0;
-    count += zaehleStatusSchluessel(s => !!hero.statuses?.[s]);
+    count += zaehleStatusSchluessel(s => !!getrageneStatus(hero)[s]);
     for (const e of (engine.cleansableHeroEntries?.(target.owner, target.heroIdx) || [])) {
       if (typeof e.key === 'string' && e.key.startsWith('attach:')) count++;   // Anhängsel ohne eigenen Statusschlüssel
     }
   } else if (target.type === 'equip') {
-    const inst = target.cardInstance || engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = target.cardInstance || engine.zielKreatur(target);
     if (!inst) return 0;
     count += zaehleStatusSchluessel(s => !!inst.counters?.[s]);
   }
@@ -160,10 +158,7 @@ module.exports = {
           await engine.actionDealDamage(attackSource, targetHero, finalDmg, 'attack');
         }
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           await engine.actionDealCreatureDamage(
             attackSource, inst, finalDmg, 'attack',

@@ -266,10 +266,7 @@ module.exports = {
           heroIdx: enemyTarget.heroIdx, zoneSlot: enemyTarget.slotIdx,
         });
         await engine._delay(400);
-        const inst = enemyTarget.cardInstance || engine.cardInstances.find(c =>
-          c.owner === enemyTarget.owner && c.zone === 'support' &&
-          c.heroIdx === enemyTarget.heroIdx && c.zoneSlot === enemyTarget.slotIdx
-        );
+        const inst = enemyTarget.cardInstance || engine.zielKreatur(enemyTarget);
         if (inst) {
           await engine.actionDealCreatureDamage(
             { name: 'Fire Bolts', owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Wirkers

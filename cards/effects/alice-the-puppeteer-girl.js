@@ -151,10 +151,7 @@ module.exports = {
       }
     } else if (target.type === 'equip') {
       // Creature damage via generic batch system
-      const inst = target.cardInstance || engine.cardInstances.find(c =>
-        c.owner === target.owner && c.zone === 'support' &&
-        c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-      );
+      const inst = target.cardInstance || engine.zielKreatur(target);
       if (inst) {
         await engine.actionDealCreatureDamage(
           // W32a (Al, 22.10.2026): die Quelle nennt Spieler und Brettseite des Helden wie bei jedem Heldeneffekt (Reaktionen auf „Spell besiegt Kreatur": Zombified Assault …; Stufe = Destruction-Level).

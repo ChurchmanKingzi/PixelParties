@@ -6,6 +6,7 @@
 //  Special poison handling: stacks transfer.
 // ═══════════════════════════════════════════
 
+const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { STATUS_EFFECTS } = require('./_hooks');
 const { freieZonenZiele } = require('./_zonen-ziele-shared');
 
@@ -18,10 +19,7 @@ function getTargetStatuses(target, engine) {
     return engine.cleansableHeroEntries(target.owner, target.heroIdx);
   }
   if (target.type === 'equip') {
-    const inst = engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = engine.zielKreatur(target);
     if (!inst) return [];
     // Instance-aware: also includes per-instance-cleansable negation
     // (Unwanted Audience) on top of the global cleansable set.
@@ -108,15 +106,12 @@ function isImmuneToAll(target, statusKeys, engine) {
       if (statusDef?.immuneKey && hero.statuses?.[statusDef.immuneKey]) return true;
       // Already has this status (can't double-apply) — except poisoned with fewer stacks
       if (k === 'poisoned') return false; // Poison is always transferable (replaces stacks)
-      if (hero.statuses?.[k]) return true;
+      if (getrageneStatus(hero)[k]) return true;
       return false;
     });
   }
   if (target.type === 'equip') {
-    const inst = engine.cardInstances.find(c =>
-      c.owner === target.owner && c.zone === 'support' &&
-      c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-    );
+    const inst = engine.zielKreatur(target);
     if (!inst) return true;
     return statusKeys.every(k => {
       const statusDef = STATUS_EFFECTS[k];
@@ -271,10 +266,7 @@ module.exports = {
         actuallyRemoved = await engine.cleanseHeroStatuses(hero, firstTarget.owner, firstTarget.heroIdx, removedStatuses, 'Tea', { sourceOwner: pi }) || [];   // Engine-direkt 1.12.2026: Quellen-Seite
       }
     } else if (firstTarget.type === 'equip') {
-      const inst = engine.cardInstances.find(c =>
-        c.owner === firstTarget.owner && c.zone === 'support' &&
-        c.heroIdx === firstTarget.heroIdx && c.zoneSlot === firstTarget.slotIdx
-      );
+      const inst = engine.zielKreatur(firstTarget);
       if (inst) {
         actuallyRemoved = (await engine.cleanseCreatureStatusesGefragt(inst, removedStatuses, 'Tea')) || [];
       }
@@ -366,10 +358,7 @@ module.exports = {
           await engine.addHeroStatus(secondTarget.owner, secondTarget.heroIdx, key, opts);
         }
       } else if (secondTarget.type === 'equip') {
-        const inst = engine.cardInstances.find(c =>
-          c.owner === secondTarget.owner && c.zone === 'support' &&
-          c.heroIdx === secondTarget.heroIdx && c.zoneSlot === secondTarget.slotIdx
-        );
+        const inst = engine.zielKreatur(secondTarget);
         // Cardinal Beasts (and anything else with `_cardinalImmune`)
         // refuse every status, including the ones Tea is "redirecting"
         // here — canApplyCreatureStatus is the single point of truth.

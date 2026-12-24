@@ -85,10 +85,7 @@ module.exports = {
           });
         }
       } else {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' &&
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
           const applied = await engine.applyCreatureStatus(inst, 'frozen', {
             sourceOwner: pi,

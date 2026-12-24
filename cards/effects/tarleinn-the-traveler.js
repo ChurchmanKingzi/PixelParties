@@ -191,9 +191,7 @@ module.exports = {
         await engine._delay(200);
         await engine.actionHealHero(healSource, hero, healAmt);
       } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === target.owner && c.zone === 'support' && c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
+        const inst = target.cardInstance || engine.zielKreatur(target);
         if (!inst) { refundTrigger(ctx); return; }
         engine._broadcastEvent('play_zone_animation', {
           type: 'heal_sparkle', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx,

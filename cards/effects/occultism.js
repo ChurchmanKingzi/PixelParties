@@ -275,10 +275,7 @@ module.exports = {
         await ctx.dealDamage(hero, damage, 'other');
       }
     } else {
-      const inst = damageTarget.cardInstance || engine.cardInstances.find(c =>
-        c.owner === damageTarget.owner && c.zone === 'support'
-        && c.heroIdx === damageTarget.heroIdx && c.zoneSlot === damageTarget.slotIdx,
-      );
+      const inst = damageTarget.cardInstance || engine.zielKreatur(damageTarget);
       if (inst) {
         await engine.actionDealCreatureDamage(
           { name: CARD_NAME, owner: pi, heroOwner: feld, heroIdx },
