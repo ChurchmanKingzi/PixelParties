@@ -14,7 +14,7 @@ function buehne(app, express) {
     for (const n of PARTIE.karten) { const c = liste.find(x => x.name === n), k = kunst[n]; if (!c || !k) { console.error('[film] Karte ohne Eintrag/Kunst:', n); continue; } const nativ = `data/card-art/native/${k.id}.png`;
       karten[n] = { typ: c.cardType, karte: c, bild: fs.existsSync(path.join(O.WURZEL, nativ)) ? '/film/quelle/card-art/native/' + k.id + '.png' : '/cardgen/art/' + k.id + '.webp' }; }
     for (const id of PARTIE.figuren) { const ordner = ['hero-animations', 'creature-animations'].find(d => fs.existsSync(path.join(O.WURZEL, 'data', d, id + '.json'))); heroes[id] = { ...J(`data/${ordner}/${id}.json`), ordner }; }
-    res.set(KEIN_SPEICHER).json({ name: O.PARTIE, palette: J('data/palette.json').farben.map(f => f.hex), karten, figuren: heroes }); });
+    res.set(KEIN_SPEICHER).json({ name: O.PARTIE, blick: PARTIE.blick || 0, palette: J('data/palette.json').farben.map(f => f.hex), karten, figuren: heroes }); });
   app.get('/film/ereignisse.json', (req, res) => res.set(KEIN_SPEICHER).sendFile(path.join(O.ARBEIT, 'ereignisse.json')));
   for (const d of ['card-art', 'hero-animations', 'creature-animations']) app.use('/film/quelle/' + d, express.static(path.join(O.WURZEL, 'data', d)));
   app.get('/film/quelle/logo.png', (req, res) => res.sendFile(path.join(O.WURZEL, 'data/logo.png')));
@@ -31,6 +31,7 @@ Module._extensions['.js'] = function (m, f) {
     rep("if (!unlocked.has(cpuDeckId)) { socket.emit('cpu_battle_error', 'Opponent not unlocked yet'); return; }", '');
     rep('room.engine._cpuDriver = makeCpuDriver(room);', 'global.__film.attach(room);');
     rep('await startGameEngine(room, roomId, firstPlayer, (engine) => {\n      engine.onGameOver = (r, winnerIdx, reason) => (campaign', 'global.__film.setup(room); await startGameEngine(room, roomId, firstPlayer, (engine) => {\n      engine.onGameOver = (r, winnerIdx, reason) => (campaign');
+    if (PARTIE.blick) rep('const DEBUG_REVEAL_NPC_HAND = false;', 'const DEBUG_REVEAL_NPC_HAND = true;');   // Film von der anderen Seite: beide Hände werden gebraucht
     src += '\n;global.__filmFns = { io, doPlayAbility, doPlayArtifact, doPlaySpell, doActivateCreatureEffect, doActivateFreeAbility, doPlayCreature, doActivateAbility, doActivateHeroEffect, doActivateEquipEffect, doConfirmPotion, doUsePotion, doUseArtifactEffect, sendGameState };\n';
     return m._compile(src, f);
   }

@@ -1,5 +1,5 @@
 'use strict';
-// Die Partie des zweiten Werbefilms: Slimes (unten, Alice/Stellan/Barker) gegen die Suicide Bombers (oben, Ida/Bartas/Semi). Beide Seiten spielen regelgerecht nach diesem Ablauf; Zahlen rechnet die Engine.
+// Die Partie des zweiten Werbefilms: Slimes (Spieler 0, im Film oben: Alice/Stellan/Barker) gegen die Suicide Bombers (Spieler 1, unten: Ida/Bartas/Semi). Beide Seiten spielen regelgerecht nach diesem Ablauf; Zahlen rechnet die Engine.
 // Bogen: Performance trifft den eigenen Kater → drei Slimes, vom Rancher verdoppelt → Icebolt friert Alice ein → neun Slimes → Flame Avalanche fegt das Feld leer, Stellan legt nach → Bartas fällt, das Elixier holt ihn
 // zurück → er nimmt Barker mit und stürzt sich brennend auf Alice → Stellan wirft sich davor (Martyry), sein letzter Slime zieht Rain of Arrows → Alice allein: 6 Slimes × 50 = genau Idas 300, dann der Pfeilregen.
 const AL = 0, ST = 1, BA = 2, ID = 0, BB = 1, SE = 2;   // Heldenplätze
@@ -8,7 +8,7 @@ const hol = (cardName, source) => ({ cardName, source }), platz = (heroIdx, slot
 const wurf = (...namen) => (gs, d) => ({ selectedCards: namen, selectedIndices: namen.map(n => d.cards.findIndex(c => c.name === n && c.source === 'hand')), selectedSources: namen.map(() => 'hand') });   // Stellan: mehrere Slimes aus der Hand
 const ausDeck = name => (gs, d) => ({ selectedCards: [name], selectedIndices: [d.cards.findIndex(c => c.name === name && c.source === 'deck')], selectedSources: ['deck'] });   // … oder einer aus dem Deck
 module.exports = {
-  spieler: 'Kingzi', beginnt: 0, gegnerDeck: 'sample-Suicide Bombers',
+  spieler: 'Kingzi', beginnt: 0, blick: 1 /* im Film sitzen die Bombers unten, die Slimes oben */, gegnerDeck: 'sample-Suicide Bombers',
   deck: {
     helden: [{ hero: 'Alice, the Puppeteer Girl', ability1: 'Destruction Magic', ability2: 'Summoning Magic' }, { hero: 'Stellan, the Calm Cat', ability1: 'Leadership', ability2: 'Support Magic' }, { hero: 'Barker, the Monster Tamer', ability1: 'Summoning Magic', ability2: 'Training' }],
     main: { 'Alchemy': 4, 'Cloudy Slime': 4, 'Cute Camera': 2, 'Cute Cheese': 4, 'Cuteness Sensor': 2, 'Fiery Slime': 4, 'Icy Slime': 3, 'Magnetic Glove': 4, 'Martyry': 4, 'Performance': 4, 'Rain of Arrows': 4, 'Shadowy Slime': 4, 'Shiny Slime': 4, 'Slime Rancher': 2, 'Sparky Slime': 3, 'Splashy Slime': 4, 'Wheels': 4 },
@@ -37,5 +37,5 @@ module.exports = {
   },
   // Für die Einblendungen
   karten: ['Alice, the Puppeteer Girl', 'Stellan, the Calm Cat', 'Barker, the Monster Tamer', 'Ida, the Adept of Destruction', 'Bomb Berserker Bartas', 'Treasure Huntress Semi', 'Slime Rancher', 'Cloudy Slime', 'Shiny Slime', 'Fiery Slime', 'Splashy Slime', 'Sparky Slime', 'Shadowy Slime', 'Performance', 'Martyry', 'Rain of Arrows', 'Alchemy', 'Elixir of Immortality', 'Phoenix Tackle', 'Icebolt', 'Flame Avalanche', 'Victory Phoenix Cannon'],
-  figuren: ['alice-the-puppeteer-girl', 'stellan-the-calm-cat', 'barker-the-monster-tamer', 'ida-the-adept-of-destruction', 'bomb-berserker-bartas', 'treasure-huntress-semi', 'slime-rancher', 'cloudy-slime', 'shiny-slime', 'fiery-slime', 'splashy-slime', 'sparky-slime', 'shadowy-slime', 'icy-slime'],
+  figuren: ['alice-the-puppeteer-girl', 'stellan-the-calm-cat', 'barker-the-monster-tamer', 'ida-the-adept-of-destruction', 'bomb-berserker-bartas', 'treasure-huntress-semi', 'slime-rancher', 'cloudy-slime', 'shiny-slime', 'fiery-slime', 'splashy-slime', 'sparky-slime', 'shadowy-slime', 'icy-slime', 'slimy-slime', 'hardy-slime', 'mr-jiggles'],
 };
