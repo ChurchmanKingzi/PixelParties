@@ -329,13 +329,14 @@ module.exports = {
     // (Signal, SC; Als Ruling 25.9.). Andere Herkunft bleibt eine
     // normale Beschwörung.
     const ausAblage = ctx.fromZone === 'discard';
-    const ab = ausAblage ? (ctx.ablage || { name: CARD_NAME, pileOwner: pi, pi, lethe: 0, idx: null }) : null;
+    const ab = ausAblage ? (ctx.ablage || { name: CARD_NAME, pileOwner: ctx.kartenBesitzer ?? pi, pi, lethe: 0, idx: null }) : null;
     const res = await engine.summonCreatureWithHooks(
       CARD_NAME, chosen.owner, chosen.heroIdx, chosen.slotIdx,
       { source: CARD_NAME, alsZusatzaktion: true, ...(chosen.owner !== pi ? { controller: pi } : {}),
         ...(ausAblage ? { hookExtras: engine.ablageHookExtras() } : {}) }
     );
     if (ab && res?.inst) engine.ablageLandung(res.inst, ab, 'summon');
+    else if (res?.inst && ctx.kartenBesitzer != null && ctx.kartenBesitzer !== pi) res.inst.originalOwner = ctx.kartenBesitzer;   // die Karte bleibt die ihres Besitzers
 
     // Stamp the rescue flag — engine reads this to skip the actual
     // pile push.
@@ -464,7 +465,7 @@ module.exports = {
       const ab = await engine.ablageEntnahme(ctx.cardOwner, ownerIdx, CARD_NAME, { source: CARD_NAME, last: true });
       if (!ab) return; // Already routed elsewhere.
       const gerettet = await engine._tryBeforeDelete(CARD_NAME, ownerIdx, {
-        fromZone: 'discard', source: CARD_NAME, ablage: ab,
+        fromZone: 'discard', source: CARD_NAME, ablage: ab, kontrolleur: ctx.cardController ?? ctx.cardOwner,   // übernommen: ihr Kontrolleur wird gefragt und behält sie
       });
       if (gerettet) {
         engine.log('delete_rescued', { card: CARD_NAME, from: 'discard', source: CARD_NAME });

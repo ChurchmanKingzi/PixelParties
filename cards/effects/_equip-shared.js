@@ -96,6 +96,13 @@ function ausruestTraeger(engine, pi, cardName) {
   return out;
 }
 
+/** Träger beim SPIELEN eines Equips (`engine.handEquipPlaetze`) — [{ seite, heroIdx }]. */
+function spielTraeger(engine, pi, cardName) {
+  const out = [];
+  for (const z of engine.handEquipPlaetze(pi, cardName)) if (!out.some(h => h.seite === z.side && h.heroIdx === z.heroIdx)) out.push({ seite: z.side, heroIdx: z.heroIdx });
+  return out;
+}
+
 /** Als Vorgabe 29.9.: alle Traeger inkl. uebernommener Helden — [{ seite, heroIdx }]. */
 function ausruestTraegerMitSeite(engine, pi, cardName, opts = {}) {
   const out = ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }));
@@ -129,7 +136,9 @@ async function waehleAusruestPlatz(engine, pi, cardName, cfg = {}) {
   if (!ps) return null;
   // Als Vorgabe 29.9.: auch uebernommene Helden (Brettseite `seite`);
   // `nurHelden` meint eigene Helden.
-  const helden = (cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
+  // `cfg.spielen`: die Ausrüstung wird GESPIELT (Treasure Hunter's Backpack) — Träger nach den Regeln des Handspiels, ohne Bindung auch Gegner-Heroes.
+  const helden = (cfg.spielen ? spielTraeger(engine, pi, cardName)
+    : cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
     : ausruestTraegerMitSeite(engine, pi, cardName, { ausserImmun: !!cfg.ausserImmun }))
     .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx))
     .filter(h => !cfg.filter || cfg.filter(h.seite, h.heroIdx));   // z. B. „an diesem Helden bezahlbar" (Cool Repair)
@@ -496,7 +505,7 @@ module.exports = {
   umhaengFreieZonen,
   umhaengZielHelden,
   fuehreUmhaengenAus,
-  istAusruestTraeger,
+  istAusruestTraeger, spielTraeger,
   ausruestTraeger,
   ausruestTraegerMitSeite,
   waehleAusruestPlatz,

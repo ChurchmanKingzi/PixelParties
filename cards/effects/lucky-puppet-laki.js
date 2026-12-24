@@ -34,7 +34,7 @@
 
 const {
   PUPPET_TOKEN_BASE, PUPPET_TOKEN_HOOKS, LAKI, canUsePuppetActive, lockPuppetActives,
-  collectAllyTargets, LUCK_GUARD, tokenGuard,
+  collectAllyTargets, LUCK_GUARD,
 } = require('./_puppets-shared');
 
 const CARD_NAME = LAKI;
@@ -42,7 +42,8 @@ const CARD_NAME = LAKI;
 module.exports = {
   ...PUPPET_TOKEN_BASE,
   hooks: { ...PUPPET_TOKEN_HOOKS },
-  boardGuards: [tokenGuard(LUCK_GUARD)],   // gestohlen, ohne eigenen Tri Fecta/Tri Ad (sonst löst der Held ein)
+  boardGuards: [LUCK_GUARD],
+  waechterAmZaehler: true,   // gefragt wird je Spieler über die Counter (`engine._zaehlerWaechter`), auch ohne Tri Fecta/Tri Ad
 
   canActivateCreatureEffect(ctx) { return canUsePuppetActive(ctx); },
 
@@ -61,7 +62,7 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'puppet_luck', owner: engine.physicalSide(c), heroIdx: c.heroIdx, zoneSlot: c.zoneSlot });
     }
     engine.log('laki_luck_counters', { player: engine.gs.players[pi]?.username, heroes: heroes.length, creatures: creatures.length });
-    lockPuppetActives(engine, pi, inst.heroIdx, inst.id);
+    lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, inst.heroIdx, inst.id);
     engine.sync();
     await engine._delay(400);
     return true;

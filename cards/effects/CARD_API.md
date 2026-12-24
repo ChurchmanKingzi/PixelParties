@@ -29261,3 +29261,45 @@ Themenprüfung über den ganzen Kartenpool. Häufigste Fehlerquellen: Brettseite
 * **Hero-Effekte mit Aktionskosten:** `ctx._aktionGebucht` = die Action ist beim Aufruf von `onHeroEffect` schon verbucht; Skript-Marke `aktionIstDieKarte: true` (Friedhelm): die Aktion IST die gewirkte Karte.
 * **`freieGeloeschte(gs, seite)`** (`_ability-verwahrung-shared.js`): Plätze im Deleted Pile, deren Karte ihn verlassen darf (Madame Guillotine) — für Galerien aus dem Gelöscht-Stapel.
 * **Sofortaktion (`performImmediateAction…`)** nimmt nur noch eine angebotene Karte an (`eligibleCards`), sonst fragt sie erneut.
+
+## Regelentscheidungen vom 24.12.2026 (34 Fragen der Abschlussprüfung)
+
+### Kontrolle, Puppets, Formen, Start-Effekte
+
+- `engine.gebundeneAbgleichen()` (läuft in `sync()` und vor `onTakeControl`/`onControlReturned`) + Skript-Marke `anHeldGebunden(engine, hero)`: Karten/Tokens, die an ihren Hero gebunden sind, folgen seinem Kontrolleur (auch Leihe und Rückgabe).
+- `waechterAmZaehler: true` am Skript (`_zaehlerWaechter`): Schutzwirkung hängt am Zähler des Spielers, nicht an der Karte auf dem Brett.
+- `_tryBeforeDelete(…, { kontrolleur })`: `cardOwner` im Hook = Kontrolleur, neu `kartenBesitzer`; ohne Option `kontrolleurVon(fromInstance)` bei Support.
+- `canPlaceOnOccupiedSlot….heldenUnabhaengig = true` (`canPlaceOnOccupiedSlotIfBounceable`) bzw. `actionPlaceCreature(…, { heldenUnabhaengig })`: Tausch-/Landeplatz hängt nur an der Kontrolle der Creature, nicht am Hero.
+- `engine.handEquipPlaetze(pi, name)` → `[{ side, heroIdx, slotIdx }]` (auch Gegner-Heroes, wo das Equip es erlaubt); „spiele/lege ein Equip an" nutzt diese Liste (`cfg.spielen`, `opts.alsSpiel`).
+- `engine.aktivEffektTyp(inst)` → `'TokenEffect'` für Tokens, die keine Creature sind, sonst `'CreatureEffect'`: Reaktionen auf Creature-Effekte sehen Puppets nicht.
+- `aufgenommenesRuht: true` am Skript + `hero._ruhendeEffekte`: unter einer aufgelegten Form ruht alles Gewonnene samt Zählern, beim Zurückverwandeln kommt es wieder.
+- `hero._hpBleibtTiefen`: Aufstieg ohne HP-Änderung (Night) wird gemerkt, der Abstieg derselben Stufe ändert die HP auch nicht.
+- `engine.startTeilNachholen(inst, grund)` (ruft `initGainedHeroEffect` und jede aufgelegte Form): `onBeforeHandDraw` eines mitten im Spiel gewonnenen Hero-Effekts einmal je Hero (`hero._startTeil`); der Hook bekommt `ctx.gainedEffect` (keine 3,8-s-Wartezeit) und muss `ctx.cardHeroOwner` als Brettseite nehmen. `startTeilErben(engine, { seite, von, nach, alt, neu })` am Skript: was Night vom gelöschten Hero übernimmt.
+- `onIdentityLost` hat `grund: 'formAufgelegt'`, wenn eine Form darübergelegt wird, sonst `'formwechsel'`/`'identityExpire'`…
+- Hero-Effekt, der „as an additional Action" spielt und an der Aktionsfähigkeit hängt (Cooldin): `heldAktionGesperrt || !canHeroPerformAction || zusatzaktionGesperrt` in `canActivateHeroEffect` und `onHeroEffect`.
+
+### Negation, Schutz, „the user"
+
+* **Spell-Schild (`heroSpellWard`, Energy Aura)** greift in `heroNonDamageEffectBlocked` (also auch beim ANLEGEN eines Spells über `placeAttachment`, bei Abwurf, Max-HP …), in `heldStatusEntfernenAbgefangen` und in `actionTransferAttachment` (umgehängter Spell bleibt liegen, `spellWard: true`). Asynchrone Wege: `await engine.spellSchildFaengtAb(hero, spellName)`. Ist die Quelle selbst kein Spell: `opts.anhaengsel` = Name des angelegten Spells. Wer vor `placeAttachment` schon etwas am Wirt tut (Anti Magic), fragt `heroSpellWardBlocks` vorher; `null` von `placeAttachment` heißt „gespielt, Karte in die Ablage", nie `_spellCancelled`.
+* **`ownSupportCreatures(…, { waehlt: true })`** (`_deepsea-shared`): nur für Karten, die „choose" sagen — Thicket schließt aus. Bewegen/Zurücknehmen ohne „choose" (Deepsea Castle, Slippery Ice/Skates, Deepsea-Tausche, Dark Deepsea God) fragt Thicket nicht; Zielwahl dafür mit `ignoreUntargetable: true`.
+* **`zieltAufZone: true`** (Ziel-Potion/-Artefakt): der angeklickte Hero ist nur Kurzform für seine freie Zone — keine „chosen/affected"-Reaktion, keine Umleitung (Boulder in a Bottle).
+* **Unguarded Gate / Stubborn Getaway:** freiwillige Schadens-Umleiter stehen in `_negation-shared.SCHADENSUMLEITER_NAMEN` und fragen nach Kosten/Einmal-Stempel `engine._passivAusloesungNegiert(NAME, pi, heroIdx, { quelle, negiert: 'schaden' })`. Beide Karten antworten auch auf eigene Umleitungen/Negationen (`reagiertAufEigeneReaktion`), die CPU nie. Ein ERSETZTER Effekt (Swarm Trap) ist keine Negation.
+* **`engine._anlegeWahlNegiert(pi, seite, heroIdx, quelle)`**: Heldenwahl eines eigenen Heroes außerhalb von `promptEffectTarget` (Optionsliste, nur ein Kandidat) → Party Crasher; `true` = negiert.
+* **Negierte Potions** landen immer im Gelöscht-Stapel (`negateChainLink` setzt es, `routeNegatedInitialCard` ebenso); Ausnahme nur „add it to your hand" und Off Duty (Deck).
+* **`nulled` ist heilbar** (`STATUS_EFFECTS.nulled.cleansable`), auf Creatures mit `cleansable: true` anlegen. Ablage-Haken, die später ins Spiel kommende Creatures treffen (Null Zone, Anti Magic Zone), überspringen `ctx._isMove`.
+* **`engine.istEinzeltreffer({ nachWahl })`** kennt kein `folge` mehr: Ricochet (`beginAoeStrike(…, { zielKette: true })`) zählt nie als Einzelziel, solange die Kette mehr als ein Ziel trifft; `ersterTrefferEinzel` ist weg.
+* **`kreaturAlsAnwender(engine)`** (`_kreatur-wirker-shared.js`) → `{ inst }`, wenn eine Creature den laufenden Spell benutzt (Skeleton Priest/Wizard, Demon's Gate, Wolflesia; `inst: null` während `effektGussErlaubt`), sonst null: „the user" / „except the user" meint dann sie, nicht ihren Wirts-Hero.
+* **Vampire on Fire:** `handZugangErsatz` kennt als `ziel` auch `{ pile: 'coolnessStack', owner }` und `{ permId, owner }`; `actionPopCoolnessStackTo(…, 'hand')`, der Mill-Rückweg und `_ablageRueckkehrEinloesen` (The White Eye) fragen selbst.
+
+### Zonen, Kosten, Sperren
+
+- **`grundZonen(ps, heroIdx)`** (`_hooks.js`): Zahl der Support Zones, die ALLES aufnehmen = 3 + vollwertige Zusatzzonen (`ps._vollZonen[hi]`, Declare the Winner). Nie `< 3`/`slice(0, 3)`/`[0, 1, 2]` für Ausrüstung, Attachments, Tokens schreiben. Die Vollzonen liegen direkt hinter den Grundzonen, danach die nur für Creatures (Gigalopolis, Flying Island); `islandZoneCount` zählt beide. Client: `players[i].vollZonen`, `grundZonenZahl(sidePs, hi)`.
+- **`engine.addIslandZones(seite, hi, n, { voll: true })`**: „gains additional Support Zones" ohne Einschränkung; ohne `voll` nur für Creatures. `removeIslandZones(…, platzDerInsel)`: die Zone der gehenden Karte zählt für Mehrzonen-Kreaturen schon als frei.
+- **Mehrzonen-Kreaturen (`_multizone-shared.js`)**: Kopien in EINER Zone (Alice) belegen ihre Zonen gemeinsam (`mehrzonenAm` zählt je Platz einmal, `imStapel(engine, inst)`, `teiltZonen(…)`); eine leere Zone taugt nur mit genug freien Zonen (`leereZoneReicht`, gefragt von `safePlaceInSupport`, `getFreeSupportZones({ shareableFor })`, `eligibleSummonZones`, `actionPlaceCreature`). `gesperrteZonen` (früher `boulderZonen`): ALLE Sperrmarken zählen beim Zonen-Umbau als frei; `nachbelegen` füllt danach wieder auf bis zu drei auf. `mehrzonenPlatzFehlt(…, tauschMit, zielSlot)`: `zielSlot` = genau dieser Platz.
+- **`candidateHosts`/`attachToHero` mit `nutzer: true`** („Attach this card to THE USER"): der übernommene Wirker (`gs._wirkerSeite`) ist immer Wirt, auch ohne Recht `ausruesten` (Love Shot); nur „unaffected by your cards" und Charme Lv3 halten ihn heraus. `effektGussErlaubt`/`getHeroEligibleActionCards` fragen `spellPlayCondition` jetzt mit gesetztem Wirker. Treffer-Fenster eines Wirts richten sich nach der Kontrolle, nicht nach der Brettseite.
+- **`loeschbareAblage(ctx)`** (`_guardian-beasts-shared.js`, ersetzt `ablageLoeschKostenMoeglich`): Karten, die der Zahler aus beiden Ablagen löschen kann; eine Ablage-Sperre nimmt nur die eigene heraus.
+- **Ablage-Sperre des Zuges** (The Eye of Ren, Stäbe) gilt wie die von Knight of Kings [B] nur für den BESITZER als Bewegenden (`engine._ablageHartGesperrtFuer(pi, opts)`, `ablageAusgangGesperrt(engine, seite, { sourceOwner })`): wer in die Ablage des Gegners greift, darf.
+- **`engine.zahleAktivierungskosten(inst, { pflicht: true })`**: Kostenwahl ohne Abbruch, wenn die Karte auf jeden Fall kommt („bring into play"). Pyramid of Schemers fragt so in ihrem eigenen `onPlay`; Bringer müssen nichts tun.
+- **Teleport:** Karten, die nur als Ability gelten (`SM.geltendeAbilities`: Cloak of Edge), ziehen mit, wenn drüben Platz ist, und verhindern den Tausch nie.
+
+* **Opferziele tragen `istOpfer: true`** (`resolveSacrificeCost` setzt es selbst): „sacrifice" ist kein „choose" — Thicket sperrt sie nicht. Nennt der Text eine Wahl („choose Creatures … and sacrifice them", Gloomy Village), `untargetable_all` selbst ausfiltern.

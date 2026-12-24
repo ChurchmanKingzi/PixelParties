@@ -85,7 +85,7 @@ function nutzerFuer(engine, pi, e) {
     return !!engine._canHeroActivateSurprise(seite, hi, e.cardName, extra);
   };
   const out = [];
-  if (kann(e.heroIdx, e.isBakhmSlot ? { isBakhmSlot: true } : { reaktor: pi })) {
+  if (kann(e.heroIdx, { reaktor: pi, ...(e.isBakhmSlot ? { isBakhmSlot: true } : {}) })) {
     out.push({ seite, heroIdx: e.heroIdx, opts: e.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: e.zoneSlot } : {} });
   }
   if (engine._controllerHasBrainSpider(pi)) {

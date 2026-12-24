@@ -199,6 +199,9 @@ async function _equipOnHel(engine, pi, helHeroIdx, name, feld = pi) {
 module.exports = {
   activeIn: ['hero'],
 
+  /** Night, the Herald of Chess löscht Hel: ihr Start-Teil ist gelaufen, das Artifact bleibt „an Artifact with the same name". */
+  startTeilErben(engine, { alt, neu }) { if (alt._helEffectArtifactName) neu._helEffectArtifactName = alt._helEffectArtifactName; },
+
   // CPU auto-responses for Hel's two prompts (routed here by title).
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic' || !promptData) return undefined;
@@ -231,7 +234,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       const helHeroIdx = ctx.cardHeroIdx;
-      const helHero = ps.heroes?.[helHeroIdx];
+      const feld = ctx.cardHeroOwner ?? pi;   // Brettseite (gewonnen durch einen übernommenen Hero)
+      const helHero = gs.players[feld]?.heroes?.[helHeroIdx];
       if (!helHero?.name) return;
       // Defensive: never run twice (reference already locked in).
       if (helHero._helEffectArtifactName) return;
@@ -244,12 +248,12 @@ module.exports = {
         const cd = cardDB[name];
         if (!_isEquipmentArtifact(cd)) continue;
         if ((cd.cost || 0) > MAX_START_COST) continue;
-        if (!_helCanUseEquip(engine, pi, helHeroIdx, name)) continue;
+        if (!_helCanUseEquip(engine, feld, helHeroIdx, name)) continue;
         seen.add(baseCardName(name));
         eligible.push({ name, source: 'deck', cost: cd.cost || 0 });
       }
 
-      if (eligible.length === 0) {
+      if (eligible.length === 0 || _firstFreeSupportSlot(gs.players[feld], helHeroIdx) < 0) {   // mitten im Spiel gewonnen: ihre Zonen können voll sein
         // No eligible Artifact → no own-effect equip established. Hel's
         // first end-of-turn upkeep will defeat her (rules as written).
         engine.log('hel_no_starting_equip', { player: ps.username });
@@ -258,7 +262,7 @@ module.exports = {
 
       // Let the GO FIRST/SECOND announcement clear (Bill / Sid pattern).
       engine.sync();
-      if (!engine.isPuzzle) await engine._delay(3800);
+      if (!engine.isPuzzle && !ctx.gainedEffect) await engine._delay(3800);
       gs.heroEffectPending = { ownerIdx: pi, heroName: CARD_NAME };
       engine.sync();
 
@@ -286,7 +290,7 @@ module.exports = {
         engine._broadcastEvent('card_reveal', { cardName: CARD_NAME });
         await engine._delay(300);
 
-        const inst = await _equipOnHel(engine, pi, helHeroIdx, chosenName);
+        const inst = await _equipOnHel(engine, pi, helHeroIdx, chosenName, feld);
         engine.log('hel_start_equip', {
           player: ps.username, hero: helHero.name,
           artifact: chosenName, placed: !!inst,

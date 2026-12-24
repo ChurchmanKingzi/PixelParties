@@ -3501,6 +3501,7 @@ class GameEngine {
   }
 
   async runHooks(hookName, hookCtx = {}) {
+    if (hookName === 'onTakeControl' || hookName === 'onControlReturned') this.gebundeneAbgleichen();   // Puppets und Bakhms verdeckte Surprises wechseln mit ihrem Hero, bevor jemand zuhört
     if (hookName === 'onPlay' || hookName === 'onCardEnterZone') this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
     if (HAND_ZUGANGS_HOOKS.has(hookName) && hookCtx.effektNr === undefined) hookCtx.effektNr = this._effektStapel?.at(-1) ?? null;
     if (hookName === 'onCardTakenFromOpponent' && hookCtx.takenCardName === undefined) hookCtx.takenCardName = hookCtx.cardName;   // `cardName` ist im Kontext des Zuhörers SEIN Name
@@ -3519,6 +3520,7 @@ class GameEngine {
     if (hookName === 'onBeforeHandDraw' && !hookCtx._begleiterStart) {
       hookCtx._begleiterStart = true;
       const r = await this.runHooks(hookName, hookCtx);
+      for (const ps of this.gs.players) for (const h of ps?.heroes || []) if (h?.name && loadCardEffect(h.name)?.hooks?.onBeforeHandDraw && !(h._startTeil || []).includes(h.name)) (h._startTeil ||= []).push(h.name);   // `startTeilNachholen`
       await require('./_bonded-companions-shared').startFenster(this);
       return r;
     }
@@ -13823,7 +13825,7 @@ class GameEngine {
     // v704 (Puppets): Shared HP pool — Heilung eines Puppet-Tokens heilt
     // den Helden der Spalte.
     if (loadCardEffect(target.counters?._effectOverride || target.name)?.sharesHpWithHero && !this.isCardPassiveDormant(target)) {   // W8: der Pool ruht bei Frost/Betäubung/Negation
-      const pooledOwner = target.controller ?? target.owner;
+      const pooledOwner = this.physicalSide(target);
       const pooledHero = this.gs.players[pooledOwner]?.heroes?.[target.heroIdx];
       if (pooledHero?.name && pooledHero.hp > 0) {
         this.log('pooled_heal_to_hero', { token: target.name, hero: pooledHero.name, amount });
@@ -22174,7 +22176,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * source-zone removal and the pile push. If the card's effect script
    * exports a `beforeDelete(ctx)` callback, it fires with:
    *   ctx.cardName        — the card about to be deleted
-   *   ctx.cardOwner       — original owner whose deletedPile receives it
+   *   ctx.cardOwner       — „you": the player asked (from the board: the
+   *                         card's CONTROLLER, Spielgestalter 24.12.2026)
+   *   ctx.kartenBesitzer  — original owner whose deletedPile receives it
    *   ctx.fromZone        — last zone before the delete (e.g. 'hand',
    *                         'support', 'deck', null for raw pushes)
    *   ctx.fromInstance    — the CardInstance being deleted (or null
@@ -22210,7 +22214,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       _engine: this,
       opponentOf: (p) => this.opponentOf(p),
       cardName,
-      cardOwner: originalOwner,
+      cardOwner: opts.kontrolleur ?? (opts.fromZone === 'support' && opts.fromInstance ? this.kontrolleurVon(opts.fromInstance) : originalOwner),
+      kartenBesitzer: originalOwner,
       fromZone: opts.fromZone || null,
       fromInstance: opts.fromInstance || null,
       source: opts.source || null,
@@ -23071,17 +23076,24 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `canPlayWithHero`/`canEquipToHero` und ein Platz: freie (nicht versiegelte) Basis-Zone oder der Equip-Stapel (Darion, `equipPflichtPlatz`).
    * Ohne Ziel steht die Karte in `getUnactivatableArtifacts` und der Client graut sie aus.
    */
-  handEquipHatZiel(pi, cardName) {
+  handEquipHatZiel(pi, cardName) { return this.handEquipPlaetze(pi, cardName).length > 0; }
+
+  /**
+   * Alle Plätze `[{ side, heroIdx, slotIdx }]` (`side` = Brettseite, eigene zuerst), an die `pi` dieses Equipment beim normalen SPIELEN legen darf — auch an Gegner-Heroes, wenn die Karte
+   * es nicht ausschließt. Spielgestalter 24.12.2026: Effekte, die ein Artifact SPIELEN (Experimentation, Sky Archeologist, Deepsea Treasure, Dajan, Treasure Hunter's Backpack, Swagdri,
+   * Colored Snow), haben genau diese Einschränkungen; „equip it to a Hero you control" bleibt bei `equipDestinations`/`ausruestTraeger`.
+   */
+  handEquipPlaetze(pi, cardName) {
     const gs = this.gs;
     const cd = this._getCardDB()[cardName];
-    if (!gs?.players?.[pi] || !cd) return false;
+    const out = [];
+    if (!gs?.players?.[pi] || !cd) return out;
     let script = null;
     try { script = loadCardEffect(cardName); } catch { script = null; }
     const gegner = !!script?.placesOnOpponentBoard;
     const freiSeitig = !gegner && script?.equipOwnSideOnly !== true;   // 3.12.2026: `canEquipToHero` allein bindet nicht an die eigene Seite (nur die Klausel „a Hero you control“ = `equipOwnSideOnly`)
     const kandidaten = [];   // { seite, hi, kontroll }
-    const seiten = gs.players.length;
-    for (let seite = 0; seite < seiten; seite++) {
+    for (const seite of [pi, ...gs.players.map((_, i) => i).filter(i => i !== pi)]) {
       const heroes = gs.players[seite]?.heroes || [];
       for (let hi = 0; hi < heroes.length; hi++) {
         if (gegner) { if (heroes[hi]?.name && this.heroSideOf(seite, heroes[hi]) === this.opponentOf(pi)) kandidaten.push({ seite, hi, kontroll: false }); continue; }   // „a Hero your opponent controls": nach Kontrolle
@@ -23100,10 +23112,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (script?.canPlayWithHero && !script.canPlayWithHero(gs, pi, hi, cd, this)) continue;
         if (typeof script?.canEquipToHero === 'function' && !script.canEquipToHero(gs, seite, hi, this)) continue;   // Brettseite des Helden
       } catch { continue; }
-      if (this.equipPflichtPlatz(seite, hi, cardName) >= 0) return true;
-      if (require('./_moana-shared').anlegePlaetze(this, seite, hi, cardName).length > 0) return true;   // Grundzonen, mit Tempeste Moana auch Zusatzzonen
+      const pflicht = this.equipPflichtPlatz(seite, hi, cardName);
+      for (const slotIdx of pflicht >= 0 ? [pflicht] : require('./_moana-shared').anlegePlaetze(this, seite, hi, cardName)) out.push({ side: seite, heroIdx: hi, slotIdx });   // Grundzonen, mit Tempeste Moana auch Zusatzzonen
     }
-    return false;
+    // CPU: ein gratis gespieltes Equip nur dann beim Gegner, wenn es an keinem geführten Hero geht.
+    if (this.isCpuPlayer(pi) && !gegner) {
+      const eigene = out.filter(z => this.kontrolleurVonHeld(z.side, z.heroIdx) === pi);
+      if (eigene.length > 0) return eigene;
+    }
+    return out;
   }
 
   async actionTransferAttachment(inst, toPlayerIdx, destHeroIdx, destSlotIdx, opts = {}) {
@@ -29176,6 +29193,36 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Spielgestalter 24.12.2026: Creatures sind eigenständig und gehen nicht mit dem Hero mit, zwei Sorten Karten in Support Zones aber schon — Puppet Tokens an Tri Fecta/Tri Ad
+   * (Skript-Marke `anHeldGebunden(engine, hero)`) und die verdeckten Surprises in Bakhms Zonen. Ihr Kontrolleur IST der Kontrolleur ihres Wirts, auch nach Rückgabe und bei Leihen
+   * bis Zugende. Abgeleitet statt an jedem Kontrollwechsel gebucht: läuft bei `sync`, vor `onTakeControl`/`onControlReturned` und nach dem Puppet-Tausch. Eine EINZELN gestohlene
+   * Karte (`stolenBy`) bleibt beim Dieb.
+   */
+  gebundeneAbgleichen() {
+    for (const inst of this.cardInstances) {
+      if (inst.zone !== ZONES.SUPPORT || inst.stolenBy != null) continue;
+      const seite = this.physicalSide(inst);
+      const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
+      if (!hero?.name) continue;
+      const verdeckt = !!inst.faceDown;
+      const soll = verdeckt ? this.surpriseKontrolleur(seite, inst.heroIdx) : this.heroSideOf(seite, hero);
+      if (soll === (inst.controller ?? inst.owner)) continue;
+      if (!(verdeckt ? this.istBakhmSlotSurprise(inst) : this._anHeldGebunden(inst, hero))) continue;
+      inst.owner = seite;
+      inst.controller = soll;
+      inst.counters = inst.counters || {};
+      if (soll !== seite) inst.counters.crossSideControlled = soll;
+      else delete inst.counters.crossSideControlled;
+    }
+  }
+
+  /** Skript-Marke `anHeldGebunden`: gehört diese Karte zu ihrem Wirt (Puppet an Tri Fecta/Tri Ad)? */
+  _anHeldGebunden(inst, hero) {
+    const f = loadCardEffect(inst.name)?.anHeldGebunden;
+    return typeof f === 'function' && !!f(this, hero);
+  }
+
+  /**
    * W16d (A08-17): die von Ushabti eingelagerte Kreatur in der Surprise Zone von (Seite `pi`, Held `heroIdx`) – oder null.
    * Maßgeblich ist die Seite der Zone (`ushabtiSide`), nicht der Kartenbesitzer (seitenfremd beschworene Kreaturen).
    */
@@ -29233,6 +29280,10 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** Kontrolleur ohne ZEITWEISE Übernahme (`stolenBy`): wem die Kreatur nach dem Zugwechsel (wieder) gehorcht. */
   dauerKontrolleurVon(inst) {
+    if (inst?.zone === ZONES.SUPPORT && inst.stolenBy == null && inst.counters?.crossSideControlled != null) {   // an den Hero gebunden: eine Leihe des Heroes zählt nicht
+      const seite = this.physicalSide(inst), hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
+      if (hero && this._anHeldGebunden(inst, hero)) return this.dauerKontrolleurVonHeld(seite, inst.heroIdx);
+    }
     return inst?.stolenBy != null ? (inst.stolenFromOwner ?? inst.owner) : this.kontrolleurVon(inst);
   }
 
@@ -31040,7 +31091,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     // eigener Held (Charme, Golden Apple, Love Shot, Styx, Paraseed …) beschwoert fuer seinen BESITZER nichts, solange der Gegner ihn kontrolliert.
     // Ausnahme bleibt das PLATZIEREN (Kartentext „place“: Deepsea-Tausch, Tribut-Plaetze …): der Held ist dort nur Adresse, kein aktionsfaehiger Beschwoerer
     // (`canBypassFreeZoneRequirement` ohne `requiresActiveCaster`, dieselbe Auslegung wie fuer handlungsunfaehige Helden unten).
-    if (hasCardType(cardData, 'Creature') && this.heroSideOf(heroOwner, hero) !== pi) {
+    // Spielgestalter 24.12.2026: der Deepsea-Tausch AUF eine Creature, die `pi` kontrolliert, ist Hero-unabhängig — hier entscheidet nur die Karte (`canPlaceOnOccupiedSlot` mit `heldenUnabhaengig`).
+    let _tauschplatz = false;
+    if (hasCardType(cardData, 'Creature') && Number.isInteger(opts.zoneSlot) && (heroPs.supportZones?.[heroIdx]?.[opts.zoneSlot] || []).length > 0) {
+      const _ts = loadCardEffect(cardData.name);
+      try { _tauschplatz = _ts?.canPlaceOnOccupiedSlot?.heldenUnabhaengig === true && !!_ts.canPlaceOnOccupiedSlot(gs, pi, heroIdx, opts.zoneSlot, this, heroOwner); } catch { _tauschplatz = false; }
+    }
+    if (!_tauschplatz && hasCardType(cardData, 'Creature') && this.heroSideOf(heroOwner, hero) !== pi) {
       const _cs = loadCardEffect(cardData.name);
       let _platzieren = false;
       if (typeof _cs?.canBypassFreeZoneRequirement === 'function' && !_cs.requiresActiveCaster) {
@@ -31244,7 +31301,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // If charmedOwner is set, verify the hero is actually charmed by this player
-    if (opts.charmedOwner != null && hero.charmedBy !== pi) return null;
+    if (opts.charmedOwner != null && hero.charmedBy !== pi && !_tauschplatz) return null;
 
     // Combo lock — Styx 28.9.: auch geliehene Helden, mit Seite
     // (jetzt in `heldAktionGesperrt` oben)
@@ -31267,7 +31324,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _kopieIdx = (!opts.fromCreation && !opts.sofortGuss) ? handIndex : undefined;
     const _lvOpts = { ...(_kopieIdx !== undefined ? { handIdx: _kopieIdx } : {}), ...(heroOwner !== pi ? { levelSourcePi: pi } : {}) };
     // ★ 1.12.2026 (Trixie): Grund merken — der Socket-Weg meldet „Held hat das Level nicht" dem Spieler (`action_rejected {grund:'level'}`), statt still zu verwerfen.
-    if (!opts.sofortGuss && !_bypassesCasterReq && !this.heroMeetsLevelReq(heroOwner, heroIdx, cardData, _lvOpts)) { this._validateGrund = 'level'; return null; }
+    if (!opts.sofortGuss && !_bypassesCasterReq && !_tauschplatz && !this.heroMeetsLevelReq(heroOwner, heroIdx, cardData, _lvOpts)) { this._validateGrund = 'level'; return null; }
     // ★ W7b (M02-25, Al 14.10.: der Server prueft nach): Wisdom-Abwurf braucht Material. Dieselbe Pruefung wie die
     // Spielbarkeitslisten (`getHeroPlayableCards`, v1279/v1288) – hier als autoritatives Tor, damit ein Zauber ueber
     // der eigenen Stufe nicht gratis wirkt, wenn ein veraenderter Client/die CPU an der UI-Liste vorbeispielt.
@@ -37417,7 +37474,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._promptCardStack.push(inst.name);
     const prevSrc = this._currentEffectSource;
     this._currentEffectSource = {
-      cardName: inst.name, owner: playerIdx, cardType: 'CreatureEffect',
+      cardName: inst.name, owner: playerIdx, cardType: this.aktivEffektTyp(inst),
     };
     const prevAktiv = this._activeCreatureEffect;
     this._activeCreatureEffect = { instId: inst.id, cardName: inst.name, owner: playerIdx };
@@ -37555,6 +37612,16 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Typ des Ketten- bzw. Quellglieds eines aktiven Support-Zonen-Effekts: 'CreatureEffect' — oder 'TokenEffect' für Tokens, die ausdrücklich keine Creature sind (Puppets).
+   * Spielgestalter 24.12.2026: „Puppets sind keine Creatures" — was auf „a Creature's effect" reagiert (Spearman, Assault for Teocuilatl, Gigantisaur Skull, Dark Deal, Idej Projector …),
+   * antwortet auf sie nicht.
+   */
+  aktivEffektTyp(inst) {
+    const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst?.name];
+    return cd && hasCardType(cd, 'Token') && !hasCardType(cd, 'Creature') ? 'TokenEffect' : 'CreatureEffect';
+  }
+
+  /**
    * Reaktionsfenster auf die Aktivierung eines Kreatureneffekts, den eine KARTE ausloest (Singing, Great Offensive) — dasselbe Fenster wie bei der regulaeren
    * Aktivierung im Server (Spearman, Dark Deal, Gigantisaur Skull …). Liefert das Kettenergebnis (`negated`: der Effekt faellt aus, `chainFormed`). Der Aufrufer
    * ruft danach `reactivateCreatureEffect` und am Ende `beendeDarkDeal(inst)`.
@@ -37564,7 +37631,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     gs._creatureEffectActivationContext = { activatingInst: inst, activator: pi, creatureName: inst.name, heroIdx: inst.heroIdx };
     try {
       return await this.executeCardWithChain({
-        cardName: inst.name, owner: pi, heroIdx: inst.heroIdx, cardType: 'CreatureEffect', goldCost: 0, resolve: null, fromBoard: true,
+        cardName: inst.name, owner: pi, heroIdx: inst.heroIdx, cardType: this.aktivEffektTyp(inst), goldCost: 0, resolve: null, fromBoard: true,
       });
     } finally { delete gs._creatureEffectActivationContext; }
   }
@@ -37597,7 +37664,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._promptCardStack.push(inst.name);
     const prevSrc = this._currentEffectSource;
     this._currentEffectSource = {
-      cardName: inst.name, owner: playerIdx, cardType: 'CreatureEffect',
+      cardName: inst.name, owner: playerIdx, cardType: this.aktivEffektTyp(inst),
     };
     // Derselbe hook-feste Marker wie in `doActivateCreatureEffect`.
     const prevAktiv = this._activeCreatureEffect;
@@ -38722,7 +38789,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // bei temporaerer Kontrolle darf er weiter platzieren (Zustand des Helden egal, die Kontrolle bzw. der Besitz zaehlt). Der Kontrolleur platziert wie bisher.
     // `opts.wirtFuehrt` („a Hero your opponent controls"): die Regel gilt nur für „deine Heroes" — der eigene, dem Gegner überlassene Hero ist dort ein legaler Gastgeber.
     const wirt = opts.wirtFuehrt ? this.kontrolleurVonHeld(feld, heroIdx) : playerIdx;   // wer die Kreatur führt
-    if (!opts.wirtFuehrt && !this.zonenRechtAmHeld(playerIdx, feld, heroIdx)) {
+    if (!opts.wirtFuehrt && !opts.heldenUnabhaengig && !this.zonenRechtAmHeld(playerIdx, feld, heroIdx)) {   // `heldenUnabhaengig`: Deepsea-Tausch in den Platz einer eigenen Creature (Spielgestalter 24.12.2026)
       this.log('placement_blocked', { card: cardName, reason: 'hero_not_controlled', heroIdx });
       return null;
     }
@@ -39306,7 +39373,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           continue;
         }
       }
-      const owner = _ueber ? (inst.counters?._heldKreatur?.seite ?? inst.heroOwner) : (inst.controller ?? inst.owner);
+      const owner = _ueber ? (inst.counters?._heldKreatur?.seite ?? inst.heroOwner) : this.physicalSide(inst);   // der Hero der Spalte, wer auch immer die Karte führt
       const hero = this.gs.players[owner]?.heroes?.[inst.heroIdx];
       e._pooledToHero = true;
       if (!hero?.name || hero.hp <= 0) {
@@ -44137,7 +44204,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // liegen muessen (Als Ruling 3.9.). Ein Skript darf mehrere Waechter
     // als `boardGuards: [ … ]` exportieren (Luck-Umleitung + Preserve-
     // Negation getrennt); ohne Array ist das Skript selbst der Waechter.
-    for (const bInst of this.cardInstances) {
+    for (const bInst of [...this._zaehlerWaechter(targetOwnerIdx), ...this.cardInstances]) {
+      if (!bInst._waechter) {
       // Ausrüstung am (dauerhaft) übernommenen Hero wirkt für den, der ihn kontrolliert (Anti-Magnetic Armor); eine Creature bleibt bei ihrem eigenen Kontrolleur.
       const _wirtB = bInst.zone === ZONES.SUPPORT && !this.isChoosableAsCreature(bInst, this.getEffectiveCardData(bInst)) ? this.gs.players[this.physicalSide(bInst)]?.heroes?.[bInst.heroIdx] : null;
       if ((_wirtB?.name ? this.heroSideOf(this.physicalSide(bInst), _wirtB) : (bInst.controller ?? bInst.owner)) !== targetOwnerIdx) continue;
@@ -44146,8 +44214,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         const hObj = ps.heroes?.[bInst.heroIdx];
         if (!hObj?.name || hObj.hp <= 0 || hObj.name !== bInst.name) continue;
       } else if (bInst.zone !== ZONES.SUPPORT) continue;
-      const bScript = loadCardEffect(bInst.counters?._effectOverride || bInst.name);
-      if (!bScript) continue;
+      }
+      const bScript = bInst._waechter || loadCardEffect(bInst.counters?._effectOverride || bInst.name);
+      if (!bScript || bScript.waechterAmZaehler) continue;
       const guardsB = Array.isArray(bScript.boardGuards) ? bScript.boardGuards : [bScript];
       if ((bInst.counters?.negated || bInst.counters?.nulled || bInst.counters?.stunned) && !this._creatureNegationProof(bInst)) continue;
       for (const g of guardsB) {
@@ -44714,14 +44783,34 @@ this._deathWatch = (this._deathWatchStack || []).length
     const hooks = script?.hooks || {};
     const name = hooks.onIdentityGained ? 'onIdentityGained'
       : (hooks.onGameStart ? 'onGameStart' : null);
-    if (!name) return;
     try {
-      await this.runHooks(name, {
+      if (name) await this.runHooks(name, {
         _onlyCard: inst, gameState: this.gs,
         gainedEffect: true, grund, _skipReactionCheck: true,
       });
     } catch (err) {
       console.error(`[Engine] initGainedHeroEffect ${inst.name}:`, err.message);
+    }
+    await this.startTeilNachholen(inst, grund);
+  }
+
+  /**
+   * Spielgestalter 24.12.2026 (Hel, Kassaran): „wer ihren Effekt mitten im Spiel gewinnt, holt den ‚At the start of the game'-Teil beim Gewinnen nach" — für JEDEN Hero mit einem
+   * `onBeforeHandDraw` (Bill, Hel, Idej Lords, Kassaran, Sid, Tri Fecta, Vena) und jeden Weg: gewonnener Effekt (Dangerous Knowledge, Pseudonia, Initiation Ritual), angenommene Gestalt
+   * (???, the Shapeshifter) und aufgelegte Form (True Form). Je Hero und Effekt EINMAL (`hero._startTeil`); Night erbt ihn von den gelöschten Heroes, für die er schon lief
+   * (`startTeilErben(engine, { seite, von, nach, alt, neu })` im Skript: was der Start am Hero hinterlassen hat).
+   * Der Hook sieht `ctx.gainedEffect` (keine Wartezeit auf die Eröffnungs-Einblendung) und `ctx.cardHeroOwner` = Brettseite des Heroes.
+   */
+  async startTeilNachholen(inst, grund = null) {
+    const name = inst?.counters?._effectOverride || inst?.name;
+    if (!name || typeof loadCardEffect(name)?.hooks?.onBeforeHandDraw !== 'function') return;
+    const hero = this.gs.players[this.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+    if (!hero?.name || hero.hp <= 0 || (hero._startTeil || []).includes(name)) return;
+    (hero._startTeil ||= []).push(name);
+    try {
+      await this.runHooks('onBeforeHandDraw', { _onlyCard: inst, _begleiterStart: true, gainedEffect: true, grund, _skipReactionCheck: true });
+    } catch (err) {
+      console.error(`[Engine] startTeilNachholen ${name}:`, err.message);
     }
   }
 
@@ -46360,8 +46449,8 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Als Vorgabe 29.9.: regulaere Surprise Zones nach KONTROLLE — alle
    * Helden, die `playerIdx` gerade kontrolliert (`surpriseKontrolleur`),
    * erst die eigene Spalte, dann geliehene Gegnerhelden. `seite` =
-   * Brettseite der Zone. Bakhm-Slots bleiben auf der eigenen Spalte
-   * (Kreaturen gehen nicht mit dem Helden mit).
+   * Brettseite der Zone. Bakhm-Slots ebenso (Spielgestalter 24.12.2026: „genau wie normale Surprises auch"): die verdeckte Karte
+   * gehorcht, wer Bakhm kontrolliert (`gebundeneAbgleichen`); erst aufgedeckt ist sie eine eigenständige Creature.
    *
    * NUR FUERS AKTIVIEREN: Bakhm-Slots fehlen bei totem, eingefrorenem, betaeubtem/umsponnenem oder negiertem Bakhm (er kann sie dann
    * nicht ausloesen). Ob eine Karte als Surprise EXISTIERT, zaehlt, waehlbar ist, abgelegt/aufgedeckt werden kann, sagt
@@ -46391,21 +46480,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // Bakhm's support zones — face-down surprise creatures
-    for (let heroIdx = 0; heroIdx < (ps.heroes || []).length; heroIdx++) {
-      const hero = ps.heroes[heroIdx];
+    for (const seite of [playerIdx, this.opponentOf(playerIdx)]) for (let heroIdx = 0; heroIdx < (this.gs.players[seite]?.heroes || []).length; heroIdx++) {
+      const sps = this.gs.players[seite], hero = sps.heroes[heroIdx];
       if (!hero?.name || hero.hp <= 0) continue;
       if (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
-      if (this._isHeroMummified(playerIdx, heroIdx) || this._isHeroPiggyfied(playerIdx, heroIdx)) continue;   // Effekt ersetzt (Mummy Token) bzw. negiert (Piggyfied Hero)
+      if (this.surpriseKontrolleur(seite, heroIdx) !== playerIdx) continue;
+      if (this._isHeroMummified(seite, heroIdx) || this._isHeroPiggyfied(seite, heroIdx)) continue;   // Effekt ersetzt (Mummy Token) bzw. negiert (Piggyfied Hero)
       // Check if this hero is Bakhm
       const heroScript = this.heroScript(hero);
       if (!heroScript?.isBakhmHero) continue;
       // Scan support zones for face-down surprise creatures
-      for (let si = 0; si < (ps.supportZones[heroIdx] || []).length; si++) {
-        const slot = (ps.supportZones[heroIdx] || [])[si] || [];
+      for (let si = 0; si < (sps.supportZones[heroIdx] || []).length; si++) {
+        const slot = (sps.supportZones[heroIdx] || [])[si] || [];
         if (slot.length === 0) continue;
         const cardName = slot[0];
         const inst = this.cardInstances.find(c =>
-          c.owner === playerIdx && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si && c.name === cardName
+          c.owner === seite && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si && c.name === cardName
         );
         if (!inst?.faceDown) continue;
         if (!this.istBakhmSlotSurprise(inst)) continue;   // Ruling 2.12.2026 (Rha'Bi): eine fremd verdeckt gelegte Karte ist keine Surprise
@@ -46416,7 +46506,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           cardName,
           isBakhmSlot: true,
           zoneSlot: si,
-          seite: playerIdx,
+          seite,
         });
       }
     }
@@ -46523,7 +46613,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ★ Ruling 2.12.2026 (siehe `istBakhmSlotSurprise`): ALLE Surprises auf dem Brett — für Effekte, die Surprises zählen, wählen, ablegen, aufdecken, zurücknehmen, ansehen …
    * NICHT für das Aktivieren (dafür bleibt `_getAllSurpriseEntries` mit seiner Statussperre der Bakhm-Slots).
    *   • reguläre Surprise Zones nach KONTROLLE (`surpriseKontrolleur`, wie `_getAllSurpriseEntries`; `seite` = Brettseite der Zone);
-   *   • verdeckte Surprises in Bakhm-Support-Zones (`istBakhmSlotSurprise`), Kontrolleur = Kontrolleur der Karte (Kreaturen gehen nicht mit dem Helden mit).
+   *   • verdeckte Surprises in Bakhm-Support-Zones (`istBakhmSlotSurprise`), Kontrolleur = Kontrolleur des Bakhm (`gebundeneAbgleichen`).
    * opts:
    *   kontrolleur  — Spielerindex (oder Liste); ohne Angabe: alle Spieler.
    *   nurVerdeckt  — Vorgabe true: offen liegende Karten der Surprise Zones (Spider Silk Bridge, Glass Wall nach der Aktivierung) weglassen.
@@ -46689,7 +46779,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _surpriseAnwender(playerIdx, entry, kann) {
     const seite = entry.seite ?? playerIdx;
     const out = [];
-    if (kann(entry.heroIdx, entry.isBakhmSlot ? { isBakhmSlot: true } : { reaktor: playerIdx })) {
+    if (kann(entry.heroIdx, { reaktor: playerIdx, ...(entry.isBakhmSlot ? { isBakhmSlot: true } : {}) })) {
       out.push({ heroIdx: entry.heroIdx, opts: entry.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: entry.zoneSlot } : {} });
     }
     if (!this._controllerHasBrainSpider(playerIdx)) return out;
@@ -53132,7 +53222,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _affectScope() {
     const cur = this._currentEffectSource;
     if (!cur?.cardName || !isSeat(this, cur.owner)) return null;
-    if (cur.cardType !== 'Spell' && cur.cardType !== 'Attack' && cur.cardType !== 'CreatureEffect') return null;
+    if (cur.cardType !== 'Spell' && cur.cardType !== 'Attack' && cur.cardType !== 'CreatureEffect' && cur.cardType !== 'TokenEffect') return null;
     return cur;
   }
 
@@ -54687,7 +54777,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Als Vorgabe 29.9.: eine Surprise-Kreatur am geliehenen Helden ist
     // eine Beschwoerung ueber ihn — nur mit dem Beschwoerungsrecht.
-    if (reaktor !== playerIdx && !opts.isBakhmSlot && hasCardType(cardData, 'Creature')
+    if (reaktor !== playerIdx && hasCardType(cardData, 'Creature')
         && !this.kontrollRechte(playerIdx, heroIdx).beschwoeren) return false;
 
     // W28a (Al, 21.10.2026, Rueckfrage zu N1-16: „Korrekt, auch keine Creature-Surprises"): ein Held, der KEINE Kreaturen beschwoeren darf, aktiviert auch keine
@@ -54949,7 +55039,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ W75a: auch die erzwungenen Wege (Cute Spider, Sabrina, Telekinesis …) respektieren das harte Once-per-turn der Aktivierung.
     // ★ W76a: ebenso die Pro-Spiel-Grenze (`oncePerGame`: Tharxian Horse) — eine verbrauchte Surprise lässt sich auch aus Deck/Ablage nicht erzwingen.
     if (script?.surpriseHartOPT || script?.oncePerGame || script?.oncePerGameKey) {
-      const _hartSteuerer = (opts.isBakhmSlot || opts.fromDiscard || opts.fromDeck)
+      const _hartSteuerer = (opts.fromDiscard || opts.fromDeck)
         ? (Number.isInteger(opts.steuerer) ? opts.steuerer : playerIdx)
         : this.surpriseKontrolleur(playerIdx, heroIdx);
       if (!this.surpriseAktivierbarJetzt(_hartSteuerer, cardName)) {
@@ -55036,12 +55126,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Als Vorgabe 29.9.: „Surprises soll der aktuelle Kontrolleur
     // auslösen können." `playerIdx` bleibt die BRETTSEITE (Zone, Instanz,
     // Kreaturplatz); `steuerer` ist der Ausloeser (Kontrolleur des
-    // Helden) — Prompts, Hand, Log, Aufdecken fuer den Gegner. Bakhm-Slots,
+    // Helden, auch bei Bakhm-Slots) — Prompts, Hand, Log, Aufdecken fuer den Gegner.
     // Ablage- und Deck-Aktivierungen bleiben bei `playerIdx`.
     // Ablage/Deck: `opts.steuerer` (Sabrina, Cute Spider ueber einen
     // geliehenen Helden — Karte aus Deck/Ablage des Ausloesers).
-    const steuerer = isBakhmSlot ? playerIdx
-      : (opts.fromDiscard || opts.fromDeck)
+    const steuerer = (opts.fromDiscard || opts.fromDeck)
         ? (Number.isInteger(opts.steuerer) ? opts.steuerer : playerIdx)
         : this.surpriseKontrolleur(playerIdx, heroIdx);
 
@@ -68172,8 +68261,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const mine = list.filter(t => (t.controller ?? t.owner) === ownerIdx && !negated.has(t.id));
       if (mine.length === 0) continue;
       for (const gInst of this._boardGuardInstances(ownerIdx)) {
-        const gScript = loadCardEffect(gInst.counters?._effectOverride || gInst.name);
-        if (!gScript) continue;
+        const gScript = gInst._waechter || loadCardEffect(gInst.counters?._effectOverride || gInst.name);
+        if (!gScript || gScript.waechterAmZaehler) continue;
         if (gInst.counters?.negated || gInst.counters?.nulled || gInst.counters?.stunned) continue;
         const guards = Array.isArray(gScript.boardGuards) ? gScript.boardGuards : [gScript];
         for (const g of guards) {
@@ -68274,13 +68363,21 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _boardGuardInstances(ownerIdx) {
     const ps = this.gs.players[ownerIdx];
-    return this.cardInstances.filter(inst => {
+    return [...this._zaehlerWaechter(ownerIdx), ...this.cardInstances.filter(inst => {
       if ((inst.controller ?? inst.owner) !== ownerIdx || inst.faceDown) return false;
       if (inst.zone === ZONES.SUPPORT) return true;
       if (inst.zone !== ZONES.HERO) return false;
       const h = ps?.heroes?.[inst.heroIdx];
       return !!h?.name && h.hp > 0 && h.name === inst.name;
-    });
+    })];
+  }
+
+  /**
+   * Spielgestalter 24.12.2026: Luck/Preserve Counter löst ein, wessen Ziele sie tragen — auch wenn Tri Fecta/Tri Ad gerade (oder wieder) der Gegner führt. Die Wächter hängen darum an den
+   * Countern, nicht an Hero oder Token (deren Skripte tragen `waechterAmZaehler`): eine Stellvertreter-Instanz je Spieler mit `_waechter: { boardGuards }`.
+   */
+  _zaehlerWaechter(ownerIdx) {
+    return require('./_puppets-shared').zaehlerWaechter(this, ownerIdx);
   }
 
   async _applyBoardAoeGuards(entries, sourcePi, sourceCard) {
@@ -68291,8 +68388,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const mine = kept.filter(e => (e.inst?.controller ?? e.inst?.owner) === ownerIdx);
       if (mine.length === 0) continue;
       for (const gInst of this._boardGuardInstances(ownerIdx)) {
-        const gScript = loadCardEffect(gInst.counters?._effectOverride || gInst.name);
-        if (!gScript) continue;
+        const gScript = gInst._waechter || loadCardEffect(gInst.counters?._effectOverride || gInst.name);
+        if (!gScript || gScript.waechterAmZaehler) continue;
         if (gInst.counters?.negated || gInst.counters?.nulled || gInst.counters?.stunned) continue;
         const _srcScriptG = sourceCard?.name ? loadCardEffect(sourceCard.name) : null;
         if (_srcScriptG?.opponentCannotReact) continue;   // Spielgestalter-Entscheidung 16.11.2026: „cannot be negated" laesst den Waechter zu (nutzlose Aktivierung); „cannot react" nicht
@@ -70612,7 +70709,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_selbstLoeschend && !(effectiveCd && hasCardType(effectiveCd, 'Token')) && loadCardEffect(e.inst.name)?.beforeDelete) {
         const _loeschQuelle = _ghazmaLoescht ? 'Ghazma' : _ersatzLoescht ? 'Vacarn / The Bonegrinder' : e.inst.name;   // selbstlöschend: Cute Hydra („When this Creature is defeated, delete it")
         _gerettet = await this._tryBeforeDelete(e.inst.name, e.inst.originalOwner, {
-          fromZone: 'support', fromInstance: null, source: _loeschQuelle,
+          fromZone: 'support', fromInstance: null, source: _loeschQuelle, kontrolleur: this.kontrolleurVon(e.inst),
         });
         if (_gerettet) this.log('delete_rescued', { card: e.inst.name, from: 'support', source: _loeschQuelle });
       }
@@ -73223,6 +73320,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   sync() {
     if (this._aborted) return;
+    this.gebundeneAbgleichen();
     if (this._ritualErben) this.angelegteHeldenEffekteAbgleichen();
     // v900: Sterbefenster-Diagnose — siehe `_deathWatch` im Todeszweig.
     if ((this._deathWatchStack || []).length && !this._fastMode && todesWacheAn()) {
@@ -73631,7 +73729,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // would silently revert the Resuscitation buff).
     const oldName = hero.name;
     await this._formAblegen(hero, hs, heroIdx, true);
-    const oldBaseMaxHp = cardDB[oldName]?.hp || 0;
+    await this._gewonneneRuhen(hero, hs, heroIdx, opts);
+    const oldBaseMaxHp = cardDB[hero._shapeshiftBase || oldName]?.hp || 0;   // die geliehene Gestalt von ??? bringt keine eigenen HP mit
     const newBaseMaxHp = newCardData.hp || oldBaseMaxHp;
     let ascensionDelta = newBaseMaxHp - oldBaseMaxHp;
     // W16d (A08-05): „cannot be increased in any way" (Paraseed Control, Divine Gift of Death …) gilt auch für den Aufstiegszuschlag.
@@ -73639,7 +73738,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // die feste Obergrenze (Resuscitation Potion …) fällt weg, die max HP kehren auf mindestens den gedruckten Wert der Basis zurück, die HP werden voll geheilt.
     const _ignoriertSenkung = !!ascendedScript?.ignoreMaxHpReduction;
     // ★ Night, the Herald of Chess (20.12.2026): „When this Hero Ascends, … its current and max HP do not change" — Heldenmarke `_hpBleibtBeiAufstieg` (vom Skript gesetzt): weder Zuschlag noch Abzug.
-    const _hpBleibt = !!hero._hpBleibtBeiAufstieg;
+    // Nur beim echten Aufstieg: eine bloß aufgelegte Form (True Form, Open Invitation) rechnet wie bei jedem Hero.
+    const _hpBleibt = !!hero._hpBleibtBeiAufstieg && !opts.notAnAscension;
     if (_ignoriertSenkung) delete hero.maxHpCapped;
     if (ascensionDelta > 0 && hero.maxHpCapped != null) {
       ascensionDelta = Math.max(0, Math.min(ascensionDelta, hero.maxHpCapped - (hero.maxHp || oldBaseMaxHp)));
@@ -73703,8 +73803,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this.fireFormChanged(hero, { kind: 'ascend', heroOwner: hs, playerIdx: pi, heroIdx, oldHeroName: oldName, newHeroName: cardName, newCardData });
     // ★ Night, the Herald of Chess (20.12.2026): „it keeps all effects gained this way" — die Namen der gelöschten Helden (`hero._nightGewonnen`) bleiben als GEWONNENE Effekte. Der Name, den der Held
     // bis hierher trug (Umbenennung), lieferte seinen Effekt über die eigene Karte; nach dem Formwechsel wird er zum gewonnenen Effekt (`grantHeroEffect` verweigert Doppelte und den eigenen Namen).
-    delete hero._hpBleibtBeiAufstieg;   // gilt nur für diesen einen Aufstieg
-    if (Array.isArray(hero._nightGewonnen) && hero._nightGewonnen.length) {
+    if (_hpBleibt) {   // gilt nur für diesen einen Aufstieg — und ebenso für den Abstieg von dieser Form (`performDescend`)
+      delete hero._hpBleibtBeiAufstieg;
+      (hero._hpBleibtTiefen ||= []).push((hero._formStack || []).length + 1);
+    }
+    if (!opts.notAnAscension && Array.isArray(hero._nightGewonnen) && hero._nightGewonnen.length) {
       for (const n of hero._nightGewonnen) this.grantHeroEffect(hs, heroIdx, n);
       await this.finishGainedHeroEffects(hs, heroIdx);
     }
@@ -73838,6 +73941,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // v704 (Tri Ad): Nachlauf des Formwechsels (HOPT-Stempel, Token-Tausch).
     if (plainForm) {
       try {
+        // „The user becomes that Hero": der Start-Teil der neuen Form (True Form auf Hel, Tri Fecta …).
+        const formInst = this.cardInstances.find(c => c.zone === ZONES.HERO && c.owner === hs && c.heroIdx === heroIdx);
+        if (formInst) await this.startTeilNachholen(formInst, 'form');
         if (typeof ascendedScript?.onPlainFormPlaced === 'function') {
           await ascendedScript.onPlainFormPlaced(this, pi, heroIdx, hs);
         }
@@ -74252,20 +74358,50 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * FORMWECHSEL — was ein Hero seinem Träger als Stempel gibt (Karians und Broghans Immunitäten, Idas Einzelziel, Friedhelms Aktionsgrenze, Taios ATK je Artefakt, Heinz' HP-Zuschlag,
    * Damsel-Cecilias Extra-Leben …), gehört der FORM: beim Aufstieg, unter True Form und beim Abstieg geht es mit ihr (`hooks.onIdentityLost`, derselbe Vertrag wie bei der geliehenen
-   * Gestalt des Shapeshifters). Aufruf VOR der Umbenennung. Skript-Marke `formwechselBehaelt` (Pseudonia): was sie selbst aufgenommen hat, überdauert eine Form ÜBER ihr.
+   * Gestalt des Shapeshifters). Aufruf VOR der Umbenennung. Pseudonias Aufgenommenes RUHT unter einer Form über ihr (Skript-Marke `aufgenommenesRuht`,
+   * `_gewonneneRuhen`) und wird darum nicht über `onIdentityLost` verworfen.
    */
   async _formAblegen(hero, hs, heroIdx, aufstieg) {
     const inst = this.cardInstances.find(c => c.zone === 'hero' && c.owner === hs && c.heroIdx === heroIdx);
-    if (!inst || (aufstieg && !hero._shapeshiftBase && loadCardEffect(inst.name)?.formwechselBehaelt)) return;
-    await this.loseHeroEffect(inst, 'formwechsel');
+    if (!inst || (aufstieg && !hero._shapeshiftBase && loadCardEffect(inst.name)?.aufgenommenesRuht)) return;
+    await this.loseHeroEffect(inst, aufstieg ? 'formAufgelegt' : 'formwechsel');
   }
 
   /** Gegenstück NACH der Umbenennung: eine gewöhnliche Hero-Karte, die (wieder) oben liegt, richtet ihre Stempel sofort ein — nur Karten, die sie auch abräumen (`onIdentityLost`). */
   async _formAntreten(hs, heroIdx) {
     const inst = this.cardInstances.find(c => c.zone === 'hero' && c.owner === hs && c.heroIdx === heroIdx);
     const script = inst && loadCardEffect(inst.name);
-    if (!script?.hooks?.onIdentityLost || script.onAscendSetup || script.formwechselBehaelt) return;
+    if (!script?.hooks?.onIdentityLost || script.onAscendSetup || script.aufgenommenesRuht) return;
     await this.initGainedHeroEffect(inst, 'formwechsel');
+  }
+
+  /**
+   * Spielgestalter 24.12.2026 („ALLE Pseudonia-Effekte werden *replaced*"): eine aufgelegte Form ersetzt die Effekte des Heroes darunter, auch die GEWONNENEN — solange sie liegt, ruhen sie.
+   *   • Pseudonia: alles Aufgenommene, unter jeder Form (samt Zähler, der erst mit ihr zurückkommt);
+   *   • True Form („its effects … are replaced with that Hero's"): alles Gewonnene, auch Dangerous Knowledge und Night;
+   *   • Night unter einer Form, die kein Aufstieg ist (Open Invitation, Tri Ad): ihr „When this Hero Ascends, it keeps all effects" greift dort nicht.
+   * Effekte, die eine Karte auf dem Brett gibt (Initiation Ritual, Tempelunas Feen), hängen an dieser Karte und bleiben. `_gewonneneWecken` holt sie beim Entfernen der Form zurück.
+   */
+  async _gewonneneRuhen(hero, hs, heroIdx, opts = {}) {
+    const pseudonia = !hero._shapeshiftBase && !!loadCardEffect(hero.name)?.aufgenommenesRuht;
+    const ruht = (n) => opts.trueForm || (pseudonia && (hero._pseudoniaAbsorbiert || []).includes(n)) || (opts.notAnAscension && (hero._nightGewonnen || []).includes(n));
+    const traeger = this.cardInstances.filter(c => c.counters?._gainedEffectOnly && c.owner === hs && c.heroIdx === heroIdx && c.zoneSlot === -1 && ruht(c.name));
+    const stand = {};
+    if (pseudonia) for (const k of ['_pseudoniaAbsorbiert', '_pseudoniaFremd', '_pseudoniaVormerk']) if (hero[k]) { stand[k] = hero[k]; delete hero[k]; }
+    if (traeger.length === 0 && Object.keys(stand).length === 0) return;
+    const namen = traeger.map(t => t.name);
+    for (const n of namen) await this.revokeHeroEffect(hs, heroIdx, n, 'formAufgelegt');
+    (hero._ruhendeEffekte ||= []).push({ tiefe: (hero._formStack || []).length + 1, namen, stand });
+  }
+
+  async _gewonneneWecken(hero, hs, heroIdx, tiefe) {
+    const e = Array.isArray(hero._ruhendeEffekte) && hero._ruhendeEffekte.at(-1);
+    if (!e || e.tiefe !== tiefe) return;
+    hero._ruhendeEffekte.pop();
+    if (hero._ruhendeEffekte.length === 0) delete hero._ruhendeEffekte;
+    Object.assign(hero, e.stand);
+    for (const n of e.namen) this.grantHeroEffect(hs, heroIdx, n);
+    await this.finishGainedHeroEffects(hs, heroIdx);
   }
 
   async performDescend(pi, heroIdx, opts = {}) {
@@ -74320,6 +74456,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     const newCardData = cardDB[newName];
     if (!newCardData) return { success: false };
 
+    // Night, the Herald of Chess (Spielgestalter 24.12.2026): der Aufstieg hat ihre HP nicht verändert, also nimmt auch der Abstieg von dieser Form nichts — die EINZIGE Ausnahme.
+    const _hpUnveraendert = Array.isArray(hero._hpBleibtTiefen) && hero._hpBleibtTiefen.at(-1) === stack.length;
+    if (_hpUnveraendert) {
+      hero._hpBleibtTiefen.pop();
+      if (hero._hpBleibtTiefen.length === 0) delete hero._hpBleibtTiefen;
+      hero._hpBleibtBeiAufstieg = true;   // engine-direkt-ok: wieder Night — ihr nächster Aufstieg ändert die HP ebenfalls nicht
+    }
+    const _tiefeVorher = stack.length;
     stack.pop();
     if (stack.length === 0) delete hero._formStack;
     await this._formAblegen(hero, hs, heroIdx, false);
@@ -74346,7 +74490,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     //   der Form, und duerfen beim Formwechsel nicht mitwandern.
     const oldBaseMaxHp = cardDB[oldName]?.hp || newCardData.hp || 0;   // Styx, the Opened Gate: „stats are equal to its base Hero's stats" (keine gedruckten HP) → Differenz 0
     const newBaseMaxHp = newCardData.hp || oldBaseMaxHp;
-    const descendDelta = newBaseMaxHp - oldBaseMaxHp;   // negative going down
+    const descendDelta = _hpUnveraendert ? 0 : newBaseMaxHp - oldBaseMaxHp;   // negative going down
     const alteHp = hero.hp || 0;
     const warBesiegt = alteHp <= 0;
     if (hero._trueForm) require('./_hero-creature-shared').maxHpZurueck(this, hero);   // True Form: die max HP sind die der Form, nicht die einer aufgelegten Creature (Hulijing)
@@ -74420,10 +74564,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Was nur die abgelegte Form ihrem Träger gab (Tempeluna: „gains the effects of …" samt angehängter Feen), geht mit ihr.
     { const _alt = loadCardEffect(oldName); if (typeof _alt?.onDescendFrom === 'function') { try { await _alt.onDescendFrom(this, hs, heroIdx, hero); } catch (err) { console.error('[onDescendFrom]', oldName, err.message); } } }
 
+    // Night: ihr angenommener Name lief unter der Ascended-Form als gewonnener Effekt; jetzt liefert ihn wieder die eigene Karte (sonst wirkte er doppelt).
+    if ((hero.gainedEffectNames || []).includes(newName) && !(hero._ritualEffekte || []).includes(newName)) await this.revokeHeroEffect(hs, heroIdx, newName, 'eigenerName');
+
     // Let the form we land on re-install its passive (bypassLevelReq etc.).
     const newScript = loadCardEffect(newName);
     if (newScript?.onAscendSetup) newScript.onAscendSetup(gs, hs, heroIdx, this);
     await this._formAntreten(hs, heroIdx);
+    await this._gewonneneWecken(hero, hs, heroIdx, _tiefeVorher);
     // ★ W55a: Formwechsel melden (siehe performAscension).
     await this.fireFormChanged(hero, { kind: 'descend', heroOwner: hs, playerIdx: pi, heroIdx, oldHeroName: oldName, newHeroName: newName, newCardData });
 

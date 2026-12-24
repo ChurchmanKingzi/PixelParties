@@ -48,13 +48,13 @@
 const {
   TRI_FECTA, TRI_AD, FECTA_SET, isPuppetToken, triAdHoptFree,
   puppetTokensInColumn, checkPuppetHeroDefeat, puppetSupportZonesLocked,
-  placePuppetToken,
-  PUPPET_HERO_GUARDS, purgePuppetCountersIfOrphaned,
+  placePuppetToken, raeumePuppets,
+  PUPPET_HERO_GUARDS, purgeAlleVerwaisten,
 } = require('./_puppets-shared');
 
 async function placeStartingSet(ctx, via) {
   const engine = ctx._engine;
-  const pi = ctx.cardOwner;
+  const pi = ctx.cardHeroOwner ?? ctx.cardOwner;   // Spalte = Brettseite
   const hi = ctx.cardHeroIdx;
   const ps = engine.gs.players[pi];
   const hero = ps?.heroes?.[hi];
@@ -63,7 +63,8 @@ async function placeStartingSet(ctx, via) {
   if (!ps.supportZones[hi]) ps.supportZones[hi] = [[], [], []];
   // Idempotent: bereits liegende Puppets (zweiter Hook-Pfad, Puzzle-
   // Vorplatzierung) werden nicht ueberschrieben.
-  if (puppetTokensInColumn(engine, pi, hi).length > 0) return;
+  if (hero._puppetSatz || puppetTokensInColumn(engine, pi, hi).length > 0) return;   // ein Satz je Hero: verlorene Puppets kommen nicht wieder
+  hero._puppetSatz = true;
   let placed = 0;
   for (let slot = 0; slot < FECTA_SET.length; slot++) {
     const zone = ps.supportZones[hi][slot] || [];
@@ -84,6 +85,7 @@ module.exports = {
   // v708: Luck-Umleitung und Preserve-Negation haengen am HELDEN — die
   // Counter sind jederzeit einloesbar, auch ohne Laki/Vinny (Al 3.9.).
   boardGuards: PUPPET_HERO_GUARDS,
+  waechterAmZaehler: true,   // gefragt wird je Spieler über die Counter (`engine._zaehlerWaechter`)
 
   /** Engine-Vertrag v704: Zonensperre dieser Spalte. */
   supportZonesLocked(engine, pi, heroIdx, opts) {
@@ -112,7 +114,7 @@ module.exports = {
     }
   },
 
-  /** True Form legt Tri Fecta auf einen anderen Hero: ohne Tokens sofort besiegt. */
+  /** True Form legt Tri Fecta auf einen anderen Hero: den Startsatz holt `startTeilNachholen` in die freien Zonen; ist keine frei, ist er ohne Tokens sofort besiegt. */
   onPlainFormPlaced: async (engine, pi, heroIdx, hs) => {
     await checkPuppetHeroDefeat(engine, hs ?? pi, heroIdx, { name: TRI_FECTA, owner: pi, heroIdx, heroOwner: hs ?? pi });
   },
@@ -126,6 +128,12 @@ module.exports = {
     },
     onBeforeHandDraw: async (ctx) => { await placeStartingSet(ctx, 'beforeHandDraw'); },
     onGameStart:      async (ctx) => { await placeStartingSet(ctx, 'gameStart'); },
+
+    /** Die Gestalt „Tri Fecta" endet (True Form entfernt, ??? verwandelt sich zurück): die Puppets sind an sie gebunden und verlassen das Brett. Unter einer Form ÜBER ihm bleiben sie liegen. */
+    onIdentityLost: async (ctx) => {
+      if (ctx.grund === 'formAufgelegt') return;
+      await raeumePuppets(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx);
+    },
 
     /** Token verlaesst die Spalte → ohne verbleibende Tokens besiegt. */
     onCardLeaveZone: async (ctx) => {
@@ -148,7 +156,7 @@ module.exports = {
       const dead = ctx.hero;
       // Styx 28.9.: der Held selbst (Objektvergleich statt Kontrolleur-Spalte).
       if (!dead || dead !== (ctx.attachedHero ?? ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx])) return;
-      purgePuppetCountersIfOrphaned(ctx._engine, ctx.cardOwner);
+      purgeAlleVerwaisten(ctx._engine);
     },
     onTurnStart: async (ctx) => {
       await checkPuppetHeroDefeat(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx,   // Styx 28.9.: Brettseite

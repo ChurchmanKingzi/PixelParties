@@ -115,6 +115,8 @@ const PUPPET_TOKEN_BASE = {
   // gestunnt/negiert und bei totem Spaltenhelden.
   bypassStatusFilter: true,
   bypassDeadHeroFilter: true,
+  // Spielgestalter 24.12.2026: anders als Creatures an Tri Fecta/Tri Ad gebunden — der Token gehorcht, wer den Hero kontrolliert (`engine.gebundeneAbgleichen`).
+  anHeldGebunden: (engine, hero) => heroHasPuppetEffect(hero),
 };
 
 /**
@@ -137,7 +139,7 @@ const PUPPET_TOKEN_HOOKS = {
   },
 };
 
-// ── Aktivsperre ────────────────────────────────────────────────────
+// ── Aktivsperre (`pi` = Brettseite der Spalte) ────────────────────────────────────────────────────
 function lockKey(pi, heroIdx) { return `${pi}-${heroIdx}`; }
 
 /** Hat in dieser Spalte diesen Zug schon ein ANDERES Token aktiviert? */
@@ -191,7 +193,7 @@ function setPuppetSwapLock(engine, pi, heroIdx, on) {
 function puppetGlow(engine, pi, inst, sfx = 'ability_activate') {
   if (!inst) return;
   engine._broadcastEvent('effect_source_glow', {
-    playerIdx: pi, cardName: inst.name, origin: 'board', sfx,
+    playerIdx: engine.physicalSide(inst), cardName: inst.name, origin: 'board', sfx,
     zone: inst.zone, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
   });
 }
@@ -206,18 +208,18 @@ function canUsePuppetActive(ctx) {
   if (isPuppetSwapInProgress(engine, pi, inst.heroIdx)) return false;
   // Als Vorgabe 29.9.: geliehene Spalte — der Tausch sperrt unter der
   // Brettseite, der Engine-Stempel unter dem Kontrolleur. Beide pruefen.
-  const seite = engine.physicalSide?.(inst) ?? pi;
+  const seite = engine.physicalSide(inst);
   if (seite !== pi && isPuppetSwapInProgress(engine, seite, inst.heroIdx)) return false;
   const hero =engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];   // Styx 28.9.: Brettseite
   if (!hero?.name || hero.hp <= 0) return false;
-  if (isPuppetActiveLocked(engine, pi, inst.heroIdx, inst.id)) return false;
+  if (isPuppetActiveLocked(engine, seite, inst.heroIdx, inst.id)) return false;   // je Spalte (Brettseite), nicht je Kontrolleur
   return true;
 }
 
 // ── Tokens der Spalte ──────────────────────────────────────────────
 function puppetTokensInColumn(engine, pi, heroIdx, opts = {}) {
   return engine.cardInstances.filter(c =>
-    (c.controller ?? c.owner) === pi && c.zone === ZONES.SUPPORT
+    c.zone === ZONES.SUPPORT && engine.physicalSide(c) === pi   // Spalte = Brettseite, auch wenn Hero und Tokens gerade dem Gegner gehorchen
     && c.heroIdx === heroIdx && isPuppetToken(c.name)
     && (!opts.excludeId || c.id !== opts.excludeId));
 }
@@ -230,19 +232,13 @@ function puppetTokensInColumn(engine, pi, heroIdx, opts = {}) {
  */
 async function checkPuppetHeroDefeat(engine, pi, heroIdx, source, excludeId) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
-  if (!hero?.name || hero.hp <= 0 || !heroHasPuppetEffect(hero)) return false;
-  if (puppetTokensInColumn(engine, pi, heroIdx, { excludeId }).length > 0) return false;
-  // ★ W16b (A03-futuretech-04, Text „has no Tokens in its Support Zones"): gezählt wird, was PHYSISCH in den Zonen dieses Helden steht —
-  // auch ein gestohlener Token (Kontrolle beim Gegner) steht weiter in der Spalte; er hält den Helden am Leben.
-  const _physisch = engine.cardInstances.some(c =>
-    c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && isPuppetToken(c.name)
-    && engine.physicalSide(c) === pi && (!excludeId || c.id !== excludeId));
-  if (_physisch) return false;
+  if (!hero?.name || hero.hp <= 0 || hero._puppetsGehen || !heroHasPuppetEffect(hero)) return false;
+  if (puppetTokensInColumn(engine, pi, heroIdx, { excludeId }).length > 0) return false;   // W16b (Text „has no Tokens in its Support Zones"): auch ein gestohlener Token steht noch da
   engine.log('puppet_hero_no_tokens', { hero: hero.name, player: engine.gs.players[pi]?.username });
   await engine.actionDefeatHero(source || { name: hero.name, owner: pi, heroIdx }, hero, {
     respectFirstTurnProtection: false, reason: 'no_puppet_tokens',
   });
-  purgePuppetCountersIfOrphaned(engine, pi);
+  purgeAlleVerwaisten(engine);
   engine.sync();
   return true;
 }
@@ -289,6 +285,17 @@ async function placePuppetToken(engine, pi, heroIdx, tokenName, slot, opts = {})
   });
   if (res?.inst) markNoSummoningSickness(res.inst);
   return res;
+}
+
+/** Der Puppet-Effekt des Heroes endet (`onIdentityLost`): seine Tokens verschwinden mit ihm, ohne dass ihn das besiegt. */
+async function raeumePuppets(engine, seite, heroIdx) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  const tokens = puppetTokensInColumn(engine, seite, heroIdx);
+  if (!hero || tokens.length === 0) return;
+  hero._puppetsGehen = true;
+  try { for (const t of tokens) await engine.actionMoveCard(t, 'deleted', -1, -1, { source: TRI_FECTA, _skipReactionCheck: true }); }
+  finally { delete hero._puppetsGehen; }
+  delete hero._puppetSatz;
 }
 
 /**
@@ -397,14 +404,16 @@ function instForTarget(engine, t) {
 
 // ── Luck / Preserve: Einloesung an den HELDEN (Als Ruling 3.9.) ───────
 // Liegen die Counter einmal, sind sie JEDERZEIT einloesbar — auch ohne
-// Laki/Vinny auf dem Brett. Traeger der Waechter sind deshalb Tri Fecta
-// und Tri Ad (`boardGuards`, Engine-Scan v708 auf lebenden Helden-
-// Instanzen). Verliert ein Spieler beide Helden, verschwinden alle seine
-// Luck/Preserve Counter (`purgePuppetCountersIfOrphaned`).
+// Laki/Vinny auf dem Brett. Traeger der Waechter sind deshalb die Counter
+// selbst (`zaehlerWaechter`, `engine._zaehlerWaechter`). Fallen beide
+// Helden, verschwinden die Luck/Preserve Counter (`purgePuppetCountersIfOrphaned`).
+// Spielgestalter 24.12.2026: eine UEBERNAHME (und die Rueckgabe) nimmt dagegen
+// nichts weg — jeder behaelt und loest ein, was auf seinen Zielen liegt.
 
-/** Kontrolliert der Spieler einen lebenden Tri Fecta / Tri Ad? */
+/** Kontrolliert der Spieler einen lebenden Tri Fecta / Tri Ad — oder steht einer in seiner Spalte (gerade uebernommen)? */
 function playerControlsPuppetHero(engine, pi) {
-  return (engine.gs.players[pi]?.heroes || []).some(h => h?.name && h.hp > 0 && heroHasPuppetEffect(h));
+  return engine.gs.players.some((ps, seite) => (ps?.heroes || []).some(h =>
+    h?.name && h.hp > 0 && heroHasPuppetEffect(h) && (seite === pi || engine.heroSideOf(seite, h) === pi)));
 }
 
 /** Kontrolliert der Spieler das Token `name` selbst (gestohlene Laki/Vinny) an einem lebenden Helden? */
@@ -413,20 +422,14 @@ function playerControlsPuppetToken(engine, pi, name, excludeId) {
     && (engine.gs.players[engine.physicalSide(c)]?.heroes?.[c.heroIdx]?.hp || 0) > 0);
 }
 
-/**
- * Wächter für das Token SELBST (Spielgestalter 23.12.2026: wer Laki stiehlt, darf die Luck Counter auch ohne eigenen Tri Fecta/Tri Ad einlösen; ebenso Vinny).
- * Wer einen lebenden Puppet-Helden führt, löst über diesen ein — keine doppelte Frage.
- */
-function tokenGuard(guard) {
-  const g = { ...guard };
-  for (const k of ['canBoardRedirect', 'canGuardEffect', 'canGuardAoe']) {
-    if (typeof guard[k] !== 'function') continue;
-    g[k] = (gs, ownerIdx, ...rest) => {
-      const engine = gs?._engineRef;
-      return !!engine && !playerControlsPuppetHero(engine, ownerIdx) && guard[k](gs, ownerIdx, ...rest);
-    };
-  }
-  return g;
+/** Die Wächter eines Spielers, an dessen Zielen Luck/Preserve Counter liegen: eine Stellvertreter-Instanz (Vertrag `engine._zaehlerWaechter`), sonst leer. */
+function zaehlerWaechter(engine, pi) {
+  const { heroes, creatures } = collectAllyTargets(engine, pi);
+  const luck = heroes.some(h => h.hero._luckCounter) || creatures.some(c => c.counters?.luck);
+  const preserve = creatures.some(c => c.counters?.preserve);
+  const boardGuards = [...(luck ? [LUCK_GUARD] : []), ...(preserve ? [PRESERVE_GUARD] : [])];
+  if (boardGuards.length === 0) return [];
+  return [{ id: 'puppet-counter', name: luck ? LAKI : VINNY, owner: pi, controller: pi, heroIdx: -1, counters: {}, _waechter: { boardGuards } }];
 }
 
 function hasLuck(engine, ownerIdx, t) {
@@ -452,6 +455,11 @@ function removeAllPreserve(engine, pi) {
     if (inst.counters?.preserve) { delete inst.counters.preserve; n++; }
   }
   return n;
+}
+
+/** Tri Fecta/Tri Ad ist besiegt: die Counter jedes Spielers, dem keiner mehr bleibt, verschwinden (auch die eines Gegners, der den Hero geliehen hatte). */
+function purgeAlleVerwaisten(engine) {
+  for (let pi = 0; pi < engine.gs.players.length; pi++) purgePuppetCountersIfOrphaned(engine, pi);
 }
 
 /** Ohne Tri Fecta/Tri Ad verschwinden alle Luck/Preserve Counter des Spielers. */
@@ -613,7 +621,7 @@ const PRESERVE_GUARD = {
     const { dropInstIds, removed } = bezahlt;
     for (const e of entries) {
       if (!dropInstIds.includes(e.inst?.id)) continue;
-      engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: ownerIdx, heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });
+      engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: engine.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });
     }
     engine.log('vinny_negate_aoe', { player: engine.gs.players[ownerIdx]?.username, targets: dropInstIds.length, countersRemoved: removed });
     engine.sync();
@@ -640,8 +648,8 @@ module.exports = {
   isPuppetToken, isPuppetHero, heroHasPuppetEffect, triAdHoptFree, stampTriAdHopt,
   isPuppetActiveLocked, lockPuppetActives, canUsePuppetActive, isPuppetSwapInProgress, setPuppetSwapLock, puppetGlow,
   puppetTokensInColumn, checkPuppetHeroDefeat, puppetSupportZonesLocked,
-  placePuppetToken, swapPuppetTokens,
+  placePuppetToken, raeumePuppets, swapPuppetTokens,
   collectAllyTargets, isOpponentSource, instForTarget, scriptOf,
-  playerControlsPuppetHero, purgePuppetCountersIfOrphaned, removeAllLuck, removeAllPreserve,
-  LUCK_GUARD, PRESERVE_GUARD, PUPPET_HERO_GUARDS, tokenGuard,
+  playerControlsPuppetHero, purgePuppetCountersIfOrphaned, purgeAlleVerwaisten, removeAllLuck, removeAllPreserve,
+  LUCK_GUARD, PRESERVE_GUARD, PUPPET_HERO_GUARDS, zaehlerWaechter,
 };

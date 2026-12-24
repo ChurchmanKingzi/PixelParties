@@ -6644,7 +6644,8 @@ function sendGameState(room, playerIdx, extra) {
           c.owner === pi && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.faceDown
           && (pi !== playerIdx || c.counters?._rhabiPlaced)   // Rha'Bi: auch der Inhaber der Zone sieht nur die Rückseite
         );
-        if (inst?.faceDown && !inst.knownToOpponent) return ['?']; // Unknown face-down: show cardback
+        // Bakhm: wer ihn kontrolliert, sieht seine verdeckten Surprises (wie W19b für die Surprise Zone)
+        if (inst?.faceDown && !inst.knownToOpponent && !(!inst.counters?._rhabiPlaced && room.engine.kontrolleurVon(inst) === playerIdx)) return ['?']; // Unknown face-down: show cardback
         return slot;
       })),
       islandZoneCount: ps.islandZoneCount || [0,0,0],
@@ -11625,7 +11626,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     let creatureEffectChainResult;
     try {
       creatureEffectChainResult = await room.engine.executeCardWithChain({
-        cardName: creatureName, owner: pi, heroIdx, cardType: 'CreatureEffect',
+        cardName: creatureName, owner: pi, heroIdx, cardType: room.engine.aktivEffektTyp(inst),
         goldCost: 0, resolve: null, fromBoard: true,
       });
     } finally {
@@ -11671,7 +11672,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     // erst danach, wenn der Marker schon wieder weg ist (Als Befund 5.8.).
     const prevSrc = room.engine._currentEffectSource;
     room.engine._currentEffectSource = {
-      cardName: inst.name, owner: pi, cardType: 'CreatureEffect',
+      cardName: inst.name, owner: pi, cardType: room.engine.aktivEffektTyp(inst),
     };
     // v740: HOOK-FESTER Marker fuer „welcher AKTIVE Kreatureffekt laeuft
     // gerade?". `_currentEffectSource` taugt dafuer nicht — `runHooks`
@@ -12338,7 +12339,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Hero check against the specific destination so e.g. Chimera /
   // Pteranos / Spinor refuse a Hero that already hosts a Gigantisaur.
   // Per-Held-Regeln gelten fuer die Seite, auf der die Kreatur LANDET.
-  if (!room.engine.isCreatureSummonable(cardName, heroOwner, heroIdx)) return _no('cansummon-nein');
+  if (!room.engine.isCreatureSummonable(cardName, heroOwner, heroIdx, { beschwoerer: pi })) return _no('cansummon-nein');   // der Spielende zahlt, auch wenn der Hero des Tauschplatzes dem Gegner gehorcht
   const creatureHero = ps.heroes?.[heroIdx];
   // ★ W21a (Al, 20.10.2026, Frage 2 aus W20c: Besitzer platziert bei TEMPORAERER Kontrolle weiter): ein eigener, von einem anderen kontrollierter Held
   // (Charme) blockiert hier nicht mehr — `validateActionPlay` hat ihn fuer den Besitzer ohnehin nur als Adresse einer Platzier-Karte zugelassen

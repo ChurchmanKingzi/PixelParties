@@ -285,7 +285,7 @@ module.exports = {
       // Auf das Ausklingen der GO-FIRST-Einblendung warten, sonst geht
       // die Abfrage unter dem Banner auf (Muster von Bill und Sid).
       engine.sync();
-      if (!engine.isPuzzle) await engine._delay(3800);
+      if (!engine.isPuzzle && !ctx.gainedEffect) await engine._delay(3800);
 
       gs.heroEffectPending = { ownerIdx: pi, heroName: CARD_NAME };
       engine.sync();

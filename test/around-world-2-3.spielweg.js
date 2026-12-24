@@ -45,7 +45,7 @@ const SZENEN = {
     const g = await game({ hand: ['Cloudy Slime', 'Cloudy Slime'], heroes: [TA, {}] }, {}, { phase: 2 }); g.on(/Pavi/, { cardName: 'Cloudy Slime', handIndex: 0, heroIdx: 1, zoneSlot: 0 }, { kind: 'heroAction' }); g.on(/Cloudy/, { confirmed: true }, { kind: 'confirm' });
     g.on(/Cloudy/, 'Cloudy Slime', { kind: 'cardGallery' }); g.on(/Cloudy/, { heroIdx: 1, slotIdx: 1, owner: 0 }, { kind: 'zonePick' }); await g.creature(0, 0, 0); return [g.hp(0, 1, 0), g.hp(0, 1, 1)];
   },
-  // 123/124/125: Puppet-Tokens sind Ziele von Arcane Lamp und Healing Potion, Burn/Poison an ihnen trifft den Pool; ohne Tokens fallen Tri Fecta/Tri Ad auch nach Wiederbelebung und True Form
+  // 123/124/125: Puppet-Tokens sind Ziele von Arcane Lamp und Healing Potion, Burn/Poison an ihnen trifft den Pool; ohne Tokens fallen Tri Fecta/Tri Ad auch nach Wiederbelebung; True Form legt den Startsatz mit an (Spielgestalter 24.12.2026)
   puppets: async () => {
     const r = [];
     { const g = await game({ hp: 1, heroes: [TF] }, { hand: ['Arcane Lamp'] }, { active: 1, phase: 2 }); await g.play(1, 'Arcane Lamp'); r.push(g.prompts.find(p => p.kind === 'target')?.ids.filter(i => /^equip-0-0/.test(i)).length); }

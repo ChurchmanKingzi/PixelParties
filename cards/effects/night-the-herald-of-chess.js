@@ -27,6 +27,7 @@
 //  CPU: nimmt an (Gewinn an Effekten und LP); die Umbenennung bleibt aus (Galerie abbrechbar → Night).
 // ═══════════════════════════════════════════
 
+const { loadCardEffect } = require('./_loader');
 const { isPuppetHero, isPuppetToken, purgePuppetCountersIfOrphaned } = require('./_puppets-shared');
 
 const CARD_NAME = 'Night, the Herald of Chess';
@@ -137,6 +138,7 @@ module.exports = {
       for (const a of andere) {
         const h = gs.players[seite]?.heroes?.[a.idx];
         if (!h?.name) continue;
+        const alt = { ...h };
         const ok = await engine.deleteHero(seite, a.idx, CARD_NAME, { skipAllDeadCheck: true });
         if (!ok) continue;
         // Puppet-Helden (Tri Fecta, Tri Ad): ihre Puppets gehören zum gelöschten Helden und verlassen das Brett (sonst stünden sie verwaist da, und der gewonnene Effekt legte einen ZWEITEN Satz an,
@@ -144,6 +146,10 @@ module.exports = {
         if (isPuppetHero(a.name)) await entfernePuppets(engine, seite, a.idx);
         summeMaxHp += a.maxHp;
         effekte.push(a);
+        // „At the start of the game" ist für die Gelöschten schon gelaufen: nicht noch einmal, Night erbt, was er am Hero hinterließ (Kassarans Namen, Hels Artifact, Sids Karten).
+        // Tri Fectas Puppets sind mit ihm gegangen, sein Startsatz kommt darum neu (⑥).
+        if (!isPuppetHero(a.effekt)) (night._startTeil ||= []).push(a.effekt);   // engine-direkt-ok: Merkliste am eigenen Heldenobjekt
+        loadCardEffect(a.effekt)?.startTeilErben?.(engine, { seite, von: a.idx, nach: heroIdx, alt, neu: night });
       }
       if (effekte.length === 0) return;
       const names = effekte.map(a => a.effekt);

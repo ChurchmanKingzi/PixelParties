@@ -117,7 +117,8 @@ module.exports = {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name) continue;
-        if (hi === billHeroIdx) continue;
+        if (hi === billHeroIdx && (ctx.cardHeroOwner ?? pi) === pi) continue;
+        if (hero.hp <= 0 || engine.heroSideOf(pi, hero) !== pi) continue;   // mitten im Spiel gewonnen: nur lebende eigene Heroes
         otherHeroes.push({ heroIdx: hi, name: hero.name });
       }
 
@@ -176,7 +177,7 @@ module.exports = {
       // it for isPuzzle), so the 3.8s wait is pure dead air there —
       // skip it (matches Hel / Sid).
       engine.sync();
-      if (!engine.isPuzzle) await engine._delay(3800);
+      if (!engine.isPuzzle && !ctx.gainedEffect) await engine._delay(3800);
 
       // Signal opponent that Bill's effect is resolving
       gs.heroEffectPending = { ownerIdx: pi, heroName: 'Bill, the Angry Auctioneer' };

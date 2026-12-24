@@ -477,10 +477,9 @@ module.exports = {
     if (heldInst) {
       heldInst.name = gestaltName;
       heldInst.script = null;   // Cache-Reset, siehe performAscension
-      // ★ v1166: die Anfangsroutine des neuen Skripts nachholen —
-      // sonst fehlen kopierten Helden ihre Startmerker (Willy) oder
-      // Freigaben (Sol Rym), und Johanna reinigt nicht.
-      Promise.resolve().then(() => engine.initGainedHeroEffect(heldInst, 'shapeshift'));
+      // ★ v1166: die Anfangsroutine des neuen Skripts (Willys Startmerker,
+      // Sol Ryms Freigaben, Johannas Reinigung, „At the start of the game"
+      // von Hel & Co.) läuft unten, wenn alles steht — sie kann fragen.
       heldInst.counters = heldInst.counters || {};
       // Ruling ②: die Rueckverwandlung am Ende der GEGNERRUNDE — oder,
       // solange der Testschalter oben steht, am eigenen Zugende.
@@ -519,6 +518,7 @@ module.exports = {
     // Verwandelt = kein Aufstiegsziel mehr; und die Gestaltenzahl ist
     // gerade gewachsen, also in beiden Richtungen neu bewerten.
     aufstiegsbereitschaftPruefen(engine, hs, heroIdx);
+    if (heldInst) { engine.sync(); await engine.initGainedHeroEffect(heldInst, 'shapeshift'); }
     engine.log('shapeshift', {
       player: ps.username, from: vorher, into: gestaltName,
       source: quelle, distinct: benutzt.length,
