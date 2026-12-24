@@ -29,7 +29,7 @@ module.exports = {
   // die einzige Ressource. Nebeneffekt: Tutor-Picks (MCTS-bewertet)
   // sehen nach dem Pick jetzt den sofortigen Gratis-Play im Rollout
   // → die Karte wird auch aktiver GESUCHT.
-  cpuMeta: { alwaysCommit: true },
+  cpuMeta: { alwaysCommit: true, brandSeite: true },   // `brandSeite`: verbrennt alle Ziele EINES Spielers (`_leitplanke-brand.js`: der Gegner, vor dem Ziehen und dem Heat Wave)
   oncePerGame: true,
   oncePerGameKey: 'divineGift',
 

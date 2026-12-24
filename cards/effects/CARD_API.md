@@ -2773,6 +2773,12 @@ Burn decks win by burning the **opponent's** targets, then Goff (doubled Burn wi
 | `cpuMeta.brandTickNeutral: true` | board card | own Burn ticks cost the controller nothing (Luna Kiai) — `evaluateState` drops the own-Burn penalty, Heat Wave stops counting new own burns as loss |
 | `cpuMeta.brandZiehen: true` + `chargeKey`/`chargesPerTurn` | Hero | draws per newly Burned target (Luna Pele) — Heat Wave and Kiai count the cards |
 | `cpuMeta.brandFlaeche: true` | Spell | hits Burned targets and spares its caster (Heat Wave): while such a Spell is in hand/deck, burning an own Hero costs unless it is the likely caster (highest Destruction Magic, `brandFlaechenWirker`); Kiai therefore burns the caster first |
+| `cpuMeta.brandSeite: true` | Spell | burns every target of ONE chosen player (Divine Gift of Fire) — the rail aims it at the opponent and holds it until it adds at least two new burns |
+| `cpuMeta.brandErnte: { artefakt \| effekt \| gratisBeschwoerung: true }` | hand / board card | pays per Burned target (Heart of the Mountain, Candlestick Squire) or is a free summon while all own Heroes burn (Luna Kiai) — goes BEFORE any healing |
+| `cpuMeta.brandHeiler: { beschwoerung \| effekt \| artefakt: true, auchKreaturen?, nurAlte? }` | hand / board card | heals own Burns (Waitress, Candlestick Squire, Coffee; `nurAlte`: only burns from earlier turns) — goes after the payoff and before the Heat Wave |
+| `cpuMeta.eigenBrandSchaden: 0.5` | board card | own Burned targets take only this share (Dichotomy of Luna and Tempeste) — Heat Wave's veto and Kiai use it |
+
+**Juggling burns** (`_leitplanke-brand.js`, decks with a `brandZiehen` Hero or two `brandFlaeche` Spells): a Burn only ticks at the start of its controller's next turn, so burn → collect → heal in one turn costs nothing. Order: add burns, draw per Burned target, then heal own burns, then Heat Wave; burns a Heat Wave puts on own targets are healed in Main Phase 2. With two or fewer Burned targets and a Divine Gift of Fire / Heat Wave about to come, the draws wait for it. Heat Wave with own Burned targets is a trade, not a ban: hits count by their share of the remaining HP on both sides, an enemy finished by the following tick counts almost as a kill, and killing the last enemy Hero is always played.
 
 ### Rein negative Effekte nie auf die eigene Seite (Spielgestalter 21.12.2026)
 

@@ -150,6 +150,7 @@ module.exports = {
   },
 
   requiresTarget: true,
+  cpuMeta: { brandHeiler: { beschwoerung: true, effekt: true, auchKreaturen: true } },   // Brand-Deck: eigene Burns nach dem Ernten heilen (`_leitplanke-brand.js`)
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: das Heil-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).

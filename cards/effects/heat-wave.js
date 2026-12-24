@@ -58,6 +58,16 @@ const HELD_BRAND_WERT = 20;
 /** Brand-Deck (Spielgestalter 23.12.2026): ein neu verbrannter GEGNERheld ist der Aufbau des Plans — 60 Schaden je Zug für den Rest des Spiels und das Ziel des
  *  nächsten Heat Wave (150). Mit Goff + Gon (`cpuMeta.gegnerBrandFaktor`) doppelt. */
 const GEGNER_BRAND_WERT = 40;
+const BRAND_TICK = 60;
+/** Ein Brand-Tick, der den Helden zu Beginn seines nächsten Zuges besiegt, zählt fast wie ein Kill (Heilung dazwischen ist möglich). */
+const TICK_KILL = 0.85;
+/** Wert von `d` Schaden an einem Helden mit `hp` HP (beide Seiten gleich): Kill 500 + HP; Rest fällt im folgenden Tick → fast ein Kill (eigene Seite halb so
+ *  sicher: bis dahin lässt sich noch heilen); sonst der Schaden, gewichtet mit dem Anteil an den Rest-HP (150 von 400: 146, 150 von 220: 192, 150 von 600: 128). */
+function trefferWert(hp, d, tick, gegner) {
+  if (d >= hp) return 500 + hp;
+  const teil = d * (0.6 + d / hp);
+  return hp - d <= tick ? Math.max(teil, (gegner ? TICK_KILL : TICK_KILL / 2) * (500 + hp)) : teil;
+}
 /** Je Karte, die ein Brand-Zieher (Luna Pele, `cpuMeta.brandZiehen`) für die neu verbrannten Ziele zieht (Kartenwert der Brettskala, wie `KARTE_RUECKFALL`). */
 const BRAND_ZUG_WERT = 20;
 
@@ -169,9 +179,13 @@ module.exports = {
   /**
    * CPU (W82b, Al 27.10.2026 — ersetzt die Schwelle von W80a): Heat Wave brennt AUCH die eigenen Ziele an (alle ausser dem Wirker). Gespielt wird genau dann, wenn
    *   Gewinn = Σ Wert der gegnerischen Kreaturen, die an den 150 Schaden (nur schon Brennende) WIRKLICH sterben und NICHT geschuetzt sind
-   *            + Heldenwirkung des Kartentextes (gegnerische Helden: 150 Schaden an schon Brennenden, Tod = 500 + HP, neuer Brand 20 je Held)
+   *            + Heldenwirkung des Kartentextes (gegnerische Helden: 150 Schaden an schon Brennenden, Tod = 500 + HP, neuer Brand)
    *   > Verbrauch = Σ Wert der verbrauchten Ressourcen (diese Karte, die Hauptaktion — nicht als Zusatzaktion) + Σ Wert der EIGENEN Kreaturen, die sterben und nicht geschuetzt sind
    *            + Heldenwirkung auf die eigene Seite (eigene Helden ausser dem Wirker, wie oben).
+   * Brand-Deck (Spielgestalter 24.12.2026: „auch, wenn eigene Ziele brennen, soll das kein automatischer Ausschluss für Heat Wave sein … abwägen, ob sie kills holen
+   * kann, wie viel der Schaden am Gegner im Vergleich zum eigenen Wert ist"): Schaden zählt auf beiden Seiten nach dem Anteil an den Rest-HP (`trefferWert`), ein
+   * Gegner, den der folgende Brand-Tick besiegt, fast wie ein Kill; fällt der letzte gegnerische Held, wird immer gespielt. Eigene neue Brände, die ein Heiler in
+   * diesem Zug noch nimmt (`heilKapazitaet`), kosten kaum etwas, eigene Verbrannte mit Dichotomy nur den halben Schaden.
    * Neu angebrannte Kreaturen und Teilschaden an Ueberlebenden zaehlen NICHT (nur Toetungen). Geschuetzt/Burn-Immune/Schadenssperre wie im Effekt; Erste-Runden-Geschuetzter unantastbar
    * (`_kreaturen-bilanz.js` `flaechenEntscheidung`, `engine.kreaturGeschuetztVor`).
    */
@@ -189,28 +203,40 @@ module.exports = {
       const BC = require('./_brand-cpu');
       const brandFaktor = BC.gegnerBrandFaktor(engine, pi);
       const eigenNeutral = BC.eigenerBrandNeutral(engine, pi);
-      let neueBraende = 0;
+      const eigenFaktor = BC.eigenBrandSchaden(engine, pi);
+      let neueBraende = 0, gegnerHelden = 0, gegnerTote = 0;
+      const eigeneNeue = [];
       for (const t of targets) {
         const gegner = gegnerKontrolliert(engine, t, pi);
         const vorBrand = targetIsBurned(engine, t);
         const schaden = vorBrand && !(damageLocked && gegner);
         if (t.type === 'creature') {
-          if (t.inst && schaden) ziele.push({ inst: t.inst, art: 'damage', amount: DAMAGE });   // nur Schaden kann toeten; ein neuer Brand zaehlt nicht
+          if (t.inst && schaden) ziele.push({ inst: t.inst, art: 'damage', amount: gegner ? DAMAGE : Math.ceil(DAMAGE * eigenFaktor) });   // nur Schaden kann toeten; ein neuer Brand zaehlt nicht
           else if (!vorBrand && !(prot != null && t.owner === prot && pi !== prot) && targetCanBeBurned(engine, t, pi)) neueBraende++;
           continue;
         }
         const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
         if (!h?.name || h.hp <= 0) continue;
+        if (gegner) gegnerHelden++;
         if (prot != null && t.owner === prot && pi !== prot) continue;   // Erste-Runden-Immunitaet: unantastbar
         let v = 0;
-        if (schaden && !h.statuses?.shielded) v = DAMAGE >= h.hp ? 500 + h.hp : DAMAGE;
+        if (schaden && !h.statuses?.shielded) {
+          const d = gegner ? DAMAGE : Math.ceil(DAMAGE * eigenFaktor);
+          if (gegner && d >= h.hp) gegnerTote++;
+          // Der Tick danach: der Gegner brennt zu Beginn SEINES Zuges (mit Goff + Gon doppelt), eigene Helden erst im nächsten eigenen Zug.
+          v = trefferWert(h.hp, d, gegner ? BRAND_TICK * brandFaktor : (eigenNeutral ? 0 : BRAND_TICK), gegner);
+        }
         else if (!vorBrand && targetCanBeBurned(engine, t, pi)) {
           neueBraende++;
-          v = gegner ? GEGNER_BRAND_WERT * brandFaktor : (eigenNeutral ? 0 : HELD_BRAND_WERT);
+          if (gegner) v = h.hp <= BRAND_TICK * brandFaktor ? TICK_KILL * (500 + h.hp) : GEGNER_BRAND_WERT * brandFaktor;
+          else if (!eigenNeutral) eigeneNeue.push(h.hp <= BRAND_TICK ? TICK_KILL * (500 + h.hp) : HELD_BRAND_WERT);
         }
         if (v <= 0) continue;
         if (gegner) heldenGewinn += v; else heldenVerlust += v;
       }
+      if (gegnerHelden > 0 && gegnerTote === gegnerHelden) return false;   // der letzte gegnerische Held fällt
+      // Eigene neue Brände: die teuersten nimmt zuerst ein Heiler (Main Phase 2, vor dem ersten Tick), der Rest zählt voll.
+      eigeneNeue.sort((a, b) => b - a).slice(BC.heilKapazitaet(engine, pi)).forEach(w => { heldenVerlust += w; });
       heldenGewinn += Math.min(neueBraende, BC.brandZiehenRest(engine, pi)) * BRAND_ZUG_WERT;
       const r = KB.flaechenEntscheidung(engine, pi, {
         kartenName: CARD_NAME, quelle: { name: CARD_NAME, owner: pi, controller: pi, heroIdx: Number.isInteger(heroIdx) ? heroIdx : -1 },

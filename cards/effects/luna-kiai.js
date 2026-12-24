@@ -69,23 +69,24 @@ function heroCanBeBurned(hero, engine = null, quelle = null) {
 
 // ── CPU-Lagewert des Vorzeigens (siehe `cpuMeta.activationScoreBonus`) ──
 const BRAND_STATUS_KARTEN = ['Waitress', 'Coffee', 'Outbreak'];   // brauchen einen (negativen) Status am eigenen Helden
-function brennendeZiele(engine) {
-  let n = 0;
-  for (const ps of (engine.gs.players || [])) for (const h of (ps?.heroes || [])) if (h?.name && h.hp > 0 && h.statuses?.burned) n++;
-  for (const inst of engine.cardInstances) if (inst.zone === 'support' && !inst.faceDown && inst.counters?.burned) n++;
-  return n;
-}
 // Heat Wave (`cpuMeta.brandFlaeche`) trifft schon Verbrannte mit 150 und verschont nur seinen Wirker. Solange das Deck noch Heat Waves hat, kostet ein
 // eigener Brand also — außer am voraussichtlichen Wirker (höchste Destruction Magic, `brandFlaechenWirker`). Spielgestalter 23.12.2026: „im Moment der
 // Auslösung sollten möglichst viele eigene Ziele gerade NICHT verbrannt sein"; Kiai zu beschwören ist nicht das Hauptziel des Decks.
 const HEAT_KOSTEN_HAND = 30;   // je Brand-Flächen-Spell auf der Hand (höchstens zwei gezählt)
 const HEAT_KOSTEN_DECK = 10;   // nur noch im Deck
+// Spielgestalter 24.12.2026 („mit Burns jonglieren"): nimmt ein Heiler den neuen Brand noch in diesem Zug wieder weg (Waitress, Candlestick Squire), kostet er
+// weder den Tick noch den Heat Wave — die Brand-Strafe der Bewertung wird dann ausgeglichen.
+const GEDECKT_BONUS = 15;
+const gedeckt = (engine, pi) => {
+  const BC = require('./_brand-cpu');
+  return BC.heilKapazitaet(engine, pi) > BC.heilbareHelden(engine, pi).length;
+};
 function heatWaveKosten(engine, pi, heroIdx) {
   const BC = require('./_brand-cpu');
   const v = BC.brandFlaechenVorrat(engine, pi);
-  if (v.hand + v.deck === 0) return 0;
+  if (v.hand + v.deck === 0 || gedeckt(engine, pi)) return 0;
   if (BC.brandFlaechenWirker(engine, pi).includes(heroIdx)) return 0;
-  return v.hand > 0 ? HEAT_KOSTEN_HAND * Math.min(2, v.hand) : HEAT_KOSTEN_DECK;
+  return (v.hand > 0 ? HEAT_KOSTEN_HAND * Math.min(2, v.hand) : HEAT_KOSTEN_DECK) * BC.eigenBrandSchaden(engine, pi);
 }
 function kiaiBrandWert(engine, pi, helpers) {
   const gs = engine.gs;
@@ -102,9 +103,11 @@ function kiaiBrandWert(engine, pi, helpers) {
   const selbstWert = (x) => module.exports.cpuStatusSelfValueInHand('burned', { engine, owner: pi, hero: x.hero, heroIdx: x.heroIdx });
   const ziel = brennbar.slice().sort((a, b) => selbstWert(b) - selbstWert(a) || b.hero.hp - a.hero.hp)[0];
   // Ohne Kiai auf dem Brett kein Dauerbrand auf einen Helden, der nur noch zwei Ticks hält.
-  if (!kiaiAufBrett && ziel.hero.hp <= 2 * 60) return 0;
+  const wirdGeheilt = gedeckt(engine, pi);
+  if (!kiaiAufBrett && !wirdGeheilt && ziel.hero.hp <= 2 * 60) return 0;
   let wert = 0;
   if (kiaiAufBrett) wert += 20;
+  else if (wirdGeheilt) wert += GEDECKT_BONUS;
   if (BC.brandZiehenRest(engine, pi) > 0) wert += 20;   // Luna Pele zieht noch
   // „Alle verbrannt" → Kiai aus der Hand als zusätzliche Action (Nebensache, nicht der Plan des Decks).
   const unverbrannt = eigene.filter(({ hero }) => !hero.statuses?.burned).length;
@@ -113,7 +116,7 @@ function kiaiBrandWert(engine, pi, helpers) {
     if (beschwoerbar) wert += 10;
   }
   // Brand-Zähler-Karten: Heart of the Mountain (Hand), Candlestick Squire (Brett: einmal je Zug ziehen; Hand: braucht ein Brandziel).
-  const n = brennendeZiele(engine);
+  const n = BC.brennendeZiele(engine);
   if (n < 4) {
     const hand = ps.hand || [];
     if (hand.includes('Heart of the Mountain') && loadCardEffect('Heart of the Mountain')?.canActivate?.(gs, pi) !== false) wert += 10;
@@ -315,6 +318,7 @@ module.exports = {
   // Pele zieht je neuem Brand. `activationScoreBonus` senkt die Schwelle des Gates um genau diesen Lagewert; ohne Nutzen bleibt er 0
   // und das Gate entscheidet wie bisher.
   cpuMeta: {
+    brandErnte: { gratisBeschwoerung: true },   // alle eigenen brennen → erst beschwören, dann heilen (`_leitplanke-brand.js`)
     brandTickNeutral: true,   // eigener Brand-Tick ist mit Kiai auf dem Brett kein Verlust (+60 max HP, Heilung um 60)
     activationScoreBonus: (engine, pi, helpers) => kiaiBrandWert(engine, pi, helpers),
   },

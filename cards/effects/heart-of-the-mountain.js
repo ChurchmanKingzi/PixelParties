@@ -62,6 +62,7 @@ module.exports = {
   // D1 (Regel von Al): der Zug IST die ganze Karte - unter der Zieh-Sperre (drawLocked) nicht spielbar; unter handLocked
   // markiert der Loader sie schon selbst (blockedByHandLock).
   blockedByDrawLock: true,
+  cpuMeta: { brandErnte: { artefakt: true } },   // Brand-Deck: zieht je brennendem Ziel, also vor dem Heilen (`_leitplanke-brand.js`)
 
   canActivate(gs, pi) {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;
