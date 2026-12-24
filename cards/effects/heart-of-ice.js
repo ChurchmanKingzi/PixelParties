@@ -35,7 +35,7 @@ const CARD_NAME = 'Heart of Ice';
 
 function traeger(engine, inst) {
   if (!inst || inst.zone !== 'support') return null;
-  const pi = inst.controller ?? inst.owner;
+  const pi = engine.physicalSide(inst);   // Brettseite des Trägers, nicht der Besitzer der Karte (Secret Spell Book lässt sie seitenfremd liegen)
   const hero = engine.gs.players[pi]?.heroes?.[inst.heroIdx];
   return hero?.name ? { pi, hi: inst.heroIdx, hero } : null;
 }
@@ -52,7 +52,7 @@ function immunSetzen(hero) {
 
 function immunEntfernen(engine, pi, hi, ausserId) {
   const nochEins = engine.cardInstances.some(c => c.id !== ausserId && c.name === CARD_NAME
-    && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi && c.heroIdx === hi);
+    && c.zone === 'support' && !c.faceDown && engine.physicalSide(c) === pi && c.heroIdx === hi);
   if (nochEins) return;
   const hero = engine.gs.players[pi]?.heroes?.[hi];
   // engine-direkt-ok: Aufräumen — der eigene Stempel fällt mit der letzten Ausrüstung

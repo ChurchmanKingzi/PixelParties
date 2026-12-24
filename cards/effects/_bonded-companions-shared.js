@@ -34,6 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { isSeat } = require('./_opp');
+const { heldSeite } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { usesLeft, spendUse } = require('./_charges');
 
@@ -52,7 +53,7 @@ function companionAbility(name) {
 }
 
 /**
- * Hat dieser Held (Seite `pi`) die Ability? Mit `opts.start` (Startfenster) muss er außerdem die HP-Kosten tragen können — die Kosten gibt es NUR beim Spielstart
+ * Hat dieser Held (BRETTSEITE `pi`) die Ability? Mit `opts.start` (Startfenster) muss er außerdem die HP-Kosten tragen können — die Kosten gibt es NUR beim Spielstart
  * (Spielgestalter 18.12.2026: kommt ein Companion später heraus, als Action oder durch andere Effekte, kostet er KEINE HP). Ohne Platzprüfung.
  */
 function heldGeeignet(engine, pi, heroIdx, ability, opts = {}) {
@@ -68,18 +69,20 @@ function heldGeeignet(engine, pi, heroIdx, ability, opts = {}) {
 
 /**
  * Plätze, an die diese Companion-Karte vom Spieler `pi` gelegt werden könnte:
- * [{ heroIdx, slotIdx (der linkeste freie, nicht gesperrte), slots: [alle freien] }], ein Eintrag je tauglichem Helden.
+ * [{ seite, heroIdx, slotIdx (der linkeste freie, nicht gesperrte), slots: [alle freien] }], ein Eintrag je tauglichem Helden. `seite` = Brettseite:
+ * auch dauerhaft übernommene Heroes der Gegenspalte tragen sie, abgegebene eigene nicht (`candidateHosts` ohne `sides`). Im Startfenster gibt es nur eigene.
  */
 function traegerPlaetze(engine, pi, name, ability = companionAbility(name), opts = {}) {
   if (!ability) return [];
   const { candidateHosts } = require('./_attachment-shared');
   const je = new Map();
   for (const h of candidateHosts(engine.gs, pi, engine, {
-    sides: [pi], cardName: name,
-    heroFilter: (hero, hi) => heldGeeignet(engine, pi, hi, ability, opts),
+    cardName: name, nurEigene: !!opts.start,
+    heroFilter: (hero, hi, side) => heldGeeignet(engine, side, hi, ability, opts),
   })) {
-    if (!je.has(h.heroIdx)) je.set(h.heroIdx, { heroIdx: h.heroIdx, slotIdx: h.slotIdx, slots: [] });
-    je.get(h.heroIdx).slots.push(h.slotIdx);
+    const k = `${h.side}:${h.heroIdx}`;
+    if (!je.has(k)) je.set(k, { seite: h.side, heroIdx: h.heroIdx, slotIdx: h.slotIdx, slots: [] });
+    je.get(k).slots.push(h.slotIdx);
   }
   return [...je.values()];
 }
@@ -103,8 +106,8 @@ function markiereGespielt(gs, pi) {
   ps._oncePerGameUsed.add(SPIEL_KEY);
 }
 
-function protokoll(engine, pi, name, heroIdx, kosten = HP_KOSTEN) {
-  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
+function protokoll(engine, pi, name, heroIdx, kosten = HP_KOSTEN, seite = pi) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   engine.log('bonded_companion_attached', {
     player: engine.gs.players[pi]?.username, card: name, hero: hero?.name || null, cost: kosten,
   });
@@ -283,7 +286,8 @@ function companionSpell({ name, ability, hooks = {}, extras = {} }) {
     // Gate von der Hand: der Anwender braucht die Ability und einen freien, nicht gesperrten Platz — KEINE HP-Kosten (die gibt es nur im Startfenster).
     canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
       if (!engine) return true;
-      return traegerPlaetze(engine, pi, name, ability).some(p => p.heroIdx === heroIdx);
+      const seite = heldSeite(gs, pi, heroIdx);   // übernommener Wirker: seine Brettseite
+      return traegerPlaetze(engine, pi, name, ability).some(p => p.seite === seite && p.heroIdx === heroIdx);
     },
     spellPlayCondition(gs, pi, engine) {
       if (!engine) return true;
@@ -297,18 +301,19 @@ function companionSpell({ name, ability, hooks = {}, extras = {} }) {
         const engine = ctx._engine;
         const pi = ctx.cardOwner;
         const heroIdx = ctx.cardHeroIdx;
+        const seite = ctx.cardHeroOwner ?? pi;
         const plaetze = traegerPlaetze(engine, pi, name, ability);
-        if (!plaetze.some(p => p.heroIdx === heroIdx) || (ctx.cardHeroOwner ?? pi) !== pi) {
+        if (!plaetze.some(p => p.seite === seite && p.heroIdx === heroIdx)) {
           engine.gs._spellCancelled = true;
           return;
         }
         const { attachToHero } = require('./_attachment-shared');
         const res = await attachToHero(ctx, name, {
-          sides: [pi], cardName: name, preferCaster: true,
-          heroFilter: (h, hi) => hi === heroIdx,
+          cardName: name, preferCaster: true,
+          heroFilter: (h, hi, side) => hi === heroIdx && side === seite,
         });
         if (!res) return;
-        protokoll(engine, pi, name, res.host.heroIdx, 0);   // von der Hand: keine HP-Kosten
+        protokoll(engine, pi, name, res.host.heroIdx, 0, seite);   // von der Hand: keine HP-Kosten
         engine.sync();
       },
       ...eigene,

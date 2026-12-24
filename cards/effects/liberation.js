@@ -37,6 +37,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { waehlePfad, ablageAusgangGesperrt } = require('./_pfad-shared');
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');   // Zielzonen nach Kontrolle (Heldenzustand egal), samt Gigantisaur-, Mehrzonen- und Alice-Regel
 
 const CARD_NAME = 'Liberation';
 const MAX_PICKS = 3;
@@ -71,31 +72,6 @@ function zurueckholbare(engine, pi) {
   return out;
 }
 
-/** ALLE freien Support Zones auf meiner Seite (place: Heldenzustand egal). */
-function freieZonen(engine, pi, name = null) {
-  const ps = engine.gs.players[pi];
-  const zonen = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    const slots = ps.supportZones[hi] || [];
-    const anzahl = Math.max(3, slots.length);
-    for (let si = 0; si < anzahl; si++) {
-      if ((slots[si] || []).length > 0) continue;
-      const label = hero?.name
-        ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
-        : `Column ${hi + 1}`;
-      zonen.push({
-        owner: pi, heroIdx: hi, slotIdx: si,
-        label: `${label} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}`,
-      });
-    }
-  }
-  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit `name` (der zurueckgeholten
-  // Kreatur) zaehlt bei Alice-Teilung des Spielers auch die Zone einer GLEICHNAMIGEN Creature — geteilte zuerst.
-  if (name) return require('./_alice-shared').mitGeteilten(engine, pi, name, zonen, { nachKontrolle: false, livingHeroesOnly: false, nurBasis: true });
-  return zonen;
-}
-
 /**
  * Spielgestalter-Entscheidung 18.11.2026 (allgemeine Regel: ist von mehreren Pfaden genau einer frei, wird automatisch dieser genommen, `_pfad-shared.js`):
  * Die Sperren treffen nur den jeweiligen Weg, nicht die ganze Karte.
@@ -122,7 +98,7 @@ function kannBergen(engine, pi) {
 }
 
 function kannBefreien(engine, pi) {
-  return zurueckholbare(engine, pi).some(i => freieZonen(engine, pi, i.name).length > 0);   // W63a: frei oder (Alice) geteilt, je Kreatur
+  return zurueckholbare(engine, pi).some(i => uebernahmeZonen(engine, pi, i).length > 0);   // W63a: frei oder (Alice) geteilt, je Kreatur
 }
 
 // ─── Effekt 1: aus Ablage oder Deleted Pile auf die Hand ─────────
@@ -226,19 +202,19 @@ async function befreien(engine, pi) {
 
   for (;;) {
     // W63a: die naechste Kreatur MIT Platz (frei oder — Alice-Teilung — geteilt)
-    const offen = zurueckholbare(engine, pi).filter(i => !versucht.has(i.id) && freieZonen(engine, pi, i.name).length > 0);
+    const offen = zurueckholbare(engine, pi).filter(i => !versucht.has(i.id) && uebernahmeZonen(engine, pi, i).length > 0);
     if (offen.length === 0) break;          // kein Platz mehr — Rest bleibt drueben
     const inst = offen[0];
-    const zonen = freieZonen(engine, pi, inst.name);
+    const zonen = uebernahmeZonen(engine, pi, inst);
 
     const ziel = zonen.length === 1 ? zonen[0]
-      : (await engine.promptGeneric(pi, {
+      : gewaehlteZone(zonen, await engine.promptGeneric(pi, {
           type: 'zonePick', zones: zonen, title: CARD_NAME,
           description: `Bring ${inst.name} back into which Support Zone?`,
           previewCardName: inst.name, cancellable: false,
-        })) || zonen[0];
+        }), pi) || zonen[0];
 
-    const res = await engine.actionTransferCreature(inst, pi, ziel.heroIdx, ziel.slotIdx, {
+    const res = await uebernahmeAblegen(engine, pi, inst, ziel, {
       sourceName: CARD_NAME,
     });
     if (res?.success === false) versucht.add(inst.id);

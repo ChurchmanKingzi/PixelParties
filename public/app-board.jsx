@@ -43535,7 +43535,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         socket.emit('play_artifact', {
           roomId: gameState.roomId, cardName: pick.cardName,
           handIndex: pick.handIndex, fromCreation: pick.fromCreation || undefined, heroIdx: h.idx,
-          zoneSlot: h.zoneSlot,
+          zoneSlot: h.zoneSlot, targetOwner: h.charmedOwner,
           clickPlaced: true,
           });
       } else if (pick.isCreature) {
@@ -45147,7 +45147,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // text; free-side & normal equips need an alive host (the
         // server's equip gate also enforces this).
         const hostAliveNeeded = !isCrossSideEquip;
-        const gegnerFuehrt = (side, hero) => !side.nurGegner || (hero.charmedBy ?? hero.permaControlBy ?? side.owner) !== myIdx;
+        const gegnerFuehrt = (side, hero) => (!side.nurGegner
+          ? isFreeSideEquip || side.owner !== myIdx || (hero.charmedBy ?? hero.permaControlBy ?? myIdx) === myIdx   // „a Hero you control": nicht der eigene, vom Gegner übernommene
+          : (hero.charmedBy ?? hero.permaControlBy ?? side.owner) !== myIdx);
         // Nur Helden, auf denen die Ausruestung bezahlbar ist (Tsu'Ki-
         // Rabatt gilt nur fuer SIE, Als Befund 26.9.).
         const bezahlbarAuf = (owner, hi) => equipBezahlbarAuf(me, myIdx, cardName, card, idx, owner, hi)
@@ -45624,16 +45626,21 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const acEligible = [];
             for (let hi = 0; hi < (me.heroes || []).length; hi++) {
               const h = me.heroes[hi];
-              if (!h?.name || h.hp <= 0) continue;
+              if (!h?.name || h.hp <= 0 || eigenerHeldAbgegeben(hi)) continue;
               const slot = findFreeSupportSlot(me, hi);
               if (slot < 0) continue;
               acEligible.push({ idx: hi, name: h.name, zoneSlot: slot });
+            }
+            // Uebernommene Heroes der Gegenseite („a Hero you control"): der Server nennt sie je Karte.
+            for (const z of (gameState.kontrollAusruestZiele || {})[cardName] || []) {
+              const slot = z.owner === oppIdx ? findFreeSupportSlot(opp, z.heroIdx) : -1;
+              if (slot >= 0) acEligible.push({ idx: z.heroIdx, name: opp.heroes[z.heroIdx].name, zoneSlot: slot, charmedOwner: oppIdx });
             }
             if (acEligible.length === 1) {
               socket.emit('play_artifact', {
                 roomId: gameState.roomId, cardName,
                 handIndex: idx, fromCreation, heroIdx: acEligible[0].idx,
-                zoneSlot: acEligible[0].zoneSlot,
+                zoneSlot: acEligible[0].zoneSlot, targetOwner: acEligible[0].charmedOwner,
                 clickPlaced: true,
             fromCreation: fromCreation || undefined,
           });

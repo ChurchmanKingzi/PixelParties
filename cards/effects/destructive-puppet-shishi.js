@@ -99,7 +99,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const opp = engine.opponentOf(pi);
     const ps = gs.players[pi];
-    const inst = ctx.card;
+    const inst = ctx.card, heldIdx = inst.heroIdx;   // Platz merken: Shishi kann selbst das gewählte Opfer sein, dann zeigt `inst` nicht mehr auf ihn
     // Glanz VOR dem Prompt, ohne Wartezeit (v705/v707).
     puppetGlow(engine, pi, inst);   // v707: ohne Wartezeit
 
@@ -135,7 +135,7 @@ module.exports = {
       if (!r || r.length !== 3) continue;
       if (distinctNames(r, targets)) sel = r;
     }
-    if (!sel) { engine.sync(); return true; }   // Kosten bezahlt, Effekt fizzelt
+    if (!sel) { lockPuppetActives(engine, pi, heldIdx, inst.id); engine.sync(); return true; }   // Kosten bezahlt, Effekt fizzelt
 
     // ── Gegner waehlt eines davon ──
     const three = sel.map(id => targets.find(t => t.id === id)).filter(Boolean);
@@ -153,7 +153,7 @@ module.exports = {
       await engine.actionDestroyCard({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, cardInstance: inst }, victim);
       engine.log('shishi_destroy', { player: ps.username, card: chosen.cardName, zone: victim.zone });
     }
-    lockPuppetActives(engine, pi, inst.heroIdx, inst.id);
+    lockPuppetActives(engine, pi, heldIdx, inst.id);
     engine.sync();
     return true;
   },

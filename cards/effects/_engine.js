@@ -4172,7 +4172,9 @@ class GameEngine {
       }
       if (!_isSupportCreatureOrToken
           && (c.zone === 'hero' || c.zone === 'ability' || c.zone === 'support') && c.heroIdx >= 0) {
-        const hero = this.gs.players[c.controller ?? c.owner]?.heroes?.[c.heroIdx];
+        // Der Wirt steht auf der BRETTSEITE: bei einem übernommenen Hero zeigt `controller` während der eigenen Aktivierung auf den Übernehmer (Heragas), bei einer seitenfremden Ausrüstung immer (Heart of Ice).
+        const wirtSeite = c.heroOwner ?? this.physicalSide(c);
+        const hero = this.gs.players[wirtSeite]?.heroes?.[c.heroIdx];
         // ★ „Fern, the Liberated Fairy" (angelegt): sein Heimplatz ist leer (`_fernVakant`), Abilities und Ausrüstungen ruhen — Spell-ANHÄNGSEL
         // (Gathering Storm …) liegen aber weiter und wirken weiter.
         const _fernAnhaengsel = !!(hero && !hero.name && hero._fernVakant && c.zone === 'support' && this._istSpellAnhaengsel(c));
@@ -4231,7 +4233,7 @@ class GameEngine {
         if ((c.zone === 'hero' || _istHeldenTraeger)
             && !loadCardEffect(c.name)?.bypassStatusFilter
             && !loadCardEffect(c.name)?.bypassStatusFilterHooks?.includes(hookName)   // einzelne Haken (Rick: die schon ausgelöste Rückkehr seines Opfers)
-            && this._isHeroEffectSilenced(c.controller ?? c.owner, c.heroIdx)) return false;
+            && this._isHeroEffectSilenced(wirtSeite, c.heroIdx)) return false;
         // W16f (M02-08): Skript-Flag `bypassStatusFilterOnLeave` - die Rücknahme eines Stempel-Bonus (Fighting-ATK) beim Abgang der EIGENEN Karte
         // ist Buchführung und läuft in jedem Heldenzustand (sonst bliebe der Bonus einer nicht mehr vorhandenen Karte dauerhaft stehen).
         if (_hz === 'ability'
@@ -4243,7 +4245,7 @@ class GameEngine {
             && !(hookName === 'onPlay' && (hookCtx.playedCard || hookCtx._onlyCard)?.id === c.id
                  && loadCardEffect(c.name)?.bypassStatusFilterOnPlay)
             && !loadCardEffect(c.name)?.bypassStatusFilterHooks?.includes(hookName)   // einzelne Haken (Luck: das Ende der Ansage)
-            && this._isHeroAbilityPassiveSilenced(c.controller ?? c.owner, c.heroIdx)) return false;
+            && this._isHeroAbilityPassiveSilenced(wirtSeite, c.heroIdx)) return false;
       }
       // Creature-level negation/freeze/stun (Dark Gear, Necromancy, Slimes, Null Zone, etc.)
       // `bypassStatusFilter` on the card's script lets the listener fire
@@ -4902,7 +4904,9 @@ class GameEngine {
     let effectiveController = cardInstance.controller;
     let effectiveHeroOwner = cardInstance.heroOwner != null ? cardInstance.heroOwner : cardInstance.controller;
     if (cardInstance.heroIdx >= 0 && (cardInstance.zone === 'support' || cardInstance.zone === 'ability' || cardInstance.zone === 'hero')) {
-      const heroObj = gs.players[cardInstance.owner]?.heroes?.[cardInstance.heroIdx];
+      // Brettseite des Wirts: während der Aktivierung eines übernommenen Heroes zeigt `owner` schon auf den Aktivierenden (`heroOwner` = seine Spalte) — sonst entschiede der eigene Hero am selben Platz.
+      const wirtSeite = cardInstance.heroOwner ?? cardInstance.owner;
+      const heroObj = gs.players[wirtSeite]?.heroes?.[cardInstance.heroIdx];
       // ★★ v1197 (Als Ruling 18.9.): KREATUREN GEHEN NICHT MIT.
       //
       // „Creatures gelten, anders als Attachments, Equips usw., als
@@ -4924,7 +4928,7 @@ class GameEngine {
       if (heroObj?.charmedBy != null && !_istKreatur && !_zurueckGesteuert) {
         effectiveController = heroObj.charmedBy;
         effectiveOwner = heroObj.charmedBy;
-        effectiveHeroOwner = cardInstance.owner; // hero is still physically on original owner's side
+        effectiveHeroOwner = wirtSeite; // hero is still physically on original owner's side
       } else if (cardInstance.zone === 'support' && cardInstance.stolenBy != null) {
         // Temporarily stolen creature (Deepsea Succubus). The creature's
         // host hero is NOT charmed, so it physically stays on its owner's
@@ -17027,10 +17031,15 @@ class GameEngine {
     return out;
   }
 
+  /** Uebernommene Helden der anderen Seite, in deren freie Support Zones `pi` Creatures legen darf (Kontrolle samt Recht `beschwoeren`; Charme sperrt „its Support Zones"). Heldenzustand egal. */
+  fremdPlatzierHelden(pi) {
+    return this.heroesControlledBy(pi).filter(h => h.physOwner !== pi && kontrollRechteVon(h.hero).beschwoeren);
+  }
+
   /**
    * Als Vorgabe 29.9.: Handausruestung an uebernommene Helden —
    * `{ [kartenname]: [{ owner, heroIdx }] }` (owner = Brettseite). Nur
-   * Equipment-Artefakte (ohne Powder-Keg-Weg); eine eigene Beschraenkung
+   * Equipment-Artefakte und Artifact-Creatures (ohne Powder-Keg-Weg); eine eigene Beschraenkung
    * (`canEquipToHero`) wird gegen die Brettseite des Helden gefragt.
    * Veroeffentlicht als `kontrollAusruestZiele`; der Client nimmt damit
    * geliehene Helden als Drop-Ziel an.
@@ -17038,12 +17047,18 @@ class GameEngine {
   getKontrollAusruestZiele(playerIdx) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return {};
-    const helden = this.fremdAusruestHelden(playerIdx);
-    if (helden.length === 0) return {};
+    const helden = this.fremdAusruestHelden(playerIdx), platzHelden = this.fremdPlatzierHelden(playerIdx);
+    if (helden.length === 0 && platzHelden.length === 0) return {};
     const cardDB = this._getCardDB();
     const out = {};
     for (const cardName of new Set([...(ps.hand || []), ...(ps.creationZone || [])])) {
       const cd = cardDB[cardName];
+      if (isArtifactCreature(cd) && !loadCardEffect(cardName)?.placesOnOpponentBoard && !loadCardEffect(cardName)?.isTargetingArtifact) {
+        const z = platzHelden.filter(h => h.hero.hp > 0 && this.isCreatureSummonable(cardName, h.physOwner, h.heroIdx, { beschwoerer: playerIdx }) && !this.isSupportZoneLocked(h.physOwner, h.heroIdx, { cardName }))
+          .map(h => ({ owner: h.physOwner, heroIdx: h.heroIdx }));
+        if (z.length > 0) out[cardName] = z;
+        continue;
+      }
       if (!cd || cd.cardType !== 'Artifact' || (cd.subtype || '').toLowerCase() !== 'equipment') continue;
       const script = loadCardEffect(cardName);
       if (script?.placesOnOpponentBoard || script?.isTargetingArtifact || script?.neverPlayable) continue;
@@ -22770,6 +22785,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       _skipReactionCheck: true,
       _equipLostGemeldet: true,   // W52a: das Umhaengen meldet `onEquipLost` selbst (unten), der Verteiler in `runHooks` bleibt still
     });
+    if (inst.zone !== ZONES.SUPPORT || !this.cardInstances.includes(inst)) return { success: false };   // ihr eigener Abgang hat sie schon abgeräumt: nicht zusätzlich ans Ziel legen
     if (inst.counters?._atkTraeger) this.actionRevokeAtkAmTraeger(inst);   // W53a: eine stehengebliebene ATK-Buchung bleibt nie am Ex-Traeger
     // W51b: der Abgang fuer Zustandslauscher (`onEquipLost`) — das echte Leave oben geht nur an die Karte selbst (siehe `fireEquipLost`).
     await this.fireEquipLost(inst, {
@@ -27378,7 +27394,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   isCardPassiveDormant(inst) {
     if (!inst) return false;
     if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.bypassStatusFilter) return false;
-    const seite = inst.controller ?? inst.owner;
+    const seite = inst.heroOwner ?? this.physicalSide(inst);   // Brettseite des Wirts, auch während der Aktivierung eines übernommenen Heroes
     if (inst.zone === ZONES.HERO) return this._isHeroEffectSilenced(seite, inst.heroIdx);
     if (inst.zone === ZONES.ABILITY || this.istAbilityImSupport(inst)) return this._isHeroAbilityPassiveSilenced(seite, inst.heroIdx);   // 24.10.: auch eine Ability in einer Support Zone (Xal)
     if (inst.counters?._heldKreatur) return this.isCreatureEffectSuppressed(inst);   // Held als Kreatur: ruht mit dem Wirt
@@ -34157,21 +34173,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           this.sync();
           return true; // Stay in Action Phase — Torchure-style grace slot
         }
-        for (const inst of this.cardInstances) {
-          if (inst.owner !== playerIdx) continue;
-          for (const [typeId] of this._instAAEntries(inst)) {
-            const config = this._additionalActionTypes?.[typeId];
-            // ★ v985: „reachable" heisst EINLOESBAR — nicht bloss
-            // „vorhanden". Ein Zuschlag mit strengerer Bedingung
-            // (`secondActionOfTurn`, Duigno) kann hier laengst tot sein;
-            // ihn trotzdem als Grund zu nehmen, hielte den Spieler in
-            // einer Phase fest, in der er nichts mehr tun kann.
-            if (config?.isSecondActionGrant
-                && this._isSecondActionGrantAvailable(playerIdx, config)) {
-              this.sync();
-              return true; // Stay in Action Phase — second-action grant is reachable
-            }
-          }
+        if (this.zweitaktionsZuschlagEinloesbar(playerIdx)) {
+          this.sync();
+          return true; // Stay in Action Phase — second-action grant is reachable
         }
       }
     }
@@ -38245,7 +38249,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const fps = gs.players[feld];
     // ★ W21a (Al, 20.10.2026, Frage 2 aus W20c): der BESITZER eines dauerhaft abgegebenen Helden (Paraseed Control …) platziert nicht in dessen Zonen;
     // bei temporaerer Kontrolle darf er weiter platzieren (Zustand des Helden egal, die Kontrolle bzw. der Besitz zaehlt). Der Kontrolleur platziert wie bisher.
-    if (!this.zonenRechtAmHeld(playerIdx, feld, heroIdx)) {
+    // `opts.wirtFuehrt` („a Hero your opponent controls"): die Regel gilt nur für „deine Heroes" — der eigene, dem Gegner überlassene Hero ist dort ein legaler Gastgeber.
+    const wirt = opts.wirtFuehrt ? this.kontrolleurVonHeld(feld, heroIdx) : playerIdx;   // wer die Kreatur führt
+    if (!opts.wirtFuehrt && !this.zonenRechtAmHeld(playerIdx, feld, heroIdx)) {
       this.log('placement_blocked', { card: cardName, reason: 'hero_not_controlled', heroIdx });
       return null;
     }
@@ -38258,9 +38264,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // eine Zone, in der noch lebende Karten liegen, wird NIE überschrieben. Früher setzte der Eintrag unten `supportZones[h][s] = [cardName]` und ließ die
     // bisherigen Bewohner als Geisterinstanzen zurück (Kasperov [B], Rook [W], Loyal Rottweiler-Typ, wenn ihre Zielzone ein Alice-Stapel war). Teilbare Zonen
     // (gleichnamige Kreatur, Alice) stapeln weiter; ein Aufrufer, der eine Zone wirklich leeren will, räumt die Bewohner vorher selbst ab.
-    // ★ Al 18.12.2026 (Creepy Clown in the Box): mit `opts.wirtFuehrt` führt der Zonenbesitzer die Kreatur — geteilt wird dann nach SEINER Alice-Teilung
+    // ★ Al 18.12.2026 (Creepy Clown in the Box): mit `opts.wirtFuehrt` führt der Beherrscher des Gastgebers die Kreatur — geteilt wird dann nach SEINER Alice-Teilung
     // („Creatures … in the Support Zones of a Hero you control share 1 Support Zone"), nicht nach der des Platzierers.
-    const _teiler = opts.wirtFuehrt ? feld : playerIdx;
+    const _teiler = wirt;
     if (slotIdx >= 0 && this.zoneMitLebendenBelegt(feld, heroIdx, slotIdx)) {
       const { canShareInto: _kannTeilen } = require('./_alice-shared');
       if (!_kannTeilen(this, _teiler, heroIdx, slotIdx, cardName, feld)) {
@@ -38516,6 +38522,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (opts.wirtFuehrt) inst.originalOwner = playerIdx;
       else this.markiereSeitenfremd(inst, playerIdx);
     }
+    // Steht der Gastgeber selbst unter fremder Kontrolle, führt sein Beherrscher die Kreatur, nicht die Zonenseite; der Kartenbesitzer bleibt.
+    if (opts.wirtFuehrt && wirt !== feld) { const herkunft = inst.originalOwner; this.markiereSeitenfremd(inst, wirt); inst.originalOwner = herkunft; }
     inst.counters.isPlacement = 1;
     if (source === 'hand' && !_ausVorrat) this._drainHandIndexedPending(ps, cardName, inst);   // Elephant-Counter bleiben erhalten
     inst.turnPlayed = gs.turn || 0;
@@ -39073,6 +39081,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       // their onPlay hook, so the counter never gets stamped — but a
       // Baihu is a Baihu regardless of how it landed on the board.
       if (inst.counters?._cardinalImmune) continue;
+      // ★ W16b (A02-deepsea-34): ein Opfer ist ein BESIEGEN — eine per Succubus geliehene Kreatur „cannot be defeated while you control it" (`actionDestroyCard` bricht bei
+      // `_stealImmortal` ab): kein Opferkandidat, sonst gälte der Preis als gezahlt, ohne gezahlt zu sein. `auchUnbesiegbare`: der Tribut geht nur auf die Hand zurück
+      // (Dark Deepsea God, Spec `returnsToHand`; Al 14.10.: geliehene Kreaturen sind dort erlaubt).
+      if (inst.counters?._stealImmortal && !opts.auchUnbesiegbare) continue;
       if (cardinalNameImmun(this, inst)) continue;   // (negierte Omikron-Illusion: ohne Immunität)
       // ★ „This Creature cannot be sacrificed" (v958, Boulder in a
       // Bottle). Eigener, enger Vertrag statt `_cardinalImmune`: der
@@ -39188,13 +39200,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   _collectSacrificeCandidates(playerIdx, spec, selfId) {
-    let board = this.getSacrificableCreatures(playerIdx, { auchGegner: !!spec?.auchGegner });
+    let board = this.getSacrificableCreatures(playerIdx, { auchGegner: !!spec?.auchGegner, auchUnbesiegbare: !!spec?.returnsToHand });
     if (spec?.auchGegner) board = board.filter(c => !c.fremd || !this._fremdOpferGeschuetzt(c.inst, playerIdx));
-    // ★ W16b (A02-deepsea-34): ein Opfer ist ein BESIEGEN — eine per Succubus geliehene Kreatur „cannot be defeated while you control it"
-    // (`actionDestroyCard` bricht bei `_stealImmortal` ab): kein Opferkandidat, sonst gälte der Preis als gezahlt, ohne gezahlt zu sein.
-    // Nur hier (generische Opferkosten), NICHT in `getSacrificableCreatures`; Specs mit `returnsToHand` (Dark Deepsea God gibt die Kreatur nur
-    // auf die Hand zurück, Al 14.10.: geliehene Kreaturen sind dort als Tribut erlaubt) nehmen sie aus.
-    if (!spec?.returnsToHand) board = board.filter(c => !c.inst.counters?._stealImmortal);   // `returnsToHand`: Tribut wird nur zurück auf die Hand gegeben (Dark Deepsea God)
     if (selfId != null) board = board.filter(c => c.inst.id !== selfId);
     if (spec?.originalLevels) board = board.map(c => ({ ...c, level: c.originalLevel }));   // „combined original levels" (Dark Deepsea God)   // stufe-ok: Opferkandidaten (Kreaturen)
     if (spec?.filter) board = board.filter(c => spec.filter(c));
@@ -51465,13 +51472,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Die wirkende Creature („casts a Spell") setzt `_checkDamageSurpriseWindow` selbst als Quelle ein.
     const syntheticSource = source.cardInstance
       || (source.id && source.zone ? source : null)
-      || { name: source.name, controller: source.owner, owner: source.owner,
+      || { name: source.name, controller: source.controller ?? source.owner, owner: source.owner,
            heroIdx: source.heroIdx ?? -1, zone: source.zone || 'hand',
+           ...(source.heroOwner != null ? { heroOwner: source.heroOwner } : {}),
            ...(source._quellInst ? { _quellInst: source._quellInst } : {}) };
     return this._checkDamageSurpriseWindow(
       { kind: 'hero', owner: tgtOwner, heroIdx: tgtHeroIdx, hero: target, cardName: target.name },
       { amount, source: syntheticSource, damageType: type, flags,
-        selfSourced: !_isStatusTick && source.owner === tgtOwner,
+        // Eigener Schaden = Verursacher und Ziel unter DERSELBEN KONTROLLE (nicht: Brettseite des Ziels) — greift der Gegner einen Hero an, den ich ihm weggenommen habe, ist es fremder.
+        selfSourced: !_isStatusTick && this._surpriseQuellenSpieler(syntheticSource) === this.surpriseKontrolleur(tgtOwner, tgtHeroIdx),
         statusTick: _isStatusTick },
     );
   }
@@ -57765,8 +57774,20 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** Bonus-Platz dieses Helden JETZT (Karian/Ghuanjun über `bonusAktionFuer`, oder `_bonusMainActions`) — Ersatz für das frühere Paar „bonusActions || _bonusMainActions". */
-  bonusPlatzFuer(playerIdx, heroIdx, heroOwner = playerIdx) {
+  bonusPlatzFuer(playerIdx, heroIdx, heroOwner = this.heldSeiteFuer(playerIdx, heroIdx)) {
     return this.bonusAktionFuer(playerIdx, heroIdx, heroOwner) || this.bonusHauptaktionFrei(playerIdx);
+  }
+
+  /**
+   * Hält ein Zweitaktions-Zuschlag (Zhigao, Duigno, Reiza, Swellpnir …) die Action Phase von `playerIdx` offen? Geber nach KONTROLLE: auch ein übernommener Hero oder eine
+   * Creature auf der Gegenseite. ★ v985: „reachable" heißt EINLÖSBAR, nicht bloß vorhanden — ein Zuschlag mit strengerer Bedingung (`secondActionOfTurn`, Duigno) oder ein zweiter
+   * Geber derselben, schon verbrauchten Aktion hielte den Spieler sonst in einer aktionslosen Phase fest.
+   */
+  zweitaktionsZuschlagEinloesbar(playerIdx) {
+    return this.cardInstances.some(inst => {
+      const typen = this._instAAEntries(inst).map(([typeId]) => this._additionalActionTypes?.[typeId]).filter(c => c?.isSecondActionGrant);
+      return typen.length > 0 && this._zusatzAnbieterVon(inst, playerIdx) && typen.some(c => this._isSecondActionGrantAvailable(playerIdx, c));
+    });
   }
 
   /**
@@ -59531,7 +59552,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     return ps.comboLockHeroIdx === heroIdx && (ps.comboLockHeroOwner ?? playerIdx) === heroOwner;
   }
 
-  bonusAktionFuer(playerIdx, heroIdx, heroOwner = playerIdx) {
+  bonusAktionFuer(playerIdx, heroIdx, heroOwner = this.heldSeiteFuer(playerIdx, heroIdx)) {
     const b = this.gs.players[playerIdx]?.bonusActions;
     if (!b || !(b.remaining > 0) || b.heroIdx !== heroIdx) return false;
     if ((b.heroOwner ?? playerIdx) !== heroOwner) return false;
@@ -59565,7 +59586,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * gefundene wie bisher). `opts.nurEnge`: nur Geber, die enger als die Hauptaktion sind (`engeZusatzaktionFuer`); `opts.anbieterId`: nur dieser Geber;
    * `opts.kreaturWirkerId`: die Kreatur, die das Spiel selbst ausführt (Wolflesia) — nur dann zählen kreaturgebundene Typen (`kreaturGebunden`).
    */
-  findAdditionalActionForCard(playerIdx, cardName, heroIdx, heroOwner = playerIdx, opts = {}) {
+  findAdditionalActionForCard(playerIdx, cardName, heroIdx, heroOwner = this.heldSeiteFuer(playerIdx, heroIdx), opts = {}) {   // ohne Angabe: der laufende Wirker (`_wirkerSeite`), sonst die eigene Seite
     return this._zusatzaktionKandidaten(playerIdx, cardName, heroIdx, heroOwner, opts)[0]?.typeId ?? null;
   }
 
@@ -60392,6 +60413,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
     }
     return out;
+  }
+
+  /** Wie `getAbilityTargets`, aber „attached to any Hero `playerIdx` CONTROLS": auch an übernommenen Heroes der Gegenspalte, nicht an abgegebenen (Madame Guillotine). `owner` der Ziele = Brettseite. */
+  getControlledAbilityTargets(playerIdx, opts = {}) {
+    return this.gs.players.flatMap((_, seite) => this.getAbilityTargets(seite, opts)
+      .filter(t => this.kontrolleurVonHeld(seite, t.heroIdx) === playerIdx));
   }
 
   /**

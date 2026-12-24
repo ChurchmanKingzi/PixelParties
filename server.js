@@ -9677,13 +9677,17 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     && !_isCrossSideArtifact
     && (isSeat(gs, targetOwner)) && targetOwner !== pi
     && room.engine.darfFremdAusruesten(pi, targetOwner, heroIdx);
+  // Artifact Creature (Robird, Pollution Spewer, Debt-O-Trons): „into the free Support Zone of a Hero you control" — auch an einem übernommenen Hero der Gegenseite, wie jede Creature.
+  const _istArtefaktKreatur = _subLowerEarly.split('/').some(t => t.trim() === 'creature');
+  const _isKontrollCreature = _istArtefaktKreatur && !_isCrossSideArtifact
+    && room.engine.fremdPlatzierHelden(pi).some(h => h.physOwner === targetOwner && h.heroIdx === heroIdx);
   const placementOwner = _isCrossSideArtifact
     ? _crossSeite
-    : ((_isFreeSideEquip || _isKontrollEquip) ? targetOwner : pi);
+    : ((_isFreeSideEquip || _isKontrollEquip || _isKontrollCreature) ? targetOwner : pi);
   // Ausdruecklich die andere Seite gewuenscht, aber weder Free-Side noch
   // Kontroll-Equip (Charme, Love Shot, fremder Held): ablehnen — nie still
   // auf den gleich indizierten eigenen Helden umlenken.
-  if (_subLowerEarly === 'equipment' && !_isCrossSideArtifact
+  if ((_subLowerEarly === 'equipment' || _istArtefaktKreatur) && !_isCrossSideArtifact
       && (isSeat(gs, targetOwner)) && targetOwner !== placementOwner) return false;
   const placementPs = gs.players[placementOwner];
   if (!placementPs) return false;
@@ -9830,11 +9834,13 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     } catch (err) {
       console.error('[Engine] getSummonBlocked (artifact creature) error:', err.message);
     }
+    // Zonen eines Heroes, den der Gegner dauerhaft übernommen hat, gehören nicht mehr zu „a Hero you control".
+    if (!_isCrossSideArtifact && !room.engine.zonenRechtAmHeld(pi, placementOwner, heroIdx, { nurKontrolleur: true })) return false;
     // Der per-Held-Teil (`isCreatureSummonable`: Gigantisaurs-Belegung,
-    // Chimera & Co.) nur fuer die EIGENE Seite. Bei Cross-Side-Platzierung
+    // Chimera & Co.) nur fuer die EIGENE Seite (samt uebernommener Heroes). Bei Cross-Side-Platzierung
     // waere der Zielheld der des Gegners — dort dieselbe Pruefung zu
     // fahren waere eine eigene Regelfrage, die Al nicht beantwortet hat.
-    if (placementOwner === pi && !room.engine.isCreatureSummonable(cardName, pi, heroIdx)) return false;
+    if (!_isCrossSideArtifact && !room.engine.isCreatureSummonable(cardName, placementOwner, heroIdx, { beschwoerer: pi })) return false;
 
     // For cross-side placement, use opp's supportZones; otherwise own.
     if (!placementPs.supportZones[heroIdx]) placementPs.supportZones[heroIdx] = [[], [], []];
@@ -10022,6 +10028,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
               // Spalte eines eigenen, vom Gegner übernommenen Helden: der Gegner führt die Creature (Brettseite = Spalte), wie powder-keg.js
               ...(_isCrossSideArtifact && room.engine.heroSideOf(placementOwner, hero) !== placementOwner
                 ? { controller: room.engine.heroSideOf(placementOwner, hero) } : {}),
+              ...(_isKontrollCreature ? { controller: pi } : {}),   // liegt auf der Brettseite des übernommenen Heroes, gehört dem Spieler
               // Zustand SOFORT nach dem Setzen versenden, VOR Glanz und
               // Hooks (Als Report 17.8. zum Drag&Drop). Ohne das zeigt der
               // Client waehrend der ganzen Beschwoerung noch seinen alten
@@ -11172,7 +11179,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       if (!gs.result) {
         const fps = gs.players[fumble.pi];
         const typeId = (typeof room.engine.findAdditionalActionForCard === 'function')
-          ? room.engine.findAdditionalActionForCard(fumble.pi, fumble.cardName, fumble.heroIdx)
+          ? room.engine.findAdditionalActionForCard(fumble.pi, fumble.cardName, fumble.heroIdx, fumble.heroOwner)
           : null;
         if (typeId) {
           room.engine.consumeAdditionalAction(fumble.pi, typeId);
@@ -11269,12 +11276,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // dieselbe zweite Aktion: ist sie verbraucht, steht der zweite
       // Zuschlag zwar noch da, kann aber nichts mehr, und der Spieler
       // saesse sonst in einer aktionslosen Action Phase fest.
-      const hasMoreSecondAction = room.engine.cardInstances.some(c => {
-        if (c.owner !== pi || !c.counters?.additionalActionAvail) return false;
-        const config = room.engine._additionalActionTypes?.[c.counters.additionalActionType];
-        if (!config?.isSecondActionGrant) return false;
-        return room.engine._isSecondActionGrantAvailable(pi, config);
-      });
+      const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
       if (!hasMoreSecondAction) {
         await room.engine.advanceToPhase(pi, 4);
       }
@@ -12666,12 +12668,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         await room.engine.advanceToPhase(pi, 4);
       }
       if (isActionPhase && usingAdditional && !additionalIsFree && !effectiveIsInherent) {
-        const hasMoreSecondAction = room.engine.cardInstances.some(c => {
-          if (c.owner !== pi || !c.counters?.additionalActionAvail) return false;
-          const config = room.engine._additionalActionTypes?.[c.counters.additionalActionType];
-          if (!config?.isSecondActionGrant) return false;
-          return room.engine._isSecondActionGrantAvailable(pi, config);
-        });
+        const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
         if (!hasMoreSecondAction) await room.engine.advanceToPhase(pi, 4);
       }
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
@@ -12924,12 +12921,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // dieselbe zweite Aktion: ist sie verbraucht, steht der zweite
       // Zuschlag zwar noch da, kann aber nichts mehr, und der Spieler
       // saesse sonst in einer aktionslosen Action Phase fest.
-      const hasMoreSecondAction = room.engine.cardInstances.some(c => {
-        if (c.owner !== pi || !c.counters?.additionalActionAvail) return false;
-        const config = room.engine._additionalActionTypes?.[c.counters.additionalActionType];
-        if (!config?.isSecondActionGrant) return false;
-        return room.engine._isSecondActionGrantAvailable(pi, config);
-      });
+      const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
       if (!hasMoreSecondAction) {
         await room.engine.advanceToPhase(pi, 4);
       }

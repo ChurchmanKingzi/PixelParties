@@ -32,36 +32,11 @@
 //     braucht keinen Angreifer (Spielgestalter 22.12.2026).
 // ═══════════════════════════════════════════
 
-const { resolveSourceCreature, isCreatureSource, isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, kreaturZonenZahl } = require('./_hooks');
+const { resolveSourceCreature, isCreatureSource, isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise } = require('./_hooks');
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Jumper Spider';
 const DRAW_COUNT = 2;
-
-/**
- * Build the list of free Support Zones on `pi`'s side. Empty Hero slots
- * (no Hero present) are skipped — a free slot needs a living Hero (or
- * at least a placed Hero) to anchor the zone.
- */
-function getFreeSupportZones(gs, pi, engine = null) {
-  const ps = gs.players[pi];
-  if (!ps) return [];
-  const freeZones = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    if (!ps.heroes[hi]?.name) continue;
-    const supportZones = ps.supportZones?.[hi] || [];
-    for (let si = 0; si < kreaturZonenZahl(supportZones); si++) {
-      if (((supportZones[si] || []).length === 0)) {
-        freeZones.push({ heroIdx: hi, slotIdx: si });
-      }
-    }
-  }
-  // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"; „erst die geteilte Zone, DANN die erste leere"):
-  // mit Alice-Teilung der neuen Kontrolleurin zaehlt auch die Zone einer GLEICHNAMIGEN Jumper Spider — die Spinnen teilen sich die Zone.
-  if (engine) {
-    return require('./_alice-shared').mitGeteilten(engine, pi, CARD_NAME, freeZones, { nachKontrolle: false, livingHeroesOnly: false, namedHeroesOnly: true, nurBasis: true });
-  }
-  return freeZones;
-}
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -147,7 +122,7 @@ module.exports = {
       if (currentController === activePlayer) return;
 
       // Free-zone check on the NEW controller's side.
-      const freeZones = getFreeSupportZones(gs, activePlayer, engine);   // W63a: + geteilte Zone (Alice)
+      const freeZones = uebernahmeZonen(engine, activePlayer, inst, { nurHelden: true });   // Zonen der Heroes, die er kontrolliert; + geteilte Zone (Alice)
       if (freeZones.length === 0) {
         engine.log('jumper_spider_transfer_skipped', {
           reason: 'no_free_zone',
@@ -170,17 +145,15 @@ module.exports = {
           cancellable: false,
           previewCardName: CARD_NAME,
         });
-        chosenZone = (picked && freeZones.find(z =>
-          z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx
-        )) || freeZones[0];
+        chosenZone = gewaehlteZone(freeZones, picked, activePlayer) || freeZones[0];
       }
 
       // Single chokepoint — physical move + control transfer + slide
       // animation + onCardLeaveZone / onCardEnterZone / onTakeControl
       // hooks all fire from inside actionTransferCreature. NO
       // Defending the Gate check (card text is unconditional).
-      const result = await engine.actionTransferCreature(
-        inst, activePlayer, chosenZone.heroIdx, chosenZone.slotIdx,
+      const result = await uebernahmeAblegen(
+        engine, activePlayer, inst, chosenZone,
         { sourceName: CARD_NAME, ignoreGateShield: true },   // v1444: Transfer fragt sonst das Tor
       );
       if (!result?.success) return;

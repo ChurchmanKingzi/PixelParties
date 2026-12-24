@@ -110,7 +110,7 @@ module.exports = {
       const handIdx = ps.hand.indexOf(PIG);
       const platziert = await engine.actionPlaceCreature(PIG, pi, host.heroIdx, frei[0], {
         source: 'hand', sourceIdx: handIdx, sourceName: CARD_NAME, heldSeite: host.owner, ohneBedingung: true,   // nur diese Karte bringt das Schwein
-        ...(host.owner !== pi ? { wirtFuehrt: true } : {}),
+        wirtFuehrt: true,   // wer den Hero beherrscht (nicht: seine Brettseite), führt das Schwein
       });
       const pig = platziert?.inst || null;
       engine.sync();
