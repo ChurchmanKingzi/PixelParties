@@ -197,7 +197,7 @@ module.exports = {
     const ps = engine?.gs?.players?.[pi];
     if (!ps) return false;
     if ((ps.mainDeck || []).length <= 3) return false;   // nicht ins Deckout legen
-    const hi = (ps.heroes || []).findIndex(h => h?.name === CARD_NAME);
+    const hi = (ps.heroes || []).findIndex(h => hatEffekt(h, CARD_NAME));
     if (hi < 0 || !bezahlbar(ps.heroes[hi])) return false;
     return moeglicheZiele(engine, pi).length > 0;
   },

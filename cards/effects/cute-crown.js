@@ -80,13 +80,12 @@ function stempeln(ctx) {
 }
 
 /** Gewährt die Ladung, wenn der Besitzer am Zug ist und die Krone wirklich an einem Helden liegt. */
-function gewaehre(ctx) {
-  const engine = ctx._engine;
-  const inst = ctx.card;
+function gewaehre(engine, inst, pi) {
   if (!inst || inst.zone !== 'support' || inst.faceDown) return;
-  if (engine.gs.activePlayer !== ctx.cardOwner) return;
+  if (engine.gs.activePlayer !== pi) return;
   registerType(engine);
-  ctx.grantAdditionalAction(ADDITIONAL_TYPE);
+  inst.counters._kroneZug = engine.gs.turn;
+  engine.grantAdditionalAction(inst, ADDITIONAL_TYPE);
 }
 
 module.exports = {
@@ -107,20 +106,30 @@ module.exports = {
     return this.canPlayCard(engine.gs, seite, heroIdx, cardData, engine);
   },
 
+  /** Der Träger ist erst mitten im Zug nutzbar geworden (Golden Apple, dauerhafte Übernahme, aufgetaut): die Ladung dieses Zuges nachreichen (`_zusatzaktionenNachgewaehren`). */
+  nachgewaehren(engine) {
+    const { gs } = engine, pi = gs.activePlayer;
+    for (const inst of engine.cardInstances) {
+      if (inst.name !== CARD_NAME || inst.zone !== 'support' || inst.faceDown || inst.counters?._kroneZug === gs.turn) continue;
+      const seite = engine.physicalSide(inst), hero = gs.players[seite]?.heroes?.[inst.heroIdx];
+      if (hero?.name && hero.hp > 0 && engine.heroSideOf(seite, hero) === pi) gewaehre(engine, inst, pi);
+    }
+  },
+
   hooks: {
     onPlay: (ctx) => {
       if (ctx.playedCard && ctx.playedCard.id !== ctx.card.id) return;   // nur das eigene Anlegen, nicht jedes Ausspielen
       stempeln(ctx);
       registerType(ctx._engine);
-      gewaehre(ctx);
+      gewaehre(ctx._engine, ctx.card, ctx.cardOwner);
     },
-    onGameStart: (ctx) => { stempeln(ctx); registerType(ctx._engine); gewaehre(ctx); },   // schon beim Start angelegte Krone (Puzzle): Ladung für den ersten Zug
+    onGameStart: (ctx) => { stempeln(ctx); registerType(ctx._engine); gewaehre(ctx._engine, ctx.card, ctx.cardOwner); },   // schon beim Start angelegte Krone (Puzzle): Ladung für den ersten Zug
     onCardEnterZone: (ctx) => {
       if (ctx.enteringCard?.id === ctx.card?.id) stempeln(ctx);   // auch ein Platzieren/Bewegen ohne Ausspielen (Bounce, Austausch)
     },
     onTurnStart: (ctx) => {
       if (!ctx.isMyTurn) return;
-      gewaehre(ctx);
+      gewaehre(ctx._engine, ctx.card, ctx.cardOwner);
     },
     onCardLeaveZone: (ctx) => {
       if (ctx.fromZone !== 'support') return;

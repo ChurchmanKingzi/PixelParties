@@ -168,7 +168,7 @@ module.exports = {
             : 'Choose any number of Spells from your discard pile to shuffle back into your deck — then you draw 1 card.'
               + (engine.gs.players[pi]?.handLocked || engine.gs.players[pi]?.drawLocked ? ' You cannot draw cards right now, so you will not draw.' : ''),
           confirmLabel: hand ? '✋ Take!' : '🔄 Shuffle & Draw!',
-          ...(hand ? { searchToHand: true, searchPile: 'discard' } : {}),
+          ...(hand ? { searchToHand: true, searchPile: 'discard' } : { stapelFrei: true }),   // das Zurückmischen ist auch unter der Stab-Sperre erlaubt (`mischWegOffen`)
           cancellable: true,
         });
         if (!picked || picked.cancelled) { gs._spellCancelled = true; return; }

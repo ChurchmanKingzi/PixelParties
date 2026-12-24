@@ -15,6 +15,7 @@ const SPELL_SCHOOL_ABILITY_NAMES = new Set([
 ]);
 
 const { hasCardType, isPileCreature } = require('./_hooks');
+const { hatEffekt } = require('./_gained-effects-shared');
 
 module.exports = {
   activeIn: ['hero'],
@@ -146,7 +147,7 @@ module.exports = {
      */
     onHeroRevive: (ctx) => {
       const hero = ctx.hero;
-      if (!hero || hero.name !== 'Beato, the Eternal Butterfly') return;
+      if (!hatEffekt(hero, 'Beato, the Eternal Butterfly')) return;
       hero.bypassLevelReq = { maxLevel: 99, types: ['Spell', 'Creature'] };
     },
   },

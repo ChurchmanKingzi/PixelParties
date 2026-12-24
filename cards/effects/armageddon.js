@@ -37,9 +37,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  Gleichstand heisst ausdruecklich: DER WIRKER VERLIERT.
 //
 //  ── ③ „NO OTHER DAMAGE … THIS TURN" ──────────────────────────────
-//  `ps.damageLocked`, gesetzt NACH dem eigenen Schlag
-//  (Memory-Blast-Lehre, v1091) — sonst loeschte die Karte ihren eigenen
-//  Schaden.
+//  `ps.damageLocked` ab dem eigenen Schlag; nur er selbst ist frei
+//  (`engine.mitSchadensSperre`).
 //
 //  ── ④ „IMMEDIATELY END YOUR TURN" ────────────────────────────────
 //  Zuletzt, und nur wenn das Spiel ueberhaupt weitergeht.
@@ -503,12 +502,12 @@ module.exports = {
       let res;
       try {
         await feuerwelle();   // Feuerwelle VOR dem Reaktionsfenster, genau einmal
-        res = await engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
+        res = await engine.mitSchadensSperre(pi, CARD_NAME, () => engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
           damage: dmg, damageType: 'destruction_spell', sourceName: CARD_NAME,
           istFlaeche: !idaEinzel, hitDelay: 0,
           ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
           bilderGespielt: true,
-        });
+        }), (r) => !r?.cancelled);   // „any other damage": die Sperre gilt schon in den Treffer- und Todesfenstern
       } finally {
         gs._deferGameOverCheck = Math.max(0, (gs._deferGameOverCheck || 1) - 1);
       }

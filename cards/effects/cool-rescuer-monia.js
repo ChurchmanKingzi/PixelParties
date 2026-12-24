@@ -78,6 +78,7 @@
 const { JETPACK_NAME, hasEquipped, checkMoniaAscension, quellName, angenommenesAngebot, angebotAbgelehnt, angebotMerken, angeboteBeenden,
   KOSTEN, ALLE_SEITEN, kostenPlaetze, kostenZahlbar, kostenWaehlen, kostenZahlen } = require('./_monia-shared');
 const KB = require('./_kreaturen-bilanz');
+const { hatEffekt } = require('./_gained-effects-shared');
 const regie = require('./_schutz-regie');   // Dash und Schild-Blase
 const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Cool Rescuer Monia';
@@ -342,7 +343,7 @@ module.exports = {
    */
   cpuSchuetzt(engine, traeger, _ziel, e) {
     const { hero, owner, heroIdx } = traeger || {};
-    if (!hero?.name || hero.hp <= 0 || hero.name !== CARD_NAME) return false;
+    if (!hero?.name || hero.hp <= 0 || !hatEffekt(hero, CARD_NAME)) return false;
     if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return false;
     if (!engine.gs.heroFlags?.[`${owner}-${heroIdx}`]?.moniaProtection) return false;
     if (e?.canBeNegated === false) return false;

@@ -22,6 +22,7 @@
 // ═══════════════════════════════════════════
 
 const { PFEIL_SCHILD_EVENTE } = require('./_arrows-shared');
+const { hatEffekt } = require('./_gained-effects-shared');
 
 const FLUG_MS = 200;          // Monias Hinflug zum (ersten) Ziel (1 Bild Hocke, 5 Bilder Flug; Spielgestalter 24.12.2026: 430 und 300 waren zu langsam)
 const FLUG_WEITER_MS = 140;   // je weiterem Ziel derselben Rettung
@@ -87,7 +88,7 @@ function rettbar(engine, inst) {
   if (entschieden.some(a => a.seite != null)) return !engine._schutzGezeigt?.has(inst.id);   // angenommen: sie dasht auch zur nächsten Creature dieses Effekts
   for (const pi of engine.gs.players.keys()) {
     if (entschieden.length) return false;   // abgelehnt
-    if (engine.heroesControlledBy(pi).some(({ physOwner, heroIdx, hero }) => hero?.name === 'Cool Rescuer Monia' && hero.hp > 0 && !engine._isHeroEffectSilenced?.(physOwner, heroIdx)) && R.kostenZahlbar(engine, pi)) return true;
+    if (engine.heroesControlledBy(pi).some(({ physOwner, heroIdx, hero }) => hatEffekt(hero, 'Cool Rescuer Monia') && hero.hp > 0 && !engine._isHeroEffectSilenced?.(physOwner, heroIdx)) && R.kostenZahlbar(engine, pi)) return true;
   }
   return false;
 }

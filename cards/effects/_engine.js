@@ -29,6 +29,8 @@ const AUSLOESER_HOOKS = new Set([
 const HAND_ZUGANGS_HOOKS = new Set(['beforeDrawBatch', 'onCardAddedToHand', 'onCardAddedFromDiscardToHand', 'onHandZugangPerEffekt', 'onCardsReturnedToHand', 'onCardTakenFromOpponent']);
 // `von`-Angaben der Hand-Zugangs-Primitive ohne „via an effect"-Zugang: Rückgabe, Durchgang, vom Brett (meldet `onCardsReturnedToHand`).
 const _KEIN_EFFEKT_ZUGANG = new Set(['rueckgabe', 'transit', 'brett']);
+/** Karten, die ihrem Hero „once per turn" eine Zusatzaktion geben und sie nachreichen (`nachgewaehren(engine)`), wenn er erst mitten im Zug nutzbar wird (`_zusatzaktionenNachgewaehren`). */
+const NACHGEWAEHRER = new Set(['Friendship', 'Marianne, the Cocky Caretaker', 'Cute Crown', 'Idej Sword - Muras']);
 const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', 'afterHeal', 'afterCreatureHeal', 'onStatusApplied', 'afterBuff', 'onCardEnterZone', 'onCreatureDeath', 'onCardLeaveZone', 'onTakeControl']);
 // ★ Spielgestalter 14.12.2026: Aktionsmeldungen — eine Meldung mit `platzieren` („place" ist keine Aktion) erreicht keinen ihrer Zuhörer (`runHooks`).
 const AKTIONS_HAKEN = new Set(['onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
@@ -45,7 +47,7 @@ const { loadCardEffect, nameToFile } = require('./_loader');
 const Stufenmarken = require('./_stufenmarken');   // dauerhafte Stufenmarken je Kartenkopie (Rocky Slime)
 const { schoolSpellSeenThisTurn } = require('./_log-scan-shared');   // Rubin 15.12.2026: „schon ein Spell der Schule diesen Zug?"
 const { isSeat, opponentOfGs, opponentsOfGs, playerCountGs } = require('./_opp');   // N-Spieler-Umbau
-const { gainedNames, heroScriptsOf, heroScriptOf, eigenesHeldenSkript } = require('./_gained-effects-shared');
+const { gainedNames, hatEffekt, istHeldenTraeger, heroScriptsOf, heroScriptOf, eigenesHeldenSkript } = require('./_gained-effects-shared');
 const { charges: ladungenLesen } = require('./_charges');
 const ScTracking = require('./_sc-tracking');   // v1381
 const SpyShared = require('./_spy-shared');   // Spy in the Enemy's Camp: Spionage-Marke an der Kreatur
@@ -3377,6 +3379,8 @@ class GameEngine {
     if (this.gs.result || this._aborted || !Number.isInteger(info.playerIdx)) return;
     const ctx = { isAdditional: false, isInherent: false, isFree: false, ...info, wurdeNegiert: true, _skipReactionCheck: true };
     if (ctx.cardName && !ctx.playedCardName) ctx.playedCardName = ctx.cardName;
+    // Zugzähler wie bei `onAnyActionResolved` (`runHooks`): „if you have not performed any Actions yet this turn" / „the only Action" (The Master's Key, Off with His Head!, Difficulty Lever, Tengu Windstorm).
+    if (!ctx.isReaction && !ctx.isSurprise && this._bleedTriggersForAction(ctx)) { const ps = this.gs.players?.[ctx.playerIdx]; if (ps) ps._actionsPlayedThisTurn = (ps._actionsPlayedThisTurn || 0) + 1; }
     try {
       await this.runHooks('onActionPrevented', ctx);
       if (!ctx.isReaction && !ctx.isSurprise) await this._processBleedAfterAction(ctx);
@@ -4589,7 +4593,7 @@ class GameEngine {
       const _ab = hookCtx.leavingCard || hookCtx.card;
       if (_ab?.id != null && this.istWirksameAbility(_ab)) {
         for (const h of this.cardInstances) {
-          const leihe = h.zone === ZONES.HERO && loadCardEffect(h.name)?.leiheAbgleich;
+          const leihe = istHeldenTraeger(h) && loadCardEffect(h.name)?.leiheAbgleich;
           if (leihe) this.nachAbgangEinmal(_ab, 'leihe:' + h.id, () => leihe(this, h));
         }
       }
@@ -11795,7 +11799,7 @@ class GameEngine {
     // Flame Avalanche lock: if source player's damageLocked is true,
     // ALL damage to opponent's targets becomes 0 (ABSOLUTE — overrides everything)
     const srcOwner = source?.controller ?? source?.owner ?? -1;
-    if (srcOwner >= 0 && this.gs.players[srcOwner]?.damageLocked) {
+    if (srcOwner >= 0 && this.schadenGesperrt(srcOwner, source)) {
       // ★ W15b (Al, C3/S02-05: „prüfe nach aktuellem Kontrolleur!"): „targets your opponent controls" — gesperrt ist, was der GEGNER
       // gerade kontrolliert (Charme/Übernahme beachtet, `kontrolleurVonHeld`), nicht was in seiner Spalte steht: ein vom Gegner
       // kontrollierter eigener Held ist gesperrt, ein von mir kontrollierter Gegnerheld nicht.
@@ -12165,6 +12169,29 @@ class GameEngine {
    * @param {object} [opts]  - { type, animType, _skipReactionCheck }
    * @returns {Promise<{ dealt: number }>}
    */
+  /** Darf `pi` mit dieser Quelle Zielen des Gegners gerade keinen Schaden zufügen (`ps.damageLocked`)? Der eigene Schlag der sperrenden Karte selbst ist frei (`mitSchadensSperre`). */
+  schadenGesperrt(pi, source = null) {
+    const ps = this.gs.players[pi];
+    return !!ps?.damageLocked && !(ps._sperrSchlag && source?.name === ps._sperrSchlag);
+  }
+
+  /**
+   * „You cannot deal any OTHER damage … the turn you activate this card" (Flame Avalanche, Future Tech Organnon, Armageddon, Last Resort): die Sperre gilt schon WÄHREND des eigenen Schlags —
+   * sonst käme alles durch, was seine Treffer- und Todesfenster auslösen (Crocodile Race Boat). `fn` führt den Schlag aus; liefert `gelandet(res)` false (negiert, abgebrochen), entfällt die Sperre.
+   */
+  async mitSchadensSperre(pi, name, fn, gelandet = () => true) {
+    const ps = this.gs.players[pi];
+    if (ps.damageLocked) return fn();   // schon gesperrt: auch dieser Schlag ist „other damage"
+    ps.damageLocked = true;
+    ps._sperrSchlag = name;
+    let ok = false;
+    try { const res = await fn(); ok = !!gelandet(res); return res; }
+    finally {
+      delete ps._sperrSchlag;
+      if (!ok) ps.damageLocked = false;
+    }
+  }
+
   async actionDealTrueDamage(source, target, amount, opts = {}) {
     if (!target || !(amount > 0)) return { dealt: 0 };
     if (this._heinzLaser) await heinzLaser.treffer(this, source, target.hp !== undefined && !target.zone ? this._heldOrt(target) : { owner: this.physicalSide(target), heroIdx: target.heroIdx, zoneSlot: target.zoneSlot });
@@ -12193,7 +12220,7 @@ class GameEngine {
       // im Normalweg (`actionDealDamage`) nach aktuellem KONTROLLEUR: gesperrt ist, was der Gegner gerade kontrolliert, eigene Ziele
       // bleiben treffbar. Ganz am Anfang — eine gesperrte Quelle loest auch keine Umlenkung/Aufschlaege (`beforeTrueDamage`) aus. Die
       // Kreaturen-Seite sperrt `processCreatureDamageBatch` laengst fuer alle Eintraege (auch `canBeNegated: false`).
-      if (targetOwner >= 0 && sourceOwner >= 0 && this.gs.players[sourceOwner]?.damageLocked) {
+      if (targetOwner >= 0 && sourceOwner >= 0 && this.schadenGesperrt(sourceOwner, source)) {
         const _lockHi = (this.gs.players[targetOwner]?.heroes || []).indexOf(target);
         if (_lockHi >= 0 && this.kontrolleurVonHeld(targetOwner, _lockHi) !== sourceOwner) {
           this.log('damage_blocked', { target: this._heroLabel(target), reason: 'damage_locked' });
@@ -17726,7 +17753,7 @@ class GameEngine {
       for (const s of live.slice()) {
         // Nur ein Treffer, den die Kreatur wirklich nähme und der sich senken lässt.
         const e = (entries || []).find(x => x && !x.cancelled && !x._immuneCreature && !x.cannotBeReduced && !(x.amount <= 0) && x.inst && (x.inst.controller ?? x.inst.owner) === p
-          && !(x.sourceOwner >= 0 && this.gs.players[x.sourceOwner]?.damageLocked && this.kontrolleurVon(x.inst) !== x.sourceOwner));   // Flame-Avalanche-Sperre: 0 Schaden
+          && !(x.sourceOwner >= 0 && this.schadenGesperrt(x.sourceOwner, x.source) && this.kontrolleurVon(x.inst) !== x.sourceOwner));   // Flame-Avalanche-Sperre: 0 Schaden
         if (!e) break;
         // flat (Punkt vor Strich). W51a (Al): „the next damage … is reduced by 100" (Harpyformer Choir) verringert den Treffer selbst = SENKUNG und kuerzt
         // den Ricochet-Kettenbetrag mit (vorher als `schild` ausgenommen). Reicht der Treffer nicht an `reduce` heran, zaehlt fuer den Kettenbetrag der volle Abzug.
@@ -21934,6 +21961,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   isCreatureSummonable(cardName, playerIdx, heroIdx = -1, ctxExtras = {}) {
     if (!ctxExtras.wiederbelebung && istSurpriseKreatur(this._getCardDB()[cardName])) return false;   // nur verdeckt setzen und aufdecken (s. `istSurpriseKreatur`)
     const script = loadCardEffect(cardName);
+    if (!ctxExtras.wiederbelebung && script?.summonOnlyViaOwnEffect) return false;   // „You cannot summon this Creature, except with its own effect" (Elven Rider): kein fremder Weg — der eigene fragt hier nicht
     {
       const _h = heroIdx >= 0 ? this.gs.players[playerIdx]?.heroes?.[heroIdx] : null;
       const _b = ctxExtras.beschwoerer ?? (_h?.name ? this.heroSideOf(playerIdx, _h) : playerIdx);
@@ -29159,7 +29187,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         let hasFree = false;
         for (let z = 0; z < Math.max(3, supZones.length); z++) { if ((supZones[z] || []).length === 0) { hasFree = true; break; } }
         if (!hasFree) continue;
-        if (ps.summonLocked) continue;
+        if (this.getSummonBlockedFor(playerIdx, cardName)) continue;   // auch Teil-Sperren (Grinning Cat auf der Hand, Greatmaw Remora)
         // Card-specific canSummon gate. Guardian Beasts require an
         // empty discard pile, Invader from the Cosmic Depths requires
         // a Cosmic source, etc. Without this, additional-action paths
@@ -29388,7 +29416,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // W16f (H04-18): "While YOU control this Hero" - Kontrolle statt Spalte: ein gestohlener Crestina öffnet den Vorrat des Diebs,
     // nicht mehr den des Besitzers.
     for (const { hero, physOwner, heroIdx } of this.heroesControlledBy(playerIdx)) {
-      if (hero?.name !== CRESTINA_ASCENDED) continue;
+      if (!hatEffekt(hero, CRESTINA_ASCENDED)) continue;   // auch als gewonnener Effekt
       // tot — ausser `opts.schadensberechnung` und der Tod ist im laufenden
       // Flaechenschlag nur vorgemerkt (Todes-Aufschub 28.9.)
       // … und ausser dieser Crestina fällt gerade (`_heldImKO`, Todes-Reaktionen ihrer Vorratskarten — Quetzahuitl).
@@ -31379,7 +31407,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const script = loadCardEffect(eintrag.effectName);
       if (!script?.onHeroEffect) return { retry: true };
       const inst = this.cardInstances.find(c =>
-        c.owner === (_leihSeite ?? playerIdx) && c.zone === 'hero' && c.heroIdx === heroIdx
+        c.owner === (_leihSeite ?? playerIdx) && c.heroIdx === heroIdx
+        && (eintrag.equippedCard ? c.zone === ZONES.SUPPORT && c.name === eintrag.equippedCard && c.counters?.treatAsEquip : c.zone === 'hero')   // gewonnener Effekt: seine Trägerinstanz
       );
       if (!inst) return { retry: true };
 
@@ -35627,12 +35656,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.heroIdx != null) {
       const eqOwner = opts.heroOwner ?? playerIdx;
       const eqHero = gs.players[eqOwner]?.heroes?.[opts.heroIdx];
-      let hs = null;
-      try { hs = eqHero?.name ? loadCardEffect(eqHero.name) : null; } catch { hs = null; }
       // ★ W7a (H04-21, Al): der Rabatt ist ein laufender Heldenpassiv und ruht bei Frost/Betäubung/Negation des Zielhelden.
       // Idej Swords: „its Cost becomes 0" steht auf dem SCHWERT (`equipCostReductionVomEquip`) — kein Heldeneffekt, ruht also nicht mit dem Lord.
-      if (typeof hs?.equipCostReduction === 'function' && (hs.equipCostReductionVomEquip || !this._isHeroEffectSilenced(eqOwner, opts.heroIdx))) {
-        heroEquipReduction = hs.equipCostReduction(gs, playerIdx, opts.heroIdx, cardData, this) || 0;
+      // Gewonnene Effekte zählen mit — aber nicht diese Schwert-Klausel, sie nennt den Lord beim Namen.
+      for (const hs of heroScriptsOf(eqHero)) {
+        if (typeof hs.equipCostReduction !== 'function') continue;
+        if (hs.equipCostReductionVomEquip ? hs !== loadCardEffect(eqHero.name) : this._isHeroEffectSilenced(eqOwner, opts.heroIdx)) continue;
+        heroEquipReduction += hs.equipCostReduction(gs, playerIdx, opts.heroIdx, cardData, this) || 0;
       }
     }
     // ★ Fern, the Ship Slave: „Artifacts you equip to your Heroes (including this one) have their Costs halved (rounded up)."
@@ -44264,7 +44294,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gesperrt = (c) => {
       const pile = c?.source ?? promptData.searchPile;
       if (pile !== 'deck' && pile !== 'discard') return false;
-      zu[pile] ??= !this.pileOutAllowed(pi, pile, { sourceOwner: pi });
+      zu[pile] ??= !this.pileOutAllowed(pi, pile, { sourceOwner: pi }) || (pile === 'discard' && this.isDiscardOutHardLocked(pi));   // auch Staff of the Teleporter/The Eye of Ren
       return zu[pile] && (pile === 'deck' ? ps.mainDeck : ps.discardPile || []).includes(c?.name);
     };
     const frei = promptData.cards.filter(c => !gesperrt(c));
@@ -58289,7 +58319,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _moniaVorFlaeche(opts, negiert) {
     const gs = this.gs, geb = require('./_monia-geburtstag-shared');
-    if (!gs.players.some(ps => (ps?.heroes || []).some(h => h?.name === geb.NAME || h?.name === 'Cool Rescuer Monia'))) return;
+    if (!gs.players.some(ps => (ps?.heroes || []).some(h => hatEffekt(h, geb.NAME) || hatEffekt(h, 'Cool Rescuer Monia')))) return;
     if (opts.isStatusDamage || (gs._spellNegatedByEffect && (gs._spellResolutionDepth || 0) > 0) || this._isEffectSourceNegated(opts.source)) return;
     const eintraege = (opts.creatures || []).map(k => ((k && k.inst) ? k : { inst: k }))
       .map(k => ({ inst: k.inst, amount: k.amount ?? opts.amount ?? 0, type: k.type || opts.type || 'other', source: opts.source, sourceOwner: opts.sourceOwner ?? -1, canBeNegated: opts.canBeNegated !== false, isStatusDamage: false, cancelled: false }))
@@ -58376,6 +58406,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs?.players?.[playerIdx];
     return Math.max(0, ps?._missionCharges || 0);
   }
+  /**
+   * Der Hero ist erst mitten im Zug nutzbar geworden (aufgetaut, wiederbelebt, übernommen, True Form): `onTurnStart` lief für seine Karten nicht. Läuft bei jedem `sync`;
+   * jede Karte gewährt höchstens einmal je Zug (eigener Zugstempel).
+   */
+  _zusatzaktionenNachgewaehren() {
+    if (!(this.gs.currentPhase >= 2) || !(this.gs.activePlayer >= 0)) return;
+    const da = new Set();
+    for (const inst of this.cardInstances) if (NACHGEWAEHRER.has(inst.name)) da.add(inst.name);
+    for (const name of da) loadCardEffect(name)?.nachgewaehren?.(this);
+  }
+
   registerAdditionalActionType(typeId, config) {
     // config additionally supports:
     //   expiresAtTurnEnd?: bool — unspent grants of this type are
@@ -58605,7 +58646,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Hört ein wirksamer Held/eine wirksame Karte von `pi` auf `onCardsRevealed` (Atta)? Billige Vorprüfung für `aufdeckEreignis`. */
   _aufdeckHoerer(pi) {
     for (const c of this.cardInstances || []) {
-      if (!c || c.zone !== ZONES.HERO) continue;
+      if (!istHeldenTraeger(c)) continue;
       if (this.kontrolleurVonHeld(c.owner, c.heroIdx) !== pi) continue;
       if (!loadCardEffect(c.counters?._effectOverride || c.name)?.hooks?.onCardsRevealed) continue;
       if (this.isCardPassiveDormant(c)) continue;
@@ -59920,6 +59961,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   isEquipInZone(cardName, inst) {
     if (inst?.faceDown && inst.zone === ZONES.SUPPORT) return false;   // verdeckt: keine Identität (`platzVerdeckt`)
+    if (inst?.counters?._gainedEffectOnly) return false;   // unsichtbare Trägerinstanz eines gewonnenen Heldeneffekts (Taio zählte sie als Artifact)
     if (inst?.counters?._keinEquip) return false;   // W52a (Al): Tempelunas angehaengte Fee ist ANGEHAENGT, kein Equip/Artifact (trotz `treatAsEquip` als Traeger des Heldeneffekts)
     if (inst?.counters?.treatAsEquip) return true;
     const cd = this._getCardDB()[cardName];
@@ -61853,18 +61895,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       // zusaetzliches Feld ohne Wirkung.
       result.push({ heroIdx: hi, heroName: hero.name, effectName: quelle?.name || hero.name, actionCost: isActionCost, ...(hs !== playerIdx ? { charmedOwner: hs } : {}) });
     }
-    // Eine gewaehrte Zusatzaktion sieht nur die Basis-Helden-Effekte:
-    // der Equip-Zweig darunter ist per Definition frei und Main-Phase-
-    // only, also nie etwas, das eine Aktion bezahlen koennte.
-    if (granted) return result;
-
     // Also check equipped hero cards in support zones (Initiation Ritual).
     // Equipped Hero-effect cards are free Main-Phase activations only —
     // außer der Effekt kostet eine Action (Kohta, Master of Super-Killing: Action Phase bzw. Zusatzaktion) — dieselben Regeln wie der Server.
     // Auch an Heroes der Gegenspalte (Eintrag mit `charmedOwner` = Brettseite): wem der Effekt gehört, sagt `angelegterEffektGehoert`.
-    if (isMainPhase || isActionPhase) for (const { seite, hi, hero } of [playerIdx, ...this.gs.players.map((_, s) => s).filter(s => s !== playerIdx)]
+    // Eine gewährte Zusatzaktion (`granted`) sieht hier nur die Effekte, die eine Action kosten (gewonnener Stormbringer), am handelnden Hero (`onlyHeroIdx` auf Seite `hs`).
+    if (granted || isMainPhase || isActionPhase) for (const { seite, hi, hero } of (granted ? [hs] : [playerIdx, ...this.gs.players.map((_, s) => s).filter(s => s !== playerIdx)])
       .flatMap(s => (this.gs.players[s].heroes || []).map((h, k) => ({ seite: s, hi: k, hero: h })))) {
       if (!hero?.name || hero.hp <= 0) continue;
+      if (opts.onlyHeroIdx != null && hi !== opts.onlyHeroIdx) continue;
       // Same Bound rationale as the main hero-effect branch — Bound
       // doesn't block effects, only Actions. Chilly Dog lifts Frozen.
       if ((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated) continue;
@@ -61880,18 +61919,22 @@ this._deathWatch = (this._deathWatchStack || []).length
         // kopierte Held ZWEIMAL im Aktivierungsmenue.
         if (inst.counters?._suppressEquipHooks) continue;
         const equipScript = loadCardEffect(inst.name);
-        if (!equipScript?.heroEffect) continue;
+        if (!equipScript?.heroEffect || typeof equipScript.onHeroEffect !== 'function') continue;   // `heroEffect` ohne `onHeroEffect` = nur Merker eines passiven Heroes (wie im Eigenzweig)
         if (!this.angelegterEffektGehoert(playerIdx, inst, equipScript)) continue;
         if (equipScript.heroEffectActionCost) {
           if (actionsBlocked || hero._actionLockedTurn === this.gs.turn || this.isHeroSkillLocked(seite, hi) || !this.canHeroPerformAction(seite, hi)) continue;
-          if (!canSpendHeroActionCost(hi, seite)) continue;
+          if (!granted && !canSpendHeroActionCost(hi, seite)) continue;
+        } else if (granted || opts.onlyActionCost) {
+          continue;
         } else if (!isMainPhase && !equipScript.heroEffectActionPhase) continue;
         // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Traeger-Held fuehrt den Effekt dieser angelegten Karte aus — gesperrt nur, wenn er nur gegnerische Ziele waehlen kann.
         if (this.blindedEffektGesperrt(playerIdx, seite, hi, inst.name, { script: equipScript })) continue;
         if (this.isBorisBlocked(equipScript, playerIdx)) continue;   // Boris beim Gegner (wie im Eigenzweig)
+        if (equipScript.shufflesFromHandOrDiscardIntoDeck && this._handShuffleBackFullyBlocked(playerIdx)) continue;
 
         const hoptKey = this.heroHoptKey(inst.name, playerIdx);
         if (this.gs.hoptUsed?.[hoptKey] === this.gs.turn) continue;
+        if (this.oncePerGameEffectUsed(playerIdx, equipScript, inst.name)) continue;
 
         if (equipScript.canActivateHeroEffect) {
           try {
@@ -61900,10 +61943,12 @@ this._deathWatch = (this._deathWatchStack || []).length
           } catch { continue; }
         }
 
-        result.push({ heroIdx: hi, heroName: hero.name, equippedCard: inst.name, ...(seite !== playerIdx ? { charmedOwner: seite } : {}) });
+        result.push({ heroIdx: hi, heroName: hero.name, equippedCard: inst.name, ...(granted ? { effectName: inst.name, actionCost: true } : {}), ...(seite !== playerIdx ? { charmedOwner: seite } : {}) });
         // No break — allow multiple equipped hero effects per hero
       }
     }
+
+    if (granted) return result;
 
     // ★ W78 (True Form): „Transform back" — jederzeit im eigenen Zug (Main- und Action Phase), ohne Aktion, mehrfach möglich.
     // Auch an übernommenen Helden der Gegenspalte (`charmedOwner` = Brettseite, wie die Einträge unten).
@@ -62056,7 +62101,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const held = ps.heroes[hi];
       if (!held?.name) continue;
       let hs = null;
-      try { hs = loadCardEffect(held.name); } catch { continue; }
+      try { hs = this.heroScript(held); } catch { continue; }   // samt gewonnener Effekte
       const eigene = typeof hs?.remainingCharges === 'function';
       const deklarativ = typeof hs?.chargesPerTurn === 'number'
         && typeof hs?.chargeKey === 'string';
@@ -66314,7 +66359,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   abilityAufstufenGesperrt(playerIdx, heroIdx, cardName) {
     const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
-    if (!hero?.name || !loadCardEffect(hero.name)?.noAbilityLevelUpByCopies) return false;
+    if (!hero?.name || !this.heroScript(hero)?.noAbilityLevelUpByCopies) return false;
     if (loadCardEffect(cardName)?.customPlacement) return true;   // Performance: kann nur aufleveln
     return !!this.abilityStapelOrtVon(playerIdx, heroIdx, cardName);
   }
@@ -69037,7 +69082,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // it AFTER the multiplier so halving / doubling can't touch it.
       if (e._flatBonus && !e.kettenFolge) e.amount += e._flatBonus;
       if (e.vollOut) e.vollOut.wert = (_eNachSenkung <= 0 && !e._flatBonus) ? 0 : Math.max(0, _eRef - _eShieldSumme) + (e.kettenFolge ? 0 : (e._flatBonus || 0));
-      if (e.sourceOwner >= 0 && this.gs.players[e.sourceOwner]?.damageLocked) {
+      if (e.sourceOwner >= 0 && this.schadenGesperrt(e.sourceOwner, e.source)) {
         // ★ W15b (Al, C3/S02-05): nach aktuellem KONTROLLEUR (gestohlene Kreatur = Gegnerziel; meine Kreatur auf der Gegnerseite nicht).
         if (this.kontrolleurVon(e.inst) !== e.sourceOwner) {
           e.amount = 0;
@@ -72298,7 +72343,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._atkAurenAbgleichen();   // W58a: Rioting Village & Co. gelten fuer ALLE Helden (lebend, tot, frisch eingesetzt, aus der Abwesenheit zurueck)
     this._dynamischeAtkNachrechnen();   // W58a: Core/Gun folgen dem Ist-Zustand der Ablage (auch nach dem Todes-Aufraeumen und Direktzugriffen auf die Ablage)
     this._refreshAscensionReadiness();
-    loadCardEffect('Friendship')?.nachgewaehren?.(this);   // der Hero ist erst mitten im Zug nutzbar geworden (aufgetaut, wiederbelebt, übernommen)
+    this._zusatzaktionenNachgewaehren();
     require('./_pythia-shared').abgleichen(this);   // Infallible Oracle Pythia: Plaene/Marken („Death Foreseen") mit dem Brett abgleichen
     require('./_soulmates-shared').abgleichen(this);   // Hook-Up Haunting: Anzeige-Marke „Soulmates" an beiden Helden nachziehen
     require('./_undead-life-shared').abgleichen(this);

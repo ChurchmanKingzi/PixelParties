@@ -6553,7 +6553,7 @@ function sendGameState(room, playerIdx, extra) {
       heroes: ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, pi),
-      keineKopienAufstufung: (ps.heroes || []).map(h => !!(h?.name && loadCardEffect(h.name)?.noAbilityLevelUpByCopies)),   // Sparrow: Abilities dieses Helden stufen nicht durch Kopien auf (Spiegel von `engine.abilityAufstufenGesperrt`)
+      keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),   // Sparrow: Abilities dieses Helden stufen nicht durch Kopien auf (Spiegel von `engine.abilityAufstufenGesperrt`)
       // v642: Helden, denen eine Support-Karte (Plant Golem) oder ihr
       // Skript jede Aktion verbietet — der Client zeigt dafuer ein
       // Abzeichen. Abgeleitet, nie gespeichert (kein Puzzle-Editor-Feld).
@@ -7948,7 +7948,7 @@ function sendSpectatorGameState(room) {
       heroes: ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, spi),
-      keineKopienAufstufung: (ps.heroes || []).map(h => !!(h?.name && loadCardEffect(h.name)?.noAbilityLevelUpByCopies)),
+      keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),
       spellImmuneHeroes: room.engine ? (ps.heroes || []).map((h, hi) => !!(h?.name && room.engine.heroHasSpellImmunity(spi, hi))) : [],   // 24.10.: s. oben
       surprisesLocked: room.engine ? !!room.engine.surprisesLockedFor(spi) : false,   // Arcane Eyes (Welle 72), s. oben
       surpriseZones: ps.surpriseZones.map((sz, hi) => (sz || []).map(cn => {

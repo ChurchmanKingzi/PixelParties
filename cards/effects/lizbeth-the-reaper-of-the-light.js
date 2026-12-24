@@ -371,7 +371,7 @@ function setupBorrowedFriendship(ctx) {
   if (level <= 0 || !lizbethActiveBorrower(ctx)) {
     // Drop any previously-granted action if borrow no longer applies.
     const lizbethInst = engine.cardInstances.find(c =>
-      c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx && c.name === CARD_NAME);
+      c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx);   // Platz statt Name (gewonnener Effekt)
     if (lizbethInst?.counters?.aaGrants?.[FRIENDSHIP_TYPE_ID] != null) {
       engine.expireAdditionalActionType(lizbethInst, FRIENDSHIP_TYPE_ID);
     }
@@ -406,7 +406,7 @@ function setupBorrowedFriendship(ctx) {
   });
 
   const lizbethInst = engine.cardInstances.find(c =>
-    c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx && c.name === CARD_NAME);
+    c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx);   // Platz statt Name (gewonnener Effekt)
   // Einmal je Zug: eine schon genutzte Zusatzaktion kommt nicht wieder, wenn mitten im Zug neu gerechnet wird (Hero besiegt, Friendship angelegt …).
   if (lizbethInst && lizbethInst.counters._leihFriendshipZug !== gs.turn) {
     engine.grantAdditionalAction(lizbethInst, FRIENDSHIP_TYPE_ID);

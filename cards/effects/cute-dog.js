@@ -46,7 +46,8 @@
 // ═══════════════════════════════════════════
 
 const { isPileCreature, hasCardType, baseCardName } = require('./_hooks');
-const { heroAgiert } = require('./_summon-eligibility');
+const { heroAgiert, heroActionLocked } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { searchBlocked } = require('./_search-shared');
 
 const CARD_NAME      = 'Cute Dog';
@@ -123,6 +124,7 @@ function getHostHeroes(engine, pi) {
   // — auch uebernommene der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!heroAgiert(h)) continue;   // gefallen, Frozen, Stunned, Bound, Webbed … (wie Cute Bunny)
+    if (h.statuses?.berserked || heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperre, Duigno, Mission of the Light Brigade ohne Ladung
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone eines gleichnamigen Cute Dog.
     if (!engine.hatBeschwoerZone(pi, CARD_NAME, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) continue;
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
@@ -312,6 +314,7 @@ module.exports = {
       }
       if (ps._cuteDogDiscardSummonUsed) return;
 
+      if (ablageAusgangGesperrt(engine, pileOwner)) return;   // er käme nicht aus der Ablage heraus (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
       // Need a hero that can host the summon.
       const hosts = getHostHeroes(engine, pi);
       if (hosts.length === 0) return;

@@ -34,8 +34,7 @@
 const CARD_NAME = 'The Sacred Jewel';
 
 module.exports = {
-  // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Ziehen für beide Spieler) — gegen den durch die Erste-Runden-Immunität
-  // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
+  // Erste Runde: spielbar, aber der geschützte Gegner zieht nicht (`ersterZugGeschuetzt` in `resolve`).
   blockedByFirstTurnProtection: true,
   // Greys out the card in hand when the caster is hand-locked — the
   // draw effect would fizzle with nothing happening, so the server's
@@ -67,7 +66,7 @@ module.exports = {
     // so the caster's own draw isn't blocked by the lock we're about
     // to apply.
     await engine.actionDrawCards(pi, 1, { source: CARD_NAME });
-    await engine.actionDrawCards(oi, 1, { source: CARD_NAME });
+    if (!engine.ersterZugGeschuetzt(oi, pi)) await engine.actionDrawCards(oi, 1, { source: CARD_NAME });   // Erste-Runden-Immunität: der Geschützte zieht nicht
     // Als Ruling: das Jewel sperrt NUR Draws, NICHT Searches — deshalb
     // eigener drawLocked-Status statt des vollen handLocked (der auch
     // searchDeckForNamedCard/actionAddCardFromDeckToHand blockiert).
