@@ -208,7 +208,7 @@ module.exports = {
     return wahl;
   },
 
-  /** Statt des Aufstiegs-Lichts: der Wirt platzt, der König steigt heraus (app-fx-134.jsx). */
+  /** Statt des Aufstiegs-Lichts: der Wirt platzt, der König steigt heraus (app-fx-145.jsx). */
   async formWechselBild(engine, { owner, heroIdx, oldHero }) {
     const g = engine.gs._mutAntGeburt?.[schluessel(owner, heroIdx)];
     // Erst wandern die Brutmarker aus dem Ei in den Wirt, dann platzt er (Zonen-Effekt am Helden; `oldHero`/`newHero` für die Figuren).
@@ -229,9 +229,10 @@ module.exports = {
     const n = g?.n || 0;
     hero._incubationCounters = n;
     engine.log('mut_ant_king', { player: engine.gs.players[pi]?.username, counters: n });
+    // HP ZUERST: die Platzier-Abfragen warten auf den Spieler, der König soll dabei schon seine vollen HP zeigen (und haben).
+    if (n > 0 && hero.hp > 0) engine.increaseMaxHp(hero, JE_BRUT_HP * n, { sourceOwner: pi });
     engine.sync();
     await platziere(engine, pi, hs, heroIdx, Math.floor(n / JE_PLATZ));
-    if (n > 0 && hero.hp > 0) engine.increaseMaxHp(hero, JE_BRUT_HP * n, { sourceOwner: pi });
     engine.sync();
     await engine._delay(300);
   },

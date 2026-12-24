@@ -190,7 +190,12 @@ test('Formikael: nur mit Ei ab 1 Brutmarker; erbt Abilities/HP/ATK, Ei geopfert,
 });
 
 test('Formikael: je 4 Marker ein Mut-Ant aus dem Deck in eine freie Zone (Royal Guard nicht, Ei nicht ein zweites Mal)', async () => {
-  const t = neu({ antwort: (p) => p.type === 'cardGallery' ? { cardName: SOLDIER } : (p.type === 'zonePick' ? { heroIdx: p.zones[0].heroIdx, slotIdx: p.zones[0].slotIdx } : { confirmed: true }) });
+  const hpBeiAbfrage = [];
+  const t = neu({ antwort: (p) => {
+    if (p.type !== 'cardGallery') return p.type === 'zonePick' ? { heroIdx: p.zones[0].heroIdx, slotIdx: p.zones[0].slotIdx } : { confirmed: true };
+    hpBeiAbfrage.push(t.ich.heroes[0].maxHp);
+    return { cardName: SOLDIER };
+  } });
   t.ich.mainDeck.push(SOLDIER, SOLDIER, GUARD, EGG);
   t.ich._mutAntEiBeschworen = true;
   const { r } = await koenig(t, { brut: 8 });
@@ -199,6 +204,7 @@ test('Formikael: je 4 Marker ein Mut-Ant aus dem Deck in eine freie Zone (Royal 
   const galerien = t.fragen.filter(p => p.type === 'cardGallery');
   assert.deepEqual(galerien[0].cards.map(c => c.name), [SOLDIER], 'weder Royal Guard noch das verbrauchte Ei');
   assert.equal(t.ich.heroes[0].maxHp, 400 + 400);
+  assert.deepEqual(hpBeiAbfrage, [800, 800], 'die Bonus-HP stehen schon bei den Platzier-Abfragen');
 });
 
 test('Formikael: entfernt Wirts-Spezifisches, behält Normales; nie wieder herunternehmbar', async () => {
@@ -310,6 +316,22 @@ test('Leibgarde: Surprise bei Schaden an einem eigenen Mut-Ant, −50 und aufs B
   await t.e.actionDealCreatureDamage({ name: 'Cyclson', owner: 0, controller: 0, heroIdx: 0 }, a, 80, 'creature', { sourceOwner: 0 });
   assert.equal(a.counters.currentHp, 20, '80 − 50');
   assert.ok(t.ich.supportZones[0].some(z => z[0] === GUARD), 'Garde im Feld');
+});
+
+test('Leibgarde: kann ihr Hero gerade nicht beschwören, löst sie gar nicht aus (Spielgestalter 24.12.2026, wie jede Surprise-Creature)', () => {
+  const darf = (vorbereiten) => {
+    const t = neu();
+    t.ich.surpriseZones[0] = [GUARD];
+    t.ich.abilityZones[0][0] = ['Summoning Magic', 'Summoning Magic', 'Summoning Magic'];
+    vorbereiten?.(t);
+    return t.e._canHeroActivateSurprise(0, 0, GUARD, { reaktor: 0 });
+  };
+  assert.equal(darf(), true);
+  assert.equal(darf(t => { for (let s = 0; s < 3; s++) t.leg(0, 0, s, SOLDIER); }), false, 'keine freie Support Zone');
+  assert.equal(darf(t => { t.ich.abilityZones[0][0] = ['Summoning Magic']; }), false, 'Stufe fehlt');
+  assert.equal(darf(t => { t.ich.heroes[0].statuses.frozen = true; }), false, 'gefroren');
+  assert.equal(darf(t => { t.ich.heroes[0].statuses.stunned = true; }), false, 'betäubt');
+  assert.equal(darf(t => { t.ich.summonLocked = true; }), false, 'Beschwörungsverbot');
 });
 
 test('Leibgarde: fremde Ziele lösen nicht aus', () => {

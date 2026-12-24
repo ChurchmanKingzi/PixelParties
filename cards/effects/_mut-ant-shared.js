@@ -5,7 +5,7 @@
 //  • Brutmarker: an Kreaturen `inst.counters.incubationCounter`, an Formikael `hero._incubationCounters`.
 //  • „one of your Heroes is Formikael": ein UNBESIEGTER Hero dieses Namens, den der Spieler kontrolliert
 //    (Frost/Betäubung ändern daran nichts; der Schadensbonus ruht dabei allerdings, weil Hero-Hooks schweigen).
-//  • Bilder: `play_zone_animation` Typ `mut_*` (app-fx-134.jsx) mit Start (`origin…`) und Zielen (`targets`).
+//  • Bilder: `play_zone_animation` Typ `mut_*` (app-fx-145.jsx) mit Start (`origin…`) und Zielen (`targets`).
 // ═══════════════════════════════════════════
 
 'use strict';
