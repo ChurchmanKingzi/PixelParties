@@ -68,7 +68,7 @@ async function bieteRueckholungAn(ctx, quelle) {
   // Styx 28.9.: „your discard pile" = Kontrolleur (geliehener Held), nicht die Brettseite.
   const pi = ctx.cardController ?? ctx.cardOwner ?? engine.physicalSide(ich);
   const ps = gs.players[pi];
-  if (!ps) return;
+  if (!ps || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
 
   // Weiches Once per turn — erst NACHSEHEN, beansprucht wird beim Zugriff.
   const hoptKey = `gwen-hands:${ich.id}`;

@@ -45,6 +45,7 @@ const STAUB_MS = 800;       // Länge von `moth_dust` im Client
 /** Artifacts der Ablage — jeder Basisname EINMAL („different names"). */
 function ablageArtifacts(engine, pi) {
   const ps = engine.gs.players[pi];
+  if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return [];   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
   const db = engine._getCardDB();
   const gesehen = new Set();
   const out = [];

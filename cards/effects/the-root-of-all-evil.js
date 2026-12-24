@@ -26,6 +26,7 @@
 //    Creature bekommt zusaetzlich den schwarzen Nebel `root_evil_mist`; die Beschwoerung zeigt `necromancy_summon`.
 // ═══════════════════════════════════════════
 const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'The Root of all Evil';
 
@@ -73,7 +74,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (engine.gs.players[pi]?.summonLocked) return false;
+    if (engine.gs.players[pi]?.summonLocked || ablageAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B], The Eye of Ren, Stäbe: nichts verlässt die Ablage
     return kandidaten(engine, pi).some(k => zonenFuer(engine, pi, k.name).length > 0);
   },
 

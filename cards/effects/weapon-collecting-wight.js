@@ -28,6 +28,7 @@
 // ═══════════════════════════════════════════
 
 const { ausruestTraegerMitSeite, waehleAusruestPlatz, ruesteAusStapelAus } = require('./_equip-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Weapon Collecting Wight';
 const MAX_KOSTEN = 15;
@@ -64,7 +65,7 @@ module.exports = {
     // Sperre (`blockedByPileLock`) deckt Kreatur-Effekte nicht ab, und die
     // Loader-Erkennung sieht die Bewegung hier nicht (sie steckt im
     // gemeinsamen Ausruestweg). Deshalb prueft die Karte es selbst.
-    if (engine.isPileLockedFor?.(ctx.cardOwner)) return false;
+    if (ablageAusgangGesperrt(engine, ctx.cardOwner)) return false;   // samt The Eye of Ren und Stäben
     return kandidaten(engine, ctx.cardOwner).length > 0;
   },
 

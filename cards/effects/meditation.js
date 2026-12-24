@@ -159,6 +159,7 @@ module.exports = {
         const hand = weg === 'hand';
         const picked = await engine.promptGeneric(pi, {
           type: 'cardGalleryMulti',
+          stapelFrei: true,   // Sperren prüft `wege` selbst (unter der Stab-Sperre bleibt das Zurückmischen frei)
           cards: galerie,
           selectCount: hand ? Math.min(MAX_TO_HAND, galerie.length) : galerie.length,
           minSelect: hand ? 1 : 0,

@@ -42,6 +42,7 @@ const {
   multiplesOfK,
 } = require('./_guardian-beasts-shared');
 const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Guardian Beast Shu';
 
 /** Kopien des Namens in der eigenen Auswahlmenge (Deck + eigene Ablage); eine Such-Sperre nimmt ihren Stapel heraus. */
@@ -82,7 +83,7 @@ module.exports = {
     const inf = ctx._infighting || null;
     const sucher = inf ? inf.waehler : pi;
     // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (inf ? !engine.pileOutAllowed(sucher, 'discard', { sourceOwner: sucher }) : !ablageLoeschKostenMoeglich(ctx)) return false;
+    if (inf ? ablageAusgangGesperrt(engine, sucher) : !ablageLoeschKostenMoeglich(ctx)) return false;
     // Z6 (A07-23): die Kopien kommen aus Deck/Ablage auf die Hand - sind beide Stapel gesperrt (Hand-/Such-Sperre), waeren nur die Kosten weg.
     if (engine._isSearchBlocked(sucher, {}, 'deck') && engine._isSearchBlocked(sucher, {}, 'discard')) return false;
     const total = (engine.gs.players[0]?.discardPile?.length || 0)

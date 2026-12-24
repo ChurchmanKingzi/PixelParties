@@ -123,7 +123,7 @@ function partnerImDeck(engine, pi, heroIdx, level, ausgeschlossenerName, seite) 
     const cd = cardDB[name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (!hasNumericCreatureLevel(cd)) continue;          // Artifact Creatures haben kein Level (Als Ruling 9.10.)
-    if (engine.effectiveCardLevel(cd, pi) !== level) continue;   // „the same level": die aktuelle Stufe im Deck (Elven Forager)
+    if (engine.kreaturStufeIn(pi, name, 'deck') !== level) continue;   // „the same level": die aktuelle Stufe im Deck (Elven Forager)
     if (!beschwoerbar(engine, pi, heroIdx, name, cd, seite)) continue;
     out.push(name);
   }

@@ -100,7 +100,7 @@ async function deleteCybugFuel(engine, pi, fuelCardName) {
  */
 async function recoverCybugFuel(engine, pi, fuelCardName, sourceName) {
   const ps = engine.gs.players[pi];
-  if (!ps) return false;
+  if (!ps || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return false;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
   if (ps.handLocked) return false;
   const idx = ablagePlatz(engine.gs, pi, fuelCardName);   // auch eine Prototypes, die gerade so heißt — auf die Hand geht die gedruckte Karte
   if (idx < 0) return false;

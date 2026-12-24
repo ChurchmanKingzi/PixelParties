@@ -90,10 +90,7 @@ module.exports = {
     // Conditional gate: at least one Artifact (cost ≥ 10) equipped.
     if (!_hasHighCostArtifactEquipped(engine, seite, heroIdx)) return 0;
     // Reduction amount = Taio's Fighting level.
-    const ps = engine.gs.players[seite];
-    if (!ps) return 0;
-    const abZones = ps.abilityZones?.[heroIdx] || [];
-    return engine.countAbilitiesForSchool('Fighting', abZones);
+    return engine.countAbilitiesForSchool('Fighting', engine.abilityStapelNamen(seite, heroIdx));
   },
 
   hooks: equipZustandHooks({

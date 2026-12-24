@@ -687,7 +687,7 @@ const SPELL_SCHOOL_ABILITIES = [
  * Welche Zauberschul-Abilities liegen an DIESEM Helden? Gibt die Namen
  * zurueck (je Zone der Stapelname, also `slot[0]`), ohne Wiederholung.
  *
- * @param {Array<Array<string>>} abZones Ability Zones EINES Helden
+ * @param {Array<Array<string>>} abZones Ability-Stapel EINES Helden: `engine.abilityStapelNamen(seite, hi)` (samt Support Zones, Xal), nie `abilityZones` roh
  * @param {Array<string>} [erlaubt] Teilmenge; Standard sind alle fuenf
  */
 function spellSchoolAbilitiesOn(abZones, erlaubt = SPELL_SCHOOL_ABILITIES) {

@@ -8613,13 +8613,13 @@ class GameEngine {
   }
 
   /**
-   * ★ W4a — Stufe einer Ability/Spell School an den EIGENEN Ability-Zonen des Helden (Brettseite `seite`), 0 bei
+   * ★ W4a — Stufe einer Ability/Spell School an den EIGENEN Abilities des Helden (Brettseite `seite`; samt Support Zones: Xal, Xalibur), 0 bei
    * `heroAbilityLevelsBlanked`. Ersatz fuer den Rohzugriff `countAbilitiesForSchool(s, abilityZones[heroIdx])` in
-   * Skripten, deren Wirkung mit der Stufe skaliert (Support-Zonen-/„as if"-Stufen: dafuer `effectiveSchoolLevelForCaster`).
+   * Skripten, deren Wirkung mit der Stufe skaliert („as if"-Stufen: dafuer `effectiveSchoolLevelForCaster`).
    */
   heroSchoolLevel(school, seite, heroIdx) {
     if (this.abilityStufeNegiert(seite, heroIdx, school)) return 0;
-    return this._stufeMitLeihe(school, seite, heroIdx, this.gs.players[seite]?.abilityZones?.[heroIdx] || []);
+    return this._stufeMitLeihe(school, seite, heroIdx, this.abilityStapelNamen(seite, heroIdx));
   }
 
   /**
@@ -15169,14 +15169,15 @@ class GameEngine {
     // expect.
     // W85c (Atta): das Aufdecken ist ein Ereignis VOR dem Verschieben (Fenster zuerst, dann Atta, dann erst auf die Hand) — `_aufdeckFenster`/`_aufdeckOut` reichen das an den Tutor-Kern durch.
     const _out = {};
-    const ok = await this.actionAddCardFromDeckToHand(playerIdx, cardName, {
+    const suche = {
       source: title,
       reveal: false,
       _aufdeckFenster: () => this.revealSearchedCards(playerIdx, [cardName], title, { _aufdeckGemeldet: true, ohneFlug: true }),
       _aufdeckOut: _out,
       searchSpec: opts.searchSpec || this._suchSpecAusWahl(playerIdx, cardName, title) || { label: `copy of ${cardName}`, filter: (cd, n) => n === cardName },   // ohne Auswahl: genau diese Karte
       ...(opts.flugStil ? { flugStil: opts.flugStil } : {}),   // 26.9.
-    });
+    };
+    const ok = await this.actionAddCardFromDeckToHand(playerIdx, cardName, suche);
     if (!ok) return null;
     if (ok === 'geloescht') {   // Atta hat die aufgedeckte Karte gelöscht: sie kam nie auf die Hand (`opts.out.geloescht` sagt es dem Aufrufer, der danach mit der Karte auf der Hand weiterrechnet)
       if (opts.out) opts.out.geloescht = true;
@@ -15184,8 +15185,9 @@ class GameEngine {
       this.sync();
       return cardName;
     }
-    // Krates & Co. haben die Suche umgebaut und selbst aufgedeckt/verteilt.
+    // Krates & Co. haben die Suche umgebaut und selbst aufgedeckt/verteilt. `opts.out.erhalten` = die Karte, die der Suchende wirklich bekam (null: keine) — an ihr hängen die Folgen der Suche.
     if (ok === 'krates') {
+      if (opts.out) Object.assign(opts.out, { umgeleitet: true, erhalten: suche.erhalten || null });
       if (opts.shuffle !== false) this.shuffleDeck(playerIdx);
       this.sync();
       return cardName;
@@ -25886,13 +25888,15 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * Aktuelle Stufe einer Creature `name` in Hand oder Stapel von `pi` (`ort`: 'hand' | 'deck' | 'discard' | 'deleted'): Elven Forager, Lethe, dauerhafte Stufenmarken …
-   * Mehrere Kopien: die günstigste. `idx` = genau dieser Platz (oberste Deckkarte).
+   * Mehrere Kopien: die günstigste. `idx` = genau dieser Platz (oberste Deckkarte, bestimmte Handkopie).
    */
   kreaturStufeIn(pi, name, ort, idx = null) {
     const cd = this._getCardDB()[name];
     if (!cd) return 0;
     if (ort !== 'hand') return this.effectiveCardLevel(cd, pi, { pileSide: ort, ...(Number.isInteger(idx) ? { pileIdx: idx } : {}) });
-    const plaetze = (this.gs.players[pi]?.hand || []).map((n, i) => (n === name ? i : -1)).filter(i => i >= 0);
+    const hand = this.gs.players[pi]?.hand || [];
+    if (Number.isInteger(idx) && hand[idx] === name) return this.effectiveCardLevel(cd, pi, { handIdx: idx });
+    const plaetze = hand.map((n, i) => (n === name ? i : -1)).filter(i => i >= 0);
     return plaetze.length ? Math.min(...plaetze.map(i => this.effectiveCardLevel(cd, pi, { handIdx: i }))) : this.effectiveCardLevel(cd, pi);
   }
 
@@ -29495,8 +29499,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   _rxQuelleFuer(ps, cardName) {
     if (ps?._handPlayLock && this._handSperreAktiv(ps, cardName)) return null;   // Hand-Spielsperre
     let hi = (ps?.hand || []).indexOf(cardName);
-    if (hi >= 0) {   // mehrere Kopien: die mit dem größten Rabatt (Play Money) — dieselbe, deren Preis `_rxArtefaktPreis` nennt
-      ps.hand.forEach((n, i) => { if (n === cardName && this._rxHandRabatt(ps, i) > this._rxHandRabatt(ps, hi)) hi = i; });
+    if (hi >= 0) {   // mehrere Kopien: die mit dem größten Rabatt (Play Money) — dieselbe, deren Preis `_rxArtefaktPreis` nennt —, bei gleichem Rabatt die mit der niedrigsten Stufe (`kreaturStufeIn`)
+      const stufe = (i) => (ps._handLevelOffsets?.[i] || 0) + (ps._handLevelOffsetsTransient?.[i] || 0);
+      ps.hand.forEach((n, i) => { if (n !== cardName) return; const d = this._rxHandRabatt(ps, i) - this._rxHandRabatt(ps, hi); if (d > 0 || (d === 0 && stufe(i) < stufe(hi))) hi = i; });
       return { liste: ps.hand, ausVorrat: false, idx: hi };
     }
     const pi = this.gs.players.indexOf(ps);
@@ -36834,7 +36839,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Stumme (eingefrorene/betaeubte/negierte) und tote Helden greifen nicht ein.
    */
   async _checkOppDeckSearchInterceptors(searcherIdx, cardName, opts = {}) {
-    if (!opts.searchSpec) opts = { ...opts, searchSpec: this._suchSpecAusWahl(searcherIdx, cardName, opts.source) };
+    if (!opts.searchSpec) opts.searchSpec = this._suchSpecAusWahl(searcherIdx, cardName, opts.source);   // am selben Objekt: `opts.erhalten` (Krates) muss den Aufrufer erreichen
     if (this._inDeckSearchIntercept || this._fastMode) return false;
     const holder = this.opponentOf(searcherIdx);
     // W16f (H02-24): „your opponent" = der KONTROLLEUR des Helden (Charme/Übernahme), nicht die Spalte; `heroIdx` und die
@@ -39074,7 +39079,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       const level = this.kreaturLevelJetzt(inst);   // aktuelles Level (Unwarranted Burst of Courage, Rocky Slime)
       // `hasLevel`: Artifact Creatures haben KEIN Level (Als Ruling 9.10.) — `level` bleibt 0 fuer
       // die Rechnerei, aber jeder Effekt, der ein Level verlangt, fragt `hasLevel` zuerst.
-      results.push({ inst, maxHp, level, hasLevel: hasNumericCreatureLevel(cd), cardName: inst.name, ...(fremd ? { fremd: true } : {}) });
+      // `originalLevel`: die gedruckte Stufe, nur für Texte mit „original level" (Dark Deepsea God).
+      results.push({ inst, maxHp, level, originalLevel: this.originalStufe(cd), hasLevel: hasNumericCreatureLevel(cd), cardName: inst.name, ...(fremd ? { fremd: true } : {}) });
     }
     return results;
   }
@@ -39160,6 +39166,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // auf die Hand zurück, Al 14.10.: geliehene Kreaturen sind dort als Tribut erlaubt) nehmen sie aus.
     if (!spec?.returnsToHand) board = board.filter(c => !c.inst.counters?._stealImmortal);   // `returnsToHand`: Tribut wird nur zurück auf die Hand gegeben (Dark Deepsea God)
     if (selfId != null) board = board.filter(c => c.inst.id !== selfId);
+    if (spec?.originalLevels) board = board.map(c => ({ ...c, level: c.originalLevel }));   // „combined original levels" (Dark Deepsea God)   // stufe-ok: Opferkandidaten (Kreaturen)
     if (spec?.filter) board = board.filter(c => spec.filter(c));
     // ── Precondition for hand substitutes (Als Ruling) ──
     // Chosen Sacrifice reads "When you WOULD sacrifice a Creature you
@@ -40340,7 +40347,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (resolvingName && resolvingName !== cardName) {
       cardInstance.counters._skipAfterResolveName = resolvingName;
     }
-    if (!resolvingName || resolvingName === cardName) {
+    // … außer die auflösende Karte SPIELT diese Area (Experimentation → Smuggler's Pier): dann liest `spieleKostenlos` die Marke und löscht sie wieder.
+    if (!resolvingName || resolvingName === cardName || this._gratisArtifactInst === cardInstance) {
       gs._spellPlacedOnBoard = true;
     }
 
@@ -44245,9 +44253,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * STAPEL-AUSGANGSSPERRE VOR DER ABFRAGE (24.12.2026, Knight of Kings [B]): eine Galerie bietet keine eigenen Deck-/Ablagekarten an, die ihren Stapel gerade nicht verlassen dürfen — bisher
+   * STAPEL-AUSGANGSSPERRE VOR DER ABFRAGE (24.12.2026, Knight of Kings [B]; Ablage auch The Eye of Ren und Stäbe): eine Galerie bietet keine eigenen Deck-/Ablagekarten an, die ihren Stapel gerade nicht verlassen dürfen — bisher
    * wählte man ins Leere. Sind alle Einträge gesperrt (oder zu wenige für die Pflichtzahl), entfällt die Frage (`null` = abgebrochen); Hand-/Brettkarten derselben Galerie bleiben.
-   * Galerien, die nichts bewegen (Premonition) oder den Stapel des GEGNERS zeigen (Skulltop Castle, Sid …), tragen `stapelFrei: true`.
+   * Galerien, die nichts bewegen (Premonition, Soul Shard Sah, Blueprints: die gewählte Karte bleibt liegen) oder den Stapel des GEGNERS zeigen (Skulltop Castle, Sid …), tragen `stapelFrei: true`.
    */
   _galerieOhneGesperrteStapel(pi, promptData) {
     if ((promptData?.type !== 'cardGallery' && promptData?.type !== 'cardGalleryMulti') || promptData.stapelFrei || promptData.role === 'krates-search' || !Array.isArray(promptData.cards)) return promptData;
@@ -44259,7 +44267,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gesperrt = (c) => {
       const pile = c?.source ?? promptData.searchPile;
       if (pile !== 'deck' && pile !== 'discard') return false;
-      zu[pile] ??= !this.pileOutAllowed(pi, pile, { sourceOwner: pi });
+      if (c.labelSide === 'opp' || c.pileSide === 'opp') return false;   // Stapel des Gegners (Looting, Herbithorn Demon, Guardian Beasts)
+      zu[pile] ??= !this.pileOutAllowed(pi, pile, { sourceOwner: pi }) || (pile === 'discard' && this.isDiscardOutHardLocked(pi));
       return zu[pile] && (pile === 'deck' ? ps.mainDeck : ps.discardPile || []).includes(c?.name);
     };
     const frei = promptData.cards.filter(c => !gesperrt(c));
@@ -55492,6 +55501,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         hero._reaktionErster = !neben && hero._wuerfeZahl === 1 ? { name, turn: gs.turn } : null;   // Cheering Rabbit: sie selbst ist der erste Attack/Spell dieses Zuges
       } else hero._wuerfeNeben = 0;
     }
+    // „First <Schule> Spell you use this turn" (`schoolSpellSeenThisTurn`): die Reaction-Spells aus der Hand stehen in keinem der ausgewerteten Log-Einträge. `neben` = während einer noch
+    // laufenden eigenen Attack/Spell-Karte gespielt — der nimmt sie den ersten Platz nicht; ist sie gezählt, zählen sie als frühere Spells.
+    if (reaktion && art === 'spell') {
+      const w = this.laufenderWurf(seite, heroIdx), lk = this._getCardDB()[ps._resolvingCard?.name];
+      const neben = (!!w && ((w.eigen && !w.art) || w.andere > 0)) || ((hasCardType(lk, 'Spell') || hasCardType(lk, 'Attack')) && lk.name !== name);
+      if (ps._reaktionsSpells?.turn !== gs.turn) ps._reaktionsSpells = { turn: gs.turn, liste: [] };
+      ps._reaktionsSpells.liste.push({ name, neben });
+    } else if (karte && ps._reaktionsSpells) for (const r of ps._reaktionsSpells.liste) r.neben = false;
     if (art === 'attack') {
       ps.attacksPlayedThisTurn = (ps.attacksPlayedThisTurn || 0) + 1;
       if (hero) {
@@ -63853,6 +63870,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!inst) return [];
     return this.cardInstances.filter(c => c.zone === inst.zone && c.owner === inst.owner
       && c.heroIdx === inst.heroIdx && c.zoneSlot === inst.zoneSlot && !c.faceDown);
+  }
+
+  /** Nur die Namen-Arrays von `abilityStapelListe` (Form wie `ps.abilityZones[heroIdx]`): Eingabe für `countAbilitiesForSchool`, `spellSchoolAbilitiesOn`, „hat Ability X". */
+  abilityStapelNamen(seite, heroIdx) {
+    return this.abilityStapelListe(seite, heroIdx).map(e => e.namen);
   }
 
   /**

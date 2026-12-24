@@ -21,6 +21,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Hockey Genie';
 const MAX_LEVEL = 3;
@@ -57,7 +58,7 @@ module.exports = {
     if (!inst || inst.zone !== 'support') return false;
     const pi = engine.kontrolleurVon(inst);
     if (engine.gs.players[pi]?.summonLocked) return false;
-    if (typeof engine.pileOutAllowed === 'function' && !engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi })) return false;   // Ablage-Sperren (Knight of Kings [B] …)
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B], The Eye of Ren, Stäbe: der Genie opferte sich umsonst
     return kandidaten(engine, pi, engine.physicalSide(inst), inst.heroIdx, inst).length > 0;
   },
 

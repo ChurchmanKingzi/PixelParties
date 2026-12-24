@@ -74,28 +74,12 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return { cancelled: true };
 
-    // ── Locate the resolving staff copy in hand (server's
-    //    getResolvingHandIndex bookkeeping). _resolvingCard.nth is the
-    //    1-based index of the activating copy.
-    const resolvingNth = ps._resolvingCard?.nth || 1;
-    let nameCount = 0, staffIdx = -1;
-    for (let i = 0; i < ps.hand.length && !ps._resolvingCard?.fromCreation; i++) {   // aus Crestinas Vorrat gespielt: jede Handkarte ist eine andere
-      if (ps.hand[i] === CARD_NAME) {
-        nameCount++;
-        if (nameCount === resolvingNth) { staffIdx = i; break; }
-      }
-    }
-
-    // ── Eligible indices: every hand slot EXCEPT the resolving staff
-    //    itself. Empty hand (or hand of just the staff) → no shuffle
+    // ── Eligible indices: every hand slot EXCEPT the resolving card (the staff
+    //    itself, or Experimentation playing it). Empty hand (or hand of just the staff) → no shuffle
     //    options, but the player can still confirm with 0 picks (which
     //    triggers the "shuffled the entire hand = 0 cards = +1 bonus"
     //    edge of the rules text — a free draw for 4 gold + lock).
-    const eligibleIndices = [];
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (i === staffIdx) continue;
-      eligibleIndices.push(i);
-    }
+    const eligibleIndices = require('./_hand-resolve').handIndicesWithoutResolving(ps);
 
     // Warnungsprinzip (D1): unter Hand-/Zieh-Sperre bleibt der Stab aktivierbar, nur das Nachziehen entfaellt — der Hinweis sagt es vorher.
     const ziehGesperrt = require('./_draw-block-shared').drawBlockedFor(engine, pi);

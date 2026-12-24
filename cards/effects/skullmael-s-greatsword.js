@@ -117,7 +117,7 @@ function heldKannBeschwoeren(engine, pi, heroIdx) {
  */
 function beschwoerbareAusAblage(engine, pi, heroIdx, frisch, feld = pi) {
   const ps = engine.gs.players[pi];
-  if (!ps) return [];
+  if (!ps || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return [];   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
   if (require('./_summon-eligibility').heroActionLocked(engine, pi, heroIdx, feld)) return [];   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   const cardDB = engine._getCardDB();
   const gesehen = new Set();

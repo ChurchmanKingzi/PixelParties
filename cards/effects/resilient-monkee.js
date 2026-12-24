@@ -88,7 +88,7 @@ module.exports = {
       // Listener und wuerden sonst nacheinander fragen, obwohl nur eine
       // Beschwoerung erlaubt ist.
       if (gs[RESOLVING]?.[pi]) return;
-      if (!(ps.discardPile || []).includes(CARD_NAME)) return;
+      if (!(ps.discardPile || []).includes(CARD_NAME) || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
       if (!engine.canAffordGold(pi, betrag) || engine.goldSpendBlocked(pi) || engine.zahlungSperrtAktionen(pi, betrag)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
 
       if (engine.getSummonBlockedFor?.(pi, CARD_NAME)) return;   // Beschwörungssperre (Remora, Grinning Cat …): kein Angebot, sonst wäre das Gold umsonst bezahlt

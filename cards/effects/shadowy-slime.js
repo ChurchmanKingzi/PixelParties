@@ -43,7 +43,7 @@ module.exports = {
       if (engine.gs.hoptUsed[hoptKey] === engine.gs.turn) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }
 
       // Check summon lock
-      if (ctx.isSummonLocked()) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }
+      if (ctx.isSummonLocked() || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }
 
       // Load card database
       // v323: NICHT je Auslösung von der Platte lesen — 0,83 MB Datei,
@@ -162,11 +162,10 @@ module.exports = {
 
         // Mark HOPT as used — successful placement
         engine.gs.hoptUsed[hoptKey] = engine.gs.turn;
-        if (await engine.eigenLandungNegiert(inst, pi)) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
-
-        // APPLY SUMMON LOCK — no more creatures this turn
+        // APPLY SUMMON LOCK — no more creatures this turn; auch wenn Off Duty die Landung negiert (eine negierte Beschwörung hat stattgefunden)
         ctx.lockSummons();
         engine.log('summon_lock', { player: ps.username, by: 'Shadowy Slime' });
+        if (await engine.eigenLandungNegiert(inst, pi)) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         // Emit summon effect glow + shadow animation
         slimeSzene(ctx, 'shadowy', { owner: feld, heroIdx, zoneSlot: si });

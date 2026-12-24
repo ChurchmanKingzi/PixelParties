@@ -39,15 +39,15 @@ const preisFuer = (engine, pi, level, handIdx) => (engine ? engine.stufenArtefak
 
 function buildCreatureGallery(ps, cardDB, engine, pi) {
   const entries = new Map(); // name → {name, source, level}
-  const effLvl = (cd) => (engine?.effectiveCardLevel
-    ? engine.effectiveCardLevel(cd, pi)
+  const effLvl = (cd, cn, ort) => (engine?.kreaturStufeIn
+    ? engine.kreaturStufeIn(pi, cn, ort)
     : (cd.level ?? 0)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
 
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
   for (const cn of (engine && deckAusgangGesperrt(engine, pi) ? [] : (ps.mainDeck || []))) {
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
-    const lvl = effLvl(cd);
+    const lvl = effLvl(cd, cn, 'deck');
     if (lvl > MAX_LEVEL) continue;
     if (!entries.has(cn) && platzFuer(engine, pi, cn, 'deck')) entries.set(cn, { name: cn, source: 'deck', level: lvl });
   }
@@ -55,9 +55,10 @@ function buildCreatureGallery(ps, cardDB, engine, pi) {
     if (engine?.handEinsatzGesperrt?.(pi, cn)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
-    const lvl = effLvl(cd);
+    const lvl = effLvl(cd, cn, 'hand');
     if (lvl > MAX_LEVEL) continue;
-    if (!entries.has(cn) && platzFuer(engine, pi, cn, 'hand')) entries.set(cn, { name: cn, source: 'hand', level: lvl });
+    // dieselbe Creature in Deck und Hand: die günstigere Kopie (Rocky Slime senkt genau eine), bei Gleichstand die aus dem Deck
+    if (!(entries.get(cn)?.level <= lvl /* stufe-ok: Galerieeintrag, Stufe schon aktuell */) && platzFuer(engine, pi, cn, 'hand')) entries.set(cn, { name: cn, source: 'hand', level: lvl });
   }
   return [...entries.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
@@ -133,7 +134,8 @@ module.exports = {
     const chosenCd   = cardDB[chosenName];
     // Effective level — matches what the gallery shows the player (a
     // rebated Whoolmoth presented as Lv0 should also cost 0 gold).
-    const level      = chosenCd ? engine.effectiveCardLevel(chosenCd, pi) : 0;
+    const quelle     = gallery.find(e => e.name === chosenName)?.source || 'hand';
+    const level      = chosenCd ? engine.kreaturStufeIn(pi, chosenName, quelle) : 0;
     const goldCost   = preisFuer(engine, pi, level, platz);
 
     // Verify the player can afford it
@@ -147,7 +149,6 @@ module.exports = {
     //
     // Platzier-Regel (`engine.platzierbar`): die eigenen Bedingungen und
     // Pflichtkosten der Creature gelten je Held.
-    const quelle = gallery.find(e => e.name === chosenName)?.source || 'hand';
     // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporaeren Kontrolleurs"): die Zonen der Helden, die `pi`
     // KONTROLLIERT (`heroesControlledBy`): ein abgegebener eigener Held (dauerhaft oder temporaer) wird dem Besitzer nicht angeboten, ein uebernommener Held der
     // Gegenspalte seinem Kontrolleur (Zone traegt `owner` = Brettseite; die Illusion steht dann seitenfremd, kontrolliert von `pi`).
@@ -207,11 +208,10 @@ module.exports = {
     await engine._delay(100);
 
     // Remove from deck or hand
-    const _taken_deckIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
-    if (_taken_deckIdx) {
-    } else {
-      const handIdx = ps.hand.indexOf(chosenName);
-      if (handIdx >= 0) engine.takeFromPileSync(ps, 'hand', handIdx);
+    const _taken_deckIdx = quelle === 'deck' ? await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true }) : null;   // v820: Stapel-Schicht
+    if (!_taken_deckIdx) {
+      const q = engine._rxQuelleFuer(ps, chosenName);
+      if (q && !q.ausVorrat) engine.takeFromPileSync(ps, 'hand', q.idx);
     }
 
     // Deduct gold

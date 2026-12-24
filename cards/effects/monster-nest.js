@@ -69,7 +69,7 @@ function eligibleFromDeck(engine, pi, nestInst = null) {
     if (!cd) continue;
     if (!isPileCreature(cd)) continue;
     if (isArtifactCreature(cd)) continue;
-    if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
+    if (engine.kreaturStufeIn(pi, cn, 'deck') > MAX_LEVEL) continue;
     const skript = loadCardEffect(cn);
     // W16d (C03-11): „cannot be summoned from anywhere, except your hand" (Ifrit) - das Nest beschwört aus dem Deck.
     if (skript?.summonOnlyFromHand) continue;

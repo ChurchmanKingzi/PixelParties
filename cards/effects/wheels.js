@@ -17,6 +17,7 @@
 // ═══════════════════════════════════════════
 
 const { drawWouldBeBlocked } = require('./_draw-block-shared');
+const { handIndicesWithoutResolving } = require('./_hand-resolve');
 const { waehlePfad } = require('./_pfad-shared');
 
 /**
@@ -86,32 +87,9 @@ module.exports = {
     // Claim HOPT only after confirming a mode (cancel doesn't consume it)
     if (!engine.claimHOPT('wheels', pi)) return;
 
-    // Compute the hand index of THIS Wheels copy so we can exclude it
-    // from the prompts below — Wheels is mid-resolution and shouldn't
-    // be a valid target of its own forced-discard / forced-delete cost.
-    // The natural cleanup at the end of doUseArtifactEffect moves it
-    // to discard; allowing the CPU (or a confused human) to pick it
-    // here just sends Wheels to the deletedPile by mistake.
-    const resolvingHandIdx = () => {
-      const r = ps._resolvingCard;
-      if (!r || r.name !== 'Wheels' || r.fromCreation) return -1;   // aus Crestinas Vorrat: alle Handkarten sind wählbar
-      const target = r.nth || 1;
-      let count = 0;
-      for (let i = 0; i < ps.hand.length; i++) {
-        if (ps.hand[i] !== 'Wheels') continue;
-        count++;
-        if (count === target) return i;
-      }
-      return -1;
-    };
-    const buildEligibleIndices = () => {
-      const exclude = resolvingHandIdx();
-      if (exclude < 0) return undefined;
-      const out = [];
-      for (let i = 0; i < ps.hand.length; i++) if (i !== exclude) out.push(i);
-      // Keine andere Handkarte: LEERE Auswahl (der Helfer bricht dann ohne Abfrage ab) — nicht `undefined`, das hieße „alles wählbar" und ließe Wheels sich selbst ablegen/löschen.
-      return out;
-    };
+    // Wählbar ist jede Handkarte außer der gerade auflösenden: Wheels selbst oder die Karte, die Wheels spielt (Experimentation). Keine andere Handkarte: LEERE Auswahl
+    // (der Helfer bricht dann ohne Abfrage ab) — nicht `undefined`, das hieße „alles wählbar".
+    const buildEligibleIndices = () => handIndicesWithoutResolving(ps);
 
     if (choice.optionId === 'draw3') {
       // ── Mode A: Draw 3, Discard 1 ──

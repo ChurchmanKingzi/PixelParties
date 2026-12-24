@@ -94,7 +94,7 @@ module.exports = {
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         if (!hasNumericCreatureLevel(cd)) continue;
-        const effLevel = (cd.level || 0) + (inst.counters?.level || 0); // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)
+        const effLevel = engine.kreaturLevelJetzt(inst);
         if (effLevel <= 0) continue;
         validTargets.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,

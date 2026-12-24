@@ -35,6 +35,7 @@
 // v875: Namensvergleiche ueber den BASISNAMEN — „[B]"/„[W]" sind
 // Kosmetik (siehe CARD_API, „Namen vergleichen").
 const { baseCardName } = require('./_hooks');
+const { handIndicesWithoutResolving, andereHandIndizes } = require('./_hand-resolve');
 
 const CARD_NAME = 'Cool Presents';
 
@@ -62,10 +63,8 @@ module.exports = {
     if (engine && engine._isSearchBlocked(engine.opponentOf(pi), {}, 'deck')) return false;
     // Kein Gold-Tor: "any number" schliesst 0 ein - ohne Uebergabe kostet die Karte nichts (Beer-Prinzip, `alwaysConfirmable`). Wie viele Karten
     // man geben kann, deckelt der Zielwaehler nach Budget (`maxTotal`), die Goldsperre `goldPerTarget` (Preis je Karte > 0) sperrt der Server.
-    // At least 2 cards in hand (Cool Presents + one to give) — though
-    // sibling-copy plays can technically count the OTHER copy too, so
-    // 2 cards is the floor either way.
-    return (ps.hand?.length || 0) >= 2;
+    // Mindestens eine ANDERE Handkarte zum Verschenken (ohne diese Kopie und ohne die Karte, die Cool Presents gerade spielt: Experimentation).
+    return andereHandIndizes(ps, CARD_NAME).length >= 1;
   },
 
   /**
@@ -80,7 +79,7 @@ module.exports = {
     if (!ps) return [];
     const seen = new Set();
     const out = [];
-    for (let i = 0; i < (ps.hand || []).length; i++) {
+    for (const i of handIndicesWithoutResolving(ps)) {   // nie die gerade auflösende Karte (Experimentation spielt Cool Presents)
       if (i === handIndex) continue;
       const name = ps.hand[i];
       if (!name) continue;

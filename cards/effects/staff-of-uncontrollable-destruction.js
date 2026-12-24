@@ -59,18 +59,8 @@ module.exports = {
     // kommen also hier, bevor die Handindizes unten gebildet werden.
     await engine.itemLockFordern(pi);
 
-    // Find the resolving copy of the staff so we don't include it in the
-    // "rest of hand" we discard. _resolvingCard.nth is the 1-based index
-    // of which copy is currently mid-resolution (mirrors the same
-    // accounting server.js's getResolvingHandIndex performs).
-    const resolvingNth = ps._resolvingCard?.nth || 1;
-    let nameCount = 0, staffIdx = -1;
-    for (let i = 0; i < ps.hand.length && !ps._resolvingCard?.fromCreation; i++) {   // aus Crestinas Vorrat gespielt: jede Handkarte ist eine andere
-      if (ps.hand[i] === CARD_NAME) {
-        nameCount++;
-        if (nameCount === resolvingNth) { staffIdx = i; break; }
-      }
-    }
+    // Die gerade auflösende Karte (der Stab selbst oder Experimentation, die ihn spielt) gehört nicht zur abgeworfenen Hand.
+    const andere = new Set(require('./_hand-resolve').handIndicesWithoutResolving(ps));
 
     // Snapshot the names to discard. We capture the names list BEFORE
     // dispatching any actionDiscardHandCard call — onDiscard listeners
@@ -82,7 +72,7 @@ module.exports = {
     // der eigenen Ablage. Von hinten nach vorn bleiben die niedrigeren Plaetze stabil.
     const toDiscard = [];
     for (let i = ps.hand.length - 1; i >= 0; i--) {
-      if (i === staffIdx) continue;
+      if (!andere.has(i)) continue;
       toDiscard.push({ idx: i, name: ps.hand[i] });
     }
     const count = toDiscard.length;

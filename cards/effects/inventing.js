@@ -163,13 +163,14 @@ module.exports = {
     const foundName = picked.cardName;
 
     // Move from deck to hand + reveal
-    const _gesucht = await engine.searchDeckForNamedCard(pi, foundName, CARD_NAME);
+    const out = {};
+    const _gesucht = await engine.searchDeckForNamedCard(pi, foundName, CARD_NAME, { out });
     // Control Monitors: 1 Karte aus dem Deck auf die Hand, bezahlt mit 1 Abwurf.
     if (_gesucht) await engine.meldeHandZugangAusStapel(pi, { source: CARD_NAME });
 
     // Lock that card name for the rest of the turn (reuses creation lock system)
     if (!ps._creationLockedNames) ps._creationLockedNames = new Set();
-    ps._creationLockedNames.add(baseCardName(foundName));   // v876
+    for (const n of [foundName, out.erhalten]) if (n) ps._creationLockedNames.add(baseCardName(n));   // v876; Krates: auch die Karte, die stattdessen kam (wie Alchemic Journal)
 
     engine.log('inventing_lv3', {
       player: ps.username, discarded: discardName, found: foundName,

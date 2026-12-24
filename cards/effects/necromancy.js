@@ -13,6 +13,7 @@
 // ─── HELPERS ─────────────────────────────
 
 const { kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 /**
  * Count a hero's ability level for a given spell school.
  * Mirrors the standard server-side summoning eligibility check.
@@ -178,7 +179,7 @@ module.exports = {
       // Each declared spell school must be covered by the Hero's stack
       // (Performance copies count via the engine helper).
       const heroCanSummon = (cd, source) => {
-        const opts = source === 'discard' ? { pileSide: 'discard' } : {};
+        const opts = { pileSide: source === 'discard' ? 'discard' : 'deck' };
         const cLvl = engine.effectiveCardLevel(cd, pi, opts);
         if (cd.spellSchool1) {
           if (engine.countAbilitiesForSchool(cd.spellSchool1, abZones) < cLvl) return false;
@@ -207,7 +208,7 @@ module.exports = {
         for (const name of ps.mainDeck) {
           const cd = cardDB[name];
           if (!cd || cd.cardType !== 'Creature') continue;
-          if (engine.effectiveCardLevel(cd, pi) > necroLevel) continue;
+          if (engine.kreaturStufeIn(pi, name, 'deck') > necroLevel) continue;
           if (!heroCanSummon(cd, 'deck')) continue;
           latent++;
         }
@@ -227,7 +228,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = ctx.players[pi];
     if (!ps) return false;
-    if (!engine.pileOutAllowed(pi, 'discard', { source: 'Necromancy' })) return false;   // Knight of Kings [B]: nichts verlässt die Ablage
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B], The Eye of Ren, Stäbe: nichts verlässt die Ablage
     // Styx 28.9.: Held und Support-Zonen liegen auf der Brettseite.
     const feld = ctx.cardHeroOwner ?? pi;
     const hps = ctx.players[feld] || ps;

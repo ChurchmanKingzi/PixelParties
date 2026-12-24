@@ -72,7 +72,7 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName, bounced 
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) return;
     if (hasCardType(cd, 'Token') || cd.subtype === 'Token') return;
-    const lvl = engine.effectiveCardLevel(cd, pi);
+    const lvl = engine.kreaturStufeIn(pi, cn, source);
     if (lvl > maxLevel) return;
     if (!ersatzErlaubt(engine, pi, cn, bounced, { ausDeck: source === 'deck' })) return;
     seen.set(baseCardName(cn), { name: cn, source, level: lvl });
@@ -232,7 +232,7 @@ module.exports = {
       }
       const repCd = cardDB[repName];
       if (!repCd || !isSummonablePileCreature(repCd)
-          || engine.effectiveCardLevel(repCd, pi) > bouncedLevel) {
+          || engine.kreaturStufeIn(pi, repName, replacementPick.source === 'hand' ? 'hand' : 'deck') > bouncedLevel) {
         engine.sync();
         return;
       }

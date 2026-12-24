@@ -33,7 +33,7 @@ function hatSchulAbility(engine, seite, heroIdx) {
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;                          // wie Cosmic Skeleton: der Held muss am Leben sein
   if (engine.heroAbilityLevelsBlanked?.(seite, heroIdx)) return false;
-  return spellSchoolAbilitiesOn(engine.gs.players[seite]?.abilityZones?.[heroIdx] || [], VALID_SCHOOLS).length > 0;
+  return spellSchoolAbilitiesOn(engine.abilityStapelNamen(seite, heroIdx), VALID_SCHOOLS).length > 0;
 }
 
 module.exports = {

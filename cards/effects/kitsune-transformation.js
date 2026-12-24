@@ -95,7 +95,7 @@
 //      phase.
 // ═══════════════════════════════════════════
 
-const { inFlightSpellMultiset } = require('./_log-scan-shared.js');
+const { schoolSpellSeenThisTurn } = require('./_log-scan-shared.js');
 
 // v875: Namensvergleiche ueber den BASISNAMEN — „[B]"/„[W]" sind
 // Kosmetik (siehe CARD_API, „Namen vergleichen").
@@ -115,36 +115,7 @@ const SPELL_SCHOOL = 'Magic Arts';
  * Annahme galt nur für Menschen-Plays; die CPU sah sich selbst und
  * verlor den First-Spell-Rider still. Rückwärts-Scan + Multiset.
  */
-function isFirstMagicArtsSpellThisTurn(engine, playerIdx) {
-  const currentTurn = engine.gs.turn;
-  const playerName = engine.gs.players[playerIdx]?.username;
-  const cardDB = engine._getCardDB();
-  const inFlight = inFlightSpellMultiset(engine);
-  const entries = engine.actionLog;
-  for (let i = entries.length - 1; i >= 0; i--) {
-    const entry = entries[i];
-    if (entry.turn !== currentTurn) continue;
-    // ★ Befund 30.11. (wie Fire Bolts, W34a/W47a): ein Effekt, der als Spell ZÄHLT (`engine.zaehleAlsArt`, Log `effect_counted_as_spell`) — vor allem eine im eigenen Zug aktivierte
-    // Magic-Arts-Surprise (Aquatic Spear, Glass Wall …) — ist ein früherer Magic-Arts-Spell dieses Zuges. Die Schulen aus der Kartendatenbank (das Log nennt bei zwei Schulen nur
-    // Destruction Magic: Aquatic Spear/Arrows), sonst die geloggte Schule (Heldeneffekte wie Alice). Vorher übersah Kitsune solche Spells und galt weiter als „first".
-    if (entry.type === 'effect_counted_as_spell') {
-      if (entry.player !== playerName) continue;
-      const ecd = cardDB[entry.card];
-      const schulen = (ecd && (ecd.spellSchool1 || ecd.spellSchool2)) ? [ecd.spellSchool1, ecd.spellSchool2] : [entry.school];
-      if (schulen.includes(SPELL_SCHOOL)) return false;
-      continue;
-    }
-    if (entry.type !== 'spell_played' && entry.type !== 'immediate_action') continue;
-    if (entry.player !== playerName) continue;
-    const cd = cardDB[entry.card];
-    if (!cd) continue;
-    if (cd.spellSchool1 === SPELL_SCHOOL || cd.spellSchool2 === SPELL_SCHOOL) {
-      if (inFlight[entry.card] > 0) { inFlight[entry.card]--; continue; }
-      return false;
-    }
-  }
-  return true;
-}
+const isFirstMagicArtsSpellThisTurn = (engine, playerIdx) => !schoolSpellSeenThisTurn(engine, playerIdx, SPELL_SCHOOL);
 
 module.exports = {
   // Mischt zurück und SUCHT danach: unter einer Deck-Suchsperre (Siege …) blieben nur Kosten — schon auf der Hand ausgegraut (wie Tanuki Escape).

@@ -36,7 +36,7 @@
 
 // ─── HELPERS ─────────────────────────────
 
-const { inFlightSpellMultiset } = require('./_log-scan-shared.js');
+const { schoolSpellSeenThisTurn } = require('./_log-scan-shared.js');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 
 /**
@@ -68,8 +68,7 @@ function countDM(gs, playerIdx, heroIdx, engine) {
 /**
  * Check if any Destruction Magic spell has already been played
  * by this player this turn by scanning the action log.
- * Checks both normal spell_played and immediate_action entries.
- * Uses the engine's card DB to verify spell school.
+ * Shared scan: `schoolSpellSeenThisTurn` (_log-scan-shared.js), samt Reaction-Spells aus der Hand.
  *
  * IN-FLIGHT-SCHUTZ: Bei LIVE-CPU-Plays feuert `maybeFireCpuRevealEarly`
  * den spell_played-Eintrag VOR der Effekt-Resolution (Ankündigung soll
@@ -84,33 +83,7 @@ function countDM(gs, playerIdx, heroIdx, engine) {
  * resolvedeter Fire Bolts dieser Runde ist dann nicht mehr auf dem
  * Stack und zählt korrekt weiter als "DM-Spell war schon dran".
  */
-function isFirstDMSpellThisTurn(engine, playerIdx) {
-  const currentTurn = engine.gs.turn;
-  const playerName = engine.gs.players[playerIdx]?.username;
-  const cardDB = engine._getCardDB();
-  const inFlight = inFlightSpellMultiset(engine);
-  // Rückwärts iterieren: die neuesten Log-Einträge gehören zu den
-  // in-flight Casts und werden gegen das Multiset verrechnet.
-  const entries = engine.actionLog;
-  let sawEarlierDM = false;
-  for (let i = entries.length - 1; i >= 0; i--) {
-    const entry = entries[i];
-    if (entry.turn !== currentTurn) continue;
-    // ★ W34a (Al, 22.10.2026, Punkt 3): ein Effekt, der als Spell ZÄHLT (Alice: Destruction Magic), ist ein früherer Destruction-Magic-Spell dieses Zuges (`engine.zaehleAlsArt`).
-    if (entry.type === 'effect_counted_as_spell') {
-      if (entry.player === playerName && entry.school === 'Destruction Magic') { sawEarlierDM = true; break; }
-      continue;
-    }
-    if (entry.type !== 'spell_played' && entry.type !== 'immediate_action') continue;
-    if (entry.player !== playerName) continue;
-    const cd = cardDB[entry.card];
-    if (!cd || (cd.spellSchool1 !== 'Destruction Magic' && cd.spellSchool2 !== 'Destruction Magic')) continue;
-    if (inFlight[entry.card] > 0) { inFlight[entry.card]--; continue; }
-    sawEarlierDM = true;
-    break;
-  }
-  return !sawEarlierDM;
-}
+const isFirstDMSpellThisTurn = (engine, playerIdx) => !schoolSpellSeenThisTurn(engine, playerIdx, 'Destruction Magic');
 
 /**
  * Check if enhanced mode conditions are met.
