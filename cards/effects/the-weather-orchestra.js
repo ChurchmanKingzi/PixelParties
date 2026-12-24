@@ -152,8 +152,9 @@ module.exports = {
     if (!picked || picked.length === 0) return false;
     const hit = targets.find(t => t.id === picked[0]);
     if (!hit?.cardInstance || hit.cardInstance.zone !== 'support') return false;
-    await engine.actionMoveCard(hit.cardInstance, 'discard', -1, -1, { source: CARD_NAME });
-    engine.log('weather_orchestra_discard', { player: engine.gs.players[pi]?.username, artifact: hit.cardName });
+    // Über den Abwurf-Weg vom Brett: dort fragt Enhanced Guard Dog („would be sent to the discard pile by an opponent's card or effect").
+    const weg = await engine.sendBoardCardToDiscard(hit.cardInstance, { source: { name: CARD_NAME, owner: pi }, sourceName: CARD_NAME, sourceOwner: pi });
+    if (weg) engine.log('weather_orchestra_discard', { player: engine.gs.players[pi]?.username, artifact: hit.cardName });
     engine.sync();
     return true;
   },

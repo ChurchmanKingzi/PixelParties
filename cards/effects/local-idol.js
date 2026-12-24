@@ -59,7 +59,7 @@ module.exports = {
     if (!chain || myIndex === undefined) return;
     const ziel = zielTrank(engine.gs, chain, pi);
     if (!ziel) return;
-    engine.negateChainLink(chain, ziel.index, { negationStyle: 'thief', stealToHandOf: pi });
+    await engine.negiereUndNimm(chain, ziel.index, pi, { negationStyle: 'thief', source: 'Local Idol' });
     engine.log('local_idol', {
       player: engine.gs.players[pi]?.username, potion: ziel.link.cardName,
     });

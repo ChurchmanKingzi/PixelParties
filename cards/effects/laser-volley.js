@@ -136,6 +136,8 @@ module.exports = {
           cancelLabel: 'Done',
         });
         if (!dRes || dRes.cancelled || dRes.cardName == null) break;
+        // Ambush the Scout: das Fenster öffnet einmal, sobald er sich für das Abwerfen entschieden hat (wie Spike Trap) — negiert: kein Abwurf, nichts wird verschont.
+        if (iter === 0 && await engine.checkHandInteractionReaction(oi, 'discard', { byPi: pi, count: 1, sourceName: CARD_NAME })) break;
         // ★ W74c: Boris darf den Abwurf (Kosten, „may discard any number") ignorieren. Verschont wird „that many" = so viele Ziele, wie Karten
         // abgeworfen wurden — bei Verzicht 0: es wird nichts verschont, die Wahl endet.
         if (await borisGegner(1)) break;

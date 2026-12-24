@@ -163,7 +163,7 @@ module.exports = {
     else engine.takeFromPileSync(ps, 'hand', handIdx);
     const res = await engine.summonCreatureWithHooks(
       CARD_NAME, feld, dest.heroIdx, dest.slotIdx,
-      { source: CARD_NAME, alsZusatzaktion: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
+      { source: CARD_NAME, alsZusatzaktion: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, negiertGerade: { quelle: { name: lage?.sourceName, owner: lage?.sourceOwner }, sourceOwner: lage?.sourceOwner }, ...(feld !== pi ? { controller: pi } : {}) },
     );
     if (res?.negated) return false;   // Off Duty & co.: Karte ist schon geroutet, der Schutz greift nicht
     if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return false; }   // v1395

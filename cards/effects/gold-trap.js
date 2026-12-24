@@ -201,12 +201,14 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   // so the flight lands ON the new slot rather than at the hand
   // container's anchor.
   const toHandIdx = (engine.gs.players[trapperIdx]?.hand?.length) ?? 0;
+  // Vampire on Fire: „would add … to their hand. Delete those cards instead" — gefragt, solange die Creature noch an ihrem Platz steht.
+  const geloescht   = !istToken && await engine.zugangVorab(trapperIdx, cardName, { source: CARD_NAME, inst, fromOwner });
   engine._broadcastEvent('play_pile_transfer', {
     cardName,
     from:        'support',
-    to:          istToken ? 'deleted' : 'hand',
+    to:          istToken || geloescht ? 'deleted' : 'hand',
     fromOwner,
-    toOwner:     istToken ? besitzer : trapperIdx,
+    toOwner:     istToken || geloescht ? besitzer : trapperIdx,
     fromHeroIdx,
     fromSlotIdx: fromSlot,
     toHandIdx,
@@ -234,6 +236,7 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   // motion and lands as React commits the new hand entry).
   if (istToken) { engine.tokenAbgang(inst); engine.sync(); return; }
   if (engine.ankhotaLoeschtSonderweg(inst, besitzer, { source: CARD_NAME, vorab: ankhotaVorab })) { engine.sync(); return; }   // Ankhota: gelöscht statt auf die Hand
+  if (geloescht) { engine.gs.players[besitzer]?.deletedPile?.push(cardName); engine.sync(); return; }
   engine.actionAddCardToHand(trapperIdx, cardName, CARD_NAME);
   // W5a (Al 14.10.2026, W3): die Karte bleibt Eigentum ihres permanenten Besitzers — spaeter in DESSEN Ablage/Deck/Gelöscht-Stapel.
   if (besitzer !== trapperIdx) engine._tagHandCardOrigin(trapperIdx, cardName, besitzer);

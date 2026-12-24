@@ -36,9 +36,10 @@ const NEGATE_MS = 700;      // bis die Negation greift (Loch offen, Erde fliegt)
 const ANIM_MS = 1250;       // Länge von `getaway_burrow` im Client
 
 /** Ist das ein Attack/Spell (oder ein Effekt, der als einer zählt)? */
-function istAttackOderSpell(engine, name, cardType) {
+function istAttackOderSpell(engine, name, cardType, alsGlied = false) {
   if (!name) return false;
   if (cardType === 'Attack' || cardType === 'Spell') return true;
+  if (cardType === 'Artifact' && alsGlied) return false;   // das AUSSPIELEN eines Artifacts, dessen Effekt später als Attack zählt (Bamboo Staff), ist noch kein Attack
   return !!quelleIstAttackOderSpell(engine, { cardName: name, cardType });
 }
 
@@ -52,7 +53,7 @@ function meineWirkung(engine, pi, chain) {
   if (darunter) {
     if (darunter.negated || darunter.fromHero) return null;
     if (darunter.owner !== pi) return null;
-    if (!istAttackOderSpell(engine, darunter.cardName, darunter.cardType)) return null;
+    if (!istAttackOderSpell(engine, darunter.cardName, darunter.cardType, true)) return null;
     const heroIdx = darunter.casterHeroIdx ?? darunter.heroIdx ?? -1;
     return { name: darunter.cardName, heroIdx: Number.isInteger(heroIdx) ? heroIdx : -1, seite: darunter.casterOwner ?? darunter.owner };
   }
@@ -96,7 +97,7 @@ module.exports = {
     if (!oben || oben.negated || oben.owner === pi || oben.fromHero) return false;     // nur der Gegner
     if (!vereiteltAttackSpell(oben.cardName) || !wuerdeGeradeNegieren(engine, oben, chain[chain.length - 2])) return false;
     // Eine gerade beschworene Kreatur negiert/leitet mit ihrer Beschwörung nichts um — nur Reaktions-/Surprise-Glieder.
-    if (oben.cardType === 'Creature' && oben.isInitialCard && !oben._zentral && !oben.isSurpriseActivation) return false;
+    if (oben.cardType === 'Creature' && oben.isInitialCard && !oben._zentral && !oben.isSurpriseActivation && !oben.negiertGerade) return false;
     const w = meineWirkung(engine, pi, chain);
     if (!w) return false;
     return darfWirken(engine, pi, w);

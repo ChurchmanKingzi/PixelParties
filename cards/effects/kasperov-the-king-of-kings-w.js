@@ -90,7 +90,7 @@ async function ausloeser(ctx, opt = {}) {
       if (inst) {
         await engine.runHooks('onAnyActionResolved', {
           actionType: 'creature', playerIdx: pi, cardName: pick.name, playedCardName: pick.name, heroIdx: zone.heroIdx,
-          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
+          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true, _imEffekt: true,
         });
       }
       engine.sync();

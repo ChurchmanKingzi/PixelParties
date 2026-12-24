@@ -420,7 +420,7 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
     } catch (err) { console.error('[FreeArtifact] afterArtifactUsed:', err.message); }
   }
   await engine.runHooks('onAnyActionResolved', {
-    actionType: 'artifact', playerIdx: pi, cardName: name, playedCardName: name, heroIdx: -1, _skipReactionCheck: true,
+    actionType: 'artifact', playerIdx: pi, cardName: name, playedCardName: name, heroIdx: -1, _skipReactionCheck: true, _imEffekt: true,
   });
   if (gs._spellEndsTurn) {                            // Open Invitation: „ending your turn"
     delete gs._spellEndsTurn;

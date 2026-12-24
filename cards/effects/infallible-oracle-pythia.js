@@ -248,6 +248,16 @@ module.exports = {
         if (v && v.zone === 'support') plan = { kind: 'creature', instId: v.id, cardName: v.name };
       }
       if (!plan || inst.zone !== 'support') return engine.summonEffektFizzelt(inst, CARD_NAME, { playerIdx: pi });
+      // Die Prophezeiung ist JETZT die Wirkung auf das Ziel (wie die Bindung der Deepsea Siren): was sie beim Wählen abwehrt (Barrier of Faith, Castling, Resistance …), hebt sie auf —
+      // beim dritten Counter ist die Immunität dieser Auflösung längst vorbei.
+      const v = plan.kind === 'creature' ? engine.cardInstances.find(c => c.id === plan.instId) : null;
+      if (plan.kind === 'hero' ? await engine.heroNonDamageEffectBlocked(plan.owner, plan.heroIdx, 'prophecy', { sourceOwner: pi, source: inst })
+        : v && await engine.kreaturWertGesperrt(v, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, art: 'link', detail: 'pythia' })) {
+        engine.log('pythia_foresee_blocked', { player: engine.gs.players[pi]?.username, target: plan.cardName });
+        engine.sync();
+        return;
+      }
+      if (inst.zone !== 'support') return;
 
       inst.counters[P.PLAN] = plan;
       if (!(inst.counters[P.ZAEHLER] > 0)) inst.counters[P.ZAEHLER] = 0;

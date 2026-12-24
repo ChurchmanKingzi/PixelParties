@@ -64,6 +64,7 @@ module.exports = makeCrusaderArtifact({
     // saehe er beim ersten Opfer eine Einzelzerstoerung.
     engine.beginDestroyScope(opfer.length, opfer);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
     try {
+      await engine.mitSchutzVorab(opfer, source, async () => {   // Queen of Kings [B], Board of Kings: alle zugleich — es gilt der Schutz vor dem Schlag
       for (const inst of opfer) {
         if (!inst || inst.zone !== 'support') continue;   // Trigger war schneller
         await engine.actionDestroyCard(source, inst);
@@ -74,6 +75,7 @@ module.exports = makeCrusaderArtifact({
         await takten(engine, TAKT_MS);
         gefallen++;
       }
+      });
     } finally { engine.endDestroyScope(); }
     engine.log('crusader_cutlass_wipe', {
       player: engine.gs.players[pi]?.username, defeated: gefallen,
