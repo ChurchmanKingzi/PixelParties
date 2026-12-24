@@ -162,7 +162,7 @@ module.exports = {
         for (const inst of creatures) {
           // Still a live support Creature? (an earlier death-trigger in
           // this same loop could have removed it.)
-          if (!inst || inst.zone !== 'support') continue;
+          if (!inst || inst.zone !== 'support' || !engine.cardInstances.includes(inst)) continue;
           inst._redirectToDeleted = true; // discard→deleted reroute
           await engine.actionDestroyCard(source, inst);
           defeated++;

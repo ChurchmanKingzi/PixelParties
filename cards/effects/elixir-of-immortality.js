@@ -197,11 +197,11 @@ module.exports = {
 
   hooks: {
     /**
-     * Hero KO: collect the dead hero. Resolve immediately for single-shot
-     * sources (creature effects, abilities, hero effects) — defer for
-     * Spells / Attacks / Surprises (anything inside _spellResolutionDepth)
-     * since those may kill multiple heroes at once and the player should
-     * see a single batched revive prompt at afterSpellResolved.
+     * Hero KO: collect the dead hero. Single-shot sources (creature effects,
+     * abilities, hero effects, poison) resolve in `onHeroDefeatAbgeschlossen`
+     * below — Spells / Attacks / Surprises (anything inside
+     * _spellResolutionDepth) may kill multiple heroes at once and the player
+     * should see a single batched revive prompt at afterSpellResolved.
      */
     onHeroKO: async (ctx) => {
       // Defensive: skip if this instance has already been deleted from the
@@ -248,7 +248,15 @@ module.exports = {
       if (!perm._pendingHeroes.some(ph => ph.heroIdx === heroIdx && (ph.seite ?? pi) === seite)) {
         perm._pendingHeroes.push({ name: hero.name, heroIdx, seite, maxHp: hero.maxHp || 400 });
       }
+    },
 
+    /**
+     * „Revive" heißt, er WAR besiegt: der Tod wird erst vollständig abgewickelt (Ausrüstung und Anhängsel weg, Reaktionsfenster, Doom Clock & Co. zählen, Soul Transmigration
+     * löscht), dann belebt das Elixir — auf jedem Todesweg gleich.
+     */
+    onHeroDefeatAbgeschlossen: async (ctx) => {
+      if (ctx.card?.zone !== 'permanent') return;
+      const engine = ctx._engine;
       // Single-shot deaths: resolve right here. Spells / Attacks / Surprises
       // increment _spellResolutionDepth (server.js:doPlaySpell) so AOE-from-
       // hand stays batched and falls through to afterSpellResolved. For
@@ -264,9 +272,7 @@ module.exports = {
       // verlor, konnte nicht waehlen, welches zurueckkommt. Eingeloest
       // wird am Nachlauf-Punkt (`onAnyActionResolved` gibt es seit
       // v1284/v1285 in allen Aktionswegen).
-      if ((engine.gs._spellResolutionDepth || 0) === 0 && !engine._multiHitScope) {
-        await resolveElixirPending(engine, pi, perm);
-      }
+      if ((engine.gs._spellResolutionDepth || 0) === 0 && !engine._multiHitScope) await loeseAusstehende(ctx);
     },
 
     /**
@@ -374,11 +380,9 @@ module.exports = {
 // Ein Token ist kein Kartenname, sondern ein Satz Zaehler auf der
 // Instanz (siehe `_biomancy-shared.js`, "WAS EIN TOKEN AUSMACHT"):
 // `_cardDataOverride` macht die Potion zur Kreatur, `_effectOverride`
-// bestimmt das Skript, der Rest sind seine Werte. Bewusst GENERISCH
-// ueber diese Schluessel statt per Kartenname — jede kuenftige
-// Token-Bauart derselben Form wird damit automatisch richtig
-// wiederbelebt.
-const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biomancyDamage', 'biomancyLevel', '_moanaCreature'];
+// bestimmt das Skript, der Rest sind seine Werte. Die Schluessel stehen
+// in der Engine (`TOKEN_ZUSTAND`, `engine.tokenZustand`), gemeinsam mit
+// der Wiederbelebung nach dem Tod (Trial of Coolness).
 
 // ── Tempeste Moanas Equipment-/Attachment-Creatures (Spielgestalter 22.12.2026) ──
 // Ein Artefakt/Zauber, das nur durch Moanas Effekt als Creature zaehlt (`_moanaCreature`), ist ohne diesen Effekt keine Creature mehr — die Wiederbelebung
@@ -386,16 +390,6 @@ const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biom
 // Traeger lebt und ist nicht stumm). Pseudonias Aufnahme laeuft an denselben Einloesepunkten zuerst
 // (`hookPriority`, `beforeHeroRevive`), ein im selben Schlag aufgenommener Moana-Effekt zaehlt also schon.
 const { moanaAktiv: moanaEffektImSpiel } = require('./_moana-shared');
-
-function captureTokenState(inst) {
-  const c = inst?.counters;
-  if (!c || !c._cardDataOverride) return null;
-  const out = {};
-  for (const k of TOKEN_STATE_KEYS) {
-    if (c[k] !== undefined) out[k] = k === '_cardDataOverride' ? { ...c[k] } : c[k];
-  }
-  return out;
-}
 
 // ── Eine gefallene Kreatur fuer das Elixir vormerken (Schadens- UND Zerstoerungstod) ──────────────────────────────────────────────────────────
 // `inst` = die sterbende Instanz (Kontrolle ist beim Aufrufer geprueft). Ohne Stapel-Eintrag (Token ohne Stapel, beanspruchter Kadaver) wird nichts vorgemerkt.
@@ -451,11 +445,11 @@ function sammleKreatur(engine, pi, perm, inst) {
           besitzer, seite,
           ident: { owner: inst.owner, originalOwner: inst.originalOwner, controller: inst.controller, stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner },
         } : {}),
-        // Token-Identitaet mitnehmen (siehe TOKEN_STATE_KEYS):
+        // Token-Identitaet mitnehmen (siehe `engine.tokenZustand`):
         // ohne sie kaeme die Potion als sie selbst zurueck, ohne
         // Kreatur-Kartendaten, ohne Aktiveffekt und mit den
         // 100 HP des Rueckfallwerts.
-        tokenState: captureTokenState(inst),
+        tokenState: engine.tokenZustand(inst),
       });
     }
   }

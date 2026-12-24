@@ -59,26 +59,28 @@ module.exports = {
       const pi = ctx.cardController ?? ctx.cardOwner;
       const ps = engine.gs.players[pi];
       if (!ps) return;
-
-      // Spielgestalter-Entscheidung 18.11.2026 (allgemeine Regel, `_pfad-shared.js`): jede Option fällt weg, solange ihr Weg gesperrt ist — Gold bei gesperrtem Goldgewinn (Ruling 17.8.), Karte bei
-      // Hand-/Zieh-Sperre (früher blieb „Draw" wählbar und zog nichts). Genau ein freier Weg → automatisch, ohne Menü; kein Weg frei → wie bisher „draw" (läuft ins Leere, kein Menü mehr).
-      const res = await waehlePfad(engine, pi, [
-        { id: 'draw', label: '🃏 Draw 1 card', offen: !ziehenGesperrt(engine, pi, 1) },
-        { id: 'gold', label: '💰 Gain 4 Gold', offen: !goldGainWouldBeBlocked(engine, pi) },
-      ], {
-        title: CARD_NAME,
-        description: 'You sacrificed Chosen Sacrifice — choose your reward:',
-        cancellable: false,
-        gerrymanderEligible: true,
+      // „When you sacrifice this Creature": erst wenn sie wirklich weg ist (Barrier of Undying rettet sie); aus der Hand geopfert sofort.
+      await engine.nachOpfer(ctx.creature, async () => {
+        // Spielgestalter-Entscheidung 18.11.2026 (allgemeine Regel, `_pfad-shared.js`): jede Option fällt weg, solange ihr Weg gesperrt ist — Gold bei gesperrtem Goldgewinn (Ruling 17.8.), Karte bei
+        // Hand-/Zieh-Sperre (früher blieb „Draw" wählbar und zog nichts). Genau ein freier Weg → automatisch, ohne Menü; kein Weg frei → wie bisher „draw" (läuft ins Leere, kein Menü mehr).
+        const res = await waehlePfad(engine, pi, [
+          { id: 'draw', label: '🃏 Draw 1 card', offen: !ziehenGesperrt(engine, pi, 1) },
+          { id: 'gold', label: '💰 Gain 4 Gold', offen: !goldGainWouldBeBlocked(engine, pi) },
+        ], {
+          title: CARD_NAME,
+          description: 'You sacrificed Chosen Sacrifice — choose your reward:',
+          cancellable: false,
+          gerrymanderEligible: true,
+        });
+        const mode = res.id || 'draw';
+        if (mode === 'gold') {
+          await engine.actionGainGold(pi, 4);
+        } else {
+          await engine.actionDrawCards(pi, 1);
+        }
+        engine.log('chosen_sacrifice_reward', { player: ps.username, reward: mode });
+        engine.sync();
       });
-      const mode = res.id || 'draw';
-      if (mode === 'gold') {
-        await engine.actionGainGold(pi, 4);
-      } else {
-        await engine.actionDrawCards(pi, 1);
-      }
-      engine.log('chosen_sacrifice_reward', { player: ps.username, reward: mode });
-      engine.sync();
     },
   },
 

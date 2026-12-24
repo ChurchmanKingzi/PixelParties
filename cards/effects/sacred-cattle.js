@@ -74,6 +74,29 @@ async function betaeube(engine, t, wirker, dauer) {
   if (angelegt) engine.log('status_add', { target: inst.name, status: 'stunned', owner: t.owner });
 }
 
+/** ② Opfer: „you may choose a target your opponent controls and Stun it for 1 turn"; `von` = Platz des Rindes. */
+async function opferStun(ctx, von) {
+  const engine = ctx._engine;
+  const pi = ctx.cardController ?? ctx.cardOwner;
+  const ziel = await ctx.promptDamageTarget({
+    side: 'enemy',
+    types: ['hero', 'creature'],
+    title: CARD_NAME,
+    description: 'Choose a target your opponent controls to Stun for 1 turn.',
+    confirmLabel: '💫 Stun!',
+    confirmClass: 'btn-warning',
+    appliesStatus: 'stunned',                                           // CPU-Ziel-Gate: welcher Status wird gelegt
+    cancellable: true,                                                  // „you may"
+    condition: (t, eng) => kannBetaeubtWerden(eng || engine, t),
+  });
+  if (!ziel) return;
+  await rammeBisAufprall(engine, von, ziel, 'heim');
+  await betaeube(engine, ziel, pi, 1);
+  engine.log('sacred_cattle_stun', { player: engine.gs.players[pi]?.username, target: ziel.cardName, by: 'sacrifice' });
+  engine.sync();
+  await rammeAusklingen(engine, 'heim');
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -90,34 +113,11 @@ module.exports = {
   },
 
   hooks: {
-    // ② Opfer: „you may choose a target your opponent controls and Stun it for 1 turn" (das Rind steht noch auf dem Brett).
+    // Vom Rider Warg „als geopfert behandelt": es ist schon tot, `onCreatureDeath` sah noch kein Opfer. Ein echtes Opfer läuft unten beim Tod.
     onCreatureSacrificed: async (ctx) => {
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const inst = ctx.creature;
-      if (!inst || inst.id !== ctx.card.id) return;                          // nur das eigene Opfer
-      const pi = ctx.cardController ?? ctx.cardOwner;
-      if (!engine.cardInstances.includes(inst)) return;
-
-      const ziel = await ctx.promptDamageTarget({
-        side: 'enemy',
-        types: ['hero', 'creature'],
-        title: CARD_NAME,
-        description: 'Choose a target your opponent controls to Stun for 1 turn.',
-        confirmLabel: '💫 Stun!',
-        confirmClass: 'btn-warning',
-        appliesStatus: 'stunned',                                           // CPU-Ziel-Gate: welcher Status wird gelegt
-        cancellable: true,                                                  // „you may"
-        condition: (t, eng) => kannBetaeubtWerden(eng || engine, t),
-      });
-      if (!ziel) return;
-
-      const von = { owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot };
-      await rammeBisAufprall(engine, von, ziel, 'heim');
-      await betaeube(engine, ziel, pi, 1);
-      engine.log('sacred_cattle_stun', { player: gs.players[pi]?.username, target: ziel.cardName, by: 'sacrifice' });
-      engine.sync();
-      await rammeAusklingen(engine, 'heim');
+      if (!ctx._treatedAsSacrifice || ctx.creature?.id !== ctx.card.id) return;   // nur das eigene Opfer
+      const p = ctx.opferPlatz;
+      if (p) await opferStun(ctx, { owner: p.seite, heroIdx: p.heroIdx, zoneSlot: p.zoneSlot });
     },
 
     // ① Tod: „the player whose turn it is must immediately discard 1 card and choose a target they control and Stun it until the end of their next turn"
@@ -130,6 +130,9 @@ module.exports = {
       const tp = gs.activePlayer;                                            // wessen Zug es ist, trifft es
       const ps = gs.players[tp];
       if (!ps) return;
+
+      // ② zuerst: „When this Creature is sacrificed" — erst hier steht fest, dass das Opfer nicht gerettet wurde (Barrier of Undying nimmt den Opfer-Stempel zurück).
+      if (ctx.card.counters?._sacrificedTurn === gs.turn) await opferStun(ctx, { owner: death.seite ?? death.owner, heroIdx: death.heroIdx, zoneSlot: death.zoneSlot });
 
       if ((ps.hand || []).length > 0) {
         await engine.actionPromptForceDiscard(tp, 1, {

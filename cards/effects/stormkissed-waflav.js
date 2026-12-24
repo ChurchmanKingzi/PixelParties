@@ -143,15 +143,17 @@ module.exports = {
 
   /**
    * Zwei Dinge beim Aufstieg:
-   *   • "When you Ascend this Hero, place 2 Evolution Counters on it."
-   *   • On Ascension: "Add 1 Ascended Hero from your deck to your hand."
+   *   • "When you Ascend this Hero, place 2 Evolution Counters on it." — Effekttext, gilt auch ohne Aufstiegsbonus (???, the Throne Robber).
+   *   • On Ascension: "Add 1 Ascended Hero from your deck to your hand." — der Bonus.
    * Die Counter zuerst — sie sind bedingungslos, der Tutor kann an einer
    * Handsperre oder einem leeren Deck scheitern.
    */
-  async onAscensionBonus(engine, pi, heroIdx, heroOwner) {
+  onAscendEffect(engine, pi, heroIdx, heroOwner) {
     // Als Vorgabe 29.9.: Counter auf DIESEN Helden (Brettseite), Tutor fuer `pi`.
     W.addEvo(engine, heroOwner ?? pi, heroIdx, 2, CARD_NAME);
     engine.sync();
+  },
+  async onAscensionBonus(engine, pi) {
     await W.tutorAscendedHeroes(engine, pi, CARD_NAME, { from: 'deck', max: 1 });
   },
 

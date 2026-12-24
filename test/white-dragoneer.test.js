@@ -138,10 +138,7 @@ test('Wird der Dragoneer geopfert, um eine „Drago"-Kreatur zu beschwören: 1 K
   const t = neu({ brett: [CARD], deck: ['X1', 'X2'], hand: [] });
   const dr = t.inst[0];
   const vorher = t.ps.hand.length;
-  await t.e.runHooks('onCreatureSacrificed', {
-    creature: dr, cardName: CARD, owner: 0, heroIdx: 0, zoneSlot: 0,
-    source: { name: 'Red Dragoneer', owner: 0, heroIdx: 0 }, _skipReactionCheck: true,
-  });
+  assert.equal(await t.e.opfereKreatur(dr, { name: 'Red Dragoneer', owner: 0, heroIdx: 0 }), true);   // echtes Opfer: gezogen wird erst, wenn er wirklich weg ist
   assert.equal(t.ps.hand.length, vorher + 1);
 });
 

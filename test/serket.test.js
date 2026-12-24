@@ -13,7 +13,7 @@ function aufbau({ marker = 0, alsHeld = false, heroSeite = 0 } = {}) {
   const engine = {
     gs: { players: [{ username: 'A', heroes: [serket] }, { username: 'B', heroes: [{ name: 'Gegner', hp: 300 }] }] },
     isHeroPassiveDormant: () => false, zaehltAlsHeld: () => alsHeld, heroSideOf: (seite) => heroSeite ?? seite,
-    log: (n, d) => events.push([n, d]), sync() {}, _broadcastEvent() {}, _delay: async () => {},
+    log: (n, d) => events.push([n, d]), sync() {}, _broadcastEvent() {}, _delay: async () => {}, nachOpfer: (_inst, fn) => fn(),
   };
   const ctx = (extra = {}) => ({ _engine: engine, cardOwner: 0, cardController: 0, cardHeroOwner: 0, cardHeroIdx: 0, attachedHero: serket, ...extra });
   return { engine, serket, ctx, events, schaden };

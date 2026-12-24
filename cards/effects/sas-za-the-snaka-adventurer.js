@@ -110,7 +110,7 @@ module.exports = {
       // Ein frueherer Anspruch (Hunting, Paraseed) gewinnt — wer zuerst
       // stempelt, bekommt den Kadaver.
       const inst = engine.cardInstances.find(c => c.id === tot.instId);
-      if (!inst || inst._deathClaim) return;
+      if (!inst || inst._deathClaim || engine.kehrtNachTodZurueck(inst)) return;   // kehrt sie gleich zurück (Bone Dog, Trial of Coolness), gibt es nichts auf die Hand zu nehmen
       // Z5 (H04-07) / W5a: ein Token ist keine Karte — er geht nie auf die Hand, sondern verschwindet vollständig (Al 14.10.2026).
       if (engine.isTokenCard(inst)) return;
 
