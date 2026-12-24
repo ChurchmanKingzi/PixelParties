@@ -4003,7 +4003,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   right: -5px; bottom: -5px;
   font-size: calc(8px * var(--board-scale)); font-weight: 800;
   background: #282834; color: #fff;
-  border: 1px solid #9ba3ca; border-radius: 6px;
+  border: 1px solid #9ba3ca;
   padding: 0 3px; line-height: 11px;
 }
 .status-cheat-chair-icon {
@@ -4736,7 +4736,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .ram-flame-trail {
   position: absolute;
   inset: -8px;
-  border-radius: 8px;
   background: radial-gradient(ellipse, rgba(248,116,32,.5) 0%, rgba(255,26,26,.2) 40%, transparent 70%);
   animation: ramFlameTrail 200ms ease-in-out infinite alternate;
   pointer-events: none;
@@ -5598,7 +5597,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   transform: translateX(-50%);
   z-index: 12;
   padding: 1px 7px;
-  border-radius: 9px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .3px;
@@ -6497,7 +6495,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .board-coolness-slot {
   position: relative;
   border: 2px solid rgba(119,200,238,.55);
-  border-radius: 6px;
   box-shadow: 0 0 12px rgba(119,200,238,.3), inset 0 0 8px rgba(119,200,238,.15);
   padding: 2px;
   cursor: pointer;
@@ -6536,7 +6533,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .board-permanent-slot {
   position: relative;
   border: 2px solid rgba(250,213,74,.4);
-  border-radius: 6px;
   box-shadow: 0 0 12px rgba(250,213,74,.2), inset 0 0 8px rgba(250,213,74,.1);
   padding: 2px;
   animation: permanentPulse 3s ease-in-out infinite;
@@ -7025,7 +7021,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0,0,0,.6);
 }
@@ -8102,7 +8097,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   padding: 10px 12px;
   background: rgba(0,0,0,.7);
   border: 1px solid var(--bg4);
-  border-radius: 8px;
   backdrop-filter: blur(6px);
   pointer-events: auto;
   max-height: calc(50dvh / var(--ui-scale, 1));
@@ -12149,7 +12143,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .delete-energy-overlay {
   position: absolute;
   inset: -6px;
-  border-radius: 6px;
   background:
     radial-gradient(ellipse at 30% 20%, rgba(71,17,126,.5) 0%, transparent 50%),
     radial-gradient(ellipse at 70% 80%, rgba(46,10,81,.4) 0%, transparent 45%),
@@ -12245,7 +12238,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   background: rgba(255,185,26,.9);
   color: #000;
   padding: calc(1px * var(--board-scale)) calc(5px * var(--board-scale));
-  border-radius: 4px;
   z-index: 8;
   pointer-events: auto;
   filter: drop-shadow(0 0 4px rgba(255,154,26,.7));
@@ -20253,7 +20245,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   top: var(--ty);
   z-index: 10100;
   pointer-events: auto;   /* v1259: Tooltip beim Hovern, Klick nur mit .pickable */
-  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(0,0,0,.6);
   animation: deck-peek-in 420ms cubic-bezier(.2,.7,.3,1) var(--delay, 0ms) backwards;
@@ -20299,7 +20290,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   color: var(--text2);
   background: rgba(0,0,0,.7);
   padding: 4px 12px;
-  border-radius: 6px;
   border: 1px solid rgba(255,255,255,.12);
 }
 .deck-peek-bar .btn { pointer-events: auto; }

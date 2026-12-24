@@ -284,7 +284,7 @@ function TriggerCardSlot({ name }) {
   return (
     <div className="panel-zielwahl-aktiv" style={{ width: 90, flexShrink: 0, alignSelf: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4 }}>
       <div style={{ fontSize: 9, color: 'var(--text2)', textTransform: 'uppercase', letterSpacing: 1 }}>Triggered by</div>
-      <div className="board-card" style={{ width: 90, minHeight: 120, borderRadius: 6, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
+      <div className="board-card" style={{ width: 90, minHeight: 120, borderRadius: 0, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
         onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(data); }}
         onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
         {img ? (
@@ -603,7 +603,7 @@ function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, 
           position: 'absolute', top: 3, left: 3,
           background: 'rgba(0,0,0,.85)',
           color: stampBonus > 0 ? '#d6b3f9' : '#fff',
-          padding: '2px 6px', borderRadius: 4,
+          padding: '2px 6px', borderRadius: 0,
           fontSize: 11, fontWeight: 700,
           border: '1px solid ' + (stampBonus > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
           pointerEvents: 'none', zIndex: 4,
@@ -1942,7 +1942,7 @@ function makeFlightTiltLayer(card, opts, doc) {
   layer.className = 'card-flight-tilt';
   layer.style.cssText = [
     'width:100%', 'height:100%',
-    'border-radius:4px', 'overflow:hidden',
+    'border-radius:0', 'overflow:hidden',
     glow ? `box-shadow:${glow}` : '',
     `--ftFrom:${startDeg}deg`, `--ftTo:${endDeg}deg`,
     // `both`: waehrend einer Wartezeit (Brett-Takt) haelt die
@@ -1996,7 +1996,7 @@ function tokenZerfallSpielen(srcEl, cardName) {
   if (inhalt !== card) { inhalt.style.animation = 'none'; inhalt.style.transform = `rotateX(${neigung}deg)`; inhalt.style.overflow = 'visible'; }
   const bild = document.createElement('img');
   bild.draggable = false;
-  bild.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:4px;opacity:1;transition:opacity 320ms linear;';
+  bild.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;border-radius:0;opacity:1;transition:opacity 320ms linear;';
   if (url) bild.src = url; else bild.style.background = 'linear-gradient(135deg,#1a0a3a,#1a0a3a)';
   inhalt.appendChild(bild);
   (anker.welt && window.ppFxWeltSchicht ? window.ppFxWeltSchicht() : document.body).appendChild(card);
@@ -2686,7 +2686,7 @@ function SeitenKarte({ cardName }) {
     return () => ro.disconnect();
   }, [cardName]);
   return (
-    <div ref={ref} style={{ position: 'relative', flexShrink: 0, alignSelf: 'stretch', width: 0, maxWidth: 'calc(28 * var(--vw))', borderRadius: 4, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)' }}
+    <div ref={ref} style={{ position: 'relative', flexShrink: 0, alignSelf: 'stretch', width: 0, maxWidth: 'calc(28 * var(--vw))', borderRadius: 0, overflow: 'hidden', boxShadow: '0 0 0 3px var(--bg4)' }}
       onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(CARDS_BY_NAME[cardName]); }}
       onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
       <img src={cardImageUrl(cardName)} alt={cardName} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
@@ -4860,7 +4860,7 @@ function CardRevealEntry({ cardName, onDone, fizzled, rarity }) {
           <img src={imgUrl} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} draggable={false} />
         ) : (
           <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            background: 'var(--bg3)', borderRadius: 6, border: '2px solid var(--bg4)', padding: 16, textAlign: 'center' }}>
+            background: 'var(--bg3)', borderRadius: 0, border: '2px solid var(--bg4)', padding: 16, textAlign: 'center' }}>
             <div style={{ fontSize: 20, fontWeight: 700, color: typeColor(card.cardType), marginBottom: 8 }}>{card.name}</div>
             <div style={{ fontSize: 14, color: 'var(--text2)' }}>{card.cardType}</div>
           </div>
@@ -39027,7 +39027,7 @@ function StatusSelectPrompt({ ep, onRespond }) {
       <div className="fcp-text" style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 12 }}>{ep.description}</div>
       <div className="fcp-liste" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         {(ep.statuses || []).map(s => (
-          <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', padding: '4px 8px', borderRadius: 4,
+          <div key={s.key} style={{ display: 'flex', alignItems: 'center', gap: 8, cursor: 'pointer', padding: '4px 8px', borderRadius: 0,
             background: localSelected.includes(s.key) ? 'rgba(61,220,87,.15)' : 'rgba(255,255,255,.03)',
             border: localSelected.includes(s.key) ? '1px solid rgba(61,220,87,.5)' : '1px solid rgba(255,255,255,.08)',
           }} onClick={() => toggleStatus(s.key)}>
@@ -39104,7 +39104,7 @@ function playSideDeckAppearOverlay(targetEl) {
   // Diagonal shine sweep clipped to card bounds + pulsing card glow.
   const shineWrap = document.createElement('div');
   shineWrap.style.cssText = `
-    position: absolute; inset: 0; overflow: hidden; border-radius: 4px;
+    position: absolute; inset: 0; overflow: hidden; border-radius:0;
     animation: sdaCardGlow 1300ms ease-out 0ms both;
   `;
   const shine = document.createElement('div');
@@ -39767,7 +39767,13 @@ function ppKartenSplitter({ cardUrl, A, dauer }) {
     const cs = [(tri[0][0] + tri[1][0] + tri[2][0]) / 3, (tri[0][1] + tri[1][1] + tri[2][1]) / 3];
     const poly = tri.map(([x, y]) => `${Math.round(x)}px ${Math.round(y)}px`).join(',');
     el.setAttribute('data-pp-px', 'aus'); el.setAttribute('aria-hidden', 'true');
-    el.style.cssText = `position:fixed;pointer-events:none;z-index:10100;width:${CW}px;height:${CH}px;left:${raus(L0)}px;top:${raus(T0)}px;background:url("${cardUrl || ''}") 0 0 / 100% 100% no-repeat;image-rendering:pixelated;clip-path:polygon(${poly})`;
+    el.style.cssText = `position:fixed;pointer-events:none;z-index:10100;width:${CW}px;height:${CH}px;left:${raus(L0)}px;top:${raus(T0)}px;clip-path:polygon(${poly})`;
+    if (cardUrl) {   // als <img>, nicht als CSS-Hintergrund: Kartenbilder entstehen erst im Browser (card-image-shim.js), unter `/cards/…` liegt keine Datei
+      const im = document.createElement('img');
+      im.src = cardUrl; im.alt = ''; im.draggable = false;
+      im.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill;image-rendering:pixelated';
+      el.appendChild(im);
+    }
     document.body.appendChild(el);
     const dx = cs[0] - mitte[0], dy = cs[1] - mitte[1], n = Math.max(1, Math.hypot(dx, dy));
     splitter.push({ el, vx: (dx / n) * (60 + Math.random() * 120) + (Math.random() - 0.5) * 30, vy: (dy / n) * (60 + Math.random() * 120) - 70 - Math.random() * 90, weg: BRUCH + 420 + Math.random() * 420, cs });
@@ -43222,7 +43228,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const tailLeft = Math.max(14, anchor.x - bubbleLeft);
     return (
       <div style={{ position: 'fixed', left: bubbleLeft, top: isUp ? anchor.bottom + 12 : anchor.top - 12, transform: isUp ? 'none' : 'translateY(-100%)', zIndex: z, pointerEvents: 'none', maxWidth }}>
-        <div style={{ position: 'relative', background: '#12101f', border: '2px solid ' + color, borderRadius: 10, padding: '8px 14px', color: '#fff', fontSize: 15, fontWeight: 600, textAlign: 'center', lineHeight: 1.3, boxShadow: '0 0 16px ' + color + '66', wordBreak: 'normal', overflowWrap: 'break-word', animation: fading ? 'result-fade-out .7s ease-in forwards' : 'result-fade-in .5s ease-out' }}>
+        <div style={{ position: 'relative', background: '#12101f', border: '2px solid ' + color, borderRadius: 0, padding: '8px 14px', color: '#fff', fontSize: 15, fontWeight: 600, textAlign: 'center', lineHeight: 1.3, boxShadow: '0 0 16px ' + color + '66', wordBreak: 'normal', overflowWrap: 'break-word', animation: fading ? 'result-fade-out .7s ease-in forwards' : 'result-fade-in .5s ease-out' }}>
           <TypewriterText key={tkey} text={msg} bounce={bounce} />
           <div style={{ position: 'absolute', left: tailLeft, transform: 'translateX(-50%)', width: 0, height: 0, borderLeft: '8px solid transparent', borderRight: '8px solid transparent', ...(isUp ? { top: -10, borderBottom: '10px solid ' + color } : { bottom: -10, borderTop: '10px solid ' + color }) }} />
         </div>
@@ -47786,7 +47792,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const _wa = window.ppFxWeltAnker ? window.ppFxWeltAnker(destEl) : { welt: false, dx: 0, dy: 0 };
       const _ws = (!_wa.welt && window.ppFxWeltAnker) ? window.ppFxWeltAnker(sourceEl) : _wa;
       const _w = _wa.welt ? _wa : _ws;
-      fly.style.cssText = `position:fixed;left:${sr.left + _w.dx}px;top:${sr.top + _w.dy}px;width:${sr.width}px;height:${sr.height}px;z-index:10150;pointer-events:none;border-radius:4px;overflow:hidden;box-shadow:0 0 20px rgba(255,208,102,.6);transition:transform 600ms cubic-bezier(.22,.8,.3,1),opacity 600ms ease-out;`;
+      fly.style.cssText = `position:fixed;left:${sr.left + _w.dx}px;top:${sr.top + _w.dy}px;width:${sr.width}px;height:${sr.height}px;z-index:10150;pointer-events:none;border-radius:0;overflow:hidden;box-shadow:0 0 20px rgba(255,208,102,.6);transition:transform 600ms cubic-bezier(.22,.8,.3,1),opacity 600ms ease-out;`;
       (_w.welt && window.ppFxWeltSchicht ? window.ppFxWeltSchicht() : document.body).appendChild(fly);
       // Next frame: kick off the transform so the transition plays.
       ppFlugVerfolgen(fly, sourceEl, destEl, _w, 600, 0.2, (!faceDown && cardName && window.zoneLandStyle) ? window.zoneLandStyle(cardName).color : undefined);
@@ -47909,7 +47915,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const _wa = window.ppFxWeltAnker ? window.ppFxWeltAnker(destEl) : { welt: false, dx: 0, dy: 0 };
       const _ws = (!_wa.welt && window.ppFxWeltAnker) ? window.ppFxWeltAnker(sourceEl) : _wa;
       const _w = _wa.welt ? _wa : _ws;
-      fly.style.cssText = `position:fixed;left:${sr.left + _w.dx}px;top:${sr.top + _w.dy}px;width:${sr.width}px;height:${sr.height}px;z-index:10150;pointer-events:none;border-radius:4px;overflow:hidden;box-shadow:0 0 24px rgba(244,174,100,.7);transition:transform 600ms cubic-bezier(.22,.8,.3,1),opacity 600ms ease-out;`;
+      fly.style.cssText = `position:fixed;left:${sr.left + _w.dx}px;top:${sr.top + _w.dy}px;width:${sr.width}px;height:${sr.height}px;z-index:10150;pointer-events:none;border-radius:0;overflow:hidden;box-shadow:0 0 24px rgba(244,174,100,.7);transition:transform 600ms cubic-bezier(.22,.8,.3,1),opacity 600ms ease-out;`;
       (_w.welt && window.ppFxWeltSchicht ? window.ppFxWeltSchicht() : document.body).appendChild(fly);
       ppFlugVerfolgen(fly, sourceEl, destEl, _w, 600, 0.3, (cardName && window.zoneLandStyle) ? window.zoneLandStyle(cardName).color : undefined);
       setTimeout(() => { fly.remove(); }, 700);
@@ -48119,7 +48125,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         position:fixed; z-index:10240; pointer-events:none;
         left:${start.x}px; top:${start.y}px; width:46px; height:64px;
         transform:translate(-50%,-50%) rotateY(90deg);
-        border-radius:8px; overflow:hidden; opacity:0;
+        border-radius:0; overflow:hidden; opacity:0;
         box-shadow:0 0 26px rgba(127,223,255,.75), 0 6px 20px rgba(0,0,0,.55);
         transition:left 780ms cubic-bezier(.25,.7,.35,1), top 780ms cubic-bezier(.25,.7,.35,1),
                    width 780ms cubic-bezier(.25,.7,.35,1), height 780ms cubic-bezier(.25,.7,.35,1),
@@ -48481,7 +48487,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const schleier = document.createElement('div');
       schleier.style.cssText = `
         position:fixed;left:${r.left - 8}px;top:${r.top - 8}px;
-        width:${r.width + 16}px;height:${r.height + 16}px;border-radius:10px;
+        width:${r.width + 16}px;height:${r.height + 16}px;border-radius:0;
         background:radial-gradient(circle at 50% 60%, rgba(71,17,126,.55), rgba(18,16,31,.8));
         pointer-events:none;z-index:9998;opacity:0;
         animation:darkRitualShade 1.15s ease-in-out forwards;
@@ -48731,7 +48737,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       slash.style.cssText = `
         position:fixed;left:${cx - 50}px;top:${cy - 4}px;width:100px;height:8px;
         background:linear-gradient(90deg,transparent,#f87420,#fad54a,#f87420,transparent);
-        border-radius:4px;pointer-events:none;z-index:10000;opacity:0;
+        border-radius:0;pointer-events:none;z-index:10000;opacity:0;
         transform:rotate(-30deg);
         animation:fierySlash .35s ease-out forwards;
         box-shadow:0 0 16px #f87420,0 0 30px #ff491a;
@@ -48937,7 +48943,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         'position:fixed',
         `left:${r.left + r.width / 2 - gm.b / 2}px`, `top:${r.top + r.height / 2 - gm.h / 2}px`,
         `width:${gm.b}px`, `height:${gm.h}px`, 'z-index:10210', 'pointer-events:none',
-        'border-radius:4px', 'overflow:hidden',
+        'border-radius:0', 'overflow:hidden',
         'box-shadow:0 0 14px rgba(255,155,58,0.8),0 0 5px rgba(255,73,26,0.6)',
         `--pfUp:${up}px`,
         `animation:pusherFling ${dur}ms cubic-bezier(.34,.02,.5,1) forwards`,
@@ -49008,7 +49014,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const r = el.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
       const stone = document.createElement('div');
-      stone.style.cssText = `position:fixed;left:${cx-35}px;top:${cy-35}px;width:70px;height:70px;border-radius:8px;background:rgba(146,146,146,.6);pointer-events:none;z-index:10000;opacity:0;animation:petrifyFlash .8s ease-out forwards;border:2px solid rgba(185,185,185,.5);`;
+      stone.style.cssText = `position:fixed;left:${cx-35}px;top:${cy-35}px;width:70px;height:70px;border-radius:0;background:rgba(146,146,146,.6);pointer-events:none;z-index:10000;opacity:0;animation:petrifyFlash .8s ease-out forwards;border:2px solid rgba(185,185,185,.5);`;
       document.body.appendChild(stone);
       setTimeout(() => stone.remove(), 900);
     };
@@ -49236,7 +49242,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (imgUrl) {
         const img = document.createElement('img');
         img.src = imgUrl; ppFlugRarity(img, cardName, rarity, owner);
-        img.style.cssText = `width:100%;height:100%;object-fit:cover;border-radius:6px;box-shadow:0 0 28px rgba(255,208,102,.9),0 0 60px rgba(249,172,32,.5);border:2px solid rgba(251,225,129,.95);`;
+        img.style.cssText = `width:100%;height:100%;object-fit:cover;border-radius:0;box-shadow:0 0 28px rgba(255,208,102,.9),0 0 60px rgba(249,172,32,.5);border:2px solid rgba(251,225,129,.95);`;
         img.draggable = false;
         cardEl.appendChild(img);
       } else {
@@ -49392,7 +49398,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const rute = mk(`left:${ax - 3}px;top:${ay - 12}px;width:6px;height:6px;border-radius:50%;background:#d1a148;box-shadow:0 0 8px #fbe181;z-index:10020;`);
       const schnur = mk(`left:0;top:0;width:2px;height:10px;background:linear-gradient(to bottom,#ebdcc1,#ccb799);box-shadow:0 0 4px rgba(255,251,210,.7);transform-origin:50% 0;z-index:10018;`);
       const haken = mk(`left:0;top:0;width:12px;height:12px;border:3px solid #ebdcc1;border-top-color:transparent;border-radius:50%;z-index:10022;box-shadow:0 0 6px rgba(255,248,232,.7);`);
-      const karte = mk(`left:0;top:0;width:${cardW}px;height:${cardH}px;border-radius:5px;z-index:10019;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(104,198,253,.7);border:2px solid rgba(180,223,248,.9);overflow:hidden;background:linear-gradient(135deg,#77c8ee,#405f8c);`);
+      const karte = mk(`left:0;top:0;width:${cardW}px;height:${cardH}px;border-radius:0;z-index:10019;box-shadow:0 6px 18px rgba(0,0,0,.55),0 0 14px rgba(104,198,253,.7);border:2px solid rgba(180,223,248,.9);overflow:hidden;background:linear-gradient(135deg,#77c8ee,#405f8c);`);
       karte.className = 'card-flight';
       if (imgUrl) { const im = document.createElement('img'); im.src = imgUrl; ppFlugRarity(im, cardName, rarity, owner); im.draggable = false; im.style.cssText = 'width:100%;height:100%;object-fit:cover;'; karte.appendChild(im); }
       const sfx = (name, opts, at) => setTimeout(() => { if (window.playSFX) window.playSFX(name, { ...opts, dedupe: 0 }); }, at);
@@ -49588,7 +49594,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           `width:100%`, `height:100%`,
           `transform-origin:0 50%`,
           `background:linear-gradient(180deg, transparent 0%, rgba(233,47,56,0.95) 30%, rgba(255,255,255,0.95) 45%, rgba(250,229,235,0.95) 55%, rgba(233,47,56,0.95) 70%, transparent 100%)`,
-          `border-radius:6px`,
+          `border-radius:0`,
           `box-shadow:0 0 20px rgba(255,26,26,0.95), 0 0 40px rgba(192,20,28,0.8)`,
           `opacity:0`,
           `animation:eraserBeamCore 1000ms ease-out forwards`,
@@ -51758,7 +51764,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
       const box = document.createElement('div');
       box.className = 'yuki-blizzard';
-      box.style.cssText = `position:fixed;left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;z-index:9600;pointer-events:none;overflow:hidden;border-radius:18px;`
+      box.style.cssText = `position:fixed;left:${l}px;top:${t}px;width:${r - l}px;height:${b - t}px;z-index:9600;pointer-events:none;overflow:hidden;border-radius:0;`
         + (stufe >= 3 ? `animation:yukiShake ${160 - stufe * 20}ms linear ${Math.round(dauer * 0.15)}ms ${Math.round(dauer * 0.5 / (160 - stufe * 20))};` : '');
       const w = r - l, h = b - t;
       // Schleier + Reif von den Raendern
@@ -52434,7 +52440,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         card.style.cssText = `
           position:fixed; left:${srcX - gm.b / 2}px; top:${srcY - gm.h / 2}px;
           width:${gm.b}px; height:${gm.h}px; z-index:${10200 + (cardNames.length - i)}; pointer-events:none;
-          border-radius:4px; overflow:hidden;
+          border-radius:0; overflow:hidden;
           box-shadow: 0 0 12px rgba(102,255,162,0.7), 0 0 4px rgba(75,205,124,0.5);
           --dtdDx:${dx}px; --dtdDy:${dy}px;
           animation: discardToDeck 700ms ease-in-out ${delay}ms forwards;
@@ -53307,7 +53313,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         'position:fixed',
         `left:${Math.round(srcX - flugB / 2)}px`, `top:${Math.round(srcY - flugH / 2)}px`,
         `width:${flugB}px`, `height:${flugH}px`, 'z-index:10200', 'pointer-events:none',
-        'border-radius:4px', 'overflow:hidden',
+        'border-radius:0', 'overflow:hidden',
         glow,
         `--ptDx:${Math.round(dx)}px`, `--ptDy:${Math.round(dy)}px`,
         `--ptScale:${ptScale.toFixed(3)}`, `--ptMin:${ptMin.toFixed(3)}`,
@@ -54838,8 +54844,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           + `margin:${-ch / 2}px 0 0 ${-cw / 2}px;z-index:10095;pointer-events:none;will-change:transform;`;
         const bild = window.cardImageUrl ? window.cardImageUrl(d.cardName) : null;
         el.innerHTML = (bild
-          ? `<img src="${ppAttrEsc(bild)}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:6px;display:block" />`
-          : `<div style="width:100%;height:100%;border-radius:6px;background:#3a2412"></div>`)
+          ? `<img src="${ppAttrEsc(bild)}" draggable="false" style="width:100%;height:100%;object-fit:cover;border-radius:0;display:block" />`
+          : `<div style="width:100%;height:100%;border-radius:0;background:#3a2412"></div>`)
           + '<span class="chaorc-wurf-russ"></span>';
         (wA.welt && window.ppFxWeltSchicht ? window.ppFxWeltSchicht() : document.body).appendChild(el);
 
@@ -55513,7 +55519,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           'position:fixed',
           `left:${srcX - gm.b / 2}px`, `top:${srcY - gm.h / 2}px`,
           `width:${gm.b}px`, `height:${gm.h}px`, `z-index:${10200 + (cardNames.length - i)}`, 'pointer-events:none',
-          'border-radius:4px', 'overflow:hidden',
+          'border-radius:0', 'overflow:hidden',
           'box-shadow:0 0 12px rgba(169,82,255,0.7),0 0 4px rgba(122,43,208,0.5)',
           `--dtdsDx:${dx}px`, `--dtdsDy:${dy}px`,
           `animation:${animName} ${totalMs}ms ease-in-out ${delay}ms forwards`,
@@ -55600,7 +55606,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           'position:fixed',
           `left:${srcX - gm.b / 2}px`, `top:${srcY - gm.h / 2}px`,
           `width:${gm.b}px`, `height:${gm.h}px`, `z-index:${10200 + (cardNames.length - i)}`, 'pointer-events:none',
-          'border-radius:4px', 'overflow:hidden',
+          'border-radius:0', 'overflow:hidden',
           // Subtle red-purple glow to differentiate from the deck→
           // discard purple flight — makes "going to deleted" feel
           // distinct from "going to discard" at a glance.
@@ -55688,7 +55694,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           'position:fixed',
           `left:${srcX - gm.b / 2}px`, `top:${srcY - gm.h / 2}px`,
           `width:${gm.b}px`, `height:${gm.h}px`, `z-index:${10200 + (cardNames.length - i)}`, 'pointer-events:none',
-          'border-radius:4px', 'overflow:hidden',
+          'border-radius:0', 'overflow:hidden',
           // Green-cyan glow — "rescued from oblivion" read, distinct
           // from the red-purple flight when cards are deleted.
           'box-shadow:0 0 12px rgba(102,255,162,0.75),0 0 4px rgba(59,145,89,0.55)',
@@ -55770,7 +55776,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           'position:fixed',
           `left:${srcX - gm.b / 2}px`, `top:${srcY - gm.h / 2}px`,
           `width:${gm.b}px`, `height:${gm.h}px`, `z-index:${10200 + (count - i)}`, 'pointer-events:none',
-          'border-radius:4px', 'overflow:hidden',
+          'border-radius:0', 'overflow:hidden',
           'box-shadow:0 0 12px rgba(255,198,28,0.8),0 0 4px rgba(199,158,5,0.6)',
           `--dtaDx:${dx}px`, `--dtaDy:${dy}px`,
           `animation:deckToAbility 600ms ease-in-out ${delay}ms forwards`,
@@ -56078,7 +56084,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
           const flyEl = document.createElement('div');
           flyEl.className = 'card-flight'; // exempt from no-animations kill rule
-          flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:4px;overflow:hidden;box-shadow:0 0 15px rgba(255,155,58,.8);animation:handStealFly ${dur}ms ease-in-out ${i * 100}ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
+          flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:0;overflow:hidden;box-shadow:0 0 15px rgba(255,155,58,.8);animation:handStealFly ${dur}ms ease-in-out ${i * 100}ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
           const imgUrl = name ? window.cardImageUrl(name) : null;
           if (imgUrl) {
             const img = document.createElement('img');
@@ -56168,7 +56174,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const dx = ziel.left - sr.left, dy = ziel.top - sr.top;
         const flyEl = document.createElement('div');
         flyEl.className = 'card-flight';
-        flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:4px;overflow:hidden;animation:handStealFly ${dur}ms ease-in-out 0ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
+        flyEl.style.cssText = `position:fixed;left:${sr.left}px;top:${sr.top}px;width:${sr.width}px;height:${sr.height}px;z-index:10200;pointer-events:none;border-radius:0;overflow:hidden;animation:handStealFly ${dur}ms ease-in-out 0ms forwards;--steal-dx:${dx}px;--steal-dy:${dy}px;`;
         const imgUrl = f.name ? window.cardImageUrl(f.name) : null;
         if (imgUrl) {
           const img = document.createElement('img');
@@ -60722,7 +60728,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                         fontFamily: 'Orbit, monospace',
                         fontSize: 11,
                         padding: '1px 6px',
-                        borderRadius: 4,
+                        borderRadius: 0,
                         border: '1px solid #b278ed',
                         boxShadow: '0 0 6px rgba(178,120,237,.6)',
                         pointerEvents: 'auto',
@@ -61835,7 +61841,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           display: 'flex', alignItems: 'center', justifyContent: 'center',
                           background: 'radial-gradient(ellipse at center, rgba(58,0,0,.55) 0%, rgba(8,6,12,.7) 80%)',
                           border: '2px dashed rgba(233,47,56,.55)',
-                          borderRadius: 6,
+                          borderRadius: 0,
                           pointerEvents: 'none',
                         }}>
                           <span style={{
@@ -61912,7 +61918,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     const _fremdRing = _fremdBoden ? {
                       outline: `3px solid ${cc.crossSideControlled === myIdx ? (me.color || '#66d9ff') : (opp.color || '#e37435')}`,
                       outlineOffset: '-2px',
-                      borderRadius: 7,
+                      borderRadius: 0,
                       boxShadow: `0 0 12px 3px ${cc.crossSideControlled === myIdx ? (me.color || '#66d9ff') : (opp.color || '#e37435')}`,
                       animation: 'pp-crossside-pulse 1.8s ease-in-out infinite',
                     } : null;
@@ -64792,7 +64798,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             <div key={pool + '-' + idx} onClick={() => handleCardClick(pool, idx)}
               onMouseEnter={() => card && setBoardTooltip(card)} onMouseLeave={() => setBoardTooltip(null)}
               style={{
-                width: 64, height: 90, borderRadius: 4, overflow: 'hidden', cursor: sideDeckDone ? 'default' : 'pointer',
+                width: 64, height: 90, borderRadius: 0, overflow: 'hidden', cursor: sideDeckDone ? 'default' : 'pointer',
                 border: isSelected ? '2px solid #f9ac20' : (isSwapTarget && (pool !== 'hero' || isValidHeroTarget) || isValidSideForHero) ? '2px solid rgba(102,255,113,.6)' : '2px solid transparent',
                 opacity: sideDeckDone ? 0.5 : 1,
                 boxShadow: isSelected ? '0 0 12px rgba(249,172,32,.6)' : undefined,
@@ -64820,13 +64826,13 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               onMouseEnter={() => card && setBoardTooltip(card)} onMouseLeave={() => setBoardTooltip(null)}
               style={{
                 display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4,
-                padding: 6, borderRadius: 6, cursor: h?.hero && !sideDeckDone ? 'pointer' : 'default',
+                padding: 6, borderRadius: 0, cursor: h?.hero && !sideDeckDone ? 'pointer' : 'default',
                 border: isSelected ? '2px solid #f9ac20' : isSwapTarget ? '2px solid rgba(102,255,113,.6)' : '2px solid var(--bg4)',
                 background: 'var(--bg2)', minWidth: 90,
                 opacity: sideDeckDone ? 0.5 : 1,
                 boxShadow: isSelected ? '0 0 12px rgba(249,172,32,.6)' : undefined,
               }}>
-              <div style={{ width: 72, height: 100, borderRadius: 4, overflow: 'hidden' }}>
+              <div style={{ width: 72, height: 100, borderRadius: 0, overflow: 'hidden' }}>
                 {card ? (
                   <img src={cardImageUrl(h.hero)} style={{ width: '100%', height: '100%', objectFit: 'cover' }} draggable={false} />
                 ) : (
@@ -64844,11 +64850,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
 
         const sectionStyle = { marginBottom: 12 };
         const labelStyle = { fontSize: 11, fontWeight: 700, color: 'var(--accent)', marginBottom: 4, fontFamily: "'Orbitron', sans-serif" };
-        const cardRowStyle = { display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 200, overflowY: 'auto', padding: 4, background: 'var(--bg2)', borderRadius: 6, border: '1px solid var(--bg4)' };
+        const cardRowStyle = { display: 'flex', flexWrap: 'wrap', gap: 4, maxHeight: 200, overflowY: 'auto', padding: 4, background: 'var(--bg2)', borderRadius: 0, border: '1px solid var(--bg4)' };
 
         return (
           <div className="modal-overlay" style={{ zIndex: 10200, background: 'rgba(0,0,0,.85)' }}>
-            <div className="animate-in" style={{ width: '90vw', maxWidth: 900, maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg1)', borderRadius: 12, padding: 24, border: '1px solid var(--bg4)' }} onClick={e => e.stopPropagation()}>
+            <div className="animate-in" style={{ width: '90vw', maxWidth: 900, maxHeight: '90vh', overflowY: 'auto', background: 'var(--bg1)', borderRadius: 0, padding: 24, border: '1px solid var(--bg4)' }} onClick={e => e.stopPropagation()}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
                 <div>
                   <div className="pixel-font" style={{ fontSize: 16, color: 'var(--accent)' }}>SIDE DECKING</div>
@@ -64868,7 +64874,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 Click a card to select it, then click a card in the Side Deck (or vice versa) to swap them. Heroes can only be swapped with Side Deck Heroes.
               </div>
               {sideDeckNotice && (
-                <div style={{ fontSize: 12, color: '#f9ac20', marginBottom: 10, padding: '6px 10px', borderRadius: 6, background: 'rgba(249,172,32,.1)', border: '1px solid rgba(249,172,32,.35)' }}>
+                <div style={{ fontSize: 12, color: '#f9ac20', marginBottom: 10, padding: '6px 10px', borderRadius: 0, background: 'rgba(249,172,32,.1)', border: '1px solid rgba(249,172,32,.35)' }}>
                   ⚠ {sideDeckNotice}
                 </div>
               )}
@@ -65055,7 +65061,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const leftData = CARDS_BY_NAME[ep.showCardLeft];
             const leftImg = cardImageUrl(ep.showCardLeft);
             return (
-              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 6, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
+              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 0, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
                 onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(leftData); }}
                 onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
                 {leftImg ? (
@@ -65105,7 +65111,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const showCardData = CARDS_BY_NAME[ep.showCard];
             const showCardImg = cardImageUrl(ep.showCard);
             return (
-              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 6, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
+              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 0, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
                 onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(showCardData); }}
                 onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
                 {showCardImg ? (
@@ -65204,7 +65210,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const showCardData = CARDS_BY_NAME[ep.showCard];
             const showCardImg = cardImageUrl(ep.showCard);
             return (
-              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 6, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
+              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 0, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
                 onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(showCardData); }}
                 onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
                 {showCardImg ? (
@@ -65398,8 +65404,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             <div className={mitKarte ? 'modal animate-in deck-viewer-modal' : undefined} style={mitKarte ? { maxWidth: 600, minWidth: 0 } : undefined}>
               {/* v693: Worauf reagiere ich? Kartenbild der Ursprungskarte. */}
               {ep.showCard && CARDS_BY_NAME[ep.showCard] && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: 8, borderRadius: 8, background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)' }}>
-                  <div style={{ width: 64, height: 90, borderRadius: 4, overflow: 'hidden', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,.5)' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12, padding: 8, borderRadius: 0, background: 'rgba(255,255,255,.04)', border: '1px solid rgba(255,255,255,.08)' }}>
+                  <div style={{ width: 64, height: 90, borderRadius: 0, overflow: 'hidden', flexShrink: 0, boxShadow: '0 2px 8px rgba(0,0,0,.5)' }}>
                     <img src={cardImageUrl(ep.showCard)} alt={ep.showCard} style={{ width: '100%', height: '100%', objectFit: 'cover' }} draggable={false} />
                   </div>
                   <div style={{ fontSize: 11, color: 'var(--text2)' }}>Reacting to <b style={{ color: 'var(--text)' }}>{ep.showCard}</b></div>
@@ -65434,7 +65440,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     placeholder="🔍 Filter by name..."
                     style={{
                       width: '100%', padding: '6px 10px', fontSize: 12,
-                      background: 'var(--bg2)', border: '1px solid var(--bg4)', borderRadius: 6,
+                      background: 'var(--bg2)', border: '1px solid var(--bg4)', borderRadius: 0,
                       color: 'var(--text1)', outline: 'none', boxSizing: 'border-box',
                     }} />
                 </div>
@@ -65467,7 +65473,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       position: 'relative',
                       opacity: waehlbar ? 1 : 0.42,
                       filter: waehlbar ? 'none' : 'grayscale(0.75)',
-                      borderRadius: 6,
+                      borderRadius: 0,
                       boxShadow: entry.highlight ? '0 0 0 2px var(--accent), 0 0 12px rgba(127,223,255,.65)' : 'none',
                     }}>
                       <CardMini card={displayCard}
@@ -65480,7 +65486,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           position: 'absolute', top: 2, left: 2,
                           background: 'rgba(0,0,0,.85)',
                           color: stamp > 0 ? '#d6b3f9' : '#fff',
-                          padding: '2px 6px', borderRadius: 4,
+                          padding: '2px 6px', borderRadius: 0,
                           fontSize: 11, fontWeight: 700,
                           border: '1px solid ' + (stamp > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
                           pointerEvents: 'none', zIndex: 5,
@@ -65500,7 +65506,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           color: '#1f0f04',
                           fontSize: 22, fontWeight: 900, lineHeight: 1,
                           padding: '4px 9px',
-                          borderRadius: 8, pointerEvents: 'none', zIndex: 5,
+                          borderRadius: 0, pointerEvents: 'none', zIndex: 5,
                           border: '2px solid #fff',
                           boxShadow: '0 0 10px rgba(255,208,102,0.95), 0 2px 4px rgba(0,0,0,0.65)',
                           textShadow: '0 1px 0 rgba(255,255,255,0.45)',
@@ -65509,7 +65515,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                           position: 'absolute', top: 3, right: 3,
                           background: 'rgba(0,0,0,.75)', color: '#fff',
                           fontSize: 10, fontWeight: 700, padding: '1px 5px',
-                          borderRadius: 3, pointerEvents: 'none', zIndex: 5,
+                          borderRadius: 0, pointerEvents: 'none', zIndex: 5,
                           border: '1px solid rgba(255,255,255,.25)',
                         }}>×{entry.count}</div>
                       )}
@@ -65815,7 +65821,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             const heroCardData = CARDS_BY_NAME[ep.showCard];
             const heroCardImg = cardImageUrl(ep.showCard);
             return (
-              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 6, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
+              <div className="board-card" style={{ width: 100, minHeight: 130, flexShrink: 0, alignSelf: 'center', borderRadius: 0, overflow: 'hidden', border: '2px solid var(--bg4)', background: 'var(--bg3)' }}
                 onMouseEnter={() => { _boardTooltipLocked = true; setBoardTooltip(heroCardData); }}
                 onMouseLeave={() => { _boardTooltipLocked = false; setBoardTooltip(null); }}>
                 {heroCardImg ? (
@@ -66221,7 +66227,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           {/* ★ X2: `.attach-pick-kartenzeile` (style.css): auf niedrigen Fenstern (Handy quer) entfällt die Karte — das Fenster war mit ihr 327 px hoch (Bildschirm 320 px); die Beschreibung nennt die Fähigkeit ("Attach Fighting to …"), wie bei den übrigen Zielwahl-Fenstern, bei denen die Vorschau dort entfällt. */}
           {ep.cardName && (
             <div className="attach-pick-kartenzeile" style={{ display: 'flex', justifyContent: 'center', marginBottom: 10 }}>
-              <BoardCard cardName={ep.cardName} rarity={ppRarityLookup(ep.cardName, myIdx)} style={{ width: 110, height: 154, borderRadius: 6, boxShadow: '0 0 18px rgba(102,255,162,.55)' }} />
+              <BoardCard cardName={ep.cardName} rarity={ppRarityLookup(ep.cardName, myIdx)} style={{ width: 110, height: 154, borderRadius: 0, boxShadow: '0 0 18px rgba(102,255,162,.55)' }} />
             </div>
           )}
           <div style={{
@@ -66253,9 +66259,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 {(Array.isArray(ep.cardNames) && ep.cardNames.length > 0 ? ep.cardNames : [ep.cardName]).map((cn, i) => (
                   <div key={i} style={{
                     boxShadow: '0 0 50px rgba(0,0,0,.9), 0 0 100px rgba(255,255,255,.08)',
-                    borderRadius: 8,
+                    borderRadius: 0,
                   }}>
-                    <div className="pp-aufdeck-karte" style={{ width: 220, height: 308 }}><BoardCard cardName={cn} rarity={ppRarityLookup(cn)} style={{ width: '100%', height: '100%', borderRadius: 8 }} /></div>
+                    <div className="pp-aufdeck-karte" style={{ width: 220, height: 308 }}><BoardCard cardName={cn} rarity={ppRarityLookup(cn)} style={{ width: '100%', height: '100%', borderRadius: 0 }} /></div>
                   </div>
                 ))}
               </div>
