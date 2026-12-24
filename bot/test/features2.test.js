@@ -271,3 +271,34 @@ test('Neue Karten: einmaliges Zurücksetzen der Wellenkarten — erscheinen beim
   await ctx._feeds.pollCards(true);
   assert.equal(sent.length, 5);
 });
+
+test('Neue Karten gehen nicht verloren, wenn die anderen Feeds gleichzeitig neu laden (Start nach einem Deploy)', async () => {
+  const renderer = require('../lib/card-renderer');
+  config.repoRoot = path.resolve(__dirname, '..', '..');
+  const { ctx, client, db } = await setup();
+  const g = guild(); const sent = [];
+  const kanal = { isTextBased: () => true, send: async p => { sent.push(p); } };
+  g.channels.cache.set('NC', kanal); g.channels.cache.set('BF', kanal);
+  client.guilds.cache.set('G1', g);
+  config.channels.newCards = 'NC'; config.channels.bugfixes = 'BF'; config.channels.patchnotes = '';
+  await ctx.cardsReload();
+  const alle = renderer.allCards().filter(c => renderer.canRender(c.name)).map(c => c.name);
+  await db.kvSet('reset_welle_2026_10_24b', 'schon erledigt');
+
+  // Während eines Neuladens bleibt der alte Stand vollständig lesbar
+  const laedt = renderer.reload();
+  await new Promise(r => setImmediate(r));
+  assert.equal(renderer.allCards().filter(c => renderer.canRender(c.name)).length, alle.length, 'nie eine leere oder halbe Liste');
+  await laedt;
+
+  // Jeder neue Code-Stand lässt den Bugfix-Feed neu laden — alle drei gleichzeitig UND wie im Betrieb nacheinander
+  const neue = () => sent.filter(p => p.content === '**New card beep-boop:**').length;
+  for (const lauf of [() => Promise.all([ctx._feeds.pollCards(true), ctx._feeds.pollPatchnotes(), ctx._feeds.pollBugfixes()]), () => ctx._feeds.pollAlle()]) {
+    await db.kvSet('known_cards', alle.filter(n => n !== 'Mind Control' && n !== 'Kidnapping'));
+    await db.kvSet('bugfix_last', '0000000000000000000000000000000000000000');
+    sent.length = 0;
+    await lauf();
+    await ctx._feeds.pollCards(true);
+    assert.equal(neue(), 2);
+  }
+});

@@ -119,7 +119,6 @@ module.exports = function register(ctx) {
     let stat;
     try { stat = fs.statSync(cardsFile); } catch { return; }
     if (!force && stat.mtimeMs === lastMtime && !neueKartenOffen) return;
-    lastMtime = stat.mtimeMs;
 
     await ctx.cardsReload();                       // neue Karten + neue Kunst einlesen
     let known = await db.kvGet('known_cards');
@@ -132,6 +131,8 @@ module.exports = function register(ctx) {
       console.log('[feeds] Karten der Welle als „noch nicht gezeigt“ zurückgesetzt:', WELLE_ZURUECK.karten.length);
     }
     const withArt = renderer.allCards().filter(c => renderer.canRender(c.name));
+    if (!withArt.length) { console.error('[feeds] Keine Karten geladen — neuer Versuch beim nächsten Lauf.'); return; }
+    lastMtime = stat.mtimeMs;                      // erst jetzt gilt dieser Dateistand als gelesen; nach einem Fehler davor wird er erneut versucht
     if (!known) {                                  // erster Lauf: nur merken
       await db.kvSet('known_cards', withArt.map(c => c.name));
       console.log('[feeds] Kartenstand gemerkt:', withArt.length);
@@ -317,15 +318,23 @@ module.exports = function register(ctx) {
     console.log('[feeds] Bugfixes:', list.length, 'Karten,', broad.length, 'breite Bausteine');
   }
 
+  // Die drei Feeds laufen NACHEINANDER (alle laden die Karten neu) und ein Takt überholt den vorigen nicht.
+  let laeuft = false;
+  async function pollAlle() {
+    if (laeuft) return;
+    laeuft = true;
+    try {
+      await pollCards().catch(e => console.error('[feeds] Karten:', e.message));
+      await pollPatchnotes().catch(e => console.error('[feeds] Patchnotes:', e.message));
+      await pollBugfixes().catch(e => console.error('[feeds] Bugfixes:', e.message));
+    } finally { laeuft = false; }
+  }
+
   ctx.onReady.push(() => {
-    const run = () => {
-      pollCards().catch(e => console.error('[feeds] Karten:', e.message));
-      pollPatchnotes().catch(e => console.error('[feeds] Patchnotes:', e.message));
-      pollBugfixes().catch(e => console.error('[feeds] Bugfixes:', e.message));
-    };
+    const run = () => { pollAlle(); };
     const t = setInterval(run, Math.max(1, config.feedPollMinutes) * 60 * 1000);
     t.unref && t.unref();
     setTimeout(run, 15 * 1000).unref();
   });
-  ctx._feeds = { pollCards, pollPatchnotes, pollBugfixes, diffCards };
+  ctx._feeds = { pollCards, pollPatchnotes, pollBugfixes, pollAlle, diffCards };
 };

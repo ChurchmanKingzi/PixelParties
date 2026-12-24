@@ -51,7 +51,8 @@ class NodeImage {
 const toPng = cv => cv.toBuffer('image/png');
 
 let CR = null;
-let initPromise = null;
+let initPromise = null;            // läuft gerade das ERSTE Laden
+let ladeKette = Promise.resolve();
 let cardsByName = null;
 let staticImages = new Map();
 let metaCards = {};                 // card-render.json → cards (Rahmenart je Karte)
@@ -84,22 +85,35 @@ function patchCanvasFactory() {
   proto.__ppPatched = true;
 }
 
+/**
+ * Alles neu einlesen und ERST AM ENDE in einem Schritt umschalten. Während des Ladens bleibt der alte Stand vollständig lesbar: `allCards()`/`canRender()`
+ * dürfen nie eine leere oder halbe Liste liefern. (Früher leerte `reload()` die Daten sofort; las der Neue-Karten-Feed genau dann — nach jedem Deploy,
+ * weil der Bugfix-Feed parallel neu lud — sah er „keine neuen Karten“ und die Ankündigung fiel stillschweigend aus.)
+ */
+async function laden() {
+  patchCanvasFactory();
+  const cr = buildContext().CardRender;
+  await cr.init({ base: '/cardgen/' });
+  await cr.loadMeta('/data/card-render.json');
+  await cr.loadArtIndex();
+  const cards = JSON.parse(fs.readFileSync(CARDS_JSON, 'utf8'));
+  const statics = findStaticImages(cards, cr);
+  let meta = {};
+  try { meta = JSON.parse(fs.readFileSync(META_JSON, 'utf8')).cards || {}; } catch { meta = {}; }
+  const grids = await loadMaskGrids();
+  CR = cr; cardsByName = new Map(cards.map(c => [c.name, c])); staticImages = statics; metaCards = meta; maskGrids = grids; visibilityCache = new Map();
+}
+
+/** Ladevorgänge laufen nacheinander (der zuletzt angeforderte gewinnt); ein Fehler lässt den alten Stand stehen. */
+function neuLaden() {
+  const lauf = ladeKette.then(laden);
+  ladeKette = lauf.catch(() => {});
+  return lauf;
+}
+
 async function init() {
-  if (initPromise) return initPromise;
-  initPromise = (async () => {
-    patchCanvasFactory();
-    const sb = buildContext();
-    CR = sb.CardRender;
-    await CR.init({ base: '/cardgen/' });
-    await CR.loadMeta('/data/card-render.json');
-    await CR.loadArtIndex();
-    const cards = JSON.parse(fs.readFileSync(CARDS_JSON, 'utf8'));
-    cardsByName = new Map(cards.map(c => [c.name, c]));
-    staticImages = findStaticImages(cards);
-    try { metaCards = JSON.parse(fs.readFileSync(META_JSON, 'utf8')).cards || {}; } catch { metaCards = {}; }
-    maskGrids = await loadMaskGrids();
-    visibilityCache = new Map();
-  })();
+  if (CR) return;
+  if (!initPromise) initPromise = neuLaden().finally(() => { initPromise = null; });
   return initPromise;
 }
 
@@ -107,12 +121,12 @@ async function init() {
  * Karten, für die es KEINE Atlas-Kunst, aber eine fertige Bilddatei in ./cards gibt (ältere Karten). Das Spiel zeigt sie genauso:
  * card-image-shim.js fällt auf die Datei zurück, wo der Renderer keine Kunst hat. Die Zuordnung Name → Datei kommt aus card-images.js.
  */
-function findStaticImages(cards) {
+function findStaticImages(cards, cr) {
   const map = new Map();
   let available = {};
   try { available = cardImages.availableImageMap(cards, CARDS_DIR); } catch { return map; }
   for (const [name, file] of Object.entries(available)) {
-    if (CR && CR.hasArt(name)) continue;                      // Atlas-Kunst hat Vorrang
+    if (cr.hasArt(name)) continue;                            // Atlas-Kunst hat Vorrang
     const full = path.join(CARDS_DIR, file);
     if (fs.existsSync(full)) map.set(name, full);
   }
@@ -362,10 +376,7 @@ function imageStats() {
 /** Nur für Tests: anderer Ordner für die fertigen Kartenbilder; danach reload() aufrufen. */
 function setCardsDir(dir) { CARDS_DIR = dir; }
 
-/** Nach einem Update (neue Karten/Kunst auf der Platte): alles neu einlesen, in frischem Kontext. */
-async function reload() {
-  initPromise = null; CR = null; cardsByName = null;
-  return init();
-}
+/** Nach einem Update (neue Karten/Kunst auf der Platte): alles neu einlesen, in frischem Kontext. Der alte Stand bleibt bis zum Umschalten lesbar. */
+function reload() { return neuLaden(); }
 
 module.exports = { _test: { cardCanvas: (c, o) => cardCanvas(c, o), artOf: n => artOf(n) }, visibilityOf, visibleCropRect, init, reload, renderCardPng, renderCardsRow, allCards, hasArt, canRender, imageStats, setCardsDir, pickArtCrop, renderArtCrop, artSize };
