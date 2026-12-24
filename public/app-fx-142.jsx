@@ -7,9 +7,10 @@
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
   const L = root.ppFx141; if (!L) return;
-  const { schweb, sturz, sink, steig, kreisen, wurf, wirbel, flammen, zacken, ranken, risse, krone, fontaene, saeule, schock, funken, knall, rauch, kreis, blitz, ladung, kulisse, huelle, vorhang, schach, scan, ziel, hieb, komet, landung, spuren, licht, konfetti, puls, reifen, form, echo, tentakel, augen, dunkel, pfuetze, nebel, wind, kopf, dampf, graben, ketten, strahlen, aura, faden, helix, niederschlag, glitzer } = L.B;
+  const { schweb, sturz, sink, steig, kreisen, wurf, wirbel, flammen, zacken, ranken, risse, krone, fontaene, saeule, schock, funken, knall, rauch, kreis, blitz, ladung, kulisse, huelle, vorhang, schach, scan, ziel, hieb, komet, landung, spuren, licht, konfetti, puls, reifen, form, echo, tentakel, augen, dunkel, pfuetze, nebel, nebelbank, morgana, wind, kopf, dampf, graben, ketten, strahlen, aura, faden, helix, niederschlag, glitzer } = L.B;
   const KREATUR = {};
-  const K = (name, r, ton, ...m) => { KREATUR[name] = { r, m, ton: ton.split(';').map((z) => { const [n, v, q, ab] = z.trim().split(/\s+/); return [ab ? Number(ab.slice(1)) : 0, n, Number(v) || 0.45, Number(q) || 1]; }) }; };
+  const DAUER = 1420, FELD = { links: 78, rechts: 78, oben: 128, unten: 44 };
+  const K = (name, r, ton, ...m) => { KREATUR[name] = { r, m, dauer: m.some((z) => z.m === 'morgana') ? 1950 : DAUER, ton: ton.split(';').map((z) => { const [n, v, q, ab] = z.trim().split(/\s+/); return [ab ? Number(ab.slice(1)) : 0, n, Number(v) || 0.45, Number(q) || 1]; }) }; };
 
   // ══ Ohne Archetyp ══
   K('3-Headed Giant', 'erde', 'heavy_impact .5 .8 @170; pull_crack .4 .8 @190', landung({ stark: 3 }), risse({ n: 9, dunkel: true }), sturz({ spr: ['fels', 'keule', 'brocken'], n: 9, streu: 160, ab: 160 }));
@@ -182,9 +183,9 @@
   K('Time Bomblebee', 'gold', 'doom_tick .6 1.3; doom_tick .6 1.4 @130; doom_tick .6 1.5 @260; explosion_big .28 1.4 @420', kulisse({ art: 'uhr', r: 'knochen', q: 24 }), kreisen({ spr: ['bombe', 'biene'], r: 'honig', n: 6, um: 0.5, hoch: 0.5 }), knall({ ab: 420, r: 'feuer', q: 22 }));
 
   // ══ Cardinal Beasts: Element und Himmelsrichtung ══
-  K('Cardinal Beast Baihu', 'frost', 'ddg_manifest .4 1; slash .5 .8 @180; elem_wind .4 .8', kulisse({ art: 'maul', r: 'frost', q: 27 }), hieb({ n: 5, w: 0.9, r: 'weiss', ab: 180, takt: 45 }), wirbel({ m: 2, r: 'stahl', dick: 2, hoch: 50 }), kreis({ n: 8, zeichen: 'rune1', r: 'eis' }));
-  K('Cardinal Beast Qinglong', 'technik', 'ddg_manifest .4 1.1; elem_lightning .5 .9; weather_rain .2 1', blitz({ n: 6, takt: 80 }), wirbel({ m: 1, dick: 5, lang: 3, um: 1.6, hoch: 64, r: 'technik' }), sink({ spr: 'wolke', r: 'frost', n: 7 }), kreis({ n: 8, zeichen: 'rune2' }));
-  K('Cardinal Beast Xuanwu', 'erde', 'ddg_manifest .4 .8; heavy_impact .5 .6 @200; elem_water .4 .7', landung({ t0: 200, stark: 3 }), kulisse({ art: 'schild', r: 'moos', q: 32 }), krone({ ab: 180, hoch: 24, r: 'tief' }), kreis({ n: 6, zeichen: 'rune3', r: 'wald' }));
+  K('Cardinal Beast Baihu', 'frost', 'ddg_manifest .4 1; slash .5 .8 @180; elem_wind .4 .8', kulisse({ art: 'maul', r: 'frost', q: 27 }), hieb({ n: 5, w: 0.9, r: 'weiss', ab: 180, takt: 45 }), wirbel({ m: 2, r: 'stahl', dick: 2, hoch: 50 }), kreis({ n: 8, zeichen: 'pfote', r: 'eis' }));
+  K('Cardinal Beast Qinglong', 'technik', 'ddg_manifest .4 1.1; elem_lightning .5 .9; elem_lightning .4 1.2 @320; weather_rain .2 1', blitz({ n: 6, takt: 80 }), blitz({ n: 2, takt: 260, ab: 180, r: 'gold' }), wirbel({ m: 1, dick: 5, lang: 3, um: 1.6, hoch: 64, r: 'frost' }), sink({ spr: 'wolke', r: 'frost', n: 7 }), niederschlag({ r: 'wasser', n: 30 }), kreis({ n: 8 }));
+  K('Cardinal Beast Xuanwu', 'wasser', 'ddg_manifest .4 .8; elem_water .4 .7; elem_wind .35 .6 @120; elem_water .25 1.3 @700', pfuetze({ d: 1800, r: 'tief' }), nebelbank({ r: 'frost' }), morgana({ kul: 'pagode', r: 'meer', rb: 'frost', q: 15 }), steig({ spr: 'tropfen', r: 'wasser', n: 7, ab: 300 }));
   K('Cardinal Beast Zhuque', 'glut', 'ddg_manifest .4 1.2; phoenix_cry .4 1.1; elem_fire .5 1', kulisse({ art: 'fluegel', r: 'orange', q: 34 }), flammen({ n: 18, hoch: 20, r: 'feuer' }), sink({ spr: 'feder', r: 'feuer', n: 18 }), kreis({ n: 5, zeichen: 'flamme', r: 'feuer' }));
 
   // ══ Chaorcs ══
@@ -531,14 +532,13 @@
   K('Boulder in a Bottle', 'stein', 'heavy_impact .5 .8 @190; pull_shatter .3 1.2 @190', huelle({ art: 'fels', r: 'stein', platzt: 420 }), landung({ t0: 190, stark: 3, r: 'stein' }), wurf({ spr: 'splitter', r: 'eis', n: 12, ab: 190 }));
   K('Potion', 'lila', 'elem_water .4 1.3; pull_reveal .3 1.2', wurf({ spr: 'trank', bunt: true, n: 7 }), pfuetze({ r: 'lila' }), krone({ hoch: 14, r: 'lila' }), steig({ spr: ['blase', 'blaseg'], r: 'rosa', n: 12 }));
 
-  const DAUER = 1420, FELD = { links: 78, rechts: 78, oben: 128, unten: 44 };
   const LAEUFT = new Map();   // Zone → Zeitpunkt: dieselbe Beschwörung kann zweimal gemeldet werden (Aufdecken + Betreten)
   /** Spielt die Szene der Creature `name` in ihrer Zone; `true` = läuft (oder lief gerade eben schon an). */
   root.ppFx142Auftritt = function (o) {
     try {
       const e = o && o.zoneEl && (KREATUR[o.auftritt] || KREATUR[o.name]); if (!e) return false;
       const jetzt = performance.now(), vor = LAEUFT.get(o.zoneEl); if (vor && vor[0] === o.name && jetzt - vor[1] < 700) return true;
-      const s = root.ppFilmBuehne(o.zoneEl, DAUER, FELD); if (!s) return false;
+      const s = root.ppFilmBuehne(o.zoneEl, e.dauer, FELD); if (!s) return false;
       const P = L.platz(s, o.zoneEl, o.name); L.spiele(s, P, e.r, e.m); for (const [ab, n, v, q] of e.ton) s.ton(ab, n, v, q);
       LAEUFT.set(o.zoneEl, [o.name, jetzt]); return s.los();
     } catch (err) { return false; }
