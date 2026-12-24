@@ -18,11 +18,10 @@
 //     button is always live (0 cards → just discards
 //     the Artifact). Same pattern Beer uses for
 //     "any number of targets, including 0".
-//   • `manualGoldCost: true` + no explicit
-//     `maxTotal` → server's auto-cap at
-//     `floor(gold / cost)` enforces affordability
+//   • `manualGoldCost: true`; `maxTotal` (affordable
+//     count) comes from `engine.mengenKosten`,
 //     without the script needing to track gold itself.
-//   • `dynamicCostPerTarget: cost` so the Confirm
+//   • `engine.mengenKosten` (price per card, discount once on the total) so the Confirm
 //     button shows the running total.
 //   • Selected cards toggle on re-click (standard
 //     `togglePotionTarget` flow); selected slots
@@ -98,15 +97,16 @@ module.exports = {
     return out;
   },
 
-  targetingConfig(_gs, _pi, cost) {
+  targetingConfig(_gs, pi, cost, engine, handIdx) {
+    const kosten = engine ? engine.mengenKosten(pi, CARD_NAME, handIdx) : { dynamicCostPerTarget: cost || 4 };   // Rabatte einmal auf die Summe
     return {
-      description: `Give any number of different-named cards from your hand to your opponent. ${cost || 4} Gold per card.`,
+      description: `Give any number of different-named cards from your hand to your opponent. ${kosten.dynamicCostPerTarget} Gold per card${kosten.dynamicCostRabatt ? ` (−${kosten.dynamicCostRabatt} in total)` : ''}.`,
       confirmLabel: '🎁 Give!',
       confirmClass: 'btn-info',
       cancellable: true,
       alwaysConfirmable: true,           // 0 selected is legal — Beer-style
-      dynamicCostPerTarget: cost || 4,   // Confirm button shows running total
-      maxPerType: { hand: 99 },          // affordability cap auto-applied via manualGoldCost
+      ...kosten,                         // Confirm button shows running total; maxTotal = affordability cap
+      maxPerType: { hand: 99 },
     };
   },
 
@@ -125,8 +125,7 @@ module.exports = {
     const LeitplankeKristalle = require('./_leitplanke-kristalle');
     if (!Leitplanken.aktive(engine, pi).some(lp => lp.name === LeitplankeKristalle.name)) return undefined;
     const ziele = (payload.validTargets || []).filter(t => t && t.type === 'hand' && t.owner === pi);
-    const preis = Math.max(1, payload.config?.dynamicCostPerTarget || 4);
-    const budget = Math.floor((engine.gs.players[pi]?.gold || 0) / preis);
+    const budget = payload.config?.maxTotal ?? Math.floor((engine.gs.players[pi]?.gold || 0) / Math.max(1, payload.config?.dynamicCostPerTarget || 4));
     const gew = LeitplankeKristalle.waehleGeschenke(engine, pi, ziele.map(t => ({ schluessel: t.id, name: t.cardName })), { min: 0, max: budget });
     return gew.filter(w => w.wert >= LeitplankeKristalle.TOTE_STUFE).map(w => w.schluessel);
   },
@@ -148,11 +147,6 @@ module.exports = {
       return;
     }
 
-    // Preis je Karte wie im Zielwaehler angezeigt: Rusting Crystal,
-    // Rabatte & Co. stecken in `artifactPlayCost` (A08-02).
-    const baseCost = engine.artifactPlayCost(
-      pi, CARD_NAME, require('./_hand-resolve').getResolvingHandIndex(ps),
-    ).cost;
     const targets = selectedIds.map(id => (validTargets || []).find(t => t.id === id))
       .filter(t => t && t.type === 'hand' && t.owner === pi);
     if (targets.length === 0) {
@@ -160,7 +154,8 @@ module.exports = {
       return;
     }
 
-    const totalCost = baseCost * targets.length;
+    // Preis wie im Zielwaehler angezeigt: Rabatte einmal auf die Summe.
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, targets.length, require('./_hand-resolve').getResolvingHandIndex(ps));
     // Bezahlbarkeit inkl. Kreditrahmen (16.8.): ohne den blockiert
     // diese Zeile genau die Zahlung, die der Ziel-Waehler oben
     // bereits erlaubt hat — Als Book-of-Doom-Report.

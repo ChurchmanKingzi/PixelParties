@@ -71,7 +71,7 @@ function zielKonfig(engine, pi, script, name, o = {}) {
     return config;
   }
   if (script.manualGoldCost && !config.maxTotal) config.maxTotal = 99;
-  if (config.dynamicCostPerTarget != null) config.dynamicCostPerTarget = 0;
+  if (config.dynamicCostPerTarget != null) { config.dynamicCostPerTarget = 0; config.dynamicCostRabatt = 0; config.maxTotal = 99; }
   return config;
 }
 

@@ -40,7 +40,7 @@ function kandidaten(engine, pi) {
       if (zonenFuer(engine, pi, name, source).length > 0) out.push({ name, source });
     }
   };
-  sammle(ps.hand || [], 'hand');
+  sammle((ps.hand || []).filter(n => !engine.handEinsatzGesperrt(pi, n)), 'hand');
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter der Stab-Sperre und Knight of Kings [B] bleibt nur die Hand.
   if (!ablageAusgangGesperrt(engine, pi)) sammle(ps.discardPile || [], 'discard');
   return out;

@@ -106,7 +106,7 @@ function _getSummonableHandIndices(engine, pi) {
 
 function _findFreeOwnSupportSlots(engine, pi, cardName) {
   const ps = engine.gs.players[pi];
-  if (!ps) return [];
+  if (!ps || engine.handEinsatzGesperrt(pi, cardName)) return [];   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
   // Kontrolle statt Seite (Styx 28.9.): alle Helden, die `pi` kontrolliert
   // (auch uebernommene der Gegenspalte); `owner` = physische Seite.
   // Nur Zonen tauglicher Beschwoerer fuer GENAU diese Karte (A06-25).

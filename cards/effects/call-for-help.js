@@ -81,7 +81,7 @@ module.exports = {
       };
       const cards = [];
       const handIdxVon = new Map();   // Name → Handindex der (ersten) wählbaren Kopie: gleichnamige Kopien können verschiedene aktuelle Stufen haben
-      (ps.hand || []).forEach((n, i) => { if (!cards.some(c => c.name === n && c.source === 'hand') && eligible(n, 'hand', i)) { cards.push({ name: n, source: 'hand' }); handIdxVon.set(n, i); } });
+      (ps.hand || []).forEach((n, i) => { if (engine.handEinsatzGesperrt(pi, n)) return; if (!cards.some(c => c.name === n && c.source === 'hand') && eligible(n, 'hand', i)) { cards.push({ name: n, source: 'hand' }); handIdxVon.set(n, i); } });
       for (const n of (ps.mainDeck || [])) if (eligible(n, 'deck') && !cards.some(c => c.name === n && c.source === 'deck')) cards.push({ name: n, source: 'deck' });
       if (cards.length === 0) { engine.log('call_for_help_none', { player: ps.username }); return; }
       cards.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));

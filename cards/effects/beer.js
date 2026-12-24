@@ -61,14 +61,14 @@ module.exports = {
     return [...heroes, ...creatures];
   },
 
-  targetingConfig: (gs, pi, cost) => ({
+  targetingConfig: (gs, pi, cost, engine, handIdx) => ({
     description: 'Select targets to cleanse.',
     confirmLabel: '🍺 Drink!',
     confirmClass: 'btn-success',
     cancellable: true,
     alwaysConfirmable: true,
     greenSelect: true,
-    dynamicCostPerTarget: cost,
+    ...(engine ? engine.mengenKosten(pi, CARD_NAME, handIdx) : { dynamicCostPerTarget: cost }),
     exclusiveTypes: false,
     maxPerType: { hero: 99, equip: 99 },
   }),
@@ -83,12 +83,8 @@ module.exports = {
   resolve: async (engine, pi, selectedIds, validTargets) => {
     if (!selectedIds || selectedIds.length === 0) return; // 0 targets — nothing happens
 
-    // Preis je Ziel wie im Zielwaehler angezeigt: Rusting Crystal, Rabatte
-    // & Co. stecken in `artifactPlayCost` (A08-26).
-    const baseCost = engine.artifactPlayCost(
-      pi, CARD_NAME, require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi]),
-    ).cost;
-    const totalCost = baseCost * selectedIds.length;
+    // Preis wie im Zielwaehler angezeigt: Grundpreis je Ziel (Rusting Crystal), Rabatte einmal auf die Summe.
+    const totalCost = engine.stufenArtefaktPreis(pi, CARD_NAME, selectedIds.length, require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi]));
     const ps = engine.gs.players[pi];
 
     // Check gold

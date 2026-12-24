@@ -214,7 +214,8 @@ module.exports = {
     }, 0);
     // "You can only control 1 ..." (Phoenix, Familiar): die Beschwoerung wuerde
     // verweigert - den Zusatz nicht anbieten, sonst Abwurfkosten fuer nichts (A04-cute-10).
-    if ((spendable < 1 && !engine.discardCostWaived(pi)) || hostSlots.length === 0 || engine.nurEinerSchonKontrolliert(pi, chosenName)) {
+    if ((spendable < 1 && !engine.discardCostWaived(pi)) || hostSlots.length === 0 || engine.nurEinerSchonKontrolliert(pi, chosenName)
+        || engine.handEinsatzGesperrt(pi, chosenName)) {   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
       engine.sync();
       return true;
     }

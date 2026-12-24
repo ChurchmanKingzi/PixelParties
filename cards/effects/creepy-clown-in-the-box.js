@@ -80,6 +80,7 @@ function kandidaten(engine, pi, stufe, ausser = null) {
   const db = engine._getCardDB();
   const out = [];
   (ps.hand || []).forEach((name, i) => {
+    if (engine.handEinsatzGesperrt(pi, name)) return;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     const cd = db[name];
     if (!cd || cd.cardType !== 'Creature') return;                    // eine Artifact Creature ist in der Hand ein Artifact
     if (ausser && ausser.has(name)) return;

@@ -136,6 +136,7 @@ module.exports = {
       for (let i = 0; i < (ps.hand || []).length; i++) {
         const cardName = ps.hand[i];
         if (seen.has(cardName)) continue;
+        if (engine.handEinsatzGesperrt(pi, cardName)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
         const cd = cardDB[cardName];
         if (!cd || !hasCardType(cd, 'Spell')) continue;
         // „a level 1 or lower Destruction Spell": der Text schränkt den Untertyp nicht ein — Normal, Attachment, Area (Rioting Village, Doom Clock); Reactions/Surprises haben ihr eigenes Fenster.

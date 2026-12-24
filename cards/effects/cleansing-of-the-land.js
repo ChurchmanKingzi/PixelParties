@@ -176,7 +176,7 @@ module.exports = {
       // ② „If one of your Heroes can use that Area, you MAY immediately
       // use it."
       const cd = db[name];
-      if (!einsetzbar(engine, pi, cd)) {
+      if (!einsetzbar(engine, pi, cd) || engine.handEinsatzGesperrt(pi, name)) {   // auch die Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
         engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: false });
         engine.sync();
         return;

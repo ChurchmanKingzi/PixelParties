@@ -69,7 +69,8 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
 /** „This Artifact's Cost becomes half the equipped Artifact's Cost": an diesem Helden (Idej Swords kosten am passenden Lord 0). Rusting Crystal verdoppelt diesen Preis von Cool Repair. */
 function _halberPreis(engine, pi, cd, seite, heroIdx) {
   const halb = Math.ceil(preisAmTraeger(engine, pi, cd, cd.cost || 0, seite, heroIdx) / 2);
-  return require('./_crystals-shared').applyRustingCrystalCostMultiplier(engine.gs, pi, 'Cool Repair', halb, engine);
+  const preis = require('./_crystals-shared').applyRustingCrystalCostMultiplier(engine.gs, pi, 'Cool Repair', halb, engine);
+  return Math.max(0, preis - engine.artefaktRabatt(pi, 'Cool Repair', require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi])));   // Play Money, Shu'Chaku …
 }
 
 /**

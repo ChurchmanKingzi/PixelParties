@@ -144,7 +144,7 @@ module.exports = {
       let hasMatch = false;
       for (const cn of (ps.hand || [])) {
         const cd = cardDB[cn];
-        if (!cd || cd.cardType !== 'Spell') continue;
+        if (!cd || cd.cardType !== 'Spell' || engine.isHandPlayLocked(pi, cn)) continue;
         if (cd.spellSchool1 !== otherSchool && cd.spellSchool2 !== otherSchool) continue;
         if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, lvlOpts)) continue;
         hasMatch = true; break;

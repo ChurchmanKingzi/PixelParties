@@ -167,6 +167,7 @@ function kandidaten(engine, pi, seite, heroIdx, maxExklusiv) {
   const gesehenHand = new Set();
   (ps.hand || []).forEach((name, handIdx) => {
     if (gesehenHand.has(name)) return;
+    if (engine.handEinsatzGesperrt(pi, name)) return;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     const cd = db[name];
     if (!cd || !hasCardType(cd, 'Creature')) return;
     const lv = Number(engine.effectiveCardLevel(cd, pi, { handIdx }));

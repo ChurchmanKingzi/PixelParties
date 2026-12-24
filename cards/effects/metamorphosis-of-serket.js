@@ -72,7 +72,7 @@ function insassenVon(engine, pi, heroIdx) {
  */
 function imOpferZustand(engine, gs, pi, heroIdx, fn) {
   const ps = gs.players[pi];
-  const gottOk = ((ps.hand || []).includes(GOTT) || (ps.mainDeck || []).includes(GOTT)) ? gottMoeglich(engine, gs, pi, heroIdx) : false;   // vor dem Tausch: seine Tribute sind die Creatures des Anwenders
+  const gottOk = ((ps.hand || []).includes(GOTT) && !engine.handEinsatzGesperrt(pi, GOTT) || (ps.mainDeck || []).includes(GOTT)) ? gottMoeglich(engine, gs, pi, heroIdx) : false;   // vor dem Tausch: seine Tribute sind die Creatures des Anwenders
   const meine = insassenVon(engine, pi, heroIdx);
   const ids = new Set(meine.map(c => c.id));
   const altInst = engine.cardInstances, altZonen = ps.supportZones[heroIdx], altIds = engine._opferInZahlungIds;
@@ -133,7 +133,7 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       out.push({ name, source });
     }
   };
-  pruefe(ps.hand || [], 'hand');
+  pruefe((ps.hand || []).filter(n => !engine.handEinsatzGesperrt(pi, n)), 'hand');
   if (!(opts.erste && out.length) && !engine._isSearchBlocked(pi, { source: CARD_NAME }, 'deck') && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) pruefe(ps.mainDeck || [], 'deck');
   return out.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));
 }

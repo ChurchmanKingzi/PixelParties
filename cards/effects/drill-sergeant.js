@@ -60,6 +60,7 @@ function eligibleHandCards(engine, pi) {
   for (let i = 0; i < hand.length; i++) {
     const name = hand[i];
     const vorrat = i >= handLaenge;
+    if (engine.handEinsatzGesperrt(pi, name)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     const cd = db[name];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (typeof cd.level !== 'number' || engine.effectiveCardLevel(cd, pi, vorrat ? {} : { handIdx: i }) > MAX_LEVEL) continue;   // N3-15: Handstufe nach Senkung — stufe-ok: Kreatur (isSummonablePileCreature davor), Stufe läuft über effectiveCardLevel
