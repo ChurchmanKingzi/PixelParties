@@ -120,7 +120,7 @@ module.exports = {
     if (isBurnTick(source)) return false;
     const seiten = engine.effektiveSeiten(inst);
     const ownerIdx = seiten.owner;
-    const host = engine.gs.players[inst.controller ?? inst.owner]?.heroes?.[inst.heroIdx];
+    const host = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
     if (!host?.name || host.hp <= 0) return false;
     if (ziel?.kind === 'hero') {
       const hero = ziel.hero || engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];

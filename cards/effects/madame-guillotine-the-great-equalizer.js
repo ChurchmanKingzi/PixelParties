@@ -77,7 +77,8 @@ async function fallbeil(ctx, anlass) {
   if (gs._blessingSchild?.[opp]) return;       // Blessing of the Sun hat diese Karte schon für die Abilities des Gegners negiert: keine wirkungslose Folgefrage
   // v1375: Abilities eines temporaer gesteuerten Helden sind unberuehrbar
   // (Love-Shot-Errata) — sie stehen gar nicht erst zur Wahl.
-  const ziele = engine.getAbilityTargets(opp).filter(t =>
+  // „attached to any Hero they CONTROL": Spalten aller Heroes, die der Gegner führt — auch mein ihm überlassener, nicht aber seiner, den ich übernommen habe.
+  const ziele = engine.getControlledAbilityTargets(opp).filter(t =>
     !(t.zoneKind === 'ability' || t.type === 'ability')
     || !engine.istTemporaerGesteuert(gs.players[t.owner]?.heroes?.[t.heroIdx]));
   if (ziele.length === 0) return;                 // Leerlauf: kein Auftritt

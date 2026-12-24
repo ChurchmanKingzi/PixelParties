@@ -142,6 +142,7 @@ function gewaehren(ctx) {
   const typeId = typAnmelden(engine, pi, ctx.cardHeroIdx);
   engine.expireAdditionalActionType?.(inst, typeId);
   engine.grantAdditionalAction(inst, typeId);
+  inst.counters._marianneZug = engine.gs.turn;
 }
 
 module.exports = {
@@ -236,6 +237,11 @@ module.exports = {
   hooks: {
     onTurnStart: (ctx) => {
       if (!ctx.isMyTurn) return;
+      gewaehren(ctx);
+    },
+    // Mitten im Zug übernommen (Golden Apple, Charme …): die Erlaubnis geht an den neuen Kontrolleur, höchstens einmal je Zug.
+    onTakeControl: (ctx) => {
+      if (!ctx.targetHero || ctx.targetHero !== marianneVon(ctx) || ctx.card.counters?._marianneZug === ctx._engine.gs.turn) return;
       gewaehren(ctx);
     },
     onGameStart: (ctx) => {

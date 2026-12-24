@@ -103,6 +103,12 @@ module.exports = {
       refreshGrant(ctx);
     },
 
+    // Träger mitten im Zug übernommen (Golden Apple, Charme …): der neue Kontrolleur hat seine erste Attack noch.
+    onTakeControl: (ctx) => {
+      if (!ctx.isMyTurn || !ctx.targetHero || ctx.targetHero !== ctx.attachedHero || schonAngegriffen(ctx)) return;
+      refreshGrant(ctx);
+    },
+
     // Griff der Träger auf einem anderen Weg an, verfällt die ungenutzte Zusatz-Attack (sonst zeigt der Client sie weiter an).
     onAnyActionResolved: (ctx) => { if (schonAngegriffen(ctx)) ctx.expireAdditionalAction(); },
 

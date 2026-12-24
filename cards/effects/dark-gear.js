@@ -29,43 +29,9 @@
 
 const { hasNumericCreatureLevel } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
+// „Place it into a free Support Zone of any Hero you control": Zonen nach Kontrolle, samt Gigantisaur-, Mehrzonen- und Alice-Regel
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');
 
-
-/**
- * Get all free support zones for a player. Dark Gear places a stolen
- * Creature into any free Support Zone on the controller's side — the
- * destination Hero isn't relevant to the effect, so a column with no
- * Hero (or a dead Hero) still exposes its empty slots as legal
- * destinations. Matches the engine-wide "Creatures are independent
- * of their Hero" rule.
- */
-function getFreeZones(gs, playerIdx, uebernahmeInst = null, engine = null) {
-  const ps = gs.players[playerIdx];
-  const zones = [];
-  const eng = engine || gs._engineRef;
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    // W16d (A07-31): „A Hero can only have 1 Gigantisaur" - Helden, die schon einen tragen, sind für einen Gigantisaurier kein Ziel.
-    if (uebernahmeInst && eng && eng.uebernahmeUnzulaessig(uebernahmeInst, playerIdx, playerIdx, hi) === 'gigantisaur_per_hero') continue;
-    // Mehrzonen-Kreatur (Land Sharks, Turtle): nur Helden mit genug freien Zonen für ALLE ihre Zonen.
-    if (uebernahmeInst && eng && eng.mehrzonenPlatzFehlt(uebernahmeInst, playerIdx, playerIdx, hi)) continue;
-    const hero = ps.heroes[hi];
-    const heroLabel = hero?.name
-      ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
-      : `Column ${hi + 1}`;
-    for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
-      if (slot.length === 0) {
-        zones.push({ heroIdx: hi, slotIdx: si, label: `${heroLabel} — Slot ${si + 1}` });
-      }
-    }
-  }
-  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit Alice-Teilung des Spielers
-  // zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" fuer die uebernommene Kreatur — geteilte zuerst.
-  if (uebernahmeInst && eng) {
-    return require('./_alice-shared').mitGeteilten(eng, playerIdx, uebernahmeInst.name, zones, { nachKontrolle: false, livingHeroesOnly: false, nurBasis: true });
-  }
-  return zones;
-}
 
 /**
  * Check if the player controls any creature originally owned by the opponent.
@@ -108,7 +74,7 @@ function getStealableCreatures(engine, playerIdx, handIdx) {
     // Als Ruling (Al 26.10., Dark Gear × Creepy Villager): „Control of this Creature cannot change" — ein Ziel, dessen Kontrolle feststeht, ist nicht waehlbar (statt Karte zu verbrauchen, ohne etwas zu uebernehmen).
     if (inst && engine.controlIsLocked(inst)) return false;
     if (inst && engine.uebernahmeUnzulaessig(inst, playerIdx) === 'only_control_1') return false;   // W16d (A07-31): „You can only control 1" (Brachion)
-    if (inst && engine.mehrzonenPlatzFehlt(inst, playerIdx)) return false;   // Mehrzonen-Kreatur (Land Sharks, Turtle): ohne Held mit genug freien Zonen nicht uebernehmbar — nicht waehlbar, kein Verbrauch
+    if (inst && uebernahmeZonen(engine, playerIdx, inst).length === 0) return false;   // kein Platz fuer DIESE Creature (Mehrzonen-Kreatur, zweiter Gigantisaur, alles voll): nicht waehlbar, kein Verbrauch
     // Read the EFFECTIVE card data — instances may carry a per-instance
     // override (Biomancy Token: a Potion repurposed as a Creature/Token
     // with `_cardDataOverride.level = 0/1/2` based on its Biomancy
@@ -165,19 +131,11 @@ module.exports = {
         }
         if (hasOppCreatures) break;
       }
-      if (!hasOppCreatures) return false;
-      if (getFreeZones(gs, pi).length === 0) return false;
-      return true;
+      return hasOppCreatures;
     }
     // Full check with engine
     if (hasOpponentCreatures(eng, pi)) return false;
-    const targets = getStealableCreatures(eng, pi);
-    if (targets.length === 0) return false;
-    if (getFreeZones(gs, pi).length === 0) {
-      // W63a: keine freie Zone — mit Alice-Teilung reicht die Zone einer GLEICHNAMIGEN Creature fuer ein Ziel
-      if (!targets.some(t => getFreeZones(gs, pi, t.cardInstance, eng).length > 0)) return false;
-    }
-    return true;
+    return getStealableCreatures(eng, pi).length > 0;   // nur Ziele, die auch einen Platz haben
   },
 
   getValidTargets(gs, pi, engine, handIdx) {
@@ -243,8 +201,8 @@ module.exports = {
       return true;
     }
 
-    // Prompt for a free support zone on the player's side
-    const freeZones = getFreeZones(gs, pi, target.cardInstance, engine);
+    // Prompt for a free support zone of a Hero the player controls
+    const freeZones = uebernahmeZonen(engine, pi, target.cardInstance);
     if (freeZones.length === 0) {
       engine.log('dark_gear_fizzle', { player: ps.username, reason: 'no_free_zones' });
       return { aborted: true };
@@ -261,7 +219,7 @@ module.exports = {
         description: `Choose a Support Zone to place ${target.cardName} into.`,
         cancellable: false,
       });
-      chosenZone = (picked && freeZones.find(z => z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx)) || freeZones[0];
+      chosenZone = gewaehlteZone(freeZones, picked, pi) || freeZones[0];
     }
 
     // ── Pay gold ──
@@ -286,13 +244,12 @@ module.exports = {
     const destSi = chosenZone.slotIdx;
 
     // Transfer creature to player's control (handles zone move, animation, hooks, guardian sync)
-    const transferResult = await engine.actionTransferCreature(inst, pi, destHi, destSi,
-      { sourceName: 'Dark Gear', sourceOwner: pi });
+    const transferResult = await uebernahmeAblegen(engine, pi, inst, chosenZone, { sourceName: 'Dark Gear', sourceOwner: pi });
     if (!transferResult.success) return true;   // Kosten sind bezahlt — Karte ist verbraucht
 
     // ── Animation phase 2: Gear spin CCW on destination ──
     engine._broadcastEvent('play_zone_animation', {
-      type: 'dark_gear_spin_ccw', owner: pi,
+      type: 'dark_gear_spin_ccw', owner: chosenZone.owner,
       heroIdx: destHi, zoneSlot: destSi,
     });
     await engine._delay(1500);
@@ -310,7 +267,7 @@ module.exports = {
       creature: target.cardName,
       cost: totalCost,
       fromHero: oppPs.heroes[target.heroIdx]?.name,
-      toHero: ps.heroes[destHi]?.name,
+      toHero: gs.players[chosenZone.owner].heroes[destHi]?.name,
     });
 
     engine.sync();

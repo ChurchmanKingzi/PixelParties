@@ -39,7 +39,7 @@ const MAX_CREATURE_LEVEL = 3;
 
 /** Fragt X ab und legt es auf der Instanz ab. */
 async function frageX(engine, inst, festesX = null) {
-  const pi = inst.controller ?? inst.owner;
+  const pi = engine.effektiveSeiten(inst).controller;   // wer sie anlegt: an einem übernommenen Hero dessen Kontrolleur, nicht die Brettseite
   // ★ v1263 (Als Vorgabe 21.9.): wird die Karte durch einen EFFEKT
   // angelegt (Bill, Treasure Hunter's Backpack — Placement/Verschiebung
   // statt Ausspielen), gibt es keine Wahl: X = 1, also Kosten 10.
@@ -62,7 +62,7 @@ async function frageX(engine, inst, festesX = null) {
 
   engine.log('summoning_instructions_x', {
     player: engine.gs.players[pi]?.username,
-    hero: engine.gs.players[pi]?.heroes?.[inst.heroIdx]?.name,
+    hero: engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx]?.name,
     x,
   });
   engine.sync();

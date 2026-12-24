@@ -86,6 +86,8 @@ function gewaehre(ctx) {
   if (!inst || inst.zone !== 'support' || inst.faceDown) return;
   if (engine.gs.activePlayer !== ctx.cardOwner) return;
   registerType(engine);
+  inst.counters = inst.counters || {};
+  inst.counters._kroneZug = engine.gs.turn;
   ctx.grantAdditionalAction(ADDITIONAL_TYPE);
 }
 
@@ -120,6 +122,11 @@ module.exports = {
     },
     onTurnStart: (ctx) => {
       if (!ctx.isMyTurn) return;
+      gewaehre(ctx);
+    },
+    // Träger mitten im Zug übernommen (Golden Apple, Charme …): der neue Kontrolleur bekommt die Ladung, höchstens einmal je Zug.
+    onTakeControl: (ctx) => {
+      if (!ctx.targetHero || ctx.targetHero !== ctx.attachedHero || ctx.card.counters?._kroneZug === ctx._engine.gs.turn) return;
       gewaehre(ctx);
     },
     onCardLeaveZone: (ctx) => {
