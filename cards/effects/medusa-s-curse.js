@@ -138,6 +138,7 @@ module.exports = {
       // W71b (Al, 25.10.2026): das Schutzfenster der Kreaturen (Cool Rescuer Monia & Co.) öffnet VORAB für alle Kreaturen — sonst wäre Monias Held schon betäubt, bevor die erste Kreatur dran ist.
       await engine.kreaturenVorab(creatureTargets, 'status', { name: "Medusa's Curse", owner: pi }, { sourceOwner: pi, statusName: 'stunned' });
 
+      await engine.mitHeldenschutzVorab(async () => {   // alle zugleich: Johanna schützt ihre Mitstreiter auch dann, wenn sie selbst zuerst betäubt wird
       for (const ht of heroTargets) {
         await engine.addHeroStatus(ht.owner, ht.heroIdx, 'stunned', {
           appliedBy: pi,
@@ -147,6 +148,7 @@ module.exports = {
         // Parallel damage-block buff (damageMultiplier: 0 comes from BUFF_EFFECTS).
         // ★ W15a: ein per Reaktion (Barrier of Faith) geschützter Held ist von ALLEN Wirkungen der Karte ausgenommen — auch vom Schadensschutz-Buff.
         if (engine.hasEffectImmunity(ht.owner, ht.heroIdx, ctx.card)) continue;
+        if (!ht.hero.statuses?.stunned) continue;   // „Damage targets Stunned by this effect would take becomes 0": nur die Betäubten
         if (engine.ersterZugGeschuetzt(oppIdx, pi)) continue;   // Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — die Betaeubung verpufft, also gibt es auch den Schadensschutz-Buff nicht
         await engine.actionAddBuff(ht.hero, ht.owner, ht.heroIdx, 'medusa_petrified', {
           sourceOwner: pi,   // v1067: Quelle ist Pflicht (siehe _affected-shared)
@@ -154,6 +156,7 @@ module.exports = {
           expiresForPlayer,
         });
       }
+      });
 
       for (const inst of creatureTargets) {
         // Re-gate at apply time: cardinal-immune / shielded creatures

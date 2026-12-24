@@ -297,6 +297,8 @@ module.exports = {
       if (weg) engine._untrackCard(weg.id);
 
       heldenSperreSetzen(gs, 'crestina-negate', pi);
+      // Ausgelöste Negation: der Gegner darf antworten (Unguarded Gate); die gelöschte Karte und das Einmal-Limit bleiben bezahlt.
+      if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.cardHeroIdx, { quelle: ctx.source, negiert: 'schaden' })) return;
       ctx.cancelled = true;
       engine._broadcastEvent('play_zone_animation', {
         type: 'guardian_shield', owner: pi, heroIdx: (ps.heroes || []).indexOf(ziel),

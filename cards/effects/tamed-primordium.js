@@ -124,7 +124,7 @@ module.exports = {
         summoned++;
         await engine.runHooks('onAnyActionResolved', {
           actionType: 'creature', playerIdx: pi, cardName: res.cardName, playedCardName: res.cardName, heroIdx: zone.heroIdx,
-          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
+          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true, _imEffekt: true,
         });
       }
       engine.log('tamed_primordium', { player: ps.username, summoned });

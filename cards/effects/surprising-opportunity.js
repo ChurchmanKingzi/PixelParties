@@ -69,8 +69,10 @@ function waehlbar(engine, pi, inst) {
 /** Alle wählbaren Karten in den Support Zones des fallenden Helden, in Zonenreihenfolge. */
 function kandidaten(engine, pi, info) {
   const seite = info.heroOwner, hi = info.heroIdx;
+  // Boris: Karten, die ursprünglich dem Boris-Spieler gehören, kommen nicht auf die Hand des Gegners — nicht wählbar.
+  const boris = engine.borisHidesOpponentSide(pi);
   return engine.cardInstances
-    .filter(c => c.zone === 'support' && c.heroIdx === hi && engine.physicalSide(c) === seite && waehlbar(engine, pi, c))
+    .filter(c => !(boris && engine.kartenBesitzerVon(c) !== pi) && c.zone === 'support' && c.heroIdx === hi && engine.physicalSide(c) === seite && waehlbar(engine, pi, c))
     .sort((a, b) => (a.zoneSlot ?? 0) - (b.zoneSlot ?? 0));
 }
 

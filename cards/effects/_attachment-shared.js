@@ -245,6 +245,21 @@ async function _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts = {}) {
   return host;
 }
 
+/**
+ * Wirte, deren Hero `pi` mit dieser Karte nicht WÄHLEN darf (Stealth, Dive Down, Perfect Disguise, Invisibility …) → Set `seite-heroIdx`. Gilt auch für seine freien Zonen, den Drop-Hinweis und
+ * die Automatik, die den Ziel-Prompt umgehen.
+ */
+function gesperrteWirte(engine, pi, hosts, cardName, casterHeroIdx = -1) {
+  if (!engine?.gesperrteHeldenZiele || !cardName) return new Set();
+  const ziele = [];
+  for (const h of hosts) {
+    const id = `hero-${h.side}-${h.heroIdx}`;
+    if (!ziele.some(z => z.id === id)) ziele.push({ id, type: 'hero', owner: h.side, heroIdx: h.heroIdx, cardName: engine.gs.players[h.side]?.heroes?.[h.heroIdx]?.name });
+  }
+  const g = engine.gesperrteHeldenZiele(pi, ziele, { srcData: engine._getCardDB()[cardName] || null, cardName, chooserHeroIdx: casterHeroIdx });
+  return new Set(ziele.filter(z => g.has(z.id)).map(z => `${z.owner}-${z.heroIdx}`));
+}
+
 async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   const engine = ctx._engine;
   const gs = engine.gs;
@@ -259,7 +274,9 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   //     Zusatz-Aktion").
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Wirt eines Anhaengsels ist ein gewaehltes Ziel — ein geblendeter Wirker darf nur Helden waehlen, die sein Kontrolleur
   // kontrolliert. Hier (vor Drop-Hinweis, Caster-Standard und Automatik, die den Picker umgehen) ausgegraut; der Picker markiert dasselbe noch einmal.
+  const unwaehlbar = gesperrteWirte(engine, pi, alle, CARD_NAME, ctx.cardHeroIdx);
   const gedimmt = (h) => !!opts.heroDim?.(gs.players[h.side]?.heroes?.[h.heroIdx], h.heroIdx, h.side, engine)
+    || unwaehlbar.has(`${h.side}-${h.heroIdx}`)
     || !!engine.blindWirtGesperrt?.(ctx.card, h.side, h.heroIdx);
   const hosts = alle.filter(h => !gedimmt(h));
   if (hosts.length === 0) { gs._spellCancelled = true; return null; }

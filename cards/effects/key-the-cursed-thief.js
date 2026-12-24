@@ -96,7 +96,7 @@ module.exports = {
   async heroReactionResolve(engine, pi, chain, myIndex, heroIdx) {
     const ziel = zielArtefakt(chain, pi);
     if (!ziel) return;
-    engine.negateChainLink(chain, ziel.index, { negationStyle: 'thief', stealToHandOf: pi });
+    await engine.negiereUndNimm(chain, ziel.index, pi, { negationStyle: 'thief', source: 'Key, the Cursed Thief' });
     engine.log('key_thief_steal', {
       player: engine.gs.players[pi]?.username, hero: heroIdx,
       artifact: ziel.link.cardName, from: engine.gs.players[ziel.link.owner]?.username,

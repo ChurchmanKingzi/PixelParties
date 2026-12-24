@@ -87,7 +87,7 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'reverse_trap_ton', owner: h.seite, heroIdx: h.idx, zoneSlot: -1, duration: ANIM_MS });
     }
     await engine._delay(FALL_MS);
-    engine.negateChainLink(chain, myIndex - 1, { stealToHandOf: pi, stufeNull: true });
+    await engine.negiereUndNimm(chain, myIndex - 1, pi, { stufeNull: true, source: CARD_NAME });
     engine.log('reverse_trap', { player: engine.gs.players[pi]?.username, negated: ziel.cardName, owner: ziel.owner, via: 'chain' });
     engine.sync();
     await engine._delay(Math.max(0, ANIM_MS - FALL_MS - 500));

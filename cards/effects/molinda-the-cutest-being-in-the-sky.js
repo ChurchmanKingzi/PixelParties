@@ -105,7 +105,7 @@ module.exports = {
 
     let ok = false;
     if (target.type === 'hero') {
-      ok = engine.actionStealHero(pi, target.owner, target.heroIdx, { sourceName: CARD_NAME });
+      ok = await engine.actionStealHeroGefragt(pi, target.owner, target.heroIdx, { sourceName: CARD_NAME });
     } else if (target.cardInstance) {
       ok = await engine.actionStealCreatureGefragt(pi, target.cardInstance, { sourceName: CARD_NAME });   // W71b: mit Schutzfenster ('control')
     }

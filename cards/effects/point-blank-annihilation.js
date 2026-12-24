@@ -105,16 +105,19 @@ module.exports = {
 
     let besiegt = 0;
     engine.beginDestroyScope(opfer.length, opfer);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
+    const quelle = { name: CARD_NAME, owner: targetOwner, heroIdx: targetHeroIdx, ...(heroOwner !== targetOwner ? { heroOwner } : {}) };   // W20c: Brettseite des Nutzers
     try {
+      await engine.mitSchutzVorab(opfer, quelle, async () => {   // Queen of Kings [B], Board of Kings: alle zugleich — es gilt der Schutz vor dem Schlag
       for (const inst of opfer) {
         if (inst.zone !== 'support') continue;                      // zwischenzeitlich weg
         await engine.actionDestroyCard(
-          { name: CARD_NAME, owner: targetOwner, heroIdx: targetHeroIdx, ...(heroOwner !== targetOwner ? { heroOwner } : {}) },   // W20c: Brettseite des Nutzers
+          quelle,
           inst,
           { sourceOwner: targetOwner, sourceName: CARD_NAME },
         );
         if (inst.zone !== 'support') besiegt++;                     // Schutzeffekte koennen eine Kreatur stehen lassen
       }
+      });
     } finally { engine.endDestroyScope(); }
     engine.log('point_blank_annihilation', {
       player: ps?.username, hero: target.name, defeated: besiegt, of: opfer.length,

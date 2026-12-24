@@ -927,7 +927,7 @@ function attachTrainingRecorder(engine, { pinnedIdx, pinnedName, opponentName, f
         }
       } else if (hookName === 'onSurpriseActivated') {
         // Face-down Surprises flipping face-up.
-        if (!engine._inMctsSim && (hookCtx.surpriseController ?? hookCtx.surpriseOwner) === pinnedIdx) {   // 29.9.
+        if (!engine._inMctsSim && !hookCtx.alsKettenglied && (hookCtx.surpriseController ?? hookCtx.surpriseOwner) === pinnedIdx) {   // Kettenglied: zählt schon über `reaction_activated`   // 29.9.
           recordPlay(hookCtx.surpriseCardName);
         }
       } else if (hookName === 'onHeroKO') {

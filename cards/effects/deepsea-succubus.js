@@ -82,7 +82,7 @@ module.exports = {
       if (!target) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (target.type === 'hero') {
-        const ok = engine.actionStealHero(pi, target.owner, target.heroIdx, { sourceName: CARD_NAME });
+        const ok = await engine.actionStealHeroGefragt(pi, target.owner, target.heroIdx, { sourceName: CARD_NAME });
         if (ok) {
           // Al, QA-Welle 1 Nr. 18: Succubus schützt vor Schaden/Besiegen (Text), NICHT vor negativen Status
           // (der `charmed`-Status trug bisher die Status-Immunität von Charme Lv3 mit) — Marke `nurSchadenSchutz`.

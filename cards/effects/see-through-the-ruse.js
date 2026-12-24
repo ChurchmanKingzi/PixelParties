@@ -50,12 +50,12 @@ module.exports = {
   isReaction: true,
   reactsToSurpriseActivation: true,
   spellVisual: { impact: { type: 'deepsea_idol_negate' }, impactMs: 260 },   // wird die Karte selbst negiert
-  /** Nur auf die AKTIVIERUNG einer GEGNERISCHEN Surprise (erstes Glied der Kette). */
+  /** Nur auf die AKTIVIERUNG einer GEGNERISCHEN Surprise (erstes Glied der Kette oder eine als Reaktion aktivierte: Lunar Eclipse, Assault for Teocuilatl, Reverse Trap). */
   reactionCondition(gs, pi, engine, chainCtx) {
     const chain = chainCtx?.chain;
     if (!chain || chain.length < 1) return false;
     const letzter = chain[chain.length - 1];
-    return !!letzter && letzter.isSurpriseActivation === true && letzter.isInitialCard === true && letzter.owner !== pi;
+    return !!letzter && !letzter.negated && letzter.isSurpriseActivation === true && letzter.owner !== pi;
   },
   /** Auflösung (von oben nach unten): die Surprise-Aktivierung unter uns negieren. */
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {

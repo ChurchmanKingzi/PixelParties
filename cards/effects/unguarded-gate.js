@@ -42,7 +42,7 @@ module.exports = {
     if (!letzte || letzte.negated || letzte.owner === pi) return false;           // nur der Gegner negiert „deine" Sachen
     if (!istNegationsEffekt(letzte.cardName) || !wuerdeGeradeNegieren(engine, letzte, chain[chain.length - 2])) return false;
     // Eine gerade beschworene Kreatur (Spearman, Winged Skeleton …) negiert mit ihrer Beschwörung nichts — nur Reaktions-/Surprise-/Ausloese-Glieder.
-    if (letzte.cardType === 'Creature' && letzte.isInitialCard && !letzte._zentral) return false;
+    if (letzte.cardType === 'Creature' && letzte.isInitialCard && !letzte._zentral && !letzte.negiertGerade) return false;
     if (letzte.negiertArt ? letzte.negiertArt === 'schaden' : negiertSchaden(letzte.cardName)) return true;                              // „any damage one or more targets would take"
     // Sonst muss es EINE EIGENE Karte/ein eigener Effekt sein, den sie negieren würde.
     const darunter = chain.length >= 2 ? chain[chain.length - 2] : null;

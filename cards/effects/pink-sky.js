@@ -119,7 +119,10 @@ module.exports = {
 
     let getroffen = 0;
     let verschont = 0;
-    for (const inst of alleKreaturen(engine)) {
+    const alle = alleKreaturen(engine);
+    await engine.mitSchutzVorab(alle, CARD_NAME, async () => {   // Queen of Kings [B], Board of Kings: alle zugleich — es gilt der Schutz vor dem Schlag
+    for (const inst of alle) {
+      if (inst.zone !== 'support') continue;
       if (isCuteCreatureInst(engine, inst)) {
         verschont++;
         // Die verschonten Kreaturen bekommen ein eigenes kleines Bild —
@@ -143,6 +146,7 @@ module.exports = {
       });
       getroffen++;
     }
+    });
 
     engine.log('pink_sky', {
       player: ps.username, negated: getroffen, spared: verschont,

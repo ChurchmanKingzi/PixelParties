@@ -81,6 +81,8 @@ module.exports = {
 
       // Die Karte kann während der Animation das Brett verlassen haben (Reaktion): dann gibt es nichts mehr festzuhalten.
       if (ctx.card.zone !== 'support') return;
+      // Resistance, Effekt-Immunität (Barrier of Faith, Castling), Jump in the River …: die Sperre prallt ab.
+      if (await engine.heroNonDamageEffectBlocked(ziel.owner, ziel.heroIdx, 'atk_lock', { sourceOwner: pi, source: ctx.card })) { engine.sync(); return; }
       const neu = engine.atkSperreAnlegen(hero, ziel.owner, ziel.heroIdx, ctx.card.id);
       ctx.card.counters = ctx.card.counters || {};
       ctx.card.counters.doomedHero = { owner: ziel.owner, heroIdx: ziel.heroIdx, name: hero.name };

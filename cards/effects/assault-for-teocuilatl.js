@@ -161,8 +161,9 @@ async function entscheideUndFuehreAus(engine, pi, gegner, ziel, creatureName) {
     // Die Krieger laufen zur Hand und warten dort; jede abgeworfene Karte tragen sie (je drei) zum Ablagestapel (`flightStyle: 'assault'`).
     engine._broadcastEvent('play_assault_swarm', { phase: 'hand', handOwner: gegner });
     await engine._delay(HAND_MS);
+    // Ambush the Scout: das Fenster öffnet, sobald der Gegner „Discard 2 cards" gewählt hat (wie Spike Trap) — mitten in der Kette, darum `verschachtelt`.
     const abgeworfen = await engine.actionPromptForceDiscard(gegner, DISCARD_COUNT, {
-      title: CARD_NAME, source: CARD_NAME, sourceOwner: pi, flightStyle: 'assault',
+      title: CARD_NAME, source: CARD_NAME, sourceOwner: pi, flightStyle: 'assault', verschachtelt: true,
       description: `Discard ${DISCARD_COUNT} cards, or ${creatureName} is defeated.`,
     });
     const n = Array.isArray(abgeworfen) ? abgeworfen.length : 0;

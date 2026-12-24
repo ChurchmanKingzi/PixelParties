@@ -12241,6 +12241,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     releaseHopt();
     room.engine.clearEffectAnnounce();
   }
+  room.engine._aktionsAufloesungEnde();   // Schutzfenster gelten nur für diese Aktivierung
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -13365,6 +13366,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
       try { await room.engine.refundHeroActionCost(heroOwner, heroIdx); } catch {}
     }
   }
+  room.engine._aktionsAufloesungEnde();   // Schutzfenster gelten nur für diese Aktivierung
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -13691,6 +13693,7 @@ async function doActivateAreaEffect(room, pi, { areaOwner, areaName }) {
     console.error('[doActivateAreaEffect]', err.message);
     return false;
   }
+  room.engine._aktionsAufloesungEnde();   // Schutzfenster gelten nur für diese Aktivierung
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -13734,6 +13737,7 @@ async function doActivatePermanent(room, pi, { permId, ownerIdx }) {
     delete gs._pendingCardReveal;   // abgebrochen / Fehler: nichts nachliefern (bei Erfolg schon gefeuert)
     delete gs._pendingPlayLog;
   }
+  room.engine._aktionsAufloesungEnde();   // Schutzfenster gelten nur für diese Aktivierung
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -13784,6 +13788,7 @@ async function doActivateDiscardEffect(room, pi, { instId }) {
   } finally {
     delete gs._pendingCardReveal; delete gs._pendingPlayLog;   // abgebrochen/Fehler: nichts nachliefern (bei Erfolg schon gefeuert)
   }
+  room.engine._aktionsAufloesungEnde();   // Schutzfenster gelten nur für diese Aktivierung
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -13999,6 +14004,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     releaseHopt();
     room.engine.clearEffectAnnounce();
   }
+  room.engine._aktionsAufloesungEnde();   // Schutzfenster gelten nur für diese Aktivierung
   for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   return true;
 }
@@ -18623,6 +18629,7 @@ io.on('connection', (socket) => {
       room.engine._trackTerrorResolvedEffect(pi, cardName);
       try {
         await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, _neu, seite);
+        room.engine._aktionsAufloesungEnde();
         await room.engine._flushSurpriseDrawChecks();
         if (_neu && !room.engine._summonFensterOffen(_neu)) await room.engine._checkSurpriseOnSummon(pi, _neu);
       } catch (err) {
@@ -18686,6 +18693,7 @@ io.on('connection', (socket) => {
         // (SC) blieb stehen. Vor dem Zieh-Surprise-Flush, wie in
         // `doPlayCreature` (Aktions-Hook zuerst).
         await room.engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, inst, seite);
+        room.engine._aktionsAufloesungEnde();
         await room.engine._flushSurpriseDrawChecks();
         // Check summon triggers
         if (!room.engine._summonFensterOffen(inst)) await room.engine._checkSurpriseOnSummon(pi, inst);
