@@ -31,12 +31,14 @@ test('Monia: Frage zuerst, dann Geschoss und Dash gleichzeitig, sie ist vor dem 
   await t.e.spielZauberBilder('Icebolt', { owner: 1, heroIdx: 0, targets: [kreaturZiel(t.inst)] });
   assert.equal(t.stelle('play_projectile_animation'), -1, 'das Geschoss wartet auf die Antwort');
   await schaden(t);
-  const dash = t.erste('play_schutz_dash'), bolzen = t.erste('play_projectile_animation'), eis = t.erste('play_zone_animation'), ende = t.erste('play_schutz_dash_ende');
+  const fertig = Date.now(); await new Promise(r => setTimeout(r, 700));
+  const prall = t.erste('play_schild_treffer'), dash = t.erste('play_schutz_dash'), bolzen = t.erste('play_projectile_animation'), eis = t.erste('play_zone_animation'), ende = t.erste('play_schutz_dash_ende');
   assert.ok(dash && bolzen && eis && ende);
   assert.ok(t.stelle('frage') < t.stelle('play_projectile_animation'));
   assert.ok(Math.abs(bolzen[2] - dash[2]) < 120, `gleichzeitig (${dash[2]}/${bolzen[2]})`);
   assert.ok(eis[2] - dash[2] >= dash[1].flug - 40, 'angekommen, bevor es einschlägt');
-  assert.ok(ende[2] - eis[2] >= 700, 'der Rest der Animation läuft aus');
+  assert.ok(prall && Math.abs(prall[2] - eis[2]) < 60 && prall[2] - dash[2] >= dash[1].flug, 'der Einschlag prallt an der fertigen Blase ab');
+  assert.ok(ende[2] - prall[2] >= 400, 'der Rest der Animation läuft aus'); assert.ok(fertig > 0);
   assert.deepEqual(dash[1].ziele, [{ owner: 0, heroIdx: 2, zoneSlot: 1 }]);
   assert.ok(ende[1].rueck > dash[1].flug, 'zurück geht es langsamer');
   assert.equal(t.gs.players[0].supportZones[2][1].length, 1, 'die Creature ist sicher');
@@ -148,4 +150,29 @@ test('Kettenblitz: jedes Glied hat sein eigenes Bild, Monia rettet je Treffer', 
   await kettenblitz(t.e, { quelle: Q, ziele: t.insts.map(z), schaden: [100, 80], typ: 'destruction_spell' });
   assert.equal(t.alle('play_schutz_dash').length, 2, 'zu jeder Creature'); assert.equal(t.alle('frage').filter(i => t.gesendet[i][1].type === 'optionPicker').length, 1);
   assert.deepEqual(t.insts.map(i => t.gs.players[0].supportZones[i.heroIdx][i.zoneSlot].length), [1, 1]);
+});
+
+test('Jede Bildform (to, tgt, target, owner …) wartet auf Monia und schlägt erst in ihre Blase ein', async () => {
+  const ziel = { owner: 0, heroIdx: 2, zoneSlot: 1 };
+  const daten = { platz: { ...ziel }, to: { to: ziel }, target: { target: ziel }, tgt: { tgt: { kind: 'creature', ...ziel } }, tgtFlach: { tgtOwner: 0, tgtHeroIdx: 2, tgtZoneSlot: 1 }, flach: { targetOwner: 0, targetHeroIdx: 2, targetZoneSlot: 1 }, liste: { targets: [ziel] } };
+  await Promise.all(Object.entries(regie.FORM).map(async ([event, form]) => {
+    const t = neu();
+    t.e._broadcastEvent(event, daten[form]);
+    await t.e._delay(400);
+    assert.equal(t.stelle(event), -1, `${event} wartet`);
+    await schaden(t);
+    const dash = t.erste('play_schutz_dash'), bild = t.erste(event), prall = t.erste('play_schild_treffer');
+    assert.ok(dash && bild && prall, event);
+    assert.ok(t.stelle('frage') < t.stelle(event) && prall[2] - dash[2] >= dash[1].flug, event);
+    assert.equal(t.gs.players[0].supportZones[2][1].length, 1, event);
+  }));
+});
+
+test('Attack mit Pfeilen: die beim Pfeilschild liegenden Bilder schlagen in Monias Blase ein statt nach der Attack ins Leere', async () => {
+  const t = neu();
+  t.e._pfeilSchild = { puffer: [], aktiv: true, davor: null };
+  t.e._broadcastEvent('play_ram_animation', { sourceOwner: 1, sourceHeroIdx: 0, targetOwner: 0, targetHeroIdx: 2, targetZoneSlot: 1 });
+  assert.equal(t.stelle('play_ram_animation'), -1);
+  await schaden(t);
+  assert.ok(t.stelle('play_schutz_dash') < t.stelle('play_ram_animation') && t.stelle('play_ram_animation') < t.stelle('play_schild_treffer'));
 });

@@ -51022,6 +51022,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       for (const [z] of paare) onRamAnimation({ sourceOwner: d.sourceOwner, sourceHeroIdx: d.sourceHeroIdx, targetOwner: z.owner, targetHeroIdx: z.heroIdx, targetZoneSlot: z.zoneSlot >= 0 ? z.zoneSlot : undefined, cardName: d.cardName, duration: 1200, trailType: 'fire_stars', durch: false });
     };
     const onSchutzDashVor = (d) => { if (window.ppFx140Vor) window.ppFx140Vor(document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.sourceOwner, myIdx)}"][data-hero-idx="${d.sourceHeroIdx}"]`)); };
+    const onSchildTreffer = (d) => { if (window.ppFx140Prall) window.ppFx140Prall(d); };
     const onSchutzDashEnde = (d) => { if (window.ppFx140Ende) window.ppFx140Ende(d); };
     const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, halt, sourceDeck, sourcePile, eigenerTon, stufe }) => {
       // `eigenerTon` (Loot the Princess): der Dash-Ton läuft ohne Sammelkategorie 'effect' (ein Ton kurz davor — Angriffsansage, Kartenspiel — verschluckte ihn sonst); der Schnitt-Klang danach bleibt dazu hörbar.
@@ -51151,7 +51152,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     socket.on('play_ram_animation', onRamAnimation);
     socket.on('play_schutz_dash', onSchutzDash); socket.on('play_schutz_dash_vor', onSchutzDashVor);
-    socket.on('play_schutz_dash_ende', onSchutzDashEnde);
+    socket.on('play_schutz_dash_ende', onSchutzDashEnde); socket.on('play_schild_treffer', onSchildTreffer);
     // Der Held wirkt (Spell/Attack aus der Hand, Fähigkeit): Hüpfer + Silhouetten-Flackern (app-fx-68). Nur Optik; der Server sendet es beim Commit der Karte.
     const onHeroCast = ({ owner, heroIdx, art }) => {
       try {
@@ -56764,7 +56765,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('surprise_reset', onSurpriseReset);
       socket.off('play_ram_animation', onRamAnimation);
       socket.off('play_schutz_dash', onSchutzDash); socket.off('play_schutz_dash_vor', onSchutzDashVor);
-      socket.off('play_schutz_dash_ende', onSchutzDashEnde);
+      socket.off('play_schutz_dash_ende', onSchutzDashEnde); socket.off('play_schild_treffer', onSchildTreffer);
       socket.off('hero_cast', onHeroCast);
       socket.off('play_hero_clash', onHeroClash);
       socket.off('play_tharxian_charge', onTharxianCharge);
