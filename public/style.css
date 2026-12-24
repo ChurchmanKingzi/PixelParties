@@ -3579,8 +3579,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   position: absolute;
   transform-origin: 50% 100%;
   transform: rotateX(calc(-1 * var(--sprite-kipp, 0deg))) scaleY(var(--sprite-streck, 1));
-  /* harter 1-px-Pixelschatten löst die Figur von der Kulisse */
-  filter: drop-shadow(0 calc(1px * var(--board-scale)) 0 #08060c);
   transition: opacity .4s ease;
   animation: heroIdleKlipp .5667s linear backwards;
 }
@@ -3588,17 +3586,13 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
    Steherkante, ringsum großzügig offen. `backwards`: danach gilt wieder der normale Stil ohne Beschnitt. `steps(1, end)` = ein gehaltenes Bild,
    also schon konform (der Laufzeit-Backer lässt es aus). */
 @keyframes heroIdleKlipp {
-  from { clip-path: inset(-400px -400px 0 -400px); animation-timing-function: steps(1, end); }
-  to   { clip-path: inset(-400px -400px 0 -400px); }
-}
-/* W86u1: der Schlagschatten liegt auf GANZEN Pixeln (die Brettskala ist gebrochen; ein Versatz von 0,68 px malt die Schattenkante weich) */
-@supports (width: round(up, 1.5px, 1px)) {
-  .hero-idle-steher { filter: drop-shadow(0 round(up, calc(1px * var(--board-scale)), 1px) 0 #08060c); }
+  from { clip-path: inset(-400px -400px var(--pp-klipp-unten, 0px) -400px); animation-timing-function: steps(1, end); }
+  to   { clip-path: inset(-400px -400px var(--pp-klipp-unten, 0px) -400px); }
 }
 /* Creature-Figuren ohne den 1-px-Schlagschatten (14.11., Leerlaufmessung): der `filter` kostet je Figur eine eigene Effekt-Ebene, die bei jedem Sprite-Bild neu
    zusammengesetzt wird — gemessen der einzige spürbare Posten einer Figur (16 Figuren, 4 s Leerlauf: PrePaint 48 → 31 ms, Paint 35 → 26 ms, Aufgaben gesamt −15 %).
    Die Helden behalten ihn. */
-.hero-idle-kreatur .hero-idle-steher { filter: none; }
+.hero-idle-kreatur .hero-idle-holo { filter: none; }
 .hero-idle-canvas {
   position: absolute;
   left: 0; top: 0;
@@ -3618,6 +3612,12 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   position: absolute;
   inset: 0;
   transform-origin: 50% 100%;
+  /* harter 1-px-Pixelschatten löst die Figur von der Kulisse (hier statt am Steher: der gerasterte Bodenschatten soll ihn nicht bekommen) */
+  filter: drop-shadow(0 calc(1px * var(--board-scale)) 0 #08060c);
+}
+/* W86u1: der Schlagschatten liegt auf GANZEN Pixeln (die Brettskala ist gebrochen; ein Versatz von 0,68 px malt die Schattenkante weich) */
+@supports (width: round(up, 1.5px, 1px)) {
+  .hero-idle-holo { filter: drop-shadow(0 round(up, calc(1px * var(--board-scale)), 1px) 0 #08060c); }
 }
 .hero-idle-weg .hero-idle-holo { animation: heroHoloRueckzug .32s ease-in forwards; }
 .hero-idle-zurueck .hero-idle-holo { animation: heroHoloAuftauchen .36s ease-out both; }
@@ -3806,14 +3806,14 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 /* Unsichtbare Helden: halbtransparent wie ihre Karte */
 .hero-idle-unsichtbar .hero-idle-steher { opacity: .4; }   /* der Schatten liegt im Steher und blendet mit */
 /* (`heroIdleAuftritt` / `heroIdleSchatten`: kein CSS mehr, der Auftritt von Figur und Bodenschatten läuft als Skript, `ppHeldAuftritt` in app-fx-46.jsx) */
-/* Pixel-Bodenschatten unter den Füßen.
+/* Pixel-Bodenschatten unter den Füßen: kleine Leinwand im Sprite-Raster, gemalt von app-figur-schatten.jsx (Lage je Figur aus data/figur-schatten.json).
    ★ 11.10. (Als Befund, siehe `.hero-idle-steher`): liegt jetzt IM Steher, hinter der Figur (Lage `left`/`top` inline, `HeroIdleSprite`).
    Vorher lag er flach in der Brettebene — dort durchschnitt ihn die aufrecht stehende Figur an der Standlinie, und alles, was
    darunter hing, wurde als dunkler Strich über die ganze Schattenbreite überdeckt (bei Andras quer durch beide Flammen). */
 .hero-idle-schatten {
   position: absolute;
-  height: calc(3px * var(--board-scale));
-  background: radial-gradient(ellipse at center, #08060c 0 70%, transparent 71%);   /* W86u1: deckend (Pixelart, kein Alpha-Schleier) */
+  display: block;
+  image-rendering: pixelated;
   transition: opacity .3s ease;
 }
 .hero-idle-platz.hero-idle-weg .hero-idle-schatten { opacity: 0; }
@@ -25268,11 +25268,8 @@ body.summon-pick .board-zone.board-zone-ability:not(.zone-drag-valid):not(.board
 /* Helden-Sprite ausgegraut, wenn seine Heldenzone ausgegraut ist (Als Vorgabe 2.10.). Filter nur auf Steher/Schatten/Effekte,
    nicht auf Ebene und Platz (sie muessen das 3D behalten). */
 .hero-idle-platz.hero-idle-abgeblendet .hero-idle-steher {
-  filter: grayscale(.85) brightness(.5) drop-shadow(0 calc(1px * var(--board-scale)) 0 #08060c);
+  filter: grayscale(.85) brightness(.5);
   opacity: .55;
-}
-@supports (width: round(up, 1.5px, 1px)) {
-  .hero-idle-platz.hero-idle-abgeblendet .hero-idle-steher { filter: grayscale(.85) brightness(.5) drop-shadow(0 round(up, calc(1px * var(--board-scale)), 1px) 0 #08060c); }
 }
 .hero-idle-platz.hero-idle-abgeblendet .hero-idle-fx { opacity: .4; }   /* der Schatten liegt im Steher und blendet mit */
 

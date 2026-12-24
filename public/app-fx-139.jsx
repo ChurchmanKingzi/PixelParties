@@ -8,6 +8,7 @@
 //  `ppFx139Vogel(haltung, richtung, g, art)`         der Phönix als fertiges Bildchen (auch für das Film-Werkzeug): Haltung auf | mitte | ab | stoss, Richtung 0–31 (0 = nach oben), g = Zellen je Urbild-Pixel, art '' | 'geist' (Nachbild im Schachbrett).
 //  `ppFx139Puppenlaser({ quelleEl, zielEl, helferEls })`  Ereignis `play_puppet_laser` { from, to, helfer }: jede zählende Creature schickt Alice ihre Kraft am Faden, die fließt in die mittlere Puppe ihrer Figur,
 //                                                    deren Augen glühen auf und schießen zwei dünne Strahlen. Einschlag nach LASER_MS (ab LADEN_MS laufen die Strahlen).
+//  `ppFx139Eisblitz({ quelleEl, zielEl, dur })`      `play_projectile_animation` mit `projectileClass: 'projectile-ice-bolt'` (Icebolt): ein gezackter Blitz aus Eis, vorn spitz, schießt in `dur` ms ins Ziel.
 //  `ppFx139Pfeil({ zoneEl })`                        Zonen-Animation `arrow_rain`: alle Ziele desselben Schlags (Ereignisse im selben Augenblick) teilen sich EINEN dichten Pfeilregen; der Schaden fällt nach PFEIL_MS.
 //  Jede Funktion meldet `false`, wenn sie nicht laufen kann (Animationen aus, Retro, reduzierte Bewegung, Zone fehlt); dann spielt app-board die bisherigen Bilder zum selben Zeitpunkt.
 //  Die Wartezeiten stehen auch in den Kartenskripten (victory-phoenix-cannon, alice-the-puppeteer-girl, rain-of-arrows); `test/film-animationen.test.js` vergleicht sie.
@@ -72,6 +73,27 @@
     });
     s.ton(0, 'phoenix_cry', 0.75, 1); s.ton(0, 'elem_fire', 0.6, 1.2); s.ton(0, 'elem_wind', 0.5, 1.3); s.ton(LOOP - 40, 'elem_fire', 0.5, 1.5); s.ton(LOOP - 40, 'orbital_laser', 0.3, 1.5);
     s.ton(F - 10, 'explosion_big', 0.95, 1); s.ton(F - 10, 'heavy_impact', 0.7, 0.8); s.ton(F + 60, 'burn', 0.5, 0.9); s.ruck(F, 560, 7);
+    return s.los();
+  });
+
+  // ── Icebolt: ein Blitz aus Eis ──
+  root.ppFx139Eisblitz = sicher((o) => {
+    if (!o.quelleEl || !o.zielEl) return false;
+    const DUR = o.dur || 300, s = root.ppFilmBuehne(o.zielEl, DUR + 700); if (!s) return false;
+    const a = s.ort(o.quelleEl), b = s.ort(o.zielEl), k = s.k, L = Math.max(26, 52 * k), y0 = a.mitte, y1 = b.mitte, w = Math.atan2(y1 - y0, b.x - a.x), ca = Math.cos(w), sa = Math.sin(w), R = Math.ceil(L) + 4;
+    // u = Abstand von der Spitze: der Leib wird nach hinten breiter, läuft am Ende aus und ist überall gezackt (zwei Bilder im Wechsel, damit er zuckt)
+    const zack = (u, n) => { const q = u / (8 * k) + n * 0.5, f = q - Math.floor(q); return ((Math.floor(q) & 1 ? 1 - f : f) - 0.5) * Math.min(7 * k, u * 0.22); }, dick = (u) => (u < L * 0.62 ? 0.4 + u * 0.125 : (0.4 + L * 0.0775) * (1 - (u - L * 0.62) / (L * 0.38)));
+    s.fx(DUR, (c, p, t) => {
+      const e = p * 0.75 + p * p * 0.25, X = lerp(a.x, b.x, e), Y = lerp(y0, y1, e), n = Math.floor(t / 45) & 1, weg = Math.min(L, Math.hypot(X - a.x, Y - y0) + 6 * k);
+      for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++) {
+        const u = -(x * ca + y * sa); if (u < 0 || u > weg) continue;
+        const d = Math.abs(y * ca - x * sa - zack(u, n)), h = dick(u); if (d > h + 1.1) continue;
+        c.fillStyle = d > h ? WASSER[4] : d > h * 0.62 ? WASSER[2] : d > h * 0.3 ? WASSER[1] : WASSER[0]; c.fillRect(Math.round(X) + x, Math.round(Y) + y, 1, 1);
+      }
+      for (let i = 0; i < 5; i++) { const u = rr(5, L), v = rr(-5, 5) * k; s.teil({ x: X - ca * u - sa * v, y: Y - sa * u + ca * v, vx: (-ca * rr(10, 60) + rr(-18, 18)) * k, vy: (-sa * rr(10, 60) + rr(-20, 14)) * k, g: 60, dr: 1.6, ramp: WASSER, L: rr(160, 380), s: ri(1, 2) }); }
+    }, { z: 12 });
+    s.stern(a.x, y0, { r: 22, ramp: WASSER, d: 110 }); s.stern(b.x, y1, { r: 34, ramp: WASSER, d: 150, ab: DUR }); s.burst(b.x, y1, { n: 34, ramp: WASSER, v: [50, 210], s: [1, 3], ab: DUR });
+    s.ton(0, 'projectile', 0.6, 1.5); s.ton(0, 'elem_ice', 0.4, 1.5); s.ruck(DUR, 180, 3);   // den Einschlag selbst vertont die Eishülle (`ice_encase`)
     return s.los();
   });
 

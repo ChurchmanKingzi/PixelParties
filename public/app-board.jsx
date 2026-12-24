@@ -3323,6 +3323,9 @@ const HeroIdleAnims = (() => {
           // Geometrie aus dem ORIGINAL, damit `alphaScale` nichts verschiebt
           const kern = kernRahmen(meta, img);
           const e = { meta, img: istKreatur ? ausduennen(meta, img) : halbtransparenzSkalieren(meta, img), kern };
+          // Bodenschatten (Server: data/figur-schatten.json); ohne Vermessung ein schmaler unter der Mitte (gleiche Standlinie/Mitte wie `HeroIdleSprite`)
+          const z = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+          e.schatten = meta.schatten || (window.ppFigurSchatten ? window.ppFigurSchatten.rueckfall(z(meta.anchorX) ?? z(meta.faceX) ?? z(kern.kopfX) ?? (kern.x0 + kern.x1) / 2, z(meta.footY) ?? kern.y1, kern.x1 - kern.x0) : null);
           fertig.set(key, e); res(e);
         };
         img.onerror = () => { fertig.set(key, null); res(null); };
@@ -3705,6 +3708,8 @@ const HeroIdleAnims = (() => {
     },
     // Creature-Figuren: Liste, Schlüssel für `hole`/`schonDa`, „steht eine Figur bereit?" und der Clone-Sonderfall (`kopiert`: Figur des Heroes der Spalte)
     ladeKreaturListe, kreaturKey: kKey, kreaturenVorladen, kreaturMass,
+    /** Ruhefigur einer Creature in Hero-Pixeln { b, h } oder null (Liste noch nicht geladen, kein Sheet) — für Effekte, die sich nach der Figur richten, bevor sie steht (app-fx-141). */
+    kreaturGroesse: (name) => { const m = kListe && kListe[slug(name)]; if (!m || !(m.frameWidth > 0)) return null; const x = kreaturMeta(m), k = m.kern; return { b: (k ? k.w : m.frameWidth - (m.padLeft || 0) - (m.padRight || 0)) * x.boardScale * 1.13, h: (k ? k.h : m.frameHeight - (m.padTop || 0) - (m.padBottom || 0)) * x.boardScale * 1.13 }; },
     kreaturVorladeStand: () => { let n = 0, da = 0; if (kListe) for (const k in kListe) if (kListe[k].sheetUrl) { n++; if (fertig.get('c:' + k)) da++; } return { n, da }; },
     hatKreaturAnimation: (name) => {
       const k = slug(name);
@@ -4344,6 +4349,8 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   const ankerRef = useRef(null);
   const platzRef = useRef(null);
   const canvasRef = useRef(null);
+  const schattenRef = useRef(null);
+  const bodenSchatten = eintrag && window.ppFigurSchatten ? eintrag.schatten : null;   // app-figur-schatten.jsx (Lage in Frame-Pixeln, `HeroIdleAnims`)
   // Jack: steigt die Durchsicht (Nebel `jack_fog`), geht die Deckkraft in ~1,4 s gleichmäßig von der alten auf die neue Stufe (100 → … → 75 / 50 %); Absinken der Durchsicht und erster Aufbau springen direkt.
   const jackZiel = durchscheinen === 2 ? 50 : durchscheinen === 1 ? 75 : 100;
   const jackAkt = useRef(null);
@@ -4454,6 +4461,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
       }
       st.weissGemalt = weiss;
       platz._ppFrame = st.frame;
+      if (bodenSchatten && bodenSchatten.hub) window.ppFigurSchatten.male(schattenRef.current, bodenSchatten, window.ppFigurSchatten.stufe(bodenSchatten, st.frame));
       st.gemalt = st.frame;
       st.steinGemalt = st.stein;
       st.effekteGemalt = eff;
@@ -4611,6 +4619,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
       const faktor = bezug === cv ? 1 : cv.offsetWidth / steher.offsetWidth;
       const breite = bezug.getBoundingClientRect().width * faktor * (window.devicePixelRatio || 1);
       cv.style.imageRendering = breite >= fw * 0.98 ? 'pixelated' : 'auto';
+      if (schattenRef.current) schattenRef.current.style.imageRendering = cv.style.imageRendering;
     };
     sicher('Schärfe', pruefeSchaerfe);
     const scaleFertig = (e) => { if (e.target === platz && e.propertyName === 'scale') sicher('Schärfe', pruefeSchaerfe); };
@@ -4634,6 +4643,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   // Laufzeit-Backer je Figur abtasten musste. Vor dem ersten Zeichnen starten (Layout-Effekt), sonst stünde die Figur ein Bild lang fertig da.
   React.useLayoutEffect(() => {
     if (!eintrag || !ebene || !platzRef.current) return;
+    if (schattenRef.current && bodenSchatten) window.ppFigurSchatten.male(schattenRef.current, bodenSchatten);
     try { if (window.ppHeldAuftritt) window.ppHeldAuftritt(platzRef.current, ankerRef.current && ankerRef.current.parentElement); } catch {}
   }, [eintrag, ebene]);
 
@@ -4680,7 +4690,11 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   const fussY = zahl(meta.footY) ?? kern.y1;
   const unterkante = Math.max(fussY, kern.y1);
   const drehpunkt = `50% calc(${bs(fussY * s)})`;
+  // Bodenschatten (app-figur-schatten.jsx): eigene kleine Leinwand im Sprite-Raster, Lage in Frame-Pixeln; ragt er unter den Steher, reicht der Beschnitt
+  // des Auftritts (`heroIdleKlipp`) um dieses Stück weiter hinunter, sonst spränge seine untere Hälfte erst am Ende des Auftritts auf.
+  const schKasten = bodenSchatten ? window.ppFigurSchatten.kasten(bodenSchatten) : null;
   const steherStil = {
+    '--pp-klipp-unten': schKasten ? `calc(${bs(-Math.max(0, schKasten.y0 + schKasten.h - unterkante) * s)})` : undefined,
     width: `calc(${bs(fw * s)})`,
     height: `calc(${bs(unterkante * s)})`,
     left: `calc(50% - ${bs(mitteX * s)})`,
@@ -4706,12 +4720,11 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   // ohne Beschnitt — Schädel steigen über den Kopf, Blitze umkreisen ihn.
   const fxStil = { left: steherStil.left, top: steherStil.top, width: steherStil.width,
     height: steherStil.height, transformOrigin: drehpunkt };
-  // Bodenschatten: Lage im Steher (Spalte `mitteX` = Zonenmitte, Zeile `fussY` = Standlinie)
-  const schattenBreite = Math.max(8, cw * s * 0.8);
-  const schattenStil = {
-    width: `calc(${bs(schattenBreite)})`,
-    left: `calc(${bs(mitteX * s - schattenBreite / 2)})`,
-    top: `calc(${bs(fussY * s)} - 1.5px * var(--board-scale))`,
+  const schattenStil = schKasten && {
+    width: `calc(${bs(schKasten.w * s)})`,
+    height: `calc(${bs(schKasten.h * s)})`,
+    left: `calc(${bs(schKasten.x0 * s)})`,
+    top: `calc(${bs(schKasten.y0 * s)})`,
   };
   return (
     <>
@@ -4720,7 +4733,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
         <div ref={platzRef} data-held={cardName} data-kreatur={kreatur ? '1' : undefined}
           className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
           <div className="hero-idle-steher" style={steherStil}>
-            <div className="hero-idle-schatten" style={schattenStil} />
+            {schKasten && <canvas ref={schattenRef} width={schKasten.w} height={schKasten.h} className="hero-idle-schatten" style={schattenStil} />}
             <div className="hero-idle-holo" style={{ transformOrigin: drehpunkt }}>
               <canvas ref={canvasRef} width={fw} height={fh} className="hero-idle-canvas" style={canvasStil} />
               {statusIcons && (statusIcons.burn || statusIcons.poison || statusIcons.bleed) && (
@@ -8975,7 +8988,7 @@ function _ppZelleSig() {
 }
 /** Figur der Zone (falls vorhanden): { px, cv, platz, eintrag }. */
 function _ppZelleFigur(z) {
-  const platz = z && z._ppFigurPlatz, cv = platz && platz.querySelector && platz.querySelector('canvas');
+  const platz = z && z._ppFigurPlatz, cv = platz && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
   if (!cv || !(cv.width > 0)) return null;
   const r = cv.getBoundingClientRect();
   return r.width > 0 ? { px: r.width / cv.width, cv, platz, eintrag: platz._ppEintrag } : null;
@@ -40114,7 +40127,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!sel) continue;
       const name = String(wert).includes('|') ? String(wert).split('|').slice(1).join('|') : wert;
       const stil = window.zoneLandStyle?.(name) || {};
-      const einschlag = { selector: sel, key: schluessel, color: stil.color, variant: stil.variant };
+      const einschlag = { selector: sel, key: schluessel, name, color: stil.color, variant: stil.variant };
       // ★ Fähigkeits-Stufenaufstieg (app-fx-48.jsx, Trailer „Zug 1“): die Fähigkeitszone wächst von 1 auf 2 bzw. von 2 auf 3 Karten, oberste Karte gleich
       // geblieben → Einschlag, Kraftstrom zum Helden, Ringe um seine Füße, Lichtsäule, Stapelzahl. Läuft der Effekt, entfällt der Standard-Einschlag dieses Platzes.
       if (schluessel.charAt(0) === 'a' && window.ppFx48Stufe) {
@@ -46993,12 +47006,20 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setFightingAtkChanges(prev => [...prev, entry]);
       setTimeout(() => setFightingAtkChanges(prev => prev.filter(e => e.id !== entry.id)), 1800);
     };
-    const onSummon = ({ owner, heroIdx, zoneSlot, cardName, nurGlanz }) => {
+    // `ohneGlanz`: nur die Szene (die Karte hat ein eigenes Bild oder die Engine meldet den Auftritt nach) · `ohneSzene`/`nurGlanz`: nur der goldene Schein.
+    const onSummon = ({ owner, heroIdx, zoneSlot, cardName, auftritt, ohneGlanz, ohneSzene, nurGlanz }) => {
       if (!nurGlanz && window.ppSummonNachklang) window.ppSummonNachklang();   // `nurGlanz`: es landet nichts (Singing leuchtet die geliehene Creature nur an)
-      setSummonGlow({ owner, heroIdx, zoneSlot });
-      setTimeout(() => setSummonGlow(null), 1200);
-      // Slimes landen mit Lichtsäule und Schleimspritzer in ihrer Farbe (app-fx-138, aus dem Werbefilm)
-      if (window.ppFx138Auftritt && / Slime$/.test(cardName || '')) window.ppFx138Auftritt({ zoneEl: document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(owner, myIdx)}"][data-support-hero="${heroIdx}"][data-support-slot="${zoneSlot}"]`), name: cardName });
+      if (!ohneGlanz) { setSummonGlow({ owner, heroIdx, zoneSlot }); setTimeout(() => setSummonGlow(null), 1200); }
+      if (!cardName || ohneSzene || nurGlanz) return;
+      // Jede Creature hat ihre eigene Beschwörungsszene (app-fx-142; Slimes: app-fx-138). Fliegt die Karte noch (`_ppLandungUm`), beginnt sie mit der Landung.
+      const zone = () => document.querySelector(`[data-support-zone][data-support-owner="${ownerLbl(owner, myIdx)}"][data-support-hero="${heroIdx}"][data-support-slot="${zoneSlot}"]`);
+      const spiel = () => {
+        const zoneEl = zone(); if (!zoneEl) return;
+        if (window.ppFx138Auftritt && / Slime$/.test(cardName)) window.ppFx138Auftritt({ zoneEl, name: cardName });
+        else if (window.ppFx142Auftritt) window.ppFx142Auftritt({ zoneEl, name: cardName, auftritt });
+      };
+      const rest = (zone()?._ppLandungUm || 0) - performance.now();
+      if (rest > 30) setTimeout(spiel, rest); else spiel();
     };
     const onBurnTick = ({ heroes }) => {
       const keys = heroes.map(h => `${h.owner}-${h.heroIdx}`);
@@ -47672,6 +47693,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         // (Befund: Treasure Chest flog zum mittleren Helden).
       }
       if (!sourceEl || !destEl) return;
+      if (zoneType === 'support') destEl._ppLandungUm = performance.now() + 640;   // die Beschwörungsszene (onSummon) wartet auf die Landung
       // ★ v1257: Mobile-Kamera folgt dem Landeplatz (no-op am Desktop
       // und im eigenen Zug, siehe ppBattleCamFocus).
       if (window.ppBattleCamFocus) window.ppBattleCamFocus(destEl);
@@ -51184,7 +51206,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     const onProjectileAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, emoji, duration, trailClass, emojiStyle, projectileClass, projectileShape, noTrail, baseAngle, sfx, power, landMs }) => {
       // `sfx` (v613): optionaler Klang statt des Standard-`projectile`
       // (Javelin Throw: Wind). Nur Namen aus dem Katalog.
-      if (window.playSFX) window.playSFX(sfx || 'projectile', { category: 'effect' });
+      const eisblitz = projectileClass === 'projectile-ice-bolt' && !!window.ppFx139Eisblitz;   // Icebolt: eigene Leinwand mit eigenem Klang
+      if (window.playSFX && !eisblitz) window.playSFX(sfx || 'projectile', { category: 'effect' });
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
       const srcEl = (sourceZoneSlot != null && sourceZoneSlot >= 0)
@@ -51203,6 +51226,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         tgtEl = document.querySelector(`[data-hero-zone][data-hero-owner="${tgtLabel}"][data-hero-idx="${targetHeroIdx}"]`);
       }
       if (!srcEl || !tgtEl) return;
+      if (eisblitz) { if (window.ppFx139Eisblitz({ quelleEl: srcEl, zielEl: tgtEl, dur: landMs || duration })) return; if (window.playSFX) window.playSFX(sfx || 'projectile', { category: 'effect' }); }
       const sr = srcEl.getBoundingClientRect();
       const tr = tgtEl.getBoundingClientRect();
       const id = Date.now() + Math.random();

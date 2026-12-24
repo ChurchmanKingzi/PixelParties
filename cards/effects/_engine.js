@@ -3467,6 +3467,7 @@ class GameEngine {
   beuteSchweigt(inst) { this._beuteStumm = { id: inst.id }; }
 
   async runHooks(hookName, hookCtx = {}) {
+    if (hookName === 'onPlay' || hookName === 'onCardEnterZone') this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
     if (HAND_ZUGANGS_HOOKS.has(hookName) && hookCtx.effektNr === undefined) hookCtx.effektNr = this._effektStapel?.at(-1) ?? null;
     // Terror (Spielgestalter 22.12.2026): kommt eine Ability ins Spiel, während der Zugspieler die (neue, niedrigere) Schwelle schon erreicht hat, endet sein Zug sofort.
     if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'ability' && !this._inMctsSim && this.gs._terrorTracking) this._checkTerrorThreshold(this.gs.activePlayer);
@@ -38507,8 +38508,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('summon_effect', {
         owner: feld, heroIdx, zoneSlot: slotIdx, cardName,
       });
-    } else if (animType !== 'none') {
-      this._broadcastEvent('play_zone_animation', {
+    } else {
+      // Eigenes Bild der Karte (oder keins): die Szene der Creature gehört trotzdem dazu, nur der goldene Schein entfällt. `opts.auftritt: false`: die Karte zeigt die Ankunft vollständig selbst
+      // (Unholy Combination: der Geist hat sich schon in die Creature verwandelt) — dann keine Szene, auch nicht aus den Hooks.
+      const _bild = { owner: feld, heroIdx, zoneSlot: slotIdx, cardName, ohneGlanz: true };
+      if (opts.auftritt === false) this._auftrittStempeln(_bild); else this._broadcastEvent('summon_effect', _bild);
+      if (animType !== 'none') this._broadcastEvent('play_zone_animation', {
         type: animType, owner: feld, heroIdx, zoneSlot: slotIdx,
       });
     }
@@ -71706,9 +71711,38 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (r.konsum) buch.push({ vorab: false, name, pile: gefragtPile, owner: gefragtOwner, ist, t: Date.now() });
   }
 
+  /**
+   * BESCHWÖRUNGSSZENE (24.12.2026): der Client spielt zu jedem `summon_effect` die eigene Szene der Creature (public/app-fx-142.jsx). Je Beschwörung genau EINE: wer sie hier schon
+   * gezeigt hat, steht in `_auftritte` (Instanz → Zeit und Zug; nicht im Spielstand). Kommt derselbe Auftritt kurz danach noch einmal (Karte sendet selbst, Engine auch), trägt er
+   * `ohneSzene`. `nurGlanz: true` = der Schein ist keine Beschwörung (Singing).
+   */
+  _auftrittStempeln(data) {
+    if (!data || data.nurGlanz) return data;
+    const inst = this.cardInstances.find(i => i.zone === ZONES.SUPPORT && i.heroIdx === data.heroIdx && i.zoneSlot === data.zoneSlot
+      && (!data.cardName || i.name === data.cardName) && this.physicalSide(i) === data.owner);
+    if (!inst) return data;
+    const buch = this._auftritte || (this._auftritte = new WeakMap()), vor = buch.get(inst);
+    if (vor && Date.now() - vor.t < 4000) return { ...data, ohneSzene: true };
+    buch.set(inst, { t: Date.now(), zug: this.gs.turn });
+    const auftritt = inst.counters?._potionKreatur ? 'Potion' : inst.counters?._effectOverride === 'Biomancy Token' ? 'Biomancy Token' : null;
+    return { ...data, cardName: data.cardName || inst.name, ...(auftritt ? { auftritt } : {}) };
+  }
+
+  /** Netz unter allen Beschwörungswegen: betritt eine Creature das Feld (`onPlay`/`onCardEnterZone`), ohne dass ihr Auftritt gesendet wurde, wird er hier nachgeholt (nur die Szene, kein Schein). */
+  _auftrittNachholen(hookName, hookCtx) {
+    if (this._fastMode || this._inMctsSim || hookCtx._isMove) return;
+    const inst = hookName === 'onPlay' ? hookCtx.playedCard : (hookCtx.toZone === 'support' ? hookCtx.enteringCard : null);
+    if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown || inst.turnPlayed !== this.gs.turn || this._auftritte?.get(inst)?.zug === this.gs.turn) return;
+    if (!this.cardInstances.includes(inst)) return;
+    const cd = this.getEffectiveCardData(inst);
+    if (!cd || !hasCardType(cd, 'Creature')) return;
+    this._broadcastEvent('summon_effect', { owner: this.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst.name, ohneGlanz: true });
+  }
+
   _broadcastEvent(event, data, opts) {
     if (this._aborted) return;
     if (this._fastMode) return; // Silent during MCTS simulations.
+    if (event === 'summon_effect') data = this._auftrittStempeln(data);
     if (this._heinzLaser && heinzLaser.schluckt(this, event, data)) return;   // Bilder der Attack entfallen, Mecha Pilot Heinz schießt seinen Laser
     data = this._rarityMitEreignis(event, data);   // Rarity der fliegenden/aufgedeckten Karte mitgeben (Identitaetsverfolgung, _rarity-track.js)
     // Pfeilsalve: die Standard-Animationen einer Attack mit Pfeilen werden zurueckgehalten und reisen mit `play_arrow_salvo` (Fallback fuer Clients ohne Salve).

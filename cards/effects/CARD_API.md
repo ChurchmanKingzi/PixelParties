@@ -650,6 +650,10 @@ der Gegner sieht vor dem Commit nur „Opponent is choosing …" (Typ der Frage,
   schreibe sie aber nie NACH dem `delete gs._pendingCardReveal`, und nie mit dem Kartennamen in Zeilen, die vor jeder Vormerkung entstehen (Server-Sitzungsebene).
 * **Fragen, die zuerst der GEGNER beantwortet** (Bottled Flame, Overflowing Chalice, Duel): der Auftritt kommt vor seiner Frage — das ist Absicht (die Karte ist dann verbindlich gespielt). Spätere „abbrechbare"
   Fragen des Spielers (Abwurf annehmen?) geben die Karte nicht mehr zurück und sind keine Abbruchstellen im Sinne dieser Regel.
+* **Beschwörungsszene je Creature (24.12.2026):** Jede Creature hat eine eigene Szene in `public/app-fx-142.jsx` (`K('Name', 'rampe', 'klang vol tempo; …', motive…)`, Motive in `app-fx-141`; Slimes: `app-fx-138`). Der Client spielt sie zu
+  jedem `summon_effect` mit `cardName`; Karten brauchen dafür nichts zu tun — Engine-Wege senden es, und `runHooks` holt es bei `onPlay`/`onCardEnterZone` nach, wenn ein Weg es vergisst (genau eine Szene je Beschwörung, `_auftrittStempeln`).
+  Schalter: `nurGlanz: true` im `summon_effect` = nur der goldene Schein, keine Beschwörung (Singing); `ohneGlanz: true` = nur die Szene; `opts.auftritt: false` an `actionPlaceCreature` = die Karte zeigt die Ankunft vollständig selbst (Unholy Combination).
+  **Neue Creature → neue Zeile `K(…)`**, sonst schlägt `test/beschwoerung-szenen.test.js` fehl.
 * **Kreaturen:** der Auftritt einer Kreatur ist die Landung (Flug + `summon_effect`). Beschwörungskosten (Opfer, Schaden, Bleed) laufen davor — **Al (23.10.2026): „Nein, die Reihenfolge dort ist aktuell richtig"**; bezahlt wird erst hinter der letzten Abbruchstelle der Kostenwahl (Abschnitt „KOSTEN UND LIMITS ERST NACH DEM COMMIT").
 * **Verdeckt gelegte Karten** (Surprise face-down) verraten ihren Namen auch nicht auf der Leitung: `broadcastHandToBoard` lässt `cardName` bei `faceDown: true` weg.
 
