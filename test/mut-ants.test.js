@@ -318,6 +318,22 @@ test('Leibgarde: Surprise bei Schaden an einem eigenen Mut-Ant, −50 und aufs B
   assert.ok(t.ich.supportZones[0].some(z => z[0] === GUARD), 'Garde im Feld');
 });
 
+test('Leibgarde: kann ihr Hero gerade nicht beschwören, löst sie gar nicht aus (Spielgestalter 24.12.2026, wie jede Surprise-Creature)', () => {
+  const darf = (vorbereiten) => {
+    const t = neu();
+    t.ich.surpriseZones[0] = [GUARD];
+    t.ich.abilityZones[0][0] = ['Summoning Magic', 'Summoning Magic', 'Summoning Magic'];
+    vorbereiten?.(t);
+    return t.e._canHeroActivateSurprise(0, 0, GUARD, { reaktor: 0 });
+  };
+  assert.equal(darf(), true);
+  assert.equal(darf(t => { for (let s = 0; s < 3; s++) t.leg(0, 0, s, SOLDIER); }), false, 'keine freie Support Zone');
+  assert.equal(darf(t => { t.ich.abilityZones[0][0] = ['Summoning Magic']; }), false, 'Stufe fehlt');
+  assert.equal(darf(t => { t.ich.heroes[0].statuses.frozen = true; }), false, 'gefroren');
+  assert.equal(darf(t => { t.ich.heroes[0].statuses.stunned = true; }), false, 'betäubt');
+  assert.equal(darf(t => { t.ich.summonLocked = true; }), false, 'Beschwörungsverbot');
+});
+
 test('Leibgarde: fremde Ziele lösen nicht aus', () => {
   const t = neu();
   const g = loadCardEffect(GUARD)._test.eigenerMutAnt;
