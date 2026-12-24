@@ -131,7 +131,7 @@ function _promptId(engine, source, ziel) {
   if (!engine?._currentEffectSource) {
     const wer = ziel ? (ziel.id ?? engine._heroLabel?.(ziel) ?? ziel.name) : '';
     const tick = q?.name === 'Poison' || q?.name === 'Burn';
-    return { key: `t:${engine?.gs?.turn}|${q?.name ?? q ?? ''}|${q?.owner ?? -1}|${q?.heroIdx ?? -1}|${q?.id ?? ''}|${tick ? wer : ''}`, ref: null };
+    return { key: `t:${engine?.gs?.turn}|${q?.name ?? q ?? ''}|${q?.owner ?? -1}|${q?.heroIdx ?? -1}|${q?.id ?? ''}|${tick ? wer : ''}|${engine?._ausruestungsEffekt ?? ''}`, ref: null };   // `_ausruestungsEffekt`: Instanz der gerade benutzten Ausrüstung (zwei Pocket Catapults an einem Hero)
   }
   const key = q == null ? '__none__'
     : typeof q === 'string' ? `n:${q}`

@@ -32283,8 +32283,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // nicht selbst mit („keine Karte zaehlt sich selbst", `zaehleInAblage`).
     const _gussHandVorher = this.gs._gussAusHand;   // Herkunft des laufenden Sofort-Gusses für `afterSpellPrevented` (`spellFromHand`, Acid Rain)
     this.gs._gussAusHand = fromZone === 'hand' && pool === ps.hand;
-    const _ablageVorher = this.gs._inAblageGewirkt;
-    if (opts.bereitsInAblage) this.gs._inAblageGewirkt = { pi: playerIdx, name: cardName };
+    if (opts.bereitsInAblage) this.ablageVerdecken(playerIdx, cardName);
     // ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): ein Guss „as an additional Action" (`alsZusatzaktion`, Time Distortion
     // mit `pruefenZusatz`) bucht seine Mission-Ladung JETZT, vor Kette und `onPlay` — ein Effekt darin, der selbst „as an additional Action" wirkt, sieht sie schon verbraucht. Ein Abbruch
     // gibt sie unten zurück; `ohneMissionLadung`: die Ladung bucht der Aufrufer (`performImmediateAction`) oder der Guss ist gratis (Nieht).
@@ -32408,7 +32407,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_gewirkteVorher === undefined) delete this.gs._gewirkteStufe; else this.gs._gewirkteStufe = _gewirkteVorher;
       _bezahlungZurueck();
       if (_wirkerVorher === undefined) delete this.gs._wirkerSeite; else this.gs._wirkerSeite = _wirkerVorher;
-      if (_ablageVorher === undefined) delete this.gs._inAblageGewirkt; else this.gs._inAblageGewirkt = _ablageVorher;
+      if (opts.bereitsInAblage) this.ablageAufdecken(playerIdx, cardName);
       if (_gussHandVorher === undefined) delete this.gs._gussAusHand; else this.gs._gussAusHand = _gussHandVorher;
       // v1469: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
       // Firework Cannon: die Treffer eines Folgezaubers sind auch Treffer des äußeren Gusses (ein Zauber, der einen anderen wirkt, „trifft“ dessen Ziele).
@@ -36661,7 +36660,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // tutors that have already paid their own pre-event window.
     if (!opts._skipSurpriseCheck) {
       const preSearchResult = await this._checkSurpriseBeforeOppDeckSearch(pi, cardName);
-      if (preSearchResult?.searchRedirected) return false;
+      if (preSearchResult?.searchRedirected) {   // die Suche ist geschehen, nur hat jemand anders die Karte: für den Aufrufer wie bei Krates erledigt (Einmal-Limit verbraucht)
+        if (opts.shuffle) this.shuffleDeck(pi, 'main');
+        this.sync();
+        return 'krates';
+      }
     }
 
     // ── Held-Vertrag `interceptsOppDeckSearch` (Krates, the Smartass) ──
@@ -40522,9 +40525,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       // abgelegt), darf nicht ein zweites Mal in die Ablage (A01-pollution-12).
       if (inst.zone !== 'area') continue;
       if (this.areaUnentfernbar(inst)) continue;   // ★ Welle 6b (Gigalopolis): bleibt liegen und zählt nicht als entfernt („für jede entfernte Area …")
-      await this.removeArea(inst, sourceName, vorab ? { skipProtection: true } : { sourceOwner, ohneZerstoerFenster: true });
+      // alle gehen gleichzeitig: das Areas-Limit (Spatial Crevice fällt zuerst) greift erst danach, sonst legt es Areas ab, die dieser Effekt zählen muss
+      await this.removeArea(inst, sourceName, { _skipLimitEnforce: true, ...(vorab ? { skipProtection: true } : { sourceOwner, ohneZerstoerFenster: true }) });
       if (inst.zone !== 'area' || !this.cardInstances.includes(inst)) removed++;   // eine geschützte Area (Guardian of Teocuilatl, Wowhalla …) bleibt liegen und zählt nicht
     }
+    for (let p = 0; p < this.gs.players.length; p++) await this.enforceAreaLimit(p, 'area limit');
     return removed;
   }
 
@@ -60783,10 +60788,47 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Spells, die aus der Ablage gewirkt werden (Chaos-Diamond, Sparrow, Potion-Deck-Güsse), liegen dort nur zur ANSICHT: sie kommen erst nach ihrer Auflösung in die Ablage. Solange sind
+   * sie aus `discardPile` genommen (sonst wählte Meditation sich selbst) und stehen in `gs._ablageNurAnzeige`; `ablageAnzeige` liefert dem Client beides zusammen.
+   * Ohne Stapel-Haken (direkter Zugriff): die Karte bewegt sich nicht, nur die Regel sieht sie nicht.
+   */
+  ablageVerdecken(pi, name) {
+    const dp = this.gs.players[pi]?.discardPile || [];
+    const i = dp.lastIndexOf(name);
+    if (i < 0) return false;
+    Array.prototype.splice.call(dp, i, 1);   // engine-direkt-ok: Ansichtskarte, kein Abgang
+    (this.gs._ablageNurAnzeige = this.gs._ablageNurAnzeige || []).push({ pi, name });
+    return true;
+  }
+  ablageAufdecken(pi, name) {
+    const l = this.gs._ablageNurAnzeige || [];
+    const i = l.findIndex(e => e.pi === pi && e.name === name);
+    if (i < 0) return false;
+    l.splice(i, 1);
+    if (l.length === 0) delete this.gs._ablageNurAnzeige;
+    Array.prototype.push.call(this.gs.players[pi].discardPile, name);   // engine-direkt-ok: Ansichtskarte, kein Zugang
+    return true;
+  }
+  ablageAnzeige(pi) {
+    const extra = (this.gs._ablageNurAnzeige || []).filter(e => e.pi === pi).map(e => e.name);
+    const dp = this.gs.players[pi]?.discardPile || [];
+    return extra.length ? [...dp, ...extra] : dp;
+  }
+
+  /**
    * Karteileichen der Hand abräumen (Spielgestalter-Abschlussprüfung 24.12.2026): eine ausgespielte Karte bekommt auf dem Brett eine NEUE Instanz, ihre alte blieb mit `zone: 'hand'`
    * liegen und wirkte weiter — ein ausgespieltes Chosen Sacrifice ließ sich beliebig oft „aus der Hand" opfern, Hand-Auslöser zweiter Kopien feuerten doppelt. Läuft nur, wenn nichts
    * mehr auflöst (`_runPostChainActions`): je Name bleiben so viele Instanzen, wie Karten auf der Hand liegen; zuerst gehen die beim Entnehmen gemerkten (`_ausHandEntnommen`).
    */
+  _handInstanzWirktNach(name) {
+    // Karten, die nach dem Ausspielen keinen Brettplatz haben und deren Wirkung oder Aufräumen an der alten Handinstanz hängt (Giga Steroids: zweite Aktion; Dive Down, Teleport …).
+    const cd = this._getCardDB()[name];
+    if (!cd || hasCardType(cd, 'Creature') || hasCardType(cd, 'Ability') || /Hero/.test(cd.cardType) || /^(Attachment|Area|Equipment)$/.test(cd.subtype || '')) return false;
+    let hooks = null;
+    try { hooks = loadCardEffect(name)?.hooks; } catch { /* ohne Skript */ }
+    return !!hooks && Object.keys(hooks).some(k => k !== 'onPlay');
+  }
+
   _handInstanzenAbgleichen() {
     const gruppen = new Map();
     for (const c of this.cardInstances) {
@@ -60799,6 +60841,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       let soll = 0;
       for (const n of (this.gs.players[g[0].owner]?.hand || [])) if (n === g[0].name) soll++;
       let zuviel = g.length - soll;
+      if (zuviel > 0 && this._handInstanzWirktNach(g[0].name)) continue;
       if (zuviel > 0) for (const c of [...g.filter(x => x._ausHandEntnommen), ...g.filter(x => !x._ausHandEntnommen)]) { if (zuviel-- <= 0) break; this._untrackCard(c.id); c._handLeiche = true; }
       for (const c of g) if (c._ausHandEntnommen) delete c._ausHandEntnommen;
     }
@@ -70825,7 +70868,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     await this.runHooks('onAreaWouldBeAffected', protectCtx);
     if (protectCtx.cancelled) {
-      this._areaGateMemo = { instId: targetInst.id, quelle: quellName, negiert: true };
+      if (!opts.fromEngineGate) this._areaGateMemo = { instId: targetInst.id, quelle: quellName, negiert: true };   // nur eine Vorabfrage der KARTE lässt einen Merker für das Engine-Tor zurück
       return true;
     }
 
@@ -70850,11 +70893,11 @@ this._deathWatch = (this._deathWatchStack || []).length
           protector: inst.name,
           source: quellName,
         });
-        this._areaGateMemo = { instId: targetInst.id, quelle: quellName, negiert: true };
+        if (!opts.fromEngineGate) this._areaGateMemo = { instId: targetInst.id, quelle: quellName, negiert: true };
         return true;
       }
     }
-    this._areaGateMemo = { instId: targetInst.id, quelle: quellName, negiert: false };
+    if (!opts.fromEngineGate) this._areaGateMemo = { instId: targetInst.id, quelle: quellName, negiert: false };
     return false;
   }
 

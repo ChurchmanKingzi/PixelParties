@@ -42,26 +42,27 @@ const gezaehlt = new WeakMap();
 /** Vorgemerkte Treffer ohne Schaden je Rose. */
 const vorgemerkt = new WeakMap();
 
-const ctrl = (inst) => inst.controller ?? inst.owner;
+/** Kontrolleur der Rose: der ihres Trägers — am übernommenen Hero wirkt sie für dessen neuen Kontrolleur. */
+const ctrl = (engine, inst) => engine.effektiveSeiten(inst).controller ?? inst.owner;
 
 /** Ist `hero` (Brettseite aus dem Objekt) ein Held, den der Kontrolleur der Rose kontrolliert? */
 function meinHeld(engine, inst, hero) {
   if (!hero?.name) return null;
   const seite = engine._findHeroOwner(hero);
   if (!(seite >= 0)) return null;
-  if (engine.heroSideOf(seite, hero) !== ctrl(inst)) return null;
+  if (engine.heroSideOf(seite, hero) !== ctrl(engine, inst)) return null;
   return { seite, heroIdx: engine.gs.players[seite].heroes.indexOf(hero), hero };
 }
 
-function quelleObjekt(inst) {
-  return { name: CARD_NAME, owner: ctrl(inst), controller: ctrl(inst), heroIdx: inst.heroIdx, cardInstance: inst };
+function quelleObjekt(engine, inst) {
+  return { name: CARD_NAME, owner: ctrl(engine, inst), controller: ctrl(engine, inst), heroIdx: inst.heroIdx, cardInstance: inst };
 }
 
 /** Qualifiziert die Quelle als „Attack, Spell or Creature effect" des GEGNERS? */
 function gegnerischeQuelle(engine, inst, source, damageType) {
   if (!source || typeof source !== 'object') return false;
   const so = source.controller ?? source.owner ?? source.sourceOwner;
-  if (!(typeof so === 'number' && so >= 0) || so === ctrl(inst)) return false;
+  if (!(typeof so === 'number' && so >= 0) || so === ctrl(engine, inst)) return false;
   // Treffer ohne Schaden (Curse, Polymorph …) reichen die Karteninstanz selbst als Quelle: Name und Instanz so benennen, wie die Prüfung sie liest.
   return isAttackSpellOrCreatureSource(engine, { ...source, cardName: source.cardName ?? source.name, cardInstance: source.cardInstance ?? (source.id != null && source.zone ? source : undefined), damageType: damageType ?? source.damageType });
 }
@@ -76,19 +77,19 @@ async function dornen(engine, inst, source, damageType) {
   const angreifer = resolveAttacker(engine, info);
   if (!angreifer) return;
   const schaden = DORN_JE_COUNTER * anzahl;
-  const q = quelleObjekt(inst);
+  const q = quelleObjekt(engine, inst);
   const ziel = angreifer.kreatur
     ? { owner: engine.physicalSide(angreifer.kreatur), heroIdx: angreifer.kreatur.heroIdx, zoneSlot: angreifer.kreatur.zoneSlot }
     : { owner: angreifer.owner, heroIdx: angreifer.heroIdx, zoneSlot: -1 };
-  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: ctrl(inst) });
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: ctrl(engine, inst) });
   engine._broadcastEvent('play_zone_animation', { type: 'heirloom_thorns', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot, duration: DORNEN_MS });
   await engine._delay(DORNEN_TREFFER_MS);
   if (angreifer.kreatur) {
-    if (angreifer.kreatur.zone === 'support') await engine.actionDealCreatureDamage(q, angreifer.kreatur, schaden, 'other', { sourceOwner: ctrl(inst) });
+    if (angreifer.kreatur.zone === 'support') await engine.actionDealCreatureDamage(q, angreifer.kreatur, schaden, 'other', { sourceOwner: ctrl(engine, inst) });
   } else if (angreifer.held?.hp > 0) {
     await engine.actionDealDamage(q, angreifer.held, schaden, 'other');
   }
-  engine.log('heirloom_rose_thorns', { player: engine.gs.players[ctrl(inst)]?.username, damage: schaden, counters: anzahl });
+  engine.log('heirloom_rose_thorns', { player: engine.gs.players[ctrl(engine, inst)]?.username, damage: schaden, counters: anzahl });
   engine.sync();
   await engine._delay(Math.max(0, DORNEN_MS - DORNEN_TREFFER_MS - 200));
 }
@@ -99,8 +100,8 @@ async function abschluss(engine, inst) {
   inst.counters._ende = true;
   const n = gs.players.length;
   const erster = Number.isInteger(gs.activePlayer) ? gs.activePlayer : 0;
-  const q = quelleObjekt(inst);
-  engine.log('heirloom_rose_finish', { player: gs.players[ctrl(inst)]?.username, counters: inst.counters.bloomCounter });
+  const q = quelleObjekt(engine, inst);
+  engine.log('heirloom_rose_finish', { player: gs.players[ctrl(engine, inst)]?.username, counters: inst.counters.bloomCounter });
   for (let k = 0; k < n; k++) {
     const pi = (erster + k) % n;
     if (!gs.players[pi]) continue;
@@ -127,7 +128,7 @@ async function abschluss(engine, inst) {
     engine.sync();
     await engine._delay(BLAETTER_MS - 650 - 200);
   }
-  if (inst.zone === 'support') await engine.sendBoardCardToDiscard(inst, { flightStyle: 'welken', source: q, sourceName: CARD_NAME, sourceOwner: ctrl(inst) });
+  if (inst.zone === 'support') await engine.sendBoardCardToDiscard(inst, { flightStyle: 'welken', source: q, sourceName: CARD_NAME, sourceOwner: ctrl(engine, inst) });
   if (inst.counters) delete inst.counters._ende;
   engine.sync();
 }
@@ -140,7 +141,7 @@ async function zaehleSchaden(engine, inst, m) {
   const key = `${m.seite}-${m.heroIdx}`;
   if (rec.helden.has(key)) return false;
   rec.helden.add(key);
-  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: ctrl(inst) });
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: ctrl(engine, inst) });
   inst.counters.bloomCounter = (inst.counters.bloomCounter || 0) + 1;
   engine.log('heirloom_counter', { card: CARD_NAME, counters: inst.counters.bloomCounter, hero: m.hero.name });
   engine.sync();
@@ -175,7 +176,7 @@ module.exports = {
   isPostTargetBoardNachReaktion: true,
   affectFenster: true,
   postTargetBoardNachCondition(gs, pi, engine, targets, source, inst, info) {
-    if (pi !== ctrl(inst) || inst.counters?._ende) return false;
+    if (pi !== ctrl(engine, inst) || inst.counters?._ende) return false;
     if (!gegnerischeQuelle(engine, inst, source, info?.damageType)) return false;
     return targets.some(t => t.type === 'hero' && meinHeld(engine, inst, gs.players[t.owner]?.heroes?.[t.heroIdx]));
   },

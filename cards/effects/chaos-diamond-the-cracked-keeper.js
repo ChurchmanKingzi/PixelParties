@@ -144,8 +144,11 @@ module.exports = {
     // gewirkt werden. Kann der Held nicht mehr handeln (gefallen, Frozen,
     // Stunned, Negated), werden die uebrigen nicht gewirkt.
     let gewirkt = 0;
+    // Alle ausstehenden Spells liegen nur zur Ansicht in der Ablage (Spielgestalter 22.12.2026): kein Effekt dazwischen kann sie wählen, zählen oder zurückmischen.
+    for (const k of aufgedeckt) if (k.istSpell) k.verdeckt = engine.ablageVerdecken(pi, k.name);
     for (const k of aufgedeckt) {
       if (!k.istSpell) continue;                      // Nicht-Spells bleiben liegen
+      if (k.verdeckt) engine.ablageAufdecken(pi, k.name);
       if (!kannHandeln(engine, feld, heroIdx)) continue;
       // Der Spell BLEIBT in der Ablage liegen und wird dort gewirkt
       // (`bereitsInAblage`): sichtbar im Stapel, kein Heraus-und-Zurueck.
@@ -153,8 +156,6 @@ module.exports = {
 
       engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
       let r = null;
-      // Dieser und die noch ausstehenden Spells liegen nur zur Ansicht in der Ablage: Guard Duty mischt sie nicht mit zurück (Spielgestalter 22.12.2026).
-      gs._ablageWartet = { pi, namen: aufgedeckt.slice(aufgedeckt.indexOf(k)).filter(x => x.istSpell).map(x => x.name) };
       try {
         r = await engine._castSpellImmediately(pi, heroIdx, k.name, {
           fromZone: 'deck',
@@ -167,7 +168,6 @@ module.exports = {
           ...(feld !== pi ? { heroOwner: feld } : {}),
         });
       } finally {
-        delete gs._ablageWartet;
         engine._forceNonCancellable--;
       }
       if (!r?.cancelled) gewirkt++;

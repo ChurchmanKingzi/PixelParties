@@ -149,6 +149,7 @@ async function loeseAus(ctx, treffer) {
   });
   await engine._delay(ECHO_NACH_MS);
   const neu = await beschwoereVonAussen(engine, pi, feld, zone.heroIdx, zone.slotIdx, wahl.name);
+  if (!neu && engine.raeumtNegiert(wahl.name)) hoptStempeln(gs, feld, heroIdx);   // negiert (Off Duty) = benutzt; die Marke gilt nur bis zum nächsten Takt
   await engine._delay(Math.max(0, ANIM_MS - ECHO_NACH_MS));
   if (!neu) return;
   hoptStempeln(gs, feld, heroIdx);

@@ -15,3 +15,16 @@ test('Chosen Sacrifice: ausgespielt nicht mehr „aus der Hand" opferbar', () =>
   assert.deepStrictEqual(erg.chosenSacrifice, { ziele: ['equip-0-0-1'], handInstanzen: 0 });
   assert.deepStrictEqual(erg.chosenSacrificeZwei, { ziele: ['equip-0-0-1', 'hand-0-0'], hand: 0, ablage: ['Chosen Sacrifice'] });
 });
+
+const gleich = (titel, schluessel, soll) => test(titel, () => assert.deepStrictEqual(erg[schluessel], soll));
+gleich('Wowhalla schützt sich je Karte neu und nur gegen Bezahlung', 'wowhallaZweimal', [1, 0]);
+gleich('Wowhalla legt nach dem Schutz gegen Cybug RHINOCEROS keine zweite Stack-Karte', 'wowhallaRhino', 0);
+gleich('Idej Sword - Onima: auch Cloak of Edge geht auf die Hand zurück', 'onimaCloak', ['', ['Alchemy', 'Cloak of Edge']]);
+gleich('Cybug BEE fängt die Suche ab: Riffels Effekt ist verbraucht, die übrigen Kopien gehen in die Ablage', 'beeRiffel', [true, 1, false]);
+gleich('Zwei Cute Spiders aktivieren dieselbe Surprise nur einmal', 'zweiSpinnen', [300, 1]);
+gleich('Cute Spider bietet Spider Silk Bridge an, Assault for Teocuilatl nicht', 'spinneAngebot', { 'Spider Silk Bridge': 1, 'Assault for Teocuilatl': 0 });
+gleich('Heirloom Flower Rose wirkt am übernommenen Hero für dessen Kontrolleur', 'roseApfel', [0, 400]);
+gleich('Echo: eine von Off Duty negierte Kopie verbraucht „once per turn"', 'echoOffDuty', 1);
+gleich('Rocket Sneeze: jede von zwei gleichnamigen Ausrüstungen ist ein eigener Anlass', 'sneezeZweiKatapulte', 2);
+gleich('Mirjam: auch der tödliche Treffer erhöht die ATK (wirklich erlittener Schaden)', 'mirjamGerettet', [true, 140]);
+gleich('Chaos-Diamond: aufgedeckte Spells sehen sich nicht selbst in der Ablage', 'chaosDiamond', [true, false, ['Heal', 'Shooting Star'], null, 2]);

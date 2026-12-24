@@ -79,7 +79,7 @@ module.exports = {
         targets.push({
           id: `equip-${oppIdx}-${tHeroIdx}-${st.slotIdx}`, type: 'equip',
           owner: oppIdx, heroIdx: tHeroIdx, slotIdx: st.slotIdx,
-          cardName: st.cardName,
+          cardName: st.cardName, cardInstance: st.inst,
         });
       }
       for (let zi = 0; zi < abz.length; zi++) {
@@ -125,6 +125,15 @@ module.exports = {
       for (let k = 0; k < ids.length; k++) {
         const t = targets.find(x => x.id === ids[k]);
         if (!t) continue;
+        // Ability in einer Support Zone (Cloak of Edge, Xal, Xalibur): der eine Brett→Hand-Weg.
+        if (t.type === 'equip') {
+          const st = (engine.collectSupportZoneAbilities(oppIdx, tHeroIdx) || []).find(e => e.inst === t.cardInstance);
+          if (!st) continue;
+          await engine.actionMoveCard(st.inst, 'hand', -1, -1, { source: { name: CARD_NAME, owner: ctx.cardOwner }, sourceOwner: ctx.cardOwner });
+          if (st.inst.zone !== 'support') returned++;
+          if (k < ids.length - 1) await engine._delay(420);
+          continue;
+        }
         const slot = (oppPs.abilityZones?.[tHeroIdx] || [])[t.slotIdx] || [];
         const ci = slot.indexOf(t.cardName);
         if (ci < 0) continue;

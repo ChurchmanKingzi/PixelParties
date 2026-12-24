@@ -6791,7 +6791,7 @@ function sendGameState(room, playerIdx, extra) {
         return dtv.slice(0, valid);
       })(),
       potionDeckCards: pi === playerIdx ? ps.potionDeck : [], potionDeckCount: ps.potionDeck.length,
-      discardPile: ps.discardPile, deletedPile: ps.deletedPile,
+      discardPile: room.engine?.ablageAnzeige(pi) ?? ps.discardPile, deletedPile: ps.deletedPile,   // samt Spells, die gerade aus der Ablage gewirkt werden
       // Ablage-Eintraege, die gerade eine FREMDE IDENTITAET tragen
       // (Future Tech Copy Device). `{ echterName: aktuelleIdentitaet }`.
       // Der Client zeigt sie beim Ueberfahren an — dieselbe Auskunft,
@@ -7991,7 +7991,7 @@ function sendSpectatorGameState(room) {
         return dtv.slice(0, valid);
       })(),
       potionDeckCards: [], potionDeckCount: ps.potionDeck.length,
-      discardPile: ps.discardPile, deletedPile: ps.deletedPile,
+      discardPile: room.engine?.ablageAnzeige(spi) ?? ps.discardPile, deletedPile: ps.deletedPile,
       // Siehe die Zwillingsstelle in der Spieler-Projektion. Die
       // Laufvariable heisst hier `spi` — `check-scope` hat meinen
       // kopierten `pi` sofort gefangen.
@@ -13952,7 +13952,9 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     const _abFenster = script.countsAsAbilityInZone
       ? await room.engine.abilityAktivierungsFenster({ pi, heroIdx, heroOwner: _brett, zoneIdx: zoneSlot, zoneKind: 'support', abilityName: cardName, level: 1, inst }) : null;
     if (_abFenster?.negated && script.hoptKeyFor) gs.hoptUsed[script.hoptKeyFor(pi)] = gs.turn;   // negiert: die Zug-Sperre (je Name) ist verbraucht
-    let resolved = _abFenster?.negated ? true : await room.engine._alsAkteur(ctx, () => script.onEquipEffect(ctx));
+    room.engine._ausruestungsEffekt = ctx.card?.id;   // welche Kopie gerade benutzt wird (Rocket Sneeze: zwei Pocket Catapults an einem Hero sind zwei Anlässe)
+    let resolved;
+    try { resolved = _abFenster?.negated ? true : await room.engine._alsAkteur(ctx, () => script.onEquipEffect(ctx)); } finally { room.engine._ausruestungsEffekt = null; }
     if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
     if (resolved !== false) room.engine.announceActiveEffect();
     room.engine.clearEffectAnnounce();

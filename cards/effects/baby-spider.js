@@ -110,7 +110,7 @@ function getEligibleTargets(engine, pi) {
     const cardName = e.cardName;
     const script = loadCardEffect(cardName);
     if (!script?.isSurprise) continue;
-    if (script.canTelekinesisActivate === false) continue;
+    if (script.canTelekinesisActivate === false || typeof script.onSurpriseActivate !== 'function') continue;
     if (typeof script.canTelekinesisActivate === 'function'
         && !script.canTelekinesisActivate(engine, pi)) continue;
     const nutzer = nutzerFuer(engine, pi, e);
