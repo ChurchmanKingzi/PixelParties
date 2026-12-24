@@ -5,10 +5,14 @@
 //  50 × (number of Creatures you control that were
 //  NOT summoned this turn) damage to it.
 //  Treated as a Destruction Magic Spell.
-//  Animation: red laser beam from Alice to target.
+//  Animation: ihre Creatures schicken ihr Kraft, die mittlere Puppe
+//  schießt zwei dünne Laser aus den Augen (app-fx-139).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+
+/** Einschlag der Augenlaser (`LASER_MS` in public/app-fx-139.jsx): so lange wartet das Skript vor dem Schaden. */
+const TREFFER_MS = 960;
 
 /**
  * True iff `inst` counts toward Alice's damage multiplier:
@@ -130,18 +134,12 @@ module.exports = {
     // (virtuelle Spell-Kette `alsSpellKette`, NACH der Zielwahl, VOR dem Treffer): Silence negiert ihn; Shamanic Curse reagiert nicht (kein Kartenspiel); MOE Shield (Nach-Zielwahl-
     // Fenster der Zielwahl) und Magic Mirror (Treffer-Fenster) lesen die Quelle über `_zaehltAlsArt`.
     const spellErgebnis = await engine.alsSpellKette({ name: 'Alice, the Puppeteer Girl', pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi, ziele: [target], resolve: async () => {
-    // Play laser beam animation from Alice to target
-    const targetZoneSlot = target.type === 'equip' ? target.slotIdx : -1;
-    engine._broadcastEvent('play_beam_animation', {
-      sourceOwner: ctx.cardHeroOwner,
-      sourceHeroIdx: heroIdx,
-      targetOwner: target.owner,
-      targetHeroIdx: target.heroIdx,
-      targetZoneSlot,
-      color: '#ff2222',
-      duration: 1500,
+    engine._broadcastEvent('play_puppet_laser', {
+      from: { owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot: -1 },
+      to: { owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.type === 'equip' ? target.slotIdx : -1 },
+      helfer: qualifyingCreatures.map((inst) => ({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot })),
     });
-    await engine._delay(400); // Let beam draw before damage numbers appear
+    await engine._delay(TREFFER_MS);
 
     // Deal the damage
     if (target.type === 'hero') {

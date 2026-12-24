@@ -13,6 +13,8 @@
 const { hasCardType } = require('./_hooks');
 
 const HOPT_KEY = 'rain-of-arrows';
+/** Der Regen steht dicht (`PFEIL_MS` in public/app-fx-139.jsx), dann fällt der Schaden. */
+const TREFFER_MS = 800;
 
 module.exports = {
   // ★ Welle 12 (B-06, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): trifft NUR den Gegner — gegen den durch die
@@ -115,7 +117,7 @@ module.exports = {
         damage,
         damageType: 'destruction_spell',
         sourceName: 'Rain of Arrows',
-        animationType: 'arrow_rain',
+        animationType: 'arrow_rain', animDelay: TREFFER_MS,
         singleTargetPrompt: {
           title: 'Rain of Arrows',
           description: damage > 0

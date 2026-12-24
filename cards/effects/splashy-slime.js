@@ -7,7 +7,7 @@
 // ═══════════════════════════════════════════
 
 
-const { slimeLevelUpHook, levelNullNamen, slimeSzene } = require('./_slime-shared');
+const { slimeLevelUpHook, levelNullNamen, slimeSzene, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   activeIn: ['support'],
@@ -15,6 +15,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const pi = ctx.cardOwner;
       const ps = ctx.players[pi];
 

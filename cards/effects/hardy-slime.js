@@ -31,7 +31,7 @@
 //  re-stamp the taunt the same turn.
 // ═══════════════════════════════════════════
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★ W43a: Taunt nur für Attacks, Spells und Creature effects (s. Kopf; gelesen von `_applyForcesTargetingFilter`).
@@ -49,6 +49,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);

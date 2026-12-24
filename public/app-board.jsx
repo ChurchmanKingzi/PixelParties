@@ -47121,6 +47121,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         return;
       }
       if (type === 'alchemy_kraftstrom') return;   // nur ein Kraftstrom-Ereignis, kein eigener Animationstyp
+      // ★ Rain of Arrows (app-fx-139): alle Ziele eines Schlags teilen sich einen dichten Pfeilregen; false = der bisherige Regen je Zone.
+      if (type === 'arrow_rain' && window.ppFx139Pfeil) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx139Pfeil({ zoneEl })) { filmKamera(zoneEl); return; } }
       // ★ Strong Ox Headbutt (app-fx-62): der Client entscheidet über den Rückfall. Geht der neue Sprung-Kopfstoß nicht (Retro, reduzierte Bewegung, Quelle ohne Figur …), spielt er die alte Kombination
       // (Ramm-Anlauf + Explosion + Ochsen-Symbol) selbst — so, dass der Einschlag auf den Schadenszeitpunkt der Engine fällt (SCHADEN_MS 825 ms nach dem Ereignis: Anlauf 470 ms vorher + 150 ms Kontakt + 200 ms).
       if (type === 'ox_headbutt' && window.ppFx62Pruefe && rest.von && (rest.von.owner === 0 || rest.von.owner === 1)) {
@@ -48968,6 +48970,23 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (d.art === 'fiery' && d.to) onProjectileAnimation({ sourceOwner: d.from.owner, sourceHeroIdx: d.from.heroIdx, sourceZoneSlot: d.from.zoneSlot, targetOwner: d.to.owner, targetHeroIdx: d.to.heroIdx, targetZoneSlot: d.to.zoneSlot, emoji: '🔥', emojiStyle: { fontSize: 26 }, duration: (window.PP_FX138 || {}).KLUMPEN_MS || 520 });
     };
     socket.on('play_slime_effect', onSlimeEffect);
+    // ── Victory Phoenix Cannon und Alices Puppenlaser (app-fx-139): ohne Bühne die alten Bilder, auf denselben Einschlag gelegt ──
+    const onPhoenixCannon = (d) => {
+      if (!d || !d.from || !d.to) return;
+      const quelleEl = filmZone(d.from), zielEl = filmZone(d.to), ms = (window.PP_FX139 || {}).PHOENIX_MS || 860;
+      filmKamera(quelleEl, zielEl);
+      if (window.ppFx139Phoenix && window.ppFx139Phoenix({ quelleEl, zielEl })) return;
+      setTimeout(() => onProjectileAnimation({ sourceOwner: d.from.owner, sourceHeroIdx: d.from.heroIdx, sourceZoneSlot: d.from.zoneSlot, targetOwner: d.to.owner, targetHeroIdx: d.to.heroIdx, targetZoneSlot: d.to.zoneSlot, emoji: '🐦‍🔥', duration: 500, baseAngle: 180 }), Math.max(0, ms - 420));
+    };
+    socket.on('play_phoenix_cannon', onPhoenixCannon);
+    const onPuppetLaser = (d) => {
+      if (!d || !d.from || !d.to) return;
+      const quelleEl = filmZone(d.from), zielEl = filmZone(d.to), helferEls = (d.helfer || []).map(filmZone);
+      filmKamera(quelleEl, zielEl);
+      if (window.ppFx139Puppenlaser && window.ppFx139Puppenlaser({ quelleEl, zielEl, helferEls })) return;
+      setTimeout(() => filmStrahl(d.from, d.to, { color: '#ff1a1a' }), Math.max(0, ((window.PP_FX139 || {}).LASER_MS || 960) - 400));
+    };
+    socket.on('play_puppet_laser', onPuppetLaser);
     // Pusher: the rammed Creature is violently flung off the top of
     // the screen, hangs a beat, then plops back down into its Support
     // Zone. Self-contained (raw DOM, like onPunchImpact) plus a
@@ -56682,7 +56701,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('burning_finger_slash', onBurningFingerSlash);
       socket.off('punch_impact', onPunchImpact);
       socket.off('play_guard_rush', onGuardRush);
-      socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm); socket.off('play_slime_effect', onSlimeEffect);
+      socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm); socket.off('play_phoenix_cannon', onPhoenixCannon); socket.off('play_puppet_laser', onPuppetLaser); socket.off('play_slime_effect', onSlimeEffect);
       socket.off('play_pusher_fling', onPusherFling);
       socket.off('play_card_throw', onCardThrow);
       socket.off('baihu_petrify', onBaihuPetrify);
