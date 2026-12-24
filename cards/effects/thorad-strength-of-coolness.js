@@ -21,7 +21,7 @@ async function erhoehe(ctx) {
   if (engine.gs._spellCasterOverride) return;
   // W16c (A04-14): "to a single target" - gleiche Auslegung wie Frog Race Boat (Al): ein Schlag auf 2+ Ziele
   // (Mehrziel-Klammer) ist kein Einzelziel - Helden- und Kreaturenzweig einheitlich.
-  if (!engine.istEinzeltreffer({ folge: ctx._kettenFolge })) return;
+  if (!engine.istEinzeltreffer()) return;
   const stackSize = engine.getCoolnessStackSize(pi);
   if (stackSize === 0) return;
   // Filter by source: must be Thorad himself.
@@ -69,7 +69,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       // Same creature-cast skip as the hero-damage branch above.
       if (engine.gs._spellCasterOverride) return;
-      if (!engine.istEinzeltreffer({ folge: ctx.entries?.[0]?.kettenFolge })) return;   // W16c (A04-14): Mehrziel-Schlag = kein Einzelziel
+      if (!engine.istEinzeltreffer()) return;   // W16c (A04-14): Mehrziel-Schlag = kein Einzelziel
       const stackSize = engine.getCoolnessStackSize(pi);
       if (stackSize === 0) return;
       const entries = ctx.entries || [];

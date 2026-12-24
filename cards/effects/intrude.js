@@ -187,6 +187,8 @@ module.exports = {
       });
 
       if (result.confirmed && !nurZiehen) {
+        // „you may … negate that effect": kettbar (Unguarded Gate, Stubborn Getaway) — negiert zieht der Gegner wie gewohnt, der Einsatz ist verbraucht
+        if (await engine._passivAusloesungNegiert('Intrude', intrudeOwner, ctx.cardHeroIdx, { quelle: ctx.ausloeserName ? { name: ctx.ausloeserName, owner: ctx.ausloeserBesitzer ?? drawingPlayer } : null, sourceOwner: ctx.ausloeserBesitzer ?? drawingPlayer, negiert: 'effekt' })) { engine.sync(); return; }
         // „negate that effect": der GANZE ziehende Effekt entfällt, nicht nur das Ziehen (Spielgestalter 23.12.2026; Wheels: auch der Abwurf)
         ctx.effektNegieren();
 

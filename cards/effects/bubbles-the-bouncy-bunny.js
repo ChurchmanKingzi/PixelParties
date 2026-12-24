@@ -224,6 +224,7 @@ module.exports = {
           bubblesMeta: { amount, heroHp: hero.hp, pi },
         });
         if (!bestaetigt || bestaetigt.cancelled) continue;
+        if (await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx, { quelle: entry.source, negiert: 'schaden' })) continue;   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
 
         entry.cancelled = true;
         entry._umgeleitet = true;

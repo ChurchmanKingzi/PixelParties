@@ -216,6 +216,12 @@ module.exports = {
       }
       if (kette.length === 0) { engine.loescheZielMarken(CARD_NAME); gs._spellCancelled = true; return; }
 
+      // Nur EIN Ziel (Toras): ein gewöhnlicher Einzelziel-Schlag — Blade of the Frostbringer & Co. lesen das Ziel aus dem Zielprotokoll.
+      if (kette.length === 1 && Array.isArray(gs._spellDamageLog)) {
+        const z = kette[0];
+        gs._spellDamageLog.push({ id: z.id, type: z.type, owner: z.owner, heroIdx: z.heroIdx, ...(z.type === 'hero' ? {} : { slotIdx: z.slotIdx }), cardName: z.cardName });
+      }
+
       // ── 2) Die Kette abfeuern ───────────────────────────────────
       const attackSource = {
         name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true,   // Als Befund 29.9.: Brettseite des Angreifers
@@ -244,7 +250,7 @@ module.exports = {
         // W78 (Pythia): Helden der Kette, die der Kopf (Betrag `atk`) faellt, sind todgeweiht; die Folgeglieder (halbierter Betrag) zaehlen erst, wenn sie dran sind
         heroes: kette.slice(0, 1).filter(z => z.type === 'hero'),
         source: attackSource, amount: atk, type: 'attack', sourceOwner: pi,
-        ersterTrefferEinzel: true,   // Welle 13 (Q138): Elixir of Strength feuert am ersten Treffer (initial genau ein Ziel)
+        zielKette: true,   // mehr als ein Ziel: kein Treffer der Kette zählt als „exactly 1 target" (Spielgestalter 24.12.2026)
       });
       // Jeder Hit gilt als Wahl seines Ziels durch Ricochet (Umleiter wie Test Dummy, Empty Armor, Martyry …): `trefferAlsWahl` je Glied, der Sprung geht zum NEUEN Ziel.
       const alleZiele = [];
@@ -253,6 +259,8 @@ module.exports = {
       const quelleMitArt = { ...attackSource, controller: pi, zone: 'hand' };
       const getroffen = [];   // Ids der bisher getroffenen Ziele (nach Umleitung) — kein Doppeltreffer durch einen Umleiter
       try {
+        // „When this Hero hits exactly 1 target with an Attack …" (Don Quisto, Glass Sword, Shattered Trident) sieht die ganze Kette, nicht nur ihr erstes Ziel
+        schaden = await engine._fireAttackDeclare(attackSource, kette.length === 1 ? kette[0] : kette, atk, { rueckfall: true });
         for (let gliedIdx = 0; gliedIdx < kette.length; gliedIdx++) {
           let ziel = kette[gliedIdx];
           const belegt = kette.filter((z, k) => k !== gliedIdx && z && z.id).map(z => z.id).concat(getroffen);

@@ -111,9 +111,9 @@ function schadenKommtVomTraeger(engine, t, source, type) {
   return engine.quelleIstHeld(source, t.seite, t.heroIdx);
 }
 
-/** Laeuft gerade ein Schlag auf MEHRERE Ziele (Flaechenklammer mit 2+ Zielen)? Dann ist es kein Einzelziel. */
-function inFlaechenschlag(engine, folge = false) {   // `folge`: Folgetreffer einer Kette (Ricochet); ihr erster Treffer ist ein Einzelziel
-  return !engine.istEinzeltreffer({ folge });
+/** Laeuft gerade ein Schlag auf MEHRERE Ziele (Flaechenklammer mit 2+ Zielen, auch Ricochet)? Dann ist es kein Einzelziel. */
+function inFlaechenschlag(engine) {
+  return !engine.istEinzeltreffer();
 }
 
 /** Name des Race Boats, das der Held (`seite`, `heroIdx`) traegt; `null` ohne Boot (verdeckte Karten zaehlen nicht). */

@@ -111,6 +111,15 @@ module.exports = {
       if (!ctx.card.counters) ctx.card.counters = {};
       ctx.card.counters[HOPT_KEY] = engine.gs.turn;
 
+      // „would add … to their hand. Delete those cards instead" (Vampire on Fire): nichts kommt auf die Hand, also füllt Hipdall auch nicht nach
+      if (await engine.handZugangErsatz(pi, cardName, { art: 'coolnessStack', source: CARD_NAME, fromOwner: besitzer,
+        ziel: gelegt ? { owner: engine.physicalSide(gelegt), heroIdx: gelegt.heroIdx, zoneSlot: gelegt.zoneSlot } : { pile: toZone, owner: besitzer } })) {
+        if (gelegt) await engine.actionMoveCard(gelegt, 'deleted', -1, -1, { source: CARD_NAME });
+        else if (toZone === 'discard') await engine.deleteFromPile(besitzer, 'discard', cardName, { source: CARD_NAME });
+        engine.sync();
+        return;
+      }
+
       if (gelegt) {
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, fromOwner: engine.physicalSide(gelegt), toOwner: pi, cardName, from: 'support', to: 'hand', fromHeroIdx: gelegt.heroIdx, fromSlotIdx: gelegt.zoneSlot,

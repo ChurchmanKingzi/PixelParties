@@ -366,9 +366,8 @@ const STATUS_EFFECTS = {
   // Equipment, `place`, Surprises, Potions, Ascension, passiven Triggern.
   // Engine: `_processBleedAfterAction` / `_processBleedAfterCreatureEffect`.
   bleeding:{ negative: true, cleansable: true,  label: 'Bleeding', icon: '🩸', immuneKey: 'bleed_immune', damageSourceName: 'Bleed' },
-  // `nulled` is used by permanent silence effects (Null Zone, Shadow etc).
-  // Same rationale as `negated` — shouldn't be cleanseable.
-  nulled:  { negative: true, cleansable: false, label: 'Nulled',  icon: '🔇', immuneKey: 'null_immune' },
+  // `nulled` = Null Zone („This counts as a negative status effect"): heilbar wie jeder andere (Spielgestalter 24.12.2026).
+  nulled:  { negative: true, cleansable: true,  label: 'Nulled',  icon: '🔇', immuneKey: 'null_immune' },
   // `bound` (Forbidden Zone, future restraint cards) prevents the hero
   // from performing Actions but does NOT silence their hero / ability /
   // creature effects — passive auras, ability triggers, and reactions
@@ -506,9 +505,7 @@ function getNegativeStatuses() {
 }
 
 /** Negative statuses that healing/cleanse cards (Juice, Beer, Cure, etc.)
- *  are allowed to remove. Excludes permanent lockouts like `negated` and
- *  `nulled` which represent the opponent having taken control / silenced
- *  the target — undoing those would break intended card balance. */
+ *  are allowed to remove (nicht: Einträge mit `cleansable: false`). */
 function getCleansableStatuses() {
   return Object.entries(STATUS_EFFECTS).filter(([, v]) => v.negative && v.cleansable !== false).map(([k]) => k);
 }

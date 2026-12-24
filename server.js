@@ -14405,7 +14405,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // (Herkunft + Zielstapel stehen oben, vor dem Flug.)
     if (chainResult.negated) {
       // `hi` = Handplatz vor der Entnahme — der Diebstahl-Flug startet dort.
-      await room.engine.routeNegatedInitialCard(pileOwner, potionName, chainResult, hi);
+      await room.engine.routeNegatedInitialCard(pileOwner, potionName, chainResult, hi, { flugLaeuft: cardType === 'Potion' });   // der Flug in den Gelöscht-Stapel ging eben schon raus
       if (cardType === 'Potion') checkPotionLock(ps, gs, pi);   // negiert ist trotzdem gespielt (Nicolas, Spielgestalter 23.12.2026)
     } else if (gs._spellPlacedOnBoard) {
       // Targeting Artifact-Creatures (Powder Keg etc.) — the script's

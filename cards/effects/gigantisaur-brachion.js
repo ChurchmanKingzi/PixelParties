@@ -189,6 +189,7 @@ module.exports = {
         source: CARD_NAME,
       });
       if (!kosten.bezahlt) return;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, pi, inst.heroIdx, { quelle: ctx.source, negiert: 'schaden' })) { engine.sync(); return; }   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
 
       // Nutzlose Aktivierung: bezahlt, aber die Umleitung findet nicht statt — der Held nimmt den Schaden.
       if (nichtUmleitbar) {

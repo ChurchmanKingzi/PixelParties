@@ -135,7 +135,7 @@ const SZENEN = {
     for (const gold of [0, 3]) { const g = await game({ hand: ['Deepsea Pirate'], heroes: [{ abil: [SM], sup: ['Sandy Blob'] }] }, { gold }, { phase: 3 }); const v = g.ps[0].gold; await g.play(0, 'Deepsea Pirate', { hero: 0, slot: 1 }); r.push([gold, g.ps[0].gold - v, zahl(g, /Sandy Blob/)]); }
     return r;
   },
-  // Thicket: die Creature im Dickicht ist auch für Shapeshift, Deepsea Castle und Guard Change nicht wählbar; ist sie die einzige, sind Divine Gift of the Deepsea und Unwarranted Burst of Courage nicht spielbar
+  // Thicket: die Creature im Dickicht ist auch für Shapeshift und Guard Change („choose") nicht wählbar, für Deepsea Castle schon; ist sie die einzige, sind Divine Gift of the Deepsea und Unwarranted Burst of Courage nicht spielbar
   dickicht: async () => {
     const r = [], C = 'Cannon Tower';
     for (const k of ['Shapeshift', 'Divine Gift of the Deepsea', 'Unwarranted Burst of Courage', 'Guard Change', 'Deepsea Castle']) for (const mit of [true, false]) {

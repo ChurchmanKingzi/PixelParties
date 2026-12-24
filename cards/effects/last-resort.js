@@ -66,6 +66,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    Zug schon Schaden ausgeteilt wurde.
 // ═══════════════════════════════════════════
 
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
+
 const CARD_NAME = 'Last Resort';
 
 module.exports = {
@@ -106,7 +108,10 @@ module.exports = {
       if (!nutzer?.name || nutzer.hp <= 0) { gs._spellCancelled = true; return; }
 
       // ★ Der Stand VOR dem eigenen Tod (s. Kopf).
-      const schaden = Math.max(0, nutzer.hp) * 2;
+      // Wirkt eine Creature (Demon's Gate), ist sie „the user": ihre HP zählen, und sie wird danach besiegt.
+      const kreatur = kreaturAlsAnwender(engine)?.inst || null;
+      const name = kreatur ? kreatur.name : nutzer.name;
+      const schaden = Math.max(0, kreatur ? (kreatur.counters.currentHp ?? engine.getEffectiveCardData(kreatur)?.hp ?? 0) : nutzer.hp) * 2;
 
       const ziel = await ctx.promptDamageTarget({
         side: 'any',
@@ -114,8 +119,8 @@ module.exports = {
         damageType: 'destruction_spell',
         baseDamage: schaden,
         title: CARD_NAME,
-        description: `Deal ${schaden} damage (twice ${nutzer.name}'s current HP). `
-          + `${nutzer.name} is defeated afterwards.`,
+        description: `Deal ${schaden} damage (twice ${name}'s current HP). `
+          + `${name} is defeated afterwards.`,
         confirmLabel: `💥 ${schaden} Damage!`,
         confirmClass: 'btn-danger',
         cancellable: true,
@@ -167,7 +172,12 @@ module.exports = {
         });
 
         // ── „The user is defeated afterwards." ────────────────────
-        const lebt = gs.players[heldSeite]?.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
+        const lebt = kreatur ? null : gs.players[heldSeite]?.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
+        if (kreatur && kreatur.zone === 'support' && engine.cardInstances.includes(kreatur)) {
+          engine._broadcastEvent('play_zone_animation', { type: 'last_resort_blast', owner: engine.physicalSide(kreatur), heroIdx: kreatur.heroIdx, zoneSlot: kreatur.zoneSlot, duration: 1400 });
+          await engine._delay(260);
+          await engine.actionDestroyCard(quelle, kreatur, { sourceName: CARD_NAME });
+        }
         if (lebt?.name && lebt.hp > 0) {
           // Der Nutzer geht in derselben Detonation unter — dieselbe
           // Explosion, nur auf SEINEM Platz.
@@ -196,7 +206,7 @@ module.exports = {
       // ── Zuletzt: keine weiteren Treffer in diesem Zug ───────────
       ps.damageLocked = true;
       engine.log('last_resort', {
-        player: ps.username, hero: nutzer.name, damage: schaden,
+        player: ps.username, hero: name, damage: schaden,
       });
       engine.log('damage_locked', { player: ps.username, by: CARD_NAME });
       engine.sync();

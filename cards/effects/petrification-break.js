@@ -118,7 +118,7 @@ module.exports = {
       const slotIdx = frei.includes(wunsch) ? wunsch : frei[0];
       const host = { owner: seite, heroIdx, slotIdx };
       const inst0 = await placeAttachment(ctx, CARD_NAME, host, { skipMagicImmune: true, skipEnterHook: true });
-      if (!inst0) { gs._spellCancelled = true; return; }
+      if (!inst0) return;   // abgefangen (Energy Aura, Resistance): gespielt, die Karte geht in die Ablage
       const res = { host, inst: inst0 };
       const inst = res.inst;
 

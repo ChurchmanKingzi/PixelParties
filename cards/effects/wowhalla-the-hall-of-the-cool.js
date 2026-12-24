@@ -180,6 +180,7 @@ module.exports = {
     });
     if (!confirmed) return null;
     await ctx.popCoolnessStackTo(pi, 'delete', { source: CARD_NAME });
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, -1, { quelle: info.source ? { name: info.source.name, owner: info.sourceOwner } : null, sourceOwner: info.sourceOwner, negiert: 'effekt' })) return null;   // „you may … to negate": kettbar, der Preis bleibt bezahlt
     return { negated: true };
   },
 };

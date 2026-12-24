@@ -307,6 +307,7 @@ async function _zahleTribut(ctx) {
       confirmLabel: '🌊 Confirm Tribute',
       confirmClass: 'btn-danger',
       cancellable: true, cpuZahlt: feste,
+      ignoreUntargetable: true,   // „by returning …", kein „choose": Thicket nimmt die Creature nicht aus (Spielgestalter 24.12.2026)
       maxTotal: targets.length,
       minRequired: hatStapel ? 1 : SACRIFICE_SPEC.minCount,   // W19a: ein Stapel-Ziel zaehlt fuer mehrere Kreaturen (unten nachgeprueft)
       minSumLevel: SACRIFICE_SPEC.minSumLevel,

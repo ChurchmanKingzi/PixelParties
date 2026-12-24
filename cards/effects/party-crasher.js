@@ -9,7 +9,7 @@
 //  ── BAUFORM: ZWEI FENSTER (wie Flesh-Eating Swarm Trap), weil Karten ihren Helden an zwei Stellen wählen ──────────────────────
 //  ① WAHL BEIM SPIELEN (Kettenfenster, `isReaction` + `reactionCondition`): Tränke, Artefakte (Coffee …), Ausrüstung, Attachments und Ability-Anlegen wählen ihren Helden mit dem Ausspielen. Der
 //     Server trägt ihn als `chosenHero` (genau einer) bzw. `chosenHeroes` (alle gewählten) am Anfangsglied der Kette ein; Party Crasher negiert dieses Glied (`negateChainLink`, die Karte geht auf die
-//     Ablage) und schlägt zu. Nur Karten AUS DER HAND (keine Brett-Aktivierung, keine Platzierung).
+//     Ablage, eine Potion in den Gelöscht-Stapel) und schlägt zu. Nur Karten AUS DER HAND (keine Brett-Aktivierung, keine Platzierung).
 //  ② WAHL IM EFFEKT (Post-Target-Fenster, `isPostTargetReaction`, Schwester von Invisibility Cloak / Accidental Dodge): das zentrale Zielfenster der Engine (`_checkPostTargetHandReactions`) öffnet nach
 //     JEDER Heldenwahl einer Karte oder eines Effekts, die erst beim Auflösen wählt (Attacks, Spells, Kreaturen-, Helden-, Ability-Effekte — z. B. Alex' „hänge eine Ability an einen anderen Helden").
 //     Der Kartentext sagt „chooses" → die Engine bietet sie nur bei einer echten WAHL an, nie bei einem Treffer ohne Wahl (`_waehltZielKarte`). Wurde die Karte schon in ① abgefangen
