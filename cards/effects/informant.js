@@ -166,9 +166,6 @@ module.exports = {
       top: oben.length, bottom: unten.length,
       topCards: oben, bottomCards: unten,
     });
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'deck_shuffle', owner: oi, heroIdx: -1, zoneSlot: -1,
-    });
     engine.sync();
     return true;
   },

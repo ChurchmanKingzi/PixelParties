@@ -17,7 +17,7 @@
 //   lib/                          server-anhang.js (hängt sich per `node -r` an server.js, ändert keine Datei), aufnahme.js, uhr.js (virtuelle Uhr: jedes Bild ist
 //                                 berechnet, nicht abgefilmt), boot.js/cdp.js/render.js (Bild für Bild über chrome-headless-shell), mix.py (Ton aus public/sounds + public/music).
 //
-//   partien/<name>/thumbnail.js   Vorschaubild (Ebenen im 640×360-Raster und Karten in voller Auflösung, siehe lib/thumbnail.js).
+//   partien/<name>/thumbnail.js   Vorschaubild (Ebenen im 640×360-Raster und Karten in voller Auflösung oder Originalgrafik aus Sheets und Kartenbildern, auch mehrere Varianten, siehe lib/thumbnail.js).
 //
 // Reihenfolge: aufnahme → bilder (prüfen, Drehbuch anpassen, einzelne Stellen mit --bei) → film → thumbnail. Lange Läufe im Hintergrund starten.
 // Aufnahme nicht aufheben: sie entsteht jederzeit neu aus partie.js. Meldet `bilder` „Nie ausgelöst“, hat das Spiel ein Ereignis umbenannt oder zusammengefasst → ZERLEGE in buehne/regie.js.
