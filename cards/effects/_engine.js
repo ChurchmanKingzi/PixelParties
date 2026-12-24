@@ -49,6 +49,7 @@ const { gainedNames, heroScriptsOf, heroScriptOf, eigenesHeldenSkript } = requir
 const { charges: ladungenLesen } = require('./_charges');
 const ScTracking = require('./_sc-tracking');   // v1381
 const SpyShared = require('./_spy-shared');   // Spy in the Enemy's Camp: Spionage-Marke an der Kreatur
+const schutzRegie = require('./_schutz-regie');   // Rettungs-Dash der Monias, Martyry und Challenge (nur Darstellung)
 const heinzLaser = require('./_heinz-laser-shared');   // Angriffsbild von Mecha Pilot Heinz (nur Darstellung)
 const ZugFristen = require('./_zug-fristen');   // W68a: „nur echte Züge zählen"
 // ★ W63d: Ereignisse, die den Beginn einer Aktion ANKÜNDIGEN, aber noch keine sichtbare Wirkung sind: sie lösen den Commit des Auftritts nicht aus (nur Protokoll + Flug/Aktivierungsschein).
@@ -3575,6 +3576,7 @@ class GameEngine {
       if (_alt && _alt.turn === this.gs.turn && _alt.phase === this.gs.currentPhase) { if (!_alt.ok) hookCtx.cancelled = true; return; }
       await this.runHooks(hookName, hookCtx);
       _reg[_sk] = { ok: !hookCtx.cancelled, turn: this.gs.turn, phase: this.gs.currentPhase };
+      if (hookCtx.cancelled && this._schutzRettungen) await schutzRegie.frei(this);   // Cool Rescuer Monia: Bilder des Effekts und ihr Dash zusammen
       return;
     }
     // ★ 24.10. (Xal): kommt eine Karte auf den Brett, die Abilities in Support Zonen erlaubt (Xalibur), gelten die dort wegen der Schlange liegen
@@ -7748,7 +7750,10 @@ class GameEngine {
     }
     try {
       if (this._heinzLaser && target) await heinzLaser.treffer(this, source, this._heldOrt(target));
+      if (this._schutzHalt) await schutzRegie.frei(this);
+      if (this._schutzUmleitung) await schutzRegie.vorTreffer(this, target);
       const _res = await this._actionDealDamageImpl(source, target, amount, type, opts);
+      if (this._schutzUmleitung) schutzRegie.nachTreffer(this, target);
       // W50a (Ricochet, Al 22.10.2026): ein abgebrochener/negierter/immuner Treffer hat Kettenbetrag 0 — alle Folgetreffer sind dann 0
       // (treffen aber weiter, On-Hit-Effekte bleiben).
       if (opts?.vollOut && (_res?.cancelled || _res?.umgeleitet)) opts.vollOut.wert = 0;
@@ -10816,6 +10821,7 @@ class GameEngine {
     await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
     // Cool Birthday Girl Monia: ein EIGENES Fenster für diese Karte (jede Wirkungsart: Heilung, Marken, HP, Buffs … — auch Tempeste Moanas Equips/Attachments, die als Kreaturen zählen).
     if (!hookCtx.cancelled && await require('./_monia-geburtstag-shared').fenster(this, inst, owner, name)) hookCtx.cancelled = true;
+    if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);
     const erlaubt = !hookCtx.cancelled;
     if (!erlaubt) this.log('creature_effect_negated', { creature: inst.name, effect: art, by: name || 'effect' });
     return erlaubt;
@@ -13599,6 +13605,7 @@ class GameEngine {
       await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
       // Cool Birthday Girl Monia: Heilung durch den Gegner ist ein „affect" (auch bei Tempeste Moanas Equips/Attachments, die als Kreaturen zählen).
       if (!hookCtx.cancelled && await require('./_monia-geburtstag-shared').fenster(this, target, (source && typeof source === 'object') ? (source.controller ?? source.owner) : undefined, (source && typeof source === 'object' ? source.name : source) || null)) hookCtx.cancelled = true;
+      if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);
       if (hookCtx.cancelled) return;
     }
     // ★ Inverted Centaur (Kreatur): Heilung eines Gegner-Ziels wird zu Schaden (vor dem Anti-Grav-Fenster).
@@ -33719,6 +33726,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Aufladen vor dem Dash (app-fx-68): das Ramm-Ereignis desselben Atemzugs hat dem Client `lade` ms Vorlauf gegeben, der Kontakt liegt also `lade` ms spaeter — die
     // naechste Wartezeit des Skripts (`_delay`, `rammeBisKontakt`) verlaengert sich um genau diese Zeit, damit Zonen-Animationen und Schaden weiter im Kontakt-Moment landen.
     if (this._rammLadeSchuld) { ms += this._rammLadeSchuld; this._rammLadeSchuld = 0; }
+    if (this._schutzUmleitung) ms += schutzRegie.vorlaufSchuld(this);
+    if (this._schutzHalt && schutzRegie.verzoegern(this, ms)) return Promise.resolve();   // Bilder liegen bei der Regie: die Wartezeit läuft mit ihnen ab
     // „Die Engine arbeitet noch": der Server zaehlt eine Aktion nur als stillschweigend
     // verworfen (`action_rejected`), wenn nach 2 s kein neuer Zustand kam UND die
     // Engine bis dahin nichts mehr getan hat (server.js, `AKTION_VERWORFEN_NACH_MS`).
@@ -43389,6 +43398,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Abschluss wie in jedem anderen Hand-Reaktionsweg: der Held, der sich stellt, hat die Attack/den Spell AUSGEFÜHRT (`afterSpellResolved`, `onReactionResolved`: The Brewer's Blade …).
       await this._rxAufgeloest(ps, cardName, plan.casterIdx ?? plan.heroIdx, { heroOwner: plan.casterSeite ?? plan.heroSeite ?? targetOwnerIdx });
+      if (result.davor) schutzRegie.umleiten(this, result.davor.seite, result.davor.heroIdx, selected, cardName, result.davor.danach);   // Martyry/Challenge: der Anwender wirft sich davor (erst hier: der Abschluss der Reaktion beendet Auflösungen)
       return result.redirectTo;
     }
 
@@ -44283,6 +44293,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (v.auto) return v.auto;
       promptData = v.promptData;
     }
+    if (this._schutzHalt) await schutzRegie.frei(this);   // eine andere Frage: erst die zurückgehaltenen Bilder (Monias eigene laufen in `waehrendFrage`)
     promptData = this._galerieKopien(promptData);
     this._beobachtePrompt(playerIdx, promptData);   // Atta: jedes Zeigen gesuchter Karten ist ein Aufdecken
     if ((promptData?.type === 'cardGallery' || promptData?.type === 'cardGalleryMulti') && promptData.role !== 'krates-search') {
@@ -45382,6 +45393,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const r = await this._triggerGateCheckTor(this.torSeite(zielInst, targetOwnerIdx), sourceName, quelleBesitzer, zielName);
     if (zielInst && !this._isGateShielded(this.torSeite(zielInst, targetOwnerIdx), quelleBesitzer)) {
       await require('./_monia-geburtstag-shared').fenster(this, zielInst, quelleBesitzer, sourceName);
+      if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);
     }
     return r;
   }
@@ -46892,6 +46904,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * produce only ONE surprise prompt with the total count.
    */
   async _flushSurpriseDrawChecks() {
+    if (this._schutzHalt || this._schutzRettungen || this._schutzUmleitung || this._schutzLetztes) await schutzRegie.effektEnde(this);
     // Clear Defending the Gate shield + per-resolution decline memory
     // at end of effect resolution (one batched prompt per effect; a
     // new effect can prompt again).
@@ -68750,6 +68763,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this._isGateShielded(this.torSeite(e.inst, e.inst.controller ?? e.inst.owner), this._gateQuelleVon(e.source))) continue;   // das Tor schützt schon
       await require('./_monia-geburtstag-shared').fenster(this, e.inst, this._gateQuelleVon(e.source), e.source?.name || null);
     }
+    if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);   // Bilder des Angriffs und Monias Dash zusammen
     // Cancel entries for gate-shielded players
     for (const e of entries) {
       if (e.cancelled) continue;
@@ -71643,6 +71657,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (event === 'reaction_chain_done' && this._pfeilSchild && !this._pfeilSchild.aktiv && !this._pfeilSchild.fertig) this._pfeilSchild.aktiv = true;   // Pfeilsalve: ab Kettenende scharf
     if (this._pfeilSchild && this._pfeilSchild.t0 && Date.now() - this._pfeilSchild.t0 > 30000) this._pfeilSchild = this._pfeilSchild.davor || null;   // Sicherheitsnetz: abgelaufenes Kugelhagel-Schild
     if (this._pfeilSchild && this._pfeilSchild.aktiv && require('./_arrows-shared').PFEIL_SCHILD_EVENTE.has(event)) { this._pfeilSchild.puffer.push([event, data, opts, Date.now()]); return; }
+    { const r = schutzRegie.bild(this, event, data, opts); if (r === true) return; if (r) data = r.data; }   // Rettungs-Dash: zurückgehalten oder auf den Platz des ursprünglichen Ziels umgeschrieben
     // W6: Tokens fliegen nicht zu einem Stapel, sie zerfallen (`token_disintegrate`, siehe `_tokenZerfallSenden`).
     if (event === 'play_pile_transfer') { data = this._tokenStapelFlug(data); if (!data) return; }
     // 23.10. (Luck, Liquid Luck — „Whenever your opponent plays a card"): die Reaktionsfenster und selbstspielenden Reaction-Karten melden ihren Play nur als Flug mit

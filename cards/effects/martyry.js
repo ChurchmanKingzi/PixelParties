@@ -168,27 +168,6 @@ module.exports = {
     await engine._delay(600);
     engine._broadcastEvent('reaction_chain_done', {});
 
-    // ── Animation: Martyry hero rams into the original target to protect it ──
-    const originalOwner = selected.owner;
-    const originalHeroIdx = selected.heroIdx;
-    const originalZoneSlot = selected.type === 'hero' ? undefined : selected.slotIdx;
-
-    // v1316 (Als Vorgabe 23.9.): nur bis zum AUFPRALL warten — die
-    // umgeleitete Wirkung setzt im Moment der Beruehrung ein, der
-    // Rueckflug laeuft im Client weiter.
-    await engine.rammeBisKontakt({
-      sourceOwner: heroSeite, sourceHeroIdx: selectedHeroIdx,
-      targetOwner: originalOwner, targetHeroIdx: originalHeroIdx,
-      targetZoneSlot: originalZoneSlot,
-      cardName: martyrHero.name, duration: 1200,
-    });
-
-    // Heal sparkle on the protected target
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'heal_sparkle', owner: originalOwner, heroIdx: originalHeroIdx,
-      zoneSlot: selected.type === 'hero' ? -1 : selected.slotIdx,
-    });
-
     engine.log('martyry', {
       player: ps.username,
       martyrHero: martyrHero.name,
@@ -197,6 +176,7 @@ module.exports = {
     });
     engine.sync();
 
-    return { redirectTo: plan.redirectTo };
+    // Der Held rast mit Beginn der Angriffsanimation vor das Ziel, bekommt sie dort ab und fliegt danach zurück (`_schutz-regie.js`); am geretteten Ziel funkelt es zum Schluss.
+    return { redirectTo: plan.redirectTo, davor: { seite: heroSeite, heroIdx: selectedHeroIdx, danach: { type: 'heal_sparkle' } } };
   },
 };

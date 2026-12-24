@@ -133,6 +133,7 @@
         const fx = fr.left + fr.width / 2 + fo.dx;
         cx = fx + (fx > cx ? -1 : 1) * (fr.width / 2 + sp.w * P / 2 + 2 * S); ref = fr.top + fr.height * 0.45 + fo.dy; d = 0;
       }
+      if (el._ppFx140Ort) { const o140 = el._ppFx140Ort(); cx = o140.cx; ref = o140.top; d = 12 * S + sp.h * P / 2; }   // Martyry/Challenge: der Held steht gerade am Platz des Ziels
       // Platz am Ziel: die ersten freien von Mitte, rechts, links, dann eine Reihe höher
       const jetzt = performance.now(), liste = (PLAETZE.get(el) || []).filter((p) => p.bis > jetzt);
       let idx = 0; while (liste.some((p) => p.idx === idx)) idx++;

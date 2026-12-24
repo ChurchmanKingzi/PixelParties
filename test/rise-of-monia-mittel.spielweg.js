@@ -155,7 +155,7 @@ const SZENEN = {
         return alt(pi, cfg);
       };
       const folge = []; const senden = t.e._broadcastEvent;
-      t.e._broadcastEvent = function (name, d, ...r) { if ((name === 'card_reveal' || name === 'play_ram_animation') && d.cardName === MONIA) folge.push(name); return senden.call(this, name, d, ...r); };
+      t.e._broadcastEvent = function (name, d, ...r) { if ((name === 'card_reveal' || name === 'play_schutz_dash') && d.cardName === MONIA) folge.push(name); return senden.call(this, name, d, ...r); };
       await t.e.runHooks('onGameStart', {});
       const q = { name: 'Icebolt', owner: 0, controller: 0, heroIdx: 0 };
       if (art === 'destroy') await t.e.actionDestroyCard(q, b, { sourceOwner: 0 });

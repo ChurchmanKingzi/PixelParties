@@ -926,6 +926,7 @@
           const kt = e.kind === 'hero' ? kopfOben(el) : null;                // Balken über dem Kopf der Figur (sonst über der Zone)
           let top = (kt != null ? Math.min(kt, r.top) : r.top) - 11 * S; if (top < 13 * S) top = 13 * S;
           e.rc = { S, bw: Math.max(16, rd(r.width / S)), x: rd(r.left + r.width / 2 + fo.dx), y: rd(top + fo.dy) };
+          if (el._ppFx140Ort) { const o = el._ppFx140Ort(); e.rc.x = rd(o.cx); e.rc.y = rd(Math.max(13 * S, o.top - 11 * S)); }   // Martyry/Challenge (app-fx-140): der Balken steht über der Figur am Platz des Ziels
           { const dt = performance.now() - e.t; e.t += dt; for (const v of e.ev) v.t += dt; }   // Lebensdauer und Animation beginnen mit dem ersten sichtbaren Bild
         }
         if (t0) hpMessen('__ppFx52HpRect', performance.now() - tr0);
