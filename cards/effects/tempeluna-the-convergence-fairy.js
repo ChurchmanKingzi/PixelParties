@@ -100,23 +100,6 @@ function heldeninstanz(engine, pi, heroIdx) {
     c.owner === pi && c.zone === 'hero' && c.heroIdx === heroIdx) || null;
 }
 
-/**
- * Gewonnene Effekte, die einen AKTIVIERBAREN Heldeneffekt mitbringen
- * (heute: „Jenny, the Class Fairy"). Tempelunas eigener Effekt ist
- * das Anlegen — ohne diese Sammlung waere Jennys Effekt unerreichbar,
- * weil die Engine je Held nur EINEN `heroEffect` kennt.
- */
-function gewonneneAktiveffekte(engine, pi, heroIdx) {
-  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
-  const raus = [];
-  for (const name of gainedNames(hero)) {
-    const sc = loadCardEffect(name);
-    if (!sc?.heroEffect || typeof sc.onHeroEffect !== 'function') continue;
-    raus.push({ name, script: sc });
-  }
-  return raus;
-}
-
 module.exports = {
   // ── AUFSTIEG ────────────────────────────────────────────────────
   // „on top of a 'Luna' or 'Tempeste' you control by deleting the
@@ -280,12 +263,8 @@ module.exports = {
     const kannAnlegen = engine.gs.hoptUsed?.[heldenSperreKey('hero-effect:tempeluna-attach', pi)] !== engine.gs.turn
       && freieZonen(engine.gs.players[feld], heroIdx).length > 0
       && anlegbareFeen(engine, pi, heroIdx, feld).length > 0;
-    if (kannAnlegen) return true;
-    // … aber das Menue steht auch offen, wenn nur ein GEWONNENER
-    // Aktiveffekt uebrig ist (Jenny).
-    return gewonneneAktiveffekte(engine, feld, heroIdx)
-      .some(({ script }) => typeof script.canActivateHeroEffect !== 'function'
-        || script.canActivateHeroEffect(ctx));
+    // Gewonnene Aktiveffekte (Jenny) stehen mit eigenem Eintrag und eigener Sperre im Menue der Engine (`getActiveHeroEffects`) — hier zaehlt nur das Anlegen.
+    return kannAnlegen;
   },
 
   async onHeroEffect(ctx) {
@@ -301,64 +280,13 @@ module.exports = {
     const hero = ctx.attachedHero ?? hostPs?.heroes?.[heroIdx];
     if (!ps || !hostPs || !hero?.name || hero.hp <= 0) return false;
 
-    // ── Was steht zur Wahl? ────────────────────────────────────────
-    // Tempelunas eigener Effekt plus jeder gewonnene Aktiveffekt. Die
-    // Engine kennt je Held nur EINEN `heroEffect`; ohne dieses Menue
-    // waere Jennys Effekt unter Tempeluna tot.
     // v1275: pro Spieler (Ruling 22.9.), siehe `_hero-hopt-shared.js`.
     const eigenerHopt = heldenSperreKey('hero-effect:tempeluna-attach', pi);
     const eigenOffen = gs.hoptUsed?.[eigenerHopt] !== gs.turn
       && freieZonen(hostPs, heroIdx).length > 0
       && anlegbareFeen(engine, pi, heroIdx, feld).length > 0;
 
-    const fremde = gewonneneAktiveffekte(engine, feld, heroIdx).filter(({ name, script }) => {
-      // v1275: derselbe Schluessel wie der Aktiveffekt der Fee selbst —
-      // eine gewonnene Fee und eine echte auf derselben Seite teilen sich
-      // die Sperre (Ruling 22.9.).
-      if (gs.hoptUsed?.[engine.heroHoptKey(name, pi)] === gs.turn) return false;
-      if (typeof script.canActivateHeroEffect === 'function') {
-        try { return !!script.canActivateHeroEffect(ctx); } catch { return false; }
-      }
-      return true;
-    });
-
-    if (!eigenOffen && fremde.length === 0) return false;
-
-    let wahl = eigenOffen ? 'attach' : fremde[0].name;
-    if (eigenOffen && fremde.length > 0) {
-      const optionen = [
-        { id: 'attach', label: '🧚 Attach a "Fairy" Hero' },
-        ...fremde.map(f => ({ id: f.name, label: `✨ ${f.name}` })),
-        { id: 'cancel', label: 'Cancel' },
-      ];
-      const gewaehlt = await engine.promptGeneric(pi, {
-        type: 'optionPicker',
-        title: CARD_NAME,
-        source: CARD_NAME,
-        description: 'Choose which effect to use.',
-        options: optionen,
-        cancellable: true,
-        showCard: CARD_NAME,
-      });
-      const id = (typeof gewaehlt === 'string') ? gewaehlt : (gewaehlt?.optionId ?? gewaehlt?.id);
-      if (!id || id === 'cancel') return false;
-      wahl = id;
-    }
-
-    // ── Gewonnener Aktiveffekt ─────────────────────────────────────
-    if (wahl !== 'attach') {
-      const treffer = fremde.find(f => f.name === wahl);
-      if (!treffer) return false;
-      const ergebnis = await treffer.script.onHeroEffect(ctx);
-      if (ergebnis === false) return false;
-      // Eigener HOPT-Schluessel je gewonnenem Effekt — sonst verbrauchte
-      // Jennys Einsatz Tempelunas Anlegen (die Engine stempelt sonst
-      // EINEN gemeinsamen Schluessel je Held).
-      if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[engine.heroHoptKey(wahl, pi)] = gs.turn;   // v1275
-      engine.sync();
-      return false;   // eigener Schluessel gesetzt → Engine-Stempel unterdruecken
-    }
+    if (!eigenOffen) return false;
 
     // ── Anlegen ────────────────────────────────────────────────────
     const kandidaten = anlegbareFeen(engine, pi, heroIdx, feld);
@@ -494,17 +422,13 @@ module.exports = {
     },
   }),
 
-  // Die CPU beantwortet ihre eigenen Galerien und das Menue — sonst
+  // Die CPU beantwortet ihre eigenen Galerien selbst — sonst
   // bricht die Engine jeden abbrechbaren Prompt fuer sie ab (v828).
   cpuResponse(engine, kind, payload) {
     if (kind !== 'generic') return undefined;
     if (payload?.type === 'cardGallery') {
       const erste = payload.cards?.[0] || payload.options?.[0];
       return erste || undefined;
-    }
-    if (payload?.type === 'optionPicker') {
-      const erste = (payload.options || []).find(o => o.id !== 'cancel');
-      return erste ? erste.id : undefined;
     }
     return undefined;
   },

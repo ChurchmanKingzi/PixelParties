@@ -177,9 +177,8 @@ module.exports = {
       // ── 3. Charme 1+: gleich beim Nutzer anlegen (optional, ohne Kosten) ──
       if (!hatCharme(engine, heroSeite, heroIdx)) return;
       if (!hasCardType(engine._getCardDB()[name], 'Artifact')) return;   // ein gestohlener Hero ist auf der Hand wieder ein Hero, kein Artifact mehr
-      const hand = ps.hand || [];
-      const handIdx = hand.length - 1;
-      if (handIdx < 0 || hand[handIdx] !== name) return;                       // die Karte liegt nicht (mehr) zuoberst — nichts anlegen
+      const handIdx = engine.handPlatzVon(pi, name);
+      if (handIdx < 0) return;                       // die Karte liegt nicht (mehr) auf der Hand — nichts anlegen
       const herkunft = engine._handOriginAt(ps, handIdx) ?? oi;
       if (!istAusruestTraeger(engine, pi, heroIdx, name, heroSeite, herkunft)) {
         engine.log('mine_equip_impossible', { player: ps.username, card: name });

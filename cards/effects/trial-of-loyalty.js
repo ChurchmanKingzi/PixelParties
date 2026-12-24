@@ -207,13 +207,13 @@ module.exports = {
         engine.sync();
         engine._broadcastEvent('play_zone_animation', {
           type: 'loyalty_birds', owner: pi, heroIdx: -1, zoneSlot: -1,
-          // ★ Der INDEX ist der eindeutige Anker: die Karte wurde
-          // gerade hinten angehaengt, steht also fest. Liegt schon eine
+          // ★ Der INDEX ist der eindeutige Anker (`handPlatzVon`: beim Zugang kann
+          // schon nachgezogen worden sein, Albrecht). Liegt schon eine
           // gleichnamige Karte auf der Hand, traefe eine reine
           // Namenssuche die falsche. Der Name bleibt als Rueckfall.
           // Loyalty selbst verlaesst die Hand erst NACH dieser
           // Schleife, die Indizes rutschen also zwischendurch nicht.
-          handIdx: ps.hand.length - 1,
+          handIdx: engine.handPlatzVon(pi, name),
           handCardName: name,
         });
         await engine._delay(500);

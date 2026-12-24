@@ -22,7 +22,7 @@ module.exports = {
 
       const uniqueNames = levelNullNamen(engine, pi);
       const count = uniqueNames.size;
-      if (count === 0) return;
+      if (count === 0 || require('./_draw-block-shared').drawBlockedFor(engine, pi, count)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
       // „you MAY draw …": Ja/Nein-Frage, wie beim Stufenanstieg (die CPU zieht wie bisher immer).
       const ja = await ctx.promptConfirmEffect({
         title: 'Shiny Slime',

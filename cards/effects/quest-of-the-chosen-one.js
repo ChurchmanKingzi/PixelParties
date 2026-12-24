@@ -51,7 +51,7 @@
 
 const { attachmentHostsFor, candidateHosts, pickAttachmentHost, placeAttachment } = require('./_attachment-shared');
 const { mainActionSlotFree } = require('./_of-kings-shared');
-const { drawWouldBeBlocked } = require('./_draw-block-shared');
+const { drawBlockedFor } = require('./_draw-block-shared');
 const deckProfile = require('./_deck-profile');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase (Lernkanal bleibt `abilityLossChoice`)
 
@@ -324,7 +324,7 @@ module.exports = {
       if (inst.counters._questZugTurn !== gs.turn) { inst.counters._questZugTurn = gs.turn; inst.counters._questGezogen = 0; }
       const bisher = inst.counters._questGezogen || 0;
       if (bisher >= MAX_ZIEHEN_PRO_ZUG) return;
-      if (drawWouldBeBlocked(engine, pi, 1)) return;
+      if (drawBlockedFor(engine, pi, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
 
       const antwort = await engine.promptGeneric(pi, {
         type: 'confirm',

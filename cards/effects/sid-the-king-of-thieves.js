@@ -210,7 +210,8 @@ module.exports = {
           const _taken_deckIdx = await engine.takeFromPile(ops, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
           if (!_taken_deckIdx) continue;
           const newInst = await engine.handZugang(ps, name, { von: 'deck', vonStapel: 'gegnerDeck', source: CARD_NAME });
-          const newHandIdx = ps.hand.length - 1;
+          const newHandIdx = engine.handPlatzVon(pi, name, newInst);   // nicht das Handende: Albrecht kann beim Zugang schon gezogen haben
+          if (newHandIdx < 0) continue;                                // gelöscht statt hinzugefügt bzw. schon wieder abgeworfen
 
           // W16f (H04-12): Herkunft über die EINE Stelle (platzbasiert `_handOriginals` + Instanz) — Spielen/Abwerfen lesen zuerst den
           // Platz; ohne ihn landete die geraubte Karte in SIDS Ablage statt in der des Besitzers.

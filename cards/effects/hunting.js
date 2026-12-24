@@ -97,7 +97,7 @@ module.exports = {
 
       // ── Hat DIESER Held die Creature besiegt? ────────────────────
       const quelle = ctx.source;
-      if (!quelle || !engine.quelleIstHeld(quelle, feld, hi)) return;
+      if (!quelle || ctx.istOpfer || !engine.quelleIstHeld(quelle, feld, hi)) return;
       // Kreatureneffekte zaehlen nicht als „dieser Held besiegt" (s. Kopfkommentar) — auch wenn sie ihre Quelle mit dem `heroIdx` der Spalte bauen (Haressassin, Mr. Jiggles, 3-Headed Giant …).
       if (require('./_hooks').isCreatureSource(engine, quelle)) return;
 

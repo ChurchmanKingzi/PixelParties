@@ -47,6 +47,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, heldSeite } = require('./_hooks');
+const { istAngelegtesArtefakt } = require('./_equip-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Spirit of the Shattered Trident';
@@ -65,11 +66,7 @@ function ausruestungAm(engine, pi, heroIdx) {
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support') continue;
     if (inst.owner !== pi || inst.heroIdx !== heroIdx) continue;
-    if (inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (!istAngelegtesArtefakt(engine, inst)) continue;   // auch ein als Artifact angelegter Hero (Shapeshifter, Initiation Ritual, Fern)
     out.push(inst);
   }
   return out;

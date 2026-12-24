@@ -72,6 +72,43 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
   return out;
 }
 
+/** `fn()` mit dem Stand, als läge `cardName` schon auf `platz` — für Fragen nach dem Platz weiterer Equips (Einmal-Grenzen je Hero, Darions Stapel). Synchron, danach alles wie vorher. */
+function alsLaegeEs(engine, cardName, platz, fn) {
+  const ps = engine.gs.players[platz.side], muster = engine.cardInstances[0];
+  const zone = ps.supportZones[platz.heroIdx]?.[platz.slotIdx];
+  if (!zone || !muster) return fn();
+  const probe = new muster.constructor(cardName, platz.side, 'support', platz.heroIdx, platz.slotIdx);
+  zone.push(cardName);   // engine-direkt-ok: reine Probe, im finally zurückgesetzt
+  engine.cardInstances.push(probe);
+  try { return fn(); }
+  finally { zone.pop(); engine.cardInstances = engine.cardInstances.filter(c => c !== probe); }   // engine-direkt-ok: Rücksetzen der Probe
+}
+
+/** Je Hero ein Platz: gleichwertige freie Zonen desselben Heroes unterscheiden sich für die Zuordnung nicht. */
+const jeHeld = (plaetze) => plaetze.filter((p, i) => plaetze.findIndex(q => q.side === p.side && q.heroIdx === p.heroIdx) === i);
+
+/**
+ * Kommen ALLE diese (verschieden benannten) Equips unter, jedes dort, wo es normalerweise angelegt werden darf (`engine.handEquipPlaetze`: „a Hero you control", Gegner-Heroes, gesperrte
+ * Zonen, Zusatzzonen, Darions Stapel)? Sucht eine Zuordnung samt Reihenfolge — die Karten schließen sich über Einmal-Grenzen und den Platz gegenseitig aus.
+ */
+function kommenAlleUnter(engine, pi, namen) {
+  if (namen.length === 0) return true;
+  const wo = namen.map(n => jeHeld(engine.handEquipPlaetze(pi, n)));
+  if (wo.some(p => p.length === 0)) return false;
+  return namen.some((n, i) => {
+    const rest = namen.filter((_, j) => j !== i);
+    return rest.length === 0 || wo[i].some(p => alsLaegeEs(engine, n, p, () => kommenAlleUnter(engine, pi, rest)));
+  });
+}
+
+/** Die Plätze für `cardName`, nach denen auch alle in `rest` noch unterkommen. */
+function plaetzeMitRest(engine, pi, cardName, rest) {
+  const alle = engine.handEquipPlaetze(pi, cardName);
+  if (rest.length === 0) return alle;
+  const gut = jeHeld(alle).filter(p => alsLaegeEs(engine, cardName, p, () => kommenAlleUnter(engine, pi, rest)));
+  return alle.filter(p => gut.some(g => g.side === p.side && g.heroIdx === p.heroIdx));
+}
+
 async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, slotIdx, opts = {}) {
   const gs = engine.gs;
   const ps = gs.players[pi];
@@ -159,4 +196,4 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   return { pi: du, heroIdx, heroOwner };
 }
 
-module.exports = { isEquipArtifact, equipDestinations, equipArtifactToHero, instrumentDiscardTrigger };
+module.exports = { isEquipArtifact, equipDestinations, equipArtifactToHero, kommenAlleUnter, plaetzeMitRest, instrumentDiscardTrigger };

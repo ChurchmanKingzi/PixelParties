@@ -51,6 +51,7 @@ async function offerDraw(engine, pi, n) {
   const ps = engine.gs.players[pi];
   if (!ps) return;
   if (engine.spielerIstVonAreasAusgenommen(pi)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
+  if (require('./_draw-block-shared').drawBlockedFor(engine, pi, n) || !(ps.mainDeck || []).length) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
   const ok = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: CARD_NAME,

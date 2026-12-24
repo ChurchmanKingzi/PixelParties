@@ -78,7 +78,7 @@ function anhaengselZiele(engine, owner, heroIdx) {
     if (!cd) continue;
     const sub = String(cd.subtype || '').toLowerCase();
     const istAnhaengsel = cd.cardType === 'Spell' && sub === 'attachment';
-    const istAusruestung = cd.cardType === 'Artifact' && sub === 'equipment';
+    const istAusruestung = engine.istEquipArtifact(inst);   // auch ein als Artifact angelegter Hero und ein von Tempeste Moana erwecktes Equip
     if (!istAnhaengsel && !istAusruestung) continue;
     // Karten, die in der Support Zone als Ability zählen (Cloak of Edge), sind keine Ausrüstung.
     if (engine.countsAsAbilityInZone?.(inst.name, inst)) continue;

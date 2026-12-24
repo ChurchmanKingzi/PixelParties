@@ -337,10 +337,13 @@ module.exports = {
         damage: DAMAGE, damageType: 'destruction_spell', sourceName: CARD_NAME,
         istFlaeche: !idaEinzel, hitDelay: 0, bilderGespielt: true,
         ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
-        wirkung: async () => {
+        wirkung: async ({ heroes, creatures }) => {
+          // Redirecting Aura: wer nicht mehr in der Trefferliste steht (umgelenkt), brennt nicht.
+          const trifft = (t) => t.type !== 'hero' ? creatures.some(c => c.id === t.inst.id)
+            : (heroes.some(h => h.owner === t.owner && h.heroIdx === t.heroIdx) || !!gs.players[t.owner]?.heroes?.[t.heroIdx]?.statuses?.shielded);
           for (let i = 0; i < targets.length; i++) {
             const t = targets[i];
-            if (preBurned[i] || !targetCanBeBurned(engine, t, pi)) continue;
+            if (preBurned[i] || !trifft(t) || !targetCanBeBurned(engine, t, pi)) continue;
             if (t.type === 'hero') {
               await engine.addHeroStatus(t.owner, t.heroIdx, 'burned', {
                 permanent: true, appliedBy: pi, _skipReactionCheck: true,

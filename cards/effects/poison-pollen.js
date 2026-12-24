@@ -78,6 +78,12 @@ module.exports = {
       }])).values()];
       const sr = await engine.statusHitSurpriseWindow(ctx.card, ziele.filter(z => z.type === 'hero'), 'decay_spell', { ziele });
       if (sr?.effectNegated) return;
+      for (const { von, nach } of sr?.umgeleitet || []) {   // Redirecting Aura: das neue Ziel bekommt, was der Wirt bekommen hätte
+        const ref = nach.inst || gs.players[nach.owner].heroes[nach.heroIdx];
+        const neu = { kind: nach.inst ? 'creature' : 'hero', owner: nach.owner, heroIdx: nach.heroIdx, slotIdx: nach.slotIdx, ref };
+        const weg = gs.players[von.owner].heroes[von.heroIdx];
+        for (const liste of [toPoison, toStun]) { const i = liste.findIndex(e => e.ref === weg); if (i >= 0) liste.splice(i, 1, neu); }
+      }
 
       // Visual spore rain — dedup so a target hit by both clauses doesn't
       // double up on the animation.

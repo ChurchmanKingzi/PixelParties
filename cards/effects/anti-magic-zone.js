@@ -125,6 +125,7 @@ module.exports = {
       const expiresAtTurn = (gs.turn || 0) + (gs.activePlayer === pi ? 2 : 3);   // im Zug des Gegners gewirkt (Magic Mirror): „your opponent's NEXT turn" ist erst der übernächste Zug
       const expiresForPlayer = pi;
 
+      let verschont = null;   // Redirecting Aura: Heroes, die der Spell nicht mehr trifft
       // ★ W15a (Al, R01-10 + Q156: „Jeder Treffer zählt, auch reines Status-Zufügen"): Fläche ohne Schaden öffnet wie ein Flächenschlag die „hit by"-Surprises
       // und die Hand-Reaktionen (Divine Gift of Rain, Barrier of Faith, Anti Magic Shield …) über ALLE Ziele des Bretts, bevor etwas wirkt.
       {
@@ -140,6 +141,7 @@ module.exports = {
         }
         const sr = await engine.statusHitSurpriseWindow(ctx.card, ziele.filter(z => z.type === 'hero'), 'decay_spell', { ziele });
         if (sr?.effectNegated) return;
+        verschont = sr?.verschont;
       }
 
       // Board-wide dark-magic swarm — hits every alive Hero AND
@@ -154,7 +156,7 @@ module.exports = {
         const ps = gs.players[p];
         for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
-          if (!hero?.name || hero.hp <= 0) continue;
+          if (!hero?.name || hero.hp <= 0 || verschont?.has(`${p}:${hi}`)) continue;
           // Anti-Magic-protected Heroes: skip the dark_swarm and play
           // the blue shield bubble instead (canonical "Anti Magic just
           // negated something" visual, shared with the per-target
@@ -202,7 +204,7 @@ module.exports = {
         const ps = gs.players[p];
         for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
-          if (engine._isHeroSpellProtected(hero, CARD_NAME)) continue;
+          if (engine._isHeroSpellProtected(hero, CARD_NAME) || verschont?.has(`${p}:${hi}`)) continue;
           await applyToHero(engine, p, hi, expiresAtTurn, expiresForPlayer, pi);
         }
       }

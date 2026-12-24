@@ -106,11 +106,14 @@ module.exports = {
 
       // ★ W14b (Q156, Al: „Jeder Treffer zählt, auch reines Status-Zufügen"): „hit by"-Surprises (Booby Trap, Toxic Trap) öffnen auch hier
       // (nach der Kostenzahlung, wie jede andere Abwehr der gewirkten Karte).
-      const sr = await engine.statusHitSurpriseWindow(ctx.card, heroTargets, 'decay_spell', {   // W15a (R01-10): + Hand-Reaktionen (Post-Target)
-        ziele: [...heroTargets.map(h => ({ type: 'hero', owner: h.owner, heroIdx: h.heroIdx })),
-                ...creatureTargets.map(inst => ({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name }))],
-      });
+      const ziele = [...heroTargets.map(h => ({ type: 'hero', owner: h.owner, heroIdx: h.heroIdx, hero: h.hero })),
+        ...creatureTargets.map(inst => ({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, inst }))];
+      const sr = await engine.statusHitSurpriseWindow(ctx.card, heroTargets, 'decay_spell', { ziele });   // W15a (R01-10): + Hand-Reaktionen (Post-Target)
       if (sr?.effectNegated) return;
+      if (sr?.umgeleitet) {   // Redirecting Aura: `ziele` ist schon umgebaut
+        heroTargets.splice(0, heroTargets.length, ...ziele.filter(z => z.type === 'hero'));
+        creatureTargets.splice(0, creatureTargets.length, ...ziele.filter(z => z.inst).map(z => z.inst));
+      }
 
       // ── Animation: petrify on every affected target ──
       for (const ht of heroTargets) {

@@ -47,8 +47,8 @@
 //  Ausrüstung treffen; die Zielliste des Effekts erzwingt das („redirect to another Hero with an Equip").
 //
 //  ── GRENZEN DES VERTRAGS ────────────────────────────────────────────────
-//  „Cannot be redirected"-Effekte (Truth-Seeing Eye, `cannotBeRedirected`) und der Erste-Runden-Schutz sperren die Umleitung wie bei allen Umleitern. Reine Statuseffekte ohne
-//  Trefferliste (die nicht über `dealDamageToTargets` laufen) lösen die Aura nicht aus.
+//  „Cannot be redirected"-Effekte (Truth-Seeing Eye, `cannotBeRedirected`) und der Erste-Runden-Schutz sperren die Umleitung wie bei allen Umleitern. Flächen ohne Schaden (Iceage,
+//  Poisoned Well, Cold-Hearted Yuki-Onna …; Spielgestalter 24.12.2026: „hit" = getroffen/betroffen) fragen über `engine.statusHitSurpriseWindow` → `flaecheUmleiten`.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  `play_zone_animation` `redirect_aura` (Pixelart, ANIM_REGISTRY): ein Ring wirbelt um den getroffenen Helden, ein Pixel-Komet fliegt mit Schweif zum neuen Ziel und schlägt dort ein.
