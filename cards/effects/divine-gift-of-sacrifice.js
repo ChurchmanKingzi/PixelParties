@@ -103,11 +103,13 @@ async function payOpferKosten(engine, pi, inst) {
     if (!bull || bull.zone !== 'support' || !engine.zaehltAlsHeld(bull)) return null;
     const bullMaxHp = bull.counters?.maxHp ?? engine._getCardDB()[bull.name]?.hp ?? 0;
     delete gs._kostenOpferWirker;
-    engine._broadcastEvent('play_zone_animation', { type: 'snake_devour', owner: sacTarget.owner, heroIdx: bull.heroIdx, zoneSlot: bull.zoneSlot });
+    const quelle = { owner: sacTarget.owner, heroIdx: bull.heroIdx, zoneSlot: bull.zoneSlot };
+    engine._broadcastEvent('play_gift_essence', { phase: 'merken', from: quelle });
+    engine._broadcastEvent('play_zone_animation', { type: 'snake_devour', ...quelle });
     await engine._delay(700);
     const weg = await engine.opfereKreatur(bull, { name: 'Divine Gift of Sacrifice', owner: pi, heroIdx: -1 }, { animation: false });
     if (!weg) return null;
-    return { heroIdx: -1, instId: bull.id, name: bull.name, maxHp: bullMaxHp };
+    return { heroIdx: -1, instId: bull.id, name: bull.name, maxHp: bullMaxHp, quelle };
   }
   const sacHero = ps.heroes[sacTarget.heroIdx];
   if (!sacHero?.name || sacHero.hp <= 0) return null;
@@ -120,7 +122,9 @@ async function payOpferKosten(engine, pi, inst) {
     gs._kostenOpferWirker = { pi, heroIdx: sacTarget.heroIdx, cardName: 'Divine Gift of Sacrifice' };
   }
 
-  // Step 3: Snake devour animation on sacrificed hero
+  // Step 3: Snake devour animation on sacrificed hero; der Client merkt sich vorher sein Bild — seine Essenz strömt in Step 5 in den Empfänger (app-fx-146)
+  const quelle = { owner: pi, heroIdx: sacTarget.heroIdx, zoneSlot: -1 };
+  engine._broadcastEvent('play_gift_essence', { phase: 'merken', from: quelle });
   engine._broadcastEvent('play_zone_animation', {
     type: 'snake_devour', owner: pi,
     heroIdx: sacTarget.heroIdx, zoneSlot: -1,
@@ -157,7 +161,13 @@ async function payOpferKosten(engine, pi, inst) {
     return null;
   }
 
-  return { heroIdx: sacTarget.heroIdx, name: sacHero.name, maxHp: sacMaxHp };
+  return { heroIdx: sacTarget.heroIdx, name: sacHero.name, maxHp: sacMaxHp, quelle };
+}
+
+/** Das Abbild des Opfers löst sich auf und strömt Pixel für Pixel in den Empfänger (app-fx-146); ohne bekannten Platz des Opfers der frühere Goldglanz. */
+function essenz(engine, opfer, to) {
+  const { szene, ESSENZ_MS } = require('./_film-szenen-shared');
+  return opfer.quelle ? szene(engine, 'play_gift_essence', { phase: 'essenz', from: opfer.quelle, to }, ESSENZ_MS) : szene(engine, 'play_zone_animation', { type: 'gold_sparkle', ...to }, 400);
 }
 
 /**
@@ -205,8 +215,7 @@ async function doSacrifice(engine, pi, opfer) {
   if (buffTarget.type === 'equip') {
     const bull = buffTarget.cardInstance;
     if (!bull || bull.zone !== 'support' || !engine.zaehltAlsHeld(bull)) return true;
-    engine._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', owner: buffTarget.owner, heroIdx: bull.heroIdx, zoneSlot: bull.zoneSlot });
-    await engine._delay(400);
+    await essenz(engine, opfer, { owner: buffTarget.owner, heroIdx: bull.heroIdx, zoneSlot: bull.zoneSlot });
     engine.increaseMaxHp(bull, opfer.maxHp, { source: { name: 'Divine Gift of Sacrifice', owner: pi } });
     engine.log('divine_gift_sacrifice', { player: ps.username, sacrificed: opfer.name, sacMaxHp: opfer.maxHp, buffed: bull.name, newMaxHp: bull.counters?.maxHp });
     if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
@@ -217,12 +226,8 @@ async function doSacrifice(engine, pi, opfer) {
   const buffHero = gs.players[buffTarget.owner]?.heroes?.[buffTarget.heroIdx];
   if (!buffHero?.name || buffHero.hp <= 0) return true;
 
-  // Step 5: Golden sparkles on buffed hero
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'gold_sparkle', owner: buffTarget.owner,
-    heroIdx: buffTarget.heroIdx, zoneSlot: -1,
-  });
-  await engine._delay(400);
+  // Step 5: Die Essenz des Opfers strömt in den Empfänger
+  await essenz(engine, opfer, { owner: buffTarget.owner, heroIdx: buffTarget.heroIdx, zoneSlot: -1 });
 
   // Step 6: Increase current and max HP
   // W13 (Q144): Resistance blockt den Max-HP-Gewinn (zentraler Pruefer; Opfer und Animation sind schon passiert).

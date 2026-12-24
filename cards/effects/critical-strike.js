@@ -10,6 +10,7 @@
 //  gold-red "CRITICAL!" text, and a spark fan.
 // ═══════════════════════════════════════════
 
+const { szene, KRAFT_MS } = require('./_film-szenen-shared');
 const CARD_NAME = 'Critical Strike';
 const ATK_MULT = 2;
 
@@ -64,6 +65,9 @@ module.exports = {
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true };   // Als Befund 29.9.: Brettseite des Angreifers
       const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);
 
+      // Kraft sammeln (app-fx-146), dann der Anlauf (Spielgestalter 24.12.2026: Animation aus dem Werbefilm)
+      await szene(engine, 'play_critical_charge', { owner: ctx.cardHeroOwner ?? pi, heroIdx }, KRAFT_MS);
+
       // Very fast ram — the cut is the hero-moment, not the approach.
       engine._broadcastEvent('play_ram_animation', {
         sourceOwner: ctx.cardHeroOwner, sourceHeroIdx: heroIdx,
@@ -76,7 +80,7 @@ module.exports = {
       // Signature cross-cut animation.
       engine._broadcastEvent('play_zone_animation', {
         type: 'critical_slash', owner: tgtOwner,
-        heroIdx: tgtHeroIdx, zoneSlot: impactSlot,
+        heroIdx: tgtHeroIdx, zoneSlot: impactSlot, wucht: true,   // der große goldene Kreuzhieb
       });
       await engine._delay(200);
 
@@ -97,6 +101,7 @@ module.exports = {
           );
         }
       }
+      engine.sync();   // die neuen HP gleich mit dem Hieb zeigen, nicht erst nach der Pause
       await engine._delay(350);
 
       engine.log('critical_strike', {

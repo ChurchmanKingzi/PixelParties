@@ -67,6 +67,7 @@
 
 const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { szene, kartenZone, TENTAKEL_MS } = require('./_film-szenen-shared');
 const { returnSupportCreatureToHand, fireReturnedBatch } = require('./_deepsea-shared');
 
 const CARD_NAME = 'Dark Deepsea God';
@@ -192,6 +193,11 @@ async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
     damage: DAMAGE, damageType: 'creature', sourceName: 'Dark Deepsea God', hitDelay: 0,
     surpriseCheck: false,
     trefferOpts: { sourceOwner: pi, canBeNegated: true },
+    // Grüne Tentakel neben jedem Ziel (app-fx-146), nach allen Reaktionsfenstern; der Schaden fällt mit ihrem Schlag
+    vorTreffer: ({ heroes, creatures }) => szene(engine, 'play_god_tentacles', {
+      from: kartenZone(engine, sourceInst),
+      targets: [...heroes.map(h => ({ owner: h.owner, heroIdx: h.heroIdx, zoneSlot: -1 })), ...creatures.map(c => kartenZone(engine, c)).filter(Boolean)],
+    }, TENTAKEL_MS),
   });
 
   engine.log('dark_deepsea_god_awakened', {

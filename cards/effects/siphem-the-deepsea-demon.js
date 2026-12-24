@@ -179,6 +179,7 @@ module.exports = {
 
     hero.deepseaCounters = count - n;
     if (hero.deepseaCounters <= 0) delete hero.deepseaCounters;
+    engine.sync();   // die verbrauchten Kugeln (app-fx-146) steigen von ihm auf, BEVOR der Strahl einschlägt
 
     // Orbital laser strike — red beam lances down from the top of the
     // screen onto the chosen target, flashes on impact, then damage

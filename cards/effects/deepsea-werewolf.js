@@ -17,6 +17,8 @@ const {
   canSummonPerTurnLimit,
   markSummonedPerTurnLimit,
 } = require('./_deepsea-shared');
+const { szene, zielZone, kartenZone, WOLF_MS } = require('./_film-szenen-shared');
+const { slimeGelandet: gelandet } = require('./_slime-shared');
 
 const CARD_NAME = 'Deepsea Werewolf';
 const DAMAGE = 80;
@@ -43,6 +45,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       markSummonedPerTurnLimit(ctx, CARD_NAME);
+      await gelandet(ctx);   // erst steht er mit seiner Figur auf dem Brett, dann greift er an (Spielgestalter 24.12.2026)
 
       const target = await ctx.promptDamageTarget({
         side: 'any', types: ['hero', 'creature'],
@@ -58,13 +61,10 @@ module.exports = {
 
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'claw_maul',
-        owner: target.owner,
-        heroIdx: target.heroIdx,
-        zoneSlot: target.type === 'hero' ? -1 : target.slotIdx,
-      });
-      await engine._delay(450);
+      // Die Figur springt aufs Ziel und schlägt dreimal zu (app-fx-146), der Schaden fällt mit dem dritten Hieb; ohne eigene Zone die Krallenstriche von früher.
+      const von = kartenZone(engine, ctx.card);
+      if (von) await szene(engine, 'play_werewolf_maul', { from: von, to: zielZone(target) }, WOLF_MS);
+      else await szene(engine, 'play_zone_animation', { type: 'claw_maul', ...zielZone(target) }, 450);
 
       if (target.type === 'hero') {
         const tHero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];

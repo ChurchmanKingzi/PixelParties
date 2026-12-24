@@ -135,3 +135,32 @@ test('Rain of Arrows: erst leuchten die zählenden Creatures auf, dann regnet es
     assert.deepEqual(lauf, n ? [['play_arrow_muster', 3], 580, 'regen'] : ['regen']);
   }
 });
+
+// ── Tiefsee gegen Toras (app-fx-146) ──
+test('app-fx-146: gebaut, verdrahtet, Einschlag und Wirkung auf demselben Zeitpunkt', () => {
+  const c = 'public/app-fx-146.jsx', b = require('../cards/effects/_film-szenen-shared'), brett = lies('public/app-board.jsx');
+  assert.ok(lies('scripts/build.js').includes("'app-fx-146'") && lies('public/index.html').includes('/dist/app-fx-146.js'));
+  for (const n of ['WICKEL_MS', 'WOLF_MS', 'HARPYIE_MS', 'TENTAKEL_MS', 'KRAFT_MS', 'ESSENZ_MS']) assert.equal(zahl(c, n), b[n], n);
+  for (const [ev, datei] of [['play_mummy_wrap', 'deepsea-mummy'], ['play_werewolf_maul', 'deepsea-werewolf'], ['play_harpy_feathers', 'metal-harpyformer'], ['play_god_tentacles', 'dark-deepsea-god'], ['play_critical_charge', 'critical-strike'], ['play_gift_essence', 'divine-gift-of-sacrifice']]) {
+    assert.ok(brett.includes(`['${ev}', `), ev); assert.ok(lies(`cards/effects/${datei}.js`).includes(`'${ev}'`), datei);
+  }
+  assert.ok(/FILM146\.forEach\(\(\[n, f\]\) => socket\.on/.test(brett) && /FILM146\.forEach\(\(\[n, f\]\) => socket\.off/.test(brett));
+  assert.ok(brett.includes('<window.PpFx146Wickel') && brett.includes('ebene="hinten"') && brett.includes('ebene="vorn"'), 'Bandagen und Kugeln hängen an der Figur');
+});
+
+test('Deepsea Mummy: erst gelandet, dann die Bandagen, dann die Betäubung mit Bild-Marke; Creatures ebenso', async () => {
+  const b = require('../cards/effects/_film-szenen-shared'), karte = require('../cards/effects/deepsea-mummy');
+  for (const ziel of [{ type: 'hero', owner: 1, heroIdx: 1 }, { type: 'equip', owner: 1, heroIdx: 0, slotIdx: 2, cardInstance: { name: 'X' } }]) {
+    const lauf = [], inst = { zone: 'support', heroIdx: 2, zoneSlot: 0, owner: 0, name: 'Deepsea Mummy' };
+    const e = { gs: { turn: 1, players: [{}, {}] }, physicalSide: () => 0, sync: () => lauf.push('sync'), log() {}, _delay: async (ms) => lauf.push(ms), _broadcastEvent: (n, d) => lauf.push([n, d]), async addHeroStatus(o, h, n, opts) { lauf.push([n, opts.optik, opts.animationType]); }, async applyCreatureStatus(i, n, opts) { lauf.push([n, opts.optik, undefined]); return true; } };
+    const ctx = { _engine: e, card: inst, cardName: inst.name, cardOwner: 0, cardController: 0, players: e.gs.players, promptDamageTarget: async () => ziel, promptConfirmEffect: async () => true, async promptConfirm() { return true; } };
+    await karte.hooks.onPlay(ctx);
+    const i = lauf.findIndex((x) => x[0] === 'play_mummy_wrap'); assert.ok(i > 1, 'nach der Landung'); assert.deepEqual(lauf[i][1], { from: { owner: 0, heroIdx: 2, zoneSlot: 0 }, to: b.zielZone(ziel) });
+    assert.equal(lauf[i + 1], b.WICKEL_MS); assert.deepEqual(lauf[i + 2], ['stunned', 'bandagen', undefined]);
+    assert.ok(!lauf.some((x) => x[1] && x[1].type === 'electric_strike'), 'kein Blitz mehr dazu');
+  }
+});
+
+test('Bild-Marke der Betäubung an Creatures: verschwindet mit der nächsten fremden Betäubung', () => {
+  assert.match(lies('cards/effects/_engine.js'), /if \(statusName === 'stunned'\) \{ if \(opts\.optik\) inst\.counters\.stunOptik = opts\.optik; else delete inst\.counters\.stunOptik; \}/);
+});

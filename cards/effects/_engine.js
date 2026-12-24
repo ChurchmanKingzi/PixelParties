@@ -25728,6 +25728,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // N5-09: „unheilbar"-Marke VOR dem Reaktionsfenster (`onStatusApplied` unten) setzen - sonst taut The Melting & Co. die Kreatur im Fenster ihres
     // eigenen Freeze noch auf (Cold Coffin stempelte erst nach dem Aufruf). Gleiche Konvention: `<status>Unhealable` am Zaehler.
     if (opts.unhealable) inst.counters[statusName + 'Unhealable'] = true;
+    if (statusName === 'stunned') { if (opts.optik) inst.counters.stunOptik = opts.optik; else delete inst.counters.stunOptik; }   // nur Bild: womit das Ziel betäubt wurde (Deepsea Mummy: Bandagen, app-fx-146); am Helden steht es im Status selbst
     if (opts._petrified) inst.counters._petrified = 1;   // Petrifier: Begleitmarke des Stuns (Schaden 0), vor dem Reaktionsfenster und auch nach einer Umlenkung
     if (opts.duration && opts.duration > 1) {
       const prev = inst.counters[statusName + 'Duration'] || 0;

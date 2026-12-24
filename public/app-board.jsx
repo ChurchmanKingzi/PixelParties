@@ -4319,7 +4319,8 @@ function ppJackMaske(cv, op) {
   cv.style.maskRepeat = 'repeat'; cv.style.webkitMaskRepeat = 'repeat';
   cv.style.imageRendering = 'pixelated';
 }
-function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons, risse }) {
+function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten, versteinert, eingefroren, effekte, unsichtbar, durchscheinen, eingeklappt, abgeblendet, aufstieg, statusIcons, risse, wickel, kugeln }) {
+  const hatteKugeln = useRef(false); if (kugeln > 0) hatteKugeln.current = true;   // Deepsea Counter (app-fx-146): bleibt eingehängt, damit auch die letzte Kugel noch aufsteigt
   const key = kreatur ? HeroIdleAnims.kreaturKey(cardName) : HeroIdleAnims.slug(cardName);
   // Eisblock: 'da' solange Frozen, danach kurz 'schmilzt' (zerspringt),
   // dann 'weg'.
@@ -4696,6 +4697,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   // und alles darunter als Strich überdeckte, sondern IM Steher hinter der Figur (`schattenStil`).
   const fussY = zahl(meta.footY) ?? kern.y1;
   const unterkante = Math.max(fussY, kern.y1);
+  const zellen = Math.max(1, Math.round(2.8125 / s)), kugelnDa = hatteKugeln.current && !kreatur && !versteinert && !aufstieg && !!window.PpFx146Kugeln && window.ppFx146Dauer();
   const drehpunkt = `50% calc(${bs(fussY * s)})`;
   // Bodenschatten (app-figur-schatten.jsx): eigene kleine Leinwand im Sprite-Raster, Lage in Frame-Pixeln; ragt er unter den Steher, reicht der Beschnitt
   // des Auftritts (`heroIdleKlipp`) um dieses Stück weiter hinunter, sonst spränge seine untere Hälfte erst am Ende des Auftritts auf.
@@ -4742,7 +4744,10 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
           <div className="hero-idle-steher" style={steherStil}>
             {schKasten && <canvas ref={schattenRef} width={schKasten.w} height={schKasten.h} className="hero-idle-schatten" style={schattenStil} />}
             <div className="hero-idle-holo" style={{ transformOrigin: drehpunkt }}>
+              {kugelnDa && <window.PpFx146Kugeln n={kugeln || 0} ebene="hinten" kern={kern} mitteX={mitteX} fussY={fussY} s={s} zf={zellen} />}
               <canvas ref={canvasRef} width={fw} height={fh} className="hero-idle-canvas" style={canvasStil} />
+              {stunJetzt && wickel && !versteinert && !aufstieg && window.PpFx146Wickel && window.ppFx146Dauer() && <window.PpFx146Wickel kern={kern} mitteX={mitteX} fussY={fussY} s={s} zf={zellen} intro={stunAuslosen} />}
+              {kugelnDa && <window.PpFx146Kugeln n={kugeln || 0} ebene="vorn" kern={kern} mitteX={mitteX} fussY={fussY} s={s} zf={zellen} />}
               {statusIcons && (statusIcons.burn || statusIcons.poison || statusIcons.bleed) && (
                 <HeroStatusSymbole st={statusIcons} k={Math.max(1, Math.min(3, Math.round(s * (parseFloat(document.documentElement.style.getPropertyValue('--board-scale')) || 1) / 1.4)))}
                   links={`calc(${bs((kern.kopfX1 || kern.x1) * s + 3)})`} oben={`calc(${bs((kern.kopfY != null ? kern.kopfY - 4 : kern.y0 + ch * 0.18) * s)})`} />
@@ -47083,6 +47088,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (type === 'alchemy_kraftstrom') return;   // nur ein Kraftstrom-Ereignis, kein eigener Animationstyp
       // ★ Rain of Arrows (app-fx-139): alle Ziele eines Schlags teilen sich einen dichten Pfeilregen; false = der bisherige Regen je Zone.
       if (type === 'arrow_rain' && window.ppFx139Pfeil) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx139Pfeil({ zoneEl })) { filmKamera(zoneEl); return; } }
+      // ★ Critical Strike (app-fx-146): der große goldene Kreuzhieb; false = der bisherige Schnitt.
+      if (type === 'critical_slash' && rest.wucht && window.ppFx146Kreuzhieb) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx146Kreuzhieb({ zoneEl })) return; }
       // ★ Strong Ox Headbutt (app-fx-62): der Client entscheidet über den Rückfall. Geht der neue Sprung-Kopfstoß nicht (Retro, reduzierte Bewegung, Quelle ohne Figur …), spielt er die alte Kombination
       // (Ramm-Anlauf + Explosion + Ochsen-Symbol) selbst — so, dass der Einschlag auf den Schadenszeitpunkt der Engine fällt (SCHADEN_MS 825 ms nach dem Ereignis: Anlauf 470 ms vorher + 150 ms Kontakt + 200 ms).
       if (type === 'ox_headbutt' && window.ppFx62Pruefe && rest.von && (rest.von.owner === 0 || rest.von.owner === 1)) {
@@ -48874,6 +48881,26 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (window.ppFx139Muster) window.ppFx139Muster({ helferEls });
     };
     socket.on('play_arrow_muster', onArrowMuster);
+    // ── Tiefsee gegen Toras (app-fx-146): Bandagen der Mummy, Sprung des Werewolf, Federn des Metal Harpyformer, Tentakel des Dark Deepsea God, Anlauf von Critical Strike, Essenz von Divine Gift of Sacrifice.
+    //    Kann eine Szene nicht laufen, spielen die früheren Bilder zum selben Einschlag. ──
+    const filmZiel = (d, fn, alt, ms) => { if (!d || !d.from || !d.to) return; const quelleEl = filmZone(d.from), zielEl = filmZone(d.to); filmKamera(quelleEl, zielEl); if (window[fn] && window[fn]({ quelleEl, zielEl })) return; setTimeout(() => onZoneAnim({ type: alt, ...d.to }), Math.max(0, ms)); };
+    const zeit146 = (n, ersatz) => (window.PP_FX146 || {})[n] || ersatz;
+    const onMummyWrap = (d) => filmZiel(d, 'ppFx146Bandagen', 'electric_strike', zeit146('WICKEL_MS', 620) - 300);
+    const onWerewolfMaul = (d) => filmZiel(d, 'ppFx146Werwolf', 'claw_maul', zeit146('WOLF_MS', 860) - 450);
+    const onHarpyFeathers = (d) => filmZiel(d, 'ppFx146Harpyie', 'explosion', zeit146('HARPYIE_MS', 1180) - 400);
+    const onGodTentacles = (d) => {
+      if (!d || !Array.isArray(d.targets) || !d.targets.length) return;
+      const quelleEl = d.from ? filmZone(d.from) : null, zielEls = d.targets.map(filmZone).filter(Boolean); filmKamera(...zielEls);
+      if (window.ppFx146Tentakel && window.ppFx146Tentakel({ quelleEl, zielEls })) return;
+      setTimeout(() => d.targets.forEach((z) => onZoneAnim({ type: 'deep_sea_bubbles', ...z })), Math.max(0, zeit146('TENTAKEL_MS', 760) - 300));
+    };
+    const onCriticalCharge = (d) => { if (!d) return; const heldEl = filmZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 }); filmKamera(heldEl); if (window.ppFx146Laden) window.ppFx146Laden({ heldEl }); };
+    const onGiftEssence = (d) => {
+      if (!d || !d.from) return; if (d.phase === 'merken') { if (window.ppFx146Merken) window.ppFx146Merken({ zoneEl: filmZone(d.from) }); return; }
+      filmZiel(d, 'ppFx146Essenz', 'gold_sparkle', zeit146('ESSENZ_MS', 1000) - 400);
+    };
+    const FILM146 = [['play_mummy_wrap', onMummyWrap], ['play_werewolf_maul', onWerewolfMaul], ['play_harpy_feathers', onHarpyFeathers], ['play_god_tentacles', onGodTentacles], ['play_critical_charge', onCriticalCharge], ['play_gift_essence', onGiftEssence]];
+    FILM146.forEach(([n, f]) => socket.on(n, f));
     // Pusher: the rammed Creature is violently flung off the top of
     // the screen, hangs a beat, then plops back down into its Support
     // Zone. Self-contained (raw DOM, like onPunchImpact) plus a
@@ -56606,6 +56633,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('burning_finger_slash', onBurningFingerSlash);
       socket.off('punch_impact', onPunchImpact);
       socket.off('play_guard_rush', onGuardRush);
+      FILM146.forEach(([n, f]) => socket.off(n, f));
       socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm); socket.off('play_phoenix_cannon', onPhoenixCannon); socket.off('play_puppet_laser', onPuppetLaser); socket.off('play_arrow_muster', onArrowMuster); socket.off('play_slime_effect', onSlimeEffect);
       socket.off('play_pusher_fling', onPusherFling);
       socket.off('play_card_throw', onCardThrow);
@@ -60424,6 +60452,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     statusIcons={{ burn: !!isBurned, poison: isPoisoned ? (hero.statuses?.poisoned?.stacks || 1) : 0, bleed: !!isBleeding, karte: hero.name,
                       hinweis: { burn: window.PP_BURN_TIP, bleed: window.PP_BLEED_TIP, poison: (isPoisoned && window.poisonTooltipText) ? window.poisonTooltipText(isPoisoned.stacks || 1, p?.poisonDamagePerStack || 30, isPoisoned.unhealable, !!isPoisoned.deadly) : null } }}
                     versteinert={!!(isStunned?._petrified || isStunned?._baihuPetrify || hatSteinhaut)}
+                    wickel={hero.statuses?.stunned?.optik === 'bandagen'}
+                    kugeln={hero.deepseaCounters || 0}
                     unsichtbar={!!isInvisible}
                     durchscheinen={ppJackDurchsicht(hero, gameState.turn)}
                     // Ausgegraut wie die Heldenzone selbst (Zone traegt `board-zone-dead` bzw. wird bei der Klick-Wahl abgedunkelt):
@@ -62140,6 +62170,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                             angehalten={!!(cc?.frozen || cc?.stunned || stein)}
                             eingefroren={!!cc?.frozen}
                             versteinert={stein}
+                            wickel={!!cc?.stunned && cc?.stunOptik === 'bandagen'}
                             effekte={[
                               cc?.stunned && !stein ? 'stunned' : '',
                               cc?.burned ? 'burned' : '',

@@ -10,6 +10,7 @@
 //    from hand to deal 50 damage to any target.
 // ═══════════════════════════════════════════
 
+const { szene, kartenZone, HARPYIE_MS } = require('./_film-szenen-shared');
 const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Metal Harpyformer';
@@ -93,10 +94,10 @@ module.exports = {
     const tgtHeroIdx = target.heroIdx;
     const tgtSlot    = target.type === 'hero' ? -1 : target.slotIdx;
 
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'explosion', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtSlot,
-    });
-    await engine._delay(400);
+    // Salve aus Metallfedern (app-fx-146), der Schaden fällt mit der Explosion am Ende
+    const ziel = { owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtSlot }, von = kartenZone(engine, ctx.card);
+    if (von) await szene(engine, 'play_harpy_feathers', { from: von, to: ziel }, HARPYIE_MS);
+    else await szene(engine, 'play_zone_animation', { type: 'explosion', ...ziel }, 400);
 
     // ★ v1038: Fuer den Kosten-Lernkanal zaehlt nicht nur die LAGE vor
     // der Zahlung, sondern auch, was dabei herauskam — „hat der Schaden
