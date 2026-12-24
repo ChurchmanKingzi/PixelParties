@@ -191,7 +191,7 @@ async function moveCreature(engine, pi, inst, destOwner, destHeroIdx, destSlot) 
       && !require('./_alice-shared').canShareInto(engine, engine.kontrolleurVon(inst), destHeroIdx, destSlot, inst, destOwner)) return false;   // W63a: belegt nur ok, wenn geteilt (Alice)
   if (engine.kreaturVersetzenGesperrt(inst, destOwner, destHeroIdx, destSlot, { source: { name: 'Guard Change', owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
   // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
-  if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'reposition' }))) { engine.gs._gcNegiert = true; return false; }
+  if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'reposition' }))) { engine.gs._gcNegiert = inst.id; return false; }
 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
   engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
@@ -233,8 +233,8 @@ async function swapCreatures(engine, pi, a, b) {
   if (aIdx < 0 || bIdx < 0) return false;
   if (!tauschErlaubt(engine, pi, a, b, false)) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
   // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
-  if (!(await engine.kreaturBetroffen(a, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'swap' }))) { engine.gs._gcNegiert = true; return false; }
-  if (!(await engine.kreaturBetroffen(b, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'swap' }))) { engine.gs._gcNegiert = true; return false; }
+  if (!(await engine.kreaturBetroffen(a, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'swap' }))) { engine.gs._gcNegiert = a.id; return false; }
+  if (!(await engine.kreaturBetroffen(b, 'move', { name: 'Guard Change', owner: pi }, { sourceOwner: pi, detail: 'swap' }))) { engine.gs._gcNegiert = b.id; return false; }
 
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: aH, zoneSlot: aS });
   engine._broadcastEvent('creature_zone_move', { owner: bSeite, heroIdx: bH, zoneSlot: bS });
@@ -280,6 +280,7 @@ async function swapCreatures(engine, pi, a, b) {
  */
 async function runGuardChangeMode(engine, pi) {
   const movedIds = new Set();
+  const abgewehrt = new Set();   // Versetzen negiert (Elusive Hind: „negate any effects that card … would have on it"): für diesen Guard Change nicht noch einmal anbieten
 
   if (engine.isCpuPlayer && engine.isCpuPlayer(pi)) {
     // Lightweight CPU: one reposition so the cast isn't wasted, then
@@ -307,7 +308,7 @@ async function runGuardChangeMode(engine, pi) {
   }
 
   for (let iter = 0; iter < 64; iter++) {
-    const list = collectMovable(engine, pi, movedIds);
+    const list = collectMovable(engine, pi, new Set([...movedIds, ...abgewehrt]));
     if (list.length === 0) break;
 
     const result = await engine.promptGeneric(pi, {
@@ -339,14 +340,14 @@ async function runGuardChangeMode(engine, pi) {
       if (await swapCreatures(engine, pi, entry.inst, partner)) {
         movedIds.add(entry.inst.id);
         movedIds.add(partner.id);
-      }
+      } else if (engine.gs._gcNegiert) abgewehrt.add(engine.gs._gcNegiert);
     } else if (destHeroIdx != null && destSlot != null) {
       // W18b: `destOwner` (Brettseite der Zone) ist optional — ohne Angabe gilt die erste passende Zone (eigene Seite zuerst).
       const dz = entry.dests.find(d => d.heroIdx === destHeroIdx && d.slotIdx === destSlot && (destOwner == null || d.owner === destOwner));
       if (!dz) continue;
       if (await moveCreature(engine, pi, entry.inst, dz.owner, destHeroIdx, destSlot)) {
         movedIds.add(entry.inst.id);
-      }
+      } else if (engine.gs._gcNegiert) abgewehrt.add(engine.gs._gcNegiert);
     }
   }
   return movedIds.size;

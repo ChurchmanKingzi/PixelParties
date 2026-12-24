@@ -15,6 +15,7 @@
 //
 //  Die Mitwanderer sind Beschreibungen `{ art, seite, col, slot, namen, insts }`:
 //    art 'stapel'  Ability-Stapel (auch schlafende, die die Schlange hält); ganzer Slot
+//    art 'gilt'    Karte, die nur als Ability gilt (Cloak of Edge), nur Compulsory Body Swap
 //    art 'puppet'  Puppet-Token (Tri Fecta / Tri Ad), nur Teleport
 // ═══════════════════════════════════════════════════════════════════
 
@@ -38,6 +39,12 @@ function supportAbilityStapel(engine, seite, col) {
     out.push({ art: 'stapel', seite, col, slot: s, namen: [...slot], insts });
   });
   return out;
+}
+
+/** Karten, die in ihrer Support Zone nur als Ability GELTEN (Cloak of Edge): „swap all their Abilities" (Compulsory Body Swap) nimmt sie mit. Sie brauchen drüben eine freie Grundzone, aber keine Erlaubnis. */
+function geltendeAbilities(engine, seite, col) {
+  return engine.abilityStapelListe(seite, col, { auchGeltende: true }).filter(e => e.inst)
+    .map(e => ({ art: 'gilt', seite, col, slot: e.slot, namen: [e.inst.name], insts: [e.inst] }));
 }
 
 /**
@@ -71,9 +78,10 @@ function planeVerlagerung(engine, A, B) {
   for (const q of quellen) {
     if (q.von.movers.length === 0) continue;
     const ziel = q.nach;
-    const n = Math.max(3, (gs.players[ziel.seite]?.supportZones?.[ziel.col] || []).length);
+    const alleZonen = Math.max(3, (gs.players[ziel.seite]?.supportZones?.[ziel.col] || []).length);
     const belegt = new Set();
     for (const m of [...q.von.movers].sort((x, y) => x.slot - y.slot)) {
+      const n = m.art === 'gilt' ? 3 : alleZonen;   // Zusatzzonen nehmen nur Creatures
       let slot = -1;
       if (m.slot < n && !blockiert(ziel.seite, ziel.col, m.slot) && !belegt.has(m.slot)) slot = m.slot;
       else for (let s = 0; s < n; s++) if (!blockiert(ziel.seite, ziel.col, s) && !belegt.has(s)) { slot = s; break; }
@@ -140,4 +148,4 @@ async function raeumeNachTausch(engine, moves, quelle) {
   for (const { seite, col } of alle.values()) await engine.syncSupportAbilities(seite, col);
 }
 
-module.exports = { supportAbilityStapel, planeVerlagerung, fuehreVerlagerungAus, raeumeNachTausch, istAbilityName };
+module.exports = { supportAbilityStapel, geltendeAbilities, planeVerlagerung, fuehreVerlagerungAus, raeumeNachTausch, istAbilityName };

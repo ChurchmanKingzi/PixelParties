@@ -45,7 +45,7 @@ function getFreeZones(gs, playerIdx, uebernahmeInst = null, engine = null) {
   const eng = engine || gs._engineRef;
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     // W16d (A07-31): „A Hero can only have 1 Gigantisaur" - Helden, die schon einen tragen, sind für einen Gigantisaurier kein Ziel.
-    if (uebernahmeInst && eng && eng.uebernahmeUnzulaessig(uebernahmeInst, playerIdx, playerIdx, hi) === 'gigantisaur_per_hero') continue;
+    if (uebernahmeInst && eng && eng.uebernahmeUnzulaessig(uebernahmeInst, playerIdx, playerIdx, hi)) continue;
     // Mehrzonen-Kreatur (Land Sharks, Turtle): nur Helden mit genug freien Zonen für ALLE ihre Zonen.
     if (uebernahmeInst && eng && eng.mehrzonenPlatzFehlt(uebernahmeInst, playerIdx, playerIdx, hi)) continue;
     const hero = ps.heroes[hi];
@@ -108,6 +108,7 @@ function getStealableCreatures(engine, playerIdx, handIdx) {
     // Als Ruling (Al 26.10., Dark Gear × Creepy Villager): „Control of this Creature cannot change" — ein Ziel, dessen Kontrolle feststeht, ist nicht waehlbar (statt Karte zu verbrauchen, ohne etwas zu uebernehmen).
     if (inst && engine.controlIsLocked(inst)) return false;
     if (inst && engine.uebernahmeUnzulaessig(inst, playerIdx) === 'only_control_1') return false;   // W16d (A07-31): „You can only control 1" (Brachion)
+    if (getFreeZones(engine.gs, playerIdx, inst, engine).length === 0) return false;   // kein Platz für GENAU diese Creature (Tri Fecta nimmt nichts auf, Gigantisaur je Hero, geteilte Zone unter Alice) — nicht wählbar
     if (inst && engine.mehrzonenPlatzFehlt(inst, playerIdx)) return false;   // Mehrzonen-Kreatur (Land Sharks, Turtle): ohne Held mit genug freien Zonen nicht uebernehmbar — nicht waehlbar, kein Verbrauch
     // Read the EFFECTIVE card data — instances may carry a per-instance
     // override (Biomancy Token: a Potion repurposed as a Creature/Token
@@ -172,12 +173,7 @@ module.exports = {
     // Full check with engine
     if (hasOpponentCreatures(eng, pi)) return false;
     const targets = getStealableCreatures(eng, pi);
-    if (targets.length === 0) return false;
-    if (getFreeZones(gs, pi).length === 0) {
-      // W63a: keine freie Zone — mit Alice-Teilung reicht die Zone einer GLEICHNAMIGEN Creature fuer ein Ziel
-      if (!targets.some(t => getFreeZones(gs, pi, t.cardInstance, eng).length > 0)) return false;
-    }
-    return true;
+    return targets.length > 0;   // der Platz je Creature steckt schon in der Liste
   },
 
   getValidTargets(gs, pi, engine, handIdx) {

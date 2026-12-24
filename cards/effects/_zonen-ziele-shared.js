@@ -32,6 +32,7 @@ function kontrollierteZonenZiele(engine, kontrolleur, frei) {
   const out = [];
   const helden = engine.heroesControlledBy(kontrolleur).sort((a, b) => (a.physOwner === kontrolleur ? 0 : 1) - (b.physOwner === kontrolleur ? 0 : 1));
   for (const { physOwner, heroIdx, hero } of helden) {
+    if (engine.isSupportZoneLocked(physOwner, heroIdx, { via: 'place' })) continue;   // Tri Fecta & Co. nehmen nichts auf
     const plaetze = frei(engine.gs.players[physOwner], heroIdx, hero, physOwner);
     if (plaetze?.length) out.push(...zonenZiele(physOwner, [{ heroIdx, heroName: hero.name, frei: plaetze }]));
   }

@@ -150,7 +150,7 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
       cancellable: true,
       exclusiveTypes: true,
       maxPerType: { hero: 1 },
-      maxTotal: 1,
+      maxTotal: 1, anwenderWahl: true,
     });
     if (!pick || pick.length === 0) return false;                    // Abbruch: nichts geschieht, keine Sperre
     held = wirker.find(w => w.id === pick[0]) || wirker[0];

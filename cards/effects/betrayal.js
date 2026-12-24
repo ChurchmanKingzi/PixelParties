@@ -92,7 +92,7 @@ function freieZonen(engine, hs, heroIdx, pi = null, inst = null) {
   if (inst) {
     zonen = engine.beschwoerZonenFuer(pi, inst.name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true })
       .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
-    if (engine.uebernahmeUnzulaessig(inst, pi, hs, heroIdx) === 'gigantisaur_per_hero') zonen = [];
+    if (engine.uebernahmeUnzulaessig(inst, pi, hs, heroIdx)) zonen = [];
     if (engine.mehrzonenPlatzFehlt(inst, pi, hs, heroIdx)) zonen = [];   // Mehrzonen-Kreatur (Land Sharks, Turtle): der Nutzer-Held braucht genug freie Zonen für ALLE ihre Zonen
     return zonen;
   }

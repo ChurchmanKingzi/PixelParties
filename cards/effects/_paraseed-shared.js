@@ -208,6 +208,7 @@ function freeSlotOnHero(engine, physOwner, heroIdx, name = null, sharer = null) 
     const wer = sharer ?? (hero?.name ? engine.heroSideOf(physOwner, hero) : physOwner);
     return require('./_alice-shared').ersterPlatzAufHeld(engine, physOwner, heroIdx, name, wer);
   }
+  if (engine.isSupportZoneLocked(physOwner, heroIdx, { via: 'place' })) return -1;
   const slots = engine.gs.players[physOwner]?.supportZones?.[heroIdx] || [];
   const anzahl = Math.max(3, slots.length);
   for (let si = 0; si < anzahl; si++) {

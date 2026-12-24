@@ -73,6 +73,7 @@ function freieZonen(engine, pi, name = null) {
   const ps = engine.gs.players[pi];
   const zonen = [];
   for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
+    if (engine.isSupportZoneLocked(pi, hi, { cardName: name, via: 'move' })) continue;   // Tri Fecta & Co.
     const hero = ps.heroes[hi];
     const label = hero?.name ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name) : `Column ${hi + 1}`;
     for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {

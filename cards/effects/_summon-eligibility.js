@@ -128,6 +128,7 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const geteilt = [];
   for (const { physOwner, heroIdx: hi, hero } of helden) {
     if (!canHeroSummon(engine, pi, hi, cd, { ...pruef, physOwner })) continue;
+    if (engine.isSupportZoneLocked?.(physOwner, hi, { cardName, via: 'summon' })) continue;   // Tri Fecta, Bonded Companion …
     // Die Beschwörungs-Beschränkungen der KREATUR gelten auch hier („You can only summon 1 … per turn", „You can only control 1 …", Pflichtkosten, Sperren): dieselbe Frage wie beim Platzieren
     // (`engine.platzierbar`). Vorher legten First Contact, Slippery Polar, Pinaxolotl … daran vorbei weitere Exemplare. `opts.quelle`: 'hand' (Standard) | 'deck' | 'discard' …; `ohneBedingungen` schaltet es ab.
     if (!opts.ohneBedingungen && engine.platzierbar && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: opts.quelle || (opts.levelOpts?.pileSide === 'discard' ? 'discard' : 'hand') })) continue;

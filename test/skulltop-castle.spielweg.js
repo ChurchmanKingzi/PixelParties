@@ -24,7 +24,7 @@ const SZENEN = {
   nehmen: async () => {
     const t = szene(); const ok = await nimm(t, ZAUBER);
     const ps = t.gs.players[0], inst = t.e.cardInstances.find(c => c.zone === 'hand' && c.owner === 0 && c.name === ZAUBER);
-    return { ok, hand: [...ps.hand], ablageB: [...t.gs.players[1].discardPile], marke: { ...ps._skulltopHand }, besitzer: inst?.originalOwner, flug: flug(t), hopt: t.gs.hoptUsed?.[`area-effect:${AREA}:0`] };
+    return { ok, hand: [...ps.hand], ablageB: [...t.gs.players[1].discardPile], marke: { ...ps._skulltopHand }, besitzer: inst?.originalOwner, flug: flug(t), hopt: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:0:`))?.[1] };
   },
   keinAngebot: async () => {
     const t = szene({ discardB: [] }); let n = 0; t.e.promptGeneric = async () => { n++; return null; };
@@ -35,13 +35,13 @@ const SZENEN = {
   },
   abbrechen: async () => {
     const t = szene(); t.e.promptGeneric = async (pi, cfg) => ({ cancelled: true }); await t.e.activateAreaEffect(0, 0, AREA);
-    return { hand: [...t.gs.players[0].hand], ablageB: [...t.gs.players[1].discardPile], hopt: t.gs.hoptUsed?.[`area-effect:${AREA}:0`] ?? null };
+    return { hand: [...t.gs.players[0].hand], ablageB: [...t.gs.players[1].discardPile], hopt: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:0:`))?.[1] ?? null };
   },
   gegnerNimmt: async () => {   // die Area liegt bei Spieler 0; Spieler 1 nimmt aus der Ablage von Spieler 0 (eigene Sperre)
     const t = szene({ discardB: [], discardA: ['Quick Attack'] }); t.gs.activePlayer = 1;
     t.e.promptGeneric = async (pi, cfg) => (cfg.type === 'cardGallery' ? { cardName: 'Quick Attack' } : null);
     const ok = await t.e.activateAreaEffect(1, 0, AREA);
-    return { ok, handB: [...t.gs.players[1].hand], ablageA: [...t.gs.players[0].discardPile], markeB: { ...t.gs.players[1]._skulltopHand }, hopt1: t.gs.hoptUsed?.[`area-effect:${AREA}:1`], hopt0: t.gs.hoptUsed?.[`area-effect:${AREA}:0`] ?? null };
+    return { ok, handB: [...t.gs.players[1].hand], ablageA: [...t.gs.players[0].discardPile], markeB: { ...t.gs.players[1]._skulltopHand }, hopt1: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:1:`))?.[1], hopt0: Object.entries(t.gs.hoptUsed || {}).find(([k]) => k.startsWith(`area-effect:${AREA}:0:`))?.[1] ?? null };
   },
   // Abwerfen aus der Hand: die markierte Karte wird im Gelöscht-Stapel des BESITZERS abgelegt, nicht in der Ablage; eine EIGENE Kopie gleichen Namens daneben geht normal in die eigene Ablage
   abwerfen: async () => {

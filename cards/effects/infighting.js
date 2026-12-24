@@ -43,6 +43,7 @@
 const { loadCardEffect } = require('./_loader');
 const { hasCardType, getCleansableStatuses } = require('./_hooks');
 const { anyName } = require('./_alias-name');
+const { kopienVon, nurKopien } = require('./_alice-shared');
 
 const CARD_NAME = 'Infighting';
 
@@ -128,8 +129,7 @@ function kandidaten(engine, inst, pi) {
   if (!pred) return [];
   const besitzer = engine.kontrolleurVon(inst);
   const out = [];
-  for (const t of engine.getCreatureTargets(besitzer)) {
-    const k = t.cardInstance;
+  for (const { t, k } of engine.getCreatureTargets(besitzer).flatMap(t => kopienVon(engine, t).map(k => ({ t, k })))) {   // je Kopie: auch eine gleichnamige Creature in derselben Zone (Alice) ist eine andere
     if (!k || k.id === inst.id || k.zone !== 'support' || k.faceDown) continue;
     try { if (engine.isOmniImmune(k, besitzer)) continue; } catch { /* ignore */ }
     let ok = false;
@@ -156,7 +156,7 @@ function geeignet(engine, pi, inst) {
 function geeigneteKreaturen(engine, pi) {
   const out = [];
   for (const oi of engine.opponentsOf(pi)) {
-    for (const t of engine.getCreatureTargets(oi)) if (geeignet(engine, pi, t.cardInstance)) out.push(t.cardInstance);
+    for (const t of engine.getCreatureTargets(oi)) for (const k of kopienVon(engine, t)) if (geeignet(engine, pi, k)) out.push(k);
   }
   return out;
 }
@@ -192,7 +192,7 @@ module.exports = {
         confirmLabel: '⚔️ Infight!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        condition: (t) => geeignet(engine, pi, t.cardInstance),
+        condition: (t) => nurKopien(engine, t, i => geeignet(engine, pi, i)),
       });
       if (!target) { gs._spellCancelled = true; return; }
       const inst = target.cardInstance || engine.cardInstances.find(c =>

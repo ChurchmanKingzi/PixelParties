@@ -46,6 +46,7 @@ const CARD_NAME = 'Paraseed Greenhouse';
 
 /** ALLE freien Zonen eines Helden (place: Heldenzustand egal). */
 function freieZonen(engine, pi, heroIdx) {
+  if (engine.isSupportZoneLocked(pi, heroIdx, { via: 'place' })) return [];   // Tri Fecta & Co. nehmen nichts auf
   const slots = engine.gs.players[pi]?.supportZones?.[heroIdx] || [];
   const anzahl = Math.max(3, slots.length);
   const out = [];

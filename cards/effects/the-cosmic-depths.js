@@ -12,7 +12,7 @@
 //  NEGATED for the rest of the turn.
 //
 //  Per-player HOPT: the engine keys the Area gate
-//  as `area-effect:The Cosmic Depths:<pi>`, so
+//  as `area-effect:The Cosmic Depths:<pi>:<instId>`, so
 //  each player has their own independent once-per-
 //  turn allowance.
 //

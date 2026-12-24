@@ -7151,7 +7151,7 @@ class GameEngine {
         const maxCap = (forceSingleByToras || forceSingleByIda || gs._zweitzielWurf || _infightingMehr)
           ? 1
           : (config.max || targets.length);
-        const max = Math.min(maxCap, targets.length);
+        const max = Math.min(maxCap, require('./_alice-shared').zielZahlMitKopien(engine, targets, pi));   // jede Kopie eines Alice-Stapels ist ein eigenes Ziel (Enemy of my Enemy: 2 Creatures in EINER Zone)
         const min = gs._zweitzielWurf ? Math.min(config.min || 1, Math.max(1, max)) : (config.min || 1);
 
         const selectedIds = await engine.promptEffectTarget(pi, targets, {
@@ -20505,10 +20505,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     let coverHere = false;
     if (opts.coverNested && zoneSlot >= 0) {
       const drin = ps.supportZones[heroIdx][zoneSlot] || [];
-      const nurVerdeckt = drin.length > 0 && drin.every(n =>
-        this.cardInstances.some(c => c.zone === ZONES.NESTED && c.name === n
-          && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
-          && this.physicalSide(c) === playerIdx));   // Brettseite: ein geliehenes Nest liegt beim Besitzer (C03-04)
+      const hier = this.cardInstances.filter(c => c.heroIdx === heroIdx && c.zoneSlot === zoneSlot && this.physicalSide(c) === playerIdx);
+      const nester = hier.filter(c => c.zone === ZONES.NESTED);
+      // Zwei Nester in einer Zone (Alice): was schon auf dem einen liegt, hindert das andere nicht — auch seine Creature liegt „on top of this card", in derselben Zone.
+      const nurVerdeckt = drin.length > 0 && drin.every(n => nester.some(c => c.name === n)
+        || hier.some(c => c.zone === ZONES.SUPPORT && c.name === n && nester.some(x => x.counters?._nestCoverId === c.id)));   // Brettseite: ein geliehenes Nest liegt beim Besitzer (C03-04)
       if (nurVerdeckt) coverHere = true;
     }
 
@@ -21913,6 +21914,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Divine Gift of Creation, Inventing …).
     if (this.gs.players[pi]?._creationLockedNames?.has(baseCardName(cardName))) return false;
     if (this.nurEinerSchonKontrolliert(pi, cardName, abgang) || this._eintrittsLimitErreicht(cardName, pi)) return false;
+    if (heroIdx >= 0 && this.isSupportZoneLocked(seite, heroIdx, { cardName, via: 'place', instId: abgang?.id })) return false;   // Tri Fecta, Bonded Companion …: diese Spalte nimmt die Karte nicht auf
     const frage = () => this.isCreatureSummonable(cardName, seite, heroIdx, { _festeZone: true, beschwoerer: pi });
     return abgang ? require('./_deepsea-shared').mitAbgang(this, abgang, frage) : frage();
   }
@@ -29771,7 +29773,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Companion wurde samt seiner freien Support Zones als gueltiges
         // Ziel angezeigt, der Server lehnte dann ab. Die Sperre kennt
         // den anklopfenden Kartennamen, blockt also gezielt.
-        if (cd.cardType === 'Creature'
+        if ((cd.cardType === 'Creature' || (cd.cardType === 'Artifact' && hasCardType(cd, 'Creature') && !loadCardEffect(cd.name)?.placesOnOpponentBoard))
             && this.isSupportZoneLocked(playerIdx, hi, {
               cardName: cd.name, via: 'playability',
             })) continue;
@@ -41128,6 +41130,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async promptEffectTarget(playerIdx, validTargets, config = {}) {
+    // ★ `anwenderWahl: true`: gefragt wird, WELCHER eigene Hero eine Karte benutzt (Baby Spider/Cute Spider mit Brain Spider, Circles of Hell, Coolness Stack) — kein „choose a target":
+    // der Hero wird von nichts getroffen oder gewählt, also öffnet sich kein Surprise-, Reaktions- oder Umleitungsfenster (sonst löste die gerade gewählte Surprise zweimal aus).
+    if (config?.anwenderWahl) config = { ...config, _skipSurpriseCheck: true, _skipPostTargetReactions: true, _skipRedirectCheck: true };
     // ★ Definitely not Andras, Folgetreffer (`gs._zielAutomatik` + `_zweitzielId`): jede Wahl im Rumpf der wiederholten Attack nimmt das feste Ziel, wenn es angeboten wird — sonst wird nichts gewählt (die Wahl betrifft
     // etwas anderes als dieses Ziel). Der Angreifer wird nie gefragt; eine Wahl des GEGNERS im Rumpf (`config.gegnerWahl`: Tail Slap) bleibt eine Frage.
     if (this.gs._zielAutomatik && !config?.gegnerWahl && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
@@ -41191,13 +41196,13 @@ this._deathWatch = (this._deathWatchStack || []).length
           };
           if (Array.isArray(validTargets) && validTargets.some(istKreatur)) {
             playerIdx = fz.waehler;
-            validTargets = validTargets.filter(t => istKreatur(t) && (t.cardInstance || t._cardInstance).id !== fz.instId && !(fz.ausgeschlossen || []).includes((t.cardInstance || t._cardInstance).id)
-              && this.kontrolleurVon(t.cardInstance || t._cardInstance) === fz.besitzer);
+            validTargets = validTargets.filter(t => istKreatur(t) && require('./_alice-shared').nurKopien(this, t,   // je Kopie: die zweite Creature in der Zone der wirkenden ist „another Creature"
+              i => i.id !== fz.instId && !(fz.ausgeschlossen || []).includes(i.id) && this.kontrolleurVon(i) === fz.besitzer));
             _infFz = fz;
           }
         } else {
           playerIdx = fz.waehler;
-          if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId));
+          if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId) || require('./_alice-shared').nurKopien(this, t, i => i.id !== fz.instId));
         }
       }
     }
@@ -41232,7 +41237,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // ★ INFIGHTING: Wiederholungen (Elven Leader, Future Tech Mech, Skeleton Reaper …) gehen automatisch gegen die EINE gewaehlte Creature (`festesZiel`); ist sie nicht mehr wählbar, endet die Wiederholung.
     if (_infFz && _infFz.festesZiel != null && !config._waehlbarProbe && !config._sondeListe) {
-      const t = validTargets.find(x => (x.cardInstance || x._cardInstance)?.id === _infFz.festesZiel && !x.ineligible);
+      const t = validTargets.find(x => !x.ineligible && require('./_alice-shared').nurKopien(this, x, i => i.id === _infFz.festesZiel));
       return t ? [t.id] : [];
     }
     // ★ Alices Kreaturen-Stapel (4.12.2026): bei Mehrfach-Zielwahl je Kopie ein eigenes Ziel (`_alice-shared.kopienZieleAnbieten`; nur Mensch, nicht im Trockenlauf),
@@ -42056,7 +42061,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       const heroIdx = t.heroIdx;
       const slotIdx = t.slotIdx ?? t.cardInstance?.zoneSlot;
       if (side == null || heroIdx == null || slotIdx == null) continue;
-      const stack = alice.stackAt(this, side, heroIdx, slotIdx);
+      const _roh = alice.stackAt(this, side, heroIdx, slotIdx);
+      const stack = _roh.length > 1 && t._erlaubteInstanzen ? _roh.filter(i => t._erlaubteInstanzen.includes(i.id)) : _roh;   // nur die Kopien, die das Skript zulässt (`_alice-shared.nurKopien`)
+      if (_roh.length > 1 && stack.length === 1) { t.cardInstance = stack[0]; t._cardInstance = stack[0]; t.cardName = stack[0].name; this._merkeStapelWahl(t); continue; }
       // ★ Darion: ein Platz mit mehreren EQUIPS (ein Name je Karte) — dieselbe Rueckfrage, aber nur unter den Equips, die das Skript zulaesst
       // (`t._erlaubteInstanzen`, gesetzt von den zentralen Aufzaehlern; ohne Angabe alle Equips des Stapels).
       // Ein KREATUR-Ziel (Tempeste Moana: ein Instrument zaehlt als Creature) ohne eigene Liste fragt nur unter den Kreaturen des Stapels, nie unter den uebrigen Equips.
@@ -46129,12 +46136,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /** Mehrere mögliche Anwender (Brain Spider): der Spieler wählt nach der Zusage den Hero. `null` = abgebrochen, die Surprise bleibt liegen. Die CPU nimmt den ersten. */
-  async _surpriseAnwenderWahl(playerIdx, seite, cardName, anwender) {
+  async _surpriseAnwenderWahl(playerIdx, seite, cardName, anwender, titel = cardName) {
     if (anwender.length < 2 || this.isCpuPlayer(playerIdx)) return anwender[0] || null;
     const wahl = anwender.map(a => ({ id: `hero-${seite}-${a.heroIdx}`, type: 'hero', owner: seite, heroIdx: a.heroIdx, cardName: this.gs.players[seite].heroes[a.heroIdx].name }));
     const ids = await this.promptEffectTarget(playerIdx, wahl, {
-      title: cardName, description: `Choose the Hero that activates ${cardName}.`,
-      confirmLabel: '💥 Activate Surprise!', cancellable: true, maxTotal: 1,
+      title: titel, description: `Choose the Hero that activates ${cardName}.`, previewCardName: cardName,
+      confirmLabel: '💥 Activate Surprise!', cancellable: true, maxTotal: 1, anwenderWahl: true,
     });
     const i = wahl.findIndex(t => t.id === ids?.[0]);
     return i >= 0 ? anwender[i] : null;
@@ -58722,6 +58729,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if ((inst.controller ?? inst.owner) !== neuerKtrl && this.nurEinerSchonKontrolliert(neuerKtrl, inst.name, inst)) return 'only_control_1';
     if (zielSeite != null && zielHeroIdx != null && zielHeroIdx >= 0) {
       if (this.gigantisaurJeHeldBelegt(inst, zielSeite, zielHeroIdx)) return 'gigantisaur_per_hero';
+      if (!(inst.heroIdx === zielHeroIdx && this.physicalSide(inst) === zielSeite)
+        && this.isSupportZoneLocked(zielSeite, zielHeroIdx, { cardName: inst.name, via: 'move', instId: inst.id })) return 'support_zones_locked';   // „No cards can be placed into this Hero's Support Zones" (Tri Fecta): sonst kam sie erst an und sprang dann auf die Hand
     }
     return null;
   }
@@ -62214,7 +62223,6 @@ this._deathWatch = (this._deathWatchStack || []).length
         for (let zi = 0; zi < (scanPs.supportZones[hi] || []).length; zi++) {
           const slot = (scanPs.supportZones[hi] || [])[zi] || [];
           if (slot.length === 0) continue;
-          const creatureName = slot[0];
           // ★ 18.8. (geteilte Zonen, „Alice, the Transfer Student"):
           // ALLE Instanzen dieses Platzes durchgehen, nicht nur die
           // erste. Vorher stand hier ein `find(...)` — in einem Stapel
@@ -62227,6 +62235,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           );
           if (slotInsts.length === 0) continue;
           for (const inst of slotInsts) {
+          const creatureName = inst.name;   // der Name DIESER Karte: unter Alice kann ein Stapel verschiedene tragen (Monster Nest mit aufgelegter Creature neben einem zweiten Nest)
           if (inst.faceDown) continue;
           // W33a (Al, 22.10.2026: „Nur der aktuelle Kontrolleur einer Creature kann ihren Effekt aktivieren!"): eine Kreatur auf meiner Brettseite, die ein anderer
           // kontrolliert (vom Gegner gestohlen, seitenfremd beschworen), bekommt der BESITZER/Brettinhaber nicht angeboten. Gegenstück: die Schleife unten.
@@ -62562,7 +62571,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           c.name === areaName && c.zone === 'area' && c.owner === ownerPi
         );
         if (!inst) continue;
-        const hoptKey = `area-effect:${areaName}:${playerIdx}`;
+        const hoptKey = `area-effect:${areaName}:${playerIdx}:${inst.id}`;   // „Both players may once per turn" = weich, je Area-Karte: liegt dieselbe Area auf beiden Seiten, erlaubt jede Kopie eine Nutzung
         // `areaEffectOwnHopt`: das Skript verwaltet sein Einmal-pro-Zug selbst (Pyramid: Summon einmal je Zug, „Pay Up" jederzeit) — die Engine sperrt und stempelt nichts.
         const exhausted = !script.areaEffectOwnHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
         // ★ W82 (Shipwrecked): „you cannot activate the effects of … Areas" — die Area bleibt sichtbar, ist aber ausgegraut.
@@ -62597,15 +62606,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!script?.areaEffect || typeof script.onAreaEffect !== 'function') return false;
     if (!isMainPhase && !(Array.isArray(script.areaEffectPhases) && script.areaEffectPhases.includes(gs.currentPhase))) return false;
     if (this.spielerIstVonAreasAusgenommen(activatorPi)) return false;   // ★ W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
-    const hoptKey = `area-effect:${areaName}:${activatorPi}`;
-    const eigenesHopt = !!script.areaEffectOwnHopt;   // Pyramid of Schemers: das Skript verwaltet sein Einmal-pro-Zug selbst
-    if (!eigenesHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn) return false;
-
     if (this.zurueckmischAktivierungGesperrt(activatorPi, script)) return false;   // Distracting Crystal (The Cosmic Depths)
     const inst = this.cardInstances.find(c =>
       c.name === areaName && c.zone === 'area' && c.owner === areaOwnerPi
     );
     if (!inst) return false;
+    const hoptKey = `area-effect:${areaName}:${activatorPi}:${inst.id}`;   // je Area-Karte (wie in `getActivatableAreas`)
+    const eigenesHopt = !!script.areaEffectOwnHopt;   // Pyramid of Schemers: das Skript verwaltet sein Einmal-pro-Zug selbst
+    if (!eigenesHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn) return false;
 
     // Re-verify the per-card gate — state may have shifted since the
     // client computed activatableAreas.
@@ -63788,6 +63796,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   istWirksameAbility(inst) {
     return !!inst && (inst.zone === ZONES.ABILITY || this.supportAbilityLebt(inst));
   }
+  /** Zählt diese Brettkarte als Ability ihres Heros — echte Ability ODER eine Karte, die in ihrer Support Zone „treated as an Ability" ist (Cloak of Edge)? Für „all/number of Abilities attached". */
+  zaehltAlsAbility(inst) {
+    return this.istWirksameAbility(inst) || (!!inst && this.countsAsAbilityInZone(inst.name, inst));
+  }
 
   /**
    * Die OBERSTE Kopie des Ability-Stapels, in dem diese Support-Ability-Instanz liegt (25.10.2026, Xal-Runde 4: „Sun Beam und co sollen
@@ -63833,7 +63845,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `[{ art: 'ability'|'support', slot, namen }]`, nur nichtleere; `namen` ist live. Für Stufen-Rechnungen (`countAbilitiesForSchool`) und
    * Blitze (`ability_activated` trägt `zoneKind: art`, `zoneIdx: slot`).
    */
-  abilityStapelListe(seite, heroIdx) {
+  abilityStapelListe(seite, heroIdx, opts = {}) {
     const out = [];
     const ps = this.gs.players[seite];
     const ab = ps?.abilityZones?.[heroIdx] || [];
@@ -63849,6 +63861,13 @@ this._deathWatch = (this._deathWatchStack || []).length
         const cd = db[slot[0]];
         if (!cd || !hasCardType(cd, 'Ability') || this.platzVerdeckt(seite, heroIdx, z)) continue;
         out.push({ art: 'support', slot: z, namen: slot });
+      }
+    }
+    // `auchGeltende`: auch Karten, die dort nur als Ability GELTEN (Cloak of Edge), je ein Eintrag mit ihrer Instanz (`inst`).
+    if (opts.auchGeltende) {
+      for (const c of this.cardInstances) {
+        if (c.zone !== ZONES.SUPPORT || c.heroIdx !== heroIdx || this.physicalSide(c) !== seite || !this.countsAsAbilityInZone(c.name, c)) continue;
+        out.push({ art: 'support', slot: c.zoneSlot, namen: [c.name], inst: c });
       }
     }
     return out;
@@ -67363,7 +67382,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
     await this._delay(350);
     await this.actionMoveCard(inst, isToken ? ZONES.DELETED : ZONES.HAND, -1, -1, {
-      source: 'support_zones_locked', _skipReactionCheck: true, rueckgabeStapel: true,   // nie wirklich angekommen: keine Rückgabe
+      source: 'support_zones_locked', _skipReactionCheck: true, rueckgabeStapel: true,   // nie wirklich angekommen: keine Rückgabe — und darum auf die Hand ihres BESITZERS, nicht des Zonenbesitzers
+      ...(isToken ? {} : { toPlayer: this.kartenBesitzerVon(inst) }),
     });
     this.sync();
     return true;
@@ -70979,7 +70999,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (helden.length > 1) {
       const pick = await this.promptEffectTarget(playerIdx, helden.map(h => ({ id: `hero-${h.physOwner}-${h.heroIdx}`, type: 'hero', owner: h.physOwner, heroIdx: h.heroIdx, cardName: h.hero.name })), {
         title: 'Coolness Stack', sourceCardName: inst.name, description: 'Choose the Hero that performs this Spell.', confirmLabel: '✨ This Hero!', confirmClass: 'btn-success',
-        cancellable: false, maxTotal: 1, minRequired: 1,   // abbrechen lässt sich danach der Spell selbst
+        cancellable: false, maxTotal: 1, minRequired: 1, anwenderWahl: true,   // abbrechen lässt sich danach der Spell selbst
       });
       held = helden.find(h => `hero-${h.physOwner}-${h.heroIdx}` === pick?.[0]) || held;
     }

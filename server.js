@@ -9835,6 +9835,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // waere der Zielheld der des Gegners — dort dieselbe Pruefung zu
     // fahren waere eine eigene Regelfrage, die Al nicht beantwortet hat.
     if (placementOwner === pi && !room.engine.isCreatureSummonable(cardName, pi, heroIdx)) return false;
+    if (room.engine.isSupportZoneLocked(placementOwner, heroIdx, { source: 'summon', cardName, via: 'summon' })) return false;   // Tri Fecta & Co.: wie `doPlayCreature`, VOR der Bezahlung
 
     // For cross-side placement, use opp's supportZones; otherwise own.
     if (!placementPs.supportZones[heroIdx]) placementPs.supportZones[heroIdx] = [[], [], []];
@@ -11344,7 +11345,6 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   if (zoneSlot === -1 && (!_heldUeber || !(hero?.hp > 0) || hero?.heldKreatur?._tot)) return false;   // keine aufliegende Kreatur, oder sie ist als Kreatur besiegt (bleibt nur bis zum Zugende liegen)
   const slot = _heldUeber ? [_heldUeber.name] : ((ps.supportZones[heroIdx] || [])[zoneSlot] || []);
   if (slot.length === 0) return false;
-  const creatureName = slot[0];
 
   // ★ 18.8. (geteilte Zonen, „Alice, the Transfer Student"): teilen sich
   // mehrere Kreaturen diesen Platz, sagt `instId`, WELCHE gemeint ist —
@@ -11360,6 +11360,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     ? slotInsts.find(c => c.id === instId)
     : slotInsts[0];
   if (!inst) return false;
+  const creatureName = inst.name;   // die gewählte Karte, nicht die erste der Zone (Monster Nest mit aufgelegter Creature neben einem zweiten Nest)
   // ★ „EITHER PLAYER MAY SPEND AN ACTION" (The Creepy Clown of Heaven):
   // Skript-Flag `activatableByAnyPlayer` — die Kreatur steht auf der Gegen-
   // seite, gehoert dem Gegner und ist nicht geliehen, darf aber trotzdem von

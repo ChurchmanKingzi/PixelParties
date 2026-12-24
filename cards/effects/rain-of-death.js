@@ -102,7 +102,8 @@ function collectRemovableAbilities(engine, playerIdx) {
     // abilities the hero actually started with, removing later stacks.
     for (const inst of engine.cardInstances) {
       if (inst.owner !== seite) continue;
-      if (!engine.istWirksameAbility(inst)) continue;   // 24.10.: echte Ability Zone ODER Support Zone (Xal)
+      if (!engine.zaehltAlsAbility(inst)) continue;   // samt Cloak of Edge („treated as an Ability")
+        // 24.10.: echte Ability Zone ODER Support Zone (Xal)
       if (inst.heroIdx !== hi) continue;
 
       const limit = startingCounts[inst.name] || 0;
@@ -237,7 +238,7 @@ module.exports = {
       for (const inst of [...myRemovable, ...oppRemovable]) {
         await engine.runHooks('onCardLeaveZone', {
           _onlyCard: inst,
-          card: inst, fromZone: 'ability',
+          card: inst, fromZone: engine.istWirksameAbility(inst) ? 'ability' : inst.zone,
           fromOwner: inst.owner, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot,
           _skipReactionCheck: true,
         });

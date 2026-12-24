@@ -85,6 +85,7 @@ module.exports = {
     // (nicht der abgegebene eigene Held, dafuer der uebernommene der Gegenspalte).
     const hasFreeZone = engine && engine.heroesControlledBy ? engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) =>
       h?.name &&   // auch gefallene Helden, wie die Zonenwahl unten (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
+      !engine.isSupportZoneLocked(physOwner, hi, { via: 'place' }) &&   // Tri Fecta & Co. nehmen nichts auf
       (gs.players[physOwner]?.supportZones?.[hi] || []).some(slot => (slot || []).length === 0),
     ) : (ps.heroes || []).some((h, hi) =>
       h?.name &&

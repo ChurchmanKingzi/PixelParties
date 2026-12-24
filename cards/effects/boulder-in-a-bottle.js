@@ -63,6 +63,7 @@ const BOULDER_LEVEL = 3;
 
 /** Indizes der freien Support Zones eines Helden. */
 function freieZonen(gs, pi, heroIdx) {
+  if (gs._engineRef?.isSupportZoneLocked(pi, heroIdx, { source: CARD_NAME, cardName: CARD_NAME, via: 'place' })) return [];   // Tri Fecta & Co. nehmen nichts auf
   const zonen = gs.players[pi]?.supportZones?.[heroIdx] || [];
   const anzahl = Math.max(3, zonen.length);
   const out = [];

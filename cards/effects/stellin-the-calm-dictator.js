@@ -70,7 +70,7 @@ function firstFreeSlot(ps, heroIdx) {
 function totalFreeSlotsOnSide(engine, pi) {
   let n = 0;
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0) continue;
+    if (!hero?.name || hero.hp <= 0 || engine.isSupportZoneLocked(physOwner, hi, { via: 'place' })) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [];
     for (let z = 0; z < kreaturZonenZahl(zones); z++) {
       if ((zones[z] || []).length === 0) n++;

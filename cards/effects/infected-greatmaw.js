@@ -128,7 +128,7 @@ module.exports = {
         greenSelect: true,
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
-        _skipRedirectCheck: true, // choosing your own Hero is not a redirectable "target"
+        _skipRedirectCheck: true, _skipSurpriseCheck: true, // dieser Hero schlägt zu, er wird nicht getroffen — seine Surprise („when the user is hit") meldet sich nicht
       });
       if (!picked || picked.length === 0) return false;
       attacker = heroes.find(h => `hero-${h.physOwner}-${h.heroIdx}` === picked[0]);

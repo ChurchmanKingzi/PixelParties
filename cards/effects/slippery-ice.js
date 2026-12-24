@@ -223,8 +223,9 @@ module.exports = {
     };
     const promptCtx = engine._createContext(pseudoInst, {});
 
-    const movedInstIds = new Set();
+    const movedInstIds = new Set();   // bewegt ODER vergeblich versucht (Verschieben negiert: Elusive Hind, Cool Rescuer Monia) — jede Creature kommt genau einmal dran
     let moved = 0;
+    let versucht = 0;   // auch ein negiertes Verschieben ist eine Nutzung der Area
 
     // ── CPU path: MCTS-driven multi-move planner ──
     // Each step picks the (creature, dest) pair that scores highest
@@ -252,9 +253,10 @@ module.exports = {
         // moves), so stamping `_slipperyMovedTurn` here is a no-op —
         // skip it for parity with the existing Slippery Ice mover.
         moveOpts: { skipSlipperyMovedMark: true, fremd: true, fremdName: CARD_NAME },   // W71b: Slippery Ice versetzt Kreaturen = Effekt auf sie (Schutzfenster)
-        onLiveMove: (inst) => { movedInstIds.add(inst.id); moved++; },
+        onLiveMove: (inst) => { movedInstIds.add(inst.id); moved++; versucht++; },
+        onNegiert: (inst) => { movedInstIds.add(inst.id); versucht++; },
       });
-      if (moved === 0) return false;
+      if (versucht === 0) return false;
       engine.log('slippery_ice_move', { player: ps.username, moved });
       return true;
     }
@@ -279,12 +281,12 @@ module.exports = {
 
       const src = await promptCtx.promptZonePick(sourceZones, {
         title: CARD_NAME,
-        description: moved > 0
+        description: versucht > 0
           ? `Pick another Creature to move — as many as possible (${moved} moved so far).`
           : 'Pick a Creature to move onto an adjacent Hero.',
         // Als Ruling (Al 26.10.): „So viele wie möglich!" — vor der ersten Bewegung ist die Aktivierung abbrechbar (nichts passiert, Einmal-Sperre frei);
         // danach NICHT mehr: der Effekt bewegt alle Kreaturen, die sich noch bewegen lassen (kein Stoppen nach jeder Bewegung).
-        cancellable: moved === 0,
+        cancellable: versucht === 0,
         // Es wird eine KARTE gewaehlt, nicht ein Platz: ein Klick auf den Helden
         // darf nicht stillschweigend dessen linkeste waehlen (s. promptZonePick).
         heroShortcut: false,
@@ -331,13 +333,13 @@ module.exports = {
       if (((ps.supportZones[dst.heroIdx] || [])[dst.slotIdx] || []).length > 0 && !teilbarZiel(engine, stillThere, dst.heroIdx, dst.slotIdx)) continue;   // W63a: belegt nur ok, wenn geteilt (Alice)
 
       const ok = await moveCreature(engine, activator, stillThere, dst.heroIdx, dst.slotIdx);
-      if (ok) {
-        movedInstIds.add(stillThere.id);
-        moved++;
-      }
+      // Negiert/abgewehrt: ebenfalls erledigt — sonst käme die (ab der ersten Wahl nicht abbrechbare) Frage mit derselben Creature endlos wieder.
+      movedInstIds.add(stillThere.id);
+      versucht++;
+      if (ok) moved++;
     }
 
-    if (moved === 0) return false;
+    if (versucht === 0) return false;
     engine.log('slippery_ice_move', { player: ps.username, moved });
     return true;
   },

@@ -13,7 +13,7 @@
 //  von Areas ausgenommen ist (Shipwrecked / Diver Helmet, W82), zählen nicht. Mehrere Ritual Chambers zählen je für sich. Der Stand steht als Abzeichen am Area-Feld (`areaBadge`, beide Seiten sichtbar).
 //
 //  ── Aktivieren (Area-Effekt, wie Slippery Ice / Light Brigade Conference) ───────────
-//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an; die Engine sperrt „einmal pro Zug und Spieler" (`area-effect:<Name>:<pi>`), auch wenn die Area bei dem anderen liegt.
+//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an; die Engine sperrt „einmal pro Zug, Spieler und Area-Karte" (`area-effect:<Name>:<pi>:<Instanz>`), auch wenn die Area bei dem anderen liegt.
 //  Der Spieler wählt unter den JE GERADE möglichen Stufen (Marker reichen UND der Effekt hätte ein Ziel):
 //   1 — „Blood Cuts": 50 Schaden (Typ `other`, Quelle = die Area, Kontrolle = der Aktivierende) an ALLEN Zielen, die er kontrolliert (Helden und Kreaturen, Flächenschlag über `dealDamageToTargets`:
 //       Reaktionen, Brett-Wächter, Tode am Ende). Ziele, die von Areas ausgenommen sind, trifft es nicht. Bild: blutige Schnitte auf jedem getroffenen Ziel (`ritual_cuts`).

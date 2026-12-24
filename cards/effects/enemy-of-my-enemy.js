@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { kopienVon, nurKopien } = require('./_alice-shared');
 
 const CARD_NAME = 'Enemy of my Enemy';
 const FLUG_MS = 650;      // Flug der Kreatur ins Deck
@@ -111,7 +112,7 @@ module.exports = {
         confirmClass: 'btn-warning',
         cancellable: true,
         dimUnmetCondition: true,
-        condition: (t) => istZiel(engine, pi, t.cardInstance),
+        condition: (t) => kopienVon(engine, t).some(i => istZiel(engine, pi, i)),   // Alice: zwei gleichnamige Creatures in einer Zone sind zwei Ziele
       });
       if (!gewaehlt || gewaehlt.length < 2) { gs._spellCancelled = true; return; }
       const insts = gewaehlt.map(t => t.cardInstance
@@ -137,7 +138,7 @@ module.exports = {
         _skipSurpriseCheck: true,
         _skipPostTargetReactions: true,
         ignoreUntargetable: true,
-        condition: (t) => insts.some(i => i === t.cardInstance),
+        condition: (t) => nurKopien(engine, t, i => insts.includes(i)),
       });
       let geben = abgabe?.[0]?.cardInstance;
       if (!geben || !insts.includes(geben)) {
