@@ -21,7 +21,7 @@ const regie = require('./_schutz-regie');   // Dash und Schild-Blase
 
 const NAME = 'Cool Birthday Girl Monia';
 const LADUNGEN = 3;
-const AUFTRITT_MS = 600;   // Haltezeit zwischen Karteneinblendung und Dash
+const AUFTRITT_MS = 300;   // Haltezeit zwischen Karteneinblendung und Dash
 
 function ladungsStand(gs) {
   if (!gs._moniaGeb || gs._moniaGeb.turn !== gs.turn) gs._moniaGeb = { turn: gs.turn, used: {} };

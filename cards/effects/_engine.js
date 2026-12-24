@@ -5,7 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 const { v4: uuidv4 } = require('uuid');
-const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, frostStumm, getrageneStatus } = require('./_hooks');
+const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, istSurpriseKreatur, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, frostStumm, getrageneStatus } = require('./_hooks');
 /** Zonen, in denen eine Karte „auf dem Brett" liegt (nicht Hand, Deck, Ablage, gelöscht, Coolness Stack …). */
 const ZONES_AUF_DEM_BRETT = new Set([ZONES.ABILITY, ZONES.SUPPORT, ZONES.SURPRISE, ZONES.AREA, ZONES.HERO, ZONES.HERO_OVERLAY, ZONES.PERMANENT]);
 const ANGER_BONUS = 100;   // Unreasonable Anger: +100 an einem einzelnen Ziel
@@ -3467,6 +3467,7 @@ class GameEngine {
   beuteSchweigt(inst) { this._beuteStumm = { id: inst.id }; }
 
   async runHooks(hookName, hookCtx = {}) {
+    if (hookName === 'onPlay' || hookName === 'onCardEnterZone') this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
     if (HAND_ZUGANGS_HOOKS.has(hookName) && hookCtx.effektNr === undefined) hookCtx.effektNr = this._effektStapel?.at(-1) ?? null;
     // Terror (Spielgestalter 22.12.2026): kommt eine Ability ins Spiel, während der Zugspieler die (neue, niedrigere) Schwelle schon erreicht hat, endet sein Zug sofort.
     if (hookName === 'onCardEnterZone' && hookCtx.toZone === 'ability' && !this._inMctsSim && this.gs._terrorTracking) this._checkTerrorThreshold(this.gs.activePlayer);
@@ -20798,10 +20799,9 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Log
     if (!opts.skipLog) {
-      const ps = this.gs.players[playerIdx];
-      const heroName = ps?.heroes?.[heroIdx]?.name || '?';
-      this.log('creature_summoned', {
-        player: ps?.username, card: cardName, hero: heroName,
+      const heroName = this.gs.players[playerIdx]?.heroes?.[heroIdx]?.name || '?';
+      this.log('creature_summoned', {   // Beschwörer = Kontrolleur (übernommener Hero: nicht die Brettseite)
+        player: this.gs.players[opts.controller ?? playerIdx]?.username, card: cardName, hero: heroName,
         source: opts.source || null,
       });
     }
@@ -21154,6 +21154,11 @@ this._deathWatch = (this._deathWatchStack || []).length
           player: this.gs.players[playerIdx]?.username,
           source: opts.source || null,
         });
+        return false;
+      }
+      // Surprise-Creatures: letzte Sicherung hinter `isCreatureSummonable`/`isSummonablePileCreature`.
+      if (!opts.wiederbelebung && istSurpriseKreatur(_acCd)) {
+        this.log('summon_blocked', { card: cardName, reason: 'face_down_only' });
         return false;
       }
     }
@@ -21911,6 +21916,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   isCreatureSummonable(cardName, playerIdx, heroIdx = -1, ctxExtras = {}) {
+    if (!ctxExtras.wiederbelebung && istSurpriseKreatur(this._getCardDB()[cardName])) return false;   // nur verdeckt setzen und aufdecken (s. `istSurpriseKreatur`)
     const script = loadCardEffect(cardName);
     {
       const _h = heroIdx >= 0 ? this.gs.players[playerIdx]?.heroes?.[heroIdx] : null;
@@ -29685,6 +29691,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           }
           if (!ok) continue;
         }
+        // Surprises werden nur verdeckt gesetzt (`doPlaySurprise`), nie offen gespielt oder beschworen (Spiegel in `validateActionPlay`).
+        if ((cd.subtype || '').toLowerCase() === 'surprise') continue;
         // Reaction subtype: not proactively playable unless script opts in
         if ((cd.subtype || '').toLowerCase() === 'reaction') {
           const s = loadCardEffect(cd.name);
@@ -29936,6 +29944,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const playable = [];
         for (const cd of handCards) {
           // Reaction subtype: not proactively playable unless script opts in
+          if ((cd.subtype || '').toLowerCase() === 'surprise') continue;   // wie im eigenen Zweig
           if ((cd.subtype || '').toLowerCase() === 'reaction') {
             const s = loadCardEffect(cd.name);
             if (!s?.proactivePlay) continue;
@@ -30784,6 +30793,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Reaction subtype: not proactively playable unless script opts in
     if ((cardData.subtype || '').toLowerCase() === 'reaction' && !script?.proactivePlay) return null;
+    if ((cardData.subtype || '').toLowerCase() === 'surprise') return null;   // Surprises: nur verdeckt setzen (`doPlaySurprise`), nie offen spielen/beschwören
 
     // Once-per-game check (Z7c: bei Surprises begrenzt die AKTIVIERUNG, nicht das Setzen)
     if (script?.oncePerGame && !script.isSurprise) {
@@ -38225,6 +38235,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         });
         return null;
       }
+      if (!opts.wiederbelebung && istSurpriseKreatur(_acCd)) {   // nur verdeckt setzen und aufdecken (s. `istSurpriseKreatur`)
+        this.log('placement_blocked', { card: cardName, by: opts.sourceName || 'Placement', reason: 'face_down_only' });
+        return null;
+      }
     }
 
     if (this.getSummonBlockedFor(playerIdx, cardName)) {   // `summonLocked`, Greatmaw Remora, Grinning Cat auf der Hand („place" ist Beschwörung)
@@ -38494,8 +38508,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('summon_effect', {
         owner: feld, heroIdx, zoneSlot: slotIdx, cardName,
       });
-    } else if (animType !== 'none') {
-      this._broadcastEvent('play_zone_animation', {
+    } else {
+      // Eigenes Bild der Karte (oder keins): die Szene der Creature gehört trotzdem dazu, nur der goldene Schein entfällt. `opts.auftritt: false`: die Karte zeigt die Ankunft vollständig selbst
+      // (Unholy Combination: der Geist hat sich schon in die Creature verwandelt) — dann keine Szene, auch nicht aus den Hooks.
+      const _bild = { owner: feld, heroIdx, zoneSlot: slotIdx, cardName, ohneGlanz: true };
+      if (opts.auftritt === false) this._auftrittStempeln(_bild); else this._broadcastEvent('summon_effect', _bild);
+      if (animType !== 'none') this._broadcastEvent('play_zone_animation', {
         type: animType, owner: feld, heroIdx, zoneSlot: slotIdx,
       });
     }
@@ -39261,7 +39279,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (reviveAfterDeath.ausweichen && this.supportSlotBelegt(reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot)
         && !require('./_alice-shared').canShareInto(this, reviveAfterDeath.owner, reviveAfterDeath.heroIdx, reviveAfterDeath.zoneSlot, reviveAfterDeath.name)) {
       const _frei = this.beschwoerZonenFuer(reviveAfterDeath.owner, reviveAfterDeath.name, { livingHeroesOnly: true })
-        .filter(z => this.isCreatureSummonable(reviveAfterDeath.name, reviveAfterDeath.owner, z.heroIdx, { _bypassBeforeSummon: true }));
+        .filter(z => this.isCreatureSummonable(reviveAfterDeath.name, reviveAfterDeath.owner, z.heroIdx, { _bypassBeforeSummon: true, wiederbelebung: true }));
       const _z = _frei.find(z => z.heroIdx === reviveAfterDeath.heroIdx) || _frei[0];
       if (_z) reviveAfterDeath = { ...reviveAfterDeath, heroIdx: _z.heroIdx, zoneSlot: _z.slotIdx };
     }
@@ -39336,7 +39354,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         reviveAfterDeath.owner,
         reviveAfterDeath.heroIdx,
         reviveAfterDeath.zoneSlot,
-        { skipHooks: !fireHooks, skipBeforeSummon: true, source: reviveAfterDeath.by,
+        { skipHooks: !fireHooks, skipBeforeSummon: true, wiederbelebung: true, source: reviveAfterDeath.by,
           ...(Number.isInteger(reviveAfterDeath.controller) && reviveAfterDeath.controller !== reviveAfterDeath.owner ? { controller: reviveAfterDeath.controller } : {}),
           // v1389: zaehlt die Wiederbelebung als Beschwoerung aus der
           // Ablage (Cute Phoenix, Als Ruling 25.9.), tragen auch die
@@ -49467,7 +49485,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ab) return null;
     // ★ W64a: Kosten (Opfer-/Tribut-Wahl der Karte) VOR jeder sichtbaren Animation; abgebrochen/gesperrt → nichts gezeigt, Karte zurueck in die Ablage.
     const kernOpts = mode === 'revive'
-      ? { skipHooks: true, skipBeforeSummon: true, playSummonAnim: false, skipLog: true, source: opts.source || 'revive', ...kontrolle }
+      ? { skipHooks: true, skipBeforeSummon: true, wiederbelebung: true, playSummonAnim: false, skipLog: true, source: opts.source || 'revive', ...kontrolle }
       : { source: opts.source || 'summonFromDiscard', _stapelBesitzer: pileOwner, ...(opts.summonOpts || {}), ...kontrolle, hookExtras: this.ablageHookExtras(opts.hookExtras || {}) };
     if (mode !== 'revive') {
       if (!(await this._beschwoerungKostenVorAuftritt(ab.name, feld, heroIdx, slotIdx, kernOpts))) {
@@ -71693,9 +71711,38 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (r.konsum) buch.push({ vorab: false, name, pile: gefragtPile, owner: gefragtOwner, ist, t: Date.now() });
   }
 
+  /**
+   * BESCHWÖRUNGSSZENE (24.12.2026): der Client spielt zu jedem `summon_effect` die eigene Szene der Creature (public/app-fx-142.jsx). Je Beschwörung genau EINE: wer sie hier schon
+   * gezeigt hat, steht in `_auftritte` (Instanz → Zeit und Zug; nicht im Spielstand). Kommt derselbe Auftritt kurz danach noch einmal (Karte sendet selbst, Engine auch), trägt er
+   * `ohneSzene`. `nurGlanz: true` = der Schein ist keine Beschwörung (Singing).
+   */
+  _auftrittStempeln(data) {
+    if (!data || data.nurGlanz) return data;
+    const inst = this.cardInstances.find(i => i.zone === ZONES.SUPPORT && i.heroIdx === data.heroIdx && i.zoneSlot === data.zoneSlot
+      && (!data.cardName || i.name === data.cardName) && this.physicalSide(i) === data.owner);
+    if (!inst) return data;
+    const buch = this._auftritte || (this._auftritte = new WeakMap()), vor = buch.get(inst);
+    if (vor && Date.now() - vor.t < 4000) return { ...data, ohneSzene: true };
+    buch.set(inst, { t: Date.now(), zug: this.gs.turn });
+    const auftritt = inst.counters?._potionKreatur ? 'Potion' : inst.counters?._effectOverride === 'Biomancy Token' ? 'Biomancy Token' : null;
+    return { ...data, cardName: data.cardName || inst.name, ...(auftritt ? { auftritt } : {}) };
+  }
+
+  /** Netz unter allen Beschwörungswegen: betritt eine Creature das Feld (`onPlay`/`onCardEnterZone`), ohne dass ihr Auftritt gesendet wurde, wird er hier nachgeholt (nur die Szene, kein Schein). */
+  _auftrittNachholen(hookName, hookCtx) {
+    if (this._fastMode || this._inMctsSim || hookCtx._isMove) return;
+    const inst = hookName === 'onPlay' ? hookCtx.playedCard : (hookCtx.toZone === 'support' ? hookCtx.enteringCard : null);
+    if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown || inst.turnPlayed !== this.gs.turn || this._auftritte?.get(inst)?.zug === this.gs.turn) return;
+    if (!this.cardInstances.includes(inst)) return;
+    const cd = this.getEffectiveCardData(inst);
+    if (!cd || !hasCardType(cd, 'Creature')) return;
+    this._broadcastEvent('summon_effect', { owner: this.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst.name, ohneGlanz: true });
+  }
+
   _broadcastEvent(event, data, opts) {
     if (this._aborted) return;
     if (this._fastMode) return; // Silent during MCTS simulations.
+    if (event === 'summon_effect') data = this._auftrittStempeln(data);
     if (this._heinzLaser && heinzLaser.schluckt(this, event, data)) return;   // Bilder der Attack entfallen, Mecha Pilot Heinz schießt seinen Laser
     data = this._rarityMitEreignis(event, data);   // Rarity der fliegenden/aufgedeckten Karte mitgeben (Identitaetsverfolgung, _rarity-track.js)
     // Pfeilsalve: die Standard-Animationen einer Attack mit Pfeilen werden zurueckgehalten und reisen mit `play_arrow_salvo` (Fallback fuer Clients ohne Salve).

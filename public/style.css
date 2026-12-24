@@ -636,7 +636,6 @@ select optgroup {
   left: calc(var(--zfx-w) * -0.5); top: calc(var(--zfx-h) * -0.5);
   width: var(--zfx-w); height: var(--zfx-h);
   border: 2px solid currentColor;
-  border-radius: 4px;
   box-shadow: 0 0 12px currentColor, inset 0 0 10px currentColor;
   opacity: 0;
   animation: zoneLandRing 680ms cubic-bezier(.2,.7,.3,1) forwards;
@@ -815,7 +814,6 @@ select optgroup {
   top: calc(var(--zfx-h) * -0.5);
   width: var(--zfx-w); height: var(--zfx-h);
   overflow: hidden;
-  border-radius: 4px;
   mix-blend-mode: screen;
 }
 .zone-summon-shine > b {
@@ -3146,7 +3144,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   height: var(--hand-card-h);
   flex-shrink: 0;
   border: 2px dashed var(--accent);
-  border-radius: 4px;
   background: rgba(102,182,255,.06);
 }
 /* Card draw animation — floating card slides diagonally from deck to hand */
@@ -3283,7 +3280,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .deck-hand-highlight {
   position: relative;
   z-index: 3;
-  border-radius: 6px;
   outline: 3px solid #ffe23d;
   outline-offset: 1px;
   box-shadow: 0 0 0 3px #fad54a, 0 0 18px 6px rgba(250,213,74,.8), 0 0 36px 12px rgba(255,198,28,.4);
@@ -4003,7 +3999,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   right: -5px; bottom: -5px;
   font-size: calc(8px * var(--board-scale)); font-weight: 800;
   background: #282834; color: #fff;
-  border: 1px solid #9ba3ca; border-radius: 6px;
+  border: 1px solid #9ba3ca;
   padding: 0 3px; line-height: 11px;
 }
 .status-cheat-chair-icon {
@@ -4392,7 +4388,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -5px;
-  border-radius: 8px;
   border: 2px dashed rgba(250,213,74,.9);
   animation: crossSideRing 1.6s linear infinite;
   pointer-events: none;
@@ -4736,7 +4731,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .ram-flame-trail {
   position: absolute;
   inset: -8px;
-  border-radius: 8px;
   background: radial-gradient(ellipse, rgba(248,116,32,.5) 0%, rgba(255,26,26,.2) 40%, transparent 70%);
   animation: ramFlameTrail 200ms ease-in-out infinite alternate;
   pointer-events: none;
@@ -5537,7 +5531,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -4px;
-  border-radius: 6px;
   border: 3px solid rgba(255,255,255,.8);
   animation: abilityActivateRing 0.6s ease-out 2;
   pointer-events: none;
@@ -5598,7 +5591,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   transform: translateX(-50%);
   z-index: 12;
   padding: 1px 7px;
-  border-radius: 9px;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: .3px;
@@ -5639,7 +5631,6 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
   content: '';
   position: absolute;
   inset: -4px;
-  border-radius: 6px;
   border: 3px solid rgba(255,255,255,.95);
   animation: abilityBlockRing 0.6s ease-out 2;
   pointer-events: none;
@@ -6497,7 +6488,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .board-coolness-slot {
   position: relative;
   border: 2px solid rgba(119,200,238,.55);
-  border-radius: 6px;
   box-shadow: 0 0 12px rgba(119,200,238,.3), inset 0 0 8px rgba(119,200,238,.15);
   padding: 2px;
   cursor: pointer;
@@ -6536,7 +6526,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .board-permanent-slot {
   position: relative;
   border: 2px solid rgba(250,213,74,.4);
-  border-radius: 6px;
   box-shadow: 0 0 12px rgba(250,213,74,.2), inset 0 0 8px rgba(250,213,74,.1);
   padding: 2px;
   animation: permanentPulse 3s ease-in-out infinite;
@@ -7025,7 +7014,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0,0,0,.6);
 }
@@ -7189,7 +7177,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 16px 44px rgba(0,0,0,.75);
 }
@@ -7260,7 +7247,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 }
 .bday-present-reveal-card.tk-casting .bday-present-reveal-inner {
   box-shadow: 0 0 26px rgba(119,200,238,.75), 0 0 60px rgba(109,155,248,.5);
-  border-radius: 8px;
 }
 @keyframes tk-zi-cast {
   0%   { transform: scale(1);    opacity: 1;   filter: brightness(1); }
@@ -7338,7 +7324,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   height: 100%;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 8px 32px rgba(0,0,0,.6);
 }
@@ -8102,7 +8087,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   padding: 10px 12px;
   background: rgba(0,0,0,.7);
   border: 1px solid var(--bg4);
-  border-radius: 8px;
   backdrop-filter: blur(6px);
   pointer-events: auto;
   max-height: calc(50dvh / var(--ui-scale, 1));
@@ -8262,7 +8246,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 /* Ice negation overlay (Tool Freezer) */
 /* Diebstahl-Negation (Key, the Cursed Thief, v691) */
 .chain-thief-overlay {
-  position: absolute; inset: 0; border-radius: 4px; overflow: hidden;
+  position: absolute; inset: 0; overflow: hidden;
   pointer-events: none; z-index: 5;
   animation: chainIceAppear .4s ease-out forwards;
 }
@@ -8271,7 +8255,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   background: linear-gradient(180deg, rgba(88,35,140,.55) 0%, rgba(64,26,102,.45) 55%, rgba(88,35,140,.55) 100%);
 }
 .chain-thief-overlay::after {
-  content: ''; position: absolute; inset: 0; border-radius: 4px;
+  content: ''; position: absolute; inset: 0;
   border: 2px solid rgba(209,161,72,.9);
   box-shadow: inset 0 0 16px rgba(209,161,72,.45), 0 0 12px rgba(209,161,72,.4);
 }
@@ -8304,7 +8288,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
 .chain-ice-overlay {
   position: absolute;
   inset: 0;
-  border-radius: 4px;
   overflow: hidden;
   pointer-events: none;
   z-index: 5;
@@ -8321,7 +8304,6 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * {
   position: absolute;
   inset: 0;
   border: 2px solid rgba(180,223,248,.9);
-  border-radius: 4px;
   box-shadow: inset 0 0 16px rgba(102,182,255,.6), 0 0 12px rgba(104,198,253,.4);
 }
 .chain-ice-crystal {
@@ -12149,7 +12131,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .delete-energy-overlay {
   position: absolute;
   inset: -6px;
-  border-radius: 6px;
   background:
     radial-gradient(ellipse at 30% 20%, rgba(71,17,126,.5) 0%, transparent 50%),
     radial-gradient(ellipse at 70% 80%, rgba(46,10,81,.4) 0%, transparent 45%),
@@ -12245,7 +12226,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   background: rgba(255,185,26,.9);
   color: #000;
   padding: calc(1px * var(--board-scale)) calc(5px * var(--board-scale));
-  border-radius: 4px;
   z-index: 8;
   pointer-events: auto;
   filter: drop-shadow(0 0 4px rgba(255,154,26,.7));
@@ -12318,7 +12298,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .ascension-drop-glow {
   position: absolute;
   inset: -4px;
-  border-radius: 8px;
   border: 2px solid rgba(160,64,255,.9);
   box-shadow: 0 0 20px rgba(160,64,255,.7), inset 0 0 15px rgba(160,64,255,.3);
   z-index: 6;
@@ -12328,41 +12307,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 @keyframes ascendDropPulse {
   0%, 100% { box-shadow: 0 0 0 4px #58238c; }
   50%      { box-shadow: 0 0 0 6px #a040ff, inset 0 0 0 4px #401a66; }
-}
-
-/* ── Ascension Burst Overlay ── */
-.ascension-burst {
-  border-radius: 8px;
-  overflow: hidden;
-  background: radial-gradient(ellipse at center, rgba(255,255,255,.95) 0%, rgba(160,64,255,.6) 30%, rgba(251,30,169,.3) 60%, transparent 80%);
-  animation: ascensionBurstAnim 2s ease-out forwards;
-}
-@keyframes ascensionBurstAnim {
-  0%   { opacity: 0; transform: scale(0.5); }
-  15%  { opacity: 1; transform: scale(1.3); }
-  40%  { opacity: .8; transform: scale(1.0); }
-  100% { opacity: 0; transform: scale(2.5); }
-}
-
-/* ── Ascension Particles ── */
-@keyframes ascensionParticle {
-  0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.3); }
-  20%  { opacity: 1; transform: translate(calc(-50% + var(--ap-x) * 0.3), calc(-50% + var(--ap-y) * 0.2)) scale(1.2); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--ap-x)), calc(-50% + var(--ap-y))) scale(0); }
-}
-
-/* ── Firework Sparks ── */
-@keyframes fireworkSpark {
-  0%   { opacity: 0; transform: translate(-50%,-50%) scale(0); }
-  15%  { opacity: 1; transform: translate(-50%,-50%) scale(1.5); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--fw-x)), calc(-50% + var(--fw-y))) scale(0.3); }
-}
-
-/* ── Ascension Ring ── */
-@keyframes ascensionRing {
-  0%   { width: 0; height: 0; opacity: 1; border-width: 3px; }
-  70%  { opacity: .8; border-width: 2px; }
-  100% { width: 250px; height: 250px; opacity: 0; border-width: 1px; }
 }
 
 /* ── Card Name Picker ── */
@@ -13054,7 +12998,6 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
   padding: calc(4px * var(--board-scale)) calc(14px * var(--board-scale));
   background: rgba(0,0,0,.5);
   border: 1px solid var(--bg4);
-  border-radius: 6px;
   z-index: 100;
   pointer-events: none;
 }
@@ -14315,7 +14258,6 @@ html:not([data-phase-bereit]) .phase-plate-a, html:not([data-phase-bereit]) .pha
 /* ===== CARD PING FLASH ===== */
 .ping-flash {
   border: 2px solid;
-  border-radius: 4px;
   animation: ping-flash-anim 1.2s ease-out forwards;
 }
 @keyframes ping-flash-anim {
@@ -18895,47 +18837,6 @@ img, .card-tooltip-img img { image-rendering: pixelated; }
   z-index: 20;
 }
 
-@keyframes waflavEvoBeam {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scaleY(0.1) scaleX(0.6); }
-  20%  { opacity: 0.95; transform: translate(-50%, -50%) scaleY(1) scaleX(1); }
-  70%  { opacity: 0.75; transform: translate(-50%, -50%) scaleY(1) scaleX(0.8); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scaleY(1.2) scaleX(0.2); }
-}
-
-.waflav-evo-beam {
-  position: fixed;
-  width: 120px;
-  height: 320px;
-  pointer-events: none;
-  z-index: 9998;
-  background: linear-gradient(to top,
-    rgba(75,205,124,0) 0%,
-    rgba(104,253,193,0.85) 25%,
-    rgba(229,250,231,0.95) 55%,
-    rgba(104,253,193,0.6) 80%,
-    rgba(75,205,124,0) 100%);
-  filter: blur(2px);
-  animation: waflavEvoBeam var(--evo-ms, 1600ms) ease-out forwards;
-}
-
-@keyframes waflavEvoRing {
-  0%   { opacity: 0.9; transform: translate(-50%, -50%) scale(0.2); border-width: 6px; }
-  100% { opacity: 0;   transform: translate(-50%, -50%) scale(2.6); border-width: 1px; }
-}
-
-.waflav-evo-ring {
-  position: fixed;
-  width: 130px;
-  height: 130px;
-  margin: 0;
-  border: 4px solid #68fdc1;
-  border-radius: 50%;
-  pointer-events: none;
-  z-index: 9997;
-  box-shadow: 0 0 18px #4bcd7c, inset 0 0 18px #4bcd7c;
-  animation: waflavEvoRing var(--evo-ms, 1600ms) ease-out forwards;
-}
-
 /* Solange ein Tutorial-Highlight steht (TextBox setzt `body[data-tb-hl]`), zoomt die echte
    Brettzone unter dem Schleier nicht beim Hovern: das Highlight ist ein Klon in Ruhegroesse,
    ein daneben hochgezoomtes Original gaebe ein Doppelbild (grafischer Glitch). Ebenso
@@ -20000,7 +19901,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .pile-card-activatable {
   outline: 2px solid var(--accent, #66b6ff);
   outline-offset: -2px;
-  border-radius: 6px;
   animation: pileUsablePulse 1.4s ease-in-out infinite;
 }
 @keyframes pileUsablePulse {
@@ -20329,7 +20229,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   top: var(--ty);
   z-index: 10100;
   pointer-events: auto;   /* v1259: Tooltip beim Hovern, Klick nur mit .pickable */
-  border-radius: 6px;
   overflow: hidden;
   box-shadow: 0 6px 18px rgba(0,0,0,.6);
   animation: deck-peek-in 420ms cubic-bezier(.2,.7,.3,1) var(--delay, 0ms) backwards;
@@ -20375,7 +20274,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   color: var(--text2);
   background: rgba(0,0,0,.7);
   padding: 4px 12px;
-  border-radius: 6px;
   border: 1px solid rgba(255,255,255,.12);
 }
 .deck-peek-bar .btn { pointer-events: auto; }
@@ -20389,7 +20287,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .card-slot.db-hero-slot-blocked {
   background: radial-gradient(ellipse at center, rgba(58,0,0,.55) 0%, rgba(8,6,12,.7) 80%);
   border: 2px dashed rgba(233,47,56,.55);
-  border-radius: 6px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -20484,7 +20381,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .board-area-stack-card.area-stack-activatable .board-card {
   outline: calc(2px * var(--board-scale)) solid rgba(117,240,145,0.85);
   outline-offset: calc(-2px * var(--board-scale));
-  border-radius: calc(4px * var(--board-scale));
 }
 .board-area-stack .zone-charge-badge { z-index: 6; }
 
@@ -20651,7 +20547,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   font-size: 11px;
   line-height: 1;
   padding: 2px 4px;
-  border-radius: 4px;
   background: rgba(23,11,40,.85);
   border: 1px solid rgba(123,190,234,.7);
   color: #b3d8f9;
@@ -22476,19 +22371,19 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 /* v1308 — Handkarte wird gezeigt (`hand_card_present`) */
 .hand-present-fly {
   position: fixed; z-index: 10160; pointer-events: none;
-  border-radius: 5px; overflow: visible;
-  box-shadow: 0 0 22px rgba(250,213,74,.75);
+  overflow: visible;
+  box-shadow: 0 0 0 3px #fad54a, 0 0 0 5px #000000;
   transition: transform 460ms cubic-bezier(.22,.8,.3,1), opacity 460ms ease-out;
   transform-origin: center center;
 }
-.hand-present-fly img { width: 100%; height: 100%; object-fit: cover; border-radius: 5px; display: block; }
+.hand-present-fly img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hand-present-fly.flip img { animation: handPresentFlip 280ms ease-in-out; }
 @keyframes handPresentFlip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
 .hand-present-fly .hand-present-eye {
   position: absolute; top: -9px; right: -9px;
-  width: 18px; height: 18px; border-radius: 50%;
+  width: 18px; height: 18px;
   display: flex; align-items: center; justify-content: center; font-size: 11px;
-  background: rgba(8,6,12,.9); border: 1px solid rgba(250,213,74,.95);
+  background: #08060c; border: 2px solid #fad54a;
   opacity: 0; transform: scale(.4); transition: opacity 200ms, transform 240ms cubic-bezier(.3,1.6,.5,1);
 }
 .hand-present-fly.eye-on .hand-present-eye { opacity: 1; transform: scale(1); }

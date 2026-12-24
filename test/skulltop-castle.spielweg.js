@@ -1,7 +1,7 @@
 'use strict';
 // Hilfsprozess zu `skulltop-castle.test.js` (kein eigener Test): Skulltop Castle über die ECHTEN Wege (`activateAreaEffect`, Hand-Abwurf, `doPlayCreature`, Zerstören, Heldentod, Mischen).
 const { neu, H, log } = require('./spell-level-spielweg.spielweg.js');
-const AREA = 'Skulltop Castle', ZAUBER = 'Heal', KREATUR = 'Afflicted Pests';
+const AREA = 'Skulltop Castle', ZAUBER = 'Heal', KREATUR = 'Bird';
 
 function szene({ discardB = [ZAUBER, 'Quick Attack', KREATUR], handA = [], discardA = [], phase = 2 } = {}) {
   const t = neu({ handA, discardB, phase });

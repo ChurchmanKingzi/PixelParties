@@ -17,38 +17,61 @@
 //  2) UMLEITUNG (Martyry, Challenge). Das neue Ziel steht schon vor der Animation fest: `umleiten` merkt altes und neues Ziel; die Bilder, die auf das neue Ziel zeigen, werden auf den Platz des alten
 //     umgeschrieben, und mit dem ersten rast der Anwender dorthin. Er steht vor dem Ziel, bekommt die Animation und den Treffer ab und fliegt danach zurück.
 //
-//  Client: `play_schutz_dash` { id, art: 'schild'|'opfer', sourceOwner, sourceHeroIdx, ziele, flug } und `play_schutz_dash_ende` { id, rueck, tot } (app-fx-140.jsx).
+//  Einschlag: mit `play_schild_treffer` prallt der Angriff sichtbar an der Blase ab (jede Rettung, egal welches Bild die Karte hat), zeitgleich mit „0" bzw. Schadenszahlen.
+//  Client: `play_schutz_dash` { id, art: 'schild'|'opfer', sourceOwner, sourceHeroIdx, ziele, flug } `play_schild_treffer` { id } und `play_schutz_dash_ende` { id, rueck, tot } (app-fx-140.jsx).
 // ═══════════════════════════════════════════
 
 const { PFEIL_SCHILD_EVENTE } = require('./_arrows-shared');
 
-const FLUG_MS = 300;          // Monias Hinflug zum (ersten) Ziel (9 Bilder; Spielgestalter 24.12.2026: 430 war etwas zu langsam)
-const FLUG_WEITER_MS = 200;   // je weiterem Ziel derselben Rettung
+const FLUG_MS = 200;          // Monias Hinflug zum (ersten) Ziel (1 Bild Hocke, 5 Bilder Flug; Spielgestalter 24.12.2026: 430 und 300 waren zu langsam)
+const FLUG_WEITER_MS = 140;   // je weiterem Ziel derselben Rettung
 const VORLAUF_MAX = 260;      // so weit darf der Angriff höchstens hinter dem Dash starten, damit der Retter vor dem Einschlag da ist
-const FLUG_FLAECHE_MS = 230;  // Flächenschaden: von Creature zu Creature (7 Bilder)
-const BLASE_STEHT_MS = 300;   // … so lange steht die letzte Blase, bevor die Schadenszahlen kommen
-const NACHLAUF_MS = 800;      // Rest der Animation nach dem Treffer, erst dann der Rückflug
-const RUECK_MS = 470;         // Monias Rückflug, weiter langsamer als der Hinflug (vorher 750)
+const FLUG_FLAECHE_MS = 140;  // Flächenschaden: von Creature zu Creature (4 Bilder)
+const BLASE_FERTIG_MS = 70;   // nach der Ankunft: die Blase ist groß genug für den Einschlag
+const BLASE_STEHT_MS = 200;   // … so lange steht die letzte Blase, bevor die Schadenszahlen kommen
+const PRALL_MS = 500;         // Aufprall auf der Blase (`play_schild_treffer`) bis zum Rückflug: so lange läuft das Bild des Einschlags aus
+const NACHLAUF_MS = 800;      // Martyry/Challenge: Rest der Animation nach dem Treffer
+const RUECK_MS = 300;         // Monias Rückflug, weiter langsamer als der Hinflug
 const OPFER_FLUG_MS = 430, OPFER_RUECK_MS = 750;   // Martyry/Challenge
 const WACHE_MS = 160;         // so lange (echte Zeit) ohne Fortschritt darf ein Puffer liegen bleiben
 const VIRTUELL_MAX = 5000;
 const BILD = /^play_.*(animation|_beam|_volley|_burst|_barrage|_swarm|_rush|_wurf|_catapult|_clash|_contact)$|^(camera_flash|flashbang_screen)$/;
 
 const stumm = (engine) => engine._fastMode || engine._inMctsSim || engine._aborted;
-const istBild = (event) => PFEIL_SCHILD_EVENTE.has(event) || BILD.test(event);
+const istBild = (event) => PFEIL_SCHILD_EVENTE.has(event) || BILD.test(event) || !!FORM[event];
 const warte = (engine, ms) => (ms > 0 ? engine._delay(ms) : Promise.resolve());
 
-/** Wohin zeigt dieses Bild? { owner, heroIdx, zoneSlot } (Hero: zoneSlot −1) oder null. */
-function zielVon(event, d) {
-  if (!d || d.zoneType || d.targetZoneType || d.permId) return null;
-  if (event === 'play_zone_animation') return Number.isInteger(d.owner) && d.heroIdx >= 0 ? { owner: d.owner, heroIdx: d.heroIdx, zoneSlot: d.zoneSlot >= 0 ? d.zoneSlot : -1 } : null;
-  if (!Number.isInteger(d.targetOwner) || !(d.targetHeroIdx >= 0)) return null;
-  return { owner: d.targetOwner, heroIdx: d.targetHeroIdx, zoneSlot: d.targetZoneSlot >= 0 ? d.targetZoneSlot : -1 };
+// Bilder, die ihr Ziel anders nennen als `targetOwner`/`targetHeroIdx`/`targetZoneSlot`. Fehlt ein Angriffsbild hier, läuft es VOR Monias Ankunft ab, und ihre Blase steht hinterher um nichts:
+// der Angriff scheint zu verpuffen (Spielgestalter 24.12.2026). Neue Ereignisse mit Ziel: hier eintragen.
+const FORM = {};
+for (const [form, namen] of Object.entries({
+  platz: 'play_zone_animation punch_impact boulder_fall burning_finger_slash red_lightning_rain dark_control baihu_petrify play_anti_grav play_demonic_invasion',   // { owner, heroIdx, zoneSlot }
+  to: 'play_puppet_laser play_firework_cannon play_laser_cannon_shot play_catapult_shot play_cattle_ram play_salt_grappler_grab play_salt_shark_bite play_moana_storm play_phoenix_cannon play_slime_effect play_creepy_clown',
+  target: 'play_stampede',
+  tgt: 'play_arrow_salvo',
+  tgtFlach: 'qinglong_lightning',
+  flach: 'eraser_beam punch_box_animation',
+  liste: 'butterfly_cloud_animation play_bullet_storm play_heinz_laser',   // { targets: [{ owner, heroIdx, zoneSlot }] }
+})) for (const n of namen.split(' ')) FORM[n] = form;
+const ort = (o, h, z) => (Number.isInteger(o) && h >= 0 ? { owner: o, heroIdx: h, zoneSlot: z >= 0 ? z : -1 } : null);
+const ortVon = (x) => (x ? ort(x.owner, x.heroIdx, x.zoneSlot ?? x.slotIdx) : null);
+
+/** Wohin zeigt dieses Bild? [{ owner, heroIdx, zoneSlot }] (Hero: zoneSlot −1), leer = kein Ziel. */
+function zieleVon(event, d) {
+  if (!d || d.zoneType || d.targetZoneType || d.permId) return [];
+  const f = FORM[event];
+  const z = f === 'liste' ? (d.targets || []).map(ortVon) : [f === 'platz' ? ortVon(d) : f === 'tgtFlach' ? ort(d.tgtOwner, d.tgtHeroIdx, d.tgtZoneSlot) : f && f !== 'flach' ? ortVon(d[f]) : ort(d.targetOwner, d.targetHeroIdx, d.targetZoneSlot)];
+  return z.filter(Boolean);
 }
+const zielVon = (event, d) => { const z = zieleVon(event, d); return z.length === 1 ? z[0] : null; };
 /** Dasselbe Bild mit anderem Ziel. */
 function mitZiel(event, d, z) {
-  return event === 'play_zone_animation' ? { ...d, owner: z.owner, heroIdx: z.heroIdx, zoneSlot: z.zoneSlot }
-    : { ...d, targetOwner: z.owner, targetHeroIdx: z.heroIdx, targetZoneSlot: z.zoneSlot >= 0 ? z.zoneSlot : undefined };
+  const f = FORM[event], o = { owner: z.owner, heroIdx: z.heroIdx, zoneSlot: z.zoneSlot };
+  if (f === 'platz') return { ...d, ...o };
+  if (f === 'to' || f === 'target') return { ...d, [f]: { ...d[f], ...o } };
+  if (f === 'tgt') return { ...d, tgt: { ...o, kind: z.zoneSlot >= 0 ? 'creature' : 'hero' } };
+  if (f === 'tgtFlach') return { ...d, tgtOwner: z.owner, tgtHeroIdx: z.heroIdx, tgtZoneSlot: z.zoneSlot };
+  return { ...d, targetOwner: z.owner, targetHeroIdx: z.heroIdx, targetZoneSlot: z.zoneSlot >= 0 ? z.zoneSlot : undefined };
 }
 const platz = (z) => `${z.owner}-${z.heroIdx}-${z.zoneSlot}`;
 const karteAuf = (engine, z) => (z.zoneSlot < 0 ? null : engine.cardInstances.find(c => c.zone === 'support' && !c.faceDown && c.heroIdx === z.heroIdx && c.zoneSlot === z.zoneSlot && engine.physicalSide(c) === z.owner)) || null;
@@ -74,21 +97,20 @@ function rettbar(engine, inst) {
 /** Aus `_broadcastEvent`: hält das Bild zurück (true) oder schreibt es für eine Umleitung um (Objekt) oder lässt es laufen (null). */
 function bild(engine, event, data, opts) {
   if (stumm(engine) || !istBild(event)) return null;
-  if (event === 'play_heinz_laser') return null;   // eigener Takt nach echter Uhr (_heinz-laser-shared.js)
   if (!engine._schutzSendet && flaecheErkennen(engine, event, data, opts)) return true;
   const S = engine._schutzHalt;
   if (S && !S.pause) { S.puffer.push({ t: S.uhr, event, data, opts }); wache(engine, S); return true; }
   if (engine._schutzSendet) return null;
-  const z = zielVon(event, data);
+  const z = zielVon(event, data), laser = event === 'play_heinz_laser';
   if (!z) return null;
-  const um = umgeschrieben(engine, event, data, opts, z);
+  const um = laser ? null : umgeschrieben(engine, event, data, opts, z);   // der Laser hat seinen eigenen Takt nach echter Uhr (_heinz-laser-shared.js)
   if (um) return um;
   if (z.zoneSlot < 0 || S || engine._schutzFlaeche) return null;
   if (event === 'play_zone_animation') (engine._schutzLetztes || (engine._schutzLetztes = new Map())).set(platz(z), { event, data, opts });
   let ja = false;
   try { ja = rettbar(engine, karteAuf(engine, z)); } catch { ja = false; }
   if (!ja) return null;
-  const neu = engine._schutzHalt = { puffer: [{ t: 0, event, data, opts }], uhr: 0, pause: 0, timer: null };
+  const neu = engine._schutzHalt = { puffer: [{ t: 0, event, data, opts }], uhr: 0, pause: 0, timer: null, deckel: laser ? require('./_heinz-laser-shared').TREFFER_MS : Infinity };   // Laser: die übrigen Bilder der Attack entfallen, ihre Pausen zählen nicht
   wache(engine, neu);
   return true;
 }
@@ -98,9 +120,10 @@ function bild(engine, event, data, opts) {
  * zum ersten; die nächste Wartezeit des Skripts verlängert sich um denselben Betrag, `_schutzSchuld`).
  */
 function flaecheErkennen(engine, event, data, opts) {
-  const z = zielVon(event, data);
-  if (!z || engine._schutzFlaeche || engine._schutzHalt?.pause || (z.zoneSlot < 0 && !engine._gateQuelleIstGegner(z.owner))) return false;   // Bilder auf eigene Heroes zählen nicht (Wirk-Animation)
-  (engine._schutzPlaetze || (engine._schutzPlaetze = new Set())).add(platz(z));
+  if (engine._schutzFlaeche || engine._schutzHalt?.pause) return false;
+  const ziele = zieleVon(event, data).filter(z => z.zoneSlot >= 0 || engine._gateQuelleIstGegner(z.owner));   // Bilder auf eigene Heroes zählen nicht (Wirk-Animation)
+  if (!ziele.length) return false;
+  for (const z of ziele) (engine._schutzPlaetze || (engine._schutzPlaetze = new Set())).add(platz(z));
   if (engine._schutzPlaetze.size < 2) return false;
   engine._schutzFlaeche = true;
   const S = engine._schutzHalt;
@@ -130,7 +153,7 @@ function verzoegern(engine, ms) {
   const S = engine._schutzHalt;
   if (!S || S.pause) return false;
   if (S.uhr + ms > VIRTUELL_MAX) return false;
-  S.uhr += Math.max(0, ms || 0);
+  S.uhr = Math.min(S.deckel, S.uhr + Math.max(0, ms || 0));
   wache(engine, S);
   return true;
 }
@@ -169,7 +192,17 @@ async function frei(engine, vorFlaeche = false) {
   if (S) clearTimeout(S.timer);
   let puffer = S ? S.puffer : [], uhr = S ? S.uhr : 0;
   if (R?.length && !puffer.length && !engine._schutzFlaeche && R.flatMap(r => r.ziele).length === 1) puffer = R.flatMap(r => r.ziele).map(z => engine._schutzLetztes?.get(platz(z))).filter(Boolean).map(b => ({ t: 0, ...b }));   // Bilder schon vorbei: die Animation am Ziel noch einmal
+  const pfeile = R?.length ? engine._pfeilSchild : null;   // Attack mit Pfeilen: ihre Standardbilder liegen beim Pfeilschild, und auf eine gerettete Creature fliegt keine Salve
+  if (pfeile?.aktiv && !puffer.length && !vorFlaeche && pfeile.puffer.length) {
+    const t0 = pfeile.puffer[0][3];
+    puffer = pfeile.puffer.map(([event, data, opts, t]) => ({ t: t - t0, event, data, opts }));
+    uhr = Math.min(1500, puffer[puffer.length - 1].t + 350);
+    pfeile.puffer = []; pfeile.aktiv = false; pfeile.fertig = true;
+  } else if (R?.length && puffer.length && !(uhr > 0)) uhr = 300;   // noch einmal gespielt oder ohne Wartezeit: der Einschlag eines Zonenbilds liegt etwa hier
   const danach = !puffer.length && (vorFlaeche || engine._schutzFlaeche || (R || []).some(r => r.ziele.length > 1)), weiter = danach ? FLUG_FLAECHE_MS : FLUG_WEITER_MS;   // Flächenschaden: die Animation ist vorbei, die Zahlen kommen erst nach der letzten Blase
+  // Der Einschlag: das erste Zonenbild, das einem Geschoss/Angriff nachfolgt (Icebolt: `ice_encase` nach dem Flug), sonst der Augenblick, in dem das Skript den Schaden austeilt.
+  const einschlag = R?.length ? puffer.find(b => b.t > 0 && b.t < uhr && FORM[b.event] === 'platz' && zieleVon(b.event, b.data)[0]?.zoneSlot >= 0) : null;
+  const treff = einschlag ? einschlag.t : uhr;
   let flug = 0, vorlauf = 0;
   const ids = [];
   for (const r of (R || [])) {
@@ -179,25 +212,25 @@ async function frei(engine, vorFlaeche = false) {
     flug = Math.max(flug, f);
     engine._broadcastEvent('play_schutz_dash', { id, art: 'schild', sourceOwner: r.seite, sourceHeroIdx: r.heroIdx, ziele: r.ziele, flug: FLUG_MS, weiter, cardName: r.name });
   }
-  if (ids.length && uhr > 0) vorlauf = Math.max(0, Math.min(VORLAUF_MAX, FLUG_MS - uhr));
+  if (ids.length && uhr > 0) vorlauf = Math.max(0, Math.min(VORLAUF_MAX, FLUG_MS + BLASE_FERTIG_MS - treff));
   await warte(engine, vorlauf);
   let t = 0;
+  const zeige = (b) => { if (engine._aborted) return; engine._schutzSendet = true; try { engine._broadcastEvent(b.event, b.data, b.opts); } finally { engine._schutzSendet = false; } };
   for (const b of puffer) {
+    if (ids.length && b.t > treff) { const u = setTimeout(zeige, b.t - treff, b); if (u.unref) u.unref(); continue; }   // Bilder nach dem Einschlag laufen neben „0" und Aufprall weiter
     if (b.t > t) { await warte(engine, b.t - t); t = b.t; }
-    engine._schutzSendet = true;
-    try { engine._broadcastEvent(b.event, b.data, b.opts); } finally { engine._schutzSendet = false; }
+    zeige(b);
   }
-  await warte(engine, uhr - t);
+  await warte(engine, treff - t);
   if (!ids.length) return;
-  const heim = () => { for (const id of ids) engine._broadcastEvent('play_schutz_dash_ende', { id, rueck: RUECK_MS }); };
-  await warte(engine, flug - vorlauf - uhr);
-  if (danach) {   // der Schaden fällt, während die Blasen stehen
-    await warte(engine, BLASE_STEHT_MS);
-    setTimeout(() => { if (!engine._aborted) heim(); }, NACHLAUF_MS);
-    return;
-  }
-  await warte(engine, NACHLAUF_MS);
-  heim();
+  const senden = (event, mehr) => { if (!engine._aborted) for (const id of ids) engine._broadcastEvent(event, { id, ...mehr }); };
+  const spaeter = (ms, event, mehr) => { const t = setTimeout(() => senden(event, mehr), ms); if (t.unref) t.unref(); };
+  await warte(engine, flug + (danach ? BLASE_STEHT_MS : BLASE_FERTIG_MS) - vorlauf - treff);
+  // Der Einschlag prallt sichtbar an der Blase ab, im selben Augenblick fallen „0" und (Fläche) die Schadenszahlen: darum läuft der Effekt hier schon weiter, der Rückflug kommt per Uhr.
+  senden('play_schild_treffer');
+  const hagel = danach && engine._pfeilSchild?.aktiv ? [450, 900, 1350] : [];   // Pfeilsalve/Kugelhagel kommt erst mit dem ersten Treffer: die Blasen stehen bis zum Ende
+  hagel.forEach(ms => spaeter(ms, 'play_schild_treffer'));
+  spaeter(PRALL_MS + (hagel.length ? 1350 : Math.min(600, Math.max(0, (puffer[puffer.length - 1]?.t || 0) - treff))), 'play_schutz_dash_ende', { rueck: RUECK_MS });
 }
 
 // ── 2) Umleitung ────────────────────────────────────────────────────────
@@ -281,4 +314,4 @@ async function effektEnde(engine) {
   umleitungNachlauf(engine, U, NACHLAUF_MS);
 }
 
-module.exports = { bild, flaeche, treffer, rettbar, vorgemerkt, verzoegern, waehrendFrage, auftreten, vormerken, frei, umleiten, vorlaufSchuld, vorTreffer, nachTreffer, effektEnde, istBild, zielVon, FLUG_MS, NACHLAUF_MS, RUECK_MS };
+module.exports = { bild, flaeche, treffer, rettbar, vorgemerkt, verzoegern, waehrendFrage, auftreten, vormerken, frei, umleiten, vorlaufSchuld, vorTreffer, nachTreffer, effektEnde, istBild, zielVon, zieleVon, FORM, FLUG_MS, NACHLAUF_MS, RUECK_MS };

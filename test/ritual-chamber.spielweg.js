@@ -1,7 +1,7 @@
 'use strict';
 // Hilfsprozess zu `ritual-chamber.test.js` (kein eigener Test): Ritual Chamber über die ECHTEN Engine-Wege (Besiegen → Opfermarker, `activateAreaEffect`, Stufen 1/3/5). Gibt `ERGEBNIS {…}` aus.
 const { neu, log } = require('./spell-level-spielweg.spielweg.js');
-const AREA = 'Ritual Chamber', LOW = 'Afflicted Pests', LOW2 = 'Aggressive Town Guard', HIGH = 'Cute Hydra';
+const AREA = 'Ritual Chamber', LOW = 'Bird', LOW2 = 'Aggressive Town Guard', HIGH = 'Cute Hydra';
 
 function szene({ discardA = [], discardB = [], eigene = [], fremde = [], marker = 0, bg = false } = {}) {
   const t = neu({ handA: [], discardB, phase: 2 });

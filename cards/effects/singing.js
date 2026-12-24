@@ -311,6 +311,7 @@ module.exports = {
       },
     };
     engine._broadcastEvent('summon_effect', {
+      nurGlanz: true,   // die Creature liegt schon: nur der Schein, kein Klang und keine Beschwörungsszene
       owner: engine.physicalSide(realInst),
       heroIdx: realInst.heroIdx,
       zoneSlot: realInst.zoneSlot,

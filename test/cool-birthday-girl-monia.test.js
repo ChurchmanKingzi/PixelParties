@@ -59,6 +59,7 @@ test('Zerstören: Annahme → Karte unbetroffen, Kopie wandert Deck → Ablage, 
   const ram = t.events.find(([n]) => n === 'play_schutz_dash');
   assert.ok(ram, 'Dash');
   assert.deepEqual(ram[1].ziele, [{ owner: 0, heroIdx: 1, zoneSlot: 0 }]); assert.equal(ram[1].art, 'schild');
+  await new Promise(r => setTimeout(r, 700));   // der Rückflug kommt per Uhr, der Effekt läuft beim Einschlag schon weiter
   assert.ok(t.events.findIndex(([n, d]) => n === 'play_schutz_dash_ende' && d.id === ram[1].id) > t.events.indexOf(ram), '… und fliegt danach zurück');
   assert.equal(ram[1].sourceHeroIdx, 0, 'Monia dasht');
   const auftritt = t.events.findIndex(([n, d]) => n === 'card_reveal' && d.cardName === CARD);

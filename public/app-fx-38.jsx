@@ -18,7 +18,7 @@ const PP_FX38_C = {
   creme: ppHex('#fffbd2'), gelb: ppHex('#ffe23d'), org: ppHex('#ff9a1a'), rot: ppHex('#fe5154'), dunkel: ppHex('#8b0d0d'),
   tinte: ppHex('#12101f'), rauch: ppHex('#3e3e51'), asche: ppHex('#59606e'), grau: ppHex('#9aa3b6'), hell: ppHex('#d2d2db'), weiss: ppHex('#ffffff'),
   braun: ppHex('#9d612f'), braunH: ppHex('#ca874e'), sand: ppHex('#e0c085'), rosa: ppHex('#f8b4df'), pink: ppHex('#f174ab'), magenta: ppHex('#c80480'),
-  haut: ppHex('#e0c085'), gold: ppHex('#c79e05'), gruen: ppHex('#4ceb70'),
+  haut: ppHex('#e0c085'), gold: ppHex('#c79e05'), gruen: ppHex('#4ceb70'), gruenH: ppHex('#b3f9cf'), gruenD: ppHex('#2ca058'),
 };
 const PP_FX38_S = 3;                       // Bildschirmpixel je Rasterzelle
 const PP_FX38_TAKT = 1000 / 30;
