@@ -2,13 +2,20 @@
 //  CARD EFFECT: "Elusive Hind"
 //  Creature (Normal, Lv0, 1 HP, Summoning Magic) — PP MS1
 //
-//  „Summon this card into the free Support Zone of a Hero your opponent
+//  „There can only be 1 "Elusive Hind" on the board at a time.
+//   Summon this card into the free Support Zone of a Hero your opponent
 //   controls. When this Creature would be affected by a card or effect,
 //   its controller may discard 2 cards to negate any effects that card or
 //   effect would have on it (including damage). When this Creature is
 //   defeated, the player who summoned it may search their deck for up to 2
 //   cards with different names, reveal them, and add them to their hand.
 //   Summoning this Creature counts as an additional Action."
+//
+//  ── „There can only be 1 … on the board at a time" (Spielgestalter 24.12.2026) ─
+//  BRETTWEIT wie Great Immortal Hydra: liegt irgendwo (beide Seiten, jede Kontrolle)
+//  eine offene Hind, ist keine zweite beschwörbar. Die eine Auslegung steht in der
+//  Engine (`nurEinerSchonKontrolliert`, liest die Klausel im Kartentext): Handkopien
+//  ausgrauen, Platzier-Effekte, Übernahmen; `canSummon`/`beforeSummon` fragen sie.
 //
 //  ── Umsetzung (Vorbilder: Plant Golem, Warrior of Teocuilatl, Divine Gift) ─
 //  • Platzierung: `playOnAnyHeroSide` + `playOnOppSideOnly` (Drag aufs
@@ -66,8 +73,10 @@ module.exports = {
   // ★ Al 20.12.2026: solange der Gegner durch die Erste-Runden-Immunität geschützt ist, ist die Karte UNSPIELBAR (seine Zonen sind kein Ziel) — Ausnahme von der
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
-  canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
-    && freieGegnerZonen(ctx._engine, ctx.cardOwner, CARD_NAME).length > 0,
+  canSummon: (ctx) => !ctx._engine.nurEinerSchonKontrolliert(ctx.cardOwner, CARD_NAME, ctx.card) && (ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
+    && freieGegnerZonen(ctx._engine, ctx.cardOwner, CARD_NAME).length > 0),
+  /** Jede Beschwörung, auch aus Effekten. */
+  beforeSummon: async (ctx) => !ctx._engine.nurEinerSchonKontrolliert(ctx.cardOwner, CARD_NAME, ctx.card),
 
   /**
    * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede (negierbare) Wirkung

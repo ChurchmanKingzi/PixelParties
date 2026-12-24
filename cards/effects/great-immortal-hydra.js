@@ -50,7 +50,7 @@ module.exports = {
 
   activeIn: ['support'],
 
-  /** „Only 1 … on the board at a time": jede Beschwörung prüft es. */
+  /** „Only 1 … on the board at a time" (Klausel liest `engine.nurEinerAufBrettText`): jede Beschwörung prüft es. */
   async beforeSummon(ctx) { return !andereHydraAufBrett(ctx._engine, ctx.card); },
   canSummon(ctx) { return !andereHydraAufBrett(ctx._engine, ctx.card); },
 
