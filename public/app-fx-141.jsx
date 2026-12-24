@@ -236,6 +236,40 @@
     pfuetze(s, P, r, o) { const { d = 1100, ab = 0, q = P.b + 12 * P.k } = o, sa = rr(0, 50); s.fx(d, (c, p, t) => { const e = aus(k01(p / 0.3)), st = p > 0.75 ? (1 - p) / 0.25 : 1, Q = q * e; if (Q < 3) return; feld(c, P.x - Q - 2, P.y - Q * 0.38 - 1, Q * 2 + 4, Q * 0.76 + 4, r, (X, Y, G) => { const a = (X - P.x) / Q, b = (Y - P.y) / (Q * 0.36), w = Math.atan2(b, a), l = Math.sqrt(a * a + b * b) / (0.93 + 0.1 * S(w * 3 + sa) * C(w * 5 + sa)); if (l > 1) return -1; G.d = st; const z = (1 - l) * Q * 0.36; if (z < 0.8) return b > 0 ? 1 : 4.6; const m = S(l * 13 - t / 95 + rausch(X * 0.16 + sa, Y * 0.4) * 2.2) * (1 - l * 0.35), gl = rausch(X * 0.13 + sa + t / 900, Y * 0.62 + t / 500); return 2.9 - m * 1.05 + (1 - l) * 0.5 - (b > 0 ? 0.35 : 0) - (gl > 0.7 ? 1.9 : 0); }); }, { ab, z: -9 }); },
     /** Bodennebel. */
     nebel(s, P, r, o) { const { d = 1200, ab = 0, n = 10 } = o, T = Array.from({ length: Math.round(n * 1.3) }, (_, i) => ({ x: rr(-1, 1) * (P.b + 16 * P.k), y: rr(-4, 6), r: Math.round(rr(5, 9) * P.k), v: rr(-14, 14), vorn: i & 1, a: i })); tief(s, d, (c, p, t, vorn) => { const e = huell(p, 0.25, 0.6); for (const g of T) if (!!g.vorn === vorn) decke(c, puff(r, g.r, g.a, 0.55), P.x + g.x + g.v * t / 1000, P.y + g.y - (vorn ? 0 : 2), (vorn ? 0.5 : 0.7) * e); }, ab); },
+    /** Nebelbank: dichte, ziehende Schwaden hinter und vor der Figur; `frei` = Anteil der Zeit, nach dem sich der vordere Nebel lichtet. */
+    nebelbank(s, P, r, o) {
+      const { d = 1900, ab = 0, frei = 0.42, q = P.b + 24 * P.k, hoch = P.h + 16 * P.k } = o, sa = rr(0, 50);
+      tief(s, d, (c, p, t, vorn) => {
+        const e = vorn ? huell(p, 0.12, frei) : huell(p, 0.14, 0.72); if (e <= 0.04) return; const H = hoch * (vorn ? 0.92 : 1), my = P.y - H * 0.36 + (vorn ? 3 : 0), v = vorn ? 1 : -0.7;
+        feld(c, P.x - q, my - H * 0.7, q * 2, H * 1.4, r, (X, Y, G) => {
+          const a = (X - P.x) / q, b = (Y - my) / (H * 0.7), l = a * a + (b > 0 ? b * b * 1.5 : b * b); if (l >= 1) return -1;
+          const x1 = X * 0.045 / P.k + sa - v * t / 560, y1 = Y * 0.13 / P.k + sa + (vorn ? 9 : 0) + S(t / 800 + a * 3) * 0.35, n = wolkig(x1, y1), z = rausch(X * 0.11 / P.k - v * t / 300, Y * 0.24 / P.k + 31);
+          G.d = Math.min(vorn ? 0.72 : 0.86, e * ((1 - l) * 1.15 + (n - 0.52) * 3.1 + (z - 0.5) * 0.5)); return 1.2 + (0.62 - n) * 4.2 + (vorn ? 0 : 0.8) + b * 0.7;
+        });
+      }, ab);
+    },
+    /** Fata Morgana: ferne Trugbilder (`kul`) und Abbilder der Figur — aufrecht und auf dem Kopf gespiegelt — flirren zeilenweise im Dunst und zerfließen, bis nur die echte Figur steht. */
+    morgana(s, P, r, o) {
+      const { d = 1650, ab = 0, kul: art = null, q = 19 * P.k, rb = r, bilder = [[-1.12, 0.35, 0, 0.3], [1.12, 0.75, 0.16, 0.42], [0, 1.45, 0.3, 0.55, true]] } = o, k = P.k, zc = document.createElement('canvas'), zg = zc.getContext('2d');
+      /** Zeilenweise versetzt malen (ganze Zellen), Deckung `st`, `um` = auf dem Kopf. */
+      const flirr = (c, b, x, y, st, amp, t, um) => {
+        if (!b || st <= 0.04) return; const A1 = Math.ceil(amp) + 1; zc.width = b.width + A1 * 2; zc.height = b.height;
+        for (let j = 0; j < b.height; j++) { const v = Math.round(S(j * 0.55 + t / 95) * amp * (0.55 + 0.45 * S(j * 0.17 - t / 210))); zg.drawImage(b, 0, um ? b.height - 1 - j : j, b.width, 1, A1 + v, j, b.width, 1); }
+        decke(c, zc, x, y, st);
+      };
+      let ab1 = null, abT = -1e9;
+      /** Die Figur, Helligkeit für Helligkeit in die Rampe übersetzt (behält ihre Zeichnung). */
+      const abbild = (f, t) => {
+        if (ab1 && t - abT < 150) return ab1; abT = t; const n = ab1 || document.createElement('canvas'); n.width = f.w; n.height = f.h; const g = n.getContext('2d', { willReadFrequently: true }); g.imageSmoothingEnabled = false; g.drawImage(f.cv, 0, 0, f.w, f.h);
+        const im = g.getImageData(0, 0, f.w, f.h), w = im.data; for (let i = 0; i < w.length; i += 4) { if (w[i + 3] < 128) { w[i + 3] = 0; continue; } const x = i / 4 % f.w, y = (i / 4 / f.w) | 0, h = (w[i] * 0.3 + w[i + 1] * 0.59 + w[i + 2] * 0.11) / 255, u = 5.5 - Math.sqrt(h) * 6 + ((x + y) & 1 ? 0.25 : -0.25), z = parseInt(r[Math.max(0, Math.min(5, Math.round(u)))].slice(1), 16); w[i] = z >> 16; w[i + 1] = z >> 8 & 255; w[i + 2] = z & 255; w[i + 3] = 255; }
+        g.putImageData(im, 0, 0); return (ab1 = n);
+      };
+      if (art) s.fx(d * 0.7, (c, p, t) => { const st = huell(p, 0.2, 0.5) * 0.7, b = kul(art, rb, q, 0); for (const v of [-1, 1]) { const x = P.x + v * (P.b * 0.7 + 12 * k), y = P.o - 14 * k - (v > 0 ? 8 * k : 0) - p * 4; flirr(c, b, x, y, st, 1 + 3.5 * k01((p - 0.5) * 2), t + v * 300); flirr(c, b, x, y - q * 2.05, st * 0.42, 2 + 4 * p, t + v * 500, true); } }, { ab, z: -7 });
+      for (const [vx, vy, a, e, um] of bilder) s.fx(d, (c, p, t) => {
+        const f = figur(s, P); if (!f || p < a) return; const u = k01((p - a) / (0.95 - a)), st = huell(u, 0.25, Math.max(0.35, e)) * 0.95, zu = u > 0.6 ? (u - 0.6) / 0.4 : 0; if (st <= 0.04) return;
+        flirr(c, abbild(f, t), P.x + vx * (P.b + 9 * k) + S(t / 300 + vx * 4) * 2, P.m - vy * (P.h * 0.62) + S(t / 260 + vy * 5) * 1.5, st, 0.9 + zu * 5, t + vx * 200, um);
+      }, { ab, z: 4 });
+    },
     /** Flatternde Streifen quer über den Platz (Wind, Sandsturm, Tempo). */
     wind(s, P, r, o) { const { n = 14, d = 900, ab = 0, v = 1, hoch = P.h + 8, spr = null } = o, T = Array.from({ length: Z(n, P.k) }, (_, i) => ({ y: P.y - rr(0, 1) * hoch, l: rr(12, 28) * P.k, v: rr(0, d * 0.5), t: rr(240, 380), i: ri(0, 1), vorn: i % 2, ph: rr(0, 6), b: spr && i % 3 === 0 ? wahl(spr, i) : null, g: GR[i % 4] * P.g, dk: i % 3 ? 2 : 3 })); tief(s, d, (c, p, t, vorn) => { for (const g of T) { const u = (t - g.v) / g.t; if (u < 0 || u > 1 || !!g.vorn !== vorn) continue; const w = P.b + 34 * P.k, X = P.x + v * lerp(-w, w, u), Y = g.y + S(u * 5 + g.ph) * 3, l = g.l * S(u * Math.PI); if (g.b) { setze(c, bild(g.b, r, Math.floor(t / 80), 1, g.g), X, Y); continue; } for (let j = 0; j < l; j++) { const q = j / l, yy = Y - S(j / 7) * 1.6, dk = Math.max(1, Math.round(g.dk * (1 - q))); kasten(c, X - v * j, yy, 1, dk, dz(r[Math.min(5, g.i + 1 + Math.floor(q * 3))], 1.2 - q)); if (q < 0.45) kasten(c, X - v * j, yy, 1, 1, r[g.i]); if (dk > 1) kasten(c, X - v * j, yy + dk, 1, 1, dz(r[4], 0.5 - q * 0.5)); } } }, ab); },
     /** Ein Sprite springt über den Kopf, wippt und verschwindet (Krone, „!", Halo, Hut). */
@@ -274,7 +308,7 @@
   const B = {}; for (const m of Object.keys(M)) B[m] = (o) => ({ m, o: o || {} });
 
   /** Spielt die Motive `liste` am Platz `P`; `rampe` = Hauptfarben (ein Motiv kann mit `r: 'name'` eigene tragen). */
-  function spiele(s, P, rampe, liste) { for (const { m, o } of liste) { const q = { ...o }; if (typeof q.b === 'string') q.b = R[q.b]; if (typeof q.br === 'string') q.br = R[q.br]; M[m](s, P, typeof q.r === 'string' ? R[q.r] : R[rampe], q); } }
+  function spiele(s, P, rampe, liste) { for (const { m, o } of liste) { const q = { ...o }; if (typeof q.b === 'string') q.b = R[q.b]; if (typeof q.br === 'string') q.br = R[q.br]; if (typeof q.rb === 'string') q.rb = R[q.rb]; M[m](s, P, typeof q.r === 'string' ? R[q.r] : R[rampe], q); } }
 
   /** Platz der Creature in ihrer Support-Zone: Standlinie und Maße der Figur (steht sie schon, gemessen; sonst nach ihrem Sheet, sonst Mittelwert). */
   function platz(s, el, name) {
