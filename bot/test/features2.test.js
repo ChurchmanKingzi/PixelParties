@@ -118,14 +118,15 @@ test('Patchnotes: nur Bilder geänderter Karten (keine Commit-Texte, keine neuen
   assert.equal(sent.length, 0, 'erster Lauf postet nichts');
 
   // Commit 1: Text von Acid Rain und HP des Heroes geändert, Fireball bleibt, Alchemic Journal ist NEU, interne Markierung bei Fireball
+  const hpVorher = cards[2].hp;
   cards[0].effect += ' Test.'; cards[2].hp += 10; cards[1].skilltestLegal = !cards[1].skilltestLegal; cards.push(pick(names[3]));
   write(); commit('Balance: Acid Rain und Teocuilatl angepasst');
   await feeds.pollPatchnotes();
   assert.equal(sent.length, 1);
   const msg = sent[0];
   assert.match(msg.content, /Patch notes\*\* — 2 cards changed/);
-  assert.match(msg.content, /\*\*Acid Rain\*\* — changed: effect text/);
-  assert.match(msg.content, /\*\*Teocuilatl, the Embodiment of Gods\*\* — changed: HP/);
+  assert.match(msg.content, /\*\*Acid Rain\*\*\n  ↳ Effect: .*\*\*Test\.\*\*/);
+  assert.ok(msg.content.includes(`**Teocuilatl, the Embodiment of Gods**\n  ↳ HP: ${hpVorher} → ${hpVorher + 10}`), msg.content);
   assert.ok(!/Balance|angepasst/.test(msg.content), 'keine Commit-Texte');
   assert.ok(!/Fireball|Alchemic/.test(msg.content), 'weder interne Markierung noch neue Karte');
   assert.equal(msg.files.length, 2);
@@ -137,6 +138,17 @@ test('Patchnotes: nur Bilder geänderter Karten (keine Commit-Texte, keine neuen
   assert.equal(sent.length, 1);
   await feeds.pollPatchnotes();
   assert.equal(sent.length, 1, 'nichts Neues → nichts gepostet');
+
+  // Commit 3: ein sehr langer neuer Text → auf mehrere Nachrichten verteilt, jede unter dem Discord-Limit, die Bilder an der ersten
+  cards[0].effect = 'Sehr lang. ' + 'ganz neues Wort '.repeat(300) + 'Schluss.';
+  write(); commit('Acid Rain neu');
+  await feeds.pollPatchnotes();
+  const lang = sent.slice(1);
+  assert.ok(lang.length >= 3 && lang.every(m => m.content.length <= 2000), lang.map(m => m.content.length).join(','));
+  assert.match(lang[0].content, /↳ Effect rewritten\n  ↳ Before: /);
+  assert.ok(lang.map(m => m.content).join(' ').includes('Schluss.'), 'nichts abgeschnitten');
+  assert.equal(lang[0].files.length, 1);
+  assert.ok(lang.slice(1).every(m => !m.files), 'keine doppelten Bilder');
   fs.rmSync(dir, { recursive: true, force: true });
 });
 
