@@ -65,14 +65,14 @@ function singingOnBoard(engine) {
  * eroeffnet) nimmt beliebig viele weitere Ausruestungen auf — er zaehlt dann als „unbegrenzt" (`Infinity`).
  */
 function ownFreeBaseZones(engine, pi) {
-  const ps = engine.gs.players[pi];
   const ES = require('./_equip-stack-shared');
   let n = 0;
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    if (!ps.heroes[hi]?.name || ps.heroes[hi].hp <= 0) continue;
+  for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {   // „eigene" = kontrollierte Helden
+    if (hero.hp <= 0 || (seite !== pi && !engine.kontrollRechte(seite, hi).ausruesten)) continue;
+    const zonen = engine.gs.players[seite].supportZones[hi] || [];
     let frei = 0;
-    for (let si = 0; si < 3; si++) if (((ps.supportZones[hi] || [])[si] || []).length === 0) frei++;
-    if (ES.teilenAktiv(engine, pi, hi) && (frei > 0 || ES.stapelPlatz(engine, pi, hi) >= 0)) return Infinity;
+    for (let si = 0; si < 3; si++) if ((zonen[si] || []).length === 0) frei++;
+    if (ES.teilenAktiv(engine, seite, hi) && (frei > 0 || ES.stapelPlatz(engine, seite, hi) >= 0)) return Infinity;
     n += frei;
   }
   return n;

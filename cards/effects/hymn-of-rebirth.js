@@ -47,7 +47,7 @@ module.exports = {
     if (!inst || !['hand', 'creationZone'].includes(inst.zone)) return 0;   // Hand oder Crestinas Vorrat
     if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx, { zone: 'hand' })) return 0;   // v1293
     if (typeof heroIdx !== 'number' || heroIdx < 0) return 0;
-    return engine.effectiveSchoolLevelForCaster('Singing', ownerIdx, heroIdx, ownerIdx);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
+    return engine.effectiveSchoolLevelForCaster('Singing', ownerIdx, heroIdx, engine.heldSeiteFuer(ownerIdx, heroIdx));   // Brettseite des Nutzers; W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
   },
 
   spellPlayCondition(gs, pi, engine) {

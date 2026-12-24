@@ -33,6 +33,8 @@
 //  Erlaubnis, keine Grundregel.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Club of Gobbo';
 const ATK_BONUS = 30;
 
@@ -74,10 +76,7 @@ module.exports = {
 
     /** Abgelegt, zerstoert, umgehaengt: Bonus zurueck. */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner)   // Styx 28.9.: Brettseite
-        || ctx.fromHeroIdx !== ctx.card.heroIdx
-        || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 

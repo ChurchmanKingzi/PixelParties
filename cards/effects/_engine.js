@@ -28773,6 +28773,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return inst ? (inst.controller ?? inst.owner) : -1;
   }
 
+  /** Kontrolleur ohne ZEITWEISE Übernahme (`stolenBy`): wem die Kreatur nach dem Zugwechsel (wieder) gehorcht. */
+  dauerKontrolleurVon(inst) {
+    return inst?.stolenBy != null ? (inst.stolenFromOwner ?? inst.owner) : this.kontrolleurVon(inst);
+  }
+
   kartenBesitzerVon(inst) {
     return inst ? (inst._kartenBesitzer ?? inst.originalOwner ?? inst.owner) : -1;
   }
@@ -29098,7 +29103,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gelaehmt = !!(_hst.frozen || _hst.stunned || _hst.webbed || _hst.bound) && !this.heroIgnoresHaltStatuses(hs, heroIdx);
     const statusSperrt = (cd, name) => {
       if (!gelaehmt && !(hasCardType(cd, 'Creature') && this.isHeroIncapacitated(hs, heroIdx) && !this.heroIgnoresHaltStatuses(hs, heroIdx))) return false;
-      if (cd.cardType === 'Spell' && this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, name)) return false;
+      if (cd.cardType === 'Spell' && this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, name, hs)) return false;
       const s = loadCardEffect(name);
       if (typeof s?.canPlayDespiteStatuses !== 'function') return true;
       try { return !this._mitWirker(playerIdx, heroIdx, fremd ? hs : null, () => s.canPlayDespiteStatuses(this.gs, playerIdx, heroIdx, cd, this)); } catch { return true; }
@@ -29138,7 +29143,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // auch in den Sofort-Zug-Prompts sichtbar machen, sonst bietet
       // `performImmediateAction` sie nie an.
       if (fremd) {
-        if (!this.heroMeetsLevelReq(hs, heroIdx, cd, { levelSourcePi: playerIdx })) continue;
+        if (!this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, cardName, hs) && !this.heroMeetsLevelReq(hs, heroIdx, cd, { levelSourcePi: playerIdx })) continue;
       } else if (!this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, cardName)
           && !this.heroMeetsLevelReq(playerIdx, heroIdx, cd)) continue;
       // Wisdom hand-size affordability check — spells that ONLY meet
@@ -29191,7 +29196,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ 14.12.2026: die übrigen Karten-/Spielersperren von `validateActionPlay` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Nasty Prank,
       // Rioting Village, Heldenbeschränkungen, Nulled/Silenced …) — EINE Stelle für alle Zusatzaktions-Güsse, siehe `effektGussKartenSperre`.
       if (this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner: hs,
-          ohneStatus: this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, cardName) })) continue;
+          ohneStatus: this.canBypassCasterRequirementForSpell(playerIdx, heroIdx, cd, cardName, hs) })) continue;
       seen.add(cardName);
       eligible.push(cardName);
     }
@@ -30793,7 +30798,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // type is flagged `bypassesCasterRequirement: true`.
     // ★ Spielgestalter 14.12.2026 (Wolflesia „with this Creature"): ihre Gewährung ist kreaturgebunden (`kreaturGebunden`) — sie hebt die Anforderung nur, wenn SIE wirkt
     // (`_kreaturWirkt`), nie für den normalen Guss des Helden ihrer Spalte. Heart-Shaped Bow (Held wirkt) bleibt über den Geber-Bypass.
-    const _bypassesCasterReq = _kreaturWirkt || this.canBypassCasterRequirementForSpell(heroOwner, heroIdx, cardData, cardName);
+    const _bypassesCasterReq = _kreaturWirkt || this.canBypassCasterRequirementForSpell(pi, heroIdx, cardData, cardName, heroOwner);
     // ★ W15b (C2): die konkrete Handkarte prüfen (Rabatt „nur die eine Kopie"); beim vorrat bleibt es namensweit.
     // ★ W16a (Al, Frage 6: „Lies die Hand des aktuellen Kontrolleurs"): auch bei geliehenem/gecharmtem Helden (`heroOwner !== pi`) zählt die konkrete Handkopie des Kontrolleurs `pi`
     // (Rabatt, Wisdom-Kosten) — `levelSourcePi` liest Hand und Ermäßigungen von SEINER Seite, nicht von der des Helden-Besitzers.
@@ -37736,6 +37741,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return n;
   }
 
+  /** Dauerhafter Kontrolleur des Helden in Spalte (`seite`, `heroIdx`): in SEINEN Zügen ticken Statusdauern (`processStatusExpiry`); eine Leihe bis Zugende zählt nicht. */
+  dauerKontrolleurVonHeld(seite, heroIdx) {
+    return this.gs.players[seite]?.heroes?.[heroIdx]?.permaControlBy ?? seite;
+  }
+
   /** Kontrolleur des Helden in Spalte (`seite`, `heroIdx`) — sonst `seite`. */
   kontrolleurVonHeld(seite, heroIdx) {
     return this.heroSideOf(seite, this.gs.players[seite]?.heroes?.[heroIdx]);
@@ -38734,7 +38744,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   heldKreaturenAmLeben(pi) {
     return this.cardInstances.some(c => {
       if (!this.zaehltAlsHeld(c) || this.kreaturImAbgang(c)) return false;
-      return (c.stolenBy != null ? (c.stolenFromOwner ?? c.owner) : this.kontrolleurVon(c)) === pi;
+      return this.dauerKontrolleurVon(c) === pi;
     });
   }
 
@@ -53775,10 +53785,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       return this.effektiveSeiten(source).controller ?? source.owner;
     }
     if (typeof source.heroOwner === 'number' && source.heroOwner >= 0 && source.heroIdx >= 0) {
+      // Die Quelle nennt ihren Spieler selbst (`controller`, bzw. ein `owner` abweichend von der Brettseite): Backstab schlägt mit einem Hero, den ein ANDERER führt — es bleibt die Karte ihres Spielers.
+      if (Number.isInteger(source.controller) && source.controller >= 0) return source.controller;
+      if (Number.isInteger(source.owner) && source.owner >= 0 && source.owner !== source.heroOwner) return source.owner;
       return this.surpriseKontrolleur(source.heroOwner, source.heroIdx);
     }
     return source.controller ?? source.owner ?? -1;
   }
+
+  /** „an opponent's card or effect" in Kartenskripten: der SPIELER hinter einer Schadens-/Effektquelle (−1 = keiner) — nie `source.heroOwner` lesen, das ist nur die Brettseite des Handelnden. */
+  quellSpieler(source) { return this._surpriseQuellenSpieler(source); }
 
   /**
    * ★ W75a — Skript-Merkmal `surpriseHartOPT: '<Schluessel>'` (Aquatic Spear): pro Spieler und Zug darf nur EINE Aktivierung dieser Surprise aufloesen.
@@ -59404,10 +59420,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * additional action with `bypassesCasterRequirement: true` and an
    * appropriate filter — no engine edit per Creature.
    */
-  canBypassCasterRequirementForSpell(playerIdx, heroIdx, cardData, cardName) {
+  canBypassCasterRequirementForSpell(playerIdx, heroIdx, cardData, cardName, heroOwner = playerIdx) {   // `heroOwner` = Brettseite eines übernommenen Wirkers
     if (!cardData) return false;
     if (cardData.cardType !== 'Spell' && cardData.cardType !== 'Attack') return false;
-    const typeId = this.findAdditionalActionForCard(playerIdx, cardName, heroIdx);
+    const typeId = this.findAdditionalActionForCard(playerIdx, cardName, heroIdx, heroOwner);
     if (!typeId) return false;
     const config = this._additionalActionTypes[typeId];
     return !!config?.bypassesCasterRequirement;
@@ -60350,6 +60366,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
     }
     return out;
+  }
+
+  /** Wie `getAbilityTargets`, aber „attached to any Hero `playerIdx` CONTROLS": auch an übernommenen Heroes der Gegenspalte, nicht an abgegebenen (Madame Guillotine). `owner` der Ziele = Brettseite. */
+  getControlledAbilityTargets(playerIdx, opts = {}) {
+    return this.gs.players.flatMap((_, seite) => this.getAbilityTargets(seite, opts)
+      .filter(t => this.kontrolleurVonHeld(seite, t.heroIdx) === playerIdx));
   }
 
   /**
@@ -64519,7 +64541,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _kopieStufeOk(pi, heroIdx, cardData, handIndex, hs = pi) {
     if (!cardData) return true;
     if (this._kopieNurIndex(this.gs.players[pi]?.hand, cardData, handIndex) == null) return true;
-    if (this.canBypassCasterRequirementForSpell(hs, heroIdx, cardData, cardData.name)) return true;
+    if (this.canBypassCasterRequirementForSpell(pi, heroIdx, cardData, cardData.name, hs)) return true;
     // ★ W16a (Al, Frage 6): auch für einen geliehenen/gecharmten Helden (`hs` = Brettseite) zählt die konkrete Kopie in der Hand des Kontrolleurs `pi` (`levelSourcePi`).
     const lv = hs !== pi ? { levelSourcePi: pi } : {};
     return this.heroMeetsLevelReq(hs, heroIdx, cardData, { handIdx: handIndex, ...lv }) || !this.heroMeetsLevelReq(hs, heroIdx, cardData, lv);
@@ -64527,11 +64549,19 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /** `fn()` mit `gs._wirkerSeite` fuer einen geliehenen Helden (synchron). */
   _mitWirker(pi, heroIdx, heroOwner, fn) {
-    if (heroOwner == null || heroOwner === pi) return fn();
+    if (heroOwner == null || (heroOwner === pi && this.heldSeiteFuer(pi, heroIdx) === pi)) return fn();   // ausdrücklich der eigene Held, während ein geliehener am gleichen Platz wirkt: umstempeln
     const vorher = this.gs._wirkerSeite;
     this.gs._wirkerSeite = { pi, heroIdx, heroOwner };
     try { return fn(); }
     finally { if (vorher === undefined) delete this.gs._wirkerSeite; else this.gs._wirkerSeite = vorher; }
+  }
+
+  /**
+   * Kartenweite Tore (`spellPlayCondition`, `canSummon` ohne Held): erfüllt IRGENDEIN Held, den `pi` gerade führt, `test(heroIdx, seite, hero)`? Übernommene Helden zählen mit, abgegebene
+   * nicht; `heldSeiteFuer(pi, heroIdx)` nennt dabei die Brettseite des geprüften Helden. Eine Schleife über `players[pi].heroes` sperrt eine Karte, die nur ein übernommener Held nutzen könnte.
+   */
+  irgendeinHeld(pi, test) {
+    return this.heroesControlledBy(pi).some(({ physOwner, heroIdx, hero }) => !!this._mitWirker(pi, heroIdx, physOwner, () => test(heroIdx, physOwner, hero)));
   }
 
   /**
@@ -65224,6 +65254,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // kann sie also nicht treffen; wer die beiden Wege je zusammenlegt,
     // muss die Ausnahme ausdruecklich wieder herstellen.
     if (this.stufeUnsenkbar(cardData.name)) return rawLevel;
+    // Brettseite des Wirkers: ausdrücklich (`castHeroSide`) oder aus der laufenden Prüfung/dem laufenden Zauber eines geliehenen Helden.
+    if (evalOpts.castHeroSide == null && heroIdx != null && this.heldSeiteFuer(playerIdx, heroIdx) !== playerIdx) evalOpts = { ...evalOpts, castHeroSide: this.heldSeiteFuer(playerIdx, heroIdx) };
     let total = 0;
     // ★★ v1146 (Al 17.9.: „Damus kann Armageddon auf Lv 1 casten … er
     // appliziert seine Reduktion vermutlich zweimal"). Genau so.
@@ -65285,7 +65317,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (evalOpts.castHeroSide != null && inst.heroIdx >= 0
             && (inst.zone === 'hero' || inst.zone === 'support' || inst.zone === 'ability')
             && (inst.zone === 'support' ? this.physicalSide(inst) : inst.owner) !== evalOpts.castHeroSide) _hIdx = -1;
-        const r = Number(script.reduceCardLevel(cardData, this, playerIdx, inst, _hIdx, evalOpts)) || 0;
+        // `heldSeiteFuer(ownerIdx, heroIdx)` nennt dem Skript die Spalte des Wirkers („the user's Singing level", Create Secret Room): der übernommene Held, nicht der eigene am gleichen Platz.
+        const r = Number(this._mitWirker(playerIdx, heroIdx, heroIdx != null ? evalOpts.castHeroSide : null, () => script.reduceCardLevel(cardData, this, playerIdx, inst, _hIdx, evalOpts))) || 0;
         if (r > 0) total += r;
       } catch { /* card threw — ignore, no reduction */ }
     }
@@ -67112,15 +67145,16 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     if (phaseName === 'END') {
       await this._taueMitZugende(ap);
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const hero = ps.heroes[hi];
-        if (!hero?.name || !hero.statuses) continue;
+      // Gezählt wird der Zug des KONTROLLEURS (Spielgestalter 23.12.2026), nicht der Brettseite: ein dauerhaft übernommener Held bzw. eine Kreatur auf fremder Seite tickt bei
+      // dem, der sie führt. Zeitweise Übernahmen enden mit dem Zug (`_temporaereKontrolleZurueck`) und zählen darum nicht.
+      for (const { physOwner: seite, heroIdx: hi, hero } of this.heroesControlledBy(ap, { permanentOnly: true })) {
+        if (!hero.statuses) continue;
         // damage_proof (Storm Piano, v628): „until the end of your next
         // turn" — laeuft am Zugende des BESITZERS ab, sofern das nicht
         // noch der Zug ist, in dem der Schutz entstand.
         const dp = hero.statuses.damage_proof;
         if (dp && dp.armedTurn !== this.gs.turn) {
-          await this.removeHeroStatus(ap, hi, 'damage_proof', { natuerlichesEnde: true });
+          await this.removeHeroStatus(seite, hi, 'damage_proof', { natuerlichesEnde: true });
         }
         let clearedCC = false;
         if (hero.statuses.frozen && hero.statuses.frozen.endetMitZugVon == null) {   // `endetMitZugVon`: eigener Ablauf (`_taueMitZugende`)
@@ -67133,7 +67167,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             fr.duration--;
             this.log('status_tick', { target: hero.name, status: 'frozen', remaining: fr.duration });
           } else {
-            await this.removeHeroStatus(ap, hi, 'frozen', { natuerlichesEnde: true });
+            await this.removeHeroStatus(seite, hi, 'frozen', { natuerlichesEnde: true });
             clearedCC = true;
           }
         }
@@ -67144,7 +67178,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             stun.duration--;
             this.log('status_tick', { target: hero.name, status: 'stunned', remaining: stun.duration });
           } else {
-            await this.removeHeroStatus(ap, hi, 'stunned', { natuerlichesEnde: true });
+            await this.removeHeroStatus(seite, hi, 'stunned', { natuerlichesEnde: true });
             clearedCC = true;
           }
         }
@@ -67162,7 +67196,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ★ W24a (N1-09): eine fremde Negierung, die ueber der Anhaengsel-Negierung lag (`_fremd`), endet wie eine gewoehnliche.
         if (hero.statuses.negated?._fromAttachment && hero.statuses.negated._fremd) {
           delete hero.statuses.negated._fremd;
-          this.log('status_remove', { target: hero.name, status: 'negated', owner: ap, overlay: true });
+          this.log('status_remove', { target: hero.name, status: 'negated', owner: seite, overlay: true });
         }
         const neg = hero.statuses.negated;
         if (neg?._danach && neg._danach.expiresAtTurn == null && !neg._danach.permanent) {   // `_statusVereinen`: die überdeckte Negierung läuft mit
@@ -67174,11 +67208,11 @@ this._deathWatch = (this._deathWatchStack || []).length
           neg.duration--;
           this.log('status_tick', { target: hero.name, status: 'negated', remaining: neg.duration });
         } else if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent) {
-          await this.removeHeroStatus(ap, hi, 'negated', { natuerlichesEnde: true }); if (!hero.statuses.negated) clearedCC = true;
+          await this.removeHeroStatus(seite, hi, 'negated', { natuerlichesEnde: true }); if (!hero.statuses.negated) clearedCC = true;
           // ★ Z2 (A08-20): lag eine FREMDE Negation auf dem Helden, hielt die Kristall-Anlage still (sie
           // ueberschreibt Fremdes nicht); laeuft die Fremde ab, gilt der Kristall in der Hand wieder SOFORT
           // (nur dieser Held — eine Heilung bleibt bis zum naechsten Rundenbeginn, Ruling v1103).
-          this._refreshWeakeningCrystalNegation({ reapply: true, onlyFor: ap, onlyHero: hi });
+          this._refreshWeakeningCrystalNegation({ reapply: true, onlyFor: seite, onlyHero: hi });
         }
         // Bound: same default semantics as stunned/frozen — clears at
         // end of the active player's turn unless the source applied an
@@ -67193,7 +67227,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             bd.duration--;
             this.log('status_tick', { target: hero.name, status: 'bound', remaining: bd.duration });
           } else {
-            await this.removeHeroStatus(ap, hi, 'bound', { natuerlichesEnde: true });
+            await this.removeHeroStatus(seite, hi, 'bound', { natuerlichesEnde: true });
             clearedCC = true;
           }
         }
@@ -67210,15 +67244,15 @@ this._deathWatch = (this._deathWatchStack || []).length
             bl.duration--;
             this.log('status_tick', { target: hero.name, status: 'blinded', remaining: bl.duration });
           } else {
-            await this.removeHeroStatus(ap, hi, 'blinded', { natuerlichesEnde: true });
+            await this.removeHeroStatus(seite, hi, 'blinded', { natuerlichesEnde: true });
             clearedCC = true;
           }
         }
-        if (clearedCC) await this.addHeroStatus(ap, hi, 'immune', {});
+        if (clearedCC) await this.addHeroStatus(seite, hi, 'immune', {});
       }
       // Decrement Baihu creature stun durations
       for (const inst of this.cardInstances) {
-        if (inst.owner !== ap || inst.zone !== 'support') continue;
+        if (this.dauerKontrolleurVon(inst) !== ap || inst.zone !== 'support') continue;
         if (!inst.counters._baihuStunned) continue;
         if (inst.counters._baihuStunned.duration > 1) {
           inst.counters._baihuStunned.duration--;
@@ -67234,7 +67268,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ Als Befund 2.10. (Iceage): ein Freeze OHNE `frozenDuration` (= 1 Zug, `applyCreatureStatus` legt den Zaehler nur ab
       // Dauer 2 an) taute bei Kreaturen NIE auf — die Schleife ueberging sie. Fehlend zaehlt als 1, wie beim Helden.
       for (const inst of this.cardInstances) {
-        if (inst.owner !== ap || inst.zone !== 'support') continue;
+        if (this.dauerKontrolleurVon(inst) !== ap || inst.zone !== 'support') continue;
         if (!inst.counters.frozen || inst.counters.frozenEndetMitZugVon != null) continue;
         if ((inst.counters.frozenDuration || 1) > 1) {
           inst.counters.frozenDuration--;
@@ -67268,7 +67302,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Mehrrunden-Stuns nach dem Muster von `frozenDuration`;
       // `_baihuStunned` bleibt unberührt (eigener Zähler, eigene Schleife).
       for (const inst of this.cardInstances) {
-        if (inst.owner !== ap || inst.zone !== 'support') continue;
+        if (this.dauerKontrolleurVon(inst) !== ap || inst.zone !== 'support') continue;
         if (!inst.counters?.stunned) continue;
         if (inst.counters.stunnedDuration > 1) {
           inst.counters.stunnedDuration--;
@@ -67295,11 +67329,10 @@ this._deathWatch = (this._deathWatchStack || []).length
         delete hero._untargetableWirker;
         this.log('status_removed', { target: hero.name, status: 'untargetable' });
       }
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const hero = ps.heroes[hi];
-        if (!hero?.name || !hero.statuses) continue;
-        if (hero.statuses.shielded) await this.removeHeroStatus(ap, hi, 'shielded', { natuerlichesEnde: true });
-        if (hero.statuses.immune) await this.removeHeroStatus(ap, hi, 'immune', { natuerlichesEnde: true });
+      for (const { physOwner: seite, heroIdx: hi, hero } of this.heroesControlledBy(ap, { permanentOnly: true })) {
+        if (!hero.statuses) continue;
+        if (hero.statuses.shielded) await this.removeHeroStatus(seite, hi, 'shielded', { natuerlichesEnde: true });
+        if (hero.statuses.immune) await this.removeHeroStatus(seite, hi, 'immune', { natuerlichesEnde: true });
       }
       // Creature soft-untargetable (Perfect Disguise) — mirror of the
       // hero `untargetable` cleanup. The flag was stamped on the
@@ -67375,7 +67408,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const negated = new Set();
     const list = (targetInsts || []).filter(Boolean);
     if (list.length === 0) return negated;
-    const srcOwner = source?.heroOwner ?? source?.controller ?? source?.owner;
+    const srcOwner = this.quellSpieler(source);   // Spieler, nicht Brettseite (übernommener Hero, Backstab)
     if (typeof srcOwner !== 'number' || srcOwner < 0) return negated;
     const srcName = source?.name || null;
     const srcScript = srcName ? loadCardEffect(srcName) : null;
@@ -68597,10 +68630,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       const bySource = new Map();
       for (const e of entries) {
         if (e.isStatusDamage || !e.inst) continue;
-        const so = e.source?.heroOwner ?? e.source?.controller ?? e.source?.owner ?? e.sourceOwner;
+        const _qs = this.quellSpieler(e.source), so = _qs >= 0 ? _qs : e.sourceOwner;
         if (typeof so !== 'number' || so < 0) continue;
         const key = `${so}:${e.source?.name || ''}`;
-        if (!bySource.has(key)) bySource.set(key, { source: { ...(e.source || {}), owner: so }, insts: [] });
+        if (!bySource.has(key)) bySource.set(key, { source: { ...(e.source || {}), owner: so, controller: so }, insts: [] });
         bySource.get(key).insts.push(e.inst);
       }
       for (const { source, insts } of bySource.values()) {

@@ -84,11 +84,8 @@ module.exports = {
     if (!ps) return false;
     const skelette = findSkeletonsInDiscard(ps, engine);
     if (skelette.length === 0) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (!engine && getFreeSupportZonesForHero(ps, hi).length > 0) return true;
-      if (engine && skelette.some(c => zonenFuerHeld(engine, ps, pi, hi, c.name).length > 0)) return true;   // W62a: geteilte Zone (Alice)
-    }
-    return false;
+    if (!engine) return (ps.heroes || []).some((_h, hi) => getFreeSupportZonesForHero(ps, hi).length > 0);
+    return engine.irgendeinHeld(pi, (hi, seite) => skelette.some(c => zonenFuerHeld(engine, gs.players[seite], pi, hi, c.name, seite).length > 0));   // W62a: geteilte Zone (Alice)
   },
 
   // Per-Hero gate. Card text restricts placement to the casting Hero's

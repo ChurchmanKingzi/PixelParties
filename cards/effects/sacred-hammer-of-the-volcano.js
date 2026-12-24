@@ -9,6 +9,8 @@
 //  Uses generic grantAtk/revokeAtk system.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const ATK_BONUS = 30;
 
 module.exports = {
@@ -37,8 +39,7 @@ module.exports = {
      * On removal: revoke the granted ATK.
      */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 

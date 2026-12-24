@@ -80,8 +80,8 @@ module.exports = {
 
       if (target.type === 'hero') {
         await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
-          // Dauer siehe `frostDauer` — sie haengt an der SEITE des Ziels.
-          ...frostDauer(engine, ctx.cardOwner, target.owner),
+          // Dauer siehe `frostDauer` — sie haengt am (dauerhaften) KONTROLLEUR des Ziels.
+          ...frostDauer(engine, ctx.cardOwner, engine.dauerKontrolleurVonHeld(target.owner, target.heroIdx)),
           appliedBy: ctx.cardOwner, animationType: 'ice_encase' });
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.zielKreatur(target);
@@ -94,7 +94,7 @@ module.exports = {
             source: 'Icy Slime',
             // Dieselbe Rechnung wie beim Helden — der Kreatur-Zaehler
             // laeuft ebenfalls nur am Zugende des Kontrolleurs herunter.
-            ...frostDauer(engine, ctx.cardOwner, target.owner),   // (`frozenDuration` kennt applyCreatureStatus nicht)
+            ...frostDauer(engine, ctx.cardOwner, engine.dauerKontrolleurVon(inst)),   // (`frozenDuration` kennt applyCreatureStatus nicht)
           });
         }
       }

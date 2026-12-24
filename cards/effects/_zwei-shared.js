@@ -65,14 +65,15 @@ function raubbar(engine, ziel) {
   return true;
 }
 
-/** Ziele auf der EIGENEN Seite, auf die ein Träger passt (Held lebt, Stapel 1–2 hoch, Zone nimmt „Performance"). */
+/** Stapel an Helden, die `pi` KONTROLLIERT, auf die ein Träger passt (Held lebt, Stapel 1–2 hoch, Zone nimmt „Performance"; Abilities zeitweise geliehener Helden sind unberührbar). */
 function eigeneStapel(engine, pi) {
   const out = [];
-  for (const t of engine.getAbilityTargets(pi)) {
+  for (const t of engine.getControlledAbilityTargets(pi)) {
     if (t.type !== 'ability' && !t.istEchteAbility) continue;
     const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
     if (t.level >= 3) continue;   // stufe-ok: Ability-Stapelstufe
+    if (engine.abilityZoneGeschuetzt(obersteKopie(engine, t))) continue;
     const ort = engine.abilityZielOrt(t.owner, t.heroIdx, TRAEGER, t.zoneKind === 'support' ? { wunschSupport: t.slotIdx, wunschArt: 'support' } : { wunschZone: t.slotIdx });
     if (!ort || ort.art !== (t.zoneKind === 'support' ? 'support' : 'ability') || ort.slot !== t.slotIdx) continue;
     out.push(t);

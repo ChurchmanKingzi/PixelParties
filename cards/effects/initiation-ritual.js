@@ -20,26 +20,27 @@
 //  Revival cannot target heroes with empty slots.
 // ═══════════════════════════════════════════
 
+const { hasCardType, kontrollRechteVon } = require('./_hooks');
+
 // ─── HELPERS ─────────────────────────────
 
-// W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein an den Gegner abgegebener eigener Held (Charme-Marke / dauerhafte Uebernahme —
-// Spiegel von `engine.heroSideOf`) ist KEIN „Hero you control". Ein uebernommener Gegnerheld bleibt hier ausgenommen: das Ankleben des Helden als „Artifact" in die
-// Support Zone eines anderen Helden und das Loeschen seiner Zonen arbeitet ueber die EIGENE Spalte (gemeldet, nicht umgebaut).
-const kontrolliertVon = (hero, pi) => (hero.charmedBy ?? hero.permaControlBy ?? pi) === pi;
+// W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): Spiegel von `engine.heroesControlledBy` (auch ohne Engine-Referenz benutzbar) — ein an den
+// Gegner abgegebener eigener Held ist KEIN „Hero you control", ein uebernommener der Gegenspalte schon. `seite` = Brettseite, auf der er steht.
+function kontrollierteHelden(gs, pi) {
+  const out = [];
+  for (const seite of [pi, ...gs.players.map((_, i) => i).filter(i => i !== pi)]) {
+    (gs.players[seite]?.heroes || []).forEach((hero, heroIdx) => {
+      if (hero?.name && (hero.charmedBy ?? hero.permaControlBy ?? seite) === pi) out.push({ seite, heroIdx, hero });
+    });
+  }
+  return out;
+}
 
 /** Get dead heroes NOT killed this turn. */
 function getDeadHeroes(gs, pi) {
-  const ps = gs.players[pi];
-  const result = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name) continue;       // Empty slot
-    if (!kontrolliertVon(hero, pi)) continue;   // W28a: abgegeben
-    if (hero.hp > 0) continue;       // Alive
-    if (hero.diedOnTurn === gs.turn) continue; // Died this turn
-    result.push({ heroIdx: hi, heroName: hero.name });
-  }
-  return result;
+  return kontrollierteHelden(gs, pi)
+    .filter(({ hero }) => !(hero.hp > 0) && hero.diedOnTurn !== gs.turn)   // tot, aber nicht erst in diesem Zug gefallen
+    .map(({ seite, heroIdx, hero }) => ({ seite, heroIdx, heroName: hero.name }));
 }
 
 /**
@@ -57,21 +58,20 @@ function freieZonen(ps, hi, engine, pi, deadName) {
 }
 
 /** Get living heroes with at least 1 free base Support Zone (Darion: oder einem Equip-Stapel). */
-function getLivingHeroesWithFreeZone(ps, pi, engine = null, deadName = null) {
+function getLivingHeroesWithFreeZone(gs, pi, engine = null, deadName = null) {
   const result = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (pi != null && !kontrolliertVon(hero, pi)) continue;   // W28a: abgegeben
-    const frei = freieZonen(ps, hi, engine, pi, deadName);
-    if (frei.length > 0) result.push({ heroIdx: hi, heroName: hero.name, freeSlot: frei[0] });
+  for (const { seite, heroIdx, hero } of kontrollierteHelden(gs, pi)) {
+    if (hero.hp <= 0) continue;
+    if (seite !== pi && !kontrollRechteVon(hero).ausruesten) continue;   // an diesen übernommenen Helden wird nichts angelegt (Golden Apple …)
+    const frei = freieZonen(gs.players[seite], heroIdx, engine, seite, deadName);
+    if (frei.length > 0) result.push({ seite, heroIdx, heroName: hero.name, freeSlot: frei[0] });
   }
   return result;
 }
 
 // ─── MODULE EXPORTS ──────────────────────
 
-const { hasCardType } = require('./_hooks');
+
 
 module.exports = {
   isTargetingArtifact: true,
@@ -80,14 +80,14 @@ module.exports = {
     const dead = getDeadHeroes(gs, pi);
     if (dead.length === 0) return false;
     const eng = engine || gs._engineRef || null;
-    return getLivingHeroesWithFreeZone(gs.players[pi], pi, eng, dead[0].heroName).length > 0;
+    return getLivingHeroesWithFreeZone(gs, pi, eng, dead[0].heroName).length > 0;
   },
 
   getValidTargets(gs, pi) {
     return getDeadHeroes(gs, pi).map(d => ({
-      id: `hero-${pi}-${d.heroIdx}`,
+      id: `hero-${d.seite}-${d.heroIdx}`,
       type: 'hero',
-      owner: pi,
+      owner: d.seite,
       heroIdx: d.heroIdx,
       cardName: d.heroName,
     }));
@@ -115,17 +115,18 @@ module.exports = {
 
     const gs = engine.gs;
     const ps = gs.players[pi];
+    const totSeite = target.owner ?? pi, tps = gs.players[totSeite];   // Brettseite des Gefallenen (übernommener Hero)
     const deadHeroIdx = target.heroIdx;
-    const deadHero = ps.heroes[deadHeroIdx];
+    const deadHero = tps.heroes[deadHeroIdx];
     if (!deadHero?.name) return { aborted: true };
 
     const deadHeroName = deadHero.name;
 
     // ── Select living hero with free zone ──
-    const livingOptions = getLivingHeroesWithFreeZone(ps, pi, engine, deadHeroName);
+    const livingOptions = getLivingHeroesWithFreeZone(gs, pi, engine, deadHeroName);
     if (livingOptions.length === 0) return { aborted: true };
 
-    let livingHeroIdx, targetSlot;
+    let livingHeroIdx, targetSlot, seite = livingOptions[0].seite;   // `seite`: Brettseite des neuen Trägers
     if (livingOptions.length === 1) {
       livingHeroIdx = livingOptions[0].heroIdx;
       targetSlot = livingOptions[0].freeSlot;
@@ -133,17 +134,17 @@ module.exports = {
       // Build both hero and zone targets (like Gift of Coolness)
       const targets2 = [];
       for (const opt of livingOptions) {
-        for (const si of freieZonen(ps, opt.heroIdx, engine, pi, deadHeroName)) {   // Darion: nur der Equip-Stapel
+        for (const si of freieZonen(gs.players[opt.seite], opt.heroIdx, engine, opt.seite, deadHeroName)) {   // Darion: nur der Equip-Stapel
           targets2.push({
-            id: `equip-${pi}-${opt.heroIdx}-${si}`,
-            type: 'equip', owner: pi,
+            id: `equip-${opt.seite}-${opt.heroIdx}-${si}`,
+            type: 'equip', owner: opt.seite,
             heroIdx: opt.heroIdx, slotIdx: si, cardName: '',
             _eigeneStapelWahl: true,   // Darion: Zielplatz (auch der Equip-Stapel) — keine Rueckfrage „welches Equip?"
           });
         }
         targets2.push({
-          id: `hero-${pi}-${opt.heroIdx}`,
-          type: 'hero', owner: pi,
+          id: `hero-${opt.seite}-${opt.heroIdx}`,
+          type: 'hero', owner: opt.seite,
           heroIdx: opt.heroIdx, cardName: opt.heroName,
         });
       }
@@ -163,23 +164,25 @@ module.exports = {
       if (!picked || picked.length === 0) return { aborted: true };
       const pickedTarget = targets2.find(t => t.id === picked[0]);
       if (!pickedTarget) return { aborted: true };
+      seite = pickedTarget.owner;
 
       if (pickedTarget.type === 'equip') {
         livingHeroIdx = pickedTarget.heroIdx;
         targetSlot = pickedTarget.slotIdx;
       } else {
         livingHeroIdx = pickedTarget.heroIdx;
-        const opt = livingOptions.find(o => o.heroIdx === livingHeroIdx);
+        const opt = livingOptions.find(o => o.seite === seite && o.heroIdx === livingHeroIdx);
         targetSlot = opt ? opt.freeSlot : 0;
       }
     }
 
-    const livingHero = ps.heroes[livingHeroIdx];
+    const lps = gs.players[seite];
+    const livingHero = lps.heroes[livingHeroIdx];
     if (!livingHero?.name || livingHero.hp <= 0 || targetSlot === undefined) return { aborted: true };
 
     // ★ W15a (Al, R3 und Regel W14a Q5): das Anlegen des gefallenen Helden ist ein Effekt auf den lebenden Helden — Resistance fängt ihn ab (vor jeder Kartenbewegung;
     // der Gefallene bleibt, wo er ist, seine Ability Zones werden nicht geleert). Der Artefakt-Einsatz ist gespielt.
-    if (await engine.heroNonDamageEffectBlocked(pi, livingHeroIdx, 'equip', { sourceOwner: pi, source: 'Initiation Ritual' })) {
+    if (await engine.heroNonDamageEffectBlocked(seite, livingHeroIdx, 'equip', { sourceOwner: pi, source: 'Initiation Ritual' })) {
       engine.log('initiation_ritual_blocked', { player: ps.username, hero: livingHero.name, equipped: deadHeroName });
       engine.sync();
       return true;
@@ -187,8 +190,8 @@ module.exports = {
 
     // ── Animation: card transfer from dead hero zone to support zone ──
     engine._broadcastEvent('play_card_transfer', {
-      sourceOwner: pi, sourceHeroIdx: deadHeroIdx, sourceZoneSlot: -1,
-      targetOwner: pi, targetHeroIdx: livingHeroIdx, targetZoneSlot: targetSlot,
+      sourceOwner: totSeite, sourceHeroIdx: deadHeroIdx, sourceZoneSlot: -1,
+      targetOwner: seite, targetHeroIdx: livingHeroIdx, targetZoneSlot: targetSlot,
       cardName: deadHeroName, duration: 1400, particles: 'holy_revival',
     });
 
@@ -199,18 +202,18 @@ module.exports = {
     const cardDB = engine._getCardDB();
 
     // Ability Zones
-    const abZones = ps.abilityZones[deadHeroIdx] || [];
+    const abZones = tps.abilityZones[deadHeroIdx] || [];
     for (let zi = 0; zi < abZones.length; zi++) {
       const slot = abZones[zi] || [];
       while (slot.length > 0) {
         const cardName = slot[slot.length - 1];
-        engine.zoneEntnehmen(ps, deadHeroIdx, zi, cardName, { art: 'ability', letzte: true });
+        engine.zoneEntnehmen(tps, deadHeroIdx, zi, cardName, { art: 'ability', letzte: true });
         // Untrack instance
         const inst = engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'ability' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
+          c.owner === totSeite && c.zone === 'ability' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
         );
         // W16e (F02-17): Text "DELETING all cards in its Ability Zones" - in den Geloescht-Stapel des Kartenbesitzers, nicht in die Ablage.
-        const irDiscardPs = gs.players[inst?.originalOwner ?? pi];
+        const irDiscardPs = gs.players[inst?.originalOwner ?? totSeite];
         if (irDiscardPs) {
           engine.legeInStapel(irDiscardPs, 'deleted', inst?._sparrowTrank || cardName);   // Sparrow: die Trank-Kopie wird als Potion gelöscht
         }
@@ -221,24 +224,24 @@ module.exports = {
         engine.log('card_deleted', { card: cardName, by: 'Initiation Ritual', from: 'ability', reason: 'zone_orphaned' });
       }
     }
-    engine.zoneLeeren(ps, deadHeroIdx, null, { art: 'ability' });
+    engine.zoneLeeren(tps, deadHeroIdx, null, { art: 'ability' });
 
     // Support Zones — only Ability-type cards
-    const supZones = ps.supportZones[deadHeroIdx] || [];
+    const supZones = tps.supportZones[deadHeroIdx] || [];
     for (let zi = 0; zi < supZones.length; zi++) {
       const slot = supZones[zi] || [];
-      if (engine.platzVerdeckt(pi, deadHeroIdx, zi)) continue;   // verdeckt: keine Identität
+      if (engine.platzVerdeckt(totSeite, deadHeroIdx, zi)) continue;   // verdeckt: keine Identität
       for (let ci = slot.length - 1; ci >= 0; ci--) {
         const cardName = slot[ci];
         const cd = cardDB[cardName];
         if (!cd || !hasCardType(cd, 'Ability')) continue;
-        engine.zoneEntnehmen(ps, deadHeroIdx, zi, cardName, { index: ci });
+        engine.zoneEntnehmen(tps, deadHeroIdx, zi, cardName, { index: ci });
         const inst = engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'support' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
+          c.owner === totSeite && c.zone === 'support' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
         );
         // 24.10.: eine Ability in einer Support Zone ist eine Ability wie jede andere — „deleting all cards in its Ability Zones" gilt für sie genauso:
         // in den Gelöscht-Stapel des Kartenbesitzers, nicht in die Ablage.
-        const irSupDeletePs = gs.players[inst?.originalOwner ?? pi];
+        const irSupDeletePs = gs.players[inst?.originalOwner ?? totSeite];
         if (irSupDeletePs) {
           engine.legeInStapel(irSupDeletePs, 'deleted', inst?._sparrowTrank || cardName);
         }
@@ -252,15 +255,18 @@ module.exports = {
 
     // ── Untrack the dead Hero's card instance from the hero zone ──
     const deadHeroInst = engine.cardInstances.find(c =>
-      c.owner === pi && c.zone === 'hero' && c.heroIdx === deadHeroIdx && c.name === deadHeroName
+      c.owner === totSeite && c.zone === 'hero' && c.heroIdx === deadHeroIdx && c.name === deadHeroName
     );
     if (deadHeroInst) engine._untrackCard(deadHeroInst.id);
 
     // ── Place the dead Hero card in the living Hero's Support Zone ──
-    engine.zoneEinsetzen(ps, livingHeroIdx, targetSlot, deadHeroName);
+    engine.zoneEinsetzen(lps, livingHeroIdx, targetSlot, deadHeroName);
 
     // Track as support card with livingHeroIdx
-    const equippedInst = engine._trackCard(deadHeroName, pi, 'support', livingHeroIdx, targetSlot);
+    const equippedInst = engine._trackCard(deadHeroName, seite, 'support', livingHeroIdx, targetSlot);
+    // Die Karte liegt auf der Brettseite des Trägers, gehört aber dem Besitzer des Gefallenen (seiner Ablage).
+    const heldBesitzer = deadHero._originalOwner ?? totSeite;
+    if (heldBesitzer !== seite) equippedInst.originalOwner = heldBesitzer;
 
     // Mark as equip artifact (susceptible to destruction by Fire Bomb, etc.)
     equippedInst.counters.treatAsEquip = true;
@@ -284,6 +290,10 @@ module.exports = {
     deadHero.baseAtk = 0;   // engine-direkt-ok: wie oben
     deadHero.statuses = {};
     deadHero.buffs = {};
+    if (totSeite !== pi) {   // übernommener Hero: der leere Heldenplatz gehört wieder seiner Spalte
+      for (const k of ['permaControlBy', 'permaControlFrom', 'permaControlHeroIdx', 'charmedBy', 'charmedFromOwner', 'charmedHeroIdx', '_kontrollRechte']) delete deadHero[k];
+      if (Array.isArray(gs._charmedSupportLocked)) gs._charmedSupportLocked = gs._charmedSupportLocked.filter(e => !(e.owner === totSeite && e.heroIdx === deadHeroIdx));
+    }
 
     // Fire zone enter hook for the equipped hero card
     await engine.runHooks('onCardEnterZone', {

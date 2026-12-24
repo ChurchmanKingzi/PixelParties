@@ -71,13 +71,15 @@ function zurueckholbare(engine, pi) {
   return out;
 }
 
-/** ALLE freien Support Zones auf meiner Seite (place: Heldenzustand egal). */
+/** ALLE freien Support Zones der Helden, die `pi` führt (`owner` = Brettseite; abgegebene nicht), und seiner Spalten ohne Helden (place: Heldenzustand egal). */
 function freieZonen(engine, pi, name = null) {
-  const ps = engine.gs.players[pi];
   const zonen = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    const slots = ps.supportZones[hi] || [];
+  const orte = [
+    ...(engine.gs.players[pi]?.heroes || []).map((hero, hi) => ({ seite: pi, hi, hero })).filter(({ hero }) => !hero?.name || engine.heroSideOf(pi, hero) === pi),
+    ...engine.heroesControlledBy(pi).filter(h => h.physOwner !== pi && engine.kontrollRechte(h.physOwner, h.heroIdx).beschwoeren).map(h => ({ seite: h.physOwner, hi: h.heroIdx, hero: h.hero })),
+  ];
+  for (const { seite, hi, hero } of orte) {
+    const slots = engine.gs.players[seite].supportZones[hi] || [];
     const anzahl = Math.max(3, slots.length);
     for (let si = 0; si < anzahl; si++) {
       if ((slots[si] || []).length > 0) continue;
@@ -85,14 +87,14 @@ function freieZonen(engine, pi, name = null) {
         ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
         : `Column ${hi + 1}`;
       zonen.push({
-        owner: pi, heroIdx: hi, slotIdx: si,
+        owner: seite, heroIdx: hi, slotIdx: si,
         label: `${label} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}`,
       });
     }
   }
   // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit `name` (der zurueckgeholten
   // Kreatur) zaehlt bei Alice-Teilung des Spielers auch die Zone einer GLEICHNAMIGEN Creature — geteilte zuerst.
-  if (name) return require('./_alice-shared').mitGeteilten(engine, pi, name, zonen, { nachKontrolle: false, livingHeroesOnly: false, nurBasis: true });
+  if (name) return require('./_alice-shared').mitGeteilten(engine, pi, name, zonen, { nachKontrolle: true, livingHeroesOnly: false, nurBasis: true });
   return zonen;
 }
 
@@ -238,8 +240,8 @@ async function befreien(engine, pi) {
           previewCardName: inst.name, cancellable: false,
         })) || zonen[0];
 
-    const res = await engine.actionTransferCreature(inst, pi, ziel.heroIdx, ziel.slotIdx, {
-      sourceName: CARD_NAME,
+    const res = await engine.actionTransferCreature(inst, ziel.owner ?? pi, ziel.heroIdx, ziel.slotIdx, {
+      sourceName: CARD_NAME, controller: pi,
     });
     if (res?.success === false) versucht.add(inst.id);
   }

@@ -114,14 +114,10 @@ function canSummonMultiZone(ctx, cardName, benoetigt = BELEGT_STANDARD) {
 
   const cardData = engine._getCardDB()[ctx.cardName];
   if (!cardData) return true;
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
-    if (!engine.heroMeetsLevelReq(pi, hi, cardData)) continue;
-    if (genugZonenFrei(engine, pi, hi, cardName, null, benoetigt)) return true;
-  }
-  return false;
+  return engine.irgendeinHeld(pi, (hi, seite, hero) => hero.hp > 0 && !hero.statuses?.frozen && !hero.statuses?.stunned
+    && (seite === pi || engine.kontrollRechte(seite, hi).beschwoeren)
+    && engine.heroMeetsLevelReq(seite, hi, cardData, seite !== pi ? { levelSourcePi: pi } : {})
+    && genugZonenFrei(engine, seite, hi, cardName, null, benoetigt));
 }
 
 /**

@@ -222,7 +222,7 @@ module.exports = {
       if (engine.getSummonBlockedFor(pi, CARD_NAME)) return;
       const ourCardData = cardDB[CARD_NAME];
       if (!ourCardData) return;
-      if (!engine._mitWirker(pi, death.heroIdx, seite, () => engine.heroMeetsLevelReq(pi, death.heroIdx, ourCardData))) return;
+      if (!engine.heroMeetsLevelReq(seite, death.heroIdx, ourCardData, seite !== pi ? { levelSourcePi: pi } : {})) return;
 
       // Claim the dedup flag BEFORE the prompt awaits — sibling
       // listeners spawned in the same dispatch window see the flag

@@ -40,6 +40,7 @@
 // ═══════════════════════════════════════════
 
 const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
+const { verlaesstSelbst } = require('./_hooks');
 const CARD_NAME = 'The Hands of Big Gwen';
 const ATK_BONUS = 10;
 
@@ -152,9 +153,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx
-          || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 

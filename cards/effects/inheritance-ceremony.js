@@ -23,8 +23,8 @@
 //     ★ WIRKUNG WANDERT MIT (Vorgabe 12.10.): Anhängsel, die einen Status/Buff an ihrem Wirt halten, nehmen ihn am alten Helden zurück (`onCardLeaveZone`) und legen ihn am neuen
 //     wieder an — über den Karten-Vertrag `attachmentMovedToHost` (Curse, Berserk, Overheal Shock, Anti Magic, Invisibility, Prophecy of Tempeste, Crimson Web; die
 //     Status-Anhängsel mit `anhaengselStatusHooks` — Decisive Defeat, Forbidden Curse of Aging — binden über ihr eigenes Eintrittsereignis; Equips über `onPlay` mit `_isMove`).
-//     Der Zielheld muss ausrüstbar sein (lebend, nicht eingefroren, nicht Charme); nur auf der EIGENEN Brettseite (nutzt oder trifft der Zauber einen geliehenen Helden
-//     der Gegenseite, entfällt das Verschieben, der HP-Teil bleibt — Annahme).
+//     Der Zielheld muss ausrüstbar sein (lebend, nicht eingefroren, nicht Charme). Auch über die Brettseiten hinweg: Karten in den Zonen eines übernommenen Helden sind für „a Hero
+//     you control" Quelle und Ziel, außer die Kontrollkarte macht seine Zonen unberührbar (`heroZonenGeschuetzt`, Charme Lv3).
 //  3. „Then, you may decrease the user's HP by any amount to heal the target's HP by the same amount": Schieberegler 0 bis min(HP des Nutzers − 1, Fehl-HP des Ziels).
 //     Das Abziehen ist HP-VERLUST (kein Schaden: keine Schadens-Hooks, keine Reduktion), das Heilen läuft über `engine.actionHealHero` (Heilsperren, Anti Magic & Co. greifen).
 //     Abbruch des Reglers = nichts übertragen.
@@ -82,7 +82,7 @@ function verschiebbar(engine, inst) {
 
 /** Karten des Nutzers in seinen Basis-Support-Zonen, die zu dem Zielhelden wandern dürfen. */
 function bewegbareKarten(engine, pi, nutzer, ziel) {
-  if (nutzer.seite !== pi || ziel.seite !== pi) return [];                  // nur auf der eigenen Brettseite
+  if (engine.heroZonenGeschuetzt(nutzer.seite, nutzer.heroIdx)) return [];   // Charme Lv3: „its Support Zones" sind unberührbar
   if (!heroCanBeEquipped(ziel.hero)) return [];
   if (engine.isSupportZoneLocked?.(ziel.seite, ziel.heroIdx, { cardName: CARD_NAME, via: 'move' })) return [];
   return engine.cardInstances
@@ -222,7 +222,7 @@ module.exports = {
       }
       const equips = zuteilung.filter(z => istUmhaengbaresEquip(engine, z.inst));
       if (equips.length) {
-        const plan = equips.map(({ inst, platz }) => ({ inst, owner: ziel.seite, srcHeroIdx: inst.heroIdx, srcSlot: inst.zoneSlot, destHeroIdx: ziel.heroIdx, destSlot: platz }));
+        const plan = equips.map(({ inst, platz }) => ({ inst, owner: engine.physicalSide(inst), destOwner: ziel.seite, srcHeroIdx: inst.heroIdx, srcSlot: inst.zoneSlot, destHeroIdx: ziel.heroIdx, destSlot: platz }));
         const namen = equips.map(z => z.inst.name);
         await fuehreUmhaengenAus(engine, plan, { anleger: pi, quelle: CARD_NAME });
         for (const name of namen) {
@@ -231,7 +231,7 @@ module.exports = {
         }
       }
       for (const { inst, platz } of zuteilung) {
-        if (istUmhaengbaresEquip(engine, inst) && inst.heroIdx === ziel.heroIdx) continue;   // schon (als Equip) umgehängt
+        if (istUmhaengbaresEquip(engine, inst) && inst.heroIdx === ziel.heroIdx && engine.physicalSide(inst) === ziel.seite) continue;   // schon (als Equip) umgehängt
         const name = inst.name;
         const r = await engine.actionTransferAttachment(inst, ziel.seite, ziel.heroIdx, platz, { sourceName: CARD_NAME, quiet: true, anleger: pi });
         if (r?.success) {

@@ -11,7 +11,7 @@
 //    restricted to Creature card type only.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, verlaesstSelbst } = require('./_hooks');
 const { checkArthorAscension } = require('./_arthor-shared');
 
 const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
@@ -54,8 +54,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
       // Expire any unused summon grant from this sword instance
       ctx.expireAdditionalAction();

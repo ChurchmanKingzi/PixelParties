@@ -114,12 +114,10 @@ module.exports = {
     return zieleFuerHeld(eng, pi, heroIdx).some(z => z.einzige);
   },
 
-  /** Grau, solange kein eigener Held ein Ziel samt freier Zone hat. */
+  /** Grau, solange kein von mir geführter Held ein Ziel samt freier Zone hat. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine || ablageAusgangGesperrt(engine, pi)) return false;   // The Eye of Ren, Stäbe: nichts verlässt die Ablage
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (zieleFuerHeld(engine, pi, hi).length > 0) return true;
-    return false;
+    return engine.irgendeinHeld(pi, hi => zieleFuerHeld(engine, pi, hi).length > 0);
   },
 
   /** Je Nutzer: freie Zone in SEINEN Support Zones und ein Ziel in seiner Fighting-Stufe. */

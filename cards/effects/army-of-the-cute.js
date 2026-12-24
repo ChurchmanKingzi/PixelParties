@@ -143,11 +143,7 @@ module.exports = {
     // "Cute Wings" can pick ANY Creature. Loosely gate on whether SOME of
     // the player's Heroes yields a pick (onPlay re-validates against the
     // ACTUAL casting Hero and cancels back to hand if it can't be met).
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) {
-      if (heroes[hi]?.name && cuteGallery(engine, pi, hi).length > 0) return true;
-    }
-    return false;
+    return engine.irgendeinHeld(pi, (hi, seite) => cuteGallery(engine, pi, hi, seite).length > 0);
   },
 
   /** Je Held: „the user's free Support Zones" und sein Stufenbudget — ohne Platz oder ohne bezahlbare Creature ist die Karte bei ihm nicht spielbar. */

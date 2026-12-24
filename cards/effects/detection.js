@@ -92,33 +92,26 @@ function _getOppSurprises(engine, oppIdx) {
     });
   }
 
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    // Support Zones — any card with subtype "Surprise" counts. That
-    // catches face-down Bakhm-trapped Surprises (any cardType) AND
-    // face-up summoned Surprise Creatures (Cybugs, Pure Advantage Camel,
-    // Pollution Piranha, …).
-    for (let si = 0; si < (ps.supportZones?.[hi] || []).length; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
-      if (slot.length === 0) continue;
-      const cardName = slot[0];
-      const cd = cardDB[cardName];
-      if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
-      const inst = engine.cardInstances.find(c =>
-        c.owner === oppIdx && c.zone === 'support'
-        && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
-      );
-      // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
-      if (inst?.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
-      targets.push({
-        cardName,
-        cardInstance: inst,
-        heroIdx: hi,
-        zoneType: 'support',
-        zoneSlot: si,
-        isCreature: cd.cardType === 'Creature',
-        isFaceUp: inst ? !inst.faceDown : true,
-      });
-    }
+  // Support Zones — any card with subtype "Surprise" counts. That
+  // catches face-down Bakhm-trapped Surprises (any cardType) AND
+  // face-up summoned Surprise Creatures (Cybugs, Pure Advantage Camel,
+  // Pollution Piranha, …). „Surprises your opponent CONTROLS": wo auch immer sie liegen (übernommener Hero); `seite` = Brettseite.
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== ZONES.SUPPORT || engine.kontrolleurVon(inst) !== oppIdx) continue;
+    const cd = cardDB[inst.name];
+    if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
+    // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
+    if (inst.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
+    targets.push({
+      cardName: inst.name,
+      cardInstance: inst,
+      heroIdx: inst.heroIdx,
+      seite: engine.physicalSide(inst),
+      zoneType: 'support',
+      zoneSlot: inst.zoneSlot,
+      isCreature: cd.cardType === 'Creature',
+      isFaceUp: !inst.faceDown,
+    });
   }
 
   return targets;
@@ -192,7 +185,7 @@ module.exports = {
         if (t.zoneType === 'surprise') {
           engine.zoneEntnehmen(tSeite, t.heroIdx, null, t.cardName, { art: 'surprise' });
         } else {
-          engine.zoneEntnehmen(ops, t.heroIdx, t.zoneSlot, t.cardName);
+          engine.zoneEntnehmen(tSeite, t.heroIdx, t.zoneSlot, t.cardName);
         }
 
         if (t.cardInstance) {

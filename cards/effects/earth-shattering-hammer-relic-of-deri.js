@@ -15,6 +15,8 @@
 //    Monia, immovable) apply via actionDestroyCard.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME     = 'Earth-Shattering Hammer, Relic of Deri';
 const ATK_BONUS     = 10;
 const BASE_LAYN     = 'Layn, Defender of Deri';
@@ -82,8 +84,7 @@ module.exports = {
     // ── Unequip: revoke ATK + clear ascension if last Hammer ─────────────
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
       maybeDisableAscension(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx.card.id);   // Styx 28.9.: Brettseite
     },

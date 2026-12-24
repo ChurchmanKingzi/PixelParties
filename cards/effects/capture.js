@@ -148,12 +148,10 @@ module.exports = {
     return heldHatAuge(engine, engine.heldSeiteFuer(pi, heroIdx), heroIdx);
   },
 
-  /** Grau, solange kein eigener Held (freie Zone + Ziel) die Karte wirken könnte. */
+  /** Grau, solange kein von mir geführter Held (freie Zone + Ziel) die Karte wirken könnte. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return false;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (heldTauglich(engine, pi, hi)) return true;
-    return false;
+    return engine.irgendeinHeld(pi, hi => heldTauglich(engine, pi, hi));
   },
 
   /** Je Nutzer: freie Zone in SEINEN Support Zones und ein Ziel in seiner Fighting-Stufe. */

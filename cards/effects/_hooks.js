@@ -1393,7 +1393,20 @@ function getrageneStatus(hero) {
   return still ? { ...still, ...(hero.statuses || {}) } : (hero?.statuses || {});
 }
 
+/**
+ * `onCardLeaveZone` aus einer Support Zone: verlässt GENAU die lauschende Karte (`ctx.card`) ihren Platz? Maßgeblich ist die Identität — Heldenindex und Zonennummer
+ * stimmen auch bei einer fremden Karte am gleichen Platz der anderen Brettseite überein (übernommener Hero: `cardOwner` ist der Kontrolleur, nicht die Brettseite).
+ * Ohne `leavingCard` (alte Meldungen) entscheidet der Platz auf der BRETTSEITE des Wirts.
+ */
+function verlaesstSelbst(ctx) {
+  if (ctx.fromZone !== 'support') return false;
+  if (ctx.leavingCard) return ctx.leavingCard.id === ctx.card.id;
+  return (ctx.fromOwner == null || ctx.fromOwner === (ctx.cardHeroOwner ?? ctx.cardOwner))
+    && ctx.fromHeroIdx === ctx.card.heroIdx && (ctx.fromZoneSlot == null || ctx.fromZoneSlot === ctx.card.zoneSlot);
+}
+
 module.exports = {
+  verlaesstSelbst,
   getrageneStatus,
   frostStumm,
   heldKoDurchSchaden,

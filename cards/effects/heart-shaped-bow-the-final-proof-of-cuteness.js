@@ -25,6 +25,8 @@
 //  Basisheld selbst (`_molinda-shared`), hier ist nichts zu tun.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Heart-Shaped Bow, the Final Proof of Cuteness';
 const ATK_BONUS = 10;
 const LOVE_SHOT = 'Love Shot';
@@ -78,9 +80,7 @@ module.exports = {
       registerType(ctx._engine);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      if (!ctx.leavingCard && (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot)) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
       ctx.expireAdditionalAction();
       const engine = ctx._engine;
@@ -112,7 +112,7 @@ module.exports = {
       registerType(engine);
       // Token ZUERST, damit die Eignungspruefung den Level-Bypass sieht.
       ctx.grantAdditionalAction(ADDITIONAL_TYPE);
-      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx).filter(n => n === LOVE_SHOT);
+      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx, ctx.cardHeroOwner ?? pi).filter(n => n === LOVE_SHOT);
       if (eligible.length === 0) {
         ctx.expireAdditionalAction();
         return;
@@ -124,6 +124,7 @@ module.exports = {
         allowedCardTypes: ['Spell'],
         cardNameFilter: (n) => n === LOVE_SHOT,
         skipAbilities: true,
+        heroOwner: ctx.cardHeroOwner ?? pi,   // übernommener Hero: seine Brettseite
         cancellable: true,
       });
 

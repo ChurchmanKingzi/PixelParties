@@ -92,12 +92,10 @@ module.exports = {
     return trappingStufe(engine, pi, heroIdx, engine.heldSeiteFuer(pi, heroIdx)) >= 1;
   },
 
-  /** Grau, solange kein eigener Held eine freie Surprise Zone hat. */
+  /** Grau, solange kein von mir geführter Held eine freie Surprise Zone hat. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (heldTauglich(engine, pi, hi)) return true;
-    return false;
+    return engine.irgendeinHeld(pi, hi => heldTauglich(engine, pi, hi));
   },
 
   /** Je Nutzer: freie echte Surprise Zone. */
