@@ -30,6 +30,6 @@ gleich("Wanted Poster zieht nicht für Opfer", 'posterOpfer', [[1, 3], [1, 3]]);
 gleich("Wanted Poster zieht nicht für Creatures, die der Gegner bei Tail Slap selbst besiegt", 'posterTail', [[1, ["Bird"]], [3, ["Bird"]]]);
 gleich("Time Distortion: Meditation zieht bei 3 Deckkarten eine der anderen", 'zeit', [null, true, 7]);
 gleich("Time Distortion ohne wählbaren Spell lässt das Deck vollständig", 'zeitNichts', ["Bird", "Bird"]);
-gleich("Dajan spielt Areas und Artifact Creatures aus dem Deck, Karten mit veränderlichen Kosten nicht", 'dajan', {"Smuggler's Pier": [true, "area", -4, 1, 0, 1], "Pollution Spewer": [true, 0, -4, 1, 0, 1], "Robird": [true, 0, 6, 1, 0, 1], "Powder Keg": [true, 1, -4, 1, 0, 1], "Beer": [false, null, -4, 2, 0, 0], "Book of Doom": [false, null, -4, 2, 0, 0]});
+gleich("Dajan spielt Areas und Artifact Creatures aus dem Deck, auch Karten mit veränderlichen Kosten", 'dajan', {"Smuggler's Pier": [true, "area", -4, 1, 0, 1], "Pollution Spewer": [true, 0, -4, 1, 0, 1], "Robird": [true, 0, 6, 1, 0, 1], "Powder Keg": [true, 1, -4, 1, 0, 1], "Beer": [true, null, -4, 1, 1, 0], "Book of Doom": [true, null, -4, 1, 1, 0]});
 gleich("Dajan: Debt-O-Tron-Modelle nur mit weniger als 0 Gold, eine Handkarte wird gelöscht", 'dajanDebt', [[0, 0, 3], [1, 1, 2]]);
 gleich("Omikron: der Text nennt die Beschwörung von außerhalb des Spiels", 'omikronText', true);

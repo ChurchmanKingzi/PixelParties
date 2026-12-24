@@ -77,7 +77,7 @@ gleich('Freie Abilities und Aktions-Abilities eines vom Gegner übernommenen Her
 gleich('Heli Troopers friert nur Heroes und Creatures ein; negierter Schaden taut nicht auf; Sculpture Theft legt ein Monster Nest sofort wieder frei', 'militia', [[false, true], [true, 400], [false, 200], [true, "Monster Nest"]]);
 gleich('Anti-Magnetic Armor — auch gegen Controlled Attack; am übernommenen Hero fragt sie den Kontrolleur', 'armor', [true, null, false, false]);
 gleich('die zweite Aktion überlebt, wenn die gespielte Karte die Ablage verlässt; in Main Phase 2 ist Weapon Unleashing nicht spielbar', 'zweite', ["Weapon Unleashing", true, true, "Calm Diatribe", true, true, false]);
-gleich('Coffee — unheilbares Gift ist kein Ziel; ein übernommener Hero darf mit der Zusatzaktion auch beschwören und Abilities nutzen', 'coffee', [[true, true, false, true, false], [false, false, true, false, false], ["Skeleton Archer", 0], true]);
+gleich('Coffee — unheilbares Gift ist kein Ziel; ein übernommener Hero darf mit der Zusatzaktion auch beschwören und Abilities nutzen', 'coffee', [[true, true, true, true, false], [false, false, true, false, false], ["Skeleton Archer", 0], true]);
 gleich('Cute Spider aktiviert auch abgeworfene Attack- und Artifact-Surprises', 'spider', [[true, "Bluff", 5], [true, "Shield of Wisdom", 2]]);
 gleich('Rocket Sneeze wird bei jedem Poison-Schritt neu angeboten, auch je Hero', 'sneeze', [2, 0, 2]);
 gleich('Tool Freezer — ein zweiter gegen den gegnerischen Tool Freezer; auch gegen Equipment, das ein Effekt spielt', 'freezer', ["Tool Freezer/Legendary Sword of a Barbarian King", 0, [false, 1, false], [true, 0, false], [false, 1, false], [true, 0, false]]);

@@ -39,7 +39,7 @@ function preisJeStufe(engine, pi, handIdx) {
   if (!engine) return COST_PER_LEVEL;
   const preis = (i) => engine.artifactPlayCost(pi, CARD_NAME, i).cost;
   if (handIdx != null) return preis(handIdx);
-  const kopien = (engine.gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? preis(i) : null)).filter(p => p != null);
+  const kopien = (engine._deckSpielScope?.cardName === CARD_NAME ? [] : engine.gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? preis(i) : null)).filter(p => p != null);
   return kopien.length ? Math.min(...kopien) : preis(-1);
 }
 
@@ -122,12 +122,13 @@ module.exports = {
     const je = preisJeStufe(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
     gallery = gallery.filter(e => engine.canAffordGold(pi, e.level * je, CARD_NAME)); // stufe-ok: Kreatur, kein Spell (Kreaturen aus Deck/Hand)
     if (gallery.length === 0) return { cancelled: true };
+    const rabatt = engine._deckSpielRabatt(pi, CARD_NAME);   // Legendary Explorer Dajan
 
     const creaturePick = await engine.promptGeneric(pi, {
       type: 'cardGallery',
       cards: gallery,
       title: CARD_NAME,
-      description: `Choose a level ${MAX_LEVEL} or lower Creature (cost: ${je} × its level).`,
+      description: `Choose a level ${MAX_LEVEL} or lower Creature (cost: ${je} × its level${rabatt ? ` − ${rabatt}` : ''}).`,
       confirmLabel: '✨ Summon as Illusion!',
       confirmClass: 'btn-info',
       cancellable: true,

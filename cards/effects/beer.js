@@ -39,8 +39,8 @@ module.exports = {
 
   // X-Kosten (4 je Ziel): mit 0 Zielen kostet die Karte nichts und ist bei jedem Goldstand spielbar - die Hand graut sie darum nicht am
   // Grundpreis aus (`selfPricedArtifacts`, server.js); der Zielwaehler deckelt die Zielzahl nach Budget (`maxTotal`).
-  // Ohne ein Ziel mit entfernbarem Status (Held oder Creature) ist sie wirkungslos: dieselbe Liste wie die Zielwahl.
-  canActivate: (gs, pi, engine) => !engine || module.exports.getValidTargets(gs, pi, engine).length > 0,
+  // „any number of targets" schließt 0 ein: auch ganz ohne heilbares Ziel spielbar, z. B. um die Karte loszuwerden (Spielgestalter 24.12.2026).
+  canActivate: () => true,
 
   getValidTargets: (gs, pi, engine) => {
     if (!engine) return [];

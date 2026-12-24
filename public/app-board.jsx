@@ -66463,7 +66463,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               disabled={!canConfirmPotion}
               onClick={() => { socket.emit('confirm_potion', { roomId: gameState.roomId, selectedIds: potionSelection }); }}>
               {pt.config?.confirmLabel || 'Confirm'}
-              {pt.config?.dynamicCostPerTarget > 0 && ` (${pt.config.dynamicCostPerTarget * potionSelection.length} Gold)`}
+              {pt.config?.dynamicCostPerTarget > 0 && ` (${Math.max(0, pt.config.dynamicCostPerTarget * potionSelection.length - (pt.config.dynamicCostRabatt || 0))} Gold)`}
             </button>
             {pt.config?.cancellable !== false && (
               <button className="btn" style={{ padding: '8px 24px', fontSize: 12 }}

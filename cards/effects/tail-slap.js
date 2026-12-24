@@ -67,15 +67,15 @@ module.exports = {
 
       // ① Der Gegner darf beliebig viele seiner Creatures besiegen.
       let besiegt = 0;
-      // Der Treffer auf ein zweites Ziel (Andras) ist derselbe Attack: die Wahl des Gegners gab es schon.
-      const eigene = gs._zweitzielWurf ? [] : kreaturenVon(engine, opp).filter(inst => !inst.counters?._cardinalImmune);
+      // Spielgestalter 24.12.2026: ein Treffer auf ein weiteres Ziel (Andras) fragt den Gegner erneut, solange noch Creatures da sind.
+      const eigene = kreaturenVon(engine, opp).filter(inst => !inst.counters?._cardinalImmune);
       if (eigene.length > 0) {
         const kandidaten = eigene.map(inst => {
           const s = engine.physicalSide(inst);
           return { id: `equip-${s}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: s, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst };
         });
         const gewaehlt = await engine.promptEffectTarget(opp, kandidaten, {
-          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true,
+          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true, gegnerWahl: true,
           description: `Defeat any number of your Creatures? Each Creature you keep adds ${PRO_KREATUR} damage to the Tail Slap.`,
           confirmLabel: '🐍 Defeat selected', confirmClass: 'btn-danger',
           cancellable: true, minRequired: 0, maxTotal: kandidaten.length,

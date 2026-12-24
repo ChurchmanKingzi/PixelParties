@@ -35596,7 +35596,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ps?._freeArtifactNames?.[cardName]) return 0;
     const preis = (i) => { const p = this.artifactPlayCost(playerIdx, cardName, i); return Math.max(0, p.rawCost * level - p.costReduction); };
     if (Number.isInteger(handIdx) && handIdx >= 0) return preis(handIdx);
-    const kopien = (ps?.hand || []).flatMap((n, i) => (n === cardName ? [preis(i)] : []));
+    const kopien = this._deckSpielScope?.cardName === cardName ? [] : (ps?.hand || []).flatMap((n, i) => (n === cardName ? [preis(i)] : []));   // aus dem Deck gespielt: keine Handkarte
     return kopien.length ? Math.min(...kopien) : preis(-1);
   }
 
@@ -35646,7 +35646,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   canAffordGold(playerIdx, cost, cardName, opts = {}) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return false;
-    const betrag = Number(cost) || 0;
+    const betrag = Math.max(0, (Number(cost) || 0) - this._deckSpielRabatt(playerIdx, cardName));
     if (betrag <= 0) return true;
     if (this._kostenlosScope && this._kostenlosScope.pi === playerIdx) return true;   // Gratis-Scope (kostenlosSpielen)
     // G1 (A09-11): Goldsperre (Golden Arrow: "cannot gain or SPEND Gold") - Kosten > 0 sind nicht zahlbar (Als Regel), Kosten 0
@@ -35692,7 +35692,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gold = ps.gold || 0;
     const boden = this._goldBoden(playerIdx, cardName);
     if (boden === -Infinity) return Infinity;
-    return Math.max(0, gold, gold - boden);
+    return Math.max(0, gold, gold - boden) + this._deckSpielRabatt(playerIdx, cardName);
+  }
+
+  /**
+   * Rabatt auf die FERTIGEN Kosten der Karte, die gerade per Effekt aus dem Deck gespielt wird (`_deckSpielScope.rabatt`: Legendary Explorer Dajan, „its Cost … is reduced by 10").
+   * Nur für Karten mit eigener Kostenrechnung (`manualGoldCost`); `canAffordGold`, `goldBudget` und `_payCardCost` fragen hier, die erste Zahlung löst ihn ein.
+   */
+  _deckSpielRabatt(playerIdx, cardName) {
+    const s = this._deckSpielScope;
+    return s?.rabatt && s.pi === playerIdx && cardName === s.cardName ? s.rabatt : 0;
   }
 
   /**
@@ -35952,7 +35961,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _payCardCost(playerIdx, cost, opts = {}) {
     const ps = this.gs?.players?.[playerIdx];
     if (!ps) return 0;
-    const betrag = Number(cost) || 0;
+    const rabatt = Number(cost) > 0 ? this._deckSpielRabatt(playerIdx, opts.cardName ?? this._deckSpielScope?.cardName) : 0;
+    if (rabatt) this._deckSpielScope.rabatt = 0;
+    const betrag = Math.max(0, (Number(cost) || 0) - rabatt);
     if (betrag <= 0 || (this._kostenlosScope && this._kostenlosScope.pi === playerIdx)) {   // nichts zu buchen (Gratis-Scope: kostenlosSpielen)
       // Auch eine Nullbuchung ist eine Zahlung dieser Karte: sie schliesst einen offenen Anker bzw. hinterlaesst einen frischen
       // geschlossenen (kein veralteter Bezug fuer einen nachgelagerten Aufpreis). Eine Teilzahlung von 0 oeffnet nichts.
@@ -41009,8 +41020,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async promptEffectTarget(playerIdx, validTargets, config = {}) {
     // ★ Definitely not Andras, Folgetreffer (`gs._zielAutomatik` + `_zweitzielId`): jede Wahl im Rumpf der wiederholten Attack nimmt das feste Ziel, wenn es angeboten wird — sonst wird nichts gewählt (die Wahl betrifft
-    // etwas anderes als dieses Ziel). Es wird nie gefragt.
-    if (this.gs._zielAutomatik && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
+    // etwas anderes als dieses Ziel). Der Angreifer wird nie gefragt; eine Wahl des GEGNERS im Rumpf (`config.gegnerWahl`: Tail Slap) bleibt eine Frage.
+    if (this.gs._zielAutomatik && !config?.gegnerWahl && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
       const _ft = validTargets.find(x => x && x.id === this.gs._zweitzielId && !x.ineligible);
       return _ft ? await this._zielwahlAbschliessen(playerIdx, validTargets, config, [_ft.id]) : [];
     }

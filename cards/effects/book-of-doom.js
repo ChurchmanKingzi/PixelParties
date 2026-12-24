@@ -31,7 +31,7 @@ module.exports = {
     // Grundpreis aus (`selfPricedArtifacts`, server.js); der Zielwaehler deckelt die Zielzahl nach Budget (`maxTotal`).
     // Mindestens EIN Ziel muss bezahlbar sein (die Wahl verlangt eines), mit der billigsten Kopie der Hand.
     if (engine) {
-      const preise = (gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? engine.artifactPlayCost(pi, CARD_NAME, i).cost : null)).filter(p => p != null);
+      const preise = (engine._deckSpielScope?.cardName === CARD_NAME ? [] : gs.players[pi]?.hand || []).map((n, i) => (n === CARD_NAME ? engine.artifactPlayCost(pi, CARD_NAME, i).cost : null)).filter(p => p != null);
       if (!engine.canAffordGold(pi, preise.length ? Math.min(...preise) : engine.artifactPlayCost(pi, CARD_NAME, -1).cost, CARD_NAME)) return false;
     }
     return true;

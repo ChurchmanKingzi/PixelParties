@@ -9,8 +9,6 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, ZONES } = require('./_hooks');
-const { drawBlockedFor } = require('./_draw-block-shared');
-const { loadCardEffect } = require('./_loader');
 
 module.exports = {
   requiresTarget: true,
@@ -25,10 +23,8 @@ module.exports = {
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const surprises = _getSurpriseTargets(engine, pi);
-    // Unter einer Hand-/Ziehsperre bringt der Effekt keine Karte: nur noch nutzbar, wenn eine Surprise selbst auf den Gang in die Ablage reagiert (Aquatic-Serie).
-    if (drawBlockedFor(engine, pi, 1)) return surprises.some(t => !!loadCardEffect(t.cardName)?.onBoardSentToDiscard);
-    return surprises.length > 0;
+    // Auch unter einer Hand-/Ziehsperre nutzbar: man darf nur eine Zone leerräumen wollen (Spielgestalter 24.12.2026).
+    return _getSurpriseTargets(engine, pi).length > 0;
   },
 
   async onHeroEffect(ctx) {
