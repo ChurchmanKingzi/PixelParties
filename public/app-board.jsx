@@ -37730,7 +37730,7 @@ function ReactionChainOverlay({ chain, myIdx, fx }) {
             + (!fx && link.status === 'negated' ? ' chain-negated' : '')
             + (!fx && link.status === 'resolved' ? ' chain-resolved' : '')
           }>
-            <BoardCard cardName={link.cardName} rarity={link.rarity || undefined} style={{ width: 80, height: 112, borderRadius: 4 }} />
+            <BoardCard cardName={link.cardName} rarity={link.rarity || undefined} style={{ width: 80, height: 112, borderRadius: 0 }} />
             {link.isInitialCard && <div className="chain-badge chain-badge-initial">INITIAL</div>}
             {!fx && link.status === 'negated' && <div className="chain-negate-symbol">🚫</div>}
             {link.status === 'negated' && link.negationStyle === 'thief' && (
@@ -38382,7 +38382,7 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingang
             fontSize: 12,
             background: 'var(--bg2)',
             border: '1px solid var(--bg4)',
-            borderRadius: 4,
+            borderRadius: 0,
             color: 'var(--text)',
             flexShrink: 0,
             boxSizing: 'border-box',
@@ -38443,7 +38443,7 @@ function PileSearchModal({ title, cards, onClose, preserveOrder = false, eingang
                         position: 'absolute', top: 2, left: 2,
                         background: 'rgba(0,0,0,.85)',
                         color: stamp > 0 ? '#d6b3f9' : '#fff',
-                        padding: '2px 6px', borderRadius: 4,
+                        padding: '2px 6px', borderRadius: 0,
                         fontSize: 11, fontWeight: 700,
                         border: '1px solid ' + (stamp > 0 ? '#b278ed' : 'rgba(255,255,255,0.3)'),
                         pointerEvents: 'none', zIndex: 5,
@@ -38899,7 +38899,7 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
                 fontSize: 12,
                 background: 'rgba(0,0,0,.4)',
                 border: '1px solid rgba(255,255,255,.15)',
-                borderRadius: 4,
+                borderRadius: 0,
                 color: 'var(--text)',
                 boxSizing: 'border-box',
                 outline: 'none',
