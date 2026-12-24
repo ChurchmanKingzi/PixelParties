@@ -184,9 +184,7 @@ async function doJumpCascade(engine, pi) {
     engine.sync();
 
     // Untrack the consumed card instance
-    const inst = q.ausVorrat ? null : engine.cardInstances.find(c =>
-      c.owner === pi && c.zone === 'hand' && c.name === 'Jump in the River'
-    );
+    const inst = q.ausVorrat ? null : engine.entnommeneHandinstanz(pi, 'Jump in the River');
     if (inst) engine._untrackCard(inst.id);
 
     // Reveal card to opponent + spectators

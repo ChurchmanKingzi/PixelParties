@@ -56,6 +56,7 @@ module.exports = {
       ps.permanents.push({ name: 'Divine Gift of Balance', id: permId });
 
       const inst = engine._trackCard('Divine Gift of Balance', pi, 'permanent', -1, -1);
+      if (Number.isInteger(ctx.card?.originalOwner)) inst.originalOwner = ctx.card.originalOwner;   // gestohlen: bleibt Karte ihres Besitzers
       inst.counters.permId = permId;
 
       engine.log('permanent_placed', { card: 'Divine Gift of Balance', player: ps.username });

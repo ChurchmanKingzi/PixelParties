@@ -18,7 +18,7 @@ function erlaubt(engine, pi, t) {
     if (engine.heroSideOf(t.owner, h) !== pi) return false;   // Kontrolle statt Seite (Styx 28.9.)
     return h && !h._stringOfFineUsed;
   }
-  if (t.owner !== pi) return false;
+  if (engine.zielSeite(t, t.owner) !== pi) return false;
   if (t.cardInstance) return !t.cardInstance._stringOfFineUsed;
   return true;
 }

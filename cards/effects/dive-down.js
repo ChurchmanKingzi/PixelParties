@@ -252,8 +252,7 @@ module.exports = {
           ...(_besitzer !== pi ? { fromOwner: pi, toOwner: _besitzer } : {}),
         });
         engine.rxNimm(ps, q);
-        const inst = q.ausVorrat ? null : engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
+        const inst = q.ausVorrat ? null : engine.entnommeneHandinstanz(pi, CARD_NAME);
         if (inst) engine._untrackCard(inst.id);
         // ★★ v1221 (Als Befund 18.9.): SOFORT abgleichen. Der Client
         // verdeckt den Startplatz nur, solange die Hand noch so gross

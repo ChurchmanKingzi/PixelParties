@@ -100,7 +100,7 @@ module.exports = {
   postTargetCondition(gs, pi, engine, targetedTargets, sourceCard, opts) {
     // "when a Frozen target you control would take ANY DAMAGE" — never
     // chain to non-damage targeting. See Spectral Armor.
-    if (opts && opts.dealsDamage === false) return false;
+    if (opts && (opts.dealsDamage === false || opts.nullSchaden)) return false;
     if (opts?.tautVorherAuf) return false;   // Frost Breaker: das Ziel ist beim Schaden nicht mehr Frozen
     if (_alreadyPrompted(gs, pi)) return false;
     const eligible = _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets).length > 0;
@@ -175,7 +175,8 @@ module.exports = {
   // ── Per-hero fallback (direct hero damage paths) ─────────────────
   isPreDamageReaction: true,
 
-  preDamageCondition(gs, ownerIdx, engine, target, targetHeroIdx /*, source, amount, type */) {
+  preDamageCondition(gs, ownerIdx, engine, target, targetHeroIdx, source, amount /*, type */) {
+    if (!(amount > 0)) return false;   // „would take any damage"
     if (_alreadyPrompted(gs, ownerIdx)) return false;
     if (!getrageneStatus(target).frozen) return false;
     if (!_hasCaster(gs, ownerIdx, engine)) return false;
@@ -201,7 +202,8 @@ module.exports = {
   // ── Per-creature fallback (direct creature damage paths) ─────────
   isCreaturePreDamageReaction: true,
 
-  creaturePreDamageCondition(gs, ownerIdx, engine, creatureInst /*, source, amount, type */) {
+  creaturePreDamageCondition(gs, ownerIdx, engine, creatureInst, source, amount /*, type */) {
+    if (!(amount > 0)) return false;
     if (_alreadyPrompted(gs, ownerIdx)) return false;
     if (!creatureInst?.counters?.frozen) return false;
     if (!_hasCaster(gs, ownerIdx, engine)) return false;

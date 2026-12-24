@@ -59,9 +59,9 @@ module.exports = {
       const permId = 'perm-' + Date.now() + '-' + Math.random();
       ps.permanents.push({ name: CARD_NAME, id: permId });
 
-      const oldInst = engine.cardInstances.find(c => c.owner === pi && c.name === CARD_NAME && c.zone === 'hand');
-      if (oldInst) engine._untrackCard(oldInst.id);
+      engine.aufloesendeKarteVonDerHand(pi, CARD_NAME);
       const inst = engine._trackCard(CARD_NAME, pi, 'permanent', -1, -1);
+      if (Number.isInteger(ctx.card?.originalOwner)) inst.originalOwner = ctx.card.originalOwner;   // gestohlen: bleibt Karte ihres Besitzers
       inst.counters.permId = permId;
 
       // Der Spell-Handler soll die Karte nicht in die Ablage legen.

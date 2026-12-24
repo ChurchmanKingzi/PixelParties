@@ -92,7 +92,7 @@ module.exports = {
     // ★ v1466: „mit 100 HP" wird auf die max HP gedeckelt — bei 0 max HP
     // loest die Falle gar nicht erst aus (s. _revive-shared).
     if (engine ? !engine.canReviveHero(gefallen) : !canReviveHero(gefallen)) return false;   // Engine: auch Metamorphosis of Serket (Sperre)
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

@@ -417,8 +417,7 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
     slot = free[0];
   }
   engine.zoneEinsetzen(hps, host.heroIdx, slot, CARD_NAME);
-  const oldInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
-  if (oldInst) engine._untrackCard(oldInst.id);
+  const oldInst = engine.aufloesendeKarteVonDerHand(pi, CARD_NAME);
   // W63c: die Spell-Instanz einer GESTOHLENEN Karte (Herkunft fremd) darf nicht als Geister-Handkarte zurueckbleiben - eine spaetere eigene Kopie
   // gleichen Namens wuerde sonst ueber den Namens-Notnagel in die Ablage des fremden Besitzers laufen.
   if (ctx.card && ctx.card !== oldInst && ctx.card.zone === 'hand' && Number.isInteger(ctx.card.originalOwner) && ctx.card.originalOwner !== ctx.card.owner) engine._untrackCard(ctx.card.id);
@@ -426,18 +425,6 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
   inst.originalOwner = (ctx.card && Number.isInteger(ctx.card.originalOwner)) ? ctx.card.originalOwner : pi;   // W63c: gestohlene Handkarte bleibt Eigentum ihres Besitzers
   inst.turnPlayed = gs.turn || 0;
   gs._spellPlacedOnBoard = true;
-  // v651 (Als Befund): die Karte verlaesst die Hand JETZT — nicht erst,
-  // wenn der Server nach `onPlay` aufraeumt (die Handkopie blieb sonst bis
-  // zum Ende des Auftritts sichtbar). Der Server findet danach keine
-  // aufzuloesende Handkarte mehr (`_resolvingCard` geloescht) und laesst
-  // den Slot in Ruhe.
-  const ps = gs.players[pi];
-  if (ps?._resolvingCard?.name === CARD_NAME) {
-    const pool = ps._resolvingCard.fromCreation ? ps.creationZone : ps.hand;
-    const hi = (pool || []).indexOf(CARD_NAME);
-    if (hi >= 0) { pool.splice(hi, 1); engine.notePlayedFromHand?.(pi); }
-    ps._resolvingCard = null;
-  }
   // 18.11.2026 (Light Ball): die Karte liegt in der Zone, der Status-Abgleich (`engine.sync`) ist noch nicht gelaufen — `opts.nachPlatzierung(inst)` darf ihn anhalten (`abgleichHalten`),
   // damit eine Anlege-Heilung die in diesem Moment AKTIVEN Status-Anhängsel noch sieht, bevor die neue Immunität sie ruhen lässt.
   if (typeof opts.nachPlatzierung === 'function') opts.nachPlatzierung(inst);

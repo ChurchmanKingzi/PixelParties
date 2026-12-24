@@ -57,7 +57,7 @@ module.exports = {
       confirmLabel: '💫 Stun!',
       confirmClass: 'btn-warning',
       cancellable: false,
-      condition: (t) => t.owner === pi,
+      condition: (t) => engine.zielSeite(t, t.owner) === pi,   // „a target you CONTROL"
     });
     if (!target) return false;
     // "Pranking" the target with a hand electro-shocker — fire the

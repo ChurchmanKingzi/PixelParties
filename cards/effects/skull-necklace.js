@@ -167,8 +167,7 @@ async function fireSkullDamage(ctx, deleted) {
         if (!inst || inst.faceDown) continue;
         const cardDB = engine._getCardDB();
         const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-        const { hasCardType } = require('./_hooks');
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         targets.push({
           id: `equip-${pIdx}-${hi}-${si}`, type: 'equip',
           owner: pIdx, heroIdx: hi, slotIdx: si,

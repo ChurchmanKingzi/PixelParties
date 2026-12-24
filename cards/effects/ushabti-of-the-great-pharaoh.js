@@ -19,7 +19,7 @@ module.exports = {
     // Spielgestalter-Entscheidung 17.11.2026 (Arcane Eyes): das Einsargen IST das Setzen einer Surprise — unter wirksamen Arcane Eyes des Gegners ist die Karte
     // gesperrt (ausgegraut, bleibt auf der Hand, kein Gold) statt nach der Zielwahl wirkungslos verbraucht zu werden.
     if (engine && engine.surprisesLockedFor(playerIdx)) return false;
-    return _getEligibleCreatures(gs, engine || null, playerIdx).length > 0;
+    return _getEligibleCreatures(gs, engine || null, playerIdx).some(t => !engine || !engine.kreaturWahlGesperrt(t.cardInstance, playerIdx));   // Thicket & Co.: nicht wählbar
   },
 
   async resolve(engine, playerIdx, selectedTargets, targetIds) {

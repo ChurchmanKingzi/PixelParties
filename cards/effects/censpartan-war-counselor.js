@@ -227,6 +227,8 @@ module.exports = {
     onTurnStart: (ctx) => resyncFromCtx(ctx),
     // W7a: Frost/Betäubung/Negation kommen und gehen
     onPhaseStart: (ctx) => resyncFromCtx(ctx),
+    onTakeControl: (ctx) => resyncFromCtx(ctx),   // „War Counselor" übernommen/zurückgegeben: „Creatures YOU control"
+    onControlReturned: (ctx) => resyncFromCtx(ctx),
     onStatusApplied: (ctx) => resyncFromCtx(ctx),
     onStatusRemoved: (ctx) => resyncFromCtx(ctx),
   },

@@ -21,7 +21,7 @@
 //    • „from your hand": nur Handkarten (der Filter gilt nur für die Beschwörung aus der Hand; Effekt-Beschwörungen aus Deck/Ablage laufen nicht über Zusatzaktionen).
 //    • „Cute" Creature = der Name enthält „Cute" als GANZES Wort (`_cute-shared.js`: `hasCuteInName`; „Cuteness Drone"/„Acute …" zählen nicht). Trägt der Held Cute Wings
 //      („All Creatures that Hero summons count as Cute"), zählt jede Creature, die er beschwört (`heroHasCuteWings`) — der Filter bekommt dafür den Träger als Kontext.
-//    • Mehrere Kronen: jede hat ihre eigene Ladung („once per turn" je Karte).
+//    • Mehrere Kronen: jede hat ihre eigene Ladung („once per turn" je Karte). An Future Tech Mecha Pilot Heinz zwei Ladungen je Zug (`zweiteLadung`).
 //
 //  ── ② DER NACHTEIL ──────────────────────────────────────────────────────
 //  „The equipped Hero cannot summon any Creatures except 'Cute' Creatures": Equip-Hook `canPlayCard` (wie bei Cute Princess Mary, nur an der Ausrüstung statt am Helden; die Krone
@@ -38,6 +38,7 @@
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { hasCardType, verlaesstSelbst } = require('./_hooks');
 const { hasCuteInName, heroHasCuteWings } = require('./_cute-shared');
+const { verdoppelt } = require('./_zweitlauf-shared');
 
 const CARD_NAME = 'Cute Crown';
 const ADDITIONAL_TYPE = 'cute_crown_summon';
@@ -86,6 +87,14 @@ function gewaehre(engine, inst, pi) {
   registerType(engine);
   inst.counters._kroneZug = engine.gs.turn;
   engine.grantAdditionalAction(inst, ADDITIONAL_TYPE);
+  zweiteLadung(engine, inst);
+}
+
+/** Future Tech Mecha Pilot Heinz: „The once per turn effects of Artifacts equipped to this Hero trigger a second time." (Spielgestalter 24.12.2026) — eine zweite Ladung je Zug, auch wenn er erst mitten im Zug wirksam wird. */
+function zweiteLadung(engine, inst) {
+  if (inst.counters._kroneZweite === engine.gs.turn || !verdoppelt(engine, inst)) return;
+  inst.counters._kroneZweite = engine.gs.turn;
+  inst.counters.aaGrants[ADDITIONAL_TYPE] = (inst.counters.aaGrants[ADDITIONAL_TYPE] || 0) + 1;
 }
 
 module.exports = {
@@ -110,9 +119,11 @@ module.exports = {
   nachgewaehren(engine) {
     const { gs } = engine, pi = gs.activePlayer;
     for (const inst of engine.cardInstances) {
-      if (inst.name !== CARD_NAME || inst.zone !== 'support' || inst.faceDown || inst.counters?._kroneZug === gs.turn) continue;
+      if (inst.name !== CARD_NAME || inst.zone !== 'support' || inst.faceDown) continue;
+      const schonGewaehrt = inst.counters?._kroneZug === gs.turn;
+      if (schonGewaehrt && (inst.counters._kroneZweite === gs.turn || !inst.counters.aaGrants)) continue;
       const seite = engine.physicalSide(inst), hero = gs.players[seite]?.heroes?.[inst.heroIdx];
-      if (hero?.name && hero.hp > 0 && engine.heroSideOf(seite, hero) === pi) gewaehre(engine, inst, pi);
+      if (hero?.name && hero.hp > 0 && engine.heroSideOf(seite, hero) === pi) schonGewaehrt ? zweiteLadung(engine, inst) : gewaehre(engine, inst, pi);
     }
   },
 

@@ -97,11 +97,7 @@ function getOwnCreatureTargets(engine, pi) {
     if (inst.faceDown) continue;
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
-    targets.push({
-      id: `equip-${pi}-${inst.heroIdx}-${inst.zoneSlot}`,
-      type: 'equip', owner: pi, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-      cardName: inst.name, cardInstance: inst,
-    });
+    targets.push(engine.kreaturZiel(inst));   // Adresse = Brettseite
   }
   return targets;
 }
@@ -224,7 +220,7 @@ module.exports = {
     if (srcOwner === pi) return false;
 
     const hasOurHitCreature = (targetedHeroes || []).some(t =>
-      (t.type === 'equip' || t.type === 'creature') && t.owner === pi
+      (t.type === 'equip' || t.type === 'creature') && engine.zielSeite(t, t.owner) === pi
     );
     if (!hasOurHitCreature) return false;
 
@@ -240,7 +236,7 @@ module.exports = {
   async postTargetResolve(engine, pi, targetedHeroes /* , sourceCard */) {
     const ourHitIds = new Set(
       (targetedHeroes || [])
-        .filter(t => (t.type === 'equip' || t.type === 'creature') && t.owner === pi)
+        .filter(t => (t.type === 'equip' || t.type === 'creature') && engine.zielSeite(t, t.owner) === pi)
         .map(t => `equip-${t.owner}-${t.heroIdx}-${t.slotIdx}`)
     );
     const candidates = getOwnCreatureTargets(engine, pi).filter(t => ourHitIds.has(t.id));

@@ -65,13 +65,8 @@ function ziele(engine, wirker = null) {
     });
   }
   for (const inst of engine.cardInstances) {
-    if (!istKreatur(engine, inst)) continue;
-    const seite = inst.controller ?? inst.owner;
-    out.push({
-      id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
-      owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-      cardName: inst.name, cardInstance: inst, ...(erreicht(inst) ? {} : { ineligible: true }),
-    });
+    if (inst.zone !== 'support' || inst.faceDown || !engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // Puppets: „can still be chosen like" eine Creature
+    out.push({ ...engine.kreaturZiel(inst), ...(erreicht(inst) ? {} : { ineligible: true }) });   // Adresse = Brettseite, auch unter übernommenen Heroes
   }
   return out;
 }
@@ -104,12 +99,13 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
-    return !eng || ziele(eng).some(t => !t.ineligible);
+    return !eng || ziele(eng).some(t => !t.ineligible && (!t.cardInstance || eng.kreaturWaehlbarMit(t.cardInstance, pi, CARD_NAME)));   // Thicket & Co.: nicht wählbar
   },
 
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     const eng = engine || gs._engineRef;
-    return !eng || ziele(eng, { seite: eng.heldSeiteFuer(pi, heroIdx), heroIdx }).some(t => !t.ineligible);
+    const seite = eng?.heldSeiteFuer(pi, heroIdx);
+    return !eng || ziele(eng, { seite, heroIdx }).some(t => !t.ineligible && (!t.cardInstance || eng.kreaturWaehlbarMit(t.cardInstance, pi, CARD_NAME, heroIdx, seite)));
   },
 
   hooks: {

@@ -190,7 +190,7 @@ module.exports = {
 
       // W64a (Al, 23.10.2026: „der Spell wandert in den Discard Pile"; Besitzer-Regel: Karten gehen IMMER in die Stapel ihres permanenten Besitzers):
       // gehört der gespielte Zauber einem anderen als dem Wirker (gestohlen/geschenkt), gehört die Karte unter dem Buddy weiter ihrem Besitzer.
-      const _gespielt = engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];
+      const _gespielt = engine.aufloesendeInstanz(pi, spellName) || engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];   // DIESE Kopie, nicht eine gleichnamige (gestohlene) daneben
       const _besitzer = Number.isInteger(ticket.kartenBesitzer) ? ticket.kartenBesitzer : _gespielt?.originalOwner;
       if (Number.isInteger(_besitzer) && _besitzer !== inst.originalOwner) inst.originalOwner = _besitzer;
 

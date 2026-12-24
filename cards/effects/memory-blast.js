@@ -43,6 +43,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { uebernahmeZonen, uebernahmeAblegen } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Memory Blast';
 const PRO_KARTE = 10;
@@ -162,10 +163,8 @@ module.exports = {
       if (warMeine) {
         // Erste freie Zone eines Heroes suchen, den ich führe (`owner` = Brettseite: auch ein übernommener, kein abgegebener).
         // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"; „erst die geteilte Zone, DANN die erste leere"):
-        // mit Alice-Teilung des Zaubernden ist auch die Zone einer GLEICHNAMIGEN Creature ein Ziel und kommt zuerst (`engine.ersteBeschwoerZone`).
-        let ziel = null;
-        const z0 = engine.ersteBeschwoerZone(pi, inst.name, { nachKontrolle: true, livingHeroesOnly: true, nurBasis: true });
-        if (z0) ziel = { seite: z0.owner ?? pi, hi: z0.heroIdx, zi: z0.slotIdx };
+        // mit Alice-Teilung des Zaubernden ist auch die Zone einer GLEICHNAMIGEN Creature ein Ziel und kommt zuerst. Auch Zonen besiegter Heroes zählen (`uebernahmeZonen`, wie jede dauerhafte Übernahme).
+        const ziel = uebernahmeZonen(engine, pi, inst)[0];
         if (!ziel) {
           // Kein Platz — dann passiert schlicht nichts. „instead" laesst
           // keinen Rueckfall auf Schaden zu.
@@ -178,9 +177,7 @@ module.exports = {
           owner: pi, heroIdx: ctx.cardHeroIdx, targets: [target], power: 0.35,
         });
         await engine._delay(420);
-        await engine.actionTransferCreature(inst, ziel.seite, ziel.hi, ziel.zi, {
-          source: CARD_NAME, permanent: true, controller: pi,
-        });
+        await uebernahmeAblegen(engine, pi, inst, ziel, { source: CARD_NAME, permanent: true, controller: pi });
         engine.log('memory_blast', { player: ps.username, reclaimed: inst.name });
         engine.sync();
         return;

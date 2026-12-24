@@ -33,12 +33,12 @@ module.exports = {
   postTargetBoardCondition(gs, pi, engine, targets, source, inst, info) {
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;
     if (!active(engine, inst)) return false;
-    const mine = targets.filter(t => t.owner === pi);
+    const mine = targets.filter(t => engine.zielSeite(t, t.owner) === pi);   // Kontrolle statt Brettseite
     return mine.length >= 2;
   },
 
   async postTargetBoardResolve(engine, pi, targets, source, inst) {
-    const mine = targets.filter(t => t.owner === pi);
+    const mine = targets.filter(t => engine.zielSeite(t, t.owner) === pi);   // Kontrolle statt Brettseite
     let granted = 0;
     for (const t of mine) {
       // Flaechenschlaege (`dealDamageToTargets`) reichen Kreaturen als `type: 'creature'` mit Platz statt `cardInstance` — Instanz nachschlagen.

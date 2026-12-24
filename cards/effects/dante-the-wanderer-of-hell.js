@@ -68,7 +68,7 @@ async function handkarteLoeschen(engine, pi, name, kopie = null) {
   const ps = engine.gs.players[pi];
   const idx = (kopie != null && ps.hand[kopie] === name) ? kopie : ps.hand.indexOf(name);   // die gewaehlte Kopie (ihre Stufe zaehlt)
   if (idx < 0) return false;
-  const inst = engine.findCards({ owner: pi, zone: 'hand', name })[0] || null;
+  const inst = engine._findHandInstanceAt(pi, idx) || engine.findCards({ owner: pi, zone: 'hand', name })[0] || null;   // genau diese Kopie
   engine.takeFromPileSync(pi, 'hand', idx, { source: CARD_NAME });   // Stapel-Schicht (kein direktes Splicen)
   const gerettet = await engine._tryBeforeDelete(name, pi, { fromZone: 'hand', fromInstance: inst, source: CARD_NAME });
   if (gerettet) { engine.log('delete_rescued', { player: ps.username, card: name, source: CARD_NAME }); engine.sync(); return false; }

@@ -87,10 +87,10 @@ module.exports = {
    * solange die Ability aus einer Zone kam. Der Abwurf ist unten
    * trotzdem gegen eine leere Liste abgesichert.
    */
-  surpriseAbilityActivationTrigger(gs, ownerIdx, heroIdx, info) {
+  surpriseAbilityActivationTrigger(gs, ownerIdx, heroIdx, info, engine) {
     if (!info || info.activatorIdx == null) return false;
     if (info.activatorIdx === ownerIdx) return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

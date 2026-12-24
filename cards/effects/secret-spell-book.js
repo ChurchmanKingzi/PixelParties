@@ -59,6 +59,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, HOOKS } = require('./_hooks');
+const { uebernahmeZonen } = require('./_zonen-ziele-shared');
 const { loadCardEffect } = require('./_loader');
 const { flugVerdeckt } = require('./_secret-room-shared');
 const { istAusruestTraeger, freieBasisZonen } = require('./_equip-shared');
@@ -122,24 +123,8 @@ function betroffene(engine, pi) {
   return out;
 }
 
-/** Freie Zonen für Kreaturen: alle Helden, die `pi` kontrolliert (inkl. geliehener, KO-Helden, Insel-Zonen). */
-function zonenFuerKreatur(engine, pi, inst) {
-  const gs = engine.gs;
-  const out = [];
-  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    const slots = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
-    const anzahl = Math.max(3, slots.length);
-    if (engine.isSupportZoneLocked(physOwner, heroIdx, { cardName: inst.name, via: 'move' })) continue;
-    for (let si = 0; si < anzahl; si++) {
-      if (engine.supportSlotBelegt(physOwner, heroIdx, si)) continue;
-      out.push({ owner: physOwner, heroIdx, slotIdx: si, label: `${hero.hp <= 0 ? hero.name + ' (KO)' : hero.name} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}` });
-    }
-  }
-  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit Alice-Teilung des Spielers
-  // zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" fuer die uebernommene Kreatur — geteilte zuerst.
-  return require('./_alice-shared').mitGeteilten(engine, pi, inst.name, out, { nachKontrolle: true, livingHeroesOnly: false, nurBasis: true },
-    z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { cardName: inst.name, via: 'move' }));
-}
+/** Zonen für die Kreatur nach Kontrolle (auch besiegter und übernommener Heroes, geteilte unter Alice), ohne die, in die sie nicht darf (1 Gigantisaur je Hero, Platz für Mehrzonen-Kreaturen, Charme): `uebernahmeZonen`. */
+const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst, { nurHelden: true });
 
 /** Freie Basis-Zonen für Ausrüstung bzw. Anhängsel: nur eigene Helden der eigenen Seite, mit den Regeln der Kartenart. */
 function zonenFuerAnhang(engine, pi, inst, art) {

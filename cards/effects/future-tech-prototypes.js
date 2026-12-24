@@ -118,12 +118,6 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return { cancelled: true };
     if (opts.alsKopie) return { ok: true };   // Copy Device spielt den Effekt: umgezont wird die Copy Device selbst (dort), nicht eine Prototypes auf der Hand
-    const inst = engine.findCards({ owner: pi, zone: 'hand', name: CARD_NAME })[0];
-    if (inst) {
-      inst.zone = 'discard';
-      inst.heroIdx = -1;
-      inst.zoneSlot = -1;
-    }
     engine.log('ft_prototypes_played', { player: ps.username });
     engine.sync();
     return { ok: true };

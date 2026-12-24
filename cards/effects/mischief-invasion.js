@@ -469,9 +469,7 @@ module.exports = {
         // matches a normal-summon drag-and-drop.
         const realIdx = c.vorrat ? -1 : ps.hand.indexOf(c.name);
         if (realIdx >= 0) engine.takeFromPileSync(ps, 'hand', realIdx);
-        const handInst = c.vorrat ? null : engine.cardInstances.find(ci =>
-          ci.owner === pi && ci.zone === 'hand' && ci.name === c.name,
-        );
+        const handInst = c.vorrat ? null : engine.entnommeneHandinstanz(pi, c.name);
         if (handInst) engine._untrackCard(handInst.id);
         if (negiert) { engine.sync(); await engine.meldeNegierteBeschwoerung(pi, chosenSlot.heroIdx, c.name, chosenSlot.owner); continue; }
         if (realIdx >= 0) {

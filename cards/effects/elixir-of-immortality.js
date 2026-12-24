@@ -565,7 +565,9 @@ async function resolveElixirPending(engine, pi, perm) {
   await engine._delay(1000);
 
   if (chosen.deathType === 'hero') {
-    await engine.actionReviveHero(chosen.seite ?? pi, chosen.heroIdx, Math.ceil(chosen.maxHp / 2), {
+    // „half their maximum": das Maximum NACH dem Verlust der Ausrüstung (Spielgestalter 24.12.2026: Heinz mit 900 inkl. 300 aus Ausrüstung → 300), nicht das im Moment des Todes
+    const maxJetzt = engine.gs.players[chosen.seite ?? pi]?.heroes?.[chosen.heroIdx]?.maxHp || chosen.maxHp;
+    await engine.actionReviveHero(chosen.seite ?? pi, chosen.heroIdx, Math.ceil(maxJetzt / 2), {
       source: 'Elixir of Immortality',
       heilt: true,   // v1467
       animDelay: 800,

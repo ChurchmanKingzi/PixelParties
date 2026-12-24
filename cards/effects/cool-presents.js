@@ -181,14 +181,16 @@ module.exports = {
       engine.sync();
       return;
     }
-    for (const t of sorted) {
-      const ok = await engine.actionTransferCardToOppHand(pi, t.handIndex, {
-        source: CARD_NAME,
-        windowChecked: true,
-      });
-      if (!ok) break; // opp.handLocked mid-loop — bail.
-      await engine._delay(150);
-    }
+    await engine.alsEineGabe(async () => {   // alle Karten EIN Vorgang (Mary Crestmas)
+      for (const t of sorted) {
+        const ok = await engine.actionTransferCardToOppHand(pi, t.handIndex, {
+          source: CARD_NAME,
+          windowChecked: true,
+        });
+        if (!ok) break; // opp.handLocked mid-loop — bail.
+        await engine._delay(150);
+      }
+    });
 
     engine.log('cool_presents_resolve', {
       player: ps.username,

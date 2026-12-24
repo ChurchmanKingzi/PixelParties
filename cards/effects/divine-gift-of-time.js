@@ -190,9 +190,7 @@ async function tryTimeRescue(engine, pi, ps, names, ausloeser) {
     // gross ist wie beim Abflug — bleibt der `sync` aus, taucht sie
     // nach dem Flug wieder auf (Als Befund 18.9. zu „Dive Down").
     engine.sync();
-    const timeInst = q.ausVorrat ? null : engine.cardInstances.find(c =>
-      c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME
-    );
+    const timeInst = q.ausVorrat ? null : engine.entnommeneHandinstanz(pi, CARD_NAME);
     if (timeInst) timeInst.zone = stapel;
   }
 

@@ -27,6 +27,14 @@
 
 const CARD_NAME = 'Cool Tech Jetpack';
 
+const { verdoppelt } = require('./_zweitlauf-shared');
+
+/** Einmal-Stempel je Jetpack und Zug; an Future Tech Mecha Pilot Heinz (Spielgestalter 24.12.2026) nach dem ersten ein zweiter. */
+function freierStempel(engine, inst, pi, heroIdx) {
+  const key = `cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}`;
+  return engine.gs.hoptUsed?.[key] === engine.gs.turn && verdoppelt(engine, inst) ? `${key}:heinz` : key;
+}
+
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —
   // Einmal-Stempel bleiben verbraucht, Spielgestalter-Entscheidung 16.11.2026). Teil-Negierungen („… on that Hero", Schaden) tragen das Flag nicht.
@@ -40,8 +48,7 @@ module.exports = {
     const inst = opts?.inst;
     const heroIdx = opts?.heroIdx ?? inst?.heroIdx;
     if (heroIdx == null || heroIdx < 0) return false;
-    const hoptKey = `cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}`;
-    if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
+    if (gs.hoptUsed?.[freierStempel(engine, inst, pi, heroIdx)] === gs.turn) return false;
     // W16e (F01-26): „is CHOSEN by a card or effect" — ein Flaechenschlag waehlt niemanden (CARD_API „Ein Flaechenschlag WAEHLT niemanden";
     // die Engine stempelt `_isAoeCheck` auf die Quelle): kein Angebot, nichts wird negiert.
     if (sourceCard?._isAoeCheck) return false;
@@ -61,7 +68,7 @@ module.exports = {
     const inst = opts?.inst;
     const heroIdx = opts?.heroIdx ?? inst?.heroIdx;
     if (!gs.hoptUsed) gs.hoptUsed = {};
-    gs.hoptUsed[`cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}`] = gs.turn;
+    gs.hoptUsed[freierStempel(engine, inst, pi, heroIdx)] = gs.turn;
   },
 
   async postTargetResolve(engine, pi, targetedHeroes, sourceCard, opts) {
@@ -72,14 +79,12 @@ module.exports = {
     const seite = opts?.heroOwner ?? pi;   // Brettseite des Traegers (Styx 28.9.)
     if (!ps || (ps.hand || []).length < 1) return {};
     if (!gs.hoptUsed) gs.hoptUsed = {};
-    gs.hoptUsed[`cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}`] = gs.turn;   // Angebot angenommen = „erstes Mal" verbraucht
+    gs.hoptUsed[freierStempel(engine, inst, pi, heroIdx)] = gs.turn;   // Angebot angenommen = „erstes Mal" verbraucht
     // ★ W74c: von Boris erlassene Kosten gelten als bezahlt — die Negation gilt trotzdem.
     const kosten = await engine.zahleAbwurfKosten(pi, 1, {
       title: CARD_NAME, source: CARD_NAME,
     });
     if (!kosten.bezahlt) return {};                   // nichts abgeworfen → keine Negation
-    if (!gs.hoptUsed) gs.hoptUsed = {};
-    gs.hoptUsed[`cool-tech-jetpack:${inst?.id || `${pi}-${heroIdx}`}`] = gs.turn;
     // Freiwillige Aktivierung wie Future Tech Weathercock: der Gegner darf antworten (Spielgestalter 22.12.2026); der Abwurf bleibt bezahlt.
     if (await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx)) { engine.sync(); return {}; }
     engine._broadcastEvent('play_zone_animation', {

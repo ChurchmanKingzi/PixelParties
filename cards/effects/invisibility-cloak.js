@@ -85,15 +85,9 @@ module.exports = {
 
     // Exactly 1 target, belonging to the IC owner
     if (targetedHeroes.length !== 1) return false;
-    // Kontrolle statt Seite (Styx 28.9.): ein Held zaehlt fuer den,
-    // der ihn gerade kontrolliert.
+    // Kontrolle statt Seite (Styx 28.9.): Hero wie Creature zaehlen fuer den, der sie gerade kontrolliert.
     const t0 = targetedHeroes[0];
-    let t0Seite = t0.owner;
-    if (t0.type === 'hero') {
-      const h0 = gs.players[t0.owner]?.heroes?.[t0.heroIdx];
-      if (h0) t0Seite = engine.heroSideOf(t0.owner, h0);
-    }
-    if (t0Seite !== pi) return false;
+    if (engine.zielSeite(t0, t0.owner) !== pi) return false;
 
     // „except your last undefeated Hero": ein gewählter Held braucht einen ANDEREN lebenden eigenen Helden
     // (Al, Welle 1 Nr. 13: wörtlich; Kreaturen zählen dafür nicht). Eine Kreatur als Ziel ist immer ok.

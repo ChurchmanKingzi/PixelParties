@@ -30,7 +30,6 @@
 //    just like the natural trigger would.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { isOpponentTargetDeath } = require('./_bomblebee-shared');
 
 const CARD_NAME       = 'Time Bomblebee';
@@ -81,7 +80,7 @@ function allLivingCreatureTargets(engine) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
     out.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip',

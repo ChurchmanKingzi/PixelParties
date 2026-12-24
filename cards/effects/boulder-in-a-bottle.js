@@ -168,6 +168,7 @@ module.exports = {
     const treffer = freieZonen(gs, oi, ziel.heroIdx);
     const wunschPlatz = ziel.type === 'equip' && treffer.includes(ziel.slotIdx) ? ziel.slotIdx : null;
     const landung = wunschPlatz != null ? wunschPlatz : landeplatz(gs, oi, ziel.heroIdx);
+    const besitzer = engine.aufloesendeInstanz(pi, CARD_NAME)?.originalOwner ?? pi;   // vor dem Abflug lesen: eine gestohlene Potion bleibt Karte ihres Besitzers
     const geflogen = require('./_potion-hand-flight').fruehAbflugZuZone(engine, pi, CARD_NAME, { owner: oi, heroIdx: ziel.heroIdx, slotIdx: landung, to: 'support' });
     if (geflogen) await engine._delay(700);
 
@@ -175,10 +176,10 @@ module.exports = {
     const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung, { alsCreature: true });
     if (!platz?.inst) return;
     const inst = platz.inst;
-    // Besitzer-Regel: die Karte ist MEIN Potion — beim Abgang (Löschen) in MEINEN Stapel, nicht in den des Gegners, auf dessen Brett sie liegt
+    // Besitzer-Regel: die Potion geht beim Abgang (Löschen) in den Stapel ihres Besitzers, nicht in den des Gegners, auf dessen Brett sie liegt
     // (wie Cool Repair / Wise Village Elder: seitenfremd gelegte Karte trägt `originalOwner`).
     engine.markiereSeitenfremd(inst, engine.kontrolleurVonHeld(oi, ziel.heroIdx));   // gestohlener Held: der Fels gehört zu dem, der ihn kontrolliert, nicht zur Brettseite
-    inst.originalOwner = pi;
+    inst.originalOwner = besitzer;
     // M01-07: Biomancy (älteres `afterPotionUsed` als der Fels) darf die Potion nicht
     // ein zweites Mal auf das Brett legen — sie liegt schon, als Fels.
     gs._boulderSelbstPlatziert = inst.id;

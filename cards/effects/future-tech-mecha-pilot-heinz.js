@@ -78,11 +78,11 @@ function ausgeruesteteNamen(engine, seite, heroIdx, ausser) {
 function hpAbgleich(engine, seite, heroIdx, ausser) {
   const gs = engine.gs;
   const hero = gs.players[seite]?.heroes?.[heroIdx];
-  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return 0;
+  if (!hatEffekt(hero, CARD_NAME)) return 0;
   const soll = HP_JE_ARTEFAKT * ausgeruesteteNamen(engine, seite, heroIdx, ausser).size;
   const ist = hero._heinzHp || 0;
   const diff = soll - ist;
-  if (diff === 0) return 0;
+  if (diff === 0 || (hero.hp <= 0 && diff > 0)) return 0;   // besiegt: fällt die Ausrüstung mit ihm, sinkt nur noch das Maximum (Elixir of Immortality heilt die Hälfte DAVON)
   let gebucht = 0;
   if (ausser === 'wiederbelebt' && diff < 0) {
     // Die Ausrüstungen fielen mit dem Helden: nur das Maximum sinkt, die HP der Wiederbelebung werden darauf begrenzt.

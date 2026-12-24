@@ -243,10 +243,12 @@ module.exports = {
             { byPi: pi, count: gewaehlt.length, sourceName: CARD_NAME }))) {
         // Jede Karte fliegt an IHREN neuen Platz am Ende der Gegnerhand, und die Hand rückt erst beim EINTREFFEN dieser Karte zusammen: Ziel = Platz in einer Hand, die bis dahin genau
         // diese Karte mehr hat (`finalHandSize` = Platz + 1), die früheren Karten sind dann schon gelandet.
-        for (const idx of [...gewaehlt].sort((a, b) => b - a)) {
-          if (await engine.actionTransferCardToOppHand(pi, idx, { source: CARD_NAME, windowChecked: true, finalHandSize: (ops.hand || []).length + 1 })) gegeben++;
-          if (gegeben < gewaehlt.length) await engine._delay(GEBEN_ABSTAND_MS);
-        }
+        await engine.alsEineGabe(async () => {   // alle Karten EIN Vorgang (Mary Crestmas)
+          for (const idx of [...gewaehlt].sort((a, b) => b - a)) {
+            if (await engine.actionTransferCardToOppHand(pi, idx, { source: CARD_NAME, windowChecked: true, finalHandSize: (ops.hand || []).length + 1 })) gegeben++;
+            if (gegeben < gewaehlt.length) await engine._delay(GEBEN_ABSTAND_MS);
+          }
+        });
       }
 
       // ── 5. Nehmen: bis zu (gegeben − 2 als Zusatzaktion) Karten aus der URSPRÜNGLICHEN Gegnerhand — die verschenkten Karten (angehängt am Ende) sind tabu ──

@@ -42,7 +42,6 @@
 //  end-of-turn 80-dmg tick.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Piranhas in a Monster Suit'; // matches the partial-name search
 // The full name for direct lookups. Engine grep is case-sensitive on
@@ -72,7 +71,8 @@ function _validVictims(engine, pi) {
     // cross-side-summoned onto opp's board IS.
     if ((inst.controller ?? inst.owner) !== oi) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets zählen als Wahlziel, aber ihre Zonen nehmen nichts auf:
+    if (engine.isSupportZoneLocked(engine.physicalSide(inst), inst.heroIdx, { cardName: FULL_NAME, source: FULL_NAME, via: 'place' })) continue;   // „No cards can be placed into this Hero's Support Zones" (Tri Fecta/Tri Ad)
     if (engine.isOmniImmune(inst, pi)) continue;      // Cardinal / omni (Golden Wings: nur gegen den Gegner, W17b)
     if (inst.counters?._damageDestroyImmune) continue; // Time Bomblebee armed
     if (inst.counters?.immovable) continue;

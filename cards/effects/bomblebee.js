@@ -16,7 +16,6 @@
 //  are kept on the same code path.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { isOpponentTargetDeath } = require('./_bomblebee-shared');
 
 const CARD_NAME   = 'Bomblebee';
@@ -56,7 +55,7 @@ function opponentTargets(engine, listenerOwner, excludeInstId = null) {
     const owner = inst.controller ?? inst.owner;
     if (owner !== oi) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
     out.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip',

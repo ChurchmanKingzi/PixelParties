@@ -332,9 +332,7 @@ module.exports = {
       // Untrack the matching hand instance so the support track is clean
       // (mirrors divine-gift-of-the-deepsea's hand-pull pattern). Vorratskarten raeumt `rxNimm` selbst ab.
       if (!queenQuelle.ausVorrat) {
-        const handInst = engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'hand' && c.name === QUEEN_NAME,
-        );
+        const handInst = engine.entnommeneHandinstanz(pi, QUEEN_NAME);
         if (handInst) engine._untrackCard(handInst.id);
       }
     } else {
