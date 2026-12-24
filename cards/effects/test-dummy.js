@@ -122,6 +122,7 @@ function ausgeruesteteArtefakte(engine, pi) {
 }
 
 module.exports = {
+  schadenUnverringerbar: true,   // „damage this Creature takes cannot be reduced or negated": auch nicht durch Surprises im Vor-Schaden-Fenster
   /** Vorab-Auskunft fürs Fenster von Deepsea Idol (Vertrag `schadenUnnegierbar`). */
   schadenUnnegierbar: (engine, inst, e) => e.inst.id === inst.id,
   // ★★ v1182 — ENTKOPPELTE BILDER: wird die Karte NEGIERT, läuft ihr Effekt-Rumpf nie.
@@ -200,7 +201,7 @@ module.exports = {
       const gs = ctx._engine.gs;
       for (const e of (ctx.entries || [])) {
         if (!e || !e.inst || e.inst.id !== inst.id) continue;
-        e.cannotBeReduced = true;          // „cannot be reduced or negated" — jeder Schaden an der Kreatur
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });   // „cannot be reduced or negated" — jeder Schaden an der Kreatur
         e.canBeNegated = false;
         e.cannotBeNegated = true;
         if (e.cancelled) continue;

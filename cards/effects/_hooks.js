@@ -821,6 +821,23 @@ function isCreatureNegated(inst) {
  * support-zone instance (re-resolved by id so a stale snapshot never
  * lands the hit on the wrong target).
  */
+/**
+ * Welche Instanz steht hinter einem Quell-Literal `{ name, owner, heroIdx }`? Die Engine stempelt es beim Schaden mit der Creature, deren Effekt gerade läuft (`_quelleStempeln`).
+ * `null` = kein (passender) Stempel; `{ id, inst }`: `inst` fehlt, wenn genau diese Kopie das Brett verlassen hat.
+ */
+function quellStempel(engine, source) {
+  const st = source?._quellInst || source?.cardInstance?._quellInst;
+  if (!st || st.name !== (source.cardInstance?.name || source.name)) return null;   // umbenannte Kopie der Quelle (Spiegel, Rückstoß): nicht mehr diese Creature
+  return { id: st.id, inst: engine.cardInstances.find(c => c.id === st.id) || null };
+}
+/** Kartendaten einer Quelle; eine Instanz mit eigener Identität (Biomancy Token, Puppen) zählt als das, was sie auf dem Brett ist. */
+function quellDaten(engine, source) {
+  const inst = source.cardInstance || source;
+  if (inst.zone === 'support' && inst.counters?._cardDataOverride) return inst.counters._cardDataOverride;
+  const name = source.cardInstance?.name || source.name;
+  return name ? engine._getCardDB()[name] || null : null;
+}
+
 function resolveSourceCreature(engine, source) {
   if (!source || !engine) return null;
   const cardDB = engine._getCardDB();
@@ -857,7 +874,7 @@ function resolveSourceCreature(engine, source) {
   // present but not a creature). Only the support-zone-hint fallback
   // applies when the name has no DB entry (rare tokens).
   const name = source.cardInstance?.name || source.name;
-  const cd = name ? cardDB[name] : null;
+  const cd = quellDaten(engine, source);
   const looksCreature = cd
     ? hasCardType(cd, 'Creature')
     : (source.zone === 'support' || source.cardInstance?.zone === 'support');
@@ -891,6 +908,9 @@ function resolveSourceCreature(engine, source) {
     // Nicht mehr getrackt, aber der Schnappschuss trägt schon den Todesstempel: dieselbe Karte, sie ist fort.
     if (hint._deathResolved) return null;
   }
+  // Quell-Literal ohne Instanz: der Stempel nennt die Kopie, deren Effekt den Treffer macht (zwei gleichnamige Creatures desselben Heroes).
+  const stempel = quellStempel(engine, source);
+  if (stempel) return aliveSupport(stempel.inst);
 
   // 2. Locate by name + owner + (host hero) among live support cards.
   const owner = source.owner ?? source.cardInstance?.owner;
@@ -933,8 +953,7 @@ function isCreatureSource(engine, source) {
   // Hero-cast Spell/Attack carries a `cardInstance` too (the spell's
   // inst), so presence of `cardInstance` alone must NOT count as a
   // creature — only a Creature-typed name does.
-  const name = source.cardInstance?.name || source.name;
-  const cd = (name && engine) ? engine._getCardDB()[name] : null;
+  const cd = engine ? quellDaten(engine, source) : null;
   if (cd) return hasCardType(cd, 'Creature');
   // Unknown name (rare token / no DB entry): a support-zone hint is
   // the only remaining creature signal.
@@ -1394,6 +1413,6 @@ module.exports = {
   KONTROLL_RECHTE,
   isOwnSideSummonableCreature,
   isSummonablePileCreature,
-  mummyHoptKey, resolveSourceCreature, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
+  mummyHoptKey, resolveSourceCreature, quellStempel, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
   POISON_BASE_DAMAGE, BURN_BASE_DAMAGE,
 };

@@ -75,6 +75,11 @@ module.exports = {
       });
     },
 
+    // Attacks mit True Damage (Surefire Shot, Clash of Champions): „cannot be reduced or negated" verbietet nur Senken, Erhöhungen gelten (`angriffsBoni`, wie The Master's Sword).
+    beforeTrueDamage: (ctx) => {
+      if (ctx.angriffsBoni) module.exports.hooks.beforeDamage(ctx);
+    },
+
     // ★ W39a (Al, 22.10.2026: alle Attack-Leser): „hits a Burned target with an Attack" gilt auch für eine brennende KREATUR als Ziel (bisher nur der Heldenpfad `beforeDamage`).
     beforeCreatureDamageBatch: (ctx) => {
       const hero = ctx.attachedHero;

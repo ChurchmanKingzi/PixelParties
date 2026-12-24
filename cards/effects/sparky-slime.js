@@ -40,7 +40,9 @@ module.exports = {
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return hero && !hero.statuses?.immune && !hero.statuses?.negated;
+            // Nur im EFFEKT negiert (Null, Locke, Water Golem …): Sparky Slime nimmt ihm dazu die Abilities. Schon ganz negiert ist er kein Ziel.
+            const neg = hero?.statuses?.negated;
+            return hero && !hero.statuses?.immune && !(neg && (!(neg.effectOnly || neg._byWeakeningCrystal || neg._fromAttachment) || eng.heroAbilityLevelsBlanked(t.owner, t.heroIdx)));
           }
           if (t.type === 'equip' && t.cardInstance) {
             // Already-negated / nulled creatures don't qualify. Cardinal-

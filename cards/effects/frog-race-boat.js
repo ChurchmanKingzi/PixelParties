@@ -39,10 +39,10 @@ const PRO_KREATUR = 50;
 const ZAEHLER = { key: 'FrogRaceBoat', max: 1 };
 
 /** Der Bonus dieses Treffers, falls er qualifiziert (und verbraucht ihn); sonst 0. */
-function bonusFuerEinzeltreffer(ctx, t, source, type, amount) {
+function bonusFuerEinzeltreffer(ctx, t, source, type, amount, folge = ctx._kettenFolge) {
   const engine = ctx._engine;
   if (!(amount > 0)) return 0;
-  if (RB.inFlaechenschlag(engine)) return 0;
+  if (RB.inFlaechenschlag(engine, folge)) return 0;
   if (engine.gs._spellCasterOverride) return 0;               // eine Creature wirkt den Zauber, nicht der Held
   if (!RB.schadenKommtVomTraeger(engine, t, source, type)) return 0;
   if (usesLeft(t.inst, engine.gs, ZAEHLER) <= 0) return 0;
@@ -82,7 +82,7 @@ module.exports = {
       const entries = ctx.entries || [];
       if (entries.length !== 1) return;
       const e = entries[0];
-      const bonus = bonusFuerEinzeltreffer(ctx, t, e.source, e.type, e.amount);
+      const bonus = bonusFuerEinzeltreffer(ctx, t, e.source, e.type, e.amount, e.kettenFolge);
       if (bonus > 0) { if (typeof e.modifyAmount === 'function') e.modifyAmount(bonus); else e.amount += bonus; }   // Zuschlag, nicht absolut
     },
   },

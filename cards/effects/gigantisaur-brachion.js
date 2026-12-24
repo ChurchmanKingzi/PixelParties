@@ -53,6 +53,7 @@ function otherBrachionControlled(engine, pi, selfInstId) {
 }
 
 module.exports = {
+  schadenUnverringerbar: true,   // „damage this Creature takes cannot be reduced or negated": auch nicht durch Surprises im Vor-Schaden-Fenster
   /** Vorab-Auskunft fürs Fenster von Deepsea Idol (Vertrag `schadenUnnegierbar`). */
   schadenUnnegierbar: (engine, inst, e) => e.inst.id === inst.id,
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -249,7 +250,7 @@ module.exports = {
       for (const e of entries) {
         if (!e || !e.inst) continue;
         if (e.inst.id !== inst.id) continue;
-        e.cannotBeReduced = true;
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });   // auch schon gesammelte Senkungen (Psychic Scout, Lunatic Golem) fallen weg
         e.canBeNegated = false;     // Tor, Schilde und Marken lesen dieses Feld (wie Test Dummy)
         e.cannotBeNegated = true;
       }

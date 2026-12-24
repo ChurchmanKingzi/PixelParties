@@ -5024,7 +5024,7 @@ class GameEngine {
       // Listener sieht, was die Vorgaenger derselben Runde gesammelt
       // haben. Direkte Zuweisung wirkt wie setAmount.
       get amount() { return engine._projectedAmount(hookCtx); },
-      set amount(v) { hookCtx.amount = v; hookCtx._flat = 0; hookCtx._mul = 1; hookCtx._plusFlat = 0; hookCtx._plusMul = 1; },   // absolut (wie setAmount): zaehlt NICHT als Senkung fuer den Kettenbetrag (W50a)
+      set amount(v) { hookCtx.amount = v; hookCtx._flat = 0; hookCtx._mul = 1; hookCtx._plusFlat = 0; hookCtx._plusMul = 1; hookCtx._minusMul = 1; },   // absolut (wie setAmount): zaehlt NICHT als Senkung fuer den Kettenbetrag (W50a)
 
       // ── Card-specific info (always refers to the card whose hook is firing) ──
       card: cardInstance.counters?._heldKreatur ? require('./_hero-creature-shared').skriptSicht(cardInstance) : cardInstance,   // Held als Kreatur: das Skript sieht `zone === 'support'`
@@ -5120,6 +5120,7 @@ class GameEngine {
         if (hookCtx.cannotBeIncreased && factor > 1) return;
         hookCtx._mul = (hookCtx._mul ?? 1) * factor;
         if (factor > 1) hookCtx._plusMul = (hookCtx._plusMul ?? 1) * factor;   // `dropIncreases`
+        else if (factor > 0) hookCtx._minusMul = (hookCtx._minusMul ?? 1) * factor;   // `lockReduction({ ganz })`
         hookCtx._kMul = (hookCtx._kMul ?? 1) * factor;   // W50a (s. modifyAmount)
       },
       /**
@@ -5168,7 +5169,7 @@ class GameEngine {
         // selbst her unverringerbarer/unnegierbarer Schaden (Ida, Club of Gobbo, True Damage) wird nicht gesenkt.
         if (opt && opt.endgueltig) {
           if (((hookCtx.cannotBeNegated && !hookCtx._bollwerk) || hookCtx._quelleUnsenkbar || hookCtx._unreduzierbar || hookCtx.trueDamage) && n < engine._projectedAmount(hookCtx)) return;
-          hookCtx._mul = 1; hookCtx._flat = 0; hookCtx._kMul = 1; hookCtx._kFlat = 0;
+          hookCtx._mul = 1; hookCtx._flat = 0; hookCtx._kMul = 1; hookCtx._kFlat = 0; hookCtx._minusMul = 1;
         } else if (hookCtx.cannotBeReduced && n < engine._projectedAmount(hookCtx)) return;
         hookCtx.amount = n;
         if ((hookCtx._mul ?? 1) > 1) hookCtx._mul = 1;
@@ -5192,7 +5193,7 @@ class GameEngine {
         hookCtx._verhindert = val <= 0 && !(opt && opt.kette);   // „no damage"/negiert: auch die Boni nach der Hook-Runde (`_flatBonus`: Niu, Darge) entfallen
         hookCtx._flat = 0;
         hookCtx._mul = 1;
-        hookCtx._plusFlat = 0; hookCtx._plusMul = 1;
+        hookCtx._plusFlat = 0; hookCtx._plusMul = 1; hookCtx._minusMul = 1;
         if (opt && opt.kette) {
           if (opt.kette.mul != null) hookCtx._kMul = (hookCtx._kMul ?? 1) * opt.kette.mul;
           if (opt.kette.flat != null) hookCtx._kFlat = (hookCtx._kFlat || 0) + opt.kette.flat;
@@ -5204,8 +5205,10 @@ class GameEngine {
        * during a beforeDamage / beforeCreatureDamageBatch hook to
        * mean "my reduction (or lack thereof) is the final word."
        * Idempotent.
+       * `{ ganz: true }` („this damage cannot be reduced": Club of Gobbo, Ida): auch schon gesammelte
+       * HALBIERUNGEN fallen weg — sonst hinge das Ergebnis davon ab, wer zuerst lauscht.
        */
-      lockReduction() {
+      lockReduction(opt) {
         hookCtx.cannotBeReduced = true;
         // Punkt vor Strich: flat Abzuege werden NACH der Multiplikation
         // verrechnet — ein bereits gesammelter Abzug (Tempeste −100 vor
@@ -5214,6 +5217,7 @@ class GameEngine {
         // Reihenfolge der Listener darf das Ergebnis nicht bestimmen.
         if ((hookCtx._flat || 0) < 0) hookCtx._flat = 0;
         if ((hookCtx._kFlat || 0) < 0) hookCtx._kFlat = 0;
+        if (opt?.ganz && hookCtx._becomesAmount == null && (hookCtx._minusMul ?? 1) < 1) { hookCtx._mul /= hookCtx._minusMul; if (hookCtx._kMul != null) hookCtx._kMul /= hookCtx._minusMul; hookCtx._minusMul = 1; }
       },
       negate() { hookCtx.negated = true; },
       /** Set a flag on the hookCtx (survives through all hooks → read by engine after) */
@@ -7720,6 +7724,7 @@ class GameEngine {
   }
 
   async actionDealDamage(source, target, amount, type, opts) {
+    this._quelleStempeln(source);
     if (this._istNurSchadenUmgeleitet(source, type)) opts = { ...(opts || {}), _nurSchadenUmgeleitet: true };
     const depth = ++this._actionRecursionDepth;
     this._actionRecursionTrace.push({
@@ -7817,14 +7822,15 @@ class GameEngine {
     e._kBase = e._base; e._kFlat = 0; e._kMul = 1;
     Object.defineProperty(e, 'amount', {
       configurable: true, enumerable: true,
-      get() { return Math.max(0, Math.ceil(e._base * (e._mul ?? 1)) + (e._flat || 0)); },
-      set(v) { e._base = Math.max(0, v || 0); e._flat = 0; e._mul = 1; e._plusFlat = 0; e._plusMul = 1; e._verhindert = !(v > 0); },   // absolut: fuer den Kettenbetrag Schild/Negation (ausser `setAmount(v, { kette })`)
+      get() { return engine._mitBoden(e, Math.max(0, Math.ceil(e._base * (e._mul ?? 1)) + (e._flat || 0))); },
+      set(v) { e._base = Math.max(0, v || 0); e._flat = 0; e._mul = 1; e._plusFlat = 0; e._plusMul = 1; e._minusMul = 1; delete e._senkungMitBoden; e._verhindert = !(v > 0); },   // absolut: fuer den Kettenbetrag Schild/Negation (ausser `setAmount(v, { kette })`)
     });
     e.modifyAmount = (delta, opt) => {
       if (e.cannotBeReduced && delta < 0) return;
       if (e._becomes != null && delta > 0) return;   // nach `becomeAmount` keine Erhoehung mehr
       if (e._verhindert && delta > 0) return;        // schon verhindert/negiert (wie `ctx.modifyAmount`)
       if (e.cannotBeIncreased && e._noIncreaseFrom != null && delta > 0) return;   // Klammer aus einem Hook (Spirit of the Ultimate Gun), wie `ctx.modifyAmount`
+      if (delta < 0 && opt?.boden != null) { (e._senkungMitBoden || (e._senkungMitBoden = [])).push({ um: -delta, boden: opt.boden }); return; }   // „reduced by 10, to a minimum of 10": am ENDbetrag (`_mitBoden`)
       e._flat += delta;
       if (delta > 0) e._plusFlat = (e._plusFlat || 0) + delta;
       if (!(opt && opt.schild)) e._kFlat += delta;   // `schild`: verbrauchbarer Einmal-Schutz, senkt den Treffer, nicht den Kettenbetrag
@@ -7836,7 +7842,7 @@ class GameEngine {
       if (e.cannotBeIncreased && e._noIncreaseFrom != null && factor > 1) return;
       e._mul *= factor;
       e._kMul *= factor;
-      if (factor > 1) e._plusMul = (e._plusMul ?? 1) * factor;
+      if (factor > 1) e._plusMul = (e._plusMul ?? 1) * factor; else if (factor > 0) e._minusMul = (e._minusMul ?? 1) * factor;
     };
     e.dropIncreases = () => {   // s. `ctx.dropIncreases`
       if (e._plusFlat) { e._flat -= e._plusFlat; e._kFlat -= e._plusFlat; e._plusFlat = 0; }
@@ -7861,12 +7867,20 @@ class GameEngine {
         if (opt.kette.flat != null) e._kFlat += opt.kette.flat;
       }
     };
-    e.lockReduction = () => {
+    e.lockReduction = (opt) => {   // s. `ctx.lockReduction`
       e.cannotBeReduced = true;
       if (e._flat < 0) e._flat = 0;   // gesammelte Abzuege waeren „weitere" Reduktion
       if (e._kFlat < 0) e._kFlat = 0;
+      delete e._senkungMitBoden;
+      if (opt?.ganz && e._becomes == null && (e._minusMul ?? 1) < 1) { e._mul /= e._minusMul; e._kMul /= e._minusMul; e._minusMul = 1; }
     };
     void engine;
+  }
+
+  /** Abzüge mit Untergrenze (The Great Wall of Deri) auf den Betrag NACH Halbierungen und festen Änderungen: nie unter ihre Grenze, und ein schon kleinerer Treffer bleibt, wie er ist. */
+  _mitBoden(e, betrag) {
+    for (const s of e._senkungMitBoden || []) if (betrag > s.boden) betrag = Math.max(s.boden, betrag - s.um);
+    return betrag;
   }
 
   /** Sammler verrechnen, Eintrag wieder eine plain Zahl. */
@@ -7876,7 +7890,7 @@ class GameEngine {
     if (e._becomes != null && endwert > e._becomes) endwert = e._becomes;   // `becomeAmount`: kein Bonus (Pfeile, Elixir …) hebt den Betrag ueber N
     delete e.amount;                 // Accessor entfernen …
     e.amount = endwert;              // … und als Datenfeld neu setzen
-    delete e._base; delete e._flat; delete e._mul; delete e._kBase; delete e._kFlat; delete e._kMul; delete e._becomes; delete e._plusFlat; delete e._plusMul; delete e.dropIncreases;
+    delete e._base; delete e._flat; delete e._mul; delete e._kBase; delete e._kFlat; delete e._kMul; delete e._becomes; delete e._plusFlat; delete e._plusMul; delete e._minusMul; delete e._senkungMitBoden; delete e.dropIncreases;
     delete e.modifyAmount; delete e.multiplyAmount; delete e.setAmount; delete e.lockReduction; delete e.becomeAmount;
   }
 
@@ -7887,7 +7901,7 @@ class GameEngine {
    */
   _kettenProjektion(hookCtx) {
     if (hookCtx?._kBase === undefined) return null;
-    return Math.max(0, Math.ceil(hookCtx._kBase * (hookCtx._kMul ?? 1)) + (hookCtx._kFlat || 0));
+    return this._mitBoden(hookCtx, Math.max(0, Math.ceil(hookCtx._kBase * (hookCtx._kMul ?? 1)) + (hookCtx._kFlat || 0)));
   }
 
   /**
@@ -11171,6 +11185,7 @@ class GameEngine {
             || (source.id && source.zone ? source : null)  // source IS a CardInstance
             || { name: source.name, controller: source.owner, owner: source.owner,
                  heroIdx: source.heroIdx, zone: source.zone || 'hand',
+                 ...(source._quellInst ? { _quellInst: source._quellInst } : {}),
                  ...(source.treatedAsAttack ? { treatedAsAttack: source.treatedAsAttack } : {}) };   // W30a: Stempel (Fighting-Level) bleibt im Fenster sichtbar
           // Demon's Gate-style "Creature casts a Spell": present the
           // Creature as the source so Booby Trap / Surprise routing
@@ -11233,56 +11248,15 @@ class GameEngine {
     // effect, and shouldn't trigger Banner Bearer's "would deal damage"
     // semantics. Self-damage is filtered by `srcOwner === tgtOwner`
     // since "your opponent" must be the source.
-    const DMG_SURPRISE_SKIP_TYPES = new Set(['status', 'burn', 'poison']);
-    // Status-Ticks (Burn/Poison — Quelle ohne owner, Typen 'fire'/
-    // 'poison' aus processBurn-/processPoisonDamage) galten bisher
-    // pauschal nicht als „would deal damage". v697 (Als Ruling zu
-    // Aquatic Shield): sie zaehlen als „takes ANY damage" — aber nur
-    // fuer Skripte mit `firesOnStatusTickDamage: true`; Bestandskarten
-    // (Banner Bearer & Co.) sehen Ticks weiterhin nicht.
-    const _isStatusTick = (source?.owner == null || source.owner < 0)
-      && (source?.name === 'Burn' || source?.name === 'Poison');
-    if (
-      !opts?.skipSurpriseCheck &&
-      target && target.hp !== undefined &&
-      amount > 0 &&
-      (source?.owner >= 0 || _isStatusTick) &&
-      !DMG_SURPRISE_SKIP_TYPES.has(type)
-    ) {
-      const tgtOwner = this._findHeroOwner(target);
-      // v697 (Aquatic Shield): auch EIGENQUELLIGER Schaden (The Yeeting
-      // auf den eigenen Helden) oeffnet das Fenster — aber nur fuer
-      // Skripte mit `firesOnSelfSourcedDamage: true`; alle Bestandskarten
-      // sehen weiterhin nur Gegner-Schaden (Filter in der Fenster-Schleife).
-      // Status-Ticks laufen als eigene Kategorie mit (`statusTick`).
-      if (tgtOwner >= 0) {
-        const tgtHeroIdx = (this.gs.players[tgtOwner]?.heroes || []).indexOf(target);
-        if (tgtHeroIdx >= 0) {
-          let syntheticSource = source.cardInstance
-            || (source.id && source.zone ? source : null)
-            || { name: source.name, controller: source.owner, owner: source.owner,
-                 heroIdx: source.heroIdx ?? -1, zone: source.zone || 'hand' };
-          // See `_rewriteSourceForCreatureCaster` — Demon's Gate-style
-          // Creature-spell casts present the Creature as the source.
-          syntheticSource = this._rewriteSourceForCreatureCaster(syntheticSource);
-          const dmgSurprise = await this._checkDamageSurpriseWindow(
-            { kind: 'hero', owner: tgtOwner, heroIdx: tgtHeroIdx, hero: target, cardName: target.name },
-            { amount, source: syntheticSource, damageType: type,
-              selfSourced: !_isStatusTick && source.owner === tgtOwner,
-              statusTick: _isStatusTick },
-          );
-          if (dmgSurprise?.effectNegated) {
-            return { dealt: 0, cancelled: true, surpriseNegated: true };
-          }
-          if (dmgSurprise?.damageReduced && !this._bollwerkAktiv(target)) {
-            amount = Math.max(0, amount - dmgSurprise.damageReduced);
-            if (amount === 0) {
-              if (opts?.vollOut) opts.vollOut.wert = 0;   // W50a: „Reduce that damage by X" ist eine Senkung -> Kettenbetrag 0
-              return { dealt: 0, cancelled: true, surpriseReduced: true };
-            }
-          }
-        }
+    let _surpriseAbzug = 0;   // „Reduce that damage by X": wirkt erst mit der Hook-Runde (unten), wenn feststeht, ob der Schaden überhaupt senkbar ist
+    if (!opts?.skipSurpriseCheck) {
+      const _dmgFlags = (this._quelleDurchschlaegtHeldenSchutz(source, target, type) || this._isHeroDamageUnstoppable(target)) ? { cannotBeReduced: true, cannotBeNegated: true } : null;
+      const dmgSurprise = await this._schadensSurpriseAmHelden(target, source, amount, type, _dmgFlags);
+      if (dmgSurprise?.effectNegated) {
+        return { dealt: 0, cancelled: true, surpriseNegated: true };
       }
+      // `_dmgFlags` gilt nach dem Stand VOR der Surprise: der Banner Bearer friert Tempeste erst ein, wenn die Senkung schon abgeprallt ist.
+      if (dmgSurprise?.damageReduced && !_dmgFlags && !this._bollwerkAktiv(target)) _surpriseAbzug = dmgSurprise.damageReduced;
     }
 
     // Auto-fire fallback for `onAttackDeclare`. The preferred fire
@@ -11393,6 +11367,13 @@ class GameEngine {
     // Schadensaufruf ausserhalb eines Flaechenschlags = genau ein Ziel). Verdopplung als
     // Multiplikator (Punkt vor Strich, wie `multiplyAmount`).
     this._naechsterEinzelschadenVerdoppeln(hookCtx);
+
+    // „Reduce that damage by 150/100" (Mischief Militia - Banner Bearer, Aquatic Shield): ein fester Abzug wie jeder andere (Punkt vor Strich). Ist der Schaden unverringerbar — schon jetzt
+    // (Elixir of Strength, Tempeste) oder erst durch die Hook-Runde (Ida, Club of Gobbo: `lockReduction` nimmt ihn zurück) —, fällt er weg; nur Alleria lässt Surprises ausdrücklich senken.
+    if (_surpriseAbzug > 0) {
+      if (hookCtx.onlyReducibleBySurprise) { hookCtx.amount = Math.max(0, hookCtx.amount - _surpriseAbzug); hookCtx._kBase = hookCtx.amount; }
+      else if (!hookCtx.cannotBeReduced) { hookCtx._flat = (hookCtx._flat || 0) - _surpriseAbzug; hookCtx._kFlat -= _surpriseAbzug; }
+    }
 
     await this._inSchadensVorphase([{ source, type }], () => this.runHooks(HOOKS.BEFORE_DAMAGE, hookCtx));
     if (target?.statuses?.stunned?.appliedByCard) loadCardEffect('Gorinthian War Counselor')?.heldenSchadenNullen(this, hookCtx);   // Schutz hängt an der Betäubung, nicht an der Creature
@@ -11680,6 +11661,11 @@ class GameEngine {
     if (hookCtx._flatBonus && !hookCtx._kettenFolge) hookCtx.amount += hookCtx._flatBonus;
     // `ctx.becomeAmount(n)` („damage becomes N", Shrink): auch Boni, die die Hook-Runde umgehen, koennen den Betrag nicht ueber N heben.
     if (hookCtx._becomesAmount != null && hookCtx.amount > hookCtx._becomesAmount) hookCtx.amount = hookCtx._becomesAmount;
+    // Hat eine Surprise den Treffer ganz weggenommen, ist er keiner mehr (Zusätze der Karte entfallen).
+    if (_surpriseAbzug > 0 && hookCtx.amount <= 0) {
+      if (opts?.vollOut) opts.vollOut.wert = 0;   // W50a: „Reduce that damage by X" ist eine Senkung -> Kettenbetrag 0
+      return { dealt: 0, cancelled: true, surpriseReduced: true };
+    }
     // ★ R5 (Als Ruling Al 26.10.: „Immer Hydra Blood Arrow nach ALLEN anderen Schadens-Modifikatoren!"): erst jetzt steht der Endbetrag fest (Hook-Boni, Elixir, Anger, andere Pfeile,
     // Buff-Multiplikatoren am Angreifer und am Ziel, Niu/Darge). Hydra setzt ihn auf 0 und rechnet das Gift aus diesem Betrag; Kettenbetrag, Schilde, Deckel und Hand-Reaktionen
     // darunter sehen schon die 0. Nur QUELLEN-seitig unreduzierbarer Schaden bleibt (`_unreduzierbar`), ZIEL-seitiges „cannot be reduced" nicht (Tempeste, Brachion …).
@@ -12166,6 +12152,7 @@ class GameEngine {
    * @returns {Promise<{ dealt: number }>}
    */
   async actionDealTrueDamage(source, target, amount, opts = {}) {
+    this._quelleStempeln(source);
     if (!target || !(amount > 0)) return { dealt: 0 };
     if (this._heinzLaser) await heinzLaser.treffer(this, source, target.hp !== undefined && !target.zone ? this._heldOrt(target) : { owner: this.physicalSide(target), heroIdx: target.heroIdx, zoneSlot: target.zoneSlot });
 
@@ -12202,6 +12189,10 @@ class GameEngine {
         }
       }
 
+      // „Activate this Surprise when your opponent would deal damage …" (Banner Bearer, Aquatic Shield): auch hier; senken oder negieren lässt sich der Treffer nicht, der Rest wirkt.
+      await this._schadensSurpriseAmHelden(target, source, amount, type, { cannotBeReduced: true, cannotBeNegated: true });
+      if (!(target.hp > 0)) return { dealt: 0 };
+
       // ★ B2/E4: ein Angriff mit True Damage (Surefire Shot: `opts.angriffsBoni`) bekommt die ERHÖHUNGEN einer normalen Attack — Pfeile (+Schaden, Gift, Brand),
       // Elixir of Strength (+150), Darge (+50 je Pfeil, Hook `beforeTrueDamage` liest `ctx.angriffsBoni`). „Cannot be reduced or negated" verbietet nur Senken/Negieren.
       // Bewusst nur auf Anfrage des Aufrufers: Umleitungen (Johanna, Siren, Mean Cute Cat) reichen dieselbe Quelle weiter und duerfen die Pfeile nicht ein zweites Mal ziehen.
@@ -12209,8 +12200,9 @@ class GameEngine {
       // ★ W73b (Cheering Rabbit): „X additional damage" ERHÖHT auch True Damage („cannot be reduced or negated" schützt nur vor Senkungen). Die Hooks dürfen nur ERHÖHEN.
       {
         const bq = this._klonSicht(source);
-        const hookCtx = { source: bq, target, amount, type, sourceHeroIdx: bq?.heroIdx ?? -1, trueDamage: true, cannotBeReduced: true, cannotBeNegated: true, angriffsBoni: _atkBoni };
+        const hookCtx = { source: bq, target, amount, type, sourceHeroIdx: bq?.heroIdx ?? -1, trueDamage: true, cannotBeReduced: true, cannotBeNegated: true, angriffsBoni: _atkBoni, nurUmgeleitet: this._istNurSchadenUmgeleitet(source, type), spiegelschaden: opts.spiegel === true };
         hookCtx._kBase = amount; hookCtx._kMul = 1; hookCtx._kFlat = 0;
+        this._naechsterEinzelschadenVerdoppeln(hookCtx);   // The Fifth Circle of Hell: erhöhen ist erlaubt, wie im Normalweg
         await this._inSchadensVorphase([{ source, type }], () => this.runHooks(HOOKS.BEFORE_TRUE_DAMAGE, hookCtx));
         if (hookCtx.cancelled && hookCtx._umgeleitet) await this._trefferZusaetzeOhneSchaden(source, target, type);
         if (hookCtx.cancelled && hookCtx._umgeleitet) return { dealt: 0, cancelled: false, umgeleitet: true };   // Mean Cute Cat: umgeleitet (der Schaden liegt schon beim neuen Ziel)
@@ -12282,12 +12274,13 @@ class GameEngine {
       // Ursache war NICHT die Quellenzuordnung, sondern dieser zweite
       // Schadensweg: echter Schaden laeuft komplett an
       // `actionDealDamage` vorbei und hatte das Fenster deshalb nie.
-      // Der Hand-Reaktions-Hub fehlt hier ebenfalls — DEN lasse ich
-      // bewusst unangetastet, das ist gewachsenes Verhalten
-      // („cannot be reduced or negated" schliesst Fireshield & Co.
-      // plausibel aus). Ein REAGIEREN nach dem Treffer ist etwas
-      // anderes als ein Abfangen.
+      // Ebenso das Handfenster (Punch in the Box, Fireshield …):
+      // „cannot be reduced or negated" verbietet das Abfangen, nicht
+      // das Reagieren nach dem Treffer.
       if (dealt > 0 && target && target.hp !== undefined) {
+        await this._checkAfterDamageHandReactions(
+          target, source, dealt, type, { defeated: target.hp <= 0, fullAmount: amount, hpBefore },
+        );
         await this._checkSurpriseAfterDamage(
           target, source, dealt, type, { defeated: target.hp <= 0 },
         );
@@ -12346,6 +12339,7 @@ class GameEngine {
         canBeNegated: false,
         durchschlagVersteinerung: true,
         ...(opts.durchschlagen === false ? {} : { durchschlagSchutz: true }),
+        cannotBeReduced: true,   // The Great Wall of Deri, Psychic Scout, Dichotomy, Lunatic Golem, Aquatic Shield fragen diese Flagge
         trueDamage: true,   // Johanna (Ruling Al, Welle 2): „cannot be reduced or negated" — Umleitung ZUSÄTZLICH statt Senkung
         isStatusDamage: false,
         animType: opts.animType || null,
@@ -13838,7 +13832,8 @@ class GameEngine {
     if (opts.maxHpCap != null && !this.heroIgnoresMaxHpReduction(hero)) {
       if (opts.hpFest) hero._hpFest = true;
       hero.maxHp = opts.maxHpCap;
-      hero.maxHpCapped = opts.maxHpCap;
+      // `ohneDeckel` (Divine Gift of Equality): der Text setzt die max HP nur, er verbietet kein Erhöhen; ein Deckel aus einer früheren Wiederbelebung bleibt einer.
+      if (!opts.ohneDeckel || hero.maxHpCapped != null) hero.maxHpCapped = opts.maxHpCap;
       // ★ Die max HP sind jetzt ein FESTER Wert der Karte (Divine Gift of Death/Equality, Paraseed Control, Resuscitation Potion): was Toughness vorher
       // aufgeschlagen hatte (`counters.hpGranted`), steckt nicht mehr darin. Der gemerkte Bonus wuerde beim Abgang einer Kopie sonst von den NEUEN max HP
       // abgezogen — der Held fiel auf 1/1 statt auf seinen festen Wert zu bleiben. Neu angelegte Kopien bringen unter der Obergrenze ohnehin nichts mehr.
@@ -51333,11 +51328,13 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         // Build descriptive prompt showing WHO is attacking with WHAT
         let promptMsg;
-        const srcCardName = sourceInfo.cardName || 'An effect';
+        let srcCardName = sourceInfo.cardName || 'An effect';
         const srcOwnerPs = this.gs.players[sourceInfo.owner];
         const srcHero = srcOwnerPs?.heroes?.[sourceInfo.heroIdx];
         const srcHeroName = srcHero?.name;
-        if (srcHeroName) {
+        // Zählt der Treffer als der des Heroes (Infected Greatmaw, Dream Dust …), trägt die Quelle dessen Namen: genannt wird die Karte, deren Effekt gerade läuft.
+        if (srcCardName === srcHeroName) srcCardName = [this._currentEffectSource?.cardName, this._promptCardStack[this._promptCardStack.length - 1]].find(n => n && n !== srcHeroName) || srcCardName;
+        if (srcHeroName && srcCardName !== srcHeroName) {
           promptMsg = `${srcHeroName}'s ${srcCardName} is targeting ${targetLabel}!`;
         } else {
           promptMsg = `${srcCardName} is targeting ${targetLabel}!`;
@@ -51412,6 +51409,34 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   Aggregate reduction across activated surprises; null if no surprise
    *   fired.
    */
+  /**
+   * Das Vor-Schaden-Fenster der Surprises für ein Helden-Ziel (Banner Bearer, Aquatic Shield) — gemeinsam für den Normalweg und True Damage. Status-Schaden (`status`/`burn`/`poison`)
+   * ist kein frischer Karteneffekt. Status-Ticks (Quelle ohne Besitzer, Typen 'fire'/'poison') öffnen es nur für Skripte mit `firesOnStatusTickDamage: true` (Als Ruling zu Aquatic
+   * Shield, v697), eigenquelliger Schaden nur für `firesOnSelfSourcedDamage: true` (The Yeeting auf den eigenen Helden) — Filter in der Fenster-Schleife.
+   * `flags`: unverringerbarer/unnegierbarer Schaden — angeboten wird trotzdem („nutzlose" Aktivierungen sind erlaubt), mit Hinweis in der Frage.
+   */
+  async _schadensSurpriseAmHelden(target, source, amount, type, flags = null) {
+    const _isStatusTick = (source?.owner == null || source.owner < 0)
+      && (source?.name === 'Burn' || source?.name === 'Poison');
+    if (!target || target.hp === undefined || !(amount > 0)) return null;
+    if (!(source?.owner >= 0 || _isStatusTick) || ['status', 'burn', 'poison'].includes(type)) return null;
+    const tgtOwner = this._findHeroOwner(target);
+    const tgtHeroIdx = tgtOwner >= 0 ? (this.gs.players[tgtOwner]?.heroes || []).indexOf(target) : -1;
+    if (tgtHeroIdx < 0) return null;
+    // Die wirkende Creature („casts a Spell") setzt `_checkDamageSurpriseWindow` selbst als Quelle ein.
+    const syntheticSource = source.cardInstance
+      || (source.id && source.zone ? source : null)
+      || { name: source.name, controller: source.owner, owner: source.owner,
+           heroIdx: source.heroIdx ?? -1, zone: source.zone || 'hand',
+           ...(source._quellInst ? { _quellInst: source._quellInst } : {}) };
+    return this._checkDamageSurpriseWindow(
+      { kind: 'hero', owner: tgtOwner, heroIdx: tgtHeroIdx, hero: target, cardName: target.name },
+      { amount, source: syntheticSource, damageType: type, flags,
+        selfSourced: !_isStatusTick && source.owner === tgtOwner,
+        statusTick: _isStatusTick },
+    );
+  }
+
   /**
    * Phalanx Pike / Heart-Shaped Bow: Angriffe DIESES Helden (Brettseite des Handelnden zuerst: `heroOwner`) öffnen kein Surprise-Fenster — weder bei der Zielwahl
    * noch bei Schaden („would be dealt damage": Banner Bearer, Aquatic Shield …) noch danach (Cybug ANTS).
@@ -51504,10 +51529,12 @@ this._deathWatch = (this._deathWatchStack || []).length
         ? (this.gs.players[targetInfo.owner]?.heroes?.[targetInfo.heroIdx]?.name || 'Hero')
         : (targetInfo.cardName || targetInfo.inst?.name || 'Creature');
       const srcLabel = sourceInfo.cardName || 'An effect';
+      const _hinweis = this._nutzlosHinweis(dmgInfo.flags, 'damage');
       const confirmed = await this.promptGeneric(reaktor, {
         type: 'confirm',
         title: surpriseCardName,
-        message: `${srcLabel} would damage ${tgtLabel}! Activate ${surpriseCardName}?`,
+        ...(_hinweis ? { _nutzlos: true } : {}),
+        message: this._nutzlosFrage(`${srcLabel} would damage ${tgtLabel}!`, _hinweis, `Activate ${surpriseCardName}`),
         showCard: srcLabel,
         // v700: links die Surprise selbst (siehe Scanner-Fenster).
         showCardLeft: surpriseCardName,
@@ -64202,11 +64229,36 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _wirktKreaturDieseQuelle(source, cc) {
     const name = source.name ?? source.cardName ?? source.cardInstance?.name;
-    if (!name || name === cc.name) return true;
+    if (!name || name === cc.name || name === cc.counters?._effectOverride) return true;   // `_effectOverride`: Biomancy Token (die Instanz trägt den Namen der Potion)
     const cd = this._getCardDB()[name];
     if (cd && !hasCardType(cd, 'Spell') && !hasCardType(cd, 'Attack')) return false;
     const seite = source.controller ?? source.owner;
     return !isSeat(this, seite) || [cc.controller, cc.owner, cc.originalOwner].includes(seite);
+  }
+
+  /**
+   * „hits exactly 1 target" / „to a single target": gilt der laufende Treffer als Einzelziel? Ricochet beginnt mit genau einem Ziel (`ersterTrefferEinzel`, Als Ruling Q138) — ihr erster
+   * Treffer zählt, die Folgetreffer (`folge`: `ctx._kettenFolge` bzw. `entry.kettenFolge`) nicht. `nachWahl`: es zählen die beim Ausspielen gewählten Ziele (Warhorse & Co.) statt der
+   * Mehrziel-Klammer.
+   */
+  istEinzeltreffer({ folge = false, nachWahl = false } = {}) {
+    const mh = this._multiHitScope;
+    if (mh?.ersterTrefferEinzel) return !folge;
+    return nachWahl ? (this.gs._spellDamageLog?.length ?? 0) === 1 : (mh?.total || 0) < 2;
+  }
+
+  /**
+   * Ein Quell-Literal `{ name, owner, heroIdx }` sagt nicht, WELCHE von zwei gleichnamigen Creatures desselben Heroes trifft (Angler Angels Budget je Creature, Rückstoß auf den
+   * Schützen). Jeder Schadensweg stempelt es darum mit der Creature, deren Hook bzw. aktiver Effekt gerade läuft; gelesen wird es über `quellStempel` (`_hooks.js`).
+   */
+  _quelleStempeln(source) {
+    if (!source || typeof source !== 'object' || !source.name || source.cardInstance || (source.id != null && source.zone) || !Object.isExtensible(source)) return;
+    for (const id of [this._currentEffectSource?.instId, this._activeCreatureEffect?.instId, this.gs._spellCasterCreature?.id]) {
+      const inst = id != null ? this.cardInstances.find(c => c.id === id) : null;
+      if (!inst || (inst.name !== source.name && inst.counters?._effectOverride !== source.name)) continue;
+      source._quellInst = { id: inst.id, name: source.name };
+      return;
+    }
   }
 
   _rewriteSourceForCreatureCaster(source) {
@@ -66801,7 +66853,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return;
     }
 
-    const statusOpts = { appliedTurn: this.gs.turn, ...opts };
+    let statusOpts = { appliedTurn: this.gs.turn, ...opts };
     this._heldenStatusVerursacher(statusOpts, opts);   // v1399
     delete statusOpts._skipReactionCheck; // Internal flag, not stored on hero
     delete statusOpts.festesZiel;         // Aufrufer-Hinweis, kein Statusfeld
@@ -66831,7 +66883,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Einmal unheilbar bzw. „for the rest of the game", immer unheilbar: eine neue Anwendung hebt das nicht auf (Poison-Stapel: oben).
     if (statusName === 'burned') this._burnIstDauerhaft(statusOpts);
     if (hero.statuses[statusName]?.unhealable) statusOpts.unhealable = true;
-    if (hero.statuses[statusName]?.permanent) { statusOpts.permanent = true; delete statusOpts.duration; }
+    if (hero.statuses[statusName]?.permanent && hero.statuses[statusName].expiresAtTurn == null) { statusOpts.permanent = true; delete statusOpts.duration; }   // `permanent` MIT Frist (Sparky Slime auf eigener Seite) endet trotzdem
+    statusOpts = this._statusVereinen(hero, playerIdx, statusName, statusOpts);
     const _warAktiv = !!hero.statuses[statusName];   // Welle 10 (Q55): Erneuerung, kein initiales Hinzufuegen
     const _warStumm = this._isHeroEffectSilenced(playerIdx, heroIdx);   // Stellan: „im Vorfeld eingefroren/negiert" zählt, dieser Status selbst nicht
     hero.statuses[statusName] = statusOpts;
@@ -66854,6 +66907,36 @@ this._deathWatch = (this._deathWatchStack || []).length
       _skipReactionCheck: opts._skipReactionCheck || !!stapel,
     });
     this.sync();
+  }
+
+  /** Wann endet dieser befristete Heldenstatus? Vergleichszahl (Zug × 2, +1 = am ENDE dieses Zuges); `Infinity` ohne eigene Frist. Ohne Angaben endet er mit dem nächsten Zug der Brettseite. */
+  _statusEnde(st, seite) {
+    if (st.expiresAtTurn != null) return st.expiresAtTurn * 2;
+    if (st.permanent || st.sourceBound) return Infinity;
+    const n = this.playerCount();
+    return (this.gs.turn + ((seite - this.gs.activePlayer + n) % n) + n * ((st.duration || 1) - 1)) * 2 + 1;
+  }
+
+  /**
+   * Ein Held trägt je Status nur EINEN Eintrag. Kommt eine zweite befristete Anwendung dazu, ersetzt sie die laufende nicht einfach: es gilt die STÄRKERE Form (eine Negierung samt
+   * Abilities vor `effectOnly`) und die LÄNGERE Frist. Endet die stärkere zuerst, liegt die andere als `_danach` darunter und übernimmt mit ihrem Ablauf (`removeHeroStatus`).
+   * Anhängsel, Weakening Crystal und quellgebundene Negierungen (Water Golem) legen sich selbst wieder auf; sie bleiben außen vor.
+   */
+  _statusVereinen(hero, seite, statusName, neu) {
+    const alt = hero.statuses[statusName];
+    if (!alt || typeof alt !== 'object' || !['negated', 'bound', 'blinded'].includes(statusName)) return neu;
+    const eigen = s => !(s._fromAttachment || s.sourceBound || s._byWeakeningCrystal);
+    if (!eigen(alt) || !eigen(neu)) return neu;
+    const ende = s => this._statusEnde(s, seite);
+    const spaeter = (a, b) => (!a || ende(b) >= ende(a) ? b : a);   // gleich lang: die neue Anwendung
+    const schichten = [alt._danach, alt, neu].filter(Boolean);
+    const haupt = schichten.filter(s => !s.effectOnly).reduce(spaeter, null) || schichten.reduce(spaeter, null);
+    const danach = schichten.filter(s => ende(s) > ende(haupt)).reduce(spaeter, null);
+    const { _danach, ...rest } = haupt;
+    if (schichten.some(s => s.unhealable)) rest.unhealable = true;
+    rest.seitZug = neu.seitZug;
+    if (danach) { const { _danach: _x, ...d } = danach; rest._danach = { ...d, seitZug: neu.seitZug, ...(rest.unhealable ? { unhealable: true } : {}) }; }
+    return rest;
   }
 
   async removeHeroStatus(playerIdx, heroIdx, statusName, opts = {}) {
@@ -66920,6 +67003,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     if (!hero.statuses?.[statusName]) return;   // während der Frage anderweitig gegangen
     if (this._statusBleibtDurchKreatur(playerIdx, heroIdx, statusName)) return;
+    const _danach = opts.natuerlichesEnde ? hero.statuses[statusName]._danach : null;
+    if (_danach) {   // `_statusVereinen`: die volle Negierung ist abgelaufen, die leichtere länger laufende gilt weiter
+      hero.statuses[statusName] = _danach;
+      this.log('status_tick', { target: hero.name, status: statusName, remaining: _danach.duration });
+      return;
+    }
     delete hero.statuses[statusName];
     this.log('status_remove', { target: hero.name, status: statusName, owner: playerIdx });
     // Canonical field name is `status`. The two other callers
@@ -67054,12 +67143,16 @@ this._deathWatch = (this._deathWatchStack || []).length
           this.log('status_remove', { target: hero.name, status: 'negated', owner: ap, overlay: true });
         }
         const neg = hero.statuses.negated;
+        if (neg?._danach && neg._danach.expiresAtTurn == null && !neg._danach.permanent) {   // `_statusVereinen`: die überdeckte Negierung läuft mit
+          neg._danach.duration = (neg._danach.duration || 1) - 1;
+          if (neg._danach.duration <= 0) delete neg._danach;
+        }
         if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent && neg.duration > 1) {
           // Mehrrundige Negierung (Null: „for 2 turns", Spielgestalter 23.12.2026) zaehlt wie Frost/Betaeubung je Zugende des Betroffenen herunter.
           neg.duration--;
           this.log('status_tick', { target: hero.name, status: 'negated', remaining: neg.duration });
         } else if (neg && !neg.sourceBound && !neg._fromAttachment && !neg.permanent) {
-          await this.removeHeroStatus(ap, hi, 'negated', { natuerlichesEnde: true }); clearedCC = true;
+          await this.removeHeroStatus(ap, hi, 'negated', { natuerlichesEnde: true }); if (!hero.statuses.negated) clearedCC = true;
           // ★ Z2 (A08-20): lag eine FREMDE Negation auf dem Helden, hielt die Kristall-Anlage still (sie
           // ueberschreibt Fremdes nicht); laeuft die Fremde ab, gilt der Kristall in der Hand wieder SOFORT
           // (nur dieser Held — eine Heilung bleibt bis zum naechsten Rundenbeginn, Ruling v1103).
@@ -68413,6 +68506,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Creatures are defeated" (siehe `_mitNiederlagenSammler`).
    */
   async processCreatureDamageBatch(entries) {
+    for (const e of (entries || [])) this._quelleStempeln(e?.source);
     try {
       if (this._heinzLaser) for (const e of (entries || [])) if (e?.inst) await heinzLaser.treffer(this, e.source, { owner: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });
       return await this._mitNiederlagenSammler(() => this._processCreatureDamageBatchKern(entries));
@@ -68736,6 +68830,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Demon's Gate-style "Creature casts a Spell": present the
       // Creature as the source for surprise routing (no-op otherwise).
       const _csource = this._rewriteSourceForCreatureCaster(e.source);
+      // Unverringerbar nach dem Stand VOR der Surprise (sie friert das Ziel ein): der Treffer selbst oder die Creature (`schadenUnverringerbar`: Test Dummy, Gigantisaur Brachion).
+      const _fest = !!e.cannotBeReduced || e.trueDamage === true
+        || (loadCardEffect(inst.counters?._effectOverride || inst.name)?.schadenUnverringerbar === true && !this.isCardPassiveDormant(inst));
       const dmgSurprise = await this._checkDamageSurpriseWindow(
         {
           kind: 'creature',
@@ -68745,16 +68842,19 @@ this._deathWatch = (this._deathWatchStack || []).length
           inst,
           cardName: inst.name,
         },
-        { amount: e.amount, source: _csource, damageType: e.type },
+        { amount: e.amount, source: _csource, damageType: e.type,
+          flags: _fest ? { cannotBeReduced: true, cannotBeNegated: true } : null },
       );
       if (!dmgSurprise) continue;
       if (dmgSurprise.effectNegated) {
         e.cancelled = true;
         continue;
       }
-      if (dmgSurprise.damageReduced) {
+      // Wie im Heldenpfad: der Abzug wirkt mit der Hook-Runde. Bis dahin sehen die Handfenster den gesenkten Betrag.
+      if (dmgSurprise.damageReduced && !_fest) {
+        e._surpriseAbzug = { um: dmgSurprise.damageReduced, vorher: e.amount };
         e.amount = Math.max(0, e.amount - dmgSurprise.damageReduced);
-        if (e.amount === 0) { e.cancelled = true; if (e.vollOut) e.vollOut.wert = 0; }   // W50a: Senkung auf 0 -> Kettenbetrag 0
+        if (e.amount === 0) e.cancelled = true;
       }
     }
 
@@ -68766,6 +68866,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     // schon geoeffnet, wird hier nicht ein zweites Mal gefragt.
     if (!this._multiHitScope?._aoeFensterGelaufen) {
       await this._checkCreatureDamageBatchReactions(entries);
+    }
+    for (const e of entries) {
+      const ab = e?._surpriseAbzug;
+      if (!ab) continue;
+      if (e.cancelled && e.amount > 0) { delete e._surpriseAbzug; continue; }   // das Handfenster hat den Treffer inzwischen negiert
+      e.cancelled = false;
+      e.amount = ab.vorher;
     }
 
     // Auto-fire fallback for `onAttackDeclare` on the creature damage
@@ -68819,6 +68926,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `modifyAmount`. Nach dem Verrechnen (unten) ist `amount` wieder
     // eine plain Zahl.
     for (const e of entries) this._armCreatureEntry(e);
+    for (const e of entries) if (e?._surpriseAbzug && !e.cancelled) e.modifyAmount(-e._surpriseAbzug.um);   // `lockReduction` (Ida, Club of Gobbo, Test Dummy) nimmt ihn zurück
 
     // ★ The Fifth Circle of Hell (Kreaturenseite): ein Durchgang mit genau EINEM Eintrag = genau
     // ein Ziel; der Stempel wird dann auf diesen Eintrag angewandt und verbraucht.
@@ -68866,7 +68974,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         e.amount = grenze;
       }
       // W50a: dieselbe einseitige Klammer fuer den Kettenbetrag.
-      if (e._kBase !== undefined && Math.max(0, Math.ceil(e._kBase * (e._kMul ?? 1)) + (e._kFlat || 0)) > grenze) { e._kBase = grenze; e._kMul = 1; e._kFlat = 0; }
+      if (e._kBase !== undefined && this._kettenProjektion(e) > grenze) { e._kBase = grenze; e._kMul = 1; e._kFlat = 0; }
     }
 
     // Armed-arrow attack modifiers, STUFE 1 (flat damage). Die Null von Hydra Blood Arrow (Stufe 2, `applyArrowsZero`) kommt erst am Ende der
@@ -68981,12 +69089,16 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
       // W50a (Ricochet): Kettenbetrag = Schaden nach allen SENKUNGEN, vor Schilden/Negation (Haltepunkt, s. Heldenpfad).
-      const _eRef = (e._kBase !== undefined) ? Math.max(0, Math.ceil(e._kBase * (e._kMul ?? 1)) + (e._kFlat || 0)) : e.amount;
+      const _eRef = this._kettenProjektion(e) ?? e.amount;
       // PUNKT VOR STRICH: jetzt einmal verrechnen, Eintrag wieder flach.
       this._settleCreatureEntry(e);
       const _eVerhindert = !!e._verhindert && e.amount <= 0;   // „no damage"/negiert (Gou, Molinda …): kein `_flatBonus` (Niu, Darge), wie im Heldenpfad
       delete e._verhindert;
       if (_eVerhindert) e._flatBonus = 0;
+      if (e._surpriseAbzug) {
+        delete e._surpriseAbzug;
+        if (e.amount + (e.kettenFolge ? 0 : e._flatBonus || 0) <= 0) { e.cancelled = true; if (e.vollOut) e.vollOut.wert = 0; continue; }   // ganz weggenommen (W50a: Senkung auf 0 -> Kettenbetrag 0)
+      }
       // ★ R5 (Als Ruling Al 26.10.: „Immer Hydra Blood Arrow nach ALLEN anderen Schadens-Modifikatoren!"), Zwilling des Heldenpfads: erst jetzt steht der Endbetrag fest (Hook-Boni, Elixir,
       // Anger, andere Pfeile, Buff-Multiplikatoren am Angreifer und am Ziel) — dazu zählen Niu und Darge (`_flatBonus`), die unten erst NACH den Einmal-Schilden dazukämen: hier vorab
       // eingelöst (der Buff ist danach weg, der spätere Aufruf liefert 0). Hydra setzt den Betrag auf 0 und rechnet das Gift aus dem Endbetrag; die Einmal-Schilde darunter sehen die 0.

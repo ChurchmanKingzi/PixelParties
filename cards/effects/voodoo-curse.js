@@ -95,8 +95,9 @@ function lies(engine, t) {
 
 /** Grundwert des Attack stat eines Helden (ohne Aura-Verdopplung; bei einem Fluch der versteckte Wert). */
 function atkBasis(engine, hero) {
-  if (engine._isHeroAtkSuppressed(hero)) return hero._cursedAtkSuppressed || 0;
-  return Math.max(0, (hero.atk || 0) - (hero._atkAuraGrant || 0));
+  // Der versteckte Wert enthält den Aura-Anteil (Rioting Village) genauso wie der sichtbare — sonst verdoppelt ihn das Dorf beim anderen Ziel noch einmal.
+  const wert = engine._isHeroAtkSuppressed(hero) ? hero._cursedAtkSuppressed : hero.atk;
+  return Math.max(0, (wert || 0) - (hero._atkAuraGrant || 0));
 }
 
 /** Schreibt HP-Paar `(hp, maxHp)` in das Ziel (Heldendeckel `maxHpCapped`, Held bleibt lebend). Über die Engine; das Tor hat `onPlay` für BEIDE Ziele vorher gefragt. */

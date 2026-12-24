@@ -260,21 +260,14 @@ module.exports = {
       if (tgtHi < 0) return;
       const marken = _consumeMark(engine.gs, _keyForHero(tgtOwner, tgtHi));   // je gespielter Kopie einmal halbieren (300 → 150 → 75)
       if (!marken) return;
-      let halved = ctx.amount;
-      for (let i = 0; i < marken; i++) halved = Math.ceil(halved / 2);
+      const vorher = ctx.amount;
+      ctx.multiplyAmount(0.5 ** marken);   // Punkt vor Strich: feste Boni und Abzüge anderer Karten kommen nach der Halbierung; `cannotBeReduced` hält sie auf
       engine._broadcastEvent('play_zone_animation', {
         type: 'spectral_armor', owner: tgtOwner, heroIdx: tgtHi, zoneSlot: -1,
       });
       engine.log('spectral_armor_apply', {
-        target: engine._heroLabel(target), original: ctx.amount, halved,
+        target: engine._heroLabel(target), original: vorher, halved: ctx.amount,
       });
-      // Route through `setAmount` — direct `ctx.amount = halved`
-      // only mutates the local hook-ctx wrapper, NOT the underlying
-      // hookCtx the engine reads after the listener loop (the ctx is
-      // built via `{ ...hookCtx }`, a shallow copy, in
-      // `_engine.js#_createContext`). `setAmount` writes to hookCtx
-      // through its closure and also honours `cannotBeReduced`.
-      ctx.setAmount(halved, { kette: { mul: 0.5 ** marken } });   // W50a: Halbieren ist eine Senkung (Ricochet-Kettenbetrag)
     },
 
     /**

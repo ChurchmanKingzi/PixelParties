@@ -100,7 +100,7 @@ module.exports = {
       // eigener Rueckstoss bleibt minderbar — „eigen" nach Kontrolle (Styx 28.9.)
       if (ctx._engine.heroSideOf(zielSeite, ctx.target) === ctx.cardOwner) return;
 
-      ctx.lockReduction();
+      ctx.lockReduction({ ganz: true });
       ctx.setFlag('cannotBeNegated', true);
       ctx.setFlag('_unreduzierbar', true);   // QUELLEN-seitig unreduzierbar (Hydra Blood Arrow nullt diesen Treffer nicht)
     },
@@ -114,7 +114,7 @@ module.exports = {
         if (!e.inst) continue;
         if ((e.inst.controller ?? e.inst.owner) === ctx.cardOwner) continue;
 
-        e.cannotBeReduced = true;
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });
         e.canBeNegated = false;
         e._unreduzierbar = true;   // QUELLEN-seitig unreduzierbar (Hydra Blood Arrow nullt diesen Treffer nicht)
       }

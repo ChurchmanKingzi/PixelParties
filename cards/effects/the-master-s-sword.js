@@ -64,8 +64,7 @@ module.exports = {
 
       // Bonus requires exactly 1 selected target
       // _spellDamageLog is populated when targets are selected, before damage fires
-      const gs = ctx._engine.gs;
-      if ((gs._spellDamageLog?.length ?? 0) !== 1) return;
+      if (!ctx._engine.istEinzeltreffer({ folge: ctx._kettenFolge, nachWahl: true })) return;
 
       ctx.modifyAmount(hero.atk || 0);
     },
@@ -80,8 +79,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
       if (hero.hp < (hero.maxHp || hero.hp)) return;
-      const gs = ctx._engine.gs;
-      if ((gs._spellDamageLog?.length ?? 0) !== 1) return;
+      if (!ctx._engine.istEinzeltreffer({ folge: ctx.entries?.[0]?.kettenFolge, nachWahl: true })) return;
       for (const e of (ctx.entries || [])) {
         if (e.cancelled || e.isStatusDamage || e.type !== 'attack') continue;
         if (e.source?.heroIdx !== ctx.cardHeroIdx) continue;

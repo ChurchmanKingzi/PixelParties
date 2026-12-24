@@ -95,12 +95,9 @@ module.exports = {
         const entryOwner = e.inst?.controller ?? e.inst?.owner;
         if (entryOwner !== pi) continue;
         if (ctx._engine.kreaturGegnerEffektImmun(e.inst, ctx.card, { sourceOwner: pi })) continue;   // „unaffected by your other cards and effects" (Blackport Soldier #55)
-        // Reduce by 10, floored at 10. The `> 10` guard is what makes
-        // the floor a CEILING on the reduction rather than a floor on
-        // the final damage — see the header comment.
-        if (e.amount > 10) {
-          if (e.amount > 10) e.modifyAmount(-Math.min(10, e.amount - 10));   // flat, Boden 10 (Punkt vor Strich)
-        }
+        // Reduce by 10, floored at 10 (hits of 10 or less stay as they are — see the header comment). `boden`: die
+        // Engine rechnet das Minimum am ENDbetrag, nach Halbierungen (Cloud Pillow: 30 → 15 → 10, nicht 5).
+        e.modifyAmount(-10, { boden: 10 });
       }
     },
   },
