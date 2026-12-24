@@ -65,11 +65,11 @@
   root.ppFx146Bandagen = sicher((o) => {
     if (!o.quelleEl || !o.zielEl) return false;
     const FLUG = 330, TAKT = 58, N = 6, HALT = 620, s = root.ppFilmBuehne(o.zielEl, N * TAKT + HALT + 700); if (!s) return false;
-    const a = ort(s, o.quelleEl), b = ort(s, o.zielEl), k = s.k, x0 = a.x, y0 = a.mitte - 3 * k, weit = Math.min(1, Math.hypot(b.x - a.x, b.mitte - a.mitte) / 110);
+    const a = ort(s, o.quelleEl), b = ort(s, o.zielEl), k = s.k, x0 = a.x, y0 = a.mitte - 3 * k, lang = Math.hypot(b.x - a.x, b.mitte - a.mitte), weit = Math.min(1, lang / 110);
     const S = Array.from({ length: N }, (_, i) => ({ ab: i * TAKT, kx: rr(-46, 46) * k * weit, ky: -rr(20, 64) * k * weit, tx: rr(-6, 6) * k, ty: lerp(11, -10, i / (N - 1)) * k, ph: rr(0, 6) }));
     const punkt = (q, u, t) => { const mx = (x0 + b.x) / 2 + q.kx, my = Math.min(y0, b.mitte) + q.ky * 0.5, w = Math.sin(u * 15 - t / 55 + q.ph) * 4 * k * Math.sin(u * Math.PI), v = 1 - u; return [v * v * x0 + 2 * v * u * mx + u * u * (b.x + q.tx) + w, v * v * y0 + 2 * v * u * my + u * u * (b.mitte + q.ty) + w * 0.5]; };
     s.fx(N * TAKT + HALT + 320, (c, p, t) => {
-      for (const q of S) { const u1 = aus(k01((t - q.ab) / FLUG)), u0 = k01((t - q.ab - HALT) / 300) ** 3; if (u1 <= 0 || u0 >= 1) continue; const n = Math.max(24, Math.round(90 * weit));
+      for (const q of S) { const u1 = aus(k01((t - q.ab) / FLUG)), u0 = k01((t - q.ab - HALT) / 300) ** 3; if (u1 <= 0 || u0 >= 1) continue; const n = Math.max(24, Math.ceil(lang * 1.3));   // lückenlos auch quer übers Brett
         for (const lage of [0, 1]) for (let i = 0; i <= n; i++) { const u = lerp(u0, u1, i / n), [x, y] = punkt(q, u, t), dreh = Math.sin(u * 11 - t / 130 + q.ph), br = (2 + Math.round(Math.abs(dreh) * 2)) * Math.max(0.8, k); if (!lage) kasten(c, x - 2, y - br / 2 - 1, 4, br + 2, BAND[4]); else { kasten(c, x - 1, y - br / 2, 2, br, dreh > 0 ? BAND[1] : BAND[2]); if (dreh > 0.3 && i % 7 === 0) kasten(c, x - 1, y - br / 2, 2, 1, BAND[0]); if (dreh < -0.3 && i % 5 === 0) kasten(c, x - 1, y - br / 2, 1, br, BAND[3]); } } }
     }, { z: 13 });
     s.kreis(a.x, a.foot, { r: 34, d: 900, ramp: WASSER, n: 6, sp: 3 });
