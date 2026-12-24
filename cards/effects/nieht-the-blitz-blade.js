@@ -55,7 +55,7 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false } = 
   const cardDB = engine._getCardDB();
   const out = [];
   const seen = new Set();
-  for (let i = 0; i < (ps.hand || []).length; i++) {
+  for (const i of engine._handIndizesOhneAufloesende(ps)) {   // die erste Attack löst noch auf und liegt bis dahin in der Hand: nur eine ZWEITE Kopie zählt
     const cardName = ps.hand[i];
     if (seen.has(cardName)) continue;
     const cd = cardDB[cardName];
@@ -192,7 +192,7 @@ module.exports = {
       // Re-resolve the hand index right before the splice — the
       // confirm + gallery prompts above are async and the hand may
       // have shifted (drawn cards, opp interactions during a chain).
-      const handIdx = ps.hand.indexOf(bonusName);
+      const handIdx = engine._handIndizesOhneAufloesende(ps).find(i => ps.hand[i] === bonusName) ?? -1;
       if (handIdx < 0) return;
 
       // Claim HOPT now — committing to the play, even if the bonus
@@ -230,6 +230,11 @@ module.exports = {
       // (die Clone nach diesem Hook noch lesen kann) wird gesichert und danach wiederhergestellt.
       const klonAufnahmeAlt = gs._klonAufnahme;
       let kettenNegiert = false, kettenGeloescht = false;
+      // Die Marken „hat sich selbst aufs Brett gelegt" (Alliance), „zurück auf die Hand" (Rocket Fist) und „abgebrochen" gehören je EINER Karte: hier der Bonus-Attack, danach wieder der ersten.
+      const MARKEN = ['_spellPlacedOnBoard', '_spellReturnToHand', '_spellCancelled'];
+      const aussen = MARKEN.map(m => gs[m]);
+      for (const m of MARKEN) delete gs[m];
+      const negStand = engine._negZaehler || 0;
       gs._klonAufnahme = { pi, heroIdx, heroOwner: feld, name: bonusName, eintraege: [] };
       try {
         // ★ Spielgestalter-Entscheidung 17.11.2026 („uses/performs" = „plays", `engine.performKettenfenster`): die Bonus-Attack öffnet dasselbe Kettenfenster wie eine normal gespielte Attack (aus der
@@ -279,10 +284,22 @@ module.exports = {
       // off-path Attack that builds its own picker shouldn't leak
       // the flag into the next unrelated play).
       delete gs._forcedDamageTarget;
+      const aufsBrett = !!gs._spellPlacedOnBoard, zurueck = !!gs._spellReturnToHand;
+      const abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect && !kettenNegiert && !engine.abbruchWarNegation(negStand);
+      MARKEN.forEach((m, i) => { if (aussen[i] === undefined) delete gs[m]; else gs[m] = aussen[i]; });
 
-      engine._untrackCard(bonusInst.id);
+      if (!(aufsBrett && bonusInst.zone !== 'hand')) engine._untrackCard(bonusInst.id);
+      if (abgebrochen && !aufsBrett) {   // Zielwahl abgebrochen: die Karte war nie gespielt (Q129) — zurück an ihren Platz, das Einmal-Limit bleibt frei
+        ps.hand.splice(Math.min(handIdx, ps.hand.length), 0, bonusName);   // engine-direkt-ok: Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
+        delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
+        engine.sync();
+        return;
+      }
       const _bonusPs = engine.handKartenBesitzerPs(ps, bonusName);   // W63c: Ablage des permanenten Besitzers
-      if (kettenGeloescht) engine.legeInStapel(_bonusPs, 'deleted', bonusName);   // in der Kette negiert + „delete it" (Lunar Eclipse)
+      const _rueck = zurueck && !kettenNegiert && !aufsBrett ? await engine.spielkarteKehrtZurueck(pi, bonusName) : null;
+      if (aufsBrett) { /* liegt schon auf dem Brett */ }
+      else if (_rueck === 'hand') await engine.handZugang(pi, bonusName, { source: bonusName, ohneZugangsFenster: true });
+      else if (kettenGeloescht || _rueck === 'geloescht') engine.legeInStapel(_bonusPs, 'deleted', bonusName);   // in der Kette negiert + „delete it" (Lunar Eclipse)
       else engine.legeInStapel(_bonusPs, 'discard', bonusName);
 
       engine.log('nieht_blitz_extra_attack', {

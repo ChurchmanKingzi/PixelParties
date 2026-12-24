@@ -15829,20 +15829,22 @@ class GameEngine {
       this.log('discard_blocked', { player: ps.username, reason: 'shielded' });
       return;
     }
-    const toDiscard = Math.min(count, ps.hand.length);
+    const abwerfbar = () => this._handIndizesOhneAufloesende(ps);   // die gerade auflösende Karte (Chaos Magic) wird nicht mit abgeworfen
+    const toDiscard = Math.min(count, abwerfbar().length);
     if (toDiscard <= 0) return;
     // ★ W74c: Boris auch beim blinden Mehrfach-Abwurf (Chaos Magic, künftig `ctx.discardCards`) — einmal für den ganzen Stapel.
     if (!opts._borisGefragt && await this.borisVerzicht(playerIdx, toDiscard, { source: opts.source, sourceOwner: opts.sourceOwner })) return;
     if (opts.source) await this.effectSourceGlow(opts.sourceOwner ?? playerIdx, opts.source);
     await this._paceHandDiscard();   // v696: Abstand zum vorigen Hand-Abwurf
     // ★ Hammer Horse: genau 1 Karte (blind, die letzte Handkarte) → zurück ins Deck mischen + 1 ziehen.
-    if (toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 0 && await this._hammerHorseErsatz(playerIdx, ps.hand[ps.hand.length - 1], { source: opts.source, handIdx: ps.hand.length - 1 })) return;
+    if (toDiscard === 1 && (this.gs._batchDiscardDepth || 0) === 0 && await this._hammerHorseErsatz(playerIdx, ps.hand[abwerfbar().at(-1)], { source: opts.source, handIdx: abwerfbar().at(-1) })) return;
     const _abwurfOp = toDiscard > 1 ? this._neueAbwurfVorgangsId() : undefined;   // W16b (A03-futuretech-07): ein Vorgang
     // Ab 2 Karten EIN Abwurf-Vorgang (`abwurfStapel`: `onDiscard` erst, wenn alle in der Ablage liegen; Cute Bunny).
     await this.abwurfStapel(playerIdx, toDiscard, { source: opts.source }, async () => {
     for (let i = 0; i < toDiscard; i++) {
-      const cardName = ps.hand.splice(ps.hand.length - 1, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
-      const fromHandIdx = ps.hand.length; // Pre-Splice-Index des gepoppten Slots
+      const fromHandIdx = abwerfbar().at(-1);
+      if (fromHandIdx === undefined) break;
+      const cardName = ps.hand.splice(fromHandIdx, 1)[0];   // per splice (nicht pop): Herkunft des Platzes wird so mitgefuehrt
       // Gestohlene Karten gehen zurück ins Ursprungs-Deck — siehe
       // `_handCardPileOwner` und actionDiscardHandCard.
       const pileOwner = this._handCardPileOwner(playerIdx, cardName);

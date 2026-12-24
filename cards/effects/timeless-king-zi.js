@@ -201,6 +201,7 @@ module.exports = {
     const hero = ctx.attachedHero;
     const pi = ctx.cardOwner;
     if (!hero?.name || hero.hp <= 0) return false;
+    if (!ctx._engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return false;   // Knight of Kings [B]: nichts darf das Deck verlassen
     return hasLegalTrio(activatorEligibleSpells(ctx._engine, pi));
   },
 
@@ -223,7 +224,7 @@ module.exports = {
     ctx._skipHeroEffectHopt = true;   // keine Engine-Rundensperre (siehe `stempelNegierteAktivierung`); Abbruch (`false`) erstattet die Aktion weiterhin
 
     const spells = activatorEligibleSpells(engine, pi);
-    if (!hasLegalTrio(spells)) return false; // defensive (gated by canActivate)
+    if (!hasLegalTrio(spells) || !engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return false; // defensive (gated by canActivate)
 
     // ── Step 1: activator picks exactly 3 (Σlevel ≤ 6) ──
     const result = await engine.promptGeneric(pi, {
