@@ -21,7 +21,8 @@
 //    legale Ziel fahren (Heat Wave, Cataclysm), bleiben unberuehrt —
 //    dieselbe Auslegung, die Perfect Disguise seit jeher dokumentiert.
 //  • Bewegen/Umsetzen ohne „choose\" (Slippery Ice/Skates, Deepsea Castle, Deepsea-
-//    Tausche) bleibt erlaubt (Spielgestalter 24.12.2026).
+//    Tausche) und OPFERN bleiben erlaubt (Spielgestalter 24.12.2026;
+//    Opferziele tragen `istOpfer: true`).
 //  • „until the beginning of your next turn\": die Marke faellt im
 //    START-Durchgang des WIRKERS (Engine, neben der Perfect-Disguise-
 //    Aufraeumung). Der ganze Gegnerzug liegt dazwischen.

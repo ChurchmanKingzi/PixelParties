@@ -132,6 +132,19 @@ const SZENEN = {
     g = await mitStapel([WE], {}, P(), { phase: 3 }); await g.run(g.e.actionPopCoolnessStackTo(0, 'discard', { source: 'x' })); await g.settle(); r.push(['Stack', ...stand(g)]);
     return r;
   },
+  // Thicket: OPFERN ist kein „choose" — Brackle, Garius, Occultism, Sacrifice to Divinity und Infected Greatmaw dürfen die Creature im Dickicht opfern, Shapeshift („choose") bekommt sie nicht
+  opferImDickicht: async () => {
+    const r = [], T = async (g) => { g.on(/Thicket/, ['equip-0-0-0'], { kind: 'target' }); return g.play(0, 'Thicket'); }, sup = (g) => g.sup(0)[0].join();
+    for (const [n, heroes, x, f] of [
+      ['Brackle', [{ sup: ['Cute Bird'] }, { name: 'Brackle, the Catapulting Turtle' }], {}, (g) => g.heroFx(0, 1)],
+      ['Garius', [{ sup: ['Cute Bird'] }, { name: 'Garius, the Great Reformer' }], { deck: ['Cute Dog'] }, (g) => g.heroFx(0, 1)],
+      ['Occultism', [{ sup: ['Cute Bird'], abil: [['Occultism']] }], {}, (g) => g.freeAbility(0, 0, 0)],
+      ['Greatmaw', [{ sup: ['Cute Bird', 'Infected Greatmaw'] }], {}, (g) => g.creature(0, 0, 1)],
+      ['Divinity', [{ sup: ['Cute Bird'], abil: [SM, DE, SU] }], { hand: ['Thicket', 'Sacrifice to Divinity'] }, async (g) => { await g.phase(3); return g.play(0, 'Sacrifice to Divinity', { hero: 0 }); }],
+      ['Shapeshift', [{ sup: ['Cute Bird'], abil: [SM] }], { hand: ['Thicket', 'Shapeshift', 'Cute Dog'] }, (g) => g.play(0, 'Shapeshift', { hero: 0 })],
+    ]) { const g = await game({ hand: ['Thicket'], ...x, heroes }, {}, { phase: 2 }); await T(g); r.push([n, !!(await f(g)), sup(g)]); }
+    return r;
+  },
 };
 
 (async () => {

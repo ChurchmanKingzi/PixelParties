@@ -40239,7 +40239,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         id: `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
         type: 'equip',
         owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
-        cardName: c.cardName, cardInstance: c.inst,
+        cardName: c.cardName, cardInstance: c.inst, istOpfer: true,
         _meta: { maxHp: c.maxHp, level: c.level },   // stufe-ok: Kreaturen-Wrapper aus Opferkandidaten (Opferpreis-Stufe), kein Spell
       };
     });
@@ -41865,7 +41865,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       // v1294: markieren statt entfernen (ausgegraut, s.o.).
       for (const t of validTargets) {
         const inst = t?.cardInstance || t?._cardInstance;
-        if (inst?.counters?.untargetable_all && !this.nieUnzielbar(inst)) t.ineligible = true;
+        // `t.istOpfer`: OPFERN ist kein „choose" (Spielgestalter 24.12.2026) — die Creature im Dickicht darf geopfert werden.
+        if (!t?.istOpfer && inst?.counters?.untargetable_all && !this.nieUnzielbar(inst)) t.ineligible = true;
       }
       // ★ Z3 (A06-05): die zwei uebrigen Kreatur-Schutzarten, die `promptDamageTarget`/`promptMultiTarget`
       // schon kennen, gelten auch fuer selbstgebaute Listen: „cannot be chosen by your opponent"
@@ -42644,7 +42645,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         continue;
       }
 
-      const _wahlKopien = stack.filter(i => !i.counters?.untargetable_all);
+      const _wahlKopien = stack.filter(i => t.istOpfer || !i.counters?.untargetable_all);
       const _platzK = Math.min(_kopienPlatz(t), _wahlKopien.length);
       if (_platzK > 1) {
         const gew = await require('./_equip-stack-shared').waehleMehrere(this, playerIdx, _wahlKopien, {

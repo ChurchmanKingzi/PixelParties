@@ -234,7 +234,7 @@ module.exports = {
         id: `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
         type: 'equip',
         owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
-        cardName: c.cardName, cardInstance: c.inst,
+        cardName: c.cardName, cardInstance: c.inst, istOpfer: true,
         _meta: { level: c.level, maxHp: c.maxHp },   // stufe-ok: Kreatur (Opfer), Anzeige
       }));
 
