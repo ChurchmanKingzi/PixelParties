@@ -111,7 +111,7 @@ function suchKandidaten(engine, pi, heroIdx, seite = pi, egg = null) {
     if (n === CARD_NAME) continue;
     const cd = db[n];
     if (!cd || !isSummonablePileCreature(cd)) continue;
-    if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
+    if (engine.kreaturStufeIn(pi, n, 'deck') > MAX_LEVEL) continue;
     // Bedingungen/Kosten der Creature gelten normal (Spielgestalter 22.12.2026); `egg` (liegt noch) opfert sich gleich selbst und bezahlt sie nicht mit.
     if (heroIdx != null && !ersatzErlaubt(engine, pi, n, egg, { seite, heroIdx, ausDeck: true })) continue;
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
@@ -312,7 +312,7 @@ module.exports = {
     for (const c of (p.cards || [])) {
       const cd = db[c.name];
       if (!cd) continue;
-      const wert = (engine.effectiveCardLevel(cd, pi) || 0) * 1000 + (cd.hp || 0);
+      const wert = (engine.kreaturStufeIn(pi, c.name, 'deck') || 0) * 1000 + (cd.hp || 0);
       if (wert > bestWert) { bestWert = wert; best = c; }
     }
     return best ? { cardName: best.name, source: best.source } : undefined;

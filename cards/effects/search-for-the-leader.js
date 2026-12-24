@@ -20,6 +20,7 @@
 
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { deckAusgangGesperrt } = require('./_pfad-shared');
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Search for the Leader';
 const ABILITY = 'Leadership';
@@ -49,7 +50,7 @@ function ziele(engine, pi, casterSeite, casterIdx) {
   engine.gs.players.forEach((ps, seite) => {
     (ps.heroes || []).forEach((hero, heroIdx) => {
       if (!hero?.name || !(hero.hp > 0)) return;
-      if (seite === casterSeite && heroIdx === casterIdx) return;   // „that is not the user"
+      if (seite === casterSeite && heroIdx === casterIdx && !kreaturAlsAnwender(engine)) return;   // „that is not the user" (Skeleton Wizard wirkt: er selbst, nicht sein Wirts-Hero)
       const platz = platzAm(engine, pi, seite, heroIdx);
       if (platz <= 0) return;
       const frozen = !!getrageneStatus(hero).frozen;

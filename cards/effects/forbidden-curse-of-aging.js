@@ -80,7 +80,7 @@ const statusHooks = anhaengselStatusHooks(CARD_NAME, STATUS_NAME, { heilenWirftA
 
 /** Wieviele Stufen `ability` liegen an diesem Helden? */
 function abilityStufe(gs, pi, heroIdx, ability) {
-  const zonen = gs.players[pi]?.abilityZones?.[heroIdx] || [];
+  const zonen = gs._engineRef?.abilityStapelNamen(pi, heroIdx) || gs.players[pi]?.abilityZones?.[heroIdx] || [];   // samt Support Zones (Xal)
   for (const slot of zonen) {
     if (Array.isArray(slot) && slot[0] === ability) return slot.length;
   }

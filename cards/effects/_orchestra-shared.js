@@ -104,7 +104,8 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   // Als Vorgabe 29.9.: an einen UEBERNOMMENEN Helden wie beim Handweg —
   // Instanz auf der Brettseite, Karte gehoert `pi` (dient dem Kontrolleur).
   // Sonst (Orchester an einen echten Gegnerhelden) das alte Modell.
-  const _kontrolliert = ownerOfHero !== pi && !!engine.darfFremdAusruesten?.(pi, ownerOfHero, heroIdx);
+  // Ebenso, wenn die Karte GESPIELT wird (`opts.alsSpiel`: Experimentation, Sky Archeologist …): dann liegt sie wie von der Hand beim Gastgeber.
+  const _kontrolliert = ownerOfHero !== pi && (!!opts.alsSpiel || !!engine.darfFremdAusruesten?.(pi, ownerOfHero, heroIdx));
   const inst = engine._trackCard(cardName, _kontrolliert ? ownerOfHero : pi, 'support', heroIdx, slotIdx);
   if (_kontrolliert) inst.originalOwner = pi;
   else if (ownerOfHero !== pi) inst.controller = ownerOfHero;

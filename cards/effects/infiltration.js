@@ -157,8 +157,8 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
   engine.legeInStapel(ops, 'deck', unten, { still: true });   // unten anlegen, in der gewählten Reihenfolge
 
   // Add the picked card to our hand.
-  await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
-  engine._tagHandCardOrigin(pi, pickedName, oi);   // v693: kehrt zum Besitzer zurueck
+  const genommen = await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
+  if (genommen) engine._tagHandCardOrigin(pi, pickedName, oi);   // v693: kehrt zum Besitzer zurueck
   engine.log('infiltration_take', { player: ps.username, card: pickedName, level });
 
   // Reveal to OUR side only — same rationale as Lv1.
@@ -166,7 +166,7 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
   if (mySid && engine.io) engine.io.to(mySid).emit('card_reveal', { cardName: pickedName });
 
   // Fire the steal hook so Lilly et al. can react.
-  await engine.runHooks('onCardTakenFromOpponent', {
+  if (genommen) await engine.runHooks('onCardTakenFromOpponent', {   // null: Vampire on Fire hat sie gelöscht
     takerPi: pi, fromZone: 'deck', cardName: pickedName,
   });
 

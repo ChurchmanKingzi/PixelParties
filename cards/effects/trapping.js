@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { heroScriptOf } = require('./_gained-effects-shared');
 
 /** Hat die Karte ein gedrucktes Level? (Trapping holt nur Surprises mit Level ≤ Stufe; Level null = nicht holbar.) */
 const hatLevel = (cd) => cd?.level != null;   // stufe-ok: nur Existenzprüfung (Level null = nicht holbar), keine Stufenlesung
@@ -211,7 +212,7 @@ function _getFreePlacementZones(ps, heroIdx, pi, engine) {
   const bakhmFreeSlots = [];
 
   if (hero?.name && hero.hp > 0 && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated) {
-    const heroScript = loadCardEffect(hero.name);
+    const heroScript = heroScriptOf(hero);
     if (heroScript?.isBakhmHero) {
       for (let si = 0; si < (ps.supportZones?.[heroIdx] || []).length; si++) {   // alle Support Zones, auch die Zusatzzonen von Flying Island in the Sky
         if (((ps.supportZones?.[heroIdx] || [])[si] || []).length === 0) {

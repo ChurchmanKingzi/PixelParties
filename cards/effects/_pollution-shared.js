@@ -82,7 +82,7 @@ function hasFreeZone(gs, playerIdx, opts = {}) {
 function getFreeZones(gs, playerIdx, opts = {}) {
   const zones = [];
   for (const { physOwner, heroIdx: hi, hero } of tokenHelden(gs, playerIdx, opts)) {
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').grundZonen(gs.players[physOwner], hi); si++) {
       const slot = (gs.players[physOwner].supportZones?.[hi] || [])[si] || [];
       if (slot.length === 0) {
         zones.push({ ...(physOwner !== playerIdx ? { owner: physOwner } : {}), heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
@@ -97,7 +97,7 @@ const gleicherPlatz = (a, b, pi) => a.heroIdx === b.heroIdx && a.slotIdx === b.s
 
 /** Räumt eine Karte auf diesem Platz eine Zone für einen Token des Spielers frei? (Sun Beam) */
 function istTokenPlatz(gs, playerIdx, seite, heroIdx, slotIdx) {
-  return slotIdx >= 0 && slotIdx < 3 && tokenHelden(gs, playerIdx).some(h => h.physOwner === seite && h.heroIdx === heroIdx);
+  return slotIdx >= 0 && slotIdx < require('./_hooks').grundZonen(gs.players[seite], heroIdx) && tokenHelden(gs, playerIdx).some(h => h.physOwner === seite && h.heroIdx === heroIdx);
 }
 
 /**

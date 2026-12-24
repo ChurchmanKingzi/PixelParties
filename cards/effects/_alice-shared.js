@@ -309,6 +309,38 @@ function kopienZieleAnbieten(engine, validTargets, waehler, config = {}) {
   return validTargets;
 }
 
+/** Alle Creatures, für die das Platzziel `t` steht: die Kopien eines Alice-Stapels, sonst nur seine eigene Instanz. */
+function kopienVon(engine, t) {
+  const inst = t?.cardInstance || t?._cardInstance;
+  if (!inst || t.type !== 'equip' || inst.zone !== 'support') return inst ? [inst] : [];
+  const seite = inst.controller ?? inst.owner;
+  const stapel = stackAt(engine, seite, t.heroIdx, t.slotIdx, t.owner ?? seite);
+  return stapel.includes(inst) ? stapel : [inst];
+}
+
+/**
+ * Schränkt ein Platzziel auf die Kopien ein, die `erlaubt(inst)` erfüllen („another Creature", „not chosen yet"): jede Kopie ist eine eigene Creature, das Ziel fällt also erst weg, wenn KEINE
+ * mehr passt (Rückgabe false). Bleiben nur einige, zeigt `cardInstance` auf die erste davon und `_erlaubteInstanzen` begrenzt die Rückfrage „welche Kopie?".
+ */
+function nurKopien(engine, t, erlaubt) {
+  const alle = kopienVon(engine, t);
+  const ok = alle.filter(erlaubt);
+  if (ok.length === 0) return false;
+  if (ok.length < alle.length) {
+    if (t.cardInstance) t.cardInstance = ok[0];
+    if (t._cardInstance || !t.cardInstance) t._cardInstance = ok[0];
+    t.cardName = ok[0].name;
+    t._erlaubteInstanzen = ok.map(i => i.id);
+  }
+  return true;
+}
+
+/** Wie viele Ziele stecken in der Liste, wenn `waehler` Kopien einzeln anklicken darf (`kopienZieleAnbieten`: nur Menschen)? */
+function zielZahlMitKopien(engine, targets, waehler) {
+  if (typeof waehler !== 'number' || engine.isCpuPlayer?.(waehler) || engine._inMctsSim || engine._fastMode) return targets.length;
+  return targets.reduce((n, t) => n + (t?.type === 'equip' && !t._erlaubteInstanzen ? Math.max(1, kopienVon(engine, t).length) : 1), 0);
+}
+
 /**
  * Gegenstueck nach der Bestaetigung: gewaehlte Kopien werden wieder „normale" Ziele. Die ERSTE Kopie eines Platzes wird zum Platz-Ziel selbst
  * (`cardInstance` = diese Kopie, gemerkt fuer `stapelWahlFuer`), damit auch Skripte, die die Ids gegen ihre EIGENE Zielliste aufloesen, den Platz
@@ -356,6 +388,7 @@ function kopienZieleAufloesen(engine, validTargets, ids) {
  */
 function ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer = feld) {
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
+  if (engine.isSupportZoneLocked(feld, heroIdx, { cardName, via: 'place' })) return -1;   // Tri Fecta, Bonded Companion …: diese Spalte nimmt die Karte nicht auf
   if (cardName) for (let si = 0; si < require('./_hooks').kreaturZonenZahl(zonen); si++) {
     if ((zonen[si] || []).length > 0 && canShareInto(engine, sharer, heroIdx, si, cardName, feld)) return si;
   }
@@ -388,6 +421,7 @@ module.exports = {
   armSharing,
   stackAt,
   kopienZieleAnbieten,
+  kopienVon, nurKopien, zielZahlMitKopien,
   kopienZieleAufloesen,
   stackDepth,
   isStacked,

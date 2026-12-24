@@ -35,6 +35,7 @@ const {
   BLOOM, countParaseedsOnHero, paraseedsOnHero, paraseedWirkt,
   aufstiegsStempel: stempelKey,   // Stempel, den der KO-Hook setzt und die Bedingung liest
 } = require('./_paraseed-shared');
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 
 const CARD_NAME = '"Bloom", the Continent Corruptor';
 const AURA_BONUS = 100;   // v718 Balance (Al 4.9.): war 60
@@ -139,7 +140,7 @@ module.exports = {
       const engine = ctx._engine;
       const ziel = ctx.target;
       if (!ziel || ziel.hp === undefined) return;
-      if (ctx.cardZone !== 'hero') return;           // nur vom Brett
+      if (!istHeldenTraeger(ctx.card)) return;       // nur vom Brett (auch als gewonnener Effekt)
 
       const selbst = engine.gs.players[ctx.cardHeroOwner]?.heroes?.[ctx.cardHeroIdx];
       // Tot wirkt nicht — AUSSER der Tod ist im laufenden Flaechenschlag

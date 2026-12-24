@@ -67,7 +67,7 @@ module.exports = {
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
   canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
-    && freieGegnerZonen(ctx._engine, ctx.cardOwner).length > 0,
+    && freieGegnerZonen(ctx._engine, ctx.cardOwner, CARD_NAME).length > 0,
 
   /**
    * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede (negierbare) Wirkung
@@ -118,7 +118,7 @@ module.exports = {
       const inst = ctx.card;
       if (inst?.zone !== 'support') return;
       const ctrl = inst.controller ?? inst.owner;
-      const mein = (ctx.entries || []).filter(e => !e.cancelled && e.inst && e.inst.id === inst.id);
+      const mein = (ctx.entries || []).filter(e => !e.cancelled && !e._immuneCreature && e.inst && e.inst.id === inst.id);
       if (mein.length === 0) return;
       if (!(await bezahlen(engine, inst, ctrl, 'the damage'))) return;
       if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, inst.heroIdx, { quelle: mein[0].source, sourceOwner: mein[0].sourceOwner, negiert: 'schaden' })) { engine.sync(); return; }   // „may … to negate": kettbar (Unguarded Gate)

@@ -101,6 +101,8 @@ module.exports = {
   // Required so the after-damage hubs still offer this card on the
   // killing blow (without it they skip it on every lethal hit).
   firesOnLethalDamage: true,
+  // „when a target IS defeated“: erst nach den Todes-Ersetzungen (Guardian Angel) — ein gerettetes Ziel wurde nie besiegt.
+  erstNachNiederlage: true,
 
   // Opt-in: the creature after-damage hub also offers Corpse Explosion
   // to the HUMAN opponent of the defeated Creature's controller — so a
@@ -111,8 +113,8 @@ module.exports = {
   // ── HERO defeated → shared hero after-damage hub ──
   isAfterDamageReaction: true,
 
-  afterDamageCondition(gs, pi, engine, target, targetHeroIdx, source, amount, type) {
-    return defeatedByAttackOrSpell(type) && !!target && target.hp <= 0;
+  afterDamageCondition(gs, pi, engine, target, targetHeroIdx, source, amount, type, opts) {
+    return defeatedByAttackOrSpell(type) && !!target && !!opts?.nachNiederlage;
   },
 
   async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type) {

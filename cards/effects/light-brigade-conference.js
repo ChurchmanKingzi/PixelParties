@@ -6,7 +6,7 @@
 //  „Both players may once per turn redistribute the HP of all targets they control however they want. A target cannot have less than 1 or more than their max HP afterwards."
 //
 //  ── Aktivierung (Area-Effekt, wie Slippery Ice) ───────────────────────
-//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an (`activateAreaEffect`); die Engine sperrt „einmal pro Zug und Spieler" (`area-effect:<Name>:<pi>`). Jeder der beiden Spieler
+//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an (`activateAreaEffect`); die Engine sperrt „einmal pro Zug, Spieler und Area-Karte" (`area-effect:<Name>:<pi>:<Instanz>`). Jeder der beiden Spieler
 //  darf — die Area kann bei einem von beiden liegen. `onAreaEffect` liefert `false`, solange NICHTS umverteilt wurde: dann gibt die Engine die Sperre wieder frei (Abbrechen kostet nichts).
 //
 //  ── Modus (Mensch) ─────────────────────────────────────────────────────

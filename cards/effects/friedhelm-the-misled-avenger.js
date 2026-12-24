@@ -107,12 +107,27 @@ function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
   return out;
 }
 
+/**
+ * Der Aktivierungsweg hat die Action beim Aufruf von `onHeroEffect` schon verbucht — genau die, mit der die Deckkarte bezahlt wird. Karten, die nach einer offenen Action oder der ersten
+ * Action des Zuges fragen (Pillar of Light, At the Source of the Light, Mission of the Light Brigade), sehen darum den Stand DAVOR — denselben, den `canActivateHeroEffect` gefragt hat.
+ */
+function vorDerAktion(ctx, fn) {
+  const ps = ctx._engine.gs.players[ctx.cardOwner];
+  if (!ctx._aktionGebucht || !ps) return fn();
+  const phase = ps._actionsPlayedThisPhase, helden = ps.heroesActedThisTurn;
+  ps._actionsPlayedThisPhase = Math.max(0, (phase || 0) - 1);
+  ps.heroesActedThisTurn = (helden || []).filter(h => h !== ctx.cardHeroIdx);
+  try { return fn(); }
+  finally { ps._actionsPlayedThisPhase = phase; ps.heroesActedThisTurn = helden; }
+}
+
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
 
   // „spend your Action" — ausdruecklich im Text.
   heroEffectActionCost: true,
+  aktionIstDieKarte: true,   // die Aktion IST die gewirkte Deckkarte, kein Rahmen darum (`engine.laeuftAktion`): The Final Trial aus dem Deck bleibt die erste Aktion
 
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
@@ -201,7 +216,7 @@ module.exports = {
     if (!ps) return false;
     const feld = ctx.cardHeroOwner ?? pi;   // Als Vorgabe 29.9.: Brettseite des Helden
 
-    const kandidaten = spielbareDeckkarten(engine, pi, heroIdx, feld);
+    const kandidaten = vorDerAktion(ctx, () => spielbareDeckkarten(engine, pi, heroIdx, feld));
     if (kandidaten.length === 0) return false;
 
     // Die Galerie haengt am ctx (`_createContext`), nicht an der Engine.
@@ -239,6 +254,8 @@ module.exports = {
     // `_forceNonCancellable` ist der vorhandene Zaehler dafuer (v741), den auch der erzwungene Kreatureneffekt nimmt —
     // als Zaehler, nicht als Schalter, damit verschachtelte Aufloesungen sich nicht gegenseitig freigeben.
     engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+    const _bezahltVorher = engine._aktionBezahlt;
+    engine._aktionBezahlt = ctx._aktionGebucht ? { pi, heroIdx } : null;
     try {
       const r = await engine._castSpellImmediately(pi, heroIdx, name, {
         fromZone: 'deck',
@@ -249,6 +266,7 @@ module.exports = {
       });
       if (r?.cancelled) return false;
     } finally {
+      engine._aktionBezahlt = _bezahltVorher;
       engine._forceNonCancellable--;
     }
 

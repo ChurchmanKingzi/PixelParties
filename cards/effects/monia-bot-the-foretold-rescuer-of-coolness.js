@@ -84,7 +84,7 @@ module.exports = {
   canHeroRedirect(gs, ownerIdx, heroIdx, selected, validTargets, config, engine, sourceCard, physOwner = ownerIdx) {
     const monia = gs.players[physOwner]?.heroes?.[heroIdx];
     if (!monia?.name || !hatEffekt(monia, CARD_NAME) || monia.hp <= 0) return false;   // W16f (H03-02): auch Pseudonia mit gewonnenem Effekt
-    const srcOwner = sourceCard?.heroOwner ?? sourceCard?.controller ?? sourceCard?.owner ?? -1;
+    const srcOwner = engine ? engine.quellSpieler(sourceCard) : (sourceCard?.controller ?? sourceCard?.owner ?? -1);   // Spieler, nicht Brettseite des Handelnden
     if (srcOwner === ownerIdx) return false;                    // nur gegnerische Karten/Effekte
     // Kontrolle statt Seite (Styx 28.9.): ein Ziel, das ich KONTROLLIERE.
     if (!selected || (engine?.zielSeite ? engine.zielSeite(selected) : selected.owner) !== ownerIdx) return false;   // ein eigenes Ziel

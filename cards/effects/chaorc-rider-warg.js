@@ -108,6 +108,9 @@ module.exports = {
 
       const ps = gs.players[pi];
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;   // Hand oder Crestinas Vorrat
+      // Homecoming & Co. holten den besiegten Rider Warg selbst auf die Hand: DIESES Verlassen löst ihn nicht gleich wieder aus (Spielgestalter 24.12.2026) — eine zweite Kopie schon.
+      if (death.name === CARD_NAME && death.ziel === 'hand' && (death.originalOwner ?? death.owner) === pi
+          && [...(ps.hand || []), ...(ps.creationZone || [])].filter(n => n === CARD_NAME).length < 2) return;
       let zones = summonableZones(engine, pi);
       if (zones.length === 0) return;
 
@@ -166,7 +169,7 @@ module.exports = {
       death._alsGeopfertVon = pi;
       if (totInst) (totInst.counters || (totInst.counters = {}))._sacrificedTurn = gs.turn;   // ein sterbender Rider Warg fragt dann nicht noch einmal
       await treatAsSacrificed(engine, {
-        name: death.name, owner: death.owner ?? pi,
+        id: death.instId, name: death.name, owner: death.owner ?? pi,   // `id`: die Tote löst ihren eigenen „when you sacrifice a Creature"-Effekt nicht für sich selbst aus (`isOwnSacrifice`)
         controller: death.controller ?? death.owner ?? pi,
         heroIdx: death.heroIdx, zoneSlot: death.zoneSlot,
       }, pi, CARD_NAME);

@@ -55,12 +55,12 @@
 const CARD_NAME = 'Holy Selection';
 const DAMAGE = 200;
 
-/** True iff `heroIdx` on `ps` has at least one ability zone whose
+/** True iff `heroIdx` on `seite` has at least one ability stack (auch in Support Zones: Xal) whose
  *  base card is Necromancy. Performance copies stacked on top of
  *  Necromancy still count (Performance is "treated as the base") —
  *  what matters is the base. */
-function _heroHasNecromancy(ps, heroIdx) {
-  const abZones = ps.abilityZones?.[heroIdx] || [];
+function _heroHasNecromancy(engine, seite, heroIdx) {
+  const abZones = engine.abilityStapelNamen(seite, heroIdx);
   for (const slot of abZones) {
     if (slot && slot.length > 0 && slot[0] === 'Necromancy') return true;
   }
@@ -77,7 +77,7 @@ function _collectTargets(engine, gs) {
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
-      if (_heroHasNecromancy(ps, hi)) {
+      if (_heroHasNecromancy(engine, tpi, hi)) {
         heroTargets.push({
           owner: tpi, heroIdx: hi, hero,
           id: `hero-${tpi}-${hi}`,

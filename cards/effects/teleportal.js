@@ -74,6 +74,16 @@ async function zustellenAlleFaelligen(engine, pi) {
   for (const eintrag of faellig) {
     const idx = ps.permanents.findIndex(p => p.id === eintrag.id);
     if (idx < 0) continue;
+    // „would add … to their hand. Delete those cards instead" (Vampire on Fire): gefragt, solange die Karte noch offen liegt
+    if (await engine.handZugangErsatz(pi, eintrag.name, { art: 'permanent', source: CARD_NAME, ziel: { permId: eintrag.id, owner: pi } })) {
+      const i = ps.permanents.findIndex(p => p.id === eintrag.id);
+      if (i >= 0) ps.permanents.splice(i, 1);
+      const inst = engine.cardInstances.find(c => c.zone === 'permanent' && c.owner === pi && c.counters?.permId === eintrag.id);
+      if (inst) engine._untrackCard(inst.id);
+      engine.legeInStapel(pi, 'deleted', eintrag.name, { flug: { von: 'permanent', fromPermId: eintrag.id }, quelle: CARD_NAME });
+      zugestellt++;
+      continue;
+    }
     // ★ v1161: Der Flug startet in der OFFENEN ZONE, nicht in der Hand.
     // Ohne diesen Broadcast rate der Client die Herkunft aus dem
     // Handzuwachs — und liess die Karte aus der GEGNER-Hand starten.

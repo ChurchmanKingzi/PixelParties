@@ -96,11 +96,16 @@ function heldWaehlbar(engine, pi, casterHeroIdx, h) {
   } catch { return true; }
 }
 
+/** Was in den Support Zones von `o` mitwandert: Ability-Stapel (Xal, Xalibur) und Karten, die dort als Ability gelten (Cloak of Edge). */
+function mitwanderer(engine, o) {
+  return [...SM.supportAbilityStapel(engine, o.owner, o.heroIdx), ...SM.geltendeAbilities(engine, o.owner, o.heroIdx)];
+}
+
 /** Plan für die Support-Zonen-Abilities des Paares `x`, `y` ({ owner, heroIdx }). */
 function verlagerungsPlan(engine, x, y) {
   return SM.planeVerlagerung(engine,
-    { seite: x.owner, col: x.heroIdx, movers: SM.supportAbilityStapel(engine, x.owner, x.heroIdx) },
-    { seite: y.owner, col: y.heroIdx, movers: SM.supportAbilityStapel(engine, y.owner, y.heroIdx) });
+    { seite: x.owner, col: x.heroIdx, movers: mitwanderer(engine, x) },
+    { seite: y.owner, col: y.heroIdx, movers: mitwanderer(engine, y) });
 }
 
 /** Tragen die Support Zones des einen die Support-Zone-Abilities des anderen (und umgekehrt)? */
@@ -301,8 +306,8 @@ module.exports = {
         engine.sync();
         return;
       }
-      const supInstsA = SM.supportAbilityStapel(engine, a.owner, a.heroIdx).flatMap(m => m.insts);   // gehen von A nach B
-      const supInstsB = SM.supportAbilityStapel(engine, b.owner, b.heroIdx).flatMap(m => m.insts);   // gehen von B nach A
+      const supInstsA = mitwanderer(engine, a).flatMap(m => m.insts);   // gehen von A nach B
+      const supInstsB = mitwanderer(engine, b).flatMap(m => m.insts);   // gehen von B nach A
 
       // ── Step 4: swap abilityZones arrays ──
       // Make sure both sides have the slots initialised so the swap

@@ -45,4 +45,16 @@ function rueckstossAufKreatur(engine, spellCtx, o) {
     : healHero(target, amount));
 }
 
-module.exports = { rueckstossAufKreatur };
+/**
+ * „the user" (Spielgestalter 24.12.2026, Skeleton Priest mit Blind Destruction): benutzt eine CREATURE den laufenden Spell (Skeleton Priest/Wizard, Demon's Gate, Wolflesia), ist SIE der Anwender —
+ * „except the user" nimmt dann sie aus, nicht ihren Wirts-Hero. Gibt `{ inst }` (während der Spielbarkeitsprüfung `inst: null`) oder null, wenn ein Hero wirkt. Die Kopie des Clone trifft
+ * dieselben Ziele wie das Original und zählt darum nicht.
+ */
+function kreaturAlsAnwender(engine) {
+  if (engine._gussPruefungKreatur) return { inst: null };
+  const o = engine.gs._spellCasterOverride;
+  if (!o || engine.gs._klonKopie) return null;
+  return { inst: engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === o.heroIdx && c.zoneSlot === o.zoneSlot && (c.owner === o.owner || engine.physicalSide(c) === o.owner)) || null };
+}
+
+module.exports = { rueckstossAufKreatur, kreaturAlsAnwender };

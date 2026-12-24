@@ -57,7 +57,7 @@ function _instLevel(engine, inst) {
 function _hasOldCreatureWithReplacement(engine, pi) {
   const gs = engine.gs;
   const turn = gs.turn || 0;
-  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
+  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, waehlt: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
   for (const inst of creatures) {
     if ((inst.turnPlayed || 0) >= turn) continue;
     const lvl = _instLevel(engine, inst);
@@ -68,7 +68,7 @@ function _hasOldCreatureWithReplacement(engine, pi) {
 
 /** True if ANY own creature has an eligible replacement (no turn filter). */
 function _hasAnySwappable(engine, pi) {
-  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
+  const creatures = ownSupportCreatures(engine, pi, { needsLevel: true, waehlt: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
   for (const inst of creatures) {
     const lvl = _instLevel(engine, inst);
     if (eligibleSwapReplacements(engine, pi, inst, lvl).length > 0) return true;
@@ -127,7 +127,7 @@ module.exports = {
       // Build the pickable-creature list — filtered by the additional-
       // action restriction when applicable.
       const turn = gs.turn || 0;
-      const allOwn = ownSupportCreatures(engine, pi, { needsLevel: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
+      const allOwn = ownSupportCreatures(engine, pi, { needsLevel: true, waehlt: true, heldenZonen: true, quelle: CARD_NAME, zoneLeerNachRueckgabe: true });
       const creatures = asAdditional
         ? allOwn.filter(inst => (inst.turnPlayed || 0) < turn)
         : allOwn;

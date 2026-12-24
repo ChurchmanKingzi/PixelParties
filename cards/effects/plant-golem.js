@@ -53,7 +53,7 @@ module.exports = {
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
   canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
-    && freieGegnerZonen(ctx._engine, ctx.cardOwner).length > 0,
+    && freieGegnerZonen(ctx._engine, ctx.cardOwner, CARD_NAME).length > 0,
 
   canActivateCreatureEffect(ctx) {
     const inst = ctx.card;

@@ -44,6 +44,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');   // Zielzonen nach Kontrolle, samt Gigantisaur-, Mehrzonen- und Alice-Regel
 
 const CARD_NAME = 'Von Pixmarck, the Iron Chancellor';
 const DAMAGE_PER_CREATURE = 50;
@@ -68,21 +69,6 @@ function zaehleKreaturen(engine, pi) {
   return n;
 }
 
-/** Freie Support Zones von `pi` (Alice-Teilung: bei gleichnamiger Kreatur zuerst die geteilte Zone). */
-function freieZonen(engine, pi, name = null) {
-  const ps = engine.gs.players[pi];
-  const zonen = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    const label = hero?.name ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name) : `Column ${hi + 1}`;
-    for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-      if (((ps.supportZones[hi] || [])[si] || []).length === 0) zonen.push({ heroIdx: hi, slotIdx: si, label: `${label} — Slot ${si + 1}` });
-    }
-  }
-  if (name) return require('./_alice-shared').mitGeteilten(engine, pi, name, zonen, { nachKontrolle: false, livingHeroesOnly: false, nurBasis: true });
-  return zonen;
-}
-
 /** Kreaturen des Gegners von `chooser`, deren Kontrolle `chooser` uebernehmen darf (Zielliste fuer den Picker). */
 function stehlbareKreaturen(engine, chooser) {
   const opp = engine.opponentOf(chooser);
@@ -96,13 +82,12 @@ function stehlbareKreaturen(engine, chooser) {
     if (engine.isCreatureImmune(inst, 'targeting_immune') || engine.isCreatureImmune(inst, 'control_immune')) continue;
     if (engine.isOmniImmune?.(inst, chooser)) continue;
     if (engine.controlIsLocked(inst)) continue;                    // „Control of this Creature cannot change"
-    if (engine.mehrzonenPlatzFehlt(inst, chooser)) continue;       // Mehrzonen-Kreatur ohne genug freie Zonen
     ziele.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
       owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
     });
   }
-  return ziele.filter(t => freieZonen(engine, chooser, t.cardName).length > 0);
+  return ziele.filter(t => uebernahmeZonen(engine, chooser, t.cardInstance).length > 0);
 }
 
 /** Der Held des Waehlenden, der als Angreifer zaehlt: Pixmarck selbst, sonst der erste lebende, der angreifen kann. `null`, wenn keiner. */
@@ -168,8 +153,7 @@ async function effektKontrolle(ctx, engine, chooser, human) {
   for (const ziel of gewaehlt) {
     const inst = ziel.cardInstance;
     if (!inst || inst.zone !== 'support' || kontrolleur(inst) === chooser) continue;
-    const zonen = freieZonen(engine, chooser, inst.name)
-      .filter(z => !engine.mehrzonenPlatzFehlt(inst, chooser, chooser, z.heroIdx));
+    const zonen = uebernahmeZonen(engine, chooser, inst);
     if (zonen.length === 0) continue;
     let zone = zonen[0];
     if (zonen.length > 1) {
@@ -177,10 +161,9 @@ async function effektKontrolle(ctx, engine, chooser, human) {
         type: 'zonePick', zones: zonen, title: CARD_NAME, previewCardName: inst.name,   // das Bild zeigt die Creature, die gerade verschoben wird
         description: `Place ${inst.name} into a Support Zone.`, cancellable: false, heroShortcut: true,
       });
-      zone = zonen.find(z => z.heroIdx === pick?.heroIdx && z.slotIdx === pick?.slotIdx) || zonen[0];
+      zone = gewaehlteZone(zonen, pick, chooser) || zonen[0];
     }
-    const res = await engine.actionTransferCreature(inst, chooser, zone.heroIdx, zone.slotIdx,
-      { sourceName: CARD_NAME, sourceOwner: chooser, animDuration: FLIGHT_MS });
+    const res = await uebernahmeAblegen(engine, chooser, inst, zone, { sourceName: CARD_NAME, sourceOwner: chooser, animDuration: FLIGHT_MS });
     if (res?.success) uebernommen++;
   }
   engine.log('pixmarck_control', { player: engine.gs.players[chooser]?.username, creatures: gewaehlt.map(t => t.cardName), taken: uebernommen });

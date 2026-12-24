@@ -62,6 +62,7 @@ module.exports = {
 
   // ── ③ Once-per-turn creature effect ───────────────────────────────────────
   creatureEffect: true,
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
 
   /** Gray out the button while no Navigation Ability is in hand. */
   canActivateCreatureEffect(ctx) {

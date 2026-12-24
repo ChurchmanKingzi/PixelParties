@@ -71,7 +71,7 @@ function zoneLegal(gs, e) {
   // Ability ZAEHLEN (Cloak of Edge, ein Equip): immer legal.
   const eigen = loadCardEffect(e.name);
   if (eigen?.countsAsAbilityInZone || eigen?.isEquip) return true;
-  if (loadCardEffect(hero.name)?.abilitiesInSupportZones) return true;
+  if (require('./_gained-effects-shared').heroScriptOf(hero)?.abilitiesInSupportZones) return true;
   for (const slot of (ps.supportZones?.[e.heroIdx] || [])) {
     for (const n of (slot || [])) {
       if (n && loadCardEffect(n)?.abilitiesInSupportZones) return true;
@@ -156,6 +156,16 @@ function darfGeloeschtVerlassen(gs, stapelBesitzer, name) {
   let vorhanden = 0;
   for (const n of stapel) if (n === name) vorhanden++;
   return vorhanden - 1 >= gebunden;
+}
+
+/** Plätze im Deleted Pile von `seite`, deren Karte ihn JETZT verlassen darf (gebundene Kopien fallen weg) — für Galerien, die gelöschte Karten herausholen: Gesperrtes wird nicht angeboten. */
+function freieGeloeschte(gs, seite) {
+  const gebunden = {}, frei = [];
+  (gs?.players?.[seite]?.deletedPile || []).forEach((n, i) => {
+    gebunden[n] ??= gebundenImGeloescht(gs, seite, n);
+    if (gebunden[n] > 0) gebunden[n]--; else frei.push(i);
+  });
+  return frei;
 }
 
 /** Für den Client: je Seite die versiegelten und belegten Verwahr-Zonen. */
@@ -365,6 +375,7 @@ async function _landung(engine, e, slotIdx) {
 }
 
 module.exports = {
+  freieGeloeschte,
   zoneLegal,
   liste, ausstehend, versiegelt, nimmtAuf, verwahrterStapel,
   gebundenImGeloescht, darfGeloeschtVerlassen, zonenFuerAnzeige,

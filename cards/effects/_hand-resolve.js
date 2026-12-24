@@ -287,7 +287,7 @@ function andereHandIndizes(ps, cardName) {
   if (ps?._resolvingCard?.name === cardName) return handIndicesWithoutResolving(ps);
   const hand = ps?.hand || [];
   const eigen = ps?._spielfrageNichtAusHand ? -1 : hand.indexOf(cardName);
-  return hand.map((_, i) => i).filter(i => i !== eigen);
+  return handIndicesWithoutResolving(ps).filter(i => i !== eigen);   // auch eine andere gerade auflösende Karte (Experimentation, die diese spielt) zählt nicht
 }
 
 /** Führt ein Spielbarkeits-Tor für eine Karte aus, die NICHT auf der Hand liegt (siehe `andereHandIndizes`). */

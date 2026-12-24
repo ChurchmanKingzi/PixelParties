@@ -285,7 +285,7 @@ module.exports = {
       // Auf das Ausklingen der GO-FIRST-Einblendung warten, sonst geht
       // die Abfrage unter dem Banner auf (Muster von Bill und Sid).
       engine.sync();
-      if (!engine.isPuzzle) await engine._delay(3800);
+      if (!engine.isPuzzle && !ctx.gainedEffect) await engine._delay(3800);
 
       gs.heroEffectPending = { ownerIdx: pi, heroName: CARD_NAME };
       engine.sync();
@@ -416,10 +416,9 @@ module.exports = {
         // Darion: ein Stapel ist EIN Platz mit mehreren Karten — die Rueckfrage der Engine hat die Karte gewaehlt (`treffer.cardInstance`).
         if (treffer) gewaehlt = karten.find(k => k.inst === treffer.cardInstance) || karten.find(k => k.slot === treffer.slotIdx) || gewaehlt;
       }
-      await engine.actionMoveCard(gewaehlt.inst, 'discard', -1, -1, {
-        source: CARD_NAME, sourceOwner: pi,
-      });
-      engine.log('vena_bounty_confiscate', {
+      // Über den Abwurf-Weg vom Brett: „would be sent to the discard pile by an opponent's card or effect" (Enhanced Guard Dog), Defending the Gate, Monia fragen dort.
+      const weg = await engine.sendBoardCardToDiscard(gewaehlt.inst, { source: { name: CARD_NAME, owner: pi }, sourceName: CARD_NAME, sourceOwner: pi, fenster: true });
+      if (weg) engine.log('vena_bounty_confiscate', {
         hunter: ps.username, target: nochDa.hero.name, card: gewaehlt.inst.name,
       });
       engine.sync();

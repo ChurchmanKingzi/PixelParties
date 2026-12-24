@@ -137,15 +137,15 @@ async function zuenden(engine, inst, q, ziele) {
   if (!inst || inst.zone !== 'support') return false;
   const gs = engine.gs;
 
-  // Der Träger — bei einer Ausrüstung auf fremder Seite ist das
-  // NICHT `inst.owner` (Powder-Keg-Modell).
+  // `besitzer`: „this card's original owner" (nur für die Verlustklausel). „targets YOUR opponent controls": „you" ist, wer den ausgerüsteten Helden gerade KONTROLLIERT — Ausrüstung
+  // wirkt für ihn, auch wenn sie den Träger wechselte (LOCUST, Treasure Theft) oder der Held übernommen wurde; unter Tempeste Moana gilt der Kontrolleur der Creature.
   const besitzer = inst.originalOwner ?? inst.owner;
-  const gegner = engine.opponentOf(besitzer);
+  const seite = engine.physicalSide(inst);
+  const du = inst.counters?._moanaCreature ? engine.kontrolleurVon(inst) : engine.kontrolleurVonHeld(seite, inst.heroIdx);
+  const gegner = engine.opponentOf(du);
 
   // Nur die Attacke des AUSGERUESTETEN Helden (Brettseite: ein übernommener Held derselben Spalte gegenüber ist ein anderer).
-  if (q.heroIdx !== inst.heroIdx) return false;
-  if ((q.owner ?? q.controller) !== inst.owner) return false;
-  if (q.heroOwner != null && q.heroOwner !== engine.physicalSide(inst)) return false;
+  if (!engine.quelleIstHeld(q, seite, inst.heroIdx)) return false;
   if (engine.attackNichtNegierbar(q)) return false;
   // ★ W16b (A03-futuretech-13): KEINE Mindest-ATK-Bedingung. Der Text sagt „would hit 1 or more targets … with an Attack" — auch ein
   // Angriff eines Helden mit ATK 0 trifft seine Ziele und wird negiert.
@@ -199,7 +199,7 @@ async function zuenden(engine, inst, q, ziele) {
 
       // EIN Quellobjekt fuer den ganzen Schlag — Reaktionen und die
       // Effekt-Immunitaet sehen ihn als EINEN Vorgang.
-      const quelle = { name: CARD_NAME, owner: besitzer, heroIdx: inst.heroIdx };
+      const quelle = { name: CARD_NAME, owner: du, heroIdx: inst.heroIdx, ...(seite !== du ? { heroOwner: seite } : {}) };
       // AoE-Prinzip: markieren/Immunität → reagieren → wirken → Tode danach.
       const ziele = [
         ...helden.map(t => ({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx })),
@@ -221,7 +221,7 @@ async function zuenden(engine, inst, q, ziele) {
   // Explosion, hat die Todes-Räumung sie schon abgelegt — `inst.zone` sagt dann trotzdem noch 'support'.
   if (nochAngelegt(engine, inst)) {
     await engine.actionDestroyCard(
-      { name: CARD_NAME, owner: besitzer, heroIdx: inst.heroIdx }, inst,
+      { name: CARD_NAME, owner: du, heroIdx: inst.heroIdx }, inst,
       { toOwnerDiscard: true },
     );
   }

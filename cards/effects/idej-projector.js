@@ -45,22 +45,16 @@ function projectionSources(ps, engine, pi) {
   return out;
 }
 
-/** Own "Idej" Heroes that still have a free Support Zone slot. */
+/**
+ * "Idej" Heroes `pi` controls that still have a free Support Zone slot (`seite` = Brettseite).
+ * W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein abgegebener eigener Idej-Hero zählt nicht, ein übernommener schon (außer die Übernahme erlaubt kein Anlegen).
+ */
 function eligibleIdejHeroes(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return [];
-  const out = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein an den Gegner abgegebener eigener Idej-Held ist kein „Idej Hero you control".
-    // (Ein uebernommener Idej-Gegnerheld bleibt ausgenommen: `attachIdejCardToHero` legt nur in die EIGENE Spalte — gemeldet, nicht umgebaut.)
-    if (engine.heroSideOf(pi, hero) !== pi) continue;
-    if (!isIdejHero(hero.name, engine)) continue;
-    if (freeSupportSlots(ps, hi).length === 0) continue;
-    out.push({ heroIdx: hi, name: hero.name });
-  }
-  return out;
+  return engine.heroesControlledBy(pi)
+    .filter(({ physOwner, heroIdx, hero }) => hero.hp > 0 && isIdejHero(hero.name, engine)
+      && (physOwner === pi || engine.kontrollRechte(physOwner, heroIdx).ausruesten)
+      && freeSupportSlots(engine.gs.players[physOwner], heroIdx).length > 0)
+    .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, name: hero.name }));
 }
 
 /** Can the Projector do anything right now — a Projection to pull and
@@ -140,7 +134,7 @@ module.exports = {
     let wunschSlot = null;
     if (heroes.length > 1) {
       // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`).
-      const targets = zonenZiele(pi, heroes.map(h => ({ heroIdx: h.heroIdx, heroName: h.name, frei: freeSupportSlots(ps, h.heroIdx) })));
+      const targets = heroes.flatMap(h => zonenZiele(h.seite, [{ heroIdx: h.heroIdx, heroName: h.name, frei: freeSupportSlots(gs.players[h.seite], h.heroIdx) }]));
       const picked = await engine.promptEffectTarget(pi, targets, {
         title: CARD_NAME,
         description: 'Choose an "Idej" Hero (leftmost free Support Zone) or a free Support Zone to attach the Idej Projection to.',
@@ -153,7 +147,7 @@ module.exports = {
       if (!w) {
         if (canCancel) return { cancelled: true };
       } else {
-        dest = heroes.find(h => h.heroIdx === w.heroIdx) || heroes[0];
+        dest = heroes.find(h => h.seite === w.owner && h.heroIdx === w.heroIdx) || heroes[0];
         wunschSlot = w.slotIdx;
       }
     }
@@ -164,14 +158,14 @@ module.exports = {
     if (idx < 0) return { aborted: true };
     // ★ W16a (Al, Frage 2: „Attachments ja"): das Anlegen der Idej Projection per Effekt ist ein Nicht-Schaden-Effekt auf den Idej-Helden — Resistance fängt ihn ab (vor jeder
     // Kartenbewegung; die Projection bleibt in Hand/Deck/Ablage, der Projector ist verbraucht).
-    if (await engine.heroNonDamageEffectBlocked(pi, dest.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME })) {
+    if (await engine.heroNonDamageEffectBlocked(dest.seite, dest.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME, anhaengsel: PROJECTION_NAME })) {
       engine.log('idej_projector_blocked', { player: ps.username, hero: dest.name });
       engine.sync();
       return true;
     }
     pileArr.splice(idx, 1);
 
-    const inst = await attachIdejCardToHero(engine, pi, dest.heroIdx, PROJECTION_NAME, { fromPile: source, ...(wunschSlot != null ? { slot: wunschSlot } : {}) });
+    const inst = await attachIdejCardToHero(engine, pi, dest.heroIdx, PROJECTION_NAME, { fromPile: source, seite: dest.seite, ...(wunschSlot != null ? { slot: wunschSlot } : {}) });
     if (!inst) {
       // No free slot after all — return the Projection to its pile.
       pileArr.splice(Math.min(idx, pileArr.length), 0, PROJECTION_NAME);

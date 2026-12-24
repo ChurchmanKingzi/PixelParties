@@ -389,6 +389,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
  * of-onPlay, so the scan correctly excludes the current play.
  */
 function isFirstActionThisTurn(engine, playerIdx) {
+  if ((engine.gs?.players?.[playerIdx]?._actionsPlayedThisTurn || 0) > 0) return false;   // auch negierte Aktionen und Beschwörungen per Effekt, die im Log anders heißen
   // Always-an-Action types — playing a card from hand of these
   // categories ALWAYS consumes the Action resource (or an additional-
   // action provider, which is still "performing an Action").

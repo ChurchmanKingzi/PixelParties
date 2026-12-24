@@ -61,7 +61,8 @@ module.exports = {
       if (engine.spielerIstVonAreasAusgenommen?.(pi)) return;   // W82 (Shipwrecked)
 
       const shim = { cardOwner: pi, card: { id: null }, cardName: CARD_NAME, cardHeroIdx: -1 };
-      const filter = (c) => !isAreaImmuneInst(engine, c.inst);   // Diver Helmet: „unaffected by Areas"
+      const filter = (c) => !isAreaImmuneInst(engine, c.inst)   // Diver Helmet: „unaffected by Areas"
+        && (!c.inst.counters?.untargetable_all || engine.nieUnzielbar(c.inst));   // „choose Creatures they control and sacrifice them": anders als ein bloßes Opfer eine Wahl (Thicket)
       let opfer = 0;
       for (let schutz = 0; schutz < 24; schutz++) {
         const brett = kontrollierte(engine, pi);

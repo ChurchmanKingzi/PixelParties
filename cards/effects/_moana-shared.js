@@ -36,11 +36,10 @@
 //    Ausrüstung angelegte Moana. Seite und Kontrolle sind egal („any Hero").
 // ═══════════════════════════════════════════
 
-const { ZONES, STATUS_EFFECTS, hasCardType } = require('./_hooks');
+const { ZONES, STATUS_EFFECTS, hasCardType, grundZonen } = require('./_hooks');
 
 const MOANA = 'Tempeste Moana, the Rain Singer';
 const MAX_PRO_ZUG = 2;
-const BASIS = 3;
 const CREATURE_HP = 50;
 
 /** Ist diese Karte (laut Kartenwerk) ein Equipment-Artefakt / Attachment-Zauber? */
@@ -79,6 +78,7 @@ function neueKarteDarf(engine) {
  */
 function anlegeZonenZahl(engine, seite, heroIdx, cardName, opts = {}) {
   const zahl = (engine?.gs?.players?.[seite]?.supportZones?.[heroIdx] || []).length;
+  const BASIS = grundZonen(engine?.gs?.players?.[seite], heroIdx);   // samt vollwertigen Zusatzzonen (Declare the Winner)
   if (zahl <= BASIS || !cardName) return BASIS;
   const cd = engine._getCardDB()[cardName];
   if (!istEquipOderAnhaengsel(cd)) return BASIS;
@@ -98,19 +98,19 @@ function anlegePlaetze(engine, seite, heroIdx, cardName, opts = {}) {
 
 /** Je Held dieser Seite: nimmt seine Zusatzzone eine jetzt angelegte Ausrüstung auf? (Anzeige/Ziehen im Client; Attachments melden ihre Plätze über `attachmentHosts`.) */
 function moanaInselOffen(engine, seite) {
-  const zonen = engine?.gs?.players?.[seite]?.supportZones || [];
-  if (!zonen.some(z => (z || []).length > BASIS) || !neueKarteDarf(engine)) return null;
-  return zonen.map((z, hi) => (z || []).length > BASIS && !require('./_equip-stack-shared').teilenAktiv(engine, seite, hi));
+  const ps = engine?.gs?.players?.[seite], zonen = ps?.supportZones || [];
+  if (!zonen.some((z, hi) => (z || []).length > grundZonen(ps, hi)) || !neueKarteDarf(engine)) return null;
+  return zonen.map((z, hi) => (z || []).length > grundZonen(ps, hi) && !require('./_equip-stack-shared').teilenAktiv(engine, seite, hi));
 }
 
 /** Karten in Zusatzzonen, die dort nicht (mehr) liegen dürfen: Equip/Attachment, das nicht durch einen aktiven Moana-Effekt als Creature zählt. */
 function zuRaeumen(engine) {
   const spieler = engine.gs?.players || [];
-  if (!spieler.some(ps => (ps?.supportZones || []).some(z => (z || []).length > BASIS))) return [];
+  if (!spieler.some(ps => (ps?.supportZones || []).some((z, hi) => (z || []).length > grundZonen(ps, hi)))) return [];
   const db = engine._getCardDB();
   let aktiv = null;
   return engine.cardInstances.filter(c => {
-    if (c.zone !== ZONES.SUPPORT || !(c.zoneSlot >= BASIS) || c.faceDown || !istEquipOderAnhaengsel(db[c.name])) return false;
+    if (c.zone !== ZONES.SUPPORT || !(c.zoneSlot >= grundZonen(spieler[engine.physicalSide(c)], c.heroIdx)) || c.faceDown || !istEquipOderAnhaengsel(db[c.name])) return false;
     if (c.counters?._dying) return false;
     if (!c.counters?._moanaCreature) return !hasCardType(engine.getEffectiveCardData(c) || db[c.name], 'Creature');   // Tokens mit Zaubernamen u. Ä. sind eigene Creatures
     if (aktiv === null) aktiv = moanaAktiv(engine);
@@ -259,7 +259,7 @@ async function raeumen(engine) {
   erwecken(engine);
   const liste = zuRaeumen(engine).sort((a, b) => a.zoneSlot - b.zoneSlot);
   for (const inst of liste) {
-    if (inst.zone !== ZONES.SUPPORT || !(inst.zoneSlot >= BASIS)) continue;
+    if (inst.zone !== ZONES.SUPPORT || !(inst.zoneSlot >= grundZonen(engine.gs.players[engine.physicalSide(inst)], inst.heroIdx))) continue;
     const seite = engine.physicalSide(inst), hi = inst.heroIdx, von = inst.zoneSlot;
     const zonen = engine.gs.players[seite]?.supportZones?.[hi];
     const held = engine.gs.players[seite]?.heroes?.[hi]?.name;
@@ -267,7 +267,7 @@ async function raeumen(engine) {
     const pflicht = engine.equipPflichtPlatz(seite, hi, inst.name);
     const gesperrt = engine.isSupportZoneLocked(seite, hi, { cardName: inst.name, via: 'move', instId: inst.id });
     let nach = pflicht;
-    for (let z = 0; nach < 0 && !gesperrt && z < BASIS; z++) if (!engine.supportSlotBelegt(seite, hi, z)) nach = z;
+    for (let z = 0; nach < 0 && !gesperrt && z < grundZonen(engine.gs.players[seite], hi); z++) if (!engine.supportSlotBelegt(seite, hi, z)) nach = z;
     if (nach >= 0 && (zonen[von] || []).includes(inst.name)) {
       // Umzug am selben Helden wie beim Zusammenlegen des Equip-Stapels (Darion): sichtbarer Flug, aber kein Abgang und keine Beschwörung (keine Haken).
       engine.log('moana_insel_umzug', { card: inst.name, hero: held, von, nach });

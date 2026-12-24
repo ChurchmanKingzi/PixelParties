@@ -61,7 +61,7 @@ async function alleEigenenAreasLoeschen(engine, pi, quelle) {
   return insts.length;
 }
 
-/** Alle eigenen lebenden Helden, die `name` als Zusatzaktion wirken koennen (als Ziel-Eintraege fuer
+/** Alle lebenden Helden, die `pi` gerade führt (auch übernommene; `owner` = Brettseite) und die `name` als Zusatzaktion wirken koennen (als Ziel-Eintraege fuer
  *  `promptEffectTarget`). Reine Probe: die Karte liegt nur fuer die Dauer der Abfrage hinten in der Hand
  *  (kein Zustandsversand, keine Instanz). */
 function moeglicheWirker(engine, pi, name) {
@@ -73,12 +73,11 @@ function moeglicheWirker(engine, pi, name) {
   ps.hand[alteLaenge] = name;   // engine-direkt-ok: reine Probe (Wirkerliste), im finally sofort zurückgesetzt, kein Versand
   const out = [];
   try {
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name || h.hp <= 0) continue;
-      if (engine.isHeroIncapacitated(pi, hi)) continue;   // ★ 14.12.2026: ein eingefrorener/betäubter/gebundener Held führt keine Aktion aus (die Liste unten prüft das nicht)
-      if (engine.getHeroEligibleActionCards(pi, hi, null, { ohneAreaKapazitaet: true }).includes(name)) {   // Als Fix (Al 27.10.): die Circles loeschen ihre Areas erst NACH der Wirkerwahl — kein Fassungsvermoegen-Tor davor
-        out.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name });
+    for (const { physOwner: seite, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
+      if (h.hp <= 0) continue;
+      if (engine.isHeroIncapacitated(seite, hi)) continue;   // ★ 14.12.2026: ein eingefrorener/betäubter/gebundener Held führt keine Aktion aus (die Liste unten prüft das nicht)
+      if (engine.getHeroEligibleActionCards(pi, hi, seite !== pi ? seite : null, { ohneAreaKapazitaet: true }).includes(name)) {   // Als Fix (Al 27.10.): die Circles loeschen ihre Areas erst NACH der Wirkerwahl — kein Fassungsvermoegen-Tor davor
+        out.push({ id: `hero-${seite}-${hi}`, type: 'hero', owner: seite, heroIdx: hi, cardName: h.name });
       }
     }
   } finally {
@@ -150,7 +149,7 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
       cancellable: true,
       exclusiveTypes: true,
       maxPerType: { hero: 1 },
-      maxTotal: 1,
+      maxTotal: 1, anwenderWahl: true,
     });
     if (!pick || pick.length === 0) return false;                    // Abbruch: nichts geschieht, keine Sperre
     held = wirker.find(w => w.id === pick[0]) || wirker[0];
@@ -169,7 +168,7 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
   engine._areaFromPile = 'deleted';   // die Area fliegt vom Geloescht-Stapel ins Feld
   try {
     res = await engine._castSpellImmediately(pi, held.heroIdx, name, {
-      fromZone: 'hand', pool, poolIndex: 0, by: name, alsZusatzaktion: true,
+      fromZone: 'hand', pool, poolIndex: 0, by: name, alsZusatzaktion: true, ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
     });
   } catch (err) {
     console.error(`[${name}] Wirken aus dem Geloescht-Stapel:`, err.message);

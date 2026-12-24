@@ -38,10 +38,27 @@ function istTraeger(inst) {
   return !!inst?.counters?.zweiLeihe;
 }
 
+/** Eine Karte, die nur als Ability GILT (Cloak of Edge in ihrer Support Zone): kein Stapel, genau diese Instanz. */
+function nurGeltend(engine, ziel) {
+  return !!ziel?.cardInstance && !ziel.istEchteAbility && engine.countsAsAbilityInZone(ziel.cardInstance.name, ziel.cardInstance);
+}
+
+/** Rückgabeplatz einer nur als Ability geltenden Karte: ihre alte Support Zone, sonst eine andere freie Grundzone — `null`, wenn der Hero sie nicht mehr tragen kann. */
+function geltendOrt(engine, seite, heroIdx, name, wunsch) {
+  const skript = require('./_loader').loadCardEffect(name);
+  if (skript?.canEquipToHero?.(engine.gs, seite, heroIdx, engine) === false) return null;
+  if (engine.isSupportZoneLocked(seite, heroIdx, { cardName: name, via: 'equip' })) return null;
+  const pflicht = engine.equipPflichtPlatz(seite, heroIdx, name);
+  if (pflicht >= 0) return { art: 'support', slot: pflicht };
+  const slot = [wunsch, ...Array(require('./_hooks').grundZonen(engine.gs.players[seite], heroIdx)).keys()].find(z => z >= 0 && z < require('./_hooks').grundZonen(engine.gs.players[seite], heroIdx) && !engine.supportSlotBelegt(seite, heroIdx, z));
+  return slot == null ? null : { art: 'support', slot };
+}
+
 /** Die oberste Kopie des Stapels dieses Ziels (`getAbilityTargets`-Eintrag) als Instanz. */
 function obersteKopie(engine, ziel) {
   const ps = engine.gs.players[ziel.owner];
   if (!ps) return null;
+  if (nurGeltend(engine, ziel)) return ziel.cardInstance;
   const art = ziel.zoneKind === 'support' ? 'support' : 'ability';
   const zonen = art === 'support' ? ps.supportZones : ps.abilityZones;
   const slot = zonen?.[ziel.heroIdx]?.[ziel.slotIdx] || [];
@@ -55,7 +72,7 @@ function obersteKopie(engine, ziel) {
 
 /** Darf diese Ability-Kopie des Gegners geraubt werden (Zwischenprüfung ohne Nebenwirkung)? */
 function raubbar(engine, ziel) {
-  if (!ziel || (ziel.type !== 'ability' && !ziel.istEchteAbility)) return false;
+  if (!ziel || (ziel.type !== 'ability' && !ziel.istEchteAbility && !nurGeltend(engine, ziel))) return false;
   const hero = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   const inst = obersteKopie(engine, ziel);
@@ -65,14 +82,15 @@ function raubbar(engine, ziel) {
   return true;
 }
 
-/** Ziele auf der EIGENEN Seite, auf die ein Träger passt (Held lebt, Stapel 1–2 hoch, Zone nimmt „Performance"). */
+/** Stapel an Helden, die `pi` KONTROLLIERT, auf die ein Träger passt (Held lebt, Stapel 1–2 hoch, Zone nimmt „Performance"; Abilities zeitweise geliehener Helden sind unberührbar). */
 function eigeneStapel(engine, pi) {
   const out = [];
-  for (const t of engine.getAbilityTargets(pi)) {
+  for (const t of engine.getControlledAbilityTargets(pi)) {
     if (t.type !== 'ability' && !t.istEchteAbility) continue;
     const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
     if (t.level >= 3) continue;   // stufe-ok: Ability-Stapelstufe
+    if (engine.abilityZoneGeschuetzt(obersteKopie(engine, t))) continue;
     const ort = engine.abilityZielOrt(t.owner, t.heroIdx, TRAEGER, t.zoneKind === 'support' ? { wunschSupport: t.slotIdx, wunschArt: 'support' } : { wunschZone: t.slotIdx });
     if (!ort || ort.art !== (t.zoneKind === 'support' ? 'support' : 'ability') || ort.slot !== t.slotIdx) continue;
     out.push(t);
@@ -138,6 +156,7 @@ async function ausleihen(engine, pi, quelle, ziel) {
     id: `${gs.turn}:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 7)}`,
     name, basis, stapelBesitzer, seite: opp, heroIdx: quelle.heroIdx, zoneKind, slotIdx: quelle.slotIdx, heroName,
     zugspieler: opp, armedOnTurn: gs.turn, traegerId: null, nehmer: pi,
+    ...(nurGeltend(engine, quelle) ? { gilt: true } : {}),
     ...(inst._sparrowTrank ? { sparrowTrank: inst._sparrowTrank } : {}),   // Sparrow: die Kopie ist in Wahrheit eine Potion und bleibt es
   };
   liste(gs).push(eintrag);
@@ -164,7 +183,7 @@ async function zurueckgeben(engine, e) {
   const lebt = !!hero?.name && hero.hp > 0;
   // Zielort der Rückgabe: derselbe Platz, sonst irgendein Platz, der die Ability aufnimmt (Stapel < Level 3 …).
   let ort = null;
-  if (lebt) ort = engine.abilityZielOrt(e.seite, e.heroIdx, e.name, e.zoneKind === 'support' ? { wunschSupport: e.slotIdx, wunschArt: 'support', ohneAufstufSperre: true } : { wunschZone: e.slotIdx, ohneAufstufSperre: true });
+  if (lebt) ort = e.gilt ? geltendOrt(engine, e.seite, e.heroIdx, e.name, e.slotIdx) : engine.abilityZielOrt(e.seite, e.heroIdx, e.name, e.zoneKind === 'support' ? { wunschSupport: e.slotIdx, wunschArt: 'support', ohneAufstufSperre: true } : { wunschZone: e.slotIdx, ohneAufstufSperre: true });
   const loeschen = !lebt || !ort;
 
   // Bild + Träger weg.
@@ -203,7 +222,8 @@ async function zurueckgeben(engine, e) {
   if (e.sparrowTrank) inst._sparrowTrank = e.sparrowTrank;
   engine.sync();
   engine.log('zwei_zurueck', { card: e.name, hero: hero.name });
-  await engine.abilityOrtHooks(inst, ort, { _skipReactionCheck: true, _bypassDeadHeroFilter: true, _verwahrungRueckkehr: true });   // kein Anlegen: keine „attached"-Auslöser
+  if (e.gilt) await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: inst.heroIdx, _skipReactionCheck: true, _isMove: true, _verwahrungRueckkehr: true });
+  else await engine.abilityOrtHooks(inst, ort, { _skipReactionCheck: true, _bypassDeadHeroFilter: true, _verwahrungRueckkehr: true });   // kein Anlegen: keine „attached"-Auslöser
   engine.sync();
 }
 

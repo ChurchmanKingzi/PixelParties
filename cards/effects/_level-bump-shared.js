@@ -15,6 +15,17 @@
 // ═══════════════════════════════════════════
 
 /**
+ * Benutzt eine CREATURE den Zauber (`link.kreaturWirkt`): die Stufe ihrer „as if it had <School> N" (`gs._castSchoolOverride`: Demon's Gate 3, Skeleton Priest 1) ist die Grenze,
+ * nicht die Schulen ihres Wirtshelden. `null` = sie braucht für ihn keine Stufe (Skeleton Wizard, Wolflesia …), er kann nie zu hoch werden.
+ */
+function kreaturGrenze(engine, link) {
+  const cd = engine._getCardDB()[link?.cardName], ovr = engine.gs._castSchoolOverride;
+  if (!link?.kreaturWirkt || !cd || !ovr) return null;
+  const stufen = [cd.spellSchool1, cd.spellSchool2].map(s => ovr[s]).filter(n => typeof n === 'number');
+  return stufen.length ? Math.max(...stufen) : null;
+}
+
+/**
  * Was kostet der Zauber dieses Kettenglieds mit Stufe +1, und kann sein Spieler das decken? (`affordable: false` = er würde negiert.)
  * @returns {{ newCost: number, oldCost: number, affordable: boolean }}
  */
@@ -26,6 +37,10 @@ function kostenNachErhoehung(engine, targetLink) {
   const spellName = targetLink.cardName;
   const spellCd = engine._getCardDB()[spellName];
   if (!oppPs || !spellCd || !engine.gs.players[heroSeite]?.heroes?.[castingHi]) return { newCost: 0, oldCost: 0, affordable: true };
+  if (targetLink.kreaturWirkt) {
+    const grenze = kreaturGrenze(engine, targetLink);
+    return { newCost: 0, oldCost: 0, affordable: grenze == null || engine.aktuelleStufe(spellCd, oppIdx) + 1 <= grenze };
+  }
   // Neue Wisdom-Kosten bei Stufe +1: ein ZUSCHLAG (`_levelZuschlaege`, wie Ellie) statt eines Heldenstempels. Der Zuschlag liegt NACH allen Senkungen und Setzungen — die Stufe, die der
   // Zauber gerade WIRKLICH trägt, wird um 1 erhöht (Wisdom-Sweep 26.10.: der frühere Stempel „gedruckte Stufe + 1" sah weder Hand-Rabatte noch Chosen-One-Senkung noch den Kristall und
   // wurde von der Handkopie-Setzung überschrieben). Hand und Ermäßigungen kommen vom Kontrolleur `oppIdx`, der Held von seiner Brettseite `heroSeite`.
@@ -137,4 +152,4 @@ function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
     && !!engine.hasPayableActionFor?.(link.owner, link.cardName, link.heroIdx ?? -1);
 }
 
-module.exports = { stufeErhoehen, kostenNachErhoehung, kostetteAktion };
+module.exports = { kreaturGrenze, stufeErhoehen, kostenNachErhoehung, kostetteAktion };

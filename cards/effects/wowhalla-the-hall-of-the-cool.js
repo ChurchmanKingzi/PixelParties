@@ -57,13 +57,14 @@ module.exports = {
       if (ctx.cardZone !== 'hand') return;
       if (ctx.playedCard?.id !== ctx.card.id) return;
       const engine = ctx._engine;
-      const sizeBefore = engine.getCoolnessStackSize(ctx.cardOwner);
+      delete ctx.card.counters?._stackGesetzt;   // engine-direkt-ok: Merker der eigenen Instanz
       await engine.placeArea(ctx.cardOwner, ctx.card);
       // Seed the Stack from the top of the deck. requireStack is OFF
       // here — Wowhalla creates the Stack from nothing on entry.
       // Hat der onCardEnterZone-Hook (unten) beim Platzieren schon
       // geseedet, wird nicht ein zweites Mal gelegt (A04-cute-01).
-      if (engine.getCoolnessStackSize(ctx.cardOwner) > sizeBefore) return;
+      // (Merker statt Stapelgröße: gegen Cybug RHINOCEROS kann die erste Karte im Eintrittsfenster schon wieder ausgegeben sein.)
+      if (ctx.card.counters?._stackGesetzt) return;
       await ctx.pushDeckTopToCoolnessStack(ctx.cardOwner, { source: CARD_NAME });
     },
 
@@ -106,6 +107,7 @@ module.exports = {
       if (ctx.enteringCard?.id !== ctx.card.id) return;
       const engine = ctx._engine;
       if (engine.getCoolnessStackSize(ctx.cardOwner) > 0) return;   // Als Ruling (Al 26.10.): „leer" heisst Karten zaehlen — `hasCoolnessStack` ist bei liegender Wowhalla auch leer wahr
+      if (ctx.card.counters) ctx.card.counters._stackGesetzt = true;   // engine-direkt-ok: Merker der eigenen Instanz
       await ctx.pushDeckTopToCoolnessStack(ctx.cardOwner, { source: CARD_NAME });
     },
 
@@ -178,6 +180,7 @@ module.exports = {
     });
     if (!confirmed) return null;
     await ctx.popCoolnessStackTo(pi, 'delete', { source: CARD_NAME });
+    if (await engine._passivAusloesungNegiert(CARD_NAME, pi, -1, { quelle: info.source ? { name: info.source.name, owner: info.sourceOwner } : null, sourceOwner: info.sourceOwner, negiert: 'effekt' })) return null;   // „you may … to negate": kettbar, der Preis bleibt bezahlt
     return { negated: true };
   },
 };

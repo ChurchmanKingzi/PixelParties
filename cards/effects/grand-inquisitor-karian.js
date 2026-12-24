@@ -238,7 +238,7 @@ module.exports = {
       // ★ W12 (Al, Q114): Frost/Betaeubung liegen DAUERND still (jede Phase, auch im Gegnerzug) — hier das Netz fuer Status, die ohne
       // `onStatusApplied` auf den Helden kamen. AUSNAHME: Beginn der END-Phase IHRER Seite — dort zaehlt `processStatusExpiry('END')` die
       // Dauer herunter, der Status muss dafuer sichtbar sein (Wiederaufnahme in `onPhaseEnd`).
-      if (ctx.phaseIndex === PHASES.END && engine.gs.activePlayer === ctx.cardOriginalOwner) {
+      if (ctx.phaseIndex === PHASES.END && engine.gs.activePlayer === (hero.permaControlBy ?? ctx.cardOriginalOwner)) {
         _restoreParalysis(hero);
         return;
       }

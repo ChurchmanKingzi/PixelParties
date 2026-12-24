@@ -147,6 +147,8 @@ module.exports = {
         if (!cd || cd.cardType !== 'Spell' || engine.isHandPlayLocked(pi, cn)) continue;
         if (cd.spellSchool1 !== otherSchool && cd.spellSchool2 !== otherSchool) continue;
         if (!engine.heroMeetsLevelReq(feld, heroIdx, cd, lvlOpts)) continue;
+        // Reactions, Surprises und Spells ohne erfüllte Spielbedingung lassen sich jetzt nicht nutzen: dieselben Tore wie beim Ausspielen.
+        if (!engine.kannSofortWirken(pi, heroIdx, cn, feld, { alsZusatzaktion: true, ausHand: true })) continue;
         hasMatch = true; break;
       }
       if (!hasMatch) return;

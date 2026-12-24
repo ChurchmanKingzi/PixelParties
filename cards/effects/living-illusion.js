@@ -81,7 +81,7 @@ function deckKandidaten(engine, gs, pi, heroIdx, physOwner = null) {
     gesehen.add(name);
     const cd = cardDB[name];
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
-    if (engine.effectiveCardLevel(cd, pi) > 3) continue;
+    if (engine.kreaturStufeIn(pi, name, 'deck') > 3) continue;
     if (getFreeZonesForHero(gs, pi, heroIdx, engine, name, physOwner).length === 0) continue;
     if (!engine.platzierbar(name, pi, { seite: physOwner ?? heldSeite(gs, pi, heroIdx), heroIdx, quelle: 'deck' })) continue;
     out.push(name);
@@ -168,7 +168,7 @@ module.exports = {
       for (const name of deck) {
         const cd = cardDB[name];
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
-        const lvl = engine.effectiveCardLevel(cd, pi);
+        const lvl = engine.kreaturStufeIn(pi, name, 'deck');
         if (lvl > 3) continue;
         if (!engine.platzierbar(name, pi, { seite: feld, heroIdx: userHeroIdx, quelle: 'deck' })) continue;
         if (getFreeZonesForHero(gs, pi, userHeroIdx, engine, name).length === 0) continue;   // W63a: Zone je Karte (frei oder geteilt)

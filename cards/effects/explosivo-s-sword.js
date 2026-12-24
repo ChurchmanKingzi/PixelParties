@@ -182,7 +182,7 @@ async function _ausloesen(ctx, excludeKey) {
   await _explode(ctx, excludeKey);
 }
 
-const { heldKoDurchSchaden } = require('./_hooks');
+const { heldKoDurchSchaden, verlaesstSelbst } = require('./_hooks');
 
 module.exports = {
   // Equipment-artifact convention (Blade of the Swamp Witch / Wanted
@@ -208,10 +208,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner)   // Styx 28.9.: Brettseite
-          || ctx.fromHeroIdx !== ctx.card.heroIdx
-          || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 

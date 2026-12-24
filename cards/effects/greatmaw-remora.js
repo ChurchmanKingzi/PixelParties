@@ -205,7 +205,7 @@ module.exports = {
       const leaving = ctx.leavingCard;
       if (!leaving || !ctx.card || leaving.id !== ctx.card.id) return;
       if (ctx.fromZone !== 'support') return;
-      if (leaving.counters?._greatmawRemoraSacrificed) {
+      if (leaving.counters?._greatmawRemoraSacrificed && leaving.counters._sacrificedTurn != null) {   // der Opfer-Stempel fehlt, wenn das Opfer gerettet wurde
         leaving._redirectToDeleted = true;
       }
     },

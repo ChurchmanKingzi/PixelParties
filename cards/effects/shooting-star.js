@@ -97,12 +97,6 @@ module.exports = {
 
       await engine.handZugang(ps, gewaehlt, { von: 'ablage', source: CARD_NAME });
       engine._broadcastEvent('card_reveal', { cardName: gewaehlt, playerIdx: pi });
-      await engine.runHooks('onCardAddedFromDiscardToHand', {
-        playerIdx: pi, cardName: gewaehlt,
-        addedCardName: gewaehlt,
-        _skipReactionCheck: true,
-      });
-
       engine.log('shooting_star', { player: ps.username, card: gewaehlt });
       engine.sync();
     },

@@ -179,7 +179,6 @@ module.exports = {
    */
   nachgewaehren(engine) {
     const gs = engine.gs;
-    if (!(gs.currentPhase >= 2) || !(gs.activePlayer >= 0)) return;
     for (const inst of engine.cardInstances) {
       if (inst.name !== 'Friendship' || inst.counters?._fsZug === gs.turn || inst.faceDown || !engine.istWirksameAbility(inst)) continue;
       const hero = gs.players[inst.owner]?.heroes?.[inst.heroIdx];

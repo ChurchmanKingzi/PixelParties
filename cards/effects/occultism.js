@@ -125,7 +125,7 @@ module.exports = {
           id: `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
           type: 'equip',
           owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
-          cardName: c.cardName, cardInstance: c.inst,
+          cardName: c.cardName, cardInstance: c.inst, istOpfer: true,
         };
       }
       // Hand ids are derived by `indexOf(cardName)`, so two copies of the
@@ -162,6 +162,70 @@ module.exports = {
     if (!sacInst) return false;
     const isHandSub = sacTarget.type === 'hand' || sacInst.zone === 'hand';
 
+    // ── Preis: das Opfer. Fällig, sobald das Ziel gewählt ist (`onTargetChosen`), VOR den Reaktionen darauf — negiert eine (Dream Dust), ist es bezahlt.
+    const sacName = sacInst.name;
+    let bezahlt = false;
+    const opfern = async () => {
+      if (bezahlt) return true;   // neue Zielwahl nach totem Ziel
+      bezahlt = true;
+      // Capture sacrifice-site coordinates BEFORE actionDestroyCard
+      // moves the instance to discard (zoneSlot survives, but using a
+      // local snapshot keeps the beam origin readable.).
+      const sacOwner    = sacInst.owner;
+      const sacHeroIdx  = sacInst.heroIdx;
+      const sacZoneSlot = sacInst.zoneSlot;
+
+      // ── Sacrifice: animation → hook → destroy. ──
+      // A hand substitute has no board slot to plunge a knife into, so
+      // the zone animation is board-only.
+      if (!isHandSub) {
+        engine._broadcastEvent('play_zone_animation', {
+          type: 'knife_sacrifice',
+          owner: sacOwner, heroIdx: sacHeroIdx, zoneSlot: sacZoneSlot,
+        });
+        await engine._delay(550);
+      }
+
+      await engine.runHooks(HOOKS.ON_CREATURE_SACRIFICED, {
+        creature: sacInst,
+        cardName: sacName,
+        owner: sacOwner,
+        heroIdx: sacHeroIdx,
+        zoneSlot: sacZoneSlot,
+        source: { name: CARD_NAME, owner: pi, heroOwner: feld, heroIdx },
+        _skipReactionCheck: true,
+      });
+      if (isHandSub) {
+        // Hand substitute: route it to discard by hand, mirroring
+        // `resolveSacrificeCost`. NO ON_CREATURE_DEATH — the card never
+        // entered the board, and on-death watchers (Hell Fox & co.) must
+        // not fire for a card sacrificed straight from hand. The
+        // hand→discard flight runs only NOW, after the hook above has
+        // resolved the card's own on-sacrifice reward (Chosen Sacrifice's
+        // draw / gold choice), so exactly one flight plays.
+        engine.handErsatzAblegen(sacInst);
+      } else {
+        delete engine.gs._opferFizzle;   // v1313: nur DIESES Opfer zaehlt
+        await engine.actionDestroyCard(
+          { name: CARD_NAME, owner: pi, heroOwner: feld, heroIdx },
+          sacInst,
+          // Kosten-Zahlung des eigenen Besitzers, kein Fremdzugriff —
+          // Schutzkarten dürfen den Tribut nicht abfangen, nachdem der
+          // Nutzen schon eingestrichen wurde (Als Ruling vom 1.8.).
+          { isSacrifice: true },
+        );
+        // ★ v1313 (Als Vorgabe 23.9.): Wurde das Opfer gerettet (Barrier of
+        // Undying), ist der Preis nicht bezahlt — der Effekt fizzelt. Die
+        // Marke bleibt fuer den Aufrufer-Weg stehen (Einsatz verbraucht).
+        if (engine.gs._opferFizzle) {
+          engine.log('sacrifice_fizzle', { card: CARD_NAME, player: engine.gs.players[pi]?.username, reason: 'saved' });
+          engine.sync();
+          return false;
+        }
+      }
+      return true;
+    };
+
     // ── Step 2: pick a damage target. ──
     const damageTarget = await ctx.promptDamageTarget({
       side: 'any',
@@ -173,72 +237,13 @@ module.exports = {
       confirmLabel: `🔥 ${damage} Damage!`,
       confirmClass: 'btn-danger',
       cancellable: true,
+      noSpellCancel: true,   // Ability, kein Spell
+      onTargetChosen: opfern,
       // „sacrifice a Creature … to choose a target": der Tribut ist beim Wählen schon weg — er ist kein Ziel
       // (die Frage steht nur wegen der Abbruchregel VOR dem Opfer; sonst verpuffte der Schaden am toten Tribut).
       condition: (t) => !(t.cardInstance && t.cardInstance.id === sacInst.id),
     });
-    if (!damageTarget) return false;
-
-    // ══════════════════════════════════════════════════════════════
-    //  Both selections confirmed — commit cost and effect together.
-    // ══════════════════════════════════════════════════════════════
-
-    // Capture sacrifice-site coordinates BEFORE actionDestroyCard
-    // moves the instance to discard (zoneSlot survives, but using a
-    // local snapshot keeps the beam origin readable.).
-    const sacOwner    = sacInst.owner;
-    const sacHeroIdx  = sacInst.heroIdx;
-    const sacZoneSlot = sacInst.zoneSlot;
-    const sacName     = sacInst.name;
-
-    // ── Sacrifice: animation → hook → destroy. ──
-    // A hand substitute has no board slot to plunge a knife into, so
-    // the zone animation is board-only.
-    if (!isHandSub) {
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'knife_sacrifice',
-        owner: sacOwner, heroIdx: sacHeroIdx, zoneSlot: sacZoneSlot,
-      });
-      await engine._delay(550);
-    }
-
-    await engine.runHooks(HOOKS.ON_CREATURE_SACRIFICED, {
-      creature: sacInst,
-      cardName: sacName,
-      owner: sacOwner,
-      heroIdx: sacHeroIdx,
-      zoneSlot: sacZoneSlot,
-      source: { name: CARD_NAME, owner: pi, heroOwner: feld, heroIdx },
-      _skipReactionCheck: true,
-    });
-    if (isHandSub) {
-      // Hand substitute: route it to discard by hand, mirroring
-      // `resolveSacrificeCost`. NO ON_CREATURE_DEATH — the card never
-      // entered the board, and on-death watchers (Hell Fox & co.) must
-      // not fire for a card sacrificed straight from hand. The
-      // hand→discard flight runs only NOW, after the hook above has
-      // resolved the card's own on-sacrifice reward (Chosen Sacrifice's
-      // draw / gold choice), so exactly one flight plays.
-      engine.handErsatzAblegen(sacInst);
-    } else {
-      delete engine.gs._opferFizzle;   // v1313: nur DIESES Opfer zaehlt
-      await engine.actionDestroyCard(
-        { name: CARD_NAME, owner: pi, heroOwner: feld, heroIdx },
-        sacInst,
-        // Kosten-Zahlung des eigenen Besitzers, kein Fremdzugriff —
-        // Schutzkarten dürfen den Tribut nicht abfangen, nachdem der
-        // Nutzen schon eingestrichen wurde (Als Ruling vom 1.8.).
-        { isSacrifice: true },
-      );
-      // ★ v1313 (Als Vorgabe 23.9.): Wurde das Opfer gerettet (Barrier of
-      // Undying), ist der Preis nicht bezahlt — der Effekt fizzelt. Die
-      // Marke bleibt fuer den Aufrufer-Weg stehen (Einsatz verbraucht).
-      if (engine.gs._opferFizzle) {
-        engine.log('sacrifice_fizzle', { card: CARD_NAME, player: engine.gs.players[pi]?.username, reason: 'saved' });
-        engine.sync();
-        return true;
-      }
-    }
+    if (!damageTarget) return bezahlt;   // abgebrochen — oder nach dem Opfer negiert/verpufft: der Einsatz ist verbraucht
 
     // ── Damage: beam from the ACTIVATED OCCULTISM to the target. ──
     //

@@ -95,11 +95,13 @@ function mitwandererDerSpalte(engine, seite, col) {
  * Wohin wandern die Puppets UND die Support-Zonen-Abilities beim Tausch von Spalte `a` und `b`? { ok, moves: [{ mover, nach }] }.
  * Plätze der Zielspalte: leer, oder von einer Karte belegt, die selbst auszieht. Alle anderen Karten bleiben liegen und blockieren.
  * Gleicher Slot-Index, wenn frei, sonst der niedrigste freie.
+ * Karten, die nur als Ability GELTEN (Cloak of Edge), wandern mit, WENN drüben Platz ist, sonst bleiben sie liegen (Spielgestalter 24.12.2026) — sie verhindern den Tausch nie.
  */
 function puppetPlan(engine, seite, a, b) {
-  return SM.planeVerlagerung(engine,
-    { seite, col: a, movers: mitwandererDerSpalte(engine, seite, a) },
-    { seite, col: b, movers: mitwandererDerSpalte(engine, seite, b) });
+  const plan = (mitGeltenden) => SM.planeVerlagerung(engine, ...[a, b].map(col => ({ seite, col,
+    movers: [...mitwandererDerSpalte(engine, seite, col), ...(mitGeltenden ? SM.geltendeAbilities(engine, seite, col) : [])] })));
+  const ganz = plan(true);
+  return ganz.ok ? ganz : plan(false);
 }
 
 /** Darf dieses Paar tauschen? (zwei lebende Helden derselben Brettseite, Puppets finden Platz) */
@@ -153,7 +155,8 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   const plan = puppetPlan(engine, seite, a, b);
   if (!plan.ok) return false;   // Puppets fänden keinen Platz: kein Tausch (die Zielwahl lässt so ein Paar gar nicht zu)
   const traeger = engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === seite
-    && (c.heroIdx === a || c.heroIdx === b) && traegtWirtsbonus(engine, c));
+    && (c.heroIdx === a || c.heroIdx === b) && traegtWirtsbonus(engine, c)
+    && !plan.moves.some(m => m.mover.insts.includes(c)));   // Cloak of Edge zieht mit ihrem Hero: für sie wechselt der Wirt nicht
 
   // ── ① Abgang der Ausrüstung/Anhängsel vom ALTEN Wirt (Boni zurück) ──
   for (const inst of traeger) {
@@ -163,7 +166,7 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
       fromOwner: inst.owner, toZone: 'support',
       _skipReactionCheck: true,
       _equipLostGemeldet: true,
-      _teleportBewegung: true,   // 24.10.: nur ein Platzwechsel der Spalten — Xalibur räumt hier NICHT ab (die Erlaubnis wird NACH dem Tausch geprüft, siehe `raeumeNachTausch`)
+      _teleportBewegung: true,   // 24.10.: nur ein Platzwechsel der Spalten — die Karte LIEGT weiter in ihrer Spalte (Flying Island: Extra-Zonen bleiben; Diver Helmet, Shipwrecked: Area-Schutz bleibt); Xalibur räumt hier NICHT ab (die Erlaubnis wird NACH dem Tausch geprüft, siehe `raeumeNachTausch`)
     });
     if (inst.counters?._atkTraeger) engine.actionRevokeAtkAmTraeger(inst);
     await engine.fireEquipLost(inst, {
@@ -226,12 +229,12 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
     if (inst.zone !== 'support') continue;
     await engine.runHooks('onCardEnterZone', {
       _onlyCard: inst, enteringCard: inst, toZone: 'support', toHeroIdx: inst.heroIdx,
-      _skipReactionCheck: true, _isMove: true, _fromOwner: seite, _fromHeroIdx: inst.heroIdx,
+      _skipReactionCheck: true, _isMove: true, _fromOwner: seite, _fromHeroIdx: inst.heroIdx, _teleportBewegung: true,
     });
     await engine.runHooks('onPlay', {
       _onlyCard: inst, playedCard: inst, card: inst, cardName: inst.name, zone: 'support',
       heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-      _skipReactionCheck: true, _isMove: true,
+      _skipReactionCheck: true, _isMove: true, _teleportBewegung: true,
     });
     const sk = require('./_loader').loadCardEffect(inst.name);
     if (typeof sk?.attachmentMovedToHost === 'function') {
@@ -253,6 +256,8 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   // Hat ein Held dadurch seine Erlaubnis für Abilities in Support Zones verloren (Xalibur blieb in der alten Spalte liegen), gehen diese Abilities
   // NACH dem Tausch (auch nach dem Wechsel der Ausrüstung) in die Ablage; die übrigen Spalten gleichen ihre Abilities ab.
   await SM.raeumeNachTausch(engine, verlagert, CARD_NAME);
+  // Schutz vor Areas (Shipwrecked hängt am KONTROLLEUR des Heros, nicht an der Spalte): Barrel Home / Gigalopolis einmal am fertigen Brett abgleichen.
+  await require('./_zonen-welt-shared').abgleichen(engine);
   if (typeof engine._refreshAscensionReadiness === 'function') { try { engine._refreshAscensionReadiness(); } catch { /* Beiwerk */ } }
   engine.log('teleport', {
     player: gs.players[wirker]?.username,

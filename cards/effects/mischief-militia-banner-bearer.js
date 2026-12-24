@@ -104,7 +104,7 @@ module.exports = {
   },
 
   /**
-   * Returns { damageReduced, effectNegated } for the engine to apply.
+   * Returns { damageReduced } for the engine to apply.
    * Also Freezes the target for 2 turns. Banner Bearer's body is
    * placed by the engine's Creature-surprise post-resolution flow.
    */
@@ -182,15 +182,9 @@ module.exports = {
     if (tk) { engine.sync(); return { activated: true }; }   // nichts zu senken; die Platzierung uebernimmt die Engine
 
     // ── Return reduction directives to the engine ──
-    // The window applies `damageReduced` to `entry.amount`; if amount
-    // drops to 0, `effectNegated` short-circuits the rest of the batch
-    // entry. Use explicit negation when 150 ≥ incoming so the engine
-    // skips the residual zero-damage path entirely (animations stay
-    // sane).
-    // W25a (N1-14): ist die Reduktion gesperrt (Dichotomy of Luna and Tempeste), wird auch nichts „weg-reduziert" – kein Negieren, der Schaden bleibt (die Engine
-    // setzt `damageReduced` dann auf 0).
-    const gesperrt = engine._surpriseReduktionGesperrt?.(target, sourceInfo.cardInstance) === true;
-    const effectNegated = DAMAGE_REDUCTION >= incoming && !gesperrt;
-    return { damageReduced: DAMAGE_REDUCTION, effectNegated };
+    // Nur eine SENKUNG, nie eine Negation: ob der Schaden sich senken laesst
+    // („cannot be reduced": Ida, Club of Gobbo, Rockfall, Dichotomy …),
+    // entscheidet die Engine; faellt er auf 0, verfaellt der Treffer dort.
+    return { damageReduced: DAMAGE_REDUCTION };
   },
 };

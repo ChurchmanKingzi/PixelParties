@@ -33,6 +33,8 @@
 //  Erlaubnis, keine Grundregel.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Club of Gobbo';
 const ATK_BONUS = 30;
 
@@ -74,10 +76,7 @@ module.exports = {
 
     /** Abgelegt, zerstoert, umgehaengt: Bonus zurueck. */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner)   // Styx 28.9.: Brettseite
-        || ctx.fromHeroIdx !== ctx.card.heroIdx
-        || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 
@@ -100,7 +99,7 @@ module.exports = {
       // eigener Rueckstoss bleibt minderbar — „eigen" nach Kontrolle (Styx 28.9.)
       if (ctx._engine.heroSideOf(zielSeite, ctx.target) === ctx.cardOwner) return;
 
-      ctx.lockReduction();
+      ctx.lockReduction({ ganz: true });
       ctx.setFlag('cannotBeNegated', true);
       ctx.setFlag('_unreduzierbar', true);   // QUELLEN-seitig unreduzierbar (Hydra Blood Arrow nullt diesen Treffer nicht)
     },
@@ -114,7 +113,7 @@ module.exports = {
         if (!e.inst) continue;
         if ((e.inst.controller ?? e.inst.owner) === ctx.cardOwner) continue;
 
-        e.cannotBeReduced = true;
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });
         e.canBeNegated = false;
         e._unreduzierbar = true;   // QUELLEN-seitig unreduzierbar (Hydra Blood Arrow nullt diesen Treffer nicht)
       }

@@ -12,9 +12,9 @@
 //     ist der Mizune-Plan) UND Status-Ticks
 //     (Als Ruling: Burn/Poison = "any damage").
 //     Wirkung: den Schaden um 100 reduzieren
-//     (`{ damageReduced: 100 }`). Echter Schaden
-//     ("cannot be reduced") laeuft an diesem
-//     Fenster konstruktionsbedingt vorbei.
+//     (`{ damageReduced: 100 }`). „Cannot be
+//     reduced" bleibt voll (die Engine verwirft die
+//     Senkung), angeboten wird sie trotzdem.
 //
 //  2. DISCARD-RIDER (v697-Fenster): jedes Ziel
 //     unter eigener Kontrolle (lebende Helden +

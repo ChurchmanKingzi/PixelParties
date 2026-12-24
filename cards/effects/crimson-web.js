@@ -70,7 +70,7 @@ function loeser(engine, inst) {
 /** Find a free Support Zone slot index on the given Hero, or -1. */
 function findFreeSupportSlot(ps, heroIdx) {
   const zones = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if ((zones[si] || []).length === 0) return si;
   }
   return -1;
@@ -236,8 +236,10 @@ module.exports = {
     // Das Netz betrifft den Angreifer: Balloons & Co. („would be affected by an opponent's Surprise") kommen VOR dem Anlegen dran. Ist er unbeeinflusst, haftet das Netz nicht („if possible") —
     // negiert wird trotzdem, die Karte geht in die Ablage (derselbe Rückfall wie ohne freien Platz).
     await engine.heroAffectWindow(attackerOwner, attackerHi, ctx.card);
-    const haftetNicht = engine.hasEffectImmunity(attackerOwner, attackerHi, ctx.card);
-    const freeSlot = haftetNicht ? -1 : findFreeSupportSlot(attackerPs, attackerHi);
+    let haftetNicht = engine.hasEffectImmunity(attackerOwner, attackerHi, ctx.card);
+    let freeSlot = haftetNicht ? -1 : findFreeSupportSlot(attackerPs, attackerHi);
+    // Energy Aura & Co. negieren, dass dieser Spell den Angreifer betrifft: das Netz kann nicht haften (sonst bliebe es wirkungslos in seiner Zone).
+    if (freeSlot >= 0 && engine.heroSpellWardBlocks(attackerHero, CARD_NAME)) { haftetNicht = true; freeSlot = -1; }
     const ownerPs = gs.players[zonenSeite];
     const inst = ctx.card;
 

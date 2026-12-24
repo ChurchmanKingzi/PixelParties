@@ -92,6 +92,7 @@ const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODE
 
 module.exports = {
   activeIn: ['hero'],
+  bypassDeadHeroFilterHooks: ['afterDamage'],   // auch der tödliche Treffer erhöht ihre ATK (dauerhaft)
 
   // „This Hero's HP cannot be healed in any way" — s. Kopf, Punkt 3.
   hpCannotBeHealed: true,
@@ -154,11 +155,9 @@ module.exports = {
       if (tgtPi !== ctx.cardOriginalOwner) return;
       if (tgtHi !== ctx.cardHeroIdx) return;
 
-      const amount = ctx.amount || 0;
+      const amount = ctx.realDealt ?? ctx.amount ?? 0;   // „by the same amount": der wirklich erlittene Schaden (tödlicher Treffer: nur die Rest-HP, wie Smugness)
       if (amount <= 0) return;
-      // The runHooks filter already drops Mirjam's listener if she
-      // died from this hit; this is just a defensive double-check.
-      if (target.hp <= 0) return;
+      // Auch tödlicher Schaden zählt (Guardian Angel rettet sie, Wiederbelebung holt sie mit der höheren ATK zurück) — `bypassDeadHeroFilterHooks` oben.
 
       // W54a: DAUERHAFTER Zuwachs ueber den Baustein (Trichter: Fluch-Zwischenspeicher, ATK-Auren, Anzeige; Buchfuehrung hero.permAtkDelta ueberlebt Aufstieg/Abstieg).
       // Vorher direkt `target.atk += amount` — am Trichter vorbei (unter Fluch wuchs die sichtbare ATK trotz „always 0").

@@ -21,8 +21,8 @@ const SPELL_SCHOOLS = new Set([
   'Decay Magic', 'Summoning Magic',
 ]);
 
-function heroHasSpellSchoolAbility(ps, heroIdx) {
-  const abZones = ps?.abilityZones?.[heroIdx] || [];
+function heroHasSpellSchoolAbility(gs, seite, heroIdx, engine) {
+  const abZones = engine ? engine.abilityStapelNamen(seite, heroIdx) : (gs.players[seite]?.abilityZones?.[heroIdx] || []);
   for (const slot of abZones) {
     if (!slot || slot.length === 0) continue;
     if (SPELL_SCHOOLS.has(slot[0])) return true;
@@ -35,7 +35,7 @@ function heroHasSpellSchoolAbility(ps, heroIdx) {
 function getDeadOwnedTargetsNoSchool(gs, pi, engine) {
   if (engine) {
     return engine.getControlledHeroTargets(pi, { defeated: true })
-      .filter(t => !heroHasSpellSchoolAbility(gs.players[t.owner], t.heroIdx));
+      .filter(t => !heroHasSpellSchoolAbility(gs, t.owner, t.heroIdx, engine));
   }
   const ps = gs.players[pi];
   const targets = [];
@@ -44,7 +44,7 @@ function getDeadOwnedTargetsNoSchool(gs, pi, engine) {
     if (!hero?.name) continue;
     if (hero.hp > 0) continue;
     if (hero._originalOwner !== undefined && hero._originalOwner !== pi) continue;
-    if (heroHasSpellSchoolAbility(ps, hi)) continue;
+    if (heroHasSpellSchoolAbility(gs, pi, hi, engine)) continue;
     targets.push({
       id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi,
       cardName: hero.name,
@@ -208,12 +208,10 @@ module.exports = {
       engine.sync();
 
       // Revive the chosen dead hero with current = max = leftover.
-      // `maxHpCap: leftover` sets `hero.maxHpCapped = leftover`, locking
-      // future increases to that ceiling — matches the Resuscitation /
-      // Death pattern. The revive HP is also leftover.
+      // `ohneDeckel`: anders als Divine Gift of Death oder Resuscitation Potion verbietet der Text kein späteres Erhöhen (Toughness, Life Serum …).
       if (leftover > 0) {
         await engine.actionReviveHero(reviveT.owner ?? pi, reviveT.heroIdx, leftover, {
-          maxHpCap: leftover,
+          maxHpCap: leftover, ohneDeckel: true,
           source: 'Divine Gift of Equality',
         });
       } else {

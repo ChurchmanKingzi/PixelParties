@@ -156,8 +156,7 @@ module.exports = {
       if (!source || (source.heroOwner ?? source.owner) !== (ctx.cardHeroOwner ?? pi) || source.heroIdx !== heroIdx) return;
 
       // Only during spell/attack resolution (spellDamageLog exists)
-      const log = gs._spellDamageLog;
-      if (!log || log.length !== 1) return;
+      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ nachWahl: true })) return;
 
       // Skip status/self damage types. 'hero' (v905) kommt dazu:
       // Heldeneffekt-Schaden lief bis dahin als 'other' und war damit
@@ -179,6 +178,11 @@ module.exports = {
       });
     },
 
+    // True Damage gegen einen Helden (Rockfall, Piercer of Heavens, Surefire Shot …): „cannot be reduced or negated" verbietet nur Senken. Ein bloß umgeleiteter Treffer zählt nicht noch einmal.
+    beforeTrueDamage: async (ctx) => {
+      if (!ctx.nurUmgeleitet) await module.exports.hooks.beforeDamage(ctx);
+    },
+
     // ★ W39a (Al, 22.10.2026: alle Attack-Leser): „Any direct damage this Hero deals with Attacks and Spells against a single target" gilt auch für Kreaturen als Ziel
     // (bisher nur der Heldenpfad `beforeDamage`).
     beforeCreatureDamageBatch: async (ctx) => {
@@ -186,8 +190,7 @@ module.exports = {
       const gs = engine.gs;
       const entries = ctx.entries || [];
       if (entries.length !== 1) return;
-      const log = gs._spellDamageLog;
-      if (!log || log.length !== 1) return;
+      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ nachWahl: true })) return;
       const skipTypes = new Set(['burn', 'poison', 'recoil', 'status', 'other', 'hero']);
       const e = entries[0];
       if (e.cancelled || e.isStatusDamage || skipTypes.has(e.type)) return;

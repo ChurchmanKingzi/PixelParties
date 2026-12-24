@@ -35,7 +35,7 @@ const MAX_TGTS  = 3;
 /** Find a free Support Zone slot for `heroIdx` on player `pi`, or -1. */
 function findFreeSlot(ps, heroIdx) {
   const sz = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if (((sz[si] || []).length) === 0) return si;
   }
   return -1;
@@ -158,7 +158,7 @@ module.exports = {
    * free slot.)
    */
   spellPlayCondition(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine).length > 0;
+    return attachmentHostsFor(gs, pi, engine, { nutzer: true }).length > 0;
   },
   attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
 
@@ -183,7 +183,7 @@ module.exports = {
       // „Attach this Spell to the user / the Hero that uses it": NUR der
       // Caster-Held (kein anderer, auch wenn er keinen Platz hat).
       const res = await attachToHero(ctx, CARD_NAME, {
-        preferCaster: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
+        preferCaster: true, nutzer: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
         description: 'Choose a Hero you control to attach Gathering Storm to.',
         confirmLabel: '⛈️ Attach!', animationType: 'electric_strike',
       });

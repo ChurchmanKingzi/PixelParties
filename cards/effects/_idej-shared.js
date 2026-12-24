@@ -43,7 +43,7 @@ function isIdejProjection(name) {
 function freeSupportSlots(ps, heroIdx) {
   const sz = (ps?.supportZones || [])[heroIdx] || [];
   const out = [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, heroIdx); s++) {
     if (((sz[s] || []).length) === 0) out.push(s);
   }
   return out;
@@ -67,16 +67,20 @@ function heroHasIdejSword(engine, pi, heroIdx) {
  * `opts.fromPile` ('deck' | 'hand' | 'discard') broadcasts a
  * `play_pile_transfer` so the card visibly flies from that pile into
  * the Support Zone slot.
+ *
+ * `opts.seite`: Brettseite des Heroes, wenn `pi` ihn nur übernommen hat — die Karte liegt dort, gehört aber `pi` (`originalOwner`).
  */
 async function attachIdejCardToHero(engine, pi, heroIdx, cardName, opts = {}) {
-  const ps = engine.gs.players[pi];
+  const seite = opts.seite ?? pi;
+  const ps = engine.gs.players[seite];
   if (!ps) return null;
   if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
   const slots = freeSupportSlots(ps, heroIdx);
   if (slots.length === 0) return null;
   const slot = (Number.isInteger(opts.slot) && slots.includes(opts.slot)) ? opts.slot : slots[0];   // opts.slot: vom Spieler gewählte freie Zone (Idej Projector)
-  engine.zoneEinsetzen(pi, heroIdx, slot, cardName, { ersetzen: true });
-  const inst = engine._trackCard(cardName, pi, 'support', heroIdx, slot);
+  engine.zoneEinsetzen(seite, heroIdx, slot, cardName, { ersetzen: true });
+  const inst = engine._trackCard(cardName, seite, 'support', heroIdx, slot);
+  if (seite !== pi) inst.originalOwner = pi;
   // Flight: the card visibly travels from its source pile into the slot.
   // Hoerbar wie jedes andere Anlegen (Als Befund 26.9.: zu Spielbeginn
   // war es stumm): Abflug mit dem Zieh-Woosh, Landung mit `placement` —
@@ -84,6 +88,7 @@ async function attachIdejCardToHero(engine, pi, heroIdx, cardName, opts = {}) {
   if (opts.fromPile) {
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName,
+      ...(seite !== pi ? { fromOwner: pi, toOwner: seite } : {}),
       from: opts.fromPile, to: 'support',
       toHeroIdx: heroIdx, toSlotIdx: slot,
       ...(opts.fromPile === 'deck' ? { sfx: 'draw' } : {}),
@@ -150,10 +155,12 @@ async function idejLordStartOfGame(ctx, caps) {
   const pi = ctx.cardOwner;
   const heroIdx = ctx.cardHeroIdx;
   const ps = gs.players[pi];
-  if (!ps) return;
-  const lordName = ps.heroes?.[heroIdx]?.name || 'Idej Lord';
+  const seite = ctx.cardHeroOwner ?? pi;   // Brettseite des Lords (Effekt durch einen übernommenen Hero gewonnen)
+  const brett = gs.players[seite];
+  if (!ps || !brett) return;
+  const lordName = brett.heroes?.[heroIdx]?.name || 'Idej Lord';
 
-  const free = freeSupportSlots(ps, heroIdx).length;
+  const free = freeSupportSlots(brett, heroIdx).length;
   if (free === 0) return;
 
   const projInDeck = (ps.mainDeck || []).filter(n => n === PROJECTION_NAME).length;
@@ -184,7 +191,7 @@ async function idejLordStartOfGame(ctx, caps) {
   // the first Idej prompt opens — once per game. Puzzle mode shows no
   // such announcement (app-board.jsx skips it for isPuzzle), so the
   // wait would be pure dead air there — skip it (matches Hel / Sid).
-  if (!gs._idejOpeningDelayDone) {
+  if (!gs._idejOpeningDelayDone && !ctx.gainedEffect) {
     gs._idejOpeningDelayDone = true;
     engine.sync();
     if (!engine.isPuzzle) await engine._delay(3800);
@@ -227,11 +234,11 @@ async function idejLordStartOfGame(ctx, caps) {
     // Attach one at a time — each card flies from the deck into its
     // Support Zone slot, with a beat between so they land in sequence.
     for (let i = 0; i < picked.length; i++) {
-      if (freeSupportSlots(ps, heroIdx).length === 0) break;
+      if (freeSupportSlots(brett, heroIdx).length === 0) break;
       const name = picked[i];
       const _taken_di = await engine.takeFromPile(ps, 'deck', name, { source: '_idej-shared' });   // v820: Stapel-Schicht
       if (!_taken_di) continue;
-      const inst = await attachIdejCardToHero(engine, pi, heroIdx, name, { fromPile: 'deck' });
+      const inst = await attachIdejCardToHero(engine, pi, heroIdx, name, { fromPile: 'deck', seite });
       if (inst) attached.push(name);
       else engine.legeInStapel(ps, 'deck', name, { still: true });   // nicht angelegt: zurück unter das Deck (wie bisher)
       if (i < picked.length - 1) await engine._delay(750);

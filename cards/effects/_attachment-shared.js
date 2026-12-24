@@ -50,7 +50,7 @@ const ANHAENGSEL_BELIEBIG = 'Light Ball';
 function freeSlots(ps, heroIdx, engine = null, seite = null, cardName = null) {
   const slots = ps?.supportZones?.[heroIdx] || [];
   const out = [];
-  const n = (engine && seite != null && cardName) ? require('./_moana-shared').anlegeZonenZahl(engine, seite, heroIdx, cardName) : 3;
+  const n = (engine && seite != null && cardName) ? require('./_moana-shared').anlegeZonenZahl(engine, seite, heroIdx, cardName) : require('./_hooks').grundZonen(ps, heroIdx);
   for (let si = 0; si < n; si++) if (!slots[si] || slots[si].length === 0) out.push(si);
   return out;
 }
@@ -64,6 +64,9 @@ function freeSlots(ps, heroIdx, engine = null, seite = null, cardName = null) {
  * Charme und Love Shot nicht) — mit ihrer Brettseite als `side`.
  * `heroFilter` bekommt die Seite als drittes Argument und muss sie
  * pruefen, wenn er nur Indizes vergleicht. `opts.nurEigene` schaltet das ab.
+ *
+ * `opts.nutzer`: „Attach this card to THE USER" — der übernommene Hero, der die Karte gerade wirkt (`gs._wirkerSeite`), ist immer ein Wirt, auch wenn die Übernahme sonst kein Anlegen
+ * erlaubt (Love Shot, Spielgestalter 24.12.2026); nur „unaffected by your cards" (Golden Apple …) und gesperrte Zonen (Charme Lv3) halten ihn heraus.
  *
  * `opts.anhaengsel` = Kartenname. Nur Karten OHNE Subtyp Attachment muessen ihn nennen (Alliance …): fuer sie oeffnet Tempeste Moana die
  * Zusatzzonen von Flying Island nicht (`_moana-shared.js`).
@@ -97,6 +100,9 @@ function candidateHosts(gs, pi, engine, opts = {}) {
   if (!opts.sides && !opts.nurEigene && typeof engine?.fremdAusruestHelden === 'function') {
     for (const { physOwner, heroIdx } of engine.fremdAusruestHelden(pi)) nimm(physOwner, heroIdx);
   }
+  const w = opts.nutzer && !opts.sides && engine ? gs._wirkerSeite : null;
+  if (w && w.pi === pi && isSeat(gs, w.heroOwner) && w.heroOwner !== pi && !out.some(h => h.side === w.heroOwner && h.heroIdx === w.heroIdx)
+    && !engine.heroImmunGegenEigene(w.heroOwner, w.heroIdx, pi)) nimm(w.heroOwner, w.heroIdx);
   return out;
 }
 
@@ -121,7 +127,7 @@ function nutzerHatPlatz(cardName) {
   return (gs, pi, heroIdx, cardData, engine) => {
     if (!engine) return true;
     const seite = require('./_hooks').heldSeite(gs, pi, heroIdx);   // geliehener Wirker: seine Brettseite
-    return candidateHosts(gs, pi, engine, { anhaengsel: cardName, heroFilter: (h, hi, side) => hi === heroIdx && side === seite }).length > 0;
+    return candidateHosts(gs, pi, engine, { anhaengsel: cardName, nutzer: true, heroFilter: (h, hi, side) => hi === heroIdx && side === seite }).length > 0;
   };
 }
 
@@ -174,7 +180,8 @@ async function _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts = {}) {
   const pi = ctx.cardOwner;
   const quelle = ctx.card;
   // Eigener Wirt: „your opponent chooses one of their own Heroes" (Party Crasher). Kein zweites Fenster, wenn der Held schon beim Spielen genannt war (Kettenfenster `chosenHero`).
-  if (host.owner === pi) {
+  const eigener = (h) => h.owner === pi || engine.heroSideOf(h.owner, gs.players[h.owner]?.heroes?.[h.heroIdx]) === pi;   // auch der übernommene Hero, der sie wirkt (Love Shot)
+  if (eigener(host)) {
     const beimSpielen = !opts.ignoreDropHints && Number.isInteger(gs._attachmentHeroIdx) && gs._attachmentHeroIdx >= 0;
     if (beimSpielen || engine._inPostTargetWindow) return host;
     const ziel = [{ type: 'hero', owner: host.owner, heroIdx: host.heroIdx, cardName: gs.players[host.owner]?.heroes?.[host.heroIdx]?.name }];
@@ -239,10 +246,25 @@ async function _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts = {}) {
       engine.log('attachment_redirected', { card: CARD_NAME, to: neu.cardName });
       host = { owner: neu.owner, heroIdx: neu.heroIdx, slotIdx: neu._autoSlot };
       // Der neue Held wird seinerseits „getroffen" (nur gegnerische Helden).
-      if (host.owner !== pi && await trefferFenster(host)) return null;
+      if (!eigener(host) && await trefferFenster(host)) return null;
     }
   }
   return host;
+}
+
+/**
+ * Wirte, deren Hero `pi` mit dieser Karte nicht WÄHLEN darf (Stealth, Dive Down, Perfect Disguise, Invisibility …) → Set `seite-heroIdx`. Gilt auch für seine freien Zonen, den Drop-Hinweis und
+ * die Automatik, die den Ziel-Prompt umgehen.
+ */
+function gesperrteWirte(engine, pi, hosts, cardName, casterHeroIdx = -1) {
+  if (!engine?.gesperrteHeldenZiele || !cardName) return new Set();
+  const ziele = [];
+  for (const h of hosts) {
+    const id = `hero-${h.side}-${h.heroIdx}`;
+    if (!ziele.some(z => z.id === id)) ziele.push({ id, type: 'hero', owner: h.side, heroIdx: h.heroIdx, cardName: engine.gs.players[h.side]?.heroes?.[h.heroIdx]?.name });
+  }
+  const g = engine.gesperrteHeldenZiele(pi, ziele, { srcData: engine._getCardDB()[cardName] || null, cardName, chooserHeroIdx: casterHeroIdx });
+  return new Set(ziele.filter(z => g.has(z.id)).map(z => `${z.owner}-${z.heroIdx}`));
 }
 
 async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
@@ -259,7 +281,9 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   //     Zusatz-Aktion").
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Wirt eines Anhaengsels ist ein gewaehltes Ziel — ein geblendeter Wirker darf nur Helden waehlen, die sein Kontrolleur
   // kontrolliert. Hier (vor Drop-Hinweis, Caster-Standard und Automatik, die den Picker umgehen) ausgegraut; der Picker markiert dasselbe noch einmal.
+  const unwaehlbar = gesperrteWirte(engine, pi, alle, CARD_NAME, ctx.cardHeroIdx);
   const gedimmt = (h) => !!opts.heroDim?.(gs.players[h.side]?.heroes?.[h.heroIdx], h.heroIdx, h.side, engine)
+    || unwaehlbar.has(`${h.side}-${h.heroIdx}`)
     || !!engine.blindWirtGesperrt?.(ctx.card, h.side, h.heroIdx);
   const hosts = alle.filter(h => !gedimmt(h));
   if (hosts.length === 0) { gs._spellCancelled = true; return null; }

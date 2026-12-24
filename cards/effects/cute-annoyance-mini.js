@@ -158,25 +158,27 @@ module.exports = {
       description: 'Pick a "Cute" Creature from your deck to add to your hand.',
       cancellable: false, // discard already paid — must commit to a pick
     });
-    const chosenName = pick?.cardName;
+    let chosenName = pick?.cardName;
     if (!chosenName) return false;
     const cardDB = engine._getCardDB();
-    const chosenCd = cardDB[chosenName];
-    if (!chosenCd) return false;
-    // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt,
-    // der Beschwörungs-Zusatz entfällt (die Karte liegt nicht wie geplant auf der Hand).
+    if (!cardDB[chosenName]) return false;
+    // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt (und aufgedeckt).
+    // „that Creature" ist die, die wirklich auf die Hand kam; ohne eine solche (Cybug BEE) entfällt der Beschwörungs-Zusatz.
     const kratesNamen = new Set(candidates.map(c => c.name));
-    if (await engine.interceptDeckSearch(pi, chosenName, {
-      source: CARD_NAME, searchSpec: { label: 'Cute Creature', filter: (cd, n) => kratesNamen.has(n) },
-    })) {
+    const suche = { source: CARD_NAME, searchSpec: { label: 'Cute Creature', filter: (cd, n) => kratesNamen.has(n) } };
+    let newInst;
+    if (await engine.interceptDeckSearch(pi, chosenName, suche)) {
       engine.shuffleDeck?.(pi, 'main');
-      engine.log('mini_tutor', { player: ps.username, card: chosenName, krates: true });
+      const erhalten = engine.sucheErhalten('krates', chosenName, suche);
+      engine.log('mini_tutor', { player: ps.username, card: erhalten || chosenName, krates: true });
       engine.sync();
-      return true;
-    }
+      if (!erhalten) return true;
+      chosenName = erhalten;
+      newInst = suche.erhaltenInst;
+    } else {
     const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', chosenName, { source: CARD_NAME, toHand: true });   // v820: Stapel-Schicht
     if (!_taken_deckIdx) return false;
-    const newInst = await engine.handZugang(ps, chosenName, { von: 'deck', source: CARD_NAME });
+    newInst = await engine.handZugang(ps, chosenName, { von: 'deck', source: CARD_NAME });
     engine.shuffleDeck?.(pi, 'main');
     engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
     engine.log('mini_tutor', { player: ps.username, card: chosenName });
@@ -193,10 +195,12 @@ module.exports = {
       title: CARD_NAME,
       cancellable: false,
     });
+    }
+    const chosenCd = cardDB[chosenName];
 
     // Control Monitors: 1 Karte aus dem Deck auf die Hand, bezahlt mit 1 Abwurf. Wurde sie geloescht, entfaellt der Beschwoerungs-Zusatz.
     await engine.meldeHandZugangAusStapel(pi, { source: CARD_NAME });
-    if (!ps.hand.includes(chosenName)) { engine.sync(); return true; }
+    if (!newInst || !ps.hand.includes(chosenName)) { engine.sync(); return true; }   // `newInst` null: Vampire on Fire hat sie gelöscht (eine ältere Kopie auf der Hand zählt nicht)
 
     // ── Step 4: optional rider — discard 1 more → summon now ──
     // Skip the prompt entirely if the rider can't actually fire:
@@ -207,7 +211,7 @@ module.exports = {
     const hostSlots = eligibleSummonSlots(engine, pi, miniHeroIdx, chosenCd, feld);
     // Hand cards available to spend on the second discard: every
     // hand card EXCEPT the just-tutored copy at the trailing slot.
-    const tutoredHandIdx = ps.hand.length - 1;
+    const tutoredHandIdx = ps.hand.lastIndexOf(chosenName);
     const spendable = (ps.hand || []).reduce((acc, _, i) => {
       if (i === tutoredHandIdx) return acc;
       return acc + 1;

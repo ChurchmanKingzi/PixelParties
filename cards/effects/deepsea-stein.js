@@ -51,7 +51,7 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
-      if (!ps || (ps.discardPile || []).length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (!ps || (ps.discardPile || []).length === 0 || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       // Al, Welle 10 (Q54): Distracting Crystal auf der Hand sperrt den
       // Einsatz-Effekt (Ablage ins Deck) — nicht angeboten.
       if (engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm

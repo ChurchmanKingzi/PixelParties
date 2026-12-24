@@ -104,7 +104,8 @@ module.exports = {
 
   hooks: {
     onCardAddedToHand: (ctx) => ausloesen(ctx),
-    onDraw: (ctx) => ausloesen(ctx),
+    onHandZugangPerEffekt: (ctx) => { if (ctx.vonStapel === 'deck') return ausloesen(ctx); },   // Birthday Present, Magic Lamp: aus dem eigenen Deck, aber ohne Such-Hook
+    onDraw: (ctx) => { if (!ctx._ausFremdemDeck) return ausloesen(ctx); },   // „from THEIR deck": Cell Escape, Love Shot, Finders Keepers ziehen aus dem Deck des anderen
   },
 };
 

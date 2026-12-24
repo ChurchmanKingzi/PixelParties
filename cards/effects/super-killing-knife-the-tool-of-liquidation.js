@@ -23,6 +23,8 @@
 //    er wirkt.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Super-Killing Knife, the Tool of Liquidation';
 const ATK_BONUS = 10;
 
@@ -48,9 +50,7 @@ module.exports = {
       ctx.grantAtk(ATK_BONUS);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      if (!ctx.leavingCard && (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot)) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 

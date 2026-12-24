@@ -220,7 +220,7 @@ module.exports = {
       const proDeck = {}, proZieher = {};
       const ankhotaVorab = new Map(ziele.map(inst => [inst.id, engine.ankhotaLoeschtVomBrett(inst)]));   // Ankhota: einmal VOR der ersten Bewegung (auch sie selbst geht mit)
       // Board/Rook of Kings & Co.: einmal VOR der ersten Bewegung gefragt — alle Kreaturen gehen zugleich, die Deckung hängt also nicht an der Reihenfolge.
-      const unberuehrt = new Set(ziele.filter(inst => engine.kreaturUnberuehrtVon(inst, pi, CARD_NAME)).map(inst => inst.id));
+      const unberuehrt = new Set(ziele.filter(inst => engine.kreaturUnberuehrtVon(inst, pi, CARD_NAME) || engine.ersterZugGeschuetzt(inst.controller ?? inst.owner, pi)).map(inst => inst.id));
       for (const inst of ziele) {
         const r = await insDeck(engine, inst, maxLevel, pi, ankhotaVorab.get(inst.id), unberuehrt.has(inst.id));
         if (r != null) {

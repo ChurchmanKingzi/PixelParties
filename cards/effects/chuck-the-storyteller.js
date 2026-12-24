@@ -52,6 +52,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 const { hasCardType } = require('./_hooks');
 const { handlungsHooks } = require('./_action-shared');
 
@@ -307,7 +308,7 @@ module.exports = {
 
     // ── Schaden wird 0, solange noch andere Helden stehen ────────
     beforeDamage: (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
+      if (!istHeldenTraeger(ctx.card)) return;
       if (ctx.target !== ctx.attachedHero) return;
       const engine = ctx._engine;
       const pi = ctx.cardController ?? ctx.cardOwner;
@@ -317,7 +318,7 @@ module.exports = {
 
     // ── „When this Hero performs an Action, draw 2 cards." ───────
     ...handlungsHooks(async (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
+      if (!istHeldenTraeger(ctx.card)) return;
       const engine = ctx._engine;
       const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
       if (ctx.heroIdx !== ctx.cardHeroIdx) return;

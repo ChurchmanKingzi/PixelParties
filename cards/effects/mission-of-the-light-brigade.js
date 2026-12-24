@@ -68,6 +68,7 @@ function ersteAktionDerPhase(gs, pi, engine) {
   const ps = gs.players[pi];
   if (!ps) return false;
   if (gs.currentPhase !== AKTIONSPHASE) return false;
+  if (engine?.laeuftAktion?.(pi, { ausser: CARD_NAME })) return false;   // Folgezauber einer noch laufenden Aktion (Love Shot …): nicht die erste
   if ((ps._actionsPlayedThisTurn || 0) > 0) return false;   // ★ s.o.
   if ((ps._actionsPlayedThisPhase || 0) > 0) return false;
   if ((ps.heroesActedThisTurn || []).length > 0) return false;

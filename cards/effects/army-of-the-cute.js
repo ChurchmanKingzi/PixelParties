@@ -58,7 +58,8 @@ function levelBudget(engine, pi, heroIdx) {
 }
 
 /** Free base Support slots (0–2) on a specific Hero. */
-function freeSlots(ps, heroIdx) {
+function freeSlots(ps, heroIdx, engine, hs) {
+  if (engine?.isSupportZoneLocked(hs, heroIdx, { via: 'place' })) return [];   // Tri Fecta & Co. nehmen nichts auf
   const sup = ps.supportZones?.[heroIdx] || [];
   const out = [];
   for (let s = 0; s < kreaturZonenZahl(sup); s++) {
@@ -72,7 +73,7 @@ function freeSlots(ps, heroIdx) {
  * auf denen schon nur GLEICHNAMIGE Kreaturen liegen (`canShareInto`). Eine Kopie, die kurz vorher in diesem Zauber gelegt wurde, zaehlt mit.
  */
 function slotsFor(engine, ps, pi, hs, heroIdx, name) {
-  const out = freeSlots(ps, heroIdx);
+  const out = freeSlots(ps, heroIdx, engine, hs);
   const { canShareInto } = require('./_alice-shared');
   // ★ W63a (Al, 22.10.2026: „erst die geteilte Zone, DANN die erste leere"): geteilte Plaetze VOR den freien.
   const geteilt = [];
@@ -93,10 +94,13 @@ function cuteGallery(engine, pi, heroIdx, hs = pi) {
   const cardDB = engine._getCardDB();
   const out = [];
   // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
+  const suche = {};   // je Kopie ihre eigene Stufe (Rocky Slime senkt genau eine)
   for (const name of engine.handUndVorratListe(pi)) {
+    const idx = (ps.hand || []).indexOf(name, suche[name] ?? 0);
+    suche[name] = idx < 0 ? Infinity : idx + 1;
     const cd = cardDB[name];
     if (isArmyPick(engine, cd, pi, heroIdx, hs)) {
-      const level = engine.effectiveCardLevel(cd, pi);
+      const level = idx < 0 ? engine.effectiveCardLevel(cd, pi) : engine.kreaturStufeIn(pi, name, 'hand', idx);
       out.push({ name, level, source: 'hand' });
     }
   }
@@ -140,11 +144,7 @@ module.exports = {
     // "Cute Wings" can pick ANY Creature. Loosely gate on whether SOME of
     // the player's Heroes yields a pick (onPlay re-validates against the
     // ACTUAL casting Hero and cancels back to hand if it can't be met).
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) {
-      if (heroes[hi]?.name && cuteGallery(engine, pi, hi).length > 0) return true;
-    }
-    return false;
+    return engine.irgendeinHeld(pi, (hi, seite) => cuteGallery(engine, pi, hi, seite).length > 0);
   },
 
   /** Je Held: „the user's free Support Zones" und sein Stufenbudget — ohne Platz oder ohne bezahlbare Creature ist die Karte bei ihm nicht spielbar. */
@@ -172,7 +172,7 @@ module.exports = {
         return;
       }
 
-      const free = freeSlots(hps, heroIdx);
+      const free = freeSlots(hps, heroIdx, engine, hs);
       // W62a: mit Alice-Teilung des Wirkers zaehlen auch Zonen gleichnamiger Kreaturen — dann begrenzt nicht die Zahl freier Zonen
       // (gleichnamige Kopien stapeln sich); platziert wird je Wahl in die erste freie oder geteilte Zone, Ueberzaehliges bleibt auf der Hand.
       const { sharingActive } = require('./_alice-shared');
@@ -232,7 +232,7 @@ module.exports = {
       const chosen = _paare.map(p => p.n);
       const totalLvl = selectedIndices
         ? selectedIndices.reduce((s, i) => s + (gallery[i]?.level || 0), 0)   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
-        : chosen.reduce((s, n) => s + (engine.effectiveCardLevel(cardDB[n], pi) || 0), 0);
+        : chosen.reduce((s, n) => s + (engine.kreaturStufeIn(pi, n, 'hand') || 0), 0);
       if (chosen.length === 0 || totalLvl > cap || (!teilt && chosen.length > free.length)) {
         engine.log('army_of_the_cute_invalid_pick', {
           player: ps.username, sent: result.selectedCards, accepted: chosen,

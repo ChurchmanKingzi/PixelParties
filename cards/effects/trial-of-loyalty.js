@@ -92,8 +92,8 @@ module.exports = {
   // Ziel-/Inhaltspruefung: Loyalty darf auch mit leerem Deck gespielt
   // werden (der Riegel ist dann der ganze Effekt), genau wie
   // Dominance gegen ein leeres Gegnerbrett gespielt werden darf.
-  spellPlayCondition(gs, pi) {
-    return trialTurnIsClean(gs, pi);
+  spellPlayCondition(gs, pi, engine) {
+    return trialTurnIsClean(gs, pi, CARD_NAME, engine);
   },
 
   hooks: {

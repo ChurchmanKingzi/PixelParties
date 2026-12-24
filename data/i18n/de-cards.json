@@ -2837,7 +2837,7 @@
 },
 "Codumbus, the Clueless Voyager": {
 "name": "Codumbus, der ahnungslose Seefahrer",
-"effect": "Einmal pro Zug, wenn du durch einen Effekt genau 1 Karte ziehen würdest, darfst du stattdessen deinen Gegner einen Kartentyp nennen lassen (Angriff/Zauber/Kreatur, Fähigkeit, Artefakt, Trank, Held) und die Karte aufdecken. Ist sie eine Karte des genannten Typs, füge sie deiner Hand hinzu und ziehe 2 zusätzliche Karten. Andernfalls lösche sie und lege die obersten 4 Karten des Decks eines beliebigen Spielers auf den Ablagestapel."
+"effect": "Einmal pro Zug, wenn du durch einen Effekt genau 1 Karte aus deinem Deck ziehen würdest, darfst du stattdessen deinen Gegner einen Kartentyp nennen lassen (Angriff/Zauber/Kreatur, Fähigkeit, Artefakt, Trank, Held) und die Karte aufdecken. Ist sie eine Karte des genannten Typs, füge sie deiner Hand hinzu und ziehe 2 zusätzliche Karten. Andernfalls lösche sie und lege die obersten 4 Karten des Decks eines beliebigen Spielers auf den Ablagestapel."
 },
 "Coffee": {
 "name": "Kaffee",

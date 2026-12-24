@@ -192,7 +192,7 @@ module.exports = {
 
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true;
-    if (attachmentHostsFor(gs, playerIdx, engine, { anhaengsel: CARD_NAME }).length === 0) return false;
+    if (attachmentHostsFor(gs, playerIdx, engine, { anhaengsel: CARD_NAME, nutzer: true }).length === 0) return false;
     // Es muss einen waehlbaren gegnerischen Helden geben.
     const oi = opponentOfGs(gs, playerIdx);
     // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — waehlbar, die Wahl verpufft.)
@@ -243,31 +243,34 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;
-      const oi = engine.opponentOf(pi);
 
       // „Attach this card to the user" — nur der Wirker-Held.
       const res = await attachToHero(ctx, CARD_NAME, {
-        preferCaster: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
+        preferCaster: true, nutzer: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
         description: 'Attach Alliance to the Hero that used it.',
         confirmLabel: '🤝 Attach!',   // Als Fix (Al 28.10.): kein `gold_sparkle` mehr beim Anhängen — das Bündnis-Bild (`alliance_pact`) läuft nach der Wahl des Verbündeten
       });
       if (!res) return;
-      const { host, inst } = res;
+      const { inst } = res;
+      if (inst.zone !== 'support') return;   // beim Anlegen schon wieder entfernt (Cybug RHINOCEROS …)
+      // Spielgestalter 24.12.2026: hat Cybug LOCUST das Anlegen auf seinen Hero umgeleitet, wählt dessen Kontrolleur den Partner neu — unter den Heroes SEINES Gegners.
+      const host = { owner: engine.physicalSide(inst), heroIdx: inst.heroIdx };
+      const waehler = engine.kontrolleurVonHeld(host.owner, host.heroIdx);
 
       // „choose a Hero your opponent controls"
       // Kontrolle statt Seite (Styx 28.9.) — IDs bleiben physisch.
       const kandidaten = [];
-      for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(oi)) {
+      for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(engine.opponentOf(waehler))) {
         if (!h?.name || h.hp <= 0) continue;
         kandidaten.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
       }
       if (kandidaten.length === 0) return;
 
       let wahl = kandidaten[0];
-      const fest = gs._forcedDamageTarget?.type === 'hero' ? kandidaten.find(k => k.owner === gs._forcedDamageTarget.owner && k.heroIdx === gs._forcedDamageTarget.heroIdx) : null;
+      const fest = waehler === pi && gs._forcedDamageTarget?.type === 'hero' ? kandidaten.find(k => k.owner === gs._forcedDamageTarget.owner && k.heroIdx === gs._forcedDamageTarget.heroIdx) : null;
       if (fest) { wahl = fest; delete gs._forcedDamageTarget; }   // Niehts Bonus-Attack: dasselbe Ziel
       else if (kandidaten.length > 1) {
-        const ids = await engine.promptEffectTarget(pi, kandidaten, {
+        const ids = await engine.promptEffectTarget(waehler, kandidaten, {
           maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
           title: CARD_NAME,
           description: "Choose the opponent's Hero to ally with. You two cannot choose each other with Attacks or non-Support Spells.",
@@ -286,7 +289,7 @@ module.exports = {
       inst.counters.buffs.alliance = { with: wahl.cardName };   // engine-direkt-ok: Anzeige-Spiegel an der eigenen Karte
 
       engine.log('alliance_formed', {
-        player: gs.players[pi]?.username,
+        player: gs.players[waehler]?.username,
         user: gs.players[host.owner]?.heroes?.[host.heroIdx]?.name,
         ally: wahl.cardName, allyOwner: gs.players[wahl.owner]?.username,
       });

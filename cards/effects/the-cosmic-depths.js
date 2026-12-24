@@ -12,7 +12,7 @@
 //  NEGATED for the rest of the turn.
 //
 //  Per-player HOPT: the engine keys the Area gate
-//  as `area-effect:The Cosmic Depths:<pi>`, so
+//  as `area-effect:The Cosmic Depths:<pi>:<instId>`, so
 //  each player has their own independent once-per-
 //  turn allowance.
 //
@@ -40,6 +40,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
+const { canHeroSummon: beschwoererOk } = require('./_summon-eligibility');
 
 /** Kann `pi` die Area gerade nicht benutzen? Mischsperren (Hatusbal, Distracting Crystal), Decksperre (Knight of Kings [B]), gesperrte (zusätzliche) Aktionen (Kent …). */
 function gesperrt(engine, pi) {
@@ -76,12 +77,8 @@ function getOwnedCreatureLevels(engine, pi) {
  * Hero's normal-summon gate, then negates the resulting Creature.
  */
 function canHeroSummon(engine, pi, heroIdx, cd, physOwner = pi) {
-  const ps = engine.gs.players[physOwner];   // Kontrolle statt Seite (Styx 28.9.): physische Adresse
-  const hero = ps?.heroes?.[heroIdx];
-  if (!hero?.name) return false;
-  if (hero.hp <= 0) return false;
-  if (!require('./_summon-eligibility').heroAgiert(hero, engine, pi)) return false;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated)
-  return engine.heroMeetsLevelReq(physOwner, heroIdx, cd);
+  // Gemeinsame Prüfung: Kontrolle, handlungsfähiger Hero, Beschwörungssperren (auch Teil-Sperren wie Grinning Cat auf der Hand), Aktionssperren des Heroes, Level/Schule.
+  return beschwoererOk(engine, pi, heroIdx, cd, { physOwner, alsAktion: true });
 }
 
 /**
@@ -385,7 +382,10 @@ module.exports = {
       inst = summonRes.inst;
     }
     if (!inst) return true;
-    if (!selbstGelegt && await engine.eigenLandungNegiert(inst, activator)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+    if (!selbstGelegt && await engine.eigenLandungNegiert(inst, activator)) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+      await engine.meldeNegierteBeschwoerung(activator, heroPick.heroIdx, chosenName, zielSeite);   // die Aktion ist trotzdem ausgeführt
+      return true;
+    }
 
     await engine.actionNegateCreature(inst, CARD_NAME, {
       expiresAtTurn: gs.turn + 1,
@@ -429,6 +429,7 @@ module.exports = {
       hero: gs.players[zielSeite]?.heroes?.[heroPick.heroIdx]?.name,
       heroIdx: heroPick.heroIdx,
     });
+    await engine.meldeBeschwoerungAlsAktion(activator, heroPick.heroIdx, chosenName, inst, zielSeite);   // „as an additional Action"
     engine.sync();
     return true;
   },

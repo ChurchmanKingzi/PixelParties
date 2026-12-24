@@ -47,7 +47,7 @@
 //                             sauber nachbauen.
 // ═══════════════════════════════════════════
 
-const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
+const { isEquipArtifact, equipArtifactToHero } = require('./_orchestra-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Deepsea Treasure';
@@ -159,7 +159,7 @@ module.exports = {
 
         // ── Equipment: sofort an einen Helden ────────────────────
         if (isEquipArtifact(cd)) {
-          const ziele = equipDestinations(engine, pi, name);
+          const ziele = engine.handEquipPlaetze(pi, name);   // gespielt: Einschränkungen wie von der Hand
           if (ziele.length === 0) {
             engine.log('deepsea_treasure_skip', { card: name, reason: 'kein_platz' });
             continue;
@@ -181,7 +181,7 @@ module.exports = {
             fromBoard: true, cardName: name, owner: pi, cardType: 'Artifact', goldCost: 0, ohneBezahlung: true,
             chosenHero: { owner: platz.owner ?? pi, heroIdx: platz.heroIdx },
             resolve: async () => {
-              _ausgeruestet = await equipArtifactToHero(engine, pi, name, platz.owner ?? pi, platz.heroIdx, platz.slotIdx, { from: 'hand', source: CARD_NAME });
+              _ausgeruestet = await equipArtifactToHero(engine, pi, name, platz.owner ?? pi, platz.heroIdx, platz.slotIdx, { from: 'hand', source: CARD_NAME, alsSpiel: true });
               return true;
             },
           });

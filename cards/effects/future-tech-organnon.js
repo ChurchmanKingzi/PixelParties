@@ -22,7 +22,7 @@
 //  ② „You cannot deal any other damage … this turn" ist WORTGLEICH
 //     Flame Avalanche [Als Hinweis 22.8.]. Also exakt dessen Bauform,
 //     keine eigene:
-//       • `ps.damageLocked = true` NACH dem Schlag — die Sperre ist
+//       • `ps.damageLocked` ab dem Schlag (`mitSchadensSperre`: nur er selbst ist frei) — die Sperre ist
 //         absolut und wird im Schadenspfad an zwei Stellen gelesen
 //         (`_actionDealDamageImpl` und der Kreaturen-Stapel).
 //       • `spellPlayCondition` verlangt zusätzlich
@@ -59,15 +59,15 @@ const SCHADEN_JE_KOPIE = 50;
 const INVENTING_NOETIG = 3;
 
 /** Inventing-Stufe des Helden — Performance-Joker inklusive. */
-function inventingStufe(engine, pi, heroIdx) {
-  return engine.heroSchoolLevel('Inventing', pi, heroIdx);   // W4a: harte Negierung -> Stufe 0
+function inventingStufe(engine, seite, heroIdx) {
+  return engine.heroSchoolLevel('Inventing', seite, heroIdx);   // W4a: harte Negierung -> Stufe 0
 }
 
-/** Darf DIESER Held Organnon wirken? */
-function heldTaugt(engine, pi, heroIdx) {
-  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
+/** Darf DIESER Held (Brettseite `seite`) Organnon wirken? */
+function heldTaugt(engine, seite, heroIdx) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
-  return inventingStufe(engine, pi, heroIdx) >= INVENTING_NOETIG;
+  return inventingStufe(engine, seite, heroIdx) >= INVENTING_NOETIG;
 }
 
 module.exports = {
@@ -92,7 +92,7 @@ module.exports = {
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     if (!engine) return true;
     if (gs.players[pi]?.dealtDamageToOpponent) return false;
-    return heldTaugt(engine, pi, heroIdx);
+    return heldTaugt(engine, engine.heldSeiteFuer(pi, heroIdx), heroIdx);
   },
 
   /**
@@ -107,12 +107,7 @@ module.exports = {
     // Flame-Avalanche-Klausel: wer schon Schaden gemacht hat, kann
     // „any other damage" nicht mehr einhalten.
     if (gs.players[pi]?.dealtDamageToOpponent) return false;
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (heldTaugt(engine, pi, hi)) return true;
-    }
-    return false;
+    return engine.irgendeinHeld(pi, (hi, seite) => heldTaugt(engine, seite, hi));
   },
 
   hooks: {
@@ -142,7 +137,8 @@ module.exports = {
       engine.log('ft_organnon', { player: ps.username, copies: kopien, damage: schaden });
 
       if (schaden > 0) {
-        const ergebnis = await ctx.aoeHit({
+        const gelandet = (r) => !(r?.cancelled || gs._spellCancelled || gs._spellNegatedByEffect);
+        const ergebnis = await engine.mitSchadensSperre(pi, CARD_NAME, () => ctx.aoeHit({
           side: 'enemy',
           types: ['hero', 'creature'],
           damage: schaden,
@@ -154,11 +150,11 @@ module.exports = {
             description: `Ida has to concentrate on one target — choose! Deal ${schaden} damage.`,
             confirmLabel: `🎹 ${schaden} Damage!`,
           },
-        });
+        }), gelandet);   // Sperre schon während des Schlags (Treffer-/Todesfenster)
 
         // Sperre NUR, wenn der Schlag wirklich gelandet ist — sonst
         // gäbe es die Fessel geschenkt (Flame-Avalanche-Riegel).
-        if (ergebnis?.cancelled || gs._spellCancelled || gs._spellNegatedByEffect) return;
+        if (!gelandet(ergebnis)) return;
       }
 
       ps.damageLocked = true;

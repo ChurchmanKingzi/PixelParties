@@ -63,6 +63,7 @@ const BOULDER_LEVEL = 3;
 
 /** Indizes der freien Support Zones eines Helden. */
 function freieZonen(gs, pi, heroIdx) {
+  if (gs._engineRef?.isSupportZoneLocked(pi, heroIdx, { source: CARD_NAME, cardName: CARD_NAME, via: 'place' })) return [];   // Tri Fecta & Co. nehmen nichts auf
   const zonen = gs.players[pi]?.supportZones?.[heroIdx] || [];
   const anzahl = Math.max(3, zonen.length);
   const out = [];
@@ -117,6 +118,8 @@ module.exports = {
   // Erste-Runden-Immunität geschützten Spieler unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; `engine.ersterZugGeschuetzt`).
   blockedByFirstTurnProtection: true,
   isPotion: true,
+  // Sie legt sich in eine Support Zone und betrifft den Hero selbst nicht: Castling, Barrier of Faith & Co. reagieren nicht, ob Hero oder Zone angeklickt (Spielgestalter 24.12.2026).
+  zieltAufZone: true,
   // Hooks feuern vom Brett aus (Zonen halten, Zonen freigeben) UND aus
   // der Hand heraus braucht die Karte nichts — `afterPotionUsed` laeuft
   // fuer die schon platzierte Instanz.

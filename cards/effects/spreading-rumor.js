@@ -83,7 +83,8 @@ module.exports = {
     // sourced negation is intentionally NOT disqualifying (effect-
     // only form leaves Action capacity intact); the helper handles
     // that distinction so we don't duplicate it here.
-    if (engine?.isHeroIncapacitated?.(pi, heroIdx)) return false;
+    const seite = engine?.heldSeiteFuer?.(pi, heroIdx) ?? pi;   // übernommener Hero: seine Brettseite, nicht der eigene Hero am selben Platz
+    if (engine?.isHeroIncapacitated?.(seite, heroIdx)) return false;
 
     const phase = gs.currentPhase;
     // Main Phase 1 — Action Phase still pending; the upcoming main
@@ -97,13 +98,13 @@ module.exports = {
       const hasActed = (ps.heroesActedThisTurn || []).includes(heroIdx);
       if (!hasActed) return true;
       // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-      const hasBonus = !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
+      const hasBonus = !!engine?.bonusPlatzFuer?.(pi, heroIdx, seite);
       if (hasBonus) return true;
     }
 
     // Any phase — additional-action provider for spell-category.
     if (typeof engine?.findAdditionalActionForCard === 'function') {
-      const typeId = engine.findAdditionalActionForCard(pi, CARD_NAME, heroIdx);
+      const typeId = engine.findAdditionalActionForCard(pi, CARD_NAME, heroIdx, seite);
       if (typeId) return true;
     }
 
@@ -249,7 +250,7 @@ module.exports = {
         // mark the main Action spent.
         // Nur, wenn die Karte auf eigene Rechnung gratis lief — ein Effekt-Guss (Demon's Gate …) kostet nie eine echte Action.
         if (!engine.gussOhneEigeneAktion() && gs._spellWasInherent !== false) gs._spreadingRumorFumbled = {
-          pi, heroIdx, cardName: CARD_NAME,
+          pi, heroIdx, cardName: CARD_NAME, heroOwner: ctx.cardHeroOwner ?? pi,
         };
         engine.log('rumor_fumbled', { player: ps.username });
       }

@@ -50,6 +50,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Heat Wave';
 const DAMAGE    = 150;
@@ -118,6 +119,7 @@ function collectTargets(engine, pi, casterHeroIdx) {
   const gs = engine.gs;
   const cardDB = engine._getCardDB();
   const targets = [];
+  const kreatur = casterHeroIdx >= 0 ? kreaturAlsAnwender(engine) : null;   // Demon's Gate wirkt: ausgenommen ist sie, nicht ihr Wirts-Hero
   for (let tpi = 0; tpi < engine.playerCount(); tpi++) {
     const ps = gs.players[tpi];
     if (!ps) continue;
@@ -125,14 +127,14 @@ function collectTargets(engine, pi, casterHeroIdx) {
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const h = ps.heroes[hi];
       if (!h?.name || h.hp <= 0) continue;
-      if (tpi === pi && hi === casterHeroIdx) continue; // Skip caster
+      if (tpi === pi && hi === casterHeroIdx && !kreatur) continue; // Skip caster
       targets.push({ type: 'hero', owner: tpi, heroIdx: hi });
     }
     // Creatures — je Kontrolleur genau einmal (Styx 28.9.: das alte
     // Oder-Muster zaehlte gestohlene/seitenfremde doppelt).
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== tpi || inst.zone !== 'support') continue;
-      if (inst.faceDown) continue;
+      if (inst.faceDown || (kreatur && inst === kreatur.inst)) continue;
       const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
       if (!cd || !hasCardType(cd, 'Creature')) continue;
       targets.push({

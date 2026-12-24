@@ -11,11 +11,11 @@
 
 const { kreaturZonenZahl } = require('./_hooks');
 
-/** Freie Zonen bei lebenden Heroes, die der Gegner von `pi` kontrolliert: `[{ ownerIdx (Brettseite), heroIdx, slotIdx }]`. */
-function freieGegnerZonen(engine, pi) {
+/** Freie Zonen bei lebenden Heroes, die der Gegner von `pi` kontrolliert: `[{ ownerIdx (Brettseite), heroIdx, slotIdx }]`. Gesperrte Spalten (Tri Fecta, Bonded Companion …) nehmen `cardName` nicht auf. */
+function freieGegnerZonen(engine, pi, cardName) {
   const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(engine.opponentOf(pi))) {
-    if (!(hero.hp > 0)) continue;
+    if (!(hero.hp > 0) || engine.isSupportZoneLocked(physOwner, heroIdx, { source: cardName, cardName, via: 'place' })) continue;
     const zonen = engine.gs.players[physOwner].supportZones?.[heroIdx];
     for (let si = 0; si < kreaturZonenZahl(zonen); si++) {
       if (((zonen || [])[si] || []).length === 0) out.push({ ownerIdx: physOwner, heroIdx, slotIdx: si });
@@ -31,7 +31,7 @@ async function zielZone(engine, pi, cardName) {
   const gs = engine.gs;
   const hint = gs._chillyWizardHint?.[pi];
   if (hint) delete gs._chillyWizardHint[pi];
-  const frei = freieGegnerZonen(engine, pi);
+  const frei = freieGegnerZonen(engine, pi, cardName);
   const vomHinweis = hint && frei.find(z => gleich(z, hint));
   if (vomHinweis) return vomHinweis;
   if (frei.length <= 1) return frei[0] || null;
@@ -71,7 +71,7 @@ function legeHin(engine, inst, pi, ziel, cardName) {
 const spielbarOhneEigenenPlatz = {
   platziertSelbst: true,
   requiresActiveCaster: true,
-  canBypassFreeZoneRequirement: (gs, pi, heroIdx, cardData, engine) => !!engine && freieGegnerZonen(engine, pi).length > 0,
+  canBypassFreeZoneRequirement: (gs, pi, heroIdx, cardData, engine) => !!engine && freieGegnerZonen(engine, pi, cardData?.name).length > 0,
   gegnerZone: zielZone,   // `doPlayCreature`: besetzter eigener Platz → direkt in diese Zone
 };
 

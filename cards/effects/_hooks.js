@@ -366,9 +366,8 @@ const STATUS_EFFECTS = {
   // Equipment, `place`, Surprises, Potions, Ascension, passiven Triggern.
   // Engine: `_processBleedAfterAction` / `_processBleedAfterCreatureEffect`.
   bleeding:{ negative: true, cleansable: true,  label: 'Bleeding', icon: '🩸', immuneKey: 'bleed_immune', damageSourceName: 'Bleed' },
-  // `nulled` is used by permanent silence effects (Null Zone, Shadow etc).
-  // Same rationale as `negated` — shouldn't be cleanseable.
-  nulled:  { negative: true, cleansable: false, label: 'Nulled',  icon: '🔇', immuneKey: 'null_immune' },
+  // `nulled` = Null Zone („This counts as a negative status effect"): heilbar wie jeder andere (Spielgestalter 24.12.2026).
+  nulled:  { negative: true, cleansable: true,  label: 'Nulled',  icon: '🔇', immuneKey: 'null_immune' },
   // `bound` (Forbidden Zone, future restraint cards) prevents the hero
   // from performing Actions but does NOT silence their hero / ability /
   // creature effects — passive auras, ability triggers, and reactions
@@ -506,9 +505,7 @@ function getNegativeStatuses() {
 }
 
 /** Negative statuses that healing/cleanse cards (Juice, Beer, Cure, etc.)
- *  are allowed to remove. Excludes permanent lockouts like `negated` and
- *  `nulled` which represent the opponent having taken control / silenced
- *  the target — undoing those would break intended card balance. */
+ *  are allowed to remove (nicht: Einträge mit `cleansable: false`). */
 function getCleansableStatuses() {
   return Object.entries(STATUS_EFFECTS).filter(([, v]) => v.negative && v.cleansable !== false).map(([k]) => k);
 }
@@ -599,10 +596,16 @@ const BUFF_EFFECTS = {
 /**
  * Support Zones eines Helden, in denen eine CREATURE liegen darf: die drei Basiszonen und dazu die Zusatzzonen von „Flying Island in the Sky" (Plätze ab 3, „can only be
  * occupied by Creatures"). Jede eigene Schleife, die einen Platz für eine Creature (auch Creature-Token) sucht oder Creatures zählt, läuft bis `kreaturZonenZahl(zonen)` bzw.
- * über `kreaturPlaetze(zonen)`; Ausrüstung, Attachments und Nicht-Creature-Tokens bleiben bei 0–2.
+ * über `kreaturPlaetze(zonen)`; Ausrüstung, Attachments und Nicht-Creature-Tokens bleiben in den Grundzonen (`grundZonen`).
  * @param {Array} zonen `supportZones[heroIdx]` der Brettseite (darf fehlen)
  */
 function kreaturZonenZahl(zonen) { return Math.max(3, zonen?.length || 0); }
+/**
+ * Support Zones, die ALLES aufnehmen (Creatures, Ausrüstung, Attachments, Nicht-Creature-Tokens): die drei Basiszonen und dazu vollwertige Zusatzzonen („The user gains … additional Support
+ * Zones": Declare the Winner). Sie liegen gleich hinter den Basiszonen, erst danach kommen die nur für Creatures (Gigalopolis, Flying Island in the Sky). Nie `< 3` schreiben.
+ * @param {object} ps Spieler der Brettseite
+ */
+function grundZonen(ps, heroIdx) { return 3 + (ps?._vollZonen?.[heroIdx] || 0); }
 function kreaturPlaetze(zonen) { return Array.from({ length: kreaturZonenZahl(zonen) }, (_, i) => i); }
 
 /**
@@ -687,7 +690,7 @@ const SPELL_SCHOOL_ABILITIES = [
  * Welche Zauberschul-Abilities liegen an DIESEM Helden? Gibt die Namen
  * zurueck (je Zone der Stapelname, also `slot[0]`), ohne Wiederholung.
  *
- * @param {Array<Array<string>>} abZones Ability Zones EINES Helden
+ * @param {Array<Array<string>>} abZones Ability-Stapel EINES Helden: `engine.abilityStapelNamen(seite, hi)` (samt Support Zones, Xal), nie `abilityZones` roh
  * @param {Array<string>} [erlaubt] Teilmenge; Standard sind alle fuenf
  */
 function spellSchoolAbilitiesOn(abZones, erlaubt = SPELL_SCHOOL_ABILITIES) {
@@ -821,6 +824,23 @@ function isCreatureNegated(inst) {
  * support-zone instance (re-resolved by id so a stale snapshot never
  * lands the hit on the wrong target).
  */
+/**
+ * Welche Instanz steht hinter einem Quell-Literal `{ name, owner, heroIdx }`? Die Engine stempelt es beim Schaden mit der Creature, deren Effekt gerade läuft (`_quelleStempeln`).
+ * `null` = kein (passender) Stempel; `{ id, inst }`: `inst` fehlt, wenn genau diese Kopie das Brett verlassen hat.
+ */
+function quellStempel(engine, source) {
+  const st = source?._quellInst || source?.cardInstance?._quellInst;
+  if (!st || st.name !== (source.cardInstance?.name || source.name)) return null;   // umbenannte Kopie der Quelle (Spiegel, Rückstoß): nicht mehr diese Creature
+  return { id: st.id, inst: engine.cardInstances.find(c => c.id === st.id) || null };
+}
+/** Kartendaten einer Quelle; eine Instanz mit eigener Identität (Biomancy Token, Puppen) zählt als das, was sie auf dem Brett ist. */
+function quellDaten(engine, source) {
+  const inst = source.cardInstance || source;
+  if (inst.zone === 'support' && inst.counters?._cardDataOverride) return inst.counters._cardDataOverride;
+  const name = source.cardInstance?.name || source.name;
+  return name ? engine._getCardDB()[name] || null : null;
+}
+
 function resolveSourceCreature(engine, source) {
   if (!source || !engine) return null;
   const cardDB = engine._getCardDB();
@@ -857,7 +877,7 @@ function resolveSourceCreature(engine, source) {
   // present but not a creature). Only the support-zone-hint fallback
   // applies when the name has no DB entry (rare tokens).
   const name = source.cardInstance?.name || source.name;
-  const cd = name ? cardDB[name] : null;
+  const cd = quellDaten(engine, source);
   const looksCreature = cd
     ? hasCardType(cd, 'Creature')
     : (source.zone === 'support' || source.cardInstance?.zone === 'support');
@@ -891,6 +911,9 @@ function resolveSourceCreature(engine, source) {
     // Nicht mehr getrackt, aber der Schnappschuss trägt schon den Todesstempel: dieselbe Karte, sie ist fort.
     if (hint._deathResolved) return null;
   }
+  // Quell-Literal ohne Instanz: der Stempel nennt die Kopie, deren Effekt den Treffer macht (zwei gleichnamige Creatures desselben Heroes).
+  const stempel = quellStempel(engine, source);
+  if (stempel) return aliveSupport(stempel.inst);
 
   // 2. Locate by name + owner + (host hero) among live support cards.
   const owner = source.owner ?? source.cardInstance?.owner;
@@ -933,8 +956,7 @@ function isCreatureSource(engine, source) {
   // Hero-cast Spell/Attack carries a `cardInstance` too (the spell's
   // inst), so presence of `cardInstance` alone must NOT count as a
   // creature — only a Creature-typed name does.
-  const name = source.cardInstance?.name || source.name;
-  const cd = (name && engine) ? engine._getCardDB()[name] : null;
+  const cd = engine ? quellDaten(engine, source) : null;
   if (cd) return hasCardType(cd, 'Creature');
   // Unknown name (rare token / no DB entry): a support-zone hint is
   // the only remaining creature signal.
@@ -1374,11 +1396,24 @@ function getrageneStatus(hero) {
   return still ? { ...still, ...(hero.statuses || {}) } : (hero?.statuses || {});
 }
 
+/**
+ * `onCardLeaveZone` aus einer Support Zone: verlässt GENAU die lauschende Karte (`ctx.card`) ihren Platz? Maßgeblich ist die Identität — Heldenindex und Zonennummer
+ * stimmen auch bei einer fremden Karte am gleichen Platz der anderen Brettseite überein (übernommener Hero: `cardOwner` ist der Kontrolleur, nicht die Brettseite).
+ * Ohne `leavingCard` (alte Meldungen) entscheidet der Platz auf der BRETTSEITE des Wirts.
+ */
+function verlaesstSelbst(ctx) {
+  if (ctx.fromZone !== 'support') return false;
+  if (ctx.leavingCard) return ctx.leavingCard.id === ctx.card.id;
+  return (ctx.fromOwner == null || ctx.fromOwner === (ctx.cardHeroOwner ?? ctx.cardOwner))
+    && ctx.fromHeroIdx === ctx.card.heroIdx && (ctx.fromZoneSlot == null || ctx.fromZoneSlot === ctx.card.zoneSlot);
+}
+
 module.exports = {
+  verlaesstSelbst,
   getrageneStatus,
   frostStumm,
   heldKoDurchSchaden,
-  kreaturZonenZahl, kreaturPlaetze,
+  kreaturZonenZahl, kreaturPlaetze, grundZonen,
   equipZustandHooks,
   heldSeite,
   selbstsenkungZaehlt,
@@ -1394,6 +1429,6 @@ module.exports = {
   KONTROLL_RECHTE,
   isOwnSideSummonableCreature,
   isSummonablePileCreature,
-  mummyHoptKey, resolveSourceCreature, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
+  mummyHoptKey, resolveSourceCreature, quellStempel, isCreatureSource, resolveAttacker, istUngelegteCreatureSurprise, isAttackSpellOrCreatureSource, zaehltAlsAttackOderSpell, quelleIstAttackOderSpell,
   POISON_BASE_DAMAGE, BURN_BASE_DAMAGE,
 };

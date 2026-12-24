@@ -180,7 +180,8 @@ module.exports = {
       engine._broadcastEvent('deck_search_add', { cardName: fuerKrates, playerIdx: k });
       // Karte aus dem Deck des Gegners: weder Suche noch „from your deck" (fremdesDeck) —
       // aber „add to hand"; bei ihrem Weg in eine Ablage geht sie an den Besitzer zurück.
-      await engine.handZugangFenster(k, fuerKrates, { source: CARD_NAME, originalOwner: pi, von: 'fremdesDeck' });
+      const genommen = await engine.handZugangFenster(k, fuerKrates, { source: CARD_NAME, originalOwner: pi, von: 'fremdesDeck' });
+      if (genommen) await engine.runHooks('onCardTakenFromOpponent', { takerPi: k, fromZone: 'deck', cardName: fuerKrates });   // Lilly
       engine.sync();
       await engine._delay(650);
     }
@@ -188,7 +189,7 @@ module.exports = {
       engine._broadcastEvent('card_reveal', { cardName: fuerSucher });
       engine._broadcastEvent('deck_search_add', { cardName: fuerSucher, playerIdx: pi });
       const inst = await engine.handZugangFenster(pi, fuerSucher, { source: CARD_NAME });
-      if (opts) opts.erhalten = fuerSucher;   // der Tutor kann daran seine Folgen hängen (Alchemic Journal: „cannot be used this turn“)
+      if (opts) { opts.erhalten = inst ? fuerSucher : null; opts.erhaltenInst = inst || null; }   // der Tutor hängt daran seine Folgen (`engine.sucheErhalten`); null: gelöscht statt hinzugefügt (Vampire on Fire)
       engine.noteHandZugangAusStapel(pi, fuerSucher, { pile, source: CARD_NAME });   // W72a: der Suchende bekommt eine Karte aus seinem eigenen Deck (Control Monitors)
       if (inst) await engine.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
         playerIdx: pi, card: inst, cardName: fuerSucher, addedCard: inst, addedCardName: fuerSucher,

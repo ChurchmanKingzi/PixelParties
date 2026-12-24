@@ -238,7 +238,7 @@ module.exports = {
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, The Master's
       // Plan [aus der Hand], …). Wirker ist die KREATUR (`trotzStatus`: kein Helden-Wirker — Ghostly Warning/Celia lesen das wie beim normalen Kreaturenzauber). Negiert: der Rumpf läuft nie; der Spell
       // gilt als gespielt und geht (wie sonst) in die Ablage.
-      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true });
+      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
       if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
         // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
         platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));

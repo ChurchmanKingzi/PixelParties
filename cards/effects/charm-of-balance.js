@@ -155,7 +155,7 @@ module.exports = {
         if (!inst || inst.zone !== 'support') return null;
         if (inst.heroIdx == null || inst.heroIdx < 0) return null;
         // Styx 28.9.: `ich` = Kontrolleur (geliehener Held), `owner` = Brettseite.
-        return { owner: inst.controller ?? inst.owner, heroIdx: inst.heroIdx, ich: ctx.cardOwner };
+        return { owner: ctx._engine.physicalSide(inst), heroIdx: inst.heroIdx, ich: ctx.cardOwner };
       },
       (ctx) => {
         _addBalance(ctx, 1);

@@ -131,9 +131,10 @@ module.exports = {
     if (cardData?.name !== CARD_NAME) return false;
     // W4a (Al, Welle 4): unter Ability-Negation (harte Form / Stowaway) hat der Held keinen Zugriff auf Charme.
     // Forbidden Curse of Aging negiert genau Charme (`abilityStufeNegiert`).
-    if ((engine || gs._engineRef)?.abilityStufeNegiert?.(pi, heroIdx, 'Charme')) return false;
-    const zonen = gs.players[pi]?.abilityZones?.[heroIdx] || [];
-    return zonen.some(slot => Array.isArray(slot) && slot[0] === 'Charme');
+    const eng = engine || gs._engineRef;
+    // `heroSchoolLevel`: eigene Abilities samt Support Zones (Xal) UND die geliehenen von Lizbeth („as if they were attached to it").
+    if (eng) return eng.heroSchoolLevel('Charme', pi, heroIdx) > 0;
+    return (gs.players[pi]?.abilityZones?.[heroIdx] || []).some(slot => Array.isArray(slot) && slot[0] === 'Charme');
   },
   // ^ Blinded gating — Blinded Heroes can't play targeting cards.
   activeIn: ['hand'],
@@ -385,7 +386,7 @@ module.exports = {
         const eligibleIndices = [];
         // W19c: wirkt in der Hand ein Kopien-Rabatt (`kopien`, W16a), ist nur die rabattierte Kopie spielbar (nicht die Namensliste).
         const kopienListe = heroSeite === pi ? playableMap.kopien?.own : playableMap.kopien?.charmed;
-        for (let i = 0; i < ps.hand.length; i++) {
+        for (const i of require('./_hand-resolve').handIndicesWithoutResolving(ps)) {   // ohne die Karte, die Love Shot gerade spielt (Time Distortion, Call for Help)
           if (!eligibleNames.has(ps.hand[i])) continue;
           if (kopienListe && Array.isArray(kopienListe[i]) && !kopienListe[i].includes(sel.heroIdx)) continue;
           eligibleIndices.push(i);
@@ -488,11 +489,14 @@ module.exports = {
           // gespielter — Silence, Ghostly Warning, The Master's Plan (die Karte kommt aus der HAND), Hand-Reaktionen auf Attacks … Wirker der Kette ist der geliehene Held. Negiert: der Rumpf läuft nie;
           // der Guss zählt als gespielte Zusatzaktion, die Karte geht in die Ablage (Ghostly Warning/Lunar Eclipse: Löschstapel), keine Wisdom-Kosten.
           const _pfeileVorher = (targetHero._armedArrows || []).length;
-          const _pk = await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true });
+          // Aktivierungskosten („Place 2 Pollution Tokens … to use this Spell", „Pay any amount of Gold when you play this card") vor dem Kettenfenster, wie beim normalen Ausspielen.
+          const _bezahlt = await engine.zahleAktivierungskosten(inst);
+          if (!_bezahlt) gs._spellCancelled = true;   // Kostenwahl abgebrochen: nichts bezahlt, nichts gewirkt — die Karte geht zurück
+          const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true });
           if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
           // ★ Befund 30.11.: der performte Spell/die performte Attack liegt während der Auflösung als Wurf des GELIEHENEN Helden im Auflösungsstapel (wie `_castSpellImmediately`) —
           // sonst sah Cheering Rabbit („first Attack or Spell it uses") beim Kaninchen dieses Helden nur Love Shot und gab nie den Bonus (`engine.laufenderWurf`).
-          if (!kettenNegiert) {
+          if (!kettenNegiert && _bezahlt) {
             delete gs._spellReturnToHand;
             engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
             try {
@@ -582,7 +586,7 @@ module.exports = {
           if (inst.zone === 'hand') {
             // „Delete this card" (Forbidden Zone, Meditation, Liberation): das Kartenskript hat die Karte schon in den Löschstapel des Besitzers gelegt
             // und `_spellPlacedOnBoard` gestempelt — dann nicht zusätzlich in die Ablage (Dublette), nur die Instanz austragen.
-            const _wohin = _nachgussKehrtZurueck && !kettenNegiert ? await engine.spielkarteKehrtZurueck(pi, chosenName) : 'ablage';   // Vampire on Fire löscht sie stattdessen
+            const _wohin = _nachgussKehrtZurueck && !kettenNegiert ? await engine.spielkarteKehrtZurueck(pi, chosenName, { ohneMeldung: true }) : 'ablage';   // Vampire on Fire löscht sie stattdessen
             if (_wohin === 'hand') await engine.handZugang(pi, chosenName, { source: chosenName, ohneZugangsFenster: true });
             else if (!_nachgussSelbstEntsorgt) {
               const _besitzerPs = engine.handKartenBesitzerPs(ps, chosenName);   // W63c: Ablage des permanenten Besitzers

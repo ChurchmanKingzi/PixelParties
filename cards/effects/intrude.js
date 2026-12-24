@@ -59,7 +59,7 @@ module.exports = {
     }
 
     // Must have at least 1 alive hero with a free support zone (Zusatzzonen von Flying Island nur mit Tempeste Moana)
-    if (engine) return attachmentHostsFor(gs, playerIdx, engine).length > 0;
+    if (engine) return attachmentHostsFor(gs, playerIdx, engine, { nutzer: true }).length > 0;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -93,7 +93,7 @@ module.exports = {
       // „Attach this Spell to the user / the Hero that uses it": NUR der
       // Caster-Held (kein anderer, auch wenn er keinen Platz hat).
       const res = await attachToHero(ctx, CARD_NAME, {
-        preferCaster: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
+        preferCaster: true, nutzer: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
         description: 'Choose a Hero you control to attach Intrude to.',
         confirmLabel: '🕵️ Attach!', animationType: 'gold_sparkle',
       });
@@ -187,6 +187,8 @@ module.exports = {
       });
 
       if (result.confirmed && !nurZiehen) {
+        // „you may … negate that effect": kettbar (Unguarded Gate, Stubborn Getaway) — negiert zieht der Gegner wie gewohnt, der Einsatz ist verbraucht
+        if (await engine._passivAusloesungNegiert('Intrude', intrudeOwner, ctx.cardHeroIdx, { quelle: ctx.ausloeserName ? { name: ctx.ausloeserName, owner: ctx.ausloeserBesitzer ?? drawingPlayer } : null, sourceOwner: ctx.ausloeserBesitzer ?? drawingPlayer, negiert: 'effekt' })) { engine.sync(); return; }
         // „negate that effect": der GANZE ziehende Effekt entfällt, nicht nur das Ziehen (Spielgestalter 23.12.2026; Wheels: auch der Abwurf)
         ctx.effektNegieren();
 

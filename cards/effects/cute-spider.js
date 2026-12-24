@@ -119,9 +119,13 @@ module.exports = {
       // vorher wurden sie aktiviert, verpufften und wurden danach gelöscht.
       {
         const sc = loadCardEffect(discardedCardName);
-        if (sc?.canTelekinesisActivate === false || sc?.staysFaceUpOnActivation) return;
+        // Spider Silk Bridge (bleibt sonst offen liegen) darf: ihr „Draw 2 cards" löst ohne Auslöser auf, danach wird sie gelöscht.
+        if (sc?.canTelekinesisActivate === false || typeof sc?.onSurpriseActivate !== 'function') return;
         if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner)) return;
       }
+
+      // Eine zweite Cute Spider hat diese Karte schon aktiviert (danach gelöscht): nichts mehr da.
+      if (ctx.discardedInstId != null ? !engine.cardInstances.some(c => c.id === ctx.discardedInstId && c.zone === 'discard') : !(gs.players[owner]?.discardPile || []).includes(discardedCardName)) return;
 
       // Soft HOPT per Cute Spider instance.
       if (!gs.hoptUsed) gs.hoptUsed = {};
@@ -162,7 +166,7 @@ module.exports = {
         // pflichtwahl: die Aktivierung ist schon bestätigt
         const ids = await engine.promptEffectTarget(owner, wahl, {
           title: CARD_NAME, description: `Choose the Hero that activates ${discardedCardName}.`,
-          confirmLabel: '🕷️ Activate!', cancellable: false, maxTotal: 1, previewCardName: discardedCardName,
+          confirmLabel: '🕷️ Activate!', cancellable: false, maxTotal: 1, previewCardName: discardedCardName, anwenderWahl: true,
         });
         wirker = wahl.find(w => w.id === ids?.[0])?.h || wirker;
       }

@@ -79,13 +79,8 @@ module.exports = {
       const ps = engine.gs.players[pi];
       const _taken_idx = await engine.takeFromPile(ps, 'discard', picked.cardName, { source: CARD_NAME, toHand: true });   // v820: Stapel-Schicht
       if (_taken_idx) {
-        await engine.handZugang(ps, picked.cardName, { von: 'ablage', source: CARD_NAME });   // v1395: jetzt MIT Hand-Instanz (fehlte)
+        await engine.handZugang(ps, picked.cardName, { von: 'ablage', source: CARD_NAME });   // v1395: jetzt MIT Hand-Instanz (fehlte); feuert `onCardAddedFromDiscardToHand` selbst
         engine._broadcastEvent('card_reveal', { cardName: picked.cardName, playerIdx: pi });
-        await engine.runHooks('onCardAddedFromDiscardToHand', {
-          playerIdx: pi, cardName: picked.cardName,
-          addedCardName: picked.cardName,
-          _skipReactionCheck: true,
-        });
         engine.log('magic_sapphire_recover', { player: ps.username, card: picked.cardName });
         engine.sync();
       }

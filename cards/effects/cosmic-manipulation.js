@@ -48,17 +48,12 @@ function stampHopt(gs, pi) {
   gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
 }
 
-/** Cards on pi's side that are "self-countering" — Analyzer / Gatherer / Argos. */
+/** Cards `pi` CONTROLS that are "self-countering" — Analyzer / Gatherer / Argos (`owner` = Brettseite). */
 function selfCounteringTargetsOnSide(engine, pi) {
   const out = [];
   // Argos (hero).
-  const ps = engine.gs.players[pi];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const h = ps.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    if (SELF_COUNTERING_CARDS.has(h.name)) {
-      out.push({ kind: 'hero', owner: pi, heroIdx: hi, ref: h, cardName: h.name });
-    }
+  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
+    if (hero.hp > 0 && SELF_COUNTERING_CARDS.has(hero.name)) out.push({ kind: 'hero', owner: physOwner, heroIdx, ref: hero, cardName: hero.name });
   }
   // Analyzer / Gatherer (creatures).
   for (const inst of engine.cardInstances) {
@@ -67,7 +62,7 @@ function selfCounteringTargetsOnSide(engine, pi) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (!SELF_COUNTERING_CARDS.has(inst.name)) continue;
     out.push({
-      kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx,
+      kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
       slotIdx: inst.zoneSlot, ref: inst, cardName: inst.name,
     });
   }

@@ -57,6 +57,70 @@ function fireballErlaubt(engine, pi, inst) {
   return engine.effektGussErlaubt(pi, inst.heroIdx, FIREBALL, { heroOwner: engine.physicalSide(inst), kreatur: true, alsZusatzaktion: true });
 }
 
+/** „Whenever you sacrifice a Creature you control …, you may openly add a "Fireball" Spell from your deck or discard pile to your hand." */
+async function fireballHolen(ctx, pi) {
+  if (ctx.card.zone !== 'support') return;
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const ps = gs.players[pi];
+  const sources = fireballSources(engine, pi);
+  if (sources.length === 0) return;
+
+  // EIN Picker für alle Quellen (CARD_API „Mehrere Quellen = ein Picker"): je Pile, das eine „Fireball" hält, ein Eintrag mit seinem Herkunfts-Label (DECK / DISCARD) —
+  // die Wahl der Karte ist die Wahl der Quelle. Die Galerie ist zugleich das Opt-in (Abbrechen = nicht hinzufügen), kein getrenntes Bestätigen.
+  const pick = await engine.promptGeneric(pi, {
+    type: 'cardGallery',
+    cards: sources.map(s => ({ name: FIREBALL, source: s })),
+    title: CARD_NAME,
+    description: 'Openly add a "Fireball" to your hand from your deck or discard pile?',
+    confirmLabel: '🔥 Add!',
+    cancellable: true,
+    // Such-Template (`_search-shared.js`): Hand-Suche kennzeichnen. `fireballSources` hat jeden Stapel einzeln auf Such-/Stapel-Sperren geprüft — die Einträge sind also schon frei;
+    // `searchPile` nennt bei zwei Quellen das Deck, bei einer diese eine.
+    searchToHand: true, searchPile: sources.length === 1 ? sources[0] : 'deck',
+  });
+  if (!pick || pick.cancelled || !pick.cardName) return;
+  const from = sources.includes(pick.source) ? pick.source : sources[0];   // fehlt `source` (Automat): die erste Quelle (Deck vor Ablage)
+
+  const pile = from === 'deck' ? ps.mainDeck : ps.discardPile;
+  const idx = (pile || []).indexOf(FIREBALL);
+  if (idx < 0) return;
+
+  if (from === 'deck') {
+    // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt
+    // („a Fireball" ist namensgebunden: es gibt nur diese eine Karte).
+    if (await engine.interceptDeckSearch(pi, FIREBALL, {
+      source: CARD_NAME, searchSpec: { label: FIREBALL, filter: (cd, n) => n === FIREBALL },
+    })) {
+      engine.shuffleDeck(pi);
+      engine.log('friendly_fireballer_tutor', { player: ps.username, from, krates: true });
+      engine.sync();
+      return;
+    }
+    // Deck search reveal — the card flies in from the deck pile.
+    if (!(await engine.takeFromPile(ps, 'deck', FIREBALL, { source: CARD_NAME, toHand: true }))) return;   // Z6 (A06-09): Stapel-Schicht statt Splice
+    await engine.handZugangFenster(ps, FIREBALL, { source: CARD_NAME, ohneInstanz: true });
+    engine.shuffleDeck(pi);
+    engine._broadcastEvent('deck_search_add', { cardName: FIREBALL, playerIdx: pi });
+  } else {
+    // From the DISCARD pile — fly the card in from there, not the
+    // deck. Broadcast BEFORE the splice so the client pins the
+    // flight's source rect to the discard pile and projects the
+    // landing hand slot (Cybug fuel-recovery pattern).
+    const toHandIdx = ps.hand.length;
+    engine._broadcastEvent('play_pile_transfer', {
+      owner: pi, cardName: FIREBALL,
+      from: 'discard', to: 'hand',
+      toHandIdx, finalHandSize: toHandIdx + 1,
+    });
+    if (!(await engine.takeFromPile(ps, 'discard', FIREBALL, { source: CARD_NAME, toHand: true }))) return;   // Z6 (A06-09): Stab-/Eye-/Stapel-Sperre
+    await engine.handZugangFenster(ps, FIREBALL, { source: CARD_NAME, ohneInstanz: true });
+  }
+  engine.log('friendly_fireballer_tutor', { player: ps.username, from });
+  engine.sync();
+  await engine._delay(300);
+}
+
 module.exports = {
   activeIn: ['support'],
   creatureEffect: true,
@@ -124,7 +188,7 @@ module.exports = {
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Fireball öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, The Master's
       // Plan [aus der Hand], …) — NACH der bezahlten Wahl (Opfer), vor seiner Wirkung. Wirker ist die KREATUR (`trotzStatus`). Negiert: der Fireball wirkt nicht (die Rückgabe `false` beendet die Zielwahl
       // ohne Ziele), das Opfer bleibt bezahlt und der Fireball wird wie sonst gelöscht („if you do, delete that Fireball").
-      const _pk = await engine.performKettenfenster({ cardName: FIREBALL, pi, heroIdx, heroOwner: pi, ausHand: true, trotzStatus: true });
+      const _pk = await engine.performKettenfenster({ cardName: FIREBALL, pi, heroIdx, heroOwner: pi, ausHand: true, trotzStatus: true, kreaturWirkt: true });
       if (_pk.negated) { kettenNegiert = true; return false; }
       // A Fireball could in theory have left the hand during the
       // sacrifice's reaction window — dann ist das Opfer bezahlt, der Fireball aber nicht mehr zu wirken.
@@ -274,7 +338,6 @@ module.exports = {
       // Passive tutor — board only.
       if (ctx.cardZone !== 'support') return;
       const engine = ctx._engine;
-      const gs = engine.gs;
       const pi = ctx.cardController ?? ctx.cardOwner;
       if (!isOwnSacrifice(ctx, pi)) return;
       // "except with this Creature's effect" — a sacrifice paid by a
@@ -282,64 +345,7 @@ module.exports = {
       // Fireball (anti-loop). Other sources (Calamitusk, Pyre Grill
       // Master, another Chaorc) all qualify.
       if (ctx.source?.name === CARD_NAME && (ctx.source.instId == null || ctx.source.instId === ctx.card.id)) return;   // eine zweite Kopie darf reagieren
-
-      const ps = gs.players[pi];
-      const sources = fireballSources(engine, pi);
-      if (sources.length === 0) return;
-
-      // EIN Picker für alle Quellen (CARD_API „Mehrere Quellen = ein Picker"): je Pile, das eine „Fireball" hält, ein Eintrag mit seinem Herkunfts-Label (DECK / DISCARD) —
-      // die Wahl der Karte ist die Wahl der Quelle. Die Galerie ist zugleich das Opt-in (Abbrechen = nicht hinzufügen), kein getrenntes Bestätigen.
-      const pick = await engine.promptGeneric(pi, {
-        type: 'cardGallery',
-        cards: sources.map(s => ({ name: FIREBALL, source: s })),
-        title: CARD_NAME,
-        description: 'Openly add a "Fireball" to your hand from your deck or discard pile?',
-        confirmLabel: '🔥 Add!',
-        cancellable: true,
-        // Such-Template (`_search-shared.js`): Hand-Suche kennzeichnen. `fireballSources` hat jeden Stapel einzeln auf Such-/Stapel-Sperren geprüft — die Einträge sind also schon frei;
-        // `searchPile` nennt bei zwei Quellen das Deck, bei einer diese eine.
-        searchToHand: true, searchPile: sources.length === 1 ? sources[0] : 'deck',
-      });
-      if (!pick || pick.cancelled || !pick.cardName) return;
-      const from = sources.includes(pick.source) ? pick.source : sources[0];   // fehlt `source` (Automat): die erste Quelle (Deck vor Ablage)
-
-      const pile = from === 'deck' ? ps.mainDeck : ps.discardPile;
-      const idx = (pile || []).indexOf(FIREBALL);
-      if (idx < 0) return;
-
-      if (from === 'deck') {
-        // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt
-        // („a Fireball" ist namensgebunden: es gibt nur diese eine Karte).
-        if (await engine.interceptDeckSearch(pi, FIREBALL, {
-          source: CARD_NAME, searchSpec: { label: FIREBALL, filter: (cd, n) => n === FIREBALL },
-        })) {
-          engine.shuffleDeck(pi);
-          engine.log('friendly_fireballer_tutor', { player: ps.username, from, krates: true });
-          engine.sync();
-          return;
-        }
-        // Deck search reveal — the card flies in from the deck pile.
-        if (!(await engine.takeFromPile(ps, 'deck', FIREBALL, { source: CARD_NAME, toHand: true }))) return;   // Z6 (A06-09): Stapel-Schicht statt Splice
-        await engine.handZugangFenster(ps, FIREBALL, { source: CARD_NAME, ohneInstanz: true });
-        engine.shuffleDeck(pi);
-        engine._broadcastEvent('deck_search_add', { cardName: FIREBALL, playerIdx: pi });
-      } else {
-        // From the DISCARD pile — fly the card in from there, not the
-        // deck. Broadcast BEFORE the splice so the client pins the
-        // flight's source rect to the discard pile and projects the
-        // landing hand slot (Cybug fuel-recovery pattern).
-        const toHandIdx = ps.hand.length;
-        engine._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName: FIREBALL,
-          from: 'discard', to: 'hand',
-          toHandIdx, finalHandSize: toHandIdx + 1,
-        });
-        if (!(await engine.takeFromPile(ps, 'discard', FIREBALL, { source: CARD_NAME, toHand: true }))) return;   // Z6 (A06-09): Stab-/Eye-/Stapel-Sperre
-        await engine.handZugangFenster(ps, FIREBALL, { source: CARD_NAME, ohneInstanz: true });
-      }
-      engine.log('friendly_fireballer_tutor', { player: ps.username, from });
-      engine.sync();
-      await engine._delay(300);
+      await engine.nachOpfer(ctx.creature, () => fireballHolen(ctx, pi));   // erst wenn das Opfer wirklich weg ist — ein gerettetes löst nichts aus
     },
   },
 

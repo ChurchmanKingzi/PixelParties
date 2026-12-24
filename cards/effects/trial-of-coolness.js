@@ -97,7 +97,7 @@ module.exports = {
   //   • No prior Attacks or Spells this turn (mirrors the post-resolve
   //     lock — Trial demands the turn be entirely Trial-or-nothing).
   spellPlayCondition(gs, pi, engine) {
-    if (!trialTurnIsClean(gs, pi)) return false;
+    if (!trialTurnIsClean(gs, pi, CARD_NAME, engine)) return false;
     return _hasEligibleTarget(gs, pi, engine);
   },
 

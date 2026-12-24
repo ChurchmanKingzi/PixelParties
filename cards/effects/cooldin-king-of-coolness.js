@@ -40,11 +40,19 @@ const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Cooldin, King of Coolness';
 
+/**
+ * Spielgestalter 24.12.2026: „Solange Cooldin warum auch immer keine Actions nutzen darf, ist sein Effekt nicht nutzbar" (die Area ist „an additional Action"): jede Aktionssperre des Spielers
+ * oder des Heroes (Kent, Overflowing Chalice, Backpack, Divine Gift of Skill, Plant Golem, Bound, Kombo …) und jede Sperre der Zusatzaktionen (Duigno, Mission ohne Ladung).
+ * Ausgegraut über `canActivateHeroEffect`, der Server lehnt damit ab.
+ */
+function keineAction(engine, pi, seite, heroIdx) {
+  return engine.heldAktionGesperrt(pi, seite, heroIdx) || !engine.canHeroPerformAction(seite, heroIdx) || engine.zusatzaktionGesperrt(pi);
+}
+
 /** Collect eligible Areas (lv ≤ 3) from a source array. Preserves duplicates. */
-function collectAreasFromSource(names, cardDB, source, engine, pi, hero = null) {
+function collectAreasFromSource(names, cardDB, source, engine, pi, heroIdx, seite = pi) {
   const out = [];
-  // „cannot use any Spells" (Berserk, Null Zone, Howling in the Night …): dann nur Areas, die keine Spells sind (Spielgestalter 23.12.2026).
-  const st = hero?.statuses || {}, keineSpells = !!(st.berserked || st.nulled || st.magic_silenced || st.frightened || st.polymorphed);
+  const ps = engine.gs.players[pi];
   for (let i = 0; i < names.length; i++) {
     const name = names[i];
     const cd = cardDB[name];
@@ -56,7 +64,10 @@ function collectAreasFromSource(names, cardDB, source, engine, pi, hero = null) 
     // Deck: Stapel-Stufe).
     const handLen = (engine.gs.players[pi]?.hand || []).length;
     if (!isTutorableArea(cd, engine, pi, source === 'hand' ? { pileSide: 'hand', handIdx: i < handLen ? i : null } : { pileSide: 'deck' })) continue;
-    if (keineSpells && hasCardType(cd, 'Spell')) continue;
+    // Karten- und Spielersperren wie bei jedem Effekt-Guss: Trial of … („cannot play other Attacks or Spells"), „cannot use any Spells" (Berserk, Null Zone …: dann nur Areas, die keine Spells
+    // sind, Spielgestalter 23.12.2026), Namenssperren; dazu „the only Spell you play this turn" (Eraser Beam, Silence).
+    if (engine.effektGussKartenSperre(pi, heroIdx, name, { heroOwner: seite })) continue;
+    if (hasCardType(cd, 'Spell') && ps?._spellLockTurn === engine.gs.turn && ps._silenceBonusSpell !== engine.gs.turn) continue;
     if (!engine.canPlaceAnotherArea(pi, name)) continue;   // W16c (A04-21): Limit/Dopplung wie der normale Area-Spielweg
     out.push({ name, source, sourceIdx: i });
   }
@@ -69,7 +80,7 @@ function collectAreasFromSource(names, cardDB, source, engine, pi, hero = null) 
  * window + onPlay + placement cleanup — without the level/school gate
  * (which is the whole point of this effect).
  */
-async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
+async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = pi) {
   const gs = engine.gs;
   const ps = gs.players[pi];
 
@@ -77,11 +88,13 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
   // it out and drop it onto the end of the hand, then shuffle the deck
   // (search-from-deck convention). Pull AFTER we've committed, so a
   // cancelled prompt earlier doesn't leak. Routed through the canonical
-  // helper so ON_CARD_ADDED_TO_HAND fires (Cosmic Depths Analyzer /
-  // Gatherer key off this hook for any opp search effect, including
-  // Cooldin's Area-tutor flow). `reveal: false` skips the helper's
+  // helper (Stapel-Sperren, Mischen, Log). `reveal: false` skips the
   // reveal modal — the Area is about to land on the board anyway, so
   // the modal would just delay the play with no extra disclosure.
+  // „choose … from your hand or deck and PLAY it": nichts kommt auf die
+  // Hand — `ohneHandZugang` lässt alle Zuhörer von „from their deck to
+  // their hand" aus (Cybug BEE, Krates, Future Tech Gear, Skeleton
+  // Demon, Analyzer/Gatherer, Vampire on Fire, Control Monitors).
   //
   // `_bypassHandLock`: Cooldin tutors the Area deck→hand→board as ONE
   // motion — the hand is only a 1-tick staging step (spliced + played on
@@ -99,7 +112,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
       reveal: false,
       shuffle: true,
       _bypassHandLock: true,
-      ohneZugangsFenster: true,   // W72a: Zwischenschritt Deck → Hand → Brett in einem Zug, kein „add to hand" (Control Monitors)
+      ohneHandZugang: true,   // Zwischenschritt Deck → Hand → Brett in einem Zug, kein „add to hand"
     });
     if (!ok) return false;
   }
@@ -123,6 +136,10 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
   // Step B: Reaction chain. Gives the opponent a window to negate (The
   // Master's Plan, Anti Magic Shield, etc.). If negated, the Area is
   // discarded — Cooldin's hero effect still counts as "used".
+  // „Pay any amount of Gold when you play this card" (Pyramid of Schemers): Aktivierungskosten vor der Kette, wie beim normalen Ausspielen (Pflichtwahl — die Wahl der Area war der Commit).
+  const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
+  await engine.zahleAktivierungskosten(inst, { pflicht: true });
+
   const chainResult = await engine.executeCardWithChain({
     cardName, owner: pi, heroIdx, cardType: areaCardType, goldCost: 0,
     // v1323: aus dem DECK gespielt ist kein Spiel „from their hand" —
@@ -133,13 +150,16 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
   // derselbe Ausgang wie eine Negation; die Logzeile schreibt die Engine.
   if (chainResult.negated || chainResult.fizzled) {
     areaNehmen();
+    engine._untrackCard(inst.id);
     engine.legeInStapel(vorratQ ? ps : engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
-    if (chainResult.negated) engine.log('cooldin_area_negated', { player: ps.username, card: cardName });
+    if (chainResult.negated) {
+      engine.log('cooldin_area_negated', { player: ps.username, card: cardName });
+      await engine.meldeAktionVerhindert({ actionType: areaCardType.toLowerCase(), playerIdx: pi, heroIdx, heroOwner: seite, cardName, isAdditional: true });
+    }
     return true;
   }
 
-  // Step C: Splice from hand + track a fresh in-hand instance so onPlay
-  // sees it exactly the way the normal spell-play handler would.
+  // Step C: Splice from hand (die Instanz fuer `onPlay` steht seit der Kostenzahlung).
   //
   // Play-Marker für den Trainings-Recorder (Als Befund: "The First
   // Circle of Hell wird nur in 12.4% der Spiele gespielt"). Cooldin
@@ -154,7 +174,6 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
     asPlay: 'sole', fromHandIdx: handIndex,
   });
   areaNehmen();
-  const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
   { const _hk = (fromDeck || vorratQ) ? pi : engine._consumeHandCardOrigin(pi, cardName); if (_hk !== pi) inst.originalOwner = _hk; }   // W63c: gestohlene Handkarte — die Area gehoert ihrem Besitzer
   // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang — sonst taucht die
   // abgeflogene Karte nach dem Flug wieder in der Hand auf (Als
@@ -199,6 +218,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck) {
   }
   delete gs._spellPlacedOnBoard;
   delete gs._spellCancelled;
+  await engine.meldeGussAlsAktion(pi, heroIdx, cardName, { heroOwner: seite });   // „play it as an additional Action"
 
   return true;
 }
@@ -226,10 +246,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (!ps) return false;
-    // Spielgestalter-Entscheidung 18.11.2026: "Aktionssperre sperrt Cooldin" — die Area wird "as an additional Action" gespielt, und eine Zusatzaktion ist eine Aktion: unter der Aktionssperre
-    // (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) nicht wirkbar. Das Ruling vom 16.8. ("Terraform ist kein Aktions-Effekt": der Heldeneffekt kostet selbst keine Aktion)
-    // bleibt unberuehrt — gesperrt ist das Spielen der Area.
-    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // … ebenso unter Duigno und Mission of the Light Brigade ohne Ladung
+    if (keineAction(engine, pi, ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx)) return false;
     // Can only cast an Area if the caster's own Area zone is empty
     // (generic Area rule, enforced by validateActionPlay). We enforce it
     // here too so Cooldin's button grays out when the zone is occupied.
@@ -239,10 +256,10 @@ module.exports = {
     if (engine.areaSpielGesperrt(pi)) return false;
 
     const cardDB = engine._getCardDB();
-    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.attachedHero);
+    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);
     if (fromHand.length > 0) return true;
     // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
-    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.attachedHero);
+    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);
     return fromDeck.length > 0;
   },
 
@@ -253,11 +270,11 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
+    if (keineAction(engine, pi, ctx.cardHeroOwner ?? pi, heroIdx)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
 
     const cardDB = engine._getCardDB();
-    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.attachedHero);
-    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.attachedHero);   // Knight of Kings [B]: Quelle Deck zu
+    const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);
+    const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);   // Knight of Kings [B]: Quelle Deck zu
     const all = [...fromHand, ...fromDeck];
     if (all.length === 0) return false;
 
@@ -304,7 +321,7 @@ module.exports = {
     await engine._delay(1200);
 
     // ── Play the Area ──
-    const played = await playCooldinArea(engine, pi, heroIdx, picked.name, picked.source === 'deck');
+    const played = await playCooldinArea(engine, pi, heroIdx, picked.name, picked.source === 'deck', ctx.cardHeroOwner ?? pi);
 
     // ── End the turn, win or lose the reaction chain ──
     // advanceToPhase validates that MAIN1/ACTION/MAIN2 → END is a legal

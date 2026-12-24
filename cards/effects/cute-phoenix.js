@@ -256,6 +256,8 @@ module.exports = {
       // Kostenloses Leben zuerst (Spielgestalter 22.12.2026): kehrt sie ohnehin zurück (Extra Life von Trial of Coolness, Loyal Bone Dog — schon gestempelt), wird nicht
       // nach dem Abwurf gefragt. Beim Elixir of Immortality ist es umgekehrt: erst diese Frage, das Elixir löst nur aus, wenn die Phoenix nicht zurückkehrte (dort geregelt).
       if (ctx.card._reviveAfterDeath) return;
+      // Schon mitgenommen (Hunting, Sas'Za) oder auf die Hand heimgeholt (Homecoming): es gibt keine Phoenix mehr, die zurückkehren könnte.
+      if (ctx.card._deathClaim || death.ziel === 'hand') return;
 
       // Must be defeated by an opponent's card / effect.
       const source = ctx.source;

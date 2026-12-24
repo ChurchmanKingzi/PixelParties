@@ -125,7 +125,7 @@ function _buildReplacementGallery(engine, pi, heroIdx, maxLevel, opfer, seite = 
     // (CPU-Spieler liefen endlos zurueck zur Opferwahl) bzw. koennten ein Opfer ohne Ersatz kosten.
     if (!isSummonablePileCreature(cd)) continue;
     if (hasCardType(cd, 'Token') || cd.subtype === 'Token') continue;
-    const effLvl = engine.effectiveCardLevel(cd, pi);
+    const effLvl = engine.kreaturStufeIn(pi, cn, 'deck');
     if (effLvl > maxLevel) continue;
     // Styx 28.9.: Beschwoerer ist der Kontrolleur, auch wenn der Held tot/weg ist.
     if (!ersatzErlaubt(engine, pi, cn, opfer, { seite, heroIdx, ausDeck: true })) continue;   // das Opfer selbst zählt dabei nicht mehr mit
@@ -234,7 +234,7 @@ module.exports = {
         id: `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
         type: 'equip',
         owner: c.inst.owner, heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
-        cardName: c.cardName, cardInstance: c.inst,
+        cardName: c.cardName, cardInstance: c.inst, istOpfer: true,
         _meta: { level: c.level, maxHp: c.maxHp },   // stufe-ok: Kreatur (Opfer), Anzeige
       }));
 
@@ -300,7 +300,7 @@ module.exports = {
       if (repName === sacName) continue;
       const repCd = cardDB[repName];
       if (!repCd || !isSummonablePileCreature(repCd)
-          || engine.effectiveCardLevel(repCd, pi) > sacLevel) continue;
+          || engine.kreaturStufeIn(pi, repName, 'deck') > sacLevel) continue;
       if ((ps.mainDeck || []).indexOf(repName) < 0) continue;
       // Defensive canSummon re-check — gallery filter ran at picker
       // render; an interleaved effect could have flipped the gate

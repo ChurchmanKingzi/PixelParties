@@ -90,10 +90,7 @@ module.exports = {
     // Conditional gate: at least one Artifact (cost ≥ 10) equipped.
     if (!_hasHighCostArtifactEquipped(engine, seite, heroIdx)) return 0;
     // Reduction amount = Taio's Fighting level.
-    const ps = engine.gs.players[seite];
-    if (!ps) return 0;
-    const abZones = ps.abilityZones?.[heroIdx] || [];
-    return engine.countAbilitiesForSchool('Fighting', abZones);
+    return engine.countAbilitiesForSchool('Fighting', engine.abilityStapelNamen(seite, heroIdx));
   },
 
   hooks: equipZustandHooks({
@@ -301,6 +298,8 @@ function _grantForExistingEquipment(ctx) {
 function _grantAura(ctx, equipInst) {
   const hero = ctx.attachedHero;
   if (!hero || !hero.name) return;
+  // Umhängen ohne `quiet` (Loot the Princess, Treasure Theft, LOCUST) meldet die Ankunft zweimal: `onCardEnterZone` UND `onEquipGained` — gebucht wird einmal je Ausrüstung.
+  if (equipInst.counters?._taioAtkGranted && equipInst.counters._taioAtkGrantedBy === ctx.card?.id) return;
   const engine = ctx._engine;
   // Canonical engine ATK delta helper — routes through Curse's
   // suppression accumulator when Taio is cursed.

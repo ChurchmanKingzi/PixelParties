@@ -115,8 +115,9 @@ function merkeWahl(engine, pi, owner, heroIdx) {   // Brettseite + Held: ein ges
   if (!ps._rhabiChosenHeroes.includes(key)) ps._rhabiChosenHeroes.push(key);
 }
 
-/** Erster freier Slot in den Support Zones eines Helden, sonst -1. */
+/** Erster freier Slot in den Support Zones eines Helden, sonst -1 (auch, wenn seine Zonen nichts aufnehmen dürfen: Tri Fecta). */
 function freierSlot(engine, owner, heroIdx) {
+  if (engine?.isSupportZoneLocked?.(owner, heroIdx, { source: CARD_NAME, via: 'place' })) return -1;
   const zonen = engine?.gs?.players?.[owner]?.supportZones?.[heroIdx] || [];
   for (let s = 0; s < zonen.length; s++) {
     const stapel = zonen[s];
@@ -197,7 +198,7 @@ module.exports = {
     const ps = engine?.gs?.players?.[pi];
     if (!ps) return false;
     if ((ps.mainDeck || []).length <= 3) return false;   // nicht ins Deckout legen
-    const hi = (ps.heroes || []).findIndex(h => h?.name === CARD_NAME);
+    const hi = (ps.heroes || []).findIndex(h => hatEffekt(h, CARD_NAME));
     if (hi < 0 || !bezahlbar(ps.heroes[hi])) return false;
     return moeglicheZiele(engine, pi).length > 0;
   },

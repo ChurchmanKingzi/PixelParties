@@ -43,6 +43,7 @@
 
 const { hasCardType, heldSeite } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Blind Destruction';
 const DAMAGE_JE_ARTEFAKT = 50;
@@ -69,7 +70,7 @@ function betroffeneHelden(engine, casterPi, casterHeroIdx) {
   for (let pi = 0; pi < (gs.players || []).length; pi++) {
     const ps = gs.players[pi];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-      if (pi === casterPi && hi === casterHeroIdx) continue;   // „except the user\"
+      if (pi === casterPi && hi === casterHeroIdx && !kreaturAlsAnwender(engine)) continue;   // „except the user\" — wirkt eine Creature (Skeleton Priest), ist SIE der Anwender
       const hero = ps.heroes[hi];
       if (!hero?.name) continue;
       const eq = ausruestungAm(engine, pi, hi);

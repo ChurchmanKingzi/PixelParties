@@ -318,9 +318,11 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der Nachguss öffnet dasselbe Kettenfenster wie ein normal gespielter Spell/eine Attack (Silence,
     // Ghostly Warning, … — aus der Hand auch Master's Plan/Lunar Eclipse, aus dem Deck nicht). Negiert: der Rumpf läuft nie, der Nachguss zählt als gespielt, die Karte geht in die Ablage (Ghostly
     // Warning/Lunar Eclipse: Löschstapel), keine Wisdom-Kosten.
-    const _pk = await engine.performKettenfenster({ cardName, pi, heroIdx, heroOwner: feld, ausHand: !fromDeck });
+    const _bezahlt = await engine.zahleAktivierungskosten(inst);   // Eraser Beam …: Kosten vor dem Kettenfenster
+    if (!_bezahlt) gs._spellCancelled = true;
+    const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName, pi, heroIdx, heroOwner: feld, ausHand: !fromDeck });
     if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
-    if (kettenNegiert) { /* in der Kette negiert: der Rumpf läuft nie */ }
+    if (kettenNegiert || !_bezahlt) { /* in der Kette negiert bzw. Kostenwahl abgebrochen: der Rumpf läuft nie */ }
     else if (!fromDeck) await require('./_hand-resolve').mitZusatzAufloesung(ps, cardName, _onPlay);
     else await _onPlay();
     if (cardData.cardType === 'Attack') await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diesen Nachguss

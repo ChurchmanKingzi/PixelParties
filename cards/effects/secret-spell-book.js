@@ -62,6 +62,7 @@ const { hasCardType, HOOKS } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { flugVerdeckt } = require('./_secret-room-shared');
 const { istAusruestTraeger, freieBasisZonen } = require('./_equip-shared');
+const { ziehenGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Secret Spell Book';
 const SEITEN_MS = 1100;          // Länge der Animation (deckt sich mit `spellbook_pages` im Client)
@@ -323,10 +324,10 @@ module.exports = {
   // BEWUSST ohne `takesControlOfTargets: true`: die Flagge sperrt die Karte in `validateActionPlay` IMMER, wenn der Gegner einen wirksamen Boris hat — hier soll nur die
   // ÜBERNAHME gesperrt sein, der Ersatzeffekt „draw 1 card" ist keine Übernahme (siehe `boris()`).
 
-  /** Immer spielbar (ohne Betroffene zieht sie); nur eine Boris-Sperre macht die Übernahme unmöglich. */
+  /** Ohne Betroffene ist „draw 1 card" die einzige Wirkung: unter Hand-/Ziehsperre nicht spielbar. Mit Betroffenen macht nur eine Boris-Sperre die Übernahme unmöglich. */
   canActivate(gs, pi, engine) {
     if (!engine) return true;
-    if (betroffene(engine, pi).length === 0 && betroffeneHelden(engine, pi).length === 0) return true;
+    if (betroffene(engine, pi).length === 0 && betroffeneHelden(engine, pi).length === 0) return !ziehenGesperrt(engine, pi, 1);
     return !borisSperrt(engine, pi);
   },
 

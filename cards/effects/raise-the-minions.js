@@ -55,7 +55,7 @@ function getFreeSupportZonesForHero(ps, heroIdx) {
  * liegen („Creatures with identical names … share 1 Support Zone"). W63a (Al): GETEILTE zuerst, dann die freien. Ohne `name` nur die freien.
  */
 function zonenFuerHeld(engine, ps, pi, heroIdx, name, seite = pi) {   // `ps`/`seite` = Brettseite des Helden, `pi` = der Spieler
-  if (name && !engine.platzierbar(name, pi, { heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
+  if (name && !engine.platzierbar(name, pi, { seite, heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
   const frei = getFreeSupportZonesForHero(ps, heroIdx);
   if (!name || !ps.heroes?.[heroIdx]?.name) return frei;
   const { canShareInto } = require('./_alice-shared');
@@ -84,11 +84,8 @@ module.exports = {
     if (!ps) return false;
     const skelette = findSkeletonsInDiscard(ps, engine);
     if (skelette.length === 0) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (!engine && getFreeSupportZonesForHero(ps, hi).length > 0) return true;
-      if (engine && skelette.some(c => zonenFuerHeld(engine, ps, pi, hi, c.name).length > 0)) return true;   // W62a: geteilte Zone (Alice)
-    }
-    return false;
+    if (!engine) return (ps.heroes || []).some((_h, hi) => getFreeSupportZonesForHero(ps, hi).length > 0);
+    return engine.irgendeinHeld(pi, (hi, seite) => skelette.some(c => zonenFuerHeld(engine, gs.players[seite], pi, hi, c.name, seite).length > 0));   // W62a: geteilte Zone (Alice)
   },
 
   // Per-Hero gate. Card text restricts placement to the casting Hero's

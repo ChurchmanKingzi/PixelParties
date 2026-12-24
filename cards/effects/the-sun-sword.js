@@ -13,7 +13,7 @@
 //     Burned, Burn it.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, verlaesstSelbst } = require('./_hooks');
 
 const ATK_BONUS = 20;
 
@@ -172,8 +172,7 @@ module.exports = {
      * On removal: revoke ATK, remove freeze immunity (if no other Sun Sword active).
      */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
 

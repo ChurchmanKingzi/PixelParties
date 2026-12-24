@@ -9,6 +9,8 @@
 //  Uses generic grantAtk/revokeAtk system.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const ATK_BONUS = 30;
 
 module.exports = {
@@ -37,8 +39,7 @@ module.exports = {
      * On removal: revoke the granted ATK.
      */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 
@@ -73,6 +74,11 @@ module.exports = {
       ctx._engine.log('sacred_hammer_bonus', {
         hero: hero.name, baseAtk: atk, target: target.name || 'target',
       });
+    },
+
+    // Attacks mit True Damage (Surefire Shot, Clash of Champions): „cannot be reduced or negated" verbietet nur Senken, Erhöhungen gelten (`angriffsBoni`, wie The Master's Sword).
+    beforeTrueDamage: (ctx) => {
+      if (ctx.angriffsBoni) module.exports.hooks.beforeDamage(ctx);
     },
 
     // ★ W39a (Al, 22.10.2026: alle Attack-Leser): „hits a Burned target with an Attack" gilt auch für eine brennende KREATUR als Ziel (bisher nur der Heldenpfad `beforeDamage`).

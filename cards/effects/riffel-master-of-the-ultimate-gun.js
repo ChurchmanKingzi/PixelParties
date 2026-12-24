@@ -84,20 +84,22 @@ module.exports = {
       cancellable: true,
     });
     if (!picked || picked.cancelled || !picked.cardName) return false;
-    const name = picked.cardName;
-    if (!ps.mainDeck.includes(name)) return false;
+    const gewaehlt = picked.cardName;
+    if (!ps.mainDeck.includes(gewaehlt)) return false;
 
     await engine.effectSourceGlow(pi, CARD_NAME);
-    const ok = await engine.actionAddCardFromDeckToHand(pi, name, { source: CARD_NAME });
+    const suche = { source: CARD_NAME };
+    const ok = await engine.actionAddCardFromDeckToHand(pi, gewaehlt, suche);
     if (!ok) return false;
+    const name = 'erhalten' in suche ? suche.erhalten : gewaehlt;   // Krates teilt zu: „that card" ist die ERHALTENE (Spielgestalter 24.12.2026); fängt Cybug BEE sie ab, bleibt es bei der gewählten
 
-    const rest = (ps.mainDeck || []).filter(n => n === name).length;
+    const rest = name ? (ps.mainDeck || []).filter(n => n === name).length : 0;
     if (rest > 0) {
       await engine.actionMillCards(pi, rest, {
         targetCardNames: Array(rest).fill(name), source: CARD_NAME, selfInflicted: true,
       });
     }
-    engine.log('riffel_ultimate', { player: ps.username, card: name, milled: rest });
+    engine.log('riffel_ultimate', { player: ps.username, card: name || gewaehlt, milled: rest });
     engine.shuffleDeck(pi, 'main');
     engine.sync();
     return true;

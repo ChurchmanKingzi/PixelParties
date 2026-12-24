@@ -210,6 +210,7 @@ module.exports = {
   hooks: {
     /** ② Der Gegner aktiviert eine Surprise. */
     onSurpriseActivated: async (ctx) => {
+      if (ctx.alsKettenglied) return;   // eine als Reaktion aktivierte Surprise bietet das Kettenfenster an (Weg ①)
       await handfalle(ctx, {
         gegnerKarte: ctx.surpriseController ?? ctx.surpriseOwner,
         gegnerName: ctx.surpriseCardName || 'that Surprise',

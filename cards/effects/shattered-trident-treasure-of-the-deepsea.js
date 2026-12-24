@@ -33,6 +33,8 @@
 //  selbst (`_lolek-shared`), hier ist nichts zu tun.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Shattered Trident, Treasure of the Deepsea';
 const ATK_BONUS = 10;
 
@@ -57,9 +59,7 @@ module.exports = {
       ctx.grantAtk(ATK_BONUS);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      if (!ctx.leavingCard && (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot)) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
       delete ctx.card.counters._tridentSpent;
     },

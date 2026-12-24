@@ -25,7 +25,7 @@
 //  • Die Hauptaktion des Zaubers ist verbraucht (wie bei jeder Negation); eine Ersatzaktion gibt es nicht.
 //  • „a Normal Spell" (Al, Welle 75): nur Zauber mit Untertyp Normal. Reaktions-Zauber (Untertyp Reaction) sind kein Ziel — dasselbe Wort wie bei Atta,
 //    der ebenfalls nur Normal Spells loescht.
-//  • „an opponent's Hero uses a Normal Spell": ein Zauber, den eine KREATUR wirkt (`casterCheck: false`), oder ein Effekt, der nur als Spell zaehlt (Alice),
+//  • „an opponent's Hero uses a Normal Spell": ein Zauber, den eine KREATUR wirkt (`kreaturWirkt`), oder ein Effekt, der nur als Spell zaehlt (Alice),
 //    ist nichts Loeschbares — keine Reaktion (wie bei Shamanic Curse).
 // ═══════════════════════════════════════════
 
@@ -56,7 +56,7 @@ module.exports = {
     if (!istNormalSpell(engine, last.cardName)) return false;
     if (!engine.opponentsOf(pi).includes(last.owner)) return false;
     if (last.zaehltAlsArt) return false;
-    if (last.casterCheck === false && !last._zentral) return false;   // `_zentral` = aus der Hand gespielte Reaction: ihr Wirker steht am Glied (`casterHeroIdx`)
+    if (last.kreaturWirkt) return false;   // „an opponent's HERO uses …": eine Creature wirkt selbst. Der zurückkehrende Spell eines ersten Ghostly Warning / Attas (`casterCheck: false`) gehört wieder seinem Hero
     const hi = last.isInitialCard ? last.heroIdx : (last.casterHeroIdx ?? last.heroIdx);
     return hi != null && hi >= 0;
   },

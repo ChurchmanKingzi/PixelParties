@@ -55,7 +55,7 @@ function freieBasisZonen(ps, heroIdx, engine = null, pi = null, cardName = null,
     return anlegePlaetze(engine, pi, heroIdx, cardName, { inst });   // mit Tempeste Moana auch Zusatzzonen; `inst` = die Karte liegt schon (Umhängen)
   }
   const out = [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < require('./_hooks').grundZonen(ps, heroIdx); z++) {
     if (engine && pi != null) {
       if (!engine.supportSlotBelegt(pi, heroIdx, z)) out.push(z);
     } else if (((ps?.supportZones?.[heroIdx] || [])[z] || []).length === 0) out.push(z);
@@ -96,6 +96,13 @@ function ausruestTraeger(engine, pi, cardName) {
   return out;
 }
 
+/** Träger beim SPIELEN eines Equips (`engine.handEquipPlaetze`) — [{ seite, heroIdx }]. */
+function spielTraeger(engine, pi, cardName) {
+  const out = [];
+  for (const z of engine.handEquipPlaetze(pi, cardName)) if (!out.some(h => h.seite === z.side && h.heroIdx === z.heroIdx)) out.push({ seite: z.side, heroIdx: z.heroIdx });
+  return out;
+}
+
 /** Als Vorgabe 29.9.: alle Traeger inkl. uebernommener Helden — [{ seite, heroIdx }]. */
 function ausruestTraegerMitSeite(engine, pi, cardName, opts = {}) {
   const out = ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }));
@@ -129,7 +136,9 @@ async function waehleAusruestPlatz(engine, pi, cardName, cfg = {}) {
   if (!ps) return null;
   // Als Vorgabe 29.9.: auch uebernommene Helden (Brettseite `seite`);
   // `nurHelden` meint eigene Helden.
-  const helden = (cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
+  // `cfg.spielen`: die Ausrüstung wird GESPIELT (Treasure Hunter's Backpack) — Träger nach den Regeln des Handspiels, ohne Bindung auch Gegner-Heroes.
+  const helden = (cfg.spielen ? spielTraeger(engine, pi, cardName)
+    : cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
     : ausruestTraegerMitSeite(engine, pi, cardName, { ausserImmun: !!cfg.ausserImmun }))
     .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx))
     .filter(h => !cfg.filter || cfg.filter(h.seite, h.heroIdx));   // z. B. „an diesem Helden bezahlbar" (Cool Repair)
@@ -335,7 +344,7 @@ function umhaengFreieZonen(engine, seite, hi, opts = {}) {
   }
   if (engine.isSupportZoneLocked?.(seite, hi, { cardName: opts.cardName, via: 'move', instId: opts.instId })) return out;
   const inst = opts.instId != null ? engine.cardInstances.find(c => c.id === opts.instId) : null;
-  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : 3;   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
+  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : require('./_hooks').grundZonen(ps, hi);   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
   for (let si = 0; si < zahl; si++) {
     if (opts.reserviert && opts.reserviert.has(`${seite}:${hi}:${si}`)) continue;
     const roh = (((ps?.supportZones?.[hi] || [])[si]) || []).length === 0;
@@ -496,7 +505,7 @@ module.exports = {
   umhaengFreieZonen,
   umhaengZielHelden,
   fuehreUmhaengenAus,
-  istAusruestTraeger,
+  istAusruestTraeger, spielTraeger,
   ausruestTraeger,
   ausruestTraegerMitSeite,
   waehleAusruestPlatz,

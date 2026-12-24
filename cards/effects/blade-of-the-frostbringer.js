@@ -24,6 +24,8 @@
 //  which is the lowercase damage type tag.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const ATK_BONUS = 10;
 const CARD_NAME = 'Blade of the Frostbringer';
 
@@ -51,8 +53,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 
@@ -115,7 +116,7 @@ module.exports = {
         // Traegers) zaehlen die tatsaechlich gespielten Zuege des Kreatur-Besitzers: gesperrt, bis nach dem Zug, in dem sie auftaut (dem ersten
         // echten Zug ab dem Einfrieren), ein weiterer echter Zug des Besitzers begonnen hat. Ein uebersprungener Zug dazwischen hebt die Sperre nicht auf.
         const letzter = inst.counters._frostbringerTurn;
-        if (letzter != null && engine.echteEigeneZuegeBis(inst.owner, gs.turn, letzter) < 2) return;
+        if (letzter != null && engine.echteEigeneZuegeBis(engine.dauerKontrolleurVon(inst), gs.turn, letzter) < 2) return;
 
         // Animation plays unconditionally — Cardinal-immune / shielded
         // targets visibly receive the freeze even when the status itself

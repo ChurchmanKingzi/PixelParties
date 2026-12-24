@@ -310,7 +310,13 @@ module.exports = {
       const engine = ctx._engine;
       if (gehend?.id !== inst.id) { await kontrolleAbgleichen(engine, inst); return; }   // eine ANDERE Karte geht (Light Ball …): die Immunität des Wirts kann enden
       if (ctx.fromZone && ctx.fromZone !== 'support') return;
-      await gibZurueck(engine, inst, ctx.fromOwner ?? inst.owner, ctx.fromHeroIdx ?? inst.heroIdx);
+      // Die Karte ist unterwegs: der Kontrollwechsel beim Zurückgeben (`onTakeControl` → `pruefeObergrenze`) darf sie nicht noch einmal abräumen. Wird sie umgehängt (Loot the Princess), prüft
+      // `attachmentMovedToHost` die Obergrenze am neuen Wirt.
+      inst.counters = inst.counters || {};
+      const schonAbgeraeumt = inst.counters._mcAbraeumt;
+      inst.counters._mcAbraeumt = true;
+      try { await gibZurueck(engine, inst, ctx.fromOwner ?? inst.owner, ctx.fromHeroIdx ?? inst.heroIdx); }
+      finally { if (inst.counters && !schonAbgeraeumt) delete inst.counters._mcAbraeumt; }
       await pruefeObergrenze(engine, inst);
     },
 

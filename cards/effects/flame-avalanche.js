@@ -51,7 +51,17 @@ module.exports = {
       // Safety: if already dealt damage this turn, fizzle
       if (ps.dealtDamageToOpponent) return;
 
-      const result = await ctx.aoeHit({
+      // Skip the lock if the cast didn't actually land. `aoeHit` returns
+      // `{ cancelled: true }` on surprise negation (Frost Rune, …) and on
+      // single-target-prompt cancellation; `gs._spellCancelled` is the
+      // single-target prompt's cancel signal; `gs._spellNegatedByEffect`
+      // covers any reaction that flagged the cast as negated. Without
+      // this guard a negated Flame Avalanche would still apply the
+      // "no more damage this turn" debuff for free.
+      const gs = ctx._engine.gs;
+      const gelandet = (r) => !(r?.cancelled || gs._spellCancelled || gs._spellNegatedByEffect);
+      // Lock: no OTHER damage to opponent's targets this turn (absolute) — auch nicht aus den Treffer-/Todesfenstern dieses Schlags.
+      const result = await ctx._engine.mitSchadensSperre(ctx.cardOwner, 'Flame Avalanche', () => ctx.aoeHit({
         side: 'enemy',
         types: ['hero', 'creature'],
         damage: 150,
@@ -77,20 +87,8 @@ module.exports = {
           description: 'Ida has to concentrate on one target — choose! Deal 150 damage.',
           confirmLabel: '🔥 150 Damage!',
         },
-      });
-
-      // Skip the lock if the cast didn't actually land. `aoeHit` returns
-      // `{ cancelled: true }` on surprise negation (Frost Rune, …) and on
-      // single-target-prompt cancellation; `gs._spellCancelled` is the
-      // single-target prompt's cancel signal; `gs._spellNegatedByEffect`
-      // covers any reaction that flagged the cast as negated. Without
-      // this guard a negated Flame Avalanche would still apply the
-      // "no more damage this turn" debuff for free.
-      const gs = ctx._engine.gs;
-      if (result?.cancelled || gs._spellCancelled || gs._spellNegatedByEffect) return;
-
-      // Lock: no more damage to opponent's targets this turn (absolute)
-      ps.damageLocked = true;
+      }), gelandet);
+      if (!gelandet(result)) return;
       ctx._engine.log('damage_locked', { player: ps.username, by: 'Flame Avalanche' });
       ctx._engine.sync();
     },

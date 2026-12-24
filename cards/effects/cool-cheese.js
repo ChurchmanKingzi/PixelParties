@@ -104,12 +104,15 @@ module.exports = {
     // through the canonical helper so on-card-added-to-hand fires —
     // Cosmic Depths Analyzer / Gatherer count this as a search and
     // gain Change Counters off it like any other tutor.
-    await engine.actionAddCardFromDeckToHand(pi, result.cardName, {
+    const suche = {
       source: 'Cool Cheese',
       // v734: „an Attack".
       searchSpec: { label: 'Attack', filter: (cd) => hasCardType(cd, 'Attack') },
       reveal: true,
-    });
+    };
+    // „that name": die Attack, die wirklich auf die Hand kam (Krates teilt eine andere zu; Cybug BEE/Vampire on Fire: keine — dann gibt es nichts zu sperren und nichts freizukaufen)
+    const erhalten = engine.sucheErhalten(await engine.actionAddCardFromDeckToHand(pi, result.cardName, suche), result.cardName, suche);
+    if (!erhalten) { engine.sync(); return; }
 
     // Step 3: Offer the "pay double" option to avoid the lock. Only
     // shown when the player actually has enough Gold to pay extra —
@@ -129,7 +132,7 @@ module.exports = {
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: 'Cool Cheese',
-        message: `Pay ${extraKosten} more Gold to avoid locking "${result.cardName}" for the rest of this turn?`,
+        message: `Pay ${extraKosten} more Gold to avoid locking "${erhalten}" for the rest of this turn?`,
         confirmLabel: `💰 Pay ${extraKosten}`,
         cancelLabel: 'Accept the lock',
         cancellable: true,
@@ -141,15 +144,15 @@ module.exports = {
         // dem Aufpreis schon im Minus, bekaeme keinen Kredit und wuerde still auf 0 geklemmt).
         await engine._payCardCost(pi, extraKosten, { cardName: 'Cool Cheese', teilzahlung: offeneGrundkosten > 0 });
         paidExtra = true;
-        engine.log('cool_cheese_pay', { player: ps.username, card: result.cardName, amount: extraKosten });
+        engine.log('cool_cheese_pay', { player: ps.username, card: erhalten, amount: extraKosten });
       }
     }
 
     // Step 4: If they didn't pay, lock the Attack name for the turn.
     if (!paidExtra) {
       if (!ps._creationLockedNames) ps._creationLockedNames = new Set();
-      ps._creationLockedNames.add(baseCardName(result.cardName));   // v876
-      engine.log('cool_cheese_lock', { player: ps.username, card: result.cardName });
+      ps._creationLockedNames.add(baseCardName(erhalten));   // v876
+      engine.log('cool_cheese_lock', { player: ps.username, card: erhalten });
     }
     engine.sync();
   },

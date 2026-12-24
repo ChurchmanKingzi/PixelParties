@@ -31,8 +31,9 @@ module.exports = {
    */
   afterDamageCondition(gs, pi, engine, target, targetHeroIdx, source, amount, type) {
     if (source?.owner == null || source.owner < 0) return false;
-    if (source.owner === pi) return false; // Only opponent damage
-    if (!gs.players[source.owner]) return false;
+    // Only opponent damage: der SPIELER hinter der Quelle — bei einer geliehenen Creature ist `owner` die Brettseite (Tree of Golden Apples).
+    const verursacher = engine.quellSpieler(source);
+    if (verursacher === pi || !gs.players[verursacher]) return false;
 
     if (isCreatureSource(engine, source)) {
       // Creature attacker — only if its live instance is still on the

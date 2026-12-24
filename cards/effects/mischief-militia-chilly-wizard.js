@@ -60,8 +60,7 @@ const SCHOOLS = ['Decay Magic', 'Summoning Magic'];
  * zones (Performance copies on a school base count as that school).
  */
 function _combinedSchoolLevel(engine, pi, heroIdx) {
-  const ps = engine.gs.players[pi];
-  const abZones = ps?.abilityZones?.[heroIdx] || [];
+  const abZones = engine.abilityStapelNamen(pi, heroIdx);
   let total = 0;
   for (const s of SCHOOLS) total += engine.countAbilitiesForSchool(s, abZones);
   return total;
@@ -99,6 +98,7 @@ function _consumeCrossSideHint(engine, casterPi, inst) {
   if (hint.slotIdx < 0 || hint.slotIdx >= Math.max(zones.length, 3)) return null;
   const slot = zones[hint.slotIdx];
   if (slot && slot.length > 0) return null;
+  if (engine.isSupportZoneLocked(hint.ownerIdx, hint.heroIdx, { cardName: CARD_NAME, via: 'place' })) return null;   // Tri Fecta & Co. nehmen nichts auf
   return hint;
 }
 
@@ -176,8 +176,8 @@ function freieZonenAller(engine) {
   for (let pi = 0; pi < engine.playerCount(); pi++) {
     const ps = engine.gs.players[pi];
     (ps?.heroes || []).forEach((h, hi) => {
-      if (!h?.name || h.hp <= 0) return;
-      for (let si = 0; si < 3; si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
+      if (!h?.name || h.hp <= 0 || engine.isSupportZoneLocked(pi, hi, { cardName: CARD_NAME, via: 'place' })) return;
+      for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
     });
   }
   return out;
@@ -238,6 +238,9 @@ module.exports = {
   // Sind die Support Zones des Beschwörers voll, legt `doPlayCreature` die Karte direkt in die gewählte Zone (`gegnerZone`; der Client liest `platziertSelbst`).
   platziertSelbst: true,
   gegnerZone: direktZone,
+  /** Ohne eine Zone, die ihn aufnimmt (Brett voll, oder nur Tri Fectas Zonen sind frei), ist er nicht spielbar. */
+  canSummon: (ctx) => !!ctx._festeZone || freieZonenAller(ctx._engine).length > 0
+    || ctx._engine.beschwoerZonenFuer(ctx.cardOwner, CARD_NAME, { nachKontrolle: true }).length > 0,
 
   cpuMeta: {
     onDeathBenefit: 0,
@@ -253,17 +256,14 @@ module.exports = {
    * if any OWN alive Hero meets Decay+Summoning Lv2 — the dragged-
    * target Hero gets a pass.
    */
-  canBypassLevelReq(gs, pi, heroIdx, cardData, engine) {
+  canBypassLevelReq(gs, pi, heroIdx, cardData, engine, evalOpts) {
     if (!engine) return false;
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (hi === heroIdx) continue;
-      const sibling = ps.heroes[hi];
-      if (!sibling?.name || sibling.hp <= 0) continue;
+    // `pi` = Brettseite des Helden, an dem gefragt wird; Beschwörer sind alle Helden, die der Spieler KONTROLLIERT (übernommene zählen, abgegebene nicht).
+    for (const { physOwner, heroIdx: hi, hero: sibling } of engine.heroesControlledBy(evalOpts?.levelSourcePi ?? pi)) {
+      if ((physOwner === pi && hi === heroIdx) || sibling.hp <= 0) continue;
       if (sibling.statuses?.frozen || sibling.statuses?.stunned
           || sibling.statuses?.negated || sibling.statuses?.bound) continue;
-      if (_combinedSchoolLevel(engine, pi, hi) >= BASE_LEVEL) return true;
+      if (_combinedSchoolLevel(engine, physOwner, hi) >= BASE_LEVEL) return true;
     }
     return false;
   },

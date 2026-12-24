@@ -53,7 +53,7 @@ function singingOnBoard(engine) {
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       if (!ps.heroes[hi]?.name) continue;
       if (engine.abilityStufeNegiert(seite, hi, 'Singing')) continue;   // W4a: harte Negierung -> Stufe 0
-      n += engine.countAbilitiesForSchool('Singing', ps.abilityZones?.[hi] || []);   // nur ANGELEGTE Abilities (Lizbeths Leihe zählt nicht doppelt)
+      n += engine.countAbilitiesForSchool('Singing', engine.abilityStapelNamen(seite, hi));   // nur ANGELEGTE Abilities (Lizbeths Leihe zählt nicht doppelt)
     }
   }
   return n;
@@ -65,14 +65,14 @@ function singingOnBoard(engine) {
  * eroeffnet) nimmt beliebig viele weitere Ausruestungen auf — er zaehlt dann als „unbegrenzt" (`Infinity`).
  */
 function ownFreeBaseZones(engine, pi) {
-  const ps = engine.gs.players[pi];
   const ES = require('./_equip-stack-shared');
   let n = 0;
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    if (!ps.heroes[hi]?.name || ps.heroes[hi].hp <= 0) continue;
+  for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {   // „eigene" = kontrollierte Helden
+    if (hero.hp <= 0 || (seite !== pi && !engine.kontrollRechte(seite, hi).ausruesten)) continue;
+    const zonen = engine.gs.players[seite].supportZones[hi] || [];
     let frei = 0;
-    for (let si = 0; si < 3; si++) if (((ps.supportZones[hi] || [])[si] || []).length === 0) frei++;
-    if (ES.teilenAktiv(engine, pi, hi) && (frei > 0 || ES.stapelPlatz(engine, pi, hi) >= 0)) return Infinity;
+    for (let si = 0; si < require('./_hooks').grundZonen(engine.gs.players[seite], hi); si++) if ((zonen[si] || []).length === 0) frei++;
+    if (ES.teilenAktiv(engine, seite, hi) && (frei > 0 || ES.stapelPlatz(engine, seite, hi) >= 0)) return Infinity;
     n += frei;
   }
   return n;
@@ -152,8 +152,9 @@ module.exports = {
     if (!picked || picked.length === 0) return false;
     const hit = targets.find(t => t.id === picked[0]);
     if (!hit?.cardInstance || hit.cardInstance.zone !== 'support') return false;
-    await engine.actionMoveCard(hit.cardInstance, 'discard', -1, -1, { source: CARD_NAME });
-    engine.log('weather_orchestra_discard', { player: engine.gs.players[pi]?.username, artifact: hit.cardName });
+    // Über den Abwurf-Weg vom Brett: dort fragt Enhanced Guard Dog („would be sent to the discard pile by an opponent's card or effect").
+    const weg = await engine.sendBoardCardToDiscard(hit.cardInstance, { source: { name: CARD_NAME, owner: pi }, sourceName: CARD_NAME, sourceOwner: pi });
+    if (weg) engine.log('weather_orchestra_discard', { player: engine.gs.players[pi]?.username, artifact: hit.cardName });
     engine.sync();
     return true;
   },

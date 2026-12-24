@@ -71,7 +71,8 @@ module.exports = {
     const host = hostHeroOf(engine, inst);
     if (!host) return false;
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;
-    return targets.some(t => t.owner === host.pi && t.heroIdx === host.heroIdx);
+    // „When THAT HERO would be affected“: eine Creature in seiner Spalte zählt nicht, ein verschontes Ziel (Laser Volley) auch nicht.
+    return targets.some(t => t.type === 'hero' && t.owner === host.pi && t.heroIdx === host.heroIdx);
   },
 
   async postTargetBoardResolve(engine, pi, targets, source, inst, info) {

@@ -88,31 +88,35 @@ module.exports = {
       const opferBesitzer = ctx.creature?.controller ?? ctx.creature?.owner;
       if (opferBesitzer !== pi) return;
       if (ctx.creature?.id === ctx.card?.id) return;   // sich selbst nicht
+      // Erst wenn das Opfer wirklich weg ist — ein gerettetes (Barrier of Undying, Great Immortal Hydra) löst nichts aus.
+      await engine.nachOpfer(ctx.creature, async () => {
+        if (ctx.card.zone !== 'support') return;
 
-      const ziel = await ctx.promptDamageTarget({
-        side: 'any',
-        types: ['hero', 'creature'],
-        damageType: 'creature',
-        baseDamage: DAMAGE,
-        title: CARD_NAME,
-        description: `You sacrificed a Creature — deal ${DAMAGE} damage to a target?`,
-        confirmLabel: `🐆 ${DAMAGE} Damage!`,
-        confirmClass: 'btn-danger',
-        cancellable: true,
+        const ziel = await ctx.promptDamageTarget({
+          side: 'any',
+          types: ['hero', 'creature'],
+          damageType: 'creature',
+          baseDamage: DAMAGE,
+          title: CARD_NAME,
+          description: `You sacrificed a Creature — deal ${DAMAGE} damage to a target?`,
+          confirmLabel: `🐆 ${DAMAGE} Damage!`,
+          confirmClass: 'btn-danger',
+          cancellable: true,
+        });
+        if (!ziel) return;
+
+        if (ziel.type === 'hero') {
+          const held = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
+          if (held && held.hp > 0) await ctx.dealDamage(held, DAMAGE, 'creature');
+        } else if (ziel.cardInstance) {
+          await engine.actionDealCreatureDamage(
+            { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx },
+            ziel.cardInstance, DAMAGE, 'creature',
+            { sourceOwner: pi, canBeNegated: true },
+          );
+        }
+        engine.sync();
       });
-      if (!ziel) return;
-
-      if (ziel.type === 'hero') {
-        const held = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-        if (held && held.hp > 0) await ctx.dealDamage(held, DAMAGE, 'creature');
-      } else if (ziel.cardInstance) {
-        await engine.actionDealCreatureDamage(
-          { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx },
-          ziel.cardInstance, DAMAGE, 'creature',
-          { sourceOwner: pi, canBeNegated: true },
-        );
-      }
-      engine.sync();
     },
   },
 };

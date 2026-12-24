@@ -89,7 +89,7 @@ function umleitFrage(wer, betrag, quelle, hostName, unreduzierbar) {
 
 function findFreeSlot(ps, heroIdx) {
   const sz = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if (((sz[si] || []).length) === 0) return si;
   }
   return -1;
@@ -314,6 +314,7 @@ module.exports = {
       // mid-redirect cascade (extremely unlikely but defensive).
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[hoptKey] = gs.turn;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, ownerIdx, ctx.cardHeroIdx, { quelle: ctx.source, negiert: 'schaden' })) { engine.sync(); return; }   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
 
       // Cap before the redirect — Tempeste's own cap is exempt from
       // "cannot be reduced". Unreduzierbarer Schaden: kein Deckel (17.11.2026).
@@ -402,7 +403,7 @@ module.exports = {
       // First eligible entry whose target belongs to the controller.
       let candidate = null;
       for (const e of entries) {
-        if (e.cancelled) continue;
+        if (e.cancelled || e._immuneCreature) continue;   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         if (!e.inst) continue;
         // Controller-aware "Creatures you control" — the OR form
         // wrongly included cross-side-placed Creatures still owned by
@@ -437,6 +438,7 @@ module.exports = {
 
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[hoptKey] = gs.turn;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, ownerIdx, ctx.cardHeroIdx, { quelle: candidate.source, negiert: 'schaden' })) { engine.sync(); return; }
 
       const cappedAmount = unreduzierbar ? incoming : Math.min(DAMAGE_CAP, incoming);
       candidate.cancelled = true;

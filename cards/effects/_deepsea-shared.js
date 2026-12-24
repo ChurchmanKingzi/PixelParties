@@ -187,34 +187,16 @@ function clearSwapInheritedStatus(inst) {
  * @param {string} [opts.excludeInstId] - Skip this instance (self-exclude when
  *   deciding if the card being placed qualifies as a bounce target).
  */
-/**
- * ★ W21a (Al, 20.10.2026, Frage 2 aus W20c): darf `pi` in die Zonen des Helden (`side`, `hi`) PLATZIEREN (Deepsea-Tausch)? Der Kontrolleur ja; der BESITZER eines
- * abgegebenen Helden bei temporaerer Kontrolle weiter ja, bei dauerhafter nicht (`engine.zonenRechtAmHeld`). Eine fremde Spalte ohne Kontrolle: nein (wie bisher).
- */
-function _darfHierPlatzieren(engine, pi, side, hi) {
-  const hero = engine.gs.players[side]?.heroes?.[hi];
-  if (engine.heroSideOf(side, hero) === pi) return true;
-  return side === pi && engine.zonenRechtAmHeld(pi, side, hi);
-}
-
 function getBounceableDeepseaCreatures(engine, playerIdx, opts = {}) {
-  const gs = engine.gs;
-  const ps = gs.players[playerIdx];
-  if (!ps) return [];
+  // ★ Spielgestalter 24.12.2026: „Deepsea-Creatures sind komplett Hero-unabhängig — derjenige, der eine gegebene Deepsea-Creature kontrolliert, darf sie austauschen!" Es zählt nur die
+  // Kontrolle der KREATUR (auch geliehen oder gestohlen), nie die des Heroes, unter dem sie liegt. `heroOwner` im Eintrag = Brettseite des Platzes. Eigene Seite zuerst.
   const out = [];
-  // Styx 28.9.: geliehene Helden der Gegenspalte. Durchsucht werden die
-  // Plaetze ALLER Helden, die `playerIdx` gerade kontrolliert (eigene
-  // Spalte ohne die vom Gegner uebernommenen, plus die uebernommenen der
-  // Gegenspalte). `heroOwner` im Eintrag = physische Seite des Platzes.
-  for (let side = 0; side < (gs.players || []).length; side++) {
-    const sps = gs.players[side];
-    if (!sps) continue;
-    for (let hi = 0; hi < (sps.heroes || []).length; hi++) {
-      if (!_darfHierPlatzieren(engine, playerIdx, side, hi)) continue;
-      for (let si = 0; si < kreaturZonenZahl(sps.supportZones?.[hi]); si++) {
+  for (const side of [playerIdx, ...engine.gs.players.map((_, i) => i).filter(i => i !== playerIdx)]) {
+    const zonen = engine.gs.players[side]?.supportZones || [];
+    for (let hi = 0; hi < zonen.length; hi++) {
+      for (let si = 0; si < kreaturZonenZahl(zonen[hi]); si++) {
         const inst = _bounceableAt(engine, playerIdx, side, hi, si);
-        if (!inst) continue;
-        if (opts.excludeInstId && inst.id === opts.excludeInstId) continue;
+        if (!inst || (opts.excludeInstId && inst.id === opts.excludeInstId)) continue;
         out.push({ inst, heroIdx: hi, slotIdx: si, cardName: inst.name, heroOwner: side });
       }
     }
@@ -222,13 +204,7 @@ function getBounceableDeepseaCreatures(engine, playerIdx, opts = {}) {
   return out;
 }
 
-/**
- * Bewohner des Platzes (side, hi, si), falls er eine bounce-bare
- * Deepsea-Kreatur ist, die `pi` kontrolliert — sonst null. Prueft NICHT,
- * wer den Helden kontrolliert (das tun die Aufrufer).
- * Styx 28.9.: geliehene Helden der Gegenspalte — `side` ist die
- * physische Seite des Platzes, die Kreatur gehoert `pi`.
- */
+/** Bewohner des Platzes (Brettseite `side`, `hi`, `si`), falls er eine tauschbare Deepsea-Kreatur ist, die `pi` kontrolliert — sonst null. */
 function _bounceableAt(engine, pi, side, hi, si) {
   const gs = engine.gs;
   const slot = (gs.players[side]?.supportZones?.[hi] || [])[si] || [];
@@ -236,14 +212,8 @@ function _bounceableAt(engine, pi, side, hi, si) {
   if (engine.handZugangGesperrt(pi)) return null;   // „cannot … add cards to your hand": keine Rücknahme, also kein Tausch
   // W17a (Al, 19.10.2026): Ersetzen nur in Zonen mit exakt EINER Karte (Alice-Stapel: die Zone wird durch eine Rueckgabe nicht frei).
   if (!engine.zoneFreiNachKostenzahlung(side, hi, si)) return null;
-  const inst = engine.cardInstances.find(c =>
-    c.owner === side &&
-    (c.controller ?? c.owner) === pi &&
-    c.zone === 'support' &&
-    c.heroIdx === hi &&
-    c.zoneSlot === si
-  );
-  if (!inst) return null;
+  const inst = engine.kreaturAnBrett(side, hi, si);
+  if (!inst || inst.faceDown || engine.kontrolleurVon(inst) !== pi) return null;
   if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) return null;
   // Blackport Soldier #55: „unaffected by your other cards and effects" — das Zurücknehmen durch die eigene Beschwörung ist eine solche Wirkung.
   if (typeof engine._boardGuardsCreatureOwn === 'function' && engine._boardGuardsCreatureOwn(inst, pi, { owner: pi })) return null;
@@ -1099,13 +1069,12 @@ function canBypassFreeZoneIfBounceable(gs, pi, heroIdx, cardData, engine) {
  */
 function canPlaceOnOccupiedSlotIfBounceable(gs, pi, heroIdx, slotIdx, engine, heroOwner = pi) {
   if (!engine) return false;
-  // Styx 28.9.: geliehene Helden der Gegenspalte. `heroOwner` = physische
-  // Seite des Zielplatzes; der Held dort muss von `pi` kontrolliert werden.
-  if (!_darfHierPlatzieren(engine, pi, heroOwner, heroIdx)) return false;   // W21a: Besitzer bei temporaerer Kontrolle ja, dauerhaft nein
+  // `heroOwner` = physische Seite des Zielplatzes (Kontrolle der KREATUR genügt).
   // "Not summoned this turn" / Infected-Squirrel-Ausnahme / Kontrolle —
   // alles in `_bounceableAt` (dieselbe Pruefung wie die Aufzaehlung).
   return !!_bounceableAt(engine, pi, heroOwner, heroIdx, slotIdx);
 }
+canPlaceOnOccupiedSlotIfBounceable.heldenUnabhaengig = true;   // `validateActionPlay`: weder Kontrolle noch Stufe des Heroes dieses Platzes zählt
 
 /**
  * Client highlight data: return the list of occupied Support slots on
@@ -1197,7 +1166,9 @@ async function promptOptionalOnSummon(ctx, title, message, opts = {}) {
  *  keine (Als Ruling 9.10.) und bleiben dann draussen.
  *  `opts.heldenZonen` (Shapeshift, Deepsea Castle, „a Creature in one of your Heroes' Support Zones"; Spielgestalter 22.12.2026): es zählt, wessen HELD die Zone hält — auch ein
  *  übernommener Gegnerheld samt der Kreaturen, die dort stehen; nicht: die Zonen eines abgetretenen eigenen oder eines fremden Helden und die von Charme Lv3
- *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris). */
+ *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris).
+ *  `opts.waehlt` (Shapeshift: „Choose a Creature …"): Thicket („cannot be chosen") schließt sie aus. Deepsea Castle („add a Creature … to their hand"), die Deepsea-Tausche und Slippery Ice/Skates
+ *  sagen nicht „choose" — dort zählt Thicket nicht (Spielgestalter 24.12.2026). */
 function ownSupportCreatures(engine, pi, opts = {}) {
   const { hasCardType, isArtifactCreature } = require('./_hooks');
   const cardDB = engine._getCardDB();
@@ -1206,6 +1177,7 @@ function ownSupportCreatures(engine, pi, opts = {}) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
+    if (opts.waehlt && inst.counters?.untargetable_all && !engine.nieUnzielbar(inst)) continue;
     if (opts.heldenZonen) {
       const seite = engine.physicalSide(inst);
       if (engine.kontrolleurVonHeld(seite, inst.heroIdx) !== pi || engine.heroZonenGeschuetzt(seite, inst.heroIdx)) continue;

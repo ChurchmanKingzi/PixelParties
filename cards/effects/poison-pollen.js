@@ -114,6 +114,7 @@ module.exports = {
       // hero immunity chain (immune/shielded/stun_immune/...). For
       // creatures we use the canApplyCreatureStatus gate + direct counter
       // write, matching Reiza / Medusa's Curse / Heavy Hit.
+      await engine.mitHeldenschutzVorab(async () => {   // alle zugleich (Johanna)
       for (const e of toStun) {
         if (e.kind === 'hero') {
           if (e.ref.hp <= 0) continue;
@@ -135,6 +136,7 @@ module.exports = {
           }
         }
       }
+      });
 
       engine.log('poison_pollen', {
         player: gs.players[pi]?.username,

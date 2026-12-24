@@ -22,6 +22,8 @@
 //    Einschlag spritzen Eis-Partikel (`golem_smash_ice`).
 // ═══════════════════════════════════════════
 
+const { deckAusgangGesperrt } = require('./_pfad-shared');
+
 const CARD_NAME = 'Golem Smash';
 const MAX_KARTEN = 10;
 const PRO_KARTE = 10;
@@ -57,7 +59,7 @@ module.exports = {
       if (!ps || !hero?.name || hero.hp <= 0) return;
 
       // ① Wie viele Karten? (0 … 10, hoechstens die Decksize)
-      const max = Math.min(MAX_KARTEN, (ps.mainDeck || []).length);
+      const max = deckAusgangGesperrt(engine, pi) ? 0 : Math.min(MAX_KARTEN, (ps.mainDeck || []).length);   // Knight of Kings [B]: nichts zu löschen
       let menge = 0;
       if (max > 0) {
         const optionen = [];

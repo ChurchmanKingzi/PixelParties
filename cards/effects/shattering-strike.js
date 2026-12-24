@@ -40,7 +40,7 @@ async function smash(engine, attackSource, target, amount) {
   const koStand = engine.koStand(inst);
   await engine.actionDealCreatureDamage(attackSource, inst, amount, 'attack', { sourceOwner: attackSource.owner, canBeNegated: true });
   await engine._delay(300);
-  return !engine.cardInstances.includes(inst) || engine.besiegtSeit(inst, koStand);
+  return engine.besiegtSeit(inst, koStand);   // nur wirklich BESIEGT — auf die Hand gerettet (Chasing the Legend) zählt nicht
 }
 
 module.exports = {
@@ -91,10 +91,10 @@ module.exports = {
       let hits = 0, defeats = 0;
       let defeated = await smash(engine, attackSource, target, amount);
       hits++;
-      const struck = new Set([target.id]);
+      const struck = new Set([(target.cardInstance || engine.zielKreatur(target))?.id]);   // Instanzen, nicht Zonen: wer neu in die Zone der Besiegten kommt, ist eine ANDERE Creature
       while (defeated) {
         defeats++;
-        const rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.id));
+        const rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.cardInstance.id));
         const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true });   // mit Boni wie Warhorse, wie im ersten Fenster
         if (rest.length === 0) break;                          // „if possible"
         let next = rest[0];
@@ -110,7 +110,7 @@ module.exports = {
           const id = Array.isArray(wahl) ? wahl[0] : wahl;
           next = rest.find(t => t.id === id) || next;
         }
-        struck.add(next.id);
+        struck.add(next.cardInstance.id);
         engine.log('shattering_strike_chain', { player: ps.username, hero: hero.name, target: next.cardName, damage: amount });
         defeated = await smash(engine, attackSource, next, amount);
         hits++;

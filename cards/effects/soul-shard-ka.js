@@ -129,7 +129,7 @@ module.exports = {
         const cd = cardDB[name];
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
         if (loadCardEffect(name)?.summonOnlyFromHand) continue;   // Ifrit
-        if (engine.effectiveCardLevel(cd, pi) > levelCap) continue;
+        if (engine.kreaturStufeIn(pi, name, 'deck') > levelCap) continue;
         // `_bypassBeforeSummon: true` — Ka summons via direct splice
         // + _trackCard, not summonCreatureWithHooks, so beforeSummon
         // never runs. Cards whose canSummon depends on a cost paid in

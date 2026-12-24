@@ -92,11 +92,11 @@ async function loeseAus(ctx, inst) {
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
   const neu = await engine.summonFromPile(pi, 'hand', res.cardName, zone.heroIdx, zone.slotIdx, {
     source: CARD_NAME, sourceOwner: pi, heldSeite: zone.owner, alsZusatzaktion: true,
+    // Todes-Effekte negiert — VOR dem Beschwörungsfenster (Aquatic Arrows kann sie dort schon besiegen) und erst recht vor den 80 Schaden.
+    summonOpts: { _vorHooks: (inst) => { inst._todEffekteGesperrt = true; } },
   });
   if (!neu) return;
 
-  // Todes-Effekte negiert — VOR dem Schaden, denn auch der Tod durch diese 80 Schaden loest nichts aus.
-  neu._todEffekteGesperrt = true;
   // Animation (`play_salt_ray_summon` → app-fx-98): Rochen fliegt zur neuen Creature, Salzkruste; der Schaden fällt beim Zuschlagen.
   const seite = (c) => (typeof engine.physicalSide === 'function' ? engine.physicalSide(c) : c.owner);
   engine._broadcastEvent('play_salt_ray_summon', {

@@ -35,6 +35,7 @@
 // ═══════════════════════════════════════════
 
 const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
+const { hatEffekt } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Champion, the Eye of the Storm';
 const BASIS_NAME = 'Champion, the Stormbringer';
@@ -55,7 +56,7 @@ function aktiveAugen(engine) {
   const raus = [];
   (engine.gs.players || []).forEach((ps, seite) => {
     (ps?.heroes || []).forEach((hero, heroIdx) => {
-      if (hero?.name === CARD_NAME && hero.hp > 0 && !engine._isHeroEffectSilenced(seite, heroIdx)) raus.push({ seite, heroIdx, hero });
+      if (hatEffekt(hero, CARD_NAME) && hero.hp > 0 && !engine._isHeroEffectSilenced(seite, heroIdx)) raus.push({ seite, heroIdx, hero });
     });
   });
   return raus;

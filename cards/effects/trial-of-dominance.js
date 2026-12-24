@@ -85,8 +85,8 @@ module.exports = {
 
   // Symmetric Attack/Spell lock (mirrors Trial of Coolness): the turn
   // must be Trial-or-nothing — refuse if an Attack/Spell already ran.
-  spellPlayCondition(gs, pi) {
-    return trialTurnIsClean(gs, pi);
+  spellPlayCondition(gs, pi, engine) {
+    return trialTurnIsClean(gs, pi, CARD_NAME, engine);
   },
 
   hooks: {
@@ -162,7 +162,7 @@ module.exports = {
         for (const inst of creatures) {
           // Still a live support Creature? (an earlier death-trigger in
           // this same loop could have removed it.)
-          if (!inst || inst.zone !== 'support') continue;
+          if (!inst || inst.zone !== 'support' || !engine.cardInstances.includes(inst)) continue;
           inst._redirectToDeleted = true; // discard→deleted reroute
           await engine.actionDestroyCard(source, inst);
           defeated++;

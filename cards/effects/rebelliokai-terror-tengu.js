@@ -197,7 +197,7 @@ module.exports = {
       // — a Creature with no eligible host (no hero meets its level
       // requirement, or all eligible heroes are full) shouldn't even
       // appear in the gallery.
-      const allDiscardNames = getDifferentRebelliokaiInDiscard(ps, engine);
+      const allDiscardNames = require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) ? [] : getDifferentRebelliokaiInDiscard(ps, engine);   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
       const discardNames = allDiscardNames.filter(n => _eligibleDestinations(engine, pi, n).length > 0);
       if (discardNames.length === 0) {
         // No eligible summons. Als Ruling (Al 26.10.): „auch bei 0 endet der Zug" — der Zug endet trotzdem.

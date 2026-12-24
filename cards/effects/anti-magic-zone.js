@@ -251,7 +251,7 @@ module.exports = {
       if (ctx.cardZone !== 'discard') return;
       const entering = ctx.enteringCard;
       if (!entering) return;
-      if (ctx.toZone !== 'support') return;
+      if (ctx.toZone !== 'support' || ctx._isMove) return;   // Umsetzen ist kein neues Ins-Spiel-Kommen: eine geheilte Creature bleibt geheilt
       const engine = ctx._engine;
       const cd = engine.getEffectiveCardData(entering) || engine._getCardDB()[entering.name];   // wirksame Daten (Als Sweep 9.10.)
       if (!cd || !hasCardType(cd, 'Creature')) return;

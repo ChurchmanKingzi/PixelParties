@@ -91,6 +91,7 @@ module.exports = {
   activeIn: ['hand', 'support'],
   reactFromCreation: true,   // 11.11.: Hook-Trigger aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
   creatureEffect: true,
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
 
   /**
    * Aktiver Effekt: 4 Gold, NFM im Deck, freier Platz beim eigenen

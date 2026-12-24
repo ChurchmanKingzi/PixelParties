@@ -206,6 +206,7 @@ async function _heldUmleitung(ctx, istTrue) {
   // Commit the redirect.
   if (!gs.hoptUsed) gs.hoptUsed = {};
   gs.hoptUsed[hoptKey] = gs.turn;
+  if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, johannaInst.heroIdx, { quelle: ctx.source, negiert: 'schaden' })) { engine.sync(); return; }   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
   // `ctx.amount` is a COPY of `hookCtx.amount` (the engine spreads
   // hookCtx into ctx, which clones primitives by value). Writing
   // through `ctx.modifyAmount` is the canonical path — it updates
@@ -352,6 +353,7 @@ module.exports = {
 
         if (!gs.hoptUsed) gs.hoptUsed = {};
         gs.hoptUsed[hoptKey] = gs.turn;
+        if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, johannaInst.heroIdx, { quelle: e.source, negiert: 'schaden' })) { engine.sync(); break; }
         if (!additiv) {
           if (typeof e.setAmount === 'function') e.setAmount(e.amount - redirected, { kette: { flat: -redirected } }); else e.amount -= redirected;   // W50a: Umleitung der Haelfte = Senkung am Ursprungsziel (Ricochet-Kettenbetrag)
         }

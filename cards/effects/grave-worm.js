@@ -42,6 +42,8 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { heroActionLocked } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Grave Worm';
 const HOPT_KEY = 'grave-worm-revive';
@@ -189,7 +191,7 @@ module.exports = {
       // real check that lets us listen broadly across zones — works
       // whether the inst is tracked at zone='discard' (canonical)
       // or stale-tracked elsewhere by a non-canonical splice.
-      if ((ps.discardPile || []).indexOf(CARD_NAME) < 0) return;
+      if ((ps.discardPile || []).indexOf(CARD_NAME) < 0 || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
 
       // Per-controller HOPT — one Grave Worm summon per turn,
       // shared across every Worm in this player's discard.
@@ -219,10 +221,12 @@ module.exports = {
       // Welle 12 (Al): Negated sperrt nicht (auch die leichte Form beschwört wie vor Welle 11); die harte Form (Abilities negiert) lässt über
       // `heroMeetsLevelReq` nur Stufe 0 zu - der Grave Worm ist Stufe 0.
       if (!require('./_summon-eligibility').heroAgiert(hostHero, engine, pi)) return;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden
+      if (heroActionLocked(engine, pi, death.heroIdx, seite)) return;   // „as an additional Action": Aktionssperre (Overflowing Chalice, Backpack), Duigno, Mission of the Light Brigade ohne Ladung
+      if (ablageAusgangGesperrt(engine, pi)) return;
       if (engine.getSummonBlockedFor(pi, CARD_NAME)) return;
       const ourCardData = cardDB[CARD_NAME];
       if (!ourCardData) return;
-      if (!engine._mitWirker(pi, death.heroIdx, seite, () => engine.heroMeetsLevelReq(pi, death.heroIdx, ourCardData))) return;
+      if (!engine.heroMeetsLevelReq(seite, death.heroIdx, ourCardData, seite !== pi ? { levelSourcePi: pi } : {})) return;
 
       // Claim the dedup flag BEFORE the prompt awaits — sibling
       // listeners spawned in the same dispatch window see the flag
@@ -265,12 +269,14 @@ module.exports = {
       // zweiten Wurm auf Brett/Hand ab, dessen Instanz sonst getilgt würde (C03-06).
       const listenerId = (ctx.card?.zone === 'discard' ? ctx.card
         : engine.cardInstances.find(c => c.name === CARD_NAME && c.zone === 'discard' && (c.controller ?? c.owner) === pi))?.id;
+      const negiertVorher = engine._negierteBeschwoerungen || 0;
       const placed = await engine.summonFromDiscard(pi, pi, dpIdx, death.heroIdx, death.zoneSlot, {
-        source: CARD_NAME, flug: false, heldSeite: seite,
+        source: CARD_NAME, flug: false, heldSeite: seite, summonOpts: { alsZusatzaktion: true },
         hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
       });
       if (listenerId != null && engine.cardInstances.some(c => c.id === listenerId)) engine._untrackCard(listenerId);
       if (!placed) {
+        if ((engine._negierteBeschwoerungen || 0) !== negiertVorher) return;   // negiert (Off Duty) ist benutzt
         // Roll back if the placement failed for any defensive reason.
         if (gs.hoptUsed) delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360

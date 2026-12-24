@@ -49,9 +49,9 @@ function kreaturenDesGegners(engine, pi) {
   return out;
 }
 
-/** Besiegte Helden des Spielers (Seite des Spielers, benannt, hp ≤ 0). */
+/** „your defeated Heroes": besiegte Helden, die der Spieler KONTROLLIERT (übernommene zählen, abgegebene nicht). */
 function besiegteHelden(engine, pi) {
-  return (engine.gs.players[pi]?.heroes || []).filter(h => h?.name && h.hp <= 0).length;
+  return engine.heroesControlledBy(pi).filter(({ hero }) => hero.hp <= 0).length;
 }
 
 module.exports = {

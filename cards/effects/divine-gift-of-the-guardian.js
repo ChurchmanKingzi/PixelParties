@@ -60,9 +60,9 @@ module.exports = {
       );
       if (myEntries.length === 0) return;
 
-      // Only trigger if at least one entry has negatable damage
+      // Gegen nur unnegierbaren Schaden (Rockfall, Acid Vial …) bleibt der Treffer, der Schutz bis zum naechsten Zug gilt trotzdem: angeboten wird die Karte auch dann.
       const negatableEntries = myEntries.filter(e => e.canBeNegated !== false && !e.cannotBeNegated);
-      if (negatableEntries.length === 0) return;
+      const nurSchutz = negatableEntries.length === 0;
 
       // Once per game check
       if (ps._oncePerGameUsed?.has('divineGift')) return;
@@ -74,7 +74,8 @@ module.exports = {
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: 'Divine Gift of the Guardian',
-        message: `${myEntries.length} of your Creature${myEntries.length > 1 ? 's' : ''} would take damage! Negate it and grant all your Creatures damage immunity?`,
+        ...(nurSchutz ? { _nutzlos: true } : {}),   // die CPU spart sie auf
+        message: `${myEntries.length} of your Creature${myEntries.length > 1 ? 's' : ''} would take damage! ${nurSchutz ? `${engine._nutzlosHinweis({ cannotBeNegated: true })} Still grant` : 'Negate it and grant'} all your Creatures damage immunity?`,
         confirmLabel: '🛡️ Protect!',
         cancelLabel: 'No',
         cancellable: true,
@@ -126,7 +127,7 @@ module.exports = {
       engine.log('card_played', { player: ps.username, card: 'Divine Gift of the Guardian', cardType: 'Spell' });
 
       // Aus der Hand gespielte Reaction: der Gegner darf antworten (Unguarded Gate, Cute Camera, Silence …). Negiert → Karte und Wisdom-Abwurf bleiben bezahlt, kein Schutz.
-      const _quelle = negatableEntries[0];
+      const _quelle = negatableEntries[0] || myEntries[0];
       if (await engine._reaktionGespielt(pi, 'Divine Gift of the Guardian', 'Spell', {
         casterIdx: wirkerPlan.casterIdx, casterSeite: wirkerPlan.casterSeite, sourceOwner: _quelle.sourceOwner ?? engine._rxQuellBesitzer(_quelle.source), quelle: _quelle.source,
       })) { engine.sync(); return; }

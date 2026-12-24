@@ -106,7 +106,8 @@ module.exports = {
       // Die gesuchte Karte fliegt von Flammen umgeben in die Hand (Als
       // Vorgabe 26.9.) — der Preis der Reise, die Verbrennung, kuendigt
       // sich an.
-      const geholt = await engine.searchDeckForNamedCard(pi, gewaehlt, CARD_NAME, { flugStil: 'flammen' });
+      const out = {};
+      const geholt = await engine.searchDeckForNamedCard(pi, gewaehlt, CARD_NAME, { flugStil: 'flammen', out });
       if (!geholt) {
         engine.log('perilous_journey_search_failed', { player: ps.username, card: gewaehlt });
         engine.sync();
@@ -118,7 +119,9 @@ module.exports = {
       // Eintrag wandert mit ihr durch jede Handbewegung und faellt
       // mit ihr aus der Hand — Kopien desselben Namens bleiben leer
       // (Als Ruling ②).
-      const idx = ps.hand.lastIndexOf(gewaehlt);
+      // Hat Krates die Suche umgebaut, gilt er für die Karte, die wirklich auf die Hand kam („that Ascended Hero") — gelöscht oder umgeleitet: für keine.
+      const erhalten = out.umgeleitet ? out.erhalten : (out.geloescht ? null : gewaehlt);
+      const idx = erhalten ? ps.hand.lastIndexOf(erhalten) : -1;
       if (idx >= 0) {
         if (!ps._handAscensionGrants) ps._handAscensionGrants = {};
         ps._handAscensionGrants[idx] = {
@@ -128,7 +131,7 @@ module.exports = {
       }
 
       engine.log('perilous_journey', {
-        player: ps.username, card: gewaehlt,
+        player: ps.username, card: erhalten || gewaehlt,
         grantOnTurn: gs.turn + ERLASS_IN_ZUEGEN,
       });
       engine.sync();

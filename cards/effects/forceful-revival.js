@@ -30,6 +30,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Forceful Revival';
 
@@ -100,7 +101,7 @@ module.exports = {
   // when no eligible target exists anywhere on the player's board.
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
-    if (!ps) return false;
+    if (!ps || ablageAusgangGesperrt(engine, pi)) return false;   // The Eye of Ren, Stäbe: nichts verlässt die Ablage
     // Need at least one alive own hero with a free support slot AND a
     // candidate creature in discard at that hero's Fighting level.
     // Z1 (M01-26): auch geliehene Helden (Charme, Love Shot ...) sind "Nutzer" - Zonen/Fighting auf ihrer Brettseite.

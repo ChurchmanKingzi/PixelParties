@@ -56,10 +56,12 @@ function stampSelf(ctx) {
 /** Refresh Muras's free-Attack token to exactly one — expire any
  *  leftover (the engine has no turn-rollover cleanup for unused
  *  additional-action grants), then grant a fresh one. */
-function refreshGrant(ctx) {
-  registerType(ctx._engine);
-  ctx.expireAdditionalAction();
-  ctx.grantAdditionalAction(ADDITIONAL_TYPE);
+function refreshGrant(ctx) { gewaehre(ctx._engine, ctx.card); }
+function gewaehre(engine, inst) {
+  registerType(engine);
+  engine.expireAdditionalAction(inst);
+  engine.grantAdditionalAction(inst, ADDITIONAL_TYPE);
+  inst.counters._murasZug = engine.gs.turn;
 }
 
 /** Hat der Träger diesen Zug schon angegriffen? Dann ist „die erste Attack" vorbei (und jede weitere gesperrt). */
@@ -85,6 +87,17 @@ module.exports = {
     if (!cardData || cardData.cardType !== 'Attack') return true;
     if ((gs.players?.[pi]?.heroes?.[heroIdx]?._attacksThisTurn || 0) > 0) return false;
     return !(engine || gs._engineRef)?.heldKarteLaeuft?.(pi, heroIdx, 'Attack');   // die laufende Attack (Reaction-Attack mitten darin)
+  },
+
+  /** Der Träger ist erst mitten im Zug übernommen worden: seine Zusatz-Attack nachreichen, wenn sie im Zug des Vorbesitzers verbraucht wurde (`_zusatzaktionenNachgewaehren`). */
+  nachgewaehren(engine) {
+    const { gs } = engine, pi = gs.activePlayer;
+    for (const inst of engine.cardInstances) {
+      if (inst.name !== CARD_NAME || inst.zone !== 'support' || inst.faceDown || inst.counters?._murasZug === gs.turn) continue;
+      const seite = engine.physicalSide(inst), hero = gs.players[seite]?.heroes?.[inst.heroIdx];
+      if (!hero?.name || hero.hp <= 0 || engine.heroSideOf(seite, hero) !== pi || (hero._attacksThisTurn || 0) > 0) continue;
+      gewaehre(engine, inst);
+    }
   },
 
   hooks: {

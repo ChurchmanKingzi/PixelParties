@@ -51,14 +51,14 @@ function mitPflichtkosten(name, cd) {
 
 /**
  * Freie Support Zonen von Helden, die ein Gegner von `pi` kontrolliert, in die `name` gelegt werden darf — [{ heroIdx, slotIdx, owner (Zonenseite), ownerIdx, gegner (Kontrolleur) }].
- * „Any Hero your opponent controls" zählt nach KONTROLLE (`heroesControlledBy`); lebende und gefallene Helden sind Gastgeber (Platzieren, keine Beschwörung).
+ * „Any Hero your opponent controls" zählt nach KONTROLLE (`heroesControlledBy`); auch mein ihm dauerhaft überlassener Hero (die Regel „nie in die Zonen eines abgegebenen Heroes" gilt nur für „deine Heroes");
+ * lebende und gefallene Helden sind Gastgeber (Platzieren, keine Beschwörung).
  */
 function freieZonen(engine, pi, name) {
   const gs = engine.gs, out = [];
   for (const gegner of engine.opponentsOf(pi)) {
     if (engine.nurEinerSchonKontrolliert(gegner, name)) continue;   // „You can only control 1": der Zonenbesitzer führt die Kreatur
     for (const { physOwner, heroIdx } of engine.heroesControlledBy(gegner)) {
-      if (!engine.zonenRechtAmHeld(pi, physOwner, heroIdx)) continue;
       if (engine.isSupportZoneLocked(physOwner, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
       if (!engine.platzierbar(name, pi, { seite: physOwner, heroIdx })) continue;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
       const zonen = gs.players[physOwner]?.supportZones?.[heroIdx] || [];

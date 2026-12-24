@@ -20,7 +20,7 @@ module.exports = {
     // Effective level — Phatnir's Coolness-Stack-aware rebate and any
     // future hand-active reducer pass through.
     const lvl = engine?.effectiveCardLevel
-      ? engine.effectiveCardLevel(cd, pi)
+      ? engine.kreaturStufeIn(pi, topName, 'coolnessStack', ps.coolnessStack.length - 1)
       : (cd.level || 0);   // stufe-ok: Kreatur (Coolness-Stack-Spitze), Rückfall ohne Engine
     if (lvl > MAX_LEVEL) return false;
     // W5b-B3 (Al, Welle 5): „You can only control 1 …" gilt auch beim Platzieren – nicht spielbar, wenn die Kreatur nicht platziert werden darf.
@@ -43,7 +43,7 @@ module.exports = {
       const topName = engine.getCoolnessStackTop(pi);
       const cardDB = engine._getCardDB();
       const cd = topName ? cardDB[topName] : null;
-      if (!cd || cd.cardType !== 'Creature' || engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) {
+      if (!cd || cd.cardType !== 'Creature' || engine.kreaturStufeIn(pi, topName, 'coolnessStack', ps.coolnessStack.length - 1) > MAX_LEVEL) {
         engine.gs._spellCancelled = true;
         return;
       }

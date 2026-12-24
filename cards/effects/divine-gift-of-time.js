@@ -69,6 +69,10 @@ function queueTimeRescue(engine, ps, pi, names, viaPush) {
   const cleaned = (names || []).filter(n => n && n !== CARD_NAME);
   if (cleaned.length === 0) return;
 
+  if (engine.darkOceanBlocksReaction(pi, null)) return;   // Dark Ocean: keine Antwort auf den Effekt einer gegnerischen Creature
+  const von = engine._currentEffectSource?.owner;
+  if (Number.isInteger(von)) (engine._timeQuelle || (engine._timeQuelle = {}))[pi] = von;
+
   const qKey = viaPush ? '_timeRescuePushQueue' : '_timeRescueQueue';
   if (!ps[qKey]) ps[qKey] = [];
   for (const n of cleaned) ps[qKey].push(n);
@@ -93,8 +97,10 @@ async function jetztFragen(engine, pi) {
   const batch = dedupeBatch(ps._timeRescuePushQueue || [], ps._timeRescueQueue || []);
   ps._timeRescueQueue = [];
   ps._timeRescuePushQueue = [];
+  const quelle = engine._timeQuelle?.[pi];   // wessen Karte/Effekt die Karten geschickt hat (Cute Camera: „in reaction to your card or effect")
+  if (engine._timeQuelle) delete engine._timeQuelle[pi];
   if (batch.length === 0 || engine.gs.result) return [];
-  try { return (await tryTimeRescue(engine, pi, ps, batch)) || []; }
+  try { return (await tryTimeRescue(engine, pi, ps, batch, quelle)) || []; }
   catch (err) { engine.log('divine_gift_time_error', { err: err?.message }); return []; }
 }
 
@@ -113,7 +119,7 @@ function dedupeBatch(pushed, hooked) {
   return out;
 }
 
-async function tryTimeRescue(engine, pi, ps, names) {
+async function tryTimeRescue(engine, pi, ps, names, ausloeser) {
   // Re-validate each guard before the prompt — board could have
   // shifted since the events that filled the queue.
   if (ps._oncePerGameUsed?.has('divineGift')) return;
@@ -166,51 +172,7 @@ async function tryTimeRescue(engine, pi, ps, names) {
   // ★ W21a: Wisdom-Abwurf des Wirkers (Hand des Kontrolleurs), solange Time selbst noch auf der Hand liegt (zaehlt nicht als Abwurf).
   await engine.hookReaktionWisdomZahlen(pi, CARD_NAME, _wirkerPlan);
 
-  // Screen-wide clock-rewinding burst — fires once per activation,
-  // regardless of batch size. Plays in parallel with the per-card
-  // discard→hand flights below; the clock visual sits at the center
-  // while the cards stream out from the discard pile.
-  engine._broadcastEvent('divine_time_rewind');
-  await engine._delay(300);
-
-  // Per-card discard→hand flight. Broadcasting BEFORE the state
-  // mutation lets the client capture both source (discard pile) and
-  // target (hand) DOM rects synchronously — the overlay then animates
-  // independently while we mutate. The hand-grew watcher's
-  // suppression counter (`pileTransferToHandPendingMeRef` /
-  // `Opp`Ref`) is bumped automatically by the `play_pile_transfer`
-  // handler, so the auto-flight watcher won't double up the visual.
-  const rescued = [];
-  for (let i = 0; i < inDiscard.length; i++) {
-    const name = inDiscard[i];
-    engine._broadcastEvent('play_pile_transfer', {
-      owner: pi, cardName: name,
-      from: 'discard', to: 'hand',
-      toHandIdx: (ps.hand || []).length + rescued.length,
-    });
-  }
-
-  // Move each rescuable name from discard to hand. Use `lastIndexOf`
-  // so we splice the most recently added copy (matches the natural
-  // "the card that just landed" semantics for duplicates).
-  for (const name of inDiscard) {
-    const _taken_idx = await engine.takeFromPile(ps, 'discard', name, { source: CARD_NAME, last: true, toHand: true });   // v820: Stapel-Schicht
-    if (!_taken_idx) continue;
-    await engine.handZugang(ps, name, { von: 'ablage', source: CARD_NAME, ohneInstanz: true });
-    // Re-anchor a tracked instance from 'discard' to 'hand'. If none
-    // exists (e.g. raw push paths that don't call _trackCard), create
-    // a fresh hand instance.
-    const discardInst = engine.cardInstances.find(c =>
-      c.owner === pi && c.zone === 'discard' && c.name === name
-    );
-    if (discardInst) discardInst.zone = 'hand';
-    else engine._trackCard(name, pi, 'hand');
-    rescued.push(name);
-  }
-
-  // Send Time itself to the discard pile (no hook fire — direct push,
-  // matching the pattern used by other once-per-game spells that
-  // self-discard outside the standard play flow).
+  // Ausspielen: Time verlässt zuerst die Hand (direkt in die Ablage, ohne Abwurf-Hook), dann darf der Gegner auf die gespielte Reaction antworten.
   const q = engine._rxQuelleFuer(ps, CARD_NAME);   // Hand oder Crestinas Vorrat
   const ti = q ? q.idx : -1;
   if (q) {
@@ -235,6 +197,49 @@ async function tryTimeRescue(engine, pi, ps, names) {
   }
 
   engine._broadcastEvent('card_reveal', { cardName: CARD_NAME, playerIdx: pi });
+  // Aus der Hand gespielter Reaction-Spell: das Gegenreaktions-Fenster (The Master's Plan, Cute Camera, Front Soldier, Silence …). Negiert → nichts kommt zurück, die Karte bleibt verbraucht.
+  if (await engine._reaktionGespielt(pi, CARD_NAME, 'Spell', { casterIdx: _wirkerPlan.casterIdx, casterSeite: _wirkerPlan.casterSeite, sourceOwner: ausloeser })) { engine.sync(); return []; }
+
+  // Screen-wide clock-rewinding burst — fires once per activation,
+  // regardless of batch size. Plays in parallel with the per-card
+  // discard→hand flights below; the clock visual sits at the center
+  // while the cards stream out from the discard pile.
+  engine._broadcastEvent('divine_time_rewind');
+  await engine._delay(300);
+
+  // Per-card discard→hand flight. Broadcasting BEFORE the state
+  // mutation lets the client capture both source (discard pile) and
+  // target (hand) DOM rects synchronously — the overlay then animates
+  // independently while we mutate. The hand-grew watcher's
+  // suppression counter (`pileTransferToHandPendingMeRef` /
+  // `Opp`Ref`) is bumped automatically by the `play_pile_transfer`
+  // handler, so the auto-flight watcher won't double up the visual.
+  const rescued = [];
+  const nochDa = (ps.discardPile || []).slice();
+  const holen = inDiscard.filter(n => { const i = nochDa.lastIndexOf(n); if (i < 0) return false; nochDa.splice(i, 1); return true; });   // eine Gegenreaktion kann die Ablage verändert haben
+  const vorher = (ps.hand || []).length;
+  holen.forEach((name, i) => engine._broadcastEvent('play_pile_transfer', {
+    owner: pi, cardName: name, from: 'discard', to: 'hand', toHandIdx: vorher + i, finalHandSize: vorher + holen.length,
+  }));
+
+  // Move each rescuable name from discard to hand. Use `lastIndexOf`
+  // so we splice the most recently added copy (matches the natural
+  // "the card that just landed" semantics for duplicates).
+  for (const name of holen) {
+    const _taken_idx = await engine.takeFromPile(ps, 'discard', name, { source: CARD_NAME, last: true, toHand: true });   // v820: Stapel-Schicht
+    if (!_taken_idx) continue;
+    await engine.handZugang(ps, name, { von: 'ablage', source: CARD_NAME, ohneInstanz: true });
+    // Re-anchor a tracked instance from 'discard' to 'hand'. If none
+    // exists (e.g. raw push paths that don't call _trackCard), create
+    // a fresh hand instance.
+    const discardInst = engine.cardInstances.find(c =>
+      c.owner === pi && c.zone === 'discard' && c.name === name
+    );
+    if (discardInst) discardInst.zone = 'hand';
+    else engine._trackCard(name, pi, 'hand');
+    rescued.push(name);
+  }
+
   engine.log('divine_gift_time', {
     player: ps.username,
     rescued,

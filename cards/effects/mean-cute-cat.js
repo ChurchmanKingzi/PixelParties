@@ -72,6 +72,7 @@
 // ═══════════════════════════════════════════
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { hasCardType } = require('./_hooks');
 
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
@@ -303,7 +304,7 @@ module.exports = {
       if (!ps) return;
       const pileOwner = engine.kartenBesitzerVon(ctx.card);
       if (!(gs.players[pileOwner]?.discardPile || []).includes(CARD_NAME)) return;   // z. B. von Wildur umgeleitet
-      if (!engine.darfAusAblageAufsFeld(CARD_NAME)) return;
+      if (!engine.darfAusAblageAufsFeld(CARD_NAME) || ablageAusgangGesperrt(engine, pileOwner)) return;   // auch unter einer Ablage-Sperre (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
 
       const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
       if (zonen.length === 0) return;                        // kein tauglicher Beschwoerer/Platz: entfaellt
@@ -383,6 +384,7 @@ module.exports = {
 
         einsatzBuchen(cat, gs, -1);
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: e.source });
+        if (await engine._passivAusloesungNegiert(CARD_NAME, pi, cat.heroIdx, { quelle: e.source, negiert: 'schaden' })) continue;   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
         e.cancelled = true;
         e._umgeleitet = true;
         await umleiten(engine, pi, cat, ziel, ankerKreatur(engine, e.inst),
@@ -422,6 +424,7 @@ async function umleitungHeld(ctx, istTrue) {
 
   einsatzBuchen(cat, gs, -1);
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: ctx.source });
+  if (await engine._passivAusloesungNegiert(CARD_NAME, pi, cat.heroIdx, { quelle: ctx.source, negiert: 'schaden' })) return;
   // Der Treffer am Helden entfaellt. `_umgeleitet`: die Engine soll das Abbrechen als UMLEITUNG werten und es nicht
   // wie eine Negierung bei „cannot be negated"-Schaden zuruecknehmen (sonst nimmt auch der Held den Treffer).
   ctx.cancelled = true;

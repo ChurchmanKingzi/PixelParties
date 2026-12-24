@@ -33,7 +33,7 @@
 // ═══════════════════════════════════════════
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
-const { baseCardName } = require('./_hooks');
+const { baseCardName, verlaesstSelbst } = require('./_hooks');
 const { ablageNamen } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Ancient Tech Infinite Energy Core';
@@ -97,11 +97,7 @@ module.exports = {
     // this only fires for THIS Equip leaving its own support slot,
     // not for unrelated cards passing through onCardLeaveZone.
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      // W53a: Identitaet statt Seitenvergleich. Der strenge Vergleich `fromOwner === cardHeroOwner` scheiterte, sobald sich die Seitenlage seit dem Anlegen geaendert hatte
-      // (Charme am Wirt endet, Kontrolle wechselt): die Karte ging, der Bonus blieb am Ex-Traeger stehen. Abgezogen wird dort, wo die Buchung liegt (Stempel).
-      if (ctx.leavingCard) { if (ctx.leavingCard.id !== ctx.card.id) return; }
-      else if (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
   },

@@ -31,6 +31,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { hatEffekt } = require('./_gained-effects-shared');
 
 const CARD_NAME = 'Marianne, the Cocky Caretaker';
 const MAX_ZIELE = 3;
@@ -129,17 +130,14 @@ function typAnmelden(engine, pi, heroIdx) {
   return typeId;
 }
 
-/** Zu Beginn jedes eigenen Zuges genau eine Ladung auf die Heldeninstanz. */
-function gewaehren(ctx) {
-  const engine = ctx._engine;
-  const pi = ctx.cardOwner;
+/** Genau eine Ladung je eigenem Zug auf die Heldeninstanz: zu Zugbeginn, sonst sobald Marianne mitten im Zug unter die Kontrolle von `pi` kommt (`nachgewaehren`). */
+function gewaehren(engine, pi, seite, heroIdx) {
   if (engine.gs.activePlayer !== pi) return;
-  const marianne = marianneVon(ctx);
-  if (!marianne?.name) return;   // auch gefroren oder besiegt: die Erlaubnis besteht laufend und greift, sobald sie wieder handeln kann
-  const seite = ctx.cardHeroOwner ?? pi;
-  const inst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === seite && c.heroIdx === ctx.cardHeroIdx);
+  if (!engine.gs.players[seite]?.heroes?.[heroIdx]?.name) return;   // auch gefroren oder besiegt: die Erlaubnis besteht laufend und greift, sobald sie wieder handeln kann
+  const inst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === seite && c.heroIdx === heroIdx);
   if (!inst) return;
-  const typeId = typAnmelden(engine, pi, ctx.cardHeroIdx);
+  const typeId = typAnmelden(engine, pi, heroIdx);
+  inst.counters._marianneZug = engine.gs.turn;
   engine.expireAdditionalActionType?.(inst, typeId);
   engine.grantAdditionalAction(inst, typeId);
 }
@@ -233,14 +231,24 @@ module.exports = {
     return undefined;
   },
 
+  /** Erst mitten im Zug nutzbar (True Form, Golden Apple, dauerhafte Übernahme): die Ladung dieses Zuges nachreichen (`_zusatzaktionenNachgewaehren`). */
+  nachgewaehren(engine) {
+    const { gs } = engine, pi = gs.activePlayer;
+    for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
+      if (!hatEffekt(hero, CARD_NAME)) continue;
+      const inst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === physOwner && c.heroIdx === heroIdx);
+      if (inst && inst.counters?._marianneZug !== gs.turn) gewaehren(engine, pi, physOwner, heroIdx);
+    }
+  },
+
   hooks: {
     onTurnStart: (ctx) => {
       if (!ctx.isMyTurn) return;
-      gewaehren(ctx);
+      gewaehren(ctx._engine, ctx.cardOwner, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx);
     },
     onGameStart: (ctx) => {
       // Schon beim Start liegende Marianne (Puzzle): die Ladung für den ersten Zug.
-      if (ctx._engine.gs.activePlayer === ctx.cardOwner) gewaehren(ctx);
+      gewaehren(ctx._engine, ctx.cardOwner, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx);
     },
   },
 

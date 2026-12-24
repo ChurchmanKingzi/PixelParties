@@ -188,7 +188,7 @@ module.exports = {
       const typ = String(ctx.type || '');
       if (!(typ === 'attack' || typ.includes('spell'))) return;       // „Attacks and Spells"
       if (!(ctx.amount > 0)) return;
-      ctx.setAmount(Math.ceil(ctx.amount / 2), { kette: { mul: 0.5 } });   // Halbieren = Senkung (Ricochet-Kettenbetrag)
+      ctx.multiplyAmount(0.5);   // Punkt vor Strich: feste Boni und Abzüge anderer Karten kommen nach der Halbierung
     },
   },
 

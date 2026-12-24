@@ -28,8 +28,7 @@ const key = (pi) => `pawn-chain:${pi}`;
 const isPawn = (cd) => !!cd && anyName(cd, (n) => isOfKingsName(n)) && cd.name.startsWith(PAWN);
 
 function zoneFree(engine, pi, heroIdx, slot) {
-  const z = engine.gs.players[pi]?.supportZones?.[heroIdx]?.[slot];
-  return Array.isArray(z) ? z.length === 0 : true;
+  return !engine.supportSlotBelegt(pi, heroIdx, slot);   // auch „belegt": eine Zone, die gerade mit Flying Island in the Sky verschwindet (`zoneWirdEntfernt`), oder eine versiegelte
 }
 
 module.exports = {

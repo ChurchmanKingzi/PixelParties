@@ -10,7 +10,7 @@
 //
 //  ── AUFBAU ────────────────────────────────────────────────────────
 //   1. PREIS — `payActivationCost` (VOR dem Reaktionsfenster, bei Negation nicht
-//      erstattet: „when you play this card"). Der Spieler waehlt per Regler 0…Gold;
+//      erstattet: „when you play this card"); bringt ein Effekt sie ins Spiel, fragt `onPlay`. Der Spieler waehlt per Regler 0…Gold;
 //      der Betrag steht danach auf der Area (`counters._pyramidPaid`) und als
 //      Abzeichen `🪙N` am Area-Feld (`areaBadge`) — der Gegner sieht, was „Pay Up" kostet.
 //   2. SUMMON — `areaEffect`/`onAreaEffect`: „both players may once per turn". Die Engine
@@ -44,6 +44,7 @@
 const CARD_NAME = 'Pyramid of Schemers';
 const PAID = '_pyramidPaid';
 const { eligibleSummonZones } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const SUMMON_PHASES = [2, 4];            // Main Phase 1/2 — wie jede Area-Aktivierung
 const PAY_UP_PHASES = [1, 2, 3, 4, 5];   // „at any time during their turn"
@@ -75,7 +76,7 @@ function zonenFuer(engine, pi, name) {
 /** Alle Kreaturen der Ablage von `pi`, die beschworen werden koennen (mind. eine Zone). */
 function kandidaten(engine, pi) {
   const ps = engine.gs.players[pi];
-  if (!ps || ps.summonLocked) return [];
+  if (!ps || ps.summonLocked || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return [];   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
   const cardDB = engine._getCardDB();
   const gesehen = new Set();
   const out = [];
@@ -96,6 +97,7 @@ function summonMoeglich(engine, pi, inst) {
   if (!SUMMON_PHASES.includes(engine.gs.currentPhase)) return false;
   if (summonSchonGenutzt(engine, pi, inst)) return false;
   if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // „as an additional Action"
+  if (ablageAusgangGesperrt(engine, pi)) return false;   // „from their discard pile" (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
   return kandidaten(engine, pi).length > 0;
 }
 
@@ -245,11 +247,9 @@ module.exports = {
       // Selbst-Platzierung — nur fuer DIESE Instanz, die gerade aus der Hand gespielt wird.
       if (ctx.cardZone !== 'hand') return;
       if (ctx.playedCard?.id !== ctx.card.id) return;
-      // Ohne Vorab-Zahlung (Spielweg ohne `payActivationCost`): Preis 0.
-      if (!ctx.card._pyramidKostenBezahlt) {
-        if (!ctx.card.counters) ctx.card.counters = {};
-        ctx.card.counters[PAID] = 0;
-      }
+      // „bring into play" (Planet in a Bottle, Aquanian Orkallion, Dante, Reality Crack, Spirit of the Barbarian Sword …) zahlt nichts vorab: gefragt wird trotzdem IMMER
+      // (Spielgestalter 24.12.2026) — jetzt, von dem, der sie ins Spiel bringt; die Area kommt auf jeden Fall, also ohne Abbruch (0 Gold ist erlaubt).
+      if (!ctx.card._pyramidKostenBezahlt) await ctx._engine.zahleAktivierungskosten(ctx.card, { pflicht: true });
       delete ctx.card._pyramidKostenBezahlt;
       await ctx._engine.placeArea(ctx.cardOwner, ctx.card);
     },

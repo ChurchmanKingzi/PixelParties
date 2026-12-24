@@ -308,7 +308,7 @@ module.exports = {
         return;
       }
       const _bonusPs = engine.handKartenBesitzerPs(ps, bonusName);   // W63c: Ablage des permanenten Besitzers
-      const _rueck = zurueck && !kettenNegiert && !aufsBrett ? await engine.spielkarteKehrtZurueck(pi, bonusName) : null;
+      const _rueck = zurueck && !kettenNegiert && !aufsBrett ? await engine.spielkarteKehrtZurueck(pi, bonusName, { ohneMeldung: true }) : null;
       if (aufsBrett) { /* liegt schon auf dem Brett */ }
       else if (_rueck === 'hand') await engine.handZugang(pi, bonusName, { source: bonusName, ohneZugangsFenster: true });
       else if (kettenGeloescht || _rueck === 'geloescht') engine.legeInStapel(_bonusPs, 'deleted', bonusName);   // in der Kette negiert + „delete it" (Lunar Eclipse)

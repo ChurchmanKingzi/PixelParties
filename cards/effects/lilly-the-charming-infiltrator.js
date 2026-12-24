@@ -61,7 +61,7 @@ module.exports = {
       ctx.log('lilly_draw_on_steal', {
         hero: hero.name,
         from: ctx.fromZone,
-        stolenCard: ctx.cardName,
+        stolenCard: ctx.takenCardName,
       });
     },
   },

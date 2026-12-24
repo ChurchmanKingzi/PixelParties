@@ -114,6 +114,8 @@ module.exports = {
       if (!attacker) return false;
     } else if (heroes.length === 1) {
       attacker = heroes[0];
+      // „choose … one of your Heroes" mit nur einem Hero: keine Frage, aber gewählt — Party Crasher darf antworten (wie bei der Frage unten; Spielgestalter 24.12.2026)
+      if (await engine._anlegeWahlNegiert(pi, attacker.physOwner, attacker.heroIdx, ctx.card)) return false;
     } else {
       const targets = heroes.map(h => ({
         id: `hero-${h.physOwner}-${h.heroIdx}`,
@@ -128,7 +130,7 @@ module.exports = {
         greenSelect: true,
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
-        _skipRedirectCheck: true, // choosing your own Hero is not a redirectable "target"
+        _skipRedirectCheck: true, _skipSurpriseCheck: true, // dieser Hero schlägt zu, er wird nicht getroffen — seine Surprise („when the user is hit") meldet sich nicht
       });
       if (!picked || picked.length === 0) return false;
       attacker = heroes.find(h => `hero-${h.physOwner}-${h.heroIdx}` === picked[0]);

@@ -12,14 +12,11 @@
 //  cards with those names with this effect
 //  for the rest of the game.
 //
-//  Wiring: hooks `onPhaseStart` at phaseIndex 1
-//  (RESOURCE) on the owner's turn. Crestina's
-//  hook fires BEFORE _checkResourcePhaseReactions
-//  and BEFORE the auto-draw, so accepting the
-//  prompt sets gs._skipResourceDraw +
-//  _resourcePhaseLocked (mirroring Idol of
-//  Crestina) to replace the standard draw and
-//  freeze any sibling Resource-Phase reaction.
+//  Wiring: hook `onResourceDrawReplace` (wie Natas) —
+//  läuft in JEDEM Durchlauf der Resource Phase
+//  (Fun-Fun Circus Director wiederholt sie), nach
+//  den Handreaktionen (Idol of Crestina) und vor
+//  dem Ziehen. Zusage: `gs._skipResourceDraw`.
 //
 //  Picker: cardGalleryMulti with `searchable: true`
 //  (opt-in name-filter input). Locked names live on
@@ -45,7 +42,7 @@ module.exports = {
   activeIn: ['hero'],
 
   // ── CPU: Confirm-Prompts pauschal bejahen (Barker-Bugklasse) ──────
-  // onPhaseStart-Confirm (plan-loser Turn-Grenzen-Kontext).
+  // Confirm zu Zugbeginn (plan-loser Turn-Grenzen-Kontext).
   // Ohne Intercept declined der Brain-Default cancellable Confirms in
   // plan-losen Kontexten und der Effekt verpufft still. Der generic-
   // Dispatch lädt dieses Skript nur für Prompts mit dem eigenen
@@ -57,15 +54,13 @@ module.exports = {
   },
 
   hooks: {
-    onPhaseStart: async (ctx) => {
+    onResourceDrawReplace: async (ctx) => {
       const engine  = ctx._engine;
       const gs      = engine.gs;
       const pi      = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
 
-      // RESOURCE phase only, on Crestina's owner's turn.
-      if (ctx.phaseIndex !== 1) return;
-      if (gs.activePlayer !== pi) return;
+      if (ctx.playerIdx !== pi) return;   // nur MEINE Resource Phase
 
       // Another Resource-Phase reaction already replaced the draw.
       if (gs._skipResourceDraw || gs._resourcePhaseLocked) return;

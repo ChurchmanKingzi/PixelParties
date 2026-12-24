@@ -55,7 +55,7 @@ const CARD_NAME = 'Dichotomy of Luna and Tempeste';
 
 function findFreeSlot(ps, heroIdx) {
   const sz = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if (((sz[si] || []).length) === 0) return si;
   }
   return -1;
@@ -120,7 +120,7 @@ module.exports = {
     if (isBurnTick(source)) return false;
     const seiten = engine.effektiveSeiten(inst);
     const ownerIdx = seiten.owner;
-    const host = engine.gs.players[inst.controller ?? inst.owner]?.heroes?.[inst.heroIdx];
+    const host = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
     if (!host?.name || host.hp <= 0) return false;
     if (ziel?.kind === 'hero') {
       const hero = ziel.hero || engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
@@ -234,7 +234,7 @@ module.exports = {
         if (e.amount == null || e.amount <= 0) continue;
 
         e.multiplyAmount(0.5);   // Punkt vor Strich
-        e.cannotBeReduced = true;
+        e.cannotBeReduced = true; e.lockReduction?.();   // auch schon gesammelte Abzüge (Psychic Scout vor Dichotomy) fallen weg, wie beim Hero
       }
     },
   },

@@ -61,7 +61,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const opp = engine.opponentOf(pi);
       const src = ctx.source;
-      const srcOwner = src?.heroOwner ?? src?.controller ?? src?.owner ?? -1;
+      const srcOwner = engine.quellSpieler(src);   // Spieler, nicht Brettseite des Handelnden
       // `isAttackSpellOrCreatureSource` liest `cardName`/`cardInstance` —
       // Quellen tragen den Namen oft nur als `name`.
       const srcInfo = src ? { ...src, cardName: src.cardName || src.name } : null;
