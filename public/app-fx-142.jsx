@@ -499,6 +499,15 @@
   K('Brain Spider', 'rosa', 'booster_slide .3 1.4; pull_reveal .25 1.5', faden({ d: 600 }), puls({ n: 4, r: 'rosa' }), kreisen({ spr: 'karte', r: 'rosa', n: 4, um: 1.1 }), kulisse({ art: 'netz', q: 19, r: 'rose' }));
   K('Crimson Skull Spider', 'blut', 'booster_slide .3 1; elem_dark .35 1.1', faden({ d: 700 }), kulisse({ art: 'netz', q: 24, r: 'blut' }), wurf({ spr: ['schaedel', 'tropfen'], n: 13, r: 'blut' }), kulisse({ art: 'schaedel', q: 13, dy: -14, r: 'koralle' }));
   K('Cute Spider', 'rosa', 'heal .3 1.5; booster_slide .25 1.6', kulisse({ art: 'netz', q: 20, r: 'rosa' }), steig({ spr: 'herz', r: 'rosa', n: 9 }), kulisse({ art: 'fluegel', q: 14, r: 'eis' }));
+
+  // ══ Mut-Ants ══
+  K("Mut-Ant King's Egg", 'gold', 'heavy_impact .4 .55 @160; heavy_impact .3 .6 @400; pull_sparkle .35 .9', huelle({ art: 'ei', r: 'gold', platzt: 900 }), puls({ n: 3, takt: 200 }), steig({ spr: 'funke', r: 'gold', n: 9 }));
+  K('Mut-Ant Amber Fossil', 'honig', 'elem_water .4 .6; pull_crack .35 .8 @320', huelle({ art: 'fels', r: 'honig', platzt: 340 }), steig({ spr: 'ameise', r: 'honig', n: 7 }), glitzer({ n: 12 }));
+  K('Mut-Ant Caregiver', 'rosa', 'heal .35 1.2; elem_water .3 1.5 @150', kopf({ spr: 'herz', r: 'honig' }), sink({ spr: 'tropfen', r: 'honig', n: 11 }), spuren({ spr: 'pfote', r: 'honig', n: 6 }));
+  K('Mut-Ant Larva', 'wald', 'elem_biomancy .4 1.3; pull_crack .3 1.1 @330', huelle({ art: 'kokon', r: 'wald', platzt: 330 }), wurf({ spr: 'wurm', r: 'gift', n: 7, ab: 330, hoch: 110 }), steig({ spr: 'sporen', r: 'gift', n: 8 }));
+  K('Mut-Ant Royal Guard', 'gold', 'attack_ram .4 1.1; heavy_impact .4 .9 @260; slash .3 1.1 @300', kulisse({ art: 'schild', r: 'gold' }), hieb({ n: 2, r: 'stahl', ab: 260 }), steig({ spr: 'ameise', r: 'gold', n: 6 }), schock({ ab: 260, q: 24 }));
+  K('Mut-Ant Soldier', 'erde', 'footstep .6 1.4; footstep .6 1.4 @80; footstep .6 1.4 @160; slash .35 1.2 @300', wind({ n: 12, spr: 'ameise', hoch: 8, r: 'erde' }), hieb({ n: 2, r: 'stahl', ab: 280 }), landung({ t0: 120 }));
+  K('Neurotoxic Mut-Ant', 'gift', 'elem_acid .45 1; poison .35 1.1 @260', pfuetze({ r: 'gift', q: 42 }), wurf({ spr: 'tropfen', r: 'gift', n: 15, ab: 120, hoch: 150 }), nebel({ n: 6, r: 'gift' }));
   K('Diamond Spider', 'eis', 'booster_slide .3 1.5; pull_shatter .25 1.5 @240', huelle({ art: 'block', r: 'eis', platzt: 240, spr: 'diamant', n: 12 }), kulisse({ art: 'netz', q: 18, r: 'eis' }), glitzer({ n: 18 }));
   K('Jumper Spider', 'schwarz', 'booster_umpf .5 1.5; booster_card_whoosh .35 1.5', komet({ spr: 'spinne', r: 'schwarz', t0: 200, von: 1 }), faden({ n: 2, d: 500 }), kopf({ spr: 'ausruf', r: 'blut', ab: 200 }));
 
