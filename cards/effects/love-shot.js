@@ -131,8 +131,9 @@ module.exports = {
     if (cardData?.name !== CARD_NAME) return false;
     // W4a (Al, Welle 4): unter Ability-Negation (harte Form / Stowaway) hat der Held keinen Zugriff auf Charme.
     // Forbidden Curse of Aging negiert genau Charme (`abilityStufeNegiert`).
-    if ((engine || gs._engineRef)?.abilityStufeNegiert?.(pi, heroIdx, 'Charme')) return false;
-    const zonen = gs.players[pi]?.abilityZones?.[heroIdx] || [];
+    const eng = engine || gs._engineRef;
+    if (eng?.abilityStufeNegiert?.(pi, heroIdx, 'Charme')) return false;
+    const zonen = eng ? eng.abilityStapelNamen(pi, heroIdx) : (gs.players[pi]?.abilityZones?.[heroIdx] || []);
     return zonen.some(slot => Array.isArray(slot) && slot[0] === 'Charme');
   },
   // ^ Blinded gating — Blinded Heroes can't play targeting cards.

@@ -86,11 +86,6 @@ function waehlbareHelden(engine, pi) {
   return out;
 }
 
-/** Aktuelles Level eines Opferkandidaten (Grundlevel + Aenderungen). */
-function aktuellesLevel(c) {
-  return (c?.level || 0) + (c?.inst?.counters?.level || 0); // stufe-ok: Kreatur, kein Spell (Opfer-Kreaturen)
-}
-
 const FADEN_MS = 1500;
 
 /**
@@ -116,7 +111,7 @@ async function faedenZiehen(engine, heldSeite, heroIdx, gewaehlt) {
 function opferSpec(ziel) {
   return {
     minCount: OPFER, maxCount: OPFER,
-    filter: c => c.hasLevel && aktuellesLevel(c) === 0,   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
+    filter: c => c.hasLevel && c.level === 0,   // aktuelle Stufe (`getSacrificableCreatures`); Artifact Creatures haben kein Level (Als Ruling 9.10.)   // stufe-ok: Kreatur (Opferkandidat)
     showFilteredAsIneligible: true,
     title: `${CARD_NAME} — Sacrifice`,
     description: `Sacrifice ${OPFER} level 0 Creatures you control to perform the ritual.`,

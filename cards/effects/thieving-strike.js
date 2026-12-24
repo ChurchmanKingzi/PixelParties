@@ -23,9 +23,9 @@
 
 const CARD_NAME = 'Thieving Strike';
 
-/** True if the given hero has any copy of "Thieving" in its Ability zones. */
-function _heroHasThieving(ps, heroIdx) {
-  const zones = ps?.abilityZones?.[heroIdx];
+/** True if the given hero has any copy of "Thieving" attached (auch in Support Zones: Xal). */
+function _heroHasThieving(gs, seite, heroIdx, engine) {
+  const zones = engine ? engine.abilityStapelNamen(seite, heroIdx) : gs.players[seite]?.abilityZones?.[heroIdx];
   if (!Array.isArray(zones)) return false;
   for (const slot of zones) {
     if (!Array.isArray(slot)) continue;
@@ -85,7 +85,7 @@ module.exports = {
   canBypassLevelReq: (gs, pi, heroIdx, cardData, engine) => {
     // W4a (Al, Welle 4): unter Ability-Negation (harte Form / Stowaway) hat der Held keinen Zugriff auf Thieving.
     if ((engine || gs._engineRef)?.heroAbilityLevelsBlanked?.(pi, heroIdx)) return false;
-    return _heroHasThieving(gs.players[pi], heroIdx);
+    return _heroHasThieving(gs, pi, heroIdx, engine || gs._engineRef);
   },
 
   hooks: {

@@ -38,6 +38,8 @@
 //  infrastructure and never loaded as a card.
 // ═══════════════════════════════════════════
 
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
+
 const ARCHETYPE = 'Guardian Beasts';
 
 // All twelve Creatures by exact name. Used to filter pickers and to
@@ -221,8 +223,8 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
       if (p.idx < 0 || p.idx >= dp.length) continue;
       if (dp[p.idx] !== p.cardName) continue;
       const cardName = dp[p.idx];
-      // Engine-direkt: Entnahme über die Stapel-Schicht (v1398: die Kosten sind bezahlt → `_bypassPileLock`; die Stab-/Eye-of-Ren-Sperre prüfte der
-      // rohe Splice nie — `_bypassDiscardLock` hält das Verhalten, sonst würden Kosten halb bezahlt), Ablage in den Gelöscht-Stapel über `legeInStapel`.
+      // Engine-direkt: Entnahme über die Stapel-Schicht (v1398: die Kosten sind bezahlt → `_bypassPileLock`/`_bypassDiscardLock`, sonst würden sie halb
+      // bezahlt; die Sperren prüft `ablageLoeschKostenMoeglich` vor der Aktivierung), Ablage in den Gelöscht-Stapel über `legeInStapel`.
       const genommen = engine.takeFromPileSync(ps, 'discard', p.idx, { source: sourceName || ARCHETYPE, _bypassPileLock: true, _bypassDiscardLock: true });
       if (!genommen) continue;
       // ERST entnehmen, DANN die Rettung fragen („would be deleted … instead", Cute Hydra): eine gerettete Karte liegt jetzt auf dem Brett und zählt nicht als gelöscht
@@ -450,8 +452,8 @@ function multiplesOfK(k, maxN) {
  * the requested count.
  */
 /**
- * v1398 (Als Ruling 25.9.): Solange der Lockdown von Knight of Kings [B]
- * die eigene Ablage sperrt, können Effekte, die als KOSTEN Karten aus der
+ * v1398 (Als Ruling 25.9.): Solange der Lockdown von Knight of Kings [B] oder die
+ * Ablage-Sperre des Zuges (The Eye of Ren, Staebe) die eigene Ablage sperrt, können Effekte, die als KOSTEN Karten aus der
  * Ablage löschen, gar nicht erst aktiviert werden. Jede Guardian-Beast-
  * Aktivierung mit Löschkosten fragt das als erstes.
  */
@@ -459,7 +461,7 @@ function ablageLoeschKostenMoeglich(ctx) {
   const engine = ctx?._engine;
   const pi = ctx?._infighting?.waehler ?? ctx?.cardOwner;   // Infighting: der Infighting-Spieler zahlt die Loeschkosten
   if (!engine || pi == null) return true;
-  return engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi });
+  return !ablageAusgangGesperrt(engine, pi);
 }
 
 async function deleteTopOfOwnDiscard(engine, pi, count, sourceName) {

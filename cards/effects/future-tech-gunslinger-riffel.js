@@ -175,6 +175,7 @@ module.exports = {
 
     const name = await waehleAusNamen(engine, pi, wahl, {
       source: 'discard',
+      stapelFrei: true,   // die gewählte Karte bleibt in der Ablage (die Kopie kommt aus dem Deck): Ablage-Sperren gelten nicht
       title: CARD_NAME,
       description: 'Pick an Equipment from your discard pile — a copy comes out of your deck and equips here for free.',
       cancellable: true,

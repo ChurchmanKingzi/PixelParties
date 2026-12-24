@@ -39,8 +39,7 @@ const SCHOOLS = ['Decay Magic', 'Summoning Magic'];
  * zones (Performance copies on a school base count as that school).
  */
 function _combinedSchoolLevel(engine, pi, heroIdx) {
-  const ps = engine.gs.players[pi];
-  const abZones = ps?.abilityZones?.[heroIdx] || [];
+  const abZones = engine.abilityStapelNamen(pi, heroIdx);
   let total = 0;
   for (const s of SCHOOLS) total += engine.countAbilitiesForSchool(s, abZones);
   return total;

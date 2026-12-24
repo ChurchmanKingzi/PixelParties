@@ -34,6 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = "YOU'RE ALIVE?!";
 const SCHOOL = 'Fighting';
@@ -115,7 +116,7 @@ module.exports = {
 
   /** Grau, solange kein eigener Held ein Ziel samt freier Zone hat. */
   spellPlayCondition(gs, pi, engine) {
-    if (!engine) return false;
+    if (!engine || ablageAusgangGesperrt(engine, pi)) return false;   // The Eye of Ren, Stäbe: nichts verlässt die Ablage
     const heroes = gs.players[pi]?.heroes || [];
     for (let hi = 0; hi < heroes.length; hi++) if (zieleFuerHeld(engine, pi, hi).length > 0) return true;
     return false;

@@ -190,12 +190,12 @@ module.exports = {
       // Effective level — Whoolmoth-style hand-active reducers
       // collapse the printed level, so the Lv≤1 gate uses the live
       // number rather than the static DB row.
-      const effLvl = (cd) => engine.effectiveCardLevel(cd, pi);
+      const effLvl = (name, ort) => engine.kreaturStufeIn(pi, name, ort);
       let eligibleCards = [];
       // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
       for (const name of engine.handUndVorratListe(pi)) {
         const c = cardDB[name];
-        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name, 'hand')) {
+        if (c && isSummonablePileCreature(c) && effLvl(name, 'hand') <= 1 && canPlaceOnHere(name, 'hand')) {
           if (!eligibleCards.some(e => e.name === name && e.source === 'hand')) {
             eligibleCards.push({ name, source: 'hand' });
           }
@@ -203,7 +203,7 @@ module.exports = {
       }
       for (const name of (ps.mainDeck || [])) {
         const c = cardDB[name];
-        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name, 'deck')) {
+        if (c && isSummonablePileCreature(c) && effLvl(name, 'deck') <= 1 && canPlaceOnHere(name, 'deck')) {
           if (!eligibleCards.some(e => e.name === name && e.source === 'deck')) {
             eligibleCards.push({ name, source: 'deck' });
           }

@@ -344,6 +344,7 @@ async function resolveTrigger(ctx, candidateNames) {
     }));
     const result = await engine.promptSpellAuswahl(ctx.cardOwner, {   // W48a: Zeitfenster der Spell-Auswahl
       type: 'cardGallery',
+      stapelFrei: true,   // der Spell bleibt in der Ablage: Ablage-Sperren gelten nicht
       cards,
       title: CARD_NAME,
       description: `${eligible.length} discarded Normal Spells are eligible — pick one to cast as an additional Action with ${hero.name} (level becomes +1), or decline.`,

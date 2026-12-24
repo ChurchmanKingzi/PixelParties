@@ -159,6 +159,7 @@ module.exports = {
       // different Creatures.
       const pick = await engine.promptGeneric(pi, {
         type: 'cardGalleryMulti',
+        stapelFrei: true,   // die gewählten Creatures bleiben in der Ablage: Ablage-Sperren gelten nicht
         cards: gallery,
         title: CARD_NAME,
         description: `Choose up to ${MAX_PICKS} Creatures with different names from your discard pile. Soul Shard Sah resolves each of their on-summon effects as if they were its own.`,

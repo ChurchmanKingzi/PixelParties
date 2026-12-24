@@ -56,6 +56,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Cecilia, the Harrowing Crusader';
 const AUFSTIEG_ZIEL = 'Rescued Damsel Cecilia';
@@ -106,6 +107,7 @@ function gesperrt(engine, pi) {
   const ps = engine?.gs?.players?.[pi];
   if (!ps) return true;
   if (ps.goldLocked) return true;
+  if (ablageAusgangGesperrt(engine, pi)) return true;   // The Eye of Ren, Stäbe: das Artifact ließe sich nicht löschen — alles Gold wäre umsonst bezahlt
   return !!engine._isSearchBlocked?.(pi, {}, 'deck');
 }
 

@@ -1961,7 +1961,7 @@ function classifyBounceTags(engine, pi, victim) {
     let sacs = [];
     try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(pi) || []) : []; } catch {}
     const cnt = sacs.length;
-    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Wrapper aus getSacrificableCreatures (Kreaturenstufe wie im Opferpreis, kein Spell)
+    const sum = sacs.reduce((a, c) => a + (c.originalLevel || 0), 0);   // „original levels" (Dark Deepsea God, die einzige Karte mit minSumLevel)
     // getSacrificableCreatures liefert WRAPPER {inst, level, cardName} —
     // die Identität hängt an c.inst, nicht am Wrapper selbst.
     const inPool = sacs.some(c => {
@@ -2018,7 +2018,7 @@ function sacrificeSpecReady(engine, pi, cardName) {
     if (!(msl > 0)) return false;
     let sacs = [];
     try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(pi) || []) : []; } catch {}
-    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Wrapper aus getSacrificableCreatures (Kreaturenstufe wie im Opferpreis, kein Spell)
+    const sum = sacs.reduce((a, c) => a + (c.originalLevel || 0), 0);   // „original levels" (Dark Deepsea God, die einzige Karte mit minSumLevel)
     if (!(sacs.length >= mcnt && sum >= msl)) return false;
     // ── Die KARTE hat das letzte Wort (Messung 30.7.) ────────────────
     // `getSacrificableCreatures` liefert die ROHE Opfer-Menge ohne die

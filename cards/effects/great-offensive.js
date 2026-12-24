@@ -76,12 +76,12 @@ function eigeneAktivKreaturen(engine, pi) {
     // Identitaet (`_cardDataOverride`, Copy Device) also deren Stufe.
     // `_cardDataOverride` ist ein DATENOBJEKT (kein DB-Schluessel) — Lawn Gnome,
     // Copy Device und Biomancy-Token fielen frueher ueber `cardDB[objekt]` raus.
-    // Aktuelle Stufe = Grundstufe + `counters.level` (Slimes, Rocky Slime & Co.).
+    // Aktuelle Stufe über `kreaturLevelJetzt` (Slimes, Rocky Slime, Phatnirs laufende Senkung).
     // Artifact Creatures haben kein Level (Als Ruling 9.10.) — nie dabei.
     const cd = inst.counters?._cardDataOverride
       || engine._getCardDB()[inst.counters?._effectOverride || inst.name];
     if (!hasNumericCreatureLevel(cd)) continue;
-    if (Math.max(0, cd.level + (inst.counters?.level || 0)) > 2) continue;   // stufe-ok: Kreatur (Grundstufe + counters.level)
+    if (engine.kreaturLevelJetzt(inst) > 2) continue;
     out.push(inst);
   }
   out.sort((a, b) => (a.heroIdx - b.heroIdx) || (a.zoneSlot - b.zoneSlot));

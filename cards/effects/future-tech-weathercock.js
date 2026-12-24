@@ -99,7 +99,7 @@ module.exports = {
 
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
     // Bezahlt wird mit einer Kopie AUS der Ablage — ohne geht nichts.
-    if (zaehleInAblage(gs, pi, CARD_NAME) <= 0) return false;
+    if (zaehleInAblage(gs, pi, CARD_NAME) <= 0 || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return false;
     // Distracting Crystal sperrt das Zurückmischen (siehe die Flag oben).
     if (engine.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
 

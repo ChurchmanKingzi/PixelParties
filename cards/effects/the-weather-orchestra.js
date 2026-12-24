@@ -53,7 +53,7 @@ function singingOnBoard(engine) {
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       if (!ps.heroes[hi]?.name) continue;
       if (engine.abilityStufeNegiert(seite, hi, 'Singing')) continue;   // W4a: harte Negierung -> Stufe 0
-      n += engine.countAbilitiesForSchool('Singing', ps.abilityZones?.[hi] || []);   // nur ANGELEGTE Abilities (Lizbeths Leihe zählt nicht doppelt)
+      n += engine.countAbilitiesForSchool('Singing', engine.abilityStapelNamen(seite, hi));   // nur ANGELEGTE Abilities (Lizbeths Leihe zählt nicht doppelt)
     }
   }
   return n;

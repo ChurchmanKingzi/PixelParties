@@ -58,7 +58,7 @@ module.exports = {
       // ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade): „level lower than its Support Magic level" liest die WIRKSAME Stufe des gewirkten Spells (alle
       // Senkungen wie Castle, Handrabatte, Heldenpassive; nie unter 0), nicht die gedruckte. Der Server merkt sie vor der Entnahme aus der Hand (`gs._gewirkteStufe`).
       const spellLevel = engine.gewirkteSpellStufe(ctx.spellName, spellData, pi, heroIdx);
-      const smLevel = engine.countAbilitiesForSchool(SCHOOL, gs.players[feld]?.abilityZones?.[heroIdx] || []);
+      const smLevel = engine.countAbilitiesForSchool(SCHOOL, engine.abilityStapelNamen(feld, heroIdx));
       if (spellLevel >= smLevel) return;
       const spellScript = loadCardEffect(ctx.spellName);
       if (!spellScript?.hooks?.onPlay) return;

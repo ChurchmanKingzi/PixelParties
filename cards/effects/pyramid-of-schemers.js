@@ -75,7 +75,7 @@ function zonenFuer(engine, pi, name) {
 /** Alle Kreaturen der Ablage von `pi`, die beschworen werden koennen (mind. eine Zone). */
 function kandidaten(engine, pi) {
   const ps = engine.gs.players[pi];
-  if (!ps || ps.summonLocked) return [];
+  if (!ps || ps.summonLocked || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return [];   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
   const cardDB = engine._getCardDB();
   const gesehen = new Set();
   const out = [];

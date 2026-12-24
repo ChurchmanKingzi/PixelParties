@@ -258,7 +258,7 @@ function countOwnLv0Creatures(engine, pi) {
     // W16c (A06-04): "level 0 Creatures" = aktuelles Level (gedrucktes Level + Aenderungen, z. B. Calamitusk -1), wie `kreaturLevelJetzt`;
     // Kreaturen ohne numerisches Level (Subtyp-Kreaturen) zaehlen weiter nicht.
     if (cd.level == null) continue;   // stufe-ok: Kreatur (Brett) / Bear Rider
-    if (Math.max(0, cd.level + (inst.counters?.level || 0)) !== 0) continue;   // stufe-ok: Kreatur (Brett) / Bear Rider
+    if (engine.kreaturLevelJetzt(inst) !== 0) continue;
     n++;
   }
   return n;

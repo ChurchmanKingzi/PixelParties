@@ -143,7 +143,7 @@ module.exports = {
   cpuPrefersSummonerHero(engine, pi, hi) {
     const ps = engine.gs.players[pi];
     if (!ps) return false;
-    const abZones = ps.abilityZones?.[hi] || [];
+    const abZones = engine.abilityStapelNamen(pi, hi);
     for (const slot of abZones) {
       if (!slot || slot.length === 0) continue;
       if (SPELL_SCHOOL_ABILITIES.has(slot[0])) return true;

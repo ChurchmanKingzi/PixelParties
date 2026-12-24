@@ -22,6 +22,7 @@ const {
   promptOptionalOnSummon,
 } = require('./_deepsea-shared');
 const { loadCardEffect } = require('./_loader');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Deepsea Skeleton';
 
@@ -80,7 +81,7 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
-      if (!ps || (ps.mainDeck || []).length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (!ps || (ps.mainDeck || []).length === 0 || deckAusgangGesperrt(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (!(await promptOptionalOnSummon(ctx, CARD_NAME,
         'Choose up to 2 cards in your deck to send to the discard pile?'

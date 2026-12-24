@@ -120,7 +120,7 @@ function eligibleDestinations(engine, pi, creatureName) {
 /** Build the discard-revive gallery, filtered to summonable Creatures. */
 function eligibleDiscardCreatures(engine, pi) {
   const ps = engine.gs.players[pi];
-  if (!ps) return [];
+  if (!ps || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return [];   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
   const cardDB = engine._getCardDB();
   const seen = new Set();
   const out = [];

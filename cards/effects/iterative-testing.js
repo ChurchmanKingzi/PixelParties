@@ -37,6 +37,7 @@ const { schickeVonDeckInAblage, waehleAusNamen, waehleAnzahl, cpuAnzahlHoechstza
 // v875: Namensvergleiche ueber den BASISNAMEN — „[B]"/„[W]" sind
 // Kosmetik (siehe CARD_API, „Namen vergleichen").
 const { baseCardName } = require('./_hooks');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Iterative Testing';
 const MAX_SENDS = 2;
 const MA_SCHWELLE = 2;
@@ -56,7 +57,7 @@ function handOhneSelbst(engine, ps) {
 /** Handkarten, von denen mindestens eine Kopie im Deck liegt. */
 function brauchbareHandkarten(gs, pi, engine) {
   const ps = gs.players[pi];
-  if (!ps) return [];
+  if (!ps || deckAusgangGesperrt(engine, pi)) return [];   // Knight of Kings [B]: nichts verlässt das Deck → grau
   const imDeck = new Set(ps.mainDeck || []);
   return [...new Set(handOhneSelbst(engine, ps))].filter(n => imDeck.has(n)
     || (ps.mainDeck || []).some(k => baseCardName(k) === baseCardName(n)));
@@ -64,10 +65,7 @@ function brauchbareHandkarten(gs, pi, engine) {
 
 /** Magic-Arts-Stufe des wirkenden Helden. */
 function magicArts(gs, pi, heroIdx, engine) {
-  const ps = gs.players[pi];
-  const zonen = ps?.abilityZones?.[heroIdx];
-  if (!zonen) return 0;
-  return engine.heroSchoolLevel('Magic Arts', pi, heroIdx);   // W4a: harte Negierung -> Stufe 0
+  return engine ? engine.heroSchoolLevel('Magic Arts', engine.heldSeiteFuer(pi, heroIdx), heroIdx) : 0;   // Brettseite des Wirkers (übernommener Hero); harte Negierung -> Stufe 0
 }
 
 module.exports = {

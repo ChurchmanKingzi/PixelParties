@@ -61,7 +61,7 @@ function wirkendeThalias(engine, pi) {
 
 /** Friendship-Stufe (0-3) dieses Helden: Stapelhoehe samt Performance-Kopien. */
 function friendshipStufe(engine, physOwner, heroIdx) {
-  for (const slot of engine.gs.players[physOwner]?.abilityZones?.[heroIdx] || []) {
+  for (const slot of engine.abilityStapelNamen(physOwner, heroIdx)) {
     if ((slot || []).includes('Friendship')) return Math.min(3, slot.length);
   }
   return 0;

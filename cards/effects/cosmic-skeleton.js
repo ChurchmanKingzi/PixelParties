@@ -43,7 +43,7 @@ module.exports = {
    * activate yet).
    */
   cpuPrefersSummonerHero(engine, pi, hi, cardData) {
-    const abZones = engine.gs.players[pi]?.abilityZones?.[hi] || [];
+    const abZones = engine.abilityStapelNamen(pi, hi);
     return spellSchoolAbilitiesOn(abZones, VALID_SCHOOLS).length > 0;
   },
 
@@ -59,7 +59,7 @@ module.exports = {
     if (!hero?.name || hero.hp <= 0) return false;
 
     if (engine.heroAbilityLevelsBlanked(heroOwner, heroIdx)) return false;   // W4a: harte Negierung -> Stufe 0 (keine Schul-Ability zaehlt)
-    const abZones = gs.players[heroOwner].abilityZones[heroIdx] || [];
+    const abZones = engine.abilityStapelNamen(heroOwner, heroIdx);
     return spellSchoolAbilitiesOn(abZones, VALID_SCHOOLS).length > 0;
   },
 

@@ -114,8 +114,10 @@ module.exports = {
     await engine.effectSourceGlow(pi, CARD_NAME);
 
     // Deck → Hand, mit Flug, Reveal an den Gegner und Tutor-Hook.
-    const ok = await engine.actionAddCardFromDeckToHand(pi, chosen, { source: CARD_NAME });
+    const suche = { source: CARD_NAME };
+    const ok = await engine.actionAddCardFromDeckToHand(pi, chosen, suche);
     if (!ok) return false;
+    const erhalten = ok === 'krates' ? (suche.erhalten || null) : chosen;   // Krates: „that Spell" ist der, der wirklich auf die Hand kam
     if (ok === 'geloescht') { engine.sync(); return true; }   // W85c: Atta hat die aufgedeckte Karte gelöscht — sie kam nie auf die Hand, es gibt keine Kopie zu senken
 
     // „reduced by 3 for the rest of the turn" — fuer GENAU DIESE Kopie
@@ -123,7 +125,7 @@ module.exports = {
     // Rabatt (Sparkfly-Muster) plus Verfallsstempel auf den laufenden
     // Zug; der Zugbeginn raeumt beides ab (v654, `_handLevelOffsetsExpireTurn`).
     // `actionAddCardFromDeckToHand` haengt die Karte hinten an.
-    const handIdx = ps.hand.lastIndexOf(chosen);
+    const handIdx = erhalten ? ps.hand.lastIndexOf(erhalten) : -1;
     if (handIdx >= 0) {
       if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
       if (!ps._handLevelOffsetsExpireTurn) ps._handLevelOffsetsExpireTurn = {};
@@ -132,7 +134,7 @@ module.exports = {
     }
 
     engine.log('fiona_vessel_spell', {
-      player: ps.username, hero: CARD_NAME, spell: chosen, amount: REDUCTION,
+      player: ps.username, hero: CARD_NAME, spell: erhalten || chosen, amount: REDUCTION,
     });
     engine.sync();
     return true;

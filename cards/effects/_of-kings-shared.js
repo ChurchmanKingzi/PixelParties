@@ -122,12 +122,8 @@ function controlsNamed(engine, pi, baseName) {
   return controlledCreatures(engine, pi).some(i => instCountsAsName(engine, i, baseName));
 }
 
-/** Level einer Brettkarte: gedruckt + Delta. */
-function boardLevel(engine, inst) {
-  const cd = _cd(engine, inst);
-  const printed = Number(cd?.level) || 0;   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
-  return Math.max(0, printed + (Number(inst?.counters?.level) || 0));   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
-}
+/** Aktuelles Level einer Brettkarte. */
+const boardLevel = (engine, inst) => engine.kreaturLevelJetzt(inst);
 
 /**
  * Nachbarzonen in der EINEN Reihe aller Support Zones dieser Brettseite (Zusatzzonen von Flying Island in the Sky zählen mit:

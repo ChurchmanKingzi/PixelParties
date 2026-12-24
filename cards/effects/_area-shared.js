@@ -54,7 +54,7 @@ function effectiveLevel(cd, engine, pi, pileSide = 'deck', handIdx = null) {
   }
   if (engine?.aktuelleStufe && cd?.cardType === 'Spell') return engine.aktuelleStufe(cd, pi, { pileSide });
   return engine?.effectiveCardLevel
-    ? engine.effectiveCardLevel(cd, pi)
+    ? engine.effectiveCardLevel(cd, pi, pileSide === 'hand' ? (handIdx != null ? { handIdx } : {}) : { pileSide })
     : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine
 }
 

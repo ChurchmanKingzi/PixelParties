@@ -379,6 +379,7 @@ async function waehleAusNamen(engine, pi, namen, config = {}) {
     title: config.title || FT_PRAEFIX,
     description: config.description || '',
     cancellable: config.cancellable !== false,
+    ...(config.stapelFrei ? { stapelFrei: true } : {}),
   });
   if (!ergebnis || ergebnis.cancelled || !ergebnis.cardName) return null;
   return ergebnis.cardName;

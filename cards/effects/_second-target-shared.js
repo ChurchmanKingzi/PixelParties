@@ -125,7 +125,7 @@ async function zweitzielAngebot(ctx, cfg) {
   const spellLevel = cfg.stufe === 'original'
     ? engine.originalStufe(spellData)
     : engine.gewirkteSpellStufe(ctx.spellName, spellData, pi, heroIdx);
-  const faehigkeitsStufe = engine.countAbilitiesForSchool(cfg.faehigkeit, gs.players[feld]?.abilityZones?.[heroIdx] || []);
+  const faehigkeitsStufe = engine.countAbilitiesForSchool(cfg.faehigkeit, engine.abilityStapelNamen(feld, heroIdx));
   if (spellLevel >= faehigkeitsStufe) return;
 
   // Mindestens 1 ANDERES Ziel auf der Gegnerseite (Altprüfung) …

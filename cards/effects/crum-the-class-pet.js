@@ -43,7 +43,6 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     if ((engine.gs.players[pi]?.hand || []).length === 0) return false;
-    if (!engine.pileOutAllowed(pi, 'discard', {})) return false;
     if (ablageAusgangGesperrt(engine, pi)) return false;   // Spielgestalter-Entscheidung 18.11.2026: Stab-/Eye-Sperre & Co. (siehe Kopf)
     // Such-Template Bauform ②: Schritt 1 holt aus der Ablage auf die Hand.
     if (searchBlocked(engine, pi, 'discard')) return false;
@@ -84,7 +83,6 @@ module.exports = {
     // schon veraendert und der Rueckflug lief ins Leere; ausserdem kam
     // der Hand-Hook (Albrecht) noch VOR dem Flug. Sperren werden VOR den
     // Fluegen geprueft, damit nie eine Karte fliegt, die dann bleibt.
-    if (!engine.pileOutAllowed(pi, 'discard', {})) return false;
     if (ablageAusgangGesperrt(engine, pi)) return false;
     if (searchBlocked(engine, pi, 'discard')) return false;
     if (!(ps.discardPile || []).includes(spell)) return false;

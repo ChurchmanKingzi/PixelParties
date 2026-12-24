@@ -13687,7 +13687,7 @@ function evaluateStateRoh(engine, cpuIdx) {
       let sacs = [];
       try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(side) || []) : []; } catch {}
       const cnt = sacs.length;
-      const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Opferkandidat-Feld aus getSacrificableCreatures (Kreatur)
+      const sum = sacs.reduce((a, c) => a + (c.originalLevel || 0), 0);   // „original levels" (Dark Deepsea God, die einzige Karte mit minSumLevel)
       bonus += 30 * Math.min(sum, msl);
       if (cnt >= mcnt && sum >= msl) bonus += 40;
       // je Spec-Karte einmal — mehrere Kopien stapeln den Plan nicht

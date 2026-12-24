@@ -93,10 +93,13 @@ function cuteGallery(engine, pi, heroIdx, hs = pi) {
   const cardDB = engine._getCardDB();
   const out = [];
   // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
+  const suche = {};   // je Kopie ihre eigene Stufe (Rocky Slime senkt genau eine)
   for (const name of engine.handUndVorratListe(pi)) {
+    const idx = (ps.hand || []).indexOf(name, suche[name] ?? 0);
+    suche[name] = idx < 0 ? Infinity : idx + 1;
     const cd = cardDB[name];
     if (isArmyPick(engine, cd, pi, heroIdx, hs)) {
-      const level = engine.effectiveCardLevel(cd, pi);
+      const level = idx < 0 ? engine.effectiveCardLevel(cd, pi) : engine.kreaturStufeIn(pi, name, 'hand', idx);
       out.push({ name, level, source: 'hand' });
     }
   }
@@ -232,7 +235,7 @@ module.exports = {
       const chosen = _paare.map(p => p.n);
       const totalLvl = selectedIndices
         ? selectedIndices.reduce((s, i) => s + (gallery[i]?.level || 0), 0)   // stufe-ok: Galerieeintrag einer Kreatur (Stufe schon effektiv)
-        : chosen.reduce((s, n) => s + (engine.effectiveCardLevel(cardDB[n], pi) || 0), 0);
+        : chosen.reduce((s, n) => s + (engine.kreaturStufeIn(pi, n, 'hand') || 0), 0);
       if (chosen.length === 0 || totalLvl > cap || (!teilt && chosen.length > free.length)) {
         engine.log('army_of_the_cute_invalid_pick', {
           player: ps.username, sent: result.selectedCards, accepted: chosen,

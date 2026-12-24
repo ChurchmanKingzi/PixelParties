@@ -85,6 +85,7 @@ const MANIFEST_HALF_MS = 1250;
 const SACRIFICE_SPEC = {
   minCount: 2,
   minSumLevel: 4,
+  originalLevels: true,  // „combined ORIGINAL levels": die Engine zählt die gedruckte Stufe, nicht die aktuelle
   returnsToHand: true,   // W16b: Tribut = Rückgabe auf die Hand, kein Besiegen — geliehene (`_stealImmortal`) Kreaturen bleiben zulässig
 };
 
@@ -108,7 +109,7 @@ function _collectTributeCandidates(engine, playerIdx, selfId) {
   cs = cs.filter(c => _tributZugOk(c.inst, currentTurn));
   // Der Tribut zaehlt Levels zusammen — Artifact Creatures haben keins (Als Ruling 9.10.).
   cs = cs.filter(c => hasNumericCreatureLevel(engine.getEffectiveCardData(c.inst) || engine._getCardDB()[c.inst.name]));
-  return cs;
+  return cs.map(c => ({ ...c, level: c.originalLevel }));   // „combined ORIGINAL levels": die gedruckte Stufe, nicht die aktuelle   // stufe-ok: Kreatur (Tribut)
 }
 
 /**
@@ -447,7 +448,7 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(ctx.cardOwner, {
       ...SACRIFICE_SPEC,
-      filter: (c) => _tributZugOk(c.inst, turn),
+      filter: (c) => c.hasLevel && _tributZugOk(c.inst, turn),
     }, ctx.card?.id);
   },
 
@@ -455,7 +456,7 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(pi, {
       ...SACRIFICE_SPEC,
-      filter: (c) => _tributZugOk(c.inst, turn),
+      filter: (c) => c.hasLevel && _tributZugOk(c.inst, turn),
     }, null)
       && (() => { const cs = _collectTributeCandidates(engine, pi, null); const ids = new Set(cs.map(c => c.inst.id)); return cs.some(c => _landingAllowed(engine, pi, c.inst, ids)); })();   // W17a/W19a: es muss eine freiwerdende Zone geben
   },

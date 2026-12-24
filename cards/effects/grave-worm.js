@@ -189,7 +189,7 @@ module.exports = {
       // real check that lets us listen broadly across zones — works
       // whether the inst is tracked at zone='discard' (canonical)
       // or stale-tracked elsewhere by a non-canonical splice.
-      if ((ps.discardPile || []).indexOf(CARD_NAME) < 0) return;
+      if ((ps.discardPile || []).indexOf(CARD_NAME) < 0 || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
 
       // Per-controller HOPT — one Grave Worm summon per turn,
       // shared across every Worm in this player's discard.

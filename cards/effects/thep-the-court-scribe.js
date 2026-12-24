@@ -35,6 +35,7 @@
 const {
   isSoulShard, SOUL_SHARD_PILE_FUEL,
 } = require('./_soul-shards-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Thep, the Court Scribe';
 
@@ -62,7 +63,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (!engine.pileOutAllowed(pi, 'discard', { source: CARD_NAME })) return false;   // Knight of Kings [B]: nichts verlässt die Ablage
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B], The Eye of Ren, Stäbe: nichts verlässt die Ablage
     // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
     const feld = ctx.cardHeroOwner ?? pi;
 

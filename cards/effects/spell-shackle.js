@@ -44,7 +44,7 @@ const PER_SCHOOL_ABILITY = 50;
 
 /** Zauberschul-Ability-KARTEN am Helden (Brettseite `seite`): jede Karte eines Schulstapels zählt — auch negierte (nur die Existenz zählt). */
 function schulKarten(engine, seite, heroIdx) {
-  const zonen = engine.gs.players[seite]?.abilityZones?.[heroIdx] || [];
+  const zonen = engine.abilityStapelNamen(seite, heroIdx);
   let n = 0;
   for (const schule of SPELL_SCHOOL_ABILITIES) n += engine.countAbilitiesForSchool(schule, zonen);
   return n;

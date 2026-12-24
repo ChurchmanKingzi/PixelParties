@@ -44,7 +44,7 @@ function kandidaten(engine, pi, h) {
     gesehen.add(cn);
     const cd = db[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
-    if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
+    if (engine.kreaturStufeIn(pi, cn, 'deck') > MAX_LEVEL) continue;
     if (zonenFuer(engine, pi, h, cn).length === 0) continue;
     out.push({ name: cn, source: 'deck' });
   }
