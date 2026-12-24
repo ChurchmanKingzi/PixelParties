@@ -3320,6 +3320,9 @@ const HeroIdleAnims = (() => {
           // Geometrie aus dem ORIGINAL, damit `alphaScale` nichts verschiebt
           const kern = kernRahmen(meta, img);
           const e = { meta, img: istKreatur ? ausduennen(meta, img) : halbtransparenzSkalieren(meta, img), kern };
+          // Bodenschatten (Server: data/figur-schatten.json); ohne Vermessung ein schmaler unter der Mitte (gleiche Standlinie/Mitte wie `HeroIdleSprite`)
+          const z = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+          e.schatten = meta.schatten || (window.ppFigurSchatten ? window.ppFigurSchatten.rueckfall(z(meta.anchorX) ?? z(meta.faceX) ?? z(kern.kopfX) ?? (kern.x0 + kern.x1) / 2, z(meta.footY) ?? kern.y1, kern.x1 - kern.x0) : null);
           fertig.set(key, e); res(e);
         };
         img.onerror = () => { fertig.set(key, null); res(null); };
@@ -4343,6 +4346,8 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   const ankerRef = useRef(null);
   const platzRef = useRef(null);
   const canvasRef = useRef(null);
+  const schattenRef = useRef(null);
+  const bodenSchatten = eintrag && window.ppFigurSchatten ? eintrag.schatten : null;   // app-figur-schatten.jsx (Lage in Frame-Pixeln, `HeroIdleAnims`)
   // Jack: steigt die Durchsicht (Nebel `jack_fog`), geht die Deckkraft in ~1,4 s gleichmäßig von der alten auf die neue Stufe (100 → … → 75 / 50 %); Absinken der Durchsicht und erster Aufbau springen direkt.
   const jackZiel = durchscheinen === 2 ? 50 : durchscheinen === 1 ? 75 : 100;
   const jackAkt = useRef(null);
@@ -4453,6 +4458,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
       }
       st.weissGemalt = weiss;
       platz._ppFrame = st.frame;
+      if (bodenSchatten && bodenSchatten.hub) window.ppFigurSchatten.male(schattenRef.current, bodenSchatten, window.ppFigurSchatten.stufe(bodenSchatten, st.frame));
       st.gemalt = st.frame;
       st.steinGemalt = st.stein;
       st.effekteGemalt = eff;
@@ -4610,6 +4616,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
       const faktor = bezug === cv ? 1 : cv.offsetWidth / steher.offsetWidth;
       const breite = bezug.getBoundingClientRect().width * faktor * (window.devicePixelRatio || 1);
       cv.style.imageRendering = breite >= fw * 0.98 ? 'pixelated' : 'auto';
+      if (schattenRef.current) schattenRef.current.style.imageRendering = cv.style.imageRendering;
     };
     sicher('Schärfe', pruefeSchaerfe);
     const scaleFertig = (e) => { if (e.target === platz && e.propertyName === 'scale') sicher('Schärfe', pruefeSchaerfe); };
@@ -4633,6 +4640,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   // Laufzeit-Backer je Figur abtasten musste. Vor dem ersten Zeichnen starten (Layout-Effekt), sonst stünde die Figur ein Bild lang fertig da.
   React.useLayoutEffect(() => {
     if (!eintrag || !ebene || !platzRef.current) return;
+    if (schattenRef.current && bodenSchatten) window.ppFigurSchatten.male(schattenRef.current, bodenSchatten);
     try { if (window.ppHeldAuftritt) window.ppHeldAuftritt(platzRef.current, ankerRef.current && ankerRef.current.parentElement); } catch {}
   }, [eintrag, ebene]);
 
@@ -4679,7 +4687,11 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   const fussY = zahl(meta.footY) ?? kern.y1;
   const unterkante = Math.max(fussY, kern.y1);
   const drehpunkt = `50% calc(${bs(fussY * s)})`;
+  // Bodenschatten (app-figur-schatten.jsx): eigene kleine Leinwand im Sprite-Raster, Lage in Frame-Pixeln; ragt er unter den Steher, reicht der Beschnitt
+  // des Auftritts (`heroIdleKlipp`) um dieses Stück weiter hinunter, sonst spränge seine untere Hälfte erst am Ende des Auftritts auf.
+  const schKasten = bodenSchatten ? window.ppFigurSchatten.kasten(bodenSchatten) : null;
   const steherStil = {
+    '--pp-klipp-unten': schKasten ? `calc(${bs(-Math.max(0, schKasten.y0 + schKasten.h - unterkante) * s)})` : undefined,
     width: `calc(${bs(fw * s)})`,
     height: `calc(${bs(unterkante * s)})`,
     left: `calc(50% - ${bs(mitteX * s)})`,
@@ -4705,12 +4717,11 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
   // ohne Beschnitt — Schädel steigen über den Kopf, Blitze umkreisen ihn.
   const fxStil = { left: steherStil.left, top: steherStil.top, width: steherStil.width,
     height: steherStil.height, transformOrigin: drehpunkt };
-  // Bodenschatten: Lage im Steher (Spalte `mitteX` = Zonenmitte, Zeile `fussY` = Standlinie)
-  const schattenBreite = Math.max(8, cw * s * 0.8);
-  const schattenStil = {
-    width: `calc(${bs(schattenBreite)})`,
-    left: `calc(${bs(mitteX * s - schattenBreite / 2)})`,
-    top: `calc(${bs(fussY * s)} - 1.5px * var(--board-scale))`,
+  const schattenStil = schKasten && {
+    width: `calc(${bs(schKasten.w * s)})`,
+    height: `calc(${bs(schKasten.h * s)})`,
+    left: `calc(${bs(schKasten.x0 * s)})`,
+    top: `calc(${bs(schKasten.y0 * s)})`,
   };
   return (
     <>
@@ -4719,7 +4730,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
         <div ref={platzRef} data-held={cardName} data-kreatur={kreatur ? '1' : undefined}
           className={'hero-idle-platz' + (kreatur ? ' hero-idle-kreatur' : '') + (aufstieg ? ' hero-idle-aufstieg hero-idle-aufstieg-' + aufstieg.rolle + (window.ppFx33Pose ? ' hero-idle-asc33' : '') : '') + (versteinert ? ' hero-idle-stein' : '') + (angehalten ? ' hero-idle-angehalten' : '') + (unsichtbar ? ' hero-idle-unsichtbar' : '') + (abgeblendet ? ' hero-idle-abgeblendet' : '')}>
           <div className="hero-idle-steher" style={steherStil}>
-            <div className="hero-idle-schatten" style={schattenStil} />
+            {schKasten && <canvas ref={schattenRef} width={schKasten.w} height={schKasten.h} className="hero-idle-schatten" style={schattenStil} />}
             <div className="hero-idle-holo" style={{ transformOrigin: drehpunkt }}>
               <canvas ref={canvasRef} width={fw} height={fh} className="hero-idle-canvas" style={canvasStil} />
               {statusIcons && (statusIcons.burn || statusIcons.poison || statusIcons.bleed) && (
@@ -8974,7 +8985,7 @@ function _ppZelleSig() {
 }
 /** Figur der Zone (falls vorhanden): { px, cv, platz, eintrag }. */
 function _ppZelleFigur(z) {
-  const platz = z && z._ppFigurPlatz, cv = platz && platz.querySelector && platz.querySelector('canvas');
+  const platz = z && z._ppFigurPlatz, cv = platz && platz.querySelector && platz.querySelector('canvas.hero-idle-canvas');
   if (!cv || !(cv.width > 0)) return null;
   const r = cv.getBoundingClientRect();
   return r.width > 0 ? { px: r.width / cv.width, cv, platz, eintrag: platz._ppEintrag } : null;

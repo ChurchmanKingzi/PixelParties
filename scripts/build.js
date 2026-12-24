@@ -113,6 +113,7 @@ const ENTRIES = [
   'app-fx-41',
   'app-fx-43',
   'app-fx-45',
+  'app-figur-schatten',   // Bodenschatten der Brettfiguren (Lage aus data/figur-schatten.json)
   'app-fx-46',
   'app-fx-44',
   'app-fx-47',
