@@ -125,6 +125,13 @@ module.exports = {
       const handIndex = ausVorrat ? (ps.creationZone || []).indexOf(zielName) : ps.hand.indexOf(zielName);
       if (handIndex < 0) { gs._spellCancelled = true; return; }
 
+      // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): gespielt, die Hero-Karte bleibt, wo sie ist
+      if (await engine.heroNonDamageEffectBlocked(hs, heroIdx, 'form', { sourceOwner: pi, source: CARD_NAME })) {
+        engine.log('true_form_blocked', { player: ps.username, hero: hero.name });
+        engine.sync();
+        return;
+      }
+
       const vorher = hero.name;
       const res = await engine.performAscension(pi, heroIdx, zielName, handIndex, {
         ...(hs !== pi ? { heroOwner: hs } : {}),

@@ -131,6 +131,13 @@ module.exports = {
         gs._holdCardReveal = false;
         engine._firePendingCardReveal();
 
+        // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): kein Aufstieg, die Karte bleibt im Deck, der Zug geht weiter
+        if (await engine.heroNonDamageEffectBlocked(heroOwner, heroIdx, 'ascend', { sourceOwner: pi, source: CARD_NAME })) {
+          engine.log('ultimate_weapon_experiment', { player: ps.username, card: name, ok: false });
+          engine.sync();
+          return;
+        }
+
         const res = await engine.performAscension(pi, heroIdx, name, -1, {
           fromDeck: true, skipChain: true, source: CARD_NAME,
           ...(heroOwner !== pi ? { heroOwner } : {}),

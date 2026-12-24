@@ -14561,7 +14561,13 @@ class GameEngine {
     // ★ Ruling 2.12.2026 (2): „cannot be prevented or negated" (Exorcism mit Decay Magic 2, `piercing`) — Resistance fängt nicht ab.
     if (opts.piercing) return false;
     const quelle = this._wQuelleAus(opts) ?? opts.source ?? null;
-    if (await this.spellSchildFaengtAb(hero, quelle?.name || (typeof quelle === 'string' && quelle) || this._currentResolvingSpellName())) {   // „Energy Aura": Heilen von Status durch einen Spell
+    const _spell = quelle?.name || (typeof quelle === 'string' && quelle) || this._currentResolvingSpellName();
+    if (this._isHeroSpellProtected(hero, _spell)) {   // „immune to all other Spells" gilt auch fürs Heilen von Status, auch durch eigene Spells (Spielgestalter 24.12.2026)
+      this.log('status_remove_blocked', { target: hero.name, statuses: opts.statuses, source: _spell, reason: 'magic_immune' });
+      this._playAntiMagicBlockedAnim(hero);
+      return true;
+    }
+    if (await this.spellSchildFaengtAb(hero, _spell)) {   // „Energy Aura": Heilen von Status durch einen Spell
       this.log('status_remove_blocked', { target: hero.name, statuses: opts.statuses, source: quelle?.name || quelle, reason: 'spell_ward' });
       return true;
     }
@@ -69132,13 +69138,15 @@ this._deathWatch = (this._deathWatchStack || []).length
         try { wahl = await sc.onAoeRedirect(this, inst, eintrag, kandidaten, { quelle, damageType: kontext.damageType, damage: kontext.damage }); }
         catch (err) { console.error('[aoeUmleitung]', inst.name, err.message); }
         if (!wahl || !kandidaten.includes(wahl)) continue;
+        // `umgeleiteterBetrag(neu, wirt)`: hängt der Betrag am Zustand des GETROFFENEN (Heat Wave: schon verbrannt → 150), rechnet ihn die Karte für das neue Ziel neu.
+        const betrag = kontext.umgeleiteterBetrag ? kontext.umgeleiteterBetrag(wahl, eintrag) : eintrag.amount;
         const idx = hitHeroes.indexOf(eintrag);
         if (idx >= 0) hitHeroes.splice(idx, 1);
         if (wahl.hero) {
-          hitHeroes.push({ ...wahl, amount: eintrag.amount });
+          hitHeroes.push({ ...wahl, amount: betrag });
           kontext.reagierHelden.push(hitHeroes[hitHeroes.length - 1]);
         } else {
-          const neu = { ...wahl, amount: eintrag.amount, cancelled: false };
+          const neu = { ...wahl, amount: betrag, cancelled: false };
           creatureEntries.push(neu);
         }
         kontext.beiUmleitung?.(eintrag, wahl);
@@ -69297,7 +69305,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (even if it was already hit by the same Spell/effect)" — gilt ausdruecklich auch fuer Effekte, die niemanden WAEHLEN (Flame Avalanche).
     // NUR echte Flaechenschlaege (`istFlaeche`, d. h. `aoeHit`): gewaehlte Mehrfachziele (Fireball, Book of Doom) hatten ihr Umleitungsfenster schon.
     if (opts.istFlaeche && hitHeroes.length > 0) {
-      await this._aoeUmleitungen(quelle || quellObjekt, hitHeroes, creatureEntries, {
+      await this._aoeUmleitungen(quelle || quellObjekt, hitHeroes, creatureEntries, { umgeleiteterBetrag: opts.umgeleiteterBetrag,
         reagierHelden, reagierKreaturen, damageType, damage, opts,
       });
     }

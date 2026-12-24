@@ -268,6 +268,12 @@ module.exports = {
           cardName: CARD_NAME, owner: pi, cardType: 'Spell',
           heroIdx, goldCost: 0, casterOwner: seite,
           resolve: async () => {
+            // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026)
+            if (await engine.heroNonDamageEffectBlocked(seite, heroIdx, 'untargetable', { sourceOwner: pi, source: CARD_NAME })) {
+              engine.log('dive_down_blocked', { player: ps.username, hero: hero.name });
+              engine.sync();
+              return true;
+            }
             // ★ Der Held VERSINKT in seiner Zone — Wasser steigt, Blasen
             // perlen, die Karte sackt weg. Laufzeit und Absinken teilen
             // sich dieselbe Zahl, damit Bild und Wartezeit nicht

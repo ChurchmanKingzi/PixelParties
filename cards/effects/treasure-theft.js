@@ -149,6 +149,13 @@ module.exports = {
       const vonSeite = engine.physicalSide(inst);
       const vonHeld = gs.players[vonSeite]?.heroes?.[inst.heroIdx];
 
+      // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): der Artifact bleibt an seinem Träger
+      if (await engine.heroNonDamageEffectBlocked(hs, heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+        engine.log('treasure_theft_blocked', { player: ps.username, card: name, toHero: nutzer.name });
+        engine.sync();
+        return;
+      }
+
       // ── 2. Zone des Nutzers ──
       const frei = umhaengFreieZonen(engine, hs, heroIdx, { cardName: name, instId: inst.id });
       if (frei.length === 0) { engine.log('treasure_theft_fizzle', { player: ps.username }); engine.sync(); return; }

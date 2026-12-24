@@ -336,6 +336,11 @@ module.exports = {
       await engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
         damage: DAMAGE, damageType: 'destruction_spell', sourceName: CARD_NAME,
         istFlaeche: !idaEinzel, hitDelay: 0, bilderGespielt: true,
+        // Redirecting Aura (Spielgestalter 24.12.2026): der umgelenkte Treffer richtet sich nach dem NEUEN Ziel — war es vor diesem Zauber schon verbrannt, nimmt es dafür 150.
+        umgeleiteterBetrag: (neu) => {
+          const i = targets.findIndex(t => (neu.hero ? t.type === 'hero' && t.owner === neu.owner && t.heroIdx === neu.heroIdx : t.type !== 'hero' && t.inst.id === neu.inst?.id));
+          return i >= 0 ? ziele[i].amount : 0;
+        },
         ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
         wirkung: async ({ heroes, creatures }) => {
           // Redirecting Aura: wer nicht mehr in der Trefferliste steht (umgelenkt), brennt nicht.
