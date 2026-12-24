@@ -318,6 +318,23 @@ test('Leibgarde: Surprise bei Schaden an einem eigenen Mut-Ant, −50 und aufs B
   assert.ok(t.ich.supportZones[0].some(z => z[0] === GUARD), 'Garde im Feld');
 });
 
+test('Royal Guard: True Damage (Acid Vial, Rockfall) wird nicht gesenkt, normaler Schaden schon — an Creature wie Hero', async () => {
+  for (const [wahr, hero, soll] of [[true, false, 250], [false, false, 300], [true, true, 250], [false, true, 300]]) {
+    const t = neu();
+    t.ich.abilityZones[0][0] = ['Summoning Magic', 'Summoning Magic', 'Summoning Magic'];
+    t.ich.surpriseZones[0] = [GUARD];
+    t.e._trackCard(GUARD, 0, 'surprise', 0, 0);
+    if (hero) t.ich.heroes[1].name = KING;
+    const inst = t.leg(0, 1, 0, SOLDIER, 400), quelle = { name: wahr ? 'Acid Vial' : 'Fireball', owner: 1, controller: 1, heroIdx: wahr ? -1 : 0 };
+    const ziel = hero ? t.ich.heroes[1] : inst;
+    if (wahr) await t.e.actionDealTrueDamage(quelle, ziel, 150, { type: 'potion' });
+    else if (hero) await t.e.actionDealDamage(quelle, ziel, 150, 'destruction_spell');
+    else await schlag(t, inst, 150);
+    assert.equal(hero ? ziel.hp : inst.counters.currentHp, soll, JSON.stringify([wahr, hero]));
+    assert.ok(t.ich.supportZones[0].some(z => z[0] === GUARD), 'Garde im Feld');
+  }
+});
+
 test('Leibgarde: kann ihr Hero gerade nicht beschwören, löst sie gar nicht aus (Spielgestalter 24.12.2026, wie jede Surprise-Creature)', () => {
   const darf = (vorbereiten) => {
     const t = neu();
