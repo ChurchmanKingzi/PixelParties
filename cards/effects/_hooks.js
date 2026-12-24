@@ -199,6 +199,9 @@ const HOOKS = {
 
   // ── Creature damage (batched) ──
   BEFORE_CREATURE_DAMAGE_BATCH: 'beforeCreatureDamageBatch',
+  // Flächenschlag (mindestens zwei Ziele) mit Creatures darunter: feuert EINMAL nach der Animation und VOR dem ersten Treffer, auch vor den Heroes (Cool Rescuer Monia).
+  // ctx: { entries } — Schatten-Einträge aller getroffenen Creatures in der Form von `beforeCreatureDamageBatch`; der echte Stapel folgt danach.
+  BEFORE_AOE_CREATURE_DAMAGE: 'beforeAoeCreatureDamage',
   BEFORE_CREATURE_AFFECTED: 'beforeCreatureAffected',
   // Quellen-Immunitaet VOR der Pool-Umbuchung (Molinda: "Creatures take no damage from this Hero's Attacks and Spells").
   // ctx: { entry } — Kopie des Schadenseintrags (Quelle in Klon-Sicht); ein Zuhoerer, dessen Effekt der Kreatur diesen Schaden nimmt, setzt `entry._quelleNegiert = true`.

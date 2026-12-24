@@ -188,7 +188,7 @@ const ENTRIES = [
   'app-fx-117',         // Creepy Clown in the Box: der Clown schießt an einer Feder aus der Surprise Zone in den Angreifer, Aufprall mit Konfetti
   'app-fx-118',         // Experimentation: Werkzeuge bearbeiten die verdeckte Karte in der Bildmitte, weißes Aufleuchten bei einem Artifact
   'app-fx-119',         // Gloomy Village: die geopferte Creature wird grau und schlurft schwebend zum Ablagestapel
-  'app-fx-120', 'app-fx-121', 'app-fx-122', 'app-fx-123', 'app-fx-124', 'app-fx-125', 'app-fx-126', 'app-fx-127', 'app-fx-128', 'app-fx-129', 'app-fx-130', 'app-fx-131', 'app-fx-132', 'app-fx-133', 'app-fx-134', 'app-fx-135', 'app-fx-136', 'app-fx-137', 'app-fx-138',         // Homecoming: ein Häuschen mit warmer Tür saugt die abgehende Kreatur heim
+  'app-fx-120', 'app-fx-121', 'app-fx-122', 'app-fx-123', 'app-fx-124', 'app-fx-125', 'app-fx-126', 'app-fx-127', 'app-fx-128', 'app-fx-129', 'app-fx-130', 'app-fx-131', 'app-fx-132', 'app-fx-133', 'app-fx-134', 'app-fx-135', 'app-fx-136', 'app-fx-137', 'app-fx-138', 'app-fx-139', 'app-fx-140',         // Homecoming: ein Häuschen mit warmer Tür saugt die abgehende Kreatur heim
   'app-campaign',
   'app-academy-tutorial', // Tutorial-Duell der Academy: Rowans Gedanken, Merkzeile, Zielmarken
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)

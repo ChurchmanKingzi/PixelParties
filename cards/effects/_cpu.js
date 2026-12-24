@@ -261,6 +261,20 @@ function exploreRoll(engine) {
   return Math.random() < EXPLORE_EPS;
 }
 
+/**
+ * Wurde seit `handStand` eine Karte aus der Hand GESPIELT?
+ * Die Handgröße allein reicht nicht: zieht das Ausspielen selbst mindestens eine Karte (Heat Wave mit Luna Pele, jeder Ziehzauber), wird die Hand
+ * nicht kleiner, und das geglückte Spiel galt als „nicht gespielt". Folge: in der Suche brach der Rollout im selben Zug ab (ungleicher Horizont gegen
+ * die Alternativen), in simulierten Zügen bekam die Karte −∞. `cardsPlayedFromHand` zählt jeder Spielweg (`notePlayedFromHand`), nie zurückgesetzt.
+ */
+function handStand(engine, pi) {
+  return { laenge: (engine.gs.players[pi]?.hand || []).length, gespielt: engine.gs._scTracking?.[pi]?.cardsPlayedFromHand || 0 };
+}
+function handGespielt(engine, pi, vorher) {
+  const jetzt = handStand(engine, pi);
+  return jetzt.laenge < vorher.laenge || jetzt.gespielt > vorher.gespielt;
+}
+
 function cpuPastDeadline(engine) {
   const dl = engine?._cpuTurnDeadline;
   if (typeof dl === 'number' && Date.now() >= dl) return true;
@@ -1366,7 +1380,7 @@ async function runActionPhase(engine, helpers) {
       return true;
     }
 
-    const handLenBefore = ps.hand.length;
+    const handVorher = handStand(engine, cpuIdx);
     // Gelandete Kopien dieser Creature (in diesem Zug) VOR dem Versuch: Dark Deepsea God gibt seine Tribute auf die Hand zurück (die Hand
     // wächst), und über eine Zusatzaktion bleibt die Action Phase offen — ohne diesen Zähler galt die geglückte Beschwörung als wirkungslos.
     const _gelandet = () => (engine.cardInstances || []).filter(c => c && c.zone === 'support' && c.name === pick.cardName
@@ -1449,7 +1463,7 @@ async function runActionPhase(engine, helpers) {
     // Self-gated, so it no-ops unless the board is actually idle.
     await engine._runPostChainActions();
 
-    const shrank = ps.hand.length < handLenBefore;
+    const shrank = handGespielt(engine, cpuIdx, handVorher);
     const phaseChanged = engine.gs.currentPhase !== 3;
     const hoptClaimed = abilityHoptKey
       && gs.hoptUsed?.[abilityHoptKey] === gs.turn
@@ -2953,7 +2967,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
     // Entscheidung erfasst werden).
     let _pickTags = null;
     try { _pickTags = deckProfile.classifyPlayOrderTags(engine, cpuIdx, pick.cardName); } catch {}
-    const handLenBefore = ps.hand.length;
+    const handVorher = handStand(engine, cpuIdx);
     cpuLog(`      → discard-sensitive creature "${pick.cardName}" hero=${pick.heroIdx} zone=${pick.zoneSlot}`);
     const actionFn = async () => {
       maybeSetCrossSideHint(engine, cpuIdx, pick.cardName);
@@ -2981,7 +2995,7 @@ async function playDiscardSensitiveCreatures(engine, helpers) {
     // geglückter Play würde als Fehlschlag in `tried` wandern. Heute
     // tragen die Discard-sensitiven Kreaturen (Guardian Beasts) den
     // Swap-Vertrag nicht, der Fall ist also vorsorglich abgedeckt.
-    const shrank = ps.hand.length < handLenBefore;
+    const shrank = handGespielt(engine, cpuIdx, handVorher);
     let placed = shrank;
     if (!placed) {
       try {
@@ -3667,7 +3681,7 @@ async function placeSurprises(engine, helpers) {
     }
     if (!pick) return;
 
-    const handLenBefore = ps.hand.length;
+    const handVorher = handStand(engine, cpuIdx);
     cpuLog(`      → set surprise "${pick.cardName}" hero=${pick.heroIdx} bakhmSlot=${pick.bakhmSlot}`);
     await helpers.doPlaySurprise(helpers.room, cpuIdx, {
       cardName: pick.cardName,
@@ -3676,7 +3690,7 @@ async function placeSurprises(engine, helpers) {
       heroIdx: pick.heroIdx,
       bakhmSlot: pick.bakhmSlot,
     });
-    const shrank = ps.hand.length < handLenBefore;
+    const shrank = handGespielt(engine, cpuIdx, handVorher);
     cpuLog(`      ← surprise "${pick.cardName}" ${shrank ? 'OK' : 'FAILED'}`);
     if (!shrank) tried.add(pick.cardName);
     await pauseAction(engine);
@@ -4403,7 +4417,7 @@ async function fireAdditionalActions(engine, helpers) {
       return;
     }
 
-    const handLenBefore = ps.hand.length;
+    const handVorher = handStand(engine, cpuIdx);
     cpuLog(`      → fire additional ${pick.cardType.toLowerCase()} "${pick.cardName}" hero=${pick.heroIdx}`);
     let zoneSlot = -1;
     if (pick.cardType === 'Creature') {
@@ -4609,7 +4623,7 @@ async function fireAdditionalActions(engine, helpers) {
         // Gewinn sichtbar.
         evaluateThroughTurnEnd: !!pickScript?.cpuMeta?.evaluateThroughTurnEnd,
       });
-    const shrank = ps.hand.length < handLenBefore;
+    const shrank = handGespielt(engine, cpuIdx, handVorher);
     // ── Erfolgstest, der Zyklus-Züge nicht als Fehlschlag wertet ──────
     // `shrank` allein ist für Swaps STRUKTURELL falsch: der Tausch legt
     // eine Handkarte ab und nimmt die verdrängte Kreatur zurück auf die
@@ -4778,7 +4792,7 @@ async function fireCreatureCasts(engine, helpers) {
       if (pick) break;
     }
     if (!pick) return;
-    const handLenBefore = ps.hand.length;
+    const handVorher = handStand(engine, cpuIdx);
     cpuLog(`      → creature cast "${pick.cardName}" via ${pick.wirker} (hero=${pick.heroIdx})`);
     const actionFn = async () => {
       noteDamageImpact(engine, cpuIdx, pick.cardName);
@@ -4799,7 +4813,7 @@ async function fireCreatureCasts(engine, helpers) {
       alwaysCommit,
       evaluateThroughTurnEnd: !!pick.script?.cpuMeta?.evaluateThroughTurnEnd,
     });
-    const played = ps.hand.length < handLenBefore;
+    const played = handGespielt(engine, cpuIdx, handVorher);
     swapDiag(engine, `kreatur-guss:${committed ? (played ? 'gespielt' : 'fehlgeschlagen') : 'abgelehnt'}`);
     cpuLog(`      ← creature cast "${pick.cardName}" ${committed && played ? 'OK' : 'SKIPPED/FAILED'}`);
     if (!committed || !played) tried.add(pick.schluessel);
@@ -14010,11 +14024,11 @@ function evaluateStateRoh(engine, cpuIdx) {
 }
 
 // Dispatches an Action-Phase candidate to the right helper. Returns true
-// if the play actually shrank the CPU's hand (a real play occurred).
+// if a card really left the CPU's hand as a play (`handGespielt`).
 async function applyActionCandidate(engine, helpers, candidate) {
   if (istAbgebrochen(engine)) return false;
   const cpuIdx = engine._cpuPlayerIdx;
-  const handBefore = engine.gs.players[cpuIdx].hand.length;
+  const handVorher = handStand(engine, cpuIdx);
   const { cardName, cardType, handIdx, heroIdx } = candidate;
   if (cardType === 'AbilityAction') {
     // Ability-action activation during rollout. Track HOPT claim as the
@@ -14060,7 +14074,7 @@ async function applyActionCandidate(engine, helpers, candidate) {
   } else {
     return false;
   }
-  return engine.gs.players[cpuIdx].hand.length < handBefore;
+  return handGespielt(engine, cpuIdx, handVorher);
 }
 
 // Plays out the rest of the CPU's turn after a candidate action. Advances
@@ -15878,5 +15892,5 @@ function cpuHeroWert(engine, pi, hi) {
   } catch { return null; }
 }
 
-module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
+module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, handStand, handGespielt, applyActionCandidate, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
   _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };

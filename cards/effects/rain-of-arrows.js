@@ -13,6 +13,10 @@
 const { hasCardType } = require('./_hooks');
 
 const HOPT_KEY = 'rain-of-arrows';
+/** Der Regen steht dicht (`PFEIL_MS` in public/app-fx-139.jsx), dann fällt der Schaden. */
+const TREFFER_MS = 800;
+/** Davor leuchtet jede zählende Creature auf und schickt ihre Pfeile in den Himmel (`play_arrow_muster`, dieselben Zahlen in app-fx-139.jsx): Grundzeit + Takt je weiterer Creature. */
+const MUSTER_MS = 420, MUSTER_TAKT = 80, MUSTER_MAX = 9;
 
 module.exports = {
   // ★ Welle 12 (B-06, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): trifft NUR den Gegner — gegen den durch die
@@ -100,12 +104,13 @@ module.exports = {
 
       // Count ALL creatures the player controls (Creature/Token types only)
       const cardDB = engine._getCardDB();
-      const creatureCount = engine.cardInstances.filter(inst => {
+      const helfer = engine.cardInstances.filter(inst => {
         if (inst.controller !== pi || inst.zone !== 'support') return false;
         if (inst.faceDown) return false;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         return cd && hasCardType(cd, 'Creature');
-      }).length;
+      });
+      const creatureCount = helfer.length;
 
       const damage = 30 * creatureCount; // Can be 0 — spell still visually happens
 
@@ -115,7 +120,13 @@ module.exports = {
         damage,
         damageType: 'destruction_spell',
         sourceName: 'Rain of Arrows',
-        animationType: 'arrow_rain',
+        animationType: 'arrow_rain', animDelay: TREFFER_MS,
+        // nach Zielwahl und Reaktionen, vor dem Regen
+        vorTreffern: async () => {
+          if (!creatureCount) return;
+          engine._broadcastEvent('play_arrow_muster', { helfer: helfer.map((inst) => ({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot })) });
+          await engine._delay(MUSTER_MS + MUSTER_TAKT * (Math.min(creatureCount, MUSTER_MAX) - 1));
+        },
         singleTargetPrompt: {
           title: 'Rain of Arrows',
           description: damage > 0

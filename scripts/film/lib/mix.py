@@ -28,16 +28,21 @@ for s in sorted(snd,key=lambda s:s['t']):
     if t-last.get(s['n'],-9)<.045: continue
     last[s['n']]=t; g=s['vol']*(.42 if s['src']=='film' else .36); add(fx,rs(load(p[0]),max(.4,min(2.5,s['rate']))),t,g); k+=1
     if s['src']=='film' and s['n'] in('heavy_impact','critical_strike') and s['rate']<=.9 and t-bl>.5: add(fx,B,t,.42*min(1,s['vol'])); bl=t
-def music(name,t0,t1,g,off=0,fi=.02,fo=.6):
+def music(name,t0,t1,g,off=0,fi=.02,fo=.6,stufen=()):
     a=load(ROOT+f'music/{name}.ogg')[int(off*SR):]
     n=int((t1-t0)*SR)
     if len(a)<n: a=np.concatenate([a]+[load(ROOT+f'music/{name}.ogg')]*(1+n//max(1,len(a))))
-    a=a[:n].copy(); e=np.ones(len(a)); q=int(fi*SR); e[:q]*=np.linspace(0,1,q); q=min(len(a),int(fo*SR)); e[-q:]*=np.linspace(1,0,q)**1.5; add(mu,a*e[:,None].astype('f4'),t0,g)
-# Musik nach den Marken des Drehbuchs (`musik(name, {off, fi, fo, g, vor})`): ein Stück läuft bis zur nächsten Marke, dort blendet es über deren fo aus
+    a=a[:n].copy(); e=np.ones(len(a)); q=int(fi*SR); e[:q]*=np.linspace(0,1,q); q=min(len(a),int(fo*SR)); e[-q:]*=np.linspace(1,0,q)**1.5; v=g
+    for t,w,d in stufen: e*=np.interp(np.arange(len(a))/SR+t0,[t,t+d],[1,w/v]); v=w
+    add(mu,a*e[:,None].astype('f4'),t0,g)
+# Musik nach den Marken des Drehbuchs (`musik(name, {off, fi, fo, g, vor})`): ein Stück läuft bis zur nächsten Marke, dort blendet es über deren fo aus. `weiter: true` = dasselbe Stück läuft ohne Schnitt weiter, nur die Lautstärke wechselt (über fi Sekunden)
 mm=M.get('musik',[]) or [{'t':200,'n':os.environ.get('FILM_MUSIK','bgm_battle1'),'g':.3,'fi':1}]
 for i,c in enumerate(mm):
-    nx=mm[i+1] if i+1<len(mm) else None; fo=(nx or {}).get('fo',.6) if nx else c.get('fo',1.6); t0=c['t']/1000+c.get('vor',0); t1=min(D,nx['t']/1000+fo) if nx else D
-    if c.get('n') and t1>t0: music(c['n'],t0,t1,c.get('g',.5),off=c.get('off',0),fi=c.get('fi',.05),fo=min(fo,t1-t0))
+    if c.get('weiter'): continue
+    st=[]; j=i+1
+    while j<len(mm) and mm[j].get('weiter'): st.append((mm[j]['t']/1000,mm[j].get('g',.5),max(.05,mm[j].get('fi',.4)))); j+=1
+    nx=mm[j] if j<len(mm) else None; fo=(nx or {}).get('fo',.6) if nx else c.get('fo',1.6); t0=c['t']/1000+c.get('vor',0); t1=min(D,nx['t']/1000+fo) if nx else D
+    if c.get('n') and t1>t0: music(c['n'],t0,t1,c.get('g',.5),off=c.get('off',0),fi=c.get('fi',.05),fo=min(fo,t1-t0),stufen=st)
 # Musik weicht lauten Effekten aus
 w=1024; env=np.sqrt(np.convolve((fx**2).mean(1),np.ones(w)/w,'same')); q=480; e=env[::q]; r=np.zeros_like(e); v=0
 for i,x in enumerate(e): v=max(x,v*.965); r[i]=v

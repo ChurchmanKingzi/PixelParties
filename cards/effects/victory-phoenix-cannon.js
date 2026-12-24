@@ -17,6 +17,9 @@ const fs = require('fs');
 const path = require('path');
 const { loadCardEffect } = require('./_loader');
 
+/** Einschlag des Phönix (`PHOENIX_MS` in public/app-fx-139.jsx): so lange wartet das Skript nach dem Abschuss. */
+const TREFFER_MS = 860;
+
 /** Untertypen, die der Folgezauber haben darf (wie Demon's Gate): Reaction/Surprise nie. */
 const ERLAUBTE_UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
 
@@ -66,23 +69,15 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
       await engine._delay(200);
 
-      // Fire phoenix projectile. The bird emoji's natural orientation
-      // faces LEFT on every major font/emoji set; `baseAngle: 180`
-      // pre-rotates the visual so the beak ends up leading along the
-      // src→tgt vector (which the renderer applies on top of the
-      // base offset).
-      engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx,
-        targetOwner: tgtOwner, targetHeroIdx: tgtHeroIdx,
-        targetZoneSlot: tgtZoneSlot,
-        emoji: '🐦‍🔥', duration: 500,
-        baseAngle: 180,
+      // Der Phönix steigt auf, dreht eine Schleife und stößt aufs Ziel (app-fx-139, aus dem Werbefilm); der Schaden fällt mit dem Einschlag.
+      engine._broadcastEvent('play_phoenix_cannon', {
+        from: { owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot: -1 },
+        to: { owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtZoneSlot ?? -1 },
       });
-      await engine._delay(400);
+      await engine._delay(TREFFER_MS);
 
       // Impact explosion on target
       engine._broadcastEvent('play_zone_animation', { type: 'flame_engulf', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtZoneSlot !== undefined ? tgtZoneSlot : -1 });
-      await engine._delay(200);
 
       // Deal 200 damage
       if (target.type === 'hero') {

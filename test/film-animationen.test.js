@@ -94,3 +94,43 @@ test('Phoenix Tackle: Schaden und Rückstoß fallen beim Aufprall, ohne Pause da
   await require('../cards/effects/phoenix-tackle').hooks.onPlay({ _engine: e, cardOwner: 0, cardHeroOwner: 0, cardHeroIdx: 0, players, async promptDamageTarget() { return { type: 'hero', owner: 1, heroIdx: 0 }; }, async dealDamage(h, n) { lauf.push(h.name + n); h.hp -= n; } });
   assert.deepEqual(lauf.slice(lauf.indexOf('kontakt')).filter((x) => !/^flame/.test(x)), ['kontakt', 'Ziel200', 'Ida100']);
 });
+
+test('Slimes wirken erst nach der Landung: Zustand senden, warten, dann der Effekt; bei doppelter Auslösung nur einmal', async () => {
+  const s = require('../cards/effects/_slime-shared'), lauf = [], inst = { zone: 'support', heroIdx: 1, zoneSlot: 0 };
+  const ctx = { card: inst, _engine: { gs: { turn: 3 }, sync: () => lauf.push('sync'), _delay: async (ms) => lauf.push(ms) } };
+  await s.slimeGelandet(ctx); await s.slimeGelandet(ctx); assert.deepEqual(lauf, ['sync', s.LANDUNG_MS]); assert.ok(s.LANDUNG_MS >= 600, 'die Figur steigt 567 ms lang auf');
+  ctx._engine.gs.turn = 5; await s.slimeGelandet(ctx); assert.equal(lauf.length, 4, 'neue Beschwörung wartet wieder');
+  for (const f of ['cloudy', 'fiery', 'hardy', 'icy', 'rocky', 'shadowy', 'shiny', 'slimy', 'sparky', 'splashy']) assert.match(lies(`cards/effects/${f}-slime.js`), /onPlay: async \(ctx\) => \{\n.*\n\s+await slimeGelandet\(ctx\)/, f);
+});
+
+// ── Victory Phoenix Cannon, Alices Puppenlaser, Rain of Arrows (app-fx-139) ──
+test('app-fx-139: gebaut, verdrahtet, Einschlag und Schaden auf demselben Zeitpunkt', () => {
+  const c = 'public/app-fx-139.jsx', brett = lies('public/app-board.jsx');
+  assert.ok(lies('scripts/build.js').includes("'app-fx-139'") && lies('public/index.html').includes('/dist/app-fx-139.js'));
+  for (const [ev, datei, name] of [['play_phoenix_cannon', 'victory-phoenix-cannon', 'PHOENIX_MS'], ['play_puppet_laser', 'alice-the-puppeteer-girl', 'LASER_MS']]) {
+    assert.ok(brett.includes(`socket.on('${ev}'`) && brett.includes(`socket.off('${ev}'`), ev); assert.ok(lies(`cards/effects/${datei}.js`).includes(`'${ev}'`), datei);
+    assert.equal(zahl(c, name), zahl(`cards/effects/${datei}.js`, 'TREFFER_MS'), datei);
+  }
+  assert.ok(brett.includes('window.ppFx139Pfeil(')); assert.equal(zahl(c, 'PFEIL_MS'), zahl('cards/effects/rain-of-arrows.js', 'TREFFER_MS'));
+  assert.ok(brett.includes("socket.on('play_arrow_muster'") && brett.includes("socket.off('play_arrow_muster'")); for (const n of ['MUSTER_MS', 'MUSTER_TAKT', 'MUSTER_MAX']) assert.equal(zahl(c, n), zahl('cards/effects/rain-of-arrows.js', n), n);
+  assert.ok(brett.includes('window.ppFx139Tackle(') && /AUF = DUR \* 0\.45/.test(lies(c))); for (const n of ['phoenix_cry', 'explosion_big']) assert.ok(lies('public/app-shared.jsx').includes(`'${n}'`) && fs.existsSync(path.join(__dirname, '..', 'public/sounds', n + '.ogg')), n);
+});
+
+test('Phoenix Tackle: die Stufe geht mit (1 schwach, 3 stark), der Aufprall liegt bei 45 % der Dauer', async () => {
+  for (const [dm, stufe] of [[0, 1], [1, 1], [2, 2], [3, 3]]) {
+    let ram = null; const hero = { name: 'Ida', hp: 400 }, ziel = { name: 'Ziel', hp: 400 }, players = [{ heroes: [hero] }, { heroes: [ziel] }];
+    const e = { gs: { players }, opponentOf: () => 1, effectiveSchoolLevelForCaster: () => dm, _broadcastEvent() {}, async _delay() {}, async rammeBisKontakt(ev) { ram = ev; }, sync() {}, async checkGameOver() {}, async actionDealDamage() {} };
+    try { await require('../cards/effects/phoenix-tackle').hooks.onPlay({ _engine: e, cardOwner: 0, cardHeroOwner: 0, cardHeroIdx: 0, players, async promptDamageTarget() { return { type: 'hero', owner: 1, heroIdx: 0 }; }, async dealDamage() {} }); } catch (x) { if (!ram) throw x; }
+    assert.equal(ram.trailType, 'phoenix'); assert.equal(ram.stufe, stufe);
+  }
+  const E = require('../cards/effects/_engine').GameEngine, wartet = []; await E.prototype.rammeBisKontakt.call({ _broadcastEvent() {}, _rammLadenMs: 0, _delay: async (ms) => wartet.push(ms) }, { trailType: 'phoenix', duration: 2000 });
+  assert.ok(wartet.reduce((a, b) => a + b, 0) >= 900 && wartet.reduce((a, b) => a + b, 0) <= 960, String(wartet));
+});
+
+test('Rain of Arrows: erst leuchten die zählenden Creatures auf, dann regnet es; ohne Creatures kein Aufleuchten', async () => {
+  for (const n of [0, 3]) {
+    const lauf = [], gs = { turn: 1, players: [{}, {}], hoptUsed: {} }, inst = (i) => ({ name: 'Cute Cheese', controller: 0, zone: 'support', heroIdx: 0, zoneSlot: i }), e = { gs, claimHOPT: () => true, log() {}, sync() {}, cardInstances: Array.from({ length: n }, (_, i) => inst(i)), physicalSide: () => 0, _broadcastEvent: (ev, d) => lauf.push([ev, d.helfer.length]), _delay: async (ms) => lauf.push(ms), _getCardDB: () => new Proxy({}, { get: () => ({ cardType: 'Creature' }) }), getEffectiveCardData: () => ({ cardType: 'Creature' }), effectiveCardData: () => ({ cardType: 'Creature' }) };
+    await require('../cards/effects/rain-of-arrows').hooks.onPlay({ _engine: e, cardOwner: 0, cardController: 0, cardHeroOwner: 0, cardHeroIdx: 0, players: [{ heroes: [{ name: 'Alice', hp: 100 }] }, { heroes: [] }], card: {}, async aoeHit(c) { await c.vorTreffern(); lauf.push('regen'); return { heroes: [], creatures: [] }; } });
+    assert.deepEqual(lauf, n ? [['play_arrow_muster', 3], 580, 'regen'] : ['regen']);
+  }
+});

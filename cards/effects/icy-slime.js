@@ -33,7 +33,7 @@ function frostDauer(engine, casterIdx, targetOwnerIdx) {
 }
 
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -48,6 +48,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
 
       const selected = await ctx.promptMultiTarget({
         types: ['hero', 'creature'],

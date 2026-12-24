@@ -833,6 +833,7 @@ function flashDamageOnZone(selector, schaden) {
   const el = document.querySelector(selector);
   if (!el) return;
   // ★ Trailer-Look (app-fx-31.jsx): bei einem Helden mit animierter Figur reagiert die FIGUR (Blitz, Quetschen, Wackeln, nach Schadenshöhe) statt des roten Karten-Schleiers
+  if (schaden > 0 && el._ppFx140 && window.ppFx140Treffer && window.ppFx140Treffer(el)) return;   // Martyry/Challenge: die Figur steckt den Treffer am Platz des Ziels ein
   if (schaden > 0 && el.hasAttribute('data-hero-zone') && window.ppFx31Treffer && window.ppFx31Treffer(el, schaden)) return;
   el.classList.remove('damage-flashing');
   // Force reflow so the animation restarts when the class is re-added.
@@ -47023,6 +47024,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         return;
       }
       if (type === 'alchemy_kraftstrom') return;   // nur ein Kraftstrom-Ereignis, kein eigener Animationstyp
+      // ★ Rain of Arrows (app-fx-139): alle Ziele eines Schlags teilen sich einen dichten Pfeilregen; false = der bisherige Regen je Zone.
+      if (type === 'arrow_rain' && window.ppFx139Pfeil) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx139Pfeil({ zoneEl })) { filmKamera(zoneEl); return; } }
       // ★ Strong Ox Headbutt (app-fx-62): der Client entscheidet über den Rückfall. Geht der neue Sprung-Kopfstoß nicht (Retro, reduzierte Bewegung, Quelle ohne Figur …), spielt er die alte Kombination
       // (Ramm-Anlauf + Explosion + Ochsen-Symbol) selbst — so, dass der Einschlag auf den Schadenszeitpunkt der Engine fällt (SCHADEN_MS 825 ms nach dem Ereignis: Anlauf 470 ms vorher + 150 ms Kontakt + 200 ms).
       if (type === 'ox_headbutt' && window.ppFx62Pruefe && rest.von && (rest.von.owner === 0 || rest.von.owner === 1)) {
@@ -48789,6 +48792,30 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (d.art === 'fiery' && d.to) onProjectileAnimation({ sourceOwner: d.from.owner, sourceHeroIdx: d.from.heroIdx, sourceZoneSlot: d.from.zoneSlot, targetOwner: d.to.owner, targetHeroIdx: d.to.heroIdx, targetZoneSlot: d.to.zoneSlot, emoji: '🔥', emojiStyle: { fontSize: 26 }, duration: (window.PP_FX138 || {}).KLUMPEN_MS || 520 });
     };
     socket.on('play_slime_effect', onSlimeEffect);
+    // ── Victory Phoenix Cannon und Alices Puppenlaser (app-fx-139): ohne Bühne die alten Bilder, auf denselben Einschlag gelegt ──
+    const onPhoenixCannon = (d) => {
+      if (!d || !d.from || !d.to) return;
+      const quelleEl = filmZone(d.from), zielEl = filmZone(d.to), ms = (window.PP_FX139 || {}).PHOENIX_MS || 860;
+      filmKamera(quelleEl, zielEl);
+      if (window.ppFx139Phoenix && window.ppFx139Phoenix({ quelleEl, zielEl })) return;
+      setTimeout(() => onProjectileAnimation({ sourceOwner: d.from.owner, sourceHeroIdx: d.from.heroIdx, sourceZoneSlot: d.from.zoneSlot, targetOwner: d.to.owner, targetHeroIdx: d.to.heroIdx, targetZoneSlot: d.to.zoneSlot, emoji: '🐦‍🔥', duration: 500, baseAngle: 180 }), Math.max(0, ms - 420));
+    };
+    socket.on('play_phoenix_cannon', onPhoenixCannon);
+    const onPuppetLaser = (d) => {
+      if (!d || !d.from || !d.to) return;
+      const quelleEl = filmZone(d.from), zielEl = filmZone(d.to), helferEls = (d.helfer || []).map(filmZone);
+      filmKamera(quelleEl, zielEl);
+      if (window.ppFx139Puppenlaser && window.ppFx139Puppenlaser({ quelleEl, zielEl, helferEls })) return;
+      setTimeout(() => filmStrahl(d.from, d.to, { color: '#ff1a1a' }), Math.max(0, ((window.PP_FX139 || {}).LASER_MS || 960) - 400));
+    };
+    socket.on('play_puppet_laser', onPuppetLaser);
+    const onArrowMuster = (d) => {   // Rain of Arrows: die zählenden Creatures schicken ihre Pfeile los, bevor es regnet (app-fx-139)
+      if (!d || !Array.isArray(d.helfer)) return;
+      const helferEls = d.helfer.map(filmZone).filter(Boolean);
+      filmKamera(...helferEls);
+      if (window.ppFx139Muster) window.ppFx139Muster({ helferEls });
+    };
+    socket.on('play_arrow_muster', onArrowMuster);
     // Pusher: the rammed Creature is violently flung off the top of
     // the screen, hangs a beat, then plops back down into its Support
     // Zone. Self-contained (raw DOM, like onPunchImpact) plus a
@@ -50801,13 +50828,28 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }, 500);
     };
     socket.on('ability_zone_to_discard', onAbilityZoneToDiscard);
-    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, halt, sourceDeck, sourcePile, eigenerTon }) => {
+    // Rettungs-Dash (app-fx-140, cards/effects/_schutz-regie.js): Monias Schild-Blase, Martyry und Challenge. Ohne fahrbereite Figur rammt die Karte wie früher.
+    const onSchutzDash = (d) => {
+      const zone = (o, h, z) => document.querySelector(z >= 0
+        ? `[data-support-zone][data-support-owner="${ownerLbl(o, myIdx)}"][data-support-hero="${h}"][data-support-slot="${z}"]`
+        : `[data-hero-zone][data-hero-owner="${ownerLbl(o, myIdx)}"][data-hero-idx="${h}"]`);
+      const srcEl = zone(d.sourceOwner, d.sourceHeroIdx, -1), paare = (d.ziele || []).map(z => [z, zone(z.owner, z.heroIdx, z.zoneSlot)]).filter(p => p[1]);
+      if (window.ppBattleCamFocus) paare.forEach(p => window.ppBattleCamFocus(p[1]));
+      const r = window.ppFx140Dash ? window.ppFx140Dash({ id: d.id, art: d.art, srcEl, zielEls: paare.map(p => p[1]), flug: d.flug, weiter: d.weiter }) : false;
+      if (r && r.figur) return;
+      for (const [z] of paare) onRamAnimation({ sourceOwner: d.sourceOwner, sourceHeroIdx: d.sourceHeroIdx, targetOwner: z.owner, targetHeroIdx: z.heroIdx, targetZoneSlot: z.zoneSlot >= 0 ? z.zoneSlot : undefined, cardName: d.cardName, duration: 1200, trailType: 'fire_stars', durch: false });
+    };
+    const onSchutzDashVor = (d) => { if (window.ppFx140Vor) window.ppFx140Vor(document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(d.sourceOwner, myIdx)}"][data-hero-idx="${d.sourceHeroIdx}"]`)); };
+    const onSchildTreffer = (d) => { if (window.ppFx140Prall) window.ppFx140Prall(d); };
+    const onSchutzDashEnde = (d) => { if (window.ppFx140Ende) window.ppFx140Ende(d); };
+    const onRamAnimation = ({ sourceOwner, sourceHeroIdx, sourceZoneSlot, targetOwner, targetHeroIdx, targetZoneSlot, targetZoneType, targetPermId, cardName, duration, trailType, rueckwaerts, durch, lade, halt, sourceDeck, sourcePile, eigenerTon, stufe }) => {
       // `eigenerTon` (Loot the Princess): der Dash-Ton läuft ohne Sammelkategorie 'effect' (ein Ton kurz davor — Angriffsansage, Kartenspiel — verschluckte ihn sonst); der Schnitt-Klang danach bleibt dazu hörbar.
       // `lade` (ms): Aufladen vor dem Dash (app-fx-68, Server `_rammLadenAnmelden`) — der Dash beginnt erst nach dieser Zeit, der Server wartet entsprechend länger. Der Ton gehört zum Dash-Start.
       const ladeMs = (lade > 0 && lade <= 600 && !rueckwaerts && trailType !== 'fire') ? lade : 0;   // (auch bei Kill-Switch/Retro/reduzierter Bewegung: die Wartezeit bleibt, nur Ringe und Flackern entfallen)
       // Raketen-Rammen (Future Tech Fists, `trailType: 'rakete'`): die Klänge setzt app-fx-133 an die Bildzeitpunkte (Zünden, Start, Einschlag, Rückflug, Landung); ohne Figur der Kartenpfad unten.
       const rakete = trailType === 'rakete';
-      if (window.playSFX && !rakete) { if (ladeMs) setTimeout(() => window.playSFX('attack_ram', { category: 'effect' }), ladeMs); else window.playSFX('attack_ram', eigenerTon ? { category: null, dedupe: 0 } : { category: 'effect' }); }
+      const phoenix = trailType === 'phoenix';   // Phoenix Tackle: der Held rammt als Phönix (app-fx-139, eigene Klänge); ohne Bühne das Feuer-Rammen mit demselben Aufprall (45 %)
+      if (window.playSFX && !rakete && !phoenix) { if (ladeMs) setTimeout(() => window.playSFX('attack_ram', { category: 'effect' }), ladeMs); else window.playSFX('attack_ram', eigenerTon ? { category: null, dedupe: 0 } : { category: 'effect' }); }
       const srcLabel = ownerLbl(sourceOwner, myIdx);
       const tgtLabel = ownerLbl(targetOwner, myIdx);
       // If sourceZoneSlot is provided, originate from that support zone; otherwise from the hero zone.
@@ -50862,6 +50904,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // ★ Trailer-Look (app-fx-27.jsx): rammt ein HELD mit animierter Figur, fährt die FIGUR (Streckung, Nachbilder, Federung), und die Karte bleibt stehen. Dieselbe Dauer und dieselben
       // Aufprallanteile wie die Keyframes (`rammeBisKontakt` im Server wartet darauf). Ohne fahrbereite Figur (Kreatur, Held ohne Sheet, versteinert/gelähmt/unsichtbar, tot) → alter Kartenpfad.
       const heldDash = !vomDeck && !(sourceZoneSlot != null && sourceZoneSlot >= 0);
+      if (phoenix) { if (window.ppFx139Tackle && window.ppFx139Tackle({ quelleEl: srcEl, zielEl: tgtEl, dur, halt, stufe })) return; trailType = 'fire'; if (window.playSFX) { window.playSFX('phoenix_cry', { category: null, dedupe: 0 }); setTimeout(() => window.playSFX('explosion_big', { category: null, dedupe: 0, volume: 0.35 + 0.2 * (stufe || 1) }), dur * 0.45); } }
       if (ladeMs && heldDash && window.ppFx68Laden) { try { window.ppFx68Laden({ srcEl, tgtEl, ms: ladeMs }); } catch (e) { /* ohne Aufladen */ } }
       if (heldDash && window.ppFx27RammFigur) {
         const fahrt = window.ppFx27RammFigur({ srcEl, tgtEl, dur, trailType, rueckwaerts: !!rueckwaerts, cardName, durch, halt, lade: heldDash ? ladeMs : 0 });
@@ -50926,6 +50969,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (ladeMs && heldDash) setTimeout(_kartenFahrt, ladeMs); else _kartenFahrt();   // Kartenpfad (Held ohne Figur): Aufladen = Wartezeit (die Ringe zeichnet ppFx68Laden)
     };
     socket.on('play_ram_animation', onRamAnimation);
+    socket.on('play_schutz_dash', onSchutzDash); socket.on('play_schutz_dash_vor', onSchutzDashVor);
+    socket.on('play_schutz_dash_ende', onSchutzDashEnde); socket.on('play_schild_treffer', onSchildTreffer);
     // Der Held wirkt (Spell/Attack aus der Hand, Fähigkeit): Hüpfer + Silhouetten-Flackern (app-fx-68). Nur Optik; der Server sendet es beim Commit der Karte.
     const onHeroCast = ({ owner, heroIdx, art }) => {
       try {
@@ -56501,7 +56546,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('burning_finger_slash', onBurningFingerSlash);
       socket.off('punch_impact', onPunchImpact);
       socket.off('play_guard_rush', onGuardRush);
-      socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm); socket.off('play_slime_effect', onSlimeEffect);
+      socket.off('play_heinz_laser', onHeinzLaser); socket.off('play_laser_volley', onLaserVolley); socket.off('play_catapult_shot', onCatapultShot); socket.off('play_adventure_gold', onAdventureGold); socket.off('play_moana_storm', onMoanaStorm); socket.off('play_phoenix_cannon', onPhoenixCannon); socket.off('play_puppet_laser', onPuppetLaser); socket.off('play_arrow_muster', onArrowMuster); socket.off('play_slime_effect', onSlimeEffect);
       socket.off('play_pusher_fling', onPusherFling);
       socket.off('play_card_throw', onCardThrow);
       socket.off('baihu_petrify', onBaihuPetrify);
@@ -56538,6 +56583,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('surprise_flip', onSurpriseFlip);
       socket.off('surprise_reset', onSurpriseReset);
       socket.off('play_ram_animation', onRamAnimation);
+      socket.off('play_schutz_dash', onSchutzDash); socket.off('play_schutz_dash_vor', onSchutzDashVor);
+      socket.off('play_schutz_dash_ende', onSchutzDashEnde); socket.off('play_schild_treffer', onSchildTreffer);
       socket.off('hero_cast', onHeroCast);
       socket.off('play_hero_clash', onHeroClash);
       socket.off('play_tharxian_charge', onTharxianCharge);

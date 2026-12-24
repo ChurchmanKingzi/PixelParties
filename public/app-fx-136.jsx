@@ -68,9 +68,9 @@
       const r = zone.getBoundingClientRect(), ph = root.ppFxHeldPixel ? root.ppFxHeldPixel({ x: r.left + r.width / 2, y: r.top + r.height / 2 }).px : 3;
       this.S = Math.max(2, Math.round(ph)); this.anker = zone; this.a0 = r; this.ende = ende; this.k = Math.max(0.5, Math.min(1.25, r.width / this.S / 34));
       this.W = Math.ceil(Math.max(64, root.innerWidth) / this.S); this.H = Math.ceil(Math.max(64, root.innerHeight) / this.S);
-      this.liste = []; this.teile = []; this.punkte = []; this.rucke = []; this.zeitgeber = []; this.t = 0; this.brett = brettStil(); this.SPR = sprites();
+      this.liste = []; this.teile = []; this.punkte = []; this.rucke = []; this.zeitgeber = []; this.t = 0; this.brett = brettStil(); this.SPR = sprites(); this.zonen = new Set(); this.figuren = []; this.figurT = -1e9;
     }
-    ort(el) { const r = el.getBoundingClientRect(), S = this.S; return { x: (r.left + r.width / 2) / S, y: (r.top + r.height * 0.42) / S, mitte: (r.top + r.height / 2) / S, foot: (r.top + r.height * 0.74) / S, top: r.top / S, w: r.width / S, h: r.height / S }; }
+    ort(el) { this.zonen.add(el); const r = el.getBoundingClientRect(), S = this.S; return { x: (r.left + r.width / 2) / S, y: (r.top + r.height * 0.42) / S, mitte: (r.top + r.height / 2) / S, foot: (r.top + r.height * 0.74) / S, top: r.top / S, w: r.width / S, h: r.height / S }; }
     fx(dauer, malen, o) { o = o || {}; this.liste.push({ dauer, malen, t0: this.t + (o.ab || 0), z: o.z || 0 }); }
     teil(o) { if (this.teile.length < 1600) this.teile.push({ l: -(o.ab || 0), L: 600, s: 2, vx: 0, vy: 0, ...o }); }
     um(ms, fn) { this.punkte.push([ms, fn]); }
@@ -134,6 +134,15 @@
     }
 
     // ── Laufwerk ──
+    /** Kreise und Druckringe liegen auf dem Boden: wo eine Figur der beteiligten Zonen steht, werden sie ausgestanzt (die Leinwand liegt über dem Brett, ohne das lägen sie ÜBER ihr). */
+    bodenStanzen(c, t) {
+      if (t - this.figurT >= 100) {   // Lagen höchstens zehnmal je Sekunde lesen
+        this.figurT = t; const S = this.S; this.figuren = [];
+        for (const el of this.zonen) { const p = el._ppFigurPlatz, cv = p && p.isConnected && p.style.display !== 'none' && p.querySelector('canvas.hero-idle-canvas'); if (!cv || !cv.width || cv.style.visibility === 'hidden') continue; const q = cv.getBoundingClientRect(); if (q.width > 0) this.figuren.push([cv, Math.round(q.left / S), Math.round(q.top / S), Math.round(q.width / S), Math.round(q.height / S)]); }
+      }
+      if (!this.figuren.length) return;
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; for (const [cv, x, y, w, h] of this.figuren) c.drawImage(cv, x, y, w, h); c.restore();
+    }
     teileMalen(c, dt) {
       const d = dt / 1000;
       this.teile = this.teile.filter((p) => {
@@ -154,7 +163,7 @@
       this.punkte = this.punkte.filter(([ms, fn]) => { if (ms > t) return true; fn(); return false; });
       this.liste = this.liste.filter((f) => t - f.t0 < f.dauer);
       const L = this.liste.filter((f) => t >= f.t0).sort((a, b) => a.z - b.z), malen = (f) => f.malen(c, (t - f.t0) / f.dauer, t - f.t0);
-      L.forEach((f) => { if (f.z < 10) malen(f); }); this.teileMalen(c, dt); L.forEach((f) => { if (f.z >= 10) malen(f); });
+      let boden = false; L.forEach((f) => { if (f.z <= -5) { malen(f); boden = true; } }); if (boden) this.bodenStanzen(c, t); L.forEach((f) => { if (f.z > -5 && f.z < 10) malen(f); }); this.teileMalen(c, dt); L.forEach((f) => { if (f.z >= 10) malen(f); });
       if (this.brett) {
         let a = 0; for (const [ms, d, q] of this.rucke) if (t >= ms && t < ms + d) a = Math.max(a, q * (1 - (t - ms) / d));
         if (a > 0) { const j = Math.floor(t / TAKT), x = Math.round((j & 1 ? -1 : 1) * a * this.S * 0.6), y = Math.round((j & 1 ? 0.5 : -0.6) * a * this.S * 0.6); this.brett.translate = `${x}px ${y}px`; this.wackelt = true; } else if (this.wackelt) { this.brett.translate = ''; this.wackelt = false; }

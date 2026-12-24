@@ -18,7 +18,7 @@ const SURPRISE_RESET_SPIELZAEHLER = new Set(['headCounter', 'changeCounter', 'de
 // sie reagieren.
 const AUSLOESER_HOOKS = new Set([
   HOOKS.BEFORE_DRAW_BATCH, HOOKS.AFTER_DRAW_BATCH, HOOKS.ON_CARD_ADDED_TO_HAND,
-  HOOKS.ON_CARD_ADDED_FROM_DISCARD_TO_HAND, HOOKS.BEFORE_CREATURE_DAMAGE_BATCH,
+  HOOKS.ON_CARD_ADDED_FROM_DISCARD_TO_HAND, HOOKS.BEFORE_CREATURE_DAMAGE_BATCH, HOOKS.BEFORE_AOE_CREATURE_DAMAGE,
   'onHandZugangPerEffekt', 'onCardTakenFromOpponent',
 ]);
 // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Haltepunkte, an denen zurückgestellte Wiederbelebungen geopferter Extra-Life-Träger aufgelöst werden
@@ -49,6 +49,7 @@ const { gainedNames, heroScriptsOf, heroScriptOf, eigenesHeldenSkript } = requir
 const { charges: ladungenLesen } = require('./_charges');
 const ScTracking = require('./_sc-tracking');   // v1381
 const SpyShared = require('./_spy-shared');   // Spy in the Enemy's Camp: Spionage-Marke an der Kreatur
+const schutzRegie = require('./_schutz-regie');   // Rettungs-Dash der Monias, Martyry und Challenge (nur Darstellung)
 const heinzLaser = require('./_heinz-laser-shared');   // Angriffsbild von Mecha Pilot Heinz (nur Darstellung)
 const ZugFristen = require('./_zug-fristen');   // W68a: „nur echte Züge zählen"
 // ★ W63d: Ereignisse, die den Beginn einer Aktion ANKÜNDIGEN, aber noch keine sichtbare Wirkung sind: sie lösen den Commit des Auftritts nicht aus (nur Protokoll + Flug/Aktivierungsschein).
@@ -506,7 +507,7 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle) {
 // Hooks, die Schaden BERECHNEN (Reduktion, Umleitung, Negation). Helden,
 // deren Tod im laufenden Schlag nur vorgemerkt ist, wirken hier noch mit
 // (siehe `heldTodAufgeschoben`).
-const SCHADENSBERECHNUNGS_HOOKS = new Set([HOOKS.BEFORE_DAMAGE, HOOKS.BEFORE_CREATURE_DAMAGE_BATCH, HOOKS.BEFORE_TRUE_DAMAGE]);
+const SCHADENSBERECHNUNGS_HOOKS = new Set([HOOKS.BEFORE_DAMAGE, HOOKS.BEFORE_CREATURE_DAMAGE_BATCH, HOOKS.BEFORE_AOE_CREATURE_DAMAGE, HOOKS.BEFORE_TRUE_DAMAGE]);
 
 // ═══════════════════════════════════════════
 //  CARD INSTANCE
@@ -3575,6 +3576,7 @@ class GameEngine {
       if (_alt && _alt.turn === this.gs.turn && _alt.phase === this.gs.currentPhase) { if (!_alt.ok) hookCtx.cancelled = true; return; }
       await this.runHooks(hookName, hookCtx);
       _reg[_sk] = { ok: !hookCtx.cancelled, turn: this.gs.turn, phase: this.gs.currentPhase };
+      if (hookCtx.cancelled && this._schutzRettungen) await schutzRegie.frei(this);   // Cool Rescuer Monia: Bilder des Effekts und ihr Dash zusammen
       return;
     }
     // ★ 24.10. (Xal): kommt eine Karte auf den Brett, die Abilities in Support Zonen erlaubt (Xalibur), gelten die dort wegen der Schlange liegen
@@ -7748,7 +7750,11 @@ class GameEngine {
     }
     try {
       if (this._heinzLaser && target) await heinzLaser.treffer(this, source, this._heldOrt(target));
+      if (this._schutzHalt) await schutzRegie.frei(this);
+      schutzRegie.treffer(this);
+      if (this._schutzUmleitung) await schutzRegie.vorTreffer(this, target);
       const _res = await this._actionDealDamageImpl(source, target, amount, type, opts);
+      if (this._schutzUmleitung) schutzRegie.nachTreffer(this, target);
       // W50a (Ricochet, Al 22.10.2026): ein abgebrochener/negierter/immuner Treffer hat Kettenbetrag 0 — alle Folgetreffer sind dann 0
       // (treffen aber weiter, On-Hit-Effekte bleiben).
       if (opts?.vollOut && (_res?.cancelled || _res?.umgeleitet)) opts.vollOut.wert = 0;
@@ -10816,6 +10822,7 @@ class GameEngine {
     await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
     // Cool Birthday Girl Monia: ein EIGENES Fenster für diese Karte (jede Wirkungsart: Heilung, Marken, HP, Buffs … — auch Tempeste Moanas Equips/Attachments, die als Kreaturen zählen).
     if (!hookCtx.cancelled && await require('./_monia-geburtstag-shared').fenster(this, inst, owner, name)) hookCtx.cancelled = true;
+    if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);
     const erlaubt = !hookCtx.cancelled;
     if (!erlaubt) this.log('creature_effect_negated', { creature: inst.name, effect: art, by: name || 'effect' });
     return erlaubt;
@@ -13599,6 +13606,7 @@ class GameEngine {
       await this.runHooks(HOOKS.BEFORE_CREATURE_AFFECTED, hookCtx);
       // Cool Birthday Girl Monia: Heilung durch den Gegner ist ein „affect" (auch bei Tempeste Moanas Equips/Attachments, die als Kreaturen zählen).
       if (!hookCtx.cancelled && await require('./_monia-geburtstag-shared').fenster(this, target, (source && typeof source === 'object') ? (source.controller ?? source.owner) : undefined, (source && typeof source === 'object' ? source.name : source) || null)) hookCtx.cancelled = true;
+      if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);
       if (hookCtx.cancelled) return;
     }
     // ★ Inverted Centaur (Kreatur): Heilung eines Gegner-Ziels wird zu Schaden (vor dem Anti-Grav-Fenster).
@@ -32667,7 +32675,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async rammeBisKontakt(ev) {
     const dauer = ev.duration || 1600;
     this._broadcastEvent('play_ram_animation', { ...ev, duration: dauer });
-    const anteil = ev.rueckwaerts ? 0.26 : ((ev.trailType === 'fire' || ev.trailType === 'rakete') ? 0.45 : 0.12);   // Tail Slap: Rückwärts-Rammen prallt bei 26 % auf; Raketen-Rammen (Future Tech Fists, app-fx-27/133) wie der Jetpack bei 45 %
+    const anteil = ev.rueckwaerts ? 0.26 : ((ev.trailType === 'fire' || ev.trailType === 'rakete' || ev.trailType === 'phoenix') ? 0.45 : 0.12);   // Tail Slap: Rückwärts-Rammen prallt bei 26 % auf; Raketen-Rammen (Future Tech Fists, app-fx-27/133) wie der Jetpack bei 45 %
     await this._delay(Math.round(dauer * anteil) + 30);
   }
   /**
@@ -33728,6 +33736,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Aufladen vor dem Dash (app-fx-68): das Ramm-Ereignis desselben Atemzugs hat dem Client `lade` ms Vorlauf gegeben, der Kontakt liegt also `lade` ms spaeter — die
     // naechste Wartezeit des Skripts (`_delay`, `rammeBisKontakt`) verlaengert sich um genau diese Zeit, damit Zonen-Animationen und Schaden weiter im Kontakt-Moment landen.
     if (this._rammLadeSchuld) { ms += this._rammLadeSchuld; this._rammLadeSchuld = 0; }
+    if (this._schutzUmleitung) ms += schutzRegie.vorlaufSchuld(this);
+    if (this._schutzSchuld) { ms += this._schutzSchuld; this._schutzSchuld = 0; }   // Flächenschlag: die Bilder liefen kurz bei der Regie auf, der alte Takt bleibt
+    if (this._schutzHalt && schutzRegie.verzoegern(this, ms)) return Promise.resolve();   // Bilder liegen bei der Regie: die Wartezeit läuft mit ihnen ab
     // „Die Engine arbeitet noch": der Server zaehlt eine Aktion nur als stillschweigend
     // verworfen (`action_rejected`), wenn nach 2 s kein neuer Zustand kam UND die
     // Engine bis dahin nichts mehr getan hat (server.js, `AKTION_VERWORFEN_NACH_MS`).
@@ -43402,6 +43413,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Abschluss wie in jedem anderen Hand-Reaktionsweg: der Held, der sich stellt, hat die Attack/den Spell AUSGEFÜHRT (`afterSpellResolved`, `onReactionResolved`: The Brewer's Blade …).
       await this._rxAufgeloest(ps, cardName, plan.casterIdx ?? plan.heroIdx, { heroOwner: plan.casterSeite ?? plan.heroSeite ?? targetOwnerIdx });
+      if (result.davor) schutzRegie.umleiten(this, result.davor.seite, result.davor.heroIdx, selected, cardName, result.davor.danach);   // Martyry/Challenge: der Anwender wirft sich davor (erst hier: der Abschluss der Reaktion beendet Auflösungen)
       return result.redirectTo;
     }
 
@@ -44296,6 +44308,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (v.auto) return v.auto;
       promptData = v.promptData;
     }
+    if (this._schutzHalt) await schutzRegie.frei(this);   // eine andere Frage: erst die zurückgehaltenen Bilder (Monias eigene laufen in `waehrendFrage`)
     promptData = this._galerieKopien(promptData);
     this._beobachtePrompt(playerIdx, promptData);   // Atta: jedes Zeigen gesuchter Karten ist ein Aufdecken
     if ((promptData?.type === 'cardGallery' || promptData?.type === 'cardGalleryMulti') && promptData.role !== 'krates-search') {
@@ -45395,6 +45408,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const r = await this._triggerGateCheckTor(this.torSeite(zielInst, targetOwnerIdx), sourceName, quelleBesitzer, zielName);
     if (zielInst && !this._isGateShielded(this.torSeite(zielInst, targetOwnerIdx), quelleBesitzer)) {
       await require('./_monia-geburtstag-shared').fenster(this, zielInst, quelleBesitzer, sourceName);
+      if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);
     }
     return r;
   }
@@ -46905,6 +46919,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * produce only ONE surprise prompt with the total count.
    */
   async _flushSurpriseDrawChecks() {
+    if (this._schutzHalt || this._schutzRettungen || this._schutzUmleitung || this._schutzLetztes || this._schutzPlaetze || this._schutzGezeigt) await schutzRegie.effektEnde(this);
     // Clear Defending the Gate shield + per-resolution decline memory
     // at end of effect resolution (one batched prompt per effect; a
     // new effect can prompt again).
@@ -58218,9 +58233,49 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   });
    *   try { …Einzeltreffer wie bisher… } finally { await engine.endMultiHit(); }
    *
+   * `nacheinander: true` für Karten, deren Bilder IN der Trefferschleife laufen (Kettenblitz, Ricochet, Cute Hydra …): dort fragt Monia je Treffer, sonst EINMAL hier —
+   * nach der Animation und vor dem ersten Treffer, damit ihr Dash vor allen Schadenszahlen läuft (`_moniaVorFlaeche`). `bildRest`: so viele ms läuft die Animation noch.
+   *
    * @returns {Promise<Set<string>>} ids der abgewehrten Instanzen
    */
   async beginAoeStrike(zielzahl, opts = {}) {
+    const negiert = await this._aoeStrikeBeginnen(zielzahl, opts);
+    if (zielzahl >= 2 && !opts.nacheinander) await this._moniaVorFlaeche(opts, negiert);
+    return negiert;
+  }
+
+  /**
+   * ★ Spielgestalter 24.12.2026: Bei Flächenschaden retten die Monias NACH der Animation, aber VOR Schadenszahlen und jedem anderen Feedback (auch dem der Heroes) — von Creature zu Creature, jede bekommt
+   * ihre Schild-Blase. Ihre Fenster öffnen sich darum hier statt erst im Kreaturenstapel hinter den Heroes; dort gilt die Antwort weiter (Angebot bzw. Schutz stehen je Effekt fest, keine zweite Frage).
+   */
+  async _moniaVorFlaeche(opts, negiert) {
+    const gs = this.gs, geb = require('./_monia-geburtstag-shared');
+    if (!gs.players.some(ps => (ps?.heroes || []).some(h => h?.name === geb.NAME || h?.name === 'Cool Rescuer Monia'))) return;
+    if (opts.isStatusDamage || (gs._spellNegatedByEffect && (gs._spellResolutionDepth || 0) > 0) || this._isEffectSourceNegated(opts.source)) return;
+    const eintraege = (opts.creatures || []).map(k => ((k && k.inst) ? k : { inst: k }))
+      .map(k => ({ inst: k.inst, amount: k.amount ?? opts.amount ?? 0, type: k.type || opts.type || 'other', source: opts.source, sourceOwner: opts.sourceOwner ?? -1, canBeNegated: opts.canBeNegated !== false, isStatusDamage: false, cancelled: false }))
+      .filter(e => e.inst?.zone === 'support' && !e.inst.faceDown && e.amount > 0 && !negiert?.has(e.inst.id) && !e.inst.counters?._heldKreatur
+        && !(loadCardEffect(e.inst.counters?._effectOverride || e.inst.name)?.sharesHpWithHero && !this.isCardPassiveDormant(e.inst))   // geteilter HP-Pool: der Treffer gilt dem Hero
+        && !(this.isDarkOceanActive() && !(e.type === 'attack' || e.type === 'spell' || String(e.type).endsWith('_spell')) && !this._isDiverHelmetProtectedTarget(e.inst)));
+    if (!eintraege.length) return;
+    this._markCreatureDamageImmunity(eintraege);
+    if (opts.bildRest > 0 && eintraege.some(e => schutzRegie.rettbar(this, e.inst))) await this._delay(opts.bildRest);
+    await this._inSchadensVorphase(eintraege.map(e => ({ source: e.source, type: e.type })), () => this.runHooks(HOOKS.BEFORE_AOE_CREATURE_DAMAGE, { entries: eintraege, _skipReactionCheck: true }));
+    const wirker = this._gateQuelleVon(opts.source), name = opts.source?.name || null;
+    for (const e of eintraege) {
+      if (e.cancelled || e.canBeNegated === false || e.inst.zone !== 'support' || !geb.angebot(this, e.inst, wirker)) continue;
+      const seite = this.torSeite(e.inst, e.inst.controller ?? e.inst.owner);
+      await this._triggerGateCheck(seite, name, wirker);   // das Tor hat Vorrang wie im Stapel
+      if (!this._isGateShielded(seite, wirker)) await geb.fenster(this, e.inst, wirker, name);
+    }
+    if (!this._schutzHalt && !this._schutzRettungen) return;
+    // Hole in the Sky: die gerettete Creature kehrt erst aus dem Sog in ihre Zone zurück, dann kommt Monia
+    const imSog = eintraege.map(e => e.inst).filter(i => i._sogUrsprung && schutzRegie.vorgemerkt(this, i));
+    if (imSog.length) { this._sogAbschliessen(imSog); await this._delay(700); }
+    await schutzRegie.frei(this, true);
+  }
+
+  async _aoeStrikeBeginnen(zielzahl, opts = {}) {
     const scope = this.beginMultiHit(zielzahl);
     this._schlagZieleFuerUmleiter(scope, opts);   // Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer durch Schadensumleiter (s. `schlagTrifftZiel`)
     // ★ W78 (Pythia): Helden, die dieser Schlag sicher faellt, gelten als todgeweiht (`istHeldTodgeweiht`) — `opts.heroes`: `{hero, heroIdx?, owner?, amount?}` bzw. Heldenobjekte (+ `opts.amount`).
@@ -67915,6 +67970,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _kreaturenZuerst = !!(config.waveAnimation && config.waveAnimation.kreaturenZuerst), _heldenZuerst = !!(config.waveAnimation && config.waveAnimation.heldenZuerst);
     const _sog = this._sogBeginnen(config, creatureEntries.map(e => e.inst));
 
+    if (flaeche) schutzRegie.flaeche(this);
     if (animationType) {
       for (const { heroIdx: hi, owner } of allHeroes) {
         this._broadcastEvent('play_zone_animation', { type: animationType, owner, heroIdx: hi, zoneSlot: -1 });
@@ -67953,6 +68009,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         heroes: _schadenHelden, heroOpts: trefferOpts,   // W78 (Pythia): Helden, die dieser Schlag faellt, gelten als todgeweiht
         source: quellObjekt, amount: damage, type: damageType, sourceOwner: pi,
         canBeNegated: opts.canBeNegated !== false,
+        bildRest: _welle?.t0 ? _welle.t0 + (config.waveAnimation?.duration || 0) - Date.now() : 0,
       });
       // (Die Klammer schiebt auch die Heldentode bis nach dem Schlag auf,
       // s. `_heldKoMelden`.)
@@ -68763,6 +68820,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this._isGateShielded(this.torSeite(e.inst, e.inst.controller ?? e.inst.owner), this._gateQuelleVon(e.source))) continue;   // das Tor schützt schon
       await require('./_monia-geburtstag-shared').fenster(this, e.inst, this._gateQuelleVon(e.source), e.source?.name || null);
     }
+    if (this._schutzHalt || this._schutzRettungen) await schutzRegie.frei(this);   // Bilder des Angriffs und Monias Dash zusammen
+    schutzRegie.treffer(this);
     // Cancel entries for gate-shielded players
     for (const e of entries) {
       if (e.cancelled) continue;
@@ -71537,7 +71596,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _rammLadenAnmelden(data) {
     if (!RAMM_LADEN_MS || data.lade != null) return data;                              // abgeschaltet bzw. das Skript legt es selbst fest (0 = nie)
-    if (data.rueckwaerts || data.trailType === 'fire' || data.trailType === 'rakete' || data.trailType === 'fire_stars') return data;
+    if (data.rueckwaerts || data.trailType === 'fire' || data.trailType === 'rakete' || data.trailType === 'phoenix' || data.trailType === 'fire_stars') return data;
     if (data.sourceZoneSlot != null && data.sourceZoneSlot >= 0) return data;          // Kreatur rammt
     if (!(data.sourceHeroIdx >= 0)) return data;
     const key = data.sourceOwner + ':' + data.sourceHeroIdx, jetzt = Date.now();
@@ -71656,6 +71715,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (event === 'reaction_chain_done' && this._pfeilSchild && !this._pfeilSchild.aktiv && !this._pfeilSchild.fertig) this._pfeilSchild.aktiv = true;   // Pfeilsalve: ab Kettenende scharf
     if (this._pfeilSchild && this._pfeilSchild.t0 && Date.now() - this._pfeilSchild.t0 > 30000) this._pfeilSchild = this._pfeilSchild.davor || null;   // Sicherheitsnetz: abgelaufenes Kugelhagel-Schild
     if (this._pfeilSchild && this._pfeilSchild.aktiv && require('./_arrows-shared').PFEIL_SCHILD_EVENTE.has(event)) { this._pfeilSchild.puffer.push([event, data, opts, Date.now()]); return; }
+    { const r = schutzRegie.bild(this, event, data, opts); if (r === true) return; if (r) data = r.data; }   // Rettungs-Dash: zurückgehalten oder auf den Platz des ursprünglichen Ziels umgeschrieben
     // W6: Tokens fliegen nicht zu einem Stapel, sie zerfallen (`token_disintegrate`, siehe `_tokenZerfallSenden`).
     if (event === 'play_pile_transfer') { data = this._tokenStapelFlug(data); if (!data) return; }
     // 23.10. (Luck, Liquid Luck — „Whenever your opponent plays a card"): die Reaktionsfenster und selbstspielenden Reaction-Karten melden ihren Play nur als Flug mit

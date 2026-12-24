@@ -2232,6 +2232,7 @@ const SFX_NAMES = [
   'doom_tick',   // v1421: Uhrzeiger-Tick der Doom Clock (synthetisiert)
   // Shop-Pull-Inszenierung (synthetisiert, scripts/sfx/pull-sounds.py)
   'pull_circle', 'pull_crack', 'pull_note', 'pull_swell', 'pull_shatter', 'pull_reveal', 'pull_sparkle',
+  'phoenix_cry', 'explosion_big',   // Phönix-Schrei und große Explosion (synthetisiert, scripts/sfx/phoenix-sounds.py; app-fx-139.jsx)
   'footstep',    // Schritte in der Kampagne (synthetisiert, scripts/sfx/footstep.py; academy/src/engine.js)
 ];
 

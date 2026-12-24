@@ -204,6 +204,7 @@ module.exports = {
       // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen des Streuschlags
       // an das Anti-AoE-Fenster (Deepsea Idol).
       await engine.beginAoeStrike(ziele.length, {
+        nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
         creatures: ziele.filter(z => z && z.type !== 'hero').map(z => z.cardInstance).filter(Boolean),
         heroes: ziele.filter(z => z && z.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
         source: quelle, amount: schaden, type: 'attack', sourceOwner: pi,

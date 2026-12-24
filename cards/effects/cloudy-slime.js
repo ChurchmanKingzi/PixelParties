@@ -9,7 +9,7 @@
 
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
-const { slimeLevelUpHook, slimeSzene } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -24,6 +24,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const gs = ctx.players;
       const pi = ctx.cardOwner;
       const ps = gs[pi];

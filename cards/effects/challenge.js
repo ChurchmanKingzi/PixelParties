@@ -230,6 +230,7 @@ module.exports = {
     });
     engine.sync();
 
-    return { redirectTo: plan.redirectTo };
+    // Der Held rast mit Beginn der Angriffsanimation vor das Ziel, bekommt sie dort ab und fliegt danach zurück (`_schutz-regie.js`).
+    return { redirectTo: plan.redirectTo, davor: { seite: heroSeite, heroIdx: selectedHeroIdx } };
   },
 };

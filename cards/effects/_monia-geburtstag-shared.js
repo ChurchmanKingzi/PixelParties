@@ -17,9 +17,11 @@
 //  `_flushSurpriseDrawChecks`). Anzeige: `hero._moniaLadungen` (verbleibende Ladungen am Helden, bei jedem `sync()` nachgezogen; `abgleichen`).
 // ═══════════════════════════════════════════
 
+const regie = require('./_schutz-regie');   // Dash und Schild-Blase
+
 const NAME = 'Cool Birthday Girl Monia';
 const LADUNGEN = 3;
-const DASH_MS = 600;
+const AUFTRITT_MS = 300;   // Haltezeit zwischen Karteneinblendung und Dash
 
 function ladungsStand(gs) {
   if (!gs._moniaGeb || gs._moniaGeb.turn !== gs.turn) gs._moniaGeb = { turn: gs.turn, used: {} };
@@ -65,27 +67,35 @@ function geschuetzt(engine, inst) {
 /** Effekt-Stand abräumen (Ende der äußersten Auflösung). */
 function abraeumen(gs) { delete gs._moniaGebEffekt; }
 
+/** Könnte `fenster` für diese Karte jetzt fragen? { m, frei } oder null (Voraussetzungen, ohne Nebenwirkung). */
+function angebot(engine, inst, quelleOwner) {
+  const gs = engine.gs;
+  if (!inst || inst.zone !== 'support' || inst.faceDown) return null;
+  const pi = inst.controller ?? inst.owner;
+  if (!engine._gateQuelleIstGegner(pi, quelleOwner)) return null;     // nur Karten/Effekte des GEGNERS
+  if ((gs._moniaGebEffekt?.abgelehnt || []).includes(inst.id)) return null;
+  const m = moniaFuer(engine, pi);
+  const frei = m ? ladungen(engine, pi) : 0;
+  if (frei <= 0) return null;
+  if (engine.isTokenCard?.(inst) || !(gs.players[pi]?.mainDeck || []).includes(inst.name)) return null;        // ohne Kopie im Deck keine Zahlung
+  if (engine.pileOutAllowed && !engine.pileOutAllowed(pi, 'deck', { source: NAME })) return null;
+  return { m, frei };
+}
+const kannRetten = (engine, inst) => !geschuetzt(engine, inst) && !!angebot(engine, inst);
+
 /**
  * Das Fenster für EINE Karte. Gibt true zurück, wenn die Karte für diesen Effekt unbetroffen ist (jetzt angenommen oder früher in diesem Effekt).
  * @param quelleOwner  Besitzer der verursachenden Karte (undefined = aus dem laufenden Effekt)
  */
 async function fenster(engine, inst, quelleOwner, quellName) {
-  const gs = engine.gs;
   if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
-  const pi = inst.controller ?? inst.owner;
-  if (!engine._gateQuelleIstGegner(pi, quelleOwner)) return false;     // nur Karten/Effekte des GEGNERS
-  if (geschuetzt(engine, inst)) return true;
-  const eff = effektStand(gs);
-  if (eff.abgelehnt.includes(inst.id)) return false;
-  const m = moniaFuer(engine, pi);
-  if (!m) return false;
-  const frei = ladungen(engine, pi);
-  if (frei <= 0) return false;
-  const ps = gs.players[pi];
-  const name = inst.name;
-  if (engine.isTokenCard?.(inst) || !(ps?.mainDeck || []).includes(name)) return false;        // ohne Kopie im Deck keine Zahlung
-  if (engine.pileOutAllowed && !engine.pileOutAllowed(pi, 'deck', { source: NAME })) return false;
+  if (geschuetzt(engine, inst) && engine._gateQuelleIstGegner(inst.controller ?? inst.owner, quelleOwner)) return true;
+  const a = angebot(engine, inst, quelleOwner);
+  return a ? regie.waehrendFrage(engine, () => fragen(engine, inst, quellName, a)) : false;   // die Bilder des Angriffs warten auf die Antwort
+}
 
+async function fragen(engine, inst, quellName, { m, frei }) {
+  const gs = engine.gs, eff = effektStand(gs), pi = inst.controller ?? inst.owner, ps = gs.players[pi], name = inst.name;
   const trigger = quellName || gs._pendingPlayLog?.data?.card || gs._pendingPlayLog?.data?.effect || null;
   // Kreaturen, deren eigener Schaden nie negiert werden kann (Gigantisaur Brachion, Test Dummy): Monia fängt alles andere ab, den Schaden nicht — das sagt die Frage dazu (Spielgestalter 23.12.2026).
   const { loadCardEffect } = require('./_loader');
@@ -108,14 +118,12 @@ async function fenster(engine, inst, quelleOwner, quellName) {
   eff.geschuetzt.push(inst.id);
   engine.log('monia_birthday_protect', { player: ps.username, card: name, by: trigger, chargesLeft: ladungen(engine, pi) });
 
-  // Der Dash: Monia rammt zur geschützten Karte (Vorlage Cool Rescuer Monia, `play_ram_animation`).
-  engine._broadcastEvent('play_ram_animation', {
-    sourceOwner: m.seite, sourceHeroIdx: m.heroIdx,
-    targetOwner: engine.physicalSide(inst), targetHeroIdx: inst.heroIdx, targetZoneSlot: inst.zoneSlot,
-    cardName: NAME, duration: DASH_MS, trailType: 'fire_stars',
-  });
+  // Auftritt: erst die Zahlung (Kartenflug, Ladung −1) und Monias Kartenbild links neben dem Feld (bei JEDER Annahme, jede kostet eine eigene Ladung). Der Dash mit der Schild-Blase läuft danach
+  // ZUSAMMEN mit der Animation des Angriffs (`_schutz-regie.js`; die Engine ruft `frei`, wenn alle Fenster dieses Treffers beantwortet sind).
   engine.sync();
-  await engine._delay(Math.round(DASH_MS * 0.45) + 250);
+  regie.auftreten(engine, m.seite, m.heroIdx);
+  await engine.showTriggeredEffect(NAME, { playerIdx: pi, delayMs: AUFTRITT_MS });
+  regie.vormerken(engine, { seite: m.seite, heroIdx: m.heroIdx, name: NAME }, inst);
   await engine.meldeDeckInAblage(pi, genommen.name || name, { source: NAME });   // Jean, the Undead Clergy & Co.
   await engine.ablageSelbstLoeschung?.(pi, genommen.name || name, { source: NAME });   // Rebelliokai-Creatures löschen sich („sent from anywhere except …")
   return true;
@@ -134,4 +142,4 @@ function abgleichen(engine) {
   }));
 }
 
-module.exports = { NAME, LADUNGEN, ladungen, ladungenVon, moniaFuer, geschuetzt, fenster, abraeumen, abgleichen };
+module.exports = { NAME, LADUNGEN, ladungen, ladungenVon, moniaFuer, geschuetzt, angebot, kannRetten, fenster, abraeumen, abgleichen };

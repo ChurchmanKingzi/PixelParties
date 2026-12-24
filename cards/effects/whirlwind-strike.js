@@ -162,6 +162,7 @@ module.exports = {
       // ★ v1392: sanktionierte Nacheinander-Form (`beginAoeStrike`) statt
       // roher Klammer — öffnet auch das Idol-Fenster für die Kreaturen.
       await engine.beginAoeStrike(heroDamageTargets.length + allCreatureEntries.length, {
+        nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
         creatures: allCreatureEntries, source: attackSource, type: 'attack', sourceOwner: ctx.cardOwner,
         heroes: heroDamageTargets.map(({ hero: h }) => ({ hero: h, amount: finalAtk })),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
       });

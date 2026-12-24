@@ -40,7 +40,7 @@
 
 const { isPileCreature, hasCardType, hasNumericCreatureLevel } = require('./_hooks');
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   requiresTarget: true,
@@ -50,6 +50,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
       if (!ps) return;
