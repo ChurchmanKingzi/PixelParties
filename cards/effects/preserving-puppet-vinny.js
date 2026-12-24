@@ -37,7 +37,7 @@
 
 const {
   PUPPET_TOKEN_BASE, PUPPET_TOKEN_HOOKS, VINNY, canUsePuppetActive, lockPuppetActives,
-  collectAllyTargets, PRESERVE_GUARD, tokenGuard,
+  collectAllyTargets, PRESERVE_GUARD,
 } = require('./_puppets-shared');
 
 const CARD_NAME = VINNY;
@@ -45,7 +45,8 @@ const CARD_NAME = VINNY;
 module.exports = {
   ...PUPPET_TOKEN_BASE,
   hooks: { ...PUPPET_TOKEN_HOOKS },
-  boardGuards: [tokenGuard(PRESERVE_GUARD)],   // gestohlen, ohne eigenen Tri Fecta/Tri Ad (sonst löst der Held ein)
+  boardGuards: [PRESERVE_GUARD],
+  waechterAmZaehler: true,   // gefragt wird je Spieler über die Counter (`engine._zaehlerWaechter`), auch ohne Tri Fecta/Tri Ad
 
   canActivateCreatureEffect(ctx) {
     if (!canUsePuppetActive(ctx)) return false;
@@ -59,10 +60,10 @@ module.exports = {
     const { creatures } = collectAllyTargets(engine, pi, { heroes: false });
     for (const c of creatures) {
       c.counters.preserve = (c.counters.preserve || 0) + 1;
-      engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: pi, heroIdx: c.heroIdx, zoneSlot: c.zoneSlot });
+      engine._broadcastEvent('play_zone_animation', { type: 'puppet_preserve', owner: engine.physicalSide(c), heroIdx: c.heroIdx, zoneSlot: c.zoneSlot });
     }
     engine.log('vinny_preserve_counters', { player: engine.gs.players[pi]?.username, creatures: creatures.length });
-    lockPuppetActives(engine, pi, inst.heroIdx, inst.id);
+    lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, inst.heroIdx, inst.id);
     engine.sync();
     await engine._delay(400);
     return true;

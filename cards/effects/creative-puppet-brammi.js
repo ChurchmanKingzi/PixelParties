@@ -59,7 +59,7 @@ module.exports = {
     if ((ps.mainDeck || []).indexOf(result.cardName) < 0) return false;
     await engine.actionAddCardFromDeckToHand(pi, result.cardName, { source: CARD_NAME, reveal: true });
     engine.shuffleDeck(pi, 'main');
-    lockPuppetActives(engine, pi, inst.heroIdx, inst.id);
+    lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, inst.heroIdx, inst.id);
     engine.sync();
     return true;
   },

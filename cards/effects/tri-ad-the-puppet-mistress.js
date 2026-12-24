@@ -63,7 +63,7 @@
 const {
   TRI_FECTA, TRI_AD, isPuppetToken, triAdHoptFree, stampTriAdHopt,
   checkPuppetHeroDefeat, puppetSupportZonesLocked, swapPuppetTokens, setPuppetSwapLock,
-  PUPPET_HERO_GUARDS, purgePuppetCountersIfOrphaned,
+  PUPPET_HERO_GUARDS, purgeAlleVerwaisten,
 } = require('./_puppets-shared');
 
 module.exports = {
@@ -72,6 +72,7 @@ module.exports = {
   bypassStatusFilter: true,
   // v708: Luck-Umleitung und Preserve-Negation haengen am HELDEN.
   boardGuards: PUPPET_HERO_GUARDS,
+  waechterAmZaehler: true,   // gefragt wird je Spieler über die Counter (`engine._zaehlerWaechter`)
   // „This cannot be one of your Starting Heroes." (Deckbuilder-Riegel)
   notAStartingHero: true,
   // Bedienung wie Ascension, aber als Form (Engine-Vertrag v704).
@@ -172,7 +173,7 @@ module.exports = {
       const dead = ctx.hero;
       // Styx 28.9.: der Held selbst (Objektvergleich statt Kontrolleur-Spalte).
       if (!dead || dead !== (ctx.attachedHero ?? ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx])) return;
-      purgePuppetCountersIfOrphaned(ctx._engine, ctx.cardOwner);
+      purgeAlleVerwaisten(ctx._engine);
     },
     onTurnStart: async (ctx) => {
       await checkPuppetHeroDefeat(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx,   // Styx 28.9.: Brettseite

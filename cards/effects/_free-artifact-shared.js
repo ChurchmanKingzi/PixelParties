@@ -17,7 +17,7 @@
 //      Aufrufer schickt sie zurück (`gibFrei(..., { dest: 'deck' })`).
 //
 //  ── SPIELBARE ARTIFACTS ─────────────────────────────────────────────────
-//    • EQUIPMENT  → wird an einen gewählten Helden gelegt (`equipArtifactToHero`: `onPlay`/`onCardEnterZone`); die Karte fliegt aus der Mitte auf den
+//    • EQUIPMENT  → wird an einen gewählten Helden gelegt, eigene wie gegnerische nach den Regeln der Karte (`engine.handEquipPlaetze`, `equipArtifactToHero`: `onPlay`/`onCardEnterZone`); die Karte fliegt aus der Mitte auf den
 //                   gewählten Platz. Ohne freien Platz bei einem tauglichen Helden ist sie nicht spielbar.
 //    • NORMAL     → sofort aufgelöst, derselbe Ablauf wie `doUseArtifactEffect` / `doConfirmPotion` (Server), nur ohne Handkarte:
 //                   Zielwahl (`promptEffectTarget`: Zielschutz, Umleitung, Surprise-Fenster laufen dort) → Karte aus dem Deck nehmen →
@@ -42,7 +42,7 @@
 //    Die Karte liegt oben im COOLNESS STACK (keine Bildmitte, kein `key`). Es gelten alle Spielbedingungen der Hand (auch „1 pro Spiel", das Einmal-Limit wird gestempelt), das Kettenglied ist
 //    ein Handspiel; Artifact Creatures sind spielbar; ihr Besitzer bleibt (gestohlene Karte); `loescheAblage`: statt in die Ablage geht sie in den Gelöscht-Stapel.
 
-const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
+const { isEquipArtifact, equipArtifactToHero } = require('./_orchestra-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { gibFrei } = require('./_deck-top-shared');
@@ -107,7 +107,7 @@ function spielweg(engine, pi, name, o = {}) {
   }
 
   if (isEquipArtifact(cd)) {
-    const plaetze = vomStack(o) ? require('./_coolness-shared').ausruestPlaetze(engine, pi, name) : equipDestinations(engine, pi, name);
+    const plaetze = vomStack(o) ? require('./_coolness-shared').ausruestPlaetze(engine, pi, name) : engine.handEquipPlaetze(pi, name);
     return plaetze.length > 0 ? 'equip' : null;
   }
 
@@ -272,7 +272,7 @@ async function itemLockZahlen(engine, pi) {
 async function legeAn(engine, pi, name, key, source, o = {}) {
   const gs = engine.gs;
   const ps = gs.players[pi];
-  const ziele = equipDestinations(engine, pi, name);
+  const ziele = engine.handEquipPlaetze(pi, name);   // gespielt: dieselben Einschränkungen wie von der Hand (ohne Bindung auch an Gegner-Heroes)
   if (ziele.length === 0) return false;
   let platz = ziele[0];
   if (ziele.length > 1) {
@@ -303,7 +303,7 @@ async function legeAn(engine, pi, name, key, source, o = {}) {
     resolve: async () => {
       if (preis > 0) await engine._payCardCost(pi, preis, { cardName: name });
       await gibFrei(engine, pi, key, name, { dest: 'support', destHeroIdx: platz.heroIdx, destSlotIdx: platz.slotIdx, destSide: seite });
-      inst = await equipArtifactToHero(engine, pi, name, seite, platz.heroIdx, platz.slotIdx, { from: 'genommen', source, animDelay: 120, resistanzGeprueft: true });
+      inst = await equipArtifactToHero(engine, pi, name, seite, platz.heroIdx, platz.slotIdx, { from: 'genommen', source, animDelay: 120, resistanzGeprueft: true, alsSpiel: true });
       if (!inst) { engine.legeInStapel(pi, 'discard', name); engine.sync(); }   // Platz inzwischen belegt: gespielt und verpufft
       return true;
     },

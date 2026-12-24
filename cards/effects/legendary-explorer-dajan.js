@@ -48,7 +48,6 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
-const { anlegeZonenZahl } = require('./_moana-shared');
 const { artefaktKreaturZonen } = require('./_free-artifact-shared');
 const { spielfrageNichtAusHand } = require('./_hand-resolve');
 
@@ -175,7 +174,7 @@ function _buildEligibleGallery(engine, pi) {
     if (engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) continue;
     if (script?.blockedByPileLock && engine.isPileLockedFor(pi)) continue;
     if (script?.blockedBySummonLock && ps.summonLocked) continue;
-    if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.hasLegalEquipHero(cardName, pi)) continue;
+    if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.handEquipHatZiel(pi, cardName)) continue;
     if (_istKreatur(cd, script) && artefaktKreaturZonen(engine, pi, cardName).length === 0) continue;
     // Ein Artifact ohne Ausrüsten/Beschwören braucht eine Wirkung beim Spielen (Secret … Spice wirkt nur in der Hand).
     if (!_istUnterart(cd, 'equipment') && !_istKreatur(cd, script) && typeof script?.resolve !== 'function') continue;
@@ -209,42 +208,16 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
 
-  // Build destination targets: free zones under each alive Hero.
-  // Als Vorgabe 29.9.: dazu uebernommene Helden der Gegenseite, deren
-  // Uebernahme `ausruesten` erlaubt (Styx, Golden Apple …; Charme nicht)
-  // — Ziel-ID und `owner` tragen die Brettseite.
-  const kandidaten = [];
-  // Z6 (H02-26): auch die EIGENEN Helden fragen die Ausruest-Regel der Karte (`canEquipToHero`, z. B. "A Hero can only have 1 Race Boat").
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) if (engine.canEquipCardToHero(cardName, pi, hi)) kandidaten.push({ seite: pi, hi });
-  for (const { physOwner, heroIdx } of (engine.fremdAusruestHelden?.(pi) || [])) {
-    if (engine.canEquipCardToHero(cardName, physOwner, heroIdx)) kandidaten.push({ seite: physOwner, hi: heroIdx });
-  }
+  // Zielplätze wie beim Handspiel (`engine.handEquipPlaetze`): eigene und übernommene Heroes, ohne Bindung der Karte auch gegnerische. Ziel-ID und `owner` tragen die Brettseite.
   const destTargets = [];
-  for (const { seite, hi } of kandidaten) {
-    const zps = engine.gs.players[seite];
-    const hero = zps?.heroes?.[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen) continue;
-    // Kontrolle statt Seite (Styx 28.9.): ein an den Gegner abgegebener
-    // Held der eigenen Spalte ist kein Ausruestungswirt.
-    if (seite === pi && engine.heroSideOf(pi, hero) !== pi) continue;
-    let firstFree = -1;
-    const _stapelDajan = engine.equipPflichtPlatz(seite, hi, cardName);   // Darion: der Equip-Stapel ist der einzige Platz
-    for (let si = 0; si < anlegeZonenZahl(engine, seite, hi, cardName); si++) {   // mit Tempeste Moana auch Zusatzzonen
-      if (_stapelDajan >= 0 ? si === _stapelDajan : ((zps.supportZones[hi] || [])[si] || []).length === 0) {
-        if (firstFree === -1) firstFree = si;
-        destTargets.push({
-          id: `equip-${seite}-${hi}-${si}`, type: 'equip',
-          owner: seite, heroIdx: hi, slotIdx: si, cardName: '',
-          _eigeneStapelWahl: true,   // Darion: ein Zielplatz, keine Karte — die Engine soll im Equip-Stapel nicht „welches Equip?" fragen
-        });
-      }
-    }
-    if (firstFree >= 0) {
-      destTargets.push({
-        id: `hero-${seite}-${hi}`, type: 'hero',
-        owner: seite, heroIdx: hi, cardName: hero.name,
-      });
+  for (const { side: seite, heroIdx: hi, slotIdx: si } of engine.handEquipPlaetze(pi, cardName)) {
+    destTargets.push({
+      id: `equip-${seite}-${hi}-${si}`, type: 'equip',
+      owner: seite, heroIdx: hi, slotIdx: si, cardName: '',
+      _eigeneStapelWahl: true,   // Darion: ein Zielplatz, keine Karte — die Engine soll im Equip-Stapel nicht „welches Equip?" fragen
+    });
+    if (!destTargets.some(t => t.id === `hero-${seite}-${hi}`)) {
+      destTargets.push({ id: `hero-${seite}-${hi}`, type: 'hero', owner: seite, heroIdx: hi, cardName: engine.gs.players[seite].heroes[hi].name });
     }
   }
   if (destTargets.length === 0) return false;
@@ -272,12 +245,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   if (dest.type === 'equip') {
     destSlot = dest.slotIdx;
   } else {
-    for (let si = 0; si < anlegeZonenZahl(engine, destSeite, destHeroIdx, cardName); si++) {
-      if (((dps.supportZones[destHeroIdx] || [])[si] || []).length === 0) {
-        destSlot = si; break;
-      }
-    }
-    if (destSlot === undefined) return false;
+    destSlot = destTargets.find(t => t.type === 'equip' && t.owner === destSeite && t.heroIdx === destHeroIdx).slotIdx;
   }
   if (engine.equipPflichtPlatz(destSeite, destHeroIdx, cardName) >= 0) destSlot = engine.equipPflichtPlatz(destSeite, destHeroIdx, cardName);   // Darion: Pflicht-Platz im Equip-Stapel
   else if (((dps.supportZones[destHeroIdx] || [])[destSlot] || []).length > 0) return false;
@@ -324,7 +292,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
         zone: 'support', heroIdx: destHeroIdx, zoneSlot: actualSlot,
       });
       await engine.runHooks('onCardEnterZone', {
-        enteringCard: placedInst, toZone: 'support', toHeroIdx: destHeroIdx,
+        enteringCard: placedInst, toZone: 'support', toHeroIdx: destHeroIdx, _equipAnleger: pi,
       });
       _oncePerGameStempeln(ps, equipScript, cardName);   // „only 1 per game": erst jetzt verbraucht (eine ganz negierte Karte stempelt nicht)
       return true;

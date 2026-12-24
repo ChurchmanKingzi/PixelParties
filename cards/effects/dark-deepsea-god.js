@@ -113,10 +113,8 @@ function _collectTributeCandidates(engine, playerIdx, selfId) {
 }
 
 /**
- * Styx 28.9.: geliehene Helden der Gegenspalte. Darf DDG im Platz dieses
- * Tributs landen? Eigene Spalte: immer (wie bisher). Gegenspalte: nur,
- * wenn `pi` den Helden dort gerade kontrolliert — sonst wuerde DDG ueber
- * einen fremden Helden beschworen.
+ * Darf DDG im Platz dieses Tributs landen? Spielgestalter 24.12.2026: Deepsea-Creatures sind Hero-unabhängig — jede Zone, die der Tribut leert,
+ * egal wer den Hero dort führt (hebt W22a „nur der aktuelle Kontrolleur" für ihn auf).
  */
 function _landingAllowed(engine, pi, inst, verfuegbar) {
   if (!inst) return false;
@@ -127,15 +125,11 @@ function _landingAllowed(engine, pi, inst, verfuegbar) {
   // zurück: eine Zone ist Landeplatz, wenn ALLE ihre Insassen zurückgegeben werden — `verfuegbar` = Set der Instanz-IDs, die zurückgegeben
   // werden können (alle Tribut-Kandidaten) bzw. werden (die gewählten).
   // Das Zonen-Array zählt (wie bisher): so viele zurückgebbare Kreaturen wie Karten in der Zone müssen dort stehen.
-  const zonenKarten = engine.gs?.players?.[inst.owner]?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
+  const zonenKarten = engine.gs?.players?.[engine.physicalSide(inst)]?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
   if (!Array.isArray(zonenKarten) || zonenKarten.length === 0) return false;
-  const gedeckt = engine.zoneInsassen(inst.owner, inst.heroIdx, inst.zoneSlot).filter(c => verfuegbar.has(c.id)).length;
+  const gedeckt = engine.zoneInsassen(engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot).filter(c => verfuegbar.has(c.id)).length;
   if (gedeckt < zonenKarten.length) return false;
-  // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporären Kontrolleurs"): der Landeplatz gehört einem Helden, den `pi`
-  // KONTROLLIERT — auch in der eigenen Spalte (`heroSideOf` ≠ `pi` bei einem an den Gegner abgegebenen eigenen Helden, temporär wie dauerhaft: dem Besitzer wird die
-  // Zone nicht angeboten; vorher bot sie DDG an und bei dauerhafter Abgabe verwarf `actionPlaceCreature` die Landung, nachdem die Tribute schon zurückgegeben waren).
-  const hero = engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
-  return engine.heroSideOf(inst.owner, hero) === pi;
+  return true;
 }
 
 /**
@@ -278,7 +272,7 @@ async function _zahleTribut(ctx) {
   // ── Step 1: pick the tribute set ─────────
   const targets = [];
   for (const c of candidates) {
-    const id = `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`;
+    const id = `equip-${engine.physicalSide(c.inst)}-${c.inst.heroIdx}-${c.inst.zoneSlot}`;
     const da = targets.find(t => t.id === id);
     if (da) {
       // W19a: ein Alice-Stapel (mehrere Karten in EINER Zone) ist EIN Ziel (der Client klickt Zonen): Anklicken gibt alle seine Kreaturen zurück.
@@ -288,7 +282,7 @@ async function _zahleTribut(ctx) {
     }
     targets.push({
       id,
-      type: 'equip', owner: c.inst.owner,
+      type: 'equip', owner: engine.physicalSide(c.inst),
       heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
       cardName: c.cardName, cardInstance: c.inst, _insts: [c.inst],
       _meta: { level: c.level || 0, maxHp: c.maxHp || 0 },   // stufe-ok: Kreatur (Tribut), Anzeige
@@ -335,8 +329,6 @@ async function _zahleTribut(ctx) {
   }
 
   // ── Step 2: pick DDG's placement slot (one of the tribute slots) ──
-  // Styx 28.9.: geliehene Helden der Gegenspalte — Landeplatz auf der
-  // Gegenspalte nur ueber einen Helden, den `pi` kontrolliert.
   // W19a: eine Zone mit mehreren Karten (Alice) ist Landeplatz, wenn alle ihre Insassen gewaehlt sind (einmal je Zone anbieten).
   const gewaehlteIds = new Set(chosenInsts.map(i => i.id));
   const zones = [];
@@ -461,23 +453,21 @@ module.exports = {
       && (() => { const cs = _collectTributeCandidates(engine, pi, null); const ids = new Set(cs.map(c => c.inst.id)); return cs.some(c => _landingAllowed(engine, pi, c.inst, ids)); })();   // W17a/W19a: es muss eine freiwerdende Zone geben
   },
 
-  // Styx 28.9.: geliehene Helden der Gegenspalte. `heroOwner` = physische
-  // Seite des Zielplatzes; ein Platz auf der Gegenspalte zaehlt nur, wenn
-  // `pi` den Helden dort kontrolliert (`_landingAllowed`).
-  canPlaceOnOccupiedSlot: (gs, pi, heroIdx, slotIdx, engine, heroOwner = pi) => {
+  // `heroOwner` = physische Seite des Zielplatzes; heldenunabhängig wie der Tausch der übrigen Deepseas.
+  canPlaceOnOccupiedSlot: Object.assign((gs, pi, heroIdx, slotIdx, engine, heroOwner = pi) => {
     const cands = _collectTributeCandidates(engine, pi, null);
     const ids = new Set(cands.map(c => c.inst.id));
-    return cands.some(c => c.inst.owner === heroOwner
+    return cands.some(c => engine.physicalSide(c.inst) === heroOwner
       && c.inst.heroIdx === heroIdx && c.inst.zoneSlot === slotIdx
       && _landingAllowed(engine, pi, c.inst, ids));
-  },
+  }, { heldenUnabhaengig: true }),
   getBouncePlacementTargets: (gs, pi, engine) => {
     const cands = _collectTributeCandidates(engine, pi, null);
     const ids = new Set(cands.map(c => c.inst.id));
     const out = [];
     for (const c of cands) {
       if (!_landingAllowed(engine, pi, c.inst, ids)) continue;
-      const z = { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, ...(c.inst.owner !== pi ? { owner: c.inst.owner } : {}) };
+      const z = { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, ...(engine.physicalSide(c.inst) !== pi ? { owner: engine.physicalSide(c.inst) } : {}) };
       if (!out.some(o => o.heroIdx === z.heroIdx && o.slotIdx === z.slotIdx && (o.owner ?? pi) === (z.owner ?? pi))) out.push(z);   // W19a: ein Alice-Stapel nur einmal
     }
     return out;
@@ -537,7 +527,7 @@ module.exports = {
       source: 'external',
       sourceName: CARD_NAME,
       animationType: 'none',
-      fireHooks: true,
+      fireHooks: true, heldenUnabhaengig: true,
       ...(landSeite !== pi ? { heldSeite: landSeite } : {}),   // Styx 28.9.
     });
     if (!result) { sperren(); return false; }

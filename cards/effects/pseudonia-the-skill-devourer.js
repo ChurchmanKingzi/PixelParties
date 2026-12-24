@@ -214,7 +214,7 @@ function cpuSollAufnehmen(engine, d) {
 }
 
 module.exports = {
-  formwechselBehaelt: true,   // Engine `_formAblegen`: was sie selbst aufgenommen hat, behält sie auch unter einer aufgelegten Form
+  aufgenommenesRuht: true,   // Engine `_gewonneneRuhen`: unter einer aufgelegten Form (True Form …) wirkt nichts Aufgenommenes; ohne sie ist alles wieder da (Spielgestalter 24.12.2026)
   activeIn: ['hero'],
 
   /**

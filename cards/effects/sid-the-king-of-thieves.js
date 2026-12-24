@@ -111,6 +111,14 @@ module.exports = {
 
   activeIn: ['hero'],
 
+  /** Night, the Herald of Chess löscht Sid: „This Hero may use any … cards added this way as if they were level 0" gilt jetzt für sie. */
+  startTeilErben(engine, { seite, von, nach }) {
+    for (const ps of engine.gs.players) {
+      const filter = ps?._handLevelOffsetHeroFilter || {}, seiten = ps?._handLevelOffsetHeroSide || {};
+      for (const k of Object.keys(filter)) if (filter[k] === von && seiten[k] === seite) filter[k] = nach;
+    }
+  },
+
   hooks: {
     onBeforeHandDraw: async (ctx) => {
       const engine = ctx._engine;
@@ -160,7 +168,7 @@ module.exports = {
       // doesn't pop under the announcement banner. Puzzles have no
       // such announcement; skip the wait.
       engine.sync();
-      if (!engine.isPuzzle) {
+      if (!engine.isPuzzle && !ctx.gainedEffect) {
         await engine._delay(3800);
       }
 

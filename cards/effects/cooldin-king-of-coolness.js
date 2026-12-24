@@ -40,6 +40,15 @@ const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Cooldin, King of Coolness';
 
+/**
+ * Spielgestalter 24.12.2026: „Solange Cooldin warum auch immer keine Actions nutzen darf, ist sein Effekt nicht nutzbar" (die Area ist „an additional Action"): jede Aktionssperre des Spielers
+ * oder des Heroes (Kent, Overflowing Chalice, Backpack, Divine Gift of Skill, Plant Golem, Bound, Kombo …) und jede Sperre der Zusatzaktionen (Duigno, Mission ohne Ladung).
+ * Ausgegraut über `canActivateHeroEffect`, der Server lehnt damit ab.
+ */
+function keineAction(engine, pi, seite, heroIdx) {
+  return engine.heldAktionGesperrt(pi, seite, heroIdx) || !engine.canHeroPerformAction(seite, heroIdx) || engine.zusatzaktionGesperrt(pi);
+}
+
 /** Collect eligible Areas (lv ≤ 3) from a source array. Preserves duplicates. */
 function collectAreasFromSource(names, cardDB, source, engine, pi, heroIdx, seite = pi) {
   const out = [];
@@ -240,10 +249,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (!ps) return false;
-    // Spielgestalter-Entscheidung 18.11.2026: "Aktionssperre sperrt Cooldin" — die Area wird "as an additional Action" gespielt, und eine Zusatzaktion ist eine Aktion: unter der Aktionssperre
-    // (Overflowing Chalice, Kents Negativ-Gold-Sperre: `areActionsBlocked`) nicht wirkbar. Das Ruling vom 16.8. ("Terraform ist kein Aktions-Effekt": der Heldeneffekt kostet selbst keine Aktion)
-    // bleibt unberuehrt — gesperrt ist das Spielen der Area.
-    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // … ebenso unter Duigno und Mission of the Light Brigade ohne Ladung
+    if (keineAction(engine, pi, ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx)) return false;
     // Can only cast an Area if the caster's own Area zone is empty
     // (generic Area rule, enforced by validateActionPlay). We enforce it
     // here too so Cooldin's button grays out when the zone is occupied.
@@ -267,7 +273,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (engine.areActionsBlocked(pi) || engine.zusatzaktionGesperrt(pi)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
+    if (keineAction(engine, pi, ctx.cardHeroOwner ?? pi, heroIdx)) return false;   // zweite Absicherung (Sperre nach dem Angebot gesetzt): Einmal-Stempel bleibt frei (siehe `canActivateHeroEffect`)
 
     const cardDB = engine._getCardDB();
     const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);

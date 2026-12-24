@@ -18,7 +18,7 @@ gleich('Potion Launcher und Tuscan Mystic spielen auch andere Karten des Potion 
 gleich('mystic', 'mystic', [["Bird", ["Acid Vial"], ["Tuscan Mystic", "Bird"], [], ["Magnetic Potion"], 1], ["Icebolt", ["Acid Vial"], ["Tuscan Mystic"], [], ["Icebolt", "Magnetic Potion"], 1], ["Fireball", ["Acid Vial"], ["Tuscan Mystic"], [], ["Fireball", "Magnetic Potion"], 1]]);
 gleich('Luck und Preserve Counter folgen der Kontrolle — übernommene Heroes und Creatures in ihrer Spalte gehören dazu, abgegebene nicht', 'zaehler', [[true, false], true, [true, "Bird", false]]);
 gleich('Pavi — die beschworene Creature bekommt 1 HP, nicht die Kopie, die sie nachlegt', 'pavi', [1, 30]);
-gleich('Puppet-Tokens sind Ziele von Arcane Lamp und Healing Potion, Burn/Poison an ihnen trifft den Pool; ohne Tokens fallen Tri Fecta/Tri Ad auch nach Wiederbelebung und True Form', 'puppets', [3, 350, ["burned", 60], ["poisoned", 30], [0, true, 0], [0, true, 0], ["Tri Fecta, the Puppet Master", 0]]);
+gleich('Puppet-Tokens sind Ziele von Arcane Lamp und Healing Potion, Burn/Poison an ihnen trifft den Pool; ohne Tokens fallen Tri Fecta/Tri Ad auch nach Wiederbelebung; True Form legt den Startsatz mit an (Spielgestalter 24.12.2026)', 'puppets', [3, 350, ["burned", 60], ["poisoned", 30], [0, true, 0], [0, true, 0], ["Tri Fecta, the Puppet Master", 400]]);
 gleich('Codumbus unter Siege — die Karte bleibt im Deck, die 2 Karten werden gezogen', 'codumbus', [[true, false, 2], [true, false, 3]]);
 gleich('Frog Race Boat verstärkt auch Schaden, der nicht gesenkt werden kann', 'frog', [40, 140]);
 gleich('Declare the Winner — ein Opfer, das Guardian Angel zurückholt, ist geopfert: seine Karten werden gelöscht', 'winner', [true, 3, 1]);

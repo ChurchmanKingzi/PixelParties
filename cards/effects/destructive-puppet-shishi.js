@@ -135,7 +135,7 @@ module.exports = {
       if (!r || r.length !== 3) continue;
       if (distinctNames(r, targets)) sel = r;
     }
-    if (!sel) { lockPuppetActives(engine, pi, heldIdx, inst.id); engine.sync(); return true; }   // Kosten bezahlt, Effekt fizzelt
+    if (!sel) { lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, heldIdx, inst.id); engine.sync(); return true; }   // Kosten bezahlt, Effekt fizzelt
 
     // ── Gegner waehlt eines davon ──
     const three = sel.map(id => targets.find(t => t.id === id)).filter(Boolean);
@@ -153,7 +153,7 @@ module.exports = {
       await engine.actionDestroyCard({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, cardInstance: inst }, victim);
       engine.log('shishi_destroy', { player: ps.username, card: chosen.cardName, zone: victim.zone });
     }
-    lockPuppetActives(engine, pi, heldIdx, inst.id);
+    lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, heldIdx, inst.id);
     engine.sync();
     return true;
   },

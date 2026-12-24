@@ -9,8 +9,6 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { heroScriptOf } = require('./_gained-effects-shared');
-const { ZONES } = require('./_hooks');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 
 module.exports = {
@@ -39,38 +37,7 @@ module.exports = {
     // W16g (S03-13): spielbar nur, wenn die Wahl nachher auch eine AKTIVIERBARE Surprise anbietet — dieselbe Liste wie `onPlay`
     // (`_getEligibleTelekinesisTargets` inkl. `_canHeroActivateSurprise`: Schul-/Stufen-Voraussetzung des Wirtshelden, Negation,
     // Spell-Sperren). Sonst verpuffte die Karte samt Aktion ohne Zielwahl.
-    if (engine) return _getEligibleTelekinesisTargets(engine, playerIdx).length > 0;
-    // Als Vorgabe 29.9.: „a face-down Surprise you control" — Zonen nach
-    // Kontrolle, auch am geliehenen Helden (`_getAllSurpriseEntries`).
-    if (engine && _regulaereZonen(engine, playerIdx).some(e => {
-      const script = loadCardEffect(e.cardName);
-      if (!script?.isSurprise || script.canTelekinesisActivate === false) return false;
-      return typeof script.canTelekinesisActivate !== 'function' || script.canTelekinesisActivate(engine, playerIdx);
-    })) return true;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
-      // Bakhm support zones
-      if (engine) {
-        const heroScript = heroScriptOf(hero);
-        if (heroScript?.isBakhmHero) {
-          for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-            const slot = (ps.supportZones[hi] || [])[si] || [];
-            if (slot.length === 0) continue;
-            const inst = engine.cardInstances.find(c =>
-              c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.faceDown
-            );
-            if (!inst || !engine.istBakhmSlotSurprise(inst)) continue;   // Ruling 2.12.2026 (Rha'Bi): eine fremd verdeckt gelegte Karte ist keine Surprise
-            const cScript = loadCardEffect(inst.name);
-            if (cScript?.isSurprise && cScript.canTelekinesisActivate !== false) {
-              if (typeof cScript.canTelekinesisActivate !== 'function' || cScript.canTelekinesisActivate(engine, playerIdx)) return true;
-            }
-          }
-        }
-      }
-    }
-    return false;
+    return _getEligibleTelekinesisTargets(engine, playerIdx).length > 0;
   },
 
   hooks: {
@@ -138,88 +105,24 @@ module.exports = {
 };
 
 /**
- * Als Vorgabe 29.9.: regulaere Surprise Zones, die `playerIdx` kontrolliert
- * (eigene Spalte + geliehene Helden), Traeger lebend, nicht Frozen/Stunned.
- */
-function _regulaereZonen(engine, playerIdx) {
-  return (engine._getAllSurpriseEntries?.(playerIdx) || []).filter(e => {
-    if (e.isBakhmSlot) return false;
-    const hero = engine.gs.players[e.seite ?? playerIdx]?.heroes?.[e.heroIdx];
-    if (!hero?.name || hero.hp <= 0) return false;
-    return !(hero.statuses?.frozen || hero.statuses?.stunned);
-  }).map(e => ({ ...e, seite: e.seite ?? playerIdx }));
-}
-
-/**
- * Find all face-down surprises the player controls that can be
- * activated by Telekinesis.
+ * Als Vorgabe 29.9.: „a face-down Surprise you control" — Zonen nach Kontrolle (eigene Spalte + geliehene Helden), auch die verdeckten Surprises in Bakhms Support Zones
+ * (Spielgestalter 24.12.2026: sie gehorchen Bakhms Kontrolleur wie normale Surprises). Quelle ist der Aktivierungs-Sammler der Engine. `owner` = Brettseite.
  */
 function _getEligibleTelekinesisTargets(engine, playerIdx) {
-  const gs = engine.gs;
-  const ps = gs.players[playerIdx];
-  if (!ps) return [];
   const targets = [];
-
-  // Regular surprise zones — Als Vorgabe 29.9.: nach Kontrolle, `owner` = Brettseite.
-  for (const { seite, heroIdx: hi, cardName } of _regulaereZonen(engine, playerIdx)) {
+  for (const { seite, heroIdx: hi, cardName, isBakhmSlot, zoneSlot } of engine._getAllSurpriseEntries(playerIdx)) {
+    const hero = engine.gs.players[seite]?.heroes?.[hi];
+    if (!hero?.name || hero.hp <= 0 || hero.statuses?.frozen || hero.statuses?.stunned) continue;
     const script = loadCardEffect(cardName);
-    if (!script?.isSurprise) continue;
+    if (!script?.isSurprise || script.canTelekinesisActivate === false) continue;
     // Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte zählt als Surprise, ist aber nur mit eigenem Untertyp „Surprise" aktivierbar — sonst nicht anbieten.
     if (!engine.alsSurpriseAktivierbar(cardName)) continue;
-    if (script.canTelekinesisActivate === false) continue;
     if (typeof script.canTelekinesisActivate === 'function' && !script.canTelekinesisActivate(engine, playerIdx, { seite, heroIdx: hi })) continue;
-
     // Check hero can activate (spell school/level)
-    if (!engine._canHeroActivateSurprise(seite, hi, cardName, { reaktor: playerIdx })) continue;
-
-    targets.push({
-      id: `surprise-${seite}-${hi}`,
-      type: 'surprise',
-      owner: seite,
-      heroIdx: hi,
-      cardName,
-      isBakhmSlot: false,
-    });
+    if (!engine._canHeroActivateSurprise(seite, hi, cardName, { reaktor: playerIdx, ...(isBakhmSlot ? { isBakhmSlot: true } : {}) })) continue;
+    targets.push(isBakhmSlot
+      ? { id: `equip-${seite}-${hi}-${zoneSlot}`, type: 'equip', owner: seite, heroIdx: hi, slotIdx: zoneSlot, cardName, isBakhmSlot: true, bakhmZoneSlot: zoneSlot }
+      : { id: `surprise-${seite}-${hi}`, type: 'surprise', owner: seite, heroIdx: hi, cardName, isBakhmSlot: false });
   }
-
-  // Bakhm support zones (face-down surprise creatures)
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
-    const heroScript = heroScriptOf(hero);
-    if (!heroScript?.isBakhmHero) continue;
-
-    for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
-      if (slot.length === 0) continue;
-      const cardName = slot[0];
-      const inst = engine.cardInstances.find(c =>
-        c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
-      );
-      if (!inst?.faceDown) continue;
-      if (!engine.istBakhmSlotSurprise(inst)) continue;   // Ruling 2.12.2026 (Rha'Bi): eine fremd verdeckt gelegte Karte ist keine Surprise
-
-      const script = loadCardEffect(cardName);
-      if (!script?.isSurprise) continue;
-      if (script.canTelekinesisActivate === false) continue;
-    if (typeof script.canTelekinesisActivate === 'function' && !script.canTelekinesisActivate(engine, playerIdx)) continue;
-
-      // Check hero can activate (Bakhm bypasses this, but check anyway for consistency)
-      if (!engine._canHeroActivateSurprise(playerIdx, hi, cardName, { isBakhmSlot: true })) continue;
-
-      targets.push({
-        id: `equip-${playerIdx}-${hi}-${si}`,
-        type: 'equip',
-        owner: playerIdx,
-        heroIdx: hi,
-        slotIdx: si,
-        cardName,
-        isBakhmSlot: true,
-        bakhmZoneSlot: si,
-      });
-    }
-  }
-
   return targets;
 }

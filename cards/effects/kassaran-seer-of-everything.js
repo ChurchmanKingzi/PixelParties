@@ -81,6 +81,9 @@ async function bearbeiteZug(ctx, kartenName) {
 module.exports = {
   activeIn: ['hero'],
 
+  /** Night, the Herald of Chess löscht Kassaran: die angesagten Namen gelten für sie weiter. */
+  startTeilErben(engine, { alt, neu }) { if (deklariert(alt).length) neu._kassaranDeclared = [...deklariert(alt)]; },
+
   /** CPU: die drei haeufigsten Kartennamen des eigenen Decks ansagen, Angebote annehmen. */
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic') return undefined;
