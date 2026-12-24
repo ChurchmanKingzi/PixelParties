@@ -160,7 +160,7 @@ module.exports = {
       await engine.batchStatusWindow('frozen', async () => {
         for (const z of ziele) {
           engine._broadcastEvent('play_zone_animation', {
-            type: 'ice_encase', owner: oi,
+            type: 'ice_encase', owner: z.owner,
             heroIdx: z.heroIdx, zoneSlot: z.type === 'hero' ? -1 : z.slotIdx,
           });
           await einfrieren(engine, z, { dauer, appliedBy: pi, source: CARD_NAME });

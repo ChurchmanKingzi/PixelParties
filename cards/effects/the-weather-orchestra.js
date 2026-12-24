@@ -20,15 +20,14 @@
 //    (Barker-Muster, Als Vorgabe); `exactBudget: 12` + `distinctNames`
 //    (Client-Galerie v628/v629; die Galerie graut alles aus, was die
 //    Restsumme ueberschreitet, v630) und serverseitige Nachpruefung
-//    (verschiedene Namen, Summe GENAU 12, hoechstens `cap`).
-//    Obergrenze `cap` = min(3, freie Support Zones der EIGENEN Helden)
-//    (Als Regel 29.8.); gibt es mit den verfuegbaren Karten keine
-//    Kombination aus 1..cap verschiedenen Namen mit Summe 12, feuert
-//    der Effekt gar nicht (kein Prompt). Dann je Artefakt ein Zielplatz
-//    ueber `_orchestra-shared.equipDestinations` (BEIDE Seiten, lebende,
-//    nicht eingefrorene Helden, `canEquipToHero`-Gate — Storm Pianos
-//    „1 per game" greift hier mit) und das Ausruesten ueber
-//    `equipArtifactToHero` (Hook-Kette, Auftritt, kein Gold).
+//    (verschiedene Namen, Summe GENAU 12, hoechstens 3). Jedes Artifact
+//    geht nur dorthin, wo es normalerweise angelegt werden darf (auch an
+//    Gegner-Heroes, „a Hero you control" nur an eigene), und ALLE gewaehlten
+//    muessen unterkommen (Spielgestalter 24.12.2026): `kombis` nennt der
+//    Galerie die moeglichen Zusammenstellungen; gibt es keine, feuert der
+//    Effekt gar nicht (kein Prompt). Dann je Artefakt ein Zielplatz, der den
+//    uebrigen ihren Platz laesst (`_orchestra-shared.plaetzeMitRest`), und das
+//    Ausruesten ueber `equipArtifactToHero` (Hook-Kette, Auftritt, kein Gold).
 //    Aus dem Discard: die Discard-out-Sperre gilt (Eye of Ren).
 //  · Aktiver Effekt (`creatureEffect`, einmal pro Zug): ein Artefakt,
 //    das irgendeinem Helden ausgeruestet ist, in den Discard — ueber
@@ -36,8 +35,8 @@
 //    dort). Genau die Zuendung fuer die drei Instrumente.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
-const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
+const { istAngelegtesArtefakt } = require('./_equip-shared');
+const { isEquipArtifact, equipArtifactToHero, kommenAlleUnter, plaetzeMitRest } = require('./_orchestra-shared');
 const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared');
 
 const { loadCardEffect } = require('./_loader');
@@ -60,48 +59,34 @@ function singingOnBoard(engine) {
 }
 
 /**
- * Platz fuer Ausruestungen bei den eigenen, lebenden Helden: freie Basis-Support-Zones (0-2).
- * ★ Darion („All Artifacts equipped to this Hero share 1 Support Zone"): ein Held mit Equip-Stapel (oder wenigstens einer freien Zone, die den Stapel
- * eroeffnet) nimmt beliebig viele weitere Ausruestungen auf — er zaehlt dann als „unbegrenzt" (`Infinity`).
+ * Alle Zusammenstellungen aus 1–3 verschieden benannten Artifacts mit Summe GENAU 12, die KOMPLETT unterkommen, als Namenslisten. Ein Name kann je Quelle verschieden viel kosten
+ * (Race Boat Captain: Boote auf der Hand 4) — es genügt, wenn eine Mischung der Quellen passt.
  */
-function ownFreeBaseZones(engine, pi) {
-  const ES = require('./_equip-stack-shared');
-  let n = 0;
-  for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {   // „eigene" = kontrollierte Helden
-    if (hero.hp <= 0 || (seite !== pi && !engine.kontrollRechte(seite, hi).ausruesten)) continue;
-    const zonen = engine.gs.players[seite].supportZones[hi] || [];
-    let frei = 0;
-    for (let si = 0; si < require('./_hooks').grundZonen(engine.gs.players[seite], hi); si++) if ((zonen[si] || []).length === 0) frei++;
-    if (ES.teilenAktiv(engine, seite, hi) && (frei > 0 || ES.stapelPlatz(engine, seite, hi) >= 0)) return Infinity;
-    n += frei;
-  }
-  return n;
-}
-
-/** Gibt es eine Teilmenge aus hoechstens `maxN` Werten mit Summe genau `target`? */
-function hasExactSubset(costs, target, maxN) {
-  const vals = costs.filter(c => c > 0 && c <= target);
-  const rec = (start, remaining, left) => {
-    if (remaining === 0) return true;
-    if (left === 0) return false;
-    for (let i = start; i < vals.length; i++) {
-      if (vals[i] <= remaining && rec(i + 1, remaining - vals[i], left - 1)) return true;
+function moeglicheKombis(engine, pi, cards) {
+  const preise = new Map();
+  for (const c of cards) preise.set(c.name, [...new Set([...(preise.get(c.name) || []), c.cost])]);
+  const namen = [...preise.keys()], out = [];
+  const weiter = (start, liste, summen) => {
+    if (liste.length > 0 && summen.has(EXACT_COST) && kommenAlleUnter(engine, pi, liste)) out.push(liste);
+    if (liste.length === MAX_PIECES) return;
+    for (let i = start; i < namen.length; i++) {
+      const neu = new Set();
+      for (const s of summen) for (const p of preise.get(namen[i])) if (s + p <= EXACT_COST) neu.add(s + p);
+      if (neu.size > 0) weiter(i + 1, [...liste, namen[i]], neu);
     }
-    return false;
   };
-  return rec(0, target, maxN);
+  weiter(0, [], new Set([0]));
+  return out;
 }
 
 function equippedArtifactTargets(engine) {
-  const db = engine._getCardDB();
   const out = [];
   const stapel = new Map();   // Darion: Platz -> Ziel (ein Ziel je Platz, dahinter alle Equips des Stapels)
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (hasCardType(cd, 'Creature') && !engine.istEquipArtifact(inst)) continue;   // echte Artifact Creatures; ein von Tempeste Moana erwecktes Instrument bleibt ausgerüstet
-    const side = inst.controller ?? inst.owner;
+    // Artifact Creatures nicht; ein von Tempeste Moana erwecktes Instrument und ein als Artifact angelegter Hero (Shapeshifter, Initiation Ritual, Fern) schon.
+    if (!istAngelegtesArtefakt(engine, inst)) continue;
+    const side = engine.physicalSide(inst);
     // ★ Darion: mehrere Equips in EINEM Platz sind in der Zielwahl EIN Ziel (Platz-ID wie ueberall); welche Karte gemeint ist, fragt die Engine nach (`_disambiguateStackedTargets`).
     if (engine.istEquipArtifact(inst)) {
       const seite = engine.physicalSide(inst);
@@ -159,6 +144,25 @@ module.exports = {
     return true;
   },
 
+  /** CPU: die größte mögliche Zusammenstellung (die Galerie-Automatik kennt die Summe und die Plätze nicht). */
+  cpuResponse(engine, kind, p) {
+    if (kind !== 'generic' || p?.type !== 'cardGalleryMulti' || p.title !== CARD_NAME) return undefined;
+    for (const k of [...(p.kombis || [])].sort((a, b) => b.length - a.length)) {
+      const waehle = (i, summe) => {
+        if (i === k.length) return summe === EXACT_COST ? [] : null;
+        for (let j = 0; j < p.cards.length; j++) {
+          if (p.cards[j].name !== k[i]) continue;
+          const r = waehle(i + 1, summe + p.cards[j].cost);
+          if (r) return [j, ...r];
+        }
+        return null;
+      };
+      const idx = waehle(0, 0);
+      if (idx) return { selectedIndices: idx, selectedCards: idx.map(j => p.cards[j].name) };
+    }
+    return undefined;
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const inst = ctx.card;
@@ -173,7 +177,7 @@ module.exports = {
       // (Name, Quelle) EIN Eintrag — derselbe Name aus Hand, Discard und
       // Deck erscheint dreimal, der Spieler waehlt die Quelle selbst.
       // „different Artifacts" erzwingt die Galerie mit `distinctNames`.
-      const cards = [];
+      let cards = [];
       const add = (name, source) => {
         const cd = db[name];
         if (!cd || !isEquipArtifact(cd)) return;
@@ -190,26 +194,21 @@ module.exports = {
       cards.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));
       if (cards.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
-      // Obergrenze (Als Regel 29.8.): min(3, freie Support Zones der EIGENEN
-      // Helden). Nur eine freie Zone → nur ein einzelnes Equip mit Kosten
-      // genau 12 moeglich.
-      const cap = Math.min(MAX_PIECES, ownFreeBaseZones(engine, pi));
-      if (cap <= 0) { engine.log('weather_orchestra_no_zone', { player: ps.username }); return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true }); }   // W11/R4: wirkt nicht → Blob stumm
-
-      // Machbarkeit: gibt es ueberhaupt eine Kombination aus 1..cap
-      // VERSCHIEDENEN Namen mit Summe genau 12? Sonst feuert der Effekt
-      // schlicht nicht (kein Prompt).
-      const distinctCosts = [...new Map(cards.map(c => [c.name, c.cost])).values()];
-      if (!hasExactSubset(distinctCosts, EXACT_COST, cap)) {
-        engine.log('weather_orchestra_no_combo', { player: ps.username, cap });
+      // Nur Zusammenstellungen, die komplett unterkommen (Spielgestalter 24.12.2026); gibt es keine, feuert der Effekt nicht (kein Prompt).
+      const kombis = moeglicheKombis(engine, pi, cards);
+      if (kombis.length === 0) {
+        engine.log('weather_orchestra_no_combo', { player: ps.username });
         return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       }
+      const moeglich = new Set(kombis.flat());
+      cards = cards.filter(c => moeglich.has(c.name));
+      const cap = Math.max(...kombis.map(k => k.length));
 
       const result = await engine.promptGeneric(pi, {
         type: 'cardGalleryMulti', cards,
-        selectCount: cap, minSelect: 1, costKey: 'cost', exactBudget: EXACT_COST, distinctNames: true,
+        selectCount: cap, minSelect: 1, costKey: 'cost', exactBudget: EXACT_COST, distinctNames: true, kombis,
         title: CARD_NAME,
-        description: `Choose up to ${cap} different Artifacts with a combined Cost of EXACTLY ${EXACT_COST} — from your hand, deck or discard pile — and equip them to Heroes on the board for free.`,
+        description: `Choose up to ${cap} different Artifacts with a combined Cost of EXACTLY ${EXACT_COST} — from your hand, deck or discard pile — and equip all of them to Heroes on the board for free.`,
         confirmLabel: '🎼 Equip!', confirmClass: 'btn-success', cancellable: true,
       });
       if (!result || result.cancelled) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
@@ -221,15 +220,22 @@ module.exports = {
       const total = chosen.reduce((s, c) => s + c.cost, 0);
       // Serverseitige Nachpruefung (CPU-Antworten laufen nicht durch den Client):
       // hoechstens 3, verschiedene Namen, Summe GENAU 12.
-      if (chosen.length === 0 || chosen.length > cap || names.size !== chosen.length || total !== EXACT_COST) {
+      if (chosen.length === 0 || chosen.length > cap || names.size !== chosen.length || total !== EXACT_COST
+          || !kombis.some(k => k.length === names.size && k.every(n => names.has(n)))) {
         engine.log('weather_orchestra_invalid', { player: ps.username, total, count: chosen.length });
         return;
       }
 
       let placed = 0;
-      for (const c of chosen) {
-        const dests = equipDestinations(engine, pi, c.name, { sides: engine.gs.players.map((_, i) => i) });
-        if (dests.length === 0) continue;
+      const offen = [...chosen];
+      while (offen.length > 0) {
+        // Der Reihe nach, aber nur auf Plätze, die den übrigen noch einen lassen; ist das nicht mehr möglich (eine Reaktion hat Plätze belegt), so viele wie noch gehen.
+        const rest = (c) => offen.filter(x => x !== c).map(x => x.name);
+        let c = null, dests = [];
+        for (const k of offen) { dests = plaetzeMitRest(engine, pi, k.name, rest(k)); if (dests.length > 0) { c = k; break; } }
+        if (!c) for (const k of offen) { dests = engine.handEquipPlaetze(pi, k.name); if (dests.length > 0) { c = k; break; } }
+        if (!c) break;
+        offen.splice(offen.indexOf(c), 1);
         // `_eigeneStapelWahl`: Darion — hier wird ein PLATZ gewaehlt (auch Darions Stapel), keine Karte darin; die Engine fragt nicht nach „welches Equip?".
         const zoneTargets = dests.map(d => ({ id: `equip-${d.side}-${d.heroIdx}-${d.slotIdx}`, type: 'equip', owner: d.side, heroIdx: d.heroIdx, slotIdx: d.slotIdx, cardName: '', _eigeneStapelWahl: true }));
         let dest = dests[0];
@@ -245,7 +251,7 @@ module.exports = {
           const hit = ids && zoneTargets.find(t => t.id === ids[0]);
           if (hit) dest = dests.find(d => d.side === hit.owner && d.heroIdx === hit.heroIdx && d.slotIdx === hit.slotIdx) || dests[0];
         }
-        const placedInst = await equipArtifactToHero(engine, pi, c.name, dest.side, dest.heroIdx, dest.slotIdx, { from: c.source, source: CARD_NAME });
+        const placedInst = await equipArtifactToHero(engine, pi, c.name, dest.side, dest.heroIdx, dest.slotIdx, { from: c.source, source: CARD_NAME, alsSpiel: true });   // `alsSpiel`: liegt an einem Gegner-Hero wie von der Hand gespielt (Karte bleibt meine)
         if (placedInst) placed++;
       }
       engine.log('weather_orchestra_equip', { player: ps.username, pieces: chosen.map(c => c.name), placed });

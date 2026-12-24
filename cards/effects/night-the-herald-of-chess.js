@@ -67,6 +67,7 @@ async function benennenUm(engine, seite, heroIdx, neu) {
   if (!hero?.name || hero.name === neu) return false;
   const _alt = hero.name;
   hero.name = neu;
+  hero._umbenannt = { name: neu, karte: CARD_NAME };   // engine-direkt-ok: Night ändert nur den Namen — steigt sie später wieder auf diese Form ab, gilt IHR gedruckter Attack-Wert (`performDescend`)
   require('./_pythia-shared').heldUmbenannt(engine, hero, _alt);
   engine._clearHeroScriptCache(hero);
   const inst = engine.cardInstances.find(c => c.zone === 'hero' && c.owner === seite && c.heroIdx === heroIdx);
@@ -139,7 +140,7 @@ module.exports = {
         const h = gs.players[seite]?.heroes?.[a.idx];
         if (!h?.name) continue;
         // Hel: ihr eigenes Artifact wandert mit. Dessen max-HP-Bonus hängt danach an Night, darum zählt für die Summe Hels Wert OHNE es.
-        if (await loadCardEffect(a.effekt)?.vorLoeschenMitnehmen?.(engine, { seite, von: a.idx, nach: heroIdx, durch: CARD_NAME })) a.maxHp = h.maxHp;
+        if (await loadCardEffect(a.effekt)?.vorLoeschenMitnehmen?.(engine, { seite, von: a.idx, nach: heroIdx, durch: CARD_NAME })) a.maxHp = h.maxHp;   // engine-direkt-ok: Merkzettel der Auswahl, kein Hero
         const alt = { ...h };
         const ok = await engine.deleteHero(seite, a.idx, CARD_NAME, { skipAllDeadCheck: true });
         if (!ok) continue;

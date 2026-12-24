@@ -419,6 +419,7 @@ module.exports = {
         inst.faceDown = false;
         engine._addCardToState(inst);
         delete inst.counters[MARKE];   // erst jetzt (Ruling 2.12.2026): solange sie in der Support Zone lag, war sie keine Surprise
+        engine.meldeZugangPerEffekt(pi, inst.name, { quelle: CARD_NAME });   // „add all cards placed by this effect to your hand": Albrecht, Gatherer, Analyzer …
         engine.sync();
         }
 

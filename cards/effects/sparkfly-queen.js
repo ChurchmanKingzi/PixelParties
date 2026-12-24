@@ -494,7 +494,8 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     sourceArr.splice(srcIdx, 1);
     const newInst = await engine.handZugangFenster(ps, name, { source: CARD_NAME, originalOwner: oi });
     if (!newInst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
-    const newHandIdx = ps.hand.length - 1;
+    const newHandIdx = engine.handPlatzVon(pi, name, newInst);   // nicht das Handende: Albrecht kann beim Zugang schon gezogen haben
+    if (newHandIdx < 0) { genommen.push(name); continue; }       // schon wieder abgeworfen (Charm of Balance)
 
     newInst.originalOwner = oi;
 

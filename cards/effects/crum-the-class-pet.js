@@ -119,13 +119,10 @@ module.exports = {
     engine.sync();
     await engine._delay(650);
 
-    const spellInst = await engine.handZugangFenster(ps, spell, { source: CARD_NAME });
+    // Marke VOR den Hooks setzen (`nachZugang`): schon das Zugangs-Fenster kann die Hand umbauen (Albrecht zieht); das Handfeld folgt der Kopie ab hier von selbst.
+    const spellInst = await engine.handZugangFenster(ps, spell, { source: CARD_NAME, nachZugang: (idx) => engine.markiereZugendeLoeschung(pi, idx, spell, CARD_NAME) });
     if (!spellInst) { engine.sync(); return true; }   // Vampire on Fire: gelöscht statt hinzugefügt
     engine.noteHandZugangAusStapel(pi, spell, { pile: 'discard', source: CARD_NAME });   // W72a: Control Monitors
-    const spellIdx = ps.hand.length - 1;
-    // Marke VOR den Hooks setzen — ein Hook (z.B. ein Abwurf) koennte die
-    // Hand umbauen; das Handfeld folgt der Kopie ab hier von selbst.
-    engine.markiereZugendeLoeschung(pi, spellIdx, spell, CARD_NAME);
     engine.sync();
     await engine.runHooks('onCardAddedFromDiscardToHand', {
       playerIdx: pi, fromOwnerIdx: pi, addedCard: spellInst, addedCardName: spell,

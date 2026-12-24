@@ -35,10 +35,8 @@ function gegnerZiele(engine, oi) {
     if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // "all targets": Tokens/Artifact Creatures zaehlen (Als Sweep 9.10.)
-    // `owner` = physische Seite (fuer Animationen): gestohlene Kreaturen
-    // bleiben beim Besitzer stehen, dauerhaft versetzte beim Kontrolleur.
-    const seite = inst.stolenBy != null ? inst.owner : (inst.controller ?? inst.owner);
-    out.push({ type: 'creature', owner: seite, inst, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, name: inst.name });
+    out.push({ type: 'creature', owner: engine.physicalSide(inst),   // Brettseite (Animationen, Reaktionsfenster)
+      inst, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, name: inst.name });
   }
   return out;
 }

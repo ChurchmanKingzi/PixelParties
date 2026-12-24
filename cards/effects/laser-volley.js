@@ -259,7 +259,12 @@ module.exports = {
       // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen an das
       // Anti-AoE-Fenster (Deepsea Idol) — verschonte zaehlen auch dort
       // nicht mit.
-      await engine.beginAoeStrike(targets.filter(t => !sparedIds.has(t.id)).length, {
+      // Redirecting Aura: eigene Trefferschleife, also hier fragen; das neue Ziel steht danach zweimal in der Liste.
+      const treffer = targets.filter(t => !sparedIds.has(t.id)).map(t => (t.kind === 'hero'
+        ? { type: 'hero', owner: t.physOwner, heroIdx: t.heroIdx, t }
+        : { type: 'creature', inst: engine.cardInstances.find(c => c.id === t.instId), t }));
+      if (!idaEinzel) await engine.flaecheUmleiten({ name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi }, treffer, 'destruction_spell');
+      await engine.beginAoeStrike(treffer.length, {
         creatures: targets
           .filter(t => !sparedIds.has(t.id) && t.kind === 'creature')
           .map(t => engine.cardInstances.find(c => c.id === t.instId))
@@ -269,8 +274,7 @@ module.exports = {
         amount: VOLLEY_DAMAGE, type: 'destruction_spell', sourceOwner: pi,
       });
       try {
-      for (const t of targets) {
-        if (sparedIds.has(t.id)) continue;
+      for (const { t } of treffer) {
         const source = { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Wirkers
         if (t.kind === 'hero') {
           const hero = gs.players[t.physOwner]?.heroes?.[t.heroIdx];

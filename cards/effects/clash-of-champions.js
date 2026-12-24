@@ -48,7 +48,6 @@
 // ═══════════════════════════════════════════
 
 const { duell } = require('./_hero-duel-shared');
-const { hasCardType } = require('./_hooks');
 const { zweitwurfSchlaege } = require('./_second-target-shared');   // Wächter `check-zweitwurf-schlaege` („up to 3 times"); die Karte hat `fixedTargetCount`, einen Zweitwurf gibt es nie
 
 const CARD_NAME = 'Clash of Champions';
@@ -56,15 +55,13 @@ const ATK_BODEN = 80;
 const MAX_RUNDEN = 3;       // „up to 3 times or until one or both of them are defeated" (die Obergrenze verhindert Endlosschleifen durch Schadensverhinderung o. Ä.)
 const FEIER_MS = 2500;
 
-/** Trägt der Held (Brettseite `seite`) ein ARTIFACT als Ausrüstung? Ausgerüstete Helden und Anhängsel zählen nicht. */
+/** Trägt der Held (Brettseite `seite`) ein ARTIFACT als Ausrüstung? Ein als Artifact angelegter Hero (Shapeshifter, Initiation Ritual, Fern) zählt, Anhängsel nicht. */
 function traegtArtifact(engine, seite, heroIdx) {
   for (const inst of engine.cardInstances || []) {
     if (inst.zone !== 'support' || inst.heroIdx !== heroIdx || inst.faceDown) continue;
     if (engine.physicalSide(inst) !== seite) continue;
     if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
-    if (!engine.istEquipArtifact(inst)) continue;
-    const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
-    if (cd && hasCardType(cd, 'Artifact')) return true;
+    if (engine.istEquipArtifact(inst)) return true;
   }
   return false;
 }

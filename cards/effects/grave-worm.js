@@ -135,13 +135,14 @@ module.exports = {
 
       // ── Path A: re-track when GRAVE WORM ITSELF dies ──
       if (death.name === CARD_NAME && death.instId === ctx.card.id) {
-        // Merken, in welchem Schlag (Schadens-Stapel) dieser Wurm gestorben ist — auf Spielebene, nicht an einer
+        // Merken, wie viele Würmer in diesem Schlag (Schadens-Stapel) in die Ablage gefallen sind — auf Spielebene, nicht an einer
         // Listener-Instanz: veraltete Listener-Kopien aus anderen Zonen duerfen es nicht umgehen. Tode im SELBEN
-        // Schlag (Flaechenschaden) geschehen gleichzeitig; der Wurm lag dabei noch nicht „in der Ablage".
-        if (death.todStapel != null) {
-          const gsw = engine.gs;
+        // Schlag (Flaechenschaden) geschehen gleichzeitig; diese Würmer lagen dabei noch nicht „in der Ablage", die älteren schon.
+        if (death.todStapel != null && (death.ziel === undefined || death.ziel === 'discard')) {
+          const gsw = engine.gs, wem = death.originalOwner ?? death.owner;
           if (!gsw._graveWormTodStapel) gsw._graveWormTodStapel = {};
-          gsw._graveWormTodStapel[death.originalOwner ?? death.owner] = death.todStapel;
+          const alt = gsw._graveWormTodStapel[wem];
+          gsw._graveWormTodStapel[wem] = { stapel: death.todStapel, anzahl: (alt?.stapel === death.todStapel ? alt.anzahl : 0) + 1 };
         }
         const ownerPs = engine.gs.players[death.originalOwner ?? death.owner];
         if (!ownerPs) return;
@@ -152,8 +153,10 @@ module.exports = {
 
       // „… except \"Grave Worm\"": stirbt ein Grave Worm (egal welcher), loest das NIE den Effekt aus.
       if (death.name === CARD_NAME) return;
-      // Gleichzeitiger Tod im selben Schlag wie der eigene (Flaechenschaden): nicht reagieren.
-      if (death.todStapel != null && engine.gs._graveWormTodStapel?.[ctx.cardOwner] === death.todStapel) return;
+      // Gleichzeitiger Tod im selben Schlag (Flaechenschaden): nur ein Wurm, der schon VORHER in der Ablage lag, reagiert.
+      const mitgefallen = engine.gs._graveWormTodStapel?.[ctx.cardOwner];
+      if (death.todStapel != null && mitgefallen?.stapel === death.todStapel
+          && (engine.gs.players[ctx.cardOwner]?.discardPile || []).filter(n => n === CARD_NAME).length <= mitgefallen.anzahl) return;
 
       // ── Path B: revive trigger ──
       // Multi-copy dedup. The first Grave Worm listener to clear the

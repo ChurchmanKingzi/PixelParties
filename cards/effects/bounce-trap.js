@@ -38,6 +38,7 @@ module.exports = {
 
   surpriseCreatureEnterSupportTrigger(gs, ownerIdx, hostHeroIdx, info, engine) {
     if (!info || !info.cardInstance) return false;
+    if (info.cardInstance.zone !== 'support') return false;   // schon wieder weg (Cute Cat schickt sich beim Einsetzen selbst ab): nichts zurückzugeben
     if (engine?.handZugangGesperrt(engine.kartenBesitzerVon(info.cardInstance))) return false;   // Hand-Sperre des Besitzers: sie käme nicht auf die Hand
     // „an opponent's Support Zone" nach KONTROLLE des Helden (auch ein eigener, den der Gegner übernommen hat); die Brettseite nur ohne Helden.
     const held = gs.players[info.zoneOwner]?.heroes?.[info.heroIdx];

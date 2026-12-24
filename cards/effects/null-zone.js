@@ -68,6 +68,7 @@ module.exports = {
       // ── Pay cost ── (Normalweg: schon in `payActivationCost` bezahlt; sonst Fallback)
       if (!kostenSchonBezahlt(ctx)) await placePollutionTokens(engine, pi, 2, 'Null Zone', { promptCtx: ctx });
 
+      let verschont = null;   // Redirecting Aura: Heroes, die der Spell nicht mehr trifft
       // ── ★ W15a (Al, R01-10 + Q156): Fläche ohne Schaden — „hit by"-Surprises und Hand-Reaktionen über alle Ziele des Bretts, nach der Kostenzahlung ──
       {
         const ziele = [];
@@ -82,6 +83,7 @@ module.exports = {
         }
         const sr = await engine.statusHitSurpriseWindow(ctx.card, ziele.filter(z => z.type === 'hero'), 'magic_arts_spell', { ziele });
         if (sr?.effectNegated) return;
+        verschont = sr?.verschont;
       }
 
       // ── Apply effects ──
@@ -137,7 +139,7 @@ module.exports = {
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
           if (!hero?.name || hero.hp <= 0) continue;
-          if (hero.statuses?.nulled) continue; // Already nulled
+          if (hero.statuses?.nulled || verschont?.has(`${playerIdx}:${hi}`)) continue; // Already nulled
           engine._broadcastEvent('play_zone_animation', {
             type: 'null_zone_spiral', owner: playerIdx, heroIdx: hi, zoneSlot: -1,
           });

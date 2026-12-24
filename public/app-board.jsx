@@ -38797,7 +38797,7 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
         return prev.filter(i => i !== idx);
       }
       if (prev.length >= maxSelect) return prev;
-      if (quelleGesperrt(prev, idx)) return prev;
+      if (quelleGesperrt(prev, idx) || !kombiMoeglich(prev, idx)) return prev;
       // Late-stage unique-floor gate — when slots are at the floor,
       // only NEW unique-from-list names are allowed in. Re-derive
       // here against `prev` (toggleCard's setState callback runs
@@ -38844,12 +38844,18 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
   // `exactBudget` (v628, The Weather Orchestra): die Summe der `costKey`-
   // Werte der Auswahl muss GENAU diesen Wert treffen, sonst kein Confirm.
   const exactBudget = ep.exactBudget;
+  // `kombis` (The Weather Orchestra): Namenslisten der erlaubten Zusammenstellungen — bestätigt wird nur eine davon, ausgegraut ist alles, was zu keiner mehr führt.
+  const kombiMoeglich = (sel, idx = null) => {
+    if (!Array.isArray(ep.kombis)) return true;
+    const namen = [...sel, ...(idx != null ? [idx] : [])].map(i => cards[i]?.name);
+    return ep.kombis.some(k => (idx != null || k.length === namen.length) && namen.every(n => k.includes(n)));
+  };
   const meetsExactBudget = exactBudget == null
     || selected.reduce((sum, i) => sum + (cards[i]?.[costKey] || 0), 0) === exactBudget;
   const canConfirm = (validCounts
     ? validCounts.includes(selected.length)
     : (selected.length >= minSelect && selected.length <= maxSelect))
-    && meetsUniqueGate && meetsExactBudget;
+    && meetsUniqueGate && meetsExactBudget && kombiMoeglich(selected);
 
   const confirmSelection = () => {
     onRespond({
@@ -38974,7 +38980,7 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
               // still toggle them off if they made a mistake.
               const blockedByUniqueGate = onlyNewUniqueAllowed && !isSel && !isNewUniqueContribution(i);
               const blockedBySource = !isSel && quelleGesperrt(selected, i);
-              const dimmed = wouldExceedBudget || atMax || blockedByUniqueGate || wouldExceedTypeCap || dupName || blockedBySource;
+              const dimmed = wouldExceedBudget || atMax || blockedByUniqueGate || wouldExceedTypeCap || dupName || blockedBySource || (!isSel && !kombiMoeglich(selected, i));
               // Pile-side badge for Guardian Beast deletion pickers:
               // entries from the activator's discard pile carry
               // `pileSide: 'own'`, opp's pile entries `pileSide: 'opp'`.

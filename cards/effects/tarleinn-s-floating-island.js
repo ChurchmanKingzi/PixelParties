@@ -99,7 +99,7 @@ module.exports = {
       if (!ps) return;
       // Nothing to draw if their main deck is empty (skip the prompt
       // entirely — saves a "do nothing" Yes/No round-trip).
-      if (!(ps.mainDeck || []).length) return;
+      if (!(ps.mainDeck || []).length || require('./_draw-block-shared').drawBlockedFor(engine, targetOwner, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
 
       // Mark the per-turn slot BEFORE the prompt so a heal in the same
       // resolution chain can't double-trigger.

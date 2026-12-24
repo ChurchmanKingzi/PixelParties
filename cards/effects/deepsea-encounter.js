@@ -46,6 +46,11 @@ function _isCreatureTarget(t, engine) {
   return !isArtifactCreature(cd);
 }
 
+/** „a Creature in one of YOUR Heroes' Support Zones": es zählt, wer den Hero der Zone kontrolliert (auch ein übernommener), nicht die Brettseite. */
+function _inMeinerZone(engine, pi, t) {
+  return engine.zonenHerr(t.cardInstance) === pi;
+}
+
 /** W20b: leert die Rückgabe dieser Kreatur ihre Zone ganz (kein Alice-Stapel)? */
 function _zoneLeerNachRueckgabe(engine, t) {
   const i = t.cardInstance;
@@ -120,7 +125,7 @@ module.exports = {
     // W20b (Al, 20.10.2026: Opfer-Zonen-Regel für jede Beschwörung/Platzierung, die über das Entfernen EINER Karte eine Zone freimacht):
     // der Ersatz kommt in die Zone der Kreatur - nur Zonen, die ihre Rückgabe leert (kein Alice-Stapel).
     const ownCreatureTargets = targetedHeroes.filter(t =>
-      _isCreatureTarget(t, engine) && t.owner === pi && _zoneLeerNachRueckgabe(engine, t)
+      _isCreatureTarget(t, engine) && _inMeinerZone(engine, pi, t) && _zoneLeerNachRueckgabe(engine, t)
     );
     if (ownCreatureTargets.length === 0) return false;
 
@@ -135,7 +140,7 @@ module.exports = {
     if (!ps) return null;
 
     // Alle gewählten eigenen Creatures, für die es einen Ersatz gibt; sind es mehrere, wählt der Spieler, welche gemeint ist.
-    const moeglich = targetedHeroes.filter(t => _isCreatureTarget(t, engine) && t.owner === pi && _zoneLeerNachRueckgabe(engine, t)
+    const moeglich = targetedHeroes.filter(t => _isCreatureTarget(t, engine) && _inMeinerZone(engine, pi, t) && _zoneLeerNachRueckgabe(engine, t)
       && _ersatzListe(engine, pi, t.cardInstance.name, t.cardInstance).length > 0);
     if (moeglich.length === 0) return null;
     let tgt = moeglich[0];
@@ -152,6 +157,7 @@ module.exports = {
     const maxLevel = _maxStufe(engine, bouncedInst);
     const bouncedHeroIdx = bouncedInst.heroIdx;
     const bouncedSlotIdx = bouncedInst.zoneSlot;
+    const seite = engine.physicalSide(bouncedInst);   // „the same Support Zone": bei einem übernommenen Hero drüben
 
     // Pseudo-ctx for prompting the reactor.
     const promptCtx = engine._createContext(
@@ -165,7 +171,7 @@ module.exports = {
 
     // v1360 (Audit „same Support Zone"): Austritts-Listener (Rider Warg →
     // „als geopfert" → Corpse Cannibal) koennen den Platz sofort fuellen.
-    if (engine.supportSlotBelegt(pi, bouncedHeroIdx, bouncedSlotIdx)) {
+    if (engine.supportSlotBelegt(seite, bouncedHeroIdx, bouncedSlotIdx)) {
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
       return null;
     }
@@ -186,18 +192,18 @@ module.exports = {
       });
       if (!picked?.cardName || !replacements.some(r => r.name === picked.cardName)) return null;
       newName = picked.cardName;
-      hookExtras = await engine.platzKosten(newName, pi, bouncedHeroIdx, bouncedSlotIdx, pi, CARD_NAME);
+      hookExtras = await engine.platzKosten(newName, seite, bouncedHeroIdx, bouncedSlotIdx, pi, CARD_NAME);
       if (!hookExtras) abgelehnt.add(newName);
     }
     if (!engine._rxQuelleFuer(ps, newName)) return null;   // Hand zuerst, dann nutzbarer Vorrat
 
-    if (engine.supportSlotBelegt(pi, bouncedHeroIdx, bouncedSlotIdx)) {   // v1360
+    if (engine.supportSlotBelegt(seite, bouncedHeroIdx, bouncedSlotIdx)) {   // v1360
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
       return null;
     }
     const result = await engine.actionPlaceCreature(newName, pi, bouncedHeroIdx, bouncedSlotIdx, {
       source: 'hand', skipPileTransfer: true,   // die Karte verlässt die Hand erst, wenn die Platzierung feststeht (abgelehnt: sie bleibt dort)
-      sourceName: CARD_NAME,
+      sourceName: CARD_NAME, ...(seite !== pi ? { heldSeite: seite } : {}),
       animationType: 'deep_sea_bubbles',
       fireHooks: true,
       hookExtras: { ...hookExtras, _festeZone: true },   // „into the same Support Zone" (CARD_API „Feste Zone")
@@ -209,9 +215,9 @@ module.exports = {
     // post-target logic (see _engine.js around line 1392) swaps selected to
     // the returned target object.
     const newTarget = {
-      id: `equip-${pi}-${bouncedHeroIdx}-${bouncedSlotIdx}`,
+      id: `equip-${seite}-${bouncedHeroIdx}-${bouncedSlotIdx}`,
       type: 'equip',
-      owner: pi,
+      owner: seite,
       heroIdx: bouncedHeroIdx,
       slotIdx: bouncedSlotIdx,
       cardName: newName,

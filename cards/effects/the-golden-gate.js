@@ -47,8 +47,7 @@ module.exports = {
 
       // „that player" = Kontrolleur des Helden, in dessen Zone die Creature landet.
       const seite = engine.physicalSide(entering);
-      const hero = engine.gs.players[seite]?.heroes?.[entering.heroIdx];
-      const empfaenger = hero?.name ? engine.heroSideOf(seite, hero) : (entering.controller ?? entering.owner);
+      const empfaenger = engine.zonenHerr(entering);
       if (!Number.isInteger(empfaenger) || !engine.gs.players[empfaenger]) return;
       if (engine.spielerIstVonAreasAusgenommen(empfaenger)) return;   // W82 (Shipwrecked): der Empfaenger ist von Areas ausgenommen
 

@@ -23,7 +23,7 @@
 
 const { equipDestinations } = require('./_orchestra-shared');
 const { equippableEntries, chooseAndEquip, halfCost } = require('./_lolek-shared');
-const { isCreatureSource } = require('./_hooks');
+const { isCreatureSource, opferTod } = require('./_hooks');
 
 const CARD_NAME = 'Darion, the Blood-Crazy Groundskeeper';
 
@@ -55,7 +55,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
       if (gs.result) return;
       const defeated = ctx.defeated || [];
-      if (!defeated.some(d => istDieserHeld(ctx, d.source))) return;
+      if (!defeated.some(d => !opferTod(d) && istDieserHeld(ctx, d.source))) return;   // Opfer sind nicht „besiegt"
 
       const darion = { side: feld, heroIdx };
       // Equip-Artifacts aus Hand/Deck, die Darion tragen kann (Platz: sein Stapel/freie Zone) und deren halber Preis bezahlbar ist.

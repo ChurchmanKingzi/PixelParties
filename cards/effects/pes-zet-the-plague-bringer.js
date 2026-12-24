@@ -54,8 +54,8 @@ module.exports = {
       const enteringCard = ctx.enteringCard || ctx.card;
       if (!enteringCard) return;
       // Nur Kreaturen, die in die Support Zones EIGENER Helden kommen —
-      // nach Kontrolle statt Brettseite (Styx 28.9.), wie bei Ingo.
-      if ((enteringCard.controller ?? enteringCard.owner) !== pi) return;
+      // es zählt, wer den Hero der Zone kontrolliert, wie bei Ingo.
+      if (engine.zonenHerr(enteringCard) !== pi) return;
       const cd = engine.getEffectiveCardData(enteringCard) || engine._getCardDB()[enteringCard.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;
 

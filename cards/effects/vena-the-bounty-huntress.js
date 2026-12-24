@@ -44,20 +44,23 @@ const BOUNTY_DAMAGE = 150;
 
 /** Der von `pi`s Vena markierte Held, oder null. */
 function bountyFinden(engine, pi) {
-  const gegner = opponentOfGs(engine?.gs, pi);
-  const helden = engine?.gs?.players?.[gegner]?.heroes || [];
-  for (let hi = 0; hi < helden.length; hi++) {
-    const h = helden[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    if (h._bountyBy !== pi) continue;
-    return { owner: gegner, heroIdx: hi, hero: h };
+  // Beide Spalten: „a Hero your opponent controls" kann auch in der eigenen stehen (vom Gegner übernommen); markiert bleibt er, wer immer ihn danach kontrolliert.
+  const seiten = engine?.gs?.players || [];
+  for (let seite = 0; seite < seiten.length; seite++) {
+    const helden = seiten[seite]?.heroes || [];
+    for (let hi = 0; hi < helden.length; hi++) {
+      const h = helden[hi];
+      if (!h?.name || h.hp <= 0) continue;
+      if (h._bountyBy !== pi) continue;
+      return { owner: seite, heroIdx: hi, hero: h };
+    }
   }
   return null;
 }
 
 /** Marke setzen — vorher jede alte Marke DIESER Jaegerin loeschen. */
 function bountyMarkieren(engine, pi, owner, heroIdx) {
-  for (const h of engine?.gs?.players?.[owner]?.heroes || []) {
+  for (const ps of engine?.gs?.players || []) for (const h of ps?.heroes || []) {
     if (h && h._bountyBy === pi) delete h._bountyBy;
   }
   const ziel = engine?.gs?.players?.[owner]?.heroes?.[heroIdx];
@@ -75,17 +78,9 @@ function vermag(engine, pi) {
   catch { return false; }
 }
 
-/** Lebende gegnerische Helden als Zielobjekte. */
+/** Lebende Helden, die der Gegner GERADE kontrolliert (Kontrolle statt Spalte), als Zielobjekte. */
 function zieleSammeln(engine, pi) {
-  const gegner = opponentOfGs(engine?.gs, pi);
-  const helden = engine?.gs?.players?.[gegner]?.heroes || [];
-  const out = [];
-  for (let hi = 0; hi < helden.length; hi++) {
-    const h = helden[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    out.push({ id: `hero-${gegner}-${hi}`, type: 'hero', owner: gegner, heroIdx: hi, cardName: h.name });
-  }
-  return out;
+  return engine.getControlledHeroTargets(opponentOfGs(engine.gs, pi));
 }
 
 /**
@@ -99,13 +94,9 @@ function zieleSammeln(engine, pi) {
  * ueber die Zonenspiegel.
  */
 function supportKarten(engine, bounty) {
-  const treffer = engine.findCards({
-    controller: bounty.owner,
-    zone: 'support',
-    heroIdx: bounty.heroIdx,
-  });
-  return treffer
-    .filter(inst => inst?.name && inst.zoneSlot >= 0)
+  // „a card in that Hero's Support Zones": alles, was dort LIEGT (Brettseite), auch eine Creature, die gerade mir gehorcht (Deepsea Succubus).
+  return engine.findCards({ zone: 'support', heroIdx: bounty.heroIdx })
+    .filter(inst => inst?.name && inst.zoneSlot >= 0 && engine.physicalSide(inst) === bounty.owner)
     .map(inst => ({ inst, slot: inst.zoneSlot }))
     .sort((a, b) => a.slot - b.slot);
 }
@@ -354,7 +345,7 @@ module.exports = {
 
     // Zwischen Anzeige und Antwort kann sich alles geaendert haben.
     const nochDa = bountyFinden(engine, pi);
-    if (!nochDa || nochDa.heroIdx !== bounty.heroIdx) return false;
+    if (!nochDa || nochDa.hero !== bounty.hero) return false;
     if (!vermag(engine, pi) || engine.goldSpendBlocked(pi)) return false;   // G1 (A09-11): Goldsperre
 
     // Ueber `actionSpendGold`, nicht ueber `gold -=`: nur so feuern die

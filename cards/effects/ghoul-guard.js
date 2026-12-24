@@ -69,7 +69,9 @@ module.exports = {
 
       if (byOpponentEffect) {
         let n = 0;
-        for (const t of collectPlayerTargets(engine, opp, { notBleeding: true })) {
+        const alle = collectPlayerTargets(engine, opp, { notBleeding: true });
+        await engine.flaecheUmleiten(ctx.card, alle, 'creature');   // Redirecting Aura
+        for (const t of alle) {
           if (await bleedTarget(engine, t, CARD_NAME, pi, { animationType: 'bloody_cut' })) n++;
         }
         engine.log('ghoul_guard_bleed_all', { player: gs.players[pi]?.username, killer: src?.name || null, bled: n });

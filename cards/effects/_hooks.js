@@ -1408,8 +1408,17 @@ function verlaesstSelbst(ctx) {
     && ctx.fromHeroIdx === ctx.card.heroIdx && (ctx.fromZoneSlot == null || ctx.fromZoneSlot === ctx.card.zoneSlot);
 }
 
+/**
+ * „this Hero defeats a target": Opfer sind nicht vom Hero besiegt (Spielgestalter 24.12.2026), auch wenn sein Effekt oder die Karte, die er wirkt, sie verlangt. Für `onHeroKO`,
+ * `onHeroDefeatedWithoutDamage`, `onCreatureDeath`, `onCreatureDeathClaim` und die Einträge von `onTargetsDefeated`/`targetsDefeatedCondition`.
+ */
+function opferTod(e) {
+  return !!(e && (e.istOpfer || e.isSacrifice));
+}
+
 module.exports = {
   verlaesstSelbst,
+  opferTod,
   getrageneStatus,
   frostStumm,
   heldKoDurchSchaden,

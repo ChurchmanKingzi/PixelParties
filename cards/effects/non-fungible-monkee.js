@@ -65,9 +65,8 @@ module.exports = {
       const inst = ctx.enteringCard;
       if (!inst) return;
       if (!isMonkeeCreature(engine, inst)) return;
-      // "one of YOUR Heroes' Support Zones" — nur die eigene Seite.
-      const seite = inst.controller ?? inst.owner;
-      if (seite !== ctx.cardOwner) return;
+      // "one of YOUR Heroes' Support Zones" — wer den Hero der Zone kontrolliert.
+      if (engine.zonenHerr(inst) !== ctx.cardOwner) return;
       await zahleAus(engine, ctx.cardOwner, 'placed', inst.name);
     },
 

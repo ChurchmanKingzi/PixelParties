@@ -98,12 +98,21 @@ function getOwnCreatureTargets(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     targets.push({
-      id: `equip-${pi}-${inst.heroIdx}-${inst.zoneSlot}`,
-      type: 'equip', owner: pi, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+      id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
+      type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
       cardName: inst.name, cardInstance: inst,
     });
   }
   return targets;
+}
+
+/** Die getroffenen Creatures, die `pi` KONTROLLIERT — auch an einem übernommenen Hero (`t.owner` der Trefferliste ist meist die Brettseite). */
+function getroffeneEigene(engine, pi, targetedHeroes) {
+  const treffer = (targetedHeroes || []).filter(t => t.type === 'equip' || t.type === 'creature');
+  return getOwnCreatureTargets(engine, pi).filter(c => treffer.some(t => {
+    const inst = t.cardInstance || t.inst;
+    return inst ? inst.id === c.cardInstance.id : t.owner === c.owner && t.heroIdx === c.heroIdx && t.slotIdx === c.slotIdx;
+  }));
 }
 
 /** Apply the Golden Wings buff + immunity flags to a specific creature instance. */
@@ -223,10 +232,7 @@ module.exports = {
     const srcOwner = sourceCard.controller ?? sourceCard.owner ?? -1;
     if (srcOwner === pi) return false;
 
-    const hasOurHitCreature = (targetedHeroes || []).some(t =>
-      (t.type === 'equip' || t.type === 'creature') && t.owner === pi
-    );
-    if (!hasOurHitCreature) return false;
+    if (getroffeneEigene(engine, pi, targetedHeroes).length === 0) return false;
 
     return hasValidContext(gs, pi, engine);
   },
@@ -238,12 +244,7 @@ module.exports = {
    * hit. A single creature is auto-selected; multiple prompt a pick.
    */
   async postTargetResolve(engine, pi, targetedHeroes /* , sourceCard */) {
-    const ourHitIds = new Set(
-      (targetedHeroes || [])
-        .filter(t => (t.type === 'equip' || t.type === 'creature') && t.owner === pi)
-        .map(t => `equip-${t.owner}-${t.heroIdx}-${t.slotIdx}`)
-    );
-    const candidates = getOwnCreatureTargets(engine, pi).filter(t => ourHitIds.has(t.id));
+    const candidates = getroffeneEigene(engine, pi, targetedHeroes);
     if (candidates.length === 0) return null;
 
     const promptCtxShim = {
