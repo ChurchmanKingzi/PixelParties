@@ -80,6 +80,7 @@ const { JETPACK_NAME, hasEquipped, checkMoniaAscension, quellName, angenommenesA
 const KB = require('./_kreaturen-bilanz');
 const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Cool Rescuer Monia';
+const AUFTRITT_MS = 600;   // Haltezeit zwischen Karteneinblendung und Dash (wie Cool Birthday Girl Monia)
 
 /**
  * Angenommen: Kosten zahlen (W77a: 2 Karten als EIN Batzen, einzeln abgeworfen; Boris darf sie ignorieren, die Negation gilt trotzdem), dann ist die Auslösung kettbar („you may … to
@@ -88,6 +89,8 @@ const CARD_NAME = 'Cool Rescuer Monia';
 async function schutzAusloesen(engine, pi, heroIdx, key, gewaehlt, info) {
   angebotMerken(engine.gs, key, pi, true);   // schon jetzt: der Abwurf selbst darf keine zweite Frage zum selben Effekt auslösen
   await kostenZahlen(engine, pi, gewaehlt, CARD_NAME);
+  // Auftritt: ihr Kartenbild links neben dem Feld, bei jeder Annahme (auch wenn die Auslösung gleich negiert wird — der Gegner sieht, worauf er antwortet); der Dash folgt danach (Spielgestalter 24.12.2026).
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, delayMs: AUFTRITT_MS });
   if (!(await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx, info))) return true;
   const angebot = (engine.gs._moniaAngebote || []).findLast(a => a.key === key && a.pi === pi);
   if (angebot) angebot.seite = null;   // zählt ab jetzt wie abgelehnt

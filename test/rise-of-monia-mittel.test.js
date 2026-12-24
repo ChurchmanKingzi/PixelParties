@@ -25,6 +25,7 @@ const FAELLE = [
   ['insel', 'Flying Island: Artifact Creatures, Necromancy und Army of the Cute nutzen die Inselzonen, Ausrüstung nicht', { robird: [true, 'Robird'], blade: [false, ''], necro: 'Bird', army: 'Cute Bunny' }],
   ['bogen', 'Heart-Shaped Bow: der Angriff löst Aquatic Shield nicht aus', { ohne: true, mit: false }],
   ['monia', 'Cool Rescuer Monia wird je Aktivierung und bei Stufenänderungen gefragt', { je: [1, 1], stufe: 1 }],
+  ['moniaAuftritt', 'Cool Rescuer Monia: beim Retten erst ihr Kartenbild, dann der Dash', { schaden: [['card_reveal', 'play_ram_animation'], 1, 2], zerstoeren: [['card_reveal', 'play_ram_animation'], 1, 2] }],
   ['kidnapping', 'MOE Shield wird gegen Kidnapping angeboten und negiert es', { fragen: 1, liegt: ['Bird'] }],
   ['singing', 'Singing rechnet mit der aktuellen Stufe', { eins: true, zwei: false }],
   ['mini', 'Cute Annoyance Mini beschwört gefesselt nicht zusätzlich', { frei: { zone: ['Cute Bird'], hand: [] }, bound: { zone: [], hand: ['Relic in the Sky', 'Cute Bird'] } }],
