@@ -122,7 +122,7 @@ function martyrium() {
   const brennen = (n = 5) => { for (let i = 0; i < n; i++) P({ x: B.x + rr(-14, 14), y: B.y - B.hoch - 14 + rr(-9, 9), vx: rr(6, 40), vy: rr(-30, 20), g: -12, dr: 1, ramp: RAMP.fire.slice(1), L: rr(320, 900), s: ri(2, 5), layer: 'w' }); };
   // 1. Bartas rammt los, auf Alice zu; die Zeit stockt, Martyry kommt
   halte('reaction_chain_update', function* () {
-    for (const e of ['play_ram_animation', 'Z:heal_sparkle', 'Z:flame_strike', 'Z:flame_engulf']) film.sperre.add(e); on('Z:flame_strike', () => { }); on('Z:flame_engulf', () => { }); STILL.add('Stellan, the Calm Cat').add('Bomb Berserker Bartas');
+    for (const e of ['play_ram_animation', 'play_schutz_dash', 'play_schutz_dash_ende', 'Z:heal_sparkle', 'Z:flame_strike', 'Z:flame_engulf']) film.sperre.add(e); on('Z:flame_strike', () => { }); on('Z:flame_engulf', () => { }); STILL.add('Stellan, the Calm Cat').add('Bomb Berserker Bartas');
     look(BB, 2.3, 550, { r: 2 }); mode(.3, .6, 500); yield 500; const h = hero(...BB), a = hero(...AL); circle(h.x, h.foot, { r: 62, dur: 1100, ramp: RAMP.fire, n: 7, sp: 4 }); charge(h.x, h.y, { n: 170, dur: 800, ramp: RAMP.fire, r: 120 }); flames(h.x, h.foot, { w: 26, dur: 900, n: 7 }); snd('booster_buildup', .8, 1.5); cam.go({ z: 2.7 }, 850, 'i'); yield 850;
     B = laeufer(BB, RUFER.bartas, 'Bomb Berserker Bartas'); S = laeufer(ST, RUFER.stellan, 'Stellan, the Calm Cat'); B.spurFarbe = RAMP.fire[3]; S.spurFarbe = RAMP.wind[2]; B.funken = RAMP.fire; S.funken = RAMP.wind; bahn = [a.x + 8, a.foot + 6];
     { const q = grab(...BB); if (q) verbrennen(q.px.map(([x, y]) => [Math.round(q.x) + x, Math.round(q.y) + y, y / q.h]), B.x, B.y, { dur: 560, layer: 'f' }); yield 520; B.vogel = alsVogel; lage(0); entpuppt(B.x, B.y - 14, B.y, 3); }
