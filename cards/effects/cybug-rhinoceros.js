@@ -54,6 +54,7 @@ const { collectNonHeroBoardTargets } = require('./_targeting-shared');
 
 const CARD_NAME = 'Cybug RHINOCEROS';
 const FUEL_CARD = 'Excavator Bucket';
+const KAEFER = '';   // Nashornkäfer (U+E901): eigenes Zeichen der Pixelschrift, gezeichnet in scripts/pixel-emoji/handarbeit.json; Unicode kennt keinen
 // Standzeit des Erdrisses, bevor die Karte weggeraeumt wird.
 const ERDRISS_MS = 620;
 
@@ -124,7 +125,7 @@ module.exports = {
       const ziele = freieZiele(engine, ctx.card);
       const ids = await engine.promptEffectTarget(pi, ziele, {
         title: CARD_NAME, source: CARD_NAME, description: 'Choose any card in a Support or Area Zone and send it to the discard pile.',
-        confirmLabel: '🦏 Bulldoze!', confirmClass: 'btn-danger', dealsDamage: false, allowNonCreatureEquips: true, exclusiveTypes: true,
+        confirmLabel: `${KAEFER} Bulldoze!`, confirmClass: 'btn-danger', dealsDamage: false, allowNonCreatureEquips: true, exclusiveTypes: true,
         minRequired: 1, maxTotal: 1, alwaysConfirmable: false, cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt und bezahlt
       });
       const ziel = ziele.find(z => z.id === (Array.isArray(ids) ? ids[0] : ids));
