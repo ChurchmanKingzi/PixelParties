@@ -67,7 +67,7 @@
 //     into discardPile, so we splice and re-push.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
+const { andereHandIndizes } = require('./_hand-resolve');
 const { canHeroSummon } = require('./_summon-eligibility');
 const CARD_NAME = 'Cute Hydra';
 const RESCUE_HAND_THRESHOLD = 3;
@@ -114,9 +114,7 @@ function zaehleGegnerZiele(engine, pi) {
   let viableTargets = 0;
   if (opp) {
     for (const h of (opp.heroes || [])) if (h?.name && h.hp > 0) viableTargets++;
-    for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
-      for (let z = 0; z < kreaturZonenZahl(opp.supportZones?.[hi]); z++) if ((opp.supportZones?.[hi]?.[z] || []).length > 0) viableTargets++;
-    }
+    viableTargets += engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === engine.opponentOf(pi) && engine.istTarget(c)).length;
   }
   return viableTargets;
 }
@@ -248,13 +246,10 @@ module.exports = {
   canSummon(ctx) {
     const ps = ctx._engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
-    const hand = ps.hand || [];
     // If Hydra is in hand, she'll leave on summon — the discardable
-    // pool is hand minus 1. If she's elsewhere (deck-tutor, etc.),
-    // hand is the discardable pool as-is.
-    const hydraInHand = hand.includes(CARD_NAME);
-    const discardablePool = hydraInHand ? hand.length - 1 : hand.length;
-    return discardablePool >= SUMMON_DISCARD_MIN;
+    // pool is hand minus 1. If she's elsewhere (deck-tutor, Crestina's
+    // pool, etc.), hand is the discardable pool as-is.
+    return andereHandIndizes(ps, CARD_NAME).length >= SUMMON_DISCARD_MIN;
   },
 
   // ── 1. DELETE-RESCUE (universal) ───────────────────────────────
@@ -273,7 +268,7 @@ module.exports = {
     // at least one Hero who can host a fresh Lv5 Cute Hydra summon
     // RIGHT NOW (alive, not Frozen/Stunned, free Support slot, meets
     // school + level requirements; controller not summon-locked).
-    if ((ps.hand || []).length < RESCUE_HAND_THRESHOLD) return;
+    if (engine.handSizeWithoutResolving(pi) < RESCUE_HAND_THRESHOLD) return;
     const hosts = getHostHeroes(engine, pi);
     if (hosts.length === 0) return;
 

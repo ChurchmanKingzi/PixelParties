@@ -205,7 +205,8 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
-    const gold = engine.goldSpendBlocked?.(pi) ? 0 : Math.max(0, ps?.gold || 0);
+    const budget = engine.goldBudget(pi);   // samt Kredit (Kent) und Goldsperre
+    const gold = Number.isFinite(budget) ? budget : Math.max(0, ps?.gold || 0);
     let betrag = 0;
     if (gold > 0) {
       const optionen = [];

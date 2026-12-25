@@ -6,31 +6,10 @@
 // ═══════════════════════════════════════════
 
 /**
- * Wie viele Ticks braucht "until the end of your next turn"?
- *
- * GEMESSEN (9.8., `processStatusExpiry('END')`): die Frost-Dauer laeuft
- * AUSSCHLIESSLICH am Zugende des KONTROLLEURS des eingefrorenen Ziels
- * herunter — die Schleife geht nur ueber `gs.players[activePlayer]` und
- * ueber dessen Kreaturen. Damit bedeutet derselbe Kartentext je nach
- * Seite eine andere Zahl:
- *
- *  • EIGENES Ziel: der erste Tick faellt noch in diesen Zug, der zweite
- *    ans Ende des eigenen naechsten — also **2**. Die frueheren 3 liefen
- *    bis zum Ende des UEBERNAECHSTEN eigenen Zuges (Als Befund: die CPU
- *    fror ihren eigenen Helden ein und blieb drei Runden stehen).
- *  • GEGNERISCHES Ziel: dort tickt es an SEINEN Zugenden. Mit **1** ist
- *    er genau seinen naechsten Zug lang eingefroren; 2 wuerde ihn zwei
- *    volle Zuege lahmlegen und den Text deutlich ueberschiessen.
- *
- * Im GEGNERZUG beschworen (Reaktionen, Place-Effekte) stimmt keine der beiden Zahlen: das naechste
- * Zugende eines gegnerischen Ziels ist das des LAUFENDEN Zuges, ein eigenes Ziel haette nur noch EIN
- * eigenes Zugende. Dort haengt der Ablauf darum fuer beide Seiten am Ende MEINES naechsten Zuges
- * (`endetMitZugVon`, Engine `_taueMitZugende`).
+ * „until the end of your next turn": der Frost hängt am Ende MEINES nächsten Zuges, gleich auf welcher Seite das Ziel steht und in wessen Zug der Slime kommt
+ * (`endetMitZugVon`, Engine `_taueMitZugende`) — nicht an den Zugenden des Ziel-Kontrolleurs, sonst taute ein gegnerisches Ziel schon am Ende seines Zuges auf.
  */
-function frostDauer(engine, casterIdx, targetOwnerIdx) {
-  if (engine.gs.activePlayer !== casterIdx) return { duration: 1, endetMitZugVon: casterIdx };
-  return { duration: targetOwnerIdx === casterIdx ? 2 : 1 };
-}
+const frostDauer = (casterIdx) => ({ duration: 1, endetMitZugVon: casterIdx });
 
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
@@ -62,7 +41,7 @@ module.exports = {
         appliesStatus: 'frozen',
         confirmLabel: 'Freeze!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
@@ -80,8 +59,7 @@ module.exports = {
 
       if (target.type === 'hero') {
         await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
-          // Dauer siehe `frostDauer` — sie haengt am (dauerhaften) KONTROLLEUR des Ziels.
-          ...frostDauer(engine, ctx.cardOwner, engine.dauerKontrolleurVonHeld(target.owner, target.heroIdx)),
+          ...frostDauer(ctx.cardOwner),
           appliedBy: ctx.cardOwner, animationType: 'ice_encase' });
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.zielKreatur(target);
@@ -92,9 +70,7 @@ module.exports = {
           await engine.applyCreatureStatus(inst, 'frozen', {
             sourceOwner: ctx.cardOwner,
             source: 'Icy Slime',
-            // Dieselbe Rechnung wie beim Helden — der Kreatur-Zaehler
-            // laeuft ebenfalls nur am Zugende des Kontrolleurs herunter.
-            ...frostDauer(engine, ctx.cardOwner, engine.dauerKontrolleurVon(inst)),   // (`frozenDuration` kennt applyCreatureStatus nicht)
+            ...frostDauer(ctx.cardOwner),
           });
         }
       }

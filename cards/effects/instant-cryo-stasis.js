@@ -38,7 +38,7 @@ module.exports = {
   /** Grau, solange keine einfrierbare gegnerische Creature steht. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    return freezbareCreatures(engine, pi).length > 0;
+    return freezbareCreatures(engine, pi).some(t => engine.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));
   },
 
   hooks: {

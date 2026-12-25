@@ -121,11 +121,10 @@ module.exports = {
 
       if (!result || result.cancelled || !result.cardName) return;
 
-      // Resolve the pick. Hand takes priority over deck — if the
-      // chosen name exists in both, we don't shuffle the deck
-      // unnecessarily.
+      // Resolve the pick: der gewählte Eintrag (Name + Quelle); nennt die Antwort keine Quelle, Hand vor Deck.
       const pickedName = result.cardName;
-      const picked = candidates.find(c => c.name === pickedName && c.source === 'hand')
+      const picked = candidates.find(c => c.name === pickedName && c.source === result.source)
+                  || candidates.find(c => c.name === pickedName && c.source === 'hand')
                   || candidates.find(c => c.name === pickedName);
       if (!picked) return;
 
@@ -167,8 +166,8 @@ function _matchesKind(cd, kind) {
 
 /**
  * Build the deck+hand candidate list of opposite-type plays. Hand
- * entries first (deck dedup skips names already added from hand);
- * each entry is `{ name, source: 'hand' | 'deck' }`. Filter by
+ * entries first; gleicher Name in Hand und Deck = zwei Einträge
+ * („Mehrere Quellen = ein Picker", CARD_API); each entry is `{ name, source: 'hand' | 'deck' }`. Filter by
  * `heroMeetsLevelReq` so the player doesn't see un-castable picks.
  */
 function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
@@ -190,13 +189,13 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
   // when their `spellPlayCondition` would refuse the cast.
   const handEligible = engine.getHeroEligibleActionCards(pi, heroIdx, feld) || [];
   for (const name of handEligible) {
-    if (seen.has(name)) continue;
+    if (seen.has(`${name}|hand`)) continue;
     const cd = cardDB[name];
     if (!_matchesKind(cd, kind)) continue;
     // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): dieselben Tore wie ein Effekt-Guss (`kannSofortWirken`): Frost/Betäubung, Duigno/Mission („as an additional Action"),
     // Rioting Village, Nasty Prank, Divine Gift of Creation, Thalia … — ohne Hand, Stufe und Wisdom (die prüft dieser Sammler selbst).
     if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true, ausHand: true })) continue;
-    seen.add(name);
+    seen.add(`${name}|hand`);
     out.push({ name, source: 'hand' });
   }
 
@@ -206,7 +205,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
   // to the eligibility contract stay easy to backport here.
   if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return out;   // Knight of Kings [B]: nur die Hand
   for (const name of ps.mainDeck || []) {
-    if (seen.has(name)) continue;
+    if (seen.has(`${name}|deck`)) continue;
     const cd = cardDB[name];
     if (!cd) continue;
     if (!_matchesKind(cd, kind)) continue;
@@ -235,7 +234,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
     }
     if (!engine.spielbedingungErfuellt(script, pi, true)) continue;
     if (!engine.kannSofortWirken(pi, heroIdx, name, feld, { alsZusatzaktion: true })) continue;   // ★ 14.12.2026: s. o. — vorher fehlten hier alle Karten-/Spielersperren (Creation, Rioting Village, Silence …)
-    seen.add(name);
+    seen.add(`${name}|deck`);
     out.push({ name, source: 'deck' });
   }
   return out;

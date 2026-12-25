@@ -88,7 +88,7 @@ module.exports = {
     const r = await returnSupportCreatureToHand(engine, inst, CARD_NAME, { sourceOwner: pi, animationType: 'summon', selbst: true });
     if (!r?.returned) { delete gs.hoptUsed[riegel(pi)]; return false; }   // nichts passiert (z. B. immun) → der Riegel bleibt frei
     // Gelöscht statt zurückgenommen (Ankhota)? Dann „add back" ist nicht geschehen → kein Rabatt.
-    if (inst._ankhotaGeloescht) return true;
+    if (!r.aufHand) return true;
     engine.spellRabattVormerken(pi, RABATT, CARD_NAME);
     engine.log('wendy_discount', { player: gs.players[pi]?.username, amount: RABATT });
     engine.sync();

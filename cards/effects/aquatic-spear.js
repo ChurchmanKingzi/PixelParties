@@ -25,7 +25,6 @@
 //     Aquatic-Nachschub.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { offerAquaticReplacement, cpuPickReplacement } = require('./_aquatic-shared');
 
 const CARD_NAME = 'Aquatic Spear';
@@ -34,7 +33,6 @@ const DAMAGE = 80;   // v1444 (Als Vorgabe 26.9.): vorher 100
 /** Zielpool des Riders: alle lebenden Helden + offenen Creatures. */
 function allBoardTargets(engine) {
   const gs = engine.gs;
-  const cardDB = engine._getCardDB();
   const out = [];
   for (let owner = 0; owner < engine.playerCount(); owner++) {
     const ps = gs.players[owner];
@@ -46,8 +44,7 @@ function allBoardTargets(engine) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     const owner = engine.physicalSide(inst);   // IDs = Brettseite, nicht Kontrolle (Styx 28.9.; geliehene Kreatur)
     out.push({
       id: `equip-${owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
@@ -153,7 +150,7 @@ module.exports = {
         description: `Deal ${DAMAGE} damage to any target on the board.`,
         confirmLabel: '🔱 Pierce!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       if (!t) return null;
@@ -194,7 +191,7 @@ module.exports = {
         description: `Deal ${DAMAGE} damage to any target on the board.`,
         confirmLabel: '🔱 Pierce!',
         confirmClass: 'btn-danger',
-        cancellable: false, // "deal 80 damage" ohne "you may" — Pflicht
+        cancellable: false, // pflichtwahl: "deal 80 damage" ohne "you may" — Pflicht
         maxTotal: 1,
         minRequired: 1,
         dealsDamage: true,

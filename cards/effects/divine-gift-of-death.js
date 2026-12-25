@@ -34,11 +34,12 @@
 // ═══════════════════════════════════════════
 
 /**
- * Walk both players' Hero rows and return all dead Heroes as
+ * Walk both players' Hero rows and return all dead Heroes that can be revived
+ * (not under Metamorphosis of Serket; the card sets max HP 50 itself) as
  * promptEffectTarget-shaped entries. Targets are scoped by their actual
  * owner (so reviving routes through the correct player's side).
  */
-function getDeadHeroes(gs) {
+function getDeadHeroes(gs, engine) {
   const targets = [];
   for (let pIdx = 0; pIdx < (gs.players || []).length; pIdx++) {
     const ps = gs.players[pIdx];
@@ -46,6 +47,7 @@ function getDeadHeroes(gs) {
       const hero = ps.heroes[hi];
       if (!hero?.name) continue;
       if (hero.hp > 0) continue;
+      if (engine && !engine.canReviveHero(hero, { maxHpCap: 50 })) continue;
       targets.push({
         id: `hero-${pIdx}-${hi}`, type: 'hero',
         owner: pIdx, heroIdx: hi,
@@ -56,13 +58,18 @@ function getDeadHeroes(gs) {
   return targets;
 }
 
+/** Die davon, die `pi` führt (mehr darf ein geblendeter Nutzer nicht wählen). */
+const eigeneTote = (gs, engine, pi) => getDeadHeroes(gs, engine).filter(t => engine.zielSeite(t, t.owner) === pi);
+
 /** Casting Hero's Support Magic count from their own ability zones. */
 function supportMagicLevelOfHero(engine, ps, heroIdx) {
   return engine.skalierStufe('Support Magic', engine.gs.players.indexOf(ps), heroIdx, engine.gs.players.indexOf(ps));   // W4a: harte Negierung -> Stufe 0; W16g (S01-20): + Xals Support-Zonen-Stapel
 }
 
 module.exports = {
+  // Blinded: nur eigene Ziele — ohne eigenen besiegten Hero grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ gs, engine, pi }) => eigeneTote(gs, engine, pi).length > 0,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   oncePerGame: true,
   oncePerGameKey: 'divineGift',
@@ -86,8 +93,9 @@ module.exports = {
    */
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
-    if (getDeadHeroes(gs).length < 2) return false;
-    return supportMagicLevelOfHero(engine, gs.players[engine.heldSeiteFuer(pi, heroIdx)], heroIdx) >= 2;   // Zonen des Wirkers auf seiner Brettseite (geliehener Held)
+    const seite = engine.heldSeiteFuer(pi, heroIdx);
+    if ((engine._isHeroBlinded(seite, heroIdx) ? eigeneTote(gs, engine, pi) : getDeadHeroes(gs, engine)).length < 2) return false;
+    return supportMagicLevelOfHero(engine, gs.players[seite], heroIdx) >= 2;   // Zonen des Wirkers auf seiner Brettseite (geliehener Held)
   },
 
   /**
@@ -96,8 +104,8 @@ module.exports = {
    * Magic requirements are handled by the engine's standard spell
    * play gate plus `inherentAction` above.
    */
-  spellPlayCondition(gs, pi) {
-    return getDeadHeroes(gs).length >= 1;
+  spellPlayCondition(gs, pi, engine) {
+    return getDeadHeroes(gs, engine).length >= 1;
   },
 
   hooks: {
@@ -109,7 +117,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       if (!ps) return;
 
-      const targets = getDeadHeroes(gs);
+      const targets = getDeadHeroes(gs, engine);
       if (targets.length === 0) {
         gs._spellCancelled = true;
         return;
@@ -148,7 +156,7 @@ module.exports = {
         exclusiveTypes: true,
         maxPerType: { hero: maxPicks },
         maxTotal: maxPicks,
-        minRequired,
+        minRequired, genauNoetig: true,
       });
 
       if (!picked || picked.length === 0 || picked.length < minRequired) {

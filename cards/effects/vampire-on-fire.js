@@ -38,6 +38,7 @@ module.exports = {
   reactionCondition: (gs, pi, engine, chainCtx) => {
     if (chainCtx?.hookName !== 'onHandZugangVorab') return false;
     const hc = chainCtx.hookCtx || {};
+    if ((chainCtx.chain || []).some(l => l?.cardName === CARD_NAME && l.owner === pi && !l.negated)) return false;   // eine eigene Kopie ersetzt diesen Zugang schon
     if (hc.ersetzt || hc.playerIdx == null || hc.playerIdx === pi) return false;
     if (!engine.opponentsOf(pi).includes(hc.playerIdx)) return false;
     return !!gs.players[hc.playerIdx];

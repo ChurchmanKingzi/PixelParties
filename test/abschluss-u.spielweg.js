@@ -59,7 +59,7 @@ const SZENEN = {
   // Party Crasher: hat die negierte Karte die Hauptaktion genommen, gibt es die zusätzliche Action auch bei Karten, die sonst „as an additional Action" zählen; wird die Ersatzaktion wieder negiert, kommt die nächste sofort
   partyCrasher: async () => {
     const r = [];
-    for (const k of ['Calm Diatribe', 'Disarm']) {
+    for (const k of ['Calm Diatribe', 'Divine Gift of Skill']) {
       const g = await game({ hand: [k, BIRD, 'Quick Attack'], heroes: [{ abil: [DE, MA, DM] }, { sup: ['Vampiric Sword', '', ''] }] }, { hand: ['Party Crasher'], heroes: [{ abil: [KF, DE] }] }, { phase: 3 });
       g.on(/Party Crasher/, 'yes', { p: 1, kind: 'confirm' }); g.on(/./, (ep) => ep.eligibleCards ? { cancelled: true } : [(ep.validTargets.find(t => t.owner === 0 && !t.ineligible) || ep.validTargets[0]).id], { p: 0, always: true });
       await g.play(0, k, { hero: 0 }); r.push([k, g.gs.currentPhase, zahl(g, /You may immediately perform/)]);

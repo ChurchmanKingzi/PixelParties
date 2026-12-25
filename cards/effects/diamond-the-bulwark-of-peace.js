@@ -34,7 +34,7 @@
 //    danach Effekt 2.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, sameCardName, inDerAblageGelandet } = require('./_hooks');
 const { heldenSperreFrei, heldenSperreSetzen } = require('./_hero-hopt-shared');
 
 const CARD_NAME = 'Diamond, the Bulwark of Peace';
@@ -46,7 +46,7 @@ function kandidaten(engine, pi, ausser) {
   const db = engine._getCardDB();
   const zaehler = new Map();
   for (const n of (engine.gs.players[pi]?.deletedPile || [])) {
-    if (n === ausser) continue;
+    if (sameCardName(n, ausser)) continue;
     const cd = db[n];
     if (!cd || !isSummonablePileCreature(cd) || cd.level == null || engine.kreaturStufeIn(pi, n, 'deleted') !== 0) continue;   // stufe-ok: hat sie überhaupt eine Stufe?
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
@@ -149,8 +149,8 @@ module.exports = {
       if (!heldenSperreFrei(gs, 'diamond-bulwark', pi)) return;   // einmal pro Runde
 
       // Der Kadaver muss in einer Ablage liegen, um geloescht zu werden.
-      const besitzer = tot.originalOwner ?? tot.owner;
-      if (!(gs.players[besitzer]?.discardPile || []).includes(tot.name)) return;
+      const besitzer = inDerAblageGelandet(engine, tot);
+      if (besitzer < 0) return;
 
       // Der Platz muss frei sein: Brettseite der Zone, nicht Kontrolleur.
       const totInst = (engine.cardInstances || []).find(c => c.id === tot.instId);
@@ -186,7 +186,7 @@ module.exports = {
       // Nach der Frage neu pruefen.
       if (engine.supportSlotBelegt(feld, heroIdx, slot)) return;
       if (!heldenSperreFrei(gs, 'diamond-bulwark', pi)) return;
-      if (!(gs.players[besitzer]?.discardPile || []).includes(tot.name)) return;
+      if (inDerAblageGelandet(engine, tot) < 0) return;
 
       heldenSperreSetzen(gs, 'diamond-bulwark', pi);
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });

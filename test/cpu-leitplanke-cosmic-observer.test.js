@@ -33,6 +33,7 @@ function attrappe({ hand = [], deck = [ANALYZER, GATHERER, 'Life-Searcher from t
     _getCardDB: () => getCardDB(),
     playerCount: () => 2,
     physicalSide: (inst) => inst.owner,   // Attrappe ohne Übernahmen
+    kontrolleurVon: (inst) => inst.controller ?? inst.owner, heroSideOf: (seite) => seite, surpriseKontrolleur: (seite) => seite,
     heroHoptKey: (n, pi) => `hero-effect:${n}:${pi}`,
     creatureEffectStillAvailable: () => true,
   };

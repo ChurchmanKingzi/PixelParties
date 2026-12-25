@@ -46,7 +46,7 @@ function targetSurvived(engine, target) {
   return !!(inst && inst.zone === 'support' && (inst.counters?.currentHp ?? 1) > 0);
 }
 
-/** Attacks ohne Angriffsziel: gegen „the same target" lassen sie sich nicht benutzen (24.12.2026). Eine Attack mit engerer Zielwahl trägt `gegenZielMoeglich` (Pusher, Capture, Alliance). */
+/** Attacks ohne Angriffsziel: gegen „the same target" lassen sie sich nicht benutzen (24.12.2026). Eine Attack mit engerer Zielwahl trägt `gegenZielMoeglich` (Pusher, Ultimate Destroyer Punch, Midnight Assault, Shattering Strike, Vengeful Attack, Capture, Alliance). */
 const OHNE_ZIEL = new Set([
   'Amazing Finding', 'Breakthrough', 'Declare the Winner', 'Divine Gift of Coolness', 'Expedition', 'Forceful Revival', 'Mine! Mine! Mine!',
   'Muscle Training', 'The Final Trial', 'Unlikely Encounter', "YOU'RE ALIVE?!", 'You! Help!',
@@ -74,7 +74,7 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, zie
     if (!gegenZiel(engine, pi, heroIdx, feld, cardName, cd, ziel)) continue;
     // Effective level (Mana Absorbing Crystal's +1 / future hand-active
     // adjusters / per-slot offsets).
-    const lvl = engine.effectiveCardLevel(cd, pi, { handIdx: i });
+    const lvl = engine._mitWirker(pi, heroIdx, feld, () => engine.effectiveCardLevel(cd, pi, { handIdx: i, heroIdx }));   // Stufe für DIESEN Nutzer (Thieving Strike)
     if (lvl > 1) continue;
     // Spell-school gating per the Attack's printed schools — caster-
     // aware so a Demon's-Gate-style override on the original Attack
@@ -143,9 +143,7 @@ module.exports = {
       // ── Effect 1: Draw 1 on hit-exactly-1-opp-target ──
       const oppIdx = engine.opponentOf(pi);
       // Kontrolle statt Seite (Styx 28.9.): Helden zaehlen fuer ihren Kontrolleur.
-      const zielSeite = target.type === 'hero'
-        ? engine.heroSideOf(target.owner, gs.players[target.owner]?.heroes?.[target.heroIdx])
-        : target.owner;
+      const zielSeite = engine.zielSeiteBeiWahl(target, target.owner);   // auch eine Creature auf der Gegnerseite, die ich gerade führe (Little Lyta); Capture traf sie noch beim Gegner
       if (zielSeite === oppIdx) {
         await engine.actionDrawCards(pi, 1);
         engine.log('nieht_blitz_draw', {
@@ -306,7 +304,7 @@ module.exports = {
 
       if (!(aufsBrett && bonusInst.zone !== 'hand')) rahmen.austragen(bonusInst);
       if (abgebrochen && !aufsBrett) {   // Zielwahl abgebrochen: die Karte war nie gespielt (Q129) — zurück an ihren Platz, das Einmal-Limit bleibt frei
-        ps.hand.splice(Math.min(handIdx, ps.hand.length), 0, bonusName);   // engine-direkt-ok: Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
+        engine.returnToPile(pi, 'hand', bonusName, handIdx);   // Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
         delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
         engine.sync();
         return;

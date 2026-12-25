@@ -88,7 +88,7 @@ module.exports = {
         title: CARD_NAME, source: CARD_NAME,
         description: 'Ghoul Guard was defeated — choose a target you control to Bleed.',
         confirmLabel: '🩸 Bleed!', confirmClass: 'btn-danger',
-        cancellable: false, maxTotal: 1, minRequired: 1,
+        cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: der GEGNER „must choose"
         _skipRedirectCheck: true, _skipPostTargetReactions: true, ignoreUntargetable: true,
       });
       const chosen = (pick && pick.length) ? options.find(t => t.id === pick[0]) : options[0];

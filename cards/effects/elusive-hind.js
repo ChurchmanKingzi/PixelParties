@@ -45,7 +45,7 @@ const DISCARD_COST = 2;
  */
 async function bezahlen(engine, inst, ctrl, was) {
   const ps = engine.gs.players[ctrl];
-  if (!ps || (ps.hand || []).length < DISCARD_COST) return false;
+  if (!ps || engine.handSizeWithoutResolving(ctrl) < DISCARD_COST) return false;
   // ★ Spielgestalter-Entscheidung 17.11.2026: „cannot be reacted to" (Surefire Shot, Midnight Assault: `engine._reaktionGesperrt`) — die Negation ist eine Reaktion, keine Abfrage.
   if (engine._reaktionGesperrt(ctrl)) return false;
   const vorher = ps.hand.length;
@@ -61,6 +61,7 @@ async function bezahlen(engine, inst, ctrl, was) {
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: der Beschwörungsort gilt auch unter seiner Negation
   // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Platzieren in seine Zone) — gegen den durch die Erste-Runden-Immunität
   // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
   blockedByFirstTurnProtection: true,
@@ -79,14 +80,14 @@ module.exports = {
   beforeSummon: async (ctx) => !ctx._engine.nurEinerSchonKontrolliert(ctx.cardOwner, CARD_NAME, ctx.card),
 
   /**
-   * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede (negierbare) Wirkung
+   * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede Wirkung
    * eines ANDEREN Spielers auf sie negieren — nur fuer die Hirschkuh selbst. Nur die Hand-ANZAHL, keine Kartennamen.
    */
   cpuSchuetzt(engine, traeger, ziel, e) {
-    if (!traeger || !ziel || traeger.id !== ziel.id || e?.canBeNegated === false) return false;
+    if (!traeger || !ziel || traeger.id !== ziel.id) return false;
     const ctrl = traeger.controller ?? traeger.owner;
     if (ctrl === e?.quelleOwner) return false;
-    return (engine.gs.players[ctrl]?.hand || []).length >= DISCARD_COST;
+    return engine.handSizeWithoutResolving(ctrl) >= DISCARD_COST;
   },
 
   cpuMeta: {
@@ -127,7 +128,7 @@ module.exports = {
       const inst = ctx.card;
       if (inst?.zone !== 'support') return;
       const ctrl = inst.controller ?? inst.owner;
-      const mein = (ctx.entries || []).filter(e => !e.cancelled && !e._immuneCreature && e.inst && e.inst.id === inst.id);
+      const mein = (ctx.entries || []).filter(e => !e.cancelled && e.amount > 0 && !e._immuneCreature && e.inst && e.inst.id === inst.id);   // 0 Schaden: nichts zu negieren, keine Frage; „negate any effects … (including damage)" hält auch unnegierbaren Schaden auf (Nr. 92)
       if (mein.length === 0) return;
       if (!(await bezahlen(engine, inst, ctrl, 'the damage'))) return;
       if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, inst.heroIdx, { quelle: mein[0].source, sourceOwner: mein[0].sourceOwner, negiert: 'schaden' })) { engine.sync(); return; }   // „may … to negate": kettbar (Unguarded Gate)

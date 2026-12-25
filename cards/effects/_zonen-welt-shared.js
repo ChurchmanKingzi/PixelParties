@@ -276,7 +276,7 @@ async function abgleichen(engine, opts = {}) {
       engine._weltZonenNochmal = false;
       const G = zaehle(engine, GIGA, engine._weltZonenAusser);
       const B = zaehle(engine, FASS, engine._weltZonenAusser);
-      for (let pi = 0; pi < engine.gs.players.length; pi++) {
+      for (const pi of engine.seitenFolge()) {   // der Zugspieler zuerst (Entscheidung 61)
         const ps = engine.gs.players[pi];
         for (let hi = 0; hi < (ps?.heroes || []).length; hi++) await heldAbgleichen(engine, pi, hi, G, B);
       }

@@ -109,7 +109,7 @@ async function zieleWaehlen(engine, pi, frei, anzahl, nurProbe) {
     description: `Choose ${anzahl} target${anzahl !== 1 ? 's' : ''} that take${anzahl === 1 ? 's' : ''} no damage from ${CARD_NAME} this turn.`,
     confirmLabel: 'Protect',
     confirmClass: 'btn-success',
-    cancellable: false,
+    cancellable: false,   // pflichtwahl: die Karten sind schon abgeworfen
     maxTotal: anzahl,
     minRequired: anzahl,
     ignoreFirstTurnProtection: true,

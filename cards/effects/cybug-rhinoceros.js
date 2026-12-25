@@ -94,6 +94,7 @@ module.exports = {
     // ein früheres Fenster (Afflicted Pests, ein Summon-Surprise) kann
     // sie schon abgeräumt haben.
     if (inst.zone !== 'support' && inst.zone !== 'area') return false;
+    if (engine.areaUnentfernbar(inst)) return false;   // Gigalopolis bleibt liegen
     return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 

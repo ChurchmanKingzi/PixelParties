@@ -15,7 +15,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    Extra-Leben). Verhinderte Tode (Guardian Angel & Co.) loesen NICHT aus,
 //    Wiederbelebungen nach dem Tod schon. „Hero you control" = jeder von mir kontrollierte Held
 //    (auch geliehen). „by an opponent's card or effect": die Quelle des
-//    Schadens hat einen Besitzer, und der ist NICHT ich. Statusticks (Gift, Brand …) zaehlen dem Spieler, der den Status gesetzt hat (`appliedBy`).
+//    Schadens hat einen Besitzer, und der ist NICHT ich. Statusticks (Gift, Brand …) sind kein Effekt des Gegners (Community-Entscheidung 21).
 //  • „place": PLATZIEREN (`placeFromPile`) — keine Stufen-/Aktionspruefung, auch
 //    auf den Platz eines gefallenen Helden; nur freie, nicht versiegelte/
 //    gesperrte Plaetze des GEFALLENEN Helden. Freiwillig (Ja/Nein, Zonenwahl).
@@ -91,8 +91,7 @@ module.exports = {
       if (engine.heroSideOf(seite, gefallen) !== pi) return;           // „a Hero you control"
 
       // „by an opponent's card or effect": Quelle mit Besitzer ≠ ich.
-      // Der Verursacher kommt von der Engine: Besitzer der Quelle, bei Statusticks der Spieler,
-      // der den Status gesetzt hat.
+      // Der Verursacher kommt von der Engine: Besitzer der Quelle, bei Statusticks keiner.
       const quellBesitzer = ctx.killerOwner;
       if (!isSeat(gs, quellBesitzer)) return;
       if (quellBesitzer === pi) return;
@@ -137,7 +136,7 @@ module.exports = {
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
 
-      const fehlt = Math.max(0, ZIEL_HAND - (ps.hand || []).length);
+      const fehlt = Math.max(0, ZIEL_HAND - engine.handSizeWithoutResolving(pi));
       if (fehlt > 0) await engine.actionDrawCards(pi, fehlt, { source: CARD_NAME });
       engine.log('mausoleum_worm', { player: ps.username, hero: gefallen.name, drew: fehlt });
       engine.sync();

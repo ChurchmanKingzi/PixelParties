@@ -347,6 +347,8 @@ module.exports = {
       zurueck();
       if (result === false && aktionInst) engine.restoreAdditionalAction(aktionInst);   // nur Abbruch: ein negierter Effekt hat seine Action verbraucht (Spielgestalter 25.12.2026)
     }
+    // „You may spend an Action …": die Zusatzaktion ist ausgeführt (Flashbang, Zugzähler) — wie bei der regulären Aktivierung.
+    if (result !== false && aktionInst) await engine.meldeEffektAktion({ actionType: 'creature_effect', playerIdx: pi, heroIdx: -1, cardName: realInst.name, zusatz: true, negiert });
 
     engine.sync();
     // Final flush: if the borrowed effect didn't raise any prompts

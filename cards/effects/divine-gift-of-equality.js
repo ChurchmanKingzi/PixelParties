@@ -35,7 +35,8 @@ function heroHasSpellSchoolAbility(gs, seite, heroIdx, engine) {
 function getDeadOwnedTargetsNoSchool(gs, pi, engine) {
   if (engine) {
     return engine.getControlledHeroTargets(pi, { defeated: true })
-      .filter(t => !heroHasSpellSchoolAbility(gs, t.owner, t.heroIdx, engine));
+      .filter(t => !heroHasSpellSchoolAbility(gs, t.owner, t.heroIdx, engine)
+        && engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx], { maxHpCap: 1 }));   // nicht wiederbelebbar (Metamorphosis of Serket) = kein Ziel; die eigenen max HP zählen nicht, die Karte setzt sie
   }
   const ps = gs.players[pi];
   const targets = [];
@@ -186,9 +187,7 @@ module.exports = {
       } else {
         const inst = secondT.cardInstance || engine.zielKreatur(secondT);
         if (!inst) { gs._spellCancelled = true; return; }
-        const cd = cardDB[inst.name];
-        const baseHp = inst.counters.maxHp ?? cd?.hp ?? 0;
-        const currentHp = inst.counters.currentHp ?? baseHp;
+        const currentHp = engine.creatureCurrentHp(inst);   // Puppets, Clone: der HP-Vorrat ihres Heroes
         if (currentHp <= 0) { gs._spellCancelled = true; return; }
         leftover = Math.ceil(currentHp / 2);
         engine._broadcastEvent('play_zone_animation', {

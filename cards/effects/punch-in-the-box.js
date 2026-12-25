@@ -13,7 +13,6 @@
 //  Animation: boxing glove hitting from the side.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 module.exports = {
   isAfterDamageReaction: true,
@@ -96,7 +95,6 @@ module.exports = {
     if (!oppPs) return;
 
     const recoil = Math.ceil(amount / 2);
-    const cardDB = engine._getCardDB();
 
     // Build valid opponent targets (heroes + creatures)
     const targets = [];
@@ -116,10 +114,8 @@ module.exports = {
     // Opponent creatures — Kontrolle statt Seite (Styx 28.9.)
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
-      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
-      const hp = inst.counters?.currentHp ?? cd.hp ?? 0;
-      if (hp <= 0) continue;
+      if (!engine.istTarget(inst)) continue;
+      if ((inst.counters?.currentHp ?? 1) <= 0) continue;
       targets.push({
         id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',

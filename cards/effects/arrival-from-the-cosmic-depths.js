@@ -174,12 +174,11 @@ function firstPickCandidates(engine, pi) {
 function oppFreeSlots(engine, oppIdx) {
   const out = [];
   // „a Hero your opponent controls": Kontrolle statt Spalte (auch der eigene Held, den er gestohlen hat); `owner` = Brettseite.
-  const helden = engine.heroesControlledBy(oppIdx).sort((a, b) => (a.physOwner === oppIdx ? 0 : 1) - (b.physOwner === oppIdx ? 0 : 1));
-  for (const { physOwner, heroIdx: hi, hero: h } of helden) {
+  const helden = engine.heroesControlledBy(oppIdx, { auchGeloeschte: true }).sort((a, b) => (a.physOwner === oppIdx ? 0 : 1) - (b.physOwner === oppIdx ? 0 : 1));
+  for (const { physOwner, heroIdx: hi } of helden) {
     // The first-half is a "place" — any Hero's Support Zone qualifies,
-    // including dead / Frozen / Stunned / negated Heroes. Only an
-    // empty Hero slot (no Hero card at all) is skipped.
-    if (!h?.name) continue;
+    // including dead / Frozen / Stunned / negated Heroes and the column
+    // of a deleted Hero (Nr. 117).
     if (engine.isSupportZoneLocked(physOwner, hi, { via: 'place' })) continue;   // Tri Fecta & Co. nehmen nichts auf
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
@@ -294,6 +293,8 @@ module.exports = {
 
       // Splice the chosen copy out of the deck. Match by exact name —
       // any copy is equivalent for placement purposes.
+      // Erste-Runden-Immunität: beim Geschützten wird nichts platziert — die Karte ist gespielt und verpufft (die Creature bleibt im Deck, ohne sie entfällt auch die zweite).
+      if (engine.ersterZugGeschuetzt(oi, pi)) { engine.log('arrival_fizzle', { player: ps.username, reason: 'turn-1 protection' }); return; }
       const _taken_firstDeckIdx = await engine.deckEntnahme(ps,  firstName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
       if (!_taken_firstDeckIdx) return; // Shouldn't happen post-prompt
 

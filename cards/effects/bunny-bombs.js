@@ -41,7 +41,6 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  Knall, ob beide Seiten ausgelöscht sind; die erste, die das bewirkt, schreibt ihren Kontrolleur in `gs._drawLoserFest` (geht vor `_drawLoserIdx` der umgebenden Karte).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Bunny Bombs';
 const DAMAGE_PER_COUNTER = 20;
@@ -64,7 +63,6 @@ function alleAusgeloescht(engine) {
 /** Alle Helden und Kreaturen beider Seiten — Momentaufnahme. */
 function collectBoardTargets(engine, selfId) {
   const gs = engine.gs;
-  const cardDB = engine._getCardDB();
   const heroes = [];
   const creatures = [];
 
@@ -78,8 +76,7 @@ function collectBoardTargets(engine, selfId) {
   for (const inst of engine.cardInstances) {
     if (inst.id === selfId) continue;                 // die Bombe ist schon weg
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     creatures.push(inst);
   }
   return { heroes, creatures };

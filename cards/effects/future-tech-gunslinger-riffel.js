@@ -44,16 +44,6 @@ const { istAusruestTraeger, freieBasisZonen, ruesteAusStapelAus } = require('./_
 
 const CARD_NAME = 'Future Tech Gunslinger Riffel';
 
-/** Freie Support-Plätze dieses Helden. */
-function freieSlots(ps, heroIdx) {
-  const zonen = ps.supportZones?.[heroIdx] || [];
-  const out = [];
-  for (let i = 0; i < 3; i++) {
-    const slot = zonen[i];
-    if (!slot || (Array.isArray(slot) && slot.length === 0)) out.push(i);
-  }
-  return out;
-}
 
 /** Trägt dieser Held den Namen schon? */
 function schonAngelegt(engine, ps, heroIdx, name) {
@@ -103,6 +93,9 @@ module.exports = {
     if (!ASCENSION_ITEMS.includes(cardName)) return false;
     return !hasEquipped(engine, pi, hi, cardName);
   },
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { checkRiffelAscension(engine, pi, hi, null); },
+
   ascensionProgress(engine, pi, hi) {
     let n = 0;
     for (const name of ASCENSION_ITEMS) if (hasEquipped(engine, pi, hi, name)) n++;
@@ -145,7 +138,7 @@ module.exports = {
     const zps = gs.players[seite];
     if (!zps) return false;
     if (seite !== pi && !engine.darfFremdAusruesten(pi, seite, heroIdx)) return false;
-    if (freieSlots(zps, heroIdx).length === 0 && !require('./_equip-stack-shared').hatStapelPlatz(engine, seite, heroIdx)) return false;
+    if (freieBasisZonen(zps, heroIdx, engine, seite).length === 0 && !require('./_equip-stack-shared').hatStapelPlatz(engine, seite, heroIdx)) return false;
     return kandidaten(gs, pi, heroIdx, engine, seite).length > 0;
   },
 
@@ -168,7 +161,7 @@ module.exports = {
     const zps = gs.players[seite];
     if (seite !== pi && !engine.darfFremdAusruesten(pi, seite, heroIdx)) return false;
 
-    if (freieSlots(zps, heroIdx).length === 0 && !require('./_equip-stack-shared').hatStapelPlatz(engine, seite, heroIdx)) return false;   // Darion: der Equip-Stapel zaehlt als Platz
+    if (freieBasisZonen(zps, heroIdx, engine, seite).length === 0 && !require('./_equip-stack-shared').hatStapelPlatz(engine, seite, heroIdx)) return false;   // Darion: der Equip-Stapel zaehlt als Platz
 
     const wahl = kandidaten(gs, pi, heroIdx, engine, seite);
     if (wahl.length === 0) return false;

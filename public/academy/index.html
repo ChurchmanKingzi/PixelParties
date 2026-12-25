@@ -117957,7 +117957,7 @@ const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 const DECKS = {
   xavi: { h: ["Gon, the Frostbringer", "Broghan, the Frozen Guardian of the North", "Fiedel, the Mercenary Mage"], a: ["Magic Arts", "Resistance", "Toughness", "Decay Magic", "Destruction Magic", "Summoning Magic"],
     m: ["Icebolt", "Frost Breaker", "Instant Cryo Stasis", "Icy Grave", "Iceage", "Cold Coffin", "Ice Sculpture Garden", "Slippery Ice", "Icy Slime", "Slippery Snowman", "Cold-Hearted Yuki-Onna", "Snow Cannon", "Heart of Ice", "Blade of the Frostbringer", "Juice", "Treasure Chest", "Golden Ankh", "Strong Shield"],
-    p: ["Elixir of Cold", "Elixir of Quickness"], k: ["Gon, the Frostbringer", "Ice Sculpture Garden", "Icebolt", "Icy Slime"] },
+    p: ["Elixir of Cold", "Elixir of Quickness", "Petrifying Potion"], k: ["Gon, the Frostbringer", "Ice Sculpture Garden", "Icebolt", "Icy Slime"] },
   ansel: { h: ["Güldefaber, the King of Dwarfs", "Layn, Defender of Deri", "Diamond, the Keeper of Peace"], a: ["Toughness", "Wealth", "Leadership", "Fighting", "Summoning Magic", "Support Magic"],
     m: ["Heavy Hit", "Attack", "Quick Attack", "Steam Dwarf Miner", "Steam Dwarf Engineer", "Steam Dwarf Brewer", "Stoneskin", "Wheels", "Future Tech Gear", "Future Tech Weathercock", "Earth-Shattering Hammer, Relic of Deri", "Strong Shield", "Cloud Pillow", "Treasure Chest", "Golden Ankh"],
     p: ["Elixir of Strength", "Healing Potion", "Elixir of Quickness"], k: ["Güldefaber, the King of Dwarfs", "Stoneskin", "Future Tech Weathercock", "Earth-Shattering Hammer, Relic of Deri"] },
@@ -126222,10 +126222,10 @@ const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 const DECKS = {
   petra: { h: ["Madame Guillotine, the Great Equalizer", "Feral, the Fortress Breaker", "Nomu, Wanderer of Worlds"], a: ["Magic Arts", "Destruction Magic", "Training", "Leadership", "Wisdom"],
     m: ["The Great Clock Tower \"Big Gwen\"", "Spatial Crevice", "The Golden Gate", "Tree of Golden Apples", "Deepsea Castle", "Castle of the Light Brigade", "Skulltop Castle", "Bottomless Sand Hole", "Doom Clock", "Rioting Village", "Tearing Mountain", "Treasure Chest", "Golden Ankh", "Letter of Misinformations", "Wanted Poster", "Fireball", "Tea", "Juice"],
-    p: ["Elixir of Quickness", "Magnetic Potion"], k: ["The Great Clock Tower \"Big Gwen\"", "Spatial Crevice", "Feral, the Fortress Breaker", "Doom Clock"] },
+    p: ["Elixir of Quickness", "Magnetic Potion", "Planet in a Bottle"], k: ["The Great Clock Tower \"Big Gwen\"", "Spatial Crevice", "Feral, the Fortress Breaker", "Doom Clock"] },
   wilf: { h: ["Tarleinn the Traveler", "Legendary Explorer Dajan", "Codumbus, the Clueless Voyager"], a: ["Support Magic", "Summoning Magic", "Fighting", "Navigation", "Adventurousness"],
     m: ["Wheels", "Warhorse", "Swellpnir, Mount of Coolness", "Treasure Chest", "Hammer Horse", "Mountain Boars", "Cavalry", "Traveler from the Future", "Expedition", "Tarleinn's Floating Island", "Cottage at the Forest's Edge", "Heal", "Attack", "Quick Attack", "Golden Ankh", "Juice"],
-    p: ["Elixir of Quickness", "Healing Potion"], k: ["Wheels", "Hammer Horse", "Cavalry", "Tarleinn the Traveler"] },
+    p: ["Elixir of Quickness", "Healing Potion", "Horn in a Bottle"], k: ["Wheels", "Hammer Horse", "Cavalry", "Tarleinn the Traveler"] },
 };
 if (CG.addDeck) for (const [id, d] of Object.entries(DECKS)) CG.addDeck(id, d);
 if (DP.skill) Object.assign(DP.skill, { petra: 5, wilf: 4 });
@@ -133309,6 +133309,7 @@ async function edtestPrepare(){
 </script>
 
 <script src="rarities.js"></script>
+<script src="/potion-deck-clauses.js"></script><!-- Regelmodul des Spiels (Nicolas, Secret Spices); fehlt nur im Playtest ohne Server -->
 <script src="cards-ui.js"></script>
 <script src="profile-ui.js"></script>
 <script src="save-ui.js"></script>

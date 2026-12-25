@@ -94,7 +94,7 @@ module.exports = {
         description: 'Deal 100 damage to any target.',
         confirmLabel: '💥 100 Damage!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       if (!target) return null;

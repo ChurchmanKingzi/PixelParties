@@ -66,9 +66,9 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
   return false;
 }
 
-/** „This Artifact's Cost becomes half the equipped Artifact's Cost": an diesem Helden (Idej Swords kosten am passenden Lord 0). Rusting Crystal verdoppelt diesen Preis von Cool Repair. */
+/** „This Artifact's Cost becomes half the equipped Artifact's Cost": an diesem Helden (Idej Swords kosten am passenden Lord 0, Fern halbiert, Tsu'Ki −10). Rusting Crystal verdoppelt diesen Preis von Cool Repair. */
 function _halberPreis(engine, pi, cd, seite, heroIdx) {
-  const halb = Math.ceil(preisAmTraeger(engine, pi, cd, cd.cost || 0, seite, heroIdx) / 2);
+  const halb = Math.ceil(preisAmTraeger(engine, pi, cd, cd.cost || 0, seite, heroIdx, { heldRabatte: true }) / 2);
   const preis = require('./_crystals-shared').applyRustingCrystalCostMultiplier(engine.gs, pi, 'Cool Repair', halb, engine);
   return Math.max(0, preis - engine.artefaktRabatt(pi, 'Cool Repair', require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi])));   // Play Money, Shu'Chaku …
 }
@@ -204,7 +204,7 @@ module.exports = {
 
     // ── Step 4: Deduct dynamic gold cost ──
     if (repairCost > 0) {
-      await engine._payCardCost(pi, repairCost, { cardName: 'Cool Repair' });
+      await engine.mitReservierterZone(destSeite, destHeroIdx, destSlot, () => engine._payCardCost(pi, repairCost, { cardName: 'Cool Repair' }));   // der Platz ist vergeben (Criminal Monkee)
       engine.log('gold_spend', { player: ps.username, amount: repairCost, total: ps.gold, for: 'Cool Repair' });
     }
 

@@ -57,6 +57,9 @@ function besiegteHelden(engine, pi) {
 module.exports = {
   // Definitely not Andras (Heldenvertrag `trefferAlle`): die Wahl „Creature your opponent controls" IST die Zielwahl dieser Attack — sie entfällt bei ihm (Engine `_trefferAlleAuto`).
   zielwahlIstTreffer: true,
+  /** Niehts Bonus-Attack gegen „the same target": nur eine Creature des Gegners. */
+  gegenZielMoeglich: (engine, { pi, ziel }) => kreaturenDesGegners(engine, pi).some(t => t.id === ziel.id),
+
   einzelzielSchaden: true,   // die Creature wird besiegt, SCHADEN trifft nur ihren Hero (Vinepire, Spielgestalter 23.12.2026)
   spellVisual: { impact: { type: 'udp_impact' }, impactMs: 420 },
 
@@ -73,7 +76,7 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
-    return !eng || kreaturenDesGegners(eng, pi).some(t => eng.kreaturWaehlbarMit(t.cardInstance, pi, CARD_NAME));   // Thicket & Co.: nicht wählbar
+    return !eng || kreaturenDesGegners(eng, pi).some(t => eng.kreaturWaehlbarMit(t.cardInstance, pi, CARD_NAME) && eng.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));   // Thicket & Co.: nicht wählbar; Cardinal Beasts: nichts zu bewirken
   },
 
   /** CPU: die Creature mit den meisten Max-HP (bis 300) — das größte Loch und der größte Schaden. */
@@ -120,7 +123,7 @@ module.exports = {
       const maxHp = Math.max(0, inst.counters?.maxHp ?? cd?.hp ?? 0);
       const schaden = Math.min(MAX_SCHADEN, maxHp);
       const zSeite = engine.physicalSide(inst), zHero = inst.heroIdx, zSlot = inst.zoneSlot, name = inst.name;
-      const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack' };
+      const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack', zielZahl: 2 };   // `zielZahl`: Creature und ihr Hero = zwei Ziele (Interference)
 
       // ① Rammen und kräftiger Impact.
       if (!await require('./_heinz-laser-shared').statt(engine, attackSource, { type: 'creature', owner: zSeite, heroIdx: zHero, slotIdx: zSlot })) {   // Mecha Pilot Heinz: sein Laser statt des Rammens
@@ -152,9 +155,14 @@ module.exports = {
       // ③ Schaden an den zugehörigen Helden — nur, wenn die Creature wirklich besiegt wurde (Ruling 25.10.: geschützt → auch kein Heldenschaden).
       const th = gs.players[zSeite]?.heroes?.[zHero];
       if (besiegt && th?.name && th.hp > 0 && schaden > 0) {
+        // Der Hero wird getroffen, ohne gewählt zu sein: „would be hit/affected"-Reaktionen (Accidental Dodge, Barrier of Faith, Escape Device …) vor dem Schaden.
+        const pt = await engine.preDamageMultiTargetWindow(attackSource, [{ type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], { damageType: 'attack', nurTreffer: true, festesZiel: true, schaden });
         engine._broadcastEvent('play_zone_animation', { type: 'udp_land', owner: zSeite, heroIdx: zHero, zoneSlot: -1, duration: 700 });
         await engine._delay(180);
-        if (th.hp > 0) await engine.actionDealDamage(attackSource, th, schaden, 'attack', { festesZiel: true });   // „the corresponding Hero": der Held steht durch die Zone fest (API Zielschutz: festes Ziel) - Submerged/Dive Down schuetzen ihn nicht
+        // Spielgestalter 25.12.2026 (Nr. 94): die Attack trifft ZWEI Ziele (Creature und ihr Hero) — „exactly 1 target" (Don Quisto, Darge, Glass Sword, Elixir of Strength …) gilt nicht.
+        attackSource.zielZahl = 2;
+        const betrag = await engine._fireAttackDeclare(attackSource, [{ type: 'equip', owner: zSeite, heroIdx: zHero, slotIdx: zSlot, cardName: name, cardInstance: inst }, { type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], schaden, { rueckfall: true });
+        if (th.hp > 0 && !pt?.effectNegated) await engine.actionDealDamage(attackSource, th, betrag, 'attack', { festesZiel: true });   // „the corresponding Hero": der Held steht durch die Zone fest (API Zielschutz: festes Ziel) - Submerged/Dive Down schuetzen ihn nicht
       }
 
       engine.log('ultimate_destroyer_punch', { player: ps.username, hero: hero.name, creature: name, defeated: besiegt, maxHp, damage: schaden, corresponding: th?.name || null });

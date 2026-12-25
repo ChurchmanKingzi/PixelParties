@@ -95,12 +95,12 @@ module.exports = {
    * Levelluecken-Deckung (Vertrag wie Divinity/Wisdom). `staerke` ist
    * das gewaehlte X, das die Engine aus dem Zaehler durchreicht.
    */
-  coverLevelGap(cardData, staerke, engine, gap) {
+  coverLevelGap(cardData, staerke, engine, gap, stufe = null) {
     // „can SUMMON … Creatures" — der Kartentyp entscheidet, nicht die
     // Schule. Eine Artifact-Creature zaehlt beim Beschwoeren als
     // Creature, deshalb `hasCardType` statt eines Gleichheitstests.
     if (!cardData || !hasCardType(cardData, 'Creature')) return { coverable: false, discardCost: 0 };
-    if ((cardData.level ?? 0) > MAX_CREATURE_LEVEL) return { coverable: false, discardCost: 0 }; // stufe-ok: Kreatur, kein Spell (Creature-Filter davor)
+    if ((stufe ?? cardData.level ?? 0) > MAX_CREATURE_LEVEL) return { coverable: false, discardCost: 0 }; // „level 3 or lower" = aktuelle Stufe dieser Kopie (Phatnir, Rocky Slime); stufe-ok: Rückfall ohne sie
     if (gap <= 0) return { coverable: true, discardCost: 0 };
     if (staerke >= gap) return { coverable: true, discardCost: 0 };
     return { coverable: false, discardCost: 0 };

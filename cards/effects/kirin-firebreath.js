@@ -186,7 +186,7 @@ module.exports = {
             description: `Choose target for strike #${i + 1} of ${N}.`,
             confirmLabel: `🔥 Strike #${i + 1} (${STRIKE_DMG})`,
             confirmClass: 'btn-danger',
-            cancellable: false,
+            cancellable: false,   // pflichtwahl: der erste Schlag ist schon gefallen
           });
           // promptDamageTarget returns null when no targets exist (every
           // hero / creature is dead). Bail out of the remaining strikes.

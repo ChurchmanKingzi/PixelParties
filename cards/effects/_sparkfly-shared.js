@@ -174,7 +174,7 @@ function refreshAttendantAura(engine, playerIdx, opts = {}) {
     inst.zone === 'support'
     && inst.name === 'Sparkfly Attendant'
     && inst.id !== opts.ausserId
-    && !inst.counters?.negated && !inst.counters?.nulled   // W5b-Z3 (Al): ein negierter Attendant gibt keinen Schutz mehr
+    && !engine.isCreatureEffectSuppressed(inst)   // negiert, gefroren, betäubt …: der Attendant gibt keinen Schutz mehr
     && (inst.controller ?? inst.owner) === playerIdx,
   );
 
@@ -276,7 +276,7 @@ function collectNonHeroBoardTargets(gs, engine) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({
         id: areaTargetId(inst.owner, stapelPlatz),
         type: 'area', owner: inst.owner, heroIdx: -1,
@@ -390,6 +390,8 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // ein Permanent. Ohne diese Zone-Prüfung konnte der Gegner das Tor auch gegen Bad Birthday Girl Cecilia („Divinity" in der Ability Zone) auslösen (Spielgestalter 20.12.2026).
   // 22.12.2026: dieselbe Frage deckt Cool Birthday Girl Monia ab (Schutz der einzelnen Karte).
   if (zone === 'support' && await engine.supportKarteGeschuetzt(targetInst, sourceName, pi)) return false;
+  // Cosmic Malfunction: „would be moved from your side of the board to anywhere else by an opponent's card or effect" (Kidnapping, Capture Net).
+  if (zone === 'support' && await engine._checkCdMovementHandReactions(targetInst, { name: sourceName, owner: pi }, 'move')) { engine.sync(); return false; }
 
   // Abgangs-Fenster VOR dem Flug (Spirit of the Shattered Trident, Homecoming): angenommen liegt die Karte schon auf der Hand ihres Besitzers und wird nicht mehr genommen.
   if (zone === 'support') {

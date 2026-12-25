@@ -34,6 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { kreaturZonenZahl } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   isParaseedCreature, heroHasParaseed, syncParaseedPoison,
@@ -61,14 +62,13 @@ function pflanzZiele(engine, pi) {
   const ziele = [];
   // Kontrolle statt Seite (Styx 28.9.): „any Hero you control" — auch
   // uebernommene Helden der Gegenspalte; `owner` = physische Seite.
-  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name) continue;
+  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi, { auchGeloeschte: true })) {   // „place“: auch die Spalte eines gelöschten Heroes (Nr. 117)
     if (isAreaImmuneHero(engine, physOwner, hi)) continue;
     if (heroHasParaseed(engine, physOwner, hi)) continue;
     for (const si of freieZonen(engine, physOwner, hi)) {
       ziele.push({
         owner: physOwner, heroIdx: hi, slotIdx: si,
-        label: `${hero.name} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}`,
+        label: `${spaltenName(hero, hi)} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}`,
       });
     }
   }
@@ -95,13 +95,12 @@ function umzugsZiele(engine, ausserHost, inst = null) {
     const ps = engine.gs.players[pi];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
-      if (!hero?.name) continue;
       if (ausserHost && ausserHost.owner === pi && ausserHost.heroIdx === hi) continue;
       if (isAreaImmuneHero(engine, pi, hi)) continue;
       for (const si of freieZonen(engine, pi, hi)) {
         ziele.push({
           owner: pi, heroIdx: hi, slotIdx: si,
-          label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${hero.name}`,
+          label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${spaltenName(hero, hi)}`,
         });
       }
       // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Zielspielers
@@ -112,7 +111,7 @@ function umzugsZiele(engine, ausserHost, inst = null) {
           const tiefe = (ps.supportZones[hi][si] || []).length;
           ziele.unshift({
             owner: pi, heroIdx: hi, slotIdx: si, shared: true, stackDepth: tiefe,
-            label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${hero.name} (×${tiefe})`,
+            label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${spaltenName(hero, hi)} (×${tiefe})`,
           });
         }
       }

@@ -103,38 +103,10 @@ module.exports = {
     if (deckIdx < 0) return false;
 
     // ── Step 2: sacrifice Rottweiler ──
-    // Fire the dedicated sacrifice hook before the death so
-    // ON_CREATURE_SACRIFICED listeners can react with the live
-    // instance, mirroring resolveSacrificeCost's contract.
+    // Wie jedes Opfer (`isSacrifice`): der Preis öffnet kein Schutzfenster (Monia, Warrior of Teocuilatl).
     const sacrificed = ctx.card;
     const _seite = feld;   // v1360: Seite des Platzes
-    await engine.runHooks('onCreatureSacrificed', {
-      creature: sacrificed,
-      cardName: sacrificed.name,
-      owner: sacrificed.owner,
-      heroIdx: sacrificed.heroIdx,
-      zoneSlot: sacrificed.zoneSlot,
-      source: { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      _skipReactionCheck: true,
-    });
-
-    // Knife-plunge animation on Rottweiler's slot, same FX shared
-    // with Sacrifice to Divinity.
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'knife_sacrifice',
-      owner: feld, heroIdx: ownHeroIdx, zoneSlot: ownZoneSlot,
-    });
-    await engine._delay(550);
-
-    // Route through actionDestroyCard so ON_CREATURE_DEATH fires AND
-    // discard-pile routing (originalOwner-aware) is correct. The
-    // Cardinal-Beast guard inside actionDestroyCard doesn't bother us
-    // — Rottweiler isn't a Cardinal Beast.
-    await engine.actionDestroyCard(
-      { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      sacrificed,
-      { einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
-    );
+    await engine.opfereKreatur(sacrificed, { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx });
 
     // ★ v1360 (Audit „same Support Zone"): Opfer gerettet oder Platz von
     // einem Todes-Listener gefuellt → sichtbar fizzeln. Vorher sprang

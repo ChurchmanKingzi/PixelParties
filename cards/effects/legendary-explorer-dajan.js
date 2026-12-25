@@ -82,12 +82,19 @@ function _countCopies(arr, cardName) {
 /**
  * Dajans Preis: dieselbe Rechnung wie beim Handspiel (`engine.artifactPlayCost`: Rusting Crystal, Selbstrabatt der Karte wie
  * Future Tech Laser Cannon, Shu'Chaku, Misfire …) und davon 10 abgezogen, Boden 0. Kein Handindex (Handrabatte gelten der
- * Handkarte) und kein Gratis-Kauf des Conquerors (`ausDeck`: der gilt nur fuer Karten aus der Hand).
+ * Handkarte) und kein Gratis-Kauf des Conquerors (`ausDeck`: der gilt nur fuer Karten aus der Hand). `traeger` = `{ side, heroIdx }`: Preis an diesem Hero
+ * (Idej Swords 0 am eigenen Lord, Possessed Blade × Abilities, Tsu'Ki −10, Fern halbiert).
  */
-function _artifactCost(engine, pi, cardName) {
+function _artifactCost(engine, pi, cardName, traeger = null) {
   if (loadCardEffect(cardName)?.manualGoldCost) return 0;   // rechnet selbst (`_imDeckSpiel`): der Preis steht erst mit den gewählten Zielen fest
-  const pc = engine.artifactPlayCost(pi, cardName, -1, { ausDeck: true });
-  return Math.max(0, pc.cost - COST_REDUCTION);
+  return engine.artifactPlayCost(pi, cardName, -1, { ausDeck: true, abzug: COST_REDUCTION, ...(traeger ? { heroIdx: traeger.heroIdx, heroOwner: traeger.side } : {}) }).cost;
+}
+
+/** Plätze für ein Equip, an denen der Preis bezahlbar ist: `[{ side, heroIdx, slotIdx, preis }]` (Kents Kredit zählt mit, Goldsperre auch). */
+function _bezahlbarePlaetze(engine, pi, cardName) {
+  return engine.handEquipPlaetze(pi, cardName)
+    .map(p => ({ ...p, preis: _artifactCost(engine, pi, cardName, p) }))
+    .filter(p => engine.canAffordGold(pi, p.preis, cardName));
 }
 
 /**
@@ -175,9 +182,14 @@ function _buildEligibleGallery(engine, pi) {
     // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
     // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.
     if (!_jetztSpielbar(engine, pi, cardName, script)) continue;
-    const reducedCost = _artifactCost(engine, pi, cardName);
+    let reducedCost = _artifactCost(engine, pi, cardName);
+    if ((cd.subtype || '').toLowerCase() === 'equipment') {
+      const preise = _bezahlbarePlaetze(engine, pi, cardName).map(p => p.preis);
+      if (preise.length === 0) continue;
+      reducedCost = Math.max(...preise);   // Anzeige: der übliche Preis; an welchem Hero er kleiner ist, sagt die Platzwahl
+    }
     // Kents Kredit zaehlt mit (`canAffordGold`, inkl. Goldsperre G1/A09-11) — nicht das rohe Gold.
-    if (!engine.canAffordGold(pi, reducedCost, cardName)) continue;
+    else if (!engine.canAffordGold(pi, reducedCost, cardName)) continue;
     seen.add(cardName);
     out.push({
       name: cardName, source: 'deck', ...(script?.manualGoldCost ? {} : { cost: reducedCost }),
@@ -197,13 +209,15 @@ function _buildEligibleGallery(engine, pi) {
  * Returns true on a successful (or chain-negated) play, false if the
  * player cancelled before commitment so the action is refunded.
  */
-async function _playEquip(engine, pi, cardName, cd, cost) {
+async function _playEquip(engine, pi, cardName) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
 
   // Zielplätze wie beim Handspiel (`engine.handEquipPlaetze`): eigene und übernommene Heroes, ohne Bindung der Karte auch gegnerische. Ziel-ID und `owner` tragen die Brettseite.
-  const destTargets = [];
-  for (const { side: seite, heroIdx: hi, slotIdx: si } of engine.handEquipPlaetze(pi, cardName)) {
+  // Der Preis hängt am Träger: nur bezahlbare Plätze.
+  const destTargets = [], plaetze = _bezahlbarePlaetze(engine, pi, cardName);
+  const preise = [...new Set(plaetze.map(p => p.preis))].sort((a, b) => a - b);
+  for (const { side: seite, heroIdx: hi, slotIdx: si } of plaetze) {
     destTargets.push({
       id: `equip-${seite}-${hi}-${si}`, type: 'equip',
       owner: seite, heroIdx: hi, slotIdx: si, cardName: '',
@@ -218,7 +232,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   const destIds = await engine.promptEffectTarget(pi, destTargets, {
     maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
     title: `${CARD_NAME} — Equip ${cardName}`,
-    description: `Select a Support Zone to equip ${cardName} to (Cost ${cost}).`,
+    description: `Select a Support Zone to equip ${cardName} to (Cost ${preise.join(' or ')}${preise.length > 1 ? ', depending on the Hero' : ''}).`,
     confirmLabel: '🗺️ Equip!',
     confirmClass: 'btn-info',
     cancellable: true,
@@ -233,6 +247,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
 
   let destHeroIdx = dest.heroIdx;
   const destSeite = dest.owner;                   // Brettseite (Als Vorgabe 29.9.)
+  const cost = _artifactCost(engine, pi, cardName, { side: destSeite, heroIdx: destHeroIdx });
   const dps = engine.gs.players[destSeite];
   let destSlot;
   if (dest.type === 'equip') {
@@ -267,7 +282,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
     resolve: async () => {
       _rabatteEinloesen(engine, pi, cardName);
       if (cost > 0) {
-        await engine._payCardCost(pi, cost, { cardName });
+        await engine.mitReservierterZone(destSeite, destHeroIdx, destSlot, () => engine._payCardCost(pi, cost, { cardName }));   // der Platz ist vergeben (Criminal Monkee)
         engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
       }
       const result = engine.safePlaceInSupport(cardName, destSeite, destHeroIdx, destSlot);
@@ -324,7 +339,7 @@ async function _playCreature(engine, pi, cardName, cost) {
     fromBoard: true, cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
     resolve: async () => {
       const gelegt = await engine.summonCreatureWithHooks(cardName, platz.owner, platz.heroIdx, platz.slotIdx, {
-        source: CARD_NAME, selfPlacement: true, controller: pi, syncOnPlacement: true,
+        source: CARD_NAME, selfPlacement: true, controller: pi, syncOnPlacement: true, hookExtras: engine.deckHookExtras(),   // „summon a Creature directly from your deck" (Cosmic Manipulation)
       });
       if (!gelegt) return { cancelled: true };
       if (gelegt.inst) gelegt.inst.originalOwner = pi;
@@ -513,9 +528,10 @@ module.exports = {
     if (!_isPlayableArtifact(cd, script)) return false;
 
     const rawCost = cd.cost || 0;
-    const cost = _artifactCost(engine, pi, chosenName);
+    const istEquip = (cd.subtype || '').toLowerCase() === 'equipment';
+    const cost = _artifactCost(engine, pi, chosenName);   // Equips: je Träger, erst mit dem Platz (`_playEquip`)
     if (engine.einmalProSpielVerbraucht(pi, chosenName)) return false;   // Stempel kann sich waehrend der Auswahl geaendert haben
-    if (!engine.canAffordGold(pi, cost, chosenName)) return false;   // Kents Kredit zaehlt mit; Goldsperre G1 (A09-11) steckt in `canAffordGold`
+    if (!istEquip && !engine.canAffordGold(pi, cost, chosenName)) return false;   // Kents Kredit zaehlt mit; Goldsperre G1 (A09-11) steckt in `canAffordGold`
 
     // Re-verify deck membership; a mid-prompt mill could have removed it.
     if (!ps.mainDeck.includes(chosenName)) return false;
@@ -523,8 +539,7 @@ module.exports = {
     // Per-script gating that doUseArtifactEffect normally honours.
     if (!_jetztSpielbar(engine, pi, chosenName, script)) return false;
 
-    const subLower = (cd.subtype || '').toLowerCase();
-    const isEquip = subLower === 'equipment';
+
     const isTargeting = !!(script?.isTargetingArtifact
       && typeof script.getValidTargets === 'function'
       && script.targetingConfig);
@@ -532,8 +547,8 @@ module.exports = {
     // ── Step 2: subtype dispatch ──
     let success = false;
     const goldVorher = ps.gold || 0;
-    if (isEquip) {
-      success = await _playEquip(engine, pi, chosenName, cd, cost);
+    if (istEquip) {
+      success = await _playEquip(engine, pi, chosenName);
       if (!success) return false; // Cancelled before commitment.
       if (success === 'blocked') return true;   // Resistance des Trägers fing das Ausrüsten ab (siehe `_playEquip`): Effekt verbraucht, Karte bleibt im Deck, kein Mischen/Aufdecken
     } else if (_istKreatur(cd, script)) {
@@ -626,7 +641,7 @@ module.exports = {
 
     engine.log('dajan_play_from_deck', {
       player: ps.username, artifact: chosenName,
-      rawCost, paid: script?.manualGoldCost ? Math.max(0, goldVorher - (ps.gold || 0)) : cost, reduction: COST_REDUCTION,
+      rawCost, paid: script?.manualGoldCost || istEquip ? Math.max(0, goldVorher - (ps.gold || 0)) : cost, reduction: COST_REDUCTION,
     });
     engine.sync();
     return success;

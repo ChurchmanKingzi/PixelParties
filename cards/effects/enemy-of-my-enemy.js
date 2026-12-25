@@ -99,7 +99,7 @@ module.exports = {
       const gewaehlt = await ctx.promptMultiTarget({
         side: 'enemy',
         types: ['creature'],
-        min: 2, max: 2,
+        min: 2, max: 2, genauNoetig: true,
         dealsDamage: false,
         title: CARD_NAME,
         description: 'Choose 2 Creatures your opponent controls. Your opponent gives you one of them; the other is shuffled back into its owner\'s deck.',

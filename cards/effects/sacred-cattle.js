@@ -154,7 +154,7 @@ module.exports = {
         title: CARD_NAME, source: CARD_NAME,
         description: 'Sacred Cattle was defeated — choose a target you control to Stun until the end of your next turn.',
         confirmLabel: '💫 Stun!', confirmClass: 'btn-warning',
-        cancellable: false, maxTotal: 1, minRequired: 1,
+        cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: „must … choose" — der Zugspieler hat schon abgeworfen
         _skipRedirectCheck: true, _skipPostTargetReactions: true, ignoreUntargetable: true,
       });
       const gewaehlt = (pick && pick.length) ? (optionen.find(t => t.id === pick[0]) || optionen[0]) : optionen[0];

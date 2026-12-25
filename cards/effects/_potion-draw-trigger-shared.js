@@ -39,6 +39,7 @@
 
 const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const { usesLeft, spendUse } = require('./_charges');
+const { potionZugGesperrt } = require('./_draw-block-shared');
 const { handlungsHooks } = require('./_action-shared');
 
 /**
@@ -89,7 +90,7 @@ function potionZugBeiHandlung({ name, useKey, held, passt, anlass = 'Action', gl
     const zieher = ctx.cardController ?? ctx.cardOwner;
     const ps = gs.players?.[zieher];
     if (!ps || (ps.potionDeck || []).length === 0) return;
-    if (ps.handLocked || ps.drawLocked) return;
+    if (potionZugGesperrt(engine, zieher)) return;
 
     // 4) Ausgeloest.
     spendUse(inst, gs, ZAEHLER);

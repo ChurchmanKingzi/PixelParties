@@ -29,6 +29,7 @@ function neu({ hand = [], deck = [], discard = [], heldA = 'Held A', heldB = 'He
   e.isPuzzle = true; e._cpuPlayerIdx = -1;
   if (lbmHoch) Object.assign(e._getCardDB()[LBM], { level: 2 });   // wie oben (jede Engine liest ihre eigene Kopie)
   e._trackCard(heldA, 0, 'hero', 0); e._trackCard(heldB, 1, 'hero', 0);
+  gs.players[1].abilityZones[0][2] = ['Fighting']; e._trackCard('Fighting', 1, 'ability', 0, 2);   // Memory Wipe braucht eine Ability beim Gegner, sonst ist er nicht spielbar
   const t = { e, gs };
   // Castle liegt als Area bei Seite `seite` (senkt Support-Magic-Spells überall um 1, beide Seiten)
   t.castle = (seite = 1) => { gs.areaZones[seite].push(CASTLE); const i = e._trackCard(CASTLE, seite, 'area', -1, -1); i.zone = 'area'; return i; };

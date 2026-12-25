@@ -20,6 +20,7 @@ const { loadCardEffect } = require('./_loader');
 const { temporaereKontrolle, uebernehmbareHelden } = require('./_charm-shared');
 const { opponentOfGs } = require('./_opp');
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
 const luck = require('./luck');
 
 module.exports = {
@@ -29,6 +30,7 @@ module.exports = {
   // Solange der Gegner einen wirksamen Boris hat, ist diese Karte
   // gar nicht erst aktivierbar. Siehe engine.borisBlockIdx.
   stealsOpponentCards: true,
+  borisAusnahme: (engine, pi, stufe) => stufe === 1,   // Stufe 1 benutzt nur eine gegnerische Ability: nichts kommt auf die Hand, nichts wechselt die Kontrolle
 
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Ability — Lv1 („Ability attached to an opponent's Hero") und Lv3 („a Hero your opponent controls") brauchen ein gegnerisches Ziel,
   // Lv2 („make your opponent add a card from their hand to yours") waehlt nichts und ignoriert Blinded (`blindedEigeneZiele`, `level` = Stapelhoehe).
@@ -175,7 +177,7 @@ module.exports = {
       // Lv2: opponent must have 1+ cards in hand (Main Phase only)
       if (!isMainPhase) return false;
       // Spielgestalter-Entscheidung 17.11.2026 (ANG-13): der ganze Nutzen ist ein Hand-Zugang — unter der Hand-Sperre (`handLocked`) nicht aktivierbar (wie Secret Entrance & Kidnapping).
-      if (engine.handZugangGesperrt(pi)) return false;
+      if (engine.handZugangGesperrt(pi) || gegnerHandGesperrt(gs, pi)) return false;
       return (ops.hand || []).length > 0;
     } else {
       // Lv1: opponent must have activatable abilities
@@ -271,6 +273,7 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
       if (engine._abilityNegatedOnHero(seite, hi, abName, pi)) continue;
       // Cannot copy another Charme
       if (abName === 'Charme') continue;
+      if (engine.isBorisBlocked(script, pi, slot.length)) continue;   // Boris beim Gegner (Infiltration): auch geliehen gesperrt
       // Distracting Crystal / Hatusbal-Vollsperre beim AUSLEIHER: dieselbe Sperre wie fuer die eigene Ability (`getActivatableAbilities`,
       // `getFreeActivatableAbilities`) — sonst lief eine geliehene Leadership trotz Kristall und mischte ihn sogar mit ins Deck.
       if (zurueckmischGesperrt(engine, pi, script)) continue;

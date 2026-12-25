@@ -129,13 +129,8 @@ module.exports = {
       if (picked && picked.length > 0) {
         const target = targets.find(t => t.id === picked[0]);
         if (target?.cardInstance) {
-          if (await engine.supportKarteGeschuetzt(target.cardInstance, CARD_NAME, pi)) {   // auch Cool Birthday Girl Monia
-            engine.log('gold_trap_bounce_blocked', {
-              card: target.cardInstance.name, reason: 'Defending the Gate',
-            });
-          } else {
-            await _bounceCreatureToHand(engine, target.cardInstance, pi);
-          }
+          if (await engine.darfVomBrett(target.cardInstance, { name: CARD_NAME, owner: pi }, 'steal')) await _bounceCreatureToHand(engine, target.cardInstance, pi);
+          else engine.log('gold_trap_bounce_blocked', { card: target.cardInstance.name });   // Defending the Gate, Cosmic Malfunction, Cool Rescuer Monia …
         }
       }
     }
@@ -174,11 +169,9 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
 
   // Fire onCardLeaveZone BEFORE the splice — Toughness / Fighting
   // and similar ability-side bonuses revoke their grants in
-  // onCardLeaveZone while the inst is still in its slot. `_onlyCard`
-  // keeps unrelated sibling copies elsewhere on the board from
-  // misfiring on this single removal.
+  // onCardLeaveZone while the inst is still in its slot. An alle
+  // Zuhörer: „leaves the board" (Non-Fungible Monkee, Elven Rider).
   await engine.runHooks('onCardLeaveZone', {
-    _onlyCard: inst,
     card: inst, leavingCard: inst,
     fromZone: 'support', fromOwner, fromHeroIdx,
     fromZoneSlot: fromSlot, toZone: 'hand',
@@ -237,7 +230,11 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   if (istToken) { engine.tokenAbgang(inst); engine.sync(); return; }
   if (engine.ankhotaLoeschtSonderweg(inst, besitzer, { source: CARD_NAME, vorab: ankhotaVorab })) { engine.sync(); return; }   // Ankhota: gelöscht statt auf die Hand
   if (geloescht) { engine.legeInStapel(besitzer, 'deleted', cardName, { quelle: CARD_NAME }); engine.sync(); return; }
+  const vorher = engine.gs.players[trapperIdx]?.hand?.length ?? 0;
   engine.actionAddCardToHand(trapperIdx, cardName, CARD_NAME);
   // W5a (Al 14.10.2026, W3): die Karte bleibt Eigentum ihres permanenten Besitzers — spaeter in DESSEN Ablage/Deck/Gelöscht-Stapel.
   if (besitzer !== trapperIdx) engine._tagHandCardOrigin(trapperIdx, cardName, besitzer);
+  if ((engine.gs.players[trapperIdx]?.hand?.length ?? 0) > vorher) {   // eigene Creature zurück auf die Hand: Blood Moon under the Sea, Siphem, Wendy …
+    await engine.sonderwegAufHandMelden(trapperIdx, { inst, seite: fromOwner, heroIdx: fromHeroIdx, slot: fromSlot, zone: 'support' }, { by: CARD_NAME });
+  }
 }

@@ -113,6 +113,16 @@ function drawBlockedFor(engine, playerIdx, amount) {
   return amount == null ? false : drawWouldBeBlocked(engine, playerIdx, amount);
 }
 
+/** Bringt ein Zug aus dem POTION Deck für `playerIdx` nichts? Hand-/Zieh-Sperre oder „you can never draw cards from your Potion Deck" (Pinta, Chaos-Diamond: `potionDrawBanned`). */
+function potionZugGesperrt(engine, playerIdx) {
+  return drawBlockedFor(engine, playerIdx) || !!engine?.gs?.players?.[playerIdx]?.potionDrawBanned;
+}
+
+/** „You may draw N cards" ausgelöst: lohnt die Frage? Nein unter Hand-/Ziehsperre, bei negiertem Zug (Tuscan Artist) und bei leerem Deck (das „Ja" verlöre nur die Partie). */
+function ziehFrageLohnt(engine, playerIdx, amount) {
+  return (engine?.gs?.players?.[playerIdx]?.mainDeck || []).length > 0 && !drawBlockedFor(engine, playerIdx, amount);
+}
+
 /**
  * Spielgestalter-Entscheidung 17.11.2026 (Leadership x Tuscan Artist): Mischkarten duerfen unter Tuscan Artist weiter mit genau 2/3 Karten gewaehlt werden
  * (das Mischen laeuft, nur das Nachziehen von genau 2/3 ist negiert) — der Auswahldialog warnt aber. Warnungsprinzip wie `engine._nutzlosHinweis`:
@@ -125,6 +135,8 @@ function tuscanArtistHinweis(engine, playerIdx, amount) {
 
 module.exports = {
   drawBlockedFor,
+  potionZugGesperrt,
+  ziehFrageLohnt,
   tuscanArtistHinweis,
   BLOCKER_NAME,
   MIN_BLOCKED,

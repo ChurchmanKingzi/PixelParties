@@ -3,10 +3,9 @@
 //  Artifact (Equipment, Cost 10)
 //
 //  ① Equipped Hero gains +10 ATK.
-//  ② When equipped to "Layn, Defender of Deri",
-//    marks her as ascension-ready for
-//    "Layn, Master of Deri's Relic".
-//    Cleared when the last copy is unequipped.
+//  ② Aufstieg von "Layn, Defender of Deri": sie
+//    prüft selbst, ob sie den Hammer trägt
+//    (`refreshAscensionReadiness`).
 //  ③ Whenever the equipped Hero hits exactly
 //    1 Hero with an Attack, the player may
 //    choose a card in one of that Hero's
@@ -19,33 +18,6 @@ const { verlaesstSelbst } = require('./_hooks');
 
 const CARD_NAME     = 'Earth-Shattering Hammer, Relic of Deri';
 const ATK_BONUS     = 10;
-const BASE_LAYN     = 'Layn, Defender of Deri';
-const ASCEND_TARGET = 'Layn, Master of Deri\'s Relic';
-
-/** Set ascension flags on Layn's hero object. */
-function enableAscension(hero) {
-  hero.ascensionReady  = true;
-  hero.ascensionTarget = ASCEND_TARGET;
-}
-
-/** Clear ascension flags if no other Hammer remains on this hero. */
-function maybeDisableAscension(engine, pi, heroIdx, excludeInstId) {
-  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
-  if (!hero || hero.name !== BASE_LAYN) return;
-
-  const otherHammer = engine.cardInstances.some(c =>
-    c.id !== excludeInstId &&
-    c.name === CARD_NAME &&
-    c.owner === pi &&
-    c.zone === 'support' && !c.faceDown &&
-    c.heroIdx === heroIdx,
-  );
-
-  if (!otherHammer) {
-    delete hero.ascensionReady;
-    delete hero.ascensionTarget;
-  }
-}
 
 module.exports = {
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
@@ -63,31 +35,23 @@ module.exports = {
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
 
-  /** Der Träger wurde nach dem Anlegen zu Layn (???, the Shapeshifter): jetzt ist der Aufstieg möglich. */
-  traegerVerwandelt(hero) { if (hero?.name === BASE_LAYN) enableAscension(hero); },
-
   hooks: {
-    // ── Equip: grant ATK + enable ascension if on Layn ──────────────────
+    // ── Equip: grant ATK ──────────────────────────────────────────────────
 
     onPlay: (ctx) => {
       ctx.grantAtk(ATK_BONUS);
-      const hero = ctx.attachedHero;
-      if (hero?.name === BASE_LAYN) enableAscension(hero);
     },
 
     onGameStart: (ctx) => {
       if ((ctx.card.counters.atkGranted || 0) > 0) return;
       ctx.grantAtk(ATK_BONUS);
-      const hero = ctx.attachedHero;
-      if (hero?.name === BASE_LAYN) enableAscension(hero);
     },
 
-    // ── Unequip: revoke ATK + clear ascension if last Hammer ─────────────
+    // ── Unequip: revoke ATK ───────────────────────────────────────────────
 
     onCardLeaveZone: (ctx) => {
       if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
-      maybeDisableAscension(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx.card.id);   // Styx 28.9.: Brettseite
     },
 
     // ── After an Attack resolves: offer to destroy a support zone card ────
@@ -116,7 +80,7 @@ module.exports = {
         const slot = supportZones[si] || [];
         if (slot.length === 0) continue;
         const inst = engine.cardInstances.find(c =>
-          c.owner === tgtOwner && c.zone === 'support' &&
+          c.zone === 'support' && engine.physicalSide(c) === tgtOwner &&
           c.heroIdx === tgtHeroIdx && c.zoneSlot === si,
         );
         if (!inst) continue;

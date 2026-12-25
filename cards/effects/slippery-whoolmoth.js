@@ -156,7 +156,7 @@ module.exports = {
         description: `Deal ${HIT_DAMAGE} damage to the opponent's Hero in this column, or a Creature on it.`,
         confirmLabel: `🐘 Stomp! (${HIT_DAMAGE})`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „deal … damage" ohne „may", sie ist schon umgezogen
       });
       if (!target) return;
 

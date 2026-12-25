@@ -6844,10 +6844,10 @@ function sendGameState(room, playerIdx, extra) {
       // Besitzer sieht es; der Client graut alles ausser Artefakten aus.
       freeArtifactArmed: (pi === playerIdx && room.engine?.freeArtifactArmed(pi))
         ? { heroIdx: room.engine.freeArtifactArmed(pi).heroIdx, source: room.engine.freeArtifactArmed(pi).source } : null,
-      // v657: Handkarten mit selbstgerechneten Kosten (manualGoldCost)
+      // v657: Handkarten mit veränderlichen Kosten (`engine.hatFestenPreis`)
       // bleiben beim Gratis-Kauf grau — nur fuer den Besitzer relevant.
       manualCostArtifactsInHand: (pi === playerIdx && room.engine?.freeArtifactArmed(pi))
-        ? [...(ps.hand || []), ...(ps.creationZone || [])].filter(n => !!loadCardEffect(n)?.manualGoldCost) : [],   // 12.11.: auch Vorratskarten (Gratis-Kauf gilt dort wie in der Hand)
+        ? [...(ps.hand || []), ...(ps.creationZone || [])].filter(n => !room.engine.hatFestenPreis(n)) : [],   // 12.11.: auch Vorratskarten (Gratis-Kauf gilt dort wie in der Hand)
       dealtDamageToOpponent: ps.dealtDamageToOpponent || false,
       potionLocked: room.engine ? room.engine.arePotionsLockedFor(pi) : (ps.potionLocked || false),
       poisonDamagePerStack: room.engine ? room.engine.getPoisonDamagePerStack(pi) : 30,
@@ -7133,9 +7133,11 @@ function sendGameState(room, playerIdx, extra) {
         const armed = !!room.engine.freeArtifactArmed(pi);
         const nextArtRabatt = ps._nextArtifactCostReduction || 0;
         (ps.hand || []).forEach((n, i) => {
+          const fest = room.engine._festpreisRabatt(ps, i, n);   // New Moon („becomes 4") unter Rusting Crystal
+          if (fest > 0) merged[i] = (merged[i] || 0) + fest;
           if (frei[n]) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
           // v656: scharfgestellter Gratis-Kauf — jedes Artefakt zeigt 0.
-          if (armed && db[n]?.cardType === 'Artifact' && !loadCardEffect(n)?.manualGoldCost) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
+          if (armed && db[n]?.cardType === 'Artifact' && room.engine.hatFestenPreis(n)) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
           // Shu'Chakus Rabatt aufs NAECHSTE Artefakt (Als Befund 26.9.):
           // der Server zieht ihn beim Spielen ab (`playerReduction`), der
           // Client kannte ihn aber nicht — er graute das zurueckgeholte
@@ -7722,6 +7724,7 @@ function sendGameState(room, playerIdx, extra) {
     discardEntries: room.engine ? room.engine.getDiscardEntries(playerIdx) : [],
     activatablePermanents: room.engine ? room.engine.getActivatablePermanents(playerIdx) : [],
     activatableAreas: room.engine ? room.engine.getActivatableAreas(playerIdx) : [],
+    zonenZaehler: room.engine ? room.engine.getZonenZaehler() : [],   // Change Counters auf Areas und offenen Surprises
     areaBadges: room.engine ? room.engine.getAreaBadges() : [],   // Pyramid of Schemers: gezahlter Preis am Area-Feld (beide Seiten sichtbar)
     // ★ v1050: wie viele Areas jede Seite gleichzeitig halten darf.
     // Grundwert 1, „Spatial Crevice" hebt auf 3. Der Client kennt nur
@@ -8268,6 +8271,7 @@ function sendSpectatorGameState(room) {
     discardEntries: [],
     activatablePermanents: [],
     activatableAreas: [],
+    zonenZaehler: room.engine ? room.engine.getZonenZaehler() : [],   // Change Counters auf Areas und offenen Surprises
     areaBadges: room.engine ? room.engine.getAreaBadges() : [],
     areaLimits: [1, 1],
     heroPlayableCards: { own: {}, charmed: {} },
@@ -8564,7 +8568,7 @@ function canCardTypeEnterPool(cardDB, deck, cardName, pool) {
     if (ct === 'Hero') return false;
     if (ct === 'Potion') {
       return (deck.heroes || []).some(h => h?.hero === 'Nicolas, the Hidden Alchemist')
-        || PotionDeckClauses.spiceAllowance(deck, cardName, cardDB) > 0;   // „Secret Spice"-Artefakte: ob ein Platz frei ist, prüft `potionenProblem` am Deck nach dem Tausch
+        || PotionDeckClauses.spiceOpens(deck, cardName, cardDB);   // „Secret Spice"-Artefakte: ob ein Platz frei ist, prüft `potionenProblem` am Deck nach dem Tausch
     }
     return true;
   }
@@ -9628,6 +9632,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const _script = loadCardEffect(cardName);
   const _isCrossSideArtifact = !!_script?.placesOnOpponentBoard;
   if (_script?.isTargetingArtifact && !_isCrossSideArtifact) return false;
+  if (room.engine.freeArtifactArmed(pi) && !room.engine.hatFestenPreis(cardName)) return false;   // Dajan: nur Artifacts „with a set Cost" (nicht Possessed Blade)
   // „a Hero your opponent controls" zählt nach KONTROLLE: auch ein eigener Held, den der Gegner übernommen hat (`targetOwner` = eigene Brettseite), nie ein
   // Gegnerheld, den ich gerade kontrolliere (23.12.2026).
   const _crossSeite = _isCrossSideArtifact && targetOwner === pi ? pi : opponentOfGs(gs, pi);
@@ -9744,6 +9749,8 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     if (finalSlot < 0 || (_equipStapelPlatz < 0 && finalSlot >= anlegeZonenZahl(room.engine, placementOwner, heroIdx, cardName))) return false;
     if (_equipStapelPlatz < 0 && room.engine.supportSlotBelegt(placementOwner, heroIdx, finalSlot)) return false;   // v1349: versiegelt = belegt
 
+    // Der gewählte Platz ist vergeben, solange bezahlt wird: was sich an die Kosten kettet (Criminal Monkee „spend exactly 4 Gold", eine gerettete Cute Hydra), sieht ihn als belegt.
+    const imPlatz = (fn) => room.engine.mitReservierterZone(placementOwner, heroIdx, finalSlot, fn);
     (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
     room.engine.notePlayedFromHand(pi);
 
@@ -9758,11 +9765,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       await room.engine._delay(100);
 
       if (ps.itemLocked && (ps.hand || []).length > 0) {
-        await room.engine.actionPromptForceDiscard(pi, 1, {
-          title: 'Item Lock Cost',
-          description: 'You must delete 1 card from your hand to use an Artifact.',
-          source: 'Item Lock', deleteMode: true, selfInflicted: true,
-        });
+        await imPlatz(() => room.engine.actionPromptForceDiscard(pi, 1, room.engine.itemLockAbgabe(pi)));
       }
 
       const _nullpreis = room.engine.nullpreisStand(pi, cardName);
@@ -9777,7 +9780,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           // v656: Gratis-Kauf einloesen — der scharfstellende Held
           // bekommt seinen HOPT-Stempel erst JETZT.
           room.engine.consumeFreeArtifact(pi, cardName);
-          await room.engine._payCardCost(pi, cost, { cardName });
+          await imPlatz(() => room.engine._payCardCost(pi, cost, { cardName }));
           room.engine.verbraucheArtefaktRabatt(pi);
           // ★ Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — eine Ausruestung (Future Tech Control Device, Free-Side-Equip) an einen Helden des Geschuetzten wird gespielt und bezahlt,
           // das Anlegen verpufft (Karte in die Ablage). Frueher: `blockedByFirstTurnProtection` machte nur FTCD unspielbar.
@@ -9799,7 +9802,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           if (placementOwner !== pi && inst) inst.originalOwner = pi;
           if (_isCrossSideArtifact && inst) inst.counters.anleger = pi;   // Control Device: „your opponent" der Karte ist, wer sie angelegt hat (auch nach dem Umhängen)
           await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'support', heroIdx, zoneSlot: actualSlot });
-          await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
+          await room.engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx, ...(placementOwner !== pi ? { _equipAnleger: pi } : {}) });   // an einem Hero des Gegners: gespielt habe trotzdem ich
           if (equipScript?.oncePerGame) {
             const opgKey = equipScript.oncePerGameKey || cardName;
             if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
@@ -9877,6 +9880,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Der AUSRUESTUNGS-Zweig weiter oben bleibt bewusst unberuehrt:
     // dort meldet niemand ein Problem, und er haengt an ganz anderen
     // Pfaden (Cross-Side-Equip, Powder Keg, freie Gegner-Helden).
+    const imPlatz = (fn) => room.engine.mitReservierterZone(placementOwner, heroIdx, finalSlot, fn);   // wie bei der Ausrüstung oben: der Platz ist während des Bezahlens vergeben
     beginHandResolve(ps, cardName, handIndex, fromCreation);
     let handEntnommen = false;
     /** Nimmt die Karte JETZT aus der Hand. Mehrfachaufruf folgenlos. */
@@ -9930,12 +9934,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (ps.itemLocked && (ps.hand || []).length > 0) {
         const waehlbar = eligibleIndicesWithoutResolving(ps);
         if (waehlbar().length > 0) {
-          await room.engine.actionPromptForceDiscard(pi, 1, {
-            title: 'Item Lock Cost',
-            description: 'You must delete 1 card from your hand to use an Artifact.',
-            source: 'Item Lock', deleteMode: true, selfInflicted: true,
-            eligibleIndices: waehlbar,
-          });
+          await imPlatz(() => room.engine.actionPromptForceDiscard(pi, 1, { ...room.engine.itemLockAbgabe(pi), eligibleIndices: waehlbar }));
         }
       }
 
@@ -9993,7 +9992,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
           // v656: Gratis-Kauf einloesen — der scharfstellende Held
           // bekommt seinen HOPT-Stempel erst JETZT.
           room.engine.consumeFreeArtifact(pi, cardName);
-          await room.engine._payCardCost(pi, cost, { cardName });
+          await imPlatz(() => room.engine._payCardCost(pi, cost, { cardName }));
           room.engine.verbraucheArtefaktRabatt(pi);
           // Cross-side placement marks the Creature instance owned by
           // the opponent (host side) so all "you control" / sacrifice /
@@ -10033,6 +10032,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
               // Ergebnis war `summonCreatureWithHooks` → null und der
               // Fizzle-Zweig schob die Karte in den Ablagestapel.
               crossSidePlacement: _isCrossSideArtifact,
+              ...(_isCrossSideArtifact ? { hookExtras: { _equipAnleger: pi } } : {}),
               // Spalte eines eigenen, vom Gegner übernommenen Helden: der Gegner führt die Creature (Brettseite = Spalte), wie powder-keg.js
               ...(_isCrossSideArtifact && room.engine.heroSideOf(placementOwner, hero) !== placementOwner
                 ? { controller: room.engine.heroSideOf(placementOwner, hero) } : {}),
@@ -10190,7 +10190,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // back to "consumes a main Action". The flag is consumed and the
   // local re-bound just before the action-economy hooks fire below.
   let isInherentAction = v.isInherentAction;
-  if (isShuffleIntoDeckBlockedByDistractingCrystal(gs, pi, cardName, room.engine)) return _bail('Distracting Crystal sperrt das Zurueckmischen');
+  // Eine Area oder ein Attachment zu LEGEN mischt nichts zurück (The Cosmic Depths, Bonded Companion Orphy): gesperrt ist erst ihr Effekt auf dem Brett.
+  if (!/^(area|attachment)$/i.test(cardData.subtype || '') && isShuffleIntoDeckBlockedByDistractingCrystal(gs, pi, cardName, room.engine)) return _bail('Distracting Crystal sperrt das Zurueckmischen');
 
   // Wolflesia-style Creature spell-cast routing: the client sends
   // `viaCreatureInstId` when the player picked a Creature as the
@@ -10449,7 +10450,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     gs._gewirkteStufe = {
       cardName, turn: gs.turn, pi,
       fighting: require('./cards/effects/_hooks').heroFightingLevel(room.engine, heroOwner, heroIdx),   // Gobbo: Stand beim Spielen
-      level: room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex }),
+      level: room.engine._mitWirker(pi, heroIdx, heroOwner, () => room.engine.effectiveCardLevel(cardData, pi, { heroIdx, handIdx: fromCreation ? undefined : handIndex })),   // Brettseite des Wirkers: Stufe je Nutzer (Thieving Strike, Hymn of Rebirth)
       divinityNoetig: room.engine.divinityNoetig(pi, heroOwner, heroIdx, cardData, { handIdx: fromCreation ? undefined : handIndex }),   // Pharaoh
     };
   } catch { delete gs._gewirkteStufe; }
@@ -11532,7 +11533,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     // Spy in the Enemy's Camp: das Gate liest „you / your hand" aus MEINER Sicht — die Kontrolle für die Prüfung leihen.
     const _undoGate = _spyZugriff ? room.engine._leiheKontrolle(inst, pi) : null;
     let _gateOk;
-    try { _gateOk = script.canActivateCreatureEffect(room.engine._createContext(inst, { event: 'canCreatureEffectCheck' })); }
+    try { _gateOk = room.engine.kreaturPruefung(inst, () => script.canActivateCreatureEffect(room.engine._createContext(inst, { event: 'canCreatureEffectCheck' }))); }
     finally { if (_undoGate) _undoGate(); }
     if (!_gateOk) return false;
   }
@@ -11559,8 +11560,9 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   if (_laufPs) _laufPs._hauptaktionLaeuft = true;
   const _rahmen = isActionCost ? room.engine.aktionBeginnt(pi, creatureName) : null;
   /** „You may spend your Action …": die Aktion verbuchen — nach dem Effekt oder nach seiner Negation (der Preis bleibt bezahlt, Haupt- wie Zusatzaktion; Spielgestalter 25.12.2026). */
-  const _aktionBezahlen = async () => {
-    if (isActionCost && isActionPhase) {
+  const _aktionBezahlen = async (negiert = false) => {
+    if (!isActionCost) return;
+    if (isActionPhase) {
       const acPs = gs.players[pi];
       acPs._actionsPlayedThisPhase = (acPs._actionsPlayedThisPhase || 0) + 1;
       if (acPs._actionsPlayedThisPhase === 2 && (acPs._bonusMainActions || 0) > 0) {
@@ -11570,8 +11572,10 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
         if (!acPs.heroesActedThisTurn) acPs.heroesActedThisTurn = [];
         if (!acPs.heroesActedThisTurn.includes(actHero)) acPs.heroesActedThisTurn.push(actHero);
       }
-      await room.engine.advanceToPhase(pi, 4);
     }
+    // Erst melden (Aktionsfolge, zweite Action, Flashbang), dann weiterschalten — sonst endet die Action Phase trotz offener zweiter Action (Duigno, Giga Steroids).
+    await room.engine.meldeEffektAktion({ actionType: 'creature_effect', playerIdx: pi, heroIdx: gs.skillTest ? actHero : -1, heroOwner: actHeroOwner, cardName: creatureName, zusatz: !!consumedAdditionalCreatureInst, negiert });
+    if (isActionPhase) await room.engine.advanceToPhase(pi, 4);
   };
   try {
     // Spy in the Enemy's Camp: Kontrolle für die Dauer des Effekts auf mich stellen (dieselben Felder wie `actionStealCreature`, ohne `onTakeControl` und ohne Immunitätsprüfung).
@@ -11664,7 +11668,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { modus: _modus });
       await room.engine._flushSurpriseDrawChecks();
       await room.engine._executeDeferredSurprises();
-      await _aktionBezahlen();
+      await _aktionBezahlen(true);
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -11810,7 +11814,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
         // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung wurde NACH der Zielwahl NEGIERT (Rolling Boulder, Frost Rune, Chaorc Interception, Cool Tech Jetpack …; der Picker lieferte
         // `null`, das Skript brach ab) — kein Abbruch durch den Spieler: wie bei der Negation in der Kette sind Einmal-Limits (Rundensperre, „1 pro Spiel", Ladung) und Action verbraucht.
         room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { ziele: _negZiele, modus: _modus });
-        await _aktionBezahlen();
+        await _aktionBezahlen(true);
       } else if (consumedAdditionalCreatureInst) {
         // Standard cancel — refund the additional-action provider
         // consumed upfront. The action-counter increment / heroesActedThisTurn
@@ -12012,7 +12016,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
   // Boris beim Gegner sperrt Steal-/Kontroll-Effekte. Abilities laufen
   // NICHT ueber validateActionPlay — Charme (Lv2 stiehlt eine Handkarte)
   // brauchte den Riegel deshalb eigens (Als Befund 5.8.).
-  if (room.engine.isBorisBlocked(script, pi)) return false;
+  if (room.engine.isBorisBlocked(script, pi, level)) return false;
   // Z6 (M02-23): die Sperr-Marken der Ability (Hand-/Zieh-/Such-/Stapel-/Beschwoerungssperre) gelten auch hier hart -
   // bisher standen sie nur in der Engine-Liste (Ausgrauen), der Socket-Weg kannte sie nicht.
   {
@@ -12200,10 +12204,18 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
         }
       } else if (isActionPhase) {
         const actingPs = gs.players[pi];
+        // Eine freie Ability in der Action Phase führt eine Ability mit Aktionskosten aus (Charme 1): das ist die Action des Zuges bzw. die zweite (Duigno, Giga Steroids).
+        const _seite = borrowedFromOwner != null ? borrowerOwner : heroOwner, _held = borrowedFromOwner != null ? borrowerHeroIdx : heroIdx;
+        if (!actingPs.heroesActedThisTurn) actingPs.heroesActedThisTurn = [];
+        const _zusatzTyp = actingPs.heroesActedThisTurn.length > 0 && !room.engine.bonusPlatzFuer(pi, _held, _seite)
+          ? room.engine.findAdditionalActionForCategory(pi, 'ability_activation', _held, _seite) : null;
+        const _zusatz = !!(_zusatzTyp && room.engine.consumeAdditionalAction(pi, _zusatzTyp));
         actingPs._actionsPlayedThisPhase = (actingPs._actionsPlayedThisPhase || 0) + 1;
         if (actingPs._actionsPlayedThisPhase === 2 && (actingPs._bonusMainActions || 0) > 0) {
           actingPs._bonusMainActions = 0;
         }
+        if (!_zusatz && !actingPs.heroesActedThisTurn.includes(_held)) actingPs.heroesActedThisTurn.push(_held);
+        await room.engine.meldeEffektAktion({ actionType: 'ability_activation', playerIdx: pi, heroIdx: _held, heroOwner: _seite, abilityName, zusatz: _zusatz });
         await room.engine.advanceToPhase(pi, 4);
       }
     } else {
@@ -12307,6 +12319,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Ist es schon durch den EIGENEN Text der Karte eine Zusatzaktion (Dragonegg auf leerem Brett, White Dragoneer mit Opfer …), verbraucht es keine Gewährung des Heros (Maho).
   let _eigeneZusatzaktion = isInherentAction && room.engine.cardHasInherentAction(pi, heroIdx, cardData, {
     ohneHeld: true, zoneSlot, ...(!fromCreation && Number.isInteger(handIndex) ? { handIndex } : {}), ...(charmedOwner != null && charmedOwner !== pi ? { charmedOwner, heroOwner: charmedOwner } : {}) });
+  // Schenkt der HERO die Aktion (Maho, Baaliel), ist es keine Beschwörung über die eigene Klausel der Karte: kein Opfer/Preis, `ctx.isInherentAction` bleibt für sie falsch.
+  const _heldZahlt = isInherentAction && !_eigeneZusatzaktion;
 
   // ★ EINMAL PRO SPIEL — AUCH FUER BESCHWOERUNGEN (v1030, Als Auftrag
   // 12.9.). Zauber, Artefakte, Ueberraschungen und (seit v1028)
@@ -12490,7 +12504,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // ★ Wie wird dieses Spiel bezahlt (`engine.spielBezahlung`, `zusatzaktionAngebotOffen`)? Nur 'haupt' darf ein „zahle X → additional Action"-Angebot zeigen.
   const _bezahlungZurueck = room.engine.spielBezahlungSetzen(pi, cardName,
     _istPlatzieren ? 'platzieren' : isReactionSubtype ? 'reaktion' : usingAdditional ? 'gewaehrung' : isInherentAction ? 'inhaerent' : hasBonusAction ? 'bonus' : 'haupt',
-    { mission: !!_missionBeleg?.gebucht || additionalTypeId === 'mission_light_brigade' });
+    { mission: !!_missionBeleg?.gebucht || additionalTypeId === 'mission_light_brigade', ...(_heldZahlt ? { held: true } : {}) });
 
   try {
     // ★ W63d (Al, 22.10.2026): auch die Beschwörung hat abbrechbare Stellen (Tribut-/Opferwahl, `beforeSummon`-Fragen) VOR dem Landen. Der Auftritt (Flug, Beschwörungsschein, Protokollzeile)
@@ -12504,7 +12518,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Rückabwicklung wie bei einem abgelehnten `beforeSummon` unten (Karte bleibt auf der Hand).
     room.engine.divinityMerken(pi, heroOwner, heroIdx, cardName, { handIdx: fromCreation ? undefined : handIndex });   // Pharaoh: vor Kosten und Landung
     const _kostenOk = await room.engine._payCreatureSummonCost(cardName, pi, heroIdx,
-      { isInherentAction, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
+      { isInherentAction: isInherentAction && !_heldZahlt, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
     // Die Karte wird doch als eigene Zusatzaktion gespielt („Special"-Wahl): die zu Beginn eingezogene Aktion zurück — nach dem Landen und ebenso, wenn die bezahlte Beschwörung negiert wird.
     let effectiveIsInherent = isInherentAction;
     const _alsZusatzaktionVerbuchen = () => {
@@ -12577,7 +12591,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     }
 
     const chainResult = await room.engine.executeCardWithChain({
-      cardName, owner: pi, heroIdx, cardType: 'Creature', goldCost: 0, isInherentAction,
+      cardName, owner: pi, heroIdx, cardType: 'Creature', goldCost: 0, isInherentAction: isInherentAction && !_heldZahlt,
       // Kosten der Zusatzaktion sind schon bezahlt: `inherentAction` sähe jetzt ihre Folgen (Held nicht mehr bei vollen HP, Opfer weg) — Off Duty gäbe sonst eine Ersatzaktion dazu.
       ...(_bezahlteZusatzaktion ? { aktionBezahlt: false } : {}),
     });
@@ -12650,7 +12664,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // `_isNormalSummon`: Spieler-Beschwoerung aus der Hand — Effektbeschwoerungen (summonCreatureWithHooks) tragen es nicht (v833).
     // `heldSeite` (Styx 28.9.): ueber einen geliehenen Helden beschworen —
     // `beforeSummon` sieht den Helden auf seiner physischen Seite.
-    const beforeSummonOk = await room.engine._runBeforeSummon(cardName, pi, heroIdx, { isInherentAction, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
+    const beforeSummonOk = await room.engine._runBeforeSummon(cardName, pi, heroIdx, { isInherentAction: isInherentAction && !_heldZahlt, viaDragDrop: !!viaDragDrop, _isNormalSummon: true, ...(heroOwner !== pi ? { heldSeite: heroOwner } : {}) }, zoneSlot);
     const placementConsumed = ps._placementConsumedByCard === cardName;
     if (placementConsumed) delete ps._placementConsumedByCard;
     if (!beforeSummonOk && !placementConsumed) {
@@ -12970,7 +12984,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
   // Boris beim Gegner sperrt Steal-/Kontroll-Effekte. Abilities laufen
   // NICHT ueber validateActionPlay — Charme (Lv2 stiehlt eine Handkarte)
   // brauchte den Riegel deshalb eigens (Als Befund 5.8.).
-  if (room.engine.isBorisBlocked(script, pi)) return false;
+  if (room.engine.isBorisBlocked(script, pi, level)) return false;
 
   const hoptKey = `ability-action:${abilityName}:${pi}`;
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
@@ -13280,6 +13294,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     } else if (isActionPhase) {
       await room.engine.advanceToPhase(pi, 4);
     }
+    delete gs._preventPhaseAdvance;   // einmalig wie in den Spielwegen: stehengeblieben hielte es die Phase nach der ZWEITEN Action (Spell/Attack) fest
     // (additional-action providers were already consumed upfront before
     // activation, so no manual consume is needed here on success.)
   } catch (err) {
@@ -13328,7 +13343,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   // the activator's own side.
   // ★ W78 (True Form): „Transform back" ist ein Effekt des ZAUBERS, kein Heldeneffekt — ein betäubter/negierter/gefrorener Held kann sich trotzdem zurückverwandeln.
   const trueFormRevert = room.engine.trueFormRevertInfo(pi, heroOwner, heroIdx);
-  const heldStumm = !!((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated
+  const heldStumm = !room.engine.heldenEffektUnnegierbar(hero) && !!((hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.negated
     || room.engine._isHeroPiggyfied(heroOwner, heroIdx)   // Piggyfied Hero: Heldeneffekt negiert (ohne Status)
     || (hero.statuses?.frozen && !room.engine._isChillyDogActiveFor(pi)));
   if (heldStumm && !trueFormRevert) return false;
@@ -14224,14 +14239,14 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     }
     if (Array.isArray(freshTargets)) require('./cards/effects/_alice-shared').kopienZieleAnbieten(room.engine, freshTargets, pi, config);   // Alice-Stapel: Kopien wieder als eigene Ziele
     // ★ W42a (Al, 22.10.2026, Punkt 5 — Hardy Slime): die neu aufgebaute Liste der erneut geöffneten Zielwahl läuft sonst am Taunt vorbei (`normalizeValidTargets` wurde hier nie gerufen).
-    if (Array.isArray(freshTargets) && !config?._truthSeeingEye && typeof room.engine.applyForcedTargetingFilter === 'function') room.engine.applyForcedTargetingFilter(freshTargets, pi, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' });   // W43a: Quelle = die Karte der Zielwahl (Taunt nur für Attack/Spell/Creature effect)
+    if (Array.isArray(freshTargets) && !config?._truthSeeingEye && typeof room.engine.applyForcedTargetingFilter === 'function') room.engine.applyForcedTargetingFilter(freshTargets, pi, { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' }, config);   // W43a: Quelle = die Karte der Zielwahl (Taunt nur für Attack/Spell/Creature effect)
     if (Array.isArray(freshTargets) && typeof room.engine.ersterZugHinweisSetzen === 'function') room.engine.ersterZugHinweisSetzen(freshTargets, pi, config);   // Spielgestalter-Entscheidung 17.11.2026: Warntext am Ziel
     gs.potionTargeting = {
       potionName, handIndex,
       // ★ 28.8.: Herkunft mitfuehren — `doConfirmPotion` loest den
       // Handindex spaeter auf und muss dieselbe Liste treffen.
       fromCreation, ownerIdx: pi, cardType, goldCost,
-      validTargets: freshTargets, config,
+      validTargets: freshTargets, config: zielPflichtzahl(room.engine, config, freshTargets),
     };
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
     return true;
@@ -14569,6 +14584,12 @@ async function doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fro
   return true;
 }
 
+/** Zielsitzung (Ziel-Trank/-Artefakt): nie mehr Pflichtziele als wählbare (`engine._pflichtzahlDeckeln`); Paarwahlen ohne Paar bleiben, wie sie sind — sie sind immer abbrechbar. */
+function zielPflichtzahl(engine, config, ziele) {
+  if (!Array.isArray(ziele) || typeof engine?._pflichtzahlDeckeln !== 'function') return config;
+  return engine._pflichtzahlDeckeln({ ...config, minSelect: undefined }, ziele.filter(t => t && !t.ineligible)) || config;
+}
+
 /**
  * Rewrite `equip`-type validTargets so their `id` and `owner` fields
  * point at the creature's PHYSICAL side rather than `inst.owner`. Two
@@ -14606,8 +14627,8 @@ function normalizeValidTargets(validTargets, casterPi, engine, config, cardName)
   // ausgegraut in `promptEffectTarget`): wählbar, der Effekt verpufft — `doConfirmPotion` zieht sie nach der Wahl ab (`engine._ersterZugZielAbziehen`, Karte gespielt/bezahlt, keine Wirkung).
   for (const t of validTargets) {
     if (t?.type !== 'equip') continue;
-    const inst = t.cardInstance;
-    if (!inst) continue;
+    const inst = t.cardInstance || t._cardInstance;
+    if (!inst || inst.zone !== 'support') continue;
     // Styx 28.9.: zentral — gestohlene UND ueber geliehene Helden
     // beschworene Kreaturen liegen beim `owner`.
     const physSide = engine?.physicalSide ? engine.physicalSide(inst)
@@ -14684,7 +14705,7 @@ function normalizeValidTargets(validTargets, casterPi, engine, config, cardName)
   // wie im Engine-Trichter.
   if (engine && typeof casterPi === 'number' && !config?._truthSeeingEye
       && typeof engine.applyForcedTargetingFilter === 'function') {
-    engine.applyForcedTargetingFilter(validTargets, casterPi, cardName ? { name: cardName, owner: casterPi, controller: casterPi, heroIdx: -1, zone: 'hand' } : undefined);   // W43a: Quelle = die Karte der Zielwahl (Taunt nur für Attack/Spell/Creature effect)
+    engine.applyForcedTargetingFilter(validTargets, casterPi, cardName ? { name: cardName, owner: casterPi, controller: casterPi, heroIdx: -1, zone: 'hand' } : undefined, config);   // W43a: Quelle = die Karte der Zielwahl (Taunt nur für Attack/Spell/Creature effect)
   }
   // ★ W27a (Al, 21.10.2026: als Attack geltende Gegenstandseffekte sind Level 0): Ziel-Traenke/-Artefakte laufen nicht durch die Engine-Picker und kannten
   // den Zielschutz `blocksTargeting` (Stealth, Future Tech Jetpack) bisher nicht. Nur fuer Karten, die als Attack gelten (`treatedAsAttack`, z. B. Sword in a Bottle) —
@@ -14791,7 +14812,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
       // ★ 28.8.: Herkunft mitfuehren — `doConfirmPotion` loest den
       // Handindex spaeter auf und muss dieselbe Liste treffen.
       fromCreation, ownerIdx: pi,
-      cardType: 'Potion', validTargets, config: cfg,
+      cardType: 'Potion', validTargets, config: zielPflichtzahl(room.engine, cfg, validTargets),
     };
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
     return true;
@@ -15065,7 +15086,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
   // v657: „an Artifact with a SET Cost" — Artefakte, die ihre Kosten
   // selbst rechnen (manualGoldCost), sind vom Gratis-Kauf ausgenommen
   // und waehrend der Scharfstellung nicht spielbar.
-  if (script.manualGoldCost && room.engine.freeArtifactArmed(pi)) return false;
+  if (room.engine.freeArtifactArmed(pi) && !room.engine.hatFestenPreis(cardName)) return false;
   if ((cardData.subtype || '').toLowerCase() === 'reaction' && !script.proactivePlay) return false;
   if (script.canActivate && !(fromCreation ? spielfrageNichtAusHand(ps, () => script.canActivate(gs, pi, room.engine)) : script.canActivate(gs, pi, room.engine))) return false;
   if (script.blockedByHandLock && ps.handLocked) return false;
@@ -15106,7 +15127,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
       // ★ 28.8.: Herkunft mitfuehren — `doConfirmPotion` loest den
       // Handindex spaeter auf und muss dieselbe Liste treffen.
       fromCreation, ownerIdx: pi,
-      cardType: 'Artifact', goldCost: cost, validTargets, config,
+      cardType: 'Artifact', goldCost: cost, validTargets, config: zielPflichtzahl(room.engine, config, validTargets),
     };
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
     return true;
@@ -18510,6 +18531,8 @@ io.on('connection', (socket) => {
     let _beschwoerungOk = false;
     let _ushabtiNegiert = null;   // R-7: Ergebnis der Kette, wenn der Gegner die Beschwörung negiert hat
     let _ushabtiBleibt = false;   // R-7: die Kette hat die Beschwörung zurückgenommen, ohne die Kreatur zu entsorgen (`negatedKeepInHand`: nichts bezahlt)
+    // Ushabti stellt die Zusatzaktion: kein „you may X to summon this Creature as an additional Action"-Preis, keine Wahl (`engine.fremdBezahlt`)
+    const _bezahlungZurueck = room.engine.spielBezahlungSetzen(pi, cardName, 'effekt');
     try {
       delete ps._requestedBouncePlaceSlot;
       ps._requestedNormalSummonSlot = _ushabtiMarke;
@@ -18528,6 +18551,7 @@ io.on('connection', (socket) => {
       console.error('[summon_ushabti] Kosten/beforeSummon:', err.message);
       _beschwoerungOk = false;
     } finally {
+      _bezahlungZurueck();
       if (ps._requestedNormalSummonSlot === _ushabtiMarke) delete ps._requestedNormalSummonSlot;
       delete ps._ushabtiBeschwoert;
     }

@@ -12,7 +12,7 @@
 //    permanently. Only unbured targets are valid.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME    = 'Grunge Harpyformer';
@@ -38,7 +38,7 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps) return;
 
-      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
+      if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       const confirm = await ctx.promptConfirmEffect({
@@ -98,7 +98,7 @@ module.exports = {
       description: 'Choose an unburned target to Burn permanently.',
       confirmLabel: '🔥 Burn!',
       confirmClass: 'btn-danger',
-      cancellable: false, // Destruction Magic already discarded
+      cancellable: false, // pflichtwahl: Destruction Magic already discarded
       condition: (t) => {
         if (t.type === 'hero') {
           const h = gs.players[t.owner]?.heroes?.[t.heroIdx];

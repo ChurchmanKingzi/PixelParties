@@ -156,6 +156,7 @@ module.exports = {
           exclusiveTypes: true,
           maxPerType: { hero: 1 },
           maxTotal: 1,
+          trefferWahl: true, zweitListe: () => kandidaten(engine, pi),
         });
         // ★ ABBRUCH EINES ZAUBERS: `gs._spellCancelled` SETZEN (v981,
         // Als Befund 12.9. — dieselbe Fehlerklasse wie beim Difficulty

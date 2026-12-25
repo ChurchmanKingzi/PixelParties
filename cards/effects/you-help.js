@@ -39,6 +39,7 @@ function helferZiele(engine, pi, nutzerSeite, nutzerIdx) {
 }
 
 module.exports = {
+  androphobiaKandidat: false,   // „another Hero"
   // Hauptwirkung ist ein Stärkungs-Effekt, keine Stapel-Bewegung.
   blockedByPileLock: false,
   inherentAction: true,

@@ -67,7 +67,8 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName, bounced 
   const cardDB = engine._getCardDB();
   const seen = new Map();
   const tryAdd = (cn, source) => {
-    if (seen.has(baseCardName(cn))) return;
+    const schluessel = `${baseCardName(cn)}|${source}`;   // gleicher Name in Deck und Hand = zwei Einträge („Mehrere Quellen = ein Picker", CARD_API)
+    if (seen.has(schluessel)) return;
     if (excludeName && baseCardName(cn) === baseCardName(excludeName)) return;   // v876
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) return;
@@ -75,7 +76,7 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName, bounced 
     const lvl = engine.kreaturStufeIn(pi, cn, source);
     if (lvl > maxLevel) return;
     if (!ersatzErlaubt(engine, pi, cn, bounced, { ausDeck: source === 'deck' })) return;
-    seen.set(baseCardName(cn), { name: cn, source, level: lvl });
+    seen.set(schluessel, { name: cn, source, level: lvl });
   };
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
   if (!deckAusgangGesperrt(engine, pi)) for (const cn of (ps.mainDeck || [])) tryAdd(cn, 'deck');
@@ -83,7 +84,7 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName, bounced 
   for (const cn of engine.handUndVorratListe(pi)) tryAdd(cn, 'hand');
   return [...seen.values()].sort(
     (a, b) => (a.level - b.level) ||   // stufe-ok: a.level = wirksame Stufe der Kreatur
-    a.name.localeCompare(b.name)
+    a.name.localeCompare(b.name) || a.source.localeCompare(b.source)
   );
 }
 
@@ -186,7 +187,7 @@ module.exports = {
       const bounceRes = await returnSupportCreatureToHand(
         engine, bouncedInst, 'Divine Gift of the Deepsea', { sourceOwner: pi }
       );
-      if (!bounceRes?.returned) {
+      if (!bounceRes?.aufHand) {   // „If you do": auch gelöscht statt zurückgekehrt (Ankhota, Bottomless Sand Hole, Vampire on Fire)
         // Geschützt oder im Schutzfenster negiert: gespielt und wirkungslos, kein Abbruch (die Karte ist verbraucht).
         engine.sync();
         return;
@@ -231,15 +232,16 @@ module.exports = {
         return;
       }
       const repCd = cardDB[repName];
-      if (!repCd || !isSummonablePileCreature(repCd)
-          || engine.kreaturStufeIn(pi, repName, replacementPick.source === 'hand' ? 'hand' : 'deck') > bouncedLevel) {
+      const repOrt = (gallery.find(e => e.name === repName && e.source === replacementPick.source) || gallery.find(e => e.name === repName))?.source;   // die gewählte Kopie, nie eine andere
+      if (!repOrt || !repCd || !isSummonablePileCreature(repCd)
+          || engine.kreaturStufeIn(pi, repName, repOrt) > bouncedLevel) {
         engine.sync();
         return;
       }
 
       // Pop the chosen card from its source pile.
-      // Deck zuerst (Stapel-Schicht, mischt), sonst Hand.
-      const _taken_deckIdx = await engine.deckEntnahme(ps,  repName, { source: 'Divine Gift of the Deepsea', shuffle: true });   // v820: Stapel-Schicht
+      const _taken_deckIdx = repOrt !== 'deck' ? null : await engine.deckEntnahme(ps,  repName, { source: 'Divine Gift of the Deepsea', shuffle: true });   // v820: Stapel-Schicht
+      if (repOrt === 'deck' && !_taken_deckIdx) { engine.sync(); return; }
       if (!_taken_deckIdx) {
         const repQuelle = engine._rxQuelleFuer(ps, repName);   // Hand oder Crestinas Vorrat
         if (!repQuelle) { engine.sync(); return; }

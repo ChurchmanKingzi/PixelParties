@@ -37,7 +37,7 @@ function sammleZiele(engine) {
     // Wirksame Daten (Tokens/Biomancy Token — Als AoE-Report): Ausruestung ist kein Ziel (Al, 25.10.2026).
     const cd = engine.getEffectiveCardData?.(inst) || inst.counters?._cardDataOverride || cardDB[inst.name];
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-    if ((inst.counters?.currentHp ?? cd.hp ?? 0) <= 0) continue;
+    if ((inst.counters?.currentHp ?? 1) <= 0) continue;   // schon gefallen; Puppets und Clone haben keine eigenen HP und bleiben Ziele
     targets.push({
       id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
@@ -58,6 +58,7 @@ function istGegnerZiel(engine, t, pi) {
 module.exports = {
   // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
   moatIgnoriert: true,
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: „unaffected by all cards and effects" gilt schon beim Eintritt
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

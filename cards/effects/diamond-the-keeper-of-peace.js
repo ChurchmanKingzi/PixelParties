@@ -47,6 +47,9 @@ function meldeAufstieg(hero) {
 }
 
 module.exports = {
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { meldeAufstieg(engine.gs.players[pi]?.heroes?.[hi]); },
+
   // CPU: confirm Diamond's "protect your Creatures?" prompt — the default
   // brain declines cancellable confirms outside a card-cast (damage trigger),
   // so without this Diamond never shields. Shielding (Diamond self-tanks) is

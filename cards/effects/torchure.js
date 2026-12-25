@@ -4,9 +4,10 @@
 //
 //  "Inflict 4 Stacks of Poison to a Hero you control that is not
 //   Poisoned to play this card. During your next turn, if that Hero
-//   is still Poisoned from this effect, you may perform an additional
+//   is still Poisoned from this effect, you may perform a second
 //   Action during your Action Phase. This counts as an additional
-//   Action."   (Text Al 26.9., v1444 — vorher Lv3, 2 Stacks, zweite
+//   Action." Nie mehr als zwei Actions, auch mit zwei Torchures (Nr. 118).
+//   (Text Al 26.9., v1444 — vorher Lv3, 2 Stacks, zweite
 //   Action im SELBEN Zug, nur in Main Phase 1)
 //
 //  Das Gift traegt die Marke `_torchure = { owner, turn }`. Den

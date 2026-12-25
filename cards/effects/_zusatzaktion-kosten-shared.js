@@ -340,7 +340,7 @@ function handKarteWirkbar(engine, pi, cd, handIdx, helden) {
     if (physOwner !== pi) continue;   // fremde Spalte: Stufe und Zonen gelten dort anders — grob ausgelassen
     const st = hero.statuses || {};
     if (st.frozen || st.stunned) continue;
-    if (st.negated && typ === 'Spell') continue;
+    if (typ === 'Spell' && engine.heroAbilityLevelsBlanked?.(physOwner, heroIdx)) continue;
     let stufeOk = true;
     try { if (typeof engine.heroMeetsLevelReq === 'function') stufeOk = !!engine.heroMeetsLevelReq(pi, heroIdx, cd, { handIdx }); } catch { stufeOk = true; }
     if (!stufeOk) continue;

@@ -6788,6 +6788,17 @@ function isDeckLegal(deck, opts) {
   // Plaetze im Main Deck ausgenommen (Als Vorgabe 12.9.).
   const gezaehltePotions = countedPotions(deck);
   if (gezaehltePotions > 15) reasons.push('Combined Potions in Main + Potion Deck cannot exceed 15 (' + gezaehltePotions + '/15)');
+  // Kopiengrenzen (4 je Karte; Sacred Blade/Jewel, Cecilia … heben sie) — ein Deck, dem eine solche Karte abhandenkam, ist nicht mehr legal.
+  // Gedraftete Decks (`opts.heroCount`, `mode: 'drafted'`) begrenzt allein ihr Pool.
+  if (!(opts && opts.heroCount != null) && deck.mode !== 'drafted') {
+    const geprueft = new Set();
+    for (const n of [...(deck.mainDeck || []), ...(deck.potionDeck || []), ...(deck.sideDeck || [])]) {
+      if (geprueft.has(copyFamilyKey(n))) continue;
+      geprueft.add(copyFamilyKey(n));
+      const max = getCardMax(deck, n), k = countInDeck(deck, n);
+      if (window.CARDS_BY_NAME[n] && k > max) reasons.push('At most ' + max + ' copies of "' + n + '" (' + k + '/' + max + ')');
+    }
+  }
   return { legal: reasons.length === 0, reasons };
 }
 
@@ -6929,12 +6940,9 @@ function potionAllowedInMainDeck(deck, potionName) {
  * Vorgabe 12.9.). Mit Zamorin und 16 Gewuerz-Artefakten duerfen also 16
  * Potions im Main Deck liegen UND weiterhin 5-15 im Potion Deck.
  *
- * Befreit sind je Name so viele Main-Deck-Kopien, wie die Gewuerze
- * hergeben — der Rest (also alles, was nur ueber Nicolas dort liegt)
- * zaehlt normal mit. Die Rechnung ist in sich schluessig, weil
- * `spiceMainDeckAllowance` die Main-Deck-Kopien der ANDEREN Potions
- * derselben Liste bereits abzieht: die Summe der Befreiungen kann den
- * Vorrat des Gewuerzes nie ueberschreiten.
+ * Befreit sind je Gewuerz hoechstens so viele passende Main-Deck-
+ * Potions, wie es Plaetze gibt — der Rest (also alles, was nur ueber
+ * Nicolas dort liegt) zaehlt normal mit.
  */
 function spiceExemptMainPotions(deck) {
   return PDC.spiceExempt(deck, window.CARDS_BY_NAME || {});
@@ -9401,7 +9409,7 @@ function canCardTypeEnterSection(deck, cardName, section) {
   if (ct === 'Token') return false;
   if (section === 'main') {
     if (ct === 'Hero') return false;
-    if (ct === 'Potion') return hasNicolasHero(deck) || spiceMainDeckAllowance(deck, cardName) > 0;   // Nicolas oder ein Gewuerz-Platz
+    if (ct === 'Potion') return hasNicolasHero(deck) || PDC.spiceOpens(deck, cardName, window.CARDS_BY_NAME || {});   // Nicolas oder ein Gewürz; ob ein Platz frei ist, entscheidet das Deck nach dem Tausch
     return true;
   }
   if (section === 'potion') {

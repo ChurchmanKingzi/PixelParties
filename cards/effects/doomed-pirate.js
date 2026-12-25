@@ -88,6 +88,7 @@ module.exports = {
       ctx.card.counters.doomedHero = { owner: ziel.owner, heroIdx: ziel.heroIdx, name: hero.name };
       engine.log('doomed_pirate', { player: gs.players[pi]?.username, hero: hero.name, owner: ziel.owner, applied: neu });
       engine.sync();
+      await engine.meldeHeldBetroffen(hero, { sourceOwner: pi, source: CARD_NAME });
     },
 
     /** Die Kreatur verlässt das Brett: ihre Sperre fällt (die ATK kommt zurück, sobald keine Sperre mehr liegt). */

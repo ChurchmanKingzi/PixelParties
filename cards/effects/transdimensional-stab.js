@@ -45,6 +45,7 @@
 //    ends up doing.
 // ═══════════════════════════════════════════
 
+const { einmalJeAttack } = require('./_second-target-shared');
 const CARD_NAME = 'Transdimensional Stab';
 const DAMAGE_PER_DISCARD = 50;
 
@@ -86,6 +87,7 @@ module.exports = {
         confirmLabel: `🌀 Stab! (${damage})`,
         confirmClass: 'btn-danger',
         cancellable: true,
+        condition: (t) => !(t.type === 'hero' && t.owner === (ctx.cardHeroOwner ?? pi) && t.heroIdx === heroIdx),   // der Angreifer ist kein Ziel seiner Attack
       });
       if (!target) return;
 
@@ -115,7 +117,8 @@ module.exports = {
         engine.sync();
         await engine._delay(380);
       };
-      if (!(ops?.hand || []).length) return negieren(0);
+      const wirftAb = einmalJeAttack(ctx, 'abwurf', { nurFragen: true });   // Definitely not Andras: ein Abwurf je Attack (Nr. 97)
+      if (wirftAb && !(ops?.hand || []).length) return negieren(0);
 
       // ── Deal damage ──
       // Pre-resolution hook (Doq's guess, future "when this Hero
@@ -136,6 +139,7 @@ module.exports = {
       let dealt = 0, echt = 0, abgelehnt = false;
       const schadensTor = (betrag) => {
         echt = betrag;
+        if (!wirftAb) return true;
         abgelehnt = (ops?.hand || []).length <= Math.floor(betrag / DAMAGE_PER_DISCARD);
         return !abgelehnt;
       };
@@ -162,7 +166,8 @@ module.exports = {
       // negation is a pre-damage gate, the discard is a post-damage
       // payoff.
       const actualDiscardCount = Math.floor(dealt / DAMAGE_PER_DISCARD);
-      if (actualDiscardCount > 0 && (ops?.hand?.length || 0) > 0) {
+      if (wirftAb && actualDiscardCount > 0 && (ops?.hand?.length || 0) > 0) {
+        einmalJeAttack(ctx, 'abwurf');
         await engine.actionPromptForceDiscard(oi, actualDiscardCount, {
           title: CARD_NAME, source: CARD_NAME,
         });
@@ -172,7 +177,7 @@ module.exports = {
         attacker: hero.name,
         target:   target.cardName,
         damage:   dealt,
-        discards: actualDiscardCount,
+        discards: wirftAb ? actualDiscardCount : 0,
       });
       engine.sync();
     },

@@ -80,7 +80,9 @@ function beideSchulen(engine, pi, heroIdx) {
 }
 
 module.exports = {
+  // Blinded: nur eigene Ziele — ohne Artifact an einem eigenen Hero grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => ausruestung(engine).some(i => engine.kontrolleurVonHeld(engine.physicalSide(i), i.heroIdx) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
 
   // CPU: auch ohne beide Schulen spielbar (dann als normale Aktion).
@@ -120,6 +122,9 @@ module.exports = {
         exclusiveTypes: true, maxPerType: { equip: 1 },
         alwaysConfirmable: false,
         hitsBearer: true,       // die Wahl des Artefakts trifft seinen Träger (Redirecting Aura: Umleitung nur auf ein Artefakt eines anderen Helden)
+        // getroffen wird der Träger des Artefakts, nicht das Artefakt
+        trefferWahl: (t) => ({ id: `hero-${t.owner}-${t.heroIdx}`, type: 'hero', owner: t.owner, heroIdx: t.heroIdx, cardName: gs.players[t.owner]?.heroes?.[t.heroIdx]?.name }),
+        zweitListe: () => ausruestung(engine).map(i => artefaktZiel(engine, i)),
         cancellable: true,
       });
       // ── In der Zielwahl NEGIERT (Frost Rune, Magic Mirror …) oder der Wirker dort besiegt (Booby Trap): der Zauber tut nichts — das Artefakt bleibt ausgerüstet, kein Schaden.

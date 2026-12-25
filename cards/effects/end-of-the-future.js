@@ -98,8 +98,7 @@ module.exports = {
       if (!ps) return;
 
       // Die gespielte Kopie liegt beim Aufloesen noch auf der Hand — sie zaehlt nicht mit.
-      const inHand = (ps.hand || []).includes(CARD_NAME) ? 1 : 0;
-      const anzahl = Math.max(0, (ps.hand || []).length - inHand);
+      const anzahl = engine.handSizeWithoutResolving(pi);
       const schaden = PRO_KARTE * anzahl;
 
       const ziel = await ctx.promptDamageTarget({

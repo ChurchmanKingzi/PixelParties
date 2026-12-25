@@ -47,6 +47,12 @@ module.exports = {
     if (info.cardType !== 'Attack' && info.cardType !== 'Spell') return false;
     const hero = gs.players[info.heroOwner]?.heroes?.[info.heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;                   // „an opponent's HERO performs": der Wirker muss ein Held sein (und noch stehen)
+    // Ist genau dieser Name am Helden schon mindestens so lange gesperrt (erste Kopie), täte eine weitere nichts.
+    const schon = hero.statuses?.pranked?.names?.[baseCardName(info.spellName || '')];
+    if (schon?.permanent) return false;
+    const expiresAtTurn = gs.activePlayer === info.performerOwner ? gs.turn + 3 : gs.turn + 2;   // Frist wie in `spellPerformedResolve`
+    if (schon?.expiresAtTurn >= expiresAtTurn
+        && !engine.heroesControlledBy(pi).some(h => engine.effectiveSchoolLevelForCaster('Magic Arts', pi, h.heroIdx, h.physOwner) >= 1)) return false;
     return true;
   },
 

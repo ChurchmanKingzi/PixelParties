@@ -43,7 +43,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Perilous Journey';
-const ERLASS_IN_ZUEGEN = 2;   // siehe Zeitrechnung
+const erlassZug = (gs, pi) => gs.turn + (gs.activePlayer === pi ? 2 : 1);   // „your next turn"; siehe Zeitrechnung
 
 /** Alle unterschiedlichen Ascended-Hero-Namen im eigenen Deck. */
 function ascendedImDeck(engine, pi) {
@@ -125,14 +125,14 @@ module.exports = {
       if (idx >= 0) {
         if (!ps._handAscensionGrants) ps._handAscensionGrants = {};
         ps._handAscensionGrants[idx] = {
-          turn: gs.turn + ERLASS_IN_ZUEGEN,
+          turn: erlassZug(gs, pi),
           byCard: CARD_NAME,
         };
       }
 
       engine.log('perilous_journey', {
         player: ps.username, card: erhalten || gewaehlt,
-        grantOnTurn: gs.turn + ERLASS_IN_ZUEGEN,
+        grantOnTurn: erlassZug(gs, pi),
       });
       engine.sync();
     },

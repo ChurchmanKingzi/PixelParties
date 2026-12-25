@@ -85,7 +85,7 @@ function destinationsFor(engine, pi, inst) {
   const out = [];
   for (const hi of adjacentHeroIndices(inst.heroIdx)) {
     const hero = ps.heroes?.[hi];
-    if (!hero?.name || engine.heroSideOf(seite, hero) !== pi) continue;
+    if (hero?.name ? engine.heroSideOf(seite, hero) !== pi : seite !== pi) continue;   // auch die eigene Spalte eines gelöschten Heroes (Nr. 117)
     // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden — sonst bietet Slippery Ice den Platz an und die Engine
     // nimmt die Kreatur danach (`_enforceSupportZoneLock`) auf die Hand zurueck.
     if (engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) continue;

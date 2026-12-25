@@ -108,7 +108,7 @@ module.exports = {
       // ── Phase 2: Bonus spell cast ──
       // Check hero is still alive and capable
       if (hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (hero.statuses?.frozen || hero.statuses?.stunned || engine.heroAbilityLevelsBlanked(ctx.cardHeroOwner ?? pi, heroIdx)) return;
       await engine.zahleOffeneWisdom(pi);   // die Kanone selbst zahlt zuerst: eine ihrer Abwurfkarten ist sonst noch als Folgezauber spielbar
 
       // ★ W16g (S03-15): der Folgezauber IST eine Zusatzaktion („as an additional Action“) — Mission of the Light Brigade und Duigno
@@ -129,7 +129,7 @@ module.exports = {
 
       const eligibleSpells = [];
       const seen = new Set();
-      for (let i = 0; i < (ps.hand || []).length; i++) {
+      for (const i of engine._handIndizesOhneAufloesende(ps)) {   // nicht die gerade auflösende(n) Kanone(n)
         const cardName = ps.hand[i];
         if (seen.has(cardName)) continue;
         if (engine.handEinsatzGesperrt(pi, cardName)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
@@ -211,7 +211,7 @@ module.exports = {
       // `_castSpellImmediately` mit `alsZusatzaktion`: Auftritt, Flug in die
       // Ablage, afterSpellResolved und die Meldung als ausgefuehrte Aktion
       // (Madame, Bleeding …) kommen von dort.
-      const handIdx = ps.hand.indexOf(bonusSpellName);
+      const handIdx = engine.handkopieMitStufe(pi, bonusSpellName, { maxStufe: 1 });   // die Kopie, die „level 1 or lower" ist (Divine Gift of Magic senkt genau eine)
       if (handIdx < 0) return;
       const bonusRes = await engine._castSpellImmediately(pi, heroIdx, bonusSpellName, {
         fromZone: 'hand', pool: ps.hand, poolIndex: handIdx,

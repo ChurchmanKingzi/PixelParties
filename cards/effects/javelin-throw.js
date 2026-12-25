@@ -60,7 +60,7 @@ function equippedArtifacts(engine, pi, heroIdx) {
     if ((inst.controller ?? inst.owner) !== pi || inst.heroIdx !== heroIdx) return false;
     if (inst.counters?.treatAsEquip) return istAngelegtesArtefakt(engine, inst);   // als Artifact angelegter Hero (???, the Shapeshifter, Initiation Ritual)
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
-    return !!cd && hasCardType(cd, 'Artifact') && !hasCardType(cd, 'Creature');
+    return !!cd && hasCardType(cd, 'Artifact') && (!hasCardType(cd, 'Creature') || !!inst.counters?._moanaCreature);   // von Tempeste Moana erweckte Artifacts bleiben ausgerüstet
   });
 }
 
@@ -71,6 +71,8 @@ function eligibleHeroes(engine, pi) {
   const out = [];
   for (const { physOwner, heroIdx: hi } of engine.heroesControlledBy(pi)) {
     if (engine.isHeroIncapacitated(physOwner, hi)) continue;
+    // „a Hero you control that can use an Action this turn": dieselben Aktionssperren wie beim Spielen einer Handkarte (Treasure Hunter's Backpack, Difficulty Lever, Overflowing Chalice, Bound …)
+    if (engine.heldAktionGesperrt(pi, physOwner, hi) || !engine.canHeroPerformAction(physOwner, hi)) continue;
     // W32a (Al, 22.10.2026): der Wurf ist ein Attack DES HELDEN — Frozen/Stunned/Webbed/Negated/Attack-Sperren blocken (`heroKannAngreifen`, wie `validateActionPlay`).
     if (!engine.heroKannAngreifen(physOwner, hi, pi, { blindedName: CARD_NAME })) continue;   // Blinded (Spielgestalter-Entscheidung 16.11.2026): ein geblendeter Werfer scheidet aus (nur Gegnerziele)
     if (equippedArtifacts(engine, physOwner, hi).length === 0) continue;

@@ -67,6 +67,7 @@ module.exports = {
           );
           if (inst?.counters?.immovable) continue;
           if (inst?.faceDown) continue; // Face-down surprises are not targetable
+          if (inst && inst.id === ctx.card?.id) continue;   // unter Bakhm liegt sie beim Auflösen schon offen: sich selbst wählt sie nicht (wie Afflicted Vermin)
 
           targets.push({
             id: `equip-${pIdx}-${hi}-${si}`,
@@ -89,7 +90,7 @@ module.exports = {
       description: 'Choose a card in any Support Zone to destroy.',
       confirmLabel: '🐛 Destroy!',
       confirmClass: 'btn-danger',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
       allowNonCreatureEquips: true,
       maxTotal: 1,
     });

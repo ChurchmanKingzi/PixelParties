@@ -60,6 +60,9 @@ module.exports = {
     return k ? { cardName: k.name, source: k.source } : undefined;
   },
 
+  /** Auch eine negierte Beschwörung (The Creepy Clown of Heaven, Off Duty) ist eine: ihr eigener Hook unten schweigt dann. */
+  beimEintritt(engine, pi) { const ps = engine.gs.players[pi]; if (ps) ps._golemSummonTurn = engine.gs.turn; },
+
   hooks: {
     /** „haven't summoned … yet this turn": jeder Golem, der meine Zone betritt, zaehlt. */
     onCardEnterZone: (ctx) => {

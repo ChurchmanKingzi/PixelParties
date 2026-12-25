@@ -53,6 +53,7 @@ function flugDeckZuHand(engine, pi, daten) {
  * @param {object} [opts]
  * @param {string}  [opts.source]   Kartenname fuers Log
  * @param {number}  [opts.delay]    Flugdauer (Standard 700 ms)
+ * @param {object}  [opts.out]      bekommt `genommen` (false: Vampire on Fire hat die Karte gelöscht) — für „If you do, …"
  * @param {boolean} [opts.asDraw]   ★ zaehlt als ZIEHEN (siehe unten)
  * @returns {Promise<string|null>} der genommene Kartenname, oder null
  */
@@ -93,6 +94,7 @@ async function takeTopFromOpponentDeck(engine, pi, opts = {}) {
     player: ps.username, card: cardName, source: opts.source || null,
   });
 
+  if (opts.out) opts.out.genommen = !!inst;
   if (!inst) { engine.sync(); return cardName; }   // Vampire on Fire: gelöscht statt hinzugefügt — nichts wurde genommen
 
   // ④ Nur der eigenen Seite zeigen.
@@ -193,7 +195,7 @@ async function zieheAusGegnerDeck(engine, pi, count, opts = {}) {
     const zusatz = nomu ? await engine._nomuZusatzZug(pi, { source: opts.source || null }) : null;   // Nomu: aus dem EIGENEN Deck; nicht Teil der Rückgabe („from among those cards")
     const alle = zusatz ? [...gezogen, zusatz.name] : gezogen;
     await engine._checkReactiveHandLimits(pi);
-    if (gs.currentPhase !== PHASES.RESOURCE) {
+    if (!engine.inEigenerResourcePhase(pi)) {
       if (!engine._pendingSurpriseDraws) engine._pendingSurpriseDraws = {};
       engine._pendingSurpriseDraws[pi] = (engine._pendingSurpriseDraws[pi] || 0) + alle.length;
       await engine._delay(opts.trailing ?? 250);                            // die letzte Karte landet, bevor der Aufrufer weitermacht

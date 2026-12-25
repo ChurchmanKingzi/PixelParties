@@ -76,17 +76,17 @@ function verschiebbar(engine, inst) {
   // Alle übrigen als Equip angelegten Helden (Initiation Ritual) gingen schon oben durch `istUmhaengbaresEquip`.
   if (inst.counters?.treatAsEquip || inst.counters?._keinEquip) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  if (!cd || hasCardType(cd, 'Creature')) return false;
+  if (!cd || (hasCardType(cd, 'Creature') && !inst.counters?._moanaCreature)) return false;   // von Tempeste Moana erweckte Spells bleiben angehängt
   return true;
 }
 
-/** Karten des Nutzers in seinen Basis-Support-Zonen, die zu dem Zielhelden wandern dürfen. */
+/** Karten des Nutzers in seinen Support Zones (auch Zusatzzonen: Declare the Winner), die zu dem Zielhelden wandern dürfen. */
 function bewegbareKarten(engine, pi, nutzer, ziel) {
   if (engine.heroZonenGeschuetzt(nutzer.seite, nutzer.heroIdx)) return [];   // Charme Lv3: „its Support Zones" sind unberührbar
   if (!heroCanBeEquipped(ziel.hero)) return [];
   if (engine.isSupportZoneLocked?.(ziel.seite, ziel.heroIdx, { cardName: CARD_NAME, via: 'move' })) return [];
   return engine.cardInstances
-    .filter(c => c.zone === 'support' && engine.physicalSide(c) === nutzer.seite && c.heroIdx === nutzer.heroIdx && c.zoneSlot >= 0 && c.zoneSlot <= 2)
+    .filter(c => c.zone === 'support' && engine.physicalSide(c) === nutzer.seite && c.heroIdx === nutzer.heroIdx && c.zoneSlot >= 0)
     .filter(c => verschiebbar(engine, c) && (istUmhaengbaresEquip(engine, c)
       ? darfAn(engine, c, ziel.seite, ziel.heroIdx)                                                                          // W50a: Equips wie bei der Fridge (die bewegte Karte zählt bei „1 X je Held" nicht mit)
       : engine.canEquipCardToHero(c.name, ziel.seite, ziel.heroIdx, engine.ausruestOpts(c))))                               // W14b (Q153)
@@ -140,6 +140,13 @@ module.exports = {
     if (!engine) return true;
     const helden = engine.heroesControlledBy(pi).filter(h => h.hero?.name && h.hero.hp > 0).map(h => ({ seite: h.physOwner, heroIdx: h.heroIdx, hero: h.hero }));
     return helden.some(n => zielHelden(engine, pi, n).some(z => wirkt(engine, pi, n, z)));
+  },
+
+  // Je Wirker: seine Karten bzw. HP müssen zu einem anderen Hero können.
+  canPlayWithHero(gs, pi, heroIdx, cd, engine) {
+    if (!engine) return true;
+    const seite = engine.heldSeiteFuer(pi, heroIdx), nutzer = { seite, heroIdx, hero: gs.players[seite]?.heroes?.[heroIdx] };
+    return !!nutzer.hero && zielHelden(engine, pi, nutzer).some(z => wirkt(engine, pi, nutzer, z));
   },
 
   // Ohne Wert-Rechnung wäre ein Einsatz der CPU ein Zufallsgriff — sie spielt die Karte nicht von sich aus.

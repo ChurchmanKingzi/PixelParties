@@ -168,7 +168,7 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
   engine._areaFromPile = 'deleted';   // die Area fliegt vom Geloescht-Stapel ins Feld
   try {
     res = await engine._castSpellImmediately(pi, held.heroIdx, name, {
-      fromZone: 'hand', pool, poolIndex: 0, by: name, alsZusatzaktion: true, ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
+      fromZone: 'hand', pool, poolIndex: 0, by: name, alsZusatzaktion: true, eigenerPreis: true, ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
     });
   } catch (err) {
     console.error(`[${name}] Wirken aus dem Geloescht-Stapel:`, err.message);

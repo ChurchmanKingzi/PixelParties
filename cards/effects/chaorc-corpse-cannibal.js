@@ -121,6 +121,7 @@ async function ziehenAnbieten(ctx, pi) {
   if (ctx.card.zone !== 'support') return;
   const engine = ctx._engine;
   const gs = engine.gs;
+  if (!require('./_draw-block-shared').ziehFrageLohnt(engine, pi, 1)) return;
   if (!engine.claimHOPT(`corpse_cannibal_draw:${ctx.card.id}`, pi)) return;
 
   const ps = gs.players[pi];

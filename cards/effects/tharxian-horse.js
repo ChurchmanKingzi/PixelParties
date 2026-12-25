@@ -39,12 +39,14 @@
 //     Grenze ist mit dem Beginn der Aktivierung verbraucht — auch wenn
 //     sie danach negiert wird (Boots of Hermes; Spielgestalter-
 //     Entscheidung 16.11.2026).
-//   • Telekinesis disallowed (no real triggering effect to negate, no
+//   • Telekinesis & Co. (Nr. 119): „the attacker" frei wählbar (nothing to negate, no
 //     attacker to damage). Same gate Frost Rune / Magic Mirror use.
 // ═══════════════════════════════════════════
 
-const { hasCardType, resolveSourceCreature, isCreatureSource, zaehltAlsAttackOderSpell } = require('./_hooks');
+const { resolveSourceCreature, isCreatureSource, zaehltAlsAttackOderSpell } = require('./_hooks');
 const { heroActionLocked } = require('./_summon-eligibility');
+
+const { freierAusloeser, negiertAusloeser } = require('./_freier-ausloeser-shared');
 
 const CARD_NAME = 'Tharxian Horse';
 const DAMAGE_PER_TARGET = 50;
@@ -62,14 +64,11 @@ function countTargetsYouControl(engine, pi) {
   for (const { hero } of engine.heroesControlledBy(pi)) {
     if (hero?.name && hero.hp > 0) n++;
   }
-  const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
-    const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-    if (!cd) continue;
-    if (!hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     n++;
   }
   return n;
@@ -155,11 +154,6 @@ module.exports = {
   oncePerGame: true,
   oncePerGameKey: CARD_NAME,
 
-  // No triggering effect under Telekinesis → nothing to negate, no
-  // attacker to retaliate against. Frost Rune / Magic Mirror disallow
-  // for the same reason.
-  canTelekinesisActivate: false,
-
   /**
    * Trigger: host Hero is chosen by an Attack or Spell. The source
    * CARD must be Attack-typed or Spell-typed in cards.json. Creature
@@ -189,13 +183,19 @@ module.exports = {
    *      revive as an additional Action (full beforeSummon pipeline).
    *   4. Negate the triggering Attack/Spell.
    */
-  onSurpriseActivate: async (ctx, sourceInfo) => {
+  onSurpriseActivate: async (ctx, ausloeser) => {
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;
 
     const targetCount = countTargetsYouControl(engine, pi);
     const damage = DAMAGE_PER_TARGET * Math.max(0, targetCount);
+
+    // Telekinesis & Co. (Nr. 119): „the attacker" ist ein frei gewähltes Ziel, negiert wird nichts.
+    const sourceInfo = await freierAusloeser(ctx, ausloeser, {
+      dealsDamage: true, damageType: 'magic_arts_spell', baseDamage: damage, title: CARD_NAME, description: `Deal ${damage} damage to any target.`, confirmLabel: `💥 ${damage} Damage!`,
+    });
+    if (!sourceInfo) return null;
 
     // ── Trojan Horse charge: large wooden horse rolls OUT of the
     // ── face-up-flipped Surprise Zone and rams into the attacker.
@@ -242,7 +242,7 @@ module.exports = {
           await engine._delay(200);
           await engine.actionDealCreatureDamage(
             { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner },
-            srcInst, damage, 'attack',
+            srcInst, damage, 'magic_arts_spell',
             { sourceOwner: pi, canBeNegated: true },
           );
           const afterHp = engine.creatureCurrentHp(srcInst);   // Z5: Schaden verpufft (Immunitaet) -> unversehrt, nicht "besiegt"
@@ -258,7 +258,7 @@ module.exports = {
           await engine._delay(200);
           // `festesZiel`: Vergeltung trifft immer den Angreifer (Als Ruling 9.10.).
           const stand = engine.koStand(attacker);   // auch ein sofort wiederbelebter Angreifer war besiegt
-          await ctx.dealDamage(attacker, damage, 'attack', { festesZiel: true });
+          await ctx.dealDamage(attacker, damage, 'magic_arts_spell', { festesZiel: !ausloeser.telekinesis });   // Spell-Schaden, keine Attack (wie Spike Trap): kein Elixir of Strength, kein „hits … with an Attack"
           if (engine.besiegtSeit(attacker, stand)) attackerDefeated = true;
         }
       }
@@ -269,7 +269,7 @@ module.exports = {
 
     engine.log('tharxian_horse', {
       player: gs.players[pi]?.username,
-      negated: sourceInfo.cardName || '?',
+      negated: ausloeser.telekinesis ? null : (sourceInfo.cardName || '?'),
       damage, targetCount,
       attackerDefeated,
     });
@@ -291,7 +291,7 @@ module.exports = {
 
     // Negate the triggering Attack/Spell — the engine propagates
     // `effectNegated` so the original cast aborts with no targets hit.
-    return { effectNegated: true };
+    return negiertAusloeser(ausloeser);
   },
 };
 

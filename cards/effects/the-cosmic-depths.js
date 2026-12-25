@@ -107,18 +107,14 @@ function getEligibleHeroesForCreature(engine, pi, cd) {
 
 /**
  * Deck Creatures whose level is NOT in `ownedLevels` AND that at
- * least one of `pi`'s Heroes can normally summon. Optional
- * `excludeName` excludes the card just shuffled back ("the card
- * it shuffled back" cannot be the search payoff). Name-based
- * exclusion: with multiple copies, none of them are searchable
- * this activation.
+ * least one of `pi`'s Heroes can normally summon. `namen`: other
+ * candidates than the deck (hand cards that could be shuffled back).
  */
-function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
+function getEligibleDeckCreatures(engine, pi, ownedLevels, namen = null) {
   const cardDB = engine._getCardDB();
   const ps = engine.gs.players[pi];
   const eligible = [];
-  for (const cn of (ps?.mainDeck || [])) {
-    if (excludeName && cn === excludeName) continue;
+  for (const cn of (namen || ps?.mainDeck || [])) {
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (loadCardEffect(cn)?.summonOnlyFromHand) continue;   // Ifrit
@@ -147,6 +143,19 @@ function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
     eligible.push(cn);
   }
   return eligible;
+}
+
+/**
+ * Handplätze, die `pi` zurückmischen kann, sodass er danach eine Creature suchen darf: jede mischbare Karte (ohne Skulltop-Castle-Karten und die auflösende), wenn das Deck schon eine passende
+ * hat — sonst nur die Handkarten, die selbst passen (sie liegen dann im eigenen Deck und sind suchbar).
+ */
+function mischPlaetze(engine, pi) {
+  const ps = engine.gs.players[pi];
+  const plaetze = engine.shuffleBackEligibleHandSlots(pi);
+  if (plaetze.length === 0) return [];
+  const stufen = getOwnedCreatureLevels(engine, pi);
+  if (getEligibleDeckCreatures(engine, pi, stufen).length > 0) return plaetze;
+  return plaetze.filter(i => engine.handKartenBesitzerPs(pi, ps.hand[i], i) === ps && getEligibleDeckCreatures(engine, pi, stufen, [ps.hand[i]]).length > 0);
 }
 
 module.exports = {
@@ -188,9 +197,7 @@ module.exports = {
     // No need to pre-check "any free slot" separately — the eligible-
     // creatures helper now requires at least one capable hero with a
     // free slot, which subsumes the bare slot check.
-    const ownedLevels = getOwnedCreatureLevels(engine, activator);
-    const eligible = getEligibleDeckCreatures(engine, activator, ownedLevels);
-    return eligible.length > 0;
+    return mischPlaetze(engine, activator).length > 0;
   },
 
   async onAreaEffect(ctx) {
@@ -202,7 +209,8 @@ module.exports = {
     if (!ps || gesperrt(engine, activator)) return false;
 
     // ── Step 1: pick the hand card to shuffle back ───────────────────
-    const eligibleHandIndices = ps.hand.map((_, i) => i);
+    const eligibleHandIndices = mischPlaetze(engine, activator);
+    if (eligibleHandIndices.length === 0) return false;
     const pick = await engine.promptGeneric(activator, {
       type: 'handPick',
       title: CARD_NAME,
@@ -218,7 +226,7 @@ module.exports = {
     // Die ANGEKLICKTE Kopie (bei gleichen Karten kann eine aufgedeckt oder gestohlen sein)
     const klick = pick.selectedCards[0].handIndex;
     const handIdx = Number.isInteger(klick) && ps.hand[klick] === shuffledName ? klick : ps.hand.indexOf(shuffledName);
-    if (handIdx < 0) return false;
+    if (handIdx < 0 || !eligibleHandIndices.includes(handIdx)) return false;
 
     // ── Step 2: shuffle it in ────────────────────────────────────────
     engine.takeFromPileSync(ps, 'hand', handIdx);

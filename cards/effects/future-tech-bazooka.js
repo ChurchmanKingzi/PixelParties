@@ -91,7 +91,6 @@ async function schiessen(ctx) {
     confirmClass: 'btn-danger',
     maxTotal: grenze,
     cancellable: true,
-    _skipPostTargetReactions: true,   // Kreaturen, kein Heldenschutz-Fenster
   });
   const ids = Array.isArray(wahl) ? wahl : (wahl ? [wahl] : []);
   if (ids.length === 0) return;                // „up to" — Ablehnen ist frei
@@ -101,7 +100,7 @@ async function schiessen(ctx) {
 
   // EIN Quellobjekt fuer alle Treffer — so erkennen Reaktionen und die
   // Effekt-Immunitaet den Schuss als EINEN Vorgang.
-  const quelle = { name: CARD_NAME, owner: pi, heroOwner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx };
+  const quelle = { name: CARD_NAME, owner: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
   let getroffen = 0;
   // ★ v1061 („Interference", Als Rulings 14.9.): EIN Einsatz, mehrere
   // Ziele — das ist ein Flaechenschlag. Die Klammer nimmt die ECHTE

@@ -32,7 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { freeSlotOn, eligibleSummonZones,
-  investHoptUsed, markInvestHopt, payInvestCounters, heroesWithInvest,
+  investHoptUsed, investHoptKeys, markInvestHopt, payInvestCounters, heroesWithInvest,
 } = require('./_monkee-shared');
 
 const CARD_NAME = 'Criminal Monkee';
@@ -92,6 +92,8 @@ module.exports = {
   reactFromCreation: true,   // 11.11.: Hook-Trigger aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
   creatureEffect: true,
   effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
+
+  creatureEffectHoptKeys: investHoptKeys,   // Field Standard löst diese Sperre mit
 
   /**
    * Aktiver Effekt: 4 Gold, NFM im Deck, freier Platz beim eigenen
@@ -275,7 +277,7 @@ module.exports = {
         const seite = ziel.owner ?? pi;   // Kontrolle statt Seite (Styx 28.9.)
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, seite, ziel.heroIdx, ziel.slotIdx,
-          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true,   // v1349: ist eine Aktion
+          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true, eigenerPreis: true,   // v1349: ist eine Aktion
             ...(seite !== pi ? { controller: pi } : {}) },
         );
         if (!res && engine.raeumtNegiert(CARD_NAME)) return;   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel

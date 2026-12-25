@@ -8,7 +8,7 @@
 //
 //  ── BAUFORM: ZWEI FENSTER (wie Flesh-Eating Swarm Trap), weil Karten ihren Helden an zwei Stellen wählen ──────────────────────
 //  ① WAHL BEIM SPIELEN (Kettenfenster, `isReaction` + `reactionCondition`): Tränke, Artefakte (Coffee …), Ausrüstung, Attachments und Ability-Anlegen wählen ihren Helden mit dem Ausspielen. Der
-//     Server trägt ihn als `chosenHero` (genau einer) bzw. `chosenHeroes` (alle gewählten) am Anfangsglied der Kette ein; Party Crasher negiert dieses Glied (`negateChainLink`, die Karte geht auf die
+//     Server trägt ihn als `chosenHero` (nur, wenn GENAU EINER und sonst nichts gewählt wurde) am Anfangsglied der Kette ein; Party Crasher negiert dieses Glied (`negateChainLink`, die Karte geht auf die
 //     Ablage, eine Potion in den Gelöscht-Stapel) und schlägt zu. Nur Karten AUS DER HAND (keine Brett-Aktivierung, keine Platzierung).
 //  ② WAHL IM EFFEKT (Post-Target-Fenster, `isPostTargetReaction`, Schwester von Invisibility Cloak / Accidental Dodge): das zentrale Zielfenster der Engine (`_checkPostTargetHandReactions`) öffnet nach
 //     JEDER Heldenwahl einer Karte oder eines Effekts, die erst beim Auflösen wählt (Attacks, Spells, Kreaturen-, Helden-, Ability-Effekte — z. B. Alex' „hänge eine Ability an einen anderen Helden").
@@ -18,8 +18,8 @@
 //    Auch ein BESIEGTER eigener Held zählt (Wiederbelebung), dann ohne Schaden; Heldenwahl als Kosten (`heroChoiceIsCost`) nicht (Spielgestalter 23.12.2026).
 //    Wählt der Gegner mit Heilung/Buff einen EIGENEN Helden → Party Crasher; wählt er einen von mir kontrollierten Helden → nicht (Challenge/Dodge/Cloak sind dafür da).
 //  • Wirker = ein Held, der die Attack nutzen kann (Fighting 3 — Engine-Prüfung der Hand-Reaktion, der Hub fragt bei mehreren). „The attacker" = dieser Held: sein ATK-Wert zum Zeitpunkt der Reaktion.
-//  • Wirkung: die Karte/der Effekt wird GANZ negiert (`negatesWholeCard`, Rückgabe `effectNegated: true` — wie Invisibility Cloak); statt dessen bekommt der gewählte Held (bei mehreren gewählten eigenen
-//    Helden der Gegners: einer davon, ich wähle) ATK-Schaden vom Wirker (`actionDealDamage`, Typ 'attack'). Die Karte ist selbst eine Attack, ihr Schaden läuft also durch die normalen Schadensfenster.
+//  • Auslöser ist nur eine Karte/ein Effekt, die GENAU EINEN Hero und nichts anderes wählt (Spielgestalter 25.12.2026, `_hero-wahl-shared`).
+//  • Wirkung: die Karte/der Effekt wird GANZ negiert (`negatesWholeCard`, Rückgabe `effectNegated: true` — wie Invisibility Cloak); statt dessen bekommt der gewählte Held ATK-Schaden vom Wirker (`actionDealDamage`, Typ 'attack'). Die Karte ist selbst eine Attack, ihr Schaden läuft also durch die normalen Schadensfenster.
 //  • „If the negated card was your opponent's Action": war die negierte Karte als AKTION gespielt (Attack/Spell/Creature aus der Hand per Aktion, auch Sofort-/Zusatzaktion — nicht Reaction, inhärente Aktion
 //    nur, wenn sie die Hauptaktion genommen hat: `kostetteAktion`/`quelleWarAktion`, wie The Master's Plan; nicht der Effekt einer schon liegenden Kreatur/eines Helden/Artefakts), darf der Gegner danach sofort eine ZUSÄTZLICHE Aktion mit einem beliebigen Helden ausführen
 //    (`performImmediateActionAnyHero`, optional/abbrechbar, NACH der Auflösung der Kette: `queuePostChainAction`, wie The Master's Plan / Invisibility Cloak).
@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { waehltMehr } = require('./_hero-wahl-shared');
 const { loadCardEffect } = require('./_loader');
 const { kostetteAktion, quelleWarAktion } = require('./_level-bump-shared');
 
@@ -44,10 +45,10 @@ function eigeneHeldenDesWaehlers(engine, targetedHeroes, waehler) {
     && engine.kontrolleurVonHeld(t.owner, t.heroIdx) === waehler);
 }
 
-/** Alle Helden, die das Anfangsglied einer Kette beim Spielen gewählt hat (`chosenHeroes`, sonst der Einzelfall `chosenHero`), als Ziel-Objekte. */
-function gewaehlteHelden(gs, link) {
-  const liste = Array.isArray(link?.chosenHeroes) && link.chosenHeroes.length ? link.chosenHeroes : (link?.chosenHero ? [link.chosenHero] : []);
-  return liste.filter(h => h && Number.isInteger(h.heroIdx)).map(h => ({ type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: gs.players[h.owner]?.heroes?.[h.heroIdx]?.name }));
+/** Der EINE Hero, den das Anfangsglied einer Kette beim Spielen gewählt hat (`chosenHero` ist nur gesetzt, wenn sonst nichts gewählt wurde), als Ziel-Liste. */
+function gewaehlteHelden(link) {
+  const h = link?.chosenHero;
+  return h && Number.isInteger(h.heroIdx) ? [{ type: 'hero', owner: h.owner, heroIdx: h.heroIdx }] : [];
 }
 
 /** Gemeinsamer Kern beider Fenster: Bild, Schaden = ATK des Wirkers an den (gewählten) Helden, Zusatzaktion für den Gegner. */
@@ -57,18 +58,7 @@ async function crash(engine, pi, kandidaten, { casterSeite, casterIdx, quelleNam
   const seite = casterSeite ?? pi;
   const wirker = Number.isInteger(casterIdx) ? gs.players[seite]?.heroes?.[casterIdx] : null;
 
-  // „Your opponent's chosen Hero": bei mehreren gewählten eigenen Helden des Gegners wählt der Reagierende einen
-  let ziel = kandidaten[0];
-  if (kandidaten.length > 1) {
-    const liste = kandidaten.map(t => ({ id: `hero-${t.owner}-${t.heroIdx}`, type: 'hero', owner: t.owner, heroIdx: t.heroIdx, cardName: t.cardName || gs.players[t.owner].heroes[t.heroIdx].name }));
-    const id = await engine.promptEffectTarget(pi, liste, {
-      maxTotal: 1, title: CARD_NAME, description: 'Choose which of your opponent\'s chosen Heroes takes the hit.',
-      confirmLabel: '🎉 Crash it!', confirmClass: 'btn-danger', cancellable: false, exclusiveTypes: true, maxPerType: { hero: 1 }, greenSelect: true,
-      source: CARD_NAME,
-    });
-    const z = Array.isArray(id) ? id[0] : id;
-    ziel = kandidaten.find(t => `hero-${t.owner}-${t.heroIdx}` === z) || kandidaten[0];
-  }
+  const ziel = kandidaten[0];   // genau einer (Spielgestalter 25.12.2026)
   const zielHeld = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
 
   // Bild: der Wirker prescht auf den Helden, Schnitt
@@ -89,7 +79,7 @@ async function crash(engine, pi, kandidaten, { casterSeite, casterIdx, quelleNam
   const atk = Math.max(0, wirker?.atk || 0);
   if (zielHeld && zielHeld.hp > 0 && atk > 0) {
     const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterIdx, heroOwner: seite, cardType: 'Attack', usesHeroAtk: true };
-    await require('./_arrows-shared').reaktionsAttackSchlag(engine, { name: CARD_NAME, pi, heroIdx: casterIdx, heroOwner: seite }, () => engine.actionDealDamage(quelle, zielHeld, atk, 'attack'));
+    await require('./_arrows-shared').reaktionsAttackSchlag(engine, { name: CARD_NAME, pi, heroIdx: casterIdx, heroOwner: seite, ziel: { id: `hero-${ziel.owner}-${ziel.heroIdx}`, type: 'hero', owner: ziel.owner, heroIdx: ziel.heroIdx, cardName: zielHeld.name } }, () => engine.actionDealDamage(quelle, zielHeld, atk, 'attack'));
   }
   engine.log('party_crasher', { player: ps?.username, hero: wirker?.name || null, negated: quelleName || 'an effect', target: zielHeld?.name || ziel.cardName, damage: atk });
 
@@ -116,6 +106,7 @@ module.exports = {
 
   negatesWholeCard: true,            // „Negate that card or effect" (Engine: `_merkeGanzeNegation`)
   isPostTargetReaction: true,
+  wahlGenauEinHero: true,   // fragt erst nach der freiwilligen Zusatzwahl der Karte (`_hero-wahl-shared`, Nr. 127)
   // Spielgestalter 16.12.2026: Auslöser ist das WÄHLEN eines Ziels („is chosen by …“) — Schläge ohne Zielwahl (Duel) bieten diese Reaktion nicht an.
   reagiertAufWahl: true,
   spellVisual: { impact: { type: 'quick_slash' }, impactMs: 260 },   // wird die Reaktion selbst negiert, spielt die Engine dieses Bild
@@ -127,6 +118,7 @@ module.exports = {
     const waehler = quellBesitzer(sourceCard);
     if (engine._currentEffectSource?.chosenHeroHandled) return false;                                // schon im Kettenfenster ① abgefangen
     if (waehler < 0 || waehler === pi || !engine.opponentsOf(pi).includes(waehler)) return false;   // „your opponent"
+    if ((info?.anzahlGewaehlt ?? (targetedHeroes || []).length) !== 1 || waehltMehr(sourceCard?.name)) return false;                    // genau EIN Hero und nichts anderes (Spielgestalter 25.12.2026)
     return eigeneHeldenDesWaehlers(engine, targetedHeroes, waehler).length > 0;                     // „one of their own Heroes"
   },
 
@@ -151,14 +143,14 @@ module.exports = {
     const link = chain[chain.length - 1];
     if (!link || !link.isInitialCard || link.fromBoard || link.isPlacement) return false;       // nur eine Karte, die der Gegner AUS DER HAND spielt
     if (link.owner === pi || !engine.opponentsOf(pi).includes(link.owner)) return false;          // „your opponent"
-    return eigeneHeldenDesWaehlers(engine, gewaehlteHelden(gs, link), link.owner).length > 0;      // „one of their own Heroes"
+    return !waehltMehr(link.cardName) && eigeneHeldenDesWaehlers(engine, gewaehlteHelden(link), link.owner).length > 0;      // „one of their own Heroes"
   },
 
   async resolve(engine, pi, selectedIds, validTargets, chain, myIndex) {
     if (!chain || myIndex === undefined || myIndex < 1) return;
     const link = chain[myIndex - 1];
     const eigen = chain[myIndex];
-    const kandidaten = eigeneHeldenDesWaehlers(engine, gewaehlteHelden(engine.gs, link), link?.owner);
+    const kandidaten = eigeneHeldenDesWaehlers(engine, gewaehlteHelden(link), link?.owner);
     if (kandidaten.length === 0) return;
     if (engine._currentEffectSource) engine._currentEffectSource.chosenHeroHandled = true;       // das Zielfenster ② darf dieselbe Karte nicht noch einmal abfangen
     // Die Karte wird negiert (geht auf die Ablage); die Zusatzaktion entscheidet sich an der negierten Karte (als Aktion gespielt: Attack/Spell/Creature, nicht Trank/Artefakt/Ability).

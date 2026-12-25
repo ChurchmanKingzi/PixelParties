@@ -17,6 +17,7 @@
 //  Hipdall die LETZTE Karte, kommt die Deckkarte als Ersatz.
 // ═══════════════════════════════════════════
 
+const { searchBlocked } = require('./_search-shared');
 const CARD_NAME = 'Hipdall, Protector of Coolness';
 const HOPT_KEY  = 'hipdallRecoverThisTurn';
 
@@ -93,7 +94,7 @@ module.exports = {
       // (die Frage waere umsonst und braeuchte den Einmal-Stempel dieses Hipdall auf).
       // Eine gestohlene Karte liegt im Stapel ihres Besitzers (`leavingOwner`).
       const besitzer = engine.gs.players[ctx.leavingOwner] ? ctx.leavingOwner : pi, bps = engine.gs.players[besitzer];
-      if (toZone === 'discard' && !bps.discardPile.includes(cardName)) return;
+      if (toZone === 'discard' && (!bps.discardPile.includes(cardName) || searchBlocked(engine, pi, 'discard'))) return;   // Siege: aus der Ablage kommt nichts auf die Hand
       if (toZone === 'deleted' && !bps.deletedPile.includes(cardName)) return;
 
       const confirmed = await engine.promptGeneric(pi, {

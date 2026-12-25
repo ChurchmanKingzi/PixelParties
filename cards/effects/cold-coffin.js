@@ -80,7 +80,7 @@ module.exports = {
         description: 'Freeze a target for the rest of the game. On a Creature, this Freeze cannot be healed.',
         confirmLabel: '❄️ Entomb!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Pollution Tokens liegen schon
         // Auch schon gefrorene Ziele (Spielgestalter 23.12.2026): der höhere Timer gilt (`renew` unten), nichts wird addiert.
       });
 

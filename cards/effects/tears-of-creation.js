@@ -13,7 +13,6 @@
 // statt wirkungslos zu feuern. Auslegung in `_gold-block-shared.js`.
 const { goldGainWouldBeBlocked } = require('./_gold-block-shared');
 
-const { hasCardType } = require('./_hooks');
 
 module.exports = {
   isPotion: true,
@@ -29,7 +28,6 @@ module.exports = {
     const ps = gs.players[pi];
     const oppIdx = engine.opponentOf(pi);
     const oppPs = gs.players[oppIdx];
-    const cardDB = engine._getCardDB();
 
     // Count all targets the player controls
     const targetPositions = []; // For animation
@@ -47,11 +45,9 @@ module.exports = {
       if (inst.zone !== 'support' || inst.faceDown) continue;
       // Controller-aware: "Creatures you control".
       if ((inst.controller ?? inst.owner) !== pi) continue;
-      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
-      const hp = inst.counters?.currentHp ?? cd.hp ?? 0;
-      if (hp <= 0) continue;
-      targetPositions.push({ owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+      if (!engine.istTarget(inst)) continue;
+      if ((inst.counters?.currentHp ?? 1) <= 0) continue;   // Clone teilt die HP seines Heroes und zählt mit
+      targetPositions.push({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
     }
 
     const targetCount = targetPositions.length;

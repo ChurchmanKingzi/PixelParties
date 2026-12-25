@@ -69,6 +69,15 @@ function ersterWurf(ctx, quelle, typ, hero) {
 module.exports = {
   activeIn: ['support'],
 
+  /** Schadensvorschau der Zielwahl: läuft gerade der erste Attack/Spell-Wurf des Heroes in diesem Zug? */
+  estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts, inst) {
+    const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+    const wurf = engine.laufenderWurf(seite, heroIdx);
+    if (!hero?.name || !wurf || damageType === 'creature') return baseDamage;
+    const quelle = { name: wurf.name, owner: seite, heroIdx, _heroAttackSource: true };
+    return baseDamage + (ersterWurf({ _engine: engine, card: inst, cardHeroOwner: seite, cardHeroIdx: heroIdx }, quelle, damageType, hero) ? BONUS : 0);
+  },
+
   hooks: {
     beforeDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;

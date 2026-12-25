@@ -128,7 +128,7 @@ module.exports = {
         description: `Choose any target and Freeze it for ${FREEZE_DURATION} turns.`,
         confirmLabel: '❄️ Freeze!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       target = t ? {

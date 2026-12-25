@@ -35,7 +35,7 @@ module.exports = {
         description: 'Select a target to heal for 80 HP.',
         confirmLabel: 'Heal!',
         confirmClass: 'btn-success',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];

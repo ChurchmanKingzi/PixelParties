@@ -69,9 +69,10 @@ module.exports = {
     // Replace the standard Resource-Phase draw with our search.
     gs._skipResourceDraw = true;
     // "You can't play other cards or activate effects during this
-    // Resource Phase." — only really applicable to other Idol-style
-    // reactions, since Resource Phase has no normal play window.
+    // Resource Phase." — andere Reaktionen dieser Phase und freiwillige
+    // Auslöser (`engine.ressourcenSperre`).
     gs._resourcePhaseLocked = true;
+    gs._ressourcenSperre = { pi, turn: gs.turn };   // auch freiwillige Auslöser (Albrecht, Golden Ladybug …), bis die Phase endet
 
     if ((ps.mainDeck || []).length === 0) {
       engine.log('idol_of_crestina_empty_deck', { player: ps.username });

@@ -143,9 +143,9 @@ async function heilen(ctx, hero) {
         quellen.push({ owner: physOwner, heroIdx: hi, zoneSlot: undefined });
       }
       for (const inst of engine.cardInstances) {
-        if (inst.zone !== 'support') continue;
+        if (inst.zone !== 'support' || !engine.istTarget(inst)) continue;
         if ((inst.controller ?? inst.owner) !== oi) continue;
-        quellen.push({ owner: oi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+        quellen.push({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
       }
 
       if (quellen.length) {

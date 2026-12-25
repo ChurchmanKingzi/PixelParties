@@ -131,7 +131,7 @@ module.exports = {
       const heroReady = () => {
         const h = gs.players[feld]?.heroes?.[heroIdx];
         return wiederholungErlaubt() && !!h?.name && h.hp > 0
-          && !h.statuses?.frozen && !h.statuses?.stunned && !h.statuses?.negated
+          && !h.statuses?.frozen && !h.statuses?.stunned && !engine.heroAbilityLevelsBlanked(feld, heroIdx)
           // W41a (Al, 22.10.2026, Punkt 6): die Wiederholung ist eine eigene Attack — Attack-Limits/Sperren (Mirjam, Berserk, Rioting Village, Knife Throw …) gelten: gesperrt = kein Angebot
           && engine.heroKannAngreifen(feld, heroIdx, pi, { name: attackName });
       };

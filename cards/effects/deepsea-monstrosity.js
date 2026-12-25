@@ -64,7 +64,6 @@ module.exports = {
   playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
-    beforeCreatureDamageBatch: _sirenDurchreichen('beforeCreatureDamageBatch'),
     onCreatureDeath: _sirenDurchreichen('onCreatureDeath'),
     onCardLeaveZone: _sirenDurchreichen('onCardLeaveZone'),
     onPlay: async (ctx) => {

@@ -41,6 +41,9 @@
 
 const { areaTargetId } = require('./_targeting-shared');
 
+const { hasCardType } = require('./_hooks');
+const { zusatzwahlZuerst } = require('./_hero-wahl-shared');
+
 const CARD_NAME = 'Pressure Projectile';
 const DAMAGE = 150;
 const FLUG_MS = 380;          // Flugzeit des Geschosses
@@ -57,7 +60,7 @@ function areaZiele(engine) {
       const name = arr[platz];
       const inst = engine.cardInstances.find(c =>
         c.zone === 'area' && c.owner === owner && c.name === name);
-      if (!inst) continue;
+      if (!inst || engine.areaUnentfernbar(inst)) continue;   // Gigalopolis bleibt immer liegen
       ziele.push({
         id: areaTargetId(owner, platz), type: 'area', owner, heroIdx: -1,
         slotIdx: platz, cardName: name, cardInstance: inst, _cardInstance: inst,
@@ -72,12 +75,11 @@ function anhaengselZiele(engine, owner, heroIdx) {
   const db = engine._getCardDB();
   const ziele = [];
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || inst.faceDown || inst.owner !== owner || inst.heroIdx !== heroIdx) continue;
+    if (inst.zone !== 'support' || inst.faceDown || engine.physicalSide(inst) !== owner || inst.heroIdx !== heroIdx) continue;
     if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
     if (!cd) continue;
-    const sub = String(cd.subtype || '').toLowerCase();
-    const istAnhaengsel = cd.cardType === 'Spell' && sub === 'attachment';
+    const istAnhaengsel = hasCardType(cd, 'Spell');   // jeder Spell in einer Support Zone ist angelegt, auch Crimson Web und Androphobia
     const istAusruestung = engine.istEquipArtifact(inst);   // auch ein als Artifact angelegter Hero und ein von Tempeste Moana erwecktes Equip
     if (!istAnhaengsel && !istAusruestung) continue;
     // Karten, die in der Support Zone als Ability zählen (Cloak of Edge), sind keine Ausrüstung.
@@ -89,6 +91,46 @@ function anhaengselZiele(engine, owner, heroIdx) {
     });
   }
   return ziele;
+}
+
+/** Zusatz-Ziele gerade jetzt: Anhängsel/Ausrüstung des (lebenden) gewählten Heroes und alle Areas. */
+function zusatzZiele(engine, target) {
+  const held = target.type === 'hero' ? engine.gs.players[target.owner]?.heroes?.[target.heroIdx] : null;
+  return [...(held?.hp > 0 ? anhaengselZiele(engine, target.owner, target.heroIdx) : []), ...areaZiele(engine)];
+}
+
+/** „You may then choose …": eine Brett-Auswahl. @returns {Promise<Array|null>} gewählte Ziele, ein Eintrag je Karte (null = ausgelassen) */
+async function waehleZusatz(engine, pi, target) {
+  const alle = zusatzZiele(engine, target);
+  const anhaengsel = alle.filter(z => z.type === 'equip'), areas = alle.filter(z => z.type === 'area');
+  const angebot = [...require('./_equip-stack-shared').gruppiereZiele(anhaengsel), ...areas];   // Darion: ein Ziel je Stapelplatz, die Rueckfrage nennt nur die zulaessigen Karten
+  if (angebot.length === 0) return [];
+  const gewaehlt = await engine.promptEffectTarget(pi, angebot, {
+    title: CARD_NAME,
+    source: CARD_NAME,
+    description: anhaengsel.length > 0
+      ? 'Send any number of Spells attached / Artifacts equipped to the target to the discard pile OR an Area on the board.'
+      : 'Choose an Area on the board and send it to the discard pile.',
+    confirmLabel: '💨 Burst!',
+    confirmClass: 'btn-danger',
+    minRequired: 1,
+    maxTotal: 99,
+    exclusiveTypes: true,
+    maxPerType: { equip: 99, area: 1 },
+    alwaysConfirmable: false,
+    cancellable: true,   // „You may" — Abbruch lässt den Zusatz aus
+  });
+  const ids = Array.isArray(gewaehlt) ? gewaehlt : (gewaehlt ? [gewaehlt] : []);
+  // Nach der Abfrage neu einsammeln — das Brett kann sich bewegt haben.
+  const frisch = zusatzZiele(engine, target);
+  const treffer = ids.map(id => frisch.find(z => z.id === id)).filter(z => z?.cardInstance);
+  // Darion: die gewaehlte(n) Karte(n) des Stapels, nicht die erste mit dieser ID (Mehrfachwahl: je Karte ein Ziel)
+  for (const z of [...treffer]) {
+    const stapel = engine.stapelWahlAlle(z);
+    z.cardInstance = z._cardInstance = stapel[0] || z.cardInstance;
+    for (const inst of stapel.slice(1)) treffer.push({ ...z, cardInstance: inst, _cardInstance: inst, cardName: inst.name });
+  }
+  return treffer.length ? treffer : null;
 }
 
 module.exports = {
@@ -113,6 +155,7 @@ module.exports = {
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // geliehener Held: physische Seite
       if (!hero?.name || hero.hp <= 0) return;
 
+      const spaetereWahl = (t) => zusatzZiele(engine, t).length > 0;
       const target = await ctx.promptDamageTarget({
         side: 'any',
         types: ['hero', 'creature'],
@@ -123,8 +166,11 @@ module.exports = {
         confirmLabel: `💨 Pressure! (${DAMAGE})`,
         confirmClass: 'btn-danger',
         cancellable: true,
+        spaetereWahl,
       });
       if (!target) return;   // Abbruch: promptDamageTarget setzt `_spellCancelled` selbst
+      const zusatz = await zusatzwahlZuerst(ctx, target, spaetereWahl, () => waehleZusatz(engine, pi, target), { damageType: 'destruction_spell' });
+      if (zusatz?.negiert) return;
 
       await engine.spielZauberBilder(CARD_NAME, {
         owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot: ctx.card?.zoneSlot,
@@ -142,52 +188,13 @@ module.exports = {
       engine.log('pressure_projectile', { player: ps.username, target: target.cardName, damage: DAMAGE });
 
       // ── „You may then …": Anhängsel/Ausrüstung des Ziels ODER eine Area ──
-      const heldLebt = !!(tgtHero && tgtHero.hp > 0);
-      const anhaengsel = heldLebt ? anhaengselZiele(engine, target.owner, target.heroIdx) : [];
-      const areas = areaZiele(engine);
-      const angebot = [...require('./_equip-stack-shared').gruppiereZiele(anhaengsel), ...areas];   // Darion: ein Ziel je Stapelplatz, die Rueckfrage nennt nur die zulaessigen Karten
-      if (angebot.length === 0) { engine.sync(); return; }
-
-      const beschr = anhaengsel.length > 0
-        ? 'Send any number of Spells attached / Artifacts equipped to the target to the discard pile OR an Area on the board.'
-        : 'Choose an Area on the board and send it to the discard pile.';
-      const gewaehlt = await engine.promptEffectTarget(pi, angebot, {
-        title: CARD_NAME,
-        source: CARD_NAME,
-        description: beschr,
-        confirmLabel: '💨 Burst!',
-        confirmClass: 'btn-danger',
-        minRequired: 1,
-        maxTotal: 99,
-        exclusiveTypes: true,
-        maxPerType: { equip: 99, area: 1 },
-        alwaysConfirmable: false,
-        cancellable: true,   // „You may" — Abbruch lässt den Zusatz aus
-      });
-      const ids = Array.isArray(gewaehlt) ? gewaehlt : (gewaehlt ? [gewaehlt] : []);
-      if (ids.length === 0) { engine.sync(); return; }
-
-      // Nach der Abfrage neu einsammeln — das Brett kann sich bewegt haben.
-      const frisch = [...anhaengselZiele(engine, target.owner, target.heroIdx), ...areaZiele(engine)];
-      const treffer = ids.map(id => frisch.find(z => z.id === id)).filter(z => z?.cardInstance);
-      // Darion: die gewaehlte(n) Karte(n) des Stapels, nicht die erste mit dieser ID (Mehrfachwahl: je Karte ein Ziel)
-      for (const z of [...treffer]) {
-        const alle = engine.stapelWahlAlle(z);
-        z.cardInstance = z._cardInstance = alle[0] || z.cardInstance;
-        for (const inst of alle.slice(1)) treffer.push({ ...z, cardInstance: inst, _cardInstance: inst, cardName: inst.name });
-      }
-      if (treffer.length === 0) { engine.sync(); return; }
+      let treffer = zusatz ? (zusatz.wahl || []) : await waehleZusatz(engine, pi, target);
+      if (zusatz) treffer = treffer.filter(z => z.cardInstance.zone === (z.type === 'area' ? 'area' : 'support'));
+      if (!treffer?.length) { engine.sync(); return; }
 
       const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi };
       const areaWahl = treffer.find(z => z.type === 'area');
-      // ★ W16a (Al, Frage 2: „Attachments ja"): das Wegschicken der Anhängsel/Ausrüstung des getroffenen HELDEN ist ein Nicht-Schaden-Effekt auf ihn — Resistance fängt ihn ab
-      // (der Schaden oben und der Area-Zweig bleiben unberührt).
-      if (!areaWahl && tgtHero
-          && await engine.heroNonDamageEffectBlocked(target.owner, target.heroIdx, 'unequip', { sourceOwner: pi, source: CARD_NAME })) {
-        engine.log('pressure_projectile_blocked', { player: ps.username, hero: tgtHero.name });
-        engine.sync();
-        return;
-      }
+      // Die Anhängsel/Ausrüstung sind direkt gewählt; ihr Hero ist davon nicht betroffen, Resistance fängt sie nicht ab (Nr. 132, Spielgestalter 25.12.2026).
       if (areaWahl) {
         engine._broadcastEvent('play_zone_animation', {
           type: 'pressure_shatter', owner: areaWahl.owner, heroIdx: -1, zoneSlot: -1, zoneType: 'area',

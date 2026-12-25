@@ -356,9 +356,8 @@ module.exports = {
       }
 
       if (deletedIdx >= 0 && deletedName) {
-        engine.takeFromPileSync(ps, 'hand', deletedIdx);
-        const _loeschPs = engine.handKartenBesitzerPs(ps, deletedName);   // W63c: Loeschstapel des permanenten Besitzers
-        engine.legeInStapel(_loeschPs, 'deleted', deletedName);
+        // Zentraler Löschweg: Stapel des permanenten Besitzers, Rettung (Cute Hydra) und „deleted from your hand" (Glass of Marbles, Skull Necklace)
+        await engine.deleteFromPile(ownerIdx, 'hand', deletedName, { handIdx: deletedIdx, source: CARD_NAME, sourceOwner: ownerIdx });
         engine.log('pollution_piranha_delete', {
           player: ps.username, card: deletedName,
         });

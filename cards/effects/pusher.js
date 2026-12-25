@@ -33,6 +33,9 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js.
 
+  /** Niehts Bonus-Attack gegen „the same target": nur eine Creature. */
+  gegenZielMoeglich: (engine, { ziel }) => ziel.type !== 'hero',
+
   requiresTargetKind: 'anyCreature',   // zentral (`hasRequiredTargetKind`): eine WÄHLBARE Creature, Thicket zählt nicht
 
   hooks: {
@@ -128,6 +131,7 @@ module.exports = {
       // ERST das Ambush-Fenster („interact with your hand"), DANN Boris (`fremdAbwurfEntfaellt`); die Deck-Kopien unten sind davon unberührt.
       const _anzahl = (oppPs.hand || []).filter(n => sameCardName(n, name)).length;   // [B]/[W] gehören nicht zum Namen
       if (_anzahl > 0 && await engine.fremdAbwurfEntfaellt(oppIdx, _anzahl, { source: CARD_NAME, sourceOwner: pi })) guard = 99;
+      await engine.abwurfStapel(oppIdx, guard === 99 ? 0 : _anzahl, { source: CARD_NAME }, async () => {   // alle Kopien sind EIN Abwurfvorgang
       while (guard++ < 40) {
         const idx = (oppPs.hand || []).findIndex(n => sameCardName(n, name));
         if (idx < 0) break;
@@ -135,6 +139,7 @@ module.exports = {
         await engine.actionDiscardHandCard(oppIdx, oppPs.hand[idx], idx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true });
         sent++;
       }
+      });
 
       // ── Deck copies → discard ──
       // ★ Ruling 2.12.2026 (Spielgestalter): „send all copies … from their deck to the discard pile" IST ein Mill — über `actionMillCards`

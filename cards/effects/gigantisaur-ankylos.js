@@ -90,7 +90,7 @@ module.exports = {
       description: `Choose a target ${engine.gs.players[oi]?.username || 'your opponent'} controls to Stun for 1 turn.`,
       confirmLabel: '⚡ Stun!',
       confirmClass: 'btn-warning',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karte ist schon abgeworfen
     });
     if (!target) {
       engine.log('ankylos_fizzle', { player: ps.username, reason: 'no_target' });

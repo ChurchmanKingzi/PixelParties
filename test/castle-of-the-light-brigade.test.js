@@ -167,7 +167,7 @@ test('Mana Absorbing Crystal (+1 nur in der Hand) zählt nicht auf Deck-/Ablage-
 test('Kartenskripte lesen die Stufe eines Spells aus Deck/Flug über die wirksame Stufe (kein rohes cd.level)', () => {
   for (const [f, muster] of [
     ['ancient-guardian-statue', /spellStufeUeberall/], ['call-for-help', /spellStufeUeberall/], ['chaos-magic', /spellStufeUeberall/], ['time-distortion', /spellStufeUeberall/],
-    ['time-tyrant', /spellStufeUeberall/], ['buttap', /spellStufeUeberall/], ['timeless-king-zi', /spellStufeUeberall/], ['cute-dog', /spellStufeUeberall/],
+    ['time-tyrant', /spellStufeUeberall/], ['buttap', /kreaturStufeIn/], ['timeless-king-zi', /spellStufeUeberall/], ['cute-dog', /spellStufeUeberall/],
     ['glass-wall', /quellStufe/], ['_quell-stufe', /spellStufeImFlug/], ['test-flight', /spellStufeImFlug/], ['accidental-dodge', /spellStufeImFlug/], ['future-tech-escape-device', /spellStufeImFlug/],
     ['anti-magic-shield', /spellStufeImFlug/], ['tarleinn-the-traveler', /gewirkteSpellStufe/],
   ]) assert.match(lies(`cards/effects/${f}.js`), muster, f);

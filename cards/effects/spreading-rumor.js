@@ -54,7 +54,7 @@ const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 
 module.exports = {
   // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
-  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+  spellPlayCondition: (gs, pi, engine) => !gegnerHandGesperrt(gs, pi) && (!engine || (gs.players[engine.opponentOf(pi)]?.hand || []).length > 0),   // leere Gegnerhand: wirkungslos
 
   // ★ Spielgestalter 14.12.2026: die Wahl „Zusatzaktion (Sperre) / normale Aktion" bleibt auch als erste Aktion der Action Phase (`onPlay`).
   freiwilligeZusatzaktion: true,

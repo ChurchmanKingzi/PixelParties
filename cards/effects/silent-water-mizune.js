@@ -247,7 +247,7 @@ function _getSurpriseTargets(engine, playerIdx) {
       const cd = cardDB[cardName];
       if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
       const inst = engine.cardInstances.find(c =>
-        c.owner === playerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
+        c.zone === 'support' && engine.physicalSide(c) === playerIdx && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
       );
       // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
       if (inst?.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;

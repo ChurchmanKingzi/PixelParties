@@ -1,4 +1,5 @@
 const { areaTargetId } = require('./_targeting-shared');
+const { hasCardType } = require('./_hooks');
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Hammer Skeleton"
 //  Creature (Summoning Magic Lv1, Skeletons) — 50 HP
@@ -9,7 +10,7 @@ const { areaTargetId } = require('./_targeting-shared');
 //  Targets:
 //    • Attachment-subtype Spells living in any Hero's Support Zone
 //      (either side).
-//    • Area-zone cards (subtype: 'Area'), either side.
+//    • Area-zone cards (subtype: 'Area'), either side, any card type.
 //
 //  Resolution: actionDestroyCard, which routes the card through the
 //  ON_CREATURE_DEATH / onCardLeaveZone pipeline → discard pile (NOT
@@ -21,7 +22,7 @@ const CARD_NAME = 'Hammer Skeleton';
 /**
  * Walks both sides for valid Hammer Skeleton targets:
  *   • Attachment-subtype Spells (zone='support').
- *   • Area-subtype Spells in `gs.areaZones` (zone='area').
+ *   • Areas of any card type in `gs.areaZones` (zone='area').
  * Skips immovable instances and ability-zone cards (those aren't
  * Spells and the rules text restricts to Spells + Areas).
  */
@@ -33,18 +34,19 @@ function collectTargets(engine) {
     if (inst.counters?.immovable) continue;
     const cd = cardDB[inst.name];
     if (!cd) continue;
-    if (cd.cardType !== 'Spell') continue;
     const sub = (cd.subtype || '').toLowerCase();
     // W16c (A05-24): jeder Spell in einer Support Zone IST an den Helden angehaengt - nicht nur Subtyp 'Attachment', auch angehaengte
     // Surprises (Crimson Web: "attach this card to the attacker", Subtyp 'Surprise').
     if (inst.zone === 'support' && sub !== 'area') {
+      if (!hasCardType(cd, 'Spell') || inst.faceDown) continue;
+      const seite = engine.physicalSide(inst);   // Brettseite: eine an MEINEN Hero gelegte Crimson Web gehört dem Gegner
       targets.push({
-        id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
+        id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',
-        owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+        owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
         cardName: inst.name, _cardInstance: inst,
       });
-    } else if (inst.zone === 'area' && sub === 'area') {
+    } else if (inst.zone === 'area' && sub === 'area') {   // „an Area in play": jeder Kartentyp (Blood Rock: Attack, Smuggler's Pier: Artifact)
       // ★ v1054: JEDE Area der Zone ist ihr eigenes Ziel. Der frühere
       // Filter auf den obersten Eintrag stammt aus der Zeit, als eine
       // Seite nur eine Area halten konnte — seit „Spatial Crevice"
@@ -52,7 +54,7 @@ function collectTargets(engine) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const arr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = arr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({
         id: areaTargetId(inst.owner, stapelPlatz),
         type: 'area', owner: inst.owner, heroIdx: -1,
@@ -74,6 +76,7 @@ module.exports = {
   activeIn: ['support'],
   creatureEffect: true,
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => collectTargets(engine).some(t => engine.zielSeite(t, t.owner) === pi),
 
   canActivateCreatureEffect(ctx) {
     return collectTargets(ctx._engine).length > 0;

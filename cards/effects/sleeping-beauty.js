@@ -93,7 +93,7 @@ module.exports = {
         description: 'Choose one of your Heroes to link with Sleeping Beauty.',
         confirmLabel: '🌹 Link!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
         maxPerType: { hero: 1 },
         maxTotal: 1,
         minRequired: 1,

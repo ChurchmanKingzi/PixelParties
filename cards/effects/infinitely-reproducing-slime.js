@@ -85,7 +85,7 @@ function placementZones(engine, pi) {
   // uebernommene Helden der Gegenspalte; jede Zone traegt `owner`.
   // ★ W62a: die EINE Zonenfrage der Engine (`beschwoerZonenFuer`): freie Zonen, dahinter — mit Alice-Teilung — die Zonen gleichnamiger Slimes;
   // geteilt wird jetzt auch ueber uebernommene Helden hinweg nach KONTROLLE (vorher fragte der Zusatz fuer die Brettseite).
-  return engine.beschwoerZonenFuer(pi, CARD_NAME, { nachKontrolle: true });
+  return engine.beschwoerZonenFuer(pi, CARD_NAME, { nachKontrolle: true, auchGeloeschte: true });
 }
 
 module.exports = {

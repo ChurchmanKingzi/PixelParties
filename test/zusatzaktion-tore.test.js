@@ -495,6 +495,7 @@ test('CPU: Aktionsplanung liest die Hauptaktion über das Engine-Prädikat', () 
 
 test('ohne Sperre bleiben Triumphant Return und Trample Sounds spielbar', () => {
   const t = neu();
+  t.ps.abilityZones[1][0] = ['Fighting'];   // der wiederbelebte Hero kann Quick Attack wirken (ohne mögliche Action wird die Karte nicht angeboten)
   assert.equal(require('../cards/effects/triumphant-return').heroRevivedCondition(t.gs, 0, t.e, { controller: 0, hero: t.ps.heroes[1], heroOwner: 0, heroIdx: 1 }), true);
   assert.equal(require('../cards/effects/trample-sounds-in-the-forest').ascensionReactionCondition(t.gs, 0, t.e), true);
   t.ps._missionLockTurn = t.gs.turn; t.ps._missionCharges = 1;

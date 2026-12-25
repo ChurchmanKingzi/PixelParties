@@ -44,37 +44,28 @@ const { TRIAL_KEYS, trialTurnIsClean, stampTrialLock } = require('./_trials-shar
 const CARD_NAME = 'Trial of Coolness';
 const ONCE_PER_GAME_KEY = TRIAL_KEYS[CARD_NAME];
 
-// "Target" in card-text terms covers Heroes and Creatures — never
-// Equipment, Attachment-Spells, or other support-zone residents.
-function _hasEligibleTarget(gs, pi, engine) {
-  const ps = gs.players[pi];
-  if (!ps) return false;
-  // Own heroes (alive, not already marked).
-  // ⚠ Grobe Vorpruefung: WELCHER Held castet, steht hier noch nicht
-  // fest (`spellPlayCondition` bekommt keinen Heldenindex). Ist das
-  // einzige Ziel am Ende der Nutzer selbst, bricht die Aufloesung
-  // sauber ab und die Karte bleibt auf der Hand — kein Schaden, nur
-  // ein vergeblicher Klick.
-  // Kontrolle statt Seite (Styx 28.9.): beide Spalten, nur kontrollierte Helden.
-  for (let p = 0; p < (gs.players || []).length; p++) {
-    for (const h of (gs.players[p]?.heroes || [])) {
-      if (!h?.name || h.hp <= 0) continue;
-      if ((h.charmedBy ?? h.permaControlBy ?? p) !== pi) continue;
-      return true;
-    }
-  }
-  // Own Creatures only — engine is required for the cardType lookup.
-  if (!engine) return false;
+/**
+ * „a target you control, except the user": lebende Heroes, die `pi` führt (physisch adressiert), ohne den Nutzer (Brettseite `seite`, `heroIdx`), und Creatures. "Target" in card-text terms covers
+ * Heroes and Creatures — never Equipment, Attachment-Spells, or other support-zone residents. Ein Ziel, das schon eine Marke trägt, zählt mit (Als Ruling 18.8.: Extraleben stapeln).
+ */
+function eigeneZiele(engine, pi, seite, heroIdx) {
   const cardDB = engine._getCardDB();
+  const nutzer = engine.gs.players[seite]?.heroes?.[heroIdx];
+  const targets = [];
+  for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
+    if (!h?.name || h.hp <= 0 || h === nutzer) continue;
+    targets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
+  }
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
-    if ((inst.controller ?? inst.owner) !== pi) continue;
-    if (inst.faceDown) continue;
+    if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== pi) continue;
     const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
-    return true;
+    targets.push({
+      id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
+      owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
+    });
   }
-  return false;
+  return targets;
 }
 
 module.exports = {
@@ -98,7 +89,12 @@ module.exports = {
   //     lock — Trial demands the turn be entirely Trial-or-nothing).
   spellPlayCondition(gs, pi, engine) {
     if (!trialTurnIsClean(gs, pi, CARD_NAME, engine)) return false;
-    return _hasEligibleTarget(gs, pi, engine);
+    return !engine || engine.irgendeinHeld(pi, (heroIdx, seite) => eigeneZiele(engine, pi, seite, heroIdx).length > 0);
+  },
+
+  // „except the user": mit dem einzigen eigenen Ziel als Nutzer gäbe es nichts zu wählen.
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    return !engine || eigeneZiele(engine, pi, engine.heldSeiteFuer(pi, heroIdx), heroIdx).length > 0;
   },
 
   hooks: {
@@ -109,48 +105,7 @@ module.exports = {
       const ps        = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
 
-      // Build target list. "Targets" in card-text terms means Heroes
-      // and Creatures only — Equipment, Attachment-Spells, and any
-      // other non-Creature support-zone residents are ineligible.
-      // ★ ALS RULING 18.8.: „die Extraleben sollten stacken, sie kann
-      // dann mehrere haben!" Ein Ziel, das schon eine Marke traegt, ist
-      // deshalb NICHT mehr ausgeschlossen — Anlass war Damsel-Cecilia,
-      // deren eingebautes Extraleben sie unwaehlbar machte.
-      //
-      // ★ ALS BEFUND 18.8.: „Trial of Coolness soll jedes Ziel wählen
-      // können, *außer* den Nutzer." Genau das fehlte — der Kommentar
-      // hier behauptete sogar das Gegenteil („the user is itself a
-      // valid pick"), und der Kartentext sagt klar „Choose a target you
-      // control, EXCEPT the user". Der Nutzer ist der beschwoerende
-      // Held, also `ctx.heroIdx`.
-      const userHeroIdx = ctx.heroIdx;
-      // Kontrolle statt Seite (Styx 28.9.): „a target you control" — alle
-      // kontrollierten Helden, physisch adressiert; der Nutzer per Objekt.
-      const userHero = gs.players[ctx.heroOwner ?? ctx.cardHeroOwner ?? pi]?.heroes?.[userHeroIdx];
-      const cardDB = engine._getCardDB();
-      const targets = [];
-      for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-        if (!h?.name || h.hp <= 0) continue;
-        if (h === userHero) continue;
-        targets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
-      }
-      for (const inst of engine.cardInstances) {
-        if (inst.zone !== 'support') continue;
-        if ((inst.controller ?? inst.owner) !== pi) continue;
-        if (inst.faceDown) continue;
-        const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
-        targets.push({
-          id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
-          type: 'equip',
-          owner: inst.owner,
-          heroIdx: inst.heroIdx,
-          slotIdx: inst.zoneSlot,
-          cardName: inst.name,
-          cardInstance: inst,
-        });
-      }
-
+      const targets = eigeneZiele(engine, pi, ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx);
       if (targets.length === 0) { gs._spellCancelled = true; return; }
 
       const picked = await engine.promptEffectTarget(pi, targets, {

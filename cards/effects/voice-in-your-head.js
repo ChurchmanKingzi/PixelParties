@@ -32,7 +32,11 @@
 //    Idea uses).
 // ═══════════════════════════════════════════
 
-const HAND_TARGET_PLUS_SELF = 8; // 7 in hand after Voice resolves and discards itself
+const { andereHandIndizes } = require('./_hand-resolve');
+
+const HAND_TARGET = 7;
+/** So viele Karten zieht Voice jetzt: bis 7 „andere" Handkarten — aus Crestinas Vorrat gespielt zählt sie selbst nicht zur Hand. */
+const zuZiehen = (ps) => HAND_TARGET - andereHandIndizes(ps, 'Voice in your Head').length;
 
 function _heroIsAscended(hero, cardDB) {
   if (!hero?.name || hero.hp <= 0) return false;
@@ -72,7 +76,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    if ((ps.hand || []).length >= HAND_TARGET_PLUS_SELF) return false;
+    if (zuZiehen(ps) <= 0) return false;
     return _playerHasAscendedHero(gs, pi, engine);
   },
 
@@ -82,8 +86,8 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     // W5b-Z4 (Al, Welle 5): auch gegen Tuscan Artist nur dann nicht spielbar, wenn die Zugmenge genau 2 oder 3 betrüge.
-    if (drawBlockedFor(engine, pi, HAND_TARGET_PLUS_SELF - (ps.hand || []).length)) return false;   // D1 (S03-24): reiner Zug - Hand-/Zieh-Sperre
-    if ((ps.hand || []).length >= HAND_TARGET_PLUS_SELF) return false;
+    if (drawBlockedFor(engine, pi, zuZiehen(ps))) return false;   // D1 (S03-24): reiner Zug - Hand-/Zieh-Sperre
+    if (zuZiehen(ps) <= 0) return false;
     return _heroIsAscended(gs.players[heldSeite(gs, pi, heroIdx)]?.heroes?.[heroIdx], engine._getCardDB());
   },
 
@@ -96,8 +100,7 @@ module.exports = {
       const ps      = gs.players[pi];
       if (!ps) return;
 
-      const handSize  = (ps.hand || []).length;
-      const drawCount = HAND_TARGET_PLUS_SELF - handSize;
+      const drawCount = zuZiehen(ps);
       if (drawCount <= 0) {
         // Defensive: spellPlayCondition gates this, but a pre-resolve
         // discard hook could theoretically push the hand to 8+.

@@ -133,7 +133,7 @@ module.exports = {
     const equipInsts = (t) => (t.cardInstance && t.cardInstance.zone === 'support' && t.cardInstance.heroIdx === t.heroIdx && t.cardInstance.zoneSlot === t.slotIdx && t.cardInstance.name === t.cardName)
       ? engine.gewaehlteInstanzen(t)
       : [engine.cardInstances.find(c =>
-        c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
+        c.zone === 'support' && engine.physicalSide(c) === t.owner && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
       )].filter(Boolean);
     const opfer = new Map(targets.filter(t => t.type === 'equip').map(t => [t, equipInsts(t)]));
 

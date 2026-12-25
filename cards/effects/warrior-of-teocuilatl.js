@@ -153,10 +153,10 @@ module.exports = {
    * CPU-Vorabpruefung (W83a, Al 27.10.2026: "Ja, das ist gut."; Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): dieser Warrior negiert die Wirkung auf JEDE Kreatur
    * beider Seiten ("a Creature either player controls"), solange mindestens EIN Doom Counter auf einer Doom Clock liegt (konservativ: jede Kreatur kostet einen Counter, in einer
    * Flaechenkarte waere der Schutz auf die Zahl der Counter begrenzt — das sieht die Vorabpruefung je Kreatur nicht; die Heuristik rechnet ihn ohnehin nur WEICH, anteilig).
-   * Gilt nicht, wenn der Warrior ruht (gefroren/betaeubt/negiert), der Wirker sein eigener Kontrolleur ist (die CPU negiert nie den eigenen Effekt) oder die Wirkung nicht negierbar ist.
+   * Gilt nicht, wenn der Warrior ruht (gefroren/betaeubt/negiert), der Wirker sein eigener Kontrolleur ist (die CPU negiert nie den eigenen Effekt) (Nr. 92: auch unnegierbarer Schaden wird aufgehalten).
    */
   cpuSchuetzt(engine, traeger, _ziel, e) {
-    if (!traeger || traeger.zone !== 'support' || traeger.faceDown || e?.canBeNegated === false) return false;
+    if (!traeger || traeger.zone !== 'support' || traeger.faceDown) return false;
     const ktrl = traeger.controller ?? traeger.owner;
     if (ktrl === e?.quelleOwner) return false;
     return D.clocksWithCounters(engine).length > 0;
@@ -179,8 +179,7 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       if (ctx.card?.zone !== 'support') return;
-      const entries = (ctx.entries || []).filter(e => !e.cancelled && e.inst && !e._immuneCreature   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
-        && e.canBeNegated !== false && !e.cannotBeNegated);   // „cannot be reduced or negated" (Rockfall, Acid Vial …)
+      const entries = (ctx.entries || []).filter(e => !e.cancelled && e.amount > 0 && e.inst && !e._immuneCreature);   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …); „negate all effects" hält auch unnegierbaren Schaden auf (Nr. 92)
       if (entries.length === 0) return;
 
       const uhren = D.clocksWithCounters(engine);
@@ -196,7 +195,7 @@ module.exports = {
         const ja = await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
-          message: `Remove 1 Doom Counter to negate the damage to ${name}?`,
+          message: `Remove 1 Doom Counter to negate the damage and all other effects on ${name}?`,
           confirmLabel: '🛡️ Negate!',
           cancelLabel: 'Let it through',
           cancellable: true,

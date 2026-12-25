@@ -39,6 +39,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 
 const { heroCanBeEquipped, hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { heroScriptsOf } = require('./_gained-effects-shared');
 const { getCardDB: _getCardDB } = require('./_card-db');
 const { anlegePlaetze, anlegeZonenZahl } = require('./_moana-shared');
 
@@ -117,14 +118,24 @@ function ausruestTraegerMitSeite(engine, pi, cardName, opts = {}) {
 }
 
 /**
- * Preis eines Equips an DIESEM Helden, wenn die Karte ihn selbst vom Traeger abhaengig macht (Idej Swords: „If you equip this Artifact to "Idej Lord …", its Cost becomes 0.");
- * fuer Effekte, die einen Teil des Preises verlangen (Cool Repair, Lolek, Darion). `preis` = der Preis ohne Traeger.
+ * Preis eines Equips an DIESEM Helden, wenn die Karte ihn selbst vom Traeger abhaengig macht (Idej Swords: „If you equip this Artifact to "Idej Lord …", its Cost becomes 0."; Possessed Blade
+ * of Sinister Vengeance: „Cost is multiplied by the number of Abilities …", `equipCostMultiplier`); fuer Effekte, die einen Teil des Preises verlangen (Cool Repair, Lolek, Darion). `preis` = der Preis ohne Traeger.
+ * `heldRabatte`: der Preis wird fuers Anlegen BEZAHLT (Lolek, Darion) — dann zaehlen auch die Rabatte der Heroes (Tsu'Ki −10, Fern halbiert), wie in `engine.artifactPlayCost`.
  */
-function preisAmTraeger(engine, pi, cd, preis, seite, heroIdx) {
+function preisAmTraeger(engine, pi, cd, preis, seite, heroIdx, { heldRabatte = false } = {}) {
+  const faktor = loadCardEffect(cd?.name)?.equipCostMultiplier?.(engine.gs, pi, seite, heroIdx, engine);
+  if (Number.isFinite(faktor)) preis *= faktor;   // wie `engine.artifactPlayCost`
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   const hs = hero?.name ? loadCardEffect(hero.name) : null;
-  if (!hs?.equipCostReductionVomEquip || typeof hs.equipCostReduction !== 'function') return preis;
-  return hs.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) > 0 ? 0 : preis;   // die Klausel macht ihn 0, nicht billiger
+  if (hs?.equipCostReductionVomEquip && typeof hs.equipCostReduction === 'function'
+      && hs.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) > 0) return 0;   // die Klausel macht ihn 0, nicht billiger
+  if (!heldRabatte || !hero?.name) return preis;
+  for (const h of heroScriptsOf(hero)) {
+    if (typeof h.equipCostReduction !== 'function' || h.equipCostReductionVomEquip || engine._isHeroEffectSilenced(seite, heroIdx)) continue;
+    preis -= h.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) || 0;
+  }
+  preis = Math.max(0, preis);
+  return engine.heroSideOf(seite, hero) === pi && engine._equipCostHalvedFor(pi) ? Math.ceil(preis / 2) : preis;
 }
 
 /**
@@ -261,6 +272,7 @@ async function ruesteAusStapelAus(engine, pi, stapel, cardName, heroIdx, slot, o
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
     _isEffectEquip: true,   // W16e (F03-21): Anlegen per EFFEKT (nicht aus der Hand) — Summoning Instructions: X = 1 ohne Frage
+    ...(seite !== pi ? { _equipAnleger: pi } : {}),   // an einem Hero des Gegners: angelegt (= gespielt) hat sie trotzdem `pi`
   });
   engine.sync();
   return inst;

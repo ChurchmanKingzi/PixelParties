@@ -119,7 +119,7 @@ module.exports = {
         }
       });
 
-      const need = Math.max(0, 4 - (ps.hand?.length || 0));
+      const need = Math.max(0, 4 - engine.handSizeWithoutResolving(pi));
       if (need > 0) {
         await engine.actionDrawCards(pi, need);
         engine.log('frolake_refill', {

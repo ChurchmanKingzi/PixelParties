@@ -277,7 +277,7 @@ async function deleteWithoutDefeat(engine, inst, opts = {}) {
   });
 
   await engine.runHooks('onCardLeaveZone', {
-    _onlyCard: inst, card: inst, leavingCard: inst,
+    card: inst, leavingCard: inst,   // an alle Zuhörer: „leaves the board" (Non-Fungible Monkee, Elven Rider)
     fromZone: 'support', fromOwner: pi,
     fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot,
     toZone: 'deleted',

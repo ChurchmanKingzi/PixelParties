@@ -85,7 +85,7 @@ module.exports = {
     }
     const quelle = alsQuelle(sourceCard);
     if (gewaehlt.type === 'hero') engine.grantEffectImmunity(gewaehlt.owner, gewaehlt.heroIdx, quelle, { ueberFenster: true });
-    else if (gewaehlt.cardInstance) engine.grantCreatureEffectImmunity(gewaehlt.cardInstance, quelle, { ueberFenster: true });
+    else if (gewaehlt.cardInstance) engine.grantCreatureEffectImmunity(gewaehlt.cardInstance, quelle, { ueberFenster: true, unberuehrt: true });
     engine._broadcastEvent('play_zone_animation', { type: 'balloons_lift', owner: gewaehlt.owner, heroIdx: gewaehlt.heroIdx, zoneSlot: slot(gewaehlt), duration: ANIM_MS });
     await engine._delay(WIRKT_MS);
     engine.log('balloons', { player: gs.players[pi]?.username, target: gewaehlt.cardName, source: sourceCard?.name || 'an effect' });

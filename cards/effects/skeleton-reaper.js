@@ -14,18 +14,8 @@
 const CARD_NAME = 'Skeleton Reaper';
 const DAMAGE = 50;
 
-/**
- * Aktuelle HP einer Kreatur. `counters.currentHp` wird erst beim ersten Schaden gesetzt —
- * eine frische Kreatur hat nur `maxHp`. Wer hier `currentHp || 0` liest, hielte jede
- * unversehrte Kreatur für tot (und die „erneut"-Kette liefe bei storniertem Schlag endlos).
- */
-function hpOf(engine, inst) {
-  const c = inst.counters || {};
-  if (c.currentHp != null) return c.currentHp;
-  if (c.maxHp != null) return c.maxHp;
-  const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB?.()[inst.name];
-  return cd?.hp ?? 0;
-}
+/** Aktuelle HP eines Ziels (unversehrt = gedruckte HP; Puppets: der HP-Vorrat ihres Heroes). */
+const hpOf = (engine, inst) => engine.creatureCurrentHp(inst);
 
 /**
  * Befund 14.12.2026 (Spielgestalter: „nur Creatures wählen, nur Creatures besiegen"): ist `inst` eine wählbare,
@@ -43,7 +33,8 @@ function istZiel(engine, inst) {
   if (inst._deathResolved || engine.kreaturImAbgang?.(inst)) return false;
   const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB?.()[inst.name];
   if (!cd || !engine.isChoosableAsCreature(inst, cd)) return false;
-  return hpOf(engine, inst) > 0;
+  // Nur ein auf 0 HP gefallenes Ziel scheidet aus: Tokens ohne eigenen HP-Wert (gefrorener Puppet) bleiben wählbar wie bei jeder anderen Zielwahl.
+  return hpOf(engine, inst) > 0 || (inst.counters?.currentHp == null && cd.hp == null);
 }
 
 /** Gibt es eine Creature, die `oi` kontrolliert und die der Reaper treffen kann? */

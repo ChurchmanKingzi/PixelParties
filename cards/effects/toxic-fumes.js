@@ -46,6 +46,7 @@ module.exports = {
   // also fuer Engine und CPU-Pilot keine AoE-Karte gewesen.
   // Deshalb von Hand deklariert (Waechter `check-aoe-text`).
   hitsMultipleTargets: true,
+  requiresTargetKind: 'creatureOnBoard',   // ohne eine betreffbare Creature wirkungslos → unspielbar
 
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
   // NEGIERT, laeuft sein Effekt-Rumpf nie — die Engine spielt dann diese

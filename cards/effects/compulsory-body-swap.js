@@ -399,6 +399,7 @@ module.exports = {
         b: { owner: b.owner, hero: bPs.heroes[b.heroIdx]?.name },
         userIncluded: wirkerImTausch(),
       });
+      for (const o of [a, b]) if (heroAt(o)?.name) await engine.meldeHeldBetroffen(heroAt(o), { sourceOwner: pi, source: CARD_NAME });
 
       // Wait out the rest of the animation so the visual finishes
       // before the engine moves on.

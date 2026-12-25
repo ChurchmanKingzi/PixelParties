@@ -8,6 +8,8 @@
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
+const { potionZugGesperrt } = require('./_draw-block-shared');
 
 const CARD_NAME = 'Alchemic Journal';
 const WAHL_KOSTEN = 5;
@@ -23,8 +25,10 @@ function grundpreis(engine, pi, handIdx) {
 /** Ist die Suche („pay 5 additional Gold") bezahlbar (samt Kents Kredit) und sinnvoll? Unter einer Zieh-Sperre genügt eine Potion im Deck, sonst wären Ziehen und Suchen dasselbe. */
 function kannWaehlen(engine, pi, handIdx) {
   const ps = engine.gs.players[pi];
+  // Siege, Cats of the Pharaoh, Knight of Kings [B]: das Potion Deck zählt als Deck — gesucht wird nicht, nur Ziehen bleibt
+  if (engine._isSearchBlocked(pi, {}, 'deck') || deckAusgangGesperrt(engine, pi)) return false;
   const namen = new Set((ps.potionDeck || []).map(baseCardName));   // v876
-  return namen.size >= (ps.drawLocked ? 1 : 2) && engine.canAffordGold(pi, grundpreis(engine, pi, handIdx) + WAHL_KOSTEN, CARD_NAME);
+  return namen.size >= (potionZugGesperrt(engine, pi) ? 1 : 2) && engine.canAffordGold(pi, grundpreis(engine, pi, handIdx) + WAHL_KOSTEN, CARD_NAME);
 }
 
 module.exports = {
@@ -47,7 +51,7 @@ module.exports = {
   canActivate(gs, pi, engine) {
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return false;
     const ps = gs.players[pi];
-    if (ps?.drawLocked && !(engine && kannWaehlen(engine, pi))) return false;   // „You cannot draw": nur die Suche bleibt (Spielgestalter 22.12.2026)
+    if (engine && potionZugGesperrt(engine, pi) && !kannWaehlen(engine, pi)) return false;   // „You cannot draw" bzw. „can never draw cards from your Potion Deck" (Pinta): nur die Suche bleibt (Spielgestalter 22.12.2026)
     return (ps?.potionDeck || []).length > 0;
   },
 
@@ -63,7 +67,7 @@ module.exports = {
     const canChoose = kannWaehlen(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
 
     let mode = 'draw';
-    if (ps.drawLocked) {
+    if (potionZugGesperrt(engine, pi)) {
       if (!canChoose) return { cancelled: true };
       mode = 'choose';
     } else if (canChoose) {

@@ -14,8 +14,9 @@
 //  Halbierungen …) fallen weg, spätere Erhöhungen prallen ab. Gilt in BEIDE Richtungen: über 80 wird gesenkt, unter 80 gehoben. Danach `ctx.lockReduction()`: Senkungen nach der Hook-Runde
 //  (Cloudy, Einmal-Schilde, Spectral Armor …) greifen nicht.
 //  ★ Spielgestalter 23.12.2026: „Bulwark gewinnt, Negation unmöglich!" Vertrag `schadenAmHeldenUnnegierbar`: die Engine (`_bollwerkAktiv`) macht jeden Treffer schon VOR der Hook-Runde
-//  unverringerbar und unnegierbar (Castling, Strong/Bamboo Shield, Chuck, Carris, Damage Immune, Storm Piano … prallen ab), auch Effekt-Immunitäten (Accidental Dodge, Escape Device …) halten
-//  den Schaden nicht auf, nur die übrigen Effekte. Wird die ganze Karte negiert (Silence) oder der Schaden umgeleitet, trifft er den Helden gar nicht erst.
+//  unverringerbar und unnegierbar (Strong/Bamboo Shield, Chuck, Carris, Damage Immune, Storm Piano … prallen ab). ÜBERHOLT ist der Teil über
+//  Effekt-Immunitäten (Spielgestalter 25.12.2026, Nr. 92): „negate all effects … on that Hero" (Castling, Accidental Dodge, Escape Device, Homerun! …) negiert die ganze Karte auf diesem Hero, also
+//  auch diesen Schaden. Wird die ganze Karte negiert (Silence) oder der Schaden umgeleitet, trifft er den Helden gar nicht erst.
 //  Grenze: Schaden, der vom Treffer her „nicht verringerbar" ist (Ida, Club of Gobbo, Elixir of Strength, True Damage), wird von der Schlange nicht auf 80 gesenkt — nur gehoben.
 // ═══════════════════════════════════════════
 

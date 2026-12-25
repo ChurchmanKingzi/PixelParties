@@ -6,6 +6,8 @@
 //  of your turn counts as an additional Action.
 // ═══════════════════════════════════════════
 
+const { deckAusgangGesperrt } = require('./_pfad-shared');
+
 /**
  * inherentAction function shared by every Harpyformer.
  * Returns true (= counts as additional action) only when
@@ -19,6 +21,9 @@ function harpyformerInherentAction(gs, pi) {
   const ps = gs.players[pi];
   return ps ? (ps._creaturesSummonedThisTurn || 0) === 0 : false;
 }
+
+/** „When you summon this Creature, you may search your deck …": Such-/Hand-Sperre oder Knight of Kings [B] (nichts verlässt das Deck) → gar nicht erst fragen. */
+const sucheGesperrt = (engine, pi) => engine._isSearchBlocked(pi, {}, 'deck') || deckAusgangGesperrt(engine, pi);
 
 /**
  * Discard an Ability from hand to pay a Harpyformer's creature-effect
@@ -101,4 +106,4 @@ async function _abwurf(engine, pi, abilityName, opts, dunkel) {
   return true;
 }
 
-module.exports = { harpyformerInherentAction, harpyformerDiscardCost };
+module.exports = { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt };

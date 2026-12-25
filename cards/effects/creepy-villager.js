@@ -91,6 +91,7 @@ module.exports = {
     // Die Zone merken, BEVOR der Villager sie verlaesst.
     const heroIdx = inst.heroIdx;
     const slotIdx = inst.zoneSlot;
+    const seite = engine.physicalSide(inst);   // „the Support Zone it occupied": auch in der Spalte eines übernommenen Heroes
 
     await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
 
@@ -109,6 +110,8 @@ module.exports = {
       source: 'hand',   // die Karte verlässt die Hand erst, wenn die Platzierung feststeht: abgelehnt bleibt sie dort, negiert (Off Duty) legt die Engine sie weg
       skipPileTransfer: true,
       sourceName: CARD_NAME,
+      ...(seite !== pi ? { heldSeite: seite } : {}),
+      heldenUnabhaengig: true,   // die Zone steht durch den Villager fest, gleich wer den Hero führt
       ohneBedingung: true,   // „ignoring its summoning condition"
       animationType: 'none',
       fireHooks: true,

@@ -44,7 +44,7 @@ function registerType(engine) {
 /** Liegt an diesem Helden noch eine Karte, die Surprises unterdrueckt? */
 function otherSuppressorOnHero(engine, ownerIdx, heroIdx, excludeId) {
   return engine.cardInstances.some(c =>
-    c.id !== excludeId && c.owner === ownerIdx && c.zone === 'support' && c.heroIdx === heroIdx
+    c.id !== excludeId && c.zone === 'support' && engine.physicalSide(c) === ownerIdx && c.heroIdx === heroIdx
     && ((c.counters?._effectOverride || c.name) === CARD_NAME || (c.counters?._effectOverride || c.name) === 'Phalanx Pike'));
 }
 

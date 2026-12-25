@@ -58,7 +58,7 @@ function freieZonen(engine, pi, name) {
   const gs = engine.gs, out = [];
   for (const gegner of engine.opponentsOf(pi)) {
     if (engine.nurEinerSchonKontrolliert(gegner, name)) continue;   // „You can only control 1": der Zonenbesitzer führt die Kreatur
-    for (const { physOwner, heroIdx } of engine.heroesControlledBy(gegner)) {
+    for (const { physOwner, heroIdx } of engine.heroesControlledBy(gegner, { auchGeloeschte: true })) {   // „place“: auch die Spalte eines gelöschten Heroes (Nr. 117)
       if (engine.isSupportZoneLocked(physOwner, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
       if (!engine.platzierbar(name, pi, { seite: physOwner, heroIdx })) continue;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
       const zonen = gs.players[physOwner]?.supportZones?.[heroIdx] || [];

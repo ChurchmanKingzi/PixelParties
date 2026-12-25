@@ -56,6 +56,15 @@ function hasLowLevelCreatureTarget(gs, engine) {
   return false;
 }
 
+/** Creatures mit Level, auf die Goldify wirkt (keine Pollution Tokens, keine Artifact Creatures). */
+function verwandelbare(engine, pi) {
+  return engine.cardInstances.filter(inst => {
+    if (!liegtOffen(inst)) return false;
+    const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
+    return !!cd && hasCardType(cd, 'Creature') && hasNumericCreatureLevel(cd) && engine.wirktAufKreatur(inst, pi, 'Goldify');
+  });
+}
+
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
   // NEGIERT, laeuft sein Effekt-Rumpf nie — die Engine spielt dann diese
@@ -63,7 +72,9 @@ module.exports = {
   // normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
   spellVisual: { impact: { type: 'goldify_transmute' }, impactMs: 260 },
 
+  // Blinded: nur eigene Ziele — ohne eigene Creature mit Level grau (der Token wäre umsonst gezahlt).
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => verwandelbare(engine, pi).some(i => engine.kontrolleurVon(i) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   placesPollutionTokens: true,
 
@@ -74,12 +85,7 @@ module.exports = {
     // W4b: der Token wird jetzt VOR dem Reaktionsfenster bezahlt — also nur spielbar, wenn eine echte Kreatur mit Level
     // (kein Pollution Token, keine Artifact Creature) als Ziel da ist, sonst wäre der Preis ohne Wirkung gezahlt.
     if (engine) {
-      const cardDB = engine._getCardDB();
-      return engine.cardInstances.some(inst => {
-        if (!liegtOffen(inst)) return false;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        return !!cd && hasCardType(cd, 'Creature') && hasNumericCreatureLevel(cd);
-      });
+      return verwandelbare(engine, pi).length > 0;
     }
     // Pre-check: any Creature on the board? If there isn't, the effect
     // can't resolve even after paying the token cost.

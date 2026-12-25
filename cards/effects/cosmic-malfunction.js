@@ -10,7 +10,7 @@
 //  NOT trigger on damage-kills — those bypass
 //  this path by going through the damage batch's
 //  own death routing instead of actionDestroyCard
-//  / actionMoveCard.
+//  / actionMoveCard (Spielgestalter 25.12.2026, Nr. 123).
 //
 //  EFFECT (on confirm):
 //  1. Negate the triggering effect's removal of

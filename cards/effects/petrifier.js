@@ -147,7 +147,7 @@ module.exports = {
         const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (!hero?.name || hero.hp <= 0) return;
         await engine.addHeroStatus(target.owner, target.heroIdx, 'stunned', {
-          duration: DAUER,
+          duration: DAUER, renew: true,   // auch schon Stunned Ziele (wie Cardinal Beast Baihu): der längere Timer gilt
           appliedBy: pi,
           source: CARD_NAME,
           // ★ Der Marker sitzt AM Stun — er faellt mit ihm.
@@ -157,7 +157,7 @@ module.exports = {
         const inst = target.cardInstance || engine.zielKreatur(target);
         if (!inst || inst.zone !== 'support') return;
         await engine.applyCreatureStatus(inst, 'stunned', {
-          duration: DAUER,
+          duration: DAUER, renew: true,   // auch schon Stunned Ziele (wie Cardinal Beast Baihu): der längere Timer gilt
           sourceOwner: pi,
           source: CARD_NAME,
           // Kreaturen-Status sind blosse Praesenz-Flaggen — die Engine legt den Marker als Begleitzaehler daneben (auch nach einer Umlenkung).

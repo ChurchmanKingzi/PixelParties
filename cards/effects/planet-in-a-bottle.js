@@ -99,7 +99,10 @@ function buildAreaGallery(ps, cardDB, engine, pi) {
 }
 
 module.exports = {
+  // „from your deck, HAND or discard pile“: unter Knight of Kings [B] bleibt die Hand (`buildAreaGallery` lässt gesperrte Stapel weg) — keine pauschale Stapel-Sperre des Loaders.
+  blockedByPileLock: false,
   isPotion: true,
+  blockedByPileLock: false,   // holt die Area auch von der HAND; Deck und Ablage fallen unter der Stapel-Sperre schon in `buildAreaGallery` weg
 
   // Defer the card reveal until AFTER the player has picked an Area,
   // matching Monster in a Bottle. The opponent sees "Planet in a Bottle"
@@ -165,7 +168,7 @@ module.exports = {
     // ── Step 3: Remove the chosen Area from its source pile ──
     let found = false;
     if (chosenSource === 'hand') {
-      const idx = (ps.hand || []).indexOf(chosenName);
+      const idx = engine.handkopieMitStufe(pi, chosenName, { maxStufe: 3 });
       if (idx >= 0) { engine.takeFromPileSync(ps, 'hand', idx); found = true; }
     } else if (chosenSource === 'deck') {
       const _taken_idx = await engine.takeFromPile(ps, 'deck', chosenName, { source: 'planet-in-a-bottle' });   // v820: Stapel-Schicht

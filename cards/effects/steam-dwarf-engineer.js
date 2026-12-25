@@ -163,6 +163,7 @@ module.exports = attachSteamEngine({
         skipBeforeSummon: true,
         isPlacement: true, festeZone: true,
         hookExtras: {
+          _tributePaid: true,   // durch ein Opfer beschworen (Rubin, Drowned Remains), wie Loyal Rottweiler und Hockey Genie
           _steamEngineerSummon: true,
           ...(loadCardEffect(summonedName)?.playOnOppSideOnly ? { _festeZone: true } : {}),   // „into its Support Zone": Plant Golem & Co. ziehen nicht weiter
           _summonedBy: CARD_NAME,

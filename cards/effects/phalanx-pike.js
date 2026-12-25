@@ -33,22 +33,23 @@ const CARD_NAME = 'Phalanx Pike';
 // umgekehrt darf der Abgang der letzten Pike das Flag nicht loeschen, solange ein Bogen am Helden liegt.
 const SUPPRESSOR_NAMES = [CARD_NAME, 'Heart-Shaped Bow, the Final Proof of Cuteness'];
 
-function _otherPikeOnHero(engine, ownerIdx, heroIdx, excludeId) {
+function _otherPikeOnHero(engine, ownerIdx, heroIdx, excludeId, namen = SUPPRESSOR_NAMES) {
   return engine.cardInstances.some(c =>
     c.id !== excludeId &&
-    c.owner === ownerIdx && c.zone === 'support' &&
-    c.heroIdx === heroIdx && SUPPRESSOR_NAMES.includes(c.counters?._effectOverride || c.name)
+    c.zone === 'support' && engine.physicalSide(c) === ownerIdx &&
+    c.heroIdx === heroIdx && namen.includes(c.counters?._effectOverride || c.name)
   );
 }
 
 function _applySurpriseSkip(engine, ownerIdx, heroIdx) {
   const hero = engine.gs.players[ownerIdx]?.heroes?.[heroIdx];
-  if (hero) hero._skipAttackSurprises = true;
+  if (hero) { hero._skipAttackSurprises = true; hero._skipEigeneSurprises = true; }   // „does not trigger Surprises" — auch die eigenen nicht (Heart-Shaped Bow: nur die des Gegners)
 }
 
 function _clearSurpriseSkipIfLast(engine, ownerIdx, heroIdx, excludeId) {
-  if (_otherPikeOnHero(engine, ownerIdx, heroIdx, excludeId)) return;
   const hero = engine.gs.players[ownerIdx]?.heroes?.[heroIdx];
+  if (hero && !_otherPikeOnHero(engine, ownerIdx, heroIdx, excludeId, [CARD_NAME])) delete hero._skipEigeneSurprises;
+  if (_otherPikeOnHero(engine, ownerIdx, heroIdx, excludeId)) return;
   if (hero) delete hero._skipAttackSurprises;
 }
 

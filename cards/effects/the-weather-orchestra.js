@@ -111,6 +111,7 @@ module.exports = {
   creatureEffect: true,
   // Als Ruling (Al 26.10., Blinded): der aktive Effekt wählt ein ausgerüstetes Artefakt auf dem Brett — ein geblendeter Träger/Wirtsheld kann ihn nicht aktivieren.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => equippedArtifactTargets(engine).some(t => engine.kontrolleurVonHeld(t.owner, t.heroIdx) === pi),
 
   reduceCardLevel(cardData, engine, ownerIdx, inst, _heroIdx, evalOpts) {
     if (!cardData || cardData.name !== CARD_NAME) return 0;
@@ -244,7 +245,7 @@ module.exports = {
             maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
             title: `${CARD_NAME} — Equip ${c.name}`, source: CARD_NAME,
             description: `Choose a Support Zone (any Hero on the board) for ${c.name}.`,
-            confirmLabel: '🎼 Equip here!', confirmClass: 'btn-success', cancellable: false, greenSelect: true,
+            confirmLabel: '🎼 Equip here!', confirmClass: 'btn-success', cancellable: false, greenSelect: true,   // pflichtwahl: die Artifacts sind schon gewählt, alle müssen eine Zone finden
             previewCardName: c.name, exclusiveTypes: true, maxPerType: { equip: 1 },
             ignoreBlinded: true,   // Blinded (Spielgestalter-Entscheidung 16.11.2026): einen Platz zum Ausruesten zu waehlen ist kein „Auswaehlen" eines Ziels
           });

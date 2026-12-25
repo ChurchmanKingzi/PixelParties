@@ -84,7 +84,7 @@ module.exports = {
           description: 'Choose an opponent Hero to bounce an Ability from:',
           confirmLabel: '💨 Target',
           maxTotal: 1,
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         });
         if (!selectedIds || selectedIds.length === 0) return null;
         const target = heroTargets.find(t => t.id === selectedIds[0]);

@@ -69,7 +69,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     if (!engine.canAffordGold(pi, GOLD_COST)) return false;   // samt Kredit (Kent) und Goldsperre
-    return _getEligibleTargets(engine, pi).length > 0;
+    return _getEligibleTargets(engine, pi).some(t => engine.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));   // nur ein Cardinal Beast: nichts zu nutzen
   },
 
   hooks: {
@@ -102,6 +102,7 @@ module.exports = {
         exclusiveTypes: true,
         maxPerType: { equip: 1 },
         maxTotal: 1,
+        trefferWahl: true, zweitListe: () => (engine.canAffordGold(pi, GOLD_COST) ? _getEligibleTargets(engine, pi) : []),
       });
       if (!selectedIds || selectedIds.length === 0) {
         gs._spellCancelled = true;

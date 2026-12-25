@@ -102,7 +102,7 @@ module.exports = {
       if (!host?.name || host.hp <= 0) return;
       // „each of its owner's turns": nur der Zug dessen, der den Wirt gerade kontrolliert.
       if (gs.activePlayer !== engine.heroSideOf(seite, host)) return;
-      if (host.hp >= (host.maxHp || host.hp)) return;           // nichts zu heilen → kein Auftritt
+      if (engine.heilungOhneWirkung(host, engine.heroSideOf(seite, host))) return;   // nichts zu heilen → kein Auftritt
 
       const stufe = Math.max(1, Math.min(MAX_LEVEL, ctx.card.counters?.regenerationLevel || 1));
       const menge = HEAL_PER_LEVEL * stufe;

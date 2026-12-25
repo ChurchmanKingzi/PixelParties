@@ -149,7 +149,7 @@ module.exports = {
       // „If you control at least 1 "of Kings" Creature after this Spell resolves"
       const holds = ofKingsCreatures(engine, pi).length >= 1;
       if (holds && !wasInherent) gs._spellFreeAction = true;
-      if (!holds && wasInherent) gs._spellForcesActionConsume = true;
+      if (!holds && engine.zahltEigeneZusatzaktion(pi, CARD_NAME)) gs._spellForcesActionConsume = true;
       engine.log('pawn_sacrifice', { player: ps.username, mode, draws, additional: holds });
       engine.sync();
     },

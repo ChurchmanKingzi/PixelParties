@@ -143,7 +143,8 @@ module.exports = {
       const deckType = ctx.deckType || 'main';
       const ps = gs.players[intrudeOwner];
       // Gesperrt ist das Mitziehen auch bei leerem eigenem Deck derselben Art.
-      const keinMitziehen = ziehenGesperrt(engine, intrudeOwner, drawCount) || !(deckType === 'potion' ? ps.potionDeck : ps.mainDeck)?.length;
+      const keinMitziehen = ziehenGesperrt(engine, intrudeOwner, drawCount) || !(deckType === 'potion' ? ps.potionDeck : ps.mainDeck)?.length
+        || (deckType === 'potion' && !!ps.potionDrawBanned);   // Pinta, Chaos-Diamond: „can never draw cards from your Potion Deck"
       if (nurZiehen && keinMitziehen) return;
 
       // Pre-check HOPT without claiming — claim only after the

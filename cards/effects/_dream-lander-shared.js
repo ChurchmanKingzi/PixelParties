@@ -40,8 +40,15 @@ function istTraegerZiel(engine, t, pi) {
  * es sperrt (Knight of Kings [B]: `pileOutAllowed`). Dieselbe Regel wendet `engine.actionAttachHeroToCreature` beim Holen an.
  */
 function heldHolbar(engine, pi, name) {
-  if (engine.handUndVorratListe(pi).includes(name)) return true;
-  return (engine.gs.players[pi]?.mainDeck || []).includes(name) && engine.pileOutAllowed?.(pi, 'deck', { sourceOwner: pi }) !== false;
+  return heldQuellen(engine, pi, name).length > 0;
+}
+
+/** Woher der Held kommen kann: 'hand' (samt Crestinas Vorrat) und/oder 'deck'. */
+function heldQuellen(engine, pi, name) {
+  const out = [];
+  if (engine.handUndVorratListe(pi).includes(name)) out.push('hand');
+  if ((engine.gs.players[pi]?.mainDeck || []).includes(name) && engine.pileOutAllowed?.(pi, 'deck', { sourceOwner: pi }) !== false) out.push('deck');
+  return out;
 }
 
 /**
@@ -97,4 +104,4 @@ function heldFolgtAbgang(ctx) {
   engine.log('attached_hero_discarded', { hero: held, creature: inst.name, player: ps.username });
 }
 
-module.exports = { traeger, zielVon, istTraegerZiel, heldHolbar, portalKandidaten, istAttackOderSpell, heldFolgtAbgang };
+module.exports = { traeger, zielVon, istTraegerZiel, heldHolbar, heldQuellen, portalKandidaten, istAttackOderSpell, heldFolgtAbgang };

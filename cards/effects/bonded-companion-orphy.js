@@ -15,7 +15,7 @@
 
 const { companionSpell, companionGlow, frei, verbrauche, meldeAusloesung } = require('./_bonded-companions-shared');
 const { shuffleIntoDeckBlocked } = require('./_crystals-shared');
-const { drawBlockedFor } = require('./_draw-block-shared');
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
 
 const CARD_NAME = 'Bonded Companion Orphy';
@@ -35,7 +35,7 @@ module.exports = companionSpell({
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
       if (!ps) return;
-      if (drawBlockedFor(engine, pi, 1)) return;
+      if (!ziehFrageLohnt(engine, pi, 1)) return;
       if (shuffleIntoDeckBlocked(engine, pi)) return;   // Distracting Crystal: „cannot activate effects that include adding cards from your hand … to your deck" — kein Angebot
       const waehlbar = engine.shuffleBackEligibleHandSlots(pi);
 

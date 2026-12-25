@@ -47,7 +47,7 @@ const SZENEN = {
       await g.play(0, 'Quick Attack', { hero: 0 }); r.push([zahl(g, /Mary/), g.ps[0].hand.includes('Heal'), g.hp(1, 1) - g.ps[1].heroes[1].maxHp]); }
     return r;
   },
-  // Mary Crestmas: mehrere auf einmal gegebene Karten (Cool Presents, The Root of all Presents, Santa Klaus) sind EIN Vorgang — eine Frage, ein Ziehen derselben Zahl; Tuscan Artist und Intrude treffen das ganze Ziehen
+  // Mary Crestmas: mehrere auf einmal gegebene Karten (Cool Presents, The Root of all Presents, Santa Klaus) sind EIN Vorgang — eine Frage, ein Ziehen derselben Zahl; Intrude trifft das ganze Ziehen, unter Tuscan Artist (Ziehen negiert) kommt keine nutzlose Frage
   maryGaben: async () => {
     const r = [];
     for (const sup of [['Tuscan Artist'], ['Intrude'], []]) { const g = await game({ hand: ['Cool Presents', BIRD, 'Heal', 'Fireball'], gold: 60, heroes: [{ name: 'Mary Crestmas' }] }, { heroes: [{ sup }] }, { phase: 2 }); g.on(/Cool Presents/, [BIRD, 'Heal', 'Fireball'].map((_, i) => `hand-0-${i + 1}`)); g.on(/Cool Presents/, [BIRD, 'Heal', 'Fireball']);

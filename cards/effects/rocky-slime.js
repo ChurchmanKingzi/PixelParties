@@ -74,7 +74,7 @@ module.exports = {
         const cd = cardDB[cn];
         if (!cd || !isPileCreature(cd)) continue;
         if (!hasNumericCreatureLevel(cd)) continue;
-        const effLevel = (cd.level || 0) + (handOffsets[i] || 0); // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)
+        const effLevel = Math.max((cd.level || 0) + (handOffsets[i] || 0), engine.effectiveCardLevel(cd, pi, { handIdx: i })); // auch eine gesetzte Handstufe (Inconspicuous Lawn Gnome); stufe-ok: Kreatur, kein Spell
         if (effLevel <= 0) continue;
         validTargets.push({
           id: `hand-${pi}-${i}`,

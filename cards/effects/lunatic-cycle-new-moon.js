@@ -157,6 +157,7 @@ module.exports = {
         if (!ps._handCostReductions) ps._handCostReductions = {};
         ps._handCostReductions[idx] =
           Math.max(ps._handCostReductions[idx] || 0, reduction);
+        (ps._handCostBecomes = ps._handCostBecomes || {})[idx] = 4;   // Rusting Crystal verdoppelt den festgesetzten Preis: 8
       }
     }
 

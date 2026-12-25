@@ -12,13 +12,14 @@
 //    Helden liegt in Hand oder Deck (`portalKandidaten`).
 //  · Anlegen ueber `engine.actionAttachHeroToCreature` — derselbe Weg wie
 //    der eigene Effekt der Creature (Flug, Boni ueber `onAttachHero`).
-//    Hand oder Deck waehlt der Helfer selbst, wenn beides geht. Der eigene
+//    Die Quelle steht am Eintrag der Galerie (bei nur EINEM Hero in Hand und
+//    Deck fragt der Helfer). Der eigene
 //    Einmal-pro-Zug-Effekt der Creature bleibt unberuehrt.
 //  · Zusatzaktion: `inherentAction: true`. Abbrechbar bis zur Creature-
 //    Wahl (`gs._spellCancelled`).
 // ═══════════════════════════════════════════
 const { loadCardEffect } = require('./_loader');
-const { portalKandidaten, zielVon } = require('./_dream-lander-shared');
+const { portalKandidaten, zielVon, heldQuellen } = require('./_dream-lander-shared');
 
 const CARD_NAME = 'Dream World Portal';
 
@@ -56,20 +57,20 @@ module.exports = {
       }
 
       // Mehrere passende Helden → welcher?
-      let held = wahl.helden[0];
+      let held = wahl.helden[0], quelle = null;
       if (wahl.helden.length > 1) {
         const r = await engine.promptGeneric(pi, {
           type: 'cardGallery', title: CARD_NAME, source: CARD_NAME,
           description: `Which Hero should ${wahl.inst.name} carry?`,
-          cards: wahl.helden.map(n => ({ name: n, source: 'hand' })), cancellable: false,
+          cards: wahl.helden.flatMap(n => heldQuellen(engine, pi, n).map(source => ({ name: n, source }))), cancellable: false,
         });
-        if (r?.cardName && wahl.helden.includes(r.cardName)) held = r.cardName;
+        if (r?.cardName && wahl.helden.includes(r.cardName)) { held = r.cardName; quelle = r.source; }
       }
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'gold_sparkle', owner: wahl.inst.owner, heroIdx: wahl.inst.heroIdx, zoneSlot: wahl.inst.zoneSlot,
       });
-      const ok = await engine.actionAttachHeroToCreature(pi, held, wahl.inst, { source: CARD_NAME });
+      const ok = await engine.actionAttachHeroToCreature(pi, held, wahl.inst, { source: CARD_NAME, quelle });
       if (!ok) {
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'attach_failed' });
         return;

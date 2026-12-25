@@ -126,14 +126,16 @@ module.exports = {
         });
         await engine._delay(500);
 
+        // je Einsatz eine NEUE Quelle: an der bleibenden Heldeninstanz bliebe „Attack schon gemeldet" stehen, ab dem zweiten Einsatz hörte sie niemand mehr
+        const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, ...(feld !== pi ? { heroOwner: feld } : {}) };
         if (target.type === 'hero') {
           const tgtHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
           if (tgtHero && tgtHero.hp > 0) {
-            await ctx.dealDamage(tgtHero, DAMAGE, 'attack');
+            await engine.actionDealDamage(quelle, tgtHero, DAMAGE, 'attack');
           }
         } else if (target.cardInstance) {
           await engine.actionDealCreatureDamage(
-            { name: CARD_NAME, owner: pi, heroIdx, ...(feld !== pi ? { heroOwner: feld } : {}) },
+            quelle,
             target.cardInstance, DAMAGE, 'attack',
             { sourceOwner: pi, canBeNegated: true },
           );

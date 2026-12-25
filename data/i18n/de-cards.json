@@ -2905,7 +2905,7 @@
 },
 "Create Illusion": {
 "name": "Illusion erschaffen",
-"effect": "Wähle eine Kreatur mit Level 1/2/3 oder niedriger aus deinem Deck und platziere sie in eine freie Unterstützungszone des Anwenders. Danach kannst du für den Rest des Zuges keine Kreaturen beschwören. Am Ende des nächsten Zuges deines Gegners mischst du die Kreatur aus deiner Unterstützungszone zurück in dein Deck, und wenn du das tust, darf dein Gegner so viele Karten ziehen, wie das Level der Kreatur beträgt. Dies zählt als zusätzliche Aktion."
+"effect": "Wähle eine Kreatur mit Level 1/2/3 oder niedriger aus deinem Deck und platziere sie in eine freie Unterstützungszone des Anwenders. Danach kannst du für den Rest des Zuges keine Kreaturen beschwören. Am Ende des nächsten Zuges deines Gegners mischst du die Kreatur vom Spielfeld zurück in dein Deck, und wenn du das tust, darf dein Gegner so viele Karten ziehen, wie das Level der Kreatur beträgt. Dies zählt als zusätzliche Aktion."
 },
 "Create Secret Room": {
 "name": "Geheimraum erschaffen",
@@ -5545,7 +5545,7 @@
 },
 "Torchure": {
 "name": "Fackelqual",
-"effect": "Füge einem nicht Vergifteten Helden, den du kontrollierst, 4 Giftstapel zu, um diese Karte zu spielen. Ist dieser Held während deines nächsten Zuges noch durch diesen Effekt Vergiftet, darfst du während deiner Aktionsphase eine zusätzliche Aktion ausführen. Dies zählt als zusätzliche Aktion."
+"effect": "Füge einem nicht Vergifteten Helden, den du kontrollierst, 4 Giftstapel zu, um diese Karte zu spielen. Ist dieser Held während deines nächsten Zuges noch durch diesen Effekt Vergiftet, darfst du während deiner Aktionsphase eine zweite Aktion ausführen. Dies zählt als zusätzliche Aktion."
 },
 "Toughness": {
 "name": "Zähigkeit",

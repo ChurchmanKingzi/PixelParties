@@ -178,6 +178,7 @@ module.exports = {
       ctx.lockReduction({ ganz: true });
       ctx.setFlag('cannotBeNegated', true);
       ctx.setFlag('_quelleUnsenkbar', true);   // von der Quelle her: Bulwark Snake senkt ihn nicht auf 80
+      ctx.setFlag('_unreduzierbar', true);   // ebenso: Prophecy of Tempeste deckelt ihn nicht
     },
 
     /**

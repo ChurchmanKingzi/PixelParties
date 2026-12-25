@@ -45,6 +45,7 @@ const BASE_LEVEL = 2;
 
 module.exports = {
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => require('./_frost-shared').alleGefrorenen(engine).some(z => engine.zielSeite(z, z.owner) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js.
   activeIn: ['hand', 'support'],
   creatureEffect: true,

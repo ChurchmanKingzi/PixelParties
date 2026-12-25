@@ -67,6 +67,7 @@ function hatSendbareAbility(engine, pi) {
 module.exports = {
   // Als Attack geltender Heldeneffekt ohne Karte (Muster Broghan): Stufen-Bedingungen lesen das Fighting-Level dieses Helden.
   treatedAsAttack: { ability: 'Fighting' },
+  damageCap: MAX_SCHADEN,   // auch Boni und Verdopplungen heben ihn nicht darüber (Engine `_attackDeckelFuer`)
   requiresTarget: true,
   activeIn: ['hero'],
   heroEffect: true,

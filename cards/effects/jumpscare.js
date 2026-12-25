@@ -57,7 +57,7 @@ module.exports = {
           description: 'Choose any target to Stun for 2 turns!',
           confirmLabel: '😱 Stun!',
           confirmClass: 'btn-danger',
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
           maxTotal: 1,
         });
 

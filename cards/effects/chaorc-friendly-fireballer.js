@@ -99,7 +99,7 @@ async function fireballHolen(ctx, pi) {
     }
     // Deck search reveal — the card flies in from the deck pile.
     if (!(await engine.takeFromPile(ps, 'deck', FIREBALL, { source: CARD_NAME, toHand: true }))) return;   // Z6 (A06-09): Stapel-Schicht statt Splice
-    await engine.handZugangFenster(ps, FIREBALL, { source: CARD_NAME, ohneInstanz: true });
+    await engine.handZugang(ps, FIREBALL, { von: 'deck', source: CARD_NAME });   // meldet `onCardAddedToHand`
     engine.shuffleDeck(pi);
     engine._broadcastEvent('deck_search_add', { cardName: FIREBALL, playerIdx: pi });
   } else {
@@ -114,7 +114,7 @@ async function fireballHolen(ctx, pi) {
       toHandIdx, finalHandSize: toHandIdx + 1,
     });
     if (!(await engine.takeFromPile(ps, 'discard', FIREBALL, { source: CARD_NAME, toHand: true }))) return;   // Z6 (A06-09): Stab-/Eye-/Stapel-Sperre
-    await engine.handZugangFenster(ps, FIREBALL, { source: CARD_NAME, ohneInstanz: true });
+    await engine.handZugang(ps, FIREBALL, { von: 'ablage', source: CARD_NAME });   // meldet „added from your discard pile"
   }
   engine.log('friendly_fireballer_tutor', { player: ps.username, from });
   engine.sync();

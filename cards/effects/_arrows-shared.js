@@ -233,8 +233,15 @@ function _findAttackerHero(engine, pi, chain, anyHero = false) {
   return hero?.name ? hero : null;
 }
 
+/**
+ * „Arrow" Artifact (Archer, Bow Sniper Darge …) = Namensregel: Magic Topaz (`isArrow`, aber kein „Arrow" im Namen) zählt nicht; Arrow Slit zählt, obwohl sie `isArrow` nicht trägt (sie schießt
+ * nicht selbst; Spielgestalter 23. und 24.12.2026). Artifacts mit „Arrow" im Namen, nicht die Spells (Magic Arrows …).
+ */
+function istPfeilArtefakt(name) {
+  return /\bArrow\b/.test(name || '') && (name === 'Arrow Slit' || !!require('./_loader').loadCardEffect(name)?.isArrow);
+}
+
 function _countArrowLinks(chain) {
-  const { loadCardEffect } = require('./_loader');
   if (!Array.isArray(chain)) return 0;
   let n = 0;
   // Darge: „each Arrow Artifact YOU play in Reaction to the Attack" — nur Pfeile des Spielers der Attack (Hydra Blood Arrow des Gegners zaehlt nicht).
@@ -243,8 +250,7 @@ function _countArrowLinks(chain) {
     if (link.isInitialCard) continue;
     if (link.negated) continue; // A negated arrow wasn't "played" in the effect sense.
     if (startOwner != null && link.owner != null && link.owner !== startOwner) continue;
-    // „Arrow" Artifact = Namensregel: Magic Topaz (`isArrow`, aber kein „Arrow" im Namen) zählt nicht, Arrow Slit zählt (Spielgestalter 24.12.2026).
-    if (/\bArrow\b/.test(link.cardName || '') && (link.cardName === 'Arrow Slit' || loadCardEffect(link.cardName)?.isArrow)) n++;
+    if (istPfeilArtefakt(link.cardName)) n++;
   }
   return n;
 }
@@ -387,6 +393,7 @@ async function applyArrowsAfterDamage(engine, source, target, dealt, _origAmount
       if (!arrow._goldTreffer) arrow._goldTreffer = new Map();
       const key = targetLoc.kind === 'hero' ? `h${targetLoc.owner}-${targetLoc.heroIdx}` : `c${targetLoc.inst?.id}`;
       arrow._goldTreffer.set(key, (arrow._goldTreffer.get(key) || 0) + (dealt > 0 ? dealt : 0));
+      if ((source?.zielZahl || 0) >= 2) arrow._goldTreffer.set('weiteres', 0);   // Ultimate Destroyer Punch: zwei Ziele
     }
   }
 }
@@ -570,7 +577,7 @@ function kugelhagelZiele(engine, pi) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || !gegner.has(engine.kontrolleurVon(inst))) continue;
-    if (inst.zoneSlot < 0 || (inst.counters?.currentHp ?? 1) <= 0 || !engine._istKreaturenInstanz(inst)) continue;   // nur echte Kreaturen (auch belebte Moana-Ausrüstung), keine Equips/Anhängsel/Abilities
+    if (inst.zoneSlot < 0 || (inst.counters?.currentHp ?? 1) <= 0 || !engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // nur Ziele (auch belebte Moana-Ausrüstung), keine Equips/Anhängsel/Abilities
     ziele.push({ kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
   }
   return ziele;
@@ -756,9 +763,15 @@ function pickLastUntriggeredArrowLink(pi, chain, stopIdx = null) {
 /**
  * Eine als REAKTION gespielte Attack, die Schaden macht (Epic Entrance, Party Crasher): vor dem Schlag öffnet das Pfeil-Fenster, danach werden die Pfeile abgeräumt
  * (Spielgestalter 24.12.2026: „Sofern sie Schaden zufügen, ja"). Die Reaktion löst mitten in einer Kette auf (`_inReactionCheck`), deshalb eine eigene Mini-Kette wie
- * `engine._pfeilFensterNachZielwahl`. `schlag` = der Schaden (läuft immer). Reaction-Attacks ohne Schaden (Decapitating Strike, REVENGE!!!, Escape …) rufen das nicht auf.
+ * `engine._pfeilFensterNachZielwahl`. `schlag` = der Schaden (läuft immer), `ziel` = sein Ziel als Zielobjekt (`{ id, type, owner, heroIdx, … }`). Reaction-Attacks ohne Schaden (Decapitating Strike, REVENGE!!!, Escape …) rufen das nicht auf.
  */
-async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner }, schlag) {
+async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner, ziel = null }, schlagRoh) {
+  // Eigenes Zielprotokoll mit genau diesem Ziel: „hits exactly 1 target" (Warhorse, The Master's Sword …) liest sonst das der Karte, auf die reagiert wird — oder gar keines.
+  const schlag = async () => {
+    const zurueck = engine.eigenesZielprotokoll(name);
+    if (ziel) engine.gs._spellDamageLog.push(ziel);
+    try { return await schlagRoh(); } finally { zurueck(); }
+  };
   const seite = Number.isInteger(heroOwner) ? heroOwner : pi;
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || engine._inMctsSim) return schlag();
@@ -777,6 +790,7 @@ async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner }, s
 }
 
 module.exports = {
+  istPfeilArtefakt,
   reaktionsAttackSchlag,
   kugelhagel, kugelhagelZiele, kugelSchildOeffnen, kugelhagelHeld, kugelSchildFuerFolgetreffer, kugelSchildVerwerfen, KUGELHAGEL_MS,
   arrowTriggerCondition,

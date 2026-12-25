@@ -42,6 +42,8 @@
 //    Die Karte liegt oben im COOLNESS STACK (keine Bildmitte, kein `key`). Es gelten alle Spielbedingungen der Hand (auch „1 pro Spiel", das Einmal-Limit wird gestempelt), das Kettenglied ist
 //    ein Handspiel; Artifact Creatures sind spielbar; ihr Besitzer bleibt (gestohlene Karte); `loescheAblage`: statt in die Ablage geht sie in den Gelöscht-Stapel.
 
+//  ── `opts.stapel: 'hand'` + `handIdx` + `mitKosten` (Cleansing of the Land: „immediately use it") — eine NORMALE Artifact-Karte (Smuggler's Pier) von diesem Handplatz, zum vollen Preis.
+
 const { isEquipArtifact, equipArtifactToHero } = require('./_orchestra-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
@@ -50,17 +52,18 @@ const { gibFrei } = require('./_deck-top-shared');
 /** Zielkarte? (Skript liefert Ziele und eine Zielkonfiguration.) */
 const istZielend = (script) => !!(script && typeof script.getValidTargets === 'function' && script.targetingConfig);
 
-const FELD = { deck: 'mainDeck', potionDeck: 'potionDeck' };
+const FELD = { deck: 'mainDeck', potionDeck: 'potionDeck', hand: 'hand' };
 const stapelVon = (o) => (o && o.stapel) || 'deck';
 const vomStack = (o) => stapelVon(o) === 'coolnessStack';
-const liegtOben = (ps, name, o) => (vomStack(o) ? ps?.coolnessStack?.at(-1) === name : (ps?.[FELD[stapelVon(o)]] || [])[0] === name);
+const vonHand = (o) => stapelVon(o) === 'hand';
+const liegtOben = (ps, name, o) => (vonHand(o) ? ps?.hand?.[o.handIdx] === name : vomStack(o) ? ps?.coolnessStack?.at(-1) === name : (ps?.[FELD[stapelVon(o)]] || [])[0] === name);
 /** Zählt wie von der Hand gespielt (Kettenglied, Einmal-Limits). */
 const alsHand = (o) => !!o.mitKosten || vomStack(o);
 const preisVon = (engine, pi, name, o) => (o?.mitKosten ? (engine.artifactPlayCost(pi, name).cost || 0) : 0);
 
 function zielKonfig(engine, pi, script, name, o = {}) {
   const config = typeof script.targetingConfig === 'function'
-    ? script.targetingConfig(engine.gs, pi, preisVon(engine, pi, name, o), engine)
+    ? preisfrage(engine, pi, o, () => script.targetingConfig(engine.gs, pi, preisVon(engine, pi, name, o), engine))
     : { ...script.targetingConfig };
   // Karten mit eigener Kostenrechnung deckeln ihre Zielzahl am Budget; gratis gibt es keins.
   if (o.mitKosten) {
@@ -75,8 +78,11 @@ function zielKonfig(engine, pi, script, name, o = {}) {
   return config;
 }
 
-function zielListe(engine, pi, script) {
-  try { return script.getValidTargets(engine.gs, pi, engine) || []; }
+/** Fragen der Karte, die mit ihrem eigenen Preis rechnen (Book of Doom, Dark Gear, Staff of Illusions), gelten wie ihr `resolve` im Gratis-Scope — mit `mitKosten` rechnen sie mit echtem Gold. */
+const preisfrage = (engine, pi, o, fn) => (o?.mitKosten ? fn() : engine.imGratisScope(pi, fn));
+
+function zielListe(engine, pi, script, o) {
+  try { return preisfrage(engine, pi, o, () => script.getValidTargets(engine.gs, pi, engine)) || []; }
   catch { return []; }
 }
 
@@ -91,12 +97,12 @@ function spielweg(engine, pi, name, o = {}) {
   // Item Lock: jedes Artifact kostet das Löschen einer Handkarte — ohne Handkarte kein Spiel.
   if (ps.itemLocked && (ps.hand || []).length < 1) return null;
   // Die Karte verlässt das Deck.
-  if (stapelVon(o) === 'deck' && !engine.pileOutAllowed(pi, 'deck', {})) return null;
+  if ((stapelVon(o) === 'deck' || stapelVon(o) === 'potionDeck') && !engine.pileOutAllowed(pi, 'deck', {})) return null;
   if (engine.einmalProSpielVerbraucht(pi, name)) return null;   // „You can only play 1 … per game" gilt auch gratis (Smug Coin, Perfect Disguise …)
 
   const script = loadCardEffect(name);
   if (script?.neverPlayable && !(vomStack(o) && script.playableFromCoolnessStack)) return null;
-  if (vomStack(o)) {   // dieselben Tore wie beim Handspiel
+  if (vomStack(o) || vonHand(o)) {   // dieselben Tore wie beim Handspiel
     if (engine.isHandPlayLocked(pi, name) || engine.isBorisBlocked(script, pi)) return null;
   }
   if (o.mitKosten) {   // dieselben Tore wie `doUseArtifactEffect`: Preis
@@ -133,13 +139,13 @@ function spielweg(engine, pi, name, o = {}) {
   if (script.blockedByHandLock && ps.handLocked) return null;
   if (script.blockedByPileLock && engine.isPileLockedFor(pi)) return null;
   if (script.blockedBySummonLock && ps.summonLocked) return null;
-  try { if (script.canActivate && !script.canActivate(gs, pi, engine)) return null; }
+  try { if (script.canActivate && !preisfrage(engine, pi, o, () => script.canActivate(gs, pi, engine))) return null; }
   catch { /* kaputtes Tor sperrt nicht */ }
 
   if (istZielend(script)) {
     try {
       const config = zielKonfig(engine, pi, script, name, o);
-      if (!config.alwaysConfirmable && zielListe(engine, pi, script).filter(t => !t?.ineligible).length === 0) return null;
+      if (!config.alwaysConfirmable && zielListe(engine, pi, script, o).filter(t => !t?.ineligible).length === 0) return null;
     } catch { return null; }   // eine Zielkonfiguration, die wirft, macht die Karte unspielbar
     return 'artifact';
   }
@@ -182,6 +188,22 @@ function artefaktKreaturZonen(engine, pi, name) {
  * `nimm()` → true/false · `zurueck()` unverrichtet zurück nach oben · `flug(dest)` · `meldeAbgang(dest)` „removed from your Coolness Stack" · `besitzer()`
  */
 function herkunft(engine, pi, name, key, source, o) {
+  if (vonHand(o)) {
+    let besitzer = pi;
+    return {
+      nimm: () => { const ps = engine.gs.players[pi]; besitzer = engine.gs.players.indexOf(engine.handKartenBesitzerPs(pi, name, o.handIdx)); return !!engine.takeFromPileSync(ps, 'hand', o.handIdx); },
+      zurueck: () => { engine.returnToPile(pi, 'hand', name, o.handIdx); engine.sync(); },
+      flug: (dest) => {
+        const f = { owner: pi, cardName: name, from: 'hand', fromHandIdx: o.handIdx };
+        if (dest === 'discard') engine._broadcastEvent('play_pile_transfer', { ...f, to: 'discard' });
+        else if (dest === 'deleted') engine._broadcastEvent('play_pile_transfer', { ...f, to: 'deleted' });
+        else if (dest === 'deck') engine._broadcastEvent('play_pile_transfer', { ...f, to: 'deck' });
+      },
+      besitzer: () => besitzer,
+      ablage: (dest) => dest,
+      meldeAbgang: async () => {},
+    };
+  }
   if (!vomStack(o)) {
     return {
       nimm: () => engine.takeFromPile(pi, stapelVon(o), 0, { source }),
@@ -260,11 +282,7 @@ async function spieleKreatur(engine, pi, name, source, o) {
 async function itemLockZahlen(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps.itemLocked || !(ps.hand || []).length) return;
-  await engine.actionPromptForceDiscard(pi, 1, {
-    title: 'Item Lock Cost',
-    description: 'You must delete 1 card from your hand to use an Artifact.',
-    source: 'Item Lock', deleteMode: true, selfInflicted: true,
-  });
+  await engine.actionPromptForceDiscard(pi, 1, engine.itemLockAbgabe(pi));
 }
 
 /** Equipment: Platz wählen (Karte liegt in der Mitte), Flug aus der Mitte auf den Platz, anlegen. */
@@ -300,7 +318,7 @@ async function legeAn(engine, pi, name, key, source, o = {}) {
     fromBoard: !o.mitKosten, cardName: name, owner: pi, cardType: 'Artifact', goldCost: preis, ohneBezahlung: !o.mitKosten,
     chosenHero: { owner: seite, heroIdx: platz.heroIdx },
     resolve: async () => {
-      if (preis > 0) await engine._payCardCost(pi, preis, { cardName: name });
+      if (preis > 0) await engine.mitReservierterZone(seite, platz.heroIdx, platz.slotIdx, () => engine._payCardCost(pi, preis, { cardName: name }));
       await gibFrei(engine, pi, key, name, { dest: 'support', destHeroIdx: platz.heroIdx, destSlotIdx: platz.slotIdx, destSide: seite });
       inst = await equipArtifactToHero(engine, pi, name, seite, platz.heroIdx, platz.slotIdx, { from: 'genommen', source, animDelay: 120, resistanzGeprueft: true, alsSpiel: true });
       if (!inst) { engine.legeInStapel(pi, 'discard', name); engine.sync(); }   // Platz inzwischen belegt: gespielt und verpufft
@@ -324,7 +342,7 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
   let validTargets = [];
   const zielend = istZielend(script);
   if (zielend) {
-    validTargets = zielListe(engine, pi, script);
+    validTargets = zielListe(engine, pi, script, o);
     const config = zielKonfig(engine, pi, script, name, o);
     if (validTargets.length === 0 && !config.alwaysConfirmable) return false;
     config.title = config.title || name;

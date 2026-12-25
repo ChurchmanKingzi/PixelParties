@@ -26,6 +26,8 @@
 //     (`public/app-fx-98.jsx`: Salzkristalle regnen, Heilblitz); die HP springen nach HEIL_NACH_MS (= HEIL_MS dort).
 // ═══════════════════════════════════════════
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
+
 const CARD_NAME = 'Salt Worm';
 const OPT_STEAL = 'steal';
 const OPT_HEAL = 'heal';
@@ -44,7 +46,7 @@ function stehlbareIndizes(engine, pi) {
   const ops = gs.players[oi];
   if (!ops) return [];
   if (gs.firstTurnProtectedPlayer === oi) return [];
-  if (engine.handZugangGesperrt(pi)) return [];
+  if (engine.handZugangGesperrt(pi) || gegnerHandGesperrt(gs, pi)) return [];
   if (engine.borisHidesOpponentSide(pi)) return [];   // Boris: seine Karten kommen nicht auf unsere Hand — es bleibt nur das Abwerfen
   return engine._handIndizesOhneAufloesende(ops);
 }

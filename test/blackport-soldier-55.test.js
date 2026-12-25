@@ -79,9 +79,9 @@ test('Eigene Wirkung der Kreatur geht durch (Quelle = die Kreatur selbst)', asyn
   const t = neu();
   t.kreatur(0, 0, 0, CARD);
   const spear = t.kreatur(0, 0, 1, 'Spearman');
-  assert.equal(S._test.istEigeneWirkung(spear, spear), true);
-  assert.equal(S._test.istEigeneWirkung(spear, { name: 'Spearman' }), true);
-  assert.equal(S._test.istEigeneWirkung(spear, { name: 'Armageddon' }), false);
+  assert.equal(t.e.istEigeneWirkung(spear, spear), true);
+  assert.equal(t.e.istEigeneWirkung(spear, { name: 'Spearman' }), true);
+  assert.equal(t.e.istEigeneWirkung(spear, { name: 'Armageddon' }), false);
   await t.e.actionDealCreatureDamage(spear, spear, 9999, 'creature', { sourceOwner: 0 });
   assert.equal(lebt(t, spear), false, 'eigener Effekt der Kreatur wirkt');
 });

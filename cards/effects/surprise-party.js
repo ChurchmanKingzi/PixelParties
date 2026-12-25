@@ -253,7 +253,7 @@ module.exports = {
       if (ziel) {
         const res = await engine.actionPlaceCreature(
           gefunden, pi, ziel.heroIdx, ziel.slotIdx,
-          { source: CARD_NAME, animationType: null, beiNegation: () => { negiert = true; }, ...(seite !== pi ? { heldSeite: seite } : {}) },
+          { source: CARD_NAME, animationType: null, hookExtras: engine.deckHookExtras(), beiNegation: () => { negiert = true; }, ...(seite !== pi ? { heldSeite: seite } : {}) },
         );
         platziert = !!res;
       }

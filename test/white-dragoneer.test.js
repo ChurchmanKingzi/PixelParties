@@ -174,7 +174,7 @@ test('Tausch-Weg (Dragoneer auf das belegte Ei-Feld): der Todeseffekt des geopfe
   assert.ok(r && r.inst, 'Dragoneer beschworen');
   assert.equal(t.ps.gold, 8, 'Gold vom Todeseffekt des Eis');
   assert.ok(t.ps.discardPile.includes('Shimmering Dragonegg'));
-  assert.equal(t.e.cardInstances.filter(c => c.name === 'Shimmering Dragonegg').length, 0, 'Ei ist abgemeldet');
+  assert.equal(t.e.cardInstances.filter(c => c.name === 'Shimmering Dragonegg' && c.zone !== 'discard').length, 0, 'Ei liegt nur noch in der Ablage (wie jedes Opfer)');
   assert.ok(t.ps.hand.includes(EIER[0]), 'Suche lief danach trotzdem');
 });
 

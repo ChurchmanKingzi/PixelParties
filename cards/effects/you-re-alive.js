@@ -138,7 +138,7 @@ module.exports = {
       if (!ps || !userHero?.name || userHero.hp <= 0) { gs._spellCancelled = true; return; }
 
       const maxLv = maxLevelFuer(engine, hs, heroIdx);
-      const gratis = !!gs._spellWasInherent;                    // die Engine behandelt diesen Zug als Zusatzaktion
+      const gratis = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);                    // die Engine behandelt diesen Zug als Zusatzaktion
       // Gratis-Zug ohne bezahlbare Aktion (Main Phase, Hauptaktion verbraucht): nur einzige Kopien — sonst wäre es keine Zusatzaktion. Mit freier Hauptaktion darf jedes Ziel gewählt werden;
       // eine Karte mit weiteren Kopien kostet dann die Aktion (siehe unten).
       const kannBezahlen = gratis && engine.hasSpendableActionFor(pi, heroIdx, CARD_NAME);

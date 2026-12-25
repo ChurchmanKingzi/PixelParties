@@ -42,6 +42,7 @@
 //  of the same card do nothing to them.
 // ═══════════════════════════════════════════
 
+const { andereHandIndizes } = require('./_hand-resolve');
 const CARD_NAME = 'Escape';
 
 module.exports = {
@@ -110,12 +111,9 @@ module.exports = {
     const seite = engine._findHeroOwner(target);
     if (!engine.heroMeetsLevelReq(seite, heroIdx, escapeCd, seite !== ownerIdx ? { levelSourcePi: ownerIdx } : undefined)) return false;
 
-    // Need at least one extra card to pay the discard cost. At
-    // condition-check time, Escape itself is still in hand — so
-    // `hand.length >= 2` means there's at least one OTHER card
-    // available once Escape is consumed.
+    // Need at least one OTHER hand card to pay the discard cost.
     const ps = gs.players[ownerIdx];
-    if (!ps || (ps.hand?.length || 0) < 2) return false;
+    if (!ps || andereHandIndizes(ps, CARD_NAME).length < 1) return false;
 
     return true;
   },
@@ -126,6 +124,8 @@ module.exports = {
    * the hand (see `_checkPreDamageHandReactions` ~L13333), so the
    * forced-discard prompt picks from the REMAINING cards.
    */
+  negiertKarteAmZiel: true,   // „negate all effects … on that Hero (including damage)": auch unnegierbarer Schaden (Nr. 92)
+
   async preDamageResolve(engine, ownerIdx, target, heroIdx, source) {
     const ps = engine.gs.players[ownerIdx];
     // Defensive: condition gated on hand.length >= 2 (counting

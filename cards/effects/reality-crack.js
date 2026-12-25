@@ -98,7 +98,7 @@ module.exports = {
 
       const gallery = [];
       for (const [name, count] of Object.entries(areaFromHand)) {
-        gallery.push({ name, source: 'hand', count, level: engine.aktuelleStufe(cardDB[name], pi, { handIdx: (ps.hand || []).indexOf(name) }) });   // Stufen-Regel 16.12.: aktuelle Stufe (Castle of the Light Brigade & Co.)
+        gallery.push({ name, source: 'hand', count, level: engine.aktuelleStufe(cardDB[name], pi, { handIdx: engine.handkopieMitStufe(pi, name, { maxStufe: 3 }) }) });   // die Kopie mit der niedrigsten Stufe; Stufen-Regel 16.12.: aktuelle Stufe (Castle of the Light Brigade & Co.)
       }
       for (const [name, count] of Object.entries(areaFromDeck)) {
         gallery.push({ name, source: 'deck', count, level: engine.aktuelleStufe(cardDB[name], pi, { pileSide: 'deck' }) });
@@ -140,15 +140,15 @@ module.exports = {
       const chosenName = picked.cardName;
       const chosenSource = picked.source || 'hand';
       // Stufen-Regel 16.12.: „für jede Stufe, die die Area über dem Magic-Arts-Level liegt" = AKTUELLE Stufe der Area, gelesen BEVOR sie ihren Platz verlässt.
+      const handPlatz = chosenSource === 'hand' ? engine.handkopieMitStufe(pi, chosenName, { maxStufe: 3 }) : -1;
       const chosenLevel = chosenSource === 'hand'
-        ? engine.aktuelleStufe(cardDB[chosenName], pi, { handIdx: (ps.hand || []).indexOf(chosenName), heroIdx: userHeroIdx })
+        ? engine.aktuelleStufe(cardDB[chosenName], pi, { handIdx: handPlatz, heroIdx: userHeroIdx })
         : engine.aktuelleStufe(cardDB[chosenName], pi, { pileSide: 'deck', heroIdx: userHeroIdx });
 
       // ── Step 4: remove the chosen Area from its source pile ──
       let found = false;
       if (chosenSource === 'hand') {
-        const idx = (ps.hand || []).indexOf(chosenName);
-        if (idx >= 0) { engine.takeFromPileSync(ps, 'hand', idx); found = true; }
+        if (handPlatz >= 0) { engine.takeFromPileSync(ps, 'hand', handPlatz); found = true; }
       }
       if (!found) {
         const _taken_idx = await engine.takeFromPile(ps, 'deck', chosenName, { source: 'reality-crack' });   // v820: Stapel-Schicht

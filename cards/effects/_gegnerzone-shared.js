@@ -72,6 +72,7 @@ const spielbarOhneEigenenPlatz = {
   platziertSelbst: true,
   requiresActiveCaster: true,
   canBypassFreeZoneRequirement: (gs, pi, heroIdx, cardData, engine) => !!engine && freieGegnerZonen(engine, pi, cardData?.name).length > 0,
+  ortsZonen: freieGegnerZonen,   // wo sie hin darf (Slave Trader)
   gegnerZone: zielZone,   // `doPlayCreature`: besetzter eigener Platz → direkt in diese Zone
 };
 

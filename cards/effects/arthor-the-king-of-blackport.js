@@ -43,17 +43,20 @@ module.exports = {
     if (hero.ascensionReady) return false;
     if (!ARTHOR_ASCENSION_ITEMS.includes(cardName)) return false;
     const alreadyHas = engine.cardInstances.some(c =>
-      c.owner === pi && c.zone === 'support' && !c.faceDown &&
+      c.zone === 'support' && engine.physicalSide(c) === pi && !c.faceDown &&
       c.heroIdx === hi && c.name === cardName);
     return !alreadyHas;
   },
+
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { checkArthorAscension(engine, pi, hi, null); },
 
   // CPU evaluator: 0..1 progress — fraction of required items equipped.
   ascensionProgress(engine, pi, hi) {
     let count = 0;
     for (const n of ARTHOR_ASCENSION_ITEMS) {
       if (engine.cardInstances.some(c =>
-          c.owner === pi && c.zone === 'support' && !c.faceDown &&
+          c.zone === 'support' && engine.physicalSide(c) === pi && !c.faceDown &&
           c.heroIdx === hi && c.name === n)) count++;
     }
     return count / ARTHOR_ASCENSION_ITEMS.length;
@@ -100,7 +103,7 @@ module.exports = {
       if (!oppPs || engine.handSizeWithoutResolving(oppIdx) <= 1) return;   // die Karte, die er gerade spielt, zählt nicht mehr
 
       // Respect opp-hand interaction lock (e.g. Slow was cast this turn)
-      if (gs.players[pi]?.oppHandLocked) return;
+      if (require('./_gegnerhand-sperre').gegnerHandGesperrt(gs, pi)) return;
 
       // Arthor must still be alive and capable
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
@@ -109,7 +112,7 @@ module.exports = {
 
       // Check for White Eye
       const hasWhiteEye = engine.cardInstances.some(c =>
-        c.owner === feld && c.zone === 'support' && !c.faceDown &&
+        c.zone === 'support' && engine.physicalSide(c) === feld && !c.faceDown &&
         c.heroIdx === heroIdx && c.name === EYE_NAME,
       ) || (ctx.schlagStand && engine.trugBeimSchlag(hero, EYE_NAME));
       const discardCount = hasWhiteEye ? 2 : 1;

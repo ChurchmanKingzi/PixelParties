@@ -6,7 +6,8 @@
 //  ① Passive: +40 ATK for each Artifact with a
 //    different name equipped to this Hero.
 //    Recalculated whenever an Artifact enters
-//    or leaves this Hero's Support Zone.
+//    or leaves this Hero's Support Zone; nichts
+//    Neues, solange sein Effekt negiert ist (`passivRuht`).
 //    W51b: auch beim UMHAENGEN (Slippery Fridge / Inheritance
 //    Ceremony): `hooks` laeuft durch `equipZustandHooks` — der Leave-
 //    Handler hoert zusaetzlich auf `onEquipLost`, der Enter-Handler auf
@@ -37,9 +38,9 @@ const ATK_PER_ARTIFACT = 40;
  * @param {number} pi         - Player index who controls the hero
  * @param {number} heroIdx    - Hero column index
  * @param {string} [excludeId] - cardInstance ID to exclude from the count
- * @returns {number} Count of unique Artifact names
+ * @returns {string[]} die verschiedenen Artifact-Namen
  */
-function countUniqueArtifacts(engine, pi, heroIdx, excludeId) {
+function artifactNamen(engine, pi, heroIdx, excludeId) {
   const cardDB = engine._getCardDB();
   const names = new Set();
   for (const inst of engine.cardInstances) {
@@ -58,7 +59,7 @@ function countUniqueArtifacts(engine, pi, heroIdx, excludeId) {
     if (!engine.istEquipArtifact(inst) && !(cd && hasCardType(cd, 'Artifact') && !isArtifactCreature(cd) && !inst.faceDown)) continue;
     names.add(baseCardName(inst.name));   // v876
   }
-  return names.size;
+  return [...names];
 }
 
 /**
@@ -75,7 +76,11 @@ function applyAtkBonus(ctx, excludeId) {
   const hero = ctx.attachedHero ?? gs.players[pi]?.heroes?.[heroIdx];
   if (!hero?.name) return;
 
-  const count      = countUniqueArtifacts(engine, pi, heroIdx, excludeId);
+  let namen = artifactNamen(engine, pi, heroIdx, excludeId);
+  // negiert/Frozen/Stunned: erhaltene Boni bleiben (Spielgestalter 23.12.2026), neue kommen erst danach (`passivRuht`)
+  if (engine.isCardPassiveDormant(ctx.card)) namen = namen.filter(n => (ctx.card.counters.torasNamen || []).includes(n));
+  ctx.card.counters.torasNamen = namen;
+  const count      = namen.length;
   const newBonus   = count * ATK_PER_ARTIFACT;
   const oldBonus   = ctx.card.counters.torasAtkBonus || 0;
   const delta      = newBonus - oldBonus;
@@ -122,7 +127,8 @@ function clearFlag(ctx) {
 
 module.exports = {
   activeIn: ['hero'],
-  // Die Boni gehören zur ZAHL der Artifacts, auch während Toras Stunned/Frozen/negiert ist (sie bleiben unter Negation bestehen) — nur das Nachrechnen läuft durch, keine aktive Wirkung.
+  passivRuht: (engine, inst) => applyAtkBonus(engine._createContext(inst, {})),
+  // Nur das Nachrechnen läuft auch durch, während Toras Stunned/Frozen/negiert ist (abgelegte Artifacts nehmen ihren Bonus mit).
   bypassStatusFilterHooks: ['onCardEnterZone', 'onCardLeaveZone', 'onEquipGained', 'onEquipLost'],
 
   hooks: equipZustandHooks({

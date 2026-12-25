@@ -18,7 +18,7 @@ const CARD_NAME = 'Skeleton Necromancer';
  *  jede Zone traegt `owner` (physische Seite). */
 function zielZonen(engine, pi, cardName) {
   // W62a: mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`, je Karte).
-  return engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, source: CARD_NAME, platzAus: 'discard' });
+  return engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, auchGeloeschte: true, source: CARD_NAME, platzAus: 'discard' });
 }
 
 /** Discard-pile Skeletons, excluding self-name. */

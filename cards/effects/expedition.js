@@ -107,6 +107,7 @@ async function ausloesen(engine, e) {
   const tmp = engine._trackCard(CARD_NAME, pi, 'discard');
   tmp.heroIdx = heroIdx;
   if (seite !== pi) tmp.heroOwner = seite;
+  const protokollZurueck = engine.eigenesZielprotokoll(CARD_NAME);   // der verzögerte Schlag ist eine eigene Attack: „hits exactly 1 target" (Warhorse …) liest das Zielprotokoll
   gs._expeditionAusloesung = true;   // nur WÄHREND der Auslösung: `canPlayDespiteStatuses` (unten) hebt dann Blinded & Co. auf
   try {
     const ctx = engine._createContext(tmp, { turn: gs.turn, activePlayer: gs.activePlayer });
@@ -147,6 +148,7 @@ async function ausloesen(engine, e) {
     engine.sync();
   } finally {
     delete gs._expeditionAusloesung;
+    protokollZurueck();
     engine._untrackCard(tmp.id);
   }
 }

@@ -299,12 +299,12 @@ test('Invader from the Cosmic Depths: „80 × Stufe des abgeworfenen Spells" �
   const ethan = await lauf(['Boiling Oil'], t => t.ethan(1));   // Destruction Lv2: Ethan −1
   assert.equal(ethan.schaden, 80, 'Ethan: Handkopie Lv1');
   const beide = await lauf([HM], t => { t.castle(1); t.ethan(1); });
-  assert.equal(beide.kann, false, 'Castle −1 und Ethan −1: Lv2 → 0 — kein Futter');
-  // Cure (Lv1 Support): mit Castle Lv0 — kein Futter
+  assert.deepEqual([beide.kann, beide.schaden], [true, 0], 'Castle −1 und Ethan −1: Lv2 → 0 — abwerfbar für 0 Schaden (Nr. 110)');
+  // Cure (Lv1 Support): mit Castle Lv0 — ebenso
   const cure = await lauf(['Cure'], t => t.castle(0));
-  assert.equal(cure.kann, false, 'Lv0 ist kein „Lv 1–4"');
+  assert.deepEqual([cure.kann, cure.schaden], [true, 0], 'Lv0 ist „level 4 or lower"');
   const ethanCure = await lauf(['Cure'], t => t.ethan(1));
-  assert.equal(ethanCure.kann, false, 'Ethan: Cure in der Hand ist Lv0');
+  assert.deepEqual([ethanCure.kann, ethanCure.schaden], [true, 0], 'Ethan: Cure in der Hand ist Lv0');
   // Attack Lv2 bleibt Lv2 — auch mit Castle und Ethan
   const atk = await lauf([attack2.name], t => { t.castle(0); t.ethan(1); });
   assert.equal(atk.schaden, 160, 'Attack: gedruckte Stufe');
@@ -558,6 +558,7 @@ test('Skeleton Wizard: „level 1 or lower Magic Arts Spell from your hand" — 
   const wiz = require('../cards/effects/skeleton-wizard');
   const lauf = async (mod, hand = ['Sacrifice to Divinity', 'Butterfly Cloud', 'Live Show']) => {
     const t = neu({ hand });
+    t.gs.players[0].mainDeck.push('Divinity');   // Sacrifice to Divinity ohne Divinity wäre nutzlos = nicht spielbar
     // eine opferbare Kreatur (Spielbedingung von Sacrifice to Divinity)
     t.gs.players[0].supportZones[0][0] = ['Cute Dog'];
     const dog = t.e._trackCard('Cute Dog', 0, 'support', 0, 0); dog.zone = 'support';

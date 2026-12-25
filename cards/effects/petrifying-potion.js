@@ -24,9 +24,7 @@
 //  Beim Heilen wird er mit der Restdauer wiederhergestellt, die er ohne
 //  die Potion noch haette: eine Runde des Besitzers, die seit dem Auflegen
 //  TATSAECHLICH zu Ende gespielt wurde (W69a: `engine.echteEigeneZuegeBis`;
-//  ein uebersprungener Zug laesst ihn nicht ticken). Heute ist dieser Zweig
-//  nur ueber die Engine-Sperre „keine Erneuerung eines laufenden Stuns"
-//  (`_statusErneuerungGesperrt`) abgeschnitten.
+//  ein uebersprungener Zug laesst ihn nicht ticken).
 //  Kommt spaeter ein FREMDER Stun dazu, ersetzt er unseren — dann ist
 //  nichts mehr „by this effect" gestunnt, und die Klick-Option
 //  verschwindet mit dem Marker. Genau so soll es sein.
@@ -102,7 +100,7 @@ module.exports = {
     await engine._delay(420);
 
     await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'stunned', {
-      duration: DAUER,
+      duration: DAUER, renew: true,   // auch schon Stunned Ziele (wie Cardinal Beast Baihu): der längere Timer gilt
       appliedBy: pi,
       source: CARD_NAME,
       _petrified: true,                       // Schadensnull + Steinoptik

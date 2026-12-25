@@ -15,6 +15,7 @@
 //  dort). Platzieren nur zu lebenden Helden, regardless of level, keine
 //  Aktion. Auftritt beim Ja (v818-Grundregel).
 // ═══════════════════════════════════════════
+const { searchBlocked } = require('./_search-shared');
 const { PAWN, boardOfKingsOnBoard, freeZonesOfHero, geteiltVorn, ofKingsCpuAnswer } = require('./_of-kings-shared');
 
 const CARD_NAME = 'Bishop of Kings [W]';
@@ -32,7 +33,7 @@ module.exports = {
       if (ctx.activePlayer !== pi) return;
       if (gs.hoptUsed?.[key(pi)] === gs.turn) return;
       const ps = gs.players[pi];
-      if (!ps || ps.handLocked) return;
+      if (!ps || searchBlocked(engine, pi)) return;   // Hand- und Such-Sperre (Siege): keine Frage, die nichts bewirkt
       if (!engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return;
       const pawns = [...new Set((ps.mainDeck || []).filter(n => n.startsWith(PAWN)))];
       if (pawns.length === 0) return;

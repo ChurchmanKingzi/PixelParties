@@ -40,6 +40,8 @@ function schonGespielt(gs, pi) {
 }
 
 module.exports = {
+  // „Otherwise, delete the revealed card“ bleibt auch unter einer Hand-Sperre eine Wirkung: nicht ausgrauen (der Loader hielte die Karte sonst für eine reine Zieh-Karte).
+  blockedByHandLock: false,
   // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Zug"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
   onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT(HOPT_KEY, pi); },
 

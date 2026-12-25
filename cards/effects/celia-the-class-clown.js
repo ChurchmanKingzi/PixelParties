@@ -37,6 +37,7 @@ module.exports = {
 
   // „You can only control 1 …" — die Hand-Beschwoerung verweigert die zweite Kopie.
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
+  canSummon: (ctx) => !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME),   // Anzeige: die zweite Kopie ist ausgegraut
 
   // ── Engine-Vertrag: Board-Creature-Reaktion im Kettenfenster ──
   isCreatureReaction: true,

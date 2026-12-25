@@ -22,6 +22,7 @@ module.exports = {
   isReaction: true,
   isArrow: true,
   canActivate: () => false,
+  blockedByHandLock: false,   // +10 Schaden bleibt auch unter „You cannot draw or add cards to your hand"
 
   // Als Ruling (Al 28.10.): die zwei Karten, die man zieht, hängen nicht am Attack-Schaden — auch an einer Attack ohne Schaden (Alliance) ankettbar (Rückfrage an Al).
   reactionCondition: (gs, pi, engine, chainCtx) =>

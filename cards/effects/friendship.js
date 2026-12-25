@@ -93,7 +93,7 @@ function buildFilter(engine, pi, heroIdx0, feld = pi) {
     if (spellLevel > 0) {
       const hero = hps.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return false;
-      if (hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned) return false;
+      if (engine.heroAbilityLevelsBlanked(feld, heroIdx) || hero.statuses?.frozen || hero.statuses?.stunned) return false;   // nur die harte Negierung (samt Abilities), nicht „that Hero's effect" (Locke, Decisive Defeat)
       if (!engine.heroMeetsLevelReq(feld, heroIdx, cardData, { levelSourcePi: pi })) return false;
     }
 

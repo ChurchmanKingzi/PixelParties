@@ -39,7 +39,9 @@ module.exports = {
   },
 
   oncePerGame: true,
+  // Blinded: nur eigene Ziele — ohne eigenen besiegten Hero grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => defeatedHeroTargets(engine).some(t => engine.zielSeite(t, t.owner) === pi),
   activeIn: ['hand'],
 
   reduceCardLevel(cardData, engine, ownerIdx, inst, heroIdx) {

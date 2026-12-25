@@ -49,8 +49,9 @@ module.exports = {
    * Damage preview estimation for targeting prompts.
    * Adds 40 × poisoned targets on the board to the base damage.
    */
-  estimateDamageBonus(engine, playerIdx, heroIdx, baseDamage, damageType) {
-    const skipTypes = new Set(['burn', 'poison', 'recoil', 'status', 'other']);
+  estimateDamageBonus(engine, playerIdx, heroIdx, baseDamage, damageType, opts) {
+    if (opts?.isSingleTarget === false) return baseDamage;   // „against a single target"
+    const skipTypes = new Set(['burn', 'poison', 'recoil', 'status', 'other', 'creature']);
     if (skipTypes.has(damageType)) return baseDamage;
     const poisonedCount = countPoisonedTargets(engine.gs, engine);
     if (poisonedCount <= 0) return baseDamage;

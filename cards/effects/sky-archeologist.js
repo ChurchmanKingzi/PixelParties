@@ -96,7 +96,7 @@ module.exports = {
           confirmLabel: '🪙 Play it for free!',
           cancelLabel: 'Not now',
           cancellable: true,
-          gerrymanderEligible: false,
+          gerrymanderEligible: true,   // „you may immediately play it"
         });
         if (ja && !ja.cancelled) gespielt = await spieleKostenlos(engine, pi, top, { source: CARD_NAME, key });
       } else if (istArtifact) await fizzleOhnePlatz(engine, pi, top, CARD_NAME);

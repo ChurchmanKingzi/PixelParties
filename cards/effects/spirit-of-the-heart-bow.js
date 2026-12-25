@@ -37,7 +37,7 @@ const BOW = 'Heart-Shaped Bow, the Final Proof of Cuteness';
 /** Traegt dieser Held den Bogen? (Nach EFFEKTIVER Identitaet.) */
 function hatBogen(engine, pi, heroIdx) {
   return (engine.cardInstances || []).some(c =>
-    c.zone === 'support' && c.owner === pi && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === heroIdx
     && !c.faceDown && (c.counters?._effectOverride || c.name) === BOW);
 }
 

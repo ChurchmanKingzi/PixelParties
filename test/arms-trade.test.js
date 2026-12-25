@@ -35,7 +35,7 @@ function neu({ equips = [[1, 0, 'Anti-Magnetic Armor']], supportMagic = 0, gold 
   for (const [h, s, n] of equips) { gs.players[0].supportZones[h][s] = [n]; insts.push(e._trackCard(n, 0, 'support', h, s)); }
   const t = { e, gs, ereignisse, insts, zielFragen: 0, listen: [], wahl: null, cancel: false, zonenFrage: null };
   e.promptEffectTarget = async (_pi, liste, cfg) => {
-    if (cfg?.title !== CARD) { t.zonenFrage = { liste, cfg }; const z = t.zone != null ? liste.find(x => x.id === t.zone) : liste[0]; return z ? [z.id] : []; }
+    if (cfg?.title !== CARD) { t.zonenFrage = { liste, cfg }; return [liste[0].id]; }   // erste freie Zone (`t.zone` ist die Abfrage-Funktion unten; [] wäre der Abbruch)
     t.zielFragen++; t.listen.push(liste);
     if (t.cancel) return [];
     const z = t.wahl != null ? liste.find(x => x.id === t.wahl) : liste[0];

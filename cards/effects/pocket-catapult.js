@@ -55,7 +55,7 @@ module.exports = {
     });
     await engine._delay(TREFFER_MS + 60);
 
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
     if (istHeld) {
       const held = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
       if (held && held.hp > 0) await engine.actionDealDamage(quelle, held, SCHADEN, 'artifact');

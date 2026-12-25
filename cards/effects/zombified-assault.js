@@ -74,7 +74,7 @@ function kandidaten(engine, pi, defeated) {
   const vorrat = new Map();
   const out = [];
   for (const d of defeated) {
-    if ((d.controller ?? d.owner) !== pi) continue;
+    if ((d.controller ?? d.owner) !== pi || d._zombieBelebt) continue;   // von der ersten Kopie schon wiederbelebt
     if (!durchGegnerAttackOderSpell(engine, pi, d)) continue;
     if (!belebbar(engine, d.name)) continue;
     const pileOwner = d.originalOwner ?? d.owner;
@@ -85,7 +85,7 @@ function kandidaten(engine, pi, defeated) {
     }
     if (vorrat.get(key) <= 0) continue;
     vorrat.set(key, vorrat.get(key) - 1);
-    out.push({ ...d, pileOwner });
+    out.push({ ...d, pileOwner, _eintrag: d });
   }
   return out;
 }
@@ -218,6 +218,7 @@ module.exports = {
       engine.sync();
       return;
     }
+    if (d._eintrag) d._eintrag._zombieBelebt = true;
     if (d.turnPlayed != null) inst.turnPlayed = d.turnPlayed;   // „not as it being summoned again": sie gilt weiter als seit damals auf dem Brett (Wall Breaker General Ralzish …)
     await engine._delay(250);
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];

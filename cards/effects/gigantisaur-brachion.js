@@ -64,6 +64,7 @@ module.exports = {
   },
 
   activeIn: ['support'],
+  hookPriority: { beforeCreatureDamageBatch: 1 },   // „cannot be reduced or negated" steht fest, bevor Schutzkarten fragen — nicht je nach Platz
 
   /**
    * Standard archetype gate PLUS Brachion-specific "only 1 controlled

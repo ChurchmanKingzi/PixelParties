@@ -42,18 +42,19 @@ function istVerbrannt(t, engine) {
   return !!(t.cardInstance || t._cardInstance)?.counters?.burned;
 }
 
-/** Gibt es irgendwo ein verbranntes Ziel? (Held lebt / Kreatur liegt offen im Brett) */
-function hatVerbranntesZiel(engine) {
+/** Gibt es irgendwo (`nurVon`: unter den Zielen dieses Spielers) ein verbranntes Ziel? (Held lebt / Kreatur liegt offen im Brett) */
+function hatVerbranntesZiel(engine, nurVon = null) {
   const gs = engine.gs;
   for (let seite = 0; seite < (gs.players || []).length; seite++) {
     for (const h of (gs.players[seite]?.heroes || [])) {
-      if (h?.name && h.hp > 0 && h.statuses?.burned) return true;
+      if (h?.name && h.hp > 0 && h.statuses?.burned && (nurVon == null || engine.heroSideOf(seite, h) === nurVon)) return true;
     }
   }
   for (const inst of (engine.cardInstances || [])) {
     if (!inst || inst.zone !== 'support' || inst.faceDown) continue;
     if (!inst.counters?.burned) continue;
     if (engine._istKreaturenInstanz && !engine._istKreaturenInstanz(inst)) continue;
+    if (nurVon != null && engine.kontrolleurVon(inst) !== nurVon) continue;
     return true;
   }
   return false;
@@ -63,6 +64,7 @@ module.exports = {
   // Kartentext: „This damage cannot be reduced, negated or redirected" (True Damage, `actionDealTrueDamage`). Metadatum wie bei Rockfall: Schutzkarten der Reaktionsfenster tragen den Hinweis, die CPU spielt sie nicht.
   damageCannotBeReducedOrNegated: true,
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => hatVerbranntesZiel(engine, pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
   creatureEffect: true,

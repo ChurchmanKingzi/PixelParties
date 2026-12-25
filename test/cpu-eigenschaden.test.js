@@ -25,6 +25,7 @@ function attrappe({ hand = ['Fighting', 'Summoning Magic', 'Frolake'], deck = [P
     heroTakesNoDamageFromSource(owner, hi) { return !!this.gs.players[owner].heroes[hi]?.statuses?.immune; },
     nurEinerSchonKontrolliert(pi, name) { return this.cardInstances.some(c => c.zone === 'support' && c.name === name && (c.controller ?? c.owner) === pi); },
     _handIndizesOhneAufloesende: (ps) => ps.hand.map((_, i) => i),
+    handSizeWithoutResolving(pi) { return this.gs.players[pi].hand.length; },
     _inMctsSim: true,
   };
 }

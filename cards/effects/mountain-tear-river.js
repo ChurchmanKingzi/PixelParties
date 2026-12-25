@@ -50,6 +50,7 @@
 // ═══════════════════════════════════════════
 
 const { isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, resolveAttacker } = require('./_hooks');
+const { nurEinZiel } = require('./_einzelziel-shared');
 
 const CARD_NAME = 'Mountain Tear River';
 const REQUIRED_DM_LEVEL = 3;
@@ -147,6 +148,7 @@ module.exports = {
     const pi     = ctx.cardOwner;
     const ps     = gs.players[pi];
     if (!ps) return null;
+    let verbrannt = 0;   // schon getroffene Ziele: Ida trifft insgesamt höchstens 1
 
     // ── Telekinesis / Sabrina / Cute Spider: kein Ausloeser — „the attacker" haengt an der Aktivierungsbedingung, also waehlt der Spieler
     // ein beliebiges Ziel zum Verbrennen (Telekinesis-Text). Vorher las die Karte `sourceInfo.owner/heroIdx`, die diese Wege nicht setzen,
@@ -155,10 +157,11 @@ module.exports = {
       const t = await ctx.promptDamageTarget({
         side: 'any', types: ['hero', 'creature'], appliesStatus: 'burned',
         title: CARD_NAME, description: 'Choose any target to Burn.',
-        confirmLabel: '🔥 Burn!', confirmClass: 'btn-danger', cancellable: false, noSpellCancel: true,
+        confirmLabel: '🔥 Burn!', confirmClass: 'btn-danger', cancellable: false, noSpellCancel: true,   // pflichtwahl: die Surprise ist schon aufgedeckt
         condition: (z, eng) => !isAlreadyBurned(z, eng),
       });
       if (t) {
+        verbrannt++;
         engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.type === 'hero' ? -1 : t.slotIdx });
         await engine._delay(500);
         if (t.type === 'hero') {
@@ -183,6 +186,7 @@ module.exports = {
     const attackerSlot     = isCreatureSource ? srcInst.zoneSlot : -1;
 
     if (angreifer) {
+      verbrannt++;
       engine._broadcastEvent('play_zone_animation', {
         type: 'flame_strike',
         owner: isCreatureSource ? srcInst.owner : attackerOwner,
@@ -194,9 +198,7 @@ module.exports = {
 
     // ── Burn the attacker ──
     if (isCreatureSource) {
-      const cd = engine._getCardDB()[srcInst.name];
-      const hp = srcInst.counters?.currentHp ?? cd?.hp ?? 0;
-      if (hp > 0) {
+      if (engine.creatureCurrentHp(srcInst) > 0) {
         await burnCreature(engine, srcInst, pi);
         engine.log('mountain_tear_river_burn', {
           target: srcInst.name, type: 'creature',
@@ -219,18 +221,19 @@ module.exports = {
 
     // ── DM-3 bonus: up to 2 additional Burns ──
     const dmLevel = engine.heroSchoolLevel('Destruction Magic', ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx);   // 29.9.: Traeger-Seite; W4a: harte Negierung -> Stufe 0
-    if (dmLevel >= REQUIRED_DM_LEVEL) {
+    const maxExtra = nurEinZiel(engine, ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx) ? 1 - verbrannt : EXTRA_BURNS;
+    if (dmLevel >= REQUIRED_DM_LEVEL && maxExtra > 0) {
       const extra = await ctx.promptMultiTarget({
         side: 'any',
         types: ['hero', 'creature'],
         min: 0,
-        max: EXTRA_BURNS,
+        max: maxExtra,
         title: CARD_NAME,
         // Sagt dem CPU-Ziel-Gate, WELCHEN Status diese Abfrage anwendet
         // (Als Auftrag 9.8.). Ohne die Angabe lief das Gate nicht, und
         // die CPU verbrannte Status an Zielen, die Johanna schuetzt.
         appliesStatus: 'burned',
-        description: `Choose up to ${EXTRA_BURNS} additional targets to Burn.`,
+        description: `Choose up to ${maxExtra} additional target${maxExtra > 1 ? 's' : ''} to Burn.`,
         confirmLabel: '🔥 Burn!',
         confirmClass: 'btn-danger',
         cancellable: true,

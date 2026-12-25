@@ -24,6 +24,7 @@
 //  so the Invader gate passes.
 // ═══════════════════════════════════════════
 
+const { searchBlocked } = require('./_search-shared');
 const { hasCardType } = require('./_hooks');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
@@ -70,7 +71,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       if (!ps) return;
-      if ((ps.hand || []).length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if ((ps.hand || []).length === 0 || searchBlocked(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       // Search-target check: any Cosmic Depths card present in the deck.
       const eligible = (ps.mainDeck || []).filter(n => COSMIC_DEPTHS_ANY.has(n));
@@ -265,8 +266,8 @@ module.exports = {
     });
 
     await engine.runHooks('onCardLeaveZone', {
-      _onlyCard: inst, card: inst, leavingCard: inst,
-      fromZone: 'support',
+      card: inst, leavingCard: inst,
+      fromZone: 'support', toZone: 'deck',
       fromOwner: inst.owner, fromHeroIdx: sameHero, fromZoneSlot: sameSlot,
       _skipReactionCheck: true,
     });

@@ -16,7 +16,7 @@
 //    Entscheidung 17.11.2026; ein Wealth-Stapel ist dabei EIN Ereignis — Lv3 gibt
 //    „12 additional Gold" einmal, nicht dreimal 4, Spielgestalter-Entscheidung
 //    18.11.2026), Betrag > 0,
-//    und NICHT der eigene Bonus (Marker `gs._royalTreasuryGain`) — „through
+//    und NICHT der eigene Bonus (`ctx._goldSource.von`) — „through
 //    ANOTHER effect". Die Goldquelle wird nicht verbraucht (Monkees
 //    duerfen weiter darauf reagieren; der Bonus ist eine eigene Quelle).
 //  · Betrag nach AKTUELLEM Magic-Arts-Level des Wirts: 1 → 4, 2 → 6,
@@ -76,7 +76,7 @@ module.exports = {
       const pi = ctx.cardOwner ?? (inst.controller ?? inst.owner);
       if (ctx.playerIdx !== pi) return;
       if (ctx._isResourceGain) return;
-      if (gs._royalTreasuryGain) return;               // eigener Bonus loest nicht erneut aus
+      if (ctx._goldSource?.von === CARD_NAME) return;       // der eigene Bonus loest nicht erneut aus — Gold, das ein ANDERER Effekt als dessen Folge bringt, schon
       if (!((ctx.amount || 0) > 0)) return;
       const hero = ctx.attachedHero || gs.players[feld]?.heroes?.[inst.heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
@@ -88,12 +88,7 @@ module.exports = {
       const bonus = BONUS[Math.min(3, Math.max(1, ma))];
       spendUse(inst, gs, { key: USE_KEY, max: MAX_USES_PER_TURN });
       await engine.announceHookActivation(CARD_NAME, pi, { source: ctx._goldSource });
-      gs._royalTreasuryGain = true;
-      try {
-        await engine.actionGainGold(pi, bonus, { source: CARD_NAME });
-      } finally {
-        delete gs._royalTreasuryGain;
-      }
+      await engine.actionGainGold(pi, bonus, { source: CARD_NAME });
       engine.log('royal_treasury', {
         player: gs.players[pi]?.username, hero: hero.name, magicArts: ma, bonus,
         uses: MAX_USES_PER_TURN - usesLeft(inst, gs, { key: USE_KEY, max: MAX_USES_PER_TURN }),

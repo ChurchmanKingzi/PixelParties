@@ -81,7 +81,7 @@ module.exports = {
    */
   canActivate(gs, pi, engine) {
     if (!engine) return true;
-    return alleKreaturen(engine).some(inst => !isCuteCreatureInst(engine, inst));
+    return alleKreaturen(engine).some(inst => !isCuteCreatureInst(engine, inst) && engine.wirktAufKreatur(inst, pi, CARD_NAME));
   },
 
   async resolve(engine, pi /*, selectedIds, validTargets */) {

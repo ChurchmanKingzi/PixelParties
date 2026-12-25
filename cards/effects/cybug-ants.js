@@ -120,7 +120,7 @@ module.exports = {
       confirmClass: 'btn-danger',
       // Der Treibstoff ist bezahlt — abbrechen darf man hier nicht
       // mehr, sonst verpufft er.
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: der Treibstoff ist schon bezahlt
       noSpellCancel: true,
     });
     if (!ziel) { engine.sync(); return null; }

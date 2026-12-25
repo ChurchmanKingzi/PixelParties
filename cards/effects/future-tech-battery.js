@@ -10,7 +10,8 @@
 //  Kostet selbst nichts und macht die teuren Stücke bezahlbar — aber
 //  nur, wenn schon Kopien in der Ablage liegen. Wie überall zählt die
 //  gewählte Karte sich nicht selbst mit (Als Ruling 21.8.): sie liegt
-//  ja in der Hand.
+//  ja in der Hand. Es gilt die Zahl der Kopien im Moment der Aktivierung
+//  (Spielgestalter 25.12.2026, Nr. 107).
 //
 //  ── Warum kein eigener Mechanismus ──
 //  Die Engine hat den passenden schon: `_handCostReductions` ist ein

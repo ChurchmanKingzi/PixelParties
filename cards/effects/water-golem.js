@@ -253,7 +253,7 @@ module.exports = {
         description: "Choose a target your opponent controls. Its effects are negated while the Water Golem remains on the board.",
         confirmLabel: '🌊 Smother',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise liegt schon auf dem Brett
         previewCardName: CARD_NAME,
         maxTotal: 1, minRequired: 1,
         appliesStatus: true,

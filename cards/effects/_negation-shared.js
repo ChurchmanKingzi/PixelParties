@@ -92,6 +92,7 @@ function vereiteltAttackSpell(cardName) {
  * ist; Booby Trap: nur, wenn ihr Schaden den Angreifer besiegt), sagen es im Skript: `wuerdeNegieren(engine, zielglied|null, glied)`; `glied._ausloeser` = `sourceInfo` einer Surprise. Ohne Angabe: ja.
  */
 function wuerdeGeradeNegieren(engine, glied, ziel) {
+  if (glied?._ausloeser?.telekinesis) return false;   // Telekinesis & Co.: ohne echten Auslöser entfällt das Negieren (Nr. 119)
   const s = loadCardEffect(glied?.cardName);
   if (typeof s?.wuerdeNegieren !== 'function') return true;
   try { return !!s.wuerdeNegieren(engine, ziel || null, glied); }

@@ -86,7 +86,7 @@ module.exports = {
         confirmLabel: `🐘 ${schaden} Damage!`,
         confirmClass: 'btn-danger',
         // Pflichtwahl: der Text sagt „choose a target and deal damage" ohne „may"
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „choose a target and deal damage" ohne „may"
       });
       if (!ziel) return;
 

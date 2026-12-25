@@ -29,7 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { monkeeGoldTrigger, goldSourceVerbraucht, verbraucheGoldSource,
-  investHoptUsed, markInvestHopt, payInvestCounters, heroesWithInvest,
+  investHoptUsed, investHoptKeys, markInvestHopt, payInvestCounters, heroesWithInvest,
 } = require('./_monkee-shared');
 
 const CARD_NAME = 'Cheeky Monkee';
@@ -133,7 +133,7 @@ module.exports = {
         description: `Deal ${DAMAGE} damage to a target.`,
         confirmLabel: `💥 ${DAMAGE} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: das Gold ist schon ausgegeben
       });
       if (!target) return;
 
@@ -168,6 +168,8 @@ module.exports = {
   // Klammer, die ihn in den Archetyp einbindet. Alles Gemeinsame
   // (Kandidatensuche, Auswahl, Abbuchen, Einmal-pro-Zug je Instanz)
   // steht in `_monkee-shared.js`.
+  creatureEffectHoptKeys: investHoptKeys,   // Field Standard löst diese Sperre mit
+
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     if (ctx.card?.zone !== 'support') return false;

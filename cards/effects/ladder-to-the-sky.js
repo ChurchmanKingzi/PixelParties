@@ -94,7 +94,7 @@ async function doLadderSearch(engine, pi, sacLevel) {
   // Free Support Zone under any Hero you control (dead or alive).
   // Kontrolle statt Seite (Styx 28.9.): jede Zone traegt `owner` (physische Seite).
   // W62a: je Karte — mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
-  const zonenOpts = { nachKontrolle: true, livingHeroesOnly: false, namedHeroesOnly: true, source: CARD_NAME };
+  const zonenOpts = { nachKontrolle: true, livingHeroesOnly: false, auchGeloeschte: true, source: CARD_NAME };
   const gallery = buildLadderGallery(engine, pi, maxLevel).filter(e => engine.hatBeschwoerZone(pi, e.name, zonenOpts));
   if (gallery.length === 0) return;
 

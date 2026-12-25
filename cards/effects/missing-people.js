@@ -109,15 +109,7 @@ module.exports = {
       if (!ziel || ziel.type !== 'equip') return;
 
       const inst = ziel.cardInstance || engine.kreaturAnBrett(ziel.owner, ziel.heroIdx, ziel.slotIdx);   // Z1/W5a: Ziel-IDs nennen die BRETTSEITE
-      if (!inst || inst.counters?.immovable || engine.isOmniImmune?.(inst, pi)) return;
-
-      // „Defending the Gate" schuetzt die Support Zones des Gegners.
-      if (await engine.supportKarteGeschuetzt(inst, CARD_NAME, pi)) {
-        engine.log('destroy_blocked', { card: inst.name, reason: 'Defending the Gate' });
-        return;
-      }
-      // W71b (Al, 25.10.2026): das Wegnehmen vom Brett ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), NACH dem Tor, VOR der ersten Änderung.
-      if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: pi }, { sourceOwner: pi, detail: 'to_deck' }))) return;
+      if (!(await engine.darfVomBrett(inst, { name: CARD_NAME, owner: pi }, 'to_deck'))) return;   // Defending the Gate, Cosmic Malfunction, Cool Rescuer Monia …
 
       // ── Blende: die KARTE wird transparent (Als Vorgabe) ──────────
       engine._broadcastEvent('zone_fade', {
@@ -143,8 +135,7 @@ module.exports = {
       });
 
       await engine.runHooks('onCardLeaveZone', {
-        _onlyCard: inst,
-        card: inst, leavingCard: inst,
+        card: inst, leavingCard: inst,   // an alle Zuhörer: „leaves the board" (Non-Fungible Monkee, Elven Rider)
         fromZone: 'support', fromOwner: seite,
         fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot,
         toZone: 'deck',

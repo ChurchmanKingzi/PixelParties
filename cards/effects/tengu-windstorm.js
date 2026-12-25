@@ -116,10 +116,11 @@ function _collectBoardTargets(gs, engine, pi) {
       if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero → kein „Nicht-Held"-Ziel
       const sa = supportAbilityZiel(engine, inst);   // 25.10.: Ability in einer Support Zone = Ability-Stapel (ein Ziel, oberste Kopie)
       if (sa !== undefined) { if (sa) targets.push(sa); continue; }
+      const seite = engine.physicalSide(inst);   // Brettseite, nicht Besitzer (Crimson Web am Hero des Angreifers)
       targets.push({
-        id:       `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
+        id:       `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
         type:     'equip',
-        owner:    inst.owner,
+        owner:    seite,
         heroIdx:  inst.heroIdx,
         slotIdx:  inst.zoneSlot,
         cardName: inst.name,
@@ -161,7 +162,7 @@ function _collectBoardTargets(gs, engine, pi) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({
         id:       areaTargetId(inst.owner, stapelPlatz),
         type:     'area',

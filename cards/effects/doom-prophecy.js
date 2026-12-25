@@ -62,7 +62,8 @@ function zoneNimmtUhrAuf(engine, z) {
 function zonenFuerWirker(engine, pi, seite, heroIdx) {
   if (engine.areaSpielGesperrt(pi, { direkt: true })) return [];
   const zonen = [pi];
-  if (engine.heroSchoolLevel('Decay Magic', seite, heroIdx) >= 2) zonen.push(engine.opponentOf(pi));   // W4a: harte Negierung -> Stufe 0
+  const oi = engine.opponentOf(pi);
+  if (engine.heroSchoolLevel('Decay Magic', seite, heroIdx) >= 2 && !engine.ersterZugGeschuetzt(oi, pi)) zonen.push(oi);   // Erste-Runden-Immunität; W4a: harte Negierung -> Stufe 0
   return zonen.filter(z => zoneNimmtUhrAuf(engine, z));
 }
 

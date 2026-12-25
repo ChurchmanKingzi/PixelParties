@@ -17,6 +17,7 @@ const {
   verlaesstBrett, loeschenUndSpielen, cpuBejahen,
 } = require('./_hell-circles-shared');
 const { temporaereKontrolle, uebernehmbareHelden } = require('./_charm-shared');
+const { borisBlockt } = require('./_temp-control-shared');
 
 const CARD_NAME = 'The Sixth Circle of Hell';
 
@@ -42,6 +43,9 @@ module.exports = {
       if (engine.spielerIstVonAreasAusgenommen(pi)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
       const kandidaten = uebernehmbareHelden(gs, oi).filter(h => !engine.heldIstVonAreasAusgenommen(h.owner, h.heroIdx));   // W82 (Shipwrecked): Helden des Gegners, die von Areas ausgenommen sind, sind kein Ziel
       if (kandidaten.length === 0) return;
+
+      // Boris: „cannot activate effects that would take control of any targets you control“ — kein Angebot, er zeigt sich dabei
+      if (borisBlockt(engine, pi)) { await engine.borisGreiftEin(pi, { art: 'control', quelle: CARD_NAME }); return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       const ziele = kandidaten.map(h => ({

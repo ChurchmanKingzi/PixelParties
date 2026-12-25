@@ -53,7 +53,6 @@
 //    (`forbidden_zone_overlay`).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Forbidden Zone';
 const DAMAGE    = 50;
@@ -86,7 +85,6 @@ module.exports = {
 
       // ── Step 2: snapshot opp targets BEFORE any damage so on-death
       //         cascades don't shorten the list mid-iteration. ──
-      const cardDB = engine._getCardDB();
       const heroTargets = [];
       // Kontrolle statt Seite (Styx 28.9.) — „all targets your opponent
       // controls"; `owner` = physische Spalte des Helden.
@@ -98,8 +96,7 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;   // Kontrolle statt Seite
         if (inst.faceDown) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         creatureTargetIds.push(inst.id);
       }
 

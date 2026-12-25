@@ -44,7 +44,6 @@
 //    Telekinesis's gate.
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Sabrina, the Psychic Witch';
@@ -60,8 +59,8 @@ function sabrinaKannAktivieren(engine, pi, cn, nutzer) {
   if (!engine.surpriseAktivierbarJetzt(pi, cn)) return false;
   const sScript = loadCardEffect(cn);
   if (!sScript?.onSurpriseActivate) return false;
-  if (sScript.canTelekinesisActivate === false || sScript.staysFaceUpOnActivation) return false;   // offen liegen bleibende Surprises brauchen eine echte Surprise Zone
-  if (typeof sScript.canTelekinesisActivate === 'function' && !sScript.canTelekinesisActivate(engine, pi, nutzer)) return false;
+  if (sScript.canTelekinesisActivate === false || (sScript.staysFaceUpOnActivation && !sScript.haengtSichAn)) return false;   // offen liegen bleibende Surprises brauchen eine echte Surprise Zone
+  if (typeof sScript.canTelekinesisActivate === 'function' && !sScript.canTelekinesisActivate(engine, pi, nutzer, { ausDeck: true })) return false;
   return true;
 }
 
@@ -80,24 +79,12 @@ function passendeSurprises(engine, pi, seite, heroIdx, opfer, stufe) {
   });
 }
 
-/** Own-controlled Creatures (face-up, support zone) with their levels. */
-function ownControlledCreatures(engine, pi) {
-  const out = [];
-  const cardDB = engine._getCardDB();
-  // W16f (H03-09): nur wirklich OPFERBARE Kreaturen (Cardinal Beasts sind effektimmun, Boulder in a Bottle "cannot be sacrificed") —
-  // die eine Stelle dafür ist `engine.getSacrificableCreatures`.
-  const opferbar = new Set(engine.getSacrificableCreatures(pi).map(e => e.inst));
-  for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
-    if ((inst.controller ?? inst.owner) !== pi) continue;
-    if (inst.faceDown) continue;
-    if (!opferbar.has(inst)) continue;
-    const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
-    if (!hasNumericCreatureLevel(cd)) continue;   // das Level der Opfer-Creature zaehlt — Artifact Creatures haben keins (Als Ruling 9.10.)
-    out.push({ inst, level: engine.kreaturLevelJetzt(inst) });   // aktuelles Level
-  }
-  return out;
+/** Opfer-Spec: eine eigene Creature MIT Stufe (Artifact Creatures haben keine, Als Ruling 9.10.), zu deren Stufe es eine Surprise im Deck gibt. Regeln, Hand-Ersatz (Chosen Sacrifice) und Rettung: gemeinsamer Opferweg der Engine. */
+function opferSpec(engine, pi, seite, heroIdx) {
+  return {
+    minCount: 1, maxCount: 1,
+    filter: c => c.hasLevel && passendeSurprises(engine, pi, seite, heroIdx, c.inst, c.level).length > 0,   // stufe-ok: Kreatur (Opfer), aktuelle Stufe
+  };
 }
 
 module.exports = {
@@ -114,7 +101,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const seite = ctx.cardHeroOwner ?? pi;
-    return ownControlledCreatures(engine, pi).some(({ inst, level }) => passendeSurprises(engine, pi, seite, ctx.cardHeroIdx, inst, level).length > 0);
+    return engine.canSatisfySacrifice(pi, opferSpec(engine, pi, seite, ctx.cardHeroIdx));
   },
 
   async onHeroEffect(ctx) {
@@ -127,86 +114,36 @@ module.exports = {
     // Hand und Ablage bleiben beim Kontrolleur `pi`.
     const seite = ctx.cardHeroOwner ?? pi;
 
-    // ── 1. Pick a Creature to sacrifice ──
-    const candidates = ownControlledCreatures(engine, pi)
-      .filter(c => passendeSurprises(engine, pi, seite, heroIdx, c.inst, c.level).length > 0); // stufe-ok: Kreatur, kein Spell (Opfer-Kreatur)
-    if (candidates.length === 0) return false;
-
-    const sacTargets = candidates.map(c => ({
-      id: `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`,
-      type: 'equip',
-      owner: c.inst.owner,
-      heroIdx: c.inst.heroIdx,
-      slotIdx: c.inst.zoneSlot,
-      cardName: c.inst.name,
-      cardInstance: c.inst,
-      _meta: { level: c.level }, // stufe-ok: Kreatur, kein Spell (Opfer-Kreatur)
-    }));
-
-    const sacIds = await engine.promptEffectTarget(pi, sacTargets, {
+    // ── 1.–3. Opfer wählen, Surprise wählen (abbrechbar — NOCH VOR den Kosten), dann opfern ──
+    // „Kosten erst nach dem letzten abbrechbaren Schritt" (CARD_API): wer die Galerie abbricht, behält seine Creature.
+    let surpriseName = null;
+    let opfer = null;
+    const bezahlt = await engine.resolveSacrificeCost(ctx, {
+      ...opferSpec(engine, pi, seite, heroIdx),
       title: CARD_NAME,
       description: 'Sacrifice a Creature you control. You will then search your deck for a Surprise of equal or lower level.',
       confirmLabel: '🔮 Sacrifice!',
-      confirmClass: 'btn-danger',
-      cancellable: true,
-      maxTotal: 1,
-      redSelect: true,
+      onTributesChosen: async (_ctx, picked) => {
+        const { cardInstance: inst, cardName, _meta: { level } } = picked[0];   // stufe-ok: Kreatur (Opfer), aktuelle Stufe
+        opfer = { name: cardName, level };   // stufe-ok: Kreatur (Opfer)
+        const namen = passendeSurprises(engine, pi, seite, heroIdx, inst, level);
+        if (namen.length === 0) return false;
+        const wahl = await engine.promptGeneric(pi, {
+          type: 'cardGallery',
+          cards: namen.map(name => ({ name, source: 'deck' })),
+          title: CARD_NAME,
+          description: `Choose a Surprise (Lv${level} or lower) from your deck to activate.`,
+          cancellable: true,
+        });
+        if (!namen.includes(wahl?.cardName)) return false;
+        surpriseName = wahl.cardName;
+        return true;
+      },
     });
-    if (!sacIds || sacIds.length === 0) return false;
-
-    const sacTarget = sacTargets.find(t => t.id === sacIds[0]);
-    if (!sacTarget) return false;
-    const sacInst = sacTarget.cardInstance;
-    // ★ v989: wirksame Stufe der INSTANZ — ein Lawn Gnome (gesetzte
-    // Stufe) oder ein Token traegt eine andere als seine gedruckte.
-    const sacLevel = engine.kreaturLevelJetzt(sacInst);
-
-    // Build the eligible-Surprise list NOW (before sacrifice) — the
-    // sacrifice firing hooks shouldn't be able to change deck contents
-    // mid-resolve, but reading them up-front is cheap insurance. The
-    // `canTelekinesisActivate` filter mirrors Telekinesis's gate — a
-    // Surprise that opts out via `canTelekinesisActivate: false`
-    // can't sensibly resolve under a player-chosen trigger, so it's
-    // hidden from the picker.
-    const eligibleSurprises = passendeSurprises(engine, pi, seite, heroIdx, sacInst, sacLevel).map(name => ({ name, source: 'deck' }));
-    if (eligibleSurprises.length === 0) return false;
-
-    // ── 2. Player picks a Surprise from the deck (abbrechbar — NOCH VOR den Kosten) ──
-    // „Kosten erst nach dem letzten abbrechbaren Schritt" (CARD_API): die Opferung steht erst hinter der Wahl —
-    // wer die Galerie abbricht, behält seine Creature (früher: geopfert, Surprise nie aktiviert).
-    const selected = await engine.promptGeneric(pi, {
-      type: 'cardGallery',
-      cards: eligibleSurprises,
-      title: CARD_NAME,
-      description: `Choose a Surprise (Lv${sacLevel} or lower) from your deck to activate.`,
-      cancellable: true,
-    });
-    if (!selected || !selected.cardName) return false;
-    const surpriseName = selected.cardName;
+    if (!bezahlt || !surpriseName) return false;   // abgebrochen — oder das Opfer wurde gerettet (`_opferFizzle`): der Effekt verpufft, der Einsatz ist verbraucht
     const surpriseScript = loadCardEffect(surpriseName);
-    if (!surpriseScript?.onSurpriseActivate) return false;
-
-    // ── 3. Sacrifice the Creature (knife animation + ON_CREATURE_SACRIFICED + destroy) ──
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'knife_sacrifice',
-      owner: sacInst.owner,
-      heroIdx: sacInst.heroIdx,
-      zoneSlot: sacInst.zoneSlot,
-    });
-    await engine._delay(550);
-    await engine.runHooks('onCreatureSacrificed', {
-      creature: sacInst, cardName: sacInst.name,
-      owner: sacInst.owner, heroIdx: sacInst.heroIdx, zoneSlot: sacInst.zoneSlot,
-      source: { name: CARD_NAME, owner: pi, heroIdx, heroOwner: seite },
-      _skipReactionCheck: true,
-    });
-    await engine.actionDestroyCard(
-      { name: CARD_NAME, owner: pi, heroIdx, heroOwner: seite },
-      sacInst,
-      { einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
-    );
     engine.log('sabrina_sacrifice', {
-      player: ps.username, victim: sacInst.name, level: sacLevel,
+      player: ps.username, victim: opfer.name, level: opfer.level,   // stufe-ok: Kreatur (Opfer)
     });
     engine.sync();
     await engine._delay(200);
@@ -228,7 +165,7 @@ module.exports = {
 
     // ── 5. Pull the Surprise from the deck and activate it ──
     const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', surpriseName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
-    if (!_taken_deckIdx) return false;
+    if (!_taken_deckIdx) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' }); return true; }   // das Opfer ist bezahlt (Elusive Hind hat sie geholt …)
 
     // Reveal the chosen Surprise to both players. `_activateSurprise`
     // emits its own opp-side card_reveal inside, but broadcasting

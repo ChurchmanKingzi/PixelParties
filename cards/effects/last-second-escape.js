@@ -11,7 +11,7 @@
 //  (`casterIsTarget`): er muss die Karte wirken können (Magic Arts Lv3, lebend, nicht Frozen/Stunned/Negated). Die Quelle muss ein Attack oder Spell sein (oder als einer zählen). Keine Abwurfkosten.
 //
 //  ── Wirkung ───────────────────────────────────────────────────────────
-//  1. `{ negated: true }` — der Treffer entfällt (wie bei Escape; „cannot be negated"-Schaden geht trotzdem durch, die Karte ist dann verbraucht).
+//  1. `{ negated: true }` — der Treffer entfällt (wie bei Escape), auch „cannot be negated"-Schaden (Nr. 92).
 //  2. „Then": ALLE Karten in den Support Zones des Helden (Creatures, Equips/Artifacts, Attachments, Abilities in Support Zones — alles, auch Karten der anderen Seite) verlassen das Brett über den
 //     Baustein `bounceToDeck` (Tengu Windstorm/Expedition): kein Tod, `onCardLeaveZone` feuert (Equip-Verlust, Homecoming-Fenster …), jede Karte kehrt in das Deck ihres BESITZERS zurück (gestohlene
 //     Karten zum Eigentümer). TOKENS können im Deck nicht existieren: sie verschwinden aus dem Spiel (`tokenAbgang`, Puppet Tokens …). Karten, die nicht bewegt werden dürfen (`immovable`), bleiben.
@@ -51,6 +51,8 @@ module.exports = {
     return true;
   },
 
+  negiertKarteAmZiel: true,   // „negate all effects … on that Hero (including damage)": auch unnegierbarer Schaden (Nr. 92)
+
   async preDamageResolve(engine, ownerIdx, target, heroIdx, source) {
     const seite = engine._findHeroOwner(target);
     const ps = engine.gs.players[seite];
@@ -80,6 +82,7 @@ module.exports = {
       const besitzer = engine.kartenBesitzerVon(inst);
       const token = engine.isTokenCard(inst);
       if (eigenesGesperrt && !token && besitzer === ownerIdx) continue;
+      if (await engine._checkCdMovementHandReactions(inst, { name: CARD_NAME, owner: ownerIdx }, 'move')) continue;   // Cosmic Malfunction
       if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: ownerIdx }, { sourceOwner: ownerIdx, detail: 'to_deck' }))) continue;   // Cool Rescuer Monia & Co. (Equips u. Ä. fragen nicht)
       if (inst.zone !== 'support') continue;
       const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 150, flightSfx: 'draw', landSfx: 'placement', sourceOwner: ownerIdx });

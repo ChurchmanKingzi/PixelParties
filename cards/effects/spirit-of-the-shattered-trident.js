@@ -56,7 +56,7 @@ const TRIDENT = 'Shattered Trident, Treasure of the Deepsea';
 /** Traegt dieser Held den Dreizack? (Nach EFFEKTIVER Identitaet.) */
 function hatDreizack(engine, pi, heroIdx) {
   return (engine.cardInstances || []).some(c =>
-    c.zone === 'support' && c.owner === pi && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === heroIdx
     && !c.faceDown && (c.counters?._effectOverride || c.name) === TRIDENT);
 }
 
@@ -77,7 +77,7 @@ function spiritSteht(engine, pi) {
   return (engine.cardInstances || []).some(c =>
     c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
     && (c.controller ?? c.owner) === pi
-    && !c.counters?.negated && !c.counters?.nulled);
+    && !engine.isCreatureEffectSuppressed(c));   // negiert, gefroren, betäubt …
 }
 
 /** Ist `weg` ein Artefakt an einem Helden, den `pi` kontrolliert? */
@@ -297,7 +297,10 @@ module.exports = {
       // Ab hier laeuft es: Umleitung setzen und Gold gutschreiben.
       weg._returnToHand = true;
       if (ctx._ersatzFenster) weg._heimkehrFlug = weg._heimkehrFlug || 'ersatz';   // Fenster vor dem Flug: kein Vorab-Flug zur Ablage, der Flug geht gleich vom Brett auf die Hand (ohne Funken)
-      if (gold > 0) await engine.actionGainGold(pi, gold, CARD_NAME);
+      // „and if you do, gain Gold": kann der Gegner die Rückkehr noch ersetzen (Vampire on Fire löscht die Karte), erst nach ihr und nur, wenn sie wirklich auf die Hand kam.
+      const buchen = () => engine.actionGainGold(pi, gold, CARD_NAME);
+      if (gold > 0 && engine._zugangsErsatzHoerer?.(pi)) engine.queuePostChainAction(async () => { if (weg.zone !== 'deleted' && !weg._ankhotaGeloescht) await buchen(); }, { gleichDanach: true });
+      else if (gold > 0) await buchen();
       engine.log('trident_reclaim', {
         player: ps.username, card: weg.name, gold,
       });

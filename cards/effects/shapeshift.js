@@ -31,12 +31,11 @@
 // ═══════════════════════════════════════════
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
-const { baseCardName } = require('./_hooks');
 
 const {
   ownSupportCreatures,
   eligibleSwapReplacements,
-  atomicSwap,
+  atomicSwap, swapPlaetze, gewaehlteKopie,
 } = require('./_deepsea-shared');
 
 const CARD_NAME = 'Shapeshift';
@@ -112,17 +111,10 @@ module.exports = {
       // spell pipeline can reach onPlay via routes that didn't call
       // those predicates (surprise flips, chained reactions, etc.).
       if (ps.summonLocked) { gs._spellCancelled = true; return; }
-      const cardDB = engine._getCardDB();
 
-      // "Played as an additional action" heuristic: either not in the
-      // Action Phase at all (Main Phase casts never spend an Action to
-      // begin with, so there's no main-Action slot in play) OR the
-      // main Action has already been consumed earlier in the Action
-      // Phase. In either case the card fills only the additional-action
-      // slot and is bound by the not-summoned-this-turn restriction.
-      const isActionPhase = gs.currentPhase === 3;
-      const actionAlreadyUsed = isActionPhase && (ps.heroesActedThisTurn?.length || 0) > 0;
-      const asAdditional = !isActionPhase || actionAlreadyUsed;
+      // Nur wenn Shapeshift die Zusatzaktion SELBST stellt („If you chose a Creature that was not summoned this turn, this counts as an additional Action"), ist die alte Creature Pflicht;
+      // zahlt eine Action, eine Gewährung oder ein anderer Effekt (Coffee …), ist die Wahl frei.
+      const asAdditional = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);
 
       // Build the pickable-creature list — filtered by the additional-
       // action restriction when applicable.
@@ -172,46 +164,27 @@ module.exports = {
       // ── Step 2: pick the replacement in hand via pickHandCard ─────
       const replacements = eligibleSwapReplacements(engine, pi, chosenInst, chosenLevel);
       if (replacements.length === 0) { gs._spellCancelled = true; return; }
-      const eligibleNames = new Set(replacements.map(r => r.name));
-      const eligibleIndices = [];
-      for (let i = 0; i < (ps.hand || []).length; i++) {
-        if (eligibleNames.has(ps.hand[i])) eligibleIndices.push(i);
-      }
       // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): auch Plaetze in Crestinas Vorrat (`creationEligibleIndices`).
-      const vorratIndices = [];
-      if (engine.isCreationZoneUsable(pi)) {
-        (ps.creationZone || []).forEach((n, i) => { if (eligibleNames.has(n)) vorratIndices.push(i); });
-      }
+      const plaetze = swapPlaetze(engine, pi, replacements, chosenLevel);
       const rpick = await engine.promptGeneric(pi, {
         type: 'pickHandCard',
         title: `${CARD_NAME} — Swap In`,
         description: `Pick a different-named Creature with level ${chosenLevel} or lower to take ${chosenName}'s place.`,
         instruction: 'Click a highlighted card in your hand.',
-        eligibleIndices,
-        creationEligibleIndices: vorratIndices,
+        eligibleIndices: plaetze.hand,
+        creationEligibleIndices: plaetze.vorrat,
         cancellable: true,
       });
-      if (!rpick || rpick.cancelled) { gs._spellCancelled = true; return; }
-      if (rpick.fromCreation && !vorratIndices.includes(rpick.handIndex)) { gs._spellCancelled = true; return; }
-      const newName = rpick.cardName;
-      if (!newName) { gs._spellCancelled = true; return; }
-      // Read the replacement's effective level from its hand index when
-      // available (so per-slot offsets like Rocky Slime count). Falls
-      // back to a pi-scoped read otherwise.
-      const newHandIdx = rpick.fromCreation ? -1 : (ps.hand || []).indexOf(newName);
-      const newLevel = engine.effectiveCardLevel(
-        cardDB[newName], pi,
-        newHandIdx >= 0 ? { handIdx: newHandIdx } : {},
-      );
-      if (newLevel > chosenLevel || baseCardName(newName) === baseCardName(chosenName)) {   // v876
-        gs._spellCancelled = true; return;
-      }
+      const wahl = gewaehlteKopie(engine, pi, rpick, plaetze);   // GENAU die angeklickte Kopie, ihre Stufe hat `swapPlaetze` geprüft
+      if (!wahl) { gs._spellCancelled = true; return; }
+      const newName = wahl.name;
+      const newLevel = replacements.find(r => r.name === newName)?.cost;
 
       // ── Step 3: atomic swap ───────────────────────────────────────
       // atomicSwap calls the replacement Creature's beforeSummon hook.
       // On abort (tribute/sacrifice prompt cancelled) it returns null
       // and we bail out of Shapeshift without logging a swap.
-      const swap = await atomicSwap(engine, pi, chosenInst, newName, CARD_NAME);
+      const swap = await atomicSwap(engine, pi, chosenInst, newName, CARD_NAME, wahl.kopie);
       if (!swap) { gs._spellCancelled = true; return; }
       if (swap.negiert) { engine.sync(); return; }   // Cool Rescuer Monia & Co.: Spell ist benutzt, getauscht wird nicht
       if (!swap.platzierungNegiert) engine.log('shapeshift_swap', {   // Off Duty: zurückgenommen, aber nichts platziert

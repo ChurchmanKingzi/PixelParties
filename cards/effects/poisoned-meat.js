@@ -49,7 +49,7 @@ module.exports = {
 
   canActivate(gs, pi, engine) {
     const eng = engine || gs._engineRef;
-    return !!eng && meatTargets(eng, pi).length > 0;
+    return !!eng && meatTargets(eng, pi).some(t => eng.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));
   },
   getValidTargets(gs, pi, engine) {
     const eng = engine || gs._engineRef;

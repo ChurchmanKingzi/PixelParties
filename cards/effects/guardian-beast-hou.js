@@ -16,7 +16,7 @@ const {
   inherentActionForFirstSummon,
   promptAndDeleteFromBothDiscards,
   rangeValidCounts,
-  buildAllBoardTargets,
+  buildAllBoardTargets, waehlbareBrettziele,
 } = require('./_guardian-beasts-shared');
 const { loeschbareAblage } = require('./_guardian-beasts-shared');
 
@@ -40,9 +40,7 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    const engine = ctx._engine;
-    const targets = buildAllBoardTargets(engine);
-    if (targets.length === 0) return false;
+    if (waehlbareBrettziele(ctx) === 0) return false;
     const totalDiscards = loeschbareAblage(ctx);
     return totalDiscards >= 1; // at least one card to delete is needed.
   },
@@ -50,10 +48,8 @@ module.exports = {
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const targets = buildAllBoardTargets(engine);
-    if (targets.length === 0) return false;
     const totalDiscards = loeschbareAblage(ctx);
-    const cap = Math.min(targets.length, totalDiscards, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel (Kosten: 1 Karte)
+    const cap = Math.min(waehlbareBrettziele(ctx), totalDiscards, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel (Kosten: 1 Karte)
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -80,7 +76,7 @@ module.exports = {
         : `Pick exactly ${requiredHits} target${requiredHits === 1 ? '' : 's'} to take ${DAMAGE_PER_HIT} damage each.`,
       confirmLabel: '💥 Blow them up!',
       confirmClass: 'btn-danger',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karten sind schon gelöscht
       maxTotal: requiredHits,
       minRequired: requiredHits,
       exclusiveTypes: false,

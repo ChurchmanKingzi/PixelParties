@@ -30,7 +30,7 @@
 //  · Bild: Tiefsee-Strudel auf dem Platz beim Ausloesen
 //    (`deepsea_summon_whirlpool`), danach der normale Beschwoerungsflug.
 // ═══════════════════════════════════════════
-const { isSummonablePileCreature } = require('./_hooks');
+const { isSummonablePileCreature, sameCardName, inDerAblageGelandet } = require('./_hooks');
 const { attachmentHostsFor, attachToHero } = require('./_attachment-shared');
 const { canHeroSummon } = require('./_summon-eligibility');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
@@ -58,7 +58,7 @@ function kandidaten(engine, pi, heroIdx, ausserName, seite = pi) {
     }
     const zaehler = new Map();
     for (const n of pool) {
-      if (n === ausserName) continue;
+      if (sameCardName(n, ausserName)) continue;
       const cd = db[n];
       if (!cd || !isSummonablePileCreature(cd)) continue;
       if (quelle === 'discard' && !engine.darfAusAblageAufsFeld(n)) continue;   // Ifrit, Gigantisaur Brachion
@@ -118,8 +118,8 @@ module.exports = {
       const ps = gs.players[pi];
 
       // „delete it": die besiegte Karte muss in einer Ablage liegen.
-      const stapelBesitzer = tod.originalOwner ?? tod.owner;
-      if (!(gs.players[stapelBesitzer]?.discardPile || []).includes(tod.name)) return;
+      const stapelBesitzer = inDerAblageGelandet(engine, tod);
+      if (stapelBesitzer < 0) return;
       // „delete it" und „summon" sind EIN Paket: kann die besiegte Karte die Ablage nicht verlassen (Knight of Kings [B], Stab-Sperre des Staff of the Teleporter), wird gar nicht angeboten —
       // früher kam die Wahl, die Kosten wurden gezahlt und das Löschen scheiterte danach (`delete_failed`).
       if (ablageAusgangGesperrt(engine, stapelBesitzer, { sourceOwner: pi })) return;
@@ -153,6 +153,7 @@ module.exports = {
         source: CARD_NAME, alsZusatzaktion: true, hookExtras: { _festeZone: true },
         ...(seite !== pi ? { heldSeite: seite } : {}),   // Kontrolle statt Seite (Styx 28.9.)
         nachKostenAnim: async () => {
+          if (inDerAblageGelandet(engine, tod) < 0) { abgesagt = 'delete_failed'; return false; }
           engine.claimHOPT(hoptKey(self), pi);
           await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
           engine._broadcastEvent('play_zone_animation', {

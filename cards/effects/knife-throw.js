@@ -173,7 +173,7 @@ module.exports = {
         description: `Deal ${damage} damage (${ATK_MULT}× current ATK) to any target.`,
         confirmLabel: `🔪 Throw! (${damage})`,
         confirmClass: 'btn-danger',
-        cancellable: false,          // Das Artefakt ist bereits bezahlt.
+        cancellable: false,          // pflichtwahl: Das Artefakt ist bereits bezahlt.
         condition: (t) => !(t.type === 'hero' && t.owner === (ctx.cardHeroOwner ?? pi) && t.heroIdx === heroIdx),   // Als Befund 29.9.: Brettseite des Angreifers
       });
 

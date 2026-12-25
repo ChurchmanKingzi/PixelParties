@@ -40,7 +40,7 @@
 //  ── AUS DER ABLAGE ────────────────────────────────────────────────
 //  Nur über den Area-Weg: Ablage-Dialog → Karte anklicken
 //  (`discardEffect`, auch in der Action Phase). Area wählen, Zone wählen,
-//  Area löschen, dann `summonFromDiscard` als Zusatzaktion.
+//  Area löschen, dann `summonFromDiscard` als Zusatzaktion; die Hauptaktion bleibt frei (`eigenerPreis`).
 // ═══════════════════════════════════════════
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
@@ -63,7 +63,7 @@ function areaZiele(engine) {
       const inst = engine.cardInstances.find(c =>
         c.zone === 'area' && c.owner === owner && c.name === name
         && c.counters?._areaPlacedTurn !== gs.turn);
-      if (!inst) continue;
+      if (!inst || engine.areaUnentfernbar(inst)) continue;   // Gigalopolis lässt sich nicht löschen: kein Preis
       ziele.push({
         id: areaTargetId(owner, platz), type: 'area', owner, heroIdx: -1,
         slotIdx: platz, cardName: name, cardInstance: inst, _cardInstance: inst,
@@ -221,7 +221,7 @@ module.exports = {
       hookExtras: { _isNormalSummon: false },
       ...(seite !== pi ? { heldSeite: seite } : {}),
     });
-    if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, seite);
+    if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, seite, { eigenerPreis: true });   // der Preis ist die Area: auch in der Action Phase nie die Hauptaktion
     else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME, seite);
     engine.sync();
     return true;

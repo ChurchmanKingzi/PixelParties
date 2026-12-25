@@ -57,12 +57,13 @@ function _availableDistinctGigantisaurNames(ps, engine, excludeHandIdx = -1) {
   // present once (= the in-flight copy).
   const chimeraCount = (ps.hand || []).filter(cn => cn === CARD_NAME).length;
   let count = seenByIdx.size;
-  if (chimeraCount <= 1 && seenByIdx.has(CARD_NAME)) count -= 1;
+  if (chimeraCount <= 1 && seenByIdx.has(CARD_NAME) && !ps._spielfrageNichtAusHand) count -= 1;   // aus Crestinas Vorrat: die Handkopie ist eine andere
   return count;
 }
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: true,   // „immediately ends your turn" ist Teil der Beschwörung, kein Effekt der liegenden Creature (The Creepy Clown of Heaven)
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

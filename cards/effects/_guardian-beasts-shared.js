@@ -212,7 +212,7 @@ async function deleteSelectedDiscardCards(engine, picks, sourceName) {
   // Per-pile name buckets so we can fire one batch animation per
   // owner after the splices. Animation order matches splice order.
   const animByOwner = [[], []];
-  for (let pi = 0; pi < engine.playerCount(); pi++) {
+  for (const pi of engine.seitenFolge()) {   // Rettungsfragen: der Zugspieler zuerst (Entscheidung 61)
     const ps = engine.gs?.players?.[pi];
     if (!ps?.discardPile) continue;
     // Splice from highest index downward.
@@ -523,13 +523,13 @@ function buildAllBoardTargets(engine, opts = {}) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
-    const cd = cardDB[inst.name];
+    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // Biomancy Tokens und durch Moana erweckte Karten liegen unter ihrem gedruckten Namen
     if (!cd) continue;
     if (opts.excludeInstId === inst.id) continue;
     if (typeof opts.excludeName === 'string' && inst.name === opts.excludeName) continue;
     // W16d (A07-10): „targets on the board" = Helden und KREATUREN (Konvention wie Kohta, CARD_API) – Ausrüstung,
     // Anhängsel & Co. in den Support Zones sind keine Ziele (Artifact Creatures zählen als Kreatur).
-    if (!engine.isChoosableAsCreature(inst, cd)) continue;
+    if (!engine.istTarget(inst)) continue;
     if (typeof opts.creaturesOnly === 'function' && !opts.creaturesOnly(inst, cd)) continue;
     out.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
@@ -540,8 +540,13 @@ function buildAllBoardTargets(engine, opts = {}) {
   return out;
 }
 
+/** Wie viele Ziele des Bretts darf dieser Effekt gerade wählen (Stealth, Butterfly Cloud, Blinded … zählen nicht)? Mehr Karten löscht er auch nicht. `ziele`: eigene Kandidatenliste, sonst alle Ziele. */
+function waehlbareBrettziele(ctx, ziele = null) {
+  return ctx._engine.waehlbareZielzahl(ctx.cardOwner, ziele || buildAllBoardTargets(ctx._engine), { title: ctx.cardName });
+}
+
 module.exports = {
-  loeschbareAblage,
+  loeschbareAblage, waehlbareBrettziele,
   ARCHETYPE,
   GUARDIAN_BEAST_CREATURES,
   PER_TURN_FLAG,

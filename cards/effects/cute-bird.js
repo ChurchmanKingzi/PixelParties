@@ -72,7 +72,7 @@ module.exports = {
       if (ctx.card._reviveAfterDeath) return;
 
       // Cost check: ≥2 cards in hand to pay the discard.
-      if ((ps.hand || []).length < DISCARD_COST) return;
+      if (engine.handSizeWithoutResolving(pi) < DISCARD_COST) return;
       // Payoff check: at least one Cute Phoenix in deck.
       if (!(ps.mainDeck || []).includes(TUTOR_TARGET)) return;
       // "You can only control 1 Cute Phoenix": die Beschwoerung wuerde verweigert -

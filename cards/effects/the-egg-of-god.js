@@ -285,7 +285,7 @@ module.exports = {
       }
       const res = await engine.placeFromPile(pi, 'deck', gewaehlt, heroIdx, slotIdx, {
         source: CARD_NAME, ...(zielSeite !== pi ? { heldSeite: zielSeite } : {}),
-        hookExtras: { _festeZone: true },
+        hookExtras: { _tributePaid: true, _festeZone: true },   // durch ein Opfer beschworen (Rubin, Drowned Remains), wie Loyal Rottweiler
       });
       const neu = res?.inst || res;
       if (!neu) {

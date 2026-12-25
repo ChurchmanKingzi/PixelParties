@@ -29,11 +29,13 @@
 //  Der Aufstiegs-Morph des Clients (`hero_ascension`): blendendes weißes Licht, darunter wird die Heldenkarte zur neuen.
 // ═══════════════════════════════════════════
 
+const { baseCardName } = require('./_hooks');
+
 const CARD_NAME = 'True Form';
 
-/** Namen aller Helden, die `pi` gerade kontrolliert. */
+/** Namen aller Helden, die `pi` gerade kontrolliert ([B]/[W] gehört nicht zum Namen). */
 function kontrollierteNamen(engine, pi) {
-  return new Set(engine.heroesControlledBy(pi).map(h => h.hero.name));
+  return new Set(engine.heroesControlledBy(pi).map(h => baseCardName(h.hero.name)));
 }
 
 /** Wählbare Hero-Karten der Hand (eindeutige Namen). `vorrat`: aus Crestinas Extra-Hand statt der Hand. */
@@ -46,7 +48,7 @@ function waehlbareHelden(engine, pi, vorrat = false) {
   for (const n of quelle) {
     if (out.includes(n)) continue;
     if (db[n]?.cardType !== 'Hero' || engine.handEinsatzGesperrt(pi, n)) continue;
-    if (namen.has(n)) continue;
+    if (namen.has(baseCardName(n))) continue;
     out.push(n);
   }
   return out;

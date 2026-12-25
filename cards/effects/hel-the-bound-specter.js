@@ -399,7 +399,7 @@ module.exports = {
 
       // Pay the Cost. Only now — failure here still means "can't".
       if (cost > 0) {
-        const paid = await engine.actionSpendGold(pi, cost, { cardName: name });
+        const paid = await engine.mitReservierterZone(feld, helHeroIdx, _firstFreeSupportSlot(gs.players[feld], helHeroIdx), () => engine.actionSpendGold(pi, cost, { cardName: name }));   // der Platz ist vergeben (Criminal Monkee)
         if (!paid) return doDefeat('cant_pay');
       }
 

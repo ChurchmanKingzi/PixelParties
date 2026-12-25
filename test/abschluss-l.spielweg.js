@@ -140,7 +140,7 @@ const SZENEN = {
       ['Garius', [{ sup: ['Cute Bird'] }, { name: 'Garius, the Great Reformer' }], { deck: ['Cute Dog'] }, (g) => g.heroFx(0, 1)],
       ['Occultism', [{ sup: ['Cute Bird'], abil: [['Occultism']] }], {}, (g) => g.freeAbility(0, 0, 0)],
       ['Greatmaw', [{ sup: ['Cute Bird', 'Infected Greatmaw'] }], {}, (g) => g.creature(0, 0, 1)],
-      ['Divinity', [{ sup: ['Cute Bird'], abil: [SM, DE, SU] }], { hand: ['Thicket', 'Sacrifice to Divinity'] }, async (g) => { await g.phase(3); return g.play(0, 'Sacrifice to Divinity', { hero: 0 }); }],
+      ['Divinity', [{ sup: ['Cute Bird'], abil: [SM, DE, SU] }], { hand: ['Thicket', 'Sacrifice to Divinity'], deck: ['Divinity'] }, async (g) => { await g.phase(3); return g.play(0, 'Sacrifice to Divinity', { hero: 0 }); }],
       ['Shapeshift', [{ sup: ['Cute Bird'], abil: [SM] }], { hand: ['Thicket', 'Shapeshift', 'Cute Dog'] }, (g) => g.play(0, 'Shapeshift', { hero: 0 })],
     ]) { const g = await game({ hand: ['Thicket'], ...x, heroes }, {}, { phase: 2 }); await T(g); r.push([n, !!(await f(g)), sup(g)]); }
     return r;

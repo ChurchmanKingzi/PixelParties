@@ -20,7 +20,18 @@ const {
   isGuardianBeastCreature,
 } = require('./_guardian-beasts-shared');
 
+const { baseCardName } = require('./_hooks');
+
 const CARD_NAME = "Guardian's Appearance";
+
+/**
+ * Die Guardian Beasts aus Hand und Crestinas Vorrat, die jetzt platziert werden dürfen. „ignoring its summoning restrictions" hebt nur die eigenen Bedingungen der Beast auf —
+ * Sperren des SPIELERS gelten („You cannot summon Creatures for the rest of the turn", gesperrte Namen, Hand-Spielsperre).
+ */
+function beasts(engine, pi) {
+  return engine.handUndVorratListe(pi).filter(n => isGuardianBeastCreature(n) && !engine.getSummonBlockedFor(pi, n)
+    && !engine.gs.players[pi]._creationLockedNames?.has(baseCardName(n)) && !engine.handEinsatzGesperrt(pi, n));
+}
 
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
@@ -35,13 +46,10 @@ module.exports = {
     // Need at least one Guardian Beast Creature in hand AND a free
     // Support slot on at least one Hero — dead or alive (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden).
     // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
-    const handListe = engine ? engine.handUndVorratListe(pi) : (ps.hand || []);
-    const hasGBInHand = handListe.some(isGuardianBeastCreature);
-    if (!hasGBInHand) return false;
+    if (!engine) return (ps.hand || []).some(isGuardianBeastCreature);
     // Kontrolle statt Seite (Styx 28.9.) — „any Hero you control".
     // W62a: mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Bestie (`beschwoerZonenFuer`, je Karte).
-    return [...new Set(handListe.filter(isGuardianBeastCreature))]
-      .some(n => engine.hatBeschwoerZone(pi, n, { nachKontrolle: true, namedHeroesOnly: true }));
+    return [...new Set(beasts(engine, pi))].some(n => engine.hatBeschwoerZone(pi, n, { nachKontrolle: true, auchGeloeschte: true }));
   },
 
   hooks: {
@@ -56,14 +64,13 @@ module.exports = {
       // by name and surface the count so the player can see they have
       // multiples of one type.
       const counts = {};
-      for (const cn of engine.handUndVorratListe(pi)) {
-        if (!isGuardianBeastCreature(cn)) continue;
+      for (const cn of beasts(engine, pi)) {
         counts[cn] = (counts[cn] || 0) + 1;
       }
       const gallery = Object.entries(counts)
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, count]) => ({ name, source: 'hand', count }));
-      if (gallery.length === 0) return;
+      if (gallery.length === 0) { gs._spellCancelled = true; return; }
 
       const pickHand = await engine.promptGeneric(pi, {
         type: 'cardGallery',
@@ -79,7 +86,7 @@ module.exports = {
       // Step 2: pick a free zone on one of the caster's heroes (dead or alive).
       // Kontrolle statt Seite (Styx 28.9.) — alle Helden, die der
       // Wirker kontrolliert; jede Zone traegt `owner` (physische Seite).
-      const zones = engine.beschwoerZonenFuer(pi, beastName, { nachKontrolle: true, namedHeroesOnly: true });   // W62a: + geteilte Zonen (Alice)
+      const zones = engine.beschwoerZonenFuer(pi, beastName, { nachKontrolle: true, auchGeloeschte: true });   // W62a: + geteilte Zonen (Alice)
       if (zones.length === 0) return;
       const promptCtx = engine._createContext(ctx.card, {});
       const slotPick = await promptCtx.promptZonePick(zones, {

@@ -94,6 +94,7 @@ module.exports = {
   //   angeboten. Das eigene Flag laesst die Handkarten unberuehrt und
   //   oeffnet einen zweiten Durchgang ueber die Support-Zonen.
   isEquippedPostTargetReaction: true,
+  brauchtWeitereZiele: true,   // „also affects at least 1 other target": Ricochet & Co. fragen über `engine.mehrzielFenster`, sobald weitere Ziele feststehen
   // Spielgestalter-Entscheidung 17.11.2026: „would be AFFECTED" — wird auch ohne Zielwahl angeboten (`heroAffectWindow`; „affects at least 1 other target": die Karte meldet sich als Mehrfachtreffer).
   affectFenster: true,
 
@@ -114,7 +115,7 @@ module.exports = {
     if (!treffer) return false;
     // … UND mindestens ein weiteres Ziel („that also affects at least
     // 1 other target") — egal wem es gehört.
-    if ((targetedHeroes || []).length < 2 && !opts?.weitereZiele) return false;   // `weitereZiele`: „Affected"-Fenster ohne Zielwahl — der Zauber ist als Mehrfachtreffer deklariert (`hitsMultipleTargets`)
+    if ((targetedHeroes || []).length < 2 && !opts?.weitereZiele) return false;   // `weitereZiele`: „Affected"-Fenster ohne Zielwahl — der Zauber ist als Mehrfachtreffer deklariert (`hitsMultipleTargets`) — oder ein weiteres Ziel derselben Karte (Andras & Co., Ricochet)
 
     // Kartentyp-Filter wie bei Invisibility Cloak.
     const srcData = sourceCard?.name ? engine._getCardDB()[sourceCard.name] : null;

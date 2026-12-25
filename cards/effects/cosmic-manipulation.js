@@ -114,9 +114,9 @@ module.exports = {
     // ── Step 2: Shuffle floor(N/2) cards from hand back into deck ──
     const shuffleTarget = Math.floor(lvl / 2);
     let shuffled = 0;
-    if (shuffleTarget > 0 && (ps.hand || []).length > 0) {
-      const eligibleIndices = ps.hand.map((_, i) => i);
-      const cap = Math.min(shuffleTarget, ps.hand.length);
+    const eligibleIndices = shuffleTarget > 0 ? engine.shuffleBackEligibleHandSlots(pi) : [];   // nur, was sich zurückmischen lässt (Skulltop Castle, Hatusbal)
+    if (eligibleIndices.length > 0) {
+      const cap = Math.min(shuffleTarget, eligibleIndices.length);
 
       const handPick = await engine.promptGeneric(pi, {
         type: 'handPick',   // Mehrfachwahl mit `selectedCards`; `pickHandCard` liefert nur EINE Karte ({ cardName, handIndex })
@@ -129,8 +129,8 @@ module.exports = {
         cancellable: false,
       });
       // „shuffle half as many cards": Pflicht — fehlende oder ungültige Plätze füllt die Hand von rechts auf.
-      const wahl = [...new Set((handPick?.selectedCards || []).map(p => p?.handIndex).filter(i => Number.isInteger(i) && i >= 0 && i < ps.hand.length))].slice(0, cap);
-      for (let i = ps.hand.length - 1; i >= 0 && wahl.length < cap; i--) if (!wahl.includes(i)) wahl.push(i);
+      const wahl = [...new Set((handPick?.selectedCards || []).map(p => p?.handIndex).filter(i => eligibleIndices.includes(i)))].slice(0, cap);
+      for (const i of [...eligibleIndices].reverse()) if (wahl.length < cap && !wahl.includes(i)) wahl.push(i);
       // Splice in DESCENDING index order so earlier removals don't
       // shift later indices.
       const idxs = wahl.sort((a, b) => b - a);
@@ -181,7 +181,7 @@ module.exports = {
           description: `Place Change Counter ${i + 1}/${shuffled} on which of your cards?`,
           confirmLabel: '🌌 Place',
           confirmClass: 'btn-info',
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: die Reaktion ist gespielt, die Karten sind schon zurückgemischt
           exclusiveTypes: false,
           maxPerType: { hero: 1, equip: 1 },
         });

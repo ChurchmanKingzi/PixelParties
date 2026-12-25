@@ -1314,19 +1314,20 @@ function DeckBuilder({ campaign } = {}) {
       }
     }
 
-    // Verlaesst ein Held per Drag den Team-Slot, kann damit eine
-    // Deckbauklausel wegfallen (Cecilia: Attacks/Spells/Artifacts auf 5).
-    // Derselbe Abgleich wie in `removeFrom`; bei einem regelkonformen
-    // Deck ist er wirkungslos, deshalb bedingungslos — nur Cube bleibt
-    // aussen vor (dort gilt keine Kopiengrenze).
+    // Verlaesst ein Held per Drag den Team-Slot (Cecilia) oder eine Karte
+    // das Main Deck (The Sacred Blade/Jewel/Mirror, Secret Spices), kann
+    // damit eine Deckbauklausel wegfallen. Derselbe Abgleich wie in
+    // `removeFrom`; bei einem regelkonformen Deck ist er wirkungslos,
+    // deshalb bedingungslos — nur Cube und gedraftete Decks bleiben aussen
+    // vor (dort gilt keine Kopiengrenze).
     if (ersetzterHeld === 'Nicolas, the Hidden Alchemist') {
       const m = nicolasAufraeumen(tempDeck.mainDeck, tempR.main, tempDeck.potionDeck, tempR.potion, true, tempDeck.heroes);
       tempDeck.mainDeck = m.main; tempR.main = m.mainR;
       tempDeck.potionDeck = m.potion; tempR.potion = m.potionR;
     }
-    const heldVerlaesstTeam = (fromSection === 'hero' && targetSection !== 'hero') || !!ersetzterHeld;
+    const etwasGing = (fromSection && fromSection !== targetSection) || !!ersetzterHeld;
     let kappung = null;
-    if (heldVerlaesstTeam && !isCubeDeck(tempDeck)) {
+    if (etwasGing && !isCubeDeck(currentDeck) && currentDeck.mode !== 'drafted') {
       const getrimmt = trimOverLimitCopies(tempDeck);
       const veraendert = getrimmt.mainDeck.length !== tempDeck.mainDeck.length
         || getrimmt.potionDeck.length !== tempDeck.potionDeck.length

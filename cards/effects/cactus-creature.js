@@ -21,40 +21,38 @@ const { anhaengselQuelle, wirtErlaubt, anhaengselUmlenken } = require('./_attach
 function lebendeHelden(engine, pi) {
   return engine.heroesControlledBy(pi).filter(e => e.hero.hp > 0);
 }
-function kreaturen(engine, pi) {
-  return engine.getCreatureTargets(pi).filter(t => t.cardInstance);
+/** `selbst`: die eben aktivierte Cactus Creature — unter Bakhm liegt sie beim Auflösen schon offen in seiner Zone, sich selbst wählt sie nicht. */
+function kreaturen(engine, pi, selbst = null) {
+  return engine.getCreatureTargets(pi).filter(t => t.cardInstance && t.cardInstance.id !== selbst?.id);
 }
 /** W16d (A08-13): ist die Kreatur an dieser Stelle das ursprüngliche Ziel (Status-Fenster einer Kreatur)? */
 function istUrsprungKreatur(statusInfo, inst) {
   return !!(statusInfo.targetCreature && inst && statusInfo.targetCreature.id === inst.id);
 }
-/** Kann der Held diesen Status (noch) bekommen? Gift nur mit mehr Stapeln. */
-function heldKannEmpfangen(hero, sName, newStacks) {
-  if (!hero.statuses?.[sName]) return true;
-  return sName === 'poisoned' && newStacks > (hero.statuses.poisoned?.stacks || 1);
+/** Kann der Held diesen Status (noch) bekommen? Gift immer: Stapel kommen dazu. */
+function heldKannEmpfangen(hero, sName) {
+  return sName === 'poisoned' || !hero.statuses?.[sName];
 }
 
 /** Alle anderen Ziele, die `pi` kontrolliert und die den Status bekommen könnten (Helden und Kreaturen; ein Anhängsel nur zu Helden mit freier Zone). */
-function umlenkZiele(engine, pi, sourceInfo) {
+function umlenkZiele(engine, pi, sourceInfo, selbst = null) {
   const origOwner = sourceInfo.targetOwner;
   const origHeroIdx = sourceInfo.targetHeroIdx;
   const statusName = sourceInfo.statusName;
-  const statusOpts = sourceInfo.opts || {};
-  const newPoisonStacks = statusOpts.addStacks || statusOpts.stacks || 1;
 
   // Build targets: only targets controlled by the Cactus owner, excluding original target
-  // Filter out targets that already have the status (except poison with fewer stacks)
+  // Filter out targets that already have the status (Gift stapelt sich: immer möglich)
   const targets = [];
   // Exclude original target (bei einer Kreatur als Ursprung: nur diese Kreatur, W16d A08-13)
   for (const { physOwner, heroIdx: hi, hero } of lebendeHelden(engine, pi)) {
     if (!sourceInfo.targetCreature && physOwner === origOwner && hi === origHeroIdx) continue;
-    if (!heldKannEmpfangen(hero, statusName, newPoisonStacks)) continue;
+    if (!heldKannEmpfangen(hero, statusName)) continue;
     targets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
   }
-  for (const t of kreaturen(engine, pi)) {
+  for (const t of kreaturen(engine, pi, selbst)) {
     const inst = t.cardInstance;
     if (istUrsprungKreatur(sourceInfo, inst)) continue;   // W16d: die betroffene Kreatur selbst ausnehmen
-    if (inst.counters?.[statusName] && !(statusName === 'poisoned' && newPoisonStacks > (inst.counters.poisonStacks || 1))) continue;   // Gift nur mit mehr Stapeln
+    if (inst.counters?.[statusName] && statusName !== 'poisoned') continue;
     targets.push(t);
   }
   // Kommt der Status von einem Anhängsel am ursprünglichen Ziel (Curse, Decisive Defeat …), zieht die KARTE mit um (wie bei Reflection): nur Helden mit freier Zone.
@@ -106,7 +104,7 @@ module.exports = {
         const statuses = negStatuses.filter(s => hero.statuses?.[s]);
         if (statuses.length > 0) sources.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name, statuses, isHero: true });
       }
-      for (const t of kreaturen(engine, pi)) {
+      for (const t of kreaturen(engine, pi, ctx.card)) {
         const statuses = negStatuses.filter(s => t.cardInstance.counters?.[s]);
         if (statuses.length > 0) sources.push({ ...t, statuses, isHero: false });
       }
@@ -115,7 +113,7 @@ module.exports = {
       // Step 2: pick source
       const srcIds = await engine.promptEffectTarget(pi, sources, {
         title: 'Cactus Creature', description: 'Choose a target to move statuses FROM:',
-        confirmLabel: '🌵 Select Source', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,
+        confirmLabel: '🌵 Select Source', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,   // pflichtwahl: die Surprise ist schon aufgedeckt
       });
       if (!srcIds || srcIds.length === 0) return null;
       const src = sources.find(t => t.id === srcIds[0]);
@@ -127,7 +125,7 @@ module.exports = {
         if (src.isHero && src.owner === physOwner && src.heroIdx === hi) continue; // Exclude source
         if (src.statuses.some(s => !hero.statuses?.[s] || (s === 'poisoned'))) redirectTargets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
       }
-      for (const t of kreaturen(engine, pi)) {
+      for (const t of kreaturen(engine, pi, ctx.card)) {
         if (t.cardInstance === src.cardInstance) continue; // Exclude source
         if (src.statuses.some(s => !t.cardInstance.counters?.[s] || (s === 'poisoned'))) redirectTargets.push(t);
       }
@@ -136,7 +134,7 @@ module.exports = {
       // Step 4: pick redirect target
       const tgtIds = await engine.promptEffectTarget(pi, redirectTargets, {
         title: 'Cactus Creature', description: `Move statuses to which target?`,
-        confirmLabel: '🌵 Redirect!', confirmClass: 'btn-success', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,
+        confirmLabel: '🌵 Redirect!', confirmClass: 'btn-success', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,   // pflichtwahl: die Surprise ist schon aufgedeckt
       });
       if (!tgtIds || tgtIds.length === 0) return null;
       const tgt = redirectTargets.find(t => t.id === tgtIds[0]);
@@ -150,6 +148,7 @@ module.exports = {
       await engine._delay(400);
 
       // Step 6: move statuses
+      const stapel = src.isHero ? (gs.players[src.owner]?.heroes?.[src.heroIdx]?.statuses?.poisoned?.stacks || 1) : (src.cardInstance.counters?.poisonStacks || 1);   // vor dem Abnehmen: ALLE Gift-Stapel gehen mit
       for (const sName of src.statuses) {
         // Remove from source (respects unhealable)
         if (src.isHero) {
@@ -167,7 +166,7 @@ module.exports = {
         if (tgt.type === 'hero') {
           const hero = gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
           if (hero && (!hero.statuses?.[sName] || sName === 'poisoned')) {
-            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { _skipReactionCheck: true, appliedBy: pi, source: 'Cactus Creature', _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
+            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { ...(sName === 'poisoned' ? { addStacks: stapel } : {}), _skipReactionCheck: true, appliedBy: pi, source: 'Cactus Creature', _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
           }
         } else {
           const inst = tgt.cardInstance;
@@ -176,7 +175,7 @@ module.exports = {
           if (inst && (!inst.counters?.[sName] || sName === 'poisoned')) {
             await engine.applyCreatureStatus(inst, sName, {
               source: { name: 'Cactus Creature', owner: pi }, sourceOwner: pi,
-              addStacks: sName === 'poisoned', _fromSurpriseRedirect: true, _skipReactionCheck: true,
+              ...(sName === 'poisoned' ? { addStacks: true, stacks: stapel } : {}), _fromSurpriseRedirect: true, _skipReactionCheck: true,
             });
           }
         }
@@ -194,7 +193,7 @@ module.exports = {
     const statusLabel = STATUS_EFFECTS[sourceInfo.statusName]?.label || sourceInfo.statusName;
 
     const statusName = sourceInfo.statusName;
-    const targets = umlenkZiele(engine, pi, sourceInfo);
+    const targets = umlenkZiele(engine, pi, sourceInfo, ctx.card);
     if (targets.length === 0) return null;
 
     const selectedIds = await engine.promptEffectTarget(pi, targets, {
@@ -202,7 +201,7 @@ module.exports = {
       description: `Redirect ${statusLabel} to which target you control?`,
       confirmLabel: '🌵 Redirect!',
       confirmClass: 'btn-success',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
       allowNonCreatureEquips: true,
       maxTotal: 1,
     });

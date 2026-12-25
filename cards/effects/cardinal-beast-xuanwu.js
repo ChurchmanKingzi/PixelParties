@@ -10,11 +10,12 @@ const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 /** Zonen, in die `name` aus der Ablage platziert werden darf: freie, mit Alice-Teilung auch die einer GLEICHNAMIGEN Creature (die zuerst); Platzier-Regel über `platzAus`. */
 function zonenFuer(engine, pi, name) {
-  return engine.beschwoerZonenFuer(pi, name, { namedHeroesOnly: true, platzAus: 'discard' });
+  return engine.beschwoerZonenFuer(pi, name, { platzAus: 'discard' });
 }
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: „unaffected by all cards and effects" gilt schon beim Eintritt
   creatureEffect: true,
 
   // Always commit the active. See cardinal-beast-zhuque.js for full

@@ -54,3 +54,33 @@ test('Academy-Decks: Kartenprofile zum Karten-Schenken passen zu den Deckdateien
   }
   assert.deepEqual(bad, []);
 });
+
+// Kopiengrenzen (Spielgestalter 25.12.2026): 4 je Karte, 2 je Potion, Abilities frei; Sonderregeln im Kartentext („up to 8 copies", „any number"), Schachfiguren zählen [B] und [W] zusammen,
+// The Sacred Jewel/Blade und Cecilia erlauben 5. Gilt für ALLE Listen (academy/data/decks/** und die Bibel), auch die gedrafteten.
+test('Academy-Decks: Kopiengrenzen und Deckgrößen', () => {
+  const DB = {}; for (const c of require('../data/cards.json')) DB[c.name] = c;
+  const fam = (n) => n.replace(/ \[[WB]\]$/, '');
+  const pruefe = (id, heroes, main, pot) => {
+    const zahl = {}, art = {}, e = [];
+    for (const [n, k] of [...main, ...pot]) { const c = DB[n]; if (!c) { e.push('unbekannt: ' + n); continue; } zahl[fam(n)] = (zahl[fam(n)] || 0) + k; art[fam(n)] = c; }
+    for (const [n, k] of Object.entries(zahl)) {
+      const c = art[n], t = c.cardType, frei = /your deck may contain (?:up to (\d+) copies|any number)/i.exec(c.effect || '');
+      const fuenf = (t === 'Artifact' && zahl['The Sacred Jewel'] >= 4) || (/^(Attack|Spell|Creature)$/.test(t) && zahl['The Sacred Blade'] >= 4) || (/^(Attack|Spell|Artifact)$/.test(t) && heroes.includes('Cecilia, the Harrowing Crusader'));
+      const max = t === 'Ability' ? Infinity : frei ? (frei[1] ? +frei[1] : Infinity) : t === 'Potion' ? 2 : fuenf ? 5 : 4;
+      if (k > max) e.push(n + ' ' + k + ' von ' + max);
+    }
+    const m = main.reduce((a, [, k]) => a + k, 0), p = pot.reduce((a, [, k]) => a + k, 0);
+    if (m !== 60 && !(zahl['The Sacred Mirror'] >= 4 && m > 60 && m <= 80)) e.push('Main Deck ' + m);
+    if (p !== 0 && (p < 5 || p > 15)) e.push('Potion Deck ' + p);
+    return e.length ? [id + ': ' + e.join(', ')] : [];
+  };
+  const bad = [];
+  for (const f of fs.readdirSync(OUT).filter(f => /^academy_.*\.txt$/.test(f))) {
+    let sec = ''; const h = [], m = [], p = [];
+    for (const raw of fs.readFileSync(path.join(OUT, f), 'utf8').split('\n')) { const l = raw.trim(); if (l.startsWith('== ')) { sec = l; continue; }
+      const x = /^(\d+)x\s+(.+)$/.exec(l); if (sec === '== HEROES ==' && l) h.push(l); if (x && sec === '== MAIN DECK ==') m.push([x[2], +x[1]]); if (x && sec === '== POTION DECK ==') p.push([x[2], +x[1]]); }
+    bad.push(...pruefe(f, h, m, p));
+  }
+  for (const [id, d] of Object.entries(JSON.parse(fs.readFileSync(path.join(A, 'pa-data.json'), 'utf8')).decks.DECKS)) bad.push(...pruefe('Bibel ' + id, d.heroes, d.main.map(([k, n]) => [n, k]), (d.potions || []).map(([k, n]) => [n, k])));
+  assert.deepEqual(bad, []);
+});

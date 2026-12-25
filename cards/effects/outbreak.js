@@ -147,9 +147,7 @@ module.exports = {
         const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
         aliveBefore = !!(h?.name && h.hp > 0);
       } else if (target.cardInstance) {
-        const cd = engine._getCardDB()[target.cardInstance.name];
-        const hp = target.cardInstance.counters?.currentHp ?? cd?.hp ?? 0;
-        aliveBefore = hp > 0;
+        aliveBefore = engine.creatureCurrentHp(target.cardInstance) > 0;
       }
 
       // ── Step 2: deal the damage ──

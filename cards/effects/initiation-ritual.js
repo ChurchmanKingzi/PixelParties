@@ -237,7 +237,7 @@ module.exports = {
         if (!cd || !hasCardType(cd, 'Ability')) continue;
         engine.zoneEntnehmen(tps, deadHeroIdx, zi, cardName, { index: ci });
         const inst = engine.cardInstances.find(c =>
-          c.owner === totSeite && c.zone === 'support' && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
+          c.zone === 'support' && engine.physicalSide(c) === totSeite && c.heroIdx === deadHeroIdx && c.zoneSlot === zi && c.name === cardName
         );
         // 24.10.: eine Ability in einer Support Zone ist eine Ability wie jede andere — „deleting all cards in its Ability Zones" gilt für sie genauso:
         // in den Gelöscht-Stapel des Kartenbesitzers, nicht in die Ablage.

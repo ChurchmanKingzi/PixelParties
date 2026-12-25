@@ -150,15 +150,13 @@ module.exports = {
   },
 
   /**
-   * Reaction eligibility — only fires from the chain window during the
-   * opponent's turn. Card text: "You may play this card between phases
-   * on your opponent's turn." The reaction chain is the engine's
-   * quick-speed channel; gating on `gs.activePlayer !== pi` restricts
-   * the reactive path to opponent's turn while the proactive `onPlay`
-   * covers the player's own turn.
+   * Reaction eligibility: „You may play this card between phases on your
+   * opponent's turn." — nur das Fenster beim Phasenwechsel des Gegnerzugs
+   * (wie Cure, Juice, Rescue Mission); im eigenen Zug über `onPlay`.
    */
-  reactionCondition: (gs, pi, engine) => {
+  reactionCondition: (gs, pi, engine, chainCtx) => {
     if (gs.activePlayer === pi) return false;
+    if (chainCtx?.eventDesc !== 'The phase has ended') return false;
     const ps = gs.players[pi];
     if (!ps) return false;
     if ((ps.sideDeck || []).length === 0) return false;

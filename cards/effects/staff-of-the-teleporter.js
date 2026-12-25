@@ -79,7 +79,9 @@ module.exports = {
     //    options, but the player can still confirm with 0 picks (which
     //    triggers the "shuffled the entire hand = 0 cards = +1 bonus"
     //    edge of the rules text — a free draw for 4 gold + lock).
-    const eligibleIndices = require('./_hand-resolve').handIndicesWithoutResolving(ps);
+    // Nur mischbare Plätze (`shuffleBackEligibleHandSlots`: ohne Skulltop-Castle-Karten); „your entire hand" bleibt die ganze übrige Hand.
+    const ganzeHand = () => require('./_hand-resolve').handIndicesWithoutResolving(ps).length;
+    const eligibleIndices = engine.shuffleBackEligibleHandSlots(pi);
 
     // Warnungsprinzip (D1): unter Hand-/Zieh-Sperre bleibt der Stab aktivierbar, nur das Nachziehen entfaellt — der Hinweis sagt es vorher.
     const ziehGesperrt = require('./_draw-block-shared').drawBlockedFor(engine, pi);
@@ -111,8 +113,6 @@ module.exports = {
     if (engine.gs._itemLockOffen?.pi === pi) {
       const gemerkt = selected.map(s => ps.hand[s.handIndex]);
       await engine.itemLockFordern(pi);
-      eligibleIndices.length = 0;
-      for (let i = 0; i < ps.hand.length; i++) if (!engine._istAufloesendeHandkarte(ps, i, false)) eligibleIndices.push(i);
       const benutzt = new Set();
       selected = gemerkt.map(n => {
         const i = ps.hand.findIndex((c, j) => c === n && !benutzt.has(j) && !engine._istAufloesendeHandkarte(ps, j, false));
@@ -124,7 +124,7 @@ module.exports = {
     const count = selected.length;
     // Spielgestalter-Entscheidung 17.11.2026: liegt ausser dem Stab nichts auf der Hand, gelten 0 Karten als GANZE Hand — wer dann ohne Wahl
     // bestaetigt, zieht 1 Karte (+1-Bonus). Frueher verlangte die Pruefung `eligibleIndices.length > 0`, der Bonus entfiel bei leerer Rest-Hand.
-    const isAllHand = count === eligibleIndices.length;
+    const isAllHand = count === ganzeHand();
 
     // Sort by descending hand index — actionMulliganCards iterates by
     // name and re-resolves the index each iteration, so technically

@@ -413,11 +413,8 @@ function _getAdjacentFreeZones(ps, heroIdx, engine = null, creatures = null) {
   if (heroIdx > 0) adjacent.push(heroIdx - 1);
   if (heroIdx < 2) adjacent.push(heroIdx + 1);
 
-  // Adjacent columns are valid destinations even when the column's
-  // Hero slot is empty or KO'd — Slippery Skates moves a Creature
-  // to a free Support Zone, and Creatures are independent of their
-  // Hero. Matches the rule applied across the Slippery / Dark Gear
-  // / Skeleton tutor families.
+  // Auch die Spalte eines besiegten oder GELÖSCHTEN Heroes nebenan ist ein
+  // Ziel: „move" braucht keinen Hero (Nr. 117).
   const result = [];
   const geteilt = [];
   // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden — die Spalte wird nur angeboten, wenn mindestens eine der

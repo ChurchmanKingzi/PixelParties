@@ -125,7 +125,7 @@ module.exports = {
         description: `Choose a target and deal ${schaden} damage to it.`,
         confirmLabel: `💀 ${schaden} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Doom Counter sind schon entfernt
       });
       if (!ziel) return;
 

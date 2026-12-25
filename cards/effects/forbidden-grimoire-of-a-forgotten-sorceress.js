@@ -47,7 +47,7 @@ const REDUCTION = 2;
 /** Traegt der Held an `heroIdx` schon ein Grimoire (nach effektiver Identitaet)? */
 function heroHasGrimoire(engine, playerIdx, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === playerIdx && c.zone === 'support' && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === playerIdx && c.heroIdx === heroIdx
     && (c.counters?._effectOverride || c.name) === CARD_NAME);
 }
 

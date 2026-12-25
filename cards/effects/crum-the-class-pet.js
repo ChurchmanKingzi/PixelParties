@@ -38,6 +38,7 @@ module.exports = {
   creatureEffect: true,
 
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
+  canSummon: (ctx) => !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME),   // Anzeige: die zweite Kopie ist ausgegraut
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;

@@ -853,7 +853,9 @@ function resolveSourceCreature(engine, source) {
     // Karte aktivieren, die regeltechnisch schon in der Ablage liegt. `kreaturImAbgang` (Engine) kennt Todesstempel und Opferzahlung.
     if (inst._deathResolved) return null;
     if (typeof engine.kreaturImAbgang === 'function' && engine.kreaturImAbgang(inst)) return null;
-    const hp = inst.counters?.currentHp ?? cardDB[inst.name]?.hp ?? 0;
+    // Clone hat keine eigenen HP (geteilter HP-Vorrat): es gelten die seines Heroes. Puppets sind keine Creatures und bleiben außen vor.
+    const hp = hasCardType(cardDB[inst.name] || {}, 'Creature') && typeof engine.creatureCurrentHp === 'function'
+      ? engine.creatureCurrentHp(inst) : (inst.counters?.currentHp ?? cardDB[inst.name]?.hp ?? 0);
     return hp > 0 ? inst : null;
   };
 
@@ -1296,6 +1298,12 @@ function sameCardName(a, b) {
   return baseCardName(a) === baseCardName(b);
 }
 
+/** „with different names": aus der Liste (Namen oder Einträge, `nameVon`) je Grundname nur der erste — für die Zahl verschiedener Namen und für die Antwort einer Mehrfachgalerie (`distinctNames: true`). */
+function jeNameEinmal(liste, nameVon = (x) => x) {
+  const gesehen = new Set();
+  return (liste || []).filter(x => { const b = baseCardName(nameVon(x)); return !gesehen.has(b) && !!gesehen.add(b); });
+}
+
 /** 'B' | 'W' | null — nur fuer Anzeige und Bildauswahl. */
 function cardVariantTag(name) {
   const m = CARD_VARIANT_RE.exec(String(name || ''));
@@ -1410,6 +1418,18 @@ function verlaesstSelbst(ctx) {
 }
 
 /**
+ * „Whenever your opponent draws 1 or more cards via an effect" (`onDraw` feuert je Karte): meldet `ctx._drawBatch` für `traeger[feld]` zum ersten Mal? Mehrere Kennungen bleiben gemerkt — die Antwort
+ * eines anderen Ziehers zieht mitten im Vorgang (zwei Melissas), danach kommt die nächste Karte DESSELBEN Vorgangs.
+ */
+function neuerZiehvorgang(traeger, feld, batch) {
+  if (batch == null) return true;
+  const bekannt = Array.isArray(traeger[feld]) ? traeger[feld] : [];
+  if (bekannt.includes(batch)) return false;
+  traeger[feld] = [...bekannt, batch].slice(-12);
+  return true;
+}
+
+/**
  * „this Hero defeats a target": Opfer sind nicht vom Hero besiegt (Spielgestalter 24.12.2026), auch wenn sein Effekt oder die Karte, die er wirkt, sie verlangt. Für `onHeroKO`,
  * `onHeroDefeatedWithoutDamage`, `onCreatureDeath`, `onCreatureDeathClaim` und die Einträge von `onTargetsDefeated`/`targetsDefeatedCondition`.
  */
@@ -1417,9 +1437,21 @@ function opferTod(e) {
   return !!(e && (e.istOpfer || e.isSacrifice));
 }
 
+/**
+ * „delete it / add it …" nach einem Tod (`ctx.creature`): der Spieler, in dessen Ablage GENAU diese Creature gelandet ist und liegt, sonst -1. Der Name allein genügt nicht: ging sie woandershin
+ * (Hell Fox löscht sich selbst, Homecoming nimmt sie auf die Hand), ist eine gleichnamige ältere Kopie in der Ablage nicht gemeint.
+ */
+function inDerAblageGelandet(engine, tod) {
+  if (!tod?.name || (tod.ziel !== undefined && tod.ziel !== 'discard')) return -1;
+  const seite = tod.ablageBesitzer ?? tod.originalOwner ?? tod.owner;
+  return (engine.gs.players[seite]?.discardPile || []).includes(tod.name) ? seite : -1;
+}
+
 module.exports = {
+  inDerAblageGelandet,
   verlaesstSelbst,
   opferTod,
+  neuerZiehvorgang,
   getrageneStatus,
   frostStumm,
   heldKoDurchSchaden,
@@ -1428,7 +1460,7 @@ module.exports = {
   heldSeite,
   selbstsenkungZaehlt,
   BLIND_STATUSES,
-  baseCardName, sameCardName, cardVariantTag,
+  baseCardName, sameCardName, jeNameEinmal, cardVariantTag,
   SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES,
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,

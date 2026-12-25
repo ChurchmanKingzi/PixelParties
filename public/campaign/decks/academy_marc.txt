@@ -29,7 +29,7 @@ Beato, the Butterfly Witch
 
 == POTION DECK ==
 1x Magic Lamp
-3x Smoke Vial
-1x Teleportation Powder
+2x Smoke Vial
+2x Teleportation Powder
 
 == SIDE DECK ==

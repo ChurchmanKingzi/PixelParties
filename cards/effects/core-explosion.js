@@ -107,7 +107,7 @@ module.exports = {
     return schadenFuer(levelVon(engine, deathInfo)) > 0;
   },
 
-  async creatureDefeatedResolve(engine, pi, deathInfo, source, { casterIdx } = {}) {
+  async creatureDefeatedResolve(engine, pi, deathInfo, source, { casterIdx, casterSeite } = {}) {
     const gs = engine.gs;
     if (!gs.hoptUsed) gs.hoptUsed = {};
     gs.hoptUsed[sperre(pi)] = gs.turn;
@@ -135,7 +135,7 @@ module.exports = {
     }
 
     // ── Flaechenschlag ──
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: wirker, zone: 'hand', counters: {} };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: wirker, zone: 'hand', counters: {}, ...(casterSeite != null && casterSeite !== pi ? { heroOwner: casterSeite } : {}) };   // Brettseite des Wirkers (übernommene Ida)
     const erg = await engine.actionAoeHit(quelle, {
       damage: schaden,
       damageType: 'destruction_spell',

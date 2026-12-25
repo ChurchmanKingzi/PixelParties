@@ -96,6 +96,7 @@ async function tryTutor(ctx) {
       continue;
     }
     if (ablageAusgangGesperrt(engine, owner, { sourceOwner: pi })) continue;
+    if (engine._isSearchBlocked(pi, { stapelBesitzer: owner }, 'discard')) continue;   // Siege: „from THEIR … discard pile" sperrt nur die eigene Ablage
     offeneBesitzer.push(owner);
     const dp = gs.players[owner]?.discardPile || [];
     for (const name of dp) {
@@ -111,7 +112,7 @@ async function tryTutor(ctx) {
 
   const galleryCards = [...counts.entries()]
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, count]) => ({ name, source: 'discard', count }));
+    .map(([name, count]) => ({ name, source: 'discard', count, ...(offeneBesitzer.includes(pi) ? {} : { pileSide: 'opp' }) }));
 
   const picked = await engine.promptGeneric(pi, {
     type: 'cardGallery',

@@ -109,7 +109,7 @@ function getOwnCreatureTargets(engine, pi) {
 /** Die getroffenen Creatures, die `pi` KONTROLLIERT — auch an einem übernommenen Hero (`t.owner` der Trefferliste ist meist die Brettseite). */
 function getroffeneEigene(engine, pi, targetedHeroes) {
   const treffer = (targetedHeroes || []).filter(t => t.type === 'equip' || t.type === 'creature');
-  return getOwnCreatureTargets(engine, pi).filter(c => treffer.some(t => {
+  return getOwnCreatureTargets(engine, pi).filter(c => !c.cardInstance.counters?._gwImmune && treffer.some(t => {   // trägt sie die Flügel schon, bringt eine zweite Kopie nichts
     const inst = t.cardInstance || t.inst;
     return inst ? inst.id === c.cardInstance.id : t.owner === c.owner && t.heroIdx === c.heroIdx && t.slotIdx === c.slotIdx;
   }));
@@ -204,6 +204,8 @@ module.exports = {
   // — would let this fire on "opponent played a card from hand" events, which
   // is too broad. We intentionally only hook into _checkPostTargetHandReactions.)
   isPostTargetReaction: true,
+  fragtJeKarteEinmal: true,   // das Kreaturen-Nachfenster (Schaden) fragt nach einem Nein im Zielfenster nicht noch einmal
+  postTargetKreaturWahl: true,   // auch Karten, die eine Creature nur wählen (Kidnapping, Capture Net, Dark Gear, Snow Cannon …)
   proactivePlay: true,
   inherentAction: true,
 
@@ -265,7 +267,7 @@ module.exports = {
         description: 'Click one of your Creatures being targeted to shield it.',
         confirmLabel: '🪽 Shield!',
         confirmClass: 'btn-success',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Reaktion ist gespielt, der Token liegt schon
         maxTotal: 1,
       });
       if (!selectedIds || selectedIds.length === 0) return null;

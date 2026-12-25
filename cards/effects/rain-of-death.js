@@ -16,11 +16,9 @@
 //  Pollution Tokens into.
 //
 //  Schutz (Spielgestalter-Entscheidung 16.11.2026):
-//    • Resistance fängt den Effekt JE HELD ab (der Effekt wirkt auf den Helden): ein Held mit Resistance behält alle Abilities,
-//      die übrigen Helden verlieren ihre wie gehabt. Je Held EINMAL gefragt (`heroNonDamageEffectBlocked`, 'ability_discard'),
-//      nicht je Ability — eine Ladung = ein Effekt. Auch eigene Helden des Wirkers.
+//    • Resistance, Anti Magic & Co. nicht: betroffen sind die Abilities, nicht die Heroes (Nr. 131, Spielgestalter 25.12.2026).
 //    • Leafagami Snake schützt je Ability („don't remove them and draw a card for each affected Ability instead"): die Ability
-//      bleibt liegen, der Kontrolleur der Schlange zieht 1 Karte. Reihenfolge: erst Resistance (Held), dann Snake (Ability).
+//      bleibt liegen, der Kontrolleur der Schlange zieht 1 Karte.
 //    • Geschützte Abilities gelten NICHT als „removed" — sie zählen nicht für die Pollution Tokens (nur wirklich entfernte).
 //
 //  "Starting Ability" definition:
@@ -39,101 +37,12 @@
 
 const { placePollutionTokens, countFreeZones } = require('./_pollution-shared');
 const { opponentOfGs } = require('./_opp');
+const { zusatzAbilities } = require('./_starting-abilities-shared');
 
-/**
- * For a hero object, return the card data that holds its "starting abilities".
- * For normal Heroes, that's just the hero's own card. For Ascended Heroes,
- * we parse the effect text ("on top of an 'X'" / "Ascend from 'X'") to find
- * the base form and return ITS card data — matching the puzzle builder's
- * ascensionMap logic so the two never disagree.
- */
-function getBaseCardData(hero, cardDB) {
-  if (!hero?.name) return null;
-  const cd = cardDB[hero.name];
-  if (!cd) return null;
-  if (cd.cardType !== 'Ascended Hero') return cd;
-
-  const m = (cd.effect || '').match(/(?:on top of an? |Ascend from )"([^"]+)"/);
-  if (!m) return cd; // No parseable base reference — fall back to the ascended form.
-  const baseName = m[1];
-
-  // Waflav variants reference just "Waflav" — resolve to whichever Waflav
-  // Hero is in the card DB (matches puzzle builder's handling).
-  if (baseName === 'Waflav') {
-    for (const n of Object.keys(cardDB)) {
-      if (cardDB[n]?.cardType === 'Hero' && n.startsWith('Waflav')) return cardDB[n];
-    }
-    return cd;
-  }
-  return cardDB[baseName] || cd;
-}
-
-/**
- * Build a map of `{ abilityName: startingCount }` for a hero, based on the
- * base form's startingAbility1 / startingAbility2 fields. Duplicates stack.
- */
-function getStartingCounts(hero, cardDB) {
-  const base = getBaseCardData(hero, cardDB);
-  const counts = {};
-  if (base?.startingAbility1) counts[base.startingAbility1] = (counts[base.startingAbility1] || 0) + 1;
-  if (base?.startingAbility2) counts[base.startingAbility2] = (counts[base.startingAbility2] || 0) + 1;
-  return counts;
-}
-
-/**
- * Collect the ability instances a player controls that Rain of Death will
- * remove. For each hero, the first N copies of each starting ability
- * (where N = startingCount) are preserved — in instance-creation order,
- * so the originally-placed copies are the ones that survive — and every
- * instance beyond that threshold is marked for deletion.
- */
+/** Abilities, die Rain of Death bei `playerIdx` löscht — „your / your opponent's Abilities" zählt nach KONTROLLE (Spielgestalter 23.12.2026): die eines übernommenen Heroes gehören seinem Kontrolleur. */
 function collectRemovableAbilities(engine, playerIdx) {
-  const cardDB = engine._getCardDB();
-  const result = [];
-  // „your / your opponent's Abilities" zählt nach KONTROLLE (Spielgestalter 23.12.2026): die Abilities eines übernommenen Heroes gehören seinem Kontrolleur.
-  for (const [seite, hi, hero] of engine.gs.players.flatMap((ps, s) => (ps?.heroes || []).map((h, i) => [s, i, h]))) {
-    if (!hero?.name || engine.heroSideOf(seite, hero) !== playerIdx) continue;
-
-    const startingCounts = getStartingCounts(hero, cardDB);
-    const preservedSoFar = {};
-
-    // Iterate ability instances in creation order (engine.cardInstances is
-    // push-ordered), which is effectively oldest-first — preserving the
-    // abilities the hero actually started with, removing later stacks.
-    for (const inst of engine.cardInstances) {
-      if (inst.owner !== seite) continue;
-      if (!engine.zaehltAlsAbility(inst)) continue;   // samt Cloak of Edge („treated as an Ability")
-        // 24.10.: echte Ability Zone ODER Support Zone (Xal)
-      if (inst.heroIdx !== hi) continue;
-
-      const limit = startingCounts[inst.name] || 0;
-      const already = preservedSoFar[inst.name] || 0;
-      if (already < limit) {
-        preservedSoFar[inst.name] = already + 1;
-      } else {
-        result.push(inst);
-      }
-    }
-  }
-  return result;
-}
-
-/**
- * Würde Resistance (bzw. die Spell-Immunität des Black-Thorn Dragon) den Helden JETZT vor Rain of Death schützen? Nur LESEN (verbraucht keine Ladung) — für `spellPlayCondition`:
- * geschützte Abilities werden nicht entfernt, brauchen also keine Pollution Tokens. Gespiegelt vom Resistance-Skript (Stufe = Stapelhöhe, Ladungen je Held und Zug in `gs._resistanceBlocks`);
- * beim Wirken entscheidet `engine.heroNonDamageEffectBlocked` verbindlich.
- */
-function heldGeschuetztVorab(engine, seite, heroIdx) {
-  const gs = engine.gs;
-  const hero = gs.players[seite]?.heroes?.[heroIdx];
-  if (!hero?.name || !(hero.hp > 0)) return false;
-  if (engine.heroHasSpellImmunity?.(seite, heroIdx)) return true;
-  if (engine._isHeroAbilityPassiveSilenced?.(seite, heroIdx)) return false;
-  const eintrag = engine.abilityStapelEintrag?.(seite, heroIdx, 'Resistance');
-  const stufe = eintrag ? eintrag.namen.length : 0;
-  if (stufe === 0) return false;
-  const benutzt = gs._resistanceBlocks?.[`${seite}:${heroIdx}`] || 0;
-  return benutzt < (stufe >= 3 ? Infinity : stufe);
+  return engine.gs.players.flatMap((ps, seite) => (ps?.heroes || []).flatMap((hero, hi) =>
+    (hero?.name && engine.heroSideOf(seite, hero) === playerIdx ? zusatzAbilities(engine, seite, hi) : [])));
 }
 
 module.exports = {
@@ -153,8 +62,8 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true; // Can't compute without engine; permissive fallback.
     const oppIdx = opponentOfGs(gs, pi);
-    // Von der Leafagami Snake oder der Resistance des Helden geschützte Abilities werden nicht entfernt und brauchen keine Pollution Tokens (Stand jetzt; beim Wirken entscheiden die Engine-Prüfer).
-    const entfernbar = (inst) => !engine.laubSchlangeFuer?.(inst.owner, inst.heroIdx) && !heldGeschuetztVorab(engine, inst.owner, inst.heroIdx);
+    // Von der Leafagami Snake geschützte Abilities werden nicht entfernt und brauchen keine Pollution Tokens (Stand jetzt; beim Wirken entscheiden die Engine-Prüfer).
+    const entfernbar = (inst) => !engine.laubSchlangeFuer?.(inst.owner, inst.heroIdx);
     const oppRemovable = collectRemovableAbilities(engine, oppIdx).filter(entfernbar);
     const excess = oppRemovable.length - collectRemovableAbilities(engine, pi).filter(entfernbar).length;
     if (excess <= 0) return true;
@@ -169,7 +78,7 @@ module.exports = {
       const oppIdx = engine.opponentOf(pi);
 
       let myRemovable  = collectRemovableAbilities(engine, pi);
-      let oppRemovable = collectRemovableAbilities(engine, oppIdx);
+      let oppRemovable = engine.ersterZugGeschuetzt(oppIdx, pi) ? [] : collectRemovableAbilities(engine, oppIdx);   // Erste-Runden-Immunität
 
       if (myRemovable.length === 0 && oppRemovable.length === 0) {
         engine.log('rain_of_death_fizzle', {
@@ -188,19 +97,8 @@ module.exports = {
       }
       await engine._delay(1400);
 
-      // ── Schutz: Resistance je Held, danach Leafagami Snake je Ability (Spielgestalter-Entscheidung 16.11.2026, siehe Kopf) ──
+      // ── Schutz: Leafagami Snake je Ability; Resistance & Co. nicht: die Karte trifft die Abilities, nicht die Heroes (Nr. 131, Spielgestalter 25.12.2026) ──
       {
-        const verschont = new Set();
-        const gefragt = new Set();
-        for (const inst of [...myRemovable, ...oppRemovable]) {
-          const key = `${inst.owner}-${inst.heroIdx}`;
-          if (gefragt.has(key)) continue;
-          gefragt.add(key);
-          if (await engine.heroNonDamageEffectBlocked(inst.owner, inst.heroIdx, 'ability_discard', { sourceOwner: pi, source: 'Rain of Death' })) verschont.add(key);
-        }
-        const nichtVerschont = (inst) => !verschont.has(`${inst.owner}-${inst.heroIdx}`);
-        myRemovable = myRemovable.filter(nichtVerschont);
-        oppRemovable = oppRemovable.filter(nichtVerschont);
         const ohneSchlange = async (liste) => {
           const bleibt = [];
           for (const inst of liste) {

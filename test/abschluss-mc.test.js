@@ -1,0 +1,31 @@
+'use strict';
+// „Trials and Tribulations": Funde der Abschlussprüfung (23.12.2026), gespielt als kleine Partien (`abschluss-mc.spielweg.js`, eigener Prozess).
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const lauf = spawnSync(process.execPath, [path.join(__dirname, 'abschluss-mc.spielweg.js')], { encoding: 'utf-8', timeout: 180000, env: { ...process.env, PP_ST_SIM: '1' } });
+const zeile = (lauf.stdout || '').split('\n').find(l => l.startsWith('ERGEBNIS '));
+const E = zeile ? JSON.parse(zeile.slice(9)) : null;
+const gleich = (name, k, soll) => test(name, () => assert.deepEqual(E[k], soll));
+
+test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
+  assert.ok(E, `kein Ergebnis: ${(lauf.stderr || '').slice(-2000)}`);
+  for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
+});
+gleich('Opfer-Beschwörung direkt auf den Platz des Opfers (Teocuilatl, White Dragoneer, King Trex): Rubin wird gefragt und Drowned Remains darf antworten, wie beim freien Platz', 'tauschOpfer', [["Archer of Teocuilatl", 0, 1, 1], ["Archer of Teocuilatl", 1, 1, 1], ["Guardian of Teocuilatl", 0, 1, 1], ["Guardian of Teocuilatl", 1, 1, 1], ["Warrior of Teocuilatl", 0, 1, 1], ["Warrior of Teocuilatl", 1, 1, 1], ["White Dragoneer", 0, 1, 1], ["White Dragoneer", 1, 1, 1], ["Gigantisaur King Trex", 0, 1, 1], ["Gigantisaur King Trex", 1, 1, 1], ["Suspicious Monster", 0, 1, 1]]);
+gleich('Das ersetzte Opfer behält seinen eigenen Text: Greatmaw Remora wird gelöscht, Pollution Piranha kostet eine Handkarte', 'tauschText', [["Archer of Teocuilatl", "Greatmaw Remora", "Archer of Teocuilatl", ["Greatmaw Remora"], [], ["Bird", "Bird", "Quick Attack"]], ["Archer of Teocuilatl", "Pollution Piranha", "Archer of Teocuilatl", ["Bird"], ["Pollution Piranha"], ["Bird", "Quick Attack"]], ["Suspicious Monster", "Greatmaw Remora", "Suspicious Monster", ["Greatmaw Remora"], [], ["Bird", "Bird", "Quick Attack"]], ["Suspicious Monster", "Pollution Piranha", "Suspicious Monster", ["Bird"], ["Pollution Piranha"], ["Bird", "Quick Attack"]]]);
+gleich('Ein Opfer als Preis kann niemand retten: King Trex, Loyal Rottweiler und Sabrina fragen Monia nicht, Guardian of Teocuilatl nicht den eigenen Warrior', 'opferPreis', [[0, ["Gigantisaur King Trex", "", ""]], [0, ["", "Gigantisaur King Trex", ""]], [0, ["Loyal Hountriever", "", ""]], [0, ["", "", ""]], [0, ""]]);
+gleich('Steam Dwarf Engineer, The Egg of God und Mut-Ant Larva: die Creature aus dem Deck ist durch ein Opfer beschworen (Rubin wird gefragt)', 'opferEffekt', [[1, "Bird"], [1, "Bird"], [1, "Mut-Ant Soldier"]]);
+gleich('Gigantisaur Chimera per Effekt aus der Hand (Deepsea Castle, Shapeshift, Vullary): sie kann nicht ihre eigenen Kosten bezahlen; durch Shapeshift beschworen endet der Zug', 'chimera', [["Castle", 1, 3, 1], ["Shapeshift", 1, 3, 1], ["Vullary", 1, 3, 0]]);
+gleich('Eine besiegte Creature gibt nichts mehr: Elven Forager senkt den Elven Rider nicht mehr, Angler Angel erhöht den Todes-Schaden eines gleichzeitig besiegten Exploding Skull nicht', 'sterbend', [[0, ""], 80, 80]);
+gleich('Deepsea Horror Clown im Zug des Gegners beschworen: im laufenden Zug noch freie Zielwahl, erst in dessen nächstem Zug gebunden; Hardy Slime dort nur bis zum Ende dieses Zuges', 'clown', [[true, false], 0]);
+gleich('Warrior of Teocuilatl, Elusive Hind und Cool Rescuer Monia fragen bei 0 Schaden nicht', 'nullSchaden', [["Warrior of Teocuilatl", 0, false], ["Warrior of Teocuilatl", 18, true], ["Elusive Hind", 0, false], ["Elusive Hind", 18, true], ["Bird", 0, false], ["Bird", 18, true]]);
+gleich('Schaden, der nicht verringert oder negiert werden kann (Test Dummy, Gigantisaur Brachion): Warrior of Teocuilatl negiert die ganze Karte auf der Creature und hält ihn auf, egal auf welchem Platz (Nr. 92)', 'unnegierbar', [["Test Dummy", 0, 1, 1], ["Test Dummy", 1, 1, 1], ["Gigantisaur Brachion", 0, 400, 1], ["Gigantisaur Brachion", 1, 400, 1]]);
+gleich('Deepsea Monstrosity als Siren: Schaden an einer Creature löst keinen Serverfehler mehr aus', 'siren', ["Deepsea Monstrosity", 0]);
+gleich('Charm of Balance und The Stormblade: jeder gegnerische Effekt zählt einzeln, auch zwei gleichnamige Creatures oder Pocket Catapults in einer Phase; Heavy Hit (Schaden und Stun) bleibt einer', 'charm', [["Elven Archer", "Elven Archer", 2], ["Elven Archer", "Burning Skeleton", 2], ["Pocket Catapult", "Pocket Catapult", 2], ["Heavy Hit", 1, true], ["Stormblade", true], ["Stormblade", true]]);
+gleich('Possessed Blade of Sinister Vengeance kostet auch bei Cool Repair, Lolek und Darion den halben Preis mal die Abilities des Trägers', 'klinge', [["Possessed Blade of Sinister Vengeance", 8], ["Possessed Blade of Sinister Vengeance", 0], ["Possessed Blade of Sinister Vengeance", 8], ["Possessed Blade of Sinister Vengeance", 8]]);
+gleich('Wird ein Hero mit den passenden Karten erst (wieder) zu seiner Grundform (Abstieg, True Form), kann er sofort aufsteigen: Layn mit dem Hammer, ebenso Arthor, Kohta, Lolek und Riffel', 'aufstieg', ["Layn, Master of Deri's Relic", "Layn, Defender of Deri", "Earth-Shattering Hammer, Relic of Deri", "Layn, Master of Deri's Relic", ["Layn, Defender of Deri", true], ["Arthor, the King of Blackport", true], ["Lolek, the Shard Knight", true], ["Kohta, the Silent Observer", true]]);
+gleich('Phalanx Pike und Heart-Shaped Bow: Attacks ihres Trägers lösen auch Defending the Gate, Cybug SCARAB, Lunar Eclipse, Afflicted Vermin und die Status-Surprises nicht aus', 'pike', [["Club of Gobbo", true, true, true, true, true, true], ["Phalanx Pike", false, false, false, false, false, false], ["Heart-Shaped Bow, the Final Proof of Cuteness", false, false, false, false, false, false]]);
+gleich('Club of Gobbo schlägt Chuck und Inya auch im Zug des Gegners durch; der 100-Deckel von Prophecy of Tempeste greift nicht gegen unreduzierbaren Schaden von Club of Gobbo und Ida, gegen gewöhnlichen schon', 'club', [["Chuck, the Crazy Veteran", 60], ["Card Game Player Inya", 60], ["Zamorin, the Spice Rajah", "Club of Gobbo", 270], ["Zamorin, the Spice Rajah", "", 100], ["Ida, the Adept of Destruction", "", 150]]);

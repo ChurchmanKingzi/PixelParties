@@ -27,7 +27,7 @@ const SZENEN = {
       r.push([karte, neg && g.ps[1].hand.length, g.e.zugHatAktion(0), !(g.state[0].unactivatableArtifacts || []).includes("The Master's Key"), g.state[0].heroPlayableCards.own[0].includes('Tengu Windstorm')]); }
     return r;
   },
-  // The Cosmic Depths: unter Beschwörungssperren (Lone Survivor, Grinning Cat auf der Hand) gesperrt, und die Beschwörung zählt als Aktion (The Master's Key ist danach grau)
+  // The Cosmic Depths: unter der Beschwörungssperre von Lone Survivor gesperrt; mit Grinning Cat auf der Hand lässt sich nur sie selbst zurückmischen und suchen; die Beschwörung zählt als Aktion (The Master's Key ist danach grau)
   tiefen: async () => {
     const r = [], CD = 'The Cosmic Depths';
     for (const [m, hand, neg] of [['frei', []], ['negiert', [], 'Off Duty'], ['Lone Survivor', ['Lone Survivor']], ['Cat', ['Grinning Cat']]]) {

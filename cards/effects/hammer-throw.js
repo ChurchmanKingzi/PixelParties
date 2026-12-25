@@ -67,7 +67,7 @@ module.exports = {
         damageType: 'attack',
         baseDamage: atk,
         title: 'Hammer Throw',
-        description: `Deal ${atk} ATK damage. Locks the target's controller from using Artifacts next turn.`,
+        description: `Deal ${atk} damage (current ATK). During their next turn, the target's controller must delete a card from their hand whenever they play an Artifact.`,
         confirmLabel: `🔨 Throw! (${atk})`,
         confirmClass: 'btn-danger',
         cancellable: true,

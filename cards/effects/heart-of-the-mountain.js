@@ -64,9 +64,9 @@ module.exports = {
   blockedByDrawLock: true,
   cpuMeta: { brandErnte: { artefakt: true } },   // Brand-Deck: zieht je brennendem Ziel, also vor dem Heilen (`_leitplanke-brand.js`)
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;
-    return true;
+    return !engine || countBurnedTargets(engine) > 0;   // kein Burned-Ziel: nichts zu ziehen (Spielgestalter 25.12.2026)
   },
 
   async resolve(engine, pi /*, selectedIds, validTargets */) {

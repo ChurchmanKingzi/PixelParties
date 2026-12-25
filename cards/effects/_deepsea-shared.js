@@ -257,7 +257,8 @@ function hasBounceableDeepsea(gs, playerIdx) {
  *
  * @param {object} [opts] - { animationType } ueberschreibt das Bild
  *   der Ruecknahme (Standard: `deep_sea_bubbles`); `flugStil` setzt den Client-Flugstil des Rueckflugs.
- * @returns {Promise<{ returned: boolean }>}
+ * @returns {Promise<{ returned: boolean, aufHand?: boolean }>} `aufHand` = sie kam wirklich auf die Hand (false: gelöscht statt zurückgegeben — Ankhota, Bottomless Sand Hole, Vampire on Fire —
+ *   oder ein Token): daran hängt „If you do, …".
  */
 async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) {
   if (!inst || inst.zone !== 'support') return { returned: false };
@@ -370,11 +371,14 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
 
   // Add to hand.
   if (!ps.hand) ps.hand = [];
-  if (!engine.tokenAbgang(inst)) {   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  const istToken = engine.tokenAbgang(inst);
+  if (!istToken) {   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
     const _besitzer = engine.kartenBesitzerVon(inst);
     // Welle 12: Handindex-Sperren (Lawn Gnome) wandern mit · W64c: bleibt Eigentum des Besitzers (Platzmarke), auch wenn der Kontrolleur nicht der Besitzer ist
     await engine.handZugangFenster(ps, cardName, { vonInst: inst, source: sourceName, quelleSeite: opts.sourceOwner, ...(_vampir ? { flugVorab: true } : {}), ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
   }
+
+  const aufHand = !istToken && !inst._ankhotaGeloescht;
 
   engine.log('deepsea_return_to_hand', {
     player: ps.username, card: cardName, by: sourceName,
@@ -397,7 +401,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
     opts.batch.push({ ownerIdx, cardName, inst, heroIdx, slotIdx, seite, returnedBy: opts.sourceOwner });
     engine.sync();
     await engine._delay(250);
-    return { returned: true };
+    return { returned: true, aufHand };
   }
 
   // Custom hook fired specifically for "cards returned to hand from board"
@@ -424,7 +428,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
 
   engine.sync();
   await engine._delay(250);
-  return { returned: true };
+  return { returned: true, aufHand };
 }
 
 /**
@@ -1215,6 +1219,41 @@ function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
 }
 
 /**
+ * Handplätze (und Plätze in Crestinas Vorrat), deren Kopie als Ersatz taugt: `replacements` nennt nur Namen, gleichnamige Kopien können verschiedene Stufen haben (Rocky Slime senkt genau eine).
+ * @returns {{hand:number[], vorrat:number[]}}
+ */
+function swapPlaetze(engine, pi, replacements, maxLevel) {
+  const ps = engine.gs.players[pi];
+  const cardDB = engine._getCardDB();
+  const namen = new Set(replacements.map(r => r.name));
+  const taugt = (n, opts) => namen.has(n) && engine.effectiveCardLevel(cardDB[n], pi, opts) <= maxLevel;
+  return {
+    hand: (ps?.hand || []).map((n, i) => (taugt(n, { handIdx: i }) ? i : -1)).filter(i => i >= 0),
+    vorrat: engine.isCreationZoneUsable(pi) ? (ps.creationZone || []).map((n, i) => (taugt(n, {}) ? i : -1)).filter(i => i >= 0) : [],
+  };
+}
+
+/** Die im Handwähler (`pickHandCard`) gewählte Kopie: `{ name, kopie }` für `atomicSwap`, `null` = keine zulässige Wahl. */
+function gewaehlteKopie(engine, pi, rpick, plaetze) {
+  const ps = engine.gs.players[pi];
+  if (!rpick || rpick.cancelled) return null;
+  if (rpick.fromCreation) {
+    return plaetze.vorrat.includes(rpick.handIndex) && ps.creationZone[rpick.handIndex] ? { name: ps.creationZone[rpick.handIndex], kopie: { ausVorrat: true } } : null;
+  }
+  const idx = plaetze.hand.includes(rpick.handIndex) && (!rpick.cardName || ps.hand[rpick.handIndex] === rpick.cardName)
+    ? rpick.handIndex : plaetze.hand.find(i => ps.hand[i] === rpick.cardName);
+  return idx == null ? null : { name: ps.hand[idx], kopie: { inst: engine._findHandInstanceAt(pi, idx) } };
+}
+
+/** Quelle der gewählten Kopie JETZT (Kosten können die Hand verschoben haben); ohne Angabe wie immer `_rxQuelleFuer`. */
+function kopieQuelle(engine, pi, name, kopie) {
+  const ps = engine.gs.players[pi];
+  if (kopie?.ausVorrat) { const vi = (ps.creationZone || []).indexOf(name); if (vi >= 0) return { liste: ps.creationZone, ausVorrat: true, idx: vi }; }
+  if (kopie?.inst) { const hi = engine.handPlatzVon(pi, name, kopie.inst); if (hi >= 0) return { liste: ps.hand, ausVorrat: false, idx: hi }; }
+  return engine._rxQuelleFuer(ps, name);
+}
+
+/**
  * Atomic creature swap. Mirrors the Deepsea bounce-place gesture:
  * bounced creature flies support → hand, new creature flies hand →
  * support in a single engine.sync() so the cards visually cross.
@@ -1222,11 +1261,13 @@ function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
  * The caller has already validated the pick; this function doesn't
  * re-check level / name gates.
  *
+ * `kopie` (aus `gewaehlteKopie`): genau diese Hand- bzw. Vorratskopie wird eingetauscht.
+ *
  * `null` = nicht getauscht, nichts bezahlt (gesperrt oder Kosten der neuen Creature abgebrochen). `{ negiert: true }` = die Rücknahme wurde negiert, es bleibt alles stehen.
  * `{ platzierungNegiert: true }` = die alte Creature ist auf der Hand, die neue wurde negiert (Off Duty).
  * @returns {Promise<{newInst:object, bouncedLevel:number}|null>}
  */
-async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
+async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName, kopie = null) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps) return null;
@@ -1266,8 +1307,8 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   // ★ Spielgestalter 22.12.2026: „Die eingetauschte Creature soll … immer in exakt derselben Support Zone landen, in der die weggetauschte Creature war." `_festeZone`
   // sagt das Karten, die sich sonst selbst legen (Dark Deepsea God, 500 Piranhas): sie zahlen nur, gelegt wird unten. Die getauschte Creature ist kein Opfer (`mitAbgang`).
   if (typeof engine._runBeforeSummon === 'function') {
-    const ok = await mitAbgang(engine, bouncedInst, () => engine._runBeforeSummon(newCardName, pi, bouncedHeroIdx,
-      { _isSwap: true, _festeZone: true, ...(seite !== pi ? { heldSeite: seite } : {}) }));   // Styx 28.9.
+    const ok = await mitAbgang(engine, bouncedInst, () => engine.ohneEigeneHandkarte(pi, newCardName, () => engine._runBeforeSummon(newCardName, pi, bouncedHeroIdx,
+      { _isSwap: true, _festeZone: true, ...(seite !== pi ? { heldSeite: seite } : {}) })));   // Styx 28.9.
     if (!ok) {
       engine.log('swap_blocked', {
         card: newCardName, by: sourceName || 'Swap', reason: 'beforeSummon',
@@ -1292,7 +1333,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
     } finally { engine._inReactionCheck = aeussereKette; }
     if (bouncedInst.zone !== 'support') return { negiert: true };
     if (kette?.negated) {
-      const q = engine._rxQuelleFuer(ps, newCardName);
+      const q = kopieQuelle(engine, pi, newCardName, kopie);
       await returnSupportCreatureToHand(engine, bouncedInst, sourceName, { toPlayer: pi, sourceOwner: pi, kosten: true });   // Schutzfenster lief oben schon
       if (q) await engine._negatedPlacementRoute(newCardName, pi, 'hand', q.ausVorrat ? { _ausVorrat: true } : {}, kette);
       return { platzierungNegiert: true, bouncedLevel };
@@ -1319,7 +1360,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   // (C) Splice the replacement from hand. Capture its hand index
   //     BEFORE splicing so the hand→support flying-card animation
   //     anchors at the card's original hand slot.
-  const newCardQuelle = engine._rxQuelleFuer(ps, newCardName);   // Hand oder Crestinas Vorrat
+  const newCardQuelle = kopieQuelle(engine, pi, newCardName, kopie);   // Hand oder Crestinas Vorrat
   const newCardFromHandIdx = newCardQuelle ? newCardQuelle.idx : -1;
   if (newCardQuelle) engine.rxNimm(ps, newCardQuelle);
 
@@ -1508,6 +1549,8 @@ module.exports = {
   ersatzErlaubt,
   mitAbgang,
   atomicSwap,
+  swapPlaetze,
+  gewaehlteKopie,
   resetPerTurnSummons,
   promptOptionalOnSummon,
   reTriggerOnSummon,
