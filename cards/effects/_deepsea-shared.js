@@ -1300,7 +1300,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName, kopi
   // Styx 28.9.: geliehene Helden der Gegenspalte. `ownSupportCreatures`
   // liefert auch Kreaturen, die `pi` auf der Gegenspalte kontrolliert —
   // Brett = `seite` (physisch), Hand/Kosten = `pi`.
-  const seite = bouncedInst.owner ?? pi;
+  const seite = engine.physicalSide(bouncedInst);
   const fps = gs.players[seite] || ps;
 
   // Pre-placement gate: run the incoming Creature's `beforeSummon` hook

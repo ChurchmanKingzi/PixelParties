@@ -21,7 +21,7 @@
 //
 //  ── KONTROLLE ───────────────────────────────────────────────────────────
 //  • Held: `engine.actionReturnHeroControl` — löscht ALLE Kontrollmarken samt Support-Zonen-Sperre; der Held ist danach wieder ein gewöhnlicher eigener Held (dauerhaft).
-//  • Kreatur: „take permanent control" ohne Ortsangabe. Die Kontrolle wechselt IMMER (`kontrolleInPlace`: die Karte steht weiter dort, handelt aber für mich — wie eine über einen geliehenen
+//  • Kreatur: „take permanent control" ohne Ortsangabe. Die Kontrolle wechselt, sofern kein Schutz greift (`engine.kontrolleAmPlatz`: die Karte steht weiter dort, handelt aber für mich — wie eine über einen geliehenen
 //    Helden beschworene Kreatur; ein vorübergehender Diebstahl `stolenBy` wird dauerhaft aufgehoben). Zusätzlich darf der Spieler sie in eine freie Support Zone eines eigenen Helden
 //    umsetzen (`zonePick`, abbrechbar = bleibt liegen) — Weg `actionTransferCreature` (Tor-Schutz, Flug, Hooks), wie bei Secret Spell Book. Scheitert die Übernahme (Defending the Gate, Monia …), passiert nichts.
 //
@@ -64,7 +64,7 @@ function istRettbareKreatur(engine, pi, inst) {
   if (ktrl === pi || !engine.opponentsOf(pi).includes(ktrl)) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd || !hasCardType(cd, 'Creature') || !engine.isChoosableAsCreature(inst, cd)) return false;
-  if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst)) return false;
+  if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst) || engine.uebernahmeUnzulaessig(inst, pi)) return false;
   return true;
 }
 
@@ -78,17 +78,6 @@ function hatZiele(engine, pi) {
 
 /** Zonen für die Kreatur nach Kontrolle (auch besiegter und übernommener Heroes, geteilte unter Alice), ohne die, in die sie nicht darf (1 Gigantisaur je Hero, Platz für Mehrzonen-Kreaturen, Charme): `uebernahmeZonen`. */
 const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst);
-
-/** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
-function kontrolleInPlace(engine, pi, inst) {
-  if (inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }       // vorübergehender Diebstahl wird dauerhaft aufgehoben
-  if (inst.owner === pi) {
-    inst.controller = pi;
-    if (inst.counters?.crossSideControlled != null) delete inst.counters.crossSideControlled;
-    return;
-  }
-  engine.markiereSeitenfremd(inst, pi);
-}
 
 /** Zeiten des Seilschwungs (ms; Client app-fx-82 liest dieselben Werte aus dem Ereignis): Hinschwung, Greifen, Schwung mit dem Ziel, Absetzen, Heimschwung. */
 const ZEITEN = { hin: 540, fang: 180, trag: 520, abs: 200, zurueck: 560 };
@@ -166,11 +155,8 @@ async function rette(engine, pi, target, von) {
     rest = umgesetzt ? Math.max(0, ZEITEN.abs - 100) + ZEITEN.zurueck + NACHSPIEL_MS : 0;   // `actionTransferCreature` wartet selbst `trag + 100` ms
   }
   if (!umgesetzt) {
-    // Ohne Umsetzen übernimmt `kontrolleInPlace`; scheitert der Kontrollwechsel an einer Sperre, fängt die Prüfung `istRettbareKreatur` das schon vorher ab.
-    if (versucht) { engine.log('rescue_mission_fizzle', { player: ps.username, creature: name }); engine.sync(); return; }
-    const vorher = inst.controller ?? inst.owner;
-    kontrolleInPlace(engine, pi, inst);
-    await engine.meldeKontrolle(inst, pi, vorher, CARD_NAME);
+    // Ohne Umsetzen übernimmt `engine.kontrolleAmPlatz` (mit denselben Schutzfenstern wie das Umsetzen).
+    if (versucht || !(await engine.kontrolleAmPlatz(inst, pi, CARD_NAME))) { engine.log('rescue_mission_fizzle', { player: ps.username, creature: name }); engine.sync(); return; }
     engine.log('control_in_place', { player: ps.username, card: name, by: CARD_NAME });
   }
   engine.log('rescue_mission', { player: ps.username, target: name, kind: 'creature', placed: umgesetzt });

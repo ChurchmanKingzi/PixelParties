@@ -51,6 +51,7 @@ function getOwnControlledCreatureInsts(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (isArtifactCreature(cd)) continue;   // „same or lower level": kein Level (Als Ruling 9.10.)
+    if (engine.isTokenCard(inst)) continue;   // kommt nie auf die Hand: „If you do" ist unerfüllbar, der eine Divine Gift der Partie wäre verschenkt
     out.push(inst);
   }
   return out;

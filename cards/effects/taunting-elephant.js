@@ -79,7 +79,7 @@ module.exports = {
       const ziel = await ctx.promptDamageTarget({
         side: 'any',
         types: ['hero', 'creature'],
-        damageType: 'normal',
+        damageType: 'creature',
         baseDamage: schaden,
         title: CARD_NAME,
         description: `Deal ${schaden} damage (40 × ${anzahl} Creature${anzahl === 1 ? '' : 's'} without an active effect).`,

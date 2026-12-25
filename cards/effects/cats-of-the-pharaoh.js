@@ -36,7 +36,8 @@
 //
 //  ── „AS AN ADDITIONAL ACTION" ─────────────────────────────────────
 //  Die Beschwoerung laeuft ausserhalb der Action Phase (Rundenbeginn)
-//  und kostet daher ohnehin keine regulaere Aktion. `_isNormalSummon:
+//  und kostet daher keine regulaere Aktion, IST aber eine Zusatzaktion
+//  des beschwoerenden Heroes (`alsZusatzaktion`). `_isNormalSummon:
 //  false` haelt sie aus der Normalbeschwoerungs-Grenze heraus.
 // ═══════════════════════════════════════════
 
@@ -151,18 +152,22 @@ module.exports = {
       // nie per splice.
       // v1389: über die EINE Ablage-Stelle (summonFromDiscard); lehnt ein
       // Gatter ab, liegt die Karte danach wieder in der Ablage.
+      const negiertVorher = engine._negierteBeschwoerungen || 0;
       const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
         source: CARD_NAME, flug: false,
-        summonOpts: { isPlacement: true },
+        summonOpts: { alsZusatzaktion: true },   // „as an additional Action": der Hero beschwört sie (Pharaoh, Saint Nicolas, Mission …)
         hookExtras: { _isNormalSummon: false },
         ...(seite !== pi ? { heldSeite: seite } : {}),
       });
-      if (!res) return;
+      // Negiert (Off Duty) ist beschworen (RULINGS_trials Nr. 5): der Preis gilt auch dann.
+      const negiert = !res && (engine._negierteBeschwoerungen || 0) !== negiertVorher;
+      if (!res && !negiert) return;
 
-      // ★ „but if you do" — der Preis faellt NUR bei geglueckter
+      // ★ „but if you do" — der Preis faellt NUR nach einer ausgefuehrten
       // Beschwoerung an. Deshalb steht er hier unten und nicht oben
       // neben der Zusage.
       ps.searchLocked = true;
+      if (negiert) { engine.sync(); return; }
       // Der Ablagestapel bleibt ausdruecklich offen (siehe Kopf).
       engine.log('cats_of_the_pharaoh', {
         player: ps.username, heroIdx: ziel.heroIdx, slotIdx: ziel.slotIdx,

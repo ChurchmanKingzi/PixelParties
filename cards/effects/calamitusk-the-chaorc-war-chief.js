@@ -96,7 +96,7 @@ function tributeViable(engine, pi, calaHi, c, feld = pi) {
   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden — ein
   // Tribut macht nur dann Platz, wenn er in Calamitusks Spalte steht.
   return firstFreeSupportSlot(engine, feld, calaHi) >= 0
-    || (c.inst.heroIdx === calaHi && (c.inst.owner ?? pi) === feld)
+    || (c.inst.heroIdx === calaHi && engine.physicalSide(c.inst) === feld)
     // W63a (Al): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature fuer eine der Ersatzkreaturen
     || replacementsNachOpfer(engine, pi, calaHi, c.cardName, feld).some(o => firstFreeSupportSlot(engine, feld, calaHi, o.name, pi) >= 0);
 }
