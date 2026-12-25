@@ -24,13 +24,13 @@ const ANIM_MS = 600;
 /** Alle Ziele des Bretts: lebende Helden und offene Creatures beider Seiten (ohne `ausser`). */
 function alleBrettZiele(engine, ausser) {
   const ziele = [];
-  for (let side = 0; side < engine.playerCount(); side++) {
+  for (const side of engine.seitenFolge()) {
     (engine.gs.players[side]?.heroes || []).forEach((h, hi) => {
       if (h?.name && h.hp > 0) ziele.push({ type: 'hero', owner: side, heroIdx: hi, cardName: h.name });
     });
   }
   const db = engine._getCardDB();
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.instanzenNachSeiten()) {
     if (inst.zone !== 'support' || inst.faceDown || (ausser && inst.id === ausser.id)) continue;
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;

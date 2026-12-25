@@ -226,7 +226,7 @@ async function auftragAusloesen(engine, ownerIdx, armed) {
  */
 async function nachholenOhneKarte(engine) {
   const gs = engine.gs;
-  for (let pi = 0; pi < engine.playerCount(); pi++) {
+  for (const pi of engine.seitenFolge()) {
     if (gs.result) return;
     if (!imFenster(gs, pi)) continue;
     await ausloesen(engine, pi);

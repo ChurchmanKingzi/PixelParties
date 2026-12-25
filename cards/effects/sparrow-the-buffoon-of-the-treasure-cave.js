@@ -83,7 +83,7 @@ function eigenerSparrow(ctx) {
  */
 async function bieteAn(engine, potionName, potionOwner, opts = {}) {
   const gs = engine.gs;
-  for (let pc = 0; pc < gs.players.length; pc++) {
+  for (const pc of engine.seitenFolge()) {
     for (const { physOwner: feld, heroIdx } of engine.heroesControlledBy(pc)) {
       const hero = sparrowAn(engine, feld, heroIdx);
       if (!hero || hero.statuses?.bound) continue;   // Beschwören braucht einen handlungsfähigen Hero

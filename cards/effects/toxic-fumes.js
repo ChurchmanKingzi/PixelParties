@@ -69,7 +69,7 @@ module.exports = {
 
       // Collect every face-up Creature instance on the board.
       const creatureInsts = [];
-      for (const inst of engine.cardInstances) {
+      for (const inst of engine.instanzenNachSeiten()) {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;

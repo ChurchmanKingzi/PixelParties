@@ -79,14 +79,14 @@ async function frostVerlaengern(engine, ziel, plus, { sourceOwner, source } = {}
 function alleGefrorenen(engine) {
   const gs = engine.gs;
   const out = [];
-  for (let p = 0; p < (gs.players || []).length; p++) {
+  for (const p of engine.seitenFolge()) {
     const helden = gs.players[p]?.heroes || [];
     for (let hi = 0; hi < helden.length; hi++) {
       const h = helden[hi];
       if (h?.name && h.hp > 0 && getrageneStatus(h).frozen) out.push({ type: 'hero', owner: p, heroIdx: hi, slotIdx: -1, obj: h, name: h.name });
     }
   }
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.instanzenNachSeiten()) {
     if (inst.zone !== 'support' || inst.faceDown || !inst.counters?.frozen) continue;
     if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);

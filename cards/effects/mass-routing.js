@@ -54,7 +54,7 @@ function level(engine, inst) {
 /** Alle Kreaturen auf dem Brett bis einschliesslich `maxLevel`. */
 function betroffene(engine, maxLevel) {
   const out = [];
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.instanzenNachSeiten()) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;   // Tempeste Moana: das Equipment IST eine Creature
     const cd = engine.getEffectiveCardData(inst);

@@ -68,6 +68,46 @@ const SZENEN = {
     }
     return r;
   },
+  // Schläge gegen beide Seiten (MOE Bomb, Cataclysm) treffen und besiegen die Seite des Zugspielers zuerst: Bomblebee, Cheering Rabbit und Bubbles wirken auf beiden Sitzen gleich
+  reihenfolge: async () => {
+    const r = [];
+    for (const P of [0, 1]) {
+      const O = 1 - P, lauf = async (a, b, karte, phase, o) => { const g = await game(...(P ? [b, a] : [a, b]), { active: P, phase }); await g.play(P, karte, o); return g; }, hp = (g) => [P, O].map(p => [0, 1, 2].map(h => g.hp(p, h)));
+      const a = await lauf({ hand: ['MOE Bomb'], heroes: [{ sup: ['Bomblebee'] }] }, { heroes: [{ sup: [BIRD] }] }, 'MOE Bomb', 2);
+      const b = await lauf({ hand: ['Cataclysm'], heroes: [{ hp: 60, maxHp: 400, abil: [DM], sup: ['Cheering Rabbit'] }] }, {}, 'Cataclysm', 3, { hero: 0 });
+      const c = await lauf({ hand: ['MOE Bomb'], heroes: [{ name: 'Bubbles, the Bouncy Bunny' }, { sup: [BIRD] }] }, { heroes: [{}, { sup: [BIRD] }] }, 'MOE Bomb', 2);
+      r.push([hp(a), hp(b), [P, O].map(p => c.sup(p)[1][0])]);
+    }
+    return [JSON.stringify(r[0]) === JSON.stringify(r[1]), r[0]];
+  },
+  // Bomblebee, Carpet, Dive und Time Bomblebee: fallen sie im selben Schlag wie das gegnerische Ziel, reagieren sie nicht; überleben sie ihn, schon
+  bienen: async () => {
+    const r = [];
+    for (const karte of ['Bomblebee', 'Carpet Bomblebee', 'Dive Bomblebee', 'Time Bomblebee']) for (const lebt of [false, true]) {
+      const g = await game({ hand: ['Cataclysm'], heroes: [{ abil: [DM], sup: [BIRD] }] }, { heroes: [{ sup: [karte] }] }, { phase: 3, mut: (g) => { for (const i of g.e.cardInstances) if (i.zone === 'support') i.counters.currentHp = i.name === karte && lebt ? 500 : 10; } });
+      await g.play(0, 'Cataclysm', { hero: 0 }); r.push([karte, lebt, g.sup(1)[0][0], zahl(g, /Bomblebee/), [0, 1, 2].map(h => g.hp(0, h)), g.ps[0].abilityZones[0].flat().length, g.inst(1, 0, 0)?.counters.bombCounters || 0]);
+    }
+    return r;
+  },
+  // Sacred Hammer of the Volcano: fällt der Träger durch den Rückschlag mitten in seinem eigenen Flächenschlag, gilt sein Bonus für die Creatures desselben Schlags weiter
+  hammer: async () => {
+    const r = [];
+    for (const hp of [400, 20]) {
+      const g = await game({ hand: ['Whirlwind Strike'], heroes: [{ hp, maxHp: 400, atk: 30, abil: [KF], sup: ['Sacred Hammer of the Volcano'] }] }, { heroes: [{ sup: ['Heirloom Flower Rose', BIRD] }] }, { phase: 3, mut: (g) => { for (const i of g.e.cardInstances) if (i.name === BIRD) { i.counters.burned = true; i.counters.currentHp = i.counters.maxHp = 500; } } });
+      g.on(/Whirlwind/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Whirlwind Strike', { hero: 0 }); r.push([hp, g.hp(0, 0), g.hp(1, 0), g.hp(1, 0, 1)]);
+    }
+    return r;
+  },
+  // Heat Wave und Poison Pollen: treffen sie beide Seiten, wird auf jedem Sitz zuerst der Zugspieler nach seinen Reaktionen gefragt
+  hitzewelle: async () => {
+    const r = [];
+    for (const [karte, abil] of [['Heat Wave', DM], ['Poison Pollen', DE]]) for (const P of [0, 1]) {
+      const st = { poisoned: { appliedTurn: 4, appliedBy: 1 - P, stacks: 1 } }, seite = (hand) => ({ hand, heroes: [{ abil: [abil] }, { sur: 'Cactus Creature', st, abil: [SM] }] });
+      const S = [seite(P ? [] : [karte]), seite(P ? [karte] : [])], g = await game(S[0], S[1], { active: P, phase: 3 }); g.on(/Cactus/, { cancelled: true }, { always: true });
+      await g.play(P, karte, { hero: 0 }); r.push([karte, g.find(/Cactus/).map(f => f.pi === P ? 'Zugspieler' : 'Gegner')]);
+    }
+    return r;
+  },
 };
 
 (async () => {

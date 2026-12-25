@@ -68,9 +68,11 @@ function bomblebeeHoptUsed(gs, inst) {
  * Their hookCtx shapes differ slightly:
  *   onCreatureDeath → ctx.creature = { name, owner, originalOwner, heroIdx, zoneSlot, instId }
  *   onHeroKO        → ctx.hero     = the dead hero object (no owner field — must look it up)
- * Returns true iff the defeated target was on the listener's opponent's side.
+ * Returns true iff the defeated target was on the listener's opponent's side
+ * and the listener itself is not falling in the same strike.
  */
 function isOpponentTargetDeath(ctx, listenerOwner) {
+  if (ctx._engine?.istTodgeweiht?.(ctx.card)) return false;   // fällt die Bomblebee im selben Schlag, reagiert sie nicht (Spielgestalter 25.12.2026, wie Loyal Terrier)
   if (ctx.creature) {
     // Use the CONTROLLER (gameplay side) for attribution. A creature
     // currently controlled by opp dies → from listenerOwner's POV that

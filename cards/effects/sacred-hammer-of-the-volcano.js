@@ -84,7 +84,7 @@ module.exports = {
     // ★ W39a (Al, 22.10.2026: alle Attack-Leser): „hits a Burned target with an Attack" gilt auch für eine brennende KREATUR als Ziel (bisher nur der Heldenpfad `beforeDamage`).
     beforeCreatureDamageBatch: (ctx) => {
       const hero = ctx.attachedHero;
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx._engine.heldTodAufgeschoben(hero))) return;   // im selben Schlag gefallen: zählt noch
       const atk = hero.atk || 0;
       if (atk <= 0) return;
       for (const e of (ctx.entries || [])) {

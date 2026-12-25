@@ -85,10 +85,10 @@ module.exports = {
       // ── ★ W15a (Al, R01-10 + Q156): Fläche ohne Schaden — „hit by"-Surprises und Hand-Reaktionen über alle Ziele des Bretts, nach der Kostenzahlung ──
       {
         const ziele = [];
-        for (let p = 0; p < gs.players.length; p++) {
+        for (const p of engine.seitenFolge()) {
           (gs.players[p]?.heroes || []).forEach((h, hi) => { if (h?.name && h.hp > 0) ziele.push({ type: 'hero', owner: p, heroIdx: hi }); });
         }
-        for (const inst of engine.cardInstances) {
+        for (const inst of engine.instanzenNachSeiten()) {
           if (inst.zone !== 'support' || inst.faceDown) continue;
           const cd = inst.counters?._cardDataOverride || cardDB[inst.name];
           if (!cd || !hasCardType(cd, 'Creature')) continue;
@@ -116,7 +116,7 @@ module.exports = {
       // default "Negated" (which is reserved for Dark Gear et al.).
       // Every targeted creature also gets the purple cosmic spiral.
       let creaturesNulled = 0;
-      const kreaturen = engine.cardInstances.filter(c => c.zone === 'support');
+      const kreaturen = engine.instanzenNachSeiten().filter(c => c.zone === 'support');
       await engine.mitSchutzVorab(kreaturen, 'Null Zone', async () => {   // Queen of Kings [B]: der Schutz gilt nach dem Stand vor dem Schlag
       for (const inst of kreaturen) {
         if (inst.zone !== 'support') continue;
@@ -138,7 +138,7 @@ module.exports = {
       // fields, so no extra bookkeeping is needed. Each affected hero
       // also gets the purple cosmic spiral.
       let heroesNulled = 0;
-      for (let playerIdx = 0; playerIdx < gs.players.length; playerIdx++) {
+      for (const playerIdx of engine.seitenFolge()) {
         const ps = gs.players[playerIdx];
         if (!ps) continue;
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {

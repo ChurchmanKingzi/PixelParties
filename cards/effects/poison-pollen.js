@@ -43,7 +43,7 @@ module.exports = {
       const toPoison = []; // currently Stunned → receive Poison
       const toStun   = []; // currently Poisoned → receive Stun
 
-      for (let p = 0; p < engine.playerCount(); p++) {
+      for (const p of engine.seitenFolge()) {
         const ps = gs.players[p];
         if (!ps) continue;
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
@@ -58,7 +58,7 @@ module.exports = {
       // Creatures — pulled from engine.cardInstances so creatures on dead
       // heroes are still targeted (same convention as the earlier
       // dead-hero creature-targeting fixes).
-      for (const inst of engine.cardInstances) {
+      for (const inst of engine.instanzenNachSeiten()) {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;
