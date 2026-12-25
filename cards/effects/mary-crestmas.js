@@ -126,7 +126,7 @@ module.exports = {
       // Abwurf per Boris, wird nichts abgeworfen — der Abwurf ist Marys Preis, die Schadens-Negation gilt trotzdem (Kosten überspringen negiert
       // den Effekt nicht; Rückfrage an Al).
       if (engine.gs.firstTurnProtectedPlayer === oi) return;
-      if (await engine.checkHandInteractionReaction(oi, 'discard', { byPi: pi, count: 1, sourceName: CARD_NAME })) return;
+      if (await engine.checkHandInteractionReaction(oi, 'discard', { byPi: pi, count: 1, sourceName: CARD_NAME })) { engine.gs.players[pi]._maryNegateUsed = engine.gs.turn; return; }   // negiert: verbraucht
       const borisIgnoriert = await engine.borisVerzicht(oi, 1, { source: CARD_NAME, sourceOwner: pi });
 
       let dRes = { cardName: null };

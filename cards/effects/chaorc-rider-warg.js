@@ -193,7 +193,7 @@ module.exports = {
       const pi = ctx.card.controller ?? ctx.card.owner;
       const platz = { seite: engine.physicalSide(ctx.card), heroIdx: ctx.card.heroIdx, zoneSlot: ctx.card.zoneSlot };   // vor dem Umbuchen merken
       const ps = gs.players[pi];
-      if (!ps || (ps.hand || []).length === 0) return; // need a card to discard
+      if (!ps || engine.handSizeWithoutResolving(pi) === 0) return; // need a card to discard (die gerade auflösende Karte zahlt nicht)
 
       // Die Frage erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit dem Warg noch in der Zone zeigte der Client ihn während der Frage
       // nach seinem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js). `treatAsSacrificed` ist ohnehin für Kreaturen gebaut, die das Brett schon verlassen haben.
@@ -209,7 +209,7 @@ module.exports = {
         cancellable: true,
       });
       if (!ok) return;
-      if ((ps.hand || []).length === 0) return;
+      if (engine.handSizeWithoutResolving(pi) === 0) return;
 
       // Force-discard ONE chosen card. `ctx.discardCards` just pops the
       // end of the hand with no chooser — use the proper force-discard

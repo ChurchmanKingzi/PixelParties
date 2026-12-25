@@ -80,8 +80,8 @@
 const { baseCardName, jeNameEinmal } = require('./_hooks');
 const {
   countDifferentRebelliokaiInDiscard,
-  isRebelliokaiCreature,
   payRebelliokaiCost,
+  zaehltNachKosten,
 } = require('./_rebelliokai-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { ablagePlatz, zaehleInAblage } = require('./_future-tech-shared');   // auch eine Prototypes, die gerade so heißt, bezahlt die Kosten
@@ -129,21 +129,9 @@ module.exports = {
       if (!andereHandIndizes(ps, CARD_NAME).some(i => mischbar.has(i))) return false;
     }
 
-    const ds = ps.discardPile || [];
-    // Cost: at least 1 Tanuki must be in discard to delete.
-    const tanukiCount = zaehleInAblage(gs, pi, COST_NAME);
-    if (tanukiCount === 0) return false;
-
-    // Bounce-budget feasibility: after deleting one Tanuki, the
-    // remaining discard must still contain at least one differently-
-    // named Rebelliokai Creature (so the player can shuffle ≥ 1 card
-    // back — the new minSelect-1 floor on the hand-pick prompt).
-    //   • 2+ Tanukis in discard ⇒ post-cost still has ≥ 1 (Tanuki
-    //     itself), regardless of other Rebelliokai. Spell viable.
-    //   • exactly 1 Tanuki ⇒ post-cost loses Tanuki entirely; need at
-    //     least one OTHER Rebelliokai Creature in the discard.
-    if (tanukiCount >= 2 && ds.includes(COST_NAME)) return true;
-    return ds.some(n => n !== COST_NAME && isRebelliokaiCreature(n, engine));
+    // Kosten: ein Tanuki in der Ablage; danach muss noch eine „Rebelliokai" Creature übrig sein (sonst 0 Karten zu mischen).
+    if (zaehleInAblage(gs, pi, COST_NAME) === 0) return false;
+    return !engine || zaehltNachKosten(engine, pi, COST_NAME);
   },
 
   // ★ W4b (Al, Welle 4): die Kosten („Delete 1 … from your discard pile to play this card") werden VOR dem Reaktionsfenster

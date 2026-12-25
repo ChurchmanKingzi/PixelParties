@@ -120,6 +120,8 @@ module.exports = {
       // Wird negiert, entfaellt Ansehen UND Wegnehmen.
       if (await engine.checkHandInteractionReaction(oi, 'reveal',
             { byPi: pi, count: (ops.hand || []).length, sourceName: 'Letter of Misinformations' })) {
+        if (!gs.hoptUsed) gs.hoptUsed = {};
+        gs.hoptUsed[hoptKey] = gs.turn;   // auch negiert verbraucht („once per turn")
         engine.log('letter_of_misinformations_negated', { player: gs.players[pi]?.username });
         engine.sync();
         return;

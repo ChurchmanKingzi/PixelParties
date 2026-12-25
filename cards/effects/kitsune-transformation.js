@@ -99,7 +99,7 @@ const { schoolSpellSeenThisTurn } = require('./_log-scan-shared.js');
 
 // v875: Namensvergleiche ueber den BASISNAMEN — „[B]"/„[W]" sind
 // Kosmetik (siehe CARD_API, „Namen vergleichen").
-const { baseCardName, isPileCreature } = require('./_hooks');   // Stapel-Suche: Artifact Creatures zaehlen als Creature (Als Ruling 9.10.)
+const { baseCardName, isPileCreature, jeNameEinmal } = require('./_hooks');   // Stapel-Suche: Artifact Creatures zaehlen als Creature (Als Ruling 9.10.)
 const CARD_NAME    = 'Kitsune Transformation';
 const KITSUNE_NAME = 'Rebelliokai Kind Kitsune';
 const MAX_PICK     = 3;
@@ -214,7 +214,6 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const distinctNames = new Set();
       for (const cn of (ps.discardPile || [])) {
-        if (distinctNames.has(baseCardName(cn))) continue;
         const cd = cardDB[cn];
         if (!cd) continue;
         if (!isPileCreature(cd)) continue;
@@ -252,15 +251,15 @@ module.exports = {
       const deckCreatureSet = new Set();
       for (const cn of (ps.mainDeck || [])) {
         const cd = cardDB[cn];
-        if (isPileCreature(cd)) deckCreatureSet.add(cn);
+        if (isPileCreature(cd)) deckCreatureSet.add(baseCardName(cn));   // „[B]"/„[W]" = ein Name
       }
       const gallery = galleryNames.map(name => ({
         name,
         source: 'discard',
-        cost:   deckCreatureSet.has(name) ? 2 : 1,
+        cost:   deckCreatureSet.has(baseCardName(name)) ? 2 : 1,
       }));
 
-      const cap = Math.min(MAX_PICK, gallery.length);
+      const cap = Math.min(MAX_PICK, jeNameEinmal(galleryNames).length);
       // Two gates active simultaneously:
       //   • requiredUniqueNames + requiredUniqueCount: must include
       //     Kitsune. Confirm button stays disabled until Kitsune is
@@ -276,6 +275,7 @@ module.exports = {
         minSelect:           1,
         requiredUniqueNames: [KITSUNE_NAME],
         requiredUniqueCount: 1,
+        distinctNames:       true,
         uniqueGateLabel:     'Kitsune required',
         maxBudget:           deckCreatureSet.size,
         hideCostUI:          true,
@@ -289,7 +289,7 @@ module.exports = {
         return;
       }
 
-      const recycleNames = pick.selectedCards.slice(0, cap);
+      const recycleNames = jeNameEinmal(pick.selectedCards).slice(0, cap);
       // Defensive re-check: the gate already prevents confirm without
       // Kitsune, but a malformed payload would otherwise fall through
       // and recycle the wrong set.
@@ -311,10 +311,10 @@ module.exports = {
       }
 
       // ── Step 2: tutor N differently-named Creatures from deck ──
-      const recycledSet = new Set(recycled);
+      const recycledSet = new Set(recycled.map(baseCardName));
       const deckCounts = {};
       for (const cn of (ps.mainDeck || [])) {
-        if (recycledSet.has(cn)) continue;
+        if (recycledSet.has(baseCardName(cn))) continue;
         const cd = cardDB[cn];
         if (!cd) continue;
         if (!isPileCreature(cd)) continue;
@@ -326,7 +326,7 @@ module.exports = {
 
       const tutored = [];
       if (deckGallery.length > 0) {
-        const tutorCap = Math.min(N, deckGallery.length);
+        const tutorCap = Math.min(N, jeNameEinmal(deckGallery, c => c.name).length);
         // Mandatory pick — rule says "choose the same number". We let
         // `minSelect = tutorCap` enforce that the player can't bail out
         // (if the deck has fewer eligible Creatures than N, they pick
@@ -337,13 +337,14 @@ module.exports = {
           cards:       deckGallery,
           selectCount: tutorCap,
           minSelect:   tutorCap,
+          distinctNames: true,
           title:       CARD_NAME,
           description: `Choose ${tutorCap} Creature${tutorCap === 1 ? '' : 's'} with different names from your deck to add to your hand.`,
           confirmLabel: '✨ Search!',
           cancellable:  false,
         });
         if (pickDeck && Array.isArray(pickDeck.selectedCards)) {
-          for (const name of pickDeck.selectedCards.slice(0, tutorCap)) {
+          for (const name of jeNameEinmal(pickDeck.selectedCards).slice(0, tutorCap)) {
             // Explicit deck → hand flight. The hand-grew auto-detector
             // would otherwise read the recycle step's lingering
             // `discardDecreased = true` signal (recycling shrank the

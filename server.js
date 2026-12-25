@@ -10177,6 +10177,12 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     if (heroIdx < 0) return _bail('herolose Karte: kein eigener Held kann die Aktion buchen (Platzhalter)');
   }
   const heroIdxPub = heroless ? -1 : heroIdx;
+  // Wirkt eine übernommene Creature (Wolflesia unter Treacherous Crystal), steht sie in der Spalte des Gegners: ihre Brettseite ist die Adresse der Aktion.
+  if (viaCreatureInstId != null && charmedOwner == null) {
+    const c = room.engine.cardInstances.find(i => i.id === viaCreatureInstId);
+    const seite = c?.zone === 'support' ? room.engine.physicalSide(c) : pi;
+    if (seite !== pi) charmedOwner = seite;
+  }
 
   // ★ 14.12.2026 (Spielgestalter: Kreaturen als Wirker ignorieren Einschränkungen am Helden ihrer Spalte): die gewählte Kreatur (Wolflesia) geht mit in die Prüfung (`kreaturWirkerId`).
   const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation, ...(viaCreatureInstId != null ? { kreaturWirkerId: viaCreatureInstId } : {}) });

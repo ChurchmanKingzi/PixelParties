@@ -18,8 +18,8 @@
 //     damit die Deck-Suche beim Beschwoeren keine Kopie davon anbietet.
 //     Ohne Opfer (normale Aktion) gibt es keine Einschraenkung.
 //   · Wird DIESE Kreatur geopfert, um eine "Drago"-Kreatur zu
-//     beschwoeren (Quelle des Opfers = Drago-Kreatur), zieht der
-//     Besitzer eine Karte.
+//     beschwoeren (das Opfer zahlt gerade deren Beschwoerung), zieht
+//     der Kontrolleur eine Karte.
 // ═══════════════════════════════════════════
 
 const T = require('./_teocuilatl-shared');
@@ -181,7 +181,7 @@ module.exports = {
       if (ctx.card.zone !== 'support') return;                          // nur vom Brett (Hand-Kopien zaehlen nicht)
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
-      if (!isDragoCreatureName(engine, ctx.source?.name)) return;       // Opfer fuer eine "Drago"-Kreatur
+      if (!isDragoCreatureName(engine, engine._beforeSummonInFlight?.cardName)) return;   // „to summon a "Drago" Creature": gerade wird DEREN Beschwoerung bezahlt — nicht jedes Opfer fuer eine Drago-Karte (Green Dragoneers Schaden)
       // Es zieht, wer den Dragoneer im Moment des Opferns kontrolliert — auch wenn der Gegner ihn opfert (Spielgestalter 22.12.2026).
       await engine.nachOpfer(ctx.creature, async () => {   // ein gerettetes Opfer löst nichts aus
         await engine.actionDrawCards(pi, 1);
