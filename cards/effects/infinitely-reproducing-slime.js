@@ -118,6 +118,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
 
+      if (engine.getSummonBlockedFor(pi, CARD_NAME)) return;   // „place" ist Beschwörung: unter einer Sperre (Grinning Cat auf der Hand …) kein Angebot
       const zones = placementZones(engine, pi);
       if (zones.length === 0) return;
 
@@ -193,7 +194,10 @@ module.exports = {
         ...(source === 'deck' ? { hookExtras: engine.deckHookExtras() } : {}),   // v1393
       });
       const inst = placed?.inst || null;
-      if (!inst) return;
+      if (!inst) {
+        if (source === 'deck') engine.returnToPile(ps, 'deck', CARD_NAME);   // nicht gelandet: zurück ins Deck (Handkarten bleiben ohnehin liegen)
+        return;
+      }
 
       // „negate its effect until the beginning of your next turn" —
       // Necromancy-Muster. gs.turn ist die laufende eigene Runde, die

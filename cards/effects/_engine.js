@@ -22133,12 +22133,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Ausnahmen: Wiederbelebung (`skipBeforeSummon`, Rewrite History/Zombified Assault - keine Beschwoerung im
     // Sinn der Sperre; ein Platzieren mit `skipBeforeSummon` — Guardian's Appearance, „ignoring ITS summoning restrictions" — bleibt gesperrt) und `_ignoreSummonLock` (Old Couple setzt den Riegel bewusst VOR der eigenen Beschwoerung).
     if (!opts._ignoreSummonLock && (!opts.skipBeforeSummon || (opts.isPlacement && !opts.wiederbelebung))) {
-      const _sps = this.gs.players[opts.controller ?? playerIdx];
+      // „You cannot summon …" trifft den BESCHWÖRER: legt er die Creature dem Gegner hin (Arrival: `_summonedByPlayer`), zählt nicht dessen Sperre.
+      const _von = isSeat(this, opts.hookExtras?._summonedByPlayer) ? opts.hookExtras._summonedByPlayer : (opts.controller ?? playerIdx);
+      const _sps = this.gs.players[_von];
       if (_sps?.summonLocked) {
         this.log('summon_blocked', { card: cardName, reason: 'summonLocked', heroIdx });
         return false;
       }
-      if (this.getSummonBlockedFor(opts.controller ?? playerIdx, cardName)) {   // Teil-Sperren: Greatmaw Remora, Grinning Cat auf der Hand
+      if (this.getSummonBlockedFor(_von, cardName)) {   // Teil-Sperren: Greatmaw Remora, Grinning Cat auf der Hand
         this.log('summon_blocked', { card: cardName, reason: 'partial_summon_lock', heroIdx });
         return false;
       }
@@ -29014,6 +29016,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _takeFromPileCore(pi, ps, arr, pile, idx, name, opts) {
     const _platzInst = pile === 'discard' ? this._ablageInstanzAnPlatz(pi, idx) : undefined;
     this._letheTakeAt(ps, pile, idx);   // v1443: Stempel GENAU dieses Platzes
+    if (pile === 'deck' && opts.genauDiese && this.gs._stufenMarken) Stufenmarken.weg(this, pi, 'md', idx, 1);   // die Kopie an DIESEM Platz, nicht die am stärksten gesenkte (exaktes Level: Argos, Life-Searcher)
     arr.splice(idx, 1);
     if (pile === 'discard') this._rueckkehrBuchen(name);   // The White Eye: zurück in die Ablage (geplatzter Griff) ist kein neues Ablegen (`_rueckkehrBuch`)
     // ★★ v1222: Verlaesst eine Karte die HAND, wird sofort abgeglichen.
@@ -47510,7 +47513,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     let gateSeite = targetOwnerIdx;
     let gateOpts = {};
     for (const entry of this._getAllSurpriseEntries(targetOwnerIdx)) {
-      if (entry.isBakhmSlot) continue;
+      if (entry.isBakhmSlot || entry.offen) continue;
       const script = loadCardEffect(entry.cardName);
       if (script?.isDefendingGate) {
         const nutzer = this._surpriseAnwender(targetOwnerIdx, entry, (hi, o) => this._canHeroActivateSurprise(entry.seite, hi, entry.cardName, o))[0];   // mit Brain Spider auch ein anderer Hero
@@ -47838,6 +47841,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Brettseite der Zone. Bakhm-Slots ebenso (Spielgestalter 24.12.2026: „genau wie normale Surprises auch"): die verdeckte Karte
    * gehorcht, wer Bakhm kontrolliert (`gebundeneAbgleichen`); erst aufgedeckt ist sie eine eigenständige Creature.
    *
+   * `offen: true` = die Surprise liegt schon AUFGEDECKT in ihrer Zone (Spider Silk Bridge, Glass Wall): sie zählt weiter als Surprise auf dem Brett (Detection, Mizune), ist aber ausgelöst und
+   * darf nicht noch einmal aktiviert werden — jeder Aktivierungsweg überspringt sie.
+   *
    * NUR FUERS AKTIVIEREN: Bakhm-Slots fehlen bei totem, eingefrorenem, betaeubtem/umsponnenem oder negiertem Bakhm (er kann sie dann
    * nicht ausloesen). Ob eine Karte als Surprise EXISTIERT, zaehlt, waehlbar ist, abgelegt/aufgedeckt werden kann, sagt
    * `surprisesAufBrett` (Ruling 2.12.2026: „Eine Surprise in einer Bakhm-Zone gilt als Surprise").
@@ -47861,6 +47867,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           isBakhmSlot: false,
           zoneSlot: -1,
           seite,
+          offen: this.cardInstances.some(c => c.owner === seite && c.zone === ZONES.SURPRISE && c.heroIdx === heroIdx && c.name === surpriseZone[0] && c.faceDown === false),
         });
       }
     }
@@ -48199,6 +48206,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs.surprisePending = true;
     try {
     for (const entry of entries) {
+      if (entry.offen) continue;   // schon ausgelöst, liegt offen da (auch für einen anderen Anwender über Brain Spider)
       if (!this._surpriseEintragNochDa(entry)) continue;   // 5.12.2026: inzwischen (Kette) schon ausgelöst/weg — nicht aus der alten Liste erneut anbieten
       const script = loadCardEffect(entry.cardName);
       if (!script?.isSurprise || !script[triggerFlag]) continue;
@@ -53850,6 +53858,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // surprise whose script opts in to creature/hero damage triggers.
     // Ruling 2.12.2026 („Bakhms Support Zones gelten komplett als Surprise Zones, wenn Surprises face-down darin sind"): auch die Bakhm-Slots (Banner Bearer), über den Bakhm-Slot-Weg.
     for (const entry of this._getAllSurpriseEntries(reaktor)) {
+      if (entry.offen) continue;
       const seite = entry.seite;
       const hi = entry.heroIdx;
       const hostHero = this.gs.players[seite]?.heroes?.[hi];

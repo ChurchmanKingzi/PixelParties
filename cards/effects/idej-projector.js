@@ -33,6 +33,8 @@ const CARD_NAME = 'Idej Projector';
 // Creature EFFECT (Hero effects, Abilities, Artifacts, Potions are excluded.)
 // Ein aktiver Kreatureneffekt ist das Kettenglied `CreatureEffect` (server.js, _engine.js); `Creature` ist das bloße Ausspielen der Kreatur — kein Effekt, kein Angebot.
 const REACTABLE_TYPES = ['Attack', 'Spell', 'CreatureEffect'];
+/** Die Aktivierung einer Surprise-CREATURE ist ein Creature-Effekt (wie Jumper Spider sie sieht); Spell-/Attack-Surprises stehen danach noch als `Spell`/`Attack` in der Kette (nur dort fragen). */
+const istCreatureSurprise = (engine, link) => !!link.isSurpriseActivation && engine._getCardDB()[link.cardName]?.cardType === 'Creature';
 
 /** Piles (hand / deck / discard) that hold ≥1 Idej Projection. */
 function projectionSources(ps, engine, pi) {
@@ -74,6 +76,7 @@ module.exports = {
   isTargetingArtifact: true,   // keep out of creature / equipment paths
   proactivePlay: true,         // Reaction subtype — opt into proactive play
   isReaction: true,            // …and chain-reaction eligible
+  reactsToSurpriseActivation: true,   // öffnet das Fenster auch bei Surprise-Creatures (Cybug ANTS, Jumper Spider …)
 
   // Proactive gate.
   canActivate(gs, pi, engine) {
@@ -89,7 +92,7 @@ module.exports = {
     if (!eng || !chainCtx?.chain || chainCtx.chain.length < 1) return false;
     const lastLink = chainCtx.chain[chainCtx.chain.length - 1];
     if (!lastLink || lastLink.owner === pi) return false;          // opponent's
-    if (!REACTABLE_TYPES.includes(lastLink.cardType)) return false; // Attack/Spell/Creature effect
+    if (!REACTABLE_TYPES.includes(lastLink.cardType) && !istCreatureSurprise(eng, lastLink)) return false; // Attack/Spell/Creature effect
     return canUseProjector(gs, pi, eng);
   },
 

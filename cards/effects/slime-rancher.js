@@ -54,6 +54,7 @@ module.exports = {
       if (SLIMES_NOT_DOUBLED.has(entering.name)) return;
 
       const engine = ctx._engine;
+      const vorher = entering.counters?._summonFizzledTurn;   // Ergebnis der ERSTEN Auslösung: die zusätzliche sagt nichts darüber (Sandy Blob, der erst danach hört)
       const cardData = engine._getCardDB()[entering.name];
       if (!cardData || cardData.archetype !== 'Slimes') return;
 
@@ -62,6 +63,7 @@ module.exports = {
       // don't accidentally re-trigger other listeners. Cloudy / Shadowy
       // are pre-filtered above so the effect-level HOPT they enforce
       // internally is never bypassed.
+      if (entering.counters) delete entering.counters._summonFizzledTurn;
       await engine.runHooks('onPlay', {
         _onlyCard: entering,
         playedCard: entering,
@@ -80,6 +82,8 @@ module.exports = {
         _skipReactionCheck: true,
         _slimeRancherDouble: true,
       });
+      if (vorher !== undefined) entering.counters._summonFizzledTurn = vorher;
+      else if (entering.counters) delete entering.counters._summonFizzledTurn;
     },
   },
 };

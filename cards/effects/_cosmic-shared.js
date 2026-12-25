@@ -122,6 +122,11 @@ function invaderLimitAllows(engine, pi, targetName) {
   return true;
 }
 
+/** Deckplatz einer Kopie von `name` mit GENAU diesem Level (-1 = keine): eine Kopie kann dauerhaft gesenkt sein (Rocky Slime). Entnahme mit `genauDiese: true`. */
+function deckPlatzMitLevel(engine, pi, name, lvl) {
+  return (engine.gs.players[pi]?.mainDeck || []).findIndex((n, i) => n === name && engine.kreaturStufeIn(pi, n, 'deck', i) === lvl);
+}
+
 /**
  * Live, non-face-down Cosmic Depths Creature instances controlled by pi.
  */
@@ -316,12 +321,11 @@ function geteilteSlotsBeiderSeiten(engine, tokenName = INVADER_TOKEN_NAME) {
     const ps = engine.gs.players[pi];
     if (!ps) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name) continue;
+      const h = ps.heroes[hi];   // auch die Spalte eines gelöschten Heroes („place", Nr. 117)
       const zones = ps.supportZones?.[hi] || [[], [], []];
       for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, hi, zi, tokenName, pi)) {
-          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name, shared: true, stackDepth: zones[zi].length });
+          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: require('./_zonen-ziele-shared').spaltenName(h, hi), shared: true, stackDepth: zones[zi].length });
         }
       }
     }
@@ -369,6 +373,7 @@ module.exports = {
   isCosmicCard,
   canSummonInvaderViaSource,
   invaderLimitAllows,
+  deckPlatzMitLevel,
   ownCosmicCreatures,
   getChangeCounters,
   setChangeCounters,

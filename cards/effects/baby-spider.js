@@ -109,7 +109,7 @@ function getEligibleTargets(engine, pi) {
     const hi = e.heroIdx;
     const cardName = e.cardName;
     const script = loadCardEffect(cardName);
-    if (!script?.isSurprise) continue;
+    if (!script?.isSurprise || e.offen) continue;   // offen liegend (Spider Silk Bridge) = schon ausgelöst
     if (script.canTelekinesisActivate === false || typeof script.onSurpriseActivate !== 'function') continue;
     if (typeof script.canTelekinesisActivate === 'function'
         && !script.canTelekinesisActivate(engine, pi)) continue;
