@@ -14,28 +14,25 @@
 'use strict';
 
 const shared = require('./_mut-ant-shared');
+const { usesLeft, spendUse } = require('./_charges');
 
 const CARD_NAME = 'Mut-Ant Soldier';
 const SCHADEN = 10;
 const MAX_JE_ZUG = 3;
 const STICH_MS = 420;
 
-function verbraucht(ctx) {
-  const c = ctx.card.counters || {};
-  return c.mutSoldat?.turn === ctx._engine.gs.turn ? c.mutSoldat.n : 0;
-}
+const LADUNG = { key: 'mutSoldat', max: MAX_JE_ZUG };
+const uebrig = (ctx) => usesLeft(ctx.card, ctx._engine.gs, LADUNG);
 
 async function gegenschlag(ctx) {
   const engine = ctx._engine;
-  if (engine.gs.result || verbraucht(ctx) >= MAX_JE_ZUG) return;
+  if (engine.gs.result || uebrig(ctx) <= 0) return;
   const platz = shared.kartenPlatz(engine, ctx.card);
   const ziel = await shared.waehleZiel(ctx, {
     schaden: SCHADEN, titel: CARD_NAME,
-    text: (n) => `A Mut-Ant took damage! Deal ${n} damage to any target? (${MAX_JE_ZUG - verbraucht(ctx)} left this turn)`,
+    text: (n) => `A Mut-Ant took damage! Deal ${n} damage to any target? (${uebrig(ctx)} left this turn)`,
   });
-  if (!ziel || verbraucht(ctx) >= MAX_JE_ZUG) return;
-  if (!ctx.card.counters) ctx.card.counters = {};
-  ctx.card.counters.mutSoldat = { turn: engine.gs.turn, n: verbraucht(ctx) + 1 };
+  if (!ziel || !spendUse(ctx.card, engine.gs, LADUNG)) return;
   shared.bild(engine, 'mut_stachel', platz, [shared.zielPlatz(ziel)]);
   await engine._delay(STICH_MS - 120);
   await shared.trifft(ctx, ziel, SCHADEN);
@@ -43,6 +40,7 @@ async function gegenschlag(ctx) {
 }
 
 module.exports = {
+  chargesPerTurn: MAX_JE_ZUG, chargeKey: LADUNG.key,   // Ladungsanzeige oben rechts
   activeIn: ['support'],
   requiresTarget: true,
 

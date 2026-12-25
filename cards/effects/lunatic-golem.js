@@ -223,8 +223,7 @@ module.exports = {
       if (!target || target.maxHp === undefined) return; // hero targets only
       const host = hostHeroOf(engine, ctx.card);
       if (!host || target !== host.hero) return;
-      ctx.setAmount(0);
-      ctx.cancel?.();
+      ctx.setAmount(0);   // nur der Schaden: der Treffer gilt, Zusatzwirkungen (Freeze von Icebolt …) bleiben
     },
   },
 };
