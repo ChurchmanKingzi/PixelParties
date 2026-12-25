@@ -74,7 +74,7 @@ module.exports = {
         await engine.actionDealCreatureDamage(
           { name: 'Fireshield', owner: pi, heroIdx: targetHeroIdx, ...(seite !== pi ? { heroOwner: seite } : {}) },
           rc, recoil, 'other',
-          { sourceOwner: pi, canBeNegated: false },
+          { sourceOwner: pi, canBeNegated: true },
         );
       }
       engine.log('fireshield_recoil', {

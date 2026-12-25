@@ -58,6 +58,7 @@ const CARD_NAME = 'Taio, Absorber of the Mountain\'s Heart';
 const HOPT_KEY  = 'taio-mountains-heart-followup';
 
 module.exports = {
+  jeSpellEinmal: 'Destruction Magic',   // Chaos Magic und der Destruction Spell, zu dem sie wurde, sind EIN Spell (Engine `_wurdeZu`)
   activeIn: ['hero'],
 
   // Als Vorgabe 29.9.: `heroOwner` = Brettseite eines geliehenen Helden.

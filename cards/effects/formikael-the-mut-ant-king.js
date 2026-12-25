@@ -23,6 +23,7 @@
 
 'use strict';
 
+const { schadenKommt } = require('./_hooks');
 const shared = require('./_mut-ant-shared');
 
 const CARD_NAME = shared.KING;
@@ -240,14 +241,14 @@ module.exports = {
   hooks: {
     beforeDamage: (ctx) => {
       const bonus = schadensBonus(ctx);
-      if (!bonus || ctx.cannotBeIncreased || !(ctx.amount > 0)) return;
+      if (!bonus || ctx.cannotBeIncreased || !schadenKommt(ctx)) return;
       if (eigeneMutAntQuelle(ctx._engine, ctx.source, ctx.cardOwner)) ctx.modifyAmount(bonus);
     },
     beforeCreatureDamageBatch: (ctx) => {
       const bonus = schadensBonus(ctx);
       if (!bonus) return;
       for (const e of ctx.entries || []) {
-        if (e.cancelled || e.cannotBeIncreased || e.kettenFolge || !(e.amount > 0)) continue;
+        if (e.cancelled || e.cannotBeIncreased || e.kettenFolge || !schadenKommt(e)) continue;
         if (eigeneMutAntQuelle(ctx._engine, e.source, ctx.cardOwner)) e.modifyAmount(bonus);
       }
     },

@@ -35,7 +35,7 @@ function rueckstossAufKreatur(engine, spellCtx, o) {
   };
   const { dealDamage, dealTrueDamage, healHero } = spellCtx;
   spellCtx.dealDamage = async (target, amount, type, opts) => (umlenken(target)
-    ? engine.actionDealCreatureDamage(spellInst, kreatur, amount, type || 'other', { sourceOwner: pi, canBeNegated: false })
+    ? engine.actionDealCreatureDamage(spellInst, kreatur, amount, type || 'other', { sourceOwner: pi })
     : dealDamage(target, amount, type, opts));   // opts (festesZiel …) durchreichen
   spellCtx.dealTrueDamage = async (target, amount, type, opts) => (umlenken(target)
     ? engine.actionDealTrueDamage(spellInst, kreatur, amount, { ...(opts || {}), type: type || 'other' })

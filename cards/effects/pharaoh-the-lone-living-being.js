@@ -79,6 +79,7 @@ function placeCounterIfDivinityNeeded(ctx, cd, noetig) {
 }
 
 module.exports = {
+  jeSpellEinmal: true,   // Chaos Magic, die zu einem anderen Spell wurde, ist EIN Spell (Engine `_wurdeZu`)
   activeIn: ['hero'],
   liestDivinityBeleg: true,   // Engine merkt je Beschwörung, ob Divinity nötig war (`divinityMerken`)
   // Puzzle-Editor: Divinity Counter per Klick auf den Helden.

@@ -10930,16 +10930,6 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     }
     if (cardData.cardType === 'Spell') room.engine.thaliaNotiereSupportZauber(pi, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
     if (!gs._spellNegatedByEffect) {
-      // Per-player, whole-game record of Spell names whose effect has
-      // successfully resolved (negated Spells are excluded — we're
-      // inside the not-negated branch). Read by Chaos Magic to skip
-      // Spells the player has already resolved this game. Lazy-init so
-      // it's empty per fresh game state; deduped by name. Attacks also
-      // route through doPlaySpell, so gate strictly on Spell.
-      if (cardData.cardType === 'Spell') {
-        if (!ps._spellsResolvedThisGame) ps._spellsResolvedThisGame = [];
-        if (!ps._spellsResolvedThisGame.includes(cardName)) ps._spellsResolvedThisGame.push(cardName);
-      }
       // W67a: Ticket für Inyas Fantasy Buddy (Hand-Spiel): würde die Karte nach dem Auflösen in die Ablage gehen? Nicht, wenn sie sich selbst aufs Brett gelegt hat
       // (Area/Attachment/Permanent, `_spellPlacedOnBoard`), auf die Hand zurückkehrt oder gelöscht wird.
       _buddyTicket = room.engine.neuesBuddyTicket('hand', {

@@ -102,6 +102,7 @@ function isBurnTick(source) {
 
 const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
 const { opponentOfGs } = require('./_opp');
+const { schadenKommt } = require('./_hooks');
 
 module.exports = {
   requiresTarget: true,
@@ -190,7 +191,7 @@ module.exports = {
     beforeDamage: async (ctx) => {
       if (ctx.cardZone !== 'support') return;
       if (ctx.cancelled) return;
-      if (ctx.amount == null || ctx.amount <= 0) return;
+      if (!schadenKommt(ctx)) return;   // auch wenn ein früherer Zuhörer (Tempeste −100) den Betrag schon auf 0 gesenkt hat: die Sperre nimmt seinen Abzug zurück
       if (isBurnTick(ctx.source)) return;
 
       const target = ctx.target;
@@ -231,7 +232,7 @@ module.exports = {
         if (!e.inst.counters?.burned) continue;
         if ((e.inst.controller ?? e.inst.owner) !== ownerIdx) continue;
         if (isBurnTick(e.source)) continue;
-        if (e.amount == null || e.amount <= 0) continue;
+        if (!schadenKommt(e)) continue;
 
         e.multiplyAmount(0.5);   // Punkt vor Strich
         e.cannotBeReduced = true; e.lockReduction?.();   // auch schon gesammelte Abzüge (Psychic Scout vor Dichotomy) fallen weg, wie beim Hero

@@ -32,6 +32,7 @@ module.exports = {
   // gehören zur Ascension-Bedingung — nie vom nicht-aufgestiegenen
   // Träger wegbewegen.
   ascensionItems: ARTHOR_ASCENSION_ITEMS,
+  jeSpellEinmal: true,   // Chaos Magic, die zu einem anderen Spell wurde, ist EIN Spell (Engine `_wurdeZu`)
   activeIn: ['hero'],
   cheatAscensionBlocked: true,
 

@@ -30,9 +30,10 @@
 //   • "Resolved this game" is tracked per-PLAYER by
 //     Spell NAME (any Hero, normal cast OR via
 //     Chaos Magic; negated/fizzled Spells don't count) in
-//     `ps._spellsResolvedThisGame` — populated by
-//     server.js doPlaySpell and, for the copied
-//     sub-Spell, here.
+//     `ps._spellsResolvedThisGame` — geführt von der
+//     Engine (`runHooks('afterSpellResolved')`), also
+//     auch für Folgezauber und Kopien; der gefundene
+//     Spell steht schon ab hier darin.
 //   • Chaos Magic marks itself resolved up front:
 //     this both satisfies "(and Chaos Magic)" and
 //     prevents a revealed Chaos Magic from
@@ -77,6 +78,7 @@ module.exports = {
       const ps = gs.players[pi];
       const heroIdx = ctx.cardHeroIdx;
       if (!ps) return;
+      delete gs._chaosWurde;
       const cardDB = engine._getCardDB();
 
       // Mark Chaos Magic itself resolved up front — satisfies the
@@ -192,6 +194,7 @@ module.exports = {
             await rahmen.negiertMelden({ kette: _pk });
             protokollZurueck();
             rahmen.ende({ inst: subInst });
+            gs._chaosWurde = { name: found, negiert: true };
             engine.sync();
             return;
           }
@@ -243,6 +246,7 @@ module.exports = {
         protokollZurueck();
         engine.innereTrefferUebernehmen(gs._spellDamageLog, trefferInnen);   // Chaos Magic IST dieser Spell: seine Ziele sind auch ihre (Firework Cannon)
         rahmen.ende({ inst: _aufsBrett && subInst.zone !== 'hand' ? null : subInst });
+        gs._chaosWurde = { name: found };   // seine Benutzung ist gemeldet; die Meldung von Chaos Magic selbst zählt sie nicht noch einmal (Engine `_wurdeZu`)
         // The found Spell's physical card was already deleted during
         // its reveal — do NOT push it to discard. Chaos Magic itself
         // discards via the normal doPlaySpell flow.

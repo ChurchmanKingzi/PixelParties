@@ -91,7 +91,7 @@
 //  kuenftige Kreatur mit einem neuen Typ nicht wieder durchs Raster.
 // ═══════════════════════════════════════════
 
-const { hasCardType, quellStempel } = require('./_hooks');
+const { hasCardType, quellStempel, schadenKommt } = require('./_hooks');
 
 const CARD_NAME = 'Angler Angel';
 const BONUS = 50;
@@ -203,7 +203,7 @@ function heldenTreffer(ctx) {
   const inst = ctx.card;
   if (!inst || inst.zone !== 'support') return;
   if (KEIN_EFFEKTSCHADEN.has(ctx.type)) return;
-  if (!(ctx.amount > 0)) return;                 // 0 verbraucht nichts
+  if (!schadenKommt(ctx)) return;                // 0 verbraucht nichts
   if (ctx.spiegelschaden) return;                // Spielgestalter 23.12.2026: Deepsea Sirens Spiegelschaden wird nicht erhöht
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
@@ -246,7 +246,7 @@ module.exports = {
         if (e.cancelled) continue;
         if (e.isStatusDamage) continue;                // Brand-/Gift-Tick
         if (KEIN_EFFEKTSCHADEN.has(e.type)) continue;
-        if (!(e.amount > 0)) continue;
+        if (!schadenKommt(e)) continue;
         if (!vonAndererEigenerKreatur(engine, e.source, pi, inst.id)) continue;
 
         // Erster Eintrag dieser Quelle entscheidet fuer den ganzen Stapel.
