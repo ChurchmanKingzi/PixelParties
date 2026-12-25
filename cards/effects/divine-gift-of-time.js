@@ -147,7 +147,7 @@ async function tryTimeRescue(engine, pi, ps, names, ausloeser) {
     : `${inDiscard.length} cards (${inDiscard.join(', ')}) were sent to your discard pile! Use Divine Gift of Time to add them all to your hand instead?`;
 
   const confirmed = await engine.promptGeneric(pi, {
-    type: 'confirm', gerrymanderEligible: true,
+    type: 'confirm',   // kein „may": Handkarte spielen entscheidet nur ihr Besitzer (nicht Gerrymander)
     title: CARD_NAME,
     message,
     confirmLabel: '⏳ Rewind!',
