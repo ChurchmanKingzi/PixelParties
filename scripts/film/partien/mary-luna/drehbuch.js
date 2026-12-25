@@ -174,6 +174,8 @@ window.SCRIPT = function* () {
   yield* sieg(); film.over = true; yield 50;
 };
 
+// Harter Schnitt zur nächsten Figur: Satz, Schlagwort und Effekte der vorigen verschwinden mit ihr
+const raeume = () => { sag(null); for (const x of FX.list) if (x.dur < 1e6 && (x.layer !== 's' || x.z === 16)) x.dead = true; FX.part.length = 0; };
 function* prolog() {
   musik('bgm_marycrestmas', { fi: 1.5, g: .5 }); black(0, 1); const Z = 5200;
   FX.add('s', Z, (c, p, t) => { landschaft(c, t); tanne(c, 320, 306, 2, t); [[228, 0], [262, 1], [382, 2], [416, 3]].forEach(([x, i]) => paket(c, x, 306 + (i % 2) * 5, 2, i)); const z = t < 900 ? 1 - t / 900 : t > Z - 500 ? 1 - (Z - t) / 500 : 0; if (z > 0) box(c, 0, 0, W, H, dz('#000000', z)); }, { ui: true, z: 0 });
@@ -181,12 +183,12 @@ function* prolog() {
   FX.add('s', 3900, (c, p, t) => { const aus = t > 3500 ? 1 - (t - 3500) / 400 : 1; if (aus < 1 && (Math.floor(t / 45) & 1)) return; txt(c, "'TWAS THE NIGHT BEFORE", 320, 72, 3, '#ffffff', { al: .5, sh: '#000000', shd: 2, part: cl((t - 100) / 900) }); if (t > 1100) txt(c, 'CRESTMAS...', 320, 104, 6, RAMP.blood[2], { al: .5, sh: RAMP.blood[5], shd: 3, part: cl((t - 1100) / 500) }); }, { ui: true, z: 16, delay: 900 }); yield Z - 60;
   // Marys Seite
   look(SA, 3, 0); look(SA, 3.6, 6000, { e: 'l' }); auftritt.santa(); titel('SANTA KLAUS', RAMP.blood, { dur: 5600 }); yield* erz('Whenever *Santa Klaus* casts a Spell, he adds two cards from his hand to the opponent\'s hand.', RAMP.blood); yield* gelesen();
-  look(NI, 3, 0, { r: -2 }); look(NI, 3.6, 6000, { e: 'l' }); auftritt.nicolas(); titel('SAINT NICOLAS', RAMP.gold, { right: true, dur: 5600 }); yield* erz('*Saint Nicolas* never wastes a Potion: Once used, it goes to the other player\'s hand.', RAMP.gold); yield* gelesen();
-  look(MA, 3, 0); look(MA, 3.6, 9000, { e: 'l' }); auftritt.mary(); titel('MARY CRESTMAS', RAMP.xmas, { dur: 12500 }); yield* erz('And *Mary Crestmas* draws a card for every card she gives away from her hand.', RAMP.xmas); yield* gelesen(); yield* erz('Even better: Once per turn, a present in the opponent\'s hand can protect her from damage.', RAMP.xmas); yield* gelesen();
+  raeume(); look(NI, 3, 0, { r: -2 }); look(NI, 3.6, 6000, { e: 'l' }); auftritt.nicolas(); titel('SAINT NICOLAS', RAMP.gold, { right: true, dur: 5600 }); yield* erz('*Saint Nicolas* never wastes a Potion: Once used, it goes to the other player\'s hand.', RAMP.gold); yield* gelesen();
+  raeume(); look(MA, 3, 0); look(MA, 3.6, 9000, { e: 'l' }); auftritt.mary(); titel('MARY CRESTMAS', RAMP.xmas, { dur: 12500 }); yield* erz('And *Mary Crestmas* draws a card for every card she gives away from her hand.', RAMP.xmas); yield* gelesen(); yield* erz('Even better: Once per turn, a present in the opponent\'s hand can protect her from damage.', RAMP.xmas); yield* gelesen();
   // Lunas Seite
-  musik('bgm_lunapele', { fi: .1, fo: .4, g: .5 }); stimmung(false, .35); look(AL, 3.1, 0, { r: 2 }); look(AL, 3.6, 5000, { e: 'l' }); auftritt.alex(); titel('ALEX', RAMP.water, { dur: 2100, right: true }); yield 2100;
-  look(BA, 3, 0, { r: -2 }); look(BA, 3.6, 5000, { e: 'l' }); auftritt.barker(); titel('BARKER', RAMP.fire, { dur: 2100 }); yield 2100;
-  look(LU, 3, 0); look(LU, 3.6, 9000, { e: 'l' }); auftritt.luna(); titel('LUNA PELE', RAMP.fire, { dur: 12000, right: true }); yield* erz('Whoever is *burning* loses 60 HP at the start of every turn. Most players try to avoid that.', RAMP.fire); yield* gelesen(); yield* erz('Not *Luna Pele*: She draws a card whenever anything catches fire. Even her own team.', RAMP.fire); yield* gelesen(); sag(null);
+  raeume(); musik('bgm_lunapele', { fi: .1, fo: .4, g: .5 }); stimmung(false, .35); look(AL, 3.1, 0, { r: 2 }); look(AL, 3.6, 5000, { e: 'l' }); auftritt.alex(); titel('ALEX', RAMP.water, { dur: 2100, right: true }); yield 2100;
+  raeume(); look(BA, 3, 0, { r: -2 }); look(BA, 3.6, 5000, { e: 'l' }); auftritt.barker(); titel('BARKER', RAMP.fire, { dur: 2100 }); yield 2100;
+  raeume(); look(LU, 3, 0); look(LU, 3.6, 9000, { e: 'l' }); auftritt.luna(); titel('LUNA PELE', RAMP.fire, { dur: 12000, right: true }); yield* erz('Whoever is *burning* loses 60 HP at the start of every turn. Most players try to avoid that.', RAMP.fire); yield* gelesen(); yield* erz('Not *Luna Pele*: She draws a card whenever anything catches fire. Even her own team.', RAMP.fire); yield* gelesen(); sag(null);
   stimmung(true, 1); ST.glutZ = .6; lookAt(960, 540, 2.3, 0); lookAt(960, 540, 1.18, 1300, 0, 'x'); mode(1, 1, 500); flash('#ffffff', 220); for (const x of FX.list) if ((x.layer === 'w' || x.layer === 'b') && x.dur < 1e8) x.dead = true; word('DUEL!', { s: 16, ramp: RAMP.gold, dur: 1700 }); shock(320, 180, { r: 300, ramp: RAMP.gold, th: 26, dur: 1000, fl: .6 }); cam.shake(22, 600); snd('match_start', .8); snd('heavy_impact', .9, .8); yield 2100;
 }
 const auftritt = {
