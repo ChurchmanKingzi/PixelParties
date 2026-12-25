@@ -90,6 +90,7 @@ module.exports = {
       sourceName: CARD_NAME,
       sourceOwner: pi,
       reason: CARD_NAME,
+      verschachtelt: true,   // mitten in der Kette: auch dieser Abwurf ist eine Hand-Interaktion (der Gegner darf mit seiner Ambush the Scout antworten)
     });
 
     engine.sync();

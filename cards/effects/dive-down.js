@@ -252,6 +252,7 @@ module.exports = {
         engine._broadcastEvent('card_reveal', { cardName: CARD_NAME, playerIdx: pi });
         await engine._delay(120);
         await engine._rxPayWisdom(ps, plan);
+        await engine._reaktionAttackZaehlen(pi, CARD_NAME, 'Spell', heroIdx, seite);   // ein gespielter Reaction-Spell zählt, auch negiert (samt Forbidden Grimoire)
 
         const kette = await engine.executeCardWithChain({
           cardName: CARD_NAME, owner: pi, cardType: 'Spell',
@@ -286,7 +287,7 @@ module.exports = {
 
         // „Delete this card" ist Teil des Effekts: negiert geht sie in die Ablage (Spielgestalter 25.12.2026), außer Atta löscht seine Spells.
         const _abl = kette?.negated && !kette.negatedToDeleted && !engine.spellGoesToDeletedInstead(seite, heroIdx);
-        engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), _abl ? 'discard' : 'deleted', CARD_NAME, _abl ? { flug: { von: 'deleted' } } : undefined);   // W63c
+        if (!(await engine.hookReaktionGeraubt(pi, CARD_NAME, kette, q))) engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), _abl ? 'discard' : 'deleted', CARD_NAME, _abl ? { flug: { von: 'deleted' } } : undefined);   // W63c
         if (kette?.negated) {
           engine.log('dive_down_negated', { player: ps.username, hero: hero.name });
         } else if (kette?.fizzled) {

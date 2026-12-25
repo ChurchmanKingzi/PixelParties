@@ -2866,7 +2866,6 @@ class GameEngine {
         for (let i = 0; i < (delCount ?? 0); i++) engine._zugendeAbgang(ps._handLoeschenAmZugende?.[start + i]);   // Crum: die geholte Kopie verlässt die Hand
         for (const w of weg) w._ausHandEntnommen = true;
         const result = origSplice.call(this, start, delCount, ...items);
-        for (const n of items) engine._zugendeAnkunft(n, 'anderswo');
         // The White Eye (`returnsToHandWhenSentToDiscard`): Hand-Abgang vormerken, Rückkehr in eine Hand austragen (`_rueckkehrBuch`).
         for (const n of result) engine._rueckkehrBuchen(n);
         for (const n of items) engine._rueckkehrAustragen(n);
@@ -2876,6 +2875,7 @@ class GameEngine {
             ps[fieldName] = rebase(ps[fieldName], start, delCount, items, result);
           }
         }
+        items.forEach((n, i) => engine._zugendeAufHand(pi, n, start + i));
         return result;
       },
     });
@@ -2884,7 +2884,7 @@ class GameEngine {
       configurable: true, writable: true, enumerable: false,
       value: function(...items) {
         const r = Array.prototype.push.apply(this, items);
-        for (const n of items) engine._zugendeAnkunft(n, 'anderswo');
+        items.forEach((n, i) => engine._zugendeAufHand(pi, n, this.length - items.length + i));
         if (!engine._rueckkehrEigen && engine._rueckkehrBuch?.length) for (const n of items) engine._rueckkehrAustragen(n);
         // Skulltop Castle: eine markierte Karte, die auf eine Hand zurückkommt (Brett → Hand, Diebstahl), bleibt markiert
         if (engine.gs.players.some(p => p?._skulltopAbgang?.length)) {
@@ -18977,7 +18977,9 @@ class GameEngine {
       def('splice', function (...args) {
         engine._rarityTakeSplice(pi, 'dp', this.length, args);
         Array.prototype.splice.apply(stamps(), args.length > 2 ? [args[0], args[1], ...Array(args.length - 2).fill(jetzt())] : args);
-        return Array.prototype.splice.apply(this, args);
+        const weg = Array.prototype.splice.apply(this, args);
+        for (const n of weg) engine._zugendeAusAblage(pi, n);
+        return weg;
       });
     }
   }
@@ -19262,7 +19264,7 @@ class GameEngine {
    */
   _sendDeathClaimHold(inst) {
     this._broadcastEvent('death_claim_hold', {
-      owner: inst.controller ?? inst.owner,
+      owner: this.physicalSide(inst),
       heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst.name,
     });
   }
@@ -38431,27 +38433,30 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // ★ Z4 (R02-07): Eine Karte, die der Gegner GERADE SPIELT (Reaktionsfenster mitten in seiner Aufloesung), liegt bis zum
     // Ende der Aufloesung noch in `oppPs.hand`, ist aber keine Handkarte mehr — sie ist nicht stehlbar und zaehlt nicht mit.
-    const oppStehlbar = this._handIndizesOhneAufloesende(oppPs);
-    const oppHandLen = oppStehlbar.length;
-    if (oppHandLen === 0) return { stolen: [], cancelled: false, fizzled: true };
+    if (this._handIndizesOhneAufloesende(oppPs).length === 0) return { stolen: [], cancelled: false, fizzled: true };
+    const vorabPlaetze = Array.isArray(opts.preselectedIndices) ? this.handPlaetzeHalten(oppIdx, opts.preselectedIndices) : null;
 
     // Reaktionsfenster (Ambush the Scout): Zugriff auf die fremde
     // Hand deckt sie zugleich auf — Kategorie 'steal' schließt das
     // Ansehen mit ein.
     if (await this.checkHandInteractionReaction(oppIdx, 'steal',
-          { byPi: pi, count: opts.count || 1, sourceName: opts.sourceName })) {
+          { byPi: pi, count: opts.count || 1, sourceName: opts.sourceName, ...(opts.verschachtelt ? { verschachtelt: true } : {}) })) {   // `verschachtelt`: mitten in einem Reaktionsfenster (Loot the Leftovers)
       return { stolen: [], cancelled: false, fizzled: true, negated: true };
     }
 
+    // Stand NACH dem Fenster: dort gespielte Karten (Ambush the Scout, selbst negiert) sind schon weg, die Plätze rücken auf.
+    const oppStehlbar = this._handIndizesOhneAufloesende(oppPs);
+    const oppHandLen = oppStehlbar.length;
+    if (oppHandLen === 0) return { stolen: [], cancelled: false, fizzled: true };
     const effectiveCount = Math.min(Math.max(1, opts.count || 1), oppHandLen);
 
     // `opts.preselectedIndices`: die Karten stehen schon fest (Gather Intel: der Spieler hat sie beim Ansehen der Hand gewaehlt, der Gegner
     // entscheidet nur noch, ob sie wandern; Secret Entrance: die abbrechbare blinde Wahl lief VORHER über `blindHandWahl`) — dann entfaellt die
     // blinde Wahl, alles andere (Erstrunden-Schutz, Ambush-Fenster, Flug, Besitzwechsel, Hooks) bleibt dieselbe Strecke.
     let validated;
-    if (Array.isArray(opts.preselectedIndices)) {
+    if (vorabPlaetze) {
       // Vorab festgelegte Karten werden nur gestrichen (die aufloesende Karte ist nicht stehlbar), nie aufgefuellt.
-      validated = [...new Set(opts.preselectedIndices.filter(i => Number.isInteger(i) && i >= 0 && i < oppPs.hand.length && oppStehlbar.includes(i)))]
+      validated = [...new Set(vorabPlaetze().filter(i => Number.isInteger(i) && i >= 0 && i < oppPs.hand.length && oppStehlbar.includes(i)))]
         .slice(0, effectiveCount).sort((a, b) => a - b);
       if (validated.length === 0) return { stolen: [], cancelled: true, fizzled: false };
     } else {
@@ -38912,7 +38917,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   kreaturEffektFremdEinsetzbar(inst, opts = {}) {
     if (!inst || inst.zone !== ZONES.SUPPORT || inst.faceDown) return false;
     if (!this.cardInstances.includes(inst) || inst.counters?._dying || (inst.counters?.currentHp ?? 1) <= 0) return false;   // schon besiegt: die Zone der Instanz bleibt stehen
-    const script = loadCardEffect(inst.name);
+    const script = loadCardEffect(inst.counters?._effectOverride || inst.name);   // Biomancy Token & Co.
     if (!script?.creatureEffect || typeof script.onCreatureEffect !== 'function') return false;
     if ((inst.counters?.negated || inst.counters?.nulled) && !this._creatureNegationProof(inst)) return false;
     if (this.isCreatureEffectSuppressed(inst) || this.isCreatureActiveEffectLocked(inst)) return false;
@@ -39199,11 +39204,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ebenfalls als Hand-Interaktion (Letter of Misinformations).
     // `opts.windowChecked` (Live Show, 12.10.): der Aufrufer verschenkt MEHRERE Karten in einem Zug und hat das Fenster einmal für das ganze
     // Geben geöffnet — ein Fenster je Karte würde den Gegner mit derselben Frage mehrfach unterbrechen.
+    const platzJetzt = this.handPlaetzeHalten(fromPi, [handIdx]);
     if (!opts.windowChecked && await this.checkHandInteractionReaction(toPi, 'insert',
           { byPi: fromPi, count: 1, sourceName: opts.source || opts.sourceName })) {
       opts.verpufft = true;
       return false;
     }
+    if (!opts.windowChecked) handIdx = platzJetzt()[0];
+    if (handIdx < 0) return false;
 
     const cardName = fromPs.hand[handIdx];
 
@@ -51905,6 +51913,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     await this._delay(650);
   }
 
+  /**
+   * Eine Reaction, die sich über ihren EIGENEN Hand-Hook mit eigener Kette einsetzt (Unwanted Audience, Jump in the River, Dive Down), wurde negiert UND genommen (Reverse Trap) oder
+   * gelöscht (Lunar Eclipse): legt die Karte dorthin und meldet `true`. Sonst (nicht oder nur negiert) `false` — der Aufrufer legt sie selbst ab. `q` = Quelle aus `_rxQuelleFuer`.
+   */
+  async hookReaktionGeraubt(pi, cardName, kette, q = null) {
+    if (!kette?.negated) return false;
+    const stolenTo = Number.isInteger(kette.negatedToHandOf) ? kette.negatedToHandOf : undefined;
+    if (stolenTo === undefined && !kette.negatedToDeleted) return false;
+    await this._reaktionNegiertUnterbringen(pi, cardName, this._getCardDB()[cardName]?.cardType, { ort: 'limbo', _q: q },
+      { stolenTo, stufeNull: !!kette.negatedStufeNull, geloescht: stolenTo === undefined });
+    return true;
+  }
+
   /** Der Aufrufer einer negierten Reaction-Creature fragt: wurde sie gestohlen? Dann übergibt er sie hier und legt sie NICHT ab. */
   async _nimmOffenenRaub(cardName, ownerIdx) {
     const r = this._offenerRaub;
@@ -59341,6 +59362,10 @@ this._deathWatch = (this._deathWatchStack || []).length
           const _art = _sd?.cardType === 'Attack' ? 'attack' : _sd?.cardType === 'Spell' ? 'spell' : null;
           if (_art) await this.zaehleAlsArt(_art, { pi, heroIdx: sAnwender, heroOwner: sSeite, name: chosenName, surprise: true, schule: _art === 'spell' ? ([_sd.spellSchool1, _sd.spellSchool2].includes('Destruction Magic') ? 'Destruction Magic' : (_sd.spellSchool1 || _sd.spellSchool2 || null)) : null });
         }
+        // Der Wirker hat den Spell gerade gewirkt (Forbidden Grimoire), wie in `_activateSurprise`
+        if (!sInst?.counters?._rtLevel0 && !(sInst?.counters?._sidLevel0 && this.sidStufeNullGilt(sSeite, sAnwender))) {
+          await this.spellOhneAktionMelden(pi, sSeite, sAnwender, chosenName, { surpriseAufBrett: true });
+        }
         if (!this._pendingSurpriseReactionCleanup) this._pendingSurpriseReactionCleanup = [];
         // Als Vorgabe 29.9.: `pi` = Brettseite der Zone, `ablage` = Kartenbesitzer.
         // W68a (Al, 23.10.2026, Rückfrage 4: „Ja, sollen sie."): `link` (unten gesetzt) verbindet den Aufräum-Eintrag mit seinem Kettenglied — wird die Karte
@@ -62224,6 +62249,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     const e = marke?.id != null && (this.gs._zugendeLoeschungen || []).find(x => x.id === marke.id);
     if (e) e.ort = 'unterwegs';
   }
+  /** Die markierte Kopie verlässt die Ablage wieder (Magic Sapphire, Relic in the Sky …) — erkannt daran, dass nur noch die übrigen Kopien dort liegen. */
+  _zugendeAusAblage(pi, name) {
+    const e = (this.gs?._zugendeLoeschungen || []).find(x => x.ort === 'ablage' && x.pi === pi && x.cardName === name);
+    if (e && this.gs.players[pi].discardPile.filter(n => n === name).length <= e.ablageBasis) e.ort = 'unterwegs';
+  }
+  /** Die markierte Kopie kommt auf die Hand (Platz `idx`): bei ihrem Spieler gilt die Marke weiter („still in your hand or discard pile"), beim Gegner nicht mehr. */
+  _zugendeAufHand(pi, name, idx) {
+    const e = (this.gs?._zugendeLoeschungen || []).find(x => x.ort === 'unterwegs' && x.cardName === name);
+    if (!e || e.pi !== pi) { if (e) e.ort = 'anderswo'; return; }
+    e.ort = null;
+    const ps = this.gs.players[pi];
+    (ps._handLoeschenAmZugende = ps._handLoeschenAmZugende || {})[idx] = { turn: this.gs.turn, source: e.source, id: e.id };
+  }
   _zugendeAnkunft(name, ort, inst = null) {
     const e = (this.gs?._zugendeLoeschungen || []).find(x => x.ort === 'unterwegs' && x.cardName === name);
     if (!e) return;
@@ -64353,6 +64391,19 @@ this._deathWatch = (this._deathWatchStack || []).length
   handPlatzVon(pi, cardName, inst = null) {
     if (inst) return this._findHandIndexForInst(inst);
     return (this.gs.players[pi]?.hand || []).lastIndexOf(cardName);
+  }
+
+  /**
+   * Gewählte Handplätze über ein Reaktionsfenster hinweg festhalten: im Fenster spielt der Gefragte Karten aus derselben Hand (Ambush the Scout, danach negiert), die Plätze rücken auf.
+   * @returns {() => number[]} die heutigen Plätze in derselben Reihenfolge (−1 = Karte nicht mehr auf der Hand)
+   */
+  handPlaetzeHalten(pi, plaetze) {
+    const karten = plaetze.map(i => ({ i, name: this.gs.players[pi]?.hand?.[i], inst: this._findHandInstanceAt(pi, i) }));
+    return () => karten.map(({ i, name, inst }) => {
+      if (inst) return this._findHandIndexForInst(inst);
+      const hand = this.gs.players[pi]?.hand || [];
+      return name == null ? -1 : hand[i] === name ? i : hand.indexOf(name);
+    });
   }
 
   /**
@@ -72795,7 +72846,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         e.amount = this._consumeOneShotDamageShields(
           e.inst.counters._oneShotDmgShields, e.amount,
           {
-            type: 'shield_block', owner: e.inst.controller ?? e.inst.owner,
+            type: 'shield_block', owner: this.physicalSide(e.inst),
             heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot,
           },
           _osOut,

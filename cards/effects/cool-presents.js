@@ -175,6 +175,7 @@ module.exports = {
     const sorted = [...targets].sort((a, b) => b.handIndex - a.handIndex);
     // W16d (A08-31): EIN Hand-Interaktionsfenster (Ambush the Scout) für das ganze Geben, wie Live Show – ein Effekt, eine Frage.
     // Wird er negiert, ist der Preis bezahlt und nichts wird verschenkt.
+    const platzJetzt = engine.handPlaetzeHalten(pi, sorted.map(t => t.handIndex));
     if (await engine.checkHandInteractionReaction(oi, 'insert',
           { byPi: pi, count: sorted.length, sourceName: CARD_NAME })) {
       engine.log('cool_presents_resolve', { player: ps.username, gifted: 0, cost: totalCost, negated: true });
@@ -182,8 +183,8 @@ module.exports = {
       return;
     }
     await engine.alsEineGabe(async () => {   // alle Karten EIN Vorgang (Mary Crestmas)
-      for (const t of sorted) {
-        const ok = await engine.actionTransferCardToOppHand(pi, t.handIndex, {
+      for (const idx of platzJetzt().filter(i => i >= 0).sort((a, b) => b - a)) {   // Stand nach dem Fenster
+        const ok = await engine.actionTransferCardToOppHand(pi, idx, {
           source: CARD_NAME,
           windowChecked: true,
         });

@@ -77,7 +77,7 @@ module.exports = {
       // player sees the blade that killed the creature.
       const victim = target.cardInstance;
       engine._broadcastEvent('play_zone_animation', {
-        type: 'scythe_cut', owner: victim.controller ?? victim.owner,
+        type: 'scythe_cut', owner: engine.physicalSide(victim),
         heroIdx: victim.heroIdx, zoneSlot: victim.zoneSlot,
       });
       await engine._delay(550);

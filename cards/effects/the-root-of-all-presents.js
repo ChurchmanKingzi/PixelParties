@@ -76,9 +76,10 @@ module.exports = {
     if (gewaehlt.length === 0) return false;
 
     let gegeben = 0;
+    const platzJetzt = engine.handPlaetzeHalten(pi, gewaehlt);
     if (!(await engine.checkHandInteractionReaction(oi, 'insert', { byPi: pi, count: gewaehlt.length, sourceName: CARD_NAME }))) {
       await engine.alsEineGabe(async () => {   // alle Karten EIN Vorgang (Mary Crestmas)
-        for (const idx of [...gewaehlt].sort((a, b) => b - a)) {
+        for (const idx of platzJetzt().filter(i => i >= 0).sort((a, b) => b - a)) {   // Stand nach dem Fenster
           if (await engine.actionTransferCardToOppHand(pi, idx, {
             source: CARD_NAME, windowChecked: true, finalHandSize: (ops.hand || []).length + 1, flightStyle: 'lichterkette', flightSfx: 'draw',
           })) gegeben++;

@@ -79,12 +79,12 @@ module.exports = {
       if (folgetreffer(ctx)) return schaden(ctx, engine, pi, heroSeite, heroIdx);
 
       // ── 1. Zufällige Karte aus der Gegnerhand → Ablage ──
-      const hand = ops.hand || [];
-      if (hand.length === 0) { engine.log('i_found_you_empty', { player: ps.username }); return; }
+      if ((ops.hand || []).length === 0) { engine.log('i_found_you_empty', { player: ps.username }); return; }
+      if (await engine.fremdAbwurfEntfaellt(oi, 1, { source: CARD_NAME, sourceOwner: pi })) return;   // Ambush the Scout bzw. Boris verzichtet: nichts abgeworfen, nichts gefunden
+      const hand = ops.hand || [];   // nach dem Fenster: dort gespielte Karten sind keine Handkarten mehr
       const handIdx = Math.floor(Math.random() * hand.length);
       const name = hand[handIdx];
       if (!name) return;
-      if (await engine.fremdAbwurfEntfaellt(oi, 1, { source: CARD_NAME, sourceOwner: pi })) return;   // Ambush the Scout bzw. Boris verzichtet: nichts abgeworfen, nichts gefunden
       const abgeworfen = await engine.actionDiscardHandCard(oi, name, handIdx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true, _borisGefragt: true });
       if (!abgeworfen) return;
       engine.log('i_found_you', { player: ps.username, card: name });

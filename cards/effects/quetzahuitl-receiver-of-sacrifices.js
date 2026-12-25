@@ -182,6 +182,7 @@ function isLastLivingHero(engine, pi, dyingHero) {
     if (h === dyingHero) continue;
     if (h?.name && h.hp > 0) return false;
   }
+  if (require('./_fern-liberated-shared').haeltAmLeben(engine, pi)) return false;   // angelegte Fern bleibt sein Hero und kehrt zurück (Entscheidung 120)
   return true;
 }
 

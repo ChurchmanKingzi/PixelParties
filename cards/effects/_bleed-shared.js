@@ -58,7 +58,7 @@ async function bleedCreature(engine, inst, sourceName, appliedBy, opts = {}) {
   if (applied && inst.counters?.bleeding) {
     engine._broadcastEvent('play_zone_animation', {
       type: opts.animationType || DEFAULT_BLEED_ANIM,
-      owner: inst.controller ?? inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
+      owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
     });
     return true;
   }

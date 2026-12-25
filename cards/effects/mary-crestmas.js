@@ -119,7 +119,7 @@ module.exports = {
       // discard is mandatory (forceDiscard, non-cancellable) once
       // Mary's controller commits — opp picks WHICH card.
       // Re-collect indices in case the hand mutated mid-prompt.
-      const reEligible = meineBeimGegner(engine, pi, ops);
+      let reEligible = meineBeimGegner(engine, pi, ops);
       if (reEligible.length === 0) return;
 
       // ★ W74c: ERST Erstrunden-Schutz und Ambush the Scout (das Fenster fehlte hier), DANN Boris des Gegners. Ignoriert der Gegner den erzwungenen
@@ -127,6 +127,8 @@ module.exports = {
       // den Effekt nicht; Rückfrage an Al).
       if (engine.gs.firstTurnProtectedPlayer === oi) return;
       if (await engine.checkHandInteractionReaction(oi, 'discard', { byPi: pi, count: 1, sourceName: CARD_NAME })) { engine.gs.players[pi]._maryNegateUsed = engine.gs.turn; return; }   // negiert: verbraucht
+      reEligible = meineBeimGegner(engine, pi, ops);   // Stand nach dem Fenster
+      if (reEligible.length === 0) return;
       const borisIgnoriert = await engine.borisVerzicht(oi, 1, { source: CARD_NAME, sourceOwner: pi });
 
       let dRes = { cardName: null };

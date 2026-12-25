@@ -172,7 +172,7 @@ module.exports = {
       wahl = res?.optionId === 'rest' ? 'rest' : 'added';
     }
 
-    const zielIdx = wahl === 'rest' ? andereIdx : [...hinzu];
+    let zielIdx = wahl === 'rest' ? andereIdx : [...hinzu];
     // Bild: drei rote Monitore flackern ueber der Seite des Hinzufuegenden (Vorlage: das Kartenbild), danach fliegen die Karten in den Geloescht-Stapel.
     const heroAnker = Math.max(0, (adderPs.heroes || []).findIndex(h => h?.name && h.hp > 0));
     engine._broadcastEvent('play_zone_animation', {
@@ -183,10 +183,12 @@ module.exports = {
     await engine._delay(900);
     // Das Loeschen fasst die Hand des Gegners an → Hand-Interaktion (Ambush the Scout darf den Effekt negieren). Verschachteltes Fenster,
     // weil wir mitten in der aufloesenden Reaktionskette stehen.
+    const platzJetzt = engine.handPlaetzeHalten(adder, zielIdx);
     if (await engine.checkHandInteractionReaction(adder, 'discard', { byPi: pi, count: zielIdx.length, sourceName: CARD_NAME, verschachtelt: true })) {
       engine.log('control_monitors_negated', { player: gs.players[pi]?.username, opponent: adderPs.username });
       return;
     }
+    zielIdx = platzJetzt().filter(i => i >= 0);   // das Fenster kann die Hand verschoben haben (dort gespielte, selbst negierte Karte)
     // Eine nach der anderen (wie Staff of Uncontrollable Destruction: von hinten nach vorn, damit die niedrigeren Plaetze stabil bleiben), jede fliegt aus ihrem Handplatz
     // und bleibt bis dahin sichtbar auf der Hand; zwischen zwei Karten der uebliche Abwurf-Takt.
     let geloescht = 0;

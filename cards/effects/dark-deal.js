@@ -37,6 +37,7 @@ const _zielCache = new Map();
 const OHNE_ZIEL = new Set(['Afflicted Pests', 'Afflicted Vermin', 'Cactus Creature', 'Mummy Maker Machine', 'Noble Mummy Guards', 'Baby Spider', 'Candlestick Squire', 'Chaorc Friendly Fireballer',
   'Criminal Monkee', 'Cute Dog', 'Drill Sergeant', 'Ellie, the Class President', 'Embodiment of Aeterna', 'Fun-Fun Circus Clown', 'Gangster Angel', 'Gigantisaur Raptoren', 'Guardian Beast Niu',
   'Mischief Militia - SnowItAll', 'Nimble Monkee', 'Plant Golem', 'Psychic Scout', 'Skeleton Necromancer', 'Sky Archeologist', 'Slave Trader', 'Smug Mastermind Antonia', 'Sparkfly Queen',
+  'Hammer Skeleton', 'The Weather Orchestra', 'Super Fan', 'Analyzer from the Cosmic Depths', 'Gatherer from the Cosmic Depths',   // Areas, Attachments, Artifacts und „cards" sind keine Targets (Entscheidung 91)
   'Stellin, the Calm Dictator', 'Swagdri, Forger of Coolness', 'The Root of all Evil', 'Thebinxan War Counselor', 'Thrysh, Robber of Coolness', 'Trident Spirit - Hammer Absorbed', 'Cardinal Beast Xuanwu']);
 function waehltZiel(name, script) {
   if (typeof script?.effektWaehltZiel === 'boolean') return script.effektWaehltZiel;
@@ -79,8 +80,9 @@ module.exports = {
     const inst = ctx?.activatingInst;
     if (!inst || inst.zone !== 'support') return false;
     if (inst.stolenBy === pi || inst._darkDealVon != null) return false;       // schon von mir kontrolliert
-    const script = loadCardEffect(inst.name);
-    if (!script?.onCreatureEffect || !waehltZiel(inst.name, script)) return false;   // „chooses a target"
+    const effekt = inst.counters?._effectOverride || inst.name;   // Biomancy Token, Sparrows Potion-Creatures, Kopien: der Effekt steht nicht unter dem Kartennamen
+    const script = loadCardEffect(effekt);
+    if (!script?.onCreatureEffect || !waehltZiel(effekt, script)) return false;   // „chooses a target"
     if (engine.isCreatureEffectSuppressed(inst)) return false;
     return !unbetroffen(engine, inst, pi);
   },

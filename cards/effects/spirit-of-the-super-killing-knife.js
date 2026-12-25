@@ -112,6 +112,7 @@ module.exports = {
       if (!weg) return;
       if (ctx.fromZone !== 'support') return;
       if (ctx.toZone !== 'discard') return;               // nur der Weg in die Ablage
+      if (ctx.ohneNiederlage) return;                     // „do not count as being defeated" (Barrel Home, Piggyfication, Moana)
       if (!spiritSteht(engine)) return;
       const cd = engine.getEffectiveCardData(weg) || engine._getCardDB()[weg.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;
