@@ -71,7 +71,7 @@ function sabrinaKannAktivieren(engine, pi, cn, nutzer) {
 function passendeSurprises(engine, pi, seite, heroIdx, opfer, stufe) {
   if (!engine.pileOutAllowed(pi, 'deck')) return [];   // Knight of Kings [B]: nichts darf das Deck verlassen — VOR dem Opfer prüfen
   const cardDB = engine._getCardDB();
-  return [...new Set(engine.gs.players[pi]?.mainDeck || [])].filter(cn => {
+  return [...new Set(engine.gs.players[pi]?.mainDeck || [])].sort((a, b) => a.localeCompare(b)).filter(cn => {   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     const cd = cardDB[cn];
     if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') return false;
     if (engine.aktuelleStufe(cd, pi, { pileSide: 'deck' }) > stufe) return false;   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise im Deck

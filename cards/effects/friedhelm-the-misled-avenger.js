@@ -104,7 +104,7 @@ function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
     // die Kandidatenliste voll war. Rueckgabe ist `{ cardName }`.
     out.push({ name, source: 'deck' });
   }
-  return out;
+  return out.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
 }
 
 /**

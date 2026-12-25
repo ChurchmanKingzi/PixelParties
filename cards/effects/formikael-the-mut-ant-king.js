@@ -129,7 +129,7 @@ async function bereinigeWirt(engine, pi, hs, heroIdx) {
 function platzierbar(engine, pi, hs, heroIdx) {
   const ps = engine.gs.players[pi];
   const zonen = (name) => engine.beschwoerZonenFuer(pi, name, { heroIdx, platzAus: 'deck', ...(hs !== pi ? { seite: hs } : {}) });
-  return [...new Set(ps?.mainDeck || [])]
+  return [...new Set(ps?.mainDeck || [])].sort((a, b) => a.localeCompare(b))   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     .filter(n => shared.istMutAntKreatur(engine, n))
     .map(name => ({ name, zonen: zonen(name), count: ps.mainDeck.filter(x => x === name).length }))
     .filter(e => e.zonen.length);

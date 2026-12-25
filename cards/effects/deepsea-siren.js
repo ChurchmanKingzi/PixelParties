@@ -156,7 +156,7 @@ module.exports = {
         description: 'Link to any target. Damage you take will hit them; their defeat follows yours.',
         confirmLabel: '🎵 Link!',
         confirmClass: 'btn-info',
-        cancellable: true,
+        cancellable: false,   // pflichtwahl: „choose any target on the board" (kein „may")
         excludeSelf: true,
       });
       if (!target) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm

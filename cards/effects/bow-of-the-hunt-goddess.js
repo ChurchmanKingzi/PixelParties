@@ -50,7 +50,7 @@ function freierStempel(engine, inst, pi) {
   return engine.gs.hoptUsed?.[key] === engine.gs.turn && verdoppelt(engine, inst) ? `${key}:heinz` : key;
 }
 
-/** Spielbare Pfeile im Deck: [{ name, cost, count }] (je Name einmal, in Deckreihenfolge). */
+/** Spielbare Pfeile im Deck: [{ name, cost, count }] (je Name einmal, nach Namen). */
 function kandidaten(engine, pi, chainCtx) {
   const gs = engine.gs;
   const ps = gs.players[pi];
@@ -78,7 +78,7 @@ function kandidaten(engine, pi, chainCtx) {
     if (!engine._rxCanAfford(ps, cost, name)) continue;
     out.set(name, { name, cost, count: 1 });
   }
-  return [...out.values()];
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
 }
 
 module.exports = {

@@ -35,7 +35,7 @@ function isEffectSummon(ctx) {
 }
 
 async function pickOne(engine, pi, deck, exclude) {
-  const names = [...new Set(deck.filter(n => !exclude || !sameCardName(n, exclude)))];
+  const names = [...new Set(deck.filter(n => !exclude || !sameCardName(n, exclude)))].sort((a, b) => a.localeCompare(b));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
   if (names.length === 0) return null;
   const res = await engine.promptGeneric(pi, {
     type: 'cardGallery', title: CARD_NAME, showCard: CARD_NAME,
