@@ -82,8 +82,10 @@ module.exports = {
    * `_checkPostTargetHandReactions`. Drops the price to 8 iff the
    * player has at least one currently-revealed Bamboo Shield in hand.
    */
-  dynamicCost(gs, playerIdx /*, engine */) {
+  dynamicCost(gs, playerIdx, engine) {
     const ps = gs?.players?.[playerIdx];
+    const eng = engine || gs?._engineRef;
+    if (eng && require('./_crystals-shared').selfRevealEffectsSuppressed(eng, playerIdx)) return BASE_COST;   // Big Gwen Guard: der Rabatt des Aufdeckens ruht (Nr. 108)
     return hasRevealedCopy(ps) ? REVEALED_COST : BASE_COST;
   },
 

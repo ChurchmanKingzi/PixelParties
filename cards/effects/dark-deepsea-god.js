@@ -65,7 +65,7 @@
 //      no valid tribute set is available.
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasNumericCreatureLevel } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { szene, kartenZone, TENTAKEL_MS } = require('./_film-szenen-shared');
 const { returnSupportCreatureToHand, fireReturnedBatch } = require('./_deepsea-shared');
@@ -160,7 +160,6 @@ async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
   const oi = engine.opponentOf(pi);
   const ops = gs.players[oi];
   if (!ops) return;
-  const cardDB = engine._getCardDB();
 
   // Collect all targets up front so the post-target hand-reaction
   // window can fire ONCE with the full hero+creature list (Sculpture
@@ -176,8 +175,7 @@ async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
     if ((inst.controller ?? inst.owner) !== oi) continue;
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
-    const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     creatureEntries.push({
       inst, amount: DAMAGE, type: 'creature',
       source: sourceInst, sourceOwner: pi, canBeNegated: true,
@@ -310,7 +308,7 @@ async function _zahleTribut(ctx) {
       ignoreUntargetable: true,   // „by returning …", kein „choose": Thicket nimmt die Creature nicht aus (Spielgestalter 24.12.2026)
       maxTotal: targets.length,
       minRequired: hatStapel ? 1 : SACRIFICE_SPEC.minCount,   // W19a: ein Stapel-Ziel zaehlt fuer mehrere Kreaturen (unten nachgeprueft)
-      minSumLevel: SACRIFICE_SPEC.minSumLevel,
+      minSumLevel: SACRIFICE_SPEC.minSumLevel, genauNoetig: true,
     });
     if (!picked || picked.length < 1) return false;
 

@@ -93,7 +93,14 @@ module.exports = {
 
   async preDamageResolve(engine, ownerIdx, target, heroIdx /*, source, amount, type */) {
     const ps = engine.gs.players[ownerIdx];
-    const fund = findeParaseed(engine, ownerIdx);
+    let fund = findeParaseed(engine, ownerIdx);
+    if (fund?.from === 'hand' && (ps?.mainDeck || []).includes(fund.name) && !require('./_pfad-shared').deckAusgangGesperrt(engine, ownerIdx)) {   // „from your hand or deck": der Spieler wählt die Quelle
+      const wahl = await engine.promptGeneric(ownerIdx, {
+        type: 'cardGallery', title: CARD_NAME, description: `Place which "${fund.name}"?`, cancellable: false,
+        cards: [{ name: fund.name, source: 'hand' }, { name: fund.name, source: 'deck' }],
+      });
+      if (wahl?.source === 'deck') fund = { name: fund.name, from: 'deck' };
+    }
     const seite = engine._findHeroOwner(target);    // W20c: Brettseite des Nutzers (uebernommener Held der Gegenspalte moeglich)
     const slot = fund ? freeSlotOnHero(engine, seite, heroIdx, fund.name, ownerIdx) : -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
     if (!fund || slot < 0) return null;             // Bedingung war erfuellt, Brett hat sich gedreht

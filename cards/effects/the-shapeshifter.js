@@ -261,11 +261,7 @@ function aufstiegsbereitschaftPruefen(engine, pi, heroIdx) {
     delete hero.ascensionReady;
     delete hero.ascensionTarget;
     delete hero.ascensionTargets;
-    // Eine schon angelegte Karte kann der neuen Gestalt den Aufstieg öffnen (Earth-Shattering Hammer an „Layn, Defender of Deri").
-    for (const c of engine.cardInstances) {
-      if (c.zone !== 'support' || c.faceDown || c.heroIdx !== heroIdx || engine.physicalSide(c) !== pi) continue;
-      loadCardEffect(c.name)?.traegerVerwandelt?.(hero, engine, c);
-    }
+    // Trägt die neue Gestalt schon, was ihr eigener Aufstieg verlangt (Earth-Shattering Hammer an „Layn, Defender of Deri"), meldet sie es selbst (`refreshAscensionReadiness`).
   }
 }
 

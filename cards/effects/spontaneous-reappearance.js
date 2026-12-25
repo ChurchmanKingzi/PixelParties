@@ -68,7 +68,7 @@ module.exports = {
 
       const picked = await engine.promptGeneric(pi, {
         type: 'cardGalleryMulti',
-        searchToHand: true,   // v1118: Suche AUF DIE HAND
+        searchToHand: true, searchPile: 'discard',   // v1118: Suche AUF DIE HAND
         cards: gallery,
         selectCount: gallery.length, // allow up to every card in the pile
         minSelect: 0, // "any number" — literally zero is also valid

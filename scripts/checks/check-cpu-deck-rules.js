@@ -40,6 +40,7 @@ function fakeEngine(players, { turn = 5 } = {}) {
     heroSideOf(p) { return p; },
     _getCardDB: () => getCardDB(),
     getEffectiveCardData: () => null,
+    zaehltAlsCreature(inst) { return require('../../cards/effects/_hooks').hasCardType(getCardDB()[inst?.name], 'Creature'); },
     _isHeroEffectSilenced: () => false,
     heroHoptKey: (n, pi) => `hero-effect:${n}:${pi}`,
     getFreeSupportZones: () => [{ owner: 0, heroIdx: 0, slotIdx: 0 }],

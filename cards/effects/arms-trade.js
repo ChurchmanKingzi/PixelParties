@@ -13,7 +13,7 @@
 //      bzw. Equip-Stapel bei Darion). Spielgestalter 22.12.2026: Karten in den Zonen ÜBERNOMMENER Heroes sind Quelle und Ziel wie die der eigenen — außer die
 //      Kontrollkarte macht die Zonen „unaffected" (Charme Lv3, `heroZonenGeschuetzt`). Ein abgetretener eigener Hero zählt nicht.
 //   2. Wahl des Equips (`promptEffectTarget`, grün; bei genau einem Kandidaten automatisch), dann — nur bei mehr als einer freien Zone des Anwenders — die Zone.
-//      Abbruch nur VOR der ersten Wahl (Karte bleibt auf der Hand). Resistance des Quellhelden („unequip") fängt das Abnehmen ab: Karte verbraucht, nichts bewegt, kein Gold.
+//      Abbruch nur VOR der ersten Wahl (Karte bleibt auf der Hand). Schutz des Quellhelden (Resistance …) hält das Abnehmen nicht auf: betroffen ist nur die Ausrüstung (Nr. 132).
 //   3. „Only 1 per turn": HOPT (`arms-trade`) ab der Bestätigung der Wahl, auch bei Fizzle/Negation (`onFizzledPlay`); `spellPlayCondition` graut die Karte danach aus.
 //   4. Umhängen über den gemeinsamen Baustein (`fuehreUmhaengenAus` in `_equip-shared.js`: Leave-/Enter-/On-Play-Haken, `_isMove`, Equip-Fenster mit dem Wirker als
 //      Ausrüstendem) bzw. zwischen den Brettseiten über `engine.actionTransferAttachment` (der Kartenbesitzer bleibt), Flug der Ausrüstung vom alten zum neuen Träger (`play_card_transfer`).
@@ -165,12 +165,13 @@ module.exports = {
         }));
         destZiele.push({ id: `hero-${nutzer.seite}-${nutzer.heroIdx}`, type: 'hero', owner: nutzer.seite, heroIdx: nutzer.heroIdx, cardName: nutzer.hero.name });
         const ids = await engine.promptEffectTarget(pi, destZiele, {
-          maxTotal: 1, maxPerType: { hero: 1, equip: 1 }, exclusiveTypes: false, cancellable: false, greenSelect: true,
+          maxTotal: 1, maxPerType: { hero: 1, equip: 1 }, exclusiveTypes: false, cancellable: true, greenSelect: true,
           title: `${CARD_NAME} — Place ${wahl.inst.name}`, confirmLabel: '💰 Equip!',
           description: `Select a Support Zone of ${nutzer.hero.name} for ${wahl.inst.name}.`,
         });
         const d = destZiele.find(t => t.id === (Array.isArray(ids) ? ids[0] : null));
-        if (d && d.type === 'equip' && wahl.freie.includes(d.slotIdx)) platz = d.slotIdx;
+        if (!d) { gs._spellCancelled = true; return; }   // Abbruch: noch nichts geschehen
+        if ( d.type === 'equip' && wahl.freie.includes(d.slotIdx)) platz = d.slotIdx;
       }
 
       // Ab hier ist die Karte gespielt: „only 1 per turn".
@@ -181,11 +182,7 @@ module.exports = {
       const srcHeroIdx = inst.heroIdx, srcSlot = inst.zoneSlot;
       const cost = baseCost(engine, inst.name);   // vor dem Umhängen: voller Base-Wert, nie ein verringerter
 
-      // Resistance des Quellhelden („unequip") fängt das Abnehmen ab. Golden Apple & Co. („That Hero is unaffected …") schützen nur den Hero, nicht seine Ausrüstung.
-      if (await engine.heroNonDamageEffectBlocked(quellSeite, srcHeroIdx, 'unequip', { sourceOwner: pi, source: CARD_NAME, ohneKontrollSchutz: true })) {
-        engine.log('arms_trade_blocked', { player: ps.username, card: inst.name });
-        return;
-      }
+      // Nur die Ausrüstung ist betroffen, nicht ihr bisheriger Träger: Resistance, Golden Apple & Co. halten das Abnehmen nicht auf (Nr. 132).
 
       // ── 3. Animation: $ über dem alten Träger + Flug der Ausrüstung (gleichzeitig) ──
       engine._broadcastEvent(EVENT, { owner: quellSeite, heroIdx: srcHeroIdx, toHeroIdx: nutzer.heroIdx, amount: cost, duration: ANIM_MS });

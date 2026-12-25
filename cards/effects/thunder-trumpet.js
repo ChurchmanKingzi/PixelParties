@@ -29,7 +29,7 @@ module.exports = {
       if (!fired) return;
       const engine = ctx._engine;
       const gs = engine.gs;
-      const { pi, heroIdx, heroOwner } = fired;
+      const { pi } = fired;
       // Wahl und Schaden erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit dem Trumpet noch in der Zone zeigte der Client ihn während der Wahl
       // nach seinem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js).
       const arbeit = async () => {
@@ -43,8 +43,7 @@ module.exports = {
       const tgtSlot = target.type === 'hero' ? -1 : target.slotIdx;
       engine._broadcastEvent('play_zone_animation', { type: 'electric_strike', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: tgtSlot });
       await engine._delay(350);
-      // Styx 28.9.: Quelle = Held auf der Brettseite, gewirkt vom Kontrolleur.
-      const source = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner };
+      const source = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
       if (target.type === 'hero') {
         const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (hero && hero.hp > 0) await engine.actionDealDamage(source, hero, DAMAGE, 'artifact');

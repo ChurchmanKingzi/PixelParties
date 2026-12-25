@@ -11,8 +11,8 @@
 //  is cancellable.
 //
 //  If the attacking hero has the "Thieving"
-//  Ability (any level), the Fighting-Lv2 level
-//  requirement is waived (canBypassLevelReq).
+//  Ability (any level), this Attack's level is 0
+//  for it everywhere (levelOffsetForHero).
 //
 //  Hand-disruption rules fizzle on Turn 1 — the
 //  shared stealCardsFromOpponent helper enforces
@@ -21,6 +21,7 @@
 //  calls in.
 // ═══════════════════════════════════════════
 
+const { einmalJeAttack } = require('./_second-target-shared');
 const CARD_NAME = 'Thieving Strike';
 
 /** True if the given hero has any copy of "Thieving" attached (auch in Support Zones: Xal; auch geliehen: Lizbeth „as if they were attached to it"). */
@@ -70,23 +71,18 @@ module.exports = {
   // normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
   spellVisual: { impact: { type: 'quick_slash' }, impactMs: 260 },
 
-  // BORIS-SPERRE (Klausel 1): holt Karten des Gegners auf die eigene Seite
-  // Solange der Gegner einen wirksamen Boris hat, ist diese Karte
-  // gar nicht erst aktivierbar. Siehe engine.borisBlockIdx.
-  stealsOpponentCards: true,
+  // Kein `stealsOpponentCards`: das Nehmen ist nur ein Teil der Karte — unter Boris bleibt sie spielbar und trifft, nur der Klau entfällt
+  // (zentral in `actionStealFromHand`), wie bei Bad Birthday Girl Cecilia.
 
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   /**
-   * Level-requirement bypass — the attacker's Thieving Ability makes
-   * this Attack behave as Lv0 for the Spell School gate. Any copy of
-   * the Thieving Ability qualifies (the ability itself scales in
-   * strength per level, but the bypass clause doesn't).
+   * „If the user has the Thieving Ability, this Attack's level becomes 0": die STUFE selbst je Nutzer (Vertrag `levelOffsetForHero`), nicht nur ein Erlass der Spielbarkeit —
+   * Gobbo, Nieht, Glass Wall und jeder andere Leser der aktuellen Stufe sehen 0.
    */
-  canBypassLevelReq: (gs, pi, heroIdx, cardData, engine) => {
-    // W4a (Al, Welle 4): unter Ability-Negation (harte Form / Stowaway) hat der Held keinen Zugriff auf Thieving.
-    if ((engine || gs._engineRef)?.heroAbilityLevelsBlanked?.(pi, heroIdx)) return false;
-    return _heroHasThieving(gs, pi, heroIdx, engine || gs._engineRef);
+  levelOffsetForHero(gs, seite, heroIdx, engine) {
+    const eng = engine || gs._engineRef;
+    return !eng?.heroAbilityLevelsBlanked?.(seite, heroIdx) && _heroHasThieving(gs, seite, heroIdx, eng) ? -99 : 0;
   },
 
   hooks: {
@@ -176,7 +172,7 @@ module.exports = {
       // Steal gate: opp-controlled target AND ≥1 damage landed. The
       // helper covers the rest (empty hand, first-turn protection,
       // cancellable blind pick).
-      if (beimGegner) {
+      if (beimGegner && einmalJeAttack(ctx, 'klauen')) {
         await engine.actionStealFromHand(pi, {
           count: 1,
           title: `${CARD_NAME} — Steal`,

@@ -79,7 +79,7 @@ function freieZonen(engine, pi, heroIdx, cardName, selfInstId, opts = {}) {
       && engine._opferInZahlungIds.has(c.id) && engine.physicalSide(c) === pi)) { frei.push(z); continue; }
     if (!selfInstId || slot[0] !== cardName) continue;
     const inst = engine.cardInstances.find(c =>
-      c.owner === pi && c.zone === 'support'
+      c.zone === 'support' && engine.physicalSide(c) === pi
       && c.heroIdx === heroIdx && c.zoneSlot === z
       && c.id === selfInstId);
     if (inst) frei.push(z);

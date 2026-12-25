@@ -11,7 +11,7 @@
 // ═══════════════════════════════════════════
 
 const { szene, kartenZone, HARPYIE_MS } = require('./_film-szenen-shared');
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Metal Harpyformer';
 const ABILITY_NAME = 'Fighting';
@@ -37,7 +37,7 @@ module.exports = {
       if (!ps) return;
 
       // N5-02: unter Such-/Hand-Sperre kann die Suche nichts finden → gar nicht erst fragen, Effekt wirkt nicht → Blob stumm
-      if (engine._isSearchBlocked(pi, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
+      if (sucheGesperrt(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       const confirm = await ctx.promptConfirmEffect({
@@ -86,7 +86,7 @@ module.exports = {
       description: 'Deal 50 damage to any target.',
       confirmLabel: '⚔️ 50 Damage!',
       confirmClass: 'btn-danger',
-      cancellable: false, // Fighting already discarded
+      cancellable: false, // pflichtwahl: Fighting already discarded
     });
     if (!target) return true;
 

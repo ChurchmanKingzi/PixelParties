@@ -42,7 +42,7 @@ async function loeseAus(ctx, inst) {
     description: `This Creature took damage and survived. Choose a target: a Hero takes ${HELD_SCHADEN} damage, a Creature takes damage equal to its current HP minus 1.`,
     confirmLabel: '🦈 Bite!',
     confirmClass: 'btn-danger',
-    cancellable: false,           // „choose" — verbindlich
+    cancellable: false,           // pflichtwahl: „choose" — verbindlich
   });
   if (!target) return;
 

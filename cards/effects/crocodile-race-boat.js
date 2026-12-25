@@ -36,8 +36,9 @@
 //    und mit „erreicht oder ueberschritten" geprueft; „once per turn" haelt
 //    `claimHOPT` (VOR der Zusatzaktion gestempelt: Kills der Zusatzaktion
 //    selbst loesen nichts zweites aus).
-//  · Die Kills werden AM BOOT gezaehlt, ab dem Moment, in dem es am Helden
-//    haengt (Zaehler `counters._crocKills = { turn, n }`).
+//  · Die Kills zaehlt die Engine AM HELDEN (`hero._besiegtImZug`,
+//    Spielgestalter 25.12.2026): „its fourth target … this turn" — auch die,
+//    die VOR dem Anlegen fielen.
 //  · Der Nachteil („you cannot perform more Actions … afterwards") greift
 //    IMMER nach dem Ausloesen — auch wenn die Zusatzaktion abgelehnt wird oder
 //    der Held sie nicht ausfuehren kann (wie der Overflowing Chalice, Als
@@ -79,12 +80,11 @@ async function onDefeat(ctx) {
     if (tOwner < 0 || engine.heroSideOf(tOwner, ctx.target) !== oppIdx) return;
   } else return;
 
-  // Zaehlen — jedes besiegte Ziel einzeln.
-  const z = inst.counters._crocKills;
-  const stand = (z && z.turn === gs.turn) ? z.n : 0;
-  inst.counters._crocKills = { turn: gs.turn, n: stand + 1 };
+  // Gezaehlt hat die Engine schon (dieses Ziel eingeschlossen) — am Helden, also auch, was vor dem Anlegen fiel („its fourth target … this turn").
+  const z = t.hero._besiegtImZug;
+  const besiegt = z?.turn === gs.turn ? z.n : 1;
   const noetig = schwelle(engine, t.seite, t.heroIdx);
-  if (stand + 1 < noetig) return;
+  if (besiegt < noetig) return;
 
   // Einmal pro Zug — VOR der Zusatzaktion gestempelt.
   if (!engine.claimHOPT(`crocodile-race-boat:${inst.id}`, ctrl)) return;
@@ -95,11 +95,11 @@ async function onDefeat(ctx) {
 
   const ps = gs.players[ctrl];
   engine.log('crocodile_race_boat', {
-    player: ps?.username, hero: t.hero.name, defeated: stand + 1, needed: noetig,
+    player: ps?.username, hero: t.hero.name, defeated: besiegt, needed: noetig,
   });
   await engine.performImmediateAction(ctrl, t.heroIdx, {
     title: CARD_NAME,
-    description: `${t.hero.name} defeated ${stand + 1} target${stand + 1 > 1 ? 's' : ''}! Perform an additional Action — afterwards you cannot perform more Actions this turn.`,
+    description: `${t.hero.name} defeated ${besiegt} target${besiegt > 1 ? 's' : ''}! Perform an additional Action — afterwards you cannot perform more Actions this turn.`,
     ...(t.seite !== ctrl ? { heroOwner: t.seite } : {}),
   });
 

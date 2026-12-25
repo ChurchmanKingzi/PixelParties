@@ -124,24 +124,20 @@ function betroffene(engine, pi) {
 }
 
 /** Zonen für die Kreatur nach Kontrolle (auch besiegter und übernommener Heroes, geteilte unter Alice), ohne die, in die sie nicht darf (1 Gigantisaur je Hero, Platz für Mehrzonen-Kreaturen, Charme): `uebernahmeZonen`. */
-const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst, { nurHelden: true });
+const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst);
 
-/** Freie Basis-Zonen für Ausrüstung bzw. Anhängsel: nur eigene Helden der eigenen Seite, mit den Regeln der Kartenart. */
+/** Freie Basis-Zonen für Ausrüstung bzw. Anhängsel: alle Heroes, die ich kontrolliere (auch übernommene), mit den Regeln der Kartenart. */
 function zonenFuerAnhang(engine, pi, inst, art) {
-  const gs = engine.gs;
-  const ps = gs.players[pi];
   const out = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
+  for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;                                  // tote Helden: weder Equips noch Attachments
-    if (engine.heroSideOf(pi, hero) !== pi) continue;                           // abgegebene Helden zählen nicht
     if (art === 'equip') {
-      if (!istAusruestTraeger(engine, pi, hi, inst.name, pi, engine.ausruestOpts(inst).kartenBesitzer ?? pi)) continue;             // lebend, nicht Frozen, Basis-Zone frei, Kartenbeschränkung (W14b Q153: Besitzer der liegenden Karte)
-    } else if (!engine.canEquipCardToHero(inst.name, pi, hi, engine.ausruestOpts(inst))) continue;         // Kartenbeschränkung gilt auch für Anhängsel
-    if (engine.isSupportZoneLocked(pi, hi, { cardName: inst.name, via: 'move' })) continue;
+      if (!istAusruestTraeger(engine, pi, hi, inst.name, seite, engine.ausruestOpts(inst).kartenBesitzer ?? pi)) continue;             // lebend, nicht Frozen, Basis-Zone frei, Kartenbeschränkung (W14b Q153: Besitzer der liegenden Karte)
+    } else if (!engine.canEquipCardToHero(inst.name, seite, hi, engine.ausruestOpts(inst))) continue;         // Kartenbeschränkung gilt auch für Anhängsel
+    if (engine.isSupportZoneLocked(seite, hi, { cardName: inst.name, via: 'move' })) continue;
     // Darion: eine Ausrüstung kommt bei einem Helden mit Equip-Stapel NUR in den Stapel (Pflicht-Platz).
-    for (const si of freieBasisZonen(ps, hi, engine, pi, art === 'equip' ? inst.name : null, inst)) {
-      out.push({ owner: pi, heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
+    for (const si of freieBasisZonen(engine.gs.players[seite], hi, engine, seite, art === 'equip' ? inst.name : null, inst)) {
+      out.push({ owner: seite, heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
   }
   return out;

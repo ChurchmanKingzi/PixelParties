@@ -253,10 +253,49 @@ function erwecken(engine) {
   if (liste.length > 0) engine.sync();
 }
 
+/**
+ * Erweckte Ausrüstungen, deren Effekte negiert sind (Animal Training, Dark Gear …): auch ihr ATK-/HP-Bonus ruht, solange die Negierung läuft (Spielgestalter 25.12.2026), und kommt danach
+ * zurück. Liefert die Karten, deren Stand (`_moanaRuht`) nicht zur Negierung passt.
+ */
+function zuRuhen(engine) {
+  return engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT && (c.counters?._moanaCreature || c.counters?._moanaRuht) && !c.counters._dying
+    && !!c.counters.negated !== !!c.counters._moanaRuht && hasCardType(engine._getCardDB()[c.name], 'Artifact'));
+}
+
+/** Bonus zurücknehmen bzw. wieder geben — mit denselben Haken wie beim Umhängen (`umzugBeginnen`), nur am selben Platz. */
+async function ruheAbgleichen(engine) {
+  for (const inst of zuRuhen(engine)) {
+    const c = inst.counters, seite = engine.physicalSide(inst);
+    if (c.negated) {
+      const negiert = c.negated;
+      delete c.negated;   // engine-direkt-ok: nur für die Dauer des eigenen Abgangs-Hakens (eine negierte Karte hört ihn sonst nicht)
+      try {
+        await engine.runHooks('onCardLeaveZone', {
+          _onlyCard: inst, card: inst, leavingCard: inst,
+          fromZone: 'support', fromOwner: seite, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot,
+          toZone: 'support', isTransfer: true, _skipReactionCheck: true, _equipLostGemeldet: true,
+        });
+        if (c._atkTraeger) engine.actionRevokeAtkAmTraeger(inst);
+        c.atkGranted = 0;
+      } finally { c.negated = negiert; }   // engine-direkt-ok: siehe oben
+      c._moanaRuht = true;
+    } else {
+      delete c._moanaRuht;
+      await engine.runHooks('onPlay', {
+        _onlyCard: inst, playedCard: inst, card: inst, cardName: inst.name, zone: 'support',
+        heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, _skipReactionCheck: true, _isMove: true,
+      });
+    }
+    engine.log('moana_bonus_ruht', { card: inst.name, ruht: !!c._moanaRuht });
+    engine.sync();
+  }
+}
+
 /** Räumt die Zusatzzonen: gleicher Held, erste freie Grundzone (Darion: sein Equip-Stapel), sonst Ablage (keine Niederlage). */
 async function raeumen(engine) {
   await zurueckverwandeln(engine);
   erwecken(engine);
+  await ruheAbgleichen(engine);
   const liste = zuRaeumen(engine).sort((a, b) => a.zoneSlot - b.zoneSlot);
   for (const inst of liste) {
     if (inst.zone !== ZONES.SUPPORT || !(inst.zoneSlot >= grundZonen(engine.gs.players[engine.physicalSide(inst)], inst.heroIdx))) continue;
@@ -294,7 +333,7 @@ async function raeumen(engine) {
 /** Reiht das Räumen ein, wenn etwas zu räumen ist (höchstens einmal zugleich). */
 function anmelden(engine) {
   if (engine._moanaRaeumenFn && (engine._postChainActions || []).includes(engine._moanaRaeumenFn)) return;
-  if (engine._moanaRaeumtGerade || (zuVerwandeln(engine).length === 0 && zuErwecken(engine).length === 0 && zuRaeumen(engine).length === 0)) return;
+  if (engine._moanaRaeumtGerade || (zuVerwandeln(engine).length === 0 && zuErwecken(engine).length === 0 && zuRuhen(engine).length === 0 && zuRaeumen(engine).length === 0)) return;
   const fn = async () => {
     engine._moanaRaeumtGerade = true;
     try { await raeumen(engine); } finally { engine._moanaRaeumtGerade = false; }

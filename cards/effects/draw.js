@@ -129,7 +129,7 @@ module.exports = {
       // ★ v1324 (Tester-Befund 23.9.): Boris darf das Abwerfen der Hand
       // ignorieren — fuer den Wirker wie fuer den Gegner, VOR dem Abwurf
       // gefragt. Wer verzichtet, behaelt seine Hand (und zieht trotzdem).
-      const _meineHand = (gs.players[pi]?.hand || []).length - 1;   // Draw selbst liegt noch drin
+      const _meineHand = engine.handSizeWithoutResolving(pi);   // ohne Draw selbst
       const ichBoris = _meineHand > 0 && await engine.borisVerzicht(pi, _meineHand, { source: CARD_NAME, sourceOwner: pi });
       const _gegnerHand = (gs.players[oppIdx]?.hand || []).length;
       // ★ W74c: Reihenfolge wie bei jedem fremden Zwangsabwurf — ERST das Ambush-Fenster, DANN Boris (`fremdAbwurfEntfaellt`); vorher fragte Boris zuerst

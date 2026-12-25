@@ -56,6 +56,7 @@ const CARD_NAME = 'Quetzahuitl, Receiver of Sacrifices';
 const DIVINITY  = 'Divinity';
 const ELIXIR    = 'Elixir of Immortality';
 const { loadCardEffect } = require('./_loader');
+const { hasCardType } = require('./_hooks');
 const { hatEffekt, istHeldenTraeger } = require('./_gained-effects-shared');
 
 module.exports = {
@@ -228,6 +229,7 @@ async function loescheUebernommenenHelden(engine, phys, hi) {
   engine.cardInstances = engine.cardInstances.filter(c => !(engine.physicalSide(c) === phys && c.heroIdx === hi && (c.zone === 'ability' || c.zone === 'support' || c.zone === 'hero')));
   engine.legeInStapel(hps, 'deleted', hero.name);
   delete hero._extraLife; delete hero._extraLifeStack;
+  delete gs.heroFlags?.[`${phys}-${hi}`];
   hero.name = null; hero.hp = 0; hero.maxHp = 0; hero.atk = 0; hero.baseAtk = 0; hero.ability1 = null; hero.ability2 = null; hero.statuses = {};   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
   for (const k of ['permaControlBy', 'permaControlFrom', 'permaControlHeroIdx', 'charmedBy', 'charmedFromOwner', 'charmedHeroIdx', 'controlledBy', '_kontrolleBisZumTod', '_kontrollRechte']) delete hero[k];
   if (Array.isArray(gs._charmedSupportLocked)) gs._charmedSupportLocked = gs._charmedSupportLocked.filter(e => !(e.owner === phys && e.heroIdx === hi));
@@ -302,6 +304,14 @@ async function performDescent(engine, pi, dyingHero, handInst) {
   //       like Toughness / Fighting can undo their granted bonuses
   //       before their inst is untracked. `_onlyCard: inst` keeps
   //       same-named siblings on unrelated heroes from misfiring.
+  //       Creatures melden ihren Abgang vorweg an ALLE Zuhörer („leaves the board": Non-Fungible Monkee), solange noch alles liegt.
+  const kreaturen = engine.cardInstances.filter(c => c.zone === 'support' && c.owner === pi && (!ps.heroes[c.heroIdx]?.name || kontrolliertDerHeroen.has(c.heroIdx))
+    && hasCardType(engine.getEffectiveCardData(c) || engine._getCardDB()[c.name] || {}, 'Creature'));
+  for (const inst of kreaturen) {
+    await engine.runHooks('onCardLeaveZone', {
+      card: inst, leavingCard: inst, fromZone: 'support', toZone: 'deleted', fromOwner: pi, fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, _skipReactionCheck: true,
+    });
+  }
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     // W31a: ein an den Gegner abgegebener eigener Held ist nicht „your Hero" - er und seine Zonen bleiben unberuehrt.
     if (ps.heroes[hi]?.name && !kontrolliertDerHeroen.has(hi)) continue;
@@ -314,6 +324,7 @@ async function performDescent(engine, pi, dyingHero, handInst) {
     );
 
     for (const inst of heroInsts) {
+      if (kreaturen.includes(inst)) continue;   // schon gemeldet
       await engine.runHooks('onCardLeaveZone', {
         _onlyCard: inst,
         card: inst,
@@ -377,6 +388,7 @@ async function performDescent(engine, pi, dyingHero, handInst) {
       engine.legeInStapel(ps, 'deleted', hero.name);
     }
     hero.name = null;
+    delete gs.heroFlags?.[`${pi}-${hi}`];   // Dauer-Eigenschaften des gelöschten Heroes (Nao, Toras, Ida) gehen mit ihm
     delete hero._extraLife; delete hero._extraLifeStack;   // ein Extra Life des gelöschten Helden wird mit aufgehoben
     hero.hp = 0;   // engine-direkt-ok: Heldenplatz leeren („delete all your Heroes")
     hero.maxHp = 0;   // engine-direkt-ok: wie oben

@@ -250,10 +250,16 @@ module.exports = {
       if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
       const oppIdx = ctx._engine.opponentOf(ctx.cardOwner);
       const dmg = ctx.damageTargets || [];
-      if (dmg.some(t => _zielSeite(ctx._engine, t) === oppIdx)) {
+      // auch gewählt, ohne zu schaden (Refreshing Night, Kidnapping …): die Wahl steht am Protokoll des Gusses
+      const gewaehlt = (ctx._engine.gs._spellDamageLog?._treffer || []).filter(t => t.gewaehlt && t.srcSide === ctx.cardOwner);
+      if ([...dmg, ...gewaehlt].some(t => (t.kontrolleur ?? ctx._engine.zielSeiteBeiWahl(t, t.owner)) === oppIdx)) {
         await _selfDiscard(ctx, 'spell_targeted_opp');
       }
     },
+
+    // „chooses": auch eine Karte, die erst NACH der Zielwahl negiert wurde (Anti Magic Shield, Invisibility Cloak), hat gewählt; in der Kette negiert, wurde nie gewählt.
+    afterSpellPrevented: (ctx) => negiertNachWahl(ctx),
+    afterAttackPrevented: (ctx) => negiertNachWahl(ctx),
 
     /**
      * Self-discard trigger (3a): direct hero damage from
@@ -368,6 +374,13 @@ module.exports = {
     },
   },
 };
+
+async function negiertNachWahl(ctx) {
+  if (ctx.card.zone !== 'support' || ctx.casterIdx !== ctx.cardOwner || ctx.heroIdx !== ctx.cardHeroIdx) return;
+  if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
+  const gewaehlt = ctx._engine.gs._spellDamageLog?._gewaehlt || [];
+  if (gewaehlt.some(t => t.von === ctx.cardOwner && t.seite === ctx._engine.opponentOf(ctx.cardOwner))) await _selfDiscard(ctx, 'chose_opp_negated');
+}
 
 /** Discard this Invisibility instance to the caster's discard pile.
  *  Idempotent via `inst.zone !== 'support'` short-circuit. The

@@ -15,7 +15,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
   for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
 });
 gleich('Raptoren: die Folge-Beschwörung verbraucht eine Zusatzaktion', 'raptoren', { frei: ['Gigantisaur Triceras', null], eine: ['Gigantisaur Triceras', 0], keine: ['', 0] });
-gleich('Brachion und Test Dummy: Schaden lässt sich nicht negieren', 'brachion', { brachion: 370, dummy: 'weg', bird: 120, tor: [true, 0] });
+gleich('Brachion und Test Dummy: reine Schadens-Negation hält nicht, Defending the Gate („negate all effects“) schon', 'brachion', { brachion: 370, dummy: 'weg', bird: 120, tor: [false, 0] });
 gleich('King Trex: Stufe 0 gilt laufend für jeden kontrollierten Helden', 'trexStufe', { wiederbelebt: true, geliehen: true, gefroren: false });
 gleich('King Trex: Opfer und Grenze nach Brettseite', 'trexSeite', { triceras: 'Gigantisaur Triceras', raptoren: '', trex: 'Gigantisaur King Trex', zweiter: false });
 gleich('Gigantisaurs: ein übernommener Held als einziger Beschwörer', 'ankylos', 'Gigantisaur Ankylos');

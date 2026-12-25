@@ -23,7 +23,7 @@ const SZENEN = {
     }
     return out;
   },
-  // Deepsea Idol: „cannot be negated" kommt durch, der Rest wird negiert.
+  // Deepsea Idol negiert die ganze Quelle auf den Creatures, auch „cannot be negated" (Nr. 92).
   idol: async () => {
     const lauf = async (club) => {
       const t = szene({ handB: ['Deepsea Idol'], phase: 3 });

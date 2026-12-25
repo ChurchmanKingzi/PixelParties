@@ -32,6 +32,8 @@
 
 const { TRIAL_KEYS, trialTurnIsClean, stampTrialLock } = require('./_trials-shared');
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
+
 const CARD_NAME = 'Trial of Annoyance';
 const HAND_TARGET = 2;
 
@@ -54,7 +56,7 @@ module.exports = {
   // die Pruefung darf auch gegen eine kleine Gegnerhand abgelegt
   // werden.
   spellPlayCondition(gs, pi, engine) {
-    return trialTurnIsClean(gs, pi, CARD_NAME, engine);
+    return trialTurnIsClean(gs, pi, CARD_NAME, engine) && !gegnerHandGesperrt(gs, pi);
   },
 
   hooks: {

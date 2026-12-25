@@ -58,22 +58,22 @@ function canSummonReduced(engine, feld, calaHi, name) {
 }
 
 /** Distinct summonable Chaorc replacements (name != excludeName) from
- *  hand + deck, deduped by name (hand preferred for the splice). */
+ *  hand + deck: ein Eintrag je Name UND Quelle („Mehrere Quellen = ein Picker", CARD_API). */
 function replacements(engine, pi, calaHi, excludeName, feld = pi) {
   const ps = engine.gs.players[pi];
-  const byName = new Map();
+  const byName = new Map();   // `Name|Quelle` → Eintrag
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): Hand + Vorrat.
   for (const cn of engine.handUndVorratListe(pi)) {
-    if (cn === excludeName || byName.has(cn)) continue;
-    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(cn, { name: cn, source: 'hand' });
+    if (cn === excludeName || byName.has(`${cn}|hand`)) continue;
+    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(`${cn}|hand`, { name: cn, source: 'hand' });
   }
   // Z6 (A06-09): Stapel-Sperre (Knight of Kings [B]) - aus einem gesperrten Deck gibt es keine Ersatzkreatur.
   const deckFrei = engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi });
   for (const cn of (deckFrei ? (ps?.mainDeck || []) : [])) {
-    if (cn === excludeName || byName.has(cn)) continue;
-    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(cn, { name: cn, source: 'deck' });
+    if (cn === excludeName || byName.has(`${cn}|deck`)) continue;
+    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(`${cn}|deck`, { name: cn, source: 'deck' });
   }
-  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name) || b.source.localeCompare(a.source));
 }
 
 /** Sacrificing this tribute must (a) have ≥1 valid replacement and (b)
@@ -152,7 +152,7 @@ module.exports = {
             confirmLabel: '⚔️ Summon!',
             cancellable: false,
           });
-          chosen = opts.find(o => o.name === res?.cardName) || opts[0];
+          chosen = opts.find(o => o.name === res?.cardName && o.source === res.source) || opts.find(o => o.name === res?.cardName) || opts[0];
         }
 
         const slot = firstFreeSupportSlot(engine, feld, calaHi, chosen.name, pi);   // W63a: geteilte Zone (Alice) zuerst, dann die erste leere

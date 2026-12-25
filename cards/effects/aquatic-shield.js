@@ -26,7 +26,6 @@
 //     Aquatic-Nachschub.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { offerAquaticReplacement, cpuPickReplacement } = require('./_aquatic-shared');
 
 const CARD_NAME = 'Aquatic Shield';
@@ -105,7 +104,6 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
     if (!ps) return;
-    const cardDB = engine._getCardDB();
 
     let vergeben = 0;
     // Kontrolle statt Seite (Styx 28.9.): „each target you control"
@@ -120,8 +118,7 @@ module.exports = {
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== pi) continue;
       if (inst.zone !== 'support' || inst.faceDown) continue;
-      const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!engine.istTarget(inst)) continue;
       engine._grantOneShotDamageShield('creature', inst, REDUCTION, CARD_NAME, pi);
       engine._broadcastEvent('play_zone_animation', {
         type: 'shield_block', owner: pi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,

@@ -108,6 +108,7 @@ function zieleAuf(engine, seite) {
 }
 
 module.exports = {
+  androphobiaKandidat: 'oppCreature',   // das erste Ziel wählt der Nutzer unter denen des Gegners
   // ★ Als Ruling (Al 26.10., Flame Avalanche: „Wenn du andere Schadenskarten unspielbar machst, müssen das Vial und Rockfall auch sein!"): die Karte richtet NUR Schaden an Zielen an —
   // unter der Schadenssperre (`ps.damageLocked`) unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; Sperr-Stutzen `engine._cardBlockedBySearchLock`).
   blockedByDamageLock: true,
@@ -233,6 +234,7 @@ module.exports = {
       const attackSource = {
         name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true,   // Als Befund 29.9.: Brettseite des Angreifers
       };
+      await engine.mehrzielFenster(kette, { ...attackSource, controller: pi, zone: 'hand' }, 'attack');   // Future Tech Weathercock: jetzt steht fest, dass es mehrere Ziele sind
       // Startpunkt des ersten Fluges ist der angreifende Held.
       let vonOwner = ctx.cardHeroOwner ?? pi;
       let vonHeroIdx = heroIdx;

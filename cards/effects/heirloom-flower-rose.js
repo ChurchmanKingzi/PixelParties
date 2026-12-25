@@ -55,7 +55,7 @@ function meinHeld(engine, inst, hero) {
 }
 
 function quelleObjekt(engine, inst) {
-  return { name: CARD_NAME, owner: ctrl(engine, inst), controller: ctrl(engine, inst), heroIdx: inst.heroIdx, cardInstance: inst };
+  return { name: CARD_NAME, owner: ctrl(engine, inst), controller: ctrl(engine, inst), heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
 }
 
 /** Qualifiziert die Quelle als „Attack, Spell or Creature effect" des GEGNERS? */

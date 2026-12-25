@@ -69,8 +69,10 @@ module.exports = {
    *
    * @param {number} pi      Spieler, der suchen will
    * @param {string} quelle  'deck' | 'discard'  (hier egal: beide)
+   * @param {number} [stapelBesitzer]  wessen Stapel
    */
-  blocksSearchFor(gs, pi, quelle, engine, inst) {
+  blocksSearchFor(gs, pi, quelle, engine, inst, stapelBesitzer = pi) {
+    if (stapelBesitzer !== pi) return false;   // „from THEIR deck or discard pile": aus den Stapeln des Gegners darf der Gesperrte nehmen (Spielgestalter 25.12.2026)
     // Nur wirksam, solange die Karte an einem Helden HAENGT.
     if (!inst || inst.zone !== 'support') return false;
     if (inst.heroIdx == null || inst.heroIdx < 0) return false;

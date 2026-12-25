@@ -22,7 +22,7 @@
 //     Sonst (kein Angebot möglich, abgelehnt, Zahlung nicht erbracht, Karte nicht in einer eigenen Zone): die Karte wird besiegt und ALLE Ziele des Halters (seine Helden UND
 //     Kreaturen) erleiden 50 + 50 × Counter Schaden. Bild: große Pixelart-Explosion (`hot_potato_blast`).
 // ═══════════════════════════════════════════
-const { hasCardType, PHASES } = require('./_hooks');
+const { PHASES } = require('./_hooks');
 const { freieGegnerZonen, zielZone, verlegen, legeHin, spielbarOhneEigenenPlatz } = require('./_gegnerzone-shared');
 
 const CARD_NAME = 'Hot Skull Potato';
@@ -102,7 +102,7 @@ async function explodieren(engine, inst, holder) {
     if (k.id === inst.id || k.zone !== 'support' || k.faceDown) continue;
     if ((k.controller ?? k.owner) !== holder) continue;
     const cd = engine.getEffectiveCardData(k) || db[k.name];
-    if (!cd || (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token'))) continue;
+    if (!engine.isChoosableAsCreature(k, cd)) continue;   // Pollution Tokens sind keine Ziele
     ziele.push({ type: 'creature', inst: k });
   }
   if (ziele.length) {
@@ -115,6 +115,7 @@ async function explodieren(engine, inst, holder) {
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: der Beschwörungsort gilt auch unter seiner Negation
   blockedByFirstTurnProtection: true,
   hitsMultipleTargets: true,        // „all targets you control" — Flächenschaden (Text-Wächter)
   playOnAnyHeroSide: true,

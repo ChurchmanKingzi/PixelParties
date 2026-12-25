@@ -33,8 +33,8 @@
 //  ── ZIELSPERRE („cannot target other Heroes") ───────────────────────────
 //  Engine-Picker-Filter `markiereAndroGesperrte` (am selben Flaschenhals wie Blinded, `promptEffectTarget` und die CPU-Hülle): für jede Zielwahl, deren Wirker der Wirt ist, sind ALLE ANDEREN
 //  Helden (beider Seiten) `ineligible`; der Wirt selbst, Kreaturen, Ausrüstung, Zonen und Karten bleiben wählbar. Gilt für Attacks, Spells, Effekte und Abilities des Helden. Kreaturen-Effekte des
-//  Wirts sind Effekte der Kreatur und fallen nicht darunter. Karten, die „jedes Ziel wählen dürfen" (`_blindAusgenommen`: Piercer of Heavens & Co.), bleiben davon ausgenommen. Grenze: ob ein
-//  Angriff/Spell überhaupt noch spielbar ist (z. B. ein Attack, der NUR Helden zielen kann), prüft die Hand nicht vorab — er scheitert erst an der Zielwahl ohne gültiges Ziel (Karte kehrt zurück).
+//  Wirts sind Effekte der Kreatur und fallen nicht darunter. Karten, die „jedes Ziel wählen dürfen" (`_blindAusgenommen`: Piercer of Heavens & Co.), bleiben davon ausgenommen. Karten und
+//  Effekte, für deren Pflichtwahl nichts bleibt, sind gesperrt wie unter Blinded (`engine._androEffektGesperrt` in `blindedEffektGesperrt`).
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  Ereignis `play_androphobia_dread` `{ owner, heroIdx }` (app-fx-103): zwei Gedankenblasen steigen über dem Helden auf, darin dunkle Heldensilhouetten mit rotem „verboten"-Zeichen, der Held

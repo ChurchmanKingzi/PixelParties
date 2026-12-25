@@ -133,7 +133,7 @@ module.exports = {
         description: `Deal ${dmg} damage to any target and Burn it.`,
         confirmLabel: `🔥 ${dmg} + Burn!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       if (!target) return null;

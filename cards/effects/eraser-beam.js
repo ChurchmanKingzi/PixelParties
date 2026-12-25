@@ -156,7 +156,7 @@ module.exports = {
         description: 'Erase a target your opponent controls. Nothing survives — unless it\'s protected.',
         confirmLabel: '🩸 Erase!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Pollution Tokens liegen schon
       });
 
       if (!target) {

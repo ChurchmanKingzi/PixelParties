@@ -10,7 +10,9 @@
 //  the turn afterwards.
 //
 //  At the end of your opponent's next turn,
-//  the Creature is shuffled back into your deck,
+//  the Creature is shuffled back into your deck
+//  „from the board", also auch, wenn der Gegner
+//  sie inzwischen kontrolliert (Nr. 106),
 //  and your opponent may immediately draw as many
 //  cards as the Creature's level.
 //

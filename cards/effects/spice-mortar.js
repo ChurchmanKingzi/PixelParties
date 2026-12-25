@@ -53,10 +53,12 @@ module.exports = {
   // das haette die Loader-Erkennung die ganze Karte unter der Sperre
   // blockiert (v826).
   blockedByPileLock: false,
-  // ★ W7b (F03-17, Al 14.10.): „cannot search or add cards to your hand" (Cats of the Pharaoh, Siege) gilt auch fuer eine Karte
+  // ★ W7b (F03-17, Al 14.10.): „cannot search or add cards to your hand" (Cats of the Pharaoh) gilt auch fuer eine Karte
   // aus dem GEGNERDECK auf die eigene Hand - der Effekt kann so nicht feuern, also ist die Karte nicht spielbar
   // (`_cardBlockedBySearchLock`: Server-Weg, Ausgrau-Liste, Sofort-Wege; die Hand-Sperre prueft `canActivate`).
+  // Siege und Jenny nennen „their/your deck": das Gegnerdeck bleibt offen (`suchtImGegnerdeck`, Spielgestalter 25.12.2026).
   blockedBySearchLock: true,
+  suchtImGegnerdeck: true,
   leererStapelSperrt: false,   // sucht im Deck des GEGNERS (prüft `canActivate`)
   stealsOpponentCards: true,
   activeIn: ['hand'],

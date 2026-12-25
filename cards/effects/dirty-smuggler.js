@@ -24,6 +24,8 @@
 //    (`verlustBleibtBeiSperre`). Erstzug-Schutz des Gegners: kein Diebstahl (`actionStealGold` fizzelt, nichts verloren).
 // ═══════════════════════════════════════════
 
+const { neuerZiehvorgang } = require('./_hooks');
+
 const CARD_NAME = 'Dirty Smuggler';
 const GOLD_FAKTOR = 4;
 const KARTEN_FAKTOR = 2;
@@ -48,12 +50,7 @@ module.exports = {
       if (ctx._isResourceDraw) return;               // „through an effect"
       if (inst._smugglerZieht) return;               // zieht gerade selbst und ist danach negiert
       // Ein Ziehvorgang = eine Antwort (je Smuggler).
-      const batch = ctx._drawBatch;
-      if (batch != null) {
-        if (inst.counters?._smugglerBatch === batch) return;
-        inst.counters = inst.counters || {};
-        inst.counters._smugglerBatch = batch;
-      }
+      if (!neuerZiehvorgang(inst.counters || (inst.counters = {}), '_smugglerBatch', ctx._drawBatch)) return;
       const menge = Math.max(1, ctx._drawCount || 1);
       const ps = gs.players[pi];
       const opp = gs.players[ctx.playerIdx];

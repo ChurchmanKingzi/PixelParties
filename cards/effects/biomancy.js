@@ -16,7 +16,6 @@
 //  Animation: sickly jungle flowers overgrowing.
 // ═══════════════════════════════════════════
 
-const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const {
   tokenStatsForLevel, tokenZonePossible, placeBiomancyToken,
 } = require('./_biomancy-shared');
@@ -70,8 +69,7 @@ module.exports = {
       const eligible = [];
       for (const { physOwner: feld, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
         if (!hero?.name || hero.hp <= 0) continue;
-        if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) continue;
-        if (engine.netzSperrtAbilities?.(hero)) continue;   // Webbed
+        if (engine._isHeroAbilityPassiveSilenced(feld, hi)) continue;   // Frost, Stun, Netz, harte Negierung — „that Hero's effect is negated" (Locke …) nicht
 
         // Must have a free support zone — W64a (Al, 23.10.2026): bei aktiver Alice-Teilung zaehlt auch die Zone eines Biomancy Tokens GLEICHEN Namens
         if (!tokenZonePossible(engine, pi, feld, hi, ctx.potionName)) continue;

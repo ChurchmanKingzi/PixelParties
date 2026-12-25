@@ -3,7 +3,8 @@
 //  Artifact (Normal, 20 Gold) — Deal 999 damage
 //  to ALL Creatures both players control.
 //
-//  Can be played even with no Creatures on board.
+//  Without a Creature it could affect, it cannot be played
+//  (Spielgestalter 25.12.2026: „komplett nutzlos = nicht spielbar").
 //  Uses actionAoeHit so post-target reactions
 //  (Divine Gift of Rain, etc.) can fire.
 //
@@ -33,6 +34,7 @@ module.exports = {
   // ★ Als Ruling (Al 26.10., Flame Avalanche: „Wenn du andere Schadenskarten unspielbar machst, müssen das Vial und Rockfall auch sein!"): die Karte richtet NUR Schaden an Zielen an (alle Kreaturen beider Seiten) —
   // unter der Schadenssperre (`ps.damageLocked`) unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; Sperr-Stutzen `engine._cardBlockedBySearchLock`).
   blockedByDamageLock: true,
+  canActivate: (gs, pi, engine) => !engine || engine.hasRequiredTargetKind(pi, 'creatureOnBoard', 'MOE Bomb'),
   resolve: async (engine, pi) => {
     // ── Heart bomb animation ──
     engine._broadcastEvent('moe_bomb_animation', {});

@@ -25,7 +25,6 @@
 //  predicate so they stack as expected.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { changeCounterCardsOnSide } = require('./_cosmic-shared');
 
 const CARD_NAME = 'Invader Token';
@@ -128,7 +127,7 @@ module.exports = {
         await engine.actionPromptForceDiscard(turnPlayerIdx, 1, {
           title: CARD_NAME,
           source: CARD_NAME,
-          selfInflicted: true,
+          selfInflicted: true, sourceOwner: ctx.cardOwner,   // Verursacher ist, wer den Token führt (Skull Necklace: „through an opponent's effect")
         });
         engine.log('invader_token_discard', { player: ps.username });
         return;
@@ -189,13 +188,11 @@ function ownDamageTargets(engine, pi) {
     if (!h?.name || h.hp <= 0) continue;
     out.push({ kind: 'hero', owner: physOwner, heroIdx, ref: h });
   }
-  const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     out.push({
       kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
       slotIdx: inst.zoneSlot, ref: inst,

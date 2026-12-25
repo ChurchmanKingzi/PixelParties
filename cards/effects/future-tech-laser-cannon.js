@@ -108,7 +108,7 @@ module.exports = {
     await engine._delay(SCHUSS_TREFFER_MS);
     engine._broadcastEvent('play_screen_shake', { intensity: 'medium' });   // Gravitas: der Einschlag lässt das Brett wackeln (Pixel-Wackeln, app-fx-67)
 
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: inst.heroIdx };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
     if (istHeld) {
       const held = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
       if (held && held.hp > 0) await engine.actionDealDamage(quelle, held, SCHADEN, 'artifact');

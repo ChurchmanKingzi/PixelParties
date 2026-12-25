@@ -68,7 +68,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);
 
-      // „during their next turn": `untilTurn` = der letzte Zug, in dem der Spott gilt. Im eigenen Zug beschworen ist das der folgende Zug; kommt der Clown im Zug des
+      // „during their next turn": `untilTurn` = der (einzige) Zug, in dem der Spott gilt. Im eigenen Zug beschworen ist das der folgende Zug; kommt der Clown im Zug des
       // GEGNERS ins Spiel (Deepsea Encounter), ist dessen NÄCHSTER Zug erst der übernächste.
       const inst = ctx.card;
       inst.counters = inst.counters || {};
@@ -77,6 +77,7 @@ module.exports = {
       inst.counters.forcesTargeting_pi = oppIdx;
       inst.counters.forcesTargeting_nurAttackSpellKreatur = true;   // engine-direkt-ok: Selbstwirkung; hängt am Spott, nicht am Kartennamen (Deepsea Monstrosity kopiert ihn)
       inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + (gs.activePlayer === oppIdx ? 2 : 1);
+      inst.counters.forcesTargeting_abZug = inst.counters.forcesTargeting_untilTurn;   // engine-direkt-ok: Selbstwirkung; „during their NEXT turn": genau dieser eine Zug, im laufenden Gegnerzug noch freie Wahl
       // Mirror as a buff entry so BuffColumn renders the standard 🎯 icon
       // (no bespoke overlay). Same key lives in BUFF_ICONS and the engine
       // filter reads from counters.forcesTargeting directly.

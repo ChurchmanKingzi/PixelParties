@@ -93,6 +93,7 @@ async function zahleOpfer(engine, pi, selectedIds, validTargets) {
   // ── Sacrifice the chosen Sparkfly creature. ──
   const sacHeroIdx  = sacInst.heroIdx;
   const sacZoneSlot = sacInst.zoneSlot;
+  const sacSeite    = engine.physicalSide(sacInst);   // „into the same Support Zone as the sacrificed Creature": Brettseite des Opfers (übernommener Hero)
   const sacName     = sacInst.name;
   const turnPlayed  = sacInst.turnPlayed;
 
@@ -123,8 +124,8 @@ async function zahleOpfer(engine, pi, selectedIds, validTargets) {
   // Geht danach etwas schief, bleibt Hive's Crown gespielt (keine
   // Rueckgabe per `cancelled`) und fizzelt sichtbar. Zuerst: blieb das
   // Opfer liegen (gerettet) oder hat ein Todes-Listener den Platz gefuellt?
-  const fizzle = sacInst.zone === 'support' || engine.supportSlotBelegt(pi, sacHeroIdx, sacZoneSlot);
-  return { sacHeroIdx, sacZoneSlot, sacName, turnPlayed, fizzle };
+  const fizzle = sacInst.zone === 'support' || engine.supportSlotBelegt(sacSeite, sacHeroIdx, sacZoneSlot);
+  return { sacSeite, sacHeroIdx, sacZoneSlot, sacName, turnPlayed, fizzle };
 }
 
 module.exports = {
@@ -235,10 +236,11 @@ module.exports = {
       if (!engine.zoneFreiNachKostenzahlung(engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot, inst)) continue;
       const sources = queenSourcesFor(gs, ps, inst, engine);
       if (!sources.hand && !sources.deck) continue;
+      const seite = engine.physicalSide(inst);
       out.push({
-        id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
+        id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',
-        owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+        owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
         cardName: inst.name, _cardInstance: inst,
       });
     }
@@ -279,7 +281,7 @@ module.exports = {
     // Normalweg: das Opfer ist schon vor dem Fenster erbracht (`kosten`); sonst (Fallback) jetzt.
     const k = kosten || await zahleOpfer(engine, pi, selectedIds, validTargets);
     if (!k) return { cancelled: true };
-    const { sacHeroIdx, sacZoneSlot, sacName } = k;
+    const { sacSeite, sacHeroIdx, sacZoneSlot, sacName } = k;
 
     // Ab hier ist das Opfer BEZAHLT. Gerettet (Barrier of Undying) oder Platz belegt → Hive's Crown bleibt gespielt und fizzelt sichtbar.
     if (k.fizzle) {
@@ -372,6 +374,8 @@ module.exports = {
     try {
       placeRes = await engine.actionPlaceCreature(QUEEN_NAME, pi, sacHeroIdx, sacZoneSlot, {
         source: 'deck',
+        ...(sacSeite !== pi ? { heldSeite: sacSeite } : {}),
+        heldenUnabhaengig: true,   // die Zone steht durch das Opfer fest, gleich wer den Hero führt
         sourceName: CARD_NAME,
         ohneBedingung: true,   // „You cannot summon this Creature, except by the effect of ‚Hive's Crown'": genau dieser Weg
         countAsSummon: true,

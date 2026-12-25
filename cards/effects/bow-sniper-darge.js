@@ -66,8 +66,7 @@ function armedArrowCount(ctx) {
  * Ricochet nicht, solange die Kette mehr als ein Ziel trifft.
  */
 function trifftMehrereZiele(ctx) {
-  const mh = ctx._engine?._multiHitScope;
-  return (mh?.total || 0) >= 2;
+  return !!ctx._engine?.quelleTrifftMehrere(ctx.source);
 }
 
 module.exports = {

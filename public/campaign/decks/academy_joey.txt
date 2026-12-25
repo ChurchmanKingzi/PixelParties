@@ -34,8 +34,9 @@ Lolek, the Shard Knight
 3x Treasure Chest
 
 == POTION DECK ==
-3x Future Tech Doping
-3x Healing Potion
+2x Future Tech Bomb
+2x Future Tech Doping
+2x Healing Potion
 2x Life Serum
 
 == SIDE DECK ==

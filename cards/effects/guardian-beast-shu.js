@@ -172,6 +172,20 @@ module.exports = {
     const nachLoeschen = kopienZaehlen(engine, sucher, targetName);
     const copies = Math.min(Math.floor(deleted.length / 4), nachLoeschen.summe);
 
+    // Deck und Ablage haben zusammen mehr Kopien, als Shu holt: der Spieler wählt, wie viele aus welchem Stapel kommen (CARD_API „Mehrere Quellen = ein Picker").
+    // Sonst steht es fest (alle bzw. nur ein Stapel).
+    let deckSoll = Math.min(copies, nachLoeschen.deck);
+    if (nachLoeschen.deck > 0 && nachLoeschen.ablage > 0 && copies > 0 && copies < nachLoeschen.summe) {
+      const kopien = [...Array(nachLoeschen.deck).fill('deck'), ...Array(nachLoeschen.ablage).fill('discard')].map(source => ({ name: targetName, source }));
+      const wahl = await engine.promptGeneric(sucher, {
+        type: 'cardGalleryMulti', cards: kopien, selectCount: copies, minSelect: copies, cancellable: false,
+        title: CARD_NAME, confirmLabel: '🐀 Search',
+        description: `Choose ${copies} cop${copies === 1 ? 'y' : 'ies'} of "${targetName}" from your deck and/or discard pile.`,
+      });
+      const plaetze = [...new Set(Array.isArray(wahl?.selectedIndices) ? wahl.selectedIndices : [])].filter(i => kopien[i]);
+      if (plaetze.length === copies) deckSoll = plaetze.filter(i => kopien[i].source === 'deck').length;
+    }
+
     // Pull copies from deck only. Stops early if the deck runs out
     // (shouldn't happen given the cap, but defensive). The FIRST pull
     // routes through the canonical helper so it streams the deck-
@@ -184,9 +198,9 @@ module.exports = {
     let pulled = 0;
     let ausDeck = 0;
     for (let i = 0; i < copies; i++) {
-      const deckNoch = nachLoeschen.deck - ausDeck > 0;
+      const deckNoch = deckSoll - ausDeck > 0;
       if (!deckNoch) {
-        // Deck-Kopien aufgebraucht: die Rest-Kopien kommen aus der eigenen Ablage (A07-09).
+        // Die übrigen Kopien kommen aus der eigenen Ablage (A07-09).
         if (!(await engine.addFromPileToHand(sucher, 'discard', targetName, { source: CARD_NAME }))) break;
       } else if (pulled === 0) {
         const ok = await engine.actionAddCardFromDeckToHand(sucher, targetName, {

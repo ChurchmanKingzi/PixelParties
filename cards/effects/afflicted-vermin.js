@@ -78,7 +78,7 @@ module.exports = {
       description: 'Choose a Creature to defeat.',
       confirmLabel: '🍄 Defeat!',
       confirmClass: 'btn-danger',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
       allowNonCreatureEquips: true,
       maxTotal: 1,
     });

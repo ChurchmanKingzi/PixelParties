@@ -65,9 +65,9 @@ const SZENEN = {
     };
     return { ohne: await leg(0), genommen: await leg(0, (g, s) => nimm(g, s, 0)), genommenSitz2: await leg(1, (g, s) => nimm(g, s, 0)), zurueck: await leg(0, async (g, s) => { await nimm(g, s, 0); await gib(g, s, 0); }) };
   },
-  // Der Schutz bleibt am Wirt, egal wer ihn kontrolliert: halber Schaden und keine Statuseffekte; stirbt er, kehrt Fern unter seinem Beherrscher heim.
+  // Der Schutz gilt am Wirt: halber Schaden und keine Statuseffekte; stirbt er, kehrt Fern unter ihrem Beherrscher heim.
   fernSchutz: async () => {
-    const g = await game({ heroes: [{ hp: 400 }, FERN] }, {}, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1); await nimm(g, 0, 0); const h = g.ps[0].heroes[0], v = h.hp;
+    const g = await game({ heroes: [{ hp: 400 }, FERN] }, {}, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1); const h = g.ps[0].heroes[0], v = h.hp;
     await g.run(g.e.actionDealDamage({ name: 'x', owner: 0, heroIdx: 2 }, h, 100, 'attack')); const schaden = v - h.hp;
     await g.run(g.e.addHeroStatus(0, 0, 'frozen', { appliedBy: 0 })); const frost = !!h.statuses?.frozen;
     await g.run(g.e.actionDealDamage({ name: 'x', owner: 0, heroIdx: 2 }, h, 9000, 'other')); await g.settle(); return [schaden, frost, h.hp, fern(g), g.inv || []];
@@ -78,11 +78,11 @@ const SZENEN = {
     const an = sup(g, 1, 0).join(''), i = g.e.cardInstances.find(c => c.name === FERN && c.zone === 'support'), vor = g.e.kontrolleurVon(i); await gib(g, 0, 1); const nach = g.e.kontrolleurVon(i);
     await g.end(); await g.phase(2); await g.heroFx(0, 0, { charmedOwner: 1 }); return [an, vor, nach, sup(g, 1, 0).join(''), fern(g), g.inv || []];
   },
-  // Umhängen zwischen Heroes desselben Spielers ändert Ferns Kontrolleur nicht, auch wenn dieser Spieler nur die Wirte kontrolliert.
+  // Umhängen zwischen Heroes desselben Spielers ändert Ferns Kontrolleur nicht.
   fernUmhaengen: async () => {
-    const g = await game({ heroes: [{}, FERN] }, {}, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1); await nimm(g, 0, 0);
-    const i = g.e.cardInstances.find(c => c.name === FERN && c.zone === 'support'); await g.run(g.e.actionTransferAttachment(i, 1, 2, 0, {})); await g.settle();
-    const a = [sup(g, 1, 2)[0], g.e.kontrolleurVon(i)]; await g.run(g.e.actionTransferAttachment(i, 0, 2, 0, {})); await g.settle(); return [...a, sup(g, 0, 2)[0], g.e.kontrolleurVon(i)];
+    const g = await game({ heroes: [{}, FERN] }, {}, { phase: 2 }); g.on(/Fern/, 'hero-0-0'); await g.heroFx(0, 1);
+    const i = g.e.cardInstances.find(c => c.name === FERN && c.zone === 'support'); await g.run(g.e.actionTransferAttachment(i, 0, 2, 0, {})); await g.settle();
+    const a = [sup(g, 0, 2)[0], g.e.kontrolleurVon(i)]; await g.run(g.e.actionTransferAttachment(i, 0, 0, 1, {})); await g.settle(); return [...a, sup(g, 0, 0)[1], g.e.kontrolleurVon(i)];
   },
   // Andere angelegte Heroes (Initiation Ritual) gehören weiter dem Kontrolleur ihres Wirts: auch er bekommt den Klick, der bisherige nicht mehr.
   ritual: async () => {

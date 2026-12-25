@@ -36,7 +36,7 @@ module.exports = {
         description: 'Select a target to Negate.',
         confirmLabel: 'Negate!',
         confirmClass: 'btn-warning',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
@@ -64,7 +64,7 @@ module.exports = {
         // in dessen Spalte der Held steht – ein EIGENER Held waere also schon am Ende des laufenden Zuges frei.
         // Dann: befristet bis zum Beginn des naechsten eigenen Zuges (`expiresAtTurn`, wie Locke) und vom
         // Zugende-Abbau ausgenommen (`permanent`). Gegnerische Helden enden wie bisher an SEINEM Zugende.
-        const eigeneSpalte = target.owner === ctx.cardOwner;
+        const eigeneSpalte = engine.dauerKontrolleurVonHeld(target.owner, target.heroIdx) === ctx.cardOwner;   // Status ticken in den Zügen des dauerhaften Kontrolleurs, nicht der Spalte
         await engine.addHeroStatus(target.owner, target.heroIdx, 'negated', {
           appliedBy: ctx.cardOwner, sourceName: ctx.cardName,
           animationType: 'electric_strike',

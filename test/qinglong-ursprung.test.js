@@ -12,7 +12,7 @@ test('Qinglong: der erste Blitz startet auf seinem eigenen Platz (Brettseite, He
   const blitze = [];
   const engine = {
     gs: { players: [{ heroes: [], username: 'ich' }, { heroes: gegner, username: 'du' }] }, cardInstances: [], io: { to: () => ({ emit() {} }) },
-    opponentOf: (p) => 1 - p, _getCardDB: () => ({}), _delay: async () => {}, log() {}, sync() {}, physicalSide: (i) => i.owner,
+    opponentOf: (p) => 1 - p, _getCardDB: () => ({}), _delay: async () => {}, log() {}, sync() {}, physicalSide: (i) => i.owner, zielSeite: (t) => t.owner,
     heroesControlledBy: (p) => gegner.map((hero, heroIdx) => ({ physOwner: p, heroIdx, hero })),
     promptChainTargets: async (p, t) => t.slice(0, 3), preDamageMultiTargetWindow: async () => {},
     beginAoeStrike: async () => {}, endMultiHit: async () => {}, trefferAlsWahl: async (t) => t, actionDealDamage: async () => ({}),

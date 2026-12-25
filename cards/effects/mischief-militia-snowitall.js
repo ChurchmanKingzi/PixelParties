@@ -116,6 +116,7 @@ function _findFreeOwnSupportSlots(engine, pi, cardName) {
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: true,   // Dauerstempel (Haste): negiert beschworen gilt er, sobald die Negation endet
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -225,6 +226,7 @@ module.exports = {
     let rueckspruenge = 0;
 
     let chosenName = null;
+    let chosenIdx = -1;   // Handplatz der gewählten Kopie (gleichnamige können verschiedene Stufen haben)
     let chosenVorrat = false;   // 12.11.: die gewaehlte Karte liegt in Crestinas Vorrat
     let dest = null;
     while (!dest) {
@@ -236,7 +238,6 @@ module.exports = {
       const eligibleIndices = _getSummonableHandIndices(engine, pi);
       const eligibleVorrat = _getSummonableVorratIndices(engine, pi);
       if (eligibleIndices.length + eligibleVorrat.length === 0) return false;
-      let chosenIdx;
       const kartenwahlAutomatisch = eligibleIndices.length + eligibleVorrat.length === 1;
       if (kartenwahlAutomatisch) {
         chosenVorrat = eligibleIndices.length === 0;
@@ -254,7 +255,7 @@ module.exports = {
         });
         if (!picked || picked.cancelled || picked.handIndex == null) return false;
         chosenVorrat = !!picked.fromCreation;
-        if (chosenVorrat && !eligibleVorrat.includes(picked.handIndex)) return false;
+        if (!(chosenVorrat ? eligibleVorrat : eligibleIndices).includes(picked.handIndex)) return false;
         chosenIdx = picked.handIndex;
         chosenName = chosenVorrat ? ps.creationZone[chosenIdx] : ps.hand[chosenIdx];
       }
@@ -314,7 +315,7 @@ module.exports = {
     if (savedPlayLog) engine.gs._pendingPlayLog = savedPlayLog;
 
     const vorratIdx = chosenVorrat ? (ps.creationZone || []).indexOf(chosenName) : -1;
-    const handIdx = chosenVorrat ? vorratIdx : ps.hand.indexOf(chosenName);
+    const handIdx = chosenVorrat ? vorratIdx : ps.hand[chosenIdx] === chosenName ? chosenIdx : ps.hand.indexOf(chosenName);
     if (handIdx < 0) return false;
     const snowQuelle = chosenVorrat ? { liste: ps.creationZone, ausVorrat: true, idx: vorratIdx } : null;
     if (snowQuelle) engine.rxNimm(ps, snowQuelle); else engine.takeFromPileSync(ps, 'hand', handIdx);

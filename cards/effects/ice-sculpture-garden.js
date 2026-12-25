@@ -24,6 +24,9 @@ module.exports = {
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     return !drawBlockedFor(engine, pi);
   },
+  // Ohne Frozen Ziel gäbe es nur die Folgesperre: komplett nutzlos, also nicht spielbar.
+  spellPlayCondition: (gs, pi, engine) => !engine || countFrozenTargets(engine) > 0,
+
   // Free-action when there are ≥2 Frozen targets on the board.
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;

@@ -12,7 +12,7 @@ const {
   canSummonGuardianBeast,
   inherentActionForFirstSummon,
   promptAndDeleteFromBothDiscards,
-  buildAllBoardTargets,
+  buildAllBoardTargets, waehlbareBrettziele,
 } = require('./_guardian-beasts-shared');
 const { loeschbareAblage } = require('./_guardian-beasts-shared');
 
@@ -36,10 +36,9 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    const engine = ctx._engine;
     const total = loeschbareAblage(ctx);
     if (total < DELETE_COST) return false;
-    return buildAllBoardTargets(engine).length > 0;
+    return waehlbareBrettziele(ctx) > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -66,7 +65,7 @@ module.exports = {
       description: 'Stun a target for 1 turn.',
       confirmLabel: '💫 Stun',
       confirmClass: 'btn-info',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karten sind schon gelöscht
       maxTotal: 1,
       minSelect: 1,
       exclusiveTypes: false,

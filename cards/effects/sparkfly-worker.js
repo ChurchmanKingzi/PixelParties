@@ -58,19 +58,16 @@ module.exports = {
       if (engine.gs.hoptUsed?.[`sparkfly-worker-steal:${pi}`] === engine.gs.turn) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       const targets = collectNonHeroBoardTargets(gs, engine);
-      // Don't offer the just-summoned Worker as a steal target — it would
-      // self-bounce and silently break the summon-resolution flow.
       // BORIS-EINSCHRAENKUNG (Als Praezisierung 5.8.): hat der Gegner
       // einen wirksamen Boris, faellt SEINE Brettseite weg — die eigene
       // bleibt waehlbar. Bleibt nichts uebrig, greift der
       // "keine Ziele"-Ausstieg direkt darunter.
       const nurEigene = engine.borisHidesOpponentSide?.(pi) === true;
-      const ohneSelbst = targets.filter(t => t._cardInstance?.id !== ctx.card?.id);
-      const filteredTargets = ohneSelbst
+      const filteredTargets = targets   // „a card on the board that is not a Hero": auch dieser Worker selbst
         .filter(t => !nurEigene || (t.owner ?? t._cardInstance?.owner) === pi);
       if (filteredTargets.length === 0) {
         // Boris zeigt sich (2.12.2026), wenn ER den Effekt ganz verpuffen lässt (Ziele gäbe es nur auf seiner Seite).
-        if (ohneSelbst.length > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+        if (targets.length > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
         return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       }
 

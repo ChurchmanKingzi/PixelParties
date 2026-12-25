@@ -100,7 +100,7 @@ async function runDiscardChain(engine, potionOwner, potionName) {
     // `null` = komplett negiert, die Traenke brechen dann ab.
     if (currentPlayer !== potionOwner
         && await engine.checkHandInteractionReaction(currentPlayer, 'discard',
-             { byPi: potionOwner, count: 1, sourceName: potionName })) {
+             { byPi: potionOwner, count: 1, sourceName: potionName, freiwillig: true })) {
       engine.log('bottled_negated', { potion: potionName, by: gs.players[currentPlayer]?.username });
       engine.sync();
       return null;

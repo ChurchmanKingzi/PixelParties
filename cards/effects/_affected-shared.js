@@ -25,6 +25,8 @@
 //                       mitzaehlen wuerde)
 //    afterHeroHpSet   — HP gesetzt (Voodoo Curse, Phoenix Bombardment;
 //                       weder Schaden noch Heilung)
+//    afterHeroAffected — alles Übrige (Abilities genommen/vertauscht,
+//                       Abstieg, ATK-Sperre): `engine.meldeHeldBetroffen`
 //
 //  Jeder Hook liefert Ziel und Quelle in einer ANDEREN Form. Genau
 //  diese Formen kennt dieses Modul — und sonst niemand. Wer den
@@ -59,7 +61,7 @@ function heldenPlatz(engine, hero) {
  * Hat ein GEGNER von `meineSeite` gerade den Helden
  * (`meineSeite`, `meinHeroIdx`) getroffen?
  *
- * @param {string} art  'afterDamage' | 'afterHeal' | 'onStatusApplied' | 'afterBuff' | 'afterHeroHpSet'
+ * @param {string} art  'afterDamage' | 'afterHeal' | 'onStatusApplied' | 'afterBuff' | 'afterHeroHpSet' | 'afterHeroAffected'
  * @param {object} ctx  der Hook-Kontext, unveraendert
  * @returns {number|null} die Seite des Verursachers, oder null
  */
@@ -105,7 +107,7 @@ function getroffenVon(art, ctx, meineSeite, meinHeroIdx, ichSeite) {
     const o = ctx.opts || {};
     quelle = (typeof o.sourceOwner === 'number') ? { owner: o.sourceOwner } : o.source;
 
-  } else if (art === 'afterHeroHpSet') {
+  } else if (art === 'afterHeroHpSet' || art === 'afterHeroAffected') {
     zielOwner = ctx.targetOwner; zielHeroIdx = ctx.targetHeroIdx;
     quelle = { owner: ctx.sourceOwner };
 
@@ -136,11 +138,11 @@ function hooksVereint(...saetze) {
 }
 
 /** Die Hook-Namen, damit Karten sie nicht abschreiben. */
-const TREFFER_HOOKS = ['afterDamage', 'afterHeal', 'onStatusApplied', 'afterBuff', 'afterHeroHpSet'];
+const TREFFER_HOOKS = ['afterDamage', 'afterHeal', 'onStatusApplied', 'afterBuff', 'afterHeroHpSet', 'afterHeroAffected'];
 
 /**
  * „Je Karte/Effekt nur einmal" (Spielgestalter 22.12.2026: Heavy Hit = Schaden + Stun = EIN Counter): mehrere Treffer derselben Quelle zählen zusammen, bis eine Karte dieses
- * Namens zu Ende aufgelöst (bzw. neu aktiviert) ist oder die Phase wechselt.
+ * Namens zu Ende aufgelöst (bzw. neu aktiviert) ist, die Auflösung auf oberster Ebene endet (`engine._aufloesungNr`: auch Ausrüstungs-, Area- und Hero-Effekte) oder die Phase wechselt.
  */
 const QUELLE_ENDE = ['afterSpellResolved', 'afterPotionUsed', 'afterArtifactUsed', 'afterCreatureEffect', 'onAnyActionResolved', 'onActiveEffectUsed',
   'onSurpriseActivated', 'onReactionActivated', 'onPhaseStart'];
@@ -152,9 +154,9 @@ function quellenName(ctx) {
   return (typeof q === 'string' ? q : q?.name) || '';
 }
 
-/** Name der Karte, deren Auflösung `ctx` meldet, oder '' (Phasenwechsel, namenlose Aktion → alles zurücksetzen). */
+/** Name der Karte, deren Auflösung `ctx` meldet, oder ''. Nie `ctx.cardName`: das ist im Hook immer der ZUHÖRER (Charm of Balance), nicht die Karte, die fertig ist. */
 function endeName(ctx) {
-  return ctx.spellName || ctx.potionName || ctx.artifactName || ctx.surpriseCardName || ctx.reactionCardName || ctx.cardName || '';
+  return ctx.spellName || ctx.potionName || ctx.artifactName || ctx.surpriseCardName || ctx.reactionCardName || ctx.creature?.name || ctx.playedCardName || ctx.abilityName || '';
 }
 
 /**
@@ -172,8 +174,9 @@ function trefferHooks(holeHeld, fn, opts = {}) {
     satz[ende] = (ctx) => {
       const gezaehlt = ctx.card?._trefferQuellen;
       if (!gezaehlt?.length) return;
-      const name = ende === 'onPhaseStart' ? '' : endeName(ctx);
-      ctx.card._trefferQuellen = name ? gezaehlt.filter(n => n && n !== name) : [];
+      const name = endeName(ctx);
+      if (ende === 'onPhaseStart') ctx.card._trefferQuellen = [];
+      else if (name) ctx.card._trefferQuellen = gezaehlt.filter(n => n && n !== name);   // ohne Namen räumt das Ende der Auflösung (`_aufloesungNr`)
     };
   }
   for (const art of [...TREFFER_HOOKS, ...(opts.uebernahme ? ['onTakeControl'] : [])]) {
@@ -183,8 +186,9 @@ function trefferHooks(holeHeld, fn, opts = {}) {
       const verursacher = getroffenVon(art, ctx, held.owner, held.heroIdx, held.ich);
       if (verursacher == null) return;
       // Dieselbe Karte hat schon gezählt? Ein namenloser Treffer gehört zu der Quelle, die gerade offen ist.
-      const name = quellenName(ctx);
-      const gezaehlt = ctx.card._trefferQuellen || [];
+      const name = quellenName(ctx), nr = ctx._engine._aufloesungNr || 0;
+      const gezaehlt = ctx.card._trefferNr === nr ? ctx.card._trefferQuellen || [] : [];
+      ctx.card._trefferNr = nr;
       if (name ? gezaehlt.includes(name) || gezaehlt.includes('') : gezaehlt.length > 0) return;
       ctx.card._trefferQuellen = [...gezaehlt, name];
       await fn(ctx, verursacher);

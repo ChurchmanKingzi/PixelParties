@@ -50,7 +50,7 @@
 //    user spec.
 // ═══════════════════════════════════════════
 
-const { jederHeldAlsAdresse } = require('./_jeder-held-shared');
+const { jederHeldAlsAdresse, freieZonenAller, ortNachfragen } = require('./_jeder-held-shared');
 const CARD_NAME = 'Mischief Militia - Chilly Wizard';
 
 const BASE_LEVEL = 2;
@@ -87,7 +87,7 @@ function _consumeCrossSideHint(engine, casterPi, inst) {
   if (typeof hint.ownerIdx !== 'number'
       || typeof hint.heroIdx !== 'number'
       || typeof hint.slotIdx !== 'number') return null;
-  const currentOwner = inst.controller ?? inst.owner;
+  const currentOwner = engine.physicalSide(inst);
   if (hint.ownerIdx === currentOwner
       && hint.heroIdx === inst.heroIdx
       && hint.slotIdx === inst.zoneSlot) return null;
@@ -171,22 +171,9 @@ async function _uebertrage(engine, inst, statusName, opts = {}) {
   engine.log('chilly_wizard_mirror', { target: hostHero.name, status: statusName, ...(gift ? { stacks: jetzt?.stacks } : {}) });
 }
 
-/** Freie Support Zones aller lebenden Heroes beider Seiten. */
-function freieZonenAller(engine) {
-  const out = [];
-  for (let pi = 0; pi < engine.playerCount(); pi++) {
-    const ps = engine.gs.players[pi];
-    (ps?.heroes || []).forEach((h, hi) => {
-      if (!h?.name || h.hp <= 0 || engine.isSupportZoneLocked(pi, hi, { cardName: CARD_NAME, via: 'place' })) return;
-      for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
-    });
-  }
-  return out;
-}
-
 /** Zone für eine Beschwörung ohne freien Platz beim Beschwörer: die gezogene (Server-Hinweis), sonst Abfrage. `kontrolle`: die Creature gehorcht der Seite der Zone. */
 async function direktZone(engine, pi) {
-  const frei = freieZonenAller(engine);
+  const frei = freieZonenAller(engine, CARD_NAME);
   const gleich = (a, b) => a.ownerIdx === (b.ownerIdx ?? b.owner) && a.heroIdx === b.heroIdx && a.slotIdx === b.slotIdx;
   const hint = engine.gs._chillyWizardHint?.[pi];
   if (hint) delete engine.gs._chillyWizardHint[pi];
@@ -227,8 +214,9 @@ module.exports = {
   // Sind die Support Zones des Beschwörers voll, legt `doPlayCreature` die Karte direkt in die gewählte Zone (`gegnerZone`; der Client liest `platziertSelbst`).
   platziertSelbst: true,
   gegnerZone: direktZone,
+  ortsZonen: (engine) => freieZonenAller(engine, CARD_NAME),
   /** Ohne eine Zone, die ihn aufnimmt (Brett voll, oder nur Tri Fectas Zonen sind frei), ist er nicht spielbar. */
-  canSummon: (ctx) => !!ctx._festeZone || freieZonenAller(ctx._engine).length > 0
+  canSummon: (ctx) => !!ctx._festeZone || freieZonenAller(ctx._engine, CARD_NAME).length > 0
     || ctx._engine.beschwoerZonenFuer(ctx.cardOwner, CARD_NAME, { nachKontrolle: true }).length > 0,
 
   cpuMeta: {
@@ -257,11 +245,11 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
 
+      await ortNachfragen(ctx, CARD_NAME);   // von einem Effekt beschworen
       const hint = _consumeCrossSideHint(engine, pi, inst);
       if (!hint) return; // no relocation needed — placement IS the destination
 
-      const fromOwner = inst.controller ?? inst.owner;
-      const fromPs = engine.gs.players[fromOwner];
+      const fromPs = engine.gs.players[engine.physicalSide(inst)];
       const toPi = hint.ownerIdx;
       const toPs = engine.gs.players[toPi];
 
@@ -291,6 +279,7 @@ module.exports = {
       inst.zoneSlot = hint.slotIdx;
       inst.controller = toPi;
       inst.owner = toPi;
+      delete inst.counters?.crossSideControlled;   // über einen übernommenen Hero beschworen
 
       // Visual: replay the summon glow on the new slot so the player
       // sees Chilly Wizard "land" on the destination.

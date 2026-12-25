@@ -13,7 +13,7 @@
 // ═══════════════════════════════════════════
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
-const { baseCardName } = require('./_hooks');
+const { baseCardName, sameCardName } = require('./_hooks');
 const { searchBlocked } = require('./_search-shared');
 
 const CARD_NAME = 'Inventing';
@@ -38,7 +38,7 @@ module.exports = {
       // W16f (M01-09): es muss eine Handkarte H (die abgeworfen wird) und eine Deckkarte D mit anderem Namen geben (D != H) -
       // vorher verlangte der Test eine Deckkarte, deren Name auf KEINER Handkarte steht (`|| cn !== cn` war immer falsch).
       const handNames = [...new Set(ps.hand)];
-      return (ps.mainDeck || []).some(cn => handNames.some(h => h !== cn)); // any different-named card
+      return (ps.mainDeck || []).some(cn => handNames.some(h => !sameCardName(h, cn))); // any different-named card
     }
     return true;
   },
@@ -134,7 +134,7 @@ module.exports = {
     const seen   = new Set();
     const gallery = [];
     for (const cn of (ps.mainDeck || [])) {
-      if (seen.has(cn) || cn === discardName) continue;
+      if (seen.has(cn) || sameCardName(cn, discardName)) continue;
       seen.add(cn);
       const cd = cardDB[cn];
       if (!cd) continue;

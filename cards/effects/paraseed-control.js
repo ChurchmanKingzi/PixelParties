@@ -48,6 +48,7 @@ function passenderKO(gs, pi, engine) {
   const heroIdx = (gs.players[owner]?.heroes || []).indexOf(ko.hero);
   if (heroIdx < 0) return null;
   if (ko.hero.hp > 0) return null;                    // doch nicht gefallen
+  if (engine && !engine.canReviveHero(ko.hero, { maxHpCap: REVIVE_HP })) return null;   // nicht wiederbelebbar: nichts zu übernehmen
   if (engine && !heroHasParaseed(engine, owner, heroIdx)) return null;
   // Gleiches Zeitfenster wie der Pflichtaufstieg zu „Bloom", the Continent Corruptor: der Zugspieler hat Vorrang (Spielgestalter 22.12.2026) — steigt der Hero in SEINEM Zug auf,
   // ist diese Karte nicht spielbar.

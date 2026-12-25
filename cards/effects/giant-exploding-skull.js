@@ -173,6 +173,9 @@ module.exports = {
         controller: inst.controller ?? inst.owner,
         heroIdx: inst.heroIdx,
       };
+      // Creature-Effekt auf mehrere Ziele: Hand- und Brett-Reaktionen (Divine Gift of Rain, Rook of Kings [B]) vor der Explosion, wie bei jedem Flächenschlag ohne Schaden.
+      const sr = await engine.statusHitSurpriseWindow(quelle, [], 'creature', { ziele: opfer.map(i => ({ ...engine.kreaturZiel(i), type: 'creature', inst: i })) });
+      if (sr?.effectNegated) { inst._skullExploding = false; engine.sync(); return; }
       // ★ v1125 (Al 15.9.): „Fuege eine riesige, ueber dem Skull selbst
       // zentrierte Explosion hinzu!"
       //
@@ -228,8 +231,6 @@ module.exports = {
         anzahl: opfer.length,
       });
 
-      // „Would affect more than 1 target" (Rook of Kings [B]): das Brett-Fenster wie bei jedem Flächenschlag.
-      await engine._checkPostTargetBoardReactions(opfer.map(i => engine.kreaturZiel(i)), quelle, { dealsDamage: false });
       // ★ Zerstoerungs-Klammer; Enhanced Guard Dog zaehlt die Karten seiner Seite und negiert dann den ganzen Schlag.
       const reihe = engine.zerstoerReihenfolge(opfer, quelle.controller), negiertVor = engine.zerstoerungenNegiert;
       engine.beginDestroyScope(opfer.length, opfer, { jeSeite: opfer });   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)

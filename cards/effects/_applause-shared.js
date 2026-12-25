@@ -52,6 +52,7 @@ function meldeGewinn(engine, ziel) {
 function sammelnInDerHand(engine, n) {
   for (let pi = 0; pi < engine.gs.players.length; pi++) {
     const ps = engine.gs.players[pi];
+    if (require('./_crystals-shared').selfRevealEffectsSuppressed(engine, pi)) continue;   // Big Gwen Guard: auch nützliche Effekte aufgedeckter Handkarten ruhen (Nr. 108)
     (ps.hand || []).forEach((name, idx) => {
       if (!loadCardEffect(name)?.collectsApplauseInHand) return;
       if (!ps._handApplause) ps._handApplause = {};

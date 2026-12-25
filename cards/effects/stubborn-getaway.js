@@ -71,7 +71,8 @@ function darfWirken(engine, pi, w) {
     const h = gs.players[seite]?.heroes?.[hi];
     if (!h?.name || !(h.hp > 0)) return false;
     if (h.statuses?.frozen || h.statuses?.stunned) return false;
-    return !!engine.heroMeetsLevelReq(seite, hi, cd, seite !== pi ? { levelSourcePi: pi } : undefined);
+    return !!engine.heroMeetsLevelReq(seite, hi, cd, seite !== pi ? { levelSourcePi: pi } : undefined)
+      && engine._canHeroActivateSurprise(seite, hi, CARD_NAME, { spellInHand: true, ...(seite !== pi ? { reaktor: pi } : {}) });   // dieselben Sperren wie das Fenster (Null Zone, Polymorph, Wisdom-Hand …)
   };
   if (w.heroIdx >= 0) return ok(w.seite ?? pi, w.heroIdx);
   const heroes = gs.players[pi]?.heroes || [];
@@ -103,6 +104,12 @@ module.exports = {
     const w = meineWirkung(engine, pi, chain);
     if (!w) return false;
     return darfWirken(engine, pi, w);
+  },
+
+  /** „a Hero you control that can use this Spell": Wirker ist der Hero, dessen Attack/Spell gerettet wird. */
+  reactionCasterAllowed(gs, pi, heroIdx, engine, chainCtx, seite = pi) {
+    const w = meineWirkung(engine, pi, chainCtx?.chain || []);
+    return !w || w.heroIdx < 0 || (heroIdx === w.heroIdx && seite === (w.seite ?? pi));
   },
 
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {

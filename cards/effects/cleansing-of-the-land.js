@@ -14,15 +14,12 @@
 //     (Gruppe A der Such-Sperre).
 //
 //  ② „IF ONE OF YOUR HEROES CAN USE THAT AREA" — die Stufenpruefung,
-//     nicht bloss „hast du einen lebenden Helden". `heroMeetsLevelReq`
-//     ist genau diese Frage und beruecksichtigt Schulen, Wisdom und
-//     jede Ermaessigung von selbst. Dazu muss ueberhaupt Platz sein:
-//     `canPlaceAnotherArea` (v1050) prueft Zahl UND Dublette.
+//     nicht bloss „hast du einen lebenden Helden".
 //
 //  ★ „AS AN ADDITIONAL ACTION": der Einsatz laeuft hier mitten in der
-//  Aufloesung, kostet also ohnehin keine regulaere Aktion. Nichts
-//  abzubuchen — die Formulierung stellt nur klar, dass der Zug nicht
-//  verbraucht wird.
+//  Aufloesung, kostet also ohnehin keine regulaere Aktion. Es ist aber
+//  ein echter EINSATZ (`_castSpellImmediately`): Reaktionen, Wisdom,
+//  Zaehler und Kosten der Area gelten wie bei jeder Sofortaktion.
 //
 //  ★ Als Ruling (Al 27.10.): „You can only play 1 \"Cleansing of the Land\" per turn." — HOPT je Spieler
 //  (`claimHOPT`, Muster Big Oopsie): gestempelt, sobald der Effekt wirklich läuft (nach dem Prüfen von
@@ -37,25 +34,32 @@
 //  zu verdecken.
 // ═══════════════════════════════════════════
 
-const { heroAgiert } = require('./_summon-eligibility');
-const { loadCardEffect } = require('./_loader');
+const { hasCardType } = require('./_hooks');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Cleansing of the Land';
 const HOPT_KEY = 'cleansing-of-the-land';   // „You can only play 1 per turn" (je Spieler)
 
-/** Kann irgendein Held von `pi` diese Area einsetzen? */
-function einsetzbar(engine, pi, cd) {
-  if (!cd) return false;
-  if (!engine.canPlaceAnotherArea(pi, cd.name)) return false;
-  // Als Ruling (Al 27.10.): „immediately use it as an additional Action" ist ein SPIELEN der Area — Reality Crack („You cannot play another Area for the rest of the turn") und
-  // W82 (Shipwrecked: „you cannot … play Areas") sperren Schritt ②: die Area darf per ① auf die Hand geholt, aber nicht sofort gelegt werden.
-  if (engine.areaSpielGesperrt(pi)) return false;
-  // Kontrolle statt Seite (Styx 28.9.) — „one of your Heroes"
-  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!heroAgiert(hero, engine, pi)) continue;   // Frozen/Stunned/Webbed/Bound: dieser Hero kann die Area nicht benutzen
-    if (engine.heroMeetsLevelReq(physOwner, heroIdx, cd, { levelSourcePi: pi })) return true;
-  }
-  return false;
+/** Darf `pi` jetzt eine Karte aus dem Deck auf die Hand suchen (Such-/Hand-Sperre, Knight of Kings [B])? */
+const sucheOffen = (engine, pi) => !engine._isSearchBlocked(pi, {}, 'deck') && !deckAusgangGesperrt(engine, pi);
+const istArtifact = (cd) => hasCardType(cd, 'Artifact');   // Smuggler's Pier: kostet Gold, kein Hero wirkt sie
+const pierSpiel = (handIdx) => ({ stapel: 'hand', handIdx, mitKosten: true, source: CARD_NAME });
+
+/**
+ * Heroes, die `pi` führt und die diese Area jetzt von der Hand wirken können (als Ziele). Dieselbe Liste wie bei jeder geschenkten Zusatzaktion: Stufe, bezahlbare Wisdom, handlungsfähig,
+ * Platz in der Area Zone, Sperren (Reality Crack, Shipwrecked, Duigno, Mission …).
+ */
+function wirkerFuer(engine, pi, name) {
+  return engine.heroesControlledBy(pi)
+    .filter(({ physOwner, heroIdx, hero }) => hero?.hp > 0 && engine.getHeroEligibleActionCards(pi, heroIdx, physOwner !== pi ? physOwner : null).includes(name))
+    .map(({ physOwner, heroIdx, hero }) => ({ id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name }));
+}
+
+/** Kann `pi` die Area auf diesem Handplatz jetzt einsetzen? */
+function einsetzbar(engine, pi, cd, handIdx) {
+  if (!cd || engine.handEinsatzGesperrt(pi, cd.name)) return false;   // auch die Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
+  if (istArtifact(cd)) return !engine.zusatzaktionGesperrt(pi) && !!require('./_free-artifact-shared').spielweg(engine, pi, cd.name, pierSpiel(handIdx));
+  return wirkerFuer(engine, pi, cd.name).length > 0;
 }
 
 module.exports = {
@@ -66,13 +70,9 @@ module.exports = {
     impact: { type: 'fire_sweep' }, impactMs: 260,
   },
 
-  // ★ SUCH-SPERRE: handgesetzt, mit Grund (Als Ruling 14.9., Gruppe A).
-  // Die Autoerkennung laesst die Karte durch, weil sie neben der Suche
-  // noch `placeArea` aufruft — das gilt ihr als zweiter Effekt. Hier
-  // haengt der Einsatz aber VOLLSTAENDIG an der Suche: ohne gefundene
-  // Karte gibt es nichts zu legen. Unter der Sperre ist die Karte also
-  // wirkungslos.
-  blockedBySearchLock: true,
+  // SUCH-SPERRE: seit die Karte zuerst alle Areas abräumt (v1170), ist sie unter der Sperre nur noch ohne Area auf dem Brett wirkungslos — das entscheidet
+  // `spellPlayCondition` (`sucheOffen`).
+  blockedBySearchLock: false,
 
   /**
    * ★★ v1170 (Al 17.9.): „While there is at least 1 Area on the board,
@@ -90,7 +90,8 @@ module.exports = {
    */
   spellPlayCondition(gs, pi, engine) {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;   // Al 27.10.: höchstens 1 pro Zug
-    if ((gs.areaZones || []).some(z => Array.isArray(z) && z.length > 0)) return true;
+    if (engine.entfernbareAreas().length > 0) return true;   // Gigalopolis allein gibt nichts abzuräumen
+    if (!sucheOffen(engine, pi)) return false;
     const db = engine._getCardDB();
     return (gs.players[pi]?.mainDeck || []).some(n => db[n]?.subtype === 'Area');
   },
@@ -143,7 +144,7 @@ module.exports = {
 
       // „You MAY then choose an Area from your deck" — ohne Area im Deck
       // (oder bei Abbruch) endet die Karte hier; abgeraeumt ist trotzdem.
-      if (areas.length === 0) {
+      if (areas.length === 0 || !sucheOffen(engine, pi)) {
         engine.log('cleansing_of_the_land', { player: ps.username, card: null, used: false });
         engine.sync();
         return;
@@ -177,7 +178,9 @@ module.exports = {
       // ② „If one of your Heroes can use that Area, you MAY immediately
       // use it."
       const cd = db[name];
-      if (!einsetzbar(engine, pi, cd) || engine.handEinsatzGesperrt(pi, name)) {   // auch die Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
+      await engine.zahleOffeneWisdom(pi);   // Cleansing selbst zahlt zuerst
+      const platz = () => { const i = engine.handPlatzVon(pi, name, suche.erhaltenInst); return i >= 0 ? i : (ps.hand || []).lastIndexOf(name); };
+      if (!einsetzbar(engine, pi, cd, platz())) {
         engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: false });
         engine.sync();
         return;
@@ -200,36 +203,34 @@ module.exports = {
 
       // Nach der Abfrage neu pruefen — waehrend des Ueberlegens kann
       // sich das Brett geaendert haben.
-      const handIdx = (ps.hand || []).indexOf(name);
-      if (handIdx < 0 || !einsetzbar(engine, pi, cd)) { engine.sync(); return; }
+      const handIdx = platz();
+      if (handIdx < 0 || !einsetzbar(engine, pi, cd, handIdx)) { engine.sync(); return; }
 
-      // „when you play this card" (Pyramid of Schemers): Preis wie beim normalen Spielen; Abbruch = die Area bleibt auf der Hand.
-      const inst = engine._trackCard(name, pi, 'hand', -1, -1);
-      const zahle = loadCardEffect(name)?.payActivationCost;
-      if (typeof zahle === 'function' && (await zahle(engine._createContext(inst, {}))) === false) {
-        engine._untrackCard(inst.id);
-        engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: false });
-        engine.sync();
-        return;
-      }
+      let benutzt = false;
+      engine._areaVonHand = { name, handIdx };   // die Area fliegt sichtbar von ihrem Handplatz aufs Brett (Al 17.9., `placeArea`)
+      try {
+        if (istArtifact(cd)) {
+          benutzt = !!(await require('./_free-artifact-shared').spieleKostenlos(engine, pi, name, pierSpiel(handIdx)));
+        } else {
+          const wirker = wirkerFuer(engine, pi, name);
+          let held = wirker[0];
+          if (wirker.length > 1) {
+            const pick = await engine.promptEffectTarget(pi, wirker, {
+              title: CARD_NAME, description: `Which Hero uses ${name}?`, confirmLabel: '🔥 Use it!', confirmClass: 'btn-danger',
+              cancellable: true, exclusiveTypes: true, maxPerType: { hero: 1 }, maxTotal: 1, anwenderWahl: true,
+            });
+            held = wirker.find(w => w.id === pick?.[0]);
+          }
+          if (held) {
+            const res = await engine._castSpellImmediately(pi, held.heroIdx, name, {
+              fromZone: 'hand', pool: ps.hand, poolIndex: handIdx, by: CARD_NAME, alsZusatzaktion: true, heroOwner: held.owner,
+            });
+            benutzt = !!res && !res.cancelled;   // abgebrochen (Preis der Pyramid of Schemers, Wisdom): die Area bleibt auf der Hand
+          }
+        }
+      } finally { delete engine._areaVonHand; }
 
-      // ★★ v1171 (Al 17.9.): Die Karte soll SICHTBAR von ihrem Platz in
-      // der Hand auf das Brett fliegen. `placeArea` meldet nur das
-      // Herabsinken in die Area-Zone — den Weg dorthin muss der Guss
-      // selbst melden, wie jeder andere Hand→Brett-Weg auch.
-      engine._broadcastEvent('play_pile_transfer', {
-        owner: pi, cardName: name,
-        from: 'hand', to: 'area',
-        fromHandIdx: handIdx,
-        finalHandSize: Math.max(0, (ps.hand || []).length - 1),
-      });
-      engine.takeFromPileSync(ps, 'hand', handIdx);
-      engine.sync();
-      await engine._delay(420);
-
-      await engine.placeArea(pi, inst);
-
-      engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: true });
+      engine.log('cleansing_of_the_land', { player: ps.username, card: name, used: benutzt });
       engine.sync();
     },
   },

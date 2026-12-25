@@ -61,7 +61,7 @@ module.exports = {
         description: 'Choose a target to Poison (1 stack).',
         confirmLabel: '☠️ Poison!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       if (!target) return null;

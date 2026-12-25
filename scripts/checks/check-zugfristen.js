@@ -50,6 +50,7 @@ const SPEICHER = [
   { datei: 'hardy-slime.js', stichwort: 'forcesTargeting_untilTurn', handler: 'forcesTargeting_untilTurn' },
   { datei: 'deepsea-horror-clown.js', stichwort: 'forcesTargeting_untilTurn', handler: 'forcesTargeting_untilTurn' },
   { datei: 'the-throne-robber.js', stichwort: '_identityExpiresTurn', handler: '_identityExpiresTurn' },
+  { datei: 'the-throne-robber.js', stichwort: '_thronForm', handler: '_thronForm' },
   { datei: 'open-invitation.js', stichwort: '_identityExpiresTurn', handler: '_identityExpiresTurn' },
   { datei: 'the-shapeshifter.js', stichwort: '_identityExpiresTurn', handler: '_identityExpiresTurn' },
   { datei: 'perfect-disguise.js', stichwort: 'gegnerZug', handler: 'gegnerZug' },
@@ -90,7 +91,7 @@ for (const { datei, stichwort, handler } of SPEICHER) {
 }
 
 // 3) Neue Speicher mit `gs.turn + N` in einem unbekannten Namen
-const BEKANNT = /expiresAtTurn|UntilTurn|untilTurn|_identityExpiresTurn|markiereBrettLoeschung|_handAscensionGrants|grantOnTurn|teleportalUntil|_teleportalUntil|deleteTurn|expiresTurn|expiryTurn|negatedUntilTurn|armedTurn|_hammerLockTurn|thicketTurn|_frostbringerTurn|_slimeSpawnedTurn|_willyFirstTurn|bisZug|amZug|faelligIn|meineNaechste|meinNaechster|expiresAtTurnEnd/;
+const BEKANNT = /_thronForm|expiresAtTurn|UntilTurn|untilTurn|_identityExpiresTurn|markiereBrettLoeschung|_handAscensionGrants|grantOnTurn|teleportalUntil|_teleportalUntil|deleteTurn|expiresTurn|expiryTurn|negatedUntilTurn|armedTurn|_hammerLockTurn|thicketTurn|_frostbringerTurn|_slimeSpawnedTurn|_willyFirstTurn|bisZug|amZug|faelligIn|meineNaechste|meinNaechster|expiresAtTurnEnd/;
 for (const f of fs.readdirSync(EFFEKTE)) {
   if (!f.endsWith('.js') || f.startsWith('_')) continue;
   const zeilen = fs.readFileSync(path.join(EFFEKTE, f), 'utf8').split('\n');

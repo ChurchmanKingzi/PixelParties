@@ -112,6 +112,7 @@ function actionSlotAvailable(gs, pi, heroIdx, engine) {
 
 /** Ist der GRATIS-Weg der einzig mögliche? Dann entfällt die Rückfrage. */
 function freeSummonForced(gs, pi, heroIdx, engine) {
+  if (engine.zusatzaktionVonAussen(pi, heroIdx, engine._getCardDB()[CARD_NAME], { heroOwner: engine.heldSeiteFuer(pi, heroIdx) })) return false;   // der Hero schenkt die Aktion (Maho)
   const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
   if (isMainPhase) return true;
   return !actionSlotAvailable(gs, pi, heroIdx, engine);
@@ -217,6 +218,7 @@ async function zahleOpfer(ctx, allFullDrop, req = null) {
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: true,   // Dauerstempel (Haste): negiert beschworen gilt er, sobald die Negation endet
   // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Use your Action" bleibt auch als erste Aktion der Action Phase.
   freiwilligeZusatzaktion: true,
   // Vertrag fuer Effekte, die eine Creature mit Opferkosten in einen BELEGTEN Platz beschwoeren (Pinta): die
@@ -324,7 +326,7 @@ module.exports = {
         message: `How do you want to summon ${CARD_NAME}?`,
         showCard: CARD_NAME,
         confirmLabel: '❄️ Additional Action (no effect this turn)',
-        cancelLabel: '⚔️ Use your Action (may use its effect this turn)',
+        cancelLabel: engine.spielBezahlung(pi, CARD_NAME)?.held ? '⚔️ Use this Hero\'s free summon (may use its effect this turn)' : '⚔️ Use your Action (may use its effect this turn)',
         cancellable: true,
         gerrymanderEligible: true,
         // CPU-Lernkanal: der Preis ist Tempo (kein Effekt im Beschwörungszug).

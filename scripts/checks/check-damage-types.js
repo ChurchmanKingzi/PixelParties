@@ -31,6 +31,7 @@ const VOKABULAR = new Set([
   'artifact',           // Artefaktschaden
   'potion',             // Potion-Schaden (v907)
   'decay_spell',        // Verfallszauber (v907)
+  'magic_arts_spell', 'support_spell', 'summoning_spell',   // die übrigen Zauberschulen (Tharxian Horse, Gigantisaur Stomp)
   'recoil',             // Rückstoß
   'status', 'poison', 'fire', 'burn',   // Status-Ticks, von der Engine gesetzt
   'other',              // Selbstverletzung als Kosten u.ä. — bewusste Wahl

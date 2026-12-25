@@ -206,7 +206,7 @@ module.exports = {
       }
 
       // Regel ③ — jetzt steht der Wirt fest.
-      if (!module.exports.zaehltAlsZusatzAktion(
+      if (engine.zahltEigeneZusatzaktion(ctx.cardOwner, CARD_NAME) && !module.exports.zaehltAlsZusatzAktion(
             gs, ctx.cardOwner, ctx.cardHeroIdx, res.host.owner, res.host.heroIdx)) {
         gs._spellForcesActionConsume = true;
         engine.log('curse_of_aging_no_free_action', {

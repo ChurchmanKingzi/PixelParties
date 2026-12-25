@@ -194,7 +194,7 @@ module.exports = {
         };
         // W8: `heroActionCapReached` ruht bei Frost/Betäubung/Negation
         const nichtWaehlbar = !!(h.statuses?.frozen || h.statuses?.stunned || h.statuses?.webbed
-            || h.statuses?.bound || h.statuses?.negated)
+            || h.statuses?.bound || engine.heroAbilityLevelsBlanked(physOwner, hi))   // ist nur sein EFFEKT negiert, kann er handeln
           || engine.isHeroSkillLocked(physOwner, hi)
           || engine.heroActionCapReached(physOwner, hi)
           || h._actionLockedTurn === gs.turn;
@@ -219,7 +219,7 @@ module.exports = {
         description: "Choose an opponent's Hero. You will perform a Spell or Attack from your hand with it.",
         confirmLabel: '💘 Choose!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Karte aus dem Deck des Gegners ist schon gezogen
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
         maxTotal: 1,
@@ -313,12 +313,15 @@ module.exports = {
       targetHero.charmedHeroIdx = sel.heroIdx;
       if (!targetHero.statuses) targetHero.statuses = {};
       targetHero.statuses.charmed = { controller: pi, appliedTurn: gs.turn, _loveShot: true };   // engine-direkt-ok: Kontroll-Zustand für eine Handlung (Kontrollmechanik)
-      // Nur die eine Attacke/der eine Zauber — kein Beschwoeren/Ausruesten (29.9.).
-      targetHero._kontrollRechte = { beschwoeren: false, ausruesten: false, abilities: false };
+      // Spielgestalter 25.12.2026 (Nr. 100): „the user" ist der geliehene Hero — was diese eine Attack/dieser eine Spell an ihn legt (Gate to the Armory, Treasure Theft …) oder in seine Zonen
+      // beschwört (Surprise Party, Army of the Cute …), geht dorthin; die Creature bleibt danach dauerhaft unter der Kontrolle des Spielers (`markiereSeitenfremd`). Gilt nur bis zum `finally`.
+      targetHero._kontrollRechte = { beschwoeren: true, ausruesten: true, abilities: false };
       engine._heldenStatusVerursacher(targetHero.statuses.charmed, { appliedBy: pi, source: ctx.card });   // v1399
       engine.sync();
+      const fernAbgleichen = () => require('./_fern-liberated-shared').abgleichen(engine);   // Kontrollwechsel ohne `onTakeControl` (Nr. 120)
 
       try {
+        await fernAbgleichen();
         // ── Build eligible Spell/Attack list ───────────
         // getHeroPlayableCards's `charmed` branch already honors
         // school/level, Wisdom hand-size, status gates (nulled /
@@ -588,6 +591,7 @@ module.exports = {
           targetHero.statuses.charmed = prev.statusCharmed;   // engine-direkt-ok: voriger Kontroll-Zustand zurück
         }
         engine.sync();
+        await fernAbgleichen();
       }
     },
   },

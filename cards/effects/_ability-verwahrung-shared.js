@@ -208,7 +208,7 @@ async function verwahren(engine, eintrag, { quelle, quelleBesitzer } = {}) {
     const slot = ps.supportZones?.[eintrag.heroIdx]?.[eintrag.slotIdx] || [];
     const oben = slot[slot.length - 1];
     if (oben) {
-      inst = engine.cardInstances.find(c => c.zone === ZONES.SUPPORT && c.owner === seite
+      inst = engine.cardInstances.find(c => c.zone === ZONES.SUPPORT && engine.physicalSide(c) === seite
         && c.heroIdx === eintrag.heroIdx && c.zoneSlot === eintrag.slotIdx && c.name === oben) || inst;
     }
   } else {

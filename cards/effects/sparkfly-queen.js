@@ -610,7 +610,7 @@ async function runWorkerGift(ctx, engine, gs, pi, oi) {
     description: 'Choose any non-Hero card on YOUR side of the board. It will move to your opponent\'s hand.',
     confirmLabel: '📤 Surrender',
     confirmClass: 'btn-warning',
-    cancellable: false,
+    cancellable: false,   // pflichtwahl: der GEGNER „must choose"
     exclusiveTypes: true,
     maxPerType: { equip: 1, ability: 1, perm: 1, area: 1, surprise: 1, coolnessStackTop: 1 },
   });

@@ -33,7 +33,8 @@ Fiedel, the Mercenary Mage
 3x Treasure Chest
 
 == POTION DECK ==
-3x Elixir of Cold
+2x Elixir of Cold
 2x Elixir of Quickness
+1x Petrifying Potion
 
 == SIDE DECK ==

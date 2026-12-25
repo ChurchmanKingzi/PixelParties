@@ -31,12 +31,12 @@ function slimeLevelUpHook(cardName) {
  * (Als Ruling 9.10.) und Puppets (nur „wählbar als Creature") zählen nicht.
  */
 function levelNullNamen(engine, pi) {
-  const { hasCardType, isArtifactCreature, hasNumericCreatureLevel } = require('./_hooks');
+  const { hasCardType, isArtifactCreature, hasNumericCreatureLevel, baseCardName } = require('./_hooks');
   const cardDB = engine._getCardDB();
   const namen = new Set();
   for (const t of engine.getCreatureTargets(pi)) {
     const c = (t.cardInstance ? engine.getEffectiveCardData(t.cardInstance) : null) || cardDB[t.cardName];
-    if (c && hasCardType(c, 'Creature') && !isArtifactCreature(c) && hasNumericCreatureLevel(c) && c.level === 0) namen.add(t.cardName); // stufe-ok: Kreatur, kein Spell
+    if (c && hasCardType(c, 'Creature') && !isArtifactCreature(c) && hasNumericCreatureLevel(c) && engine.originalStufe(c) === 0) namen.add(baseCardName(t.cardName)); // stufe-ok: Kreatur, kein Spell
   }
   return namen;
 }

@@ -161,6 +161,8 @@ function _einsZurueck(ps) {
 
 module.exports = {
   activeIn: ['hero'],
+  // Zuletzt: er ersetzt nur das LÖSCHEN („instead of being deleted") — wer die Potion vorher nehmen darf (Sparrow, Biomancy), wird immer erst gefragt, egal wer links steht.
+  hookPriority: { afterPotionUsed: -100 },
   potionsToOpponentHand: true,   // Fahne fuer `engine._potionAuraAktiv` (Gegnerhand-Sperre: keine Traenke, solange die Aura steht)
 
   /**
@@ -365,7 +367,7 @@ module.exports = {
       if (!tgtPs) return;
       if (tgtPs.handLocked) return;
 
-      const ausStapel = !!ctx._reaktion || ctx.fromHandIndex === -1;   // als Reaktion gespielt bzw. selbst-räumend (Elixir of Quickness): die Potion liegt schon im Gelöscht-Stapel
+      const ausStapel = !!ctx._reaktion || !!ctx.imStapel || ctx.fromHandIndex === -1;   // Sparrow/Biomancy haben sie für ihre Frage schon sichtbar abgelegt, als Reaktion gespielt bzw. selbst-räumend (Elixir of Quickness): die Potion liegt schon im Gelöscht-Stapel
       const handIdx = tgtPs.hand.length;
       await engine.handZugangFenster(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
       try { engine._autoRevealOnEnterHand?.(tgtPi, handIdx, ctx.potionName); } catch {}

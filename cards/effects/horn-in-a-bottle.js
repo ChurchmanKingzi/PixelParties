@@ -7,6 +7,7 @@
 //  animation → draw replacements.
 // ═══════════════════════════════════════════
 
+const { handIndicesWithoutResolving } = require('./_hand-resolve');
 const { drawBlockedFor, tuscanArtistHinweis } = require('./_draw-block-shared');
 
 module.exports = {
@@ -31,21 +32,9 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return { cancelled: true };
 
-    // Find the resolving Horn in a Bottle's index to exclude it from selection
-    let resolvingIdx = -1;
-    if (ps._resolvingCard) {
-      for (let i = 0; i < ps.hand.length; i++) {
-        if (ps.hand[i] !== ps._resolvingCard.name) continue;
-        const nth = ps.hand.slice(0, i + 1).filter(c => c === ps._resolvingCard.name).length;
-        if (nth === ps._resolvingCard.nth) { resolvingIdx = i; break; }
-      }
-    }
-
-    // Build eligible indices (all hand cards except the resolving potion)
+    // Build eligible indices (all hand cards except the resolving potion; from Crestina's pool every hand card counts)
     const waehlbar = new Set(engine.shuffleBackEligibleHandSlots(pi));
-    const eligibleIndices = ps.hand
-      .map((_, i) => i)
-      .filter(i => i !== resolvingIdx && waehlbar.has(i));
+    const eligibleIndices = handIndicesWithoutResolving(ps).filter(i => waehlbar.has(i));
 
     // If no cards to pick from (hand is just the potion), skip picking and draw 1
     if (eligibleIndices.length === 0) {

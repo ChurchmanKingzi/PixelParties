@@ -43,6 +43,12 @@ async function erhoehe(ctx) {
 module.exports = {
   activeIn: ['hero'],
 
+  /** Schadensvorschau der Zielwahl. */
+  estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts) {
+    if (!opts?.isSingleTarget || !attackOderSpell(damageType) || engine.gs._spellCasterOverride) return baseDamage;
+    return baseDamage + PER_STACK * engine.getCoolnessStackSize(engine.kontrolleurVonHeld(seite, heroIdx));
+  },
+
   hooks: {
     /**
      * Single-target hero damage from Attacks / Spells dealt by Thorad.

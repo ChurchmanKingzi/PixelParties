@@ -17,14 +17,16 @@
 //      `_promptReactionsForChain` — kein Reagieren
 //      auf Effekte GEGNERISCHER Creatures.
 //   2. `processCreatureDamageBatch` — Kreaturschaden
-//      nur noch aus `attack` und `destruction_spell`.
+//      nur noch aus Attacks, Spells und liegenden
+//      Attack-/Spell-Areas (`darkOceanLaesstDurch`).
 //
 //  Als Rulings (5.8.)
 //  ──────────────────
 //  • Symmetrisch: gilt fuer BEIDE Spieler, egal wer
 //    die Area gespielt hat.
-//  • Nur `attack` und `destruction_spell` kommen
-//    durch. Gift- und Brand-Ticks fuegen KEINEN
+//  • Nur Attacks und Spells kommen durch, auch der
+//    Schaden liegender Attack-/Spell-Areas
+//    (Spielgestalter 25.12.2026, Nr. 99). Gift- und Brand-Ticks fuegen KEINEN
 //    Schaden zu.
 //  • Auf die EIGENEN Creatures darf man weiterhin
 //    reagieren.

@@ -59,7 +59,7 @@ module.exports = {
     if (!t) return false;
     if (!istSpell(engine, source, info)) return false;
     if (!targets.some(x => x.type === 'hero' && x.owner === t.pi && x.heroIdx === t.heroIdx)) return false;
-    if (!(t.hero.hp < (t.hero.maxHp ?? t.hero.hp))) return false;   // volle HP: nichts zu heilen
+    if (engine.heilungOhneWirkung(t.hero, engine.heroSideOf(t.pi, t.hero), { name: CARD_NAME, owner: t.pi, heroIdx: t.heroIdx, cardInstance: inst })) return false;   // volle HP: nichts zu heilen
     const { scope, key } = schluessel(engine, source, inst);
     const set = scope && typeof scope === 'object' ? geheilt.get(scope) : null;
     return !(set && set.has(key + ':' + t.pi + '-' + t.heroIdx));

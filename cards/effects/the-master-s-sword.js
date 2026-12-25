@@ -24,6 +24,13 @@ module.exports = {
   equipOwnSideOnly: true,
   activeIn: ['support'],
 
+  /** Schadensvorschau der Zielwahl: bei vollen HP zusätzlich der Angriffswert. */
+  estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts) {
+    const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+    if (damageType !== 'attack' || !opts?.isSingleTarget || !hero?.name || hero.hp < (hero.maxHp || hero.hp)) return baseDamage;
+    return baseDamage + (hero.atk || 0);
+  },
+
   hooks: {
     onPlay: (ctx) => {
       ctx.grantAtk(ATK_BONUS);

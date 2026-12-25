@@ -14,7 +14,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
   assert.ok(E, `kein Ergebnis: ${(lauf.stderr || '').slice(-2000)}`);
   for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
 });
-gleich('Icebolt auf Brachion mit Cool Birthday Girl Monia: Schaden ja, Freeze nein, Frage sagt es', 'brachion', { schaden: true, frozen: false, hinweis: true });
+gleich('Icebolt auf Brachion mit Cool Birthday Girl Monia: weder Schaden noch Freeze, kein Hinweis (Nr. 92)', 'brachion', { schaden: false, frozen: false, hinweis: false });
 gleich('Negierte Potions zählen für Nicolas', 'nicolas', [true, true, false]);
 gleich('Sorin schränkt auch Midnight Assault ein', 'sorin', [false, true]);
 gleich('Divine Gift of Forgetting: nur der eigene Hatusbal sperrt', 'vergessen', [false, 1, true, 0]);

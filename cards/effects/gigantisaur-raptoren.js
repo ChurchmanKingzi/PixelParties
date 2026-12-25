@@ -163,6 +163,8 @@ module.exports = {
         const ausVorrat = !!pick.fromCreation;
         if (ausVorrat && !vorratIndices.includes(chosenHandIdx)) return;
         const chosenName = ausVorrat ? ps.creationZone[chosenHandIdx] : ps.hand[chosenHandIdx];
+        const chosenInst = ausVorrat ? null : engine._findHandInstanceAt(pi, chosenHandIdx);   // genau die angeklickte Kopie
+        const handPlatz = () => { const i = chosenInst ? engine.handPlatzVon(pi, chosenInst.name, chosenInst) : -1; return i >= 0 ? i : ps.hand.indexOf(chosenName); };
         const chosenCd = cardDB[chosenName];
         if (!chosenCd) return;
 
@@ -240,7 +242,7 @@ module.exports = {
         // Negiert (Off Duty): die Creature liegt schon an ihrem Ziel — die Handkarte (und der Effekt) sind trotzdem verbraucht.
         if (!placed && engine.raeumtNegiert(chosenName)) {
           if (!ausVorrat) {
-            const wegIdx = ps.hand.indexOf(chosenName);
+            const wegIdx = handPlatz();
             if (wegIdx >= 0) engine.takeFromPileSync(ps, 'hand', wegIdx);
             const wegInst = engine.entnommeneHandinstanz(pi, chosenName);
             if (wegInst) engine._untrackCard(wegInst.id);
@@ -261,7 +263,7 @@ module.exports = {
         // creature's beforeSummon discards) and untrack the hand inst.
         // Capture the post-splice hand index AS-WAS so the hand→board
         // flight animation below targets the correct source slot.
-        const realIdx = ausVorrat ? -1 : ps.hand.indexOf(chosenName);
+        const realIdx = ausVorrat ? -1 : handPlatz();
         if (realIdx >= 0) engine.takeFromPileSync(ps, 'hand', realIdx);
         const handInst = ausVorrat ? null : engine.entnommeneHandinstanz(pi, chosenName);
         if (handInst) engine._untrackCard(handInst.id);

@@ -141,6 +141,7 @@ module.exports = {
       // etc.). If opp now has zero Surprises, fizzle back to hand.
       const surprises = _getOppSurprises(engine, oppIdx);
       if (surprises.length === 0) { gs._spellCancelled = true; return; }
+      if (engine.ersterZugGeschuetzt(oppIdx, pi)) { engine.log('detection_fizzle', { player: ps.username, reason: 'turn-1 protection' }); return; }   // Erste-Runden-Immunität: gespielt und verpufft
 
       // Defending the Gate covers Support-Zone removals; trigger once
       // up front if any of our targets live in opp Support Zones.

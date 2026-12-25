@@ -124,8 +124,6 @@ module.exports = {
     const candidates = revivableHeroes(engine, activator);
     if (candidates.length === 0) return false;
 
-    // "choose ONE of their Ascended Heroes" — mandatory once activated,
-    // the text has no "you may" on the choice itself.
     const targets = candidates.map(c => ({
       id: `hero-${c.physOwner}-${c.heroIdx}`,
       type: 'hero',
@@ -144,7 +142,7 @@ module.exports = {
       description: `Revive one of your Ascended Heroes with ${REVIVE_HP} HP. It is defeated at the end of your turn.`,
       confirmLabel: '🏚️ Revive!',
       confirmClass: 'btn-success',
-      cancellable: false,
+      cancellable: true,   // noch nichts geschehen: `false` lässt „once per turn" frei
       maxTotal: 1,
       minRequired: 1,
       allowDeadHeroes: true,

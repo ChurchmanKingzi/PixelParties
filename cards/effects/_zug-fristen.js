@@ -79,6 +79,7 @@ function fristenNachSkip(engine, S, Ts) {
       forcesTargeting(hero);
       // Zielregeln einer Karte, die nicht mehr auf dem Brett liegt (Stealthy Pursuit: „until the end of your next turn"; Dive Down: dieser Zug).
       for (const b of (hero._targetBlockers || [])) wert(b, 'untilTurn');
+      wert((hero._fernVakant?.snap || hero)._thronForm, 'bis');   // ???, the Throne Robber: Pflicht-Abstieg am Ende des Gegnerzugs
     }
     // MOE Shield: „you cannot draw cards until the end of your next turn" — `drawLockedUntilTurn` = Zug, an dessen ENDE die Sperre fällt.
     wert(ps, 'drawLockedUntilTurn');
@@ -93,7 +94,7 @@ function fristenNachSkip(engine, S, Ts) {
   function forcesTargeting(obj) {
     if (!obj || typeof obj.forcesTargeting_untilTurn !== 'number') return;
     const c = obj.forcesTargeting_fristBeginn ? obj.forcesTargeting_untilTurn + 1 : obj.forcesTargeting_untilTurn;
-    if (betrifft(c)) { obj.forcesTargeting_untilTurn += 2; n++; }   // engine-direkt-ok: Fristverschiebung eines übersprungenen Zuges (Buchhaltung)
+    if (betrifft(c)) { obj.forcesTargeting_untilTurn += 2; if (obj.forcesTargeting_abZug != null) obj.forcesTargeting_abZug += 2; n++; }   // engine-direkt-ok: Fristverschiebung eines übersprungenen Zuges (Buchhaltung)
   }
 
   for (const inst of engine.cardInstances) {

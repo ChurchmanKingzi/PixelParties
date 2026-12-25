@@ -68,6 +68,7 @@ module.exports = {
 
   // ── Helden, gezielte Quellen (vor der Schadensberechnung) ─────────
   isPostTargetReaction: true,
+  auchGeschuetzte: true,   // halbiert den Rest des Zuges weiter: lohnt auch, wenn dieser Treffer schon abgewehrt ist (Spielgestalter 25.12.2026)
 
   postTargetCondition(gs, pi, engine, targetedTargets, sourceCard, opts) {
     // "when a target you control takes ANY DAMAGE" — never chain to
@@ -207,6 +208,7 @@ async function _cloudyHero(engine, pi, hero, owner, heroIdx) {
     expiresAtTurn: gs.turn + 1,
     expiresForPlayer: engine.opponentOf(gs.activePlayer),
     source: CARD_NAME,
+    ohneLaufendeImmunitaet: true,   // der Schutz gegen den laufenden Treffer (Accidental Dodge …) hält nicht die eigene Cloud ab
     addAnim: 'cloud_gather',
     removeAnim: 'cloud_disperse',
   });

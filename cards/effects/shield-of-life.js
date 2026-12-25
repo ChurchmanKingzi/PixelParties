@@ -163,8 +163,8 @@ module.exports = {
       // No status damage
       if (dmgType === 'status') return;
 
-      // Once per turn
-      if (card.counters.shieldFiredThisTurn) return;
+      // Once per turn; „the first time every turn" zählt am Hero, auch Schaden vor dem Anlegen
+      if (card.counters.shieldFiredThisTurn || ctx.ersterGegnerschaden === false) return;
 
       // Nur der ERSTE Treffer zählt, die Wahl ist Pflicht (Spielgestalter 22.12.2026).
       card.counters.shieldFiredThisTurn = true;

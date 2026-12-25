@@ -69,6 +69,14 @@ function applyBonus(ctx, inst) {
 // ─── Card module ──────────────────────────
 
 const LAYN_ASCENSION_ITEM = 'Earth-Shattering Hammer, Relic of Deri';
+const ASCENDED_FORM = 'Layn, Master of Deri\'s Relic';
+
+/** Liegt der Hammer an diesem Hero (Brettseite `seite`)? */
+function traegtHammer(engine, seite, hi) {
+  return engine.cardInstances.some(c =>
+    c.zone === 'support' && engine.physicalSide(c) === seite && !c.faceDown &&
+    c.heroIdx === hi && c.name === LAYN_ASCENSION_ITEM);
+}
 
 module.exports = {
   activeIn: ['hero'],
@@ -93,18 +101,25 @@ module.exports = {
     if (!hero || hero.name !== CARD_NAME) return false;
     if (hero.ascensionReady) return false;
     if (cardName !== LAYN_ASCENSION_ITEM) return false;
-    const alreadyHas = engine.cardInstances.some(c =>
-      c.owner === pi && c.zone === 'support' && !c.faceDown &&
-      c.heroIdx === hi && c.name === cardName);
-    return !alreadyHas;
+    return !traegtHammer(engine, pi, hi);
   },
 
   // CPU evaluator: 0 or 1 — binary for Layn (only one required item).
   ascensionProgress(engine, pi, hi) {
-    const has = engine.cardInstances.some(c =>
-      c.owner === pi && c.zone === 'support' && !c.faceDown &&
-      c.heroIdx === hi && c.name === LAYN_ASCENSION_ITEM);
-    return has ? 1 : 0;
+    return traegtHammer(engine, pi, hi) ? 1 : 0;
+  },
+
+  /** Aufstieg, solange der Hammer an ihr liegt — auch wenn sie erst danach (wieder) zu Layn wird: Abstieg, True Form, ???, the Shapeshifter. `pi` = Brettseite. */
+  refreshAscensionReadiness(engine, pi, hi) {
+    const hero = engine.gs.players[pi]?.heroes?.[hi];
+    if (hero?.name !== CARD_NAME) return;
+    if (traegtHammer(engine, pi, hi)) {
+      hero.ascensionReady = true;
+      hero.ascensionTarget = ASCENDED_FORM;
+    } else if (hero.ascensionTarget === ASCENDED_FORM) {
+      delete hero.ascensionReady;
+      delete hero.ascensionTarget;
+    }
   },
 
   hooks: {
@@ -129,9 +144,8 @@ module.exports = {
       if (ctx._isMove) return;
 
       const pi = ctx.cardOwner;
-      // Kontrolle statt Seite (Styx 28.9.): „you summon" = Kontrolleur, nicht
-      // die Brettseite (seitenfremd beschworene Kreatur: owner ≠ controller).
-      if ((entering.controller ?? entering.owner) !== pi) return;
+      // „you summon" = wer beschworen hat (auch in eine Zone des Gegners: Plant Golem).
+      if (ctx._engine.kartenSpieler(ctx) !== pi) return;
 
       const engine = ctx._engine;
       const cd = engine.getEffectiveCardData(entering) || engine._getCardDB()[entering.name];

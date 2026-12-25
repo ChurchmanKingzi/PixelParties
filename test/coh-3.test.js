@@ -31,7 +31,7 @@ gleich("Poison Vial und Acid Vial wirken auf einen Plant Golem beim Gegner", 'go
 gleich("Wird nur der Schaden umgeleitet, treffen Gift und Frost das gewählte Ziel", 'umleitung', {"schwert": [false, true, ["poisoned", "stunned"], []], "kalt": [false, true, ["frozen", "stunned"], []]});
 gleich("Elixir of Cold: Exploding Skull explodiert, der Rückstoß friert den Hero nicht ein, ein geretteter Hero ist Frozen", 'kalt', {"skull": true, "tackle": [[], true], "engel": [true, ["frozen", "stunned"]]});
 gleich("Thieving Strike stiehlt auch, wenn Guardian Angel das Ziel rettet", 'thieving', [true, true]);
-gleich("Divine Gift of Rain hält den Schaden von Acid Vial nicht auf", 'regen', [true, true]);
+gleich("Divine Gift of Rain negiert Acid Vial ganz, auch den Schaden (Nr. 92)", 'regen', [true, false]);
 gleich("The Master's Sword erhöht auch Surefire Shot", 'meister', [true]);
 gleich("Treasure Hunter's Backpack: auf das gespielte Equipment kann der Gegner reagieren", 'backpack', [[["Phalanx Pike"], ["Treasure Hunter's Backpack"]], [[], ["Phalanx Pike", "Treasure Hunter's Backpack"]]]);
 gleich("Treasure Hunter's Backpack ist unter Knight of Kings [B] nicht spielbar", 'backpackKnight', [false, true]);

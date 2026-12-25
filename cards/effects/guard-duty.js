@@ -53,7 +53,7 @@ module.exports = {
     if (eng.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
     if (!eng.pileOutAllowed(pi, 'discard', { sourceOwner: pi })) return false;
     if (eng.isDiscardOutHardLocked?.(pi)) return false;
-    return true;
+    return (gs.players[pi]?.discardPile || []).length > 0 || (gs.players[eng.opponentOf(pi)]?.discardPile || []).length > 0;   // beide Ablagen leer: wirkungslos
   },
 
   hooks: {

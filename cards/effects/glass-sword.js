@@ -29,6 +29,9 @@ module.exports = {
   equipOwnSideOnly: true,
   activeIn: ['support'],
 
+  /** Schadensvorschau der Zielwahl („the next time that Hero hits exactly 1 target with an Attack"). */
+  estimateDamageBonus: (engine, seite, heroIdx, baseDamage, damageType, opts) => baseDamage + (damageType === 'attack' && opts?.isSingleTarget ? BONUS : 0),
+
   hooks: {
     onAttackDeclare: async (ctx) => {
       const inst = ctx.card;

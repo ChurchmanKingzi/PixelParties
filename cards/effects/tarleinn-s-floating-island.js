@@ -7,15 +7,12 @@
 //  ① Inherent additional action when the casting
 //     hero is "Tarleinn the Traveler".
 //
-//  ② Once per turn (game-wide), when a target a
-//     player controls has its HP healed, that
-//     player may draw 1 card.
+//  ② Once per turn, when a target a player controls
+//     has its HP healed, that player may draw 1 card.
 //
-//  The "once per turn" gate lives on the area
-//  instance's counters. Two Floating Islands on
-//  opposite sides EACH track their own per-turn
-//  trigger so each side gets one shot per turn —
-//  the once-per-turn cap is per-island, not global.
+//  „Once per turn" gilt JE SPIELER (Spielgestalter
+//  25.12.2026, Nr. 104) und je Island; der Stempel
+//  liegt an der Area-Instanz.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = "Tarleinn's Floating Island";
@@ -82,9 +79,6 @@ module.exports = {
       const gs     = engine.gs;
       const turn   = gs.turn || 0;
 
-      // Per-island once-per-turn guard.
-      if (ctx.card.counters?.[HOPT_KEY] === turn) return;
-
       const target = ctx.target;
       const targetOwner = ctx.target && ctx.target.counters === undefined ? engine.heroSideOf(ctx.targetOwner, ctx.target) : ctx.targetOwner;   // Held: „a target a player CONTROLS"
       const healed = ctx.healedAmount || 0;
@@ -97,6 +91,8 @@ module.exports = {
 
       const ps = gs.players[targetOwner];
       if (!ps) return;
+      const stempel = `${HOPT_KEY}_${targetOwner}`;
+      if (ctx.card.counters?.[stempel] === turn) return;   // je Spieler einmal
       // Nothing to draw if their main deck is empty (skip the prompt
       // entirely — saves a "do nothing" Yes/No round-trip).
       if (!(ps.mainDeck || []).length || require('./_draw-block-shared').drawBlockedFor(engine, targetOwner, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
@@ -104,7 +100,7 @@ module.exports = {
       // Mark the per-turn slot BEFORE the prompt so a heal in the same
       // resolution chain can't double-trigger.
       if (!ctx.card.counters) ctx.card.counters = {};
-      ctx.card.counters[HOPT_KEY] = turn;
+      ctx.card.counters[stempel] = turn;   // engine-direkt-ok: Zugstempel an der Area selbst, kein Creature-Status
 
       const confirmed = await engine.promptGeneric(targetOwner, {
         type: 'confirm',
@@ -118,7 +114,7 @@ module.exports = {
       });
       if (!confirmed) {
         // Refund: not consuming the turn slot when the player declines.
-        if (ctx.card.counters[HOPT_KEY] === turn) delete ctx.card.counters[HOPT_KEY];
+        if (ctx.card.counters[stempel] === turn) delete ctx.card.counters[stempel];   // engine-direkt-ok: Zugstempel an der Area selbst
         return;
       }
 

@@ -434,7 +434,7 @@ module.exports = {
       // in der Support Zone und darf nicht mitzaehlen (R02-03).
       const stillHasShock = (engine.cardInstances || []).some(c =>
         c !== card && c.name === 'Overheal Shock' && c.zone === 'support'
-        && c.owner === ownerIdx && c.heroIdx === fromHeroIdx && !c.faceDown
+        && engine.physicalSide(c) === ownerIdx && c.heroIdx === fromHeroIdx && !c.faceDown
       );
 
       if (!stillHasShock && hero.statuses?.healReversed) {

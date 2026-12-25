@@ -72,7 +72,7 @@ module.exports = {
       // Any free support zone on any hero we control (living OR dead).
       // Kontrolle statt Seite (Styx 28.9.) — Zonen tragen `owner`.
       // W62a: je Karte — mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
-      const zonenOpts = { nachKontrolle: true, platzAus: 'discard' };   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
+      const zonenOpts = { nachKontrolle: true, auchGeloeschte: true, platzAus: 'discard' };   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
       for (let i = eligible.length - 1; i >= 0; i--) {
         if (!engine.hatBeschwoerZone(pi, eligible[i].name, zonenOpts)) eligible.splice(i, 1);
       }

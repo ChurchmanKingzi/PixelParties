@@ -93,7 +93,7 @@ module.exports = {
     // W18a: nur die Wirkung auf die EIGENEN Ziele negieren.
     const eigene = (targetedHeroes || []).filter(t => engine.zielSeite(t) === pi);   // W20c: nach Kontrolle, Adresse bleibt physisch
     const fremde = (targetedHeroes || []).filter(t => engine.zielSeite(t) !== pi);
-    // „This damage cannot be … negated“ (Acid Vial, Pressure Projectile, Rockfall): die Karte lässt sich nicht ganz negieren, der Schaden kommt; der Schutz unten hält nur ihre übrigen Wirkungen ab.
+    // „This damage cannot be … negated“ (Acid Vial, Pressure Projectile, Rockfall): nicht die Karte wird negiert, sondern ihre Wirkung auf die eigenen Ziele — auch dieser Schaden (Spielgestalter 25.12.2026, Nr. 92); andere Teile (Area-Wahl des Projectile) bleiben.
     if (fremde.length === 0 && !require('./_loader').loadCardEffect(sourceCard?.name)?.damageCannotBeReducedOrNegated) {
       // Einseitig (nur eigene Ziele): die ganze Karte negieren wie bisher.
       return { effectNegated: true };

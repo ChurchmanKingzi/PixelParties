@@ -49,6 +49,10 @@
 //     (Smoke Vial was corrected to this same
 //     convention.)
 //
+//  Ein Ja/Nein-Zustand: zwei Rays auf demselben
+//  Ziel bleiben ×2, nur die Frist wird länger
+//  (Spielgestalter 25.12.2026, Nr. 114).
+//
 //  ANIMATION: a semi-transparent sickly-green
 //  energy beam from the casting Hero to the
 //  target (play_beam_animation with a green
@@ -66,16 +70,9 @@ module.exports = {
   // Permissive: there is essentially always a Hero on the board to
   // target, but stay defensive so the Spell isn't offered with literally
   // nothing to point at.
-  spellPlayCondition(gs) {
-    for (const ps of gs.players || []) {
-      if ((ps?.heroes || []).some(h => h?.name && h.hp > 0)) return true;
-      for (const hz of (ps?.supportZones || [])) {
-        for (const slot of (hz || [])) {
-          if ((slot || []).length > 0) return true;
-        }
-      }
-    }
-    return false;
+  spellPlayCondition(gs, _pi, engine) {
+    if ((gs.players || []).some(ps => (ps?.heroes || []).some(h => h?.name && h.hp > 0))) return true;
+    return !!engine?.cardInstances.some(c => c.zone === 'support' && engine.istTarget(c));
   },
 
   hooks: {

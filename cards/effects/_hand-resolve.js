@@ -177,12 +177,23 @@ function aufloesendeIndizes(ps, ausVorrat = false) {
   const rc = ps?._resolvingCard;
   if (rc && !!rc.fromCreation === !!ausVorrat) { const i = getResolvingHandIndex(ps); if (i >= 0) raus.add(i); }
   const liste = quelleVon(ps, ausVorrat);
+  const offen = [];
   for (const e of (ps?._zusatzAufloesend || [])) {
     if (e.weg || !!e.vorrat !== !!ausVorrat) continue;
+    const j = zusatzPlatz(ps, e);
+    if (j >= 0) raus.add(j); else offen.push(e);
+  }
+  for (const e of offen) {   // ohne bekannten Platz: irgendeine Kopie dieses Namens
     const j = liste.findIndex((c, k) => c === e.name && !raus.has(k));
     if (j >= 0) raus.add(j);
   }
   return raus;
+}
+
+/** Handplatz genau der Kopie, die in diesem Zusatz-Guss auflöst (`_handZusatz` wandert mit der Hand mit); -1 = unbekannt. Kopien desselben Namens können verschiedene Stufen haben. */
+function zusatzPlatz(ps, eintrag) {
+  const k = eintrag.vorrat ? undefined : Object.keys(ps?._handZusatz || {}).find(x => ps._handZusatz[x]?.nr === eintrag.nr && ps.hand?.[+x] === eintrag.name);
+  return k === undefined ? -1 : +k;
 }
 
 /**
@@ -192,6 +203,8 @@ function aufloesendeIndizes(ps, ausVorrat = false) {
 function wirkendeHandkopie(ps, cardName) {
   const eintrag = (ps?._zusatzAufloesend || []).findLast(e => !e.vorrat && !e.weg && e.name === cardName) || null;
   if (eintrag) {
+    const genau = zusatzPlatz(ps, eintrag);
+    if (genau >= 0) return { idx: genau, eintrag };
     const rc = ps._resolvingCard;
     const eigen = rc && !rc.fromCreation ? getResolvingHandIndex(ps) : -1;
     return { idx: (ps.hand || []).findIndex((c, k) => c === cardName && k !== eigen), eintrag };
@@ -253,9 +266,10 @@ function handCardsWithoutResolving(ps) {
  * Kopie von der Hand und legt nichts mehr ab.
  */
 let _zusatzNr = 0;
-function zusatzBeginnen(ps, name, vorrat = false) {
+function zusatzBeginnen(ps, name, vorrat = false, platz = null) {   // `platz`: Handplatz der gewirkten Kopie
   const eintrag = { nr: ++_zusatzNr, name, vorrat: !!vorrat, weg: false };   // `nr`: ein zurückgespielter Schnappschuss (CPU-Rollout) trägt Kopien der Einträge
   if (ps) (ps._zusatzAufloesend = ps._zusatzAufloesend || []).push(eintrag);
+  if (ps && !vorrat && Number.isInteger(platz) && ps.hand?.[platz] === name) (ps._handZusatz = ps._handZusatz || {})[platz] = { nr: eintrag.nr, n: name };
   return eintrag;
 }
 function zusatzEnden(ps, eintrag) {
@@ -263,6 +277,7 @@ function zusatzEnden(ps, eintrag) {
   eintrag.weg = eintrag.weg || !!ps._zusatzAufloesend.find(e => e.nr === eintrag.nr)?.weg;
   ps._zusatzAufloesend = ps._zusatzAufloesend.filter(e => e.nr !== eintrag.nr);
   if (ps._zusatzAufloesend.length === 0) delete ps._zusatzAufloesend;
+  for (const k of Object.keys(ps._handZusatz || {})) if (ps._handZusatz[k]?.nr === eintrag.nr) delete ps._handZusatz[k];
 }
 async function mitZusatzAufloesung(ps, name, fn, vorrat = false) {
   if (!ps) return fn();

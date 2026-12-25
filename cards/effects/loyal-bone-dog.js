@@ -63,10 +63,8 @@ module.exports = {
   // Ausnahme bleibt, was die Engine ohnehin nie als Fenster öffnet: Opfer als Beschwörungskosten (Foresta, Blue-Ice Dragon …; Welle 4/W19a).
   preDefeatOnDestroy: true,
 
-  // Strictly reactive: never proactively playable, never a chain-link
-  // candidate. Hand cards stay dimmed in the regular UI.
-  canActivate: () => false,
-  neverPlayable: true,
+  // Der Abwurf ist nur ein ZUSATZ: aus der Hand lässt sie sich beschwören wie jede Lv-1-Creature („This Creature is also treated as a Skeleton Creature" setzt voraus, dass sie auf dem
+  // Brett liegt) — darum kein `neverPlayable`. Sie öffnet nur ihr eigenes Fenster (`isCreaturePreDefeatReaction`), nie eine Kette.
   activeIn: ['hand'],
 
   /**
@@ -81,6 +79,8 @@ module.exports = {
     // Dying creature must be on our side.
     const targetController = creatureInst.controller ?? creatureInst.owner;
     if (targetController !== ownerIdx) return false;
+    // Kehrt sie schon zurück (erste Kopie, Extra Life) oder darf sie die Ablage nicht verlassen, kann (noch) ein Bone Dog nichts tun: keine Frage, die Karte bleibt auf der Hand.
+    if (creatureInst._reviveAfterDeath || !engine.darfAusAblageAufsFeld(creatureInst.name)) return false;
     // Loyal OR Skeleton — Bone Dog is excluded from the dying-self
     // case implicitly: a Bone Dog only fires from HAND, so a Bone Dog
     // on the board dying could only be saved by ANOTHER Bone Dog in

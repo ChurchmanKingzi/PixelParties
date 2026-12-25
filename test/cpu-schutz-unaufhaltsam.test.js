@@ -1,6 +1,7 @@
 'use strict';
-// Spielgestalter 11.12.2026: Karten, die Schaden verhindern (Accidental Dodge …), setzt die CPU nie gegen Schaden ein, der nicht verhindert
+// Spielgestalter 11.12.2026: Karten, die Schaden verhindern (Strong Shield …), setzt die CPU nie gegen Schaden ein, der nicht verhindert
 // werden kann (Rockfall …). Die Engine bietet sie weiter an (nutzlose Aktivierungen sind für Menschen erlaubt), markiert sie aber `_nutzlos`.
+// Spielgestalter 25.12.2026 (Nr. 92): Karten, die ALLE Effekte auf dem Ziel negieren (Accidental Dodge, Homerun! …), halten auch diesen Schaden auf und sind darum nicht nutzlos.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { GameEngine } = require('../cards/effects/_engine');
@@ -26,13 +27,13 @@ function neu() {
 }
 const ziel = [{ type: 'hero', owner: 0, heroIdx: 0, cardName: 'Held' }];
 
-test('Accidental Dodge gegen Rockfall: angeboten, aber für die CPU nutzlos', async () => {
+test('Accidental Dodge gegen Rockfall: negiert die ganze Karte, also auch für die CPU wählbar', async () => {
   const t = neu();
   await t.e._checkPostTargetHandReactions(ziel, { name: 'Rockfall', owner: 1, heroIdx: 0 }, { damageType: 'destruction_spell' });
   const f = t.fragen.find(q => q.cfg.title === DODGE);
-  assert.ok(f, 'die Engine bietet Dodge weiter an');
-  assert.equal(f.cfg._nutzlos, true);
-  assert.match(f.cfg.message, /cannot be reduced or negated/);
+  assert.ok(f, 'die Engine bietet Dodge an');
+  assert.ok(!f.cfg._nutzlos);
+  assert.doesNotMatch(f.cfg.message, /cannot be reduced or negated/);
 });
 
 test('Accidental Dodge gegen einen normalen Zauber: wählbar', async () => {
@@ -43,12 +44,12 @@ test('Accidental Dodge gegen einen normalen Zauber: wählbar', async () => {
   assert.ok(!f.cfg._nutzlos);
 });
 
-test('Welche Reaktionen verhindern nur Wirkungen (gegen unverhinderbaren Schaden nutzlos)?', () => {
+test('Welche Reaktionen verhindern nur Schaden (gegen unverhinderbaren Schaden nutzlos)?', () => {
   const e = neu().e;
   const nur = (n) => e._reaktionVerhindertNurWirkung(loadCardEffect(n), n);
-  for (const n of [DODGE, 'Test Flight', 'Barrier of Faith', 'Divine Gift of Rain', 'Reverse Prism', 'Future Tech Escape Device', 'Sculpture Guards']) assert.equal(nur(n), true, n);
-  // Ganz negierende Karten (der Zauber selbst wird negiert), Umleiter und Karten mit anderem Nutzen bleiben wählbar.
-  for (const n of ['Anti Magic Shield', 'Invisibility Cloak', 'Dream World Switcheroo', 'Deepsea Encounter', 'Unreasonable Anger']) assert.equal(nur(n), false, n);
+  for (const n of ['Strong Shield', 'Bamboo Shield', 'Spectral Armor']) assert.equal(nur(n), true, n);
+  // Karten, die alle Effekte auf dem Ziel negieren (Nr. 92), ganz negierende Karten (der Zauber selbst wird negiert), Umleiter und Karten mit anderem Nutzen bleiben wählbar.
+  for (const n of [DODGE, 'Test Flight', 'Barrier of Faith', 'Divine Gift of Rain', 'Reverse Prism', 'Future Tech Escape Device', 'Sculpture Guards', 'Anti Magic Shield', 'Invisibility Cloak', 'Dream World Switcheroo', 'Deepsea Encounter', 'Unreasonable Anger']) assert.equal(nur(n), false, n);
 });
 
 test('Unverhinderbarer Schaden: Rockfall, Acid Vial, Pressure Projectile, Piercer of Heavens, Glasowt tragen das Flag', () => {

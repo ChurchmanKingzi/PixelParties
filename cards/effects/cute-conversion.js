@@ -99,7 +99,7 @@ module.exports = {
   },
 
   spellPlayCondition: (gs, pi, engine) =>
-    (engine ? beuteliste(engine, opponentOfGs(gs, pi)).length > 0 : true),
+    (engine ? beuteliste(engine, opponentOfGs(gs, pi)).some(inst => engine.wirktAufKreatur(inst, pi, CARD_NAME)) : true),
 
   hooks: {
     onPlay: async (ctx) => {

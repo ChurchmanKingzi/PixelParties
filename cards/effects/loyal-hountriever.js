@@ -51,9 +51,8 @@ module.exports = {
       // do not count as a fresh summon.
       if (ctx._isMove) return;
       // Same-side trigger — Hountriever fires off OUR summons only.
-      // Kontrolle statt Seite (Styx 28.9.): „you summon" = Kontrolleur der
-      // neuen Kreatur, „you" = Kontrolleur des Hountrievers (cardOwner).
-      if ((entering.controller ?? entering.owner) !== ctx.cardOwner) return;
+      // „you" = Kontrolleur des Hountrievers (cardOwner).
+      if (ctx._engine.kartenSpieler(ctx) !== ctx.cardOwner) return;
       // Self-exclusion: the dying-into-life Hountriever doesn't trigger
       // its own draw, and other Hountrievers don't trigger each other
       // (per card text "except Loyal Hountriever").

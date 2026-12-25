@@ -139,7 +139,7 @@ module.exports = {
         description: 'Choose a Frozen target you control to shield from this source.',
         confirmLabel: '🛡️ Shield!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Reaktion ist schon gespielt
         maxTotal: 1,
       });
       if (!result || result.length === 0) {
@@ -174,6 +174,7 @@ module.exports = {
 
   // ── Per-hero fallback (direct hero damage paths) ─────────────────
   isPreDamageReaction: true,
+  negiertKarteAmZiel: true,   // „negate that damage and any effects associated with it to that target": auch unnegierbarer Schaden (Nr. 92)
 
   preDamageCondition(gs, ownerIdx, engine, target, targetHeroIdx, source, amount /*, type */) {
     if (!(amount > 0)) return false;   // „would take any damage"
@@ -227,6 +228,7 @@ module.exports = {
   },
 
   hooks: {
+    beforeTrueDamage: (ctx) => module.exports.hooks.beforeDamage(ctx),
     /**
      * Consume the per-target shield mark for the incoming hero damage.
      * Returns nothing — mutates ctx in place. Fires for every tracked
@@ -237,11 +239,6 @@ module.exports = {
      */
     beforeDamage: (ctx) => {
       if (ctx.cancelled) return;
-      // Piercing damage (Ida etc.) bypasses Sculpture Guards. Bail
-      // BEFORE consuming the shield mark so it survives for a future
-      // non-piercing hit. The engine's safety net would otherwise
-      // undo the cancellation, but the mark would be lost.
-      if (ctx.cannotBeNegated) return;
       const target = ctx.target;
       if (!target || target.hp === undefined) return;
       const engine = ctx._engine;
@@ -253,6 +250,7 @@ module.exports = {
       engine.log('sculpture_guards_block', {
         target: engine._heroLabel(target), type: ctx.type,
       });
+      ctx.setFlag('_negiertGanz', true);   // auch unnegierbarer Schaden (Nr. 92)
       ctx.cancelled = true;
     },
 

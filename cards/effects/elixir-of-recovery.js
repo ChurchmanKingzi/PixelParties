@@ -84,6 +84,8 @@ function getOwnTargetsWithStatuses(gs, pi, engine) {
 }
 
 module.exports = {
+  // Unter einer Hand-Sperre bleibt das Heilen der Statuseffekte: nicht ausgrauen (der Loader hielte die Karte sonst für eine reine Zieh-Karte).
+  blockedByHandLock: false,
   isPotion: true,
 
   canActivate(gs, pi, engine) {

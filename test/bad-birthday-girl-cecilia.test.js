@@ -46,7 +46,7 @@ test('Kartendaten: ATK 80, Text „from your opponent", Art, Skript', () => {
   const art = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'data', 'card-art', 'index.json'), 'utf8'));
   assert.equal(art[CARD].id, 'Bad_Birthday_Girl_Cecilia');
   assert.ok(fs.existsSync(path.join(__dirname, '..', 'data', 'card-art', 'native', 'Bad_Birthday_Girl_Cecilia.png')));
-  assert.equal(S.heroEffect, true); assert.equal(S.stealsOpponentCards, true); assert.equal(S.heroEffectEndsTurn, true);
+  assert.equal(S.heroEffect, true); assert.ok(!S.stealsOpponentCards, 'gegen Boris entfällt nur das Kaufen, nicht der ganze Effekt'); assert.equal(S.heroEffectEndsTurn, true);
 });
 
 test('Gate: Gegner braucht Gold UND eine Nicht-Helden-Karte auf seiner Seite', () => {

@@ -220,7 +220,7 @@ module.exports = {
     await engine._delay(1560);
 
     // Pay gold
-    await engine._payCardCost(pi, cost);
+    await engine.mitReservierterZone(chosenZone.owner, chosenZone.heroIdx, chosenZone.slotIdx, () => engine._payCardCost(pi, cost));   // der Platz ist vergeben (Criminal Monkee)
     engine.log('gold_spent', { player: ps.username, amount: cost, reason: 'Diplomacy' });
     engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
     await engine._delay(290);

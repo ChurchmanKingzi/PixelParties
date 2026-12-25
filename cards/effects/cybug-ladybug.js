@@ -128,7 +128,7 @@ module.exports = {
         minRequired: 1,
         maxTotal: 1,
         alwaysConfirmable: false,
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Ability ist schon negiert, die Surprise bezahlt
       });
       const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
       // Nach der Abfrage neu einsammeln: zwischen Anzeige und Antwort

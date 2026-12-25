@@ -204,7 +204,7 @@ module.exports = {
     let gegnerAmbush = false;   // 17.11.2026: Ambush the Scout hat den Zwangsabwurf negiert → der Gegner zieht nichts
     // „draw that many": der Gegner zieht höchstens so viele Karten, wie er vorher auf der Hand hatte (Spielgestalter 22.12.2026)
     // … und nur, was er wirklich abwirft: der geschützte Spieler im ersten Zug wirft nichts ab, zieht also auch nichts
-    const gegnerZug = gs.firstTurnProtectedPlayer === oi ? 0 : Math.min(N, (ops.hand || []).length);
+    const gegnerZug = gs.firstTurnProtectedPlayer === oi || require('./_gegnerhand-sperre').gegnerHandGesperrt(gs, pi) ? 0 : Math.min(N, (ops.hand || []).length);
     if ((ops.hand || []).length > 0) {
       const stempelVor = engine._borisStempelHeute(oi);
       const negiertVor = engine.handInteraktionenNegiert();

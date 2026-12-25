@@ -83,7 +83,7 @@ module.exports = {
       // Magic-Schutz — bisher hier nicht geprueft; jetzt wie ueberall).
       const res = await attachToHero(ctx, CARD_NAME, {
         description: 'Select a Hero or Support Zone to bless with Coolness.',
-        confirmLabel: '😎 Be Cool!', skipEnterHook: true,
+        confirmLabel: '😎 Be Cool!', skipEnterHook: true, wirtIstWahl: true,
       });
       if (!res) return;
       const { host, inst } = res;

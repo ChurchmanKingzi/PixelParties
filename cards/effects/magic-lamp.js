@@ -6,6 +6,7 @@
 //  to your hand. Deleted after use.
 // ═══════════════════════════════════════════
 
+const { jeNameEinmal } = require('./_hooks');
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
 
 module.exports = {
@@ -20,8 +21,7 @@ module.exports = {
     if (gegnerHandGesperrt(gs, pi)) return false;   // Gegnerhand gesperrt: der Gegner müsste eine Karte auf die Hand nehmen
     const ps = gs.players[pi];
     // Need 3+ cards with different names in deck
-    const uniqueNames = new Set(ps.mainDeck || []);
-    return uniqueNames.size >= 3;
+    return jeNameEinmal(ps.mainDeck).length >= 3;
   },
 
   resolve: async (engine, pi) => {
@@ -42,14 +42,14 @@ module.exports = {
     }
     galleryCards.sort((a, b) => a.name.localeCompare(b.name));
 
-    if (galleryCards.length < 3) return { cancelled: true };
+    if (jeNameEinmal(galleryCards, c => c.name).length < 3) return { cancelled: true };
 
     // Step 1: Player picks exactly 3 different cards
     const result = await engine.promptGeneric(pi, {
       type: 'cardGalleryMulti',
       menuSource: 'Magic Lamp',
       cards: galleryCards,
-      selectCount: 3,
+      selectCount: 3, distinctNames: true,
       title: 'Magic Lamp',
       description: 'Choose 3 different cards from your deck to reveal. Your opponent will pick 1 to keep.',
       confirmLabel: '✨ Reveal!',
@@ -70,15 +70,7 @@ module.exports = {
     // of mainDeck or offer the opponent a card the player didn't
     // actually pick.
     const galleryNames = new Set(galleryCards.map(c => c.name));
-    const chosenNames = [];
-    const chosenSet = new Set();
-    for (const name of result.selectedCards) {
-      if (typeof name !== 'string') continue;
-      if (!galleryNames.has(name)) continue;
-      if (chosenSet.has(name)) continue;
-      chosenSet.add(name);
-      chosenNames.push(name);
-    }
+    const chosenNames = jeNameEinmal(result.selectedCards.filter(name => galleryNames.has(name)));
     if (chosenNames.length !== 3) {
       engine.log('magic_lamp_invalid_pick', {
         player: ps.username,

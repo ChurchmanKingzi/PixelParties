@@ -443,6 +443,8 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
 async function attachToHero(ctx, CARD_NAME, opts = {}) {
   const host = await pickAttachmentHost(ctx, CARD_NAME, opts);
   if (!host) return null;
+  // `opts.wirtIstWahl` (Divine Gift of Coolness): der Wirt ist die einzige Wahl dieser Attack — die Pfeile folgen wie bei jeder Attack nach ihr; ihr Fenster öffnet hier, weil der Wirt kein Attack-Ziel ist.
+  if (opts.wirtIstWahl && ctx._engine.gs._pfeilFenster?.cardName === CARD_NAME) await ctx._engine._pfeilFensterNachZielwahl();
   const inst = await placeAttachment(ctx, CARD_NAME, host, opts);
   return inst ? { host, inst } : null;
 }
@@ -479,7 +481,7 @@ function setzeAnhaengselStatus(engine, owner, heroIdx, CARD_NAME, STATUS_NAME, e
   // W12 (Al, Q114): Karian wird NIE durch Negation (oder Frost/Betaeubung) am Handeln gehindert — der Anhaengsel-Status wird bei ihr nicht angelegt.
   if (STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(owner, heroIdx)) return false;
   if (!wirt.statuses) wirt.statuses = {};
-  const alt = wirt.statuses[STATUS_NAME];
+  const alt = wirt.statuses[STATUS_NAME], warStumm = !!engine._isHeroEffectSilenced?.(owner, heroIdx);
   // engine-direkt-ok: Status-Spiegel eines Anhängsels („counts as a negative status") — das Anlegen prüft `placeAttachment`/`canAttach…`, Immunität `statusFolgtImmunitaet`
   wirt.statuses[STATUS_NAME] = {
     permanent: true,
@@ -489,6 +491,8 @@ function setzeAnhaengselStatus(engine, owner, heroIdx, CARD_NAME, STATUS_NAME, e
   };
   if (STATUS_NAME === 'negated' && alt && !alt._fromAttachment) wirt.statuses[STATUS_NAME]._fremd = alt;   // W24a (N1-09): laufende fremde Negierung bleibt darunter erhalten
   engine._heldenStatusVerursacher(wirt.statuses[STATUS_NAME], { source: CARD_NAME, ...(Number.isInteger(appliedBy) ? { appliedBy } : {}) });   // v1399 (`appliedBy`: der Spieler, der die Karte gespielt hat — beim Nachholen nach einer Immunität)
+  // „afflicted by a negative status effect" (Fiona …): die Meldung folgt mit dem nächsten Hook bzw. gleich über `statusMeldungenAbgeben`.
+  if (alt?._fromAttachment !== CARD_NAME) engine.statusMelden?.(owner, heroIdx, STATUS_NAME, { source: CARD_NAME, appliedBy: wirt.statuses[STATUS_NAME].appliedBy, warStumm, warAktiv: !!alt });
   return true;
 }
 
@@ -543,7 +547,7 @@ async function anhaengselUmlenken(engine, anh, ziel, statusInfo, opts) {
 function kopienAmWirt(engine, CARD_NAME, owner, heroIdx, ausser) {
   return (engine.cardInstances || []).filter(c =>
     c !== ausser && c.name === CARD_NAME && c.zone === 'support'
-    && c.owner === owner && c.heroIdx === heroIdx && !c.faceDown);
+    && engine.physicalSide(c) === owner && c.heroIdx === heroIdx && !c.faceDown);
 }
 
 function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
@@ -561,8 +565,9 @@ function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
       if (optionen.statusFenster && !wirtStatusImmun(engine, inst.owner, inst.heroIdx, STATUS_NAME, [inst])
           && !(STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(inst.owner, inst.heroIdx))
           && await engine.anhaengselStatusFenster?.(inst, STATUS_NAME)) { engine.sync(); return; }
-      if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras);   // 17.11.2026: Status-Immunität des Wirts → Status ruht
-      else setzeAnhaengselStatus(engine, inst.owner, inst.heroIdx, CARD_NAME, STATUS_NAME, optionen.statusExtras);
+      if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? inst.originalOwner);   // 17.11.2026: Status-Immunität des Wirts → Status ruht
+      else setzeAnhaengselStatus(engine, inst.owner, inst.heroIdx, CARD_NAME, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? inst.originalOwner);
+      await engine.statusMeldungenAbgeben?.();
       engine.sync();
     },
 
@@ -684,7 +689,7 @@ function statusErgebnisBuchen(engine, inst, gesetzt, owner, heroIdx, statusName)
  * Status am Wirt anlegen — oder ruhen lassen, wenn der Wirt gerade status-immun ist.
  * @returns {'gesetzt'|'ruht'|false}  false = kein negierbarer Wirt (tot, Karian)
  */
-function setzeOderRuhe(engine, inst, statusName, extras) {
+function setzeOderRuhe(engine, inst, statusName, extras, appliedBy = inst.originalOwner) {
   const owner = inst.owner, heroIdx = inst.heroIdx;
   const wirt = engine.gs.players[owner]?.heroes?.[heroIdx];
   if (!wirt?.name || wirt.hp <= 0) return false;
@@ -694,7 +699,7 @@ function setzeOderRuhe(engine, inst, statusName, extras) {
     engine.log('status_blocked', { target: wirt.name, status: statusName, reason: 'status immunity — takes effect when it ends' });
     return 'ruht';
   }
-  const ok = setzeAnhaengselStatus(engine, owner, heroIdx, inst.name, statusName, extras);
+  const ok = setzeAnhaengselStatus(engine, owner, heroIdx, inst.name, statusName, extras, appliedBy);
   statusErgebnisBuchen(engine, inst, ok, owner, heroIdx, statusName);
   return ok ? 'gesetzt' : false;
 }

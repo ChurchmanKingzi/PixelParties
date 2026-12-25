@@ -121,6 +121,7 @@ module.exports = {
       const target = await ctx.promptDamageTarget({
         side: 'any',
         types: ['hero', 'creature'],
+        damageType: 'summoning_spell',
         title: CARD_NAME,
         description: `Deal ${DAMAGE} damage to a target.`,
         confirmLabel: `🦖 Stomp! (${DAMAGE})`,
@@ -154,11 +155,11 @@ module.exports = {
       if (target.type === 'hero') {
         const h = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (h && h.hp > 0) {
-          await engine.actionDealDamage(dmgSource, h, DAMAGE, 'destruction_spell');
+          await engine.actionDealDamage(dmgSource, h, DAMAGE, 'summoning_spell');   // kein Destruction Spell: Idas „cannot be reduced or negated" gilt nicht
         }
       } else if (target.cardInstance) {
         await engine.actionDealCreatureDamage(
-          dmgSource, target.cardInstance, DAMAGE, 'destruction_spell',
+          dmgSource, target.cardInstance, DAMAGE, 'summoning_spell',
           { sourceOwner: pi, canBeNegated: true },
         );
       }

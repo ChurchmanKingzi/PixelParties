@@ -51,6 +51,7 @@ module.exports = {
   creatureEffect: true,
 
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
+  canSummon: (ctx) => !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME),   // Anzeige: die zweite Kopie ist ausgegraut
 
   hooks: {
     afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)

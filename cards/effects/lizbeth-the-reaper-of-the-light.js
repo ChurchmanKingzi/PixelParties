@@ -105,7 +105,7 @@ function maxOpponentAbilityLevel(engine, pi, abilityName) {
   // KONTROLLIERT; ihre Ability-Zonen liegen physisch beim Besitzer.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) continue;
+    if (engine._isHeroAbilityPassiveSilenced(physOwner, hi)) continue;   // nur sein EFFEKT negiert (Locke …): die Abilities bleiben ausleihbar
     // 24.10.: auch die Stapel in den Support Zonen des Gegners (Xal, Xalibur).
     for (const e of engine.abilityStapelListe(physOwner, hi)) {
       if (e.namen[0] === abilityName && e.namen.length > max) max = e.namen.length;

@@ -151,6 +151,7 @@ async function wirken(ctx) {
     if (weiter && await engine.checkHandInteractionReaction(kontrolleur, 'discard', { byPi: pi, count: anzahl, sourceName: CARD_NAME })) weiter = false;
     if (weiter && await engine.borisVerzicht(kontrolleur, anzahl, { source: CARD_NAME, sourceOwner: pi })) weiter = false;
     let waechter = 0;
+    await engine.abwurfStapel(kontrolleur, weiter ? anzahl : 0, { source: CARD_NAME }, async () => {   // alle Kopien sind EIN Abwurfvorgang
     while (weiter && waechter++ < 60) {
       const idx = (ops.hand || []).findIndex(gleich);
       if (idx < 0) break;
@@ -158,6 +159,7 @@ async function wirken(ctx) {
       if (!ok) break;
       ausHand++;
     }
+    });
     // Deck: alle Kopien. ★ Ruling 2.12.2026 (Spielgestalter): das ist ein Mill — über `actionMillCards` (Ziel-Mill), damit `onMill`-Reaktionen
     // (Mystery Box, Cute Cat, Jean, The Bonegrinder …), Rebelliokai-Umleitung, Stapel-Sperren und Erstzug-Schutz greifen.
     const treffer = (ops.mainDeck || []).filter(gleich);

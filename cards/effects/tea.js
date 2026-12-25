@@ -104,8 +104,8 @@ function isImmuneToAll(target, statusKeys, engine) {
       // Per-status immunity (e.g. poison_immune blocks poisoned)
       const statusDef = STATUS_EFFECTS[k];
       if (statusDef?.immuneKey && hero.statuses?.[statusDef.immuneKey]) return true;
-      // Already has this status (can't double-apply) — except poisoned with fewer stacks
-      if (k === 'poisoned') return false; // Poison is always transferable (replaces stacks)
+      // Already has this status (can't double-apply) — außer Gift: Stapel kommen immer dazu
+      if (k === 'poisoned') return false;
       if (getrageneStatus(hero)[k]) return true;
       return false;
     });
@@ -125,7 +125,7 @@ function isImmuneToAll(target, statusKeys, engine) {
 }
 
 /** Get all board targets eligible for receiving the removed statuses */
-function getSecondTargets(gs, engine, firstTarget, removedStatuses, poisonStacks, anhaengselStatus = []) {
+function getSecondTargets(gs, engine, firstTarget, removedStatuses, anhaengselStatus = []) {
   // ★★ v1168 (Als allgemeine Regel 17.9.): Wird ein Status uebertragen,
   // den ein ANHAENGSEL zugefuegt hat (Decisive Defeat → `negated`), zieht
   // die Karte mit in die Support Zone des neuen Traegers. Wer dort keinen
@@ -136,14 +136,7 @@ function getSecondTargets(gs, engine, firstTarget, removedStatuses, poisonStacks
     // Heroes
     for (const t of engine.getHeroTargets(pi)) {
       if (t.id === firstTarget.id) continue;
-      const hero = gs.players[pi].heroes[t.heroIdx];
-      if (removedStatuses.includes('poisoned') && hero.statuses?.poisoned) {
-        const existingStacks = hero.statuses.poisoned.stacks || 1;
-        if (existingStacks >= poisonStacks) {
-          const otherStatuses = removedStatuses.filter(k => k !== 'poisoned');
-          if (otherStatuses.length === 0 || isImmuneToAll(t, otherStatuses, engine)) continue;
-        }
-      } else if (isImmuneToAll(t, removedStatuses, engine)) continue;
+      if (isImmuneToAll(t, removedStatuses, engine)) continue;   // Gift stapelt sich: auch ein schon vergiftetes Ziel bekommt etwas
       if (brauchtPlatz && !engine.hatFreienSupportPlatz(pi, t.heroIdx)) continue;   // v1168
       targets.push(t);
       // Held ODER freie Support Zone (Spielgestalter 18.12.2026): die Anhängsel-Karte zieht in die gewählte Zone um (`_zonen-ziele-shared.js`).
@@ -155,13 +148,7 @@ function getSecondTargets(gs, engine, firstTarget, removedStatuses, poisonStacks
       if (ct.id === firstTarget.id) continue;
       const inst = ct.cardInstance;
       if (!inst) continue;
-      if (removedStatuses.includes('poisoned') && inst.counters.poisoned) {
-        const existingStacks = inst.counters.poisonStacks || 1;
-        if (existingStacks >= poisonStacks) {
-          const otherStatuses = removedStatuses.filter(k => k !== 'poisoned');
-          if (otherStatuses.length === 0 || isImmuneToAll(ct, otherStatuses, engine)) continue;
-        }
-      } else if (isImmuneToAll(ct, removedStatuses, engine)) continue;
+      if (isImmuneToAll(ct, removedStatuses, engine)) continue;
       targets.push(ct);
     }
   }
@@ -305,7 +292,7 @@ module.exports = {
 
     // Step 3: Find eligible second targets
     const anhaengselKeys = anhaengsel.filter(a => transferStatuses.includes(a.key)).map(a => a.key);
-    const secondTargets = getSecondTargets(engine.gs, engine, firstTarget, transferStatuses, poisonStacks, anhaengselKeys);
+    const secondTargets = getSecondTargets(engine.gs, engine, firstTarget, transferStatuses, anhaengselKeys);
     if (secondTargets.length === 0) {
       engine.log('tea_no_second_target', { removedStatuses: transferStatuses });
       await anhaengselFreigeben(false);
@@ -344,7 +331,7 @@ module.exports = {
     for (const key of transferStatuses) {
       if (secondTarget.type === 'hero') {
         if (key === 'poisoned') {
-          await engine.addHeroStatus(secondTarget.owner, secondTarget.heroIdx, 'poisoned', { stacks: poisonStacks, appliedBy: pi });
+          await engine.addHeroStatus(secondTarget.owner, secondTarget.heroIdx, 'poisoned', { addStacks: poisonStacks, appliedBy: pi });
         } else {
           // Laufzeit und Inhalt des Status gehen mit (Frightened, Magic Silenced, Nasty Prank, Baihu …)
           const origData = statusDataMap[key] || {};
@@ -364,7 +351,7 @@ module.exports = {
         // here — canApplyCreatureStatus is the single point of truth.
         if (inst) {
           await engine.applyCreatureStatus(inst, key, {
-            stacks: key === 'poisoned' ? poisonStacks : undefined,
+            ...(key === 'poisoned' ? { stacks: poisonStacks, addStacks: true } : {}),
             ...(statusDataMap[key]?.duration ? { duration: statusDataMap[key].duration } : {}),
             ...(statusDataMap[key]?.untilDamaged ? { untilDamaged: true } : {}),
             sourceOwner: pi,

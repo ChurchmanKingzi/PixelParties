@@ -66,6 +66,12 @@ function getZonesFor(engine, pi, ps, heroIdx, owner, cardName) {
 }
 
 /**
+ * Creatures mit eigener Regel, WO sie beschworen werden (Plant Golem, Elusive Hind, Hot Skull Potato, Stowaway, Chilly Wizard, 500 Piranhas), sind für „summon it with this Hero"
+ * nicht wählbar (Nr. 129, Spielgestalter 25.12.2026). Aus dem Kartentext gelesen, damit neue Karten dieser Art von selbst dazugehören.
+ */
+const EIGENER_ORT = /(?:Summon|Place) this (?:card|Creature) into (?:the|a) (?:free )?Support Zone (?:of (?:a|any) Hero|the defeated Creature occupied)/;
+
+/**
  * Get eligible creatures from discard pile for necromancy.
  * Must be a Creature with level ≤ necromancyLevel that
  * the hero can summon (spell school check).
@@ -87,7 +93,7 @@ function getEligibleCreatures(engine, pi, heroIdx, necromancyLevel, feld = pi) {
     // pool. Sibling cards Glorious Rebirth, Forceful Revival, and
     // Cardinal Beast Xuanwu use the same strict check for the same
     // reason.
-    if (!cd || cd.cardType !== 'Creature') continue;
+    if (!cd || cd.cardType !== 'Creature' || EIGENER_ORT.test(cd.effect || '')) continue;
     // Effective level (Whoolmoth-style rebates + any future
     // hand-active reducer that keys on card name). `pileSide: 'discard'`
     // picks up Lethe's per-pile +1 stamps applied to Creatures present

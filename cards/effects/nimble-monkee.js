@@ -28,7 +28,7 @@
 const { drawBlockedFor } = require('./_draw-block-shared');
 
 const { monkeeGoldTrigger, eligibleSummonZones, goldSourceVerbraucht, verbraucheGoldSource,
-  investHoptUsed, markInvestHopt, payInvestCounters, heroesWithInvest,
+  investHoptUsed, investHoptKeys, markInvestHopt, payInvestCounters, heroesWithInvest,
 } = require('./_monkee-shared');
 
 const CARD_NAME = 'Nimble Monkee';
@@ -129,7 +129,7 @@ module.exports = {
 
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, ziel.owner, ziel.heroIdx, ziel.slotIdx,
-          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true,   // v1349: ist eine Aktion
+          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true, eigenerPreis: true,   // v1349: ist eine Aktion
             controller: pi },   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
         );
         if (!res) {
@@ -153,6 +153,8 @@ module.exports = {
   // Klammer, die ihn in den Archetyp einbindet. Alles Gemeinsame
   // (Kandidatensuche, Auswahl, Abbuchen, Einmal-pro-Zug je Instanz)
   // steht in `_monkee-shared.js`.
+  creatureEffectHoptKeys: investHoptKeys,   // Field Standard löst diese Sperre mit
+
   canActivateCreatureEffect(ctx) {
     // Ohne den 2er-Zug blieben nur der Verlust von 8 Invest Countern uebrig — Als Ruling:
     // dann ist der Effekt nicht aktivierbar und verbraucht auch sein

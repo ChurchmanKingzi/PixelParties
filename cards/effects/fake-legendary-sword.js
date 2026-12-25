@@ -47,7 +47,6 @@ function eigenerHeld(engine, inst, pi) {
 
 module.exports = {
   isTargetingArtifact: true,
-  blockedByHandLock: true,
 
   canActivate(gs, pi, engine) {
     const eng = engine || gs._engineRef;

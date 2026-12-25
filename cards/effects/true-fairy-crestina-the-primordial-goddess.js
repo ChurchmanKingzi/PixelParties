@@ -42,7 +42,7 @@ const AWAKENING = 'Divine Awakening';
 /** Traegt dieser Held ein „Divine Awakening" in einer Support Zone? */
 function hatAwakening(engine, pi, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === pi && c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && !c.faceDown && c.heroIdx === heroIdx
     && c.name === AWAKENING);
 }
 

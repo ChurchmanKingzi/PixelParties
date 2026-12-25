@@ -325,7 +325,7 @@ module.exports = {
           cancellable: true,                 // zielende Karten sind immer abbrechbar (Als Regel 23.9.)
           casterHeroIdx: ctx.cardHeroIdx,
           exclusiveTypes: false,
-          minRequired: 2,
+          minRequired: 2, genauNoetig: true,
           maxTotal: 2,
         });
         if (!picked || picked.length < 2) { gs._spellCancelled = true; return; }

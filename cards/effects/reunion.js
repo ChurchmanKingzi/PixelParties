@@ -29,7 +29,7 @@
 //    `reunion_family`   nach der letzten Landung antworten ALLE gelegten Zonen gleichzeitig: ein großes gemeinsames Herz pro Zone, Ring, Funken — die Familie ist wieder beisammen
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, baseCardName } = require('./_hooks');
 const { schoolLevelMitSupport } = require('./_cute-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
@@ -81,8 +81,13 @@ function kandidaten(engine, pi) {
 
 /** Freie Zonen auf allen Helden, die `pi` kontrolliert (auch KO), ohne die bereits eingeplanten. */
 function freieZonen(engine, pi, name, geplant) {
-  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME, platzAus: 'discard' })
+  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, auchGeloeschte: true, source: CARD_NAME, platzAus: 'discard' })
     .filter(z => !geplant.some(g => (g.zone.owner ?? pi) === (z.owner ?? pi) && g.zone.heroIdx === z.heroIdx && g.zone.slotIdx === z.slotIdx));
+}
+
+/** Liegt eine Creature bis Stufe `cap` bereit, die irgendwo Platz hat? */
+function platzierbareMitStufe(engine, pi, cap) {
+  return kandidaten(engine, pi).some(k => k.level <= cap && freieZonen(engine, pi, k.name, []).length > 0);   // stufe-ok: Kreatur
 }
 
 module.exports = {
@@ -92,8 +97,10 @@ module.exports = {
   // „You can only play this card while you control no Creatures."
   // Ohne Creature mit freier Zone (oder unter einer Beschwörungssperre) wäre sie wirkungslos → gesperrt.
   spellPlayCondition: (gs, pi, engine) => (engine
-    ? controlsNoCreatures(engine, pi) && !gs.players[pi]?.summonLocked && kandidaten(engine, pi).some(k => k.level <= 3 && freieZonen(engine, pi, k.name, []).length > 0)   // stufe-ok: Kreatur
+    ? controlsNoCreatures(engine, pi) && !gs.players[pi]?.summonLocked && platzierbareMitStufe(engine, pi, 3)
     : true),
+  // Je Wirker: seine Support-Magic-Stufe muss für mindestens eine Creature reichen.
+  canPlayWithHero: (gs, pi, heroIdx, cd, engine) => !engine || platzierbareMitStufe(engine, pi, levelBudget(engine, engine.heldSeiteFuer(pi, heroIdx), heroIdx)),
 
   hooks: {
     onPlay: async (ctx) => {
@@ -113,7 +120,7 @@ module.exports = {
 
       const cap = levelBudget(engine, seite, heroIdx);
       const galerie = kandidaten(engine, pi).filter(k => k.level <= cap); // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)
-      const freiGesamt = engine.beschwoerZonenFuer(pi, CARD_NAME, { nachKontrolle: true, source: CARD_NAME }).length;
+      const freiGesamt = engine.beschwoerZonenFuer(pi, CARD_NAME, { nachKontrolle: true, auchGeloeschte: true, source: CARD_NAME }).length;
       if (galerie.length === 0 || freiGesamt === 0) {
         engine.log('reunion_fizzle', { player: ps.username, reason: galerie.length === 0 ? 'no_creatures' : 'no_free_zones' });
         gs._spellCancelled = true;
@@ -125,7 +132,7 @@ module.exports = {
         type: 'cardGalleryMulti',
         cards: galerie,
         selectCount: Math.min(MAX_PICKS, freiGesamt),
-        minSelect: 1,
+        minSelect: 1, distinctNames: true,
         maxBudget: cap,
         costKey: 'level',
         budgetLabel: 'Levels',
@@ -147,8 +154,8 @@ module.exports = {
       const gesehen = new Set();
       wahl.selectedCards.forEach((n, i) => {
         const eintrag = (idxs && galerie[idxs[i]] && galerie[idxs[i]].name === n) ? galerie[idxs[i]] : galerie.find(k => k.name === n);
-        if (!eintrag || gesehen.has(eintrag.name)) return;
-        gesehen.add(eintrag.name);
+        if (!eintrag || gesehen.has(baseCardName(eintrag.name))) return;
+        gesehen.add(baseCardName(eintrag.name));
         gewaehlt.push(eintrag);
       });
       const summe = gewaehlt.reduce((s, k) => s + k.level, 0); // stufe-ok: Kreatur, kein Spell (Galerie trägt die wirksame Stufe der Kreatur)

@@ -308,13 +308,17 @@ module.exports = {
      */
     onCreatureDeath: async (ctx) => {
       if (ctx.card?.zone !== 'permanent') return;
-      if (ctx.type !== undefined) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
       const permId = ctx.card.counters?.permId;
       const perm = (ps.permanents || []).find(p => p.id === permId || (!permId && p.name === 'Elixir of Immortality'));
       if (!perm || perm._triggered) return;
+      if (ctx.type !== undefined) {   // Schadenstod: vorgemerkt wird in `afterCreatureDamageBatch`; hier steht fest, in welchen Stapel sie ging (nicht nach dem Namen: eine ältere Kopie ist nicht gemeint)
+        const pc = perm._pendingCreatures?.find(p => p.instId === ctx.creature?.instId);
+        if (pc && ['discard', 'deleted'].includes(ctx.creature.ziel)) pc.pile = ctx.creature.ziel;
+        return;
+      }
       // Die sterbende Instanz steht während des Hooks noch auf dem Brett (`actionMoveCard`: Hooks zwischen Splice und Zonenwechsel).
       const inst = engine.cardInstances.find(c => c.id === ctx.creature?.instId);
       if (!inst) return;
@@ -416,7 +420,9 @@ function sammleKreatur(engine, pi, perm, inst) {
   // Biomancy-Token wurde deshalb nie eingesammelt und das Elixir
   // loeste gar nicht aus. Der Stapel wird jetzt mitgefuehrt, damit
   // die Wiederbelebung ihn aus dem richtigen holt.
-  let pile = bps.discardPile.includes(inst.name) ? 'discard'
+  const ziel = { discard: 'discardPile', deleted: 'deletedPile' }[inst._todesZiel];
+  let pile = ziel ? (bps[ziel].includes(inst.name) ? inst._todesZiel : null)   // dorthin ging GENAU diese Karte
+           : bps.discardPile.includes(inst.name) ? 'discard'
            : bps.deletedPile.includes(inst.name) ? 'deleted'
            : null;
   // M01-18: In einer Flächenklammer (Fireball & Co.) wird der Tod erst beim

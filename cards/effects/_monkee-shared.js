@@ -32,7 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
-const { hasCardType } = require('./_hooks');
+const { hasCardType, grundZonen } = require('./_hooks');
 
 const MONKEE = 'Monkee';
 const MIN_GOLD = 4;
@@ -84,10 +84,10 @@ function verbraucheGoldSource(ctx) {
 // haben.
 const { canHeroSummon, eligibleSummonZones } = require('./_summon-eligibility');
 
-/** Erster freier Support-Slot eines Helden, sonst -1. */
+/** Erster freier Support-Slot eines Helden für eine AUSRÜSTUNG (Non-Fungible Monkee; mit den vollwertigen Zusatzzonen von Declare the Winner), sonst -1. */
 function freeSlotOn(ps, heroIdx) {
   const zones = ps?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < Math.min(zones.length, 3); z++) {
+  for (let z = 0; z < Math.min(zones.length, grundZonen(ps, heroIdx)); z++) {
     if ((zones[z] || []).length === 0) return z;
   }
   return -1;
@@ -138,6 +138,9 @@ function investHoptKey(inst) {
 function investHoptUsed(gs, inst) {
   return gs?.hoptUsed?.[investHoptKey(inst)] === gs?.turn;
 }
+
+/** Vertrag `creatureEffectHoptKeys`: „You may once per turn" ist weich — Field Standard löst diese Sperre mit. */
+const investHoptKeys = (engine, inst) => [investHoptKey(inst)];
 
 function markInvestHopt(gs, inst) {
   if (!gs.hoptUsed) gs.hoptUsed = {};
@@ -191,5 +194,5 @@ module.exports = {
   canHeroSummon, eligibleSummonZones,
   freeSlotOn, anyFreeZone,
   INVEST_KEY, investCountersOn, heroesWithInvest,
-  investHoptUsed, markInvestHopt, payInvestCounters,
+  investHoptUsed, investHoptKeys, markInvestHopt, payInvestCounters,
 };

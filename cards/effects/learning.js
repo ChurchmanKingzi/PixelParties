@@ -84,7 +84,6 @@ const { heroScriptOf } = require('./_gained-effects-shared');
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
-const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const { handIndicesWithoutResolving, handSizeWithoutResolving } = require('./_hand-resolve');
 const CARD_NAME = 'Learning';
 
@@ -483,7 +482,6 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // ★ Welle 13 (Al, Q129 – allgemeine Regel für „automatische" Zusatzaktionen): „Bricht man die Zielwahl ab, soll die Karte gar nicht erst
   // konsumiert werden … Und once per turn/game wird natürlich auch erst dann konsumiert." Abbruch in der Zielwahl des Nachgusses: die Karte
   // bleibt auf der Hand, der Einmal-pro-Zug-Stempel dieses Slots wird frei, keine Wisdom-Kosten (bisher: „gilt als verpufft", Karte in die Ablage).
-  // Ein Abbruch schon im Auswahlfenster (vor der Karte) lässt den Stempel bewusst stehen (siehe Hook: ein Abbruch ist dort endgültig).
   if (cancelled && !placed) return abbrechen();
 
   const ix = verbleib.weg ? -1 : findChosenInHand();
@@ -594,7 +592,7 @@ module.exports = {
 
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
-      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (engine._isHeroAbilityPassiveSilenced(ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;   // „that Hero's effect is negated" (Locke …) legt Abilities nicht still
 
       const abilityZoneSlot = ctx.card.zoneSlot;
       const abilityZoneKind = engine.abilityStapelArt(ctx.card) || 'ability';
@@ -619,12 +617,9 @@ module.exports = {
       const eligibleVorrat = getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs);
       if (eligibleIndices.length === 0 && eligibleVorrat.length === 0) return;
 
-      // Claim HOPT BEFORE the prompt — when Learning is stacked in this
-      // slot, every copy is its own listener and would otherwise re-prompt
-      // after the player cancelled the first picker (claiming HOPT only
-      // on confirm meant "cancel" had to be pressed once per stack copy).
-      // Claiming up-front means a cancel is final for the slot this turn,
-      // matching the player's intuition that one cancel = one decline.
+      // Ein Nein gilt für DIESEN Spell (jede Kopie im Stapel hört einzeln zu), nicht für den Zug: „once per turn" ist erst mit der Wahl verbraucht.
+      const ausloeser = `${engine._aufloesungNr || 0}|${triggeringName}|${jeHero}`;
+      if (gs._learningNein === ausloeser) return;
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[hoptKey] = gs.turn;
 
@@ -640,11 +635,12 @@ module.exports = {
         creationEligibleIndices: eligibleVorrat,   // 12.11.: Klick auf eine Vorratskarte
         cancellable: true,
       });
-      if (!result || result.cancelled || result.handIndex == null) return;
+      const ablehnen = () => { delete gs.hoptUsed[hoptKey]; gs._learningNein = ausloeser; };
+      if (!result || result.cancelled || result.handIndex == null) return ablehnen();
 
       const ausVorrat = !!result.fromCreation;
       const pickedName = result.cardName || (ausVorrat ? (ps.creationZone || [])[result.handIndex] : ps.hand[result.handIndex]);
-      if (!pickedName) return;
+      if (!pickedName) return ablehnen();
 
       // Re-validate against live state (the prompt is async — the
       // chosen Spell could have left hand via a chained reaction,
@@ -655,7 +651,7 @@ module.exports = {
       const stillEligible = ausVorrat
         ? getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs).some(i => ps.creationZone[i] === pickedName)
         : getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs).some(i => ps.hand[i] === pickedName);
-      if (!stillEligible) return;
+      if (!stillEligible) return ablehnen();
 
       await castLearningSpell(engine, pi, heroIdx, hero, pickedName, abilityZoneSlot, triggeringName, hs, abilityZoneKind, ausVorrat);
     },

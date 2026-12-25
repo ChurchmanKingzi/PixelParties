@@ -153,11 +153,10 @@ function _totalUsableSummonZones(engine, pi, eligibleNames) {
 
 /**
  * „Immediately end your turn afterwards." — erst wenn der ÄUSSERSTE Tengu fertig ist (ein mitbeschworener zweiter Tengu beendet den Zug nicht vor den übrigen Creatures).
- * Mitten in einem Spell/Attack (Unholy Combination, Forceful Revival) schluckt `advanceToPhase` den Sprung: dann über den Reiter `_spellEndsTurn`, den der Guss am Ende einlöst.
+ * Mitten in einem Spell/Attack (Unholy Combination, Forceful Revival) merkt `advanceToPhase` den Sprung vor; der Guss löst ihn am Ende ein.
  */
 async function _zugEnde(engine, pi) {
   if ((engine._tenguTiefe || 0) > 0) return;
-  if ((engine.gs._spellResolutionDepth || 0) > 0 && engine.gs.activePlayer === pi) { engine.gs._spellEndsTurn = true; return; }
   await engine.advanceToPhase(pi, PHASES.END);
 }
 

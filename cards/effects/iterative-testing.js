@@ -36,6 +36,7 @@ const { schickeVonDeckInAblage, waehleAusNamen, waehleAnzahl, cpuAnzahlHoechstza
 
 // v875: Namensvergleiche ueber den BASISNAMEN — „[B]"/„[W]" sind
 // Kosmetik (siehe CARD_API, „Namen vergleichen").
+const { andereHandIndizes } = require('./_hand-resolve');
 const { baseCardName } = require('./_hooks');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Iterative Testing';
@@ -48,10 +49,7 @@ const MA_SCHWELLE = 2;
  * Beim Auflösen kennt die Engine die Karte (`_resolvingCard`); in der Spielbarkeitsprüfung (Hand-Ausgrauen) nimmt man eine Kopie heraus.
  */
 function handOhneSelbst(engine, ps) {
-  const hand = ps?.hand || [];
-  if (ps?._resolvingCard?.name === CARD_NAME) return engine?._handOhneAufloesendeKarte ? engine._handOhneAufloesendeKarte(ps) : hand.slice();
-  const i = hand.indexOf(CARD_NAME);
-  return i < 0 ? hand.slice() : hand.filter((_, k) => k !== i);
+  return andereHandIndizes(ps, CARD_NAME).map(i => ps.hand[i]);
 }
 
 /** Handkarten, von denen mindestens eine Kopie im Deck liegt. */

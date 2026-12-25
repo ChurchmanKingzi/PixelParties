@@ -21,10 +21,10 @@ const SZENEN = {
     }
     return r;
   },
-  // „hit all targets": jedes Ziel einzeln; ein vorher besiegtes Ziel wird ausgelassen, nie durch ein eigenes ersetzt
+  // „hit all targets" mit EINER Attack (Spielgestalter 25.12.2026): der Gegner wird einmal gefragt, eigene Ziele bleiben unberührt
   tailSlapAlle: async () => {
     const g = await game({ hand: ['Tail Slap'], heroes: [{ name: 'Definitely not Andras, the Human Weapon', atk: 50, abil: [x3('Fighting')] }] }, { heroes: [{ hp: 900, maxHp: 900, sup: [BIRD] }, { hp: 900, maxHp: 900 }, { hp: 900, maxHp: 900 }] }, { phase: 3 });
-    for (const w of ['no', 'no', 'equip-1-0-0']) g.on(/Tail Slap/, w, { p: 1, kind: 'target' }); g.on(/Tail Slap/, 'hero-1-0', { p: 0, kind: 'target' });
+    g.on(/Tail Slap/, 'no', { p: 1, kind: 'target' }); g.on(/Tail Slap/, 'hero-1-0', { p: 0, kind: 'target' });
     const eigene = [0, 1, 2].map(i => g.hp(0, i)).join(); await g.play(0, 'Tail Slap'); return [[0, 1, 2].map(i => 900 - g.hp(1, i)), g.sup(1)[0][0], eigene === [0, 1, 2].map(i => g.hp(0, i)).join(), g.prompts.filter(p => p.pi === 1 && p.kind === 'target').length];
   },
   // Beer ist auch ohne heilbares Ziel spielbar und kostet dann nichts

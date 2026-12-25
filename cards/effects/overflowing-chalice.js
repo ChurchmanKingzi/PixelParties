@@ -62,7 +62,8 @@ module.exports = {
     // Aktionen aus einem ANDEREN Grund schon liegen (Kent im Minus) —
     // eine Karte, die eine Zusatzaktion verspricht, die niemand
     // ausfuehren darf, waere ein toter Klick.
-    if (engine?.areActionsBlocked) return !engine.areActionsBlocked(pi);
+    // Könnte KEINER der eigenen Heroes eine Aktion ausführen, ist die Karte komplett nutzlos (kann es nur einer nicht, darf der Gegner darauf spekulieren).
+    if (engine?.areActionsBlocked) return !engine.areActionsBlocked(pi) && engine.canPerformImmediateActionAnyHero(pi);
     return !gs?.players?.[pi]?.actionLocked;
   },
 

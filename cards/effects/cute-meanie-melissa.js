@@ -18,6 +18,7 @@
 // ═══════════════════════════════════════════
 
 const deckProfile = require('./_deck-profile');
+const { neuerZiehvorgang } = require('./_hooks');
 
 const CARD_NAME = 'Cute Meanie Melissa';
 
@@ -37,11 +38,7 @@ module.exports = {
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
       // Ein Ziehvorgang = eine Antwort.
-      const batch = ctx._drawBatch;
-      if (batch != null) {
-        if (hero._melissaBatch === batch) return;
-        hero._melissaBatch = batch;
-      }
+      if (!neuerZiehvorgang(hero, '_melissaBatch', ctx._drawBatch)) return;
       const ps = gs.players[owner];
       if ((ps.mainDeck || []).length === 0 || require('./_draw-block-shared').drawBlockedFor(engine, owner, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
       const ok = await engine.promptGeneric(owner, {

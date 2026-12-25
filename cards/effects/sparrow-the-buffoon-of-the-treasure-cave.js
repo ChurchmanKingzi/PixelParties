@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { hatEffekt } = require('./_gained-effects-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { haltenImZentrum, umdrehenImZentrum, gibFrei } = require('./_deck-top-shared');
 const { potionSpielbar, loeseAus, zonenFuer, waehleZone, legeAlsKreatur } = require('./_potion-creature-shared');
 const { hasCardType } = require('./_hooks');
@@ -111,15 +112,15 @@ async function bieteAn(engine, potionName, potionOwner, opts = {}) {
 }
 
 // ── Bonus: Karten des Trank-Decks ─────────────────────────────────────
-function kannHandeln(engine, hero) {
-  return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !hero.statuses?.negated;
+function kannHandeln(engine, hero, seite, heroIdx) {
+  return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !engine.heroAbilityLevelsBlanked(seite, heroIdx);   // nur die harte Negierung
 }
 
 /** Eigene Helden (auch geliehene), die `name` jetzt als Spell/Attack wirken können. */
 function wirker(engine, pi, name) {
   const out = [];
   for (const { physOwner: feld, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!kannHandeln(engine, hero)) continue;
+    if (!kannHandeln(engine, hero, feld, heroIdx)) continue;
     if (engine.kannSofortWirken(pi, heroIdx, name, feld)) out.push({ feld, heroIdx, hero });
   }
   return out;
@@ -130,7 +131,7 @@ function beschwoerer(engine, pi, name) {
   const { moeglicheZonen } = require('./pinta-the-singing-ship')._test;
   const out = [];
   for (const { physOwner: feld, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!kannHandeln(engine, hero)) continue;
+    if (!kannHandeln(engine, hero, feld, heroIdx)) continue;
     const zonen = moeglicheZonen(engine, pi, feld, heroIdx, name);
     if (zonen.length) out.push({ feld, heroIdx, hero, zonen });
   }
@@ -152,7 +153,7 @@ async function waehleHeld(engine, pi, kandidaten, beschreibung) {
 /** Eine Karte unten ins Trank-Deck zurücklegen (sie liegt zuoberst; Zustand direkt über die Stapel-Schicht). */
 function nachUnten(engine, pi, name) {
   const ps = engine.gs.players[pi];
-  if ((ps.potionDeck || [])[0] === name) engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME });
+  if ((ps.potionDeck || [])[0] === name) engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME, _bypassPileLock: true });   // sie bleibt im Potion Deck
   engine.legeInStapel(ps, 'potionDeck', name, { still: true });
   engine.sync();
 }
@@ -161,7 +162,7 @@ function nachUnten(engine, pi, name) {
 async function bearbeite(engine, pi, feld, heroIdx, name, key) {
   const ps = engine.gs.players[pi];
   const cd = engine._getCardDB()[name];
-  if (!cd) return false;
+  if (!cd || deckAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]: nichts verlässt das Potion Deck → „if possible" scheitert
 
   // ── POTION ──
   if (hasCardType(cd, 'Potion')) {
@@ -177,7 +178,7 @@ async function bearbeite(engine, pi, feld, heroIdx, name, key) {
     }
     // „Whenever a Potion resolves …": darf der Held sie als Creature beschwören?
     const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
-    if (kannHandeln(engine, hero) && zonenFuer(engine, pi, feld, heroIdx, name).length > 0) {
+    if (kannHandeln(engine, hero, feld, heroIdx) && zonenFuer(engine, pi, feld, heroIdx, name).length > 0) {
       const a = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
         description: `Summon ${name} as a Creature (50 HP, once per turn: use its effect) into one of ${hero.name}'s Support Zones?`,

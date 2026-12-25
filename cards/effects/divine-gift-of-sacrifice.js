@@ -199,7 +199,7 @@ async function doSacrifice(engine, pi, opfer) {
       description: `Choose a Hero to receive +${opfer.maxHp} max HP from ${opfer.name}.`,
       confirmLabel: '✨ Empower!',
       confirmClass: 'btn-success',
-      cancellable: false,   // W16g: Pflichtwahl NACH dem Zusagepunkt — das Opfer (Kosten) ist schon bezahlt
+      cancellable: false,   // pflichtwahl: nach dem Zusagepunkt — das Opfer (Kosten) ist schon bezahlt
       greenSelect: true,
       exclusiveTypes: true,
       maxPerType: { hero: 1, equip: 1 },

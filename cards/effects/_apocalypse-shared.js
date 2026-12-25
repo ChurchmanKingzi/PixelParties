@@ -110,7 +110,7 @@ function damusPlatzierungOffen(engine, pi) {
     if (!hatDamusEffekt(hero) || hero.hp <= 0) continue;     // Damus selbst ODER Erbe des Effekts
     if (engine._isHeroEffectSilenced(pi, hi)) continue;
     if (gs.hoptUsed?.[engine.heroHoptKey(DAMUS, pi)] === gs.turn) continue;
-    if (engine.hatBeschwoerZone(pi, IFRIT, { nachKontrolle: true, namedHeroesOnly: true })) return true;   // W62a: auch die Zone einer gleichnamigen Ifrit (Alice)
+    if (engine.hatBeschwoerZone(pi, IFRIT, { nachKontrolle: true, auchGeloeschte: true })) return true;   // W62a: auch die Zone einer gleichnamigen Ifrit (Alice)
   }
   return false;
 }

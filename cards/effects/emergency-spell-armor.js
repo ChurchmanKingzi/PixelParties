@@ -88,6 +88,7 @@ module.exports = {
     await engine._delay(400);
 
     // „and you may draw 2 cards"
+    if (!require('./_draw-block-shared').ziehFrageLohnt(engine, ownerIdx, DRAW_COUNT)) return { negated: ersetzt };
     const ok = await engine.promptGeneric(ownerIdx, {
       type: 'confirm',
       title: CARD_NAME,

@@ -57,6 +57,9 @@ module.exports = {
   // wirkungslos — der Kartentext verlangt sie als Ziel. Der Vertrag
   // wird zentral ausgewertet (`hasRequiredTargetKind` in _engine.js):
   // Handkarte grau UND Server-Riegel.
+  /** Niehts Bonus-Attack gegen „the same target": nur eine Creature des Gegners. */
+  gegenZielMoeglich: (engine, { pi, ziel }) => ziel.type !== 'hero' && engine.zielSeite(ziel) !== pi,
+
   requiresTargetKind: 'oppCreature',
 
   requiresTarget: true,
@@ -92,7 +95,8 @@ module.exports = {
       let defeated = await smash(engine, attackSource, target, amount);
       hits++;
       const struck = new Set([(target.cardInstance || engine.zielKreatur(target))?.id]);   // Instanzen, nicht Zonen: wer neu in die Zone der Besiegten kommt, ist eine ANDERE Creature
-      while (defeated) {
+      const nurEinZiel = !!engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, heroIdx)?.singleTargetAttack;   // Toras: „can never hit more than 1 target with an Attack" (wie Ricochet)
+      while (defeated && !nurEinZiel) {
         defeats++;
         const rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.cardInstance.id));
         const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true });   // mit Boni wie Warhorse, wie im ersten Fenster
@@ -104,7 +108,7 @@ module.exports = {
             description: `The Creature was defeated! Choose another opponent's Creature to deal ${anzeige} damage to.`,
             confirmLabel: `🔨 Shatter again! (${anzeige})`,
             confirmClass: 'btn-danger',
-            cancellable: false,
+            cancellable: false,   // pflichtwahl: der erste Schlag ist schon gefallen
             maxTotal: 1,
           });
           const id = Array.isArray(wahl) ? wahl[0] : wahl;

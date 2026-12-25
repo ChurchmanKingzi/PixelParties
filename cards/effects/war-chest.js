@@ -7,9 +7,8 @@
 //
 //  Zaehlt EXEMPLARE, nicht verschiedene Namen — bei
 //  vier Ratgebern auf dem Feld also 60 Gold. Ohne
-//  Ratgeber bringt die Karte nichts; sie loest
-//  trotzdem auf (0 Gold), weil der Text keine
-//  Bedingung stellt.
+//  Ratgeber bringt die Karte nichts und ist daher
+//  nicht spielbar (nutzlose Karten: 25.12.2026).
 //
 //  Aufbau nach Vorbild treasure-chest.js: `resolve`
 //  plus Muenzanimation.
@@ -30,7 +29,7 @@ module.exports = {
 
   // Der Gewinn (15 Gold je War Counselor) IST die ganze Karte — ohne ihn bleibt nichts.
   canActivate(gs, pi, engine) {
-    return !goldGainWouldBeBlocked(engine, pi);
+    return !goldGainWouldBeBlocked(engine, pi) && (!engine || countWarCounselors(engine, pi) > 0);   // ohne War Counselor: 0 Gold, also nutzlos
   },
 
   // CPU-Hinweis wie bei Treasure Chest: der ganze Wert der Karte ist das

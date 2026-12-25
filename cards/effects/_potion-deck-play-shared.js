@@ -17,8 +17,8 @@
 const { hasCardType, frostStumm } = require('./_hooks');
 const { gibFrei, haltenImZentrum } = require('./_deck-top-shared');
 
-function kannHandeln(engine, hero) {
-  return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !hero.statuses?.negated;
+function kannHandeln(engine, hero, seite, heroIdx) {
+  return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !engine.heroAbilityLevelsBlanked(seite, heroIdx);   // nur die harte Negierung
 }
 
 /** Eigene Heroes (auch übernommene), die `name` jetzt wie von der Hand wirken könnten. */
@@ -26,7 +26,7 @@ function wirker(engine, pi, name) {
   const cd = engine._getCardDB()[name];
   if (engine.getBlockedSpells(pi, [name]).includes(name)) return [];
   if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) return [];
-  return engine.heroesControlledBy(pi).filter(({ physOwner: feld, heroIdx, hero }) => kannHandeln(engine, hero)
+  return engine.heroesControlledBy(pi).filter(({ physOwner: feld, heroIdx, hero }) => kannHandeln(engine, hero, feld, heroIdx)
     && engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {})
     && engine.kannSofortWirken(pi, heroIdx, name, feld)).map(({ physOwner: feld, heroIdx, hero }) => ({ feld, heroIdx, hero }));
 }
@@ -34,7 +34,7 @@ function wirker(engine, pi, name) {
 /** Eigene Heroes mit Landeplatz für die Creature `name` (Pinta-Prüfung: Level, eigene Bedingungen, Zonen). */
 function beschwoerer(engine, pi, name) {
   const { moeglicheZonen, opferZonen } = require('./pinta-the-singing-ship')._test;
-  return engine.heroesControlledBy(pi).filter(({ hero }) => kannHandeln(engine, hero))
+  return engine.heroesControlledBy(pi).filter(({ hero, physOwner, heroIdx }) => kannHandeln(engine, hero, physOwner, heroIdx))
     .map(({ physOwner: feld, heroIdx, hero }) => {
       const frei = moeglicheZonen(engine, pi, feld, heroIdx, name);
       return { feld, heroIdx, hero, zonen: frei.length > 0 ? frei : opferZonen(engine, pi, feld, heroIdx, name) };   // volle Zonen: die Creature dort wird geopfert (Blue-Ice Dragon)

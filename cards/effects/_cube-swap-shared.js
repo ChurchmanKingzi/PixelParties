@@ -3,6 +3,7 @@
 //  Cube-Draft-Deckbau: Kartentausch (Cuberto, Supreme Lord of Edges) — gemeinsame Regeln für Server (`validateDraftedDeck`) und Test.
 //  Das Skript der Heldenkarte trägt das Kennzeichen `cubeDraftSwap: { max, verschiedeneNamen }` (`cards/effects/cuberto-supreme-lord-of-edges.js`).
 // ═══════════════════════════════════════════
+const { baseCardName } = require('./_hooks');   // [B]/[W] gehört nicht zum Namen
 const { loadCardEffect } = require('./_loader');
 
 /** Wie viele Karten dürfen die Starthelden dieses Decks tauschen? 0 = keine. (Höchstwert über alle Starthelden.) */
@@ -48,8 +49,8 @@ function pruefeTausch(deck, poolCounts, cardDB) {
     if (!cf || !ct) return { ok: false, reason: `Unknown card in swap ("${!cf ? von : zu}")` };
     if (cf.cardType === 'Hero' || ct.cardType === 'Hero') return { ok: false, reason: 'Heroes cannot be swapped' };
     if (ct.cardType === 'Token') return { ok: false, reason: `"${zu}" cannot be swapped in` };
-    if (nach.has(zu)) return { ok: false, reason: `The cards you swap in must have different names ("${zu}" twice)` };
-    nach.add(zu);
+    if (nach.has(baseCardName(zu))) return { ok: false, reason: `The cards you swap in must have different names ("${zu}" twice)` };
+    nach.add(baseCardName(zu));
     if ((rest[von] || 0) <= 0) return { ok: false, reason: `"${von}" is not in your drafted pool` };
     rest[von]--;
   }

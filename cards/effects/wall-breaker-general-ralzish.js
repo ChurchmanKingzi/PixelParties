@@ -130,7 +130,7 @@ function collectTargets(engine, controllerIdx) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({ id: areaTargetId(inst.owner, stapelPlatz), type: 'area',
         owner: inst.owner, heroIdx: -1, cardName: inst.name, _cardInstance: inst });
     } else if (inst.zone === 'surprise') {

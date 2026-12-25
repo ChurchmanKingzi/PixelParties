@@ -28,14 +28,14 @@
 //
 //  ── DER ZWEIKAMPF ───────────────────────────────────────────────────────
 //  Je Runde schlagen BEIDE Helden gleichzeitig mit ihrem AKTUELLEN Angriffswert (aller Schaden wird verteilt, erst danach fallen die Tode), höchstens 3 Runden; fällt vorher einer oder beide, endet das Duell sofort.
-//  • „cannot be negated, redirected": die ganze Auflösung läuft in `engine.ohneAlleReaktionen` — keine Hand-Reaktion, keine Surprise, keine Kette, kein Umleiter (Mean Cute Cat,
-//    Prophecy of Tempeste, Johanna …) darf eingreifen; Zielwahl gibt es nicht, es gibt also auch nichts umzulenken.
+//  • „cannot be negated, redirected": die ganze Auflösung läuft in `engine.ohneVereitler` — nichts, das negiert, umleitet oder senkt (Mean Cute Cat, Prophecy of Tempeste, Johanna,
+//    Bamboo Shield …), darf eingreifen; andere Reaktionen (Punch in the Box auf den genommenen Schaden) sind erlaubt (nur negieren, umleiten, verringern ist verboten). Zielwahl gibt es nicht.
 //  • „damage cannot be reduced or negated": `actionDealTrueDamage` (Typ 'attack'): Schilde, Senkungen, Anti Magic, Carris & Co. wirken nicht; Erhöhungen einer Attack (Pfeile, Elixir)
 //    und Quellenboni (Doq & Co. über das Angriffsfenster) bleiben. Absolute Sperren (Erstrunden-Schutz, Immunität gegen Schaden überhaupt) lässt die Karte stehen; die Obergrenze von 3 Runden verhindert Endlosschleifen. Überleben beide die 3 Runden, gibt es keinen Sieger und kein Unentschieden.
 //  • Marke `attackDamageCannotBeReduced` (R5): Hydra Blood Arrow wird dagegen nicht angeboten.
 //
 //  ── „DRAW" ──────────────────────────────────────────────────────────────
-//  Unentschieden = BEIDE Duellanten sind danach besiegt (selber Schlag): der Spieler gewinnt das Spiel (`onGameOver`, Grund `duel_draw`; im Schnelllauf/MCTS `gs.result`).
+//  Unentschieden = BEIDE Duellanten sind danach besiegt (selber Schlag; überleben beide alle Runden, geht das Spiel normal weiter, Spielgestalter 25.12.2026, Nr. 105): der Spieler gewinnt das Spiel (`onGameOver`, Grund `duel_draw`; im Schnelllauf/MCTS `gs.result`).
 //  Solange das Duell läuft, ist die Spielende-Auswertung aufgeschoben (`_deferGameOverCheck`); danach wertet die Karte selbst aus; fällt zugleich jede Seite aus, gewinnt auch dort
 //  der Spieler (`_drawLoserIdx`).
 //
@@ -106,7 +106,7 @@ async function waehle(engine, chooser, liste, beschreibung, markierung) {
     confirmLabel: '⚔️ Clash!',
     confirmClass: 'btn-danger',
     // Pflichtwahl: der Text zwingt BEIDE Spieler zur Wahl; ein Abbruch nach der Wahl des Gegners wäre ein kostenloser Blick darauf
-    cancellable: false,
+    cancellable: false,   // pflichtwahl: der Text zwingt beide Spieler zur Wahl
     exclusiveTypes: true,
     maxPerType: { hero: 1 },
     greenSelect: true,
@@ -178,7 +178,7 @@ module.exports = {
       atkAufBoden(engine, wahlB, pi);
       engine.sync();
 
-      // ── Der Zweikampf — Spielende-Auswertung aufgeschoben, bis das Ergebnis feststeht; niemand darf reagieren ──
+      // ── Der Zweikampf — Spielende-Auswertung aufgeschoben, bis das Ergebnis feststeht; niemand darf negieren, umleiten oder senken ──
       const a = { controller: pi, side: wahlA.side, heroIdx: wahlA.heroIdx };
       const b = { controller: oi, side: wahlB.side, heroIdx: wahlB.heroIdx };
       gs._deferGameOverCheck = (gs._deferGameOverCheck || 0) + 1;
@@ -186,7 +186,7 @@ module.exports = {
       gs._drawLoserIdx = oi;                          // wird zugleich jede Seite ausgelöscht, gewinnt auch dort der Spieler
       let ergebnis;
       try {
-        ergebnis = await engine.ohneAlleReaktionen(() => duell(engine, {
+        ergebnis = await engine.ohneVereitler(() => duell(engine, {
           name: CARD_NAME, a, b, maxRunden: zweitwurfSchlaege(gs, MAX_RUNDEN), animation: 'duel_clash',
           alsHeldenAngriff: true, meldeAttacken: true, wahrerSchaden: true,
         }));

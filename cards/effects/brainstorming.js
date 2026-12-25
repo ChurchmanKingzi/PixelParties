@@ -34,11 +34,18 @@
 const CARD_NAME = 'Brainstorming';
 const GRUPPE = 4;
 const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');
+const { baseCardName, sameCardName } = require('./_hooks');
 
-/** Namen, die MINDESTENS viermal im Ablagestapel liegen (umbenannte Prototypes unter ihrem geliehenen Namen). */
+/** Ablageplatz einer Karte mit dem Grundnamen `gruppe`. */
+const gruppenPlatz = (gs, pi, gruppe) => {
+  const name = ablageNamen(gs, pi).find(n => sameCardName(n, gruppe));
+  return name == null ? -1 : ablagePlatz(gs, pi, name);
+};
+
+/** Namen, die MINDESTENS viermal im Ablagestapel liegen (umbenannte Prototypes unter ihrem geliehenen Namen; [B]/[W] gehört nicht zum Namen). */
 function namensGruppen(gs, pi) {
   const zaehler = {};
-  for (const n of ablageNamen(gs, pi)) zaehler[n] = (zaehler[n] || 0) + 1;
+  for (const n of ablageNamen(gs, pi).map(baseCardName)) zaehler[n] = (zaehler[n] || 0) + 1;
   return Object.keys(zaehler).filter(n => zaehler[n] >= GRUPPE).sort();
 }
 
@@ -152,14 +159,14 @@ module.exports = {
         // den es nicht mehr gibt (Weathercock-Lehre; „Future Tech Copy
         // Device" macht es an derselben Kante genauso). Mein erster
         // Entwurf hatte die Reihenfolge andersherum.
-        const karte = ps.discardPile[ablagePlatz(gs, pi, name)];   // gedruckter Name
+        const karte = ps.discardPile[gruppenPlatz(gs, pi, name)];   // gedruckter Name
         if (!karte) break;
         engine._broadcastEvent('play_pile_transfer', {
           owner: pi, cardName: karte, from: 'discard', to: 'deck',
           sfx: 'draw',   // v1122: Woosh je Karte (Al)
         });
         await engine._delay(180);
-        const genommen = await engine.takeFromPile(pi, 'discard', ablagePlatz(gs, pi, name), { source: CARD_NAME });
+        const genommen = await engine.takeFromPile(pi, 'discard', gruppenPlatz(gs, pi, name), { source: CARD_NAME });
         if (!genommen) break;
         engine.legeInStapel(pi, 'deck', genommen.name, { still: true });   // Flug oben, Mischen danach
         gemischt++;

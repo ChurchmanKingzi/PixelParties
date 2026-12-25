@@ -56,6 +56,9 @@ module.exports = {
     if (!ASCENSION_ITEMS.includes(cardName)) return false;
     return !hasEquipped(engine, pi, hi, cardName);
   },
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { checkLolekAscension(engine, pi, hi, null); },
+
   ascensionProgress(engine, pi, hi) {
     let n = 0;
     for (const name of ASCENSION_ITEMS) if (hasEquipped(engine, pi, hi, name)) n++;

@@ -192,7 +192,7 @@ module.exports = {
         description: `Time Bomblebee detonates! Choose a Creature to deal ${DAMAGE} damage to. (Mandatory — pick any Creature on the board.)`,
         confirmLabel: `💥 ${DAMAGE} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: der Zugbeginn-Effekt ist Pflicht
         exclusiveTypes: true,
         maxPerType: { equip: 1 },
       });

@@ -36,7 +36,7 @@
 //  wrong inside the chained 3-card hand path).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl, jeNameEinmal } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
@@ -134,7 +134,7 @@ function levelZeroCreatureNames(engine, playerIdx, source) {
     if (!cd || !isSummonablePileCreature(cd, cn)) continue;
     if (engine.getSummonBlockedFor?.(playerIdx, cn)) continue;   // Grinning Cat auf der Hand, Greatmaw Remora
     const raw = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Level-0-Kreaturen)
-    if (raw === 0) { seen.add(cn); result.push(cn); continue; }
+    if (raw === 0 && source === engine.gs.players[playerIdx]?.mainDeck) { seen.add(cn); result.push(cn); continue; }   // auf der Hand kann sie höher stehen (Inconspicuous Lawn Gnome)
     const reduced = engine.kreaturStufeIn(playerIdx, cn, source === engine.gs.players[playerIdx]?.mainDeck ? 'deck' : 'hand');
     if (reduced === 0) { seen.add(cn); result.push(cn); }
   }
@@ -228,7 +228,7 @@ async function runStellinEffect(ctx) {
   // Gleiche Galerie wie bisher (Mehrfachwahl), aber mit den Karten beider Quellen und ihrem Herkunftsabzeichen (HAND / DECK). Quellensperre: wählt man eine Karte aus dem Deck,
   // ist alles andere ausgegraut (es bleibt bei EINER); wählt man eine aus der Hand, ist das Deck ausgegraut und man darf bis zu `handCap` Karten aus der Hand nehmen.
   const freeSlotsTotal = totalFreeSlotsOnSide(engine, pi);
-  const handCap = Math.min(MAX_FROM_HAND, handEligible.length, require('./_alice-shared').sharingActive(gs, pi) ? MAX_FROM_HAND : freeSlotsTotal);   // W63a: mit Alice-Teilung begrenzt die Zahl freier Zonen nicht
+  const handCap = Math.min(MAX_FROM_HAND, jeNameEinmal(handEligible).length, require('./_alice-shared').sharingActive(gs, pi) ? MAX_FROM_HAND : freeSlotsTotal);   // W63a: mit Alice-Teilung begrenzt die Zahl freier Zonen nicht
   const hostable = (cn) => { const cd = cardDB[cn]; return !!cd && anyHostHero(engine, pi, cd); };   // Kontrolle statt Seite (Styx 28.9.)
   const handWahl = handEligible.filter(hostable);
   const deckWahl = deckEligible.filter(hostable);
@@ -238,7 +238,7 @@ async function runStellinEffect(ctx) {
       ...deckWahl.slice().sort((x, y) => x.localeCompare(y)).map(cn => ({ name: cn, source: 'deck', count: countCopies(ps.mainDeck, cn) })),
     ],
     maxJeQuelle: { ...(handWahl.length > 0 ? { hand: Math.max(1, handCap) } : {}), ...(deckWahl.length > 0 ? { deck: 1 } : {}) },
-    title: CARD_NAME,
+    title: CARD_NAME, verschiedeneNamen: true,
     description: `Choose up to ${Math.max(1, handCap)} Level 0 Creature${handCap > 1 ? 's' : ''} with different names from your hand — or 1 from your deck — to summon. You'll pick a Hero for each.`,
     confirmLabel: '✨ Summon!',
     confirmClass: 'btn-success',

@@ -23,6 +23,7 @@
 // ═══════════════════════════════════════════
 
 const { hasNumericCreatureLevel } = require('./_hooks');
+const { nurEinZiel } = require('./_einzelziel-shared');
 
 const CARD_NAME = 'Explosion Toss';
 const BLAST_MS = 1500;
@@ -57,6 +58,7 @@ module.exports = {
     const gs = engine.gs;
     const inst = info.inst;
     const casterIdx = Number.isInteger(opts.casterIdx) ? opts.casterIdx : -1;
+    const casterSeite = opts.casterSeite ?? pi;
     const nach = gs.players[info.toSeite]?.heroes?.[info.toHeroIdx];
     const lv = inst ? stufeDerKreatur(engine, inst) : 0;
     const betrag = schadenFuerStufe(lv);
@@ -69,9 +71,11 @@ module.exports = {
       await engine._delay(KNALL_MS);
       if (inst.zone === 'support') {
         await engine.actionDestroyCard(quelle, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true });
+        quelle.zielZahl = 2;   // Creature und Hero = zwei Ziele (Interference)
       }
     }
-    if (nach?.name && nach.hp > 0) {
+    // Ida trifft mit einem Destruction Spell nie mehr als ein Ziel: nur die Creature wird besiegt (Spielgestalter 25.12.2026, Nr. 95).
+    if (nach?.name && nach.hp > 0 && !(info.inst && nurEinZiel(engine, casterSeite, casterIdx))) {
       await engine.actionDealDamage(quelle, nach, betrag, 'destruction_spell');
     }
     engine.log('explosion_toss', { player: gs.players[pi]?.username, creature: info.creatureName, level: lv, damage: betrag, hero: nach?.name });

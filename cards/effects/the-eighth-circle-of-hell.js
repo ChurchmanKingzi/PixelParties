@@ -56,6 +56,7 @@ module.exports = {
 
       const deckType = ctx.deckType || 'main';
       if (deckType === 'potion' && (fps.potionDrawBanned || !(fps.potionDeck || []).length)) return;   // aus dem eigenen Potion Deck käme keine Karte: nicht für nichts löschen lassen
+      if (deckType !== 'potion' && !require('./_draw-block-shared').ziehFrageLohnt(engine, fragender, anzahl)) return;
       const label = deckType === 'potion' ? 'Potion Deck' : 'Deck';
       const antwort = await engine.promptGeneric(fragender, {
         type: 'confirm',

@@ -37,7 +37,7 @@ async function waehle(engine, chooser, liste, beschreibung) {
     description: beschreibung,
     confirmLabel: '💕 Soulmates!',
     confirmClass: 'btn-danger',
-    cancellable: false,          // die Karte ist beschworen; ein Abbruch nach der Wahl des anderen wäre ein Blick auf sie
+    cancellable: false,          // pflichtwahl: die Karte ist beschworen; ein Abbruch nach der Wahl des anderen wäre ein Blick auf sie
     exclusiveTypes: true,
     maxPerType: { hero: 1 },
     geheimeWahl: true,           // „simultaneously": der andere Spieler sieht nichts (keine Zielmarken)

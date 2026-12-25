@@ -129,8 +129,7 @@ module.exports = {
     const ops = gs?.players?.[gegner];
     if (!ops) return false;
     const heldLebt = angreifer(gs, gegner).length > 0;   // Kontrolle statt Seite
-    const kreaturDa = (ops.supportZones || []).some(zone =>
-      (zone || []).some(slot => Array.isArray(slot) && slot.length > 0));
+    const kreaturDa = !!engine?.cardInstances.some(c => c.zone === 'support' && engine.kontrolleurVon(c) === gegner && engine.istTarget(c));
     return heldLebt || kreaturDa;
   },
 
@@ -318,7 +317,7 @@ module.exports = {
         if (sr?.effectNegated) negiert = true;
       }
       if (!negiert) {
-        const pt = await engine._checkPostTargetHandReactions([opferZ], quelle, { damageType: 'attack', dealsDamage: true });
+        const pt = await engine._checkPostTargetHandReactions([opferZ], quelle, { damageType: 'attack', dealsDamage: true, nachWahl: true });
         if (pt?.effectNegated) { await engine.negationsBilder(quelle, [opferZ], pt); negiert = true; }
         else if (pt?.newTargets?.length) opferZ = pt.newTargets[0];
       }

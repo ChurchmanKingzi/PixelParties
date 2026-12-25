@@ -19,9 +19,8 @@
 //    Status und alles, was ueber `addHeroStatus` laeuft. Andere Ziele
 //    der Karte bleiben betroffen.
 //  • 3/2/1 = Zahl der Abilities nach dem SUPPORT-MAGIC-LEVEL des
-//    Casters (Lv1 → 3, Lv2 → 2, Lv3+ → 1). Caster ist ein Held, der
-//    die Karte castfaehig ist; bei mehreren zaehlt der hoechste Stand
-//    (weniger Abilities). Die Abilities kommen von „that Hero" — dem
+//    Casters (Lv1 → 3, Lv2 → 2, Lv3+ → 1); bei mehreren moeglichen
+//    Wirkern waehlt der Spieler im Fenster der Engine. Die Abilities kommen von „that Hero" — dem
 //    geschuetzten; er braucht mindestens so viele Ability-KARTEN.
 //  • Auswahl per Brett-Schleife (`_ability-cost-shared`, nur
 //    Abilities, exakt N Stueck, nicht abbrechbar).
@@ -37,41 +36,20 @@ function costFor(level) {
   return level >= 3 ? 1 : (level === 2 ? 2 : 3);
 }
 
-/**
- * Alle legalen Caster mit ihren Kosten (Als Vorgabe 6.9.: KEIN
- * automatischer Vorzug des hoechsten Levels — der Spieler waehlt).
- * Legal = castfaehig (Level, Status, Wisdom-Deckung mit ausreichender
- * Hand); `cost` = 3/2/1 nach dem Support-Magic-Level DIESES Helden,
- * inkl. Ability-Stapeln in Support Zones (Xal, Xalibur).
- * @returns {Array<{heroIdx, level, cost, wisdom}>}
- */
-function legalCasters(engine, pi) {
-  const ps = engine.gs.players[pi];
-  const cd = engine._getCardDB()[CARD_NAME];
-  const out = [];
-  (ps?.heroes || []).forEach((h, hi) => {
-    if (!h?.name || h.hp <= 0) return;
-    if (!engine._canHeroActivateSurprise(pi, hi, CARD_NAME, { spellInHand: true })) return;
-    const level = engine.effectiveSchoolLevelForCaster(SCHOOL, pi, hi);
-    const wisdom = cd ? Math.max(0, engine.getWisdomDiscardCost(pi, hi, cd)) : 0;
-    out.push({ seite: pi, heroIdx: hi, level, cost: costFor(level), wisdom });
-  });
-  // W20c (Al 20.10.): auch ein von `pi` uebernommener Held der Gegenspalte wirkt (SEINE Support-Magic-Stufe, Wisdom aus der Hand von `pi`).
-  for (const { seite, heroIdx: hi, hero: h } of engine.fremdeReaktionsWirker(pi, module.exports)) {
-    if (!h?.name || h.hp <= 0) continue;
-    if (!engine._canHeroActivateSurprise(seite, hi, CARD_NAME, { spellInHand: true, reaktor: pi })) continue;
-    const level = engine.effectiveSchoolLevelForCaster(SCHOOL, pi, hi, seite);
-    const wisdom = cd ? Math.max(0, engine._rxWisdomKosten(pi, seite, hi, cd)) : 0;
-    out.push({ seite, heroIdx: hi, level, cost: costFor(level), wisdom });
-  }
-  return out;
+/** Zahl der Abilities (3/2/1) nach der Support-Magic-Stufe DIESES Wirkers, inkl. Ability-Stapeln in Support Zones (Xal, Xalibur). */
+function kostenVon(engine, pi, heroIdx, seite) {
+  return costFor(engine.effectiveSchoolLevelForCaster(SCHOOL, pi, heroIdx, seite));
 }
 
 // W20c: „a Hero you control" = Kontrolle (eigene Spalte ohne die abgegebenen Helden, plus uebernommene der Gegenspalte); die Adresse
-// bleibt physisch (`t.owner` = Brettseite).
+// bleibt physisch (`t.owner` = Brettseite). Schon geschützte Heroes nimmt das Fenster selbst heraus.
 function ownHeroTargets(engine, pi, targetedHeroes) {
-  return (targetedHeroes || []).filter(t => t.type === 'hero' && engine.zielSeite(t) === pi);
+  return (targetedHeroes || []).filter(t => t.type === 'hero' && engine.zielSeite(t) === pi
+    && !engine.hasEffectImmunity(t.owner, t.heroIdx));   // schon geschützt (erste Kopie, Escape …): er würde nicht mehr betroffen, eine zweite Karte wäre verschenkt
 }
+
+/** Zahl der Ability-KARTEN, die dieser Hero abgeben kann. */
+const abgebbar = (engine, t) => abilityCardCount(sendables(engine, t.owner, t.heroIdx).abilities);
 
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
@@ -90,54 +68,32 @@ module.exports = {
   postTargetCondition(gs, pi, engine, targetedHeroes /*, sourceCard, opts */) {
     const eigene = ownHeroTargets(engine, pi, targetedHeroes);
     if (eigene.length === 0) return false;
-    const casters = legalCasters(engine, pi);
-    if (casters.length === 0) return false;
-    const cheapest = Math.min(...casters.map(c => c.cost));
-    // Mindestens ein betroffener Held hat genug Ability-Karten fuer
-    // mindestens einen Caster.
-    return eigene.some(t => abilityCardCount(sendables(engine, t.owner, t.heroIdx).abilities) >= cheapest);
+    // Mindestens ein betroffener Held hat genug Ability-Karten fuer mindestens einen Wirker.
+    const wirker = engine.reaktionsWirkerFuer(pi, CARD_NAME, module.exports, { spellInHand: true });
+    return wirker.some(({ seite, heroIdx }) => { const n = kostenVon(engine, pi, heroIdx, seite); return eigene.some(t => abgebbar(engine, t) >= n); });
   },
 
-  async postTargetResolve(engine, pi, targetedHeroes, sourceCard) {
+  /** Wirkerwahl der Engine (Als Vorgabe 6.9.: kein automatischer Vorzug der hoechsten Stufe): nur Wirker, fuer deren Kosten ein betroffener Held aufkommt. */
+  reactionCasterAllowed(gs, pi, heroIdx, engine, info, seite = pi) {
+    if (!info?.postTarget) return true;
+    const n = kostenVon(engine, pi, heroIdx, seite);
+    return ownHeroTargets(engine, pi, info.targetedHeroes).some(t => abgebbar(engine, t) >= n);
+  },
+  /** Zeile am Knopf der Wirkerwahl: die Stufe des Wirkers bestimmt die Kosten. */
+  wirkerHinweis(engine, pi, heroIdx, seite) {
+    const n = kostenVon(engine, pi, heroIdx, seite);
+    return `Send ${n} Abilit${n === 1 ? 'y' : 'ies'}.`;
+  },
+
+  async postTargetResolve(engine, pi, targetedHeroes, sourceCard, opts) {
     const gs = engine.gs;
     const ps = gs.players[pi];
-    const casters = legalCasters(engine, pi);
-    if (casters.length === 0) return {};
-    const cardsOf = (seite, hi) => abilityCardCount(sendables(engine, seite, hi).abilities);
-    const eigene = ownHeroTargets(engine, pi, targetedHeroes);
-    // Nur Caster, fuer deren Kosten mindestens ein betroffener Held aufkommt.
-    const nutzbar = casters.filter(c => eigene.some(t => cardsOf(t.owner, t.heroIdx) >= c.cost));
-    if (nutzbar.length === 0) return {};
+    // Wirker und Wisdom hat das Fenster schon abgewickelt (`casterIdx`/`casterSeite`).
+    if (!Number.isInteger(opts?.casterIdx) || opts.casterIdx < 0) return {};
+    const n = kostenVon(engine, pi, opts.casterIdx, opts.casterSeite ?? pi);
 
-    // 1) WER castet? Button-Auswahl der Helden (derselbe optionPicker
-    //    wie beim Cast aus der Hand / im Ketten-Fenster), Kosten und
-    //    Level je Held direkt am Button.
-    let caster = nutzbar[0];
-    if (nutzbar.length > 1) {
-      const heroOptions = nutzbar.map(c => {
-        const h = engine.gs.players[c.seite]?.heroes?.[c.heroIdx];
-        return {
-          id: c.seite === pi ? `hero-${c.heroIdx}` : `hero-${c.seite}-${c.heroIdx}`,
-          heroIdx: c.heroIdx, seite: c.seite,
-          label: h?.name || `Hero ${c.heroIdx + 1}`,
-          description: `Support Magic ${c.level} → send ${c.cost} Abilit${c.cost === 1 ? 'y' : 'ies'}${c.wisdom > 0 ? ` (Wisdom: discard ${c.wisdom})` : ''}.`,   // stufe-ok: Support-Magic-Ability-Stufe des Helden (Anzeige)
-          color: '#66ccff',
-        };
-      });
-      const choice = await engine.promptGeneric(pi, {
-        type: 'optionPicker',
-        title: CARD_NAME,
-        description: `Pick which Hero casts ${CARD_NAME} — its Support Magic level sets the cost.`,
-        options: heroOptions,
-        cancellable: false,
-      });
-      const sel = heroOptions.find(o => o.id === choice?.optionId);
-      if (sel) caster = nutzbar.find(c => c.heroIdx === sel.heroIdx && c.seite === sel.seite) || caster;
-    }
-    const n = caster.cost;
-
-    // 2) WER wird geschuetzt? („that Hero" — er zahlt die Abilities.)
-    const kandidaten = eigene.filter(t => cardsOf(t.owner, t.heroIdx) >= n);
+    // WER wird geschuetzt? („that Hero" — er zahlt die Abilities.)
+    const kandidaten = ownHeroTargets(engine, pi, targetedHeroes).filter(t => abgebbar(engine, t) >= n);
     if (kandidaten.length === 0) return {};
     let ziel = kandidaten[0];
     if (kandidaten.length > 1) {
@@ -151,21 +107,13 @@ module.exports = {
           confirmLabel: '✨ Protect!',
           confirmClass: 'btn-success',
           greenSelect: true,
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: die Reaktion ist schon gespielt
           maxTotal: 1,
         });
         const id = Array.isArray(wahl) ? wahl[0] : wahl;
         const g = auswahl.find(t => t.id === id);
         if (g) ziel = kandidaten.find(t => t.owner === g.owner && t.heroIdx === g.heroIdx) || ziel;
       }
-    }
-
-    // 3) Wisdom des gewaehlten Casters (das Post-Target-Fenster zieht
-    //    sie nicht zentral ein).
-    if (caster.wisdom > 0) {
-      await engine.actionPromptForceDiscard(pi, caster.wisdom, {
-        title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true,
-      });
     }
 
     const hero = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];

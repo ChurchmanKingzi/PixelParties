@@ -34,6 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { nurEinZiel, eineCreature } = require('./_einzelziel-shared');
 
 const CARD_NAME = 'Point-Blank Annihilation';
 const BLAST_MS = 2100;       // Laenge der Animation (deckt sich mit `point_blank_blast` im Client)
@@ -93,8 +94,12 @@ module.exports = {
     const gs = engine.gs;
     const ps = gs.players[targetOwner];
     const oi = engine.opponentOf(targetOwner);
-    const opfer = gegnerKreaturen(engine, oi);
+    let opfer = gegnerKreaturen(engine, oi);
     const heroOwner = engine._findHeroOwner(target);
+    if (nurEinZiel(engine, heroOwner, targetHeroIdx)) {   // Ida: höchstens 1 Ziel
+      opfer = await eineCreature(engine, targetOwner, opfer, { title: CARD_NAME, description: 'Choose 1 Creature your opponent controls and defeat it.', confirmLabel: '💥 Defeat!' });
+      if (opfer.length === 0) return {};
+    }
     engine._broadcastEvent('play_zone_animation', {
       type: 'point_blank_blast', zoneType: 'board', owner: heroOwner, heroIdx: -1, zoneSlot: -1,
       duration: BLAST_MS, regionAll: true,

@@ -44,6 +44,8 @@
 //     the Hero; without the bypass the lock would be self-locking).
 // ═══════════════════════════════════════════
 
+const { freierAusloeser, negiertAusloeser } = require('./_freier-ausloeser-shared');
+
 const CARD_NAME = 'Crimson Web';
 
 /**
@@ -137,6 +139,12 @@ async function detachCrimsonWeb(engine, inst, reason) {
   }
 }
 
+/** Lebender Hero, an dem noch Platz für das Netz ist (Telekinesis & Co.). */
+function freiFuerNetz(engine, seite, heroIdx) {
+  const ps = engine.gs.players[seite], h = ps?.heroes?.[heroIdx];
+  return !!h?.name && h.hp > 0 && findFreeSupportSlot(ps, heroIdx) >= 0 && !engine.isSupportZoneLocked(seite, heroIdx, { source: 'Crimson Web', via: 'attach' });
+}
+
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —
   // Einmal-Stempel bleiben verbraucht, Spielgestalter-Entscheidung 16.11.2026). Teil-Negierungen („… on that Hero", Schaden) tragen das Flag nicht.
@@ -145,7 +153,15 @@ module.exports = {
   isSurprise: true,
   activeIn: ['support'],
 
-  canTelekinesisActivate: false,
+  /**
+   * Telekinesis & Co. (Nr. 119): das Netz hängt sich an einen frei gewählten Hero mit freier Support Zone. Nicht unter Cute Spider: sie löscht die Surprise
+   * danach („Delete the Surprise afterwards"), das Netz bliebe also nie hängen.
+   */
+  canTelekinesisActivate(engine, pi, nutzer, opts = {}) {
+    if (opts.ausAblage) return false;
+    return engine.gs.players.some((ps, o) => (ps?.heroes || []).some((h, hi) => freiFuerNetz(engine, o, hi)));
+  },
+  haengtSichAn: true,   // verlässt die Surprise Zone selbst (Sabrina: braucht keine echte Surprise Zone)
 
   // Skip the engine's default post-resolution discard. The
   // onSurpriseActivate hook below splices the inst out of the
@@ -200,8 +216,13 @@ module.exports = {
    * so we instead manually discard here (the Attack/Spell is negated
    * all the same: only the attach is „if possible").
    */
-  async onSurpriseActivate(ctx, sourceInfo) {
+  async onSurpriseActivate(ctx, ausloeser) {
     const engine = ctx._engine;
+    const sourceInfo = await freierAusloeser(ctx, ausloeser, {
+      types: ['hero'], damageType: 'status', title: CARD_NAME, description: 'Attach this card to any Hero.', confirmLabel: '🕸️ Attach!',
+      condition: (t) => freiFuerNetz(engine, t.owner, t.heroIdx),
+    });
+    if (!sourceInfo) return null;
     const gs = engine.gs;
     const ownerIdx = ctx.cardOwner;
     const ownerHi = ctx.cardHeroIdx;
@@ -229,7 +250,7 @@ module.exports = {
       if (inst0) engine._untrackCard(inst0.id);
       engine.log('crimson_web_no_attach', { reason: 'attacker_is_creature', player: ownerPs0?.username });
       engine.sync();
-      return { effectNegated: true };
+      return negiertAusloeser(ausloeser);
     }
     if (!attackerHero || attackerHero.hp <= 0) return null;
 
@@ -254,7 +275,7 @@ module.exports = {
       await engine._delay(1100);
       // Kein Platz zum Anlegen („if possible"): die Attack / der Spell ist trotzdem negiert, die Karte geht in die Ablage. Von Hand, weil
       // `staysFaceUpOnActivation: true` das Aufräumen der Engine abschaltet.
-      if (ownerPs) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
+      if (ownerPs && !inst?._ohneZone) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
       engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
       if (inst) engine._untrackCard(inst.id);
       engine.log('crimson_web_no_attach', {
@@ -262,7 +283,7 @@ module.exports = {
         player: ownerPs?.username,
       });
       engine.sync();
-      return { effectNegated: true };
+      return negiertAusloeser(ausloeser);
     }
 
     // Netzschuss aus der eigenen Surprise Zone auf den Angreifer (Als
@@ -280,7 +301,8 @@ module.exports = {
 
     // ── Move the Surprise inst from Surprise Zone → attacker's Support Zone ──
     // Splice the card name from the owner's Surprise Zone.
-    engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
+    if (!inst._ohneZone) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });   // `_ohneZone`: aus dem Deck (Sabrina)
+    delete inst._ohneZone;
     // Push the card name into the attacker's free Support Zone slot.
     engine.zoneEinsetzen(attackerPs, attackerHi, freeSlot, CARD_NAME, { ersetzen: true });
 
@@ -311,7 +333,7 @@ module.exports = {
     await engine.addHeroStatus(attackerOwner, attackerHi, 'webbed', {
       permanent: true,
       appliedBy: ownerIdx, sourceName: CARD_NAME,
-      festesZiel: true,   // trifft immer den Angreifer (Als Ruling 9.10.)
+      festesZiel: true,   // trifft immer den Angreifer (Als Ruling 9.10.) bzw. den gewählten Hero
     });
 
     engine.log('crimson_web_attached', {
@@ -323,7 +345,7 @@ module.exports = {
     await engine._delay(300);
 
     // Negate the triggering Attack/Spell entirely.
-    return { effectNegated: true };
+    return negiertAusloeser(ausloeser);
   },
 
   /**
@@ -384,7 +406,7 @@ module.exports = {
     // they can't pay — return false (HOPT not consumed).
     if ((ps.hand || []).length === 0) return false;
     await engine.actionPromptForceDiscard(activatorPi, 1, {
-      title: CARD_NAME, source: CARD_NAME, selfInflicted: true,
+      title: CARD_NAME, source: CARD_NAME, selfInflicted: true, sourceOwner: engine.kartenBesitzerVon(inst),   // das Netz ist meist eine Karte des Gegners (Skull Necklace)
     });
 
     await detachCrimsonWeb(engine, inst, 'self_freed');

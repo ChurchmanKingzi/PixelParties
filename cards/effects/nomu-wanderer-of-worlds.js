@@ -6,6 +6,9 @@
 //  through this effect), draw 1 additional card
 //  from your deck. You have no hand size limit.
 //
+//  Die Zusatzkarte ist Pflicht: mit leerem Deck
+//  verliert man (Spielgestalter 25.12.2026, Nr. 103).
+//
 //  Tracking is handled by the engine:
 //  _hasActiveNomu() + auto extra draw in actionDrawCards
 // ═══════════════════════════════════════════

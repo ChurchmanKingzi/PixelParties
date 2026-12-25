@@ -49,11 +49,8 @@ function adjacentHeroIndices(heroIdx) {
 
 /**
  * Free Support Zones on adjacent Heroes for `inst`. Adjacency is by
- * column index (0↔1↔2), so a Hero Zone that is dead or empty still
- * counts as an adjacent destination — its Support Zones are valid
- * landing slots even though the column has no Hero, since Creatures
- * are independent of their Hero (rule established alongside the
- * Quetzahuitl mass-delete fix). Returns `{ heroIdx, slotIdx, label }`.
+ * column index (0↔1↔2); the columns of defeated and DELETED Heroes
+ * count too: „place"/„move" needs no Hero (Nr. 117). Returns `{ heroIdx, slotIdx, label }`.
  */
 function destinationsFor(engine, pi, inst, opts = {}) {
   // Styx 28.9.: Nachbarspalten auf der BRETTSEITE der Kreatur
@@ -68,9 +65,7 @@ function destinationsFor(engine, pi, inst, opts = {}) {
     if (engine.isSupportZoneLocked?.(seite, hi, { source: 'Slippery', cardName: inst.name, via: 'move', instId: inst.id })) continue;
     const hero = ps.heroes?.[hi];
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    const heroLabel = hero?.name
-      ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
-      : `Column ${hi + 1}`;
+    const heroLabel = require('./_zonen-ziele-shared').spaltenName(hero, hi);
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({

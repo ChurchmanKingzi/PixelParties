@@ -229,7 +229,7 @@ module.exports = {
       return;
     }
     const inst = heldeninstanz(engine, heroOwner ?? pi, heroIdx);   // Als Vorgabe 29.9.: Brettseite
-    const ctx = engine._createContext(inst || { name: CARD_NAME, owner: pi, heroIdx, counters: {} }, {});
+    const ctx = engine._createContext(inst || { name: CARD_NAME, owner: pi, controller: pi, heroIdx, counters: {} }, {});
     const auswahl = await ctx.promptCardGallery(kandidaten, {
       // Kennzeichnung als SUCHE — unter einer Such-Sperre (Cats of the
       // Pharaoh) geht der Dialog dann gar nicht erst auf, statt

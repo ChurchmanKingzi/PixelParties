@@ -30,7 +30,8 @@
 //  `ritual_blood_summon` (public/app-fx-124.jsx).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { isPileCreature } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { skipIfSearchBlocked, searchBlocked } = require('./_search-shared');
 
 const CARD_NAME = 'Ritual Chamber';
@@ -59,7 +60,7 @@ function eigeneZiele(engine, pi) {
     if ((k.controller ?? k.owner) !== pi) continue;
     if (k.counters?._heldKreatur) continue;   // der Held-als-Kreatur-Überzug zählt als Held (oben)
     const cd = engine.getEffectiveCardData(k) || db[k.name];
-    if (!cd || (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token'))) continue;
+    if (!engine.isChoosableAsCreature(k, cd)) continue;   // Pollution Tokens sind keine Ziele
     if (engine.karteIstVonAreasAusgenommen(k)) continue;
     ziele.push({ type: 'creature', inst: k });
   }
@@ -68,7 +69,7 @@ function eigeneZiele(engine, pi) {
 
 // ── Stufe 3 / 5: Kandidaten ──────────────────────────────────────────────
 
-/** Kreaturen der Ablage (je Name einmal), die ein Effekt zurückholen darf. */
+/** Creatures der Ablage (je Name einmal): ohne `maxLevel` zum Aufnehmen auf die Hand (jede, auch Ifrit, Brachion, Artifact Creatures), mit `maxLevel` zum Platzieren. */
 function ablageKreaturen(engine, pi, maxLevel = null) {
   const ps = engine.gs.players[pi];
   const db = engine._getCardDB();
@@ -77,8 +78,8 @@ function ablageKreaturen(engine, pi, maxLevel = null) {
     if (gesehen.has(name)) continue;
     gesehen.add(name);
     const cd = db[name];
-    if (!cd || cd.cardType !== 'Creature') continue;
-    if (!engine.darfAusAblageAufsFeld(name)) continue;   // Gigantisaur, Ifrit …
+    if (!isPileCreature(cd)) continue;
+    if (maxLevel != null && (cd.cardType !== 'Creature' || !engine.darfAusAblageAufsFeld(name))) continue;   // Gigantisaur, Ifrit … dürfen nur nicht aufs Feld
     if (maxLevel != null && engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' }) > maxLevel) continue;   // wirksames Level (Whoolmoth, Lethe-Stempel der Ablage)
     out.push(name);
   }
@@ -87,17 +88,17 @@ function ablageKreaturen(engine, pi, maxLevel = null) {
 
 /** Freie Zonen (Held unter Kontrolle von `pi` — lebend, handlungsunfähig oder tot —, auch auf der Gegenseite; Alice-geteilte Zonen), in die `name` gelegt werden darf. */
 function freieZonen(engine, pi, name) {
-  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true })   // auch Zonen handlungsunfähiger und toter Helden (Spielgestalter 16.12.2026: „place“ braucht keinen lebenden Helden)
+  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, auchGeloeschte: true })   // auch Zonen handlungsunfähiger und toter Helden (Spielgestalter 16.12.2026: „place“ braucht keinen lebenden Helden)
     .filter(z => engine.platzierbar(name, pi, { seite: z.owner ?? pi, heroIdx: z.heroIdx, quelle: 'discard' }));
 }
 
 const kannHand = (engine, pi) => {
   const ps = engine.gs.players[pi];
-  return !!ps && !engine.handZugangGesperrt(pi) && !searchBlocked(engine, pi, 'discard') && ablageKreaturen(engine, pi).length > 0;
+  return !!ps && !ablageAusgangGesperrt(engine, pi) && !engine.handZugangGesperrt(pi) && !searchBlocked(engine, pi, 'discard') && ablageKreaturen(engine, pi).length > 0;
 };
 const kannRitual = (engine, pi) => {
   const ps = engine.gs.players[pi];
-  if (!ps || ps.summonLocked) return false;
+  if (!ps || ps.summonLocked || ablageAusgangGesperrt(engine, pi)) return false;
   return ablageKreaturen(engine, pi, MAX_LEVEL).some(n => freieZonen(engine, pi, n).length > 0);
 };
 const kannSchnitt = (engine, pi) => eigeneZiele(engine, pi).length > 0;

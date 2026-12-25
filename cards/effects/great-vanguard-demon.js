@@ -34,6 +34,8 @@ const { demonCountersOn, placeDemonCounters } = require('./_demon-counter-shared
 const { kartenSpielBeobachter } = require('./_card-played-shared');
 const { selbstsenkungZaehlt, hasCardType } = require('./_hooks');
 
+const { eigeneSenkung, selfRevealEffectsSuppressed } = require('./_crystals-shared');
+
 const CARD_NAME = 'Great Vanguard Demon';
 const DAMAGE_PER_COUNTER = 50;
 const ANIM_STRIKE = 'demon_fire_pillar';
@@ -78,12 +80,12 @@ async function senkeStufe(ctx, gespielt, spieler) {
   // Je gespieltes Ereignis genau einmal, auch bei mehreren Kopien: die Kopie mit der kleinsten Id senkt ALLE Handkopien.
   if (!selbstsenkungZaehlt(engine, inst, CARD_NAME, pi, { zone: 'hand' })) return;
   const ps = engine.gs.players[pi];
-  if (!ps?.hand) return;
+  if (!ps?.hand || selfRevealEffectsSuppressed(engine, pi)) return;   // Big Gwen Guard: der Effekt der aufgedeckten Karte ruht (Nr. 108)
   if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
   let n = 0;
   for (let idx = 0; idx < ps.hand.length; idx++) {
     if (ps.hand[idx] !== CARD_NAME) continue;
-    ps._handLevelOffsetsTransient[idx] = (ps._handLevelOffsetsTransient[idx] || 0) - 1;
+    eigeneSenkung(engine, pi, idx);
     engine._broadcastEvent('play_hand_card_animation', { owner: pi, handIdx: idx, cardName: CARD_NAME, animType: 'hand_level_down', count: 1, duration: 800 });
     engine.log('hand_level_reduced', { player: ps.username, card: CARD_NAME, by: gespielt, offset: ps._handLevelOffsetsTransient[idx] });
     n++;

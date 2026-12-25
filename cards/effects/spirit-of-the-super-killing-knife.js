@@ -40,7 +40,7 @@ const KNIFE = 'Super-Killing Knife, the Tool of Liquidation';
 /** Traegt dieser Held das Messer? (Nach EFFEKTIVER Identitaet.) */
 function hatMesser(engine, pi, heroIdx) {
   return (engine.cardInstances || []).some(c =>
-    c.zone === 'support' && c.owner === pi && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === heroIdx
     && !c.faceDown && (c.counters?._effectOverride || c.name) === KNIFE);
 }
 
@@ -48,7 +48,7 @@ function hatMesser(engine, pi, heroIdx) {
 function spiritSteht(engine) {
   return (engine.cardInstances || []).some(c =>
     c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
-    && !c.counters?.negated && !c.counters?.nulled);
+    && !engine.isCreatureEffectSuppressed(c));   // negiert, gefroren, betäubt …
 }
 
 module.exports = {

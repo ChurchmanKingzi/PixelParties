@@ -26,6 +26,7 @@
 //    Creature bekommt zusaetzlich den schwarzen Nebel `root_evil_mist`; die Beschwoerung zeigt `necromancy_summon`.
 // ═══════════════════════════════════════════
 const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'The Root of all Evil';
@@ -45,21 +46,20 @@ function kandidaten(engine, pi) {
   return [...zaehler.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, source: 'discard', count }));
 }
 
-/** Freie Plaetze kontrollierter Helden-Zonen, auf denen diese Creature liegen darf — AUCH besiegter Helden: die Root
- *  beschwoert in IRGENDEINE freie Support Zone, solange die zugehoerige Hero Zone nicht leer ist (Name vorhanden). */
+/** Freie Plaetze kontrollierter Helden-Zonen, auf denen diese Creature liegen darf — AUCH besiegter und gelöschter Helden:
+ *  „place" braucht keinen Hero (Nr. 117). */
 function zonenFuer(engine, pi, cardName) {
   const out = [];
-  for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name) continue;
+  for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi, { auchGeloeschte: true })) {
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: 'discard' })) continue;
     for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
-      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
+      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${spaltenName(h, hi)} — Slot ${si + 1}` });
     }
   }
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
-  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
+  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, auchGeloeschte: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
       && (!cardName || engine.platzierbar(cardName, pi, { seite: z.owner, heroIdx: z.heroIdx, quelle: 'discard' })));
 }

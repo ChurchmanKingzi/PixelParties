@@ -25,8 +25,8 @@ module.exports = {
   surpriseTrigger: (gs, ownerIdx, heroIdx, drawInfo, engine) => {
     // Only trigger on opponent draws
     if (drawInfo.drawingPlayer === ownerIdx) return false;
-    // Not during resource phase
-    if (drawInfo.phase === 1) return false; // PHASES.RESOURCE = 1
+    // „outside THEIR Resource Phase": nur die des Ziehenden zählt nicht (zieht er in meiner mit, löst das Kamel aus)
+    if (engine.inEigenerResourcePhase(drawInfo.drawingPlayer)) return false;
     // Must have drawn at least 1 card
     if ((drawInfo.count || 0) < 1) return false;
     return true;

@@ -84,6 +84,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { isSummonablePileCreature } = require('./_hooks');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { starthelden } = require('./_potion-deck-hero-shared');
 const { eligibleSummonZones, canHeroSummon } = require('./_summon-eligibility');
 
@@ -93,6 +94,7 @@ const REVEAL_MS = 1100;    // Deck → Mitte → Umdrehen → Weiterflug (wie Ch
 
 /** Darf diese Karte ueberhaupt aus einem Stapel beschwoert werden — und erfuellt sie ihre eigenen Bedingungen? */
 function beschwoerbareKarte(engine, pi, feld, heroIdx, name) {
+  if (deckAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]: nichts verlässt das Potion Deck (aufdecken und mischen geht)
   // Nur, was ein Effekt aus einem Stapel auf die eigene Seite beschwoeren darf (keine Artifact Creatures mit
   // festen Beschwoerungsbedingungen, kein Powder Keg) und nichts, das „nur aus der Hand" geht (Ifrit).
   if (!isSummonablePileCreature(engine._getCardDB()[name], name)) return false;
@@ -129,7 +131,7 @@ function opferZonen(engine, pi, feld, heroIdx, name) {
   const cd = engine._getCardDB()[name];
   if (!canHeroSummon(engine, pi, heroIdx, cd, { alsAktion: true, physOwner: feld })) return [];
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
-  const anzahl = Math.min(zonen.length, 3);
+  const anzahl = zonen.length;   // auch Zusatzzonen (Declare the Winner, Flying Island in the Sky)
   for (let z = 0; z < anzahl; z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return [];   // sonst nimmt Pinta die erste freie
   const out = [];
   for (let z = 0; z < anzahl; z++) {

@@ -58,7 +58,6 @@
 //  the attacking Creature itself.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 // v701: Pruefung „gegnerischer Creature-Effekt" ist ins geteilte Modul
 // gewandert — Rolling Boulder nutzt dieselbe Auslegung.
 const { isOppCreatureEffect } = require('./_targeting-shared');
@@ -76,7 +75,6 @@ function buildOpponentTargets(engine, sourceOwner, attackingInst) {
   const gs = engine.gs;
   const ps = gs.players[sourceOwner];
   if (!ps) return [];
-  const cardDB = engine._getCardDB();
   const out = [];
 
   // Kontrolle statt Seite (Styx 28.9.): Ziel-IDs bleiben physisch.
@@ -93,8 +91,7 @@ function buildOpponentTargets(engine, sourceOwner, attackingInst) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     // "except the attacking Creature itself"
     if (attackingInst && inst.id === attackingInst.id) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     const seite = engine.physicalSide(inst);   // Ziel-IDs bleiben physisch: eine übernommene Creature steht auf der anderen Brettseite
     out.push({
       id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',

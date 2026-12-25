@@ -122,14 +122,13 @@ module.exports = {
       if (target.type === 'hero') {
         const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
         if (targetHero && targetHero.hp > 0) {
-          const _hpVor = targetHero.hp;
           // Der Stun gilt VOR den Schadens-Auslösern des Ziels (Entscheidungen 71, 81); er legt sich auf, sobald die Sterne erscheinen (Bild 12) — sie sind die Betäubungs-Optik.
           const result = await engine.actionDealDamage(attackSource, targetHero, finalDmg, 'attack', { nachTreffer: async () => {
             await engine._delay(Math.max(0, STUN_MS - (Date.now() - _zoneT0)));
             await engine.addHeroStatus(tgtOwner, tgtHeroIdx, 'stunned', { appliedBy: pi, bypassImmune: is3rd });   // 3rd Attack: bypass Immune status
           } });
-          // Welle 13 (Q140, Al: „Den tatsächlichen Verlust"): Overkill zählt nicht
-          dealt = Math.min(result?.dealt || 0, Math.max(0, _hpVor - Math.max(0, targetHero.hp)));
+          // Welle 13 (Q140, Al: „Den tatsächlichen Verlust"): Overkill zählt nicht; eine Heilung gleich danach (Guardian Angel) ändert nichts
+          dealt = result?.realDealt || 0;
           damageCancelled = !!result?.cancelled;
         }
       } else if (target.type === 'equip') {
@@ -138,7 +137,6 @@ module.exports = {
           c.heroIdx === tgtHeroIdx && c.zoneSlot === target.slotIdx
         );
         if (inst) {
-          const _hpVor = engine.creatureCurrentHp(inst);   // Z5: unversehrte Kreatur hat noch kein currentHp
           const result = await engine.actionDealCreatureDamage(
             attackSource, inst, finalDmg, 'attack',
             // Der Stun gilt VOR den Schadens-Auslösern der Creature (Entscheidung 71). Der Tritt samt Sternen läuft ohnehin unbedingt (auch bei Creatures, an denen der Stun abprallt).
@@ -147,9 +145,7 @@ module.exports = {
               if (await engine.applyCreatureStatus(kreatur, 'stunned', { sourceOwner: ctx.cardOwner, source: 'Ferocious Tiger Kick' })) engine.log('stun', { target: kreatur.name, by: 'Ferocious Tiger Kick', type: 'creature' });
             } },
           );
-          // Q140: tatsächlicher Verlust, kein Overkill (gefallene Kreatur: auf die Vor-Treffer-HP gedeckelt)
-          const _lebt = inst.zone === 'support' && engine.creatureCurrentHp(inst) > 0;
-          dealt = Math.min(result?.dealt || 0, _hpVor, _lebt ? Math.max(0, _hpVor - engine.creatureCurrentHp(inst)) : Infinity);
+          dealt = result?.realDealt || 0;   // Q140: tatsächlicher Verlust, kein Overkill
           damageCancelled = !!result?.cancelled;
         }
       }

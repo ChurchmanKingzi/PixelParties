@@ -65,7 +65,7 @@
 //    spent).
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, sameCardName } = require('./_hooks');
 
 const CARD_NAME      = 'Layn, Master of Deri\'s Relic';
 const TARGET_LEVEL   = 1;
@@ -90,7 +90,7 @@ function collectFreeZones(engine, pi, cardName) {
   // zählt nicht, ein übernommener Gegnerheld (Paraseed …, `kontrollRechte.beschwoeren`) schon. Zonen tragen `owner` = Brettseite.
   // W62a: mit `cardName` (Alice-Teilung) zählt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
   const out = [];
-  for (const z of engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, platzAus: 'discard' })) {
+  for (const z of engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, auchGeloeschte: true, platzAus: 'discard' })) {
     const h = engine.gs.players[z.owner]?.heroes?.[z.heroIdx];
     if (!h?.name) continue;
     const koTag = h.hp <= 0 ? ' (KO)' : '';
@@ -174,20 +174,23 @@ module.exports = {
     if (!namePick || namePick.cancelled || !namePick.cardName) return false;
 
     const chosenName = namePick.cardName;
-    const inDiscard  = counts[chosenName] || 0;
-    const cap        = Math.min(MAX_PLACEMENTS, inDiscard);
+    // „with the same name": [B]/[W] gehört nicht zum Namen — nach den Kopien der gewählten Karte kommt die andere Variante dran.
+    const gleiche   = Object.keys(counts).filter(n => sameCardName(n, chosenName)).sort((x, y) => Number(y === chosenName) - Number(x === chosenName));
+    const cap       = Math.min(MAX_PLACEMENTS, gleiche.reduce((n, g) => n + counts[g], 0));
 
     // ── Step 2: loop placements one zone at a time, up to `cap` ─────────────
     let placedCount = 0;
     while (placedCount < cap) {
-      const freeZones = collectFreeZones(engine, pi, chosenName);
+      const kopie = gleiche.find(n => ps.discardPile.includes(n));
+      if (!kopie) break;
+      const freeZones = collectFreeZones(engine, pi, kopie);
       if (freeZones.length === 0) break;
 
       const zonePick = await ctx.promptZonePick(freeZones, {
         title: CARD_NAME,
         description: placedCount === 0
-          ? `Place ${chosenName} (1 of up to ${cap}).`
-          : `Place another ${chosenName}? (${placedCount + 1} of up to ${cap})`,
+          ? `Place ${kopie} (1 of up to ${cap}).`
+          : `Place another ${kopie}? (${placedCount + 1} of up to ${cap})`,
         confirmLabel: '📍 Place',
         // First placement is committed — player confirmed at the gallery.
         // Subsequent placements are optional ("up to 3"); player may stop
@@ -208,31 +211,31 @@ module.exports = {
       if (!zonenZiel) break;
       const seite = zonenZiel.owner;
 
-      const kosten = await engine.platzKosten(chosenName, seite, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'discard' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
+      const kosten = await engine.platzKosten(kopie, seite, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'discard' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
       if (!kosten) { if (placedCount === 0) return false; break; }
       // v1389: Entnahme über die EINE Ablage-Stelle (Sperre, Lethe).
-      const ab = await engine.ablageEntnahme(pi, pi, chosenName, { source: CARD_NAME });
+      const ab = await engine.ablageEntnahme(pi, pi, kopie, { source: CARD_NAME });
       if (!ab) break;
 
-      engine.zoneEintragen(seite, destHeroIdx, destSlot, chosenName, pi);   // W62a: gleichnamige Kreatur (Alice) → dazustapeln statt ueberschreiben
+      engine.zoneEintragen(seite, destHeroIdx, destSlot, kopie, pi);   // W62a: gleichnamige Kreatur (Alice) → dazustapeln statt ueberschreiben
 
-      const inst = engine._trackCard(chosenName, seite, 'support', destHeroIdx, destSlot);
+      const inst = engine._trackCard(kopie, seite, 'support', destHeroIdx, destSlot);
       if (seite !== pi) engine.markiereSeitenfremd(inst, pi);   // W16f: Kreatur in der Zone eines übernommenen Helden gehört dem Kontrolleur
       inst.turnPlayed = gs.turn; // Summoning sickness — placed this turn
       const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
-      engine.zaehleBeschwoerung(pi, chosenName);
+      engine.zaehleBeschwoerung(pi, kopie);
       if (await engine.eigenLandungNegiert(inst, pi)) { placedCount++; continue; }   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
       engine._broadcastEvent('summon_effect', {
-        owner: seite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: chosenName,
+        owner: seite, heroIdx: destHeroIdx, zoneSlot: destSlot, cardName: kopie,
       });
       await engine._delay(400);
 
       // W25c (N3-13, Al: „place triggert On-Summon"): die platzierte Kreatur loest ihre eigenen Einsatz-Effekte aus
       // (Beagle-Gold, Hell-Fox-Suche ...); der fruehere Vertrag „onPlay wird bewusst NICHT gefeuert" ist aufgehoben.
       await engine.runHooks('onPlay', {
-        _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
+        _onlyCard: inst, playedCard: inst, cardName: kopie, zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
         _skipReactionCheck: true, _bypassDeadHeroFilter: true, _isPlacement: true, ...ablageExtras,
       });
       // Fire enter-zone hooks so passive listeners (Ingo, Maya, Layn's own

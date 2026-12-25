@@ -101,8 +101,10 @@ async function _zahleKosten(ctx) {
   if (victims.length === 0) return false;
 
   // ── Step 1: pick the opp Creature to defeat ────────────────
+  const stand = engine.negationsStand();
   const picked = await engine.promptEffectTarget(pi, victims, {
     maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
+    source: FULL_NAME,   // Reaktionen auf die Wahl (Divine Gift of Rain): die Karte liegt noch auf der Hand, ohne Namen hat das Fenster keine Quelle
     title: FULL_NAME,
     description: 'Choose an opponent Creature to defeat. The Piranhas takes its slot.',
     confirmLabel: '🐟 Devour!',
@@ -111,7 +113,7 @@ async function _zahleKosten(ctx) {
     exclusiveTypes: true,
     maxPerType: { equip: 1 },
   });
-  if (!picked || picked.length === 0) return false;
+  if (!picked || picked.length === 0) return engine.negiertSeit(stand) && !ctx._festeZone && !ctx._summonedFromPile ? { verbraucht: true, victimName: null } : false;
   const victim = victims.find(t => t.id === picked[0]);
   if (!victim?.cardInstance) return false;
 
@@ -134,7 +136,7 @@ async function _zahleKosten(ctx) {
   await engine.actionDestroyCard(dummySource, targetInst, {
     fireCreatureDeath: true,
   });
-  const negiert = !!gs._spellNegatedByEffect;   // Enhanced Guard Dog: „negate that card or effect"
+  const negiert = !!gs._spellNegatedByEffect || engine.negiertSeit(stand) || engine.creatureHasEffectImmunity(targetInst);   // Enhanced Guard Dog: „negate that card or effect"
   if (negiertVorher) gs._spellNegatedByEffect = negiertVorher; else delete gs._spellNegatedByEffect;
 
   // If the target was rescued (Cool Rescuer Monia, Cosmic

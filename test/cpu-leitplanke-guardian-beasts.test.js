@@ -40,6 +40,9 @@ function attrappe({ eigene = {}, gegner = {}, phase = MAIN1, turn = 5, kreis = f
     isCreationZoneUsable: () => false,
     spielerIstVonAreasAusgenommen: () => false,
     isChoosableAsCreature: () => true,
+    istTarget: () => true,
+    getEffectiveCardData: (inst) => getCardDB()[inst.name],
+    waehlbareZielzahl: (_pi, ziele) => ziele.length,
     creatureEffectStillAvailable(inst) { return this.gs.hoptUsed[`creature-effect:${inst.id}`] !== this.gs.turn; },
     _createContext: (inst) => ({ _engine: engine, cardOwner: inst.owner, card: inst }),
   };

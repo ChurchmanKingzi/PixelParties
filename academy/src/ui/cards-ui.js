@@ -232,6 +232,17 @@
     if ((t === 'Attack' || t === 'Spell' || t === 'Artifact') && d.heroes.includes('Cecilia, the Harrowing Crusader')) return 5;
     return 4;
   }
+  // Potions im Main Deck: dieselbe Rechnung wie Deck-Editor und Seitenwechsel (public/potion-deck-clauses.js: Nicolas ODER ein Platz der „Secret Spice“-Artefakte; diese Plätze zählen nicht
+  // gegen die 15). Im Playtest ohne Spielserver fehlt das Modul: dann gilt nur Nicolas.
+  let SPICE_DB = null;
+  function potionRules(d, mainPot, pot) {
+    const P = window.PotionDeckClauses;
+    if (!P || !P.uncoveredMainPotions || !CDB) return { open: d.heroes.includes(NICOLAS) ? 0 : mainPot, counted: mainPot + pot };
+    if (!SPICE_DB) { SPICE_DB = {}; for (const c of Object.values(CDB)) SPICE_DB[c.n] = { name: c.n, cardType: c.t, archetype: c.ar, effect: c.e }; }
+    const list = (o) => Object.entries(o || {}).flatMap(([n, k]) => Array(k).fill(n));
+    const deck = { heroes: d.heroes.map(hero => ({ hero })), mainDeck: list(d.main), potionDeck: list(d.potions) };
+    return { open: P.uncoveredMainPotions(deck, SPICE_DB), counted: P.countedPotions(deck, SPICE_DB) };
+  }
   function problems() {
     const d = S.deck, out = [], main = sum(d.main), pot = sum(d.potions);
     if (d.heroes.length !== 3) out.push('Needs exactly 3 Heroes (' + d.heroes.length + '/3).');
@@ -240,8 +251,9 @@
     if (pot !== 0 && (pot < 5 || pot > 15)) out.push('Potion Deck must have 0 or 5–15 cards (' + pot + ').');
     if (Object.keys(d.potions).some(n => typeOf(n) !== 'Potion')) out.push('The Potion Deck may only contain Potions.');
     const mainPot = Object.entries(d.main).filter(([n]) => typeOf(n) === 'Potion').reduce((a, [, k]) => a + k, 0);
-    if (mainPot && !d.heroes.includes(NICOLAS)) out.push('Potions in the main deck need ' + NICOLAS + '.');
-    if (mainPot + pot > 15) out.push('At most 15 Potions in main deck and Potion Deck together (' + (mainPot + pot) + ').');
+    const pr = potionRules(d, mainPot, pot);
+    if (pr.open > 0) out.push('Potions in the main deck need ' + NICOLAS + ' or matching "Secret Spice" Artifacts.');
+    if (pr.counted > 15) out.push('At most 15 Potions in main deck and Potion Deck together (' + pr.counted + ').');
     for (const n of new Set([...Object.keys(d.main), ...Object.keys(d.potions)])) {
       const k = (d.main[n] || 0) + (d.potions[n] || 0);
       if (k > maxCopies(n)) out.push(n + ': at most ' + maxCopies(n) + ' copies (' + k + ').');

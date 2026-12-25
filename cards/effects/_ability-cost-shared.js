@@ -78,7 +78,7 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
       // (sonst bezahlt ein Stapel der Höhe 2 nur einmal, und die Kosten bleiben unvollständig). Eine einzelne Karte (Cloak of Edge) ist der Sonderfall Höhe 1.
       if (a.zoneKind === 'support' && a.cardInstance && engine._laubGeschuetzt && engine._laubGeschuetzt.size) {
         const v = a.cardInstance;
-        const kopien = (engine.cardInstances || []).filter(c => c.zone === ZONES.SUPPORT && c.owner === v.owner && c.heroIdx === v.heroIdx && c.zoneSlot === v.zoneSlot && c.name === v.name);
+        const kopien = (engine.cardInstances || []).filter(c => c.zone === ZONES.SUPPORT && engine.physicalSide(c) === engine.physicalSide(v) && c.heroIdx === v.heroIdx && c.zoneSlot === v.zoneSlot && c.name === v.name);
         if (kopien.length > 0 && kopien.every(c => engine._laubGeschuetzt.has(c.id))) continue;
       }
       out.push({

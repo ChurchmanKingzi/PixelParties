@@ -3075,7 +3075,7 @@ async function playArtifacts(engine, helpers, opts = {}) {
           if (tried.has(cardName)) continue;
           const cd = cardDB[cardName];
           if (!cd || cd.cardType !== 'Artifact' || (cd.cost || 0) <= 0) continue;
-          if (loadCardEffect(cardName)?.manualGoldCost) continue;
+          if (!engine.hatFestenPreis(cardName)) continue;
           if (Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName })) continue;
           const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
           if (plan && (!best || (cd.cost || 0) > best.cost)) best = { plan, cost: cd.cost || 0 };
@@ -3277,7 +3277,7 @@ function planArtifactPlay(engine, pi, cardName, handIdx, cardData) {
   // lehnt ab), also hier ebenfalls draussen.
   const _freiScharf = !!engine.freeArtifactArmed?.(pi);
   const _manualCost = !!loadCardEffect(cardName)?.manualGoldCost;
-  if (_freiScharf && _manualCost) return null;
+  if (_freiScharf && !engine.hatFestenPreis(cardName)) return null;
 
   const subLower = (cardData.subtype || '').toLowerCase();
   const isEquip = subLower === 'equipment';

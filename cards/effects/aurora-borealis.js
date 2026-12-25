@@ -267,6 +267,8 @@ module.exports = {
           engine._trackCard(g.name, pi, 'hand');
         }
         engine.sync();
+      } else if (geloescht.length) {   // „delete 2 of your chosen Spells": beide verlassen die Hand auf einmal (Cute Bunny)
+        await engine.mitAbwurfZaehlung(pi, { source: CARD_NAME, deleteMode: true }, async () => { for (const _ of geloescht) engine._abwurfMitzaehlen(pi); });
       }
       engine.sync();
     },

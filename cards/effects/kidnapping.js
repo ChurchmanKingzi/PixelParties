@@ -112,6 +112,7 @@ module.exports = {
         confirmLabel: '🎒 Kidnap!',
         confirmClass: 'btn-info',
         maxSelect: 1, maxTotal: 1,
+        trefferWahl: true, zweitListe: () => (engine.handZugangGesperrt?.(pi) ? [] : kidnapZiele(engine, oi)),
         exclusiveTypes: true, maxPerType: { equip: 1 },
         cancellable: true,
       });

@@ -50,7 +50,6 @@
 // ═══════════════════════════════════════════
 
 const { istHeldOderKreatur } = require('./_targeting-shared');
-const { hasCardType } = require('./_hooks');
 const CARD_NAME = 'Perfect Disguise';
 const ONCE_PER_GAME_KEY = 'perfectDisguise';
 const INNEN = '_perfectDisguiseInnen';   // Riegel: beim Pruefen eines ANDEREN Helden fragt diese Karte sich nicht selbst
@@ -75,7 +74,7 @@ function anderesLegalesZiel(engine, info, kontrolleur) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(kontrolleur)) {
     if (physOwner === info.heroOwner && hi === info.heroIdx) continue;
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.untargetable || h.statuses?.invisible) continue;   // selbst geschuetzt: kein Ausweichziel
+    if (engine.heldWahlGeschuetzt(kontrolleur, h, info.sourceData, info.damageType)) continue;   // selbst geschuetzt: kein Ausweichziel
     if (istVerkleidet(gs, h)) continue;                                // gleich geschuetzt zaehlt nicht
     if (liste && !liste.some(t => t.type === 'hero' && t.owner === physOwner && t.heroIdx === hi)) continue;
     // Ist dieser andere Held fuer DIESE Quelle selbst gesperrt (Stealth, Dive Down …), ist er kein legales Ziel.
@@ -97,7 +96,7 @@ function anderesLegalesZiel(engine, info, kontrolleur) {
     if (c.untargetable_by_opponent && c.untargetable_by_opponent_pi === info.chooserIdx) continue;
     if (c.softUntargetable_by_opponent && c.softUntargetable_by_opponent_pi === info.chooserIdx) continue;   // gleich geschuetzt zaehlt nicht
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !(hasCardType(cd, 'Creature') || hasCardType(cd, 'Token'))) continue;
+    if (!engine.isChoosableAsCreature(inst, cd)) continue;   // Pollution Tokens sind keine wählbaren Ziele
     try { if (engine._boardGuardsCreatureChoice?.(inst, info.chooserIdx)) continue; } catch { /* ignorieren */ }
     if (liste && !liste.some(t => (t.type === 'equip' || t.type === 'creature') && (t.cardInstance
       ? t.cardInstance.id === inst.id

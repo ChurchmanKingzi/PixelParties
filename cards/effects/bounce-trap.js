@@ -78,7 +78,7 @@ module.exports = {
         description: 'Choose a Creature your opponent controls. It is returned to its owner\'s hand.',
         confirmLabel: 'Bounce!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       inst = t?.cardInstance ? engine.cardInstances.find(c => c.id === t.cardInstance.id) : null;

@@ -115,13 +115,13 @@ module.exports = {
       // gesperrte Surprise (Aquatic Spear, `surpriseHartOPT`) löst Cute Spider nicht aus — keine Frage, kein verbrauchtes Once-per-turn der Spinne.
       if (!engine.surpriseAktivierbarJetzt(owner, discardedCardName)) return;
       // Dasselbe Tor wie Telekinesis, Sabrina und Baby Spider: Surprises, die unter einem frei gewählten Auslöser nicht auflösen können
-      // (`canTelekinesisActivate: false` bzw. Funktion = kein gültiges Ziel, z. B. Reflection, Frost Rune, Magic Mirror), bietet die Spinne nicht an —
+      // (`canTelekinesisActivate: false` bzw. Funktion = kein gültiges Ziel, z. B. Reflection, Magic Mirror), bietet die Spinne nicht an —
       // vorher wurden sie aktiviert, verpufften und wurden danach gelöscht.
       {
         const sc = loadCardEffect(discardedCardName);
         // Spider Silk Bridge (bleibt sonst offen liegen) darf: ihr „Draw 2 cards" löst ohne Auslöser auf, danach wird sie gelöscht.
         if (sc?.canTelekinesisActivate === false || typeof sc?.onSurpriseActivate !== 'function') return;
-        if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner)) return;
+        if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner, null, { ausAblage: true })) return;
       }
 
       // Eine zweite Cute Spider hat diese Karte schon aktiviert (danach gelöscht): nichts mehr da.

@@ -112,6 +112,9 @@ function gesperrt(engine, pi) {
 }
 
 module.exports = {
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { meldeAufstieg(engine.gs.players[pi]?.heroes?.[hi]); },
+
   effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
   activeIn: ['hero'],
 

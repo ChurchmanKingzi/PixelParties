@@ -46,7 +46,7 @@
 //  ihn nicht noch einmal leihen.
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel, heldSeite } = require('./_hooks');
+const { hasCardType, hasNumericCreatureLevel, heldSeite, baseCardName, sameCardName } = require('./_hooks');
 const { GRIMOIRE_NAME, hasGrimoire } = require('./_fiona-shared');
 
 const CARD_NAME = 'Spirit of the Forbidden Grimoire';
@@ -123,7 +123,7 @@ function ausleihbar(engine, pi = null) {
  * getrennte Entscheidungen und machte den Abbruchknopf mehrdeutig.
  * Jetzt ist es ein echter Mehrfach-Picker:
  *   • bis zu 2 Ziele (`maxTotal`),
- *   • gleiche Namen prallen beim Klick ab (`uniqueBy: 'cardName'`),
+ *   • gleiche Namen prallen beim Klick ab (`uniqueBy: 'grundname'`),
  *   • die Levelsumme ebenso (`maxBudget` + `budgetCost` je Ziel),
  *   • „✓ Done" bestaetigt die Auswahl — auch mit nur EINER Kreatur,
  *   • Cancel/Escape bricht den ganzen Effekt ab.
@@ -134,7 +134,7 @@ async function waehleBeide(engine, pi, kandidaten) {
   const ziele = kandidaten.map(({ inst, ineligible, grund }) => ({
     id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
     type: 'equip', owner: inst.owner, heroIdx: inst.heroIdx,
-    slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
+    slotIdx: inst.zoneSlot, cardName: inst.name, grundname: baseCardName(inst.name), cardInstance: inst,
     budgetCost: levelVon(engine, inst),
     // Gezeigt, aber nicht anklickbar — der Client graut `ineligible`
     // von selbst aus.
@@ -150,7 +150,7 @@ async function waehleBeide(engine, pi, kandidaten) {
     cancellable: true,
     previewCardName: CARD_NAME,
     maxTotal: 2, minRequired: 1,
-    uniqueBy: 'cardName',
+    uniqueBy: 'grundname',
     maxBudget: MAX_SUMME,
   });
   if (!wahl || wahl.length === 0) return null;        // Cancel/Escape
@@ -162,7 +162,7 @@ async function waehleBeide(engine, pi, kandidaten) {
   const gefiltert = [];
   let summe = 0;
   for (const inst of gewaehlt) {
-    if (gefiltert.some(x => x.name === inst.name)) continue;
+    if (gefiltert.some(x => sameCardName(x.name, inst.name))) continue;
     const lv = levelVon(engine, inst);
     if (summe + lv > MAX_SUMME) continue;
     gefiltert.push(inst);

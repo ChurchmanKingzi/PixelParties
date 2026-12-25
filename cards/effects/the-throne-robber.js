@@ -134,6 +134,39 @@ function heldeninstanz(engine, seite, heroIdx) {
 
 // ─── MODULE EXPORTS ──────────────────────
 
+/**
+ * ★ Nr. 122: „Descend this Hero" nimmt den geliehenen Aufstieg zurück, samt allem, was darüber liegt (weiterer Aufstieg, True Form, Open Invitation …). `hero._thronForm`
+ * = { tiefe, bis, besitzer }: Höhe des Formstapels unter der geliehenen Form. `performDescend` löscht den Merker, wenn der Hero sie schon vorher abgelegt hat — dann passiert nichts mehr.
+ */
+async function abstieg(engine, feld, heroIdx) {
+  const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
+  if (hero?._fernVakant) await require('./_fern-liberated-shared').heimholen(engine, feld, heroIdx);   // als Artifact angelegt: „Descend this Hero" gilt trotzdem
+  const form = hero?._thronForm;
+  if (!form) return;
+  while (hero.name && hero._thronForm) {
+    const von = hero.name;
+    const res = await engine.performDescend(form.besitzer, heroIdx, {
+      evenIfDefeated: true,   // „even if it is defeated"
+      ...(form.besitzer !== feld ? { heroOwner: feld } : {}),
+    });
+    engine.log('throne_robber_descend', {
+      player: engine.gs.players[form.besitzer]?.username, from: von, back: res?.newName || CARD_NAME, ok: !!res?.success,
+    });
+    if (!res?.success) break;
+  }
+  delete hero._thronForm;
+  engine.sync();
+}
+
+/** Zugende-Sweep der Engine: Fristen, deren Marke an der Heldeninstanz eine später aufgelegte Form (Open Invitation) überschrieben hat. */
+async function fristAblauf(engine) {
+  for (const [feld, ps] of engine.gs.players.entries()) {
+    for (const [hi, h] of (ps?.heroes || []).entries()) {
+      if ((h?._fernVakant?.snap || h)?._thronForm?.bis === engine.gs.turn) await abstieg(engine, feld, hi);
+    }
+  }
+}
+
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
@@ -325,15 +358,14 @@ module.exports = {
       heldInst.counters._identityExpiresTurn = gs.turn + 1;
       // W67a/W68a (Al): ein ÜBERSPRUNGENER Gegnerzug (Guardian Beast Zhu, Hand of Death) zählt nicht als „your opponent's next turn" — der Abstieg wartet auf das
       // Ende des nächsten tatsächlich gespielten Gegnerzuges (der Skip schiebt `_identityExpiresTurn` um 2 weiter: `_zug-fristen.js`).
-      // Als Vorgabe 29.9.: die Form stammt vom Kontrolleur — beim Abstieg
-      // geht sie in SEINE Ablage, auch wenn die Uebernahme dann vorbei ist.
-      if (feld !== pi) heldInst.counters._identityFormOwner = pi;
-      else delete heldInst.counters._identityFormOwner;
       // Der Sweep sucht die Ruecknahme ueber `loadCardEffect(inst.name)`
       // — und der Name ist jetzt der der Zielkarte. Dieser Zeiger fuehrt
       // ihn auf DIESE Datei.
       heldInst.counters._identityCleanupCard = CARD_NAME;
     }
+    // Als Vorgabe 29.9.: die Form stammt vom Kontrolleur (`besitzer`) — beim Abstieg geht sie in SEINE Ablage, auch wenn die Uebernahme dann vorbei ist.
+    const jetzt = gs.players[feld].heroes[heroIdx];
+    jetzt._thronForm = { tiefe: (jetzt._formStack || []).length, bis: gs.turn + 1, besitzer: pi };
 
     engine.log('throne_robber_ascend', {
       player: ps.username, from: vonForm, into: zielName, source: quelle,
@@ -352,26 +384,7 @@ module.exports = {
    * noch Negation auf.
    */
   async onIdentityExpire(ctx) {
-    const engine = ctx._engine;
-    const inst = ctx.card;
-    if (!inst) return;
-    const feld = inst.owner;   // Brettseite des Helden
-    const heroIdx = inst.heroIdx;
-    const vonForm = inst.name;
-    // Als Vorgabe 29.9.: Form gehoert dem, aus dessen Hand/Deck sie kam.
-    const formBesitzer = inst.counters?._identityFormOwner ?? feld;
-    if (inst.counters) delete inst.counters._identityFormOwner;
-
-    const res = await engine.performDescend(formBesitzer, heroIdx, {
-      // „even if it is defeated"
-      evenIfDefeated: true,
-      ...(formBesitzer !== feld ? { heroOwner: feld } : {}),
-    });
-
-    engine.log('throne_robber_descend', {
-      player: engine.gs.players[formBesitzer]?.username,
-      from: vonForm, back: res?.newName || CARD_NAME, ok: !!res?.success,
-    });
-    engine.sync();
+    if (ctx.card) await abstieg(ctx._engine, ctx.card.owner, ctx.card.heroIdx);
   },
+  fristAblauf,
 };

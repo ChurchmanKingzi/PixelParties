@@ -97,7 +97,7 @@ module.exports = {
         description: 'Choose a Hero (leftmost free Support Zone) or a free Support Zone to place a Mummy Token into.',
         confirmLabel: '👻 Place Token!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         ...ZONEN_CONFIG,
       });
       wahl = zonenWahl(ziele, selectedIds);

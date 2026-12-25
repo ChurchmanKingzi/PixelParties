@@ -123,18 +123,16 @@ module.exports = {
   spellVisual: { impact: { type: 'blessed_skill_burst' }, impactMs: 260 },
   ensureCalmProviders,
 
-  // INHERENTE Zusatzaktion (Als Korrektur 2.10.): das Spielen selbst kostet keine Aktion (Archer-Muster /
-  // Weapon Unleashing) — nur in Main Phase 1 oder der Action Phase.
+  // INHERENTE Zusatzaktion (Als Korrektur 2.10.): das Spielen selbst kostet keine Aktion. In beiden Main Phases und der Action Phase
+  // spielbar: die zweite Action gibt es erst im NÄCHSTEN Zug (anders als Weapon Unleashing, „this turn").
   inherentAction: true,
   canActivate(gs, pi, engine) {
-    if (!gs || (gs.currentPhase !== 2 && gs.currentPhase !== 3)) return false;
     if (!engine) return true;
     try { return kontrollierteHeldenZiele(engine, pi).length >= 2; } catch { return true; }
   },
 
   /** Grauton: ohne einen weiteren lebenden Helden gibt es nichts zu waehlen. */
   spellPlayCondition(gs, pi, engine) {
-    if (gs && gs.currentPhase !== 2 && gs.currentPhase !== 3) return false;   // nur Main Phase 1 oder Action Phase (der Zauberweg fragt `canActivate` nicht)
     if (!engine) return true;
     try { return kontrollierteHeldenZiele(engine, pi).length >= 2; } catch { return true; }
   },

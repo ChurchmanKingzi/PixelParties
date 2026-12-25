@@ -122,7 +122,7 @@ module.exports = {
       if (currentController === activePlayer) return;
 
       // Free-zone check on the NEW controller's side.
-      const freeZones = uebernahmeZonen(engine, activePlayer, inst, { nurHelden: true });   // Zonen der Heroes, die er kontrolliert; + geteilte Zone (Alice)
+      const freeZones = uebernahmeZonen(engine, activePlayer, inst);   // Zonen der Heroes, die er kontrolliert; + geteilte Zone (Alice)
       if (freeZones.length === 0) {
         engine.log('jumper_spider_transfer_skipped', {
           reason: 'no_free_zone',

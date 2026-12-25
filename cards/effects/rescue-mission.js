@@ -77,7 +77,7 @@ function hatZiele(engine, pi) {
 }
 
 /** Zonen für die Kreatur nach Kontrolle (auch besiegter und übernommener Heroes, geteilte unter Alice), ohne die, in die sie nicht darf (1 Gigantisaur je Hero, Platz für Mehrzonen-Kreaturen, Charme): `uebernahmeZonen`. */
-const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst, { nurHelden: true });
+const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst);
 
 /** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
 function kontrolleInPlace(engine, pi, inst) {
@@ -238,7 +238,7 @@ module.exports = {
       title: CARD_NAME, source: CARD_NAME,
       description: 'Choose a target your opponent controls that was originally controlled by you and take permanent control of it.',
       confirmLabel: '⛓️ Rescue!', confirmClass: 'btn-success',
-      cancellable: false, maxTotal: 1, minRequired: 1,
+      cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt (der proaktive Weg unten ist abbrechbar)
     });
     const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
     const ziel = ziele.find(t => t.id === id);

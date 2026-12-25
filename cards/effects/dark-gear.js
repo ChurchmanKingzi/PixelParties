@@ -87,7 +87,7 @@ function getStealableCreatures(engine, playerIdx, handIdx) {
     // targets — `hasNumericCreatureLevel` returns false for `level: null`,
     // filtering them out here and anywhere else that needs a numeric level.
     if (!hasNumericCreatureLevel(cd)) return false;
-    const level = cd.level;   // stufe-ok: Kreatur (Kartentext: original level der Kreatur)
+    const level = engine.originalStufe(cd);   // Kartentext: „original level"
     const cost = engine.stufenArtefaktPreis(playerIdx, 'Dark Gear', level, handIdx);
     if (!engine.canAffordGold(playerIdx, cost, 'Dark Gear')) return false;   // Goldsperre, Kreditrahmen, Gratis-Rahmen
     t.level = level;   // stufe-ok: Kreatur (Zielwahl-Meta)
@@ -135,7 +135,7 @@ module.exports = {
     }
     // Full check with engine
     if (hasOpponentCreatures(eng, pi)) return false;
-    return getStealableCreatures(eng, pi).length > 0;   // nur Ziele, die auch einen Platz haben
+    return getStealableCreatures(eng, pi).some(t => eng.wirktAufKreatur(t.cardInstance, pi, 'Dark Gear'));   // nur Ziele, die auch einen Platz haben und die Karte spüren (Cardinal Beasts nicht)
   },
 
   getValidTargets(gs, pi, engine, handIdx) {
@@ -179,7 +179,7 @@ module.exports = {
     // and silently round to the `|| 1` default).
     const targetInst = target.cardInstance;
     const cd = (targetInst ? engine.getEffectiveCardData(targetInst) : null) || cardDB[target.cardName];
-    const level = cd?.level != null ? cd.level : 1;   // stufe-ok: Kreatur (original level)
+    const level = cd?.level != null ? engine.originalStufe(cd) : 1;   // stufe-ok: hat sie überhaupt eine Stufe?
     const totalCost = engine.stufenArtefaktPreis(pi, 'Dark Gear', level, require('./_hand-resolve').getResolvingHandIndex(ps));
 
     // Final gold check (may have changed since canActivate)
@@ -222,8 +222,8 @@ module.exports = {
       chosenZone = gewaehlteZone(freeZones, picked, pi) || freeZones[0];
     }
 
-    // ── Pay gold ──
-    await zahle(engine, pi, totalCost);
+    // ── Pay gold ── (der gewählte Platz ist vergeben, solange bezahlt wird: Criminal Monkee)
+    await engine.mitReservierterZone(chosenZone.owner, chosenZone.heroIdx, chosenZone.slotIdx, () => zahle(engine, pi, totalCost));
 
     // ── Animation phase 1: Gear spin CW on source ──
     engine._broadcastEvent('play_zone_animation', {

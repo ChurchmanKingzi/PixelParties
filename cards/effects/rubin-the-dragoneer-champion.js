@@ -151,7 +151,7 @@ function eligibleHandIndices(engine, pi, heroIdx, feld = pi, vorrat = false) {
  * (`kannSofortWirken`, zugunabhängig) — scheitert eines, fizzelt der Guss.
  * Die Kosten: keine Aktion, Wisdom ganz normal (nach der Auflösung).
  */
-async function performSpell(engine, pi, heroIdx, cardName, feld = pi, ausVorrat = false) {
+async function performSpell(engine, pi, heroIdx, cardName, feld = pi, ausVorrat = false, handIdx = -1) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!engine._getCardDB()[cardName]) return false;
@@ -167,7 +167,7 @@ async function performSpell(engine, pi, heroIdx, cardName, feld = pi, ausVorrat 
   }
   const zurueckInDenVorrat = () => { if (vorratHandel) vorratHandel.zurueck(); };
 
-  const poolIndex = ausVorrat ? (ps.hand || []).lastIndexOf(cardName) : (ps.hand || []).indexOf(cardName);
+  const poolIndex = ausVorrat ? (ps.hand || []).lastIndexOf(cardName) : ps.hand?.[handIdx] === cardName ? handIdx : (ps.hand || []).indexOf(cardName);   // die angeklickte Kopie (ihre Stufe zählt für Wisdom)
   if (poolIndex < 0) { zurueckInDenVorrat(); return false; }
 
   engine.log('rubin_perform', { player: ps.username, hero: hero.name, spell: cardName });
@@ -266,7 +266,7 @@ module.exports = {
       if (!live.some(i => (ausVorrat ? gs.players[pi].creationZone : gs.players[pi].hand)[i] === pickedName)) return;
 
       heldenSperreSetzen(gs, 'rubin-dragoneer', pi);
-      const gewirkt = await performSpell(engine, pi, heroIdx, pickedName, feld, ausVorrat);
+      const gewirkt = await performSpell(engine, pi, heroIdx, pickedName, feld, ausVorrat, pick.handIndex);
       // „If you do, you cannot perform other Destruction Magic Spells this turn." — nur wenn der Zauber wirklich gewirkt wurde.
       if (gewirkt) engine.destructionSpellSperreSetzen(pi, CARD_NAME);
     },

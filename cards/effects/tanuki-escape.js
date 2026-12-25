@@ -77,6 +77,7 @@
 //      resolution window.
 // ═══════════════════════════════════════════
 
+const { baseCardName, jeNameEinmal } = require('./_hooks');
 const {
   countDifferentRebelliokaiInDiscard,
   isRebelliokaiCreature,
@@ -84,6 +85,8 @@ const {
 } = require('./_rebelliokai-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { ablagePlatz, zaehleInAblage } = require('./_future-tech-shared');   // auch eine Prototypes, die gerade so heißt, bezahlt die Kosten
+
+const { andereHandIndizes } = require('./_hand-resolve');
 
 const CARD_NAME    = 'Tanuki Escape';
 const COST_NAME    = 'Rebelliokai Timid Tanuki';
@@ -119,6 +122,12 @@ module.exports = {
     // Ablage-Ausgangssperre (Staff of the Teleporter, nicht bezahlte Eye-of-Ren-Sperre — beide hart): `payRebelliokaiCost` zahlt synchron — die Kosten wären unzahlbar (Spielgestalter-Entscheidung 18.11.2026:
     // ein gesperrter Weg ist nicht wählbar; hier ist es der einzige Weg → Karte nicht spielbar, statt wirkungslos auf der Hand zu bleiben).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
+
+    // Keine andere mischbare Handkarte: nichts zu mischen, nichts zu suchen — komplett nutzlos.
+    if (engine) {
+      const mischbar = new Set(engine.shuffleBackEligibleHandSlots(pi));
+      if (!andereHandIndizes(ps, CARD_NAME).some(i => mischbar.has(i))) return false;
+    }
 
     const ds = ps.discardPile || [];
     // Cost: at least 1 Tanuki must be in discard to delete.
@@ -245,7 +254,7 @@ module.exports = {
       const tutorBudget = zurueckgegangen;
       if (tutorBudget > 0) {
         const cardDB = engine._getCardDB();
-        const shuffledSet = new Set(shuffledNames);
+        const shuffledSet = new Set(shuffledNames.map(baseCardName));
         const counts = {};
         for (const cn of (ps.mainDeck || [])) {
           if (!cardDB[cn]) continue;
@@ -253,7 +262,7 @@ module.exports = {
           // differ from each shuffled-back name as well as from each
           // other — `cardGalleryMulti` handles different-from-each-other
           // implicitly via name-collapsed gallery entries).
-          if (shuffledSet.has(cn)) continue;
+          if (shuffledSet.has(baseCardName(cn))) continue;
           counts[cn] = (counts[cn] || 0) + 1;
         }
         const deckGallery = Object.entries(counts)
@@ -261,7 +270,7 @@ module.exports = {
           .map(([name, count]) => ({ name, source: 'deck', count }));
 
         if (deckGallery.length > 0) {
-          const cap = Math.min(tutorBudget, deckGallery.length);
+          const cap = Math.min(tutorBudget, jeNameEinmal(deckGallery, c => c.name).length);
           // Mandatory step — by this point the player has already
           // committed to N shuffle-backs. The tutor count is locked to
           // their earlier choice; they pick from 0 to `cap` Creatures
@@ -271,6 +280,7 @@ module.exports = {
             cards:        deckGallery,
             selectCount:  cap,
             minSelect:    0,
+            distinctNames: true,
             title:        CARD_NAME,
             description:  `Choose up to ${cap} card${cap === 1 ? '' : 's'} with different names from your deck to add to your hand.`,
             confirmLabel: '🦝 Search!',
@@ -278,9 +288,9 @@ module.exports = {
           });
           if (pickDeck && Array.isArray(pickDeck.selectedCards)) {
             // W85c (Atta, Al 29.10.): „reveal them" ist EIN Aufdeck-Ereignis VOR dem Verschieben (gleichzeitig aufgedeckt → „exactly 1" gilt für die ganze Wahl).
-            const gewaehlt = pickDeck.selectedCards.slice(0, cap).filter(n => (ps.mainDeck || []).includes(n));
+            const gewaehlt = jeNameEinmal(pickDeck.selectedCards).slice(0, cap).filter(n => (ps.mainDeck || []).includes(n));
             const _ereignis = await engine.aufdeckTutorEreignis(pi, gewaehlt, CARD_NAME);
-            for (const name of pickDeck.selectedCards.slice(0, cap)) {
+            for (const name of gewaehlt) {
               if (_ereignis.geloescht.includes(name)) continue;
               await engine.actionAddCardFromDeckToHand(pi, name, {
                 source: CARD_NAME,

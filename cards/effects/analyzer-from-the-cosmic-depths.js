@@ -179,7 +179,7 @@ async function runMove(engine, inst, ctx) {
     confirmClass: 'btn-info',
     cancellable: true,
     exclusiveTypes: false,
-    maxPerType: { hero: 1, equip: 1 },
+    maxPerType: { hero: 1, equip: 1, area: 1, surprise: 1 },
   });
   if (!picked || picked.length === 0) return false;
   const tgt = allTargets.find(t => targetToPromptEntry(t).id === picked[0]);

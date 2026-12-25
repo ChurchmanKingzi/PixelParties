@@ -259,7 +259,7 @@ async function abgleichenNachWechsel(engine, ausser) {
     const liegt = engine.cardInstances.some(c => c.zone === 'area' && (c.name === welt.GIGA || c.name === welt.FASS));
     if (liegt) await welt.abgleichen(engine, ausser ? { ausserSchiff: ausser } : {});
     if (!ausser) {
-      for (let pi = 0; pi < (engine.gs.players || []).length; pi++) {
+      for (const pi of engine.seitenFolge()) {   // der Zugspieler zuerst (Entscheidung 61)
         if (engine.spielerIstVonAreasAusgenommen(pi)) await engine._checkReactiveHandLimits(pi);
       }
     }

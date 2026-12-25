@@ -42,6 +42,8 @@
 const CARD_NAME = 'Mystery Box';
 
 module.exports = {
+  // Von der Hand gespielt zieht die Karte nichts (nur `onMill`): keine Hand-/Zieh-Sperre graut sie aus. Ausdrücklich, weil der Loader sie sonst als reine Zieh-Karte markiert.
+  blockedByHandLock: false,
   // Must be active in multiple zones because the triggering
   // card (the milled copy) is in the deck, not this instance.
   // activeIn broadly so the hook registers for the player.

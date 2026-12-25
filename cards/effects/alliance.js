@@ -116,7 +116,6 @@ function andereZieleVorhanden(engine, a, b, info) {
   }
 
   const gs = engine.gs;
-  const cardDB = engine._getCardDB();
   for (let pi = 0; pi < engine.playerCount(); pi++) {
     const ps = gs.players[pi];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
@@ -128,9 +127,7 @@ function andereZieleVorhanden(engine, a, b, info) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    if (inst.counters?.treatAsEquip) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (cd && hasCardType(cd, 'Creature')) return true;
+    if (engine.istTarget(inst)) return true;
   }
   return false;
 }
@@ -275,7 +272,7 @@ module.exports = {
           title: CARD_NAME,
           description: "Choose the opponent's Hero to ally with. You two cannot choose each other with Attacks or non-Support Spells.",
           confirmLabel: '🤝 Ally',
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: „choose a Hero your opponent controls" — die Karte liegt schon an ihrem Wirt
           sourceCard: CARD_NAME,
           _skipPostTargetReactions: true,
         });

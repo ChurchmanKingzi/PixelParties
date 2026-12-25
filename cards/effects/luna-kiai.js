@@ -133,6 +133,14 @@ function kiaiBrandWert(engine, pi, helpers) {
   return wert - heatWaveKosten(engine, pi, ziel.heroIdx);
 }
 
+/** Big Gwen Guard („ignore the effects of all cards that are revealed in your hand by their own effects", Nr. 108): sind alle Handkopien durch sich selbst aufgedeckt, ruht auch „counts as an additional Action". */
+function ruhtUnterGwen(gs, pi, engine) {
+  const eng = engine || gs?._engineRef;
+  if (!eng || !require('./_crystals-shared').selfRevealEffectsSuppressed(eng, pi)) return false;
+  const kopien = eng.cardInstances.filter(c => c.zone === 'hand' && c.owner === pi && c.name === CARD_NAME);
+  return kopien.length > 0 && kopien.every(c => c.counters?._revealedThisTurn);
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -230,6 +238,7 @@ module.exports = {
   inherentAction: (gs, pi, heroIdx, engine) => {
     const ps = gs.players[pi];
     if (!ps) return false;
+    if (ruhtUnterGwen(gs, pi, engine)) return false;
     const live = liveOwnHeroes(gs, pi, engine);
     if (live.length === 0) return false;
     return live.every(({ hero }) => !!hero.statuses?.burned);

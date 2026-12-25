@@ -60,9 +60,9 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!hero?.name || hero.hp <= 0) return;
       const ps = engine.gs.players[pi];
-      if (!ps || ps.handLocked) return;
-
       const n = ctx.anzahl;
+      if (!ps || !require('./_draw-block-shared').ziehFrageLohnt(engine, pi, n)) return;
+
       const verschenkt = n > 1 ? `${n} cards` : (ctx.cardNames[0] || 'A card');
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,

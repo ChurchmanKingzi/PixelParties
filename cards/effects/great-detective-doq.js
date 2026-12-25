@@ -40,6 +40,8 @@
 
 const { isArtifactCreature } = require('./_hooks');
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
+
 const CARD_NAME = 'Great Detective Doq';
 const ATK_BONUS = 150;
 const DRAW_ON_HIT = 2;
@@ -105,7 +107,7 @@ async function runGuess(engine, pi, doqHeroIdx, doqSeite = pi) {   // Als Befund
   const oppIdx = engine.opponentOf(pi);
   const ops = engine.gs.players[oppIdx];
   const hand = ops?.hand || [];
-  if (hand.length === 0) return 0;
+  if (hand.length === 0 || gegnerHandGesperrt(engine.gs, pi)) return 0;
 
   // Welle 13 (Q118, Al: „Bestimme eine zufällige."): Der Kartentext sagt „choose a
   // random card" — die Gegnerkarte wird zufällig bestimmt, der Spieler klickt

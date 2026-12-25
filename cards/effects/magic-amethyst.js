@@ -227,6 +227,7 @@ module.exports = {
           player: engine.gs.players[oi]?.username, ability: entry.realName, hero: ops.heroes[hi]?.name,
         });
         engine.sync();
+        if (sInst.zone !== 'support') await engine.meldeHeldBetroffen(zielHeld, { sourceOwner: pi, source: CARD_NAME });
       }
       return await maybeKeepGemInHand(engine, pi, CARD_NAME);
     }
@@ -255,6 +256,8 @@ module.exports = {
           engine.log('magic_amethyst_discard', {
             player: engine.gs.players[oi]?.username, ability: chosen, hero: ops.heroes[hi]?.name,
           });
+          engine.sync();
+          await engine.meldeHeldBetroffen(zielHeld, { sourceOwner: pi, source: CARD_NAME });   // der HERO ist gewählt (Stellan, Charm of Balance)
         }
         engine.sync();
       }

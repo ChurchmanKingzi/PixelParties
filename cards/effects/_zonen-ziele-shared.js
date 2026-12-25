@@ -39,6 +39,11 @@ function kontrollierteZonenZiele(engine, kontrolleur, frei) {
   return out;
 }
 
+/** Name einer Spalte in Zonenlisten: Hero, „(KO)", ohne Hero (gelöscht) „Column N". */
+function spaltenName(hero, heroIdx) {
+  return hero?.name ? `${hero.name}${hero.hp <= 0 ? ' (KO)' : ''}` : `Column ${heroIdx + 1}`;
+}
+
 function zonenWahl(ziele, ids) {
   const t = Array.isArray(ids) && ids.length ? (ziele || []).find(z => z.id === ids[0]) : null;
   if (!t) return null;
@@ -55,13 +60,12 @@ function freieZonenZiele(owner, heroIdx, frei) {
 
 /**
  * ★ Wohin darf `pi` die Creature `inst` legen, deren Kontrolle er dauerhaft übernimmt („take permanent control … place it into a free Support Zone of any Hero you control": Dark Gear, Diplomacy,
- * Von Pixmarck, Jumper Spider, Liberation)? Nach KONTROLLE: die Zonen der eigenen Spalte (`engine.zonenRechtAmHeld`: nicht die eines dauerhaft abgegebenen Heroes; Spalten ohne Hero zählen, außer mit
- * `nurHelden`) und die der übernommenen Heroes der Gegenspalte. Schon gefiltert: gesperrte Zonen, „nur 1 Gigantisaur je Hero", Platz für Mehrzonen-Creatures; mit Alice-Teilung auch die
+ * Von Pixmarck, Jumper Spider, Liberation)? Nach KONTROLLE: die Zonen der eigenen Spalte (`engine.zonenRechtAmHeld`: nicht die eines dauerhaft abgegebenen Heroes; auch die eines GELÖSCHTEN Heroes zählt, Nr. 117) und die der übernommenen Heroes der Gegenspalte. Schon gefiltert: gesperrte Zonen, „nur 1 Gigantisaur je Hero", Platz für Mehrzonen-Creatures; mit Alice-Teilung auch die
  * Zone einer gleichnamigen Creature (zuerst).
  * @returns {Array<{owner:number, heroIdx:number, slotIdx:number, label:string}>}  zonePick-Zonen, `owner` = Brettseite. Ablegen: `uebernahmeAblegen`.
  */
-function uebernahmeZonen(engine, pi, inst, { nurHelden = false } = {}) {
-  const opts = { shareableFor: inst.name, ...(nurHelden ? { namedHeroesOnly: true } : {}) };
+function uebernahmeZonen(engine, pi, inst) {
+  const opts = { shareableFor: inst.name };
   const zonen = [
     ...engine.getFreeSupportZones(pi, opts).map(z => ({ ...z, owner: pi })),
     ...engine.getFreeSupportZones(pi, { ...opts, nachKontrolle: true }).filter(z => z.owner !== pi),
@@ -88,4 +92,4 @@ function uebernahmeAblegen(engine, pi, inst, zone, opts = {}) {
   return engine.actionTransferCreature(inst, zone.owner, zone.heroIdx, zone.slotIdx, { ...opts, ...(zone.owner !== pi ? { controller: pi } : {}) });
 }
 
-module.exports = { ZONEN_CONFIG, zonenZiele, kontrollierteZonenZiele, zonenWahl, freieZonenZiele, uebernahmeZonen, uebernahmeZonenAmHeld, gewaehlteZone, uebernahmeAblegen };
+module.exports = { spaltenName, ZONEN_CONFIG, zonenZiele, kontrollierteZonenZiele, zonenWahl, freieZonenZiele, uebernahmeZonen, uebernahmeZonenAmHeld, gewaehlteZone, uebernahmeAblegen };

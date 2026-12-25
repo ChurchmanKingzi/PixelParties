@@ -17,24 +17,18 @@
 //  Bild: `flesh_swarm` (Insektenschwarm umkreist den Helden und beißt).
 // ═══════════════════════════════════════════
 
+const { waehltMehr } = require('./_hero-wahl-shared');
+
 const CARD_NAME = 'Flesh-Eating Swarm Trap';
 const DAMAGE = 150;
 const ANIM_MS = 1500;
 const QUELL_TYPEN = new Set(['Spell', 'Attack', 'Potion', 'Artifact', 'Ability']);
 
-/** Kann einer meiner Helden die Karte wirken (lebt, nicht gefroren/betäubt, Stufe)? */
+/** Kann einer meiner Helden die Karte wirken? Dieselbe Prüfung wie im Fenster der Engine. */
 function kannWirken(gs, pi, engine) {
-  const ps = gs.players[pi];
-  if (!ps) return false;
-  const cardData = engine._getCardDB()[CARD_NAME];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen || hero.statuses?.stunned) continue;
-    if (engine.heroMeetsLevelReq(pi, hi, cardData)) return true;
-  }
-  return !!engine.fremderHeldKannStufe?.(pi, CARD_NAME);
+  return engine.reaktionsWirkerFuer(pi, CARD_NAME, module.exports, { spellInHand: true }).length > 0;
 }
+
 
 /** Schwarm auf den Helden und 150 Schaden. */
 async function beissen(engine, pi, ziel, casterIdx) {
@@ -62,10 +56,8 @@ module.exports = {
     if (!chain || chain.length < 1) return false;
     const link = chain[chain.length - 1];
     if (!link || !link.isInitialCard || link.owner === pi || link.fromBoard || link.isPlacement) return false;
-    const ziel = link.chosenHero;
-    if (!ziel || !Number.isInteger(ziel.heroIdx)) return false;
-    const hero = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-    if (!hero?.name || hero.hp <= 0) return false;
+    const ziel = link.chosenHero;   // nur gesetzt, wenn die Karte GENAU EINEN Hero und sonst nichts gewählt hat
+    if (!(gs.players[ziel?.owner]?.heroes?.[ziel?.heroIdx]?.hp > 0) || waehltMehr(link.cardName)) return false;
     if (engine.zielSeite({ type: 'hero', owner: ziel.owner, heroIdx: ziel.heroIdx }) !== link.owner) return false;   // „a Hero they control"
     return kannWirken(gs, pi, engine);
   },
@@ -74,15 +66,17 @@ module.exports = {
     if (!chain || myIndex === undefined || myIndex < 1) return;
     const link = chain[myIndex - 1];
     const eigen = chain[myIndex];
-    if (!link?.chosenHero) return;
+    const ziel = link?.chosenHero;
+    if (!ziel) return;
     if (engine._currentEffectSource) engine._currentEffectSource.chosenHeroHandled = true;   // das Zielfenster ② darf dieselbe Karte nicht noch einmal abfangen
     // „That card's effect becomes …": die Karte ist nicht negiert, sondern gespielt und bezahlt (Artifact-Kosten, Potion wird gelöscht); nur ihr eigener Effekt entfällt — auch als Permanent geht sie in die Ablage.
     engine.negateChainLink(chain, myIndex - 1, { ersetzt: true });
-    await beissen(engine, pi, link.chosenHero, eigen?.casterHeroIdx ?? eigen?.heroIdx);
+    await beissen(engine, pi, ziel, eigen?.casterHeroIdx ?? eigen?.heroIdx);
   },
 
   // ── ② Wahl im Effekt (Zielfenster) ──────────────────────────────
   isPostTargetReaction: true,
+  wahlGenauEinHero: true,   // fragt erst nach der freiwilligen Zusatzwahl der Karte (`_hero-wahl-shared`, Nr. 127)
   // Spielgestalter 16.12.2026: Auslöser ist das WÄHLEN eines Ziels („is chosen by …“) — Schläge ohne Zielwahl (Duel) bieten diese Reaktion nicht an.
   reagiertAufWahl: true,
 
@@ -90,9 +84,8 @@ module.exports = {
     if (opts?.heroChoiceIsCost) return false;   // die Heldenwahl ist nur der Kostenpunkt (Torchure), nicht das Ziel des Effekts
     const srcOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
     if (srcOwner < 0 || srcOwner === pi) return false;
-    const helden = (targetedHeroes || []).filter(t => t && t.type === 'hero');
-    if (helden.length !== 1 || (targetedHeroes || []).length !== 1) return false;   // „exactly 1 Hero"
-    const t = helden[0];
+    const t = (targetedHeroes || [])[0];
+    if ((opts?.anzahlGewaehlt ?? (targetedHeroes || []).length) !== 1 || t?.type !== 'hero' || waehltMehr(sourceCard?.name)) return false;   // „exactly 1 Hero" und nichts anderes (Spielgestalter 25.12.2026)
     if (engine.zielSeite(t) !== srcOwner) return false;   // „a Hero they control"
     // Nur eine Karte, die der Gegner AUS DER HAND gespielt hat (nicht Brett-Aktivierung/Platzierung).
     const es = engine._currentEffectSource;

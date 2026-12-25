@@ -75,8 +75,9 @@ module.exports = {
     impact: { type: 'sleep_zzz' }, impactMs: 260,
   },
 
+  // Blinded: nur eigene Ziele — ohne eigenen verwundeten Hero grau.
   requiresTarget: true,
-  // ^ Blinded-Gate (siehe `_hooks.js`).
+  blindedEigeneZiele: ({ engine, pi }) => verwundeteHelden(engine).some(t => engine.zielSeite(t, t.owner) === pi),
 
   // „This counts as an additional Action." — Main Phase inklusive.
   inherentAction: true,
@@ -100,7 +101,7 @@ module.exports = {
       const gs = engine.gs;
       const pi = ctx.cardOwner;
 
-      if (!engine.claimHOPT(HOPT_KEY, pi)) { gs._spellCancelled = true; return; }
+      if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) { gs._spellCancelled = true; return; }
 
       const ziele = verwundeteHelden(engine);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
@@ -110,9 +111,10 @@ module.exports = {
         description: `Choose a wounded Hero. It heals ${HEAL} HP but is Stunned for 1 turn.`,
         confirmLabel: '🌙 Tuck in',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: true,
+        nachZielwahl: () => engine.claimHOPT(HOPT_KEY, pi),   // „1 per turn" ist erst mit der bestätigten Wahl verbraucht
         previewCardName: CARD_NAME,
-        maxTotal: 1, minRequired: 1,
+        maxTotal: 1, minRequired: 1, trefferWahl: true,
         isHealing: true,
       });
       const ziel = ziele.find(t => t.id === (Array.isArray(wahl) ? wahl[0] : wahl));

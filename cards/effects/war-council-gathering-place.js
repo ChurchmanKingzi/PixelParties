@@ -107,7 +107,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       if (engine.spielerIstVonAreasAusgenommen(pi)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
-      if ((ps.gold || 0) < GOLD_COST || engine.goldSpendBlocked(pi)) return;   // G1 (A09-11): Goldsperre
+      if (!engine.canAffordGold(pi, GOLD_COST)) return;   // samt Kredit (Kent) und Goldsperre
 
       const script = loadCardEffect(summoned.name);
       if (!script?.creatureEffect || !script?.onCreatureEffect) return;

@@ -53,10 +53,10 @@ const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 const DECKS = {
   petra: { h: ["Madame Guillotine, the Great Equalizer", "Feral, the Fortress Breaker", "Nomu, Wanderer of Worlds"], a: ["Magic Arts", "Destruction Magic", "Training", "Leadership", "Wisdom"],
     m: ["The Great Clock Tower \"Big Gwen\"", "Spatial Crevice", "The Golden Gate", "Tree of Golden Apples", "Deepsea Castle", "Castle of the Light Brigade", "Skulltop Castle", "Bottomless Sand Hole", "Doom Clock", "Rioting Village", "Tearing Mountain", "Treasure Chest", "Golden Ankh", "Letter of Misinformations", "Wanted Poster", "Fireball", "Tea", "Juice"],
-    p: ["Elixir of Quickness", "Magnetic Potion"], k: ["The Great Clock Tower \"Big Gwen\"", "Spatial Crevice", "Feral, the Fortress Breaker", "Doom Clock"] },
+    p: ["Elixir of Quickness", "Magnetic Potion", "Planet in a Bottle"], k: ["The Great Clock Tower \"Big Gwen\"", "Spatial Crevice", "Feral, the Fortress Breaker", "Doom Clock"] },
   wilf: { h: ["Tarleinn the Traveler", "Legendary Explorer Dajan", "Codumbus, the Clueless Voyager"], a: ["Support Magic", "Summoning Magic", "Fighting", "Navigation", "Adventurousness"],
     m: ["Wheels", "Warhorse", "Swellpnir, Mount of Coolness", "Treasure Chest", "Hammer Horse", "Mountain Boars", "Cavalry", "Traveler from the Future", "Expedition", "Tarleinn's Floating Island", "Cottage at the Forest's Edge", "Heal", "Attack", "Quick Attack", "Golden Ankh", "Juice"],
-    p: ["Elixir of Quickness", "Healing Potion"], k: ["Wheels", "Hammer Horse", "Cavalry", "Tarleinn the Traveler"] },
+    p: ["Elixir of Quickness", "Healing Potion", "Horn in a Bottle"], k: ["Wheels", "Hammer Horse", "Cavalry", "Tarleinn the Traveler"] },
 };
 if (CG.addDeck) for (const [id, d] of Object.entries(DECKS)) CG.addDeck(id, d);
 if (DP.skill) Object.assign(DP.skill, { petra: 5, wilf: 4 });

@@ -72,7 +72,7 @@ module.exports = {
         description: `Deal ${damage} damage to a target. (${distinct} distinct Soul Shard${distinct === 1 ? '' : 's'} on the board × ${DAMAGE_PER_SHARD}.)`,
         confirmLabel: `🔥 ${damage} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: der Text kennt kein „may", die Creature liegt schon
       });
       if (!target) return;
 

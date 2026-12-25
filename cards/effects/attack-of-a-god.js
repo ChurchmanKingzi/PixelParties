@@ -73,7 +73,7 @@ module.exports = {
         description: `Choose a target — deal ${PRO_AREA} × ${n} = ${damage} damage to it.`,
         confirmLabel: `⚡ Attack of a God! (${damage})`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Areas sind schon in der Ablage
         condition: (t) => !(t.type === 'hero' && t.owner === heroOwner && t.heroIdx === heroIdx),
       });
       if (!target) return;

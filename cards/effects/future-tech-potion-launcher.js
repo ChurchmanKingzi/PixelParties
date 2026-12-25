@@ -37,6 +37,7 @@
 // ═══════════════════════════════════════════
 
 const { zaehleInAblage, waehleAusNamen } = require('./_future-tech-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { loesePotionAus, verbrauchePotion, potionBleibtLiegen } = require('./_potion-shared');
 
 const { spieleOderLoesche, istAnderePotionDeckKarte } = require('./_potion-deck-play-shared');
@@ -66,7 +67,7 @@ module.exports = {
     const gs = engine.gs;
     const pi = ctx.cardOwner ?? (inst.controller ?? inst.owner);   // Styx 28.9.: „you" = Kontrolleur
     const ps = gs.players[pi];
-    if (!ps || (ps.potionDeck || []).length === 0) return false;
+    if (!ps || (ps.potionDeck || []).length === 0 || deckAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]: nichts verlässt das Potion Deck
     // Potion-Sperre: nur wenn der Stapel überhaupt andere Karten enthält (Chaos-Diamond, Kerthwack, Pinta) — die sind keine Potions.
     if (engine.arePotionsLockedFor?.(pi) && !ps.potionDeck.some(n => istAnderePotionDeckKarte(engine, n))) return false;
     return zaehleInAblage(gs, pi, CARD_NAME) > 0;
@@ -87,7 +88,7 @@ module.exports = {
     if (wieViele <= 0) return false;
 
     const oben = (ps.potionDeck || []).slice(0, wieViele);
-    if (oben.length === 0) return false;
+    if (oben.length === 0 || deckAusgangGesperrt(engine, pi)) return false;
 
     const name = await waehleAusNamen(engine, pi, [...new Set(oben)], {
       source: 'potionDeck',

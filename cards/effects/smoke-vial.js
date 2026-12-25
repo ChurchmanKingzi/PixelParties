@@ -135,7 +135,7 @@ module.exports = {
 
     // Start of the opponent's turn that follows the caster's next turn
     // = just after the end of the caster's next turn. See header.
-    const expiresTurn = gs.turn + 3;
+    const expiresTurn = gs.turn + (gs.activePlayer === pi ? 3 : 2);   // im Zug des Gegners benutzt: mein nächster Zug folgt sofort
 
     // Smoke envelops all three opponent hero slots regardless of
     // alive/dead/immune state — the visual is part of the play, not the

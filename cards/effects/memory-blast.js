@@ -43,7 +43,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { uebernahmeZonen, uebernahmeAblegen } = require('./_zonen-ziele-shared');
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Memory Blast';
 const PRO_KARTE = 10;
@@ -161,10 +161,19 @@ module.exports = {
       }
 
       if (warMeine) {
-        // Erste freie Zone eines Heroes suchen, den ich führe (`owner` = Brettseite: auch ein übernommener, kein abgegebener).
-        // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"; „erst die geteilte Zone, DANN die erste leere"):
-        // mit Alice-Teilung des Zaubernden ist auch die Zone einer GLEICHNAMIGEN Creature ein Ziel und kommt zuerst. Auch Zonen besiegter Heroes zählen (`uebernahmeZonen`, wie jede dauerhafte Übernahme).
-        const ziel = uebernahmeZonen(engine, pi, inst)[0];
+        // Wohin sie zurückkehrt, wählt der Spieler (wie Rescue Mission, Liberation, Dark Gear): jede freie, unter Alice auch eine geteilte Zone der Heroes, die er führt, auch besiegter (`uebernahmeZonen`).
+        const zonen = uebernahmeZonen(engine, pi, inst);
+        let ziel = zonen[0];
+        if (zonen.length > 1) {
+          const wahl = await engine.promptGeneric(pi, {
+            type: 'zonePick', zones: zonen, title: CARD_NAME, heroShortcut: false,
+            description: `Place ${inst.name} into one of your free Support Zones.`,
+            showCardLeft: inst.name, previewCardName: CARD_NAME,
+            cancellable: false,   // pflichtwahl: das Ziel steht fest, die Karte ist gespielt
+          });
+          ziel = gewaehlteZone(zonen, wahl, pi) || zonen[0];
+          if (inst.zone !== 'support' || engine.kontrolleurVon(inst) === pi) { engine.sync(); return; }
+        }
         if (!ziel) {
           // Kein Platz — dann passiert schlicht nichts. „instead" laesst
           // keinen Rueckfall auf Schaden zu.

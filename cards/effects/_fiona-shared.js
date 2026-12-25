@@ -54,7 +54,7 @@ function findBaseFiona(engine, pi, heroIdx) {
 function supportCards(engine, owner, heroIdx, excludeInstId) {
   return engine.cardInstances.filter(c =>
     c.id !== excludeInstId &&
-    c.owner === owner && c.zone === 'support' && c.heroIdx === heroIdx,
+    c.zone === 'support' && engine.physicalSide(c) === owner && c.heroIdx === heroIdx,
   );
 }
 

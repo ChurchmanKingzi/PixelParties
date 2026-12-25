@@ -122,6 +122,11 @@ function cpuPaarWert(engine, a, b) {
 }
 
 module.exports = {
+  /** Androphobia: 2 Ziele EINER Seite — der Nutzer mit einer eigenen Creature oder zwei Creatures derselben Seite. */
+  androphobiaKandidat: ({ engine, pi }) => {
+    const zahl = (seite) => engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && engine.kontrolleurVon(c) === seite && engine._istKreaturenInstanz(c) && !engine.kreaturWahlGesperrt(c, pi)).length;
+    return zahl(pi) >= 1 || engine.opponentsOf(pi).some(o => zahl(o) >= 2);
+  },
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte — ein geblendeter Held darf nur EIGENE Ziele waehlen; spielbar nur, wenn sein Kontrolleur mindestens zwei Ziele hat („2 targets that are controlled by the same player").
@@ -161,7 +166,7 @@ module.exports = {
         confirmClass: 'btn-danger',
         description: 'Choose 2 targets controlled by the same player. They swap their current and max HP (and Attack stat).',
         confirmLabel: '🪆 Swap!',
-        maxTotal: 2, minRequired: 2, sameBy: 'kontrolleur',
+        maxTotal: 2, minRequired: 2, genauNoetig: true, sameBy: 'kontrolleur',
         cancellable: true,
       });
       const ids = Array.isArray(r) ? r : (r ? [r] : []);

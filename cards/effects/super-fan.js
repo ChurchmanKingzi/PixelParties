@@ -18,17 +18,16 @@
 //  `onCreatureEffect` (engine-HOPT je Instanz, bei nicht-`false`-Rückgabe; keine Aktion): die oberste Deckkarte fliegt in die Bildmitte, dreht sich um und BLEIBT
 //  dort liegen, bis entschieden ist, wohin sie kommt (beide Spieler sehen sie). Ist sie eine ABILITY, wird sie SOFORT (kein „may") an einen Helden angelegt,
 //  den du kontrollierst — „as an additional attachment", also ohne das Anlegen des Helden für diesen Zug zu verbrauchen (`skipAbilityGivenCheck`), „if possible":
-//    • tauglicher Held: lebendig, dein eigener (kein an den Gegner verliehener) und mit Platz für die Karte (`canAttachAbilityToHero` → `abilityZielZone`:
+//    • tauglicher Held: lebendig, von dir kontrolliert (`heroesControlledBy`: auch ein übernommener Gegner-Hero, kein verliehener eigener) und mit Platz für die Karte (`canAttachAbilityToHero` → `abilityZielZone`:
 //      freie Zone oder gleichnamiger Stapel unter Stufe 3, verwahrte/versiegelte Zonen, `restrictedAttachment` wie Divinity bleibt draußen). Die Zonenregeln
 //      sind EXAKT die des normalen Anlegens; nur das Zug-Kontingent entfällt.
 //    • mehrere taugliche Helden: der Spieler wählt bei liegender Karte (Heldenwahl `abilityAttachTarget`, ohne Abbruch; ein Klick auf eine bestimmte
-//      Ability Zone wählt auch den Platz); genau einer → direkt. Dann fliegt die Karte aus der Mitte auf den Platz (Flugziel `dest: 'ability'`) und wird mit
+//      Ability Zone wählt auch den Platz; mit einem übernommenen Hero unter den Zielen: Klick auf den Hero); genau einer → direkt. Dann fliegt die Karte aus der Mitte auf den Platz (Flugziel `dest: 'ability'`) und wird mit
 //      allen Anlege-Hooks angelegt (`attachAbilityFromHand` über den Durchgang `handZugangSync(… 'transit')`, kein Handflug). Kein Mischen: das Aufdecken ist
 //      keine Suche.
 //    • kein Held kann sie aufnehmen / keine Ability / Deck-Entnahme gesperrt („Otherwise") → der Spieler legt die Karte oben oder unten auf das Deck (sie liegt dabei
 //      in der Mitte und fliegt danach rückwärts umgedreht zurück ins Deck).
 //  Ohne Karte im Deck ist der Effekt nicht aktivierbar.
-//  Grenze: Von Styx/Charm LEIHWEISE gehaltene Helden der Gegenseite sind keine Ziele (die Heldenwahl kennt nur eigene Helden).
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  `play_zone_animation` `fan_cheer` (Pixelart, Hülle `ppSalve`; Vorlage: das Kartenbild — der Fan mit dem Leuchtstab und die Herzen) läuft AUF DEM DECK
@@ -51,19 +50,15 @@ const kosten = makeDiscardCostSummon({
   description: `Discard ${KOSTEN_ANZAHL} Ability cards from your hand to summon ${CARD_NAME} as an additional Action.`,
 });
 
-/** Eigene Helden (Slot-Indizes), die `name` JETZT als zusätzliche Anlage aufnehmen könnten — leer = „if possible" scheitert. */
+/** Kontrollierte Heroes (`{ phys: Brettseite, heroIdx }`), die `name` JETZT als zusätzliche Anlage aufnehmen könnten — leer = „if possible" scheitert. */
 function moeglicheHelden(engine, pi, name) {
   const cd = engine._getCardDB()[name];
   if (!cd || !hasCardType(cd, 'Ability')) return [];
   if (!engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return [];      // Deck-Entnahme gesperrt → nichts anzulegen
-  const ps = engine.gs.players[pi];
-  const out = [];
-  (ps?.heroes || []).forEach((h, hi) => {
-    if (!h?.name || h.hp <= 0) return;
-    if (engine.heroSideOf(pi, h) !== pi) return;                                 // nur Helden, die ich kontrolliere (kein verliehener Held)
-    if (engine.canAttachAbilityToHero(pi, name, hi)) out.push(hi);
-  });
-  return out;
+  return engine.heroesControlledBy(pi)
+    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0
+      && engine.canAttachAbilityToHero(pi, name, heroIdx, physOwner !== pi ? { heroOwner: physOwner, byEffect: true } : undefined))
+    .map(({ physOwner, heroIdx }) => ({ phys: physOwner, heroIdx }));
 }
 
 module.exports = {
@@ -106,39 +101,51 @@ module.exports = {
       const helden = moeglicheHelden(engine, pi, top);
       let ziel = null;
       if (helden.length > 0) {
-        let heroIdx = helden[0];
+        let wirt = helden[0];
+        const nurEigene = helden.every(h => h.phys === pi);
         let wunsch = -1;
         let wunschSupport = -1;
-        if (helden.length > 1) {
+        if (helden.length > 1 && nurEigene) {
           const wahl = await engine.promptGeneric(pi, {
-            type: 'abilityAttachTarget', cardName: top, eligibleHeroIdxs: helden,
+            type: 'abilityAttachTarget', cardName: top, eligibleHeroIdxs: helden.map(h => h.heroIdx),
             skipAbilityGiven: true,                          // zusätzliche Anlage: der Client blendet die „einmal pro Zug"-Sperre aus
             title: CARD_NAME,
             description: `Attach "${top}" to one of your Heroes as an additional attachment.`,
             cancellable: false,
           });
-          if (wahl && typeof wahl.heroIdx === 'number' && helden.includes(wahl.heroIdx)) heroIdx = wahl.heroIdx;
+          wirt = helden.find(h => h.heroIdx === wahl?.heroIdx) || wirt;
           if (wahl && typeof wahl.zoneSlot === 'number') wunsch = wahl.zoneSlot;
           if (wahl && typeof wahl.supportSlot === 'number') wunschSupport = wahl.supportSlot;
+        } else if (helden.length > 1) {
+          // Mit übernommenem Hero unter den Wirten: Klick auf den Hero (die Anlege-Maske kennt nur die eigene Reihe) — wie Pressed Skill.
+          const ids = await engine.promptEffectTarget(pi, helden.map(h => ({
+            id: `hero-${h.phys}-${h.heroIdx}`, type: 'hero', owner: h.phys, heroIdx: h.heroIdx, cardName: engine.gs.players[h.phys].heroes[h.heroIdx].name,
+          })), {
+            title: CARD_NAME, source: CARD_NAME, description: `Attach "${top}" to one of your Heroes as an additional attachment.`,
+            confirmLabel: '💖 Attach', confirmClass: 'btn-info', maxTotal: 1, greenSelect: true, previewCardName: top,
+            cancellable: false,   // pflichtwahl: „immediately attach it …, if possible"
+          });
+          wirt = helden.find(h => `hero-${h.phys}-${h.heroIdx}` === ids?.[0]) || null;   // leer = die Wahl wurde negiert (Party Crasher)
         }
         // 24.10.: echte Ability Zone ODER Support Zone (Xal, Xalibur); hoechstens EIN Stapel je Ability.
-        const ort = await engine.abilityOrtWaehlen(pi, pi, heroIdx, top, { wunschZone: wunsch, wunschSupport, wunschArt: wunschSupport >= 0 ? 'support' : undefined });
-        if (ort && oberste(engine, pi) === top) ziel = { heroIdx, ort };
+        const ort = wirt && await engine.abilityOrtWaehlen(pi, wirt.phys, wirt.heroIdx, top, { wunschZone: wunsch, wunschSupport, wunschArt: wunschSupport >= 0 ? 'support' : undefined });
+        if (ort && oberste(engine, pi) === top) ziel = { ...wirt, ort };
         // ★ Welle 14 (Al, Q5): Resistance blockt das Anlegen per Effekt — vor jeder Kartenbewegung; die Karte geht dann den „Otherwise"-Weg (oben/unten).
-        if (ziel && await engine.abilityAnlegenDurchResistanceBlockiert(pi, pi, ziel.heroIdx, CARD_NAME, { heldGewaehlt: true })) ziel = null;
+        if (ziel && await engine.abilityAnlegenDurchResistanceBlockiert(pi, ziel.phys, ziel.heroIdx, CARD_NAME, { heldGewaehlt: nurEigene || helden.length === 1 })) ziel = null;
       }
       if (ziel) {
         // Die Karte fliegt aus der Mitte in ihre Ability Zone; gebucht wird mit der Landung.
-        await gibFrei(engine, pi, key, top, { dest: ziel.ort.art === 'support' ? 'support' : 'ability', destHeroIdx: ziel.heroIdx, destSlotIdx: ziel.ort.slot, destSide: pi });
+        await gibFrei(engine, pi, key, top, { dest: ziel.ort.art === 'support' ? 'support' : 'ability', destHeroIdx: ziel.heroIdx, destSlotIdx: ziel.ort.slot, destSide: ziel.phys });
         freigegeben = true;
         const entnommen = await engine.takeFromPile(pi, 'deck', top, { source: CARD_NAME });
         if (entnommen) {
           engine.handZugangSync(pi, top, { von: 'transit', source: CARD_NAME });   // Durchgang zur Anlage, keine Suche
           const res = await engine.attachAbilityFromHand(pi, top, ziel.heroIdx, {
             skipAbilityGivenCheck: true, resistanzGeprueft: true, keinFlug: true,
+            ...(ziel.phys !== pi ? { heroOwner: ziel.phys, byEffect: true } : {}),
             ...(ziel.ort.art === 'support' ? { targetSupportSlot: ziel.ort.slot, targetZoneArt: 'support' } : { targetZoneSlot: ziel.ort.slot }),
           });
-          if (res?.success) angelegtAn = ps.heroes[ziel.heroIdx]?.name || true;
+          if (res?.success) angelegtAn = engine.gs.players[ziel.phys].heroes[ziel.heroIdx]?.name || true;
           else engine.log('super_fan_fizzle', { player: ps.username, card: top });
         }
       }

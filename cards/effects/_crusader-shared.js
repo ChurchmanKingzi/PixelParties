@@ -189,7 +189,7 @@ async function zugEndeKreislauf(ctx, selbstName) {
       cancellable: false,
     });
     if (!wahl?.cardName) return;
-    gewaehlt = galerie.find(g => g.name === wahl.cardName) || null;
+    gewaehlt = galerie.find(g => g.name === wahl.cardName && g.source === wahl.source) || galerie.find(g => g.name === wahl.cardName) || null;   // dieselbe Karte in Hand UND Deck: die angeklickte Quelle
   }
   if (!gewaehlt) return;
 

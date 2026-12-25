@@ -60,7 +60,8 @@ function ziele(engine, wirker = null) {
     heroes.forEach((h, hi) => {
       if (!h?.name || h.hp <= 0) return;
       const t = { id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name };
-      if ((h.hp > HELD_HP_GRENZE && !h.heldKreatur) || !erreicht(h)) t.ineligible = true;   // „any Creature": Hulijing, solange sie eine Creature ist, ohne HP-Grenze
+      if ((wirker && wirker.seite === pi && wirker.heroIdx === hi)   // der Angreifer ist kein Ziel seiner Attack
+        || (h.hp > HELD_HP_GRENZE && !h.heldKreatur) || !erreicht(h)) t.ineligible = true;   // „any Creature": Hulijing, solange sie eine Creature ist, ohne HP-Grenze
       out.push(t);
     });
   }
@@ -84,9 +85,13 @@ function hoechstesKreaturLevel(engine, pi) {
 module.exports = {
   // Als Ruling (Al 28.10.): diese Attack richtet nie Schaden an (besiegt statt Schaden) — Schadens-Pfeile und Magic Topaz sind an ihr nicht ankettbar (`_arrows-shared`: `arrowTriggerCondition`).
   dealsNoAttackDamage: true,
+  zielwahlIstTreffer: true,   // die eine Wahl dieser Attack IST ihr Ziel (Definitely not Andras, Niehts „same target")
+  gegenZielMoeglich: (engine, { heroIdx, feld, ziel }) => ziele(engine, { seite: feld, heroIdx }).some(t => t.id === ziel.id && !t.ineligible),
 
   activeIn: ['hand'],
+  // Blinded: nur eigene Ziele — ohne eigenes besiegbares Ziel grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi, seite, heroIdx }) => ziele(engine, { seite, heroIdx }).some(t => !t.ineligible && engine.zielSeite(t, t.owner) === pi),
   opponentCannotReact: true,   // Kettenfenster der Karte selbst (Engine)
   cannotBeNegated: true,       // Brett-Waechter / Spell-Schilde (Engine); auch Future Tech Doomsday Bomb am eigenen Helden zündet nicht (Spielgestalter 22.12.2026: „Assault gewinnt hier")
 
@@ -127,6 +132,7 @@ module.exports = {
           // Abbruch legt die Karte zurueck auf die Hand (`_spellCancelled`,
           // Wächter check-spell-cancel). Vor der Wahl ist nichts sichtbar.
           cancellable: true, maxTotal: 1, minRequired: 1,
+          trefferWahl: true, zweitListe: () => ziele(engine, { seite: ctx.cardHeroOwner ?? pi, heroIdx }),
         });
         if (!gewaehlt || gewaehlt.length === 0) { gs._spellCancelled = true; return; }
         const ziel = kandidaten.find(t => t.id === gewaehlt[0] && !t.ineligible);

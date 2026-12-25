@@ -20,7 +20,7 @@
 //    is in hand.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME = 'Shanty Harpyformer';
 const ABILITY_NAME = 'Navigation';
@@ -45,7 +45,7 @@ module.exports = {
       if (!ps) return;
 
       // Check if any Navigation Ability exists in deck
-      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
+      if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       const hasCopy = (ps.mainDeck || []).includes(ABILITY_NAME);
       if (!hasCopy) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al)
 
@@ -68,7 +68,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
     // Z6 (A07-23): die Kopie kommt aus dem DECK auf die Hand - unter Hand-/Such-Sperre bliebe nur der Abwurf.
-    if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return false;
+    if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return false;
     // W5b-Z6 (Al, Welle 5: "Shanty braucht die zweite Karte unbedingt"): nach dem Abwurf der Navigation muss noch mindestens
     // eine Handkarte zum Aufdecken da sein - sonst nicht aktivierbar, nichts verbraucht.
     return (ps?.hand || []).includes(ABILITY_NAME) && (ps.hand || []).length >= 2;

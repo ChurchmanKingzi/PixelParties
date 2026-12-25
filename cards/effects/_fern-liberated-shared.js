@@ -114,7 +114,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
 }
 
 /**
- * Spielgestalter 23.12.2026: Der angelegte Fern bleibt unter der Kontrolle SEINES Beherrschers, egal wer den Wirt gerade kontrolliert — nur er darf ihn von Hand lösen
+ * Spielgestalter 23.12.2026: Der angelegte Fern bleibt unter der Kontrolle SEINES Beherrschers, nicht des Wirts — nur er darf ihn von Hand lösen (wechselt der Wirt den Kontrolleur, legt sich Fern ab: `abgleichen`, Nr. 120)
  * (`equipEffektNachKartenkontrolle` im Skript), und unter ihm steht Fern nach der Heimkehr wieder. Sein Schutz gilt dagegen immer dem Wirt.
  * Gemerkt wird das an der Karte selbst (`engine.kontrolleurVon(inst)`: `controller`, auf fremder Brettseite dazu `counters.crossSideControlled`).
  */
@@ -207,4 +207,31 @@ async function zurueck(engine, inst, opts = {}) {
   return true;
 }
 
-module.exports = { CARD_NAME, istAusgeruestet, freiePlaetze, moeglicheWirte, ausruesten, zurueck, nachUmhaengen, kontrolleZurueck };
+/**
+ * Der angelegte Fern, dessen Heimplatz `seite`/`heimIdx` ist, kommt in seine Heldenzone zurück, weil ein Effekt den HERO dort verlangt (Rückgabe von Open Invitation, Abstieg durch
+ * ???, the Throne Robber). @returns {Promise<boolean>} true = er liegt wieder dort
+ */
+async function heimholen(engine, seite, heimIdx) {
+  const inst = engine.cardInstances.find(c => istAusgeruestet(c) && c.zone === 'support' && c.counters._fernHeimSeite === seite && c.counters._fernHeimIdx === heimIdx);
+  return !!inst && await zurueck(engine, inst, { grund: 'unequipped' });
+}
+
+/**
+ * ★ Nr. 120: Gehört der Hero, an dem Fern liegt, nicht mehr Ferns Spieler (Übernahme, Ende einer Leihe, Rückgabe …), legt sie sich sofort selbst ab und steht wieder in ihrer Hero Zone.
+ * Läuft bei jedem gemeldeten Kontrollwechsel (`runHooks`: onTakeControl/onControlReturned), bei Love Shot (ohne Meldung) und wenn Fern selbst den Kontrolleur wechselt.
+ */
+async function abgleichen(engine) {
+  for (const inst of engine.cardInstances.filter(c => istAusgeruestet(c) && c.zone === 'support')) {
+    const seite = engine.physicalSide(inst);
+    const wirt = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
+    if (wirt?.name && inst.zone === 'support' && engine.heroSideOf(seite, wirt) !== engine.kontrolleurVon(inst)) await zurueck(engine, inst, { grund: 'unequipped' });
+  }
+}
+
+/** Führt `pi` einen angelegten, lebenden Fern? Er bleibt sein Hero: der Spieler hat nicht verloren (Nr. 120). */
+function haeltAmLeben(engine, pi) {
+  return engine.cardInstances.some(c => istAusgeruestet(c) && c.zone === 'support' && engine.kontrolleurVon(c) === pi
+    && (engine.gs.players[c.counters._fernHeimSeite]?.heroes?.[c.counters._fernHeimIdx]?._fernVakant?.snap?.hp ?? 0) > 0);
+}
+
+module.exports = { abgleichen, haeltAmLeben, CARD_NAME, istAusgeruestet, heimholen, freiePlaetze, moeglicheWirte, ausruesten, zurueck, nachUmhaengen, kontrolleZurueck };

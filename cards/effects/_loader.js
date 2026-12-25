@@ -112,6 +112,8 @@ const NON_DRAW_PATTERNS = [
   // Artefakt) und „Shard of Chaos" (loescht Handkarten) als reine
   // Such-Karten und waeren unter der Such-Sperre faelschlich
   // unspielbar geworden.
+  // Status entfernen ist kein Ziehen (Elixir of Recovery blieb unter der Hand-Sperre ganz ungespielt)
+  'cleanseHeroStatuses', 'cleanseCreatureStatuses',
   'negateChainLink', 'actionNegate', 'negateSpell',
   'actionDeleteCard', 'deleteCard', 'actionDeleteFromHand',
 ];

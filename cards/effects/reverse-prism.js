@@ -45,6 +45,7 @@ function eigeneZiele(engine, pi, targets) {
       const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || !(hero.hp > 0)) continue;
       if (engine.zielSeite(t) !== pi) continue;
+      if (engine.hasEffectImmunity(t.owner, t.heroIdx)) continue;   // „would be hit": schon geschützt (erste Kopie, Test Flight …)
       const id = `hero-${t.owner}-${t.heroIdx}`;
       if (gesehen.has(id)) continue;
       gesehen.add(id);
@@ -54,7 +55,7 @@ function eigeneZiele(engine, pi, targets) {
       if (!inst || inst.zone !== 'support') continue;
       const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
       if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
-      if (engine.kontrolleurVon(inst) !== pi) continue;
+      if (engine.kontrolleurVon(inst) !== pi || engine.creatureHasEffectImmunity(inst)) continue;
       const seite = engine.physicalSide(inst);
       const id = `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`;
       if (gesehen.has(id)) continue;
@@ -74,6 +75,7 @@ module.exports = {
   isPostTargetReaction: true,
   // Das Fenster liefert auch die gewählten KREATUREN aus der allgemeinen Zielwahl (sonst sähe die Karte dort nur Helden).
   postTargetKreaturWahl: true,
+  fragtJeKarteEinmal: true,   // das Kreaturen-Nachfenster (Schaden) fragt nach einem Nein nicht noch einmal
 
   eigeneZiele,
   quelleZaehlt,
@@ -97,7 +99,7 @@ module.exports = {
       confirmLabel: '🔺 This one!',
       confirmClass: 'btn-danger',
       maxTotal: 1,
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: der GEGNER wählt, die Reaktion ist gespielt
       ignoreUntargetable: true,
       source: CARD_NAME,
       sourceCardName: CARD_NAME,
@@ -109,7 +111,7 @@ module.exports = {
     const quelle = alsQuelle(sourceCard);
     for (const t of verschont) {
       if (t.type === 'hero') engine.grantEffectImmunity(t.owner, t.heroIdx, quelle, { ueberFenster: true });
-      else if (t.cardInstance) engine.grantCreatureEffectImmunity(t.cardInstance, quelle, { ueberFenster: true });
+      else if (t.cardInstance) engine.grantCreatureEffectImmunity(t.cardInstance, quelle, { ueberFenster: true, unberuehrt: true });
     }
 
     const slot = (t) => (t.type === 'hero' ? -1 : t.slotIdx);

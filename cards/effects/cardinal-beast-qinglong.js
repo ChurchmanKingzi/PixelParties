@@ -12,6 +12,7 @@ const { hasCardType } = require('./_hooks');
 module.exports = {
   // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
   moatIgnoriert: true,
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: „unaffected by all cards and effects" gilt schon beim Eintritt
   creatureEffect: true,
 
   // Always commit the active. See cardinal-beast-zhuque.js for full
@@ -56,7 +57,7 @@ module.exports = {
       if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
       const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
       if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
-      if (hasCardType(cd, 'Creature') && (inst.counters?.currentHp ?? cd.hp ?? 0) <= 0) continue;
+      if (hasCardType(cd, 'Creature') && (inst.counters?.currentHp ?? 1) <= 0) continue;
       const seite = engine.physicalSide(inst);
       targets.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
     }
@@ -71,7 +72,7 @@ module.exports = {
     // Pre-damage post-target hand-reaction window.
     await engine.preDamageMultiTargetWindow(
       { name: 'Cardinal Beast Qinglong', owner: pi, heroIdx },
-      selectedTargets,
+      selectedTargets, { gewaehltVon: oppIdx },
     );
 
     // ★ v1333: Trefferschleife im geteilten Modul (`_kettenblitz-shared`)

@@ -302,13 +302,9 @@ module.exports = {
     // Stamp BEFORE the move so a chain that fires inside actionMoveCard
     // (onCardLeaveZone, etc.) sees the lock as already in effect.
     _stampHopt(gs, `${HOPT_BOUNCE_PREFIX}:${ctrl}`);
-    // actionMoveCard handles: onCardLeaveZone hook, support→hand
-    // animation broadcast, removal from support zone array, push
-    // into hand array, instance zone update. The destination hand
-    // is `inst.owner`'s (matching the engine's standard support→hand
-    // routing — see actionMoveCard's HAND case).
-    // W16e (C05-07, Vorbild Moonlight Butterfly W6): „this Creature you control … to YOUR hand" — gestohlen: Hand des Kontrolleurs (`toPlayer`).
-    await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: ctrl, toPlayer: ctrl });
+    // „this Creature you control … to YOUR hand": Ziel ist die Hand des Kontrolleurs. Kein `toPlayer`: `ctrl` ist bei einer Leihe nur für diesen Effekt (Lovely Teddy, Singing …) der Nutzer,
+    // `actionMoveCard` beendet die Leihe vor der Bewegung.
+    await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: ctrl });
     engine.log('spawn_mother_bounce', {
       owner: inst.owner, hero: engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx]?.name,
     });

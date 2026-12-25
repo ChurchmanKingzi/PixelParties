@@ -17,7 +17,7 @@ const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 
 module.exports = {
   // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
-  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+  spellPlayCondition: (gs, pi, engine) => !gegnerHandGesperrt(gs, pi) && (!engine || (gs.players[engine.opponentOf(pi)]?.hand || []).length > 0),   // leere Gegnerhand: wirkungslos
 
   hooks: {
     onPlay: async (ctx) => {

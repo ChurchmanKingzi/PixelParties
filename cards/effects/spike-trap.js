@@ -18,6 +18,8 @@
 //  nicht mehr.
 // ═══════════════════════════════════════════
 
+const { resolveAttacker } = require('./_hooks');
+
 const CARD_NAME = 'Spike Trap';
 const SPIKE_DAMAGE = 200;
 const COUNTER_DISCARD_COST = 2;
@@ -56,8 +58,7 @@ module.exports = {
     const dmgType = sourceInfo.damageType;
     const damageTypeOk = dmgType === 'attack' || /_spell$/.test(dmgType || '');
     if (!cardTypeOk && !damageTypeOk) return false;
-    const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
-    return !!(attacker?.name && attacker.hp > 0);
+    return !!resolveAttacker(engine, sourceInfo);   // Skeleton Priest, Demon's Gate …: der Angreifer ist die wirkende Creature, nie der Hero über ihr
   },
 
   async onSurpriseActivate(ctx, sourceInfo) {
@@ -82,7 +83,7 @@ module.exports = {
         description: `Deal ${SPIKE_DAMAGE} damage to any target.`,
         confirmLabel: '💥 200 Damage!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       if (!telekineseZiel) return null;
@@ -117,7 +118,7 @@ module.exports = {
         // the eligible set so the same slot can't be picked twice.
         // Boris erlässt den ganzen Abwurf (beide Karten) mit EINER Antwort, vor der ersten Wahl.
         // Ambush the Scout: das Fenster öffnet, sobald der Zielspieler „ich werfe ab" gewählt hat — er negiert damit die Spike Trap, ohne die Karten zu verlieren.
-        if (await engine.checkHandInteractionReaction(oppPi, 'discard', { byPi: ownerPi, count: COUNTER_DISCARD_COST, sourceName: CARD_NAME, verschachtelt: true })) {
+        if (await engine.checkHandInteractionReaction(oppPi, 'discard', { byPi: ownerPi, count: COUNTER_DISCARD_COST, sourceName: CARD_NAME, verschachtelt: true, freiwillig: true })) {
           engine.log('spike_trap_countered', { player: opp.username, by: CARD_NAME });
           engine.sync();
           return null;
@@ -180,14 +181,16 @@ module.exports = {
 
     // Counter declined / not affordable: deal 200 to the attacker and
     // negate the triggering Attack/Spell.
-    const attacker = gs.players[sourceInfo.owner]?.heroes?.[sourceInfo.heroIdx];
-    if (attacker?.name && attacker.hp > 0) {
+    const angreifer = resolveAttacker(engine, sourceInfo);
+    if (angreifer) {
+      const k = angreifer.kreatur;
       engine._broadcastEvent('play_zone_animation', {
-        type: 'red_cut', owner: sourceInfo.owner,
-        heroIdx: sourceInfo.heroIdx, zoneSlot: -1,
+        type: 'red_cut', owner: k ? engine.physicalSide(k) : angreifer.owner,
+        heroIdx: k ? k.heroIdx : angreifer.heroIdx, zoneSlot: k ? k.zoneSlot : -1,
       });
       await engine._delay(400);
-      await engine.actionDealDamage(source, attacker, SPIKE_DAMAGE, 'decay_spell', {   // W47a: Spell-Schaden (vorher 'other')
+      if (k) await engine.actionDealCreatureDamage(source, k, SPIKE_DAMAGE, 'decay_spell', { sourceOwner: ownerPi, canBeNegated: true });
+      else await engine.actionDealDamage(source, angreifer.held, SPIKE_DAMAGE, 'decay_spell', {   // W47a: Spell-Schaden (vorher 'other')
         _skipReactionCheck: true,
         festesZiel: true,   // Vergeltung trifft immer den Angreifer (Als Ruling 9.10.)
       });

@@ -69,7 +69,8 @@ async function schluepfen(ctx) {
   });
   const gewaehlt = wahl.find(e => e.name === picked?.cardName) || wahl[0];
   await engine.summonFromDeck(pi, gewaehlt.name, platz.heroIdx, platz.zoneSlot, {
-    mode: 'place', source: CARD_NAME, ...(platz.owner !== pi ? { heldSeite: platz.owner } : {}),
+    mode: 'place', source: CARD_NAME, hookExtras: { _tributePaid: true },   // durch ein Opfer beschworen (Rubin, Drowned Remains), wie Loyal Rottweiler
+    ...(platz.owner !== pi ? { heldSeite: platz.owner } : {}),
   });
   engine.sync();
 }

@@ -22,7 +22,10 @@
 //  hat Resistance einen Teil abgefangen, prallt die ganze Wirkung dieser
 //  Auflösung am Helden ab (Merker `engine.resistanceAbfangMerken`, Folge-
 //  Teile fängt die Engine ohne Block ab). „cannot be negated" (`piercing`)
-//  geht durch. Anhängsel/Ausrüstung abräumen fragt 'unequip'.
+//  geht durch. Abilities, Ausrüstung und
+//  Anhängsel sind nicht der Hero: Karten, die nur sie treffen (Rain of
+//  Death, Divine Gift of Forgetting, Mine! Mine! Mine!, Disarm, Blind
+//  Destruction …), gehen durch (Nr. 131/132, 25.12.2026).
 //
 //  Block counter tracked on gs._resistanceBlocks
 //  (keyed by "playerIdx:heroIdx") and reset each

@@ -96,6 +96,7 @@ module.exports = {
 
     // Per-target status selection — sequential prompts
     const cleanseActions = []; // [{target, statuses: [key]}]
+    const gefragt = [];   // Ziele, bei denen wirklich eine Frage kam (ein einziger Status wählt sich selbst): nur dorthin führt „Cancel" zurück
 
     for (let ti = 0; ti < targets.length; ti++) {
       const target = targets[ti];
@@ -120,12 +121,14 @@ module.exports = {
         });
 
         if (result === null) {
-          // Cancelled — go back
-          if (ti === 0) return { aborted: true }; // Back to targeting selection
-          ti -= 2; // Will be incremented by for loop, so effectively goes back 1
-          cleanseActions.pop(); // Remove last action
+          // Cancelled — zurück zur letzten beantworteten Frage, sonst zur Zielwahl
+          const davor = gefragt.pop();
+          if (davor === undefined) return { aborted: true };
+          cleanseActions.length = davor;
+          ti = davor - 1;   // die Schleife zählt gleich wieder hoch
           break;
         } else {
+          if (!result.autoGewaehlt) gefragt.push(ti);
           cleanseActions.push({ target, statuses: result.selectedStatuses || [] });
           break;
         }

@@ -31,6 +31,8 @@
 
 const { isCreatureSource, resolveSourceCreature, istUngelegteCreatureSurprise } = require('./_hooks');
 
+const { freierAusloeser } = require('./_freier-ausloeser-shared');
+
 const CARD_NAME = 'Man-Eater Birds';
 const DAMAGE = 50;
 const FRESS_MS = 1250;     // bis die Raben die Creature gefressen haben (deckt sich mit `man_eater_swarm` im Client)
@@ -46,8 +48,6 @@ module.exports = {
   // 'surprise' für den Auslöser, 'support' für den Zugende-Effekt nach der Platzierung.
   activeIn: ['surprise', 'support'],
 
-  canTelekinesisActivate: false,
-
   /** Der Held der Surprise Zone wird von einem Creature-Effekt getroffen. */
   surpriseTrigger(gs, ownerIdx, heroIdx, sourceInfo, engine) {
     if (!sourceInfo || sourceInfo.owner == null || sourceInfo.owner < 0) return false;
@@ -62,10 +62,16 @@ module.exports = {
     return undefined;
   },
 
-  async onSurpriseActivate(ctx, sourceInfo) {
+  async onSurpriseActivate(ctx, ausloeser) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const seite = ctx.cardHeroOwner ?? pi;                  // Brettseite des entsprechenden Helden
+    // Telekinesis & Co. (Nr. 119): „that Creature" ist frei wählbar, am Helden gibt es nichts zu negieren. Ohne (gewünschte) Creature werden nur die Vögel beschworen.
+    const frei = !!ausloeser?.telekinesis;
+    const sourceInfo = await freierAusloeser(ctx, ausloeser, {
+      types: ['creature'], title: CARD_NAME, description: 'You may choose a Creature and defeat it.', confirmLabel: '🐦 Devour!', cancellable: true,
+    });
+    if (!sourceInfo) return null;
     const inst = istUngelegteCreatureSurprise(engine, sourceInfo) ? null : resolveSourceCreature(engine, sourceInfo);
     // Die Quelle für die Immunität: die Creature selbst (Instanz-ID) bzw. — bei einer noch nicht gelegten Creature-Surprise — ihr Name.
     const quelle = inst || { name: sourceInfo.cardName, cardName: sourceInfo.cardName, instId: sourceInfo.cardInstance?.id ?? null };
@@ -91,6 +97,7 @@ module.exports = {
       engine.sync();
       await engine._delay(NACH_MS);
     }
+    if (frei) return null;
     // „Negate any effects … on the corresponding Hero": nur dieser Held ist für diese Auflösung gegen die Quelle immun (kein `effectNegated`: die anderen Ziele bleiben betroffen).
     engine.grantEffectImmunity(seite, ctx.cardHeroIdx, quelle, { ueberFenster: true, nurQuelle: true });
     engine.log('man_eater_immune', { player: engine.gs.players[pi]?.username, hero: engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx]?.name, source: sourceInfo.cardName });

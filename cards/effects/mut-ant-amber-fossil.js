@@ -25,7 +25,7 @@ module.exports = {
   activeIn: ['support'],
   creatureEffect: true,
   requiresTarget: true,
-  hookPriority: -10,   // nach den anderen Stapel-Haken: „becomes 0" ist das letzte Wort
+  hookPriority: { beforeCreatureDamageBatch: -10 },   // nach den anderen Stapel-Haken: „becomes 0" ist das letzte Wort
 
   canActivateCreatureEffect(ctx) { return !erstarrt(ctx); },
 
@@ -34,7 +34,7 @@ module.exports = {
     if (erstarrt(ctx)) return false;
     const n = shared.mitBonus(engine, ctx.cardOwner, SCHADEN);
     const ziele = await ctx.promptMultiTarget({
-      types: ['hero', 'creature'], side: 'any', min: 2, max: 2,
+      types: ['hero', 'creature'], side: 'any', min: 2, max: 2, genauNoetig: true,
       baseDamage: n, damageType: 'creature', title: CARD_NAME,
       description: `Choose exactly 2 targets and deal ${n} damage to each.`,
       confirmLabel: `⚡ ${n}!`, confirmClass: 'btn-danger', cancellable: true,

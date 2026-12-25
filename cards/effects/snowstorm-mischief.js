@@ -22,6 +22,7 @@ module.exports = {
   // also fuer Engine und CPU-Pilot keine AoE-Karte gewesen.
   // Deshalb von Hand deklariert (Waechter `check-aoe-text`).
   hitsMultipleTargets: true,
+  requiresTargetKind: 'creatureOnBoard',   // ohne eine betreffbare Creature wirkungslos → unspielbar
 
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.

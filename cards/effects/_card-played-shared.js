@@ -7,7 +7,7 @@
 //  Kartenart meldet sich ein anderer (Stand 23.10.):
 //
 //    Spell / Attack      `afterSpellResolved`   (Name `ctx.spellName`, Spieler `ctx.casterIdx`)
-//    Creature, Ability,  `onCardEnterZone`      (Name `ctx.enteringCard.name`, Spieler = Kontrolleur)
+//    Creature, Ability,  `onCardEnterZone`      (Name `ctx.enteringCard.name`, Spieler = `engine.kartenSpieler(ctx)`)
 //      Equipment, Surprise, Area, Attachment
 //    Potion              `afterPotionUsed`      (`ctx.potionName`, `ctx.potionOwner`)
 //    Normal-Artifact     `afterArtifactUsed`    (`ctx.artifactName`, `ctx.playerIdx`)
@@ -73,8 +73,7 @@ function kartenSpielBeobachter(trigger) {
       if (!entering) return;
       if (ctx._verwahrungRueckkehr) return;
       if (ctx._isMove) return;   // verschoben oder übernommen, nicht gespielt
-      // Kontrolle statt Seite (Styx 28.9.): gespielt hat der Kontrolleur.
-      const spieler = ctx._engine.effektiveSeiten(entering).controller ?? entering.owner;
+      const spieler = ctx._engine.kartenSpieler(ctx);   // wer sie gespielt hat — nicht der Kontrolleur (Plant Golem, Powder Keg … landen beim Gegner)
       if (entering.name === ctx._engine._currentResolvingPlayName()) return;
       // Al 23.10.: bei Surprises zählt die AKTIVIERUNG, nicht das verdeckte Setzen (`onSurpriseActivated` unten bzw. `afterSpellResolved`).
       if (ctx.toZone === 'surprise') return;

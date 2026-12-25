@@ -354,12 +354,14 @@ module.exports = {
         .slice()
         .sort((a, b) => (b.cd.level || 0) - (a.cd.level || 0));   // stufe-ok: Mischief-Militia-Kreaturen
 
+      for (const c of summonOrder) if (!c.vorrat) c.handInst = engine._findHandInstanceAt(pi, c.handIdx);   // genau die angeklickten Kopien (gleichnamige können verschiedene Stufen haben)
+      const handPlatz = (c) => { const i = c.handInst ? engine.handPlatzVon(pi, c.name, c.handInst) : -1; return i >= 0 ? i : ps.hand.indexOf(c.name); };
       const summonedNames = [];
       for (let i = 0; i < summonOrder.length; i++) {
         const c = summonOrder[i];
         // Re-resolve hand index — prior summons spliced their copies
-        // out so positions have shifted. Re-find by name.
-        const handIdx = c.vorrat ? (ps.creationZone || []).indexOf(c.name) : ps.hand.indexOf(c.name);
+        // out so positions have shifted.
+        const handIdx = c.vorrat ? (ps.creationZone || []).indexOf(c.name) : handPlatz(c);
         if (handIdx < 0) continue; // race
 
         // Re-compute eligible host slots from current board state.
@@ -466,7 +468,7 @@ module.exports = {
         // Splice the consumed copy + untrack the hand inst, then play
         // the canonical hand→board flight animation so the visual
         // matches a normal-summon drag-and-drop.
-        const realIdx = c.vorrat ? -1 : ps.hand.indexOf(c.name);
+        const realIdx = c.vorrat ? -1 : handPlatz(c);
         if (realIdx >= 0) engine.takeFromPileSync(ps, 'hand', realIdx);
         const handInst = c.vorrat ? null : engine.entnommeneHandinstanz(pi, c.name);
         if (handInst) engine._untrackCard(handInst.id);
@@ -528,8 +530,8 @@ module.exports = {
         description: `Choose ${freezeMax} target(s) to Freeze for 1 turn.`,
         confirmLabel: '❄️ Freeze!',
         confirmClass: 'btn-info',
-        cancellable: false,
-        maxTotal: freezeMax,
+        cancellable: false,   // pflichtwahl: die Creatures sind schon beschworen
+        maxTotal: freezeMax, trefferWahl: true,
         minRequired: freezeMax,
       });
       let frozenCount2 = 0;

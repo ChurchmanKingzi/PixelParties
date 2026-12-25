@@ -32,7 +32,7 @@
 //  im selben Moment ausgeloest, danach faellt der Schaden.
 // ═══════════════════════════════════════════
 
-const { hasCardType, heldSeite } = require('./_hooks');
+const { heldSeite } = require('./_hooks');
 const { isTutorableArea } = require('./_area-shared');
 
 const CARD_NAME = 'Spirit of the Barbarian Sword';
@@ -42,13 +42,8 @@ const DAMAGE = 100;
 /** Traegt dieser Held das Schwert? (Nach EFFEKTIVER Identitaet.) */
 function hatSchwert(engine, pi, heroIdx) {
   return (engine.cardInstances || []).some(c =>
-    c.zone === 'support' && c.owner === pi && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === heroIdx
     && !c.faceDown && (c.counters?._effectOverride || c.name) === SWORD);
-}
-
-/** Liegt mindestens eine Area auf dem Brett? */
-function areaCount(gs) {
-  return (gs.areaZones || []).reduce((n, z) => n + ((z || []).length), 0);
 }
 
 /** Alle Ziele, die der Gegner kontrolliert — Helden UND Kreaturen. */
@@ -68,8 +63,7 @@ function gegnerZiele(engine, pi) {
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== oppIdx) continue;
-    const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     ziele.push({ type: 'creature', owner: inst.owner, heroIdx: inst.heroIdx, inst });
   }
   return ziele;
@@ -124,7 +118,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (areaCount(engine.gs) < 1) return false;
+    if (engine.entfernbareAreas().length < 1) return false;
     // Als Ruling (Al 27.10.): Reality Crack („You cannot play another Area for the rest of the turn") sperrt auch „bring … directly into play" — die Aktivierung ist dann ausgegraut (nichts wird abgeraeumt).
     if (engine.areaSpielGesperrt(pi, { direkt: true })) return false;
     if (engine.spielerIstVonAreasAusgenommen(pi)) return false;   // W82 (Shipwrecked): keine Area ins Spiel bringen
@@ -139,7 +133,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (areaCount(gs) < 1) return false;              // Kosten nicht zahlbar
+    if (engine.entfernbareAreas().length < 1) return false;   // Kosten nicht zahlbar
     if (engine.areaSpielGesperrt(pi, { direkt: true })) return false;   // Als Ruling (Al 27.10.): Reality-Crack-Sperre (s. `canActivateCreatureEffect`)
     if (engine.spielerIstVonAreasAusgenommen(pi)) return false;   // W82 (Shipwrecked): keine Area ins Spiel bringen
 

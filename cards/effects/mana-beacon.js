@@ -28,9 +28,12 @@
 //  isn't sent to any pile — it's gone from the
 //  game entirely).
 //
-//  Gated by spellPlayCondition: grayed out in
-//  hand while there are zero Pollution Tokens on
-//  the board.
+//  The granted Spell may be used by ANY Hero of the
+//  player that can use it (no "with the user").
+//
+//  Grayed out while it could do nothing at all: no
+//  swap (hand card for Token) and no Pollution
+//  Spell any Hero could use afterwards.
 // ═══════════════════════════════════════════
 
 const {
@@ -39,12 +42,21 @@ const {
   _removeTokenInstance,
 } = require('./_pollution-shared');
 const { loadCardEffect } = require('./_loader');
+const { andereHandIndizes, handIndicesWithoutResolving } = require('./_hand-resolve');
 
 const CARD_NAME = 'Mana Beacon';
 
-/** Spell, dessen Effekt Pollution Tokens legt. */
-function legtTokens(engine, name) {
-  return engine._getCardDB()[name]?.cardType === 'Spell' && !!loadCardEffect(name)?.placesPollutionTokens;
+/** Der geschenkte Guss: ein Spell, dessen Effekt Pollution Tokens legt. */
+const GUSS = { allowedCardTypes: ['Spell'], cardNameFilter: (n) => !!loadCardEffect(n)?.placesPollutionTokens, skipAbilities: true };
+
+/** Karten gegen Tokens tauschen: mindestens eine andere Handkarte und ein Token (aus Crestinas Vorrat gespielt zählt jede Handkarte). */
+const kannTauschen = (engine, ps) => andereHandIndizes(ps, CARD_NAME).length > 0 && countAllPollutionTokens(engine) > 0;
+
+/** Könnte danach irgendein eigener Hero einen Pollution-Spell wirken? */
+function kannWirken(engine, pi) {
+  if (engine._manaBeaconPrueft) return false;   // die Handprüfung fragt jede Karte, auch Mana Beacon selbst
+  engine._manaBeaconPrueft = true;
+  try { return engine.canPerformImmediateActionAnyHero(pi, GUSS); } finally { engine._manaBeaconPrueft = false; }
 }
 
 module.exports = {
@@ -63,8 +75,7 @@ module.exports = {
     if (!engine) return true;
     // „Discard any number of cards" schließt 0 ein (Spielgestalter 23.12.2026): auch ohne Token oder ohne Abwurfkarte spielbar, solange die Karte etwas bewirken kann —
     // Karten gegen Tokens tauschen oder danach einen Pollution-Spell wirken.
-    if ((ps.hand || []).length >= 2 && countAllPollutionTokens(engine) > 0) return true;
-    return (ps.hand || []).some(n => n !== CARD_NAME && legtTokens(engine, n));
+    return kannTauschen(engine, ps) || kannWirken(engine, pi);
   },
 
   hooks: {
@@ -72,23 +83,14 @@ module.exports = {
       const engine = ctx._engine;
       const gs = ctx.gameState;
       const pi = ctx.cardOwner;
-      const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       if (!ps) return;
 
       const totalTokens = countAllPollutionTokens(engine);
 
-      // Eligible hand cards = everything except the spell itself (still in
-      // hand during resolution). Track by hand INDEX so duplicate names
-      // don't collapse into one pick.
-      const eligibleIndices = [];
-      for (let i = 0; i < ps.hand.length; i++) {
-        if (i === ps.hand.indexOf(ctx.cardName) && ps.hand[i] === ctx.cardName) {
-          // Skip the first occurrence of Mana Beacon itself — the resolving copy.
-          continue;
-        }
-        eligibleIndices.push(i);
-      }
+      // Eligible hand cards = everything except the resolving copy itself (from
+      // Crestina's pool it isn't in hand: a second Mana Beacon there is a normal card).
+      const eligibleIndices = handIndicesWithoutResolving(ps);
 
       const maxExchange = Math.min(eligibleIndices.length, totalTokens);
 
@@ -163,7 +165,7 @@ module.exports = {
           description: `Click ${discardedCount} Pollution Token${discardedCount === 1 ? '' : 's'} to evaporate.`,
           confirmLabel: '☁️ Evaporate!',
           confirmClass: 'btn-info',
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: die Karten sind schon abgeworfen
           maxTotal: discardedCount,
           minRequired: discardedCount,
         });
@@ -181,48 +183,13 @@ module.exports = {
       engine.sync();
       await engine._delay(300);
 
-      // ── Step 3: offer an immediate Pollution-placing Spell ──
-      // Unchanged from the previous implementation — register a one-shot
-      // additional-action type keyed to `placesPollutionTokens: true`.
-      const cardDB = engine._getCardDB();
-      const typeId = 'mana_beacon_placer';
-      engine.registerAdditionalActionType(typeId, {
-        label: 'Play a Pollution Spell',
-        allowedCategories: ['spell'],
-        filter: (cardData) => {
-          if (!cardData) return false;
-          if (cardData.cardType !== 'Spell') return false;
-          const script = loadCardEffect(cardData.name);
-          return !!script?.placesPollutionTokens;
-        },
-      });
-      engine.grantAdditionalAction(ctx.card, typeId);
-
-      const eligibleHandSpells = (ps.hand || []).filter(n => {
-        const cd = cardDB[n];
-        if (!cd || cd.cardType !== 'Spell' || engine.isHandPlayLocked(pi, n)) return false;
-        const script = loadCardEffect(n);
-        return !!script?.placesPollutionTokens;
-      });
-
-      if (eligibleHandSpells.length === 0) {
-        engine.expireAdditionalAction(ctx.card);
-        engine.log('mana_beacon', {
-          player: ps.username, discarded: discardedCount,
-          removed: removalList.length, cast: false, reason: 'no_eligible_spell',
-        });
-        return;
-      }
-
-      const actionResult = await engine.performImmediateAction(pi, heroIdx, {
+      // ── Step 3: „You may then immediately use a Spell …" — mit JEDEM eigenen Hero, der ihn benutzen kann (wie Spider Dance; kein „with the user") ──
+      const actionResult = engine.canPerformImmediateActionAnyHero(pi, GUSS) ? await ctx.performImmediateActionAnyHero({
         title: CARD_NAME,
-        description: 'You may immediately play a Pollution-placing Spell.',
-        allowedCardTypes: ['Spell'],
-        cardNameFilter: (n) => !!loadCardEffect(n)?.placesPollutionTokens,
-        skipAbilities: true,
-        heroOwner: ctx.cardHeroOwner ?? pi,   // übernommener Nutzer: seine Brettseite, nicht der eigene Hero am gleichen Platz
-      });
-      engine.expireAdditionalAction(ctx.card);
+        description: 'You may immediately play a Pollution-placing Spell with any Hero.',
+        ...GUSS,
+        cancellable: true,
+      }) : null;
 
       engine.log('mana_beacon', {
         player: ps.username,

@@ -83,7 +83,7 @@ module.exports = {
       cancellable: true,
       cancelLabel: '✕ Cancel',
       maxTotal: ANZAHL,
-      minRequired: ANZAHL,
+      minRequired: ANZAHL, genauNoetig: true,
       exclusiveTypes: false,
       redSelect: true,
       previewCardName: CARD_NAME,

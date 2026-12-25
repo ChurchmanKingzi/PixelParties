@@ -49,7 +49,6 @@
 //  level-/lock-check gates the bad cases.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Heat Wave';
@@ -117,7 +116,6 @@ function targetCanBeBurned(engine, t, quelle = null) {
  */
 function collectTargets(engine, pi, casterHeroIdx) {
   const gs = engine.gs;
-  const cardDB = engine._getCardDB();
   const targets = [];
   const kreatur = casterHeroIdx >= 0 ? kreaturAlsAnwender(engine) : null;   // Demon's Gate wirkt: ausgenommen ist sie, nicht ihr Wirts-Hero
   for (const tpi of engine.seitenFolge()) {
@@ -135,8 +133,7 @@ function collectTargets(engine, pi, casterHeroIdx) {
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== tpi || inst.zone !== 'support') continue;
       if (inst.faceDown || (kreatur && inst === kreatur.inst)) continue;
-      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!engine.istTarget(inst)) continue;
       targets.push({
         type: 'creature',
         owner: engine.physicalSide(inst),

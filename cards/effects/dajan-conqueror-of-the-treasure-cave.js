@@ -7,7 +7,7 @@
 //   Explorer Dajan' you control while you have 60 or more Gold.
 //   You may once per turn play an Artifact with a set Cost from your
 //   hand without paying its Cost."   (Text verschaerft 30.8.: Artefakte
-//   mit selbstgerechneten Kosten — `manualGoldCost` — sind ausgenommen.)
+//   mit veränderlichen Kosten — `engine.hatFestenPreis` — sind ausgenommen.)
 //
 //  ── AUFSTIEG ───────────────────────────────────────────────────────
 //  `ascensionCondition`: Basis-Dajan lebt und der Spieler hat >= 60
@@ -39,7 +39,7 @@ function artifactInHand(ps, cardDB, engine) {
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): Hand + Vorrat.
   const pi = engine?.gs?.players?.indexOf(ps);
   const liste = (engine && pi >= 0) ? engine.handUndVorratListe(pi) : (ps.hand || []);
-  return liste.some(n => hasCardType(cardDB[n], 'Artifact') && !require('./_loader').loadCardEffect(n)?.manualGoldCost);   // „with a set Cost": X-Kosten zählen nicht
+  return liste.some(n => hasCardType(cardDB[n], 'Artifact') && (!engine || engine.hatFestenPreis(n)));   // „with a set Cost": X-Kosten zählen nicht
 }
 
 /** Styx 28.9.: Gehoert der scharfe Riegel DIESEM Dajan (Seite + Index)? */

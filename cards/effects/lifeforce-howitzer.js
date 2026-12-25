@@ -16,6 +16,7 @@ const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Hei
 module.exports = {
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
+  damageCap: 200,   // „This damage cannot exceed 200" (Engine `_attackDeckelFuer`)
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
@@ -144,10 +145,8 @@ module.exports = {
       await engine._delay(400);
 
       // Deal damage — Kontrolle statt Seite (Styx 28.9.): Schaden des
-      // Kontrolleurs („you may choose"), der Held steht auf `heroOwner`
-      // (Bauform der Charme-Zauber, server doPlaySpell).
-      const feld = ctx.cardHeroOwner ?? ctx.cardOriginalOwner;
-      const dmgSource = { name: 'Lifeforce Howitzer', owner: pi, heroOwner: feld, heroIdx };
+      // Kontrolleurs („you may choose").
+      const dmgSource = { name: 'Lifeforce Howitzer', owner: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
       if (target.type === 'hero') {
         const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (tgtHero && tgtHero.hp > 0) {

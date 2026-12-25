@@ -38,7 +38,6 @@
 //    (status + arrow riders, etc.).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Rocket Sneeze';
 const MAX_TRIGGER_DAMAGE = 50;
@@ -179,14 +178,12 @@ async function _spreadDamage(engine, pi, targetCtrlPi, source, amount, type) {
     if (h?.name && h.hp > 0) heroHits.push({ hi, po: physOwner });
   }
 
-  const cardDB = engine._getCardDB();
   const creatureHitIds = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if ((inst.controller ?? inst.owner) !== targetCtrlPi) continue;
     if (inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     creatureHitIds.push(inst.id);
   }
 

@@ -115,10 +115,11 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       if (opts.erste && out.length) return;
       const name = liste[handIdx];
       if (out.some(e => e.name === name && e.source === source)) continue;
+      if (source === 'hand' && engine.handEinsatzGesperrt(pi, name)) continue;
       const cd = db[name];
       if (!cd || !hasCardType(cd, 'Creature') || !isSummonablePileCreature(cd, name)) continue;
       // Level ≤ 1 % der HP (ganzzahlig gerechnet); die Handkopie trägt ihre wirksame Handstufe (Rocky Slime & Co.)
-      if (engine.effectiveCardLevel(cd, pi, source === 'hand' ? { handIdx } : {}) * 100 > hpVorher) continue;
+      if (engine.kreaturStufeIn(pi, name, source, source === 'hand' ? handIdx : undefined) * 100 > hpVorher) continue;   // je Fundort: eine im Deck liegende, dauerhaft gesenkte Creature zählt gesenkt
       const sc = loadCardEffect(name);
       if (sc?.summonOnlyViaOwnEffect) continue;                                       // „You cannot summon this Creature, except with its own effect"
       if (source === 'deck' && sc?.summonOnlyFromHand) continue;                      // Ifrit: „cannot be summoned from anywhere, except your hand"
@@ -133,7 +134,7 @@ function taugliche(engine, gs, pi, heroIdx, hpVorher, opts = {}) {
       out.push({ name, source });
     }
   };
-  pruefe((ps.hand || []).filter(n => !engine.handEinsatzGesperrt(pi, n)), 'hand');
+  pruefe(ps.hand || [], 'hand');
   if (!(opts.erste && out.length) && !engine._isSearchBlocked(pi, { source: CARD_NAME }, 'deck') && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) pruefe(ps.mainDeck || [], 'deck');
   return out.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));
 }

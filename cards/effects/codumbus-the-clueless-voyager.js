@@ -31,11 +31,13 @@
 //    Frage.
 // ═══════════════════════════════════════════
 
+const { isArtifactCreature } = require('./_hooks');
+
 const CARD_NAME = 'Codumbus, the Clueless Voyager';
 
 const TYPE_GROUPS = [
   { id: 'action', label: '⚔️ Attack / Spell / Creature', description: 'Any Attack, Spell or Creature card.',
-    match: (cd) => cd?.cardType === 'Attack' || cd?.cardType === 'Spell' || /(^|\/)Creature($|\/)/.test(cd?.cardType || '') },
+    match: (cd) => cd?.cardType === 'Attack' || cd?.cardType === 'Spell' || /(^|\/)Creature($|\/)/.test(cd?.cardType || '') || isArtifactCreature(cd) },   // Artifact Creature: trifft beide Ansagen (Ruling 9.10.)
   { id: 'ability', label: '✨ Ability', description: 'Any Ability card.',
     match: (cd) => cd?.cardType === 'Ability' },
   { id: 'artifact', label: '🪄 Artifact', description: 'Any Artifact card.',

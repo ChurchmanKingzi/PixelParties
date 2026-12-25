@@ -51,7 +51,7 @@ function heroHasEquipment(ps, heroIdx, cardDB, engine) {
     if (slot.length === 0 || engine?.platzVerdeckt?.(seite, heroIdx, si)) continue;   // verdeckt: keine Identität
     if (engine) {
       // Use centralized equip detection (handles treatAsEquip, Hero-in-support, etc.)
-      const inst = engine.cardInstances.find(c => c.owner === seite && c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === si);
+      const inst = engine.cardInstances.find(c => c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx && c.zoneSlot === si);
       if (engine.isEquipInZone(slot[0], inst) && !engine.countsAsAbilityInZone(slot[0], inst)) return true;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
     } else {
       const cd = cardDB[slot[0]];
@@ -91,7 +91,7 @@ module.exports = {
     if (!(ps.mainDeck || []).includes('Fighting')) return false;
 
     const taugt = (hi, seite, hero) => !!hero?.name && hero.hp > 0
-      && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated
+      && !hero.statuses?.frozen && !hero.statuses?.stunned && !(engine ? engine.heroAbilityLevelsBlanked(seite, hi) : hero.statuses?.negated)
       && heroCanAcceptFighting(gs.players[seite], hi, engine, seite);
     return engine ? engine.irgendeinHeld(pi, taugt) : (ps.heroes || []).some((h, hi) => taugt(hi, pi, h));
   },

@@ -23,7 +23,7 @@
 // ═══════════════════════════════════════════
 
 const { monkeeGoldTrigger, eligibleSummonZones, goldSourceVerbraucht, verbraucheGoldSource,
-  investHoptUsed, markInvestHopt, payInvestCounters, heroesWithInvest,
+  investHoptUsed, investHoptKeys, markInvestHopt, payInvestCounters, heroesWithInvest,
 } = require('./_monkee-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
@@ -149,7 +149,7 @@ module.exports = {
           placeOpts: { countAsSummon: true, animationType: 'summon', fireHooks: true },
         });
         // v1349: „as an additional Action" — als ausgefuehrte Aktion melden.
-        if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst);
+        if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, undefined, { eigenerPreis: true });   // der Preis ist das Gold
         else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME);
         // `source: 'discard'` heisst: die Primitive nimmt die Karte SELBST
         // aus dem Ablagestapel. Vorher haendisch zu spleissen liess sie
@@ -174,6 +174,8 @@ module.exports = {
   // Klammer, die ihn in den Archetyp einbindet. Alles Gemeinsame
   // (Kandidatensuche, Auswahl, Abbuchen, Einmal-pro-Zug je Instanz)
   // steht in `_monkee-shared.js`.
+  creatureEffectHoptKeys: investHoptKeys,   // Field Standard löst diese Sperre mit
+
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     if (ctx.card?.zone !== 'support') return false;
@@ -238,10 +240,10 @@ module.exports = {
     // Deshalb haelt der Schutz auch, wenn Resilient Monkee das Brett
     // verlaesst — und braucht keinen Aufraeum-Hook.
     // `gs.turn` zaehlt je HALBZUG hoch, der naechste eigene Zug ist
-    // also turn + 2.
+    // also turn + 2 (im Gegnerzug + 1).
     // Engine-direkt (1.12.2026): der Schild ist eine Wirkung auf die gewählte Kreatur — `actionKreaturWirkung` fragt „unaffected by …"
     // und das Schutzfenster (Cool Rescuer Monia & Co.); prallt er ab, ist der Effekt verbraucht (Kosten bezahlt), die Kreatur unverändert.
-    const gewirkt = await engine.actionKreaturWirkung(ziel, { _monkeeShieldUntilTurn: engine.gs.turn + 2 },
+    const gewirkt = await engine.actionKreaturWirkung(ziel, { _monkeeShieldUntilTurn: engine.gs.turn + (engine.gs.activePlayer === pi ? 2 : 1) },
       ctx.card || { name: CARD_NAME, owner: pi }, { sourceOwner: pi, art: 'buff', detail: 'damage_shield' });
     if (!gewirkt) { engine.sync(); return true; }
     // v347: Schild-Animation am Ziel. Der KLANG haengt am Log-Ereignis

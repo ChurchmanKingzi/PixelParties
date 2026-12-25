@@ -55,7 +55,7 @@ function hatEthan(engine, pi) {
 
 /** Zonen, in die `pi` Ethan jetzt beschwören darf — dieselbe Frage wie in `sofortAusHandBeschwoeren` (Sperren, Status, Stufe, auch übernommene Heroes). */
 function freieZonen(engine, pi) {
-  return engine._reaktionGesperrt(pi) ? [] : eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
+  return engine._reaktionGesperrt(pi, CARD_NAME) ? [] : eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
 }
 
 module.exports = {
@@ -140,6 +140,7 @@ module.exports = {
     const engine = ctx._engine;
     return !hatEthan(engine, ctx.cardOwner);
   },
+  canSummon: (ctx) => !hatEthan(ctx._engine, ctx.cardOwner),   // Anzeige: die zweite Kopie ist ausgegraut
 
   /** CPU: eine Gratis-Kreatur, die beiden Seiten die Stufen senkt. */
   cpuResponse(engine, kind, promptData) {

@@ -159,7 +159,7 @@ const SZENEN = {
     const g = await game({ heroes: [{ sup: ['Mummy Token', 'Pollution Token', 'Lucky Puppet Laki'] }] }, { heroes: [{ sup: ['Cyclson', 'Bird', 'Pollution Token'] }] });
     g.on(/Cyclson/, { optionId: 'defeat' }, { p: 0 }); await g.end(); await g.end(); return [g.sup(0)[0], g.sup(1)[0], g.hp(0, 1), g.hp(1, 1)];
   },
-  // Bulwark Snake: Accidental Dodge, Barrier of Faith und Test Flight verhindern die 80 Schaden nicht — ohne die Schlange schon; andere Effekte (Burn) bleiben aus
+  // Bulwark Snake: Accidental Dodge, Barrier of Faith und Test Flight negieren die ganze Karte auf dem Hero, auch die 80 Schaden (Nr. 92)
   bollwerk: async () => {
     const r = [];
     for (const [karte, schutz, abil] of [['Quick Attack', 'Accidental Dodge', 'Luck'], ['Quick Attack', 'Barrier of Faith', 'Support Magic'], ['Fireball', 'Test Flight', 'Magic Arts'], ['Burning Finger', 'Barrier of Faith', 'Support Magic']]) { const z = [];

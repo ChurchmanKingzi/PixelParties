@@ -66,7 +66,14 @@ const SUN_SWORD     = 'The Sun Sword';
 const KILL_FLAG     = '_taioKilledOppHero';
 
 module.exports = {
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { _refreshAscension({ _engine: engine, attachedHero: engine.gs.players[pi]?.heroes?.[hi], cardHeroOwner: pi, cardHeroIdx: hi }); },
+
   activeIn: ['hero'],
+
+  // Negiert, Frozen oder Stunned: die erhaltenen +20 bleiben (Spielgestalter 23.12.2026), neue Artifacts zählen erst danach; abgelegte nehmen ihren Bonus immer mit.
+  passivRuht: (engine, inst, ruht) => { if (!ruht) _grantForExistingEquipment(engine._createContext(inst, {})); },
+  bypassStatusFilterHooks: ['onCardLeaveZone', 'onEquipLost'],
 
   /**
    * Engine-queried level-reduction hook. `heroIdx` (5th arg) is the
@@ -280,6 +287,7 @@ function _hasHighCostArtifactEquipped(engine, ownerIdx, heroIdx) {
  */
 function _grantForExistingEquipment(ctx) {
   const engine = ctx._engine;
+  if (engine.isCardPassiveDormant(ctx.card)) return;
   const ownerIdx = ctx.cardHeroOwner ?? ctx.cardOwner;   // Styx 28.9.: Brettseite
   const heroIdx  = ctx.cardHeroIdx;
   for (const inst of engine.cardInstances) {

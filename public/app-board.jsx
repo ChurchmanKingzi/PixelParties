@@ -7196,7 +7196,7 @@ function TempesteRainOverlay() {
  * Zielwahl der Zone getrennt — die Zone bleibt fuer Potion-Ziele
  * zustaendig, die Karte fuer ihre eigene Aktivierung.
  */
-function AreaStack({ cards, entries, onActivate, effectLocked, charge, targeting, rarities }) {
+function AreaStack({ cards, entries, onActivate, effectLocked, charge, targeting, rarities, zaehler, seite }) {
   return (
     <div className="board-area-stack">
       {cards.map((name, i) => {
@@ -7224,6 +7224,7 @@ function AreaStack({ cards, entries, onActivate, effectLocked, charge, targeting
             data-area-stack-idx={i}
             onClick={klick}>
             <BoardCard cardName={name} rarity={(rarities && rarities[i]) || undefined} />
+            <PpZaehlerZone n={(zaehler || []).find(z => z.zone === 'area' && z.seite === seite && z.platz === i)?.n} zkey={`a:${seite}-${i}:changeCounter`} name={name} oben={i < cards.length - 1} />
           </div>
         );
       })}
@@ -7519,6 +7520,13 @@ function PpZaehlerHeld({ hero, pi, i, styx }) {
   if (h._luckCounter > 0) neu('_luckCounter', 'klee', h._luckCounter, 'Luck Counter (Lucky Puppet Laki): when this target is chosen by an opponent\'s card or effect, Laki may remove all Luck Counters to redirect it to another target you control.');
   if (styx) neu('styx', 'geist', styx.count || 0, `Heroes revived this game: ${styx.count || 0}`);
   return liste.length ? <>{liste.map(z => <P key={z.feld} art={z.art} count={z.n} zkey={z.zkey} anzahl={liste.length} {...ppZaehlerTip(z.text, h.name)} />)}</> : null;
+}
+/** Change Counters auf einer Area oder offenen Surprise (Analyzer „another card on the board") — unten mittig, Klicks gehen an die Karte. */
+function PpZaehlerZone({ n, zkey, name, oben }) {
+  const P = window.PpFx96Plakette;
+  if (!(n > 0) || !P) return null;
+  const plakette = <P art="stern" count={n} zkey={zkey} unten={!oben} {...ppZaehlerTip(`Change Counters: ${n}. Cosmic Depths counters used by Analyzer, Gatherer, Argos and friends.`, name)} />;
+  return oben ? <div style={{ position: 'absolute', top: 1, left: '50%', transform: 'translateX(-50%)', zIndex: 12 }}>{plakette}</div> : plakette;   // `oben`: von der nächsten Area halb verdeckte Karte im Stapel
 }
 /** Doom Clock in der Area-Zone: Doom Counter / 20 (wer den 20. legt, verliert) — unten mittig, Klicks gehen an die Karte. */
 function PpZaehlerDoom({ n }) {
@@ -38755,6 +38763,7 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
   // v630: `exactBudget` (Weather Orchestra) zaehlt die Kosten wie `maxBudget`
   // und graut alles aus, was die Restsumme ueberschreitet — der Spieler
   // sieht damit nur Karten, die noch auf genau den Zielwert fuehren koennen.
+  const grundname = (n) => String(n || '').replace(/\s*\[(B|W)\]$/, '');   // „[B]"/„[W]" gehören nicht zum Namen (wie `baseCardName` am Server)
   const _budgetCap = maxBudget != null ? maxBudget : (ep.exactBudget != null ? ep.exactBudget : null);
   const totalCost = _budgetCap != null
     ? selected.reduce((sum, idx) => sum + (cards[idx]?.[costKey] || 0), 0)
@@ -38829,8 +38838,8 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
       // Artifacts" — ein Name darf nur einmal in der Auswahl sein, auch
       // wenn er aus mehreren Quellen (Hand/Deck/Discard) angeboten wird.
       if (ep.distinctNames) {
-        const nm = cards[idx]?.name;
-        if (nm && prev.some(i => cards[i]?.name === nm)) return prev;
+        const nm = grundname(cards[idx]?.name);
+        if (nm && prev.some(i => grundname(cards[i]?.name) === nm)) return prev;
       }
       // Per-type cap check.
       if (galleryCardTypes && galleryTypeLimits) {
@@ -38966,7 +38975,7 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
               const entryCost = entry[costKey] || 0;
               const wouldExceedBudget = _budgetCap != null && !isSel && totalCost + entryCost > _budgetCap;
               // distinctNames (v629): derselbe Name aus einer anderen Quelle ist ausgegraut.
-              const dupName = !!ep.distinctNames && !isSel && selected.some(si => cards[si]?.name === entry.name);
+              const dupName = !!ep.distinctNames && !isSel && selected.some(si => grundname(cards[si]?.name) === grundname(entry.name));
               // Per-type cap: grey out a card once its type's limit is
               // fully selected (Idej Lords picking Projections + Blades).
               const wouldExceedTypeCap = (() => {
@@ -58268,6 +58277,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       }
     }
 
+    // (a2) Pflichtziel (Hardy Slime: „has to choose it"): der letzte freie Platz bleibt ihm.
+    const pflichtOffen = selectable.filter(t => t.pflichtZiel);
+    if (pflichtOffen.length > 0 && (cfg.maxTotal ?? Infinity) - potionSelection.length <= pflichtOffen.length) {
+      for (const t of selectable) if (!t.pflichtZiel) blocked.add(t.id);
+    }
+
     // (b) Auswahl voll.
     const maxTotal = cfg.maxTotal;
     if (maxTotal != null && maxTotal > 1 && potionSelection.length >= maxTotal) {
@@ -58460,6 +58475,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!selectedTargets.some(t => t.type === 'equip' && t.heroIdx === mustHeroIdx
         && (mustHeroOwner == null || t.owner === mustHeroOwner))) return false;
     }
+    // Pflichtziel (Hardy Slime) — Server: `_pflichtZielFehlt`
+    const pflicht = (pt?.validTargets || []).filter(t => t.pflichtZiel && !t.ineligible);
+    if (pflicht.filter(t => potionSelection.includes(t.id)).length < Math.min(pflicht.length, maxTotal ?? Infinity)) return false;
     return true;
   })();
 
@@ -60754,6 +60772,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     Kinder des markierten Elements). */}
                 <BoardZone type="surprise" cards={surZones[i] || []} rarities={((rar.surpriseZones || [])[i]) || undefined} faceDown={(isOpp ? !(p.surpriseKnown || [])[i] : (surZones[i] || []).length > 0) && (surZones[i] || []).every(c => c === '?')} label="Surprise" style={zs('surprise')}
                   dataAttrs={(bounceOutgoingHidden.has(`sp-${pi}-${i}`) && (surZones[i] || []).length > 0) ? { 'data-bounce-hiding': 'true' } : undefined} />
+                <PpZaehlerZone n={(gameState.zonenZaehler || []).find(z => z.zone === 'surprise' && z.seite === pi && z.heroIdx === i)?.n} zkey={`x:${pi}-${i}:changeCounter`} name={(surZones[i] || [])[0]} />
                 {/* Reduced-level badge — only when the server-computed
                     effective Surprise level differs from the printed
                     level (Spider Hive et al). Shows the EFFECTIVE
@@ -61870,7 +61889,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     // sah ein Stapel der Hoehe 2 wie eine einzelne
                     // Karte aus (Als Befund 5.9.).
                     if (CARDS_BY_NAME[cards[0]]?.cardType === 'Ability') {
-                      return <AbilityStack cards={cards} rarities={rarCards} />;
+                      return <><AbilityStack cards={cards} rarities={rarCards} />{cc ? <PpZaehlerKreatur cc={cc} cKey={`${pi}-${i}-${z}`} name={cards[cards.length - 1]} /> : null}</>;
                     }
                     // Multi-zone Creature placeholder slot (Populated
                     // Island Turtle's `_ZoneBlocked` sentinel). The
@@ -63147,7 +63166,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     renderStack={(cards) => (
                       <AreaStack cards={cards} entries={myAreaEntries} rarities={me.rarity?.area}
                         onActivate={activateArea(myIdx)} effectLocked={isEffectLocked}
-                        targeting={zielwahlFuer(myIdx)}
+                        targeting={zielwahlFuer(myIdx)} zaehler={gameState.zonenZaehler} seite={myIdx}
                         charge={(gameState.zoneCharges || []).find(c => c.zone === 'area') || null} />
                     )} />
                   <BoardZone type="area" cards={gameState.areaZones?.[oppIdx] || []} label="Area"
@@ -63161,7 +63180,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     renderStack={(cards) => (
                       <AreaStack cards={cards} entries={oppAreaEntries} rarities={opp.rarity?.area}
                         onActivate={activateArea(oppIdx)} effectLocked={isEffectLocked}
-                        targeting={zielwahlFuer(oppIdx)}
+                        targeting={zielwahlFuer(oppIdx)} zaehler={gameState.zonenZaehler} seite={oppIdx}
                         charge={null} />
                     )} />
                 </>);

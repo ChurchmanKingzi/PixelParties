@@ -60,8 +60,9 @@ module.exports = {
       inst.counters.forcesTargeting = true;
       inst.counters.forcesTargeting_pi = oppIdx;
       inst.counters.forcesTargeting_nurAttackSpellKreatur = true;   // engine-direkt-ok: Selbstwirkung; hängt am Spott, nicht am Kartennamen (Deepsea Monstrosity kopiert ihn)
-      inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + 1;
+      inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + (gs.activePlayer === oppIdx ? 0 : 1);   // im Zug des Gegners beschworen: bis zum Ende dieses Zuges
       inst.counters.forcesTargeting_fristBeginn = true;   // engine-direkt-ok: (Selbstwirkung, s. oben) W68a: „until your next turn" — endet zu BEGINN des nächsten eigenen Zuges (ein übersprungener Zug beendet ihn nicht)
+      inst.counters.forcesTargeting_nurDabei = true;   // engine-direkt-ok: Selbstwirkung; „has to choose it": bei mehreren Zielen muss er dabei sein, die übrigen sind frei
       // Mirror as a buff entry so BuffColumn renders the standard 🎯
       // taunt icon (no bespoke overlay needed).
       if (!inst.counters.buffs) inst.counters.buffs = {};

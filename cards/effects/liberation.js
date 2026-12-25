@@ -98,6 +98,7 @@ function kannBergen(engine, pi) {
 }
 
 function kannBefreien(engine, pi) {
+  if (engine.isBorisBlocked({ takesControlOfTargets: true }, pi)) return false;
   return zurueckholbare(engine, pi).some(i => uebernahmeZonen(engine, pi, i).length > 0);   // W63a: frei oder (Alice) geteilt, je Kreatur
 }
 
@@ -233,6 +234,7 @@ module.exports = {
   // Holt Ziele auf die eigene Seite zurueck — dieselbe Marke, die
   // Boris & Co. lesen.
   takesControlOfTargets: true,
+  borisAusnahme: (engine, pi) => kannBergen(engine, pi),   // Boris sperrt nur „Take back"; die eigenen Karten aus den Stapeln darf man nehmen
   // Dokumentiert die Selbstloeschung des ersten Effekts; die
   // eigentliche Weiche steht in `bergen()`, weil der zweite Effekt
   // ganz normal auf den Ablagestapel geht.

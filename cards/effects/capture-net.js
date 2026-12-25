@@ -107,7 +107,7 @@ module.exports = {
     if (!eng) return false;
     if (hoptUsed(eng, pi)) return false;
     if (eng.handZugangGesperrt?.(pi)) return false;   // Z6 (F01-21): einziger Nutzen = Karte auf die Hand
-    return getCapturableCreatures(eng, pi).length > 0;
+    return getCapturableCreatures(eng, pi).some(t => eng.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));
   },
 
   getValidTargets(gs, pi, engine, handIdx) {

@@ -21,9 +21,10 @@ gleich('Goldify legt den Token zum übernommenen Hero und löscht sich nicht sel
 gleich('Living Illusion eines übernommenen Heroes nutzt dessen Zonen', 'illusion', [['Bird', PT, ''], 0, '1:1:1→0']);
 gleich('Pollution Spewer reagiert auch auf zerstörte Tokens, je Token einmal', 'spewer', [1, 1]);
 // Je Fall: Angebot an Ferns Beherrscher (Brettseite:Hero), Angebot an den anderen, sein Versuch, Wirt nach dem eigenen Lösen, Heimplatz, Kontrolleur des Wirts
-const wirt = (sitz, host) => [`${sitz}:0`, '', 'bleibt', '', [F, sitz, sitz], host, []];
-gleich('Fern gehorcht nur seinem Beherrscher, egal wer den Wirt kontrolliert', 'fernWirt', { ohne: wirt(0, 0), genommen: wirt(0, 1), genommenSitz2: wirt(1, 0), zurueck: wirt(0, 0) });
-gleich('Ferns Schutz bleibt am übernommenen Wirt; stirbt der, kehrt Fern unter seinem Beherrscher heim', 'fernSchutz', [50, false, 0, [F, 0, 0], []]);
+// `ab` = der Wirt hat den Kontrolleur gewechselt: Fern hat sich sofort selbst abgelegt (Spielgestalter 25.12.2026, Nr. 120)
+const wirt = (sitz, host, ab) => [ab ? '' : `${sitz}:0`, '', ab ? 'gelöst' : 'bleibt', '', [F, sitz, sitz], host, []];
+gleich('Fern gehorcht nur ihrem Beherrscher; wechselt ihr Wirt den Kontrolleur, legt sie sich sofort selbst ab', 'fernWirt', { ohne: wirt(0, 0), genommen: wirt(0, 1, true), genommenSitz2: wirt(1, 0, true), zurueck: wirt(0, 0, true) });
+gleich('Ferns Schutz gilt am Wirt; stirbt der, kehrt Fern unter ihrem Beherrscher heim', 'fernSchutz', [50, false, 0, [F, 0, 0], []]);
 gleich('Endet die Übernahme des angelegten Fern, gehört er wieder seinem Besitzer', 'fernRueckgabe', [F, 1, 0, '', [F, 0, 0], []]);
 gleich('Umhängen zwischen Heroes eines Spielers ändert Ferns Kontrolleur nicht', 'fernUmhaengen', [F, 0, F, 0]);
 gleich('Andere angelegte Heroes gehören dem Kontrolleur ihres Wirts', 'ritual', ['Champion, the Stormbringer', [true, false], [false, true]]);

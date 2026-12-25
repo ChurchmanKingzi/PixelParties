@@ -30,6 +30,8 @@
 //  Nimmt die teuerste Beute; bei der Zonenwahl die erste freie.
 // ═══════════════════════════════════════════
 
+const { einmalJeAttack } = require('./_second-target-shared');
+const { zusatzwahlZuerst } = require('./_hero-wahl-shared');
 const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { istUmhaengbaresEquip, istAngelegtesArtefakt, darfAn, umhaengFreieZonen } = require('./_equip-shared');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
@@ -56,7 +58,7 @@ function istBeuteArt(engine, pi, inst) {
   if (inst.counters?._cardinalImmune || inst.counters?._keinEquip || inst.counters?.immovable) return false;
   if (engine.isTokenCard(inst)) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  if (!cd || hasCardType(cd, 'Creature')) return false;
+  if (!cd || (hasCardType(cd, 'Creature') && !inst.counters?._moanaCreature)) return false;   // von Tempeste Moana erweckt: „also count as Creatures" — angelegt/angehängt bleiben sie
   const seite = engine.physicalSide(inst);
   const traeger = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
   if (!traeger?.name || traeger.hp <= 0) return false;
@@ -97,19 +99,12 @@ function beuteWert(engine, t) {
   return (cd.cost || 0) + (hasCardType(cd, 'Spell') ? stufe * 5 : 0);
 }
 
-/**
- * Teil 2 — die Beute. `hs` = Brettseite des Nutzers, `heroIdx` = sein Held, `pi` = der wirkende Spieler.
- * @returns {Promise<boolean>} true = etwas wurde umgehängt
- */
-async function nimmBeute(engine, pi, hs, heroIdx, nutzer) {
+/** Teil 2a — die Beute wählen (freiwillig). @returns {Promise<object|null>} gewählte Karteninstanz */
+async function waehleBeute(engine, pi, hs, heroIdx, nutzer) {
   const gs = engine.gs;
-  const ps = gs.players[pi];
-  if (!ps || !nutzer?.name || nutzer.hp <= 0) return false;
-
+  if (!nutzer?.name || nutzer.hp <= 0) return null;
   let insts = zielInstanzen(engine, pi, hs, heroIdx);
-  if (insts.length === 0) return false;
-
-  // ── 1. Beute wählen (freiwillig) ──
+  if (insts.length === 0) return null;
   const echte = require('./_equip-stack-shared').gruppiereZiele(insts.map(i => zielObjekt(engine, i)));   // Darion: ein Ziel je Stapelplatz
   const gewaehlt = await engine.promptEffectTarget(pi, [...echte, ...ausgegrauteRestkarten(engine, echte)], {
     title: TITEL_BEUTE, source: CARD_NAME,
@@ -117,6 +112,7 @@ async function nimmBeute(engine, pi, hs, heroIdx, nutzer) {
     confirmLabel: '🫳 Loot!', confirmClass: 'btn-danger',
     maxTotal: 1, exclusiveTypes: true, maxPerType: { equip: 1 },
     cancellable: true,   // „you may": die Karte ist gespielt, Abbrechen = nichts nehmen
+    keineTrefferwahl: true,   // Beute ist kein Trefferziel (Definitely not Andras wählte sie sonst selbst)
   });
   const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
   // Nach der Abfrage neu einsammeln — das Brett kann sich bewegt haben (Reaktionsfenster der Zielwahl).
@@ -124,7 +120,19 @@ async function nimmBeute(engine, pi, hs, heroIdx, nutzer) {
   const gewaehltesZiel = id && insts.map(i => zielObjekt(engine, i)).find(z => z.id === id);
   const inst = gewaehltesZiel ? engine.stapelWahlFuer(gewaehltesZiel) : null;   // Darion: die gewählte Karte des Stapels
   delete gs._zielNegiertDurchSchutz;
-  if (!inst) return false;
+  return inst || null;
+}
+
+/**
+ * Teil 2 — die Beute. `hs` = Brettseite des Nutzers, `heroIdx` = sein Held, `pi` = der wirkende Spieler, `vorgewaehlt` = schon vor dem Schaden gewählt (Instanz oder null).
+ * @returns {Promise<boolean>} true = etwas wurde umgehängt
+ */
+async function nimmBeute(engine, pi, hs, heroIdx, nutzer, vorgewaehlt) {
+  const gs = engine.gs;
+  const ps = gs.players[pi];
+  if (!ps || !nutzer?.name || nutzer.hp <= 0) return false;
+  const inst = vorgewaehlt !== undefined ? vorgewaehlt : await waehleBeute(engine, pi, hs, heroIdx, nutzer);
+  if (!inst || !istZiel(engine, pi, inst, hs, heroIdx)) return false;
   const name = inst.name;
   const vonSeite = engine.physicalSide(inst);
   const vonHeldIdx = inst.heroIdx;
@@ -142,7 +150,7 @@ async function nimmBeute(engine, pi, hs, heroIdx, nutzer) {
       title: `${CARD_NAME} — Place ${name}`,
       description: `Select a Support Zone to equip/attach ${name} to.`,
       confirmLabel: '🫳 Take it!', confirmClass: 'btn-info',
-      cancellable: false,   // Pflichtwahl: die Beute ist schon gewählt — nur noch der Platz beim Nutzer, die erste freie Zone gilt bei Zeitablauf
+      cancellable: false,   // pflichtwahl: die Beute ist schon gewählt — nur noch der Platz beim Nutzer, die erste freie Zone gilt bei Zeitablauf
       greenSelect: true, exclusiveTypes: false, maxPerType: { hero: 1, equip: 1 },
     });
     const z = Array.isArray(zid) ? zid[0] : zid;
@@ -202,6 +210,7 @@ module.exports = {
       const atk = hero.atk || 0;
 
       // ── 1. Der Schlag ──
+      const spaetereWahl = () => zielInstanzen(engine, pi, hs, heroIdx).length > 0;
       const target = await ctx.promptDamageTarget({
         side: 'any',
         types: ['hero', 'creature'],
@@ -213,8 +222,11 @@ module.exports = {
         confirmClass: 'btn-danger',
         cancellable: true,
         condition: (t) => !(t.type === 'hero' && t.owner === hs && t.heroIdx === heroIdx),
+        spaetereWahl,
       });
       if (!target) return;
+      const zusatz = await zusatzwahlZuerst(ctx, target, spaetereWahl, () => (einmalJeAttack(ctx, 'beute') ? waehleBeute(engine, pi, hs, heroIdx, hero) : null), { damageType: 'attack' });
+      if (zusatz?.negiert) return;
 
       const tgtOwner = target.owner;
       const tgtHeroIdx = target.heroIdx;
@@ -252,7 +264,8 @@ module.exports = {
       engine.log('loot_the_princess_hit', { player: ps.username, hero: hero.name, target: target.cardName, controlledByOpp: _targetControllerIdx(gs, target) !== pi });
 
       // ── 2. Die Beute („you may then choose") ──
-      await nimmBeute(engine, pi, hs, heroIdx, hero);
+      if (zusatz) await nimmBeute(engine, pi, hs, heroIdx, hero, zusatz.wahl);
+      else if (einmalJeAttack(ctx, 'beute')) await nimmBeute(engine, pi, hs, heroIdx, hero);
       engine.sync();
     },
   },

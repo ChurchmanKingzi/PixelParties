@@ -130,6 +130,7 @@ module.exports = {
   spellVisual: { impact: { type: ANIM }, impactMs: 400 },
 
   activeIn: ['support'],
+  hookPriority: { beforeCreatureDamageBatch: 1 },   // „cannot be reduced or negated" steht fest, bevor Schutzkarten fragen — nicht je nach Platz
 
   // ── CPU ────────────────────────────────────
   // Rückfrage der Umleitung: nur, wenn die Quelle dem GEGNER gehört (eigene Effekte auf den eigenen Helden lässt sie laufen).

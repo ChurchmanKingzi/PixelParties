@@ -23,8 +23,9 @@
 //  Archetyps. Begrenzt wird die Kette allein durch deren
 //  Once-per-turn-Klauseln.
 //
-//  Ein Zonenwechsel (`_isMove`) ist weder ein Platzieren noch ein
-//  Verlassen des Bretts — die Kreatur war vorher da und ist es danach.
+//  Ein Zonenwechsel (`_isMove`) zwischen eigenen Zonen ist weder ein
+//  Platzieren noch ein Verlassen des Bretts. Ein übernommener Monkee, der
+//  in eine meiner Zonen kommt, zählt als platziert (Nr. 113).
 // ═══════════════════════════════════════════
 
 const { isMonkeeCreature } = require('./_monkee-shared');
@@ -61,7 +62,8 @@ module.exports = {
     onCardEnterZone: async (ctx) => {
       const engine = ctx._engine;
       if (ctx.toZone !== 'support') return;
-      if (ctx._isMove) return;
+      // Umzug: zählt nur, wenn die Creature aus einer Zone des Gegners kommt (Betrayal, Capture, Animal Training: übernommen; Spielgestalter 25.12.2026, Nr. 113).
+      if (ctx._isMove && (ctx._vonHerr == null || ctx._vonHerr === ctx.cardOwner)) return;
       const inst = ctx.enteringCard;
       if (!inst) return;
       if (!isMonkeeCreature(engine, inst)) return;

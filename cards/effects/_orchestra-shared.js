@@ -182,7 +182,7 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   const leaving = ctx.leavingCard || ctx.card;
   if (!inst || !leaving || leaving.id !== inst.id) return null;   // nur die EIGENE Instanz
   if (ctx.fromZone !== 'support') return null;
-  if (ctx.toZone && ctx.toZone !== 'discard') return null;   // Heldentod-Abbau traegt kein toZone → Discard
+  if ((ctx.toZone && ctx.toZone !== 'discard') || inst._returnToHand) return null;   // Heldentod-Abbau traegt kein toZone → Discard; auf die Hand umgeleitet: nie in der Ablage
   if (inst.faceDown) return null;
   const engine = ctx._engine;
   const heroIdx = ctx.fromHeroIdx ?? inst.heroIdx;

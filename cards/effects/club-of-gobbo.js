@@ -55,6 +55,7 @@ module.exports = {
   },
 
   activeIn: ['support'],
+  hookPriority: { beforeDamage: 1, beforeCreatureDamageBatch: 1 },   // Stempel vor den Schilden (Chuck, Inya …), egal wer am Zug ist — wie Ida
   // ★ Als Ruling (Al 26.10.): „Club of Gobbo macht Hydra Blood Arrow für seinen Träger unbenutzbar, ja" — unreduzierbarer Attack-Schaden kann Hydra Blood Arrow nicht aktivieren, auch
   // nicht die des Trägers selbst (die Engine-Sperre kennt keine Seiten). Der Träger gilt schon im Arrows-Fenster (vor der Zielwahl) als Quelle (`engine._attackSchadenUnreduzierbar`);
   // die Klammer selbst setzen weiter die Hooks unten gegen Ziele der Gegenseite (dort auch die Marke `_unreduzierbar` für den Treffer).

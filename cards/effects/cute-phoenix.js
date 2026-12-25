@@ -104,7 +104,7 @@ module.exports = {
       const ursache = quelle?.controller ?? quelle?.owner ?? -1;
       if (ursache < 0 || ursache === pi) return false;
       if (['status', 'burn', 'poison'].includes(damageType)) return false;
-      return (engine.gs.players[pi]?.hand || []).length >= 2;
+      return engine.handSizeWithoutResolving(pi) >= 2;
     },
     chainSource: {
       isArmed(engine, inst) {
@@ -282,7 +282,7 @@ module.exports = {
       if (engine.nurEinerSchonKontrolliert(pi, CARD_NAME, ctx.card)) return;
 
       // Need at least 2 cards in hand to pay the discard cost.
-      if ((ps.hand || []).length < 2) return;
+      if (engine.handSizeWithoutResolving(pi) < 2) return;
 
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',

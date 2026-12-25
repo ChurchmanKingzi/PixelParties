@@ -21,15 +21,12 @@
 //     enthalten: Unumlenkbarkeit — „waehlen" verbietet keine
 //     Umlenkung (Anti-Magnet & Co. greifen weiter; das Auge hat dafuer
 //     seinen eigenen Satz).
-//     Post-Target-Reaktionen (Invisibility Cloak: negiert den Spell
-//     bei Zielwahl; Spectral Armor & Co.: reduzieren) werden
-//     uebersprungen — Al nennt den Cloak ausdruecklich als Beispiel
-//     fuer „ignoring any other effects", und Reduktionen sind bei
-//     True Damage ohnehin wirkungslos.
 //
-//  Chain-Fenster VOR der Zielwahl (Anti Magic Shield, The Master's
-//  Plan) bleibt: „cannot be negated" meint den SCHADEN, der Spell
-//  selbst ist konterbar — gleiche Lesart wie bei Idas Spells.
+//  „cannot be negated" meint den SCHADEN: der Spell selbst darf negiert
+//  werden (The Master's Plan, Anti Magic Shield, MOE Shield …), ebenso
+//  seine ganze Wirkung auf dem Ziel (Barrier of Faith, Divine Gift of
+//  Rain …; Spielgestalter 25.12.2026) — die Fenster nach der Zielwahl
+//  oeffnen wie bei jedem Spell.
 //
 //  Auftritt: `lightning_rain` (v617, eigene Klasse) — acht gezackte
 //  Blitze prasseln gestaffelt vom oberen Bildrand auf das Ziel; JEDER
@@ -74,7 +71,6 @@ module.exports = {
         confirmLabel: `☄️ ${DAMAGE} Damage!`,
         confirmClass: 'btn-danger',
         cancellable: true,   // N5-11 (Regel 23.9): keine Kosten vor der Zielwahl, kein Zusagepunkt → abbrechbar (wie Rockfall); `if (!target) return` unten
-        _skipPostTargetReactions: true,
       });
       if (!target) return;
 

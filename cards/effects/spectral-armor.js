@@ -102,7 +102,7 @@ module.exports = {
         description: 'Choose one of your Heroes to halve the incoming damage.',
         confirmLabel: '🛡️ Halve!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Reaktion ist schon gespielt
         maxTotal: 1,
       });
       picked = (result && result.length > 0)

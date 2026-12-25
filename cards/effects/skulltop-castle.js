@@ -22,8 +22,6 @@
 //  (app-areas.jsx): weißes Märchenschloss auf einem riesigen, verschneiten T-Rex-Schädel in einer Eislandschaft.
 // ═══════════════════════════════════════════
 
-const { searchBlocked } = require('./_search-shared');
-
 const CARD_NAME = 'Skulltop Castle';
 const FLUG_MS = 900;   // Flugzeit der Karte (Handplatz erreicht), bevor die Aktivierung endet
 
@@ -40,7 +38,7 @@ function kandidaten(engine, pi) {
   }
   return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));
 }
-const moeglich = (engine, pi) => !engine.handZugangGesperrt(pi) && !searchBlocked(engine, pi, 'discard') && kandidaten(engine, pi).length > 0;
+const moeglich = (engine, pi) => !engine.handZugangGesperrt(pi) && !engine._isSearchBlocked(pi, { stapelBesitzer: engine.opponentOf(pi) }, 'discard') && kandidaten(engine, pi).length > 0;
 
 module.exports = {
   // 'hand' für das Selbstlegen; 'area' für die Aktivierung
@@ -70,7 +68,7 @@ module.exports = {
     const wahl = await engine.promptGeneric(activator, {
       type: 'cardGallery',
       searchToHand: true, searchPile: 'discard',   // Hand-Suche kennzeichnen (Such-Sperre / Hand-Sperre)
-      cards: liste.map(k => ({ name: k.name, source: 'discard', count: k.anzahl })),
+      cards: liste.map(k => ({ name: k.name, source: 'discard', count: k.anzahl, pileSide: 'opp' })),
       stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
       title: CARD_NAME,
       description: "Choose a card from your opponent's discard pile and add it to your hand. It cannot be shuffled into the deck and is deleted the next time it would be sent to the discard pile.",

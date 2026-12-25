@@ -38,6 +38,7 @@
 // ═══════════════════════════════════════════
 
 const { sendables, sendCardsLoop, cpuSendFallback } = require('./_ability-cost-shared');
+const { hauptwurfMerken, folgetreffer } = require('./_second-target-shared');
 
 const CARD_NAME = 'Breaking Strike';
 
@@ -70,10 +71,11 @@ module.exports = {
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
-      if (equipsAm(engine, ctx.cardHeroOwner ?? pi, heroIdx).length === 0) { gs._spellCancelled = true; return; }   // Als Befund 29.9.: Brettseite des Wirkers
+      const folge = folgetreffer(ctx);   // weiteres Ziel derselben Attack (Andras, Definitely not Andras): gleicher Multiplikator, nichts wird erneut abgeworfen
+      if (!folge && equipsAm(engine, ctx.cardHeroOwner ?? pi, heroIdx).length === 0) { gs._spellCancelled = true; return; }   // Als Befund 29.9.: Brettseite des Wirkers
 
       // 1) Abwerfen — mindestens eins, beliebig viele.
-      const res = await sendCardsLoop(engine, pi, heroIdx, {
+      const res = folge ? { sent: folge.sent || 0 } : await sendCardsLoop(engine, pi, heroIdx, {
         cardName: CARD_NAME, kinds: ['equip'], min: 1, amount: 0, heroOwner: ctx.cardHeroOwner ?? pi,   // Als Befund 29.9.: Brettseite des Wirkers
         // ★ Abbrechbar, SOLANGE nichts abgelegt ist (Als Vorgabe 12.9.):
         // wer es sich anders ueberlegt, kommt ohne Verlust heraus — der
@@ -87,6 +89,7 @@ module.exports = {
           : `Discarded ${sent} — the Attack will deal ${hero.atk || 0} × ${sent} with the CURRENT Attack stat. Click the next Artifact, or stop here.`,
       });
       if (res.aborted || res.sent === 0) { gs._spellCancelled = true; return; }
+      if (!folge) hauptwurfMerken(gs, { sent: res.sent });
 
       // 2) ★ JETZT erst den ATK-Wert lesen — die Ausruestung ist weg.
       const atk = Math.max(0, hero.atk || 0);
@@ -104,7 +107,7 @@ module.exports = {
         description: `Deal ${dmg} damage (${atk} Attack × ${res.sent} Artifact${res.sent > 1 ? 's' : ''}).`,
         confirmLabel: `🗡️ Strike! (${dmg})`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Artifacts sind schon abgeworfen
         condition: (t) => !(t.type === 'hero' && t.owner === (ctx.cardHeroOwner ?? pi) && t.heroIdx === heroIdx),   // Als Befund 29.9.: Brettseite des Angreifers
       });
       if (!target) return;

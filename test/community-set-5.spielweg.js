@@ -19,7 +19,7 @@ const SZENEN = {
       await g.play(0, G('Raptoren'), { hero: 0, slot: 0 }); await g.settle(); return [sup(g, 0, 1).join(''), g.ps[0]._missionCharges ?? null]; };
     return { frei: await lauf(null), eine: await lauf(1), keine: await lauf(0) };
   },
-  // Brachion und Test Dummy: Schaden kann nicht negiert werden (Tor, Guardian, Resilient Monkee).
+  // Brachion und Test Dummy: Schaden kann nicht negiert werden (Guardian, Resilient Monkee); Defending the Gate negiert die ganze Karte (Nr. 92).
   brachion: async () => {
     const lauf = async (n, schild) => { const g = await game({ heroes: [{ sup: [n] }] }, {}, { phase: 2 }); const i = g.inst(0, 0, 0); if (schild) i.counters._monkeeShieldUntilTurn = g.gs.turn + 1;
       await g.run(g.e.actionDealCreatureDamage({ name: 'Bird', owner: 1, heroIdx: 0 }, i, 30, 'creature', { sourceOwner: 1, canBeNegated: true })); return g.inst(0, 0, 0) ? g.hp(0, 0, 0) : 'weg'; };

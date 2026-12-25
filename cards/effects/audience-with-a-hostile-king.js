@@ -74,6 +74,7 @@ module.exports = {
         confirmClass: 'btn-danger',
         cancellable: true,
         maxTotal: 1,
+        trefferWahl: true, zweitListe: () => zulaessigeZiele(engine, pi),
       });
       if (!selectedIds || selectedIds.length === 0) {
         gs._spellCancelled = true;
@@ -140,6 +141,7 @@ module.exports = {
         now: zielHeld.name,
       });
       engine.sync();
+      await engine.meldeHeldBetroffen(zielHeld, { sourceOwner: pi, source: CARD_NAME });
     },
   },
 

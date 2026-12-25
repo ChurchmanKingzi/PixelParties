@@ -127,8 +127,7 @@ function _isEligible(engine, inst, pi) {
   const merk = keys.map(k => [k, Object.prototype.hasOwnProperty.call(gs.hoptUsed, k), gs.hoptUsed[k]]);
   try {
     for (const k of keys) delete gs.hoptUsed[k];
-    const probeCtx = engine._createContext(inst, { event: 'canCreatureEffectCheck' });
-    return !!script.canActivateCreatureEffect(probeCtx);
+    return engine.kreaturPruefung(inst, () => !!script.canActivateCreatureEffect(engine._createContext(inst, { event: 'canCreatureEffectCheck' })));
   } catch {
     return true;   // Prüfung wirft → wie bisher zulassen
   } finally {

@@ -199,7 +199,7 @@ async function zuenden(engine, inst, q, ziele) {
 
       // EIN Quellobjekt fuer den ganzen Schlag — Reaktionen und die
       // Effekt-Immunitaet sehen ihn als EINEN Vorgang.
-      const quelle = { name: CARD_NAME, owner: du, heroIdx: inst.heroIdx, ...(seite !== du ? { heroOwner: seite } : {}) };
+      const quelle = { name: CARD_NAME, owner: du, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
       // AoE-Prinzip: markieren/Immunität → reagieren → wirken → Tode danach.
       const ziele = [
         ...helden.map(t => ({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx })),

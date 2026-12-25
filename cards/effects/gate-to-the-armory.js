@@ -47,7 +47,7 @@ const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebo
 
 const CARD_NAME = 'Gate to the Armory';
 
-/** Eligible Artifact card names in `pi`'s deck and discard, deduped. */
+/** Eligible Artifact card names in `pi`'s deck and discard: ein Eintrag je Name UND Quelle („Mehrere Quellen = ein Picker", CARD_API). */
 function _getEligibleArtifacts(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
@@ -68,6 +68,7 @@ function _getEligibleArtifacts(engine, pi) {
     out.push({ name: cardName, source: 'deck' });
   }
   // Discard
+  seen.clear();
   for (const cardName of (ablageFrei ? (ps.discardPile || []) : [])) {
     if (seen.has(cardName)) continue;
     const cd = cardDB[cardName];
@@ -75,7 +76,7 @@ function _getEligibleArtifacts(engine, pi) {
     seen.add(cardName);
     out.push({ name: cardName, source: 'discard' });
   }
-  out.sort((a, b) => a.name.localeCompare(b.name));
+  out.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));   // Deck vor Ablage
   return out;
 }
 
@@ -162,7 +163,7 @@ module.exports = {
       // setzt den Stempel nicht neu, `_spellWasInherent` stammt dann vom AEUSSEREN Spiel (z. B. Detection) und gilt nicht fuer diesen Guss. Die Zusatzaktion ist
       // hier schon da — keine Rueckfrage „Zugende oder normale Aktion?", die Hauptaktion bleibt frei und der Zug endet nicht (Konvention wie Frost Breaker,
       // Divine Gift of Death, Spreading Rumor).
-      let wasInherent = !gs._immediateActionContext && gs._spellWasInherent === true;
+      let wasInherent = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);   // von außen freigestellt (Silence, Mission …): keine Frage, kein Zugende
 
       // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
       // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Die Wahl bleibt: „Additional Action" =
@@ -212,7 +213,7 @@ module.exports = {
       if (!picked || !picked.cardName) { gs._spellCancelled = true; return; }
       // Re-resolve the source entry since the picker echoes only the
       // card name back. Prefer deck if both piles contain a copy.
-      const pickedEntry = eligible.find(e => e.name === picked.cardName);
+      const pickedEntry = eligible.find(e => e.name === picked.cardName && e.source === picked.source) || eligible.find(e => e.name === picked.cardName);
       if (!pickedEntry) { gs._spellCancelled = true; return; }
 
       // Krates, the Smartass & Co. bauen die Suche um (nur der DECK-Zweig): die Karten sind dann schon verteilt. „the Artifact" ist das, das wirklich auf die Hand kam — es darf von dort
@@ -305,15 +306,6 @@ module.exports = {
         engine.shuffleDeck(pi);
       }
 
-      // v734: Diese Karte bucht ihren Zugriff historisch von Hand.
-      // Damit Verdoppler (Koperniko) sie sehen, wird die Strichliste
-      // nachgetragen — nur fuer den DECK-Zweig, aus der Ablage ist es
-      // kein Decksuchen.
-      if (pickedEntry.source === 'deck') {
-        engine.noteDeckTutor(pi, pickedName, 'Gate to the Armory', {
-          label: 'Artifact', filter: (cd) => hasCardType(cd, 'Artifact'),
-        });
-      }
       engine.log('gate_to_armory_tutor', {
         player: ps.username, card: pickedName, source: pickedEntry.source,
       });
@@ -351,6 +343,8 @@ module.exports = {
           _anhaengselAnleger: pi,   // W49a: das Direkt-Ausruesten ist „equips a card into a Hero's Support Zone" — oeffnet das Equip-Fenster (Afflicted Pests, LOCUST)
         });
 
+        // Koperniko & Co. zählen die Deck-Suche auch, wenn die Karte die Hand nie berührt (auf die Hand bucht `handZugang` sie selbst).
+        if (pickedEntry.source === 'deck' && ausHand < 0) engine.noteDeckTutor(pi, pickedName, CARD_NAME, suche.searchSpec);
         engine.log('gate_to_armory_equip', {
           player: ps.username, equip: pickedName, hero: userHero.name,
         });
@@ -359,7 +353,7 @@ module.exports = {
       } else {
         // Auf die Hand (keine Ausruestung gewaehlt — oder der Platz war
         // im letzten Moment doch weg).
-        await engine.handZugangFenster(ps, pickedName, { source: CARD_NAME });
+        await engine.handZugang(ps, pickedName, { von: pickedEntry.source === 'deck' ? 'deck' : 'ablage', source: CARD_NAME, searchSpec: suche.searchSpec });
         engine._broadcastEvent('card_reveal', { cardName: pickedName, playerIdx: pi });
         engine.sync();
         await engine._delay(450);

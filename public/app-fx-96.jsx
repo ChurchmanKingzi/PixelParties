@@ -397,6 +397,11 @@
           out['h:' + pi + ':' + i + ':' + feld] = { art: FELDER_HELD[feld], feld, n: Math.max(0, v), traeger: pi + '-' + i + '|' + h.name };
         }
       }));
+      // Change Counters auf Areas (`a:<seite>-<platz>`) und offenen Surprises (`x:<seite>-<held>`)
+      for (const z of (gs && gs.zonenZaehler) || []) {
+        const ort = z.zone === 'area' ? 'a:' + z.seite + '-' + z.platz : 'x:' + z.seite + '-' + z.heroIdx;
+        out[ort + ':changeCounter'] = { art: 'stern', feld: 'changeCounter', n: z.n, traeger: ort };
+      }
       const sx = gs && gs.styxReviveCounter;
       if (sx && typeof sx.count === 'number') out.styx = { art: 'geist', feld: 'styx', n: sx.count, traeger: 'styx' };
     } catch (e) { /* leer */ }

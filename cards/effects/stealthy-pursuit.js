@@ -87,6 +87,8 @@ function handelndeHelden(gs, pi, engine, chainCtx) {
     if (!held?.name || held.hp <= 0) continue;
     out.add(`${seite}:${hi}`);
   }
+  // Eine Kopie dieser Karte für denselben Helden liegt schon (nicht negiert) in der Kette: eine zweite verlängert nichts.
+  for (const glied of kette) if (glied?.cardName === CARD_NAME && glied.owner === pi && !glied.negated) out.delete(`${glied.casterOwner ?? pi}:${glied.casterHeroIdx ?? glied.heroIdx}`);
   return out;
 }
 
@@ -115,7 +117,7 @@ function andererWaehlbarerHeld(engine, info) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(kontrolleur)) {
     if (physOwner === info.heroOwner && hi === info.heroIdx) continue;
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.untargetable || h.statuses?.invisible) continue;
+    if (engine.heldWahlGeschuetzt(kontrolleur, h, info.sourceData, info.damageType)) continue;
     if (istVerborgen(gs, h)) continue;                 // gleich geschuetzt zaehlt nicht
     // Kennt der Picker die legalen Ziele der Quelle, entscheidet die Liste.
     if (liste && !liste.some(t => t?.type === 'hero' && !t.ineligible && t.owner === physOwner && t.heroIdx === hi)) continue;

@@ -63,7 +63,7 @@ module.exports = {
     const artifactCost = kostenDesArtifacts(target.link, engine);
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (artifactCost > Math.floor((ps.gold || 0) / 2)) return false;
+    if (!engine.canAffordGold(pi, artifactCost * 2, 'Tool Freezer')) return false;   // samt Kredit (Kent)
 
     return true;
   },

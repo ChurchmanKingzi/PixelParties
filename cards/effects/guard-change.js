@@ -81,8 +81,8 @@ function ownSupportCreatures(engine, pi) {
   return out;
 }
 
-/** W18b: Gehört die Zone (Brettseite `seite`, Held `hi`) einem Helden, den `pi` kontrolliert? Eigene Spalte wie bisher (auch leere/tote
- *  Spalten — Kreaturen sind unabhängig von ihrem Helden), ausgenommen die an den Gegner abgegebenen Helden; Gegenspalte nur bei übernommenen Helden. */
+/** W18b: Gehört die Zone (Brettseite `seite`, Held `hi`) einem Helden, den `pi` kontrolliert? „Heroes you control": auch besiegte und die eigene Spalte eines
+ *  GELÖSCHTEN Heroes („place“ braucht keinen Hero, Nr. 117), nicht die an den Gegner abgegebenen; Gegenspalte nur bei übernommenen Helden. */
 function heldKontrolliert(engine, pi, seite, hi) {
   const hero = engine.gs.players[seite]?.heroes?.[hi];
   if (seite === pi) return !(hero?.name && engine.heroSideOf(pi, hero) !== pi);
@@ -111,7 +111,7 @@ function destsFor(engine, pi, inst) {
   // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Kontrolleurs auch die
   // Zone einer GLEICHNAMIGEN Creature eines ANDEREN Helden (`engine.beschwoerZonenFuer`, nach Kontrolle) — die Creatures teilen sich die Zone. Geteilte Zonen
   // stehen vorn (Al: erst die geteilte Zone, DANN die erste leere).
-  const geteilt = engine.beschwoerZonenFuer(pi, inst.name, { nachKontrolle: true })
+  const geteilt = engine.beschwoerZonenFuer(pi, inst.name, { nachKontrolle: true, auchGeloeschte: true })
     .filter(z => z.shared && !(aSeite === z.owner && z.heroIdx === inst.heroIdx))
     .map(z => ({ owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx, shared: true }));
   // Engine-direkt (2.12.2026): nur Plätze, auf die die Engine das Versetzen zulässt (immovable, „cannot be moved to a different Support Zone",

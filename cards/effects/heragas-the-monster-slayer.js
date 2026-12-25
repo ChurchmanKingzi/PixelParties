@@ -66,6 +66,8 @@ module.exports = {
   treatedAsAttack: { ability: 'Fighting' },
   activeIn: ['hero'],
   heroEffect: true,
+  requiresTarget: true,   // Blinded: nur eigene Creatures wählbar — ohne eine passende ist der Effekt nicht aktivierbar
+  blindedEigeneZiele: ({ engine, pi }) => eligibleCreatures(engine, pi).some(i => engine.kontrolleurVon(i) === pi),
   // Nur die Zeitmarken-Buchfuehrung im onTurnEnd laeuft auch durch
   // Frozen / Stunned / Negated — keine Macht, nur die richtige Marke.
   // (Der Server sperrt das Aktivieren des Effekts unter CC ohnehin;

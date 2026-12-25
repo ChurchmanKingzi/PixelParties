@@ -71,7 +71,7 @@
 //     trifft die CPU ueber den Abwurf-Bewerter.
 //   · ANIMATION: der Rammstoss (`play_ram_animation`) laeuft nur zu Kreaturen, die der Schutz WIRKLICH bewahrt, d.h. denen der Effekt etwas ANGETAN haette
 //     (Schadensstapel: alle negierten Eintraege mit Schaden > 0, je Kreatur einmal; Einzelfenster: die ausloesende Kreatur plus ausdruecklich angekuendigte/
-//     gewaehlte). Kein Rammstoss: nicht negierbarer Schaden, Schaden 0, Heilung/positive Buffs/Statusentfernung (der Schutz nimmt der Kreatur dort etwas),
+//     gewaehlte). Kein Rammstoss: Schaden 0, Heilung/positive Buffs/Statusentfernung (der Schutz nimmt der Kreatur dort etwas),
 //     Kreaturen, die nur der Kartentext vermuten laesst.
 // ═══════════════════════════════════════════
 
@@ -173,7 +173,7 @@ const schadensFenster = (ctx) => regie.waehrendFrage(ctx._engine, async () => { 
   // die Eintraege ALLER Kreaturen (W77a: beide Seiten) fallen weg. Gleiches gilt fuer Angebote anderer Kontrolleure derselben Aufloesung.
   const retter = angenommenesAngebot(gs, key)?.pi === pi;
   for (const e of entries) {
-    if (e.cancelled || e.isStatusDamage || e.canBeNegated === false || !e.inst) continue;
+    if (e.cancelled || e.isStatusDamage || !e.inst) continue;
     if (!engine.moniaSchildBlockt(e.inst, e.source, e.inst.controller ?? e.inst.owner)) continue;
     e.cancelled = true;
     // Folgetreffer desselben Effekts (Kettenblitz): auch zu dieser Creature dasht sie (jede nur einmal, `vormerken`)
@@ -188,7 +188,7 @@ const schadensFenster = (ctx) => regie.waehrendFrage(ctx._engine, async () => { 
   if (!ps || !kostenZahlbar(engine, pi)) return;
 
   // Find all entries that affect creatures (not cancelled, not status damage)
-  const promptable = entries.filter(e => !e.cancelled && !e.isStatusDamage && !e._immuneCreature);   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
+  const promptable = entries.filter(e => !e.cancelled && e.amount > 0 && !e.isStatusDamage && !e._immuneCreature);   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
   if (promptable.length === 0) return;
 
   // Build prompt options (no "Cancel" — the panel has its own cancel button). W77a: EINE Option — beide Seiten auf einmal.
@@ -211,10 +211,10 @@ const schadensFenster = (ctx) => regie.waehrendFrage(ctx._engine, async () => { 
     cancellable: true,
     cpuDispatch: CARD_NAME,   // W58a: die CPU fragt `cpuResponse` dieser Karte (Titel traegt den Heldennamen/Zusatz)
     costFor: CARD_NAME, costKind: 'protect',   // Kosten-Abwurf-Lernkanal (v1041): die Annahme IST die Kostenentscheidung; die CPU antwortet ueber `cpuResponse`
-    // W78a: die komplette Zielliste des Stapels (beide Seiten), Wirkung = Schaden je Eintrag (nicht negierbarer Schaden zaehlt nicht: Monia schuetzt dort nichts)
+    // W78a: die komplette Zielliste des Stapels (beide Seiten), Wirkung = Schaden je Eintrag (auch unnegierbarer Schaden, Nr. 92)
     // W80a: dazu die erwarteten WEITEREN Treffer desselben Effekts — Mehrfachtreffer (Schaden × erwartete Schlagzahl) und der Zweitwurf der Zusatzziel-Helden (genau 1 Ziel + Bartas/Grisgar/Andras beim Wirker).
     _moniaInfo: cpuInfo(engine, pi, KB.mitMehrfachtreffer(engine,
-      promptable.map(e => ({ inst: e.inst, amount: e.amount, sourceOwner: quelleOwner, canBeNegated: e.canBeNegated, type: e.type })),
+      promptable.map(e => ({ inst: e.inst, amount: e.amount, sourceOwner: quelleOwner, type: e.type })),
       { quelle: trigger || '', quelleOwner, heroOwner: srcEntry?.source?.heroOwner ?? srcEntry?.source?.owner, heroIdx: srcEntry?.source?.heroIdx }), quelleOwner, 'damage', key),
   });
 
@@ -231,13 +231,8 @@ const schadensFenster = (ctx) => regie.waehrendFrage(ctx._engine, async () => { 
   gs._moniaShieldActive = ALLE_SEITEN;
   gs._moniaShieldSource = trigger ? { name: trigger } : null;   // W16f (H01-08): der Schild gehört zu dieser Karte/diesem Effekt
 
-  // Cancel ONLY negatable entries — all Creatures, both sides (W77a).
-  // Unnegatable damage (Acid Vial, Ida) still goes through — Monia "wastes" the effect.
-  for (const e of promptable) {
-    if (e.canBeNegated !== false) {
-      e.cancelled = true;
-    }
-  }
+  // All Creatures, both sides (W77a). „negate any effects that card or effect has on all Creatures" hält auch unnegierbaren Schaden auf (Acid Vial, Ida; Spielgestalter 25.12.2026, Nr. 92).
+  for (const e of promptable) e.cancelled = true;
 
   engine.log('monia_protect', {
     player: ps.username, hero: hero.name,
@@ -246,10 +241,10 @@ const schadensFenster = (ctx) => regie.waehrendFrage(ctx._engine, async () => { 
   });
 
   // ── Animation: Monia dashes to each creature she actually protects (W78a, Al 26.10.: "Monia muss nicht zu Creatures dashen, die sie nicht schützt") ──
-  // Das sind genau die Eintraege, die jetzt negiert sind UND denen der Schaden WIRKLICH etwas getan haette (Betrag > 0 nach Buff-Faktor); nicht
-  // negierbarer Schaden (laeuft trotzdem), Betrag 0 und tote/verdeckte Kreaturen bekommen keinen Rammstoss. Je Kreatur einmal — nicht je Eintrag.
+  // Das sind genau die Eintraege, die jetzt negiert sind UND denen der Schaden WIRKLICH etwas getan haette (Betrag > 0 nach Buff-Faktor);
+  // Betrag 0 und tote/verdeckte Kreaturen bekommen keinen Rammstoss. Je Kreatur einmal — nicht je Eintrag.
   // Der Dash mit der Schild-Blase läuft zusammen mit der Animation des Angriffs (`_schutz-regie.js`).
-  const geschuetzte = promptable.filter(e => e.cancelled && e.canBeNegated !== false && e.inst && e.inst.zone === 'support' && !e.inst.faceDown
+  const geschuetzte = promptable.filter(e => e.cancelled && e.inst && e.inst.zone === 'support' && !e.inst.faceDown
     && KB.schuetzt(engine, e.inst, { art: 'damage', amount: e.amount, sourceOwner: quelleOwner }));
   for (const e of geschuetzte) regie.vormerken(engine, { seite: ctx.cardOriginalOwner, heroIdx, name: hero.name }, e.inst);
 });
@@ -338,7 +333,7 @@ module.exports = {
 
   /**
    * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt(engine, traeger, ziel, e) → boolean`, gelesen von `engine.kreaturGeschuetztVor`): wuerde diese Monia die Wirkung `e` auf `ziel` voraussichtlich
-   * negieren? Ja, wenn sie lebt und nicht gefroren/betaeubt/negiert ist, ihr Kontrolleur NICHT der Wirker ist (die CPU schuetzt nie gegen den eigenen Effekt), die Wirkung negierbar ist und
+   * negieren? Ja, wenn sie lebt und nicht gefroren/betaeubt/negiert ist, ihr Kontrolleur NICHT der Wirker ist (die CPU schuetzt nie gegen den eigenen Effekt) und
    * ihr Kontrolleur die 2 Handkarten zahlen kann. Monia schuetzt ALLE Kreaturen beider Seiten (ein Angebot je Effekt), also gilt dies fuer jedes `ziel`. Nur Hand-ANZAHL, keine Kartennamen.
    */
   cpuSchuetzt(engine, traeger, _ziel, e) {
@@ -346,7 +341,6 @@ module.exports = {
     if (!hero?.name || hero.hp <= 0 || !hatEffekt(hero, CARD_NAME)) return false;
     if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return false;
     if (!engine.gs.heroFlags?.[`${owner}-${heroIdx}`]?.moniaProtection) return false;
-    if (e?.canBeNegated === false) return false;
     const ktrl = engine.kontrolleurVonHeld(owner, heroIdx);
     if (ktrl === e?.quelleOwner) return false;
     return kostenZahlbar(engine, ktrl);

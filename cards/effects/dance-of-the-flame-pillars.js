@@ -145,12 +145,12 @@ module.exports = {
       const selected = await ctx.promptMultiTarget({
         side: 'any',
         types: ['hero', 'creature'],
-        min: idaEinzel ? 1 : N,
+        min: idaEinzel ? 1 : N,   // sind weniger wählbar (Stealth, Butterfly Cloud, Blinded), senkt die Engine die Pflichtzahl
         max: N,
         baseDamage: PER_TARGET_DAMAGE,
         damageType: 'destruction_spell',
         title: CARD_NAME,
-        description: `Choose ${N} different target${N > 1 ? 's' : ''}. Deal ${PER_TARGET_DAMAGE} damage to each.`,
+        description: `Choose ${N} different target${N > 1 ? 's' : ''} (or as many as possible). Deal ${PER_TARGET_DAMAGE} damage to each.`,
         confirmLabel: `🔥 Strike! (${PER_TARGET_DAMAGE} ×N)`,
         confirmClass: 'btn-danger',
         cancellable: true,

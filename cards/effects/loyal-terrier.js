@@ -132,11 +132,7 @@ module.exports = {
       const hasOppTarget = (() => {
         // Kontrolle statt Seite (Styx 28.9.): Helden, die der Gegner kontrolliert.
         if (engine.heroesControlledBy(oi).some(({ hero: h }) => h?.name && h.hp > 0)) return true;
-        for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
-          const sz = oppPs.supportZones?.[hi] || [];
-          for (const slot of sz) if ((slot || []).length > 0) return true;
-        }
-        return false;
+        return engine.cardInstances.some(c => c.zone === 'support' && engine.kontrolleurVon(c) === oi && engine.istTarget(c));
       })();
       if (!hasOppTarget) return;
 

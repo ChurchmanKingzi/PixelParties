@@ -51,7 +51,7 @@
 
 const { attachmentHostsFor, candidateHosts, pickAttachmentHost, placeAttachment } = require('./_attachment-shared');
 const { mainActionSlotFree } = require('./_of-kings-shared');
-const { drawBlockedFor } = require('./_draw-block-shared');
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 const deckProfile = require('./_deck-profile');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase (Lernkanal bleibt `abilityLossChoice`)
 
@@ -216,7 +216,7 @@ module.exports = {
 
       // Aktionsart SOFORT festhalten (Folge-Würfe überschreiben den Stempel).
       const sofort = !!gs._immediateActionContext;           // durch anderen Effekt gespielt
-      const inhaerent = !sofort && gs._spellWasInherent === true;
+      const inhaerent = !sofort && engine.zahltEigeneZusatzaktion(pi, CARD_NAME);   // von außen freigestellt (Silence, Mission …): kein Preis
       const hauptFrei = inhaerent && mainActionSlotFree(engine, pi, ctx.cardHeroIdx);
       const mussZahlen = inhaerent && !hauptFrei;            // einziger Weg = Zusatzaktion
       // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
@@ -324,7 +324,7 @@ module.exports = {
       if (inst.counters._questZugTurn !== gs.turn) { inst.counters._questZugTurn = gs.turn; inst.counters._questGezogen = 0; }
       const bisher = inst.counters._questGezogen || 0;
       if (bisher >= MAX_ZIEHEN_PRO_ZUG) return;
-      if (drawBlockedFor(engine, pi, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
+      if (!ziehFrageLohnt(engine, pi, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
 
       const antwort = await engine.promptGeneric(pi, {
         type: 'confirm',

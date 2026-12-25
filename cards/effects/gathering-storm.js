@@ -43,7 +43,7 @@ function findFreeSlot(ps, heroIdx) {
 /** Whether the attached host hero is also equipped with The White Eye. */
 function hostHasWhiteEye(engine, ownerIdx, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === ownerIdx && c.zone === 'support' && !c.faceDown &&
+    c.zone === 'support' && engine.physicalSide(c) === ownerIdx && !c.faceDown &&
     c.heroIdx === heroIdx && c.name === EYE_NAME);
 }
 
@@ -261,7 +261,7 @@ module.exports = {
         description: `${host.name}'s Gathering Storm forces you to pick ${pickCount} target${pickCount > 1 ? 's' : ''} to take ${dmg} damage.`,
         confirmLabel: `⚡ Take ${dmg} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: der GEGNER „must choose"
         exclusiveTypes: false,
         maxPerType: { hero: pickCount, equip: pickCount },
         maxTotal: pickCount,

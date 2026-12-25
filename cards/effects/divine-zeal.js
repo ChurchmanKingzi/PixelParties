@@ -131,7 +131,7 @@ module.exports = {
         confirmLabel: '✨ Cleanse!',
         confirmClass: 'btn-gold',
         cancellable: true,
-        goldSelect: true,
+        goldSelect: true, trefferWahl: true,
         exclusiveTypes: false,
         maxPerType: { hero: 99, equip: 99 },
       });

@@ -103,17 +103,10 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    const hand = handKopien(engine, pi), deck = deckKopien(engine, pi);
-    if (hand + deck <= 0) return false;
-    // mindestens ein Held, an den eine Kopie passt, und ein zweiter lebender Held (der Anwender wird erst in `onPlay` ausgenommen)
-    let kandidaten = 0, lebend = 0;
-    gs.players.forEach((ps, seite) => (ps.heroes || []).forEach((h, i) => {
-      if (!h?.name || !(h.hp > 0)) return;
-      lebend++;
-      if (platzAm(engine, pi, seite, i) > 0 && (hand > 0 || getrageneStatus(h).frozen)) kandidaten++;
-    }));
-    return kandidaten >= 1 && lebend >= 2;
+    return engine.irgendeinHeld(pi, (heroIdx, seite, hero) => hero.hp > 0 && ziele(engine, pi, seite, heroIdx).length > 0);
   },
+  // „a Hero that is not the user": der Wirker selbst zählt nicht als Ziel.
+  canPlayWithHero: (gs, pi, heroIdx, cd, engine) => !engine || ziele(engine, pi, engine.heldSeiteFuer(pi, heroIdx), heroIdx).length > 0,
 
   hooks: {
     onPlay: async (ctx) => {

@@ -82,13 +82,12 @@ module.exports = {
       // Styx 28.9.: gleicher Index reicht nicht — gleiche Brettseite (geliehener Held).
       if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
 
-      const targets = ctx.damageTargets || [];
-      if (targets.length !== 1) return;
-
       const engine  = ctx._engine;
+      const ziel    = engine.einzigesSpellZiel(ctx);   // gewählt oder von einem Flächen-Spell als einziges getroffen
+      if (!ziel) return;
       const gs      = engine.gs;
       const pi      = ctx.cardOwner;
-      const tgtOwner = engine.zielSeite(targets[0], targets[0].owner);   // „that target's CONTROLLER“ — nicht die Brettseite
+      const tgtOwner = ziel.kontrolleur ?? engine.zielSeiteBeiWahl(ziel, ziel.owner);   // „that target's CONTROLLER“ — nicht die Brettseite
       const tgtPs    = gs.players[tgtOwner];
 
       if (!tgtPs || (tgtPs.hand || []).length === 0) return;
@@ -97,7 +96,7 @@ module.exports = {
       const feld = ctx.cardHeroOwner ?? pi;   // Styx 28.9.: Brettseite des Helden
       const hero = gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
-      if (!ctx.schlagStand && (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated)) return;
+      if (!ctx.schlagStand && (frostStumm(ctx._engine, hero) || hero.statuses?.stunned)) return;   // eine Negierung des Heroes trifft seine Ausrüstung nicht
 
       // Flash The White Eye's support zone slot
       engine._broadcastEvent('card_effect_flash', {
@@ -133,7 +132,7 @@ module.exports = {
         card: discarded,
       });
       engine._broadcastEvent('play_zone_animation', {
-        type: 'plague_smoke', owner: targets[0].owner, heroIdx: targets[0].heroIdx, zoneSlot: -1,
+        type: 'plague_smoke', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1,
       });
       engine.sync();
     },

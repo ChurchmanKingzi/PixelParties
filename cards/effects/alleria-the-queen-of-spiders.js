@@ -65,7 +65,7 @@ function gewaehlteEigeneZiele(engine, ownerIdx, selected, validTargets, config) 
   let n = 0;
   for (const id of ids) {
     const v = id === selected.id ? selected : (validTargets || []).find(t => t && t.id === id);
-    if (!v) continue;
+    if (!v || (engine?.istTarget && !engine.istTarget(v))) continue;   // Abilities, Ausrüstung, Surprises sind keine Targets
     if ((engine?.zielSeite ? engine.zielSeite(v) : v.owner) === ownerIdx) n++;
   }
   return n;
@@ -112,6 +112,7 @@ module.exports = {
     // HOPT check
     const hoptKey = heldenSperreKey('alleria_redirect', ownerIdx);
     if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
+    if (config?.chooser === ownerIdx) return false;   // „when your OPPONENT chooses …": hier wähle ich selbst (Night Mare)
     // v637: „for an Attack, Spell or Creature effect" — Helden-, Artefakt-,
     // Potion- und Ability-Effekte werden NICHT umgeleitet (Als Befund:
     // Lockes Turn-Start-Effekt wurde umgeleitet). Ohne bekannte Quelle

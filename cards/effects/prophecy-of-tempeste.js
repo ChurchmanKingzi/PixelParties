@@ -45,13 +45,11 @@
 //    Tempeste instance (`tempeste_redirect:
 //    <instId>`). Each Tempeste fires once per
 //    turn independently.
-//  • Damage cap (100): gilt seit v1280 fuer JEDEN
-//    Treffer gegen den Traeger (`beforeDamage`,
-//    `setAmount`), nicht nur fuer den umgeleiteten
-//    — der wird wie bisher schon vor dem
-//    Nachschlag gedeckelt. Intern — die „cannot be
+//  • Damage cap (100): gilt fuer JEDEN Treffer
+//    gegen den Traeger (`schadensDeckelAmWirt`,
+//    am Endbetrag nach allen Boni). Die „cannot be
 //    reduced"-Regel gilt nicht fuer Tempestes
-//    eigene Deckel.
+//    eigenen Deckel.
 //  • "Cannot be reduced or negated": passes
 //    `cannotBeNegated: true` to the redirect's
 //    actionDealDamage, which the engine reads to
@@ -117,6 +115,8 @@ module.exports = {
 
   // W16g (R02-04): Engine-Marke — Schaden an den Traeger kann nicht verringert/negiert werden (`_isHeroDamageUnstoppable`).
   attachmentDamageCannotBeReducedOrNegated: true,
+  // „Damage this Hero would take cannot exceed 100": die Engine deckelt den ENDbetrag jedes Treffers (`_zielDeckel`), auch den umgeleiteten; unreduzierbarer Schaden der Quelle geht durch (17.11.2026).
+  schadensDeckelAmWirt: () => DAMAGE_CAP,
   activeIn: ['hand', 'support'],
 
   /**
@@ -243,29 +243,6 @@ module.exports = {
       // ★ W7a (R02-23, Al): „Damage this Hero would take cannot exceed 100" ist ein Dauerdeckel des ANHANGS — Anhänge sind
       // eigene Karten und ruhen nicht, nur weil der Träger gefroren/betäubt/negiert ist. W27a: das gilt jetzt auch für die Umleitung.
 
-      // ★ v1280 (Als Befund 22.9.: „Prophecy of Tempeste cappt eingehenden
-      // Schaden gegen den Hero noch nicht bei 100 — sollte ALLER Schaden an
-      // jenem Hero sein"). „Damage this Hero would take cannot exceed 100"
-      // galt bisher nur fuer den UMGELEITETEN Treffer (Deckel vor dem
-      // Nachschlag weiter unten). Jetzt deckelt die Karte JEDEN Treffer
-      // gegen ihren Traeger — auch Schaden, der nie umgeleitet wurde.
-      // `setAmount` ist der absolute Weg (Deckel statt Abzug) und beachtet
-      // eine gesetzte `cannotBeReduced`-Klammer; echter Durchschlag-Schaden
-      // (Ida, Monia-Bot) bleibt damit wie ueberall unbeschnitten.
-      // ★ Spielgestalter-Entscheidung 17.11.2026: der Deckel ist eine Reduktion — unreduzierbarer Schaden der QUELLE (True Damage-Stempel, `_tempesteUnreduzierbar` an der
-      // eigenen unreduzierbaren Umleitung) wird nicht gedeckelt.
-      if (ctx.target === host && (ctx.amount || 0) > DAMAGE_CAP && !ctx.trueDamage && !ctx.source?._tempesteUnreduzierbar) {
-        engine.log('prophecy_of_tempeste_cap', {
-          player: ps.username, hero: host.name,
-          original: ctx.amount, capped: DAMAGE_CAP,
-          source: ctx.source?.name || undefined,
-        });
-        // W16g (R02-04): der Deckel ist Tempestes EIGENE Regel und von „cannot be reduced" ausgenommen — die Engine klammert
-        // Schaden an den Traeger (`_isHeroDamageUnstoppable`), `setAmount` wuerde den Deckel sonst abweisen.
-        ctx.setFlag('cannotBeReduced', false);
-        ctx.setAmount(DAMAGE_CAP);
-        ctx.setFlag('cannotBeReduced', true);
-      }
       // ★ W27a (Al, 21.10.2026): „Attachments liegen bei Frozen/Stunned nicht still" — das Welle-8-Ruling (Umleitung ruht bei
       // Frost/Betäubung/Negation des Wirts) ist ZURÜCKGENOMMEN. Die Umleitung läuft wie der Deckel unabhängig vom Zustand des Wirts.
 
@@ -373,11 +350,8 @@ module.exports = {
      * whose target is on the controller's side (a redirect candidate),
      * then fire actionDealDamage on the host for the capped amount.
      *
-     * Limitation: the engine doesn't fan-out per-entry prompts before
-     * batch resolution, so we prompt per entry inline. The HOPT lock
-     * applies to the Tempeste instance, so at most one creature
-     * redirect happens per turn even if a multi-target damage spell
-     * dumps on multiple of our creatures simultaneously.
+     * Prompts run per entry inline; the HOPT lock belongs to the
+     * Tempeste instance, so at most one of them is redirected per turn.
      */
     beforeCreatureDamageBatch: async (ctx) => {
       if (ctx.cardZone !== 'support') return;
@@ -397,8 +371,8 @@ module.exports = {
       if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
 
       const entries = ctx.entries || [];
-      // First eligible entry whose target belongs to the controller.
-      let candidate = null;
+      // Jede getroffene Creature einzeln: nach einem „Nein" wird die nächste angeboten.
+      let candidate = null, unreduzierbar = false;
       for (const e of entries) {
         if (e.cancelled || e._immuneCreature) continue;   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         if (!e.inst) continue;
@@ -411,27 +385,23 @@ module.exports = {
         if (e.amount <= 0) continue;
         // Quellen, die nicht umgeleitet werden duerfen (Acid Vial, Glasowt): keine Umleitung.
         if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;
-        candidate = e;
-        break;
+        // ★ Spielgestalter-Entscheidung 17.11.2026: unreduzierbarer Schaden (True Damage / `cannotBeReduced`) wird umgeleitet, aber NICHT gedeckelt (Warnungsprinzip, s. Kopf).
+        unreduzierbar = !!(e.trueDamage || e.cannotBeReduced);
+        const frage = umleitFrage(e.inst.name, e.amount, e.source?.name || 'An effect', host.name, unreduzierbar);
+        const confirmed = await engine.promptGeneric(ownerIdx, {
+          type: 'confirm',
+          title: CARD_NAME,
+          message: frage.message,
+          showCard: CARD_NAME,
+          ...(frage.hinweis ? { _nutzlos: true } : {}),
+          confirmLabel: '🌧️ Redirect!',
+          cancelLabel: 'No',
+          cancellable: true,
+        });
+        if (engine._confirmSaidYes(confirmed)) { candidate = e; break; }
       }
-      if (!candidate) return;
-
+      if (!candidate || !(host.hp > 0)) return;
       const incoming = candidate.amount || 0;
-      const srcName  = candidate.source?.name || 'An effect';
-      // ★ Spielgestalter-Entscheidung 17.11.2026: unreduzierbarer Schaden (True Damage / `cannotBeReduced`) wird umgeleitet, aber NICHT gedeckelt (Warnungsprinzip, s. Kopf).
-      const unreduzierbar = !!(candidate.trueDamage || candidate.cannotBeReduced);
-      const frage = umleitFrage(candidate.inst.name, incoming, srcName, host.name, unreduzierbar);
-      const confirmed = await engine.promptGeneric(ownerIdx, {
-        type: 'confirm',
-        title: CARD_NAME,
-        message: frage.message,
-        showCard: CARD_NAME,
-        ...(frage.hinweis ? { _nutzlos: true } : {}),
-        confirmLabel: '🌧️ Redirect!',
-        cancelLabel: 'No',
-        cancellable: true,
-      });
-      if (!engine._confirmSaidYes(confirmed)) return;
 
       if (!gs.hoptUsed) gs.hoptUsed = {};
       gs.hoptUsed[hoptKey] = gs.turn;

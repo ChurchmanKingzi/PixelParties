@@ -127,7 +127,7 @@ module.exports = {
         description: 'Add a Frozen Creature to your hand.',
         confirmLabel: '🎁 Steal!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt
         maxTotal: 1,
       });
       if (!picked || picked.length === 0) return false;
@@ -137,6 +137,7 @@ module.exports = {
 
     const inst = target.cardInstance;
     if (!inst || inst.zone !== 'support') return false;
+    if (!(await engine.darfVomBrett(inst, { name: CARD_NAME, owner: pi }, 'steal'))) { engine.sync(); return true; }   // Defending the Gate, Cosmic Malfunction, Cool Rescuer Monia …: die Reaktion ist gespielt
 
     // Hand-Fenster „eine Kreatur verlässt das Brett“ (Homecoming): eine angenommene Umleitung ist hier schon eingelöst, die Creature liegt bei ihrem Besitzer.
     if (await engine.sonderwegHeimgeholt(inst, { toZone: 'hand', toOwner: pi, source: CARD_NAME, sourceOwner: pi })) { engine.sync(); return true; }
@@ -181,7 +182,7 @@ module.exports = {
     // — listeners that gate on "from MY side" should see opp's side for
     // a cross-side-given Chilly Wizard being stolen back.
     await engine.runHooks('onCardLeaveZone', {
-      _onlyCard: inst, card: inst, leavingCard: inst,
+      card: inst, leavingCard: inst,   // an alle Zuhörer: „leaves the board" (Non-Fungible Monkee, Elven Rider)
       fromZone: 'support', fromHeroIdx: inst.heroIdx,
       fromZoneSlot: inst.zoneSlot,
       fromOwner: physicalSide,
@@ -195,16 +196,19 @@ module.exports = {
     // always adds the Creature to the user's hand.
     // W5a (Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (kommt nie auf die Hand); eine
     // echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht. W3: sonst bleibt die Karte Eigentum ihres permanenten Besitzers.
+    let aufHand = false;
     if (casterPs && !engine.tokenAbgang(inst)) {
       const _besitzer = engine.kartenBesitzerVon(inst);
       // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move: gelöscht statt auf die Hand (Stapel des Besitzers).
       if (!engine.ankhotaLoeschtSonderweg(inst, _besitzer, { source: CARD_NAME })) {
-        await engine.handZugangFenster(casterPs, inst.name, { source: CARD_NAME, ohneInstanz: true });
+        await engine.handZugangFenster(casterPs, inst.name, { source: CARD_NAME, ohneInstanz: true, nachZugang: () => { aufHand = true; } });
         if (_besitzer !== pi) engine._tagHandCardOrigin(pi, inst.name, _besitzer);
       }
     }
+    const platz = { inst, seite: physicalSide, heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };
     engine._untrackCard(inst.id);
     engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf (wie beim zentralen Abgang)
+    if (aufHand) await engine.sonderwegAufHandMelden(pi, platz, { by: CARD_NAME });   // eigene Creature zurück auf die Hand: Blood Moon under the Sea, Siphem, Wendy …
     engine.log('sculpture_theft', {
       player: engine.gs.players[pi]?.username,
       card: inst.name, stolenFrom: inst.owner,

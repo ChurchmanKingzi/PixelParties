@@ -11,7 +11,7 @@
 //  der GEGNER KONTROLLIERT (Kontrolle, nicht Brettseite: `kontrolleurVonHeld` — ein vom Gegner übernommener Held meiner Spalte zählt, ein von mir übernommener Gegnerheld nicht).
 //  Zielwahl (`promptEffectTarget`, abbrechbar — dann bleibt die Karte auf der Hand); Schutz vor Auswahl (Untargetable, Stealth, Great Wall of Deri …) macht der Zielwähler selbst, das
 //  Truth-Seeing Eye des Wirkers hebt die Auswahlsperren auf. Alles Übrige steht ausgegraut in der Liste (`ausgegrauteRestkarten`). Wird die Karte in der Zielwahl negiert, ist sie
-//  verbraucht. Resistance des Trägerhelden fängt das Abnehmen ab (Nicht-Schadens-Effekt auf den Helden, `heroNonDamageEffectBlocked` 'unequip'): das Artefakt bleibt liegen, die Karte ist gewirkt.
+//  verbraucht. Resistance & Co. des Trägerhelden schützen das Artefakt nicht: betroffen ist es, nicht der Hero (Nr. 132).
 //
 //  ── „ADD IT TO YOUR HAND" ───────────────────────────────────────────────
 //  `_sparkfly-shared.stealBoardCardToHand`: Hand-Sperre (`handZugangGesperrt`), Omni-Immunität, Defending the Gate, `onCardLeaveZone` (ein Equip nimmt seinen Bonus vom Träger), Flug
@@ -155,13 +155,7 @@ module.exports = {
       const name = inst.name;
       const tragerHeld = gs.players[seite]?.heroes?.[inst.heroIdx];
 
-      // Resistance des Trägers fängt das Abnehmen ab (Nicht-Schadens-Effekt auf den Helden).
-      if (await engine.heroNonDamageEffectBlocked(seite, inst.heroIdx, 'unequip', { sourceOwner: pi, source: CARD_NAME })) {
-        engine.log('mine_blocked', { player: ps.username, card: name, hero: tragerHeld?.name, reason: 'resistance' });
-        engine.sync();
-        return;
-      }
-
+      // Nur die Ausrüstung ist betroffen, nicht ihr Träger: Resistance, Stellan … melden sich nicht (Nr. 132).
       // ── 2. Aufs Brett schauen: noch dort? Dann auf die Hand ──
       const noch = engine.cardInstances.find(c => c.id === inst.id && c.zone === 'support');
       if (!noch) { engine.log('mine_fizzle', { player: ps.username, card: name }); engine.sync(); return; }

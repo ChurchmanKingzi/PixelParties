@@ -68,19 +68,20 @@ function anhaengsel(engine, owner, heroIdx) {
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    if (inst.owner !== owner || inst.heroIdx !== heroIdx) continue;
+    if (engine.physicalSide(inst) !== owner || inst.heroIdx !== heroIdx) continue;   // auch, was der Gegner angelegt hat
     if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
     const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Spell') || String(cd.subtype || '').toLowerCase() !== 'attachment') continue;
+    if (!cd || !hasCardType(cd, 'Spell')) continue;   // jeder Spell in einer Support Zone ist angelegt, auch Crimson Web und Androphobia
     out.push(inst);
   }
   return out;
 }
 
-function anhaengselZiel(inst) {
+function anhaengselZiel(engine, inst) {
+  const seite = engine.physicalSide(inst);
   return {
-    id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
-    owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name,
+    id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
+    owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name,
     cardInstance: inst, _cardInstance: inst,
   };
 }
@@ -179,6 +180,7 @@ module.exports = {
         alwaysConfirmable: false,
         dealsDamage: false,
         ...(hart ? { cannotBeNegated: true } : {}),
+        trefferWahl: true, zweitListe: () => ziele(engine, pi, heroIdx),
         cancellable: true,
       });
       const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
@@ -233,7 +235,7 @@ module.exports = {
       let beschlossen = false;                                // wurde schon irgendetwas entschieden? (für den Abbruch der Statuswahl)
       const anh = ziel.type === 'hero' ? anhaengsel(engine, ziel.owner, ziel.heroIdx) : [];
       if (anh.length > 0) {
-        const anhZiele = anh.map(anhaengselZiel);
+        const anhZiele = anh.map(i => anhaengselZiel(engine, i));
         const w = await engine.promptEffectTarget(pi, [...anhZiele, ...ausgegrauteRestkarten(engine, anhZiele)], {
           chooserHeroIdx: heroIdx,
           title: `${CARD_NAME} — Spells attached to ${ziel.cardName}`, source: CARD_NAME,
@@ -247,7 +249,7 @@ module.exports = {
         if (w === null || (Array.isArray(w) && w.cancelled)) { gs._spellCancelled = true; return; }
         const ids = Array.isArray(w) ? w : (w ? [w] : []);
         // Nach der Abfrage neu einsammeln — das Brett kann sich bewegt haben.
-        const frisch = anhaengsel(engine, ziel.owner, ziel.heroIdx).map(anhaengselZiel);
+        const frisch = anhaengsel(engine, ziel.owner, ziel.heroIdx).map(i => anhaengselZiel(engine, i));
         weg = ids.map(i => frisch.find(z => z.id === i)).filter(z => z?.cardInstance);
         beschlossen = true;
       }

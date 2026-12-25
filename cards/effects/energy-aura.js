@@ -34,9 +34,10 @@
 //  • Bei Flaechenzaubern faellt nur die Wirkung an
 //    GENAU diesem Helden aus, nicht die an den
 //    anderen.
-//  • PIERCING (`cannotBeNegated`, Idas Destruction-
-//    Spells) geht durch UND loest nicht aus: die
-//    Aura bleibt liegen und gewaehrt keine Karten.
+//  • Auch Schaden, der „cannot be reduced or negated"
+//    ist (Ida, Rockfall), haelt sie auf: negiert wird
+//    der ganze Spell auf diesem Hero (Spielgestalter
+//    25.12.2026, Nr. 92; ersetzt „geht durch").
 //  • „Affect" meint, was den Helden SELBST trifft.
 //    Wird er nur anvisiert, um „the Creatures in
 //    that Hero's Support Zones" zu treffen, zaehlt

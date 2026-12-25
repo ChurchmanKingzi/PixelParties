@@ -58,7 +58,7 @@ module.exports = {
           : `Choose a target and deal ${DAMAGE_NORMAL} damage to it.`,
         confirmLabel: `☄️ ${damage} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: true,
       });
       if (!target) return;
 

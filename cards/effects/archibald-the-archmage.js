@@ -443,7 +443,8 @@ module.exports = {
       // Inside a forced-discard batch: defer. The batch-end hook
       // (onForcedDiscardBatchEnd) will sweep the queue and prompt
       // ONCE for whichever spells turn out to be eligible.
-      if ((gs._batchDiscardDepth || 0) > 0) {
+      // Die Engine ruft die `onDiscard` eines Sammelabwurfs erst NACH dem Ende der Klammer auf (`_sofortModus: 'ohne'`), Klick-Schleifen zählen in `_abwurfZaehlung`.
+      if ((gs._batchDiscardDepth || 0) > 0 || gs._abwurfZaehlung || ctx._sofortModus === 'ohne') {
         if (!ctx.card.counters[QUEUE_KEY]) ctx.card.counters[QUEUE_KEY] = [];
         ctx.card.counters[QUEUE_KEY].push(cardName);
         return;

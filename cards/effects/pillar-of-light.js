@@ -57,6 +57,7 @@
 const { baseCardName } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 
 const CARD_NAME = 'Pillar of Light';
 const HOPT_KEY = 'pillar-of-light';
@@ -211,6 +212,7 @@ module.exports = {
 
       if (gefunden) {
         // ── Treffer: bleibt eine Zusatzaktion, dazu der Zug ────────
+        if (!ziehFrageLohnt(engine, pi, 1)) { engine.sync(); return; }   // es gäbe nichts zu ziehen: keine Frage
         const ja = await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,

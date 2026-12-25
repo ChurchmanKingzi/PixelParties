@@ -43,7 +43,7 @@ const SM_SCHWELLE = 3;
 /** Traegt dieser Held den Hammer? (Nach EFFEKTIVER Identitaet.) */
 function hatHammer(engine, pi, heroIdx) {
   return (engine.cardInstances || []).some(c =>
-    c.zone === 'support' && c.owner === pi && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === heroIdx
     && !c.faceDown && (c.counters?._effectOverride || c.name) === HAMMER);
 }
 
@@ -51,7 +51,7 @@ function hatHammer(engine, pi, heroIdx) {
 function wirksameSpirits(engine) {
   return (engine.cardInstances || []).filter(c =>
     c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
-    && !c.counters?.negated && !c.counters?.nulled);
+    && !engine.isCreatureEffectSuppressed(c));   // negiert, gefroren, betäubt …
 }
 
 /**
@@ -113,7 +113,7 @@ module.exports = {
         // Eintritte dieses Zuges mit den Zählerständen beider Spieler merken (`nummerSeitSpirit`).
         if (gs._relicSpiritEintritte?.turn !== gs.turn) gs._relicSpiritEintritte = { turn: gs.turn, liste: [] };
         const liste = gs._relicSpiritEintritte.liste;
-        if (!liste.some(e => e.id === rein.id)) liste.push({ id: rein.id, wer: rein.controller ?? rein.owner, stand: gs.players.map(p => p?._creaturesSummonedThisTurn || 0) });
+        if (!liste.some(e => e.id === rein.id)) liste.push({ id: rein.id, wer: engine.kartenSpieler(ctx), stand: gs.players.map(p => p?._creaturesSummonedThisTurn || 0) });
         return;
       }
 
@@ -121,7 +121,7 @@ module.exports = {
       // stehenden Kreatur (die traegt ihr altes `turnPlayed`).
       if (rein.turnPlayed !== gs.turn) return;
 
-      const besitzer = rein.controller ?? rein.owner;   // „each player … each turn"
+      const besitzer = engine.kartenSpieler(ctx);   // „the first Creature each player SUMMONS each turn" (Plant Golem & Co. landen beim Gegner)
 
       // W18a (C04-05, Al: „Auch der Gegner ohne Hammer-Spirit bekommt den
       // Buff einmal pro Runde."): Es genügt IRGENDEIN wirksamer Spirit auf

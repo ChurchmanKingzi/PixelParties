@@ -14,6 +14,7 @@
 // ═══════════════════════════════════════════
 
 const { opponentOfGs } = require('./_opp');
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
 module.exports = {
   // BORIS-SPERRE (Klausel 1): holt Karten des Gegners auf die eigene Seite
   // Solange der Gegner einen wirksamen Boris hat, ist diese Karte
@@ -43,7 +44,7 @@ module.exports = {
     if (!oppPs || (engine ? engine._handIndizesOhneAufloesende(oppPs).length : (oppPs.hand || []).length) < 2) return false;
 
     // Spielgestalter-Entscheidung 17.11.2026 (ANG-13): der ganze Nutzen ist ein Hand-Zugang — unter der Hand-Sperre ("cannot draw or add cards to your hand", `handLocked`) nicht anbieten.
-    if (engine?.handZugangGesperrt?.(pi)) return false;
+    if (engine?.handZugangGesperrt?.(pi) || gegnerHandGesperrt(gs, pi)) return false;
     // Boris beim Gegner: es käme keine Karte auf unsere Hand — nicht anbieten (Reaktionen laufen nicht durch die Aktivierungssperre, die `stealsOpponentCards` liest).
     if (engine?.isBorisBlocked?.(module.exports, pi)) return false;
 

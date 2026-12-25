@@ -25,6 +25,7 @@ function quellen(engine, pi) {
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
+  requiresTarget: true, blindedEigeneZiele: false,   // wählt nur beim Gegner: Blinded nicht aktivierbar
   heroEffectHarmfulOnly: true,   // trifft nur die Gegnerseite: gegen den Erste-Runden-Geschützten für die CPU nutzlos (Mensch darf)
 
   canActivateHeroEffect(ctx) {

@@ -45,14 +45,14 @@ function defeatedByAttackOrSpell(type) {
 /**
  * Deal 50 damage to every Hero and Creature the opponent of the
  * defeated target controls. `defeatedControllerSide` is the defeated
- * target's controller — a synthetic instance controlled by that side
- * makes `actionAoeHit`'s `side: 'enemy'` resolve to "the opponent of
- * the defeated target", whoever actually played the card.
+ * target's controller. Der Zauber gehört `pi` (Schadensquelle, Idas
+ * Einzelziel-Wahl) mit seinem Wirker `wirker` ({ heroIdx, heroOwner });
+ * war das besiegte Ziel ein gegnerisches, trifft er seine EIGENE Seite.
  *
  * `loc` = { owner, heroIdx, zoneSlot } of the defeated target — the
  * single screen-wide explosion is centred there.
  */
-async function explode(engine, defeatedControllerSide, loc) {
+async function explode(engine, pi, defeatedControllerSide, loc, wirker) {
   // ── One huge explosion, centred on the dying target ──
   if (loc) {
     engine._broadcastEvent('play_zone_animation', {
@@ -63,12 +63,13 @@ async function explode(engine, defeatedControllerSide, loc) {
     await engine._delay(620); // let the fireball bloom before damage lands
   }
 
-  const inst = engine._trackCard(CARD_NAME, defeatedControllerSide, 'hand', -1, -1);
+  const inst = engine._trackCard(CARD_NAME, pi, 'hand', wirker?.heroIdx ?? -1, -1);
+  if (wirker && wirker.heroOwner !== pi) inst.heroOwner = wirker.heroOwner;
   try {
     await engine.actionAoeHit(inst, {
       damage: 50,
       damageType: 'destruction_spell',
-      side: 'enemy', // = 1 - defeatedControllerSide = opponent of the defeated target
+      side: defeatedControllerSide === pi ? 'enemy' : 'own', // the opponent of the defeated target
       types: ['hero', 'creature'],
       // No `animationType` — the single screen-wide blast above is the
       // ONLY visual; per-target explosions are intentionally omitted.
@@ -117,7 +118,7 @@ module.exports = {
     return defeatedByAttackOrSpell(type) && !!target && !!opts?.nachNiederlage;
   },
 
-  async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type) {
+  async afterDamageResolve(engine, pi, target, targetHeroIdx, source, amount, type, opts) {
     // `pi` is the player who PLAYED the card — the defeated Hero's
     // owner, or (via `firesForOpponentDefeat`) that owner's opponent.
     // The AoE direction keys off the defeated HERO's owner, not the
@@ -128,9 +129,9 @@ module.exports = {
     // W24a (N1-04): Kontrolle statt Seite — bei einem uebernommenen Helden ist sein KONTROLLEUR die Seite des Gefallenen
     // (`heroSideOf`), die Explosion zielt auf dessen Gegner; der Blitz bleibt an der physischen Heldenposition.
     const defeatedControllerSide = engine.heroSideOf ? engine.heroSideOf(physSide, target) : physSide;
-    await explode(engine, defeatedControllerSide, {
+    await explode(engine, pi, defeatedControllerSide, {
       owner: physSide, heroIdx: targetHeroIdx, zoneSlot: -1,
-    });
+    }, opts?._wirker);
   },
 
   // ── W24a (N1-05): „defeated by an Attack or Spell" auch OHNE Schaden ──
@@ -146,9 +147,9 @@ module.exports = {
     return quelleIstAttackOderSpell(engine, source);
   },
 
-  async creatureDefeatedResolve(engine, pi, deathInfo) {
+  async creatureDefeatedResolve(engine, pi, deathInfo, source, { casterIdx, casterSeite } = {}) {
     const seite = deathInfo.controller ?? deathInfo.owner;
-    await explode(engine, seite, { owner: deathInfo.owner, heroIdx: deathInfo.heroIdx, zoneSlot: deathInfo.zoneSlot });
+    await explode(engine, pi, seite, { owner: deathInfo.owner, heroIdx: deathInfo.heroIdx, zoneSlot: deathInfo.zoneSlot }, { heroIdx: casterIdx ?? -1, heroOwner: casterSeite ?? pi });
   },
 
   isHeroDefeatedReaction: true,
@@ -162,8 +163,8 @@ module.exports = {
     return quelleIstAttackOderSpell(engine, info.source);
   },
 
-  async heroDefeatedResolve(engine, pi, info) {
-    await explode(engine, info.kontrolleur ?? info.ownerIdx, { owner: info.ownerIdx, heroIdx: info.heroIdx, zoneSlot: -1 });
+  async heroDefeatedResolve(engine, pi, info, { casterIdx, casterSeite } = {}) {
+    await explode(engine, pi, info.kontrolleur ?? info.ownerIdx, { owner: info.ownerIdx, heroIdx: info.heroIdx, zoneSlot: -1 }, { heroIdx: casterIdx ?? -1, heroOwner: casterSeite ?? pi });
     return false;                                               // der Held bleibt besiegt
   },
 
@@ -175,17 +176,17 @@ module.exports = {
     return (inst.counters?.currentHp ?? 1) <= 0 || inst.zone !== 'support';
   },
 
-  async afterCreatureDamageResolve(engine, pi, inst, source, amount, type) {
+  async afterCreatureDamageResolve(engine, pi, inst, source, amount, type, opts) {
     // `pi` is the player who PLAYED the card (the defeated Creature's
     // controller, or — via `firesForOpponentDefeat` — that controller's
     // opponent). The AoE direction keys off the defeated CREATURE's
     // controller, not the player, so it is always "the opponent of the
     // defeated target". Centre the blast on the Creature's slot.
     const defeatedControllerSide = inst.controller ?? inst.owner;
-    await explode(engine, defeatedControllerSide, {
-      owner: defeatedControllerSide,
+    await explode(engine, pi, defeatedControllerSide, {
+      owner: engine.physicalSide(inst),
       heroIdx: inst.heroIdx,
       zoneSlot: inst.zoneSlot,
-    });
+    }, opts?._wirker);
   },
 };

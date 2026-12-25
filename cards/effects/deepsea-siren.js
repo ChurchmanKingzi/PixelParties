@@ -117,16 +117,16 @@ module.exports = {
 
   /**
    * „All damage this Creature takes is also dealt to the chosen target": der Schaden steht hier fest (Engine-Vertrag `schadenGenommen`, nach Negation/Halbierung/Schilden) und geht in
-   * gleicher Höhe weiter. Den Tod der Siren gibt `onCreatureDeath` weiter — nur wenn sie WIRKLICH fällt und eine gegnerische Karte sie besiegt.
+   * gleicher Höhe weiter (höchstens ihre Rest-HP). Den Tod der Siren gibt `onCreatureDeath` weiter — nur wenn sie WIRKLICH fällt und eine gegnerische Karte sie besiegt.
    */
   async schadenGenommen(engine, selfInst, e, entries) {
     const linked = _resolveLinkedTarget(engine, selfInst);
-    const amount = e.amount || 0;
+    const amount = Math.min(e.amount || 0, engine.creatureCurrentHp(selfInst) || 0);   // nur der wirklich genommene Schaden, Überschuss zählt nicht (Spielgestalter 25.12.2026, Nr. 98)
     if (!linked || amount <= 0) return;
     _fireMusicNotes(engine, selfInst);
     if (linked.type === 'creature') {
       _fireMusicNotes(engine, linked.inst);
-      if (!linked.inst.counters.currentHp) {
+      if (linked.inst.counters.currentHp == null) {
         const cd = engine._getCardDB()[linked.inst.name];
         linked.inst.counters.currentHp = linked.inst.counters.maxHp ?? cd?.hp ?? 0;   // engine-direkt-ok: nur Initialisierung des ungesetzten currentHp auf das Maximum (kein Wertwechsel) für die Schadensrechnung
       }
@@ -144,7 +144,7 @@ module.exports = {
     });
   },
 
-  einsatzDauerHooks: ['beforeCreatureDamageBatch', 'onCreatureDeath', 'onCardLeaveZone'],   // die Bindung des On-Summon-Effekts (wie an Deepsea Monstrosity) wirkt auch an Soul Shard Sah
+  einsatzDauerHooks: ['onCreatureDeath', 'onCardLeaveZone'],   // die Bindung des On-Summon-Effekts (wie an Deepsea Monstrosity) wirkt auch an Soul Shard Sah
 
   hooks: {
     onPlay: async (ctx) => {

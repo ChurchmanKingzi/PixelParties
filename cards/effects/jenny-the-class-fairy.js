@@ -126,7 +126,7 @@ function buildAbilityTargets(engine, pi) {
 
 /** Tracked instances in one of the controller's Support Zone slots. */
 function supportSlotInsts(engine, pi, heroIdx, slotIdx) {
-  return engine.cardInstances.filter(c => c.zone === 'support' && c.owner === pi
+  return engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === pi
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx);
 }
 
@@ -338,8 +338,9 @@ module.exports = {
     // staggered delay; honors deck-emptiness and any other draw-batch
     // hooks. Skips if `ps.handLocked` is already set (it isn't here
     // since we haven't stamped yet).
-    if (totalRecalled > 0) {
-      await engine.actionDrawCards(pi, totalRecalled);
+    // „draw that many cards": nur, was wirklich auf die Hand kam (Vampire on Fire löscht stattdessen, ein Potion-Exemplar von Sparrow verschwindet).
+    if (zurueck.length > 0) {
+      await engine.actionDrawCards(pi, zurueck.length);
     }
 
     // ── Hand lock for the rest of the turn ────────────────────────

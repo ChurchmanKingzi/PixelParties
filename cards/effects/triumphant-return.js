@@ -46,7 +46,9 @@ module.exports = {
     // ★ Spielgestalter 14.12.2026 („Besser gar nicht spielbar."): die Karte IST nur die Zusatzaktion — unter Duignos Sperre bzw. Mission of the Light Brigade
     // ohne Ladung (`zusatzaktionGesperrt`) wird sie gar nicht erst angeboten (vorher gespielt und verpufft).
     if (engine?.zusatzaktionGesperrt?.(pi)) return false;
-    return !!info && info.controller === pi && info.hero?.hp > 0;
+    if (!info || info.controller !== pi || !(info.hero?.hp > 0)) return false;
+    // Ebenso, wenn genau dieser Hero keine Aktion ausführen könnte (wie Trample Sounds in the Forest).
+    return !engine || engine.canPerformImmediateActionAnyHero(pi, { nurHeld: { seite: info.heroOwner, heroIdx: info.heroIdx } });
   },
 
   async heroRevivedResolve(engine, pi, info) {

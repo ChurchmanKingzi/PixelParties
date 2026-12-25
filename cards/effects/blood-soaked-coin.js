@@ -42,7 +42,6 @@
 //  effect".
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Blood-Soaked Coin';
 const MAX_DAMAGE = 300;
@@ -96,11 +95,9 @@ module.exports = {
       if (permanentlyOwnedHero(hero, pi, physOwner)) return true;
     }
     if (engine) {
-      const cardDB = engine._getCardDB();
       for (const inst of engine.cardInstances) {
         if (!permanentlyOwnedCreature(engine, inst, pi)) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         return true;
       }
     }
@@ -123,11 +120,9 @@ module.exports = {
       });
     }
     if (engine) {
-      const cardDB = engine._getCardDB();
       for (const inst of engine.cardInstances) {
         if (!permanentlyOwnedCreature(engine, inst, pi)) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         targets.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
           type: 'equip',

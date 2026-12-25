@@ -27,6 +27,7 @@
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { isSkeletonCreature, findSkeletonsInDiscard } = require('./_skeleton-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 
 const CARD_NAME = 'The Bonegrinder';
 const MAX_DRAWS_PER_TURN = 5;
@@ -248,10 +249,8 @@ module.exports = {
       // keine Ladung kosten, Als Regel 16.8.).
       if (usesLeft(inst, engine.gs, { key: USE_KEY, max: MAX_DRAWS_PER_TURN }) <= 0) return;
 
-      // Hand-lock makes the draw worthless — silently skip rather
-      // than waste the prompt.
       const ps = engine.gs.players[myController];
-      if (!ps || ps.handLocked) return;
+      if (!ps || !ziehFrageLohnt(engine, myController, 1)) return;
 
       const confirmed = await engine.promptGeneric(myController, {
         type: 'confirm',
@@ -341,8 +340,7 @@ module.exports = {
       // keine Ladung kosten, Als Regel 16.8.).
       if (usesLeft(inst, engine.gs, { key: USE_KEY, max: MAX_DRAWS_PER_TURN }) <= 0) return;
 
-      // Hand-lock makes the draw worthless — silently skip.
-      if (ps.handLocked) return;
+      if (!ziehFrageLohnt(engine, myController, 1)) return;   // nichts zu ziehen: das Skelett wäre umsonst gelöscht
 
       const confirmed = await engine.promptGeneric(myController, {
         type: 'confirm',
@@ -414,7 +412,7 @@ module.exports = {
         // sitting in discardPile.
         const idx = ps.discardPile?.lastIndexOf(cardName);
         if (idx == null || idx < 0) continue;
-        if (ps.handLocked) continue;
+        if (!ziehFrageLohnt(engine, myController, 1)) continue;
 
         const confirmed = await engine.promptGeneric(myController, {
           type: 'confirm',
