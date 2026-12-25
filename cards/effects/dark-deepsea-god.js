@@ -188,7 +188,7 @@ async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
     ...heroTargetsList.map(ht => ({ type: 'hero', owner: ht.owner, heroIdx: ht.heroIdx })),
     ...creatureEntries.map(e => ({ type: 'creature', inst: e.inst })),
   ], {
-    damage: DAMAGE, damageType: 'creature', sourceName: 'Dark Deepsea God', hitDelay: 0,
+    damage: DAMAGE, damageType: 'creature', sourceName: 'Dark Deepsea God', hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
     surpriseCheck: false,
     trefferOpts: { sourceOwner: pi, canBeNegated: true },
     // Grüne Tentakel neben jedem Ziel (app-fx-146), nach allen Reaktionsfenstern; der Schaden fällt mit ihrem Schlag
