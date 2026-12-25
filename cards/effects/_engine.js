@@ -18535,7 +18535,8 @@ class GameEngine {
     // ist bezahlt, der Effekt der Karte läuft weiter: die Wiederbelebung wird bei einem Opfer erst NACH dem Effekt aufgelöst (`nachEffekt`,
     // `_loeseOpferWiederbelebungen` an den Haltepunkten) — „place it into the same Support Zone" (Garius, Rottweiler …) braucht den Platz noch — und
     // weicht dann bei besetztem Platz auf eine andere freie Zone aus (`ausweichen`).
-    if (isCreatureTarget && !opts.loeschend && targetCard.counters?._extraLife && !targetCard._reviveAfterDeath) {   // `loeschend` (Anti Intruder System): LÖSCHEN ist kein Besiegen — Extra Life greift nicht
+    // Auch eine Puppet ist ein Target (Nr. 130) und trägt die Marke der Trial of Coolness, obwohl sie keine Creature ist.
+    if ((isCreatureTarget || (targetCard.zone === ZONES.SUPPORT && this._istKreaturenInstanz(targetCard))) && !opts.loeschend && targetCard.counters?._extraLife && !targetCard._reviveAfterDeath) {   // `loeschend` (Anti Intruder System): LÖSCHEN ist kein Besiegen — Extra Life greift nicht
       const _opferTod = !!opts.isSacrifice || targetCard.counters?._sacrificedTurn === this.gs.turn;
       const lifeMark = this._popExtraLife(targetCard.counters);
       targetCard._reviveAfterDeath = {
@@ -37020,6 +37021,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const spent = this._settleAmount(hookCtx); // v840, siehe _settleAmount
     // KEINE Klemme: der Kreditrahmen oben hat die Zahlung erlaubt,
     // also darf sie unter 0 gehen (Debt-O-Tron).
+    const vorher = ps.gold || 0;
     ps.gold -= spent;
     this.log('gold_spend', { player: ps.username, amount: spent, total: ps.gold });
     // Gegenstueck zu AFTER_RESOURCE_GAIN, gleiche Reihenfolge. Criminal
@@ -37029,7 +37031,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this.runHooks(HOOKS.AFTER_RESOURCE_SPEND, { playerIdx, amount: spent });
     }
     // Zustandsregeln (Logan) — siehe _checkGoldStateRules.
-    this._checkGoldStateRules(playerIdx, { ausgabe: true });
+    this._checkGoldStateRules(playerIdx, { ausgabe: true, vorher });
     return true;
   }
 
@@ -37803,7 +37805,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `sync()` rufen — aber nichts awaiten.
    *
    * @param {number} playerIdx
-   * @param {object} [info]  `ausgabe: true` = die Änderung war eine Zahlung (Kent: „If you SPEND Gold …"); geht als 3. Argument an `goldStateRule`
+   * @param {object} [info]  `ausgabe: true` = die Änderung war eine Zahlung (Kent: „If you SPEND Gold …"), `vorher` = Gold zu Beginn dieser Zahlung; geht als 3. Argument an `goldStateRule`
    */
   _checkGoldStateRules(playerIdx, info = {}) {
     const ps = this.gs?.players?.[playerIdx];
@@ -37934,7 +37936,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } catch (err) {
       console.error('[Engine] afterResourceSpend nach Kostenzahlung warf:', err?.message || err);
     }
-    this._checkGoldStateRules(playerIdx, { ausgabe: true });
+    this._checkGoldStateRules(playerIdx, { ausgabe: true, vorher: bezug });
     return gezahlt;
   }
 
