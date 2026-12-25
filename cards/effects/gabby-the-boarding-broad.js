@@ -62,8 +62,7 @@ module.exports = {
       const zieher = seite >= 0 ? engine.heroSideOf(seite, ziel) : -1;
       const ps = gs.players[zieher];
       if (!ps) return;
-      if (ps.handLocked || ps.drawLocked) return;
-      if ((ps.mainDeck || []).length === 0) return;                // nichts zu ziehen: kein Auftritt
+      if (ps.handLocked || ps.drawLocked) return;                 // „draw 1 card" ist Pflicht: auch aus leerem Deck (Niederlage, Nr. 103)
 
       const zaehler = { key: USE_KEY, max: MAX_PRO_ZUG };
       if (usesLeft(ziel, gs, zaehler) <= 0) return;

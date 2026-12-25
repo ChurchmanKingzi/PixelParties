@@ -49,7 +49,7 @@ async function schluepfen(ctx) {
   let id = optionen[0].id;
   if (optionen.length > 1) {
     const r = await engine.promptGeneric(pi, {
-      type: 'optionPicker', title: CARD_NAME, description: 'The Larva was sacrificed. Choose an effect.',
+      type: 'optionPicker', title: CARD_NAME, gerrymanderEligible: true, description: 'The Larva was sacrificed. Choose an effect.',
       options: optionen, cancellable: false,
     });
     if (optionen.some(o => o.id === r?.optionId)) id = r.optionId;

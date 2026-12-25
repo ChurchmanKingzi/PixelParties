@@ -271,7 +271,7 @@ module.exports = {
 
       // Optional prompt — "may".
       const confirmed = await engine.promptGeneric(pi, {
-        type: 'confirm',
+        type: 'confirm', gerrymanderEligible: true,
         title: CARD_NAME,
         message: 'Resolve the top of your Potion Deck as if you played it from your hand?',
         confirmLabel: '✨ Resolve!',

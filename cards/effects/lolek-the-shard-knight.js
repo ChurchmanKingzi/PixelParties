@@ -97,7 +97,7 @@ module.exports = {
         type: 'optionPicker',
         title: CARD_NAME,
         source: CARD_NAME,
-        description: 'Choose one:',
+        description: 'Choose one:', gerrymanderEligible: true,
         options: [
           { id: 'discard', label: '🗑 Discard & Draw', description: 'Send an equippable Artifact from your deck or hand to the discard pile, then draw 1 card.' },
           { id: 'equip', label: '🔱 Equip from Discard', description: 'Equip an equippable Artifact from your discard pile to a Hero you control by paying half its Cost.' },

@@ -195,7 +195,7 @@ module.exports = {
         try {
           wahl = await engine.promptGeneric(oi, {
             type: 'optionPicker',
-            title: CARD_NAME,
+            title: CARD_NAME, gerrymanderEligible: true,
             message: `${gs.players[pi]?.username} dug up your graveyard — choose your loss.`,
             showCard: CARD_NAME,
             options: [

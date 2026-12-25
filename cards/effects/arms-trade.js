@@ -32,9 +32,9 @@ const HOPT_KEY = 'arms-trade';
 const EVENT = 'play_arms_trade';
 const ANIM_MS = 1900;         // spiegelt PP_FX115.TOTAL_MS (app-fx-115.jsx)
 
-/** Voller Base-Cost aus der Kartendatenbank; ohne festen Zahlenwert 0. Verringerungen (Future Tech Laser Cannon …) bleiben außen vor. */
-function baseCost(engine, cardName) {
-  const cd = engine._getCardDB()[cardName];
+/** Voller Base-Cost aus der Kartendatenbank; ohne festen Zahlenwert 0. Verringerungen (Future Tech Laser Cannon …) bleiben außen vor. Eine Future Tech Copy Device hat die Kosten des kopierten Artifacts. */
+function baseCost(engine, inst) {
+  const cd = engine._getCardDB()[inst.counters?._effectOverride || inst.name];
   const c = cd ? cd.cost : null;
   return typeof c === 'number' && Number.isFinite(c) && c > 0 ? c : 0;
 }
@@ -69,7 +69,7 @@ function kandidaten(engine, pi, nutzer) {
     if (!darfAn(engine, inst, nutzer.seite, nutzer.heroIdx)) continue;
     const freie = freieZonen(engine, nutzer, inst);
     if (freie.length === 0) continue;
-    out.push({ inst, freie, kosten: baseCost(engine, inst.name) });
+    out.push({ inst, freie, kosten: baseCost(engine, inst) });
   }
   return out;
 }
@@ -113,7 +113,7 @@ module.exports = {
     if (kind !== 'effectTarget' || payload?.config?.title !== CARD_NAME) return undefined;
     const ziele = (payload.validTargets || []).filter(t => !t.ineligible);
     if (!ziele.length) return undefined;
-    const wert = (t) => (t.cardInstance ? baseCost(engine, t.cardInstance.name) : 0);
+    const wert = (t) => (t.cardInstance ? baseCost(engine, t.cardInstance) : 0);
     return [ziele.slice().sort((a, b) => wert(b) - wert(a))[0].id];
   },
 
@@ -180,7 +180,7 @@ module.exports = {
       const inst = wahl.inst;
       const quellSeite = engine.physicalSide(inst);
       const srcHeroIdx = inst.heroIdx, srcSlot = inst.zoneSlot;
-      const cost = baseCost(engine, inst.name);   // vor dem Umhängen: voller Base-Wert, nie ein verringerter
+      const cost = baseCost(engine, inst);   // vor dem Umhängen: voller Base-Wert, nie ein verringerter
 
       // Nur die Ausrüstung ist betroffen, nicht ihr bisheriger Träger: Resistance, Golden Apple & Co. halten das Abnehmen nicht auf (Nr. 132).
 

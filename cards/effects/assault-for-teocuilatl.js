@@ -143,7 +143,7 @@ async function entscheideUndFuehreAus(engine, pi, gegner, ziel, creatureName) {
   if (handGroesse >= DISCARD_COUNT) {
     const antwort = await engine.promptGeneric(gegner, {
       type: 'optionPicker',
-      title: CARD_NAME,
+      title: CARD_NAME, gerrymanderEligible: true,
       triggerCardName: CARD_NAME,
       showCard: creatureName,
       description: `${CARD_NAME} negated the effect of ${creatureName}. Discard ${DISCARD_COUNT} cards, or ${creatureName} is defeated.`,

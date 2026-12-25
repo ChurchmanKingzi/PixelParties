@@ -85,7 +85,7 @@ module.exports = {
       if (bonus <= 0) return;
 
       const answer = await engine.promptGeneric(pi, {
-        type: 'confirm', title: CARD_NAME,
+        type: 'confirm', gerrymanderEligible: true, title: CARD_NAME,
         message: `Increase this Attack's damage by ${bonus} (the user's Attack stat)? The Trident is sent to the discard pile after the Attack resolved.`,
         confirmLabel: '🔱 Shatter!', cancelLabel: 'No', cancellable: true,
       });

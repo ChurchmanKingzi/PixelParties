@@ -54,6 +54,19 @@ const { getResolvingHandIndex } = require('./_hand-resolve');
 const { loadCardEffect } = require('./_loader');
 
 /**
+ * „The NEXT time a target you control is defeated": gesammelt wird nur, was EIN Spell/Attack/Effekt auf einmal besiegt. Stirbt mitten darin durch einen weiteren Spell (Folgezauber von Victory Phoenix
+ * Cannon, eine Reaction) noch ein Ziel, trägt es eine andere Marke und steht nicht zur Wahl.
+ */
+let _gussSeq = 0;
+const _gussIds = new WeakMap();
+function gussMarke(engine) {
+  const log = engine.gs._spellDamageLog;
+  if (log && !_gussIds.has(log)) _gussIds.set(log, ++_gussSeq);
+  return `${log ? _gussIds.get(log) : 0}:${engine._rxLauf?.length ? engine._rxLauf[engine._rxLauf.length - 1].nr : 0}`;
+}
+const todesMarke = (engine, perm) => ({ guss: gussMarke(engine), nr: (perm._todNr = (perm._todNr || 0) + 1) });
+
+/**
  * ★ v1282 — EIN Helfer fuer alle Ausloesepunkte.
  *
  * Gesammelte Tode (`_pendingHeroes` / `_pendingCreatures`) werden an
@@ -246,7 +259,7 @@ module.exports = {
 
       if (!perm._pendingHeroes) perm._pendingHeroes = [];
       if (!perm._pendingHeroes.some(ph => ph.heroIdx === heroIdx && (ph.seite ?? pi) === seite)) {
-        perm._pendingHeroes.push({ name: hero.name, heroIdx, seite, maxHp: hero.maxHp || 400 });
+        perm._pendingHeroes.push({ name: hero.name, heroIdx, seite, maxHp: hero.maxHp || 400, ...todesMarke(engine, perm) });
       }
     },
 
@@ -442,6 +455,7 @@ function sammleKreatur(engine, pi, perm, inst) {
         heroIdx: inst.heroIdx,
         zoneSlot: inst.zoneSlot,
         pile: pile === 'offen' ? null : pile,
+        ...todesMarke(engine, perm),
         ...(gebunden ? { gebunden: true } : {}),
         ...(zoneEntfernt ? { zoneEntfernt: true } : {}),
         ...(inst.counters?._moanaCreature ? { moana: true } : {}),   // nur dank Moanas Effekt eine Creature (`moanaEffektImSpiel`)
@@ -524,10 +538,12 @@ async function resolveElixirPending(engine, pi, perm) {
   if (perm._pendingCreatures) perm._pendingCreatures = perm._pendingCreatures.filter(c => !c.pile || kreaturLebensfaehig(engine, pi, c));
   const pendingHeroes = perm._pendingHeroes;
   const pendingCreatures = (perm._pendingCreatures || []).filter(c => c.pile);
-  const allDead = [
+  const alle = [
     ...pendingHeroes.map(h => ({ ...h, deathType: 'hero' })),
     ...pendingCreatures.map(c => ({ ...c, deathType: 'creature' })),
   ];
+  const erster = alle.reduce((a, b) => (!a || (b.nr || 0) < (a.nr || 0) ? b : a), null);
+  const allDead = alle.filter(d => d.guss === erster.guss);   // was der erste Schlag besiegt hat
 
   if (allDead.length === 0) return;
 

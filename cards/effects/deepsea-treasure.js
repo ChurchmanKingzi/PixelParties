@@ -62,7 +62,8 @@ const ZUR_HAND_MS  = 620;
 const FLUG_MS      = ZUR_MITTE_MS + HALT_MS + ZUR_HAND_MS;
 const VERSATZ_MS   = 560;   // Abstand zwischen den drei Karten
 
-function istArtefakt(cd) { return !!cd && hasCardType(cd, 'Artifact'); }
+/** „play … immediately": Reactions haben ihren eigenen Zeitpunkt und stehen nicht zur Wahl (sie bleiben auf der Hand). */
+function sofortSpielbar(cd) { return !!cd && hasCardType(cd, 'Artifact') && cd.subtype !== 'Reaction'; }
 
 module.exports = {
   requiresTarget: false,
@@ -132,7 +133,7 @@ module.exports = {
 
       // ── ② Untermenue: welche Artefakte jetzt gratis spielen? ────
       const cardDB = engine._getCardDB();
-      const offen = gezeigt.filter(n => istArtefakt(cardDB[n]));
+      const offen = gezeigt.filter(n => sofortSpielbar(cardDB[n]));
       let schleifen = 0;
       while (offen.length > 0 && schleifen++ < 8) {
         // Nur, was noch auf der Hand liegt.
