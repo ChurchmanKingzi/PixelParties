@@ -34687,10 +34687,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     if (nextPhase === null) return false;
 
-    const phaseName = PHASE_NAMES[current];
-    await this.runHooks(HOOKS.ON_PHASE_END, { phase: phaseName, phaseIndex: current });
-    await this.runPhase(nextPhase);
-    return true;
+    return this._phaseWechseln(current, nextPhase);
   }
 
   /**
@@ -34842,9 +34839,28 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
-    const phaseName = PHASE_NAMES[current];
-    await this.runHooks(HOOKS.ON_PHASE_END, { phase: phaseName, phaseIndex: current });
-    await this.runPhase(targetPhase);
+    return this._phaseWechseln(current, targetPhase);
+  }
+
+  /**
+   * Phase `von` beenden und `nach` beginnen — je Phase genau EINMAL (25.12.2026). Zwischen beidem laufen die Phasenende-Effekte (Fragen, Pausen), `currentPhase` steht dabei noch auf `von`: ein zweiter
+   * Wechsel in diesem Fenster (Doppelklick auf „End Turn", Knopf während eines automatischen Zugendes) ließ die folgende Phase doppelt laufen — Handlimit und Zugende-Effekte zweimal. Verlangt ein Effekt in
+   * diesem Fenster das ZUGENDE, geht der laufende Wechsel dorthin.
+   */
+  async _phaseWechseln(von, nach) {
+    const lauf = this._phasenWechselLauf;
+    if (!this._inMctsSim && lauf && lauf.zug === this.gs.turn && lauf.spieler === this.gs.activePlayer && lauf.von === von) {
+      if (nach === PHASES.END) lauf.nach = nach;
+      return false;
+    }
+    const meiner = { zug: this.gs.turn, spieler: this.gs.activePlayer, von, nach };
+    if (!this._inMctsSim) this._phasenWechselLauf = meiner;
+    try {
+      await this.runHooks(HOOKS.ON_PHASE_END, { phase: PHASE_NAMES[von], phaseIndex: von });
+    } finally {
+      if (this._phasenWechselLauf === meiner) this._phasenWechselLauf = lauf || null;
+    }
+    await this.runPhase(meiner.nach);
     return true;
   }
 

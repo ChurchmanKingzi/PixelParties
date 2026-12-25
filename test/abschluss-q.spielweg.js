@@ -108,6 +108,16 @@ const SZENEN = {
     }
     return r;
   },
+  // Zugende läuft genau einmal: Doppelklick auf „End Turn" und ein Klick während Terrors erzwungenem Zugende lassen Handlimit und Zugende-Effekte nicht doppelt laufen
+  einZugende: async () => {
+    const r = [];
+    for (const weg of ['einfach', 'doppelt', 'terror']) {
+      const g = await game({ hand: Array(9).fill('Bird'), heroes: [{ sup: ['Steam Dwarf Dragon Pilot', 'Frolake'] }] }, {}, { phase: 4 }), zug = g.gs.turn, ende = () => g.e.advanceToPhase(0, 5, { manual: true });
+      if (weg === 'terror') { g.gs._terrorForceEndTurn = 0; g.e.sync(); await g.run(ende()); } else await g.run(Promise.all(weg === 'doppelt' ? [ende(), ende()] : [ende()]));
+      await g.settle(); r.push([weg, g.gs.turn - zug, g.gs.activePlayer, zahl(g, /Hand Limit/), zahl(g, /Frolake/), zahl(g, /Dragon Pilot/), g.warn.length]);
+    }
+    return r;
+  },
 };
 
 (async () => {

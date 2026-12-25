@@ -6519,10 +6519,15 @@ function sendGameState(room, playerIdx, extra) {
         // Spiel entschieden hat.
         const belegt = () => !!(engine._isMidPromptOrEffect?.() || (engine.eingabeBelegtFuer?.(terrorPi, 'advance_phase') != null));
         let versuche = 0;
+        const zug = gs.turn;
         const feuern = () => {
           if (gs.result) { gs._terrorProcessing = false; return; }
+          // 25.12.2026: hat der Spieler seinen Zug in der Wartezeit selbst beendet (End Phase läuft schon oder der Gegner ist dran), gibt es nichts mehr zu erzwingen — ein zweites `runPhase(5)` ließ
+          // Handlimit und Zugende-Effekte doppelt laufen oder schnitt den Zug des Gegners ab.
+          if (gs.turn !== zug || gs.activePlayer !== terrorPi || gs.currentPhase < 2 || gs.currentPhase > 4) { gs._terrorProcessing = false; return; }
           if (belegt() && ++versuche < 6000) { setTimeout(feuern, 100); return; }
           gs._terrorProcessing = false;
+          if (engine._phasenWechselLauf?.zug === zug) { engine._phasenWechselLauf.nach = 5; return; }   // ein Phasenwechsel läuft gerade: er geht in die End Phase
           room.engine.runPhase(5).then(() => { // PHASES.END = 5
             for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
             sendSpectatorGameState(room);
