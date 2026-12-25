@@ -6464,19 +6464,7 @@ class GameEngine {
         // single-target-only conditionals (Warhorse +50) can apply
         // their bonus in the preview now that the picker has committed
         // to single-target semantics.
-        // Auch bei Grundschaden 0 (Rakah mit Quick Attack): The Master's Sword & Co. erhöhen ihn.
-        if (config.baseDamage != null && config.baseDamage >= 0) {
-          const estDmg = Math.min(loadCardEffect(cardInstance.name)?.damageCap ?? Infinity, engine.estimateDamage(pi, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: true, heroOwner: cardInstance.heroOwner, quelle: cardInstance }));
-          if (estDmg !== config.baseDamage && (config.baseDamage > 0 || /(?<![\d.])0(?!\d)[^.\d\n]*\bdamage/.test(config.description || ''))) {
-            const base = String(config.baseDamage);
-            const est = String(estDmg);
-            const bonusNote = estDmg > config.baseDamage ? ` (${base}+${estDmg - config.baseDamage})` : '';
-            // Nur die Schadenszahl selbst: die Zahl vor „damage" (sonst die erste gleiche) — nicht dieselbe Ziffer in „1 × 50", „+ 50 × 2 Creatures" oder „30 dmg/turn".
-            const vorDamage = new RegExp(`(?<![\\d.])${base}(?![\\d.]*\\d)(?=[^.\\d\\n]*\\bdamage)`), ganz = new RegExp(`(?<![\\d.])${base}(?!\\d)`);
-            if (config.description) config.description = config.description.replace(vorDamage.test(config.description) ? vorDamage : ganz, est + bonusNote);
-            if (config.confirmLabel) config.confirmLabel = config.confirmLabel.replace(ganz, est);
-          }
-        }
+        engine._schadensVorschau(cardInstance, config, pi, true);
 
         // ★ `config.dimUnmetCondition` (Als Vorgabe 26.9.): Ziele, die an
         // `config.condition` scheitern, bleiben AUSGEGRAUT in der Liste
@@ -7112,6 +7100,8 @@ class GameEngine {
         const oppIdx = engine.opponentOf(pi);
         const imGuss = !engine.fremdImGuss(cardInstance);   // wählt hier die gerade auflösende Karte? Eine andere (Surprise, Todes-/Ausrüstungseffekt mitten in der Attack) schreibt nicht in deren Zielprotokoll
         const targets = [];
+        config = { ...engine._pauschalSchadenText(cardInstance, config) };   // Ghuanjun: der Schaden, den er wirklich verursacht
+        engine._schadensVorschau(cardInstance, config, effectiveController, config.max === 1);   // Cheering Rabbit & Co.
         // Same alias normalization as promptDamageTarget — accept 'own'
         // for 'my' and 'both' for 'any' so callers don't have to know
         // the internal keyword set.
@@ -8060,7 +8050,7 @@ class GameEngine {
     h._erhoeht?.add(id);
     return true;
   }
-  /** Die Zusätze am ursprünglichen Ziel, dessen Schaden ganz weggeleitet wurde. */
+  /** Die Zusätze am ursprünglichen Ziel, dessen Schaden ganz weggeleitet wurde: `trefferOhneSchaden(engine, inst, source, ziel)` am Skript der Ausrüstung oder des schlagenden Heroes. */
   async _trefferZusaetzeOhneSchaden(source, target, type) {
     if (!target || !source || (target.zone === undefined ? target.hp <= 0 : !ZONES_AUF_DEM_BRETT.has(target.zone) || !this.cardInstances.includes(target))) return;
     await this._applyColdStrikeFreezeIfApplicable(source, target, type, 1);
@@ -8068,7 +8058,7 @@ class GameEngine {
     if (target.zone === undefined) await this._heldTrefferZusatz(source, target, type, null);   // Null, Reiza, Blade of the Frostbringer: getroffen ist das gewählte Ziel
     const seite = source.heroOwner ?? source.owner ?? source.controller;
     if (type !== 'attack' || !(source.heroIdx >= 0) || !this.quelleIstHeld(source, seite, source.heroIdx)) return;
-    for (const inst of this.cardInstances.filter(c => c.zone === ZONES.SUPPORT && c.heroIdx === source.heroIdx && this.physicalSide(c) === seite && !c.faceDown)) {
+    for (const inst of this.cardInstances.filter(c => (c.zone === ZONES.SUPPORT || c.zone === ZONES.HERO) && c.heroIdx === source.heroIdx && this.physicalSide(c) === seite && !c.faceDown)) {
       const sk = loadCardEffect(inst.name);
       if (typeof sk?.trefferOhneSchaden === 'function') await sk.trefferOhneSchaden(this, inst, source, target);
     }
@@ -12035,6 +12025,7 @@ class GameEngine {
     }
 
     const hookCtx = { source: this._klonSicht(source), target, amount, type: type || 'normal', sourceHeroIdx: this._klonSicht(source)?.heroIdx ?? -1, cancelled: false,
+      nurUmgeleitet: !!opts?._nurSchadenUmgeleitet,   // nur der Schaden eines anderen Treffers (Johanna, Prophecy of Tempeste): dieses Ziel wurde nicht „hit"
       festesZiel: this.istEinzelzielTreffer(type, opts) };   // Einzelziel/Rueckstoss — Spiegelungen der Immunitaet lesen es
     // W49a (Ricochet, Folgetreffer): der Betrag steht fest („half as much as the previous one") — quellenseitige Erhoehungen (Hook-Boni, Pfeile,
     // Darge) sind im Betrag des Vorgaengers schon enthalten und kommen NICHT noch einmal drauf; Verteidigung des Ziels wirkt normal.
@@ -19386,7 +19377,7 @@ class GameEngine {
             if (claim.negate) {
               await this.actionNegateCreature(neu, claim.by || null, {
                 expiresAtTurn: this.gs.turn + 1,
-                expiresForPlayer: this.opponentOf(claim.owner),
+                expiresForPlayer: this.opponentOf(this.gs.activePlayer),   // Ende des LAUFENDEN Zuges: Hunting greift auch im Gegnerzug (Epic Entrance)
                 selfInflicted: true,
               });
             }
@@ -26848,7 +26839,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (`baseDamage` bzw. die erste Zahl vor „damage") wird in Beschreibung und Knopf durch den wirklichen Wert ersetzt.
    */
   _pauschalSchadenText(inst, config) {
-    if (config?.damageType !== 'attack' || !inst) return config;
+    if (!inst || this._zielwahlSchadenstyp(inst, config) !== 'attack') return config;
     const hero = this.gs.players[inst.heroOwner ?? inst.owner]?.heroes?.[inst.heroIdx];
     const wert = hero?.name ? this.heroScript(hero)?.attackSchadenPauschal?.(this, hero) : null;
     if (!Number.isFinite(wert)) return config;
@@ -26858,11 +26849,50 @@ this._deathWatch = (this._deathWatchStack || []).length
     return { ...config, ...(config.baseDamage > 0 ? { baseDamage: wert } : {}), description: tausch(config.description), confirmLabel: tausch(config.confirmLabel) };
   }
 
+  /** Voraussichtlicher Schaden eines Attack-Treffers für Karten, die ihre Zielabfrage selbst bauen (Ricochet): pauschaler Hero-Schaden (Ghuanjun) bzw. feststehende Boni; ohne die „genau 1 Ziel"-Boni. */
+  attackVorschau(pi, heroIdx, seite, grund) {
+    const hero = this.gs.players[seite]?.heroes?.[heroIdx];
+    const wert = hero?.name ? this.heroScript(hero)?.attackSchadenPauschal?.(this, hero) : null;
+    return this.estimateDamage(pi, heroIdx, Number.isFinite(wert) ? wert : grund, 'attack', { isSingleTarget: false, heroOwner: seite });
+  }
+
+  /** Schadenstyp einer Zielwahl: der angegebene, sonst 'attack' bei einer Attack-Karte (Whirlwind Strike nennt keinen). */
+  _zielwahlSchadenstyp(inst, config) {
+    const cd = this._getCardDB()[inst.name];
+    return config?.damageType || (hasCardType(cd, 'Attack') ? 'attack' : hasCardType(cd, 'Creature') ? 'creature' : undefined);
+  }
+
+  /** `fn()` mit der Creature `instId` als Anwender („the user"), wie beim Auflösen (`doPlaySpell`, `_spellCasterOverride`): Wolflesia mit Energy Drain heilt SICH, gefragt sind ihre HP. `null` = ein Hero wirkt. */
+  _mitKreaturAlsWirker(instId, fn) {
+    const inst = instId != null ? this.cardInstances.find(c => c.id === instId) : null;
+    if (!inst) return fn();
+    const gs = this.gs, vorher = gs._spellCasterOverride;
+    gs._spellCasterOverride = { owner: this.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot };
+    try { return fn(); } finally { if (vorher === undefined) delete gs._spellCasterOverride; else gs._spellCasterOverride = vorher; }
+  }
+
+  /**
+   * Schadenszahl in Beschreibung und Knopf einer Zielwahl mit den feststehenden Boni des Heroes (`estimateDamage`); ändert `config` an Ort und Stelle. `einzel` = genau ein Ziel (Warhorse & Co. zählen mit),
+   * bei einer Mehrfachwahl false. Auch bei Grundschaden 0 (Rakah mit Quick Attack): The Master's Sword & Co. erhöhen ihn.
+   */
+  _schadensVorschau(inst, config, pi, einzel) {
+    if (config.baseDamage == null || !(config.baseDamage >= 0)) return;
+    const wer = config.attackerSourceOverride || inst;   // Javelin Throw & Co.: der schlagende Hero, nicht die Karte
+    const est = Math.min(loadCardEffect(inst.name)?.damageCap ?? Infinity, this.estimateDamage(pi, wer.heroIdx ?? inst.heroIdx, config.baseDamage, this._zielwahlSchadenstyp(inst, config) || 'normal', { isSingleTarget: einzel, heroOwner: wer.heroOwner ?? inst.heroOwner, quelle: inst.name, ohne: config.vorschauOhne }));
+    if (est === config.baseDamage || !(config.baseDamage > 0 || /(?<![\d.])0(?!\d)[^.\d\n]*\bdamage/.test(config.description || ''))) return;
+    const base = String(config.baseDamage);
+    const bonusNote = est > config.baseDamage ? ` (${base}+${est - config.baseDamage})` : '';
+    // Nur die Schadenszahl selbst: die Zahl vor „damage" (sonst die erste gleiche) — nicht dieselbe Ziffer in „1 × 50", „+ 50 × 2 Creatures" oder „30 dmg/turn".
+    const vorDamage = new RegExp(`(?<![\\d.])${base}(?![\\d.]*\\d)(?=[^.\\d\\n]*\\bdamage)`), ganz = new RegExp(`(?<![\\d.])${base}(?!\\d)`);
+    if (config.description) config.description = config.description.replace(vorDamage.test(config.description) ? vorDamage : ganz, est + bonusNote);
+    if (config.confirmLabel) config.confirmLabel = config.confirmLabel.replace(ganz, String(est));
+  }
+
   estimateDamage(playerIdx, heroIdx, baseDamage, damageType, opts = {}) {
     let damage = baseDamage;
     const seite = opts.heroOwner ?? playerIdx;   // Brettseite des schlagenden Heroes (übernommen: die Spalte des Gegners)
     for (const inst of this.cardInstances) {
-      if (inst.heroIdx !== heroIdx) continue;
+      if (inst.heroIdx !== heroIdx || (opts.ohne != null && inst.id === opts.ohne)) continue;
       if ((inst.heroOwner ?? this.physicalSide(inst)) !== seite) continue;
       if (!inst.isActiveIn(inst.zone)) continue;
       const script = loadCardEffect(inst.name);
@@ -32471,7 +32501,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // to filter the client-side eligible list, re-checked here so direct
     // socket plays can't bypass it.
     if (script?.canPlayWithHero && !this._mitWirker(pi, heroIdx, opts.charmedOwner,
-        () => script.canPlayWithHero(gs, pi, heroIdx, cardData, this))) return null;
+        () => this._mitKreaturAlsWirker(_kreaturWirkt ? opts.kreaturWirkerId : null, () => script.canPlayWithHero(gs, pi, heroIdx, cardData, this)))) return null;
 
     // Generic draw/search lock: cards with blockedByHandLock cannot be
     // played while hand is locked. Creatures are exempt — the lock
@@ -35906,6 +35936,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // grant, which is the bug.
     if (!opts.manual && current === PHASES.ACTION && targetPhase === PHASES.MAIN2) {
       const ps = this.gs.players[playerIdx];
+      // Heldengebundene Bonusaktionen (Ghuanjuns Kombo, Karians zweite Aktion) halten die Phase auf JEDEM Weg offen — auch nach einer Creature, einer Ability oder einer von sich aus freien
+      // Karte mitten in der Kombo —, solange der Hero noch handeln kann. Verlassen kann sie der Spieler von Hand.
+      const bonus = ps?.bonusActions;
+      if (bonus && this.bonusAktionFuer(playerIdx, bonus.heroIdx, bonus.heroOwner ?? playerIdx)
+          && this.gs.players[bonus.heroOwner ?? playerIdx]?.heroes?.[bonus.heroIdx]?.hp > 0 && this.canHeroPerformAction(bonus.heroOwner ?? playerIdx, bonus.heroIdx)) {
+        this.sync();
+        return true;
+      }
       // ★ Spielgestalter 14.12.2026: nur halten, solange die zweite Aktion wirklich offen ist (`zweiteAktionOffen`: bisher genau die bezahlte Hauptaktion) —
       // war die erste Aktion der Phase frei, ist der Platz verschwendet, und die Phase endet wie ohne Bonus.
       if (this.zweiteAktionOffen(playerIdx)) {
@@ -62899,6 +62937,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     return wirt?.name ? wirt : null;
   }
 
+  /** „its max HP" einer Creature: geteilter HP-Vorrat (Clone, gedruckt 0 HP) → das Maximum seines Heroes, sonst Zähler bzw. wirksame Kartendaten. Gegenstück zu `creatureCurrentHp`. */
+  kreaturMaxHp(inst) {
+    const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst?.name];
+    const pool = hasCardType(cd, 'Creature') ? this.geteilterPool(inst) : null;   // Puppets sind keine Creatures und haben keine Max-HP
+    return pool?.maxHp ?? inst?.counters?.maxHp ?? cd?.hp ?? 0;
+  }
+
   /**
    * ★ Aktuelle HP einer Kreatur (Z5, Welle 2 – Befundklasse C05-01).
    * `counters.currentHp` legt der Schadens-Batch erst beim ERSTEN Schaden an
@@ -71969,7 +72014,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Creatures are defeated" (siehe `_mitNiederlagenSammler`).
    */
   async processCreatureDamageBatch(entries) {
-    for (const e of (entries || [])) this._quelleStempeln(e?.source);
+    for (const e of (entries || [])) {
+      this._quelleStempeln(e?.source);
+      if (e && this._istNurSchadenUmgeleitet(e.source, e.type)) e.nurUmgeleitet = true;   // nur der Schaden eines anderen Treffers (Mean Cute Cat, Brachion): diese Creature wurde nicht „hit"
+    }
     const _schlaege = [...new Set((entries || []).map(e => e?.source))].map(q => this._schlagBeginn(q));
     try {
       if (this._heinzLaser) for (const e of (entries || [])) if (e?.inst) await heinzLaser.treffer(this, e.source, { owner: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });

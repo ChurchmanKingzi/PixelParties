@@ -29,12 +29,36 @@ function ghuanjunSeite(gs, pi, heroIdx) {
   return pi;
 }
 
+/**
+ * „The HP of targets hit by an Attack from this Hero cannot drop below 1 until the end of the turn": Hero-Objekt oder Creature-Instanz. Endet mit dem LAUFENDEN Zug, auch wenn Ghuanjun im Zug des
+ * Gegners trifft (Epic Entrance, Bamboo Staff): Ablauf zu Beginn des nächsten Zuges, vor den Burn-/Poison-Ticks.
+ */
+async function unsterblichMachen(engine, ziel, pi, instId) {
+  if (!ziel) return;
+  const gs = engine.gs, held = ziel.zone === undefined;
+  if (held ? ziel.buffs?.immortal : (ziel.zone !== 'support' || ziel.counters?.buffs?.immortal)) return;
+  const opts = { source: 'Ghuanjun', expiresAtTurn: gs.turn + 1, expiresForPlayer: engine.opponentOf(gs.activePlayer), expiresBeforeStatusDamage: true };
+  // Engine-direkt (1.12.2026): über `actionAddBuff`/`actionAddCreatureBuff` mit Quelle — Kontroll-Schutz (Golden Apple & Co.), Effekt-Immunität, Resistance, Schutzfenster lassen die HP-Untergrenze verpuffen.
+  if (held) {
+    const seite = engine._findHeroOwner(ziel);
+    if (seite < 0 || !(await engine.actionAddBuff(ziel, seite, gs.players[seite].heroes.indexOf(ziel), 'immortal', { ...opts, sourceOwner: pi, _wInst: instId }))) return;
+  } else if (!(await engine.actionAddCreatureBuff(ziel, 'immortal', { ...opts, sourceOwner: pi }))) return;
+  engine.log('immortal_applied', { target: ziel.name || 'Hero', by: 'Ghuanjun' });
+  engine.sync();
+}
+
 module.exports = {
   trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /** Jede Attack dieses Heroes verursacht genau seine Grund-ATK — für die Anzeige der Zielabfrage. */
   attackSchadenPauschal: (engine, hero) => (hero.baseAtk === undefined ? null : grundAtkJetzt(engine, hero)),
 
   activeIn: ['hero'],
+
+  /** Der Schaden ging ganz an ein anderes Ziel (Prophecy of Tempeste, Bubbles …): getroffen ist das gewählte Ziel (Engine `_trefferZusaetzeOhneSchaden`). */
+  async trefferOhneSchaden(engine, inst, source, target) {
+    const seite = engine.physicalSide(inst);
+    if (!engine.isCardPassiveDormant(inst)) await unsterblichMachen(engine, target, engine.heroSideOf(seite, engine.gs.players[seite].heroes[inst.heroIdx]), inst.id);
+  },
 
   // Accept Ghuanjun's combo prompt when the CPU controls him. The outer CPU
   // turn driver has a loop that keeps firing Action-Phase plays while
@@ -82,11 +106,10 @@ module.exports = {
       }
     },
 
-    // Remove Ghuanjun's immortal buffs at the END of the owner's turn.
+    // Remove Ghuanjun's immortal buffs at the END of the turn — jedes Zuges, auch des gegnerischen (Epic Entrance, Bamboo Staff).
     // The buff also carries expiresBeforeStatusDamage as a safety net
     // in case Ghuanjun dies mid-turn (dead heroes' hooks don't fire).
     onTurnEnd: async (ctx) => {
-      if (!ctx.isMyTurn) return;
       const engine = ctx._engine;
       const gs = engine.gs;
       let expired = false;
@@ -247,7 +270,7 @@ module.exports = {
       // Styx 28.9.: Brettseite der Quelle (`heroOwner`) gegen Ghuanjuns Seite.
       const sourceOwner = ctx.source?.heroOwner ?? ctx.source?.owner ?? ctx.source?.controller ?? -1;
       if (sourceOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
-      ctx.setFlag('capAtHPMinus1', true);
+      if (!ctx.nurUmgeleitet) ctx.setFlag('capAtHPMinus1', true);   // nur der umgeleitete Schaden (Johanna …): dieses Ziel wurde nicht getroffen
     },
 
     // After Attack damage to hero: apply Immortal buff with auto-expiry
@@ -257,27 +280,9 @@ module.exports = {
       if (ctx.sourceHeroIdx !== ctx.cardHeroIdx) return;
       const sourceOwner = ctx.source?.heroOwner ?? ctx.source?.owner ?? ctx.source?.controller ?? -1;
       if (sourceOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;   // Styx 28.9.
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = ctx.cardOwner;
-      const oppIdx = engine.opponentOf(pi);
-      const target = ctx.target;
-      if (!target || target.hp === undefined) return;
-      if (target.buffs?.immortal) return;
-      // Engine-direkt (1.12.2026): über `actionAddBuff` mit Quelle — Kontroll-Schutz (Golden Apple & Co.), Effekt-Immunität, Resistance
-      // („any card or effect … except damage") lassen die HP-Untergrenze an diesem Ziel verpuffen.
-      const tOwner = engine._findHeroOwner(target);
-      const tIdx = tOwner >= 0 ? gs.players[tOwner].heroes.indexOf(target) : -1;
-      if (tIdx < 0) return;
-      const ok = await engine.actionAddBuff(target, tOwner, tIdx, 'immortal', {
-        source: 'Ghuanjun', sourceOwner: pi, _wInst: ctx.card?.id,
-        expiresAtTurn: gs.turn + 1,
-        expiresForPlayer: oppIdx,
-        expiresBeforeStatusDamage: true,
-      });
-      if (!ok) return;
-      engine.log('immortal_applied', { target: target.name || 'Hero', by: 'Ghuanjun' });
-      engine.sync();
+      // `zusatzZiel`: nur der Schaden umgeleitet (Johanna …) → `null`; geteilter HP-Vorrat (Clone): der Hero, dessen HP es sind
+      if (ctx.target?.hp === undefined || ('zusatzZiel' in ctx && !ctx.zusatzZiel)) return;
+      await unsterblichMachen(ctx._engine, ctx.target, ctx.cardOwner, ctx.card?.id);
     },
 
     // Flag creature damage from Ghuanjun Attacks for HP-1 cap
@@ -288,37 +293,22 @@ module.exports = {
       for (const e of ctx.entries) {
         if (e.type !== 'attack' || e.cancelled) continue;
         if ((e.source?.heroIdx ?? -1) !== heroIdx || (e.source?.heroOwner ?? e.source?.owner ?? -1) !== feld) continue;
-        e.capAtHPMinus1 = true;
+        if (!e.nurUmgeleitet) e.capAtHPMinus1 = true;
       }
     },
 
     // After creature batch: apply Immortal buff with auto-expiry
     afterCreatureDamageBatch: async (ctx) => {
       if (!ctx.entries) return;
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = ctx.cardOwner; // Effective controller (auto-resolved)
-      const oppIdx = engine.opponentOf(pi);
       const heroIdx = ctx.cardHeroIdx;
-      const feld = ctx.cardHeroOwner ?? pi;   // Styx 28.9.: Brettseite
+      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;   // Styx 28.9.: Brettseite
       for (const e of ctx.entries) {
         if (e.type !== 'attack') continue;
         if ((e.source?.heroIdx ?? -1) !== heroIdx || (e.source?.heroOwner ?? e.source?.owner ?? -1) !== feld) continue;
-        // Full negation (Spectral Armor zero-cap, Anti Magic void
-        // on a Spell-typed attack, future similar) → no hit, no
-        // immortal grant per "and all associated effects".
-        if (e.cancelled) continue;
-        const inst = e.inst;
-        if (!inst || inst.zone !== 'support' || inst.counters?.buffs?.immortal) continue;
-        // Engine-direkt (1.12.2026): über `actionAddCreatureBuff` mit Quelle (Cardinal-/Kontroll-Immunität, Golden Wings, Schutzfenster).
-        const ok = await engine.actionAddCreatureBuff(inst, 'immortal', {
-          source: 'Ghuanjun', sourceOwner: pi,
-          expiresAtTurn: gs.turn + 1,
-          expiresForPlayer: oppIdx,
-          expiresBeforeStatusDamage: true,
-        });
-        if (!ok) continue;
-        engine.log('immortal_applied', { target: inst.name, by: 'Ghuanjun' });
+        // Full negation (Spectral Armor zero-cap, Anti Magic void on a Spell-typed attack, future similar) → no hit, no immortal grant
+        // per "and all associated effects". `nurUmgeleitet`: nur der Schaden kam hierher, diese Creature wurde nicht getroffen.
+        if (e.cancelled || e.nurUmgeleitet) continue;
+        await unsterblichMachen(ctx._engine, e.inst, ctx.cardOwner, ctx.card?.id);
       }
     },
   },
