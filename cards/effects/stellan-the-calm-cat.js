@@ -21,6 +21,8 @@
 //  Quelle ist Pflicht), jeder Weg, auf dem eine
 //  GEGNER-Quelle erkennbar ist:
 //    • Schaden (jeder Quelle, s. (a));
+//    • „defeat it" des Gegners (`onHeroDefeatedWithoutDamage`:
+//      Off with His Head!, Kohta, Hand of Death);
 //    • Heilung (`afterHeal`) und Buff (`afterBuff`) des Gegners;
 //    • HP-Setzen durch den Gegner (`afterHeroHpSet`: Voodoo
 //      Curse, Phoenix Bombardment, Paraseed Zombie …);
@@ -37,7 +39,8 @@
 //    • Abilities genommen/vertauscht, ATK gesperrt durch eine
 //      Karte, die den HERO wählt (`afterHeroAffected`: Memory
 //      Wipe, Magic Amethyst …; nicht Rain of Death und Divine
-//      Gift of Forgetting, Entscheidungen 91, 131);
+//      Gift of Forgetting, Entscheidungen 91, 131), max HP
+//      erhöht (Life Serum, Chaorc Pyre Grill Master);
 //  NICHT abgedeckt (kein Engine-Signal mit Quelle): bloße
 //  Zielwahl ohne Wirkung, die Wahl EINER Ability (kein Effekt
 //  auf den Helden), Kontrollwechsel (der Auslöser gehörte dann dem NEUEN
@@ -436,6 +439,14 @@ module.exports = {
     afterHeroAffected: async (ctx) => {
       if (!vomGegnerGetroffen('afterHeroAffected', ctx)) return;
       tryFire(ctx);
+    },
+    // „defeat it" ohne Schaden (Off with His Head!, Kohta, Hand of Death): wie beim tödlichen Schaden gehört die Platzierung noch zum Ereignis, das ihn besiegt hat.
+    onHeroDefeatedWithoutDamage: async (ctx) => {
+      const pi = ctx.cardOriginalOwner;
+      if (ctx.target !== ctx._engine.gs.players[pi]?.heroes?.[ctx.card.heroIdx]) return;
+      const seite = ctx.source?.controller ?? ctx.source?.owner;
+      if (typeof seite !== 'number' || seite < 0 || seite === ctx.cardOwner) return;
+      tryFire(ctx, { allowDead: true });
     },
     // Der Gegner legt eine Ausruestung / ein Anhaengsel an Stellan an oder haengt eine um (`engine.fireEquipGained`; `equipOwner` = Anleger).
     onEquipGained: async (ctx) => {

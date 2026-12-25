@@ -102,6 +102,7 @@ module.exports = {
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero?.name || hero.hp <= 0) return;
       const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (geliehener Held)
+      let gemischt = false;
       const gescheitert = new Map();   // zu oft abgebrochene Wahlen fallen heraus (ein Automat wählte sonst endlos dieselbe)
       const grenze = engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode ? 2 : 50;
       // Bricht der Spieler die Zielwahl des gewählten Spells ab, wählt er neu (Spielgestalter 25.12.2026) — Karte und Action gehen dabei nicht verloren.
@@ -123,6 +124,7 @@ module.exports = {
         const name = picked.cardName;
         const source = picked.source === 'deck' ? 'deck' : (picked.source === 'hand' ? 'hand' : (ps.hand.includes(name) ? 'hand' : 'deck'));
         const pool = source === 'deck' ? ps.mainDeck : ps.hand;
+        if (source === 'deck' && !gemischt) { gemischt = true; engine.shuffleDeck(pi, 'main'); }   // durchsucht: mischen (vor dem Guss, der Spell selbst kann ziehen)
         const poolIndex = (source === 'hand' && pool[handIdxVon.get(name)] === name) ? handIdxVon.get(name) : pool.indexOf(name);
         if (poolIndex < 0) { gescheitert.set(`${source}:${name}`, grenze); continue; }
         // Der Zusatz-Guss braucht einen handlungsfaehigen Helden und darf

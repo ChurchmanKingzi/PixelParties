@@ -259,6 +259,7 @@ module.exports = {
     }
     const inst = placeRes.inst;
     inst.originalOwner = pi; // discard routes back to us, not opp
+    inst.counters._gewirktVon = pi;   // eine erhaltene/gestohlene Karte: der Schaden kommt von dem, der sie gespielt hat (`originalOwner` nennt dann deren Besitzer)
     inst.controller = oi;    // explicit — already true via owner (Z1: bei seitenfremder Zone gesetzt von `controller`)
 
     // Remove the card from our hand (the standard server flow
@@ -320,11 +321,11 @@ module.exports = {
       });
       await engine._delay(450);
 
-      // Damage attributed to the ORIGINAL caster, so reactions that
+      // Damage attributed to the caster (nicht dem Deckbesitzer), so reactions that
       // gate on "damage from an opp source" fire correctly for the
       // controller. heroIdx mirrors the host slot so attribution lines
       // up.
-      const sourceOwner = inst.originalOwner ?? inst.owner;
+      const sourceOwner = inst.counters?._gewirktVon ?? inst.originalOwner ?? inst.owner;
       const source = {
         name: FULL_NAME, owner: sourceOwner, heroIdx: inst.heroIdx,
         cardInstance: inst,

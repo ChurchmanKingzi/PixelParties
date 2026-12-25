@@ -289,7 +289,11 @@ module.exports = {
       // in eine Richtung wandern); der Zusatzaktion-Zusatz unten hängt nur daran, dass der Wirker unter den gewählten Helden ist, nicht am Gelingen des Tauschs.
       const blockA = await engine.heroNonDamageEffectBlocked(a.owner, a.heroIdx, 'ability_swap', { sourceOwner: pi, source: CARD_NAME });
       const blockB = await engine.heroNonDamageEffectBlocked(b.owner, b.heroIdx, 'ability_swap', { sourceOwner: pi, source: CARD_NAME });
-      if (blockA || blockB) {
+      // Blessing of the Sun des Gegners („… Negate any effects that card would have on your Abilities"): der Tausch bleibt ebenso aus.
+      const quelle = { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi };
+      const gesegnet = !blockA && !blockB
+        && (await engine.blessingFuerHeld(a.owner, a.heroIdx, quelle) || await engine.blessingFuerHeld(b.owner, b.heroIdx, quelle));
+      if (blockA || blockB || gesegnet) {
         engine.log('compulsory_body_swap_blocked', { player: ps.username, a: aPs.heroes[a.heroIdx]?.name, b: bPs.heroes[b.heroIdx]?.name });
         engine.sync();
         await engine._delay(ANIM_MS / 2);
