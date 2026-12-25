@@ -196,7 +196,7 @@ module.exports = {
         fromZone:    'ability',
         fromHeroIdx: target.heroIdx,
       });
-      engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
+      engine._untrackCard(inst.id);   // bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
       const discardPs = engine.gs.players[inst.originalOwner];
       engine.legeInStapel(discardPs || zonePs, 'discard', removedName);
     } else {

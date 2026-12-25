@@ -124,8 +124,8 @@ async function detachCrimsonWeb(engine, inst, reason) {
     if (lockedPs) engine.zoneEntnehmen(lockedPs, lockedHeroIdx, inst.zoneSlot, CARD_NAME);
 
     // Route to original owner's discard pile.
+    engine._untrackCard(inst.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
     engine.legeInStapel(sourceOwner, 'discard', CARD_NAME);
-    engine._untrackCard(inst.id);
 
     engine.log('crimson_web_detached', {
       target: lockedPs?.username,
@@ -246,8 +246,8 @@ module.exports = {
       });
       await engine._delay(1100);
       if (ownerPs0) engine.zoneEntnehmen(ownerPs0, wirtHi, null, CARD_NAME, { art: 'surprise' });
+      if (inst0) engine._untrackCard(inst0.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
       engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
-      if (inst0) engine._untrackCard(inst0.id);
       engine.log('crimson_web_no_attach', { reason: 'attacker_is_creature', player: ownerPs0?.username });
       engine.sync();
       return negiertAusloeser(ausloeser);
@@ -276,8 +276,8 @@ module.exports = {
       // Kein Platz zum Anlegen („if possible"): die Attack / der Spell ist trotzdem negiert, die Karte geht in die Ablage. Von Hand, weil
       // `staysFaceUpOnActivation: true` das Aufräumen der Engine abschaltet.
       if (ownerPs && !inst?._ohneZone) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
+      if (inst) engine._untrackCard(inst.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
       engine.legeInStapel(ctx.cardOriginalOwner ?? zonenSeite, 'discard', CARD_NAME);
-      if (inst) engine._untrackCard(inst.id);
       engine.log('crimson_web_no_attach', {
         reason: haftetNicht ? 'attacker_unaffected' : 'no_free_slot_on_attacker',
         player: ownerPs?.username,

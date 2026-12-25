@@ -58,6 +58,9 @@ module.exports = {
     const cardData = engine._getCardDB()[cardName];
     const isSurpriseCreature = cardData && hasCardType(cardData, 'Creature');
 
+    // „a Hero that could activate it": gefragt, solange Hero und Karte noch stehen, mit derselben Prüfung wie beim Auslösen (Null Zone, Howling in the Night, Berserk, „1 per game" …)
+    const traegerKoennte = engine._canHeroActivateSurprise(heroOwner, heroIdx, cardName, { reaktor: pi, isBakhmSlot: target.zoneType === 'support' });
+
     // Whirlpool animation
     if (target.zoneType === 'surprise') {
       engine._broadcastEvent('play_zone_animation', {
@@ -115,8 +118,8 @@ module.exports = {
 
     // Send to discard
     const discardPs = gs.players[inst?.originalOwner ?? heroOwner];
+    if (inst) engine._untrackCard(inst.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
     if (discardPs) engine.legeInStapel(discardPs, 'discard', cardName);
-    if (inst) engine._untrackCard(inst.id);
 
     // ── FLUG AN DER RICHTIGEN ZONE VERANKERN (1.8., Als Report) ─────
     // Bisher gab es hier gar keinen Broadcast; die Animation entstand
@@ -166,24 +169,11 @@ module.exports = {
     let drawCount = 1;
 
     // Bonus: was the surprise on a hero with the right abilities to activate it?
-    const hero = ps.heroes?.[heroIdx];
     // ★ W7a (H04-06, Al): „a Hero that could activate it" — ein toter, gefrorener, betäubter oder negierter Träger kann
-    // die Surprise jetzt nicht auslösen (dieselben Zustände wie `_canHeroActivateSurprise`): kein Bonus.
-    const _st = hero?.statuses || {};
-    const _traegerKannAusloesen = !!hero && hero.hp > 0 && !(_st.frozen || _st.stunned || _st.webbed);   // W13 (Al, A2): wie `_canHeroActivateSurprise` — `negated` sperrt nicht mehr
+    // die Surprise jetzt nicht auslösen (`traegerKoennte`, oben gefragt; `negated` allein sperrt nicht): kein Bonus.
     // ★ Ruling 2.12.2026: eine Create-Secret-Room-/Ushabti-Karte ohne eigenen Untertyp „Surprise" zählt zwar als Surprise, hat aber keinen Surprise-Effekt —
     // kein Held „could activate it" (`engine.alsSurpriseAktivierbar`), also kein Bonus.
-    if (hero && cardData && _traegerKannAusloesen && engine.alsSurpriseAktivierbar(cardName)) {
-      const level = engine.aktuelleStufe(cardData, _discardOwner, { pileSide: 'discard' });   // Stufen-Regel 16.12.: aktuelle Stufe der Surprise
-      if (level === 0 && !cardData.spellSchool1) {
-        // No requirement — always qualifies
-        drawCount++;
-      } else if (level > 0 || cardData.spellSchool1) {
-        // 29.9.: Brettseite. Stufen-Regel: die Surprise ist KEINE Handkarte — Ethan („while in hand"), Mana Absorbing Crystal und Handrabatte zaehlen nicht (`pileSide`), die Board-Senkung
-        // (Spider Hive: `surpriseAufBrett`) und Castle of the Light Brigade schon.
-        if (engine.heroMeetsLevelReq(heroOwner, heroIdx, cardData, { pileSide: 'discard', surpriseAufBrett: true })) drawCount++;
-      }
-    }
+    if (traegerKoennte && engine.alsSurpriseAktivierbar(cardName)) drawCount++;
 
     // Bonus: was the surprise face-up?
     if (wasFaceUp) drawCount++;

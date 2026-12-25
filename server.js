@@ -6640,7 +6640,7 @@ function sendGameState(room, playerIdx, extra) {
           const _si = room.engine?.cardInstances.find(c => c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
           if (_si?.counters?._rtLevel0 || (_si?.counters?._sidLevel0 && room.engine.sidStufeNullGilt(pi, hi))) return 0;
         }
-        try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
+        try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true, ...(cd.cardType === 'Spell' ? { pileSide: 'flug' } : {}) }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
       }),
       supportZones: ps.supportZones.map((heroSlots, hi) => (heroSlots || []).map((slot, si) => {

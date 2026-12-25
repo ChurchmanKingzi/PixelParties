@@ -50,9 +50,11 @@ const CARD_NAME = 'Divine Gift of Magic';
  */
 function eligibleTargetIndices(ps, cardDB, engine, pi) {
   const out = [];
+  const frei = engine?._handIndizesOhneAufloesende ? new Set(engine._handIndizesOhneAufloesende(ps)) : null;   // eine gerade auflösende Karte (Aurora Borealis wirkt diese hier) ist keine Handkarte mehr
   for (let i = 0; i < (ps.hand || []).length; i++) {
     const cn = ps.hand[i];
     if (cn === CARD_NAME) continue;
+    if (frei && !frei.has(i)) continue;
     const cd = cardDB[cn];
     if (!cd || cd.cardType !== 'Spell') continue;
     // Stufen-Regel (16.12.2026): „level-1+“ meint die AKTUELLE Stufe der Handkopie (Castle of the Light Brigade senkt Support-Magic-Spells auf 0 → Senkung wirkungslos).
@@ -91,7 +93,7 @@ module.exports = {
       if (!ps) return;
 
       const cardDB = engine._getCardDB();
-      const eligibleIndices = eligibleTargetIndices(ps, cardDB, engine, pi);
+      let eligibleIndices = eligibleTargetIndices(ps, cardDB, engine, pi);
       if (eligibleIndices.length === 0) {
         // spellPlayCondition should have caught this, but defend if
         // hand state shifted between play-time and resolution.
@@ -105,6 +107,9 @@ module.exports = {
       // z-index 9700 (prompts run higher), so they layer correctly.
       engine._broadcastEvent('divine_magic_burst');
       await engine._delay(400);
+      // Mit dem Auftritt ist die Karte zugesagt: ein Effekt, der sie wirkt, zahlt erst jetzt (Aurora Borealis löscht die beiden anderen Spells) — Handplätze neu lesen.
+      eligibleIndices = eligibleTargetIndices(ps, cardDB, engine, pi);
+      if (eligibleIndices.length === 0) { gs._spellCancelled = true; return; }
 
       // ── In-hand pick — the player clicks a Spell directly in their
       // hand row (no gallery). `pickHandCard` is the canonical
@@ -133,7 +138,7 @@ module.exports = {
 
       // Welle 14 (Q165, Al): Rabatt nur fuer die EINE offenbarte Kopie (Handindex),
       // nicht namensweit. Fehlt der Index (Altclient), bleibt die erste Kopie des Namens.
-      if (ereignis.geloescht.includes(chosenName)) { engine.sync(); return; }   // Atta hat DIE aufgedeckte Karte gelöscht: eine zweite gleichnamige bleibt unberührt
+      if (ereignis?.geloescht?.includes(chosenName)) { engine.sync(); return; }   // Atta hat DIE aufgedeckte Karte gelöscht: eine zweite gleichnamige bleibt unberührt
       let handIdx = Number.isInteger(handPick.handIndex) ? handPick.handIndex : -1;
       if (handIdx < 0 || ps.hand[handIdx] !== chosenName) handIdx = ps.hand.indexOf(chosenName);
       if (handIdx >= 0) {

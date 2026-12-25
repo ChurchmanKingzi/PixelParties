@@ -230,8 +230,8 @@ module.exports = {
 
         const heim = heimkehr && await engine.heimkehrEinloesen(t.cardInstance, { seite: tSeite, heroIdx: t.heroIdx, slot: t.zoneSlot });
         const discardPs = gs.players[t.cardInstance?.originalOwner ?? oppIdx];
+        if (t.cardInstance) engine._untrackCard(t.cardInstance.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
         if (discardPs && !heim) engine.legeInStapel(discardPs, 'discard', t.cardName);
-        if (t.cardInstance) engine._untrackCard(t.cardInstance.id);
 
         removedCount++;
         engine.log('surprise_removed', {

@@ -151,6 +151,7 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi, z
     .filter(c => c.zone === 'ability' && c.owner === physOwner && c.name === name
                  && c.heroIdx === heroIdx && c.zoneSlot === slotIdx)
     .pop() || null;
+  if (inst && await engine.abilityEntfernungVerhindert(inst, 'hand', { source: { name: CARD_NAME, owner: pi } })) return true;   // Leafagami Snake: bleibt liegen (kein Zug von Jenny), der Effekt ist genutzt
   // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
   const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name);
   if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi });
@@ -203,6 +204,7 @@ async function recallSupportCopy(engine, pi, heroIdx, slotIdx, zurueck = []) {
 /** Darion: genau diese Karte aus dem Equip-Stapel zurueck auf die Hand (statt der obersten des Platzes). */
 async function recallSupportInst(engine, inst, pi, zurueck = []) {
   if (!inst || inst.zone !== 'support') return false;
+  if (await engine.abilityEntfernungVerhindert(inst, 'hand', { source: { name: CARD_NAME, owner: pi } })) return true;   // wie oben
   const platz = { inst, seite: engine.physicalSide(inst), heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };
   await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: pi, rueckgabeStapel: true });
   if (inst.zone !== 'hand') return false; // Move blocked (immovable etc.).

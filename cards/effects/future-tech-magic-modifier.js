@@ -103,7 +103,7 @@ module.exports = {
     await engine._delay(560);
 
     // Atta hat DIE aufgedeckte Karte gelöscht: eine zweite gleichnamige bleibt verdeckt und behält ihre Stufe.
-    if (ereignis.geloescht.includes(name)) { engine.sync(); return { ok: true }; }
+    if (ereignis?.geloescht?.includes(name)) { engine.sync(); return { ok: true }; }
 
     let handIdx = Number.isInteger(wahl.handIndex) ? wahl.handIndex : -1;
     if (handIdx < 0 || ps.hand[handIdx] !== name) handIdx = ps.hand.indexOf(name);

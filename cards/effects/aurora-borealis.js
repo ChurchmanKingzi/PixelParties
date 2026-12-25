@@ -98,6 +98,18 @@ function loescheAusHandSync(engine, pi, name) {
   return true;
 }
 
+/**
+ * „delete 2 of your chosen Spells to … perform the third one": die beiden anderen sind der Preis. Ob der dritte wirkbar ist, wird geprüft, als lägen sie nicht mehr
+ * auf der Hand (You are the Chosen One!!! und Divine Gift of Magic brauchen eine weitere passende Handkarte).
+ */
+function ohneHandkarten(ps, weg, fn) {
+  const hand = ps.hand;
+  const rest = Array.from(hand);
+  for (const n of weg) { const i = rest.lastIndexOf(n); if (i >= 0) rest.splice(i, 1); }
+  ps.hand = rest;   // engine-direkt-ok: nur für die Dauer der synchronen Prüfung, danach liegt die echte Hand wieder da
+  try { return fn(); } finally { ps.hand = hand; }   // engine-direkt-ok: s. o.
+}
+
 module.exports = {
   requiresTarget: false,
 
@@ -196,7 +208,7 @@ module.exports = {
         if ((sc?.oncePerGame || sc?.oncePerGameKey) && ps._oncePerGameUsed?.has(sc.oncePerGameKey || n)) return false;
         // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Tore des Spells (`kannSofortWirken`, ohne Hand/Stufe/Wisdom): `spellPlayCondition`,
         // Divine Gift of Creation, Silence/Eraser Beam, Thalia, Friendship, Nasty Prank, Heldenbeschränkungen, Duigno/Mission („as an additional Action") …
-        if (!engine.kannSofortWirken(pi, heroIdx, n, feld, { alsZusatzaktion: true, ausHand: true })) return false;
+        if (!ohneHandkarten(ps, geholt.filter(x => x !== n), () => engine.kannSofortWirken(pi, heroIdx, n, feld, { alsZusatzaktion: true, ausHand: true }))) return false;
         try { return engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {}); } catch { return false; }
       });
       if (wirkbar.length === 0) return;

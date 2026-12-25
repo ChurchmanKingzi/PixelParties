@@ -130,6 +130,7 @@ async function pruefeUndBiete(ctx) {
 
   const tally = engine._deckAddTally;
   if (!tally || tally.pi !== pi) return;
+  if (tally.gesperrt) { engine._deckAddTally = null; return; }   // Idol of Crestina: in dieser Resource Phase keine Effekte (Nr. 101) — auch nicht nachgeholt, wenn die Meldung erst danach kommt
   // W16f (H02-30): „when an Artifact or Spell allows you…" — eine Buchung aus einem früheren Zug oder von einer Quelle, die weder
   // Spell/Attack noch Artifact ist (Kreatur, Held, Ability: Hell Fox …), gehört nicht zum gerade aufgelösten Zauber/Artefakt.
   {
