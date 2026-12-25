@@ -97,11 +97,11 @@ function _gegnerKannAnnehmen(engine, gs, ps) {
  * `canPerformAction` gate (zero-length → block Actions) and the
  * pay-cost picker (one entry → auto-mark, multiple → prompt).
  */
-function _potionIndicesInHand(ps, cardDB) {
+function _potionIndicesInHand(ps, cardDB, engine) {
   const out = [];
   for (let i = 0; i < (ps.hand || []).length; i++) {
     const cd = cardDB[ps.hand[i]];
-    if (cd?.cardType === 'Potion') out.push(i);
+    if (cd?.cardType === 'Potion' && !engine?._istAufloesendeHandkarte?.(ps, i)) out.push(i);   // die gerade gespielte Potion (Monster in a Bottle) ist keine Handkarte mehr
   }
   // Schon versprochene Potions (Aktion in einer Aktion: Coffee, Learning …) zählen nicht noch einmal.
   for (let e = ps._stNicolasEscrow; e; e = e.vorher) {
@@ -189,7 +189,7 @@ module.exports = {
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();
-    return _potionIndicesInHand(ps, db).length > 0;
+    return _potionIndicesInHand(ps, db, engine).length > 0;
   },
 
   /**
@@ -207,7 +207,7 @@ module.exports = {
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();
-    return _potionIndicesInHand(ps, db).length > 0;
+    return _potionIndicesInHand(ps, db, engine).length > 0;
   },
 
   /**
@@ -230,7 +230,7 @@ module.exports = {
     // Stale escrow from an earlier turn — wipe it. One of THIS turn belongs
     // to the outer action still resolving (`vorher`) and stays committed.
     while (ps._stNicolasEscrow && ps._stNicolasEscrow.turn !== engine.gs.turn) _clearEscrow(engine, pi);
-    const indices = _potionIndicesInHand(ps, cardDB);
+    const indices = _potionIndicesInHand(ps, cardDB, engine);
     if (indices.length === 0) return false; // shouldn't reach here past canPerformAction
 
     let chosenIdx;
@@ -248,7 +248,7 @@ module.exports = {
         // action's success to it, so the eligible Potions glow and
         // pulse to draw the eye. Client reads the flag in app-board.
         highlightStyle: 'urgent',
-        cancellable: true,
+        cancellable: !ctx.pflicht,   // `pflicht`: die Action ist schon geschehen (Beschwörung per Effekt), nur noch die Wahl der Potion
         cancelLabel: 'Cancel Action',
       });
       if (!result || result.cancelled || result.handIndex == null) return false;

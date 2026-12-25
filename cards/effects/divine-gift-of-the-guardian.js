@@ -133,7 +133,7 @@ module.exports = {
       // Cancel all negatable damage entries targeting this player's creatures
       // True damage (canBeNegated: false) pierces guardian protection
       for (const e of myEntries) {
-        if (e.canBeNegated !== false && !e.cannotBeNegated) e.cancelled = true;
+        if (e.canBeNegated !== false && !e.cannotBeNegated && !e.cannotBeReduced) { if (typeof e.setAmount === 'function') e.setAmount(0); else e.amount = 0; }   // „Negate any damage": Zusatzwirkungen (Freeze …) bleiben
       }
 
       // Apply guardian immunity to ALL player's creatures

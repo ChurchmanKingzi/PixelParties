@@ -163,9 +163,9 @@ module.exports = {
 
       // Cancel negatable entries — un-negatable ones still proceed
       for (const e of opponentEntries) {
-        if (e.canBeNegated !== false) {
-          e.cancelled = true;
+        if (e.canBeNegated !== false && !e.cannotBeNegated && !e.cannotBeReduced) {
           engine.log('diamond_protect', { creature: e.inst.name, amount: e.amount, negated: true });
+          if (typeof e.setAmount === 'function') e.setAmount(0); else e.amount = 0;   // „negate that damage": nur der Schaden, Zusatzwirkungen (Freeze von Icebolt …) bleiben
         } else {
           engine.log('diamond_protect_failed', { creature: e.inst.name, amount: e.amount, reason: 'cannot_be_negated' });
         }

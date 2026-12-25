@@ -8047,6 +8047,18 @@ class GameEngine {
     }
   }
 
+  /**
+   * Nur der SCHADEN ist verhindert („prevent any damage": Storm Piano; „becomes 0": Carris, Cheat Chair, Versteinerung; „takes no damage": Little Lyta, Deepsea Succubus): der Treffer ist nicht negiert,
+   * seine übrigen Wirkungen (Freeze von Icebolt …) gelten — wie bei Bamboo Shield und bei nur umgeleitetem Schaden. Rückgabe wie dort `cancelled: false`.
+   */
+  async _schadenVerhindert(source, target, type, opts) {
+    const ort = this._heldOrt(target);
+    if (ort && (this.gs.firstTurnProtectedPlayer === ort.owner || this._immunGegenSchaden(ort.owner, ort.heroIdx, source))) return { dealt: 0, cancelled: true, effectImmune: true };
+    if (opts?.vollOut) opts.vollOut.wert = 0;   // W50a: verhindert = Kettenbetrag 0
+    if (!opts?._nurSchadenUmgeleitet) await this._trefferZusaetzeOhneSchaden(source, opts?._pooledFromToken || target, type);
+    return { dealt: 0, cancelled: false, verhindert: true };
+  }
+
   async actionDealDamage(source, target, amount, type, opts) {
     this._quelleStempeln(source);
     if (this._istNurSchadenUmgeleitet(source, type)) opts = { ...(opts || {}), _nurSchadenUmgeleitet: true };
@@ -11737,7 +11749,7 @@ class GameEngine {
     if (_schutzStatus && !(_ungeschuetzt && _schutzStatus !== 'petrified')) {
       this.log('damage_blocked', { target: this._heroLabel(target), reason: _schutzStatus, amount, source: source?.name });
       this._flashHeroDamageZero(target);
-      return { dealt: 0, cancelled: true };
+      return this._schadenVerhindert(source, target, type, opts);
     }
 
     // ── Anti Magic Enchantment shield ──
@@ -12247,7 +12259,7 @@ class GameEngine {
         && this._isHeroSelfDamageImmune(target)) {
       this.log('damage_blocked', { target: this._heroLabel(target), reason: 'self_damage_immune' });
       this._flashHeroDamageZero(target);
-      return { dealt: 0, cancelled: true };
+      return this._schadenVerhindert(source, target, type, opts);
     }
 
     // Armed-arrow attack modifiers (flat damage bumps and hard-zero from
@@ -12416,6 +12428,7 @@ class GameEngine {
         && !(target.statuses?.charmed?.nurSchadenSchutz && _idaDurch)) {
       this.log('damage_blocked', { target: this._heroLabel(target), reason: 'charmed' });
       this._flashHeroDamageZero(target);   // v1146
+      if (target.statuses?.charmed?.nurSchadenSchutz) return this._schadenVerhindert(source, target, type, opts);   // „cannot take any damage" (Succubus, Lyta): nur der Schaden
       return { dealt: 0, cancelled: true };
     }
 
@@ -12459,7 +12472,7 @@ class GameEngine {
         && target.hp !== undefined && !_idaDurch) {
       this.log('damage_blocked', { target: this._heroLabel(target), reason: 'petrified' });
       this._flashHeroDamageZero(target);   // v1146
-      return { dealt: 0, cancelled: true };
+      return this._schadenVerhindert(source, target, type, opts);
     }
 
     // Submerged (Jump in the River) — Regel zentral in `isSubmergedProtected`.
@@ -22018,6 +22031,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!this._inMctsSim && !this._fastMode) this.log('immediate_action_locked', { player: this.gs.players[_zusatzBeschwoerer]?.username, hero: null, by: rest.source || cardName });
       return null;
     }
+    // Aktionspreis des Heroes (Saint Nicolas): auch die Beschwörung „as an additional Action" ist eine Action mit ihm (wie `_castSpellImmediately`); übergeben nach der Landung (auch einer negierten),
+    // ohne Creature zurück. Nicht bezahlt (keine Potion, abgelehnt) = nicht beschworen.
+    if (alsZusatzaktion && !(await this.payHeroActionCost(playerIdx, heroIdx))) return null;
     // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion der Action Phase offen, nimmt diese Beschwörung sie (Beleg `haupt`, `zusatzaktionVorbuchen`).
     const _zusatzLadung = alsZusatzaktion ? this.zusatzaktionVorbuchen(_zusatzBeschwoerer, { heroIdx, eigenerPreis: !!rest.eigenerPreis }) : null;
     let ergebnis;
@@ -22032,14 +22048,16 @@ this._deathWatch = (this._deathWatchStack || []).length
       ['_spellNegatedByEffect', '_negationWhole'].forEach((k, i) => { if (_negMarken[i] === undefined) delete this.gs[k]; else this.gs[k] = _negMarken[i]; });
       _bezahlungZurueck();
       if (ergebnis?.inst) this.zusatzaktionFest(_zusatzLadung); else this.zusatzaktionErstatten(_zusatzLadung);
+      if (alsZusatzaktion && !ergebnis?.inst && !_negiert) await this.refundHeroActionCost(playerIdx, heroIdx);
     }
+    if (alsZusatzaktion && (ergebnis?.inst || _negiert)) await this.commitHeroActionCost(playerIdx, heroIdx);
     if (_negiert && !ergebnis?.inst && (alsZusatzaktion || alsReaction)) {
       this._negierteLandung = null;
       await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx: rest.controller ?? playerIdx, heroIdx, heroOwner: playerIdx, cardName, isAdditional: !alsReaction, isReaction: alsReaction });
     } else if (alsZusatzaktion && ergebnis?.inst) {
       // Die Aktion gehoert dem BESCHWOERER (`controller`), nicht der
       // Feldseite — bei einem uebernommenen Helden der Gegenspalte (Styx).
-      await this.meldeBeschwoerungAlsAktion(rest.controller ?? playerIdx, heroIdx, cardName, ergebnis.inst, playerIdx, { ohneMissionLadung: true, hauptaktion: !!_zusatzLadung?.haupt });   // Ladung oben gebucht
+      await this.meldeBeschwoerungAlsAktion(rest.controller ?? playerIdx, heroIdx, cardName, ergebnis.inst, playerIdx, { ohneMissionLadung: true, hauptaktion: !!_zusatzLadung?.haupt, heldenpreisBezahlt: true });   // Ladung und Heldenpreis oben gebucht
     } else if (alsReaction && ergebnis?.inst) {
       // Hat of Madness & Co. („uses an Attack or Spell or summons a Creature", Spielgestalter 23.12.2026: bei ALLEN Reactions) — keine Aktion, darum der Reaktions-Kanal.
       await this.runHooks('onReactionResolved', {
@@ -22070,8 +22088,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Gesperrt (Duigno, Mission ohne Ladung) wird VORHER beim Angebot (`zusatzaktionGesperrt`, `eligibleSummonZones`) — hier ist die Kreatur schon da.
    */
   async meldeBeschwoerungAlsAktion(playerIdx, heroIdx, cardName, inst = null, heroOwner = playerIdx, extra = {}) {
-    const { ohneMissionLadung = false, ladung = null, hauptaktion = false, platzieren = false, eigenerPreis = false } = extra || {};
+    const { ohneMissionLadung = false, ladung = null, hauptaktion = false, platzieren = false, eigenerPreis = false, heldenpreisBezahlt = false } = extra || {};
     if (platzieren) return;   // ★ Spielgestalter 14.12.2026: „place" ist keine Aktion — nichts zu melden, keine Ladung
+    if (!heldenpreisBezahlt) await this._aktionspreisNachholen(heroOwner, heroIdx);
     // ★ Hauptaktion zuerst (Spielgestalter 14.12.2026): ein Beleg mit `haupt` (bzw. `hauptaktion`: der Aufrufer hat die Hauptaktion schon genommen) meldet eine BEZAHLTE Aktion.
     const beleg = ladung || (ohneMissionLadung ? null : this.zusatzaktionVorbuchen(playerIdx, { heroIdx, eigenerPreis }));
     this.zusatzaktionFest(beleg, { heroIdx });
@@ -22091,10 +22110,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Gegenstück zu `meldeBeschwoerungAlsAktion`, wenn die Beschwörung „as an additional Action" keine Creature ergab: wurde sie beim Landen NEGIERT (Off Duty), hat der Hero die Aktion trotzdem
    * ausgeführt (`meldeAktionVerhindert`); war es ein Abbruch, passiert nichts. Aufruf im `else` der Erfolgsmeldung; `true` = sie war negiert (Limits bleiben verbraucht).
    */
-  async meldeNegierteBeschwoerung(playerIdx, heroIdx, cardName, heroOwner = playerIdx) {
+  async meldeNegierteBeschwoerung(playerIdx, heroIdx, cardName, heroOwner = playerIdx, { heldenpreisBezahlt = false } = {}) {
     const n = this._negierteLandung;
     if (n?.name !== cardName || n.turn !== this.gs.turn) return false;
     this._negierteLandung = null;
+    if (!heldenpreisBezahlt) await this._aktionspreisNachholen(heroOwner, heroIdx);
     await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx, heroIdx, heroOwner, cardName, isAdditional: true });
     return true;
   }
@@ -58436,6 +58456,9 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async _promptReactionsForChainKern(chain, checkOrder, eventDesc, hookName, hookCtx) {
     const allCards = this._getCardDB();
+    // Geantwortet wird auf das OBERSTE Glied: ist das schon eine Reaktion, nennt die Frage sie mit (sonst stünde dort nur die Anfangskarte, oft die eigene).
+    const _oben = chain[chain.length - 1];
+    if (_oben && !_oben.isInitialCard && _oben.cardName) eventDesc = `${eventDesc}. ${_oben.cardName} was activated in response`;
 
     for (const pi of checkOrder) {
       const ps = this.gs.players[pi];
@@ -59671,12 +59694,20 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async raubZiel(dieb, cardName, vonPi, source = null) {
     if (this.handZugangGesperrt(dieb)) return 'ablage';
-    const besitzer = this.gs.players.indexOf(this.handKartenBesitzerPs(this.gs.players[vonPi], cardName) || this.gs.players[vonPi]);
+    // Nur LESEN: die Herkunftsmarke verbraucht erst, wer die Karte danach legt (`routeNegatedInitialCard`, Kettenauflösung) — sonst gälte eine gestohlene Karte dort als Karte ihres Halters.
+    const besitzer = this._halterBesitzerLesen(vonPi, cardName);
     if (besitzer !== dieb && this.borisHidesOpponentSide(dieb)) {
       await this.borisGreiftEin(dieb, { art: 'hand', quelle: source });
       return 'ablage';
     }
     return await this.handZugangErsatz(dieb, cardName, { art: 'kette', source, fromOwner: vonPi }) ? 'geloescht' : 'hand';
+  }
+
+  /** Permanenter Besitzer der Karte `cardName`, die `pi` gerade aus der Hand spielt (noch auf der Hand oder schon entnommen); verbraucht die Herkunftsmarke nicht. */
+  _halterBesitzerLesen(pi, cardName) {
+    const ps = this.gs.players[pi];
+    const platz = (ps?.hand || []).findIndex((n, k) => n === cardName && this._istAufloesendeHandkarte(ps, k));
+    return this._flugBesitzerLesen({ cardName, owner: pi, from: 'hand', ...(platz >= 0 ? { fromHandIdx: platz } : {}) }) ?? pi;
   }
 
   _istPotion(name) { return hasCardType(this._getCardDB()[name], 'Potion'); }
@@ -60006,17 +60037,19 @@ this._deathWatch = (this._deathWatchStack || []).length
       diebPs.hand.push(cardName);
       // Herkunft = der PERMANENTE Besitzer der Karte, nicht der Spieler, der sie spielte (s. Reaktionsglied-Zweig in `_resolveReactionChain`): eine gestohlene Karte, die ihr Besitzer per Key
       // zurueckholt, bekommt keine Fremdmarke auf seiner eigenen Hand. Nur Handkarten tragen Herkunftsmarken (`opts.fromZone`).
-      const _besitzerPs = (!opts.fromZone || opts.fromZone === 'hand') ? this.handKartenBesitzerPs(ps, cardName) : ps;
+      // `opts.spieler`: wer sie spielte, wenn der Aufrufer schon mit dem Stapelbesitzer ruft (Herkunft dort verbraucht) — von SEINER Hand fliegt sie zum Dieb.
+      const _spieler = opts.spieler ?? ownerIdx;
+      const _besitzerPs = (_spieler === ownerIdx && (!opts.fromZone || opts.fromZone === 'hand')) ? this.handKartenBesitzerPs(ps, cardName) : ps;
       const _kartenBesitzer = this.gs.players.indexOf(_besitzerPs);
       this._tagHandCardOrigin(dieb, cardName, _kartenBesitzer >= 0 ? _kartenBesitzer : ownerIdx);   // kehrt spaeter zum Besitzer zurueck
       if (chainResult?.negatedStufeNull) this._stufeNullMarkieren(dieb, zielIdx, cardName);   // 24.10. Reverse Trap
       this._broadcastEvent('play_pile_transfer', {
         cardName, from: 'hand', to: 'hand',
-        fromOwner: ownerIdx, toOwner: dieb,
+        fromOwner: _spieler, toOwner: dieb,
         ...(Number.isInteger(fromHandIdx) && fromHandIdx >= 0 ? { fromHandIdx } : {}),
         toHandIdx: zielIdx, finalHandSize: diebPs.hand.length,
       });
-      this.log('negated_card_stolen', { card: cardName, from: ps.username, to: diebPs.username });
+      this.log('negated_card_stolen', { card: cardName, from: this.gs.players[_spieler]?.username, to: diebPs.username });
       this.meldeZugangPerEffekt(dieb, cardName, { quelle: chainResult.negatedByCard || null });
       this.sync();
       await this._delay(650);
@@ -67426,6 +67459,15 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Aktionspreis des Heroes (Saint Nicolas), wenn die Creature „as an additional Action" schon liegt (Wege, die sie selbst setzen und mit `meldeBeschwoerungAlsAktion` melden): jetzt bezahlen und
+   * übergeben, ohne Ablehnen. Ob er zahlen KANN, prüft das Angebot davor (`canPlayCard`).
+   */
+  async _aktionspreisNachholen(seite, heroIdx) {
+    const r = await this._runHeroActionHook(seite, heroIdx, 'payHeroActionCost', { pflicht: true });
+    if (r) await this.commitHeroActionCost(seite, heroIdx);
+  }
+
+  /**
    * Three-phase pre-action cost hooks for Hero scripts. The lifecycle:
    *
    *   1. `payHeroActionCost(ctx)` — called by doPlaySpell /
@@ -67449,7 +67491,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * All three are no-ops on Heroes without the respective method
    * exported. Safe to call in every action path.
    */
-  async _runHeroActionHook(playerIdx, heroIdx, methodName) {
+  async _runHeroActionHook(playerIdx, heroIdx, methodName, extra = {}) {
     const ps = this.gs?.players?.[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
     if (!hero?.name) return undefined;
@@ -67460,7 +67502,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         c.zone === 'hero' && c.owner === playerIdx && c.heroIdx === heroIdx,
       );
       if (!heroInst) return undefined;
-      const ctx = this._createContext(heroInst, {});
+      const ctx = this._createContext(heroInst, extra);
       return await script[methodName](ctx);
     } catch (err) {
       console.error(`[${methodName}] ${hero.name}:`, err.message);
