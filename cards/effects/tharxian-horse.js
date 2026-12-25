@@ -99,7 +99,8 @@ function eligibleDestinations(engine, pi, creatureName) {
     if (hero.statuses?.frozen
         || hero.statuses?.stunned
         || hero.statuses?.webbed
-        || hero.statuses?.bound) continue;   // Welle 12 (Al): Negated sperrt „summon" nicht; die harte Form (Abilities negiert) begrenzt ueber `heroMeetsLevelReq` auf Stufe 0
+        || hero.statuses?.bound
+        || hero.statuses?.berserked) continue;   // Welle 12 (Al): Negated sperrt „summon" nicht; die harte Form (Abilities negiert) begrenzt ueber `heroMeetsLevelReq` auf Stufe 0
     if (heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperren (Mission, Duigno, Kent …) wie Necromancy
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd, { pileSide: 'discard', levelSourcePi: pi })) continue;
     if (!engine.isCreatureSummonable(creatureName, physOwner, hi, { beschwoerer: pi })) continue;

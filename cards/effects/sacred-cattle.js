@@ -12,7 +12,7 @@
 //   ① „defeated" → `onCreatureDeath` (eigene Instanz). Es entscheidet die Runde, nicht der Besitzer: Wer am Zug ist
 //      (`gs.activePlayer`), wirft 1 Handkarte ab (soweit er eine hat — der Stun gilt auch bei leerer Hand) und wählt ein
 //      eigenes Ziel (Held oder Creature, nicht abbrechbar, nur Ziele, an denen ein Stun haften kann) für den Stun „bis zum
-//      Ende seines nächsten Zuges". Das ist die Dauer 2: Stun und Frost ticken nur am Zugende des KONTROLLEURS (`processStatusExpiry`);
+//      Ende seines nächsten Zuges". Das ist die Dauer 2 (nach dem Statusablauf dieses Zugendes: 1): Stun und Frost ticken nur am Zugende des KONTROLLEURS (`processStatusExpiry`);
 //      der erste Tick fällt noch in diesen Zug, der zweite ans Ende seines nächsten.
 //   ② „sacrificed" → `onCreatureSacrificed` (feuert VOR der Zerstörung, das Rind steht noch auf dem Brett). „you may": abbrechbare
 //      Wahl eines gegnerischen Ziels, Stun für 1 Zug (Dauer 1).
@@ -162,7 +162,8 @@ module.exports = {
 
       const von = { owner: death.seite ?? death.owner, heroIdx: death.heroIdx, zoneSlot: death.zoneSlot };
       await rammeBisAufprall(engine, von, gewaehlt, 'weg');
-      await betaeube(engine, gewaehlt, tp, 2);                              // „bis zum Ende seines nächsten Zuges" = Dauer 2 (eigenes Ziel, eigener Zug)
+      // „bis zum Ende seines nächsten Zuges": zwei Zugenden des Zugspielers. Fällt das Rind erst am Zugende (Gloomy Village), ist der Ablauf dieses Zuges schon gelaufen — dann eines.
+      await betaeube(engine, gewaehlt, tp, engine.statusAblaufVorbei() ? 1 : 2);
       engine.log('sacred_cattle_stun', { player: ps.username, target: gewaehlt.cardName, by: 'defeat' });
       engine.sync();
       await rammeAusklingen(engine, 'weg');

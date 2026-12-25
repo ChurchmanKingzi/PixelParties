@@ -99,7 +99,7 @@ function isHostable(engine, pi, heroIdx, cardData, physOwner = pi) {
   if (hero.hp <= 0) return false;
   const s = hero.statuses || {};
   // Welle 12 (Al): ein bloss Effekt-negierter Held beschwoert normal; harte Form (Abilities negiert) -> nur Stufe 0 ueber `heroMeetsLevelReq`.
-  if (s.frozen || s.stunned || s.bound || s.webbed) return false;
+  if (s.frozen || s.stunned || s.bound || s.webbed || s.berserked) return false;
   // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte): eine freie ODER — mit Alice-Teilung des Beschwoerers — die Zone einer
   // GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
   if (firstFreeSlot(ps, heroIdx) < 0 && !(cardData.name && engine.hatBeschwoerZone(pi, cardData.name, { seite: physOwner, heroIdx, nurBasis: true, namedHeroesOnly: true }))) return false;

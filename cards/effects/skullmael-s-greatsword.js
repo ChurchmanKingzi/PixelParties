@@ -97,10 +97,8 @@ function freieZonen(engine, pi, heroIdx, name = null, sharer = pi) {
 function heldKannBeschwoeren(engine, pi, heroIdx) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
-  const s = hero.statuses || {};
   // Welle 12 (Al): ein bloss Effekt-negierter Held beschwoert normal; harte Form (Abilities negiert) -> nur Stufe 0 ueber `heroMeetsLevelReq`.
-  if (s.frozen || s.stunned || s.webbed) return false;
-  return true;
+  return require('./_summon-eligibility').heroAgiert(hero);   // „summon … with it": nicht Frozen/Stunned/Webbed/Bound/Berserked
 }
 
 /**

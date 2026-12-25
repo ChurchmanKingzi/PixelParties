@@ -72,7 +72,7 @@ function _heroCanHostCreature(engine, pi, heroIdx, cd, ctrl = pi) {
   {
     const s = hero.statuses || {};
     // Welle 12 (Al): Negated sperrt nicht (nur Frozen/Stunned/Bound/Webbed); die harte Form begrenzt ueber `heroMeetsLevelReq` auf Stufe 0.
-    if (s.frozen || s.stunned || s.bound || s.webbed) return false;
+    if (s.frozen || s.stunned || s.bound || s.webbed || s.berserked) return false;
   }
   if (!engine.isCreatureSummonable(cd.name, pi, heroIdx, { beschwoerer: ctrl })) return false;   // eigene Bedingungen; Surprise-Creatures (Banner Bearer) nur verdeckt
   if (!engine.heroMeetsLevelReq(pi, heroIdx, cd)) return false;

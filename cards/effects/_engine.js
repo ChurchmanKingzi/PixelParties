@@ -2340,7 +2340,7 @@ class GameEngine {
       if (promptData.nameLockOnFirstSelect) {
         const counts = {};
         for (const idx of eligible) {
-          const name = ps.hand?.[idx];
+          const name = baseCardName(ps.hand?.[idx] || '');   // [B]/[W] = Kopien derselben Karte
           if (!name) continue;
           counts[name] = (counts[name] || 0) + 1;
         }
@@ -2353,7 +2353,7 @@ class GameEngine {
         const selectedIndices = [];
         for (const idx of eligible) {
           if (selectedIndices.length >= pickN) break;
-          if (ps.hand[idx] === bestName) selectedIndices.push(idx);
+          if (baseCardName(ps.hand[idx]) === bestName) selectedIndices.push(idx);
         }
         return {
           selectedCards: selectedIndices.map(idx => ({
@@ -70175,6 +70175,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
   }
 
+  /** Ist der Statusablauf dieses Zugendes schon gelaufen? Was danach (`onTurnEnd`) „bis zum Ende des nächsten Zuges" gelegt wird, zählt den laufenden Zug nicht mehr mit. */
+  statusAblaufVorbei() { return this.gs._statusAblaufZug === this.gs.turn; }
+
   /**
    * Process status expiry at turn boundaries.
    * END of a player's turn: Remove Frozen/Stunned → add Immune
@@ -70234,6 +70237,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     if (phaseName === 'END') {
+      this.gs._statusAblaufZug = this.gs.turn;   // `statusAblaufVorbei`
       await this._taueMitZugende(ap);
       // Gezählt wird der Zug des KONTROLLEURS (Spielgestalter 23.12.2026), nicht der Brettseite: ein dauerhaft übernommener Held bzw. eine Kreatur auf fremder Seite tickt bei
       // dem, der sie führt. Zeitweise Übernahmen enden mit dem Zug (`_temporaereKontrolleZurueck`) und zählen darum nicht.

@@ -256,7 +256,7 @@ function heroAbgegeben(engine, pi, heroOrFeld, heroIdx) {
 /**
  * ★ Welle 11 (Al, R5): „… Reaction-Creatures können, sofern sie nichts anderes spezifizieren (der Term 'place' beinhaltet z.B., dass kein
  * aktionsfähiger Hero notwendig ist) NUR von Heroes beschworen werden, die aktionsfähig sind, dasselbe für Effekte, die spezifisch 'summon' sagen."
- * EINE Statusfrage für jedes „summon" eines Helden-Beschwörers: nicht Frozen / Stunned / Webbed / Bound (seit Welle 12 ohne Negated) — gleiche Menge wie
+ * EINE Statusfrage für jedes „summon" eines Helden-Beschwörers: nicht Frozen / Stunned / Webbed / Bound / Berserked (seit Welle 12 ohne Negated) — gleiche Menge wie
  * `canHeroSummon`, für Skripte mit eigener Zonen-/Helden-Auswahl. Bei „place" (Monster Nest, Garius, Steam Dwarf Engineer …) NICHT benutzen.
  */
 function heroAgiert(hero, engine = null, pi = null) {
@@ -270,7 +270,7 @@ function heroAgiert(hero, engine = null, pi = null) {
   // Welle 12 (Al, Rueckfrage 2): „Nein, ein effekt-negierter Held kann ganz normal Aktionen ausführen und also beschwören." — `negated` gehoert nicht
   // mehr zu den sperrenden Status (Frozen / Stunned / Webbed / Bound bleiben). Die harte Form („Abilities negiert") begrenzt nur die STUFE
   // (`beschwoerStufeOk` bzw. `heroMeetsLevelReq`).
-  return !(st.frozen || st.stunned || st.webbed || st.bound);
+  return !(st.frozen || st.stunned || st.webbed || st.bound || st.berserked);   // Berserk: „cannot … summon Creatures" (wie `canHeroSummon`)
 }
 
 /**
