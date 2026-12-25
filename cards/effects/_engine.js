@@ -1038,6 +1038,8 @@ class GameEngine {
     // Kassaran). Folgt der Karte durch Hand-Splices; so trifft der Effekt genau DIE Kopie, die
     // zaehlt — nicht eine gleichnamige andere (Glimpse-Kopie von Kassaran vs. gezogene Glimpse).
     this.registerHandIndexedField('_startingCountedHandIndices', { kind: 'boolean' });
+    // Karte, die ein Effekt VOR dem Ziehen der Starthand auf die Hand gelegt hat (Sid): nicht gezogen, gehört nicht zur Starthand (`runStartingHandWindow`).
+    this.registerHandIndexedField('_vorStarthandIndices', { kind: 'boolean' });
     // Looming Threat: Handkopie mit „am Zugende Stufe -1" — Wert = bisherige Senkungen. Folgt der
     // physischen Kopie, faellt weg, sobald sie die Hand verlaesst (`_handStufenZaehler`).
     this.registerHandIndexedField('_handLevelCountdown', { kind: 'value' });
@@ -4797,7 +4799,7 @@ class GameEngine {
     // ★ 16.12.2026 (Homecoming: „Play this card immediately when a Creature leaves the board"): EIN Hand-Fenster für JEDEN Abgang einer Kreatur vom Brett — durch dieselbe Stelle wie `onEquipLost`
     // (jedes `onCardLeaveZone` aus einer Support Zone: Besiegen, Opfer, Ablegen, Löschen, zurück auf die Hand/ins Deck). Es öffnet NACH den Zuhörern und VOR dem Ziel (die Reaktion setzt
     // `_returnToHand`/`_returnToHandBesitzer`, das die Abgangswege nach diesem Hook einlösen). Umsetzen auf dem Brett (`isTransfer`) ist kein Abgang.
-    if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx && hookCtx.fromZone === ZONES.SUPPORT && !hookCtx.isTransfer && !hookCtx._equipLostGemeldet
+    if (hookName === HOOKS.ON_CARD_LEAVE_ZONE && hookCtx && hookCtx.fromZone === ZONES.SUPPORT && hookCtx.toZone !== ZONES.SURPRISE && !hookCtx.isTransfer && !hookCtx._equipLostGemeldet
         && !this._inMctsSim && !this._fastMode && !this.gs.result) {
       const _gehend = hookCtx.leavingCard || hookCtx.card;
       if (_gehend && _gehend.id != null && !_gehend._verlassenGefragt && (!hookCtx._onlyCard || hookCtx._onlyCard === _gehend)) {
@@ -23405,6 +23407,36 @@ this._deathWatch = (this._deathWatchStack || []).length
     } finally { this._ersatzFensterEnde(inst); }
   }
 
+  /**
+   * Gegenstück zu `sonderwegHeimgeholt` für Wege, die eine Creature selbst aus ihrer Zone nehmen und in einen Stapel legen (Detection, Monster Nest, Hulijings aufgelegte Creature): löst eine
+   * angenommene Umleitung „zurück auf die Hand" (Homecoming) ein. Nach `onCardLeaveZone` und der Entnahme rufen; `platz` = { seite, heroIdx, slot, von? } vor dem Abgang.
+   * `true` = die Karte ist untergebracht (Hand, unter Vampire on Fire gelöscht), der Aufrufer legt sie nirgends mehr ab.
+   */
+  async heimkehrEinloesen(inst, platz) {
+    if (!inst?._returnToHand) return false;
+    const hand = inst._returnToHandBesitzer ? this.kartenBesitzerVon(inst) : (inst.originalOwner ?? inst.owner);
+    if (this.isTokenCard(inst) || !this.gs.players[hand]) return false;
+    const mitFunken = inst._heimkehrFlug === true;
+    this._untrackCard(inst.id);
+    if (await this._rueckkehrErsetzt(inst, hand, { owner: platz.seite, heroIdx: platz.heroIdx, zoneSlot: platz.slot })) {
+      this.legeInStapel(hand, 'deleted', inst.name);
+      return true;
+    }
+    delete inst._returnToHand; delete inst._returnToHandBesitzer; delete inst._heimkehrFlug;
+    const platzIdx = (this.gs.players[hand].hand || []).length;
+    this._pileFlight(hand, inst.name, platz.von || 'support', 'hand', {
+      fromHeroIdx: platz.heroIdx, ...(platz.slot >= 0 ? { fromSlotIdx: platz.slot } : {}), toHandIdx: platzIdx, finalHandSize: platzIdx + 1,
+      ...(platz.seite !== hand ? { fromOwner: platz.seite, toOwner: hand } : {}), ...(mitFunken ? { flightStyle: 'heimkehr' } : {}),
+    });
+    this.returnToPile(hand, 'hand', inst.name);
+    this._trackCard(inst.name, hand, ZONES.HAND);
+    this.log('card_added_to_hand', { player: this.gs.players[hand].username, card: inst.name, by: 'Homecoming' });
+    const eintrag = { inst, seite: platz.seite, heroIdx: platz.heroIdx, slot: platz.slot, zone: ZONES.SUPPORT };
+    this._brettKarteAufHandMelden(hand, eintrag, inst._returnToHandVon);
+    this._rueckgabeNachUmleitung(hand, eintrag, 'Homecoming');
+    return true;
+  }
+
   async _checkCreatureLeftBoardHandReactions(inst, hookCtx) {
     if (this.gs.result || !inst) return;
     if (this.kehrtNachTodZurueck(inst)) return;   // sie kehrt gleich zurück — es gibt keine Karte, die auf die Hand gehen könnte
@@ -34453,8 +34485,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const pi of [erster, this.opponentOf(erster)]) {
       const ps = this.gs.players[pi];
       if (!ps) continue;
-      for (let k = 0; k < (ps.hand || []).length; k++) this.markStartingCounted(pi, k);
-      await this.processStartingHandDraw(pi, [...(ps.hand || [])], { window: 'start' });
+      const gezogen = [];   // ohne Karten, die Sid & Co. vorher hinzugefügt haben („when you DRAW this card as part of your starting hand")
+      (ps.hand || []).forEach((name, k) => { if (!ps._vorStarthandIndices?.[k]) { this.markStartingCounted(pi, k); gezogen.push(name); } });
+      delete ps._vorStarthandIndices;
+      await this.processStartingHandDraw(pi, gezogen, { window: 'start' });
     }
     this.sync();
   }
@@ -53568,10 +53602,14 @@ this._deathWatch = (this._deathWatchStack || []).length
           // chosen …") öffnet nur für die Karte in der Surprise Zone des GEWÄHLTEN Helden. Eine Geheimraum-Karte eines Geschwisterhelden bleibt ein gewöhnlicher Brain-Spider-Kandidat
           // (nur als echte Surprise nach ihrem eigenen Auslöser, `alsSurpriseAktivierbar`).
           if (candidates[ci].hostHeroIdx !== tHeroIdx) continue;
+          // „Leave it" bei der Zielwahl gilt auch für den Schaden desselben Treffers (wie bei gewöhnlichen Surprises unten).
+          const abKey = `${heroKey}-sr-${candidates[ci].cardName}>${heroKey}`, abWert = `${this.gs.turn}:${srSource.cardName}:${srSource.owner}:${srSource.heroIdx}`;
+          if (opts._schadensFenster && this.gs._surpriseAbgelehnt?.[abKey] === abWert) { delete this.gs._surpriseAbgelehnt[abKey]; candidates.splice(ci, 1); continue; }
           const r = await SR.onHeroChosen(this, {
             tOwner, tHeroIdx, hostHeroIdx: candidates[ci].hostHeroIdx, sourceInfo: srSource, sourceCard, viaCreature,
           });
           if (!r.handled) continue;
+          if (r.liegtNoch && !opts._schadensFenster) (this.gs._surpriseAbgelehnt || (this.gs._surpriseAbgelehnt = {}))[abKey] = abWert;
           zustand.sr.add(`${tOwner}-${candidates[ci].hostHeroIdx}-${candidates[ci].cardName}`);
           candidates.splice(ci, 1);
           if (r.effectNegated) return { effectNegated: true };
@@ -56728,7 +56766,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // other cards (Flying Island, etc.) shouldn't think THEY left.
       await this.runHooks('onCardLeaveZone', {
         _onlyCard: inst, leavingCard: inst,
-        fromZone: 'support', fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot,
+        fromZone: 'support', fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot, toZone: 'surprise',   // bleibt auf dem Brett: kein Abgang für Homecoming
         _skipReactionCheck: true,
       });
 
@@ -73291,17 +73329,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ 24.10. „Deadly Poison": solange der Giftstatus die Marke `deadly` trägt, HEILT der Tick statt zu schaden (nie über die Max-HP). Weitere Stapel erhöhen nur den Heilbetrag; wird das Gift entfernt
       // (Beer, Cure …), geht die Marke mit ihm, und neues Gift schadet wieder normal.
       if (hero.statuses.poisoned.deadly) {
-        if (hero.hp < hero.maxHp) {
+        // Auch bei vollen HP läuft die Heilung durch das Tor: dort wird sie zu Schaden (Overheal Shock, Inverted Centaur) bzw. antwortet Anti Grav Trap; sonst bringt sie 0 (ohne Bild).
+        const ohneWirkung = this.heilungOhneWirkung(hero, this.heroSideOf(owner, hero));
+        if (!ohneWirkung) {
           this._broadcastEvent('play_zone_animation', { type: 'deadly_poison_heal', owner, heroIdx, zoneSlot: -1, duration: 1500 });
           await this._delay(520);
-          const vorher = hero.hp;
-          await this.actionHealHero({ name: 'Poison', owner: hero.statuses.poisoned?.deadly?.by ?? ap }, hero, damage);
-          this.log('poison_heal', { target: heroName, amount: hero.hp - vorher, nominal: damage, stacks, owner });
-          this.sync();
-          await this._delay(200);
-        } else {
-          this.log('poison_heal', { target: heroName, amount: 0, nominal: damage, stacks, owner });   // voll: nichts zu heilen, aber auch kein Schaden
         }
+        const vorher = hero.hp;
+        await this.actionHealHero({ name: 'Poison', owner: hero.statuses.poisoned?.deadly?.by ?? ap }, hero, damage);
+        this.log('poison_heal', { target: heroName, amount: Math.max(0, hero.hp - vorher), nominal: damage, stacks, owner });
+        this.sync();
+        if (!ohneWirkung) await this._delay(200);
         continue;
       }
       this._broadcastEvent('play_zone_animation', { type: 'poison_tick', owner, heroIdx, zoneSlot: -1 });
@@ -73549,9 +73587,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Locate the equip's current support slot BEFORE removing it. Tokens
         // route to the deleted pile; everything else to the discard pile.
         const supZones = ps.supportZones[hi] || [];
-        let slotIdx = -1;
-        for (let zi = 0; zi < supZones.length; zi++) {
-          if ((supZones[zi] || []).indexOf(inst.name) >= 0) { slotIdx = zi; break; }
+        let slotIdx = (supZones[inst.zoneSlot] || []).includes(inst.name) ? inst.zoneSlot : -1;   // ihr eigener Platz: daneben kann eine gleichnamige Karte liegen, die bleibt (von Moana erweckt)
+        for (let zi = 0; slotIdx < 0 && zi < supZones.length; zi++) {
+          if ((supZones[zi] || []).indexOf(inst.name) >= 0) slotIdx = zi;
         }
         const effectiveCd = this.getEffectiveCardData(inst);
         const isToken = !!(effectiveCd && hasCardType(effectiveCd, 'Token')) || !!inst.counters?._spiegelKopie;   // Magic-Mirror-Kopie (Spielgestalter-Entscheidung 16.11.2026): kein Stapel

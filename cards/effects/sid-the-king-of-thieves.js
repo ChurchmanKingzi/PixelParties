@@ -237,6 +237,7 @@ module.exports = {
           // hand for as long as it stays there. The engine's hand
           // redaction filter respects this map per-side.
           ps._permanentlyRevealedHandIndices[newHandIdx] = true;
+          (ps._vorStarthandIndices || (ps._vorStarthandIndices = {}))[newHandIdx] = true;   // hinzugefügt, nicht gezogen: keine Starthand (Glimpse of the Future, Kassaran …)
 
           // Cross-side flight from opp's deck pile into our hand,
           // staggered by the per-card 400ms delay below so two picks

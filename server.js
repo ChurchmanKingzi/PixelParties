@@ -9196,6 +9196,18 @@ function mulliganMischAnzeigen(room, pi) {
   } catch (err) { console.error('[mulligan] Mischanzeige:', err.message); }
 }
 
+/**
+ * Mulligan: die erste Handkarte geht zurück ins Deck ihres BESITZERS (Sid hat vor der Starthand Karten des Gegners genommen), mit ihr fallen ihre Handplatz-Marken (Stufe 0, aufgedeckt, Herkunft).
+ * `true` = sie kam ins eigene Potion Deck, ihr Ersatz kommt von dort; eine fremde Karte wird aus dem Hauptdeck ersetzt (wie `actionMulliganCards`).
+ */
+function mulliganKarteZurueck(room, pi, fremde) {
+  const ps = room.gameState.players[pi];
+  const weg = room.engine.returnHandCardToDeck(pi, ps.hand[0], 0);
+  if (!weg) { ps.hand.splice(0, 1); return false; }
+  if (weg.returnedToOwner !== pi) fremde.add(weg.returnedToOwner);
+  return weg.isPotion && weg.returnedToOwner === pi;
+}
+
 // ─── Action helpers (shared between socket handlers and the CPU brain) ───
 // Each helper contains the action's full logic EXCEPT the socket-level auth and
 // "is this really your turn / your hand index" checks. The caller is trusted to
@@ -18220,30 +18232,25 @@ io.on('connection', (socket) => {
 
     if (accept) {
       const ps = gs.players[pi];
-      const cardDB = getCardDB();
       (async () => {
         // Separate potions from non-potions for routing
         const handSize = ps.hand.length;
+        const fremde = new Set();   // Besitzer zurückgegebener fremder Karten: auch ihr Deck wird gemischt
         let potionCount = 0;
         // Return cards to correct deck one by one (reverse draw animation)
         for (let i = 0; i < handSize; i++) {
-          const card = ps.hand.shift();
-          const cd = cardDB[card];
-          if (cd?.cardType === 'Potion') {
-            ps.potionDeck.push(card);
-            potionCount++;
-          } else {
-            ps.mainDeck.push(card);
-          }
+          if (mulliganKarteZurueck(room, pi, fremde)) potionCount++;
           for (let p = 0; p < 2; p++) sendGameState(room, p); sendSpectatorGameState(room);
           await new Promise(r => setTimeout(r, 180));
         }
         // Wait 1 second
         await new Promise(r => setTimeout(r, 1000));
         // Shuffle both decks
-        shuffle(ps.mainDeck);
-        shuffle(ps.potionDeck);
-        mulliganMischAnzeigen(room, pi);
+        for (const wer of [pi, ...fremde]) {
+          shuffle(gs.players[wer].mainDeck);
+          shuffle(gs.players[wer].potionDeck);
+          mulliganMischAnzeigen(room, wer);
+        }
         await new Promise(r => setTimeout(r, 700));   // die Mischanimation (620 ms) läuft aus, bevor die neuen Karten gezogen werden
         // Draw replacements: potions from potion deck, rest from main deck
         const mainToDraw = handSize - potionCount;
@@ -21078,8 +21085,8 @@ io.on('connection', (socket) => {
         try {
           if (mull) {
             const ps = room.gameState.players[1];
-            const cardDB = getCardDB();
             const handSize = ps.hand.length;
+            const fremde = new Set();
             let potionCount = 0;
             const shuffleArr = (arr) => {
               for (let i = arr.length - 1; i > 0; i--) {
@@ -21093,17 +21100,16 @@ io.on('connection', (socket) => {
             // animation triggers identically.
             for (let i = 0; i < handSize; i++) {
               if (!room.gameState) return;
-              const card = ps.hand.shift();
-              const cd = cardDB[card];
-              if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
-              else { ps.mainDeck.push(card); }
+              if (mulliganKarteZurueck(room, 1, fremde)) potionCount++;
               for (let p = 0; p < 2; p++) sendGameState(room, p); sendSpectatorGameState(room);
               await new Promise(r => setTimeout(r, 180));
             }
             await new Promise(r => setTimeout(r, 1000));
-            shuffleArr(ps.mainDeck);
-            shuffleArr(ps.potionDeck);
-            mulliganMischAnzeigen(room, 1);
+            for (const wer of [1, ...fremde]) {
+              shuffleArr(room.gameState.players[wer].mainDeck);
+              shuffleArr(room.gameState.players[wer].potionDeck);
+              mulliganMischAnzeigen(room, wer);
+            }
             await new Promise(r => setTimeout(r, 700));   // wie beim Menschen: Mischanimation ausspielen, dann ziehen
             const mainToDraw = handSize - potionCount;
             for (let i = 0; i < mainToDraw; i++) {
@@ -21644,23 +21650,17 @@ io.on('connection', (socket) => {
             };
             if (mull) {
               const ps = room.gameState.players[pi];
-              const cardDB = getCardDB();
               const handSize = ps.hand.length;
+              const fremde = new Set();
               let potionCount = 0;
-              for (const card of ps.hand) {
-                const cd = cardDB[card];
-                if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
-                else { ps.mainDeck.push(card); }
-              }
-              ps.hand.length = 0;
+              while (ps.hand.length > 0) if (mulliganKarteZurueck(room, pi, fremde)) potionCount++;
               const shuf = (arr) => {
                 for (let i = arr.length - 1; i > 0; i--) {
                   const j = Math.floor(Math.random() * (i + 1));
                   [arr[i], arr[j]] = [arr[j], arr[i]];
                 }
               };
-              shuf(ps.mainDeck);
-              shuf(ps.potionDeck);
+              for (const wer of [pi, ...fremde]) { shuf(room.gameState.players[wer].mainDeck); shuf(room.gameState.players[wer].potionDeck); }
               const mainToDraw = handSize - potionCount;
               for (let i = 0; i < mainToDraw; i++) {
                 if (ps.mainDeck.length === 0) break;
@@ -25927,4 +25927,4 @@ initDatabase().then(async () => {
 });
 
 // Für die Headless-Simulation des Skill-Test-Modus (skilltest/sim-bridge.js; PP_ST_SIM=1).
-module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };
+module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState, mulliganKarteZurueck } };

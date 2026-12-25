@@ -301,7 +301,7 @@ module.exports = {
             confirmLabel: '⚒️ Equip!',
             confirmClass: 'btn-success',
             cancellable: false,
-            maxPerType: { hero: 1, equip: 1 },
+            maxPerType: { hero: 1, equip: 1 }, maxTotal: 1,
             previewCardName: selectedNames[0],
           });
           if (!picked || picked.length === 0) { gs.heroEffectPending = null; engine.sync(); return; }
@@ -317,7 +317,7 @@ module.exports = {
           confirmLabel: '⚒️ Equip!',
           confirmClass: 'btn-success',
           cancellable: false,
-          maxPerType: { hero: 1, equip: 1 },
+          maxPerType: { hero: 1, equip: 1 }, maxTotal: 1,
           previewCardName: selectedNames[0],
         });
         if (!picked || picked.length === 0) { gs.heroEffectPending = null; engine.sync(); return; }
