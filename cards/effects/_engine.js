@@ -5718,7 +5718,7 @@ class GameEngine {
       },
       /** Estimate effective damage including hero-level bonuses (for preview). */
       estimateDamage(baseDamage, damageType) {
-        return engine.estimateDamage(effectiveOwner, cardInstance.heroIdx, baseDamage, damageType || 'normal', { heroOwner: cardInstance.heroOwner });
+        return engine.estimateDamage(effectiveOwner, cardInstance.heroIdx, baseDamage, damageType || 'normal', { heroOwner: cardInstance.heroOwner, quelle: cardInstance });
       },
       /** Add a buff to a hero. */
       async addBuff(hero, playerIdx, heroIdx, buffName, opts) {
@@ -6464,7 +6464,7 @@ class GameEngine {
         // to single-target semantics.
         // Auch bei Grundschaden 0 (Rakah mit Quick Attack): The Master's Sword & Co. erhöhen ihn.
         if (config.baseDamage != null && config.baseDamage >= 0) {
-          const estDmg = Math.min(loadCardEffect(cardInstance.name)?.damageCap ?? Infinity, engine.estimateDamage(pi, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: true, heroOwner: cardInstance.heroOwner }));
+          const estDmg = Math.min(loadCardEffect(cardInstance.name)?.damageCap ?? Infinity, engine.estimateDamage(pi, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: true, heroOwner: cardInstance.heroOwner, quelle: cardInstance }));
           if (estDmg !== config.baseDamage && (config.baseDamage > 0 || /(?<![\d.])0(?!\d)[^.\d\n]*\bdamage/.test(config.description || ''))) {
             const base = String(config.baseDamage);
             const est = String(estDmg);
@@ -7021,7 +7021,7 @@ class GameEngine {
           // dieselbe Schätzung wie in der Zielwahl-Beschreibung) geht in die Frage des Nach-Ziel-Fensters.
           let _ptSchaden;
           if (config.dealsDamage !== false && typeof config.baseDamage === 'number' && config.baseDamage > 0) {
-            try { _ptSchaden = engine.estimateDamage(pi, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: true, heroOwner: cardInstance.heroOwner }); } catch (e) { _ptSchaden = config.baseDamage; }
+            try { _ptSchaden = engine.estimateDamage(pi, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: true, heroOwner: cardInstance.heroOwner, quelle: cardInstance }); } catch (e) { _ptSchaden = config.baseDamage; }
           }
           const ptResult = await engine._checkPostTargetHandReactions(
             [selected], reactionSource, {
@@ -7616,7 +7616,7 @@ class GameEngine {
           // ★ 5.12.2026: voraussichtlicher Schaden je Ziel für die Frage (wie im Einzelziel-Pfad).
           let _ptSchaden;
           if (_ptDealsDamage && typeof config.baseDamage === 'number' && config.baseDamage > 0) {
-            try { _ptSchaden = engine.estimateDamage(effectiveController, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: result.length === 1, heroOwner: cardInstance.heroOwner }); } catch (e) { _ptSchaden = config.baseDamage; }
+            try { _ptSchaden = engine.estimateDamage(effectiveController, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: result.length === 1, heroOwner: cardInstance.heroOwner, quelle: cardInstance }); } catch (e) { _ptSchaden = config.baseDamage; }
           }
           const ptResult = await engine._checkPostTargetHandReactions(
             result, config.attackerSourceOverride || cardInstance, { damageType: config.damageType, gewaehltVon: config.chooser, dealsDamage: _ptDealsDamage, heroChoiceIsCost: config.heroChoiceIsCost === true, ...(config.baseDamage === 0 ? { nullSchaden: true } : {}), ...(_ptSchaden > 0 ? { schaden: _ptSchaden } : {}) },   // R-12: Quelle = der Held (`attackerSourceOverride`)
@@ -26804,6 +26804,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * to false / unset for callers that don't know — those riders should
    * fall back to the conservative no-bonus estimate.
    *
+   * `opts.quelle` (Creature, `damageType: 'creature'`): Karten, die den Schaden ANDERER Creatures erhöhen (Minocrete, Spirit of the Ultimate Gun), melden sich mit
+   * `estimateCreatureDamageBonus(engine, inst, quelle, damage)`; der Deckel der Quelle (`damageCap`) gilt danach.
+   *
    * @returns {number} Estimated damage after source-side modifiers
    */
   /**
@@ -26833,6 +26836,14 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (this.isCardPassiveDormant(inst)) continue;   // W8 (Zsos'Ssar, Warhorse): die vorhergesagte Wirkung ruht wie die echte (Hook-Verteiler)
         damage = script.estimateDamageBonus(this, seite, heroIdx, damage, damageType, opts, inst);
       }
+    }
+    if (damageType === 'creature' && opts.quelle) {
+      for (const inst of this.cardInstances) {
+        if (inst === opts.quelle || inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
+        const script = loadCardEffect(inst.name);
+        if (script?.estimateCreatureDamageBonus && !this.isCardPassiveDormant(inst)) damage = script.estimateCreatureDamageBonus(this, inst, opts.quelle, damage);
+      }
+      damage = Math.min(damage, loadCardEffect(opts.quelle.name)?.damageCap ?? Infinity);
     }
     // Vorgemerkte Zuschläge am Hero selbst: Elixir of Strength, Guardian Beast Niu, Unreasonable Anger
     const buffs = damageType === 'creature' ? null : this.gs.players[seite]?.heroes?.[heroIdx]?.buffs;

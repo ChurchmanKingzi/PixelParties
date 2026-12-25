@@ -180,7 +180,7 @@ module.exports = {
     const declared = await engine.promptGeneric(oppIdx, {
       type: 'optionPicker',
       title: CARD_NAME,
-      description: `${ps.username} reveals the top card of their deck. Declare a card type — if you are wrong, all your targets take ${DAMAGE} damage.`,
+      description: `${ps.username} reveals the top card of their deck. Declare a card type — if you are wrong, all your targets take ${ctx.estimateDamage(DAMAGE, 'creature')} damage.`,   // samt Minocrete
       showCard: CARD_NAME,
       options: DECLARATIONS.map((d) => ({ id: d.id, label: d.label, color: d.color })),
       cancellable: false,

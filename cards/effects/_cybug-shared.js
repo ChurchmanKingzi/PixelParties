@@ -4,8 +4,8 @@
 //  The "Cybug" Surprises (Cybug CENTIPEDE, Cybug BEE, …) all share
 //  the same two operations:
 //    1. PAY: delete 1 named "fuel" card (Wheels / Magnetic Glove)
-//       from the controller's hand OR deck (preferring hand, then
-//       deck, with a small shuffle after a deck-delete).
+//       from the controller's hand OR deck. Liegt in beiden eine Kopie,
+//       wählt der Spieler; nach dem Deck wird gemischt.
 //    2. RECOVER on death: pull a single copy of that same fuel card
 //       from the controller's discard pile back into their hand.
 //
@@ -27,8 +27,9 @@ const { ZONES } = require('./_hooks');
 const { ablagePlatz } = require('./_future-tech-shared');
 
 /**
- * Delete 1 copy of `fuelCardName` from `pi`'s hand or deck (hand
- * preferred). Used as the activation cost for Cybug Surprises.
+ * Delete 1 copy of `fuelCardName` from `pi`'s hand or deck. Used as the
+ * activation cost for Cybug Surprises. „from your hand or deck": der
+ * Spieler wählt, wenn beides geht (die CPU nimmt die Handkarte).
  *
  * Returns true when a copy was found + deleted, false when the
  * controller had no copy in either zone (caller should refuse the
@@ -42,13 +43,23 @@ const { ablagePlatz } = require('./_future-tech-shared');
  *     after the splice — the opp shouldn't be able to infer the
  *     post-search ordering.
  */
-async function deleteCybugFuel(engine, pi, fuelCardName) {
+async function deleteCybugFuel(engine, pi, fuelCardName, cybugName = 'Cybug') {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
 
-  // Try hand first.
   const handIdx = (ps.hand || []).indexOf(fuelCardName);
-  if (handIdx >= 0) {
+  const imDeck = (ps.mainDeck || []).includes(fuelCardName) && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi);
+  let quelle = handIdx >= 0 ? 'hand' : 'deck';
+  if (handIdx >= 0 && imDeck && !engine.isCpuPlayer(pi)) {
+    const wahl = await engine.promptGeneric(pi, {
+      type: 'cardGallery', title: cybugName, showCard: cybugName,
+      cards: [{ name: fuelCardName, source: 'deck' }, { name: fuelCardName, source: 'hand' }],
+      description: `Delete 1 "${fuelCardName}" from your hand or deck.`,
+      confirmLabel: '🗑️ Delete!', confirmClass: 'btn-danger', cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
+    });
+    if (wahl?.source === 'deck') quelle = 'deck';
+  }
+  if (quelle === 'hand') {
     // Engine-direkt (2.12.2026): `deleteFromPile` — Flug ab dem Handplatz, Löschstapel des permanenten Besitzers (W63c) UND das
     // Rettungsfenster „deleted from anywhere" (Cute Hydra), das der Eigenbau übersprang.
     if (!(await engine.deleteFromPile(pi, 'hand', fuelCardName, { handIdx, source: 'Cybug', sourceOwner: pi }))) return false;
@@ -67,7 +78,7 @@ async function deleteCybugFuel(engine, pi, fuelCardName) {
     return true;
   }
 
-  // Fall back to deck.
+  // Deck.
   // Engine-direkt: `deleteFromPile` (Entnahme-Sperren, Rettungsfenster, Flug Deck → Gelöscht, Log).
   if (await engine.deleteFromPile(pi, 'deck', fuelCardName, { source: 'Cybug', sourceOwner: pi })) {
     engine.log('cybug_fuel_delete', {
@@ -147,7 +158,7 @@ function hasCybugFuel(engine, pi, fuelCardName) {
 function cybugKosten(fuelCardName, wirkbar) {
   return async function paySurpriseCost(ctx, sourceInfo) {
     if (!wirkbar(ctx, sourceInfo)) return false;
-    return deleteCybugFuel(ctx._engine, ctx.cardOwner, fuelCardName);
+    return deleteCybugFuel(ctx._engine, ctx.cardOwner, fuelCardName, ctx.cardName);
   };
 }
 

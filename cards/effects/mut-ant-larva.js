@@ -57,7 +57,12 @@ async function schluepfen(ctx) {
 
   if (id === 'brut') {
     let ei = eier[0];
-    if (eier.length > 1) ei = eier.slice().sort((a, b) => shared.brut(b) - shared.brut(a))[0];
+    if (eier.length > 1) {
+      const { pickZone } = require('./_of-kings-shared');
+      const zone = await pickZone(engine, pi, eier.map(e => ({ heroIdx: e.heroIdx, slotIdx: e.zoneSlot, owner: engine.physicalSide(e) })),
+        CARD_NAME, `Place 2 Incubation Counters onto which ${shared.EGG}?`, { pflicht: true });
+      ei = eier.find(e => e.heroIdx === zone.heroIdx && e.zoneSlot === zone.slotIdx && engine.physicalSide(e) === (zone.owner ?? pi)) || ei;
+    }
     shared.bild(engine, 'mut_kugeln', platz, [shared.kartenPlatz(engine, ei)]);
     await engine._delay(KUGEL_MS - 100);
     shared.legeBrut(engine, ei, 2, CARD_NAME);

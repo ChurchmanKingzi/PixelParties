@@ -92,7 +92,7 @@ module.exports = {
       { id: 'gold', label: `💰 Gain ${goldGain} Gold`,
         description: `${GOLD_PER_COUNSELLOR} × ${counselors} "${WC}" Creature${counselors !== 1 ? 's' : ''} you control.`,
         color: '#ffd700', offen: !goldGainWouldBeBlocked(engine, pi) },
-      { id: 'damage', label: `🔥 Deal ${damage} damage`,
+      { id: 'damage', label: `🔥 Deal ${ctx.estimateDamage(damage, 'creature')} damage`,   // samt Minocrete
         description: `${DAMAGE_PER_GOLD} × your ${gold} Gold, capped at ${DAMAGE_CAP}. Your Gold is not spent.`,
         color: '#ff4444', offen: !ps.damageLocked },
     ], { title: CARD_NAME, description: 'Choose which counsel to follow.', showCard: CARD_NAME, cancellable: true });
