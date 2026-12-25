@@ -23,7 +23,8 @@ const SZENEN = {
     const g = await game({ discard: ['Magnetic Glove', 'Beer'], deck: ['Magnetic Glove', 'Fireball', 'Tea', 'Wheels'], heroes: [{ name: 'Cecilia, the Harrowing Crusader' }, {}, {}] }, { heroes: [{ name: 'Krates, the Smartass' }, {}, {}] }, { phase: 2 });
     await g.heroFx(0, 0); r.push(g.ps[1].hand, g.ps[0].hand.includes('Tea'), g.ps[0].deletedPile);
     const b = await game({ heroes: [{ sup: ['Bishop of Kings [W]', '', ''] }, {}, {}] }, { heroes: [{ name: 'Krates, the Smartass' }, {}, {}] }, { active: 1, phase: 2 });
-    b.ps[0].mainDeck = ['Heal', 'Pawn of Kings [B]', 'Bird', 'Skeleton Mage', 'Heal']; await b.end(); r.push(b.ps[1].hand.filter(n => /Pawn|Bird|Skel/.test(n)), b.ps[0].hand.filter(n => /Bird|Skel/.test(n)));
+    b.e.shuffleDeck = () => {}; b.ps[0].mainDeck = ['Heal', 'Pawn of Kings [B]', 'Bird', 'Skeleton Mage', 'Heal'];   // ohne Mischen: sonst zöge das Zugbeginn-Ziehen eine zufällige Karte
+    await b.end(); r.push(b.ps[1].hand.filter(n => /Pawn|Bird|Skel/.test(n)), b.ps[0].hand.filter(n => /Bird|Skel/.test(n)));
     return r;
   },
   // Xalibur und eine Ability aus derselben Spalte verlassen sie auf einmal: Surprising Opportunity nimmt beide, Last Second Escape mischt beide zurück, Inheritance Ceremony zieht beide um

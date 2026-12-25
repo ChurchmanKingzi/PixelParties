@@ -33,7 +33,7 @@ const SZENEN = {
     const r = [];
     for (const [deck, wahl] of [[['Bird', 'Bluff', 'Bluff', 'Bluff'], null], [['Bird', 'Bluff', 'Duel', 'Duel', 'Duel'], ['Duel', 'Duel']], [['Bird', 'Bluff'], null]]) {
       const g = await game({ heroes: [{ name: JEAN, abil: [['Pillage']] }] }, { rawDeck: deck }, { phase: 2 }); if (wahl) g.on(/Jean/, wahl); await g.freeAbility(0, 0, 0);
-      const p = g.find(/Jean/)[0]; r.push([p.ep.cards.map(c => c.name), p.ep.minSelect, g.ps[1].discardPile, g.ps[1].mainDeck]); }
+      const p = g.find(/Jean/)[0]; r.push([p.ep.cards.map(c => c.name), p.ep.minSelect, g.ps[1].discardPile, [...g.ps[1].mainDeck].sort()]); }   // sortiert: nach der Suche wird gemischt
     return r;
   },
   // Raise the Minions: zwei gleichnamige Skeletons sind wählbar
