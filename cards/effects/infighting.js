@@ -158,7 +158,7 @@ function geeigneteKreaturen(engine, pi) {
   for (const oi of engine.opponentsOf(pi)) {
     for (const t of engine.getCreatureTargets(oi)) for (const k of kopienVon(engine, t)) if (geeignet(engine, pi, k)) out.push(k);
   }
-  return out;
+  return engine.kreaturenNachSpott(out, pi, CARD_NAME);   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 module.exports = {

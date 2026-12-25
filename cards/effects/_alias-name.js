@@ -9,17 +9,26 @@
 //  der Zusatzname gibt keine Wirkung, nur den Namen.
 // ═══════════════════════════════════════════
 
+/**
+ * ALLE Zusatznamen einer Instanz oder eines Todesdatensatzes, der jüngste zuerst: jeder gilt „for the rest of the turn", ein zweiter im selben Zug (Field Standard, Megu) löscht den ersten nicht.
+ */
+function zusatzNamen(x) {
+  const c = x?.counters;
+  if (c?._zusatzName) return [c._zusatzName, ...(c._zusatzNamenFrueher || [])];
+  return x?.zusatzNamen?.length ? x.zusatzNamen : x?.zusatzName ? [x.zusatzName] : [];
+}
+
 /** Trägt die Instanz (oder ein Objekt mit `name`/`counters`) den Namen `name` — eigenen ODER Zusatznamen? */
 function hatName(inst, name) {
   if (!inst) return false;
-  return inst.name === name || inst.counters?._zusatzName === name;
+  return inst.name === name || zusatzNamen(inst).includes(name);
 }
 
 /** Trägt sie irgendeinen Namen aus `sammlung` (Set oder Array)? */
 function hatNameIn(inst, sammlung) {
   if (!inst || !sammlung) return false;
   const hat = typeof sammlung.has === 'function' ? (n) => sammlung.has(n) : (n) => sammlung.includes(n);
-  return hat(inst.name) || (!!inst.counters?._zusatzName && hat(inst.counters._zusatzName));
+  return hat(inst.name) || zusatzNamen(inst).some(hat);
 }
 
 /** Alle Namen der Instanz, die in `sammlung` stehen (für „verschiedene Namen zählen"). */
@@ -28,15 +37,14 @@ function namenIn(inst, sammlung) {
   const hat = typeof sammlung.has === 'function' ? (n) => sammlung.has(n) : (n) => sammlung.includes(n);
   const out = [];
   if (hat(inst.name)) out.push(inst.name);
-  const z = inst.counters?._zusatzName;
-  if (z && z !== inst.name && hat(z)) out.push(z);
+  for (const z of zusatzNamen(inst)) if (hat(z) && !out.includes(z)) out.push(z);
   return out;
 }
 
-/** Der Zusatzname einer Instanz — oder eines Ereignis-Datensatzes (Tod/Eintritt tragen `zusatzName`), sonst `null`. */
+/** Der (jüngste) Zusatzname einer Instanz — oder eines Ereignis-Datensatzes (Tod/Eintritt tragen `zusatzName`), sonst `null`. */
 function zusatz(x) {
   if (!x) return null;
-  return x.counters?._zusatzName || x.zusatzName || null;
+  return zusatzNamen(x)[0] || null;
 }
 
 /**
@@ -46,8 +54,7 @@ function zusatz(x) {
 function anyName(x, fn) {
   if (!x) return false;
   if (x.name != null && fn(x.name)) return true;
-  const z = zusatz(x);
-  return !!z && z !== x.name && !!fn(z);
+  return zusatzNamen(x).some(z => z !== x.name && !!fn(z));
 }
 
-module.exports = { hatName, hatNameIn, namenIn, zusatz, anyName };
+module.exports = { zusatzNamen, hatName, hatNameIn, namenIn, zusatz, anyName };

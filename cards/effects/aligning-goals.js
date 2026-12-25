@@ -44,13 +44,13 @@ const GOLD_COST = 5;
  */
 function _getEligibleTargets(engine, pi) {
   const oppIdx = engine.opponentOf(pi);
-  return engine.getCreatureTargets(oppIdx).filter(t => {
+  return engine.applyForcedTargetingFilter(engine.getCreatureTargets(oppIdx).filter(t => {
     const inst = t.cardInstance;
     if (inst && inst.stolenBy != null) return false;
     const effectName = inst?.counters?._effectOverride || t.cardName;
     const script = loadCardEffect(effectName);
     return !!script?.creatureEffect;
-  });
+  }), pi, CARD_NAME);   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 module.exports = {
