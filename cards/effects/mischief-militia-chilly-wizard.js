@@ -163,12 +163,42 @@ async function _uebertrage(engine, inst, statusName, opts = {}) {
   });
   // Welle 10 (Q41): Spiegel an diesen Wizard binden (siehe `_spiegelAbgleichen`); eigene Poison-Stapel des Heroes bleiben seine (`_wizardAnteil` = was vom Wizard kommt).
   const jetzt = hostHero.statuses?.[statusName];
+  if (!jetzt && hostHero.statuses?.immune) (inst._spiegelVerpasst || (inst._spiegelVerpasst = new Set())).add(statusName);
   if (jetzt && typeof jetzt === 'object') {
     const zugelegt = gift ? (jetzt.stacks || 1) - ist : 0;
     if (gift && zugelegt > 0 && (ist === 0 || !jetzt._chillyWizardId || jetzt._wizardAnteil)) jetzt._wizardAnteil = (jetzt._wizardAnteil || 0) + zugelegt;
     jetzt._chillyWizardId = inst.id;
   }
   engine.log('chilly_wizard_mirror', { target: hostHero.name, status: statusName, ...(gift ? { stacks: jetzt?.stacks } : {}) });
+}
+
+/** Negative Status, die eine Creature unabhängig von ihrer Quelle als Status trägt; `negated` geht nur mit, wenn es schon übertragen war (Kosten einer eigenen Karte sind keiner). */
+const ECHTE_STATUS = ['frozen', 'stunned', 'burned', 'poisoned', 'bleeding', 'bound', 'blinded', 'webbed'];
+
+/** Status, die gerade von diesem Wizard auf einem Hero liegen. */
+function _uebertragene(engine, inst) {
+  const out = new Set();
+  for (const ps of engine.gs.players) for (const h of ps?.heroes || []) for (const [k, st] of Object.entries(h?.statuses || {})) if (st?._chillyWizardId === inst.id) out.add(k);
+  return out;
+}
+
+/** Der Wizard liegt jetzt bei einem anderen Hero (Slippery Ice, Guard Change, Teleport …): „the corresponding Hero" ist der neue — der alte verliert, was vom Wizard kam. */
+async function _wirtGewechselt(engine, inst) {
+  if (!inst || inst.zone !== 'support') return;
+  const trug = inst._spiegelTrug || _uebertragene(engine, inst);
+  delete inst._spiegelTrug;
+  await _spiegelAbgleichen(engine, inst);
+  for (const k of new Set([...trug, ...ECHTE_STATUS])) if (inst.counters?.[k]) await _uebertrage(engine, inst, k, { duration: inst.counters[`${k}Duration`] });
+}
+
+/** Ein Hero, der beim Übertragen noch kurz immun war (eben erst aufgetaut …), bekommt den Status, sobald das vorbei ist und der Wizard ihn noch trägt. */
+async function _verpasstesNachholen(engine, inst) {
+  const offen = inst._spiegelVerpasst;
+  if (!offen?.size || inst.zone !== 'support') return;
+  const host = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+  if (host?.statuses?.immune) return;
+  delete inst._spiegelVerpasst;
+  for (const k of offen) if (inst.counters?.[k]) await _uebertrage(engine, inst, k, { duration: inst.counters[`${k}Duration`] });
 }
 
 /** Zone für eine Beschwörung ohne freien Platz beim Beschwörer: die gezogene (Server-Hinweis), sonst Abfrage. `kontrolle`: die Creature gehorcht der Seite der Zone. */
@@ -194,6 +224,10 @@ module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   inherentAction: true,
   bypassStatusFilter: true,
+  /** Teleport tauscht die Heroes, der Wizard bleibt liegen: er gehört jetzt zum anderen Hero. */
+  teleportSpaltenAbgleich: async (engine, { seite, cols }) => {
+    for (const inst of engine.cardInstances.filter(c => c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && engine.physicalSide(c) === seite && cols.includes(c.heroIdx))) await _wirtGewechselt(engine, inst);
+  },
   haeltStatusAmWirt: true,   // Engine: solange die Creature einen Status trägt, verliert ihn der Hero ihrer Zone nicht (`_statusVonKreaturGehalten`)
   // ^ Lets the onStatusApplied hook fire even when Chilly Wizard is
   //   Frozen / Stunned / Negated — required by "this effect cannot be
@@ -298,6 +332,7 @@ module.exports = {
     // Welle 10 (Q41): gebundener Spiegel endet mit dem Status des Wizards bzw. seinem Abgang.
     onCardLeaveZone: async (ctx) => {
       if (!ctx.leavingCard || ctx.leavingCard.id !== ctx.card.id) return;
+      if (ctx.toZone === 'support') ctx.card._spiegelTrug = _uebertragene(ctx._engine, ctx.card);   // Umzug: `onCardEnterZone` überträgt sie auf den neuen Hero
       await _spiegelAbgleichen(ctx._engine, ctx.card, true);
     },
     onStatusRemoved: async (ctx) => {
@@ -305,8 +340,13 @@ module.exports = {
       await _spiegelAbgleichen(ctx._engine, ctx.card, false);
     },
     // Auffangnetz für Wege, die einen Kreaturenstatus ohne Hook entfernen (direktes Löschen des Zählers).
-    onTurnStart: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); },
-    onTurnEnd: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); },
+    onTurnStart: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); await _verpasstesNachholen(ctx._engine, ctx.card); },
+    onTurnEnd: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); await _verpasstesNachholen(ctx._engine, ctx.card); },
+    // Umzug auf dem Brett: der Status gehört jetzt dem Hero der neuen Zone.
+    onCardEnterZone: async (ctx) => {
+      if (!ctx._isMove || ctx.toZone !== 'support' || ctx.enteringCard?.id !== ctx.card.id) return;
+      await _wirtGewechselt(ctx._engine, ctx.card);
+    },
 
     // ── Status mirror ──
     // Fires when ANY status is applied to this Creature. Bypass-status-

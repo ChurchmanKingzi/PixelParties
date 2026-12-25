@@ -38,7 +38,11 @@ const CARD_NAME = 'Vacarn, the Dark Goblin Necromancer';
 module.exports = {
   activeIn: ['hero'],
 
+  hookPriority: { onAbgangErsatz: 1 },   // vor The Bonegrinder: was Vacarn löscht, ginge nie in die Ablage
+
   hooks: {
+    // Opfer/Zerstörung: schon im Fenster vor dem Flug
+    onAbgangErsatz: (ctx) => module.exports.hooks.onCardLeaveZone(ctx),
     // D1: Schadenstod (Engine-Batch) — dasselbe wie die Zerstoerungs-/Opfer-Wege ueber `onCardLeaveZone` (`toZone: 'discard'`).
     onCreatureWouldBeDiscarded: (ctx) => module.exports.hooks.onCardLeaveZone(ctx),
 
@@ -53,7 +57,7 @@ module.exports = {
       if (ctx.fromHeroIdx !== ctx.cardHeroIdx) return;
 
       const leaving = ctx.leavingCard;
-      if (!leaving) return;
+      if (!leaving || leaving._redirectToDeleted) return;
 
       // Only Creatures get redirected. Equipment Artifacts, Spell
       // attachments, Tokens-without-creature-type stay on the

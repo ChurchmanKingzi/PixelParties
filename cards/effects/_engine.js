@@ -18588,8 +18588,17 @@ class GameEngine {
     if (targetCard.zone === ZONES.SUPPORT && !targetCard._deathClaim && !opts.skipPileTransfer) {
       await this._checkCreatureLeftBoardHandReactions(targetCard, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(targetCard), fromHeroIdx: targetCard.heroIdx, fromZoneSlot: targetCard.zoneSlot, toZone: 'discard', source, sourceOwner: opts.sourceOwner });
     }
+    // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
+    // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
+    const _loeschUmleitung = () => {
+      if (targetCard._redirectToDeleted || !isCreatureTarget || this._loeschtSichBeimTod(targetCard)) return;
+      if (!(opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(targetCard))) return;
+      targetCard._redirectToDeleted = true;
+      if (this._wurzelAktiv() && targetCard.zone === ZONES.SUPPORT) this._wurzelNebel(targetCard.owner, targetCard.heroIdx, targetCard.zoneSlot);
+    };
     // Ersatz-Fenster (Bonegrinder, Spirit of the Shattered Trident): ebenfalls VOR dem Vorab-Flug, damit er gleich zum richtigen Ziel geht
     if (targetCard.zone === ZONES.SUPPORT && !targetCard._deathClaim && !opts.skipPileTransfer && !targetCard._heimkehrFlug) {
+      _loeschUmleitung();   // was ohnehin gelöscht wird, ginge nie in die Ablage: The Bonegrinder fragt nicht (wie beim Schadenstod)
       await this._abgangErsatzFenster(targetCard, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(targetCard), fromHeroIdx: targetCard.heroIdx, fromZoneSlot: targetCard.zoneSlot, toZone: 'discard', source, sourceOwner: opts.sourceOwner });
     }
     // Beanspruchter Kadaver: kein Flug zum Stapel — er geht gleich
@@ -18628,12 +18637,7 @@ class GameEngine {
       // Genau das stand in Als Protokoll: zwei „Start"-Zeilen fuer
       // dieselbe Karte, 26 ms auseinander.
       const _selbstLoeschend = this._loeschtSichBeimTod(targetCard);   // W8: das Selbstlöschen ruht bei Frost/Betäubung/Negation (Hell Fox, Cute Hydra)
-      // Ghazma: besiegte Kreaturen werden geloescht (Umleitung ueber `_redirectToDeleted`).
-      // D2: in einer Zerstoerungsschleife (`beginDestroyScope`) einmal VOR der ersten Zerstoerung ausgewertet — die Ersatz-Karte (Ankhota, Root …) darf mitfallen, ohne die Rest-Reihenfolge zu aendern.
-      if (isCreatureTarget && !_selbstLoeschend && (opts.loeschend || (typeof this._destroyScope?.geloeschtVorab === 'boolean' ? this._destroyScope.geloeschtVorab : this._gefalleneKreaturenGeloescht()) || this.areaLoeschtKreatur(targetCard))) {
-        targetCard._redirectToDeleted = true;
-        if (this._wurzelAktiv() && isBoardZone && fromZone === ZONES.SUPPORT) this._wurzelNebel(targetCard.owner, targetCard.heroIdx, targetCard.zoneSlot);
-      }
+      _loeschUmleitung();
       // M01-08: Tokens gehen beim Verlassen des Bretts in den Gelöscht-Stapel (s. `_actionMoveCardKern`).
       const _tokenCd = fromZone === ZONES.SUPPORT ? this.getEffectiveCardData(targetCard) : null;
       const _istToken = !!(_tokenCd && hasCardType(_tokenCd, 'Token'));
@@ -23526,9 +23530,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _abgangErsatzFenster(inst, hookCtx) {
     if (this.gs.result || !inst || this._inMctsSim || this._fastMode || inst._ersatzGefragt) return;
     inst._ersatzGefragt = true;
+    if (inst._reviveAfterDeath) return;   // kehrt gleich zurück (Loyal Bone Dog, Extra Life): nichts zu ersetzen, wie beim Schadenstod
     await this.runHooks('onAbgangErsatz', {
       leavingCard: inst, fromZone: hookCtx.fromZone, fromOwner: hookCtx.fromOwner, fromHeroIdx: hookCtx.fromHeroIdx, fromZoneSlot: hookCtx.fromZoneSlot,
       toZone: hookCtx.toZone ?? 'discard', ...(Number.isInteger(hookCtx.toOwner) ? { toOwner: hookCtx.toOwner } : {}), source: hookCtx.source ?? null, ...(typeof hookCtx.sourceOwner === 'number' ? { sourceOwner: hookCtx.sourceOwner } : {}),
+      ...(hookCtx.ohneNiederlage ? { ohneNiederlage: true } : {}),
       _ersatzFenster: true, _skipReactionCheck: true,
     });
   }
@@ -29385,7 +29391,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       source: opts.source || 'summonFromCreation', hookExtras: { _summonedFromPile: 'hand', ...(opts.hookExtras || {}) },   // eine Vorratskarte spielt „als waere sie auf der Hand"
       alsZusatzaktion: !!opts.alsZusatzaktion,
       ...(opts.summonOpts || {}),
-      ...(feld !== pi ? { controller: pi } : {}),
+      ...(feld !== pi ? { controller: opts.summonOpts?.controller ?? pi } : {}),   // Chilly Wizard gehorcht der Seite seiner Zone
     };
     if (!(await this._beschwoerungKostenVorAuftritt(cardName, feld, heroIdx, slotIdx, kernOpts))) return zurueck();
     kernOpts._sperrenGeprueft = true; kernOpts._kostenGezahlt = true;
@@ -38867,15 +38873,17 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * ★ INFIGHTING + Skeleton Bard: die Wiederholung eines FREMDEN Effekts (Bard feuert den Effekt eines Skeletons) laeuft innerhalb des Bard-Effekts weiter unter der fremden Zielwahl —
    * das aufgerufene Skelett ist dort kein Ziel („another Creature") und die Wahl des Bard (das Skelett) gilt nicht fuer dessen Effekt. Liefert die Funktion, die den alten Stand
-   * wiederherstellt (ohne Infighting: no-op).
+   * wiederherstellt (ohne fremde Zielwahl: no-op).
    */
   fremdeZielwahlGast(inst) {
-    const fz = this._infightingAktiv(null);
-    if (!fz) return () => {};
-    const alt = { ausgeschlossen: fz.ausgeschlossen, festesZiel: fz.festesZiel };
-    fz.ausgeschlossen = [...(alt.ausgeschlossen || []), inst.id];
+    const fz = this._fremdeZielwahl;   // Infighting ebenso wie jede andere fremde Zielwahl (Telekinesis, Sabrina)
+    if (!fz || this._inRedirectWindow || this._activeCreatureEffect?.instId !== fz.instId || this._currentEffectSource?.cardName !== fz.cardName) return () => {};
+    const alt = { instId: fz.instId, cardName: fz.cardName, ausgeschlossen: fz.ausgeschlossen, festesZiel: fz.festesZiel };
+    // Der Gast führt seinen Effekt selbst aus (`reactivateCreatureEffect`): die Weiche in `promptEffectTarget` erkennt ab jetzt IHN; der Wirt bleibt kein Ziel.
+    fz.instId = inst.id; fz.cardName = inst.name;
+    fz.ausgeschlossen = [...(alt.ausgeschlossen || []), alt.instId, inst.id];
     fz.festesZiel = null;
-    return () => { fz.ausgeschlossen = alt.ausgeschlossen; fz.festesZiel = alt.festesZiel; };
+    return () => Object.assign(fz, alt);
   }
 
   /**
@@ -43246,7 +43254,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           }
         } else {
           playerIdx = fz.waehler;
-          if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !((t?.cardInstance || t?._cardInstance)?.id === fz.instId) || require('./_alice-shared').nurKopien(this, t, i => i.id !== fz.instId));
+          const tabu = [fz.instId, ...(fz.ausgeschlossen || [])];
+          if (Array.isArray(validTargets)) validTargets = validTargets.filter(t => !tabu.includes((t?.cardInstance || t?._cardInstance)?.id) || require('./_alice-shared').nurKopien(this, t, i => !tabu.includes(i.id)));
         }
       }
     }
@@ -50353,6 +50362,24 @@ this._deathWatch = (this._deathWatchStack || []).length
     return gerettet;
   }
 
+  /**
+   * „You may DISCARD this card from your hand to …" (`reaktionOhneWirker`, Loyal Bone Dog): die Reaktionskarte wurde nicht gespielt, sondern abgeworfen — wer auf Abwürfe hört
+   * (The Bonegrinder, „when you discard a card …"), hört auch diesen. Erst rufen, wenn sie in der Ablage liegt.
+   */
+  async _abwurfAlsPreisMelden(pi, cardName) {
+    const besitzer = this._rxLetzteAblage?.cardName === cardName ? this._rxLetzteAblage.pi : pi;
+    const inst = this._pickHandInstByOrigin(pi, cardName, besitzer !== pi);
+    if (inst) { inst.zone = ZONES.DISCARD; inst.owner = besitzer; }
+    this._stampHandDiscard();
+    this._abwurfMitzaehlen(pi);
+    this.log('discard', { player: this.gs.players[pi]?.username, card: cardName, source: cardName });
+    this.sync();
+    await this.runHooks(HOOKS.ON_DISCARD, {
+      playerIdx: pi, card: inst, cardName, discardedCardName: cardName, source: cardName, discardedInstId: inst?.id ?? null,
+      sourceOwner: pi, selfInflicted: true, _fromHand: true, _skipReactionCheck: true, ...this._abwurfOpFeld(),
+    });
+  }
+
   async _preDefeatRunde(ownerIdx, nurAnySide, creatureInst, source, amount, type, info, abgelehnt) {
     const ps = this.gs.players[ownerIdx];
     if (!ps) return null;
@@ -50427,7 +50454,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // ★ 16.11.2026: auch dieses Hand-Fenster meldet die Reaction als gespielt (Gegenreaktions-Fenster: Cute Camera, Front Soldier, Reverse Trap, zentrales Kettenfenster). Negiert: die Kreatur ist nicht gerettet,
       // die Karte liegt in der Ablage (die Engine routet sie: `ort: 'limbo'`), Kosten bezahlt.
-      if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source), ort: 'limbo', _q, goldCost: cost })) { this.sync(); return { karte: cardName }; }
+      if (await this._reaktionGespielt(ownerIdx, cardName, cardData?.cardType, { casterIdx: rxCast.casterIdx, casterSeite: rxCast.casterSeite, sourceOwner: this._rxQuellBesitzer(source), ort: 'limbo', _q, goldCost: cost })) { if (script.reaktionOhneWirker) await this._abwurfAlsPreisMelden(ownerIdx, cardName); this.sync(); return { karte: cardName }; }
 
       let saved = false;
       this._inCreaturePreDefeatReaction = true;
@@ -50450,6 +50477,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         this._rxAblagePs(ps, cardName, _q).deletedPile.push(cardName);
       } else {
         this._rxAblagePs(ps, cardName, _q).discardPile.push(cardName);
+        if (script.reaktionOhneWirker) await this._abwurfAlsPreisMelden(ownerIdx, cardName);
       }
       this.sync();
       return { karte: cardName, saved };
@@ -53928,8 +53956,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         const srcHeroName = srcHero?.name;
         // Zählt der Treffer als der des Heroes (Infected Greatmaw, Dream Dust …), trägt die Quelle dessen Namen: genannt wird die Karte, deren Effekt gerade läuft.
         if (srcCardName === srcHeroName) srcCardName = [this._currentEffectSource?.cardName, this._promptCardStack[this._promptCardStack.length - 1]].find(n => n && n !== srcHeroName) || srcCardName;
-        if (srcHeroName && srcCardName !== srcHeroName) {
-          promptMsg = `${srcHeroName}'s ${srcCardName} is targeting ${targetLabel}!`;
+        // Wirkt eine Creature den Spell selbst (Skeleton Priest, Demon's Gate …), ist SIE der Anwender — nicht der Hero ihrer Zone.
+        const _cc = this.gs._spellCasterCreature, _ccDb = _cc?.name && _cc.name !== srcCardName ? this._getCardDB()[srcCardName] : null;
+        const srcWirker = _ccDb && (hasCardType(_ccDb, 'Spell') || hasCardType(_ccDb, 'Attack')) ? _cc.name : srcHeroName;
+        if (srcWirker && srcCardName !== srcHeroName) {
+          promptMsg = `${srcWirker}'s ${srcCardName} is targeting ${targetLabel}!`;
         } else {
           promptMsg = `${srcCardName} is targeting ${targetLabel}!`;
         }
@@ -61757,6 +61788,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       && c.name !== cardName && this.zusatzNamenVon(c).includes(cardName));
   }
 
+  /** Höchstens EINE Kopie dieses Namens kann (unter einer Kontrolle) zugleich entstehen: „You can only control 1 / Only 1 … on the board" — Mehrfachwähler (Raise the Minions!) bieten sie nur einmal an. */
+  nurEineGleichzeitig(cardName) {
+    const cd = this._getCardDB()[cardName];
+    return cd?.cardType === 'Creature' && (this.nurEinerAufBrettText(cd) || (cd.effect || '').includes(`You can only control 1 "${cardName}"`));
+  }
+
   /** Klausel „nur 1 auf dem ganzen Brett" im Kartentext, in beiden Fassungen (Great Immortal Hydra; Elusive Hind, Spielgestalter 24.12.2026). */
   nurEinerAufBrettText(cd) {
     const t = cd?.effect || '';
@@ -63469,7 +63506,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (zone === ZONES.SUPPORT) await this._checkCreatureLeftBoardHandReactions(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
     this._skulltopLoeschmarke(inst);   // Skulltop Castle
     // Ersatz-Fenster (Bonegrinder, Spirit of the Shattered Trident) ebenfalls VOR dem Vorab-Flug
-    if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) await this._abgangErsatzFenster(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner });
+    if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) await this._abgangErsatzFenster(inst, { fromZone: ZONES.SUPPORT, fromOwner: this.physicalSide(inst), fromHeroIdx: inst.heroIdx, fromZoneSlot: inst.zoneSlot, toZone: 'discard', source: opts.source ?? opts.sourceName ?? null, sourceOwner: opts.sourceOwner, ...(opts.ohneNiederlage ? { ohneNiederlage: true } : {}) });
     // Piggyfication: Verwandlung (Rück-Morph) erst NACH dem Fenster — wer ablehnt, sieht den Helden nicht erst zurück- und dann wieder verwandelt.
     if (opts.nachFenster) await opts.nachFenster(inst);
     if (zone === ZONES.SUPPORT && !inst._heimkehrFlug) {

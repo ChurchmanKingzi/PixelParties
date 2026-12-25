@@ -38,13 +38,13 @@
 //       path (Bear Rider's `actionDealCreature-
 //       Damage`, etc.).
 //
-//  Dedup — when the post-target window resolves
-//  (whether accepted or declined), we stamp
-//  `gs._sgPromptedFor[pi] = true`. The per-target
-//  windows check the flag and skip, so a multi-
-//  target source that already offered the player
-//  one prompt doesn't re-prompt per individual
-//  entry. Cleared at chain-resolve, at the end of every action /
+//  Dedup — a DECLINED offer is stamped on
+//  `gs._sgPromptedFor[pi]`: the per-target windows
+//  check the flag and skip, so a multi-target
+//  source doesn't re-prompt per individual entry.
+//  After an accepted copy the flag is dropped: the
+//  next copy may shield another Frozen target of
+//  the same source. Cleared at chain-resolve, at the end of every action /
 //  Spell resolution and at turn start.
 //
 //  ── ALL CARD-SPECIFIC STATE / HOOKS LIVE HERE ──
@@ -119,7 +119,7 @@ module.exports = {
   async postTargetResolve(engine, pi, targetedTargets /*, sourceCard, opts */) {
     const candidates = _collectFrozenOwnedTargets(engine.gs, pi, engine, targetedTargets);
     if (candidates.length === 0) return { effectNegated: false };
-    _markPrompted(engine.gs, pi);
+    _angebotErledigt(engine.gs, pi);
 
     let picked;
     if (candidates.length === 1) {
@@ -180,13 +180,14 @@ module.exports = {
     if (!(amount > 0)) return false;   // „would take any damage"
     if (_alreadyPrompted(gs, ownerIdx)) return false;
     if (!getrageneStatus(target).frozen) return false;
+    if (gs._sgShield?.has(_keyForHero(engine._findHeroOwner(target), targetHeroIdx))) return false;   // schon geschützt
     if (!_hasCaster(gs, ownerIdx, engine)) return false;
     _markPrompted(gs, ownerIdx);
     return true;
   },
 
   async preDamageResolve(engine, ownerIdx, target, targetHeroIdx, source /*, amount, type */) {
-    _markPrompted(engine.gs, ownerIdx);
+    _angebotErledigt(engine.gs, ownerIdx);
     const _phys = engine._findHeroOwner(target);   // physische Adresse (Styx 28.9.)
     engine._broadcastEvent('play_zone_animation', {
       type: 'shield_block',
@@ -207,13 +208,14 @@ module.exports = {
     if (!(amount > 0)) return false;
     if (_alreadyPrompted(gs, ownerIdx)) return false;
     if (!creatureInst?.counters?.frozen) return false;
+    if (gs._sgShield?.has(_keyForInst(creatureInst))) return false;   // schon geschützt
     if (!_hasCaster(gs, ownerIdx, engine)) return false;
     _markPrompted(gs, ownerIdx);
     return true;
   },
 
   async creaturePreDamageResolve(engine, ownerIdx, creatureInst, source /*, amount, type */) {
-    _markPrompted(engine.gs, ownerIdx);
+    _angebotErledigt(engine.gs, ownerIdx);
     const physSide = engine.physicalSide(creatureInst);
     engine._broadcastEvent('play_zone_animation', {
       type: 'shield_block',
@@ -316,6 +318,10 @@ function _markPrompted(gs, pi) {
   if (!gs._sgPromptedFor) gs._sgPromptedFor = {};
   gs._sgPromptedFor[pi] = true;
 }
+/** Gespielt: nur ein NEIN gilt für die ganze Quelle. Trifft sie noch ein Frozen Ziel, darf die nächste Kopie antworten. */
+function _angebotErledigt(gs, pi) {
+  if (gs._sgPromptedFor) delete gs._sgPromptedFor[pi];
+}
 
 // ─── Per-target shield set + one-shot consume ───────────────────────
 
@@ -360,6 +366,7 @@ function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets) {
       if (!getrageneStatus(hero).frozen) continue;
       // Kontrolle statt Seite (Styx 28.9.): „Frozen target you control".
       if (engine.heroSideOf(t.owner, hero) !== pi) continue;
+      if (gs._sgShield?.has(_keyForHero(t.owner, t.heroIdx))) continue;   // schon geschützt (erste Kopie)
       out.push({
         id: `hero-${t.owner}-${t.heroIdx}`,
         type: 'hero',
@@ -378,6 +385,7 @@ function _collectFrozenOwnedTargets(gs, pi, engine, targetedTargets) {
       if (!inst.counters?.frozen) continue;
       const ctrl = inst.controller ?? inst.owner;
       if (ctrl !== pi) continue;
+      if (gs._sgShield?.has(_keyForInst(inst))) continue;
       out.push({
         id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
         type: 'equip',

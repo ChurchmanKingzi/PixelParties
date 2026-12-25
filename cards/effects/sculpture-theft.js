@@ -117,23 +117,18 @@ module.exports = {
       return false;
     }
 
-    // Auto-target when there's only one candidate — skip the picker.
-    let target;
-    if (candidates.length === 1) {
-      target = candidates[0];
-    } else {
-      const picked = await engine.promptEffectTarget(pi, candidates, {
-        title: CARD_NAME,
-        description: 'Add a Frozen Creature to your hand.',
-        confirmLabel: '🎁 Steal!',
-        confirmClass: 'btn-info',
-        cancellable: false,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt
-        maxTotal: 1,
-      });
-      if (!picked || picked.length === 0) return false;
-      target = candidates.find(t => t.id === picked[0]);
-      if (!target) return false;
-    }
+    // Auch das einzige Ziel wird GEWÄHLT („Choose one of those Creatures"): nur über die Zielwahl öffnen sich die „is chosen"-Fenster (Winged Skeleton …) und die Umleiter.
+    const picked = await engine.promptEffectTarget(pi, candidates, {
+      title: CARD_NAME,
+      description: 'Add a Frozen Creature to your hand.',
+      confirmLabel: '🎁 Steal!',
+      confirmClass: 'btn-info',
+      cancellable: false,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt
+      maxTotal: 1,
+    });
+    if (!picked || picked.length === 0) return false;
+    const target = candidates.find(t => t.id === picked[0]);
+    if (!target) return false;
 
     const inst = target.cardInstance;
     if (!inst || inst.zone !== 'support') return false;

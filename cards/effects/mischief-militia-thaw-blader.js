@@ -153,13 +153,13 @@ module.exports = {
         }
       }
     } else if (target.cardInstance) {
-      await engine.actionDealCreatureDamage(
+      const treffer = await engine.actionDealCreatureDamage(
         { name: CARD_NAME, owner: pi, heroIdx },
         target.cardInstance, DAMAGE, 'creature',
         { sourceOwner: pi, canBeNegated: true },
       );
       const stillAlive = engine.cardInstances.find(c => c.id === target.cardInstance.id && c.zone === 'support');
-      if (stillAlive && stillAlive.counters?.frozen) {
+      if (stillAlive && (!treffer?.cancelled || treffer.umgeleitet) && stillAlive.counters?.frozen) {   // negierter Schaden (Sculpture Guards …) taut nicht auf — wie im Hero-Zweig
         await engine.cleanseCreatureStatusesGefragt(stillAlive, ['frozen'], CARD_NAME);   // W71b: gehört zum selben Effekt wie der Schaden (ein negierter Schaden lässt auch das Auftauen weg)
       }
     }
