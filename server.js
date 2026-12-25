@@ -10628,7 +10628,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // `hi` = the pre-splice hand slot; the client hasn't synced the
       // splice yet, so the slot still renders → flight starts there.
       if (_attaLoescht) chainResult.negatedToDeleted = true;   // Atta: der negierte Zauber waere in die Ablage gegangen → gelöscht
-      await room.engine.routeNegatedInitialCard(discardOwner, cardName, chainResult, hi);
+      await room.engine.routeNegatedInitialCard(discardOwner, cardName, chainResult, hi, { spieler: pi });
       room.engine._untrackCard(inst.id);
       // ★ v1323 (Tester-Befund 23.9.): die AKTIVIERUNG wurde negiert (The
       // Master's Plan …) — der Zauber hat nie gewirkt, also fallen auch
@@ -12632,7 +12632,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // routes via `inst.originalOwner` (see processCreatureDamageBatch),
       // so we only need the override here on the negate-from-hand path.
       const negatedDiscardOwner = room.engine._consumeHandCardOrigin(pi, cardName);
-      await room.engine.routeNegatedInitialCard(negatedDiscardOwner, cardName, chainResult, _negHi);
+      await room.engine.routeNegatedInitialCard(negatedDiscardOwner, cardName, chainResult, _negHi, { spieler: pi });
       room.engine.log('creature_negated', { card: cardName, player: ps.username });
       // Mark the casting Hero as having spent their Action — same gate
       // as the spell/attack path. A negated Creature still consumes the
@@ -14353,7 +14353,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // (Herkunft + Zielstapel stehen oben, vor dem Flug.)
     if (chainResult.negated) {
       // `hi` = Handplatz vor der Entnahme — der Diebstahl-Flug startet dort.
-      await room.engine.routeNegatedInitialCard(pileOwner, potionName, chainResult, hi, { flugLaeuft: cardType === 'Potion' });   // der Flug in den Gelöscht-Stapel ging eben schon raus
+      await room.engine.routeNegatedInitialCard(pileOwner, potionName, chainResult, hi, { flugLaeuft: cardType === 'Potion', spieler: pi });   // der Flug in den Gelöscht-Stapel ging eben schon raus
       if (cardType === 'Potion') checkPotionLock(ps, gs, pi);   // negiert ist trotzdem gespielt (Nicolas, Spielgestalter 23.12.2026)
     } else if (gs._spellPlacedOnBoard) {
       // Targeting Artifact-Creatures (Powder Keg etc.) — the script's
@@ -14881,7 +14881,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
       if (chainResult.negated) {
         // `currentIdx`: der Handplatz VOR dem Entnehmen — sonst startet der Flug (Local Idol: Trank → andere Hand)
         // mittig im Handcontainer statt an ihrer echten Position.
-        await room.engine.routeNegatedInitialCard(pileOwner, cardName, chainResult, currentIdx);
+        await room.engine.routeNegatedInitialCard(pileOwner, cardName, chainResult, currentIdx, { spieler: pi });
         checkPotionLock(ps, gs, pi);   // negiert ist trotzdem gespielt (Nicolas, Spielgestalter 23.12.2026)
       } else if (chainResult.resolveResult?.placed) {
         // 23.10. (Liquid Luck): auch ein Trank, der sich offen vor den Spieler legt (Elixir of Immortality, Liquid Luck), WURDE gespielt — Beobachter
