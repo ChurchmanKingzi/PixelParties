@@ -134,7 +134,7 @@ function makeDiscardCostSummon({ cardName, eligible, description, count = 1 }) {
       const heroIdx = ctx.cardHeroIdx;
       // Kosten gelten nur für den Spieler-Weg aus der Hand (Effekt-Beschwörungen zahlen nichts).
       if (ctx._isNormalSummon !== true) return true;
-      if (!bezahlbar(engine, pi)) return true;                    // ohne Kosten: normaler Weg
+      if (!bezahlbar(engine, pi) || engine.fremdBezahlt(pi, cardName)) return true;   // ohne Kosten oder von Coffee, Guardian Beast Hu … bezahlt: normaler Weg
 
       if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 

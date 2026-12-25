@@ -10678,7 +10678,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         bezahle: async () => {
           // Als FUNKTION: die Indizes rutschen nach jedem Abwurf (Lücke >= 2), ein starres Array ließ die auflösende Karte selbst wählbar werden.
           await room.engine.actionPromptForceDiscard(pi, wisdomDiscardCost, {
-            title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true, eligibleIndices: eligibleIndicesWithoutResolving(ps),
+            title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true, eligibleIndices: () => require('./cards/effects/_hand-resolve').handIndicesWithoutResolving(ps),   // auch ohne eine innere Karte, die gerade auflöst
           });
         },
       } : null;
@@ -12388,64 +12388,11 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // free Support Zone whenever a Primordium grant round had extra
   // plays in flight).
   // ★★ v1349: ein versiegelter Platz (Madame Guillotine) nimmt nichts auf.
-  if ((zonenPs.supportZones[heroIdx][zoneSlot] || []).length === 0
-      && require('./cards/effects/_ability-verwahrung-shared').versiegelt(gs, heroOwner, heroIdx, 'support', zoneSlot)) {
-    return _no('slot-versiegelt');
-  }
-  if ((zonenPs.supportZones[heroIdx][zoneSlot] || []).length > 0) {
-    const occCardScript = loadCardEffect(cardName);
-    // `platziertSelbst` (500 Piranhas): die Karte legt sich in ihrem `beforeSummon` selbst an einen anderen Ort — der genannte eigene Platz wird nie belegt.
-    let allowOccupied = occCardScript?.platziertSelbst === true;
-    if (!allowOccupied && typeof occCardScript?.canPlaceOnOccupiedSlot === 'function') {
-      try {
-        // 6. Argument (Styx 28.9.): physische Seite des Zielplatzes.
-        allowOccupied = !!occCardScript.canPlaceOnOccupiedSlot(gs, pi, heroIdx, zoneSlot, room.engine, heroOwner);
-      } catch (err) {
-        console.error('[canPlaceOnOccupiedSlot]', cardName, err.message);
-      }
-    }
-    // ── Geteilte Zone (Alice, the Transfer Student) ─────────────────
-    // ★ 18.8., Als Testbefund: eine normal beschworene Kreatur durfte
-    // nicht auf einen Platz, der bereits eine Namensgleiche traegt —
-    // der Server lehnte mit „slot-besetzt" ab, noch bevor die Engine
-    // ueberhaupt gefragt wurde.
-    // Reihenfolge mit Bedacht: `canPlaceOnOccupiedSlot` wird ZUERST
-    // gefragt, damit jede bestehende Karte (Deepsea-Tausch) sich
-    // exakt wie bisher verhaelt. Alices Teilen ist der Rueckfall.
-    let shareOccupied = false;
-    if (!allowOccupied) {
-      try {
-        const { canShareInto } = require('./cards/effects/_alice-shared');
-        shareOccupied = canShareInto(room.engine, pi, heroIdx, zoneSlot, cardName, heroOwner);
-      } catch (err) {
-        console.error('[canShareInto]', cardName, err.message);
-      }
-    }
-    if (!allowOccupied && !shareOccupied) return _no('slot-besetzt');
-    if (shareOccupied) {
-      // Das ist eine NORMALE Beschwoerung, die sich einen Platz teilt —
-      // kein Tausch. Deshalb dasselbe Absichts-Flag wie beim leeren
-      // Platz setzen, sonst kaeme `tryBouncePlace` dazwischen.
-      delete ps._requestedBouncePlaceSlot;
-      ps._requestedNormalSummonSlot = { heroIdx, slotIdx: zoneSlot, heroOwner };
-    } else {
-      delete ps._requestedNormalSummonSlot;
-      ps._requestedBouncePlaceSlot = { heroIdx, slotIdx: zoneSlot, heroOwner };
-    }
-  } else {
-    // Player picked an EMPTY slot — they want a regular summon into this
-    // zone, not a bounce-place swap. Set an intent flag so beforeSummon
-    // hooks (tryBouncePlace for Deepsea) can short-circuit and let the
-    // normal placeCreature path run instead of prompting to bounce an
-    // on-board Deepsea. Flag is cleared either by the hook that reads it
-    // or, as a safety net, at turn start. The sibling bounce-place flag
-    // is cleared here so a stale one from an earlier play can't leak
-    // into this fresh empty-slot intent (mirror of the occupied branch
-    // above).
-    delete ps._requestedBouncePlaceSlot;
-    // `heroOwner` (Styx 28.9.): physische Seite des Zielhelden.
-    ps._requestedNormalSummonSlot = { heroIdx, slotIdx: zoneSlot, heroOwner };
-  }
+  // Freier Platz, Platz eines Bewohners, den die Karte ersetzt (Deepsea-Tausch, Suspicious Monster …), oder geteilte Zone (Alice) — dieselbe Frage wie in der Zusatzaktion (`handPlatzArt`).
+  // Die Absicht (Tausch oder ganz normale Beschwörung) geht als Marke an `beforeSummon`/`paySummonCost`.
+  const _platzArt = room.engine.handPlatzArt(pi, cardName, heroIdx, zoneSlot, heroOwner);
+  if (!_platzArt) return _no((zonenPs.supportZones[heroIdx][zoneSlot] || []).length === 0 ? 'slot-versiegelt' : 'slot-besetzt');
+  room.engine.handPlatzAbsicht(pi, _platzArt, { heroIdx, slotIdx: zoneSlot, heroOwner });
 
   // ★ W66b (Al, 23.10.2026: „Abbruch lässt den Spielzustand EXAKT wie vor dem Beginn"): die Absichts-Marken oben (`_requestedNormalSummonSlot` / `_requestedBouncePlaceSlot`) bleiben nach einem Abbruch
   // der Kostenwahl sonst stehen (nur Zugbeginn räumte sie ab) — das `finally` am Ende räumt genau die Marken ab, die DIESER Aufruf gesetzt hat.

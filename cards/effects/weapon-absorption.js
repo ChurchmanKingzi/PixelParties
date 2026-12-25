@@ -180,6 +180,7 @@ module.exports = {
    * Engine fragt den Bypass auch im Toten-Zweig).
    */
   // W20c: 6. Argument `evalOpts` (nur `levelSourcePi` zaehlt) — Kontrolleur eines uebernommenen Helden.
+  stufeWirdBezahlt: true,   // der Bypass kostet Abilities, ist also kein „regardless of its level" (Wisdom, `_stufeEgal`)
   canBypassLevelReq(gs, pi, heroIdx, cardData, engine, evalOpts) {
     if (cardData?.name !== CARD_NAME) return false;
     const hero = gs.players[pi]?.heroes?.[heroIdx];

@@ -255,6 +255,7 @@ module.exports = {
     // inside this nested cast (Phoenix Tackle's target prompt etc.).
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
+    const rahmen = engine.innererGuss(pi, spellName, { heroOwner: feld });   // Nachbereitung wie bei jedem Guss: eine Negation bleibt nicht liegen, Einmal-Limits, Calm Diatribe … (Wirker ist die Creature: kein Hero)
     // Legt sich der Spell selbst aufs Brett (Area: `placeArea`, Attachment: `placeAttachment`), stempelt er `gs._spellPlacedOnBoard` —
     // der Stempel gehört DIESEM Guss (Muster `_castSpellImmediately`): äußeren Stand retten, eigenen auswerten.
     const placedVorher = gs._spellPlacedOnBoard;
@@ -262,12 +263,11 @@ module.exports = {
     // Ein Attachment, das das Tor wirkt, ist ein Sofort-Guss („as an additional Action"): kein Drop-Hinweis, der Wirker (die Kreatur) ist nicht der Wirt —
     // `_immediateActionContext` lässt den Spieler den Wirt wählen (`preferCaster` entfällt) und gibt Curse die weite Zielliste (Muster `_castSpellImmediately`).
     // Nur für Attachments gesetzt: die Normal-Spells des Tors (Fire Bolts …) laufen unverändert.
-    const sofortVorher = gs._immediateActionContext;
     if ((cd.subtype || '').toLowerCase() === 'attachment') gs._immediateActionContext = true;
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
-    let castError = null;
+    let castError = null, limitBleibt = false;
     let platzDanach = -1;   // Platz der gewirkten Karte nach dem Guss
     try {
       const script = loadCardEffect(spellName);
@@ -280,18 +280,20 @@ module.exports = {
       } else {
         platzDanach = handIndex;
       }
+      limitBleibt = !!_pk.kette?.negatedLimitBleibt;
+      if (gs._spellCancelled !== true) await rahmen.negiertMelden({ kette: _pk, ausHand: true });
     } catch (err) {
       castError = err;
       console.error(`[Demon's Gate] spell '${spellName}' onPlay threw:`, err.message);
     }
 
     const cancelled = gs._spellCancelled === true;
-    if (sofortVorher === undefined) delete gs._immediateActionContext; else gs._immediateActionContext = sofortVorher;
     const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
     if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
     // Restore flags so we don't leak this cast's state into any outer
     // flow / next spell.
     gs._spellCancelled = prevCancelled;
+    rahmen.ende({ abgebrochen: cancelled || !!castError });
     if (prevCasterOverride === undefined) delete gs._spellCasterOverride;
     else gs._spellCasterOverride = prevCasterOverride;
     if (prevCasterCreature === undefined) delete gs._spellCasterCreature;
@@ -299,7 +301,7 @@ module.exports = {
     if (prevSchoolOverride === undefined) delete gs._castSchoolOverride;
     else gs._castSchoolOverride = prevSchoolOverride;
     // Eine Area ist die Spell-Instanz selbst (zone 'area') — nicht abräumen, wenn sie aufs Brett gegangen ist.
-    if (!(aufsBrett && spellInst.zone === 'area')) engine._untrackCard(spellInst.id);
+    if (!(aufsBrett && spellInst.zone === 'area')) rahmen.austragen(spellInst);
 
     // Cancelled prompt or thrown cast → no cost paid, no HOPT burned.
     // Spell stays in hand at its original index (we never spliced it).
@@ -351,7 +353,7 @@ module.exports = {
     }
 
     // ★ 14.12.2026: der Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
-    engine.effektGussVerbuchen(pi, spellName);
+    if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
     await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
@@ -360,6 +362,7 @@ module.exports = {
       asIfLevel: AS_IF_SCHOOL_LEVEL,
     });
     engine.sync();
+    await rahmen.folgen();
     return true;
   },
 };

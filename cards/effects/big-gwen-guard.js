@@ -216,6 +216,7 @@ module.exports = {
     // by the engine flags those callers carry on the ctx.
     if (ctx._summonedFromDiscard || ctx._reviveAfterDeath
         || ctx._summonedByLivingIllusion || ctx._summonedByPlacement) return true;
+    if (engine.fremdBezahlt(pi, CARD_NAME) && _heroCanNormalSummonBgg(engine, pi, heroIdx)) return true;   // Coffee, Guardian Beast Hu … stellen die Action; der Abwurf ersetzt nur noch die Stufe
 
     if (_isForcedSpecial(gs, engine, pi, heroIdx)) {
       return await _payDiscardCost(engine, pi);

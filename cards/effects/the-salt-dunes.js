@@ -237,7 +237,7 @@ module.exports = {
       const wasInherent = gs._spellWasInherent === true;
       const hauptFall = !wasInherent && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME);
       // Keine Area in Kontrolle → die Karte wurde als zusätzliche Aktion klassifiziert; die Kosten anbieten.
-      if (kontrolliertKeineArea(engine, pi) && (gs.currentPhase !== 3 || wasInherent || hauptFall)) {
+      if (kontrolliertKeineArea(engine, pi) && (engine.zahltEigeneZusatzaktion(pi, CARD_NAME) || hauptFall)) {   // zahlt eine Gewährung oder ein anderer Effekt (Coffee …), gibt es nichts zu bezahlen
         const ja = engine._confirmSaidYes(await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,

@@ -400,6 +400,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // Shield / The Master's Plan can negate). ──
   // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
   const abbrechen = () => {
+    rahmen.ende({ abgebrochen: true });
     if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
     ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
     ps._silenceBonusSpell = _bonusVorher;
@@ -409,6 +410,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     engine.sync();
     return true;
   };
+  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: hs });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
   const kostenSkript = require('./_loader').loadCardEffect(cardName);
   if (kostenSkript?.payActivationCost) {
     let bezahlt;
@@ -422,7 +424,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     ...(hs !== pi ? { casterOwner: hs } : {}),
   });
 
-  const wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd);
+  let wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd);
 
   /** Find the chosen Spell's current hand position, skipping the
    *  triggering Spell's slot so a same-name copy of the trigger is
@@ -461,7 +463,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     const i = findChosenInHand();
     if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
-    if (handInst) engine._untrackCard(handInst.id);
+    rahmen.ende({ inst: handInst });
     engine.effektGussVerbuchen(pi, cardName);   // 14.12.2026: negiert = Aktivierung begonnen → Einmal-Limits verbraucht (wie `_castSpellImmediately`)
     await zaehleUndMelde();   // ★ 14.12.2026: auch ein negierter Nachguss ist ein gespielter Spell (W36a)
     // v1323: negierte Aktivierung → keine Wisdom-Kosten.
@@ -492,11 +494,11 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   try {
     // v1323: waehrend des Zusatz-Gusses zaehlt diese Karte nicht zur Hand
     // (`handSizeWithoutResolving` — Supply Chain & Co.).
-    await require('./_hand-resolve').mitZusatzAufloesung(gs.players[pi], cardName, () => engine.runHooks('onPlay', {
+    wisdomCost = await engine.mitOffenerWisdom(pi, wisdomCost, () => require('./_hand-resolve').mitZusatzAufloesung(gs.players[pi], cardName, () => engine.runHooks('onPlay', {
       _onlyCard: handInst, playedCard: handInst,
       cardName, zone: 'hand', heroIdx,
       _skipReactionCheck: true,
-    }));
+    })));
 
     if (!gs._spellNegatedByEffect && !gs._spellCancelled) {   // W13 (Q129): ein abgebrochener Guss löst nichts aus
       const uniqueTargets = [];
@@ -512,14 +514,14 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
         _skipReactionCheck: true,
       });
     }
+    await rahmen.negiertMelden();
   } catch (err) {
     console.error(`[Learning] cast of "${cardName}" threw:`, err.message);
   } finally {
     gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
-    delete gs._immediateActionContext;
     delete gs._learningCasting;
     if (hs !== pi) { if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher; }
-    delete gs._spellNegatedByEffect;
+    rahmen.ende({ abgebrochen: !!gs._spellCancelled && !gs._spellNegatedByEffect });
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
     if (_aeussererLog === undefined) delete gs._spellDamageLog;
     else gs._spellDamageLog = _aeussererLog;
@@ -550,10 +552,10 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     // is gone; the placed instance was retracked by the spell's own
     // onPlay handler. Hat sich DIESE Instanz selbst platziert (Area: `placeArea` setzt sie in die
     // Area-Zone), bleibt sie getrackt — nur eine unbewegte Hand-Instanz wird ausgetragen.
-    if (handInst && !selbstPlatziert) engine._untrackCard(handInst.id);
+    if (handInst && !selbstPlatziert) rahmen.austragen(handInst);
   } else if (!cancelled) {
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
-    if (handInst) engine._untrackCard(handInst.id);
+    if (handInst) rahmen.austragen(handInst);
   } else {
     // Cancelled mid-prompt — Archibald-style: HOPT was already claimed
     // when the gallery confirmed, treat it as a fizzled cast and send
@@ -581,6 +583,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     player: ps.username, spell: cardName, hero: hero.name, heroIdx,
   });
   engine.sync();
+  await rahmen.folgen();
   return true;
 }
 

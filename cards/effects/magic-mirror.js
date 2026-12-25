@@ -233,6 +233,7 @@ module.exports = {
       // Mark this as an immediate/copied play so nested systems know to
       // skip certain once-per-turn restrictions that would otherwise lock
       // the original caster out.
+      const rahmen = engine.innererGuss(ownerIdx, sourceCard, { heroIdx: hostHeroIdx, heroOwner: ctx.cardHeroOwner ?? ownerIdx });   // Marken des (negierten) Originals beiseite
       gs._immediateActionContext = true;
       gs._magicMirrorBypassLevel = true; // Advisory flag for future use
       const _kopieVorher = engine._spiegelKopieName;
@@ -252,10 +253,11 @@ module.exports = {
           heroIdx: hostHeroIdx,
           _skipReactionCheck: true,
         });
+        await rahmen.negiertMelden({ kette: _pk });
       } finally {
         engine._spiegelKopieName = _kopieVorher;
         protokollZurueck();
-        delete gs._immediateActionContext;
+        rahmen.ende();
         delete gs._magicMirrorBypassLevel;
         kopieStapelBereinigen(engine, ownerIdx, sourceCard, _stapelVorher);   // Selbst-Ablage/-Löschen der Kopie (Forbidden Zone …) hinterlässt keine Karte
         // Die synthetische Instanz ist eine KOPIE, keine Karte: sie verschwindet nach der Ausführung.
@@ -263,7 +265,7 @@ module.exports = {
         // (sonst Kartenvermehrung + Rückholfutter); das Original liegt in der Ablage seines Spielers. Auf dem Brett
         // platzierte Kopien (`_spellPlacedOnBoard`) kümmern sich selbst um sich.
         if (!gs._spellPlacedOnBoard) {
-          engine._untrackCard(synthInst.id);
+          rahmen.austragen(synthInst);
         } else {
           delete gs._spellPlacedOnBoard;
         }

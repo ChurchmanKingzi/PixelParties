@@ -233,6 +233,8 @@ module.exports = {
 
       // Standard "second-cast" tracking so Bartas-style listeners see
       // a fresh damage log + the isSecondCast flag.
+      const rahmen = engine.innererGuss(pi, bonusName, { heroIdx, heroOwner: feld });   // Nachbereitung wie bei jedem Guss (Einmal-Limits, Negation, „additional Action" …)
+      gs._immediateActionContext = true;
       const protokollZurueck = engine.eigenesZielprotokoll(bonusName);
 
       const bonusInst = engine._trackCard(bonusName, pi, 'hand', heroIdx, -1);
@@ -272,13 +274,15 @@ module.exports = {
         for (const t of (gs._spellDamageLog || [])) {
           if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
         }
-        if (!kettenNegiert) await engine.runHooks('afterSpellResolved', {
+        if (!kettenNegiert && !gs._spellNegatedByEffect && !gs._spellCancelled) await engine.runHooks('afterSpellResolved', {
           spellName: bonusName, spellCardData: bonusCardData, heroIdx, heroOwner: feld, casterIdx: pi,
           damageTargets: uniqueTargets, isSecondCast: true,
           _skipReactionCheck: true,
         });
         // v1364: „as an additional Action" — als ausgefuehrte Aktion melden.
         if (!gs._spellCancelled) {
+          await rahmen.negiertMelden({ kette: _pk, ausHand: true });
+          if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, bonusName);
           await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: bonusName, karte: true });   // W35a (Al, Frage 4): die Bonus-Attack zaehlt als gespielte Attack
           await engine.meldeGussAlsAktion(pi, heroIdx, bonusName, { heroOwner: feld, ohneMissionLadung: true });   // 14.12.2026: gratis, Niehts eigene Quelle zuerst — keine Mission-Ladung
         }
@@ -296,9 +300,10 @@ module.exports = {
       delete gs._forcedDamageTarget;
       const aufsBrett = !!gs._spellPlacedOnBoard, zurueck = !!gs._spellReturnToHand;
       const abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect && !kettenNegiert && !engine.abbruchWarNegation(negStand);
+      rahmen.ende({ abgebrochen: abgebrochen && !aufsBrett });
       MARKEN.forEach((m, i) => { if (aussen[i] === undefined) delete gs[m]; else gs[m] = aussen[i]; });
 
-      if (!(aufsBrett && bonusInst.zone !== 'hand')) engine._untrackCard(bonusInst.id);
+      if (!(aufsBrett && bonusInst.zone !== 'hand')) rahmen.austragen(bonusInst);
       if (abgebrochen && !aufsBrett) {   // Zielwahl abgebrochen: die Karte war nie gespielt (Q129) — zurück an ihren Platz, das Einmal-Limit bleibt frei
         ps.hand.splice(Math.min(handIdx, ps.hand.length), 0, bonusName);   // engine-direkt-ok: Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
         delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
