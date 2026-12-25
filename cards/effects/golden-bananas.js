@@ -27,6 +27,10 @@ const PORTIONEN = 3;
 module.exports = {
   hooks: {},
 
+  // Erst bezahlen, dann verdienen (server.js `doUseArtifactEffect`): sonst ließe sich mit den Gewinnen das Gold ausgeben, das die Karte noch kostet, und die Regeln auf den
+  // Preis (Logan bei 0 Gold, Criminal Monkee bei genau 4) liefen ins Leere.
+  preisVorWirkung: true,
+
   // Der Gewinn (3× 4 Gold) IST die ganze Karte — ohne ihn bleibt nichts.
   canActivate(gs, pi, engine) {
     return !goldGainWouldBeBlocked(engine, pi);
