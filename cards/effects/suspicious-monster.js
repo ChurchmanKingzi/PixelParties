@@ -123,10 +123,10 @@ async function landeNachTausch(engine, pi, data) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const { heroIdx, heroOwner, occName } = data;
-  // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch. ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit einem anderen
-  // Suspicious Monster (auch der gehaltene Platz) ist Landeplatz, vor der ersten leeren (W63a); eingetragen wird gestapelt (`zoneEintragen`).
+  // Im Fenster belegt worden: das Beschwören entfällt („into the same Support Zone", Spielgestalter 25.12.2026). ★ Al 18.12.2026 (Alice-Teilung): liegt dort nur ein anderes
+  // Suspicious Monster, ist der gehaltene Platz Landeplatz; eingetragen wird gestapelt (`zoneEintragen`).
   const fps = gs.players[heroOwner];
-  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME, pi);
+  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME, pi, true);
   if (slotIdx < 0) return false;
   engine.zoneEintragen(heroOwner, heroIdx, slotIdx, CARD_NAME, pi);
   const newInst = engine._trackCard(CARD_NAME, heroOwner, 'support', heroIdx, slotIdx);

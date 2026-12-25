@@ -325,12 +325,12 @@ async function riderAngebot(engine, pi, riderId, death) {
       // das erscheint die Kreatur ohne Bewegung im Slot — der
       // HOOK-Weg sendet den Flug nicht von selbst, anders als der
       // regulaere Spielweg im Server.
-      { source: `${CARD_NAME} reaction`, alsZusatzaktion: true, skipBeforeSummon: false, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true,
+      { source: `${CARD_NAME} reaction`, alsZusatzaktion: true, festeZone: true, skipBeforeSummon: false, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true,
         ...(seite !== pi ? { controller: pi } : {}) }   // W4: seitenfremd, vom Kontrolleur gefuehrt
     );
     if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
     if (!res) {
-      // Extremely unlikely (no free slot after all). Put back.
+      // Die Zone wurde inzwischen gefüllt (`festeZone`). Put back.
       engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
       engine.log('elven_rider_fizzle', { player: ps.username, reason: 'place_refused' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360

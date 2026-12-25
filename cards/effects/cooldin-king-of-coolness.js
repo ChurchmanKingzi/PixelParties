@@ -209,7 +209,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // instance itself: `placeArea` sets `inst.zone='area'` and pushes
   // the name into `gs.areaZones[pi]`. Treat EITHER as "placed".
   const placedOnBoard = !!gs._spellPlacedOnBoard
-    || inst.zone === 'area'
+    || inst.zone === 'area' || !!inst._areaGelegt
     || (gs.areaZones?.[pi] || []).includes(cardName);
   if (!placedOnBoard) {
     engine.legeInStapel(engine.gs.players[engine.kartenBesitzerVon(inst)] || ps, 'discard', cardName);   // W63c: Ablage des permanenten Besitzers

@@ -64,11 +64,17 @@ const GS_MARKEN = ['_spellCancelled', '_spellNegatedByEffect', '_negationWhole',
   '_spellDamageLog', '_spellExcludeTargets', '_immediateActionContext', '_surpriseCheckedHeroes', '_deferredRecoil'];
 
 /** Steht dieses aufgezeichnete Ziel noch? (Held lebt / Kreatur an ihrem Platz; andere Zieltypen gelten als vorhanden) */
-function zielSteht(engine, id) {
+function zielSteht(engine, id, instId = null) {
   const m = /^hero-(\d+)-(\d+)$/.exec(id);
   if (m) { const h = engine.gs.players[+m[1]]?.heroes?.[+m[2]]; return !!(h?.name && h.hp > 0); }
   const e = /^equip-(\d+)-(\d+)-(\d+)$/.exec(id);
-  if (e) { const inst = engine.kreaturAnBrett(+e[1], +e[2], +e[3]); return !!(inst && inst.zone === 'support' && (inst.counters?.currentHp ?? 1) > 0); }
+  if (e) {
+    const inst = engine.kreaturAnBrett(+e[1], +e[2], +e[3]);
+    if (!inst || inst.zone !== 'support' || !((inst.counters?.currentHp ?? 1) > 0)) return false;
+    // Dieselbe Karte, nicht nur derselbe Platz: nach dem Tod von Undurdle, Cute Bird … kann sofort eine andere Creature dort liegen.
+    return instId == null || engine.cardInstances.some(c => c.id === instId && c.zone === 'support' && !c._deathResolved
+      && engine.physicalSide(c) === +e[1] && c.heroIdx === +e[2] && c.zoneSlot === +e[3]);
+  }
   return true;
 }
 
@@ -145,7 +151,7 @@ module.exports = {
       if (!script?.hooks?.onPlay) { dbg('kein onPlay'); return; }
       if (script.oncePerGame || script.oncePerGameKey || NICHT_KLONBAR.some(r => r.test(cd.effect || ''))) { dbg('Limit/Einschränkung der Karte'); return; }   // ein zweites Wirken gibt das Limit nicht her
       const wegAusPlatz = new Set(rec.wegAusPlatz || []);   // Darion: Plätze, aus denen das Original eine Ausrüstung abgezogen hat (das gewählte Ziel ist dort weg)
-      const eintraege = rec.eintraege.map(e => ({ title: e.title, ids: e.ids.filter(id => zielSteht(engine, id) && !wegAusPlatz.has(id)) }));
+      const eintraege = rec.eintraege.map(e => ({ title: e.title, ids: e.ids.filter(id => zielSteht(engine, id, e.insts?.[id]) && !wegAusPlatz.has(id)) }));
       if (rec.eintraege.length > 0 && !eintraege.some(e => e.ids.length > 0)) { dbg('Ziele weg'); return; }   // keines der Ziele steht noch → „same target(s)" gibt es nicht mehr
       // Einschränkungen der Karte gelten für die Kopie (Al, 24.10.): die Voraussetzungen des SPIELENS (`spellPlayCondition`) müssen jetzt noch erfüllt sein.
       try { if (script.spellPlayCondition && !script.spellPlayCondition(gs, pi, engine)) { dbg('spellPlayCondition false'); return; } }
@@ -191,7 +197,7 @@ module.exports = {
       const gesichert = {};
       for (const k of GS_MARKEN) gesichert[k] = Object.prototype.hasOwnProperty.call(gs, k) ? gs[k] : undefined;
       for (const k of GS_MARKEN) delete gs[k];
-      gs._spellDamageLog = [];
+      gs._spellDamageLog = engine.neuesZielprotokoll(name);
       gs._spellExcludeTargets = [];
       const wirkerAlt = gs._wirkerSeite;
       gs._wirkerSeite = { pi, heroIdx: inst.heroIdx, heroOwner: feld };

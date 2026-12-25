@@ -187,8 +187,8 @@ module.exports = {
         engine, bouncedInst, 'Divine Gift of the Deepsea', { sourceOwner: pi }
       );
       if (!bounceRes?.returned) {
-        // Cardinal-immune or similar absolute block — refund.
-        gs._spellCancelled = true;
+        // Geschützt oder im Schutzfenster negiert: gespielt und wirkungslos, kein Abbruch (die Karte ist verbraucht).
+        engine.sync();
         return;
       }
 

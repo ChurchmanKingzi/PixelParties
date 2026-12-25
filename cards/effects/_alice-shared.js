@@ -402,12 +402,13 @@ function ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer = feld) {
  * Drachen-Opfer). Ist der gehaltene Platz frei oder hält er nur Gleichnamige, die `sharer` teilt, bleibt es dabei; sonst wie `ersterPlatzAufHeld`
  * (erst eine geteilte Zone desselben Helden, dann die erste leere). -1 = kein Platz. Eintragen danach mit `engine.zoneEintragen` (stapelt).
  */
-function ausweichPlatz(engine, feld, heroIdx, gehalten, cardName, sharer = feld) {
+function ausweichPlatz(engine, feld, heroIdx, gehalten, cardName, sharer = feld, nurHier = false) {
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
   if (Number.isInteger(gehalten) && gehalten >= 0) {
     if ((zonen[gehalten] || []).length === 0) return gehalten;
     if (cardName && canShareInto(engine, sharer, heroIdx, gehalten, cardName, feld)) return gehalten;
   }
+  if (nurHier) return -1;   // „into the same Support Zone": nie in eine andere (Spielgestalter 25.12.2026)
   return ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer);
 }
 

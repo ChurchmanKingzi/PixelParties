@@ -156,7 +156,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // Ziele des Nachgusses. Jetzt hat der Nachguss sein EIGENES Protokoll;
   // das aeussere wird danach unveraendert wiederhergestellt.
   const _aeussererLog = gs._spellDamageLog;
-  gs._spellDamageLog = [];
+  gs._spellDamageLog = engine.neuesZielprotokoll(cardName);
   // v1339: der Guss aus der Ablage wird dem Gegner gezeigt (Engine-Helfer).
   const _auftritt = engine.gussAuftrittBeginnen(cardName, ctx.cardOwner);
   const _cancelVorher = gs._spellCancelled;

@@ -313,9 +313,9 @@ module.exports = {
     // IS a Cosmic card by name, so the cosmic flag is set both for
     // Invader's by-Cosmic gate (the Lv4 upgrade pool includes Invader)
     // and for Cosmic Manipulation's deck-summon reaction window.
-    await engine.summonCreatureWithHooks(chosen, seite, sameHero, sameSlot, {
+    const gelegt = await engine.summonCreatureWithHooks(chosen, seite, sameHero, sameSlot, {
       source: CARD_NAME,
-      isPlacement: true,
+      isPlacement: true, festeZone: true,
       ...(seite !== pi ? { controller: pi } : {}),   // geliehen: Nachfolger seitenfremd auf der Brettseite des Besitzers, kontrolliert vom Kontrolleur
       hookExtras: {
         _summonedBy: CARD_NAME,
@@ -323,6 +323,12 @@ module.exports = {
         ...engine.deckHookExtras(),
       },
     });
+    if (!gelegt) {   // die Zone wurde inzwischen gefüllt: nichts wird platziert, die Karte geht zurück ins Deck
+      engine.returnToPile(ps, 'deck', chosen);
+      engine.log('life_searcher_fizzle', { player: ps.username, reason: 'zone_taken' });
+      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
+      return true;
+    }
 
     engine.log('life_searcher_upgrade', {
       player: ps.username, upgrade: chosen, slot: sameSlot,

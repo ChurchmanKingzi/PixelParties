@@ -150,9 +150,7 @@ async function _zahleKosten(ctx) {
     return false;
   }
 
-  // ★ Welle 11 (Q72, Al: „b falls möglich, aber es muss eine Zone desselben Heroes sein, wähle automatisch die erstbeste,
-  // sonst c."): belegt ein Todes-Effekt (Cute Bird → Cute Phoenix, Wiederbelebung …) die Zone sofort wieder, ist das KEIN
-  // Fizzle mehr — die Ersatzzone (erste freie Zone desselben Helden) bzw. die Ablage entscheidet `beforeSummon` (`_ersatzzone`).
+  // Belegt ein Todes-Effekt (Cute Bird → Cute Phoenix, Wiederbelebung …) die Zone sofort wieder, entscheidet das `beforeSummon` (die Karte geht in die Ablage).
   return { victimName: victim.cardName, destHi, destSlot, vSeite };
 }
 
@@ -239,23 +237,16 @@ module.exports = {
     // „… into the same Support Zone" (Shapeshift, Deepsea Castle, Garius …): die Zone steht fest, der Effekt legt die Karte dorthin (Spielgestalter 22.12.2026).
     if (ctx._festeZone) { _stampHopt(gs, pi); return true; }
     const { victimName, destHi, vSeite } = kosten;
-    let destSlot = kosten.destSlot;
+    const destSlot = kosten.destSlot;
     const ops = gs.players[vSeite];
     if (!ops) return false;
     const oi = engine.opponentOf(pi);
 
-    // Der Platz kann sofort nach dem Besiegen (Cute Phoenix …) oder im Reaktionsfenster belegt worden sein.
-    // Q72 (Al): (b) automatisch die erste freie Zone DESSELBEN Helden, sonst (c) die Piranhas geht in die Ablage
-    // (Opfer ist gefallen, Kosten bezahlt, Karte gespielt und verloren; die Rundengrenze ist verbraucht).
+    // Der Platz kann sofort nach dem Besiegen (Cute Phoenix …) oder im Reaktionsfenster belegt worden sein. „into the Support Zone the defeated Creature occupied": nie eine andere
+    // (Spielgestalter 25.12.2026, ersetzt die Ersatzzone aus Q72) — die Piranhas geht in die Ablage (Opfer ist gefallen, Karte gespielt; die Rundengrenze ist verbraucht).
     if (((ops.supportZones?.[destHi] || [])[destSlot] || []).length > 0) {
-      const ersatz = engine.getFreeSupportZones(vSeite).find(z => z.heroIdx === destHi);
-      if (ersatz) {
-        engine.log('piranhas_ersatzzone', { player: ps.username, target: victimName, slot: ersatz.slotIdx });
-        destSlot = ersatz.slotIdx;
-      } else {
-        verwerfen(engine, ctx, pi, 'no_free_zone_on_hero', victimName);
-        return false;
-      }
+      verwerfen(engine, ctx, pi, 'zone_taken', victimName);
+      return false;
     }
 
     // ── Step 3: place the Piranhas on OPP'S side ──────────────

@@ -156,8 +156,7 @@ module.exports = {
       const repeatAttack = async (excludeId) => {
         await clearArmedArrows(engine, pi);   // W40a (Al): ein Pfeil-Bonus („that Attack") gilt nur für die ERSTE Attack — verbraucht, bevor die Wiederholung schlägt
         const prevCancelled = gs._spellCancelled;
-        gs._spellDamageLog = [];
-        gs._spellExcludeTargets = excludeId ? [excludeId] : [];
+        const protokollZurueck = engine.eigenesZielprotokoll(attackName, excludeId ? [excludeId] : []);
         gs._kunagiWdh = { pi, ausser: gs._spellExcludeTargets, ausgefuehrt: false, ziele: [] };   // „a different target your opponent controls": nur Gegnerziele
         require('./_monia-shared').neuerGuss(gs);   // W83a (Al 28.10.): jede Wiederholung ist für Cool Rescuer Monia ein EIGENER Effekt (eigenes Angebot)
         gs._bartasSecondCast = true;
@@ -185,8 +184,7 @@ module.exports = {
         targets.besiegt = besiegt(gs._spellDamageLog, targets);
         delete gs._kunagiWdh;
         engine._untrackCard(tempInst.id);
-        delete gs._spellDamageLog;
-        delete gs._spellExcludeTargets;
+        protokollZurueck();
         delete gs._bartasSecondCast;
         gs._spellCancelled = prevCancelled; // don't leak the repeat's cancel
         return targets;

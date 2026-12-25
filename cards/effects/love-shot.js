@@ -448,7 +448,7 @@ module.exports = {
         // `_castSpellImmediately`) — sonst saehe `afterSpellResolved` auch die
         // Ziele des aeusseren Zaubers (Bartas' „exactly 1 target“) und umgekehrt.
         const _aeussererLog = gs._spellDamageLog;
-        gs._spellDamageLog = [];
+        gs._spellDamageLog = engine.neuesZielprotokoll(chosenName);
         gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
         if (chosenCd.cardType === 'Spell') engine._pushResolvingSpell(chosenName);
 

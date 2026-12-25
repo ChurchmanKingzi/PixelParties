@@ -6555,7 +6555,7 @@ function sendGameState(room, playerIdx, extra) {
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, pi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, pi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
       moanaInselOffen: moanaInselOffen(room.engine, pi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
-      heroes: ps.heroes, abilityZones: ps.abilityZones,
+      heroes: ps.heroes.some(h => h?._schlaegtZuEnde) ? ps.heroes.map(h => (h?._schlaegtZuEnde ? { ...h, hp: 0 } : h)) : ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, pi),
       keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),   // Sparrow: Abilities dieses Helden stufen nicht durch Kopien auf (Spiegel von `engine.abilityAufstufenGesperrt`)
@@ -7952,7 +7952,7 @@ function sendSpectatorGameState(room) {
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, spi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, spi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
       moanaInselOffen: moanaInselOffen(room.engine, spi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
-      heroes: ps.heroes, abilityZones: ps.abilityZones,
+      heroes: ps.heroes.some(h => h?._schlaegtZuEnde) ? ps.heroes.map(h => (h?._schlaegtZuEnde ? { ...h, hp: 0 } : h)) : ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, spi),
       keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),
@@ -10641,7 +10641,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       return true;
     }
 
-    gs._spellDamageLog = [];
+    gs._spellDamageLog = room.engine.neuesZielprotokoll(cardName);
     gs._spellExcludeTargets = [];
     gs._spellCancelled = _kostenAbbruch;   // Z7c
     const _negStandSpell = room.engine.negationsStand();   // Negation im Zielfenster ≠ Abbruch (unten, `abbruchWarNegation`)
@@ -11573,10 +11573,12 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
 
     const origController = inst.controller;
     const origOwner = inst.owner;
+    let _leiheEnde = null;
     if (charmedHeroCreature) {
       inst.controller = pi;
       inst.owner = pi;
       inst.heroOwner = charmedOwner;
+      _leiheEnde = room.engine.leiheMerken(inst, () => { inst.controller = origController; inst.owner = origOwner; delete inst.heroOwner; });   // endet vorzeitig, wenn sie mitten im Effekt das Brett verlässt
     } else if (isStolenByPi) {
       inst.heroOwner = inst.owner;
     }
@@ -11595,9 +11597,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       if (_modus == null || _modus === false) {
         room.engine.beendeDarkDeal(inst);
         if (charmedHeroCreature) {
-          inst.controller = origController;
-          inst.owner = origOwner;
-          delete inst.heroOwner;
+          _leiheEnde();
         } else if (isStolenByPi) {
           delete inst.heroOwner;
         }
@@ -11645,9 +11645,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     if (creatureEffectChainResult?.negated) {
       room.engine.beendeDarkDeal(inst);
       if (charmedHeroCreature) {
-        inst.controller = origController;
-        inst.owner = origOwner;
-        delete inst.heroOwner;
+        _leiheEnde();
       } else if (isStolenByPi) {
         delete inst.heroOwner;
       }
@@ -11725,9 +11723,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     }
 
     if (charmedHeroCreature) {
-      inst.controller = origController;
-      inst.owner = origOwner;
-      delete inst.heroOwner;
+      _leiheEnde();
     } else if (isStolenByPi) {
       delete inst.heroOwner;
     }
@@ -12139,6 +12135,11 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
       inst.heroIdx = borrowerHeroIdx;
       inst.heroOwner = borrowerOwner;
     }
+    // Endet vorzeitig, wenn die Ability mitten in ihrem Effekt das Brett verlässt (sie liegt ja weiter an ihrem eigenen Platz).
+    const _leiheEnde = (charmedOwner != null || borrowedFromOwner != null) ? room.engine.leiheMerken(inst, () => {
+      inst.controller = origController; inst.owner = origOwner; delete inst.heroOwner;
+      if (borrowedFromOwner != null) inst.heroIdx = origHeroIdx;
+    }) : null;
 
     gs._pendingCardReveal = { cardName: abilityName, ownerIdx: pi, wirker: { owner: heroOwner, heroIdx, art: 'ability' } };
     room.engine._setPendingPlayLog('ability_activated', { player: gs.players[pi].username, card: abilityName, hero: hero.name, level });
@@ -12172,16 +12173,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     room.engine.clearEffectAnnounce();
     await room.engine._flushSurpriseDrawChecks();
 
-    if (charmedOwner != null) {
-      inst.controller = origController;
-      inst.owner = origOwner;
-      delete inst.heroOwner;
-    } else if (borrowedFromOwner != null) {
-      inst.controller = origController;
-      inst.owner = origOwner;
-      inst.heroIdx = origHeroIdx;
-      delete inst.heroOwner;
-    }
+    _leiheEnde?.();
 
     if (resolved !== false) {
       // Reservation becomes the final consumption — nothing to do.
@@ -13222,6 +13214,11 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
       inst.heroIdx = borrowerHeroIdx;
       inst.heroOwner = borrowerOwner;
     }
+    // Endet vorzeitig, wenn die Ability mitten in ihrem Effekt das Brett verlässt (sie liegt ja weiter an ihrem eigenen Platz).
+    const _leiheEnde = (charmedOwner != null || borrowedFromOwner != null) ? room.engine.leiheMerken(inst, () => {
+      inst.controller = origController; inst.owner = origOwner; delete inst.heroOwner;
+      if (borrowedFromOwner != null) inst.heroIdx = origHeroIdx;
+    }) : null;
 
     // Live CPU: announce the ability before its effect resolves
     // (no-op for humans / PvP / MCTS sim; idempotent below).
@@ -13247,12 +13244,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
       room.engine._firePendingPlayLog();
     }
 
-    if (charmedOwner != null) {
-      inst.controller = origController; inst.owner = origOwner; delete inst.heroOwner;
-    } else if (borrowedFromOwner != null) {
-      inst.controller = origController; inst.owner = origOwner;
-      inst.heroIdx = origHeroIdx; delete inst.heroOwner;
-    }
+    _leiheEnde?.();
     if (result === false) {
       // Standard cancel rolls HOPT back. Gerrymander-vetoed "may"
       // confirms keep HOPT consumed — the activator committed; opp's
@@ -17374,7 +17366,8 @@ function aktionAblehnen(room, pi, aktion, grund) {
 // offen ist (Jun-ho: Jiggles zwischen Garius' Galeriewahl und der Platzierung). Die Socket-Handler starten die Spielwege ohne zu warten;
 // nur hier ist ihr Ende sichtbar. Die CPU ruft dieselben Funktionen (Zaehler schadet ihr nicht, das Tor fragt nur Socket-Absender).
 // Am Ende des aeussersten Spielwegs zusaetzlich die Effektgrenze, falls noch Aufgeschobenes wartet (siehe `effektgrenzeNachAktion`).
-function mitAktionsMarke(fn, { zugEndeSperre = true } = {}) {
+// `antwort` (doConfirmPotion): beantwortet der Aufruf nur eine Frage der Engine (`isEffectPrompt`), ist er keine eigene Aktion — der wartende Effekt läuft danach erst weiter, also keine Effektgrenze.
+function mitAktionsMarke(fn, { zugEndeSperre = true, antwort = false } = {}) {
   return async function aktionMitMarke(room, pi, ...rest) {
     const engine = room?.engine;
     if (!engine || typeof pi !== 'number' || engine._fastMode || engine._inMctsSim) return fn(room, pi, ...rest);
@@ -17387,12 +17380,13 @@ function mitAktionsMarke(fn, { zugEndeSperre = true } = {}) {
         && (gs._terrorForceEndTurn === pi || (gs._terrorProcessing && gs.activePlayer === pi))) {
       return aktionAblehnen(room, pi, fn.name || 'aktion', 'turn_end');
     }
+    const nurAntwort = antwort && !!gs?.potionTargeting?.isEffectPrompt;
     const z = engine._laufendeAktionen || (engine._laufendeAktionen = {});
     z[pi] = (z[pi] || 0) + 1;
     engine._aktionsTiefe = (engine._aktionsTiefe || 0) + 1;
     try {
       const ergebnis = await fn(room, pi, ...rest);
-      if (engine._aktionsTiefe === 1) await effektgrenzeNachAktion(room);
+      if (engine._aktionsTiefe === 1 && !nurAntwort) await effektgrenzeNachAktion(room);
       return ergebnis;
     } finally {
       engine._aktionsTiefe--;
@@ -17447,7 +17441,7 @@ doPlaySpell = mitAktionsMarke(mitAktionsRahmen(doPlaySpell, o => o.cardName));
 doPlayArtifact = mitAktionsMarke(doPlayArtifact);
 doUsePotion = mitAktionsMarke(doUsePotion);
 doUseArtifactEffect = mitAktionsMarke(doUseArtifactEffect);
-doConfirmPotion = mitAktionsMarke(doConfirmPotion, { zugEndeSperre: false });   // bestaetigt eine schon begonnene Potion
+doConfirmPotion = mitAktionsMarke(doConfirmPotion, { zugEndeSperre: false, antwort: true });   // bestaetigt eine schon begonnene Potion
 /* eslint-enable no-func-assign */
 
 // ───────────────────────────────────────────────────────────────
@@ -18910,6 +18904,7 @@ io.on('connection', (socket) => {
     (async () => {
       try {
         await room.engine.doHandActivate(pi, cardName, handIndex, !!params?.fromCreation);
+        await effektgrenzeNachAktion(room);
       } catch (err) {
         console.error('[activate_hand_card]', err.message);
       }
@@ -19534,6 +19529,7 @@ io.on('connection', (socket) => {
     try {
       const result = await room.engine.performAscension(pi, heroIdx, cardName, handIndex, { fromCreation, heroOwner: hs });
       if (!result.success) return;
+      await effektgrenzeNachAktion(room);
       room.engine._trackTerrorResolvedEffect(pi, cardName);   // Terror (Spielgestalter 22.12.2026): auch ein ausgespielter Ascended Hero zählt
       try { await room.engine._runPostChainActions(); } catch (err) { console.error('[ascend_hero] Nach-Ketten-Aktionen:', err.message); }   // W72a: Aufstiegsbonus „add … from your deck" (Beato, Waflav) → Control-Monitors-Fenster VOR dem Zugende
       // Skip to End Phase if required

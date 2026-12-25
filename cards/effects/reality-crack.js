@@ -171,19 +171,7 @@ module.exports = {
 
       // ── Step 5: create an instance, route it through placeArea ──
       const newInst = engine._trackCard(chosenName, pi, 'hand', userHeroIdx, -1);
-      // Fire onPlay so the Area's own setup logic runs — but flag the ctx
-      // so we don't loop (Reality Crack is still mid-resolve).
-      await engine.runHooks('onPlay', {
-        _onlyCard: newInst, playedCard: newInst,
-        cardName: chosenName, zone: 'hand',
-        heroIdx: userHeroIdx,
-        _skipReactionCheck: true,
-      });
-      // If the Area's own onPlay didn't place itself (shouldn't happen for
-      // a properly-written Area card), fall back to placing directly.
-      if (newInst.zone !== 'area') {
-        await engine.placeArea(pi, newInst);
-      }
+      await engine.areaInsSpielBringen(pi, newInst, userHeroIdx);
 
       // ── Step 6: calculate excess level and place Pollution Tokens ──
       const magicArtsLevel = engine.heroSchoolLevel('Magic Arts', wirkerSeite, userHeroIdx);   // W4a: harte Negierung -> Stufe 0

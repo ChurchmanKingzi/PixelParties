@@ -199,20 +199,7 @@ module.exports = {
     // Crack's approach for max compatibility with every existing Area.
     const newInst = engine._trackCard(chosenName, pi, 'hand', -1, -1);
 
-    await engine.runHooks('onPlay', {
-      _onlyCard: newInst,
-      playedCard: newInst,
-      cardName: chosenName,
-      zone: 'hand',
-      heroIdx: -1,
-      _skipReactionCheck: true,
-    });
-
-    // Safety fallback: if the Area has no self-placement onPlay hook,
-    // place it directly. Well-written Areas handle this themselves.
-    if (newInst.zone !== 'area') {
-      await engine.placeArea(pi, newInst);
-    }
+    await engine.areaInsSpielBringen(pi, newInst);
 
     engine.log('planet_in_a_bottle', {
       player: ps.username,

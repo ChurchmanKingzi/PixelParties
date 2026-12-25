@@ -149,13 +149,12 @@ module.exports = {
         // neither the damage path nor the new `addHeroStatus` /
         // `actionAddBuff` / `_actionHealHeroImpl` gates would catch
         // it. Mirror them here so a target Hero with `magic_immune`
-        // covering this Lv 1 Spell short-circuits the effect (revive
-        // also cancels, since no leftover HP means no resurrection).
+        // covering this Lv 1 Spell short-circuits the effect (no leftover
+        // HP means no resurrection either).
         if (engine._isHeroSpellProtected(tgtHero, 'Divine Gift of Equality')) {
           engine.log('divine_gift_equality_blocked', { target: tgtHero.name, reason: 'magic_immune' });
           engine._playAntiMagicBlockedAnim(tgtHero);
-          gs._spellCancelled = true;
-          engine.sync();
+          engine.sync();   // gespielt und wirkungslos, kein Abbruch: die Karte ist verbraucht (wie bei Effekt-Immunität und Resistance darunter)
           return;
         }
         // Spielgestalter-Entscheidung 16.11.2026: Effekt-Immunität dieser Auflösung (Future Tech Escape Device: „Negate all effects … on that Hero") — wie bei Resistance unten: nicht halbiert,

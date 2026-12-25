@@ -159,12 +159,11 @@ module.exports = {
     }
 
     // The slot SHOULD be empty now (sacrifice cleared it) — if some
-    // other effect snuck a creature in there mid-await, fall back to
-    // the first free slot of the same hero. safePlaceInSupport's
-    // built-in relocator handles this.
+    // other effect snuck a creature in there mid-await, nothing is
+    // placed (`festeZone`: „into the same Support Zone").
     // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur.
     const placeResult = engine.safePlaceInSupport(loyalName, feld, ownHeroIdx, ownZoneSlot,
-      feld !== pi ? { controller: pi } : {});
+      { festeZone: true, source: CARD_NAME, ...(feld !== pi ? { controller: pi } : {}) });
     if (!placeResult) {
       // No free zone left at all — return the card to deck top so it
       // isn't silently lost.

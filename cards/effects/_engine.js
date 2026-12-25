@@ -520,6 +520,8 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle) {
 // Hooks, die Schaden BERECHNEN (Reduktion, Umleitung, Negation). Helden,
 // deren Tod im laufenden Schlag nur vorgemerkt ist, wirken hier noch mit
 // (siehe `heldTodAufgeschoben`).
+// Zug- und Phasen-Hooks: hier läuft keine Aktion darum herum, also zieht jeder Zuhörer SEINE Effektgrenze (`_zugGrenze`).
+const ZUG_HOOKS = new Set([HOOKS.ON_TURN_START_EARLY, HOOKS.ON_TURN_START, HOOKS.ON_PHASE_START, HOOKS.ON_PHASE_END, HOOKS.ON_TURN_END]);
 const SCHADENSBERECHNUNGS_HOOKS = new Set([HOOKS.BEFORE_DAMAGE, HOOKS.BEFORE_CREATURE_DAMAGE_BATCH, HOOKS.BEFORE_AOE_CREATURE_DAMAGE, HOOKS.BEFORE_TRUE_DAMAGE]);
 
 // ═══════════════════════════════════════════
@@ -627,6 +629,14 @@ class CardInstance {
     const script = this.loadScript();
     if (!script?.hooks) return null;
     return script.hooks[hookName] || null;
+  }
+
+  /**
+   * Läuft gerade ein Effekt unter diesem Namen auf dieser Instanz? Eigener Name, geliehene Identität (`_effectOverride`) oder der Effekt, den sie gerade KOPIERT (`_kopiertName`,
+   * Deepsea Monstrosity). Die Karte selbst behält dabei ihren Namen: jeder Abgang mitten in der Kopie legt die richtige Karte ab und räumt ihren Platz.
+   */
+  traegtNamen(name) {
+    return this.name === name || this.counters?._effectOverride === name || (!!name && this._kopiertName === name);
   }
 
   /** Get active effects (for chain building). */
@@ -4153,6 +4163,10 @@ class GameEngine {
     // pile count) and bounded (at most a few cards per pile).
     this._ensurePileListeners(hookName);
 
+    // `_kopierteKarte` (mit `_onlyCard`): diese Creature führt den Hook einer ANDEREN Karte aus „as if it was its own" (Deepsea Monstrosity) — nur für diesen Lauf, ohne umbenannt zu werden.
+    const kopie = hookCtx._kopierteKarte && hookCtx._onlyCard
+      ? { name: hookCtx._kopierteKarte, fn: loadCardEffect(hookCtx._kopierteKarte)?.hooks?.[hookName] || null } : null;
+
     // Gather all cards that have this hook AND are active in their current zone
     const hoertZu = (c) => {
       // If _onlyCard is set, only that specific card fires this hook
@@ -4168,7 +4182,7 @@ class GameEngine {
           && hookCtx.fromZone === 'support' && c.zone === ZONES.SUPPORT
           && c.heroIdx === hookCtx.fromHeroIdx && c.zoneSlot === hookCtx.fromZoneSlot
           && this.istEquipArtifact(c) && (this.istEquipArtifact(hookCtx.leavingCard) || /Hero$/.test(this._getCardDB()[hookCtx.leavingCard.name]?.cardType || ''))) return false;   // auch ein angelegter HERO (Gestalt des Shapeshifters)
-      const hookFn = c.getHook(hookName);
+      const hookFn = kopie && c === hookCtx._onlyCard ? kopie.fn : c.getHook(hookName);
       if (!hookFn) return false;
       if (HAND_REAKTIONS_HOOKS.has(hookName) && (c.zone === ZONES.HAND || c.zone === ZONES.CREATION) && this.darkOceanBlocksReaction(c.controller ?? c.owner, null)
           && (this._getCardDB()[c.name]?.subtype || '') === 'Reaction') return false;   // Dark Ocean: auch Reactions, die sich über ihren eigenen Hook melden
@@ -4365,7 +4379,7 @@ class GameEngine {
       if (hookCtx.cancelled && hookCtx._bollwerk && !hookCtx._umgeleitet) hookCtx.cancelled = false;   // Bulwark Snake: keine Negation — die übrigen Zuhörer (und die Schlange) laufen weiter
       if (hookCtx.cancelled) break; // Allow early cancellation
 
-      const hookFn = card.getHook(hookName);
+      const hookFn = kopie ? kopie.fn : card.getHook(hookName);
       // Die Identität einer Instanz kann sich ZWISCHEN dem Sammeln der
       // Listener (oben, mit `if (!hookFn) return false`) und diesem
       // Aufruf ändern — Ascension benennt die Hero-Instanz in place um
@@ -4384,6 +4398,7 @@ class GameEngine {
       // (zweiter Rider Warg, Core Explosion, Loyal Shepherd … sehen den Opfernden als Quelle).
       if (hookName === 'onCreatureDeath' && hookCtx.creature?._alsGeopfertVon != null) hookCtx.source = { name: 'Chaorc Rider Warg', owner: hookCtx.creature._alsGeopfertVon, controller: hookCtx.creature._alsGeopfertVon, heroIdx: -1 };
       const ctx = this._createContext(card, hookCtx);
+      if (kopie) ctx.cardName = kopie.name;
       // Als Befund 29.9.: Animationen eines geliehenen Helden (bzw. einer
       // Karte an ihm) auf seine Brettseite umschreiben — siehe `_akteurRein`.
       const _akt = this._akteurRein(ctx);
@@ -4423,7 +4438,7 @@ class GameEngine {
       // Mark this card as the ambient prompt source for the duration of
       // its hook, so any confirm / optionPicker it opens via
       // promptGeneric defaults to showing its image (popped in finally).
-      this._promptCardStack.push(card.name);
+      this._promptCardStack.push(kopie ? kopie.name : card.name);
       // Waehrend der Hook laeuft, IST diese Karte die aufloesende
       // Quelle. Dark Ocean fragt darueber ab, ob gerade ein
       // Kreatur-Effekt wirkt (Als Befund 5.8.: der Merker aus
@@ -4588,6 +4603,7 @@ class GameEngine {
 
       // Propagate cancellation back to shared hookCtx
       if (ctx.cancelled) hookCtx.cancelled = true;
+      if (ZUG_HOOKS.has(hookName)) await this._zugGrenze();
 
       // ── Lizbeth/Smugbeth ability auto-mirror dispatch ──
       // If this listener is an opponent's ability AND the active player
@@ -6116,6 +6132,7 @@ class GameEngine {
       async promptDamageTarget(config = {}) {
         const pi = effectiveController;
         const oppIdx = engine.opponentOf(pi);
+        const imGuss = !engine.fremdImGuss(cardInstance);   // wählt hier die gerade auflösende Karte? Eine andere (Surprise, Todes-/Ausrüstungseffekt mitten in der Attack) schreibt nicht in deren Zielprotokoll
         const targets = [];
         config = engine._pauschalSchadenText(cardInstance, config);   // Ghuanjun: die Abfrage nennt den Schaden, den er wirklich verursacht
         // ★ Im TUTORIAL duerfen Creature-Effekte nur gegnerische Ziele waehlen (Tester:
@@ -6137,7 +6154,7 @@ class GameEngine {
         // is validated (alive, exists) before being returned; if it
         // no longer fits, falls through to the normal prompt.
         const forced = gs._forcedDamageTarget;
-        if (forced && forced.type && !config._sondeListe) {   // W75b: die Zielsonde (Bartas-Vorabprüfung) verbraucht den Einmal-Zwang nie
+        if (forced && imGuss && forced.type && !config._sondeListe) {   // W75b: die Zielsonde (Bartas-Vorabprüfung) verbraucht den Einmal-Zwang nie
           delete gs._forcedDamageTarget;
           let valid = false;
           // Picker-types gate: an Attack/Spell that restricts to only
@@ -6173,16 +6190,16 @@ class GameEngine {
             // Bartas / our own caller building `damageTargets`)
             // record the forced target the same way they would a
             // user-picked one.
-            if (gs._spellDamageLog && !config._skipDamageLog) {
+            if (imGuss && gs._spellDamageLog && !config._skipDamageLog) {
               gs._spellDamageLog.push({ ...forced });
               engine._merkeZielSonde('damage', config, ctx);   // W75b
             }
             // ★ Clone (Welle 72): auch ein ERZWUNGENES Ziel (Niehts Bonusangriff) gehoert zur Aufzeichnung des Wurfs — sonst gaebe es fuer diese Attack keine Kopie.
             {
               const ra = gs._klonAufnahme;
-              if (ra && !gs._klonWiedergabe && pi === ra.pi) {
+              if (ra && imGuss && !gs._klonWiedergabe && pi === ra.pi) {
                 const fid = forced.id || (forced.type === 'hero' ? `hero-${forced.owner}-${forced.heroIdx}` : `equip-${forced.owner}-${forced.heroIdx}-${forced.slotIdx}`);
-                ra.eintraege.push({ title: config.title || cardInstance.name, ids: [fid] });
+                ra.eintraege.push({ title: config.title || cardInstance.name, ids: [fid], insts: { [fid]: forced.cardInstance?.id } });
               }
             }
             if (await engine._attackErsetzen(config.attackerSourceOverride || cardInstance, [forced])) return null;
@@ -6608,17 +6625,17 @@ class GameEngine {
         // Filter out excluded targets (Bartas second-cast, etc.)
         // ★ W76a (Al: „das zweite Ziel darf NIE das bereits getroffene sein"): beim Zweitzielwurf (`gs._zweitzielWurf`) gilt der Ausschluss ausnahmslos — auch das Truth-Seeing Eye
         // hebt ihn nicht auf (es negiert Sperr-Listen wie die der Invisibility Cloak, nicht die Regel „ein ZWEITES Ziel").
-        const excludeIds = (config._truthSeeingEye && !gs._zweitzielWurf) ? [] : (gs._spellExcludeTargets || []);
+        const excludeIds = (config._truthSeeingEye && !gs._zweitzielWurf) ? [] : ((imGuss && gs._spellExcludeTargets) || []);
         let filteredTargets = excludeIds.length > 0 ? targets.filter(t => !excludeIds.includes(t.id)) : targets;
         // ★ W76a: der Zweitwurf trifft EIN weiteres Ziel — wählt der Spell mehrmals (Kirin Firebreath: je Schlag ein Ziel), bleibt es nach der ersten Wahl beim selben zweiten Ziel.
-        if (gs._zweitzielWurf && gs._zweitzielId && !config._skipDamageLog && !config._sondeListe) filteredTargets = filteredTargets.filter(t => t.id === gs._zweitzielId);
+        if (imGuss && gs._zweitzielWurf && gs._zweitzielId && !config._skipDamageLog && !config._sondeListe) filteredTargets = filteredTargets.filter(t => t.id === gs._zweitzielId);
         if (filteredTargets.length === 0) return null;
 
         // ★ W78 (Backstab: Ausführender und Ziel in EINEM Picker): `_nurListe` liefert die fertig gefilterte/markierte Zielliste, ohne zu fragen; `_vorgewaehlt` (Ziel-Id) nimmt eine schon
         // getroffene Wahl und läuft ab hier durch ALLE Fenster (Umleiter, Surprises, Post-Target) — ist die Id nicht (mehr) wählbar, wird normal gefragt.
         if (config._nurListe) return { liste: filteredTargets };
         // ★ Definitely not Andras („hit all targets"): `gs._zielAutomatik` — die Folgetreffer wählen ihr Ziel nicht (das eine übrige Ziel steht in `_zweitzielId`/Liste), es wird ohne Frage genommen.
-        const _autoId = (gs._zielAutomatik && filteredTargets.length === 1 && !filteredTargets[0].ineligible) ? filteredTargets[0].id : null;
+        const _autoId = (imGuss && gs._zielAutomatik && filteredTargets.length === 1 && !filteredTargets[0].ineligible) ? filteredTargets[0].id : null;
         const _vorId = ((config._vorgewaehlt || _autoId) && filteredTargets.some(t => t.id === (config._vorgewaehlt || _autoId) && !t.ineligible)) ? (config._vorgewaehlt || _autoId) : null;
         const selectedIds = _vorId ? [_vorId] : await engine.promptEffectTarget(effectiveController, filteredTargets, {
           title: config.title || cardInstance.name,
@@ -6690,7 +6707,7 @@ class GameEngine {
         let selected = filteredTargets.find(t => t.id === selectedIds[0]) || null;
         // Spell target tracking (for Bartas, etc.) — records at selection time,
         // not damage time, so protected/shielded targets still count as "hit"
-        if (selected && gs._spellDamageLog && !config._skipDamageLog) {
+        if (selected && imGuss && gs._spellDamageLog && !config._skipDamageLog) {
           gs._spellDamageLog.push({ ...selected });
           engine._merkeZielSonde('damage', config, ctx);   // W75b: Bartas-Vorabprüfung des Zweitwurfs (`zweitwurfHatLegalesZiel`)
           if (gs._zweitzielWurf && !gs._zweitzielId) gs._zweitzielId = selected.id;   // W76a: das EINE zweite Ziel (s. o.)
@@ -6740,7 +6757,7 @@ class GameEngine {
               // Effekt ist negiert — Targeting abbrechen wie bei einer
               // Fenster-Negation weiter unten. Ziel aus dem Spell-Log
               // nehmen, der Effekt hat nie verbunden.
-              if (gs._spellDamageLog) {
+              if (imGuss && gs._spellDamageLog) {
                 const negIdx = gs._spellDamageLog.findIndex(t => t.id === selected.id);
                 if (negIdx >= 0) gs._spellDamageLog.splice(negIdx, 1);
               }
@@ -6750,7 +6767,7 @@ class GameEngine {
             }
             if (redirected) {
               // Update the spell damage log to reflect the new target
-              if (gs._spellDamageLog && gs._spellDamageLog.length > 0) {
+              if (imGuss && gs._spellDamageLog && gs._spellDamageLog.length > 0) {
                 gs._spellDamageLog[gs._spellDamageLog.length - 1] = { ...redirected };
               }
               // Continue with redirected target (surprise window + post-target reactions still run)
@@ -6783,7 +6800,7 @@ class GameEngine {
             engine._negiereLaufendeKarte(reactionSource, { immer: true });   // Befund 11.12.2026: Creature-Effekt mitten in einer Attack negiert nur sich selbst
             await engine.negationsBilder(reactionSource, [selected], surpriseResult);   // v1180
             // Remove the target from damage log — spell never connected
-            if (gs._spellDamageLog) {
+            if (imGuss && gs._spellDamageLog) {
               const negIdx = gs._spellDamageLog.findIndex(t => t.id === selected.id);
               if (negIdx >= 0) gs._spellDamageLog.splice(negIdx, 1);
             }
@@ -6827,7 +6844,7 @@ class GameEngine {
             engine._negiereLaufendeKarte(reactionSource, { immer: true });   // Befund 11.12.2026
             await engine.negationsBilder(reactionSource, [selected], ptResult);   // v1180
             // Remove the target from damage log — spell never connected
-            if (gs._spellDamageLog) {
+            if (imGuss && gs._spellDamageLog) {
               const negIdx = gs._spellDamageLog.findIndex(t => t.id === selected.id);
               if (negIdx >= 0) gs._spellDamageLog.splice(negIdx, 1);
             }
@@ -6840,7 +6857,7 @@ class GameEngine {
           // the newly-placed creature instead of the bounced one.
           if (ptResult?.newTargets && ptResult.newTargets.length > 0) {
             const newSel = ptResult.newTargets[0];
-            if (gs._spellDamageLog) {
+            if (imGuss && gs._spellDamageLog) {
               const oldIdx = gs._spellDamageLog.findIndex(t => t.id === selected.id);
               if (oldIdx >= 0) gs._spellDamageLog.splice(oldIdx, 1, { ...newSel });
               else gs._spellDamageLog.push({ ...newSel });
@@ -6853,7 +6870,7 @@ class GameEngine {
             const tgtHero = gs.players[selected.owner]?.heroes?.[selected.heroIdx];
             if (!tgtHero || tgtHero.hp <= 0) {
               // Remove dead target from damage log
-              if (gs._spellDamageLog) {
+              if (imGuss && gs._spellDamageLog) {
                 const deadIdx = gs._spellDamageLog.findIndex(t => t.id === selected.id);
                 if (deadIdx >= 0) gs._spellDamageLog.splice(deadIdx, 1);
               }
@@ -6894,6 +6911,7 @@ class GameEngine {
       async promptMultiTarget(config = {}) {
         const pi = config.chooser ?? effectiveController;
         const oppIdx = engine.opponentOf(pi);
+        const imGuss = !engine.fremdImGuss(cardInstance);   // wählt hier die gerade auflösende Karte? Eine andere (Surprise, Todes-/Ausrüstungseffekt mitten in der Attack) schreibt nicht in deren Zielprotokoll
         const targets = [];
         // Same alias normalization as promptDamageTarget — accept 'own'
         // for 'my' and 'both' for 'any' so callers don't have to know
@@ -7211,7 +7229,7 @@ class GameEngine {
 
         // ★ W76a: Zweitwurf-/Wiederholungs-Ausschluss (Bartas, Grisgar, Andras, Idej Kunagi …): schon getroffene Ziele sind KEIN wählbares Ziel — wie in `promptDamageTarget`.
         {
-          const _ausIds = (config._truthSeeingEye && !gs._zweitzielWurf) ? [] : (gs._spellExcludeTargets || []);
+          const _ausIds = (config._truthSeeingEye && !gs._zweitzielWurf) ? [] : ((imGuss && gs._spellExcludeTargets) || []);
           if (_ausIds.length > 0) {
             for (let i = targets.length - 1; i >= 0; i--) if (_ausIds.includes(targets[i].id)) targets.splice(i, 1);
             if (targets.length === 0) return [];
@@ -7262,11 +7280,11 @@ class GameEngine {
         const forceSingleByToras = !!casterHeroFlag?.singleTargetAttack && !_zauberWurf;   // „more than 1 target with an ATTACK" — Spells nicht
         // ★ W76a (Al, Bartas & Co.): der Zweitzielwurf trifft EIN weiteres Ziel („you may choose a second target … to hit") — kein „up to N" (Fireball, Explosion, Magic Arrows,
         // Pyroblast, Dance …). Und das schon getroffene Ziel ist ausgeschlossen (`gs._spellExcludeTargets`, siehe unten) — bisher ignorierte dieser Wähler die Liste.
-        const maxCap = (forceSingleByToras || forceSingleByIda || gs._zweitzielWurf || _infightingMehr)
+        const maxCap = (forceSingleByToras || forceSingleByIda || (imGuss && gs._zweitzielWurf) || _infightingMehr)
           ? 1
           : (config.max || targets.length);
         const max = Math.min(maxCap, require('./_alice-shared').zielZahlMitKopien(engine, targets, pi));   // jede Kopie eines Alice-Stapels ist ein eigenes Ziel (Enemy of my Enemy: 2 Creatures in EINER Zone)
-        const min = gs._zweitzielWurf ? Math.min(config.min || 1, Math.max(1, max)) : (config.min || 1);
+        const min = (imGuss && gs._zweitzielWurf) ? Math.min(config.min || 1, Math.max(1, max)) : (config.min || 1);
 
         const selectedIds = await engine.promptEffectTarget(pi, targets, {
           title: config.title || cardInstance.name,
@@ -7346,7 +7364,7 @@ class GameEngine {
 
         // Map IDs to target objects and record for spell tracking
         const result = _gewaehlt.map(id => targets.find(t => t.id === id)).filter(Boolean);
-        if (gs._spellDamageLog) {
+        if (imGuss && gs._spellDamageLog) {
           for (const t of result) gs._spellDamageLog.push({ ...t });
           if (result.length > 0) engine._merkeZielSonde('multi', config, ctx);   // W75b
           if (gs._zweitzielWurf && !gs._zweitzielId && result.length > 0) gs._zweitzielId = result[0].id;   // W76a
@@ -7363,7 +7381,7 @@ class GameEngine {
               engine._negiereLaufendeKarte(config.attackerSourceOverride || cardInstance, { immer: true });   // Befund 11.12.2026
               await engine.negationsBilder(config.attackerSourceOverride || cardInstance, heroTargets, surpriseResult);   // v1180
               // Clear damage log entries for negated targets
-              if (gs._spellDamageLog) {
+              if (imGuss && gs._spellDamageLog) {
                 for (const t of result) {
                   const idx = gs._spellDamageLog.findIndex(e => e.id === t.id);
                   if (idx >= 0) gs._spellDamageLog.splice(idx, 1);
@@ -7407,7 +7425,7 @@ class GameEngine {
             engine._negiereLaufendeKarte(config.attackerSourceOverride || cardInstance, { immer: true });   // Befund 11.12.2026
             await engine.negationsBilder(config.attackerSourceOverride || cardInstance, result, ptResult);   // v1180
             // Clear damage log entries for negated targets
-            if (gs._spellDamageLog) {
+            if (imGuss && gs._spellDamageLog) {
               for (const t of result) {
                 const idx = gs._spellDamageLog.findIndex(e => e.id === t.id);
                 if (idx >= 0) gs._spellDamageLog.splice(idx, 1);
@@ -7425,7 +7443,7 @@ class GameEngine {
               const i = result.findIndex(t => t.id === (nt._ersetzt ?? nt.id));   // v1368: `_ersetzt`
               if (i >= 0) result[i] = nt;
               else result.push(nt);
-              if (gs._spellDamageLog) {
+              if (imGuss && gs._spellDamageLog) {
                 const di = gs._spellDamageLog.findIndex(t => t.id === nt.id);
                 if (di >= 0) gs._spellDamageLog.splice(di, 1, { ...nt });
                 else gs._spellDamageLog.push({ ...nt });
@@ -10945,6 +10963,12 @@ class GameEngine {
     const name = typeof src === 'string' ? src : (src.cardName || src.name);
     const inst = typeof src === 'object' ? (src.cardInstance || src.inst || (src.zone ? src : null)) : null;
     const instId = inst?.id ?? null;
+    // Eine Creature WIRKT gerade einen Spell/eine Attack (Skeleton Priest, Demon's Gate, Chaorc Friendly Fireballer): der Treffer trägt den Spell als Quelle, „that effect" ist trotzdem ihrer.
+    if (q.instId != null && typeof src === 'object') {
+      const cc = this.gs._spellCasterCreature;
+      const wirkt = src._creatureCasterForSource?.id ?? (cc && cc.id === q.instId && this._wirktKreaturDieseQuelle(src, cc) ? cc.id : src._quellInst?.id);
+      if (wirkt === q.instId) return true;
+    }
     if (q.instId != null && instId != null) return q.instId === instId;
     if (!name) return true;
     return !!q.name && q.name === name;
@@ -11224,6 +11248,7 @@ class GameEngine {
   }
 
   async _actionDealDamageImpl(source, target, amount, type, opts) {
+    if (target?._schlaegtZuEnde) return { dealt: 0, cancelled: true };   // schon besiegt, seine Attack trifft nur noch die übrigen Ziele (`alleZieleTreffen`)
     // ── Per-damage-call heap check ──
     // A recursive damage cascade (Prophecy of Tempeste redirect →
     // host damage → another redirect / poison tick / on-hero-KO
@@ -13899,7 +13924,7 @@ class GameEngine {
    * @param {number} amount - Amount to heal
    */
   async actionHealCreature(source, target, amount) {
-    if (!target || !target.counters) return;
+    if (!target || !target.counters || this.brettVerlassen(target)) return;
     if (target.faceDown) return; // Face-down surprises cannot be healed
     if (this.kreaturSpellImmun(target, source)) {   // 23.10.: „unaffected by all Spells" gilt auch für heilende
       this.log('heal_blocked', { target: target.name, source: source?.name, reason: 'spell_immunity' });
@@ -15088,6 +15113,16 @@ class GameEngine {
   }
 
   /**
+   * Hat diese Karte das Brett schon verlassen, obwohl ein laufender Effekt ihr Objekt noch als Ziel hält? Rückgabe auf die Hand, Raub und manche Abgänge melden die Instanz nur ab; `zone` stand
+   * dann noch auf 'support' (Racket Arrow nahm das Ziel der Attack auf die Hand, die Attack traf es weiter). Schaden, Status, Buffs, Heilung und Kontrollwechsel fragen es zentral.
+   */
+  brettVerlassen(inst) {
+    if (!inst || inst.id == null) return false;
+    if (inst.zone === ZONES.HAND || inst.zone === ZONES.DISCARD || inst.zone === ZONES.DELETED || inst.zone === ZONES.DECK) return true;
+    return inst.zone === ZONES.SUPPORT && !this.cardInstances.some(c => c.id === inst.id);
+  }
+
+  /**
    * Prallt ein ATK-Zuschlag einer laufenden Aura (Cykyran: „your Heroes' Base Attack stats are doubled", Taio/Toras „je Artifact", Lizbeth-Fighting …) an diesem Helden ab?
    * Dasselbe Tor wie `actionPermAtk`: Kontroll-Schutz (Golden Apple & Co.); eigene Heldeneffekte und Karten in seiner Spalte gehen durch.
    */
@@ -15613,7 +15648,7 @@ class GameEngine {
    * @param {CardInstance} inst   - Target creature instance
    */
   async actionApplyCreaturePoison(source, inst, stacks = 1, opts = {}) {   // W25a (N5-09-Klasse): `opts.unhealable` (Venom Infusion Lv3) - Marke VOR dem Reaktionsfenster
-    if (!inst || inst.zone !== 'support') return;
+    if (!inst || inst.zone !== 'support' || this.brettVerlassen(inst)) return;
     if (this.angriffBeruehrtNicht(inst, source, source?.controller ?? source?.owner)) return;   // Sorin
     if (this._ersterZugKreatur(inst)) { this.log('status_blocked', { card: inst.name, status: 'poisoned', reason: 'shielded' }); return; }   // Erste-Runden-Immunitaet (Spielgestalter-Entscheidung 16.11.2026: wählbar, verpufft)
     if (!this.canApplyCreatureStatus(inst, 'poisoned')) return;
@@ -16165,7 +16200,7 @@ class GameEngine {
     if (!inst) {
       // Als Befund 29.9.: nach KONTROLLE (geliehener Held und seine
       // Karten stehen in der Gegnerspalte, gehoeren aber `ownerIdx`).
-      const cands = this.cardInstances.filter(c => c.name === sourceName
+      const cands = this.cardInstances.filter(c => (c.name === sourceName || c._kopiertName === sourceName)
         && ((c.controller ?? c.owner) === ownerIdx || this.effektiveSeiten(c).controller === ownerIdx)
         && (c.zone === ZONES.SUPPORT || c.zone === ZONES.HERO) && !c.faceDown);
       if (cands.length === 1 && origin !== 'hand') inst = cands[0];
@@ -16180,7 +16215,7 @@ class GameEngine {
         const ids = [
           this._activeCreatureEffect?.cardName === sourceName ? this._activeCreatureEffect.instId : null,
           this.gs?._spellCasterCreature?.name === sourceName ? this.gs._spellCasterCreature.id : null,
-          this._currentEffectSource?.cardName === sourceName ? this._currentEffectSource.instId : null,
+          this._currentEffectSource?.instId ?? null,   // `cands` tragen den Namen schon
         ].filter(id => id != null);
         for (const id of ids) {
           const hit = cands.find(c => c.id === id);
@@ -18026,6 +18061,7 @@ class GameEngine {
     // Stelle wie dort: die Zerstoerung ist entschieden (alle
     // Abbruchpfade oben sind durch), der Kadaver aber noch nicht
     // abgelegt und der Flug dorthin noch nicht gesendet.
+    if (targetCard.zone === ZONES.SUPPORT) this.leiheBeenden(targetCard);
     if (targetCard.zone === ZONES.SUPPORT && !targetCard._deathClaim) {
       const cdZ = this.getEffectiveCardData(targetCard) || this._getCardDB()[targetCard.name];   // wirksame Kartendaten: Tokens liegen unter dem Namen einer Potion (Als Sweep 9.10.)
       if (cdZ && hasCardType(cdZ, 'Creature')) {
@@ -19560,6 +19596,8 @@ class GameEngine {
         }
       }
     }
+
+    if ((fromZone === ZONES.SUPPORT || fromZone === ZONES.ABILITY) && toZone !== fromZone) this.leiheBeenden(cardInstance);
 
     // `leavingCard: cardInstance` lets per-card listeners distinguish
     // "I'm the one leaving" from "some other card is leaving" — the
@@ -21106,6 +21144,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Check if desired slot is occupied
     let shareHere = false;
     if (!coverHere && !_frei(actualSlot)) {
+      if (opts.festeZone && zoneSlot >= 0 && !(this.supportSlotBelegt(playerIdx, heroIdx, zoneSlot) && mayShare(zoneSlot))) {
+        // „into its/the same Support Zone" (Steam Dwarf Engineer …): ist sie inzwischen belegt, entfällt das Platzieren — nie eine andere Zone (Spielgestalter 25.12.2026).
+        this.log('placement_blocked', { card: cardName, by: opts.source || 'Placement', reason: 'zone_occupied', heroIdx, zoneSlot });
+        return null;
+      }
       if ((ps.supportZones[heroIdx][actualSlot] || []).length > 0 && (_equipStapelSlot >= 0 || mayShare(actualSlot))) {
         // Gewuenschter Platz ist besetzt, aber von einer Namensgleichen
         // — die Karte stoesst dazu, statt woandershin verschoben zu
@@ -21265,7 +21308,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   summonCreature(cardName, playerIdx, heroIdx, zoneSlot = -1, opts = {}) {
     this._trailWrite('summon', { cardName, note: `p${playerIdx}/h${heroIdx}` });
-    const placeResult = this.safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, { coverNested: !!opts.coverNested, controller: opts.controller, nebenSterbenden: !!opts.nebenSterbenden });
+    const placeResult = this.safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, { coverNested: !!opts.coverNested, controller: opts.controller, nebenSterbenden: !!opts.nebenSterbenden, festeZone: !!opts.festeZone || !!opts.hookExtras?._festeZone, source: opts.source });
     if (!placeResult) {
       // Placement fizzled after a Spider cost-payment marker was set
       // (cost was paid but no free slot was found). Drop the marker
@@ -25763,7 +25806,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async applyCreatureStatus(inst, statusName, opts = {}) {
-    if (!inst) return false;
+    if (!inst || this.brettVerlassen(inst)) return false;
     const already = inst.counters?.[statusName];
     if (already && !opts.addStacks && opts.renew !== true) return false;   // `renew` (Cold Coffin): der höhere Timer gilt
     if (this.angriffBeruehrtNicht(inst, opts.source ?? null, opts.sourceOwner ?? null)) return false;   // Sorin
@@ -26150,7 +26193,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Stored in inst.counters.buffs object.
    */
   async actionAddCreatureBuff(inst, buffName, opts = {}) {
-    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    if (!inst || inst.zone !== ZONES.SUPPORT || this.brettVerlassen(inst)) return false;
     if (inst.faceDown) return false; // Face-down surprises cannot be buffed
     if (inst.counters?._cardinalImmune) return false; // Cardinal Beast immunity (source-blind by design)
     if (this.kreaturGegnerEffektImmun(inst, opts.source, opts)) return false;   // W17b: Golden Wings – nur gegnerische Buffs; ohne Quelle geschützt
@@ -26563,7 +26606,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   turn, which doesn't apply when the negation was your own card's cost.
    */
   async actionNegateCreature(inst, source, opts = {}) {
-    if (!inst) return;
+    if (!inst || (inst.zone === ZONES.SUPPORT && this.brettVerlassen(inst))) return;
     if (inst.faceDown) return; // Face-down surprises cannot be negated
     if (this.angriffBeruehrtNicht(inst, source, opts.sourceOwner ?? null)) return;   // Sorin
     // `opts.vonArea` (The Cosmic Depths): die Negation stammt von einer Area — Karten, die von Areas ausgenommen sind (Diver Helmet, Shipwrecked), trifft sie nicht;
@@ -32957,7 +33000,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // unveraendert wiederhergestellt (die Ziele des Folgezaubers sind
     // nicht die des aeusseren).
     const _aeussererLog = this.gs._spellDamageLog;
-    this.gs._spellDamageLog = [];
+    this.gs._spellDamageLog = this.neuesZielprotokoll(cardName);
     if (opts.excludeTargets) this.gs._spellExcludeTargets = opts.excludeTargets;
     if ((this.gs._spellResolutionDepth || 0) === 0) { delete this.gs._spellNegatedByEffect; delete this.gs._negationWhole; this._visLog = []; }
     this.gs._spellResolutionDepth = (this.gs._spellResolutionDepth || 0) + 1;
@@ -33052,6 +33095,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       delete this.gs._spellPlacedOnBoard;
       _zurueckVorher = this.gs._spellReturnToHand;   // dieselbe Bauart: „back to your hand" (Rocket Fist) gehört DIESEM Guss — sonst kehrte der nächste Spell aus der Hand zurück
       delete this.gs._spellReturnToHand;
+      delete inst._areaGelegt;   // `placeArea` setzt sie: die Area dieses Gusses lag auf dem Brett
       if (_kettenNegiert) {
         // in der Kette negiert: der Rumpf läuft nie
       } else if (fromZone === 'hand' && pool === ps.hand) {
@@ -33126,7 +33170,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Als Fix (Al 27.10.): `placeArea` stempelt `_spellPlacedOnBoard` nur, wenn die Area die gerade AUFLÖSENDE Karte ist (`ps._resolvingCard`) — im Sofort-Guss lösen aber meist ein anderer Zauber/ein Artefakt
       // auf (Aurora Borealis, Difficulty Lever, Time Distortion …): der Stempel fehlte, die Area lag danach zugleich auf dem Brett UND in der Ablage (Dublette, übrige Hand-Instanz). Zählt auch: die Instanz dieses
       // Gusses ist selbst in der Area Zone gelandet.
-      _aufsBrett = !!this.gs._spellPlacedOnBoard || !!_buddyTicket?.token || inst.zone === ZONES.AREA;   // W67a: Inyas Token ersetzt die Ablage (Karte liegt als Buddy auf dem Brett)
+      _aufsBrett = !!this.gs._spellPlacedOnBoard || !!_buddyTicket?.token || inst.zone === ZONES.AREA || !!inst._areaGelegt;   // W67a: Inyas Token ersetzt die Ablage (Karte liegt als Buddy auf dem Brett)
       if (_placedVorher) this.gs._spellPlacedOnBoard = true;
       else delete this.gs._spellPlacedOnBoard;
       _kehrtZurueck = !!this.gs._spellReturnToHand && !_aufsBrett;
@@ -34236,6 +34280,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     });
     await this.runHooks(HOOKS.ON_PHASE_START, { phase: phaseName, phaseIndex: phase });
     await this._flushSurpriseDrawChecks();
+    await this._zugGrenze();   // Zugbeginn-Effekte ohne Hook (Slippery Movement …)
     this.sync();
 
     switch (phase) {
@@ -37602,11 +37647,37 @@ this._deathWatch = (this._deathWatchStack || []).length
     inst.stolenFromOwner = alt.controller ?? alt.owner;
     inst.controller = pi;
     const gestempelt = inst.owner;
-    return () => {
+    return this.leiheMerken(inst, () => {
       if (inst.owner === gestempelt) inst.owner = alt.owner;
       for (const k of ['stolenBy', 'stolenFromOwner', 'originalOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
       inst.controller = alt.controller;
+    });
+  }
+
+  /**
+   * Leihe NUR für die Dauer eines Effekts (Singing, Aligning Goals, Lovely Teddy, Spy, Grimoire, Dark Deal): die Creature gehört weiter ihrem Kontrolleur. Verlässt sie dabei das Brett, endet die
+   * Leihe sofort (`leiheBeenden`): „when this Creature is defeated" (Cute Phoenix …) und die Rückgabe auf die Hand gelten dem KONTROLLEUR, nicht dem Nutzer (Spielgestalter 25.12.2026).
+   * @returns {Function} Rückstellung; wirkt nur einmal
+   */
+  leiheMerken(inst, zurueck) {
+    const aussen = inst._leihe || null;
+    const eintrag = { zurueck, fertig: false };
+    const setzen = (v) => Object.defineProperty(inst, '_leihe', { value: v, enumerable: false, configurable: true, writable: true });   // nicht im Schnappschuss
+    setzen(eintrag);
+    eintrag.ende = () => {
+      if (eintrag.fertig) return;
+      eintrag.fertig = true;
+      setzen(aussen);
+      zurueck();
     };
+    return eintrag.ende;
+  }
+
+  /** Die Creature verlässt das Brett: jede Leihe „nur für diesen Effekt" ist vorbei, sie steht wieder unter ihrem Kontrolleur. */
+  leiheBeenden(inst) {
+    if (!inst) return;
+    this.beendeDarkDeal(inst);
+    for (let n = 0; inst._leihe && n < 8; n++) inst._leihe.ende();
   }
 
   /**
@@ -38667,7 +38738,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `actionStealCreatureGefragt` zwischen Vorprüfung und Zustandsänderung das Schutzfenster öffnen kann. Liefert true, wenn der Diebstahl möglich ist.
    */
   _stealMoeglich(stealerPi, inst, opts = {}) {
-    if (!inst || inst.zone !== 'support') return false;
+    if (!inst || inst.zone !== 'support' || this.brettVerlassen(inst)) return false;
     if (inst.counters?._heldKreatur) return false;   // ★ HELD ALS KREATUR (Hulijing): nicht stehlbar (Sicherung)
     // Styx 28.9.: bestohlen wird der KONTROLLEUR. Eine ueber einen
     // geliehenen Helden beschworene Kreatur steht beim Gegner (`owner`),
@@ -39143,6 +39214,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (typeof opts.beiNegation === 'function') opts.beiNegation();
         return null;
       }
+    }
+    // Kosten und Fenster können die Zone gefüllt haben: dann entfällt das Platzieren, noch vor der Entnahme (früher überschrieb die neue Karte den Bewohner).
+    if (slotIdx >= 0 && this.zoneMitLebendenBelegt(feld, heroIdx, slotIdx) && !require('./_alice-shared').canShareInto(this, _teiler, heroIdx, slotIdx, cardName, feld)) {
+      this.log('placement_blocked', { card: cardName, by: opts.sourceName || 'Placement', reason: 'zone_occupied', heroIdx, zoneSlot: slotIdx });
+      return null;
     }
 
     // ★ Flug-Zeitpunkt (Serket 6.12.): Der Flug einer Stapel-Karte in die Zone darf erst starten, WENN das Platzierungs-Fenster des Gegners (oben) zu ist und die Platzierung
@@ -41174,6 +41250,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (kein Verlust); das hier ist das Sicherheitsnetz — eine verwaiste Handinstanz geht in die Ablage ihres Besitzers.
     if (!opts._ohneAreaSperre && this.spielerIstVonAreasAusgenommen(opts.actor ?? playerIdx)) {
       this.log('area_place_refused', { player: ps.username, area: cardInstance.name, reason: 'shipwrecked' });
+      cardInstance._areaGelegt = true;
       if (cardInstance.zone === 'hand' && !(ps.hand || []).includes(cardInstance.name)) {
         const besitzer = this.gs.players[this.kartenBesitzerVon(cardInstance)] || ps;
         this._untrackCard(cardInstance.id);
@@ -41187,6 +41264,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._handHerkunftFestschreiben(cardInstance.owner, cardInstance);   // Area-Artifact (Smuggler's Pier): die Handinstanz selbst wird zur Area
     gs.areaZones[playerIdx].push(cardName);
     cardInstance.zone = 'area';
+    cardInstance._areaGelegt = true;   // sie WAR auf dem Brett (oder wurde endgültig abgewiesen), auch wenn eine Surprise sie noch in `placeArea` wieder wegschickt (Cybug RHINOCEROS): nicht noch einmal legen/ablegen
     cardInstance.heroIdx = -1;
     cardInstance.zoneSlot = -1;
     // Einzug-Zug der Area („played this turn" — Mountain Boars). `turnPlayed`
@@ -41226,6 +41304,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.sync();
     await this._delay(1300);
     return true;
+  }
+
+  /**
+   * „Bring an Area into play": die schon entnommene, als Handinstanz geführte Area spielt ihr eigenes `onPlay` (legt sich selbst); nur eine ohne eigenes Platzieren wird nachgelegt.
+   * Gefragt wird `_areaGelegt`, nicht `zone`: schickt eine Surprise sie sofort weg (Cybug RHINOCEROS), liegt sie schon in der Ablage und darf nicht ein zweites Mal erscheinen.
+   */
+  async areaInsSpielBringen(pi, inst, heroIdx = -1) {
+    delete inst._areaGelegt;
+    await this.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName: inst.name, zone: 'hand', heroIdx, _skipReactionCheck: true });
+    if (!inst._areaGelegt) await this.placeArea(pi, inst);
   }
 
   /** Remove a specific Area card from the board to its owner's discard. */
@@ -41915,6 +42003,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gegner = new Set(this.opponentsOf(q.controller ?? q.owner ?? playerIdx));
     validTargets = validTargets.filter(t => gegner.has(this.zielSeite(t)));   // `side: 'any'` (Quick Attack): nur die gegnerseitigen Ziele zählen — er trifft nur, was der Gegner kontrolliert
     if (validTargets.length === 0) return null;
+    // Stand des Angreifers VOR dem ersten Treffer: friert ihn die Vergeltung ein oder besiegt sie ihn (Heart of Ice, Spiky Armor, Fireshield …), treffen die übrigen Ziele trotzdem — es ist dieselbe Attack.
+    if (!this.gs._alleZieleLaeuft) this._trefferAlleStand = { log: this.gs._spellDamageLog || null, hero: held, atk: held.atk, statuses: { ...(held.statuses || {}) } };
     if (!this.gs._alleZieleLaeuft) require('./_arrows-shared').kugelSchildOeffnen(this);   // Hauptattack: Standardbilder zurückhalten, bis der Kugelhagel beim ersten Treffer läuft
     // Wählbare Ziele (nach allen Schutz-/Taunt-Markierungen) per Trockenlauf des Kerns — ohne zu fragen.
     const probe = { ids: null };
@@ -41990,7 +42080,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (config?.anwenderWahl) config = { ...config, _skipSurpriseCheck: true, _skipPostTargetReactions: true, _skipRedirectCheck: true };
     // ★ Definitely not Andras, Folgetreffer (`gs._zielAutomatik` + `_zweitzielId`): jede Wahl im Rumpf der wiederholten Attack nimmt das feste Ziel, wenn es angeboten wird — sonst wird nichts gewählt (die Wahl betrifft
     // etwas anderes als dieses Ziel). Der Angreifer wird nie gefragt; eine Wahl des GEGNERS im Rumpf (`config.gegnerWahl`: Tail Slap) bleibt eine Frage.
-    if (this.gs._zielAutomatik && !config?.gegnerWahl && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
+    if (this.gs._zielAutomatik && !config?.gegnerWahl && !this.fremdImGuss() && this.gs._zweitzielId && Array.isArray(validTargets) && !config?._waehlbarProbe && !config?._sondeListe && !config?._nurListe) {
       const _ft = validTargets.find(x => x && x.id === this.gs._zweitzielId && !x.ineligible);
       return _ft ? await this._zielwahlAbschliessen(playerIdx, validTargets, config, [_ft.id]) : [];
     }
@@ -42004,7 +42094,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Firework Cannon: ein GEWÄHLTES Brett-Ziel (Held/Creature/Ausrüstung) gehört zu den Treffern des laufenden Gusses — auch bei Wählern, die nicht über das Wurfprotokoll laufen
     // (Midnight Assault, Kidnapping, Voodoo Curse …). Seite = der Wählende.
     if (Array.isArray(ergebnis) && ergebnis.length && Array.isArray(validTargets) && Array.isArray(this.gs?._spellDamageLog)
-        && !config._waehlbarProbe && !config._sondeListe && !config._skipDamageLog) {
+        && !config._waehlbarProbe && !config._sondeListe && !config._skipDamageLog && !this.fremdImGuss()) {
       const log = this.gs._spellDamageLog;
       for (const id of ergebnis) {
         const t = validTargets.find(x => x && x.id === id);
@@ -42310,7 +42400,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ist keines mehr waehlbar, bleibt die Wahl leer (die Kopie hat dann kein Ziel). Danach laufen Schutz-/Umlenk-Fenster wie bei jeder Wahl.
     {
       const wg = this.gs._klonWiedergabe;
-      if (wg && playerIdx === wg.pi) {
+      if (wg && playerIdx === wg.pi && !this.fremdImGuss()) {
         const k = wg.queue.findIndex(e => e.title === (config.title || ''));
         if (k >= 0) {
           const e = wg.queue.splice(k, 1)[0];
@@ -42575,8 +42665,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // dieselben Ziele bekommt. Nur die Wahl des Wirkers, nur wirkliche Auswahlen, und nicht waehrend einer Wiedergabe (eine Kopie zeichnet nichts auf).
     {
       const ra = this.gs._klonAufnahme;
-      if (ra && !this.gs._klonWiedergabe && playerIdx === ra.pi && Array.isArray(picked) && picked.length > 0) {
-        ra.eintraege.push({ title: config.title || '', ids: picked.slice() });
+      if (ra && !this.gs._klonWiedergabe && playerIdx === ra.pi && !this.fremdImGuss() && Array.isArray(picked) && picked.length > 0) {
+        const insts = {};   // „the same target(s)": die konkrete Karte, nicht ihr Platz (rückt eine andere nach, ist das Ziel erloschen)
+        for (const id of picked) { const t = validTargets.find(x => x && x.id === id); const ci = t && (t.cardInstance || t._cardInstance); if (ci) insts[id] = ci.id; }
+        ra.eintraege.push({ title: config.title || '', ids: picked.slice(), insts });
       }
     }
     const _pickedRoh = await this._disambiguateStackedTargets(playerIdx, validTargets, picked, config);
@@ -42644,7 +42736,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _quelleWarName = typeof quelle === 'string';
       if (_quelleWarName) {
         const _wirkend = this._umgebungsQuelle(playerIdx, config);
-        quelle = (_wirkend && _wirkend.name === quelle)
+        quelle = (_wirkend && (_wirkend.name === quelle || _wirkend._kopiertName === quelle))
           ? _wirkend
           : { ...this._redirectSourceFor(playerIdx, { source: quelle }), ...(config.chooserHeroIdx != null ? { heroIdx: config.chooserHeroIdx } : {}) };
       }
@@ -44519,7 +44611,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // jeweiliger Kontrolleur) plus Zonen geliehener Helden der Gegenseite,
     // die der Zielbesitzer kontrolliert. `seite` = Brettseite der Zone.
     const _umleitZonen = [];
-    for (const seite of [targetOwnerIdx, this.opponentOf(targetOwnerIdx)]) {
+    for (const seite of this.kreaturQuelleFort(sourceCard) ? [] : [targetOwnerIdx, this.opponentOf(targetOwnerIdx)]) {   // Rolling Boulder, Shield of Wisdom: nur, solange die wirkende Creature noch liegt
       const zps = this.gs.players[seite];
       for (let shi = 0; shi < (zps?.heroes || []).length; shi++) {
         if (seite !== targetOwnerIdx && this.surpriseKontrolleur(seite, shi) !== targetOwnerIdx) continue;
@@ -47894,6 +47986,21 @@ this._deathWatch = (this._deathWatchStack || []).length
    * queued during surprise activation but need to resolve AFTER the
    * triggering spell/effect finishes.
    */
+  /**
+   * Effektgrenze in der Zugkette (Zugbeginn/-ende, Phasenwechsel): „After the … effect resolves" (Jumpscare), aufgeschobene Platzierungen und Zieh-Surprises kommen direkt nach DEM Effekt, der sie
+   * ausgelöst hat. Vorher zog sie erst das Beantworten der nächsten Zielwahl — mitten im nächsten Zugbeginn-Effekt, dessen Frage die von Jumpscare überschrieb.
+   */
+  async _zugGrenze() {
+    const gs = this.gs;
+    if (this._inMctsSim || !gs || gs.result) return;
+    if (!this._pendingSurpriseDraws && !this._deferredReactionSummons?.length && !gs._deferredSurprises?.length) return;
+    if (this._inReactionCheck || this._inSurpriseResolution || gs._chainResolvingLock || (gs._spellResolutionDepth || 0) > 0) return;
+    try {
+      await this._flushSurpriseDrawChecks();
+      await this._executeDeferredSurprises();
+    } catch (err) { console.error('[Engine] Effektgrenze (Zugkette):', err.message); }
+  }
+
   async _executeDeferredSurprises() {
     const deferred = this.gs._deferredSurprises;
     if (!deferred || deferred.length === 0) return;
@@ -50494,7 +50601,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ab) return null;
     // ★ W64a: Kosten (Opfer-/Tribut-Wahl der Karte) VOR jeder sichtbaren Animation; abgebrochen/gesperrt → nichts gezeigt, Karte zurueck in die Ablage.
     const kernOpts = mode === 'revive'
-      ? { skipHooks: true, skipBeforeSummon: true, wiederbelebung: true, playSummonAnim: false, skipLog: true, source: opts.source || 'revive', ...kontrolle }
+      ? { skipHooks: true, skipBeforeSummon: true, wiederbelebung: true, playSummonAnim: false, skipLog: true, source: opts.source || 'revive', ...(opts.festeZone ? { festeZone: true } : {}), ...kontrolle }
       : { source: opts.source || 'summonFromDiscard', _stapelBesitzer: pileOwner, ...(opts.summonOpts || {}), ...kontrolle, hookExtras: this.ablageHookExtras(opts.hookExtras || {}) };
     if (mode !== 'revive') {
       if (!(await this._beschwoerungKostenVorAuftritt(ab.name, feld, heroIdx, slotIdx, kernOpts))) {
@@ -50526,7 +50633,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (typeof opts.flug === 'number' && opts.flug > 0) { this.sync(); await this._delay(opts.flug); }
     }
     const res = await this.summonCreatureWithHooks(ab.name, feld, heroIdx, slotIdx, kernOpts);
-    if (!res?.inst) { this.ablageRueckgabe(ab); return null; }
+    if (!res?.inst) {
+      const negiert = this._negiertWeg?.name === ab.name;
+      this.ablageRueckgabe(ab);
+      if (negiert) this._merkeNegiertWeg(ab.name);   // die Rückgabe verbraucht die Marke; der Aufrufer unterscheidet mit `raeumtNegiert` „negiert" von „abgebrochen"
+      return null;
+    }
     this.ablageLandung(res.inst, ab, mode);
     if (mode === 'revive') {
       await this._runReviveHook(res.inst);
@@ -52081,8 +52193,35 @@ this._deathWatch = (this._deathWatchStack || []).length
    *   window when the source hero is so-equipped.
    * @returns {object|null} { effectNegated: boolean } or null
    */
+  /**
+   * Spielgestalter 25.12.2026: „Hat die Quelle eines Creature-Effekts das Brett verlassen (Green Dragoneer opfert sich selbst), kann KEINE Surprise mehr darauf reagieren." Wahr, wenn die Creature
+   * hinter diesem Effekt schon fort ist (auch: im Abgang, Todeseffekte). Hand-Reaktionen fragen das nicht. Nicht gemeint: eine Creature, die einen SPELL wirkt (die Quelle ist der Spell), eine
+   * Creature-Surprise vor ihrer Landung und Effekte, die aus Hand oder Ablage wirken.
+   */
+  kreaturQuelleFort(quelle) {
+    const H = require('./_hooks');
+    if (!quelle || typeof quelle !== 'object' || quelle._creatureCasterForSource || quelle.cardInstance?._creatureCasterForSource) return false;
+    if (this.gs._spellCasterCreature && !this._istKreaturenName(quelle.cardInstance?.name || quelle.name || quelle.cardName)) return false;
+    if (H.istUngelegteCreatureSurprise(this, quelle) || !H.isCreatureSource(this, quelle)) return false;
+    const stempel = H.quellStempel(this, quelle);
+    const objekt = quelle.cardInstance?.id != null ? quelle.cardInstance : (quelle.id != null && quelle.zone ? quelle : null);
+    const laufend = [this._activeCreatureEffect?.instId, this._currentEffectSource?.instId]
+      .map(id => this.cardInstances.find(c => c.id === id)).find(c => c?.traegtNamen(quelle.name || quelle.cardName));
+    const id = objekt?.id ?? stempel?.id ?? laufend?.id;
+    if (id == null) return false;
+    const inst = this.cardInstances.find(c => c.id === id);
+    if (inst?.zone === ZONES.SUPPORT) return this.kreaturImAbgang(inst);
+    const zone = inst?.zone ?? objekt?.zone;
+    if (zone === ZONES.SURPRISE || zone === ZONES.HERO_OVERLAY) return false;
+    if (this._activeCreatureEffect?.instId === id) return true;   // aktiver Effekt einer Creature vom Brett (Green Dragoneer)
+    return !loadCardEffect(quelle.cardInstance?.name || quelle.name || quelle.cardName)?.activeIn?.some(z => z === ZONES.HAND || z === ZONES.DISCARD || z === ZONES.DELETED);
+  }
+
+  _istKreaturenName(name) { const cd = name ? this._getCardDB()[name] : null; return !!cd && hasCardType(cd, 'Creature'); }
+
   async _checkSurpriseWindow(targetedHeroes, sourceCard, opts = {}) {
     if (!targetedHeroes || targetedHeroes.length === 0) return null;
+    if (this.kreaturQuelleFort(sourceCard)) return null;   // die wirkende Creature ist nicht mehr auf dem Brett: keine Surprise kann noch darauf reagieren
 
     // Demon's Gate-style "Creature casts a Spell": present the Creature
     // as the source so any Surprise that routes by attacker identity
@@ -56340,7 +56479,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     const hatZiele = Array.isArray(ziele);
     const logVorher = gs._spellDamageLog;
-    if (hatZiele) gs._spellDamageLog = ziele.filter(Boolean).map(z => ({ ...z }));
+    if (hatZiele) gs._spellDamageLog = this.neuesZielprotokoll(name, ziele.filter(Boolean).map(z => ({ ...z })));
     let res;
     return this.mitAlsArtWurf({ name, pi, heroIdx, heroOwner }, async () => {   // Befund 30.11.: der laufende Wurf (`laufenderWurf`, Cheering Rabbit)
     try {
@@ -56410,7 +56549,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     const hatZiele = Array.isArray(ziele);
     const logVorher = gs._spellDamageLog;
-    if (hatZiele) gs._spellDamageLog = ziele.filter(Boolean).map(z => ({ ...z }));
+    if (hatZiele) gs._spellDamageLog = this.neuesZielprotokoll(name, ziele.filter(Boolean).map(z => ({ ...z })));
     return this.mitAlsArtWurf({ name, pi, heroIdx, heroOwner }, async () => {   // Befund 30.11.: der laufende Wurf (`laufenderWurf`, Cheering Rabbit)
     try {
       if (this._inReactionCheck || this._inMctsSim) {
@@ -57812,6 +57951,9 @@ this._deathWatch = (this._deathWatchStack || []).length
             this._rxResolvingOwner = link.owner;
             this._rxResolvingCard = link.cardName;
             this._rxResolvingLink = link;
+            // Löst eine REAKTION auf, ist sie die wirkende Karte — nicht die Karte am Kettenanfang: ihre Zielwahl ohne ausdrückliche Quelle (Bomb Arrow, Racket Arrow: Artifacts) galt sonst als Wahl der Attack.
+            const _vorherWirkend = this._currentEffectSource;
+            if (!link.isInitialCard) this._currentEffectSource = { cardName: link.cardName, owner: link.owner, cardType: link.cardType, heroIdx: link.casterHeroIdx ?? -1, fromBoard: !!(link.fromHero || link.fromCreature), isPlacement: false, abilityZone: null };
             let result;
             // Pfeilsalve (nur Darstellung): hat der Angreifer Pfeile an der Kette, haelt das Schild die Standard-Animationen der Attack zurueck (`_arrows-shared.js`).
             const _pfeilSchild = (link.isInitialCard && link.cardType === 'Attack') ? require('./_arrows-shared').pfeilSchildOeffnen(this, chain, link) : null;
@@ -57825,6 +57967,7 @@ this._deathWatch = (this._deathWatchStack || []).length
               this._rxResolvingOwner = _vorherAufloeser;
               this._rxResolvingCard = _vorherKarte;
               this._rxResolvingLink = _vorherGlied;
+              this._currentEffectSource = _vorherWirkend;
               if (_rahmen) this._rxRahmenZu(_rahmen);
               if (_pfeilSchild) require('./_arrows-shared').pfeilSchildSchliessen(this, _pfeilSchild);
             }
@@ -59175,6 +59318,41 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (`_aufgehoben`); `runHooks('afterSpellResolved')` streicht Ziele, die NUR aufgehobene Treffer bekamen, aus `damageTargets`. Umgeleiteter Schaden gilt als Treffer. Ziele ohne jeden
    * Schaden (Status-Zauber) bleiben unberührt.
    */
+  /** Leeres Zielprotokoll (`gs._spellDamageLog`) für den Guss von `karte`. Jeder Guss legt SEIN Protokoll so an und stellt das äußere danach wieder her. */
+  neuesZielprotokoll(karte, ziele = []) {
+    const log = [...ziele];
+    log._karte = karte;
+    Object.defineProperty(log, '_sLauf', { value: this._surpriseLauf || null, enumerable: false });   // nicht im Schnappschuss
+    return log;
+  }
+
+  /**
+   * Zweitguss/Wiederholung/Effekt-Treffer MITTEN in einer anderen Auflösung: eigenes Zielprotokoll und eigene Ausschlussliste; die Rückgabe stellt die äußeren wieder her
+   * (sie zu löschen nähme der äußeren Karte ihre Treffer).
+   */
+  eigenesZielprotokoll(karte, ausschluss = []) {
+    const gs = this.gs, log = gs._spellDamageLog, aus = gs._spellExcludeTargets;
+    gs._spellDamageLog = this.neuesZielprotokoll(karte);
+    gs._spellExcludeTargets = ausschluss;
+    return () => {
+      if (log === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = log;
+      if (aus === undefined) delete gs._spellExcludeTargets; else gs._spellExcludeTargets = aus;
+    };
+  }
+
+  /**
+   * Handelt gerade eine ANDERE Karte als die, deren Guss das Zielprotokoll führt (Surprise, Reaktion, Todes- oder Ausrüstungseffekt mitten in einer Attack)? Ihre Zielwahl gehört nicht ins
+   * Protokoll („hits exactly 1 target" galt sonst nicht mehr) und unterliegt nicht dessen Ausschlüssen/Zwangszielen (zweites Ziel, Folgetreffer). `karte`: die wählende Instanz, wenn bekannt.
+   */
+  fremdImGuss(karte = null) {
+    const log = this.gs?._spellDamageLog, name = log?._karte;
+    if (!name) return false;
+    if (karte) return !(typeof karte.traegtNamen === 'function' ? karte.traegtNamen(name) : karte.name === name);
+    if ((this._surpriseLauf || null) !== (log._sLauf || null)) return true;
+    const cur = this._currentEffectSource;
+    return !!cur?.cardName && cur.cardName !== name;
+  }
+
   _zielTrefferMerken(held, inst, aufgehoben) {
     for (const t of this.gs._spellDamageLog) {
       if (!t) continue;
@@ -59295,7 +59473,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Al 26.10. (Idej Sword - Onima „exactly 1 Hero und kein anderes Ziel"): `afterSpellResolved.damageTargets` kennt nur die GEWÄHLTEN Ziele
     // (Whirlwind Strikes Kreaturen im Support fehlen); die Klammer ist dann schon zu. Die größte Zielzahl einer Mehrziel-Klammer dieses Gusses
     // bleibt deshalb am Zielprotokoll (`gs._spellDamageLog._mehrziel`) lesbar, solange der Guss auflöst.
-    if (Array.isArray(this.gs?._spellDamageLog)) this.gs._spellDamageLog._mehrziel = Math.max(this.gs._spellDamageLog._mehrziel || 0, anzahl || 0);
+    if (Array.isArray(this.gs?._spellDamageLog) && !this.fremdImGuss()) this.gs._spellDamageLog._mehrziel = Math.max(this.gs._spellDamageLog._mehrziel || 0, anzahl || 0);
     // Erst aller Schaden, dann alle Tode (Als Befund/Vorgabe 26.9.):
     // Helden- UND Kreaturentode innerhalb der Klammer werden nur
     // vorgemerkt (`_heldKoMelden`, `_kreaturTodMelden`).
@@ -65412,7 +65590,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _wirktKreaturDieseQuelle(source, cc) {
     const name = source.name ?? source.cardName ?? source.cardInstance?.name;
-    if (!name || name === cc.name || name === cc.counters?._effectOverride) return true;   // `_effectOverride`: Biomancy Token (die Instanz trägt den Namen der Potion)
+    if (!name || name === cc.name || name === cc.counters?._effectOverride || name === cc._kopiertName) return true;   // `_effectOverride`: Biomancy Token (die Instanz trägt den Namen der Potion)
     const cd = this._getCardDB()[name];
     if (cd && !hasCardType(cd, 'Spell') && !hasCardType(cd, 'Attack')) return false;
     const seite = source.controller ?? source.owner;
@@ -65437,7 +65615,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!source || typeof source !== 'object' || !source.name || source.cardInstance || (source.id != null && source.zone) || !Object.isExtensible(source)) return;
     for (const id of [this._currentEffectSource?.instId, this._activeCreatureEffect?.instId, this.gs._spellCasterCreature?.id]) {
       const inst = id != null ? this.cardInstances.find(c => c.id === id) : null;
-      if (!inst || (inst.name !== source.name && inst.counters?._effectOverride !== source.name)) continue;
+      if (!inst?.traegtNamen(source.name)) continue;
       source._quellInst = { id: inst.id, name: source.name };
       return;
     }
@@ -69755,7 +69933,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _huelle = entries;   // das übergebene Array: die Filter unten bauen neue, der Aufräumer der Hülle liest dieses
 
     // Filter out face-down surprise creatures — they cannot be damaged
-    entries = this.nachSeiten(entries.filter(e => !e.inst?.faceDown), e => this.kontrolleurVon(e.inst));   // Reihenfolge der Tode und Fragen
+    entries = entries.filter(e => !e.inst?.faceDown);
+    // Wer das Brett inzwischen verlassen hat (Racket Arrow nimmt das Ziel der Attack auf die Hand), ist kein Ziel mehr: kein Schaden, keine Schadensreaktion, keine Umleitung.
+    entries = entries.filter(e => {
+      if (!this.brettVerlassen(e.inst)) return true;
+      e.cancelled = true;
+      this.log('creature_damage_skipped', { card: e.inst.name, reason: 'left_the_board', source: e.source?.name || null });
+      return false;
+    });
+    entries = this.nachSeiten(entries, e => this.kontrolleurVon(e.inst));   // Reihenfolge der Tode und Fragen
     // Befund 14.12.2026 (Thebinxan War Counselor): Kreaturenschaden trifft nur, was JETZT als Creature zählt (wirksame Kartendaten — ein Equip unter
     // Tempeste Moana ist dann „Artifact/Creature"; Tokens, Puppets, Held als Kreatur). Ein gewöhnliches Equip/Attachment hat keine HP: Schaden darauf
     // las 0 HP und schickte es sofort in die Ablage, als wäre Moana im Spiel. Sicherheitsnetz für Aufrufer, die ihre Ziele nicht filtern;
@@ -70836,6 +71022,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // getrackt ist (bis ihr Tod abgewickelt ist). Der Revive-Zweig
         // baut ueber `summonCreatureWithHooks` eine FRISCHE Instanz, der
         // Stempel auf der alten steht dem also nicht im Weg.
+        this.leiheBeenden(e.inst);
         e.inst._deathResolved = true;
         // ★ Erst aller Schaden, dann alle Tode (Als Vorgabe 26.9.): der
         // Tod wird hier nur vorgemerkt und nach der Schleife abgewickelt
@@ -71221,6 +71408,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this._untrackCard(e.inst.id);
     await this._redeemDeathClaim(_claim, _claimHerkunft);
     await this._wiederbelebungNachTod(reviveAfterDeath);   // v1360: gemeinsamer Weg
+    if (e.inst.zone === ZONES.SUPPORT && !this.cardInstances.includes(e.inst)) e.inst.zone = _creatureDest || ZONES.DISCARD;   // wer das Objekt noch als Ziel hält, wähnt es sonst auf dem Brett
   }
 
   /**

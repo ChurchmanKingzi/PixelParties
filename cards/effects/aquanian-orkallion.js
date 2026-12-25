@@ -158,13 +158,7 @@ module.exports = {
       // Reality-Crack-Weg: die Area legt sich per eigenem `onPlay`
       // selbst in die Zone; nur wenn sie das nicht tut, wird nachgeholfen.
       const neu = engine._trackCard(name, pi, 'hand', ich.heroIdx, -1);
-      await engine.runHooks('onPlay', {
-        _onlyCard: neu, playedCard: neu,
-        cardName: name, zone: 'hand',
-        heroIdx: ich.heroIdx,
-        _skipReactionCheck: true,
-      });
-      if (neu.zone !== 'area') await engine.placeArea(pi, neu);
+      await engine.areaInsSpielBringen(pi, neu, ich.heroIdx);
 
       engine.log('orkallion_area_search', { player: ps.username, area: name });
       engine.sync();

@@ -274,7 +274,7 @@ module.exports = {
         : engine.cardInstances.find(c => c.name === CARD_NAME && c.zone === 'discard' && (c.controller ?? c.owner) === pi))?.id;
       const negiertVorher = engine._negierteBeschwoerungen || 0;
       const placed = await engine.summonFromDiscard(pi, pi, dpIdx, death.heroIdx, death.zoneSlot, {
-        source: CARD_NAME, flug: false, heldSeite: seite, summonOpts: { alsZusatzaktion: true },
+        source: CARD_NAME, flug: false, heldSeite: seite, summonOpts: { alsZusatzaktion: true, festeZone: true },
         hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
       });
       if (listenerId != null && engine.cardInstances.some(c => c.id === listenerId)) engine._untrackCard(listenerId);

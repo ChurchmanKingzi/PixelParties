@@ -165,8 +165,7 @@ module.exports = {
         // Record the copied Spell so a later Chaos Magic skips it (nur, wenn er wirklich aufgelöst wird; s. o.).
         const _warSchonAufgeloest = resolved.includes(found);
         if (!_warSchonAufgeloest) resolved.push(found);
-        gs._spellDamageLog = [];
-        gs._spellExcludeTargets = [];
+        const protokollZurueck = engine.eigenesZielprotokoll(found);
         const subInst = engine._trackCard(found, pi, 'hand', heroIdx, -1);
         const feld = ctx.cardHeroOwner ?? pi;
         if (feld !== pi) subInst.heroOwner = feld;   // übernommener Wirker: der gefundene Spell gehört zum selben Helden auf seiner Brettseite
@@ -201,8 +200,7 @@ module.exports = {
             if (!_warSchonAufgeloest) { const _ri = resolved.lastIndexOf(found); if (_ri >= 0) resolved.splice(_ri, 1); }
             engine.log('chaos_magic_negated', { player: ps.username, spell: found });
             delete gs._spellNegatedByEffect;
-            delete gs._spellDamageLog;
-            delete gs._spellExcludeTargets;
+            protokollZurueck();
             delete gs._bartasSecondCast;
             engine._untrackCard(subInst.id);
             engine.sync();
@@ -220,8 +218,7 @@ module.exports = {
             if (!_warSchonAufgeloest) { const _ri = resolved.lastIndexOf(found); if (_ri >= 0) resolved.splice(_ri, 1); }
             engine.log('chaos_magic_fizzle', { player: ps.username, reason: 'found_spell_cancelled', spell: found });
             await engine.zeigeFizzle(found, { playerIdx: pi, grund: 'cancelled' });
-            delete gs._spellDamageLog;
-            delete gs._spellExcludeTargets;
+            protokollZurueck();
             delete gs._bartasSecondCast;
             engine._untrackCard(subInst.id);
             engine.sync();
@@ -260,8 +257,7 @@ module.exports = {
           console.error('[Chaos Magic] sub-spell error:', err?.message || err);
         }
 
-        delete gs._spellDamageLog;
-        delete gs._spellExcludeTargets;
+        protokollZurueck();
         delete gs._bartasSecondCast;
         if (!(_aufsBrett && subInst.zone !== 'hand')) engine._untrackCard(subInst.id);
         // The found Spell's physical card was already deleted during

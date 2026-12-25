@@ -177,11 +177,7 @@ module.exports = {
     engine._broadcastEvent('deck_search_add', { cardName: gewaehlt, playerIdx: pi });
 
     const neu = engine._trackCard(gewaehlt, pi, 'hand', ctx.cardHeroIdx ?? -1, -1);
-    await engine.runHooks('onPlay', {
-      _onlyCard: neu, playedCard: neu, cardName: gewaehlt, zone: 'hand',
-      heroIdx: ctx.cardHeroIdx ?? -1, _skipReactionCheck: true,
-    });
-    if (neu.zone !== 'area') await engine.placeArea(pi, neu);
+    await engine.areaInsSpielBringen(pi, neu, ctx.cardHeroIdx ?? -1);
 
     engine.sync();
     return true;

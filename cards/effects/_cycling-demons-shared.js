@@ -458,7 +458,7 @@ function buildDemonHooks(cardName) {
           successor, seite, death.heroIdx, death.zoneSlot,
           {
             source: cardName,
-            isPlacement: true,
+            isPlacement: true, festeZone: true,
             ...(seite !== pi ? { controller: pi } : {}),
             hookExtras: engine.deckHookExtras({ _summonedByDemon: cardName, _placedByCyclingDemon: true }),   // v1393
           },

@@ -196,8 +196,7 @@ module.exports = {
     };
 
     // ── Perform the Fireball from hand, ignoring its level. ──
-    gs._spellDamageLog = [];
-    gs._spellExcludeTargets = [];
+    const protokollZurueck = engine.eigenesZielprotokoll(FIREBALL);
     delete gs._spellPlacedOnBoard;
     delete gs._spellCancelled;
     delete gs._spellNegatedByEffect;
@@ -238,8 +237,7 @@ module.exports = {
       subInst.heroIdx = alteLage.heroIdx;
       subInst.zoneSlot = alteLage.zoneSlot;
       if (subNeu) engine._untrackCard(subInst.id);
-      delete gs._spellDamageLog;
-      delete gs._spellExcludeTargets;
+      protokollZurueck();
       delete gs._spellPlacedOnBoard;
       delete gs._spellCancelled;
       delete gs._spellNegatedByEffect;
@@ -248,13 +246,12 @@ module.exports = {
     }
     // Der Fireball verschwand während des Opfer-Fensters aus der Hand: Opfer bezahlt, nichts mehr zu wirken.
     if (!engine.handUndVorratListe(pi).includes(FIREBALL)) {
-      delete gs._spellDamageLog; delete gs._spellExcludeTargets; delete gs._spellPlacedOnBoard; delete gs._spellCancelled; delete gs._spellNegatedByEffect;
+      protokollZurueck(); delete gs._spellPlacedOnBoard; delete gs._spellCancelled; delete gs._spellNegatedByEffect;
       engine.sync();
       return true;
     }
     const placedOnBoard = !!gs._spellPlacedOnBoard;
-    delete gs._spellDamageLog;
-    delete gs._spellExcludeTargets;
+    protokollZurueck();
     delete gs._spellPlacedOnBoard;
     delete gs._spellCancelled;
     delete gs._spellNegatedByEffect;
