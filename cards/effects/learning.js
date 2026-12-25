@@ -487,7 +487,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // `_castSpellImmediately`) — sonst saehe `afterSpellResolved` auch die
   // Ziele des aeusseren Zaubers (Bartas' „exactly 1 target“) und umgekehrt.
   const _aeussererLog = gs._spellDamageLog;
-  gs._spellDamageLog = [];
+  gs._spellDamageLog = engine.neuesZielprotokoll(cardName);
 
   try {
     // v1323: waehrend des Zusatz-Gusses zaehlt diese Karte nicht zur Hand

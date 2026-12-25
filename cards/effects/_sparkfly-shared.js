@@ -481,6 +481,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // Untrack the original board instance, then re-track in hand under pi
   // with originalOwner pinned to the source side.
   engine._untrackCard(targetInst.id);
+  targetInst.zone = 'hand';   // wer das Objekt noch als Ziel hält, wähnt es sonst auf dem Brett
   // W5a (Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (kommt nie auf die Hand);
   // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht. Der Effekt gilt als ausgefuehrt.
   if (engine.tokenAbgang(targetInst)) {

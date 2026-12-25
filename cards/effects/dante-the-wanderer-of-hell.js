@@ -127,10 +127,7 @@ async function weg2(engine, pi) {
       const inst = engine._trackCard(wahl, pi, 'hand', -1, -1);
       engine._areaFromPile = 'deleted';                  // die Area fliegt vom Geloescht-Stapel ins Feld
       try {
-        await engine.runHooks('onPlay', {
-          _onlyCard: inst, playedCard: inst, cardName: wahl, zone: 'hand', heroIdx: -1, _skipReactionCheck: true,
-        });
-        if (inst.zone !== 'area') await engine.placeArea(pi, inst);   // Rueckfall fuer Areas ohne eigenes Platzieren
+        await engine.areaInsSpielBringen(pi, inst);
       } finally { delete engine._areaFromPile; }
       gebracht = wahl;
     }

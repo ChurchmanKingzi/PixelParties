@@ -154,9 +154,9 @@ module.exports = {
       await engine._delay(500);
 
       const res = await engine.summonFromDiscard(pi, pi, idx, e.heroIdx, e.zoneSlot, {
-        mode: 'revive', source: CARD_NAME, heldSeite: e.side, flug: false,
+        mode: 'revive', source: CARD_NAME, heldSeite: e.side, flug: false, festeZone: true,
       });
-      if (!res?.inst) { gs._spellCancelled = true; return; }
+      if (!res?.inst) { if (!engine.raeumtNegiert(name)) gs._spellCancelled = true; engine.sync(); return; }   // negiert (Off Duty …) ist gespielt, kein Abbruch
 
       // Eintrag verbrauchen.
       const li = (ps._rewriteLog || []).indexOf(e);

@@ -237,6 +237,7 @@ module.exports = {
       gs._magicMirrorBypassLevel = true; // Advisory flag for future use
       const _kopieVorher = engine._spiegelKopieName;
       const _stapelVorher = kopieStapelSumme(gs, ownerIdx, sourceCard);
+      const protokollZurueck = engine.eigenesZielprotokoll(sourceCard);   // die Kopie wählt ihre eigenen Ziele, nicht die des (negierten) Originals
       engine._spiegelKopieName = sourceCard;   // `_trackCard` stempelt die beim Wirken entstehende Brettinstanz (Anhängsel) als Kopie
 
       try {
@@ -253,6 +254,7 @@ module.exports = {
         });
       } finally {
         engine._spiegelKopieName = _kopieVorher;
+        protokollZurueck();
         delete gs._immediateActionContext;
         delete gs._magicMirrorBypassLevel;
         kopieStapelBereinigen(engine, ownerIdx, sourceCard, _stapelVorher);   // Selbst-Ablage/-Löschen der Kopie (Forbidden Zone …) hinterlässt keine Karte

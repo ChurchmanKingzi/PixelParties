@@ -136,6 +136,14 @@ module.exports = attachSteamEngine({
       engine.log('steam_engineer_fizzle', { player: ps.username, card: summonedName, reason: 'not_sacrificed' });
       return true;
     }
+    // „into ITS Support Zone": hat ein Opfer-Auslöser sie gefüllt, kommt keine Creature — nie in eine andere Zone (Spielgestalter 25.12.2026).
+    const seite = ctx.cardHeroOwner ?? pi;
+    const zoneWeg = async () => {
+      engine.log('steam_engineer_fizzle', { player: ps.username, card: summonedName, reason: 'zone_taken' });
+      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
+      return true;
+    };
+    if (engine.supportSlotBelegt(seite, heroIdx, zoneSlot) && !require('./_alice-shared').canShareInto(engine, pi, heroIdx, zoneSlot, summonedName, seite)) return zoneWeg();
     // Opfer-Auslöser können das Deck verändert haben (Ziehen, Suchen) — die Entnahme prüft es selbst.
     if (!(await engine.deckEntnahme(ps, summonedName, { source: CARD_NAME }))) return true;   // v820: Stapel-Schicht
     await engine._delay(200);
@@ -148,11 +156,12 @@ module.exports = attachSteamEngine({
     // is kept as an ambient flag for any card script that wants to
     // inspect "was I summoned by Engineer?" during onPlay.
     const placeResult = await engine.summonCreatureWithHooks(
-      summonedName, pi, heroIdx, zoneSlot,
+      summonedName, seite, heroIdx, zoneSlot,
       {
+        ...(seite !== pi ? { controller: pi } : {}),
         source: CARD_NAME,
         skipBeforeSummon: true,
-        isPlacement: true,
+        isPlacement: true, festeZone: true,
         hookExtras: {
           _steamEngineerSummon: true,
           ...(loadCardEffect(summonedName)?.playOnOppSideOnly ? { _festeZone: true } : {}),   // „into its Support Zone": Plant Golem & Co. ziehen nicht weiter
@@ -163,12 +172,8 @@ module.exports = attachSteamEngine({
     );
 
     if (!placeResult) {
-      engine.log('steam_engineer_fizzle', {
-        player: ps.username,
-        card: summonedName,
-        reason: 'no_free_slot',
-      });
-      return true; // still consumed our effect & our life
+      engine.returnToPile(ps, 'deck', summonedName);
+      return zoneWeg(); // still consumed our effect & our life
     }
 
     // Broadcast the deck search so the opponent sees what was pulled
@@ -178,7 +183,7 @@ module.exports = attachSteamEngine({
 
     // Summon-effect highlight (same visual the normal play flow uses)
     engine._broadcastEvent('summon_effect', {
-      owner: pi, heroIdx, zoneSlot: placeResult.actualSlot,
+      owner: seite, heroIdx, zoneSlot: placeResult.actualSlot,
       cardName: summonedName,
     });
 

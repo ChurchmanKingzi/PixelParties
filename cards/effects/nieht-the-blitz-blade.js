@@ -233,8 +233,7 @@ module.exports = {
 
       // Standard "second-cast" tracking so Bartas-style listeners see
       // a fresh damage log + the isSecondCast flag.
-      gs._spellDamageLog = [];
-      gs._spellExcludeTargets = [];
+      const protokollZurueck = engine.eigenesZielprotokoll(bonusName);
 
       const bonusInst = engine._trackCard(bonusName, pi, 'hand', heroIdx, -1);
       if (feld !== pi) bonusInst.heroOwner = feld;   // Styx 28.9.: wie der Server bei Uebernahme
@@ -289,8 +288,7 @@ module.exports = {
 
       // Cleanup tracking.
       if (klonAufnahmeAlt === undefined) delete gs._klonAufnahme; else gs._klonAufnahme = klonAufnahmeAlt;
-      delete gs._spellDamageLog;
-      delete gs._spellExcludeTargets;
+      protokollZurueck();
       // Defensive: clear forced-target in case the bonus Attack
       // never called `promptDamageTarget` (it should — but a future
       // off-path Attack that builds its own picker shouldn't leak

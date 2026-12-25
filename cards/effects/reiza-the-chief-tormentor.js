@@ -106,11 +106,9 @@ module.exports = {
           target: tHero.name, by: hero.name,
         });
       } else if (target.type === 'equip') {
-        const inst = engine.cardInstances.find(c =>
-          engine.physicalSide(c) === target.owner && c.zone === 'support' &&   // `target.owner` = Brettseite, nicht der Besitzer (Plant Golem beim Gegner)
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
-        if (!inst) return;
+        // „that target": die getroffene Karte selbst, nicht eine, die nach ihrem Tod in denselben Platz nachgerückt ist (Undurdle, Cute Bird, Pawn Chain …)
+        const inst = target.cardInstance || engine.zielKreatur(target);
+        if (!inst || engine.brettVerlassen(inst)) return;
 
         // Stun creature (independent of poison)
         const stunApplied = await engine.applyCreatureStatus(inst, 'stunned', {

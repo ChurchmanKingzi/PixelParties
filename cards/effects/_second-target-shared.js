@@ -167,8 +167,7 @@ async function zweitzielAngebot(ctx, cfg) {
   zweitwurfFortsetzen(gs);
 
   // Zweitwurf vorbereiten: frisches Protokoll, erstes Ziel ausgeschlossen, Zweitwurf-Marker
-  gs._spellDamageLog = [];
-  gs._spellExcludeTargets = [firstTargetId];
+  const protokollZurueck = engine.eigenesZielprotokoll(ctx.spellName, [firstTargetId]);
   gs._bartasSecondCast = true;
   gs._zweitzielWurf = true;
   delete gs._zweitzielId;
@@ -176,7 +175,7 @@ async function zweitzielAngebot(ctx, cfg) {
   // Das Skript neu laufen lassen (eine Wegwerf-Instanz; „skips costs")
   const spellScript = loadCardEffect(ctx.spellName);
   if (!spellScript?.hooks?.onPlay) {
-    delete gs._spellDamageLog; delete gs._spellExcludeTargets; delete gs._bartasSecondCast; delete gs._zweitzielWurf; delete gs._zweitzielId;
+    protokollZurueck(); delete gs._bartasSecondCast; delete gs._zweitzielWurf; delete gs._zweitzielId;
     return;
   }
   const tempInst = engine._trackCard(ctx.spellName, pi, 'hand', heroIdx, -1);
@@ -212,8 +211,7 @@ async function zweitzielAngebot(ctx, cfg) {
   }
 
   engine._untrackCard(tempInst.id);
-  delete gs._spellDamageLog;
-  delete gs._spellExcludeTargets;
+  protokollZurueck();
   delete gs._bartasSecondCast;
   delete gs._zweitzielWurf;
   delete gs._zweitzielId;
@@ -240,7 +238,10 @@ async function alleZieleTreffen(ctx, cfg) {
   if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
   const feld = ctx.cardHeroOwner ?? pi;
   const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
-  if (!hero?.name || hero.hp <= 0 || engine._isHeroEffectSilenced(feld, ctx.cardHeroIdx)) return;
+  // „hit ALL targets": alle Ziele gehören zu EINEM Schlag. Hat die Vergeltung des ersten Treffers ihn eingefroren oder besiegt, treffen die übrigen trotzdem (Stand vor dem ersten Treffer).
+  const stand = engine._trefferAlleStand?.hero === hero && gs._spellDamageLog && engine._trefferAlleStand.log === gs._spellDamageLog ? engine._trefferAlleStand : null;
+  if (!hero?.name || gs.result) return;
+  if (!stand && (hero.hp <= 0 || engine._isHeroEffectSilenced(feld, ctx.cardHeroIdx))) return;
   const spellScript = loadCardEffect(ctx.spellName);
   if (!spellScript?.hooks?.onPlay || !spellErlaubtZweitziel(spellScript)) return;
   const getroffen = ctx.damageTargets || [];
@@ -268,11 +269,17 @@ async function alleZieleTreffen(ctx, cfg) {
   const schild = require('./_arrows-shared').kugelSchildFuerFolgetreffer(engine);
   engine.log(cfg.logTyp || 'alle_ziele', { player: gs.players[pi]?.username, hero: hero.name, attack: ctx.spellName, targets: rest.length });
   const abbruchVorher = gs._spellCancelled;
+  const besiegt = hero.hp <= 0, atkVerlust = besiegt && stand ? (stand.atk || 0) - (hero.atk || 0) : 0;   // mit ihm ging seine Ausrüstung: dieselbe Attack trifft weiter mit dem Wert von vorher
+  const neu = {};   // Status aus der Vergeltung: ruhen, bis alle Ziele getroffen sind
+  const statusRuhen = () => { for (const k of Object.keys(hero.statuses || {})) if (stand && !(k in stand.statuses)) { neu[k] = hero.statuses[k]; delete hero.statuses[k]; } };   // engine-direkt-ok: nur für die Dauer dieses Schlags, danach zurück
+  if (besiegt) { hero._schlaegtZuEnde = true; hero.hp = 1; engine._applyHeroAtkDelta(hero, feld, ctx.cardHeroIdx, atkVerlust); }   // engine-direkt-ok: Buchwert für die Rümpfe der Folgetreffer; der Client sieht weiter 0 HP, Schaden an ihm zählt nicht
   try {
     for (const id of rest) {
+      if (gs.result) break;
+      statusRuhen();
       const flagsVorher = {};
       for (const k of AKTIONS_FLAGS) flagsVorher[k] = gs[k];
-      gs._spellDamageLog = [];
+      gs._spellDamageLog = engine.neuesZielprotokoll(ctx.spellName);
       gs._spellExcludeTargets = alle.filter(x => x !== id);
       gs._bartasSecondCast = true; gs._zweitzielWurf = true; gs._zweitzielId = id; gs._zielAutomatik = true;
       delete gs._spellCancelled;
@@ -300,6 +307,9 @@ async function alleZieleTreffen(ctx, cfg) {
       }
     }
   } finally {
+    if (hero.statuses) Object.assign(hero.statuses, neu);   // engine-direkt-ok: Gegenstück zu `statusRuhen`
+    if (besiegt) { delete hero._schlaegtZuEnde; hero.hp = 0; engine._applyHeroAtkDelta(hero, feld, ctx.cardHeroIdx, -atkVerlust); }   // engine-direkt-ok: Gegenstück zum Buchwert oben
+    delete engine._trefferAlleStand;
     require('./_arrows-shared').kugelSchildVerwerfen(engine, schild);
     delete gs._alleZieleLaeuft; delete gs._alleZielGewaehlt; delete gs._alleMehrziel;
     if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher;

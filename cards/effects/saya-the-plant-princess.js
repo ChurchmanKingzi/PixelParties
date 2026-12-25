@@ -91,7 +91,7 @@ module.exports = {
 
       engine.log('saya_second_cast', { player: ps.username, hero: hero.name, spell: ctx.spellName });
       await engine.announceHookActivation(CARD_NAME, pi);
-      gs._spellDamageLog = [];
+      const protokollZurueck = engine.eigenesZielprotokoll(ctx.spellName);
       require('./_monia-shared').neuerGuss(gs);   // W83a (Al 28.10.): der Zweitguss ist für Cool Rescuer Monia ein EIGENER Effekt (eigenes Angebot, 2 Karten)
       gs._bartasSecondCast = true;
       // Wurde der Erstguss negiert, wirkt der Zweitguss für sich: die Negations-Marken gehören dem Erstguss (danach zurückgestellt).
@@ -120,6 +120,7 @@ module.exports = {
         console.error(`[Engine] Saya second cast error for "${ctx.spellName}":`, err.message);
       }
       engine._untrackCard(tempInst.id);
+      protokollZurueck();
       delete gs._bartasSecondCast;
       if (ctx.wurdeNegiert) for (const [k, v] of _negMarken) { if (v === undefined) delete gs[k]; else gs[k] = v; }
       engine.sync();

@@ -173,7 +173,7 @@ module.exports = {
         TUTOR_TARGET, feld, heroIdx, zoneSlot,
         {
           source: CARD_NAME,
-          isPlacement: true,
+          isPlacement: true, festeZone: true,
           hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
           ...(feld !== pi ? { controller: pi } : {}),
         }

@@ -301,7 +301,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   // `_castSpellImmediately`) — sonst saehe `afterSpellResolved` auch die
   // Ziele des aeusseren Zaubers (Bartas' „exactly 1 target“) und umgekehrt.
   const _aeussererLog = gs._spellDamageLog;
-  gs._spellDamageLog = [];
+  gs._spellDamageLog = engine.neuesZielprotokoll(cardName);
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
   // v1339: dem Gegner zeigen wie beim normalen Spielen – beim Menschen erst am Zusagepunkt (ein Abbruch verrät nichts).
   const _auftritt = engine.gussAuftrittBeginnen(cardName, pi);

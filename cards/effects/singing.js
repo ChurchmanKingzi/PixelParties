@@ -80,11 +80,11 @@ function _leihen(engine, inst, pi) {
   inst.stolenBy = pi;
   inst.stolenFromOwner = alt.controller ?? alt.owner;
   inst.controller = pi;
-  return () => {
+  return engine.leiheMerken(inst, () => {
     for (const k of ['stolenBy', 'stolenFromOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
     inst.owner = alt.owner;
     inst.controller = alt.controller;
-  };
+  });
 }
 
 /** Zusatzaktion, mit der der singende Held einen Effekt mit Aktionskosten bezahlt (Singing wirkt nur in der Main Phase) — `null`, wenn es keine gibt. */

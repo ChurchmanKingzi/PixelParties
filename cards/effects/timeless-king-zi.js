@@ -369,8 +369,7 @@ module.exports = {
       // exactly "regardless of its level". Mirrors Chaos Magic /
       // Victory Phoenix Cannon (incl. resetting the spell-tracking
       // globals so Bartas-style second-casts compose).
-      gs._spellDamageLog = [];
-      gs._spellExcludeTargets = [];
+      const protokollZurueck = engine.eigenesZielprotokoll(oppChoice);
       gs._spellCancelled = false;   // W13 (Q132/Q129): eigener Abbruchmerker für diesen Guss
       // Zi has NO subtype restriction (unlike Chaos Magic) — the chosen
       // Spell may be an Area / Attachment that PLACES ITSELF on the
@@ -435,8 +434,7 @@ module.exports = {
       if (_opgKey && !_abgebrochen) { if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set(); ps._oncePerGameUsed.add(_opgKey); }
       delete gs._spellCancelled;
       delete gs._spellNegatedByEffect;
-      delete gs._spellDamageLog;
-      delete gs._spellExcludeTargets;
+      protokollZurueck();
       delete gs._bartasSecondCast;
       delete gs._spellPlacedOnBoard;
 

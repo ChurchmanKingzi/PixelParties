@@ -36,10 +36,13 @@ function meineGolems(engine, pi) {
     && (c.controller ?? c.owner) === pi);
 }
 
-/** KOSTEN: ALLE meine offenen Golems löschen (frisch gezählt). Rückgabe: Anzahl der gelöschten Kopien (0 = keine). */
+/**
+ * KOSTEN: ALLE meine offenen Golems löschen (frisch gezählt). Rückgabe: Anzahl der WIRKLICH gelöschten Kopien („the number of deleted copies"; von Homecoming & Co. gerettete zählen nicht,
+ * Spielgestalter 25.12.2026) — `null`, wenn keiner das Brett verlassen hat (nichts bezahlt).
+ */
 async function loescheGolems(engine, pi) {
   const golems = meineGolems(engine, pi);
-  if (golems.length === 0) return 0;
+  if (golems.length === 0) return null;
   for (const g of golems) {
     engine._broadcastEvent('play_zone_animation', {
       type: 'explosion', owner: engine.physicalSide(g), heroIdx: g.heroIdx, zoneSlot: g.zoneSlot,
@@ -50,7 +53,8 @@ async function loescheGolems(engine, pi) {
     await engine.actionMoveCard(g, 'deleted', -1, -1, { source: CARD_NAME, sourceOwner: pi });
   }
   engine.sync();
-  return golems.length;
+  if (golems.every(g => g.zone === 'support' && engine.cardInstances.includes(g))) return null;
+  return golems.filter(g => g.zone === 'deleted').length;
 }
 
 module.exports = {
@@ -104,7 +108,7 @@ module.exports = {
     if (!selectedIds || selectedIds.length === 0) return false;
     if (!(validTargets || []).find(t => t.id === selectedIds[0])) return false;
     const anzahl = await loescheGolems(engine, pi);
-    return anzahl > 0 ? { anzahl } : false;
+    return anzahl == null ? false : { anzahl };
   },
 
   async resolve(engine, pi, selectedIds, validTargets, kosten) {
@@ -115,7 +119,8 @@ module.exports = {
 
     // Kosten: ALLE meine Golems loeschen (frisch gezaehlt). Normalweg: schon vor dem Fenster bezahlt (`kosten`).
     const anzahl = kosten ? kosten.anzahl : await loescheGolems(engine, pi);
-    if (!(anzahl > 0)) return { cancelled: true };
+    if (anzahl == null) return { cancelled: true };
+    if (anzahl === 0) { engine.log('remote_detonator', { player: gs.players[pi]?.username, deleted: 0, damage: 0, target: target.cardName }); engine.sync(); return true; }   // alle gerettet: gespielt, kein Schaden
     const schaden = PRO_GOLEM * anzahl;
     const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1 };
 

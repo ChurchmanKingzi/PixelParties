@@ -70,6 +70,10 @@ module.exports = {
     await engine.performAscensionBonus(pi, heroIdx, ['Toughness'], hs);
   },
 
+  // Auch von der Vergeltung des ersten Treffers eingefroren oder besiegt trifft dieselbe Attack noch alle übrigen Ziele (`alleZieleTreffen` prüft den Stand vor dem ersten Treffer).
+  bypassDeadHeroFilterHooks: ['afterSpellResolved'],
+  bypassStatusFilterHooks: ['afterSpellResolved'],
+
   hookPriority: { afterSpellResolved: -100 },   // nach allen anderen Zuhörern (Treffer-Effekte des Hauptwurfs sind dann ausgewertet)
 
   hooks: {

@@ -110,7 +110,7 @@ module.exports = {
     // Gegenspalte, den ich gerade kontrolliere, zaehlt nicht.
     const held = gs.players[info.zoneOwner]?.heroes?.[info.heroIdx];
     if (held?.name && engine?.heroSideOf && engine.heroSideOf(info.zoneOwner, held) === ownerIdx) return false;
-    return true;
+    return creaturesUnderHero(engine, info.zoneOwner, info.heroIdx).length > 0;   // die eingetretene Creature kann schon wieder weg sein (Cute Cat …): dann gibt es kein Ziel mehr
   },
 
   // ── Telekinesis / Sabrina / Cute Spider: nur mit einem gegnerischen Helden, unter dem eine offene Creature steht ──

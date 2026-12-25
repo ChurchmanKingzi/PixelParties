@@ -261,6 +261,7 @@ function hasBounceableDeepsea(gs, playerIdx) {
  */
 async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) {
   if (!inst || inst.zone !== 'support') return { returned: false };
+  engine.leiheBeenden?.(inst);   // mitten in einem geliehenen Effekt (Singing …): sie geht auf die Hand ihres Kontrolleurs, nicht des Nutzers
   const gs = engine.gs;
   // Styx 28.9.: geliehene Helden der Gegenspalte. Eine ueber einen
   // uebernommenen Helden beschworene Kreatur steht physisch auf
@@ -417,8 +418,9 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
     by: sourceName, _skipReactionCheck: true,
   });
 
-  // Untrack the instance — hand uses names only.
+  // Untrack the instance — hand uses names only. `zone` mitnehmen: wer das Objekt noch als Ziel hält (die Attack, zu der Racket Arrow gespielt wurde), darf es nicht mehr auf dem Brett wähnen.
   engine._untrackCard(inst.id);
+  inst.zone = 'hand';
 
   engine.sync();
   await engine._delay(250);
@@ -443,7 +445,7 @@ async function fireReturnedBatch(engine, batch, sourceName) {
       by: sourceName, _skipReactionCheck: true,
     });
   }
-  for (const e of batch) engine._untrackCard(e.inst.id);
+  for (const e of batch) { engine._untrackCard(e.inst.id); e.inst.zone = 'hand'; }
 }
 
 // ─── The signature bounce-place flow ────────
@@ -921,9 +923,9 @@ async function landeNachBounce(ctx, data) {
   const cardName = ctx.cardName;
   const { heroIdx, seite, bouncedName, bouncedLevel, lockSummonsAfter } = data;
   const fps = gs.players[seite];
-  // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch. ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit GLEICHNAMIGER
-  // Creature (auch der gehaltene Platz selbst) ist Landeplatz, vor der ersten leeren (W63a) — und die Karte stapelt sich dort (`zoneEintragen`).
-  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, seite, heroIdx, data.slotIdx, cardName, pi);
+  // Im Fenster belegt worden: das Platzieren entfällt („into the same Support Zone", Spielgestalter 25.12.2026). ★ Al 18.12.2026 (Alice-Teilung): hält der gehaltene Platz
+  // nur GLEICHNAMIGE Creatures, ist er Landeplatz — und die Karte stapelt sich dort (`zoneEintragen`).
+  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, seite, heroIdx, data.slotIdx, cardName, pi, true);
   if (slotIdx < 0) { if (lockSummonsAfter) ps.summonLocked = true; return false; }
 
   // (B) neue Kreatur in den Platz, frische Instanz.

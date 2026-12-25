@@ -104,7 +104,7 @@ async function inOpferzoneBeschwoeren(ctx, platz, opferName) {
   // summonCreatureWithHooks places the card and emits the
   // `summon_effect` shine/particles on the destination slot.
   const res = await engine.summonCreatureWithHooks(
-    CARD_NAME, feld, heroIdx, slot, { source: CARD_NAME, alsZusatzaktion: true, fromHand: true, ...(feld !== pi ? { controller: pi } : {}) },
+    CARD_NAME, feld, heroIdx, slot, { source: CARD_NAME, alsZusatzaktion: true, fromHand: true, festeZone: true, ...(feld !== pi ? { controller: pi } : {}) },
   );
   if (!res?.inst) {
     engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true }); // placement fizzled — refund
