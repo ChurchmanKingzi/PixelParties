@@ -201,8 +201,8 @@ module.exports = {
       const _besitzer = engine.kartenBesitzerVon(inst);
       // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move: gelöscht statt auf die Hand (Stapel des Besitzers).
       if (!engine.ankhotaLoeschtSonderweg(inst, _besitzer, { source: CARD_NAME })) {
-        await engine.handZugangFenster(casterPs, inst.name, { source: CARD_NAME, ohneInstanz: true, nachZugang: () => { aufHand = true; } });
-        if (_besitzer !== pi) engine._tagHandCardOrigin(pi, inst.name, _besitzer);
+        await engine.handZugangFenster(casterPs, inst.name, { source: CARD_NAME, ohneInstanz: true, fromOwnerIdx: _besitzer, nachZugang: () => { aufHand = true; } });
+        if (aufHand && _besitzer !== pi) engine._tagHandCardOrigin(pi, inst.name, _besitzer);
       }
     }
     const platz = { inst, seite: physicalSide, heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };
