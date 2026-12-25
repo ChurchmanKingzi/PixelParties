@@ -467,21 +467,22 @@ module.exports = {
           // Aktivierungskosten („Place 2 Pollution Tokens … to use this Spell", „Pay any amount of Gold when you play this card") vor dem Kettenfenster, wie beim normalen Ausspielen.
           const _bezahlt = await engine.zahleAktivierungskosten(inst);
           if (!_bezahlt) gs._spellCancelled = true;   // Kostenwahl abgebrochen: nichts bezahlt, nichts gewirkt — die Karte geht zurück
-          const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true });
+          const _pfeilGuss = engine.pfeilGuss({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite });
+          const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true, pfeileNachZielwahl: _pfeilGuss.nachZiel });
           if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
           // ★ Befund 30.11.: der performte Spell/die performte Attack liegt während der Auflösung als Wurf des GELIEHENEN Helden im Auflösungsstapel (wie `_castSpellImmediately`) —
           // sonst sah Cheering Rabbit („first Attack or Spell it uses") beim Kaninchen dieses Helden nur Love Shot und gab nie den Bonus (`engine.laufenderWurf`).
           if (!kettenNegiert && _bezahlt) {
             engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
             try {
-              wisdomCostVorab = await engine.mitOffenerWisdom(pi, wisdomCostVorab, () => engine.runHooks('onPlay', {
+              wisdomCostVorab = await engine.mitOffenerWisdom(pi, wisdomCostVorab, () => _pfeilGuss.rumpf(() => engine.runHooks('onPlay', {
                 _onlyCard: inst, playedCard: inst,
                 cardName: chosenName, zone: 'hand',
                 heroIdx: sel.heroIdx, _skipReactionCheck: true,
-              }));
+              })));
             } finally { engine._popResolvingPlay(); }
           }
-          if (chosenCd.cardType === 'Attack' && _pfeileVorher === 0 && (targetHero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diese Attack
+          if (chosenCd.cardType === 'Attack' && _pfeileVorher === 0 && ((targetHero._armedArrows || []).length > 0 || _pfeilGuss.neuePfeile())) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diese Attack
           delete gs._immediateActionContext;
 
           if (gs._spellCancelled && !gs._spellNegatedByEffect) {

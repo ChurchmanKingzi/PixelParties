@@ -66,6 +66,7 @@ module.exports = {
 
   activeIn: ['hand'],
   requiresTarget: true,
+  trefferZiele: () => 2,   // Creature und ihr Hero (Spielgestalter 25.12.2026, Nr. 94): kein Golden Arrow
 
   /** „This Attack's level is reduced by 1 for each of your defeated Heroes." */
   reduceCardLevel(cardData, engine, ownerIdx, inst) {

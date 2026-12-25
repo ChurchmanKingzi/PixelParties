@@ -123,6 +123,7 @@ module.exports = {
 
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte, aber die Wahl eines GEGNERISCHEN Ziels ist Pflicht („Both players take turns choosing targets their opponent controls") — ein geblendeter Held darf nur eigene Ziele waehlen,
   // also ist sie unter Blinded nicht spielbar (Vertrag `blindedEigeneZiele`, `engine.blindedAttackSpellGesperrt`).
+  trefferZiele: () => 2,   // mindestens zwei Ziele: kein Golden Arrow (Nr. 15)
   requiresTarget: true,
   blindedEigeneZiele: false,
 

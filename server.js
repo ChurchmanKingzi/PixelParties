@@ -10568,7 +10568,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): „ERST das Ziel wählen, DANN werden die Pfeile und Topaz angeboten! Nach der Zielwahl kann man dann nicht mehr abbrechen." Eine Attack mit Zielwahl
     // (`requiresTarget`) bietet Pfeile/Magic Topaz/Bow of the Hunt Goddess nicht in diesem Fenster an, sondern erst nach der bestätigten Zielwahl (`engine._pfeilFensterNachZielwahl`); der Zustand dafür
     // (`gs._pfeilFenster`) steht unten, sobald die Karte nicht in der Kette negiert wurde. Ohne Zielwahl (Flächen-/Ohne-Ziel-Attacks), ohne Helden oder über eine Kreatur gewirkt: wie bisher.
-    const _pfeileNachZiel = cardData.cardType === 'Attack' && script?.requiresTarget === true && !heroless && !_viaCreature && Number.isInteger(heroIdxPub) && heroIdxPub >= 0;
+    const _pfeileNachZiel = cardData.cardType === 'Attack' && (script?.requiresTarget === true || script?.pfeileNachWahl === true) && !heroless && !_viaCreature && Number.isInteger(heroIdxPub) && heroIdxPub >= 0;
     let chainResult;
     try {
     chainResult = _kostenAbbruch ? { negated: false, chainFormed: true, fizzled: false } : await room.engine.executeCardWithChain({
@@ -10790,6 +10790,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // ★ 17.11.2026 (ARW-01): sobald das Pfeil-Fenster nach der Zielwahl offen war, gibt es keinen Abbruch mehr — Pfeile/Gold sind verbraucht, die Attack ist gespielt (spaetere Abbrueche der
     // Skripte lassen nur den restlichen Effekt aus, geben die Karte aber nicht auf die Hand zurueck).
     if (gs._pfeilFenster?.geoeffnet && gs._spellCancelled) delete gs._spellCancelled;
+    // Ebenso Pfeile aus dem Fenster beim Ausspielen (Attacks ohne Zielwahl): Muscle Training, dem Rainbow's Arrow das letzte Fighting weggezogen hat, ist gespielt.
+    if (gs._spellCancelled && !_kostenAbbruch && cardData.cardType === 'Attack' && gs.players[heroOwner]?.heroes?.[heroIdxPub]?._arrowsChainedCount != null) delete gs._spellCancelled;
 
     if (gs._spellCancelled && !_kostenAbbruch && room.engine.abbruchWarNegation(_negStandSpell)) delete gs._spellCancelled;   // Schutzfenster nahm alle Ziele: gespielt, nicht abgebrochen
 

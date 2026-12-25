@@ -20,6 +20,12 @@ module.exports = {
   // unter der Schadenssperre (`ps.damageLocked`) unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; Sperr-Stutzen `engine._cardBlockedBySearchLock`).
   blockedByDamageLock: true,
   requiresTarget: true,
+  /** Zahl der getroffenen Ziele nach der Wahl (Golden Arrow: „hits exactly 1 target"). */
+  trefferZiele: (engine, ids) => ids.reduce((n, id) => {
+    const [, seite, hi] = /^hero-(\d+)-(\d+)$/.exec(id) || [];
+    return seite === undefined ? n : n + 1 + engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.heroIdx === +hi && engine.physicalSide(c) === +seite
+      && hasCardType(c.counters?._cardDataOverride || engine._getCardDB()[c.name], 'Creature')).length;
+  }, 0),
   // ^ W16f (M02-04): Blinded-Sperre (wie Quick Attack) - die Karte wählt Ziele ("Choose a target" / "Choose up to 2 Heroes").
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.

@@ -226,7 +226,7 @@ async function zweitzielAngebot(ctx, cfg) {
       cardName: ctx.spellName, zone: 'hand', heroIdx,
       _skipReactionCheck: true,
     });
-    if (hasCardType(spellData, 'Attack') && _pfeileVorher === 0 && (hero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile, die erst in DIESEM Fenster scharf wurden, gelten nur für den Zweitwurf
+    if (hasCardType(spellData, 'Attack') && _pfeileVorher === 0 && ((hero._armedArrows || []).length > 0 || hero._arrowsChainedCount != null)) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile, die erst in DIESEM Fenster scharf wurden, gelten nur für den Zweitwurf
   } catch (err) {
     console.error(`[Engine] ${cfg.heldName} second cast error for "${ctx.spellName}":`, err.message);
   } finally {
