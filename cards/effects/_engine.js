@@ -26878,7 +26878,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _schadensVorschau(inst, config, pi, einzel) {
     if (config.baseDamage == null || !(config.baseDamage >= 0)) return;
     const wer = config.attackerSourceOverride || inst;   // Javelin Throw & Co.: der schlagende Hero, nicht die Karte
-    const est = Math.min(loadCardEffect(inst.name)?.damageCap ?? Infinity, this.estimateDamage(pi, wer.heroIdx ?? inst.heroIdx, config.baseDamage, this._zielwahlSchadenstyp(inst, config) || 'normal', { isSingleTarget: einzel, heroOwner: wer.heroOwner ?? inst.heroOwner, quelle: inst.name, ohne: config.vorschauOhne }));
+    const est = Math.min(loadCardEffect(inst.name)?.damageCap ?? Infinity, this.estimateDamage(pi, wer.heroIdx ?? inst.heroIdx, config.baseDamage, this._zielwahlSchadenstyp(inst, config) || 'normal', { isSingleTarget: einzel, heroOwner: wer.heroOwner ?? inst.heroOwner, quelle: inst, ohne: config.vorschauOhne }));
     if (est === config.baseDamage || !(config.baseDamage > 0 || /(?<![\d.])0(?!\d)[^.\d\n]*\bdamage/.test(config.description || ''))) return;
     const base = String(config.baseDamage);
     const bonusNote = est > config.baseDamage ? ` (${base}+${est - config.baseDamage})` : '';
