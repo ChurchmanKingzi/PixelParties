@@ -45399,7 +45399,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         let creatureCasterInstId = null;
         if (card.cardType === 'Spell') {
           const casters = (gameState.creatureSpellCasters || [])
-            .filter(c => (c.eligibleHandCards || []).includes(card.name));
+            .filter(c => (c.owner ?? myIdx) === myIdx && (c.eligibleHandCards || []).includes(card.name));   // eine übernommene Kreatur liegt drüben: Klick auf die Karte
           if (casters.length > 0) {
             const supEls2 = document.querySelectorAll('[data-support-zone]');
             for (const el of supEls2) {

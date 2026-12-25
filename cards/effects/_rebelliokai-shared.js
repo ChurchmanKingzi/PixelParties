@@ -256,7 +256,16 @@ function rueckholGesperrt(engine, pi) {
   return !!engine.gs.players[pi]?.handLocked || !!engine._isSearchBlocked?.(pi, {}, 'discard') || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi);
 }
 
+/** Bleibt nach dem Löschen EINER `kosten`-Karte noch eine „Rebelliokai" Creature in der Ablage? Sonst täte die Karte nichts („… as you have … in your discard pile") und ist nicht spielbar. */
+function zaehltNachKosten(engine, pi, kosten) {
+  const ablage = engine.gs.players[pi]?.discardPile || [];
+  // Eine umbenannte Karte (Future Tech Prototypes) zahlt zuerst, dann bleibt die echte liegen.
+  if (require('./_future-tech-shared').zaehleInAblage(engine.gs, pi, kosten) >= 2 && ablage.includes(kosten)) return true;
+  return ablage.some(n => n !== kosten && isRebelliokaiCreature(n, engine));
+}
+
 module.exports = {
+  zaehltNachKosten,
   rueckholGesperrt,
   REBELLIOKAI_ARCHETYPE,
   DISCARD_SOURCE_TAG,

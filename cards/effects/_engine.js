@@ -32126,15 +32126,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     const heroPs = gs.players[heroOwner];
     const hero = heroPs?.heroes?.[heroIdx];
     if (!hero?.name) return null;
+    // Wirkt eine KREATUR den Spell (Wolflesia, s. u.), zählt ihr Kontrolleur; wem der Hero ihrer Spalte gehört, ist egal (übernommene Wolflesia).
+    const _kreaturWirkt = opts.kreaturWirkerId != null && this.kreaturWirktZauber(pi, opts.kreaturWirkerId, heroOwner, heroIdx, cardData);
     // W19b (Al, 19.10.): Kontrolleffekte koennen ausdruecklich ausschliessen, mit dem Helden Attacks/Spells auszufuehren
     // (`_kontrollRechte.zauber/attacken === false`) — dann darf der Kontrolleur ihn nicht dafuer nutzen (Welle 20: der Besitzer ohnehin nicht).
-    { const _kr = this.kontrollRechte(heroOwner, heroIdx);
+    if (!_kreaturWirkt) { const _kr = this.kontrollRechte(heroOwner, heroIdx);
       if ((cardData.cardType === 'Spell' && !_kr.zauber) || (cardData.cardType === 'Attack' && !_kr.attacken)) return null; }
     // ★ W20a (Al, 20.10.): „nur der aktuelle Kontrolleur eines Heroes darf mit ihm casten“ — ein Held unter fremder Kontrolle (Charme, Golden Apple, Love Shot,
     // Styx, Paraseed …) wirkt fuer seinen BESITZER weder Zauber noch Attacken; er wirkt sie wieder, sobald der Besitzer ihn wieder kontrolliert. Der Kontrolleur
     // wirkt ueber den `charmed`-Weg (`charmedOwner`, `hero.charmedBy === pi`). Love Shot stempelt `charmedBy = pi` auch an Helden der EIGENEN Spalte, dann
     // ist `pi` der Kontrolleur. (`controlledBy` — Controlled Attack: nur Abilities/Heldeneffekt — gibt keine Zauberkontrolle, `heroSideOf` ignoriert es.)
-    if ((cardData.cardType === 'Spell' || cardData.cardType === 'Attack') && this.heroSideOf(heroOwner, hero) !== pi) return null;
+    if (!_kreaturWirkt && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') && this.heroSideOf(heroOwner, hero) !== pi) return null;
     // ★ W20c (Al, 20.10.): „nur der aktuelle Kontrolleur darf mit einem Hero Creatures beschwören“ — dasselbe fuer die Beschwoerung aus der Hand: ein abgegebener
     // eigener Held (Charme, Golden Apple, Love Shot, Styx, Paraseed …) beschwoert fuer seinen BESITZER nichts, solange der Gegner ihn kontrolliert.
     // Ausnahme bleibt das PLATZIEREN (Kartentext „place“: Deepsea-Tausch, Tribut-Plaetze …): der Held ist dort nur Adresse, kein aktionsfaehiger Beschwoerer
@@ -32173,7 +32175,6 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `bypassesCasterRequirement` (Wolflesia; `opts.kreaturWirkerId` = die gewählte Kreatur, geprüft in `kreaturWirktZauber`), gelten die Einschränkungen am Helden ihrer Spalte
     // nicht — Heldenstatus (Frost, Betäubung, Nulled, Silenced …), Nasty Prank, `canPlayCard` von Heldenskript und Ausrüstung (Kogarasu …). Wie `effektGussKartenSperre` mit `kreatur`
     // (Skeleton Wizard/Priest, Demon's Gate, Chaorc). Ein besiegter Held bleibt eine Sperre (die Aktion wird weiter an seinem Platz gebucht).
-    const _kreaturWirkt = opts.kreaturWirkerId != null && this.kreaturWirktZauber(pi, opts.kreaturWirkerId, heroOwner, heroIdx, cardData);
     const heroIncapacitated = hero.hp <= 0 || (!_kreaturWirkt && (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound));
     if (heroIncapacitated) {
       const cardScript = loadCardEffect(cardData.name);
@@ -32349,7 +32350,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // If charmedOwner is set, verify the hero is actually charmed by this player
-    if (opts.charmedOwner != null && hero.charmedBy !== pi && !_tauschplatz) return null;
+    if (opts.charmedOwner != null && hero.charmedBy !== pi && !_tauschplatz && !_kreaturWirkt) return null;
 
     // Combo lock — Styx 28.9.: auch geliehene Helden, mit Seite
     // (jetzt in `heldAktionGesperrt` oben)
@@ -39070,6 +39071,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    *
    * Returns true on success, false if the index is out of range,
    * the destination is hand-locked, or the move otherwise fails.
+   * `opts.verpufft` = true: nichts übergeben, aber der Effekt ist aufgelöst (Ambush the Scout, Erste-Runden-Schutz) — „once per turn" ist verbraucht.
    */
   async actionTransferCardToOppHand(fromPi, handIdx, opts = {}) {
     const fromPs = this.gs.players[fromPi];
@@ -39082,7 +39084,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Spielgestalter 16.12.2026: die Sperre der Gegnerhand (Slow, Spreading Rumor, At the Source of the Light) verbietet auch, ihm Karten auf die Hand zu legen.
     if (require('./_gegnerhand-sperre').gegnerHandGesperrt(this.gs, fromPi)) { this.log('hand_gift_blocked', { player: fromPs.username, reason: 'opponent hand locked', by: opts.source || opts.sourceName || null }); return false; }
     // ★ Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — dem Geschuetzten kann keine Karte auf die Hand gelegt werden (Welle 11); die Karte verpufft (Cool Presents: gespielt, Preis bezahlt).
-    if (this.ersterZugGeschuetzt(toPi, fromPi)) { this.log('hand_gift_blocked', { player: fromPs.username, reason: 'first-turn protection', by: opts.source || opts.sourceName || null }); return false; }
+    if (this.ersterZugGeschuetzt(toPi, fromPi)) { opts.verpufft = true; this.log('hand_gift_blocked', { player: fromPs.username, reason: 'first-turn protection', by: opts.source || opts.sourceName || null }); return false; }
 
     // Reaktionsfenster (Ambush the Scout), Kategorie 'insert':
     // jemandem eine Karte IN die Hand zu legen zählt laut Als Ruling
@@ -39091,6 +39093,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Geben geöffnet — ein Fenster je Karte würde den Gegner mit derselben Frage mehrfach unterbrechen.
     if (!opts.windowChecked && await this.checkHandInteractionReaction(toPi, 'insert',
           { byPi: fromPi, count: 1, sourceName: opts.source || opts.sourceName })) {
+      opts.verpufft = true;
       return false;
     }
 
@@ -62536,13 +62539,16 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Compute eligible hand cards by walking hand × the type's filter.
       // Mirrors the per-type computation in `getAdditionalActions`.
+      const seite = this.physicalSide(inst);
       const eligibleNames = [];
       const seen = new Set();
       for (let kopie = 0; kopie < (ps.hand || []).length; kopie++) {
         const cn = ps.hand[kopie];
         if (seen.has(cn)) continue;
         const cd = cardDB[cn];
-        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, handIdx: kopie }))) {
+        // Angeboten wird, was der Server annimmt: dieselbe Prüfung (keine Reactions/Surprises, Wirts-Hero nicht besiegt, Sperren).
+        if (cd && (!config.filter || config.filter(cd, { engine: this, playerIdx, heroIdx: inst.heroIdx, provider: inst, handIdx: kopie }))
+            && this.validateActionPlay(playerIdx, cn, kopie, inst.heroIdx, ['Spell', 'Attack'], { kreaturWirkerId: inst.id, ...(seite !== playerIdx ? { charmedOwner: seite } : {}) })) {
           seen.add(cn);
           eligibleNames.push(cn);
         }
@@ -62550,6 +62556,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       result.push({
         creatureInstId: inst.id,
         cardName: inst.name,
+        owner: seite,
         heroIdx: inst.heroIdx,
         zoneSlot: inst.zoneSlot,
         eligibleHandCards: eligibleNames,

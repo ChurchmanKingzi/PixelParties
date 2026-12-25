@@ -138,18 +138,27 @@ test('Wird der Dragoneer geopfert, um eine „Drago"-Kreatur zu beschwören: 1 K
   const t = neu({ brett: [CARD], deck: ['X1', 'X2'], hand: [] });
   const dr = t.inst[0];
   const vorher = t.ps.hand.length;
+  t.e._beforeSummonInFlight = { cardName: 'Red Dragoneer', playerIdx: 0, turn: t.e.gs.turn };   // das Opfer zahlt gerade diese Beschwörung
   assert.equal(await t.e.opfereKreatur(dr, { name: 'Red Dragoneer', owner: 0, heroIdx: 0 }), true);   // echtes Opfer: gezogen wird erst, wenn er wirklich weg ist
   assert.equal(t.ps.hand.length, vorher + 1);
+});
+
+test('Geopfert für den EFFEKT einer „Drago"-Kreatur (Green Dragoneer), nicht für eine Beschwörung: nichts ziehen', async () => {
+  const t = neu({ brett: [CARD], deck: ['X1', 'X2'], hand: [] });
+  assert.equal(await t.e.opfereKreatur(t.inst[0], { name: 'Green Dragoneer', owner: 0, heroIdx: 0 }), true);
+  assert.equal(t.ps.hand.length, 0);
 });
 
 test('Geopfert für eine Nicht-Drago-Kreatur oder fremdes Opfer: nichts ziehen', async () => {
   const t = neu({ brett: [CARD], deck: ['X1', 'X2'], hand: [] });
   const dr = t.inst[0];
+  t.e._beforeSummonInFlight = { cardName: 'Archer of Teocuilatl', playerIdx: 0, turn: t.e.gs.turn };
   await t.e.runHooks('onCreatureSacrificed', {
     creature: dr, cardName: CARD, owner: 0, heroIdx: 0, zoneSlot: 0,
     source: { name: 'Archer of Teocuilatl', owner: 0, heroIdx: 0 }, _skipReactionCheck: true,
   });
   assert.equal(t.ps.hand.length, 0, 'Archer ist keine Drago-Kreatur');
+  delete t.e._beforeSummonInFlight;
   await t.e.runHooks('onCreatureSacrificed', {
     creature: dr, cardName: CARD, owner: 0, heroIdx: 0, zoneSlot: 0,
     source: { name: 'Fireball', owner: 0, heroIdx: 0 }, _skipReactionCheck: true,
@@ -159,6 +168,7 @@ test('Geopfert für eine Nicht-Drago-Kreatur oder fremdes Opfer: nichts ziehen',
 
 test('Anderes Opfer (nicht der Dragoneer selbst) löst das Ziehen nicht aus', async () => {
   const t = neu({ brett: [CARD, EIER[0]], deck: ['X1', 'X2'], hand: [] });
+  t.e._beforeSummonInFlight = { cardName: 'Red Dragoneer', playerIdx: 0, turn: t.e.gs.turn };
   await t.e.runHooks('onCreatureSacrificed', {
     creature: t.inst[1], cardName: EIER[0], owner: 0, heroIdx: 0, zoneSlot: 1,
     source: { name: 'Red Dragoneer', owner: 0, heroIdx: 0 }, _skipReactionCheck: true,

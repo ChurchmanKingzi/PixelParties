@@ -63,10 +63,8 @@ module.exports = {
     });
     if (!result || result.cancelled || result.handIndex == null) return false;
 
-    const ok = await engine.actionTransferCardToOppHand(pi, result.handIndex, {
-      source: CARD_NAME,
-    });
-    if (!ok) return false;
+    const gabe = { source: CARD_NAME };
+    if (!(await engine.actionTransferCardToOppHand(pi, result.handIndex, gabe))) return !!gabe.verpufft;   // negiert (Ambush the Scout): „once per turn" ist verbraucht
 
     engine.log('chatty_town_guard_gift', {
       player: ps.username, gifted: result.cardName,

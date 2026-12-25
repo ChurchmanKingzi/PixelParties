@@ -347,8 +347,9 @@ test('Wolflesia (Zusatzaktion „Decay/Support Spell Stufe ≤ 3"): Lv4-Spells s
   const wolf = require('../cards/effects/wolflesia-the-canine-flower');
   const MISSION = 'Mission of the Light Brigade';   // Support Magic Lv4
   const ANDRO = 'Androphobia';                      // Decay Magic Lv4 (Reaction) — kein Support
-  const lauf = async (mod, hand, offsets) => {
+  const lauf = async (mod, hand, offsets, reaction = false) => {
     const t = neu({ hand }); MOD[mod](t);
+    if (!reaction) t.e._getCardDB()[ANDRO].subtype = 'Normal';   // hier nur als Decay-Spell der Stufe 4 (Reactions wirkt Wolflesia nicht von der Hand, s. u.)
     if (offsets) t.gs.players[0]._handLevelOffsetsTransient = offsets;
     const inst = t.e._trackCard('Wolflesia, the Canine Flower', 0, 'support', 0, 1); inst.zone = 'support';
     inst.counters.attachedHero = 'Rafflesia, the Poison Princess'; inst.counters.currentHp = 100;
@@ -362,6 +363,7 @@ test('Wolflesia (Zusatzaktion „Decay/Support Spell Stufe ≤ 3"): Lv4-Spells s
   assert.deepEqual(await lauf('castle', hand), [HM, MISSION].sort(), 'Castle: Mission (Support) aktuell Lv3 → ja; Androphobia (Decay) bleibt Lv4');
   assert.deepEqual(await lauf('ethan', hand), [ANDRO, HM, MISSION].sort(), 'Ethan: jede Kopie in der Hand −1 → beide Lv3');
   assert.deepEqual(await lauf('beide', hand), [ANDRO, HM, MISSION].sort());
+  assert.deepEqual(await lauf('ethan', hand, null, true), [HM, MISSION].sort(), 'als Reaction nie angeboten — der Server nähme sie nicht an');
   // je Kopie: zwei Mission, nur EINE per Handrabatt gesenkt
   assert.deepEqual(await lauf('ohne', [MISSION, MISSION]), []);
   assert.deepEqual(await lauf('ohne', [MISSION, MISSION], { 1: -1 }), [MISSION], 'die rabattierte Kopie genügt');

@@ -14,7 +14,7 @@
 //      discard pile back into your deck" — beide ueber `waehleUndMischen`.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, sameCardName, jeNameEinmal } = require('./_hooks');
+const { isPileCreature, sameCardName, jeNameEinmal } = require('./_hooks');   // gemischt, nicht beschworen: auch Artifact und Surprise Creatures zahlen
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 /** Creatures der Ablage, entdoppelt nach Namen (Galerie-Form). */
@@ -25,7 +25,7 @@ function ablageKreaturen(engine, pi, ausser = []) {
   for (const n of (ps?.discardPile || [])) {
     if (ausser.some(a => sameCardName(a, n))) continue;   // Queen of Kings [B] und [W] sind EIN Name
     const cd = db[n];
-    if (!cd || !isSummonablePileCreature(cd)) continue;
+    if (!isPileCreature(cd)) continue;
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
   }
   return [...zaehler.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, source: 'discard', count }));
