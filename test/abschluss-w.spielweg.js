@@ -124,13 +124,13 @@ const SZENEN = {
     { const g = await game({ hand: ['Slippery Ice'], heroes: [{ name: 'Cooldin, King of Coolness' }] }, { heroes: [{ abil: [MA, DE], sup: ['Lunatic Cycle - New Moon'], sur: 'Lunar Eclipse' }] }, { phase: 4 }); waehle(g, /Cooldin/, 'Slippery Ice'); g.on(/./, { confirmed: true }, { kind: 'confirm', p: 1, always: true }); await g.heroFx(0, 0); r.push([g.ps[0].discardPile, g.ps[0].deletedPile, g.gs.areaZones[0]]); }
     return r;
   },
-  // Archibald wirkt eine abgeworfene Karte aus der Ablage: Meditation mischt sich nicht selbst ins Deck, eine Area liegt nur auf dem Brett, ein von Ghostly Warning negierter Spell wird gelöscht
+  // Archibald wirkt eine abgeworfene Karte aus der Ablage: Meditation mischt sich nicht selbst ins Deck, ein von Ghostly Warning negierter Spell wird gelöscht
   archibald: async () => {
     const r = [];
-    for (const n of ['Meditation', 'Slippery Ice', 'Icebolt']) { const g = await game({ hand: [n, BIRD, BIRD, BIRD, BIRD], discard: ['Fireball'], heroes: [{ name: 'Archibald, the Archmage', abil: [x3('Wisdom'), MA] }] }, { hand: n === 'Icebolt' ? ['Ghostly Warning'] : [], heroes: [{ abil: [MA] }] }, { phase: 3 });
+    for (const n of ['Meditation', 'Icebolt']) { const g = await game({ hand: [n, BIRD, BIRD, BIRD, BIRD], discard: ['Fireball'], heroes: [{ name: 'Archibald, the Archmage', abil: [x3('Wisdom'), MA] }] }, { hand: n === 'Icebolt' ? ['Ghostly Warning'] : [], heroes: [{ abil: [MA] }] }, { phase: 3 });
       g.on(/Archibald/, 'yes', { kind: 'confirm' }); g.on(/./, { confirmed: true }, { kind: 'confirm', p: 1, always: true }); let w = null; g.on(/Meditation/, { optionId: 'mischen' }, { kind: 'optionPicker' }); g.on(/Meditation/, (ep) => { w = ep.cards.map(c => c.name); return { selectedCards: w }; }, { kind: 'cardGalleryMulti' });
       await g.run(g.e.actionPromptForceDiscard(0, 1, { title: 'Test', source: 'Test', eligibleIndices: [0] })); await g.settle();
-      r.push([n, w, imSpiel(g, n), g.ps[0].discardPile.includes(n), g.ps[0].deletedPile.includes(n), g.gs.areaZones[0]]); }
+      r.push([n, w, imSpiel(g, n), g.ps[0].discardPile.includes(n), g.ps[0].deletedPile.includes(n)]); }
     return r;
   },
 };

@@ -146,6 +146,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   const rahmen = engine.innererGuss(ctx.cardOwner, cardName, { heroIdx: ctx.cardHeroIdx, heroOwner: feld });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
   gs._immediateActionContext = true;
   gs._archibaldCasting = true;
+  engine.ablageVerdecken(ctx.cardOwner, cardName);   // die gewirkte Karte zählt und wählt sich nicht selbst (Meditation mischte sich sonst ins Deck und lag zugleich im Löschstapel)
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
   // ★ v1476 (Als Vorgabe 28.9.: „ändere das bei Archibald unbedingt
   // auch!"): dasselbe Muster wie v1469 in `_castSpellImmediately`. Der
@@ -163,7 +164,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   const _cancelVorher = gs._spellCancelled;
   gs._spellCancelled = false;   // W13 (Q129): eigener Abbruchmerker für diesen Guss
   let abgebrochen = false;
-  let kettenNegiert = false, limitBleibt = false;
+  let kettenNegiert = false, limitBleibt = false, geloescht = false;
   // Schulstufe des Wirkers von SEINER Brettseite lesen (übernommener Archibald, `effectiveSchoolLevelForCaster`).
   const _wirkerVorher = gs._wirkerSeite;
   gs._wirkerSeite = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld };
@@ -183,12 +184,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     if (_pk.negated) {
       kettenNegiert = true;
       gs._spellNegatedByEffect = true;
-      if (_pk.negatedToDeleted) {
-        const _ablage = gs.players[ctx.cardOwner]?.discardPile || [];
-        const _i = _ablage.lastIndexOf(cardName);
-        // Engine-direkt: Umleitung „negiert → gelöscht" über die Stapel-Schicht (Regelfolge der Negation, keine Entnahme durch einen Effekt → Sperren umgangen wie bisher).
-        if (_i >= 0 && engine.takeFromPileSync(ctx.cardOwner, 'discard', _i, { _bypassPileLock: true, _bypassDiscardLock: true, source: 'Archibald' })) engine.legeInStapel(ctx.cardOwner, 'deleted', cardName);
-      }
+      geloescht = !!_pk.negatedToDeleted;
     }
     // Befund 30.11.: der Nachguss liegt während seiner Auflösung als gespielte Karte Archibalds im Auflösungsstapel (wie `_castSpellImmediately`) — sonst sah Cheering Rabbit
     // („first Attack or Spell") ihn nie als Spell dieses Helden (+50 fehlten bzw. hingen am zufällig gleichnamigen äußeren Zauber, `engine.laufenderWurf`).
@@ -224,9 +220,12 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   } catch (err) {
     console.error(`[Archibald] cast of "${cardName}" threw:`, err.message);
   } finally {
-    // Der Spell hat sich aufs Brett gelegt (Divine Gift): dann liegt er nicht mehr in der Ablage.
-    if (rahmen.ende({ abgebrochen }).aufsBrett) {
-      engine.takeFromPileSync(ctx.cardOwner, 'discard', cardName, { last: true, _bypassPileLock: true, _bypassDiscardLock: true, source: CARD_NAME });
+    engine.ablageAufdecken(ctx.cardOwner, cardName);
+    // Der Spell hat sich aufs Brett gelegt (Divine Gift) oder selbst gelöscht: dann liegt er nicht mehr in der Ablage. In der Kette negiert + „delete it" (Ghostly Warning): in den Löschstapel.
+    // Regelfolge, keine Entnahme durch einen Effekt → Sperren umgangen.
+    if (rahmen.ende({ abgebrochen }).aufsBrett || geloescht) {
+      const weg = engine.takeFromPileSync(ctx.cardOwner, 'discard', cardName, { last: true, _bypassPileLock: true, _bypassDiscardLock: true, source: CARD_NAME });
+      if (weg && geloescht) engine.legeInStapel(ctx.cardOwner, 'deleted', cardName);
     }
     if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
     gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
