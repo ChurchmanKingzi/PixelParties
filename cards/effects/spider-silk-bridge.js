@@ -70,8 +70,8 @@ async function discardFaceUp(engine, inst, reason) {
     fromHeroIdx: inst.heroIdx,
   });
   engine.zoneEntnehmen(ps, inst.heroIdx, null, inst.name, { art: 'surprise', index: idx });
+  engine._untrackCard(inst.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
   engine.legeInStapel(ablage, 'discard', inst.name);
-  engine._untrackCard(inst.id);
   engine.log('spider_silk_bridge_consumed', {
     player: engine.gs.players[kontrolleur(engine, inst)]?.username ?? ps.username, reason,
   });

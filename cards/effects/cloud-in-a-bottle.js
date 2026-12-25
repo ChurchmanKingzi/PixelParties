@@ -193,6 +193,11 @@ module.exports = {
     onChainResolve: (ctx) => { _clear(ctx._engine.gs); },
     onAnyActionResolved: (ctx) => { _clear(ctx._engine.gs); },
     afterSpellResolved: (ctx) => { _clear(ctx._engine.gs); },
+    // Auch Creature-, Potion-, Artifact- und sonstige aktive Effekte beenden eine Quelle (zwei gleichnamige Creatures nacheinander: beide werden angeboten).
+    afterCreatureEffect: (ctx) => { _clear(ctx._engine.gs); },
+    afterPotionUsed: (ctx) => { _clear(ctx._engine.gs); },
+    afterArtifactUsed: (ctx) => { _clear(ctx._engine.gs); },
+    onActiveEffectUsed: (ctx) => { _clear(ctx._engine.gs); },
     onTurnStart: (ctx) => { _clear(ctx._engine.gs); },
   },
 };

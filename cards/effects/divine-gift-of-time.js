@@ -66,7 +66,7 @@ function queueTimeRescue(engine, ps, pi, names, viaPush) {
   // ★ W21a (Al, 20.10.2026: „ja"): ohne einen Wirker-Helden mit Magic Arts 2 (eigener oder uebernommener) wird die Karte nicht angeboten.
   if (!engine.hookReaktionWirkerVorhanden(pi, CARD_NAME)) return;
   // Defensive — bail if there are no rescuable names.
-  const cleaned = (names || []).filter(n => n && n !== CARD_NAME);
+  const cleaned = (names || []).filter(Boolean);   // auch eine zweite Gift of Time; die gespielte selbst fragt nie (`divineGift` ist dann verbraucht)
   if (cleaned.length === 0) return;
 
   if (engine.darkOceanBlocksReaction(pi, null)) return;   // Dark Ocean: keine Antwort auf den Effekt einer gegnerischen Creature

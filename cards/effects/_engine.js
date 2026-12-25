@@ -16022,6 +16022,7 @@ class GameEngine {
     const suche = {
       source: title,
       reveal: false,
+      shuffle: false,   // gemischt wird unten, erst nach dem Zeigen
       _aufdeckFenster: () => this.revealSearchedCards(playerIdx, [cardName], title, { _aufdeckGemeldet: true, ohneFlug: true }),
       _aufdeckOut: _out,
       searchSpec: opts.searchSpec || this._suchSpecAusWahl(playerIdx, cardName, title) || { label: `copy of ${cardName}`, filter: (cd, n) => n === cardName },   // ohne Auswahl: genau diese Karte
@@ -21471,6 +21472,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     this.sync();
+    // Gezielt aus dem Deck gewählte Karten = im Deck gesucht: danach mischen (Such-Konvention, wie `actionAddCardFromDeckToHand`).
+    if (milledCards.length > 0 && opts.shuffle !== false && (opts.targetCardName || opts.targetCardNames?.length)) this.shuffleDeck(playerIdx, 'main');
     return milledCards;
   }
 
@@ -38377,6 +38380,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.ohneHandZugang) opts = { ...opts, _skipSurpriseCheck: true, ohneZugangsFenster: true };
     const ps = this.gs.players[pi];
     if (!ps) return false;
+    // Such-Konvention (Al, Q176: „wie alle anderen Suchkarten"): nach dem Suchen im Deck wird gemischt. Mehrfach-Tutoren und „oberste Karte aufgedeckt" (`_noKrates`) sagen selbst, ob.
+    const mischen = opts.shuffle ?? !opts._noKrates;
     if (this.gs._itemLockOffen?.pi === pi) await this.itemLockFordern(pi);   // Welle 12 (Q92): Item-Lock-Kosten VOR der Hand-Bewegung
     // Hand lock gates every mechanism that adds cards to the caster's
     // hand — draws (actionDrawCards), tutors (this function), and any
@@ -38407,7 +38412,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts._skipSurpriseCheck) {
       const preSearchResult = await this._checkSurpriseBeforeOppDeckSearch(pi, cardName);
       if (preSearchResult?.searchRedirected) {   // die Suche ist geschehen, nur hat jemand anders die Karte: für den Aufrufer wie bei Krates erledigt (Einmal-Limit verbraucht)
-        if (opts.shuffle) this.shuffleDeck(pi, 'main');
+        if (mischen) this.shuffleDeck(pi, 'main');
         this.sync();
         return 'krates';
       }
@@ -38440,7 +38445,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       _fensterSchonGezeigt = _ereignis.fensterGezeigt;
       if (opts._aufdeckOut) opts._aufdeckOut.fensterGezeigt = _ereignis.fensterGezeigt;
       if (_ereignis.geloescht.includes(cardName)) {
-        if (opts.shuffle) this.shuffleDeck(pi, 'main');
+        if (mischen) this.shuffleDeck(pi, 'main');
         this.sync();
         return 'geloescht';   // truthy: der Effekt „hat gesucht"; die Karte liegt im Gelöscht-Stapel, NICHT auf der Hand
       }
@@ -38449,7 +38454,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — nach dem Aufdecken, vor dem Verschieben (wie Atta): die Karte wird aus dem Deck GELÖSCHT.
     if (!opts.ohneZugangsFenster && await this.handZugangErsatz(pi, cardName, { art: 'deck', source: opts.source || null, ziel: { pile: 'deck', owner: pi } })) {
       await this.deleteFromPile(pi, 'deck', cardName, { source: 'Vampire on Fire', sourceOwner: this.opponentOf(pi) });
-      if (opts.shuffle) this.shuffleDeck(pi, 'main');
+      if (mischen) this.shuffleDeck(pi, 'main');
       this.sync();
       return 'geloescht';   // wie Atta: truthy — der Effekt „hat gesucht", die Karte liegt im Gelöscht-Stapel
     }
@@ -38506,7 +38511,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!opts.ohneHandZugang) this.noteDeckTutor(pi, cardName, opts.source || null, opts.searchSpec || null);
     if (!opts.ohneZugangsFenster) this.noteHandZugangAusStapel(pi, cardName, { pile: 'deck', source: opts.source || null });   // W72a: Control Monitors
 
-    if (opts.shuffle) this.shuffleDeck(pi, 'main');
+    if (mischen) this.shuffleDeck(pi, 'main');
     this.sync();
 
     if (opts.reveal !== false && !_fensterSchonGezeigt) {
@@ -38973,7 +38978,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!spec) spec = this._suchSpecAusWahl(pi, cardName, source);
     if (!this._deckAddTally || this._deckAddTally.source !== source
         || this._deckAddTally.pi !== pi) {
-      this._deckAddTally = { pi, source, names: [], spec: spec || null, turn: this.gs?.turn };   // W16f (H02-30): Zugstempel — Koperniko liest keine Altbuchung früherer Züge
+      this._deckAddTally = { pi, source, names: [], spec: spec || null, turn: this.gs?.turn, gesperrt: !!this.ressourcenSperre(pi) };   // W16f (H02-30): Zugstempel — Koperniko liest keine Altbuchung früherer Züge; `gesperrt`: Suche von Idol of Crestina (Nr. 101)
     }
     this._deckAddTally.names.push(cardName);
     if (spec) this._deckAddTally.spec = spec;
@@ -56680,7 +56685,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       && (c.counters?._rtLevel0 || (c.counters?._sidLevel0 && this.sidStufeNullGilt(playerIdx, heroIdx))));
     // Als Ruling (Al 26.10., Spider Hive „nur die auf dem Board"): die Stufe einer VERDECKT LIEGENDEN Surprise wird mit `surpriseAufBrett` ausgewertet —
     // nur dann senkt Spider Hive sie (nie die Handkopie). Hand-Reaktionsfenster (`spellInHand`) sind keine Brett-Surprises.
-    const _lvEval = !opts.spellInHand ? { surpriseAufBrett: true } : undefined;
+    // `pileSide: 'flug'`: sie liegt nicht auf der Hand — Senkungen und Zuschläge nur für Handkarten (Ethan, the Prodigy, Mana Absorbing Crystal, Handrabatte) gelten für sie nicht.
+    const _lvEval = !opts.spellInHand ? { surpriseAufBrett: true, ...(cardData.cardType === 'Spell' ? { pileSide: 'flug' } : {}) } : undefined;
     const _lvOpts = (_lvQuelle || _lvEval) ? { ...(_lvQuelle || {}), ...(_lvEval || {}) } : undefined;
     if (!_stufeNullBrett && !opts.stufeNull && !this.heroMeetsLevelReq(playerIdx, heroIdx, cardData, _lvOpts)) return false;   // W78: `opts.stufeNull` = die Surprise verlangt für diesen Auslöser Stufe 0 (Bounce Trap)
 
@@ -57204,7 +57210,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // window.
     const cardDataForCost = this._getCardDB()[cardName];
     if (cardDataForCost?.cardType === 'Spell') {
-      const wisdomCost = this.getWisdomDiscardCost(playerIdx, heroIdx, cardDataForCost);
+      const wisdomCost = this.getWisdomDiscardCost(playerIdx, heroIdx, cardDataForCost, undefined, undefined, { surpriseAufBrett: true, pileSide: 'flug' });   // keine Handkarte, wie in `_canHeroActivateSurprise`
       if (wisdomCost > 0) {
         await this.actionPromptForceDiscard(steuerer, wisdomCost, {   // 29.9.: Hand des Ausloesers
           title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true,
@@ -69254,7 +69260,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // EINE Stufenrechnung mit `heroMeetsLevelReq` (`_spielRohStufe`): Heldenstempel, Handkopie-Setzung, Hand-Offsets (Rabatt „nur die eine Kopie", Kontrolleur-Hand bei geliehenen
     // Helden), Stufe je Nutzer, Mana Absorbing Crystal, Zuschläge (Ellie, Celia, Shamanic Curse). Wisdom zahlt die Lücke zur ECHTEN Stufe, nie zu einer gedruckten oder halb gerechneten.
-    let rawLevel = this._spielRohStufe(playerIdx, heroIdx, cardData, { handIdx, levelSourcePi });
+    let rawLevel = this._spielRohStufe(playerIdx, heroIdx, cardData, { handIdx, levelSourcePi, ...(evalExtra?.pileSide ? { pileSide: evalExtra.pileSide } : {}) });
     if (rawLevel <= 0 && !cardData.spellSchool1) return 0;
 
     // For Lizbeth-style borrowers, walk each candidate ability-zone set

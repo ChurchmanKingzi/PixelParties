@@ -145,7 +145,7 @@ module.exports = attachSteamEngine({
     };
     if (engine.supportSlotBelegt(seite, heroIdx, zoneSlot) && !require('./_alice-shared').canShareInto(engine, pi, heroIdx, zoneSlot, summonedName, seite)) return zoneWeg();
     // Opfer-Auslöser können das Deck verändert haben (Ziehen, Suchen) — die Entnahme prüft es selbst.
-    if (!(await engine.deckEntnahme(ps, summonedName, { source: CARD_NAME }))) return true;   // v820: Stapel-Schicht
+    if (!(await engine.deckEntnahme(ps, summonedName, { source: CARD_NAME, shuffle: true }))) return true;   // v820: Stapel-Schicht
     await engine._delay(200);
 
     // Summon the chosen Creature into the freed slot. `skipBeforeSummon`

@@ -63,7 +63,8 @@ gleich('Kitsune Transformation — unter Siege nicht spielbar, sonst schon', 'ki
 gleich('Reunion — eine Artifact Creature ist eine Creature', 'reunion', [false, true]);
 gleich('Skull Necklace und Cute Dog — wer abwirft, entscheidet (auch bei gestohlenen Karten); eigene Kosten im Gegnerzug bleiben eigene', 'abwurf', [[[0], 50], [true, false], [true, 50]]);
 gleich('Orphy unter Distracting Crystal, Bill ohne Stack-Equips, Clausss opfert sich selbst, Vullary nur mit handlungsfähigem Hero', 'kleine', [false, true, false, [true, 1], true, false]);
-gleich('Koperniko — auch bei Suchen außerhalb des normalen Ausspielens (Reaction-Artifact, Brett-Effekt), nicht bei einer Creature', 'koperniko', [1, 1, 1, 1, 0]);
+// Idol of Crestina: 0 seit Entscheidung 101 (25.12.2026: „You can't … activate effects during this Resource Phase" sperrt auch freiwillige Auslöser)
+gleich('Koperniko — auch bei Suchen außerhalb des normalen Ausspielens (Brett-Effekt, Auslöser), nicht nach Idol of Crestina und nicht bei einer Creature', 'koperniko', [0, 1, 1, 1, 0]);
 gleich('Life Serum auf ein Puppet-Token hebt HP und Maximum des Heroes', 'serum', [350, 550]);
 gleich('ein von Guardian Angel gerettetes Helden-Opfer ist trotzdem ein Opfer (Thuly, Temple of Sacrifice)', 'opfer', [[true, 1, true], [true, 1, false]]);
 gleich('Dream Dust reagiert auch auf Ziele von The Yeeting und gibt die genommene Hauptaktion zurück; Dream World Switcheroo bleibt bei Flächenzaubern zu', 'dream', [true, 21, false, ["Iceage", false], ["Icebolt", true]]);

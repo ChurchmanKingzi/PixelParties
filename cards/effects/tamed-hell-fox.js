@@ -93,7 +93,7 @@ module.exports = {
       const _ereignis = await engine.aufdeckTutorEreignis(pi, gewaehlt, CARD_NAME);
       for (const n of gewaehlt) {
         if (_ereignis.geloescht.includes(n)) continue;
-        if (!(await engine.actionAddCardFromDeckToHand(pi, n, { reveal: !_ereignis.fensterGezeigt, source: CARD_NAME, sourceOwner: pi, _noKrates: true }))) return;
+        if (!(await engine.actionAddCardFromDeckToHand(pi, n, { reveal: !_ereignis.fensterGezeigt, source: CARD_NAME, sourceOwner: pi, _noKrates: true, shuffle: true }))) return;
       }
       if (!second) { engine.log('tamed_hell_fox', { player: ps.username, searched: [first] }); engine.sync(); return; }
 

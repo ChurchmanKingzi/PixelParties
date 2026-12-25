@@ -69,6 +69,7 @@ const WIRKUNGEN = {
   'Metal Harpyformer': ALLE, 'Phatnir, Prototype of Coolness': ALLE, 'Pollution Piranha': ALLE, 'Rap Harpyformer': ALLE, 'Red Dragoneer': ALLE,
   'Sarcophagus of Sealed Magic': ALLE, 'Skeleton Archer': ALLE, 'Steam Dwarf Exterminator': ALLE, 'Suspicious Monster': ALLE, 'Zira Racer': ALLE,
   // ── „choose a different target / a target you control / another Creature you control" ──
+  'Mut-Ant Royal Guard': ALLE, 'Neurotoxic Mut-Ant': ALLE,   // „a target" / „any target on the board"
   'Skeleton Healer': ALLE, 'Ballad Harpyformer': ALLE, 'Steam Dwarf Brewer': ALLE,
   // ── eigentlich nur gegnerische Ziele: Seitenbeschränkung ausgesetzt (s. Kopf) ──
   'Fruit Bat, Nosferapple': ALLE, 'Gigantisaur Ankylos': ALLE, 'Skeleton Reaper': ALLE,
