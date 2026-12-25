@@ -1363,6 +1363,8 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName, kopi
   const newCardQuelle = kopieQuelle(engine, pi, newCardName, kopie);   // Hand oder Crestinas Vorrat
   const newCardFromHandIdx = newCardQuelle ? newCardQuelle.idx : -1;
   if (newCardQuelle) engine.rxNimm(ps, newCardQuelle);
+  const handInst = newCardQuelle && !newCardQuelle.ausVorrat ? engine.entnommeneHandinstanz(pi, newCardName) : null;
+  if (Number.isInteger(handInst?.originalOwner)) newInst.originalOwner = handInst.originalOwner;   // gestohlene Handkarte: sie gehört weiter ihrem permanenten Besitzer (Ablage)
 
   // (D) Push the bounced creature to hand.
   if (!ps.hand) ps.hand = [];

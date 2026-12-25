@@ -449,6 +449,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
       else if (Array.isArray(arr) && !_supAbility && arr.length > 1 && arr.includes(cardName)) engine.entferneNameAmPlatz(arr, targetInst);   // Darion: nur die Karte, nicht den ganzen Platz
       else engine.zoneLeeren(ownerPs, heroIdx, zoneSlot);
     }
+    engine._surfaceNestedUnder(targetInst);   // Monster Nest darunter taucht sofort wieder auf (wie beim zentralen Abgang)
   } else if (zone === 'ability') {
     engine.zoneEntnehmen(ownerPs, heroIdx, zoneSlot, cardName, { art: 'ability', letzte: true });
   } else if (zone === 'permanent') {

@@ -27,6 +27,7 @@
 //  Animation: `aeterna_summon` (app-fx-107.jsx) — die flashigere Schwester von `necromancy_summon` auf Aeternas Zone und der Zielzone.
 // ═══════════════════════════════════════════
 
+const { loadCardEffect } = require('./_loader');
 const { eigeneSenkung, selfRevealEffectsSuppressed } = require('./_crystals-shared');
 
 const CARD_NAME = 'Embodiment of Aeterna';
@@ -182,13 +183,21 @@ module.exports = {
 
     // Schritt 5: „That Creature may immediately use its once per turn effect."
     const inst = res.inst;
-    if (engine.kreaturEffektFremdEinsetzbar(inst)) {
+    // Kostet der Effekt eine Action („You may spend an Action to …": The Spawn Mother, Plant Golem), muss eine Zusatz-Action sie bezahlen — wie bei Singing.
+    const kostet = engine.kreaturKostetAktion(inst, loadCardEffect(inst.name));
+    const geber = kostet && !engine.areActionsBlocked(pi) ? engine.findAdditionalActionForCategory(pi, 'ability_activation', inst.heroIdx, engine.physicalSide(inst)) : null;
+    if ((!kostet || geber) && engine.kreaturEffektFremdEinsetzbar(inst)) {
       const ja = await ctx.promptConfirmEffect({
         title: CARD_NAME,
         message: `${inst.name} may immediately use its once per turn effect. Use it now?`,
         showCard: inst.name,
       });
-      if (ja) await engine.reactivateCreatureEffect(inst, pi, { stempeln: true });
+      const bezahlt = ja && kostet ? engine.consumeAdditionalAction(pi, geber) : null;
+      if (ja && (!kostet || bezahlt)) {
+        const lief = await engine.reactivateCreatureEffect(inst, pi, { stempeln: true });
+        if (bezahlt && lief === false) engine.restoreAdditionalAction(bezahlt);
+        else if (bezahlt) await engine.meldeEffektAktion({ actionType: 'creature_effect', playerIdx: pi, heroIdx: -1, cardName: inst.name, zusatz: true });
+      }
     }
     engine.sync();
     return true;

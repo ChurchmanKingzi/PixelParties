@@ -1,5 +1,5 @@
 'use strict';
-const { anyName, zusatz } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
+const { anyName, zusatzNamen } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 // ═══════════════════════════════════════════════════════════════════
 //  GETEILT: der „of Kings"-Archetyp (Schach) — v818
@@ -103,8 +103,7 @@ function instCountsAsName(engine, inst, baseName) {
   if (!inst?.name) return false;
   if (inst.name.includes(baseName)) return true;
   // W73c (Shroomasaur): ein ZUSATZNAME zählt als Name (die Queen-Sonderregel ist die WIRKUNG der Queen — der Zusatzname gibt sie nicht).
-  const zn = zusatz(inst);
-  if (zn && zn.includes(baseName)) return true;
+  if (zusatzNamen(inst).some(n => n.includes(baseName))) return true;
   if (!inst.name.startsWith(QUEEN)) return false;
   if (![KNIGHT, BISHOP, ROOK].includes(baseName)) return false;
   if (inst.zone !== 'support') return false;
@@ -168,7 +167,7 @@ function protectorAffectable(engine, inst, source) {
   try { if (engine.isOmniImmune?.(inst, source)) return false; }   // W17b: Golden Wings quellenbewusst
   finally { engine._ohneBoardDeckung = vorher; }
   const so = sourceOwnerOf(source, engine);
-  if (inst.name === 'Sparkfly Queen' || inst.counters?._zusatzName === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(engine, inst.controller ?? inst.owner);   // W5b-Z3
+  if (engine.instHatName(inst, 'Sparkfly Queen') || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(engine, inst.controller ?? inst.owner);   // W5b-Z3
   if (inst.counters?._oppEffectImmune && so != null && so !== (inst.controller ?? inst.owner)) return false;
   if (inst.counters?.untargetable_by_opponent && so != null
       && inst.counters.untargetable_by_opponent_pi === so) return false;

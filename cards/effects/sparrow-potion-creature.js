@@ -1,7 +1,7 @@
 'use strict';
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Sparrow Potion Creature" (Effekt-Override, kein Kartenname)
-//  Creature/Token — 50 HP, Level 0 — aktiver Effekt (einmal pro Zug)
+//  Creature/Token — 50 HP, kein Level — aktiver Effekt (einmal pro Zug)
 //
 //  Eine Potion, die „Sparrow, the Buffoon of the Treasure Cave" als Creature beschworen hat (`_potion-creature-shared.js`), trägt `counters._effectOverride = 'Sparrow Potion Creature'`.
 //  Ihr aktiver Effekt IST der Effekt der Potion: derselbe Auslöseweg wie bei Tuscan Mystic und dem Potion Launcher (`loesePotionAus`), mit denselben Toren, Zielwahlen und Einmal-Regeln

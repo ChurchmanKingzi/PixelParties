@@ -430,6 +430,13 @@ function _zielWahlMax(c = {}) {
   return c.exclusiveTypes && jeArt.length > 0 ? Math.min(max, Math.max(...jeArt)) : max;
 }
 
+/** Ist dieses Support-Zonen-Ziel (`type: 'equip'`) eine Creature — keine Ausrüstung, kein Attachment, keine freie Zone? */
+function istKreaturZiel(engine, t) {
+  if (t.type !== 'equip') return false;
+  const inst = t.cardInstance || engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && engine.physicalSide(c) === t.owner);
+  return !!inst && engine._istKreaturenInstanz(inst);
+}
+
 /**
  * `max` = Höchstzahl der Ziele dieser Wahl. Ein Spötter mit `counters.forcesTargeting_nurDabei` („has to choose it", Hardy Slime) muss bei einer Mehrfachwahl nur UNTER den gewählten
  * Zielen sein: die übrigen bleiben wählbar, sein Ziel trägt `pflichtZiel` (Server `zielAuswahlRegelverstoss`, Client `canConfirmPotion`). Ohne die Marke (Horror Clown: „as THE target") bleibt nur er.
@@ -515,12 +522,13 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle, max = 1)
     const forcerSide = forcer.controller ?? forcer.owner;   // KONTROLLEUR: „seine Seite" = alles, was er kontrolliert
     const forcerTargetId = `equip-${engine.physicalSide(forcer)}-${forcer.heroIdx}-${forcer.zoneSlot}`;
     const forcerZiel = targets.find(t => t.id === forcerTargetId);
-    if (!forcerZiel) continue;
-    delete forcerZiel.pflichtZiel;
-    if (max > 1 && forcer.counters?.forcesTargeting_nurDabei) { forcerZiel.pflichtZiel = true; continue; }
-    // v849: Nur-Creatures-Variante (siehe Kopfkommentar).
+    // v849: Nur-Creatures-Variante (siehe Kopfkommentar). „Your opponent CAN'T choose other Creatures you control" (Doomed Town Guard) kennt kein „if possible": das Verbot gilt auch,
+    // wenn der Effekt die Wache selbst nicht wählen könnte (Singing: sie hat keinen aktiven Effekt).
     const nurCreatures = !!(forcer.counters?.forcesTargeting_creaturesOnly
       || forcer.counters?.buffs?.forcesTargeting_creaturesOnly);
+    if (!forcerZiel && !nurCreatures) continue;
+    if (forcerZiel) delete forcerZiel.pflichtZiel;
+    if (forcerZiel && max > 1 && forcer.counters?.forcesTargeting_nurDabei) { forcerZiel.pflichtZiel = true; continue; }
     for (let i = targets.length - 1; i >= 0; i--) {
       const t = targets[i];
       if (forcerIds.has(t.id)) continue;
@@ -528,7 +536,7 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle, max = 1)
       // Remove creatures AND heroes on the forcer's side.
       if (t.type !== 'equip' && t.type !== 'hero') continue;
       if (t.type === 'equip' && engine.nieUnzielbar(t.cardInstance)) continue;   // Mut-Ant King's Egg
-      if (nurCreatures && t.type !== 'equip') continue;   // Helden bleiben waehlbar
+      if (nurCreatures && !istKreaturZiel(engine, t)) continue;   // Helden, Ausrüstung und freie Zonen bleiben waehlbar
       targets.splice(i, 1);
     }
   }
@@ -3834,7 +3842,7 @@ class GameEngine {
       const qOwner = (typeof hookCtx.sourceOwner === 'number') ? hookCtx.sourceOwner
         : (q && typeof q === 'object') ? (q.controller ?? q.owner) : undefined;
       hookCtx.entferntVon = (typeof qOwner === 'number') ? qOwner
-        : (this._currentEffectSource?.owner ?? this._activationSource?.owner ?? this.gs.activePlayer);
+        : (this._ausloeserJetzt().ausloeserBesitzer ?? this._currentEffectSource?.owner ?? this._activationSource?.owner ?? this.gs.activePlayer);   // Quelle nur als Name: eine auflösende Handreaktion/Surprise geht vor dem Zauber, auf den sie antwortet
     }
     // ── ZUERST stempeln, DANN die Zuhoerer rufen (v745) ──────────────
     // Der Stempel unten ist eine Tatsache des Spielstands. Stand er
@@ -9552,6 +9560,12 @@ class GameEngine {
     if (art === 'creature') return true;
     if (art === null) return true;   // Art unbekannt (Name nicht in der Kartendatenbank): Ist-Zustand
     return false;   // hero | artifact | potion | ability | surprise
+  }
+
+  /** Welche dieser Creatures darf `casterPi` jetzt wählen (Spott, Doomed Town Guard)? Für Angebotslisten von Karten, die ihre Kandidaten selbst sammeln. */
+  kreaturenNachSpott(insts, casterPi, quelle) {
+    const ziele = insts.map(inst => ({ id: `equip-${this.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: this.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardInstance: inst }));
+    return this.applyForcedTargetingFilter(ziele, casterPi, quelle).map(t => t.cardInstance);
   }
 
   /**
@@ -18476,7 +18490,7 @@ class GameEngine {
       if (cdZ && hasCardType(cdZ, 'Creature')) {
         await this.runHooks(HOOKS.ON_CREATURE_DEATH_CLAIM, {
           creature: {
-            name: targetCard.name, zusatzName: targetCard.counters?._zusatzName || null, owner: targetCard.owner,
+            name: targetCard.name, zusatzName: targetCard.counters?._zusatzName || null, zusatzNamen: this.zusatzNamenVon(targetCard), owner: targetCard.owner,
             originalOwner: targetCard.originalOwner,
             controller: targetCard.controller ?? targetCard.owner,
             heroIdx: targetCard.heroIdx, zoneSlot: targetCard.zoneSlot,
@@ -20480,6 +20494,7 @@ class GameEngine {
       }
       const deathInfo = {
         name: cardInstance.name,
+        zusatzNamen: this.zusatzNamenVon(cardInstance),
         zusatzName: cardInstance.counters?._zusatzName || null,   // W73c: Shroomasaur — Namensfamilien sehen den Zusatznamen auch im Todesdatensatz
         owner: cardInstance.owner,
         originalOwner: cardInstance.originalOwner,
@@ -21655,7 +21670,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _guardianSchutzFuer(inst) {
     if (!inst) return false;
-    return !!this.gs.players[inst.controller ?? inst.owner]?._guardianShield;
+    return !!this.gs.players[inst.controller ?? inst.owner]?._guardianShield && !this.guardianUnberuehrt(inst);
+  }
+
+  /** Ist diese Kreatur von Divine Gift of the Guardian ihres Kontrolleurs unbeeinflusst (Blackport Soldier #55, „unaffected by all Spells")? Dann schützt er sie nicht. */
+  guardianUnberuehrt(inst) {
+    const pi = inst.controller ?? inst.owner;
+    return this.kreaturGegnerEffektImmun(inst, { name: 'Divine Gift of the Guardian', owner: pi }, { sourceOwner: pi });
   }
 
   /** Marke am Spieler setzen (Divine Gift of the Guardian); die Anzeige-Spiegel stempelt die Karte. */
@@ -21689,7 +21710,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _syncGuardianImmunity(inst, controllerIdx) {
     const f = this.gs.players[controllerIdx]?._guardianShield;
-    if (f) {
+    if (f && !this.guardianUnberuehrt(inst)) {
       inst.counters._guardianImmune = true;
       if (!inst.counters.buffs) inst.counters.buffs = {};
       inst.counters.buffs.guardian = {
@@ -28242,8 +28263,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) return false;
-    const zusatz = inst.counters?._zusatzName ? cardDB[inst.counters._zusatzName] : null;
-    return cd.archetype === 'Cosmic Depths' || zusatz?.archetype === 'Cosmic Depths';
+    return cd.archetype === 'Cosmic Depths' || this.zusatzNamenVon(inst).some(n => cardDB[n]?.archetype === 'Cosmic Depths');
   }
 
   /**
@@ -28314,7 +28334,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const sourceOwner = source?.controller ?? source?.owner;
     const targetController = inst.controller ?? inst.owner;
     // W5b-Z3: die Attendant-Aura gilt nur, solange ein NICHT negierter Attendant steht – beim Lesen frisch rechnen.
-    if (inst.name === 'Sparkfly Queen' || inst.counters?._zusatzName === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);
+    if (this.instHatName(inst, 'Sparkfly Queen') || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);
     if (inst.counters?._oppEffectImmune && sourceOwner != null && sourceOwner !== targetController) return true;
     // v818: Fenster-Immunitaet (Rook of Kings [B], Castling) und
     // dynamische Brett-Waechter (Board of Kings).
@@ -28348,7 +28368,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Board-of-Kings-Wächter) fallen für Idas Zauberschaden weg (`opts.ignoreUnaffected`, siehe `kreaturGegnerEffektImmun`).
     if (opts?.ignoreUnaffected) return false;
     const targetController = inst.controller ?? inst.owner;
-    if (inst.name === 'Sparkfly Queen' || inst.counters?._zusatzName === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);   // W5b-Z3
+    if (this.instHatName(inst, 'Sparkfly Queen') || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(this, targetController);   // W5b-Z3
     if (inst.counters?._oppDamageImmune && sourceOwner != null && sourceOwner !== targetController) return true;
     // v818: Fenster-Immunitaet einer Kreatur (Rook of Kings [B],
     // Castling) und dynamische Brett-Waechter (Board of Kings).
@@ -29736,6 +29756,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       : (opts.letzte ? arr.lastIndexOf(name) : arr.indexOf(name));
     if (idx < 0) return false;
     arr.splice(idx, 1);
+    if (art === 'support') {   // lag die Karte auf einem Monster Nest, taucht es sofort wieder auf — auch bei Karten, die eine Creature von Hand aus der Zone nehmen (Mass Routing, Guard Change …)
+      const nest = this.cardInstances.find(c => c.zone === ZONES.NESTED && c.heroIdx === heroIdx && c.zoneSlot === slot && this.physicalSide(c) === seite);
+      const oben = nest && this.cardInstances.find(c => c.id === nest.counters?._nestCoverId);
+      if (oben?.name === name) this._surfaceNestedUnder(oben);
+    }
     return true;
   }
 
@@ -34981,7 +35006,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ── W73c (Shroomasaur): Zusatznamen gelten „for the rest of the turn" — mit dem Zugwechsel sind sie fort.
     {
       const _verfallen = [];
-      for (const _c of this.cardInstances) { if (_c.counters && _c.counters._zusatzName) { _verfallen.push([_c, _c.counters._zusatzName]); delete _c.counters._zusatzName; delete _c.counters._zusatzNameZug; } }
+      for (const _c of this.cardInstances) { if (_c.counters && _c.counters._zusatzName) { for (const _n of this.zusatzNamenVon(_c)) _verfallen.push([_c, _n]); delete _c.counters._zusatzName; delete _c.counters._zusatzNamenFrueher; delete _c.counters._zusatzNameZug; } }
       // Wer seine Buchung am Bestand einer Namensfamilie fuehrt (Censpartan-Schirm, Cykyran-Base-ATK), bucht neu.
       for (const [_c, _alt] of _verfallen) await this.runHooks(HOOKS.ON_NAME_CHANGED, { inst: _c, name: null, oldName: _alt, _skipReactionCheck: true });
     }
@@ -53134,8 +53159,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cardDB = this._getCardDB();
     const victimCd = victim.counters?._cardDataOverride || cardDB[victim.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!victimCd) return false;
-    const _zusatzCd = victim.counters?._zusatzName ? cardDB[victim.counters._zusatzName] : null;   // W73c: Shroomasaur mit dem Namen einer Cosmic-Depths-Karte
-    if (victimCd.archetype !== 'Cosmic Depths' && _zusatzCd?.archetype !== 'Cosmic Depths') return false;
+    // W73c: Shroomasaur mit dem Namen einer Cosmic-Depths-Karte
+    if (victimCd.archetype !== 'Cosmic Depths' && !this.zusatzNamenVon(victim).some(n => cardDB[n]?.archetype === 'Cosmic Depths')) return false;
     if (!hasCardType(victimCd, 'Creature')) return false;
 
     const victimOwner = victim.controller ?? victim.owner;
@@ -61521,8 +61546,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return (c && c._zusatzName) ? c._zusatzName : null;   // der Zusatzname verfällt zu Beginn des nächsten Zuges (`_zusatzNamenAbraeumen`)
   }
 
+  /** Alle Zusatznamen dieses Zuges (Field Standard, Megu: Shroomasaur bekommt einen zweiten dazu). */
+  zusatzNamenVon(inst) { return require('./_alias-name').zusatzNamen(inst); }
+
   instHatName(inst, name) {
-    return !!inst && (inst.name === name || this.zusatzNameVon(inst) === name);
+    return !!inst && (inst.name === name || this.zusatzNamenVon(inst).includes(name));
   }
 
   /** Sperrt ein Zusatzname „You can only control 1 X" für eine neue Beschwörung/Platzierung von `cardName` durch `pi`? */
@@ -61530,7 +61558,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const cd = this._getCardDB()[cardName];
     if (!cd || cd.cardType !== 'Creature' || !(cd.effect || '').includes(`You can only control 1 "${cardName}"`)) return false;
     return this.cardInstances.some(c => c !== ausser && c.zone === ZONES.SUPPORT && !c.faceDown && (c.controller ?? c.owner) === pi
-      && c.name !== cardName && this.zusatzNameVon(c) === cardName);
+      && c.name !== cardName && this.zusatzNamenVon(c).includes(cardName));
   }
 
   /** Klausel „nur 1 auf dem ganzen Brett" im Kartentext, in beiden Fassungen (Great Immortal Hydra; Elusive Hind, Spielgestalter 24.12.2026). */
@@ -62537,7 +62565,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
     // ★ W73c (Shroomasaur): mit dem Namen einer anderen Karte „gehört" die Kreatur auch deren ARCHETYP (alle Archetyp-Prüfungen lesen die wirksamen Kartendaten) — Werte, Typ und Wirkung bleiben die eigenen.
-    const z = inst?.counters?._zusatzName;
+    const z = inst?.counters?._zusatzName && (this.zusatzNamenVon(inst).find(n => this._getCardDB()[n]?.archetype) || inst.counters._zusatzName);
     if (z && base) {
       const zc = this._getCardDB()[z];
       if (zc && zc.archetype && zc.archetype !== base.archetype) {
@@ -72890,7 +72918,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // etc.) can attribute the death to the correct side — a cross-side
     // placed Chilly Wizard dying counts as the CONTROLLER's creature,
     // not the original owner's.
-    const deathInfo = { name: e.inst.name, zusatzName: e.inst.counters?._zusatzName || null, owner: e.inst.owner, originalOwner: e.inst.originalOwner, controller: e.inst.controller ?? e.inst.owner, seite: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot, instId: e.inst.id, turnPlayed: e.inst.turnPlayed, level: this.kreaturLevelJetzt(e.inst), todStapel: (typeof e.inst.counters?._dyingThisBatch === 'number') ? e.inst.counters._dyingThisBatch : null };   // v1334: level; todStapel: Schadens-Stapel, in dem sie stirbt
+    const deathInfo = { name: e.inst.name, zusatzName: e.inst.counters?._zusatzName || null, zusatzNamen: this.zusatzNamenVon(e.inst), owner: e.inst.owner, originalOwner: e.inst.originalOwner, controller: e.inst.controller ?? e.inst.owner, seite: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot, instId: e.inst.id, turnPlayed: e.inst.turnPlayed, level: this.kreaturLevelJetzt(e.inst), todStapel: (typeof e.inst.counters?._dyingThisBatch === 'number') ? e.inst.counters._dyingThisBatch : null };   // v1334: level; todStapel: Schadens-Stapel, in dem sie stirbt
     // If this creature contributed to hand-size math (e.g. Royal Corgi's
     // -3 bonus, or a hypothetical reducer-creature), flag the owner for a
     // hand-limit recheck once the batch settles.

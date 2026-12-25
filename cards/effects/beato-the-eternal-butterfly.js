@@ -91,7 +91,7 @@ module.exports = {
       searchToHand: true, searchPile: 'deck',   // v1121
       cards: galleryCards,
       selectCount: maxPicks,
-      minSelect: 1,
+      minSelect: 0,   // „up to 2"
       title: 'Ascension Bonus — Eternal Butterfly',
       description: `Choose up to ${maxPicks} different Spell${maxPicks > 1 ? 's' : ''}/Creature${maxPicks > 1 ? 's' : ''} from your deck to add to your hand.`,
       confirmLabel: '🦋 Claim!',

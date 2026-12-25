@@ -6,7 +6,7 @@
 //   summoned this way have 50 HP and may once per turn use their effect."
 //
 //  WAS EINE POTION-KREATUR IST (alles in `inst.counters`, wie beim Biomancy-Token, `_biomancy-shared.js`):
-//    `_cardDataOverride`  Potion-Datensatz mit cardType 'Creature/Token', hp 50, level 0 (wirft die Karte „kein Level" — nie `null`, das liest die Engine nicht),
+//    `_cardDataOverride`  Potion-Datensatz mit cardType 'Creature/Token', hp 50, `level: null` („with no level": wie Artifact Creatures und Fantasy Buddy Tokens nie eine „level 0/1 or lower Creature", kein Preis nach Level),
 //                         Name UNVERÄNDERT (Alice, Maya, Ingo … sehen den Potion-Namen; Alices Teilung gilt für gleichnamige Potion-Kreaturen).
 //    `_effectOverride`    'Sparrow Potion Creature' → der Loader zieht den aktiven Effekt aus `sparrow-potion-creature.js`.
 //    `currentHp`/`maxHp`  50.
@@ -33,7 +33,7 @@ function potionCreatureCounters(potionData, potionName) {
       ...(potionData || {}),
       cardType: 'Creature/Token',
       hp: HP,
-      level: 0,
+      level: null,
       effect: `Once per turn: ${String(potionData?.effect || '').replace(/\s+/g, ' ').trim()}`,
     },
     _effectOverride: OVERRIDE,

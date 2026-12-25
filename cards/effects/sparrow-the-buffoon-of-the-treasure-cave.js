@@ -24,7 +24,7 @@
 //
 //  ── PASSIV: POTION → CREATURE ───────────────────────────────────────────
 //  `afterPotionUsed` (jede aufgelöste Potion, auch die des Gegners; nicht, wenn Biomancy/Saint Nicolas/Elixir sie schon übernommen haben: `ctx.placed`): „you may" → Ja/Nein, dann die Zone (Alice: auch geteilte).
-//  Die Potion liegt dabei wie bei Biomancy schon sichtbar im Gelöscht-Stapel ihres Besitzers (`pileOwner`) und fliegt von dort in die Zone. Was die Kreatur ist: `_potion-creature-shared.js` (50 HP, Level 0, Name der
+//  Die Potion liegt dabei wie bei Biomancy schon sichtbar im Gelöscht-Stapel ihres Besitzers (`pileOwner`) und fliegt von dort in die Zone. Was die Kreatur ist: `_potion-creature-shared.js` (50 HP, kein Level, Name der
 //  Potion, aktiver Effekt = Trank-Effekt, Beschwörungsschlaf, beim Verlassen des Bretts → Gelöscht-Stapel des Besitzers).
 // ═══════════════════════════════════════════
 

@@ -92,7 +92,7 @@ function coveringInstance(engine, nestInst) {
   const id = nestInst?.counters?._nestCoverId;
   if (!id) return null;
   const inst = engine.cardInstances.find(c => c.id === id);
-  if (!inst || inst.zone !== ZONES.SUPPORT) return null;
+  if (!inst || (inst.zone !== ZONES.SUPPORT && inst.zone !== ZONES.NESTED)) return null;   // NESTED: das aufgelegte Nest ist selbst wieder verdeckt
   if (inst.heroIdx !== nestInst.heroIdx || inst.zoneSlot !== nestInst.zoneSlot) return null;
   // Brettseite, nicht Kontrolleur: ein geliehenes/gestohlenes Nest liegt auf der Seite seines Besitzers (C03-04).
   if (engine.physicalSide(inst) !== engine.physicalSide(nestInst)) return null;
@@ -222,6 +222,7 @@ function surfaceOnDeparture(engine, departingInst) {
   const nestInst = engine.cardInstances.find(c =>
     c.zone === ZONES.NESTED && c.counters?._nestCoverId === departingInst.id);
   if (!nestInst) return false;
+  if (departingInst.counters) delete departingInst.counters._nestedUnder;   // sie nimmt die Marke nicht an ihren neuen Platz mit
   return surface(engine, nestInst, { by: 'departure' });
 }
 
