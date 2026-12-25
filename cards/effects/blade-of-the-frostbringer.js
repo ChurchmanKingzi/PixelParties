@@ -11,7 +11,8 @@
 //    automatically by the existing thaw-immune
 //    system: when a target thaws at END phase,
 //    it receives a 1-turn Immune buff that
-//    blocks re-freezing. (Kreaturen: W16e — eigener Zugstempel
+//    blocks re-freezing; wird er vorher GEHEILT, zaehlt der
+//    Zugstempel `hero._frostbringerTurn`. (Kreaturen: W16e — eigener Zugstempel
 //    `counters._frostbringerTurn` an der Kreatur; W69a: gezaehlt werden
 //    nur ECHTE Zuege des Besitzers, `engine.echteEigeneZuegeBis`.)
 //
@@ -65,12 +66,16 @@ async function heldEinfrieren(ctx, ort, held) {
   const engine = ctx._engine;
   // Immune buff (granted after thaw) blocks re-freeze automatically
   if (held.statuses?.immune || held.statuses?.freeze_immune) return;
+  // Vom Frost GEHEILT (Juice, Cure …) gibt es keine Auftau-Immunität — „cannot be Frozen in 2 consecutive turns by this effect" zählt dann wie bei Creatures über den Zug des letzten Einfrierens.
+  if (!held.statuses?.frozen && held._frostbringerTurn != null && engine.echteEigeneZuegeBis(held.permaControlBy ?? ort.owner, engine.gs.turn, held._frostbringerTurn) < 2) return;
   engine.sync();   // die Schadenszahl steht vor dem Frost-Bild
   engine._broadcastEvent('play_zone_animation', { type: 'freeze', owner: ort.owner, heroIdx: ort.heroIdx, zoneSlot: -1 });
   await engine._delay(300);
   // Auftritt links am Feld (Als Regel 21.8.: beim Status-Zufuegen) — je Aufloesung nur einer.
   await engine.announceHookActivation(CARD_NAME, ctx.cardOwner);
   await engine.addHeroStatus(ort.owner, ort.heroIdx, 'frozen', { appliedBy: ctx.cardOwner });
+  if (!held.statuses?.frozen) return;   // abgewehrt
+  held._frostbringerTurn = engine.gs.turn;
   engine.log('frostbringer_freeze', { target: held.name, by: CARD_NAME });
 }
 

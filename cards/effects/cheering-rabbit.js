@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { schadenKommt } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 const { companionGlow } = require('./_bonded-companions-shared');
 
 const CARD_NAME = 'Cheering Rabbit';
@@ -74,7 +75,11 @@ module.exports = {
   estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts, inst) {
     const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
     const wurf = engine.laufenderWurf(seite, heroIdx);
-    if (!hero?.name || !wurf || damageType === 'creature') return baseDamage;
+    if (!hero?.name || damageType === 'creature') return baseDamage;
+    // Effekt, der als Attack/Spell ZÄHLT (Bamboo Staff, Broghan, Alice …): sein Wurf beginnt erst nach der Zielwahl — er wird der erste, wenn der Hero diesen Zug noch keinen hatte und keiner läuft.
+    const sk = opts?.quelle && loadCardEffect(opts.quelle);
+    if (sk?.treatedAsAttack || sk?.treatedAsSpell) return baseDamage + (!wurf && engine.heldWuerfeDiesenZug(hero) === 0 ? BONUS : 0);
+    if (!wurf) return baseDamage;
     const quelle = { name: wurf.name, owner: seite, heroIdx, _heroAttackSource: true };
     return baseDamage + (ersterWurf({ _engine: engine, card: inst, cardHeroOwner: seite, cardHeroIdx: heroIdx }, quelle, damageType, hero) ? BONUS : 0);
   },

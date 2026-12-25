@@ -123,7 +123,7 @@ module.exports = {
         // Full negation (Idej Projection, Spectral Armor zero-cap,
         // Anti Magic void, future similar) → skip the poison rider
         // per "and all associated effects".
-        if (e.cancelled) continue;
+        if (e.cancelled || e.nurUmgeleitet) continue;   // `nurUmgeleitet`: nur der Schaden kam hierher (Mean Cute Cat, Brachion)
         if (!e.inst || e.inst.zone !== 'support') continue;
 
         await engine.actionApplyCreaturePoison(

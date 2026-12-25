@@ -53,9 +53,35 @@ async function forceDiscard(engine, pi, count, source) {
   await engine.actionPromptForceDiscard(pi, count, { source: CARD_NAME, sourceOwner: source });
 }
 
+/** Ein getroffenes Ziel (Hero-Objekt oder Creature-Instanz): blutet ab jetzt; blutete es schon vor dem Treffer, wirft sein Kontrolleur ab. Ohne `vorher` gilt der Stand jetzt. */
+async function getroffen(engine, ziel, pi, vorher) {
+  const held = ziel.zone === undefined;
+  const wasBleeding = vorher !== undefined ? !!vorher : !!(held ? ziel.statuses?.bleeding : ziel.counters?.bleeding);
+  let opfer;
+  if (held) {
+    const owner = engine._findHeroOwner(ziel);
+    if (owner < 0) return;
+    if (ziel.hp > 0) await bleedHero(engine, owner, engine.gs.players[owner].heroes.indexOf(ziel), CARD_NAME, pi);
+    opfer = engine.heroSideOf(owner, ziel);   // Z1 (H01-16): "those targets' controller" = Kontrolleur des Helden, nicht die Spalte.
+  } else {
+    if (ziel.zone === 'support') await bleedCreature(engine, ziel, CARD_NAME, pi);
+    opfer = ziel.controller ?? ziel.owner;
+  }
+  if (!wasBleeding) return;
+  engine.log('devlin_bleeding_hit', { player: engine.gs.players[pi]?.username, targets: 1 });
+  await forceDiscard(engine, opfer, DISCARD_PER_TARGET, pi);
+}
+
 module.exports = {
   trefferHooks: ['beforeDamage', 'beforeTrueDamage', 'beforeCreatureDamageBatch', 'afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
+
+  /** Der Schaden ging ganz an ein anderes Ziel (Prophecy of Tempeste, Bubbles …): getroffen ist das gewählte Ziel (Engine `_trefferZusaetzeOhneSchaden`). */
+  async trefferOhneSchaden(engine, inst, source, target) {
+    if (engine.isCardPassiveDormant(inst)) return;
+    delete target._devlinWasBleeding;
+    await getroffen(engine, target, engine.heroSideOf(engine.physicalSide(inst), engine.gs.players[engine.physicalSide(inst)].heroes[inst.heroIdx]));
+  },
 
   hooks: {
     beforeDamage: stempleVorher,
@@ -64,21 +90,13 @@ module.exports = {
     beforeTrueDamage: stempleVorher,
     afterDamage: async (ctx) => {
       if (ctx.type !== 'attack' || !isOwnAttack(ctx, ctx.source)) return;
-      const engine = ctx._engine;
       const t = ctx.target;
       if (!t || t.hp === undefined) return;
-      // Ohne Stempel (Schadensweg ohne Vor-Hook) gilt der Stand jetzt: Devlins eigener Bleed kommt erst unten.
-      const wasBleeding = t._devlinWasBleeding !== undefined ? !!t._devlinWasBleeding : !!t.statuses?.bleeding;
+      const vorher = t._devlinWasBleeding;
       delete t._devlinWasBleeding;
-      const owner = engine._findHeroOwner(t);
-      const heroIdx = engine.gs.players[owner]?.heroes?.indexOf(t) ?? -1;
-      if (owner < 0 || heroIdx < 0) return;
-      if (t.hp > 0) await bleedHero(engine, owner, heroIdx, CARD_NAME, ctx.cardOwner);
-      if (wasBleeding) {
-        engine.log('devlin_bleeding_hit', { player: engine.gs.players[ctx.cardOwner]?.username, targets: 1 });
-        // Z1 (H01-16): "those targets' controller" = Kontrolleur des Helden (heroSideOf), nicht die Spalte.
-        await forceDiscard(engine, engine.heroSideOf(owner, t), DISCARD_PER_TARGET, ctx.cardOwner);
-      }
+      // `zusatzZiel`: nur der Schaden umgeleitet (Johanna …) → `null`, dieser Hero wurde nicht getroffen; geteilter HP-Vorrat (Clone) → die Creature
+      const ziel = 'zusatzZiel' in ctx ? ctx.zusatzZiel : t;
+      if (ziel) await getroffen(ctx._engine, ziel, ctx.cardOwner, ziel === t ? vorher : undefined);
     },
     beforeCreatureDamageBatch: (ctx) => {
       for (const e of (ctx.entries || [])) {
@@ -91,7 +109,7 @@ module.exports = {
       const engine = ctx._engine;
       const byOwner = new Map();
       for (const e of (ctx.entries || [])) {
-        if (!e._devlinOwn || e.cancelled) continue;
+        if (!e._devlinOwn || e.cancelled || e.nurUmgeleitet) continue;
         const inst = e.inst;
         if (!inst) continue;
         if (inst.zone === 'support') await bleedCreature(engine, inst, CARD_NAME, ctx.cardOwner);

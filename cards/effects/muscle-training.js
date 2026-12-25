@@ -117,7 +117,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     const seite = brettseite(gs, pi, heroIdx);   // übernommener Hero: SEINE Artifacts, Attacks und Fighting zählen
     const ps = gs.players[seite];
-    if ((ps.heroesAttackedThisTurn || []).includes(heroIdx)) return false;
+    if ((ps.heroes?.[heroIdx]?._attacksThisTurn || 0) > 0) return false;   // am HERO gezählt (wie Idej Sword - Muras): die Liste des Spielers kennt nur Platznummern und verwechselt eigene mit übernommenen Heroes
     if (engine && !heroCanAcceptFighting(ps, heroIdx, engine, seite)) return false;   // ohne Platz für Fighting kein Nutzer (Al 20.12.2026)
 
     const cardDB = engine._getCardDB();

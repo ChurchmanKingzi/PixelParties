@@ -99,7 +99,7 @@ module.exports = {
       while (defeated && !nurEinZiel) {
         defeats++;
         const rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.cardInstance.id));
-        const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true });   // mit Boni wie Warhorse, wie im ersten Fenster
+        const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true, heroOwner: ctx.cardHeroOwner ?? pi });   // mit Boni wie Warhorse, wie im ersten Fenster
         if (rest.length === 0) break;                          // „if possible"
         let next = rest[0];
         if (rest.length > 1) {

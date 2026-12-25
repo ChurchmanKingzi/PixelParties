@@ -142,6 +142,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
 
       const atk = hero.atk || 0;
+      const atkAnzeige = engine.attackVorschau(pi, heroIdx, ctx.cardHeroOwner ?? pi, atk);   // mit Cheering Rabbit & Co., bei Ghuanjun seine Grund-Attack
 
       // ── 1) Abwechselnd waehlen ──────────────────────────────────
       // ★★ v1150 (Al 17.9.: „Ziele, die schon getroffen wurden, koennen
@@ -181,7 +182,7 @@ module.exports = {
           // landender Schaden, Kill-Bonus); ohne sie bewertete er „Schaden
           // unbekannt" und zielte nur nach Wert. Bereits gewaehlte Ziele
           // sind gar nicht erst in `frei`.
-          const schadenHier = schadenAnPosition(atk, nummer);
+          const schadenHier = schadenAnPosition(atkAnzeige, nummer);
           const wahl = await engine.promptEffectTarget(waehler, frei, {
             title: CARD_NAME,
             source: CARD_NAME,

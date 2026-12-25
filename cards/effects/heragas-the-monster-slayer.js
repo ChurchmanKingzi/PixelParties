@@ -12,7 +12,7 @@
 //    Zeitmarke aus `_turn-end-recency-shared` — Ralzish liest sie mit
 //    umgekehrtem Vorzeichen. `turnPlayed <= tick` ist erlaubt;
 //    vorplatzierte Creatures (turnPlayed 0) sind immer erlaubt.
-//  • „deal damage equal to its max HP": `counters.maxHp ?? cd.hp` —
+//  • „deal damage equal to its max HP": `engine.kreaturMaxHp` (Clone: das Maximum des geteilten Vorrats) —
 //    dieselbe Lesart wie der Overkill-Wächter im Schadens-Batch.
 //  • „treated as an Attack": Schadenstyp `'attack'` mit der
 //    Heldenquelle `{ name, owner, heroIdx }` (Brackle-Bauart). Damit
@@ -36,11 +36,6 @@ const { hasCardType } = require('./_hooks');
 const { summonedBeforeLastTurnEnd } = require('./_turn-end-recency-shared');
 
 const CARD_NAME = 'Heragas, the Monster Slayer';
-
-function maxHpOf(engine, inst) {
-  const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  return inst.counters?.maxHp ?? cd?.hp ?? 0;
-}
 
 /** Alle waehlbaren Creatures (Brett, aufgedeckt, alt genug). */
 function eligibleCreatures(engine, pi) {
@@ -133,7 +128,7 @@ module.exports = {
 
     // Betrag JETZT einfrieren — der Kartentext meint die max HP im
     // Moment des Angriffs.
-    const betrag = maxHpOf(engine, inst);
+    const betrag = engine.kreaturMaxHp(inst);
     if (betrag <= 0) return false;
 
     // Angriffsstoss des Helden auf die Zone (Ralzish-Bauart), dann
