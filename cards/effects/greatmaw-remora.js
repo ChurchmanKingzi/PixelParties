@@ -28,8 +28,8 @@
 //  • "When this Creature is sacrificed, delete it" → `onCreatureSacrificed`
 //    flags the instance, `onCardLeaveZone` flips the discard-bound move
 //    to the deleted pile via the engine's `_redirectToDeleted` hook.
-//    `bypassStatusFilter` keeps these hooks firing even if Remora is
-//    CC'd when sacrificed.
+//    Negiert, gefroren oder betäubt ruht auch dieser Satz (der Text sagt
+//    nicht „cannot be negated"): die Remora geht dann in die Ablage.
 // ═══════════════════════════════════════════
 
 const { controlsNonRemoraGreatmaw, isGreatmawCreature } = require('./_greatmaw-shared');
@@ -43,8 +43,8 @@ const CARD_NAME = 'Greatmaw Remora';
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
-  bypassStatusFilter: true,            // self-delete hooks fire even when CC'd
   selfSacrificeableForGreatmaw: true,  // read by _greatmaw-shared's sac filter
+  bypassStatusFilterOnPlay: true,      // die Beschwörungssperre ist der Preis der Zusatzaktion: sie fällt auch unter The Creepy Clown of Heaven an
 
   cpuMeta: {
     // ── Der onPlay-Prompt KOSTET, wenn man ihn bejaht ───────────────
@@ -174,6 +174,7 @@ module.exports = {
           + 'non-"Greatmaw" Creatures for the rest of this turn.\n\n'
           + 'Spend one of your Actions on it instead to avoid that lock?',
         showCard: CARD_NAME,
+        gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
         confirmLabel: '✋ Spend an Action',
         cancelLabel: '🦈 Free (lock non-Greatmaw)',
         cancellable: true,

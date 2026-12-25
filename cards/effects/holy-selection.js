@@ -96,7 +96,8 @@ function _collectTargets(engine, gs) {
       id: `equip-${owner}-${inst.heroIdx}-${inst.zoneSlot}`,
     });
   }
-  return { heroTargets, creatureTargets };
+  // Zugspieler zuerst (Entscheidung 61)
+  return { heroTargets: engine.nachSeiten(heroTargets, t => engine.heroSideOf(t.owner, t.hero)), creatureTargets: engine.nachSeiten(creatureTargets, t => engine.kontrolleurVon(t.inst)) };
 }
 
 module.exports = {

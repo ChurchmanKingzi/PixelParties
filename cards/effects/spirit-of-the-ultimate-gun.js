@@ -116,6 +116,10 @@ module.exports = {
     return hasEquipped(engine, heldSeite(gs, pi, heroIdx), heroIdx, CORE_NAME);   // Brettseite des übernommenen Helden
   },
 
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`), wie `verdopple`. */
+  estimateCreatureDamageBonus: (engine, inst, quelle, damage) => (vonFremdemAktiveffekt(engine, quelle, inst.id) && istKreatur(engine, quelle) ? damage * FAKTOR : damage),
+  estimateOhneZuschlag: (engine, inst, quelle) => vonFremdemAktiveffekt(engine, quelle, inst.id) && istKreatur(engine, quelle),   // „cannot be increased by other effects"
+
   hooks: {
     // ── Heldenschaden ────────────────────────────────────────────
     beforeDamage: verdopple,

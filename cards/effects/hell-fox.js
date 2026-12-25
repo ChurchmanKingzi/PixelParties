@@ -94,6 +94,7 @@ module.exports = {
       if (inst.name !== CARD_NAME) return;
       if (ctx.fromZone !== 'support') return;                 // nur vom Brett
       if (ctx.toZone !== 'discard') return;                   // nur den Ablage-Weg
+      if (ctx.ohneNiederlage) return;                         // „do not count as being defeated" (Barrel Home, Piggyfication, Moana): normale Ablage
       if (!ctx._engine._loeschtSichBeimTod(inst)) return;     // Todes-Effekt negiert (Salt Ray, Jungle Wall): normale Ablage
       inst._redirectToDeleted = true;
     },

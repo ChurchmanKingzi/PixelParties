@@ -85,6 +85,8 @@ module.exports = {
     if (!cardData || !anyName(cardData, (n) => isTrialOfName(n))) return 0;
     return hasCardType(cardData, 'Spell') ? ABSOLUTE_ZERO : 0;
   },
+  /** „… and cannot be increased by other effects": Shamanic Curse und Celia haben gegen diese Karten nichts zu tun (`_level-bump-shared.stufeUnerhoehbar`). */
+  stufeUnerhoehbar(cardData) { return module.exports.spielweiteSenkung(cardData) > 0; },
 
   hooks: {
     onPlay: async (ctx) => {

@@ -30,14 +30,8 @@ const { hasCardType } = require('./_hooks');
 const CARD_NAME = 'Looming Threat';
 const MIN_STUFE = 4;
 
-/** Liegt irgendeine Handkarte aufgedeckt auf der Hand? */
-function handHatAufgedeckte(ps, engine, pi) {
-  // Je Instanz gemerkt: für diesen Zug aufgedeckte Handaktivierer (Luna Kiai) und dauerhaft aufgedeckte.
-  if ((engine?.cardInstances || []).some(c => c.zone === 'hand' && (c.controller ?? c.owner) === pi && (c.counters?._revealedThisTurn || c.counters?._permanentlyRevealed))) return true;
-  const n = (ps?.hand || []).length;
-  const maps = [ps?._revealedHandIndices, ps?._permanentlyRevealedHandIndices, ps?._selfRevealedHandIndices];
-  return maps.some(m => m && Object.keys(m).some(k => m[k] && Number(k) < n));
-}
+/** Liegt irgendeine Handkarte aufgedeckt auf der Hand? Alle Wege stehen in der Engine — auch gegnerische Arcane Eyes, die die ganze Hand offenlegen. */
+const handHatAufgedeckte = (engine, pi) => engine.revealedHandIndices(pi).size > 0;
 
 /** Handindizes der Kreaturen mit Stufe >= 4 (je Kopie). */
 function zielIndizes(engine, pi) {
@@ -69,7 +63,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps || !engine) return false;
-    if (handHatAufgedeckte(ps, engine, pi)) return false;
+    if (handHatAufgedeckte(engine, pi)) return false;
     return zielIndizes(engine, pi).length > 0;
   },
 
@@ -80,7 +74,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       if (!ps) return;
-      if (handHatAufgedeckte(ps, engine, pi)) { gs._spellCancelled = true; return; }
+      if (handHatAufgedeckte(engine, pi)) { gs._spellCancelled = true; return; }
       const erlaubt = zielIndizes(engine, pi);
       if (erlaubt.length === 0) { gs._spellCancelled = true; return; }
 

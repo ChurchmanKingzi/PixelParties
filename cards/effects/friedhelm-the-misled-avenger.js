@@ -23,7 +23,7 @@
 //     Damit landet der Spieler sofort in der Zielwahl der Karte, statt
 //     in einem zweiten Dialog, in dem er sie noch einmal ausspielen
 //     muesste (Als Vorgabe 12.9.). Die Zielwahl ist NICHT abbrechbar —
-//     `_forceNonCancellable` (v741).
+//     `zwangBeginnen` (v741).
 //
 //   • EINE AKTION JE ZUG — ZUSATZAKTIONEN ZAEHLEN MIT. `hero._maxActionsPerTurn = 1`
 //     beim Spielbeginn — vorhandener Engine-Vertrag (wie Sol Rym, the Thunder
@@ -246,13 +246,11 @@ module.exports = {
     // Auftritt.
     // Der Zeitpunkt ist hier zulaessig, obwohl die Regel „erst nach dem
     // Commit" lautet: die Galerie-Wahl IST der Commit — die folgende
-    // Zielwahl ist nicht abbrechbar (`_forceNonCancellable` unten).
+    // Zielwahl ist nicht abbrechbar (`zwangBeginnen` unten).
     await engine.showTriggeredEffect(name, { playerIdx: pi });
 
     // Die Zielwahl ist NICHT abbrechbar: die Aktion ist bezahlt und die Karte verlaesst das Deck.
-    // `_forceNonCancellable` ist der vorhandene Zaehler dafuer (v741), den auch der erzwungene Kreatureneffekt nimmt —
-    // als Zaehler, nicht als Schalter, damit verschachtelte Aufloesungen sich nicht gegenseitig freigeben.
-    engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+    engine.zwangBeginnen(pi);
     const _bezahltVorher = engine._aktionBezahlt;
     engine._aktionBezahlt = ctx._aktionGebucht ? { pi, heroIdx } : null;
     try {
@@ -266,7 +264,7 @@ module.exports = {
       if (r?.cancelled) return false;
     } finally {
       engine._aktionBezahlt = _bezahltVorher;
-      engine._forceNonCancellable--;
+      engine.zwangBeenden();
     }
 
     engine.log('friedhelm_deck_play', { player: ps.username, card: name });

@@ -15,7 +15,7 @@
 
 const { companionSpell, companionGlow, frei, verbrauche, meldeAusloesung } = require('./_bonded-companions-shared');
 const { shuffleIntoDeckBlocked } = require('./_crystals-shared');
-const { ziehFrageLohnt } = require('./_draw-block-shared');
+const { ziehFrageLohnt, trotzTuscanArtist, nochmalWaehlen } = require('./_draw-block-shared');
 const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
 
 const CARD_NAME = 'Bonded Companion Orphy';
@@ -43,18 +43,22 @@ module.exports = companionSpell({
       if (engine.isCpuPlayer(pi)) {
         gewaehlt = [];
       } else if (waehlbar.length > 0) {
-        const res = await engine.promptGeneric(pi, {
-          type: 'handPick',
-          title: CARD_NAME,
-          description: 'Select any number of cards to shuffle back into your deck. You will draw that many +1.',
-          eligibleIndices: waehlbar,
-          maxSelect: waehlbar.length,
-          minSelect: 0,
-          confirmLabel: '🔄 Shuffle & Draw!',
-          cancellable: true,
-        });
-        if (!res || res.cancelled) return;
-        gewaehlt = res.selectedCards || [];
+        for (;;) {
+          const res = await engine.promptGeneric(pi, {
+            type: 'handPick',
+            title: CARD_NAME,
+            description: 'Select any number of cards to shuffle back into your deck. You will draw that many +1.',
+            eligibleIndices: waehlbar,
+            maxSelect: waehlbar.length,
+            minSelect: 0,
+            confirmLabel: '🔄 Shuffle & Draw!',
+            cancellable: true,
+          });
+          if (!res || res.cancelled) return;
+          gewaehlt = res.selectedCards || [];
+          if (await trotzTuscanArtist(engine, pi, gewaehlt.length + 1, CARD_NAME)) break;   // genau 2 oder 3 Karten zieht der Artist weg (Spielgestalter 17.11.2026, wie Leadership)
+          if (!nochmalWaehlen(engine, pi)) return;
+        }
       } else {
         const ja = await ctx.promptConfirmEffect({ title: CARD_NAME, message: 'Draw 1 card?' });
         if (!ja) return;

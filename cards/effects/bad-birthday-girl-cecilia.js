@@ -126,7 +126,7 @@ module.exports = {
     // ④ Cecilias Spieler wählt: zahlen & Karte nehmen ODER Gold stehlen.
     const borisSperrt = engine.kartenBesitzerVon(inst) === oi && engine.isBorisBlocked({ stealsOpponentCards: true }, pi);
     if (borisSperrt) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
-    const kannZahlen = !borisSperrt && (N === 0 || engine.canAffordGold(pi, N, CARD_NAME)) && !engine.goldSpendBlocked(pi) && !engine.handZugangGesperrt?.(pi);
+    const kannZahlen = !borisSperrt && (N === 0 || (engine.canAffordGold(pi, N, CARD_NAME) && !engine.goldSpendBlocked(pi))) && !engine.handZugangGesperrt?.(pi);
     const optionen2 = [];
     if (kannZahlen) optionen2.push({ id: 'take', label: N > 0 ? `Pay ${N} Gold — add ${anzeigeName} to your hand` : `Add ${anzeigeName} to your hand`, description: N > 0 ? `${ops.username} receives ${N} Gold.` : 'Your opponent declared 0 Gold.' });
     if (N > 0) optionen2.push({ id: 'steal', label: `Steal ${N} Gold`, description: `${ops.username} loses ${N} Gold, you gain it.` });

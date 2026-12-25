@@ -142,7 +142,7 @@ module.exports = {
       const target = await ctx.promptDamageTarget({
         side: 'enemy',
         types: ['hero', 'creature'],
-        damageType: 'other',
+        damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
         baseDamage: HIT_DAMAGE,
         // Same-column restriction: only the opposite Hero in
         // Whoolmoth's column, or Creatures hosted in that Hero's

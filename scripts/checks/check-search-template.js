@@ -35,6 +35,8 @@ const AUSNAHMEN = new Map([
    'keine Hand-Suche: die gewählte Area geht ins Spiel; Siege und Hand-Sperren verbieten das nicht'],
   ['soul-shard-ren.js',
    'Bauform ③: die Galerie DARF öffnen — nur die Hand-OPTION fällt weg (Als Ruling 15.9.)'],
+  ['_cybug-shared.js',
+   'keine Hand-Suche: die Galerie wählt, ob der Treibstoff aus Hand oder Deck GELÖSCHT wird; die Rückholung aus der Ablage läuft ohne Abfrage'],
 ]);
 
 // Die kanonischen Wege, eine Karte aus Deck/Ablage auf die Hand zu holen.

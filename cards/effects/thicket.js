@@ -139,7 +139,7 @@ module.exports = {
     // `elem_biomancy` tiefer gefahren, s. ZONE_ANIM_SFX).
     engine._broadcastEvent('play_zone_animation', {
       type: 'thicket_cover',
-      owner: inst.controller ?? inst.owner,
+      owner: engine.physicalSide(inst),
       heroIdx: inst.heroIdx,
       zoneSlot: inst.zoneSlot,
     });

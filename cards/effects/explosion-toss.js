@@ -62,7 +62,7 @@ module.exports = {
     const nach = gs.players[info.toSeite]?.heroes?.[info.toHeroIdx];
     const lv = inst ? stufeDerKreatur(engine, inst) : 0;
     const betrag = schadenFuerStufe(lv);
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterIdx };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterIdx, heroOwner: casterSeite };
 
     if (inst && inst.zone === 'support') {
       // Creature UND Hero werden getroffen (Ida nur die Creature): Rook of Kings [B] entscheidet vor dem ersten Treffer.

@@ -156,6 +156,10 @@ async function ausloesen(engine, e) {
 module.exports = {
   shufflesFromBoardIntoDeck: true,   // No Retreat!
   faelligAbarbeiten,
+  // Beim Ausspielen fällt kein Schaden (er kommt am Ende des nächsten Zuges, die Pfeile sind dann abgeräumt): Schadens-Pfeile und Magic Topaz sind nicht ankettbar (Als Ruling 28.10.); die übrigen
+  // Pfeile kommen nach der Wahl der Creatures.
+  dealsNoAttackDamage: true,
+  pfeileNachWahl: true,
   neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/checks/check-never-multi-target.js`)
   // Blinded (und jeder andere Status) ist beim verzögerten Schaden EGAL — die Creatures treffen, nicht der Held (Spielgestalter-Entscheidung). Gilt NUR während der Auslösung,
   // nicht für das Spielen der Karte von der Hand (dort sperren Frozen/Stunned/Blinded wie bei jeder Attack).

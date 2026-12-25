@@ -203,6 +203,7 @@ module.exports = {
               message: `${discarded} card${discarded === 1 ? '' : 's'} discarded. Count ${CARD_NAME} as an additional Action? If you do, you cannot interact with your opponent's hand for the rest of the turn.`,
               showCard: CARD_NAME,
               confirmLabel: 'Additional Action',
+              gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
               cancelLabel: 'Normal Action',
               cancellable: true,
             });
@@ -224,6 +225,7 @@ module.exports = {
             message: `${discarded} card${discarded === 1 ? '' : 's'} discarded. Count ${CARD_NAME} as an additional Action? If you do, you cannot interact with your opponent's hand for the rest of the turn.`,
             showCard: CARD_NAME,
             confirmLabel: 'Additional Action',
+            gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
             cancelLabel: 'Normal Action',
             cancellable: true,
             ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'gegnerhand' }),

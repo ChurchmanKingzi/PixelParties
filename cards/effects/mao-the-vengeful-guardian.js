@@ -195,7 +195,7 @@ module.exports = {
 
     // Step 3: fire the chosen Creature's active effect — über den Standardweg der Engine (Bleed, `afterCreatureEffect`, Quelle, Ankündigung wie bei der normalen Aktivierung).
     // W7b (A07-18, Al 15.10.): Zahlung geleistet, Bestie gewaehlt → der Effekt ist UNABBRECHBAR (Pflichtwahl wie Cold Coffin/Cataclysm):
-    // Zielwahlen und Abfragen in der Bestie haben keinen Abbruch-Knopf (`_forceNonCancellable`, v741), die 5 Karten werden nie zurueckgegeben.
+    // Zielwahlen und Abfragen in der Bestie haben keinen Abbruch-Knopf (`zwangBeginnen`), die 5 Karten werden nie zurueckgegeben.
     try {
       await engine.reactivateCreatureEffect(inst, pi);
     } catch (err) {

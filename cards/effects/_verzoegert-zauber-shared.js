@@ -26,11 +26,13 @@
 //  • Bedingungen werden erst JETZT geprueft („if that Hero is not defeated and that Spell is still deleted"): der Held lebt (derselbe Held im selben Slot),
 //    der Zauber liegt in diesem Moment im Geloescht-Stapel seines Besitzers — gleich, ob er dazwischen den Stapel verlassen hat und wieder dort liegt.
 //  • Wirken: der Zauber wird still aus dem Geloescht-Stapel genommen und ueber `_castSpellImmediately` gewirkt (Wegwerf-Pool, `alsZusatzaktion`,
-//    OHNE Stufen-/Status-/Phasenpruefung, OHNE Wisdom-Abwuerfe). Das Wirken ist PFLICHT: `_forceNonCancellable` macht jede Zielwahl und
+//    OHNE Stufen-/Status-/Phasenpruefung, OHNE Wisdom-Abwuerfe). Das Wirken ist PFLICHT: `zwangBeginnen` macht jede Zielwahl und
 //    Abfrage des Zaubers unabbrechbar. Gelingt der Guss nicht (kein legales Ziel), geht die Karte still zurueck in den Geloescht-Stapel.
+//    Ist die eigene Spielbedingung des Spells nicht erfuellt (`spellPlayCondition`/`canPlayWithHero`), wird er gar nicht erst gewirkt und bleibt geloescht.
 // ═══════════════════════════════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
+const { spielfrageNichtAusHand } = require('./_hand-resolve');
 const { ausGeloeschtEntnehmen, inGeloeschtZurueck } = require('./_hell-circles-shared');
 
 const KEY = '_verzoegerteZauber';
@@ -77,6 +79,19 @@ async function faelligAbarbeiten(engine) {
   }
 }
 
+/**
+ * Die eigene Spielbedingung des Spells („You cannot play … on 2 consecutive turns", „can only be used by a Hero that …", ein mögliches Ziel, zahlbare Kosten) gilt auch hier: aufgehoben sind nur Stufe,
+ * negative Status und Aktionssperren (Spielgestalter 14.12.2026: jeder Effekt-Guss achtet die Bedingungen des Spells).
+ */
+function eigeneBedingungErfuellt(engine, script, wirkerPi, e) {
+  const gs = engine.gs, cd = engine._getCardDB()[e.spellName];
+  try {   // die Karte liegt nicht auf der Hand und braucht keine eigene offene Action
+    return spielfrageNichtAusHand(gs.players[wirkerPi], () => engine.spielbedingungErfuellt(script, wirkerPi, true)
+      && (typeof script.canPlayWithHero !== 'function' || !!script.canPlayWithHero(gs, wirkerPi, e.heroIdx, cd, engine)));
+  } catch (err) { console.error(`[Verzoegerter Zauber] Bedingung ${e.spellName}:`, err.message); }
+  return true;
+}
+
 async function ausfuehren(engine, e) {
   const gs = engine.gs;
   const hero = gs.players[e.wirkerSeite]?.heroes?.[e.heroIdx];
@@ -93,9 +108,12 @@ async function ausfuehren(engine, e) {
   // (Besitzer des Stapels: der eingetragene, sonst der Zaubernde — eine gestohlene Karte landet im Stapel ihres BESITZERS.)
   const pileOwnerPi = [e.pileOwnerPi, e.castPi].find(i => i != null && (gs.players[i]?.deletedPile || []).includes(e.spellName));
   if (pileOwnerPi == null) return log('not_deleted_anymore');
-  const pileOwnerPs = gs.players[pileOwnerPi];
   const script = loadCardEffect(e.spellName);
   if (!script?.hooks?.onPlay) return log('not_performable');   // Reaktionen/Surprises haben keinen Wirkungsrumpf — der Zauber bleibt gelöscht
+  if (!eigeneBedingungErfuellt(engine, script, wirkerPi, e)) {
+    await engine.zeigeFizzle(e.spellName, { playerIdx: wirkerPi, grund: 'cannot_cast_now' });
+    return log('own_condition_not_met');
+  }
   if (!(await ausGeloeschtEntnehmen(engine, pileOwnerPi, e.spellName, e.quelle))) return log('take_failed');
 
   // Bild: der verzoegerte Zauber kehrt zurueck — Ghostly Warning: der Geist gibt ihn frei; Atta: die Buecher schlagen auf (`play_zone_animation`, Hero als Anker).
@@ -105,20 +123,22 @@ async function ausfuehren(engine, e) {
   engine.log('delayed_spell_cast', { kind: e.kind, player: castPs.username, hero: hero.name, spell: e.spellName });
 
   let res = null;
-  engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;   // Pflicht: kein Abbrechen
+  const pool = [e.spellName];   // die EINE entnommene Kopie: liegt sie nach dem Guss noch hier, ist sie nirgendwo sonst angekommen
+  engine.zwangBeginnen(wirkerPi);   // Pflicht: kein Abbrechen
   const _verzVorher = gs._verzoegertWirkt;
+  const _trotzVorher = gs._verzoegertTrotz;
+  gs._verzoegertTrotz = { name: e.spellName, pi: wirkerPi, seite: e.wirkerSeite, heroIdx: e.heroIdx };   // „in spite of any negative status effects": auch Blinded und Androphobia (`_blindAusgenommen`)
   gs._verzoegertWirkt = wirkerPi;   // W85c: Sofort-Güsse INNERHALB (Chaos Magic) prüfen weder „am Zug" noch die Phase des Wirkers
   try {
     res = await engine._castSpellImmediately(wirkerPi, e.heroIdx, e.spellName, {
-      fromZone: 'hand', pool: [e.spellName], poolIndex: 0, by: e.quelle || e.spellName,
+      fromZone: 'hand', pool, poolIndex: 0, by: e.quelle || e.spellName,
       alsZusatzaktion: true, heroOwner: e.wirkerSeite, ohneWisdom: true, kartenBesitzer: pileOwnerPi,
     });
-  } finally { engine._forceNonCancellable--; if (_verzVorher === undefined) delete gs._verzoegertWirkt; else gs._verzoegertWirkt = _verzVorher; }
+  } finally { engine.zwangBeenden(); if (_trotzVorher === undefined) delete gs._verzoegertTrotz; else gs._verzoegertTrotz = _trotzVorher; if (_verzVorher === undefined) delete gs._verzoegertWirkt; else gs._verzoegertWirkt = _verzVorher; }
   const gewirkt = !!res && !res.cancelled;
   if (!gewirkt) {
-    // Der Guss kam nicht zustande (kein legales Ziel, Fehler): die Karte geht still zurueck in den Geloescht-Stapel, sofern sie nirgendwo sonst liegt.
-    const zuletzt = pileOwnerPs;
-    if (!(zuletzt.deletedPile || []).includes(e.spellName) && !(zuletzt.discardPile || []).includes(e.spellName)) inGeloeschtZurueck(engine, pileOwnerPi, e.spellName);
+    // Der Guss kam nicht zustande (kein legales Ziel, Fehler): die Karte geht still zurück in den Gelöscht-Stapel. Gefragt ist die entnommene Kopie, nicht der Name — eine zweite Kopie im Stapel ist eine andere Karte.
+    if (pool.length) inGeloeschtZurueck(engine, pileOwnerPi, e.spellName);
     log('cast_failed');
   }
   engine.sync();

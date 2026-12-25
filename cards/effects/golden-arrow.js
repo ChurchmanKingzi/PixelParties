@@ -11,13 +11,10 @@
 //  via the new `ps.goldLocked` flag; cleared on
 //  turn-start).
 //
-//  Single-target gate: currently all PP Attack
-//  cards resolve via a single `promptDamageTarget`
-//  call, so the "hits exactly 1 target" condition
-//  is functionally always true. The hook is
-//  wired through `arrowTriggerCondition`'s
-//  `requireSingleTarget` option so it'll filter
-//  automatically once multi-target Attacks ship.
+//  Single-target gate: `requireSingleTarget` —
+//  not offered on an Attack that hits 2+ targets
+//  (`attackTrifftMehrere`: Whirlwind Strike,
+//  Ricochet, Ultimate Destroyer Punch).
 // ═══════════════════════════════════════════
 
 const { arrowTriggerCondition, armAttackerWithArrow } = require('./_arrows-shared');

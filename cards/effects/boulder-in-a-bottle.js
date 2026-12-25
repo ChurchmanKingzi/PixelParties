@@ -173,7 +173,7 @@ module.exports = {
     if (geflogen) await engine._delay(700);
 
     // Platzierung in die Zone des GEGNERS — der Besitzer ist damit er.
-    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung, { alsCreature: true });
+    const platz = engine.safePlaceInSupport(CARD_NAME, oi, ziel.heroIdx, landung, { alsCreature: true, beschwoerer: pi });
     if (!platz?.inst) return;
     const inst = platz.inst;
     // Besitzer-Regel: die Potion geht beim Abgang (Löschen) in den Stapel ihres Besitzers, nicht in den des Gegners, auf dessen Brett sie liegt

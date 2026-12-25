@@ -210,7 +210,7 @@ module.exports = {
           if (deckType === 'potion') {
             await engine.actionDrawFromPotionDeck(intrudeOwner, drawCount);
           } else {
-            await engine.actionDrawCards(intrudeOwner, drawCount, { _skipBatchHook: true });
+            await engine.actionDrawCards(intrudeOwner, drawCount);   // selbst ein Zug durch einen Effekt (The Eighth Circle of Hell …)
           }
         } finally {
           delete gs._intrudeResolving;

@@ -81,6 +81,7 @@ const {
   isElvenCreature,
 } = require('./_elven-shared');
 const { canShareInto } = require('./_alice-shared');
+const { anyName } = require('./_alias-name');
 
 const CARD_NAME    = 'Elven Rider';
 const EXCLUDE_NAME = 'Elven Rider';
@@ -145,8 +146,7 @@ function isValidRiderTrigger(engine, deathInfo, ownerIdx) {
   // seitenfremd beschwoeren."): die Zone ist die der BRETTSEITE. Eine gestohlene Elven steht beim Besitzer — der Rider
   // des Kontrolleurs darf trotzdem in DIESE Zone (seitenfremd, `controller`), siehe `riderSeite`.
   const cardDB = engine._getCardDB();
-  const cd = cardDB[deathInfo.name];
-  if (!isElvenCreature(cd)) return false;
+  if (!anyName(deathInfo, n => isElvenCreature(cardDB[n]))) return false;   // Shroomasaur mit Elven-Namen zählt (der Datensatz trägt `zusatzNamen`)
   const ps = engine.gs.players[riderSeite(deathInfo, ownerIdx)];
   if (!ps) return false;
   // Der Held der Zone beschwoert den Rider: aktionsfaehig, vom Spieler kontrolliert UND mit der Schule/Stufe der Karte (W22a, s. `heldBeschwoertRider`).
@@ -379,7 +379,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const riderId = ctx.card.id;
       const death = {
-        name: inst.name, owner: inst.owner, originalOwner: inst.originalOwner,
+        name: inst.name, zusatzNamen: engine.zusatzNamenVon(inst), owner: inst.owner, originalOwner: inst.originalOwner,
         controller: inst.controller ?? inst.owner,
         seite: ctx.fromOwner ?? engine.physicalSide(inst),
         heroIdx: ctx.fromHeroIdx ?? inst.heroIdx, zoneSlot: ctx.fromZoneSlot ?? inst.zoneSlot,
@@ -403,7 +403,7 @@ module.exports = {
         const inst = insts[i];
         if (!inst || inst.id == null || inst.id === ctx.card.id) continue;
         const death = {
-          name: inst.name, owner: inst.owner, originalOwner: inst.originalOwner,
+          name: inst.name, zusatzNamen: engine.zusatzNamenVon(inst), owner: inst.owner, originalOwner: inst.originalOwner,
           controller: inst.controller ?? ctx.ownerIdx ?? inst.owner,
           seite: ctx.fromOwners?.[i] ?? ctx.ownerIdx ?? inst.owner,
           heroIdx: ctx.fromHeroIdxs?.[i] ?? inst.heroIdx, zoneSlot: ctx.fromZoneSlots?.[i] ?? inst.zoneSlot,

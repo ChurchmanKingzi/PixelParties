@@ -30,15 +30,14 @@
 //  same Arrow (each marks its target with
 //  `_retriggeredByArrowSlit`).
 //
-//  Arrow Slit is NOT flagged `isArrow`, so it
-//  doesn't count toward Darge's +50-per-arrow
-//  bonus — only the actual Arrow Artifacts
-//  the player has chained do (which matches
-//  Darge's card text).
+//  Arrow Slit is NOT flagged `isArrow` (it shoots
+//  no arrow), but it IS an „Arrow" Artifact for
+//  Archer and Darge (`istPfeilArtefakt`). Magic
+//  Topaz (`isArrow`) is none: Slit can't answer it.
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { pickLastUntriggeredArrowLink, noteArrowActivated } = require('./_arrows-shared');
+const { pickLastUntriggeredArrowLink, noteArrowActivated, istPfeilArtefakt } = require('./_arrows-shared');
 
 const CARD_NAME = 'Arrow Slit';
 
@@ -77,8 +76,7 @@ module.exports = {
         slitsAlreadyChained++;
         continue;
       }
-      const linkScript = loadCardEffect(link.cardName);
-      if (linkScript?.isArrow) arrowsAvailable++;
+      if (istPfeilArtefakt(link.cardName)) arrowsAvailable++;
     }
     if (arrowsAvailable <= slitsAlreadyChained) return false;
     return true;

@@ -54,6 +54,19 @@ async function zahleAus(engine, ownerIdx, anlass, monkee) {
   });
 }
 
+/**
+ * „leaves the board": ausgezahlt wird erst, wenn die Monkee wirklich weg ist und im Stapel liegt. Sonst schoss eine sterbende Cheeky Monkee mit dem Gold ihres eigenen Todes, und
+ * Resilient Monkee lag noch nicht in der Ablage, aus der sie auf dieses Gold kommen darf. Bleibt sie doch stehen (gerettet), wartet der Eintrag auf ihren wirklichen Abgang.
+ */
+function nachAbgang(ctx, inst) {
+  const engine = ctx._engine, ich = ctx.card, besitzer = ctx.cardOwner, zug = engine.gs.turn;
+  engine.nachAbgangEinmal(inst, `nfm:${ich.id}`, async () => {
+    const liegt = engine.cardInstances.includes(ich) && ich.zone === 'support';
+    if (!liegt && engine.gs.turn !== zug) return;
+    await zahleAus(engine, liegt ? engine.kontrolleurVon(ich) : besitzer, 'left_board', inst.name);
+  });
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -80,7 +93,7 @@ module.exports = {
       const inst = ctx.leavingCard || ctx.card;
       if (!inst) return;
       if (!isMonkeeCreature(engine, inst)) return;
-      await zahleAus(engine, ctx.cardOwner, 'left_board', inst.name);
+      nachAbgang(ctx, inst);
     },
 
     /**
@@ -97,7 +110,7 @@ module.exports = {
       const inst = (engine.cardInstances || []).find(c => c.id === tod.instId);
       if (!inst) return;
       if (!isMonkeeCreature(engine, inst)) return;
-      await zahleAus(engine, ctx.cardOwner, 'left_board', inst.name);
+      nachAbgang(ctx, inst);
     },
   },
 };

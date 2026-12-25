@@ -118,7 +118,7 @@ module.exports = {
     const gs = engine.gs;
     const pi = traeger.controller ?? traeger.owner;
     if (!(e.quelleOwner >= 0) || e.quelleOwner === pi) return false;
-    if (alreadyUsedThisTurn(gs, traeger)) return false;
+    if (alreadyUsedThisTurn(gs, traeger) || engine.handZugangGesperrt(pi)) return false;
     if ((ziel.controller ?? ziel.owner) !== pi) return false;
     return anyName(ziel, (n) => isSkeletonCreature(n, engine));
   },
@@ -130,6 +130,7 @@ module.exports = {
     const sourceOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
     if (sourceOwner === pi || sourceOwner < 0) return false;        // nur „an opponent's card or effect"
     if (alreadyUsedThisTurn(gs, inst)) return false;
+    if (engine.handZugangGesperrt(pi)) return false;                 // Hand-Sperre (Kazena, Navigation …): das Skelett käme nicht auf die Hand
     if (engine.isCardPassiveDormant?.(inst)) return false;           // gefroren / betäubt / negiert …
     return gewaehlteSkelette(engine, pi, targets).length > 0;
   },

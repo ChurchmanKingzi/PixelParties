@@ -190,6 +190,9 @@ module.exports = {
     return true;
   },
 
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`): derselbe Faktor wie in den Schadens-Hooks. */
+  estimateCreatureDamageBonus: (engine, inst, quelle, damage) => (fromOtherCounselor(engine, quelle, inst.controller ?? inst.owner) ? damage * 2 : damage),
+
   hooks: {
     /** Heldenschaden anderer Ratgeber verdoppeln. */
     beforeDamage: (ctx) => {

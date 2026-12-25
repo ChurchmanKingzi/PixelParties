@@ -94,7 +94,7 @@ const SZENEN = {
   wolflesiaAngebot: async () => {
     const r = [];
     for (const hp of [400, 0]) { const g = await game({ hand: ['Ambush the Scout', 'Looting', 'Heal', 'Energy Drain'], deck: ['Rafflesia, the Poison Princess'], heroes: [{ sup: ['Wolflesia, the Canine Flower'] }, { abil: [SM] }, {}] }, {}, { phase: 2 });
-      await g.creature(0, 0, 0); g.ps[0].heroes[0].hp = hp; await g.settle(); r.push([g.state[0].creatureSpellCasters.map(c => c.eligibleHandCards), await g.play(0, 'Heal', { hero: 0, viaCreatureInstId: g.inst(0, 0, 0).id })]); }
+      await g.creature(0, 0, 0); g.ps[0].heroes[0].hp = hp; g.inst(0, 0, 0).counters.currentHp = 10; await g.settle(); r.push([g.state[0].creatureSpellCasters.map(c => c.eligibleHandCards), await g.play(0, 'Heal', { hero: 0, viaCreatureInstId: g.inst(0, 0, 0).id })]); }
     return r;
   },
   // Kitsune Transformation: „[B]" und „[W]" sind derselbe Name — je Name nur eine Fassung, und keine Fassung einer zurückgemischten Karte

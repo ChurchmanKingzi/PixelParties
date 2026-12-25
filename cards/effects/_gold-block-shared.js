@@ -59,9 +59,7 @@ function blockerAufDemBrett(engine, playerIdx) {
     // Kontrolle, nicht Besitz — eine gestohlene Kopie wirkt für den,
     // der sie gerade kontrolliert.
     if ((inst.controller ?? inst.owner) !== gegnerIdx) continue;
-    const c = inst.counters || {};
-    if (c.negated || c.nulled || c.stunned || c.magic_silenced) continue;
-    if (c.frozen && !engine._isChillyDogActiveFor?.(gegnerIdx)) continue;
+    if (engine.isCreatureEffectSuppressed(inst)) continue;   // derselbe Prüfer wie der Hook-Verteiler (auch die Aura von The Creepy Clown of Heaven)
     return true;
   }
   return false;

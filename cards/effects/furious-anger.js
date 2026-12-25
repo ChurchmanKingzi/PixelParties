@@ -98,7 +98,7 @@ module.exports = {
     await engine._delay(650);
 
     const erg = await engine.performImmediateAction(pi, casterIdx, {
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: `${held.name} is furious! Use a level ${MAX_LEVEL} or lower Spell from your hand as an additional Action.`,
       allowedCardTypes: ['Spell'],
       cardNameFilter: (name) => passenderSpell(engine, pi, name, casterIdx),

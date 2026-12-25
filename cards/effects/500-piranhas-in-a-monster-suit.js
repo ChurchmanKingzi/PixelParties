@@ -74,7 +74,7 @@ function _validVictims(engine, pi) {
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets zählen als Wahlziel, aber ihre Zonen nehmen nichts auf:
     if (engine.isSupportZoneLocked(engine.physicalSide(inst), inst.heroIdx, { cardName: FULL_NAME, source: FULL_NAME, via: 'place' })) continue;   // „No cards can be placed into this Hero's Support Zones" (Tri Fecta/Tri Ad)
     if (engine.isOmniImmune(inst, pi)) continue;      // Cardinal / omni (Golden Wings: nur gegen den Gegner, W17b)
-    if (inst.counters?._damageDestroyImmune) continue; // Time Bomblebee armed
+    if (inst.counters?._damageDestroyImmune && !engine.isCardPassiveDormant(inst)) continue; // Time Bomblebee mit Bomb Counters (Frozen/Stunned/negiert ruht der Schutz)
     if (inst.counters?.immovable) continue;
     if (inst.counters?._stealImmortal) continue;      // Stolen-and-immortal
     // ★ W64a (Al, 23.10.2026): „Creatures in einer geteilten Zone sind für diese Effekte schlicht keine legalen Ziele" — die Piranhas nimmt den Platz des
@@ -248,7 +248,7 @@ module.exports = {
     // routes the card to OUR discard pile (it WAS our card; opp
     // shouldn't get to recover it via their pile).
     const placeRes = engine.summonCreature(FULL_NAME, vSeite, destHi, destSlot, {
-      source: FULL_NAME,
+      source: FULL_NAME, beschwoerer: pi,   // „Creatures you summon this turn" zählt beim Spieler, nicht beim Gastgeber
       ...(vSeite !== oi ? { controller: oi } : {}),   // Z1: liegt in meiner Zone, wird vom Gegner kontrolliert
     });
     if (!placeRes) {
@@ -259,6 +259,7 @@ module.exports = {
     }
     const inst = placeRes.inst;
     inst.originalOwner = pi; // discard routes back to us, not opp
+    inst.counters._gewirktVon = pi;   // eine erhaltene/gestohlene Karte: der Schaden kommt von dem, der sie gespielt hat (`originalOwner` nennt dann deren Besitzer)
     inst.controller = oi;    // explicit — already true via owner (Z1: bei seitenfremder Zone gesetzt von `controller`)
 
     // Remove the card from our hand (the standard server flow
@@ -320,11 +321,11 @@ module.exports = {
       });
       await engine._delay(450);
 
-      // Damage attributed to the ORIGINAL caster, so reactions that
+      // Damage attributed to the caster (nicht dem Deckbesitzer), so reactions that
       // gate on "damage from an opp source" fire correctly for the
       // controller. heroIdx mirrors the host slot so attribution lines
       // up.
-      const sourceOwner = inst.originalOwner ?? inst.owner;
+      const sourceOwner = inst.counters?._gewirktVon ?? inst.originalOwner ?? inst.owner;
       const source = {
         name: FULL_NAME, owner: sourceOwner, heroIdx: inst.heroIdx,
         cardInstance: inst,

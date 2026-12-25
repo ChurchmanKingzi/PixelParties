@@ -148,7 +148,7 @@ function _hasReplacement(engine, pi, candidateInst) {
   const lvl = engine.effectiveCardLevel(cd, pi, { heroIdx: candidateInst.heroIdx, inst: candidateInst });
   return _buildReplacementGallery(
     engine, pi, candidateInst.heroIdx, lvl, candidateInst,
-    candidateInst.owner ?? pi,   // Kontrolle statt Seite (Styx 28.9.)
+    engine.physicalSide(candidateInst),   // Brettseite (Elusive Hind, Plant Golem: `owner` ist ihr Beschwörer)
   ).length > 0;
 }
 
@@ -275,7 +275,7 @@ module.exports = {
       const sacZoneSlot = sacInst.zoneSlot;
       // Kontrolle statt Seite (Styx 28.9.): physische Seite der Tausch-Zone
       // (die des Opfers) und des Helden Garius.
-      const sacSeite = sacInst.owner ?? pi;
+      const sacSeite = engine.physicalSide(sacInst);
       const feld = ctx.cardHeroOwner ?? pi;
 
       // Build the replacement gallery from the deck — gated on

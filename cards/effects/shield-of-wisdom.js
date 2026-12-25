@@ -150,9 +150,10 @@ function telekineseKreaturen(engine, pi) {
     for (const t of engine.getCreatureTargets(oi)) {
       const inst = t.cardInstance;
       if (!inst || inst.zone !== 'support' || inst.faceDown) continue;
-      const sc = loadCardEffect(inst.name);
+      const effekt = inst.counters?._effectOverride || inst.name;   // Biomancy Token & Co.
+      const sc = loadCardEffect(effekt);
       if (!sc?.creatureEffect || typeof sc.onCreatureEffect !== 'function') continue;
-      if (!waehltZiel(inst.name, sc)) continue;
+      if (!waehltZiel(effekt, sc)) continue;
       if (!engine.kreaturEffektFremdEinsetzbar(inst)) continue;   // Einmal-Limit, Sperren, Voraussetzung — aus Sicht des Besitzers
       out.push(t);
     }

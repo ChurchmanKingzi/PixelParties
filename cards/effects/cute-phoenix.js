@@ -31,7 +31,7 @@
 //     effects don't double-fire.
 // ═══════════════════════════════════════════
 
-const { hasCardType, isOwnSideSummonableCreature, baseCardName } = require('./_hooks');
+const { hasCardType, isPileCreature, baseCardName } = require('./_hooks');
 
 const { kontrolliert } = require('./_double-shared');
 
@@ -52,7 +52,7 @@ function countCreaturesInDiscard(engine, ps) {
   for (const cn of ps.discardPile) {
     if (seen.has(baseCardName(cn))) continue;
     const cd = cardDB[cn];
-    if (cd && isOwnSideSummonableCreature(cd, cn)) seen.add(baseCardName(cn));
+    if (cd && isPileCreature(cd)) seen.add(baseCardName(cn));
   }
   return seen.size;
 }

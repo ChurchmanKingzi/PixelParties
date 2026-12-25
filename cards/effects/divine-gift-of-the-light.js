@@ -111,6 +111,8 @@ function merkeHeilung(ctx) {
   const engine = ctx._engine;
   const zauber = engine._currentResolvingSpellName?.();
   if (!zauber) return;
+  const quelle = typeof ctx.source === 'string' ? ctx.source : ctx.source?.name;
+  if (quelle && quelle !== zauber) return;   // eine ANDERE Karte heilt währenddessen (Mana-Consuming Blade, Cannibalism …): der Spell selbst heilt nicht
   const gs = engine.gs;
   if (!gs._heilteImZauber) gs._heilteImZauber = new Set();
   gs._heilteImZauber.add(zauber);

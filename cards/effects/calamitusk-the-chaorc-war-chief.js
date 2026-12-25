@@ -43,7 +43,7 @@ const CARD_NAME = 'Calamitusk, the Chaorc War Chief';
  *  `canSummon`. */
 // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden —
 // `feld` = Spalte, in der Calamitusk steht (Level/Schule dort pruefen).
-function canSummonReduced(engine, feld, calaHi, name) {
+function canSummonReduced(engine, feld, calaHi, name, ausDeck = false) {
   if (!isChaorcCreature(name, engine)) return false;
   const cd = engine._getCardDB()[name];
   if (!cd) return false;
@@ -52,7 +52,7 @@ function canSummonReduced(engine, feld, calaHi, name) {
   if (heroActionLocked(engine, engine.kontrolleurVonHeld(feld, calaHi), calaHi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   const ktrl = engine.kontrolleurVonHeld(feld, calaHi);
   if (engine.gs.players[ktrl]?.summonLocked || engine.getSummonBlockedFor(ktrl, name)) return false;   // „cannot summon Creatures": sonst verpufft das Opfer
-  if (!engine.heroMeetsLevelReq(feld, calaHi, reduced)) return false;
+  if (!engine.heroMeetsLevelReq(feld, calaHi, reduced, ausDeck ? { pileSide: 'deck' } : {})) return false;
   if (!engine.isCreatureSummonable(name, feld, calaHi, { _bypassBeforeSummon: true })) return false;
   return true;
 }
@@ -71,7 +71,7 @@ function replacements(engine, pi, calaHi, excludeName, feld = pi) {
   const deckFrei = engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi });
   for (const cn of (deckFrei ? (ps?.mainDeck || []) : [])) {
     if (cn === excludeName || byName.has(`${cn}|deck`)) continue;
-    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(`${cn}|deck`, { name: cn, source: 'deck' });
+    if (canSummonReduced(engine, feld, calaHi, cn, true)) byName.set(`${cn}|deck`, { name: cn, source: 'deck' });
   }
   return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name) || b.source.localeCompare(a.source));
 }
@@ -96,7 +96,7 @@ function tributeViable(engine, pi, calaHi, c, feld = pi) {
   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden — ein
   // Tribut macht nur dann Platz, wenn er in Calamitusks Spalte steht.
   return firstFreeSupportSlot(engine, feld, calaHi) >= 0
-    || (c.inst.heroIdx === calaHi && (c.inst.owner ?? pi) === feld)
+    || (c.inst.heroIdx === calaHi && engine.physicalSide(c.inst) === feld)
     // W63a (Al): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature fuer eine der Ersatzkreaturen
     || replacementsNachOpfer(engine, pi, calaHi, c.cardName, feld).some(o => firstFreeSupportSlot(engine, feld, calaHi, o.name, pi) >= 0);
 }

@@ -25,7 +25,7 @@
 //  • Hat der erhoehte Level noch gespielt werden koennen, passiert nichts weiter (der Zauber laeuft mit Stufe+1; Wisdom-Helden zahlen den Zusatz).
 // ═══════════════════════════════════════════
 
-const { kreaturGrenze, stufeErhoehen, kostenNachErhoehung, kostetteAktion } = require('./_level-bump-shared');
+const { kreaturGrenze, stufeUnerhoehbar, stufeErhoehen, kostenNachErhoehung, kostetteAktion } = require('./_level-bump-shared');
 const { kontrolliert } = require('./_double-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
@@ -58,6 +58,7 @@ module.exports = {
     if (last.kreaturWirkt ? kreaturGrenze(engine, last) == null : (last.casterCheck === false && !last._zentral)) return false;   // kein Benutzer mit einer Stufe (`_zentral` = aus der Hand gespielte Reaction: ihr Wirker steht am Glied)
     const hi = last.isInitialCard ? last.heroIdx : (last.casterHeroIdx ?? last.heroIdx);
     if (hi == null || hi < 0) return false;
+    if (stufeUnerhoehbar(engine, last)) return false;    // Trial of Knowledge: „cannot be increased by other effects"
     return true;
   },
 

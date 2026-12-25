@@ -34,7 +34,7 @@ const FAELLE = [
   ['mini', 'Cute Annoyance Mini: zwei einzelne Abwürfe, die für Cute Bunny zusammen zählen', { bunny: { hand: 2, fragen: 0, beschworen: true }, horse: { hand: 3, fragen: 2, beschworen: true } }],
   ['cannon', 'Victory Phoenix Cannon fragt nach dem Partieende nichts mehr', { normal: true, ende: 0 }],
   ['ersterZug', 'Negation prallt im ersten Zug an den Creatures des geschützten Spielers ab', { eigen: true, geschuetzt: false }],
-  ['knowledgeCurse', 'Trial of Knowledge: Shamanic Curse erhöht die Stufe nicht', { hand: 2, ablage: ['Trial of Dominance'], fluch: 0 }],
+  ['knowledgeCurse', 'Trial of Knowledge: Shamanic Curse kann die Stufe nicht erhöhen und wird darum nicht angeboten', { hand: 2, ablage: ['Trial of Dominance'], fluch: 1 }],
   ['orkallion', 'Nach Aquanian Orkallions Area landet der nächste Zauber in der Ablage', { area: ['Doom Clock'], ablage: true }],
 ];
 for (const [fall, text, soll] of FAELLE) test(text, () => { assert.deepEqual(E[fall], soll); });

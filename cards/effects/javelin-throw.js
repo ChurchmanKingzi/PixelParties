@@ -183,6 +183,7 @@ module.exports = {
         damageType: 'attack',
         baseDamage: damage,
         attackerSourceOverride: attackSource,
+        vorschauOhne: thrown.id,   // liegt beim Treffer schon in der Ablage
         title: CARD_NAME,
         description: `${hero.name} hurls ${thrown.name}! Choose a target your opponent controls — ${damage} damage (${hero.name}'s Base Attack). This is treated as an Attack.`,
         confirmLabel: `↑ ${damage} Damage!`,

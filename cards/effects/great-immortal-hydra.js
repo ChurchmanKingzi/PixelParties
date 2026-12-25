@@ -49,6 +49,8 @@ module.exports = {
   spellVisual: { impact: { type: 'hydra_regrow' }, impactMs: 700 },
 
   activeIn: ['support'],
+  /** Ladungsanzeige oben rechts (`_charges.js`): nur lesen. */
+  remainingCharges: (inst, gs) => { const z = inst?.counters?._hydraRettung; return { remaining: RETTUNGEN_JE_ZUG - (z?.turn === gs.turn ? z.n : 0), max: RETTUNGEN_JE_ZUG }; },
 
   /** „Only 1 … on the board at a time" (Klausel liest `engine.nurEinerAufBrettText`): jede Beschwörung prüft es. */
   async beforeSummon(ctx) { return !andereHydraAufBrett(ctx._engine, ctx.card); },

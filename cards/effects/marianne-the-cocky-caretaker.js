@@ -83,7 +83,7 @@ function uebernehmbar(engine, ctx, inst) {
   if (engine.isCreatureImmune?.(inst, 'control_immune')) return false;
   if (engine.controlIsLocked(inst)) return false;
   const c = inst.counters || {};
-  if (c._cardinalImmune || c._baihuPetrify || c._petrified || c._damageDestroyImmune || c._stealImmortal || c._heldKreatur) return false;
+  if (c._cardinalImmune || c._baihuPetrify || c._petrified || c._stealImmortal || c._heldKreatur) return false;
   if (engine.kreaturGegnerEffektImmun(inst, pi)) return false;
   if (engine._guardianSchutzFuer(inst)) return false;
   return true;

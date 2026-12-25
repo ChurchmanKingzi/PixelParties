@@ -55,12 +55,7 @@ module.exports = {
 
     // Any opp hero alive + not already bound + not post-cleanse immune?
     // Kontrolle statt Seite (Styx 28.9.)
-    for (const { hero } of engine.heroesControlledBy(oi)) {
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.bound) continue;
-      if (hero.statuses?.immune) continue;
-      return true;
-    }
+    if (engine.gegnerZielWaehlbar(ctx, ['hero'], t => { const s = engine.gs.players[t.owner].heroes[t.heroIdx].statuses; return !s?.bound && !s?.immune; })) return true;   // Jack nach einem Kill zählt nicht
     // Any opp creature able to receive negated?
     for (const inst of engine.cardInstances) {
       if (inst.zone !== 'support') continue;

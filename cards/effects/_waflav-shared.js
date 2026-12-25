@@ -424,7 +424,7 @@ function cpuShouldDescend(engine, pi, heroIdx) {
 // `onAscensionBonus`; Beato und Arthor nutzen ihn seit jeher). Er feuert
 // AUSSCHLIESSLICH beim Ascend — `performDescend` ruft ihn nicht auf.
 
-/** Jedes lebende Hero-Ziel plus jede offene Creature, beide Seiten. */
+/** Jedes lebende Hero-Ziel plus jede offene Creature/Puppet, beide Seiten. */
 function collectBoardTargets(engine) {
   const gs = engine.gs;
   const targets = [];
@@ -442,11 +442,9 @@ function collectBoardTargets(engine) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    // Al, Welle 10 (Q55): „any target on the board" = nur Helden und Creatures
-    // (inkl. Artifact Creatures) — Ausruestung und Nicht-Creature-Tokens
-    // (Pollution/Puppet) sind keine Ziele. Token mit Untertyp Creature zaehlen mit.
-    const _cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
-    if (!hasCardType(_cd, 'Creature')) continue;
+    // „any target on the board" (Entscheidungen 91/130, ersetzen Q55): Creatures samt Artifact Creatures, Creature-Tokens und Puppets;
+    // Ausruestung und Pollution Tokens sind keine Ziele.
+    if (!engine.istTarget(inst)) continue;
     targets.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip', owner: inst.owner,

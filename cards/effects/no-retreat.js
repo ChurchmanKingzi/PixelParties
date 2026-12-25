@@ -36,6 +36,8 @@
 //  (`paySummonCost`), bleiben bei Ganz-Negierung bezahlt – hier IST das Mischen die Kostenzahlung, also bleibt sie
 //  hinter dem Fenster (`beforeSummon`) und wird von No Retreat! vorher abgefangen. Neue Kreaturen mit
 //  „shuffle … to summon"-Kosten setzen dasselbe `shufflesIntoDeckIf` (Kopf: `link.isInherentAction`).
+//  ★ 25.12.2026: auch eine REACTION des Gegners zählt (Last Second Escape mischt die Support Zones ihres Wirkers zurück, Cosmic Manipulation Handkarten): sie steht im Fenster als letztes
+//  Glied, nicht als Initialkarte — gefragt wird darum zuerst das letzte, dann das erste Glied (`zielIndex`).
 //  Nicht dazu gehören rein deck-interne Mischungen und nachlaufende Rückgaben (Amazing Finding, Time Distortion,
 //  Create Illusion, Ghazma/Hatusbal-Lage …) und Effekte, die die Hand des ANDEREN mischen (Treffer-Zyklus der Stormblade). Neue Skripte (Meditation, Expedition, Motharch Squire,
 //  Priests …) tragen das passende Merkmal, sobald sie geschrieben werden.
@@ -45,40 +47,46 @@ const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'No Retreat!';
 
+/** Mischt die Karte bzw. der Effekt dieses Kettenglieds des Gegners eigene Karten (Hand, Ablage, Brettseite) zurück ins Deck? */
+function mischt(gs, pi, engine, glied) {
+  if (!glied || glied.owner === pi || glied.negated) return false;   // "When your opponent activates ..." — only opp-initiated effects.
+  const script = loadCardEffect(glied.cardName);
+  if (!script) return false;
+  // `shufflesIntoDeckIf` hat das letzte Wort: es weiß, was GERADE aktiviert wird (Ausspielen oder Effekt) und ob es etwas zu mischen gibt.
+  if (typeof script.shufflesIntoDeckIf === 'function') {
+    try { return !!script.shufflesIntoDeckIf(gs, glied.casterOwner ?? glied.owner, engine, glied); }
+    catch (err) { console.error('[No Retreat!] shufflesIntoDeckIf', glied.cardName, err.message); return false; }
+  }
+  return !!(script.shufflesFromHandOrDiscardIntoDeck || script.shufflesFromBoardIntoDeck);
+}
+
+/** Das Glied, dem No Retreat! antwortet: die eben gespielte Reaction (Last Second Escape, Cosmic Manipulation) oder die Initialkarte der Kette; -1 = keines. */
+function zielIndex(gs, pi, engine, kette) {
+  const letztes = kette.length - 1;
+  if (mischt(gs, pi, engine, kette[letztes])) return letztes;
+  const initial = kette.findIndex(l => l.isInitialCard);
+  return mischt(gs, pi, engine, kette[initial]) ? initial : -1;
+}
+
 module.exports = {
   isReaction: true,
   // Reaction-only — never proactively playable.
   canActivate: () => false,
 
-  reactionCondition: (gs, pi, engine, chainCtx) => {
-    if (!chainCtx?.chain || chainCtx.chain.length === 0) return false;
-    const initial = chainCtx.chain.find(l => l.isInitialCard);
-    if (!initial) return false;
-    // "When your opponent activates ..." — only opp-initiated effects.
-    if (initial.owner === pi) return false;
-    const script = loadCardEffect(initial.cardName);
-    if (!script) return false;
-    // `shufflesIntoDeckIf` hat das letzte Wort: es weiß, was GERADE aktiviert wird (Ausspielen oder Effekt) und ob es etwas zu mischen gibt.
-    if (typeof script.shufflesIntoDeckIf === 'function') {
-      try { return !!script.shufflesIntoDeckIf(gs, initial.casterOwner ?? initial.owner, engine, initial); }
-      catch (err) { console.error('[No Retreat!] shufflesIntoDeckIf', initial.cardName, err.message); return false; }
-    }
-    return !!(script.shufflesFromHandOrDiscardIntoDeck || script.shufflesFromBoardIntoDeck);
-  },
+  reactionCondition: (gs, pi, engine, chainCtx) => zielIndex(gs, pi, engine, chainCtx?.chain || []) >= 0,
 
-  resolve: async (engine, pi, _selectedIds, _validTargets, chain) => {
-    const initial = chain.find(l => l.isInitialCard);
-    if (!initial) return;
-    const initialIdx = chain.indexOf(initial);
-    if (initialIdx < 0) return;
-    engine.negateChainLink(chain, initialIdx);
+  resolve: async (engine, pi, _selectedIds, _validTargets, chain, myIndex) => {
+    const idx = zielIndex(engine.gs, pi, engine, chain.slice(0, myIndex ?? chain.length));
+    if (idx < 0) return;
+    const ziel = chain[idx];
+    engine.negateChainLink(chain, idx);
     // W5b-Z1b: ist es die Zusatzbeschwörung einer Kreatur, deren Kosten das Mischen sind (Priests), betrifft die Negierung
     // nur diesen Weg – die Karte bleibt auf der Hand (kein Ablage-Weg einer negierten Kreaturenkarte).
     // Nur sie (`mischenIstKosten`): bei jeder anderen Creature (Deepsea Stein: das Mischen ist ihr Einsatz-Effekt) wird die Karte selbst negiert und geht in die Ablage.
-    if (initial.cardType === 'Creature' && initial.isInherentAction && loadCardEffect(initial.cardName)?.mischenIstKosten) initial._negatedKeepInHand = true;
+    if (ziel.cardType === 'Creature' && ziel.isInherentAction && loadCardEffect(ziel.cardName)?.mischenIstKosten) ziel._negatedKeepInHand = true;
     engine.log('no_retreat_negate', {
       player: engine.gs.players[pi]?.username,
-      negated: initial.cardName,
+      negated: ziel.cardName,
     });
     engine.sync();
   },

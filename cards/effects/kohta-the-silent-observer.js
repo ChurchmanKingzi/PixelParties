@@ -177,7 +177,7 @@ module.exports = {
 
       // Zusage steht — ab hier gibt es keinen Rueckweg mehr: die
       // Wiederholung laeuft mit erzwungener Aufloesung
-      // (`_forceNonCancellable`, v741), der Spieler kann den Effekt der
+      // (`zwangBeginnen`), der Spieler kann den Effekt der
       // Creature also nicht doch noch abwuergen. Deshalb darf der
       // Auftritt hier stehen (Regel v736).
       await engine.showTriggeredEffect(CARD_NAME);

@@ -123,6 +123,7 @@ module.exports = {
 
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte, aber die Wahl eines GEGNERISCHEN Ziels ist Pflicht („Both players take turns choosing targets their opponent controls") — ein geblendeter Held darf nur eigene Ziele waehlen,
   // also ist sie unter Blinded nicht spielbar (Vertrag `blindedEigeneZiele`, `engine.blindedAttackSpellGesperrt`).
+  trefferZiele: () => 2,   // mindestens zwei Ziele: kein Golden Arrow (Nr. 15)
   requiresTarget: true,
   blindedEigeneZiele: false,
 
@@ -142,6 +143,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
 
       const atk = hero.atk || 0;
+      const atkAnzeige = engine.attackVorschau(pi, heroIdx, ctx.cardHeroOwner ?? pi, atk);   // mit Cheering Rabbit & Co., bei Ghuanjun seine Grund-Attack
 
       // ── 1) Abwechselnd waehlen ──────────────────────────────────
       // ★★ v1150 (Al 17.9.: „Ziele, die schon getroffen wurden, koennen
@@ -181,7 +183,7 @@ module.exports = {
           // landender Schaden, Kill-Bonus); ohne sie bewertete er „Schaden
           // unbekannt" und zielte nur nach Wert. Bereits gewaehlte Ziele
           // sind gar nicht erst in `frei`.
-          const schadenHier = schadenAnPosition(atk, nummer);
+          const schadenHier = schadenAnPosition(atkAnzeige, nummer);
           const wahl = await engine.promptEffectTarget(waehler, frei, {
             title: CARD_NAME,
             source: CARD_NAME,

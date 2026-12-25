@@ -227,7 +227,7 @@ module.exports = {
         if (!_pk.negated) await engine.runHooks('onPlay', {
           _onlyCard: synth, playedCard: synth, cardName: name, zone: 'hand', heroIdx: inst.heroIdx, _skipReactionCheck: true,
         });
-        if (cd.cardType === 'Attack' && _pfeileVorher === 0 && (hero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile, die erst in DIESEM Fenster scharf wurden, gelten nur für die Kopie
+        if (cd.cardType === 'Attack' && _pfeileVorher === 0 && ((hero._armedArrows || []).length > 0 || hero._arrowsChainedCount != null)) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile, die erst in DIESEM Fenster scharf wurden, gelten nur für die Kopie
       } catch (err) {
         console.error(`[Clone] copy of "${name}" failed:`, err.message);
       } finally {

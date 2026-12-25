@@ -83,7 +83,7 @@ function countUsableHealSources(engine, pi) {
   return n;
 }
 
-const { candidateHosts, pickAttachmentHost, placeAttachment } = require('./_attachment-shared');
+const { candidateHosts, pickAttachmentHost, placeAttachment, anhaengselWirker } = require('./_attachment-shared');
 const { heldSeite, offeneSupportNamen } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');   // Als Befund 29.9.: Brettseite geliehener Helden
 const CARD_NAME = 'Overheal Shock';
@@ -280,7 +280,7 @@ module.exports = {
     const hero = engine.gs.players[toOwner]?.heroes?.[toHeroIdx];
     if (!hero?.name) return;
     if (!hero.statuses) hero.statuses = {};
-    if (!hero.statuses.healReversed) hero.statuses.healReversed = { source: CARD_NAME_OHS, appliedBy: inst.originalOwner ?? toOwner };   // engine-direkt-ok: Spiegel des Anhängsels am neuen Wirt (Umhängen geprüft)
+    if (!hero.statuses.healReversed) hero.statuses.healReversed = { source: CARD_NAME_OHS, appliedBy: anhaengselWirker(inst) };   // engine-direkt-ok: Spiegel des Anhängsels am neuen Wirt (Umhängen geprüft)
     engine.sync();
   },
 

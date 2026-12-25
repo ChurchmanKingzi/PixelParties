@@ -37,6 +37,8 @@
 
 const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature, kreaturPlaetze } = require('./_hooks');
 
+const { loadCardEffect } = require('./_loader');
+
 const CARD_NAME = 'Omikron, the Faceless Illusionist';
 
 module.exports = {
@@ -166,6 +168,8 @@ module.exports = {
 
     if (await engine.eigenLandungNegiert(inst, pi)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
+    // Dauerstempel (Royal Corgi, Blue-Ice Dragon …) setzt ihr eigenes `onPlay` auch negiert; er gilt, sobald die Negation endet. Einsatz-Effekte bleiben stumm.
+    if (loadCardEffect(chosenName)?.bypassStatusFilterOnPlay === true) await engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx, zoneSlot: destSlot, _isPlacement: true, _skipReactionCheck: true });
     engine._broadcastEvent('summon_effect', {
       owner: feld, heroIdx, zoneSlot: destSlot, cardName: chosenName,
     });

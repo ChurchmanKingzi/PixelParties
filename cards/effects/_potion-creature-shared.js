@@ -131,7 +131,7 @@ async function waehleZone(engine, pi, feld, heroIdx, name, titel, opts = {}) {
  */
 async function legeAlsKreatur(engine, pi, feld, heroIdx, potionName, opts = {}) {
   const gs = engine.gs;
-  const ctrl = feld !== pi ? { controller: pi } : {};
+  const ctrl = { alsCreature: true, ...(feld !== pi ? { controller: pi } : {}) };
   const slot = opts.slot ?? -1;
   let weg = null;
   if (opts.vonStapel != null) {

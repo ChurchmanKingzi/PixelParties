@@ -158,6 +158,7 @@ async function zahleKosten(ctx) {
       message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
       showCard: CARD_NAME,
       confirmLabel: '🔱 Delete one',
+      gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       cancelLabel: 'Use the Action',
       cancellable: true,
       ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: 'brett' }),
@@ -173,7 +174,7 @@ async function zahleKosten(ctx) {
   // W16e (C04-04): die Aktionsphase kennt EINE Aktion je Spieler (nicht je Held) — hat ein anderer Held
   // sie verbraucht, ist die Loeschung PFLICHT (Bauform Potion Juggler `aktionFrei`; Bonus-Aktion zaehlt als frei).
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, pi);
+  const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, ctx.cardHeroOwner ?? pi);
   const hatteAktion = gs.currentPhase === 3
     && ((ps.heroesActedThisTurn || []).length === 0 || bonusFrei);
 
@@ -183,6 +184,7 @@ async function zahleKosten(ctx) {
       message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
       showCard: CARD_NAME,
       confirmLabel: '🔱 Delete one',
+      gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       cancelLabel: 'Use the Action',
       cancellable: true,
     });

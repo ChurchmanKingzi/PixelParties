@@ -13,8 +13,8 @@
 //
 //  ── Wirkung ───────────────────────────────────────────────────────────
 //  `preDamageResolve` gibt `{ healInstead: { source } }` zurück; `actionDealDamage` (Engine) bucht den Schaden dann NICHT, sondern heilt den Helden um denselben Betrag über die EINE
-//  Heilung (`actionHealHero`: Heilsperren, Anti Grav Trap, Heilungs-Haken laufen dort; Maximum-HP-Deckel). Der Treffer gilt als verhindert (`cancelled`: keine afterDamage-Haken, keine
-//  Treffer-Zusätze — wie bei einer Negation). Heilquelle ist die Karte selbst (nicht die Schadensquelle: deren Held-Passive, z. B. Überheilung, gelten nicht).
+//  Heilung (`actionHealHero`: Heilsperren, Anti Grav Trap, Heilungs-Haken laufen dort; Maximum-HP-Deckel außer bei Nao). Der Treffer gilt als verhindert (`cancelled`: keine afterDamage-Haken, keine
+//  Treffer-Zusätze — wie bei einer Negation). Heilquelle ist die Karte selbst samt ihrem Nutzer (Nao heilt über das Maximum), nicht die Schadensquelle: deren Held-Passive gelten nicht.
 //  „Cannot be negated"-Schaden (True Damage): die Umkehr greift nicht (wie eine Negation); die Karte wird trotzdem angeboten (Hinweis in der Frage, `preDamageUseless`), die CPU lässt sie dann liegen.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
@@ -53,6 +53,6 @@ module.exports = {
     engine.log('inverted_levitation', { player: engine.gs.players[ownerIdx]?.username, hero: target?.name, amount, source: source?.name || null });
     await engine._delay(WARTE_MS);
     // Der Schaden wird in der Engine zur Heilung gleicher Höhe (Quelle: diese Karte).
-    return { healInstead: { source: { name: CARD_NAME, owner: ownerIdx, heroIdx: -1 } } };
+    return { healInstead: { source: { name: CARD_NAME, owner: ownerIdx, heroIdx, heroOwner: seite } } };   // der Nutzer heilt (Nao: über das Maximum)
   },
 };

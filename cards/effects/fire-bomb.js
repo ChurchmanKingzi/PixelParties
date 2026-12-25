@@ -174,7 +174,7 @@ module.exports = {
           // und bekommt ihn dort geschenkt; dieser Zweig entfernt die
           // Ability weiterhin von Hand, also hier ausdruecklich.
           engine._broadcastEvent('play_pile_transfer', {
-            owner: inst?.originalOwner ?? t.owner,
+            owner: t.owner, fromOwner: t.owner, toOwner: inst?.originalOwner ?? t.owner,   // vom Platz der Ability zum Stapel ihres Besitzers
             cardName: removed, from: 'ability', to: 'discard',
             fromHeroIdx: t.heroIdx, fromSlotIdx: t.slotIdx,
           });

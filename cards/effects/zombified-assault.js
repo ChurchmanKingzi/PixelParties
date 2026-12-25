@@ -163,7 +163,7 @@ async function schlageZurueck(engine, pi, casterIdx, casterSeite, d, level) {
     const rc = resolveSourceCreature(engine, quelle);
     if (!rc) return { betrag: 0, ziel: null };
     engine._broadcastEvent('play_zone_animation', {
-      type: 'claw_maul', owner: rc.controller ?? rc.owner, heroIdx: rc.heroIdx, zoneSlot: rc.zoneSlot,
+      type: 'claw_maul', owner: engine.physicalSide(rc), heroIdx: rc.heroIdx, zoneSlot: rc.zoneSlot,
     });
     await engine._delay(260);
     await engine.actionDealCreatureDamage(spellQuelle, rc, betrag, 'decay_spell', { sourceOwner: pi });

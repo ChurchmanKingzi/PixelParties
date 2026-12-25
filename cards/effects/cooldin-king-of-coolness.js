@@ -280,6 +280,7 @@ module.exports = {
     const cardDB = engine._getCardDB();
     const fromHand = collectAreasFromSource(engine.handUndVorratListe(pi), cardDB, 'hand', engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);
     const fromDeck = deckAusgangGesperrt(engine, pi) ? [] : collectAreasFromSource(ps.mainDeck || [], cardDB, 'deck', engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi);   // Knight of Kings [B]: Quelle Deck zu
+    fromDeck.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     const all = [...fromHand, ...fromDeck];
     if (all.length === 0) return false;
 

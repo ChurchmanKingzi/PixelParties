@@ -201,7 +201,7 @@ module.exports = {
           // Sleeping Beauty: Verknüpfung …) unterbleibt.
           _vorHooks: (placed) => engine.actionNegateCreature(placed, CARD_NAME, {
             expiresAtTurn: gs.turn + 1,
-            expiresForPlayer: engine.opponentOf(pi),
+            expiresForPlayer: engine.opponentOf(gs.activePlayer),   // Ende des LAUFENDEN Zuges: Ka kommt auch im Gegnerzug (Undurdle)
             buffKey: 'soul_shard_ka_negated',
             selfInflicted: true,
           }),

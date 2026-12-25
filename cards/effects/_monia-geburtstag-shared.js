@@ -108,7 +108,7 @@ async function fragen(engine, inst, quellName, { m, frei }) {
   if (!engine._confirmSaidYes(bestaetigt)) { eff.abgelehnt.push(inst.id); return false; }
 
   // Zahlung: die Kopie vom Deck in die Ablage (kein Abwurf; gemeldet wird sie wie jede Karte, die vom Deck in die Ablage geht: `meldeDeckInAblage`).
-  const genommen = await engine.takeFromPile(pi, 'deck', gleichnamige(ps.mainDeck, name)[0], { source: NAME, sourceOwner: pi });
+  const genommen = await engine.takeFromPile(pi, 'deck', gleichnamige(ps.mainDeck, name)[0], { source: NAME, sourceOwner: pi, shuffle: true });   // im Deck gesucht: danach gemischt (Q176)
   if (!genommen) { eff.abgelehnt.push(inst.id); return false; }
   engine.legeInStapel(pi, 'discard', genommen.name || name, { flug: { von: 'deck' }, quelle: NAME });
   const schluessel = `${m.seite}:${m.heroIdx}`;

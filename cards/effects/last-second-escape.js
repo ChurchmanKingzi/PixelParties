@@ -36,6 +36,9 @@ module.exports = {
   isPreDamageReaction: true,
   firesOnDefeat: true,        // „would be defeated": auch Insta-Kills (Hand of Death & Co.)
   casterIsTarget: true,       // der gefährdete Held wirkt
+  /** No Retreat!: mischt Karten der eigenen Brettseite ins Deck, solange in den Support Zones des Wirkers etwas liegt, das ins Deck kann (Tokens und Unbewegliches nicht). */
+  shufflesIntoDeckIf: (gs, seite, engine, glied) => engine.cardInstances.some(c => c.zone === 'support' && c.heroIdx === glied.casterHeroIdx && engine.physicalSide(c) === seite
+    && !c.counters?.immovable && !engine.isTokenCard(c) && !engine.isOmniImmune?.(c, glied.owner)),
 
   preDamageCondition(gs, ownerIdx, engine, target, heroIdx, source, amount, type) {
     if (!(amount > 0)) return false;
@@ -68,7 +71,8 @@ module.exports = {
       if (c.counters?.immovable || engine.isOmniImmune?.(c, ownerIdx)) continue;
       insts.push(c);
     }
-    insts.sort((a, b) => a.zoneSlot - b.zoneSlot);
+    // Abilities zuerst: der Abgang von Xalibur räumte sie sonst in die Ablage, bevor sie an der Reihe sind.
+    insts.sort((a, b) => engine.istAbilityImSupport(b) - engine.istAbilityImSupport(a) || a.zoneSlot - b.zoneSlot);
     const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(ownerIdx);   // Hatusbal beim Gegner: Karten des Wirkers bleiben liegen, die Negation gilt trotzdem
     let zurueck = 0;                                                          // ins eigene Deck gemischt (Hatusbals Bonus)
     // „Negate all effects that Attack or Spell would have on that Hero": gilt für die GANZE Auflösung, auch für weitere Treffer derselben Karte (Future Tech Barrage, Kirin Firebreath …)

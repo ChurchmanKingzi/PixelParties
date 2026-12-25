@@ -86,6 +86,40 @@ function moeglicheWirker(engine, pi, name) {
   return out;
 }
 
+/** „Which Hero casts …?" unter `wirker` (aus `moeglicheWirker`); bei einem keine Frage. null = abgebrochen. */
+async function wirkerWaehlen(engine, pi, name, wirker, { cancellable }) {
+  if (wirker.length <= 1) return wirker[0] || null;
+  const pick = await engine.promptEffectTarget(pi, wirker, {
+    title: name,
+    description: `Which Hero casts ${name}?${cancellable ? ' (Cancel leaves it in the deleted pile.)' : ''}`,
+    confirmLabel: '🔥 Cast!',
+    confirmClass: 'btn-danger',
+    cancellable,   // pflichtwahl: ohne Abbruch nur, wo die Karte schon aufgedeckt ist (The Third Circle of Hell)
+    exclusiveTypes: true,
+    maxPerType: { hero: 1 },
+    maxTotal: 1, anwenderWahl: true,
+  });
+  if (!pick || pick.length === 0) return cancellable ? null : wirker[0];
+  return wirker.find(w => w.id === pick[0]) || wirker[0];
+}
+
+/**
+ * `name` mit `held` als Zusatzaktion wirken, ohne dass die Karte je auf die Hand kommt (ein Wegwerf-Pool ersetzt sie): kein Handzugang, den Skeleton Demon & Co. saehen. Der Aufrufer hat sie
+ * schon aus ihrem Stapel genommen. `vonStapel`: von dort fliegt die Area ins Feld; `pool` ([name]): liegt die Karte nach einem gescheiterten Guss noch darin, ist sie nirgendwo angekommen. true = gespielt (auch negiert).
+ */
+async function ohneHandWirken(engine, pi, name, held, { by, vonStapel, pool = [name] }) {
+  let res = null;
+  engine._areaFromPile = vonStapel;
+  try {
+    res = await engine._castSpellImmediately(pi, held.heroIdx, name, {
+      fromZone: 'hand', pool, poolIndex: 0, by, alsZusatzaktion: true, eigenerPreis: true, ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
+    });
+  } catch (err) {
+    console.error(`[${by}] Wirken ohne Hand (${name}):`, err.message);
+  } finally { delete engine._areaFromPile; }
+  return !!res && !res.cancelled;
+}
+
 /** Karte still (ohne „wenn geloescht"-Meldung) aus dem Geloescht-Stapel nehmen. */
 async function ausGeloeschtEntnehmen(engine, pi, name, quelle) {
   engine._geloeschtStumm = (engine._geloeschtStumm || 0) + 1;
@@ -139,21 +173,8 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
   // Wirker-Wahl (mit Abbrechen) — VOR dem unumkehrbaren Loeschen der Areas.
   wirker = moeglicheWirker(engine, pi, name);                        // das Brett kann sich waehrend der Abfrage geaendert haben
   if (wirker.length === 0 || !(ps.deletedPile || []).includes(name)) return false;
-  let held = wirker[0];
-  if (wirker.length > 1) {
-    const pick = await engine.promptEffectTarget(pi, wirker, {
-      title: name,
-      description: `Which Hero casts ${name}? (Cancel leaves it in the deleted pile.)`,
-      confirmLabel: '🔥 Cast!',
-      confirmClass: 'btn-danger',
-      cancellable: true,
-      exclusiveTypes: true,
-      maxPerType: { hero: 1 },
-      maxTotal: 1, anwenderWahl: true,
-    });
-    if (!pick || pick.length === 0) return false;                    // Abbruch: nichts geschieht, keine Sperre
-    held = wirker.find(w => w.id === pick[0]) || wirker[0];
-  }
+  const held = await wirkerWaehlen(engine, pi, name, wirker, { cancellable: true });
+  if (!held) return false;                                           // Abbruch: nichts geschieht, keine Sperre
 
   const sperreVorher = ps._deletedAreaPlayedTurn;
   await alleEigenenAreasLoeschen(engine, pi, name);
@@ -162,22 +183,13 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
   if (!(await ausGeloeschtEntnehmen(engine, pi, name, name))) return false;
   ps._deletedAreaPlayedTurn = gs.turn;   // ab hier gibt es kein Zurueck mehr (die Areas sind weg)
 
-  // Die Karte wird direkt aus dem Geloescht-Stapel gewirkt: ein Wegwerf-Pool ersetzt die Hand.
+  // Die Karte wird direkt aus dem Geloescht-Stapel gewirkt.
   const pool = [name];
-  let res = null;
-  engine._areaFromPile = 'deleted';   // die Area fliegt vom Geloescht-Stapel ins Feld
-  try {
-    res = await engine._castSpellImmediately(pi, held.heroIdx, name, {
-      fromZone: 'hand', pool, poolIndex: 0, by: name, alsZusatzaktion: true, eigenerPreis: true, ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
-    });
-  } catch (err) {
-    console.error(`[${name}] Wirken aus dem Geloescht-Stapel:`, err.message);
-  } finally { delete engine._areaFromPile; }
-  const gewirkt = !!res && !res.cancelled;
+  const gewirkt = await ohneHandWirken(engine, pi, name, held, { by: name, vonStapel: 'deleted', pool });
   if (!gewirkt) {
     // Der Guss kam nicht zustande (Abbruch in der Karte, Fehler): Karte zurueck, Sperre wieder auf.
-    if (!(ps.deletedPile || []).includes(name) && !(ps.discardPile || []).includes(name)
-        && !engine.getAreas(pi).some(i => i.name === name)) inGeloeschtZurueck(engine, pi, name);
+    // `pool` = die eine entnommene Kopie; nach dem Namen im Stapel gefragt, ginge sie neben einer zweiten Kopie verloren.
+    if (pool.length && !engine.getAreas(pi).some(i => i.name === name)) inGeloeschtZurueck(engine, pi, name);
     ps._deletedAreaPlayedTurn = sperreVorher;
   }
   engine.log('hell_circle_replayed', { player: ps.username, card: name, played: gewirkt, hero: held.cardName });
@@ -195,5 +207,5 @@ const cpuBejahen = {
 
 module.exports = {
   HELL_AREA_COMMON, verlaesstBrett, alleEigenenAreasLoeschen, sperreHinweis,
-  loeschenUndSpielen, moeglicheWirker, ausGeloeschtEntnehmen, inGeloeschtZurueck, cpuBejahen, hasCardType,
+  loeschenUndSpielen, moeglicheWirker, wirkerWaehlen, ohneHandWirken, ausGeloeschtEntnehmen, inGeloeschtZurueck, cpuBejahen, hasCardType,
 };

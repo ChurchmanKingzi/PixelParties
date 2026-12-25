@@ -112,6 +112,7 @@ module.exports = {
       sourceName: CARD_NAME,
       ...(seite !== pi ? { heldSeite: seite } : {}),
       heldenUnabhaengig: true,   // die Zone steht durch den Villager fest, gleich wer den Hero führt
+      mitRueckgabe: true,   // Drowned Remains: beschworen durch die Rückgabe des Villagers auf die Hand
       ohneBedingung: true,   // „ignoring its summoning condition"
       animationType: 'none',
       fireHooks: true,

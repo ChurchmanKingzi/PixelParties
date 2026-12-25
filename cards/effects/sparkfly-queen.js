@@ -59,7 +59,7 @@
 
 const { hatName, hatNameIn, namenIn } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt
 const { hasCardType, isArtifactCreature } = require('./_hooks');
-const { drawBlockedFor } = require('./_draw-block-shared');   // D1: Regel von Al
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 const {
   QUEEN_NAME,
   SPARKFLY_NAMES,
@@ -117,7 +117,22 @@ function klauGesperrt(engine, pi) {
   return !!engine?.isBorisBlocked?.({ stealsOpponentCards: true }, pi) || !!engine?.handZugangGesperrt?.(pi);   // „cannot … add cards to your hand": beide Modi holen Karten auf die Hand
 }
 
-/** Die noch freien Modi dieses Zuges (nur ungenutzte; Architect nicht unter Zieh-/Hand-Sperre; Main/Worker nicht unter Boris oder Hand-Sperre). */
+/** Bringt die Architect-Gabe etwas? Der Zug ist ihr einziger Nutzen: nicht ohne Rückstand auf die Gegnerhand, bei leerem Deck, unter Zieh-/Hand-Sperre oder Tuscan Artist (genau 2/3). */
+function architectLohnt(engine, pi) {
+  const need = architectBedarf(engine, pi);
+  return need > 0 && ziehFrageLohnt(engine, pi, need);
+}
+
+/** Wie viele Karten zieht die Architect-Gabe („until you have the same number of cards in your hand as your opponent")? */
+function architectBedarf(engine, pi) {
+  const hand = (p) => (engine.gs.players[p]?.hand || []).length;
+  return Math.max(0, hand(engine.opponentOf(pi)) - hand(pi));
+}
+
+/** Die Karten, unter denen der Gegner für die Worker-Gabe wählt. */
+const workerZiele = (engine, pi) => collectNonHeroBoardTargets(engine.gs, engine).filter(t => t.owner === engine.opponentOf(pi));
+
+/** Die noch freien Modi dieses Zuges (nur ungenutzte; Architect/Worker nur, wenn sie etwas bewirken; Main/Worker nicht unter Boris oder Hand-Sperre). */
 function modusOptionen(ctx) {
   const engine = ctx._engine;
   const turn   = engine.gs.turn || 0;
@@ -129,10 +144,10 @@ function modusOptionen(ctx) {
   if (!gesperrt && (ctx._borrowedUse || !isModeUsed(inst, 'main', turn))) {
     modeOptions.push({ id: 'main', label: '👑  Declare a card type' });
   }
-  if (gifts.architect && (ctx._borrowedUse || !isModeUsed(inst, 'architect', turn)) && !drawBlockedFor(engine, pi)) {
+  if (gifts.architect && (ctx._borrowedUse || !isModeUsed(inst, 'architect', turn)) && architectLohnt(engine, pi)) {
     modeOptions.push({ id: 'architect', label: '✏️  Architect gift: draw to opponent\'s hand size' });
   }
-  if (gifts.worker && !gesperrt && (ctx._borrowedUse || !isModeUsed(inst, 'worker', turn))) {
+  if (gifts.worker && !gesperrt && (ctx._borrowedUse || !isModeUsed(inst, 'worker', turn)) && workerZiele(engine, pi).length > 0) {
     modeOptions.push({ id: 'worker', label: '🪲  Worker gift: opponent picks a non-Hero card → your hand' });
   }
   return modeOptions;
@@ -287,17 +302,7 @@ module.exports = {
 
   // ★ W12 (Al, Q5): eine geliehene/wiederholte Verwendung (Grimoire, Kohta: `ctx._borrowedUse`) ignoriert die Einmal-Stempel je Modus.
   canActivateCreatureEffect(ctx) {
-    const turn = ctx._engine.gs.turn || 0;
-    const inst = ctx.card;
-    const gifts = inst?.counters?._sparkflyGifts || {};
-    // MAIN mode is always available (subject to per-mode HOPT). Gifts
-    // require their respective tags. Any unused mode → activatable.
-    const gesperrt = klauGesperrt(ctx._engine, ctx.cardOwner);
-    if (!gesperrt && (ctx._borrowedUse || !isModeUsed(inst, 'main', turn))) return true;
-    // D1 (Regel von Al): der Architect-Modus ist ein reiner Zug - unter Hand-/Zieh-Sperre kein Grund zur Aktivierung.
-    if (gifts.architect && (ctx._borrowedUse || !isModeUsed(inst, 'architect', turn)) && !drawBlockedFor(ctx._engine, ctx.cardOwner)) return true;
-    if (gifts.worker && !gesperrt && (ctx._borrowedUse || !isModeUsed(inst, 'worker',    turn))) return true;
-    return false;
+    return modusOptionen(ctx).length > 0;   // dieselbe Liste, die das Menü zeigt
   },
 
   waehleModus,
@@ -401,7 +406,9 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
 
   // 2) Filter opp's deck (main vs potion) by the bucket.
   const cardDB = engine._getCardDB();
-  const sourcePile = bucket.deck === 'potion' ? (oppPs.potionDeck || []) : (oppPs.mainDeck || []);
+  // Potions liegen im Potion Deck, bei Nicolas auch im Hauptdeck — beides ist „their deck".
+  const imPotionDeck = bucket.deck === 'potion' ? new Set(oppPs.potionDeck || []) : new Set();
+  const sourcePile = [...(bucket.deck === 'potion' ? (oppPs.potionDeck || []) : []), ...(oppPs.mainDeck || [])];
   const matchingNames = [];
   for (const name of sourcePile) {
     const cd = cardDB[name];
@@ -426,7 +433,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   for (const n of matchingNames) counts[n] = (counts[n] || 0) + 1;
   const gallery = Object.keys(counts)
     .sort((a, b) => a.localeCompare(b))
-    .map(name => ({ name, source: bucket.deck === 'potion' ? 'potion' : 'deck', count: counts[name] }));
+    .map(name => ({ name, source: imPotionDeck.has(name) ? 'potion' : 'deck', count: counts[name] }));
 
   // Reveal Queen / declared type to opponent.
   const oppSid = oppPs.socketId;
@@ -444,7 +451,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     selectCount: pickCount,
     minSelect: pickCount,
     title: CARD_NAME,
-    description: `Choose ${pickCount} ${bucket.label} card${pickCount > 1 ? 's' : ''} from your ${bucket.deck === 'potion' ? 'Potion ' : ''}deck. They will be added to your opponent's hand.`,
+    description: `Choose ${pickCount} ${bucket.label} card${pickCount > 1 ? 's' : ''} from your ${gallery.every(k => k.source === 'potion') ? 'Potion ' : ''}deck. They will be added to your opponent's hand.`,
     confirmLabel: '📤 Hand over',
     confirmClass: 'btn-warning',
     cancellable: false,
@@ -485,12 +492,15 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
   if (!ps._handLevelOffsetHeroFilter) ps._handLevelOffsetHeroFilter = {};
   const queenHostHeroIdx = inst.heroIdx;
+  const gemischt = new Set();
   const genommen = [];
 
   for (const name of accepted) {
-    const sourceArr = bucket.deck === 'potion' ? oppPs.potionDeck : oppPs.mainDeck;
+    const ausPotionDeck = bucket.deck === 'potion' && (oppPs.potionDeck || []).includes(name);
+    const sourceArr = ausPotionDeck ? oppPs.potionDeck : oppPs.mainDeck;
     const srcIdx = sourceArr.indexOf(name);
     if (srcIdx < 0) continue; // race — already gone
+    gemischt.add(ausPotionDeck ? 'potion' : 'main');
     sourceArr.splice(srcIdx, 1);
     const newInst = await engine.handZugangFenster(ps, name, { source: CARD_NAME, originalOwner: oi });
     if (!newInst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
@@ -523,7 +533,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
       fromOwner: oi,
       toOwner: pi,
       cardName: name,
-      from: bucket.deck === 'potion' ? 'potionDeck' : 'deck',
+      from: ausPotionDeck ? 'potionDeck' : 'deck',
       to: 'hand',
       toHandIdx: newHandIdx,
     });
@@ -539,8 +549,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     await engine._delay(200);
   }
 
-  if (bucket.deck === 'potion') engine.shuffleDeck(oi, 'potion');
-  else engine.shuffleDeck(oi, 'main');
+  for (const stapel of gemischt) engine.shuffleDeck(oi, stapel);
   // Lilly („add a card from your opponent's deck … to your hand"): je Karte, erst wenn alle liegen — ihr Zug darf die Hand nicht mitten in der Übergabe verschieben.
   for (const cardName of genommen) await engine.runHooks('onCardTakenFromOpponent', { takerPi: pi, fromZone: 'deck', cardName });
 
@@ -558,7 +567,7 @@ async function runArchitectGift(ctx, engine, gs, pi, oi) {
 
   const myHand = (ps.hand || []).length;
   const oppHand = (oppPs.hand || []).length;
-  const need = Math.max(0, oppHand - myHand);
+  const need = architectBedarf(engine, pi);
   if (need === 0) {
     engine.log('sparkfly_queen_architect_skip', {
       player: ps.username, myHand, oppHand,
@@ -586,8 +595,7 @@ async function runWorkerGift(ctx, engine, gs, pi, oi) {
   if (!ps || !oppPs) return false;
 
   // Build the target list from opp's side only.
-  const allTargets = collectNonHeroBoardTargets(gs, engine);
-  const oppTargets = allTargets.filter(t => t.owner === oi);
+  const oppTargets = workerZiele(engine, pi);
   if (oppTargets.length === 0) {
     engine.log('sparkfly_queen_worker_skip', {
       player: ps.username, reason: 'no_targets',

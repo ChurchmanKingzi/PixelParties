@@ -64,9 +64,9 @@ async function applyToHero(engine, ownerIdx, heroIdx, expiresAtTurn, expiresForP
 /** Apply the status to one face-up Creature with the given expiry.
  *  Routes through `actionNegateCreature` so the engine handles:
  *    • Cardinal Beast / `_cardinalImmune` immunity (Beasts stay unsilenced),
- *    • `selfInflicted: true` to skip Defending the Gate (the silence is
- *      not a removal — Anti Magic Zone is a global effect, not opp
- *      board interference),
+ *    • `selfInflicted: true`: no CC immunity after the silence expires;
+ *      Defending the Gate, Cool Birthday Girl Monia & Co. still apply
+ *      (`fensterTrotzdem`, like Null Zone),
  *    • the canonical buffs[<buffKey>].clearCountersOnExpire pattern
  *      so the standard status-expiry sweep clears the silence at
  *      `expiresAtTurn` / `expiresForPlayer`. */

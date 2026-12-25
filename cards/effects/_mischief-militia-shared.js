@@ -310,6 +310,15 @@ function recomputeBearRiderHandLevel(engine, pi) {
       ps._handLevelOffsetsTransient[i] = desired;
     }
   }
+  // Crestinas Vorrat zählt wie die Hand: dort hängt die Senkung an der Instanz (`_vorratStufe`); `_frostAbzug` = unser Anteil daran.
+  for (const vi of engine.cardInstances) {
+    if (vi.zone !== 'creationZone' || vi.owner !== pi || vi.name !== BEAR_RIDER_NAME) continue;
+    const alt = vi.counters?._frostAbzug || 0;
+    if (alt === desired) continue;
+    vi.counters = vi.counters || {};
+    vi.counters._vorratStufe = (vi.counters._vorratStufe || 0) + desired - alt;
+    vi.counters._frostAbzug = desired;
+  }
 }
 
 /** Recompute Bear Rider offsets for BOTH players. Most hooks need this

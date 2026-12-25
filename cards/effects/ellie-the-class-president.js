@@ -121,7 +121,7 @@ module.exports = {
     const heldName = gs.players[hs]?.heroes?.[hi]?.name;
     const res = await engine.mitLevelZuschlag(zuschlag(hs, hi), () => engine.performImmediateAction(pi, hi, {
       ...(hs !== pi ? { heroOwner: hs } : {}),
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: `${heldName} uses a Double Spell from your hand — its level is increased by 1!`,
       allowedCardTypes: ['Spell'],
       cardNameFilter: (n) => istDoppelSpell(db[n]),

@@ -148,7 +148,9 @@ function budgetSchluessel(engine, quelle) {
 /** Stammt der Schaden von einer ANDEREN Kreatur unter meiner Kontrolle? */
 function vonAndererEigenerKreatur(engine, quelle, pi, selbstId) {
   if (!quelle?.name) return false;
-  const besitzer = quelle.controller ?? quelle.owner ?? -1;   // wer die Kreatur führt, nicht die Brettseite
+  // Wer die Kreatur FÜHRT, nicht die Brettseite und nicht, wer sie gelegt hat: 500 Piranhas, Powder Keg und Man-Eater Birds nennen in `owner` ihren ursprünglichen Besitzer.
+  const karte = quelle.cardInstance;
+  const besitzer = karte && (karte.zone === 'support' || quelle.controller == null) ? (karte.controller ?? karte.owner) : (quelle.controller ?? quelle.owner ?? -1);
   if (besitzer !== pi) return false;
   const cd = engine._getCardDB()[quelle.name];
   if (!cd || !hasCardType(cd, 'Creature')) return false;
@@ -208,7 +210,10 @@ function heldenTreffer(ctx) {
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
   if (!vonAndererEigenerKreatur(engine, ctx.source, pi, inst.id)) return;
-  if (!darfErhoehen(engine, ctx, ctx.source, pi)) return;
+  const neuEntschieden = ctx._anglerEntscheidung === undefined;
+  const erlaubt = darfErhoehen(engine, ctx, ctx.source, pi);
+  if (neuEntschieden) ctx.setFlag('_anglerEntscheidung', erlaubt);   // jeder Zuhörer bekommt einen eigenen Kontext: nur so liest der zweite Angler die Entscheidung
+  if (!erlaubt) return;
 
   // flat Bonus (Punkt vor Strich: wird NACH Multiplikatoren addiert)
   ctx.modifyAmount(BONUS);
@@ -222,6 +227,15 @@ function heldenTreffer(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`): +50, solange diese Creature ihren Bonus in diesem Zug noch hat. */
+  estimateCreatureDamageFlach(engine, inst, quelle) {
+    const pi = engine.kontrolleurVon(inst);
+    if (!vonAndererEigenerKreatur(engine, quelle, pi, inst.id)) return 0;
+    const schluessel = budgetSchluessel(engine, quelle);
+    const frei = engine.gs.hoptUsed?.[`${schluessel}:${pi}`] !== engine.gs.turn || [engine._multiHitScope, engine._anglerGruppe].some(k => k?._anglerGebucht?.has(schluessel));   // weitere Treffer derselben Mehrfach-Gruppe zählen mit
+    return frei ? BONUS : 0;
+  },
 
   hooks: {
     /** Heldenschaden anderer eigener Kreaturen erhoehen. */

@@ -150,7 +150,8 @@ module.exports = {
         engine.sync();
         if (i < geholt.length - 1) await engine._delay(HAND_FLUG_MS);
       }
-      engine._broadcastEvent('card_reveal', { cardName: geholt.map(k => k.name).join(', ') });
+      // „reveal them": das übliche Fenster beim Gegner, alle Karten zusammen (die Flüge liefen schon oben).
+      await engine.revealSearchedCards(pi, geholt.map(k => k.name), CARD_NAME, { together: true, ohneFlug: true });
       engine.log('debt_backup_duplicator', {
         player: ps.username, cards: geholt.map(k => k.name), excess: treffer.excess,
       });

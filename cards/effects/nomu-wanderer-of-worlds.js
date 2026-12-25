@@ -9,6 +9,10 @@
 //  Die Zusatzkarte ist Pflicht: mit leerem Deck
 //  verliert man (Spielgestalter 25.12.2026, Nr. 103).
 //
+//  Sie ist ein eigener Zug durch einen EFFEKT (Ruling 24.9.:
+//  zusätzliche Karten sind Effekte, auch in der Resource Phase):
+//  Codumbus darf sie ersetzen, Intrude & Co. antworten.
+//
 //  Tracking is handled by the engine:
 //  _hasActiveNomu() + auto extra draw in actionDrawCards
 // ═══════════════════════════════════════════

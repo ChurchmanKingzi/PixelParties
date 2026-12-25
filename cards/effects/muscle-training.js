@@ -117,7 +117,7 @@ module.exports = {
   inherentAction(gs, pi, heroIdx, engine) {
     const seite = brettseite(gs, pi, heroIdx);   // übernommener Hero: SEINE Artifacts, Attacks und Fighting zählen
     const ps = gs.players[seite];
-    if ((ps.heroesAttackedThisTurn || []).includes(heroIdx)) return false;
+    if ((ps.heroes?.[heroIdx]?._attacksThisTurn || 0) > 0) return false;   // am HERO gezählt (wie Idej Sword - Muras): die Liste des Spielers kennt nur Platznummern und verwechselt eigene mit übernommenen Heroes
     if (engine && !heroCanAcceptFighting(ps, heroIdx, engine, seite)) return false;   // ohne Platz für Fighting kein Nutzer (Al 20.12.2026)
 
     const cardDB = engine._getCardDB();
@@ -164,7 +164,7 @@ module.exports = {
 
       // ── Remove Fighting from deck ──
       await engine.abilityFlugVonStapel(pi, 'deck', 'Fighting', hs, heroIdx, engine.abilityZielOrt(hs, heroIdx, 'Fighting'));   // Flug Deck → Ability Zone, gebucht mit der Landung
-      if (!(await engine.takeFromPile(ps, 'deck', deckIdx, { source: 'Muscle Training' }))) return;   // v820: Stapel-Schicht
+      if (!(await engine.takeFromPile(ps, 'deck', deckIdx, { source: 'Muscle Training', shuffle: true }))) return;   // v820: Stapel-Schicht
 
       // ── Find target zone (24.10.: echte Ability Zone ODER Support Zone — Xal; hoechstens EIN Fighting-Stapel) ──
       // v1349: Zonenwahl an EINER Stelle (verwahrte Abilities, Madame Guillotine).

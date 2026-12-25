@@ -198,7 +198,7 @@ module.exports = {
       const dmg = Math.min(DAMAGE_CAP, atk);
       options.push({
         id: `${physOwner}-${hi}`,
-        label: `⚔️ ${hero.name} — ${dmg}`,
+        label: `⚔️ ${hero.name} — ${ctx.estimateDamage(dmg, 'creature')}`,   // samt Minocrete
         description: atk > DAMAGE_CAP
           ? `Attack ${atk}, capped at ${DAMAGE_CAP}.`
           : `Attack ${atk}.`,

@@ -169,6 +169,9 @@ module.exports = {
       c.name === bouncedCardName
     );
 
+    // Hand-Sperre des Besitzers (Navigation, Kazena … „cannot draw or add cards to your hand"): die Ability bleibt liegen, die Guards kommen trotzdem
+    if (engine.handZugangGesperrt(bouncedInst?.originalOwner ?? attachOwner)) return null;
+
     // Leafagami Snake: die Ability bleibt liegen, ihr Kontrolleur zieht (der Rückwurf auf die Hand ist ein Entfernen).
     if (bouncedInst && await engine.abilityEntfernungVerhindert(bouncedInst, 'hand', { source: { name: 'Noble Mummy Guards', owner: pi } })) return null;
 

@@ -27,6 +27,18 @@ const SZENEN = {
     g.on(/used Charme/, 'Bird', { always: true }); await g.freeAbility(1, 0, 0); r.charme = [g.ps[0].hand, g.ps[1].hand.includes('Bird'), g.prompts.filter(p => p.title === V).length];
     return r;
   },
+  // Hell Circles: kommt das erneute Spielen nicht zustande, liegt die Karte wieder bei den gelöschten, auch neben einer zweiten Kopie (nichts verschwindet, kein Absturz)
+  hoellenkreisZurueck: async () => {
+    const r = [], N = 'The Fourth Circle of Hell';
+    for (const zweite of [0, 1]) {
+      const g = await game({ heroes: [{ abil: [MA, DM, DE] }, { abil: [SM, SU] }] }, {}, { phase: 2 });
+      g.ps[0].deletedPile.push(...Array(1 + zweite).fill(N)); const echt = g.e._castSpellImmediately; let rufe = 0; g.e._castSpellImmediately = async function () { rufe++; return { cancelled: true }; };
+      g.on(/./, 'yes', { kind: 'confirm', always: true }); g.on(/./, (p) => [p.validTargets[0].id], { kind: 'target', always: true });
+      const out = await g.run(require('../cards/effects/_hell-circles-shared').loeschenUndSpielen(g.e, 0, N)); g.e._castSpellImmediately = echt;
+      r.push([rufe, out, g.ps[0].deletedPile.length, errs.length]);
+    }
+    return r;
+  },
 };
 
 (async () => {

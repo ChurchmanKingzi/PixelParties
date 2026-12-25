@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
+const { heldSeite } = require('./_hooks');
 
 const CARD_NAME = 'Energy Drain';
 const HEAL_AMOUNT = 100;
@@ -40,6 +41,19 @@ module.exports = {
   spellVisual: {
     projectile: { projectileShape: 'bubble', duration: 520 },
     stagger: 110, flightMs: 330,
+  },
+
+  /** Heilt der Spell den Nutzer nicht (volle HP, unheilbar), macht er auch keinen Schaden: komplett nutzlos, also nicht spielbar. */
+  canPlayWithHero(gs, pi, heroIdx, _cd, engine) {
+    if (!engine) return true;
+    const kreatur = kreaturAlsAnwender(engine);
+    if (kreatur) {
+      const s = kreatur.inst && anwenderHp({ _engine: engine }, {});
+      return !s || s.hp < s.max;
+    }
+    const seite = heldSeite(gs, pi, heroIdx), hero = gs.players[seite]?.heroes?.[heroIdx];
+    if (!hero?.name) return false;
+    return !engine._heroHealBlockedObj(hero) && !engine.heilungOhneWirkung(hero, pi, { name: CARD_NAME, owner: pi, heroIdx, heroOwner: seite });
   },
 
   hooks: {
@@ -108,9 +122,7 @@ async function heilen(ctx, hero) {
         damage: schaden,
       });
 
-      // Nichts geheilt -> nichts zu verteilen. Der Zauber ist damit
-      // wirkungslos, aber nicht ungueltig: der Kartentext verbietet
-      // das Spielen bei vollen HP nicht.
+      // Nichts geheilt (die Heilung wurde unterwegs verhindert) -> nichts zu verteilen.
       if (schaden <= 0) {
         engine.sync();
         return 0;

@@ -46,7 +46,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const inst = ctx.card;
-    return !!inst && inst.zone === 'support' && !inst.faceDown;
+    return !!inst && inst.zone === 'support' && !inst.faceDown && ctx._engine.gegnerZielWaehlbar(ctx);
   },
 
   async onCreatureEffect(ctx) {

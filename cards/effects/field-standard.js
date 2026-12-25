@@ -302,7 +302,7 @@ module.exports = {
       // — generisch, damit eine weitere Karte mit eigener Sperre keine
       // Änderung hier braucht.
       try {
-        const sc = require('./_loader').loadCardEffect(inst.name);
+        const sc = require('./_loader').loadCardEffect(inst.counters?._effectOverride || inst.name);
         const extra = typeof sc?.creatureEffectHoptKeys === 'function'
           ? sc.creatureEffectHoptKeys(engine, inst, pi) : null;
         for (const k of (extra || [])) {

@@ -75,6 +75,7 @@ module.exports = {
     });
     const mode = result?.optionId || 'atk';
 
+    const gestaerkt = [];
     // Apply to every living Hero on BOTH sides (symmetric by design).
     for (const p of engine.seitenFolge()) {
       const heroes = gs.players[p]?.heroes || [];
@@ -87,7 +88,7 @@ module.exports = {
         if (mode === 'atk') {
           engine.actionPermAtk(hero, p, hi, 40, CARD_NAME);   // W54a: DAUERHAFT — gebucht in hero.permAtkDelta, ueberlebt Aufstieg/Abstieg
         } else {
-          engine.increaseMaxHp(hero, 80, { alsoHealCurrent: true });
+          if (engine.increaseMaxHp(hero, 80, { alsoHealCurrent: true }) > 0) gestaerkt.push(hero);
         }
       }
     }
@@ -99,6 +100,8 @@ module.exports = {
         engine.increaseMaxHp(b, 80, { alsoHealCurrent: true, source: ctx.card });
       }
     }
+
+    for (const hero of gestaerkt) await engine.meldeHeldBetroffen(hero, { sourceOwner: pi, source: CARD_NAME });   // „affected by a card" (Stellan, Charm of Balance)
 
     engine.log('pyre_grill_master', { player: ps.username, mode });
     engine.sync();

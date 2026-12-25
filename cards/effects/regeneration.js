@@ -18,7 +18,7 @@
 //    Karte heilt.
 // ═══════════════════════════════════════════
 
-const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { candidateHosts, attachmentHostsFor, attachToHero, anhaengselWirker } = require('./_attachment-shared');
 const { offeneSupportNamen } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
@@ -76,7 +76,6 @@ module.exports = {
       const { host, inst } = res;
       inst.counters = inst.counters || {};
       inst.counters.regenerationLevel = stufe;
-      inst.counters.regenerationCastBy = pi;
       engine._broadcastEvent('play_zone_animation', {
         type: 'regeneration_bloom', owner: host.owner, heroIdx: host.heroIdx, zoneSlot: -1,
       });
@@ -106,7 +105,7 @@ module.exports = {
 
       const stufe = Math.max(1, Math.min(MAX_LEVEL, ctx.card.counters?.regenerationLevel || 1));
       const menge = HEAL_PER_LEVEL * stufe;
-      const wirker = Number.isInteger(ctx.card.originalOwner) ? ctx.card.originalOwner : ctx.card.owner;
+      const wirker = anhaengselWirker(ctx.card);   // wer sie gewirkt hat, nicht wessen Deck sie entstammt (Transmission, gestohlen)
 
       await engine.showTriggeredEffect(CARD_NAME, { source: ctx.card });
       engine._broadcastEvent('play_zone_animation', {

@@ -6640,7 +6640,7 @@ function sendGameState(room, playerIdx, extra) {
           const _si = room.engine?.cardInstances.find(c => c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
           if (_si?.counters?._rtLevel0 || (_si?.counters?._sidLevel0 && room.engine.sidStufeNullGilt(pi, hi))) return 0;
         }
-        try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true, ...(cd.cardType === 'Spell' ? { pileSide: 'flug' } : {}) }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
+        try { return Math.max(0, room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true, ...(cd.cardType === 'Spell' ? { pileSide: 'flug' } : {}) }) - room.engine.surpriseHandAbzug(pi, hi, name)); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
       }),
       supportZones: ps.supportZones.map((heroSlots, hi) => (heroSlots || []).map((slot, si) => {
@@ -7829,7 +7829,7 @@ function sendGameState(room, playerIdx, extra) {
       return result;
     })() : [],
     ushabtiSummonable: room.engine ? (() => {
-      if (playerIdx !== gs.activePlayer) return [];
+      if (playerIdx !== gs.activePlayer || (gs.currentPhase !== 2 && gs.currentPhase !== 4)) return [];   // dieselben Phasen wie `summon_ushabti`
       const result = [];
       for (const inst of room.engine.cardInstances) {
         if (inst.zone !== 'surprise' || !inst.ushabtiPlaced) continue;
@@ -10568,7 +10568,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): „ERST das Ziel wählen, DANN werden die Pfeile und Topaz angeboten! Nach der Zielwahl kann man dann nicht mehr abbrechen." Eine Attack mit Zielwahl
     // (`requiresTarget`) bietet Pfeile/Magic Topaz/Bow of the Hunt Goddess nicht in diesem Fenster an, sondern erst nach der bestätigten Zielwahl (`engine._pfeilFensterNachZielwahl`); der Zustand dafür
     // (`gs._pfeilFenster`) steht unten, sobald die Karte nicht in der Kette negiert wurde. Ohne Zielwahl (Flächen-/Ohne-Ziel-Attacks), ohne Helden oder über eine Kreatur gewirkt: wie bisher.
-    const _pfeileNachZiel = cardData.cardType === 'Attack' && script?.requiresTarget === true && !heroless && !_viaCreature && Number.isInteger(heroIdxPub) && heroIdxPub >= 0;
+    const _pfeileNachZiel = cardData.cardType === 'Attack' && (script?.requiresTarget === true || script?.pfeileNachWahl === true) && !heroless && !_viaCreature && Number.isInteger(heroIdxPub) && heroIdxPub >= 0;
     let chainResult;
     try {
     chainResult = _kostenAbbruch ? { negated: false, chainFormed: true, fizzled: false } : await room.engine.executeCardWithChain({
@@ -10790,6 +10790,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // ★ 17.11.2026 (ARW-01): sobald das Pfeil-Fenster nach der Zielwahl offen war, gibt es keinen Abbruch mehr — Pfeile/Gold sind verbraucht, die Attack ist gespielt (spaetere Abbrueche der
     // Skripte lassen nur den restlichen Effekt aus, geben die Karte aber nicht auf die Hand zurueck).
     if (gs._pfeilFenster?.geoeffnet && gs._spellCancelled) delete gs._spellCancelled;
+    // Ebenso Pfeile aus dem Fenster beim Ausspielen (Attacks ohne Zielwahl): Muscle Training, dem Rainbow's Arrow das letzte Fighting weggezogen hat, ist gespielt.
+    if (gs._spellCancelled && !_kostenAbbruch && cardData.cardType === 'Attack' && gs.players[heroOwner]?.heroes?.[heroIdxPub]?._arrowsChainedCount != null) delete gs._spellCancelled;
 
     if (gs._spellCancelled && !_kostenAbbruch && room.engine.abbruchWarNegation(_negStandSpell)) delete gs._spellCancelled;   // Schutzfenster nahm alle Ziele: gespielt, nicht abgebrochen
 
@@ -10935,6 +10937,10 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       await room.engine._noteFizzledPlay(pi, cardName, heroIdx, cardData.cardType, heroOwner, { viaAdditionalProvider: additionalConsumed ? consumedInst : null, nachZielwahl: true });   // Friendship: „then draw" trotz Negation
     }
     if (cardData.cardType === 'Spell') room.engine.thaliaNotiereSupportZauber(pi, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
+    // ★ 25.10. (Teleport): der Wirker steht nach dem Tausch auf dem ANDEREN Platz. Alles, was ab hier „this Hero uses/performs …" meldet oder zählt, nennt seinen Platz NACH dem Tausch (Inya, Güldefaber …);
+    // `heroIdxWirkzeit` ist der Platz beim Wirken — den lesen Karten, die an der Spalte hängen („the corresponding/equipped Hero", Entscheidung 17.11.2026 zu Clone).
+    // (Die Variable `heroIdx` selbst bleibt der alte Platz: `heroesActedThisTurn` wird vom Teleport selbst nachgezogen.)
+    const _platzJetzt = heroless ? -1 : room.engine.heldenPlatz(heroOwner, hero, heroIdx);
     if (!gs._spellNegatedByEffect) {
       // W67a: Ticket für Inyas Fantasy Buddy (Hand-Spiel): würde die Karte nach dem Auflösen in die Ablage gehen? Nicht, wenn sie sich selbst aufs Brett gelegt hat
       // (Area/Attachment/Permanent, `_spellPlacedOnBoard`), auf die Hand zurückkehrt oder gelöscht wird.
@@ -10943,11 +10949,6 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // Hat der Zauber die Hand schon selbst verlassen (`aufloesenderSpellInDieAblage`: Live Show, Shooting Star …), liegt er bereits in der Ablage: der Buddy nimmt ihn von dort.
         nimm: () => room.engine.fruehAbgelegteNehmen(cardName),
       });
-      // ★ 25.10. (Teleport): die Wirkerin/der Wirker steht nach dem Tausch auf dem ANDEREN Platz. Die Lauscher (Inya: „this Hero uses a Spell") vergleichen `heroIdx` mit dem aktuellen
-      // Platz ihres Helden — also den Platz NACH dem Tausch melden. (Die Variable `heroIdx` selbst bleibt der alte Platz: `heroesActedThisTurn` wird vom Teleport selbst nachgezogen.)
-      const _tpn = gs._teleportNachlauf;
-      const _hookHeroIdx = heroless ? -1 : (_tpn && cardName === 'Teleport' && _tpn.pi === pi && _tpn.seite === (heroOwner ?? pi))
-        ? (heroIdx === _tpn.a ? _tpn.b : heroIdx === _tpn.b ? _tpn.a : heroIdx) : heroIdx;
       await room.engine.runHooks('afterSpellResolved', {
         // v778: `heroOwner` = in WESSEN Heldenreihe `heroIdx` zeigt.
         // Ohne das Feld war der Hook bei einem bezauberten Helden
@@ -10956,7 +10957,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // „mein Held hat angegriffen" nicht von „der gleichindizierte
         // Held der Gegenseite hat angegriffen" unterscheiden.
         heroOwner,
-        spellName: cardName, spellCardData: cardData, heroIdx: _hookHeroIdx, casterIdx: pi,
+        spellName: cardName, spellCardData: cardData, heroIdx: _platzJetzt, casterIdx: pi,
         // Spielgestalter-Entscheidung 17.11.2026 (Clone × Teleport): „Es gilt zum Zeitpunkt des Wirkens, also VOR dem Tausch" — `heroIdxWirkzeit` ist der Platz des Wirkers VOR der Auflösung
         // (bei Teleport ≠ `heroIdx`). Spaltengebundene Kreaturen (Clone: „when the corresponding Hero uses …") vergleichen damit.
         heroIdxWirkzeit: heroIdxPub,
@@ -10980,7 +10981,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
           && (_ausf || (Number.isInteger(heroIdxPub) && heroIdxPub >= 0))) {
         await room.engine._checkSpellPerformedHandReactions({
           spellName: cardName, cardType: cardData.cardType, cardData,
-          performerOwner: _ausf ? _ausf.controller : pi, heroOwner: _ausf ? _ausf.heroOwner : heroOwner, heroIdx: _ausf ? _ausf.heroIdx : heroIdxPub,
+          performerOwner: _ausf ? _ausf.controller : pi, heroOwner: _ausf ? _ausf.heroOwner : heroOwner, heroIdx: _ausf ? _ausf.heroIdx : _platzJetzt,
         });
       }
       delete gs._herolosAusfuehrer;
@@ -11112,28 +11113,28 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
 
 
     if (cardData.cardType === 'Attack') {
-      await room.engine.zaehleAlsArt('attack', { pi, heroIdx: heroIdxPub, heroOwner, name: cardName, karte: true });   // W35a: s. o. (ein Zählschritt für jede gespielte Attack)
+      await room.engine.zaehleAlsArt('attack', { pi, heroIdx: _platzJetzt, heroOwner, name: cardName, karte: true });   // W35a: s. o. (ein Zählschritt für jede gespielte Attack)
       // Berserk charge consumed: the validation pass made this Attack
       // inherent on Berserk's behalf (rather than the Attack's own
       // script-level `inherentAction` flag), so the once-per-turn
       // grant is now spent.
       if (wasBerserkGranted && !_hauptOffen && !heroless) hero._berserkChargeUsedTurn = gs.turn;   // Hauptaktion zuerst / Gewährung zuerst: die Ladung bleibt
     } else if (cardData.cardType === 'Spell') {
-      await room.engine.zaehleAlsArt('spell', { pi, heroIdx: heroIdxPub, heroOwner, name: cardName, karte: true });   // W36a: s. o.
+      await room.engine.zaehleAlsArt('spell', { pi, heroIdx: _platzJetzt, heroOwner, name: cardName, karte: true });   // W36a: s. o.
     }
 
     if (isActionPhase && !additionalConsumed && !isInherentAction && !becameFreeAction && !isReactionSubtype) {
       await room.engine.runHooks('onActionUsed', {
-        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
         isAdditional: false, _skipReactionCheck: true,
       });
     } else if (additionalConsumed) {
       await room.engine.runHooks('onActionUsed', {
-        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
         isAdditional: true, _skipReactionCheck: true,
       });
       await room.engine.runHooks('onAdditionalActionUsed', {
-        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
         _skipReactionCheck: true,
       });
     }
@@ -11151,7 +11152,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // `playerIdx` ist bei einem uebernommenen Helden der Kontrolleur.
     if (isInherentAction) room.engine.zusatzaktionFest(_missionBeleg);   // 14.12.2026: die zu Beginn gebuchte Mission-Ladung ist verbraucht
     await room.engine.runHooks('onAnyActionResolved', {
-      actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+      actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
       isAdditional: !!additionalConsumed,
       isInherent: !!isInherentAction,
       isFree: !!becameFreeAction,
@@ -13450,6 +13451,10 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   if (!isMainPhase) {
     for (let i = availableEffects.length - 1; i >= 0; i--) if (!availableEffects[i].trueFormRevert && !availableEffects[i].script.heroEffectActionCost && !availableEffects[i].script.heroEffectActionPhase) availableEffects.splice(i, 1);
   }
+  // Wählbar ist nur, was sich auch bezahlen lässt: ein Effekt, der eine Action kostet, fehlt ohne offene Action im Menü (sonst stünde neben „Transform back" ein Knopf, der nichts tut).
+  if (availableEffects.length > 1 && !gs.skillTest) {
+    for (let i = availableEffects.length - 1; i >= 0; i--) if (availableEffects[i].script.heroEffectActionCost && !room.engine.heldenAktionBezahlbar(pi, charmedOwner ?? pi, heroIdx)) availableEffects.splice(i, 1);
+  }
   if (availableEffects.length === 0) return false;
 
   // ── Re-entry guard ─────────────────────────────────────────────────
@@ -14509,12 +14514,14 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
     if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
     if ((ps.supportZones[heroIdx][bakhmSlot] || []).length > 0) return false;
 
+    const abzug = fromCreation ? 0 : room.engine.surpriseAbzugLesen(pi, handIndex, heroIdx);   // Sparkfly Queen
     ps.supportZones[heroIdx][bakhmSlot] = [cardName];
     (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
     room.engine.notePlayedFromHand(pi);
 
     const inst = room.engine._trackCard(cardName, pi, 'support', heroIdx, bakhmSlot);
     inst.faceDown = true;
+    room.engine.surpriseAbzugSetzen(inst, abzug, pi, heroIdx);
 
     room.engine.log('surprise_set', { player: ps.username, hero: hero.name, bakhmSlot: true });
     broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'support', heroIdx, slotIdx: bakhmSlot, faceDown: true });
@@ -14534,6 +14541,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
   // ★ Sid (5.12.2026): gilt Sids Handrabatt dieser Karte für DIESEN Helden, bleibt sie in seiner Zone Stufe 0 (vor dem Splice lesen — der Rabatt hängt am Handplatz).
   const _sidStufeNull = !fromCreation && room.engine.sidStufeNullBeimSetzen(pi, handIndex, heroIdx);
+  const _abzug = fromCreation ? 0 : room.engine.surpriseAbzugLesen(pi, handIndex, heroIdx);   // Sparkfly Queen: ebenso, Stufe −3
   ps.surpriseZones[heroIdx] = [cardName];
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   room.engine.notePlayedFromHand(pi);
@@ -14541,6 +14549,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   const inst = room.engine._trackCard(cardName, pi, 'surprise', heroIdx, 0);
   inst.faceDown = true;
   if (_sidStufeNull) inst.counters._sidLevel0 = true;
+  room.engine.surpriseAbzugSetzen(inst, _abzug, pi, heroIdx);
 
   room.engine.log('surprise_set', { player: ps.username, hero: hero.name });
   broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true });
@@ -14573,12 +14582,14 @@ async function doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fro
   if ((hps.surpriseZones[heroIdx] || []).length > 0) return false;
 
   hps.surpriseZones[heroIdx] = [cardName];
+  const abzug = fromCreation ? 0 : engine.surpriseAbzugLesen(pi, handIndex, heroIdx, heroOwner);   // Sparkfly Queen am übernommenen Hero
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   engine.notePlayedFromHand(pi);
 
   const inst = engine._trackCard(cardName, heroOwner, 'surprise', heroIdx, 0);
   inst.originalOwner = pi;
   inst.faceDown = true;
+  engine.surpriseAbzugSetzen(inst, abzug, heroOwner, heroIdx);
 
   engine.log('surprise_set', { player: ps.username, hero: hero.name, foreignHero: true });
   broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true, destOwner: heroOwner });
@@ -15185,6 +15196,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     }
     const _nullpreis = room.engine.nullpreisStand(pi, cardName);
     const _negStandArt = room.engine.negationsStand();
+    let _preisBezahlt = false;   // `preisVorWirkung` (Golden Bananas)
     let chainResult;
     try {
       chainResult = await room.engine.executeCardWithChain({
@@ -15195,6 +15207,12 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
         resolve: async () => {
           room.engine.armEffectAnnounce(cardName, pi, 'hand');   // v349
           try {
+            // Karten, die während der Auflösung Gold bringen und nie abbrechen: der Preis ist VORHER gezahlt, aber erst nach der Kette (negiert zahlt der gemeinsame Weg).
+            if (script.preisVorWirkung && cost > 0 && !script.manualGoldCost) {
+              if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
+              await room.engine._payCardCost(pi, cost, { cardName });
+              _preisBezahlt = true;
+            }
             const r = await room.engine.alsEinEffekt(() => script.resolve(room.engine, pi, [], [], room.engine._takePaidArtifactCost(cardName, pi)));
             if (r !== false) room.engine.announceActiveEffect();
             return r;
@@ -15233,7 +15251,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     if (!chainResult.negated) room.engine.verbraucheNullpreis(pi, cardName);
     else room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);   // gespielt ist gespielt: auch negiert eingelöst
     if (!script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);   // Dajan: auch negiert eingelöst
-    if (cost > 0 && !script.manualGoldCost && !chainResult.negated) await room.engine._payCardCost(pi, cost, { cardName });
+    if (cost > 0 && !script.manualGoldCost && !chainResult.negated && !_preisBezahlt) await room.engine._payCardCost(pi, cost, { cardName });
     room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker auch bei Negation schliessen
     room.engine.verbraucheArtefaktRabatt(pi);   // auch negiert: gespielt ist gespielt (Shu'Chaku)
 

@@ -66,6 +66,7 @@ module.exports = {
 
   activeIn: ['hand'],
   requiresTarget: true,
+  trefferZiele: () => 2,   // Creature und ihr Hero (Spielgestalter 25.12.2026, Nr. 94): kein Golden Arrow
 
   /** „This Attack's level is reduced by 1 for each of your defeated Heroes." */
   reduceCardLevel(cardData, engine, ownerIdx, inst) {
@@ -86,7 +87,7 @@ module.exports = {
     const pi = payload?.playerIdx;
     const valid = (payload?.validTargets || []).filter(t => t.owner !== pi && !t.ineligible);
     if (valid.length === 0) return undefined;
-    const wert = (t) => Math.min(MAX_SCHADEN, t.cardInstance?.counters?.maxHp ?? engine._getCardDB()[t.cardName]?.hp ?? 0);
+    const wert = (t) => Math.min(MAX_SCHADEN, t.cardInstance ? engine.kreaturMaxHp(t.cardInstance) : 0);
     valid.sort((a, b) => wert(b) - wert(a));
     return [valid[0].id];
   },
@@ -123,8 +124,7 @@ module.exports = {
       if (!inst || (inst.zone !== 'support' && !aufHeld)) return;
 
       // Merken, solange die Creature noch steht: Max-HP, Zone und „der zugehörige Held".
-      const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-      const maxHp = Math.max(0, inst.counters?.maxHp ?? cd?.hp ?? 0);
+      const maxHp = Math.max(0, engine.kreaturMaxHp(inst));
       const schaden = nurCreature ? 0 : Math.min(MAX_SCHADEN, maxHp);
       const zSeite = engine.physicalSide(inst), zHero = inst.heroIdx, zSlot = inst.zoneSlot, name = inst.name;
       const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack', ...(nurCreature ? {} : { zielZahl: 2 }) };   // `zielZahl`: Creature und ihr Hero = zwei Ziele (Interference)

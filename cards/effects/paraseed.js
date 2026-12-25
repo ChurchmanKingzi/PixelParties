@@ -67,6 +67,7 @@ module.exports = {
     // W7a: Frost/Betäubung/Negation kommen und gehen — das Gift folgt dem Zustand
     onStatusApplied: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },
     onStatusRemoved: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },
+    onHeroRevive: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },   // der Wirt lebt wieder: sofort wieder vergiftet
 
     // ── Abzug: das Gift faellt mit der letzten Paraseed ──────────
     onCardLeaveZone: async (ctx) => {

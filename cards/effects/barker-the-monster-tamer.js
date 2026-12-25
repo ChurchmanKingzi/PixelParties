@@ -321,7 +321,7 @@ module.exports = {
           const handQuelle = engine._rxQuelleFuer(ps, cardName);   // Hand oder Crestinas Vorrat
           if (handQuelle) engine.rxNimm(ps, handQuelle);
         } else {
-          await engine.deckEntnahme(ps,  cardName, { source: 'barker-the-monster-tamer' });   // v820: Stapel-Schicht
+          await engine.deckEntnahme(ps,  cardName, { source: 'barker-the-monster-tamer', shuffle: true });   // v820: Stapel-Schicht
         }
 
         // Place into support zone — eine gleichnamige Creature (Alice) bekommt die Kopie dazugelegt statt überschrieben

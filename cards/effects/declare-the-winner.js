@@ -194,8 +194,9 @@ module.exports = {
       if (geopfert > 0) await engine._delay(PAUSE_SIEG_MS);
 
       // ── „You may then move any number of Creatures" ───────────
+      const abgewehrt = new Set();   // Versetzen negiert (Warrior of Teocuilatl, Elusive Hind): jede Creature kommt genau einmal dran
       for (let runde = 0; runde < 64; runde++) {
-        const kandidaten = zuruckgebliebene(engine, geloescht).filter(c => freieZonen(engine, pi, hs, heroIdx, c).length > 0);
+        const kandidaten = zuruckgebliebene(engine, geloescht).filter(c => !abgewehrt.has(c.id) && freieZonen(engine, pi, hs, heroIdx, c).length > 0);
         if (kandidaten.length === 0) break;
         const ziele = kandidaten.map(c => {
           const seite = engine.physicalSide(c);
@@ -219,7 +220,7 @@ module.exports = {
           if (!zw || typeof zw.slotIdx !== 'number') continue;       // abgebrochen: diese Kreatur bleibt, weitere Wahl
           z = zonen.find(x => x.heroIdx === zw.heroIdx && x.slotIdx === zw.slotIdx) || zonen[0];
         }
-        await versetze(engine, pi, inst, hs, z.heroIdx, z.slotIdx);
+        if (!(await versetze(engine, pi, inst, hs, z.heroIdx, z.slotIdx))) abgewehrt.add(inst.id);
       }
       engine.sync();
     },

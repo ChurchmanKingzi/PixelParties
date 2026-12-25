@@ -14,6 +14,8 @@
 //  `link` = das betroffene Kettenglied. Wer danach eine Zusatzaktion gewaehrt, entscheidet der Aufrufer.
 // ═══════════════════════════════════════════
 
+const { loadCardEffect } = require('./_loader');
+
 /**
  * Benutzt eine CREATURE den Zauber (`link.kreaturWirkt`): die Stufe ihrer „as if it had <School> N" (`gs._castSchoolOverride`: Demon's Gate 3, Skeleton Priest 1) ist die Grenze,
  * nicht die Schulen ihres Wirtshelden. `null` = sie braucht für ihn keine Stufe (Skeleton Wizard, Wolflesia …), er kann nie zu hoch werden.
@@ -23,6 +25,13 @@ function kreaturGrenze(engine, link) {
   if (!link?.kreaturWirkt || !cd || !ovr) return null;
   const stufen = [cd.spellSchool1, cd.spellSchool2].map(s => ovr[s]).filter(n => typeof n === 'number');
   return stufen.length ? Math.max(...stufen) : null;
+}
+
+/** „cannot be increased by other effects" (Trial of Knowledge): die Stufe dieses Zaubers steht für den Rest des Spiels fest — Erhöhen bewirkt nichts und wird nicht angeboten. */
+function stufeUnerhoehbar(engine, link) {
+  const cd = engine._getCardDB()[link?.cardName];
+  if (!cd) return false;
+  return (engine.gs.players[link.owner]?._spielweiteSenkungen || []).some(n => !!loadCardEffect(n)?.stufeUnerhoehbar?.(cd));
 }
 
 /**
@@ -91,6 +100,8 @@ async function stufeErhoehen(engine, chain, targetIndex, opts = {}) {
     engine.log(`${logPrefix}_abort`, { reason: 'caster-or-spell-missing' });
     return { status: 'abort', link: targetLink };
   }
+
+  if (stufeUnerhoehbar(engine, targetLink)) return { status: 'survived', link: targetLink };
 
   const { newCost, oldCost, affordable } = kostenNachErhoehung(engine, targetLink);
 
@@ -169,4 +180,4 @@ function quelleWarAktion(engine, quelle, gegner, loadCardEffect, hasCardType) {
   return kostetteAktion(engine, glied, loadCardEffect, hasCardType);
 }
 
-module.exports = { quelleWarAktion, kreaturGrenze, stufeErhoehen, kostenNachErhoehung, kostetteAktion };
+module.exports = { quelleWarAktion, kreaturGrenze, stufeUnerhoehbar, stufeErhoehen, kostenNachErhoehung, kostetteAktion };

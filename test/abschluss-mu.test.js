@@ -15,3 +15,4 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
   for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
 });
 gleich('Vampire on Fire gegen Sculpture Theft: die gestohlene Creature kommt vom Brett (Hinzufügen) und liegt danach im Gelöscht-Stapel ihres BESITZERS; Charme nimmt aus der Hand (kein Hinzufügen, 17.12.), dort öffnet sich nichts', 'diebstahlGeloescht', {"sculpture": [["Rocky Slime"], [], false, "", ["Vampire on Fire"], 0], "charme": [["Vampire on Fire"], true, 0]});
+gleich('Hell Circles: kommt das erneute Spielen nicht zustande, liegt die Karte wieder bei den gelöschten, auch neben einer zweiten Kopie (nichts verschwindet, kein Absturz)', 'hoellenkreisZurueck', [[1, false, 1, 0], [1, false, 2, 0]]);

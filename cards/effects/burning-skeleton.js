@@ -31,9 +31,7 @@ module.exports = {
     const oppPs = engine.gs.players[oi];
     if (!oppPs) return false;
     // At least one un-burned opp Hero or Creature must exist.
-    for (const { hero } of engine.heroesControlledBy(oi)) {   // Kontrolle statt Seite (Styx 28.9.)
-      if (hero?.name && hero.hp > 0 && !hero.statuses?.burned) return true;
-    }
+    if (engine.gegnerZielWaehlbar(ctx, ['hero'], t => !engine.gs.players[t.owner].heroes[t.heroIdx].statuses?.burned)) return true;   // Kontrolle statt Seite (Styx 28.9.); Jack nach einem Kill zählt nicht
     for (const inst of engine.cardInstances) {
       if (inst.zone !== 'support') continue;
       if ((inst.controller ?? inst.owner) !== oi) continue;

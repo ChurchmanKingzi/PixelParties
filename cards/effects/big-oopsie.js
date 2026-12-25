@@ -67,7 +67,8 @@ module.exports = {
   },
 
   /** „You can only play 1 per turn": graut die Karte nach dem ersten Wurf aus. */
-  spellPlayCondition(gs, pi) {
+  spellPlayCondition(gs, pi, engine) {
+    if (engine?._gegnerUnwaehlbar?.(pi, -1, CARD_NAME, engine.opponentOf(pi))) return false;   // Jack nach einem Hero-Kill als einziges Ziel: der Gegner hat nichts zu wählen
     return gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] !== gs.turn;
   },
 

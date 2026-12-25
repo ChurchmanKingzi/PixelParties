@@ -225,8 +225,8 @@ async function doJumpCascade(engine, pi) {
       },
     });
 
-    // Card always goes to discard (whether negated or not)
-    engine.legeInStapel(engine._rxAblagePs(ps, 'Jump in the River', q), 'discard', 'Jump in the River');   // W63c
+    // Ablage, auch negiert — außer der Negierer nimmt oder löscht sie (Reverse Trap, Lunar Eclipse)
+    if (!(await engine.hookReaktionGeraubt(pi, 'Jump in the River', chainResult, q))) engine.legeInStapel(engine._rxAblagePs(ps, 'Jump in the River', q), 'discard', 'Jump in the River');   // W63c
 
     if (chainResult.negated) {
       engine.log('jump_negated', { player: ps.username, hero: hero.name });

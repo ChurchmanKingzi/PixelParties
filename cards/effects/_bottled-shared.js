@@ -85,7 +85,10 @@ async function runDiscardChain(engine, potionOwner, potionName) {
 
     // Discard the chosen card — must fire the ON_DISCARD hook so effects
     // like Steam Dwarf that subscribe to hand discards see the event.
-    const { cardName, handIndex } = result;
+    const { cardName } = result;
+    let { handIndex } = result;
+    const platzJetzt = engine.handPlaetzeHalten(currentPlayer, [handIndex]);
+    const erlaubteKarte = hand[handIndex] === cardName && erlaubt.includes(handIndex);
 
     // Reaktionsfenster (Ambush the Scout). Genau wie bei Spike Trap
     // (Als Ruling 4.8.): der Zielspieler hat sich fuer den Abwurf
@@ -105,9 +108,10 @@ async function runDiscardChain(engine, potionOwner, potionName) {
       engine.sync();
       return null;
     }
+    [handIndex] = platzJetzt();   // im Fenster gespielte Karten (Ambush the Scout, selbst negiert) haben die Hand verschoben
+    if (erlaubteKarte && handIndex < 0) continue;   // die gewählte Karte wurde im Fenster selbst gespielt: neu wählen oder nehmen
 
-
-    if (handIndex >= 0 && handIndex < hand.length && hand[handIndex] === cardName && erlaubt.includes(handIndex)) {
+    if (erlaubteKarte && handIndex >= 0) {
       // Jeder Kettenschritt ist ein ganz normaler Hand-Abwurf von genau 1 Karte → über die Engine-Primitive
       // (Hammer-Horse-Ersatz, Stapel-Schicht, Ablage-Routing gestohlener Karten, Flug, on-discard-Haken …).
       // Nicht selbst spleißen: eigene Abwurf-Wege umgehen jede künftige Abwurf-Regel (so fiel Hammer Horse hier durch).

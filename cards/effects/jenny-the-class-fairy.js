@@ -223,7 +223,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi     = ctx.cardOwner;
     const ps     = engine.gs.players[pi];
-    if (!ps) return false;
+    if (!ps || engine.handZugangGesperrt(pi)) return false;   // „cannot … add cards to your hand" (Kazena …): nichts kann zurück
     // No legal recall target → effect can't fire.
     return buildAbilityTargets(engine, pi).length > 0;
   },

@@ -56,19 +56,19 @@ function loeschbarePotions(engine, pi) {
 const hatPotion = (engine, pi) => loeschbarePotions(engine, pi).length > 0;
 
 /** Ist die Aktion des Helden noch frei? Nur die Action Phase kennt sie (Bauform Big Gwen Guard / `doPlayCreature`). */
-function aktionFrei(gs, pi, heroIdx, engine) {
+function aktionFrei(gs, pi, heroIdx, engine, seite = engine?.heldSeiteFuer(pi, heroIdx)) {   // `seite` = Brettseite des Beschwörers (übernommener Hero)
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, seite);
 }
 
 /** Zwang zur Zusatzaktion: Main Phase oder keine freie Aktion in der Action Phase. */
-function erzwungen(gs, pi, heroIdx, engine) {
+function erzwungen(gs, pi, heroIdx, engine, seite) {
   const main = gs.currentPhase === 2 || gs.currentPhase === 4;
-  return main || !aktionFrei(gs, pi, heroIdx, engine);
+  return main || !aktionFrei(gs, pi, heroIdx, engine, seite);
 }
 
 /** Kosten zahlen: Potion wählen und löschen. `false` = abgebrochen / nicht gezahlt. */
@@ -136,7 +136,7 @@ module.exports = {
     if (ctx._isNormalSummon !== true) return true;
     if (!hatPotion(engine, pi) || engine.fremdBezahlt(pi, CARD_NAME)) return true;   // ohne Potion oder von Coffee, Guardian Beast Hu … bezahlt: normaler Weg
 
-    if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
+    if (erzwungen(gs, pi, heroIdx, engine, ctx.cardHeroOwner ?? pi)) return await zahleKosten(engine, pi);
 
     // Action Phase mit freier Aktion und Potion: beide Wege möglich.
     // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): auch als erste Aktion

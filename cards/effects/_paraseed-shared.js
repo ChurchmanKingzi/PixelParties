@@ -103,6 +103,7 @@ async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
   const gift = hero.statuses?.poisoned;
 
   if (traegt) {
+    if (!(hero.hp > 0)) return;                      // ein besiegter Hero ist kein Ziel: er wird nicht (neu) vergiftet; kehrt er zurück, gleicht `onHeroRevive` ab
     if (gift?._paraseed) return;                     // steht schon
     if (gift) {
       // Fremdes Gift liegt bereits — es wird unheilbar und uebernimmt
@@ -173,6 +174,9 @@ async function syncAllParaseedPoison(engine, ignoreInstId) {
  * Zonen die Karte liegt. Genau diesen Helden liefert die Quelle
  * ohnehin als (owner|controller, heroIdx) mit.
  *
+ * Artifact Creatures (Debt-O-Tron Models …) gelten auf dem Brett als Creatures
+ * mit Creature-Effekten: sie binden an den Hero ihrer Zone.
+ *
  * @returns {{owner:number, heroIdx:number}|null}
  */
 function killerHeroOf(engine, source) {
@@ -185,9 +189,9 @@ function killerHeroOf(engine, source) {
   const owner = source.heroOwner ?? source.owner ?? source.controller;
   if (!Number.isInteger(owner) || owner < 0) return null;
 
-  // Artifacts und Potions binden NICHT an den Helden (Als Ruling).
+  // Artifacts und Potions binden NICHT an den Helden (Als Ruling) — außer sie sind Creatures.
   const cd = engine._getCardDB()[source.name];
-  if (cd && (hasCardType(cd, 'Artifact') || hasCardType(cd, 'Potion'))) return null;
+  if (cd && !hasCardType(cd, 'Creature') && (hasCardType(cd, 'Artifact') || hasCardType(cd, 'Potion'))) return null;
 
   // Statusschaden (Poison/Burn) traegt keinen echten Kartennamen und
   // faellt schon oben durch die heroIdx-Pruefung — hier nur noch die

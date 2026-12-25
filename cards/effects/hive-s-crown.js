@@ -96,6 +96,7 @@ async function zahleOpfer(engine, pi, selectedIds, validTargets) {
   const sacSeite    = engine.physicalSide(sacInst);   // „into the same Support Zone as the sacrificed Creature": Brettseite des Opfers (übernommener Hero)
   const sacName     = sacInst.name;
   const turnPlayed  = sacInst.turnPlayed;
+  const gabeRuht    = engine.isCardPassiveDormant(sacInst);   // „When this Creature is sacrificed …": negiert, gefroren oder betäubt gibt sie der Queen nichts weiter
 
   engine._broadcastEvent('play_zone_animation', {
     type: 'knife_sacrifice',
@@ -125,7 +126,7 @@ async function zahleOpfer(engine, pi, selectedIds, validTargets) {
   // Rueckgabe per `cancelled`) und fizzelt sichtbar. Zuerst: blieb das
   // Opfer liegen (gerettet) oder hat ein Todes-Listener den Platz gefuellt?
   const fizzle = sacInst.zone === 'support' || engine.supportSlotBelegt(sacSeite, sacHeroIdx, sacZoneSlot);
-  return { sacSeite, sacHeroIdx, sacZoneSlot, sacName, turnPlayed, fizzle };
+  return { sacSeite, sacHeroIdx, sacZoneSlot, sacName, turnPlayed, gabeRuht, fizzle };
 }
 
 module.exports = {
@@ -399,7 +400,7 @@ module.exports = {
     }
 
     // ── Step 5: stamp the inherited gift on the Queen. ──
-    grantInheritedAbility(placeRes.inst, sacName);
+    if (!k.gabeRuht) grantInheritedAbility(placeRes.inst, sacName);
 
     engine.log('hives_crown_summon', {
       player: ps.username,
