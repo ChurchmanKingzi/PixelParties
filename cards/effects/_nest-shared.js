@@ -269,7 +269,12 @@ async function deleteWithoutDefeat(engine, inst, opts = {}) {
   // Fluges ein leeres Feld zu zeigen.
   surfaceOnDeparture(engine, inst);
 
-  engine._broadcastEvent('play_pile_transfer', {
+  // Homecoming fragt VOR dem Flug: angenommen fliegt die Karte gleich auf die Hand (`heimkehrEinloesen` unten).
+  await engine._checkCreatureLeftBoardHandReactions(inst, {
+    fromOwner: pi, fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot, toZone: 'deleted',
+    ...(typeof opts.sourceOwner === 'number' ? { source: { name: opts.source, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),
+  });
+  if (!inst._returnToHand) engine._broadcastEvent('play_pile_transfer', {
     owner: inst.originalOwner ?? inst.owner,
     fromOwner: pi, toOwner: inst.originalOwner ?? inst.owner,
     cardName: name, from: 'support', to: 'deleted',
@@ -280,16 +285,17 @@ async function deleteWithoutDefeat(engine, inst, opts = {}) {
     card: inst, leavingCard: inst,   // an alle Zuhörer: „leaves the board" (Non-Fungible Monkee, Elven Rider)
     fromZone: 'support', fromOwner: pi,
     fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot,
-    toZone: 'deleted',
+    toZone: inst._returnToHand ? 'hand' : 'deleted',
     ...(typeof opts.sourceOwner === 'number' ? { source: { name: opts.source, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 
+  const heim = await engine.heimkehrEinloesen(inst, { seite: pi, heroIdx, slot: zoneSlot });
   engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
 
   // Rettungsfenster ZWISCHEN Quellentfernung und Stapel — so schreibt
   // es `_tryBeforeDelete` vor.
-  const gerettet = await engine._tryBeforeDelete(name, inst.originalOwner ?? inst.owner, {
+  const gerettet = heim || await engine._tryBeforeDelete(name, inst.originalOwner ?? inst.owner, {
     fromZone: 'support', fromInstance: inst, source: opts.source || null,
   });
   if (!gerettet) {

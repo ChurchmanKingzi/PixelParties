@@ -160,8 +160,7 @@ module.exports = {
       if (!ctx._isPlacement || ctx.toZone !== 'support' || ctx._verwahrungRueckkehr) return;
       const inst = ctx.enteringCard;
       if (!inst || inst.faceDown) return;
-      const seite = inst.controller ?? inst.owner;
-      if (!gegnerHandelt(ctx, seite)) return;
+      if (!gegnerHandelt(ctx, ctx._engine.kartenSpieler(ctx))) return;   // wer sie platziert, nicht wer sie danach führt (Creepy Clown in the Box legt meine Creature auf seine Seite)
       const cd = ctx._engine.getEffectiveCardData?.(inst) || ctx._engine._getCardDB()[inst.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;
       if (karteSchonGezaehlt(ctx._engine, inst)) return;
