@@ -105,12 +105,11 @@ module.exports = {
       const srcName = ctx.source?.name || ctx.source?.cardInstance?.name || null;
       const sourceIsCard = !!(srcName && engine._getCardDB()[srcName]);
       const showCardName = sourceIsCard ? srcName : CARD_NAME;
-      const fromText = sourceIsCard ? ` from ${srcName}` : '';
 
       const ok = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
-        message: `${hero.name || 'Your Hero'} would take ${ctx.amount} damage${fromText}. `
+        message: `${hero.name || 'Your Hero'} would ${sourceIsCard ? `${engine.drohenderSchaden(ctx.amount)} ${srcName}` : `take ${ctx.amount} damage`}. `
           + 'Discard Idej Projection from it to negate that damage and all associated effects?',
         showCard: showCardName,
         protMeta: { d: ctx.amount, hp: hero.hp, pi },

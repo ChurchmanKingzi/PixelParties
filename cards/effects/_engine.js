@@ -45503,6 +45503,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     return script.uselessVsUnstoppableDamage === true || script.isPreDamageReaction === true;
   }
 
+  /**
+   * „take 120 damage from" für die Fragen der Vor-Schaden-Fenster. Eraser Beam läuft als Riesenschaden (999999) durch die Schadenswege, gedruckt ist „defeat it" — die interne Zahl
+   * gehört nicht in die Frage. `drohenderSchaden(amount)` = Verb + Betrag + „from"/„by", danach folgt der Quellname.
+   */
+  drohenderSchaden(amount) { return amount >= 100000 ? 'be defeated by' : `take ${amount} damage from`; }
+
   /** Bestätigungsfrage "… Activate X?" bzw. mit Hinweis "… <Hinweis> Activate X anyway?" (siehe `_nutzlosHinweis`). */
   _nutzlosFrage(vorne, hinweis, aktion) {
     return hinweis ? `${vorne} ${hinweis} ${aktion} anyway?` : `${vorne} ${aktion}?`;
@@ -49693,7 +49699,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           ? `${heroName} is about to be sacrificed by ${srcName}! Activate ${cardName}?`
           : opts.instaKill
           ? `${heroName} is about to be defeated by ${srcName}! Activate ${cardName}?`
-          : this._nutzlosFrage(`${heroName} is about to take ${amount} damage from ${srcName}!`, _hinweisKarte, `Activate ${cardName}`),
+          : this._nutzlosFrage(`${heroName} is about to ${this.drohenderSchaden(amount)} ${srcName}!`, _hinweisKarte, `Activate ${cardName}`),
         showCard: cardName,
         confirmLabel: '✨ Activate!',
         cancelLabel: 'No',
@@ -49962,7 +49968,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         type: 'confirm',
         title: cardName,
         _handReactionWindow: true,
-        message: `Your opponent's ${heroName} is about to take ${amount} damage from ${srcName}! Activate ${cardName}?`,
+        message: `Your opponent's ${heroName} is about to ${this.drohenderSchaden(amount)} ${srcName}! Activate ${cardName}?`,
         showCard: cardName,
         confirmLabel: '✨ Activate!',
         cancelLabel: 'No',
@@ -50144,7 +50150,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         title: cardName,
         _handReactionWindow: true,
         ...(_nutzlosK ? { _nutzlos: true } : {}),
-        message: this._nutzlosFrage(`${tgtName} is about to take ${amount} damage from ${srcName}!`, _hinweisK, `Activate ${cardName}`),
+        message: this._nutzlosFrage(`${tgtName} is about to ${this.drohenderSchaden(amount)} ${srcName}!`, _hinweisK, `Activate ${cardName}`),
         showCard: cardName,
         showCardLeft: creatureInst.name, // v621: die betroffene Kreatur links (Als Wunsch)
         confirmLabel: '🛡️ Activate!',
@@ -50306,7 +50312,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         type: 'confirm',
         title: cardName,
         _handReactionWindow: true,
-        message: `Your opponent's ${tgtName} is about to take ${amount} damage from ${srcName}! Activate ${cardName}?`,
+        message: `Your opponent's ${tgtName} is about to ${this.drohenderSchaden(amount)} ${srcName}! Activate ${cardName}?`,
         showCard: cardName,
         showCardLeft: creatureInst.name, // v621: die betroffene Kreatur links (Als Wunsch)
         confirmLabel: '🛡️ Activate!',

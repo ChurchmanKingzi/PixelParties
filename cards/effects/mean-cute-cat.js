@@ -160,7 +160,7 @@ async function angebot(engine, pi, catInst, info) {
   const bestaetigt = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: CARD_NAME,
-    message: `${info.fromName} is about to take ${info.amount} damage from ${info.srcName}. Redirect that damage to `
+    message: `${info.fromName} is about to ${engine.drohenderSchaden(info.amount)} ${info.srcName}. Redirect that damage to `
       + (einziger ? `${einziger.name} (${hpVon(engine, einziger)} HP)?` : 'a level 3 or higher Creature you control?'),
     ...(info.fromIsHero ? {} : { showCardLeft: info.fromName }),
     showCard: CARD_NAME,

@@ -58,7 +58,7 @@ module.exports = {
         });
         if (res?.cardName) name = res.cardName;
       }
-      const suche = { reveal: true, source: CARD_NAME, sourceOwner: pi };
+      const suche = { reveal: true, source: CARD_NAME, sourceOwner: pi, searchSpec: { label: PAWN, filter: (cd, n) => n.startsWith(PAWN) } };   // Krates: ohne Galerie (nur eine Fassung im Deck) gälte sonst jede Creature
       const erhalten = engine.sucheErhalten(await engine.actionAddCardFromDeckToHand(pi, name, suche), name, suche);   // „that Creature" = die, die wirklich auf die Hand kam (Krates; BEE/Vampire on Fire: keine)
       if (!erhalten) return;
       name = erhalten;

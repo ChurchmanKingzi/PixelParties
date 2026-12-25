@@ -463,7 +463,7 @@ function sammleKreatur(engine, pi, perm, inst) {
         // (`owner`/`originalOwner`/`controller`/`stolenBy`), die `reviveCreature` an der neuen Instanz wiederherstellt.
         ...((besitzer !== pi || seite !== pi) ? {
           besitzer, seite,
-          ident: { owner: inst.owner, originalOwner: inst.originalOwner, controller: inst.controller, stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner },
+          ident: { owner: inst.owner, originalOwner: inst.originalOwner, controller: inst.controller, stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner, quer: inst.counters?.crossSideControlled },
         } : {}),
         // Token-Identitaet mitnehmen (siehe `engine.tokenZustand`):
         // ohne sie kaeme die Potion als sie selbst zurueck, ohne
@@ -706,6 +706,7 @@ async function reviveCreature(engine, pi, chosen) {
     if (id.originalOwner !== undefined) newInst.originalOwner = id.originalOwner;
     if (id.controller !== undefined) newInst.controller = id.controller;
     if (id.stolenBy != null) { newInst.stolenBy = id.stolenBy; newInst.stolenFromOwner = id.stolenFromOwner; }
+    if (id.quer != null) newInst.counters.crossSideControlled = id.quer;   // über einen übernommenen Hero beschworen: ohne die Marke läge die Instanz auf der falschen Brettseite
   }
   // Token-Zaehler VOR den Eintritts-Hooks setzen: der Loader entscheidet
   // ueber `_effectOverride`, welches Skript die Karte ueberhaupt hat.
