@@ -775,6 +775,12 @@ function isSummonablePileCreature(cd, cardName) {
 }
 
 /**
+ * Für Erhöhungen, Halbierungen und Sperren in der Schadens-Hook-Runde (`x` = ctx oder Creature-Eintrag): kommt hier noch Schaden an? Nie `amount > 0` fragen — der Betrag ist schon um die
+ * festen Abzüge früherer Zuhörer gesenkt (Tempeste −100); wer dann aussteigt, macht das Ergebnis von der Reihenfolge der Zuhörer abhängig („Punkt vor Strich").
+ */
+const schadenKommt = (x) => (typeof x?.trifft === 'boolean' ? x.trifft : x?.amount > 0);
+
+/**
  * A Creature has a "numeric level" when its `level` field is a finite,
  * non-negative number. Regular Creatures have levels 0..5 (Lv0 is a real,
  * common category — Aggressive Town Guard, Pure Advantage Camel,
@@ -1470,7 +1476,7 @@ module.exports = {
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
-  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, istSurpriseKreatur, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
+  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, istSurpriseKreatur, isPileCreature, hasNumericCreatureLevel, schadenKommt, isCreatureNegated,
   heroCanBeEquipped,
   zeitweiseUebernommen, kontrollRechteVon,
   KONTROLL_RECHTE,

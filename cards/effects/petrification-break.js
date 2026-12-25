@@ -28,7 +28,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    Anhaengsels, `Math.ceil(Betrag / 2)`, jeder Schadenstyp.
 // ═══════════════════════════════════════════
 
-const { heldSeite } = require('./_hooks');
+const { heldSeite, schadenKommt } = require('./_hooks');
 const { placeAttachment, attachmentHostsFor, freeSlots } = require('./_attachment-shared');
 
 const CARD_NAME = 'Petrification Break';
@@ -142,7 +142,7 @@ module.exports = {
       if (ctx.cardZone !== 'support') return;
       const host = ctx.attachedHero;
       if (!host || ctx.target !== host) return;
-      if (!(ctx.amount > 0)) return;
+      if (!schadenKommt(ctx)) return;
       ctx.multiplyAmount(0.5);   // Punkt vor Strich: feste Boni und Abzüge anderer Karten kommen nach der Halbierung
     },
   },

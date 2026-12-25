@@ -88,7 +88,7 @@
 //  land even under the game-start grace shield.
 // ═══════════════════════════════════════════
 
-const { hasCardType, baseCardName } = require('./_hooks');
+const { hasCardType, baseCardName, schadenKommt } = require('./_hooks');
 const { istHeldenTraeger } = require('./_gained-effects-shared');
 const { loadCardEffect } = require('./_loader');
 
@@ -432,7 +432,7 @@ module.exports = {
     beforeDamage: async (ctx) => {
       const helInst = ctx.card;
       if (!istHeldenTraeger(helInst)) return;
-      if (!(ctx.amount > 0)) return;
+      if (!schadenKommt(ctx)) return;
       const engine = ctx._engine;
       const ownerIdx = helInst.owner;
       const ps = engine.gs.players[ownerIdx];

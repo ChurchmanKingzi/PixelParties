@@ -46,6 +46,7 @@ const PREIS = 2;
 
 module.exports = {
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
+  jeSpellEinmal: true,   // Chaos Magic, die zu einem anderen Spell wurde, ist EIN Spell (Engine `_wurdeZu`)
   activeIn: ['hero'],
 
   /**

@@ -33,6 +33,7 @@
 
 const { targetsFor, permanentHeroes } = require('./_ability-cost-shared');
 const shared = require('./_fern-liberated-shared');
+const { schadenKommt } = require('./_hooks');
 
 const CARD_NAME = shared.CARD_NAME;
 const BASIS_NAME = 'Fern, the Ship Slave';
@@ -187,7 +188,7 @@ module.exports = {
       if (!host || ctx.target !== host) return;
       const typ = String(ctx.type || '');
       if (!(typ === 'attack' || typ.includes('spell'))) return;       // „Attacks and Spells"
-      if (!(ctx.amount > 0)) return;
+      if (!schadenKommt(ctx)) return;
       ctx.multiplyAmount(0.5);   // Punkt vor Strich: feste Boni und Abzüge anderer Karten kommen nach der Halbierung
     },
   },

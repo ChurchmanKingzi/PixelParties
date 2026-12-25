@@ -125,7 +125,7 @@ module.exports = {
       const rec = gs._klonAufnahme;
       if (!rec || rec.name !== ctx.spellName) { dbg('keine Aufzeichnung ' + ctx.spellName); return; }                  // nur Würfe über den normalen Spielweg tragen eine Aufzeichnung
 
-      if (ctx.wurdeNegiert && !rec.eintraege.some(e => e.ids.length > 0)) { dbg('negiert, Ziele unbekannt'); return; }
+      if ((ctx.wurdeNegiert || ctx._wurdeZu?.negiert) && !rec.eintraege.some(e => e.ids.length > 0)) { dbg('negiert, Ziele unbekannt'); return; }
 
       // ── der „corresponding Hero" hat gewirkt ──
       const feld = engine.physicalSide(inst);                           // Brettseite des Klons = Reihe seines Helden
@@ -139,14 +139,14 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
 
       // ── Normal Attack oder Spell ──
-      const cd = ctx.spellCardData;
+      const cd = ctx._wurdeZu ? engine._getCardDB()[ctx._wurdeZu.name] : ctx.spellCardData;   // Chaos Magic WURDE dieser Spell: kopiert wird er, gegen seine Ziele
       if (!cd || cd.subtype !== 'Normal' || !(hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell'))) return;
       if (hasCardType(cd, 'Creature') || hasCardType(cd, 'Artifact') || hasCardType(cd, 'Potion')) return;
 
       if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return;
 
       // ── ist die Karte kopierbar? ──
-      const name = ctx.spellName;
+      const name = ctx._wurdeZu?.name ?? ctx.spellName;
       const script = loadCardEffect(name);
       if (!script?.hooks?.onPlay) { dbg('kein onPlay'); return; }
       if (script.oncePerGame || script.oncePerGameKey || NICHT_KLONBAR.some(r => r.test(cd.effect || ''))) { dbg('Limit/Einschränkung der Karte'); return; }   // ein zweites Wirken gibt das Limit nicht her

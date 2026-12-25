@@ -97,7 +97,7 @@ async function _recoil(engine, ownerPi, source, amount) {
     if (rc) {
       await engine.actionDealCreatureDamage(
         recoilSrc, rc, amount, 'other',
-        { sourceOwner: ownerPi, canBeNegated: false },
+        { sourceOwner: ownerPi, canBeNegated: true },
       );
     }
     engine.log('spiky_armor_recoil', {

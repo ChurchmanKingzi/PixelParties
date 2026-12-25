@@ -34,6 +34,8 @@ const _KEIN_EFFEKT_ZUGANG = new Set(['rueckgabe', 'transit', 'brett']);
 const GUSS_MARKEN = ['_spellNegatedByEffect', '_negationWhole', '_spellFreeAction', '_spellForcesActionConsume', '_spellWasInherent', '_spellKeepInstance',
   '_immediateActionContext', '_spellExcludeTargets', '_bartasSecondCast', '_zweitzielWurf', '_zweitzielId', '_zielAutomatik',
   '_ameShieldedHeroes', '_ameDeclinedHeroes'];
+/** Fragetext einer Mehrfachwahl, wenn nur EIN Ziel wählbar ist (Ida, Toras, Infighting, zweiter Treffer von Bartas & Co.). */
+const einZielText = (s) => s && String(s).replace(/\b(?:any number of|(?:up to )?\d+)(?: different)? targets?(?: \(or as many as possible\))?/i, '1 target').replace(/ to each\b/i, ' to it').replace(/(\(\d+) each\)/, '$1)');
 const NACHGEWAEHRER = new Set(['Friendship', 'Marianne, the Cocky Caretaker', 'Cute Crown', 'Idej Sword - Muras']);
 const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', 'afterHeal', 'afterCreatureHeal', 'onStatusApplied', 'afterBuff', 'onCardEnterZone', 'onCreatureDeath', 'onCardLeaveZone', 'onTakeControl']);
 /** Hooks, an denen Treffer-Effekte des schlagenden Heroes hängen können (Skript-Liste `trefferHooks`): dort zählt sein Stand VOR dem Treffer (`_schlagBeginn`). */
@@ -3794,6 +3796,13 @@ class GameEngine {
     if (hookName === 'afterSpellResolved' && hookCtx?.spellCardData?.cardType === 'Attack' && Number.isInteger(hookCtx.heroIdx)) {
       this.naechsteAttackAtkVerbrauchen(Number.isInteger(hookCtx.heroOwner) ? hookCtx.heroOwner : hookCtx.casterIdx, hookCtx.heroIdx, hookCtx.spellName || null);   // You! Help!: auch Surprise-Attacks/Effekte, die als Attack zählen
     }
+    // Chaos Magic IST zu einem anderen Spell geworden: der hat seine Benutzung schon gemeldet, ihre eigene Meldung ist dieselbe (`jeSpellEinmal`, Filter unten).
+    if (hookName === 'afterSpellResolved' && hookCtx.spellName === 'Chaos Magic' && this.gs._chaosWurde) { hookCtx._wurdeZu = this.gs._chaosWurde; delete this.gs._chaosWurde; }
+    // „Spells whose effect you have resolved this game" (Chaos Magic): jeder Weg, der einen Spell auflöst (Hand, Folgezauber, Kopie, Deck).
+    if (hookName === 'afterSpellResolved' && !hookCtx._alsEffekt && !hookCtx._isHeroEffectSpell && hookCtx.spellCardData?.cardType === 'Spell' && this.gs.players[hookCtx.casterIdx]) {
+      const liste = this.gs.players[hookCtx.casterIdx]._spellsResolvedThisGame ||= [];
+      if (!liste.includes(hookCtx.spellName)) liste.push(hookCtx.spellName);
+    }
     if (hookName === 'afterSpellResolved' && hookCtx && hookCtx.spellName && hookCtx.spellName !== 'Eraser Beam') {
       // Chaos Magic selbst zählt für „only Spell this turn" nicht — es WIRD der gefundene Spell, und nur der stempelt (Spielgestalter 23.12.2026).
       const sp = this.gs.players[hookCtx.casterIdx];
@@ -4455,6 +4464,10 @@ class GameEngine {
       // — eine verdeckte Surprise, deren Text etwas tut, WAEHREND sie
       // verdeckt liegt (Bluff: „when this card is removed from the board").
       if (c.faceDown && !(loadCardEffect(c.name)?.hooksWhileFaceDown || []).includes(hookName)) return false;
+      if (hookCtx._wurdeZu) {   // `jeSpellEinmal`: true, oder die Schule, auf die der Zuhörer achtet (Taio: Chaos Magic bleibt ein Destruction Spell, auch wenn sie zu Heal wird)
+        const einmal = loadCardEffect(c.name)?.jeSpellEinmal;
+        if (einmal === true || (einmal && hasSpellSchool(this._getCardDB()[hookCtx._wurdeZu.name], einmal))) return false;
+      }
       return true;
     };
     const listeners = this.cardInstances.filter(hoertZu);
@@ -5321,6 +5334,8 @@ class GameEngine {
       // Listener sieht, was die Vorgaenger derselben Runde gesammelt
       // haben. Direkte Zuweisung wirkt wie setAmount.
       get amount() { return engine._projectedAmount(hookCtx); },
+      /** Kommt hier noch Schaden an, bevor feste Abzüge zählen (nicht verhindert)? Leser: `schadenKommt` (`_hooks.js`). */
+      get trifft() { return !hookCtx._verhindert && hookCtx.amount > 0 && (hookCtx._mul ?? 1) > 0; },
       set amount(v) { hookCtx.amount = v; hookCtx._flat = 0; hookCtx._mul = 1; hookCtx._plusFlat = 0; hookCtx._plusMul = 1; hookCtx._minusMul = 1; },   // absolut (wie setAmount): zaehlt NICHT als Senkung fuer den Kettenbetrag (W50a)
 
       // ── Card-specific info (always refers to the card whose hook is firing) ──
@@ -7468,10 +7483,11 @@ class GameEngine {
         const min = (imGuss && gs._zweitzielWurf) ? Math.min(config.min || 1, Math.max(1, max)) : (config.min || 1);
         if (!config._truthSeeingEye) _applyForcesTargetingFilter(engine, targets, pi, config.attackerSourceOverride || cardInstance, max);   // jetzt steht die Höchstzahl fest (Ida, Toras: 1)
 
+        const einZiel = maxCap === 1 && config.max !== 1;   // Ida, zweiter Treffer …: die Frage der Karte („up to 3 targets … each") nennt die wirkliche Zahl
         const selectedIds = await engine.promptEffectTarget(pi, targets, {
           title: config.title || cardInstance.name,
-          description: config.description || 'Select targets.',
-          confirmLabel: config.confirmLabel || 'Confirm',
+          description: (einZiel ? einZielText(config.description) : config.description) || 'Select targets.',
+          confirmLabel: (einZiel ? einZielText(config.confirmLabel) : config.confirmLabel) || 'Confirm',
           confirmClass: config.confirmClass || 'btn-danger',
           cancellable: config.cancellable !== false,
           // siehe `promptDamageTarget`: Ausnahmen bis ins `blocksTargeting`-Backstop durchreichen
@@ -8161,6 +8177,7 @@ class GameEngine {
       get() { return engine._mitBoden(e, Math.max(0, Math.ceil(e._base * (e._mul ?? 1)) + (e._flat || 0))); },
       set(v) { e._base = Math.max(0, v || 0); e._flat = 0; e._mul = 1; e._plusFlat = 0; e._plusMul = 1; e._minusMul = 1; delete e._senkungMitBoden; e._verhindert = !(v > 0); },   // absolut: fuer den Kettenbetrag Schild/Negation (ausser `setAmount(v, { kette })`)
     });
+    Object.defineProperty(e, 'trifft', { configurable: true, get() { return !e._verhindert && e._base > 0 && (e._mul ?? 1) > 0; } });   // s. `ctx.trifft`
     e.modifyAmount = (delta, opt) => {
       if (e.cannotBeReduced && delta < 0) return;
       if (e._becomes != null && delta > 0) return;   // nach `becomeAmount` keine Erhoehung mehr
@@ -8228,7 +8245,7 @@ class GameEngine {
     if (e._becomes != null && endwert > e._becomes) endwert = e._becomes;   // `becomeAmount`: kein Bonus (Pfeile, Elixir …) hebt den Betrag ueber N
     delete e.amount;                 // Accessor entfernen …
     e.amount = endwert;              // … und als Datenfeld neu setzen
-    delete e._base; delete e._flat; delete e._mul; delete e._kBase; delete e._kFlat; delete e._kMul; delete e._becomes; delete e._plusFlat; delete e._plusMul; delete e._minusMul; delete e._senkungMitBoden; delete e.dropIncreases;
+    delete e.trifft; delete e._base; delete e._flat; delete e._mul; delete e._kBase; delete e._kFlat; delete e._kMul; delete e._becomes; delete e._plusFlat; delete e._plusMul; delete e._minusMul; delete e._senkungMitBoden; delete e.dropIncreases;
     delete e.modifyAmount; delete e.multiplyAmount; delete e.setAmount; delete e.lockReduction; delete e.becomeAmount;
   }
 
@@ -10548,7 +10565,7 @@ class GameEngine {
     const art = arten.length ? arten[arten.length - 1] : null;
     let wurf;
     if (art && art.tiefe === tiefe) wurf = { art: true, name: art.name, eigen: istEr(art), ...(typeof art.erster === 'boolean' ? { erster: art.erster } : {}) };
-    else if (tiefe > 0) wurf = { art: false, name: namen[tiefe - 1], eigen: wirker[tiefe - 1] ? istEr(wirker[tiefe - 1]) : null };
+    else if (tiefe > 0) wurf = { art: false, name: gs._kartenGestalt?.tiefe === tiefe ? gs._kartenGestalt.name : namen[tiefe - 1], eigen: wirker[tiefe - 1] ? istEr(wirker[tiefe - 1]) : null };
     else return null;
     let andere = 0;
     for (let i = 0; i < tiefe - (wurf.art ? 0 : 1); i++) if (istEr(wirker[i])) andere++;
@@ -19331,6 +19348,12 @@ class GameEngine {
                 heroIdx: claim.heroIdx, kind: 'transfer', sourceName: claim.by || 'Death claim',
               });
             }
+            // „is moved from one of your Heroes' Support Zones to an opponent's Hero's Support Zone" (Explosion Toss): der Anspruch ist eine reine Bewegung von Zone zu Zone.
+            await this._checkCreatureMovedHandReactions(neu, {
+              fromKtrl: _vorher, fromSeite: herkunft.seite ?? herkunft.owner, fromHeroIdx: herkunft.heroIdx, fromSlot: herkunft.zoneSlot,
+              toSeite: feldSeite, toHeroIdx: claim.heroIdx, toSlot: claim.zoneSlot,
+              source: { name: claim.by || null, owner: claim.owner, controller: claim.owner },
+            });
           }
         }
       }
@@ -34223,6 +34246,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Der Hero ist der Wirker; wirkt eine Creature Chaos Magic, bleibt sie es auch für den Spell, zu dem es wird.
     const verbleibRahmen = this._verbleibRahmen(cardName, { ps: aufHand ? gs.players[playerIdx] : null, vorrat: ausVorrat, heroIdx, held: !wirdZurKarte, kreatur: heroIdx < 0 });
     const zugendeVorher = gs._spellEndsTurn;
+    const gestaltVorher = gs._kartenGestalt;   // „becomes the revealed Spell": der laufende Wurf heißt jetzt so (`laufenderWurf`, Cheering Rabbit)
+    if (wirdZurKarte) gs._kartenGestalt = { tiefe: (gs._resolvingPlayStack || []).length, name: cardName };
     let offen = true, behalten = false;
     const austragen = (inst) => { if (behalten) this.zauberWirktAusDerAblage(inst); else this._untrackCard(inst.id); };
     return {
@@ -34239,6 +34264,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const verbleib = verbleibRahmen.ende();
         if (!offen) return verbleib;
         offen = false;
+        if (gestaltVorher) gs._kartenGestalt = gestaltVorher; else delete gs._kartenGestalt;
         behalten = !abgebrochen && !!gs._spellKeepInstance;
         if (!zugendeVorher && (abgebrochen || gs.activePlayer !== playerIdx)) delete gs._spellEndsTurn;   // „end YOUR turn": im Zug des Gegners endet nichts
         zurueck();

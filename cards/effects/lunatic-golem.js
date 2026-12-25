@@ -28,7 +28,7 @@
 // ═══════════════════════════════════════════
 
 const { countDistinctLunaticCycle, hostHeroOf } = require('./_lunatic-shared');
-const { getNegativeStatuses } = require('./_hooks');
+const { getNegativeStatuses, schadenKommt } = require('./_hooks');
 
 const CARD_NAME = 'Lunatic Golem';
 const HARD_KEY = 'lunatic-golem-hard';   // W13 (Rueckfrage 8)
@@ -208,7 +208,7 @@ module.exports = {
       const meId = ctx.card.id;
       for (const e of (ctx.entries || [])) {
         if (e.cancelled || !e.inst || e.inst.id !== meId) continue;
-        if (!(e.amount > 0)) continue;
+        if (!schadenKommt(e)) continue;
         e.multiplyAmount(0.5);   // Punkt vor Strich
       }
     },
