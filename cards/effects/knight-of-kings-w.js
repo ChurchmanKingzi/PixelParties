@@ -61,7 +61,7 @@ module.exports = {
     // Hand (`_isNormalSummon`, Server-Pfad). Effektbeschwoerungen (Tamed
     // Primordium, Kasperov, Castling, Necromancy …) stellen keine Frage.
     if (!ctx._isNormalSummon) return true;
-    if (knightSummonedThisTurn(gs, pi)) return true;          // normale Beschwoerung
+    if (knightSummonedThisTurn(gs, pi) || engine.fremdBezahlt(pi, CARD_NAME)) return true;   // normale Beschwoerung; Coffee, Guardian Beast Hu … stellen die Action selbst
 
     if (forced(gs, engine, pi, heroIdx)) {
       const ok = await engine.promptGeneric(pi, {

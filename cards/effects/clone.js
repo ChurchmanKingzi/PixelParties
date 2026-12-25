@@ -61,7 +61,7 @@ const NICHT_KLONBAR = [
   /must be the (?:only|first)\b/i,                                         // „This must be the only Attack you play this turn" (Knife Throw, Eraser Beam, Off with His Head! …)
 ];
 const GS_MARKEN = ['_spellCancelled', '_spellNegatedByEffect', '_negationWhole', '_spellPlacedOnBoard', '_spellReturnToHand', '_spellFreeAction', '_spellForcesActionConsume',
-  '_spellDamageLog', '_spellExcludeTargets', '_immediateActionContext', '_surpriseCheckedHeroes', '_deferredRecoil'];
+  '_spellKeepInstance', '_spellWasInherent', '_spellDamageLog', '_spellExcludeTargets', '_immediateActionContext', '_surpriseCheckedHeroes', '_deferredRecoil'];
 
 /** Steht dieses aufgezeichnete Ziel noch? (Held lebt / Kreatur an ihrem Platz; andere Zieltypen gelten als vorhanden) */
 function zielSteht(engine, id, instId = null) {
@@ -236,7 +236,7 @@ module.exports = {
           const jetzt = pile.filter(n => n === name).length;
           for (let k = 0; k < jetzt - geloeschtVor; k++) { const i = pile.lastIndexOf(name); if (i >= 0) pile.splice(i, 1); }
         }
-        if (!gs._spellPlacedOnBoard) engine._untrackCard(synth.id);
+        if (!gs._spellPlacedOnBoard) engine.zauberInstanzNachBrettzug(synth);   // Wirkungsträger (`_spellKeepInstance`) lebt weiter
         for (const k of GS_MARKEN) { if (gesichert[k] === undefined) delete gs[k]; else gs[k] = gesichert[k]; }
         if (fireBoltsAlt === undefined) delete engine._fireBoltsEntscheid; else engine._fireBoltsEntscheid = fireBoltsAlt;
         if (wirkerAlt === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = wirkerAlt;

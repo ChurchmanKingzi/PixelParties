@@ -35,8 +35,8 @@
 const { controlsNonRemoraGreatmaw, isGreatmawCreature } = require('./_greatmaw-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
-/** Bezahlungsquellen der Action Phase, bei denen die Sperre NICHT anfällt, außer der Spieler wählt die Zusatzaktion. */
-const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung']);
+/** Bezahlungsquellen, bei denen die Sperre NICHT anfällt, außer der Spieler wählt die Zusatzaktion. */
+const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung', 'effekt']);
 
 const CARD_NAME = 'Greatmaw Remora';
 
@@ -101,7 +101,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (ps) delete ps._remoraWahl;
-    if (!ps || ctx.isInherentAction || ctx._isNormalSummon !== true || gs.currentPhase !== 3) return true;
+    if (!ps || ctx.isInherentAction || ctx._isNormalSummon !== true || (gs.currentPhase !== 3 && !engine.fremdBezahlt(pi, CARD_NAME))) return true;
     const b = engine.spielBezahlung?.(pi, CARD_NAME);
     if (!b || !OHNE_KOSTEN_QUELLEN.has(b.quelle)) return true;
     if (!controlsNonRemoraGreatmaw(engine, pi)) return true;

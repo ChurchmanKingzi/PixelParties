@@ -120,12 +120,8 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const _vorab = kostenSchonBezahlt(ctx);   // W4b: Token schon vor dem Fenster gelegt?
 
-      // When the cast is inherent (Main Phase + low-level Creature on board),
-      // restrict targeting to level-1-or-lower Creatures. This is ONLY the
-      // inherent path — if the spell is running in Action Phase or under a
-      // different additional-action source, any Creature is a legal target.
-      const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
-      const restrictToLowLevel = isMainPhase && hasLowLevelCreatureTarget(gs, engine);
+      // Nur wenn Goldifys eigene Zusatzaktion das Spiel trägt (Main Phase), muss es eine Creature bis Level 1 sein; zahlt eine Action oder ein anderer Effekt, ist jede wählbar.
+      const restrictToLowLevel = engine.zahltEigeneZusatzaktion(pi, 'Goldify') && hasLowLevelCreatureTarget(gs, engine);
 
       // ── Target selection: any Creature on the board ──
       const target = await ctx.promptDamageTarget({

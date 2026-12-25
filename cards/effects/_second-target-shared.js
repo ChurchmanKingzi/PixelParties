@@ -168,6 +168,7 @@ async function zweitzielAngebot(ctx, cfg) {
   zweitwurfFortsetzen(gs);
 
   // Zweitwurf vorbereiten: frisches Protokoll, erstes Ziel ausgeschlossen, Zweitwurf-Marker
+  const markenZurueck = engine.gussMarkenBeiseite();   // Negation und Aktions-Marken des Zweitwurfs gelten nicht für den Hauptwurf
   const protokollZurueck = engine.eigenesZielprotokoll(ctx.spellName, [firstTargetId]);
   gs._bartasSecondCast = true;
   gs._zweitzielWurf = true;
@@ -176,7 +177,7 @@ async function zweitzielAngebot(ctx, cfg) {
   // Das Skript neu laufen lassen (eine Wegwerf-Instanz; „skips costs")
   const spellScript = loadCardEffect(ctx.spellName);
   if (!spellScript?.hooks?.onPlay) {
-    protokollZurueck(); delete gs._bartasSecondCast; delete gs._zweitzielWurf; delete gs._zweitzielId;
+    protokollZurueck(); markenZurueck();
     return;
   }
   const tempInst = engine._trackCard(ctx.spellName, pi, 'hand', heroIdx, -1);
@@ -184,8 +185,6 @@ async function zweitzielAngebot(ctx, cfg) {
   // W16f (H02-08): „Re-cast skips costs" — Token-/Zusatzkosten im `onPlay` (Goldify: `kostenSchonBezahlt`) gelten als schon bezahlt.
   tempInst._kostenBezahlt = true;
 
-  const flagsVorher = {};
-  for (const k of AKTIONS_FLAGS) flagsVorher[k] = gs[k];
   const abbruchVorher = gs._spellCancelled;
   const weiter = ctx.schlagStand ? engine.schlagFortsetzen(hero) : null;
 
@@ -204,20 +203,14 @@ async function zweitzielAngebot(ctx, cfg) {
   } catch (err) {
     console.error(`[Engine] ${cfg.heldName} second cast error for "${ctx.spellName}":`, err.message);
   } finally {
-    weiter?.();
-    for (const k of AKTIONS_FLAGS) {
-      if (flagsVorher[k] === undefined) delete gs[k];
-      else gs[k] = flagsVorher[k];
-    }
+      weiter?.();
     // Ein Abbruch der Zielwahl im Zweitwurf (Abbrechen-Knopf) ist KEIN Abbruch des bereits aufgelösten Hauptwurfs.
     if (abbruchVorher === undefined) delete gs._spellCancelled; else gs._spellCancelled = abbruchVorher;
   }
 
   engine._untrackCard(tempInst.id);
   protokollZurueck();
-  delete gs._bartasSecondCast;
-  delete gs._zweitzielWurf;
-  delete gs._zweitzielId;
+  markenZurueck();
 
   engine.sync();
 }

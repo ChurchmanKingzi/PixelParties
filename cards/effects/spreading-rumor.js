@@ -192,9 +192,8 @@ module.exports = {
         // könnte (Muster Pillar of Light: reguläre Aktion noch offen oder einlösbarer Zweitaktions-Zuschlag / passender Geber — `hasPayableActionFor`, am Ende der
         // Auflösung gelesen: ein Zuschlag, der diesen Guss getragen hat, ist dann schon verbraucht). Ohne solche Aktion gibt es keine Frage: normale Aktion
         // (Server zahlt sie über `gs._spellForcesActionConsume`, der Curse-Vertrag), und die Sperre greift dann NICHT — sie gilt nur, wenn man die Zusatzaktion gewählt hat.
-        // Sofort-Guss (`gs._immediateActionContext`, Chaos Diamond …): der Guss IST schon die Zusatzaktion — Sperre ohne Frage, nichts wird verbraucht.
-        const sofort = !!gs._immediateActionContext;
-        const inhaerent = !sofort && gs._spellWasInherent === true;      // von der Engine als Zusatzaktion gespielt (Skript `inherentAction`)
+        // Stellt eine Gewährung oder ein anderer Effekt die Action (Coffee, Chaos-Diamond, Time Distortion …), zählt sie nicht aus eigener Kraft als Zusatzaktion: keine Frage, keine Sperre.
+        const inhaerent = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);      // von der Engine als Zusatzaktion gespielt (Skript `inherentAction`)
         let zusatzaktion = true;
         if (inhaerent) {
           if (engine.hasPayableActionFor?.(pi, CARD_NAME, heroIdx)) {
@@ -215,7 +214,7 @@ module.exports = {
             gs._spellForcesActionConsume = true;       // normale Aktion: die nächste verfügbare wird bezahlt (server.js, wie Curse / Forbidden Curse of Aging)
             engine.log('rumor_normal_action', { player: ps.username });
           }
-        } else if (!sofort && ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) {
+        } else if (ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) {
           // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
           // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Die Wahl bleibt: „Ja" = Zusatzaktion
           // mit Sperre, die Hauptaktion bleibt frei (`_spellFreeAction`, `freiwilligeZusatzaktion`); „Nein" = Hauptaktion, keine Sperre.
@@ -231,7 +230,7 @@ module.exports = {
           });
           zusatzaktion = engine._confirmSaidYes(ja);
           if (zusatzaktion) gs._spellFreeAction = true;
-        } else if (!sofort) {
+        } else {
           zusatzaktion = false;                          // schon als normale Aktion bezahlt (kein Zusatzaktions-Weg) — keine Sperre
         }
         if (zusatzaktion) {

@@ -47,8 +47,8 @@
 //        spielerweite Riegel, den `areActionsBlocked` liest (Kents
 //        Vorbild). Er haelt auch dann, wenn der wirkende Held
 //        anschliessend faellt.
-//    Ein `_spellFreeAction`, das der Zauber selbst setzt, wird
-//    abgeraeumt: eine Gratisaktion darf diese Klammer nicht aufbrechen.
+//    Ein `_spellFreeAction`, das der Zauber selbst setzt, zaehlt hier
+//    nicht (`gussMarkenBeiseite`): keine Gratisaktion bricht die Klammer auf.
 //
 //  • ★ ABBRECHBAR, MIT RUECKWEG (Als Vorgabe 12.9.): die Zauber-Galerie
 //    laesst sich abbrechen (Knopf oder Escape) — dann passiert nichts.
@@ -274,6 +274,7 @@ module.exports = {
         cast = await engine._castSpellImmediately(pi, held.heroIdx, zauber, {
           fromZone: 'hand', pool: ps.hand, poolIndex: handIdx, by: CARD_NAME,
           alsZusatzaktion: true,   // v1352
+          ohneWisdom: true,        // „regardless of its level"
           ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
         });
       } finally {
@@ -297,9 +298,6 @@ module.exports = {
     engine.sync();
 
     // ── „This must be the only Action to perform this turn" ─────────
-    // Eine vom Zauber selbst gewaehrte Gratisaktion darf die Klammer
-    // nicht aufbrechen.
-    delete gs._spellFreeAction;
     ps._playerActionLockedTurn = gs.turn;
     engine.sync();
     return true;

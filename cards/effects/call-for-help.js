@@ -104,11 +104,12 @@ module.exports = {
 
       // v646 (Al): direkt aus Hand ODER Deck giessen, „als waere sie Teil
       // der Hand" — kein Umweg ueber die Hand. Der Guss laeuft ueber den
-      // kanonischen Sofort-Guss `_castSpellImmediately` (Wisdom,
+      // kanonischen Sofort-Guss `_castSpellImmediately` (
       // Aufloesungstiefe, afterSpellResolved, Discard-Routing); Level und
       // Schule prueft er nicht — „regardless of its level".
       const result = await engine._castSpellImmediately(pi, heroIdx, name, {
         fromZone: source, pool, poolIndex, by: CARD_NAME,
+        ohneWisdom: true,   // „regardless of its level": keine Wisdom-Abwürfe
         alsZusatzaktion: true,   // v1352 — meldet die Zusatzaktion selbst (`meldeGussAlsAktion`)
         ...(feld !== pi ? { heroOwner: feld } : {}),
       });

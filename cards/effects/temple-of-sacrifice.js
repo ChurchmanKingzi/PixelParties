@@ -94,7 +94,7 @@ module.exports = {
       // Die CPU entscheidet vorher über eine Ja/Nein-Frage (Lernkanal `Temple of Sacrifice#Zusatzaktion`); Menschen sehen nur die Opferwahl.
       const wasInherent = gs._spellWasInherent === true;
       const hauptFall = !wasInherent && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME);
-      let opfern = hasFreshSacrifice(engine, pi) && (gs.currentPhase !== 3 || wasInherent || hauptFall);
+      let opfern = hasFreshSacrifice(engine, pi) && (engine.zahltEigeneZusatzaktion(pi, CARD_NAME) || hauptFall);   // zahlt eine Gewährung oder ein anderer Effekt (Coffee …), kostet Temple kein Opfer
       if (opfern && hauptFall && engine.isCpuPlayer?.(pi)) {
         opfern = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
           karte: CARD_NAME,

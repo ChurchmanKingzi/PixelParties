@@ -143,6 +143,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // Styx 28.9.: Wirt ist Archibald auf seiner Brettseite (wie der Server bei Uebernahme).
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
   if (feld !== ctx.cardOwner) synthInst.heroOwner = feld;
+  const rahmen = engine.innererGuss(ctx.cardOwner, cardName, { heroIdx: ctx.cardHeroIdx, heroOwner: feld });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
   gs._immediateActionContext = true;
   gs._archibaldCasting = true;
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
@@ -162,7 +163,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   const _cancelVorher = gs._spellCancelled;
   gs._spellCancelled = false;   // W13 (Q129): eigener Abbruchmerker für diesen Guss
   let abgebrochen = false;
-  let kettenNegiert = false;
+  let kettenNegiert = false, limitBleibt = false;
   // Schulstufe des Wirkers von SEINER Brettseite lesen (übernommener Archibald, `effectiveSchoolLevelForCaster`).
   const _wirkerVorher = gs._wirkerSeite;
   gs._wirkerSeite = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld };
@@ -170,6 +171,9 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   delete gs._spellPlacedOnBoard;
   // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
   const _ladung = engine.zusatzaktionVorbuchen(ctx.cardOwner);
+  // ★ v1323 (Tester-Befund 23.9.): Wisdom zahlt Archibald NACH dem Guss, nur ein Spell, der selbst eine Handkarte spielen lässt, zahlt vorher; ein abgebrochener Guss kostet nichts.
+  // Die Hoehe richtet sich nach dem GEHOBENEN Level.
+  let wisdomCost = erhoehtUm1(engine, ctx, cardName, () => engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd, undefined, undefined, { pileSide: 'discard' }));   // Stufen-Regel: Karte kommt aus der Ablage (Ethan wirkt nicht)
 
   try {
     // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/uses" = „plays", `engine.performKettenfenster`): der Nachguss öffnet dasselbe Kettenfenster wie ein normal gespielter Spell (Silence, Ghostly
@@ -193,12 +197,12 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     if (!kettenNegiert && _bezahlt) {
       engine._pushResolvingPlay(cardName, { seite: feld, heroIdx: ctx.cardHeroIdx });
       try {
-        await engine.runHooks('onPlay', {
+        wisdomCost = await engine.mitOffenerWisdom(ctx.cardOwner, wisdomCost, () => engine.runHooks('onPlay', {
           _onlyCard: synthInst, playedCard: synthInst,
           cardName, zone: 'hand',
           heroIdx: ctx.cardHeroIdx,
           _skipReactionCheck: true,
-        });
+        }));
       } finally { engine._popResolvingPlay(); }
     }
 
@@ -217,6 +221,8 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
         _skipReactionCheck: true,
       });
     }
+    limitBleibt = !!_pk.kette?.negatedLimitBleibt;
+    if (!abgebrochen) await rahmen.negiertMelden({ kette: _pk });
   } catch (err) {
     console.error(`[Archibald] cast of "${cardName}" threw:`, err.message);
   } finally {
@@ -227,14 +233,12 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     if (_platziertVorher) gs._spellPlacedOnBoard = _platziertVorher; else delete gs._spellPlacedOnBoard;
     if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
     gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
-    delete gs._immediateActionContext;
     delete gs._archibaldCasting;
-    delete gs._spellNegatedByEffect;
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
     if (_aeussererLog === undefined) delete gs._spellDamageLog;
     else gs._spellDamageLog = _aeussererLog;
     engine._levelZuschlaege = (engine._levelZuschlaege || []).filter(x => x !== _zuschlag);
-    engine._untrackCard(synthInst.id);
+    rahmen.ende({ inst: synthInst, abgebrochen });
     engine.gussAuftrittBeenden(_auftritt, { abgebrochen: abgebrochen || !!gs._spellCancelled });
     gs._spellCancelled = _cancelVorher;
   }
@@ -252,13 +256,9 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // W36a (Al, 22.10.2026): der Nachguss ist ein gespielter Spell und zaehlt wie jeder (`spellsPlayedThisTurn`; auch ganz negiert, nur ein Abbruch zaehlt nicht).
   await engine.zaehleAlsArt('spell', { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld, name: cardName, karte: true });
   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift)/Thalia verbraucht und „as an additional Action" als Aktion gemeldet (Madame Guillotine, Bleeding) — fehlte bisher.
-  engine.effektGussVerbuchen(ctx.cardOwner, cardName);
+  if (!limitBleibt) engine.effektGussVerbuchen(ctx.cardOwner, cardName);
   await engine.meldeGussAlsAktion(ctx.cardOwner, ctx.cardHeroIdx, cardName, { ...(feld !== ctx.cardOwner ? { heroOwner: feld } : {}), ladung: _ladung });
 
-  // ★ v1323 (Tester-Befund 23.9.): Wisdom NACH dem Guss — wie im
-  // regulaeren Zauber-Weg; ein abgebrochener Guss kostet nichts. Die Hoehe
-  // richtet sich weiter nach dem GEHOBENEN Level.
-  const wisdomCost = erhoehtUm1(engine, ctx, cardName, () => engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd, undefined, undefined, { pileSide: 'discard' }));   // Stufen-Regel: Karte kommt aus der Ablage (Ethan wirkt nicht)
   if (wisdomCost > 0 && !gs.result && !gs._spellCancelled && !kettenNegiert) {
     gs._archibaldCasting = true;
     try {
@@ -275,6 +275,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     boostedLevel,
   });
   engine.sync();
+  await rahmen.folgen();
 }
 
 /**

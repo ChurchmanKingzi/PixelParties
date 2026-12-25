@@ -92,18 +92,17 @@ function spielweg(engine, pi, name, o = {}) {
   if (ps.itemLocked && (ps.hand || []).length < 1) return null;
   // Die Karte verlässt das Deck.
   if (stapelVon(o) === 'deck' && !engine.pileOutAllowed(pi, 'deck', {})) return null;
+  if (engine.einmalProSpielVerbraucht(pi, name)) return null;   // „You can only play 1 … per game" gilt auch gratis (Smug Coin, Perfect Disguise …)
 
   const script = loadCardEffect(name);
   if (script?.neverPlayable && !(vomStack(o) && script.playableFromCoolnessStack)) return null;
   if (vomStack(o)) {   // dieselben Tore wie beim Handspiel
     if (engine.isHandPlayLocked(pi, name) || engine.isBorisBlocked(script, pi)) return null;
-    if ((script?.oncePerGame || script?.oncePerGameKey) && ps._oncePerGameUsed?.has?.(script.oncePerGameKey || name)) return null;
   }
-  if (o.mitKosten) {   // dieselben Tore wie `doUseArtifactEffect`: Preis, Einmal pro Spiel
+  if (o.mitKosten) {   // dieselben Tore wie `doUseArtifactEffect`: Preis
     const preis = preisVon(engine, pi, name, o);
     if (!script?.manualGoldCost && !engine.canAffordGold(pi, preis, name)) return null;
     if (script?.manualGoldCost && script.goldPerTarget && preis > 0 && engine.goldSpendBlocked(pi)) return null;
-    if ((script?.oncePerGame || script?.oncePerGameKey) && ps._oncePerGameUsed?.has?.(script.oncePerGameKey || name)) return null;
   }
 
   if (isEquipArtifact(cd)) {
@@ -378,9 +377,6 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
   if (engine.nimmOpferFizzle?.() && rr) { delete rr.aborted; delete rr.cancelled; }   // gerettetes Opfer: fizzelt, ist aber gespielt
   if (o.mitKosten) engine._verwerfeArtefaktKosten();
   if (!kette.negated && (rr?.aborted || rr?.cancelled)) { if (o.mitKosten) engine.goldAnkerSchliessen(pi, name); ort.zurueck(); return false; }
-  if (o.mitKosten || vomStack(o)) {
-    if (!kette.negated && (script.oncePerGame || script.oncePerGameKey)) (ps._oncePerGameUsed instanceof Set ? ps._oncePerGameUsed : (ps._oncePerGameUsed = new Set())).add(script.oncePerGameKey || name);
-  }
   if (o.mitKosten) {
     if (preis > 0 && !script.manualGoldCost && !kette.negated) await engine._payCardCost(pi, preis, { cardName: name });
     engine.goldAnkerSchliessen(pi, name);
@@ -441,12 +437,17 @@ async function spieleKostenlos(engine, pi, name, opts = {}) {
   // Marke einer äußeren Auflösung nicht mit der eigenen verwechseln
   const aussen = engine.gs._spellPlacedOnBoard;
   delete engine.gs._spellPlacedOnBoard;
-  try {
+  const spiele = async () => {
     if (weg === 'creature') return await spieleKreatur(engine, pi, name, source, opts);
     if (weg === 'equip' && vomStack(opts)) return await require('./_coolness-shared').waehleUndRuesteAus(engine, pi, name, { titel: source, source, alsHand: true, loescheAblage: opts.loescheAblage });
     return weg === 'equip'
       ? await legeAn(engine, pi, name, key, source, opts)
       : await spieleNormal(engine, pi, name, key, source, opts);
+  };
+  try {
+    const gespielt = await spiele();
+    if (gespielt) engine.einmalProSpielStempeln(pi, name);   // „You can only play 1 … per game": auch gratis gespielt und auch negiert verbraucht
+    return gespielt;
   } finally { if (aussen) engine.gs._spellPlacedOnBoard = aussen; }
 }
 

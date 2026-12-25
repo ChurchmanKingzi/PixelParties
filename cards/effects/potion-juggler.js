@@ -134,7 +134,7 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     // Kosten gelten nur für den Spieler-Weg aus der Hand (Effekt-Beschwörungen zahlen nichts).
     if (ctx._isNormalSummon !== true) return true;
-    if (!hatPotion(engine, pi)) return true;                      // ohne Potion: normaler Weg
+    if (!hatPotion(engine, pi) || engine.fremdBezahlt(pi, CARD_NAME)) return true;   // ohne Potion oder von Coffee, Guardian Beast Hu … bezahlt: normaler Weg
 
     if (erzwungen(gs, pi, heroIdx, engine)) return await zahleKosten(engine, pi);
 
