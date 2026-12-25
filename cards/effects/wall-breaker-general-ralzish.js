@@ -41,6 +41,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { gruppiereZiele } = require('./_equip-stack-shared');
 // v685: Zeitmarke und Schwelle leben in `_turn-end-recency-shared` —
 // Heragas liest dieselbe Marke mit umgekehrtem Vorzeichen.
 const { lastTurnEndTick } = require('./_turn-end-recency-shared');
@@ -142,7 +143,7 @@ function collectTargets(engine, controllerIdx) {
       if (spitze) targets.push(spitze);
     }
   }
-  return targets;
+  return gruppiereZiele(targets);   // Darion: ein Ziel je Stapelplatz, die Rueckfrage nennt alle Karten darin (auch Cloak of Edge)
 }
 
 /**

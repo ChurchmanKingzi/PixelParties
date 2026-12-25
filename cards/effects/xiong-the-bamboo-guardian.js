@@ -29,12 +29,11 @@
 //      `onCardAddedFromDiscardToHand` hook —
 //      Bamboo Staff hears it, Bamboo Shield uses
 //      it for its cost-reveal mechanic.
-//    • Both piles share a single gallery
-//      (deduplicated, summed counts). On pick we
-//      prefer the player's own pile, falling back
-//      to the opponent's — straightforward UX
-//      that doesn't burden the player with a
-//      "from which pile?" follow-up question.
+//    • Both piles share a single gallery, labelled
+//      by side; a card lying in both piles is
+//      offered once per pile („either player's
+//      discard pile" — die Wahl der Ablage gehört
+//      dem Spieler, wie bei Embodiment of Aeterna).
 // ═══════════════════════════════════════════
 
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
@@ -73,15 +72,10 @@ async function tryTutor(ctx) {
   if (!ownPs) return;
   if (ownPs.handLocked) return;
 
-  // Build the combined gallery from both piles. The Attack mid-
-  // resolution (`_resolvingCard`) is excluded — it has not yet been
-  // pushed to discard at this trigger point, but we filter
-  // defensively.
+  // Build the combined gallery from both piles.
   // W16f (H04-04): KEIN Ausschluss per NAME - die gerade aufloesende Attack liegt noch auf der Hand (nicht in der Ablage); eine
   // gleichnamige, schon abgelegte Kopie ist eine Ablagekarte wie jede andere und wird angeboten.
-  const exclude = new Set();
-
-  const counts = new Map();
+  const galleryCards = [];
   // BORIS-EINSCHRAENKUNG: hat der Gegner einen wirksamen Boris, faellt
   // SEINE Ablage als Quelle weg — die eigene bleibt nutzbar.
   const nurEigene = engine?.borisHidesOpponentSide?.(pi) === true;
@@ -98,26 +92,28 @@ async function tryTutor(ctx) {
     if (ablageAusgangGesperrt(engine, owner, { sourceOwner: pi })) continue;
     if (engine._isSearchBlocked(pi, { stapelBesitzer: owner }, 'discard')) continue;   // Siege: „from THEIR … discard pile" sperrt nur die eigene Ablage
     offeneBesitzer.push(owner);
-    const dp = gs.players[owner]?.discardPile || [];
-    for (const name of dp) {
-      if (exclude.has(name)) continue;
-      counts.set(name, (counts.get(name) || 0) + 1);
+    const counts = new Map();
+    for (const name of (gs.players[owner]?.discardPile || [])) counts.set(name, (counts.get(name) || 0) + 1);
+    for (const [name, count] of counts) {
+      galleryCards.push({
+        name, count, besitzer: owner,
+        source: owner === pi ? 'discard' : 'discard_opp',   // eindeutig, auch wenn beide Ablagen dieselbe Karte enthalten
+        label: owner === pi ? 'YOURS' : 'OPPONENT', labelSide: owner === pi ? 'me' : 'opp',
+      });
     }
   }
-  if (counts.size === 0) {
+  if (galleryCards.length === 0) {
     // Boris zeigt sich (2.12.2026), wenn ER den Effekt ganz verpuffen lässt (nur seine Ablage hätte Karten geboten).
     if (borisVerbirgt) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
     return;
   }
 
-  const galleryCards = [...counts.entries()]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([name, count]) => ({ name, source: 'discard', count, ...(offeneBesitzer.includes(pi) ? {} : { pileSide: 'opp' }) }));
+  galleryCards.sort((a, b) => a.name.localeCompare(b.name) || (a.besitzer === pi ? -1 : 1));
 
   const picked = await engine.promptGeneric(pi, {
     type: 'cardGallery',
     searchToHand: true, searchPile: 'discard',   // v1121
-    cards: galleryCards,
+    cards: galleryCards.map(({ besitzer, ...c }) => c),
     stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
     title: CARD_NAME,
     description: `Choose a card from either discard pile to add to your hand.`,
@@ -125,11 +121,11 @@ async function tryTutor(ctx) {
   });
   if (!picked || picked.cancelled || !picked.cardName) return;
 
-  // Prefer own pile; fall back to opponent's. Card names are unique
-  // per copy in a pile, so as long as the gallery offered the name,
-  // at least one of the piles still has it.
-  // Quelle: der erste OFFENE Besitzer (eigene Ablage zuerst), dessen Ablage die Karte enthält.
-  const fromOwner = offeneBesitzer.find(o => (gs.players[o]?.discardPile || []).includes(picked.cardName)) ?? -1;
+  // Gewählte Ablage; ohne (passende) Angabe die erste offene, die die Karte enthält (eigene zuerst).
+  const liegt = (o) => (gs.players[o]?.discardPile || []).includes(picked.cardName);
+  const gewaehlt = galleryCards.find(c => c.name === picked.cardName && c.source === picked.source)?.besitzer;
+  const fromOwner = gewaehlt != null && liegt(gewaehlt) ? gewaehlt
+    : ([pi, ...offeneBesitzer].find(o => offeneBesitzer.includes(o) && liegt(o)) ?? -1);
   if (fromOwner < 0) return;
 
   await engine.addCardFromDiscardToHand(pi, picked.cardName, fromOwner, {

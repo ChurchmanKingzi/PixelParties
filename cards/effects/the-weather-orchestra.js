@@ -92,8 +92,8 @@ function equippedArtifactTargets(engine) {
       const seite = engine.physicalSide(inst);
       const key = `${seite}-${inst.heroIdx}-${inst.zoneSlot}`;
       const ES = require('./_equip-stack-shared');
-      const alle = ES.equipsAt(engine, seite, inst.heroIdx, inst.zoneSlot);
-      if (alle.length > 1) {
+      const imPlatz = ES.equipsAt(engine, seite, inst.heroIdx, inst.zoneSlot), alle = imPlatz.filter(i => istAngelegtesArtefakt(engine, i));   // Cloak of Edge zählt als Ability
+      if (imPlatz.length > 1) {
         if (stapel.has(key)) continue;
         const ziel = { id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: alle[0].name, cardInstance: alle[0], _erlaubteInstanzen: alle.map(i => i.id) };
         stapel.set(key, ziel);

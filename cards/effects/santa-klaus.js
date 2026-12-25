@@ -81,7 +81,9 @@ module.exports = {
     // Aufrufer) wird der Hand-Fall angenommen — das ist die sichere
     // Richtung, weil ein unbezahlbarer „must" schlimmer waere.
     const ausHand = herkunft ? !!herkunft.fromHand : true;
-    return (ps.hand || []).length >= (ausHand ? PREIS + 1 : PREIS);
+    // Eine gerade aufloesende eigene Karte (Reaction waehrend der eigenen Attack) liegt noch auf der Hand, ist aber keine Reserve mehr.
+    const reserve = engine?._handOhneAufloesendeKarte ? engine._handOhneAufloesendeKarte(ps) : (ps.hand || []);
+    return reserve.length >= (ausHand ? PREIS + 1 : PREIS);
   },
 
   hooks: {

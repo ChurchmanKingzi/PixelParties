@@ -30,6 +30,7 @@ const { hasCardType, heroAbilityLevel } = require('./_hooks');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 const { stealBoardCardToHand } = require('./_sparkfly-shared');
 const { istAngelegtesArtefakt, istAusruestTraeger, freieBasisZonen, waehleAusruestPlatz, ruesteAusStapelAus } = require('./_equip-shared');
+const { gruppiereZiele } = require('./_equip-stack-shared');
 
 const CARD_NAME = 'Mine! Mine! Mine!';
 const CHARME = 'Charme';
@@ -120,7 +121,7 @@ module.exports = {
       if (alle.length === 0) { gs._spellCancelled = true; return; }
 
       // ── 1. Zielwahl ──
-      const ziele = alle.map(i => ausruestungsZiel(engine, i));
+      const ziele = gruppiereZiele(alle.map(i => ausruestungsZiel(engine, i)));   // Darion: ein Ziel je Stapelplatz, gefragt wird nur unter den Artifacts darin
       const mitAuge = engine._sourceIgnoresTargetingRestrictions?.(ctx.card);
       delete gs._zielNegiertDurchSchutz;
       const wahl = await engine.promptEffectTarget(pi, [...ziele, ...ausgegrauteRestkarten(engine, ziele)], {

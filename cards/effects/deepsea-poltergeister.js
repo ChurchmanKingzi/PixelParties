@@ -65,7 +65,6 @@ module.exports = {
         if (!cd || !hasCardType(cd, 'Artifact')) continue;
         const ownerPi = inst.controller ?? inst.owner;
         // ★ Darion: ein Equip-Stapel (mehrere Karten, ein Platz) ist EIN Ziel; welche Karte gemeint ist, fragt die Engine nach (`_disambiguateStackedTargets`).
-        if (targets.some(t => t.id === `equip-${ownerPi}-${inst.heroIdx}-${inst.zoneSlot}`)) continue;
         targets.push({
           id: `equip-${ownerPi}-${inst.heroIdx}-${inst.zoneSlot}`,
           type: 'equip', owner: ownerPi,
@@ -73,6 +72,7 @@ module.exports = {
           cardName: inst.name, cardInstance: inst,
         });
       }
+      targets.splice(0, targets.length, ...require('./_equip-stack-shared').gruppiereZiele(targets));   // … und zwar nur unter den Artifacts (Cloak of Edge zählt als Ability)
       // Auch Artifact Areas (Smuggler's Pier) sind „any Artifact on the board"; das Ziel trägt den Platz im Stapel der Seite.
       for (const inst of engine.cardInstances) {
         if (inst.zone !== 'area' || inst.faceDown || !hasCardType(cardDB[inst.name], 'Artifact')) continue;

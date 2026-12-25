@@ -52,8 +52,7 @@ const SCHWELLE = 150;
 /** Aktuelle HP einer geopferten Kreatur — Instanz oder Schnappschuss. */
 function aktuelleHp(engine, opfer) {
   if (!opfer) return null;
-  const ausZaehler = opfer.counters?.currentHp;
-  if (Number.isFinite(ausZaehler)) return ausZaehler;
+  if (opfer.counters) return engine.creatureCurrentHp(opfer);   // auch geteilter Vorrat (Clone: die HP seines Heroes) und geänderte max HP
   // Manche Aufrufer reichen kreaturfoermige Nutzlasten durch (siehe
   // `runHooks`-Buchhaltung). Dann bleibt nur der gedruckte Wert.
   const cd = engine._getCardDB()[opfer.name];
