@@ -50,7 +50,7 @@ module.exports = {
     const oi = engine.opponentOf(pi);
 
     const choice = await engine.promptGeneric(pi, {
-      type: 'confirm',
+      type: 'confirm', gerrymanderEligible: true,
       title: CARD_NAME,
       message: 'Make both players draw 1 card? If you do, you cannot draw any more cards for the rest of this turn.',
       confirmLabel: '💎 Yes, draw',

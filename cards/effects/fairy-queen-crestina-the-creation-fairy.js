@@ -30,7 +30,7 @@
 //  with a fallback to the first offered name.
 // ═══════════════════════════════════════════
 
-const { loadCardEffect } = require('./_loader');
+const { istGebaut } = require('./_loader');
 
 // v875: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName, hasCardType } = require('./_hooks');
@@ -82,18 +82,13 @@ module.exports = {
       if (!Array.isArray(hero._crestinaLockedNames)) hero._crestinaLockedNames = [];
       const locked = new Set(hero._crestinaLockedNames);
 
-      // Candidate pool: every card name in the DB whose effect module is
-      // actually wired up (same `loadCardEffect(name)` gate Omikron uses
-      // when offering creatures), minus Crestina's own and any name
-      // already locked by a prior activation. Filtering to implemented
-      // effects keeps Crestina from conjuring stat-only stubs the
-      // simulator can't fully resolve when the picked card is played.
+      // Jede gebaute Karte außer Crestina selbst und den schon gesperrten Namen (auch die ohne eigenes Skript: Zauberschulen, Bird …).
       const cardDB = engine._getCardDB();
       const candidates = [];
       for (const name of Object.keys(cardDB)) {
         if (name === CARD_NAME) continue;
         if (locked.has(baseCardName(name))) continue;
-        if (!loadCardEffect(name)) continue;
+        if (!istGebaut(name)) continue;
         if (hasCardType(cardDB[name], 'Token')) continue;   // Z5 (H02-18): Tokens sind keine Karten, nie auf der Hand
         candidates.push(name);
       }
@@ -130,6 +125,7 @@ module.exports = {
         cards: galleryCards,
         selectCount: PICKS,
         minSelect: PICKS,
+        distinctNames: true,   // „3 cards with different names": [B] und [W] sind dieselbe Karte
         title: CARD_NAME,
         description: 'Choose 3 cards with different names from outside the game. Your opponent will pick 1 to add to your hand; the other 2 are removed from the game.',
         confirmLabel: '✨ Reveal!',
@@ -147,8 +143,8 @@ module.exports = {
       for (const name of (result?.selectedCards || [])) {
         if (typeof name !== 'string') continue;
         if (!candidateSet.has(name) && !candidates.some(k => baseCardName(k) === baseCardName(name))) continue;
-        if (chosenSet.has(name)) continue;
-        chosenSet.add(name);
+        if (chosenSet.has(baseCardName(name))) continue;
+        chosenSet.add(baseCardName(name));
         chosenNames.push(name);
       }
       if (chosenNames.length !== PICKS) {

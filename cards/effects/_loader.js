@@ -542,6 +542,20 @@ function hasCardEffect(cardName) {
 }
 
 /**
+ * Fertige Karten ohne eigenes Skript: ihre Wirkung trägt die Engine (Zauberschulen, Interference, Asriel …) oder der Deckbau (Spices), oder sie haben keine (Bird, Robird).
+ */
+const OHNE_SKRIPT = new Set([
+  'Destruction Magic', 'Decay Magic', 'Magic Arts', 'Support Magic', 'Summoning Magic', 'Interference',
+  'Asriel, the Sapling Sacrificer', 'Cute Starlet Megu', 'Zamorin, the Spice Rajah', 'Greatmaw Siren', 'Bird', 'Robird',
+  'Secret Blue Spice', 'Secret Golden Spice', 'Secret Green Spice', 'Secret Red Spice', 'Secret Spice Jar',
+]);
+
+/** Ist die Karte spielfertig? Für „from outside the game"/„any Creature": nur nicht gebaute Karten bleiben draußen, nie die ohne eigenes Skript. */
+function istGebaut(cardName) {
+  return OHNE_SKRIPT.has(cardName) || !!loadCardEffect(cardName);
+}
+
+/**
  * Clear the cache (useful for hot-reloading during development).
  */
 function clearCache() {
@@ -564,4 +578,4 @@ function listEffects() {
 }
 
 // v1392: Muster als EINE Quelle auch fuer die Waechter (check-aoe-text).
-module.exports = { loadCardEffect, hasCardEffect, clearCache, listEffects, nameToFile, MULTI_HIT_PATTERNS };
+module.exports = { loadCardEffect, hasCardEffect, istGebaut, clearCache, listEffects, nameToFile, MULTI_HIT_PATTERNS };

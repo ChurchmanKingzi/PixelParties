@@ -170,6 +170,7 @@ module.exports = {
       type: 'optionPicker',
       title: CARD_NAME,
       description: 'Choose 1 effect to activate (once per turn):',
+      gerrymanderEligible: true,
       options,
       cancellable: true,
     });

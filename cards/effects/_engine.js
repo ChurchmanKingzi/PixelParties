@@ -14580,7 +14580,7 @@ class GameEngine {
     // v1466: die max HP NACH der Wiederbelebung (fester Wert der Karte
     // oder die eigene) — vorher `hero.maxHp || 400`, s. `reviveMaxHp`.
     const maxHp = this.reviveMaxHp(hero, opts);
-    const reviveHp = opts.ueberMaxHp && !hero._hpFest && opts.maxHpCap == null ? hp : Math.min(hp, maxHp);   // `ueberMaxHp`: „with the same amount of HP" (Rick)
+    const reviveHp = opts.ueberMaxHp && !hero._hpFest && opts.maxHpCap == null && hero.maxHpCapped == null ? hp : Math.min(hp, maxHp);   // `ueberMaxHp`: „with the same amount of HP" (Rick), nie über eine feste Obergrenze (Divine Gift of Death: „cannot be increased in any way")
     if (!(reviveHp > 0)) return false;
     hero.hp = reviveHp;
     // ★ W57a: traegt der Besiegte (auf irgendeinem Weg) noch einen Fluch-Zustand, wird der Zwischenspeicher vor dem Leeren der Status zurueckgegeben —
@@ -76194,7 +76194,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     let ascensionDelta = newBaseMaxHp - oldBaseMaxHp;
     // W16d (A08-05): „cannot be increased in any way" (Paraseed Control, Divine Gift of Death …) gilt auch für den Aufstiegszuschlag.
     // ★ Skript-Flag `ignoreMaxHpReduction` (Champion, the Eye of the Storm): „When you Ascend this Hero, ignore any effect that would reduce its max HP, and heal its HP completely" —
-    // die feste Obergrenze (Resuscitation Potion …) fällt weg, die max HP kehren auf mindestens den gedruckten Wert der Basis zurück, die HP werden voll geheilt.
+    // die feste Obergrenze (Resuscitation Potion …) fällt weg, die max HP kehren auf mindestens den gedruckten Wert der Basis zurück; die volle Heilung ist eine Heilung (`onAscendEffect` der Karte).
     // Nur beim echten Aufstieg („When you ASCEND this Hero“): Open Invitation legt sie bloß auf.
     const _ignoriertSenkung = !!ascendedScript?.ignoreMaxHpReduction && !opts.notAnAscension;
     // ★ Night, the Herald of Chess (20.12.2026): „When this Hero Ascends, … its current and max HP do not change" — Heldenmarke `_hpBleibtBeiAufstieg` (vom Skript gesetzt): weder Zuschlag noch Abzug.
@@ -76209,7 +76209,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (_hpBleibt) ascensionDelta = 0;
     const newMaxHp = _hpBleibt ? Math.max(1, hero.maxHp || oldBaseMaxHp) : Math.max(1, _basisMax + ascensionDelta);
     // `opts.keepHp` (True Form): die AKTUELLEN HP bleiben unberührt — nur max HP wechselt (aktuelle HP über max HP sind erlaubt).
-    const newHp = _totAufsteigend ? 0 : (_hpBleibt ? (hero.hp || 0) : _ignoriertSenkung ? newMaxHp : (opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta)));
+    const newHp = _totAufsteigend ? 0 : (_hpBleibt ? (hero.hp || 0) : (opts.keepHp ? (hero.hp || 0) : Math.max(1, (hero.hp || 0) + ascensionDelta)));
 
     { const _alt = hero.name; hero.name = cardName; require('./_pythia-shared').heldUmbenannt(this, hero, _alt); }
     hero.hp = newHp;

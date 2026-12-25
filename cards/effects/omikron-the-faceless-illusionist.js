@@ -79,7 +79,7 @@ module.exports = {
     if (engine.heroZonenGeschuetzt(feld, heroIdx)) return false;   // Charme Lv3: s. `canActivateHeroEffect` (Spielgestalter-Entscheidung 17.11.2026)
 
     const cardDB = engine._getCardDB();
-    const { loadCardEffect } = require('./_loader');
+    const { istGebaut } = require('./_loader');
 
     // ── Per-Hero exclusion set: names this Omikron has already summoned ──
     const usedNames = new Set(hero._omikronSummoned || []);
@@ -92,7 +92,7 @@ module.exports = {
 
     const galleryCards = Object.values(cardDB)
       // Artifact Creatures (feste Beschwoerungsbedingungen) und Powder Keg (Gegnerseite) nie: Omikron platziert direkt, die Engine-Riegel greifen nicht.
-      .filter(cd => hasCardType(cd, 'Creature') && !isArtifactCreature(cd) && isOwnSideSummonableCreature(cd, cd.name) && !hasCardType(cd, 'Token') && cd.subtype !== 'Token' && !!loadCardEffect(cd.name))
+      .filter(cd => hasCardType(cd, 'Creature') && !isArtifactCreature(cd) && isOwnSideSummonableCreature(cd, cd.name) && !hasCardType(cd, 'Token') && cd.subtype !== 'Token' && istGebaut(cd.name))
       .filter(cd => !usedNames.has(cd.name))
       .filter(cd => engine.platzierbar(cd.name, pi, { seite: feld, heroIdx, quelle: 'omikron' }))
       // W62a: ohne freie Zone nur Namen, deren Zone (Alice-Teilung) die Illusion aufnimmt

@@ -215,7 +215,7 @@ module.exports = {
           { id: 'draw', label: 'They draw 2 cards', offen: !ziehenGesperrt(engine, pi, 2) },
         ], {
           title: CARD_NAME,
-          _giPhase: 'decide',
+          _giPhase: 'decide', gerrymanderEligible: true,
           description: `${ps.username} looked at your hand and chose ${name}. Add it to ${ps.username}'s hand, or let ${ps.username} draw 2 cards?`,
           showCard: name,
           cancellable: false,

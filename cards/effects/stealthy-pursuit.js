@@ -138,6 +138,7 @@ module.exports = {
   spellVisual: { impact: { type: 'mist_veil' }, impactMs: 260 },
 
   isReaction: true,
+  reagiertAufEigeneReaktion: true,   // auch die eigene Reaction dieses Heroes ist „performs a different Attack or Spell" (Martyry, Barrier of Faith, Reverse Prism: eigenes Kettenfenster)
   deleteOnUse: true,                       // „Delete this card."
   // W20c (Al 20.10.): uebernommene Helden (dauerhaft oder temporaer) wirken fuer ALLE Reaktionen — kein Karten-Schalter mehr noetig.
 

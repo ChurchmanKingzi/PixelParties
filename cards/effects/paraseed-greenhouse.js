@@ -301,7 +301,7 @@ module.exports = {
     const wahl = await waehlePfad(engine, pi, [
       { id: 'plant', label: '🌱 Search a "Paraseed" and plant it', offen: pflanzbar },
       { id: 'move', label: '🪴 Move "Paraseeds" to other Heroes', offen: umziehbar },
-    ], { title: CARD_NAME, description: 'Discard 1 card from your hand to use the Greenhouse.', cancellable: true });
+    ], { title: CARD_NAME, description: 'Discard 1 card from your hand to use the Greenhouse.', cancellable: true, gerrymanderEligible: true });
     if (wahl.abgebrochen || wahl.keiner) return false;
     const modus = wahl.id;
 

@@ -138,7 +138,7 @@ module.exports = {
       let weg = 'mischen';
       if (handOffen && mischWegOffen(engine, pi)) {
         const wahl = await engine.promptGeneric(pi, {
-          type: 'optionPicker', title: CARD_NAME,
+          type: 'optionPicker', title: CARD_NAME, gerrymanderEligible: true,
           description: 'Choose one of the following effects.',
           options: [
             { id: 'mischen', label: '🔄 Shuffle any number of Spells from your discard pile into your deck and draw 1 card' },

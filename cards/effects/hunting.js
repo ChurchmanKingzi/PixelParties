@@ -118,7 +118,7 @@ module.exports = {
       if (stapel.length === 0) return;
       const ids = stapel.map(c => c.id).sort();
       if (ctx.card.id !== ids[0]) return;
-      const stufe = Math.min(stapel.length, 3);
+      const stufe = Math.min(3, Math.max(stapel.length, ...stapel.map(c => engine.abilityStapelVon(c).length)));   // samt Performance (eine Kopie der Ability)
 
       // ── HOPT, VOR der Wirkung geklaut ────────────────────────────
       const hoptKey = `hunting:${feld}-${hi}`;
@@ -149,7 +149,7 @@ module.exports = {
         // Angebot (die Kreatur kommt wie sonst in die Ablage, nichts wird verbraucht); die reine Zieh-Sperre (`drawLocked`) sperrt es nicht.
         if (engine.handZugangGesperrt(pi)) return;
         const ja = await engine.promptGeneric(pi, {
-          type: 'confirm', title: CARD_NAME,
+          type: 'confirm', gerrymanderEligible: true, title: CARD_NAME,
           message: `Add ${tot.name} to your hand instead of sending it to the discard pile?`,
           confirmLabel: '🪤 Take it', cancelLabel: 'No', cancellable: true,
         });
@@ -182,7 +182,7 @@ module.exports = {
 
       const negiert = stufe === 2;
       const ja = await engine.promptGeneric(pi, {
-        type: 'confirm', title: CARD_NAME,
+        type: 'confirm', gerrymanderEligible: true, title: CARD_NAME,
         message: `Fully heal ${tot.name} and take permanent control of it`
           + `, placing it into ${held.name}'s Support Zone?`
           + (negiert ? ' Its effect is negated for the rest of the turn.' : ''),

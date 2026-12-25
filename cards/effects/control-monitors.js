@@ -161,7 +161,7 @@ module.exports = {
     if (andere.length > 0) {
       const res = await engine.promptGeneric(adder, {
         type: 'optionPicker',
-        title: CARD_NAME,
+        title: CARD_NAME, gerrymanderEligible: true,
         description: `${gs.players[pi]?.username || 'Your opponent'} activated Control Monitors. Delete the ${added.length === 1 ? 'card' : added.length + ' cards'} you added — or delete all your other cards instead.`,
         options: [
           { id: 'added', label: `🗑️ Delete the added card${added.length === 1 ? '' : 's'}: ${[...new Set(added)].join(', ')}` },

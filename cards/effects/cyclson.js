@@ -121,7 +121,7 @@ module.exports = {
       if (moegliche.length > 0) {
         const res = await engine.promptGeneric(dran, {
           type: 'optionPicker',
-          title: CARD_NAME,
+          title: CARD_NAME, gerrymanderEligible: true,
           showCard: CARD_NAME,
           description: `${gs.players[pi]?.username || 'Your opponent'}'s ${CARD_NAME}: choose one of the following effects.`,
           options: [
