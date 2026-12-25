@@ -16,13 +16,8 @@
 //  Die grosszuegigere Lesart trifft dann trotzdem zu, weil die
 //  Bedingung „drei auf Stufe 1" erfuellt ist.
 //
-//  ── RESISTANCE (Spielgestalter-Entscheidung 16.11.2026) ──────────
-//  Die Klausel waehlt KEINE Ability, sie trifft den HELDEN (alle seine
-//  Abilities) — ein Nicht-Schadens-Effekt auf den Helden: Resistance
-//  faengt ihn ab (`heroNonDamageEffectBlocked`, 'ability_discard', einmal
-//  je Held, erst wenn die Bedingung „3 Abilities auf Stufe 1" erfuellt
-//  ist — eine unnoetig verbrauchte Ladung waere falsch). Der Attack-
-//  Schaden selbst bleibt (Resistance gilt nicht fuer Schaden).
+//  ── RESISTANCE (Entscheidung 137, Spielgestalter 25.12.2026, ersetzt 16.11.) ──
+//  Die Klausel trifft die ABILITIES, nicht den Hero: Resistance & Co. schützen sie nicht (wie Rain of Death).
 //
 //  Eingesammelt wird ueber `engine.getAbilityTargets` — der zentrale
 //  Sammler, der Ability-Zonen UND als Ability zaehlende Support-Karten
@@ -69,8 +64,7 @@ module.exports = makeCrusaderArtifact({
     const aufStufe1 = abilities.filter(a => a.level === 1).length;   // stufe-ok: Ability-Stapelstufe
     if (aufStufe1 < LEVEL1_SCHWELLE) return;
 
-    // Spielgestalter-Entscheidung 16.11.2026: der Zusatzeffekt trifft den Helden (nicht eine gewaehlte Ability) → Resistance blockt ihn.
-    if (await engine.heroNonDamageEffectBlocked(opferSeite, opferHeld, 'ability_discard', { sourceOwner: pi, source: CARD_NAME })) return;
+    // Entscheidung 137 (Spielgestalter 25.12.2026, ersetzt 16.11.): der Zusatzeffekt trifft die Abilities, nicht den Hero → Resistance & Co. schützen sie nicht (wie Rain of Death).
 
     // Alle Abilities dieses Helden — nicht nur die auf Stufe 1. Der
     // Text sagt „send ALL Abilities attached to that Hero".

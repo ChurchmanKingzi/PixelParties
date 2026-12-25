@@ -41,6 +41,7 @@ const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Fros
 const { STATUS_EFFECTS, hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
+const { eigenerHero, heldenwahlNachholen } = require('./_hero-wahl-shared');
 
 const CARD_NAME = 'Exorcism';
 const DECAY = 'Decay Magic';
@@ -181,6 +182,7 @@ module.exports = {
         dealsDamage: false,
         ...(hart ? { cannotBeNegated: true } : {}),
         trefferWahl: true, zweitListe: () => ziele(engine, pi, heroIdx),
+        spaetereWahl: (t) => t.type === 'hero' && anhaengsel(engine, t.owner, t.heroIdx).length > 0,   // mitgewählte Spells: Swarm Trap und Party Crasher lösen nicht aus (Entscheidung 138)
         cancellable: true,
       });
       const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
@@ -307,6 +309,9 @@ module.exports = {
           }
         }
       }
+
+      // Keinen Spell mitgewählt: jetzt steht fest, dass die Karte genau diesen Hero gewählt hat (Entscheidung 138)
+      if (anh.length > 0 && weg.length === 0 && eigenerHero(engine, ziel, pi) && await heldenwahlNachholen(ctx, ziel, { dealsDamage: false, cannotBeNegated: hart })) return;
 
       // ── Bild: die Lichtsäule ──
       if (weg.length > 0 || entfernen.length > 0) {

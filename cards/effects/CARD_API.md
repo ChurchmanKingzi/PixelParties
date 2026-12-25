@@ -29449,7 +29449,7 @@ Leitsatz: Zustand gehört zu EINER Auflösung. Was eine innere Karte setzt, darf
 * **`schlagFortsetzen(hero)`** gibt `null`, wenn der Hero am ersten Treffer gefallen ist (Entscheidung 83: kein zweiter Schlag); es lässt nur noch neue Status ruhen.
 * **`_kreatur-wirker-shared`, eine Creature wirkt einen Spell (Demon's Gate, Skeleton Wizard):** `untertypErlaubt(cd, script)` = Normal, Attachment, Area (die beiden letzten mit `onPlay`); `rumpfAusfuehren(engine, script, spellCtx, { pi, heroIdx, seite })` statt `script.hooks.onPlay`. „Attach this card to the user" (`attachesToUser`) geht an ihren Wirts-Hero, auch an einen gegnerischen, und wirkt für dessen Kontrolleur (Entscheidungen 37, 86); ohne freien Platz an einem lebenden Wirt nicht wählbar (`canPlayWithHero`).
 
-## Dritte Prüfrunde: Regelentscheidungen vom 25.12.2026 (Nr. 91–135)
+## Dritte Prüfrunde: Regelentscheidungen vom 25.12.2026 (Nr. 91–138)
 
 Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Datei vor (117–135 auch 91–116).
 
@@ -29498,6 +29498,9 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **133.** GRUNDSATZ: Was den EFFEKT einer Karte an sich negiert/blockiert, gewinnt auch gegen True Damage/„cannot be negated" (Homerun!, Sculpture Guards, Idej Projection, Energy Aura, Cool Birthday Girl Monia …). Nur reine SCHADENS-Negation/-Verringerung unterliegt True Damage.
 * **134.** Anti Magic und Anti Magic Enchantment („immune/unaffected") halten True Damage auf, Idas Spells NICHT („ignore any effects that make a target unaffected").
 * **135.** Ankhota: kein Zuwachs für besiegte Tokens (Ist-Stand).
+* **136.** Telekinesis, Sabrina, Baby Spider und Cute Spider aktivieren auch Cybug LADYBUG und Cybug RHINOCEROS, mit BELIEBIGEM Ziel (Ability bzw. Karte in einer Support oder Area Zone), und Cybug SCARAB nur, wenn ein eigener Hero besiegt ist (den wählt der Spieler). Die Löschkosten sind immer zu bezahlen (`paySurpriseCost`, `wirkbar` kennt `sourceInfo.telekinesis`).
+* **137.** Crusader's Arm-Cannon: Resistance schützt die Abilities nicht (wie Rain of Death; ersetzt 16.11.2026).
+* **138.** Exorcism und Inheritance Ceremony: sobald mindestens eine Karte mitgewählt wurde, lösen Flesh-Eating Swarm Trap und Party Crasher nicht aus (`spaetereWahl` jetzt auch an `promptEffectTarget`, danach `heldenwahlNachholen`).
 
 ## Dritte Prüfrunde: neue Verträge und Bausteine (25.12.2026)
 

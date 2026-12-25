@@ -40,6 +40,7 @@ const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { freieBasisZonen, istUmhaengbaresEquip, darfAn, fuehreUmhaengenAus } = require('./_equip-shared');
 
 const ES = require('./_equip-stack-shared');
+const { heldenwahlNachholen } = require('./_hero-wahl-shared');
 const CARD_NAME = 'Inheritance Ceremony';
 const HOPT_KEY = 'inheritance-ceremony';
 const FLOW_MS = 1000;        // Länge von `inheritance_flow` (deckt sich mit der Animation im Client)
@@ -166,11 +167,13 @@ module.exports = {
       const kandidaten = zielHelden(engine, pi, nutzer).filter(z => wirkt(engine, pi, nutzer, z));
       if (kandidaten.length === 0) { gs._spellCancelled = true; return; }
       let ziel = kandidaten[0];
+      const kartenWaehlbar = (z) => { const k = bewegbareKarten(engine, pi, nutzer, z); return k.length > 0 && obergrenze(engine, z, k) > 0; };
       if (kandidaten.length > 1) {
         const ids = await engine.promptEffectTarget(pi, kandidaten.map(z => ({
           id: `hero-${z.seite}-${z.heroIdx}`, type: 'hero', owner: z.seite, heroIdx: z.heroIdx, cardName: z.hero.name,
         })), {
           maxTotal: 1, title: CARD_NAME, confirmLabel: '🕊️ Inherit!', greenSelect: true, cancellable: true,
+          spaetereWahl: (t) => kartenWaehlbar(kandidaten.find(z => z.seite === t.owner && z.heroIdx === t.heroIdx)),   // mitgewählte Karten: Swarm Trap und Party Crasher lösen nicht aus (Entscheidung 138)
           description: `Choose another Hero you control. ${nutzer.hero.name}'s attached and equipped cards and HP can pass to it.`,
         });
         const id = Array.isArray(ids) ? ids[0] : null;
@@ -202,6 +205,9 @@ module.exports = {
 
       // Ab hier ist die Karte gespielt: „only 1 per turn".
       engine.claimHOPT(HOPT_KEY, pi);
+      // Keine Karte mitgewählt: jetzt steht fest, dass genau dieser eine Hero gewählt wurde (Entscheidung 138)
+      if (kandidaten.length > 1 && gewaehlt.length === 0 && kartenWaehlbar(ziel)
+        && await heldenwahlNachholen(ctx, { id: `hero-${ziel.seite}-${ziel.heroIdx}`, type: 'hero', owner: ziel.seite, heroIdx: ziel.heroIdx, cardName: ziel.hero.name }, { dealsDamage: false })) return;
 
       // ── 2b. Umhängen: still, ohne Kosten und ohne „On Play" ──
       // ★ W50a: die Zonen werden vorab in der Reihenfolge der alten Plätze vergeben. EQUIPS (Fridge-Teil) wechseln dann ALLE gleichzeitig über den gemeinsamen

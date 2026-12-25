@@ -43737,6 +43737,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             dealsDamage: config.dealsDamage === true,
             heroChoiceIsCost: config.heroChoiceIsCost === true,
             ausZielwahl: true, anzahlGewaehlt: ids.size, nurWahl: config.nurWahl === true,
+            ...(typeof config.spaetereWahl === 'function' && helden.some(config.spaetereWahl) ? { spaetereWahl: true } : {}),   // wie in `promptDamageTarget` (Exorcism, Inheritance Ceremony)
             cannotBeNegated: config.cannotBeNegated === true,   // Exorcism mit Decay Magic 2: Reaktionen, die die ganze Karte negieren, werden gar nicht erst angeboten
           });
           if (pt?.effectNegated) {

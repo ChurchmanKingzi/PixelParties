@@ -16,6 +16,7 @@
 //    promptDamageTarget({ …, spaetereWahl: (t) => boolean })       steht nach dieser Wahl noch eine freiwillige an?
 //    const z = await zusatzwahlZuerst(ctx, target, spaetereWahl, waehle, { damageType });
 //    if (z?.negiert) return;                                       // abgefangen
+//    `promptEffectTarget` kennt `spaetereWahl` auch (Exorcism, Inheritance Ceremony); danach selbst `heldenwahlNachholen(ctx, target)`, wenn nichts mitgewählt wurde (Entscheidung 138).
 //    …Schaden…; const wahl = z ? z.wahl : await waehle();         // z = null: nicht am eigenen Hero, Reihenfolge wie gedruckt
 // ═══════════════════════════════════════════
 
@@ -39,11 +40,17 @@ async function zusatzwahlZuerst(ctx, target, spaetereWahl, waehle, { damageType 
   if (!eigenerHero(engine, target, pi) || !spaetereWahl(target)) return null;
   const wahl = await waehle();
   if (wahl) return { wahl };
-  const pt = await engine._checkPostTargetHandReactions([target], ctx.card, { ausZielwahl: true, nurHeldenwahl: true, damageType });
-  if (!pt?.effectNegated) return { wahl: null };
-  engine._negiereLaufendeKarte(ctx.card, { immer: true });
-  await engine.negationsBilder(ctx.card, [target], pt);
-  return { wahl: null, negiert: true };
+  return { wahl: null, ...(await heldenwahlNachholen(ctx, target, { damageType }) ? { negiert: true } : {}) };
 }
 
-module.exports = { waehltMehr, WAEHLT_MEHR, eigenerHero, zusatzwahlZuerst };
+/** Das aufgeschobene Heldenwahl-Fenster (`spaetereWahl`) öffnen: es wurde nichts weiter gewählt. @returns {Promise<boolean>} true = die Karte ist negiert */
+async function heldenwahlNachholen(ctx, target, opts = {}) {
+  const engine = ctx._engine;
+  const pt = await engine._checkPostTargetHandReactions([target], ctx.card, { ausZielwahl: true, nurHeldenwahl: true, ...opts });
+  if (!pt?.effectNegated) return false;
+  engine._negiereLaufendeKarte(ctx.card, { immer: true });
+  await engine.negationsBilder(ctx.card, [target], pt);
+  return true;
+}
+
+module.exports = { waehltMehr, WAEHLT_MEHR, eigenerHero, zusatzwahlZuerst, heldenwahlNachholen };
