@@ -42,7 +42,7 @@ const CARD_NAME = 'Pink Sky';
 /** Alle offen liegenden Kreaturen beider Seiten, in Brettreihenfolge. */
 function alleKreaturen(engine) {
   const raus = [];
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.instanzenNachSeiten()) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];   // wirksame Daten: Tokens/Artifact Creatures auf dem Brett (Als Sweep 9.10.)

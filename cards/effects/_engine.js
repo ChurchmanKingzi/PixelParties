@@ -33,6 +33,8 @@ const _KEIN_EFFEKT_ZUGANG = new Set(['rueckgabe', 'transit', 'brett']);
 const NACHGEWAEHRER = new Set(['Friendship', 'Marianne, the Cocky Caretaker', 'Cute Crown', 'Idej Sword - Muras']);
 const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', 'afterHeal', 'afterCreatureHeal', 'onStatusApplied', 'afterBuff', 'onCardEnterZone', 'onCreatureDeath', 'onCardLeaveZone', 'onTakeControl']);
 // ★ Spielgestalter 14.12.2026: Aktionsmeldungen — eine Meldung mit `platzieren` („place" ist keine Aktion) erreicht keinen ihrer Zuhörer (`runHooks`).
+// Zugfenster-Hooks: die Zuhörer-Schleife in `runHooks` prüft vor jedem Aufruf neu, ob er noch zuhört.
+const ZUGFENSTER_HOOKS = new Set([HOOKS.ON_TURN_START, HOOKS.ON_TURN_START_EARLY, HOOKS.ON_TURN_END, HOOKS.ON_PHASE_START, HOOKS.ON_PHASE_END]);
 /** Ereignisse, auf die eine Reaction-Karte AUS DER HAND über ihren eigenen Hook antwortet (Doomed Town Guard, Explosive Drone, Baby Batling, Rider Warg, Divine Gift of Time …) — dieselbe Dark-Ocean-Sperre wie in den Fenstern. */
 const HAND_REAKTIONS_HOOKS = new Set(['beforeDamage', 'beforeTrueDamage', 'beforeCreatureDamageBatch', 'onHeroKO', 'onCreatureDeath', 'onDiscard', 'onMill', 'onDraw', 'onBoardCardToHand', 'onCardsReturnedToHand', 'onStatusApplied']);
 const AKTIONS_HAKEN = new Set(['onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
@@ -4152,7 +4154,7 @@ class GameEngine {
     this._ensurePileListeners(hookName);
 
     // Gather all cards that have this hook AND are active in their current zone
-    const listeners = this.cardInstances.filter(c => {
+    const hoertZu = (c) => {
       // If _onlyCard is set, only that specific card fires this hook
       if (hookCtx._onlyCard && c.id !== hookCtx._onlyCard.id) return false;
       // Dark Ocean („neither player can react to or negate the effects of their opponent's Creatures"): das Schutzfenster NEGIERT — zu für den Gegner der wirkenden Creature (Elusive Hind, Cool Rescuer Monia, Warrior of Teocuilatl).
@@ -4311,7 +4313,8 @@ class GameEngine {
       // verdeckt liegt (Bluff: „when this card is removed from the board").
       if (c.faceDown && !(loadCardEffect(c.name)?.hooksWhileFaceDown || []).includes(hookName)) return false;
       return true;
-    });
+    };
+    const listeners = this.cardInstances.filter(hoertZu);
 
     // Sort: turn player's cards first, then opponent's
     //
@@ -4355,7 +4358,10 @@ class GameEngine {
     }
 
     // Execute each listener
+    const _lagIn = new Map(listeners.map(c => [c, c.zone]));
     for (const card of listeners) {
+      if (this._zuhoererWeg(card, _lagIn.get(card), hookName, hookCtx)) continue;
+      if (ZUGFENSTER_HOOKS.has(hookName) && !hoertZu(card)) continue;   // im selben Zugfenster besiegt (Hero) oder stummgeschaltet
       if (hookCtx.cancelled && hookCtx._bollwerk && !hookCtx._umgeleitet) hookCtx.cancelled = false;   // Bulwark Snake: keine Negation — die übrigen Zuhörer (und die Schlange) laufen weiter
       if (hookCtx.cancelled) break; // Allow early cancellation
 
@@ -7816,7 +7822,7 @@ class GameEngine {
   }
   /** Die Zusätze am ursprünglichen Ziel, dessen Schaden ganz weggeleitet wurde. */
   async _trefferZusaetzeOhneSchaden(source, target, type) {
-    if (!target || !source || (target.statuses !== undefined ? target.hp <= 0 : target.zone !== 'support')) return;
+    if (!target || !source || (target.zone === undefined ? target.hp <= 0 : !ZONES_AUF_DEM_BRETT.has(target.zone) || !this.cardInstances.includes(target))) return;
     await this._applyColdStrikeFreezeIfApplicable(source, target, type, 1);
     await require('./_arrows-shared').applyArrowsAfterDamage(this, source, target, 0, 0, type, 'status');
     const seite = source.heroOwner ?? source.owner ?? source.controller;
@@ -12728,7 +12734,7 @@ class GameEngine {
   }
 
   /** Aufschub schliessen; der aeusserste wickelt alle vorgemerkten Tode
-   *  ab — Helden und Kreaturen in der Reihenfolge, in der sie fielen.
+   *  ab — Helden und Kreaturen in der Reihenfolge, in der sie fielen, Seiten in `seitenFolge()`.
    *  Rueckgabe: die erst NACH den Toden vorgemerkten Wirkungen (`nachFlaechenschlagTode`) — `endMultiHit` fuehrt sie nach dem Schliessen der Klammer aus. */
   async _todesAufschubAbschliessen() {
     const a = this._todesAufschub;
@@ -12748,8 +12754,11 @@ class GameEngine {
       // Die Tode EINES Schlags fallen gleichzeitig: erst alle abwickeln (samt Extra Life / Rettung, Trial of Coolness, Rescued Damsel Cecilia), dann EINMAL
       // fragen, ob eine Seite ausgeloescht ist. Sonst entschied der erste Held das Spiel, bevor die Wiederbelebung des naechsten an der Reihe war.
       this.gs._deferGameOverCheck = (this.gs._deferGameOverCheck || 0) + 1;
+      // Seiten in `seitenFolge()` (auch wenn die Karte ihre Ziele einzeln trifft); Heroes und Creatures behalten untereinander ihre Plätze.
+      const jeArt = {};
+      for (const art of ['held', 'kreatur']) jeArt[art] = this.nachSeiten(a.liste.filter(t => t.art === art), t => art === 'kreatur' ? this.kontrolleurVon(t.e.inst) : this.heroSideOf(this._findHeroOwner(t.target), t.target));
       try {
-        for (const t of a.liste) {
+        for (const t of a.liste.map(t => jeArt[t.art].shift())) {
           if (t.art === 'kreatur') {
             await this._kreaturTodAbwickeln(t.e, handLimitAffectedOwners);
             this.sync();
@@ -34547,7 +34556,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _processForceKills() {
     let killed = false;
-    for (let pi = 0; pi < this.playerCount(); pi++) {
+    for (const pi of this.seitenFolge()) {
       const ps = this.gs.players[pi];
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
@@ -41360,7 +41369,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async areasAbraeumenNegiert(sourceName, sourceOwner, { ausser = -2, vorab = null } = {}) {
     const faellt = this.cardInstances.filter(c => c.zone === 'area' && c.owner !== ausser && !vorab?.has(c.id) && !c.counters?._skulltop && !this.areaUnentfernbar(c));
-    for (let seite = 0; seite < this.gs.players.length; seite++) {
+    for (const seite of this.seitenFolge()) {
       const eigene = faellt.filter(c => c.owner === seite);
       if (eigene.length === 1 && await this._checkDestroyReactions(seite, eigene[0].name, { name: sourceName, owner: sourceOwner }, { sourceOwner, sourceName, victimZone: 'area', victimInst: eigene[0] })) return true;
     }
@@ -47397,7 +47406,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const summonInfo = { summonerIdx, cardName: summonedCard?.name, cardInstance: summonedCard, heroIdx: summonedCard?.heroIdx };
     const summonerName = this.gs.players[summonerIdx]?.username || 'A player';
     // Summon triggers can fire for EITHER player's surprises
-    for (let checkPlayer = 0; checkPlayer < this.playerCount(); checkPlayer++) {
+    for (const checkPlayer of this.seitenFolge()) {
       const result = await this._scanSurpriseEntriesForPlayer(checkPlayer, 'surpriseSummonTrigger', summonInfo, {
         message: () => `${summonerName} summoned ${summonedCard?.name || 'a Creature'}!`,
         showCard: summonedCard?.name,
@@ -47450,7 +47459,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       isMove: !!extras.isMove, isPlacement: !!extras.isPlacement,
     };
     const zoneHeroName = this.gs.players[zoneOwner]?.heroes?.[heroIdx]?.name || 'a Hero';
-    for (let checkPlayer = 0; checkPlayer < this.playerCount(); checkPlayer++) {
+    for (const checkPlayer of this.seitenFolge()) {
       const result = await this._scanSurpriseEntriesForPlayer(checkPlayer, 'surpriseCreatureEnterSupportTrigger', info, {
         message: () => `${enterCard.name} entered ${zoneHeroName}'s Support Zone!`,
         showCard: enterCard.name,
@@ -47790,7 +47799,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Scan BOTH players — a Surprise may want to fire on either side's
     // turn end (Spider Silk Bridge fires only on opp's). The script's
     // `surpriseTurnEndTrigger` is responsible for filtering.
-    for (let pi = 0; pi < this.playerCount(); pi++) {
+    for (const pi of this.seitenFolge()) {
       const ps = this.gs.players[pi];
       if (!ps) continue;
       const result = await this._scanSurpriseEntriesForPlayer(pi, 'surpriseTurnEndTrigger', info, {
@@ -49326,6 +49335,20 @@ this._deathWatch = (this._deathWatchStack || []).length
   //  zoneSlot, instId, source, type }] — nur die Tode der Seite `pi`.
   // ═══════════════════════════════════════════════════════════════
   /**
+   * Zuhörer einer Hook-Runde werden VOR der Runde gesammelt. Wer das Brett durch einen früheren Zuhörer derselben Runde verlassen hat (besiegt, abgelegt, auf die Hand …), handelt nicht mehr —
+   * sonst wirkte eine schon besiegte Creature noch und verdoppelte sich (The Salt Dunes × Moonlight Butterfly). Der Schadenstod meldet die Instanz nur ab und lässt `inst.zone` stehen, darum
+   * beide Fragen. Weiter hören: die Karte, deren eigener Abgang/Tod gemeldet wird, Zuhörer außerhalb des Bretts (Hand, Ablage …)
+   * und Karten, die auch am neuen Ort zuhören (`activeIn`). Umsetzen auf dem Brett ist kein Abgang; „im selben Schlag gefallen und trotzdem gezählt" macht `nachhallImSchlag`.
+   */
+  _zuhoererWeg(card, lagIn, hookName, hookCtx) {
+    if (!ZONES_AUF_DEM_BRETT.has(lagIn)) return false;
+    const gefuehrt = this.cardInstances.includes(card);
+    if (gefuehrt && (ZONES_AUF_DEM_BRETT.has(card.zone) || card.isActiveIn(card.zone))) return false;
+    if (hookCtx._onlyCard?.id === card.id || hookCtx.leavingCard?.id === card.id || hookCtx.creature?.id === card.id || hookCtx.creature?.instId === card.id) return false;
+    return true;
+  }
+
+  /**
    * Die Ziele eines Schlags fallen GLEICHZEITIG, abgewickelt werden sie nacheinander. Geht eine Karte mit ihrem Hero mitten darin vom Brett (Wanted Poster), hört sie so die übrigen Niederlagen
    * desselben Schlags noch: `fn(hookName, hookCtx)` für `onHeroKO`/`onCreatureDeath`, bis der Schlag abgewickelt ist. Außerhalb eines Schlags wirkungslos.
    */
@@ -49598,7 +49621,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!Array.isArray(liste) || liste.length === 0) return;
     if (this._inCreaturesDefeatedReaction) return;
     const allCards = this._getCardDB();
-    for (let ownerIdx = 0; ownerIdx < this.playerCount(); ownerIdx++) {
+    for (const ownerIdx of this.seitenFolge()) {
       const defeated = liste.filter(d => (d.controller ?? d.owner) === ownerIdx);
       if (defeated.length === 0) continue;
       const ps = this.gs.players[ownerIdx];
@@ -51498,7 +51521,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const e of entries) if (e?.inst && script.schadenUnnegierbar(this, inst, e)) e.cannotBeNegated = true;
     }
 
-    for (let pi = 0; pi < this.playerCount(); pi++) {
+    for (const pi of this.seitenFolge()) {
       // Count entries that would actually deal damage to pi's side —
       // immune / pre-cancelled entries don't count toward "would take
       // damage" semantically.
@@ -59032,11 +59055,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return null;
   }
 
-  /** Reihenfolge einer Zerstörungsschleife mit `jeSeite`: Karten der Gegner von `pi` zuerst, darunter Seiten mit genau einer — negiert Enhanced Guard Dog dort, ist noch nichts gefallen. */
+  /** Reihenfolge einer Zerstörungsschleife mit `jeSeite`: die einzige Karte eines Gegners von `pi` zuerst (negiert Enhanced Guard Dog dort, ist noch nichts gefallen), danach `seitenFolge()`. */
   zerstoerReihenfolge(insts, pi) {
     const seite = c => c.zone === 'area' ? c.owner : (c.controller ?? c.owner);
-    const rang = c => seite(c) === pi ? 2 : insts.filter(x => seite(x) === seite(c)).length > 1 ? 1 : 0;
-    return [...insts].sort((a, b) => rang(a) - rang(b));
+    const rang = c => seite(c) !== pi && insts.filter(x => seite(x) === seite(c)).length === 1 ? 0 : 1;
+    return this.nachSeiten(insts, seite).sort((a, b) => rang(a) - rang(b));
   }
 
   /** Zerstoert der laufende Effekt genau EINE Karte (mit `jeSeite`: genau eine dieser Seite)? */
@@ -68713,9 +68736,26 @@ this._deathWatch = (this._deathWatchStack || []).length
   aoeTargetPlayers(pi, config = {}) {
     const oppIdx = this.opponentOf(pi);
     if (config.side === 'own') return [pi];
-    if (config.side === 'both') return this.gs.players.map((_, i) => i);
+    if (config.side === 'both') return this.seitenFolge();
     return [oppIdx];   // 'enemy' und der Default
   }
+
+  /**
+   * ★ REIHENFOLGE EINES SCHLAGS GEGEN MEHRERE SEITEN — die eine Stelle dafür: der Zugspieler zuerst, danach reihum. Nie nach Sitznummer (0, 1), sonst hängt das Ergebnis am Platz
+   * (wer zuerst fällt, reagiert nicht mehr; wessen Karte zuerst gefragt wird). Schleifen über alle Spieler, deren Reihenfolge Treffer, Auslöser oder Fragen bestimmt, laufen über
+   * `seitenFolge()`; fertige Listen sortiert `nachSeiten(liste, eintrag => seite)` (stabil: innerhalb einer Seite bleibt die Reihenfolge).
+   */
+  seitenFolge() {
+    const n = this.gs.players.length, am = this.gs.activePlayer ?? 0;
+    return this.gs.players.map((_, i) => (am + i) % n);
+  }
+  nachSeiten(liste, seiteVon) {
+    const folge = this.seitenFolge();
+    const rang = (x) => { const i = folge.indexOf(seiteVon(x)); return i < 0 ? folge.length : i; };
+    return (liste || []).map((x, i) => [x, rang(x), i]).sort((a, b) => a[1] - b[1] || a[2] - b[2]).map(e => e[0]);
+  }
+  /** Alle Instanzen in `seitenFolge()` (nach Kontrolleur) — für Schleifen über die Creatures beider Seiten. */
+  instanzenNachSeiten() { return this.nachSeiten(this.cardInstances, c => this.kontrolleurVon(c)); }
 
   /**
    * Helden eines Flaechenschlags — OHNE den `shielded`-Filter, den der
@@ -68750,7 +68790,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         out.push({ hero, heroIdx: hi, owner: tpi });
       }
     }
-    return out;
+    return this.nachSeiten(out, e => this.heroSideOf(e.owner, e.hero));
   }
 
   /**
@@ -69180,8 +69220,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const allHeroes = [];       // for animation (includes shielded)
     const hitHeroes = [];       // for damage (excludes shielded)
     const creatureEntries = [];
-    for (const t of (targets || [])) {
-      if (!t) continue;
+    const seiteVon = (t) => { if (t.type === 'hero') return this.heroSideOf(t.owner, gs.players[t.owner]?.heroes?.[t.heroIdx]); const i = t.inst || t.cardInstance; return i ? this.kontrolleurVon(i) : t.owner; };
+    for (const t of this.nachSeiten((targets || []).filter(Boolean), seiteVon)) {
       if (t.type === 'hero') {
         const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
         if (!hero?.name || hero.hp <= 0) continue;
@@ -69699,7 +69739,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _huelle = entries;   // das übergebene Array: die Filter unten bauen neue, der Aufräumer der Hülle liest dieses
 
     // Filter out face-down surprise creatures — they cannot be damaged
-    entries = entries.filter(e => !e.inst?.faceDown);
+    entries = this.nachSeiten(entries.filter(e => !e.inst?.faceDown), e => this.kontrolleurVon(e.inst));   // Reihenfolge der Tode und Fragen
     // Befund 14.12.2026 (Thebinxan War Counselor): Kreaturenschaden trifft nur, was JETZT als Creature zählt (wirksame Kartendaten — ein Equip unter
     // Tempeste Moana ist dann „Artifact/Creature"; Tokens, Puppets, Held als Kreatur). Ein gewöhnliches Equip/Attachment hat keine HP: Schaden darauf
     // las 0 HP und schickte es sofort in die Ablage, als wäre Moana im Spiel. Sicherheitsnetz für Aufrufer, die ihre Ziele nicht filtern;

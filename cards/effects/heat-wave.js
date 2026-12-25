@@ -120,7 +120,7 @@ function collectTargets(engine, pi, casterHeroIdx) {
   const cardDB = engine._getCardDB();
   const targets = [];
   const kreatur = casterHeroIdx >= 0 ? kreaturAlsAnwender(engine) : null;   // Demon's Gate wirkt: ausgenommen ist sie, nicht ihr Wirts-Hero
-  for (let tpi = 0; tpi < engine.playerCount(); tpi++) {
+  for (const tpi of engine.seitenFolge()) {
     const ps = gs.players[tpi];
     if (!ps) continue;
     // Heroes

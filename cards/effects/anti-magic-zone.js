@@ -130,10 +130,10 @@ module.exports = {
       // und die Hand-Reaktionen (Divine Gift of Rain, Barrier of Faith, Anti Magic Shield …) über ALLE Ziele des Bretts, bevor etwas wirkt.
       {
         const ziele = [];
-        for (let p = 0; p < engine.playerCount(); p++) {
+        for (const p of engine.seitenFolge()) {
           (gs.players[p]?.heroes || []).forEach((h, hi) => { if (h?.name && h.hp > 0) ziele.push({ type: 'hero', owner: p, heroIdx: hi }); });
         }
-        for (const inst of engine.cardInstances) {
+        for (const inst of engine.instanzenNachSeiten()) {
           if (inst.zone !== 'support' || inst.faceDown) continue;
           const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
           if (!cd || !hasCardType(cd, 'Creature')) continue;
@@ -200,7 +200,7 @@ module.exports = {
       // Anti-Magic Spell-protection (`magic_immune` level >= 2) is the
       // ONE immunity the engine doesn't gate at status-apply time, so
       // we filter it locally before calling.
-      for (let p = 0; p < engine.playerCount(); p++) {
+      for (const p of engine.seitenFolge()) {
         const ps = gs.players[p];
         for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
@@ -210,7 +210,7 @@ module.exports = {
       }
 
       // Apply to every face-up support Creature, both sides.
-      const allInsts = [...engine.cardInstances];
+      const allInsts = engine.instanzenNachSeiten();
       // Queen of Kings [B]: der Negationsschutz gilt nach dem Stand vor dem Schlag.
       await engine.mitSchutzVorab(engine.cardInstances.filter(c => c.zone === 'support'), CARD_NAME, async () => {
       for (const inst of allInsts) {

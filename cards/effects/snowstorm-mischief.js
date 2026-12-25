@@ -38,7 +38,7 @@ module.exports = {
 
       // Collect every face-up Creature in support zones on both sides.
       const targets = [];
-      for (const inst of engine.cardInstances) {
+      for (const inst of engine.instanzenNachSeiten()) {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)

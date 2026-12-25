@@ -34,6 +34,9 @@ const CARD_NAME = 'Cheering Rabbit';
 const BONUS = 50;
 const KEIN_WURF_SCHADEN = new Set(['status', 'burn', 'poison', 'recoil', 'bleed']);
 
+/** Fällt der Hero im selben Schlag (Cataclysm), zählt er für dessen restliche Schadensberechnung noch: alle Ziele werden gleichzeitig getroffen. */
+const imSpiel = (ctx, hero) => !!hero?.name && (hero.hp > 0 || ctx._engine.heldTodAufgeschoben(hero));
+
 /** Das Kaninchen leuchtet einmal je Wurf auf (nicht je Treffer). */
 function anzeigen(ctx, wurf) {
   const engine = ctx._engine;
@@ -70,7 +73,7 @@ module.exports = {
     beforeDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!hero?.name || !(hero.hp > 0) || !(ctx.amount > 0)) return;
+      if (!imSpiel(ctx, hero) || !(ctx.amount > 0)) return;
       if (ctx.target === hero) return;                                  // Rückstoß/Selbstschaden: kein Schaden, „den der Held austeilt"
       const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
       if (!wurf) return;
@@ -82,7 +85,7 @@ module.exports = {
     beforeTrueDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!hero?.name || !(hero.hp > 0) || !(ctx.amount > 0)) return;
+      if (!imSpiel(ctx, hero) || !(ctx.amount > 0)) return;
       if (ctx.target === hero) return;
       const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
       if (!wurf) return;
@@ -93,7 +96,7 @@ module.exports = {
     beforeCreatureDamageBatch: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!hero?.name || !(hero.hp > 0)) return;
+      if (!imSpiel(ctx, hero)) return;
       for (const e of (ctx.entries || [])) {
         if (e.cancelled || !(e.amount > 0)) continue;
         const wurf = ersterWurf(ctx, e.source, e.type, hero);

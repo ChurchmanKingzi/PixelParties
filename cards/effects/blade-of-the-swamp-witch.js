@@ -36,7 +36,7 @@ module.exports = {
     const seite = engine.physicalSide(inst);
     if (engine.isCardPassiveDormant?.(inst)) return;
     await engine.announceHookActivation(CARD_NAME, pi, { source });
-    if (target.statuses !== undefined) {
+    if (target.zone === undefined) {   // Heldenobjekt; auch Creature-Instanzen haben ein `statuses`
       const tpi = engine._findHeroOwner(target);
       await engine.addHeroStatus(tpi, engine.gs.players[tpi].heroes.indexOf(target), 'poisoned', { addStacks: 1, appliedBy: pi });
     } else await engine.actionApplyCreaturePoison({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, heroOwner: seite }, target);
