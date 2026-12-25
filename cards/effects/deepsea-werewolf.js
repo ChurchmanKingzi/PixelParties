@@ -55,7 +55,7 @@ module.exports = {
         description: `Deal ${DAMAGE} damage to a target.`,
         confirmLabel: `🐺 ${DAMAGE} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: true,
+        cancellable: false,   // pflichtwahl: „choose a target and deal 80 damage to it" (kein „may")
       });
       if (!target) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 

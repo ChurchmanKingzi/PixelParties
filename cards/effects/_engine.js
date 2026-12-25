@@ -14676,7 +14676,7 @@ class GameEngine {
    */
   async amzFensterAufKreaturAnwenden(inst) {
     const { windowActive } = require('./_zug-fristen');
-    for (const f of [...(this.gs._amzFenster || [])]) {
+    for (const f of [...(this.gs._amzFenster || [])].sort((a, b) => (b.expiresAtTurn || 0) - (a.expiresAtTurn || 0))) {   // zwei Null Zones: die längere Frist gilt
       const status = f.status || 'magic_silenced';
       if ((status !== 'magic_silenced' && status !== 'nulled') || !windowActive(this.gs, f.expiresAtTurn, f.expiresForPlayer)) continue;
       if (inst.zone !== ZONES.SUPPORT || inst.counters?.[status] || loadCardEffect(inst.name)?.unaffectedByOthers) continue;
@@ -15919,7 +15919,7 @@ class GameEngine {
    * als Abbruch): der Zauber ist gespielt (`_spellNegatedByEffect`), Aktivierungen verbrauchen ihr Einmal-Limit (`_merkeNegation`/`negiertSeit`). Rückgabe { ids, abgezogen }.
    */
   _ersterZugZielAbziehen(waehler, validTargets, ids, config = {}) {   // `config.ersterZugSelbst`: die Karte zieht das geschützte Ziel selbst ab (The Yeeting: der Rückstoß trifft trotzdem)
-    this._verpufftErsteRunde = null;
+    this._verpufftErsteRunde = this._verpuffteZiele = null;
     if (!Array.isArray(ids) || ids.length === 0 || config?.ignoreFirstTurnProtection || config?.ersterZugSelbst) return { ids, abgezogen: false };
     if (this.gs.firstTurnProtectedPlayer == null || waehler === this.gs.firstTurnProtectedPlayer) return { ids, abgezogen: false };
     const byId = (id) => (validTargets || []).find(t => t && t.id === id);
@@ -15929,6 +15929,7 @@ class GameEngine {
     // Mehrfachwahlen mit fester Zahl (Dance of the Flame Pillars) verlieren nur die geschützten Ziele.
     if (config?.paarwahl && behalten.length < (config?.minRequired ?? config?.minSelect ?? 0)) behalten = [];
     this.log('target_fizzled', { reason: 'first-turn protection', chosen: ids.length, kept: behalten.length, by: config?.title || null });
+    this._verpuffteZiele = { titel: config?.title, n: ids.length - behalten.length };
     if (behalten.length === 0) {
       this._verpufftErsteRunde = config?.title || null;   // `letzteWahlVerpuffte(titel)`
       this._merkeNegation(ids.map(byId).filter(Boolean));
@@ -15939,6 +15940,8 @@ class GameEngine {
 
   /** Ist die letzte Zielwahl mit diesem Fenstertitel an der Erste-Runden-Immunität VERPUFFT (Karte gespielt, kein Ziel übrig)? Für Kartenteile, die danach trotzdem gelten („… end your turn afterwards"). */
   letzteWahlVerpuffte(titel) { return !!titel && this._verpufftErsteRunde === titel; }
+  /** Wie viele Ziele der letzten Wahl mit diesem Titel hat die Erste-Runden-Immunität abgezogen? Sie sind gewählt: „Place the same number of Pollution Tokens" (Pyroblast, Sun Beam) zählt sie mit. */
+  verpuffteZiele(titel) { return titel && this._verpuffteZiele?.titel === titel ? this._verpuffteZiele.n : 0; }
 
   _cardBlockedBySearchLock(script, cardData, ps, playerIdx) {
     if (!script || !ps) return false;
@@ -17346,6 +17349,7 @@ class GameEngine {
         await this.runHooks(HOOKS.ON_BOARD_CARD_TO_HAND, { bewegtName: cardName, bewegteKarte: opts.vonInst || null, vonZone: _kaVon, vonSeite: _seite, handSeite: pi, quelleSeite: opts.quelleSeite, _skipReactionCheck: true });
       });
     }
+    if (opts.vonInst && inst) this._gewaehrungenMitnehmen(opts.vonInst, inst, pi);
     if (opts.vonInst) {
       try { loadCardEffect(cardName)?.beimRueckgangInHand?.(this, ps, idx, opts.vonInst); }
       catch (err) { console.error(`[beimRueckgangInHand] ${cardName} threw:`, err.message); }
@@ -17354,6 +17358,21 @@ class GameEngine {
     this.log('card_added_to_hand', { player: ps.username, ...(opts.geheim ? {} : { card: cardName }), by: opts.source || null, from: opts.von || null });
     this.sync();
     return inst;
+  }
+
+  /**
+   * Eine noch offene „… as an additional Action this turn"-Gewährung (Deepsea Primordium) gilt auch, wenn ihr Geber das Brett verlässt: die Handkopie übernimmt sie, sonst ginge sie mit der
+   * ausgetragenen Brettinstanz verloren (Zerstören und der zentrale Move behalten die Instanz ohnehin). Nicht für Gewährungen an EINEN Hero.
+   */
+  _gewaehrungenMitnehmen(von, zu, pi) {
+    if (this.kontrolleurVon(von) !== pi) return;
+    for (const [typeId, n] of this._instAAEntries(von)) {
+      const c = this._additionalActionTypes[typeId];
+      if (!(n > 0) || !c?.expiresAtTurnEnd || c.heroRestricted) continue;
+      (zu.counters.aaGrants || (zu.counters.aaGrants = {}))[typeId] = n;
+      if (von.counters.aaGrants) von.counters.aaGrants[typeId] = 0;
+      this._syncAAMirror(zu); this._syncAAMirror(von);
+    }
   }
 
   /**
@@ -22124,6 +22143,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     try { if (require('./_alice-shared').canShareInto(this, pi, heroIdx, zoneSlot, cardName, seite)) return 'teilen'; }
     catch (err) { console.error('[canShareInto]', cardName, err.message); }
     return null;
+  }
+
+  /** Hebt das Skript dieser Creature Stufe und freie Zone nur auf dem Platz eines Bewohners auf, den sie ersetzt (Deepsea: „into the same Support Zone")? Dann ist sie in einer leeren Zone eine gewöhnliche Beschwörung. */
+  _nurTauschplatz(cardName) { return loadCardEffect(cardName)?.canBypassLevelReq?.nurTauschplatz === true; }
+
+  /** `fn` (synchron) so prüfen, als gäbe es keinen Tauschplatz: die Karte soll in eine leere bzw. geteilte Zone. */
+  _mitLeeremPlatz(fn) {
+    const alt = this._leererPlatz; this._leererPlatz = true;
+    try { return fn(); } finally { this._leererPlatz = alt; }
+  }
+
+  /** Darf dieser Hero die Creature an diesen Platz legen, was die Stufe betrifft (`art` aus `handPlatzArt`)? Falsch nur für Tauschplatz-Karten in einer leeren Zone eines Heroes ohne die Stufe. */
+  _platzStufeOk(pi, cardName, heroIdx, seite, art) {
+    if (art === 'tausch' || !this._nurTauschplatz(cardName)) return !!art;
+    return !!art && this._mitLeeremPlatz(() => this.heroMeetsLevelReq(seite, heroIdx, this._getCardDB()[cardName], seite !== pi ? { levelSourcePi: pi } : {}));
   }
 
   /**
@@ -30565,7 +30599,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const supZones = hps.supportZones[heroIdx] || [];
         const _sc = loadCardEffect(cardName);
         let hasFree = false;
-        for (let z = 0; z < Math.max(3, supZones.length) && !hasFree; z++) hasFree = _sc?.platziertSelbst === true ? (supZones[z] || []).length === 0 : !!this.handPlatzArt(playerIdx, cardName, heroIdx, z, hs);
+        for (let z = 0; z < Math.max(3, supZones.length) && !hasFree; z++) hasFree = _sc?.platziertSelbst === true ? (supZones[z] || []).length === 0 : this._platzStufeOk(playerIdx, cardName, heroIdx, hs, this.handPlatzArt(playerIdx, cardName, heroIdx, z, hs));
         if (!hasFree && _sc?.platziertSelbst === true) hasFree = !!_sc.canBypassFreeZoneRequirement?.(this.gs, playerIdx, heroIdx, cd, this);
         if (!hasFree) continue;
         if (this.getSummonBlockedFor(playerIdx, cardName)) continue;   // auch Teil-Sperren (Grinning Cat auf der Hand, Greatmaw Remora)
@@ -31877,6 +31911,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   validateActionPlay(pi, cardName, handIndex, heroIdx, expectedTypes, opts = {}) {
     const gs = this.gs;
+    if (!this._leererPlatz && Number.isInteger(opts.zoneSlot) && expectedTypes.includes('Creature') && this._nurTauschplatz(cardName)
+        && !(gs.players[opts.charmedOwner ?? pi]?.supportZones?.[heroIdx]?.[opts.zoneSlot] || []).length) {   // Deepsea in eine leere Zone: ohne die Ausnahmen des Tauschplatzes prüfen
+      return this._mitLeeremPlatz(() => this.validateActionPlay(pi, cardName, handIndex, heroIdx, expectedTypes, opts));
+    }
     if (opts.fromCreation && gs.players[pi] && !gs.players[pi]._spielfrageNichtAusHand) return spielfrageNichtAusHand(gs.players[pi], () => this.validateActionPlay(pi, cardName, handIndex, heroIdx, expectedTypes, opts));   // Tore, die Handkarten zählen: die Karte liegt nicht auf der Hand
     // ★ W85c: ein VERZÖGERTER Zauber (Ghostly Warning, Atta) wirkt am Ende eines Zuges, in dem sein Wirker NICHT am Zug ist (Atta: Ende des GEGNERZUGES) und in der End-Phase. Ein Sofort-Guss
     // innerhalb davon (Chaos Magic prüft den gefundenen Spell mit `kannSofortWirken`) darf daran nicht scheitern: `gs._verzoegertWirkt` = Sitz des Wirkers, nur während des Gusses gesetzt.
@@ -33023,7 +33061,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const zonenPs = _leihSeite != null ? this.gs.players[_leihSeite] : ps;
       if (!zonenPs.supportZones[heroIdx]) zonenPs.supportZones[heroIdx] = [[], [], []];
       const platzArt = this.handPlatzArt(playerIdx, cardName, heroIdx, zoneSlot, _leihSeite ?? playerIdx);   // auch der Platz einer anderen Creature (Deepsea, Suspicious Monster), wie beim normalen Spielen
-      if (!platzArt) return { retry: true };
+      if (!platzArt || !this._platzStufeOk(playerIdx, cardName, heroIdx, _leihSeite ?? playerIdx, platzArt)) return { retry: true };
       const absichtZurueck = this.handPlatzAbsicht(playerIdx, platzArt, { heroIdx, slotIdx: zoneSlot, heroOwner: _leihSeite ?? playerIdx });
 
       quelle.splice(handIndex, 1);
@@ -47062,6 +47100,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Seite wird einfach ausgeblendet, aber der Effekt ist, sofern es
     // legale Ziele gibt, auf der eigenen Seite nutzbar."
     if (!script.stealsOpponentCards && !script.takesControlOfTargets) return -1;
+    // Beim NAMEN gefragt wird das Spielen einer Handkarte: eine Creature zu beschwören aktiviert den Effekt nicht — ihr Einsatz-Effekt fragt Boris selbst (Deepsea Succubus), ihr aktiver über das Skript.
+    if (typeof cardNameOrScript === 'string' && this._getCardDB()[cardNameOrScript]?.cardType === 'Creature') return -1;
     if (typeof script.borisAusnahme === 'function' && script.borisAusnahme(this, playerIdx, stufe)) return -1;   // die Karte hat ein Ziel, das Boris nicht schützt (Mine! Mine! Mine!: ursprünglich meins)
     const oppIdx = this.opponentOf(playerIdx);
     const boris = loadCardEffect('Boris, the Guardian of Blackport');

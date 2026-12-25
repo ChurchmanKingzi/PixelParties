@@ -215,7 +215,7 @@ module.exports = {
         const pick = await engine.promptGeneric(pi, {
           type: 'optionPicker',
           title: 'Reincarnation',
-          description: 'Place 2 Pollution Tokens, then choose how to reincarnate.',
+          description: vorab ? 'Choose how to reincarnate.' : 'Place 2 Pollution Tokens, then choose how to reincarnate.',
           options: [
             { id: 'revive',  label: '👼 Revive Hero',     description: 'Bring a defeated Hero back at full HP.' },
             { id: 'restore', label: '🔮 Revive Creature', description: 'Return a Level 4 or lower Creature from your discard pile.' },
@@ -311,7 +311,7 @@ module.exports = {
         // between the pre-check and here, but guard anyway.
         abbruch();
         return;
-      } else if (placementZones.length === 1) {
+      } else if (placementZones.length === 1 || require('./_loader').loadCardEffect(creatureName)?.waehltPlatzSelbst) {   // Dark Deepsea God legt sich in die Zone eines Tributs: keine zweite Zonenfrage
         destZone = placementZones[0];
       } else {
         const zonePick = await ctx.promptZonePick(placementZones, {

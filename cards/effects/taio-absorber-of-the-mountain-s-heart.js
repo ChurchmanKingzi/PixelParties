@@ -204,7 +204,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
   // manually. Order mirrors the helper's checks so future additions
   // to the eligibility contract stay easy to backport here.
   if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return out;   // Knight of Kings [B]: nur die Hand
-  for (const name of ps.mainDeck || []) {
+  for (const name of [...(ps.mainDeck || [])].sort((a, b) => a.localeCompare(b))) {   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     if (seen.has(`${name}|deck`)) continue;
     const cd = cardDB[name];
     if (!cd) continue;

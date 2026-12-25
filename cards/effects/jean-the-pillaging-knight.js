@@ -71,7 +71,7 @@ module.exports = {
       const need = Math.min(BONUS_MILL, oppPs.mainDeck.length);
       const chosen = [];
       const pool = oppPs.mainDeck.slice();
-      const gallery = [...new Set(pool)].map(name => ({ name, source: 'deck', count: pool.filter(n => n === name).length }));
+      const gallery = [...new Set(pool)].sort((a, b) => a.localeCompare(b)).map(name => ({ name, source: 'deck', count: pool.filter(n => n === name).length }));
       const picked = await engine.promptGeneric(oppIdx, {
         type: 'cardGalleryMulti',
         cards: gallery,

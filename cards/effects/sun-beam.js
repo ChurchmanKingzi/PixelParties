@@ -174,12 +174,13 @@ module.exports = {
         maxNonOwnSupport: freeZones,
       });
 
-      if (!selectedIds || selectedIds.length === 0) {
+      const verpufft = engine.verpuffteZiele('Sun Beam');   // in der ersten Runde geschützte Karten: gewählt, also zählen sie für die Pollution Tokens (wie gerettete)
+      if ((!selectedIds || selectedIds.length === 0) && !verpufft) {
         gs._spellCancelled = true;
         return;
       }
 
-      const gewaehlt = selectedIds.map(id => targets.find(t => t.id === id)).filter(Boolean).slice(0, maxTotal);   // W5b-B5: Obergrenze (Ida: 1) serverseitig durchsetzen
+      const gewaehlt = (selectedIds || []).map(id => targets.find(t => t.id === id)).filter(Boolean).slice(0, maxTotal);   // W5b-B5: Obergrenze (Ida: 1) serverseitig durchsetzen
       // Darion: aus einem Equip-Stapel koennen MEHRERE Karten gewaehlt sein (`gewaehlteInstanzen`); jede Karte zaehlt einzeln fuer die Obergrenzen (Gesamtzahl, fremde Karten <= freie Zonen).
       const picked = [];
       let fremde = 0;
@@ -191,7 +192,7 @@ module.exports = {
           picked.push({ ...t, _cardInstance: inst, cardInstance: inst, cardName: inst.name });
         }
       }
-      if (picked.length === 0) { gs._spellCancelled = true; return; }
+      if (picked.length === 0 && !verpufft) { gs._spellCancelled = true; return; }
 
       // ── Descending orbital beam animation on every target ──
       for (const t of picked) {
@@ -223,7 +224,7 @@ module.exports = {
       await engine._delay(900);
 
       // ── Destroy each target via the correct removal path ──
-      let destroyed = 0;
+      let destroyed = verpufft;
       // ★ v1057 („Enhanced Guard Dog"): Zerstoerungs-Klammer. Zaehlt die
       // GEWAEHLTEN Ziele je Seite (`jeSeite`) — trifft es genau eine
       // Karte der Dog-Seite, darf er feuern.

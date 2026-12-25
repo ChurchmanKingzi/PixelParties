@@ -140,6 +140,7 @@ module.exports = {
         seen.add(name);
         gallery.push({ name, source: 'deck', count });
       }
+      gallery.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
       if (gallery.length === 0) return;
 
       const pick = await engine.promptGeneric(pi, {
