@@ -132,7 +132,7 @@ module.exports = {
       gezeigt = gezeigt.filter((_, i) => i !== gi);
       await engine.handZugangFenster(pi, wahl, { source: CARD_NAME, von: 'deck' });
       const res = await engine.performImmediateActionAnyHero(pi, {
-        title: CARD_NAME,
+        title: CARD_NAME, erzwingbar: true,
         description: `Play "${wahl}" as an additional Action (if possible). If you cancel, it is deleted.`,
         allowedCardTypes: ['Spell'],
         cardNameFilter: (n) => n === wahl,

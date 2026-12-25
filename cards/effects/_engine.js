@@ -8421,11 +8421,13 @@ class GameEngine {
 
   /**
    * Gilt Blinded fuer diesen Effekt ueberhaupt NICHT (Ausnahmen)? `true` = ignoriert Blinded.
-   * • Effekte „can be used in spite of any negative status effects" (Outbreak, `canPlayDespiteStatuses`);
+   * • Effekte „can be used in spite of any negative status effects" (Outbreak, `canPlayDespiteStatuses`); derselbe Wortlaut an der Rückkehr von Ghostly Warning/Atta (`gs._verzoegertTrotz`);
    * • Karten/Helden mit „can always choose any target" / Truth-Seeing Eye (`_sourceIgnoresTargetingRestrictions`: sie heben jede Wahl-Sperre auf, auch die der Blendung).
    */
   _blindAusgenommen(pi, seite, heroIdx, cardData) {
     if (!cardData) return false;
+    const v = this.gs._verzoegertTrotz;   // „performs that Spell …, in spite of any negative status effects" (Ghostly Warning, Atta): nur dieser Spell dieses Heroes
+    if (v && v.name === cardData.name && v.pi === pi && v.seite === seite && v.heroIdx === heroIdx) return true;
     if (this._mitWirker(pi, heroIdx, seite, () => this._spielTrotzStatus(pi, heroIdx, cardData))) return true;   // `pi` = Kontrolleur, `seite` = Brettseite des Helden (geliehener Held)
     return this._sourceIgnoresTargetingRestrictions({ name: cardData.name, owner: seite, controller: seite, heroIdx });
   }
@@ -32885,6 +32887,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       panelPlacement: 'oppSide',
       title: config.title || 'Immediate Action',
       description: config.description || `Use an action with ${hero.name}!`,
+      ...(config.erzwingbar ? { erzwingbar: true } : {}),
       cancellable: config.cancellable !== false,   // `cancellable: false` = Pflichtaktion (You are the Chosen One!!!: „Immediately perform …" ist nicht optional)
       _bereitsVersucht,
     });
@@ -34601,6 +34604,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       panelPlacement: 'oppSide',
       title: config.title || 'Immediate Action',
       description: config.description || 'Use an Action with any Hero!',
+      ...(config.erzwingbar ? { erzwingbar: true } : {}),
       cancellable: config.cancellable !== undefined ? config.cancellable : false,
       // Der Client schaltet diese Handkarte sofort „scharf": passende Helden und
       // freie Support Zones leuchten und sind anklickbar, ohne die Karte erst
@@ -34720,6 +34724,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         let res = null;
         try { res = await spec.resolve(this, pi, { cardName: name, handIdx, ...opts }); }
         catch (err) { console.error(`[startingHand] ${name} warf:`, err.message); }
+        // Hat diese Kopie die Hand verlassen (Traveler beschworen), zählt sie nicht mehr als abgearbeitete Handkopie: sonst ginge die nächste Kopie leer aus.
+        if ((ps.hand || []).filter(n => n === name).length < aufDerHand) behandelt.set(name, schonBehandelt);
         if (res && Array.isArray(res.counted)) queue.push(...res.counted);
       }
     } finally {
@@ -45955,9 +45961,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Eine erzwungene Auflösung (Friedhelm, Kohta, Learning …) verbietet den ABBRUCH der Karte, nicht das Aufhören bei „any number" („✓ Done", Weapon Storm) und nicht den
    * Verzicht auf ein „you may", das erst NACH dem Treffer der laufenden Attack/des laufenden Spells kommt (Thieving Strike, Loot the Princess): solche Wahlen bleiben ablehnbar.
+   * Ebenso die angebotene Zusatzhandlung (`performImmediateAction(AnyHero)`); ist sie selbst der Effekt (Guardian Beast Hu, Sticky Wand, Furious Anger …), steht dort `erzwingbar: true`.
    */
   _verzichtWahl(cfg) {
     if (/\b(done|stop)\b/i.test(cfg?.cancelLabel || '')) return true;
+    if (cfg?.type === 'heroAction' && cfg.cancellable && !cfg.erzwingbar) return true;   // „You may (then) immediately perform …" (Finders Keepers, The Master's Plan …)
     const log = this.gs?._spellDamageLog;
     return !!log?._karte && !this.fremdImGuss() && (log._treffer || []).some(t => t.art);
   }

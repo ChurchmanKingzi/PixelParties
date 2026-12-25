@@ -215,7 +215,7 @@ module.exports = {
     // player cancelled — in either case we DON'T lock the Hero
     // (the "if you do" rider didn't trigger).
     const result = await engine.performImmediateAction(pi, targetHi, {
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: `${targetHero.name} may perform an additional Action — but cannot perform any other Actions this turn.`,
       ...(target.owner !== pi ? { heroOwner: target.owner } : {}),   // W33a: übernommener Gegnerheld (Brettseite)
     });

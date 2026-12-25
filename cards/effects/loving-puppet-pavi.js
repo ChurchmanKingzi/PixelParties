@@ -74,7 +74,7 @@ module.exports = {
 
     const vorher = new Set(engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT).map(c => c.id));
     const res = await engine.performImmediateActionAnyHero(pi, {
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: 'You may summon a Creature from your hand as an additional Action — its current and max HP become 1.',
       allowedCardTypes: ['Creature'],
       skipAbilities: true,
