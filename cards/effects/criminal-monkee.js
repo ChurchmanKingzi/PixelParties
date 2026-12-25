@@ -282,7 +282,7 @@ module.exports = {
         );
         if (!res && engine.raeumtNegiert(CARD_NAME)) return;   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel
         if (!res) {
-          await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+          engine.handkarteZurueck(pi, CARD_NAME, q);   // Rückgabe, kein „add" (Vampire on Fire); aus Crestinas Vorrat dorthin zurück
           engine.log('criminal_monkee_fizzle', { player: ps.username, reason: 'place_refused' });
           return;
         }

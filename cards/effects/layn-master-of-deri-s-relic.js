@@ -41,9 +41,8 @@
 //  • Free-zone enumeration includes dead Heroes'
 //    columns — `h.hp <= 0` is NOT a filter here,
 //    matching the spec's "even in Support Zones
-//    of dead or incapacitated Heroes" carve-out.
-//    Empty hero slots (no `h.name`) are still
-//    excluded — there's no column at all there.
+//    of dead or incapacitated Heroes" carve-out;
+//    the column of a deleted Hero counts, too (Nr. 117).
 //
 //  • Manual placement (splice discard → push to
 //    supportZones → `_trackCard` → mark
@@ -66,6 +65,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, sameCardName } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
 
 const CARD_NAME      = 'Layn, Master of Deri\'s Relic';
 const TARGET_LEVEL   = 1;
@@ -81,9 +81,8 @@ function hasEligibleCreature(engine, pi, ps, cardDB) {
 
 /**
  * Collect every free Support Zone slot across the player's Heroes —
- * INCLUDING dead / incapacitated Heroes. Per spec, Layn's rally can
- * reinforce zones on a fallen Hero's column. Only empty hero slots
- * (no `h.name`) are excluded; those columns don't exist.
+ * INCLUDING dead / incapacitated Heroes and the columns of DELETED
+ * Heroes („place" braucht keinen Hero, Spielgestalter 25.12.2026, Nr. 117).
  */
 function collectFreeZones(engine, pi, cardName) {
   // W16f (H02-25): „Heroes you control" = nach KONTROLLE (Styx 28.9.), nicht nach Spalte: ein an den Gegner abgegebener eigener Held
@@ -92,14 +91,12 @@ function collectFreeZones(engine, pi, cardName) {
   const out = [];
   for (const z of engine.beschwoerZonenFuer(pi, cardName, { nachKontrolle: true, auchGeloeschte: true, platzAus: 'discard' })) {
     const h = engine.gs.players[z.owner]?.heroes?.[z.heroIdx];
-    if (!h?.name) continue;
-    const koTag = h.hp <= 0 ? ' (KO)' : '';
     out.push({
       owner: z.owner,
       ownerIdx: z.owner,
       heroIdx: z.heroIdx,
       slotIdx: z.slotIdx,
-      label: `${h.name}${koTag} — Slot ${z.slotIdx + 1}${z.shared ? ` (×${z.stackDepth})` : ''}`,
+      label: `${spaltenName(h, z.heroIdx)} — Slot ${z.slotIdx + 1}${z.shared ? ` (×${z.stackDepth})` : ''}`,
     });
   }
   return out;

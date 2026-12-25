@@ -84,11 +84,11 @@ function quelleZaehlt(engine, source, type) {
   if (['status', 'poison', 'burn', 'creature', 'artifact'].includes(String(type || ''))) return false;
   const { isCreatureSource, quelleIstAttackOderSpell } = require('./_hooks');
   if (isCreatureSource(engine, source)) return false;
+  if (quelleIstAttackOderSpell(engine, source, type)) return true;   // auch ein Artifact-/Potion-Effekt „treated as an Attack" (Crusader's Arm-Cannon, Sword in a Bottle …)
   const cd = source.name ? engine._getCardDB()[source.name] : null;
   const typ = String(cd?.cardType || '');
   if (/Creature|Artifact|Potion|Token/.test(typ)) return false;
   if (/Attack|Spell|Hero|Ability/.test(typ)) return true;
-  if (quelleIstAttackOderSpell(engine, source, type)) return true;
   return type === 'attack' || type === 'hero' || /_spell$/.test(String(type || ''));
 }
 

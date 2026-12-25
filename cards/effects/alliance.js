@@ -263,19 +263,24 @@ module.exports = {
       }
       if (kandidaten.length === 0) return;
 
-      let wahl = kandidaten[0];
+      let wahl = null;
       const fest = waehler === pi && gs._forcedDamageTarget?.type === 'hero' ? kandidaten.find(k => k.owner === gs._forcedDamageTarget.owner && k.heroIdx === gs._forcedDamageTarget.heroIdx) : null;
       if (fest) { wahl = fest; delete gs._forcedDamageTarget; }   // Niehts Bonus-Attack: dasselbe Ziel
-      else if (kandidaten.length > 1) {
+      else {   // auch bei nur einem Kandidaten eine Wahl: „chosen/targeted by an Attack" (Frost Rune, Cool Tech Jetpack …) darf antworten
         const ids = await engine.promptEffectTarget(waehler, kandidaten, {
           maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
           title: CARD_NAME,
           description: "Choose the opponent's Hero to ally with. You two cannot choose each other with Attacks or non-Support Spells.",
           confirmLabel: '🤝 Ally',
           cancellable: false,   // pflichtwahl: „choose a Hero your opponent controls" — die Karte liegt schon an ihrem Wirt
-          sourceCard: CARD_NAME,
-          _skipPostTargetReactions: true,
+          sourceCard: ctx.card,
         });
+        if (gs._spellNegatedByEffect) {   // die Attack wurde in der Zielwahl negiert: kein Bündnis, die Karte geht in die Ablage
+          if (inst.zone === 'support') await engine.actionDestroyCard({ name: CARD_NAME, owner: pi, controller: pi }, inst);
+          engine.sync();
+          return;
+        }
+        if (inst.zone !== 'support') return;
         wahl = kandidaten.find(k => k.id === ids?.[0]) || kandidaten[0];
       }
 

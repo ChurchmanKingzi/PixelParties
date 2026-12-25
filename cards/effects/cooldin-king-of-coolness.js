@@ -150,6 +150,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
     // v1323: aus dem DECK gespielt ist kein Spiel „from their hand" —
     // The Master's Plan darf dann nicht negieren.
     fromBoard: !!fromDeck,
+    stufeEgal: true,   // „regardless of its level": Shamanic Curse/Celia können sie nicht zu hoch machen
   });
   // ★ v1328: gefizzelt (Cooldin waehrend der Kette handlungsunfaehig) —
   // derselbe Ausgang wie eine Negation; die Logzeile schreibt die Engine.
