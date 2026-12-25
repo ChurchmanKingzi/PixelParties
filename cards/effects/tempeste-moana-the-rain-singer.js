@@ -148,7 +148,7 @@ module.exports = {
       if (tgtHero && tgtHero.hp > 0) await ctx.dealDamage(tgtHero, schaden, 'hero');
     } else if (target.cardInstance) {
       await engine.actionDealCreatureDamage(
-        { name: CARD_NAME, owner: pi, heroIdx },
+        { name: CARD_NAME, owner: pi, heroIdx, heroOwner: feld },
         target.cardInstance, schaden, 'hero',
         { sourceOwner: pi, canBeNegated: true },
       );

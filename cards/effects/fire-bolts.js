@@ -260,7 +260,7 @@ module.exports = {
       await engine.resolveRecoil({
         cardName: 'Fire Bolts',
         ownerIdx: pi,
-        heroIdx,
+        heroIdx, heroOwner: ctx.cardHeroOwner ?? pi,
         damage: recoilDamage,
         enhanced,
         damageType: 'destruction_spell',

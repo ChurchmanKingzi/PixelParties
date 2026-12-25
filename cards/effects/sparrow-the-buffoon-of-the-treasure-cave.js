@@ -212,14 +212,14 @@ async function bearbeite(engine, pi, feld, heroIdx, name, key) {
     engine.legeInStapel(ps, 'discard', name, { still: true });
     engine._trackCard(name, pi, 'discard');
     engine.sync();
-    engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+    engine.zwangBeginnen(pi);
     let res = null;
     try {
       res = await engine._castSpellImmediately(pi, w.heroIdx, name, {
         fromZone: 'deck', pool: [name], poolIndex: 0, bereitsInAblage: true, pruefen: true, by: CARD_NAME,
         ...(w.feld !== pi ? { heroOwner: w.feld } : {}),
       });
-    } finally { engine._forceNonCancellable--; }
+    } finally { engine.zwangBeenden(); }
     engine.log('sparrow_treasure_cast', { player: ps.username, card: name, ok: !!(res && !res.cancelled) });
     return true;
   }

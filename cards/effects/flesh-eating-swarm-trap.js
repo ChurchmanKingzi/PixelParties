@@ -31,13 +31,13 @@ function kannWirken(gs, pi, engine) {
 
 
 /** Schwarm auf den Helden und 150 Schaden. */
-async function beissen(engine, pi, ziel, casterIdx) {
+async function beissen(engine, pi, ziel, casterIdx, casterSeite = pi) {
   const gs = engine.gs;
   const hero = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
   if (!hero?.name || hero.hp <= 0) return;
   engine._broadcastEvent('play_zone_animation', { type: 'flesh_swarm', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1, duration: ANIM_MS + 300 });
   await engine._delay(ANIM_MS * 0.55);
-  const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: typeof casterIdx === 'number' ? casterIdx : -1 };
+  const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: typeof casterIdx === 'number' ? casterIdx : -1, heroOwner: casterSeite };
   await engine.actionDealDamage(quelle, hero, DAMAGE, 'other');
   engine.log('flesh_swarm_bite', { player: gs.players[pi]?.username, hero: hero.name, damage: DAMAGE });
   engine.sync();
@@ -71,7 +71,7 @@ module.exports = {
     if (engine._currentEffectSource) engine._currentEffectSource.chosenHeroHandled = true;   // das Zielfenster ② darf dieselbe Karte nicht noch einmal abfangen
     // „That card's effect becomes …": die Karte ist nicht negiert, sondern gespielt und bezahlt (Artifact-Kosten, Potion wird gelöscht); nur ihr eigener Effekt entfällt — auch als Permanent geht sie in die Ablage.
     engine.negateChainLink(chain, myIndex - 1, { ersetzt: true });
-    await beissen(engine, pi, ziel, eigen?.casterHeroIdx ?? eigen?.heroIdx);
+    await beissen(engine, pi, ziel, eigen?.casterHeroIdx ?? eigen?.heroIdx, eigen?.casterOwner);
   },
 
   // ── ② Wahl im Effekt (Zielfenster) ──────────────────────────────
@@ -99,7 +99,7 @@ module.exports = {
     const t = (targetedHeroes || []).find(x => x && x.type === 'hero');
     if (!t) return null;
     if (engine._currentEffectSource) engine._currentEffectSource.chosenHeroHandled = true;
-    await beissen(engine, pi, { owner: t.owner, heroIdx: t.heroIdx }, opts?.casterIdx);
+    await beissen(engine, pi, { owner: t.owner, heroIdx: t.heroIdx }, opts?.casterIdx, opts?.casterSeite);
     return { effectNegated: true };
   },
 

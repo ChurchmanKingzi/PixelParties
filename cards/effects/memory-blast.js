@@ -98,12 +98,16 @@ module.exports = {
 
   requiresTarget: true,
 
-  /** Unter einem wirksamen Boris des Gegners sind Ziele, die ich zurückholen würde, nicht wählbar — gibt es nur solche, ist der Spell nicht spielbar. */
+  /**
+   * Unter einem wirksamen Boris des Gegners sind Ziele, die ich zurückholen würde, nicht wählbar — gibt es nur solche, ist der Spell nicht spielbar. Ist die Ablage des Gegners leer (0 Schaden), taugt
+   * er nur zum Zurückholen: ohne ein solches Ziel wäre er komplett nutzlos.
+   */
   spellPlayCondition(gs, pi, engine) {
-    if (!engine || !borisSperrt(engine, pi)) return true;
-    const darf = waehlbar(engine, pi);
-    return (gs.players || []).some((p, seite) => (p.heroes || []).some((h, hi) => h?.name && h.hp > 0 && darf({ type: 'hero', owner: seite, heroIdx: hi })))
-      || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && hasCardType(engine.getEffectiveCardData(c), 'Creature')
+    if (!engine) return true;
+    const darf = waehlbar(engine, pi), leer = (gs.players[engine.opponentOf(pi)]?.discardPile || []).length === 0;
+    if (!leer && !borisSperrt(engine, pi)) return true;
+    return (gs.players || []).some((p, seite) => (!leer || seite === pi) && (p.heroes || []).some((h, hi) => h?.name && h.hp > 0 && darf({ type: 'hero', owner: seite, heroIdx: hi })))
+      || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && hasCardType(engine.getEffectiveCardData(c), 'Creature') && (!leer || (c.originalOwner ?? c.owner) === pi)
         && darf({ type: 'equip', owner: engine.physicalSide(c), heroIdx: c.heroIdx, slotIdx: c.zoneSlot, cardInstance: c }));
   },
   // ★ v1107: `neverMultiTarget` ENTFERNT — die Klausel steht nicht mehr
@@ -202,7 +206,7 @@ module.exports = {
       });
 
       if (schaden > 0) {
-        const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx };
+        const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };
         if (target.type === 'hero') {
           const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
           if (hero && hero.hp > 0) {

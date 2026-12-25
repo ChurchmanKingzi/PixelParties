@@ -46,10 +46,10 @@ module.exports = {
     return undefined;
   },
 
-  /** Grauton nach Name: mindestens EINE selbst aufgedeckte Kopie auf der Hand. */
+  /** Grauton nach Name: mindestens EINE selbst aufgedeckte Kopie auf der Hand — und eine weitere Handkarte (sonst 0 Schaden: komplett nutzlos). */
   spellPlayCondition(gs, pi) {
     const ps = gs.players[pi];
-    return (ps?.hand || []).some((n, i) => n === CARD_NAME && kopieOffen(ps, i));
+    return (ps?.hand || []).length > 1 && ps.hand.some((n, i) => n === CARD_NAME && kopieOffen(ps, i));
   },
 
   /** Die konkret gespielte Kopie muss selbst aufgedeckt sein. */
