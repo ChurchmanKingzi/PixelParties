@@ -28,6 +28,7 @@
 //   ④ nach der Flugzeit landet die Karte in der Hand.
 // ═══════════════════════════════════════════
 
+const { wirkendeHandkopie } = require('./_hand-resolve');
 const CARD_NAME = 'Relic in the Sky';
 const HOPT_KEY = 'relic-in-the-sky';
 
@@ -57,7 +58,7 @@ module.exports = {
 
     // ① Anflug, solange Relic noch in der Hand liegt: sie geht gleich
     // hinaus, die Hand ist danach also so gross wie jetzt.
-    const bleibtInHand = (ps.hand || []).includes(CARD_NAME) && !ps._resolvingCard?.fromCreation;
+    const bleibtInHand = wirkendeHandkopie(ps, CARD_NAME).idx >= 0;
     const endGroesse = bleibtInHand ? ps.hand.length : ps.hand.length + 1;
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName: karte, from: 'discard', to: 'hand',
@@ -66,7 +67,7 @@ module.exports = {
     });
     // ② + ③
     engine.sync();
-    await engine.aufloesenderSpellInDieAblage(pi);
+    await engine.aufloesenderSpellInDieAblage(pi, CARD_NAME);
     await engine._delay(650);
 
     // ④

@@ -38,6 +38,7 @@
 
 const { placePollutionTokens, countFreeZones } = require('./_pollution-shared');
 const { hasCardType } = require('./_hooks');
+const { handSizeWithoutResolving } = require('./_hand-resolve');
 
 module.exports = {
   // Zählt als "Spell that places Pollution Tokens" (Als Ruling Juli 2026)
@@ -128,12 +129,8 @@ module.exports = {
       const turnPs = gs.players[turnPlayer];
       if (!turnPs) return;
 
-      // `afterSpellResolved` fires BEFORE the server's post-resolve hand
-      // splice + discard push, so the spell just played is still sitting
-      // in turnPs.hand. Subtract it out — the penalty "2 from hand" per
-      // card text ignores the Spell that triggered Acid Rain.
-      const spellStillInHand = turnPs._resolvingCard ? 1 : 0;
-      const effectiveHandSize = (turnPs.hand || []).length - spellStillInHand;
+      // Der auslösende Spell liegt noch auf der Hand, ist aber keine Handkarte mehr (auch nicht als Zusatz-Guss, samt der Karte, die ihn gewährt).
+      const effectiveHandSize = handSizeWithoutResolving(turnPs);
       const canDelete = effectiveHandSize >= 2;
       // „one of their Heroes' free Support Zones“: lebende Heroes; ★ W61a: Helden mit Diver Helmet sind von Areas ausgenommen → ihre Zonen zählen nicht.
       const zoneOpts = { aliveOnly: true, excludeHero: (hi, seite) => engine.heldIstVonAreasAusgenommen(seite, hi) };
@@ -178,8 +175,7 @@ module.exports = {
         const res = await placePollutionTokens(engine, turnPlayer, 1, 'Acid Rain', { promptCtx: promptCtxShim, ...zoneOpts });
         // ★ W61a: Helm kam nach der Wahl und nahm die letzte Zone weg → die Strafe fällt auf „2 Karten löschen" zurück (falls möglich).
         if (res.placed === 0) {
-          const handJetzt = (turnPs.hand || []).length - (turnPs._resolvingCard ? 1 : 0);
-          if (handJetzt >= 2) chosen = 'delete';
+          if (handSizeWithoutResolving(turnPs) >= 2) chosen = 'delete';
         }
       }
       if (chosen !== 'token') {

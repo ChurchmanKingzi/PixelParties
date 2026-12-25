@@ -197,7 +197,7 @@ module.exports = {
 
     // ── Perform the Fireball from hand, ignoring its level. ──
     const protokollZurueck = engine.eigenesZielprotokoll(FIREBALL);
-    delete gs._spellPlacedOnBoard;
+    const _rahmen = engine.innereAufloesung(FIREBALL, { ps, vorrat: !!engine._rxQuelleFuer(ps, FIREBALL)?.ausVorrat, kreatur: true });
     delete gs._spellCancelled;
     delete gs._spellNegatedByEffect;
     const cardDB = engine._getCardDB();
@@ -231,6 +231,7 @@ module.exports = {
     } catch (err) {
       console.error(`[${CARD_NAME}] sub-Fireball error:`, err?.message || err);
     }
+    const { aufsBrett: placedOnBoard } = _rahmen.ende();
     engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet: die Mission-Ladung zurück (No-op nach der Meldung)
     if (!bezahlt) {
       // Abbruch (Zielwahl oder Opferwahl) bzw. kein Ziel: NICHTS verbraucht — Fireball bleibt auf der Hand, kein Opfer, Einmal-Sperre bleibt frei (`return false`).
@@ -238,7 +239,6 @@ module.exports = {
       subInst.zoneSlot = alteLage.zoneSlot;
       if (subNeu) engine._untrackCard(subInst.id);
       protokollZurueck();
-      delete gs._spellPlacedOnBoard;
       delete gs._spellCancelled;
       delete gs._spellNegatedByEffect;
       engine.sync();
@@ -246,13 +246,11 @@ module.exports = {
     }
     // Der Fireball verschwand während des Opfer-Fensters aus der Hand: Opfer bezahlt, nichts mehr zu wirken.
     if (!engine.handUndVorratListe(pi).includes(FIREBALL)) {
-      protokollZurueck(); delete gs._spellPlacedOnBoard; delete gs._spellCancelled; delete gs._spellNegatedByEffect;
+      protokollZurueck(); delete gs._spellCancelled; delete gs._spellNegatedByEffect;
       engine.sync();
       return true;
     }
-    const placedOnBoard = !!gs._spellPlacedOnBoard;
     protokollZurueck();
-    delete gs._spellPlacedOnBoard;
     delete gs._spellCancelled;
     delete gs._spellNegatedByEffect;
 

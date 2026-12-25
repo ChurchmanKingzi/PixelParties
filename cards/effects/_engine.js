@@ -51,7 +51,9 @@ const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellRes
 // vor ihnen gleicht `statusAnhaengselAbgleichen` die Status der Anhängsel (Stowaway, Curse …) sofort ab, statt erst im nächsten `sync()`. Bewusst NICHT bei `onStatusRemoved`/`onStatusApplied`:
 // Johannas Heilung der Verbündeten (Auftauen) läuft über diese Meldung und soll VOR dem Ruhen laufen (geheilte Anhängsel gehen in die Ablage); den Rest holt das nächste `sync()`.
 const STATUS_ABGLEICH_HOOKS = new Set(['onHeroKO', 'onCardEnterZone', 'onCardLeaveZone', 'onTurnStart']);
-const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAusHand, getResolvingHandIndex: aufloesenderIndex } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
+const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAusHand, getResolvingHandIndex: aufloesenderIndex, aufloesendeIndizes, wirkendeHandkopie } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
+// Wohin die gerade auflösende KARTE geht (aufs Brett, zurück auf die Hand, schon früh abgelegt): gehört genau EINER Auflösung, verschachtelt über `engine.innereAufloesung`.
+const VERBLEIB_MARKEN = ['_spellPlacedOnBoard', '_spellReturnToHand', '_spellFruehAbgelegt'];
 const { loadCardEffect, nameToFile } = require('./_loader');
 const Stufenmarken = require('./_stufenmarken');   // dauerhafte Stufenmarken je Kartenkopie (Rocky Slime)
 const { schoolSpellSeenThisTurn } = require('./_log-scan-shared');   // Rubin 15.12.2026: „schon ein Spell der Schule diesen Zug?"
@@ -24499,6 +24501,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       const l = this._handIndizesOhneAufloesende(ps);
       return l.length === (ps.hand || []).length ? undefined : l;
     };
+    // Eine eigene Auswahl des Aufrufers verliert ebenso jede auflösende Karte (Chatty Town Guard & Co., über Coffee beschworen: Coffee selbst).
+    if (opts.eligibleIndices !== undefined && (ps._resolvingCard || ps._zusatzAufloesend)) {
+      const liste = opts.eligibleIndices;
+      opts = { ...opts, eligibleIndices: () => { const raus = aufloesendeIndizes(ps); return (typeof liste === 'function' ? liste() : liste)?.filter(i => !raus.has(i)); } };
+    }
     const effektiveHand = () => (opts.eligibleIndices === undefined ? this.handSizeWithoutResolving(playerIdx) : (ps.hand || []).length);
     if (effektiveHand() === 0) return;
 
@@ -29692,16 +29699,37 @@ this._deathWatch = (this._deathWatchStack || []).length
    * unterscheidbar (siehe _hand-resolve) — gesperrt ist genau EINE.
    */
   _istAufloesendeHandkarte(ps, idx, ausVorrat = false) {
-    const rc = ps?._resolvingCard;
-    if (!rc || !!rc.fromCreation !== !!ausVorrat) return false;
-    const { getResolvingHandIndex } = require('./_hand-resolve');
-    return getResolvingHandIndex(ps) === idx;
+    return aufloesendeIndizes(ps, ausVorrat).has(idx);   // auch jede äußere Karte, in der diese gerade auflöst
+  }
+
+  /**
+   * Letzte Sicherung für JEDE Wahl aus der eigenen Hand: eine Karte, die gerade auflöst — auch die äußere, in der diese auflöst (Coffee → Chatty Town Guard) —, ist keine Handkarte und nicht
+   * wählbar. `null`: nichts Wählbares bleibt übrig (wie abgebrochen).
+   */
+  _wahlOhneAufloesende(playerIdx, pd) {
+    const ps = this.gs.players[playerIdx];
+    if (!pd || !ps || !(ps._resolvingCard || ps._zusatzAufloesend)) return pd;
+    if (pd.type === 'handPick' || pd.type === 'pickHandCard' || pd.type === 'forceDiscard' || pd.type === 'forceDiscardCancellable') {
+      const raus = aufloesendeIndizes(ps);
+      const vorher = Array.isArray(pd.eligibleIndices) ? pd.eligibleIndices : (ps.hand || []).map((_, i) => i);
+      const eligibleIndices = vorher.filter(i => !raus.has(i));
+      if (eligibleIndices.length === vorher.length) return pd;
+      if (!eligibleIndices.length && !pd.creationEligibleIndices?.length) return null;
+      return { ...pd, eligibleIndices, ...(pd.minSelect > eligibleIndices.length ? { minSelect: eligibleIndices.length } : {}) };
+    }
+    if ((pd.type === 'cardGallery' || pd.type === 'cardGalleryMulti') && (pd.cards || []).some(c => c?.source === 'hand')) {
+      const laufend = new Set([...aufloesendeIndizes(ps)].map(i => ps.hand[i]));
+      const frei = [...this._handOhneAufloesendeKarte(ps), ...this._handOhneAufloesendeKarte(ps, true)];
+      const cards = pd.cards.filter(c => c?.source !== 'hand' || c.labelSide === 'opp' || c.pileSide === 'opp' || !laufend.has(c.name) || frei.includes(c.name));
+      return cards.length === pd.cards.length ? pd : cards.length ? { ...pd, cards } : null;
+    }
+    return pd;
   }
 
   /** v1405: Hand bzw. Vorrat ohne die gerade auflösende Karte (Namensliste). */
   _handOhneAufloesendeKarte(ps, ausVorrat = false) {
-    const liste = (ausVorrat ? ps?.creationZone : ps?.hand) || [];
-    return liste.filter((_, i) => !this._istAufloesendeHandkarte(ps, i, ausVorrat));
+    const liste = (ausVorrat ? ps?.creationZone : ps?.hand) || [], raus = aufloesendeIndizes(ps, ausVorrat);
+    return liste.filter((_, i) => !raus.has(i));
   }
 
   /**
@@ -32076,7 +32104,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * muss VORHER alles zurueckgebaut haben, was er angefasst hat —
    * Handkarte, HOPT-Stempel, Verfolgungs-Instanz.
    */
-  async _resolveImmediateActionPick(playerIdx, heroIdx, hero, actionResult, config = {}, angebot = {}) {
+  async _resolveImmediateActionPick(...args) {
+    const zurueck = this._heldWirkt();   // die geschenkte Action führt der HERO aus, auch wenn eine Creature sie gibt (Guardian Beast Hu, Ellie, Cute Familiar)
+    try { return await this._sofortaktionAusfuehren(...args); } finally { zurueck(); }
+  }
+
+  async _sofortaktionAusfuehren(playerIdx, heroIdx, hero, actionResult, config = {}, angebot = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps) return { played: false };
     const activatableHeroEffects = angebot.activatableHeroEffects || [];
@@ -32379,7 +32412,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       let r;
       try {
       r = await this._castSpellImmediately(playerIdx, heroIdx, cardName, {
-        fromZone: 'hand', pool: quelle, poolIndex: handIndex, by: config.title, excludeTargets: config.excludeTargets,
+        fromZone: 'hand', pool: quelle, poolIndex: handIndex, by: config.title, excludeTargets: config.excludeTargets, heldWirkt: true,
         zusageEintrag: zusage,   // v1303: Auftritt beim BEGINN der Aufloesung
         alsZusatzaktion: true,   // v1352: als ausgefuehrte Aktion melden
         ohneMissionLadung: true,   // die geschenkte Zusatzaktion (Coffee, Junshi …) hat ihre Mission-Ladung schon bei der Wahl gebucht (`performImmediateAction`, Spielgestalter 14.12.2026)
@@ -32888,6 +32921,41 @@ this._deathWatch = (this._deathWatchStack || []).length
     return { negated: !!kette.negated || !!kette.fizzled, negatedToDeleted: !!kette.negatedToDeleted && !!kette.negated, fizzled: !!kette.fizzled && !kette.negated, kette };
   }
 
+  /**
+   * ★ RAHMEN EINER INNEREN AUFLÖSUNG (Themenrunde „Effekt im Effekt", 25.12.2026). Löst eine Karte auf, WÄHREND eine andere noch auflöst (Sofort-Guss, Learning, Taio, Love Shot, Zi, Chaos
+   * Magic, Magic Mirror, Cooldin …), gehört der Zustand „gerade auflösende Karte" der INNEREN: wohin sie geht (`VERBLEIB_MARKEN`: aufs Brett, zurück auf die Hand, schon abgelegt), dass sie keine
+   * Handkarte mehr ist, und WER sie wirkt. Jeder solche Weg öffnet darum genau diesen Rahmen VOR den Aktivierungskosten und schließt ihn mit `ende()` (im `finally`, idempotent): das liefert
+   * den Verbleib der inneren Karte und stellt den Stand der äußeren wieder her.
+   *
+   * `ps`: die Karte liegt während des Gusses noch auf der Hand dieses Spielers (`vorrat`: in Crestinas Vorrat). `heroIdx`: der wirkende Hero. Wirker ist ein HERO, nie die Creature, deren
+   * Effekt gerade läuft (Guardian Beast Hu, Ellie, Cute Familiar geben ihm nur die Action); nur wenn eine Creature den ÄUSSEREN Spell wirkt (Skeleton Priest, Demon's Gate …), ist sie auch
+   * in dessen Folgeguss „the user". `held: true`: es wirkt auf jeden Fall ein Hero (Taio, Learning, geschenkte Action); `kreatur: true`: auf jeden Fall die Creature (Chaorc Friendly Fireballer).
+   * @returns {{ ende: () => { aufsBrett: boolean, zurueck: boolean, weg: boolean } }}  `weg`: die Karte hat die Hand schon selbst verlassen (`aufloesenderSpellInDieAblage`)
+   */
+  innereAufloesung(cardName, { ps = null, vorrat = false, heroIdx = null, held = false, kreatur = false } = {}) {
+    const gs = this.gs, { zusatzBeginnen, zusatzEnden } = require('./_hand-resolve');
+    const aussen = [...VERBLEIB_MARKEN, '_immediateActionContext'].map(k => [k, gs[k]]);
+    for (const k of VERBLEIB_MARKEN) delete gs[k];
+    const wirkerZurueck = !kreatur && (held || gs._spellCasterOverride?.heroIdx !== heroIdx) ? this._heldWirkt() : null;
+    const eintrag = ps ? zusatzBeginnen(ps, cardName, vorrat) : null;
+    let stand = null;
+    return { ende: () => {
+      if (stand) return stand;
+      stand = { aufsBrett: !!gs._spellPlacedOnBoard, zurueck: !!gs._spellReturnToHand && !gs._spellPlacedOnBoard, weg: false };
+      for (const [k, v] of aussen) { if (v === undefined) delete gs[k]; else gs[k] = v; }
+      wirkerZurueck?.();
+      if (eintrag) { zusatzEnden(ps, eintrag); stand.weg = eintrag.weg; }
+      return stand;
+    } };
+  }
+
+  /** Ab jetzt wirkt ein HERO, auch mitten im Effekt einer Creature („the attacker"/„the user" ist er, nicht sie). Gibt die Funktion zurück, die den vorigen Wirker wiederherstellt. */
+  _heldWirkt() {
+    const gs = this.gs, vor = ['_spellCasterCreature', '_spellCasterOverride'].map(k => [k, gs[k]]);
+    for (const [k] of vor) delete gs[k];
+    return () => { for (const [k, v] of vor) { if (v === undefined) delete gs[k]; else gs[k] = v; } };
+  }
+
   async _castSpellImmediately(playerIdx, heroIdx, cardName, opts = {}) {
     const _rahmen = this.aktionBeginnt(playerIdx, cardName);
     try { return await this.alsTeilaktion(() => this._sofortGuss(playerIdx, heroIdx, cardName, opts)); }
@@ -32989,6 +33057,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       ? this.getWisdomDiscardCost(wirkerSeite, heroIdx, cardData,
           (fromZone === 'hand' && pool === ps.hand) ? poolIndex : undefined,
           wirkerSeite !== playerIdx ? playerIdx : undefined) : 0;   // wie doPlaySpell: Seite des Wirkers; W15b (C2): konkrete Handkopie; W16a (Frage 6): auch beim geliehenen Helden (Hand des Kontrolleurs)
+    const _rahmen = this.innereAufloesung(cardName, { ps: fromZone === 'hand' && (pool === ps.hand || pool === ps.creationZone) ? ps : null, vorrat: pool === ps.creationZone, heroIdx, held: !!opts.heldWirkt });
     this.gs._immediateActionContext = true;
     // ★ v1469 (Als Befund 28.9.: „Bartas hat mich nicht gepromptet, ein
     // zweites Ziel mit ‚Phoenix Tackle' anzugreifen"). Der Sofort-Guss
@@ -33021,8 +33090,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // die erste bestaetigte Abfrage oder das Ende der Aufloesung (ein
     // Abbruch in der Zielwahl verraet nichts), bei der CPU sofort (sie
     // hat nichts zu verbergen, und der Auftritt soll der Wirkung vorangehen).
-    let _placedVorher = false, _aufsBrett = false;   // v1364
-    let _zurueckVorher = false, _kehrtZurueck = false;   // Rocket Fist
+    let _aufsBrett = false, _kehrtZurueck = false;   // Verbleib DIESER Karte (`innereAufloesung`): aufs Brett (Attachment, Area) bzw. zurück auf die Hand (Rocket Fist)
     let _buddyTicket = null;   // W67a: Inyas Fantasy Buddy (gesetzt vor `afterSpellResolved`)
     const _auftritt = this.gussAuftrittBeginnen(cardName, playerIdx);   // v1339: gemeinsamer Helfer
     // Als Vorgabe 29.9.: Wirker-Seite fuer Stufenabfragen (wie doPlaySpell).
@@ -33030,6 +33098,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._wirkerSeite = { pi: playerIdx, heroIdx, heroOwner: wirkerSeite };
     // Liegt die Karte schon in der Ablage (Chaos-Diamond), zaehlt sie sich
     // nicht selbst mit („keine Karte zaehlt sich selbst", `zaehleInAblage`).
+    let _karteWeg = false;   // sie hat die Hand schon selbst verlassen (Live Show, Mass Multiplication …)
     const _gussHandVorher = this.gs._gussAusHand;   // Herkunft des laufenden Sofort-Gusses für `afterSpellPrevented` (`spellFromHand`, Acid Rain)
     this.gs._gussAusHand = fromZone === 'hand' && pool === ps.hand;
     if (opts.bereitsInAblage) this.ablageVerdecken(playerIdx, cardName);
@@ -33073,7 +33142,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       let _pfeileVorher = 0;
       if (!opts.ohneKette && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack')) {
         _pfeileVorher = (hero._armedArrows || []).length;
-        const _pk = await require('./_hand-resolve').mitZusatzAufloesung(fromZone === 'hand' && pool === ps.hand ? ps : null, cardName, () => this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: (fromZone === 'hand' && pool === ps.hand) || !!opts.wieAusHand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature, aktionBezahlt: opts.wieAusHand ? !opts.alsZusatzaktion : undefined }));   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
+        const _pk = await this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: (fromZone === 'hand' && pool === ps.hand) || !!opts.wieAusHand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature, aktionBezahlt: opts.wieAusHand ? !opts.alsZusatzaktion : undefined });   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
         if (_pk.negated) {
           _kettenNegiert = true;
           this.gs._spellNegatedByEffect = true;
@@ -33083,23 +33152,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
       const _onPlay = () => this.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'hand', heroIdx, _skipReactionCheck: true });
-      // ★★ v1364 (Als Befund Sticky Wand + Call of the Deepsea): legt sich
-      // der Sofort-Guss selbst aufs Brett (Attachment → `placeAttachment`
-      // stempelt `gs._spellPlacedOnBoard`), gehoert der Stempel DIESEM Guss.
-      // Vorher blieb er stehen: der Guss warf die Karte trotzdem aus der
-      // Hand in die Ablage (Kopie auf dem Brett UND in der Ablage), und der
-      // aeussere Artefakt-Weg (Sticky Wand) hielt den Stempel fuer seinen
-      // eigenen — die Wand verschwand aus der Hand, ohne in die Ablage zu
-      // gehen. Jetzt: Stempel des aeusseren Wegs retten, eigenen auswerten.
-      _placedVorher = this.gs._spellPlacedOnBoard;
-      delete this.gs._spellPlacedOnBoard;
-      _zurueckVorher = this.gs._spellReturnToHand;   // dieselbe Bauart: „back to your hand" (Rocket Fist) gehört DIESEM Guss — sonst kehrte der nächste Spell aus der Hand zurück
-      delete this.gs._spellReturnToHand;
       delete inst._areaGelegt;   // `placeArea` setzt sie: die Area dieses Gusses lag auf dem Brett
       if (_kettenNegiert) {
         // in der Kette negiert: der Rumpf läuft nie
-      } else if (fromZone === 'hand' && pool === ps.hand) {
-        await require('./_hand-resolve').mitZusatzAufloesung(ps, cardName, _onPlay);
       } else {
         await _onPlay();
       }
@@ -33118,10 +33173,9 @@ this._deathWatch = (this._deathWatchStack || []).length
         // W67a: Ticket für Inyas Fantasy Buddy (Sofort-Guss): Ablage nur, wenn sich die Karte nicht selbst aufs Brett legt / zurück auf die Hand geht / gelöscht wird.
         _buddyTicket = this.neuesBuddyTicket('sofort', {
           ablageErwartet: () => !this.gs._spellPlacedOnBoard && !this.gs._spellReturnToHand && !loadCardEffect(cardName)?.deleteOnUse && !_attaLoescht,
+          nimm: () => this.fruehAbgelegteNehmen(cardName),
         });
-        // Die Karte liegt noch in der Hand, löst aber auf: Santa Klaus & Co. dürfen sie nicht anbieten (`_handIndizesOhneAufloesende`).
-        const _ausHand = fromZone === 'hand' && pool === ps.hand;
-        await require('./_hand-resolve').mitZusatzAufloesung(_ausHand ? ps : null, cardName, () => this.runHooks('afterSpellResolved', {
+        await this.runHooks('afterSpellResolved', {
           // v778: siehe Zwillingsstelle in server.js — wessen Heldenreihe
           // `heroIdx` meint. Der Sofort-Guss laeuft ueber den Helden des
           // Giessers, sofern der Aufrufer nichts anderes sagt.
@@ -33136,7 +33190,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           spellFromHand: fromZone === 'hand' && pool === ps.hand,
           _buddy: _buddyTicket,   // W67a
           _skipReactionCheck: true,
-        }));
+        });
         // ★ 25.10. (Nasty Prank): Hand-Fenster „ein Held hat eine Attack/einen Spell ausgeführt" — erst nach der Auflösung (nicht negiert, nicht abgebrochen).
         if (!this.gs._bartasSecondCast && Number.isInteger(heroIdx) && heroIdx >= 0) {
           await this._checkSpellPerformedHandReactions({
@@ -33166,16 +33220,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       if (_aeussererLog === undefined) delete this.gs._spellDamageLog;
       else this.gs._spellDamageLog = _aeussererLog;
-      // v1364: eigener Brett-Stempel auswerten, aeusseren wiederherstellen.
-      // Als Fix (Al 27.10.): `placeArea` stempelt `_spellPlacedOnBoard` nur, wenn die Area die gerade AUFLÖSENDE Karte ist (`ps._resolvingCard`) — im Sofort-Guss lösen aber meist ein anderer Zauber/ein Artefakt
-      // auf (Aurora Borealis, Difficulty Lever, Time Distortion …): der Stempel fehlte, die Area lag danach zugleich auf dem Brett UND in der Ablage (Dublette, übrige Hand-Instanz). Zählt auch: die Instanz dieses
-      // Gusses ist selbst in der Area Zone gelandet.
-      _aufsBrett = !!this.gs._spellPlacedOnBoard || !!_buddyTicket?.token || inst.zone === ZONES.AREA || !!inst._areaGelegt;   // W67a: Inyas Token ersetzt die Ablage (Karte liegt als Buddy auf dem Brett)
-      if (_placedVorher) this.gs._spellPlacedOnBoard = true;
-      else delete this.gs._spellPlacedOnBoard;
-      _kehrtZurueck = !!this.gs._spellReturnToHand && !_aufsBrett;
-      if (_zurueckVorher) this.gs._spellReturnToHand = true;
-      else delete this.gs._spellReturnToHand;
+      // Als Fix (Al 27.10.): `placeArea` stempelt `_spellPlacedOnBoard` nur, wenn die Area selbst die gerade auflösende Karte ist. Zählt auch: die Instanz dieses Gusses ist in der Area Zone gelandet.
+      const _verbleib = _rahmen.ende();
+      _aufsBrett = _verbleib.aufsBrett || !!_buddyTicket?.token || inst.zone === ZONES.AREA || !!inst._areaGelegt;   // W67a: Inyas Token ersetzt die Ablage (Karte liegt als Buddy auf dem Brett)
+      _kehrtZurueck = _verbleib.zurueck && !_aufsBrett;
+      _karteWeg = _verbleib.weg;
       this.gs._spellResolutionDepth = Math.max(0, (this.gs._spellResolutionDepth || 1) - 1);
       if (cardData.cardType === 'Spell') this._popResolvingSpell();
       if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') this._popResolvingPlay();
@@ -33245,11 +33294,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // der Ablage.
     // Rocket Fist: zurück auf die Hand statt in die Ablage — außer Vampire on Fire löscht sie stattdessen (`_attaLoescht`: derselbe Weg in den Gelöscht-Stapel).
     let _rueckGeloescht = false;
-    if (_kehrtZurueck) {
+    if (_karteWeg) {
+      // Die Karte hat die Hand schon während ihrer Auflösung verlassen (und liegt in ihrem Stapel): keine zweite Kopie nehmen, nichts noch einmal ablegen.
+    } else if (_kehrtZurueck) {
       const _ziel = await this.spielkarteKehrtZurueck(playerIdx, cardName, { ohneMeldung: fromZone === 'deck' });   // aus dem Deck gewirkt: `handZugang` unten meldet den Zugang
       if (_ziel !== 'hand') { _kehrtZurueck = false; if (_ziel === 'geloescht') _attaLoescht = _rueckGeloescht = true; }
     }
-    if (_kehrtZurueck || (_rueckGeloescht && opts.bereitsInAblage)) {
+    if (_karteWeg) { /* s. o. */ }
+    else if (_kehrtZurueck || (_rueckGeloescht && opts.bereitsInAblage)) {
       if (fromZone === 'deck') {   // aus Deck/Ablage gewirkt (Chaos-Diamond): erst jetzt kommt sie auf die Hand; aus der Hand gespielt liegt sie noch dort
         const _ablIdx = opts.bereitsInAblage ? ps.discardPile.lastIndexOf(cardName) : -1;
         if (_ablIdx >= 0) this._takeFromPileCore(playerIdx, ps, ps.discardPile, 'discard', _ablIdx, cardName, {});
@@ -41275,7 +41327,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Ohne Handspiel (Guss durch einen Effekt: Chaos-Diamond …) nennt der Wurf-Stapel die auflösende Karte: legt ein ANDERER Zauber diese Area (Doom Prophecy → Doom Clock), liegt nicht er
     // selbst auf dem Brett — er stempelte sonst `_spellPlacedOnBoard` und verschwand aus der Ablage (Playtest 22.12.2026).
-    const resolvingName = ps._resolvingCard?.name || this._currentResolvingPlayName();
+    // Die INNERSTE laufende Karte (Coffee → Reality Crack → Acid Rain: Reality Crack), nicht die äußere.
+    const resolvingName = this._currentResolvingPlayName() || ps._resolvingCard?.name;
     if (resolvingName && resolvingName !== cardName) {
       cardInstance.counters._skipAfterResolveName = resolvingName;
     }
@@ -45470,6 +45523,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // Stapel-Ausgangssperre (Knight of Kings [B]): Karten, die Deck bzw. Ablage gerade nicht verlassen dürfen, werden nicht angeboten.
     promptData = this._galerieOhneGesperrteStapel(playerIdx, promptData);
+    promptData = this._wahlOhneAufloesende(playerIdx, promptData);
     if (!promptData) return null;
     // ── ERZWUNGENE AUFLOESUNG (v741) ─────────────────────────────────
     // Waehrend einer geschenkten Wiederholung (Kohta) darf der Spieler
@@ -60072,15 +60126,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Besitzers, Hand-Zaehler — und loest `ps._resolvingCard`, damit der
    * Server danach NICHTS davon wiederholt (er findet keinen Handplatz
    * mehr und ueberspringt Flug, Entnahme und Ablage).
-   * Nur fuer die Hand; aus Crestinas Vorrat bleibt es beim Normalweg.
+   * Nur fuer die Hand; aus Crestinas Vorrat bleibt es beim Normalweg. `cardName` immer mitgeben: als Zusatz-Guss (`innereAufloesung`) geht nur diese Karte, die äußere bleibt.
    * @returns {Promise<{ idx, name }|null>}
    */
-  async aufloesenderSpellInDieAblage(pi) {
+  async aufloesenderSpellInDieAblage(pi, cardName = this.gs.players[pi]?._resolvingCard?.name) {
     const ps = this.gs.players[pi];
-    const rc = ps?._resolvingCard;
-    if (!rc || rc.fromCreation) return null;
-    const { getResolvingHandIndex } = require('./_hand-resolve');
-    const idx = getResolvingHandIndex(ps);
+    const { idx, eintrag } = wirkendeHandkopie(ps, cardName);   // die gerade wirkende Karte, nicht die äußere, in der sie auflöst (You are the Chosen One!!! → Finders Keepers)
     if (idx < 0) return null;
     const name = ps.hand[idx];
     const ziel = this._consumeHandCardOrigin(pi, name);
@@ -60091,7 +60142,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     else this._broadcastEvent('play_pile_transfer', { fromOwner: pi, toOwner: ziel, cardName: name, from: 'hand', to: 'discard', fromHandIdx: idx });
     const weg = await this.takeFromPile(pi, 'hand', idx, { source: name });
     if (!weg) return null;
-    ps._resolvingCard = null;
+    if (eintrag) eintrag.weg = true; else ps._resolvingCard = null;
     this.notePlayedFromHand(pi);
     const zielPs = this.gs.players[ziel] || ps;
     if (geloescht) {
@@ -60107,6 +60158,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     return { idx, name: weg.name };
   }
 
+  /** Inyas Fantasy Buddy ersetzt die Ablage der Karte: hat sie die Hand schon früh verlassen, nimmt er sie dort wieder heraus (Ticket `nimm`). */
+  fruehAbgelegteNehmen(cardName) {
+    const f = this.gs._spellFruehAbgelegt;
+    if (!f || f.name !== cardName) return true;
+    delete this.gs._spellFruehAbgelegt;
+    const arr = this.gs.players[f.besitzer]?.discardPile;
+    const i = arr ? arr.lastIndexOf(cardName) : -1;
+    if (i >= 0) this._takeFromPileCore(f.besitzer, this.gs.players[f.besitzer], arr, 'discard', i, cardName, { source: 'Card Game Player Inya' });
+    return true;
+  }
+
   /**
    * Hand-Diebstahl eines Zaubers, der sich dabei verbraucht (Secret Entrance, Gather Intel, Loot the Leftovers …): die auflösende Karte liegt bis zum Ende der Auflösung noch in der Hand
    * und würde genau beim Eintreffen der gestohlenen Karten ausgetauscht — das verschiebt deren Landeplätze. Deshalb geht sie VOR dem Flug in die Ablage (`aufloesenderSpellInDieAblage`),
@@ -60115,11 +60177,10 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _stehlenderSpellFruehAblegen(pi, sourceName) {
     const ps = this.gs.players[pi];
-    const rc = ps?._resolvingCard;
-    if (!rc || rc.fromCreation || !sourceName || rc.name !== sourceName) return false;
-    const cd = this._getCardDB()[rc.name];
-    if (!cd || cd.cardType !== 'Spell' || loadCardEffect(rc.name)?.deleteOnUse) return false;
-    const weg = await this.aufloesenderSpellInDieAblage(pi);
+    if (!sourceName || wirkendeHandkopie(ps, sourceName).idx < 0) return false;
+    const cd = this._getCardDB()[sourceName];
+    if (!cd || cd.cardType !== 'Spell' || loadCardEffect(sourceName)?.deleteOnUse) return false;
+    const weg = await this.aufloesenderSpellInDieAblage(pi, sourceName);
     if (weg) await this._delay(150);       // der Client richtet die Hand neu aus, bevor die Landeplätze der gestohlenen Karten gemessen werden
     return !!weg;
   }
@@ -62122,6 +62183,23 @@ this._deathWatch = (this._deathWatchStack || []).length
     const besitzer = this._handHerkunftFestschreiben(playerIdx, inst) ?? playerIdx;
     inst.zone = ZONES.DISCARD; inst.owner = besitzer; inst.heroIdx = -1; inst.zoneSlot = -1;
     return inst;
+  }
+
+  /**
+   * Eine Creature legt sich in `beforeSummon` selbst aufs Brett (Deepsea-Tausch, Suspicious Monster, Teocuilatl-Opfer, 500 Piranhas): die gespielte Kopie verlässt Hand bzw. Crestinas Vorrat.
+   * Nur, wenn SIE die gerade gespielte Karte ist: in einer geschenkten Sofortaktion oder Effekt-Beschwörung hat der Aufrufer sie schon entnommen, und `_resolvingCard` ist die ÄUSSERE Karte
+   * (Coffee, Attack …), die bis zu ihrem Ende bleibt. Liefert den Platz, von dem sie ging (-1: nichts zu entnehmen).
+   */
+  gespielteCreatureVonDerHand(pi, cardName) {
+    const ps = this.gs.players[pi], rc = ps?._resolvingCard;
+    if (rc?.name !== cardName) return -1;
+    const idx = aufloesenderIndex(ps);
+    if (idx >= 0) {
+      if (rc.fromCreation) this._rxAbgang(ps, { liste: ps.creationZone, ausVorrat: true, idx }); else this.takeFromPileSync(ps, 'hand', idx);
+      this.notePlayedFromHand(pi);
+    }
+    ps._resolvingCard = null;   // der Server nimmt keine zweite gleichnamige
+    return idx;
   }
 
   /**
@@ -65631,6 +65709,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const srcInstId = source.cardInstance?.id ?? source.id;
     if (srcInstId != null && srcInstId === cc.id) return source;
     if (source._creatureCasterForSource?.id === cc.id) return source;
+    if (this._rxLauf?.length && this._rxRahmenFuer(source)) return source;   // eine Reaction/Surprise, die mitten in ihrem Effekt auflöst, wirkt ihr Hero, nicht sie
     if (!this._wirktKreaturDieseQuelle(source, cc)) return source;
     return {
       ...source,

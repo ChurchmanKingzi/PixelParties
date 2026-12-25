@@ -33,7 +33,7 @@
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
 const { HOOKS } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
-const { andereHandIndizes, getResolvingHandIndex, handIndicesWithoutResolving, abortHandResolve } = require('./_hand-resolve');
+const { andereHandIndizes, wirkendeHandkopie, handIndicesWithoutResolving, abortHandResolve } = require('./_hand-resolve');
 const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');   // Ablage unter den Namen, die ihre Karten gerade tragen (umbenannte Prototypes)
 
 const MAX_COPIES = 3;
@@ -219,8 +219,7 @@ module.exports = {
       // fallback `_untrackCard` in that block is idempotent with ours.
       // Nur die EIGENE Kopie: beim direkten Wirken die auflösende Handkarte, bei einem Zusatz-Guss aus der Hand die vorgemerkte. Aus dem Deck gewirkt (Time Distortion, Call for Help) liegt keine
       // auf der Hand — eine zweite Kopie dort bleibt liegen, und der Merker der äußeren Karte bleibt stehen (sie zählt weiter nicht als Handkarte).
-      const eigenerMerker = ps._resolvingCard?.name === ctx.cardName && !ps._resolvingCard.fromCreation;
-      const selfIdx = eigenerMerker ? getResolvingHandIndex(ps) : (ps._zusatzAufloesend || []).includes(ctx.cardName) ? ps.hand.indexOf(ctx.cardName) : -1;
+      const { idx: selfIdx, eintrag } = wirkendeHandkopie(ps, ctx.cardName);
       if (selfIdx >= 0) {
         engine.takeFromPileSync(ps, 'hand', selfIdx);
         engine.notePlayedFromHand(pi);
@@ -228,8 +227,8 @@ module.exports = {
         engine.legeInStapel(besitzerPs, 'discard', ctx.cardName);
         gs._spellFruehAbgelegt = { besitzer: gs.players.indexOf(besitzerPs), name: ctx.cardName };   // Inyas Fantasy Buddy ERSETZT diese Ablage-Karte
         engine._untrackCard(ctx.card.id);
+        if (eintrag) eintrag.weg = true; else abortHandResolve(ps);
       }
-      if (eigenerMerker) abortHandResolve(ps);
       engine.sync();
       await engine._delay(450); // Let the hand → discard auto-animation play.
 

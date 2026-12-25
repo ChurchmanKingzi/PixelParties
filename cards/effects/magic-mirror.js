@@ -233,6 +233,7 @@ module.exports = {
       // Mark this as an immediate/copied play so nested systems know to
       // skip certain once-per-turn restrictions that would otherwise lock
       // the original caster out.
+      const _rahmen = engine.innereAufloesung(sourceCard, { heroIdx: hostHeroIdx, held: true });   // Verbleib und Wirker der Kopie
       gs._immediateActionContext = true;
       gs._magicMirrorBypassLevel = true; // Advisory flag for future use
       const _kopieVorher = engine._spiegelKopieName;
@@ -255,18 +256,13 @@ module.exports = {
       } finally {
         engine._spiegelKopieName = _kopieVorher;
         protokollZurueck();
-        delete gs._immediateActionContext;
         delete gs._magicMirrorBypassLevel;
         kopieStapelBereinigen(engine, ownerIdx, sourceCard, _stapelVorher);   // Selbst-Ablage/-Löschen der Kopie (Forbidden Zone …) hinterlässt keine Karte
         // Die synthetische Instanz ist eine KOPIE, keine Karte: sie verschwindet nach der Ausführung.
         // ★ W16b (A01-pollution-15, Text „performs a copy of it"): sie landet NICHT in der Ablage des Spiegel-Besitzers
         // (sonst Kartenvermehrung + Rückholfutter); das Original liegt in der Ablage seines Spielers. Auf dem Brett
         // platzierte Kopien (`_spellPlacedOnBoard`) kümmern sich selbst um sich.
-        if (!gs._spellPlacedOnBoard) {
-          engine._untrackCard(synthInst.id);
-        } else {
-          delete gs._spellPlacedOnBoard;
-        }
+        if (!_rahmen.ende().aufsBrett) engine._untrackCard(synthInst.id);
       }
     }
 

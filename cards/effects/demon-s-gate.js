@@ -257,12 +257,10 @@ module.exports = {
     gs._spellCancelled = false;
     // Legt sich der Spell selbst aufs Brett (Area: `placeArea`, Attachment: `placeAttachment`), stempelt er `gs._spellPlacedOnBoard` —
     // der Stempel gehört DIESEM Guss (Muster `_castSpellImmediately`): äußeren Stand retten, eigenen auswerten.
-    const placedVorher = gs._spellPlacedOnBoard;
-    delete gs._spellPlacedOnBoard;
+    const _rahmen = engine.innereAufloesung(spellName, { kreatur: true });
     // Ein Attachment, das das Tor wirkt, ist ein Sofort-Guss („as an additional Action"): kein Drop-Hinweis, der Wirker (die Kreatur) ist nicht der Wirt —
     // `_immediateActionContext` lässt den Spieler den Wirt wählen (`preferCaster` entfällt) und gibt Curse die weite Zielliste (Muster `_castSpellImmediately`).
     // Nur für Attachments gesetzt: die Normal-Spells des Tors (Fire Bolts …) laufen unverändert.
-    const sofortVorher = gs._immediateActionContext;
     if ((cd.subtype || '').toLowerCase() === 'attachment') gs._immediateActionContext = true;
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
@@ -273,22 +271,18 @@ module.exports = {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/casts" = „plays", `engine.performKettenfenster`): der von der KREATUR gewirkte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter
       // (Silence, The Master's Plan [aus der Hand], …); Wirker ist die Kreatur (`trotzStatus`: kein Helden-Wirker). Negiert: der Rumpf läuft nie; der Spell gilt als gespielt und geht (wie sonst) in die Ablage.
-      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
-      if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
-        // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
-        platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));
-      } else {
-        platzDanach = handIndex;
-      }
+      // Die Karte liegt noch auf der Hand, ist aber ab dem Kettenfenster keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
+      platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, async () => {
+        const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
+        if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') await script.hooks.onPlay(spellCtx);
+      });
     } catch (err) {
       castError = err;
       console.error(`[Demon's Gate] spell '${spellName}' onPlay threw:`, err.message);
     }
 
     const cancelled = gs._spellCancelled === true;
-    if (sofortVorher === undefined) delete gs._immediateActionContext; else gs._immediateActionContext = sofortVorher;
-    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
-    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
+    const aufsBrett = _rahmen.ende().aufsBrett && !cancelled && !castError;
     // Restore flags so we don't leak this cast's state into any outer
     // flow / next spell.
     gs._spellCancelled = prevCancelled;
@@ -312,8 +306,7 @@ module.exports = {
     // ── Step 3: commit. Spell moves from hand → discard. ──
     // Re-find the actual index (downstream listeners might have
     // shifted the hand — paranoid lookup mirrors Skeleton Priest).
-    const finalIdx = (ausVorrat ? (ps.creationZone || []) : ps.hand)[platzDanach] === spellName ? platzDanach
-      : ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
+    const finalIdx = platzDanach;   // -1: sie hat die Hand schon selbst verlassen
     const gateQuelle = ausVorrat && finalIdx >= 0 ? { liste: ps.creationZone, ausVorrat: true, idx: finalIdx } : null;
     if (finalIdx >= 0 && aufsBrett) {
       // Area/Attachment hat sich selbst aufs Brett gelegt: die Karte verlässt nur die Hand (Flug/Landung zeigt das Brett), KEIN Ablagestapel.

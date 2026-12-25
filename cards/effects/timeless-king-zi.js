@@ -375,8 +375,8 @@ module.exports = {
       // Spell may be an Area / Attachment that PLACES ITSELF on the
       // board. `_spellPlacedOnBoard` is the engine's canonical "this
       // Spell became a board fixture" signal (set by placeArea etc.);
-      // clear it first so we only see THIS sub-cast's result.
-      delete gs._spellPlacedOnBoard;
+      // `innereAufloesung` keeps it (and the outer card's) apart.
+      const _rahmen = engine.innereAufloesung(oppChoice, { heroIdx, held: true });
       const subInst = engine._trackCard(oppChoice, pi, 'hand', heroIdx, -1);
       if (feld !== pi) subInst.heroOwner = feld;
       let placedOnBoard = false;
@@ -425,7 +425,7 @@ module.exports = {
       } finally {
         engine._popResolvingPlay();
       }
-      placedOnBoard = !!gs._spellPlacedOnBoard;
+      placedOnBoard = _rahmen.ende().aufsBrett;
       // „Einmal pro Spiel" erst NACH dem Guss und nur, wenn er nicht abgebrochen wurde (allgemeine Regel Q129: Stempel erst nach dem Commit).
       const _abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
       // Der von Zi gewirkte Spell ist ein BENUTZTER Spell dieses Helden (W36a, wie jeder Sofort-Guss): ein Zaehlschritt je Spell, auch ganz/teil-negiert, ein Abbruch zaehlt nicht
@@ -436,7 +436,6 @@ module.exports = {
       delete gs._spellNegatedByEffect;
       protokollZurueck();
       delete gs._bartasSecondCast;
-      delete gs._spellPlacedOnBoard;
 
       if (placedOnBoard) {
         // Area / Attachment placed itself — it lives on the board now

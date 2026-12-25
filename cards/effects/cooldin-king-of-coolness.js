@@ -124,7 +124,11 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
     if (q && q.ausVorrat) { vorratQ = q; handIndex = q.idx; }
   }
   if (handIndex < 0) return false;
-  const areaNehmen = () => (vorratQ ? engine.rxNimm(ps, vorratQ) : engine.takeFromPileSync(ps, 'hand', handIndex));
+  const areaNehmen = () => {
+    if (vorratQ) return engine.rxNimm(ps, vorratQ);
+    if (ps.hand[handIndex] !== cardName) handIndex = ps.hand.lastIndexOf(cardName);   // die Kette kann die Hand verschoben haben
+    return handIndex >= 0 ? engine.takeFromPileSync(ps, 'hand', handIndex) : null;
+  };
 
   // Real card type — Area Attacks (Blood Rock) must chain as 'Attack'
   // so reaction cards that gate on Spell-vs-Attack and the chain UI
@@ -138,6 +142,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // discarded — Cooldin's hero effect still counts as "used".
   // „Pay any amount of Gold when you play this card" (Pyramid of Schemers): Aktivierungskosten vor der Kette, wie beim normalen Ausspielen (Pflichtwahl — die Wahl der Area war der Commit).
   const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
+  const _rahmen = engine.innereAufloesung(cardName, { ps, vorrat: !!vorratQ, heroIdx, held: true });   // Verbleib und Handplatz gehören der Area, nicht einer äußeren Karte (geschenkte Action)
   await engine.zahleAktivierungskosten(inst, { pflicht: true });
 
   const chainResult = await engine.executeCardWithChain({
@@ -149,9 +154,10 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // ★ v1328: gefizzelt (Cooldin waehrend der Kette handlungsunfaehig) —
   // derselbe Ausgang wie eine Negation; die Logzeile schreibt die Engine.
   if (chainResult.negated || chainResult.fizzled) {
+    _rahmen.ende();
     areaNehmen();
     engine._untrackCard(inst.id);
-    engine.legeInStapel(vorratQ ? ps : engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
+    engine.legeInStapel(vorratQ ? ps : engine.handKartenBesitzerPs(ps, cardName), chainResult.negatedToDeleted ? 'deleted' : 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers; Ghostly Warning/Lunar Eclipse: gelöscht
     if (chainResult.negated) {
       engine.log('cooldin_area_negated', { player: ps.username, card: cardName });
       await engine.meldeAktionVerhindert({ actionType: areaCardType.toLowerCase(), playerIdx: pi, heroIdx, heroOwner: seite, cardName, isAdditional: true });
@@ -186,15 +192,14 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // tracking) look at this flag.
   gs._immediateActionContext = true;
 
+  let verbleib;
   try {
     await engine.runHooks('onPlay', {
       _onlyCard: inst, playedCard: inst,
       cardName, zone: 'hand', heroIdx,
       _skipReactionCheck: true,
     });
-  } finally {
-    delete gs._immediateActionContext;
-  }
+  } finally { verbleib = _rahmen.ende(); }
 
   // Step D: did the Area actually land on the board?
   //
@@ -208,7 +213,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // "vanishing", for human AND CPU). The authoritative signal is the
   // instance itself: `placeArea` sets `inst.zone='area'` and pushes
   // the name into `gs.areaZones[pi]`. Treat EITHER as "placed".
-  const placedOnBoard = !!gs._spellPlacedOnBoard
+  const placedOnBoard = verbleib.aufsBrett
     || inst.zone === 'area' || !!inst._areaGelegt
     || (gs.areaZones?.[pi] || []).includes(cardName);
   if (!placedOnBoard) {
@@ -216,7 +221,6 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
     engine._untrackCard(inst.id);
     engine.log('cooldin_area_fizzle', { player: ps.username, card: cardName });
   }
-  delete gs._spellPlacedOnBoard;
   delete gs._spellCancelled;
   await engine.meldeGussAlsAktion(pi, heroIdx, cardName, { heroOwner: seite });   // „play it as an additional Action"
 

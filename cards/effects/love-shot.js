@@ -430,16 +430,12 @@ module.exports = {
         const inst = engine._trackCard(chosenName, pi, 'hand', sel.heroIdx, -1);
         if (heroSeite !== pi) inst.heroOwner = heroSeite;   // W17d: eigene Spalte = ganz normaler eigener Guss (wie in doPlaySpell)
 
-
+        const _rahmen = engine.innereAufloesung(chosenName, { heroIdx: sel.heroIdx, held: true });
         gs._immediateActionContext = true;
         gs._spellCancelled = false;
-        // Der Stempel `_spellPlacedOnBoard` („diese Karte hat ihren Weg selbst erledigt": Löschstapel, Area …) gehört dem NACHGUSS, nicht Love Shot:
-        // den Stempel des äußeren Wegs retten, den eigenen auswerten (Muster `performImmediateAction`, v1364). Sonst blieb er stehen — Love Shot
-        // selbst verschwand aus Hand und Ablage, und der Nachguss lag zugleich im Löschstapel UND in der Ablage.
-        const _placedVorher = gs._spellPlacedOnBoard;
+        // Der Verbleib („aufs Brett", „zurück auf die Hand") gehört dem NACHGUSS, nicht Love Shot; ihn wirkt der geliehene Hero (`engine.innereAufloesung`).
         let _nachgussSelbstEntsorgt = false;
         let _nachgussKehrtZurueck = false;
-        delete gs._spellPlacedOnBoard;
         // Wirker-Seite für Stufenabfragen (`effectiveSchoolLevelForCaster` ohne Seitenargument, `heldSeiteFuer`): der Nachguss läuft mit dem GELIEHENEN Helden,
         // dessen Schulen zählen — nicht die des gleich nummerierten eigenen Helden (wie `performImmediateAction`/`doPlaySpell`).
         const _wirkerVorher = gs._wirkerSeite;
@@ -472,7 +468,6 @@ module.exports = {
           // ★ Befund 30.11.: der performte Spell/die performte Attack liegt während der Auflösung als Wurf des GELIEHENEN Helden im Auflösungsstapel (wie `_castSpellImmediately`) —
           // sonst sah Cheering Rabbit („first Attack or Spell it uses") beim Kaninchen dieses Helden nur Love Shot und gab nie den Bonus (`engine.laufenderWurf`).
           if (!kettenNegiert && _bezahlt) {
-            delete gs._spellReturnToHand;
             engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
             try {
               await engine.runHooks('onPlay', {
@@ -518,11 +513,7 @@ module.exports = {
         } finally {
           engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
           // Stempel des Nachgusses auswerten, den des äußeren Wegs wiederherstellen (s. o.).
-          _nachgussSelbstEntsorgt = !!gs._spellPlacedOnBoard;
-          _nachgussKehrtZurueck = !!gs._spellReturnToHand && !_nachgussSelbstEntsorgt;   // „add this card back to your hand instead …" (Rocket Fist) gehört dem Nachguss, nicht Love Shot
-          delete gs._spellReturnToHand;
-          if (_placedVorher) gs._spellPlacedOnBoard = true;
-          else delete gs._spellPlacedOnBoard;
+          ({ aufsBrett: _nachgussSelbstEntsorgt, zurueck: _nachgussKehrtZurueck } = _rahmen.ende());
           if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
           // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
           if (_aeussererLog === undefined) delete gs._spellDamageLog;

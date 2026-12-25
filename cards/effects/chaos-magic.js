@@ -176,12 +176,9 @@ module.exports = {
         gs._spellCancelled = false;
         let _subAbgebrochen = false;
         // Auch diese Marken gehören dem gefundenen Zauber, nicht Chaos Magic (Forbidden Zone löscht sich selbst, Divine Gift of Balance legt sich aufs Brett).
-        const _placedVorher = gs._spellPlacedOnBoard, _zurueckVorher = gs._spellReturnToHand;
-        delete gs._spellPlacedOnBoard; delete gs._spellReturnToHand;
+        const _rahmen = engine.innereAufloesung(found, { heroIdx });
         const _markenZurueck = async () => {
-          const selbstEntsorgt = !!gs._spellPlacedOnBoard;
-          if (_placedVorher === undefined) delete gs._spellPlacedOnBoard; else gs._spellPlacedOnBoard = _placedVorher;
-          if (_zurueckVorher === undefined) delete gs._spellReturnToHand; else gs._spellReturnToHand = _zurueckVorher;
+          const { aufsBrett: selbstEntsorgt } = _rahmen.ende();
           // Seine Karte wurde schon beim Aufdecken gelöscht: hat er seinen Weg selbst genommen, ist diese Kopie überzählig.
           if (selbstEntsorgt) await engine.takeFromPile(ps, ausDeckGeloescht.includes(found) ? 'deleted' : 'deck', found, { source: CARD_NAME, _bypassPileLock: true });
           return selbstEntsorgt;
@@ -255,7 +252,7 @@ module.exports = {
           });
         } catch (err) {
           console.error('[Chaos Magic] sub-spell error:', err?.message || err);
-        }
+        } finally { _rahmen.ende(); }
 
         protokollZurueck();
         delete gs._bartasSecondCast;

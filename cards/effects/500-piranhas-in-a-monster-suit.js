@@ -157,24 +157,13 @@ async function _zahleKosten(ctx) {
 /** Die Karte ist gespielt und verloren: von der Hand in die Ablage ihres Besitzers, Rundengrenze verbraucht. */
 function verwerfen(engine, ctx, pi, grund, victimName) {
   const gs = engine.gs, ps = gs.players[pi];
-  const handIdx0 = ctx._summonedFromPile ? -1 : handPlatz(ps);   // W66b: aus Ablage/Deck beschworen (Skullmael, Forceful Revival …) kommt sie NICHT von der Hand — keine andere Kopie von dort nehmen
-  if (handIdx0 >= 0) {
-    engine.takeFromPileSync(ps, 'hand', handIdx0);
-    ps._resolvingCard = null;   // diese Kopie ist weg: der Server darf keine zweite gleichnamige von der Hand nehmen
-    engine.notePlayedFromHand(pi);
-  }
+  engine.gespielteCreatureVonDerHand(pi, FULL_NAME);   // per Effekt beschworen (Ablage, Deck, geschenkte Action) kommt sie NICHT von der Hand — keine andere Kopie von dort nehmen
   const ablageSeite = engine._consumeHandCardOrigin(pi, FULL_NAME);
   (gs.players[ablageSeite]?.discardPile || ps.discardPile).push(FULL_NAME);
   _stampHopt(gs, pi);
   ps._placementConsumedByCard = FULL_NAME;
   engine.log('piranhas_verworfen', { player: ps.username, reason: grund, target: victimName });
   engine.sync();
-}
-
-/** Handplatz der gerade beschworenen Kopie (die angeklickte), sonst die erste gleichnamige. */
-function handPlatz(ps) {
-  const idx = ps._resolvingCard?.name === FULL_NAME && !ps._resolvingCard.fromCreation ? require('./_hand-resolve').getResolvingHandIndex(ps) : -1;
-  return idx >= 0 ? idx : (ps.hand || []).indexOf(FULL_NAME);
 }
 
 module.exports = {
@@ -271,15 +260,8 @@ module.exports = {
 
     // Remove the card from our hand (the standard server flow
     // would do this for a normal summon, but we're bypassing it
-    // via `_placementConsumedByCard` below). Splice the FIRST
-    // matching name; the server's `_resolvingCard` flag pins
-    // which copy is the in-flight one.
-    const handIdx = ctx._summonedFromPile ? -1 : handPlatz(ps);   // W66b (siehe oben)
-    if (handIdx >= 0) {
-      engine.takeFromPileSync(ps, 'hand', handIdx);
-      ps._resolvingCard = null;   // diese Kopie ist weg: der Server darf keine zweite gleichnamige von der Hand nehmen
-      engine.notePlayedFromHand(pi);
-    }
+    // via `_placementConsumedByCard` below).
+    engine.gespielteCreatureVonDerHand(pi, FULL_NAME);
 
     // Visual: many bites on the host hero zone.
     engine._broadcastEvent('play_zone_animation', {

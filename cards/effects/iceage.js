@@ -45,7 +45,7 @@ const STUFEN_PLUS = 1;
 // `_frost-shared.js` (auch Yuki-Onna, Heart of Ice).
 const { gegnerZiele, einfrieren } = require('./_frost-shared');
 const zieleDesGegners = (engine, oi) => gegnerZiele(engine, oi);
-const { getResolvingHandIndex } = require('./_hand-resolve');
+const { wirkendeHandkopie } = require('./_hand-resolve');
 
 /**
  * Was kostet die höhere Stufe den Nutzer über das hinaus, was er für die gedruckte ohnehin zahlt? Gefragt wird mit DIESER Handkopie (ihre Rabatte gelten für beide Stufen).
@@ -53,7 +53,7 @@ const { getResolvingHandIndex } = require('./_hand-resolve');
  */
 function hoehereStufe(engine, pi, seite, heroIdx, basis) {
   const ps = engine.gs.players[pi];
-  const idx = ps?._resolvingCard?.name === CARD_NAME && !ps._resolvingCard.fromCreation ? getResolvingHandIndex(ps) : -1;
+  const idx = wirkendeHandkopie(ps, CARD_NAME).idx;
   const handIdx = idx >= 0 && ps.hand[idx] === CARD_NAME ? idx : undefined;
   const fremd = seite !== pi ? pi : undefined;
   const hoch = { ...basis, level: (basis.level || 0) + STUFEN_PLUS };   // stufe-ok: Kartentext „treat this Spell's level as 4“: absolute Setzung auf 4

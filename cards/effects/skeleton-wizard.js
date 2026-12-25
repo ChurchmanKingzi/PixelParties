@@ -226,8 +226,7 @@ module.exports = {
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
     // Legt sich der Spell selbst aufs Brett (Divine Gift of Balance), stempelt er `gs._spellPlacedOnBoard` — der Stempel gehört DIESEM Guss (wie Demon's Gate).
-    const placedVorher = gs._spellPlacedOnBoard;
-    delete gs._spellPlacedOnBoard;
+    const _rahmen = engine.innereAufloesung(spellName, { kreatur: true });
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
@@ -238,21 +237,18 @@ module.exports = {
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, The Master's
       // Plan [aus der Hand], …). Wirker ist die KREATUR (`trotzStatus`: kein Helden-Wirker — Ghostly Warning/Celia lesen das wie beim normalen Kreaturenzauber). Negiert: der Rumpf läuft nie; der Spell
       // gilt als gespielt und geht (wie sonst) in die Ablage.
-      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
-      if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
-        // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
-        platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));
-      } else {
-        platzDanach = handIndex;
-      }
+      // Die Karte liegt noch auf der Hand, ist aber ab dem Kettenfenster keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
+      platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, async () => {
+        const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
+        if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') await script.hooks.onPlay(spellCtx);
+      });
     } catch (err) {
       castError = err;
       console.error(`[Skeleton Wizard] spell '${spellName}' onPlay threw:`, err.message);
     }
 
     const cancelled = gs._spellCancelled === true;
-    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
-    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
+    const aufsBrett = _rahmen.ende().aufsBrett && !cancelled && !castError;
     // Aufraeumen in umgekehrter Reihenfolge, damit nichts in einen
     // aeusseren Ablauf durchsickert.
     gs._spellCancelled = prevCancelled;
@@ -273,8 +269,7 @@ module.exports = {
     // ── Schritt 3: verbindlich. Spell wandert Hand → Discard. ──
     // Index neu suchen: nachgelagerte Effekte koennen die Hand
     // verschoben haben.
-    const finalIdx = (ausVorrat ? (ps.creationZone || []) : ps.hand)[platzDanach] === spellName ? platzDanach
-      : ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
+    const finalIdx = platzDanach;   // -1: sie hat die Hand schon selbst verlassen
     if (finalIdx >= 0 && aufsBrett) {   // die Karte liegt schon auf dem Brett: sie verlässt nur die Hand
       if (ausVorrat) engine.rxNimm(ps, { liste: ps.creationZone, ausVorrat: true, idx: finalIdx });
       else {

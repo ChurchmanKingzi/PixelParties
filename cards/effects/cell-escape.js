@@ -99,7 +99,7 @@ module.exports = {
 
       // Der Zauber verlässt die Hand JETZT in die Ablage (Bauform Shooting Star / Live Show): sonst liegt er während der Flüge noch in der Hand, und beim Abgang
       // rückt die Hand zusammen — die Landeplätze der gezogenen Karten würden springen.
-      const weg = await engine.aufloesenderSpellInDieAblage(pi);
+      const weg = await engine.aufloesenderSpellInDieAblage(pi, CARD_NAME);
       if (weg) await engine._delay(150);
 
       const erste = await ziehe(engine, pi, oi, 'first');

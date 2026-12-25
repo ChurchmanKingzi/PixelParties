@@ -1,6 +1,7 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { aktionFrei } = require('./_extra-summon-shared');   // Nr. 82: „ist die Aktion des Helden noch frei?" (Action Phase)
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
+const { getResolvingHandIndex } = require('./_hand-resolve');
 // ═══════════════════════════════════════════
 //  SHARED: Sacrifice-Summon der Teocuilatl-Creatures
 //
@@ -110,11 +111,7 @@ function bounceTargets(engine, pi, CARD_NAME_ARG) {
 /** Full-board sacrifice-summon: sacrifice the occupant of the dropped
  *  slot and install Guardian into that same (now-freed) slot. Returns
  *  true on success (placement consumed — server skips its own placement),
- *  false to abort. The hand removal is done here BY NAME and the
- *  hand→board flight is emitted manually, because the server's pinned
- *  `_resolvingCard` is unreliable on the click-to-place route (it's unset
- *  there, so the server's commitHandRemoval no-ops and leaves the played
- *  copy in hand). */
+ *  false to abort. The hand→board flight is emitted manually. */
 async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
   const gs = engine.gs;
   const ps = gs.players[pi];
@@ -150,7 +147,7 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
   //     cue. This is the same event the server's normal summon uses
   //     (`hand_to_board_fly`), NOT a pile-transfer — the latter rendered a
   //     stray card from mid-hand (looked like a duplicate).
-  const fromHandIdx = ps.hand.indexOf(CARD_NAME_ARG);
+  const fromHandIdx = ps._resolvingCard?.name === CARD_NAME_ARG ? getResolvingHandIndex(ps) : -1;   // Sofortaktion/Effekt: der Aufrufer hat die Karte schon entnommen, eine zweite Kopie bleibt liegen
   engine._broadcastEvent('hand_to_board_fly', {
     ownerIdx: pi, cardName: CARD_NAME_ARG,
     handIndex: fromHandIdx >= 0 ? fromHandIdx : 0,
@@ -171,15 +168,8 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
   engine.zaehleBeschwoerung(pi, CARD_NAME_ARG);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
-  // (4) Remove Guardian from hand BY NAME (path-independent — all copies
-  //     are identical). Clear `_resolvingCard` so the server's
-  //     commitHandRemoval is a no-op, and set `_placementConsumedByCard`
-  //     so the server skips its own placement.
-  if (fromHandIdx >= 0) {
-    engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-    engine.notePlayedFromHand(pi);
-  }
-  ps._resolvingCard = null;
+  // (4) Die gespielte Kopie verlässt die Hand; `_placementConsumedByCard`: der Server platziert nicht selbst.
+  engine.gespielteCreatureVonDerHand(pi, CARD_NAME_ARG);
   ps._placementConsumedByCard = CARD_NAME_ARG;
 
   // (5) Summon glow, then sync (after the flight was emitted, so the
@@ -324,7 +314,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   if (slotIdx < 0) return false;
 
   // Hand→Brett-Flug (vor der Entnahme, siehe `sacrificeSummonIntoSlot`).
-  const fromHandIdx = ps.hand.indexOf(CARD_NAME_ARG);
+  const fromHandIdx = ps._resolvingCard?.name === CARD_NAME_ARG ? getResolvingHandIndex(ps) : -1;   // Sofortaktion/Effekt: der Aufrufer hat die Karte schon entnommen, eine zweite Kopie bleibt liegen
   engine._broadcastEvent('hand_to_board_fly', {
     ownerIdx: pi, cardName: CARD_NAME_ARG,
     handIndex: fromHandIdx >= 0 ? fromHandIdx : 0,
@@ -340,11 +330,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   engine.zaehleBeschwoerung(pi, CARD_NAME_ARG);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
-  if (fromHandIdx >= 0) {
-    engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-    engine.notePlayedFromHand(pi);
-  }
-  ps._resolvingCard = null;
+  engine.gespielteCreatureVonDerHand(pi, CARD_NAME_ARG);
   ps._placementConsumedByCard = CARD_NAME_ARG;
 
   engine._broadcastEvent('summon_effect', {

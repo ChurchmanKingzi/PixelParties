@@ -85,6 +85,7 @@ const { heroScriptOf } = require('./_gained-effects-shared');
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
 const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
+const { handIndicesWithoutResolving, handSizeWithoutResolving } = require('./_hand-resolve');
 const CARD_NAME = 'Learning';
 
 /** Einmal pro Zug je Learning: Hero = Brettseite + Index (ein übernommener Hero mit gleichem Index ist ein anderer). */
@@ -135,24 +136,8 @@ function isProactivelyCastable(cd, script) {
  */
 // Als Befund 29.9.: `hs` = Brettseite eines geliehenen Helden (Standard `pi`).
 function effectiveHandSize(engine, ps, pi, heroIdx, triggeringName, triggeringCd, hs = pi) {
-  const handLen = (ps.hand || []).length;
   const triggeringWisdom = engine.getWisdomDiscardCost(hs, heroIdx, triggeringCd) || 0;
-  const stillResolving = (ps._resolvingCard?.name === triggeringName
-    && (ps.hand || []).indexOf(triggeringName) >= 0) ? 1 : 0;
-  return Math.max(0, handLen - stillResolving - triggeringWisdom);
-}
-
-/**
- * Hand index of the still-resolving triggering Spell, so it's
- * excluded from both the picker's eligible-slot list and the
- * Wisdom-fodder pool. Returns -1 when the triggering Spell isn't
- * currently in hand (defensive — shouldn't happen at
- * `afterSpellResolved` time but keeps the iterators safe).
- */
-function triggeringHandIndex(ps, triggeringName) {
-  return (ps._resolvingCard?.name === triggeringName)
-    ? (ps.hand || []).indexOf(triggeringName)
-    : -1;
+  return Math.max(0, handSizeWithoutResolving(ps) - triggeringWisdom);
 }
 
 /**
@@ -223,13 +208,11 @@ function getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, 
   // resolve BEFORE its own Wisdom is paid, so it can't fund its own
   // discard — that's the extra `-1` baked into the per-name gate.
   const wisdomPool = Math.max(0, effHand - 1);
-  const triggerIdx = triggeringHandIndex(ps, triggeringName);
 
   const cache = new Map();
   const out = [];
 
-  for (let i = 0; i < (ps.hand || []).length; i++) {
-    if (i === triggerIdx) continue;
+  for (const i of handIndicesWithoutResolving(ps)) {   // ohne den Auslöser und jede äußere Karte, in der er auflöst
     const name = ps.hand[i];
     if (baseCardName(name) === baseCardName(triggeringName)) continue;   // v876
     let ok = cache.get(name);
@@ -264,27 +247,6 @@ function getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName
     }
     if (ok) out.push(i);
   });
-  return out;
-}
-
-/**
- * Indices in the player's hand that are valid Wisdom-payment fodder
- * for a Learning cast. Excludes the still-resolving triggering Spell
- * (its instance is owned by the outer doPlaySpell handler — letting
- * the player pick it as Learning's Wisdom would orphan the tracked
- * instance and double-discard the name).
- */
-function wisdomPayableIndices(ps, triggeringName) {
-  const out = [];
-  const skipName = ps._resolvingCard?.name === triggeringName ? triggeringName : null;
-  let skipped = false;
-  for (let i = 0; i < (ps.hand || []).length; i++) {
-    if (skipName && !skipped && ps.hand[i] === skipName) {
-      skipped = true; // Skip exactly one instance of the resolving spell
-      continue;
-    }
-    out.push(i);
-  }
   return out;
 }
 
@@ -326,13 +288,8 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // name) can never be silently grabbed in its place. Iterate forward
   // so multi-copy hands consume the first available instance — order
   // doesn't matter functionally, but it keeps animations predictable.
-  const triggerIdx = triggeringHandIndex(ps, triggeringName);
-  let handIdx = -1;
-  for (let i = 0; i < ps.hand.length; i++) {
-    if (i === triggerIdx) continue;
-    if (ps.hand[i] === cardName) { handIdx = i; break; }
-  }
-  if (handIdx < 0) { zurueckInDenVorrat(); return false; }
+  const findChosenInHand = () => handIndicesWithoutResolving(ps).find(i => ps.hand[i] === cardName) ?? -1;
+  if (findChosenInHand() < 0) { zurueckInDenVorrat(); return false; }
 
   // ── Action-Phase action-counter bookkeeping ──
   // Learning is gated to the Action Phase. A chained Spell that comes
@@ -399,7 +356,10 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // ── Step 2: reaction window (spell still in hand — Anti Magic
   // Shield / The Master's Plan can negate). ──
   // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
+  // Rahmen dieses Nachgusses (`engine.innereAufloesung`): Verbleib, Handplatz und Wirker gehören ihm, nicht dem auslösenden Spell.
+  const _rahmen = engine.innereAufloesung(cardName, { ps, heroIdx, held: true });
   const abbrechen = () => {
+    _rahmen.ende();
     if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
     ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
     ps._silenceBonusSpell = _bonusVorher;
@@ -424,25 +384,12 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
 
   const wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd);
 
-  /** Find the chosen Spell's current hand position, skipping the
-   *  triggering Spell's slot so a same-name copy of the trigger is
-   *  never accidentally spliced. Returns -1 when the chosen Spell
-   *  has already left hand (placed itself via onPlay, etc.). */
-  const findChosenInHand = () => {
-    const tIdx = triggeringHandIndex(ps, triggeringName);
-    for (let i = 0; i < (ps.hand || []).length; i++) {
-      if (i === tIdx) continue;
-      if (ps.hand[i] === cardName) return i;
-    }
-    return -1;
-  };
-
   /** Pay Wisdom for the chosen Spell, excluding the resolving
    *  triggering Spell from the eligible pool. Mirrors doPlaySpell's
    *  "pay AFTER spell leaves hand" rule. */
   const paySearchedWisdom = async () => {
     if (wisdomCost <= 0) return;
-    const eligibleIndices = wisdomPayableIndices(ps, triggeringName);
+    const eligibleIndices = () => handIndicesWithoutResolving(ps);
     gs._learningCasting = pi;
     try {
       await engine.actionPromptForceDiscard(pi, wisdomCost, {
@@ -458,9 +405,10 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // derselbe Ausgang wie eine Negation: gespielt, Ablage, keine Wisdom.
   // Die Logzeile schreibt dann die Engine (`chain_link_fizzled`).
   if (chainResult.negated || chainResult.fizzled) {
+    _rahmen.ende();
     const i = findChosenInHand();
     if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
-    engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
+    engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), chainResult.negatedToDeleted ? 'deleted' : 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
     if (handInst) engine._untrackCard(handInst.id);
     engine.effektGussVerbuchen(pi, cardName);   // 14.12.2026: negiert = Aktivierung begonnen → Einmal-Limits verbraucht (wie `_castSpellImmediately`)
     await zaehleUndMelde();   // ★ 14.12.2026: auch ein negierter Nachguss ist ein gespielter Spell (W36a)
@@ -490,13 +438,11 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   gs._spellDamageLog = engine.neuesZielprotokoll(cardName);
 
   try {
-    // v1323: waehrend des Zusatz-Gusses zaehlt diese Karte nicht zur Hand
-    // (`handSizeWithoutResolving` — Supply Chain & Co.).
-    await require('./_hand-resolve').mitZusatzAufloesung(gs.players[pi], cardName, () => engine.runHooks('onPlay', {
+    await engine.runHooks('onPlay', {
       _onlyCard: handInst, playedCard: handInst,
       cardName, zone: 'hand', heroIdx,
       _skipReactionCheck: true,
-    }));
+    });
 
     if (!gs._spellNegatedByEffect && !gs._spellCancelled) {   // W13 (Q129): ein abgebrochener Guss löst nichts aus
       const uniqueTargets = [];
@@ -531,9 +477,9 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // auslöst) — der Stempel fehlte, die Area galt als „nicht platziert", ihre Instanz wurde ausgetragen (Geisterkarte: Name in `areaZones` ohne Instanz) und die Karte zusätzlich in die Ablage
   // gelegt. Zusätzlich zählt deshalb: die Instanz der gewählten Karte hat die Hand verlassen (`zone` ≠ 'hand', z. B. 'area') — sie gehört dann dem Brett.
   const selbstPlatziert = !!handInst && handInst.zone !== 'hand';
-  const placed = !!gs._spellPlacedOnBoard || selbstPlatziert;
+  const verbleib = _rahmen.ende();
+  const placed = verbleib.aufsBrett || selbstPlatziert;
   delete gs._spellCancelled;
-  delete gs._spellPlacedOnBoard;
 
   // ★ Welle 13 (Al, Q129 – allgemeine Regel für „automatische" Zusatzaktionen): „Bricht man die Zielwahl ab, soll die Karte gar nicht erst
   // konsumiert werden … Und once per turn/game wird natürlich auch erst dann konsumiert." Abbruch in der Zielwahl des Nachgusses: die Karte
@@ -541,10 +487,11 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // Ein Abbruch schon im Auswahlfenster (vor der Karte) lässt den Stempel bewusst stehen (siehe Hook: ein Abbruch ist dort endgültig).
   if (cancelled && !placed) return abbrechen();
 
-  const ix = findChosenInHand();
+  const ix = verbleib.weg ? -1 : findChosenInHand();
   if (ix >= 0) engine.takeFromPileSync(ps, 'hand', ix);
 
-  if (placed) {
+  if (verbleib.weg) { /* hat sich schon selbst abgelegt (Mass Multiplication, Live Show …) */ }
+  else if (placed) {
     // Spell placed itself (Areas, Forbidden Zone, …). Whatever zone it
     // moved to owns the instance now — leave it tracked. The hand copy
     // is gone; the placed instance was retracked by the spell's own
@@ -585,7 +532,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
 }
 
 /** Marken der laufenden Auflösung (`doPlaySpell`), die ein Nachguss nicht anfassen darf. */
-const MARKEN_AUSSEN = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_spellPlacedOnBoard', '_spellReturnToHand', '_spellFreeAction'];
+const MARKEN_AUSSEN = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_spellFreeAction'];   // der Verbleib der Karte steckt im Rahmen (`innereAufloesung`)
 
 module.exports = {
   geteilteLeihe: ['afterSpellResolved', 'afterSpellPrevented'],   // Lizbeth: eigene und geliehene Kopie teilen eine Aktivierung, höchste Stufe zuerst (Engine `leihStufen`)

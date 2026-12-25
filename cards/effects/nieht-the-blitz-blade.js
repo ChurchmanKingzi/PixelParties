@@ -241,8 +241,9 @@ module.exports = {
       // (die Clone nach diesem Hook noch lesen kann) wird gesichert und danach wiederhergestellt.
       const klonAufnahmeAlt = gs._klonAufnahme;
       let kettenNegiert = false, kettenGeloescht = false;
-      // Die Marken „hat sich selbst aufs Brett gelegt" (Alliance), „zurück auf die Hand" (Rocket Fist) und „abgebrochen" gehören je EINER Karte: hier der Bonus-Attack, danach wieder der ersten.
-      const MARKEN = ['_spellPlacedOnBoard', '_spellReturnToHand', '_spellCancelled'];
+      // Der Verbleib (`innereAufloesung`: aufs Brett, zurück auf die Hand) und „abgebrochen" gehören je EINER Karte: hier der Bonus-Attack, danach wieder der ersten.
+      const _rahmen = engine.innereAufloesung(bonusName, { heroIdx, held: true });
+      const MARKEN = ['_spellCancelled'];
       const aussen = MARKEN.map(m => gs[m]);
       for (const m of MARKEN) delete gs[m];
       const negStand = engine._negZaehler || 0;
@@ -294,7 +295,7 @@ module.exports = {
       // off-path Attack that builds its own picker shouldn't leak
       // the flag into the next unrelated play).
       delete gs._forcedDamageTarget;
-      const aufsBrett = !!gs._spellPlacedOnBoard, zurueck = !!gs._spellReturnToHand;
+      const { aufsBrett, zurueck } = _rahmen.ende();
       const abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect && !kettenNegiert && !engine.abbruchWarNegation(negStand);
       MARKEN.forEach((m, i) => { if (aussen[i] === undefined) delete gs[m]; else gs[m] = aussen[i]; });
 

@@ -649,39 +649,8 @@ async function tryBouncePlace(ctx) {
   // refactor or shared-state accident can leak status across a swap.
   clearSwapInheritedStatus(newInst);
 
-  // (C) Splice the new card from the player's hand immediately. The
-  //     server's creature-play handler marked it via `_resolvingCard`
-  //     BEFORE beforeSummon ran, so we find the exact copy that was
-  //     being played and remove it. That keeps the hand count in sync
-  //     and increments the standard scTracking counter the server's
-  //     commitHandRemoval would otherwise increment. Clearing
-  //     _resolvingCard makes commitHandRemoval a no-op downstream.
-  //     Capture the hand index BEFORE splicing — used as the source
-  //     coordinate for the hand→support pile-transfer animation so the
-  //     inbound flying card originates where the card sat in hand.
-  let newCardFromHandIdx = -1;
-  if (ps._resolvingCard && ps._resolvingCard.fromCreation) {
-    // ★ 12.11.: die gespielte Kopie stammt aus Crestinas Vorrat (Extra-Hand) — dort entnehmen, nicht eine gleichnamige Handkarte.
-    const vi = require('./_hand-resolve').getResolvingHandIndex(ps);
-    if (vi >= 0 && (ps.creationZone || [])[vi] === ps._resolvingCard.name) {
-      newCardFromHandIdx = vi;
-      engine._rxAbgang(ps, { liste: ps.creationZone, ausVorrat: true, idx: vi });
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  } else if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0, handRemoveIdx = -1;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { handRemoveIdx = i; break; } }
-    }
-    if (handRemoveIdx >= 0) {
-      newCardFromHandIdx = handRemoveIdx;
-      engine.takeFromPileSync(ps, 'hand', handRemoveIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
+  // (C) Die gespielte Kopie verlässt die Hand JETZT (ihr Platz ist der Startpunkt des Flugs); in einer Sofortaktion hat der Aufrufer sie schon entnommen.
+  const newCardFromHandIdx = engine.gespielteCreatureVonDerHand(pi, cardName);
 
   // (D) Push the bounced Creature's NAME onto the hand.
   if (!ps.hand) ps.hand = [];
@@ -940,30 +909,8 @@ async function landeNachBounce(ctx, data) {
   newInst.counters._bouncedFromLevel = bouncedLevel;
   clearSwapInheritedStatus(newInst);
 
-  // (C) Entnahme der gespielten Kopie aus der Hand (`_resolvingCard`, nth-Treffer; die zurueckgegebene Karte liegt am Ende).
-  let newCardFromHandIdx = -1;
-  if (ps._resolvingCard && ps._resolvingCard.fromCreation) {
-    // ★ 12.11.: die gespielte Kopie stammt aus Crestinas Vorrat (Extra-Hand) — dort entnehmen, nicht eine gleichnamige Handkarte.
-    const vi = require('./_hand-resolve').getResolvingHandIndex(ps);
-    if (vi >= 0 && (ps.creationZone || [])[vi] === ps._resolvingCard.name) {
-      newCardFromHandIdx = vi;
-      engine._rxAbgang(ps, { liste: ps.creationZone, ausVorrat: true, idx: vi });
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  } else if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0, handRemoveIdx = -1;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { handRemoveIdx = i; break; } }
-    }
-    if (handRemoveIdx >= 0) {
-      newCardFromHandIdx = handRemoveIdx;
-      engine.takeFromPileSync(ps, 'hand', handRemoveIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
+  // (C) Entnahme der gespielten Kopie aus der Hand (die zurueckgegebene Karte liegt am Ende).
+  const newCardFromHandIdx = engine.gespielteCreatureVonDerHand(pi, cardName);
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName, from: 'hand', to: 'support',
     fromHandIdx: newCardFromHandIdx,

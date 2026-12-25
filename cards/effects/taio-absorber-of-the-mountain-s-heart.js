@@ -53,6 +53,7 @@
 
 const { loadCardEffect } = require('./_loader');
 
+const { handIndicesWithoutResolving } = require('./_hand-resolve');
 const CARD_NAME = 'Taio, Absorber of the Mountain\'s Heart';
 const HOPT_KEY  = 'taio-mountains-heart-followup';
 
@@ -247,7 +248,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
  * ★ Welle 13 (Al, Q129) — ALLGEMEINE REGEL für „automatische" Zusatzaktionen: „Bricht man die Zielwahl ab, soll die Karte gar nicht erst
  * konsumiert werden. Bis man die committed hat, verbleibt sie einfach in Hand/Deck, erst danach wird sie bewegt. Und once per turn/game wird
  * natürlich auch erst dann konsumiert." Hier:
- *   • HAND: die Karte bleibt in der Hand (`mitZusatzAufloesung`: zählt dabei nicht zur Hand), bis der Guss aufgelöst ist.
+ *   • HAND: die Karte bleibt in der Hand (`engine.innereAufloesung`: zählt dabei nicht zur Hand), bis der Guss aufgelöst ist.
  *   • DECK: die Karte bleibt im Deck, bis der COMMIT feuert (erste bestätigte Abfrage des Gusses bzw. sein Ende ohne Abfrage – derselbe
  *     Zusagepunkt wie der Kartenauftritt, `_zusageAuftrittVormerken`); dann Entnahme, Mischen, Auftritt für den Gegner.
  *   • Der Einmal-pro-Zug-Stempel wird im selben Commit gesetzt. Abbruch (`gs._spellCancelled`) lässt alles unberührt: Karte in Hand/Deck,
@@ -293,6 +294,8 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   const _wirkerVorher = gs._wirkerSeite;
   gs._wirkerSeite = { pi, heroIdx, heroOwner: feld };
 
+  const _rahmen = engine.innereAufloesung(cardName, { ps: fromDeck ? null : ps, heroIdx, held: true });   // Verbleib, Handplatz und Wirker gehören dem Nachguss, nicht der auslösenden Karte
+  let verbleib;
   gs._taioNachguss = true;
   gs._immediateActionContext = true;
   const _cancelVorher = gs._spellCancelled;
@@ -323,7 +326,6 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName, pi, heroIdx, heroOwner: feld, ausHand: !fromDeck });
     if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
     if (kettenNegiert || !_bezahlt) { /* in der Kette negiert bzw. Kostenwahl abgebrochen: der Rumpf läuft nie */ }
-    else if (!fromDeck) await require('./_hand-resolve').mitZusatzAufloesung(ps, cardName, _onPlay);
     else await _onPlay();
     if (cardData.cardType === 'Attack') await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diesen Nachguss
     delete gs._immediateActionContext;
@@ -354,6 +356,7 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     if (!abgebrochen) { commit(); await engine.meldeGussAlsAktion(pi, heroIdx, cardName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung }); }
     delete gs._spellNegatedByEffect;
   } finally {
+    verbleib = _rahmen.ende();
     engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
     if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
@@ -361,7 +364,6 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     else gs._spellDamageLog = _aeussererLog;
     gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
     delete gs._taioNachguss;
-    delete gs._immediateActionContext;
     gs._spellCancelled = _cancelVorher;
     if (abgebrochen) engine._zusageAuftrittVerwerfen(zusage); else engine._feuereZusageAuftritte(zusage);
     engine.gussAuftrittBeenden(_auftritt, { abgebrochen });
@@ -383,15 +385,21 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   // Als Fix (Al 27.10.): legt sich eine AREA (Blood Rock …) aus dem Nachguss selbst aufs Brett, hat ihre Instanz die Hand verlassen (`zone` ≠ 'hand'); `placeArea` stempelt `_spellPlacedOnBoard` nur fuer die
   // gerade AUFLOESENDE Karte (hier der aeussere Zauber). Sie gehoert dann dem Brett: nicht zusaetzlich in die Ablage (Dublette) und die Instanz nicht austragen (Geisterkarte: Name in `areaZones` ohne Instanz).
   const selbstPlatziert = inst.zone !== 'hand';
+  // Ein Attachment (Alliance) legt eine EIGENE Instanz an und meldet sich über `verbleib.aufsBrett`; Rocket Fist kehrt auf die Hand zurück (Vampire on Fire löscht sie stattdessen).
+  const aufsBrett = selbstPlatziert || verbleib.aufsBrett;
+  const rueck = verbleib.zurueck && !aufsBrett && !kettenNegiert ? await engine.spielkarteKehrtZurueck(pi, cardName, { ohneMeldung: fromDeck }) : null;
+  if (rueck === 'geloescht') kettenGeloescht = true;
   if (fromDeck && deckGenommen) engine.shuffleDeck(pi, 'main');   // Suche aus dem Deck: nach dem Guss mischen
-  if (!fromDeck) {
-    const idx = ps.hand.indexOf(cardName);
+  if (!fromDeck && !verbleib.weg && rueck !== 'hand') {
+    const idx = handIndicesWithoutResolving(ps).find(i => ps.hand[i] === cardName) ?? -1;
     if (idx >= 0) {
-      if (!selbstPlatziert) engine._pileFlight?.(pi, cardName, 'hand', 'discard', { fromHandIdx: idx });
+      if (!aufsBrett) engine._pileFlight?.(pi, cardName, 'hand', kettenGeloescht ? 'deleted' : 'discard', { fromHandIdx: idx });
       engine.takeFromPileSync(ps, 'hand', idx);
     }
   }
-  if (!selbstPlatziert) {
+  if (rueck === 'hand') {
+    if (fromDeck) await engine.handZugang(pi, cardName, { source: cardName, ohneZugangsFenster: true });   // aus der Hand gewirkt liegt sie noch dort
+  } else if (!aufsBrett && !verbleib.weg) {
     const _zielPs = fromDeck ? ps : engine.handKartenBesitzerPs(ps, cardName);   // W63c: Ablage des permanenten Besitzers (gestohlene Handkarte)
     if (kettenGeloescht) engine.legeInStapel(_zielPs, 'deleted', cardName);   // in der Kette negiert + „delete it" (Ghostly Warning/Lunar Eclipse)
     else engine.legeInStapel(_zielPs, 'discard', cardName);

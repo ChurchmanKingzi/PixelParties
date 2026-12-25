@@ -25,6 +25,7 @@ const { drawBlockedFor } = require('./_draw-block-shared');
 const { canShareInto, geteiltZuerst } = require('./_alice-shared');
 const { heroAgiert } = require('./_summon-eligibility');
 const { getResolvingHandIndex } = require('./_hand-resolve');
+const { mitEigenerAufloesung } = require('./_hand-resolve');
 const CARD_NAME = 'Gigantisaur Raptoren';
 
 /**
@@ -213,12 +214,8 @@ module.exports = {
         // diff-detector animation bug where a rollback fired a
         // "fly in from opp's side" effect on whichever card the
         // hand-length diff happened to point at.
-        const nth = ausVorrat ? 1 : ps.hand.slice(0, chosenHandIdx + 1).filter(c => c === chosenName).length;
-        const prevResolving = ps._resolvingCard;
-        if (!ausVorrat) ps._resolvingCard = { name: chosenName, nth };
-
         let placed = null;
-        try {
+        const beschwoeren = async () => {
           if (ausVorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
             placed = await engine.summonFromCreation(pi, chosenName, slot.heroIdx, slot.slotIdx, {
@@ -237,9 +234,8 @@ module.exports = {
               },
             );
           }
-        } finally {
-          ps._resolvingCard = prevResolving;
-        }
+        };
+        if (ausVorrat) await beschwoeren(); else await mitEigenerAufloesung(ps, chosenName, chosenHandIdx, false, beschwoeren);   // eine äußere, noch auflösende Karte bleibt daneben geschützt
 
         // Negiert (Off Duty): die Creature liegt schon an ihrem Ziel — die Handkarte (und der Effekt) sind trotzdem verbraucht.
         if (!placed && engine.raeumtNegiert(chosenName)) {

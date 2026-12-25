@@ -143,6 +143,7 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // Styx 28.9.: Wirt ist Archibald auf seiner Brettseite (wie der Server bei Uebernahme).
   const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
   if (feld !== ctx.cardOwner) synthInst.heroOwner = feld;
+  const _rahmen = engine.innereAufloesung(cardName, { heroIdx: ctx.cardHeroIdx, held: true });   // Verbleib und Wirker gehören diesem Guss, nicht der Karte, deren Abwurf ihn auslöst
   gs._immediateActionContext = true;
   gs._archibaldCasting = true;
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
@@ -166,8 +167,6 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // Schulstufe des Wirkers von SEINER Brettseite lesen (übernommener Archibald, `effectiveSchoolLevelForCaster`).
   const _wirkerVorher = gs._wirkerSeite;
   gs._wirkerSeite = { pi: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: feld };
-  const _platziertVorher = gs._spellPlacedOnBoard;
-  delete gs._spellPlacedOnBoard;
   // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
   const _ladung = engine.zusatzaktionVorbuchen(ctx.cardOwner);
 
@@ -221,13 +220,11 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
     console.error(`[Archibald] cast of "${cardName}" threw:`, err.message);
   } finally {
     // Der Spell hat sich aufs Brett gelegt (Divine Gift): dann liegt er nicht mehr in der Ablage.
-    if (gs._spellPlacedOnBoard) {
+    if (_rahmen.ende().aufsBrett) {
       engine.takeFromPileSync(ctx.cardOwner, 'discard', cardName, { last: true, _bypassPileLock: true, _bypassDiscardLock: true, source: CARD_NAME });
     }
-    if (_platziertVorher) gs._spellPlacedOnBoard = _platziertVorher; else delete gs._spellPlacedOnBoard;
     if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
     gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
-    delete gs._immediateActionContext;
     delete gs._archibaldCasting;
     delete gs._spellNegatedByEffect;
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).

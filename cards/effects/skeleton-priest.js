@@ -152,8 +152,7 @@ module.exports = {
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
     // Legt sich der Spell selbst aufs Brett (Divine Gift of Balance), stempelt er `gs._spellPlacedOnBoard` — der Stempel gehört DIESEM Guss (wie Demon's Gate).
-    const placedVorher = gs._spellPlacedOnBoard;
-    delete gs._spellPlacedOnBoard;
+    const _rahmen = engine.innereAufloesung(spellName, { kreatur: true });
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
@@ -172,8 +171,7 @@ module.exports = {
     }
 
     const cancelled = gs._spellCancelled === true;
-    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
-    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
+    const aufsBrett = _rahmen.ende().aufsBrett && !cancelled && !castError;
     // Restore prior flag so we don't leak this cast's signal back
     // to whatever outer flow invoked us.
     gs._spellCancelled = prevCancelled;

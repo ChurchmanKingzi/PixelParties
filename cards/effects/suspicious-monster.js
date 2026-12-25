@@ -136,20 +136,8 @@ async function landeNachTausch(engine, pi, data) {
   engine.zaehleBeschwoerung(pi, CARD_NAME);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
-  // Hand-Entnahme (der Server hat die Kopie ueber `_resolvingCard` gemerkt), Flug + Glanz.
-  let fromHandIdx = -1;
-  if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { fromHandIdx = i; break; } }
-    }
-    if (fromHandIdx >= 0) {
-      engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
+  // Hand-Entnahme, Flug + Glanz.
+  const fromHandIdx = engine.gespielteCreatureVonDerHand(pi, CARD_NAME);
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName: CARD_NAME, from: 'hand', to: 'support',
     fromHandIdx, toHeroIdx: heroIdx, toSlotIdx: slotIdx,
@@ -260,22 +248,8 @@ async function sacrificeSwapAtomar(ctx) {
   engine.zaehleBeschwoerung(pi, CARD_NAME);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
-  // (3) Splice Suspicious Monster from hand (server pinned the copy via
-  //     `_resolvingCard`); clearing it makes the server's commitHandRemoval
-  //     a no-op, and `_placementConsumedByCard` skips its placement.
-  let fromHandIdx = -1;
-  if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { fromHandIdx = i; break; } }
-    }
-    if (fromHandIdx >= 0) {
-      engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
+  // (3) Splice Suspicious Monster from hand; `_placementConsumedByCard` makes the server skip its placement.
+  const fromHandIdx = engine.gespielteCreatureVonDerHand(pi, CARD_NAME);
 
   // (4) Hand→support flight + summon glow.
   engine._broadcastEvent('play_pile_transfer', {

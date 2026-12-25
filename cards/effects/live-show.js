@@ -52,15 +52,10 @@ const UEBERSCHUSS = 2;           // Zusatzaktion: mindestens so viele Karten MEH
 const MINDEST_ZUSATZ = 2;        // ... also mindestens so viele weitere Karten müssen auf der Hand liegen
 
 /**
- * Handindizes der WEITEREN Karten (alles ausser der gespielten Live Show). Während der Auflösung kennt die Engine die Karte genau (`_istAufloesendeHandkarte`, gleichnamige
- * Kopien sind sonst nicht unterscheidbar); davor (Spielbarkeitsprüfung) liegt sie noch in der Hand — dann zählt eine Kopie dieses Namens als „die gespielte".
+ * Handindizes der WEITEREN Karten: ohne die gespielte Live Show und ohne jede Karte, die sie gerade spielt (`andereHandIndizes`).
  */
 function andereIndizes(engine, ps) {
-  const hand = ps?.hand || [];
-  const alle = hand.map((_, i) => i);
-  if (ps?._resolvingCard && !ps._resolvingCard.fromCreation) return alle.filter(i => !engine._istAufloesendeHandkarte(ps, i));
-  const eigene = hand.indexOf(CARD_NAME);
-  return eigene >= 0 ? alle.filter(i => i !== eigene) : alle;
+  return require('./_hand-resolve').andereHandIndizes(ps, CARD_NAME);
 }
 
 /** Kann die Karte überhaupt etwas bewirken? (Spielbarkeit UND zweite Prüfung beim Auflösen) */
@@ -231,7 +226,7 @@ module.exports = {
       // Live Show verlässt JETZT die Hand in die Ablage (Bauform Shooting Star): sie fliegt, während die Karten zur Gegnerhand fliegen, und die Hand richtet sich schon so aus,
       // als wäre sie weg — später würde sie genau im Moment des Eintreffens der genommenen Karten aus der Hand verschwinden und deren Landeplätze verschieben. Die gewählten
       // Handplätze rücken mit (Plätze hinter der Live Show rutschen um eins).
-      const weg = await engine.aufloesenderSpellInDieAblage(pi);
+      const weg = await engine.aufloesenderSpellInDieAblage(pi, CARD_NAME);
       if (weg) {
         gewaehlt = gewaehlt.map(i => (i > weg.idx ? i - 1 : i));
         await engine._delay(WEG_VOR_MS);       // der Client richtet die Hand neu aus, bevor die Flugquellen (Handplätze) gelten

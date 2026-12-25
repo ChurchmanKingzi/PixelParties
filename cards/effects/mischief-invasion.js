@@ -39,6 +39,7 @@ const {
 } = require('./_mischief-militia-shared');
 
 const { heroActionLocked } = require('./_summon-eligibility');
+const { mitEigenerAufloesung } = require('./_hand-resolve');
 const CARD_NAME = 'Mischief Invasion';
 
 // ─── Helpers ─────────────────────────────────
@@ -431,12 +432,8 @@ module.exports = {
         // Splice AFTER successful summon — pre-splicing has been known
         // to confuse the client-side hand diff detector (see Raptoren's
         // matching comment block).
-        const nth = c.vorrat ? 1 : ps.hand.slice(0, handIdx + 1).filter(x => x === c.name).length;
-        const prevResolving = ps._resolvingCard;
-        if (!c.vorrat) ps._resolvingCard = { name: c.name, nth };
-
         let summonResult = null;
-        try {
+        const beschwoeren = async () => {
           if (c.vorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
             const vInst = await engine.summonFromCreation(pi, c.name, chosenSlot.heroIdx, chosenSlot.slotIdx, {
@@ -455,8 +452,10 @@ module.exports = {
               },
             );
           }
+        };
+        try {
+          if (c.vorrat) await beschwoeren(); else await mitEigenerAufloesung(ps, c.name, handIdx, false, beschwoeren);   // Mischief Invasion selbst bleibt daneben geschützt
         } finally {
-          ps._resolvingCard = prevResolving;
           if (engine.gs._chillyWizardHint) delete engine.gs._chillyWizardHint[pi];
         }
 
