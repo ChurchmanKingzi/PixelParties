@@ -217,7 +217,7 @@ module.exports = {
         const bestaetigt = await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
-          message: `${wessen} ${entry.inst.name} is about to take ${amount} damage from ${quelle}. Redirect all ${amount} damage to ${hero.name} (${hero.hp} HP)?`,
+          message: `${wessen} ${entry.inst.name} is about to ${engine.drohenderSchaden(amount)} ${quelle}. Redirect all ${amount >= 100000 ? '' : `${amount} `}damage to ${hero.name} (${hero.hp} HP)?`,
           // Links die betroffene Kreatur, rechts Bubbles selbst.
           showCardLeft: entry.inst.name,
           showCard: CARD_NAME,

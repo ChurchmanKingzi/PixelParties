@@ -222,6 +222,7 @@ module.exports = {
     await engine.actionAddCardFromDeckToHand(pi, gewaehlt, {
       source: CARD_NAME,
       reveal: true,
+      searchSpec: { label: `copy of ${gewaehlt}`, filter: (cd, n) => n === gewaehlt },   // „a copy of it": nur diese Karte ist „appropriate" (Krates, Koperniko)
     });
 
     engine.log('cecilia_artifact_recursion', {

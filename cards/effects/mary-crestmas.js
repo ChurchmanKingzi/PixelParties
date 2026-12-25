@@ -110,7 +110,7 @@ module.exports = {
       const hinweis = ctx.cannotBeNegated ? `${engine._nutzlosHinweis({ cannotBeNegated: true, cannotBeReduced: ctx.cannotBeReduced }, 'damage')} ` : '';
       const confirmed = await ctx.promptConfirmEffect({
         title: CARD_NAME,
-        message: `${myHero.name} would take ${ctx.amount} damage. ${hinweis}Force ${ops.username} to discard one of your originally-owned cards from their hand to negate it?`,
+        message: `${myHero.name} would ${ctx.amount >= 100000 ? 'be defeated' : `take ${ctx.amount} damage`}. ${hinweis}Force ${ops.username} to discard one of your originally-owned cards from their hand to negate it?`,
       });
       if (!confirmed) return;
 

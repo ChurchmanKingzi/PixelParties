@@ -74,6 +74,7 @@ module.exports = {
 
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
+    if (engine.handZugangGesperrt(ctx.cardOwner)) return false;   // Hand-Sperre: nichts kommt auf die Hand
     return _findOwnArtifactInstances(engine, ctx.cardOwner).length > 0;
   },
 

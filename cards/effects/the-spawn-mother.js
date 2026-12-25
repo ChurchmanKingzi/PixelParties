@@ -285,6 +285,7 @@ module.exports = {
     // can't re-bounce on the same turn.
     const ctrl = ctx.card.controller ?? ctx.card.owner;
     if (_bounceUsedThisTurn(ctx._engine.gs, ctrl)) return false;
+    if (ctx._engine.handZugangGesperrt(ctrl)) return false;   // „add … to your hand": unter der Hand-Sperre (Kazena, Rain of Spores …) nicht möglich
     return true;
   },
 

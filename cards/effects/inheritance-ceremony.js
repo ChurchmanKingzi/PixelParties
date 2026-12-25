@@ -233,6 +233,21 @@ module.exports = {
         if (restFrei.length === 0) continue;
         zuteilung.push({ inst, platz: restFrei.shift() });
       }
+      const wandern = async ({ inst, platz }) => {
+        const name = inst.name;
+        const r = await engine.actionTransferAttachment(inst, ziel.seite, ziel.heroIdx, platz, { sourceName: CARD_NAME, quiet: true, anleger: pi });
+        if (r?.success) {
+          bewegt++;
+          engine.log('inheritance_move', { player: ps.username, from: nutzer.hero.name, to: ziel.hero.name, card: name });
+        }
+      };
+      // Abilities in Support Zones vor den Equips: zieht Xalibur mit um, räumte sein Abgang sie sonst in die Ablage.
+      const abilities = zuteilung.filter(z => engine.istAbilityImSupport(z.inst) && !istUmhaengbaresEquip(engine, z.inst));
+      for (const z of abilities) {
+        await wandern(z);
+        // Am Ziel ohne Erlaubnis schläft sie, bis Xalibur nachkommt (unten; `syncSupportAbilities`).
+        if (engine.physicalSide(z.inst) === ziel.seite && z.inst.heroIdx === ziel.heroIdx && !engine.heroAcceptsAbilitiesInSupport(ziel.seite, ziel.heroIdx)) z.inst.counters._supportSchlief = true;
+      }
       const equips = zuteilung.filter(z => istUmhaengbaresEquip(engine, z.inst));
       if (equips.length) {
         const plan = equips.map(({ inst, platz }) => ({ inst, owner: engine.physicalSide(inst), destOwner: ziel.seite, srcHeroIdx: inst.heroIdx, srcSlot: inst.zoneSlot, destHeroIdx: ziel.heroIdx, destSlot: platz }));
@@ -243,15 +258,12 @@ module.exports = {
           engine.log('inheritance_move', { player: ps.username, from: nutzer.hero.name, to: ziel.hero.name, card: name });
         }
       }
-      for (const { inst, platz } of zuteilung) {
-        if (istUmhaengbaresEquip(engine, inst) && inst.heroIdx === ziel.heroIdx && engine.physicalSide(inst) === ziel.seite) continue;   // schon (als Equip) umgehängt
-        const name = inst.name;
-        const r = await engine.actionTransferAttachment(inst, ziel.seite, ziel.heroIdx, platz, { sourceName: CARD_NAME, quiet: true, anleger: pi });
-        if (r?.success) {
-          bewegt++;
-          engine.log('inheritance_move', { player: ps.username, from: nutzer.hero.name, to: ziel.hero.name, card: name });
-        }
+      for (const z of zuteilung) {
+        if (abilities.includes(z)) continue;   // schon umgehängt
+        if (istUmhaengbaresEquip(engine, z.inst) && z.inst.heroIdx === ziel.heroIdx && engine.physicalSide(z.inst) === ziel.seite) continue;   // schon (als Equip) umgehängt
+        await wandern(z);
       }
+      if (abilities.length) await engine.syncSupportAbilities(ziel.seite, ziel.heroIdx);
 
       // ── 3. HP übertragen ──
       const mx = maxHp(nutzer, ziel);
