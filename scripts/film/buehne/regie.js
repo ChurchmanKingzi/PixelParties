@@ -124,7 +124,7 @@ const CSS = `.phase-debuffs,.phase-debuffs *,.phase-column,.hand-actions,.game-h
 .zone-ability-activatable,.zone-ability-free-activatable,.zone-creature-activatable,.zone-equip-activatable,.zone-hero-effect-active,.zone-permanent-activatable{animation:none!important;box-shadow:none!important}
 .zone-ability-activatable::after,.zone-ability-free-activatable::after,.zone-creature-activatable::after,.zone-equip-activatable::after,.zone-hero-effect-active::after,.zone-permanent-activatable::after{display:none!important}
 .board-area-zones-center{visibility:hidden!important}
-.pp-bf{opacity:var(--fbg,1)}.board-ambiance{opacity:var(--fbg,1)}
+.pp-bf,.board-plane-clip>div[style*="isolation: isolate"]{opacity:var(--fbg,1)}.board-ambiance{opacity:var(--fbg,1)}
 .board-zone-support,.board-zone-ability,.board-zone-surprise{opacity:var(--fcd,1)!important}.board-zone-hero>.board-card>img{opacity:max(.88,var(--fcd,1))!important}
 .game-board,.board-center,.game-layout,.screen-full,body{background:#000!important}
 *{cursor:none!important}
