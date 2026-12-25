@@ -164,3 +164,13 @@ test('Deepsea Mummy: erst gelandet, dann die Bandagen, dann die Betäubung mit B
 test('Bild-Marke der Betäubung an Creatures: verschwindet mit der nächsten fremden Betäubung', () => {
   assert.match(lies('cards/effects/_engine.js'), /if \(statusName === 'stunned'\) \{ if \(opts\.optik\) inst\.counters\.stunOptik = opts\.optik; else delete inst\.counters\.stunOptik; \}/);
 });
+
+// ── Weihnachtsduell (app-fx-147) ──
+test('app-fx-147: Feuersäulen und Münzfontäne gebaut und verdrahtet; der Schaden fällt erst, wenn die mittlere Säule steht', async () => {
+  const c = 'public/app-fx-147.jsx', brett = lies('public/app-board.jsx');
+  assert.ok(lies('scripts/build.js').includes("'app-fx-147'") && lies('public/index.html').includes('/dist/app-fx-147.js'));
+  assert.match(brett, /type === 'flame_pillars' && window\.ppFx147Saeulen/); assert.match(brett, /art === 'truhe' && window\.ppFx147Truhe/);
+  const warte = +/type: 'flame_pillars',[\s\S]*?_delay\((\d+)\)/.exec(lies('cards/effects/dance-of-the-flame-pillars.js'))[1]; assert.ok(zahl(c, 'MITTE_MS') + 60 <= warte, `${zahl(c, 'MITTE_MS')} gegen ${warte}`);
+  const lauf = [], e = { gs: { players: [{ username: 'A' }] }, _broadcastEvent: (n, d) => lauf.push([n, d]), _delay: async () => {}, actionGainGold: async (p, n) => lauf.push(['gold', n]), log() {} };
+  await require('../cards/effects/treasure-chest').resolve(e, 0); assert.deepEqual(lauf, [['play_gold_coins', { owner: 0, art: 'truhe' }], ['gold', 10]]);
+});

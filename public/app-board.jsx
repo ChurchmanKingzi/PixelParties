@@ -47107,6 +47107,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (type === 'arrow_rain' && window.ppFx139Pfeil) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx139Pfeil({ zoneEl })) { filmKamera(zoneEl); return; } }
       // ★ Critical Strike (app-fx-146): der große goldene Kreuzhieb; false = der bisherige Schnitt.
       if (type === 'critical_slash' && rest.wucht && window.ppFx146Kreuzhieb) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx146Kreuzhieb({ zoneEl })) return; }
+      // ★ Dance of the Flame Pillars (app-fx-147): drei Feuersäulen je Ziel; false = der bisherige Strahl.
+      if (type === 'flame_pillars' && window.ppFx147Saeulen) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx147Saeulen({ zoneEl })) { filmKamera(zoneEl); return; } }
       // ★ Strong Ox Headbutt (app-fx-62): der Client entscheidet über den Rückfall. Geht der neue Sprung-Kopfstoß nicht (Retro, reduzierte Bewegung, Quelle ohne Figur …), spielt er die alte Kombination
       // (Ramm-Anlauf + Explosion + Ochsen-Symbol) selbst — so, dass der Einschlag auf den Schadenszeitpunkt der Engine fällt (SCHADEN_MS 825 ms nach dem Ereignis: Anlauf 470 ms vorher + 150 ms Kontakt + 200 ms).
       if (type === 'ox_headbutt' && window.ppFx62Pruefe && rest.von && (rest.von.owner === 0 || rest.von.owner === 1)) {
@@ -56498,8 +56500,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       setTimeout(() => overlay.remove(), 1600);
     };
     socket.on('play_chaos_screen', onChaosScreen);
-    const onGoldCoins = ({ owner }) => {
+    const onGoldCoins = ({ owner, art }) => {
       const sel = `[data-gold-player="${owner}"]`;
+      if (art === 'truhe' && window.ppFx147Truhe) window.ppFx147Truhe({ heldEl: document.querySelector(`[data-hero-zone][data-hero-owner="${ownerLbl(owner, myIdx)}"][data-hero-idx="1"]`), goldEl: document.querySelector(sel) });   // Treasure Chest (app-fx-147): die Fontäne kommt zum Glitzern der Goldanzeige dazu
       for (let i = 0; i < 4; i++) {
         setTimeout(() => playAnimation('gold_sparkle', sel, { duration: 1200 }), i * 150);
       }
