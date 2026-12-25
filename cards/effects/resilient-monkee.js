@@ -208,7 +208,16 @@ module.exports = {
       cardName: inst.name,
       cardInstance: inst,
     }));
+    // „remove 10 Invest Counters … to …": bezahlt mit der bestätigten Zielwahl, vor den Reaktionen darauf (eine Negation lässt sie bezahlt).
+    const stand = engine.negationsStand();
+    let bezahlt = false;
     const wahl = await engine.promptEffectTarget(pi, ziele, {
+      nachZielwahl: async () => {
+        if (bezahlt) return true;
+        bezahlt = !!await engine.alsAktivierungsZahler(ctx, (zahler) => payInvestCounters(engine, zahler, 10, CARD_NAME));
+        if (bezahlt && !ctx._borrowedUse) markInvestHopt(engine.gs, ctx.card);   // W13 (Al, Rueckfrage 9): geliehene Verwendung verbraucht den Stempel NICHT
+        return bezahlt;
+      },
       title: CARD_NAME,
       description: 'Choose a "Monkee" Creature you control to shield from damage.',
       confirmLabel: '🛡️ Shield!',
@@ -218,12 +227,10 @@ module.exports = {
       minSelect: 1,
     });
     const id = Array.isArray(wahl) ? wahl[0] : wahl;
-    if (!id) return false;                       // abgebrochen — nichts bezahlt
+    if (!id) return engine.ohneZielBenutzt(bezahlt, stand);                       // abgebrochen — nichts bezahlt
     const ziel = ziele.find(t => t.id === id)?.cardInstance;
-    if (!ziel) return false;
+    if (!ziel) return true;
 
-    if (!await engine.alsAktivierungsZahler(ctx, (zahler) => payInvestCounters(engine, zahler, 10, CARD_NAME))) return false;
-    if (!ctx._borrowedUse) markInvestHopt(engine.gs, ctx.card);   // W13 (Al, Rueckfrage 9)
     // v349: Auftritt erst nach bestaetigter Zielwahl (Muster Book of Doom).
     engine.announceActiveEffect();
     // Selbst ablaufender Marker: die Engine wertet ihn in der

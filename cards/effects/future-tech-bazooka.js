@@ -164,6 +164,7 @@ async function schiessen(ctx) {
 }
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe

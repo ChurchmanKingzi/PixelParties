@@ -68,6 +68,7 @@ function istDieserHeld(ctx) {
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   /**

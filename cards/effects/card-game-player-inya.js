@@ -74,6 +74,7 @@ function _countBuddies(engine, pi) {
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /**
    * CPU-Antwort auf die "Buddy beschwoeren?"-Abfrage.
    *
@@ -135,6 +136,7 @@ module.exports = {
       // `heroOwner` (falls gemeldet) = Reihe, in die `heroIdx` zeigt.
       const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
       if (ctx.heroOwner != null && ctx.heroOwner !== feld) return;
+      if (!(ctx.attachedHero?.hp > 0)) return;   // durch den eigenen Treffer gefallen: keine freie Zone mehr „of this Hero"
       // Must be Inya's controller's turn — excludes opp-turn reactions
       // / surprises Inya casts.
       if (gs.activePlayer !== ctx.cardOwner) return;

@@ -41,18 +41,16 @@ module.exports = {
     if (!ziel) return false;
     shared.bild(engine, koenig ? 'mut_galle_gift' : 'mut_galle', ctx.card, [shared.zielPlatz(ziel)]);
     await engine._delay(GALLE_MS - 200);
-    const res = await shared.trifft(ctx, ziel, SCHADEN);
+    const res = await shared.trifft(ctx, ziel, SCHADEN, async (kreatur) => {
+      await engine.applyCreatureStatus(kreatur, 'stunned', { sourceOwner: pi, duration: 1, source: CARD_NAME });
+      if (koenig && kreatur.zone === 'support') await engine.applyCreatureStatus(kreatur, 'poisoned', { stacks: 1, addStacks: true, sourceOwner: pi, source: CARD_NAME });
+    });
     if (!res?.cancelled) {
       if (ziel.type === 'hero') {
         const hero = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
         if (hero?.name && hero.hp > 0) {
           await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'stunned', { duration: 1, appliedBy: pi });
           if (koenig && hero.hp > 0) await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'poisoned', { addStacks: 1, appliedBy: pi });
-        }
-      } else if (ziel.cardInstance?.zone === 'support') {
-        await engine.applyCreatureStatus(ziel.cardInstance, 'stunned', { sourceOwner: pi, duration: 1, source: CARD_NAME });
-        if (koenig && ziel.cardInstance.zone === 'support') {
-          await engine.applyCreatureStatus(ziel.cardInstance, 'poisoned', { stacks: 1, addStacks: true, sourceOwner: pi, source: CARD_NAME });
         }
       }
     }

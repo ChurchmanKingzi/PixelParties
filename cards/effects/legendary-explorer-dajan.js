@@ -108,19 +108,6 @@ function _rabatteEinloesen(engine, pi, cardName) {
   engine.verbraucheArtefaktRabatt(pi);
 }
 
-/** „You can only play 1 X per game" (`oncePerGame` / `oncePerGameKey`): ist diese Karte fuer die Partie schon verbraucht? */
-function _oncePerGameVerbraucht(ps, script, cardName) {
-  if (!script?.oncePerGame && !script?.oncePerGameKey) return false;
-  return !!ps?._oncePerGameUsed?.has(script.oncePerGameKey || cardName);
-}
-
-/** Der Partie-Stempel einer gespielten (nicht negierten) Karte — wie `_markOncePerGamePotion` / der Equip-Weg im Server. */
-function _oncePerGameStempeln(ps, script, cardName) {
-  if (!ps || (!script?.oncePerGame && !script?.oncePerGameKey)) return;
-  if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-  ps._oncePerGameUsed.add(script.oncePerGameKey || cardName);
-}
-
 /** Spielbarkeit jenseits von Kosten/Sperr-Marken — dieselben Tore wie der Handweg. Ein Tor, das wirft, sperrt nicht (wie `_free-artifact-shared`). */
 function _jetztSpielbar(engine, pi, cardName, script) {
   const gs = engine.gs;
@@ -178,7 +165,7 @@ function _buildEligibleGallery(engine, pi) {
     if (_istKreatur(cd, script) && artefaktKreaturZonen(engine, pi, cardName).length === 0) continue;
     // Ein Artifact ohne Ausrüsten/Beschwören braucht eine Wirkung beim Spielen (Secret … Spice wirkt nur in der Hand).
     if (!_istUnterart(cd, 'equipment') && !_istKreatur(cd, script) && typeof script?.resolve !== 'function') continue;
-    if (_oncePerGameVerbraucht(ps, script, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
+    if (engine.einmalProSpielVerbraucht(pi, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
     // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
     // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.
     if (!_jetztSpielbar(engine, pi, cardName, script)) continue;
@@ -265,7 +252,6 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   if (!_taken_deckIdx) return false;
 
   let placedInst = null;
-  const equipScript = loadCardEffect(cardName);
   // Item Lock (Hammer Throw): wie beim Handspiel erst vormerken, nach der Aufloesung einfordern (`itemLockFordern`).
   engine.itemLockVormerken(pi);
   const chainResult = await engine.executeCardWithChain({
@@ -294,12 +280,12 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
       await engine.runHooks('onCardEnterZone', {
         enteringCard: placedInst, toZone: 'support', toHeroIdx: destHeroIdx, _equipAnleger: pi,
       });
-      _oncePerGameStempeln(ps, equipScript, cardName);   // „only 1 per game": erst jetzt verbraucht (eine ganz negierte Karte stempelt nicht)
       return true;
     },
   });
 
   await engine.itemLockFordern(pi);
+  engine.einmalProSpielStempeln(pi, cardName);   // auch negiert verbraucht
   if (chainResult.negated) {
     // Chain-negated → card flows to discard, gold not paid (engine
     // restored). Mirrors doPlayArtifact's negation handling.
@@ -349,6 +335,7 @@ async function _playCreature(engine, pi, cardName, cost) {
     return false;
   }
   await engine.itemLockFordern(pi);
+  engine.einmalProSpielStempeln(pi, cardName);   // auch negiert verbraucht
   if (kette.negated) {
     engine.rueckkehrNegiertAblegen?.(cardName);
     engine.legeInStapel(ps, 'discard', cardName);
@@ -407,10 +394,10 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn, ketten
   }
 
   await engine.itemLockFordern(pi);   // aufgeloest oder negiert: die Kosten sind faellig
+  engine.einmalProSpielStempeln(pi, cardName);   // „You can only play 1 … per game": auch negiert gespielt (Spielgestalter 16.11.2026)
 
   const script = loadCardEffect(cardName);
   if (!chainResult.negated) {
-    _oncePerGameStempeln(ps, script, cardName);   // „only 1 per game": eine ganz negierte Karte stempelt nicht
     _rabatteEinloesen(engine, pi, cardName);
   }
 
@@ -519,7 +506,7 @@ module.exports = {
 
     const rawCost = cd.cost || 0;
     const cost = _artifactCost(engine, pi, chosenName);
-    if (_oncePerGameVerbraucht(ps, script, chosenName)) return false;   // Stempel kann sich waehrend der Auswahl geaendert haben
+    if (engine.einmalProSpielVerbraucht(pi, chosenName)) return false;   // Stempel kann sich waehrend der Auswahl geaendert haben
     if (!engine.canAffordGold(pi, cost, chosenName)) return false;   // Kents Kredit zaehlt mit; Goldsperre G1 (A09-11) steckt in `canAffordGold`
 
     // Re-verify deck membership; a mid-prompt mill could have removed it.

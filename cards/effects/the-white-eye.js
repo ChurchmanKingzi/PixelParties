@@ -47,6 +47,7 @@ const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert 
 const CARD_NAME = 'The White Eye';
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe
@@ -95,8 +96,8 @@ module.exports = {
       // Arthor must still be alive and capable
       const feld = ctx.cardHeroOwner ?? pi;   // Styx 28.9.: Brettseite des Helden
       const hero = gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
-      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
+      if (!ctx.schlagStand && (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated)) return;
 
       // Flash The White Eye's support zone slot
       engine._broadcastEvent('card_effect_flash', {

@@ -120,16 +120,13 @@ module.exports = {
       // and the available dead-Hero count.
       const supportMagic = supportMagicLevelOfHero(engine, gs.players[ctx.cardHeroOwner ?? pi] || ps, heroIdx);   // Als Befund 29.9.: Zonen des Wirkers auf seiner Brettseite
       const maxPicks = Math.min(supportMagic, 3, targets.length);
-      // Main Phase = inherent-additional path (commit to 2+).
-      // Action Phase = regular Action (1+).
-      const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
       // W16g (S01-21): „If at least 2 Heroes are revived by this effect, this counts as an additional Action.“ `inherentAction` wertet
       // VOR der Wahl aus; die Zusatzaktion traegt diesen Einsatz nur, wenn wirklich 2+ erweckt werden. Steht ein Rueckfall bereit
       // (Grund-/Bonus-/Geber-Aktion), reicht 1 Held — der Einsatz kostet dann die Aktion (`gs._spellForcesActionConsume`, s. unten);
-      // sonst (Main Phase, Aktion schon verbraucht) gilt wie bisher: mindestens 2 (Muster Frost Breaker).
-      const inhaerent = !gs._immediateActionContext && gs._spellWasInherent === true;
+      // sonst (Main Phase, Aktion schon verbraucht) mindestens 2 (Muster Frost Breaker). Zahlt eine Gewährung oder ein anderer Effekt (Guardian Beast Hu, Coffee, Zi …), reicht 1.
+      const inhaerent = engine.zahltEigeneZusatzaktion(pi, 'Divine Gift of Death');
       const rueckfall = inhaerent && !!engine.hasPayableActionFor?.(pi, 'Divine Gift of Death', heroIdx);
-      const minRequired = (isMainPhase || (inhaerent && !rueckfall)) ? 2 : 1;
+      const minRequired = (inhaerent && !rueckfall) ? 2 : 1;
 
       // Defensive: if maxPicks < minRequired (only possible if state
       // shifted between hand-grayout and resolve, e.g. a dead hero was
@@ -141,7 +138,7 @@ module.exports = {
 
       const picked = await engine.promptEffectTarget(pi, targets, {
         title: 'Divine Gift of Death',
-        description: isMainPhase
+        description: minRequired === 2
           ? `Choose ${minRequired === maxPicks ? `${minRequired}` : `${minRequired}–${maxPicks}`} defeated Hero${maxPicks > 1 ? 'es' : ''} (any side) to revive at 50 HP. Max HP becomes 50 and cannot be increased.`
           : `Choose 1${maxPicks > 1 ? `–${maxPicks}` : ''} defeated Hero${maxPicks > 1 ? 'es' : ''} (any side) to revive at 50 HP. Max HP becomes 50 and cannot be increased.`,
         confirmLabel: '✨ Revive!',
@@ -185,7 +182,7 @@ module.exports = {
       // Defensive: Main-Phase inherent-additional mode requires 2+.
       // The prompt's minRequired = 2 should prevent shortfall, but a
       // race between pick and resolve could re-kill a target. Log it.
-      if (isMainPhase && revived < 2) {
+      if (minRequired === 2 && revived < 2) {
         engine.log('divine_gift_death_race', { revived, expected: '2+' });
       }
 
@@ -194,7 +191,7 @@ module.exports = {
 
       engine.log('divine_gift_death', {
         player: ps.username, revived,
-        mode: isMainPhase ? 'inherent_additional' : 'regular_action',
+        mode: inhaerent ? 'inherent_additional' : 'regular_action',
       });
       engine.sync();
     },

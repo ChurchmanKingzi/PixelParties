@@ -82,6 +82,7 @@ function refundTrigger(ctx) {
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['hero'],
@@ -105,8 +106,7 @@ module.exports = {
 
       // Tarleinn must be alive and not shut down.
       const tarl = ctx.attachedHero;
-      if (!tarl?.name || tarl.hp <= 0) return;
-      if (frostStumm(ctx._engine, tarl) || tarl.statuses?.stunned || tarl.statuses?.negated) return;
+      if (!tarl?.name || (!ctx.schlagStand && (tarl.hp <= 0 || frostStumm(ctx._engine, tarl) || tarl.statuses?.stunned || tarl.statuses?.negated))) return;
       if (alreadyTriggered(ctx)) return;
 
       // Caster gate — must be Tarleinn's controller's side.

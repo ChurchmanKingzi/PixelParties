@@ -185,6 +185,7 @@ async function _ausloesen(ctx, excludeKey) {
 const { heldKoDurchSchaden, verlaesstSelbst } = require('./_hooks');
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Equipment-artifact convention (Blade of the Swamp Witch / Wanted
   // Poster): placement is driven by the cards.json "Equipment" subtype;
   // the script only handles the ATK grant + the triggered effect, and

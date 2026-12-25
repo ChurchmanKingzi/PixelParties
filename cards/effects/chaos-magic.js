@@ -165,9 +165,10 @@ module.exports = {
         // Record the copied Spell so a later Chaos Magic skips it (nur, wenn er wirklich aufgelöst wird; s. o.).
         const _warSchonAufgeloest = resolved.includes(found);
         if (!_warSchonAufgeloest) resolved.push(found);
+        const feld = ctx.cardHeroOwner ?? pi;
+        const rahmen = engine.innererGuss(pi, found, { heroIdx, heroOwner: feld, wirdZurKarte: true });   // Chaos Magic WIRD dieser Spell: seine „additional Action"-Klausel gilt
         const protokollZurueck = engine.eigenesZielprotokoll(found);
         const subInst = engine._trackCard(found, pi, 'hand', heroIdx, -1);
-        const feld = ctx.cardHeroOwner ?? pi;
         if (feld !== pi) subInst.heroOwner = feld;   // übernommener Wirker: der gefundene Spell gehört zum selben Helden auf seiner Brettseite
         // Die Zielwahl des gefundenen Zaubers ist abbrechbar und setzt dabei `gs._spellCancelled` — das würde die ÄUSSERE Karte (Chaos Magic)
         // zurück auf die Hand legen, obwohl Mischen, Aufdecken und Löschen schon geschehen sind. Abbruch dort = der Zauber fizzelt (W15b):
@@ -175,14 +176,6 @@ module.exports = {
         const _cancelVorher = gs._spellCancelled;
         gs._spellCancelled = false;
         let _subAbgebrochen = false;
-        // Auch diese Marken gehören dem gefundenen Zauber, nicht Chaos Magic (Forbidden Zone löscht sich selbst, Divine Gift of Balance legt sich aufs Brett).
-        const _rahmen = engine.innereAufloesung(found, { heroIdx });
-        const _markenZurueck = async () => {
-          const { aufsBrett: selbstEntsorgt } = _rahmen.ende();
-          // Seine Karte wurde schon beim Aufdecken gelöscht: hat er seinen Weg selbst genommen, ist diese Kopie überzählig.
-          if (selbstEntsorgt) await engine.takeFromPile(ps, ausDeckGeloescht.includes(found) ? 'deleted' : 'deck', found, { source: CARD_NAME, _bypassPileLock: true });
-          return selbstEntsorgt;
-        };
         let _aufsBrett = false;
         try {
           const _kosten = loadCardEffect(found)?.payActivationCost;
@@ -196,10 +189,9 @@ module.exports = {
             gs._spellCancelled = _cancelVorher;
             if (!_warSchonAufgeloest) { const _ri = resolved.lastIndexOf(found); if (_ri >= 0) resolved.splice(_ri, 1); }
             engine.log('chaos_magic_negated', { player: ps.username, spell: found });
-            delete gs._spellNegatedByEffect;
+            await rahmen.negiertMelden({ kette: _pk });
             protokollZurueck();
-            delete gs._bartasSecondCast;
-            engine._untrackCard(subInst.id);
+            rahmen.ende({ inst: subInst });
             engine.sync();
             return;
           }
@@ -208,7 +200,9 @@ module.exports = {
             cardName: found, zone: 'hand', heroIdx,
             _skipReactionCheck: true,
           });
-          _aufsBrett = await _markenZurueck();
+          // Seine Karte wurde schon beim Aufdecken gelöscht: hat er seinen Weg selbst genommen (Forbidden Zone löscht sich, Divine Gift of Balance legt sich aufs Brett), ist diese Kopie überzählig.
+          _aufsBrett = rahmen.verbleib().aufsBrett;
+          if (_aufsBrett) await engine.takeFromPile(ps, ausDeckGeloescht.includes(found) ? 'deleted' : 'deck', found, { source: CARD_NAME, _bypassPileLock: true });
           _subAbgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
           gs._spellCancelled = _cancelVorher;
           if (_subAbgebrochen) {
@@ -216,8 +210,7 @@ module.exports = {
             engine.log('chaos_magic_fizzle', { player: ps.username, reason: 'found_spell_cancelled', spell: found });
             await engine.zeigeFizzle(found, { playerIdx: pi, grund: 'cancelled' });
             protokollZurueck();
-            delete gs._bartasSecondCast;
-            engine._untrackCard(subInst.id);
+            rahmen.ende({ inst: subInst, abgebrochen: true });
             engine.sync();
             return;
           }
@@ -227,13 +220,7 @@ module.exports = {
           if (ps._chaosOhneSpell?.n > 0) ps._chaosOhneSpell.n--;   // der gefundene Spell ist der gespielte
           // ★ Z7 (S01-14): Chaos Magic IST jetzt der gefundene Zauber — „Einmal pro Spiel" (Divine Gift …)
           // wird verbraucht, wie bei jedem Sofort-Guss (`_castSpellImmediately`).
-          {
-            const _fs = loadCardEffect(found);
-            if (_fs?.oncePerGame || _fs?.oncePerGameKey) {
-              if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-              ps._oncePerGameUsed.add(_fs.oncePerGameKey || found);
-            }
-          }
+          engine.effektGussVerbuchen(pi, found);
 
           const uniqueTargets = [];
           const seenIds = new Set();
@@ -242,9 +229,7 @@ module.exports = {
           }
           if (_negiert) {
             engine.log('chaos_magic_negated', { player: ps.username, spell: found });
-            await engine._meldeNegiertGespielt(pi, found);
-            await engine._noteFizzledPlay(pi, found, heroIdx, 'Spell', feld, { nachZielwahl: true });
-            delete gs._spellNegatedByEffect; delete gs._negationWhole;
+            await rahmen.negiertMelden();
           } else await engine.runHooks('afterSpellResolved', {
             spellName: found, spellCardData: cardDB[found], heroIdx, heroOwner: feld, casterIdx: pi,
             damageTargets: uniqueTargets, isSecondCast: false,
@@ -252,11 +237,10 @@ module.exports = {
           });
         } catch (err) {
           console.error('[Chaos Magic] sub-spell error:', err?.message || err);
-        } finally { _rahmen.ende(); }
+        }
 
         protokollZurueck();
-        delete gs._bartasSecondCast;
-        if (!(_aufsBrett && subInst.zone !== 'hand')) engine._untrackCard(subInst.id);
+        rahmen.ende({ inst: _aufsBrett && subInst.zone !== 'hand' ? null : subInst });
         // The found Spell's physical card was already deleted during
         // its reveal — do NOT push it to discard. Chaos Magic itself
         // discards via the normal doPlaySpell flow.

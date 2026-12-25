@@ -335,6 +335,7 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
       // action-economy summon path only (Living Illusion, revives, etc.).
       if (ctx._summonedFromDiscard || ctx._reviveAfterDeath
           || ctx._summonedByLivingIllusion || ctx._summonedByPlacement) return true;
+      if (engine.fremdBezahlt(pi, cardName)) return true;   // Coffee, Guardian Beast Hu … stellen die Action selbst
 
       if (isForcedSpecial(gs, engine, pi, heroIdx)) {
         return await paySurpriseCostToSummon(engine, pi, surpriseCost, cardName, heroIdx);

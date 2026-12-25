@@ -61,7 +61,7 @@ module.exports = {
     // Hand (`_isNormalSummon`, Server-Pfad). Effektbeschwoerungen (Tamed
     // Primordium, Kasperov, Castling, Necromancy …) stellen keine Frage.
     if (!ctx._isNormalSummon) return true;
-    if (knightSummonedThisTurn(gs, pi)) return true;          // normale Beschwoerung
+    if (knightSummonedThisTurn(gs, pi) || engine.fremdBezahlt(pi, CARD_NAME)) return true;   // normale Beschwoerung; Coffee, Guardian Beast Hu … stellen die Action selbst
 
     if (forced(gs, engine, pi, heroIdx)) {
       const ok = await engine.promptGeneric(pi, {
@@ -109,6 +109,12 @@ module.exports = {
     if (payload?.type === 'confirm') return wenigHand;
     if (payload?.type === 'optionPicker') return { optionId: wenigHand ? 'special' : 'normal' };
     return undefined;
+  },
+
+  /** „If you have not summoned a 'Knight of Kings' yet this turn": jeder Eintritt zählt, auch eine negierte Beschwörung (Engine: `zaehleBeschwoerung`). */
+  beimEintritt(engine, pi) {
+    if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
+    engine.gs.hoptUsed[summonedKey(pi)] = engine.gs.turn;
   },
 
   hooks: {

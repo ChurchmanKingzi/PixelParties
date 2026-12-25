@@ -142,7 +142,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // discarded — Cooldin's hero effect still counts as "used".
   // „Pay any amount of Gold when you play this card" (Pyramid of Schemers): Aktivierungskosten vor der Kette, wie beim normalen Ausspielen (Pflichtwahl — die Wahl der Area war der Commit).
   const inst = engine._trackCard(cardName, pi, 'hand', heroIdx, -1);
-  const _rahmen = engine.innereAufloesung(cardName, { ps, vorrat: !!vorratQ, heroIdx, held: true });   // Verbleib und Handplatz gehören der Area, nicht einer äußeren Karte (geschenkte Action)
+  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: seite, aufHand: true, ausVorrat: !!vorratQ });   // Verbleib und Handplatz gehören der Area, nicht einer äußeren Karte (geschenkte Action)
   await engine.zahleAktivierungskosten(inst, { pflicht: true });
 
   const chainResult = await engine.executeCardWithChain({
@@ -154,9 +154,9 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
   // ★ v1328: gefizzelt (Cooldin waehrend der Kette handlungsunfaehig) —
   // derselbe Ausgang wie eine Negation; die Logzeile schreibt die Engine.
   if (chainResult.negated || chainResult.fizzled) {
-    _rahmen.ende();
+    rahmen.ende();
     areaNehmen();
-    engine._untrackCard(inst.id);
+    rahmen.austragen(inst);
     engine.legeInStapel(vorratQ ? ps : engine.handKartenBesitzerPs(ps, cardName), chainResult.negatedToDeleted ? 'deleted' : 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers; Ghostly Warning/Lunar Eclipse: gelöscht
     if (chainResult.negated) {
       engine.log('cooldin_area_negated', { player: ps.username, card: cardName });
@@ -199,7 +199,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
       cardName, zone: 'hand', heroIdx,
       _skipReactionCheck: true,
     });
-  } finally { verbleib = _rahmen.ende(); }
+  } finally { verbleib = rahmen.ende(); }
 
   // Step D: did the Area actually land on the board?
   //
@@ -218,7 +218,7 @@ async function playCooldinArea(engine, pi, heroIdx, cardName, fromDeck, seite = 
     || (gs.areaZones?.[pi] || []).includes(cardName);
   if (!placedOnBoard) {
     engine.legeInStapel(engine.gs.players[engine.kartenBesitzerVon(inst)] || ps, 'discard', cardName);   // W63c: Ablage des permanenten Besitzers
-    engine._untrackCard(inst.id);
+    rahmen.austragen(inst);
     engine.log('cooldin_area_fizzle', { player: ps.username, card: cardName });
   }
   delete gs._spellCancelled;

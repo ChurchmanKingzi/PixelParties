@@ -112,7 +112,7 @@ module.exports = {
       registerType(engine);
       // Token ZUERST, damit die Eignungspruefung den Level-Bypass sieht.
       ctx.grantAdditionalAction(ADDITIONAL_TYPE);
-      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx, ctx.cardHeroOwner ?? pi).filter(n => n === LOVE_SHOT);
+      const eligible = engine.getHeroEligibleActionCards(pi, heroIdx, ctx.cardHeroOwner ?? pi, { ohneWisdom: true }).filter(n => n === LOVE_SHOT);
       if (eligible.length === 0) {
         ctx.expireAdditionalAction();
         return;
@@ -124,6 +124,7 @@ module.exports = {
         allowedCardTypes: ['Spell'],
         cardNameFilter: (n) => n === LOVE_SHOT,
         skipAbilities: true,
+        ohneWisdom: true,   // „regardless of its level"
         heroOwner: ctx.cardHeroOwner ?? pi,   // übernommener Hero: seine Brettseite
         cancellable: true,
       });

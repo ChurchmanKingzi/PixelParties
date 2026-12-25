@@ -148,6 +148,9 @@ module.exports = {
     return true;
   },
 
+  /** Zugstempel für Klausel ②: jeder Eintritt zählt, auch eine negierte Beschwörung (Engine: `zaehleBeschwoerung`). */
+  beimEintritt(engine, pi) { const ps = engine.gs.players[pi]; if (ps) ps._corelingSummonTurn = engine.gs.turn; },
+
   /** ③ Der Aktiveffekt. */
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;

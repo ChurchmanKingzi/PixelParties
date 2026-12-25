@@ -196,10 +196,9 @@ module.exports = {
     };
 
     // ── Perform the Fireball from hand, ignoring its level. ──
+    const rahmen = engine.innererGuss(pi, FIREBALL, { aufHand: true, ausVorrat: !!engine._rxQuelleFuer(ps, FIREBALL)?.ausVorrat });   // Wirker ist die Creature (kein `heroIdx`)
     const protokollZurueck = engine.eigenesZielprotokoll(FIREBALL);
-    const _rahmen = engine.innereAufloesung(FIREBALL, { ps, vorrat: !!engine._rxQuelleFuer(ps, FIREBALL)?.ausVorrat, kreatur: true });
     delete gs._spellCancelled;
-    delete gs._spellNegatedByEffect;
     const cardDB = engine._getCardDB();
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung des performten Fireballs JETZT; nicht gemeldet (Abbruch) → zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
@@ -217,7 +216,7 @@ module.exports = {
         for (const t of (gs._spellDamageLog || [])) {
           if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
         }
-        if (!kettenNegiert) await engine.runHooks('afterSpellResolved', {
+        if (!kettenNegiert && !gs._spellNegatedByEffect) await engine.runHooks('afterSpellResolved', {
           spellName: FIREBALL, spellCardData: cardDB[FIREBALL],
           heroIdx, casterIdx: pi, damageTargets: uniqueTargets,
           isSecondCast: false, _skipReactionCheck: true,
@@ -231,7 +230,7 @@ module.exports = {
     } catch (err) {
       console.error(`[${CARD_NAME}] sub-Fireball error:`, err?.message || err);
     }
-    const { aufsBrett: placedOnBoard } = _rahmen.ende();
+    const { aufsBrett: placedOnBoard } = rahmen.ende();
     engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet: die Mission-Ladung zurück (No-op nach der Meldung)
     if (!bezahlt) {
       // Abbruch (Zielwahl oder Opferwahl) bzw. kein Ziel: NICHTS verbraucht — Fireball bleibt auf der Hand, kein Opfer, Einmal-Sperre bleibt frei (`return false`).
@@ -240,19 +239,17 @@ module.exports = {
       if (subNeu) engine._untrackCard(subInst.id);
       protokollZurueck();
       delete gs._spellCancelled;
-      delete gs._spellNegatedByEffect;
       engine.sync();
       return false;
     }
     // Der Fireball verschwand während des Opfer-Fensters aus der Hand: Opfer bezahlt, nichts mehr zu wirken.
     if (!engine.handUndVorratListe(pi).includes(FIREBALL)) {
-      protokollZurueck(); delete gs._spellCancelled; delete gs._spellNegatedByEffect;
+      protokollZurueck(); delete gs._spellCancelled;
       engine.sync();
       return true;
     }
     protokollZurueck();
     delete gs._spellCancelled;
-    delete gs._spellNegatedByEffect;
 
     // The Fireball is forced (no opt-out once the sacrifice is paid), so
     // after the perform it always leaves the hand — and per the card

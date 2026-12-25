@@ -29,6 +29,7 @@ const { zweitzielAngebot } = require('./_second-target-shared');
 const CARD_NAME = 'Andras, the Human Weapon';
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // W80a: deklarativ fuer die CPU-Bilanz (Monia): dieser Held darf nach einem Treffer auf genau 1 Ziel einen Zweitwurf anbieten (`_kreaturen-bilanz.js` `zweitwurfChance`).
   zusatzziel: { kind: 'Attack', faehigkeit: 'Fighting' },
   // CPU: confirm this Hero's beneficial "you may" prompt — the default brain

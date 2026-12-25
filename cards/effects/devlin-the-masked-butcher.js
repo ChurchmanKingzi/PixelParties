@@ -54,6 +54,7 @@ async function forceDiscard(engine, pi, count, source) {
 }
 
 module.exports = {
+  trefferHooks: ['beforeDamage', 'beforeTrueDamage', 'beforeCreatureDamageBatch', 'afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   hooks: {

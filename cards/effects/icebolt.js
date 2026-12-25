@@ -83,27 +83,16 @@ module.exports = {
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.zielKreatur(target);
         if (inst) {
+          // Der Frost gilt VOR den Schadens-Auslösern der Creature (Entscheidung 71): `nachTreffer` läuft gleich nach dem HP-Abzug, nur wenn der Treffer ankam und sie noch steht. Über
+          // `applyCreatureStatus`, damit ON_STATUS_APPLIED feuert (Bear Rider, Chilly Wizard, Colored Snow …).
           const r = await engine.actionDealCreatureDamage(
             { name: 'Icebolt', owner: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Wirkers
             inst, 120, 'destruction_spell',
-            { sourceOwner: pi, canBeNegated: true },
+            { sourceOwner: pi, canBeNegated: true, nachTreffer: async (kreatur) => {
+              if (await engine.applyCreatureStatus(kreatur, 'frozen', { sourceOwner: pi, source: 'Icebolt' })) engine.log('freeze', { target: kreatur.name, by: 'Icebolt', type: 'creature' });
+            } },
           );
-
-          if (r?.cancelled) {
-            engine.log('icebolt_rider_skipped', { reason: 'damage_cancelled' });
-          } else {
-            // Freeze the creature if still on the board. Routed through
-            // applyCreatureStatus so ON_STATUS_APPLIED fires (Bear Rider /
-            // Chilly Wizard / Colored Snow / future listeners).
-            const stillAlive = engine.cardInstances.find(c => c.id === inst.id && c.zone === 'support');
-            if (stillAlive) {
-              const applied = await engine.applyCreatureStatus(stillAlive, 'frozen', {
-                sourceOwner: pi,
-                source: 'Icebolt',
-              });
-              if (applied) engine.log('freeze', { target: inst.name, by: 'Icebolt', type: 'creature' });
-            }
-          }
+          if (r?.cancelled) engine.log('icebolt_rider_skipped', { reason: 'damage_cancelled' });
         }
       }
 

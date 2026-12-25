@@ -95,6 +95,7 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, zie
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
   // CPU: confirm this Hero's beneficial "you may" prompt — the default brain
@@ -137,7 +138,7 @@ module.exports = {
       // Verify Nieht is still alive (he can die to retaliation /
       // recoil during his own Attack — Phoenix Tackle etc.).
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // ── Effect 1: Draw 1 on hit-exactly-1-opp-target ──
       const oppIdx = engine.opponentOf(pi);
@@ -160,7 +161,7 @@ module.exports = {
       // Target must have survived.
       if (!targetSurvived(engine, target)) return;
       // Nieht must still be able to act.
-      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (hero.hp <= 0 || frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // ★ Spielgestalter 14.12.2026: „Niehts erste Attack ist nicht frei, wenn diese eine zweite Attack ankettet, ist die gratis, und diese zweite Gratis-Attack soll vor allen anderen
       // additional-Quellen verrechnet werden." Die erste Attack bleibt eine normale Attack (ihre Aktion bucht der Server wie immer) und zählt VOR der Bonus-Attack; die Bonus-Attack
@@ -233,6 +234,8 @@ module.exports = {
 
       // Standard "second-cast" tracking so Bartas-style listeners see
       // a fresh damage log + the isSecondCast flag.
+      const rahmen = engine.innererGuss(pi, bonusName, { heroIdx, heroOwner: feld });   // Nachbereitung wie bei jedem Guss (Einmal-Limits, Negation, „additional Action" …)
+      gs._immediateActionContext = true;
       const protokollZurueck = engine.eigenesZielprotokoll(bonusName);
 
       const bonusInst = engine._trackCard(bonusName, pi, 'hand', heroIdx, -1);
@@ -241,8 +244,7 @@ module.exports = {
       // (die Clone nach diesem Hook noch lesen kann) wird gesichert und danach wiederhergestellt.
       const klonAufnahmeAlt = gs._klonAufnahme;
       let kettenNegiert = false, kettenGeloescht = false;
-      // Der Verbleib (`innereAufloesung`: aufs Brett, zurück auf die Hand) und „abgebrochen" gehören je EINER Karte: hier der Bonus-Attack, danach wieder der ersten.
-      const _rahmen = engine.innereAufloesung(bonusName, { heroIdx, held: true });
+      // Der Verbleib (`innererGuss`: aufs Brett, zurück auf die Hand) und „abgebrochen" gehören je EINER Karte: hier der Bonus-Attack, danach wieder der ersten.
       const MARKEN = ['_spellCancelled'];
       const aussen = MARKEN.map(m => gs[m]);
       for (const m of MARKEN) delete gs[m];
@@ -273,13 +275,15 @@ module.exports = {
         for (const t of (gs._spellDamageLog || [])) {
           if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
         }
-        if (!kettenNegiert) await engine.runHooks('afterSpellResolved', {
+        if (!kettenNegiert && !gs._spellNegatedByEffect && !gs._spellCancelled) await engine.runHooks('afterSpellResolved', {
           spellName: bonusName, spellCardData: bonusCardData, heroIdx, heroOwner: feld, casterIdx: pi,
           damageTargets: uniqueTargets, isSecondCast: true,
           _skipReactionCheck: true,
         });
         // v1364: „as an additional Action" — als ausgefuehrte Aktion melden.
         if (!gs._spellCancelled) {
+          await rahmen.negiertMelden({ kette: _pk, ausHand: true });
+          if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, bonusName);
           await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: bonusName, karte: true });   // W35a (Al, Frage 4): die Bonus-Attack zaehlt als gespielte Attack
           await engine.meldeGussAlsAktion(pi, heroIdx, bonusName, { heroOwner: feld, ohneMissionLadung: true });   // 14.12.2026: gratis, Niehts eigene Quelle zuerst — keine Mission-Ladung
         }
@@ -295,11 +299,12 @@ module.exports = {
       // off-path Attack that builds its own picker shouldn't leak
       // the flag into the next unrelated play).
       delete gs._forcedDamageTarget;
-      const { aufsBrett, zurueck } = _rahmen.ende();
+      const { aufsBrett, zurueck } = rahmen.verbleib();
       const abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect && !kettenNegiert && !engine.abbruchWarNegation(negStand);
+      rahmen.ende({ abgebrochen: abgebrochen && !aufsBrett });
       MARKEN.forEach((m, i) => { if (aussen[i] === undefined) delete gs[m]; else gs[m] = aussen[i]; });
 
-      if (!(aufsBrett && bonusInst.zone !== 'hand')) engine._untrackCard(bonusInst.id);
+      if (!(aufsBrett && bonusInst.zone !== 'hand')) rahmen.austragen(bonusInst);
       if (abgebrochen && !aufsBrett) {   // Zielwahl abgebrochen: die Karte war nie gespielt (Q129) — zurück an ihren Platz, das Einmal-Limit bleibt frei
         ps.hand.splice(Math.min(handIdx, ps.hand.length), 0, bonusName);   // engine-direkt-ok: Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
         delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];

@@ -112,7 +112,7 @@ module.exports = {
           if (oppPs._silenceBonusSpell === gs.turn) oppPs._silenceBonusSpell = -1;   // verfallen (gewirkt: schon am Anfang des Sofort-Gusses verbraucht)
         }
         engine.sync();
-      });
+      }, { ersatzaktion: true });
     }
 
     engine.log('silence_negate', {

@@ -248,7 +248,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
  * ★ Welle 13 (Al, Q129) — ALLGEMEINE REGEL für „automatische" Zusatzaktionen: „Bricht man die Zielwahl ab, soll die Karte gar nicht erst
  * konsumiert werden. Bis man die committed hat, verbleibt sie einfach in Hand/Deck, erst danach wird sie bewegt. Und once per turn/game wird
  * natürlich auch erst dann konsumiert." Hier:
- *   • HAND: die Karte bleibt in der Hand (`engine.innereAufloesung`: zählt dabei nicht zur Hand), bis der Guss aufgelöst ist.
+ *   • HAND: die Karte bleibt in der Hand (`engine.innererGuss`: zählt dabei nicht zur Hand), bis der Guss aufgelöst ist.
  *   • DECK: die Karte bleibt im Deck, bis der COMMIT feuert (erste bestätigte Abfrage des Gusses bzw. sein Ende ohne Abfrage – derselbe
  *     Zusagepunkt wie der Kartenauftritt, `_zusageAuftrittVormerken`); dann Entnahme, Mischen, Auftritt für den Gegner.
  *   • Der Einmal-pro-Zug-Stempel wird im selben Commit gesetzt. Abbruch (`gs._spellCancelled`) lässt alles unberührt: Karte in Hand/Deck,
@@ -294,9 +294,9 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   const _wirkerVorher = gs._wirkerSeite;
   gs._wirkerSeite = { pi, heroIdx, heroOwner: feld };
 
-  const _rahmen = engine.innereAufloesung(cardName, { ps: fromDeck ? null : ps, heroIdx, held: true });   // Verbleib, Handplatz und Wirker gehören dem Nachguss, nicht der auslösenden Karte
   let verbleib;
   gs._taioNachguss = true;
+  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: feld, aufHand: !fromDeck });   // eigene, nicht negierte Karte mit eigenem Verbleib — nicht die auslösende Attack
   gs._immediateActionContext = true;
   const _cancelVorher = gs._spellCancelled;
   gs._spellCancelled = false;
@@ -313,11 +313,12 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   const _ladung = engine.zusatzaktionVorbuchen(pi);
 
   let kettenNegiert = false, kettenGeloescht = false;
+  let wisdomCost = cardData.cardType === 'Spell' ? engine.getWisdomDiscardCost(feld, heroIdx, cardData) : 0;   // Höhe steht beim Wirken fest, bezahlt wird nach dem Guss
   try {
-    const _onPlay = () => engine.runHooks('onPlay', {
+    const _onPlay = async () => { wisdomCost = await engine.mitOffenerWisdom(pi, wisdomCost, () => engine.runHooks('onPlay', {
       _onlyCard: inst, playedCard: inst, cardName,
       zone: 'hand', heroIdx, _skipReactionCheck: true,
-    });
+    })); };
     // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der Nachguss öffnet dasselbe Kettenfenster wie ein normal gespielter Spell/eine Attack (Silence,
     // Ghostly Warning, … — aus der Hand auch Master's Plan/Lunar Eclipse, aus dem Deck nicht). Negiert: der Rumpf läuft nie, der Nachguss zählt als gespielt, die Karte geht in die Ablage (Ghostly
     // Warning/Lunar Eclipse: Löschstapel), keine Wisdom-Kosten.
@@ -328,7 +329,6 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     if (kettenNegiert || !_bezahlt) { /* in der Kette negiert bzw. Kostenwahl abgebrochen: der Rumpf läuft nie */ }
     else await _onPlay();
     if (cardData.cardType === 'Attack') await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diesen Nachguss
-    delete gs._immediateActionContext;
 
     abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
     if (!abgebrochen && !gs._spellNegatedByEffect) {
@@ -352,11 +352,11 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     if (!abgebrochen && (cardData.cardType === 'Attack' || cardData.cardType === 'Spell')) {
       await engine.zaehleAlsArt(cardData.cardType === 'Attack' ? 'attack' : 'spell', { pi, heroIdx, heroOwner: feld, name: cardName, karte: true });
     }
-    if (!abgebrochen) engine.effektGussVerbuchen(pi, cardName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht
+    if (!abgebrochen) await rahmen.negiertMelden({ kette: _pk, ausHand: !fromDeck });
+    if (!abgebrochen && !_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, cardName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht
     if (!abgebrochen) { commit(); await engine.meldeGussAlsAktion(pi, heroIdx, cardName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung }); }
-    delete gs._spellNegatedByEffect;
   } finally {
-    verbleib = _rahmen.ende();
+    verbleib = rahmen.ende({ abgebrochen });
     engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
     if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
@@ -408,14 +408,13 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
   // liegt dann schon in der Ablage (kein Selbst-Abwurf), und ein Abbruch
   // kostet nichts.
   if (cardData.cardType === 'Spell' && !gs.result && !kettenNegiert) {   // in der Kette negiert: keine Wisdom-Kosten (wie in `doPlaySpell`)
-    const wisdomCost = engine.getWisdomDiscardCost(feld, heroIdx, cardData);
     if (wisdomCost > 0) {
       await engine.actionPromptForceDiscard(pi, wisdomCost, {
         title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true,
       });
     }
   }
-  if (!selbstPlatziert) engine._untrackCard(inst.id);
+  if (!selbstPlatziert) rahmen.austragen(inst);
   engine.log('taio_mountains_heart_followup', {
     player: ps.username, card: cardName, source: picked.source,
   });

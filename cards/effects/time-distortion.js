@@ -149,7 +149,8 @@ module.exports = {
               fromZone: 'deck',
               pool: gezogen,   // enthält jetzt nur noch den gewählten Spell
               poolIndex: idx,
-              pruefenZusatz: true,      // der Guss ist eine Zusatzaktion: Duigno, Mission … sperren ihn
+              alsZusatzaktion: true, pruefenZusatz: true,   // „as an additional Action": Duigno, Mission … sperren ihn, und er zählt als ausgeführte Action (Bleeding, Madame Guillotine)
+              ohneWisdom: true,         // „regardless of its level"
               pruefen: true,            // fällt der Spell JETZT durch (Null Zone, Eraser Beam …) → fizzelt
               by: CARD_NAME,
               ...(heroSeite !== pi ? { heroOwner: heroSeite } : {}),

@@ -117,7 +117,7 @@ module.exports = {
       if (_loest && _loest.name && _loest.name !== CARD_NAME) { await engine.placeArea(pi, ctx.card); return; }
 
       // Decide which path this cast took:
-      //   • Main Phase + Skeleton(s) in discard → INHERENT branch.
+      //   • Eigene Klausel zahlt (Main Phase, Skeleton in der Ablage) → INHERENT branch.
       //     server.js's `doPlaySpell` consulted `inherentAction()` and
       //     skipped the additional-action provider check — meaning the
       //     ONLY way this cast was even legal is the Skeleton deletion.
@@ -126,8 +126,7 @@ module.exports = {
       //     the deletion is optional. Player gets the same opt-in
       //     prompt as before.
       const candidates = findSkeletonsInDiscard(ps, engine);
-      const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
-      const inherentBranch = isMainPhase && candidates.length > 0;
+      const inherentBranch = engine.zahltEigeneZusatzaktion(pi, CARD_NAME) && candidates.length > 0;
 
       const consumeSkeleton = async (chosenName) => {
         const _taken_idx = await engine.takeFromPile(ps, 'discard', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
@@ -157,13 +156,13 @@ module.exports = {
         // No `gs._spellFreeAction` here — the inherent-Action path
         // already skipped the regular Action consumption upstream
         // setting `_spellFreeAction` would refund a non-existent Action.
-      } else if (candidates.length > 0 && ZusatzaktionKosten.angebotGilt(engine, pi, ctx.cardHeroIdx, CARD_NAME)) {
+      } else if (candidates.length > 0 && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME)) {
         // OPTIONAL: cast went through a regular Action / external
         // provider; the deletion is a "may" — refunds the consumed
         // Action via `gs._spellFreeAction`.
         // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): in der Action
         // Phase nur, wenn die Hauptaktion bezahlt (auch als erste Aktion, „Hauptaktion zuerst": „Ja" spart sie, `freiwilligeZusatzaktion`) und
-        // Zusatzaktionen nicht gesperrt sind; bezahlt dort eine Gewährung/Bonusaktion/ein Effekt, gibt es nichts zu sparen — keine Frage.
+        // Zusatzaktionen nicht gesperrt sind; bezahlt dort eine Gewährung/Bonusaktion/ein Effekt, gibt es nichts zu sparen — keine Frage (auch nicht in der Main Phase über Guardian Beast Hu, Coffee …).
         const wantsRefund = engine._confirmSaidYes(await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,

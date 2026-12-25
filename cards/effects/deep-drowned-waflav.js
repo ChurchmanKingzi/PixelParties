@@ -74,7 +74,15 @@ async function runSurge(ctx) {
   const targets = W.collectBoardTargets(engine);
   if (targets.length === 0) return false;
 
+  // „remove up to 3 Evolution Counters … to deal": bezahlt und gestempelt mit der bestätigten Zielwahl, vor den Reaktionen darauf (eine Negation lässt beides stehen).
+  const zahlen = () => {
+    if (!W.spendEvo(engine, hs, heroIdx, count)) return false;
+    if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
+    engine.gs.hoptUsed[surgeKey(pi, heroIdx)] = engine.gs.turn;
+    return true;
+  };
   const pick = await engine.promptEffectTarget(pi, targets, {
+    nachZielwahl: zahlen,
     title: CARD_NAME,
     source: CARD_NAME,
     description: `Deal ${SURGE_DAMAGE} damage ${count} time${count > 1 ? 's' : ''} to one target.`,
@@ -90,11 +98,6 @@ async function runSurge(ctx) {
   if (!pick || pick.length === 0) return false;
   const sel = targets.find(t => t.id === pick[0]);
   if (!sel) return false;
-
-  // Commit: pay, stamp, then land the instances in quick succession.
-  if (!W.spendEvo(engine, hs, heroIdx, count)) return false;
-  if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
-  engine.gs.hoptUsed[surgeKey(pi, heroIdx)] = engine.gs.turn;
 
   const source = { name: CARD_NAME, owner: pi, heroIdx, heroOwner: hs };
   for (let i = 0; i < count; i++) {

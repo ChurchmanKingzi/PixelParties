@@ -109,6 +109,7 @@ module.exports = {
       // Check hero is still alive and capable
       if (hero.hp <= 0) return;
       if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      await engine.zahleOffeneWisdom(pi);   // die Kanone selbst zahlt zuerst: eine ihrer Abwurfkarten ist sonst noch als Folgezauber spielbar
 
       // ★ W16g (S03-15): der Folgezauber IST eine Zusatzaktion („as an additional Action“) — Mission of the Light Brigade und Duigno
       // („You cannot perform any OTHER additional Actions“) sperren ihn wie jeden Sofort-Guss (`kannSofortWirken`, Chaos Diamond …).

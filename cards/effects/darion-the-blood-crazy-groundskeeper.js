@@ -39,6 +39,7 @@ function istDieserHeld(ctx, src) {
 }
 
 module.exports = {
+  trefferHooks: ['onTargetsDefeated'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   // Teil 1: „All Artifacts equipped to this Hero share 1 Support Zone." (`_equip-stack-shared.teilenAktiv`)

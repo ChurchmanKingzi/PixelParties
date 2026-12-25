@@ -40,6 +40,7 @@ function countPoisonedTargets(gs, engine) {
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['hero'],
@@ -87,7 +88,7 @@ module.exports = {
       // Hero must still be alive
       const ps = gs.players[pi];
       const hero = hero0;
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // Collect own alive heroes as targets — Kontrolle statt Seite
       // (Styx 28.9.): „one of your Heroes", IDs physisch.

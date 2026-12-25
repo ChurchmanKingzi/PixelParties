@@ -356,10 +356,9 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // ── Step 2: reaction window (spell still in hand — Anti Magic
   // Shield / The Master's Plan can negate). ──
   // Aktivierungskosten VOR der Kette wie in `doPlaySpell`/`_castSpellImmediately` (Pyramid of Schemers: „Pay any amount of Gold when you play this card"); `false` = abgebrochen.
-  // Rahmen dieses Nachgusses (`engine.innereAufloesung`): Verbleib, Handplatz und Wirker gehören ihm, nicht dem auslösenden Spell.
-  const _rahmen = engine.innereAufloesung(cardName, { ps, heroIdx, held: true });
+  const rahmen = engine.innererGuss(pi, cardName, { heroIdx, heroOwner: hs, aufHand: true });   // Marken, Verbleib, Handplatz und Wirker dieses Nachgusses — nicht die des auslösenden Spells
   const abbrechen = () => {
-    _rahmen.ende();
+    rahmen.ende({ abgebrochen: true });
     if (gs.hoptUsed) delete gs.hoptUsed[learningHopt(pi, hs, heroIdx, abilityZoneSlot)];
     ps._actionsPlayedThisPhase = _zaehlerVorher.n; ps._bonusMainActions = _zaehlerVorher.bonus;   // die Aktion wurde nicht verbraucht
     ps._silenceBonusSpell = _bonusVorher;
@@ -382,7 +381,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     ...(hs !== pi ? { casterOwner: hs } : {}),
   });
 
-  const wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd);
+  let wisdomCost = engine.getWisdomDiscardCost(hs, heroIdx, cd);
 
   /** Pay Wisdom for the chosen Spell, excluding the resolving
    *  triggering Spell from the eligible pool. Mirrors doPlaySpell's
@@ -405,12 +404,12 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // derselbe Ausgang wie eine Negation: gespielt, Ablage, keine Wisdom.
   // Die Logzeile schreibt dann die Engine (`chain_link_fizzled`).
   if (chainResult.negated || chainResult.fizzled) {
-    _rahmen.ende();
+    rahmen.ende();
     const i = findChosenInHand();
     if (i >= 0) engine.takeFromPileSync(ps, 'hand', i);
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), chainResult.negatedToDeleted ? 'deleted' : 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
-    if (handInst) engine._untrackCard(handInst.id);
-    engine.effektGussVerbuchen(pi, cardName);   // 14.12.2026: negiert = Aktivierung begonnen → Einmal-Limits verbraucht (wie `_castSpellImmediately`)
+    if (handInst) rahmen.austragen(handInst);
+    if (!chainResult.negatedLimitBleibt) engine.effektGussVerbuchen(pi, cardName);   // 14.12.2026: negiert = Aktivierung begonnen → Einmal-Limits verbraucht (wie `_castSpellImmediately`)
     await zaehleUndMelde();   // ★ 14.12.2026: auch ein negierter Nachguss ist ein gespielter Spell (W36a)
     // v1323: negierte Aktivierung → keine Wisdom-Kosten.
     if (chainResult.negated) {
@@ -438,11 +437,11 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   gs._spellDamageLog = engine.neuesZielprotokoll(cardName);
 
   try {
-    await engine.runHooks('onPlay', {
+    wisdomCost = await engine.mitOffenerWisdom(pi, wisdomCost, () => engine.runHooks('onPlay', {
       _onlyCard: handInst, playedCard: handInst,
       cardName, zone: 'hand', heroIdx,
       _skipReactionCheck: true,
-    });
+    }));
 
     if (!gs._spellNegatedByEffect && !gs._spellCancelled) {   // W13 (Q129): ein abgebrochener Guss löst nichts aus
       const uniqueTargets = [];
@@ -458,14 +457,14 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
         _skipReactionCheck: true,
       });
     }
+    await rahmen.negiertMelden();
   } catch (err) {
     console.error(`[Learning] cast of "${cardName}" threw:`, err.message);
   } finally {
     gs._spellResolutionDepth = Math.max(0, (gs._spellResolutionDepth || 1) - 1);
-    delete gs._immediateActionContext;
     delete gs._learningCasting;
     if (hs !== pi) { if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher; }
-    delete gs._spellNegatedByEffect;
+    rahmen.ende({ abgebrochen: !!gs._spellCancelled && !gs._spellNegatedByEffect });
     // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
     if (_aeussererLog === undefined) delete gs._spellDamageLog;
     else gs._spellDamageLog = _aeussererLog;
@@ -477,7 +476,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
   // auslöst) — der Stempel fehlte, die Area galt als „nicht platziert", ihre Instanz wurde ausgetragen (Geisterkarte: Name in `areaZones` ohne Instanz) und die Karte zusätzlich in die Ablage
   // gelegt. Zusätzlich zählt deshalb: die Instanz der gewählten Karte hat die Hand verlassen (`zone` ≠ 'hand', z. B. 'area') — sie gehört dann dem Brett.
   const selbstPlatziert = !!handInst && handInst.zone !== 'hand';
-  const verbleib = _rahmen.ende();
+  const verbleib = rahmen.ende();
   const placed = verbleib.aufsBrett || selbstPlatziert;
   delete gs._spellCancelled;
 
@@ -497,10 +496,10 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     // is gone; the placed instance was retracked by the spell's own
     // onPlay handler. Hat sich DIESE Instanz selbst platziert (Area: `placeArea` setzt sie in die
     // Area-Zone), bleibt sie getrackt — nur eine unbewegte Hand-Instanz wird ausgetragen.
-    if (handInst && !selbstPlatziert) engine._untrackCard(handInst.id);
+    if (handInst && !selbstPlatziert) rahmen.austragen(handInst);
   } else if (!cancelled) {
     engine.legeInStapel(engine.handKartenBesitzerPs(ps, cardName), 'discard', cardName);   // W3/W5a: Stapel des permanenten Besitzers
-    if (handInst) engine._untrackCard(handInst.id);
+    if (handInst) rahmen.austragen(handInst);
   } else {
     // Cancelled mid-prompt — Archibald-style: HOPT was already claimed
     // when the gallery confirmed, treat it as a fizzled cast and send
@@ -528,11 +527,12 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     player: ps.username, spell: cardName, hero: hero.name, heroIdx,
   });
   engine.sync();
+  await rahmen.folgen();
   return true;
 }
 
 /** Marken der laufenden Auflösung (`doPlaySpell`), die ein Nachguss nicht anfassen darf. */
-const MARKEN_AUSSEN = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_spellFreeAction'];   // der Verbleib der Karte steckt im Rahmen (`innereAufloesung`)
+const MARKEN_AUSSEN = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_spellFreeAction'];   // der Verbleib der Karte steckt im Rahmen (`innererGuss`)
 
 module.exports = {
   geteilteLeihe: ['afterSpellResolved', 'afterSpellPrevented'],   // Lizbeth: eigene und geliehene Kopie teilen eine Aktivierung, höchste Stufe zuerst (Engine `leihStufen`)

@@ -350,20 +350,7 @@ module.exports = {
     }
     if (targets.length === 0) return false;
 
-    const tgtPicked = await engine.promptEffectTarget(pi, targets, {
-      maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
-      title: CARD_NAME,
-      description: `Deal ${damage} damage to which target?`,
-      confirmLabel: `💥 ${damage} Damage!`,
-      confirmClass: 'btn-danger',
-      cancellable: true,
-      exclusiveTypes: false,
-      maxPerType: { hero: 1, equip: 1 },
-    });
-    if (!tgtPicked || tgtPicked.length === 0) return false;
-    const tgt = targets.find(t => t.id === tgtPicked[0]);
-    if (!tgt) return false;
-
+    // „discard … to choose a target": bezahlt mit der bestätigten Zielwahl, vor den Reaktionen darauf (eine Negation lässt den Abwurf bezahlt).
     // Pay the discard cost — splice the EXACT copy the player clicked
     // (handIndex), not the first matching name. Multiple copies of the
     // same name in hand would otherwise route the wrong physical copy.
@@ -373,11 +360,33 @@ module.exports = {
     // v1394: Abwurf über die zentrale Funktion — bis v1393 lief dieser
     // Kosten-Abwurf ohne onDiscard (Cute Dog, Cute Familiar & Co. sahen ihn nicht).
     // ★ W74c: Boris darf diese Abwurf-KOSTEN ignorieren — wie bei Zira Racer bleibt die Karte auf der Hand, der Schaden richtet sich weiter nach ihrem Level.
-    await engine.alsAktivierungsZahler(ctx, async () => {
-      if (handIdx < 0 || zahlerPs.hand[handIdx] !== discardName || await engine.borisVerzicht(zahler, 1, { source: CARD_NAME })) return;
-      await engine.actionDiscardHandCard(zahler, discardName, handIdx, { source: CARD_NAME, _noGlow: true });
-      engine.log('invader_discard', { player: zahlerPs.username, discarded: discardName, lvl });
+    let bezahlt = false;
+    const abwerfen = async () => {
+      if (bezahlt) return true;
+      bezahlt = true;
+      await engine.alsAktivierungsZahler(ctx, async () => {
+        if (handIdx < 0 || zahlerPs.hand[handIdx] !== discardName || await engine.borisVerzicht(zahler, 1, { source: CARD_NAME })) return;
+        await engine.actionDiscardHandCard(zahler, discardName, handIdx, { source: CARD_NAME, _noGlow: true });
+        engine.log('invader_discard', { player: zahlerPs.username, discarded: discardName, lvl });
+      });
+      return true;
+    };
+    const stand = engine.negationsStand();
+
+    const tgtPicked = await engine.promptEffectTarget(pi, targets, {
+      maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
+      title: CARD_NAME,
+      description: `Deal ${damage} damage to which target?`,
+      confirmLabel: `💥 ${damage} Damage!`,
+      confirmClass: 'btn-danger',
+      cancellable: true,
+      exclusiveTypes: false,
+      maxPerType: { hero: 1, equip: 1 },
+      nachZielwahl: abwerfen,
     });
+    if (!tgtPicked || tgtPicked.length === 0) return engine.ohneZielBenutzt(bezahlt, stand);
+    const tgt = targets.find(t => t.id === tgtPicked[0]);
+    if (!tgt) return false;
 
     const source = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, cardInstance: inst };
 

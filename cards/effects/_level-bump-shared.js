@@ -136,7 +136,7 @@ function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
   if (!link?.isInitialCard) return false;
   if (typeof link.aktionBezahlt === 'boolean') return link.aktionBezahlt;   // „as if you played it from your hand" (Friedhelm: ja, Tushu: Zusatzaktion); Ersatz-Beschwörung (Off Duty nach Off Duty)
   if (link.isPlacement) return false;
-  if (link.cardType === 'Ability') return !!loadCardEffect(link.cardName)?.actionCost;
+  if (link.cardType === 'Ability') return !!link.fromBoard && !!loadCardEffect(link.cardName)?.actionCost;   // Aktivierung; das ANLEGEN aus der Hand kostet nie eine Action
   const cd = engine._getCardDB()[link.cardName];
   if (!cd) return false;
   if (!(hasCardType(cd, 'Spell') || hasCardType(cd, 'Attack') || hasCardType(cd, 'Creature'))) return false;
@@ -152,4 +152,19 @@ function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
     && !!engine.hasPayableActionFor?.(link.owner, link.cardName, link.heroIdx ?? -1);
 }
 
-module.exports = { kreaturGrenze, stufeErhoehen, kostenNachErhoehung, kostetteAktion };
+/**
+ * Dieselbe Frage aus dem Ziel-Fenster (Dream Dust, Party Crasher): war die QUELLE, die gerade gewählt hat, eine Aktion von `gegner`? Nur eine gerade aufgelöste gespielte Karte (Handzug oder
+ * Sofort-/Ersatzaktion), nie der Effekt einer liegenden Karte und keine Reaction.
+ */
+function quelleWarAktion(engine, quelle, gegner, loadCardEffect, hasCardType) {
+  const name = quelle?.name || quelle?.cardName;
+  if (!name) return false;
+  if (engine.gs.players[gegner]?._resolvingCard?.name !== name && !(engine.gs._immediateActionContext === true && engine._currentResolvingPlayName() === name)) return false;
+  const cd = engine._getCardDB()[name];
+  if (!cd || ['reaction', 'surprise'].includes(String(cd.subtype || '').toLowerCase())) return false;
+  const glied = (engine._offeneKetten || []).flat().find(l => l?.isInitialCard && l.cardName === name && l.owner === gegner)
+    || { isInitialCard: true, cardName: name, cardType: cd.cardType, owner: gegner, heroIdx: quelle?.heroIdx ?? -1 };
+  return kostetteAktion(engine, glied, loadCardEffect, hasCardType);
+}
+
+module.exports = { quelleWarAktion, kreaturGrenze, stufeErhoehen, kostenNachErhoehung, kostetteAktion };

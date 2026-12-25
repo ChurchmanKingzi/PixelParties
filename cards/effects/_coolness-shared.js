@@ -136,6 +136,7 @@ async function waehleUndRuesteAus(engine, pi, name, o = {}) {
     },
   });
   if (kette.negated) await negiert(engine, pi, name, besitzer, source, kette, o, genommen.inst);
+  engine.einmalProSpielStempeln(pi, name);
   engine.sync();
   return 'equip';
 }

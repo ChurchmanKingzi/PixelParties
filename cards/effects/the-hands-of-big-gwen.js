@@ -122,6 +122,7 @@ async function bieteRueckholungAn(ctx, quelle) {
 }
 
 module.exports = {
+  trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   isEquip: true,
   activeIn: ['support'],
 
@@ -170,7 +171,7 @@ module.exports = {
     afterCreatureDamageBatch: async (ctx) => {
       if (!ctx.card || !ctx.entries) return;
       for (const e of ctx.entries) {
-        if (!vomWirt(ctx, e.source, e.type)) continue;
+        if (e.cancelled || !vomWirt(ctx, e.source, e.type)) continue;   // negiert = kein „hit" (wie beim Hero)
         await bieteRueckholungAn(ctx, e.source);
         return;
       }

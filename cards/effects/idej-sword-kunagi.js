@@ -63,6 +63,7 @@ const LOOP_CAP = 30; // safety only — the chain ends when an Attack stops
                      // defeating exactly 1 Creature (opponent runs dry).
 
 module.exports = {
+  trefferHooks: ['onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
   activeIn: ['support'],
@@ -156,6 +157,7 @@ module.exports = {
       const repeatAttack = async (excludeId) => {
         await clearArmedArrows(engine, pi);   // W40a (Al): ein Pfeil-Bonus („that Attack") gilt nur für die ERSTE Attack — verbraucht, bevor die Wiederholung schlägt
         const prevCancelled = gs._spellCancelled;
+        const markenZurueck = engine.gussMarkenBeiseite();   // jede Wiederholung ist ein eigener Wurf: Negation und „additional Action" der einen gelten nicht für die nächste Karte
         const protokollZurueck = engine.eigenesZielprotokoll(attackName, excludeId ? [excludeId] : []);
         gs._kunagiWdh = { pi, ausser: gs._spellExcludeTargets, ausgefuehrt: false, ziele: [] };   // „a different target your opponent controls": nur Gegnerziele
         require('./_monia-shared').neuerGuss(gs);   // W83a (Al 28.10.): jede Wiederholung ist für Cool Rescuer Monia ein EIGENER Effekt (eigenes Angebot)
@@ -185,7 +187,7 @@ module.exports = {
         delete gs._kunagiWdh;
         engine._untrackCard(tempInst.id);
         protokollZurueck();
-        delete gs._bartasSecondCast;
+        markenZurueck();
         gs._spellCancelled = prevCancelled; // don't leak the repeat's cancel
         return targets;
       };

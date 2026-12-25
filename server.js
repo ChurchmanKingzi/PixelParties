@@ -10369,6 +10369,46 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     }
   }
 
+  /** Nach der Aktion (aufgelöst ODER in der Kette negiert — auch eine negierte Karte ist die gespielte Aktion): Zähler und Wechsel in Main Phase 2. Erst nach `_releaseSpellDepth` rufen. */
+  const _phaseNachAktion = async (becameFreeAction = false) => {
+    if (isActionPhase && !additionalConsumed && !isInherentAction && !becameFreeAction && !gs._preventPhaseAdvance) {
+      await room.engine.advanceToPhase(pi, 4);
+    } else if (isActionPhase && (isInherentAction || becameFreeAction) && !gs._preventPhaseAdvance
+               && room.engine.inherentCountsAsExtraAction(pi)) {
+      // ★ v1019 (Als Ruling): eine inhaerente Aktion NACH der ersten
+      // ist die ZWEITE Aktion der Phase — der Zweitaktions-Zuschlag
+      // (Zhigao) ist damit durch. Der hochgesetzte Zaehler laesst den
+      // Riegel in `advanceToPhase` erkennen, dass nichts mehr offen
+      // ist; steht noch ein WEITERER einloesbarer Zuschlag (Mission),
+      // haelt er den Spieler weiterhin hier.
+      ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
+      await room.engine.advanceToPhase(pi, 4);
+    } else if (isActionPhase && (isInherentAction || becameFreeAction) && !gs._preventPhaseAdvance
+               && actionCounterIncrementedHere) {
+      // ★ Die ERSTE Aktion der Phase bleibt gratis (siehe doPlayCreature):
+      // den oben fuer DIESES Spiel gesetzten Zaehler wieder zuruecknehmen.
+      ps._actionsPlayedThisPhase = Math.max(0, (ps._actionsPlayedThisPhase || 0) - 1);
+    }
+    if (isActionPhase && additionalConsumed && !gs._preventPhaseAdvance && !_spellAddlFree) {
+      // Only `isSecondActionGrant` providers gate the post-action-2
+      // advance. Generic additional-action providers (Friendship,
+      // Wolflesia, Lizbeth, etc.) are designed for Main Phase use and
+      // don't represent unspent Action resource — they shouldn't trap
+      // the player in Action Phase after the second Action has been
+      // performed.
+      // ★ v991: „noch ein Zuschlag" reicht NICHT — er muss auch
+      // EINLOESBAR sein. Zwei Quellen (Zhigao und Duigno) meinen
+      // dieselbe zweite Aktion: ist sie verbraucht, steht der zweite
+      // Zuschlag zwar noch da, kann aber nichts mehr, und der Spieler
+      // saesse sonst in einer aktionslosen Action Phase fest.
+      const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
+      if (!hasMoreSecondAction) {
+        await room.engine.advanceToPhase(pi, 4);
+      }
+    }
+    delete gs._preventPhaseAdvance;
+  };
+
   // Hero-script pre-action cost (Saint Nicolas Potion pick + mark).
   // Fires AFTER action-economy is set up so we don't prompt the player
   // when the action wouldn't be legal anyway, but BEFORE we set
@@ -10426,7 +10466,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Stale-flag safety net — mirror of the engine-side resolution starts:
   // clear a leaked `_spellNegatedByEffect` when an OUTERMOST spell
   // resolution begins (see preDamageMultiTargetWindow's depth-0 notes).
-  if ((gs._spellResolutionDepth || 0) === 0) { delete gs._spellNegatedByEffect; delete gs._negationWhole; delete gs._spellPlacedOnBoard; delete gs._spellReturnToHand; room.engine._visLog = []; }   // `_spellPlacedOnBoard`: Rest einer Area, die ein Creature-Effekt ins Spiel brachte
+  if ((gs._spellResolutionDepth || 0) === 0) { room.engine.negationsMarkenRaeumen(); delete gs._spellPlacedOnBoard; delete gs._spellReturnToHand; room.engine._visLog = []; }   // `_spellPlacedOnBoard`: Rest einer Area, die ein Creature-Effekt ins Spiel brachte
   gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
   // Resolving-Spell name stack: paired with the depth counter so
   // `addHeroStatus` / `actionAddBuff` / `_actionHealHeroImpl` can
@@ -10453,8 +10493,8 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
 
   // ★ Spielgestalter 14.12.2026 („Ja, schon am Start verbuchen und ggf. weitere additional Actions unterdrücken!"): eine INHÄRENTE Zusatzaktion bucht ihre Mission-Ladung jetzt
   // zu BEGINN (vorher erst in `onAnyActionResolved`) — ein Effekt in ihr, der „as an additional Action" wirkt, sieht die letzte Ladung schon verbraucht und wird gesperrt.
-  // Eine gewählte Zusatzaktion (Mission als Geber) ist oben schon gebucht (`consumeAdditionalAction`). Verbindlich wird die Vorbuchung am Aktions-Haken unten; jeder Ausgang
-  // davor (Abbruch der Zielwahl, Negation in der Kette wie bei der gewählten Zusatzaktion, Fehler) gibt sie im `finally` zurück.
+  // Eine gewählte Zusatzaktion (Mission als Geber) ist oben schon gebucht (`consumeAdditionalAction`). Verbindlich wird die Vorbuchung am Aktions-Haken unten bzw. mit der Negation in der
+  // Kette (negiert ist benutzt); jeder Ausgang davor (Abbruch der Zielwahl, Fehler) gibt sie im `finally` zurück.
   const _missionBeleg = (isInherentAction && !additionalConsumed && !isReactionSubtype) ? room.engine.zusatzaktionVorbuchen(pi) : null;
   // Hauptaktion zuerst: Karten mit Wahl „zusätzliche Aktion?" (Fire Bolts) fragen nicht (`engine.spielNimmtHauptaktion`).
   const _hauptSpielVorher = gs._hauptaktionsSpiel;
@@ -10583,13 +10623,12 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // KEINE Wisdom-Kosten an. (Vorher wurden sie hier trotzdem gezahlt.)
       if (additionalConsumed && consumedInst) {
         // ★ Spielgestalter-Entscheidung 18.11.2026 (Friendship): „ja, Friendship zieht auch nach Negation" — die Zusatzaktion von Friendship bleibt bei Negation in der Kette VERBRAUCHT und
-        // „then draw" feuert trotzdem (`zusatzaktionNachKettennegation`); jeder andere Geber bekommt die Zusatzaktion wie bisher zurück.
+        // „then draw" feuert trotzdem (`zusatzaktionNachKettennegation`). Jeder andere Geber (Mission, Idej Sword - Muras, Reiza …) ebenso: verbraucht wie bei einer negierten Creature und bei
+        // der Negation nach der Zielwahl; eine Ersatzaktion gibt nur die negierende Karte.
         const _geberSkript = loadCardEffect(consumedInst.name);
         if (typeof _geberSkript?.zusatzaktionNachKettennegation === 'function') {
           try { await _geberSkript.zusatzaktionNachKettennegation(room.engine, consumedInst, { spellName: cardName, spellCardData: cardData }); }
           catch (err) { console.error(`[doPlaySpell] zusatzaktionNachKettennegation (${consumedInst.name}):`, err.message); }
-        } else {
-          room.engine.restoreAdditionalAction(consumedInst);
         }
       }
       // ★ Spielgestalter 22.12.2026 (Spreading Rumor negiert: „Sollte sie kosten"): eine Zusatzaktion, deren Bedingung sich erst beim Auflösen entscheidet, kostet negiert die Action
@@ -10626,17 +10665,15 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       room.engine.aktionsfolgeNegiert(pi, { art: cardData.cardType.toLowerCase(), karte: cardName, zusatz: !!additionalConsumed || !!isInherentAction, reaktion: !!isReactionSubtype });
       // „performs an Action" gilt auch negiert (Spielgestalter 23.12.2026) — vor dem Phasenwechsel („during your Action Phase").
       if (!heroless) await room.engine.meldeAktionVerhindert({ actionType: cardData.cardType.toLowerCase(), playerIdx: pi, heroIdx: heroIdxPub, heroOwner, cardName, isAdditional: !!additionalConsumed, isInherent: !!isInherentAction, isReaction: !!isReactionSubtype });
-      const _phaseHalten = !!gs._preventPhaseAdvance;   // Rafflesia: der Folge-Spell steht noch aus
-      delete gs._preventPhaseAdvance;
-      if (isActionPhase && !additionalConsumed && !isInherentAction && !_phaseHalten) {
-        // Die Aufloesung ist zu Ende (der Zauber wurde in der Kette negiert): erst die Tiefe freigeben, sonst weist `advanceToPhase` den Wechsel ab
-        // (`_spellResolutionDepth > 0`) und der Spieler bleibt nach Shamanic Curse / Silence / MOE Shield … in der Action Phase haengen (Tester 29.10.).
-        _releaseSpellDepth();
-        await room.engine.advanceToPhase(pi, 4);
-      } else if (_aktionNachtragen) {
-        _releaseSpellDepth();
+      // Eine negierte Zusatzaktion ist verbraucht wie eine aufgelöste (Ersatz gibt nur die negierende Karte): die zu Beginn gebuchte Mission-Ladung bleibt weg.
+      if (_missionBeleg?.gebucht) room.engine.zusatzaktionFest(_missionBeleg);
+      // Die Aufloesung ist zu Ende (der Zauber wurde in der Kette negiert): erst die Tiefe freigeben, sonst weist `advanceToPhase` den Wechsel ab
+      // (`_spellResolutionDepth > 0`) und der Spieler bleibt nach Shamanic Curse / Silence / MOE Shield … in der Action Phase haengen (Tester 29.10.).
+      _releaseSpellDepth();
+      if (_aktionNachtragen) {
+        delete gs._preventPhaseAdvance;
         await room.engine.burnUpcomingAction(pi, heroIdx);
-      }
+      } else await _phaseNachAktion();   // `_preventPhaseAdvance` (Rafflesia: der Folge-Spell steht noch aus) hält die Phase wie sonst
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -10678,7 +10715,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         bezahle: async () => {
           // Als FUNKTION: die Indizes rutschen nach jedem Abwurf (Lücke >= 2), ein starres Array ließ die auflösende Karte selbst wählbar werden.
           await room.engine.actionPromptForceDiscard(pi, wisdomDiscardCost, {
-            title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true, eligibleIndices: eligibleIndicesWithoutResolving(ps),
+            title: 'Wisdom Cost', source: 'Wisdom', selfInflicted: true, eligibleIndices: () => require('./cards/effects/_hand-resolve').handIndicesWithoutResolving(ps),   // auch ohne eine innere Karte, die gerade auflöst
           });
         },
       } : null;
@@ -10916,7 +10953,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // (bei Teleport ≠ `heroIdx`). Spaltengebundene Kreaturen (Clone: „when the corresponding Hero uses …") vergleichen damit.
         heroIdxWirkzeit: heroIdxPub,
         damageTargets: uniqueTargets, isSecondCast: !!gs._bartasSecondCast,
-        fremdTreffer: room.engine.spellFremdeTreffer({ casterIdx: pi, heroOwner, heroIdx }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
+        fremdTreffer: room.engine.spellFremdeTreffer({ casterIdx: pi, heroOwner, heroIdx, cardData }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
         // The provider instance whose additional-action token was just
         // consumed by THIS spell-play, or null if the spell was cast as
         // a normal action. Friendship's draw rider gates on this so it
@@ -11248,42 +11285,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // have allowed this play in the first place.
       }
     }
-    if (isActionPhase && !additionalConsumed && !isInherentAction && !becameFreeAction && !gs._preventPhaseAdvance) {
-      await room.engine.advanceToPhase(pi, 4);
-    } else if (isActionPhase && (isInherentAction || becameFreeAction) && !gs._preventPhaseAdvance
-               && room.engine.inherentCountsAsExtraAction(pi)) {
-      // ★ v1019 (Als Ruling): eine inhaerente Aktion NACH der ersten
-      // ist die ZWEITE Aktion der Phase — der Zweitaktions-Zuschlag
-      // (Zhigao) ist damit durch. Der hochgesetzte Zaehler laesst den
-      // Riegel in `advanceToPhase` erkennen, dass nichts mehr offen
-      // ist; steht noch ein WEITERER einloesbarer Zuschlag (Mission),
-      // haelt er den Spieler weiterhin hier.
-      ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
-      await room.engine.advanceToPhase(pi, 4);
-    } else if (isActionPhase && (isInherentAction || becameFreeAction) && !gs._preventPhaseAdvance
-               && actionCounterIncrementedHere) {
-      // ★ Die ERSTE Aktion der Phase bleibt gratis (siehe doPlayCreature):
-      // den oben fuer DIESES Spiel gesetzten Zaehler wieder zuruecknehmen.
-      ps._actionsPlayedThisPhase = Math.max(0, (ps._actionsPlayedThisPhase || 0) - 1);
-    }
-    if (isActionPhase && additionalConsumed && !gs._preventPhaseAdvance && !_spellAddlFree) {
-      // Only `isSecondActionGrant` providers gate the post-action-2
-      // advance. Generic additional-action providers (Friendship,
-      // Wolflesia, Lizbeth, etc.) are designed for Main Phase use and
-      // don't represent unspent Action resource — they shouldn't trap
-      // the player in Action Phase after the second Action has been
-      // performed.
-      // ★ v991: „noch ein Zuschlag" reicht NICHT — er muss auch
-      // EINLOESBAR sein. Zwei Quellen (Zhigao und Duigno) meinen
-      // dieselbe zweite Aktion: ist sie verbraucht, steht der zweite
-      // Zuschlag zwar noch da, kann aber nichts mehr, und der Spieler
-      // saesse sonst in einer aktionslosen Action Phase fest.
-      const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
-      if (!hasMoreSecondAction) {
-        await room.engine.advanceToPhase(pi, 4);
-      }
-    }
-    delete gs._preventPhaseAdvance;
+    await _phaseNachAktion(becameFreeAction);
 
     if (script?.oncePerGame) {
       const opgKey = script.oncePerGameKey || cardName;
@@ -11557,6 +11559,21 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   const _laufPs = creatureEffectIsMainAction ? gs.players[pi] : null;
   if (_laufPs) _laufPs._hauptaktionLaeuft = true;
   const _rahmen = isActionCost ? room.engine.aktionBeginnt(pi, creatureName) : null;
+  /** „You may spend your Action …": die Aktion verbuchen — nach dem Effekt oder nach seiner Negation (dann bleibt der Preis bezahlt; eine ZUSATZaktion geht wie bei Abilities zurück). */
+  const _aktionBezahlen = async () => {
+    if (isActionCost && isActionPhase) {
+      const acPs = gs.players[pi];
+      acPs._actionsPlayedThisPhase = (acPs._actionsPlayedThisPhase || 0) + 1;
+      if (acPs._actionsPlayedThisPhase === 2 && (acPs._bonusMainActions || 0) > 0) {
+        acPs._bonusMainActions = 0;
+      }
+      if (creatureEffectIsMainAction) {
+        if (!acPs.heroesActedThisTurn) acPs.heroesActedThisTurn = [];
+        if (!acPs.heroesActedThisTurn.includes(actHero)) acPs.heroesActedThisTurn.push(actHero);
+      }
+      await room.engine.advanceToPhase(pi, 4);
+    }
+  };
   try {
     // Spy in the Enemy's Camp: Kontrolle für die Dauer des Effekts auf mich stellen (dieselben Felder wie `actionStealCreature`, ohne `onTakeControl` und ohne Immunitätsprüfung).
     if (_spyZugriff) _spyUndo = room.engine._leiheKontrolle(inst, pi);
@@ -11651,6 +11668,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { modus: _modus });
       await room.engine._flushSurpriseDrawChecks();
       await room.engine._executeDeferredSurprises();
+      if (!consumedAdditionalCreatureInst) await _aktionBezahlen();
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -11769,18 +11787,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       // (so a follow-up Spell/Attack/Creature/Ability play correctly
       // requires an additional-action provider), then advance phase
       // (which the engine will refuse if a second-action grant is alive).
-      if (isActionCost && isActionPhase) {
-        const acPs = gs.players[pi];
-        acPs._actionsPlayedThisPhase = (acPs._actionsPlayedThisPhase || 0) + 1;
-        if (acPs._actionsPlayedThisPhase === 2 && (acPs._bonusMainActions || 0) > 0) {
-          acPs._bonusMainActions = 0;
-        }
-        if (creatureEffectIsMainAction) {
-          if (!acPs.heroesActedThisTurn) acPs.heroesActedThisTurn = [];
-          if (!acPs.heroesActedThisTurn.includes(actHero)) acPs.heroesActedThisTurn.push(actHero);
-        }
-        await room.engine.advanceToPhase(pi, 4);
-      }
+      await _aktionBezahlen();
       // ★ Zug-Ende-Reiter eines Kreatur-Effekts (Trident Spirit - Hammer Absorbed: „Ascending … ends your turn" ist Grundmechanik des Aufstiegs, `'baseMechanic'`).
       // Wie in den anderen Aktivierungswegen (Hero-Effekt, Ability, Spell) NACH der Aufloesung einloesen — innerhalb des Effekts kaeme `advanceToPhase` an der Aufloesungstiefe nicht vorbei.
       if (gs._spellEndsTurn) {
@@ -11809,6 +11816,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
         // der Zusatzaktions-Geber wird wie dort zurückgegeben.
         room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { ziele: _negZiele, modus: _modus });
         if (consumedAdditionalCreatureInst) room.engine.restoreAdditionalAction(consumedAdditionalCreatureInst);
+        else await _aktionBezahlen();
       } else if (consumedAdditionalCreatureInst) {
         // Standard cancel — refund the additional-action provider
         // consumed upfront. The action-counter increment / heroesActedThisTurn
@@ -12380,64 +12388,11 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // free Support Zone whenever a Primordium grant round had extra
   // plays in flight).
   // ★★ v1349: ein versiegelter Platz (Madame Guillotine) nimmt nichts auf.
-  if ((zonenPs.supportZones[heroIdx][zoneSlot] || []).length === 0
-      && require('./cards/effects/_ability-verwahrung-shared').versiegelt(gs, heroOwner, heroIdx, 'support', zoneSlot)) {
-    return _no('slot-versiegelt');
-  }
-  if ((zonenPs.supportZones[heroIdx][zoneSlot] || []).length > 0) {
-    const occCardScript = loadCardEffect(cardName);
-    // `platziertSelbst` (500 Piranhas): die Karte legt sich in ihrem `beforeSummon` selbst an einen anderen Ort — der genannte eigene Platz wird nie belegt.
-    let allowOccupied = occCardScript?.platziertSelbst === true;
-    if (!allowOccupied && typeof occCardScript?.canPlaceOnOccupiedSlot === 'function') {
-      try {
-        // 6. Argument (Styx 28.9.): physische Seite des Zielplatzes.
-        allowOccupied = !!occCardScript.canPlaceOnOccupiedSlot(gs, pi, heroIdx, zoneSlot, room.engine, heroOwner);
-      } catch (err) {
-        console.error('[canPlaceOnOccupiedSlot]', cardName, err.message);
-      }
-    }
-    // ── Geteilte Zone (Alice, the Transfer Student) ─────────────────
-    // ★ 18.8., Als Testbefund: eine normal beschworene Kreatur durfte
-    // nicht auf einen Platz, der bereits eine Namensgleiche traegt —
-    // der Server lehnte mit „slot-besetzt" ab, noch bevor die Engine
-    // ueberhaupt gefragt wurde.
-    // Reihenfolge mit Bedacht: `canPlaceOnOccupiedSlot` wird ZUERST
-    // gefragt, damit jede bestehende Karte (Deepsea-Tausch) sich
-    // exakt wie bisher verhaelt. Alices Teilen ist der Rueckfall.
-    let shareOccupied = false;
-    if (!allowOccupied) {
-      try {
-        const { canShareInto } = require('./cards/effects/_alice-shared');
-        shareOccupied = canShareInto(room.engine, pi, heroIdx, zoneSlot, cardName, heroOwner);
-      } catch (err) {
-        console.error('[canShareInto]', cardName, err.message);
-      }
-    }
-    if (!allowOccupied && !shareOccupied) return _no('slot-besetzt');
-    if (shareOccupied) {
-      // Das ist eine NORMALE Beschwoerung, die sich einen Platz teilt —
-      // kein Tausch. Deshalb dasselbe Absichts-Flag wie beim leeren
-      // Platz setzen, sonst kaeme `tryBouncePlace` dazwischen.
-      delete ps._requestedBouncePlaceSlot;
-      ps._requestedNormalSummonSlot = { heroIdx, slotIdx: zoneSlot, heroOwner };
-    } else {
-      delete ps._requestedNormalSummonSlot;
-      ps._requestedBouncePlaceSlot = { heroIdx, slotIdx: zoneSlot, heroOwner };
-    }
-  } else {
-    // Player picked an EMPTY slot — they want a regular summon into this
-    // zone, not a bounce-place swap. Set an intent flag so beforeSummon
-    // hooks (tryBouncePlace for Deepsea) can short-circuit and let the
-    // normal placeCreature path run instead of prompting to bounce an
-    // on-board Deepsea. Flag is cleared either by the hook that reads it
-    // or, as a safety net, at turn start. The sibling bounce-place flag
-    // is cleared here so a stale one from an earlier play can't leak
-    // into this fresh empty-slot intent (mirror of the occupied branch
-    // above).
-    delete ps._requestedBouncePlaceSlot;
-    // `heroOwner` (Styx 28.9.): physische Seite des Zielhelden.
-    ps._requestedNormalSummonSlot = { heroIdx, slotIdx: zoneSlot, heroOwner };
-  }
+  // Freier Platz, Platz eines Bewohners, den die Karte ersetzt (Deepsea-Tausch, Suspicious Monster …), oder geteilte Zone (Alice) — dieselbe Frage wie in der Zusatzaktion (`handPlatzArt`).
+  // Die Absicht (Tausch oder ganz normale Beschwörung) geht als Marke an `beforeSummon`/`paySummonCost`.
+  const _platzArt = room.engine.handPlatzArt(pi, cardName, heroIdx, zoneSlot, heroOwner);
+  if (!_platzArt) return _no((zonenPs.supportZones[heroIdx][zoneSlot] || []).length === 0 ? 'slot-versiegelt' : 'slot-besetzt');
+  room.engine.handPlatzAbsicht(pi, _platzArt, { heroIdx, slotIdx: zoneSlot, heroOwner });
 
   // ★ W66b (Al, 23.10.2026: „Abbruch lässt den Spielzustand EXAKT wie vor dem Beginn"): die Absichts-Marken oben (`_requestedNormalSummonSlot` / `_requestedBouncePlaceSlot`) bleiben nach einem Abbruch
   // der Kostenwahl sonst stehen (nur Zugbeginn räumte sie ab) — das `finally` am Ende räumt genau die Marken ab, die DIESER Aufruf gesetzt hat.
@@ -12533,7 +12488,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   }
   let _heroCostFinalized = false;
   // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): wie in `doPlaySpell` — eine INHÄRENTE Beschwörung bucht ihre Mission-Ladung zu Beginn; verbindlich am Aktions-Haken,
-  // jeder Ausgang davor (Kosten-/Opferwahl abgebrochen, Negation, kein Platz) gibt sie im `finally` zurück (wie bisher: ohne Haken keine Ladung).
+  // jeder Ausgang davor (Kosten-/Opferwahl abgebrochen, kein Platz) gibt sie im `finally` zurück; eine NEGIERTE Beschwörung behält sie verbraucht.
   let _missionBeleg = (isInherentAction && !isReactionSubtype && !_istPlatzieren) ? room.engine.zusatzaktionVorbuchen(pi) : null;   // Place: keine Ladung
   // Hauptaktion zuerst: Karten mit Wahl „Special (Kosten, Zusatzaktion) / Normal (Aktion)" fragen nicht (`engine.spielNimmtHauptaktion`).
   const _hauptSpielVorher = gs._hauptaktionsSpiel;
@@ -12578,6 +12533,36 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // 14.12.2026: jetzt inhärent — die Mission-Ladung (oben zurückgegeben) gleich wieder buchen. Nur unter Mission: ohne sie nähme `zusatzaktionVorbuchen` bei
       // wieder offener Hauptaktion („Hauptaktion zuerst") genau die eben zurückgegebene Hauptaktion.
       if (!_missionBeleg && !_istPlatzieren && room.engine.missionLockActive(pi)) _missionBeleg = room.engine.zusatzaktionVorbuchen(pi);
+    };
+    /** Nach der Beschwörung (gelandet ODER negiert): Zähler und Wechsel in Main Phase 2, Gegenstück zu `_phaseNachAktion` in `doPlaySpell`. */
+    const _phaseNachBeschwoerung = async () => {
+      if (isActionPhase && !usingAdditional && !effectiveIsInherent) {
+        await room.engine.advanceToPhase(pi, 4);
+      } else if (isActionPhase && effectiveIsInherent && !_istPlatzieren
+                 && room.engine.inherentCountsAsExtraAction(pi)) {
+        // ★ v1019 — siehe doPlaySpell: inhaerent NACH der ersten Aktion
+        // ist die zweite Aktion der Phase.
+        ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
+        await room.engine.advanceToPhase(pi, 4);
+      } else if (isActionPhase && effectiveIsInherent && actionCounterIncrementedHere) {
+        // ★ Die ERSTE Aktion der Phase bleibt gratis: der Zaehler wurde oben
+        // schon fuer DIESES Spiel hochgesetzt — wieder zuruecknehmen, sonst
+        // zaehlt die naechste echte Aktion als „zweite" und die Phase endet.
+        ps._actionsPlayedThisPhase = Math.max(0, (ps._actionsPlayedThisPhase || 0) - 1);
+      }
+      if (isActionPhase && usingAdditional && !additionalIsFree) {
+        // Only `isSecondActionGrant` providers gate the post-action-2
+        // advance — see the doPlaySpell counterpart for rationale.
+        // ★ v991: „noch ein Zuschlag" reicht NICHT — er muss auch
+        // EINLOESBAR sein. Zwei Quellen (Zhigao und Duigno) meinen
+        // dieselbe zweite Aktion: ist sie verbraucht, steht der zweite
+        // Zuschlag zwar noch da, kann aber nichts mehr, und der Spieler
+        // saesse sonst in einer aktionslosen Action Phase fest.
+        const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
+        if (!hasMoreSecondAction) {
+          await room.engine.advanceToPhase(pi, 4);
+        }
+      }
     };
     const _kostenGezahlt = _kostenOk && room.engine._summonKostenBezahlt?.cardName === cardName;
     if (_kostenGezahlt && room.engine._summonKostenBezahlt.data?.special) _eigeneZusatzaktion = true;   // „Special" (Opfer, Zusatzaktion) gewählt
@@ -12659,13 +12644,8 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // v991-Pruefung „der zweite Zuschlag muss auch EINLOESBAR sein".
       room.engine.aktionsfolgeNegiert(pi, { art: 'creature', karte: cardName, zusatz: !!usingAdditional || !!effectiveIsInherent, reaktion: !!isReactionSubtype });
       if (!_istPlatzieren) await room.engine.meldeAktionVerhindert({ actionType: 'creature', playerIdx: pi, heroIdx, heroOwner, cardName, isAdditional: !!usingAdditional, isInherent: !!effectiveIsInherent, isReaction: !!isReactionSubtype });
-      if (isActionPhase && !usingAdditional && !effectiveIsInherent) {
-        await room.engine.advanceToPhase(pi, 4);
-      }
-      if (isActionPhase && usingAdditional && !additionalIsFree && !effectiveIsInherent) {
-        const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
-        if (!hasMoreSecondAction) await room.engine.advanceToPhase(pi, 4);
-      }
+      if (_missionBeleg?.gebucht) room.engine.zusatzaktionFest(_missionBeleg);   // negiert ist benutzt: die Mission-Ladung bleibt weg (wie bei einer aufgelösten Beschwörung)
+      await _phaseNachBeschwoerung();
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -12894,33 +12874,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Aufloesung ihn leerte. Das Fenster fuer Pure Advantage Camel
     // ging dann verspaetet an einer voellig fremden Kette auf.
     await room.engine._flushSurpriseDrawChecks();
-    if (isActionPhase && !usingAdditional && !effectiveIsInherent) {
-      await room.engine.advanceToPhase(pi, 4);
-    } else if (isActionPhase && effectiveIsInherent && !_istPlatzieren
-               && room.engine.inherentCountsAsExtraAction(pi)) {
-      // ★ v1019 — siehe doPlaySpell: inhaerent NACH der ersten Aktion
-      // ist die zweite Aktion der Phase.
-      ps._actionsPlayedThisPhase = (ps._actionsPlayedThisPhase || 0) + 1;
-      await room.engine.advanceToPhase(pi, 4);
-    } else if (isActionPhase && effectiveIsInherent && actionCounterIncrementedHere) {
-      // ★ Die ERSTE Aktion der Phase bleibt gratis: der Zaehler wurde oben
-      // schon fuer DIESES Spiel hochgesetzt — wieder zuruecknehmen, sonst
-      // zaehlt die naechste echte Aktion als „zweite" und die Phase endet.
-      ps._actionsPlayedThisPhase = Math.max(0, (ps._actionsPlayedThisPhase || 0) - 1);
-    }
-    if (isActionPhase && usingAdditional && !additionalIsFree) {
-      // Only `isSecondActionGrant` providers gate the post-action-2
-      // advance — see the doPlaySpell counterpart for rationale.
-      // ★ v991: „noch ein Zuschlag" reicht NICHT — er muss auch
-      // EINLOESBAR sein. Zwei Quellen (Zhigao und Duigno) meinen
-      // dieselbe zweite Aktion: ist sie verbraucht, steht der zweite
-      // Zuschlag zwar noch da, kann aber nichts mehr, und der Spieler
-      // saesse sonst in einer aktionslosen Action Phase fest.
-      const hasMoreSecondAction = room.engine.zweitaktionsZuschlagEinloesbar(pi);
-      if (!hasMoreSecondAction) {
-        await room.engine.advanceToPhase(pi, 4);
-      }
-    }
+    await _phaseNachBeschwoerung();
     // ★ FLAG VERBRAUCHEN (v985, Als Befund 12.9.) ──────────────────────
     // `_preventPhaseAdvance` ist EINMALIG: der Zauberweg prueft und
     // loescht es, der Kreaturweg loeschte es nie. Eine Kreatur, die beim

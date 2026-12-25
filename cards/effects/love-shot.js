@@ -332,6 +332,7 @@ module.exports = {
         // Action"). Sonst faellt die ganze Liste weg, sobald Love Shot
         // seinerseits als Zusatzaktion gespielt wurde (Learning Lv1) —
         // und die Abfrage wird kommentarlos uebersprungen.
+        await engine.zahleOffeneWisdom(pi);   // Love Shot selbst zahlt zuerst, sonst wäre eine seiner Abwurfkarten noch spielbar
         const playableMap = engine.getHeroPlayableCards(pi, { charmedIgnoresActionCost: true });
         // W17d: Held der Gegnerspalte = geliehener Held (`charmed`); Held meiner eigenen Spalte (vom Gegner kontrolliert) = Liste `own`
         // (Hand/Spalte/Schulen sind meine; `charmedIgnoresActionCost` gilt dort ebenfalls, der Guss ist eine Zusatzaktion).
@@ -415,7 +416,7 @@ module.exports = {
         // W19c (Al: „Hand des aktuellen Kontrolleurs"): Wisdom-Abwurfkosten nach den Schulen/Stufen des HELDEN (`heroSeite`), aber Hand, Rabatte
         // und Ermäßigungen vom KONTROLLEUR (`pi`, `levelSourcePi`) und der konkreten Kopie (`handIndex`). Gerechnet VOR dem Entnehmen der Karte
         // (danach fehlt die rabattierte Kopie in der Hand); bezahlt wird wie bisher erst nach dem Guss.
-        const wisdomCostVorab = chosenCd.cardType === 'Spell'
+        let wisdomCostVorab = chosenCd.cardType === 'Spell'
           ? engine.getWisdomDiscardCost(heroSeite, sel.heroIdx, chosenCd, ausVorrat ? undefined : handIndex, heroSeite !== pi ? pi : undefined)
           : 0;
 
@@ -430,10 +431,10 @@ module.exports = {
         const inst = engine._trackCard(chosenName, pi, 'hand', sel.heroIdx, -1);
         if (heroSeite !== pi) inst.heroOwner = heroSeite;   // W17d: eigene Spalte = ganz normaler eigener Guss (wie in doPlaySpell)
 
-        const _rahmen = engine.innereAufloesung(chosenName, { heroIdx: sel.heroIdx, held: true });
+        const rahmen = engine.innererGuss(pi, chosenName, { heroIdx: sel.heroIdx, heroOwner: heroSeite });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
         gs._immediateActionContext = true;
         gs._spellCancelled = false;
-        // Der Verbleib („aufs Brett", „zurück auf die Hand") gehört dem NACHGUSS, nicht Love Shot; ihn wirkt der geliehene Hero (`engine.innereAufloesung`).
+        // Der Verbleib („aufs Brett", „zurück auf die Hand") gehört dem NACHGUSS, nicht Love Shot; ihn wirkt der geliehene Hero (`engine.innererGuss`).
         let _nachgussSelbstEntsorgt = false;
         let _nachgussKehrtZurueck = false;
         // Wirker-Seite für Stufenabfragen (`effectiveSchoolLevelForCaster` ohne Seitenargument, `heldSeiteFuer`): der Nachguss läuft mit dem GELIEHENEN Helden,
@@ -470,11 +471,11 @@ module.exports = {
           if (!kettenNegiert && _bezahlt) {
             engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
             try {
-              await engine.runHooks('onPlay', {
+              wisdomCostVorab = await engine.mitOffenerWisdom(pi, wisdomCostVorab, () => engine.runHooks('onPlay', {
                 _onlyCard: inst, playedCard: inst,
                 cardName: chosenName, zone: 'hand',
                 heroIdx: sel.heroIdx, _skipReactionCheck: true,
-              });
+              }));
             } finally { engine._popResolvingPlay(); }
           }
           if (chosenCd.cardType === 'Attack' && _pfeileVorher === 0 && (targetHero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diese Attack
@@ -501,19 +502,19 @@ module.exports = {
               _skipReactionCheck: true,
             });
           }
+          if (!innerCancelled) await rahmen.negiertMelden({ kette: _pk, ausHand: true });
           delete gs._spellNegatedByEffect;
           // v1364: „counts as an additional Action" — als Aktion melden.
           if (!innerCancelled && !gs._spellCancelled) {
-            engine.effektGussVerbuchen(pi, chosenName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht — vorher blieb ein so gewirktes Divine Gift wiederholbar
+            if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, chosenName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht — vorher blieb ein so gewirktes Divine Gift wiederholbar
             // W35a (Al, Frage 4): eine so gespielte Attack zaehlt wie jede gespielte Attack (Mirjam, Rioting Village, Quick Attack …).
             if (chosenCd.cardType === 'Attack') await engine.zaehleAlsArt('attack', { pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, name: chosenName, karte: true });
             else if (chosenCd.cardType === 'Spell') await engine.zaehleAlsArt('spell', { pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, name: chosenName, karte: true });   // W36a (Al): auch der Spell zaehlt als gespielter Spell
             await engine.meldeGussAlsAktion(pi, sel.heroIdx, chosenName, { heroOwner: heroSeite, ladung: _ladung });
           }
         } finally {
+          ({ aufsBrett: _nachgussSelbstEntsorgt, zurueck: _nachgussKehrtZurueck } = rahmen.ende({ abgebrochen: innerCancelled }));
           engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
-          // Stempel des Nachgusses auswerten, den des äußeren Wegs wiederherstellen (s. o.).
-          ({ aufsBrett: _nachgussSelbstEntsorgt, zurueck: _nachgussKehrtZurueck } = _rahmen.ende());
           if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
           // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
           if (_aeussererLog === undefined) delete gs._spellDamageLog;
@@ -559,7 +560,7 @@ module.exports = {
               if (kettenGeloescht || _wohin === 'geloescht') engine.legeInStapel(_besitzerPs, 'deleted', chosenName);   // in der Kette negiert + „delete it" (Ghostly Warning)
               else engine.legeInStapel(_besitzerPs, 'discard', chosenName);
             }
-            engine._untrackCard(inst.id);
+            rahmen.austragen(inst);
           }
           engine.log('love_shot_action', {
             player: ps.username, target: targetHero.name,

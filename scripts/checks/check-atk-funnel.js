@@ -57,6 +57,8 @@ const AUSNAHMEN = [
   // Der Fluch-Riegel wird oben in der Funktion geprueft, die Meldung
   // `fighting_atk_change` schickt sie selbst.
   { datei: '_engine.js', muster: /hero\.atk = ziel;/ },
+  // Gefallener Hero trifft mit derselben Attack noch sein zweites Ziel (`schlagFortsetzen`): Buchwert für die Dauer des Schlags, danach unverändert zurück.
+  { datei: '_engine.js', muster: /^hero\.atk = (stand\.atk|atk); \}$/ },
 ];
 
 function stripKommentare(src) {

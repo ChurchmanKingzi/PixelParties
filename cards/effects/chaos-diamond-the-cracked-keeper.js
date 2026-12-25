@@ -162,7 +162,8 @@ module.exports = {
           pool: [k.name],
           poolIndex: 0,
           bereitsInAblage: true,
-          pruefenZusatz: true,   // die Casts sind Zusatzaktionen: Duigno, Mission … sperren sie
+          alsZusatzaktion: true, pruefenZusatz: true,   // „as additional Actions": Duigno, Mission … sperren sie, und sie zählen als ausgeführte Actions
+          ohneWisdom: true,   // „regardless of their levels"
           pruefen: true,    // faellt der Spell JETZT durch (Null Zone, Eraser Beam …) → fizzelt
           by: CARD_NAME,
           ...(feld !== pi ? { heroOwner: feld } : {}),

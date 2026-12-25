@@ -60,6 +60,7 @@ function eligibleCreatures(engine, pi) {
 }
 
 module.exports = {
+  trefferHooks: ['onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // W26a (Al, Welle 26): als Attack geltender Heldeneffekt ohne Karte — Stufen-Bedingungen ("level X or lower": Glass Wall, Test Flight, Future Tech Escape Device …) lesen die Quellstufe.
   // W32a (Al, 22.10.2026): „Zählt als Attack/Spell eines Helden = Ability-Level dieses Helden": die Quellstufe ist das FIGHTING-LEVEL Heragas' (nicht mehr fix 0) — Engine: `_heldenEffektStufe`.
   treatedAsAttack: { ability: 'Fighting' },
@@ -172,7 +173,7 @@ module.exports = {
       // „this Hero defeats": ein Kreatureneffekt aus seiner Spalte (Quelle mit dem `heroIdx` der Spalte: Haressassin, Mr. Jiggles …) ist nicht der Held.
       if (require('./_hooks').isCreatureSource(engine, quelle)) return;
       // W7a (H02-20, Al): `bypassStatusFilter` gilt nur der Zeitmarke im onTurnEnd — das Ziehen ist ein Heldeneffekt und ruht bei Frost/Betäubung/Negation.
-      if (engine._isHeroEffectSilenced(ctx.cardHeroOwner ?? pi, hi)) return;
+      if (!ctx.schlagStand && engine._isHeroEffectSilenced(ctx.cardHeroOwner ?? pi, hi)) return;
       await engine.showTriggeredEffect(CARD_NAME);   // Regel: aktivierter Effekt zeigt seine Karte
       await engine.actionDrawCards(pi, 1, { source: CARD_NAME });
       engine.log('heragas_draw', {

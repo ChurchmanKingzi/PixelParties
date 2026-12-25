@@ -23,24 +23,12 @@
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { istTraegerZiel } = require('./_dream-lander-shared');
-const { kostetteAktion } = require('./_level-bump-shared');
+const { quelleWarAktion } = require('./_level-bump-shared');
 
 const CARD_NAME = 'Dream Dust';
 
-/**
- * War die Quelle eine Aktion des Gegners? Nur der gerade gespielte Handzug; ob er eine Aktion gekostet hat, weiß `kostetteAktion` (Hauptaktion zuerst,
- * Zusatzaktion je nach Ergebnis) — dieselbe Erkennung wie bei Lunar Eclipse und The Master's Plan.
- */
-function warAktion(engine, quelle, gegner) {
-  const name = quelle?.name || quelle?.cardName;
-  if (!name) return false;
-  if (engine.gs.players[gegner]?._resolvingCard?.name !== name) return false;   // nicht der gespielte Handzug
-  const cd = engine._getCardDB()[name];
-  if (!cd || String(cd.subtype || '').toLowerCase() === 'reaction') return false;
-  const glied = (engine._offeneKetten || []).flat().find(l => l?.isInitialCard && l.cardName === name && l.owner === gegner)
-    || { isInitialCard: true, cardName: name, cardType: cd.cardType, owner: gegner, heroIdx: quelle?.heroIdx ?? -1 };
-  return kostetteAktion(engine, glied, loadCardEffect, hasCardType);
-}
+/** War die Quelle eine Aktion des Gegners? Dieselbe Erkennung wie bei Party Crasher, Lunar Eclipse und The Master's Plan. */
+const warAktion = (engine, quelle, gegner) => quelleWarAktion(engine, quelle, gegner, loadCardEffect, hasCardType);
 
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —
