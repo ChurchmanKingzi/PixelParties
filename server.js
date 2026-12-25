@@ -9809,7 +9809,6 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
         },
       });
 
-      if (chainResult.ersetzt) await room.engine._payCardCost(pi, cost, { cardName });   // Flesh-Eating Swarm Trap: der Effekt wurde ersetzt, nicht negiert — die Kosten bleiben
       if (chainResult.negated) room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);
       if (chainResult.negated) room.engine.consumeFreeArtifact(pi, cardName);   // Dajan: auch negiert eingelöst
       if (chainResult.negated) room.engine.verbraucheArtefaktRabatt(pi);   // „the next Artifact you play": auch eine negierte Karte war das nächste Artefakt
@@ -11042,7 +11041,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       room.engine._broadcastEvent('play_pile_transfer', {
         fromOwner: pi, toOwner: spellPileOwner, cardName,
         from: fromCreation ? 'creation' : 'hand',
-        to: ((script && script.deleteOnUse) || _attaLoescht || _rueckkehrGeloescht) ? 'deleted' : 'discard',
+        to: (_attaLoescht || _rueckkehrGeloescht) ? 'deleted' : 'discard',   // „Delete this card" löst jeder Spell in seinem Rumpf selbst ein; bis hierher kommt er nur negiert
         fromHandIdx: resolveHi,
       });
     }
@@ -11559,7 +11558,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
   const _laufPs = creatureEffectIsMainAction ? gs.players[pi] : null;
   if (_laufPs) _laufPs._hauptaktionLaeuft = true;
   const _rahmen = isActionCost ? room.engine.aktionBeginnt(pi, creatureName) : null;
-  /** „You may spend your Action …": die Aktion verbuchen — nach dem Effekt oder nach seiner Negation (dann bleibt der Preis bezahlt; eine ZUSATZaktion geht wie bei Abilities zurück). */
+  /** „You may spend your Action …": die Aktion verbuchen — nach dem Effekt oder nach seiner Negation (der Preis bleibt bezahlt, Haupt- wie Zusatzaktion; Spielgestalter 25.12.2026). */
   const _aktionBezahlen = async () => {
     if (isActionCost && isActionPhase) {
       const acPs = gs.players[pi];
@@ -11648,9 +11647,9 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       delete gs._creatureEffectActivationContext;
     }
 
-    // Negation path — Spearman / Skull negate the activation. Refund any
-    // consumed additional-action provider and bail without running the
-    // script's onCreatureEffect. The Einmal-Limits are used up (stamped below).
+    // Negation path — Spearman / Skull negate the activation: bail without
+    // running the script's onCreatureEffect. Einmal-Limits and the Action
+    // (main or additional) are used up (below).
     if (creatureEffectChainResult?.negated) {
       room.engine.beendeDarkDeal(inst);
       if (charmedHeroCreature) {
@@ -11660,15 +11659,12 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
       }
       delete gs._pendingCardReveal;
       delete gs._pendingPlayLog;
-      if (consumedAdditionalCreatureInst) {
-        room.engine.restoreAdditionalAction(consumedAdditionalCreatureInst);
-      }
       // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung hat BEGONNEN — die negierte Aktivierung (Spearman …) verbraucht die Rundensperre (HOPT), „1 pro Spiel" und bei
       // „up to N times per turn" (3-Headed Giant, `chargesPerTurn`) eine Nutzung; bezahlte Kosten bleiben bezahlt. (Früher Z7b: ganz negiert = nie aufgelöst = nichts verbraucht.)
       room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { modus: _modus });
       await room.engine._flushSurpriseDrawChecks();
       await room.engine._executeDeferredSurprises();
-      if (!consumedAdditionalCreatureInst) await _aktionBezahlen();
+      await _aktionBezahlen();
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
     }
@@ -11812,11 +11808,9 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
         room.engine.log('gerrymander_veto', { player: gs.players[pi].username, creature: creatureName });
       } else if (_negZiele) {
         // ★ Spielgestalter-Entscheidung 16.11.2026: die Aktivierung wurde NACH der Zielwahl NEGIERT (Rolling Boulder, Frost Rune, Chaorc Interception, Cool Tech Jetpack …; der Picker lieferte
-        // `null`, das Skript brach ab) — kein Abbruch durch den Spieler: wie bei der Negation in der Kette sind die Einmal-Limits verbraucht (Rundensperre, „1 pro Spiel", Ladung);
-        // der Zusatzaktions-Geber wird wie dort zurückgegeben.
+        // `null`, das Skript brach ab) — kein Abbruch durch den Spieler: wie bei der Negation in der Kette sind Einmal-Limits (Rundensperre, „1 pro Spiel", Ladung) und Action verbraucht.
         room.engine.negierteAktivierungStempeln(pi, script, effectName, hoptKey, inst, { ziele: _negZiele, modus: _modus });
-        if (consumedAdditionalCreatureInst) room.engine.restoreAdditionalAction(consumedAdditionalCreatureInst);
-        else await _aktionBezahlen();
+        await _aktionBezahlen();
       } else if (consumedAdditionalCreatureInst) {
         // Standard cancel — refund the additional-action provider
         // consumed upfront. The action-counter increment / heroesActedThisTurn
@@ -13076,24 +13070,15 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     return false;
   }
   let _heroCostFinalized = false;
-  // Ausgang einer NEGIERTEN Aktivierung (Kette/Surprise-Fenster ODER Negation nach der Zielwahl): eine ZUSATZaktion bleibt
-  // unverbraucht (Anbieter, Aktionszähler und Helden-Vorkosten zurück), die Hauptaktion bleibt — wie bei jeder negierten Karte — verbraucht (samt Vorkosten: Saint Nicolas).
+  // Ausgang einer NEGIERTEN Aktivierung (Kette/Surprise-Fenster ODER Negation nach der Zielwahl): Haupt- wie Zusatzaktion bleiben — wie bei jeder negierten Karte — verbraucht,
+  // samt Vorkosten (Saint Nicolas); Ersatz gibt nur der negierende Effekt (Spielgestalter 25.12.2026, ersetzt W82).
   const negierterAusgang = async () => {
-    if (consumedAdditionalInst) await room.engine.refundHeroActionCost(heroOwner, heroIdx);
-    else await room.engine.commitHeroActionCost(heroOwner, heroIdx);   // die Action ist ausgeführt, nur negiert (Spielgestalter 23.12.2026)
+    await room.engine.commitHeroActionCost(heroOwner, heroIdx);   // die Action ist ausgeführt, nur negiert (Spielgestalter 23.12.2026)
     _heroCostFinalized = true;
-    if (consumedAdditionalInst) {
-      // ★ W82 (Sinister Idol, Al): wird die Aktivierung im Kettenfenster NEGIERT, bleibt eine ZUSATZaktion UNVERBRAUCHT — der Anbieter wird zurückgegeben und die Aktionszähler zurückgedreht
-      // (wie beim Abbruch); die Hauptaktion einer normalen Aktivierung bleibt, wie bei jeder negierten Karte, verbraucht.
-      room.engine.restoreAdditionalAction(consumedAdditionalInst);
-      if (actionCounterIncrementedHere) actingPs._actionsPlayedThisPhase = Math.max(0, (actingPs._actionsPlayedThisPhase || 0) - 1);
-      if (bonusMainActionsConsumedHere) actingPs._bonusMainActions = 1;
-    } else if (isActionPhase) {
-      room.engine.aktionsfolgeNegiert(pi, { art: 'ability_activation', karte: abilityName });
-    }
+    if (isActionPhase) room.engine.aktionsfolgeNegiert(pi, { art: 'ability_activation', karte: abilityName, zusatz: !!consumedAdditionalInst });
     await room.engine.meldeAktivEffektVerhindert({ kind: 'ability', playerIdx: pi, heroIdx, heroOwner, cardName: abilityName, isActionCost: true });
     await room.engine.meldeAktionVerhindert({ actionType: 'ability_activation', playerIdx: pi, abilityName, heroIdx, heroOwner, isAdditional: !!consumedAdditionalInst });
-    if (!consumedAdditionalInst && isActionPhase) await room.engine.advanceToPhase(pi, 4);
+    if (isActionPhase) await room.engine.advanceToPhase(pi, 4);
   };
 
   try {
@@ -13132,7 +13117,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
       room.engine.announceActiveEffect();   // gefeuert und gekontert
       room.engine.clearEffectAnnounce();
       // ★ Spielgestalter-Entscheidung 16.11.2026: negiert = Aktivierung begonnen → die Rundensperre (oben vorab gestempelt) bleibt verbraucht.
-      // Negated — refund the Hero pre-action cost (Saint Nicolas keeps the marked Potion); Zusatzaktion/Hauptaktion s. `negierterAusgang`.
+      // Action und Helden-Vorkosten: s. `negierterAusgang`.
       await negierterAusgang();
       for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
       return true;
@@ -14141,6 +14126,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
       cardName: potionName, owner: pi, cardType,
       // Karten mit eigener Kostenrechnung nennen dem Reaktionsfenster ihren WIRKLICHEN Preis (Key, Rusty Touch, Tool Freezer).
       goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, potionName, goldCost || 0, selectedIds, validTargets, handIndex) : (goldCost || 0),
+      ...(script.manualGoldCost ? { kartenCost: room.engine.aufgedruckterCost(potionName, selectedIds, validTargets) } : {}),
       // W74b (Flesh-Eating Swarm Trap): waehlt der Trank genau EINEN Helden (und sonst nichts), ist das der gewaehlte Held.
       chosenHero: (() => {
         const ids = Array.isArray(selectedIds) ? selectedIds : [];
@@ -14328,7 +14314,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // Ablage — routeNegatedInitialCard fliegt Hand → Hand; sonst sah
     // man die Karte gleichzeitig zur Ablage UND in die fremde Hand
     // fliegen (Als Befund 1.9.).
-    const _gestohlen = chainResult.negated && Number.isInteger(chainResult.negatedToHandOf);
+    const _gestohlen = chainResult.negated && (Number.isInteger(chainResult.negatedToHandOf) || chainResult.negatedToDeck || (chainResult.negatedToDeleted && cardType !== 'Potion'));   // auch gelöscht (Lunar Eclipse)/ins Deck: `routeNegatedInitialCard` fliegt selbst
     // ★★ v1225 (Als Befund 18.9.: „visuell fliegt die Karte zu MEINEM
     // Discard statt dem des urspruenglichen Besitzers, landet dann aber
     // immerhin dort"). Der Stapel wurde seit v1224 richtig gewaehlt,
@@ -14342,7 +14328,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
       // ★ 28.8.: Fluganker folgt der HERKUNFT. Ohne das startete der
       // Flug einer Vorratskarte am gleichnamigen Platz der HAND.
       from: fromCreation ? 'creation' : 'hand',
-      to: (cardType === 'Potion' || script.deleteOnUse) ? 'deleted' : 'discard',
+      to: (cardType === 'Potion' || (script.deleteOnUse && !chainResult.negated)) ? 'deleted' : 'discard',   // negiert: „Delete this card" entfällt
       fromHandIdx: hi,
     });
     (fromCreation ? ps.creationZone : ps.hand).splice(hi, 1);
@@ -15173,7 +15159,10 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     let chainResult;
     try {
       chainResult = await room.engine.executeCardWithChain({
-        cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
+        cardName, owner: pi, cardType: 'Artifact',
+        // Eigene Kostenrechnung ohne Zielwahl vorab (Cool Repair, Staff of Illusions): der Preis entsteht erst mit der Wahl in der Auflösung — bis dahin 0.
+        goldCost: script.manualGoldCost ? room.engine.eigenerArtefaktPreis(pi, cardName, cost, [], []) : cost,
+        ...(script.manualGoldCost ? { kartenCost: room.engine.aufgedruckterCost(cardName, [], []) } : {}),
         resolve: async () => {
           room.engine.armEffectAnnounce(cardName, pi, 'hand');   // v349
           try {
@@ -15259,7 +15248,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
         // geht ja nicht in die Ablage. Dort schweigt der Broadcast.
         // v692: gestohlen (Key) → kein Ablage-Flug, routeNegatedInitialCard
         // fliegt Hand → Hand (Als Befund 1.9., doppelter Flug).
-        const _gestohlen = chainResult.negated && Number.isInteger(chainResult.negatedToHandOf);
+        const _gestohlen = chainResult.negated && (Number.isInteger(chainResult.negatedToHandOf) || chainResult.negatedToDeck || chainResult.negatedToDeleted);
         // Gestohlene Karte (Herkunft des PLATZES, nicht des Namens): der Artefakt-Abwurf gehoert in die Ablage
         // ihres urspruenglichen Besitzers — wie bei Zaubern und Traenken.
         const _pileOwnerVorab = fromCreation ? pi : room.engine._handCardPileOwner(pi, cardName, currentIdx);
@@ -15267,7 +15256,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
           room.engine._broadcastEvent('play_pile_transfer', {
             owner: pi, cardName,
             from: fromCreation ? 'creation' : 'hand',
-            to: script.deleteOnUse ? 'deleted' : 'discard',
+            to: script.deleteOnUse && !chainResult.negated ? 'deleted' : 'discard',   // negiert: „Delete this card" entfällt
             fromHandIdx: currentIdx,
             ...(_pileOwnerVorab !== pi ? { fromOwner: pi, toOwner: _pileOwnerVorab } : {}),
           });

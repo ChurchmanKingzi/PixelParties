@@ -132,7 +132,8 @@ module.exports = {
     return id ? (alle.find(a => `hero-${a.seite}-${a.idx}` === id) || null) : null;
   },
 
-  async payAscensionCost(engine, pi, heroIdx, heroOwner, wahl) {
+  /** `negiert`: der Aufstieg kam nicht zustande, der Preis bleibt bezahlt — ohne die Verschmelzung am Aufsteiger. */
+  async payAscensionCost(engine, pi, heroIdx, heroOwner, wahl, { negiert = false } = {}) {
     const hs = heroOwner ?? pi;
     // ★ Als Ruling 18.9.: die andere Fee darf TOT sein — sie wird
     // ohnehin geloescht. `deleteHero` fragt nur nach dem Namen.
@@ -149,6 +150,7 @@ module.exports = {
     // ANZEIGE vor; der Spielstand wechselt weiterhin genau dann, wenn
     // die Engine ihn wechselt (der `sync()` danach loest das Bild
     // lautlos ab).
+    if (!negiert) {
     engine._broadcastEvent('hero_form_preview', {
       owner: hs, heroIdx, cardName: CARD_NAME,
     });
@@ -171,6 +173,7 @@ module.exports = {
     // Kurzer Vorlauf, damit der Formwechsel wirklich VOR dem ersten
     // Loeschflug auf dem Schirm steht — nicht gleichzeitig mit ihm.
     await engine._delay(180);
+    }
 
     // ★ ③ Die ausgeloeschte Fee bekommt ihren eigenen Klang. Sie faellt
     // nicht, sie wird ausgeloescht — `hero_death` waere das falsche

@@ -307,6 +307,7 @@ async function legeAn(engine, pi, name, key, source, o = {}) {
       return true;
     },
   });
+  if (o.mitKosten) engine.verbraucheArtefaktRabatt(pi);   // „the next Artifact you play": auch negiert (den Preis bucht die Engine)
   if (kette.negated) { await negiertWeglegen(engine, herkunft(engine, pi, name, key, source, o), name, source, kette); return 'equip'; }
   engine.log('free_artifact_played', { player: ps.username, card: name, as: 'equipment', by: source });
   return 'equip';
@@ -359,7 +360,9 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
   try {
     kette = await engine.executeCardWithChain({
       fromBoard: !alsHand(o),   // aus dem DECK gespielt — kein Handspiel (The Master's Plan & Co.); „as if you played it from your hand" (`mitKosten`) schon
-      cardName: name, owner: pi, cardType: 'Artifact', goldCost: preis, ohneBezahlung: !o.mitKosten,
+      cardName: name, owner: pi, cardType: 'Artifact', ohneBezahlung: !o.mitKosten,
+      goldCost: preis > 0 && script.manualGoldCost ? engine.eigenerArtefaktPreis(pi, name, preis, selectedIds, validTargets) : preis,   // wird die Karte negiert, bucht die Engine diesen Preis
+      ...(script.manualGoldCost ? { kartenCost: engine.aufgedruckterCost(name, selectedIds, validTargets) } : {}),
       resolve: async () => (o.mitKosten ? (p, fn) => fn() : engine.kostenlosSpielen.bind(engine))(pi, async () => {
         if (zielend) await engine.gateVorZielen(pi, name, selectedIds, validTargets);
         engine._gratisArtifactInst = areaInst;

@@ -30,17 +30,17 @@ const SZENEN = {
     }
     return r;
   },
-  // Stirbt der Angreifer am Rückschaden seines eigenen Treffers oder friert ihn das Ziel dabei ein, gelten seine Treffer-Effekte trotzdem (Stand vor dem Treffer), auch die seiner Ausrüstung, die schon in der Ablage liegt; Nieht zieht, schlägt aber nicht nach
+  // Stirbt der Angreifer am Rückschaden seines eigenen Treffers oder friert ihn das Ziel dabei ein, gelten seine Treffer-Effekte trotzdem (Stand vor dem Treffer), auch die seiner Ausrüstung, die schon in der Ablage liegt; Nieht zieht, schlägt aber nicht nach, und Andras, Bartas, Grisgar schlagen tot kein zweites Mal
   trefferTrotzRueckschlag: async () => {
     const r = [];
     for (const [n, k, x] of [['Reiza, the Chief Tormentor', 'Quick Attack', {}], ['Nieht, the Blitz Blade', 'Quick Attack', { hand: ['Quick Attack'] }], ['Andras, the Human Weapon', 'Quick Attack', {}], ['Bomb Berserker Bartas', 'Burning Finger', {}], ['Grisgar, Emissary of the Demon Lord', 'Icebolt', {}],
       ['Güldefaber, the King of Dwarfs', 'Quick Attack', {}], ['Santa Klaus', 'Quick Attack', { hand: [BIRD, BIRD] }], ['Arthor, the King of Blackport', 'Icebolt', {}], ["Zsos'Ssar, the Serpent Warlord", 'Icebolt', {}], ['Klaus, the Cult Leader', 'Icebolt', { hand: [BIRD] }],
       ['Blade of the Frostbringer', 'Quick Attack', { e: 1 }], ['Earth-Shattering Hammer, Relic of Deri', 'Quick Attack', { e: 1 }], ['The White Eye', 'Icebolt', { e: 1 }], ['Idej Sword - Onima', 'Quick Attack', { e: 1, held: 'Idej Lord Todugawin' }], ["The Brewer's Blade", 'Quick Attack', { e: 1 }], ['Hat of Madness', 'Quick Attack', { e: 1, hand: [BIRD] }], ['Whale Race Boat', 'Quick Attack', { e: 1 }]]) {
       const z = [];
-      for (const w of ['Fireshield', 'Heart of Ice']) {
+      for (const w of ['Shield of Death', 'Heart of Ice']) {   // Shield of Death statt Fireshield: ein Frozen/Stunned Hero spielt keine Reaction mehr (Entscheidung 81)
         const eis = w === 'Heart of Ice', g = await game({ hand: [k, ...(x.hand || [])], potions: ['Acid Vial'], gold: 10, heroes: [{ name: x.e ? x.held || 'Zamorin, the Spice Rajah' : n, hp: eis ? 300 : 10, maxHp: 300, atk: 60, abil: [KF, DE, DM], sup: [x.e ? n : ''] }, {}, {}] },
-          { hand: eis ? [BIRD, BIRD, BIRD] : [w, BIRD, BIRD], heroes: [{ abil: [DM, DE], sup: [eis ? w : 'Smug Coin'] }, {}, {}] }, { phase: 3 });
-        g.on(new RegExp('^' + k + ' \\|'), ['hero-1-0'], { kind: 'target' }); const v = [g.ps[0].hand.length, g.ps[0].gold]; await g.play(0, k, { hero: 0 });
+          { hand: [BIRD, BIRD, BIRD], heroes: [{ abil: [DM, DE], sup: [w] }, {}, {}] }, { phase: 3 });
+        g.on(new RegExp('^' + k + ' \\|'), ['hero-1-0'], { kind: 'target' }); g.on(/Shield of Death/, ['hero-0-0'], { kind: 'target' }); const v = [g.ps[0].hand.length, g.ps[0].gold]; await g.play(0, k, { hero: 0 });
         z.push([g.hp(0, 0) > 0 ? Object.keys(g.ps[0].heroes[0].statuses).join() : 'tot', g.ps[0].hand.length - v[0], g.ps[0].gold - v[1], g.ps[1].hand.length, g.ps[1].heroes.map(h => h.maxHp - h.hp).join(), Object.keys(g.ps[1].heroes[0].statuses).join(), g.sup(0)[0][eis ? 1 : 0], g.sup(1)[0][0], g.ps[1].abilityZones[0].flat().length, g.ps[0].heroes[1].statuses.poisoned?.stacks || 0].join('|'));
       }
       r.push([n, ...z]);
@@ -63,8 +63,8 @@ const SZENEN = {
     const r = [];
     { const g = await game({ hand: ['Quick Attack'], heroes: [{ hp: 20, maxHp: 300, atk: 60, abil: [KF] }, {}, {}] }, { heroes: [{ sup: ['Shield of Death'] }, {}, {}] }, { phase: 3 }); (g.ps[0].heroes[0].buffs ||= {}).cold_strike = {};
       g.on(/Quick Attack/, ['hero-1-0'], { kind: 'target' }); g.on(/Shield of Death/, ['hero-0-0'], { kind: 'target' }); await g.play(0, 'Quick Attack', { hero: 0 }); r.push([g.hp(0, 0), Object.keys(g.ps[1].heroes[0].statuses)]); }
-    { const g = await game({ hand: ['Icebolt'], heroes: [{ name: 'Arthor, the King of Blackport', hp: 20, maxHp: 300, abil: [DE], sup: ['The White Eye'] }, {}, {}] }, { hand: ['Fireshield', BIRD, BIRD, BIRD, BIRD], heroes: [{ abil: [DM] }, {}, {}] }, { phase: 3 });
-      g.on(/Icebolt/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Icebolt', { hero: 0 }); r.push([g.hp(0, 0), g.ps[1].hand.length, g.ps[0].hand.includes('The White Eye')]); }
+    { const g = await game({ hand: ['Icebolt'], heroes: [{ name: 'Arthor, the King of Blackport', hp: 20, maxHp: 300, abil: [DE], sup: ['The White Eye'] }, {}, {}] }, { hand: [BIRD, BIRD, BIRD, BIRD], heroes: [{ abil: [DM], sup: ['Shield of Death'] }, {}, {}] }, { phase: 3 });
+      g.on(/Icebolt/, ['hero-1-0'], { kind: 'target' }); g.on(/Shield of Death/, ['hero-0-0'], { kind: 'target' }); await g.play(0, 'Icebolt', { hero: 0 }); r.push([g.hp(0, 0), g.ps[1].hand.length, g.ps[0].hand.includes('The White Eye')]); }
     return r;
   },
   // Verschwindet das Ziel vor dem Schaden (Chasing the Legend, Racket Arrow, Bomb Arrow), war es kein Treffer: Nieht zieht nicht, Big Gwen holt nichts, The White Eye fragt nicht; Firework Cannon („trifft kein anderes Ziel") zündet dafür

@@ -98,8 +98,8 @@ async function zweitzielAngebot(ctx, cfg) {
 
   const ps = gs.players[pi];
   const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-  // Entscheidung 65: „hits exactly 1 target … a second target for the Attack to hit afterwards" ist ein Treffer-Effekt derselben Attack, keine zweite Action — Rückschaden/Frost dieses Treffers halten sie nicht auf.
-  const heldHandlungsfaehig = () => ctx.schlagStand ? !!hero?.name && !gs.result : !!hero?.name && hero.hp > 0
+  // Entscheidungen 65 und 83: Frozen/Stunned/Negated durch den ersten Treffer halten den zweiten Schlag nicht auf (Treffer-Effekt derselben Attack), sein Tod (Rückschaden) schon.
+  const heldHandlungsfaehig = () => ctx.schlagStand ? !!hero?.name && hero.hp > 0 && !gs.result : !!hero?.name && hero.hp > 0
     && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated;
   if (!heldHandlungsfaehig()) return;
 

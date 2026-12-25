@@ -295,7 +295,9 @@ module.exports = {
           },
         });
 
-        engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);   // W63c
+        // „Delete this card" ist Teil des Effekts: negiert geht sie in die Ablage (Spielgestalter 25.12.2026), außer Atta löscht seine Spells.
+        const _abl = kette?.negated && !kette.negatedToDeleted && !engine.spellGoesToDeletedInstead(seite, heroIdx);
+        engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), _abl ? 'discard' : 'deleted', CARD_NAME, _abl ? { flug: { von: 'deleted' } } : undefined);   // W63c
         if (kette?.negated) {
           engine.log('dive_down_negated', { player: ps.username, hero: hero.name });
         } else if (kette?.fizzled) {

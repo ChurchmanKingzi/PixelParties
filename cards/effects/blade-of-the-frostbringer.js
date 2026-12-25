@@ -61,8 +61,32 @@ async function kreaturEinfrieren(ctx, inst) {
   }
 }
 
+async function heldEinfrieren(ctx, ort, held) {
+  const engine = ctx._engine;
+  // Immune buff (granted after thaw) blocks re-freeze automatically
+  if (held.statuses?.immune || held.statuses?.freeze_immune) return;
+  engine.sync();   // die Schadenszahl steht vor dem Frost-Bild
+  engine._broadcastEvent('play_zone_animation', { type: 'freeze', owner: ort.owner, heroIdx: ort.heroIdx, zoneSlot: -1 });
+  await engine._delay(300);
+  // Auftritt links am Feld (Als Regel 21.8.: beim Status-Zufuegen) — je Aufloesung nur einer.
+  await engine.announceHookActivation(CARD_NAME, ctx.cardOwner);
+  await engine.addHeroStatus(ort.owner, ort.heroIdx, 'frozen', { appliedBy: ctx.cardOwner });
+  engine.log('frostbringer_freeze', { target: held.name, by: CARD_NAME });
+}
+
+/** Das eine Ziel der Attack: gleich beim Treffer, vor seinen eigenen Schadens-Auslösern (Entscheidungen 71, 81). */
+async function beimTreffer(ctx) {
+  const engine = ctx._engine;
+  if (!engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
+  const ziel = engine.einzigesAttackZiel(ctx.ziel);
+  if (!ziel || ziel._frostbringer) return;
+  ziel._frostbringer = true;
+  if (ziel.type === 'hero') await heldEinfrieren(ctx, ziel, ctx.ziel);
+  else await kreaturEinfrieren(ctx, ctx.ziel);
+}
+
 module.exports = {
-  trefferHooks: ['onKreaturGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
+  trefferHooks: ['onKreaturGetroffen', 'onHeldGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
 
@@ -90,15 +114,8 @@ module.exports = {
       ctx.revokeAtk();
     },
 
-    // Creature als das eine Ziel der Attack: gleich beim Treffer, vor ihren eigenen Schadens-Auslösern (Entscheidung 71).
-    onKreaturGetroffen: async (ctx) => {
-      const engine = ctx._engine;
-      if (!engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
-      const ziel = engine.einzigesAttackZiel(ctx.ziel);
-      if (!ziel || ziel._frostbringer) return;
-      ziel._frostbringer = true;
-      await kreaturEinfrieren(ctx, ctx.ziel);
-    },
+    onKreaturGetroffen: beimTreffer,
+    onHeldGetroffen: beimTreffer,
 
     /**
      * After an Attack fully resolves, freeze the target if exactly 1 was hit.
@@ -129,29 +146,12 @@ module.exports = {
       if (tgt.type === 'hero') {
         const tgtHero = gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
         if (!tgtHero?.name || tgtHero.hp <= 0) return;
-        // Immune buff (granted after thaw) blocks re-freeze automatically
-        if (tgtHero.statuses?.immune || tgtHero.statuses?.freeze_immune) return;
-
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'freeze', owner: tgt.owner, heroIdx: tgt.heroIdx, zoneSlot: -1,
-        });
-        await engine._delay(300);
-
-        // Auftritt links am Feld (Als Regel 21.8.: beim Status-Zufuegen).
-        // Der Hook nimmt ohnehin nur das ERSTE Ziel, also kann es je
-        // Aufloesung nur einen Auftritt geben; das Zeitfenster des
-        // Helfers faengt Doppelungen aus schnellen Ketten ab.
-        await engine.announceHookActivation(CARD_NAME, pi);
-        await engine.addHeroStatus(tgt.owner, tgt.heroIdx, 'frozen', {
-          appliedBy: pi,
-        });
-        engine.log('frostbringer_freeze', { target: tgtHero.name, by: CARD_NAME });
-
+        if (!tgt._frostbringer) await heldEinfrieren(ctx, tgt, tgtHero);   // sonst schon beim Treffer (`beimTreffer`)
       } else if (tgt.type === 'equip' && tgt.cardInstance) {
         const inst = tgt.cardInstance
           || engine.zielKreatur(tgt);
         if (!inst || inst.zone !== 'support') return;
-        if (!tgt._frostbringer) await kreaturEinfrieren(ctx, inst);   // sonst schon beim Treffer (`onKreaturGetroffen`)
+        if (!tgt._frostbringer) await kreaturEinfrieren(ctx, inst);   // sonst schon beim Treffer (`beimTreffer`)
       }
 
       engine.sync();

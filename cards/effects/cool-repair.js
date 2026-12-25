@@ -189,7 +189,7 @@ module.exports = {
     });
     if (!platz) {
       if (!engine.negiertSeit(negVorher)) return { cancelled: true };
-      if (preise[0] > 0) await engine._payCardCost(pi, preise[0]);   // in der Zielwahl negiert (Party Crasher): gespielt, der Preis bleibt bezahlt
+      if (preise[0] > 0) await engine._payCardCost(pi, preise[0], { cardName: 'Cool Repair' });   // in der Zielwahl negiert (Party Crasher): gespielt, der Preis bleibt bezahlt
       return true;
     }
     const destHeroIdx = platz.heroIdx;
@@ -204,7 +204,7 @@ module.exports = {
 
     // ── Step 4: Deduct dynamic gold cost ──
     if (repairCost > 0) {
-      await engine._payCardCost(pi, repairCost);
+      await engine._payCardCost(pi, repairCost, { cardName: 'Cool Repair' });
       engine.log('gold_spend', { player: ps.username, amount: repairCost, total: ps.gold, for: 'Cool Repair' });
     }
 
@@ -226,6 +226,7 @@ module.exports = {
     // Track as card instance (W28a: auf der Brettseite des Traegers; die Karte gehoert weiter `pi`, Regel 29.9.)
     const inst = engine._trackCard(equipName, destSeite, 'support', destHeroIdx, destSlot);
     if (destSeite !== pi) inst.originalOwner = pi;
+    engine.einmalProSpielStempeln(pi, equipName);   // „You can only play 1 … per game": auch das Anlegen per Effekt (die Prüfung steht in `istAusruestTraeger`)
     // v668: Herkunftsmarke — Cool Tech Jetpack bleibt NUR liegen, wenn es
     // ueber Cool Repair kam („except with the effect of Cool Repair").
     inst.counters._viaCoolRepair = true;

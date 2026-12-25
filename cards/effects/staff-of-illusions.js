@@ -216,7 +216,7 @@ module.exports = {
     }
 
     // Deduct gold
-    await engine._payCardCost(pi, goldCost);
+    await engine._payCardCost(pi, goldCost, { cardName: CARD_NAME });
 
     // Place in support zone
     const dps = gs.players[destSeite];   // W22a: Brettseite der Zone (uebernommener Held der Gegenspalte)

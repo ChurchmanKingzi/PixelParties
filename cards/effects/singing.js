@@ -325,7 +325,7 @@ module.exports = {
     //   • `borrowed`: das eigene Einmal-Limit der Kreatur wird weder verlangt noch verbraucht („an additional time"; Singing hat sein eigenes).
     //   • `abbrechbar`: der Spieler darf die Zielwahl des Effekts noch abbrechen — dann nimmt der Server auch Singing zurück.
     // Davor das Reaktionsfenster auf die Aktivierung — dasselbe wie bei der regulären (server.js `doActivateCreatureEffect`): Spearman, Dark Deal, Gigantisaur Skull ….
-    // Wird sie negiert, ist Singing verbraucht; das Einmal-Limit der geliehenen Kreatur bleibt unberührt, ein bezahlter Aktions-Geber kommt zurück.
+    // Wird sie negiert, ist Singing verbraucht; das Einmal-Limit der geliehenen Kreatur bleibt unberührt, ein bezahlter Aktions-Geber ist verbraucht.
     let result;
     let negiert = false;
     const zurueck = _leihen(engine, realInst, pi);
@@ -345,7 +345,7 @@ module.exports = {
     } finally {
       engine.beendeDarkDeal(realInst);   // Dark Deal: die Kontrolle „für diesen Moment" endet mit dem Effekt
       zurueck();
-      if ((result === false || negiert) && aktionInst) engine.restoreAdditionalAction(aktionInst);
+      if (result === false && aktionInst) engine.restoreAdditionalAction(aktionInst);   // nur Abbruch: ein negierter Effekt hat seine Action verbraucht (Spielgestalter 25.12.2026)
     }
 
     engine.sync();

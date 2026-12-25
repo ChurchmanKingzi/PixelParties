@@ -387,6 +387,8 @@ module.exports = {
       if (ctx.heroOwner !== ctx.cardOriginalOwner) return;
       if (ctx.heroIdx !== ctx.card.heroIdx) return;
       if (ctx.warStumm ?? ctx._engine._isHeroEffectSilenced(ctx.cardOriginalOwner, ctx.card.heroIdx)) return;   // im Vorfeld eingefroren/betäubt/negiert
+      // Auch „Schaden + Freeze/Stun/Negate" des Gegners (Icebolt …) löst hier aus, einmal je Treffer: „affected by an opponent's card or effect" gilt vor dem Status (Spielgestalter-Entscheidung 85).
+      // Der Schaden desselben Treffers meldet sich danach nicht mehr — er liegt dann schon still (Entscheidung 81), bzw. `alreadyTriggered` (Blind, Bound).
       // Card text is "affected by an OPPONENT's card or effect" —
       // self-inflicted statuses (Sickly Cheese self-poison, Zsos'Ssar
       // Decay-cost self-poison, any Pollution / Biomancy friendly-fire,

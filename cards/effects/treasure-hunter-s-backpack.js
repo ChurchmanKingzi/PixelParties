@@ -225,13 +225,7 @@ module.exports = {
       },
     });
     // ★ Z7 (F03-06): … und die gespielte Ausrüstung verbraucht ihre Partie-Grenze.
-    {
-      const _es = loadCardEffect(equipName);
-      if (_es?.oncePerGame || _es?.oncePerGameKey) {
-        if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-        ps._oncePerGameUsed.add(_es.oncePerGameKey || equipName);
-      }
-    }
+    engine.einmalProSpielStempeln(pi, equipName);
 
     if (kette.negated) {
       const dieb = kette.negatedToHandOf;

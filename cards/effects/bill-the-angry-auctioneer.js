@@ -160,6 +160,7 @@ module.exports = {
         if ((cd.cost || 0) > 20) continue;
         if (loadCardEffect(cardName)?.neverPlayable) continue;   // Modnir, Swellpnir: wirken nur aus dem Coolness Stack (wie Gate to the Armory, Overcharge)
         if (legalHeroesFor(cardName).length === 0) continue;
+        if (engine.einmalProSpielVerbraucht(pi, cardName)) continue;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
         eligibleCards.push({ name: cardName, source: 'deck', cost: cd.cost || 0 });
       }
 
@@ -354,6 +355,7 @@ module.exports = {
 
         // Track card instance
         const inst = engine._trackCard(equipName, pi, 'support', heroIdx, freeSlot);
+        engine.einmalProSpielStempeln(pi, equipName);
 
         // Emit summon effect
         engine._broadcastEvent('summon_effect', { owner: pi, heroIdx, zoneSlot: freeSlot, cardName: equipName });

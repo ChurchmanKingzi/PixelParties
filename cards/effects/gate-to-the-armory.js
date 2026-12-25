@@ -31,8 +31,8 @@
 //  Equipment's `canEquipToHero` predicate (if any)
 //  passes for the caster AND the card isn't
 //  `neverPlayable` (Modnir / Swellpnir — Coolness-
-//  Stack-only) AND it doesn't violate a oncePerGame
-//  lock, prompt "Equip <name> directly to <user>?".
+//  Stack-only) AND its "1 per game" is not used up
+//  yet, prompt "Equip <name> directly to <user>?".
 //  Choosing yes places the Equipment in the caster's
 //  first free Support Zone (skipping the gold cost)
 //  and fires the onPlay + onCardEnterZone hooks so
@@ -269,11 +269,8 @@ module.exports = {
             if (!equipScript.canEquipToHero(gs, userSeite, heroIdx, engine)) return false;
           } catch { return false; }
         }
-        // oncePerGame already-used lockout (Smug Coin, etc.).
-        if (equipScript?.oncePerGame) {
-          const opgKey = equipScript.oncePerGameKey || pickedName;
-          if (ps._oncePerGameUsed?.has(opgKey)) return false;
-        }
+        // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026) — verbraucht kommt die Karte nur auf die Hand.
+        if (engine.einmalProSpielVerbraucht(pi, pickedName)) return false;
         return true;
       })();
 
@@ -337,6 +334,7 @@ module.exports = {
         // onCardEnterZone as per the API contract.
         placed = engine.safePlaceInSupport(pickedName, userSeite, heroIdx, freeSlot);
         if (placed?.inst && userSeite !== pi) placed.inst.originalOwner = pi;
+        if (placed?.inst) engine.einmalProSpielStempeln(pi, pickedName);
       }
 
       if (placed?.inst) {
@@ -352,13 +350,6 @@ module.exports = {
           toHeroIdx: heroIdx, _skipReactionCheck: true,
           _anhaengselAnleger: pi,   // W49a: das Direkt-Ausruesten ist „equips a card into a Hero's Support Zone" — oeffnet das Equip-Fenster (Afflicted Pests, LOCUST)
         });
-
-        const equipScript = loadCardEffect(pickedName);
-        if (equipScript?.oncePerGame) {
-          const opgKey = equipScript.oncePerGameKey || pickedName;
-          if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-          ps._oncePerGameUsed.add(opgKey);
-        }
 
         engine.log('gate_to_armory_equip', {
           player: ps.username, equip: pickedName, hero: userHero.name,

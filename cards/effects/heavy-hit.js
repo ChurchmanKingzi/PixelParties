@@ -36,8 +36,13 @@ module.exports = {
         side: 'any',
         types: ['hero', 'creature'],
         excludeSelf: true,
-        // Creature: der Stun gilt VOR ihren Schadens-Auslösern (Entscheidung 71) und nur, wenn der Treffer ankam und sie noch steht. Das Bild läuft immer — auch wenn der Stun abprallt.
+        // Der Stun gilt VOR den Schadens-Auslösern des Ziels (Entscheidungen 71, 81) und nur, wenn der Treffer ankam und es noch steht. An Creatures läuft das Bild immer — auch wenn der Stun abprallt.
         nachTreffer: async (kreatur) => {
+          if (kreatur.zone === undefined) {
+            const o = engine._heldOrt(kreatur);
+            if (o) await engine.addHeroStatus(o.owner, o.heroIdx, 'stunned', { appliedBy: pi, animationType: 'electric_strike' });
+            return;
+          }
           engine._broadcastEvent('play_zone_animation', { type: 'electric_strike', owner: engine.physicalSide(kreatur), heroIdx: kreatur.heroIdx, zoneSlot: kreatur.zoneSlot });
           if (await engine.applyCreatureStatus(kreatur, 'stunned', { sourceOwner: ctx.cardOwner, source: 'Heavy Hit' })) engine.log('stun', { target: kreatur.name, by: 'Heavy Hit', type: 'creature' });
         },
@@ -50,21 +55,7 @@ module.exports = {
       // stun apply when no damage actually landed.
       if (result.cancelled) {
         engine.log('heavy_hit_rider_skipped', { reason: 'damage_cancelled' });
-        engine.sync();
-        return;
       }
-
-      // Stun the target for 1 turn
-      if (result.target.type === 'hero') {
-        const targetHero = ctx.players[result.target.owner]?.heroes?.[result.target.heroIdx];
-        if (targetHero && targetHero.hp > 0) {
-          await engine.addHeroStatus(result.target.owner, result.target.heroIdx, 'stunned', {
-            appliedBy: pi,
-            animationType: 'electric_strike',
-          });
-        }
-      }
-
       engine.sync();
     },
   },

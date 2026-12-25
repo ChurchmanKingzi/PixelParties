@@ -173,6 +173,7 @@ async function _equipOnHel(engine, pi, helHeroIdx, name, feld = pi) {
   engine.zoneEinsetzen(ps, helHeroIdx, slot, name, { ersetzen: true });
 
   const inst = engine._trackCard(name, feld, 'support', helHeroIdx, slot);
+  engine.einmalProSpielStempeln(pi, name);   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
   if (inst) {
     if (feld !== pi) inst.originalOwner = pi;   // Ablage beim Kontrolleur
     if (!inst.counters) inst.counters = {};
@@ -260,7 +261,7 @@ module.exports = {
         const cd = cardDB[name];
         if (!_isEquipmentArtifact(cd)) continue;
         if ((cd.cost || 0) > MAX_START_COST) continue;
-        if (!_helCanUseEquip(engine, feld, helHeroIdx, name)) continue;
+        if (!_helCanUseEquip(engine, feld, helHeroIdx, name) || engine.einmalProSpielVerbraucht(pi, name)) continue;
         seen.add(baseCardName(name));
         eligible.push({ name, source: 'deck', cost: cd.cost || 0 });
       }
@@ -365,7 +366,7 @@ module.exports = {
       // Z6 (H02-31): Kents Kreditrahmen zaehlt (`canAffordGold` statt rohem Goldvergleich) - "by paying its Cost" wie beim Handspiel.
       if (cost > 0 && (ps.goldLocked || !engine.canAffordGold(pi, cost, name))) return doDefeat('cant_pay');
       if (_firstFreeSupportSlot(gs.players[feld], helHeroIdx) < 0) return doDefeat('no_slot');
-      if (!_helCanUseEquip(engine, feld, helHeroIdx, name)) return doDefeat('cant_equip');
+      if (!_helCanUseEquip(engine, feld, helHeroIdx, name) || engine.einmalProSpielVerbraucht(pi, name)) return doDefeat('cant_equip');
       // Als Vorgabe 29.9.: uebernommene Hel nur ausruestbar, wenn die
       // Uebernahme es erlaubt (Charme sperrt „its Support Zones") — sonst
       // „If you can't, defeat this Hero".

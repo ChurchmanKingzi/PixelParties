@@ -60,8 +60,26 @@ async function kreaturQuaelen(engine, inst, hero, pi) {
   engine.log('reiza_torment', { target: inst.name, by: hero.name });
 }
 
+/** Der getroffene Hero: ebenso. „that target": das getroffene Ziel steht fest (Als Ruling 9.10.). */
+async function heldQuaelen(engine, ort, held, hero, pi) {
+  await engine.addHeroStatus(ort.owner, ort.heroIdx, 'stunned', { duration: 1, appliedBy: pi, festesZiel: true });
+  await engine.addHeroStatus(ort.owner, ort.heroIdx, 'poisoned', { addStacks: 1, appliedBy: pi, festesZiel: true });
+  engine.log('reiza_torment', { target: held.name, by: hero.name });
+}
+
+/** Das eine Ziel der Attack: gleich beim Treffer, vor seinen eigenen Schadens-Auslösern (Entscheidungen 71, 81). */
+async function beimTreffer(ctx) {
+  const engine = ctx._engine;
+  if (!engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
+  const ziel = engine.einzigesAttackZiel(ctx.ziel);
+  if (!ziel || ziel._reizaGewirkt || !ctx.attachedHero?.name) return;
+  ziel._reizaGewirkt = true;
+  if (ziel.type === 'hero') await heldQuaelen(engine, ziel, ctx.ziel, ctx.attachedHero, ctx.cardOwner);
+  else await kreaturQuaelen(engine, ctx.ziel, ctx.attachedHero, ctx.cardOwner);
+}
+
 module.exports = {
-  trefferHooks: ['onKreaturGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
+  trefferHooks: ['onKreaturGetroffen', 'onHeldGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
   activeIn: ['hero'],
@@ -72,15 +90,8 @@ module.exports = {
     // Reiza's own `onActionUsed` below only grants the bonus.
     ...secondActionHooks,
 
-    // Creature als das eine Ziel der Attack: gleich beim Treffer, vor ihren eigenen Schadens-Auslösern (Entscheidung 71).
-    onKreaturGetroffen: async (ctx) => {
-      const engine = ctx._engine;
-      if (!engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
-      const ziel = engine.einzigesAttackZiel(ctx.ziel);
-      if (!ziel || ziel._reizaGewirkt || !ctx.attachedHero?.name) return;
-      ziel._reizaGewirkt = true;
-      await kreaturQuaelen(engine, ctx.ziel, ctx.attachedHero, ctx.cardOwner);
-    },
+    onKreaturGetroffen: beimTreffer,
+    onHeldGetroffen: beimTreffer,
 
     // ── Effect 1: Single-target Attack → Stun + Poison (independent) ──
     afterSpellResolved: async (ctx) => {
@@ -113,24 +124,13 @@ module.exports = {
         const tHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (!tHero || tHero.hp <= 0) return;
 
-        // Stun and Poison are INDEPENDENT — one failing doesn't block the other
-        // „that target": das getroffene Ziel steht fest (Als Ruling 9.10.).
-        await engine.addHeroStatus(target.owner, target.heroIdx, 'stunned', {
-          duration: 1, appliedBy: pi, festesZiel: true,
-        });
-        await engine.addHeroStatus(target.owner, target.heroIdx, 'poisoned', {
-          addStacks: 1, appliedBy: pi, festesZiel: true,
-        });
-
-        engine.log('reiza_torment', {
-          target: tHero.name, by: hero.name,
-        });
+        if (!target._reizaGewirkt) await heldQuaelen(engine, target, tHero, hero, pi);   // sonst schon beim Treffer (`beimTreffer`)
       } else if (target.type === 'equip') {
         // „that target": die getroffene Karte selbst, nicht eine, die nach ihrem Tod in denselben Platz nachgerückt ist (Undurdle, Cute Bird, Pawn Chain …)
         const inst = target.cardInstance || engine.zielKreatur(target);
         if (!inst || engine.brettVerlassen(inst)) return;
 
-        if (!target._reizaGewirkt) await kreaturQuaelen(engine, inst, hero, pi);   // sonst schon beim Treffer (`onKreaturGetroffen`)
+        if (!target._reizaGewirkt) await kreaturQuaelen(engine, inst, hero, pi);   // sonst schon beim Treffer (`beimTreffer`)
       }
 
       engine.sync();

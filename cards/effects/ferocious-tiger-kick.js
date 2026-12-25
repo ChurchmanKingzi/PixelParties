@@ -123,7 +123,11 @@ module.exports = {
         const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
         if (targetHero && targetHero.hp > 0) {
           const _hpVor = targetHero.hp;
-          const result = await engine.actionDealDamage(attackSource, targetHero, finalDmg, 'attack');
+          // Der Stun gilt VOR den Schadens-Auslösern des Ziels (Entscheidungen 71, 81); er legt sich auf, sobald die Sterne erscheinen (Bild 12) — sie sind die Betäubungs-Optik.
+          const result = await engine.actionDealDamage(attackSource, targetHero, finalDmg, 'attack', { nachTreffer: async () => {
+            await engine._delay(Math.max(0, STUN_MS - (Date.now() - _zoneT0)));
+            await engine.addHeroStatus(tgtOwner, tgtHeroIdx, 'stunned', { appliedBy: pi, bypassImmune: is3rd });   // 3rd Attack: bypass Immune status
+          } });
           // Welle 13 (Q140, Al: „Den tatsächlichen Verlust"): Overkill zählt nicht
           dealt = Math.min(result?.dealt || 0, Math.max(0, _hpVor - Math.max(0, targetHero.hp)));
           damageCancelled = !!result?.cancelled;
@@ -167,19 +171,7 @@ module.exports = {
         });
       }
 
-      // Betäubung erst, wenn die Sterne erscheinen (Bild 12) — die Sterne der Animation sind die Betäubungs-Optik (kein `electric_strike` mehr)
-      await engine._delay(Math.max(0, STUN_MS - (Date.now() - _zoneT0)));
-
-      // Apply Stun to target (Creatures: `nachTreffer` oben)
-      if (target.type === 'hero') {
-        const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
-        if (targetHero && targetHero.hp > 0) {
-          await engine.addHeroStatus(tgtOwner, tgtHeroIdx, 'stunned', {
-            appliedBy: pi,
-            bypassImmune: is3rd, // 3rd Attack: bypass Immune status
-          });
-        }
-      }
+      await engine._delay(Math.max(0, STUN_MS - (Date.now() - _zoneT0)));   // Sterne der Animation abwarten (besiegtes Ziel)
 
       // Heilung nach dem Trinken (mit Blut) bzw. wie bisher direkt (ohne Blut-Ereignis: gleicher Zweig, keine Wartezeit)
       if (blutT0) await engine._delay(Math.max(0, BLUT_HEAL_MS - (Date.now() - blutT0)));

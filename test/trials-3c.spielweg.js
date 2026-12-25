@@ -61,7 +61,8 @@ const SZENEN = {
   // Vinepire heilt um den halben Schaden: auch wenn Fireshield antwortet, in Duel auf beiden Seiten und unter einem übernommenen Hero
   vinepire: async () => {
     const V = { hp: 300, atk: 100, sup: ['Vinepire'], abil: [KF] }, r = [];
-    for (const hand of [[], ['Fireshield']]) { const g = await game({ hand: ['Heavy Hit'], heroes: [V] }, { hand, heroes: [{ abil: [DM] }] }, { phase: 3 }); g.on(/Heavy/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Heavy Hit', { hero: 0 }); r.push([g.hp(0, 0), g.hp(1, 0), g.log(/heal/).map(l => l.amount)]); }
+    // kein Heavy Hit: ein dadurch Stunned Hero spielt kein Fireshield (Entscheidung 81)
+    for (const hand of [[], ['Fireshield']]) { const g = await game({ hand: ['Quick Attack'], heroes: [V] }, { hand, heroes: [{ abil: [DM] }] }, { phase: 3 }); g.on(/Quick/, ['hero-1-0'], { kind: 'target' }); await g.play(0, 'Quick Attack', { hero: 0 }); r.push([g.hp(0, 0), g.hp(1, 0), g.log(/heal/).map(l => l.amount)]); }
     for (const s of [0, 1]) { const h = [{ heroes: [{ abil: [KF] }] }, { heroes: [{ abil: [KF] }] }]; h[s].heroes[0] = { ...V, atk: 30 }; h[0].hand = ['Duel']; const g = await game(h[0], h[1], { phase: 3 }); await g.play(0, 'Duel', { hero: 0 }); r.push([g.hp(s, 0), g.hp(1 - s, 0)]); }
     const g = await game({ hand: ['Heavy Hit'] }, { heroes: [{ hp: 100, atk: 100, abil: [KF, SM] }] }, { phase: 3 }); await klau(g, 0, 1, 0); await g.run(g.e.summonCreatureWithHooks('Vinepire', 1, 0, 0, { source: 'x', controller: 0 }));
     g.on(/Heavy/, ['hero-1-1'], { kind: 'target' }); await g.play(0, 'Heavy Hit', { hero: 0, charmedOwner: 1 }); r.push([g.hp(1, 0), g.hp(1, 1)]); return r;

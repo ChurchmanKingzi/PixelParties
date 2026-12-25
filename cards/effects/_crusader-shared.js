@@ -243,7 +243,8 @@ async function zugEndeKreislauf(ctx, selbstName) {
  *        Angriffs-Animation. Laeuft NACH der Zielwahl und VOR dem
  *        Schaden und darf awaiten: wer bis zum Einschlag wartet, laesst
  *        den Schaden genau dort passieren (Flintlock, Arm-Cannon).
- * @param {function} spec.rider       async (ctx, info) — die eigene Klausel.
+ * @param {function} [spec.statusAmHelden] async (ctx, { engine, pi, target, hero }) — Status an einem Hero, der Schaden nahm: gilt vor dessen Schadens-Auslösern (`nachTreffer`, Hookshot).
+ * @param {function} [spec.rider]     async (ctx, info) — die eigene Klausel.
  *        `info`: { engine, pi, heroIdx, target, hero, hpVorher, hatSchaden,
  *                  besiegt, oppIdx }
  */
@@ -340,7 +341,8 @@ function makeCrusaderArtifact(spec) {
 
       if (target.type === 'hero') {
         if (hero && hero.hp > 0) {
-          angekommen = (await engine.actionDealDamage(schlagQuelle, hero, ATTACK_DAMAGE, 'attack'))?.dealt || 0;
+          angekommen = (await engine.actionDealDamage(schlagQuelle, hero, ATTACK_DAMAGE, 'attack', spec.statusAmHelden
+            ? { nachTreffer: (ziel, info) => (info.realDealt > 0 ? spec.statusAmHelden(ctx, { engine, pi, target, hero: ziel }) : undefined) } : undefined))?.dealt || 0;
         }
       } else if (target.cardInstance) {
         await engine.actionDealCreatureDamage(
@@ -356,7 +358,7 @@ function makeCrusaderArtifact(spec) {
       const hatSchaden = !!hero && angekommen > 0;
       const besiegt = !!hero && hpVorher > 0 && engine.besiegtSeit(hero, koStand);
 
-      await rider(ctx, {
+      if (rider) await rider(ctx, {
         engine, pi, heroIdx, oppIdx, target, hero,
         hpVorher, hatSchaden, besiegt,
       });

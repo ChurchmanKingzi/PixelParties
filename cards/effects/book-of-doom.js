@@ -88,7 +88,7 @@ module.exports = {
     if (!engine.claimHOPT('book-of-doom', pi)) return;
 
     // Deduct gold
-    await engine._payCardCost(pi, totalCost);
+    await engine._payCardCost(pi, totalCost, { cardName: CARD_NAME });
     engine.log('gold_spend', { player: ps.username, amount: totalCost, total: ps.gold });
 
     // Map selected IDs to targets

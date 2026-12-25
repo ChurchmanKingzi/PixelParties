@@ -108,6 +108,12 @@ function _rabatteEinloesen(engine, pi, cardName) {
   engine.verbraucheArtefaktRabatt(pi);
 }
 
+/** Negiert ist gespielt und bezahlt (der Preis über die Engine): die Rabatte sind eingelöst; was die negierende Karte neu gewährt (Misfire), bleibt. */
+function _rabatteNachNegation(engine, pi, cardName, stand) {
+  engine.nullpreisNachNegation(pi, cardName, stand);
+  engine.verbraucheArtefaktRabatt(pi);
+}
+
 /** Spielbarkeit jenseits von Kosten/Sperr-Marken — dieselben Tore wie der Handweg. Ein Tor, das wirft, sperrt nicht (wie `_free-artifact-shared`). */
 function _jetztSpielbar(engine, pi, cardName, script) {
   const gs = engine.gs;
@@ -254,13 +260,14 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   let placedInst = null;
   // Item Lock (Hammer Throw): wie beim Handspiel erst vormerken, nach der Aufloesung einfordern (`itemLockFordern`).
   engine.itemLockVormerken(pi);
+  const stand = engine.nullpreisStand(pi, cardName);
   const chainResult = await engine.executeCardWithChain({
     fromBoard: true,   // v1323: aus dem DECK gespielt — kein Hand-Spiel (The Master's Plan)
     cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
     resolve: async () => {
       _rabatteEinloesen(engine, pi, cardName);
       if (cost > 0) {
-        await engine._payCardCost(pi, cost);
+        await engine._payCardCost(pi, cost, { cardName });
         engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
       }
       const result = engine.safePlaceInSupport(cardName, destSeite, destHeroIdx, destSlot);
@@ -287,8 +294,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   await engine.itemLockFordern(pi);
   engine.einmalProSpielStempeln(pi, cardName);   // auch negiert verbraucht
   if (chainResult.negated) {
-    // Chain-negated → card flows to discard, gold not paid (engine
-    // restored). Mirrors doPlayArtifact's negation handling.
+    _rabatteNachNegation(engine, pi, cardName, stand);
     // Immer ablegen: die Kette legt sie nicht selbst ab, und eine gleichnamige Karte, die schon in der Ablage liegt, ist eine ANDERE Kopie
     // (frueher `includes`-Pruefung: die negierte Karte ging dann verloren).
     engine.rueckkehrNegiertAblegen?.(cardName);   // The White Eye: negiert → bleibt in der Ablage (auch aus dem Deck gespielt)
@@ -313,6 +319,7 @@ async function _playCreature(engine, pi, cardName, cost) {
   if (!(await engine.takeFromPile(ps, 'deck', cardName, { source: CARD_NAME }))) return false;
 
   engine.itemLockVormerken(pi);
+  const stand = engine.nullpreisStand(pi, cardName);
   const kette = await engine.executeCardWithChain({
     fromBoard: true, cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
     resolve: async () => {
@@ -323,7 +330,7 @@ async function _playCreature(engine, pi, cardName, cost) {
       if (gelegt.inst) gelegt.inst.originalOwner = pi;
       _rabatteEinloesen(engine, pi, cardName);
       if (cost > 0) {
-        await engine._payCardCost(pi, cost);
+        await engine._payCardCost(pi, cost, { cardName });
         engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
       }
       return true;
@@ -337,6 +344,7 @@ async function _playCreature(engine, pi, cardName, cost) {
   await engine.itemLockFordern(pi);
   engine.einmalProSpielStempeln(pi, cardName);   // auch negiert verbraucht
   if (kette.negated) {
+    _rabatteNachNegation(engine, pi, cardName, stand);
     engine.rueckkehrNegiertAblegen?.(cardName);
     engine.legeInStapel(ps, 'discard', cardName);
   }
@@ -369,6 +377,7 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn, ketten
     try { return await resolveFn(...args); }
     finally { engine._deckSpielScope = vorher; if (areaInst) engine._gratisArtifactInst = null; }
   };
+  const stand = engine.nullpreisStand(pi, cardName);
   const chainResult = await engine.executeCardWithChain({
     fromBoard: true,   // v1323: aus dem DECK gespielt — kein Hand-Spiel (The Master's Plan)
     cardName, owner: pi, cardType: 'Artifact', goldCost: kettenPreis,
@@ -397,12 +406,11 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn, ketten
   engine.einmalProSpielStempeln(pi, cardName);   // „You can only play 1 … per game": auch negiert gespielt (Spielgestalter 16.11.2026)
 
   const script = loadCardEffect(cardName);
-  if (!chainResult.negated) {
-    _rabatteEinloesen(engine, pi, cardName);
-  }
+  if (chainResult.negated) _rabatteNachNegation(engine, pi, cardName, stand);
+  else _rabatteEinloesen(engine, pi, cardName);
 
   if (cost > 0 && !chainResult.negated) {
-    await engine._payCardCost(pi, cost);
+    await engine._payCardCost(pi, cost, { cardName });
     engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
   }
 

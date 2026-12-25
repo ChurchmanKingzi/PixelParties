@@ -164,7 +164,7 @@ module.exports = {
       return;
     }
 
-    await engine._payCardCost(pi, totalCost);
+    await engine._payCardCost(pi, totalCost, { cardName: CARD_NAME });
     engine._broadcastEvent('gold_change', { owner: pi, amount: -totalCost });
 
     // Process in DESCENDING handIndex order so the splice from each

@@ -135,7 +135,7 @@ module.exports = {
     if (cleanseActions.length !== targets.length) return; // Aborted
 
     // Execute: deduct gold
-    await engine._payCardCost(pi, totalCost);
+    await engine._payCardCost(pi, totalCost, { cardName: CARD_NAME });
     engine.log('beer_used', { player: ps.username, targets: targets.length, totalCost });
 
     // Remove selected statuses and play animations

@@ -80,19 +80,20 @@ async function kreaturNegieren(ctx, eintrag) {
 }
 
 module.exports = {
-  trefferHooks: ['afterDamage', 'onKreaturGetroffen', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
+  trefferHooks: ['onHeldGetroffen', 'onKreaturGetroffen', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   hooks: {
     // ── Getroffene HELDEN ────────────────────────────────────────
-    afterDamage: async (ctx) => {
+    // Gleich nach dem HP-Abzug: sein Effekt schweigt schon, bevor er auf den Schaden antworten könnte (Entscheidung 81: Gabby zieht nicht).
+    onHeldGetroffen: async (ctx) => {
       if (!vonDiesemHelden(ctx, ctx.source, ctx.type)) return;
-      const ziel = ctx.target;
+      const ziel = ctx.ziel;
       if (!ziel || ziel.hp === undefined) return;
       // ★ EIN TREFFER MIT 0 SCHADEN IST TROTZDEM EIN TREFFER (Als
       // Korrektur 12.9.). Wer den Schaden nur wegdrueckt — Spectral
       // Armor, „Interference", ein Schild — wird trotzdem zum
       // Schweigen gebracht. Nur ein NEGIERTER oder ausgewichener
       // Angriff (Invisibility Cloak) bringt gar nichts: solche Wege
-      // kehren im Schadenspfad VOR `afterDamage` zurueck
+      // kehren im Schadenspfad VOR diesem Haken zurueck
       // (`return { dealt: 0, cancelled: true }`), dieser Haken laeuft
       // dort also nie an. Deshalb steht hier KEINE Betragspruefung.
       const engine = ctx._engine;

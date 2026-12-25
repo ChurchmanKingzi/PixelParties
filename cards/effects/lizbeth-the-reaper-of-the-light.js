@@ -490,7 +490,7 @@ module.exports = {
   /** Der als geliehene Friendship-Zusatzaktion gespielte Spell wurde in der Kette negiert: verbraucht, Lv1 sperrt, Lv2/3 zieht (wie `friendship.js`). */
   async zusatzaktionNachKettennegation(engine, provider, info) {
     const stufe = module.exports.friendshipStufeDerZusatzaktion(engine, provider);
-    if (stufe <= 0) { engine.restoreAdditionalAction(provider); return; }
+    if (stufe <= 0) return;   // ein anderer Geber: verbraucht wie bei jeder negierten Karte
     const ctx = engine._createContext(provider, { spellName: info.spellName, spellCardData: info.spellCardData, viaAdditionalProvider: provider,
       casterIdx: provider.controller ?? provider.owner, heroIdx: provider.heroIdx, heroOwner: provider.owner });
     if (stufe === 1) loadCardEffect('Friendship').sperreNachStufe1(engine, ctx.cardOwner);

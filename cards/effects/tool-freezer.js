@@ -34,17 +34,18 @@ const { hasCardType } = require('./_hooks');
 
 /**
  * „twice the negated Artifact's Cost": der Cost der KARTE. Wurde sie „without paying its Cost" gespielt (Dajan, Misfire, Experimentation …), steht in der Kette 0 — ihr Cost bleibt
- * trotzdem der aufgedruckte (Spielgestalter 23.12.2026). Ein Artifact, dessen Cost wirklich 0 WURDE (Idej Sword an Idej Lord Daiyo), kostet weiter 0.
+ * trotzdem der aufgedruckte (Spielgestalter 23.12.2026), bei veraenderlichen Kosten × die getroffene Wahl (`link.kartenCost`; noch keine Wahl = 0, Cool Repair, Staff of Illusions). Ein Artifact, dessen Cost wirklich 0 WURDE (Idej Sword an Idej Lord Daiyo), kostet weiter 0.
  */
 function kostenDesArtifacts(link, engine) {
   if (link.goldCost > 0) return link.goldCost;
   const gratis = link.ohneBezahlung || !!engine?.gs?.players?.[link.owner]?._freeArtifactNames?.[link.cardName] || !!engine?.freeArtifactArmed?.(link.owner);
-  return gratis ? (engine._getCardDB()[link.cardName]?.cost || 0) : 0;
+  return gratis ? (link.kartenCost ?? engine._getCardDB()[link.cardName]?.cost ?? 0) : 0;
 }
 
 module.exports = {
   isReaction: true,
   isTargetingArtifact: true,
+  erlaesstArtifactKosten: true,   // „Your opponent does not have to pay the negated Artifact's costs": alles Gold, auch Zusatzkosten (The Eye of Ren) — Engine `_artefaktKostenErlassen`
 
   /**
    * Reacts when an opponent plays ANY Artifact (initial or reaction),
@@ -91,7 +92,7 @@ module.exports = {
 
   /**
    * Resolve: negate the target artifact link.
-   * Refund the opponent's gold cost (they don't pay for negated artifacts).
+   * The Gold cost is waived / refunded by the engine (`erlaesstArtifactKosten`).
    * Ice negation animation (no flash).
    */
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {
@@ -103,21 +104,10 @@ module.exports = {
 
     engine.negateChainLink(chain, target.index, { negationStyle: 'ice' });
 
-    // Refund gold for reaction artifacts (their cost was already deducted when chained).
-    // Initial artifacts don't need refund — their gold is deferred until after chain resolution.
-    const artifactCost = target.link.goldCost || 0;
-    if (artifactCost > 0 && !target.link.isInitialCard) {
-      const oppPs = engine.gs.players[target.link.owner];
-      if (oppPs) {
-        // Engine-direkt: Rückerstattung über die Engine (Ruling 16.8.: zählt nicht als „gain Gold" — keine Gewinn-Hooks).
-        engine.goldErstatten(target.link.owner, artifactCost, { quelle: 'Tool Freezer', grund: 'Tool Freezer negation' });
-      }
-    }
-
     engine.log('tool_freezer', {
       negated: target.link.cardName,
       owner: pi,
-      artifactCost,
+      artifactCost: target.link.goldCost || 0,
       toolFreezerCost: kostenDesArtifacts(target.link, engine) * 2,
     });
   },

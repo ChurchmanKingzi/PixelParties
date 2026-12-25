@@ -97,14 +97,14 @@ async function waehleZiel(ctx, { schaden, titel, text, abbrechbar = true, extra 
 }
 
 /** Schaden der Kreatur `ctx.card` an einem gewählten Ziel. */
-/** `nachTreffer(inst)`: Status an einer getroffenen Creature, vor deren Schadens-Auslösern (`actionDealCreatureDamage`). */
+/** `nachTreffer(ziel)`: Status am getroffenen Ziel (Creature-Instanz oder Hero), vor dessen Schadens-Auslösern (`actionDealCreatureDamage`, `actionDealDamage`). */
 async function trifft(ctx, ziel, schaden, nachTreffer = null) {
   const engine = ctx._engine;
   if (!ziel) return { dealt: 0, cancelled: true };
   if (ziel.type === 'hero') {
     const hero = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
     if (!hero?.name || hero.hp <= 0) return { dealt: 0, cancelled: true };
-    return (await ctx.dealDamage(hero, schaden, 'creature')) || { dealt: 0 };
+    return (await ctx.dealDamage(hero, schaden, 'creature', nachTreffer ? { nachTreffer } : undefined)) || { dealt: 0 };
   }
   const inst = ziel.cardInstance;
   if (!inst || inst.zone !== 'support') return { dealt: 0, cancelled: true };

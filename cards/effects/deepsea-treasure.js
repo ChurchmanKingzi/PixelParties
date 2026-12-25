@@ -185,6 +185,7 @@ module.exports = {
               return true;
             },
           });
+          engine.einmalProSpielStempeln(pi, name);   // „You can only play 1 … per game": auch negiert gespielt
           if (kette.negated && (await engine.takeFromPile(pi, 'hand', name, { source: CARD_NAME }))) {
             const dieb = kette.negatedToHandOf;
             if (kette.negatedToDeck) engine.legeInStapel(pi, 'deck', name, { mischen: true });

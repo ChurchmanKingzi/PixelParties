@@ -41,10 +41,10 @@
 //
 //   • ★ Ruling Al (QA-Welle 1, Nr. 34): Wählbar sind Destruction- UND Decay-
 //     Magic-Spells der Untertypen Normal, ATTACHMENT und AREA (wie bisher
-//     keine Reaction/Surprise). AUSGENOMMEN sind Attachments, die an „the
-//     user" angelegt werden (Skript-Marke `attachesToUser: true` — Gathering
-//     Storm, Intrude): sie brauchen einen Helden als Wirker, hier wäre es eine
-//     Kreatur. Alle anderen Attachments suchen sich ihren Wirt selbst (Zielwahl
+//     keine Reaction/Surprise). Attachments an „the user" (Gathering Storm,
+//     Intrude) gehen an den zugehörigen Hero des Tors (Spielgestalter-
+//     Entscheidung 86, 25.12.2026, ersetzt den Ausschluss aus Nr. 34) und wirken
+//     für dessen Kontrolleur. Alle anderen suchen sich ihren Wirt selbst (Zielwahl
 //     wie bei jedem Spell, `attachToHero`), Areas legen sich per `placeArea`.
 //     Legt sich der Spell selbst aufs Brett (`gs._spellPlacedOnBoard`), verlässt
 //     die Handkarte nur die Hand — sie geht NICHT zusätzlich in die Ablage.
@@ -59,26 +59,10 @@ const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { mitEigenerAufloesung } = require('./_hand-resolve');
 
-const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
+const { rueckstossAufKreatur, rumpfAusfuehren, untertypErlaubt } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = "Demon's Gate";
 const AS_IF_SCHOOL_LEVEL = 3;
-
-/** Untertypen, die das Tor wirken darf (Ruling Al, Nr. 34): Normal + Attachment + Area; Reaction/Surprise nie. */
-const ERLAUBTE_UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
-
-/**
- * Darf das Tor diesen Spell (Kartendaten `cd`) wirken? Untertyp + Zusatzregeln der neuen Untertypen:
- * Attachments an „the user" (`attachesToUser`) scheiden aus; Attachments/Areas brauchen ein Skript mit `onPlay`.
- */
-function untertypErlaubt(cd, script) {
-  const sub = (cd.subtype || '').toLowerCase();
-  if (!ERLAUBTE_UNTERTYPEN.has(sub)) return false;
-  if (sub === 'normal') return true;
-  if (typeof script?.hooks?.onPlay !== 'function') return false;
-  if (sub === 'attachment' && script.attachesToUser) return false;
-  return true;
-}
 
 /** Spells in this player's hand eligible for Demon's Gate's cast.
  *
@@ -273,7 +257,7 @@ module.exports = {
       let _pk = null;
       platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, async () => {
         _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
-        if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') await script.hooks.onPlay(spellCtx);
+        if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') await rumpfAusfuehren(engine, script, spellCtx, { pi, heroIdx, seite: feld });
       });
       limitBleibt = !!_pk.kette?.negatedLimitBleibt;
       if (gs._spellCancelled !== true) await rahmen.negiertMelden({ kette: _pk, ausHand: true });

@@ -27,8 +27,15 @@ const { quelleWarAktion } = require('./_level-bump-shared');
 
 const CARD_NAME = 'Dream Dust';
 
-/** War die Quelle eine Aktion des Gegners? Dieselbe Erkennung wie bei Party Crasher, Lunar Eclipse und The Master's Plan. */
-const warAktion = (engine, quelle, gegner) => quelleWarAktion(engine, quelle, gegner, loadCardEffect, hasCardType);
+/** „If the negated card/EFFECT was your opponent's Action": der aktive Effekt eines Heroes, einer Creature oder Ability, für den er gerade seine Action ausgibt (Aktionsrahmen der Engine). */
+const effektWarAktion = (engine, quelle, gegner) => {
+  const name = quelle?.name || quelle?.cardName, cd = engine._getCardDB()[name];
+  if (!cd || !(/Hero|Ability/.test(cd.cardType) || engine._activeCreatureEffect?.cardName === name)) return false;
+  return (engine._aktionsRahmen || []).some(r => r.pi === gegner && (r.name === name || (r.name === 'Ability' && cd.cardType === 'Ability' && !!loadCardEffect(name)?.actionCost)));
+};
+
+/** War die Quelle eine Aktion des Gegners? Karten: dieselbe Erkennung wie bei Party Crasher („negated card"), Lunar Eclipse und The Master's Plan. */
+const warAktion = (engine, quelle, gegner) => quelleWarAktion(engine, quelle, gegner, loadCardEffect, hasCardType) || effektWarAktion(engine, quelle, gegner);
 
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —

@@ -57,4 +57,28 @@ function kreaturAlsAnwender(engine) {
   return { inst: engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === o.heroIdx && c.zoneSlot === o.zoneSlot && (c.owner === o.owner || engine.physicalSide(c) === o.owner)) || null };
 }
 
-module.exports = { rueckstossAufKreatur, kreaturAlsAnwender };
+/** Untertypen, die eine Creature wirken kann: Normal, Attachment, Area; Reactions werden nicht aktiv gespielt, Surprises gesetzt. */
+const UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
+
+/**
+ * Darf eine Creature diesen Spell (Kartendaten `cd`, Skript `script`) wirken, was seinen Untertyp angeht? Areas/Attachments brauchen ein Skript mit `onPlay` (sonst verpufften sie).
+ * „Attach this card to the user" (Skript-Marke `attachesToUser`) legt sich an ihren Wirts-Hero (Entscheidungen 37, 86); Platz und Sperren prüft `canPlayWithHero` der Karte.
+ */
+function untertypErlaubt(cd, script) {
+  const sub = (cd.subtype || '').toLowerCase();
+  return UNTERTYPEN.has(sub) && (sub === 'normal' || typeof script?.hooks?.onPlay === 'function');
+}
+
+/**
+ * Führt den Rumpf des Spells aus. „Attach this card to the user" (`attachesToUser`) an einer Creature, die unter einem fremden Hero liegt: der Wirts-Hero ist „the user" (`gs._wirkerSeite`, von
+ * `candidateHosts({ nutzer: true })` gelesen) — die Karte geht an ihn und wirkt für seinen Kontrolleur (Entscheidung 86).
+ */
+async function rumpfAusfuehren(engine, script, spellCtx, { pi, heroIdx, seite }) {
+  if (!script.attachesToUser || seite === pi) return script.hooks.onPlay(spellCtx);
+  const gs = engine.gs, vorher = gs._wirkerSeite;
+  gs._wirkerSeite = { pi, heroIdx, heroOwner: seite };
+  try { return await script.hooks.onPlay(spellCtx); }
+  finally { if (vorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = vorher; }
+}
+
+module.exports = { untertypErlaubt, rumpfAusfuehren, rueckstossAufKreatur, kreaturAlsAnwender };

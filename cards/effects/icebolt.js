@@ -69,16 +69,11 @@ module.exports = {
       if (target.type === 'hero') {
         const hero = gs.players[target.owner].heroes[target.heroIdx];
         if (hero && hero.hp > 0) {
-          const r = await ctx.dealDamage(hero, 120, 'destruction_spell');
-          if (r?.cancelled) {
-            engine.log('icebolt_rider_skipped', { reason: 'damage_cancelled' });
-          } else if (hero.hp > 0) {
-            // Freeze the hero if still alive
-            await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
-              appliedBy: pi,
-              animationType: 'freeze',
-            });
-          }
+          // Der Frost gilt VOR den Schadens-Auslösern des Heroes (Entscheidung 81), wie bei Creatures unten
+          const r = await ctx.dealDamage(hero, 120, 'destruction_spell', { nachTreffer: async () => {
+            await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', { appliedBy: pi, animationType: 'freeze' });
+          } });
+          if (r?.cancelled) engine.log('icebolt_rider_skipped', { reason: 'damage_cancelled' });
         }
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.zielKreatur(target);

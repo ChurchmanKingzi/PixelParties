@@ -38,6 +38,7 @@ function isEquipArtifact(cd) {
 function equipDestinations(engine, pi, cardName, opts = {}) {
   const sides = opts.sides || [pi];
   const out = [];
+  if (engine.einmalProSpielVerbraucht(pi, cardName)) return out;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
   const platz = (side, hi) => {
     const ps = engine.gs.players[side];
     // Darion: bei einem Helden mit Equip-Stapel ist der Stapel der einzige Platz fuer ein Equip.
@@ -147,6 +148,7 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   if (_kontrolliert) inst.originalOwner = pi;
   else if (ownerOfHero !== pi) inst.controller = ownerOfHero;
   inst.turnPlayed = gs.turn || 0;
+  engine.einmalProSpielStempeln(pi, cardName);
   engine.log('equip_placed', {
     card: cardName, player: ps.username, hero: hps.heroes[heroIdx]?.name, from, source: opts.source || null,
   });

@@ -74,6 +74,7 @@ function istAusruestTraeger(engine, pi, heroIdx, cardName, seite = pi, kartenBes
   const ps = engine.gs.players[seite];
   const hero = ps?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
+  if (engine.einmalProSpielVerbraucht(pi, cardName)) return false;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
   if (seite !== pi) {
     if (!engine.darfFremdAusruesten?.(pi, seite, heroIdx)) return false;
   } else {
@@ -234,6 +235,7 @@ async function ruesteAusStapelAus(engine, pi, stapel, cardName, heroIdx, slot, o
 
   engine.zoneEinsetzen(zps, heroIdx, slot, cardName, { ersetzen: !(_stapelPlatz >= 0) });   // Darion: oben auf den Equip-Stapel, sonst frisch belegen
   const inst = engine._trackCard(cardName, seite, 'support', heroIdx, slot);
+  engine.einmalProSpielStempeln(pi, cardName);
   if (vonHand) { if (herkunft != null && herkunft !== seite) inst.originalOwner = herkunft; }
   else if (stapelBesitzer !== seite) inst.originalOwner = stapelBesitzer;
 
