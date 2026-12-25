@@ -65,13 +65,13 @@ async function spieleAusPotionDeck(engine, pi, name, { source, key } = {}) {
     engine.legeInStapel(ps, 'discard', name, { still: true });
     engine._trackCard(name, pi, 'discard');
     engine.sync();
-    engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+    engine.zwangBeginnen(pi);
     try {
       await engine._castSpellImmediately(pi, w.heroIdx, name, {
         fromZone: 'deck', pool: [name], poolIndex: 0, bereitsInAblage: true, pruefen: true, by: source, wieAusHand: true, alsZusatzaktion: true,
         ...(w.feld !== pi ? { heroOwner: w.feld } : {}),
       });
-    } finally { engine._forceNonCancellable--; }
+    } finally { engine.zwangBeenden(); }
     return true;
   }
 

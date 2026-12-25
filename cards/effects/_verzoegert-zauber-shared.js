@@ -26,7 +26,7 @@
 //  • Bedingungen werden erst JETZT geprueft („if that Hero is not defeated and that Spell is still deleted"): der Held lebt (derselbe Held im selben Slot),
 //    der Zauber liegt in diesem Moment im Geloescht-Stapel seines Besitzers — gleich, ob er dazwischen den Stapel verlassen hat und wieder dort liegt.
 //  • Wirken: der Zauber wird still aus dem Geloescht-Stapel genommen und ueber `_castSpellImmediately` gewirkt (Wegwerf-Pool, `alsZusatzaktion`,
-//    OHNE Stufen-/Status-/Phasenpruefung, OHNE Wisdom-Abwuerfe). Das Wirken ist PFLICHT: `_forceNonCancellable` macht jede Zielwahl und
+//    OHNE Stufen-/Status-/Phasenpruefung, OHNE Wisdom-Abwuerfe). Das Wirken ist PFLICHT: `zwangBeginnen` macht jede Zielwahl und
 //    Abfrage des Zaubers unabbrechbar. Gelingt der Guss nicht (kein legales Ziel), geht die Karte still zurueck in den Geloescht-Stapel.
 //    Ist die eigene Spielbedingung des Spells nicht erfuellt (`spellPlayCondition`/`canPlayWithHero`), wird er gar nicht erst gewirkt und bleibt geloescht.
 // ═══════════════════════════════════════════════════════════════════
@@ -124,7 +124,7 @@ async function ausfuehren(engine, e) {
 
   let res = null;
   const pool = [e.spellName];   // die EINE entnommene Kopie: liegt sie nach dem Guss noch hier, ist sie nirgendwo sonst angekommen
-  engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;   // Pflicht: kein Abbrechen
+  engine.zwangBeginnen(wirkerPi);   // Pflicht: kein Abbrechen
   const _verzVorher = gs._verzoegertWirkt;
   gs._verzoegertWirkt = wirkerPi;   // W85c: Sofort-Güsse INNERHALB (Chaos Magic) prüfen weder „am Zug" noch die Phase des Wirkers
   try {
@@ -132,7 +132,7 @@ async function ausfuehren(engine, e) {
       fromZone: 'hand', pool, poolIndex: 0, by: e.quelle || e.spellName,
       alsZusatzaktion: true, heroOwner: e.wirkerSeite, ohneWisdom: true, kartenBesitzer: pileOwnerPi,
     });
-  } finally { engine._forceNonCancellable--; if (_verzVorher === undefined) delete gs._verzoegertWirkt; else gs._verzoegertWirkt = _verzVorher; }
+  } finally { engine.zwangBeenden(); if (_verzVorher === undefined) delete gs._verzoegertWirkt; else gs._verzoegertWirkt = _verzVorher; }
   const gewirkt = !!res && !res.cancelled;
   if (!gewirkt) {
     // Der Guss kam nicht zustande (kein legales Ziel, Fehler): die Karte geht still zurück in den Gelöscht-Stapel. Gefragt ist die entnommene Kopie, nicht der Name — eine zweite Kopie im Stapel ist eine andere Karte.

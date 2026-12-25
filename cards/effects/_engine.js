@@ -4555,7 +4555,7 @@ class GameEngine {
       if (_sicht) ctx.schlagStand = true;   // Treffer-Effekt: „lebt/handelt mein Hero noch?" ist schon beantwortet (Stand vor dem Treffer)
       const hookFnA = async (c) => {
         const _nr = this.effektBeginn();
-        try { return await hookFn(c); } finally { this.effektEnde(_nr); if (_akt) this._akteurRaus(_akt); }
+        try { return this._nebenZwang(card, hookName) ? await this._ohneZwang(() => hookFn(c)) : await hookFn(c); } finally { this.effektEnde(_nr); if (_akt) this._akteurRaus(_akt); }
       };
 
       // Effekt-Coverage-Audit (PP_COVERAGE=1, nur live)
@@ -5143,11 +5143,11 @@ class GameEngine {
     if (aktiv) this._activeCreatureEffect = { ...aktiv, owner: zahler };
     this._darkDealVorherFelder(inst);
     delete inst._darkDealVon;
-    this._forceNonCancellable = (this._forceNonCancellable || 0) + 1;
+    this.zwangBeginnen(zahler);
     try {
       return await fn(zahler, this._createContext(inst, {}));
     } finally {
-      this._forceNonCancellable--;
+      this.zwangBeenden();
       inst._darkDealVon = von;
       this._darkDealFelder(inst, von);
       this._currentEffectSource = quelle;
@@ -11962,6 +11962,22 @@ class GameEngine {
         await this._rxTrefferFenster([{ type: 'hero', owner: rfOwner, heroIdx: rfIdx, cardName: target.name }], source,
           { damageType: type, schaden: amount, cannotBeNegated: opts?.cannotBeNegated === true });
         if (this._immunGegenSchaden(rfOwner, rfIdx, source)) {
+          this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
+          return { dealt: 0, cancelled: true, effectImmune: true };
+        }
+      }
+    }
+
+    // ── Treffer ohne Zielwahl („the corresponding Hero", `ohneWahl`): das Hand-Fenster „is hit by …/any effects on that Hero" (Unreasonable Anger, Barrier of Faith …), das sonst mit der Zielwahl läuft.
+    // Eine Attack öffnet es selbst (Ultimate Destroyer Punch). ──
+    if (opts?.ohneWahl && type !== 'attack' && target?.hp > 0 && amount > 0 && source) {
+      const owOwner = this._findHeroOwner(target);
+      const owIdx = owOwner >= 0 ? (this.gs.players[owOwner]?.heroes || []).indexOf(target) : -1;
+      if (owIdx >= 0) {
+        const r = await this.preDamageMultiTargetWindow(source, [{ type: 'hero', owner: owOwner, heroIdx: owIdx, cardName: target.name }],
+          { damageType: type, nurTreffer: true, festesZiel: true, flaeche: true, schaden: amount });
+        if (r?.effectNegated) return { dealt: 0, cancelled: true };
+        if (this._immunGegenSchaden(owOwner, owIdx, source)) {
           this.log('effect_immunity', { hero: target?.name, source: source?.name || null });
           return { dealt: 0, cancelled: true, effectImmune: true };
         }
@@ -24255,12 +24271,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ★ W75a — Rueckstoss einer Karte mit Zielwahl („choose a target you control and deal N damage to it", Fire Bolts):
    * der Spieler waehlt EIN eigenes Ziel (Held oder Kreatur, nach Kontrolle), das N Schaden erleidet. Wird DIREKT NACH dem
    * Schaden gerufen, auf den er folgt — bei einem Zweitwurf (Bartas, Saya, Grisgar …) also ein zweites Mal, mit neuer Zielwahl.
-   * @param {{cardName:string, ownerIdx:number, heroIdx:number, damage:number, enhanced?:boolean, damageType:string}} recoil
+   * @param {{cardName:string, ownerIdx:number, heroIdx:number, heroOwner?:number, damage:number, enhanced?:boolean, damageType:string}} recoil  `heroOwner` = Brettseite des Wirkers
    */
   async resolveRecoil(recoil) {
     if (!recoil) return;
 
-    const { cardName, ownerIdx, heroIdx, damage, enhanced, damageType } = recoil;
+    const { cardName, ownerIdx, heroIdx, heroOwner = ownerIdx, damage, enhanced, damageType } = recoil;
 
     // Build own targets for recoil prompt
     const targets = [];
@@ -24311,12 +24327,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (target.type === 'hero') {
       const hero = this.gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (hero && hero.hp > 0) {
-        await this.actionDealDamage({ name: cardName, owner: ownerIdx, heroIdx }, hero, damage, damageType,
+        await this.actionDealDamage({ name: cardName, owner: ownerIdx, heroIdx, heroOwner }, hero, damage, damageType,
           { festesZiel: true });   // Rueckstoss — s. `istEinzelzielTreffer`
       }
     } else if (target.cardInstance) {
       await this.actionDealCreatureDamage(
-        { name: cardName, owner: ownerIdx, heroIdx },
+        { name: cardName, owner: ownerIdx, heroIdx, heroOwner },
         target.cardInstance, damage, damageType,
         { sourceOwner: ownerIdx, canBeNegated: true },
       );
@@ -38802,12 +38818,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     const prevAktiv = this._activeCreatureEffect;
     this._activeCreatureEffect = { instId: inst.id, cardName: inst.name, owner: playerIdx };
-    if (opts.forceResolve) this._forceNonCancellable = (this._forceNonCancellable || 0) + 1;
+    if (opts.forceResolve) this.zwangBeginnen(playerIdx);
     let plan = null;
     try {
       plan = await script.prepareCreatureEffect(ctx);
     } finally {
-      if (opts.forceResolve) this._forceNonCancellable--;
+      if (opts.forceResolve) this.zwangBeenden();
       this._promptCardStack.pop();
       this._currentEffectSource = prevSrc;
       this._activeCreatureEffect = prevAktiv;
@@ -39005,7 +39021,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Faelle sauber zurueckfallen.
     // `opts.abbrechbar` (Singing): der Einsatz selbst ist noch umkehrbar — der Spieler darf die Zielwahl des Effekts abbrechen, der Aufrufer nimmt sich dann zurueck.
     const _ohneAbbruch = !opts.abbrechbar;
-    if (_ohneAbbruch) this._forceNonCancellable = (this._forceNonCancellable || 0) + 1;
+    if (_ohneAbbruch) this.zwangBeginnen(playerIdx, opts.fremdeZielwahl);
     // ★★ v1167 (Tester-Meldung 17.9.): WER HAT DEN ZAUBER GEWIRKT?
     // Wirkt eine Kreatur waehrend ihres aktiven Effekts einen Zauber
     // (Chaorc Friendly Fireballer → Fireball, Demon's Gate & Co.), muss
@@ -39025,7 +39041,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } finally {
       if (_vorigerCasterCreature === undefined) delete this.gs._spellCasterCreature;
       else this.gs._spellCasterCreature = _vorigerCasterCreature;
-      if (_ohneAbbruch) this._forceNonCancellable--;
+      if (_ohneAbbruch) this.zwangBeenden();
       this.clearEffectAnnounce();
       this._promptCardStack.pop();
       this._currentEffectSource = prevSrc;
@@ -43387,7 +43403,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.markiereBlindGesperrte(validTargets, playerIdx, config);
     this.markiereAndroGesperrte(validTargets, playerIdx, config);   // Androphobia: keine ANDEREN Helden als Ziel
     // Erzwungene Aufloesung (v741) — s. `promptGeneric`.
-    if (this._forceNonCancellable > 0 && config?.cancellable && !this._verzichtWahl(config)) {
+    if (config?.cancellable && this._zwangGilt(playerIdx) && !this._verzichtWahl(config)) {
       config = { ...config, cancellable: false };
     }
     // ★ Abbruch heisst hier „zurueck" (v976) — s. `promptGeneric`.
@@ -43498,7 +43514,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
     }
-    // Learning forces the inner spell to commit — the caster can't back
+    // A forced card (`_forcedCommitPlayer`, Timeless King Zi) commits — the caster can't back
     // out of a target prompt opened by a Learning-cast spell. Scoped to
     // the caster: opponent reaction prompts during the same window
     // (Anti-Magic, surprises, redirects) keep their normal cancel button.
@@ -45955,24 +45971,41 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Muss dieser Spieler eine begonnene Abfrage ZU ENDE fuehren?
    *
-   * Zwei Kontexte kennen kein Zurueck, und beide Prompt-Eingaenge
+   * Ein Kontext kennt kein Zurueck, und beide Prompt-Eingaenge
    * (`promptEffectTarget`, `promptGeneric`) muessen dieselbe Antwort
    * bekommen — bisher stand die Bedingung zweimal ausgeschrieben da:
    *
-   *  • `_learningCasting` — Learning zwingt den inneren Zauber zur
-   *    Aufloesung.
    *  • `_forcedCommitPlayer` — eine geliehene Identitaet loest sich
    *    selbst aus (Future Tech Copy Device, Als Vorgabe: „Jedwede
    *    Target Picker eines so kopierten Artifacts sind NICHT
    *    cancellable"). Die Wahlfreiheit lag im Aktivieren.
    *
-   * Beides ist auf den handelnden Spieler beschraenkt: Reaktionen des
+   * Er ist auf den handelnden Spieler beschraenkt: Reaktionen des
    * GEGNERS im selben Fenster (Anti-Magic, Surprises) behalten ihren
    * Abbrechen-Knopf.
    */
   _promptsForceCommit(playerIdx) {
-    return this.gs._learningCasting === playerIdx
-      || this.gs._forcedCommitPlayer === playerIdx;
+    return this.gs._forcedCommitPlayer === playerIdx;
+  }
+
+  /**
+   * ERZWUNGENE AUFLÖSUNG: Wahlen DER Karte, die gerade zwingend wirkt, haben keinen Abbruch (Chaos-Diamond, Friedhelm, Kohta, Time Distortion …). `pi` = wer sie wirkt, `waehler` = wer für ihn
+   * die Ziele wählt (Infighting). Der Zwang gilt nur diesen Spielern und nur dieser Karte: solange eine ANDERE Karte zuhört („you may" von Learning, Smugness …), ruht er (`_ohneZwang`).
+   */
+  zwangBeginnen(pi, waehler) { (this._zwang || (this._zwang = [])).push([pi, waehler]); }
+  zwangBeenden() { this._zwang?.pop(); }
+  _zwangGilt(pi) { const z = this._zwang?.[this._zwang.length - 1]; return !!z && z.includes(pi); }
+
+  /** Läuft `hookName` an `card` neben der erzwungenen Karte? Jeder Auslöser außer ihrem eigenen `onPlay`; auch der Einsatz-Effekt einer Creature, die sie ins Spiel bringt. */
+  _nebenZwang(card, hookName) {
+    if (!(this._zwang?.length > 0) && this.gs._forcedCommitPlayer == null) return false;
+    return hookName !== 'onPlay' || hasCardType(this._getCardDB()[card?.name], 'Creature');
+  }
+  async _ohneZwang(fn) {
+    const gs = this.gs, zwang = this._zwang, spieler = gs._forcedCommitPlayer;
+    this._zwang = null;
+    delete gs._forcedCommitPlayer;
+    try { return await fn(); } finally { this._zwang = zwang; if (spieler != null) gs._forcedCommitPlayer = spieler; }
   }
 
   /**
@@ -46031,7 +46064,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _abbruchGesperrt(pi) {
     // Erzwungene Auflösung (`reactivateCreatureEffect`: Kohta, Telekinesis, Infighting …): `promptGeneric`/`promptEffectTarget` haben den Abbruch schon weggenommen.
-    if (!this._promptsForceCommit(pi) && !(this._forceNonCancellable > 0)) return false;
+    if (!this._promptsForceCommit(pi) && !this._zwangGilt(pi)) return false;
     const pt = this.gs.potionTargeting, ep = this.gs.effectPrompt;
     if (pt && pt.ownerIdx === pi) return pt.config?.cancellable === false;
     if (ep && ep.ownerIdx === pi) return ep.cancellable === false && ep.type !== 'confirm';
@@ -46775,7 +46808,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // gerade zugesagt, und ein Abbruch mittendrin haette den Auftritt
     // und die Rundensperre schon verbraucht. Die Wahl WELCHES Ziel /
     // welcher Modus bleibt; nur der Abbruchknopf faellt weg.
-    if (this._forceNonCancellable > 0 && promptData && promptData.cancellable && !this._verzichtWahl(promptData)) {
+    if (promptData?.cancellable && this._zwangGilt(playerIdx) && !this._verzichtWahl(promptData)) {
       promptData = { ...promptData, cancellable: false };
       delete promptData.cancelLabel;
     }
@@ -46812,7 +46845,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         _autoShowCard: true,
       };
     }
-    // Learning forces the inner spell to commit — galleries / confirms /
+    // A forced card (`_forcedCommitPlayer`, Timeless King Zi) commits — galleries / confirms /
     // pickers opened by the caster during a Learning-cast spell can't
     // be cancelled. Scoped to the caster: opponent reaction confirms in
     // the same window (Anti-Magic, surprises) stay cancellable.
@@ -71258,7 +71291,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           };
         } else if (target.cardInstance) {
           await this.actionDealCreatureDamage(
-            { name: sourceName, owner: pi, heroIdx },
+            { name: sourceName, owner: pi, heroIdx, heroOwner: cardInst.heroOwner ?? pi },
             target.cardInstance, damage, damageType,
             { sourceOwner: pi, canBeNegated: true },
           );
@@ -71425,7 +71458,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const animationType = opts.animationType;
     const animDelay = opts.animDelay ?? 300;
     const hitDelay = opts.hitDelay ?? 150;
-    const quellObjekt = { name: sourceName, owner: pi, heroIdx };
+    const quellObjekt = { name: sourceName, owner: pi, heroIdx, heroOwner: quelle?.heroOwner ?? pi };
     // Karten mit echter Instanz treffen Helden mit ihr als Quelle (wie
     // bisher aoeHit); ein Quell-OBJEKT (Fireball & Co.) wird so
     // weitergereicht; `attrappenQuelle` baut die kurzlebige Instanz, die

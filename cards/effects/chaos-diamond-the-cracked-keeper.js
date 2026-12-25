@@ -41,7 +41,7 @@
 //     ueber `_castSpellImmediately` gewirkt (`bereitsInAblage`; der echte
 //     Zusatzaktions-Weg: Zielwahl, Reaktionsfenster, Wisdom-Kosten wie bei
 //     Friedhelm; Stufen gelten ausdruecklich NICHT). Nach dem Aufdecken ist es Pflicht: Abbruch in der Zielwahl
-//     ist gesperrt (`_forceNonCancellable`). Ist der Held zwischendurch
+//     ist gesperrt (`zwangBeginnen`). Ist der Held zwischendurch
 //     handlungsunfaehig (gefallen, Frozen, Stunned, Negated), bleiben die
 //     noch nicht gewirkten Spells einfach in der Ablage. Die Aktion ist in
 //     jedem Fall verbraucht. Beim Aktivieren zeigt der Held einen roten
@@ -155,7 +155,7 @@ module.exports = {
       // (`bereitsInAblage`): sichtbar im Stapel, kein Heraus-und-Zurueck.
       if (!(ps.discardPile || []).includes(k.name)) continue;
 
-      engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+      engine.zwangBeginnen(pi);
       let r = null;
       try {
         r = await engine._castSpellImmediately(pi, heroIdx, k.name, {
@@ -170,7 +170,7 @@ module.exports = {
           ...(feld !== pi ? { heroOwner: feld } : {}),
         });
       } finally {
-        engine._forceNonCancellable--;
+        engine.zwangBeenden();
       }
       if (!r?.cancelled) gewirkt++;
       else if (r?.fizzled) engine.log('chaos_diamond_fizzle', { player: ps.username, card: k.name });

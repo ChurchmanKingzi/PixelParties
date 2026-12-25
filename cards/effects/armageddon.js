@@ -425,7 +425,7 @@ module.exports = {
       if (!ps) return;
 
       const dmg = schaden(engine);
-      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx };
+      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };
 
       // ── ① Alles einsammeln, BEVOR etwas faellt ───────────────────
       let { helden, kreaturen, ziele } = sammleZiele(engine);

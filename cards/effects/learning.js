@@ -197,8 +197,7 @@ function isNameEligibleForLearning(engine, ps, pi, heroIdx, name, requireMagicAr
  */
 function getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, triggeringCd, hs = pi) {
   const cardDB = engine._getCardDB();
-  const hero = ps.heroes?.[heroIdx];
-  const heroScript = heroScriptOf(hero);
+  const heroScript = heroScriptOf(engine.gs.players[hs]?.heroes?.[heroIdx]);   // der wirkende Hero, nicht der eigene am gleichen Platz
 
   const requireMagicArts = level <= 1;
   const effHand = effectiveHandSize(engine, ps, pi, heroIdx, triggeringName, triggeringCd, hs);
@@ -231,8 +230,7 @@ function getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, 
 function getEligibleVorratIndices(engine, ps, pi, heroIdx, level, triggeringName, triggeringCd, hs = pi) {
   if (!engine.isCreationZoneUsable(pi)) return [];
   const cardDB = engine._getCardDB();
-  const hero = ps.heroes?.[heroIdx];
-  const heroScript = heroScriptOf(hero);
+  const heroScript = heroScriptOf(engine.gs.players[hs]?.heroes?.[heroIdx]);   // der wirkende Hero, nicht der eigene am gleichen Platz
   const requireMagicArts = level <= 1;
   const wisdomPool = Math.max(0, effectiveHandSize(engine, ps, pi, heroIdx, triggeringName, triggeringCd, hs));
   const cache = new Map();
@@ -365,7 +363,7 @@ async function castLearningSpell(engine, pi, heroIdx, hero, cardName, abilityZon
     engine.log('learning_cast_cancelled', { player: ps.username, spell: cardName, hero: hero.name, heroIdx });
     zurueckInDenVorrat();   // 12.11.: die Karte bleibt „auf der Hand“ — stammte sie aus Crestinas Vorrat, geht sie dorthin zurueck
     engine.sync();
-    return true;
+    return 'abgebrochen';
   };
   const kostenSkript = require('./_loader').loadCardEffect(cardName);
   if (kostenSkript?.payActivationCost) {
@@ -621,6 +619,7 @@ module.exports = {
       const ausloeser = `${engine._aufloesungNr || 0}|${triggeringName}|${jeHero}`;
       if (gs._learningNein === ausloeser) return;
       if (!gs.hoptUsed) gs.hoptUsed = {};
+      while (true) {   // Zielwahl des gewählten Spells abgebrochen (Q129): Karte bleibt auf der Hand, zurück zur Auswahl
       gs.hoptUsed[hoptKey] = gs.turn;
 
       // Direct hand-click picker — eligible hand slots are highlighted
@@ -653,7 +652,9 @@ module.exports = {
         : getEligibleHandIndices(engine, ps, pi, heroIdx, level, triggeringName, sd, hs).some(i => ps.hand[i] === pickedName);
       if (!stillEligible) return ablehnen();
 
-      await castLearningSpell(engine, pi, heroIdx, hero, pickedName, abilityZoneSlot, triggeringName, hs, abilityZoneKind, ausVorrat);
+      if (await castLearningSpell(engine, pi, heroIdx, hero, pickedName, abilityZoneSlot, triggeringName, hs, abilityZoneKind, ausVorrat) !== 'abgebrochen') return;
+      if (engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode) return ablehnen();
+      }
     },
   },
 };
