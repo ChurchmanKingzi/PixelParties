@@ -8425,6 +8425,19 @@ class GameEngine {
   }
 
   /**
+   * Kein einziges Ziel des Gegners ist für `name` wählbar, weil seine übrig gebliebenen Heroes „cannot be chosen" tragen (Jack nach einem Hero-Kill allein auf dem Feld)? Dann gilt für die
+   * Spielbarkeit dasselbe wie unter Blinded: ein Effekt, der ein gegnerisches Ziel braucht, liefe ins Leere. Nur gefragt, wenn ein Hero des Gegners eine solche Marke trägt.
+   */
+  _gegnerUnwaehlbar(pi, heroIdx, name, waehler = pi) {   // `waehler`: der Gegner selbst wählt (Big Oopsie)
+    const ziele = this.opponentsOf(pi).flatMap(o => this.getControlledHeroTargets(o));
+    if (!ziele.some(t => this.gs.players[t.owner].heroes[t.heroIdx]._targetBlockers?.length)) return false;
+    const db = this._getCardDB();
+    if (this.cardInstances.some(i => i.zone === ZONES.SUPPORT && !i.faceDown && this.opponentsOf(pi).includes(i.controller ?? i.owner)
+      && this.isChoosableAsCreature(i, this.getEffectiveCardData(i) || db[i.name]))) return false;
+    return this.gesperrteHeldenZiele(waehler, ziele, { srcData: db[name] || null, cardName: name, chooserHeroIdx: heroIdx }).size === ziele.length;
+  }
+
+  /**
    * Ist dieser Effekt fuer den geblendeten Akteur (Kontrolleur `pi`, Brettseite `seite`, Heldenindex `heroIdx`; `opts.kreatur` = die wirkende Kreatur, geblendet ist sie selbst oder ihr
    * Wirtsheld) GESPERRT, weil er keinen legalen eigenen Kandidaten hat? `name` = Karten-/Helden-/Ability-Name (Text und Skript).
    *   1. nicht geblendet / keine Zielwahl (`requiresTarget !== true`, ausser `opts.zielwahl`: Effekte, die nie ohne Zielwahl laufen) / `playsWithoutHero` → frei;
@@ -8436,7 +8449,7 @@ class GameEngine {
   blindedEffektGesperrt(pi, seite, heroIdx, name, opts = {}) {
     if (this._androEffektGesperrt(pi, seite, heroIdx, name, opts)) return true;   // Androphobia: dieselben Tore (Handkarten, Reaktionen, Surprises, Helden-, Ability- und Ausrüstungseffekte)
     const blind = this._isHeroBlinded(seite, heroIdx) || (!!opts.kreatur && this._isCreatureBlinded(opts.kreatur));
-    if (!blind || !name) return false;
+    if (!name || !(blind || this._gegnerUnwaehlbar(pi, heroIdx, name))) return false;
     const script = opts.script || loadCardEffect(name);
     if (!opts.zielwahl && script?.requiresTarget !== true) return false;
     if (script?.playsWithoutHero) return false;
@@ -9841,8 +9854,7 @@ class GameEngine {
         })) return true;
       } catch { /* eine defekte Karte darf die Prüfung nicht sprengen */ }
     }
-    // Generische Immunität (nach CC) und Status-Immunität je Schadenstyp (burn → burn_immune …).
-    if (hero.statuses?.immune) return true;
+    // Status-Immunität je Schadenstyp (burn → burn_immune …). Der Puffer `immune` nach Freeze/Stun schützt nicht vor Schaden.
     const statusByType = STATUS_EFFECTS?.[type] || STATUS_EFFECTS?.[type + 'ed'];
     if (statusByType?.immuneKey && hero.statuses?.[statusByType.immuneKey]) return true;
     // Burn-/Gift-Tick (Quelle „Burn"/„Poison"): ist der Held gegen den STATUS immun (Light Ball, Johanna, `negative_status_immune` …), gilt er als immun gegen diese Quelle.
@@ -25769,7 +25781,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const offen = this._handlimitFn || (this._handlimitFn = {});
       if (offen[pi] && (this._postChainActions || []).includes(offen[pi])) continue;
       offen[pi] = () => this._checkReactiveHandLimits(pi);
-      this.queuePostChainAction(offen[pi]);
+      this.queuePostChainAction(offen[pi], { gleichDanach: true });   // wächst die Hand erst, während die Nach-Ketten-Aktionen laufen (Skeleton Demon → Sas'Za): noch in diesem Abarbeiten löschen
     }
   }
 
@@ -25942,8 +25954,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         }
       }
 
-      // Immune status blocks all negative statuses
-      if (!schutzAus && target.statuses?.immune) {
+      // `immune` (Puffer nach Freeze/Stun/Negate/Bind) hält nur diese vier ab, wie in `addHeroStatus` — Burn, Poison … haften
+      if (!schutzAus && target.statuses?.immune && ['frozen', 'stunned', 'negated', 'bound'].includes(statusName)) {
         this.log('status_blocked', { target: target.name || this._heroLabel(target), status: statusName, reason: 'immune' });
         playBlockedAnim();
         return false;
@@ -26843,7 +26855,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * fall back to the conservative no-bonus estimate.
    *
    * `opts.quelle` (Creature, `damageType: 'creature'`): Karten, die den Schaden ANDERER Creatures erhöhen (Minocrete, Spirit of the Ultimate Gun), melden sich mit
-   * `estimateCreatureDamageBonus(engine, inst, quelle, damage)`; der Deckel der Quelle (`damageCap`) gilt danach.
+   * `estimateCreatureDamageBonus(engine, inst, quelle, damage)` (fester Zuschlag statt Faktor: dazu `schadensBonusFlach: true`, Angler Angel); der Deckel der Quelle (`damageCap`) gilt danach.
    *
    * @returns {number} Estimated damage after source-side modifiers
    */
@@ -26915,11 +26927,12 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
     if (damageType === 'creature' && opts.quelle) {
-      for (const inst of this.cardInstances) {
-        if (inst === opts.quelle || inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
-        const script = loadCardEffect(inst.name);
-        if (script?.estimateCreatureDamageBonus && !this.isCardPassiveDormant(inst)) damage = script.estimateCreatureDamageBonus(this, inst, opts.quelle, damage);
-      }
+      const helfer = this.cardInstances.filter(i => i !== opts.quelle && i.zone === ZONES.SUPPORT && !i.faceDown && loadCardEffect(i.name)?.estimateCreatureDamageBonus && !this.isCardPassiveDormant(i))
+        .map(inst => ({ inst, script: loadCardEffect(inst.name) }));
+      const rechne = ({ inst, script }, n) => script.estimateCreatureDamageBonus(this, inst, opts.quelle, n);
+      const sperre = helfer.find(h => h.script.sperrtErhoehungen && rechne(h, baseDamage) !== baseDamage);   // Spirit of the Ultimate Gun: „cannot be increased by other effects"
+      if (sperre) damage = rechne(sperre, baseDamage);
+      else for (const flach of [false, true]) for (const h of helfer) if (!!h.script.schadensBonusFlach === flach) damage = rechne(h, damage);   // Punkt vor Strich: feste Zuschläge (Angler Angel) nach den Faktoren
       damage = Math.min(damage, loadCardEffect(opts.quelle.name)?.damageCap ?? Infinity);
     }
     // Vorgemerkte Zuschläge am Hero selbst: Elixir of Strength, Guardian Beast Niu, Unreasonable Anger
@@ -29347,6 +29360,17 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!vorlauf) return this.shuffleDeck(pi, deckType);
     this._auftrittSchrittAus = (this._auftrittSchrittAus || 0) + 1;
     try { return this.shuffleDeck(pi, deckType); } finally { this._auftrittSchrittAus--; }
+  }
+
+  /** Deck mischen, BEVOR eine daraus gewählte Karte gewirkt wird (sie könnte ziehen). Liefert die Rücknahme für einen Abbruch: die alte Reihenfolge, solange keine Karte fehlt (W66b). */
+  deckMischenMitRuecknahme(pi) {
+    const ps = this.gs.players[pi], deck = [...ps.mainDeck], oben = [...(ps.deckTopVisible || [])];
+    this._shuffleKostenVorlauf(pi, 'main', true);
+    return () => {
+      if (ps.mainDeck.length !== deck.length) return;
+      ps.mainDeck.splice(0, deck.length, ...deck);
+      if (ps.deckTopVisible) ps.deckTopVisible.splice(0, ps.deckTopVisible.length, ...oben);
+    };
   }
 
   /** Rueckgabe nach geplatztem Komposit — Gegenstueck zu `takeFromPile`. */
@@ -36941,6 +36965,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       if (!reagiert) return true;
     }
+    // Jack nach einem Hero-Kill ist das einzige Ziel des Gegners und nicht wählbar: eine Ziel-Karte, die ein gegnerisches Ziel braucht, hat keins
+    if (script?.getValidTargets && this._textVerlangtGegnerziel(cardName) && this._gegnerUnwaehlbar(playerIdx, -1, cardName)) return true;
     // Boris beim GEGNER sperrt Steal-/Kontroll-Karten komplett.
     if (this.isBorisBlocked(script, playerIdx)) return true;
     // G1 (A09-11): Goldsperre - Handartefakte mit Gold-Kosten > 0 sind nicht zahlbar (Kosten 0 bleiben moeglich). Preis je
@@ -38605,7 +38631,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `false` mit „Effekt abgebrochen" reagieren (Brainstorming), sehen so
     // eine gelungene Suche. Mehrfach-Tutoren melden `_noKrates: true`.
     if (!opts._skipSurpriseCheck && !opts._noKrates) {
-      if (await this._checkOppDeckSearchInterceptors(pi, cardName, opts)) return 'krates';
+      if (await this._checkOppDeckSearchInterceptors(pi, cardName, opts)) {
+        if (mischen && !opts.shuffle) this.shuffleDeck(pi, 'main');   // Krates mischt nur bei ausdrücklichem `opts.shuffle` selbst
+        return 'krates';
+      }
     }
 
     // ★ W85c (Atta, Al 29.10.: „löschen STATT auf die Hand"): das Aufdecken dieser Karte ist ein Ereignis, das VOR dem Verschieben gemeldet wird — löscht Atta die Karte, kommt sie nie
@@ -43854,6 +43883,22 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Wie viele Ziele wären das (Kopien eines Alice-Stapels einzeln gezählt)? */
   waehlbareZielzahl(pi, ziele, config = {}) {
     return require('./_alice-shared').zielZahlMitKopien(this, this.waehlbareZiele(pi, ziele, config), pi);
+  }
+
+  /**
+   * Kann der aktive Effekt der Creature `ctx.card` JETZT ein Ziel des Gegners wählen (`arten`: 'hero' | 'creature')? Vorprüfung für `canActivateCreatureEffect`: Jack, the Crooked Killer
+   * nach einem Kill als einziges Ziel ist nicht wählbar — die Creature leuchtet dann nicht. `passt(t)` engt die Kandidaten auf die Bedingung der Karte ein.
+   */
+  gegnerZielWaehlbar(ctx, arten = ['hero', 'creature'], passt = null) {
+    if (ctx._infighting) return true;   // die Ziele prüft Infighting selbst
+    const pi = ctx.cardOwner, gegner = this.opponentsOf(pi), db = this._getCardDB(), ziele = [];
+    if (arten.includes('hero')) for (const o of gegner) ziele.push(...this.getControlledHeroTargets(o));
+    if (arten.includes('creature')) for (const inst of this.cardInstances) {
+      if (inst.zone !== ZONES.SUPPORT || inst.faceDown || !gegner.includes(inst.controller ?? inst.owner)) continue;
+      if (!this.isChoosableAsCreature(inst, this.getEffectiveCardData(inst) || db[inst.name]) || (inst.counters?.currentHp ?? 1) <= 0) continue;
+      ziele.push({ id: `equip-${this.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: this.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
+    }
+    return this.waehlbareZiele(pi, passt ? ziele.filter(passt) : ziele, { title: ctx.cardName }).length > 0;
   }
 
   /** Name der verletzten Picker-Regel (oder null) fuer die Auswahl `ids` aus `validTargets`; leere Auswahl ist nie ein Verstoss. */
@@ -74520,13 +74565,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (deckIdx < 0) return null;
     ps.mainDeck.splice(deckIdx, 1);
     // Shuffle deck to preserve hidden information.
-    if (typeof this._shuffleDeck === 'function') this._shuffleDeck(playerIdx);
-    else if (Array.isArray(ps.mainDeck)) {
-      for (let i = ps.mainDeck.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [ps.mainDeck[i], ps.mainDeck[j]] = [ps.mainDeck[j], ps.mainDeck[i]];
-      }
-    }
+    this.shuffleDeck(playerIdx, 'main');
     ps.coolnessStack.push(choice.cardName);
     const inst = this._trackCard(choice.cardName, playerIdx, ZONES.COOLNESS_STACK);
     this.log('coolness_stack_push', { player: ps.username, card: choice.cardName, from: 'deck_search', source: opts.source || null });
@@ -75567,7 +75606,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (bi >= 0) ist = buch.splice(bi, 1)[0].ist;
     else {
       // VOR dem Legen: Vorhersage aus dem Tor (lesend); die spätere echte Ankunft wird damit abgeglichen (Selbstprüfung `_flugAbweichungen`)
-      const r = this.stapelEntscheid(gefragt.owner, gefragt.pile, data.cardName);
+      // Skulltop Castle: liegt die markierte Brettkarte beim Abflug noch in ihrer Zone (das Abgangsbuch füllt erst `_untrackCard`), endet sie trotzdem im Gelöscht-Stapel
+      const marke = gefragt.pile === 'discard' && this._flugBrettInstanz(data)?.counters?._skulltop;
+      const r = this.stapelEntscheid(gefragt.owner, marke ? 'deleted' : gefragt.pile, data.cardName);
       ist = { pile: r.pile, owner: r.owner, ...this._handPlatzFuer(r) };
       buch.push({ vorab: true, name: data.cardName, pile: gefragt.pile, owner: gefragt.owner, ist, t: Date.now() });
     }
@@ -75597,15 +75638,17 @@ this._deathWatch = (this._deathWatchStack || []).length
       const g = this._peekFremdAbgang(pi, name);
       return (g != null && g !== pi) ? g : null;
     }
-    const ZONE = { support: ZONES.SUPPORT, ability: ZONES.ABILITY, surprise: ZONES.SURPRISE, area: ZONES.AREA };
-    if (ZONE[data.from] && (Number.isInteger(data.fromHeroIdx) || data.from === 'area')) {
-      const z = ZONE[data.from];
-      const c = (this.cardInstances || []).find(x => x.name === name && x.owner === pi && x.zone === z
-        && (data.from === 'area' || (x.heroIdx === data.fromHeroIdx && (data.fromSlotIdx == null || x.zoneSlot === data.fromSlotIdx))));
-      const o = c?.originalOwner;
-      return (o != null && o !== pi) ? o : null;
-    }
-    return null;
+    const o = this._flugBrettInstanz(data)?.originalOwner;
+    return (o != null && o !== pi) ? o : null;
+  }
+
+  /** LESEND: die Brettkarte (Support/Ability/Surprise/Area), von deren Platz dieser Flug startet — `null`, wenn sie schon ausgetragen ist oder der Platz fehlt. */
+  _flugBrettInstanz(data) {
+    const z = { support: ZONES.SUPPORT, ability: ZONES.ABILITY, surprise: ZONES.SURPRISE, area: ZONES.AREA }[data.from];
+    if (!z || !(Number.isInteger(data.fromHeroIdx) || data.from === 'area')) return null;
+    const seite = data.fromOwner ?? data.owner;
+    return (this.cardInstances || []).find(x => x.name === data.cardName && x.owner === seite && x.zone === z
+      && (data.from === 'area' || (x.heroIdx === data.fromHeroIdx && (data.fromSlotIdx == null || x.zoneSlot === data.fromSlotIdx)))) || null;
   }
 
   /** Ziel `hand`: Platz und Größe der Zielhand, wie sie NACH dem Legen sind. */

@@ -68,7 +68,7 @@ module.exports = {
     },
   },
 
-  canActivateCreatureEffect(ctx) { return gegnerZiele(ctx._engine, ctx.cardOwner).length > 0; },
+  canActivateCreatureEffect(ctx) { return gegnerZiele(ctx._engine, ctx.cardOwner).length > 0 && ctx._engine.gegnerZielWaehlbar(ctx); },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;

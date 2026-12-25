@@ -124,7 +124,7 @@ async function ausDemDeck(engine, pi, feld, heroIdx, heroName, cardName, ortCtx)
   await ortCtx.lehren();
   const ortVorab = await engine.abilityOrtWaehlen(pi, feld, heroIdx, cardName);
   await engine.abilityFlugVonStapel(pi, 'deck', cardName, feld, heroIdx, ortVorab);   // Flug Deck → Ability Zone, gebucht mit der Landung
-  const entnommen = await engine.takeFromPile(ps, 'deck', cardName, { source: 'wise-village-elder' });
+  const entnommen = await engine.takeFromPile(ps, 'deck', cardName, { source: 'wise-village-elder', shuffle: true });   // im Deck gesucht: danach gemischt (Q176)
   if (!entnommen) return 'abbruch';
   const ort = engine.abilityZielOrt(feld, heroIdx, cardName, engine.abilityOrtWunsch(ortVorab));
   if (!ort) { engine.legeInStapel(ps, 'deck', cardName, { still: true }); return 'abbruch'; }       // kein Platz: die Karte geht zurück (sollte nach `canAttachAbilityToHero` nicht vorkommen)

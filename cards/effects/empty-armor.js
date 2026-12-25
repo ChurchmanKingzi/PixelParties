@@ -78,7 +78,7 @@ function aktionFrei(engine, pi, heroIdx) {
   if (gs.currentPhase !== 3) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return engine.bonusPlatzFuer(pi, heroIdx, pi);
+  return engine.bonusPlatzFuer(pi, heroIdx);
 }
 
 /** Die Ruestung als Ziel in der Zielliste der Quelle (oder null). */
@@ -132,6 +132,7 @@ module.exports = {
         title: CARD_NAME,
         message: `${hero.name} takes ${PREIS} damage to summon ${CARD_NAME} as an additional Action. Continue?`,
         showCard: CARD_NAME,
+        gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
         confirmLabel: `🛡️ Take ${PREIS} damage`,
         cancelLabel: 'Cancel',
         cancellable: true,
@@ -151,6 +152,7 @@ module.exports = {
       title: CARD_NAME,
       message: `Choose how to summon ${CARD_NAME}:`,
       showCard: CARD_NAME,
+      gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       confirmLabel: `🛡️ Take ${PREIS} damage (additional Action)`,
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,

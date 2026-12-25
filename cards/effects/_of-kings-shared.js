@@ -431,14 +431,14 @@ function ofKingsCpuAnswer(engine, kind, payload) {
 }
 
 /** Hauptaktions-Slot dieses Helden frei (Action Phase, noch keine Aktion)? */
-function mainActionSlotFree(engine, pi, heroIdx) {
+function mainActionSlotFree(engine, pi, heroIdx, seite = engine.heldSeiteFuer(pi, heroIdx)) {   // `seite` = Brettseite des Wirkers (übernommener Hero)
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps || gs.currentPhase !== 3) return false;
   const acted = (ps.heroesActedThisTurn || []).length > 0;
   if (!acted) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return engine.bonusPlatzFuer(pi, heroIdx, pi);
+  return engine.bonusPlatzFuer(pi, heroIdx, seite);
 }
 
 module.exports = {

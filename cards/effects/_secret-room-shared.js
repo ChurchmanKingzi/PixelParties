@@ -225,7 +225,9 @@ async function onHeroChosen(engine, o) {
   const ausloeser = istAktivierbareSurprise(engine, name) && engine._canHeroActivateSurprise(tOwner, tHeroIdx, name, { reaktor })
     ? ausloeserFuer(engine, name, { seite: tOwner, heroIdx: tHeroIdx, reaktor, sourceInfo }) : null;
   const kannAktivieren = !!ausloeser;
-  const options = [
+  const kannNehmen = !engine.handZugangGesperrt(placer);   // Kazena, Navigation …: „cannot … add cards to your hand"
+  if (!kannNehmen && !kannAktivieren) return { handled: false };
+  const options = !kannNehmen ? [] : [
     { id: 'hand', label: '✋ Add to hand', description: `Take ${name} into your hand.`, color: '#44aaff' },
   ];
   if (kannAktivieren) options.push({ id: 'activate', label: '💥 Activate now', description: `Flip ${name} face-up and activate it as if its activation condition was fulfilled.`, color: '#ff6644' });
@@ -233,7 +235,7 @@ async function onHeroChosen(engine, o) {
   const srcName = sourceInfo?.cardName || 'An effect';
   const wahl = await engine.promptGeneric(reaktor, {
     type: 'optionPicker', title: CARD_NAME, showCard: name, _privat: true,        // `_privat`: Inhalt nur für den Besitzer (effectPromptFuer)
-    description: `${srcName} is choosing ${heroName}! ${kannAktivieren ? 'Add the hidden card to your hand or activate it now?' : 'Add the hidden card to your hand?'}`,
+    description: `${srcName} is choosing ${heroName}! ${!kannNehmen ? 'Activate the hidden card now?' : kannAktivieren ? 'Add the hidden card to your hand or activate it now?' : 'Add the hidden card to your hand?'}`,
     options, cancellable: true, _hostSeite: tOwner,
   });
   const id = wahl && !wahl.cancelled ? (wahl.optionId || wahl.id || wahl.selected || wahl.option) : 'no';
@@ -248,7 +250,7 @@ async function onHeroChosen(engine, o) {
     await engine._delay(OEFFNEN_MS);
   }
 
-  if (id === 'hand') {
+  if (id === 'hand' && kannNehmen) {
     await aufDieHand(engine, inst, placer);
     engine.log('secret_room_hand', { player: engine.gs.players[placer]?.username, hero: heroName, by: srcName });      // KEIN Kartenname
     return { handled: true };

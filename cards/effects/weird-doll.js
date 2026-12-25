@@ -185,7 +185,7 @@ module.exports = {
     // Namen im Unterdrueckungs-Eimer des Clients an, sodass kein
     // zweiter Flug daneben laeuft.
     engine._broadcastEvent('play_pile_transfer', {
-      owner: inst?.originalOwner ?? target.owner,
+      owner: target.owner, fromOwner: target.owner, toOwner: inst?.originalOwner ?? target.owner,   // vom Platz der Ability zum Stapel ihres Besitzers
       cardName: removedName, from: 'ability', to: 'discard',
       fromHeroIdx: target.heroIdx, fromSlotIdx: target.slotIdx,
     });
@@ -223,8 +223,7 @@ module.exports = {
  *   • Own hero NOT being charmed away by the opponent, OR
  *   • Opponent's hero we are currently charming (charmedBy === pi),
  *     provided that hero is not made immune to all effects
- *     (statuses.charmed from Charme 3 — or the generic
- *     statuses.immune flag).
+ *     (statuses.charmed from Charme 3).
  *
  * Dead heroes are kept in the set: abilities persist on a hero's sheet
  * after KO and remain legitimate targets, matching Fire Bomb.
@@ -252,11 +251,8 @@ function _enumerateControlledAbilities(gs, pi, engine) {
       const h = ops.heroes[hi];
       if (!h?.name) continue;
       if (h.charmedBy !== pi) continue;
-      // Charme 3 sets statuses.charmed → "immune to all effects".
-      // Skip on either the dedicated charmed-immunity flag or the
-      // generic immune flag.
+      // Charme 3 sets statuses.charmed → "immune to all effects". (`immune` = nur der Puffer nach Freeze/Stun, kein Schutz davor.)
       if (h.statuses?.charmed) continue;
-      if (h.statuses?.immune)  continue;
       _pushHeroAbilities(ops, hi, oi, out, engine);
     }
   }

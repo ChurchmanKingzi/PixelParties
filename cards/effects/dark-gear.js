@@ -257,7 +257,7 @@ module.exports = {
     // ── Apply un-removable effect negation ──
     await engine.actionNegateCreature(inst, 'Dark Gear', {
       expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(pi), // expires at start of OPPONENT's next turn (= end of this turn cycle)
+      expiresForPlayer: engine.opponentOf(gs.activePlayer), // Beginn des nächsten Zuges = Ende dieses Zuges, auch wenn er dem Gegner gehört
       selfInflicted: true,
       unpreventable: true,   // v1444: kann NICHT verhindert werden
     });

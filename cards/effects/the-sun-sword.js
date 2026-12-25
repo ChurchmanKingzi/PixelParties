@@ -130,8 +130,8 @@ async function verbrennen(engine, ziel, pi, source) {
   if (!ziel) return;
   if (ziel.zone === undefined) {
     if (!ziel.statuses || !(ziel.hp > 0) || ziel.statuses.burned) return;
-    // 23.10. Tearing Mountain: kein Schutz (`burn_immune`, `immune` …) verhindert Burn.
-    if (!engine.statusSchutzAufgehoben?.('burned', ziel) && (ziel.statuses.burn_immune || ziel.statuses.immune)) return;
+    // 23.10. Tearing Mountain: kein Schutz (`burn_immune` …) verhindert Burn.
+    if (!engine.statusSchutzAufgehoben?.('burned', ziel) && ziel.statuses.burn_immune) return;
     const seite = engine._findHeroOwner(ziel);
     if (seite < 0) return;
     // Auftritt links am Feld (Als Regel 21.8.: beim Burn).

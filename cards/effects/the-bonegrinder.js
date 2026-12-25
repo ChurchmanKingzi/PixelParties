@@ -170,6 +170,7 @@ module.exports = {
           message: 'Delete a "Skeleton" Creature from your discard pile to make this Spell count as an additional Action?',
           showCard: CARD_NAME,
           confirmLabel: '🦴 Sacrifice + cast free!',
+          gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
           cancelLabel: 'Cast normally',
           cancellable: true,
           // CPU-Lernkanal (Schlüssel `The Bonegrinder#Zusatzaktion`): ein Skelett aus der Ablage zu löschen ist billig.

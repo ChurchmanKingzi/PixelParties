@@ -89,7 +89,7 @@ async function beschwoereVonAussen(engine, pi, feld, heroIdx, slotIdx, name) {
     ...(feld !== pi ? { controller: pi } : {}),
     _vorHooks: (placed) => engine.actionNegateCreature(placed, CARD_NAME, {
       expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(pi),
+      expiresForPlayer: engine.opponentOf(gs.activePlayer),
       buffKey: 'echo_negated',
       selfInflicted: true,
     }),

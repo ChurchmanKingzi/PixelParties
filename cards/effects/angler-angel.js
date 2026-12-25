@@ -210,7 +210,10 @@ function heldenTreffer(ctx) {
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
   if (!vonAndererEigenerKreatur(engine, ctx.source, pi, inst.id)) return;
-  if (!darfErhoehen(engine, ctx, ctx.source, pi)) return;
+  const neuEntschieden = ctx._anglerEntscheidung === undefined;
+  const erlaubt = darfErhoehen(engine, ctx, ctx.source, pi);
+  if (neuEntschieden) ctx.setFlag('_anglerEntscheidung', erlaubt);   // jeder Zuhörer bekommt einen eigenen Kontext: nur so liest der zweite Angler die Entscheidung
+  if (!erlaubt) return;
 
   // flat Bonus (Punkt vor Strich: wird NACH Multiplikatoren addiert)
   ctx.modifyAmount(BONUS);
@@ -224,6 +227,16 @@ function heldenTreffer(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`): +50, solange die erste Schadensinstanz dieser Creature in diesem Zug noch aussteht (liest die Rundensperre nur). */
+  schadensBonusFlach: true,
+  estimateCreatureDamageBonus(engine, inst, quelle, damage) {
+    const pi = inst.controller ?? inst.owner;
+    if (!(damage > 0) || !vonAndererEigenerKreatur(engine, quelle, pi, inst.id)) return damage;
+    const schluessel = budgetSchluessel(engine, quelle);
+    const frei = engine.gs.hoptUsed?.[`${schluessel}:${pi}`] !== engine.gs.turn || [engine._multiHitScope, engine._anglerGruppe].some(k => k?._anglerGebucht?.has(schluessel));
+    return frei ? damage + BONUS : damage;
+  },
 
   hooks: {
     /** Heldenschaden anderer eigener Kreaturen erhoehen. */

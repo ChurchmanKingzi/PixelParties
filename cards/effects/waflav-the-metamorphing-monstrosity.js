@@ -137,7 +137,7 @@ async function doDeckAttach(engine, pi, heroIdx, hs = pi, vorgewaehlt = null) {
   // Flug Deck → Ability Zone (gebucht mit der Landung); das Anlegen läuft ohne zweiten Flug von der Hand.
   const _ort = await engine.abilityOrtWaehlen(pi, hs, heroIdx, picked);
   await engine.abilityFlugVonStapel(pi, 'deck', picked, hs, heroIdx, _ort);
-  const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked, { source: CARD_NAME });   // v820: Stapel-Schicht
+  const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht; im Deck gesucht: danach gemischt (Q176)
   if (!_taken_deckIdx) return false;
 
   // Route through the hand-attach helper so placement, level caps and

@@ -92,12 +92,13 @@ module.exports = {
       engine.sync();
 
       // „Counts as summoning it as a Creature."
-      const host = inst.controller ?? inst.owner;
+      const spieler = engine.kartenSpieler(ctx);   // wer sie angelegt hat, ist der Beschwörer (auch an einem Hero des Gegners)
+      engine.zaehleBeschwoerung(spieler);          // „the first Creature you summon this turn" (Harpyformer, Aggressive Town Guard, Pawn/Rook of Kings [W], Chaorc Pyre Grill Master); ohne Namen: kein Eintritts-Limit
       await engine.runHooks('onCardEnterZone', {
-        enteringCard: inst, toZone: 'support', toHeroIdx: inst.heroIdx,
+        enteringCard: inst, toZone: 'support', toHeroIdx: inst.heroIdx, _summonedByPlayer: spieler,
         _moanaSummon: true, _skipReactionCheck: false,
       });
-      await engine._checkPostSummonHandReactions(host, inst, { _moanaSummon: true });
+      await engine._checkPostSummonHandReactions(spieler, inst, { _moanaSummon: true });
     },
   },
 

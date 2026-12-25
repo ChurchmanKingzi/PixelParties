@@ -276,7 +276,7 @@ module.exports = {
 
     // ── Step 2: remove one copy of each chosen Spell from the deck ──
     for (const name of chosen) {
-      await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
+      await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME, shuffle: name === chosen[chosen.length - 1] });   // im Deck gesucht: danach EINMAL gemischt (Q176)   // v820: Stapel-Schicht
     }
     engine.sync();
 

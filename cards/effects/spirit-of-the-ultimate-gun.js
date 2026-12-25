@@ -117,6 +117,7 @@ module.exports = {
   },
 
   /** Vorschau in Zielwahlen (`engine.estimateDamage`), wie `verdopple`. */
+  sperrtErhoehungen: true,
   estimateCreatureDamageBonus: (engine, inst, quelle, damage) => (vonFremdemAktiveffekt(engine, quelle, inst.id) && istKreatur(engine, quelle) ? damage * FAKTOR : damage),
 
   hooks: {

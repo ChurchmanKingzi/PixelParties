@@ -134,7 +134,7 @@ module.exports = {
       if (nutzer.hp > 0 && betrag > 0) {
         engine.grantTempHeroAtk(nutzerSeite, nutzerIdx, betrag, {
           expiresAtTurn: gs.turn + 1,
-          expiresForPlayer: engine.opponentOf(pi),
+          expiresForPlayer: engine.opponentOf(gs.activePlayer),
           source: CARD_NAME,
           nurNaechsteAttack: true,
         });
