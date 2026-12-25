@@ -45,8 +45,10 @@
 //  Deshalb meldet die Karte EINMAL ihre Gesamtzahl ueber
 //  `engine.noteShuffledBack(pi, count, name)`, und dieser Hook hoert zu.
 //
-//  "after the effect resolves" faellt daraus von selbst richtig heraus:
-//  die Meldung steht am Ende der Kartenaufloesung.
+//  "after the effect resolves": die Meldung kommt oft schon direkt nach dem
+//  Mischen (`actionMulliganCards`, `actionRecycleCards`), bevor der Effekt
+//  sucht, abwirft oder nachzieht. Gezogen wird darum erst, wenn nichts mehr
+//  aufloest (`queuePostChainAction`).
 //
 //  Seine eigene Startability "Leadership" mischt selbst zurueck und
 //  speist damit genau diesen Bonus — auf Lv2/Lv3 mit 2 bzw. 3 Karten.
@@ -60,21 +62,19 @@ module.exports = {
   blocksOpponentShuffleBack: true,
 
   hooks: {
-    onShuffledBackToDeck: async (ctx) => {
+    onShuffledBackToDeck: (ctx) => {
       // Nur die EIGENE Seite. `cardOwner` ist auf den effektiven
       // Kontrolleur aufgeloest.
       if (ctx.playerIdx !== ctx.cardOwner) return;
       if (!(ctx.count >= SCHWELLE)) return;
 
       const engine = ctx._engine;
-      await engine.actionDrawCards(ctx.cardOwner, 1);
-      engine.sync();
-
-      ctx.log('hatusbal_draw', {
-        card: CARD_NAME,
-        player: ctx.players?.[ctx.cardOwner]?.username,
-        shuffledBack: ctx.count,
-        source: ctx.source || null,
+      const pi = ctx.cardOwner, shuffledBack = ctx.count, source = ctx.source || null;
+      engine.queuePostChainAction(async () => {
+        if (engine.gs.result) return;
+        const gezogen = await engine.actionDrawCards(pi, 1, { source: CARD_NAME });
+        engine.log('hatusbal_draw', { card: CARD_NAME, player: engine.gs.players[pi]?.username, shuffledBack, source, drawn: gezogen?.length || 0 });
+        engine.sync();
       });
     },
   },

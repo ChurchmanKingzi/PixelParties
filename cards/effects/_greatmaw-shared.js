@@ -110,7 +110,7 @@ function greatmawSacFilter(engine, pi) {
     if (inst.turnPlayed !== gs.turn) return true;          // not fresh
     if (sirenActive) return true;                          // Siren relaxes
     const script = loadCardEffect(inst.name);
-    return !!script?.selfSacrificeableForGreatmaw;          // Remora self-rule
+    return !!script?.selfSacrificeableForGreatmaw && !engine.isCardPassiveDormant(inst);   // Remora self-rule: ruht wie jeder Effekt, wenn sie negiert, gefroren oder betäubt ist
   };
 }
 

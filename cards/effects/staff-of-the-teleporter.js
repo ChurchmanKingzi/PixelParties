@@ -84,20 +84,27 @@ module.exports = {
     const eligibleIndices = engine.shuffleBackEligibleHandSlots(pi);
 
     // Warnungsprinzip (D1): unter Hand-/Zieh-Sperre bleibt der Stab aktivierbar, nur das Nachziehen entfaellt — der Hinweis sagt es vorher.
-    const ziehGesperrt = require('./_draw-block-shared').drawBlockedFor(engine, pi);
-    const result = await engine.promptGeneric(pi, {
-      type: 'handPick',
-      title: CARD_NAME,
-      description: 'Click cards in your hand to mark them. They will be shuffled into your deck and you will draw the same number — +1 if you commit your entire hand.'
-        + (ziehGesperrt ? ' You cannot draw cards right now, so nothing will replace the shuffled cards.' : ''),
-      eligibleIndices,
-      maxSelect: eligibleIndices.length,
-      minSelect: 0,
-      confirmLabel: '🌀 Teleport!',
-      cancellable: true,
-    });
+    const { drawBlockedFor, trotzTuscanArtist, nochmalWaehlen } = require('./_draw-block-shared');
+    const ziehGesperrt = drawBlockedFor(engine, pi);
+    let result;
+    for (;;) {
+      result = await engine.promptGeneric(pi, {
+        type: 'handPick',
+        title: CARD_NAME,
+        description: 'Click cards in your hand to mark them. They will be shuffled into your deck and you will draw the same number — +1 if you commit your entire hand.'
+          + (ziehGesperrt ? ' You cannot draw cards right now, so nothing will replace the shuffled cards.' : ''),
+        eligibleIndices,
+        maxSelect: eligibleIndices.length,
+        minSelect: 0,
+        confirmLabel: '🌀 Teleport!',
+        cancellable: true,
+      });
 
-    if (!result || result.cancelled) return { cancelled: true };
+      if (!result || result.cancelled) return { cancelled: true };
+      const zahl = (result.selectedCards || []).length;
+      if (ziehGesperrt || await trotzTuscanArtist(engine, pi, zahl + (zahl === ganzeHand() ? 1 : 0), CARD_NAME)) break;   // Tuscan Artist: genau 2 oder 3 Karten werden nicht nachgezogen
+      if (!nochmalWaehlen(engine, pi)) return { cancelled: true };
+    }
 
     // selectedCards is `[{ handIndex, cardName }, ...]` per the
     // handPick prompt contract. Defensive validation: drop any entries

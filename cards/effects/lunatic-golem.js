@@ -109,7 +109,7 @@ module.exports = {
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
-      damageType: 'other',
+      damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
       baseDamage: lethal ? undefined : dmg,
       // Tier-5 is a NON-damage defeat ("instead of damaging it"), so
       // pure damage-mitigation post-target reactions (Spectral Armor's

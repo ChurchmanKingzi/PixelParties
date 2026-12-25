@@ -178,6 +178,12 @@ module.exports = {
   formeAufJedenHelden: true,
   permanentHeroForm: true,
   ascensionConditionLive: true,
+
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`). */
+  estimateCreatureDamageFlach(engine, inst, quelle) {
+    const seite = engine.physicalSide(inst), hero = engine.gs.players[seite]?.heroes?.[inst.heroIdx];
+    return hero?.name && eigeneMutAntQuelle(engine, quelle, engine.kontrolleurVonHeld(seite, inst.heroIdx)) ? JE_BRUT_SCHADEN * shared.brut(hero) : 0;
+  },
   ascensionConditionUnskippable: true,
   cpuSpieltForm: true,
 

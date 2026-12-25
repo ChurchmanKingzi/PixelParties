@@ -26909,11 +26909,18 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
     if (damageType === 'creature' && opts.quelle) {
+      // Punkt vor Strich wie am echten Treffer: erst die Vielfachen (`estimateCreatureDamageBonus`), dann die festen Zuschläge (`estimateCreatureDamageFlach`: Angler Angel, Formikael);
+      // „cannot be increased by other effects" (Spirit of the Ultimate Gun: `estimateOhneZuschlag`) lässt sie weg.
+      let zuschlag = 0, ohneZuschlag = false;
       for (const inst of this.cardInstances) {
-        if (inst === opts.quelle || inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
+        if (inst === opts.quelle || (inst.zone !== ZONES.SUPPORT && inst.zone !== ZONES.HERO) || inst.faceDown) continue;
         const script = loadCardEffect(inst.name);
-        if (script?.estimateCreatureDamageBonus && !this.isCardPassiveDormant(inst)) damage = script.estimateCreatureDamageBonus(this, inst, opts.quelle, damage);
+        if ((!script?.estimateCreatureDamageBonus && !script?.estimateCreatureDamageFlach) || this.isCardPassiveDormant(inst)) continue;
+        if (script.estimateCreatureDamageBonus) damage = script.estimateCreatureDamageBonus(this, inst, opts.quelle, damage);
+        if (script.estimateCreatureDamageFlach) zuschlag += script.estimateCreatureDamageFlach(this, inst, opts.quelle) || 0;
+        if (script.estimateOhneZuschlag?.(this, inst, opts.quelle)) ohneZuschlag = true;
       }
+      if (!ohneZuschlag) damage += zuschlag;
       damage = Math.min(damage, loadCardEffect(opts.quelle.name)?.damageCap ?? Infinity);
     }
     // Vorgemerkte Zuschläge am Hero selbst: Elixir of Strength, Guardian Beast Niu, Unreasonable Anger
@@ -68247,6 +68254,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const _vo = this._vorratStufenAbzug(lvlPi, cardData.name);
       if (_vo < _handBest_lvr) rawLevel = Math.max(0, rawLevel + (_vo - _handBest_lvr));
     }
+    if (opts.surpriseAufBrett && cardData.name) rawLevel = Math.max(0, rawLevel - this.surpriseHandAbzug(playerIdx, heroIdx, cardData.name));   // Sparkfly Queen: genommene Surprise am begünstigten Hero
     // Karten-Skript `levelOffsetForHero` (You are the Chosen One!!!): die Stufe hängt vom NUTZER ab — Änderung JE Held, nie unter 0.
     {
       const _heldOff = this._heldStufenOffset(playerIdx, heroIdx, cardData);
@@ -68650,6 +68658,30 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!hero?.name || hero.hp <= 0) return false;
     if (!require('./_gained-effects-shared').hatEffekt(hero, 'Sid, the King of Thieves')) return false;
     return !this._isHeroEffectSilenced(playerIdx, heroIdx);
+  }
+
+  /**
+   * Dasselbe für Sparkfly Queen („The corresponding Hero may use Attacks, Spells and Creatures added to your hand that way as if their levels were reduced by 3"): eine so genommene Surprise
+   * behält den Abzug, wenn dieser Hero sie in seine Zone setzt — sonst könnte er sie nie aktivieren. `surpriseAbzugLesen` VOR dem Splice (der Abzug hängt am Handplatz), `surpriseAbzugSetzen`
+   * an der gelegten Instanz, gelesen in `_spielRohStufe` (Aktivierung, Wisdom) und von der Brett-Anzeige (`surpriseHandAbzug`). `seite` = Brettseite des Heroes.
+   */
+  surpriseAbzugLesen(playerIdx, handIdx, heroIdx, seite = playerIdx) {
+    const ps = this.gs.players[playerIdx];
+    if (!ps || !Number.isInteger(handIdx) || ps._handLevelOffsetHeroFilter?.[handIdx] !== heroIdx || (ps._handLevelOffsetHeroSide?.[handIdx] ?? playerIdx) !== seite) return 0;
+    if (this.heroScript(this.gs.players[seite]?.heroes?.[heroIdx])?.handLevelOffsetsArePassive) return 0;   // Sid: eigener Weg (`sidStufeNullBeimSetzen`)
+    return Math.max(0, -(ps._handLevelOffsetsTransient?.[handIdx] || 0));
+  }
+  surpriseAbzugSetzen(inst, abzug, seite, heroIdx) {
+    if (inst && abzug > 0) inst.counters._heldStufenAbzug = { n: abzug, seite, heroIdx };   // engine-direkt-ok: Marke an der eigenen, gerade gesetzten Karte
+  }
+  surpriseHandAbzug(seite, heroIdx, cardName) {
+    let best = 0;
+    for (const c of this.cardInstances) {
+      const a = c.counters?._heldStufenAbzug;
+      if (!a || c.name !== cardName || a.seite !== seite || a.heroIdx !== heroIdx || c.heroIdx !== heroIdx) continue;
+      if ((c.zone === ZONES.SURPRISE || (c.zone === ZONES.SUPPORT && c.faceDown)) && this.physicalSide(c) === seite) best = Math.max(best, a.n);
+    }
+    return best;
   }
 
   _heldHandOffsetsRuhen(playerIdx, heroIdx) {
@@ -73355,7 +73387,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // NICHT abgelegt und fliegt auch nicht sichtbar dorthin.
     await this.runHooks(HOOKS.ON_CREATURE_DEATH_CLAIM, {
       creature: {
-        name: e.inst.name, owner: e.inst.owner,
+        name: e.inst.name, zusatzName: e.inst.counters?._zusatzName || null, zusatzNamen: this.zusatzNamenVon(e.inst), owner: e.inst.owner,
         originalOwner: e.inst.originalOwner,
         controller: e.inst.controller ?? e.inst.owner,
         heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot,

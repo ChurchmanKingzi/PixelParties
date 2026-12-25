@@ -225,6 +225,13 @@ function heldenTreffer(ctx) {
 module.exports = {
   activeIn: ['support'],
 
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`): +50, solange diese Creature ihren Bonus in diesem Zug noch hat. */
+  estimateCreatureDamageFlach(engine, inst, quelle) {
+    const pi = engine.kontrolleurVon(inst);
+    if (!vonAndererEigenerKreatur(engine, quelle, pi, inst.id)) return 0;
+    return engine.gs.hoptUsed?.[`${budgetSchluessel(engine, quelle)}:${pi}`] === engine.gs.turn ? 0 : BONUS;
+  },
+
   hooks: {
     /** Heldenschaden anderer eigener Kreaturen erhoehen. */
     beforeDamage: heldenTreffer,

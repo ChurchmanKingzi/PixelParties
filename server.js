@@ -6640,7 +6640,7 @@ function sendGameState(room, playerIdx, extra) {
           const _si = room.engine?.cardInstances.find(c => c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
           if (_si?.counters?._rtLevel0 || (_si?.counters?._sidLevel0 && room.engine.sidStufeNullGilt(pi, hi))) return 0;
         }
-        try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true, ...(cd.cardType === 'Spell' ? { pileSide: 'flug' } : {}) }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
+        try { return Math.max(0, room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true, ...(cd.cardType === 'Spell' ? { pileSide: 'flug' } : {}) }) - room.engine.surpriseHandAbzug(pi, hi, name)); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
       }),
       supportZones: ps.supportZones.map((heroSlots, hi) => (heroSlots || []).map((slot, si) => {
@@ -14514,12 +14514,14 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
     if (!ps.supportZones[heroIdx]) ps.supportZones[heroIdx] = [[], [], []];
     if ((ps.supportZones[heroIdx][bakhmSlot] || []).length > 0) return false;
 
+    const abzug = fromCreation ? 0 : room.engine.surpriseAbzugLesen(pi, handIndex, heroIdx);   // Sparkfly Queen
     ps.supportZones[heroIdx][bakhmSlot] = [cardName];
     (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
     room.engine.notePlayedFromHand(pi);
 
     const inst = room.engine._trackCard(cardName, pi, 'support', heroIdx, bakhmSlot);
     inst.faceDown = true;
+    room.engine.surpriseAbzugSetzen(inst, abzug, pi, heroIdx);
 
     room.engine.log('surprise_set', { player: ps.username, hero: hero.name, bakhmSlot: true });
     broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'support', heroIdx, slotIdx: bakhmSlot, faceDown: true });
@@ -14539,6 +14541,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   if (!ps.surpriseZones[heroIdx]) ps.surpriseZones[heroIdx] = [];
   // ★ Sid (5.12.2026): gilt Sids Handrabatt dieser Karte für DIESEN Helden, bleibt sie in seiner Zone Stufe 0 (vor dem Splice lesen — der Rabatt hängt am Handplatz).
   const _sidStufeNull = !fromCreation && room.engine.sidStufeNullBeimSetzen(pi, handIndex, heroIdx);
+  const _abzug = fromCreation ? 0 : room.engine.surpriseAbzugLesen(pi, handIndex, heroIdx);   // Sparkfly Queen: ebenso, Stufe −3
   ps.surpriseZones[heroIdx] = [cardName];
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   room.engine.notePlayedFromHand(pi);
@@ -14546,6 +14549,7 @@ async function doPlaySurprise(room, pi, { cardName, handIndex, heroIdx, bakhmSlo
   const inst = room.engine._trackCard(cardName, pi, 'surprise', heroIdx, 0);
   inst.faceDown = true;
   if (_sidStufeNull) inst.counters._sidLevel0 = true;
+  room.engine.surpriseAbzugSetzen(inst, _abzug, pi, heroIdx);
 
   room.engine.log('surprise_set', { player: ps.username, hero: hero.name });
   broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true });
@@ -14578,12 +14582,14 @@ async function doPlaySurpriseFremd(room, pi, { cardName, handIndex, heroIdx, fro
   if ((hps.surpriseZones[heroIdx] || []).length > 0) return false;
 
   hps.surpriseZones[heroIdx] = [cardName];
+  const abzug = fromCreation ? 0 : engine.surpriseAbzugLesen(pi, handIndex, heroIdx, heroOwner);   // Sparkfly Queen am übernommenen Hero
   (fromCreation ? ps.creationZone : ps.hand).splice(handIndex, 1);
   engine.notePlayedFromHand(pi);
 
   const inst = engine._trackCard(cardName, heroOwner, 'surprise', heroIdx, 0);
   inst.originalOwner = pi;
   inst.faceDown = true;
+  engine.surpriseAbzugSetzen(inst, abzug, heroOwner, heroIdx);
 
   engine.log('surprise_set', { player: ps.username, hero: hero.name, foreignHero: true });
   broadcastHandToBoard(room, pi, { cardName, handIndex, zoneType: 'surprise', heroIdx, slotIdx: 0, faceDown: true, destOwner: heroOwner });

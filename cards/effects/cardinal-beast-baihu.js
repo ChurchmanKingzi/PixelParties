@@ -6,7 +6,7 @@
 //  are controlled.
 // ═══════════════════════════════════════════
 
-const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
+const { cardinalSiegHooks, _setCardinalImmune } = require('./_cardinal-shared');
 
 /** Alle Heroes und Creatures, die der Gegner von `pi` kontrolliert. */
 function gegnerZiele(engine, pi) {
@@ -63,9 +63,7 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => { _setCardinalImmune(ctx); },
-    onCardEnterZone: async (ctx) => {
-      if (ctx.enteringCard?.name?.startsWith('Cardinal Beast')) await _checkCardinalWin(ctx);
-    },
+    ...cardinalSiegHooks,
   },
 
   canActivateCreatureEffect(ctx) { return gegnerZiele(ctx._engine, ctx.cardOwner).length > 0; },

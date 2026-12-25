@@ -118,6 +118,7 @@ module.exports = {
 
   /** Vorschau in Zielwahlen (`engine.estimateDamage`), wie `verdopple`. */
   estimateCreatureDamageBonus: (engine, inst, quelle, damage) => (vonFremdemAktiveffekt(engine, quelle, inst.id) && istKreatur(engine, quelle) ? damage * FAKTOR : damage),
+  estimateOhneZuschlag: (engine, inst, quelle) => vonFremdemAktiveffekt(engine, quelle, inst.id) && istKreatur(engine, quelle),   // „cannot be increased by other effects"
 
   hooks: {
     // ── Heldenschaden ────────────────────────────────────────────

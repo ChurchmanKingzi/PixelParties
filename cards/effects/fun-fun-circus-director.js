@@ -119,7 +119,7 @@ module.exports = {
     onCreatureDeathClaim: async (ctx) => {
       const engine = ctx._engine;
       const director = ctx.card;
-      if (!director || director.zone !== 'support') return;
+      if (!director || director.zone !== 'support' || engine.istTodgeweiht(director)) return;   // fällt er im selben Schlag, reagiert er nicht (Entscheidung 62), gleich in welcher Zone er liegt
       const tot = ctx.creature;
       if (!tot || tot.instId === director.id) return;
       if (tot._directorGefragt) return;                         // ein anderer Director hat die Runde schon gemacht
@@ -131,7 +131,7 @@ module.exports = {
       // Alle Directors in EINER Runde, der Zugspieler zuerst: aktiviert ein Spieler, wird der andere nicht mehr gefragt.
       const seite = (c) => (c.id === director.id ? ctx.cardController : null) ?? c.controller ?? c.owner;
       const directors = engine.cardInstances.filter(c => c.id === director.id
-        || (c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && c.id !== tot.instId && !c._deathResolved && engine.isCardEffectActive(c)));
+        || (c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && c.id !== tot.instId && !engine.istTodgeweiht(c) && engine.isCardEffectActive(c)));
       const zugspieler = engine.gs.activePlayer;
       const reihe = [...new Set(directors.map(seite))].sort((a, b) => (b === zugspieler) - (a === zugspieler));
       for (const pi of reihe) {
