@@ -68,6 +68,20 @@ const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Guardian Beast Hu';
 const DELETE_COST = 5;
 
+/** Bliebe nach dem Löschen dieser Karten noch eine Aktion übrig? (Attack/Spell mit Kosten oder Bedingung an der Ablage, Guardian Beast bei leerer Ablage …) */
+function aktionNachZahlung(engine, pi, picks) {
+  const vorher = engine.gs.players.map(p => p?.discardPile);
+  try {
+    engine.gs.players.forEach((p, i) => {
+      const weg = new Set(picks.filter(x => x.owner === i).map(x => x.idx));
+      if (weg.size) p.discardPile = p.discardPile.filter((_, k) => !weg.has(k));   // engine-direkt-ok: reine Probe (Kosten bezahlt gedacht), im finally sofort zurückgesetzt
+    });
+    return engine.canPerformImmediateActionAnyHero(pi, { title: CARD_NAME, mitUebernommenenAktionen: true });
+  } finally {
+    engine.gs.players.forEach((p, i) => { if (p) p.discardPile = vorher[i]; });   // engine-direkt-ok: Rücksetzen der Probe
+  }
+}
+
 module.exports = {
   activeIn: ['support'],
   creatureEffect: true,
@@ -115,6 +129,9 @@ module.exports = {
       description: `Pick exactly ${DELETE_COST} cards from the discard piles to delete and gain an additional Action with any Hero.`,
       sourceName: CARD_NAME,
       cancellable: true,
+      // Nur eine Zahlung, nach der noch eine Aktion möglich ist (Neu-Abfrage mit Hinweis sonst) — sonst verpuffte die Aktivierung ohne jede Meldung.
+      validatePicks: (picks) => aktionNachZahlung(engine, pi, picks),
+      validateHinweis: ' (After deleting that selection, none of your Heroes could perform an Action - choose again.)',
       // ★ W66b (Al, 23.10.2026): „Abbruch: nichts gelöscht, Einmal-Sperre nicht verbraucht, der Gegner sieht nichts." Die 5 Karten müssen schon vor der Aktionswahl aus der Ablage sein
       // (sonst wäre ein Guardian Beast gar nicht spielbar) — das geschieht im Kosten-Vorlauf der Engine: der Gegner sieht erst etwas, wenn die Aktion committed ist; ein Abbruch legt
       // sie unsichtbar und exakt zurück.
