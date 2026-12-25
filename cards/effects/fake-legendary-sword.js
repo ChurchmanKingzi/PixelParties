@@ -66,6 +66,7 @@ module.exports = {
       const z = {
         id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
         owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
+        _erlaubteInstanzen: insts.map(i => i.id),   // Darions Stapel: nur die Artifacts darin (Cloak of Edge zählt als Ability)
       };
       return z;
     });

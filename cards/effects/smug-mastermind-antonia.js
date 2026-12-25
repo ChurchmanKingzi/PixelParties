@@ -139,7 +139,7 @@ function collectNonHeroBoardTargets(gs, engine) {
     }
   }
 
-  return targets;
+  return require('./_equip-stack-shared').gruppiereZiele(targets);   // Darion: ein Ziel je Stapelplatz, alle Karten darin wählbar
 }
 
 /**

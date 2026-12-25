@@ -6439,12 +6439,13 @@ class GameEngine {
         // single-target-only conditionals (Warhorse +50) can apply
         // their bonus in the preview now that the picker has committed
         // to single-target semantics.
-        if (config.baseDamage != null && config.baseDamage > 0) {
+        // Auch bei Grundschaden 0 (Rakah mit Quick Attack): The Master's Sword & Co. erhöhen ihn.
+        if (config.baseDamage != null && config.baseDamage >= 0) {
           const estDmg = Math.min(loadCardEffect(cardInstance.name)?.damageCap ?? Infinity, engine.estimateDamage(pi, cardInstance.heroIdx, config.baseDamage, config.damageType || 'normal', { isSingleTarget: true, heroOwner: cardInstance.heroOwner }));
-          if (estDmg !== config.baseDamage) {
+          if (estDmg !== config.baseDamage && (config.baseDamage > 0 || /(?<![\d.])0(?!\d)[^.\d\n]*\bdamage/.test(config.description || ''))) {
             const base = String(config.baseDamage);
             const est = String(estDmg);
-            const bonusNote = ` (${base}+${estDmg - config.baseDamage})`;
+            const bonusNote = estDmg > config.baseDamage ? ` (${base}+${estDmg - config.baseDamage})` : '';
             // Nur die Schadenszahl selbst: die Zahl vor „damage" (sonst die erste gleiche) — nicht dieselbe Ziffer in „1 × 50", „+ 50 × 2 Creatures" oder „30 dmg/turn".
             const vorDamage = new RegExp(`(?<![\\d.])${base}(?![\\d.]*\\d)(?=[^.\\d\\n]*\\bdamage)`), ganz = new RegExp(`(?<![\\d.])${base}(?!\\d)`);
             if (config.description) config.description = config.description.replace(vorDamage.test(config.description) ? vorDamage : ganz, est + bonusNote);
@@ -11396,6 +11397,7 @@ class GameEngine {
     // auch wenn Monia selbst nie wieder am Zug ist (tot/gefroren: ihr `onTurnStart` räumt dann nicht mehr).
     if (this.gs && (this.gs._moniaShieldActive != null || this.gs._moniaAngebote)) { delete this.gs._moniaShieldActive; delete this.gs._moniaShieldSource; delete this.gs._moniaAngebote; }   // W58a: auch die Angebote der Aufloesung
     if (this.gs && this.gs._spielerImmun) delete this.gs._spielerImmun;   // Balloons: die Spieler-Immunität endet mit der Auflösung
+    if (this._nachAllenZielen && !this.gs?._alleZieleLaeuft) this.queuePostChainAction(() => this.nachAllenZielenAbschliessen());   // Folgetreffer blieben aus (der Hero-Effekt schwieg inzwischen)
     if (this.gs && this.gs._alleMehrziel && !this.gs._alleZieleLaeuft) delete this.gs._alleMehrziel;   // Mehrziel-Schlag eines `trefferAlle`-Helden (Interference) endet mit der Auflösung
     if (this.gs && this.gs._moniaZweitwurf) delete this.gs._moniaZweitwurf;   // W80a: der fuer einen Zweitwurf beiseitegelegte Stand endet ebenfalls mit der Aufloesung
     if (this.gs && this.gs._kreaturFenster) delete this.gs._kreaturFenster;   // W71b: die Fenster-Buchführung von `kreaturBetroffen` endet mit der Auflösung
@@ -13135,12 +13137,27 @@ class GameEngine {
    * KOMPLETT aufgeloest ist — aller Schaden, alle Tode samt ihrer Trigger (Wanted Poster …) und die Klammer selbst sind durch.
    * Laeuft gerade ein Schlag (Klammer offen), wird `fn` vorgemerkt und beim Schliessen der AEUSSERSTEN Klammer NACH den Toden
    * abgearbeitet (`endMultiHit`); sonst `false` zurueck, und der Aufrufer wirkt sofort (Einzeltreffer unveraendert).
+   * Auch die Attack eines Heroes, der alle Ziele trifft (`gs._alleMehrziel`, Definitely not Andras), ist EIN Schlag (Entscheidung 83): die Wirkung wartet, bis das letzte Ziel
+   * getroffen ist (`nachAllenZielenAbschliessen`, gerufen von `alleZieleTreffen`).
    */
   nachFlaechenschlagTode(fn) {
+    if (typeof fn !== 'function') return false;
     const a = this._todesAufschub;
-    if (!a || typeof fn !== 'function') return false;
-    (a.nachTode || (a.nachTode = [])).push(fn);
+    if (a) { (a.nachTode || (a.nachTode = [])).push(fn); return true; }
+    if (!((this.gs?._alleMehrziel?.total || 0) >= 2)) return false;
+    (this._nachAllenZielen || (this._nachAllenZielen = [])).push(fn);
     return true;
+  }
+
+  /** Alle Ziele der laufenden Attack sind getroffen: die bis dahin aufgeschobenen Wirkungen (`nachFlaechenschlagTode`) laufen jetzt. */
+  async nachAllenZielenAbschliessen() {
+    const liste = this._nachAllenZielen;
+    if (!liste) return;
+    this._nachAllenZielen = null;
+    delete this.gs._alleMehrziel;
+    for (const fn of liste) {
+      try { await fn(); } catch (err) { console.error('[nachAllenZielen]', err.message); }
+    }
   }
 
   /** Aufschub schliessen; der aeusserste wickelt alle vorgemerkten Tode
@@ -26447,7 +26464,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!schutzAus && !opts.ignoreGateShield && inst.zone === ZONES.SUPPORT) {
       await this._triggerGateCheck(inst.controller ?? inst.owner, sourceObj?.name || null, this._gateQuelleVon(sourceObj, opts), null, inst);   // v1377
     }
-    const canApply = this.canApplyCreatureStatus(inst, statusName, sourceObj, { gwSourceOwner: opts.sourceOwner });   // W17b: Golden Wings braucht den Besitzer der Quelle
+    const canApply = this.canApplyCreatureStatus(inst, statusName, sourceObj, { gwSourceOwner: opts.sourceOwner, bypassImmune: opts.bypassImmune });   // W17b: Golden Wings braucht den Besitzer der Quelle
     // Play the source's intended animation BEFORE the immunity bail,
     // so omni-immune Creatures (Cardinal Beasts, Golden-Wings wearers,
     // …) still get the visual "hit" the picker selected them for —
@@ -26723,7 +26740,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         damage += Array.isArray(f) ? f.reduce((n, x) => n + (x?.runde === this.gs.turn ? (Number(x.bonus) || ANGER_BONUS) : 0), 0) : ANGER_BONUS;
       }
     }
-    return damage;
+    // Deckel des Heroes zuletzt („they can never deal more than 100 damage", Definitely not Andras) — wie am echten Treffer (`_attackDeckelFuer`)
+    return Math.min(damage, this._heldenAttackDeckel({ heroOwner: seite, heroIdx }, damageType) ?? damage);
   }
 
   // ─── BUFF SYSTEM ──────────────────────────
@@ -28080,7 +28098,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (frozen / stunned / negated) for one turn. Mirrors hero
     // `immune` blocking CC_STATUSES.
     const CC_IMMUNE_BUCKET = ['frozen', 'stunned', 'negated'];
-    if (inst.counters.cc_immune && CC_IMMUNE_BUCKET.includes(statusName)) return false;
+    if (inst.counters.cc_immune && !opts.bypassImmune && CC_IMMUNE_BUCKET.includes(statusName)) return false;   // `bypassImmune` wie bei `addHeroStatus` (dritter Ferocious Tiger Kick)
     // The canonical immunity counter name comes from `STATUS_EFFECTS
     // [statusName].immuneKey` — matches the hero-side check at line
     // 7620 and the convention card scripts use (`freeze_immune`,
@@ -61081,6 +61099,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     // Spielgestalter-Entscheidung 17.11.2026: der Schlag ist komplett aufgeloest (Schaden, Tode, Trigger) — jetzt erst die Wirkungen „danach" (Explosivo's Sword).
     for (const fn of (nachTode || [])) {
+      if (!this._todesAufschub && this.nachFlaechenschlagTode(fn)) continue;   // Definitely not Andras: noch nicht alle Ziele getroffen
       try { await fn(); } catch (err) { console.error('[nachFlaechenschlagTode]', err.message); }
     }
   }

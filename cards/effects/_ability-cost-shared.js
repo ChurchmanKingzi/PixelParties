@@ -93,6 +93,7 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
       out.push({
         id: e.id, type: 'equip', owner: e.owner, heroIdx: e.heroIdx, slotIdx: e.slotIdx,
         cardName: e.cardName, cardInstance: e.cardInstance,
+        ...(e._erlaubteInstanzen ? { _erlaubteInstanzen: e._erlaubteInstanzen } : {}),   // Darions Stapel: nur die Artifacts darin (Cloak of Edge zählt als Ability)
         _send: { kind: 'equip', inst: e.cardInstance },
       });
     }
