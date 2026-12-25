@@ -7829,7 +7829,7 @@ function sendGameState(room, playerIdx, extra) {
       return result;
     })() : [],
     ushabtiSummonable: room.engine ? (() => {
-      if (playerIdx !== gs.activePlayer) return [];
+      if (playerIdx !== gs.activePlayer || (gs.currentPhase !== 2 && gs.currentPhase !== 4)) return [];   // dieselben Phasen wie `summon_ushabti`
       const result = [];
       for (const inst of room.engine.cardInstances) {
         if (inst.zone !== 'surprise' || !inst.ushabtiPlaced) continue;
@@ -15190,6 +15190,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     }
     const _nullpreis = room.engine.nullpreisStand(pi, cardName);
     const _negStandArt = room.engine.negationsStand();
+    let _preisBezahlt = false;   // `preisVorWirkung` (Golden Bananas)
     let chainResult;
     try {
       chainResult = await room.engine.executeCardWithChain({
@@ -15200,6 +15201,12 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
         resolve: async () => {
           room.engine.armEffectAnnounce(cardName, pi, 'hand');   // v349
           try {
+            // Karten, die während der Auflösung Gold bringen und nie abbrechen: der Preis ist VORHER gezahlt, aber erst nach der Kette (negiert zahlt der gemeinsame Weg).
+            if (script.preisVorWirkung && cost > 0 && !script.manualGoldCost) {
+              if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
+              await room.engine._payCardCost(pi, cost, { cardName });
+              _preisBezahlt = true;
+            }
             const r = await room.engine.alsEinEffekt(() => script.resolve(room.engine, pi, [], [], room.engine._takePaidArtifactCost(cardName, pi)));
             if (r !== false) room.engine.announceActiveEffect();
             return r;
@@ -15238,7 +15245,7 @@ async function doUseArtifactEffect(room, pi, { cardName, handIndex, fromCreation
     if (!chainResult.negated) room.engine.verbraucheNullpreis(pi, cardName);
     else room.engine.nullpreisNachNegation(pi, cardName, _nullpreis);   // gespielt ist gespielt: auch negiert eingelöst
     if (!script.manualGoldCost) room.engine.consumeFreeArtifact(pi, cardName);   // Dajan: auch negiert eingelöst
-    if (cost > 0 && !script.manualGoldCost && !chainResult.negated) await room.engine._payCardCost(pi, cost, { cardName });
+    if (cost > 0 && !script.manualGoldCost && !chainResult.negated && !_preisBezahlt) await room.engine._payCardCost(pi, cost, { cardName });
     room.engine.goldAnkerSchliessen(pi, cardName);   // Kent-Ruling 2.12.2026: Zahlungsanker auch bei Negation schliessen
     room.engine.verbraucheArtefaktRabatt(pi);   // auch negiert: gespielt ist gespielt (Shu'Chaku)
 

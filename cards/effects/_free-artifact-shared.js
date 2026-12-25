@@ -374,7 +374,7 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
   if (areaInst && ort.besitzer() !== pi) areaInst.originalOwner = ort.besitzer();
 
   // ③ Kettenfenster + Wirkung (Gratis-Scope erst für die Wirkung selbst: die Reaktionen des Spielers sind nicht gratis)
-  let kette;
+  let kette, vorabBezahlt = false;
   try {
     kette = await engine.executeCardWithChain({
       fromBoard: !alsHand(o),   // aus dem DECK gespielt — kein Handspiel (The Master's Plan & Co.); „as if you played it from your hand" (`mitKosten`) schon
@@ -383,6 +383,7 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
       ...(script.manualGoldCost ? { kartenCost: engine.aufgedruckterCost(name, selectedIds, validTargets) } : {}),
       resolve: async () => (o.mitKosten ? (p, fn) => fn() : engine.kostenlosSpielen.bind(engine))(pi, async () => {
         if (zielend) await engine.gateVorZielen(pi, name, selectedIds, validTargets);
+        if (o.mitKosten && script.preisVorWirkung && preis > 0 && !script.manualGoldCost) { await engine._payCardCost(pi, preis, { cardName: name }); vorabBezahlt = true; }   // Golden Bananas: erst bezahlen, dann verdienen (wie server.js)
         engine._gratisArtifactInst = areaInst;
         try { return script.resolve ? await script.resolve(engine, pi, selectedIds, validTargets, ...(o.mitKosten ? [engine._takePaidArtifactCost(name, pi)] : [])) : undefined; } finally { engine._gratisArtifactInst = null; }
       }),
@@ -399,7 +400,7 @@ async function spieleNormal(engine, pi, name, key, source, o = {}) {
   if (o.mitKosten) engine._verwerfeArtefaktKosten();
   if (!kette.negated && (rr?.aborted || rr?.cancelled)) { if (o.mitKosten) engine.goldAnkerSchliessen(pi, name); ort.zurueck(); return false; }
   if (o.mitKosten) {
-    if (preis > 0 && !script.manualGoldCost && !kette.negated) await engine._payCardCost(pi, preis, { cardName: name });
+    if (preis > 0 && !script.manualGoldCost && !kette.negated && !vorabBezahlt) await engine._payCardCost(pi, preis, { cardName: name });
     engine.goldAnkerSchliessen(pi, name);
     engine.verbraucheArtefaktRabatt(pi);
   }

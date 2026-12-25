@@ -6886,7 +6886,7 @@ class GameEngine {
         if (!selectedIds || selectedIds.length === 0) {
           // Mark spell as cancelled so the handler can return the card to hand. Eine Pflichtwahl (`cancellable: false`) steht hinter dem Zusagepunkt:
           // ohne wählbares Ziel (Blinded, Stealth …) ist die Karte trotzdem gespielt, die Kosten sind bezahlt (wie in `promptMultiTarget`).
-          if (config.cancellable !== false && !config.noSpellCancel) gs._spellCancelled = true;
+          if (config.cancellable !== false) engine._zielwahlAbgelehnt(cardInstance, config);
           return null;
         }
         let selected = filteredTargets.find(t => t.id === selectedIds[0]) || null;
@@ -6909,7 +6909,7 @@ class GameEngine {
         if (selected && typeof config.onTargetChosen === 'function') {
           const proceed = await config.onTargetChosen(selected);
           if (!proceed) {
-            if (!config.noSpellCancel) gs._spellCancelled = true;
+            engine._zielwahlAbgelehnt(cardInstance, config);
             return null;
           }
         }
@@ -7527,7 +7527,7 @@ class GameEngine {
         if (!selectedIds || selectedIds.length === 0) {
           // `noSpellCancel` wie in `promptDamageTarget`: ein Abbruch ausserhalb eines Zaubers (Kreatureneffekt,
           // freiwillige Wahl des Gegners) darf keine Zauber-Abbruchmarke hinterlassen.
-          if (config.cancellable !== false && !config.noSpellCancel) gs._spellCancelled = true;
+          if (config.cancellable !== false) engine._zielwahlAbgelehnt(cardInstance, config);
           return [];
         }
 
@@ -7538,7 +7538,7 @@ class GameEngine {
         if (typeof config.nachZielwahl === 'function') {
           const _kostenOk = await config.nachZielwahl(selectedIds);
           if (!_kostenOk) {
-            if (config.cancellable !== false && !config.noSpellCancel) gs._spellCancelled = true;
+            if (config.cancellable !== false) engine._zielwahlAbgelehnt(cardInstance, config);
             return [];
           }
         }
@@ -18294,13 +18294,19 @@ class GameEngine {
 
   async _nachAbgangAbarbeiten() {
     if (this._nachAbgangLaeuft || !this._nachAbgang || this._nachAbgang.length === 0) return;
-    const faellig = this._nachAbgang.filter(e => e.inst.zone !== e.zone || !this.cardInstances.includes(e.inst));
+    const nehmen = () => {
+      const faellig = this._nachAbgang.filter(e => e.inst.zone !== e.zone || !this.cardInstances.includes(e.inst));
+      if (faellig.length) this._nachAbgang = this._nachAbgang.filter(e => !faellig.includes(e));
+      return faellig;
+    };
+    let faellig = nehmen();
     if (faellig.length === 0) return;
-    this._nachAbgang = this._nachAbgang.filter(e => !faellig.includes(e));
     this._nachAbgangLaeuft = true;
     try {
-      for (const e of faellig) {
-        try { await e.fn(); } catch (err) { console.error('[Engine] nachAbgang:', err.message); }
+      for (; faellig.length > 0; faellig = nehmen()) {   // auch, was während dieser Arbeit abging (Gold der Non-Fungible Monkee → Cheeky besiegt die nächste)
+        for (const e of faellig) {
+          try { await e.fn(); } catch (err) { console.error('[Engine] nachAbgang:', err.message); }
+        }
       }
     } finally {
       this._nachAbgangLaeuft = false;
@@ -46739,6 +46745,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Aufrufer: eine Ja/Nein-Frage, deren Titel eine Surprise-Karte ist,
     // ist die Frage „diese Surprise aktivieren?". Wer selbst ein linkes
     // Bild setzt, behaelt es.
+    if (promptData?.type === 'optionPicker' && promptData.message && !promptData.description) promptData = { ...promptData, description: promptData.message };   // der Client zeigt bei Antwortlisten nur `description`
     promptData = this._surpriseBildLinks(promptData);
     promptData = this._zonenBildLinks(promptData);
 
@@ -61261,6 +61268,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     if ((this._surpriseLauf || null) !== (log._sLauf || null)) return true;
     const cur = this._currentEffectSource;
     return !!cur?.cardName && cur.cardName !== name;
+  }
+
+  /**
+   * Eine Zielwahl wurde abgelehnt: der laufende Spell ist nur dann abgebrochen (Karte und Action zurück), wenn die auflösende Karte SELBST gefragt hat. Der ausgelöste „you may"-Effekt einer
+   * Karte auf dem Brett (Ferocious Jaguar Warrior, Loyal Terrier, Maya, Slippery Narw …) mitten in einem Spell ist nur für sich abgelehnt — der Spell bleibt gespielt.
+   */
+  _zielwahlAbgelehnt(karte, config = {}) {
+    if (config.noSpellCancel) return;
+    if ([ZONES.SUPPORT, ZONES.HERO, ZONES.AREA, ZONES.SURPRISE, ZONES.ABILITY, ZONES.PERMANENT].includes(karte?.zone) && this.fremdImGuss(karte)) return;
+    this.gs._spellCancelled = true;
   }
 
   _zielTrefferMerken(held, inst, aufgehoben) {

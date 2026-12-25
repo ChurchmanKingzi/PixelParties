@@ -286,7 +286,7 @@ module.exports = {
     if (((ps.supportZones[destHeroIdx] || [])[destSlot] || []).length > 0
         && !require('./_alice-shared').canShareInto(engine, kontrolleur, destHeroIdx, destSlot, inst, pi)) return false;
     if (engine.isSupportZoneLocked?.(pi, destHeroIdx, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) return false;   // Zonensperre der Zielspalte (s. `_getAdjacentFreeZones`)
-    if (engine.kreaturVersetzenGesperrt(inst, pi, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
+    if (engine.kreaturVersetzenGesperrt(inst, pi, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: kontrolleur }, sourceOwner: kontrolleur })) return false;   // Verursacher ist, wer die Skates nutzt, nicht die Brettseite. Engine-direkt: Sperren wie `actionMoveCard`
 
     // Fire the card reveal now
     if (savedReveal) {
@@ -295,7 +295,7 @@ module.exports = {
     }
 
     // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
-    if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Slippery Skates', owner: pi }, { sourceOwner: pi, detail: 'slide' }))) return false;
+    if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: kontrolleur }, { sourceOwner: kontrolleur, detail: 'slide' }))) return true;   // negiert: die Nutzung dieses Zugs ist verbraucht (wie Slippery Ice), kein Abbruch
 
     // Suppress damage numbers for the creature leaving its zone
     engine._broadcastEvent('creature_zone_move', { owner: pi, heroIdx, zoneSlot: srcSlot });
