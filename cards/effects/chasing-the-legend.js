@@ -33,6 +33,7 @@ function bedingung(gs, pi, engine, inst, source, amount) {
   if (!inst || inst.zone !== 'support' || inst.faceDown) return false;
   if (!(amount > 0)) return false;
   if (engine.handZugangGesperrt(engine.kartenBesitzerVon(inst))) return false;   // „cannot add cards to your hand" (wie Homecoming)
+  if (!engine.wirktAufKreatur(inst, pi, CARD_NAME) || engine.kreaturGegnerEffektImmun(inst, { name: CARD_NAME, owner: pi }, { sourceOwner: pi })) return false;   // unbeeinflusst (Blackport Soldier #55, Golden Wings, Black-Thorn Dragon …)
   return true;
 }
 
@@ -53,7 +54,7 @@ async function rettung(engine, pi, inst, source, amount) {
 
   // W64c: Kartentext "its OWNER's hand" (Ruling 29.8.: der urspruengliche Besitzer) - ausdruecklich dessen Hand, auch wenn der Kontrolleur ein anderer ist
   // (der allgemeine Bounce geht seit Al 23.10.2026 an den Kontrolleur; nur ein Text mit "owner's hand" nennt den Besitzer).
-  await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, toPlayer: engine.kartenBesitzerVon(inst) });
+  await engine.actionMoveCard(inst, 'hand', -1, -1, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi, toPlayer: engine.kartenBesitzerVon(inst) });   // Verursacher: sonst gälte die Quelle des Schadens (Shroomasaur)
 
   engine.log('chasing_the_legend', {
     player: gs.players[pi]?.username, creature: name,

@@ -41,6 +41,7 @@
 // ═══════════════════════════════════════════
 
 const { hatEffekt } = require('./_gained-effects-shared');
+const { baseCardName } = require('./_hooks');
 
 const ALICE_NAME = 'Alice, the Transfer Student';
 
@@ -53,11 +54,11 @@ const FANTASY_BUDDY_TEILNAME = 'Fantasy Buddy Token';
 
 /**
  * Der Name, unter dem eine Kreatur / ein Token Zonen teilt: Instanz mit `counters._fantasyBuddyToken` → „Fantasy Buddy Token", sonst ihr Name.
- * Akzeptiert eine Instanz (bevorzugt — auch fürs Bewegen bestehender Karten) oder einen Namen (dann unverändert).
+ * Akzeptiert eine Instanz (bevorzugt — auch fürs Bewegen bestehender Karten) oder einen Namen. „[B]"/„[W]" zählen nicht zum Namen.
  */
 function teilName(x) {
-  if (x && typeof x === 'object') return x.counters && x.counters._fantasyBuddyToken ? FANTASY_BUDDY_TEILNAME : x.name;
-  return x;
+  if (x && typeof x === 'object') return x.counters && x.counters._fantasyBuddyToken ? FANTASY_BUDDY_TEILNAME : baseCardName(x.name);
+  return x ? baseCardName(x) : x;
 }
 
 /**

@@ -93,7 +93,7 @@ module.exports = {
           description: 'Deal 50 damage to a target.',
           confirmLabel: '🌑 50 Damage!',
           confirmClass: 'btn-danger',
-          cancellable: true,
+          cancellable: false,   // pflichtwahl: „deal 50 damage to any target on the board" (kein „may")
         });
         if (!target) continue;
 

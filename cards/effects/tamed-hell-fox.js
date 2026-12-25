@@ -35,7 +35,7 @@ function isEffectSummon(ctx) {
 }
 
 async function pickOne(engine, pi, deck, exclude) {
-  const names = [...new Set(deck.filter(n => !exclude || !sameCardName(n, exclude)))];
+  const names = [...new Set(deck.filter(n => !exclude || !sameCardName(n, exclude)))].sort((a, b) => a.localeCompare(b));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
   if (names.length === 0) return null;
   const res = await engine.promptGeneric(pi, {
     type: 'cardGallery', title: CARD_NAME, showCard: CARD_NAME,
@@ -93,7 +93,7 @@ module.exports = {
       const _ereignis = await engine.aufdeckTutorEreignis(pi, gewaehlt, CARD_NAME);
       for (const n of gewaehlt) {
         if (_ereignis.geloescht.includes(n)) continue;
-        if (!(await engine.actionAddCardFromDeckToHand(pi, n, { reveal: !_ereignis.fensterGezeigt, source: CARD_NAME, sourceOwner: pi, _noKrates: true }))) return;
+        if (!(await engine.actionAddCardFromDeckToHand(pi, n, { reveal: !_ereignis.fensterGezeigt, source: CARD_NAME, sourceOwner: pi, _noKrates: true, shuffle: true }))) return;
       }
       if (!second) { engine.log('tamed_hell_fox', { player: ps.username, searched: [first] }); engine.sync(); return; }
 

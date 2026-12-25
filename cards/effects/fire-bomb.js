@@ -180,7 +180,7 @@ module.exports = {
           });
           if (inst) {
             await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'ability', fromHeroIdx: t.heroIdx });
-            engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
+            engine._untrackCard(inst.id);   // bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
             const fbDiscardPs = engine.gs.players[inst.originalOwner];
             if (fbDiscardPs) engine.legeInStapel(fbDiscardPs, 'discard', removed);
           } else {

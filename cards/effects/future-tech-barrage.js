@@ -141,7 +141,7 @@ module.exports = {
         // (`elem_lightning`) und zieht den Einschlag hinterher.
         for (let b = 0; b < BOLTS_JE_SCHUSS; b++) {
           engine._broadcastEvent('play_beam_animation', {
-            sourceOwner: pi, sourceHeroIdx: ctx.cardHeroIdx ?? 0, sourceZoneSlot: -1,
+            sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: ctx.cardHeroIdx ?? 0, sourceZoneSlot: -1,
             targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
             targetZoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx,
             color: '#9fdcff', glow: '#7cc4ff',

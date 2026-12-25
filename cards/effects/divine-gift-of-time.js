@@ -66,7 +66,7 @@ function queueTimeRescue(engine, ps, pi, names, viaPush) {
   // ★ W21a (Al, 20.10.2026: „ja"): ohne einen Wirker-Helden mit Magic Arts 2 (eigener oder uebernommener) wird die Karte nicht angeboten.
   if (!engine.hookReaktionWirkerVorhanden(pi, CARD_NAME)) return;
   // Defensive — bail if there are no rescuable names.
-  const cleaned = (names || []).filter(n => n && n !== CARD_NAME);
+  const cleaned = (names || []).filter(Boolean);   // auch eine zweite Gift of Time; die gespielte selbst fragt nie (`divineGift` ist dann verbraucht)
   if (cleaned.length === 0) return;
 
   if (engine.darkOceanBlocksReaction(pi, null)) return;   // Dark Ocean: keine Antwort auf den Effekt einer gegnerischen Creature
@@ -147,7 +147,7 @@ async function tryTimeRescue(engine, pi, ps, names, ausloeser) {
     : `${inDiscard.length} cards (${inDiscard.join(', ')}) were sent to your discard pile! Use Divine Gift of Time to add them all to your hand instead?`;
 
   const confirmed = await engine.promptGeneric(pi, {
-    type: 'confirm',
+    type: 'confirm',   // kein „may": Handkarte spielen entscheidet nur ihr Besitzer (nicht Gerrymander)
     title: CARD_NAME,
     message,
     confirmLabel: '⏳ Rewind!',

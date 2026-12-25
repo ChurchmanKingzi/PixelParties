@@ -392,7 +392,7 @@ module.exports = {
       gs._forcedCommitPlayer = pi;   // auch die Kostenwahl ist Pflicht
       try { await engine.zahleAktivierungskosten(subInst); }   // „… to use this Spell" (Cold Coffin, Eraser Beam): vor dem Kettenfenster, wie beim normalen Ausspielen
       finally { if (_zwangVorher != null) gs._forcedCommitPlayer = _zwangVorher; else delete gs._forcedCommitPlayer; }
-      const _pk = await engine.performKettenfenster({ cardName: oppChoice, pi, heroIdx, heroOwner: feld, ausHand: false });
+      const _pk = await engine.performKettenfenster({ cardName: oppChoice, pi, heroIdx, heroOwner: feld, ausHand: false, stufeEgal: true });
       if (_pk.negated) gs._spellNegatedByEffect = true;
       _negiertGeloescht = !!_pk.negatedToDeleted;
       engine._pushResolvingPlay(oppChoice);

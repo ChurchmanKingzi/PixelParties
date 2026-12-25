@@ -29,6 +29,7 @@ module.exports = {
   cpuResponse(engine, kind, payload) { return ofKingsCpuAnswer(engine, kind, payload); },
   activeIn: ['support'],
   isPostTargetBoardReaction: true,
+  brauchtWeitereZiele: true,   // Attacks, die ihre Ziele einzeln treffen (Ricochet, Ultimate Destroyer Punch), melden sich über `engine.mehrzielFenster`
 
   postTargetBoardCondition(gs, pi, engine, targets, source, inst, info) {
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;
@@ -50,6 +51,13 @@ module.exports = {
       } else if (t.heroIdx != null && t.heroIdx >= 0 && t.type !== 'equip' && t.type !== 'creature') {
         if (engine.grantEffectImmunity(t.owner, t.heroIdx, source, { ueberFenster: true })) granted++;
       }
+    }
+    // Unberührt sind ALLE eigenen Targets, auch die, die gerade nicht in der Liste stehen: eine von Board of Kings gedeckte Creature fehlt dort, und ihre Deckung fällt weg,
+    // sobald ihr Nachbar durch den Rook selbst unberührt ist (Heat Wave).
+    for (const inst of engine.cardInstances) {
+      if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== pi) continue;
+      if (!engine.istTarget(inst) || engine.creatureHasEffectImmunity(inst)) continue;
+      if (engine.grantCreatureEffectImmunity(inst, source, { ueberFenster: true, unberuehrt: true })) granted++;
     }
     if (granted === 0) return;
     await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source });

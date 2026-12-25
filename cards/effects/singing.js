@@ -154,7 +154,9 @@ function _isMeguHosted(engine, seite, heroIdx) {
 
 function _getAllSingableCreatures(engine, gs, pi, heroIdx, level, feld = pi) {
   const held = { heroIdx, heroOwner: feld };
-  const opponents = _benutzbareKreaturen(engine, gs, pi, engine.opponentOf(pi), level, held, false);
+  const alle = _benutzbareKreaturen(engine, gs, pi, engine.opponentOf(pi), level, held, false);
+  const waehlbar = new Set(engine.kreaturenNachSpott(alle.map(c => c.inst), pi, CARD_NAME));   // Doomed Town Guard: „can't choose other Creatures"
+  const opponents = alle.filter(c => waehlbar.has(c.inst));
   if (!_isMeguHosted(engine, feld, heroIdx)) return opponents;
   return opponents.concat(_benutzbareKreaturen(engine, gs, pi, pi, level, held, true));
 }

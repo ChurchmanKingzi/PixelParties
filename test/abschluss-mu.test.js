@@ -1,0 +1,17 @@
+'use strict';
+// „Trials and Tribulations": Funde der Abschlussprüfung (23.12.2026), gespielt als kleine Partien (`abschluss-mu.spielweg.js`, eigener Prozess).
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const lauf = spawnSync(process.execPath, [path.join(__dirname, 'abschluss-mu.spielweg.js')], { encoding: 'utf-8', timeout: 180000, env: { ...process.env, PP_ST_SIM: '1' } });
+const zeile = (lauf.stdout || '').split('\n').find(l => l.startsWith('ERGEBNIS '));
+const E = zeile ? JSON.parse(zeile.slice(9)) : null;
+const gleich = (name, k, soll) => test(name, () => assert.deepEqual(E[k], soll));
+
+test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
+  assert.ok(E, `kein Ergebnis: ${(lauf.stderr || '').slice(-2000)}`);
+  for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
+});
+gleich('Vampire on Fire gegen Sculpture Theft: die gestohlene Creature kommt vom Brett (Hinzufügen) und liegt danach im Gelöscht-Stapel ihres BESITZERS; Charme nimmt aus der Hand (kein Hinzufügen, 17.12.), dort öffnet sich nichts', 'diebstahlGeloescht', {"sculpture": [["Rocky Slime"], [], false, "", ["Vampire on Fire"], 0], "charme": [["Vampire on Fire"], true, 0]});

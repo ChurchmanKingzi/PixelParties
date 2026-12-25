@@ -38679,6 +38679,9 @@ function CardReorderPrompt({ ep, onRespond }) {
   );
 }
 
+/** „[B]"/„[W]" gehören nicht zum Namen (wie `baseCardName` am Server). */
+function kartenGrundname(n) { return String(n || '').replace(/\s*\[(B|W)\]$/, ''); }
+
 function CardGalleryMultiPrompt({ ep, onRespond }) {
   const cards = ep.cards || [];
   // `ep.validCounts` (optional): array of integers — only those exact
@@ -38763,7 +38766,6 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
   // v630: `exactBudget` (Weather Orchestra) zaehlt die Kosten wie `maxBudget`
   // und graut alles aus, was die Restsumme ueberschreitet — der Spieler
   // sieht damit nur Karten, die noch auf genau den Zielwert fuehren koennen.
-  const grundname = (n) => String(n || '').replace(/\s*\[(B|W)\]$/, '');   // „[B]"/„[W]" gehören nicht zum Namen (wie `baseCardName` am Server)
   const _budgetCap = maxBudget != null ? maxBudget : (ep.exactBudget != null ? ep.exactBudget : null);
   const totalCost = _budgetCap != null
     ? selected.reduce((sum, idx) => sum + (cards[idx]?.[costKey] || 0), 0)
@@ -38838,8 +38840,8 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
       // Artifacts" — ein Name darf nur einmal in der Auswahl sein, auch
       // wenn er aus mehreren Quellen (Hand/Deck/Discard) angeboten wird.
       if (ep.distinctNames) {
-        const nm = grundname(cards[idx]?.name);
-        if (nm && prev.some(i => grundname(cards[i]?.name) === nm)) return prev;
+        const nm = kartenGrundname(cards[idx]?.name);
+        if (nm && prev.some(i => kartenGrundname(cards[i]?.name) === nm)) return prev;
       }
       // Per-type cap check.
       if (galleryCardTypes && galleryTypeLimits) {
@@ -38975,7 +38977,7 @@ function CardGalleryMultiPrompt({ ep, onRespond }) {
               const entryCost = entry[costKey] || 0;
               const wouldExceedBudget = _budgetCap != null && !isSel && totalCost + entryCost > _budgetCap;
               // distinctNames (v629): derselbe Name aus einer anderen Quelle ist ausgegraut.
-              const dupName = !!ep.distinctNames && !isSel && selected.some(si => grundname(cards[si]?.name) === grundname(entry.name));
+              const dupName = !!ep.distinctNames && !isSel && selected.some(si => kartenGrundname(cards[si]?.name) === kartenGrundname(entry.name));
               // Per-type cap: grey out a card once its type's limit is
               // fully selected (Idej Lords picking Projections + Blades).
               const wouldExceedTypeCap = (() => {
@@ -43981,7 +43983,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     };
     const creatures = slot.filter(isCreatureName);
     if (creatures.length === 0) return false;
-    return creatures.every(n => n === cardName);
+    return creatures.every(n => kartenGrundname(n) === kartenGrundname(cardName));   // [B]/[W] = derselbe Name
   };
 
   /** Erster Platz dieses Helden, auf den `cardName` dazustossen darf. */
@@ -44523,7 +44525,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       let willChange;
       if (handPickSelected.has(idx)) {
         willChange = true; // Deselection always succeeds.
-      } else if (nameLockActive && me.hand[idx] !== lockedName) {
+      } else if (nameLockActive && kartenGrundname(me.hand[idx]) !== kartenGrundname(lockedName)) {
         willChange = false; // Different name — locked out.
       } else if (handPickSelected.size + handPickSelectedCz.size >= maxSelect) {
         willChange = false;
@@ -44548,7 +44550,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         if (gameState.effectPrompt.nameLockOnFirstSelect && next.size > 0) {
           let lockedName2 = null;
           for (const si of next) { lockedName2 = me.hand[si]; break; }
-          if (lockedName2 && me.hand[idx] !== lockedName2) return prev;
+          if (lockedName2 && kartenGrundname(me.hand[idx]) !== kartenGrundname(lockedName2)) return prev;
         }
         if (thisType && typeLimits[thisType] !== undefined) {
           let selectedOfType = 0;
@@ -45397,7 +45399,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         let creatureCasterInstId = null;
         if (card.cardType === 'Spell') {
           const casters = (gameState.creatureSpellCasters || [])
-            .filter(c => (c.eligibleHandCards || []).includes(card.name));
+            .filter(c => (c.owner ?? myIdx) === myIdx && (c.eligibleHandCards || []).includes(card.name));   // eine übernommene Kreatur liegt drüben: Klick auf die Karte
           if (casters.length > 0) {
             const supEls2 = document.querySelectorAll('[data-support-zone]');
             for (const el of supEls2) {
@@ -63619,7 +63621,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (handPickSelected.size === 0) return false;
                   let lockedName = null;
                   for (const si of handPickSelected) { lockedName = me.hand[si]; break; }
-                  return lockedName != null && me.hand[item.origIdx] !== lockedName;
+                  return lockedName != null && kartenGrundname(me.hand[item.origIdx]) !== kartenGrundname(lockedName);
                 })();
                 // zonePick hand-highlight (Mischief Invasion's
                 // per-Creature summon loop, and any future card that

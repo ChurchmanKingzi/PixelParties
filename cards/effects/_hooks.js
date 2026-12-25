@@ -775,6 +775,12 @@ function isSummonablePileCreature(cd, cardName) {
 }
 
 /**
+ * Für Erhöhungen, Halbierungen und Sperren in der Schadens-Hook-Runde (`x` = ctx oder Creature-Eintrag): kommt hier noch Schaden an? Nie `amount > 0` fragen — der Betrag ist schon um die
+ * festen Abzüge früherer Zuhörer gesenkt (Tempeste −100); wer dann aussteigt, macht das Ergebnis von der Reihenfolge der Zuhörer abhängig („Punkt vor Strich").
+ */
+const schadenKommt = (x) => (typeof x?.trifft === 'boolean' ? x.trifft : x?.amount > 0);
+
+/**
  * A Creature has a "numeric level" when its `level` field is a finite,
  * non-negative number. Regular Creatures have levels 0..5 (Lv0 is a real,
  * common category — Aggressive Town Guard, Pure Advantage Camel,
@@ -1298,6 +1304,11 @@ function sameCardName(a, b) {
   return baseCardName(a) === baseCardName(b);
 }
 
+/** „a copy of it"/„cards with the same name" in einem Stapel (Namensliste): alles, was wie `name` heißt, die genau gleiche Fassung ([B]/[W]) zuerst. Gezählt UND bewegt wird diese Liste. */
+function gleichnamige(liste, name) {
+  return (liste || []).filter(k => sameCardName(k, name)).sort((a, b) => (b === name) - (a === name));
+}
+
 /** „with different names": aus der Liste (Namen oder Einträge, `nameVon`) je Grundname nur der erste — für die Zahl verschiedener Namen und für die Antwort einer Mehrfachgalerie (`distinctNames: true`). */
 function jeNameEinmal(liste, nameVon = (x) => x) {
   const gesehen = new Set();
@@ -1460,12 +1471,12 @@ module.exports = {
   heldSeite,
   selbstsenkungZaehlt,
   BLIND_STATUSES,
-  baseCardName, sameCardName, jeNameEinmal, cardVariantTag,
+  baseCardName, sameCardName, gleichnamige, jeNameEinmal, cardVariantTag,
   SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES,
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,
   getParalysisStatuses, getTargetingBlockingStatuses, getStatusDamageSourceNames, BUFF_EFFECTS,
-  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, istSurpriseKreatur, isPileCreature, hasNumericCreatureLevel, isCreatureNegated,
+  hasArchetype, offeneSupportNamen, hasCardType, hasSpellSchool, SPELL_SCHOOL_ABILITIES, spellSchoolAbilitiesOn, isArtifactCreature, istSurpriseKreatur, isPileCreature, hasNumericCreatureLevel, schadenKommt, isCreatureNegated,
   heroCanBeEquipped,
   zeitweiseUebernommen, kontrollRechteVon,
   KONTROLL_RECHTE,

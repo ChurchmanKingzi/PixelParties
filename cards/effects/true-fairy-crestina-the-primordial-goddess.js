@@ -300,7 +300,7 @@ module.exports = {
       heldenSperreSetzen(gs, 'crestina-negate', pi);
       // Ausgelöste Negation: der Gegner darf antworten (Unguarded Gate); die gelöschte Karte und das Einmal-Limit bleiben bezahlt.
       if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.cardHeroIdx, { quelle: ctx.source, negiert: 'schaden' })) return;
-      ctx.cancelled = true;
+      if (!ctx.cannotBeNegated) ctx.setAmount(0);   // „negate that damage": nur der Schaden, Zusatzwirkungen (Freeze von Icebolt …) bleiben
       engine._broadcastEvent('play_zone_animation', {
         type: 'guardian_shield', owner: pi, heroIdx: (ps.heroes || []).indexOf(ziel),
       });

@@ -58,6 +58,7 @@ const CARD_NAME = 'Taio, Absorber of the Mountain\'s Heart';
 const HOPT_KEY  = 'taio-mountains-heart-followup';
 
 module.exports = {
+  jeSpellEinmal: 'Destruction Magic',   // Chaos Magic und der Destruction Spell, zu dem sie wurde, sind EIN Spell (Engine `_wurdeZu`)
   activeIn: ['hero'],
 
   // Als Vorgabe 29.9.: `heroOwner` = Brettseite eines geliehenen Helden.
@@ -204,7 +205,7 @@ function _collectCandidates(engine, pi, heroIdx, kind, feld = pi) {
   // manually. Order mirrors the helper's checks so future additions
   // to the eligibility contract stay easy to backport here.
   if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return out;   // Knight of Kings [B]: nur die Hand
-  for (const name of ps.mainDeck || []) {
+  for (const name of [...(ps.mainDeck || [])].sort((a, b) => a.localeCompare(b))) {   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     if (seen.has(`${name}|deck`)) continue;
     const cd = cardDB[name];
     if (!cd) continue;

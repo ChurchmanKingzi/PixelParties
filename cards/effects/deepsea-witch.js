@@ -68,6 +68,7 @@ module.exports = {
         seen.add(name);
         eligible.push({ name, source: 'deck' });
       }
+      eligible.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge: nach einem Abbruch wird nicht gemischt
       if (eligible.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (!(await promptOptionalOnSummon(ctx, CARD_NAME,

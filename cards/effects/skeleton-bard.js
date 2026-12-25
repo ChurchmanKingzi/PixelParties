@@ -7,18 +7,18 @@
 //  once per turn effect an additional time. You can only activate
 //  this effect of "Skeleton Bard" once per turn.
 //
-//  "Additional time" is read literally — the chosen Creature's
-//  `onCreatureEffect` is invoked directly with a fresh ctx, which the
-//  engine's per-instance creature-effect HOPT does NOT consume
-//  (HOPT is only stamped when the engine's normal activation pipeline
-//  in server.js fires the effect). So the chosen Creature can still
-//  fire its own normal 1/turn use, plus this Bard-driven fire.
+//  "Additional time" is read literally — the chosen Creature's effect runs
+//  through `engine.reactivateCreatureEffect`, which does NOT consume its
+//  per-instance HOPT: it can still fire its own normal 1/turn use, plus this
+//  Bard-driven fire. The chosen Creature is the one using the effect (its
+//  Spell's caster, the target of a retaliation), never the Bard.
 //
 //  Hard once-per-turn (player-level): only ONE Skeleton Bard's effect
 //  can fire each turn no matter how many Bards are on the board.
 //  Stored at `gs.hoptUsed['skeleton-bard:<pi>']`. Stamped only after
 //  the encore actually commits — cancelling the target prompt or
-//  picking nothing leaves the slot free to retry.
+//  picking nothing leaves the slot free to retry. A NEGATED activation or
+//  encore uses it up.
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
@@ -57,19 +57,8 @@ function eligibleTargets(engine, pi, selfId) {
     const script = loadCardEffect(effectName);
     if (!script?.creatureEffect) continue;
     if (typeof script.onCreatureEffect !== 'function') continue;
-    if (engine.isCreatureActiveEffectLocked(inst)) continue;   // W14b (Q152): Unwanted Audience sperrt den aktiven Effekt
-    // W16c (A05-19): negierte/eingefrorene/betaeubte Kreaturen haben keinen nutzbaren Effekt - auch keine "zusaetzliche" Nutzung.
-    if (engine.isCreatureEffectSuppressed(inst)) continue;
-    if (typeof script.canActivateCreatureEffect === 'function') {
-      let activatable = false;
-      try {
-        const probeCtx = engine._createContext(inst, { event: 'bardEncoreProbe' });
-        activatable = !!script.canActivateCreatureEffect(probeCtx);
-      } catch {
-        activatable = false;
-      }
-      if (!activatable) continue;
-    }
+    // Dieselben Sperren wie die Wiederholung selbst: Unwanted Audience, negiert/Frozen/Stunned, „cannot be used another time this turn", eigene Aktivierungsbedingung.
+    if (!engine.kreaturWiederholungMoeglich(inst)) continue;
     out.push(inst);
   }
   return out;
@@ -89,6 +78,13 @@ module.exports = {
     // Bard, which still leaves multiple Bards each firing once.
     if (engine.gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === engine.gs.turn) return false;
     return eligibleTargets(engine, pi, ctx.card?.id).length > 0;
+  },
+
+  /** „You can only activate this effect of "Skeleton Bard" once per turn": auch eine NEGIERTE Aktivierung verbraucht das gemeinsame Limit aller Bards. `true` = zusätzlich die Rundensperre der Kopie. */
+  stempelNegierteAktivierung(engine, inst, { pi } = {}) {
+    if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
+    engine.gs.hoptUsed[`${HOPT_KEY}:${pi ?? inst.controller ?? inst.owner}`] = engine.gs.turn;
+    return true;
   },
 
   async onCreatureEffect(ctx) {
@@ -131,25 +127,17 @@ module.exports = {
     if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
     engine.gs.hoptUsed[`${HOPT_KEY}:${pi}`] = engine.gs.turn;
 
-    // Fire the chosen creature's effect directly. Build its ctx via
-    // the engine's standard helper so its onCreatureEffect sees a
-    // normal-shaped context. We DON'T claim the engine's
-    // creature-effect HOPT for this fire — Bard's "additional time"
-    // shouldn't burn the creature's own once-per-turn slot.
-    const effectName = targetInst.counters?._effectOverride || targetInst.name;
-    const script = loadCardEffect(effectName);
-    if (!script?.onCreatureEffect) return false;
-
-    const targetCtx = engine._createContext(targetInst, { event: 'bardEncore' });
+    // Die gewählte Creature benutzt ihren Effekt selbst (Quelle, Anwender eines Spells, Vergeltung); abbrechbar, solange sie nichts getan hat.
+    const negStand = engine.negationsStand();
     let resolved = false;
     // Infighting (fremde Zielwahl): der kopierte Effekt laeuft weiter unter der Zielwahl des Infighting-Nutzers; das Skelett selbst ist dort kein Ziel (`fremdeZielwahlGast`).
     const gastEnde = engine.fremdeZielwahlGast ? engine.fremdeZielwahlGast(targetInst) : () => {};
     try {
-      const r = await script.onCreatureEffect(targetCtx);
-      resolved = r !== false;
+      resolved = await engine.reactivateCreatureEffect(targetInst, pi, { abbrechbar: true });
     } catch (err) {
       console.error(`[Skeleton Bard] re-fire of '${targetInst.name}' threw:`, err.message);
     } finally { gastEnde(); }
+    if (!resolved && engine.negiertSeit(negStand)) resolved = true;   // negiert ist benutzt
 
     // If the chosen Creature's own onCreatureEffect bailed out
     // (cancelled an inner prompt, no valid target after recheck,

@@ -69,8 +69,8 @@ module.exports = {
       return;
     }
 
-    // Search the deck (any card).
-    const cards = [...new Set(ps.mainDeck)].map(name => ({ name, source: 'deck' }));
+    // Search the deck (any card) — nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt).
+    const cards = [...new Set(ps.mainDeck)].sort((a, b) => a.localeCompare(b)).map(name => ({ name, source: 'deck' }));
     const choice = await engine.promptGeneric(pi, {
       type: 'cardGallery', cards,
       searchToHand: true,   // v1119: Suche AUF DIE HAND

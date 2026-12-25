@@ -311,6 +311,8 @@ module.exports = {
     // steckt schon im Angebot (`isCreatureSummonable` in `getEligibleCreatures`); die Pflicht-KOSTEN der Karte („Sacrifice … to summon this Creature": Blue-Ice Dragon, Foresta, The Egg of
     // God, Dragon Pilot, Pollution Piranha …) bezahlt die Necromancy hier — VOR jeder Animation, abbrechbar (dann bleibt die Aktivierung unverbraucht). Die Necromancy ist selbst die
     // Zusatzaktion; „may"-Alternativwege der Karte fragen nicht.
+    // „summon it with this Hero as an additional Action": der Aktionspreis des Heroes (Saint Nicolas) wird fällig — wie bei jeder Action, übergeben nach der Beschwörung (auch einer negierten).
+    if (!(await engine.payHeroActionCost(feld, heroIdx))) return false;
     const kosten = await engine.zahleEffektBeschwoerKosten(creatureName, feld, chosenZone.heroIdx, chosenZone.slotIdx, {
       source: 'Necromancy', controller: pi,
       hookExtras: engine.ablageHookExtras({ _summonedByNecromancy: true, _necromancyLevel: level }),
@@ -319,10 +321,11 @@ module.exports = {
       // 500 Piranhas legt sich in `beforeSummon` selbst auf das gegnerische Brett (wie bei den Pile-Wegen): nur noch die Ablage abrechnen.
       const abSelbst = await engine.ablageEntnahme(pi, pi, creatureName, { source: 'necromancy' });
       if (abSelbst) engine.ablageLandung(kosten.selbstGelegt, abSelbst, 'summon');
+      await engine.commitHeroActionCost(feld, heroIdx);
       engine.sync();
       return true;
     }
-    if (!kosten.ok) return false; // Kosten abgebrochen/nicht zahlbar — don't claim HOPT
+    if (!kosten.ok) { await engine.refundHeroActionCost(feld, heroIdx); return false; } // Kosten abgebrochen/nicht zahlbar — don't claim HOPT
 
     // ── Effect resolves here ──
 
@@ -344,7 +347,7 @@ module.exports = {
     // v1389: Entnahme über die EINE Ablage-Stelle (Sperre für
     // Gigantisaur/Ifrit, Lethe-Stempel) — die Inszenierung bleibt hier.
     const ab = await engine.ablageEntnahme(pi, pi, creatureName, { source: 'necromancy' });
-    if (!ab) return false; // Safety — card no longer in discard / nicht belebbar
+    if (!ab) { await engine.refundHeroActionCost(feld, heroIdx); return false; } // Safety — card no longer in discard / nicht belebbar
 
     // Place into support zone
     const hi = chosenZone.heroIdx;
@@ -404,7 +407,8 @@ module.exports = {
     };
     if (await engine.eigenLandungNegiert(inst, pi, { besitzer: ab.pileOwner })) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
       await meldeAufgeloest();   // Necromancy wurde benutzt (Lethe: 1 von 3 Einsätzen, Level-Welle)
-      await engine.meldeNegierteBeschwoerung(pi, heroIdx, creatureName, feld);
+      await engine.commitHeroActionCost(feld, heroIdx);
+      await engine.meldeNegierteBeschwoerung(pi, heroIdx, creatureName, feld, { heldenpreisBezahlt: true });
       return true;
     }
 
@@ -493,13 +497,14 @@ module.exports = {
     });
     await engine.runHooks('onAdditionalActionUsed', {
       actionType: 'creature', source: 'Necromancy', playerIdx: pi,
-      cardName: creatureName, heroIdx: hi,
+      cardName: creatureName, heroIdx: hi, heroOwner: feld,
       _skipReactionCheck: true,
     });
 
     // „as an additional Action": die ausgeführte Aktion melden (Pharaoh, Hat of Madness, The Stormblade …) und unter Mission of the Light Brigade die Ladung buchen.
-    await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, creatureName, inst, feld);
+    await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, creatureName, inst, feld, { heldenpreisBezahlt: true });
 
+    await engine.commitHeroActionCost(feld, heroIdx);
     await meldeAufgeloest();
 
     engine.sync();

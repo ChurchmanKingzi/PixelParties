@@ -190,7 +190,7 @@ async function _heldUmleitung(ctx, istTrue) {
   // DON'T mark HOPT, so a later damage instance this turn can still
   // be redirected.
   const choice = await engine.promptGeneric(ctrl, {
-    type:        'confirm',
+    type:        'confirm', gerrymanderEligible: true,
     title:       CARD_NAME,
     message:     _umleitungsText(redirected, ctx.amount, target.name || 'your Hero', additiv),
     confirmLabel: additiv ? '✨ Yes, take it too!' : '✨ Yes, redirect!',
@@ -337,7 +337,7 @@ module.exports = {
         const additiv = istTrue || !!e.cannotBeReduced;
 
         const choice = await engine.promptGeneric(ctrl, {
-          type:        'confirm',
+          type:        'confirm', gerrymanderEligible: true,
           title:       CARD_NAME,
           message:     _umleitungsText(redirected, e.amount, e.inst.name, additiv),
           confirmLabel: additiv ? '✨ Yes, take it too!' : '✨ Yes, redirect!',

@@ -36,7 +36,7 @@ function wegGesperrt(engine, inst, pi) {
 const {
   COSMIC_DEPTHS_CREATURES, COSMIC_DEPTHS_ANY,
   changeCounterCardsOnSide, getChangeCounters,
-  isCosmicCard, canSummonInvaderViaSource, invaderLimitAllows,
+  isCosmicCard, canSummonInvaderViaSource, invaderLimitAllows, deckPlatzMitLevel,
 } = require('./_cosmic-shared');
 
 const CARD_NAME = 'Life-Searcher from the Cosmic Depths';
@@ -47,6 +47,16 @@ function totalChangeCountersOnSide(engine, pi) {
   let total = 0;
   for (const t of changeCounterCardsOnSide(engine, pi)) total += t.count;
   return total;
+}
+
+/** Mögliche Nachfolger im Deck: „1 level higher than this Creature", 1-Invader-Limit und Beschwörungssperren schon geprüft (sonst ginge die Karte beim Platzieren verloren). */
+function nachfolger(engine, inst, pi) {
+  const cardDB = engine._getCardDB();
+  const targetLvl = engine.kreaturLevelJetzt(inst) + 1;
+  const upgrades = (engine.gs.players[pi]?.mainDeck || []).filter((n, i) => COSMIC_DEPTHS_CREATURES.has(n) && cardDB[n]
+    && engine.kreaturStufeIn(pi, n, 'deck', i) === targetLvl
+    && canSummonInvaderViaSource(n, CARD_NAME) && invaderLimitAllows(engine, pi, n) && !engine.getSummonBlockedFor(pi, n));
+  return { targetLvl, upgrades };
 }
 
 module.exports = {
@@ -71,7 +81,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       if (!ps) return;
-      if ((ps.hand || []).length === 0 || searchBlocked(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
+      if (engine.handSizeWithoutResolving(pi) === 0 || searchBlocked(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       // Search-target check: any Cosmic Depths card present in the deck.
       const eligible = (ps.mainDeck || []).filter(n => COSMIC_DEPTHS_ANY.has(n));
@@ -187,18 +197,7 @@ module.exports = {
 
     // Need a lvl+1 (= Lv4) CD Creature in deck. Lv4 is Invader, and
     // Life-Searcher IS a Cosmic card, so the Invader gate passes.
-    const cardDB = engine._getCardDB();
-    const myLvl = engine.kreaturLevelJetzt(inst);
-    const targetLvl = myLvl + 1;
-    const upgrades = (ps.mainDeck || []).filter(n => {
-      if (!COSMIC_DEPTHS_CREATURES.has(n)) return false;
-      const cd = cardDB[n];
-      if (!cd || engine.kreaturStufeIn(pi, n, 'deck') !== targetLvl) return false;
-      // 1-Invader-Limit schon bei der Auswahl, sonst geht die Karte beim Platzieren verloren.
-      return canSummonInvaderViaSource(n, CARD_NAME) && invaderLimitAllows(engine, pi, n);
-    });
-    if (upgrades.length === 0) return false;
-    return true;
+    return nachfolger(engine, inst, pi).upgrades.length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -219,16 +218,7 @@ module.exports = {
     if (wegGesperrt(engine, inst, pi)) return false;
     if (!engine.zoneFreiNachKostenzahlung(seite, inst.heroIdx, inst.zoneSlot, inst)) return false;   // W64a: Alice-Stapel kein Ziel (s. canActivateCreatureEffect)
 
-    const cardDB = engine._getCardDB();
-    const myLvl = engine.kreaturLevelJetzt(inst);
-    const targetLvl = myLvl + 1;
-    const upgrades = (ps.mainDeck || []).filter(n => {
-      if (!COSMIC_DEPTHS_CREATURES.has(n)) return false;
-      const cd = cardDB[n];
-      if (!cd || engine.kreaturStufeIn(pi, n, 'deck') !== targetLvl) return false;
-      // 1-Invader-Limit schon bei der Auswahl, sonst geht die Karte beim Platzieren verloren.
-      return canSummonInvaderViaSource(n, CARD_NAME) && invaderLimitAllows(engine, pi, n);
-    });
+    const { targetLvl, upgrades } = nachfolger(engine, inst, pi);
     if (upgrades.length === 0) return false;
 
     const counts = {};
@@ -238,8 +228,7 @@ module.exports = {
       .map(([name, count]) => ({ name, source: 'deck', count }));
 
     const pick = await engine.promptGeneric(pi, {
-      type: 'cardGallery',
-        searchToHand: true,   // v1119: Suche AUF DIE HAND
+      type: 'cardGallery',   // kein `searchToHand`: die Creature kommt aufs Brett, Siege und Hand-Sperren verbieten das nicht
       cards: gallery,
       title: CARD_NAME,
       description: `Shuffle ${CARD_NAME} back into your deck, then place a Lv${targetLvl} "Cosmic Depths" Creature into the same Support Zone.`,
@@ -289,13 +278,13 @@ module.exports = {
       return true;
     }
 
-    const upIdx = (ps.mainDeck || []).indexOf(chosen);
+    const upIdx = deckPlatzMitLevel(engine, pi, chosen, targetLvl);
     if (upIdx < 0) {
       engine.log('life_searcher_fizzle', { player: ps.username, reason: 'no_upgrade_post_shuffle' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });   // v1360
       return true;
     }
-    if (!(await engine.deckEntnahme(ps,  upIdx, { source: CARD_NAME }))) {   // v820: Stapel-Schicht
+    if (!(await engine.deckEntnahme(ps, upIdx, { source: CARD_NAME, genauDiese: true }))) {   // v820: Stapel-Schicht
       engine.log('life_searcher_fizzle', { player: ps.username, reason: 'deck_locked' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'deck_locked' });   // v1360
       return true;

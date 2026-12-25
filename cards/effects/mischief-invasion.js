@@ -72,7 +72,7 @@ function _heroCanHostCreature(engine, pi, heroIdx, cd, ctrl = pi) {
   {
     const s = hero.statuses || {};
     // Welle 12 (Al): Negated sperrt nicht (nur Frozen/Stunned/Bound/Webbed); die harte Form begrenzt ueber `heroMeetsLevelReq` auf Stufe 0.
-    if (s.frozen || s.stunned || s.bound || s.webbed) return false;
+    if (s.frozen || s.stunned || s.bound || s.webbed || s.berserked) return false;
   }
   if (!engine.isCreatureSummonable(cd.name, pi, heroIdx, { beschwoerer: ctrl })) return false;   // eigene Bedingungen; Surprise-Creatures (Banner Bearer) nur verdeckt
   if (!engine.heroMeetsLevelReq(pi, heroIdx, cd)) return false;
@@ -124,6 +124,18 @@ function _fremdeZonen(engine, pi, name) {
   return out;
 }
 
+/** Darf irgendein Hero, den `pi` kontrolliert, diese Karte beschwören (ohne Blick auf seine eigenen Zonen)? */
+function _hatBeschwoerer(engine, pi, cd) {
+  return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => _heroCanHostCreature(engine, physOwner, heroIdx, cd, pi));
+}
+
+/** Freie Zonen für das Matching: die eigenen, dazu die gegnerischen (`fremd`) für einen Chilly Wizard in Hand oder Vorrat — er braucht keine freie eigene Zone. */
+function _zonenFuerMatching(engine, pi) {
+  const ps = engine.gs.players[pi];
+  const anySide = [...(ps?.hand || []), ...(ps?.creationZone || [])].find(n => require('./_loader').loadCardEffect(n)?.playOnAnyHeroSide === true);
+  return _enumerateFreeOwnSlots(engine, pi).concat(anySide ? _fremdeZonen(engine, pi, anySide) : []);
+}
+
 /** W63a: gibt es fuer `cd` mindestens eine GETEILTE Zone (Alice) bei einem Helden, der sie beschwoeren darf? */
 function _hatGeteilteZone(engine, pi, cd) {
   return _enumerateHostSlotsForCreature(engine, pi, cd).some(z => z.shared);
@@ -147,7 +159,9 @@ function _buildHandCopies(engine, pi, slots) {
     const cd = cardDB[name];
     if (!_isMmCreature(cd) || engine.handEinsatzGesperrt(pi, name)) continue;
     const eligibleSlotIdxs = [];
+    const fremdOk = slots.some(z => z.fremd) && require('./_loader').loadCardEffect(name)?.playOnAnyHeroSide === true && _hatBeschwoerer(engine, pi, cd);
     for (let s = 0; s < slots.length; s++) {
+      if (slots[s].fremd) { if (fremdOk) eligibleSlotIdxs.push(s); continue; }
       if (_heroCanHostCreature(engine, slots[s].owner, slots[s].heroIdx, cd, pi)) {
         eligibleSlotIdxs.push(s);
       }
@@ -230,7 +244,7 @@ module.exports = {
     if (!ps) return false;
     if (ps._mischiefInvasionUsedTurn === gs.turn) return false;
     if (countFrozenTargets(engine) < 1) return false;
-    const slots = _enumerateFreeOwnSlots(engine, pi);
+    const slots = _zonenFuerMatching(engine, pi);
     // W63a: auch ohne freie Zone spielbar, wenn eine Kopie in eine geteilte Zone (Alice) passt (`_buildHandCopies` prueft beides)
     // At least one MM Creature in hand must be summonable somewhere.
     return _buildHandCopies(engine, pi, slots).length > 0;
@@ -249,7 +263,7 @@ module.exports = {
         return;
       }
 
-      const slots = _enumerateFreeOwnSlots(engine, pi);
+      const slots = _zonenFuerMatching(engine, pi);
 
       const copies = _buildHandCopies(engine, pi, slots);   // W63a: ohne freie Zone nur Kopien mit geteilter Zone (Alice)
       if (copies.length === 0) {
@@ -368,9 +382,9 @@ module.exports = {
         // A previous summon's onPlay may have killed a host, filled a
         // slot, or otherwise narrowed the field.
         const eigene = _enumerateHostSlotsForCreature(engine, pi, c.cd);
-        if (eigene.length === 0) continue; // no longer summonable — skip
         // Chilly Wizard: „into the Support Zone of any Hero either player controls" — auch gegnerische Zonen (er wird wie beim normalen Spielen dorthin umgesetzt).
-        const hosts = eigene.concat(_fremdeZonen(engine, pi, c.name));
+        const hosts = eigene.concat(eigene.length || _hatBeschwoerer(engine, pi, c.cd) ? _fremdeZonen(engine, pi, c.name) : []);
+        if (hosts.length === 0) continue; // no longer summonable — skip
 
         // Compute the hand-side highlight set for the prompt — the
         // CURRENT creature gets the urgent highlight, every still-
@@ -423,7 +437,8 @@ module.exports = {
             && h.owner === (zp.owner ?? pi))) || hosts[0];   // Kontrolle statt Seite (Styx 28.9.)
         }
 
-        if (chosenSlot.fremd) {   // erst auf den eigenen Platz, sein `onPlay` setzt ihn über den Hinweis um
+        const direkt = !!chosenSlot.fremd && eigene.length === 0;   // keine eigene freie Zone: gleich in die gegnerische, unter der Kontrolle ihrer Seite
+        if (chosenSlot.fremd && !direkt) {   // erst auf den eigenen Platz, sein `onPlay` setzt ihn über den Hinweis um
           (engine.gs._chillyWizardHint = engine.gs._chillyWizardHint || {})[pi] = { ownerIdx: chosenSlot.owner, heroIdx: chosenSlot.heroIdx, slotIdx: chosenSlot.slotIdx };
           chosenSlot = eigene[0];
         }
@@ -434,14 +449,16 @@ module.exports = {
         // Splice AFTER successful summon — pre-splicing has been known
         // to confuse the client-side hand diff detector (see Raptoren's
         // matching comment block).
+        // `_festeZone`: die Zone ist eben gewählt worden — Chilly Wizard fragt nicht noch einmal danach.
         let summonResult = null;
         const beschwoeren = async () => {
           if (c.vorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
             const vInst = await engine.summonFromCreation(pi, c.name, chosenSlot.heroIdx, chosenSlot.slotIdx, {
               source: CARD_NAME,
-              hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
+              hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true, _festeZone: true, ...(direkt ? { _summonedByPlayer: pi } : {}) },
               ...(chosenSlot.owner !== pi ? { heldSeite: chosenSlot.owner } : {}),
+              ...(direkt ? { summonOpts: { controller: chosenSlot.owner, _stapelBesitzer: pi } } : {}),
             });
             summonResult = vInst ? { inst: vInst } : null;
           } else {
@@ -449,8 +466,9 @@ module.exports = {
               c.name, chosenSlot.owner, chosenSlot.heroIdx, chosenSlot.slotIdx,
               {
                 source: CARD_NAME,
-                fromHand: true, controller: pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
-                hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
+                fromHand: true, controller: direkt ? chosenSlot.owner : pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
+                ...(direkt ? { _stapelBesitzer: pi } : {}),
+                hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true, _festeZone: true, ...(direkt ? { _summonedByPlayer: pi } : {}) },
               },
             );
           }
@@ -493,7 +511,7 @@ module.exports = {
         });
         await engine.runHooks('onAdditionalActionUsed', {
           actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-          cardName: c.name, heroIdx: chosenSlot.heroIdx,
+          cardName: c.name, heroIdx: chosenSlot.heroIdx, heroOwner: chosenSlot.owner,
           _skipReactionCheck: true,
         });
         // ausgeführte Zusatzaktion melden (Hat of Madness, Pharaoh …; Mission-Ladung) — wie Necromancy

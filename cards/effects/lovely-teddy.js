@@ -40,14 +40,14 @@ const CARD_NAME = 'Lovely Teddy';
 function ziele(engine, pi, inf = null, teddyId = null) {
   // Infighting (`inf` = { waehler }): „Choose a Creature your opponent controls" → die ANDEREN Creatures des Teddy-Kontrolleurs; der Infighting-Spieler leiht sie sich.
   const oppIdx = inf ? pi : engine.opponentOf(pi);
-  return engine.getCreatureTargets(oppIdx).filter(t => {
+  return engine.applyForcedTargetingFilter(engine.getCreatureTargets(oppIdx).filter(t => {
     const inst = t.cardInstance;
     if (!inst || inst.faceDown) return false;
     if (inf && inst.id === teddyId) return false;
     if (inst.stolenBy != null) return false;
     const script = loadCardEffect(inst.counters?._effectOverride || t.cardName);
     return !!script?.creatureEffect;
-  });
+  }), inf ? inf.waehler : pi, CARD_NAME);   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 module.exports = {

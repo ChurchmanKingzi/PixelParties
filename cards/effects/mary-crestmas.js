@@ -126,7 +126,7 @@ module.exports = {
       // Abwurf per Boris, wird nichts abgeworfen — der Abwurf ist Marys Preis, die Schadens-Negation gilt trotzdem (Kosten überspringen negiert
       // den Effekt nicht; Rückfrage an Al).
       if (engine.gs.firstTurnProtectedPlayer === oi) return;
-      if (await engine.checkHandInteractionReaction(oi, 'discard', { byPi: pi, count: 1, sourceName: CARD_NAME })) return;
+      if (await engine.checkHandInteractionReaction(oi, 'discard', { byPi: pi, count: 1, sourceName: CARD_NAME })) { engine.gs.players[pi]._maryNegateUsed = engine.gs.turn; return; }   // negiert: verbraucht
       const borisIgnoriert = await engine.borisVerzicht(oi, 1, { source: CARD_NAME, sourceOwner: pi });
 
       let dRes = { cardName: null };
@@ -152,7 +152,7 @@ module.exports = {
       // Cost paid — claim Mary's HOPT and cancel the damage.
       engine.gs.players[pi]._maryNegateUsed = engine.gs.turn;   // v1275: pro Spieler
       if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.cardHeroIdx, { quelle: ctx.source })) { engine.sync(); return; }   // „may … to negate": kettbar (Unguarded Gate)
-      ctx.cancel();
+      if (!ctx.cannotBeNegated) ctx.setAmount(0);   // „negate that damage": nur der Schaden, Zusatzwirkungen (Freeze von Icebolt …) bleiben
       engine.log('mary_crestmas_negate', {
         player: engine.gs.players[pi]?.username,
         attacker: ctx.source?.name || 'unknown',

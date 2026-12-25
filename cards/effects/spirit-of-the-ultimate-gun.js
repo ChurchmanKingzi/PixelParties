@@ -45,7 +45,7 @@
 //  Leere — und dasselbe gilt fuer jede andere Verdopplungsquelle.
 // ═══════════════════════════════════════════
 
-const { hasCardType, heldSeite } = require('./_hooks');
+const { hasCardType, heldSeite, schadenKommt } = require('./_hooks');
 const { CORE_NAME, hasEquipped } = require('./_riffel-shared');
 
 const CARD_NAME = 'Spirit of the Ultimate Gun';
@@ -84,7 +84,7 @@ function istKreatur(engine, quelle) {
 function verdopple(ctx) {
   const inst = ctx.card;
   if (!inst || inst.zone !== 'support') return;
-  if (!(ctx.amount > 0)) return;
+  if (!schadenKommt(ctx)) return;
   const engine = ctx._engine;
   if (!vonFremdemAktiveffekt(engine, ctx.source, inst.id)) return;
   if (!istKreatur(engine, ctx.source)) return;
@@ -130,7 +130,7 @@ module.exports = {
       for (const e of (ctx.entries || [])) {
         if (e.cancelled) continue;
         if (e.isStatusDamage) continue;
-        if (!(e.amount > 0)) continue;
+        if (!schadenKommt(e)) continue;
         if (!vonFremdemAktiveffekt(engine, e.source, inst.id)) continue;
         if (!istKreatur(engine, e.source)) continue;
 

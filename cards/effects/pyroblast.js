@@ -88,14 +88,15 @@ module.exports = {
         cancellable: true,
       });
 
-      if (hitTargets.length === 0) return; // Cancelled
+      const verpufft = engine.verpuffteZiele('Pyroblast');   // in der ersten Runde geschützte Ziele: gewählt, also zählen sie für die Pollution Tokens
+      if (hitTargets.length === 0 && !verpufft) return; // Cancelled
 
       // Commit — claim HOPT now (der Zweitwurf hat den Stempel vom Hauptwurf).
       if (!zweitwurf) ctx.hardOncePerTurn('pyroblast');
 
       // ── Fire animations on all targets simultaneously ──
       // ★ v1392: Treffer über die EINE Stelle für Mehrfachtreffer.
-      await ctx.dealDamageToTargets(hitTargets.map(t => t.type === 'hero'
+      if (hitTargets.length > 0) await ctx.dealDamageToTargets(hitTargets.map(t => t.type === 'hero'
         ? { type: 'hero', owner: t.owner, heroIdx: t.heroIdx }
         : { type: 'creature', inst: t.cardInstance, owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx }), {
         damage: 100, damageType: 'destruction_spell', sourceName: 'Pyroblast',
@@ -109,7 +110,7 @@ module.exports = {
 
       // ── Place Pollution Tokens (shared helper handles zone-pick loop,
       //    hook firing, logging, and _checkReactiveHandLimits) ──
-      const { placed } = await placePollutionTokens(engine, pi, hitTargets.length, 'Pyroblast', {
+      const { placed } = await placePollutionTokens(engine, pi, hitTargets.length + verpufft, 'Pyroblast', {
         promptCtx: ctx,
       });
 

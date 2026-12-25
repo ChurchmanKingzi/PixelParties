@@ -91,14 +91,14 @@ function _specialSummonEligible(engine, pi) {
  * (`actionAlreadyUsed = isActionPhase && heroesActedThisTurn.length
  * > 0 && !hasBonusAction`).
  */
-function _actionSlotAvailable(gs, pi, heroIdx, engine) {
+function _actionSlotAvailable(gs, pi, heroIdx, engine, seite = engine?.heldSeiteFuer(pi, heroIdx)) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   const actedAny = (ps.heroesActedThisTurn || []).length > 0;
   if (!actedAny) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, seite);
 }
 
 /**
@@ -107,20 +107,20 @@ function _actionSlotAvailable(gs, pi, heroIdx, engine) {
  * `canBypassLevelReq` aus, keine Rekursion): sie ist Level 0, also kann es
  * jeder Hero, solange nichts ihre Stufe anhebt.
  */
-function _heroCanNormalSummonBgg(engine, pi, heroIdx) {
-  const ps = engine.gs.players[pi];
-  const hero = ps?.heroes?.[heroIdx];
+/* `seite` = Brettseite des Beschwörers (übernommener Hero: die des Gegners) */
+function _heroCanNormalSummonBgg(engine, pi, heroIdx, seite = engine.heldSeiteFuer(pi, heroIdx)) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   if (hero.statuses?.frozen || hero.statuses?.stunned) return false;
-  return engine.heroMeetsLevelReq(pi, heroIdx, engine._getCardDB()[CARD_NAME], { noPlacementBypass: true });
+  return engine.heroMeetsLevelReq(seite, heroIdx, engine._getCardDB()[CARD_NAME], { noPlacementBypass: true, ...(seite !== pi ? { levelSourcePi: pi } : {}) });
 }
 
 /** Forced-special context — phase / action / hero coverage. */
-function _isForcedSpecial(gs, engine, pi, heroIdx) {
+function _isForcedSpecial(gs, engine, pi, heroIdx, seite = engine.heldSeiteFuer(pi, heroIdx)) {
   const isMain = gs.currentPhase === 2 || gs.currentPhase === 4;
   if (isMain) return true;
-  if (!_actionSlotAvailable(gs, pi, heroIdx, engine)) return true;
-  if (!_heroCanNormalSummonBgg(engine, pi, heroIdx)) return true;
+  if (!_actionSlotAvailable(gs, pi, heroIdx, engine, seite)) return true;
+  if (!_heroCanNormalSummonBgg(engine, pi, heroIdx, seite)) return true;
   return false;
 }
 
@@ -202,6 +202,7 @@ module.exports = {
     const gs = engine.gs;
     const pi = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
+    const seite = ctx.cardHeroOwner ?? pi;
     if (!_specialSummonEligible(engine, pi)) return true;
 
     // Card-effect placements (Living Illusion, Barker, revive/discard-
@@ -211,9 +212,9 @@ module.exports = {
     // by the engine flags those callers carry on the ctx.
     if (ctx._summonedFromDiscard || ctx._reviveAfterDeath
         || ctx._summonedByLivingIllusion || ctx._summonedByPlacement) return true;
-    if (engine.fremdBezahlt(pi, CARD_NAME) && _heroCanNormalSummonBgg(engine, pi, heroIdx)) return true;   // Coffee, Guardian Beast Hu … stellen die Action; der Abwurf ersetzt nur noch die Stufe
+    if (engine.fremdBezahlt(pi, CARD_NAME) && _heroCanNormalSummonBgg(engine, pi, heroIdx, seite)) return true;   // Coffee, Guardian Beast Hu … stellen die Action; der Abwurf ersetzt nur noch die Stufe
 
-    if (_isForcedSpecial(gs, engine, pi, heroIdx)) {
+    if (_isForcedSpecial(gs, engine, pi, heroIdx, seite)) {
       return await _payDiscardCost(engine, pi);
     }
 
@@ -244,5 +245,11 @@ module.exports = {
     // this play as if it were inherent.
     gs._summonModeUpgradedToInherent = pi;
     return true;
+  },
+  hooks: {
+    /** Gelandet: die Aura gilt sofort — der Abgleich (Weakening Crystal, eigene Stufensenkungen) steckt in `sync`; der Spielweg des Servers schickt danach nur noch den Stand. */
+    onCardEnterZone: (ctx) => {
+      if (ctx.toZone === 'support' && ctx.enteringCard?.id === ctx.card?.id) ctx._engine.sync();
+    },
   },
 };

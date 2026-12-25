@@ -18,10 +18,10 @@
 //       `afterCreatureDamageBatch` (creature
 //       targets) sum host-hero-source Attack/
 //       Spell damage to opponent targets into
-//       `inst.counters._vinepirePendingHeal`.
-//       Resets between spells via the array-
-//       reference identity of `gs._spellDamageLog`
-//       (each spell allocates a fresh array).
+//       `inst.counters._vinepireOffen`, one entry
+//       per spell (array identity of
+//       `gs._spellDamageLog` — each spell allocates
+//       a fresh array).
 //    2. `afterSpellResolved` reads the engine's
 //       `damageTargets` (the deduplicated SELECTED
 //       target list) and only heals if exactly
@@ -72,7 +72,7 @@ function _isOpponentCreature(inst, vinepireInst) {
   return (inst.controller ?? inst.owner) !== (vinepireInst.controller ?? vinepireInst.owner);
 }
 
-// Sitzungs-Marken fuer die Spell-Damage-Logs. Siehe _resetIfNewSpell.
+// Sitzungs-Marken fuer die Spell-Damage-Logs. Siehe _merke.
 let _spellSessionSeq = 0;
 const _spellSessionIds = new WeakMap();
 function _spellSessionId(log) {
@@ -84,40 +84,42 @@ function _spellSessionId(log) {
   return id;
 }
 
-function _resetIfNewSpell(vinepireInst, gs, rahmen) {
-  // Pro Zauber eine Sitzungsmarke. Die Engine setzt `gs._spellDamageLog
-  // = []` zu Beginn jedes Spell-/Attack-Casts (server.js doPlaySpell) —
-  // ein frisches Array heisst frischer Zauber, auch wenn der vorige
-  // negiert wurde und nie `afterSpellResolved` gefeuert hat.
-  //
-  // ── WARUM EINE ZAHL UND NICHT DAS ARRAY (7.8.) ────────────────────
-  // Frueher lag das Array SELBST in `counters._vinepireSpellRef`. Das
-  // sprengte den Snapshot: `_clone` serialisiert die counters mit
-  // JSON.stringify, und die Log-Eintraege tragen `cardInstance` —
-  // lebende CardInstance-Objekte. Enthaelt das Log die Vinepire-Instanz
-  // selbst, schliesst sich der Kreis ueber ihre eigenen counters:
-  //   counters._vinepireSpellRef → [ … ] → entry.cardInstance
-  //     → CardInstance.counters → _vinepireSpellRef → …
-  // Ergebnis war ein "Converting circular structure to JSON" mitten im
-  // MCTS-Snapshot, das den ganzen CPU-Zug abbrach.
-  //
-  // Gebraucht wird ohnehin nur die IDENTITAET des Arrays, nie sein
-  // Inhalt. Eine WeakMap vergibt je Array eine Zahl; die ist klonbar,
-  // zyklenfrei und haelt das Array nicht am Leben. Verhalten identisch,
-  // auch ueber Snapshot/Restore: dort entsteht ein neues Array und damit
-  // eine neue Marke — genau wie vorher der Referenzvergleich fehlschlug.
-  //
-  // ALLGEMEIN: in `inst.counters` gehoeren nur primitive Werte. Alles
-  // dort wird bei jedem Snapshot JSON-serialisiert.
-  // Eine Reaction/Surprise des Wirts hat kein eigenes Protokoll: dort steht ihr Auflösungs-Rahmen für den Guss.
+/**
+ * Offene Posten je Spell/Attack: `counters._vinepireOffen` = [{ sid, karte, zug, betrag }]. Mitten in einem Angriff kann derselbe Hero einen weiteren Spell benutzen (Grand Feast, der Folgezauber von
+ * Victory Phoenix Cannon): jeder rechnet seinen eigenen Posten ab, der äußere bleibt stehen. Ein negierter Spell meldet sich nie; seine Marke kommt nicht wieder, der Posten verfällt mit dem Zug.
+ *
+ * ALLGEMEIN: in `inst.counters` gehoeren nur primitive Werte (Schnappschuss per JSON) — darum eine Zahl je Zielprotokoll (WeakMap), nie das Protokoll selbst.
+ * Eine Reaction/Surprise des Wirts hat kein eigenes Protokoll: dort steht ihr Auflösungs-Rahmen für den Guss.
+ */
+const MAX_POSTEN = 8;
+function _merke(inst, gs, rahmen, betrag) {
   const log = gs._spellDamageLog;
-  if (!log && !rahmen) return false;
+  if (!log && !rahmen) return;
   const sid = rahmen ? `rx${rahmen.nr}` : _spellSessionId(log);
-  if (vinepireInst.counters._vinepireSpellRef !== sid) {
-    vinepireInst.counters._vinepireSpellRef = sid;
-    vinepireInst.counters._vinepirePendingHeal = 0;
+  const offen = inst.counters._vinepireOffen || (inst.counters._vinepireOffen = []);  // engine-direkt-ok: Merker der Karte an sich selbst
+  let e = offen.find(x => x.sid === sid);
+  if (!e) {
+    e = { sid, karte: rahmen ? rahmen.name : (log._karte || null), zug: gs.turn, betrag: 0 };
+    offen.push(e);
+    while (offen.length > MAX_POSTEN || offen[0].zug !== gs.turn) offen.shift();
   }
-  return true;
+  e.betrag += betrag;
+}
+
+/** Nimmt den Posten des gerade aufgelösten Spells heraus (0 = keiner). */
+function _abrechnen(inst, gs, ctx) {
+  const offen = inst.counters._vinepireOffen;
+  if (!offen?.length) return 0;
+  const log = gs._spellDamageLog;
+  const sid = !ctx.isReaction && log && (log._karte == null || log._karte === ctx.spellName) ? _spellSessionId(log) : null;
+  // Eigenes Protokoll gefunden: nur dieser Posten. Sonst alle unter diesem Namen (Reactions haben keins).
+  const eigen = sid != null && offen.some(e => e.sid === sid);
+  let meine = offen.filter(e => (eigen ? e.sid === sid : e.karte === ctx.spellName));
+  if (!meine.length && ctx._alsEffekt) meine = offen.slice(-1);   // Schlag eines Duells/Heldeneffekts: meldet sich gleich nach dem Treffer, unter dem Namen des Heroes
+  const rest = offen.filter(e => !meine.includes(e));
+  if (rest.length) inst.counters._vinepireOffen = rest;  // engine-direkt-ok: Merker der Karte an sich selbst
+  else delete inst.counters._vinepireOffen;
+  return meine.reduce((n, e) => n + e.betrag, 0);
 }
 
 module.exports = {
@@ -166,7 +168,6 @@ module.exports = {
       // Erst prüfen, ob der Schaden vom Wirt stammt: fremder Schaden dazwischen (Fireshield, Rückschlag im Duel) hat ein eigenes Protokoll und darf den Puffer nicht leeren.
       if (!_isAttackOrSpellType(ctx.type)) return;
       if (!_isFromHostHero(engine, ctx.source, inst)) return;
-      if (!_resetIfNewSpell(inst, gs, engine._rxRahmenFuer?.(ctx.source))) return; // Not in a spell context.
       if (!_isOpponentHero(ctx.target, inst, gs)) return;
       // Prefer `realDealt` (HP delta capped at pre-hit HP) over `amount`
       // (post-reduction but pre-overkill-cap) — overkill on a low-HP
@@ -174,7 +175,7 @@ module.exports = {
       // safety if a future damage path forgets to populate realDealt.
       const amt = (ctx.realDealt != null ? ctx.realDealt : ctx.amount) || 0;
       if (amt <= 0) return;
-      inst.counters._vinepirePendingHeal = (inst.counters._vinepirePendingHeal || 0) + amt;
+      _merke(inst, gs, engine._rxRahmenFuer?.(ctx.source), amt);
     },
 
     afterCreatureDamageBatch: (ctx) => {
@@ -183,8 +184,6 @@ module.exports = {
       const gs     = engine?.gs;
       if (!gs) return;
       const entries = ctx.entries || [];
-      const eigener = entries.find(e => _isAttackOrSpellType(e.type) && _isFromHostHero(engine, e.source, inst));
-      if (!eigener || !_resetIfNewSpell(inst, gs, engine._rxRahmenFuer?.(eigener.source))) return;
       for (const e of entries) {
         if (!_isAttackOrSpellType(e.type)) continue;
         if (!_isFromHostHero(engine, e.source, inst)) continue;
@@ -201,7 +200,7 @@ module.exports = {
         // for safety if the engine ever omits the field.
         const amt = (e.realDealt != null ? e.realDealt : e.amount) || 0;
         if (amt <= 0) continue;
-        inst.counters._vinepirePendingHeal = (inst.counters._vinepirePendingHeal || 0) + amt;
+        _merke(inst, gs, engine._rxRahmenFuer?.(e.source), amt);
       }
     },
 
@@ -213,11 +212,8 @@ module.exports = {
       // W39a: Auflösung eines FREMDEN Helden (Duel: der zweite Duellant meldet seine Attack zuerst) räumt den Puffer des Wirts nicht ab.
       const seite = engine.physicalSide(inst);
       if ((ctx.heroOwner ?? ctx.casterIdx) !== seite || ctx.heroIdx !== inst.heroIdx) return;
-      const pendingHeal = inst.counters._vinepirePendingHeal || 0;
-      // Always clear the buffer + spell-ref so a follow-up spell starts
-      // clean even if this resolution doesn't qualify for a heal.
-      delete inst.counters._vinepirePendingHeal;
-      delete inst.counters._vinepireSpellRef;
+      // Der Posten geht heraus, auch wenn dieser Spell nicht heilt; die Posten anderer (äußerer) Güsse bleiben stehen.
+      const pendingHeal = _abrechnen(inst, gs, ctx);
       if (pendingHeal <= 0) return;
       // Single-target gate: AoE / multi-target Spells & Attacks heal
       // nothing per the user's spec, even if they happened to drop

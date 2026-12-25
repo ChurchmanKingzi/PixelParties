@@ -5240,7 +5240,7 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
         // Fallback auf den strikten Pfad, falls validateActionPlay in
         // dieser Stellung gar nicht greift (Phasen-Randfälle).
         let strict = false;
-        try { strict = !!engine.heroMeetsLevelReq(cpuIdx, heroIdx, cd, { handIdx: handIndex }); } catch { strict = false; }   // Als Ruling (Al 26.10.): genau diese Kopie
+        try { strict = !!engine.heroMeetsLevelReq(cpuIdx, heroIdx, cd, { handIdx: handIndex, noPlacementBypass: true }); } catch { strict = false; }   // Als Ruling (Al 26.10.): genau diese Kopie
         if (!strict) continue;
       }
       _legalFuer.add(cardName + '|' + heroIdx);

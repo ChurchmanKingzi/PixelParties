@@ -114,7 +114,7 @@ function platzKapazitaet(slots, max) {
 async function placeInvaderTokens(engine, pi, reservedSlot = null) {
   const gs = engine.gs;
   const ps = gs.players[pi];
-  if (!ps) return;
+  if (!ps) return 0;
 
   const slotsAvailable = () => {
     const all = allFreeSupportSlotsBothSides(engine);
@@ -124,7 +124,7 @@ async function placeInvaderTokens(engine, pi, reservedSlot = null) {
       && s.slotIdx === reservedSlot.slotIdx));
   };
   let freeSlots = slotsAvailable();
-  if (freeSlots.length === 0) return;
+  if (freeSlots.length === 0) return 0;
 
   const initialCap = platzKapazitaet(freeSlots, MAX_TOKEN_PLACES_ON_SUMMON);
   const opts = [{ id: '0', label: 'Place 0 (skip)' }];
@@ -139,7 +139,7 @@ async function placeInvaderTokens(engine, pi, reservedSlot = null) {
     cancellable: false,
   });
   const requested = parseInt(pick?.optionId || '0', 10);
-  if (!Number.isFinite(requested) || requested <= 0) return;
+  if (!Number.isFinite(requested) || requested <= 0) return 0;
 
   // Synthetic ctx for promptZonePick — Invader isn't on the board yet
   // (we're inside beforeSummon, before placement), so we build a
@@ -195,6 +195,7 @@ async function placeInvaderTokens(engine, pi, reservedSlot = null) {
 
   engine.log('invader_tokens_placed', { player: ps.username, placed });
   engine.sync();
+  return placed;
 }
 
 module.exports = {
@@ -264,7 +265,8 @@ module.exports = {
         heroIdx: ctx.card.heroIdx,
         slotIdx: ctx.card.zoneSlot,
       };
-      await placeInvaderTokens(ctx._engine, ctx.cardOwner, reservedSlot);
+      const gelegt = await placeInvaderTokens(ctx._engine, ctx.cardOwner, reservedSlot);
+      if (!gelegt) await ctx._engine.summonEffektFizzelt(ctx.card, CARD_NAME, { stumm: true });   // W11/R4: abgelehntes „you may" → Blob stumm
     },
   },
 

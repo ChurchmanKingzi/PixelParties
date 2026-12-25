@@ -6640,7 +6640,7 @@ function sendGameState(room, playerIdx, extra) {
           const _si = room.engine?.cardInstances.find(c => c.owner === pi && c.zone === 'surprise' && c.heroIdx === hi && c.name === name);
           if (_si?.counters?._rtLevel0 || (_si?.counters?._sidLevel0 && room.engine.sidStufeNullGilt(pi, hi))) return 0;
         }
-        try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
+        try { return room.engine.effectiveCardLevel(cd, pi, { surpriseAufBrett: true, ...(cd.cardType === 'Spell' ? { pileSide: 'flug' } : {}) }); }   // Al 26.10.: verdeckt liegende Surprise AUF DEM BRETT (Spider Hive senkt nur diese)
         catch { return null; }
       }),
       supportZones: ps.supportZones.map((heroSlots, hi) => (heroSlots || []).map((slot, si) => {
@@ -9196,6 +9196,18 @@ function mulliganMischAnzeigen(room, pi) {
   } catch (err) { console.error('[mulligan] Mischanzeige:', err.message); }
 }
 
+/**
+ * Mulligan: die erste Handkarte geht zurück ins Deck ihres BESITZERS (Sid hat vor der Starthand Karten des Gegners genommen), mit ihr fallen ihre Handplatz-Marken (Stufe 0, aufgedeckt, Herkunft).
+ * `true` = sie kam ins eigene Potion Deck, ihr Ersatz kommt von dort; eine fremde Karte wird aus dem Hauptdeck ersetzt (wie `actionMulliganCards`).
+ */
+function mulliganKarteZurueck(room, pi, fremde) {
+  const ps = room.gameState.players[pi];
+  const weg = room.engine.returnHandCardToDeck(pi, ps.hand[0], 0);
+  if (!weg) { ps.hand.splice(0, 1); return false; }
+  if (weg.returnedToOwner !== pi) fremde.add(weg.returnedToOwner);
+  return weg.isPotion && weg.returnedToOwner === pi;
+}
+
 // ─── Action helpers (shared between socket handlers and the CPU brain) ───
 // Each helper contains the action's full logic EXCEPT the socket-level auth and
 // "is this really your turn / your hand index" checks. The caller is trusted to
@@ -10165,6 +10177,12 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     if (heroIdx < 0) return _bail('herolose Karte: kein eigener Held kann die Aktion buchen (Platzhalter)');
   }
   const heroIdxPub = heroless ? -1 : heroIdx;
+  // Wirkt eine übernommene Creature (Wolflesia unter Treacherous Crystal), steht sie in der Spalte des Gegners: ihre Brettseite ist die Adresse der Aktion.
+  if (viaCreatureInstId != null && charmedOwner == null) {
+    const c = room.engine.cardInstances.find(i => i.id === viaCreatureInstId);
+    const seite = c?.zone === 'support' ? room.engine.physicalSide(c) : pi;
+    if (seite !== pi) charmedOwner = seite;
+  }
 
   // ★ 14.12.2026 (Spielgestalter: Kreaturen als Wirker ignorieren Einschränkungen am Helden ihrer Spalte): die gewählte Kreatur (Wolflesia) geht mit in die Prüfung (`kreaturWirkerId`).
   const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Spell', 'Attack'], { charmedOwner, fromCreation, ...(viaCreatureInstId != null ? { kreaturWirkerId: viaCreatureInstId } : {}) });
@@ -10616,7 +10634,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       // `hi` = the pre-splice hand slot; the client hasn't synced the
       // splice yet, so the slot still renders → flight starts there.
       if (_attaLoescht) chainResult.negatedToDeleted = true;   // Atta: der negierte Zauber waere in die Ablage gegangen → gelöscht
-      await room.engine.routeNegatedInitialCard(discardOwner, cardName, chainResult, hi);
+      await room.engine.routeNegatedInitialCard(discardOwner, cardName, chainResult, hi, { spieler: pi });
       room.engine._untrackCard(inst.id);
       // ★ v1323 (Tester-Befund 23.9.): die AKTIVIERUNG wurde negiert (The
       // Master's Plan …) — der Zauber hat nie gewirkt, also fallen auch
@@ -10918,16 +10936,6 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     }
     if (cardData.cardType === 'Spell') room.engine.thaliaNotiereSupportZauber(pi, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
     if (!gs._spellNegatedByEffect) {
-      // Per-player, whole-game record of Spell names whose effect has
-      // successfully resolved (negated Spells are excluded — we're
-      // inside the not-negated branch). Read by Chaos Magic to skip
-      // Spells the player has already resolved this game. Lazy-init so
-      // it's empty per fresh game state; deduped by name. Attacks also
-      // route through doPlaySpell, so gate strictly on Spell.
-      if (cardData.cardType === 'Spell') {
-        if (!ps._spellsResolvedThisGame) ps._spellsResolvedThisGame = [];
-        if (!ps._spellsResolvedThisGame.includes(cardName)) ps._spellsResolvedThisGame.push(cardName);
-      }
       // W67a: Ticket für Inyas Fantasy Buddy (Hand-Spiel): würde die Karte nach dem Auflösen in die Ablage gehen? Nicht, wenn sie sich selbst aufs Brett gelegt hat
       // (Area/Attachment/Permanent, `_spellPlacedOnBoard`), auf die Hand zurückkehrt oder gelöscht wird.
       _buddyTicket = room.engine.neuesBuddyTicket('hand', {
@@ -12630,7 +12638,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       // routes via `inst.originalOwner` (see processCreatureDamageBatch),
       // so we only need the override here on the negate-from-hand path.
       const negatedDiscardOwner = room.engine._consumeHandCardOrigin(pi, cardName);
-      await room.engine.routeNegatedInitialCard(negatedDiscardOwner, cardName, chainResult, _negHi);
+      await room.engine.routeNegatedInitialCard(negatedDiscardOwner, cardName, chainResult, _negHi, { spieler: pi });
       room.engine.log('creature_negated', { card: cardName, player: ps.username });
       // Mark the casting Hero as having spent their Action — same gate
       // as the spell/attack path. A negated Creature still consumes the
@@ -14046,7 +14054,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   //   Ziele steht jetzt EINMAL in `engine.applyRedirectWindows`.
   // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — auch eine Quelle mit `cannotBeRedirected` (Acid Vial) oeffnet das Fenster: die Umleiter werden angeboten
   // (Hinweis in der Frage), die Umleitung selbst findet nicht statt (`config.cannotBeRedirected` → `_noRedirectOutcome` in `_checkTargetRedirectOnce`).
-  {
+  if (!script.eigenesHeldenZielfenster) {   // Sword in a Bottle öffnet das Umleitungsfenster selbst, mit dem gewählten Hero als Angreifer (Truth-Seeing Eye) — sonst fragten die Umleiter zweimal
     const srcInst = { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' };
     try {
       selectedIds = await room.engine.applyRedirectWindows(
@@ -14351,7 +14359,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
     // (Herkunft + Zielstapel stehen oben, vor dem Flug.)
     if (chainResult.negated) {
       // `hi` = Handplatz vor der Entnahme — der Diebstahl-Flug startet dort.
-      await room.engine.routeNegatedInitialCard(pileOwner, potionName, chainResult, hi, { flugLaeuft: cardType === 'Potion' });   // der Flug in den Gelöscht-Stapel ging eben schon raus
+      await room.engine.routeNegatedInitialCard(pileOwner, potionName, chainResult, hi, { flugLaeuft: cardType === 'Potion', spieler: pi });   // der Flug in den Gelöscht-Stapel ging eben schon raus
       if (cardType === 'Potion') checkPotionLock(ps, gs, pi);   // negiert ist trotzdem gespielt (Nicolas, Spielgestalter 23.12.2026)
     } else if (gs._spellPlacedOnBoard) {
       // Targeting Artifact-Creatures (Powder Keg etc.) — the script's
@@ -14879,7 +14887,7 @@ async function doUsePotion(room, pi, { cardName, handIndex, fromCreation }) {
       if (chainResult.negated) {
         // `currentIdx`: der Handplatz VOR dem Entnehmen — sonst startet der Flug (Local Idol: Trank → andere Hand)
         // mittig im Handcontainer statt an ihrer echten Position.
-        await room.engine.routeNegatedInitialCard(pileOwner, cardName, chainResult, currentIdx);
+        await room.engine.routeNegatedInitialCard(pileOwner, cardName, chainResult, currentIdx, { spieler: pi });
         checkPotionLock(ps, gs, pi);   // negiert ist trotzdem gespielt (Nicolas, Spielgestalter 23.12.2026)
       } else if (chainResult.resolveResult?.placed) {
         // 23.10. (Liquid Luck): auch ein Trank, der sich offen vor den Spieler legt (Elixir of Immortality, Liquid Luck), WURDE gespielt — Beobachter
@@ -18220,30 +18228,25 @@ io.on('connection', (socket) => {
 
     if (accept) {
       const ps = gs.players[pi];
-      const cardDB = getCardDB();
       (async () => {
         // Separate potions from non-potions for routing
         const handSize = ps.hand.length;
+        const fremde = new Set();   // Besitzer zurückgegebener fremder Karten: auch ihr Deck wird gemischt
         let potionCount = 0;
         // Return cards to correct deck one by one (reverse draw animation)
         for (let i = 0; i < handSize; i++) {
-          const card = ps.hand.shift();
-          const cd = cardDB[card];
-          if (cd?.cardType === 'Potion') {
-            ps.potionDeck.push(card);
-            potionCount++;
-          } else {
-            ps.mainDeck.push(card);
-          }
+          if (mulliganKarteZurueck(room, pi, fremde)) potionCount++;
           for (let p = 0; p < 2; p++) sendGameState(room, p); sendSpectatorGameState(room);
           await new Promise(r => setTimeout(r, 180));
         }
         // Wait 1 second
         await new Promise(r => setTimeout(r, 1000));
         // Shuffle both decks
-        shuffle(ps.mainDeck);
-        shuffle(ps.potionDeck);
-        mulliganMischAnzeigen(room, pi);
+        for (const wer of [pi, ...fremde]) {
+          shuffle(gs.players[wer].mainDeck);
+          shuffle(gs.players[wer].potionDeck);
+          mulliganMischAnzeigen(room, wer);
+        }
         await new Promise(r => setTimeout(r, 700));   // die Mischanimation (620 ms) läuft aus, bevor die neuen Karten gezogen werden
         // Draw replacements: potions from potion deck, rest from main deck
         const mainToDraw = handSize - potionCount;
@@ -21078,8 +21081,8 @@ io.on('connection', (socket) => {
         try {
           if (mull) {
             const ps = room.gameState.players[1];
-            const cardDB = getCardDB();
             const handSize = ps.hand.length;
+            const fremde = new Set();
             let potionCount = 0;
             const shuffleArr = (arr) => {
               for (let i = arr.length - 1; i > 0; i--) {
@@ -21093,17 +21096,16 @@ io.on('connection', (socket) => {
             // animation triggers identically.
             for (let i = 0; i < handSize; i++) {
               if (!room.gameState) return;
-              const card = ps.hand.shift();
-              const cd = cardDB[card];
-              if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
-              else { ps.mainDeck.push(card); }
+              if (mulliganKarteZurueck(room, 1, fremde)) potionCount++;
               for (let p = 0; p < 2; p++) sendGameState(room, p); sendSpectatorGameState(room);
               await new Promise(r => setTimeout(r, 180));
             }
             await new Promise(r => setTimeout(r, 1000));
-            shuffleArr(ps.mainDeck);
-            shuffleArr(ps.potionDeck);
-            mulliganMischAnzeigen(room, 1);
+            for (const wer of [1, ...fremde]) {
+              shuffleArr(room.gameState.players[wer].mainDeck);
+              shuffleArr(room.gameState.players[wer].potionDeck);
+              mulliganMischAnzeigen(room, wer);
+            }
             await new Promise(r => setTimeout(r, 700));   // wie beim Menschen: Mischanimation ausspielen, dann ziehen
             const mainToDraw = handSize - potionCount;
             for (let i = 0; i < mainToDraw; i++) {
@@ -21644,23 +21646,17 @@ io.on('connection', (socket) => {
             };
             if (mull) {
               const ps = room.gameState.players[pi];
-              const cardDB = getCardDB();
               const handSize = ps.hand.length;
+              const fremde = new Set();
               let potionCount = 0;
-              for (const card of ps.hand) {
-                const cd = cardDB[card];
-                if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
-                else { ps.mainDeck.push(card); }
-              }
-              ps.hand.length = 0;
+              while (ps.hand.length > 0) if (mulliganKarteZurueck(room, pi, fremde)) potionCount++;
               const shuf = (arr) => {
                 for (let i = arr.length - 1; i > 0; i--) {
                   const j = Math.floor(Math.random() * (i + 1));
                   [arr[i], arr[j]] = [arr[j], arr[i]];
                 }
               };
-              shuf(ps.mainDeck);
-              shuf(ps.potionDeck);
+              for (const wer of [pi, ...fremde]) { shuf(room.gameState.players[wer].mainDeck); shuf(room.gameState.players[wer].potionDeck); }
               const mainToDraw = handSize - potionCount;
               for (let i = 0; i < mainToDraw; i++) {
                 if (ps.mainDeck.length === 0) break;
@@ -25927,4 +25923,4 @@ initDatabase().then(async () => {
 });
 
 // Für die Headless-Simulation des Skill-Test-Modus (skilltest/sim-bridge.js; PP_ST_SIM=1).
-module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState } };
+module.exports = { runHeadlessTrainingGame, loadSampleDecks, skillTestHandlers: { doPlaySpell, doPlayCreature, doPlayArtifact, doUseArtifactEffect, doPlaySurprise, doActivateCreatureEffect, doActivateHeroEffect, doActivateEquipEffect, doUsePotion, doConfirmPotion, doPlayAbility, doActivateAbility, doActivateFreeAbility, doActivatePermanent, doActivateDiscardEffect, doTriggerTreacherousCrystal, setupGameState, effectPromptFuer, sendGameState, sendGameStateErzwungen, sendSpectatorGameState, mulliganKarteZurueck } };

@@ -139,7 +139,7 @@ function collectNonHeroBoardTargets(gs, engine) {
     }
   }
 
-  return targets;
+  return require('./_equip-stack-shared').gruppiereZiele(targets);   // Darion: ein Ziel je Stapelplatz, alle Karten darin wählbar
 }
 
 /**
@@ -155,8 +155,8 @@ async function runAntoniaEffect(ctx) {
   if (!ps) return false;
 
   // No card to discard → effect can't pay its cost; bail without using
-  // up the trigger.
-  if ((ps.hand || []).length === 0) return false;
+  // up the trigger. Die gerade auflösende Karte liegt noch in `ps.hand`, zahlt aber nicht.
+  if (engine.handSizeWithoutResolving(pi) === 0) return false;
 
   const boardTargets = collectNonHeroBoardTargets(gs, engine);
   if (boardTargets.length === 0) return false;
@@ -170,7 +170,7 @@ async function runAntoniaEffect(ctx) {
     if (bezahlt) return true;
     // Race: prompt was open long enough for hand to empty (e.g. an
     // interleaved discard-everything from another hook). Refund silently.
-    if ((ps.hand || []).length === 0) return false;
+    if (engine.handSizeWithoutResolving(pi) === 0) return false;
     bezahlt = true;
     // Ihr Kartenbild an den GEGNER streamen, sobald der Effekt wirklich
     // ausgeloest wird (Ziel bestaetigt) — sonst ist fuer ihn unklar, was

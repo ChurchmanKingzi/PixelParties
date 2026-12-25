@@ -57,7 +57,7 @@ function kandidaten(engine, pi) {
   if (typeof engine.pileOutAllowed === 'function' && !engine.pileOutAllowed(pi, 'deck', {})) return new Map();
   const db = engine._getCardDB();
   const out = new Map();
-  for (const name of new Set(ps.mainDeck || [])) {
+  for (const name of [...new Set(ps.mainDeck || [])].sort((a, b) => a.localeCompare(b))) {   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     if (db[name]?.cardType !== 'Ascended Hero') continue;
     const wirte = engine.heroesControlledBy(pi)
       .filter(({ physOwner, heroIdx: hi }) => bedingungErfuellt(engine, pi, hi, name, physOwner))

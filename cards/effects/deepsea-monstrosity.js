@@ -27,6 +27,7 @@
 // ═══════════════════════════════════════════
 
 const { baseCardName } = require('./_hooks');
+const { hatOnSummonText } = require('./_summon-eligibility');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   inherentActionIfBounceable,
@@ -82,7 +83,7 @@ module.exports = {
       // Enumerate OTHER Deepsea creatures we control (excluding this one).
       const candidates = [];
       for (const inst of engine.cardInstances) {
-        if (inst.zone !== 'support') continue;
+        if (inst.zone !== 'support' || inst._deathResolved) continue;   // die gerade besiegte Creature (Call of the Deepsea) liegt schon in der Ablage: nicht noch einmal auf die Hand
         if ((inst.controller ?? inst.owner) !== pi) continue;
         if (inst.id === selfInst.id) continue;
         if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) continue;
@@ -140,8 +141,11 @@ module.exports = {
       // shared `tryBouncePlace` no-ops) can branch. Cards whose effect
       // is purely in `onPlay` see no change from this addition.
       const copiedScript = loadCardEffect(copiedName);
-      const hasOnPlay = !!copiedScript?.hooks?.onPlay;
-      const hasBeforeSummon = typeof copiedScript?.beforeSummon === 'function';
+      // „activates that Creature's ON-SUMMON effect": unter Deepsea Spores kann es jede Creature sein — ohne einen solchen Text (Royal Corgi: Dauerstempel im `onPlay`) gibt es nichts zu kopieren.
+      const cd = engine._getCardDB()[copiedName];
+      const einsatz = cd?.archetype === 'Deepsea' || hatOnSummonText(cd);
+      const hasOnPlay = einsatz && !!copiedScript?.hooks?.onPlay;
+      const hasBeforeSummon = einsatz && typeof copiedScript?.beforeSummon === 'function';
       if (!hasOnPlay && !hasBeforeSummon) {
         engine.log('monstrosity_copy_noeffect', { copied: copiedName });
         return;

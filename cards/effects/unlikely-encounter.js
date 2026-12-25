@@ -52,7 +52,7 @@ function kandidaten(engine, pi) {
     gesehen.add(name);
     out.push({ name, source: 'deck' });
   }
-  return out;
+  return out.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
 }
 
 function sucheGesperrt(engine, pi) {

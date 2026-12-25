@@ -431,6 +431,7 @@ module.exports = {
   // evaluateState liest minCount/minSumLevel jeder Handkarte und belohnt
   // Board-Zustände Richtung Erfüllung. Jede künftige Opfer-Karte, die
   // ihre Spec so exportiert, wird automatisch mitgeplant.
+  waehltPlatzSelbst: true,   // „placing it into one of their Support Zones": wer ihn legt (Reincarnation), fragt nicht nach einer Zone
   sacrificeSpec: SACRIFICE_SPEC,
 
   // DDG's text is "tribute 2+ Creatures NOT summoned this turn (sum-

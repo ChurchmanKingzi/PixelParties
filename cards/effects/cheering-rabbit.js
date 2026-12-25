@@ -28,6 +28,7 @@
 //  Mehrere Kaninchen am selben Helden wirken einzeln (+50 je Kaninchen). Steht das Kaninchen still (Frost/Betäubung/Negation), ruht der Bonus (Hook-Filter).
 // ═══════════════════════════════════════════
 
+const { schadenKommt } = require('./_hooks');
 const { companionGlow } = require('./_bonded-companions-shared');
 
 const CARD_NAME = 'Cheering Rabbit';
@@ -82,7 +83,7 @@ module.exports = {
     beforeDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!imSpiel(ctx, hero) || !(ctx.amount > 0)) return;
+      if (!imSpiel(ctx, hero) || !schadenKommt(ctx)) return;
       if (ctx.target === hero) return;                                  // Rückstoß/Selbstschaden: kein Schaden, „den der Held austeilt"
       const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
       if (!wurf) return;
@@ -94,7 +95,7 @@ module.exports = {
     beforeTrueDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!imSpiel(ctx, hero) || !(ctx.amount > 0)) return;
+      if (!imSpiel(ctx, hero) || !schadenKommt(ctx)) return;
       if (ctx.target === hero) return;
       const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
       if (!wurf) return;
@@ -107,7 +108,7 @@ module.exports = {
       const hero = ctx.attachedHero;
       if (!imSpiel(ctx, hero)) return;
       for (const e of (ctx.entries || [])) {
-        if (e.cancelled || !(e.amount > 0)) continue;
+        if (e.cancelled || !schadenKommt(e)) continue;
         const wurf = ersterWurf(ctx, e.source, e.type, hero);
         if (!wurf) continue;
         e.modifyAmount(BONUS);

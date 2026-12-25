@@ -330,7 +330,7 @@ module.exports = {
         cardInstance: inst,
       };
       // „The corresponding Hero takes 80 damage": der Host steht fest (Als Ruling 9.10.).
-      await engine.actionDealDamage(source, host, HOST_DAMAGE, 'creature', { festesZiel: true });
+      await engine.actionDealDamage(source, host, HOST_DAMAGE, 'creature', { festesZiel: true, ohneWahl: true });
 
       engine.log('piranhas_tick', {
         host: host.name, dmg: HOST_DAMAGE, controller,

@@ -198,6 +198,12 @@ module.exports = {
     return true;
   },
 
+  /** „You can only activate the effect of "Sleeping Beauty" once per turn": auch eine NEGIERTE Aktivierung verbraucht das gemeinsame Limit. `true` = zusätzlich die Rundensperre der Kopie. */
+  stempelNegierteAktivierung(engine, inst, { pi } = {}) {
+    engine.claimHOPT(HARD_KEY, pi ?? inst.controller ?? inst.owner);
+    return true;
+  },
+
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const gs     = engine.gs;
@@ -226,6 +232,7 @@ module.exports = {
     const heroCtx = engine._createContext(heroInst, {});
     if (!engine.claimHOPT(HARD_KEY, ctx.cardOwner)) return false;   // W13 (Rueckfrage 8): vor dem Lauf stempeln (verschachtelte Ketten sehen die Sperre)
     let result;
+    const negStand = engine.negationsStand();
     try {
       result = await heroScript.onHeroEffect(heroCtx);
     } catch (err) {
@@ -233,7 +240,7 @@ module.exports = {
       result = false;
     }
 
-    if (result === false && gs.hoptUsed) delete gs.hoptUsed[`${HARD_KEY}:${ctx.cardOwner}`];   // W13: Fehlschlag verbraucht nichts
+    if (result === false && gs.hoptUsed && !engine.negiertSeit(negStand)) delete gs.hoptUsed[`${HARD_KEY}:${ctx.cardOwner}`];   // W13: Fehlschlag verbraucht nichts (eine Negation schon)
     engine.log('sleeping_beauty_borrow', {
       owner: linkedOwner, hero: linkedHero.name,
     });

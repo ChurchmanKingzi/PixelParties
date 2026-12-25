@@ -240,7 +240,10 @@ function collectNonHeroBoardTargets(gs, engine) {
       // ★ Darion: mehrere Equips im selben Platz = EIN Ziel je Platz (wie `_targeting-shared`); welche Karte gemeint ist, fragt `engine._disambiguateStackedTargets`.
       const _id = `equip-${_brettSeite(engine, inst)}-${inst.heroIdx}-${inst.zoneSlot}`;
       const _erstes = targets.find(x => x.id === _id);
-      if (_erstes && engine.istEquipArtifact && engine.istEquipArtifact(inst) && engine.istEquipArtifact(_erstes._cardInstance)) continue;
+      if (_erstes && engine.istEquipArtifact && engine.istEquipArtifact(inst) && engine.istEquipArtifact(_erstes._cardInstance)) {
+        (_erstes._erlaubteInstanzen ||= [_erstes._cardInstance.id]).push(inst.id);   // jede Karte des Stapels ist wählbar, auch eine Cloak of Edge
+        continue;
+      }
       targets.push({
         // ★ 26.9. (Als Befund, Crimson Web): ID und `owner` nennen die Seite, auf
         // der die Zone LIEGT — sonst findet der Client sie nicht. Eine an
@@ -449,6 +452,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
       else if (Array.isArray(arr) && !_supAbility && arr.length > 1 && arr.includes(cardName)) engine.entferneNameAmPlatz(arr, targetInst);   // Darion: nur die Karte, nicht den ganzen Platz
       else engine.zoneLeeren(ownerPs, heroIdx, zoneSlot);
     }
+    engine._surfaceNestedUnder(targetInst);   // Monster Nest darunter taucht sofort wieder auf (wie beim zentralen Abgang)
   } else if (zone === 'ability') {
     engine.zoneEntnehmen(ownerPs, heroIdx, zoneSlot, cardName, { art: 'ability', letzte: true });
   } else if (zone === 'permanent') {

@@ -265,16 +265,20 @@ module.exports = {
       if (deck.length === 0 || deckAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B] bzw. nichts zum Auflösen: nicht fragen, nichts verbrauchen
       if (engine.arePotionsLockedFor(pi) && !deck.some(n => istAnderePotionDeckKarte(engine, n))) return;   // keine Potion wirkte (gegnerischer Tuscan Mystic, Potion-Limit): kein Angebot, wie dort
 
+      // Ein Nein gilt für diese Karte bzw. diesen Effekt: friert er mehrere Ziele ein (The White Army, Snowstorm …), wird nicht je Ziel erneut gefragt.
+      const anlass = `${engine._aufloesungNr || 0}|${turn}|${engine.gs.currentPhase}|${ctx.source?.name || ctx.source || ''}`;
+      if (inst._coloredSnowNein === anlass) return;
+
       // Optional prompt — "may".
       const confirmed = await engine.promptGeneric(pi, {
-        type: 'confirm',
+        type: 'confirm', gerrymanderEligible: true,
         title: CARD_NAME,
         message: 'Resolve the top of your Potion Deck as if you played it from your hand?',
         confirmLabel: '✨ Resolve!',
         cancelLabel: 'No',
         cancellable: true,
       });
-      if (!confirmed) return;
+      if (!confirmed) { inst._coloredSnowNein = anlass; return; }
 
       // Consume the once-per-turn slot whether the Potion fizzles or
       // resolves — per user spec "Colored Snow's effect is spent by

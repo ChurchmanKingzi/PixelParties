@@ -147,7 +147,7 @@ async function waehleMehrere(engine, pi, insts, { title, description, mindestens
 /**
  * ★ Skripte, die ihre Zielliste JE KARTE aufbauen (eine Zeile pro Instanz, eigene Filter wie `immovable`, `darfAn`, Preis …), liefern fuer einen Equip-Stapel mehrere Ziele mit DERSELBEN ID.
  * Die Engine fragt dann bei der Wahl nach „welches Equip?" (`_disambiguateStackedTargets`) und kennt die Filter des Skripts nicht — sie bot alle Karten des Platzes an.
- * Diese Funktion fasst Ziele mit gleicher ID zu EINEM zusammen (das erste) und vermerkt die vom Skript zugelassenen Karten in `_erlaubteInstanzen`; Einzelkarten bleiben unveraendert.
+ * Diese Funktion fasst Ziele mit gleicher ID zu EINEM zusammen (das erste) und vermerkt die vom Skript zugelassenen Karten in `_erlaubteInstanzen`; auch dann, wenn nur EINE der Karten des Platzes zugelassen ist.
  */
 function gruppiereZiele(ziele) {
   const proId = new Map();
@@ -161,7 +161,7 @@ function gruppiereZiele(ziele) {
     if (!g) { proId.set(schluessel, { ziel: z, ids: [inst.id] }); out.push(z); }
     else g.ids.push(inst.id);
   }
-  for (const g of proId.values()) if (g.ids.length > 1) g.ziel._erlaubteInstanzen = g.ids;
+  for (const g of proId.values()) g.ziel._erlaubteInstanzen = g.ids;   // auch bei EINER zugelassenen Karte: die übrigen des Stapels (Cloak of Edge zählt als Ability) stehen nicht zur Wahl
   return out;
 }
 

@@ -13,6 +13,7 @@
 //  • „max HP": das Maximum der Creature zum Zeitpunkt des Schlags (`counters.maxHp`, sonst gedruckte HP) — gemerkt VOR dem Besiegen. Höchstens 300.
 //  • „the corresponding Hero": der Held, in dessen Support Zone die Creature stand (Brettseite + Index zum Zeitpunkt der Wahl). Ist er schon besiegt, verpufft der Schaden.
 //  • Schaden-Typ `attack` (Quelle: die Karte, Angreifer = der Held); er hängt nicht an der ATK des Angreifers (kein `usesHeroAtk`). Wie Midnight Assault keine Zielerklärung („attack declare"), da der Held nicht gewählt wird.
+//  • Toras („This Hero can never hit more than 1 target with an Attack"): die Karte trifft ZWEI Ziele (Nr. 94), also trifft er nur die Creature; ihr Hero nimmt keinen Schaden (wie Ida bei Explosion Toss, Nr. 95).
 //  • „level reduced by 1 for each of your defeated Heroes": `reduceCardLevel` (Muster Midnight Assault) — Handkarte, jeder besiegte Held des Spielers (die Seite des Spielers, hp ≤ 0) senkt
 //    um 1; zwei Kopien zählen die Senkung nur einmal (`selbstsenkungZaehlt`).
 //
@@ -106,9 +107,12 @@ module.exports = {
 
       const kandidaten = kreaturenDesGegners(engine, pi);
       if (kandidaten.length === 0) { gs._spellCancelled = true; return; }
+      const nurCreature = !!engine.heroFlagsLive(seite, heroIdx)?.singleTargetAttack;   // Toras: nie mehr als 1 Ziel mit einer Attack
       const gewaehlt = await engine.promptEffectTarget(pi, kandidaten, {
         title: CARD_NAME, source: CARD_NAME,
-        description: `Choose a Creature your opponent controls: it is defeated and its max HP (up to ${MAX_SCHADEN}) hits the Hero it stood with.`,
+        description: nurCreature
+          ? `Choose a Creature your opponent controls: it is defeated. ${hero.name} can never hit more than 1 target, so the Hero it stood with takes no damage.`
+          : `Choose a Creature your opponent controls: it is defeated and its max HP (up to ${MAX_SCHADEN}) hits the Hero it stood with.`,
         confirmLabel: '👊 Punch!', confirmClass: 'btn-danger',
         cancellable: true, maxTotal: 1, minRequired: 1,
       });
@@ -121,9 +125,15 @@ module.exports = {
       // Merken, solange die Creature noch steht: Max-HP, Zone und „der zugehörige Held".
       const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
       const maxHp = Math.max(0, inst.counters?.maxHp ?? cd?.hp ?? 0);
-      const schaden = Math.min(MAX_SCHADEN, maxHp);
+      const schaden = nurCreature ? 0 : Math.min(MAX_SCHADEN, maxHp);
       const zSeite = engine.physicalSide(inst), zHero = inst.heroIdx, zSlot = inst.zoneSlot, name = inst.name;
-      const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack', zielZahl: 2 };   // `zielZahl`: Creature und ihr Hero = zwei Ziele (Interference)
+      const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack', ...(nurCreature ? {} : { zielZahl: 2 }) };   // `zielZahl`: Creature und ihr Hero = zwei Ziele (Interference)
+
+      // Creature UND Hero werden getroffen: „would affect more than 1 target you control" (Rook of Kings [B]) entscheidet vor dem ersten Treffer.
+      const heldDavor = gs.players[zSeite]?.heroes?.[zHero];
+      if (!aufHeld && schaden > 0 && heldDavor?.name && heldDavor.hp > 0) {
+        await engine.mehrzielFenster([ziel, { type: 'hero', owner: zSeite, heroIdx: zHero, cardName: heldDavor.name }], attackSource, 'attack', { nurBrett: true });
+      }
 
       // ① Rammen und kräftiger Impact.
       if (!await require('./_heinz-laser-shared').statt(engine, attackSource, { type: 'creature', owner: zSeite, heroIdx: zHero, slotIdx: zSlot })) {   // Mecha Pilot Heinz: sein Laser statt des Rammens
@@ -138,7 +148,7 @@ module.exports = {
 
       // ② Die Creature wird auf den Helden geworfen: Flug starten, Karte nach dem Einhängen aus der Zone nehmen (besiegen), landen lassen.
       const ziHero = gs.players[zSeite]?.heroes?.[zHero];
-      const fliegt = !!ziHero?.name && !aufHeld;   // eine Creature AUF dem Hero (Hulijing) hat keine Zone, aus der sie geworfen werden könnte
+      const fliegt = !!ziHero?.name && !aufHeld && !nurCreature;   // eine Creature AUF dem Hero (Hulijing) hat keine Zone, aus der sie geworfen werden könnte
       if (fliegt) {
         engine._broadcastEvent('play_card_throw', {
           mode: 'throw', cardName: name, fromOwner: zSeite, fromHeroIdx: zHero, fromSlot: zSlot,
@@ -156,13 +166,13 @@ module.exports = {
       const th = gs.players[zSeite]?.heroes?.[zHero];
       if (besiegt && th?.name && th.hp > 0 && schaden > 0) {
         // Der Hero wird getroffen, ohne gewählt zu sein: „would be hit/affected"-Reaktionen (Accidental Dodge, Barrier of Faith, Escape Device …) vor dem Schaden.
-        const pt = await engine.preDamageMultiTargetWindow(attackSource, [{ type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], { damageType: 'attack', nurTreffer: true, festesZiel: true, schaden });
+        const pt = await engine.preDamageMultiTargetWindow(attackSource, [{ type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], { damageType: 'attack', nurTreffer: true, festesZiel: true, flaeche: true, schaden });
         engine._broadcastEvent('play_zone_animation', { type: 'udp_land', owner: zSeite, heroIdx: zHero, zoneSlot: -1, duration: 700 });
         await engine._delay(180);
         // Spielgestalter 25.12.2026 (Nr. 94): die Attack trifft ZWEI Ziele (Creature und ihr Hero) — „exactly 1 target" (Don Quisto, Darge, Glass Sword, Elixir of Strength …) gilt nicht.
         attackSource.zielZahl = 2;
         const betrag = await engine._fireAttackDeclare(attackSource, [{ type: 'equip', owner: zSeite, heroIdx: zHero, slotIdx: zSlot, cardName: name, cardInstance: inst }, { type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], schaden, { rueckfall: true });
-        if (th.hp > 0 && !pt?.effectNegated) await engine.actionDealDamage(attackSource, th, betrag, 'attack', { festesZiel: true });   // „the corresponding Hero": der Held steht durch die Zone fest (API Zielschutz: festes Ziel) - Submerged/Dive Down schuetzen ihn nicht
+        if (th.hp > 0 && !pt?.effectNegated) await engine.actionDealDamage(attackSource, th, betrag, 'attack', { festesZiel: true, ohneWahl: true });   // gewählt ist nur die Creature (Frost Rune, Spike Trap … am Hero bleiben zu); „the corresponding Hero": der Held steht durch die Zone fest (API Zielschutz: festes Ziel) - Submerged/Dive Down schuetzen ihn nicht
       }
 
       engine.log('ultimate_destroyer_punch', { player: ps.username, hero: hero.name, creature: name, defeated: besiegt, maxHp, damage: schaden, corresponding: th?.name || null });

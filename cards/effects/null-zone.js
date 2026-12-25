@@ -115,6 +115,7 @@ module.exports = {
       // surfaces as the "Nulled" cleansable status rather than the
       // default "Negated" (which is reserved for Dark Gear et al.).
       // Every targeted creature also gets the purple cosmic spiral.
+      const laeuftLaenger = (alt) => !alt || (alt.expiresAtTurn ?? Infinity) >= expiresAtTurn;   // vorhandene Frist reicht mindestens so weit
       let creaturesNulled = 0;
       const kreaturen = engine.instanzenNachSeiten().filter(c => c.zone === 'support');
       await engine.mitSchutzVorab(kreaturen, 'Null Zone', async () => {   // Queen of Kings [B]: der Schutz gilt nach dem Stand vor dem Schlag
@@ -126,7 +127,8 @@ module.exports = {
         // ★ Z2 (A01-19): nur bei bereits vorhandenem `nulled` ueberspringen. Eine anderweitig (kurz) negierte Kreatur
         // bekommt zusaetzlich `nulled` mit eigenem Buff (eigener Zaehler) — sonst liefe ihre kurze Negation zum Zugende
         // ab und Null Zone („all Creatures", bis Ende des naechsten eigenen Zuges) haette sie nicht erfasst.
-        if (inst.counters?.nulled) continue;
+        // Eine schon genullte bekommt die längere Frist (zweite Null Zone, nachdem ein Hero geheilt wurde).
+        if (inst.counters?.nulled && laeuftLaenger(inst.counters.buffs?.null_zone_negated)) continue;
         await creatureTreffen(engine, inst, fenster);
         creaturesNulled++;
       }
@@ -144,7 +146,7 @@ module.exports = {
         for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
           const hero = ps.heroes[hi];
           if (!hero?.name || hero.hp <= 0) continue;
-          if (hero.statuses?.nulled || verschont?.has(`${playerIdx}:${hi}`)) continue; // Already nulled
+          if ((hero.statuses?.nulled && laeuftLaenger(hero.statuses.nulled)) || verschont?.has(`${playerIdx}:${hi}`)) continue;
           engine._broadcastEvent('play_zone_animation', {
             type: 'null_zone_spiral', owner: playerIdx, heroIdx: hi, zoneSlot: -1,
           });

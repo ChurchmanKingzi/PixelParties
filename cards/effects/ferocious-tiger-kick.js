@@ -142,7 +142,7 @@ module.exports = {
             // Der Stun gilt VOR den Schadens-Auslösern der Creature (Entscheidung 71). Der Tritt samt Sternen läuft ohnehin unbedingt (auch bei Creatures, an denen der Stun abprallt).
             { sourceOwner: pi, canBeNegated: true, nachTreffer: async (kreatur) => {
               await engine._delay(Math.max(0, STUN_MS - (Date.now() - _zoneT0)));   // erst, wenn die Sterne erscheinen
-              if (await engine.applyCreatureStatus(kreatur, 'stunned', { sourceOwner: ctx.cardOwner, source: 'Ferocious Tiger Kick' })) engine.log('stun', { target: kreatur.name, by: 'Ferocious Tiger Kick', type: 'creature' });
+              if (await engine.applyCreatureStatus(kreatur, 'stunned', { sourceOwner: ctx.cardOwner, source: 'Ferocious Tiger Kick', bypassImmune: is3rd })) engine.log('stun', { target: kreatur.name, by: 'Ferocious Tiger Kick', type: 'creature' });
             } },
           );
           dealt = result?.realDealt || 0;   // Q140: tatsächlicher Verlust, kein Overkill

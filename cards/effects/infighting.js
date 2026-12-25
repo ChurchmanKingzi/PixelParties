@@ -69,6 +69,7 @@ const WIRKUNGEN = {
   'Metal Harpyformer': ALLE, 'Phatnir, Prototype of Coolness': ALLE, 'Pollution Piranha': ALLE, 'Rap Harpyformer': ALLE, 'Red Dragoneer': ALLE,
   'Sarcophagus of Sealed Magic': ALLE, 'Skeleton Archer': ALLE, 'Steam Dwarf Exterminator': ALLE, 'Suspicious Monster': ALLE, 'Zira Racer': ALLE,
   // ── „choose a different target / a target you control / another Creature you control" ──
+  'Mut-Ant Royal Guard': ALLE, 'Neurotoxic Mut-Ant': ALLE,   // „a target" / „any target on the board"
   'Skeleton Healer': ALLE, 'Ballad Harpyformer': ALLE, 'Steam Dwarf Brewer': ALLE,
   // ── eigentlich nur gegnerische Ziele: Seitenbeschränkung ausgesetzt (s. Kopf) ──
   'Fruit Bat, Nosferapple': ALLE, 'Gigantisaur Ankylos': ALLE, 'Skeleton Reaper': ALLE,
@@ -158,7 +159,7 @@ function geeigneteKreaturen(engine, pi) {
   for (const oi of engine.opponentsOf(pi)) {
     for (const t of engine.getCreatureTargets(oi)) for (const k of kopienVon(engine, t)) if (geeignet(engine, pi, k)) out.push(k);
   }
-  return out;
+  return engine.kreaturenNachSpott(out, pi, CARD_NAME);   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 module.exports = {

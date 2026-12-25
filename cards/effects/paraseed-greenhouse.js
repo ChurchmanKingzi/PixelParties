@@ -129,7 +129,7 @@ function umzugsZiele(engine, ausserHost, inst = null) {
 function kannPflanzen(engine, pi) {
   const ps = engine.gs.players[pi];
   if (ps?.handLocked || deckAusgangGesperrt(engine, pi)) return false;
-  return (ps?.mainDeck || []).some(n => isParaseedCreature(n, engine))
+  return (ps?.mainDeck || []).some(n => isParaseedCreature(n, engine) && !engine.getSummonBlockedFor(pi, n))   // „place" ist Beschwörung: unter einer Sperre bleibt nur der Umzug
     && pflanzZiele(engine, pi).length > 0;
 }
 
@@ -142,7 +142,7 @@ function kannUmziehen(engine) {
 
 async function pflanzen(engine, pi) {
   const ps = engine.gs.players[pi];
-  const kandidaten = [...new Set((ps.mainDeck || []).filter(n => isParaseedCreature(n, engine)))];
+  const kandidaten = [...new Set((ps.mainDeck || []).filter(n => isParaseedCreature(n, engine) && !engine.getSummonBlockedFor(pi, n)))];
   if (kandidaten.length === 0) return true;                  // Kosten sind bezahlt
 
   const gewaehlt = kandidaten.length === 1 ? kandidaten[0]
@@ -301,7 +301,7 @@ module.exports = {
     const wahl = await waehlePfad(engine, pi, [
       { id: 'plant', label: '🌱 Search a "Paraseed" and plant it', offen: pflanzbar },
       { id: 'move', label: '🪴 Move "Paraseeds" to other Heroes', offen: umziehbar },
-    ], { title: CARD_NAME, description: 'Discard 1 card from your hand to use the Greenhouse.', cancellable: true });
+    ], { title: CARD_NAME, description: 'Discard 1 card from your hand to use the Greenhouse.', cancellable: true, gerrymanderEligible: true });
     if (wahl.abgebrochen || wahl.keiner) return false;
     const modus = wahl.id;
 

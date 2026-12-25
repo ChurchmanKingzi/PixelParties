@@ -65,6 +65,10 @@ module.exports = {
     const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterIdx };
 
     if (inst && inst.zone === 'support') {
+      // Creature UND Hero werden getroffen (Ida nur die Creature): Rook of Kings [B] entscheidet vor dem ersten Treffer.
+      if (nach?.name && nach.hp > 0 && !nurEinZiel(engine, casterSeite, casterIdx)) {
+        await engine.mehrzielFenster([engine.kreaturZiel(inst), { type: 'hero', owner: info.toSeite, heroIdx: info.toHeroIdx, cardName: nach.name }], quelle, 'destruction_spell', { nurBrett: true });
+      }
       engine._broadcastEvent('play_zone_animation', {
         type: 'explosion_toss_blast', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, duration: BLAST_MS + 200,
       });

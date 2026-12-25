@@ -504,7 +504,7 @@ module.exports = {
       baseDamage: HOPT_DAMAGE,
       title: CARD_NAME,
       description: `Choose up to ${heads} different target${heads > 1 ? 's' : ''}. Deal ${HOPT_DAMAGE} damage to each.`,
-      confirmLabel: `🐲 Strike! (${HOPT_DAMAGE} ×N)`,
+      confirmLabel: `🐲 Strike! (${HOPT_DAMAGE} each)`,
       confirmClass: 'btn-danger',
       cancellable: true,
     });

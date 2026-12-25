@@ -117,23 +117,18 @@ module.exports = {
       return false;
     }
 
-    // Auto-target when there's only one candidate — skip the picker.
-    let target;
-    if (candidates.length === 1) {
-      target = candidates[0];
-    } else {
-      const picked = await engine.promptEffectTarget(pi, candidates, {
-        title: CARD_NAME,
-        description: 'Add a Frozen Creature to your hand.',
-        confirmLabel: '🎁 Steal!',
-        confirmClass: 'btn-info',
-        cancellable: false,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt
-        maxTotal: 1,
-      });
-      if (!picked || picked.length === 0) return false;
-      target = candidates.find(t => t.id === picked[0]);
-      if (!target) return false;
-    }
+    // Auch das einzige Ziel wird GEWÄHLT („Choose one of those Creatures"): nur über die Zielwahl öffnen sich die „is chosen"-Fenster (Winged Skeleton …) und die Umleiter.
+    const picked = await engine.promptEffectTarget(pi, candidates, {
+      title: CARD_NAME,
+      description: 'Add a Frozen Creature to your hand.',
+      confirmLabel: '🎁 Steal!',
+      confirmClass: 'btn-info',
+      cancellable: false,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt
+      maxTotal: 1,
+    });
+    if (!picked || picked.length === 0) return false;
+    const target = candidates.find(t => t.id === picked[0]);
+    if (!target) return false;
 
     const inst = target.cardInstance;
     if (!inst || inst.zone !== 'support') return false;
@@ -201,8 +196,8 @@ module.exports = {
       const _besitzer = engine.kartenBesitzerVon(inst);
       // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — dieser Sonderweg umgeht den zentralen Move: gelöscht statt auf die Hand (Stapel des Besitzers).
       if (!engine.ankhotaLoeschtSonderweg(inst, _besitzer, { source: CARD_NAME })) {
-        await engine.handZugangFenster(casterPs, inst.name, { source: CARD_NAME, ohneInstanz: true, nachZugang: () => { aufHand = true; } });
-        if (_besitzer !== pi) engine._tagHandCardOrigin(pi, inst.name, _besitzer);
+        await engine.handZugangFenster(casterPs, inst.name, { source: CARD_NAME, ohneInstanz: true, fromOwnerIdx: _besitzer, nachZugang: () => { aufHand = true; } });
+        if (aufHand && _besitzer !== pi) engine._tagHandCardOrigin(pi, inst.name, _besitzer);
       }
     }
     const platz = { inst, seite: physicalSide, heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };

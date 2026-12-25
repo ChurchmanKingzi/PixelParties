@@ -171,7 +171,7 @@ module.exports = {
       if (!engine.hookReaktionWirkerVorhanden(pi, CARD_NAME)) return;
 
       const want = await engine.promptGeneric(pi, {
-        type: 'confirm',
+        type: 'confirm',   // kein „may": Handkarte spielen entscheidet nur ihr Besitzer (nicht Gerrymander)
         title: CARD_NAME,
         message: "Play Unwanted Audience? Your opponent's Creatures with active effects can't use them this turn.",
         confirmLabel: '🎭 Yes!',

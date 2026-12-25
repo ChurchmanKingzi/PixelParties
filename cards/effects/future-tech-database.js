@@ -95,7 +95,7 @@ module.exports = {
       if (_ereignis.geloescht.includes(name)) continue;
       await engine.actionAddCardFromDeckToHand(pi, name, {
         source: CARD_NAME, reveal: !_ereignis.fensterGezeigt,
-        _noKrates: true,   // Mehrfach-Tutor: Krates greift nur bei Ein-Karten-Suchen
+        _noKrates: true, shuffle: true,   // Mehrfach-Tutor: Krates greift nur bei Ein-Karten-Suchen
       });
       await engine._delay(200);
     }

@@ -79,20 +79,23 @@ module.exports = {
       for (let si = 0; si < supportZones.length; si++) {
         const slot = supportZones[si] || [];
         if (slot.length === 0) continue;
-        const inst = engine.cardInstances.find(c =>
+        const insts = engine.cardInstances.filter(c =>
           c.zone === 'support' && engine.physicalSide(c) === tgtOwner &&
           c.heroIdx === tgtHeroIdx && c.zoneSlot === si,
         );
-        if (!inst) continue;
-        supportTargets.push({
+        if (insts.length === 0) continue;
+        const ziel = {
           id: `equip-${tgtOwner}-${tgtHeroIdx}-${si}`,
           type: 'equip',
           owner: tgtOwner,
           heroIdx: tgtHeroIdx,
           slotIdx: si,
-          cardName: slot[0],
-          cardInstance: inst,
-        });
+          cardName: insts[0].name,
+          cardInstance: insts[0],
+        };
+        // Darion: jede Karte des Stapels ist waehlbar, auch eine Cloak of Edge (sonst fragt die Engine nicht nach)
+        if (insts.length > 1) ziel._erlaubteInstanzen = insts.map(i => i.id);
+        supportTargets.push(ziel);
       }
 
       if (supportTargets.length === 0) return;

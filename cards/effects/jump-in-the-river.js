@@ -111,7 +111,7 @@ async function doJumpCascade(engine, pi) {
 
     // ── Prompt: "Evade danger this turn?" ──
     const wantsJump = await engine.promptGeneric(pi, {
-      type: 'confirm',
+      type: 'confirm',   // kein „may": Handkarte spielen entscheidet nur ihr Besitzer (nicht Gerrymander)
       title: 'Jump in the River',
       message: 'Evade danger this turn?',
       confirmLabel: '🌊 Yes!',

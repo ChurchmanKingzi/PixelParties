@@ -151,7 +151,7 @@ module.exports = {
         damageType: 'destruction_spell',
         title: CARD_NAME,
         description: `Choose ${N} different target${N > 1 ? 's' : ''} (or as many as possible). Deal ${PER_TARGET_DAMAGE} damage to each.`,
-        confirmLabel: `🔥 Strike! (${PER_TARGET_DAMAGE} ×N)`,
+        confirmLabel: `🔥 Strike! (${PER_TARGET_DAMAGE} each)`,
         confirmClass: 'btn-danger',
         cancellable: true,
       });

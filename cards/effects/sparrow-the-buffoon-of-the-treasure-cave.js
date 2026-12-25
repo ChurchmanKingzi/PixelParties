@@ -24,7 +24,7 @@
 //
 //  ── PASSIV: POTION → CREATURE ───────────────────────────────────────────
 //  `afterPotionUsed` (jede aufgelöste Potion, auch die des Gegners; nicht, wenn Biomancy/Saint Nicolas/Elixir sie schon übernommen haben: `ctx.placed`): „you may" → Ja/Nein, dann die Zone (Alice: auch geteilte).
-//  Die Potion liegt dabei wie bei Biomancy schon sichtbar im Gelöscht-Stapel ihres Besitzers (`pileOwner`) und fliegt von dort in die Zone. Was die Kreatur ist: `_potion-creature-shared.js` (50 HP, Level 0, Name der
+//  Die Potion liegt dabei wie bei Biomancy schon sichtbar im Gelöscht-Stapel ihres Besitzers (`pileOwner`) und fliegt von dort in die Zone. Was die Kreatur ist: `_potion-creature-shared.js` (50 HP, kein Level, Name der
 //  Potion, aktiver Effekt = Trank-Effekt, Beschwörungsschlaf, beim Verlassen des Bretts → Gelöscht-Stapel des Besitzers).
 // ═══════════════════════════════════════════
 
@@ -87,7 +87,7 @@ async function bieteAn(engine, potionName, potionOwner, opts = {}) {
   for (const pc of engine.seitenFolge()) {
     for (const { physOwner: feld, heroIdx } of engine.heroesControlledBy(pc)) {
       const hero = sparrowAn(engine, feld, heroIdx);
-      if (!hero || hero.statuses?.bound) continue;   // Beschwören braucht einen handlungsfähigen Hero
+      if (!hero || hero.statuses?.bound || hero.statuses?.berserked) continue;   // Beschwören braucht einen handlungsfähigen Hero
       if (zonenFuer(engine, pc, feld, heroIdx, potionName).length === 0) continue;
       const a = await engine.promptGeneric(pc, {
         type: 'confirm', title: CARD_NAME,
@@ -313,7 +313,7 @@ module.exports = {
     afterPotionUsed: async (ctx) => {
       if (ctx.placed) return;   // Biomancy / Saint Nicolas / das Elixir haben die Potion schon übernommen
       const s = eigenerSparrow(ctx);
-      if (!s || s.hero.statuses?.bound) return;   // Beschwören braucht einen handlungsfähigen Hero
+      if (!s || s.hero.statuses?.bound || s.hero.statuses?.berserked) return;   // Beschwören braucht einen handlungsfähigen Hero
       // Boulder in a Bottle liegt selbst als Kreatur auf dem Brett (Reihenfolge der Hooks unbestimmt: `placed` ist evtl. noch nicht gesetzt) — nicht noch einmal beschwören.
       if (ctx.potionName === 'Boulder in a Bottle' && s.gs._boulderSelbstPlatziert != null) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;

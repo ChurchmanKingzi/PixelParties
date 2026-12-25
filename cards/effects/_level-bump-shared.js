@@ -41,6 +41,8 @@ function kostenNachErhoehung(engine, targetLink) {
     const grenze = kreaturGrenze(engine, targetLink);
     return { newCost: 0, oldCost: 0, affordable: grenze == null || engine.aktuelleStufe(spellCd, oppIdx) + 1 <= grenze };
   }
+  // „regardless of its level": der Hero darf ihn in jeder Stufe benutzen — durch die Karte bzw. seinen Effekt (Shared Blood Tanks, Love Shot, Luna) oder den Effekt, der ihn wirkt (Time Distortion …).
+  if (targetLink.stufeEgal || engine._stufeEgal(heroSeite, castingHi, spellCd)) return { newCost: 0, oldCost: 0, affordable: true };
   // Neue Wisdom-Kosten bei Stufe +1: ein ZUSCHLAG (`_levelZuschlaege`, wie Ellie) statt eines Heldenstempels. Der Zuschlag liegt NACH allen Senkungen und Setzungen — die Stufe, die der
   // Zauber gerade WIRKLICH trägt, wird um 1 erhöht (Wisdom-Sweep 26.10.: der frühere Stempel „gedruckte Stufe + 1" sah weder Hand-Rabatte noch Chosen-One-Senkung noch den Kristall und
   // wurde von der Handkopie-Setzung überschrieben). Hand und Ermäßigungen kommen vom Kontrolleur `oppIdx`, der Held von seiner Brettseite `heroSeite`.

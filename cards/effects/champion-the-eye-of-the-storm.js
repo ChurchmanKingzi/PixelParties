@@ -12,11 +12,11 @@
 //  AUFSTIEGS-WIRKUNG: „ignore any effect that would reduce its max HP and heal its HP completely."
 //   Skript-Flag `ignoreMaxHpReduction: true` (Engine-Vertrag, s. CARD_API „Champion, the Eye of the Storm"):
 //   • `performAscension`: eine feste Obergrenze (`maxHpCapped`, z. B. Resuscitation Potion: 50) wird gestrichen, die max HP kehren auf mindestens den gedruckten Wert der Basis
-//     zurück (Aufstiegszuschlag +300 inklusive) und die HP werden VOLL geheilt. Die Karte ÜBERSCHREIBT damit die Potion.
+//     zurück (Aufstiegszuschlag +300 inklusive); danach heilt `onAscendEffect` die HP voll. Die Karte ÜBERSCHREIBT damit die Potion.
 //   • Danach (solange der Held die Karte ist und nicht negiert wird): jede Senkung der max HP durch einen Karteneffekt (`engine.decreaseMaxHp` mit Quelle, `actionSetHeroHp`
 //     mit kleinerem Maximum) und jede feste max-HP-Obergrenze einer Wiederbelebung (`maxHpCap`: Resuscitation Potion, Paraseed Control, Divine Gift of Death/Equality)
 //     wird ignoriert. Reine Buchhaltung (der Abgang einer Toughness-Kopie, Kosten ohne Quelle) bleibt.
-//   Ascension Bonus: „Resistance ODER Toughness" (Vertrag ODER, `performAscensionBonus`); danach werden die HP erneut voll geheilt („heal completely" ist die letzte Aufstiegs-Handlung).
+//   Ascension Bonus: „Resistance ODER Toughness" (Vertrag ODER, `performAscensionBonus`), nach der Heilung.
 //
 //  LAUFENDER EFFEKT: „Whenever any target would take damage, its controller may shuffle any number of cards from their hand back into their deck to reduce the damage by 50
 //   for each card returned. Damage reduced that way cannot be reduced by other effects."
@@ -80,15 +80,19 @@ module.exports = {
     return hatKlinge(engine, seite, heroIdx);
   },
 
-  // Ascension Bonus: „Resistance ODER Toughness" (bis zu 3 Kopien), danach „heal its HP completely".
-  async onAscensionBonus(engine, pi, heroIdx, hs) {
-    await engine.performAscensionBonus(pi, heroIdx, ['Resistance', 'Toughness'], hs);
+  /** „When you Ascend this Hero, … heal its HP completely": eine Heilung wie bei Chuck, the Storyteller (Overheal Shock kehrt sie um, Lifeforce Howitzer & Co. bemerken sie), vor dem Bonus. */
+  async onAscendEffect(engine, pi, heroIdx, hs) {
     const seite = hs ?? pi;
     const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
-    if (hero?.name === CARD_NAME && hero.hp > 0 && hero.hp < (hero.maxHp || 0)) {
-      await engine.actionSetHeroHp(hero, { hp: hero.maxHp }, { source: CARD_NAME, sourceOwner: pi, effectType: 'heal' });
-      engine.sync();
-    }
+    const fehlt = (hero?.maxHp || 0) - (hero?.hp || 0);
+    if (hero?.name !== CARD_NAME || hero.hp <= 0 || fehlt <= 0) return;
+    await engine.actionHealHero({ name: CARD_NAME, owner: pi, heroIdx }, hero, fehlt);
+    engine.sync();
+  },
+
+  // Ascension Bonus: „Resistance ODER Toughness" (bis zu 3 Kopien).
+  async onAscensionBonus(engine, pi, heroIdx, hs) {
+    await engine.performAscensionBonus(pi, heroIdx, ['Resistance', 'Toughness'], hs);
   },
 
   /**

@@ -120,6 +120,8 @@ module.exports = {
       // Wird negiert, entfaellt Ansehen UND Wegnehmen.
       if (await engine.checkHandInteractionReaction(oi, 'reveal',
             { byPi: pi, count: (ops.hand || []).length, sourceName: 'Letter of Misinformations' })) {
+        if (!gs.hoptUsed) gs.hoptUsed = {};
+        gs.hoptUsed[hoptKey] = gs.turn;   // auch negiert verbraucht („once per turn")
         engine.log('letter_of_misinformations_negated', { player: gs.players[pi]?.username });
         engine.sync();
         return;
@@ -184,8 +186,8 @@ module.exports = {
         const existing = engine._findHandInstanceAt(oi, idx);
         engine.takeFromPileSync(ops, 'hand', idx);
         if (existing) engine._untrackCard(existing.id);
-        const inst = await engine.handZugangFenster(ps, cardName, { source: CARD_NAME, originalOwner: herkunft });
-        if (!inst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
+        const inst = await engine.handZugangFenster(ps, cardName, { von: 'gegnerHand', source: CARD_NAME, originalOwner: herkunft });
+        if (!inst) continue;
         const newHandIdx = Math.max(0, engine.handPlatzVon(pi, cardName, inst));   // nicht das Handende: Albrecht kann beim Zugang schon gezogen haben
         inst.originalOwner = herkunft;
         engine._broadcastEvent('play_pile_transfer', {

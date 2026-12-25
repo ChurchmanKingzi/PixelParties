@@ -32,7 +32,8 @@
 //    Bonus bleibt beim Helden).
 //  ③ INDEX-GEBUNDENER ZUSTAND tauscht mit: `gs.heroFlags` (Ida & Co.),
 //    `ps.abilityGivenThisTurn`, `ps._bonusAbilityAttachments`,
-//    `heroesAttackedThisTurn`, `comboLockHeroIdx`, Lizbeth-Rundenstempel
+//    `heroesAttackedThisTurn`, `comboLockHeroIdx`, `bonusActions`, die „once per turn"-Stempel
+//    des Heroes (`HELDEN_STEMPEL`), Sids Handkarten-Marken
 //    sowie die Heldeninstanzen und Ability-Instanzen (`heroIdx`).
 //    `heroesActedThisTurn` tauscht NACH dem Spielweg (`afterSpellResolved`):
 //    der Server trägt den Wirker erst nach der Auflösung mit seinem
@@ -59,7 +60,10 @@
 //    in der Mitte.
 // ═══════════════════════════════════════════
 
+const { hatEffekt } = require('./_gained-effects-shared');
+
 const CARD_NAME = 'Teleport';
+const SID = 'Sid, the King of Thieves';
 const ANIM_MS = 1100;
 
 /** Lebende Helden, die `pi` kontrolliert: [{ seite (Brettseite), heroIdx, hero }]. */
@@ -146,6 +150,31 @@ function tauscheIndexInListe(liste, a, b) {
 }
 
 /**
+ * „Once per turn"-Stempel, die den HERO (samt seinen Abilities) über seinen Platz benennen: Lizbeth, Echo, Hunting, Cannibalism, Biomancy, Creativity, Learning, Gigantisaur Stomp.
+ * Neue Schlüssel dieser Art hier eintragen, sonst wirkt der Hero nach einem Teleport ein zweites Mal. Gruppen: Brettseite und Heldenplatz.
+ */
+const HELDEN_STEMPEL = [
+  /^(?:_lizbeth[A-Za-z]+|biomancy|creativity-draw|Echo, Child of the Salt Dunes):(?<seite>\d+):(?<hi>\d+)$/d,
+  /^(?:hunting|cannibalism_eat):(?<seite>\d+)-(?<hi>\d+)$/d,
+  /^gigantisaur-stomp:\d+:(?<seite>\d+):(?<hi>\d+)$/d,
+  /^learning:(?<pi>\d+):(?:s(?<seite>\d+)-)?(?<hi>\d+):\d+$/d,   // ohne `s…-`: Brettseite = Spieler
+];
+function tauscheHeldenStempel(gs, seite, a, b) {
+  const alt = Object.entries(gs.hoptUsed || {});
+  const neu = [];
+  for (const [key, zug] of alt) {
+    const m = HELDEN_STEMPEL.map(re => re.exec(key)).find(Boolean);
+    if (!m || Number(m.groups.seite ?? m.groups.pi) !== seite) continue;
+    const hi = Number(m.groups.hi);
+    if (hi !== a && hi !== b) continue;
+    const [von, bis] = m.indices.groups.hi;
+    delete gs.hoptUsed[key];
+    neu.push([key.slice(0, von) + (hi === a ? b : a) + key.slice(bis), zug]);
+  }
+  for (const [key, zug] of neu) gs.hoptUsed[key] = zug;
+}
+
+/**
  * ★ Der Tausch selbst (Spieler- und Skriptunabhängig, damit Tests ihn direkt rufen können).
  * `seite` = Brettseite beider Helden, `a`/`b` = Spaltenindizes, `wirker` = der ausführende Spieler (nur fürs Protokoll).
  */
@@ -191,17 +220,20 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   for (const e of [gs.soulmates?.a, gs.soulmates?.b]) if (e?.owner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
   // Vengeful Attack: „a target that has defeated a target you control" ist der Hero, nicht sein alter Platz.
   for (const { taeter: t } of gs._toetungen || []) if (t?.art === 'hero' && t.seite === seite) t.heroIdx = t.heroIdx === a ? b : t.heroIdx === b ? a : t.heroIdx;
-  if (ps.comboLockHeroIdx === a) ps.comboLockHeroIdx = b; else if (ps.comboLockHeroIdx === b) ps.comboLockHeroIdx = a;
-  tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
-  if (gs.hoptUsed) {
-    for (const key of Object.keys(gs.hoptUsed)) {
-      const m = /^(_lizbeth[A-Za-z]+):(\d+):(\d+)$/.exec(key);
-      if (m && Number(m[2]) === seite && (Number(m[3]) === a || Number(m[3]) === b)) {
-        const neu = `${m[1]}:${m[2]}:${Number(m[3]) === a ? b : a}`;
-        const v = gs.hoptUsed[key]; delete gs.hoptUsed[key]; gs.hoptUsed[neu] = v;
-      }
+  const umgezogen = (e, feld = 'heroIdx') => { if (e?.[feld] === a) e[feld] = b; else if (e?.[feld] === b) e[feld] = a; };
+  gs.players.forEach((sp, pi) => {
+    if ((sp.comboLockHeroOwner ?? pi) === seite) umgezogen(sp, 'comboLockHeroIdx');
+    if (sp.bonusActions && (sp.bonusActions.heroOwner ?? pi) === seite) umgezogen(sp.bonusActions);   // „this Hero may perform … additional Actions" (Ghuanjun, Zhigao …)
+    if (sp._tushuScroll?.feld === seite) umgezogen(sp._tushuScroll);
+    // Sid: „THIS Hero may use any … cards added this way as if they were level 0" — die Marken seiner Beute folgen ihm. (Sparkfly Queen meint „the corresponding Hero": ihre bleiben bei der Spalte.)
+    const wer = sp._handLevelOffsetHeroFilter || {};
+    for (const k of Object.keys(wer)) {
+      const neu = wer[k] === a ? b : wer[k] === b ? a : null;
+      if (neu != null && (sp._handLevelOffsetHeroSide?.[k] ?? pi) === seite && hatEffekt(ps.heroes[neu], SID)) wer[k] = neu;
     }
-  }
+  });
+  tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
+  tauscheHeldenStempel(gs, seite, a, b);
   for (const inst of engine.cardInstances) {
     // `heroOverlay`: die Kreatur, die ein Held trägt (Hulijing, „Held als Kreatur") — sie liegt auf dem HELDEN und zieht mit ihm; Schaden an ihr wird über den Wirt-Index (`_heldKreatur.heroIdx`) gebucht.
     if ((inst.zone !== 'hero' && inst.zone !== 'ability' && inst.zone !== 'heroOverlay') || engine.physicalSide(inst) !== seite) continue;

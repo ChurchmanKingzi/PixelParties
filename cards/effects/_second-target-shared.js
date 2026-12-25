@@ -252,6 +252,13 @@ async function zweitzielAngebot(ctx, cfg) {
  * @param {object} cfg { heldName, logTyp }
  */
 async function alleZieleTreffen(ctx, cfg) {
+  try { await alleZieleTreffenKern(ctx, cfg); }
+  finally {   // dieselbe Attack ist jetzt durch: Explosivo's Sword & Co. (nicht nach dem Abschluss eines einzelnen Folgetreffers)
+    if (!ctx._engine.gs._alleZieleLaeuft && ctx.casterIdx === ctx.cardOwner && ctx.heroIdx === ctx.cardHeroIdx
+      && (ctx.heroOwner ?? ctx.casterIdx) === (ctx.cardHeroOwner ?? ctx.cardOwner)) await ctx._engine.nachAllenZielenAbschliessen();
+  }
+}
+async function alleZieleTreffenKern(ctx, cfg) {
   const engine = ctx._engine;
   const gs = engine.gs;
   if (!ctx.spellCardData || ctx.spellCardData.cardType !== 'Attack') return;

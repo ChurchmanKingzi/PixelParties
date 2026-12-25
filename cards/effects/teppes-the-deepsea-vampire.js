@@ -60,6 +60,9 @@ module.exports = {
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;
+      // „from YOUR Heroes' Support Zones": mindestens eine der Karten lag bei einem Hero, den er führt (nicht: übernommene Creature in der Zone eines gegnerischen Heroes)
+      const herkunft = ctx.fromHeroIdxs || [];
+      if (herkunft.length > 0 && !herkunft.some((hi, i) => !(hi >= 0) || engine.kontrolleurVonHeld(ctx.fromOwners?.[i] ?? ctx.ownerIdx, hi) === pi)) return;
       const seite = ctx.cardHeroOwner ?? ctx.cardOriginalOwner;
       const heroIdx = ctx.cardHeroIdx;
       const hero = gs.players[seite]?.heroes?.[heroIdx];

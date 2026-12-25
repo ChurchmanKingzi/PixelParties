@@ -99,8 +99,11 @@ module.exports = {
 
     // Aufdecken gehoert zum Text und passiert auch ohne Reduktion.
     engine._broadcastEvent('card_reveal', { cardName: name, playerIdx: pi });
-    await engine.aufdeckEreignis(pi, [name], { zone: 'hand', source: CARD_NAME });   // W85c (Atta, Al 29.10.): aufgedeckt = EIN Ereignis, sofort (in Textreihenfolge); ein Zuhörer (Atta) darf die Karte löschen
+    const ereignis = await engine.aufdeckEreignis(pi, [name], { zone: 'hand', source: CARD_NAME });   // W85c (Atta, Al 29.10.): aufgedeckt = EIN Ereignis, sofort (in Textreihenfolge); ein Zuhörer (Atta) darf die Karte löschen
     await engine._delay(560);
+
+    // Atta hat DIE aufgedeckte Karte gelöscht: eine zweite gleichnamige bleibt verdeckt und behält ihre Stufe.
+    if (ereignis?.geloescht?.includes(name)) { engine.sync(); return { ok: true }; }
 
     let handIdx = Number.isInteger(wahl.handIndex) ? wahl.handIndex : -1;
     if (handIdx < 0 || ps.hand[handIdx] !== name) handIdx = ps.hand.indexOf(name);

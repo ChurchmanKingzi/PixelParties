@@ -23,8 +23,8 @@
 //  Der Server zeichnet die Zielwahlen des Wurfs auf (`gs._klonAufnahme`, Engine `_zielwahlAbschliessen`: je Wahl Titel + gewählte IDs). Die Kopie läuft über denselben Weg wie der Zauber
 //  (`onPlay` einer synthetischen Instanz der Karte, Wirker = der Held der Spalte, `gs._wirkerSeite` gestempelt → Ability-Stufe und Attack-Stat sind die des Helden), nur beantwortet die Engine
 //  jede Zielwahl des Wirkers aus der Aufzeichnung (`gs._klonWiedergabe`, Engine `promptEffectTarget`): derselbe Titel, in Aufnahme-Reihenfolge, nur noch wählbare Ziele. Schutz-/Umlenk-/
-//  Surprise-Fenster laufen für die Kopie wie für jeden Wurf (ein Surprise des Gegners kann die Kopie negieren). Alle anderen Entscheidungen der Karte (Optionen, Karten wählen) trifft der Spieler
-//  neu. Eine Kopie wird nur angeboten, wenn mindestens ein aufgezeichnetes Ziel noch steht (lebender Held / Kreatur an seinem Platz) und die Karte jetzt noch spielbar ist
+//  Surprise-Fenster laufen für die Kopie wie für jeden Wurf (ein Surprise des Gegners kann die Kopie negieren). Auch Ziele, die der GEGNER für die Karte wählt (Ricochet, Duel, Chain Lightning), wiederholen
+//  sich (`von` je Eintrag). Alle anderen Entscheidungen der Karte (Optionen, Karten wählen, Weapon Storms abzulegende Karten: `engine._klonWahlNeu`) trifft der Spieler neu. Eine Kopie wird nur angeboten, wenn mindestens ein aufgezeichnetes Ziel noch steht (lebender Held / Kreatur an seinem Platz) und die Karte jetzt noch spielbar ist
 //  (`spellPlayCondition`); eine „once per game"-Karte hat kein zweites Wirken. Kosten der Karte („to use this Spell", `payActivationCost`) zahlt die Kopie wie bei Magic Mirror.
 //  ★ Der KLON führt die Kopie aus (Al, 24.10.): Schadensquelle ist der Klon, nicht der Held (`gs._klonKopie` → Engine `istKlonQuelle`/`_klonSicht`: Shrink, Waffen-Boni, Pfeile und Angriffs-Fenster des Helden
 //  gelten für die Kopie nicht; Schutz des Ziels schon). Dashes und Projektile starten an seinem Platz (`_spellCasterOverride`), Surprises/Rückstoß sehen ihn als Angreifer (`_spellCasterCreature`);
@@ -125,7 +125,7 @@ module.exports = {
       const rec = gs._klonAufnahme;
       if (!rec || rec.name !== ctx.spellName) { dbg('keine Aufzeichnung ' + ctx.spellName); return; }                  // nur Würfe über den normalen Spielweg tragen eine Aufzeichnung
 
-      if (ctx.wurdeNegiert && !rec.eintraege.some(e => e.ids.length > 0)) { dbg('negiert, Ziele unbekannt'); return; }
+      if ((ctx.wurdeNegiert || ctx._wurdeZu?.negiert) && !rec.eintraege.some(e => e.ids.length > 0)) { dbg('negiert, Ziele unbekannt'); return; }
 
       // ── der „corresponding Hero" hat gewirkt ──
       const feld = engine.physicalSide(inst);                           // Brettseite des Klons = Reihe seines Helden
@@ -139,23 +139,28 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
 
       // ── Normal Attack oder Spell ──
-      const cd = ctx.spellCardData;
+      const cd = ctx._wurdeZu ? engine._getCardDB()[ctx._wurdeZu.name] : ctx.spellCardData;   // Chaos Magic WURDE dieser Spell: kopiert wird er, gegen seine Ziele
       if (!cd || cd.subtype !== 'Normal' || !(hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell'))) return;
       if (hasCardType(cd, 'Creature') || hasCardType(cd, 'Artifact') || hasCardType(cd, 'Potion')) return;
 
       if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return;
 
       // ── ist die Karte kopierbar? ──
-      const name = ctx.spellName;
+      const name = ctx._wurdeZu?.name ?? ctx.spellName;
       const script = loadCardEffect(name);
       if (!script?.hooks?.onPlay) { dbg('kein onPlay'); return; }
       if (script.oncePerGame || script.oncePerGameKey || NICHT_KLONBAR.some(r => r.test(cd.effect || ''))) { dbg('Limit/Einschränkung der Karte'); return; }   // ein zweites Wirken gibt das Limit nicht her
       const wegAusPlatz = new Set(rec.wegAusPlatz || []);   // Darion: Plätze, aus denen das Original eine Ausrüstung abgezogen hat (das gewählte Ziel ist dort weg)
-      const eintraege = rec.eintraege.map(e => ({ title: e.title, ids: e.ids.filter(id => zielSteht(engine, id, e.insts?.[id]) && !wegAusPlatz.has(id)) }));
+      let eintraege = rec.eintraege.map(e => ({ title: e.title, von: e.von, kette: e.kette, ids: e.ids.filter(id => zielSteht(engine, id, e.insts?.[id]) && !wegAusPlatz.has(id)) }));
+      if (script.klonBrauchtAlleZiele && eintraege.some(e => e.ids.length === 0)) { dbg('ein Beteiligter fehlt'); return; }   // Duel, Clash of Champions: gegen einen anderen Hero wäre es keine „exact copy … against the same target(s)"
+      // Mehrere Wahlen unter demselben Titel (Ricochet): ein gefallenes Ziel fällt aus der Reihe, die übrigen rücken nach
+      eintraege = eintraege.filter(e => e.ids.length > 0 || !eintraege.some(x => x !== e && x.title === e.title && x.von === e.von && x.ids.length > 0));
       if (rec.eintraege.length > 0 && !eintraege.some(e => e.ids.length > 0)) { dbg('Ziele weg'); return; }   // keines der Ziele steht noch → „same target(s)" gibt es nicht mehr
       // Einschränkungen der Karte gelten für die Kopie (Al, 24.10.): die Voraussetzungen des SPIELENS (`spellPlayCondition`) müssen jetzt noch erfüllt sein.
       try { if (script.spellPlayCondition && !script.spellPlayCondition(gs, pi, engine)) { dbg('spellPlayCondition false'); return; } }
       catch (err) { console.error('[Clone] spellPlayCondition', name, err.message); return; }
+      // … und „the user" muss sie noch benutzen können (Weapon Storm: nichts mehr abzulegen → die Kopie wäre wirkungslos)
+      try { if (script.canPlayWithHero && !engine._mitWirker(pi, inst.heroIdx, feld !== pi ? feld : null, () => script.canPlayWithHero(gs, pi, inst.heroIdx, cd, engine))) { dbg('canPlayWithHero false'); return; } } catch { /* kaputtes Tor sperrt nicht */ }
       // ★ Spielgestalter 14.12.2026 („Ja"): Rundensperren für Attacks/Spells gelten auch für die Kopie — Trial of Coolness & Co. („You cannot play other Attacks or Spells the turn
       // you play this card", `_attackSpellLockedTurn`) und Rioting Village („no player can use more than 1 Attack per turn", `blocksCardPlay`). Die Kopie zählt selbst weiterhin
       // NICHT (siehe Kopf); für Rioting Village zählt aber die Attack des Helden schon mit, die der Server erst nach diesem Hook zählt (außer Nieht/Kunagi haben sie vorgezählt).
@@ -210,7 +215,7 @@ module.exports = {
       const casterKreaturAlt = gs._spellCasterCreature;
       gs._spellCasterOverride = { owner: pi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot };
       gs._spellCasterCreature = inst;
-      gs._klonWiedergabe = { pi, queue: eintraege.map(e => ({ title: e.title, ids: e.ids.slice() })) };
+      gs._klonWiedergabe = { pi, queue: eintraege.map(e => ({ ...e, ids: e.ids.slice() })) };
       const geloeschtVor = (gs.players[pi].deletedPile || []).filter(n => n === name).length;
       const fireBoltsAlt = engine._fireBoltsEntscheid;   // W75a: Entscheidung 200/50 des äußeren Fire Bolts (Zweitwurf) — die Kopie entscheidet für sich
       try {

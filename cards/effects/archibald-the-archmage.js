@@ -171,8 +171,8 @@ async function castSpellAsArchibald(engine, ctx, hero, cardName, evalResult) {
   // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Nachgusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
   const _ladung = engine.zusatzaktionVorbuchen(ctx.cardOwner);
   // ★ v1323 (Tester-Befund 23.9.): Wisdom zahlt Archibald NACH dem Guss, nur ein Spell, der selbst eine Handkarte spielen lässt, zahlt vorher; ein abgebrochener Guss kostet nichts.
-  // Die Hoehe richtet sich nach dem GEHOBENEN Level.
-  let wisdomCost = erhoehtUm1(engine, ctx, cardName, () => engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd, undefined, undefined, { pileSide: 'discard' }));   // Stufen-Regel: Karte kommt aus der Ablage (Ethan wirkt nicht)
+  // Die Hoehe richtet sich nach dem GEHOBENEN Level: der Zuschlag `_zuschlag` gilt hier schon, also nicht noch einmal `erhoehtUm1`.
+  let wisdomCost = engine.getWisdomDiscardCost(feld, ctx.cardHeroIdx, boostedCd, undefined, undefined, { pileSide: 'discard' });   // Stufen-Regel: Karte kommt aus der Ablage (Ethan wirkt nicht)
 
   try {
     // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/uses" = „plays", `engine.performKettenfenster`): der Nachguss öffnet dasselbe Kettenfenster wie ein normal gespielter Spell (Silence, Ghostly

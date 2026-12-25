@@ -161,6 +161,7 @@ module.exports = {
     for (const name of (gabeNegiert ? playerCards : chosenNames)) {
       await engine.takeFromPile(ps, 'deck', name, { source: 'magic-lamp' });   // v820: Stapel-Schicht
     }
+    engine.shuffleDeck(pi, 'main');   // im Deck gesucht (Such-Konvention)
     engine.sync();
     if (!gabeNegiert) {
     const oppInst = await engine.handZugangFenster(oppPs, oppChoice, { originalOwner: pi });

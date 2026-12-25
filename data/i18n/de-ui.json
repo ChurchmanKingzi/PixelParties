@@ -6766,6 +6766,7 @@
 "{0} took {1} damage from {2}!": "{0} hat {1} Schaden durch {2} erlitten!",
 "{0} took {1} damage from {2}! Activate {3}?": "{0} hat {1} Schaden durch {2} erlitten! {3} aktivieren?",
 "{0} was activated": "{0} wurde aktiviert",
+"{0} was activated. {1} was activated in response": "{0} wurde aktiviert. {1} wurde als Antwort aktiviert",
 "{0} was defeated by {1}!": "{0} wurde von {1} besiegt!",
 "{0} was defeated! Activate {1}?": "{0} wurde besiegt! {1} aktivieren?",
 "{0} was equipped! Activate {1}?": "{0} wurde ausgerüstet! {1} aktivieren?",

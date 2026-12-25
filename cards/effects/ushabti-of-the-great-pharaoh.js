@@ -82,7 +82,7 @@ module.exports = {
 
     await engine.runHooks('onCardLeaveZone', {
       card: inst, leavingCard: inst,
-      fromZone: 'support', fromHeroIdx: heroIdx,
+      fromZone: 'support', fromHeroIdx: heroIdx, toZone: 'surprise',   // bleibt auf dem Brett: kein Abgang für Homecoming
       _skipReactionCheck: true,
     });
 

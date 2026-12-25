@@ -115,7 +115,7 @@ module.exports = {
     if (searchBlocked(engine, besitzer)) { engine.sync(); return; }
 
     const frage = await engine.promptGeneric(besitzer, {
-      type: 'confirm',
+      type: 'confirm', gerrymanderEligible: true,
       title: CARD_NAME,
       message: `Your "${name}" was negated. Add a copy from your deck to your hand? Its Cost will be 0 this turn.`,
       confirmLabel: '🔁 Take it',

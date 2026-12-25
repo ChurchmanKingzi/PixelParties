@@ -133,6 +133,7 @@ module.exports = {
     cancellable: true,
     exclusiveTypes: false,
     maxPerType: { hero: 1, equip: 1 },
+    maxTotal: 1,   // „a target": der zweite Klick wechselt das Ziel
   },
 
   validateSelection(selectedIds /*, validTargets */) {

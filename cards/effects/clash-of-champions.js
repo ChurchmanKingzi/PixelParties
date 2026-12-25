@@ -133,6 +133,7 @@ module.exports = {
   blindedEigeneZiele: true,
   // Die Zahl der Beteiligten legt der Kartentext fest (ein Zweikampf zweier Duellanten): Zusatzziel-Helden bieten keinen Zweitschlag an.
   fixedTargetCount: true,
+  klonBrauchtAlleZiele: true,   // Clone: dieselben zwei Duellanten oder keine Kopie
   // R5: der Schaden ist unreduzierbar — Hydra Blood Arrow wird nicht angeboten (`engine._attackSchadenUnreduzierbar`).
   attackDamageCannotBeReduced: true,
 

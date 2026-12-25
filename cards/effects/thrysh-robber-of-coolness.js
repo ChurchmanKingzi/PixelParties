@@ -44,7 +44,7 @@ function _collectCandidates(engine, pi) {
   // entries — they play differently (deck = direct equip, Stack =
   // pop the Stack first), so the player picks intentionally.
   const deckSeen = new Set();
-  if (engine.pileOutAllowed(pi, 'deck', {})) for (const name of (ps.mainDeck || [])) {
+  if (engine.pileOutAllowed(pi, 'deck', {})) for (const name of [...(ps.mainDeck || [])].sort((a, b) => a.localeCompare(b))) {   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     if (!deckSeen.has(name) && isPlayable(name)) { deckSeen.add(name); out.push({ name, source: 'deck' }); }
   }
   const stackSeen = new Set();

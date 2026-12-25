@@ -242,7 +242,7 @@ module.exports = {
       : (ps.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
     for (const { physOwner, heroIdx: hi, hero: h } of helden) {
       if (!h?.name || h.hp <= 0) continue;
-      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
+      if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || h.statuses?.berserked || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
       if (cd && !(physOwner === pi
         ? engine.heroMeetsLevelReq(pi, hi, cd)
         : engine.heroMeetsLevelReq(physOwner, hi, cd, { levelSourcePi: pi }))) continue;

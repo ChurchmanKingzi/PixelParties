@@ -104,7 +104,7 @@ function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
     // die Kandidatenliste voll war. Rueckgabe ist `{ cardName }`.
     out.push({ name, source: 'deck' });
   }
-  return out;
+  return out.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
 }
 
 /**
@@ -181,12 +181,11 @@ module.exports = {
     // `_maxActionsPerTurn`-Vertrag ihn fuer alles Weitere.
     onAnyActionResolved: (ctx) => {
       const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      const feld = ctx.cardHeroOwner ?? pi;
+      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
       const hero = engine?.gs?.players?.[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name) return;
-      const handelnd = ctx.heroOwner ?? ctx.playerIdx;
-      if (ctx.heroIdx !== ctx.cardHeroIdx || (handelnd !== pi && handelnd !== feld)) return;
+      // „This Hero": Brettseite + Platz — übernommen ist der eigene Hero des Kontrolleurs auf demselben Platz nicht er.
+      if (ctx.heroIdx !== ctx.cardHeroIdx || (ctx.heroOwner ?? ctx.playerIdx) !== feld) return;
       if (!hero._maxActionsPerTurn) hero._maxActionsPerTurn = 1;
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },

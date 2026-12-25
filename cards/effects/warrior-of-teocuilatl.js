@@ -193,7 +193,7 @@ module.exports = {
         if (frisch.length === 0) return;
         const name = e.inst?.name || 'a Creature';
         const ja = await engine.promptGeneric(pi, {
-          type: 'confirm',
+          type: 'confirm', gerrymanderEligible: true,
           title: CARD_NAME,
           message: `Remove 1 Doom Counter to negate the damage and all other effects on ${name}?`,
           confirmLabel: '🛡️ Negate!',
@@ -230,7 +230,7 @@ module.exports = {
 
       const betroffen = ctx.creature?.name || 'a Creature';
       const ja = await engine.promptGeneric(pi, {
-        type: 'confirm',
+        type: 'confirm', gerrymanderEligible: true,
         title: CARD_NAME,
         message: `Remove 1 Doom Counter to negate all effects on ${betroffen}?`,
         confirmLabel: '🛡️ Negate!',

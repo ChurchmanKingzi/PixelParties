@@ -30,9 +30,11 @@ const PER_CARD = 50;
 
 /** Die Karte, deren Effekt den Gegner ziehen / aufnehmen liess. */
 function ausloeser(ctx) {
+  // Rückgabe vom Brett: `by` nennt die zurücknehmende Karte (Winged Skeleton) — der umgebende Effekt ist nur ihr Anlass, oft der des Demon-Besitzers.
+  if (ctx.returnedInsts && typeof ctx.by === 'string') return ctx.by.replace(/ \([^)]*\)$/, '');
   if (ctx.ausloeserName) return ctx.ausloeserName;
   if (typeof ctx.source === 'string') return ctx.source;
-  return typeof ctx.by === 'string' ? ctx.by.replace(/ \([^)]*\)$/, '') : null;   // Rückgabe vom Brett: `by`, z. B. „Deepsea Bats (Bounce-Place)"
+  return typeof ctx.by === 'string' ? ctx.by.replace(/ \([^)]*\)$/, '') : null;   // z. B. „Deepsea Bats (Bounce-Place)"
 }
 
 /**
@@ -49,17 +51,21 @@ function eigenerEffektDesZiehenden(ctx) {
  * Aufnahmen auf die Hand kommen einzeln an (je Karte ein Hook). Die Karten EINES Effekts (gleiche auslösende Karte) werden gesammelt und nach der laufenden Kette als EIN
  * Auslöser abgerechnet („50 damage times the number of cards"). „while you control this Creature": der Demon muss dann noch liegen und wirken.
  */
-function sammeln(ctx, art, seite = ctx.playerIdx) {
+function sammeln(ctx, art, seite = ctx.playerIdx, name = ctx.addedCardName || ctx.takenCardName || '') {
   const engine = ctx._engine;
   if (engine._inMctsSim || engine._fastMode) return;
   const inst = ctx.card, pi = ctx.cardOwner;
   const key = `${seite}:${ausloeser(ctx) || ''}`;
   const offen = inst._demonOffen || (inst._demonOffen = {});
-  // Dieselbe Karte kann sich über ZWEI Meldungen melden (Charme: Zugang + „taken from opponent“; Kit: Zugang + `onCardAddedToHand`): je Meldungsart gezählt, es gilt die größte Zahl.
-  if (offen[key]) { offen[key][art] = (offen[key][art] || 0) + 1; return; }
-  offen[key] = { [art]: 1 };
+  // Dieselbe Karte kann sich über ZWEI Meldungen melden (Charme: Zugang + „taken from opponent“; Kit: Zugang + `onCardAddedToHand`): je Name gezählt. Aus Deck, Ablage und vom Brett
+  // kommen dagegen immer VERSCHIEDENE Karten (Guardian Beast Shu: eine Kopie aus dem Deck, eine aus der Ablage) — sie zählen zusammen.
+  const arten = (offen[key] || (offen[key] = {}))[name] || (offen[key][name] = {});
+  const neu = !offen[key]._gemeldet;
+  arten[art] = (arten[art] || 0) + 1;
+  if (!neu) return;
+  Object.defineProperty(offen[key], '_gemeldet', { value: true, enumerable: false });
   engine.queuePostChainAction(async () => {
-    const n = Math.max(0, ...Object.values(offen[key] || {}));
+    const n = Object.values(offen[key] || {}).reduce((sum, a) => sum + Math.max((a.deck || 0) + (a.ablage || 0) + (a.rueckgabe || 0), a.zugang || 0, a.raub || 0), 0);
     delete offen[key];
     if (!n || inst.zone !== 'support' || !engine.cardInstances.includes(inst) || (inst.controller ?? inst.owner) !== pi || engine.isCreatureEffectSuppressed(inst)) return;
     await offerDamage(ctx, n);
@@ -164,7 +170,7 @@ module.exports = {
       if (ctx.zugangGemeldet || ctx.ownerIdx === ctx.cardOwner) return;   // `zugangGemeldet`: kam schon über `onCardAddedToHand` (Capture Net)
       const von = ctx.returnedBy ?? ctx.ausloeserBesitzer;
       if (typeof von === 'number' && von !== ctx.ownerIdx) return;       // vom Demon-Besitzer zurückgeschickt: nicht „their own effects"
-      for (const inst of ctx.returnedInsts || []) if (!ctx._engine.isTokenCard(inst)) sammeln(ctx, 'rueckgabe', ctx.ownerIdx);
+      for (const inst of ctx.returnedInsts || []) if (!ctx._engine.isTokenCard(inst)) sammeln(ctx, 'rueckgabe', ctx.ownerIdx, inst.name);
     },
     // Aus der HAND des Gegners genommen (Secret Entrance, Loot the Leftovers …); Karten aus seinem Deck melden sich schon oben.
     onCardTakenFromOpponent: async (ctx) => {

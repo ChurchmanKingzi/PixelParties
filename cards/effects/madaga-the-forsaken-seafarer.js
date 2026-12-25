@@ -13,14 +13,15 @@
 //  method for the Forsaken redirect.
 // ═══════════════════════════════════════════
 
+const { sameCardName, gleichnamige } = require('./_hooks');
+
 /**
  * Get card names in hand that also exist in deck.
  */
 function getEligibleCardNames(ps) {
-  const deckSet = new Set(ps.mainDeck || []);
   const eligible = new Set();
   for (const cn of (ps.hand || [])) {
-    if (deckSet.has(cn)) eligible.add(cn);
+    if (gleichnamige(ps.mainDeck, cn).length > 0) eligible.add(cn);
   }
   return eligible;
 }
@@ -82,8 +83,8 @@ module.exports = {
 
     // Verify the card is still in hand and has a deck copy
     if (!ps.hand.includes(chosenCard)) return false;
-    const deckIdx = ps.mainDeck.indexOf(chosenCard);
-    if (deckIdx < 0) return false;
+    const kopie = gleichnamige(ps.mainDeck, chosenCard)[0];   // die andere Fassung ([B]/[W]) ist auch eine Kopie
+    if (!kopie) return false;
 
     // ── Step 2: Reveal the chosen card to the opponent ──
 
@@ -100,10 +101,10 @@ module.exports = {
     // fires (Cosmic Depths Analyzer / Gatherer key off this hook for
     // any opponent search). Helper handles splice + push + tracking +
     // deck-search animation + log + hook + opp reveal.
-    await engine.actionAddCardFromDeckToHand(pi, chosenCard, {
+    await engine.actionAddCardFromDeckToHand(pi, kopie, {
       source: 'Madaga, the Forsaken Seafarer',
       reveal: true,
-      searchSpec: { label: `copy of ${chosenCard}`, filter: (cd, n) => n === chosenCard },
+      searchSpec: { label: `copy of ${chosenCard}`, filter: (cd, n) => sameCardName(n, chosenCard) },
     });
 
     // Clear the hand reveal

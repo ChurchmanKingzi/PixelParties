@@ -173,7 +173,14 @@ module.exports = {
         // the leftmost duplicate.
         const tSeite = t.seite ?? oppIdx;   // 29.9.: Brettseite der Zone
         const discardIdx = t.cardInstance?.originalOwner ?? oppIdx;
-        engine._broadcastEvent('play_pile_transfer', {
+        // „When a Creature leaves the board" (Homecoming) fragt VOR dem Flug: angenommen fliegt die Karte gleich auf die Hand (`heimkehrEinloesen` unten).
+        if (t.cardInstance && t.zoneType === 'support') {
+          await engine._checkCreatureLeftBoardHandReactions(t.cardInstance, {
+            fromOwner: tSeite, fromHeroIdx: t.heroIdx, fromZoneSlot: t.zoneSlot, toZone: 'discard', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi,
+          });
+        }
+        const heimkehr = !!t.cardInstance?._returnToHand;
+        if (!heimkehr) engine._broadcastEvent('play_pile_transfer', {
           owner: tSeite,
           ...(discardIdx !== tSeite ? { fromOwner: tSeite, toOwner: discardIdx } : {}),
           cardName: t.cardName,
@@ -195,6 +202,7 @@ module.exports = {
             leavingCard: t.cardInstance,
             fromZone: t.zoneType,
             fromHeroIdx: t.heroIdx,
+            ...(heimkehr ? { toZone: 'hand' } : {}),
             _skipReactionCheck: true,
           });
 
@@ -220,9 +228,10 @@ module.exports = {
           }
         }
 
+        const heim = heimkehr && await engine.heimkehrEinloesen(t.cardInstance, { seite: tSeite, heroIdx: t.heroIdx, slot: t.zoneSlot });
         const discardPs = gs.players[t.cardInstance?.originalOwner ?? oppIdx];
-        if (discardPs) engine.legeInStapel(discardPs, 'discard', t.cardName);
-        if (t.cardInstance) engine._untrackCard(t.cardInstance.id);
+        if (t.cardInstance) engine._untrackCard(t.cardInstance.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
+        if (discardPs && !heim) engine.legeInStapel(discardPs, 'discard', t.cardName);
 
         removedCount++;
         engine.log('surprise_removed', {
@@ -232,7 +241,7 @@ module.exports = {
         engine.sync();
         // W24b N2-03: „Brett → Ablage durch Effekt" — Detection laeuft an actionMoveCard vorbei (manueller Splice + Push) und muss das
         // Fenster selbst oeffnen (wie Silent Water Mizune): Furious Anger (Hand) und Water Golem (Surprise) reagieren darauf.
-        await engine._fireBoardSentToDiscard({
+        if (!heim) await engine._fireBoardSentToDiscard({
           cardName: t.cardName,
           ownerIdx: t.cardInstance?.controller ?? t.cardInstance?.owner ?? tSeite,
           fromZone: t.zoneType, fromHeroIdx: t.heroIdx,

@@ -45,12 +45,13 @@ const ATTACHABLE   = 'Stellan, the Calm Cat';
 const HOPT_KEY     = '_stellinTriggeredThisTurn';
 const MAX_FROM_HAND = 3;
 
-function alreadyTriggered(card) {
-  return !!(card?.counters && card.counters[HOPT_KEY]);
+/** Zugstempel statt Löschen in `onTurnStart`: der Hook läuft bei einer eingefrorenen/negierten Stellin nicht. */
+function alreadyTriggered(card, gs) {
+  return card?.counters?.[HOPT_KEY] === gs.turn;
 }
-function markTriggered(card) {
+function markTriggered(card, gs) {
   if (!card.counters) card.counters = {};
-  card.counters[HOPT_KEY] = true;
+  card.counters[HOPT_KEY] = gs.turn;
 }
 function refundTrigger(card) {
   if (card?.counters) delete card.counters[HOPT_KEY];
@@ -99,7 +100,7 @@ function isHostable(engine, pi, heroIdx, cardData, physOwner = pi) {
   if (hero.hp <= 0) return false;
   const s = hero.statuses || {};
   // Welle 12 (Al): ein bloss Effekt-negierter Held beschwoert normal; harte Form (Abilities negiert) -> nur Stufe 0 ueber `heroMeetsLevelReq`.
-  if (s.frozen || s.stunned || s.bound || s.webbed) return false;
+  if (s.frozen || s.stunned || s.bound || s.webbed || s.berserked) return false;
   // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte): eine freie ODER — mit Alice-Teilung des Beschwoerers — die Zone einer
   // GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
   if (firstFreeSlot(ps, heroIdx) < 0 && !(cardData.name && engine.hatBeschwoerZone(pi, cardData.name, { seite: physOwner, heroIdx, nurBasis: true, namedHeroesOnly: true }))) return false;
@@ -381,10 +382,6 @@ module.exports = {
     // A07-05: der angelegte Held folgt der Kreatur in die Ablage, wenn sie ohne Schadens-Tod geht.
     onCardLeaveZone: heldFolgtAbgang,
 
-    onTurnStart: (ctx) => {
-      refundTrigger(ctx.card);
-    },
-
     /**
      * Trigger: THIS Stellin took damage in the just-resolved batch and
      * survived. Stellin dying is naturally suppressed because runHooks
@@ -400,7 +397,7 @@ module.exports = {
      */
     afterCreatureDamageBatch: (ctx) => {
       if (!ctx.card.counters?.attachedHero) return;
-      if (alreadyTriggered(ctx.card)) return;
+      if (alreadyTriggered(ctx.card, ctx._engine.gs)) return;
       if ((ctx.card.counters?.currentHp || 0) <= 0) return;
 
       const entries = ctx.entries || [];
@@ -416,7 +413,7 @@ module.exports = {
       // Reserve up front so a re-entrant batch can't slip a second
       // trigger through this one's prompt window. Refund on cancel
       // or if Stellin died before the deferred summon ran.
-      markTriggered(ctx.card);
+      markTriggered(ctx.card, ctx._engine.gs);
       const card = ctx.card;
       ctx._engine._deferredReactionSummons.push(async () => {
         if ((card.counters?.currentHp || 0) <= 0) {

@@ -282,6 +282,7 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Wirt eines Anhaengsels ist ein gewaehltes Ziel — ein geblendeter Wirker darf nur Helden waehlen, die sein Kontrolleur
   // kontrolliert. Hier (vor Drop-Hinweis, Caster-Standard und Automatik, die den Picker umgehen) ausgegraut; der Picker markiert dasselbe noch einmal.
   const unwaehlbar = gesperrteWirte(engine, pi, alle, CARD_NAME, ctx.cardHeroIdx);
+  if (opts.nutzer) unwaehlbar.delete(`${ctx.cardHeroOwner ?? pi}-${ctx.cardHeroIdx}`);   // „Attach this card to the user" wählt niemanden: „cannot be chosen by any cards" (Jack) hält sie nicht auf
   const gedimmt = (h) => !!opts.heroDim?.(gs.players[h.side]?.heroes?.[h.heroIdx], h.heroIdx, h.side, engine)
     || unwaehlbar.has(`${h.side}-${h.heroIdx}`)
     || !!engine.blindWirtGesperrt?.(ctx.card, h.side, h.heroIdx);

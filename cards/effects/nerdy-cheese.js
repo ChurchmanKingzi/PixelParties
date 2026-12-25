@@ -95,7 +95,7 @@ module.exports = {
     if (cd.spellSchool1 !== 'Magic Arts' && cd.spellSchool2 !== 'Magic Arts') return;
 
     // ── Step 1: Delete one copy from deck to the deleted pile ──
-    if (!(await engine.takeFromPile(ps, 'deck', deleteIdx, { source: 'Nerdy Cheese' }))) return;   // v820: Stapel-Schicht
+    if (!(await engine.takeFromPile(ps, 'deck', deleteIdx, { source: 'Nerdy Cheese', shuffle: true }))) return;   // v820: Stapel-Schicht
     engine.log('nerdy_cheese_delete', {
       player: ps.username, card: result.cardName,
     });

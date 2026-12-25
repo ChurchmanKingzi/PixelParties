@@ -282,7 +282,7 @@ module.exports = {
         type: 'optionPicker',
         title: CARD_NAME,
         source: CARD_NAME,
-        description: 'Remove 1 Evolution Counter to activate:',
+        description: 'Remove 1 Evolution Counter to activate:', gerrymanderEligible: true,
         options: open.map(e => ({ id: e.id, label: e.label })),
         cancellable: true,
       });

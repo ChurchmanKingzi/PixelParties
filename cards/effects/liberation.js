@@ -268,7 +268,7 @@ module.exports = {
       const wahl = await waehlePfad(engine, pi, [
         { id: 'recover', label: '🗃️ Add up to 3 Creatures from a pile to your hand', offen: bergbar },
         { id: 'free', label: `⛓️‍💥 Take back ${anzahl} Creature${anzahl === 1 ? '' : 's'} of yours`, offen: befreibar },
-      ], { title: CARD_NAME, description: 'Choose one of the following effects.', cancellable: true });
+      ], { title: CARD_NAME, description: 'Choose one of the following effects.', cancellable: true, gerrymanderEligible: true });
       if (wahl.abgebrochen || wahl.keiner) { gs._spellCancelled = true; return; }
       const modus = wahl.id;
 

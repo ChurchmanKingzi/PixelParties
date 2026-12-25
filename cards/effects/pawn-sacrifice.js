@@ -105,7 +105,7 @@ module.exports = {
       const pick = await waehlePfad(engine, pi, [
         { id: 'sacrifice', label: '♟ Sacrifice a "Pawn of Kings" → draw 3', offen: onBoard },
         { id: 'delete', label: '🗑️ Delete a "Pawn of Kings" from your discard pile → draw 2', offen: inDiscard.length > 0 },
-      ], { title: CARD_NAME, message: 'Choose one:', showCard: CARD_NAME, cancellable: true });
+      ], { title: CARD_NAME, message: 'Choose one:', showCard: CARD_NAME, cancellable: true, gerrymanderEligible: true });
       if (pick.keiner || pick.abgebrochen) { gs._spellCancelled = true; return; }
       const mode = pick.id;
       // Warnungsprinzip: unter Hand-/Zieh-Sperre (z. B. Staff of the Teleporter) bleibt der Weg wählbar, zieht aber nichts — der Hinweis steht im nächsten Prompt.

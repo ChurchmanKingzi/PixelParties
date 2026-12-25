@@ -121,7 +121,8 @@ module.exports = {
       const initialHeroZones = getFreeSupportZonesForHero(fps, heroIdx);
       // W62a: Build the gallery from discard (deduped by name with counts so the player can revive multiples of the same Skeleton).
       // Nur Skelette, fuer die der Held eine Zone hat (frei, oder — mit Alice-Teilung — die Zone einer gleichnamigen Creature).
-      const inDiscard = findSkeletonsInDiscard(ps, engine).filter(c => zonenFuerHeld(engine, fps, pi, heroIdx, c.name, feld).length > 0);
+      const inDiscard = findSkeletonsInDiscard(ps, engine).filter(c => zonenFuerHeld(engine, fps, pi, heroIdx, c.name, feld).length > 0)
+        .map(c => (engine.nurEineGleichzeitig(c.name) ? { ...c, count: 1 } : c));   // Skullmael („only control 1"): die zweite Kopie bliebe liegen
       if (inDiscard.length === 0) { gs._spellCancelled = true; return; }
       const totalAvailable = inDiscard.reduce((n, c) => n + c.count, 0);
       // Cap is bounded by THREE constraints: the card's own MAX (3),

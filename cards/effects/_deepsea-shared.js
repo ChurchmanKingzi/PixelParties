@@ -213,7 +213,7 @@ function _bounceableAt(engine, pi, side, hi, si) {
   // W17a (Al, 19.10.2026): Ersetzen nur in Zonen mit exakt EINER Karte (Alice-Stapel: die Zone wird durch eine Rueckgabe nicht frei).
   if (!engine.zoneFreiNachKostenzahlung(side, hi, si)) return null;
   const inst = engine.kreaturAnBrett(side, hi, si);
-  if (!inst || inst.faceDown || engine.kontrolleurVon(inst) !== pi) return null;
+  if (!inst || inst.faceDown || inst._deathResolved || engine.kontrolleurVon(inst) !== pi) return null;
   if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) return null;
   // Blackport Soldier #55: „unaffected by your other cards and effects" — das Zurücknehmen durch die eigene Beschwörung ist eine solche Wirkung.
   if (typeof engine._boardGuardsCreatureOwn === 'function' && engine._boardGuardsCreatureOwn(inst, pi, { owner: pi })) return null;
@@ -261,7 +261,7 @@ function hasBounceableDeepsea(gs, playerIdx) {
  *   oder ein Token): daran hängt „If you do, …".
  */
 async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) {
-  if (!inst || inst.zone !== 'support') return { returned: false };
+  if (!inst || inst.zone !== 'support' || inst._deathResolved || !engine.cardInstances.includes(inst)) return { returned: false };   // inzwischen vom Brett (ausgetragen oder gerade besiegt, ihre Karte liegt schon im Stapel): kein zweites Mal
   engine.leiheBeenden?.(inst);   // mitten in einem geliehenen Effekt (Singing …): sie geht auf die Hand ihres Kontrolleurs, nicht des Nutzers
   const gs = engine.gs;
   // Styx 28.9.: geliehene Helden der Gegenspalte. Eine ueber einen
@@ -1000,8 +1000,11 @@ function inherentActionIfBounceable(gs, pi, heroIdx, engine, opts) {
 inherentActionIfBounceable.platzieren = true;
 
 function canBypassLevelReqIfBounceable(gs, pi, heroIdx, cardData, engine) {
+  if (engine?._leererPlatz) return false;   // Ziel ist eine leere Zone: eine gewöhnliche Beschwörung, kein Tausch
   return getBounceableDeepseaCreatures(engine, pi).length > 0;
 }
+// Die Ausnahme gilt nur auf dem Platz eines Bewohners („into the same Support Zone"); in eine leere Zone beschwört wie immer nur ein handlungsfähiger Hero mit der Stufe (`engine._nurTauschplatz`).
+canBypassLevelReqIfBounceable.nurTauschplatz = true;
 
 /**
  * Free-zone bypass: a Deepsea Creature should be listed as playable on
@@ -1011,6 +1014,7 @@ function canBypassLevelReqIfBounceable(gs, pi, heroIdx, cardData, engine) {
  * in the drag). Consulted from engine.getHeroPlayableCards.
  */
 function canBypassFreeZoneIfBounceable(gs, pi, heroIdx, cardData, engine) {
+  if (engine?._leererPlatz) return false;
   return getBounceableDeepseaCreatures(engine, pi).length > 0;
 }
 
@@ -1128,7 +1132,7 @@ function ownSupportCreatures(engine, pi, opts = {}) {
   const out = [];
   if (opts.heldenZonen && engine.handZugangGesperrt(pi)) return out;   // Shapeshift, Deepsea Castle nehmen auf die Hand zurück: unter einer Hand-Sperre geht das nicht
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst._deathResolved) continue;   // besiegt: hängt nur bis zum Ende ihrer Todes-Zuhörer noch an der Zone (Call of the Deepsea)
     if (inst.faceDown) continue;
     if (opts.waehlt && inst.counters?.untargetable_all && !engine.nieUnzielbar(inst)) continue;
     if (opts.heldenZonen) {
@@ -1363,6 +1367,8 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName, kopi
   const newCardQuelle = kopieQuelle(engine, pi, newCardName, kopie);   // Hand oder Crestinas Vorrat
   const newCardFromHandIdx = newCardQuelle ? newCardQuelle.idx : -1;
   if (newCardQuelle) engine.rxNimm(ps, newCardQuelle);
+  const handInst = newCardQuelle && !newCardQuelle.ausVorrat ? engine.entnommeneHandinstanz(pi, newCardName) : null;
+  if (Number.isInteger(handInst?.originalOwner)) newInst.originalOwner = handInst.originalOwner;   // gestohlene Handkarte: sie gehört weiter ihrem permanenten Besitzer (Ablage)
 
   // (D) Push the bounced creature to hand.
   if (!ps.hand) ps.hand = [];

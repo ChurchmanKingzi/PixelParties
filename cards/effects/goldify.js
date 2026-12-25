@@ -134,9 +134,9 @@ module.exports = {
         side: 'any',
         types: ['creature'],
         title: 'Goldify',
-        description: restrictToLowLevel
-          ? 'Place 1 Pollution Token, then defeat a level-1-or-lower Creature to gain gold equal to 5 × its level.'
-          : 'Place 1 Pollution Token, then defeat a Creature to gain gold equal to 5 × its level. Level 1 or lower → additional Action.',
+        description: (_vorab ? 'Defeat ' : 'Place 1 Pollution Token, then defeat ') + (restrictToLowLevel
+          ? 'a level-1-or-lower Creature to gain gold equal to 5 × its level.'
+          : 'a Creature to gain gold equal to 5 × its level. Level 1 or lower → additional Action.'),
         confirmLabel: '🪙 Goldify!',
         confirmClass: 'btn-success',
         cancellable: !_vorab,

@@ -126,11 +126,13 @@ const SZENEN = {
       g.on(/Attack/, ['hero-1-0'], { kind: 'target', p: 0 }); g.on(/Accidental/, 'yes', { p: 1 }); if (k) g.on(new RegExp(k), 'yes', { p: 1 }); await g.play(0, 'Attack', { hero: 0 }); const a = g.hp(1, 0), h = g.ps[1].hand.length; g.on(/./, ['hero-1-0'], { kind: 'target', p: 0, always: true }); await g.creature(0, 0, 0); r.push([a, h, g.ps[1].hand.length, g.hp(1, 0)]); }
     return r;
   },
-  // Surprise Party und Legendary Explorer Dajan: die Creature kommt direkt aus dem Deck (Cosmic Manipulation)
+  // Surprise Party und Legendary Explorer Dajan: die Creature kommt direkt aus dem Deck (Cosmic Manipulation; ohne Level brächte sie nichts und fragt nicht)
   ausDemDeck: async () => {
     const g = await game({ hand: ['Surprise Party', 'Cosmic Manipulation'], deck: ['Cavalry', 'Heal', 'Heal'], heroes: [{ abil: [SU, SM] }] }, {}, { phase: 3, def: 'no' }); await g.play(0, 'Surprise Party', { hero: 0 });
-    const k = 'Legendary Explorer Dajan', h = await game({ gold: 80, hand: ['Cosmic Manipulation'], deck: ['Pollution Spewer'], heroes: [{ name: k, abil: [SU, SM] }] }, {}, { phase: 3 }); h.on(/^Cosmic Manipulation/, 'no', { always: true }); h.on(/Dajan/, 'Pollution Spewer', { kind: 'cardGallery' }); await h.heroFx(0, 0);
-    return [[g.sup(0)[0][0], zahl(g, /Cosmic Manipulation/)], [h.sup(0)[0][0], zahl(h, /Cosmic Manipulation/)]];
+    const cm = require('../cards/effects/_loader.js').loadCardEffect('Cosmic Manipulation'), alt = cm.postSummonReactionCondition; let ausDeck = false;   // Pollution Spewer hat kein Level: Manipulation fragt nicht, das Fenster nennt aber die Herkunft
+    cm.postSummonReactionCondition = (gs, pi, e, inst, hc) => { ausDeck ||= !!hc?._summonedFromDeck; return alt(gs, pi, e, inst, hc); };
+    const k = 'Legendary Explorer Dajan', h = await game({ gold: 80, hand: ['Cosmic Manipulation'], deck: ['Pollution Spewer'], heroes: [{ name: k, abil: [SU, SM] }] }, {}, { phase: 3 }); h.on(/^Cosmic Manipulation/, 'no', { always: true }); h.on(/Dajan/, 'Pollution Spewer', { kind: 'cardGallery' }); await h.heroFx(0, 0); cm.postSummonReactionCondition = alt;
+    return [[g.sup(0)[0][0], zahl(g, /Cosmic Manipulation/)], [h.sup(0)[0][0], zahl(h, /Cosmic Manipulation/), ausDeck]];
   },
   // Divine Gift of Coolness ist eine Attack: Pfeile lassen sich nach der Wahl des Heroes anketten wie an Alliance
   coolPfeile: async () => {

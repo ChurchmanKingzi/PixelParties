@@ -184,7 +184,7 @@ module.exports = {
           cardType: 'Spell',
           subtype: 'Normal',
           spellSchool1: 'Destruction Magic',
-          level: 0,
+          level: engine._heldenEffektStufe('Alice, the Puppeteer Girl', 'destruction_spell', { owner: pi, controller: pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi }) ?? 0,   // W32a: ihr Destruction-Magic-Level (Tarleinn heilt danach)
         },
         heroIdx,
         heroOwner: ctx.cardHeroOwner ?? pi,   // Brettseite: übernommene Alice füllt den Orb ihres eigenen Trägers, nicht den des Helden am gleichen Platz gegenüber

@@ -130,7 +130,7 @@ module.exports = {
         { name: CARD_NAME, owner: pi, heroIdx },
         ziel, SCHADEN, 'creature',
         // `festesZiel`: nur der Held in derselben Position — kein anderes Ziel.
-        { sourceOwner: pi, canBeNegated: true, festesZiel: true },
+        { sourceOwner: pi, canBeNegated: true, festesZiel: true, ohneWahl: true },
       );
 
       engine.log('moonlight_butterfly', {

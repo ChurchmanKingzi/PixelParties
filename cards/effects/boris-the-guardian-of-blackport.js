@@ -176,7 +176,7 @@ module.exports = {
     const wieViele = Math.min(count, ps.hand.length);
     const quelle = opts.sourceName || opts.source;
     const skipped = await engine.promptGeneric(pi, {
-      type: 'confirm',
+      type: 'confirm', gerrymanderEligible: true,
       title: CARD_NAME,
       message: quelle
         ? `${quelle} would make you discard ${wieViele} card(s). Skip this discard?`

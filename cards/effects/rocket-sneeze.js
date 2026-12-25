@@ -28,7 +28,9 @@
 //    etc.) compose correctly.
 //  • Per-source dedup via `gs._rsPromptedFor[pi]`
 //    so a multi-target source doesn't re-prompt
-//    per-target. Cleared at chain-resolve.
+//    per-target after a No. Cleared at chain-resolve
+//    and when a copy was played (the next target
+//    offers the next copy).
 //  • Nested damage: the engine's
 //    `_inPreDamageReaction` guard keeps the
 //    redirected hits from re-triggering further
@@ -71,10 +73,10 @@ module.exports = {
   },
 
   async oppPreDamageResolve(engine, pi, _target, _targetHeroIdx, source, amount, type) {
-    _markPrompted(engine.gs, pi, engine, source, _target);
     const gs = engine.gs;
     const oi = engine.opponentOf(pi); // target's controller side
     await _spreadDamage(engine, pi, oi, source, amount, type);
+    delete gs._rsPromptedFor?.[pi];   // gespielt: trifft dieselbe Quelle ein weiteres Ziel, darf eine zweite Kopie antworten (ein Nein gilt weiter für die ganze Quelle)
     engine.log('rocket_sneeze_redirect', {
       player: gs.players[pi]?.username, amount, type, source: source?.name,
     });
@@ -95,10 +97,10 @@ module.exports = {
   },
 
   async oppCreaturePreDamageResolve(engine, pi, creatureInst, source, amount, type) {
-    _markPrompted(engine.gs, pi, engine, source, creatureInst);
     const gs = engine.gs;
     const oi = creatureInst.controller ?? creatureInst.owner;
     await _spreadDamage(engine, pi, oi, source, amount, type);
+    delete gs._rsPromptedFor?.[pi];   // gespielt: trifft dieselbe Quelle ein weiteres Ziel, darf eine zweite Kopie antworten (ein Nein gilt weiter für die ganze Quelle)
     engine.log('rocket_sneeze_redirect_creature', {
       player: gs.players[pi]?.username, amount, type, source: source?.name,
     });

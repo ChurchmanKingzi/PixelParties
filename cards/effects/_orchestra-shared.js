@@ -183,7 +183,7 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   if (!inst || !leaving || leaving.id !== inst.id) return null;   // nur die EIGENE Instanz
   if (ctx.fromZone !== 'support') return null;
   if ((ctx.toZone && ctx.toZone !== 'discard') || inst._returnToHand) return null;   // Heldentod-Abbau traegt kein toZone → Discard; auf die Hand umgeleitet: nie in der Ablage
-  if (inst.faceDown) return null;
+  if (inst.faceDown || inst._negiertAbgang) return null;   // `_negiertAbgang`: Crash Landing hat das Artifact negiert
   const engine = ctx._engine;
   const heroIdx = ctx.fromHeroIdx ?? inst.heroIdx;
   // Unter Moana ist das Instrument eine Creature: es gilt der Kontrolleur der CREATURE, auch wenn ihr Held inzwischen jemand anderem gehört (Spielgestalter 23.12.2026).

@@ -10,10 +10,10 @@
 //
 //   1. `isPostTargetReaction` (primary) — fires
 //      ONCE per damage source after targets are
-//      determined. If 2+ of the activator's Heroes
-//      are in the target list, the player chooses
-//      WHICH ONE gets the halve. The chosen Hero
-//      is stamped via `engine.addSpectralArmorMark`;
+//      determined. If 2+ of the activator's targets
+//      (Heroes, Creatures) are in the target list,
+//      the player chooses WHICH ONE gets the halve.
+//      The chosen target is stamped via `engine.addSpectralArmorMark`;
 //      `_actionDealDamageImpl` consumes the mark
 //      before damage applies and halves the amount
 //      in-flight.
@@ -47,6 +47,8 @@
 
 const CARD_NAME = 'Spectral Armor';
 
+function angebotVergessen(ctx) { const gs = ctx._engine.gs; if (gs._saPromptedFor) delete gs._saPromptedFor; }
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -76,18 +78,18 @@ module.exports = {
     // v1378: je HELD und QUELLE, nicht mehr je Spieler (s. `_dedupKey`).
     // Kontrolle statt Seite (Styx 28.9.): Merker am PHYSISCHEN Helden
     // (t.owner), wie ihn der Pre-Damage-Rueckfall bildet.
-    const offen = _collectOwnedHeroTargets(gs, pi, targetedTargets)
-      .filter(t => !_alreadyPrompted(gs, _dedupKey(gs, t.owner, t.heroIdx, sourceCard)));
-    if (offen.length === 0) return false;
+    const offen = _collectOwnedTargets(gs, pi, targetedTargets)
+      .filter(t => !_alreadyPrompted(gs, _zielKey(gs, t, sourceCard)));
+    if (!offen.some(t => t.type === 'hero')) return false;   // nur Creatures getroffen: deren eigenes Schadensfenster fragt
     // Side effect — covers decline path. Once the prompt is offered
     // (accept or decline), the pre-damage fallback stays quiet for
     // exactly these Heroes and THIS source.
-    for (const t of offen) _markPrompted(gs, _dedupKey(gs, t.owner, t.heroIdx, sourceCard));
+    for (const t of offen) _markPrompted(gs, _zielKey(gs, t, sourceCard));
     return true;
   },
 
   async postTargetResolve(engine, pi, targetedTargets /*, sourceCard, opts */) {
-    const candidates = _collectOwnedHeroTargets(engine.gs, pi, targetedTargets);
+    const candidates = _collectOwnedTargets(engine.gs, pi, targetedTargets);
     if (candidates.length === 0) return { effectNegated: false };
 
     let picked;
@@ -95,11 +97,13 @@ module.exports = {
       picked = candidates[0];
     } else {
       const result = await engine.promptEffectTarget(pi, candidates.map(c => ({
-        id: c.id, type: 'hero',
+        id: c.id, type: c.type,
         owner: c.owner, heroIdx: c.heroIdx, cardName: c.cardName,
+        ...(c.cardInstance ? { slotIdx: c.slotIdx, cardInstance: c.cardInstance } : {}),
       })), {
         title: CARD_NAME,
-        description: 'Choose one of your Heroes to halve the incoming damage.',
+        description: 'Choose the target whose incoming damage is halved.',
+        exclusiveTypes: false,
         confirmLabel: '🛡️ Halve!',
         confirmClass: 'btn-info',
         cancellable: false,   // pflichtwahl: die Reaktion ist schon gespielt
@@ -110,7 +114,7 @@ module.exports = {
         : candidates[0];
     }
 
-    _addMark(engine.gs, _keyForHero(picked.owner, picked.heroIdx));
+    _addMark(engine.gs, picked.cardInstance ? _keyForInst(picked.cardInstance) : _keyForHero(picked.owner, picked.heroIdx));
     engine.log('spectral_armor_prompt_accepted', {
       player: engine.gs.players[pi]?.username, target: picked.cardName,
     });
@@ -156,7 +160,8 @@ module.exports = {
   // Bottle). Das Kreaturen-Fenster (`_checkCreaturePreDamageHandReactions`) fragt je Schadenseintrag den Kontrolleur.
   isCreaturePreDamageReaction: true,
   creaturePreDamageCondition(gs, ownerIdx, engine, creatureInst, source, amount /*, type */) {
-    return amount > 0;
+    // Stand die Creature schon bei der Zielwahl mit einem Hero zur Wahl, ist sie für diese Quelle gefragt.
+    return amount > 0 && !_alreadyPrompted(gs, _dedupKey(gs, 'c', creatureInst.id, source));
   },
   async creaturePreDamageResolve(engine, ownerIdx, creatureInst, source, amount /*, type */) {
     const halved = Math.ceil(amount / 2);
@@ -270,6 +275,22 @@ module.exports = {
       });
     },
 
+    /** Eine bei der Zielwahl geschützte Creature: Halbierung im Schadensstapel (wie beim Hero). */
+    beforeCreatureDamageBatch: (ctx) => {
+      const engine = ctx._engine;
+      for (const e of ctx.entries || []) {
+        if (e.cancelled || !e.inst || !(e.amount > 0) || e.type === 'destroy') continue;
+        const marken = _consumeMark(engine.gs, _keyForInst(e.inst));
+        if (!marken) continue;
+        if (typeof e.multiplyAmount === 'function') e.multiplyAmount(0.5 ** marken);
+        else if (!e.cannotBeReduced) e.amount = Math.ceil(e.amount * 0.5 ** marken);
+        engine._broadcastEvent('play_zone_animation', {
+          type: 'spectral_armor', owner: engine.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot,
+        });
+        engine.log('spectral_armor_apply', { target: e.inst.name });
+      }
+    },
+
     /**
      * Chain-resolve cleanup. Both the per-target halve-mark set and
      * the per-player prompt dedup map live for the duration of a
@@ -293,6 +314,11 @@ module.exports = {
       const gs = ctx._engine.gs;
       if (gs._saPromptedFor) delete gs._saPromptedFor;
     },
+    // Auch Creature-, Potion-, Artifact- und sonstige aktive Effekte beenden eine Quelle (zwei gleichnamige Creatures nacheinander: beide werden angeboten).
+    afterCreatureEffect: angebotVergessen,
+    afterPotionUsed: angebotVergessen,
+    afterArtifactUsed: angebotVergessen,
+    onActiveEffectUsed: angebotVergessen,
     onTurnStart: (ctx) => {
       const gs = ctx._engine.gs;
       if (gs._saPromptedFor) delete gs._saPromptedFor;
@@ -333,32 +359,43 @@ function _consumeMark(gs, key) {
   if (n) delete gs._saMarks[key];
   return n;
 }
+function _keyForInst(inst) {
+  return `sa-inst-${inst.id}`;
+}
 function _keyForHero(ownerIdx, heroIdx) {
   return `sa-hero-${ownerIdx}-${heroIdx}`;
 }
 
 /**
- * Filter the source's target list to alive Heroes controlled by `pi`.
- * Spectral Armor's card text says "any target you control"; the
- * current implementation covers Heroes only (matching the existing
- * pre-damage reaction's scope). Adding Creature support would require
- * a parallel creature-mark + creature-damage consumption hook.
+ * Getroffene Ziele unter Kontrolle von `pi`: Heroes und Creatures („a target you control"). Das Fenster nach der Zielwahl öffnet nur, wenn ein Hero
+ * dabei ist; reine Creature-Treffer laufen über deren Schadensfenster (`isCreaturePreDamageReaction`).
  */
-function _collectOwnedHeroTargets(gs, pi, targetedTargets) {
+function _collectOwnedTargets(gs, pi, targetedTargets) {
   const out = [];
   if (!Array.isArray(targetedTargets)) return out;
   for (const t of targetedTargets) {
-    if (!t || t.type !== 'hero' || t.schaden === 0) continue;
+    if (!t || t.schaden === 0) continue;
+    if (t.type !== 'hero') {
+      const inst = t.cardInstance;
+      if (!inst || inst.zone !== 'support' || (inst.controller ?? inst.owner) !== pi || (inst.counters?.currentHp ?? 1) <= 0) continue;
+      out.push({ id: `equip-${t.owner}-${t.heroIdx}-${t.slotIdx ?? inst.zoneSlot}`, type: 'equip', owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx ?? inst.zoneSlot, cardInstance: inst, cardName: inst.name });
+      continue;
+    }
     const hero = gs.players[t.owner]?.heroes?.[t.heroIdx];
     if (!hero?.name || hero.hp <= 0) continue;
     if (_sideOf(t.owner, hero) !== pi) continue;   // Kontrolle statt Seite (Styx 28.9.)
     out.push({
-      id: `hero-${t.owner}-${t.heroIdx}`,
+      id: `hero-${t.owner}-${t.heroIdx}`, type: 'hero',
       owner: t.owner, heroIdx: t.heroIdx,
       cardName: hero.name,
     });
   }
   return out;
+}
+
+/** Schlüssel „schon gefragt" je Ziel: Hero am physischen Platz, Creature an ihrer Instanz. */
+function _zielKey(gs, t, source) {
+  return t.cardInstance ? _dedupKey(gs, 'c', t.cardInstance.id, source) : _dedupKey(gs, t.owner, t.heroIdx, source);
 }
 
 // Wie `engine.heroSideOf` (charmedBy > permaControlBy > physischer Besitzer).

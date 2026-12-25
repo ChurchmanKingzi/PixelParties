@@ -29,6 +29,7 @@ const SZENEN = {
       const t = szene({ deckB: n('Bird', 8) }); stelle(t, 'Future Tech Gear', 0, 0, 0); t.ps.discardPile.push('Future Tech Gear');
       t.pb[pile === 'deck' ? 'mainDeck' : 'deletedPile'].push('Fireball'); const vor = t.pb.mainDeck.length;
       if (pile === 'deck') await t.e.actionAddCardFromDeckToHand(1, 'Fireball', { source: 'x' }); else await t.e.addFromPileToHand(1, pile, 'Fireball', { source: 'x' });
+      await t.e._runPostChainActions();   // Gear mahlt erst, wenn der auslösende Effekt ganz fertig ist
       return [t.pb.hand.includes('Fireball'), vor - t.pb.mainDeck.length];
     };
     return { deck: await lauf('deck'), geloescht: await lauf('deleted') };
