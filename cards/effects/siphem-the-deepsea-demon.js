@@ -165,8 +165,18 @@ module.exports = {
     if (n <= 0 || n > count) return false;
     const damage = 50 * n;
 
+    // „remove … Counters … to choose a target": bezahlt mit der bestätigten Zielwahl, vor den Reaktionen darauf (eine Negation lässt sie bezahlt).
+    const stand = engine.negationsStand();
+    let bezahlt = false;
     const target = await ctx.promptDamageTarget({
       side: 'any', types: ['hero', 'creature'],
+      onTargetChosen: () => {
+        if (bezahlt) return true;
+        const da = hero.deepseaCounters || 0;
+        if (da < n) return false;
+        if (da > n) hero.deepseaCounters = da - n; else delete hero.deepseaCounters;
+        return (bezahlt = true);
+      },
       damageType: 'hero',   // ★ W16b (A02-deepsea-33): Schaden aus einem aktivierbaren HELDEN-Effekt (CARD_API „Schadenstyp 'hero'", v905) — Frog/Crocodile Race Boat erkennen ihn
       baseDamage: damage,
       title: CARD_NAME,
@@ -175,10 +185,7 @@ module.exports = {
       confirmClass: 'btn-danger',
       cancellable: true,
     });
-    if (!target) return false;
-
-    hero.deepseaCounters = count - n;
-    if (hero.deepseaCounters <= 0) delete hero.deepseaCounters;
+    if (!target) return engine.ohneZielBenutzt(bezahlt, stand);
 
     // Orbital laser strike — red beam lances down from the top of the
     // screen onto the chosen target, flashes on impact, then damage

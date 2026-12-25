@@ -20,8 +20,8 @@
 //  • Wirker = ein Held, der die Attack nutzen kann (Fighting 3 — Engine-Prüfung der Hand-Reaktion, der Hub fragt bei mehreren). „The attacker" = dieser Held: sein ATK-Wert zum Zeitpunkt der Reaktion.
 //  • Wirkung: die Karte/der Effekt wird GANZ negiert (`negatesWholeCard`, Rückgabe `effectNegated: true` — wie Invisibility Cloak); statt dessen bekommt der gewählte Held (bei mehreren gewählten eigenen
 //    Helden der Gegners: einer davon, ich wähle) ATK-Schaden vom Wirker (`actionDealDamage`, Typ 'attack'). Die Karte ist selbst eine Attack, ihr Schaden läuft also durch die normalen Schadensfenster.
-//  • „If the negated card was your opponent's Action": war die negierte Karte als AKTION gespielt (Attack/Spell/Creature aus der Hand per Aktion, auch Sofort-/Zusatzaktion — nicht Reaction, nicht
-//    inhärente Aktion, nicht der Effekt einer schon liegenden Kreatur/eines Helden/Artefakts), darf der Gegner danach sofort eine ZUSÄTZLICHE Aktion mit einem beliebigen Helden ausführen
+//  • „If the negated card was your opponent's Action": war die negierte Karte als AKTION gespielt (Attack/Spell/Creature aus der Hand per Aktion, auch Sofort-/Zusatzaktion — nicht Reaction, inhärente Aktion
+//    nur, wenn sie die Hauptaktion genommen hat: `kostetteAktion`/`quelleWarAktion`, wie The Master's Plan; nicht der Effekt einer schon liegenden Kreatur/eines Helden/Artefakts), darf der Gegner danach sofort eine ZUSÄTZLICHE Aktion mit einem beliebigen Helden ausführen
 //    (`performImmediateActionAnyHero`, optional/abbrechbar, NACH der Auflösung der Kette: `queuePostChainAction`, wie The Master's Plan / Invisibility Cloak).
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
@@ -30,6 +30,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { kostetteAktion, quelleWarAktion } = require('./_level-bump-shared');
 
 const CARD_NAME = 'Party Crasher';
 
@@ -47,22 +48,6 @@ function eigeneHeldenDesWaehlers(engine, targetedHeroes, waehler) {
 function gewaehlteHelden(gs, link) {
   const liste = Array.isArray(link?.chosenHeroes) && link.chosenHeroes.length ? link.chosenHeroes : (link?.chosenHero ? [link.chosenHero] : []);
   return liste.filter(h => h && Number.isInteger(h.heroIdx)).map(h => ({ type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: gs.players[h.owner]?.heroes?.[h.heroIdx]?.name }));
-}
-
-/** War die negierte Quelle eine AKTION des Gegners (Karte aus der Hand, die eine Aktion kostet)? `ausHand`: das Kettenglied war schon das gespielte Anfangsglied (keine Prüfung der Auflösung nötig). */
-function warAktion(engine, src, waehler, ausHand = false) {
-  const name = src?.name;
-  if (!name) return false;
-  const gs = engine.gs;
-  const ps = gs.players[waehler];
-  const data = engine._getCardDB()[name];
-  if (!data || data.subtype === 'Reaction' || data.subtype === 'Surprise') return false;
-  if (!(hasCardType(data, 'Attack') || hasCardType(data, 'Spell') || hasCardType(data, 'Creature'))) return false;
-  const imSpiel = ausHand || ps?._resolvingCard?.name === name || gs._immediateActionContext === true;   // gerade aus der Hand gespielt (normale Aktion bzw. Sofort-/Zusatzaktion)
-  if (!imSpiel) return false;                                                                    // Effekt einer liegenden Kreatur / Held / Artefakt: keine Aktion
-  const script = loadCardEffect(name);
-  const inherent = script ? (typeof script.inherentAction === 'function' ? script.inherentAction(gs, waehler, src?.heroIdx ?? -1, engine) : script.inherentAction === true) : false;
-  return !inherent;
 }
 
 /** Gemeinsamer Kern beider Fenster: Bild, Schaden = ATK des Wirkers an den (gewählten) Helden, Zusatzaktion für den Gegner. */
@@ -118,7 +103,7 @@ async function crash(engine, pi, kandidaten, { casterSeite, casterIdx, quelleNam
         cancellable: true,
       });
       engine.sync();
-    });
+    }, { ersatzaktion: true });
   }
   engine.sync();
 }
@@ -152,7 +137,7 @@ module.exports = {
     if (engine._currentEffectSource) engine._currentEffectSource.chosenHeroHandled = true;
     await crash(engine, pi, kandidaten, {
       casterSeite: opts?.casterSeite ?? pi, casterIdx: opts?.casterIdx, quelleName: sourceCard?.name || null, waehler,
-      aktion: warAktion(engine, sourceCard, waehler),
+      aktion: quelleWarAktion(engine, sourceCard, waehler, loadCardEffect, hasCardType),
     });
     return { effectNegated: true };
   },
@@ -180,7 +165,7 @@ module.exports = {
     engine.negateChainLink(chain, myIndex - 1);
     await crash(engine, pi, kandidaten, {
       casterSeite: eigen?.casterOwner ?? eigen?.heroOwner ?? pi, casterIdx: eigen?.casterHeroIdx ?? eigen?.heroIdx, quelleName: link.cardName, waehler: link.owner,
-      aktion: warAktion(engine, { name: link.cardName, heroIdx: link.heroIdx }, link.owner, true),
+      aktion: kostetteAktion(engine, link, loadCardEffect, hasCardType),
     });
   },
 

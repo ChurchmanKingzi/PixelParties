@@ -221,10 +221,11 @@ module.exports = {
 
   // ★ W4b (Al, Welle 4): das Besiegen der gegnerischen Kreatur ist der KOSTENPUNKT („… and defeat it to play this card").
   // Wahl + Tod laufen VOR dem Reaktionsfenster der Beschwörung (`paySummonCost`); wird die Beschwörung danach komplett
-  // negiert (Off Duty …), bleibt die Kreatur besiegt, die Piranhas gehen in die Ablage und die Rundengrenze bleibt frei.
+  // negiert (Off Duty …), bleibt die Kreatur besiegt, die Piranhas gehen in die Ablage und die Rundengrenze ist verbraucht (`onFizzledPlay`).
   // `beforeSummon` platziert danach nur noch in den frei gewordenen Platz (ohne `paySummonCost`, z. B. bei
   // Effekt-Beschwörungen, zahlt es wie früher selbst).
   paySummonCost: async (ctx) => _zahleKosten(ctx),
+  onFizzledPlay: ({ gs, pi }) => _stampHopt(gs, pi),   // Einmal-Limits gelten auch bei Negation (Spielgestalter 16.11.2026)
 
   beforeSummon: async (ctx) => {
     const engine = ctx._engine;

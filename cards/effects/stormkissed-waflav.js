@@ -57,7 +57,10 @@ module.exports = {
     // Immer waehlen lassen, auch bei nur einem Ziel — dieselbe Vorgabe
     // wie bei der Cottage: der Spieler soll sehen, wohin der Counter
     // geht, bevor die Karte weg ist.
+    // Der Abwurf ist der Preis: fällig mit der bestätigten Wahl, vor den Reaktionen darauf (Party Crasher).
+    let discarded = false;
     const pick = await engine.promptEffectTarget(pi, targets, {
+      nachZielwahl: async () => discarded || (discarded = !!await W.discardFromHand(engine, pi, CARD_NAME, ctx.handIndex, CARD_NAME, { fromCreation: !!ctx.fromCreation })),
       title: CARD_NAME,
       source: CARD_NAME,
       description: 'Discard this card to place 1 Evolution Counter on a "Waflav" Hero you control.',
@@ -67,12 +70,9 @@ module.exports = {
       maxTotal: 1,
       minRequired: 1,
     });
-    if (!pick || pick.length === 0) return false;
+    if (!pick || pick.length === 0) return discarded;
     const sel = targets.find(t => t.id === pick[0]);
-    if (!sel) return false;
-
-    const discarded = await W.discardFromHand(engine, pi, CARD_NAME, ctx.handIndex, CARD_NAME, { fromCreation: !!ctx.fromCreation });
-    if (!discarded) return false;
+    if (!sel) return discarded;
 
     W.addEvo(engine, sel.owner ?? pi, sel.heroIdx, 1, CARD_NAME);   // Als Vorgabe 29.9.: Brettseite
     engine.sync();

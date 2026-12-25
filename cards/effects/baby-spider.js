@@ -178,6 +178,11 @@ module.exports = {
     return true;
   },
 
+  /** Negiert, bevor sie landet (Off Duty …): `beforeSummon` lief nie, die Zusatzaktion dieses Zuges ist trotzdem verbraucht. */
+  onFizzledPlay({ engine, gs, pi, cardName }) {
+    if (engine.spielBezahlung?.(pi, cardName)?.quelle === 'inhaerent' && gs.players[pi]) gs.players[pi]._babySpiderInherentUsedTurn = gs.turn;
+  },
+
   /** Active effect requires at least one eligible own face-down Surprise. */
   canActivateCreatureEffect(ctx) {
     return getEligibleTargets(ctx._engine, ctx.cardOwner).length > 0;
