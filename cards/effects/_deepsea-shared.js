@@ -1333,7 +1333,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName, kopi
     const aeussereKette = engine._inReactionCheck;
     let kette;
     try {
-      kette = await engine.executeCardWithChain({ cardName: newCardName, owner: pi, cardType: 'Creature', goldCost: 0, resolve: null, isPlacement: true });
+      kette = await engine.executeCardWithChain({ cardName: newCardName, owner: pi, cardType: 'Creature', goldCost: 0, resolve: null, isPlacement: true, mitOpfer: !engine.isTokenCard?.(bouncedInst) });   // Drowned Remains: „… by returning one or more Creatures to their hand"
     } finally { engine._inReactionCheck = aeussereKette; }
     if (bouncedInst.zone !== 'support') return { negiert: true };
     if (kette?.negated) {

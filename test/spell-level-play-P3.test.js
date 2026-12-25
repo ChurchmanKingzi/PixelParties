@@ -510,6 +510,7 @@ test('Victory Phoenix Cannon: Folgezauber „level 1 or lower Destruction Magic 
   const lauf = async (hand, mod) => {
     const t = neu({ hand });
     t.faehigkeit(0, 0, 'Destruction Magic', 1);
+    t.gs.players[0].heroes[0].hp -= 50;   // Energy Drain braucht einen verletzten Nutzer
     if (mod) mod(t);
     const { ctx } = kontext(t, 'Victory Phoenix Cannon');
     const out = { galerie: null, gefragt: 0 };

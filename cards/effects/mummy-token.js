@@ -86,6 +86,7 @@ module.exports = {
 
     engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: targetHeroIdx, zoneSlot: freeSlot, cardName: 'Mummy Token' });
 
+    engine.zaehleBeschwoerung(pi, 'Mummy Token');   // „place" ist Beschwörung
     const heroName = feldPs.heroes[targetHeroIdx]?.name || 'Hero';
     engine.log('token_placed', {
       player: gs.players[pi]?.username, card: 'Mummy Token', hero: heroName,

@@ -248,7 +248,7 @@ module.exports = {
     // routes the card to OUR discard pile (it WAS our card; opp
     // shouldn't get to recover it via their pile).
     const placeRes = engine.summonCreature(FULL_NAME, vSeite, destHi, destSlot, {
-      source: FULL_NAME,
+      source: FULL_NAME, beschwoerer: pi,   // „Creatures you summon this turn" zählt beim Spieler, nicht beim Gastgeber
       ...(vSeite !== oi ? { controller: oi } : {}),   // Z1: liegt in meiner Zone, wird vom Gegner kontrolliert
     });
     if (!placeRes) {
