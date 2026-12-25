@@ -117,7 +117,7 @@ module.exports = {
     try {
       res = await engine.performImmediateAction(pi, hi, {
         ...(hs !== pi ? { heroOwner: hs } : {}),
-        title: CARD_NAME,
+        title: CARD_NAME, erzwingbar: true,
         description: `${hero.name} immediately uses an Attachment Attack/Spell from your hand!`,
         allowedCardTypes: ['Spell', 'Attack'],
         cardNameFilter: (name) => istAttachment(engine, name),

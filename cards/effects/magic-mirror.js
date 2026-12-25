@@ -46,22 +46,24 @@ function eigenesLimitVerbraucht(gs, ownerIdx, script, cardName) {
 
 const KOPIE_STAPEL = ['discardPile', 'deletedPile', 'hand', 'mainDeck'];
 
-/** Summe der Einträge `cardName` in Ablage, Gelöscht-Stapel, Hand und Deck des Spielers (die Kopie erzeugt Einträge, ein Zug/Ziehen verschiebt sie nur). */
-function kopieStapelSumme(gs, pi, cardName) {
-  const ps = gs.players[pi];
+/**
+ * Summe der Einträge `cardName` in den Stapeln und Händen ALLER Spieler: die Kopie erzeugt Einträge, Ziehen/Nehmen verschiebt sie nur — auch aus dem Deck des Gegners
+ * (Love Shot, Finders Keepers). Nur die Stapel des Spiegel-Besitzers zu zählen, hielte eine gezogene echte Karte für die Kopie.
+ */
+function kopieStapelSumme(gs, cardName) {
   let n = 0;
-  for (const z of KOPIE_STAPEL) for (const c of (ps?.[z] || [])) if (c === cardName) n++;
+  for (const ps of gs.players) for (const z of KOPIE_STAPEL) for (const c of (ps?.[z] || [])) if (c === cardName) n++;
   return n;
 }
 
 /**
  * Spielgestalter-Entscheidung 16.11.2026: die Kopie ist keine Karte. Hat das Wirken (ein Zauber, der „this card" selbst ablegt/löscht/zurücklegt) zusätzliche Einträge
- * `cardName` im Stapelstand des Spiegel-Besitzers hinterlassen, werden genau so viele wieder entfernt (Ablage, Gelöscht-Stapel, Hand, Deck — in dieser Reihenfolge, von hinten).
+ * `cardName` hinterlassen, werden beim Spiegel-Besitzer genau so viele wieder entfernt (Ablage, Gelöscht-Stapel, Hand, Deck — in dieser Reihenfolge, von hinten).
  */
 function kopieStapelBereinigen(engine, pi, cardName, summeVorher) {
   const gs = engine.gs;
   const ps = gs.players[pi];
-  let ueberschuss = kopieStapelSumme(gs, pi, cardName) - summeVorher;
+  let ueberschuss = kopieStapelSumme(gs, cardName) - summeVorher;
   if (!ps || ueberschuss <= 0) return;
   for (const z of KOPIE_STAPEL) {
     const arr = ps[z];
@@ -237,7 +239,7 @@ module.exports = {
       gs._immediateActionContext = true;
       gs._magicMirrorBypassLevel = true; // Advisory flag for future use
       const _kopieVorher = engine._spiegelKopieName;
-      const _stapelVorher = kopieStapelSumme(gs, ownerIdx, sourceCard);
+      const _stapelVorher = kopieStapelSumme(gs, sourceCard);
       const protokollZurueck = engine.eigenesZielprotokoll(sourceCard);   // die Kopie wählt ihre eigenen Ziele, nicht die des (negierten) Originals
       engine._spiegelKopieName = sourceCard;   // `_trackCard` stempelt die beim Wirken entstehende Brettinstanz (Anhängsel) als Kopie
 

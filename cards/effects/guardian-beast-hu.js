@@ -153,7 +153,7 @@ module.exports = {
     //     Wisdom, once-per-game, spellPlayCondition).
     //   • Auto-skips silently if no Hero can play anything in hand.
     const result = await engine.performImmediateActionAnyHero(pi, {
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: 'Use an additional Action with any of your Heroes!',
       mitUebernommenenAktionen: true,   // W35a (Al, Frage 3): auch Abilities/Heldeneffekte uebernommener Helden
       cancellable: true,

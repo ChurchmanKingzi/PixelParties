@@ -126,13 +126,15 @@ async function ausfuehren(engine, e) {
   const pool = [e.spellName];   // die EINE entnommene Kopie: liegt sie nach dem Guss noch hier, ist sie nirgendwo sonst angekommen
   engine.zwangBeginnen(wirkerPi);   // Pflicht: kein Abbrechen
   const _verzVorher = gs._verzoegertWirkt;
+  const _trotzVorher = gs._verzoegertTrotz;
+  gs._verzoegertTrotz = { name: e.spellName, pi: wirkerPi, seite: e.wirkerSeite, heroIdx: e.heroIdx };   // „in spite of any negative status effects": auch Blinded und Androphobia (`_blindAusgenommen`)
   gs._verzoegertWirkt = wirkerPi;   // W85c: Sofort-Güsse INNERHALB (Chaos Magic) prüfen weder „am Zug" noch die Phase des Wirkers
   try {
     res = await engine._castSpellImmediately(wirkerPi, e.heroIdx, e.spellName, {
       fromZone: 'hand', pool, poolIndex: 0, by: e.quelle || e.spellName,
       alsZusatzaktion: true, heroOwner: e.wirkerSeite, ohneWisdom: true, kartenBesitzer: pileOwnerPi,
     });
-  } finally { engine.zwangBeenden(); if (_verzVorher === undefined) delete gs._verzoegertWirkt; else gs._verzoegertWirkt = _verzVorher; }
+  } finally { engine.zwangBeenden(); if (_trotzVorher === undefined) delete gs._verzoegertTrotz; else gs._verzoegertTrotz = _trotzVorher; if (_verzVorher === undefined) delete gs._verzoegertWirkt; else gs._verzoegertWirkt = _verzVorher; }
   const gewirkt = !!res && !res.cancelled;
   if (!gewirkt) {
     // Der Guss kam nicht zustande (kein legales Ziel, Fehler): die Karte geht still zurück in den Gelöscht-Stapel. Gefragt ist die entnommene Kopie, nicht der Name — eine zweite Kopie im Stapel ist eine andere Karte.

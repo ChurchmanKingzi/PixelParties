@@ -161,7 +161,9 @@ module.exports = {
     return attachmentHostsFor(gs, pi, engine, { heroFilter: wirtsFilter(engine, false) }).length > 0;
   },
   attachmentHosts(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine, { heroFilter: wirtsFilter(engine, false) });
+    // Trägt nur die eigene Klausel das Spiel (Main Phase), leuchten nur Heroes mit Abilities, wie in der Wirtswahl von `onPlay`.
+    const mussZahlen = !!engine && !engine.irgendeinHeld(pi, (hi) => mainActionSlotFree(engine, pi, hi) || !!engine.findAdditionalActionForCard(pi, CARD_NAME, hi));
+    return attachmentHostsFor(gs, pi, engine, { heroFilter: wirtsFilter(engine, mussZahlen) });
   },
 
   // ── CPU ──

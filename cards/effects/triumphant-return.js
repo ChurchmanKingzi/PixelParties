@@ -61,7 +61,7 @@ module.exports = {
     if (!(hero.hp > 0)) return;
     // SOFORT, mit dem wiederbelebten Helden. Ohne legitime Aktion gibt die Engine `{ played: false }` zurueck, ohne zu fragen.
     const r = await engine.performImmediateAction(pi, info.heroIdx, {
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: `${hero.name} has returned — perform an additional Action with ${hero.name} right now!`,
       ...(info.heroOwner !== pi ? { heroOwner: info.heroOwner } : {}),
     });

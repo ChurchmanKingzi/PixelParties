@@ -177,6 +177,7 @@ function setzeSchutzschirm(engine, inst) {
 
 module.exports = {
   activeIn: ['hand', 'support'],
+  bypassStatusFilterOnPlay: true,   // Dauerstempel, siehe `onPlay`
   reactFromCreation: true,   // 11.11.: Hook-Reaktion aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
 
   // ★ v1292: Wiederbelebung OHNE Hooks (Zombified Assault, Extra Life,
@@ -244,6 +245,10 @@ module.exports = {
       if (ctx.enteringCard?.id !== ctx.card.id) return;
       if (ctx.toZone !== 'support') return;
       setzeSchutzschirm(ctx._engine, ctx.card);
+    },
+    // Negiert gelegt (Omikron, Necromancy) fällt `onCardEnterZone` aus: der Dauerstempel kommt hier, der Leser (`isCardPassiveDormant`) lässt ihn bis zum Ende der Negation ruhen.
+    onPlay: (ctx) => {
+      if (ctx.playedCard?.id === ctx.card.id && ctx.card.zone === 'support') setzeSchutzschirm(ctx._engine, ctx.card);
     },
 
     // ── Ablauf: am Ende des EIGENEN Zuges besiegt ────────────────────

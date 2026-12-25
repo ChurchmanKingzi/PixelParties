@@ -303,6 +303,8 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
     const hit = exact || any;
     if (hit) return { owner: hit.side, heroIdx: hit.heroIdx, slotIdx: hit.slotIdx };
   }
+  // Auf einen Hero gezogen, der sie gerade nicht tragen darf: nachfragen, nie still einen anderen nehmen (Quest of the Chosen One warf sonst die Abilities des Wirkers ab).
+  const hinweisDaneben = hintHero != null && hintHero >= 0;
   // ★ SLOT-HINWEIS OHNE HELDEN-HINWEIS (v856, Als Befund zu Intrude) ──
   // Der Client schickt `attachHeroIdx` NUR fuer Karten, die den Vertrag
   // `attachmentHosts` deklarieren — `attachmentZoneSlot` dagegen immer.
@@ -324,14 +326,14 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   // (`_immediateActionContext` — Sticky Wand, Yukana, Coffee …). Dort gibt
   // es keinen Drop, der den Wirt ausdrueckt; der Caster als stiller
   // Standard nahm dem Spieler die Wahl. Dann fragt Schritt 4.
-  if (opts.preferCaster && !gs._immediateActionContext) {
+  if (opts.preferCaster && !gs._immediateActionContext && !hinweisDaneben) {
     const hit = hosts.find(h => h.side === casterSide && h.heroIdx === ctx.cardHeroIdx);
     if (hit) return { owner: hit.side, heroIdx: hit.heroIdx, slotIdx: hit.slotIdx };
   }
   // 3) Genau ein Held mit genau einem Platz → automatisch
   const byHero = new Map();
   for (const h of hosts) { const k = `${h.side}-${h.heroIdx}`; if (!byHero.has(k)) byHero.set(k, []); byHero.get(k).push(h); }
-  if (byHero.size === 1 && hosts.length === 1 && alle.length === hosts.length) return { owner: hosts[0].side, heroIdx: hosts[0].heroIdx, slotIdx: hosts[0].slotIdx };
+  if (!hinweisDaneben && byHero.size === 1 && hosts.length === 1 && alle.length === hosts.length) return { owner: hosts[0].side, heroIdx: hosts[0].heroIdx, slotIdx: hosts[0].slotIdx };
   // Ausgegraute Helden kommen fuer die ANZEIGE dazu (hinter die waehlbaren).
   for (const h of alle) {
     if (!gedimmt(h)) continue;
