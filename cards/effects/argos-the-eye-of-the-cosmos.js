@@ -37,7 +37,7 @@ const { deckAusgangGesperrt } = require('./_pfad-shared');
 const {
   COSMIC_DEPTHS_CREATURES,
   getChangeCounters, addChangeCounters, removeChangeCounters,
-  canSummonInvaderViaSource, invaderLimitAllows,
+  canSummonInvaderViaSource, invaderLimitAllows, deckPlatzMitLevel,
 } = require('./_cosmic-shared');
 
 const CARD_NAME = 'Argos, the Eye of the Cosmos';
@@ -67,11 +67,12 @@ function cdCreaturesAtLevelInHandOrDeck(engine, pi, lvl, platzOk = null) {
   const seen = new Set();
   const out = [];
   const scan = (list, source) => {
-    for (const cn of (list || [])) {
+    for (const [i, cn] of (list || []).entries()) {
       if (seen.has(cn)) continue;
       if (!COSMIC_DEPTHS_CREATURES.has(cn)) continue;
       const cd = cardDB[cn];
-      if (!cd || engine.kreaturStufeIn(pi, cn, source) !== lvl) continue;
+      if (!cd || engine.kreaturStufeIn(pi, cn, source, i) !== lvl) continue;   // je Kopie: nur eine davon kann dauerhaft gesenkt sein (Rocky Slime)
+      if (engine.getSummonBlockedFor(pi, cn)) continue;   // „place" ist Beschwörung: Shadowy Slime, Grinning Cat auf der Hand …
       // Belt-and-suspenders: with the archetype-based `isCosmicCard`,
       // this returns true for Invader-via-Argos. Kept so a future
       // tightening of the rule (e.g. restricting Invader placement
@@ -262,14 +263,17 @@ module.exports = {
     // dismiss before this point doesn't cost counters).
     removeChangeCounters(engine, hero, chosenLvl);
 
-    // Splice from source.
+    // Splice from source: die Kopie mit genau diesem Level.
+    let argosQuelle = null;
     if (source === 'hand') {
-      const argosQuelle = engine._rxQuelleFuer(ps, chosenName);   // Hand oder Crestinas Vorrat
+      const platz = (ps.hand || []).findIndex((n, i) => n === chosenName && engine.kreaturStufeIn(pi, n, 'hand', i) === chosenLvl);
+      argosQuelle = engine._rxQuelleFuer(ps, chosenName);   // Hand oder Crestinas Vorrat
       if (!argosQuelle) return false;
+      if (platz >= 0 && !argosQuelle.ausVorrat) argosQuelle.idx = platz;
       engine.rxNimm(ps, argosQuelle);
       engine.notePlayedFromHand(pi);
     } else {
-      const _taken_idx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
+      const _taken_idx = await engine.deckEntnahme(ps, deckPlatzMitLevel(engine, pi, chosenName, chosenLvl), { source: CARD_NAME, shuffle: true, genauDiese: true });   // v820: Stapel-Schicht
       if (!_taken_idx) return false;
       // Reveal to opp on a deck-search.
       engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
@@ -297,7 +301,12 @@ module.exports = {
         ...(source === 'deck' ? engine.deckHookExtras() : {}),   // v1393
       },
     });
-    if (!placeRes) return false;
+    if (!placeRes) {   // nicht gelandet: die Karte geht dorthin zurück, wo sie herkam (negiert liegt sie schon an ihrem Ziel); die Counter sind bezahlt
+      if (source === 'deck') engine.returnToPile(ps, 'deck', chosenName);
+      else if (!engine.raeumtNegiert(chosenName)) engine.handkarteZurueck(pi, chosenName, argosQuelle);
+      engine.sync();
+      return true;
+    }
 
     engine.log('argos_place', {
       player: ps.username,

@@ -110,7 +110,8 @@ module.exports = {
  */
 function _getEligibleTelekinesisTargets(engine, playerIdx) {
   const targets = [];
-  for (const { seite, heroIdx: hi, cardName, isBakhmSlot, zoneSlot } of engine._getAllSurpriseEntries(playerIdx)) {
+  for (const { seite, heroIdx: hi, cardName, isBakhmSlot, zoneSlot, offen } of engine._getAllSurpriseEntries(playerIdx)) {
+    if (offen) continue;   // „a face-down Surprise": eine offen liegende (Spider Silk Bridge) ist schon ausgelöst
     const hero = engine.gs.players[seite]?.heroes?.[hi];
     if (!hero?.name || hero.hp <= 0 || hero.statuses?.frozen || hero.statuses?.stunned) continue;
     const script = loadCardEffect(cardName);

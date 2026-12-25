@@ -155,7 +155,7 @@ function mischPlaetze(engine, pi) {
   if (plaetze.length === 0) return [];
   const stufen = getOwnedCreatureLevels(engine, pi);
   if (getEligibleDeckCreatures(engine, pi, stufen).length > 0) return plaetze;
-  return plaetze.filter(i => engine.handKartenBesitzerPs(pi, ps.hand[i], i) === ps && getEligibleDeckCreatures(engine, pi, stufen, [ps.hand[i]]).length > 0);
+  return plaetze.filter(i => (engine._handOriginAt(ps, i) ?? pi) === pi && getEligibleDeckCreatures(engine, pi, stufen, [ps.hand[i]]).length > 0);
 }
 
 module.exports = {
@@ -229,8 +229,8 @@ module.exports = {
     if (handIdx < 0 || !eligibleHandIndices.includes(handIdx)) return false;
 
     // ── Step 2: shuffle it in ────────────────────────────────────────
+    const besitzer = engine.handKartenBesitzerPs(activator, shuffledName, handIdx);   // gestohlene Karte: ins Deck ihres Besitzers; VOR der Entnahme fragen — danach steht an dem Platz schon die nächste Karte
     engine.takeFromPileSync(ps, 'hand', handIdx);
-    const besitzer = engine.handKartenBesitzerPs(activator, shuffledName, handIdx);   // gestohlene Karte: ins Deck ihres Besitzers
     engine.returnToPile(besitzer, 'deck', shuffledName);
     engine.shuffleDeck(gs.players.indexOf(besitzer), 'main');
     engine.log('cosmic_depths_shuffle', { player: ps.username, card: shuffledName });
@@ -386,7 +386,7 @@ module.exports = {
         source: CARD_NAME,
         ...(zielSeite !== activator ? { controller: activator } : {}),   // Kontrolle statt Seite (Styx 28.9.)
       });
-      if (!summonRes) return true;
+      if (!summonRes) { engine.returnToPile(ps, 'deck', chosenName); engine.sync(); return true; }   // nicht gelandet: zurück ins Deck
       inst = summonRes.inst;
     }
     if (!inst) return true;

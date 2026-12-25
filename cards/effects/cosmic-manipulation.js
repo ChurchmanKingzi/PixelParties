@@ -37,6 +37,8 @@ const {
   SELF_COUNTERING_CARDS, addChangeCounters,
 } = require('./_cosmic-shared');
 
+const { drawBlockedFor } = require('./_draw-block-shared');
+
 const CARD_NAME = 'Cosmic Manipulation';
 const HOPT_KEY = 'cosmic-manipulation';
 
@@ -92,7 +94,9 @@ module.exports = {
   postSummonReactionCondition(gs, summoningPi, engine, summonedInst, hookCtx) {
     if (hoptUsed(gs, summoningPi)) return false;
     if (!hookCtx?._summonedFromDeck) return false;
-    return true;
+    // Komplett nutzlos = kein Angebot: Level 0 zieht und mischt nichts; ohne den Zug (Zieh-Sperre) bleibt ab Level 2 das Zurückmischen samt Countern.
+    const lvl = engine.kreaturLevelJetzt(summonedInst);
+    return lvl > 0 && (!drawBlockedFor(engine, summoningPi, lvl) || Math.floor(lvl / 2) > 0);
   },
 
   // Spielgestalter-Entscheidung 16.11.2026: „You can only play 1 per turn" gilt ab dem Ausspielen (vor dem Gegenreaktions-Fenster, auch bei Negation), nicht erst mit der Wirkung.
