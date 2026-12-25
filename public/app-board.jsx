@@ -48887,7 +48887,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (window.ppFx139Muster) window.ppFx139Muster({ helferEls });
     };
     socket.on('play_arrow_muster', onArrowMuster);
-    // ── Tiefsee gegen Toras (app-fx-146): Bandagen der Mummy, Sprung des Werewolf, Federn des Metal Harpyformer, Tentakel des Dark Deepsea God, Anlauf von Critical Strike, Essenz von Divine Gift of Sacrifice.
+    // ── Tiefsee gegen Toras (app-fx-146): Bandagen der Mummy, Sprung des Werewolf, Federn des Metal Harpyformer, Tentakel des Dark Deepsea God, Explosionen von Book of Doom, Anlauf von Critical Strike, Essenz von Divine Gift of Sacrifice.
     //    Kann eine Szene nicht laufen, spielen die früheren Bilder zum selben Einschlag. ──
     const filmZiel = (d, fn, alt, ms) => { if (!d || !d.from || !d.to) return; const quelleEl = filmZone(d.from), zielEl = filmZone(d.to); filmKamera(quelleEl, zielEl); if (window[fn] && window[fn]({ quelleEl, zielEl })) return; setTimeout(() => onZoneAnim({ type: alt, ...d.to }), Math.max(0, ms)); };
     const zeit146 = (n, ersatz) => (window.PP_FX146 || {})[n] || ersatz;
@@ -48900,12 +48900,18 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (window.ppFx146Tentakel && window.ppFx146Tentakel({ quelleEl, zielEls })) return;
       setTimeout(() => d.targets.forEach((z) => onZoneAnim({ type: 'deep_sea_bubbles', ...z })), Math.max(0, zeit146('TENTAKEL_MS', 760) - 300));
     };
+    const onDoomExplosions = (d) => {
+      if (!d || !Array.isArray(d.targets) || !d.targets.length) return;
+      const zielEls = d.targets.map(filmZone).filter(Boolean); filmKamera(...zielEls);
+      if (window.ppFx146Doom && window.ppFx146Doom({ zielEls })) return;
+      setTimeout(() => d.targets.forEach((z) => onZoneAnim({ type: 'explosion', ...z })), Math.max(0, zeit146('DOOM_MS', 520) - 400));
+    };
     const onCriticalCharge = (d) => { if (!d) return; const heldEl = filmZone({ owner: d.owner, heroIdx: d.heroIdx, zoneSlot: -1 }); filmKamera(heldEl); if (window.ppFx146Laden) window.ppFx146Laden({ heldEl }); };
     const onGiftEssence = (d) => {
       if (!d || !d.from) return; if (d.phase === 'merken') { if (window.ppFx146Merken) window.ppFx146Merken({ zoneEl: filmZone(d.from) }); return; }
       filmZiel(d, 'ppFx146Essenz', 'gold_sparkle', zeit146('ESSENZ_MS', 1000) - 400);
     };
-    const FILM146 = [['play_mummy_wrap', onMummyWrap], ['play_werewolf_maul', onWerewolfMaul], ['play_harpy_feathers', onHarpyFeathers], ['play_god_tentacles', onGodTentacles], ['play_critical_charge', onCriticalCharge], ['play_gift_essence', onGiftEssence]];
+    const FILM146 = [['play_mummy_wrap', onMummyWrap], ['play_werewolf_maul', onWerewolfMaul], ['play_harpy_feathers', onHarpyFeathers], ['play_god_tentacles', onGodTentacles], ['play_doom_explosions', onDoomExplosions], ['play_critical_charge', onCriticalCharge], ['play_gift_essence', onGiftEssence]];
     FILM146.forEach(([n, f]) => socket.on(n, f));
     // Pusher: the rammed Creature is violently flung off the top of
     // the screen, hangs a beat, then plops back down into its Support

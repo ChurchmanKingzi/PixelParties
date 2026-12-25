@@ -6,6 +6,7 @@
 //  `ppFx146Werwolf({ quelleEl, zielEl })`            Ereignis `play_werewolf_maul` { from, to } (Deepsea Werewolf): die Figur springt aufs Ziel, schlägt dreimal zu und springt zurück; der dritte Hieb sitzt nach WOLF_MS.
 //  `ppFx146Harpyie({ quelleEl, zielEl })`            Ereignis `play_harpy_feathers` { from, to } (Metal Harpyformer): sie steigt auf und jagt eine Salve glühender Metallfedern ins Ziel, die letzte explodiert nach HARPYIE_MS.
 //  `ppFx146Tentakel({ quelleEl, zielEls })`          Ereignis `play_god_tentacles` { from, targets } (Dark Deepsea God): neben jedem Ziel brechen zwei grüne Tentakel aus dem Boden und schlagen nach TENTAKEL_MS zugleich zu.
+//  `ppFx146Doom({ zielEls })`                        Ereignis `play_doom_explosions` { targets } (Book of Doom): Glut zieht sich an jedem Ziel zusammen, nach DOOM_MS explodieren alle zugleich.
 //  `ppFx146Laden({ heldEl })`                        Ereignis `play_critical_charge` { owner, heroIdx } (Critical Strike): Kraft sammelt sich am Angreifer, der Anlauf folgt nach KRAFT_MS.
 //  `ppFx146Kreuzhieb({ zoneEl })`                    Zonen-Animation `critical_slash` mit `wucht: true` (nur Critical Strike): der große goldene Kreuzhieb.
 //  `ppFx146Merken({ zoneEl })` / `ppFx146Essenz({ quelleEl, zielEl })`  Ereignis `play_gift_essence` { phase, from, to } (Divine Gift of Sacrifice): `merken` hält das Bild des Opfers fest, `essenz` lässt es Pixel für Pixel
@@ -15,7 +16,7 @@
 //  Die Wartezeiten stehen auch in `cards/effects/_film-szenen-shared.js`; `test/film-animationen.test.js` vergleicht sie.
 // ═════════════════════════════════════════════════════════════════
 (function (root) {
-  const T = { WICKEL_MS: 620, WOLF_MS: 860, HARPYIE_MS: 1180, TENTAKEL_MS: 760, KRAFT_MS: 560, ESSENZ_MS: 1000 };
+  const T = { WICKEL_MS: 620, WOLF_MS: 860, HARPYIE_MS: 1180, TENTAKEL_MS: 760, DOOM_MS: 520, KRAFT_MS: 560, ESSENZ_MS: 1000 };
   root.PP_FX146 = T;
   if (!root.ppFilmStift) return;
   const { RAMPE, dz, kasten, scheibe, ring, flaeche, lerp, rr, ri, k01, aus, ueber } = root.ppFilmStift;
@@ -158,6 +159,20 @@
   });
 
   // ── Critical Strike ──
+  root.ppFx146Doom = sicher((o) => {
+    const Z = (o.zielEls || []).filter(Boolean); if (!Z.length) return false;
+    const D = T.DOOM_MS, s = root.ppFilmBuehne(Z[0], D + 1500); if (!s) return false;
+    const k = s.k, viele = Z.length > 5;
+    Z.forEach((el, i) => {
+      const b = ort(s, el), P = umriss(s, el);
+      s.ladung(b.x, b.mitte, { n: viele ? 16 : 30, d: D - 60, ramp: FEUER, r: 40 });
+      s.fx(D, (c, p, t) => { const q = p * p * 8 * k; if (q < 1) return; scheibe(c, b.x, b.mitte, q + 2 + (Math.floor(t / 50) & 1), dz(FEUER[4], 0.6)); scheibe(c, b.x, b.mitte, q, FEUER[2]); scheibe(c, b.x, b.mitte, q * 0.5, FEUER[0]); }, { z: 12 });
+      feuerball(s, b.x, b.mitte, 24, D); aufleuchten(s, P, D, 60, WEISS[0]); s.shock(b.x, b.foot, { r: 62, ramp: FEUER, th: 9, ab: D });
+      if (!viele) for (const [m, ab] of [[-1, 210], [1, 350]]) { feuerball(s, b.x + m * rr(6, 11) * k, b.mitte + rr(-10, 4) * k, 13, D + ab + i * 30); if (i < 2) s.ton(D + ab + i * 30, 'explosion_big', 0.25, 1.25 + i * 0.08); }
+    });
+    s.ruck(D, 560, 6); s.ton(0, 'booster_buildup', 0.4, 1.3); s.ton(0, 'elem_fire', 0.4, 0.75); s.ton(D - 10, 'explosion_big', 0.9, 0.88); s.ton(D - 10, 'heavy_impact', 0.7, 0.65);
+    return s.los();
+  });
   root.ppFx146Laden = sicher((o) => {
     if (!o.heldEl) return false; const D = T.KRAFT_MS, s = root.ppFilmBuehne(o.heldEl, D + 900); if (!s) return false;
     const a = ort(s, o.heldEl), P = umriss(s, o.heldEl), y = a.mitte - 4 * s.k;

@@ -140,8 +140,8 @@ test('Rain of Arrows: erst leuchten die zählenden Creatures auf, dann regnet es
 test('app-fx-146: gebaut, verdrahtet, Einschlag und Wirkung auf demselben Zeitpunkt', () => {
   const c = 'public/app-fx-146.jsx', b = require('../cards/effects/_film-szenen-shared'), brett = lies('public/app-board.jsx');
   assert.ok(lies('scripts/build.js').includes("'app-fx-146'") && lies('public/index.html').includes('/dist/app-fx-146.js'));
-  for (const n of ['WICKEL_MS', 'WOLF_MS', 'HARPYIE_MS', 'TENTAKEL_MS', 'KRAFT_MS', 'ESSENZ_MS']) assert.equal(zahl(c, n), b[n], n);
-  for (const [ev, datei] of [['play_mummy_wrap', 'deepsea-mummy'], ['play_werewolf_maul', 'deepsea-werewolf'], ['play_harpy_feathers', 'metal-harpyformer'], ['play_god_tentacles', 'dark-deepsea-god'], ['play_critical_charge', 'critical-strike'], ['play_gift_essence', 'divine-gift-of-sacrifice']]) {
+  for (const n of ['WICKEL_MS', 'WOLF_MS', 'HARPYIE_MS', 'TENTAKEL_MS', 'DOOM_MS', 'KRAFT_MS', 'ESSENZ_MS']) assert.equal(zahl(c, n), b[n], n);
+  for (const [ev, datei] of [['play_mummy_wrap', 'deepsea-mummy'], ['play_werewolf_maul', 'deepsea-werewolf'], ['play_harpy_feathers', 'metal-harpyformer'], ['play_god_tentacles', 'dark-deepsea-god'], ['play_doom_explosions', 'book-of-doom'], ['play_critical_charge', 'critical-strike'], ['play_gift_essence', 'divine-gift-of-sacrifice']]) {
     assert.ok(brett.includes(`['${ev}', `), ev); assert.ok(lies(`cards/effects/${datei}.js`).includes(`'${ev}'`), datei);
   }
   assert.ok(/FILM146\.forEach\(\(\[n, f\]\) => socket\.on/.test(brett) && /FILM146\.forEach\(\(\[n, f\]\) => socket\.off/.test(brett));
