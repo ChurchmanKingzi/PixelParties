@@ -19971,6 +19971,11 @@ class GameEngine {
       this.log('ability_protected_by_control', { card: cardInstance.name, by: opts.source?.name || opts.sourceName || null });
       return;
     }
+    // Hand-Sperre („cannot draw or add cards to your hand", Kazena, Navigation …): die Karte bleibt liegen — dieselbe Sicherung wie `returnSupportCreatureToHand`; das Angebot fragt vorher `handZugangGesperrt`.
+    if (toZone === ZONES.HAND && cardInstance.zone !== ZONES.HAND && this.handZugangGesperrt(Number.isInteger(opts.toPlayer) ? opts.toPlayer : this.kontrolleurVon(cardInstance))) {
+      this.log('bounce_blocked', { card: cardInstance.name, by: opts.source?.name || opts.source || opts.sourceName || null, reason: 'hand lock' });
+      return;
+    }
     if (cardInstance.zone !== toZone && await this.abilityEntfernungVerhindert(cardInstance, toZone, opts)) return;   // W73d: Leafagami Snake
     // v1293: `opts.unaufhaltsam` kommt nur aus `actionDestroyCard`
     // (Midnight Assault) — dieselben Schutzmarken wie dort gelten nicht.
@@ -21747,8 +21752,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Track creature summons this turn
     const cardDB = this._getCardDB();
     const cd = cardDB[cardName];
-    if (cd && (cd.cardType === 'Creature' || cd.cardType === 'Token')) {
-      this.zaehleBeschwoerung(opts.controller ?? playerIdx, cardName);
+    // Auch Artifact Creatures (Powder Keg) und als Creature gelegte Potions (`alsCreature`: Biomancy, Boulder): „place" ist Beschwörung. Gezählt wird beim Beschwörer, nicht bei
+    // dem, in dessen Zone die Creature liegt (`beschwoerer`: 500 Piranhas, Powder Keg, Boulder).
+    if (cd && (hasCardType(cd, 'Creature') || cd.cardType === 'Token' || opts.alsCreature)) {
+      this.zaehleBeschwoerung(opts.beschwoerer ?? opts.controller ?? playerIdx, cardName);
     }
     // Log token placements
     if (cd && (cd.cardType === 'Token')) {
@@ -21862,7 +21869,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   summonCreature(cardName, playerIdx, heroIdx, zoneSlot = -1, opts = {}) {
     this._trailWrite('summon', { cardName, note: `p${playerIdx}/h${heroIdx}` });
-    const placeResult = this.safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, { coverNested: !!opts.coverNested, controller: opts.controller, nebenSterbenden: !!opts.nebenSterbenden, festeZone: !!opts.festeZone || !!opts.hookExtras?._festeZone, source: opts.source });
+    const placeResult = this.safePlaceInSupport(cardName, playerIdx, heroIdx, zoneSlot, { coverNested: !!opts.coverNested, controller: opts.controller, beschwoerer: opts.beschwoerer ?? opts.hookExtras?._equipAnleger, nebenSterbenden: !!opts.nebenSterbenden, festeZone: !!opts.festeZone || !!opts.hookExtras?._festeZone, source: opts.source });
     if (!placeResult) {
       // Placement fizzled after a Spider cost-payment marker was set
       // (cost was paid but no free slot was found). Drop the marker
@@ -40373,7 +40380,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       try {
         kette = await this.executeCardWithChain({
           cardName, owner: playerIdx, cardType: 'Creature', goldCost: 0,
-          resolve: null, fromBoard: source !== 'hand', isPlacement: true, mitOpfer: !!opts.hookExtras?._tributePaid,
+          resolve: null, fromBoard: source !== 'hand', isPlacement: true, mitOpfer: !!opts.hookExtras?._tributePaid || !!opts.mitRueckgabe,
         });
       } finally {
         this._inReactionCheck = _aeussereKette;
@@ -67400,6 +67407,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * nur dauerhaft kontrollierte (Als Vorgabe).
    */
   _kommunikationsGeraetSets(playerIdx, heroIdx) {
+    return this._kommunikationsGeraetQuellen(playerIdx, heroIdx).map(q => [
+      ...(this.gs.players[q.physOwner]?.abilityZones?.[q.heroIdx] || [[], [], []]),
+      ...this.heroSupportAbilityStacks(q.physOwner, q.heroIdx),
+    ]);
+  }
+
+  /** Die ANDEREN Heroes mit Gerät, deren Spells dieser Hero mitbenutzen darf (s. o.): `[{ physOwner, heroIdx, hero }]`. */
+  _kommunikationsGeraetQuellen(playerIdx, heroIdx) {
     const out = [];
     if (!this.heldTraegtKommunikationsGeraet(playerIdx, heroIdx)) return out;
     const hero = this.gs.players[playerIdx]?.heroes?.[heroIdx];
@@ -67410,12 +67425,19 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!(q.hero.hp > 0)) continue;
       if (!this.heldTraegtKommunikationsGeraet(q.physOwner, q.heroIdx)) continue;
       if (this.heroAbilityLevelsBlanked(q.physOwner, q.heroIdx)) continue;   // W4a: Abilities des Gebers negiert -> kein Zugriff
-      out.push([
-        ...(this.gs.players[q.physOwner]?.abilityZones?.[q.heroIdx] || [[], [], []]),
-        ...this.heroSupportAbilityStacks(q.physOwner, q.heroIdx),
-      ]);
+      out.push(q);
     }
     return out;
+  }
+
+  /**
+   * „can use ANY Spells any other Hero … can use": was der andere Geräteträger nur dank eigener Mittel wirken kann (Kai neben ihm, Forbidden Grimoire, Beatos „any level 1 Spells" …),
+   * zählt ebenso. Gefragt wird die ganze Stufenprüfung (bzw. ihr Wisdom-Preis) AM ANDEREN Hero; `_ohneGeraet` verhindert, dass zwei Geräteträger einander endlos fragen.
+   * @param {(q, extra) => any} frage  wird je Quelle gefragt
+   */
+  _geraetePartnerFragen(playerIdx, heroIdx, cardData, opts, frage) {
+    if (cardData?.cardType !== 'Spell' || opts?._ohneGeraet || this.heroAbilityLevelsBlanked(playerIdx, heroIdx) || this._isHeroPiggyfied(playerIdx, heroIdx)) return [];
+    return this._kommunikationsGeraetQuellen(playerIdx, heroIdx).map(q => frage(q, opts?.levelSourcePi ?? (q.physOwner !== playerIdx ? playerIdx : undefined)));   // die Karte kommt weiter aus der Hand des Wirkenden
   }
 
   /**
@@ -68330,7 +68352,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const abZones of candidates) {
       if (this._testLevelReqForZones(playerIdx, heroIdx, cardData, hero, rawLevel, abZones, opts)) return true;
     }
-    return false;
+    return this._geraetePartnerFragen(playerIdx, heroIdx, cardData, opts, (q, levelSourcePi) =>
+      this._heroMeetsLevelReqRoh(q.physOwner, q.heroIdx, cardData, { ...opts, levelSourcePi, castHeroSide: undefined, _ohneGeraet: true })).includes(true);   // Communication Device
   }
 
   /**
@@ -69532,6 +69555,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       const cost = this._wisdomCostForZones(cardData, hero, rawLevel, abZones, playerIdx, heroIdx, levelSourcePi, evalExtra);
       if (cost === 0) return 0;
       if (cost > 0 && (bestCost === -1 || cost < bestCost)) bestCost = cost;
+    }
+    for (const cost of this._geraetePartnerFragen(playerIdx, heroIdx, cardData, { ...(evalExtra || {}), levelSourcePi }, (q, lvPi) =>
+      this.getWisdomDiscardCost(q.physOwner, q.heroIdx, cardData, handIdx, lvPi, { ...(evalExtra || {}), _ohneGeraet: true }))) {   // Communication Device: wie `heroMeetsLevelReq`
+      if (cost >= 0 && (bestCost === -1 || cost < bestCost)) bestCost = cost;
     }
     return bestCost;
   }

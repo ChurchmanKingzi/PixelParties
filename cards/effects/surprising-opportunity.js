@@ -69,6 +69,7 @@ function waehlbar(engine, pi, inst) {
 /** Alle wählbaren Karten in den Support Zones des fallenden Helden, in Zonenreihenfolge. */
 function kandidaten(engine, pi, info) {
   const seite = info.heroOwner, hi = info.heroIdx;
+  if (engine.handZugangGesperrt(pi)) return [];   // „cannot … add cards to your hand" (Kazena, Rain of Spores …)
   // Boris: Karten, die ursprünglich dem Boris-Spieler gehören, kommen nicht auf die Hand des Gegners — nicht wählbar.
   const boris = engine.borisHidesOpponentSide(pi);
   return engine.cardInstances

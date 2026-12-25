@@ -74,7 +74,7 @@ module.exports = {
 
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
-    return _findOwnArtifactInstances(engine, ctx.cardOwner).length > 0;
+    return !engine.handZugangGesperrt(ctx.cardOwner) && _findOwnArtifactInstances(engine, ctx.cardOwner).length > 0;   // „cannot … add cards to your hand": nichts kann zurück
   },
 
   async onHeroEffect(ctx) {

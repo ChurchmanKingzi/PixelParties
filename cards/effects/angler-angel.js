@@ -148,7 +148,9 @@ function budgetSchluessel(engine, quelle) {
 /** Stammt der Schaden von einer ANDEREN Kreatur unter meiner Kontrolle? */
 function vonAndererEigenerKreatur(engine, quelle, pi, selbstId) {
   if (!quelle?.name) return false;
-  const besitzer = quelle.controller ?? quelle.owner ?? -1;   // wer die Kreatur führt, nicht die Brettseite
+  // Wer die Kreatur FÜHRT, nicht die Brettseite und nicht, wer sie gelegt hat: 500 Piranhas, Powder Keg und Man-Eater Birds nennen in `owner` ihren ursprünglichen Besitzer.
+  const karte = quelle.cardInstance;
+  const besitzer = karte && (karte.zone === 'support' || quelle.controller == null) ? (karte.controller ?? karte.owner) : (quelle.controller ?? quelle.owner ?? -1);
   if (besitzer !== pi) return false;
   const cd = engine._getCardDB()[quelle.name];
   if (!cd || !hasCardType(cd, 'Creature')) return false;

@@ -103,6 +103,14 @@ function handLevelAbgleichen(engine) {
         geaendert = true;
       }
     }
+    // Crestinas Vorrat zählt wie die Hand („as if they were part of your hand"): dort hängt die Senkung an der Instanz.
+    for (const vi of engine.cardInstances) {
+      if (vi.zone !== 'creationZone' || vi.owner !== pi || vi.name !== CARD_NAME || !!vi.counters?._corelingSenkung === aktiv) continue;
+      vi.counters = vi.counters || {};
+      vi.counters._vorratStufe = (vi.counters._vorratStufe || 0) + (aktiv ? -BASE_LEVEL : BASE_LEVEL);
+      if (aktiv) vi.counters._corelingSenkung = true; else delete vi.counters._corelingSenkung;
+      geaendert = true;
+    }
   }
   // Nur bei echter Aenderung syncen — der Client zeichnet das Level
   // sonst erst beim naechsten beliebigen Sync neu.
@@ -127,6 +135,7 @@ function hasteAbgleichen(engine, inst, ausserId = null) {
 
 module.exports = {
   activeIn: ['hand', 'support'],
+  reactFromCreation: true,   // die Senkung gilt auch für eine Kopie in Crestinas Vorrat (Extra-Hand)
 
   creatureEffect: true,
   requiresTarget: true,   // Zielwahl-Effekt: Blinded sperrt ihn (siehe _hooks.js / getActivatableCreatures)

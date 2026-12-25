@@ -17,7 +17,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 gleich('„as if you played it from your hand" — The Master\'s Plan antwortet', 'masterPlan', [[true, true, 1], [true, 0, "", 2]]);
 gleich('Baihu wählt auch Stunned Ziele, der längere Timer gilt', 'baihu', [[3, true], 400, [3, true]]);
 gleich('Ghuanjun nach einem Spell', 'ghuanjun', [[1, 3, true, 3], [0, 4, 4]]);
-gleich('Tushu löscht auch gegnerische Scroll Tokens', 'tushu', ["Fireball", "", [], ["Fireball"], true]);
+gleich('Tushu löscht auch gegnerische Scroll Tokens', 'tushu', ["Fireball", "", ["Fireball"], [], true]);
 gleich('Champion, the Eye of the Storm vor Smug Coin', 'auge', [[60, "Smug Coin"], [1, ""]]);
 gleich('zwei Tempestes — der Spieler wählt, welche er löscht', 'tempeluna', [["Tempeluna", "", "Tempeste"], ["Tempeluna", "Tempeste", ""]]);
 gleich('gestohlene Laki löst Luck Counter auch ohne eigenen Tri Fecta/Tri Ad ein; mit Tri fragt nur der Held (einmal)', 'laki', [[1, 0, true, false], [1, 0, true, false], [1, 0, true, false]]);

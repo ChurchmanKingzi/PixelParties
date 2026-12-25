@@ -219,7 +219,7 @@ module.exports = {
     if (!entnommen) { engine.log('tushu_scroll_missing', { player: ps.username, spell: spellName }); return true; }   // der Spell war schon weg (Löschfolge hat ihn bewegt): gelöscht ist gelöscht
 
     const res = await engine._castSpellImmediately(pi, heroIdx, spellName, {
-      fromZone: 'hand', pool: [spellName], poolIndex: 0, by: CARD_NAME, alsZusatzaktion: true, wieAusHand: true, heroOwner: feld,   // „as if you had played it from your hand": The Master's Plan & Co. dürfen antworten
+      fromZone: 'hand', pool: [spellName], poolIndex: 0, by: CARD_NAME, alsZusatzaktion: true, wieAusHand: true, heroOwner: feld, kartenBesitzer: besitzer,   // Ablage des permanenten Besitzers (Token des Gegners über einen geliehenen Tushu); „as if you had played it from your hand": The Master's Plan & Co. dürfen antworten
     });
     if (res?.cancelled) {
       // Abbruch heißt: nichts ist passiert — der Token liegt wieder auf seinem Platz, der Einsatz bleibt frei.
