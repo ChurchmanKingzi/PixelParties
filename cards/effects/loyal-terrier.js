@@ -141,7 +141,7 @@ module.exports = {
       const target = await ctx.promptDamageTarget({
         side: 'enemy',
         types: ['hero', 'creature'],
-        damageType: 'normal',
+        damageType: 'creature',
         baseDamage: FOLLOW_DMG,
         title: CARD_NAME,
         description: `${death.name} was defeated! Choose an opponent's target to take ${FOLLOW_DMG} damage.`,

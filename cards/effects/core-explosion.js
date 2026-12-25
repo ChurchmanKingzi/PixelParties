@@ -73,13 +73,11 @@ function gegnerZiele(engine, oppIdx) {
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(oppIdx)) {
     if (hero.hp > 0) out.push({ owner: physOwner, heroIdx, zoneSlot: -1 });
   }
-  const db = engine._getCardDB();
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== oppIdx) continue;
-    const cd = engine.getEffectiveCardData(inst) || db[inst.name];
-    if (!cd || !String(cd.cardType || '').includes('Creature')) continue;
-    out.push({ owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+    if (!engine.istTarget(inst)) continue;
+    out.push({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
   }
   return out;
 }

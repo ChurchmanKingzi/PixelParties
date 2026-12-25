@@ -26,7 +26,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { hasCardType, isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, resolveAttacker } = require('./_hooks');
+const { isAttackSpellOrCreatureSource, istUngelegteCreatureSurprise, resolveAttacker } = require('./_hooks');
 
 const CARD_NAME = 'Firewall';
 const DAMAGE    = 100;
@@ -50,12 +50,11 @@ function firewallMods(engine, pi, heroIdx) {
   return { extraDamage: m?.extraDamage || 0, burnAllOpponentTargets: !!m?.burnAllOpponentTargets };
 }
 
-/** Alle Ziele des Gegners (lebende Helden + Kreaturen) verbrennen — permanent. */
+/** Alle Ziele des Gegners (lebende Helden, Kreaturen, Puppets) verbrennen — permanent. */
 async function burnAllOpponentTargets(engine, ctx) {
   const gs = engine.gs;
   const pi = ctx.cardOwner;
   const oppIdx = engine.opponentOf(pi);
-  const db = engine._getCardDB();
   let burned = 0;
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(oppIdx)) {   // „targets your opponent controls": Kontrolle statt Spalte
     if (!h?.name || h.hp <= 0 || h.statuses?.burned) continue;
@@ -65,9 +64,8 @@ async function burnAllOpponentTargets(engine, ctx) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== oppIdx) continue;
-    const cd = engine.getEffectiveCardData?.(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
-    if ((inst.counters?.currentHp ?? cd.hp ?? 1) <= 0 || inst.counters?.burned) continue;
+    if (!engine.istTarget(inst)) continue;   // auch Puppets (Nr. 130)
+    if (engine.creatureCurrentHp(inst) <= 0 || inst.counters?.burned) continue;
     engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
     const applied = await engine.applyCreatureStatus(inst, 'burned', { sourceOwner: pi, source: CARD_NAME });
     if (applied) { burned++; engine.log('creature_burned', { card: inst.name, owner: inst.owner, by: CARD_NAME }); }

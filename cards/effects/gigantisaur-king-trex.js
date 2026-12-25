@@ -72,14 +72,14 @@ function _tributImPlatz(engine, pi, heroIdx, slotIdx, heroOwner = pi) {
   if (!engine.zoneFreiNachKostenzahlung(heroOwner, heroIdx, slotIdx)) return null;
   if (!T.heroCanSummon(engine, pi, heroIdx, CARD_NAME, heroOwner)) return null;
   const c = _trexSacrificeCandidates(engine, pi, null).find(x => x.inst.zone === 'support'
-    && (x.inst.owner ?? pi) === heroOwner && x.inst.heroIdx === heroIdx && x.inst.zoneSlot === slotIdx);
+    && engine.physicalSide(x.inst) === heroOwner && x.inst.heroIdx === heroIdx && x.inst.zoneSlot === slotIdx);
   return c || null;
 }
 /** Alle Wurfziele (Platz eines opferbaren Gigantisaurs). `owner` = Brettseite, nur gesetzt, wenn != pi. */
 function _wurfZiele(engine, pi) {
   const out = [];
   for (const c of _trexSacrificeCandidates(engine, pi, null)) {
-    const seite = c.inst.owner ?? pi;
+    const seite = engine.physicalSide(c.inst);
     if (c.inst.zone !== 'support' || !_tributImPlatz(engine, pi, c.inst.heroIdx, c.inst.zoneSlot, seite)) continue;
     out.push(seite !== pi ? { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: seite } : { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot });
   }

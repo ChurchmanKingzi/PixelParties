@@ -56,7 +56,7 @@ function findOccupant(engine, pi, heroIdx, slotIdx, heroOwner = pi) {
   // Host Hero (this slot's Hero) must itself be able to summon this card.
   if (!heroCanSummon(engine, pi, heroIdx, heroOwner)) return null;
   const inst = engine.cardInstances.find(c =>
-    c.zone === 'support' && (c.controller ?? c.owner) === pi && c.owner === heroOwner
+    c.zone === 'support' && (c.controller ?? c.owner) === pi && engine.physicalSide(c) === heroOwner
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx && !c.faceDown);
   if (!inst) return null;
   if ((inst.turnPlayed || 0) >= (gs.turn || 0)) return null; // summoned this turn
@@ -71,10 +71,10 @@ function sacrificeableSlots(engine, pi) {
   const turn = engine.gs.turn;
   return engine.getSacrificableCreatures(pi)
     .filter(c => c.inst.zone === 'support' && c.inst.turnPlayed !== turn
-      && engine.zoneFreiNachKostenzahlung(c.inst.owner ?? pi, c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
-      && heroCanSummon(engine, pi, c.inst.heroIdx, c.inst.owner ?? pi))
+      && engine.zoneFreiNachKostenzahlung(engine.physicalSide(c.inst), c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
+      && heroCanSummon(engine, pi, c.inst.heroIdx, engine.physicalSide(c.inst)))
     // Styx 28.9.: `owner` = physische Seite des Platzes.
-    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: c.inst.owner ?? pi, cardName: c.cardName, inst: c.inst }));
+    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: engine.physicalSide(c.inst), cardName: c.cardName, inst: c.inst }));
 }
 
 /**

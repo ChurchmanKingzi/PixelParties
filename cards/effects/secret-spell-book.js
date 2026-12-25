@@ -37,6 +37,7 @@
 //      Ausrüstung und Anhängsel wandern über `actionTransferAttachment` (Leave-/Enter-Hooks, Bonus vom alten Träger weg, Wirkung auf den neuen).
 //    • Ein Platz wird je Karte abgefragt (`zonePick`); Abbruch = die Karte BLEIBT liegen, wird aber kontrolliert (`markiereSeitenfremd`: sie steht weiter bei ihrem alten
 //      Träger, handelt aber für mich — wie eine über einen geliehenen Helden beschworene Kreatur). Gibt es keinen tauglichen Platz, entfällt die Frage.
+//    • Wehrt ein Schutz das Umsetzen einer Creature ab, bleibt sie ganz unberührt; auch der Kontrollwechsel am Platz fragt die Schutzfenster (`engine.kontrolleAmPlatz`).
 //    • Karten, die schon auf MEINER Seite liegen (vorübergehend gestohlen: `stolenBy`), bekommen die Kontrolle dauerhaft zurück, ohne Platzfrage.
 //    • Areas: wandern in meine Area Zone, wenn dort Platz ist (`areaLimitFor`); sonst bleiben sie liegen.
 //
@@ -100,6 +101,7 @@ function istBetroffen(engine, pi, inst) {
   if ((inst.originalOwner ?? inst.owner) !== pi) return false;
   if ((inst.controller ?? inst.owner) === pi) return false;
   if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst)) return false;
+  if (art === 'creature' && engine.uebernahmeUnzulaessig(inst, pi)) return false;   // „You can only control 1 …"
   return true;
 }
 
@@ -145,14 +147,6 @@ function zonenFuerAnhang(engine, pi, inst, art) {
 
 function zonenFuer(engine, pi, inst, art) {
   return art === 'creature' ? zonenFuerKreatur(engine, pi, inst) : zonenFuerAnhang(engine, pi, inst, art);
-}
-
-/** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
-function kontrolleInPlace(engine, pi, inst) {
-  if (inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }       // vorübergehender Diebstahl wird dauerhaft
-  if (inst.counters) delete inst.counters.crossSideControlled;
-  if (inst.owner === pi) { inst.controller = pi; return; }                                // liegt schon bei mir
-  engine.markiereSeitenfremd(inst, pi);
 }
 
 /** Ein Platz je Karte wählen; `null` = liegen lassen. */
@@ -272,7 +266,7 @@ async function uebernimm(engine, pi, inst, ergebnis) {
   const art = artVon(engine, inst);
   // W53a: Nicht-Kreatur-Tokens (W52a) und Tempelunas angehängte Fee werden nie umgesetzt (`actionTransferAttachment` lehnt sie ab) — die Platzfrage entfällt, die Kontrolle wechselt trotzdem.
   const festgesetzt = art !== 'creature' && (engine.isTokenCard(inst) || !!inst.counters?._keinEquip);
-  const auswahl = (inst.owner === pi || festgesetzt) ? null : await waehlePlatz(engine, pi, inst, zonenFuer(engine, pi, inst, art));
+  const auswahl = (engine.physicalSide(inst) === pi || festgesetzt) ? null : await waehlePlatz(engine, pi, inst, zonenFuer(engine, pi, inst, art));
   if (!istBetroffen(engine, pi, inst)) return;
   if (auswahl) {
     let ok = false;
@@ -282,6 +276,7 @@ async function uebernimm(engine, pi, inst, ergebnis) {
           || (auswahl.shared && require('./_alice-shared').canShareInto(engine, pi, auswahl.heroIdx, auswahl.slotIdx, name, auswahl.owner))) {   // W63a: belegt nur ok, wenn geteilt (Alice)
         const r = await engine.actionTransferCreature(inst, auswahl.owner, auswahl.heroIdx, auswahl.slotIdx, { sourceName: CARD_NAME, sourceOwner: pi, controller: pi });
         ok = !!r?.success;
+        if (!ok) return;   // geschützt (Cool Rescuer Monia, Elusive Hind …): auch kein Kontrollwechsel am Platz
       }
     } else if (!engine.supportSlotBelegt(auswahl.owner, auswahl.heroIdx, auswahl.slotIdx)
         || (art === 'equip' && engine.equipPflichtPlatz(auswahl.owner, auswahl.heroIdx, name) === auswahl.slotIdx)) {   // Darion: der Equip-Stapel ist „belegt" und nimmt trotzdem auf
@@ -290,9 +285,7 @@ async function uebernimm(engine, pi, inst, ergebnis) {
     }
     if (ok) { ergebnis.uebernommen.push(name); ergebnis.umgesetzt.push(name); return; }
   }
-  const vorher = inst.controller ?? inst.owner;
-  kontrolleInPlace(engine, pi, inst);
-  if (art === 'creature') await engine.meldeKontrolle(inst, pi, vorher, CARD_NAME);
+  if (!(await engine.kontrolleAmPlatz(inst, pi, CARD_NAME, { torGefragt: true }))) return;
   engine.log('control_in_place', { player: engine.gs.players[pi]?.username, card: name, by: CARD_NAME });
   ergebnis.uebernommen.push(name);
 }

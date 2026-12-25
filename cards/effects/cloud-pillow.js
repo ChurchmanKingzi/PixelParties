@@ -14,6 +14,9 @@
 //  - Creatures: inst.counters.buffs.cloudy
 // ═══════════════════════════════════════════
 
+/** Der Buff endet zu Beginn des NÄCHSTEN Zuges des Wirkers. */
+const fristZug = (gs, pi) => gs.turn + (gs.activePlayer === pi ? 2 : 1);
+
 module.exports = {
   // evaluateThroughTurnEnd (Al-Diagnose: 614× verfügbar, 4× gespielt):
   // Pillows Wert liegt im RESTZUG — es halbiert den Recoil der danach
@@ -27,7 +30,7 @@ module.exports = {
   isTargetingArtifact: true,
 
   canActivate(gs, pi, engine) {
-    // Ausgegraut, wenn es kein wählbares Ziel gibt (alle eigenen Helden und Creatures schon „Cloudy").
+    // Ausgegraut, wenn es kein wählbares Ziel gibt (alle eigenen Helden und Creatures schon ebenso lange „Cloudy").
     const eng = engine || gs._engineRef;
     if (eng) return module.exports.getValidTargets(gs, pi, eng).length > 0;
     // Kontrolle statt Seite (Styx 28.9.) — wie engine.heroSideOf
@@ -44,13 +47,14 @@ module.exports = {
   getValidTargets(gs, pi, engine) {
     if (!engine) return [];
     // Kontrolle statt Seite (Styx 28.9.) — „a target you control"
+    const schonSoLange = (buff) => !!buff && !(buff.expiresAtTurn < fristZug(gs, pi));   // „Cloudy" nur bis Zugende (Cloud in a Bottle): das Kissen verlängert es
     const heroes = engine.heroesControlledBy(pi)
-      .filter(({ hero }) => hero.hp > 0 && !hero.buffs?.cloudy)
+      .filter(({ hero }) => hero.hp > 0 && !schonSoLange(hero.buffs?.cloudy))
       .map(({ physOwner, heroIdx, hero }) => ({
         id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name,
       }));
     // Schon „Cloudy“ = kein Ziel, wie bei den Helden (ein zweites Kissen bewirkt nichts).
-    const creatures = engine.getCreatureTargets(pi).filter(t => !t.cardInstance?.counters?.buffs?.cloudy);
+    const creatures = engine.getCreatureTargets(pi).filter(t => !schonSoLange(t.cardInstance?.counters?.buffs?.cloudy));
     return [...heroes, ...creatures];
   },
 
@@ -75,9 +79,7 @@ module.exports = {
     if (!target) return false;
 
     const gs = engine.gs;
-    // Buff expires at the START of the caster's NEXT turn.
-    // In a 2-player game, that's currentTurn + 2.
-    const expiresTurn = gs.turn + (gs.activePlayer === (pi) ? 2 : 1);
+    const expiresTurn = fristZug(gs, pi);
 
     if (target.type === 'hero') {
       const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];   // physische Spalte

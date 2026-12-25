@@ -79,7 +79,7 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
   if (!engine.zoneFreiNachKostenzahlung(heroOwner, heroIdx, slotIdx)) return null;
   if (!heroCanSummon(engine, pi, heroIdx, CARD_NAME_ARG, heroOwner)) return null;
   const inst = engine.cardInstances.find(c =>
-    c.zone === 'support' && (c.controller ?? c.owner) === pi && c.owner === heroOwner
+    c.zone === 'support' && (c.controller ?? c.owner) === pi && engine.physicalSide(c) === heroOwner
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx && !c.faceDown);
   if (!inst) return null;
   if (!tributeOk(engine, inst, CARD_NAME_ARG)) return null; // summoned this turn (Standard) bzw. Tribut-Richtlinie der Karte
@@ -95,9 +95,9 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
 function sacrificeableSlots(engine, pi, CARD_NAME_ARG) {
   return engine.getSacrificableCreatures(pi)
     .filter(c => c.inst.zone === 'support' && tributeOk(engine, c.inst, CARD_NAME_ARG)
-      && engine.zoneFreiNachKostenzahlung(c.inst.owner ?? pi, c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
-      && heroCanSummon(engine, pi, c.inst.heroIdx, CARD_NAME_ARG, c.inst.owner ?? pi))
-    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: c.inst.owner ?? pi, cardName: c.cardName, inst: c.inst }));
+      && engine.zoneFreiNachKostenzahlung(engine.physicalSide(c.inst), c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
+      && heroCanSummon(engine, pi, c.inst.heroIdx, CARD_NAME_ARG, engine.physicalSide(c.inst)))
+    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: engine.physicalSide(c.inst), cardName: c.cardName, inst: c.inst }));
 }
 
 /** Client-Ziele (`getBouncePlacementTargets`): `owner` nur, wenn ≠ pi. */

@@ -88,7 +88,7 @@ function schaden(engine) {
 /** Ist dieser Held gegen Armageddon gefeit? */
 /** `fn(name, inst)` für JEDE Karte eines Platzes: ein Alice-Stapel hält mehrere gleichnamige Creatures in einer Zone, jede zählt. */
 function jeKarte(engine, seite, hi, si, slot, fn) {
-  const insts = engine.cardInstances.filter(c => c.zone === 'support' && c.owner === seite && c.heroIdx === hi && c.zoneSlot === si);
+  const insts = engine.cardInstances.filter(c => c.zone === 'support' && (engine.physicalSide?.(c) ?? c.owner) === seite && c.heroIdx === hi && c.zoneSlot === si);
   for (const name of (slot || [])) {
     if (!name) continue;
     const i = insts.findIndex(c => c.name === name);

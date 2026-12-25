@@ -30267,6 +30267,32 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Dauerhafte Kontrolle OHNE Umsetzen (Secret Spell Book, Rescue Mission): die Karte bleibt in ihrer Zone und handelt ab jetzt für `pi`. Creatures: dieselben Tore und das Schutzfenster wie
+   * `actionTransferCreature` (`torGefragt`: Defending the Gate hat der Aufrufer schon gefragt). `false` = nichts geändert.
+   * Die Brettseite wird festgehalten: eine Karte, die sich selbst beim Gegner hingelegt hat (Elusive Hind, Plant Golem), nennt mit `owner` ihren Beschwörer, die Seite steckt dort im `controller`.
+   */
+  async kontrolleAmPlatz(inst, pi, sourceName, { torGefragt = false } = {}) {
+    if (!inst || inst.zone !== ZONES.SUPPORT) return false;
+    const vorher = inst.controller ?? inst.owner;
+    const cd = this.getEffectiveCardData(inst) || this._getCardDB()[inst.name];
+    const istCreature = !!cd && hasCardType(cd, 'Creature');
+    if (istCreature && vorher !== pi) {
+      if (this.ersterZugGeschuetzt(vorher, pi) || this.isOmniImmune(inst, pi) || this.controlIsLocked(inst) || this.uebernahmeUnzulaessig(inst, pi)) return false;
+      if (!torGefragt && await this.supportKarteGeschuetzt(inst, sourceName, pi)) return false;
+      if (this.kreaturUnberuehrtVon(inst, pi, sourceName)) return false;
+      if (!(await this.kreaturBetroffen(inst, 'control', { name: sourceName, owner: pi }, { sourceOwner: pi })) || inst.zone !== ZONES.SUPPORT) return false;
+    }
+    const seite = this.physicalSide(inst);
+    if (inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }   // vorübergehender Diebstahl wird dauerhaft
+    if (inst.counters) delete inst.counters.crossSideControlled;
+    inst.owner = seite;
+    inst.controller = pi;
+    this.markiereSeitenfremd(inst, pi);
+    if (istCreature) await this.meldeKontrolle(inst, pi, vorher, sourceName);
+    return true;
+  }
+
+  /**
    * Spielgestalter 24.12.2026: Creatures sind eigenständig und gehen nicht mit dem Hero mit, zwei Sorten Karten in Support Zones aber schon — Puppet Tokens an Tri Fecta/Tri Ad
    * (Skript-Marke `anHeldGebunden(engine, hero)`) und die verdeckten Surprises in Bakhms Zonen. Ihr Kontrolleur IST der Kontrolleur ihres Wirts, auch nach Rückgabe und bei Leihen
    * bis Zugende. Abgeleitet statt an jedem Kontrollwechsel gebucht: läuft bei `sync`, vor `onTakeControl`/`onControlReturned` und nach dem Puppet-Tausch. Eine EINZELN gestohlene
@@ -65154,7 +65180,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Frozen also silences UNLESS the controller has Chilly Dog in
       // play (its aura keeps own-side Frozen Heroes' effects usable).
       // „These effects cannot be negated" (Tri Ad): bleibt in jedem Zustand nutzbar.
-      if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE)) && !this.heldenEffektUnnegierbar(hero)) continue;
+      if ((hero.statuses?.stunned || hero.statuses?.webbed || hero.statuses?.negated || (hero.statuses?.frozen && !chillyDogOwnSideHE) || this._isHeroPiggyfied(hs, hi)) && !this.heldenEffektUnnegierbar(hero)) continue;   // Piggyfied Hero: Effekt negiert, ohne Status
 
       // ★ Mumie (Al, 28.10.): „The effect of the corresponding Hero is replaced by this effect" — gilt fuer JEDEN Helden, auch fuer
       // reine Passiv-Helden (Bartas, Tempeste …): der Mummy-Token gibt ihm seinen aktiven Effekt (frei, Main Phase, einmal pro Zug;

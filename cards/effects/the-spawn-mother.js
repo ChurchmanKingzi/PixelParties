@@ -44,7 +44,6 @@
 //     side, so a second copy can't re-bounce.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'The Spawn Mother';
@@ -82,7 +81,6 @@ function _allOpponentHeroTargets(gs, pi) {
 }
 
 function _allBoardCreatures(engine, excludeInstId) {
-  const cardDB = engine._getCardDB();
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
@@ -91,11 +89,8 @@ function _allBoardCreatures(engine, excludeInstId) {
     // The support zone holds Creatures, Equip Artifacts, Attachments,
     // Tokens, etc. "Targets" in card text means Heroes + Creatures
     // ONLY — Equips / Attachments / Permanents / Areas don't have HP
-    // and shouldn't be hit by board-wide damage. Filter via the
-    // engine's standard `hasCardType('Creature', cd)` check (matches
-    // `Creature/Token` hybrids correctly).
-    const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    // and shouldn't be hit by board-wide damage (`engine.istTarget`).
+    if (!engine.istTarget(inst)) continue;   // auch Puppets (Nr. 130)
     out.push(inst);
   }
   return out;
