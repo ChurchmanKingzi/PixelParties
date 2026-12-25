@@ -177,6 +177,7 @@ module.exports = {
       }));
     if (burnable.length === 0) return false;
 
+    const stand = engine.negationsStand();
     const picked = await engine.promptEffectTarget(pi, burnable, {
       title: CARD_NAME,
       description: 'Choose one of your Heroes to Burn for the rest of the game.',
@@ -184,8 +185,9 @@ module.exports = {
       confirmClass: 'btn-danger',
       cancellable: true,
       maxTotal: 1,
+      _redirectSource: ctx.card,   // die Hand-Aktivierung steht in keiner laufenden Quelle: ohne sie sähe Party Crasher diese Wahl nicht
     });
-    if (!picked || picked.length === 0) return false;
+    if (!picked || picked.length === 0) return engine.negiertSeit(stand) !== null;   // negiert (Party Crasher): das Aufdecken ist der Preis und bleibt bezahlt
     const chosen = burnable.find(t => t.id === picked[0]);
     if (!chosen) return false;
 

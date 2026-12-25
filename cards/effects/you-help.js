@@ -88,6 +88,17 @@ module.exports = {
       const ziele = helferZiele(engine, pi, nutzerSeite, nutzerIdx);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
 
+      // „A Hero can only be chosen by this effect once per turn": gestempelt mit der Wahl — auch wenn eine Reaktion darauf (Party Crasher) den Effekt negiert.
+      let gewaehlt = null;
+      const stempeln = (id) => {
+        if (gewaehlt) return true;
+        const h = ziele.find(t => t.id === id);
+        if (!h || schonGewaehlt(gs, h)) return false;   // (Sicherheitsnetz, falls die Auswahl veraltet war)
+        if (!gs.hoptUsed) gs.hoptUsed = {};
+        gs.hoptUsed[helferSchluessel(gs, h)] = gs.turn;
+        gewaehlt = h;
+        return true;
+      };
       const picked = await engine.promptEffectTarget(pi, ziele, {
         maxTotal: 1,
         title: CARD_NAME,
@@ -99,15 +110,13 @@ module.exports = {
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
         source: CARD_NAME,
+        nachZielwahl: (ids) => stempeln(ids[0]),
       });
       if (!picked || picked.length === 0) { gs._spellCancelled = true; return; }
       const helfer = ziele.find(t => t.id === picked[0]);
       const helferHeld = helfer ? gs.players[helfer.owner]?.heroes?.[helfer.heroIdx] : null;
-      if (!helferHeld?.name) { gs._spellCancelled = true; return; }
+      if (!helferHeld?.name || !stempeln(picked[0])) { gs._spellCancelled = true; return; }
 
-      if (schonGewaehlt(gs, helfer)) { gs._spellCancelled = true; return; }   // (Sicherheitsnetz, falls die Auswahl veraltet war)
-      if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[helferSchluessel(gs, helfer)] = gs.turn;
       if (gs._pendingCardReveal) engine._firePendingCardReveal();
       const betrag = Math.max(0, helferHeld.baseAtk || 0);
 

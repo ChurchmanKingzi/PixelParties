@@ -344,7 +344,7 @@ module.exports = {
    * The Master's Plan, Rusty Touch … — `executeCardWithChain` negiert die Karte, ihr Rumpf läuft nie), ist die Zusatzaktion trotzdem VERBRAUCHT (M1: der Beginn der Aktivierung verbraucht;
    * Friendships eigenes Once-per-turn gilt als genutzt) und der Spieler zieht trotzdem (Lv2: 1, Lv3: 3) — die Negation trifft nur den Spell, nicht Friendship. Lv1 setzt wie beim
    * aufgelösten Spell die Sperre „keine weiteren Support Magic Spells in diesem Zug" (server.js setzt sie nur im Pfad ohne Kettennegation).
-   * Aufruf: server.js `doPlaySpell` im Zweig `chainResult.negated` anstelle von `restoreAdditionalAction` (Geber ohne diese Funktion bekommen die Zusatzaktion weiter zurück).
+   * Aufruf: server.js `doPlaySpell` im Zweig `chainResult.negated` (auch jeder andere Geber bleibt dort verbraucht).
    * @param {object} provider  die verbrauchte Friendship-Instanz (`consumedInst`)
    * @param {{spellName:string, spellCardData:object}} info
    */

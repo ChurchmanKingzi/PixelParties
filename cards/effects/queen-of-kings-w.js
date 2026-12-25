@@ -30,10 +30,8 @@ module.exports = {
 
   reduceCardLevel: reduceLevelByOfKingsFactory(CARD_NAME),
 
-  canSummon(ctx) {
-    const gs = ctx._engine.gs;
-    return gs.hoptUsed?.[summonedKey(ctx.cardOwner)] !== gs.turn;
-  },
+  playLimitKey: `ofkings-summoned:${QUEEN}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert (derselbe Schlüssel wie `summonedKey`)
+  canSummon(ctx) { return !ctx._engine._eintrittsLimitErreicht(CARD_NAME, ctx.cardOwner); },
 
   cpuMeta: {
     boardAliasNames(engine, inst) {

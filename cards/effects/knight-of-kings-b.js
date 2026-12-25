@@ -33,6 +33,12 @@ module.exports = {
     return controlsNamed(engine, pi, ROOK);
   },
 
+  /** „If you have not summoned a 'Knight of Kings' yet this turn": jeder Eintritt zählt, auch eine negierte Beschwörung (Engine: `zaehleBeschwoerung`). */
+  beimEintritt(engine, pi) {
+    if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
+    engine.gs.hoptUsed[summonedKey(pi)] = engine.gs.turn;
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       if (ctx.playedCard?.id !== ctx.card.id || ctx.card.zone !== 'support') return;

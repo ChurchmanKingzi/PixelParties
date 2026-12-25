@@ -40,7 +40,10 @@ const HAND_REAKTIONS_HOOKS = new Set(['beforeDamage', 'beforeTrueDamage', 'befor
 const AKTIONS_HAKEN = new Set(['onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
 /** Schutzfenster einer Auflösung im Spielstand, die eine Teilaktion mittendrin überdauern (`alsTeilaktion`, `endeEffektImmunitaeten`). */
 const TEILAKTION_FELDER = ['_moniaShieldActive', '_moniaShieldSource', '_moniaAngebote', '_spielerImmun', '_alleMehrziel', '_moniaZweitwurf', '_kreaturFenster', '_redirectedTrueDamage'];
-const flachKopie = (x) => (Array.isArray(x) ? x.slice() : x && x.constructor === Object ? { ...x } : x);
+/** Was die Zielfenster EINER Auflösung vermerken (negiert, Surprise schon gefragt/abgelehnt): gilt nie für die nächste (`negationsMarkenRaeumen`). */
+const NEGATIONS_MARKEN = ['_spellNegatedByEffect', '_negationWhole', '_zielNegiertDurchSchutz', '_negatedEffectSources', '_surpriseCheckedHeroes', '_surpriseAbgelehnt'];
+TEILAKTION_FELDER.push(...NEGATIONS_MARKEN);
+const flachKopie = (x) => (x instanceof Set ? new Set(x) : Array.isArray(x) ? x.slice() : x && x.constructor === Object ? { ...x } : x);
 /** Abschluss-Hooks einer Attack, die frisch Erbeutetes nicht erreichen (`beuteSchweigt`). */
 const GESPIELTE_ARTEN = new Set(['Spell', 'Attack', 'Artifact', 'Potion', 'Creature', 'Ability', 'Ascended Hero']);   // `_meldeNegiertGespielt`
 const ANGRIFF_ABSCHLUSS_HOOKS = new Set(['afterSpellResolved', 'onActionUsed', 'onAdditionalActionUsed', 'onAnyActionResolved']);
@@ -6131,6 +6134,7 @@ class GameEngine {
        */
       async promptDamageTarget(config = {}) {
         const pi = effectiveController;
+        delete gs._zielNegiertDurchSchutz;   // gehört nur zu DIESER Zielwahl
         const oppIdx = engine.opponentOf(pi);
         const imGuss = !engine.fremdImGuss(cardInstance);   // wählt hier die gerade auflösende Karte? Eine andere (Surprise, Todes-/Ausrüstungseffekt mitten in der Attack) schreibt nicht in deren Zielprotokoll
         const targets = [];
@@ -6910,6 +6914,7 @@ class GameEngine {
        */
       async promptMultiTarget(config = {}) {
         const pi = config.chooser ?? effectiveController;
+        delete gs._zielNegiertDurchSchutz;   // gehört nur zu DIESER Zielwahl
         const oppIdx = engine.opponentOf(pi);
         const imGuss = !engine.fremdImGuss(cardInstance);   // wählt hier die gerade auflösende Karte? Eine andere (Surprise, Todes-/Ausrüstungseffekt mitten in der Attack) schreibt nicht in deren Zielprotokoll
         const targets = [];
@@ -11058,6 +11063,17 @@ class GameEngine {
     this._gewaehlteZiele = null;   // W78a: die gemerkten Zielwahlen des Effekts (Monias CPU-Bilanz) ebenfalls (Engine-Feld, nicht im Spielstand: ein Abbruch hinterlässt keine Spur im Zustand)
     // W16f (H03-10): Monia Bots True-Damage-Stempel gilt für Schaden AUS dem umgeleiteten Effekt — er endet mit dessen Auflösung (macht der Effekt keinen Schaden, verfällt er).
     if (this.gs && this.gs._redirectedTrueDamage) delete this.gs._redirectedTrueDamage;
+    this.negationsMarkenRaeumen();
+  }
+
+  /**
+   * „Negate that card/effect" gilt nur der EINEN Auflösung: die Merker der Zielfenster (`NEGATIONS_MARKEN`) enden mit ihr — auch wenn sie niemand gelesen hat (ein negierter Creature-Effekt ließ
+   * sie liegen: die nächste Karte hielt ihren Abbruch für eine Negation, Bottled Lightning brach nach dem ersten Glied ab, eine zweite Kopie im selben Zug blieb wirkungslos).
+   * Gerufen am Ende jeder Aktivierung (`endeEffektImmunitaeten`), zu Beginn jedes Spells/jeder Attack und jeder Phase; mitten in einer Auflösung (Tiefe > 0) ein No-op.
+   */
+  negationsMarkenRaeumen() {
+    if (!this.gs || (this.gs._spellResolutionDepth || 0) > 0) return;
+    for (const k of NEGATIONS_MARKEN) if (this.gs[k] !== undefined) delete this.gs[k];
   }
 
   /**
@@ -11084,7 +11100,12 @@ class GameEngine {
     const stapel = this._teilaktionen || (this._teilaktionen = []);
     stapel.push(m);
     try { return await fn(); }
-    finally { const i = stapel.lastIndexOf(m); if (i >= 0) stapel.splice(i, 1); }
+    finally {
+      const i = stapel.lastIndexOf(m); if (i >= 0) stapel.splice(i, 1);
+      // Eine IN der Teilaktion negierte Karte ist mit ihr vorbei: eine gleichnamige danach (oder die äußere) ist nicht mitnegiert.
+      const oben = (this.gs?._spellResolutionDepth || 0) === 0;
+      if (this.gs) for (const k of oben ? NEGATIONS_MARKEN : ['_negatedEffectSources']) { if (m.gs[k] !== undefined) this.gs[k] = m.gs[k]; else delete this.gs[k]; }
+    }
   }
 
   /**
@@ -33002,7 +33023,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _aeussererLog = this.gs._spellDamageLog;
     this.gs._spellDamageLog = this.neuesZielprotokoll(cardName);
     if (opts.excludeTargets) this.gs._spellExcludeTargets = opts.excludeTargets;
-    if ((this.gs._spellResolutionDepth || 0) === 0) { delete this.gs._spellNegatedByEffect; delete this.gs._negationWhole; this._visLog = []; }
+    if ((this.gs._spellResolutionDepth || 0) === 0) { this.negationsMarkenRaeumen(); this._visLog = []; }
     this.gs._spellResolutionDepth = (this.gs._spellResolutionDepth || 0) + 1;
     if (cardData.cardType === 'Spell') this._pushResolvingSpell(cardName);
     if (cardData.cardType === 'Spell' || cardData.cardType === 'Attack') this._pushResolvingPlay(cardName, { seite: wirkerSeite, heroIdx });   // Wirker: `laufenderWurf` (Cheering Rabbit)
@@ -34278,6 +34299,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       phase: phaseName,
       player: this.gs.players[this.gs.activePlayer]?.username || null,
     });
+    if (!this._teilaktionen?.length) this.negationsMarkenRaeumen();   // Reste ausgelöster Effekte (keine Aktivierung, also kein eigenes Ende)
     await this.runHooks(HOOKS.ON_PHASE_START, { phase: phaseName, phaseIndex: phase });
     await this._flushSurpriseDrawChecks();
     await this._zugGrenze();   // Zugbeginn-Effekte ohne Hook (Slippery Movement …)
@@ -42075,6 +42097,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async promptEffectTarget(playerIdx, validTargets, config = {}) {
+    delete this.gs._zielNegiertDurchSchutz;   // gehört nur zu EINER Zielwahl (gesetzt nach ihr, siehe `promptDamageTarget`/`promptMultiTarget`)
     // ★ `anwenderWahl: true`: gefragt wird, WELCHER eigene Hero eine Karte benutzt (Baby Spider/Cute Spider mit Brain Spider, Circles of Hell, Coolness Stack) — kein „choose a target":
     // der Hero wird von nichts getroffen oder gewählt, also öffnet sich kein Surprise-, Reaktions- oder Umleitungsfenster (sonst löste die gerade gewählte Surprise zweimal aus).
     if (config?.anwenderWahl) config = { ...config, _skipSurpriseCheck: true, _skipPostTargetReactions: true, _skipRedirectCheck: true };
@@ -42676,6 +42699,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     let _pickedIds = Array.isArray(_pickedRoh)
       ? _pickedRoh.filter(id => !_gesperrt.has(id))
       : _pickedRoh;
+    // Preis „… to choose a target" (`config.nachZielwahl(ids)`, wie bei `promptMultiTarget`; bei `promptDamageTarget` heißt er `onTargetChosen`): fällig mit der bestätigten Wahl, VOR allen Fenstern — eine
+    // Negation nach der Zielwahl lässt ihn bezahlt. `false` = nicht bezahlt/abgebrochen, wie ein Abbruch der Zielwahl.
+    if (typeof config.nachZielwahl === 'function' && Array.isArray(_pickedIds) && _pickedIds.length > 0 && !config._waehlbarProbe && !config._sondeListe
+        && !(await config.nachZielwahl(_pickedIds))) return null;
     // ★ Spielgestalter-Entscheidung 16.11.2026: Ziele des Erste-Runden-Geschuetzten sind waehlbar und verpuffen — nach der Wahl abziehen (Negation, nicht Abbruch: Karte gespielt, Kosten gezahlt).
     {
       const _ft = this._ersterZugZielAbziehen(playerIdx, validTargets, _pickedIds, config);
@@ -58806,6 +58833,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ergebnis && typeof ergebnis === 'object') { delete ergebnis.cancelled; delete ergebnis.aborted; }
     return true;
   }
+
+  /** Rückgabe einer Aktivierung, deren Zielwahl leer blieb: Preis schon bezahlt und NICHT negiert (Ziel verschwunden …) = benutzt (`true`); sonst `false` (Abbruch, oder der Aufrufer bucht die Negation). */
+  ohneZielBenutzt(bezahlt, stand) { return !!bezahlt && this.negiertSeit(stand) === null; }
 
   /** Wurde seit `stand` im Zielfenster etwas negiert? `null` = nein, sonst die Ziele der letzten Negation. */
   negiertSeit(stand) { return (this._negZaehler || 0) > stand ? (this._negZiele || []) : null; }
