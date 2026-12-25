@@ -8,6 +8,7 @@
 module.exports = {
   // W7a (H04-02, Al): der Stempel `levelOverrideCards` ist ein laufender Heldenpassiv — ruht bei Frost/Betäubung/Negation (Engine `_heroLevelOverride`)
   levelOverridesArePassive: true,
+  canBypassLevelReqForCard: (gs, pi, heroIdx, cardData) => cardData?.name === 'Chain Lightning',   // „regardless of its level" — auch nach einer Erhöhung (Shamanic Curse)
   hooks: {
     // „1 Action per turn" schliesst ZUSATZAKTIONEN ein (H04-01): jede aufgeloeste Aktion
     // DIESES Helden — auch eine zusaetzliche/inhaerente — verbraucht die eine Aktion.

@@ -184,7 +184,7 @@ module.exports = {
           // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): auch der von Chaos Magic gewirkte Spell öffnet das Kettenfenster eines normal gespielten
           // (Silence, Ghostly Warning, … — er kommt aus dem Deck, nicht aus der Hand: kein Master's Plan). Negiert: der Rumpf läuft nie, der Spell zählt NICHT als aufgelöst (kommt aus der Liste, ein
           // späteres Chaos Magic kann ihn wieder aufdecken); seine Karte wurde schon beim Aufdecken gelöscht.
-          const _pk = await engine.performKettenfenster({ cardName: found, pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi, ausHand: false });
+          const _pk = await engine.performKettenfenster({ cardName: found, pi, heroIdx, heroOwner: ctx.cardHeroOwner ?? pi, ausHand: false, stufeEgal: true });
           if (_pk.negated) {
             gs._spellCancelled = _cancelVorher;
             if (!_warSchonAufgeloest) { const _ri = resolved.lastIndexOf(found); if (_ri >= 0) resolved.splice(_ri, 1); }
@@ -239,7 +239,9 @@ module.exports = {
           console.error('[Chaos Magic] sub-spell error:', err?.message || err);
         }
 
+        const trefferInnen = gs._spellDamageLog;
         protokollZurueck();
+        engine.innereTrefferUebernehmen(gs._spellDamageLog, trefferInnen);   // Chaos Magic IST dieser Spell: seine Ziele sind auch ihre (Firework Cannon)
         rahmen.ende({ inst: _aufsBrett && subInst.zone !== 'hand' ? null : subInst });
         // The found Spell's physical card was already deleted during
         // its reveal — do NOT push it to discard. Chaos Magic itself

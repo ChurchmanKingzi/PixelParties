@@ -156,13 +156,13 @@ module.exports = {
       const th = gs.players[zSeite]?.heroes?.[zHero];
       if (besiegt && th?.name && th.hp > 0 && schaden > 0) {
         // Der Hero wird getroffen, ohne gewählt zu sein: „would be hit/affected"-Reaktionen (Accidental Dodge, Barrier of Faith, Escape Device …) vor dem Schaden.
-        const pt = await engine.preDamageMultiTargetWindow(attackSource, [{ type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], { damageType: 'attack', nurTreffer: true, festesZiel: true, schaden });
+        const pt = await engine.preDamageMultiTargetWindow(attackSource, [{ type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], { damageType: 'attack', nurTreffer: true, festesZiel: true, flaeche: true, schaden });
         engine._broadcastEvent('play_zone_animation', { type: 'udp_land', owner: zSeite, heroIdx: zHero, zoneSlot: -1, duration: 700 });
         await engine._delay(180);
         // Spielgestalter 25.12.2026 (Nr. 94): die Attack trifft ZWEI Ziele (Creature und ihr Hero) — „exactly 1 target" (Don Quisto, Darge, Glass Sword, Elixir of Strength …) gilt nicht.
         attackSource.zielZahl = 2;
         const betrag = await engine._fireAttackDeclare(attackSource, [{ type: 'equip', owner: zSeite, heroIdx: zHero, slotIdx: zSlot, cardName: name, cardInstance: inst }, { type: 'hero', owner: zSeite, heroIdx: zHero, cardName: th.name }], schaden, { rueckfall: true });
-        if (th.hp > 0 && !pt?.effectNegated) await engine.actionDealDamage(attackSource, th, betrag, 'attack', { festesZiel: true });   // „the corresponding Hero": der Held steht durch die Zone fest (API Zielschutz: festes Ziel) - Submerged/Dive Down schuetzen ihn nicht
+        if (th.hp > 0 && !pt?.effectNegated) await engine.actionDealDamage(attackSource, th, betrag, 'attack', { festesZiel: true, ohneWahl: true });   // gewählt ist nur die Creature (Frost Rune, Spike Trap … am Hero bleiben zu); „the corresponding Hero": der Held steht durch die Zone fest (API Zielschutz: festes Ziel) - Submerged/Dive Down schuetzen ihn nicht
       }
 
       engine.log('ultimate_destroyer_punch', { player: ps.username, hero: hero.name, creature: name, defeated: besiegt, maxHp, damage: schaden, corresponding: th?.name || null });

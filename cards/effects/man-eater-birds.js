@@ -120,7 +120,7 @@ module.exports = {
       });
       await engine._delay(BEISS_MS);
       const source = { name: CARD_NAME, owner: inst.originalOwner ?? inst.owner, heroIdx: inst.heroIdx, cardInstance: inst };
-      await engine.actionDealDamage(source, host, DAMAGE, 'creature', { festesZiel: true });   // „the corresponding Hero": der Held steht fest
+      await engine.actionDealDamage(source, host, DAMAGE, 'creature', { festesZiel: true, ohneWahl: true });   // „the corresponding Hero": der Held steht fest
       engine.log('man_eater_bite', { player: engine.gs.players[controller]?.username, hero: host.name, damage: DAMAGE });
       engine.sync();
       await engine._delay(BEISS_REST_MS);

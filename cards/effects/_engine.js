@@ -3684,6 +3684,12 @@ class GameEngine {
     if (hookName === 'afterSpellResolved' && hookCtx.damageTargets?.some(t => this._keinTreffer(t, hookCtx.spellCardData))) {
       hookCtx.damageTargets = hookCtx.damageTargets.filter(t => !this._keinTreffer(t, hookCtx.spellCardData));   // negierter Treffer oder vorher verschwunden = kein „hit" (`_zielTrefferMerken`)
     }
+    if (hookName === 'afterSpellResolved' && this.gs._spellDamageLog?._karte === hookCtx.spellName) {
+      const log = this.gs._spellDamageLog;
+      if (log._trefferEnde == null) log._trefferEnde = (log._treffer || []).length;   // Ende dieses Gusses (`einzigesSpellZiel`)
+      // Güsse, die ein Skript selbst auflöst (Archibald, Chaos Magic, Timeless King Zi …), melden die Zahl ihrer anderen Ziele wie jeder Guss (Firework Cannon).
+      if (hookCtx.fremdTreffer === undefined && !hookCtx.isReaction) hookCtx.fremdTreffer = this.spellFremdeTreffer({ casterIdx: hookCtx.casterIdx, heroOwner: hookCtx.heroOwner ?? hookCtx.casterIdx, heroIdx: hookCtx.heroIdx, cardData: hookCtx.spellCardData });
+    }
     if (hookName === 'afterSpellResolved' && !hookCtx._nurEinzelTreffer) await this._kaltOhneSchaden(hookCtx);   // Elixir of Cold: Treffer ohne Schaden
     if (this._rxLauf?.length && (hookName === 'afterDamage' || hookName === 'afterCreatureDamageBatch')) this._rxTrefferNotieren(hookName, hookCtx);
     if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“
@@ -11869,10 +11875,16 @@ class GameEngine {
           // Creature as the source so Booby Trap / Surprise routing
           // targets the Creature instead of the host Hero.
           syntheticSource = this._rewriteSourceForCreatureCaster(syntheticSource);
-          const surpriseResult = await this._checkSurpriseWindow(
-            [{ type: 'hero', owner: tgtOwner, heroIdx: tgtHeroIdx, cardName: target.name }],
-            syntheticSource, { damageType: type, _schadensFenster: true }
-          );
+          // `opts.ohneWahl`: der Hero wird getroffen, ohne gewählt zu sein („the corresponding Hero", „the Hero in the same position") — wie beim Flächentreffer bleiben „chosen by"-Surprises zu.
+          const _ohneWahl = opts?.ohneWahl && !syntheticSource._isAoeCheck;
+          if (_ohneWahl) syntheticSource._isAoeCheck = true;
+          let surpriseResult;
+          try {
+            surpriseResult = await this._checkSurpriseWindow(
+              [{ type: 'hero', owner: tgtOwner, heroIdx: tgtHeroIdx, cardName: target.name }],
+              syntheticSource, { damageType: type, _schadensFenster: true }
+            );
+          } finally { if (_ohneWahl) delete syntheticSource._isAoeCheck; }
           if (surpriseResult?.effectNegated) {
             // ★ v1325 (Tester-Befund 23.9., Frost Rune gegen Chain
             // Lightning): „Negate the Attack, Spell or effect" negiert den
@@ -17059,11 +17071,11 @@ class GameEngine {
   /**
    * ★ 17.12.2026 (Vampire on Fire) — das Tor für die Hand-Zugangs-Primitive mit bereits entnommener Karte (`handZugang`, `handZugangFenster`): fragt `handZugangErsatz`; ersetzt, wird die Karte
    * GELÖSCHT statt hinzugefügt (Gelöscht-Stapel des Besitzers, Flug aus dem Stapel/vom Brett) und `true` zurückgegeben — der Aufrufer legt sie dann NICHT auf die Hand. Kein Zugang im Sinne der Karte:
-   * `von: 'rueckgabe'` (Rückgabe nach geplatzter Wahl), `'transit'` (Durchgang zur Anlage einer Ability), Tokens, `ohneZugangsFenster`.
+   * `von: 'rueckgabe'` (Rückgabe nach geplatzter Wahl), `'transit'` (Durchgang zur Anlage einer Ability), `'gegnerHand'` (aus der Hand des Gegners: sie lag schon auf einer Hand), Tokens, `ohneZugangsFenster`.
    */
   async _handZugangErsetzt(pi, cardName, opts = {}) {
     pi = this._resolvePi(pi);
-    if (opts.von === 'rueckgabe' || opts.von === 'transit' || opts.ohneZugangsFenster || this._inMctsSim || this._fastMode) return false;
+    if (opts.von === 'rueckgabe' || opts.von === 'transit' || opts.von === 'gegnerHand' || opts.ohneZugangsFenster || this._inMctsSim || this._fastMode) return false;
     if (!cardName || this._tokenStattKarte(this.gs.players[pi], cardName)) return false;
     const vomBrett = !!(opts.vonInst || opts.von === 'brett');
     const art = vomBrett ? 'brett' : opts.von === 'ablage' ? 'discard' : opts.von === 'geloescht' ? 'deleted' : (opts.von || null);
@@ -33570,7 +33582,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} o  { cardName, pi (Spieler), heroIdx, heroOwner (Brettseite des Wirkers, Standard pi), ausHand (Herkunft Hand/Vorrat: kein `fromBoard`; auch „as if you played it from your hand": Friedhelm, Tushu), trotzStatus, kreaturWirkt, aktionBezahlt }
    * @returns {Promise<{ negated: boolean, negatedToDeleted: boolean, fizzled: boolean, kette: object|null }>}
    */
-  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, kreaturWirkt = false, aktionBezahlt }) {
+  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, kreaturWirkt = false, aktionBezahlt, stufeEgal = false }) {
     const keine = { negated: false, negatedToDeleted: false, fizzled: false, kette: null };
     if (this._inReactionCheck || this._inMctsSim) return keine;
     const cd = this._getCardDB()[cardName];
@@ -33583,7 +33595,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const kette = await this.executeCardWithChain({
       cardName, owner: pi, cardType: cd.cardType, goldCost: 0, heroIdx,
       casterOwner: Number.isInteger(heroOwner) ? heroOwner : pi, casterCheck: !trotzStatus, kreaturWirkt,
-      fromBoard: !ausHand, resolve: null, aktionBezahlt,
+      fromBoard: !ausHand, resolve: null, aktionBezahlt, stufeEgal,
     });
     // Ein Wirker, der während der Kette handlungsunfähig wurde (`fizzled`), wirkt wie beim normalen Spielen NICHT: der Aufrufer behandelt es wie eine Negation (Rumpf läuft nie, die Karte ist gespielt).
     return { negated: !!kette.negated || !!kette.fizzled, negatedToDeleted: !!kette.negatedToDeleted && !!kette.negated, fizzled: !!kette.fizzled && !kette.negated, kette };
@@ -33807,7 +33819,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       let _pfeileVorher = 0;
       if (!opts.ohneKette && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack')) {
         _pfeileVorher = (hero._armedArrows || []).length;
-        const _pk = await this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: (fromZone === 'hand' && pool === ps.hand) || !!opts.wieAusHand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature, aktionBezahlt: opts.wieAusHand ? !opts.alsZusatzaktion : undefined });   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
+        const _pk = await this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: (fromZone === 'hand' && pool === ps.hand) || !!opts.wieAusHand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature, aktionBezahlt: opts.wieAusHand ? !opts.alsZusatzaktion : undefined, stufeEgal: !!opts.ohneWisdom });   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
         if (_pk.negated) {
           _kettenNegiert = true;
           this.gs._spellNegatedByEffect = true;
@@ -33883,9 +33895,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_gussHandVorher === undefined) delete this.gs._gussAusHand; else this.gs._gussAusHand = _gussHandVorher;
       // v1469: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
       // Firework Cannon: die Treffer eines Folgezaubers sind auch Treffer des äußeren Gusses (ein Zauber, der einen anderen wirkt, „trifft“ dessen Ziele).
-      if (_aeussererLog !== undefined && Array.isArray(this.gs._spellDamageLog) && this.gs._spellDamageLog._treffer?.length) {
-        (_aeussererLog._treffer || (_aeussererLog._treffer = [])).push(...this.gs._spellDamageLog._treffer);
-      }
+      this.innereTrefferUebernehmen(_aeussererLog, this.gs._spellDamageLog);
       if (_aeussererLog === undefined) delete this.gs._spellDamageLog;
       else this.gs._spellDamageLog = _aeussererLog;
       // Als Fix (Al 27.10.): `placeArea` stempelt `_spellPlacedOnBoard` nur, wenn die Area selbst die gerade auflösende Karte ist. Zählt auch: die Instanz dieses Gusses ist in der Area Zone gelandet.
@@ -57701,6 +57711,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Off Duty) greifen ein.
       isPlacement: !!cardInfo.isPlacement,
       ...(cardInfo.mitOpfer ? { mitOpfer: true } : {}),   // Beschwörung durch ein Opfer des Effekts (Hive's Crown, Loyal Rottweiler, Calamitusk …) — Drowned Remains
+      ...(cardInfo.stufeEgal ? { stufeEgal: true } : {}),   // „regardless of its level": Shamanic Curse/Celia können ihn nicht zu hoch machen
       ...(typeof cardInfo.aktionBezahlt === 'boolean' ? { aktionBezahlt: cardInfo.aktionBezahlt } : {}),   // „as if you played it from your hand" (Friedhelm: seine Action; Tushu: Zusatzaktion) — liest `kostetteAktion`
       // 24.10. (See through the Ruse): die AKTIVIERUNG einer Surprise als Kettenglied — Reaktionen mit `reactsToSurpriseActivation` hängen sich daran und negieren es (`surpriseHost` = Zone der Karte).
       isSurpriseActivation: !!cardInfo.isSurpriseActivation,
@@ -60795,6 +60806,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return log;
   }
 
+  /** Die Treffer eines inneren Gusses gehen auch an den äußeren („hits other targets": Firework Cannon), gestempelt `innen`: „hits exactly 1 target" (The White Eye) hat der innere schon gezählt. */
+  innereTrefferUebernehmen(aussen, innen) {
+    if (Array.isArray(aussen) && Array.isArray(innen) && innen._treffer?.length) (aussen._treffer || (aussen._treffer = [])).push(...innen._treffer.map(t => ({ ...t, innen: true })));
+  }
+
   /**
    * Zweitguss/Wiederholung/Effekt-Treffer MITTEN in einer anderen Auflösung: eigenes Zielprotokoll und eigene Ausschlussliste; die Rückgabe stellt die äußeren wieder her
    * (sie zu löschen nähme der äußeren Karte ihre Treffer).
@@ -60954,7 +60970,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const log = this.gs._spellDamageLog;
     if (gewaehlt.length > 1 || !Array.isArray(log) || log.length > 0 || log._karte !== ctx.spellName || (log._mehrziel || 0) >= 2) return null;
     const seite = ctx.heroOwner ?? ctx.casterIdx, ziele = new Map();
-    for (const t of (log._treffer || [])) {
+    for (const t of (log._treffer || []).slice(0, log._trefferEnde)) {   // nur, was bis zum Ende seiner Auflösung getroffen wurde — nicht der Stun, den Firework Cannon danach austeilt
+      if (t.innen) continue;
       if (t.type === 'hero' && t.owner === seite && t.heroIdx === ctx.heroIdx) continue;                    // der Wirker selbst
       if (t.srcSide != null ? t.srcSide !== ctx.casterIdx : (t.type !== 'hero' && t.owner === ctx.casterIdx)) continue;   // Reaktion des Gegners; eigene Creature als Preis
       ziele.set(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? ''}`, t);

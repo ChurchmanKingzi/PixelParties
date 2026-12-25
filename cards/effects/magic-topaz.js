@@ -47,7 +47,7 @@ module.exports = {
     return arrowTriggerCondition(gs, pi, engine, chainCtx);
   },
 
-  resolve: async (engine, pi, _sel, _val, chain, _idx) => {
+  resolve: async (engine, pi, _sel, _val, chain, idx) => {
     armAttackerWithArrow(engine, pi, chain, {
       flatDamage: FLAT_DAMAGE_BONUS,
       sourceCard: CARD_NAME,
@@ -63,7 +63,9 @@ module.exports = {
     const ps = engine.gs.players[pi];
     if (!ps) return;
     if (keepInHand) {
-      await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+      // „keep this card in your hand": sie war nie weg — kein „add" (Vampire on Fire, Albrecht), und aus Crestinas Vorrat gespielt bleibt sie dort.
+      const vorrat = !!chain?.[idx]?.fromCreation;
+      engine.handkarteZurueck(pi, CARD_NAME, { ausVorrat: vorrat }, vorrat ? {} : { originalOwner: engine.gs.players.indexOf(engine.handKartenBesitzerPs(ps, CARD_NAME)) });
       engine.log('magic_topaz_kept_in_hand', { player: ps.username });
     } else {
       engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'discard', CARD_NAME);   // W64c: Ablage des permanenten Besitzers (gestohlene Handkarte)

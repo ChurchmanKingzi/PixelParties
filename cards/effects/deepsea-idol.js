@@ -68,6 +68,11 @@ module.exports = {
    */
   async creatureDamageBatchResolve(engine, pi, entries) {
     let saved = 0;
+    // „Negate ALL effects that damage source would have on Creatures you control": auch, was dieselbe Quelle danach noch täte (Yuki-Onnas verlängerter Frost).
+    const quelle = entries.find(e => e.source && typeof e.source === 'object')?.source;
+    if (quelle) for (const inst of engine.cardInstances) {
+      if (inst.zone === 'support' && !inst.faceDown && (inst.controller ?? inst.owner) === pi && engine.zaehltAlsCreature(inst)) engine.grantCreatureEffectImmunity(inst, quelle, { ueberFenster: true });
+    }
     for (const e of entries) {
       if (!e.inst) continue;
       // Controller-aware: protects "Creatures you control".
