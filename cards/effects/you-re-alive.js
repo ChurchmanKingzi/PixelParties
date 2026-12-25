@@ -33,7 +33,7 @@
 //  Die allgemeine Galerie-Wahl der CPU nimmt die wertvollste Karte; als Zusatzaktion läuft die Karte über die inhärente Schiene der CPU (Main Phase).
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, hasNumericCreatureLevel, gleichnamige } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = "YOU'RE ALIVE?!";
@@ -74,7 +74,7 @@ function ziele(engine, pi, hs, heroIdx, maxLv) {
     const level = engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' });
     if (level > maxLv) continue;
     if (freieZonen(engine, pi, hs, heroIdx, e.name).length === 0) continue;
-    const kopien = (ps.discardPile || []).filter(n => n === e.name).length;
+    const kopien = gleichnamige(ps.discardPile, e.name).length;
     out.set(e.name, { name: e.name, level, kopien, einzige: kopien === 1, index: e.index });
   }
   return [...out.values()];

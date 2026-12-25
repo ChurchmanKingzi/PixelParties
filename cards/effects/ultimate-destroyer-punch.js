@@ -125,6 +125,12 @@ module.exports = {
       const zSeite = engine.physicalSide(inst), zHero = inst.heroIdx, zSlot = inst.zoneSlot, name = inst.name;
       const attackSource = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: seite, cardType: 'Attack', zielZahl: 2 };   // `zielZahl`: Creature und ihr Hero = zwei Ziele (Interference)
 
+      // Creature UND Hero werden getroffen: „would affect more than 1 target you control" (Rook of Kings [B]) entscheidet vor dem ersten Treffer.
+      const heldDavor = gs.players[zSeite]?.heroes?.[zHero];
+      if (!aufHeld && schaden > 0 && heldDavor?.name && heldDavor.hp > 0) {
+        await engine.mehrzielFenster([ziel, { type: 'hero', owner: zSeite, heroIdx: zHero, cardName: heldDavor.name }], attackSource, 'attack', { nurBrett: true });
+      }
+
       // ① Rammen und kräftiger Impact.
       if (!await require('./_heinz-laser-shared').statt(engine, attackSource, { type: 'creature', owner: zSeite, heroIdx: zHero, slotIdx: zSlot })) {   // Mecha Pilot Heinz: sein Laser statt des Rammens
       await engine.rammeBisKontakt({

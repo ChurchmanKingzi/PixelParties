@@ -31,7 +31,7 @@
 // ═══════════════════════════════════════════
 
 const { placePollutionTokens, hasFreeZone, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
-const { HOOKS } = require('./_hooks');
+const { HOOKS, baseCardName, gleichnamige } = require('./_hooks');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { andereHandIndizes, wirkendeHandkopie, handIndicesWithoutResolving, abortHandResolve } = require('./_hand-resolve');
 const { ablageNamen, ablagePlatz } = require('./_future-tech-shared');   // Ablage unter den Namen, die ihre Karten gerade tragen (umbenannte Prototypes)
@@ -45,7 +45,7 @@ const MAX_COPIES = 3;
  */
 function deckCountMap(ps) {
   const map = {};
-  for (const n of (ps?.mainDeck || [])) map[n] = (map[n] || 0) + 1;
+  for (const n of (ps?.mainDeck || [])) map[baseCardName(n)] = (map[baseCardName(n)] || 0) + 1;   // [B]/[W] sind Kopien derselben Karte
   return map;
 }
 
@@ -73,11 +73,11 @@ module.exports = {
     // spell takes itself out when played, so a second hand card is needed
     // unless the source is in discard.
     // nur DIE gespielte Kopie (und eine Karte, die diese gerade spielt: Time Distortion) fällt heraus, eine zweite ist wählbar
-    if (andereHandIndizes(ps, 'Mass Multiplication').some(i => (deckCounts[ps.hand[i]] || 0) > 0)) return true;
+    if (andereHandIndizes(ps, 'Mass Multiplication').some(i => (deckCounts[baseCardName(ps.hand[i])] || 0) > 0)) return true;
     // Quelle „Ablage" nur, solange die Ablage nicht gesperrt ist (Spielgestalter-Entscheidung 18.11.2026, `_pfad-shared.js`; siehe `onPlay`).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
     for (const n of ablageNamen(gs, pi)) {
-      if ((deckCounts[n] || 0) > 0) return true;
+      if ((deckCounts[baseCardName(n)] || 0) > 0) return true;
     }
     return false;
   },
@@ -115,7 +115,7 @@ module.exports = {
 
       const handCountMap = {};
       for (const name of handIndicesWithoutResolving(ps).map(i => ps.hand[i])) {   // ohne auflösende Karten: diese Kopie und ggf. die, die sie spielt (Time Distortion, Call for Help)
-        if ((deckCounts[name] || 0) === 0) continue; // No deck copies → not multipliable
+        if ((deckCounts[baseCardName(name)] || 0) === 0) continue; // No deck copies → not multipliable
         handCountMap[name] = (handCountMap[name] || 0) + 1;
       }
       // „Delete a card from your hand or discard pile": zwei Quellen. Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar): unter der Stab-Sperre (Staff of the Teleporter)
@@ -123,7 +123,7 @@ module.exports = {
       const discardCountMap = {};
       if (!ablageAusgangGesperrt(engine, pi)) {
         for (const name of ablageNamen(gs, pi)) {
-          if ((deckCounts[name] || 0) === 0) continue;
+          if ((deckCounts[baseCardName(name)] || 0) === 0) continue;
           discardCountMap[name] = (discardCountMap[name] || 0) + 1;
         }
       }
@@ -179,7 +179,7 @@ module.exports = {
       // Als Ruling (Al 26.10.): „up to 3 copies" — der Spieler WÄHLT die Zahl (0 bis zum Maximum: höchstens 3, soweit im Deck vorhanden), es wird nicht
       // automatisch das Maximum genommen. Die Wahl liegt VOR den ersten Zustandsänderungen (Karte löschen / Kopien holen); ein Abbruch ist nur im Fallbackweg
       // möglich (Kosten noch nicht bezahlt, `!_vorab`) — sonst ist die Wahl Pflicht (die Kosten sind gezahlt).
-      const maxKopien = Math.min(MAX_COPIES, deckCounts[chosenName] || 0);
+      const maxKopien = Math.min(MAX_COPIES, deckCounts[baseCardName(chosenName)] || 0);
       let gewuenscht = maxKopien;
       if (maxKopien > 0) {
         const optionen = [];
@@ -267,7 +267,7 @@ module.exports = {
       // so we re-check per-iteration before each add. Matches the engine's
       // own actionDrawCards treatment of handLocked as a hard stop.
       const deck = ps.mainDeck || [];
-      const targetCount = Math.min(gewuenscht, deckCounts[chosenName] || 0);
+      const targetCount = Math.min(gewuenscht, deckCounts[baseCardName(chosenName)] || 0);
       let added = 0;
       for (let k = 0; k < targetCount; k++) {
         if (ps.handLocked || engine._isSearchBlocked(pi, {}, 'deck') || !engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) {   // Z6 (A01-35): Such-/Stapel-Sperre
@@ -276,27 +276,29 @@ module.exports = {
         }
         // Find the next copy in the deck (scan from the end for stable
         // behavior when the same card is duplicated).
-        if (await engine.suchkarteAbgefangen(pi, chosenName)) continue;   // Cybug BEE hat diese Kopie genommen
-        const copyIdx = deck.lastIndexOf(chosenName);
+        const kopie = gleichnamige(deck, chosenName)[0];   // zuerst dieselbe Fassung, dann die andere ([B]/[W])
+        if (!kopie) break;
+        if (await engine.suchkarteAbgefangen(pi, kopie)) continue;   // Cybug BEE hat diese Kopie genommen
+        const copyIdx = deck.lastIndexOf(kopie);
         if (copyIdx < 0) break;
 
         if (!engine.takeFromPileSync(ps, 'deck', copyIdx, { source: 'Mass Multiplication', sourceOwner: pi })) break;   // Engine-direkt: Stapel-Schicht
-        const inst = await engine.handZugangFenster(ps, chosenName, { source: 'Mass Multiplication' });
+        const inst = await engine.handZugangFenster(ps, kopie, { source: 'Mass Multiplication' });
         if (!inst) continue;   // Vampire on Fire hat sie gelöscht
-        engine.noteHandZugangAusStapel(pi, chosenName, { pile: 'deck', source: 'Mass Multiplication' });   // W72a: Control Monitors
+        engine.noteHandZugangAusStapel(pi, kopie, { pile: 'deck', source: 'Mass Multiplication' });   // W72a: Control Monitors
         added++;
 
         // Deck-search reveal animation for THIS copy, then yield so each
         // card visibly arrives one after another.
-        engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: pi });
+        engine._broadcastEvent('deck_search_add', { cardName: kopie, playerIdx: pi });
         engine.log('card_added_to_hand', {
-          card: chosenName, player: ps.username, by: 'Mass Multiplication',
+          card: kopie, player: ps.username, by: 'Mass Multiplication',
         });
 
         // Fire the generic "card was added to hand from deck" hook per
         // arrival so future tutor-reactive cards can plug in cleanly.
         await engine.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
-          playerIdx: pi, card: inst, cardName: chosenName, addedCard: inst, addedCardName: chosenName,
+          playerIdx: pi, card: inst, cardName: kopie, addedCard: inst, addedCardName: kopie,
           source: 'Mass Multiplication', _skipReactionCheck: true,
         });
 

@@ -128,11 +128,12 @@ module.exports = {
 
       // Reveal to opponent.
       engine._broadcastEvent('card_reveal', { cardName: chosenName, playerIdx: pi });
-      await engine.aufdeckEreignis(pi, [chosenName], { zone: 'hand', source: CARD_NAME });   // W85c (Atta, Al 29.10.): aufgedeckt = EIN Ereignis, sofort (in Textreihenfolge); ein Zuhörer (Atta) darf die Karte löschen
+      const ereignis = await engine.aufdeckEreignis(pi, [chosenName], { zone: 'hand', source: CARD_NAME });   // W85c (Atta, Al 29.10.): aufgedeckt = EIN Ereignis, sofort (in Textreihenfolge); ein Zuhörer (Atta) darf die Karte löschen
       await engine._delay(400);
 
       // Welle 14 (Q165, Al): Rabatt nur fuer die EINE offenbarte Kopie (Handindex),
       // nicht namensweit. Fehlt der Index (Altclient), bleibt die erste Kopie des Namens.
+      if (ereignis.geloescht.includes(chosenName)) { engine.sync(); return; }   // Atta hat DIE aufgedeckte Karte gelöscht: eine zweite gleichnamige bleibt unberührt
       let handIdx = Number.isInteger(handPick.handIndex) ? handPick.handIndex : -1;
       if (handIdx < 0 || ps.hand[handIdx] !== chosenName) handIdx = ps.hand.indexOf(chosenName);
       if (handIdx >= 0) {

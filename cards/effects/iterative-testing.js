@@ -37,7 +37,7 @@ const { schickeVonDeckInAblage, waehleAusNamen, waehleAnzahl, cpuAnzahlHoechstza
 // v875: Namensvergleiche ueber den BASISNAMEN — „[B]"/„[W]" sind
 // Kosmetik (siehe CARD_API, „Namen vergleichen").
 const { andereHandIndizes } = require('./_hand-resolve');
-const { baseCardName } = require('./_hooks');
+const { gleichnamige } = require('./_hooks');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Iterative Testing';
 const MAX_SENDS = 2;
@@ -56,9 +56,7 @@ function handOhneSelbst(engine, ps) {
 function brauchbareHandkarten(gs, pi, engine) {
   const ps = gs.players[pi];
   if (!ps || deckAusgangGesperrt(engine, pi)) return [];   // Knight of Kings [B]: nichts verlässt das Deck → grau
-  const imDeck = new Set(ps.mainDeck || []);
-  return [...new Set(handOhneSelbst(engine, ps))].filter(n => imDeck.has(n)
-    || (ps.mainDeck || []).some(k => baseCardName(k) === baseCardName(n)));
+  return [...new Set(handOhneSelbst(engine, ps))].filter(n => gleichnamige(ps.mainDeck, n).length > 0);
 }
 
 /** Magic-Arts-Stufe des wirkenden Helden. */
@@ -117,12 +115,13 @@ module.exports = {
 
       // ② „up to 2“: der Spieler wählt 1 oder 2 (Al, Welle 9, Q17); gibt es nur
       // eine Kopie im Deck, ohne Rückfrage 1. CPU: die Höchstzahl.
-      const vorhanden = (ps.mainDeck || []).filter(k => baseCardName(k) === baseCardName(name)).length;
+      const vorhanden = gleichnamige(ps.mainDeck, name).length;
       const wieViele = await waehleAnzahl(engine, pi, Math.min(MAX_SENDS, vorhanden), {
         title: CARD_NAME, showCard: name,
         description: `How many copies of ${name} go from your deck to the discard pile?`,
       });
-      const bewegt = await schickeVonDeckInAblage(engine, pi, Array(wieViele).fill(name), CARD_NAME);
+      // „cards with the same name": [B] und [W] heißen gleich — zuerst die gewählte Farbe, dann die andere.
+      const bewegt = await schickeVonDeckInAblage(engine, pi, gleichnamige(ps.mainDeck, name).slice(0, wieViele), CARD_NAME);
 
       engine.log('iterative_testing', {
         player: ps.username, card: name, count: bewegt.length,
