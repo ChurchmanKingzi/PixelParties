@@ -87,6 +87,7 @@ module.exports = {
       // Must include a Mystery Box among the milled cards
       const milledBoxes = (ctx.milledCards || []).filter(cn => cn === CARD_NAME);
       if (milledBoxes.length === 0) return;
+      if (!ctx.deleteMode && milledBoxes.length === 1 && require('./wildur-the-shining-coolness').wildurUmgelenkt(ctx._engine, ctx.cardOwner, CARD_NAME, ctx.milledCards)) return;   // auf den Coolness Stack gelegt, nicht „sent to the discard pile"
 
       const engine = ctx._engine;
       const gs     = engine.gs;

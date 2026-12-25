@@ -61,6 +61,9 @@ function tryMarkUsed(engine, pi) {
   return true;
 }
 
+/** Kam diese Katze gar nicht in die Ablage, weil Wildur sie auf den Coolness Stack gelegt hat? */
+const umgelenkt = (engine, pi, ereignis) => require('./wildur-the-shining-coolness').wildurUmgelenkt(engine, pi, CARD_NAME, ereignis);
+
 async function tryMillCuteCat(engine, pi) {
   if (!tryMarkUsed(engine, pi)) return;
   // Self-Mill-Prozedere der Engine (Vorbild für alle Self-Mills): nacheinander Deck → Bildschirmmitte → Ablage, je Karte ein Klang.
@@ -122,7 +125,7 @@ module.exports = {
       } finally {
         delete engine.gs._cuteCatSelfDiscardSkipOwner;
       }
-      if (zaehleKatzen() <= katzenVorher) return;
+      if (zaehleKatzen() <= katzenVorher) { umgelenkt(engine, inst.originalOwner ?? inst.owner ?? pi, inst.id); return; }
 
       // Cat is now in the discard pile — fire the controller's mill.
       await tryMillCuteCat(engine, pi);
@@ -152,6 +155,7 @@ module.exports = {
       // owner, so the compare is against `millOwner` (not the
       // listener's `cardOwner`).
       if (ctx._engine.gs._cuteCatSelfDiscardSkipOwner === millOwner) return;
+      if (umgelenkt(ctx._engine, millOwner, death)) return;
       await tryMillCuteCat(ctx._engine, millOwner);
     },
 
@@ -165,6 +169,7 @@ module.exports = {
       if (ctx.discardedCardName !== CARD_NAME) return;
       if (ctx.playerIdx == null) return;
       if (ctx._engine._wurzelAktiv?.()) return;   // R-15: The Root of all Evil löscht die Katze statt sie abzulegen — nicht „sent to the discard pile"
+      if (umgelenkt(ctx._engine, ctx.playerIdx, ctx.discardedInstId ?? 'abwurf')) return;
       await tryMillCuteCat(ctx._engine, ctx.playerIdx);
     },
 
@@ -177,6 +182,7 @@ module.exports = {
       if (ctx.playerIdx == null) return;
       if (ctx.deleteMode) return;   // aus dem Deck GELÖSCHT (Heart of Cards, Chaos Magic, Third Circle, `deleteFromPile` …): nicht „sent to the discard pile"
       if (ctx._engine._wurzelAktiv?.()) return;   // R-15: The Root of all Evil löscht die gemillte Katze statt sie abzulegen — nicht „sent to the discard pile"
+      if (ctx.milledCards.filter(n => n === CARD_NAME).length === 1 && umgelenkt(ctx._engine, ctx.playerIdx, ctx.milledCards)) return;   // die zweite Katze derselben Mühle landet in der Ablage
       await tryMillCuteCat(ctx._engine, ctx.playerIdx);
     },
   },

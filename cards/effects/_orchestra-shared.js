@@ -185,6 +185,7 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   if ((ctx.toZone && ctx.toZone !== 'discard') || inst._returnToHand) return null;   // Heldentod-Abbau traegt kein toZone → Discard; auf die Hand umgeleitet: nie in der Ablage
   if (inst.faceDown || inst._negiertAbgang) return null;   // `_negiertAbgang`: Crash Landing hat das Artifact negiert
   const engine = ctx._engine;
+  if (require('./wildur-the-shining-coolness').wildurUmgelenkt(engine, engine.kartenBesitzerVon(inst), inst.name, inst.id)) return null;   // auf den Coolness Stack gelegt, nicht „sent to the discard pile"
   const heroIdx = ctx.fromHeroIdx ?? inst.heroIdx;
   // Unter Moana ist das Instrument eine Creature: es gilt der Kontrolleur der CREATURE, auch wenn ihr Held inzwischen jemand anderem gehört (Spielgestalter 23.12.2026).
   const alsCreature = !!inst.counters?._moanaCreature;

@@ -75,6 +75,8 @@ const SUMMON_DISCARD_MIN = 2;
 const HOPT_DAMAGE = 100;
 /** W71a (Al): "place that many Head Counters +1 on it" - X abgeworfene Karten geben X+1 Counter. */
 const HEAD_BONUS = 1;
+/** Herkunft in der Rettungsfrage. */
+const ORT = { hand: 'your hand', deck: 'your deck', mainDeck: 'your deck', discard: 'your discard pile', coolnessStack: 'your Coolness Stack' };
 
 // ─── HELPERS ─────────────────────────────
 
@@ -275,7 +277,7 @@ module.exports = {
     const confirmed = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
-      message: `${CARD_NAME} would be deleted from ${ctx.fromZone || 'play'}! Summon her as an additional Action instead?`,
+      message: `${CARD_NAME} would be deleted from ${ORT[ctx.fromZone] || 'the board'}! Summon her as an additional Action instead?`,
       confirmLabel: '🐉 Summon!',
       cancelLabel: 'No',
       cancellable: true,

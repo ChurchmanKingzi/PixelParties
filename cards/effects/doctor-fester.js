@@ -45,6 +45,9 @@ const FIGHTING_REQ = 2;
 
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
+/** Kann der Beschwörer den Preis zahlen? Ein gegen Bluten geschützter Hero (Johanna, Light Ball, Divine Gift of Coolness …) nicht: dann nur die normale Beschwörung. */
+const kannBluten = (engine, pi, seite, heroIdx) => !engine.heroBlocksStatusNow(seite, heroIdx, 'bleeding', { appliedBy: pi, festesZiel: true });
+
 module.exports = {
   activeIn: ['support'],
   // ★ Spielgestalter 14.12.2026: das Bluten-Angebot bleibt auch als erste Aktion der Action Phase (`beforeSummon`).
@@ -74,7 +77,7 @@ module.exports = {
     if (!engine) return false;
     const hero = gs.players[heldSeite(gs, pi, heroIdx)]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    return !anyTargetBleeding(engine);
+    return !anyTargetBleeding(engine) && kannBluten(engine, pi, heldSeite(gs, pi, heroIdx), heroIdx);
   },
 
   /**
@@ -95,7 +98,7 @@ module.exports = {
     if (!ctx.isInherentAction) {
       if (ctx._isNormalSummon !== true || anyTargetBleeding(engine)) return true;
       const h = engine.gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[hi];
-      if (!h?.name || h.hp <= 0 || h.statuses?.bleeding) return true;
+      if (!h?.name || h.hp <= 0 || h.statuses?.bleeding || !kannBluten(engine, pi, ctx.cardHeroOwner ?? pi, hi)) return true;
       if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, hi, CARD_NAME)) return true;
       alsZusatz = true;
     }

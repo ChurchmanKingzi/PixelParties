@@ -27453,7 +27453,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // `selfInflicted` negations are the negating player's own cost
     // (Necromancy / Dark Gear / Diplomacy / Soul Shard Ka / Omikron /
     // Loyal Shepherd / Cosmic Depths), so the gate doesn't apply.
-    if (!opts.ignoreGateShield && !opts.selfInflicted && inst.zone === 'support') {
+    // `fensterTrotzdem` (Pink Sky, Anti Magic Zone): `selfInflicted` unterdrückt dort nur die Immunität nach dem Ablauf — sie treffen bestehende Karten des Gegners, das Tor und Cool Birthday Girl Monia gelten.
+    if (!opts.ignoreGateShield && (!opts.selfInflicted || opts.fensterTrotzdem) && inst.zone === 'support') {
       const srcName = typeof source === 'string' ? source : (source?.name || null);
       const _gqD = this._gateQuelleVon(source, opts);   // v1377
       await this._triggerGateCheck(inst.controller ?? inst.owner, srcName, _gqD, null, inst);
@@ -46681,7 +46682,33 @@ this._deathWatch = (this._deathWatchStack || []).length
     return !!s && s.pi === pi && s.turn === this.gs.turn && this.gs.currentPhase === PHASES.RESOURCE;
   }
 
+  /**
+   * Deck-Galerie in Ziehreihenfolge? Dann verriete sie, was als Nächstes gezogen wird (nach einem Abbruch wird nicht gemischt). Gibt die alphabetische Reihenfolge der Einträge zurück
+   * (Indizes in `cards`), sonst null. Ausgenommen: die obersten Karten des Decks selbst („look at the top 3 cards": sie werden ja gerade angesehen) und Fragen mit `deckReihenfolge: true`.
+   */
+  _deckGalerieFolge(promptData) {
+    if ((promptData?.type !== 'cardGallery' && promptData?.type !== 'cardGalleryMulti') || promptData.deckReihenfolge || this._inMctsSim || !Array.isArray(promptData.cards)) return null;
+    const plaetze = promptData.cards.map((c, i) => (c?.name && (c.source === 'deck' || (c.source == null && promptData.searchPile === 'deck')) ? i : -1)).filter(i => i >= 0);
+    if (plaetze.length < 2) return null;
+    const namen = plaetze.map(i => promptData.cards[i].name);
+    const wieDeck = (deck) => {
+      let p = -1;
+      return namen.every(n => (p = deck.indexOf(n, p + 1)) >= 0) && !(namen.length < deck.length && namen.every((n, i) => deck[i] === n));
+    };
+    if (!this.gs.players.some(ps => wieDeck(ps?.mainDeck || []))) return null;
+    const sortiert = [...plaetze].sort((a, b) => promptData.cards[a].name.localeCompare(promptData.cards[b].name));
+    if (sortiert.every((p, i) => p === plaetze[i])) return null;
+    const folge = promptData.cards.map((_, i) => i);
+    plaetze.forEach((p, i) => { folge[p] = sortiert[i]; });
+    return folge;
+  }
+
   async promptGeneric(playerIdx, promptData) {
+    const folge = this._deckGalerieFolge(promptData);
+    if (folge) {   // sortiert fragen, Platznummern der Antwort zurückrechnen
+      const wahl = await this.promptGeneric(playerIdx, { ...promptData, cards: folge.map(i => promptData.cards[i]), deckReihenfolge: true });
+      return Array.isArray(wahl?.selectedIndices) ? { ...wahl, selectedIndices: wahl.selectedIndices.map(i => folge[i] ?? i) } : wahl;
+    }
     // Stillgelegte Engine (Puzzle-Reset): keine Abfragen mehr an
     // den Client — der sitzt inzwischen in einem anderen Spiel.
     // Sofort mit "abgebrochen" zurueck, damit die alte Kette schnell
@@ -74461,7 +74488,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const candidates = ps.mainDeck.filter(filter);
     if (candidates.length === 0) return null;
     const seen = new Set();
-    const cards = candidates.filter(n => seen.has(n) ? false : (seen.add(n), true)).map(n => ({ name: n, source: 'deck' }));
+    const cards = candidates.filter(n => seen.has(n) ? false : (seen.add(n), true)).sort((a, b) => a.localeCompare(b)).map(n => ({ name: n, source: 'deck' }));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     const choice = await this.promptGeneric(playerIdx, {
       type: 'cardGallery',
       cards,

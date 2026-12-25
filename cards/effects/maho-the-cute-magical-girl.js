@@ -27,8 +27,11 @@ const SPERRE = (pi) => `maho-free-summon:${pi}`;
 module.exports = {
   activeIn: ['hero'],
 
-  grantsInherentActionForCard(gs, pi, heroIdx, cardData) {
+  grantsInherentActionForCard(gs, seite, heroIdx, cardData, engine) {
     if (!istDoppelKreatur(cardData)) return false;
+    // `seite` = Brettseite; gestempelt wird der KONTROLLEUR (`ctx.cardOwner`) — bei einer übernommenen Maho zwei verschiedene (wie Baaliel)
+    const hero = gs.players[seite]?.heroes?.[heroIdx];
+    const pi = hero && engine?.heroSideOf ? engine.heroSideOf(seite, hero) : seite;
     return gs.hoptUsed?.[SPERRE(pi)] !== gs.turn;
   },
 
@@ -59,7 +62,7 @@ module.exports = {
 
       // ② Suche
       const ps = gs.players[pi];
-      const spells = [...new Set((ps.mainDeck || []).filter(n => istDoppelSpell(db[n])))];
+      const spells = [...new Set((ps.mainDeck || []).filter(n => istDoppelSpell(db[n])))].sort((a, b) => a.localeCompare(b));   // nie in Deckreihenfolge zeigen
       if (spells.length === 0) return;
       if (skipIfSearchBlocked(engine, pi, CARD_NAME)) return;
       const wahl = await engine.promptGeneric(pi, {
