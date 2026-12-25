@@ -176,8 +176,8 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
   const gewirkt = !!res && !res.cancelled;
   if (!gewirkt) {
     // Der Guss kam nicht zustande (Abbruch in der Karte, Fehler): Karte zurueck, Sperre wieder auf.
-    if (!(ps.deletedPile || []).includes(name) && !(ps.discardPile || []).includes(name)
-        && !engine.getAreas(pi).some(i => i.name === name)) inGeloeschtZurueck(engine, pi, name);
+    // `pool` = die eine entnommene Kopie; nach dem Namen im Stapel gefragt, ginge sie neben einer zweiten Kopie verloren.
+    if (pool.length && !engine.getAreas(pi).some(i => i.name === name)) inGeloeschtZurueck(engine, pi, name);
     ps._deletedAreaPlayedTurn = sperreVorher;
   }
   engine.log('hell_circle_replayed', { player: ps.username, card: name, played: gewirkt, hero: held.cardName });

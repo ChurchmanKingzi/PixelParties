@@ -239,7 +239,7 @@ module.exports = {
         ...heroHits.map(ht => ({ type: 'hero', owner: ht.owner, heroIdx: ht.heroIdx })),
         ...creatureHits.map(inst => ({ type: 'creature', inst })),
       ], {
-        damage: AOE_DAMAGE, damageType: 'creature', sourceName: CARD_NAME, hitDelay: 0,
+        damage: AOE_DAMAGE, damageType: 'creature', sourceName: CARD_NAME, hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
         surpriseCheck: false,
       });
 

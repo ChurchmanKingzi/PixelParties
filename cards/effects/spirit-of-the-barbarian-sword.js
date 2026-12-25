@@ -89,7 +89,7 @@ async function feuerschlag(engine, pi, inst) {
   await engine.dealDamageToTargets(inst, ziele.map(z => z.type === 'hero'
     ? { type: 'hero', owner: z.owner, heroIdx: z.heroIdx }
     : { type: 'creature', inst: z.inst }), {
-    damage: DAMAGE, damageType: 'creature', hitDelay: 0,
+    damage: DAMAGE, damageType: 'creature', hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
   });
   engine.sync();
 }

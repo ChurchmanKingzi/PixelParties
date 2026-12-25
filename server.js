@@ -10935,6 +10935,10 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       await room.engine._noteFizzledPlay(pi, cardName, heroIdx, cardData.cardType, heroOwner, { viaAdditionalProvider: additionalConsumed ? consumedInst : null, nachZielwahl: true });   // Friendship: „then draw" trotz Negation
     }
     if (cardData.cardType === 'Spell') room.engine.thaliaNotiereSupportZauber(pi, cardName);   // W49a (Thalia): 1 Kopie je Support Spell pro Zug
+    // ★ 25.10. (Teleport): der Wirker steht nach dem Tausch auf dem ANDEREN Platz. Alles, was ab hier „this Hero uses/performs …" meldet oder zählt, nennt seinen Platz NACH dem Tausch (Inya, Güldefaber …);
+    // `heroIdxWirkzeit` ist der Platz beim Wirken — den lesen Karten, die an der Spalte hängen („the corresponding/equipped Hero", Entscheidung 17.11.2026 zu Clone).
+    // (Die Variable `heroIdx` selbst bleibt der alte Platz: `heroesActedThisTurn` wird vom Teleport selbst nachgezogen.)
+    const _platzJetzt = heroless ? -1 : room.engine.heldenPlatz(heroOwner, hero, heroIdx);
     if (!gs._spellNegatedByEffect) {
       // W67a: Ticket für Inyas Fantasy Buddy (Hand-Spiel): würde die Karte nach dem Auflösen in die Ablage gehen? Nicht, wenn sie sich selbst aufs Brett gelegt hat
       // (Area/Attachment/Permanent, `_spellPlacedOnBoard`), auf die Hand zurückkehrt oder gelöscht wird.
@@ -10943,11 +10947,6 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // Hat der Zauber die Hand schon selbst verlassen (`aufloesenderSpellInDieAblage`: Live Show, Shooting Star …), liegt er bereits in der Ablage: der Buddy nimmt ihn von dort.
         nimm: () => room.engine.fruehAbgelegteNehmen(cardName),
       });
-      // ★ 25.10. (Teleport): die Wirkerin/der Wirker steht nach dem Tausch auf dem ANDEREN Platz. Die Lauscher (Inya: „this Hero uses a Spell") vergleichen `heroIdx` mit dem aktuellen
-      // Platz ihres Helden — also den Platz NACH dem Tausch melden. (Die Variable `heroIdx` selbst bleibt der alte Platz: `heroesActedThisTurn` wird vom Teleport selbst nachgezogen.)
-      const _tpn = gs._teleportNachlauf;
-      const _hookHeroIdx = heroless ? -1 : (_tpn && cardName === 'Teleport' && _tpn.pi === pi && _tpn.seite === (heroOwner ?? pi))
-        ? (heroIdx === _tpn.a ? _tpn.b : heroIdx === _tpn.b ? _tpn.a : heroIdx) : heroIdx;
       await room.engine.runHooks('afterSpellResolved', {
         // v778: `heroOwner` = in WESSEN Heldenreihe `heroIdx` zeigt.
         // Ohne das Feld war der Hook bei einem bezauberten Helden
@@ -10956,7 +10955,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // „mein Held hat angegriffen" nicht von „der gleichindizierte
         // Held der Gegenseite hat angegriffen" unterscheiden.
         heroOwner,
-        spellName: cardName, spellCardData: cardData, heroIdx: _hookHeroIdx, casterIdx: pi,
+        spellName: cardName, spellCardData: cardData, heroIdx: _platzJetzt, casterIdx: pi,
         // Spielgestalter-Entscheidung 17.11.2026 (Clone × Teleport): „Es gilt zum Zeitpunkt des Wirkens, also VOR dem Tausch" — `heroIdxWirkzeit` ist der Platz des Wirkers VOR der Auflösung
         // (bei Teleport ≠ `heroIdx`). Spaltengebundene Kreaturen (Clone: „when the corresponding Hero uses …") vergleichen damit.
         heroIdxWirkzeit: heroIdxPub,
@@ -10980,7 +10979,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
           && (_ausf || (Number.isInteger(heroIdxPub) && heroIdxPub >= 0))) {
         await room.engine._checkSpellPerformedHandReactions({
           spellName: cardName, cardType: cardData.cardType, cardData,
-          performerOwner: _ausf ? _ausf.controller : pi, heroOwner: _ausf ? _ausf.heroOwner : heroOwner, heroIdx: _ausf ? _ausf.heroIdx : heroIdxPub,
+          performerOwner: _ausf ? _ausf.controller : pi, heroOwner: _ausf ? _ausf.heroOwner : heroOwner, heroIdx: _ausf ? _ausf.heroIdx : _platzJetzt,
         });
       }
       delete gs._herolosAusfuehrer;
@@ -11112,28 +11111,28 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
 
 
     if (cardData.cardType === 'Attack') {
-      await room.engine.zaehleAlsArt('attack', { pi, heroIdx: heroIdxPub, heroOwner, name: cardName, karte: true });   // W35a: s. o. (ein Zählschritt für jede gespielte Attack)
+      await room.engine.zaehleAlsArt('attack', { pi, heroIdx: _platzJetzt, heroOwner, name: cardName, karte: true });   // W35a: s. o. (ein Zählschritt für jede gespielte Attack)
       // Berserk charge consumed: the validation pass made this Attack
       // inherent on Berserk's behalf (rather than the Attack's own
       // script-level `inherentAction` flag), so the once-per-turn
       // grant is now spent.
       if (wasBerserkGranted && !_hauptOffen && !heroless) hero._berserkChargeUsedTurn = gs.turn;   // Hauptaktion zuerst / Gewährung zuerst: die Ladung bleibt
     } else if (cardData.cardType === 'Spell') {
-      await room.engine.zaehleAlsArt('spell', { pi, heroIdx: heroIdxPub, heroOwner, name: cardName, karte: true });   // W36a: s. o.
+      await room.engine.zaehleAlsArt('spell', { pi, heroIdx: _platzJetzt, heroOwner, name: cardName, karte: true });   // W36a: s. o.
     }
 
     if (isActionPhase && !additionalConsumed && !isInherentAction && !becameFreeAction && !isReactionSubtype) {
       await room.engine.runHooks('onActionUsed', {
-        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
         isAdditional: false, _skipReactionCheck: true,
       });
     } else if (additionalConsumed) {
       await room.engine.runHooks('onActionUsed', {
-        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
         isAdditional: true, _skipReactionCheck: true,
       });
       await room.engine.runHooks('onAdditionalActionUsed', {
-        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+        actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
         _skipReactionCheck: true,
       });
     }
@@ -11151,7 +11150,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // `playerIdx` ist bei einem uebernommenen Helden der Kontrolleur.
     if (isInherentAction) room.engine.zusatzaktionFest(_missionBeleg);   // 14.12.2026: die zu Beginn gebuchte Mission-Ladung ist verbraucht
     await room.engine.runHooks('onAnyActionResolved', {
-      actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: heroIdxPub, heroOwner,
+      actionType: cardData.cardType.toLowerCase(), playerIdx: pi, cardName, playedCardName: cardName, heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdxPub, heroOwner,
       isAdditional: !!additionalConsumed,
       isInherent: !!isInherentAction,
       isFree: !!becameFreeAction,
@@ -13449,6 +13448,10 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
   // In der Action Phase stehen nur Effekte zur Wahl, die dort auch gehen (`heroEffectActionCost`, `heroEffectActionPhase`) — sonst fragt das Menü nach einem Effekt, der danach still nichts tut.
   if (!isMainPhase) {
     for (let i = availableEffects.length - 1; i >= 0; i--) if (!availableEffects[i].trueFormRevert && !availableEffects[i].script.heroEffectActionCost && !availableEffects[i].script.heroEffectActionPhase) availableEffects.splice(i, 1);
+  }
+  // Wählbar ist nur, was sich auch bezahlen lässt: ein Effekt, der eine Action kostet, fehlt ohne offene Action im Menü (sonst stünde neben „Transform back" ein Knopf, der nichts tut).
+  if (availableEffects.length > 1 && !gs.skillTest) {
+    for (let i = availableEffects.length - 1; i >= 0; i--) if (availableEffects[i].script.heroEffectActionCost && !room.engine.heldenAktionBezahlbar(pi, charmedOwner ?? pi, heroIdx)) availableEffects.splice(i, 1);
   }
   if (availableEffects.length === 0) return false;
 

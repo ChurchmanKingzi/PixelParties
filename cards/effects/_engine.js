@@ -5330,6 +5330,8 @@ class GameEngine {
     const ctx = {
       // Hook event data (spread first so card-specific props override)
       ...hookCtx,
+      // Aktions-Haken nach einem Platztausch (Teleport): `heroIdx` ist der Platz JETZT; Karten einer Support Zone meinen „the corresponding/equipped Hero" zum Zeitpunkt des Wirkens (Entscheidung 17.11.2026).
+      ...(hookCtx.actionType && Number.isInteger(hookCtx.heroIdxWirkzeit) && cardInstance.zone === ZONES.SUPPORT ? { heroIdx: hookCtx.heroIdxWirkzeit } : {}),
       // `amount` als LIVE-Projektion (Punkt vor Strich), damit ein
       // Listener sieht, was die Vorgaenger derselben Runde gesammelt
       // haben. Direkte Zuweisung wirkt wie setAmount.
@@ -16270,9 +16272,10 @@ class GameEngine {
     }
 
     // Nomu extra draw: auto-draw 1 additional card from main deck
+    let nomuKarte = null;
     if (nomuExtraDraw && drawn.length > 0) {
-      const extraInst = await this._nomuZusatzZug(playerIdx, quelle);
-      if (extraInst) drawn.push(extraInst);
+      nomuKarte = await this._nomuZusatzZug(playerIdx, quelle);
+      if (nomuKarte) drawn.push(nomuKarte);
     }
 
     // After all draws, check reactive hand limits (Pollution Tokens, etc.)
@@ -16287,6 +16290,10 @@ class GameEngine {
       this._pendingSurpriseDraws[playerIdx] = (this._pendingSurpriseDraws[playerIdx] || 0) + drawn.length;
     }
 
+    // Das Rundeneinkommen selbst ist kein Effekt, Nomus Zusatzkarte dazu schon (Skeleton Demon).
+    if (nomuKarte && opts._isResourceDraw) {
+      await this.runHooks(HOOKS.AFTER_DRAW_BATCH, { playerIdx, deckType: 'main', amount: 1, drawn: [nomuKarte.name], ausloeserName: 'Nomu, Wanderer of Worlds', ausloeserBesitzer: playerIdx, source: 'Nomu, Wanderer of Worlds', _skipReactionCheck: true });
+    }
     // Nach dem Ziehvorgang eines EFFEKTS (nie das Rundeneinkommen): Bonded Companions Mellvy/Orphy.
     if (drawn.length > 0 && !opts._isResourceDraw && !opts._skipAfterDrawBatch) {
       await this.runHooks(HOOKS.AFTER_DRAW_BATCH, {
@@ -16348,12 +16355,20 @@ class GameEngine {
     const ps = this.gs.players[playerIdx];
     if (!ps) return null;
     if (!ps.mainDeck?.length) { this._ziehenAusLeeremDeck(playerIdx); return null; }
+    // Increment Nomu draw counter for this turn
+    const nomuKey = `nomu_draws:${playerIdx}`;
+    if (!this.gs._nomuDrawCount) this.gs._nomuDrawCount = {};
+    this.gs._nomuDrawCount[nomuKey] = (this.gs._nomuDrawCount[nomuKey] || 0) + 1;
+    // Die Zusatzkarte ist ein eigener EFFEKT-Zug von genau 1 Karte (Ruling 24.9.: auch in der Resource Phase, wie Golden Ladybug): Codumbus darf sie ersetzen, Intrude, The Eighth Circle of Hell und
+    // Cybug CENTIPEDE dürfen antworten. Negiert ist dabei nur Nomus Effekt, nie der äußere, der die erste Karte gezogen hat. Vor `_inNomuResolution`: zieht der Gegner im Fenster, gilt SEIN Nomu.
+    const fenster = { playerIdx, amount: 1, deckType: 'main', _skipReactionCheck: true };
+    fenster.effektNegieren = () => { fenster.amount = 0; };
+    await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, fenster);
+    if (this.gs.result || !(fenster.amount > 0) || (await this._checkSurpriseBeforeOppDraw(playerIdx, 1))?.drawRedirected) return null;
+    if (ps.handLocked || ps.drawLocked) return null;
+    if (!ps.mainDeck.length) { this._ziehenAusLeeremDeck(playerIdx); return null; }
     this._inNomuResolution = true;
     try {
-      // Increment Nomu draw counter for this turn
-      const nomuKey = `nomu_draws:${playerIdx}`;
-      if (!this.gs._nomuDrawCount) this.gs._nomuDrawCount = {};
-      this.gs._nomuDrawCount[nomuKey] = (this.gs._nomuDrawCount[nomuKey] || 0) + 1;
       const extraCard = ps.mainDeck.shift();
       if (ps.deckTopVisible && ps.deckTopVisible.length > 0) ps.deckTopVisible.shift();
       ps.hand.push(extraCard);
@@ -33947,6 +33962,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // hat nichts zu verbergen, und der Auftritt soll der Wirkung vorangehen).
     let _aufsBrett = false, _kehrtZurueck = false;   // Verbleib DIESER Karte (`_verbleibRahmen`): aufs Brett (Attachment, Area) bzw. zurück auf die Hand (Rocket Fist)
     let _buddyTicket = null;   // W67a: Inyas Fantasy Buddy (gesetzt vor `afterSpellResolved`)
+    let _platzJetzt = heroIdx;
     const _auftritt = this.gussAuftrittBeginnen(cardName, playerIdx);   // v1339: gemeinsamer Helfer
     // Als Vorgabe 29.9.: Wirker-Seite fuer Stufenabfragen (wie doPlaySpell).
     const _wirkerVorher = this.gs._wirkerSeite;
@@ -34020,6 +34036,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (cardData.cardType === 'Attack' && _pfeileVorher === 0 && (hero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(this, playerIdx);
       if (opts.excludeTargets) delete this.gs._spellExcludeTargets;
       delete this.gs._immediateActionContext;
+      _platzJetzt = this.heldenPlatz(wirkerSeite, hero, heroIdx);   // Teleport: der Wirker steht jetzt woanders (wie `doPlaySpell`)
       if ((cardData.cardType === 'Spell' || cardData.cardType === 'Attack')
           && !this.gs._spellNegatedByEffect
           && !this.gs._spellCancelled) {   // W36a: ein ABGEBROCHENER Guss hat nie aufgeloest — kein `afterSpellResolved` (stempelte u. a. `_spellResolvedTurn` für Eraser Beam „only Spell")
@@ -34039,7 +34056,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           // Giessers, sofern der Aufrufer nichts anderes sagt.
           heroOwner: opts.heroOwner ?? playerIdx,
           spellName: cardName, spellCardData: cardData,
-          heroIdx, casterIdx: playerIdx,
+          heroIdx: _platzJetzt, heroIdxWirkzeit: heroIdx, casterIdx: playerIdx,
           damageTargets: uniqueTargets,
           fremdTreffer: this.spellFremdeTreffer({ casterIdx: playerIdx, heroOwner: opts.heroOwner ?? playerIdx, heroIdx, cardData }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
           isSecondCast: !!this.gs._bartasSecondCast,
@@ -34052,7 +34069,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ★ 25.10. (Nasty Prank): Hand-Fenster „ein Held hat eine Attack/einen Spell ausgeführt" — erst nach der Auflösung (nicht negiert, nicht abgebrochen).
         if (!this.gs._bartasSecondCast && Number.isInteger(heroIdx) && heroIdx >= 0) {
           await this._checkSpellPerformedHandReactions({
-            spellName: cardName, cardType: cardData.cardType, cardData, performerOwner: playerIdx, heroOwner: opts.heroOwner ?? playerIdx, heroIdx,
+            spellName: cardName, cardType: cardData.cardType, cardData, performerOwner: playerIdx, heroOwner: opts.heroOwner ?? playerIdx, heroIdx: _platzJetzt,
           });
         }
       }
@@ -34123,12 +34140,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     // GESPIELTE Attack — sie zaehlt wie in `doPlaySpell` (auch bei Teil-/Ganz-Negierung; nur ein Abbruch zaehlt nicht): `attacksPlayedThisTurn`, `heroesAttackedThisTurn`,
     // `hero._attacksThisTurn` UND `onEffectCountedAsArt` (Mirjam „never more than 1 Attack per turn", Ghuanjun „never 2 copies of the same Attack"). Vorher blieb dieser Weg komplett
     // ungezaehlt (Quick Attack „first Attack", Berserk-Limit, Knife Throw, Rioting Village, Idej Sword - Muras sahen die Attack nicht).
-    if (cardData.cardType === 'Attack') await this.zaehleAlsArt('attack', { pi: playerIdx, heroIdx, heroOwner: wirkerSeite, name: cardName, karte: true });
+    if (cardData.cardType === 'Attack') await this.zaehleAlsArt('attack', { pi: playerIdx, heroIdx: _platzJetzt, heroOwner: wirkerSeite, name: cardName, karte: true });
     // ★ W36a (Al, 22.10.2026, W35a-Rückfrage 3: „Ja, auf jeden Fall"): dasselbe für Spell-KARTEN — jeder Sofort-Guss (Hu, Coffee, Elixir of Rage, Junshi, Call for Help, Friedhelm …) zählt in
     // `spellsPlayedThisTurn` (Teleportal „first Spell", Eraser Beam „only Spell", Trial of …, Silence-Bonus-Spell) und meldet `onEffectCountedAsArt` — EIN Zählschritt je Spell (auch ganz/teil-negiert wie in
     // `doPlaySpell`; ein Abbruch zählt nicht). `doPlaySpell` zählt über denselben Helfer, die Spell-Kette `alsSpellKette` zählt nur Effekte (kein Doppelzählen).
     if (cardData.cardType === 'Spell') {
-      await this.zaehleAlsArt('spell', { pi: playerIdx, heroIdx, heroOwner: wirkerSeite, name: cardName, karte: true });
+      await this.zaehleAlsArt('spell', { pi: playerIdx, heroIdx: _platzJetzt, heroOwner: wirkerSeite, name: cardName, karte: true });
       if (_silenceBonusVorher && ps._silenceBonusSpell === this.gs.turn) ps._silenceBonusSpell = -1;   // Silence-Bonus-Spell verbraucht (s. o.)
     }
     // ★ JETZT ERST: ENTNAHME UND FLUG (v979) ──────────────────────────
@@ -34248,7 +34265,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _freiStattHaupt = (!!_ladung?.haupt || !!opts.hauptaktion) && _freiwillig;
     if (_freiStattHaupt && _ladung?.haupt) this.zusatzaktionErstatten(_ladung);
     if (opts.alsZusatzaktion && !this.gs.result) {
-      await this.meldeGussAlsAktion(playerIdx, heroIdx, cardName, { ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}),
+      await this.meldeGussAlsAktion(playerIdx, _platzJetzt, cardName, { heroIdxWirkzeit: heroIdx, ...(wirkerSeite !== playerIdx ? { heroOwner: wirkerSeite } : {}),
         ...(_freiStattHaupt ? { ohneMissionLadung: true } : _ladung ? { ladung: _ladung } : { ohneMissionLadung: true, hauptaktion: !!opts.hauptaktion }) });
     }
     // ★ 14.12.2026: Zusatzaktion ohne Aktionsmeldung (Time Distortion, `pruefenZusatz`) — die zu Beginn gebuchte Mission-Ladung ist verbraucht.
@@ -34380,6 +34397,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps || !(sc?.oncePerGame || sc?.oncePerGameKey)) return;
     if (!(ps._oncePerGameUsed instanceof Set)) ps._oncePerGameUsed = new Set();
     ps._oncePerGameUsed.add(sc.oncePerGameKey || cardName);
+  }
+
+  /** Platz dieses Heroes auf der Brettseite `seite` — nach einem Platztausch (Teleport) ein anderer als beim Wirken; steht er dort nicht mehr, bleibt `sonst`. */
+  heldenPlatz(seite, hero, sonst) {
+    const i = hero ? (this.gs.players[seite]?.heroes || []).indexOf(hero) : -1;
+    return i >= 0 ? i : sonst;
   }
 
   /**
@@ -64907,6 +64930,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Verbrauch (oben ist bereits gestempelt): der Aktivierende hat
     // sich festgelegt, der Gegner hat fuer ihn abgelehnt.
     return { ok: true, resolved: resolved !== false || gerryVeto, negated: false };
+  }
+
+  /** Könnte dieser Hero (Brettseite `seite`) jetzt einen Heldeneffekt bezahlen, der eine Action kostet? Dieselben Tore wie in `getActiveHeroEffects` und `doActivateHeroEffect` — für das Effektmenü, BEVOR gewählt wird. */
+  heldenAktionBezahlbar(playerIdx, seite, heroIdx) {
+    const hero = this.gs.players[seite]?.heroes?.[heroIdx];
+    if (!hero || hero._actionLockedTurn === this.gs.turn || this.areActionsBlocked(playerIdx) || this.isHeroSkillLocked(seite, heroIdx) || !this.canHeroPerformAction(seite, heroIdx)) return false;
+    if (this.gs.currentPhase === PHASES.ACTION && (!this.mainActionSpent(playerIdx, heroIdx) || this.bonusPlatzFuer(playerIdx, heroIdx, seite))) return true;
+    return !!this.findAdditionalActionForCategory(playerIdx, 'ability_activation', heroIdx, seite);
   }
 
   /**

@@ -228,7 +228,7 @@ module.exports = {
       await engine.dealDamageToTargets(
         { name: CARD_NAME, owner: pi, heroIdx: casterHeroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Angreifers
         treffer.map(e => ({ type: 'hero', owner: e.pi, heroIdx: e.heroIdx, amount: DAMAGE_JE_ARTEFAKT * e.gefallen })),
-        { damageType: 'destruction_spell', sourceName: CARD_NAME, hitDelay: 0,
+        { damageType: 'destruction_spell', sourceName: CARD_NAME, hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
           surpriseCheck: false, postTargetCheck: false },
       );
       await engine._delay(240);
