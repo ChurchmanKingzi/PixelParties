@@ -343,7 +343,7 @@ module.exports = {
         delete ps._placementConsumedByCard;
         // Die NEUE Instanz (500 Piranhas liegt beim Gegner). Die Karte kommt aus dem Deck, also muss sie dort auch weg.
         inst = engine.cardInstances.filter(i => !vorher.has(i.id) && i.name === chosenName && i.zone === 'support').pop() || null;
-        await engine.deckEntnahme(ps, chosenName, { source: CARD_NAME });
+        await engine.deckEntnahme(ps, chosenName, { source: CARD_NAME, shuffle: true });
         engine.sync();
         if (!inst) return true;   // Karte verbraucht, aber nicht gelandet
         selbstGelegt = true;
@@ -361,7 +361,7 @@ module.exports = {
     //            negate ────────────────────────────────────────────────
     if (!inst) {
       // Standard path (no self-place inside beforeSummon).
-      const _taken_stillIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
+      const _taken_stillIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
       if (!_taken_stillIdx) return true; // shifted out from under us
       engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: activator });
       engine.sync();
@@ -397,7 +397,7 @@ module.exports = {
 
     await engine.actionNegateCreature(inst, CARD_NAME, {
       expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(activator),
+      expiresForPlayer: engine.opponentOf(gs.activePlayer),
       selfInflicted: true,
       vonArea: true,   // Diver Helmet (und Shipwrecked) schützt davor; kommt der Helm später, endet die Negation (Spielgestalter 22.12.2026)
     });

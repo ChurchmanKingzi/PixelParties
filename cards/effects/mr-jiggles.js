@@ -14,7 +14,7 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status): der Effekt WÄHLT Ziele.
 
-  canActivateCreatureEffect() { return true; },
+  canActivateCreatureEffect(ctx) { return ctx._engine.gegnerZielWaehlbar(ctx); },
 
   async onCreatureEffect(ctx) {
     const engine  = ctx._engine;

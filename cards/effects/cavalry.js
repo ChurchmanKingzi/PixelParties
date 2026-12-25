@@ -40,8 +40,7 @@ module.exports = {
   creatureEffect: true,
 
   canActivateCreatureEffect(ctx) {
-    const oppIdx = ctx._engine.opponentOf(ctx.cardOwner);
-    return ctx._engine.getControlledHeroTargets(oppIdx).length > 0;
+    return ctx._engine.gegnerZielWaehlbar(ctx, ['hero']);
   },
 
   async onCreatureEffect(ctx) {

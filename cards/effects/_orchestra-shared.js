@@ -137,7 +137,7 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   if (!opts.resistanzGeprueft && await engine.heroNonDamageEffectBlocked(ownerOfHero, heroIdx, 'equip', { sourceOwner: pi, source: opts.source })) { opts.blockiert = true; return null; }
   if (from === 'discard' && !(await engine._discardOutAllowed(pi, opts))) return null;
   if (vorratQ) engine._rxAbgang(ps, vorratQ); else if (from !== 'genommen') pool.splice(idx, 1);
-  if (from === 'deck') engine._broadcastEvent('deck_search_add', { cardName, playerIdx: pi });
+  if (from === 'deck') { engine.shuffleDeck(pi, 'main'); engine._broadcastEvent('deck_search_add', { cardName, playerIdx: pi }); }   // im Deck gesucht: danach gemischt (Q176)
   engine.zoneEinsetzen(hps, heroIdx, slotIdx, cardName);
   // Als Vorgabe 29.9.: an einen UEBERNOMMENEN Helden wie beim Handweg —
   // Instanz auf der Brettseite, Karte gehoert `pi` (dient dem Kontrolleur).

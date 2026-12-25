@@ -102,7 +102,6 @@ module.exports = {
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero?.name || hero.hp <= 0) return;
       const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (geliehener Held)
-      let gemischt = false;
       const gescheitert = new Map();   // zu oft abgebrochene Wahlen fallen heraus (ein Automat wählte sonst endlos dieselbe)
       const grenze = engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode ? 2 : 50;
       // Bricht der Spieler die Zielwahl des gewählten Spells ab, wählt er neu (Spielgestalter 25.12.2026) — Karte und Action gehen dabei nicht verloren.
@@ -124,8 +123,7 @@ module.exports = {
         const name = picked.cardName;
         const source = picked.source === 'deck' ? 'deck' : (picked.source === 'hand' ? 'hand' : (ps.hand.includes(name) ? 'hand' : 'deck'));
         const pool = source === 'deck' ? ps.mainDeck : ps.hand;
-        if (source === 'deck' && !gemischt) { gemischt = true; engine.shuffleDeck(pi, 'main'); }   // durchsucht: mischen (vor dem Guss, der Spell selbst kann ziehen)
-        const poolIndex = (source === 'hand' && pool[handIdxVon.get(name)] === name) ? handIdxVon.get(name) : pool.indexOf(name);
+        let poolIndex = (source === 'hand' && pool[handIdxVon.get(name)] === name) ? handIdxVon.get(name) : pool.indexOf(name);
         if (poolIndex < 0) { gescheitert.set(`${source}:${name}`, grenze); continue; }
         // Der Zusatz-Guss braucht einen handlungsfaehigen Helden und darf
         // keine Sperre umgehen, die auch die normale Aktion traefe (Friendship-
@@ -137,13 +135,16 @@ module.exports = {
         // kanonischen Sofort-Guss `_castSpellImmediately` (
         // Aufloesungstiefe, afterSpellResolved, Discard-Routing); Level und
         // Schule prueft er nicht — „regardless of its level".
+        // Im Deck gesucht: gemischt wird VOR dem Guss (Q176; der Spell selbst kann ziehen) — ein Abbruch stellt die alte Reihenfolge wieder her.
+        const ruecknahme = source === 'deck' ? engine.deckMischenMitRuecknahme(pi) : null;
+        if (ruecknahme) poolIndex = pool.indexOf(name);
         const result = await engine._castSpellImmediately(pi, heroIdx, name, {
           fromZone: source, pool, poolIndex, by: CARD_NAME,
           ohneWisdom: true,   // „regardless of its level": keine Wisdom-Abwürfe
           alsZusatzaktion: true,   // v1352 — meldet die Zusatzaktion selbst (`meldeGussAlsAktion`)
           ...(feld !== pi ? { heroOwner: feld } : {}),
         });
-        if (result.cancelled) { gescheitert.set(`${source}:${name}`, (gescheitert.get(`${source}:${name}`) || 0) + 1); continue; }
+        if (result.cancelled) { ruecknahme?.(); gescheitert.set(`${source}:${name}`, (gescheitert.get(`${source}:${name}`) || 0) + 1); continue; }
         if (!gs.hoptUsed) gs.hoptUsed = {};
         gs.hoptUsed[usedKey(pi, name)] = gs.turn;
         // ★ 14.12.2026: hier lief bisher ein ZWEITES `onAnyActionResolved` — `alsZusatzaktion` meldet die Aktion schon (Madame Guillotine, Bleeding zählten sie doppelt).

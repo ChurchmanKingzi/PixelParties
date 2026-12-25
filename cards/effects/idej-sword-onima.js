@@ -67,6 +67,7 @@ module.exports = {
       const oppPs = gs.players[oppIdx];
       const tHeroIdx = hit.heroIdx;
       if (!oppPs) return;
+      if (engine.handZugangGesperrt(oppIdx)) return;   // „cannot … add cards to your hand" (Kazena, Navigation …): die Abilities bleiben liegen, wie auf jedem Weg Brett → Hand
       // „your opponent … attached to that Hero": nach KONTROLLE (auch mein Hero, den gerade der Gegner beherrscht); `oppIdx` = Brettseite, dorthin gehören die Abilities.
       const waehler = engine.heroSideOf(oppIdx, oppPs.heroes?.[tHeroIdx]);
       if (waehler === ctx.cardOwner) return;

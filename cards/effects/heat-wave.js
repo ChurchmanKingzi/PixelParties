@@ -89,7 +89,7 @@ function targetIsBurned(engine, t) {
  * actual Burn application fizzles silently inside the resolve loop
  * via `applyCreatureStatus` (which gates on `canApplyCreatureStatus`).
  * Mirrors the hero-side gates that `addHeroStatus` would hit
- * (immune / charmed / burn_immune).
+ * (charmed / burn_immune; `immune` nach Freeze/Stun hält Burn nicht ab).
  */
 function targetCanBeBurned(engine, t, quelle = null) {
   if (t.type === 'hero') {
@@ -97,7 +97,6 @@ function targetCanBeBurned(engine, t, quelle = null) {
     if (!hero?.name || hero.hp <= 0) return false;
     if (hero.statuses?.burned) return false; // Already — not "can-be-newly".
     if (engine.statusSchutzAufgehoben?.('burned', hero)) return true;   // 23.10. Tearing Mountain: kein Schutz verhindert Burn
-    if (hero.statuses?.immune) return false;
     // Charme schuetzt nur in seiner Auspraegung (Styx: gar nicht).
     if (hero.statuses?.charmed && engine._charmBlocksFrom(hero, quelle)) return false;
     if (hero.statuses?.burn_immune) return false;

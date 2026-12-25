@@ -100,7 +100,7 @@ module.exports = {
     // before calling actionAddBuff (which overwrites the whole entry).
     // Expire at the START of the opponent's next turn (= functional
     // "end of THIS turn" — buff doesn't survive into a fresh own turn).
-    const oi = engine.opponentOf(pi);
+    const oi = engine.opponentOf(gs.activePlayer);   // auch wenn „this turn" der Zug des Gegners ist
     let newTotal = 0, newStacks = 0;
     for (const { hero: bh, owner: bo, heroIdx: bi } of buffHeroes) {
       const existing = bh.buffs?.[BUFF_NAME];

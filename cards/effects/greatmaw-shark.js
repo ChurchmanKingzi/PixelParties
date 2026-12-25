@@ -141,7 +141,7 @@ module.exports = {
     if (!hero || hero.hp <= 0) return false;
     engine.grantTempHeroAtk(chosen.physOwner, chosen.heroIdx, ATK_BONUS, {
       expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(pi),
+      expiresForPlayer: engine.opponentOf(gs.activePlayer),
       source: CARD_NAME,
     });
 

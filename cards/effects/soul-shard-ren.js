@@ -199,7 +199,7 @@ module.exports = {
       } else {
         // Send to discard. Splice + push directly — discard pile
         // adds don't fire ON_CARD_ADDED_TO_HAND.
-        const _taken_idx = engine.takeFromPileSync(ps, 'deck', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
+        const _taken_idx = engine.takeFromPileSync(ps, 'deck', chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht; im Deck gesucht: danach gemischt (Q176)
         if (!_taken_idx) return;
         engine.legeInStapel(ps, 'discard', chosenName);
         engine._broadcastEvent('deck_to_discard_animation', {

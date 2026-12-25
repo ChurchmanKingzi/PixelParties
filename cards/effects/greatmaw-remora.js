@@ -174,6 +174,7 @@ module.exports = {
           + 'non-"Greatmaw" Creatures for the rest of this turn.\n\n'
           + 'Spend one of your Actions on it instead to avoid that lock?',
         showCard: CARD_NAME,
+        gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
         confirmLabel: '✋ Spend an Action',
         cancelLabel: '🦈 Free (lock non-Greatmaw)',
         cancellable: true,

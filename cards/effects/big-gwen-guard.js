@@ -229,6 +229,7 @@ module.exports = {
       message: `Choose how to summon ${CARD_NAME}:`,
       showCard: CARD_NAME,
       confirmLabel: '⚡ Special (discard 1 auto-revealed, free Action)',
+      gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,
       // CPU-Lernkanal für die Wahl selbst (welche Karte, entscheidet danach der Kosten-Abwurf-Kanal `costFor`).

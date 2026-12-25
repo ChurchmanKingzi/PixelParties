@@ -244,7 +244,7 @@ module.exports = {
     if (!mods?.keineNegation) {
       await engine.actionNegateCreature(inst, 'Diplomacy', {
         expiresAtTurn: gs.turn + 1,
-        expiresForPlayer: engine.opponentOf(pi),
+        expiresForPlayer: engine.opponentOf(gs.activePlayer),
         selfInflicted: true,
         unpreventable: true,   // v1444: kann NICHT verhindert werden
       });

@@ -354,7 +354,7 @@ async function doDeckSearch(engine, playerIdx, heroIdx, level, trainingOrt, feld
   // Verify the card is in the deck
   const ortVorab = await engine.abilityOrtWaehlen(playerIdx, feld, heroIdx, picked.cardName);
   await engine.abilityFlugVonStapel(playerIdx, 'deck', picked.cardName, feld, heroIdx, ortVorab);   // Flug Deck → Ability Zone, gebucht mit der Landung
-  const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked.cardName, { source: 'training' });   // v820: Stapel-Schicht
+  const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked.cardName, { source: 'training', shuffle: true });   // im Deck gesucht: danach gemischt (Q176)   // v820: Stapel-Schicht
   if (!_taken_deckIdx) return false;
 
   // Attach to hero's ability zone (24.10.: oder Support Zone — Xal, Xalibur; hoechstens EIN Stapel je Ability)
