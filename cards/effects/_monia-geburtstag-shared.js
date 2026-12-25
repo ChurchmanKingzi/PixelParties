@@ -17,6 +17,7 @@
 //  `_flushSurpriseDrawChecks`). Anzeige: `hero._moniaLadungen` (verbleibende Ladungen am Helden, bei jedem `sync()` nachgezogen; `abgleichen`).
 // ═══════════════════════════════════════════
 
+const { gleichnamige } = require('./_hooks');
 const regie = require('./_schutz-regie');   // Dash und Schild-Blase
 
 const { hatEffekt } = require('./_gained-effects-shared');
@@ -78,7 +79,7 @@ function angebot(engine, inst, quelleOwner) {
   const m = moniaFuer(engine, pi);
   const frei = m ? ladungen(engine, pi) : 0;
   if (frei <= 0) return null;
-  if (engine.isTokenCard?.(inst) || !(gs.players[pi]?.mainDeck || []).includes(inst.name)) return null;        // ohne Kopie im Deck keine Zahlung
+  if (engine.isTokenCard?.(inst) || gleichnamige(gs.players[pi]?.mainDeck, inst.name).length === 0) return null;        // ohne Kopie im Deck keine Zahlung
   if (engine.pileOutAllowed && !engine.pileOutAllowed(pi, 'deck', { source: NAME, sourceOwner: pi })) return null;
   return { m, frei };
 }
@@ -107,7 +108,7 @@ async function fragen(engine, inst, quellName, { m, frei }) {
   if (!engine._confirmSaidYes(bestaetigt)) { eff.abgelehnt.push(inst.id); return false; }
 
   // Zahlung: die Kopie vom Deck in die Ablage (kein Abwurf; gemeldet wird sie wie jede Karte, die vom Deck in die Ablage geht: `meldeDeckInAblage`).
-  const genommen = await engine.takeFromPile(pi, 'deck', name, { source: NAME, sourceOwner: pi });
+  const genommen = await engine.takeFromPile(pi, 'deck', gleichnamige(ps.mainDeck, name)[0], { source: NAME, sourceOwner: pi });
   if (!genommen) { eff.abgelehnt.push(inst.id); return false; }
   engine.legeInStapel(pi, 'discard', genommen.name || name, { flug: { von: 'deck' }, quelle: NAME });
   const schluessel = `${m.seite}:${m.heroIdx}`;

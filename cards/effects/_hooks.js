@@ -1298,6 +1298,11 @@ function sameCardName(a, b) {
   return baseCardName(a) === baseCardName(b);
 }
 
+/** „a copy of it"/„cards with the same name" in einem Stapel (Namensliste): alles, was wie `name` heißt, die genau gleiche Fassung ([B]/[W]) zuerst. Gezählt UND bewegt wird diese Liste. */
+function gleichnamige(liste, name) {
+  return (liste || []).filter(k => sameCardName(k, name)).sort((a, b) => (b === name) - (a === name));
+}
+
 /** „with different names": aus der Liste (Namen oder Einträge, `nameVon`) je Grundname nur der erste — für die Zahl verschiedener Namen und für die Antwort einer Mehrfachgalerie (`distinctNames: true`). */
 function jeNameEinmal(liste, nameVon = (x) => x) {
   const gesehen = new Set();
@@ -1460,7 +1465,7 @@ module.exports = {
   heldSeite,
   selbstsenkungZaehlt,
   BLIND_STATUSES,
-  baseCardName, sameCardName, jeNameEinmal, cardVariantTag,
+  baseCardName, sameCardName, gleichnamige, jeNameEinmal, cardVariantTag,
   SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES,
   heroAbilityLevel, heroFightingLevel, scaledByLevel,
   STATUS_EFFECTS, getNegativeStatuses, getCleansableStatuses,

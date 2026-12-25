@@ -29944,6 +29944,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const script = loadCardEffect(inst.name);
         if (!script?.isPostTargetBoardReaction) continue;
         if (opts.affect && !script.affectFenster) continue;   // „Affected"-Fenster: nur Karten, deren Text auf „would be affected" lautet
+        if (opts.nurMehrziel && !script.brauchtWeitereZiele) continue;   // `mehrzielFenster`: alle übrigen hatten ihr Fenster schon bei der Wahl
         if (typeof inst.isActiveIn === 'function' && !inst.isActiveIn()) continue;
         if (inst.zone === 'support' && this.isCreatureEffectSuppressed(inst)) continue;
         let ok = false;
@@ -51299,6 +51300,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       res = await this._checkPostTargetHandReactions(offen, src, {
         nurTreffer: true, innererRahmen: true, damageType: opts.damageType, dealsDamage: opts.dealsDamage !== false,
         ...(opts.schaden > 0 ? { schaden: opts.schaden } : {}), ...(opts.cannotBeNegated ? { cannotBeNegated: true } : {}),
+        ...((quelle?.zielZahl || 0) >= 2 ? { weitereZiele: true } : {}),   // Explosion Toss: Creature und Hero
       });
       if (res?.effectNegated) await this.negationsBilder(src, offen, res, { ohneZauberBilder: true });
     } finally {
@@ -55096,12 +55098,21 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /**
+   * „Affected"-Fenster für einen Effekt OHNE Zielwahl, der weder Spell, Attack noch Creature-Effekt ist (Ausrüstungs-Effekt: Future Tech Control Device). `quelle` = { name, owner, controller, … } des
+   * Handelnden. Der Aufrufer fragt danach wie immer `heroNonDamageEffectBlocked`.
+   */
+  async effektFensterAmHeld(heroSeite, heroIdx, quelle) {
+    if (this._inMctsSim || this._fastMode || this._inPostTargetWindow || this._inPostTargetReaction) return;
+    await this._heroAffectWindowFuer(heroSeite, heroIdx, { cardName: quelle.name, owner: quelle.owner, quelle });
+  }
+
   async _heroAffectWindowFuer(heroSeite, heroIdx, scope, nurAbilities = false) {
     const hero = this.gs.players[heroSeite]?.heroes?.[heroIdx];
     if (!hero?.name || !(hero.hp > 0)) return;   // Entscheidung Punkt 2: ein gefallener Held ist kein Ziel
     if (scope.sa && this.heroSideOf(heroSeite, hero) === scope.owner) return;   // eigene Surprise/Ability auf eigene Helden: kein Angebot
     if (this._affectGesehen(heroSeite, heroIdx, true, scope)) return;
-    const quelle = scope.sa ? (scope.inst || { name: scope.cardName, owner: scope.owner, controller: scope.owner, heroIdx: -1, zone: 'hand' }) : this._umgebungsQuelle(scope.owner);
+    const quelle = scope.sa ? (scope.inst || { name: scope.cardName, owner: scope.owner, controller: scope.owner, heroIdx: -1, zone: 'hand' }) : (scope.quelle || this._umgebungsQuelle(scope.owner));
     if (!quelle) return;
     this._inPostTargetWindow = true;   // Rekursionssperre wie im Zielwahl-Dispatcher (die Reaktionen zielen selbst über ihn)
     try {
@@ -55132,9 +55143,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Fenster für „would be affected by an Attack or Spell that also affects at least 1 other target" (Future Tech Weathercock, Skript-Marke `brauchtWeitereZiele`), wenn die Ziele EINZELN gewählt
    * wurden und erst jetzt feststehen (Ricochet; Spielgestalter 25.12.2026). Alle übrigen Reaktionen hatten ihr Fenster schon bei der Wahl.
+   * Brettkarten mit derselben Marke (Rook of Kings [B]) zuerst. `nurBrett`: die Ausrüstungen fragt die Karte später selbst (Ultimate Destroyer Punch: erst, wenn die Creature wirklich besiegt ist).
    */
-  async mehrzielFenster(ziele, quelle, damageType) {
-    if ((ziele || []).length < 2 || this._inMctsSim || this._fastMode || this._inPostTargetWindow || this._inPostTargetReaction) return;
+  async mehrzielFenster(ziele, quelle, damageType, { nurBrett = false } = {}) {
+    if ((ziele || []).length < 2) return;
+    await this._checkPostTargetBoardReactions(ziele.filter(t => t && this.istTarget(t)), quelle, { damageType, dealsDamage: true, nurMehrziel: true });
+    if (nurBrett || this._inMctsSim || this._fastMode || this._inPostTargetWindow || this._inPostTargetReaction) return;
     for (const t of ziele) {
       if (t?.type !== 'hero' || this.hasEffectImmunity(t.owner, t.heroIdx, quelle)) continue;
       this._inPostTargetWindow = true;
@@ -55650,7 +55664,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             // Als Ruling (Al 26.10., Winged Skeleton): aus der allgemeinen Zielwahl (`ausZielwahl`) sehen auch ausgerüstete/Brett-Reaktionen die gewählten KREATUREN nur mit
             // `postTargetKreaturWahl: true` (wie die Handreaktionen oben); alle übrigen sehen weiter nur Helden.
             targetedHeroes = (_nurHelden && !script.postTargetKreaturWahl) ? _nurHelden : targetedHeroesAlle;
-            const rxOpts = { damageType, dealsDamage, anzahlGewaehlt: _anzahlGewaehlt, heroChoiceIsCost: opts.heroChoiceIsCost === true, inst: rxInst, heroIdx: hi, heroOwner: seite, ...(opts.affect ? { affect: true } : {}), ...(opts.weitereZiele === true || this._folgeTrefferLaeuft() ? { weitereZiele: true } : {}) };
+            const rxOpts = { damageType, dealsDamage, anzahlGewaehlt: _anzahlGewaehlt, heroChoiceIsCost: opts.heroChoiceIsCost === true, inst: rxInst, heroIdx: hi, heroOwner: seite, ...(opts.affect ? { affect: true } : {}), ...(opts.weitereZiele === true || (sourceCard?.zielZahl || 0) >= 2 || this._folgeTrefferLaeuft() ? { weitereZiele: true } : {}) };
             if (script.postTargetCondition
                 && !script.postTargetCondition(this.gs, pi, this, targetedHeroes, sourceCard, rxOpts)) continue;
 

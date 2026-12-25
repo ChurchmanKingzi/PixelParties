@@ -20,6 +20,7 @@
 //    is in hand.
 // ═══════════════════════════════════════════
 
+const { gleichnamige } = require('./_hooks');
 const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME = 'Shanty Harpyformer';
@@ -134,7 +135,7 @@ module.exports = {
     await engine._delay(400);
 
     // ── Step 3: search deck for a copy and add to hand
-    const found = await engine.searchDeckForNamedCard(pi, revealedName, CARD_NAME);
+    const found = await engine.searchDeckForNamedCard(pi, gleichnamige(ps.mainDeck, revealedName)[0] || revealedName, CARD_NAME);
 
     if (!found) {
       engine.log('shanty_not_found', { player: ps.username, card: revealedName });

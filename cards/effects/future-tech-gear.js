@@ -109,7 +109,7 @@ module.exports = {
   },
 };
 
-/** Gemeinsamer Ablauf beider Hooks. */
+/** Gemeinsamer Auslöser aller Wege. */
 async function ausloesen(ctx) {
       const engine = ctx._engine;
       const gs = engine.gs;
@@ -127,6 +127,17 @@ async function ausloesen(ctx) {
 
       // „The first time every turn" — EINE Sperre fuer beide Wege.
       if (!engine.claimHOPT('ft-gear-fired', owner)) return;
+
+      // Gemahlen wird erst, wenn der auslösende Effekt ganz fertig ist: Lamp, Database oder „draw 3 cards" bringen ihre Karten in EINEM Vorgang auf die Hand — sonst fielen die
+      // übrigen (schon gewählten) Karten in die Ablage oder das Deck wäre mitten im Ziehen leer.
+      const inst = ctx.card;
+      engine.queuePostChainAction(() => engine.alsEinEffekt(() => mahlen(engine, inst, owner)), { gleichDanach: true });
+}
+
+/** Die Wirkung: `2 × Gears in der eigenen Ablage` Karten vom Deck des Gegners. */
+async function mahlen(engine, inst, owner) {
+      const gs = engine.gs;
+      const oi = engine.opponentOf(owner);
 
       const menge = JE_KOPIE * zaehleInAblage(gs, owner, CARD_NAME);
       if (menge <= 0) {
@@ -159,12 +170,12 @@ async function ausloesen(ctx) {
       // Von OBEN — der Text sagt „from the top of their deck". Der
       // Helfer animiert den Flug und feuert `onMill` (Als Regel 21.8.:
       // jede Bewegung zwischen Stapeln wird animiert).
-      await engine.actionMillCards(oi, menge, { source: CARD_NAME });
+      await engine.actionMillCards(oi, menge, { source: CARD_NAME, sourceOwner: owner });
 
       engine.log('ft_gear', {
         player: gs.players[owner]?.username, target: ops?.username,
         milled: (ops?.discardPile || []).length - vorher, requested: menge,
       });
       engine.sync();
-      await zweiterAutoLauf(engine, ctx.card, hoptStempel(gs, 'ft-gear-fired', owner), () => ausloesen(ctx));
+      await zweiterAutoLauf(engine, inst, hoptStempel(gs, 'ft-gear-fired', owner), () => mahlen(engine, inst, owner));
 }
