@@ -204,6 +204,7 @@ function _collectBoardTargets(gs, engine, pi) {
 async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sourceName, opts = {}) {   // `opts.flightStyle` (Standard 'windstorm'; `null` = Standardflug) / `opts.delayMs` (Standard 1200) — Expedition nutzt den Baustein
   const gs = engine.gs;
   if (inst.counters?._skulltop) return false;   // Skulltop Castle: markierte Karten können nicht ins Deck gemischt werden
+  if (inst.zone === 'support' && !engine.cardInstances.includes(inst)) return false;   // inzwischen vom Brett (Träger im Zielfenster gefallen): kein zweites Mal
   // „Unaffected by all cards and effects" (Cardinal Beasts, Golden Wings gegen den Gegner): bleibt liegen, wie bei `actionMoveCard`.
   if (inst.zone === 'support' && engine.isOmniImmune?.(inst, opts.sourceOwner)) {
     engine.log('cardinal_immune_block', { card: inst.name, by: sourceName, action: 'return_to_deck' });

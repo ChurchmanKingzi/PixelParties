@@ -123,7 +123,7 @@ module.exports = {
         if (!out && (engine._negierteBeschwoerungen || 0) === negiertVorher) break;   // negiert (Off Duty): die Creature gilt als beschworen
         summoned++;
         await engine.runHooks('onAnyActionResolved', {
-          actionType: 'creature', playerIdx: pi, cardName: res.cardName, playedCardName: res.cardName, heroIdx: zone.heroIdx,
+          actionType: 'creature', playerIdx: pi, cardName: res.cardName, playedCardName: res.cardName, heroIdx: zone.heroIdx, heroOwner: zone.owner,
           isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true, _imEffekt: true,
         });
       }

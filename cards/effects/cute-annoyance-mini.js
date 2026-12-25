@@ -338,7 +338,7 @@ module.exports = {
     });
     await engine.runHooks('onAdditionalActionUsed', {
       actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-      cardName: chosenName, heroIdx: slot.heroIdx,
+      cardName: chosenName, heroIdx: slot.heroIdx, heroOwner: feld,
       _skipReactionCheck: true,
     });
 

@@ -57,7 +57,7 @@ module.exports = {
       }
 
       engine._broadcastEvent('butterfly_cloud_animation', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx, targets: animTargets,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx, targets: animTargets,
       });
       await engine._delay(1400);
 

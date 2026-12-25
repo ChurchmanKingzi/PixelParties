@@ -493,7 +493,7 @@ module.exports = {
         });
         await engine.runHooks('onAdditionalActionUsed', {
           actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-          cardName: c.name, heroIdx: chosenSlot.heroIdx,
+          cardName: c.name, heroIdx: chosenSlot.heroIdx, heroOwner: chosenSlot.owner,
           _skipReactionCheck: true,
         });
         // ausgeführte Zusatzaktion melden (Hat of Madness, Pharaoh …; Mission-Ladung) — wie Necromancy

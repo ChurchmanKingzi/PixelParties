@@ -14046,7 +14046,7 @@ async function doConfirmPotion(room, pi, { selectedIds }) {
   //   Ziele steht jetzt EINMAL in `engine.applyRedirectWindows`.
   // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt — auch eine Quelle mit `cannotBeRedirected` (Acid Vial) oeffnet das Fenster: die Umleiter werden angeboten
   // (Hinweis in der Frage), die Umleitung selbst findet nicht statt (`config.cannotBeRedirected` → `_noRedirectOutcome` in `_checkTargetRedirectOnce`).
-  {
+  if (!script.eigenesHeldenZielfenster) {   // Sword in a Bottle öffnet das Umleitungsfenster selbst, mit dem gewählten Hero als Angreifer (Truth-Seeing Eye) — sonst fragten die Umleiter zweimal
     const srcInst = { name: potionName, owner: pi, controller: pi, heroIdx: -1, zone: 'hand' };
     try {
       selectedIds = await room.engine.applyRedirectWindows(

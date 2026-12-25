@@ -95,7 +95,7 @@ module.exports = {
       const tgtHeroIdx = tInst ? tInst.heroIdx : target.heroIdx;
       const tgtZoneSlot = tInst ? tInst.zoneSlot : undefined;
       engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx,
         targetOwner: target.owner, targetHeroIdx: tgtHeroIdx,
         targetZoneSlot: tgtZoneSlot,
         emoji: '🤜',

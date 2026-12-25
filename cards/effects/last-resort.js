@@ -142,7 +142,7 @@ module.exports = {
         // darauf ohnehin.
         const zielSlot = ziel.type === 'hero' ? -1 : ziel.slotIdx;
         engine._broadcastEvent('play_ram_animation', {
-          sourceOwner: pi, sourceHeroIdx: heroIdx,
+          sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx,
           targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
           targetZoneSlot: zielSlot,
           cardName: nutzer.name, duration: 1200,

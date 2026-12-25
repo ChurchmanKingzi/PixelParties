@@ -78,7 +78,7 @@ module.exports = {
           return { id: `equip-${s}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: s, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst };
         });
         const gewaehlt = await engine.promptEffectTarget(opp, kandidaten, {
-          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true, gegnerWahl: true,
+          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true, gegnerWahl: true, klonFragtNeu: true,   // Clone: das Angebot gilt der Kopie neu
           description: `Defeat any number of your Creatures? Each Creature you keep adds ${PRO_KREATUR} damage to the Tail Slap.`,
           confirmLabel: '🐍 Defeat selected', confirmClass: 'btn-danger',
           cancellable: true, minRequired: 0, maxTotal: kandidaten.length,

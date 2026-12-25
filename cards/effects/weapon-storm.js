@@ -110,7 +110,7 @@ module.exports = {
       // Waffen-Barrage vom Nutzer zum Ziel (v805, Als Vorgabe: 10-20
       // Schwerter/Speere/Aexte als Strahl).
       engine._broadcastEvent('play_weapon_barrage', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx,   // Brettseite: übernommener Hero wirft selbst
         targetOwner: target.owner, targetHeroIdx: target.heroIdx, targetZoneSlot: impactSlot,
         count: Math.min(20, Math.max(10, 8 + res.sent * 3)),
       });

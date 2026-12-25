@@ -251,7 +251,7 @@ module.exports = {
       // `.projectile-love-trail`).
       const PROJECTILE_MS = 1100;
       engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: pi,
+        sourceOwner: ctx.cardHeroOwner ?? pi,
         sourceHeroIdx: ctx.cardHeroIdx,
         targetOwner: heroSeite,
         targetHeroIdx: sel.heroIdx,

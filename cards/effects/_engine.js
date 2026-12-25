@@ -6437,8 +6437,10 @@ class GameEngine {
             const base = String(config.baseDamage);
             const est = String(estDmg);
             const bonusNote = ` (${base}+${estDmg - config.baseDamage})`;
-            if (config.description) config.description = config.description.split(base).join(est + bonusNote);
-            if (config.confirmLabel) config.confirmLabel = config.confirmLabel.split(base).join(est);
+            // Nur die Schadenszahl selbst: die Zahl vor „damage" (sonst die erste gleiche) — nicht dieselbe Ziffer in „1 × 50", „+ 50 × 2 Creatures" oder „30 dmg/turn".
+            const vorDamage = new RegExp(`(?<![\\d.])${base}(?![\\d.]*\\d)(?=[^.\\d\\n]*\\bdamage)`), ganz = new RegExp(`(?<![\\d.])${base}(?!\\d)`);
+            if (config.description) config.description = config.description.replace(vorDamage.test(config.description) ? vorDamage : ganz, est + bonusNote);
+            if (config.confirmLabel) config.confirmLabel = config.confirmLabel.replace(ganz, est);
           }
         }
 
@@ -10425,6 +10427,11 @@ class GameEngine {
     const held = this.gs.players[seite]?.heroes?.[heroIdx];
     const regel = held?.name && held !== ziel ? this.heroScript(held)?.attackAffectsTarget : null;
     return typeof regel !== 'function' || this._isHeroEffectSilenced(seite, heroIdx) || !!regel(this, ziel);
+  }
+
+  /** Clone: diese Wahl ist kein „target" der Karte (Kosten wie Weapon Storms Artifacts/Abilities, Beute, freie Zone; `klonFragtNeu`: das Angebot an den Gegner bei Tail Slap) — die Kopie fragt sie neu, statt die alte Antwort zu wiederholen. */
+  _klonWahlNeu(validTargets, config) {
+    return !!config?.klonFragtNeu || !(validTargets || []).some(t => this.istTarget(t));
   }
 
   /** `wirker` = `{ seite, heroIdx }` des Helden, der die Karte benutzt (Brettseite + Index; `null` = unbekannt/heldenlos) — parallel in `_resolvingPlayWirker`, Leser: `laufenderWurf`. */
@@ -15542,9 +15549,13 @@ class GameEngine {
       return rest;
     });
 
+    // Clone: „the same target(s)" — die Kopie wiederholt die Kette des Originals (soweit die Ziele noch stehen), der Gegner wählt nicht neu.
+    const titel = opts.title || 'Chain Lightning', wg = this.gs._klonWiedergabe, ra = this.gs._klonAufnahme;
+    const alt = wg && !this.fremdImGuss() ? wg.queue.findIndex(e => e.kette && e.title === titel && e.von === playerIdx) : -1;
+    if (alt >= 0) return wg.queue.splice(alt, 1)[0].ids.map(id => targets.find(t => t.id === id)).filter(Boolean);
     const result = await this.promptGeneric(playerIdx, {
       type: 'chainTargetPick',
-      title: opts.title || 'Chain Lightning',
+      title: titel,
       targets: clientTargets,
       damages,
       heroesFirst: opts.heroesFirst || false,
@@ -15585,6 +15596,7 @@ class GameEngine {
     if (!praefixGilt || gewaehlt.length !== wunsch.length) {
       this.log?.('chain_pick_corrected', { title: opts.title || 'Chain Lightning', requested: wunsch.length, applied: gewaehlt.length });
     }
+    if (ra && !wg && !this.fremdImGuss() && gewaehlt.length) ra.eintraege.push({ title: titel, ids: gewaehlt.map(t => t.id), insts: Object.fromEntries(gewaehlt.filter(t => t.cardInstance).map(t => [t.id, t.cardInstance.id])), von: playerIdx, kette: true });
     // Re-match targets by id to get full data (cardInstance etc.)
     return gewaehlt;
   }
@@ -19808,6 +19820,11 @@ class GameEngine {
   }
 
   async _actionMoveCardKern(cardInstance, toZone, toHeroIdx, toSlot, opts = {}) {
+    // Eine vor einer Zielwahl gemerkte Karte kann inzwischen vom Brett sein (Javelin Throw: Booby Trap besiegt den Werfer, seine Ausrüstung liegt schon in der Ablage) — sie geht nicht ein zweites Mal.
+    if (cardInstance?.zone === ZONES.SUPPORT && !this.cardInstances.includes(cardInstance)) {
+      this.log('move_skipped', { card: cardInstance.name, to: toZone, reason: 'already_left' });
+      return;
+    }
     const _verfehltVorher = this._ablageVerfehltNr || 0;   // s. `_ablageUmleitungVerfolgen`: gelöscht statt abgelegt?
     // ★ HELD ALS KREATUR (Hulijing, 24.10.): die aufgelegte Kreatur verlässt ihren Helden nie über eine Zonenbewegung — Zerstören/Ablegen/Löschen besiegt den HELDEN
     // (die Karte bleibt bis zum Zugende), jedes andere Ziel läuft ins Leere.
@@ -30460,6 +30477,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const cd = cardDB[cardName];
       if (!cd || !ACTION_TYPES.includes(cd.cardType)) continue;
       if (statusSperrt(cd, cardName)) continue;
+      if (!opts.beliebigerHeld && loadCardEffect(cardName)?.playsWithoutHero) continue;   // Backstab: keine Aktion DIESES Heroes (nur, wenn irgendein Hero handeln darf)
       // Reaction subtype: never proactively playable. Fireshield, Bamboo
       // Shield, etc. should NOT appear in additional-action prompts
       // (Coffee, Fortify, performImmediateAction, …) — they're reactive
@@ -33170,6 +33188,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Der Guss ist eine ZUSATZAKTION (Chaos-Diamond): Duigno („cannot perform
       // any other additional Actions") sperrt sie; Mission of the Light Brigade nur ohne freie Ladung (14.12.2026).
       if (alsZusatzaktion && this.zusatzaktionGesperrt(playerIdx, { ohneMission })) return false;
+      if (loadCardEffect(cardName)?.playsWithoutHero) return false;   // Backstab führt ein Hero des GEGNERS aus, kein bestimmter eigener („use an Attack … with it": Nieht, Taio)
       return !!this.validateActionPlay(playerIdx, cardName, -1, heroIdx, ['Spell', 'Attack'], {
         sofortGuss: true,
         ...(ausHand ? { ausHand: true } : {}),   // die Karte kommt aus der Hand: Hand-Spielsperre gilt
@@ -33514,6 +33533,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!ps || !cd || (cd.cardType !== 'Spell' && cd.cardType !== 'Attack')) return false;
       if (alsZusatzaktion && (this.areActionsBlocked(playerIdx) || this.zusatzaktionGesperrt(playerIdx))) return false;
       const script = loadCardEffect(cardName);
+      if (script?.playsWithoutHero) return false;   // Backstab: siehe `kannSofortWirken` (Friedhelm, Love Shot: „… with this Hero/it")
       if (script?.oncePerGame && !script.isSurprise && ps._oncePerGameUsed?.has(script.oncePerGameKey || cardName)) return false;
       const fremd = heroOwner !== playerIdx;
       if (!this._mitWirker(playerIdx, heroIdx, fremd ? heroOwner : null, () => this.spielbedingungErfuellt(script, playerIdx, true))) return false;   // „the user" (Alliance, Intrude …) ist auch der übernommene Hero
@@ -34323,7 +34343,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const { seite: heldSeite, heroIdx: hi, hero } of this._zusatzaktionsHelden(playerIdx)) {
       const fremdHeld = heldSeite !== playerIdx;
 
-      let heroEligible = this.getHeroEligibleActionCards(playerIdx, hi, fremdHeld ? heldSeite : null);
+      let heroEligible = this.getHeroEligibleActionCards(playerIdx, hi, fremdHeld ? heldSeite : null, { beliebigerHeld: true });
       if (config.allowedCardTypes) {
         heroEligible = heroEligible.filter(name => {
           const cd = cardDB[name];
@@ -43089,6 +43109,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const t = validTargets.find(x => !x.ineligible && require('./_alice-shared').nurKopien(this, x, i => i.id === _infFz.festesZiel));
       return t ? [t.id] : [];
     }
+    config = this._augeAmWirker(playerIdx, config);   // Truth-Seeing Eye: Attacks/Spells mit eigener Zielliste (Ricochet, Ultimate Destroyer Punch, Midnight Assault …)
     // ★ Alices Kreaturen-Stapel (4.12.2026): bei Mehrfach-Zielwahl je Kopie ein eigenes Ziel (`_alice-shared.kopienZieleAnbieten`; nur Mensch, nicht im Trockenlauf),
     // VOR den Sperr-Markierungen unten, damit jede Kopie ihren eigenen Schutz bekommt. `_zielwahlAbschliessen` fuehrt die Wahl zurueck (`kopienZieleAufloesen`).
     if (!config._sondeListe && !config._waehlbarProbe && !this.gs._klonWiedergabe) require('./_alice-shared').kopienZieleAnbieten(this, validTargets, playerIdx, config);
@@ -43140,7 +43161,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.markiereBlindGesperrte(validTargets, playerIdx, config);
     this.markiereAndroGesperrte(validTargets, playerIdx, config);   // Androphobia: keine ANDEREN Helden als Ziel
     // Erzwungene Aufloesung (v741) — s. `promptGeneric`.
-    if (this._forceNonCancellable > 0 && config?.cancellable) {
+    if (this._forceNonCancellable > 0 && config?.cancellable && !this._verzichtWahl(config)) {
       config = { ...config, cancellable: false };
     }
     // ★ Abbruch heisst hier „zurueck" (v976) — s. `promptGeneric`.
@@ -43258,7 +43279,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Seit v573 lesen beide Prompt-Eingaenge denselben Helfer, damit ein
     // zweiter Zwangs-Kontext (Copy Device) nicht an einem der beiden
     // vorbeilaeuft.
-    if (this._promptsForceCommit(playerIdx)) {
+    if (this._promptsForceCommit(playerIdx) && !this._verzichtWahl(config)) {
       config = { ...config, cancellable: false };
     }
     // CPU auto-response: resolve immediately. Pass playerIdx through so
@@ -43308,10 +43329,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ist keines mehr waehlbar, bleibt die Wahl leer (die Kopie hat dann kein Ziel). Danach laufen Schutz-/Umlenk-Fenster wie bei jeder Wahl.
     {
       const wg = this.gs._klonWiedergabe;
-      if (wg && playerIdx === wg.pi && !this.fremdImGuss()) {
-        const k = wg.queue.findIndex(e => e.title === (config.title || ''));
+      if (wg && !this.fremdImGuss() && !this._klonWahlNeu(validTargets, config)) {
+        const gleiche = (e) => e.title === (config.title || '') && (e.von ?? wg.pi) === playerIdx;
+        const k = wg.queue.findIndex(gleiche);
+        if (k < 0 && wg.gehabt?.some(gleiche)) return [];   // alle Ziele des Originals sind verbraucht (Ricochet): die Kopie bekommt keine neuen
         if (k >= 0) {
           const e = wg.queue.splice(k, 1)[0];
+          (wg.gehabt || (wg.gehabt = [])).push(e);
           const ok = new Set(_waehlbar.map(t => t.id));
           const ids = e.ids.filter(id => ok.has(id));
           this.log('clone_replay_target', { title: config.title || '', wanted: e.ids, used: ids });
@@ -43634,10 +43658,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // dieselben Ziele bekommt. Nur die Wahl des Wirkers, nur wirkliche Auswahlen, und nicht waehrend einer Wiedergabe (eine Kopie zeichnet nichts auf).
     {
       const ra = this.gs._klonAufnahme;
-      if (ra && !this.gs._klonWiedergabe && playerIdx === ra.pi && !this.fremdImGuss() && Array.isArray(picked) && picked.length > 0) {
+      if (ra && !this.gs._klonWiedergabe && !this.fremdImGuss() && !this._klonWahlNeu(validTargets, config) && Array.isArray(picked) && picked.length > 0
+          && (playerIdx === ra.pi || (!this._inRedirectWindow && !this._inPostTargetWindow && (config.source || config.title) === ra.name))) {   // auch die Ziele, die der Gegner für DIESE Karte wählt (Ricochet, Duel)
         const insts = {};   // „the same target(s)": die konkrete Karte, nicht ihr Platz (rückt eine andere nach, ist das Ziel erloschen)
         for (const id of picked) { const t = validTargets.find(x => x && x.id === id); const ci = t && (t.cardInstance || t._cardInstance); if (ci) insts[id] = ci.id; }
-        ra.eintraege.push({ title: config.title || '', ids: picked.slice(), insts });
+        ra.eintraege.push({ title: config.title || '', ids: picked.slice(), insts, von: playerIdx });
       }
     }
     const _pickedRoh = await this._disambiguateStackedTargets(playerIdx, validTargets, picked, config);
@@ -44807,6 +44832,20 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * `promptEffectTarget` kennt keine Quellinstanz: der Wirker ist der Hero der gerade auflösenden Attack/des Spells (`_resolvingPlayWirker`). Trägt er ein Truth-Seeing Eye (oder ignoriert die
+   * Karte Wahlsperren), gelten die Sperren für SEINE Zielwahlen nicht — wie in `promptDamageTarget`/`promptMultiTarget`. Wahlen des Gegners und fremder Effekte mitten darin bleiben unberührt.
+   */
+  _augeAmWirker(playerIdx, config) {
+    if (config?._truthSeeingEye || config?.ignoreUntargetable || this._inRedirectWindow || this._inPostTargetWindow || this.fremdImGuss()) return config;
+    const namen = this.gs._resolvingPlayStack || [], name = namen[namen.length - 1], w = (this.gs._resolvingPlayWirker || [])[namen.length - 1];
+    if (!name || !w || !String(config?.source || config?.title || '').startsWith(name)) return config;
+    const held = this.gs.players[w.seite]?.heroes?.[w.heroIdx];
+    if (!held?.name || this.heroSideOf(w.seite, held) !== playerIdx) return config;
+    if (!this._sourceIgnoresTargetingRestrictions({ name, owner: playerIdx, controller: playerIdx, heroIdx: w.heroIdx, heroOwner: w.seite })) return config;
+    return { ...config, ignoreUntargetable: true, _truthSeeingEye: true };
+  }
+
+  /**
    * Darf der Schaden dieser Quelle NICHT umgeleitet werden? Die eine Auslegung für alle Schadens-Umleiter (Bubbles, Gigantisaur Brachion, Johanna, Mean Cute Cat, Prophecy of Tempeste):
    * `extra` (Merkmal am Schaden selbst), `cannotBeRedirected` an Quelle oder Quellskript (Acid Vial, Glasowt) oder ein Attack/Spell eines Heroes mit Truth-Seeing Eye.
    */
@@ -44825,6 +44864,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const owner = sourceCard.controller ?? sourceCard.owner ?? -1;
     const heroIdx = sourceCard.heroIdx ?? -1;
     if (owner < 0 || heroIdx < 0) return false;
+    const feld = isSeat(this, sourceCard.heroOwner) ? sourceCard.heroOwner : owner;   // Brettseite des ausführenden Heroes: bei einem übernommenen zählt SEIN Auge, nicht das des eigenen Heroes auf demselben Platz
     // Source must be an actual Attack or Spell card — not a Creature /
     // Artifact / Hero effect (effective data handles type overrides
     // fall back to the static DB by name).
@@ -44836,7 +44876,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const inst of this.cardInstances) {
       if (inst.name !== 'Truth-Seeing Eye') continue;
       if (inst.zone !== 'support') continue;
-      if ((inst.controller ?? inst.owner) !== owner) continue;
+      if (this.physicalSide(inst) !== feld) continue;
       if (inst.heroIdx !== heroIdx) continue;
       if (inst.faceDown) continue;
       if (inst.counters?.negated && !this._creatureNegationProof(inst)) continue;
@@ -45710,6 +45750,16 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Eine erzwungene Auflösung (Friedhelm, Kohta, Learning …) verbietet den ABBRUCH der Karte, nicht das Aufhören bei „any number" („✓ Done", Weapon Storm) und nicht den
+   * Verzicht auf ein „you may", das erst NACH dem Treffer der laufenden Attack/des laufenden Spells kommt (Thieving Strike, Loot the Princess): solche Wahlen bleiben ablehnbar.
+   */
+  _verzichtWahl(cfg) {
+    if (/\b(done|stop)\b/i.test(cfg?.cancelLabel || '')) return true;
+    const log = this.gs?._spellDamageLog;
+    return !!log?._karte && !this.fremdImGuss() && (log._treffer || []).some(t => t.art);
+  }
+
+  /**
    * ★ W82 (Sinister Idol, Al): das KETTENFENSTER einer Ability-AKTIVIERUNG für Wege außerhalb von `doActivateFreeAbility`/`doActivateAbility` (Sofort-Zusatzaktion, Secret Lab Entrance, …).
    * Initialglied der Kette (`cardType 'Ability'`, `fromBoard`, `abilityZone`), danach das Surprise-Fenster `_checkSurpriseOnAbilityActivation`, danach wird die Stufe NEU gelesen
    * (Idol nimmt die oberste Kopie weg). Der Aufrufer löst auf `stufe` auf, setzt `ctx.kostenStufe = level` (Kosten bleiben die der Stufe beim Aktivieren) und führt die Auflösung bei
@@ -46499,7 +46549,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // gerade zugesagt, und ein Abbruch mittendrin haette den Auftritt
     // und die Rundensperre schon verbraucht. Die Wahl WELCHES Ziel /
     // welcher Modus bleibt; nur der Abbruchknopf faellt weg.
-    if (this._forceNonCancellable > 0 && promptData && promptData.cancellable) {
+    if (this._forceNonCancellable > 0 && promptData && promptData.cancellable && !this._verzichtWahl(promptData)) {
       promptData = { ...promptData, cancellable: false };
       delete promptData.cancelLabel;
     }
@@ -46540,7 +46590,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // pickers opened by the caster during a Learning-cast spell can't
     // be cancelled. Scoped to the caster: opponent reaction confirms in
     // the same window (Anti-Magic, surprises) stay cancellable.
-    if (this._promptsForceCommit(playerIdx) && promptData) {
+    if (this._promptsForceCommit(playerIdx) && promptData && !(promptData.cancellable && this._verzichtWahl(promptData))) {
       promptData = { ...promptData, cancellable: false };
     }
     promptData = this._galeriePflichtDeckeln(promptData);
@@ -48439,10 +48489,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _checkSurpriseAfterDamage(target, source, amount, type, opts = {}) {
     if (this._surpriseNestingBlocked()) return null;
     if (!target || !(amount > 0)) return null;
-    if (this._angriffOhneSurprises(source, type)) return null;
     const targetOwner = this._findHeroOwner(target);
     if (targetOwner < 0) return null;
     const targetHeroIdx = (this.gs.players[targetOwner]?.heroes || []).indexOf(target);
+    if (this._angriffOhneSurprises(source, type, this.surpriseKontrolleur(targetOwner, targetHeroIdx))) return null;
     if (targetHeroIdx < 0) return null;
 
     // Schluesselnamen wie in den uebrigen sourceInfo-Objekten
@@ -53454,7 +53504,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Phalanx Pike: equipped hero's Attacks do not trigger Surprises.
     // Gated on damageType === 'attack' so the same hero's Spells, Hero
     // effects, Creature activations etc. still open the window normally.
-    if ((opts.damageType === 'attack' || (!opts.damageType && sourceCard && this._zaehltAlsArt(sourceCard) === 'attack')) && this._angriffOhneSurprises(sourceCard, 'attack')) return null;   // W39a
+    if ((opts.damageType === 'attack' || (!opts.damageType && sourceCard && this._zaehltAlsArt(sourceCard) === 'attack')) && this._angriffOhneSurprises(sourceCard, 'attack')) {   // W39a
+      const seite = (t) => (t.type === 'hero' ? this.surpriseKontrolleur(t.owner, t.heroIdx) : this.zielSeite(t, t.owner));
+      targetedHeroes = targetedHeroes.filter(t => t && !this._angriffOhneSurprises(sourceCard, 'attack', seite(t)));   // Heart-Shaped Bow: Surprises des eigenen Spielers bleiben
+      if (targetedHeroes.length === 0) return null;
+    }
     // NOTE: we deliberately do NOT bail out on `_inSurpriseResolution` here.
     // That flag goes up whenever ANY surprise is mid-resolution, which used
     // to block e.g. Spider Avalanche from firing on the attacker when a
@@ -53799,10 +53853,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Phalanx Pike / Heart-Shaped Bow: Angriffe DIESES Helden (Brettseite des Handelnden zuerst: `heroOwner`) öffnen kein Surprise-Fenster — weder bei der Zielwahl
    * noch bei Schaden („would be dealt damage": Banner Bearer, Aquatic Shield …) noch danach (Cybug ANTS).
    */
-  _angriffOhneSurprises(source, damageType) {
+  _angriffOhneSurprises(source, damageType, reaktor = null) {
     if (damageType !== 'attack' || !source) return false;
     const feld = source.heroOwner ?? source.controller ?? source.owner ?? -1;
-    return !!this.gs.players[feld]?.heroes?.[source.heroIdx ?? -1]?._skipAttackSurprises;
+    const held = this.gs.players[feld]?.heroes?.[source.heroIdx ?? -1];
+    if (!held?._skipAttackSurprises) return false;
+    // Heart-Shaped Bow: nur „your OPPONENT's Surprises" — die Surprises des Spielers, der den Angreifer kontrolliert, bleiben (Attack auf ein eigenes Ziel, Backstab). Phalanx Pike sperrt alle.
+    return !!held._skipEigeneSurprises || reaktor == null || reaktor !== this.heroSideOf(feld, held);
   }
 
   /**
@@ -53813,14 +53870,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     const l = this._currentEffectSource;
     if (!l || !hasCardType(this._getCardDB()[l.cardName], 'Attack')) return false;
     const inst = l.instId != null ? this.cardInstances.find(c => c.id === l.instId) : null, q = inst || l;
-    if (!this._angriffOhneSurprises(q, 'attack')) return false;
-    // Die eigenen (Aquatic Spear …) hält nur Phalanx Pike auf („does not trigger Surprises"), nicht Heart-Shaped Bow („your OPPONENT'S Surprises").
-    return reaktor !== l.owner || !!this.gs.players[q.heroOwner ?? q.controller ?? q.owner]?.heroes?.[q.heroIdx]?._skipEigeneSurprises;
+    if (!this._angriffOhneSurprises(q, 'attack', reaktor)) return false;
+    return true;   // die eigenen (Aquatic Spear …) hält nur Phalanx Pike auf, nicht Heart-Shaped Bow (`_angriffOhneSurprises` mit `reaktor`)
   }
 
   async _checkDamageSurpriseWindow(targetInfo, dmgInfo) {
     if (!targetInfo) return null;
-    if (this._angriffOhneSurprises(dmgInfo?.source, dmgInfo?.damageType)) return null;
+    if (this._angriffOhneSurprises(dmgInfo?.source, dmgInfo?.damageType, targetInfo.kind === 'hero' ? this.surpriseKontrolleur(targetInfo.owner, targetInfo.heroIdx) : targetInfo.owner)) return null;
     const vorab = this._multiHitScope?._schadensSurprisen, vorabZiel = targetInfo.inst || targetInfo.hero;
     if (vorabZiel && vorab?.has(vorabZiel)) {   // schon vor dem ersten Treffer gefragt (`_schadensSurprisesVorab`)
       const res = vorab.get(vorabZiel);
@@ -67548,7 +67604,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!s?.zusatzaktionNachWahl) return false;
     if (inKette) return true;
     if (typeof s.zielZaehltAlsZusatzaktion !== 'function') return false;
-    const m = /^(hero|equip)-(\d+)-(\d+)(?:-(\d+))?$/.exec(this.gs._klonAufnahme?.eintraege?.[0]?.ids?.[0] || '');
+    const m = /^(hero|equip)-(\d+)-(\d+)(?:-(\d+))?$/.exec((this.gs._klonAufnahme?.eintraege || []).find(e => (e.von ?? pi) === pi)?.ids?.[0] || '');
     if (!m) return false;
     try { return !s.zielZaehltAlsZusatzaktion(this, { pi, heroIdx, heroOwner, ziel: { type: m[1], owner: +m[2], heroIdx: +m[3], slotIdx: m[4] === undefined ? -1 : +m[4] } }); }
     catch (err) { console.error('[zielZaehltAlsZusatzaktion]', cardName, err.message); return false; }

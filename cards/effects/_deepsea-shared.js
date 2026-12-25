@@ -261,7 +261,7 @@ function hasBounceableDeepsea(gs, playerIdx) {
  *   oder ein Token): daran hängt „If you do, …".
  */
 async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) {
-  if (!inst || inst.zone !== 'support') return { returned: false };
+  if (!inst || inst.zone !== 'support' || !engine.cardInstances.includes(inst)) return { returned: false };   // inzwischen vom Brett (ausgetragen): kein zweites Mal
   engine.leiheBeenden?.(inst);   // mitten in einem geliehenen Effekt (Singing …): sie geht auf die Hand ihres Kontrolleurs, nicht des Nutzers
   const gs = engine.gs;
   // Styx 28.9.: geliehene Helden der Gegenspalte. Eine ueber einen

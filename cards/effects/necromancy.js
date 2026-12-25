@@ -493,7 +493,7 @@ module.exports = {
     });
     await engine.runHooks('onAdditionalActionUsed', {
       actionType: 'creature', source: 'Necromancy', playerIdx: pi,
-      cardName: creatureName, heroIdx: hi,
+      cardName: creatureName, heroIdx: hi, heroOwner: feld,
       _skipReactionCheck: true,
     });
 

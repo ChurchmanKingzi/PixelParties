@@ -14,12 +14,10 @@ module.exports = {
     // Danach sperrt der `_maxActionsPerTurn`-Vertrag ihn fuer alles Weitere (wie Friedhelm).
     onAnyActionResolved: (ctx) => {
       const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      const feld = ctx.cardHeroOwner ?? pi;
+      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
       const hero = engine?.gs?.players?.[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || !hero._maxActionsPerTurn) return;
-      const handelnd = ctx.heroOwner ?? ctx.playerIdx;
-      if (ctx.heroIdx !== ctx.cardHeroIdx || (handelnd !== pi && handelnd !== feld)) return;
+      if (ctx.heroIdx !== ctx.cardHeroIdx || (ctx.heroOwner ?? ctx.playerIdx) !== feld) return;   // Brettseite + Platz (wie Friedhelm)
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },
     // Beschwörungen „as an additional Action", die nur diesen Haken melden (Necromancy), zählen genauso.
