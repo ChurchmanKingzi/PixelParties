@@ -241,6 +241,7 @@ async function doAttach(engine, pi, heroIdx, hs = pi) {
 const RUNNERS = { draw: doDraw, attach: doAttach };
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   // The base form starts the stack; it never Ascends "into" anything by

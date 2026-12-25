@@ -166,14 +166,14 @@ module.exports = {
 
   hooks: {
     /**
-     * VOR dem Schaden anmelden (`entries._nachSchaden`): auch ein Stegon, der an genau diesem Treffer fällt, schlägt noch zurück („takes damage" gilt auch tödlich) —
+     * VOR dem Schaden anmelden (`engine.nachSchadenAnmelden`): auch ein Stegon, der an genau diesem Treffer fällt, schlägt noch zurück („takes damage" gilt auch tödlich) —
      * gleich, ob ihn ein Einzeltreffer oder eine Fläche trifft.
      */
     beforeCreatureDamageBatch: (ctx) => {
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support' || inst.counters?.negated || inst.counters?.nulled) return;
       const heroIdx = inst.heroIdx;
-      (ctx.entries._nachSchaden || (ctx.entries._nachSchaden = [])).push((entries) => rueckstoss(ctx, entries, heroIdx));
+      ctx._engine.nachSchadenAnmelden(ctx.entries, inst, (entries) => rueckstoss(ctx, entries, heroIdx));
     },
   },
 };

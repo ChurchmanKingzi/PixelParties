@@ -6,7 +6,7 @@
 //   10 damage to any target on the board."
 //
 //  • Je getroffenem Mut-Ant ein Auslöser (Flächenschlag auf drei = bis zu drei), Deckel 3 je Zug und Soldat
-//    (Spielgestalter 24.12.2026). Auch wenn der Soldat selbst an dem Schaden stirbt (`entries._nachSchaden`).
+//    (Spielgestalter 24.12.2026). Auch wenn der Soldat selbst an dem Schaden stirbt (`engine.nachSchadenAnmelden`).
 //  • Nur WIRKLICH genommener Schaden zählt (0 zählt nicht); auch eigener und Status-Schaden. Eine abgelehnte
 //    Gelegenheit verbraucht nichts.
 // ═══════════════════════════════════════════
@@ -59,8 +59,7 @@ module.exports = {
     beforeCreatureDamageBatch: (ctx) => {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
-      const liste = ctx.entries._nachSchaden || (ctx.entries._nachSchaden = []);
-      liste.push(async (entries) => {
+      engine.nachSchadenAnmelden(ctx.entries, ctx.card, async (entries) => {
         const n = entries.filter(e => e.inst && !e.cancelled && (e.realDealt || 0) > 0
           && (e.inst.controller ?? e.inst.owner) === pi && shared.istMutAnt(engine, e.inst.name)).length;
         for (let i = 0; i < n; i++) await gegenschlag(ctx);

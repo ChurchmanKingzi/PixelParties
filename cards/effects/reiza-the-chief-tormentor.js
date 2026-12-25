@@ -51,7 +51,17 @@ function allOpponentTargetsPoisoned(gs, oppIdx, engine) {
   return hasLivingTarget;
 }
 
+/** Die getroffene Creature: Stun und Gift unabhängig voneinander. */
+async function kreaturQuaelen(engine, inst, hero, pi) {
+  const stunApplied = await engine.applyCreatureStatus(inst, 'stunned', { sourceOwner: pi, source: hero.name });
+  if (stunApplied) engine.log('status_add', { target: inst.name, status: 'stunned', owner: engine.physicalSide(inst) });
+  const poisonApplied = await engine.applyCreatureStatus(inst, 'poisoned', { stacks: 1, addStacks: true, sourceOwner: pi, source: hero.name });   // stacks additively
+  if (poisonApplied) engine.log('poison_applied', { target: inst.name, stacks: inst.counters.poisonStacks, by: hero.name });
+  engine.log('reiza_torment', { target: inst.name, by: hero.name });
+}
+
 module.exports = {
+  trefferHooks: ['onKreaturGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
   activeIn: ['hero'],
@@ -61,6 +71,16 @@ module.exports = {
     // onAnyActionResolved hold/fizzle, onPhaseEnd cleanup, onCardLeaveZone).
     // Reiza's own `onActionUsed` below only grants the bonus.
     ...secondActionHooks,
+
+    // Creature als das eine Ziel der Attack: gleich beim Treffer, vor ihren eigenen Schadens-Auslösern (Entscheidung 71).
+    onKreaturGetroffen: async (ctx) => {
+      const engine = ctx._engine;
+      if (!engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
+      const ziel = engine.einzigesAttackZiel(ctx.ziel);
+      if (!ziel || ziel._reizaGewirkt || !ctx.attachedHero?.name) return;
+      ziel._reizaGewirkt = true;
+      await kreaturQuaelen(engine, ctx.ziel, ctx.attachedHero, ctx.cardOwner);
+    },
 
     // ── Effect 1: Single-target Attack → Stun + Poison (independent) ──
     afterSpellResolved: async (ctx) => {
@@ -81,7 +101,7 @@ module.exports = {
       // Hero must still be alive
       const ps = gs.players[pi];
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // Exactly 1 unique target was hit
       const targets = ctx.damageTargets || [];
@@ -112,29 +132,7 @@ module.exports = {
         );
         if (!inst) return;
 
-        // Stun creature (independent of poison)
-        const stunApplied = await engine.applyCreatureStatus(inst, 'stunned', {
-          sourceOwner: pi,
-          source: hero.name,
-        });
-        if (stunApplied) engine.log('status_add', {
-          target: inst.name, status: 'stunned', owner: target.owner,
-        });
-
-        // Poison creature (independent of stun) — stacks additively.
-        const poisonApplied = await engine.applyCreatureStatus(inst, 'poisoned', {
-          stacks: 1, addStacks: true,
-          sourceOwner: pi,
-          source: hero.name,
-        });
-        if (poisonApplied) engine.log('poison_applied', {
-          target: inst.name, stacks: inst.counters.poisonStacks,
-          by: hero.name,
-        });
-
-        engine.log('reiza_torment', {
-          target: inst.name, by: hero.name,
-        });
+        if (!target._reizaGewirkt) await kreaturQuaelen(engine, inst, hero, pi);   // sonst schon beim Treffer (`onKreaturGetroffen`)
       }
 
       engine.sync();

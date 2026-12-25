@@ -45,6 +45,7 @@ const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODE
 const PREIS = 2;
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   /**

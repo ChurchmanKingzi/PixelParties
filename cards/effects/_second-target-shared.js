@@ -98,7 +98,8 @@ async function zweitzielAngebot(ctx, cfg) {
 
   const ps = gs.players[pi];
   const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-  const heldHandlungsfaehig = () => !!hero?.name && hero.hp > 0
+  // Entscheidung 65: „hits exactly 1 target … a second target for the Attack to hit afterwards" ist ein Treffer-Effekt derselben Attack, keine zweite Action — Rückschaden/Frost dieses Treffers halten sie nicht auf.
+  const heldHandlungsfaehig = () => ctx.schlagStand ? !!hero?.name && !gs.result : !!hero?.name && hero.hp > 0
     && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated;
   if (!heldHandlungsfaehig()) return;
 
@@ -187,6 +188,7 @@ async function zweitzielAngebot(ctx, cfg) {
   const flagsVorher = {};
   for (const k of AKTIONS_FLAGS) flagsVorher[k] = gs[k];
   const abbruchVorher = gs._spellCancelled;
+  const weiter = ctx.schlagStand ? engine.schlagFortsetzen(hero) : null;
 
   try {
     // ★ Spielgestalter-Entscheidung 18.11.2026 („Kopien/Wiederholungen eines gespielten Zaubers öffnen Kettenfenster"): der Zweitwurf ist wie jedes „performs" ein Spielen (`engine.performKettenfenster`) —
@@ -203,6 +205,7 @@ async function zweitzielAngebot(ctx, cfg) {
   } catch (err) {
     console.error(`[Engine] ${cfg.heldName} second cast error for "${ctx.spellName}":`, err.message);
   } finally {
+    weiter?.();
     for (const k of AKTIONS_FLAGS) {
       if (flagsVorher[k] === undefined) delete gs[k];
       else gs[k] = flagsVorher[k];

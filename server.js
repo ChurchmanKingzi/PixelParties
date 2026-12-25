@@ -6550,7 +6550,7 @@ function sendGameState(room, playerIdx, extra) {
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, pi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, pi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
       moanaInselOffen: moanaInselOffen(room.engine, pi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
-      heroes: ps.heroes, abilityZones: ps.abilityZones,
+      heroes: ps.heroes.some(h => h?._schlaegtZuEnde) ? ps.heroes.map(h => (h?._schlaegtZuEnde ? { ...h, hp: 0 } : h)) : ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, pi),
       keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),   // Sparrow: Abilities dieses Helden stufen nicht durch Kopien auf (Spiegel von `engine.abilityAufstufenGesperrt`)
@@ -7947,7 +7947,7 @@ function sendSpectatorGameState(room) {
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, spi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, spi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
       moanaInselOffen: moanaInselOffen(room.engine, spi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
-      heroes: ps.heroes, abilityZones: ps.abilityZones,
+      heroes: ps.heroes.some(h => h?._schlaegtZuEnde) ? ps.heroes.map(h => (h?._schlaegtZuEnde ? { ...h, hp: 0 } : h)) : ps.heroes, abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, spi),
       keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),
@@ -10919,7 +10919,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
         // (bei Teleport ≠ `heroIdx`). Spaltengebundene Kreaturen (Clone: „when the corresponding Hero uses …") vergleichen damit.
         heroIdxWirkzeit: heroIdxPub,
         damageTargets: uniqueTargets, isSecondCast: !!gs._bartasSecondCast,
-        fremdTreffer: room.engine.spellFremdeTreffer({ casterIdx: pi, heroOwner, heroIdx }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
+        fremdTreffer: room.engine.spellFremdeTreffer({ casterIdx: pi, heroOwner, heroIdx, cardData }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
         // The provider instance whose additional-action token was just
         // consumed by THIS spell-play, or null if the spell was cast as
         // a normal action. Friendship's draw rider gates on this so it

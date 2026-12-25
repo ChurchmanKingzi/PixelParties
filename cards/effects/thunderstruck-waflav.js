@@ -41,10 +41,10 @@ async function onDefeat(ctx) {
   const heroIdx = ctx.card?.heroIdx;
   if (typeof heroIdx !== 'number' || heroIdx < 0) return;
   const self = engine.gs.players[seite]?.heroes?.[heroIdx];
-  if (!hatEffekt(self, CARD_NAME) || self.hp <= 0) return;
+  if (!hatEffekt(self, CARD_NAME) || (self.hp <= 0 && !ctx.schlagStand)) return;
 
   // "place 1 Evolution Counter on it"
-  W.addEvo(engine, seite, heroIdx, 1, CARD_NAME);
+  if (self.hp > 0) W.addEvo(engine, seite, heroIdx, 1, CARD_NAME);
   engine.sync();
 
   // "and choose any target on the board and Stun it for 1 turn"
@@ -83,6 +83,7 @@ async function onDefeat(ctx) {
 }
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   // ── Ascension ──

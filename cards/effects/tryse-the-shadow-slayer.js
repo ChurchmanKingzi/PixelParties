@@ -152,6 +152,7 @@ async function schattenschlag(ctx, opferName) {
 }
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   hooks: {

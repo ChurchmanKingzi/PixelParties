@@ -137,7 +137,11 @@ module.exports = {
           const _hpVor = engine.creatureCurrentHp(inst);   // Z5: unversehrte Kreatur hat noch kein currentHp
           const result = await engine.actionDealCreatureDamage(
             attackSource, inst, finalDmg, 'attack',
-            { sourceOwner: pi, canBeNegated: true },
+            // Der Stun gilt VOR den Schadens-Auslösern der Creature (Entscheidung 71). Der Tritt samt Sternen läuft ohnehin unbedingt (auch bei Creatures, an denen der Stun abprallt).
+            { sourceOwner: pi, canBeNegated: true, nachTreffer: async (kreatur) => {
+              await engine._delay(Math.max(0, STUN_MS - (Date.now() - _zoneT0)));   // erst, wenn die Sterne erscheinen
+              if (await engine.applyCreatureStatus(kreatur, 'stunned', { sourceOwner: ctx.cardOwner, source: 'Ferocious Tiger Kick' })) engine.log('stun', { target: kreatur.name, by: 'Ferocious Tiger Kick', type: 'creature' });
+            } },
           );
           // Q140: tatsächlicher Verlust, kein Overkill (gefallene Kreatur: auf die Vor-Treffer-HP gedeckelt)
           const _lebt = inst.zone === 'support' && engine.creatureCurrentHp(inst) > 0;
@@ -166,7 +170,7 @@ module.exports = {
       // Betäubung erst, wenn die Sterne erscheinen (Bild 12) — die Sterne der Animation sind die Betäubungs-Optik (kein `electric_strike` mehr)
       await engine._delay(Math.max(0, STUN_MS - (Date.now() - _zoneT0)));
 
-      // Apply Stun to target
+      // Apply Stun to target (Creatures: `nachTreffer` oben)
       if (target.type === 'hero') {
         const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
         if (targetHero && targetHero.hp > 0) {
@@ -174,19 +178,6 @@ module.exports = {
             appliedBy: pi,
             bypassImmune: is3rd, // 3rd Attack: bypass Immune status
           });
-        }
-      } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === tgtOwner && c.zone === 'support' &&
-          c.heroIdx === tgtHeroIdx && c.zoneSlot === target.slotIdx
-        );
-        if (inst) {
-          // Der Tritt samt Sternen läuft ohnehin unbedingt (auch bei Cardinal-immunen / geschützten Kreaturen, deren Stun-Zähler nicht greift).
-          const applied = await engine.applyCreatureStatus(inst, 'stunned', {
-            sourceOwner: ctx.cardOwner,
-            source: 'Ferocious Tiger Kick',
-          });
-          if (applied) engine.log('stun', { target: inst.name, by: 'Ferocious Tiger Kick', type: 'creature' });
         }
       }
 

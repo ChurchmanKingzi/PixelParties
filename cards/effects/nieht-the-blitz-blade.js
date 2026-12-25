@@ -95,6 +95,7 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, zie
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
   // CPU: confirm this Hero's beneficial "you may" prompt — the default brain
@@ -137,7 +138,7 @@ module.exports = {
       // Verify Nieht is still alive (he can die to retaliation /
       // recoil during his own Attack — Phoenix Tackle etc.).
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // ── Effect 1: Draw 1 on hit-exactly-1-opp-target ──
       const oppIdx = engine.opponentOf(pi);
@@ -160,7 +161,7 @@ module.exports = {
       // Target must have survived.
       if (!targetSurvived(engine, target)) return;
       // Nieht must still be able to act.
-      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (hero.hp <= 0 || frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // ★ Spielgestalter 14.12.2026: „Niehts erste Attack ist nicht frei, wenn diese eine zweite Attack ankettet, ist die gratis, und diese zweite Gratis-Attack soll vor allen anderen
       // additional-Quellen verrechnet werden." Die erste Attack bleibt eine normale Attack (ihre Aktion bucht der Server wie immer) und zählt VOR der Bonus-Attack; die Bonus-Attack

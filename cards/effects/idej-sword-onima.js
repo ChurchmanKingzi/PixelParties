@@ -32,6 +32,7 @@ const { canEquipToIdejHero, heroHasIdejSword } = require('./_idej-shared');
 const CARD_NAME = 'Idej Sword - Onima';
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
   activeIn: ['support'],

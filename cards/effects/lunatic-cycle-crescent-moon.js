@@ -25,6 +25,7 @@ const CARD_NAME = 'Lunatic Cycle - Crescent Moon';
 const PREREQ = 'Lunatic Cycle - New Moon';
 
 module.exports = {
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
   // Mischt aus HAND bzw. ABLAGE ins eigene Deck zurueck. Von

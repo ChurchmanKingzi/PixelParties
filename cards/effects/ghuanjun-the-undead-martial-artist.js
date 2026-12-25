@@ -30,6 +30,7 @@ function ghuanjunSeite(gs, pi, heroIdx) {
 }
 
 module.exports = {
+  trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /** Jede Attack dieses Heroes verursacht genau seine Grund-ATK — für die Anzeige der Zielabfrage. */
   attackSchadenPauschal: (engine, hero) => (hero.baseAtk === undefined ? null : grundAtkJetzt(engine, hero)),
 

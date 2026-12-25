@@ -202,6 +202,7 @@ async function sturmzyklus(engine, pi, anlass, klingenSeite, heroIdx = -1) {
 }
 
 module.exports = {
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   isEquip: true,
   equipOwnSideOnly: true,
 

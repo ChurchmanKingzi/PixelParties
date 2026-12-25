@@ -32,6 +32,8 @@ const _KEIN_EFFEKT_ZUGANG = new Set(['rueckgabe', 'transit', 'brett']);
 /** Karten, die ihrem Hero „once per turn" eine Zusatzaktion geben und sie nachreichen (`nachgewaehren(engine)`), wenn er erst mitten im Zug nutzbar wird (`_zusatzaktionenNachgewaehren`). */
 const NACHGEWAEHRER = new Set(['Friendship', 'Marianne, the Cocky Caretaker', 'Cute Crown', 'Idej Sword - Muras']);
 const TREFFER_BEOBACHTER = new Set(['afterDamage', 'afterCreatureDamageBatch', 'afterHeal', 'afterCreatureHeal', 'onStatusApplied', 'afterBuff', 'onCardEnterZone', 'onCreatureDeath', 'onCardLeaveZone', 'onTakeControl']);
+/** Hooks, an denen Treffer-Effekte des schlagenden Heroes hängen können (Skript-Liste `trefferHooks`): dort zählt sein Stand VOR dem Treffer (`_schlagBeginn`). */
+const SCHLAG_HOOKS = new Set(['beforeDamage', 'beforeTrueDamage', 'beforeCreatureDamageBatch', 'onKreaturGetroffen', 'afterDamage', 'afterCreatureDamageBatch', 'onHeroKO', 'onCreatureDeath', 'onTargetsDefeated', 'afterSpellResolved', 'onAnyActionResolved', 'onReactionResolved']);
 // ★ Spielgestalter 14.12.2026: Aktionsmeldungen — eine Meldung mit `platzieren` („place" ist keine Aktion) erreicht keinen ihrer Zuhörer (`runHooks`).
 /** Ereignisse, auf die eine Reaction-Karte AUS DER HAND über ihren eigenen Hook antwortet (Doomed Town Guard, Explosive Drone, Baby Batling, Rider Warg, Divine Gift of Time …) — dieselbe Dark-Ocean-Sperre wie in den Fenstern. */
 const HAND_REAKTIONS_HOOKS = new Set(['beforeDamage', 'beforeTrueDamage', 'beforeCreatureDamageBatch', 'onHeroKO', 'onCreatureDeath', 'onDiscard', 'onMill', 'onDraw', 'onBoardCardToHand', 'onCardsReturnedToHand', 'onStatusApplied']);
@@ -3570,8 +3572,10 @@ class GameEngine {
       const _h = this.gs.players?.[hookCtx.heroOwner ?? hookCtx.casterIdx]?.heroes?.[hookCtx.heroIdx];
       if (_h?.name) _h._letzterSpellZug = this.gs.turn;
     }
-    if (hookName === 'afterSpellResolved' && hookCtx.damageTargets?.some(t => t?._aufgehoben && !t._getroffen)) {
-      hookCtx.damageTargets = hookCtx.damageTargets.filter(t => !(t?._aufgehoben && !t._getroffen));   // negierter Treffer = kein „hit" (`_zielTrefferMerken`)
+    if (this.gs?._spellDamageLog?.length && ((hookName === HOOKS.ON_CREATURE_DEATH && hookCtx.creature) || (hookName === HOOKS.ON_HERO_KO && hookCtx.hero))
+        && (hookCtx.type === 'attack' || hookCtx.heldQuelle)) this._zielTrefferMerken(hookCtx.hero || null, hookCtx.creature ? { id: hookCtx.creature.instId } : null, false);   // von der Attack besiegt, auch ohne Schaden = getroffen
+    if (hookName === 'afterSpellResolved' && hookCtx.damageTargets?.some(t => this._keinTreffer(t, hookCtx.spellCardData))) {
+      hookCtx.damageTargets = hookCtx.damageTargets.filter(t => !this._keinTreffer(t, hookCtx.spellCardData));   // negierter Treffer oder vorher verschwunden = kein „hit" (`_zielTrefferMerken`)
     }
     if (this._rxLauf?.length && (hookName === 'afterDamage' || hookName === 'afterCreatureDamageBatch')) this._rxTrefferNotieren(hookName, hookCtx);
     if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“
@@ -3850,6 +3854,10 @@ class GameEngine {
     let result;
     try { result = await this._runHooksImpl(hookName, hookCtx); }
     finally {
+      if (this._schlagStaende?.length) {
+        if (hookName === HOOKS.ON_TURN_START) this._schlagStaende.length = 0;
+        else if ((hookName === 'afterSpellResolved' && !hookCtx._nurEinzelTreffer) || hookName === 'onAnyActionResolved') this._schlagAbgewickelt(hookName, hookCtx);
+      }
       if (opferNeu) this._opferInZahlungIds?.delete(opferId);
       if (hookName === 'onAnyActionResolved') this._beuteStumm = null;
       if (einsatzId != null) { const i = this._einsatzLauf.lastIndexOf(einsatzId); if (i >= 0) this._einsatzLauf.splice(i, 1); }
@@ -4152,6 +4160,7 @@ class GameEngine {
     this._ensurePileListeners(hookName);
 
     // Gather all cards that have this hook AND are active in their current zone
+    const zeugen = this._schlagStaende?.length ? this._schlagZeugen(hookName, hookCtx) : null;   // Treffer-Effekte des Schlagenden, Stand VOR dem Treffer (Entscheidung 65)
     const listeners = this.cardInstances.filter(c => {
       // If _onlyCard is set, only that specific card fires this hook
       if (hookCtx._onlyCard && c.id !== hookCtx._onlyCard.id) return false;
@@ -4230,6 +4239,7 @@ class GameEngine {
         if (hero.hp <= 0
             && !_fernAnhaengsel
             && !hookCtx._bypassDeadHeroFilter
+            && !zeugen?.has(c)
             && !(SCHADENSBERECHNUNGS_HOOKS.has(hookName) && this.heldTodAufgeschoben(hero))
             && !loadCardEffect(c.name)?.bypassDeadHeroFilter
             // Einzelne Haken: Skript-Liste `bypassDeadHeroFilterHooks` (Marianne: die Erlaubnis zu Zugbeginn besteht, auch wenn sie erst später wiederbelebt wird).
@@ -4264,6 +4274,7 @@ class GameEngine {
         // ★ S1 (Al, zwei getrennte Zustaende): Heldeneffekt-Hooks stumm bei „effect negated" (jedes `negated`),
         // Passiv-Hooks der ABILITY-Karten nur bei „abilities negated" (`_isHeroAbilityPassiveSilenced`).
         if ((c.zone === 'hero' || _istHeldenTraeger)
+            && !zeugen?.has(c)
             && !loadCardEffect(c.name)?.bypassStatusFilter
             && !loadCardEffect(c.name)?.bypassStatusFilterHooks?.includes(hookName)   // einzelne Haken (Rick: die schon ausgelöste Rückkehr seines Opfers)
             && this._isHeroEffectSilenced(wirtSeite, c.heroIdx)) return false;
@@ -4313,6 +4324,8 @@ class GameEngine {
       return true;
     });
 
+    if (zeugen) for (const [inst, sicht] of zeugen) if (!this._schlagZeugeDa(inst, sicht) && !listeners.includes(inst) && inst.getHook(hookName)) listeners.push(inst);   // mit dem Hero gefallene Ausrüstung
+
     // Sort: turn player's cards first, then opponent's
     //
     // ★ v1288 — `hookPriority` (Kartenvertrag, `{ [hookName]: Zahl }`):
@@ -4355,7 +4368,9 @@ class GameEngine {
     }
 
     // Execute each listener
-    for (const card of listeners) {
+    for (const _zuhoerer of listeners) {
+      const _sicht = zeugen?.get(_zuhoerer);
+      const card = _sicht && !this._schlagZeugeDa(_zuhoerer, _sicht) ? _sicht : _zuhoerer;   // liegt sie nicht mehr dort, wirkt sie von ihrem Platz vor dem Treffer aus
       if (hookCtx.cancelled && hookCtx._bollwerk && !hookCtx._umgeleitet) hookCtx.cancelled = false;   // Bulwark Snake: keine Negation — die übrigen Zuhörer (und die Schlange) laufen weiter
       if (hookCtx.cancelled) break; // Allow early cancellation
 
@@ -4381,6 +4396,7 @@ class GameEngine {
       // Als Befund 29.9.: Animationen eines geliehenen Helden (bzw. einer
       // Karte an ihm) auf seine Brettseite umschreiben — siehe `_akteurRein`.
       const _akt = this._akteurRein(ctx);
+      if (_sicht) ctx.schlagStand = true;   // Treffer-Effekt: „lebt/handelt mein Hero noch?" ist schon beantwortet (Stand vor dem Treffer)
       const hookFnA = async (c) => {
         const _nr = this.effektBeginn();
         try { return await hookFn(c); } finally { this.effektEnde(_nr); if (_akt) this._akteurRaus(_akt); }
@@ -6026,7 +6042,7 @@ class GameEngine {
           if (inst) {
             const result = await engine.actionDealCreatureDamage(
               attackSource, inst, finalDamage, 'attack',
-              { sourceOwner: pi, canBeNegated: true },
+              { sourceOwner: pi, canBeNegated: true, nachTreffer: config.nachTreffer },
             );
             dealt = result?.dealt || 0;
             cancelled = !!result?.cancelled;
@@ -7866,7 +7882,9 @@ class GameEngine {
       if (this._schutzHalt) await schutzRegie.frei(this);
       schutzRegie.treffer(this);
       if (this._schutzUmleitung) await schutzRegie.vorTreffer(this, target);
-      const _res = await this._actionDealDamageImpl(source, target, amount, type, opts);
+      const _schlag = this._schlagBeginn(source);
+      let _res;
+      try { _res = await this._actionDealDamageImpl(source, target, amount, type, opts); } finally { this._schlagEnde(_schlag); }
       if (this._schutzUmleitung) schutzRegie.nachTreffer(this, target);
       // W50a (Ricochet, Al 22.10.2026): ein abgebrochener/negierter/immuner Treffer hat Kettenbetrag 0 — alle Folgetreffer sind dann 0
       // (treffen aber weiter, On-Hit-Effekte bleiben).
@@ -11218,6 +11236,7 @@ class GameEngine {
   }
 
   async _actionDealDamageImpl(source, target, amount, type, opts) {
+    if (target?._schlaegtZuEnde) return { dealt: 0, cancelled: true };   // schon besiegt, seine Attack trifft nur noch die übrigen Ziele (`alleZieleTreffen`)
     // ── Per-damage-call heap check ──
     // A recursive damage cascade (Prophecy of Tempeste redirect →
     // host damage → another redirect / poison tick / on-hero-KO
@@ -12470,6 +12489,15 @@ class GameEngine {
   async actionDealTrueDamage(source, target, amount, opts = {}) {
     this._quelleStempeln(source);
     if (!target || !(amount > 0)) return { dealt: 0 };
+    const _schlag = this._schlagBeginn(source);
+    try {
+      const res = await this._actionDealTrueDamageImpl(source, target, amount, opts);
+      if (target.zone === undefined && this.gs?._spellDamageLog?.length) this._zielTrefferMerken(target, null, !res.dealt && !res.umgeleitet && !(target.hp > 0));   // schon vorher besiegt = kein Treffer
+      return res;
+    } finally { this._schlagEnde(_schlag); }
+  }
+
+  async _actionDealTrueDamageImpl(source, target, amount, opts = {}) {
     if (this._heinzLaser) await heinzLaser.treffer(this, source, target.hp !== undefined && !target.zone ? this._heldOrt(target) : { owner: this.physicalSide(target), heroIdx: target.heroIdx, zoneSlot: target.zoneSlot });
 
     const type        = opts.type || 'other';
@@ -33075,7 +33103,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           spellName: cardName, spellCardData: cardData,
           heroIdx, casterIdx: playerIdx,
           damageTargets: uniqueTargets,
-          fremdTreffer: this.spellFremdeTreffer({ casterIdx: playerIdx, heroOwner: opts.heroOwner ?? playerIdx, heroIdx }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
+          fremdTreffer: this.spellFremdeTreffer({ casterIdx: playerIdx, heroOwner: opts.heroOwner ?? playerIdx, heroIdx, cardData }),   // Firework Cannon: Zahl der ANDEREN getroffenen Ziele
           isSecondCast: !!this.gs._bartasSecondCast,
           // ★ W16b (A01-pollution-24): Herkunft des Gusses — nur ein Zauber aus der HAND zählt für „plays a Spell from their hand"
           // (Acid Rain). Circle-Replays (Wegwerf-Pool aus dem Gelöscht-Stapel), Deck-/Ablage-Güsse sind keine Handzauber.
@@ -49333,6 +49361,101 @@ this._deathWatch = (this._deathWatchStack || []).length
     (this._nachhall || (this._nachhall = [])).push({ fn });
   }
 
+  /**
+   * ═══ STAND VOR DEM TREFFER (Spielgestalter-Entscheidung 65, 25.12.2026) ═══
+   * Stirbt der schlagende Hero durch den eigenen Treffer (Rückschaden) oder wird er dabei Frozen/Stunned/Negated, gelten seine Treffer-Effekte DIESES Treffers trotzdem — auch die seiner
+   * Ausrüstung, die dann schon in der Ablage liegt. Beim ersten Schaden eines Heroes (je Karte/Effekt) merkt sich die Engine, welche seiner Karten gerade wirken; für die Hooks, die eine Karte
+   * in `trefferHooks: [...]` nennt, zählt danach dieser Stand statt des Ist-Zustands. `ctx.schlagStand` ist dann gesetzt: „lebt mein Hero noch?" fragt das Skript nur für Teile, die sonst
+   * sinnlos wären (ihn heilen, mit ihm handeln, ihm etwas anlegen). Ein Stand gehört zu EINEM Zielprotokoll (`gs._spellDamageLog`); er endet mit der Aktion.
+   */
+  _schlagBeginn(source) {
+    const hi = source?.heroIdx;
+    if (!(hi >= 0) || typeof source !== 'object') return null;
+    const seite = source.heroOwner ?? source.owner ?? source.controller, hero = this.gs.players[seite]?.heroes?.[hi];
+    const log = this.gs._spellDamageLog || null, staende = this._schlagStaende || (this._schlagStaende = []);
+    if (!hero?.name || staende.some(s => s.hero === hero && !s.fertig && s.log === log) || !this.quelleIstHeld(source, seite, hi)) return null;
+    const karten = new Map();
+    if (hero.hp > 0) {
+      const stumm = this._isHeroEffectSilenced(seite, hi);
+      for (const c of this.cardInstances) {
+        if ((c.zone !== ZONES.HERO && c.zone !== ZONES.SUPPORT) || c.heroIdx !== hi || c.faceDown || (c.heroOwner ?? this.physicalSide(c)) !== seite) continue;
+        const sk = loadCardEffect(c.counters?._effectOverride || c.name);
+        if (!sk?.trefferHooks) continue;
+        if (stumm && (c.zone === ZONES.HERO || c.counters?.treatAsEquip || c.counters?._gainedEffectOnly) && !sk.bypassStatusFilter) continue;
+        if (c.zone === ZONES.SUPPORT && this.isCreatureEffectSuppressed(c, { honorNegStatusImmune: false })) continue;
+        const sicht = Object.create(c);
+        for (const k of ['zone', 'heroIdx', 'zoneSlot', 'owner', 'controller', 'heroOwner']) sicht[k] = c[k];
+        karten.set(c, sicht);
+      }
+    }
+    for (let i = staende.length - 1; i >= 0; i--) if (staende[i].fertig && staende[i].hero === hero) staende.splice(i, 1);
+    const stand = { hero, log, karten, lebte: hero.hp > 0, kalt: !!hero.buffs?.cold_strike, atk: hero.atk, statuses: { ...(hero.statuses || {}) } };
+    staende.push(stand);
+    return stand;
+  }
+
+  /** Schaden ohne laufende Attack/laufenden Spell (freier Effekt): der Stand gilt nur für diesen einen Treffer. */
+  _schlagEnde(stand) {
+    if (!stand || stand.log) return;
+    const i = this._schlagStaende.indexOf(stand);
+    if (i >= 0) this._schlagStaende.splice(i, 1);
+  }
+
+  /**
+   * Dieselbe Attack/derselbe Spell trifft noch ein weiteres Ziel (Andras, Bartas, Grisgar), obwohl der Hero durch den ersten Treffer gefallen oder gelähmt ist: für diese Dauer schlägt er mit dem
+   * Stand vor dem Treffer weiter. `null` = nicht nötig/kein Stand; sonst die Rückgabe, die den Ist-Zustand wiederherstellt.
+   */
+  schlagFortsetzen(hero) {
+    const stand = this._schlagStaende?.findLast(s => s.hero === hero);
+    if (!stand?.lebte || this.gs.result) return null;
+    const besiegt = hero.hp <= 0, atk = hero.atk, ruhend = {};
+    for (const k of Object.keys(hero.statuses || {})) if (!(k in stand.statuses)) { ruhend[k] = hero.statuses[k]; delete hero.statuses[k]; }   // engine-direkt-ok: nur für die Dauer dieses Schlags, danach zurück
+    if (besiegt) { hero._schlaegtZuEnde = true; hero.hp = 1; hero.atk = stand.atk; }   // engine-direkt-ok: Buchwert für den Rumpf der Karte; der Client sieht weiter 0 HP, Schaden an ihm zählt nicht
+    return () => {
+      Object.assign(hero.statuses || (hero.statuses = {}), ruhend);   // engine-direkt-ok: Gegenstück
+      if (besiegt) { delete hero._schlaegtZuEnde; hero.hp = 0; hero.atk = atk; }   // engine-direkt-ok: Gegenstück
+    };
+  }
+
+  /** Trug der Hero diese Karte, als sein laufender Schlag begann (Arthor × The White Eye)? Nur Karten mit `trefferHooks`. */
+  trugBeimSchlag(hero, name) {
+    return [...(this._schlagStaende?.findLast(s => s.hero === hero)?.karten.keys() || [])].some(c => c.name === name);
+  }
+
+  /** Liegt die Karte noch dort, wo sie beim Treffer lag? */
+  _schlagZeugeDa(inst, sicht) {
+    return inst.zone === sicht.zone && inst.heroIdx === sicht.heroIdx && inst.zoneSlot === sicht.zoneSlot && this.cardInstances.includes(inst);
+  }
+
+  /** Karten des Schlagenden (Instanz → Sicht vom alten Platz), für die `hookName` ein Treffer-Effekt dieses Schlags ist. */
+  _schlagZeugen(hookName, hookCtx) {
+    if (!SCHLAG_HOOKS.has(hookName) || this.gs.result) return null;
+    const heldAn = (seite, hi) => this.gs.players[seite]?.heroes?.[hi] || null;
+    const vonQuelle = (q) => (q && typeof q === 'object' && q.heroIdx >= 0 && this.quelleIstHeld(q, q.heroOwner ?? q.owner ?? q.controller, q.heroIdx)) ? heldAn(q.heroOwner ?? q.owner ?? q.controller, q.heroIdx) : null;
+    const helden = new Set();
+    if (hookName === 'afterCreatureDamageBatch' || hookName === 'beforeCreatureDamageBatch') for (const e of (hookCtx.entries || [])) helden.add(vonQuelle(e.source));
+    else if (hookName === 'onTargetsDefeated') for (const e of (hookCtx.defeated || [])) helden.add(vonQuelle(e.source));
+    else if (hookCtx.source !== undefined) { helden.add(vonQuelle(hookCtx.source)); helden.add(vonQuelle(hookCtx.heldQuelle)); }
+    else helden.add(heldAn(hookCtx.heroOwner ?? hookCtx.casterIdx ?? hookCtx.playerIdx, hookCtx.heroIdx));
+    helden.delete(null);
+    let out = null;
+    for (const h of helden) {
+      const stand = this._schlagStaende.findLast(s => s.hero === h && (hookName === 'onAnyActionResolved' || !s.fertig)) || this._schlagStaende.findLast(s => s.hero === h);
+      for (const [inst, sicht] of stand?.karten || []) {
+        if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.trefferHooks?.includes(hookName)) (out || (out = new Map())).set(inst, sicht);
+      }
+    }
+    return out;
+  }
+
+  /** Nach `afterSpellResolved`/`onAnyActionResolved` des Schlagenden: sein Stand ist abgewickelt. */
+  _schlagAbgewickelt(hookName, hookCtx) {
+    const h = this.gs.players[hookCtx.heroOwner ?? hookCtx.casterIdx ?? hookCtx.playerIdx]?.heroes?.[hookCtx.heroIdx];
+    const i = this._schlagStaende.findLastIndex(s => s.hero === h && (hookName === 'onAnyActionResolved' || !s.fertig));
+    if (i < 0) return;
+    if (hookName === 'onAnyActionResolved') this._schlagStaende.splice(i, 1); else this._schlagStaende[i].fertig = true;
+  }
+
   async _mitNiederlagenSammler(fn) {
     // W16d (C02-03): jeder aeusserste Sammler ist ein eigenes Sterbe-Ereignis (Kennung fuer „one or more targets", Doomed Town Guard).
     if (!(this._niederlagenTiefe > 0)) this._niederlagenEreignisId = (this._niederlagenEreignisId || 0) + 1;
@@ -52747,7 +52870,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // „that Hero": bei einem geliehenen Helden (Love Shot, Charme) ist `owner` der Kontrolleur, `heroOwner` die Brettseite des Helden — ohne sie träfe der Buff
     // des eigenen Helden mit gleichem Index (quelleIstHeld).
     const srcHero = this.gs.players[source.heroOwner ?? srcOwner]?.heroes?.[srcHi];
-    if (!srcHero?.buffs?.cold_strike) return;
+    if (!srcHero?.buffs?.cold_strike && !this._schlagStaende?.findLast(s => s.hero === srcHero && !s.fertig)?.kalt) return;   // am Rückschaden desselben Treffers gefallen: der Stand davor zählt
     // „that Hero's Attacks and Spells": nicht die Kopie des Clone, nicht ein Spell, den eine Creature in seiner Spalte wirkt (Demon's Gate); sein eigener Rückstoß (Phoenix Tackle) ist kein Treffer.
     if (source._klonQuelle || this.istKlonQuelle(source) || (this.gs._spellCasterCreature && source.zone !== 'support' && !this._effektGuss)) return;
     if (type === 'other' && target === srcHero) return;
@@ -59146,6 +59269,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** Gewähltes Ziel des Zielprotokolls, das nicht „hit" wurde. */
+  _keinTreffer(t, cardData) {
+    if (!t || t._getroffen) return false;
+    if (t._aufgehoben) return true;
+    // Entscheidung 66: Attack ohne jeden Schaden am Ziel, weil es vorher das Brett verließ bzw. fiel (Racket Arrow, Bomb Arrow × Rocket Fist).
+    if (cardData?.cardType !== 'Attack') return false;
+    if (t.type === 'hero') return !(this.gs.players[t.owner]?.heroes?.[t.heroIdx]?.hp > 0);
+    return !!t.cardInstance && !(t.cardInstance.zone === ZONES.SUPPORT && this.cardInstances.some(c => c.id === t.cardInstance.id));
+  }
+
   _trefferBeobachten(hookName, ctx) {
     const log = this.gs._spellDamageLog;
     if (!Array.isArray(log) || !ctx) return;
@@ -59230,12 +59363,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!Array.isArray(log)) return 0;
     const ichSelbst = (t) => t.type === 'hero' && t.owner === wirker.heroOwner && t.heroIdx === wirker.heroIdx;
     const keys = new Set();
+    const verfehlt = log.filter(t => this._keinTreffer(t, wirker.cardData));   // negiert oder vor dem Schaden verschwunden: kein Treffer (Entscheidung 66)
+    const daneben = (t) => verfehlt.some(v => v.type === 'hero' ? (t.type === 'hero' && t.owner === v.owner && t.heroIdx === v.heroIdx) : ((v.cardInstance?.id != null && t.id === v.cardInstance.id) || (t.id === `slot${v.slotIdx}` && t.owner === v.owner && t.heroIdx === v.heroIdx)));
     for (const t of log) {
-      if (!t || ichSelbst(t)) continue;
+      if (!t || ichSelbst(t) || verfehlt.includes(t)) continue;
       keys.add(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? t.slotIdx ?? ''}`);
     }
     for (const t of (log._treffer || [])) {
-      if (ichSelbst(t)) continue;
+      if (ichSelbst(t) || daneben(t)) continue;
       if (t.srcSide != null && t.srcSide !== wirker.casterIdx) continue;   // Reaktion der Gegenseite, kein Treffer dieses Gusses
       keys.add(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? ''}`);
     }
@@ -69193,6 +69328,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           && c.heroIdx === t.heroIdx && c.zoneSlot === (t.slotIdx ?? t.zoneSlot));
         if (!inst || inst.zone !== 'support') continue;
         creatureEntries.push({
+          ...(opts.nachTreffer ? { nachTreffer: opts.nachTreffer } : {}),   // Status an Creatures, vor ihren Schadens-Auslösern (`_kreaturTrefferZusatz`)
           inst, amount: t.amount ?? damage, type: damageType,
           source: kreaturQuelle, sourceOwner: pi,
           canBeNegated: opts.canBeNegated !== false,
@@ -69672,13 +69808,18 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async processCreatureDamageBatch(entries) {
     for (const e of (entries || [])) this._quelleStempeln(e?.source);
+    const _schlaege = [...new Set((entries || []).map(e => e?.source))].map(q => this._schlagBeginn(q));
     try {
       if (this._heinzLaser) for (const e of (entries || [])) if (e?.inst) await heinzLaser.treffer(this, e.source, { owner: this.physicalSide(e.inst), heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });
       return await this._mitNiederlagenSammler(() => this._processCreatureDamageBatchKern(entries));
     } finally {
       // Nur der SCHADEN umgeleitet (`_umgeleitet`): für den Aufrufer ein Treffer ohne Schaden, keine Negierung — die übrigen Wirkungen bleiben beim ursprünglichen Ziel (s. `actionDealDamage`).
+      _schlaege.forEach(s => this._schlagEnde(s));
+      // Entscheidung 66: hat das Ziel das Brett verlassen, bevor der Schaden ankam (Chasing the Legend …), war es kein Treffer — für den Aufrufer wie negiert (keine Zusätze, kein „hits").
+      for (const e of (entries || [])) if (this._zielVorherWeg(e)) e.cancelled = e._zielWeg = true;
       for (const e of (entries || [])) if (e?._umgeleitet && e.cancelled) { e.cancelled = false; e.amount = 0; await this._trefferZusaetzeOhneSchaden(e.source, e.inst, e.type); }
       if (this.gs?._spellDamageLog?.length) for (const e of (entries || [])) if (e?.inst) this._zielTrefferMerken(null, e.inst, !!e.cancelled);
+      for (const e of (entries || [])) if (e?.nachTreffer && !e.cancelled && !e._zusatzLief) await this._kreaturTrefferZusatz(e, true);   // Schaden verpufft oder umgeleitet: die übrigen Wirkungen gelten dem gewählten Ziel
       // ★ W78: wer den Stapel ueberlebt hat, ist nicht (mehr) todgeweiht — Stempel des Stapels und Vormerkung des Schlags weg
       // (Immune/abgewehrte/herabgesetzte/gerettete Eintraege liessen sonst einen stehen). Sterbende (HP <= 0, Tod aufgeschoben) behalten ihn.
       for (const e of (entries || [])) {
@@ -69688,6 +69829,51 @@ this._deathWatch = (this._deathWatchStack || []).length
         if (this._multiHitScope?._todgeweihte) this._schlagTodgeweihtFreigeben(inst);
       }
     }
+  }
+
+  /**
+   * ═══ „SCHADEN + FREEZE/STUN/NEGATE" (Spielgestalter-Entscheidung 71, 25.12.2026) ═══
+   * Der Status gilt VOR den Schadens-Auslösern der getroffenen Creature: eine dadurch Frozen/Stunned/Negated Creature löst ihren „takes damage"-/On-Hit-Effekt nicht aus (Salt Shark …). Läuft gleich
+   * nach dem HP-Abzug — für jeden Eintrag, der ankam (auch mit 0 Schaden), nie nach einer Negation und nie an einer besiegten Creature.
+   *   • `eintrag.nachTreffer(inst, eintrag)`: der Status der schadenden Karte (Option von `actionDealCreatureDamage`, `executeAttack`, `dealDamageToTargets`);
+   *   • Hook `onKreaturGetroffen` (`{ ziel, eintrag, source, type }`): Treffer-Effekte des schlagenden Heroes und seiner Ausrüstung (Reiza, Null, Blade of the Frostbringer).
+   */
+  async _kreaturTrefferZusatz(e, nurKarte = false) {
+    const inst = e.inst;
+    const da = () => inst.zone === ZONES.SUPPORT && this.cardInstances.includes(inst) && (inst.counters?.currentHp ?? 1) > 0;
+    if (e.nachTreffer && !e._zusatzLief && da()) { e._zusatzLief = true; await e.nachTreffer(inst, e); }
+    const q = e.source;
+    if (!nurKarte && e.type === 'attack' && q?.heroIdx >= 0 && !this._istNurSchadenUmgeleitet(q, e.type) && da() && this.quelleIstHeld(q, q.heroOwner ?? q.owner ?? q.controller, q.heroIdx)) {
+      await this.runHooks('onKreaturGetroffen', { ziel: inst, eintrag: e, source: q, type: e.type, _skipReactionCheck: true });
+    }
+  }
+
+  /**
+   * „When this Hero hits exactly 1 target with an Attack": ist diese Creature das eine Ziel der laufenden Attack? Liefert ihren Eintrag im Zielprotokoll (der Aufrufer merkt sich daran, dass sein
+   * Effekt für diese Attack schon gelaufen ist — `afterSpellResolved` bekommt denselben Eintrag), sonst null. Das zweite Ziel von Andras & Co. zählt nicht.
+   */
+  einzigesAttackZiel(inst) {
+    const gs = this.gs, log = gs._spellDamageLog;
+    if (!Array.isArray(log) || (gs._zweitzielWurf && !gs._zielAutomatik) || (log._mehrziel || 0) >= 2 || !this.istEinzeltreffer()) return null;
+    if (!gs._alsArtWuerfe?.length && this._getCardDB()[gs._resolvingPlayStack?.at(-1)]?.cardType === 'Spell') return null;
+    const ziele = [...new Map(log.filter(Boolean).map(t => [t.id, t])).values()];
+    return ziele.length === 1 && ziele[0].type !== 'hero' && (ziele[0].cardInstance || this.zielKreatur(ziele[0])) === inst ? ziele[0] : null;
+  }
+
+  /**
+   * „when … takes damage", auch tödlich: in `beforeCreatureDamageBatch` anmelden, `fn(entries)` läuft nach dem Schlag — auch wenn `inst` darin fällt, aber nicht, wenn sie ihn überlebt und dabei
+   * Frozen/Stunned/Negated wurde (Entscheidung 71).
+   */
+  nachSchadenAnmelden(entries, inst, fn) {
+    (entries._nachSchaden || (entries._nachSchaden = [])).push((alle) => {
+      const steht = inst.zone === ZONES.SUPPORT && this.cardInstances.includes(inst) && (inst.counters?.currentHp ?? 1) > 0;
+      return steht && this.isCreatureEffectSuppressed(inst) ? undefined : fn(alle);
+    });
+  }
+
+  /** Das Ziel dieses Eintrags hat das Brett verlassen, bevor der Schaden ankam. */
+  _zielVorherWeg(e) {
+    return !!e?.inst && !e.cancelled && !e._gelandet && !(e.inst.zone === ZONES.SUPPORT && this.cardInstances.includes(e.inst));
   }
 
   async _processCreatureDamageBatchKern(entries) {
@@ -70503,6 +70689,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           preDamageRes = { ...preDamageRes, amountOverride: undefined };
         }
         if (preDamageRes?.negated) {
+          if (_nochDa) e.cancelled = true;   // „negate that damage and any effects associated with it" (Sculpture Guards): kein Treffer, keine Zusätze — wie beim Hero
           if (e.vollOut) e.vollOut.wert = 0;   // W50a
           if (e.inst.counters._dyingThisBatch) delete e.inst.counters._dyingThisBatch;
           this.log('creature_pre_damage_save', {
@@ -70560,6 +70747,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // ★ Definitely not Andras: Deckel des Angriffsschadens (siehe Heldenpfad `_attackDeckelFuer`).
       { const _dkK = this._attackDeckelFuer(e.source, e.type); if (_dkK != null && actualAmount > _dkK) { this._kettenSenkung(e.vollOut, actualAmount, _dkK); actualAmount = _dkK; } }
 
+      e._gelandet = true;
       if (actualAmount === 0) {
         // Damage was reduced/absorbed all the way to zero (Loyal
         // Labradoodle's flat reduction, Flame Avalanche's
@@ -70589,6 +70777,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           const { applyArrowsAfterDamage } = require('./_arrows-shared');
           await applyArrowsAfterDamage(this, e.source, e.inst, 0, e.amount, e.type);
         }
+        await this._kreaturTrefferZusatz(e);
         continue;
       }
 
@@ -70738,6 +70927,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // Elixir of Cold rider (creature target). Mirror of hero path.
       await this._applyColdStrikeFreezeIfApplicable(e.source, e.inst, e.type, e.realDealt);
+      await this._kreaturTrefferZusatz(e);
 
       // ★★ v1152: Schadenszahl SOFORT — Gegenstueck zum Heldenweg.
       if (actualAmount > 0 && !this._inMctsSim && !this._fastMode) this.sync();
@@ -70798,7 +70988,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       await this._kreaturTodMelden(e, handLimitAffectedOwners);
     }
 
-    await this.runHooks(HOOKS.AFTER_CREATURE_DAMAGE_BATCH, { entries, _skipReactionCheck: true });
+    if (entries.some(e => this._zielVorherWeg(e))) entries = Object.assign(entries.filter(e => !this._zielVorherWeg(e)), { _nachSchaden: entries._nachSchaden });   // kein Treffer: kein „hits"-Effekt sieht ihn
+    if (entries.length > 0) await this.runHooks(HOOKS.AFTER_CREATURE_DAMAGE_BATCH, { entries, _skipReactionCheck: true });
     for (const zuhoerer of (entries._nachSchaden || [])) await zuhoerer(entries);
 
     // ── After-creature-damage hand reactions (Spiky Armor, etc.) ──
@@ -71190,6 +71381,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // W49a (Ricochet): Folgetreffer (Betrag steht fest, keine Quellen-Boni nochmal) bzw. Rueckmeldung des vollen Schadens (`vollOut.wert`).
       kettenFolge: !!opts.kettenFolge,
       vollOut: opts.vollOut || null,
+      ...(opts.nachTreffer ? { nachTreffer: opts.nachTreffer } : {}),   // Status am Ziel, vor dessen Schadens-Auslösern (`_kreaturTrefferZusatz`)
       ...(opts.schadensTor ? { schadensTor: opts.schadensTor } : {}),
     };
     await this.processCreatureDamageBatch([entry]);
@@ -71201,7 +71393,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // damage-immune buff, gate-shield rerouting, and any future
     // post-damage negation. Shape matches actionDealDamage:
     // `{ dealt, cancelled }`.
-    return { dealt: entry.cancelled ? 0 : (entry.amount || 0), ...(!entry.cancelled && entry.realDealt != null ? { realDealt: entry.realDealt } : {}), cancelled: !!entry.cancelled, ...(entry._umgeleitet ? { umgeleitet: true } : {}) };
+    return { dealt: entry.cancelled ? 0 : (entry.amount || 0), ...(!entry.cancelled && entry.realDealt != null ? { realDealt: entry.realDealt } : {}), cancelled: !!entry.cancelled, ...(entry._zielWeg ? { zielWeg: true } : {}), ...(entry._umgeleitet ? { umgeleitet: true } : {}) };
   }
 
   /**

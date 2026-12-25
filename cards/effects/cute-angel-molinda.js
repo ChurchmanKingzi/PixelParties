@@ -225,6 +225,7 @@ async function uebernehmen(ctx, hits) {
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // ── Aufstieg (v664/v667) zu „Molinda, the Cutest Being in the Sky":
   // Heart-Shaped Bow UND mindestens 2 selbst gecastete Love Shots.
   // Bedingung in `_molinda-shared.js`; die Bereitschaft laeuft ueber
