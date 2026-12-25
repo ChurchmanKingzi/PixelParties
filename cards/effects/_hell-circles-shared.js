@@ -105,14 +105,14 @@ async function wirkerWaehlen(engine, pi, name, wirker, { cancellable }) {
 
 /**
  * `name` mit `held` als Zusatzaktion wirken, ohne dass die Karte je auf die Hand kommt (ein Wegwerf-Pool ersetzt sie): kein Handzugang, den Skeleton Demon & Co. saehen. Der Aufrufer hat sie
- * schon aus ihrem Stapel genommen. `vonStapel`: von dort fliegt die Area ins Feld. true = gespielt (auch negiert).
+ * schon aus ihrem Stapel genommen. `vonStapel`: von dort fliegt die Area ins Feld; `pool` ([name]): liegt die Karte nach einem gescheiterten Guss noch darin, ist sie nirgendwo angekommen. true = gespielt (auch negiert).
  */
-async function ohneHandWirken(engine, pi, name, held, { by, vonStapel }) {
+async function ohneHandWirken(engine, pi, name, held, { by, vonStapel, pool = [name] }) {
   let res = null;
   engine._areaFromPile = vonStapel;
   try {
     res = await engine._castSpellImmediately(pi, held.heroIdx, name, {
-      fromZone: 'hand', pool: [name], poolIndex: 0, by, alsZusatzaktion: true, eigenerPreis: true, ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
+      fromZone: 'hand', pool, poolIndex: 0, by, alsZusatzaktion: true, eigenerPreis: true, ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
     });
   } catch (err) {
     console.error(`[${by}] Wirken ohne Hand (${name}):`, err.message);
@@ -184,7 +184,8 @@ async function loeschenUndSpielen(engine, pi, name, opts = {}) {
   ps._deletedAreaPlayedTurn = gs.turn;   // ab hier gibt es kein Zurueck mehr (die Areas sind weg)
 
   // Die Karte wird direkt aus dem Geloescht-Stapel gewirkt.
-  const gewirkt = await ohneHandWirken(engine, pi, name, held, { by: name, vonStapel: 'deleted' });
+  const pool = [name];
+  const gewirkt = await ohneHandWirken(engine, pi, name, held, { by: name, vonStapel: 'deleted', pool });
   if (!gewirkt) {
     // Der Guss kam nicht zustande (Abbruch in der Karte, Fehler): Karte zurueck, Sperre wieder auf.
     // `pool` = die eine entnommene Kopie; nach dem Namen im Stapel gefragt, ginge sie neben einer zweiten Kopie verloren.
