@@ -86,7 +86,7 @@ function sammleKandidaten(engine, pi = null) {
     if (inst.name === CARD_NAME) continue;                 // „except …\"
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     if (!cd || !hasCardType(cd, 'Creature')) continue;
-    const script = loadCardEffect(inst.name);
+    const script = loadCardEffect(inst.counters?._effectOverride || inst.name);   // Biomancy Token & Co.
     if (!script?.onCreatureEffect) continue;               // kein aktiver Effekt
 
     let grund = null;

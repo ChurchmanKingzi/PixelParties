@@ -77,7 +77,7 @@ module.exports = {
     await engine.actionStealFromHand(pi, {
       count: 2,
       title: 'Loot the Leftovers',
-      sourceName: 'Loot the Leftovers',
+      sourceName: 'Loot the Leftovers', verschachtelt: true,   // mitten im Reaktionsfenster: Ambush the Scout darf antworten
       cancellable: false, // Reaction resolves once — no backing out.
     });
   },

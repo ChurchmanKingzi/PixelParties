@@ -100,12 +100,8 @@ module.exports = {
       // except other copies of Letter of Misinformations (per card
       // text). Indices are stable across the picking loop because
       // we DEFER the splice until after all picks are made.
-      const eligibleIndices = [];
-      for (const i of engine._handIndizesOhneAufloesende(ops)) {   // ohne die Karte, die er gerade spielt (At the Source of the Light …)
-        if (ops.hand[i] === CARD_NAME) continue;
-        eligibleIndices.push(i);
-      }
-      if (eligibleIndices.length === 0) return;
+      const waehlbar = () => engine._handIndizesOhneAufloesende(ops).filter(i => ops.hand[i] !== CARD_NAME);   // ohne die Karte, die er gerade spielt (At the Source of the Light …)
+      if (waehlbar().length === 0) return;
 
       // Reveal those slots on opp's side so the activator sees opp's
       // hand face-up for the duration of the picker. The client
@@ -127,6 +123,8 @@ module.exports = {
         return;
       }
 
+      const eligibleIndices = waehlbar();   // Stand nach dem Fenster
+      if (eligibleIndices.length === 0) { engine.sync(); return; }
       if (!ops._revealedHandIndices) ops._revealedHandIndices = {};
       const revealedKeysAdded = [];
       for (const idx of eligibleIndices) {

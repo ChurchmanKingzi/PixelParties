@@ -235,12 +235,13 @@ module.exports = {
 
       // Geben: EIN Fenster (`insert`) für das ganze Geben, die Karten fliegen dann von hinten nach vorn (stabile Indizes), je Karte mit eigenem Flug.
       let gegeben = 0;
+      const platzJetzt = engine.handPlaetzeHalten(pi, gewaehlt);
       if (gewaehlt.length > 0 && !(await engine.checkHandInteractionReaction(oi, 'insert',
             { byPi: pi, count: gewaehlt.length, sourceName: CARD_NAME }))) {
         // Jede Karte fliegt an IHREN neuen Platz am Ende der Gegnerhand, und die Hand rückt erst beim EINTREFFEN dieser Karte zusammen: Ziel = Platz in einer Hand, die bis dahin genau
         // diese Karte mehr hat (`finalHandSize` = Platz + 1), die früheren Karten sind dann schon gelandet.
         await engine.alsEineGabe(async () => {   // alle Karten EIN Vorgang (Mary Crestmas)
-          for (const idx of [...gewaehlt].sort((a, b) => b - a)) {
+          for (const idx of platzJetzt().filter(i => i >= 0).sort((a, b) => b - a)) {   // Stand nach dem Fenster
             if (await engine.actionTransferCardToOppHand(pi, idx, { source: CARD_NAME, windowChecked: true, finalHandSize: (ops.hand || []).length + 1 })) gegeben++;
             if (gegeben < gewaehlt.length) await engine._delay(GEBEN_ABSTAND_MS);
           }

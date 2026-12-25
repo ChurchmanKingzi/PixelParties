@@ -564,12 +564,15 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     // und sie kommt danach wieder zurueck. Charme baut den Griff in
     // die fremde Hand selbst statt ueber actionStealFromHand, deshalb
     // steht der Aufruf hier von Hand.
+    const platzJetzt = engine.handPlaetzeHalten(oi, [stealHandIdx]);
     if (await engine.checkHandInteractionReaction(oi, 'steal',
           { byPi: pi, count: 1, sourceName: 'Charme' })) {
       engine.log('charme_steal_negated', { player: gs.players[pi]?.username, from: ops.username });
       engine.sync();
       return;
     }
+    [stealHandIdx] = platzJetzt();   // im Fenster gespielte Karten (Ambush the Scout, selbst negiert) haben die Hand verschoben
+    if (stealHandIdx < 0) { engine.sync(); return; }
     // Broadcast the hand-rip flight FIRST so the client highlights
     // the source slot, hides it, and animates a face-up clone from
     // opp's hand into ours BEFORE the state sync arrives. Without
