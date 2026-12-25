@@ -83,6 +83,8 @@ module.exports = {
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
+      damageType: 'creature',
+      baseDamage: damagePreview,   // Vorschau mit Zuschlägen (Spirit of the Ultimate Gun)
       title: CARD_NAME,
       description: `Discard your entire hand (${handCount} card${handCount === 1 ? '' : 's'}) and deal ${damagePreview} damage to a target.`,
       confirmLabel: `🦕 Crunch! (${damagePreview})`,

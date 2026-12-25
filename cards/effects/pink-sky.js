@@ -15,9 +15,10 @@
 //      `expiresAtTurn = gs.turn + 2`, `expiresForPlayer = Wirker`.
 //      Aufgeraeumt wird zu Beginn des UEBERNAECHSTEN eigenen Zuges,
 //      und das IST das Ende des gegnerischen naechsten Zuges.
-//    · `selfInflicted: true` — die Karte ist ein globaler Effekt, kein
-//      gezieltes Eingreifen auf dem Gegnerbrett; „Defending the Gate"
-//      soll deshalb nicht ausloesen (gleiche Begruendung wie dort).
+//    · `selfInflicted: true` nur, damit nach dem Ablauf keine Immunität
+//      entsteht. „Defending the Gate" und „Cool Birthday Girl Monia"
+//      gelten trotzdem („would be affected by an opponent's card"):
+//      `fensterTrotzdem`, wie Null Zone.
 //
 //  ── „EXCEPT 'CUTE' CREATURES" ─────────────────────────────────────
 //  Geprueft ueber `isCuteCreatureInst` (_cute-shared), NICHT ueber den

@@ -330,6 +330,7 @@ module.exports = {
     onCreatureDeath: async (ctx) => {
       const death = ctx.creature;
       if (!death || death.instId !== ctx.card.id) return;
+      if (death.ziel !== undefined && death.ziel !== 'discard') return;   // gelöscht, beansprucht oder gerettet: sie liegt nicht in der Ablage — nie eine andere Kopie zurückholen
 
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
