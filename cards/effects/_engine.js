@@ -3696,7 +3696,7 @@ class GameEngine {
     if (hookName === 'afterSpellResolved' && hookCtx.damageTargets?.some(t => this._keinTreffer(t, hookCtx.spellCardData))) {
       hookCtx.damageTargets = hookCtx.damageTargets.filter(t => !this._keinTreffer(t, hookCtx.spellCardData));   // negierter Treffer oder vorher verschwunden = kein „hit" (`_zielTrefferMerken`)
     }
-    if (hookName === 'afterSpellResolved' && this.gs._spellDamageLog?._karte === hookCtx.spellName) {
+    if (hookName === 'afterSpellResolved' && this.gs?._spellDamageLog && this.gs._spellDamageLog._karte === hookCtx.spellName) {
       const log = this.gs._spellDamageLog;
       if (log._trefferEnde == null) log._trefferEnde = (log._treffer || []).length;   // Ende dieses Gusses (`einzigesSpellZiel`)
       // Güsse, die ein Skript selbst auflöst (Archibald, Chaos Magic, Timeless King Zi …), melden die Zahl ihrer anderen Ziele wie jeder Guss (Firework Cannon).
