@@ -47,9 +47,11 @@ function eligibleHostSlots(engine, pi, cardData) {
       if ((zones[slotIdx] || []).length === 0) out.push({ owner, heroIdx, slotIdx });
       // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): auch die Zone einer GLEICHNAMIGEN Creature (Alice, the Transfer Student) zählt — VOR den freien (W63a).
       else if (canShareInto(engine, pi, heroIdx, slotIdx, cardData.name, owner)) out.push({ owner, heroIdx, slotIdx, shared: true });
+      // King Trex darf den Platz des Gigantisaurs einnehmen, den er opfert (Al 19.10.2026) — wie beim Spielen aus der Hand, auch bei vollem Brett.
+      else if (engine.handPlatzArt(pi, cardData.name, heroIdx, slotIdx, owner) === 'tausch') out.push({ owner, heroIdx, slotIdx, tausch: true });
     }
   }
-  return geteiltZuerst(out);
+  return [...geteiltZuerst(out.filter(h => !h.tausch)), ...out.filter(h => h.tausch)];   // Wurf auf den Hero nimmt den ersten Platz: freie vor Tauschplätzen
 }
 
 module.exports = {
@@ -218,6 +220,8 @@ module.exports = {
         // hand-length diff happened to point at.
         let placed = null;
         const beschwoeren = async () => {
+          const absichtZurueck = slot.tausch ? engine.handPlatzAbsicht(pi, 'tausch', { heroIdx: slot.heroIdx, slotIdx: slot.slotIdx, heroOwner: slot.owner }) : null;
+          try {
           if (ausVorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
             placed = await engine.summonFromCreation(pi, chosenName, slot.heroIdx, slot.slotIdx, {
@@ -236,6 +240,7 @@ module.exports = {
               },
             );
           }
+          } finally { absichtZurueck?.(); }
         };
         if (ausVorrat) await beschwoeren(); else await mitEigenerAufloesung(ps, chosenName, chosenHandIdx, false, beschwoeren);   // eine äußere, noch auflösende Karte bleibt daneben geschützt
 
@@ -263,9 +268,10 @@ module.exports = {
         // creature's beforeSummon discards) and untrack the hand inst.
         // Capture the post-splice hand index AS-WAS so the hand→board
         // flight animation below targets the correct source slot.
-        const realIdx = ausVorrat ? -1 : handPlatz();
+        const selbstGelegt = !!placed.selbstGelegt;   // King Trex im Platz des Geopferten: Handkopie, Flug und Landebild kamen mit dem Legen
+        const realIdx = ausVorrat || selbstGelegt ? -1 : handPlatz();
         if (realIdx >= 0) engine.takeFromPileSync(ps, 'hand', realIdx);
-        const handInst = ausVorrat ? null : engine.entnommeneHandinstanz(pi, chosenName);
+        const handInst = ausVorrat || selbstGelegt ? null : engine.entnommeneHandinstanz(pi, chosenName);
         if (handInst) engine._untrackCard(handInst.id);
 
         // Visual: card flies from the hand slot to the destination
@@ -284,7 +290,7 @@ module.exports = {
             _forceOwnerAnim: true,
           });
         }
-        engine._broadcastEvent('summon_effect', {
+        if (!selbstGelegt) engine._broadcastEvent('summon_effect', {
           owner: slot.owner, heroIdx: slot.heroIdx, zoneSlot: slot.slotIdx,
           cardName: chosenName,
         });

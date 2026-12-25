@@ -12029,6 +12029,9 @@ class GameEngine {
     // liefen daran vorbei — der Treffer liess sich trotzdem erhöhen. Jetzt weist `modifyAmount`/`multiplyAmount` Erhöhungen sofort ab (Listener sehen `ctx.cannotBeIncreased` und bieten sich gar nicht erst an, z. B. Abandoned Baby Batling),
     // und Erhöhungen danach (Buff-Multiplikatoren) fallen auf den Eingangsbetrag zurück.
     if (opts?.cannotBeIncreased && !hookCtx.cannotBeIncreased) { hookCtx.cannotBeIncreased = true; hookCtx._noIncreaseFrom = amount; }
+    // Pfeile und Magic Topaz gehören zur BASIS des Treffers und stehen VOR der Hook-Runde fest: Umleiter (Johanna: „half that damage", Brachion, Mean Cute Cat …) rechnen und fragen mit dem
+    // wirklichen Betrag; Cloudy, Sacred Hammer & Co. rechnen sie wie bisher mit. Umgeleiteter Schaden trägt sie schon in sich (kein zweites Mal).
+    if (!this.istKlonQuelle(source) && !this._istNurSchadenUmgeleitet(source, type)) require('./_arrows-shared').applyArrowsBeforeDamage(this, source, target, hookCtx);   // Pfeile gehören dem Helden, nicht dem Klon
     // W50a (Ricochet): paralleler Sammler fuer den Kettenbetrag (Schaden nach Senkungen, vor Schilden), s. `_kettenProjektion`.
     hookCtx._kBase = hookCtx.amount; hookCtx._kMul = 1; hookCtx._kFlat = 0;
     // Eingangsbetrag fuer den Null-Floater am Ende (Al 1.9.: wird
@@ -12275,8 +12278,10 @@ class GameEngine {
     // buffed Hero's next single-target Attack hit (Welle 13, Q138: Mehrziel-
     // Flaechenschlaege mit 2+ Zielen in der Klammer feuern nicht, siehe
     // `_applyEmpoweredStrikeIfApplicable`).
-    this._applyEmpoweredStrikeIfApplicable(hookCtx);
-    this._applyAngerBonusIfApplicable(hookCtx);   // 24.10. Unreasonable Anger: +100 an einem einzelnen Ziel
+    if (!opts?.ohneZuschlag) {
+      this._applyEmpoweredStrikeIfApplicable(hookCtx);
+      this._applyAngerBonusIfApplicable(hookCtx);   // 24.10. Unreasonable Anger: +100 an einem einzelnen Ziel
+    }
 
     // ── Carris, the Time Keeper (v1444, neuer Text Al 26.9.) ─────────
     // „Any damage this Hero would take becomes 0." Die fruehere Klausel
@@ -12294,14 +12299,6 @@ class GameEngine {
       this._flashHeroDamageZero(target);
       return this._schadenVerhindert(source, target, type, opts);
     }
-
-    // Armed-arrow attack modifiers (flat damage bumps and hard-zero from
-    // Hydra Blood). Runs AFTER beforeDamage hooks so Sacred Hammer / any
-    // future card-level beforeDamage-boost composes correctly, and
-    // BEFORE the buff-multiplier pass below so Cloudy halves the arrow-
-    // buffed total (arrows are part of the attack's base damage).
-    const { applyArrowsBeforeDamage } = require('./_arrows-shared');
-    if (!this.istKlonQuelle(source)) applyArrowsBeforeDamage(this, source, target, hookCtx);   // Pfeile gehören dem Helden, nicht dem Klon
 
     // ── W51c (Al, 22.10.2026): FRUEHES Hand-Reaktionsfenster „Schaden senken" ──────────────────────────────────────────────
     // Karten, die den Treffer VOR Schilden/Deckeln/HP-Boeden senken (Cloud in a Bottle: „Halve any damage … including that damage"), melden sich mit
@@ -33748,7 +33745,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} o  { cardName, pi (Spieler), heroIdx, heroOwner (Brettseite des Wirkers, Standard pi), ausHand (Herkunft Hand/Vorrat: kein `fromBoard`; auch „as if you played it from your hand": Friedhelm, Tushu), trotzStatus, kreaturWirkt, aktionBezahlt }
    * @returns {Promise<{ negated: boolean, negatedToDeleted: boolean, fizzled: boolean, kette: object|null }>}
    */
-  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, kreaturWirkt = false, aktionBezahlt, stufeEgal = false }) {
+  async performKettenfenster({ cardName, pi, heroIdx, heroOwner, ausHand = false, trotzStatus = false, kreaturWirkt = false, aktionBezahlt, stufeEgal = false, pfeileNachZielwahl = false }) {
     const keine = { negated: false, negatedToDeleted: false, fizzled: false, kette: null };
     if (this._inReactionCheck || this._inMctsSim) return keine;
     const cd = this._getCardDB()[cardName];
@@ -33761,7 +33758,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const kette = await this.executeCardWithChain({
       cardName, owner: pi, cardType: cd.cardType, goldCost: 0, heroIdx,
       casterOwner: Number.isInteger(heroOwner) ? heroOwner : pi, casterCheck: !trotzStatus, kreaturWirkt,
-      fromBoard: !ausHand, resolve: null, aktionBezahlt, stufeEgal,
+      fromBoard: !ausHand, resolve: null, aktionBezahlt, stufeEgal, pfeileNachZielwahl,
     });
     // Ein Wirker, der während der Kette handlungsunfähig wurde (`fizzled`), wirkt wie beim normalen Spielen NICHT: der Aufrufer behandelt es wie eine Negation (Rumpf läuft nie, die Karte ist gespielt).
     return { negated: !!kette.negated || !!kette.fizzled, negatedToDeleted: !!kette.negatedToDeleted && !!kette.negated, fizzled: !!kette.fizzled && !kette.negated, kette };
@@ -33983,9 +33980,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Ablage (Ghostly Warning/Lunar Eclipse: in den Löschstapel), es fallen keine Wisdom-Kosten an (wie in `doPlaySpell`). `opts.ohneKette`: der Aufrufer hat die Kette schon geöffnet.
       let _kettenNegiert = false;
       let _pfeileVorher = 0;
+      const _pfeilGuss = this.pfeilGuss({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, moeglich: !opts.ohneKette });
       if (!opts.ohneKette && (cardData.cardType === 'Spell' || cardData.cardType === 'Attack')) {
         _pfeileVorher = (hero._armedArrows || []).length;
-        const _pk = await this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: (fromZone === 'hand' && pool === ps.hand) || !!opts.wieAusHand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature, aktionBezahlt: opts.wieAusHand ? !opts.alsZusatzaktion : undefined, stufeEgal: !!opts.ohneWisdom });   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
+        const _pk = await this.performKettenfenster({ cardName, pi: playerIdx, heroIdx, heroOwner: wirkerSeite, ausHand: (fromZone === 'hand' && pool === ps.hand) || !!opts.wieAusHand, trotzStatus: this.gs._verzoegertWirkt != null || !!this.gs._spellCasterCreature, aktionBezahlt: opts.wieAusHand ? !opts.alsZusatzaktion : undefined, stufeEgal: !!opts.ohneWisdom, pfeileNachZielwahl: _pfeilGuss.nachZiel });   // Kreatur als Wirker (Skeleton Wizard …): kein Held-Wirker, wie `doPlaySpell` (`casterCheck`)
         if (_pk.negated) {
           _kettenNegiert = true;
           this.gs._spellNegatedByEffect = true;
@@ -34002,10 +34000,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_kettenNegiert) {
         // in der Kette negiert: der Rumpf läuft nie
       } else {
-        await _onPlay();
+        await _pfeilGuss.rumpf(_onPlay);
       }
       // Pfeile, die in DIESEM Kettenfenster einer Attack scharf wurden (Magic Topaz, Angelfeather Arrow …), gelten nur für sie (wie am Ende von `doPlaySpell`).
-      if (cardData.cardType === 'Attack' && _pfeileVorher === 0 && (hero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(this, playerIdx);
+      if (cardData.cardType === 'Attack' && _pfeileVorher === 0 && ((hero._armedArrows || []).length > 0 || _pfeilGuss.neuePfeile())) await require('./_arrows-shared').clearArmedArrows(this, playerIdx);
       if (opts.excludeTargets) delete this.gs._spellExcludeTargets;
       delete this.gs._immediateActionContext;
       if ((cardData.cardType === 'Spell' || cardData.cardType === 'Attack')
@@ -43877,13 +43875,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
 
     // ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): die Zielwahl einer gespielten Attack steht fest → JETZT bieten sich Pfeile und Magic Topaz an (`_pfeilFensterNachZielwahl`). Nur die Wahl des Attack-Besitzers
-    // waehrend der Aufloesung dieser Karte, nur echte Ziele (Held/Kreatur), nicht in den inneren Fenstern (Umleitung, Post-Target) und nicht im Trockenlauf.
+    // waehrend der Aufloesung dieser Karte, nur echte Ziele (Held/Kreatur; Breaking Strike & Co. waehlen davor Ausruestung) — ausser bei Attacks ohne Schaden, deren Wahl eine Surprise oder Ausruestung ist
+    // (Breakthrough, Mine! Mine! Mine!) —, nicht in den inneren Fenstern (Umleitung, Post-Target) und nicht im Trockenlauf.
     {
       const _pf = this.gs._pfeilFenster;
       if (_pf && !_pf.geoeffnet && playerIdx === _pf.owner && !config._sondeListe && !config._waehlbarProbe
           && !this._inPostTargetWindow && !this._inRedirectWindow && this._currentResolvingPlayName() === _pf.cardName) {
         const _ids = new Set(Array.isArray(_pickedIds) ? _pickedIds : (_pickedIds ? [_pickedIds] : []));
-        if ((validTargets || []).some(t => _ids.has(t.id) && this.istTarget(t))) {
+        if ((validTargets || []).some(t => _ids.has(t.id) && (this.istTarget(t) || loadCardEffect(_pf.cardName)?.dealsNoAttackDamage))) {
+          _pf.wahl = [..._ids];   // Golden Arrow: „exactly 1 target" (`attackTrifftMehrere`)
           await this._pfeilFensterNachZielwahl();
         }
       }
@@ -54545,7 +54545,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * @param {object} hookCtx  { source, target, type, amount, … }
    * @param {number} [eintraege]  Anzahl der Ziele im Batch (Kreaturenpfad); Heldenpfad: 1
    */
-  _applyAngerBonusIfApplicable(hookCtx, eintraege = 1) {
+  _applyAngerBonusIfApplicable(hookCtx, eintraege = 1, nurProbe = false) {
     if (!hookCtx || !(hookCtx.amount > 0)) return;
     const source = hookCtx.source;
     if (!source || typeof source !== 'object') return;
@@ -54567,9 +54567,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       const treffer = buff.fenster.filter(f => f && f.runde === jetzt);
       if (treffer.length === 0) return;                                 // nicht im nächsten eigenen Zug (noch nicht dran): kein Bonus, nichts verbraucht
       bonus = treffer.reduce((a, f) => a + (Number(f.bonus) || ANGER_BONUS), 0);
+      if (nurProbe) return bonus;
       buff.fenster = buff.fenster.filter(f => f && f.runde !== jetzt);
       if (!buff.fenster.some(f => f.runde > jetzt)) delete srcHero.buffs.unreasonable_anger;   // nichts Späteres mehr vorgemerkt: der Buff ist verbraucht
     } else {
+      if (nurProbe) return bonus;
       delete srcHero.buffs.unreasonable_anger;
     }
     hookCtx.amount += bonus;
@@ -54609,6 +54611,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     // noch verbraucht er ihn. Auch der erste Treffer von Ricochet zählt nicht, solange die Kette mehr als ein Ziel trifft (Spielgestalter 24.12.2026).
     if (this.quelleTrifftMehrere(source)) return null;
     return srcHero;
+  }
+
+  /**
+   * Zuschläge, die erst NACH der Hook-Runde auf diesen Treffer kommen (Elixir of Strength, Unreasonable Anger): wer mitten in der Hook-Runde nur einen TEIL des Schadens umleitet (Johanna: „half that
+   * damage"), zählt sie mit und gibt seinem Treffer `{ ohneZuschlag: true }` mit — verbraucht werden sie am ursprünglichen Ziel. Umleiter des GANZEN Schadens brauchen das nur für ihre Frage.
+   */
+  ausstehenderZuschlag(source, type) {
+    const probe = { source, type, amount: 1 };
+    return (this._empoweredStrikeHeld(source, type) ? EMPOWERED_STRIKE_BONUS : 0) + (this._applyAngerBonusIfApplicable(probe, 1, true) || 0);
   }
 
   _applyEmpoweredStrikeIfApplicable(hookCtx) {
@@ -58087,6 +58098,31 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * „ERST das Ziel, DANN die Pfeile" (17.11.2026) für Güsse an `doPlaySpell` vorbei (`_castSpellImmediately`, Love Shot, Taio): VOR der Kette `const pf = engine.pfeilGuss({ cardName, pi, heroIdx,
+   * heroOwner })`, dann `performKettenfenster({ …, pfeileNachZielwahl: pf.nachZiel })` und `await pf.rumpf(() => …onPlay…)`. Ein Abbruch vor der Zielwahl kostet keinen Pfeil; ist einer angekettet
+   * (hier oder schon beim Ausspielen einer Attack ohne Zielwahl), gibt es keinen Abbruch mehr — `rumpf` nimmt `_spellCancelled` zurück. `neuePfeile()`: danach `clearArmedArrows`.
+   */
+  pfeilGuss({ cardName, pi, heroIdx, heroOwner = pi, moeglich = true }) {
+    const gs = this.gs, held = gs.players[heroOwner]?.heroes?.[heroIdx];
+    const script = held && this._getCardDB()[cardName]?.cardType === 'Attack' ? loadCardEffect(cardName) : null;
+    const nachZiel = moeglich && (script?.requiresTarget === true || script?.pfeileNachWahl === true) && !this._inReactionCheck && !this._inMctsSim && !gs._spellCasterCreature;
+    const zahlVorher = held?._arrowsChainedCount;
+    const neuePfeile = () => !!script && zahlVorher == null && held._arrowsChainedCount != null;
+    return { nachZiel, neuePfeile, rumpf: async (fn) => {
+      const aussen = gs._pfeilFenster;
+      if (nachZiel) gs._pfeilFenster = { cardName, owner: pi, heroIdx, casterOwner: heroOwner, geoeffnet: false };
+      let offen = false;
+      try { return await fn(); } finally {
+        if (nachZiel) {
+          offen = !!gs._pfeilFenster?.geoeffnet;
+          if (aussen) gs._pfeilFenster = aussen; else delete gs._pfeilFenster;
+        }
+        if (offen || neuePfeile()) gs._spellCancelled = false;
+      }
+    } };
+  }
+
+  /**
    * ★ Spielgestalter-Entscheidung 17.11.2026 (ARW-01): „ERST das Ziel wählen, DANN werden die Pfeile und Topaz angeboten! Nach der Zielwahl kann man dann nicht mehr abbrechen."
    * Eine gespielte Attack mit Zielwahl (`requiresTarget`) bietet die Pfeil-Klasse — alle `isArrow`-Reaktionen (Angelfeather, Flame, Poisoned, Golden, Hydra Blood, Bomb, Racket, Rainbow's Arrow, Magic Topaz)
    * und den Bow of the Hunt Goddess (`spieltPfeile`), der einen Pfeil aus dem Deck spielt — nicht mehr im Kettenfenster beim Ausspielen an (`arrowTriggerCondition`), sondern in DIESEM Fenster an: sobald der Spieler
@@ -58095,7 +58131,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Alle übrigen Reaktionen auf die Attack (Silence, Rusty Touch, Master's Plan, Cute Camera, Surprises, Hand-Reaktionen, Schilde …) behalten ihr Fenster beim Ausspielen und ihre Ziel-Fenster (Umleiter, Surprises, Post-Target).
    * Das Fenster ist eine eigene Mini-Kette: Basisglied = die Attack (Anzeige), nur ihr Besitzer (und Hydra Blood Arrow des Gegners) bietet Pfeile an (`_nurPfeile`, `_promptReactionsForChain`); ab dem ersten Pfeil gilt die Kette
    * normal (Arrow Slit, Gegenreaktionen auf den Pfeil, weitere Pfeile). Die Pfeile bewaffnen den Angreifer (`armAttackerWithArrow`) und wirken im Schaden der Attack; abgeräumt werden sie wie bisher am Ende der Attack (server.js).
-   * Eine Attack ohne Zielwahl (Flächen-/Ohne-Ziel-Attacks) behält die Pfeile im Fenster beim Ausspielen. Nur ein Mal je gespielter Attack (`geoeffnet`).
+   * Der Sofort-Guss (`_castSpellImmediately`) macht es genauso. Eine Attack ohne Zielwahl (Flächen-/Ohne-Ziel-Attacks) behält die Pfeile im Fenster beim Ausspielen (auch dann: nach einem Pfeil kein Abbruch). Nur ein Mal je gespielter Attack (`geoeffnet`).
    * @returns {Promise<object|null>} Kettenergebnis (`chainFormed`, …) oder null, wenn nichts zu tun war
    */
   async _pfeilFensterNachZielwahl() {
@@ -72349,6 +72385,15 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     }
 
+    // Pfeile und Magic Topaz, STUFE 1 (flat, Basis des Treffers) — VOR der Hook-Runde wie im Heldenpfad (dort die Begründung). Die Null von Hydra Blood Arrow (Stufe 2, `applyArrowsZero`) kommt
+    // erst am Ende der Betragsänderungen (R5, siehe unten bei `_settleCreatureEntry`).
+    for (const e of entries) {
+      if (!e || e.cancelled || this._istNurSchadenUmgeleitet(e.source, e.type)) continue;
+      const proxy = { amount: e.amount, type: e.type, _kettenFolge: !!e.kettenFolge };   // W49a: Ricochet-Folgetreffer ohne Pfeil-Bonus
+      require('./_arrows-shared').applyArrowsBeforeDamage(this, e.source, e.inst, proxy);
+      if (proxy.amount !== e.amount) e.amount = proxy.amount;
+    }
+
     // Betraege VOR dem Stapel-Hook merken — fuer die
     // `cannotBeIncreased`-Klammer darunter.
     const _vorHook = entries.map(e => e.amount);
@@ -72413,32 +72458,6 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       // W50a: dieselbe einseitige Klammer fuer den Kettenbetrag.
       if (e._kBase !== undefined && this._kettenProjektion(e) > grenze) { e._kBase = grenze; e._kMul = 1; e._kFlat = 0; }
-    }
-
-    // Armed-arrow attack modifiers, STUFE 1 (flat damage). Die Null von Hydra Blood Arrow (Stufe 2, `applyArrowsZero`) kommt erst am Ende der
-    // Betragsänderungen (R5, siehe unten bei `_settleCreatureEntry`).
-    // Same policy as the hero-damage path: applies AFTER the batch hook so
-    // Diamond / Sacred Hammer etc. compose correctly, BEFORE the buff
-    // multiplier + damageLocked pass below so Cloudy halves the arrow-
-    // buffed total. Only entries whose damage is an actual Attack are
-    // affected (helper gates on `type === 'attack'` internally).
-    {
-      const { applyArrowsBeforeDamage } = require('./_arrows-shared');
-      for (const e of entries) {
-        if (e.cancelled || e._immuneCreature) continue;
-        // Arrows sind Teil der BASIS (werden mitmultipliziert). Bei
-        // armiertem Eintrag deshalb auf `_base` arbeiten — ein
-        // `e.amount = …` waere absolut und backte die gesammelten flat
-        // Modifikatoren in die Basis (Punkt vor Strich kaputt).
-        const armiert = typeof e.multiplyAmount === 'function';
-        const proxy = { amount: armiert ? e._base : e.amount, type: e.type, cancelled: false, _verhindert: !!e._verhindert, _kettenFolge: !!e.kettenFolge };   // W49a: Ricochet-Folgetreffer ohne Pfeil-Bonus
-        const _pfeilVor = proxy.amount;
-        applyArrowsBeforeDamage(this, e.source, e.inst, proxy);
-        if (armiert) {
-          e._base = Math.max(0, proxy.amount || 0);
-          if (e._kBase !== undefined) e._kBase += e._base - _pfeilVor;   // W50a: Pfeil-Bonus gehoert zur Basis des Kettenbetrags
-        } else e.amount = proxy.amount;
-      }
     }
 
     // Elixir of Strength rider — same policy as the hero-damage path.
@@ -72854,7 +72873,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         e.realDealt = 0;
         {
           const { applyArrowsAfterDamage } = require('./_arrows-shared');
-          await applyArrowsAfterDamage(this, e.source, e.inst, 0, e.amount, e.type);
+          await applyArrowsAfterDamage(this, e.source, e.inst, 0, e.amount, e.type, this._istNurSchadenUmgeleitet(e.source, e.type) ? 'gold' : null);   // umgeleitet: Status gilt dem gewählten Ziel
         }
         await this._kreaturTrefferZusatz(e);
         continue;
@@ -73001,11 +73020,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       // is capped at pre-hit HP so gold-per-damage doesn't reward overkill.
       {
         const { applyArrowsAfterDamage } = require('./_arrows-shared');
-        await applyArrowsAfterDamage(this, e.source, e.inst, e.realDealt, e.amount, e.type);
+        await applyArrowsAfterDamage(this, e.source, e.inst, e.realDealt, e.amount, e.type, this._istNurSchadenUmgeleitet(e.source, e.type) ? 'gold' : null);   // umgeleitet: Status gilt dem gewählten Ziel
       }
 
       // Elixir of Cold rider (creature target). Mirror of hero path.
-      await this._applyColdStrikeFreezeIfApplicable(e.source, e.inst, e.type, e.realDealt);
+      if (!this._istNurSchadenUmgeleitet(e.source, e.type)) await this._applyColdStrikeFreezeIfApplicable(e.source, e.inst, e.type, e.realDealt);
       await this._kreaturTrefferZusatz(e);
 
       // ★★ v1152: Schadenszahl SOFORT — Gegenstueck zum Heldenweg.

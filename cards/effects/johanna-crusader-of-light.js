@@ -182,7 +182,8 @@ async function _heldUmleitung(ctx, istTrue) {
   const hoptKey = heldenSperreKey('johanna_redirect', ctrl);   // Styx 28.9.: Sperre beim Kontrolleur
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
 
-  const redirected = Math.ceil(ctx.amount / 2);
+  const gesamt = ctx.amount + (istTrue ? 0 : engine.ausstehenderZuschlag(ctx.source, ctx.type));   // Elixir of Strength, Unreasonable Anger kommen erst nach der Hook-Runde dazu
+  const redirected = Math.ceil(gesamt / 2);
   if (redirected <= 0) return;
   const additiv = !!(istTrue || ctx.trueDamage || ctx.cannotBeReduced);
 
@@ -192,7 +193,7 @@ async function _heldUmleitung(ctx, istTrue) {
   const choice = await engine.promptGeneric(ctrl, {
     type:        'confirm', gerrymanderEligible: true,
     title:       CARD_NAME,
-    message:     _umleitungsText(redirected, ctx.amount, target.name || 'your Hero', additiv),
+    message:     _umleitungsText(redirected, gesamt, target.name || 'your Hero', additiv),
     confirmLabel: additiv ? '✨ Yes, take it too!' : '✨ Yes, redirect!',
     cancelLabel:  'No',
     cancellable: true,
@@ -222,7 +223,7 @@ async function _heldUmleitung(ctx, istTrue) {
   // immediately, and the HOPT lockout above is the belt-and-
   // suspenders backstop.
   if (istTrue) await engine.actionDealTrueDamage(ctx.source, johannaHero, redirected, { type: ctx.type || 'other' });
-  else await engine.actionDealDamage(ctx.source, johannaHero, redirected, ctx.type || 'normal');
+  else await engine.actionDealDamage(ctx.source, johannaHero, redirected, ctx.type || 'normal', { ohneZuschlag: true });
 }
 
 module.exports = {
@@ -329,7 +330,8 @@ module.exports = {
         if (targetCtrl !== ctrl) continue;
         if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;   // Acid Vial / Glasowt: „cannot be … redirected"
 
-        const redirected = Math.ceil(e.amount / 2);
+        const gesamt = e.amount + (e.trueDamage ? 0 : engine.ausstehenderZuschlag(e.source, e.type));
+        const redirected = Math.ceil(gesamt / 2);
         if (redirected <= 0) continue;
         // Ruling Al (Welle 2): unreduzierbarer Schaden (True Damage / `cannotBeReduced`) wird NICHT gesenkt — das Ziel nimmt alles,
         // Johanna die Hälfte ZUSÄTZLICH (bei True Damage selbst als True Damage).
@@ -339,7 +341,7 @@ module.exports = {
         const choice = await engine.promptGeneric(ctrl, {
           type:        'confirm', gerrymanderEligible: true,
           title:       CARD_NAME,
-          message:     _umleitungsText(redirected, e.amount, e.inst.name, additiv),
+          message:     _umleitungsText(redirected, gesamt, e.inst.name, additiv),
           confirmLabel: additiv ? '✨ Yes, take it too!' : '✨ Yes, redirect!',
           cancelLabel:  'No',
           cancellable: true,
@@ -358,7 +360,7 @@ module.exports = {
           engine.physicalSide(e.inst));   // Styx 28.9.: Zeichen-Seite, nicht Kontrolleur
 
         if (istTrue) await engine.actionDealTrueDamage(e.source, johannaHero, redirected, { type: e.type || 'other' });
-        else await engine.actionDealDamage(e.source, johannaHero, redirected, e.type || 'normal');
+        else await engine.actionDealDamage(e.source, johannaHero, redirected, e.type || 'normal', { ohneZuschlag: true });
         break;
       }
     },

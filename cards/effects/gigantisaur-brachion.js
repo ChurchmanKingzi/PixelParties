@@ -163,13 +163,14 @@ module.exports = {
 
       // Quelle, die laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt: `cannotBeRedirected`): Angebot trotzdem (nutzlose Aktivierung, s. Kopf).
       const nichtUmleitbar = engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected);
+      const gefragt = amount + (ctx.trueDamage ? 0 : engine.ausstehenderZuschlag(ctx.source, ctx.type));   // Elixir of Strength & Co. kommen erst beim Treffer dazu
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
-        protMeta: { d: amount, hp: target.hp, pi },
+        protMeta: { d: gefragt, hp: target.hp, pi },
         title: CARD_NAME,
         message: nichtUmleitbar
-          ? `${hostHero.name} is about to take ${amount} damage. ${engine._nutzlosHinweis({ cannotBeRedirected: true }, 'damage')} Discard 1 card to redirect to ${CARD_NAME} anyway?`
-          : `${hostHero.name} is about to take ${amount} damage. Discard 1 card to redirect to ${CARD_NAME}?`,
+          ? `${hostHero.name} is about to take ${gefragt} damage. ${engine._nutzlosHinweis({ cannotBeRedirected: true }, 'damage')} Discard 1 card to redirect to ${CARD_NAME} anyway?`
+          : `${hostHero.name} is about to take ${gefragt} damage. Discard 1 card to redirect to ${CARD_NAME}?`,
         showCard: CARD_NAME,
         ...(nichtUmleitbar ? { _nutzlos: true } : {}),
         confirmLabel: '🦕 Redirect!',

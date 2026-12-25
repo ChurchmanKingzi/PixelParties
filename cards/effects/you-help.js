@@ -43,6 +43,9 @@ module.exports = {
   // Hauptwirkung ist ein Stärkungs-Effekt, keine Stapel-Bewegung.
   blockedByPileLock: false,
   inherentAction: true,
+  // Als Ruling (Al 28.10.): diese Attack richtet selbst keinen Schaden an — Schadens-Pfeile und Magic Topaz sind an ihr nicht ankettbar; die übrigen Pfeile kommen nach der Wahl.
+  dealsNoAttackDamage: true,
+  pfeileNachWahl: true,
 
   /** Spielbar, wenn es mindestens zwei kontrollierte lebende Helden gibt (Nutzer + Helfer) und ein Held darunter diesen Zug noch nicht als Helfer gewählt wurde. */
   spellPlayCondition(gs, pi, engine) {

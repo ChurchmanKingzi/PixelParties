@@ -77,9 +77,10 @@ module.exports = {
   hooks: {
     // Hero-target attacks route through `_actionDealDamageImpl`, which
     // fires `beforeDamage`. Read Darge's arrow count from the hero's
-    // stashed counter and stamp the bonus onto the hook context via
-    // `addFlatBonus` — added after the multiplier pass so halving
-    // can't touch it.
+    // stashed counter and add it flat (`modifyAmount`, „Punkt vor Strich":
+    // Verdoppeln und Halbieren lassen ihn aus). Er steht damit schon im
+    // Betrag, wenn ein Umleiter (Johanna, Brachion …) rechnet und fragt; am
+    // Ersatzziel kommt er nicht noch einmal dazu (`_darfErhoehen`).
     beforeDamage: (ctx) => {
       if (ctx.type !== 'attack') return;
       if (!isOwnAttack(ctx, ctx.source)) return;
@@ -87,7 +88,7 @@ module.exports = {
       const arrows = armedArrowCount(ctx);
       if (arrows <= 0) return;
       const bonus = BONUS_PER_ARROW * arrows;
-      ctx.addFlatBonus(bonus);
+      ctx.modifyAmount(bonus);
       ctx._engine.log('darge_arrow_bonus', {
         hero: ctx.attachedHero?.name, arrows, bonus,
       });
@@ -110,9 +111,8 @@ module.exports = {
 
     // Creature-target attacks route through `processCreatureDamageBatch`,
     // which fires `beforeCreatureDamageBatch` once for the whole batch
-    // with an `entries` array. Tag every entry that's this Darge's own
-    // attack with an `_flatBonus` field — the engine reads it after
-    // the per-entry multiplier pass.
+    // with an `entries` array. Every entry that's this Darge's own
+    // attack gets the flat bonus (`modifyAmount`, siehe oben).
     beforeCreatureDamageBatch: (ctx) => {
       const entries = ctx.entries;
       if (!Array.isArray(entries) || entries.length === 0) return;
@@ -124,7 +124,7 @@ module.exports = {
       for (const e of entries) {
         if (e.type !== 'attack') continue;
         if (!isOwnAttack(ctx, e.source)) continue;
-        e._flatBonus = (e._flatBonus || 0) + bonus;
+        e.modifyAmount(bonus);
         applied++;
       }
       if (applied > 0) {

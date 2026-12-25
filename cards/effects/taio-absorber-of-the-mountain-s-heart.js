@@ -324,10 +324,14 @@ async function _castAsAdditionalAction(engine, pi, heroIdx, picked, feld = pi) {
     // Warning/Lunar Eclipse: Löschstapel), keine Wisdom-Kosten.
     const _bezahlt = await engine.zahleAktivierungskosten(inst);   // Eraser Beam …: Kosten vor dem Kettenfenster
     if (!_bezahlt) gs._spellCancelled = true;
-    const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName, pi, heroIdx, heroOwner: feld, ausHand: !fromDeck });
+    const _pfeilGuss = engine.pfeilGuss({ cardName, pi, heroIdx, heroOwner: feld });
+    const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName, pi, heroIdx, heroOwner: feld, ausHand: !fromDeck, pfeileNachZielwahl: _pfeilGuss.nachZiel });
     if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
     if (kettenNegiert || !_bezahlt) { /* in der Kette negiert bzw. Kostenwahl abgebrochen: der Rumpf läuft nie */ }
-    else await _onPlay();
+    else {
+      engine._pushResolvingPlay(cardName, { seite: feld, heroIdx });   // der laufende Wurf (Pfeil-Fenster nach der Zielwahl), wie Love Shot
+      try { await _pfeilGuss.rumpf(_onPlay); } finally { engine._popResolvingPlay(); }
+    }
     if (cardData.cardType === 'Attack') await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diesen Nachguss
 
     abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
