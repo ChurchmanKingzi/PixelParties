@@ -426,6 +426,7 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
   if (ctx.card && ctx.card !== oldInst && ctx.card.zone === 'hand' && Number.isInteger(ctx.card.originalOwner) && ctx.card.originalOwner !== ctx.card.owner) engine._untrackCard(ctx.card.id);
   const inst = engine._trackCard(CARD_NAME, host.owner, 'support', host.heroIdx, slot);
   inst.originalOwner = (ctx.card && Number.isInteger(ctx.card.originalOwner)) ? ctx.card.originalOwner : pi;   // W63c: gestohlene Handkarte bleibt Eigentum ihres Besitzers
+  if (inst.originalOwner !== pi) inst.counters._gewirktVon = pi;   // siehe `anhaengselWirker`
   inst.turnPlayed = gs.turn || 0;
   gs._spellPlacedOnBoard = true;
   // 18.11.2026 (Light Ball): die Karte liegt in der Zone, der Status-Abgleich (`engine.sync`) ist noch nicht gelaufen — `opts.nachPlatzierung(inst)` darf ihn anhalten (`abgleichHalten`),
@@ -441,6 +442,11 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
   }
   engine.sync();
   return inst;
+}
+
+/** Wer hat dieses Anhängsel GEWIRKT („you" / „an opponent's card")? Nicht der Deckbesitzer (`originalOwner`): eine erhaltene oder gestohlene Karte wirkt für den, der sie spielt. */
+function anhaengselWirker(inst) {
+  return inst.counters?._gewirktVon ?? (Number.isInteger(inst.originalOwner) ? inst.originalOwner : inst.owner);
 }
 
 async function attachToHero(ctx, CARD_NAME, opts = {}) {
@@ -568,8 +574,8 @@ function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
       if (optionen.statusFenster && !wirtStatusImmun(engine, inst.owner, inst.heroIdx, STATUS_NAME, [inst])
           && !(STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(inst.owner, inst.heroIdx))
           && await engine.anhaengselStatusFenster?.(inst, STATUS_NAME)) { engine.sync(); return; }
-      if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? inst.originalOwner);   // 17.11.2026: Status-Immunität des Wirts → Status ruht
-      else setzeAnhaengselStatus(engine, inst.owner, inst.heroIdx, CARD_NAME, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? inst.originalOwner);
+      if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? anhaengselWirker(inst));   // 17.11.2026: Status-Immunität des Wirts → Status ruht
+      else setzeAnhaengselStatus(engine, inst.owner, inst.heroIdx, CARD_NAME, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? anhaengselWirker(inst));
       await engine.statusMeldungenAbgeben?.();
       engine.sync();
     },
@@ -692,7 +698,7 @@ function statusErgebnisBuchen(engine, inst, gesetzt, owner, heroIdx, statusName)
  * Status am Wirt anlegen — oder ruhen lassen, wenn der Wirt gerade status-immun ist.
  * @returns {'gesetzt'|'ruht'|false}  false = kein negierbarer Wirt (tot, Karian)
  */
-function setzeOderRuhe(engine, inst, statusName, extras, appliedBy = inst.originalOwner) {
+function setzeOderRuhe(engine, inst, statusName, extras, appliedBy = anhaengselWirker(inst)) {
   const owner = inst.owner, heroIdx = inst.heroIdx;
   const wirt = engine.gs.players[owner]?.heroes?.[heroIdx];
   if (!wirt?.name || wirt.hp <= 0) return false;
@@ -728,7 +734,7 @@ function _abgleichGruppe(engine, g) {
     // Karten mit Zusatzfeldern (Stowaway: harte Negierung) bestimmen den Eintrag.
     const erste = ruhende.find(i => loadCardEffect(i.name).statusFolgtImmunitaet.extras) || ruhende[0];
     const extras = Object.assign({}, ...ruhende.map(i => loadCardEffect(i.name).statusFolgtImmunitaet.extras || {}));
-    if (!setzeAnhaengselStatus(engine, owner, heroIdx, erste.name, status, extras, erste.originalOwner)) return false;   // z. B. Karian: bleibt ruhend
+    if (!setzeAnhaengselStatus(engine, owner, heroIdx, erste.name, status, extras, anhaengselWirker(erste))) return false;   // z. B. Karian: bleibt ruhend
     for (const i of ruhende) delete i.counters[RUHT];
     engine.log('status_add', { target: hero.name, status, owner, source: erste.name });   // Immunität beendet: der Status greift jetzt
     for (const i of insts) loadCardEffect(i.name).statusFolgtImmunitaet.einsetzen?.(engine, i, hero, owner, heroIdx);
@@ -812,7 +818,7 @@ function heldenFuerImmunitaet(engine, pi) {
 }
 
 module.exports = {
-  freeSlots, candidateHosts, attachmentHostsFor, nutzerHatPlatz, pickAttachmentHost, placeAttachment, attachToHero,
+  freeSlots, candidateHosts, attachmentHostsFor, nutzerHatPlatz, pickAttachmentHost, placeAttachment, attachToHero, anhaengselWirker,
   setzeAnhaengselStatus, anhaengselStatusHooks, anhaengselUmgelenkt, anhaengselQuelle, wirtErlaubt, anhaengselUmlenken,
   setzeOderRuhe, statusErgebnisBuchen, statusAnhaengselAbgleichen, wirtStatusImmun,
   abgleichHalten, heldenFuerImmunitaet,

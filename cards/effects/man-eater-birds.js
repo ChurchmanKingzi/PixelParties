@@ -119,7 +119,7 @@ module.exports = {
         type: 'man_eater_bite', owner: seite, heroIdx: inst.heroIdx, zoneSlot: -1, duration: 1700,
       });
       await engine._delay(BEISS_MS);
-      const source = { name: CARD_NAME, owner: inst.originalOwner ?? inst.owner, heroIdx: inst.heroIdx, cardInstance: inst };
+      const source = { name: CARD_NAME, owner: controller, heroIdx: inst.heroIdx, cardInstance: inst };   // der Kontrolleur, nicht der Deckbesitzer (gestohlene Karte)
       await engine.actionDealDamage(source, host, DAMAGE, 'creature', { festesZiel: true, ohneWahl: true });   // „the corresponding Hero": der Held steht fest
       engine.log('man_eater_bite', { player: engine.gs.players[controller]?.username, hero: host.name, damage: DAMAGE });
       engine.sync();

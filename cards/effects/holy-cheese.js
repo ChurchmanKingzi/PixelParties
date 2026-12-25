@@ -133,7 +133,7 @@ module.exports = {
     const chosen = healTargets.find(t => t.id === picked[0]);
     if (!chosen) return;
 
-    const source = { name: 'Holy Cheese' };
+    const source = { name: 'Holy Cheese', owner: pi, controller: pi, heroIdx: -1 };   // eine Karte des Gegners heilt (Stellan, Charm of Balance)
     if (chosen.type === 'hero') {
       const opsHero = engine.gs.players[chosen.owner]?.heroes?.[chosen.heroIdx];
       if (!opsHero || opsHero.hp <= 0) return;
