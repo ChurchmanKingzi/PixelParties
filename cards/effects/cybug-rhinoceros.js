@@ -124,7 +124,7 @@ module.exports = {
       const ziele = freieZiele(engine, ctx.card);
       const ids = await engine.promptEffectTarget(pi, ziele, {
         title: CARD_NAME, source: CARD_NAME, description: 'Choose any card in a Support or Area Zone and send it to the discard pile.',
-        confirmLabel: '💥 Bulldoze!', confirmClass: 'btn-danger', dealsDamage: false, allowNonCreatureEquips: true, exclusiveTypes: true,
+        confirmLabel: '🦏 Bulldoze!', confirmClass: 'btn-danger', dealsDamage: false, allowNonCreatureEquips: true, exclusiveTypes: true,
         minRequired: 1, maxTotal: 1, alwaysConfirmable: false, cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt und bezahlt
       });
       const ziel = ziele.find(z => z.id === (Array.isArray(ids) ? ids[0] : ids));

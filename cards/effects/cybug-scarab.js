@@ -123,7 +123,7 @@ module.exports = {
       const ziele = gefallene(engine, pi, { seite: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx });
       const ids = await engine.promptEffectTarget(pi, ziele, {
         title: CARD_NAME, source: CARD_NAME, description: `Choose a defeated Hero you control and revive it with ${REVIVE_HP} HP.`,
-        confirmLabel: '✨ Revive!', confirmClass: 'btn-success', greenSelect: true, dealsDamage: false,
+        confirmLabel: '🪲 Revive!', confirmClass: 'btn-success', greenSelect: true, dealsDamage: false,
         minRequired: 1, maxTotal: 1, alwaysConfirmable: false, cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt und bezahlt
       });
       const ziel = ziele.find(z => z.id === (Array.isArray(ids) ? ids[0] : ids));
