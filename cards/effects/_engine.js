@@ -5331,7 +5331,7 @@ class GameEngine {
       // Hook event data (spread first so card-specific props override)
       ...hookCtx,
       // Aktions-Haken nach einem Platztausch (Teleport): `heroIdx` ist der Platz JETZT; Karten einer Support Zone meinen „the corresponding/equipped Hero" zum Zeitpunkt des Wirkens (Entscheidung 17.11.2026).
-      ...(hookCtx.actionType && Number.isInteger(hookCtx.heroIdxWirkzeit) && cardInstance.zone === ZONES.SUPPORT ? { heroIdx: hookCtx.heroIdxWirkzeit } : {}),
+      ...(hookCtx?.actionType && Number.isInteger(hookCtx.heroIdxWirkzeit) && cardInstance.zone === ZONES.SUPPORT ? { heroIdx: hookCtx.heroIdxWirkzeit } : {}),
       // `amount` als LIVE-Projektion (Punkt vor Strich), damit ein
       // Listener sieht, was die Vorgaenger derselben Runde gesammelt
       // haben. Direkte Zuweisung wirkt wie setAmount.
