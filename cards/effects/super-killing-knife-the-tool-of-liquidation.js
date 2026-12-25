@@ -29,6 +29,7 @@ const CARD_NAME = 'Super-Killing Knife, the Tool of Liquidation';
 const ATK_BONUS = 10;
 
 module.exports = {
+  trefferHooks: ['afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe

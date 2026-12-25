@@ -50,6 +50,7 @@ function istAttack(ctx) {
 }
 
 module.exports = {
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   isEquip: true,
   equipOwnSideOnly: true,
   activeIn: ['support'],

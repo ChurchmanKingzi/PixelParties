@@ -63,6 +63,7 @@ const LOOP_CAP = 30; // safety only — the chain ends when an Attack stops
                      // defeating exactly 1 Creature (opponent runs dry).
 
 module.exports = {
+  trefferHooks: ['onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
   activeIn: ['support'],

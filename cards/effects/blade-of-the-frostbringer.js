@@ -29,7 +29,40 @@ const { verlaesstSelbst } = require('./_hooks');
 const ATK_BONUS = 10;
 const CARD_NAME = 'Blade of the Frostbringer';
 
+/** Die getroffene Creature einfrieren (nicht in zwei aufeinanderfolgenden Zügen). */
+async function kreaturEinfrieren(ctx, inst) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  if (inst.counters.frozen) return;
+  // W16e (F01-04): „A target cannot be Frozen in 2 consecutive turns by this effect" gilt auch fuer Kreaturen. Helden erledigt die
+  // Auftau-Immunitaet der Engine; Kreaturen haben keine — die Klinge merkt sich den Zug ihres letzten Einfrierens
+  // (gefroren in Zug t, taut am Ende von t+1, in t+2 nicht erneut).
+  // ★ W69a (Al, 23.10.2026: „… soll 'echte' eigene Züge zählen!"): wie beim Helden (Auftau-Immunitaet bis zum BEGINN des naechsten Zuges des
+  // Traegers) zaehlen die tatsaechlich gespielten Zuege des Kreatur-Besitzers: gesperrt, bis nach dem Zug, in dem sie auftaut (dem ersten
+  // echten Zug ab dem Einfrieren), ein weiterer echter Zug des Besitzers begonnen hat. Ein uebersprungener Zug dazwischen hebt die Sperre nicht auf.
+  const letzter = inst.counters._frostbringerTurn;
+  if (letzter != null && engine.echteEigeneZuegeBis(engine.dauerKontrolleurVon(inst), gs.turn, letzter) < 2) return;
+
+  // Animation plays unconditionally — Cardinal-immune / shielded
+  // targets visibly receive the freeze even when the status itself
+  // fizzles in the apply gate below.
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'freeze', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
+  });
+  await engine._delay(300);
+
+  const applied = await engine.applyCreatureStatus(inst, 'frozen', {
+    sourceOwner: ctx.cardOwner,
+    source: CARD_NAME,
+  });
+  if (applied) {
+    inst.counters._frostbringerTurn = gs.turn;
+    engine.log('frostbringer_freeze', { target: inst.name, by: CARD_NAME });
+  }
+}
+
 module.exports = {
+  trefferHooks: ['onKreaturGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
 
@@ -55,6 +88,16 @@ module.exports = {
     onCardLeaveZone: (ctx) => {
       if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
+    },
+
+    // Creature als das eine Ziel der Attack: gleich beim Treffer, vor ihren eigenen Schadens-Auslösern (Entscheidung 71).
+    onKreaturGetroffen: async (ctx) => {
+      const engine = ctx._engine;
+      if (!engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
+      const ziel = engine.einzigesAttackZiel(ctx.ziel);
+      if (!ziel || ziel._frostbringer) return;
+      ziel._frostbringer = true;
+      await kreaturEinfrieren(ctx, ctx.ziel);
     },
 
     /**
@@ -108,32 +151,7 @@ module.exports = {
         const inst = tgt.cardInstance
           || engine.zielKreatur(tgt);
         if (!inst || inst.zone !== 'support') return;
-        if (inst.counters.frozen) return;
-        // W16e (F01-04): „A target cannot be Frozen in 2 consecutive turns by this effect" gilt auch fuer Kreaturen. Helden erledigt die
-        // Auftau-Immunitaet der Engine; Kreaturen haben keine — die Klinge merkt sich den Zug ihres letzten Einfrierens
-        // (gefroren in Zug t, taut am Ende von t+1, in t+2 nicht erneut).
-        // ★ W69a (Al, 23.10.2026: „… soll 'echte' eigene Züge zählen!"): wie beim Helden (Auftau-Immunitaet bis zum BEGINN des naechsten Zuges des
-        // Traegers) zaehlen die tatsaechlich gespielten Zuege des Kreatur-Besitzers: gesperrt, bis nach dem Zug, in dem sie auftaut (dem ersten
-        // echten Zug ab dem Einfrieren), ein weiterer echter Zug des Besitzers begonnen hat. Ein uebersprungener Zug dazwischen hebt die Sperre nicht auf.
-        const letzter = inst.counters._frostbringerTurn;
-        if (letzter != null && engine.echteEigeneZuegeBis(engine.dauerKontrolleurVon(inst), gs.turn, letzter) < 2) return;
-
-        // Animation plays unconditionally — Cardinal-immune / shielded
-        // targets visibly receive the freeze even when the status itself
-        // fizzles in the apply gate below.
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'freeze', owner: tgt.owner, heroIdx: tgt.heroIdx, zoneSlot: tgt.slotIdx,
-        });
-        await engine._delay(300);
-
-        const applied = await engine.applyCreatureStatus(inst, 'frozen', {
-          sourceOwner: ctx.cardOwner,
-          source: CARD_NAME,
-        });
-        if (applied) {
-          inst.counters._frostbringerTurn = gs.turn;
-          engine.log('frostbringer_freeze', { target: inst.name, by: CARD_NAME });
-        }
+        if (!tgt._frostbringer) await kreaturEinfrieren(ctx, inst);   // sonst schon beim Treffer (`onKreaturGetroffen`)
       }
 
       engine.sync();

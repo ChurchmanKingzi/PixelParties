@@ -138,6 +138,7 @@ async function tryTutor(ctx) {
 }
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // BORIS-EINSCHRAENKUNG (Klausel 1, Als Praezisierung 5.8.): nimmt aus der Ablage BEIDER Spieler auf die eigene Hand.
   // Trifft Ablage BEIDER Spieler — deshalb NICHT sperren, sondern bei
   // wirksamem Boris beim Gegner nur dessen Seite ausblenden. Solange

@@ -129,6 +129,7 @@ function hasSunSword(engine, pi, excludeId) {
 // ─── CARD MODULE ─────────────────────────
 
 module.exports = {
+  trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe

@@ -37,6 +37,7 @@ const { zweitzielAngebot } = require('./_second-target-shared');
 const CARD_NAME = 'Grisgar, Emissary of the Demon Lord';
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // W80a: deklarativ fuer die CPU-Bilanz (Monia): dieser Held darf nach einem Treffer auf genau 1 Ziel einen Zweitwurf anbieten (`_kreaturen-bilanz.js` `zweitwurfChance`).
   zusatzziel: { kind: 'Spell', zauberSchule: 'Decay Magic', faehigkeit: 'Decay Magic' },
   // CPU: confirm this Hero's beneficial "you may" prompt — the default brain

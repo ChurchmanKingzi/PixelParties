@@ -114,6 +114,7 @@ async function flutwelle(engine, t) {
 }
 
 module.exports = {
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['support'],
 
   /** „A Hero can only have 1 "Race Boat" Artifact equipped to it." */

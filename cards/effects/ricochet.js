@@ -90,6 +90,13 @@ function schadenAnPosition(atk, nummer) {
   return s;
 }
 
+/** Steht das Ziel noch (Hero unbesiegt bzw. Creature auf dem Brett)? */
+function nochDa(engine, ziel) {
+  if (ziel.type === 'hero') return engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx]?.hp > 0;
+  const inst = ziel.cardInstance || engine.zielKreatur(ziel);
+  return !!inst && inst.zone === 'support' && engine.cardInstances.includes(inst) && !inst._deathResolved;
+}
+
 /** Alle waehlbaren Ziele auf der Seite `seite`. */
 function zieleAuf(engine, seite) {
   const out = [];
@@ -267,6 +274,8 @@ module.exports = {
           const neu = await engine.trefferAlsWahl(ziel, alleZiele, quelleMitArt, { title: CARD_NAME, _bereitsGewaehlt: belegt });
           if (!neu) { engine.log('ricochet_interrupted', { player: gs.players[pi]?.username, afterStep: gliedIdx }); break; }   // negiert: die Kette endet
           ziel = neu;
+          // Entscheidung 69: ist ein Ziel vor seinem Schaden verschwunden (besiegt, auf die Hand genommen …), bricht die Kette ab — die übrigen Sprünge werden weder ausgeführt noch gezeigt.
+          if (!nochDa(engine, ziel)) { engine.log('ricochet_interrupted', { player: gs.players[pi]?.username, afterStep: gliedIdx }); break; }
           if (ziel.id) getroffen.push(ziel.id);
           const zielSlot = ziel.type === 'hero' ? -1 : ziel.slotIdx;
 
@@ -299,10 +308,11 @@ module.exports = {
           } else {
             const inst = ziel.cardInstance || engine.zielKreatur(ziel);
             if (inst && inst.zone === 'support') {
-              await engine.actionDealCreatureDamage(
+              const res = await engine.actionDealCreatureDamage(
                 attackSource, inst, schaden, 'attack',
                 { sourceOwner: pi, canBeNegated: true, ...trefferOpts },
               );
+              if (res?.zielWeg) { engine.log('ricochet_interrupted', { player: gs.players[pi]?.username, afterStep: gliedIdx }); break; }   // unmittelbar vor dem Schaden weggenommen (Chasing the Legend)
             }
           }
           // W50a (Al 22.10.2026): JEDER Treffer meldet seinen Kettenbetrag (Schaden nach allen SENKUNGEN, vor Schilden/Blocks/Negation) — der

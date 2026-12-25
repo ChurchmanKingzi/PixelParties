@@ -141,6 +141,7 @@ async function anlegen(engine, hs, heroIdx, name, ziel) {
 }
 
 module.exports = {
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // 'hand': der erzwungene Aufstieg feuert, waehrend die Karte noch auf
   // der Hand liegt. 'hero': Schaden-Schild und Zieh-Trigger wirken vom Brett.
   activeIn: ['hand', 'hero'],

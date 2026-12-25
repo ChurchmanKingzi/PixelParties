@@ -27,6 +27,7 @@ const EYE_NAME  = 'The White Eye';
 const ARTHOR_ASCENSION_ITEMS = ['Legendary Sword of a Barbarian King', 'Summoning Circle'];
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Vertrag für Träger-Schutz (Slippery Fridge & Co.): Diese Equips
   // gehören zur Ascension-Bedingung — nie vom nicht-aufgestiegenen
   // Träger wegbewegen.
@@ -103,14 +104,14 @@ module.exports = {
 
       // Arthor must still be alive and capable
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
-      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
+      if (!ctx.schlagStand && (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated)) return;
 
       // Check for White Eye
       const hasWhiteEye = engine.cardInstances.some(c =>
         c.owner === feld && c.zone === 'support' && !c.faceDown &&
         c.heroIdx === heroIdx && c.name === EYE_NAME,
-      );
+      ) || (ctx.schlagStand && engine.trugBeimSchlag(hero, EYE_NAME));
       const discardCount = hasWhiteEye ? 2 : 1;
 
       // Flash Arthor's hero zone + stream his card to both players
