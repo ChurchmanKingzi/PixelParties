@@ -5,7 +5,7 @@
 //  from discard with 1HP into a free Support Zone.
 // ═══════════════════════════════════════════
 
-const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
+const { cardinalSiegHooks, _setCardinalImmune } = require('./_cardinal-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 /** Zonen, in die `name` aus der Ablage platziert werden darf: freie, mit Alice-Teilung auch die einer GLEICHNAMIGEN Creature (die zuerst); Platzier-Regel über `platzAus`. */
@@ -25,9 +25,7 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => { _setCardinalImmune(ctx); },
-    onCardEnterZone: async (ctx) => {
-      if (ctx.enteringCard?.name?.startsWith('Cardinal Beast')) await _checkCardinalWin(ctx);
-    },
+    ...cardinalSiegHooks,
   },
 
   canActivateCreatureEffect(ctx) {

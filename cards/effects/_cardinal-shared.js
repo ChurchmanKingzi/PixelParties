@@ -2,6 +2,8 @@
 //  Shared Cardinal Beast helpers
 // ═══════════════════════════════════════════
 
+const { namenIn } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt
+
 const CARDINAL_NAMES = [
   'Cardinal Beast Baihu',
   'Cardinal Beast Qinglong',
@@ -51,6 +53,22 @@ function _setCardinalImmune(ctx) {
   }
 }
 
+/** Vier Creatures mit vier verschiedenen Cardinal-Namen? `liste` = die Namen je Creature; jede Creature steht für einen. */
+function vierVerschiedene(liste, offen = CARDINAL_NAMES) {
+  if (offen.length === 0) return true;
+  return liste.some((namen, i) => namen.includes(offen[0]) && vierVerschiedene(liste.filter((_, j) => j !== i), offen.slice(1)));
+}
+
+/** Hooks jedes Cardinal Beast, die den Sieg prüfen: Eintritt eines weiteren und ein neuer Zusatzname (Shroomasaur). */
+const cardinalSiegHooks = {
+  onCardEnterZone: async (ctx) => {
+    if (ctx.enteringCard?.name?.startsWith('Cardinal Beast')) await _checkCardinalWin(ctx);
+  },
+  onNameChanged: async (ctx) => {
+    if (isCardinalBeastByName(ctx.name)) await _checkCardinalWin(ctx);
+  },
+};
+
 /**
  * Check if a player controls all 4 Cardinal Beasts → instant win.
  * Called from onCardEnterZone — guarded to fire only once.
@@ -63,22 +81,25 @@ async function _checkCardinalWin(ctx) {
   // Kontrolle statt Seite (Styx 28.9.): „If you control 4 …" — jede
   // oben liegende Cardinal-Karte zaehlt fuer den Kontrolleur ihrer
   // Instanz, nicht fuer die Brettseite (seitenfremd beschworen/gestohlen).
-  const kontrolle = [new Set(), new Set()];
+  // Je Spieler die Cardinal-Namen jeder Creature: Shroomasaur trägt zu seinem Namen den eines Cardinal Beast und zählt als dieses.
+  const kontrolle = [[], []];
   for (let side = 0; side < gs.players.length; side++) {
     const sps = gs.players[side];
     if (!sps) continue;
     for (let hi = 0; hi < (sps.heroes || []).length; hi++) {
       for (let zi = 0; zi < (sps.supportZones?.[hi] || []).length; zi++) {
         const slot = (sps.supportZones[hi] || [])[zi] || [];
-        if (slot.length === 0 || !CARDINAL_NAMES.includes(slot[0])) continue;
+        if (slot.length === 0) continue;
         const inst = (engine.cardInstances || []).find(c => c.zone === 'support'
           && c.name === slot[0] && c.heroIdx === hi && c.zoneSlot === zi
           && engine.physicalSide(c) === side);
+        const namen = inst ? namenIn(inst, CARDINAL_NAMES) : CARDINAL_NAMES.filter(n => n === slot[0]);
+        if (namen.length === 0) continue;
         if (inst?.faceDown) continue;   // verdeckt: keine Identität
         // Eine negierte Illusion (Omikron: „its effects are negated …") zaehlt nicht als Cardinal Beast fuer den Sieg.
         if (inst && engine.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) continue;
         const wer = inst ? (inst.controller ?? inst.owner) : side;
-        kontrolle[wer]?.add(slot[0]);
+        kontrolle[wer]?.push(namen);
       }
     }
   }
@@ -86,8 +107,7 @@ async function _checkCardinalWin(ctx) {
   for (let pi = 0; pi < gs.players.length; pi++) {
     const ps = gs.players[pi];
     if (!ps) continue;
-    const onBoard = kontrolle[pi] || new Set();
-    if (onBoard.size === 4) {
+    if (vierVerschiedene(kontrolle[pi] || [])) {
       gs._cardinalWinTriggered = true;
       engine.log('cardinal_win', { player: ps.username });
       engine._broadcastEvent('cardinal_beast_win', { owner: pi });
@@ -105,4 +125,4 @@ async function _checkCardinalWin(ctx) {
   }
 }
 
-module.exports = { _setCardinalImmune, _checkCardinalWin, CARDINAL_NAMES, CARDINAL_NAMES_SET, isCardinalBeastByName, cardinalNameImmun };
+module.exports = { _setCardinalImmune, _checkCardinalWin, cardinalSiegHooks, CARDINAL_NAMES, CARDINAL_NAMES_SET, isCardinalBeastByName, cardinalNameImmun };

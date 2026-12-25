@@ -63,6 +63,7 @@ module.exports = {
       message: `Shuffle ${handSize} card${handSize !== 1 ? 's' : ''} back into your deck to draw ${drawCount}?`,
     });
     if (!confirmed) return false;
+    if (!(await require('./_draw-block-shared').trotzTuscanArtist(engine, pi, drawCount, 'Elana, the Rocky Rebel'))) return false;   // genau 2 oder 3 Karten zieht Tuscan Artist weg: vorher warnen
 
     // Play music notes animation on Elana
     engine._broadcastEvent('play_zone_animation', {

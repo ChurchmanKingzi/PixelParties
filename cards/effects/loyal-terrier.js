@@ -141,7 +141,7 @@ module.exports = {
       const target = await ctx.promptDamageTarget({
         side: 'enemy',
         types: ['hero', 'creature'],
-        damageType: 'creature',
+        damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
         baseDamage: FOLLOW_DMG,
         title: CARD_NAME,
         description: `${death.name} was defeated! Choose an opponent's target to take ${FOLLOW_DMG} damage.`,

@@ -65,9 +65,7 @@ function blockerAufDemBrett(engine, playerIdx) {
     // Kontrolle, nicht Besitz — eine gestohlene/gecharmte Kopie wirkt
     // für den, der sie gerade kontrolliert.
     if ((inst.controller ?? inst.owner) !== gegnerIdx) continue;
-    const c = inst.counters || {};
-    if (c.negated || c.nulled || c.stunned || c.magic_silenced) continue;
-    if (c.frozen && !engine._isChillyDogActiveFor?.(gegnerIdx)) continue;
+    if (engine.isCreatureEffectSuppressed(inst)) continue;   // derselbe Prüfer wie der Hook-Verteiler (auch die Aura von The Creepy Clown of Heaven)
     return true;
   }
   return false;
@@ -133,7 +131,25 @@ function tuscanArtistHinweis(engine, playerIdx, amount) {
   return `${BLOCKER_NAME} negates drawing exactly ${Number(amount)} cards \u2013 you will shuffle but not draw.`;
 }
 
+/**
+ * Dieselbe Warnung als fertige Rückfrage für „mische N, ziehe M" (Orphy, Elana, Staff of the Teleporter, Crescent Moon): `true` = weiter (keine Warnung nötig oder trotzdem), `false` = „Back"
+ * (zurück zur Auswahl) bzw. bei der CPU: lassen.
+ */
+async function trotzTuscanArtist(engine, playerIdx, amount, title) {
+  const hinweis = tuscanArtistHinweis(engine, playerIdx, amount);
+  if (!hinweis) return true;
+  const frage = await engine.promptGeneric(playerIdx, {
+    type: 'confirm', title, message: `${hinweis} Shuffle anyway?`,
+    confirmLabel: '🔄 Shuffle!', cancelLabel: 'Back', cancellable: true, _nutzlos: true,
+  });
+  return !!engine._confirmSaidYes(frage);
+}
+/** Nach einem „Back": darf die Auswahl noch einmal kommen (Mensch) oder ist Schluss (CPU, sonst liefe die Schleife ewig)? */
+const nochmalWaehlen = (engine, playerIdx) => !(engine.isCpuPlayer?.(playerIdx) || engine._inMctsSim || engine._fastMode);
+
 module.exports = {
+  trotzTuscanArtist,
+  nochmalWaehlen,
   drawBlockedFor,
   potionZugGesperrt,
   ziehFrageLohnt,

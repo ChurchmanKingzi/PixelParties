@@ -19,6 +19,7 @@
 
 const { lunaticCycleCountByName } = require('./_lunatic-shared');
 const { handlungsHooks } = require('./_action-shared');
+const { drawBlockedFor, trotzTuscanArtist, nochmalWaehlen } = require('./_draw-block-shared');
 const { nurAlsAusloesung, mischFenster } = require('./_misch-trigger-shared');
 
 const CARD_NAME = 'Lunatic Cycle - Crescent Moon';
@@ -60,7 +61,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
       if (!ps || (ps.hand || []).length === 0) return;
-      if (ps.handLocked) return; // can't draw → effect would be pointless
+      if (drawBlockedFor(engine, pi)) return; // can't draw → effect would be pointless
       // Al, Welle 10 (Q54): Distracting Crystal auf der Hand sperrt den Ausloeser
       // (Hand ins Deck mischen) — nicht angeboten, kein Auftritt.
       if (require('./_crystals-shared').shuffleIntoDeckBlocked(engine, pi)) return;
@@ -78,18 +79,23 @@ module.exports = {
           .map((_, i) => i)
           .filter(i => waehlbar.has(i));
         if (eligibleIndices.length === 0) return;
-        const result = await engine.promptGeneric(pi, {
-          type: 'handPick',
-          title: CARD_NAME,
-          description: 'You may shuffle any number of cards from your hand back into your deck, then draw the same number.',
-          eligibleIndices,
-          maxSelect: ps.hand.length,
-          minSelect: 1,
-          confirmLabel: '🌙 Shuffle & Draw',
-          cancellable: true,
-        });
-        if (!result || result.cancelled
-          || !Array.isArray(result.selectedCards) || result.selectedCards.length === 0) return;
+        let result;
+        for (;;) {
+          result = await engine.promptGeneric(pi, {
+            type: 'handPick',
+            title: CARD_NAME,
+            description: 'You may shuffle any number of cards from your hand back into your deck, then draw the same number.',
+            eligibleIndices,
+            maxSelect: ps.hand.length,
+            minSelect: 1,
+            confirmLabel: '🌙 Shuffle & Draw',
+            cancellable: true,
+          });
+          if (!result || result.cancelled
+            || !Array.isArray(result.selectedCards) || result.selectedCards.length === 0) return;
+          if (await trotzTuscanArtist(engine, pi, result.selectedCards.length, CARD_NAME)) break;   // genau 2 oder 3 Karten zieht Tuscan Artist weg
+          if (!nochmalWaehlen(engine, pi)) return;
+        }
 
         // Kettenfenster vor dem Mischen (No Retreat!); liefert die Auswahl high→low sortiert, damit die Indizes stabil bleiben.
         const sortedByIdx = await mischFenster(engine, CARD_NAME, pi, inst.heroIdx, result.selectedCards);
