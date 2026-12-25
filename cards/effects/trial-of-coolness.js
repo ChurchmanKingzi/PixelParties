@@ -36,7 +36,6 @@
 //      (see app-shared.jsx `StatusBadges`).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 // v481: Schluessel und Rundenriegel kommen aus dem gemeinsamen Modul —
 // siehe die Begruendung im Kopf von `_trials-shared.js`.
 const { TRIAL_KEYS, trialTurnIsClean, stampTrialLock } = require('./_trials-shared');
@@ -49,7 +48,6 @@ const ONCE_PER_GAME_KEY = TRIAL_KEYS[CARD_NAME];
  * Heroes and Creatures — never Equipment, Attachment-Spells, or other support-zone residents. Ein Ziel, das schon eine Marke trägt, zählt mit (Als Ruling 18.8.: Extraleben stapeln).
  */
 function eigeneZiele(engine, pi, seite, heroIdx) {
-  const cardDB = engine._getCardDB();
   const nutzer = engine.gs.players[seite]?.heroes?.[heroIdx];
   const targets = [];
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
@@ -58,8 +56,7 @@ function eigeneZiele(engine, pi, seite, heroIdx) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== pi) continue;
-    const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;   // „target" (Nr. 91/130): Creatures samt Tokens und Puppets, keine Ausrüstung
     targets.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
       owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,

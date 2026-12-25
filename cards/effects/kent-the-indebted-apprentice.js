@@ -133,6 +133,8 @@ module.exports = {
     if (!ps || !kentAlive(engine, playerIdx)) return;
     // „If you do" = beim AUSGEBEN überzogen. Altschulden (Einkommen zu Zugbeginn, das noch im Minus endet) sperren nicht den ganzen Zug.
     if (!info.ausgabe || (ps.gold || 0) >= 0) return;
+    // „If you spend Gold … while you have 0 or more Gold": wer schon im Minus war, hat Kents Kredit nicht genutzt (Debt-O-Tron Damage Fees bezahlt sich selbst) — keine Nachwirkung.
+    if (Number.isFinite(info.vorher) && info.vorher < 0) return;
     const turn = engine.gs?.turn || 0;
     if (ps[OVERDREW] === turn) return;
     ps[OVERDREW] = turn;

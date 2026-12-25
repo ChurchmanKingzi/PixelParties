@@ -78,8 +78,10 @@ async function abwerfenUndHeilen(engine, pi, inst, heroIdx, pflicht = false) {
   });
   const pick = wahl?.selectedCards?.[0];
   if (!pick || ps.hand[pick.handIndex] !== pick.cardName) return false;
-  const ok = await engine.actionDiscardHandCard(pi, pick.cardName, pick.handIndex, { source: CARD_NAME, sourceOwner: pi });
-  if (!ok) return false;
+  // Boris: „You may once per turn ignore any effect that would force you to discard cards (including as a cost)" — die Karte bleibt, geheilt wird trotzdem.
+  if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
+    if (!(await engine.actionDiscardHandCard(pi, pick.cardName, pick.handIndex, { source: CARD_NAME, sourceOwner: pi }))) return false;
+  }
   if (inst.zone === 'support' && engine.creatureCurrentHp(inst) > 0) {
     const maxHp = maxHpVon(engine, inst);
     engine._broadcastEvent('play_salt_worm_heal', {

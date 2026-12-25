@@ -8,7 +8,7 @@
 //  geltende Effekte (`treatedAsAttack`) tragen das Fighting-Level, als Spell geltende Heldeneffekte (Alice …) ihre erklärte Stufe. `null` = keine Karte, keine Stufe.
 // ═══════════════════════════════════════════
 
-const { isCreatureSource, resolveSourceCreature } = require('./_hooks');
+const { isCreatureSource, resolveSourceCreature, hasNumericCreatureLevel } = require('./_hooks');
 
 function quellStufe(engine, quelle) {
   const name = quelle?.cardName || quelle?.cardInstance?.name || quelle?.name;
@@ -19,6 +19,7 @@ function quellStufe(engine, quelle) {
   const cd = name ? engine._getCardDB()[name] : null;
   if (cd && isCreatureSource(engine, quelle)) {
     const inst = resolveSourceCreature(engine, quelle);
+    if (inst && !hasNumericCreatureLevel(engine.getEffectiveCardData(inst) || cd)) return null;   // Artifact Creatures (Debt-O-Tron Models …) haben kein Level (Als Ruling 9.10.), auch nicht 0
     if (inst) return engine.aktuelleStufe(cd, inst.controller ?? inst.owner, { inst });
   }
   if (cd && typeof cd.level === 'number') return engine.spellStufeImFlug(cd, quelle);   // 16.12.: bei Spells die wirksame Stufe (Castle of the Light Brigade & Co.) — stufe-ok: nur Typprüfung; die Stufe läuft über spellStufeImFlug
