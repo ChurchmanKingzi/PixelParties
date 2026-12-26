@@ -59,9 +59,9 @@ module.exports = {
 
       // Animated multi-draw — paces each card and settles the last
       // one before Supply Chain itself heads to the discard pile.
-      await ctx.drawCardsAnimated(pi, drawCount);
+      const gezogen = await ctx.drawCardsAnimated(pi, drawCount, { bis: 7 });
 
-      engine.log('supply_chain', { player: ps.username, drawn: drawCount });
+      engine.log('supply_chain', { player: ps.username, drawn: gezogen?.length || 0 });
       engine.sync();
     },
   },

@@ -29,7 +29,6 @@
 // ═══════════════════════════════════════════
 
 const { hatEffekt } = require('./_gained-effects-shared');
-const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { haltenImZentrum, umdrehenImZentrum, gibFrei } = require('./_deck-top-shared');
 const { potionSpielbar, loeseAus, zonenFuer, waehleZone, legeAlsKreatur } = require('./_potion-creature-shared');
 const { hasCardType } = require('./_hooks');
@@ -162,7 +161,7 @@ function nachUnten(engine, pi, name) {
 async function bearbeite(engine, pi, feld, heroIdx, name, key) {
   const ps = engine.gs.players[pi];
   const cd = engine._getCardDB()[name];
-  if (!cd || deckAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]: nichts verlässt das Potion Deck → „if possible" scheitert
+  if (!cd) return false;
 
   // ── POTION ──
   if (hasCardType(cd, 'Potion')) {

@@ -118,8 +118,8 @@ const COOLNESS_LANDE_MS = 560;
 // Luecke zwischen Landung und dem Start der naechsten Karte.
 const COOLNESS_LUECKE_MS = 90;
 const MAX_CARD_INSTANCES = 2000;
-// W72b (Al): Stapel, aus denen ein Hinzufügen auf die Hand Control Monitors auslöst („their deck or discard pile"): Hauptdeck, Ablage, Potion Deck, Side Deck (`noteHandZugangAusStapel`).
-const HAND_ZUGANG_STAPEL = new Set(['deck', 'discard', 'potionDeck', 'sideDeck']);
+// W72b (Al): Stapel, aus denen ein Hinzufügen auf die Hand Control Monitors auslöst („their deck or discard pile"): Hauptdeck, Ablage, Potion Deck (steht im Text), nicht das Side Deck (Entscheidung 182) (`noteHandZugangAusStapel`).
+const HAND_ZUGANG_STAPEL = new Set(['deck', 'discard', 'potionDeck']);
 
 // ═══════════════════════════════════════════════════════════════════════════════════════════════════════════════
 //  STAPEL-REGELN (Flug-Wahrheit, 16.12.2026) — das REGISTER des Stapel-Tors (`engine.stapelEntscheid`)
@@ -15889,6 +15889,7 @@ class GameEngine {
     if (!ps) return false;
     if (ps.handLocked && !opts._bypassHandLock) return true;
     if (opts._bypassHandLock) return false;
+    if (quelle === 'potionDeck' || quelle === 'sideDeck') return ps.searchLocked === true;   // „their deck" ist nur das Main Deck (Entscheidung 182, Spielgestalter 26.12.2026): Siege und Jenny sperren hier nicht, Cats of the Pharaoh („cannot search or add") schon
     if (quelle === 'deleted') return false;   // Spielgestalter 23.12.2026 (Siege): Karten aus dem Gelöscht-Stapel sperrt keine Such-Sperre, nur die Hand-Sperre
     const stufe = this.searchLockLevel(playerIdx, opts.stapelBesitzer ?? playerIdx);
     return quelle === 'discard' ? stufe.discard : stufe.deck;
@@ -16064,10 +16065,11 @@ class GameEngine {
     // Stab-Sperre (Ablage-Ausgang) macht reine ABLAGE-Sucher wirkungslos.
     if ((script.blockedBySearchLock || script.blockedBySearchLockDiscard) && ps.handLocked) return true;
     if (script.blockedBySearchLockDiscard && this.isDiscardOutHardLocked?.(pi)) return true;
-    if (script.blockedBySearchLock && stufe.deck) return true;
+    const imMainDeck = !script.suchtIn;   // `suchtIn: 'potionDeck' | 'sideDeck'` (Philosopher's Stone, Divine Gift of Edge): nur allgemeine Such-Sperren gelten (`_isSearchBlocked`)
+    if (script.blockedBySearchLock && (imMainDeck ? stufe.deck : ps.searchLocked === true)) return true;
     // Stapel-Ausgangssperre (Knight of Kings [B]): nichts verlässt das Deck bzw. die Ablage — eine reine Such-Karte wäre verbraucht, ohne etwas zu holen. `blockedByPileLock: false` = holt von anderswo.
     if (script.blockedByPileLock !== false && pi >= 0
-        && ((script.blockedBySearchLock && !this.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) || (script.blockedBySearchLockDiscard && !this.pileOutAllowed(pi, 'discard', { sourceOwner: pi })))) return true;
+        && ((script.blockedBySearchLock && imMainDeck && !this.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) || (script.blockedBySearchLockDiscard && !this.pileOutAllowed(pi, 'discard', { sourceOwner: pi })))) return true;
     // Allgemeine Regel (Spielgestalter 23.12.2026): leeres Hauptdeck → keine reinen Such-Karten, leeres Potion Deck → keine reinen Potion-Such-/-Ziehkarten. Welcher Stapel zählt, sagt
     // `leererStapelSperrt` ('main' | 'potion' | false); ohne Angabe gilt für reine Deck-Sucher (`blockedBySearchLock`) das Hauptdeck.
     const stapel = script.leererStapelSperrt ?? (script.blockedBySearchLock ? 'main' : false);
@@ -16236,14 +16238,20 @@ class GameEngine {
     const quelle = drawSource ? { source: drawSource } : {};
 
     const drawn = [];
-    const drawDelay = count > 1 ? (opts.drawDelay ?? 300) : 0;
+    const drawDelay = count > 1 || opts.bis ? (opts.drawDelay ?? 300) : 0;
+    // `opts.bis` („draw until you have N cards", Entscheidung 175, Spielgestalter 26.12.2026): verlässt eine Karte mitten im Ziehen die Hand (Anti Intruder System), wird nachgezogen, bis N Handkarten da sind.
+    // `offen`: vom Zieh-Fenster gestrichene oder einzeln verhinderte Züge, die nicht nachgeholt werden.
+    const fehlt = () => opts.bis - this.handSizeWithoutResolving(playerIdx);
+    let offen = opts.bis ? Math.max(0, fehlt() - count) : 0, leerlauf = 0;
     for (let i = 0; i < count; i++) {
+      if (opts.bis && i > 0 && (fehlt() <= 0 || this.gs.result || (!opts._unpreventable && (ps.handLocked || ps.drawLocked)))) break;
+      const handVorher = ps.hand.length;
       // `_unpreventable` also bypasses the per-card BEFORE_DRAW
       // cancel hook (no listener can refuse the draw).
       if (!opts._unpreventable) {
         const hookCtx = { playerIdx, cancelled: false };
         await this.runHooks(HOOKS.BEFORE_DRAW, hookCtx);
-        if (hookCtx.cancelled) continue;
+        if (hookCtx.cancelled) { offen++; continue; }
       }
 
       if (ps.mainDeck.length === 0) {
@@ -16297,6 +16305,12 @@ class GameEngine {
       // nicht laenger. `sync()` steigt im Fast-Mode frueh aus, Rollouts
       // kostet der zusaetzliche Aufruf nichts.
       this.sync();
+      if (opts.bis) {
+        // Endlosschutz: besteht das Deck nur noch aus Kopien der gezogenen Karte, die nicht auf der Hand blieb (jede wird wieder zurückgemischt), ist nichts mehr zu holen.
+        leerlauf = ps.hand.length > handVorher ? 0 : leerlauf + 1;
+        if (leerlauf && (leerlauf > 60 || (ps.mainDeck.length > 0 && ps.mainDeck.every(n => n === cardName)))) break;
+        count = Math.max(count, i + 1 + fehlt() - offen);
+      }
       if (drawDelay > 0 && i < count - 1) {
         await this._delay(drawDelay);
       }
@@ -16304,7 +16318,7 @@ class GameEngine {
 
     // Nomu extra draw: auto-draw 1 additional card from main deck
     let nomuKarte = null;
-    if (nomuExtraDraw && drawn.length > 0) {
+    if (nomuExtraDraw && drawn.length > 0 && !(opts.bis && drawn.length > 1)) {   // nachgezogen: nicht mehr „exactly 1 card"
       nomuKarte = await this._nomuZusatzZug(playerIdx, quelle);
       if (nomuKarte) drawn.push(nomuKarte);
     }
@@ -16923,7 +16937,7 @@ class GameEngine {
     if (!ps) return [];
     // Hand-lock gate — same rule as the main-deck draw path. A locked
     // hand can't receive cards from any source for the rest of the turn.
-    if (ps.handLocked || ps.drawLocked) return [];   // Potion-Ziehen ist ein Draw → drawLocked greift
+    if (ps.handLocked || ps.drawLocked === true) return [];   // Potion-Ziehen ist ein Draw → drawLocked greift; 'deck' (Jenny) meint nur das Main Deck (Entscheidung 182)
     // Chaos-Diamond (Starthero): „you can never draw cards from your Potion Deck".
     if (ps.potionDrawBanned) return [];
 
@@ -29164,7 +29178,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * wer die Sperre haelt, darf in den fremden Stapel greifen. Der
    * Bewegende ist die laufende Effektquelle, sonst der Zugspieler.
    * Draws laufen nie ueber dieses Gate.
-   * Das Potion Deck zählt als Deck (`pile: 'potionDeck'`; Potion Juggler, Pinta, Chaos-Diamond …); in Kartenskripten `deckAusgangGesperrt` (`_pfad-shared`).
+   * „Their deck" ist nur das Main Deck, das Potion Deck bleibt offen (Entscheidung 182, Spielgestalter 26.12.2026); in Kartenskripten `deckAusgangGesperrt` (`_pfad-shared`).
    */
   pileOutAllowed(pi, pile, opts = {}) {
     const ps = this.gs?.players?.[pi];
@@ -29268,7 +29282,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // „das hier endet auf der Hand" — und nur dann greift die Sperre.
     // Ein Griff ins Deck, der eine Kreatur beschwoert oder millt, bleibt
     // unberuehrt.
-    if (opts.toHand && this._isSearchBlocked(pi, opts, pile === 'discard' ? 'discard' : 'deck')) {
+    if (opts.toHand && this._isSearchBlocked(pi, opts, pile)) {
       this.log('pile_out_blocked', { player: ps.username, pile, card: name, reason: 'search_locked' });
       return null;
     }
@@ -29613,8 +29627,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const ps = this.gs.players[pi];
     if (!ps) return false;
-    // Geloescht-Stapel (Spielgestalter 23.12.2026): Siege nennt nur Deck und Ablage — hier sperrt allein die allgemeine Hand-Sperre. Potion/Side Deck wie bisher.
-    if (pile === 'deleted' ? (!!ps.handLocked && !opts._bypassHandLock) : this._isSearchBlocked(pi, opts, 'discard')) return false;
+    // Geloescht-Stapel (Spielgestalter 23.12.2026): Siege nennt nur Deck und Ablage — hier sperrt allein die allgemeine Hand-Sperre.
+    if (pile === 'deleted' ? (!!ps.handLocked && !opts._bypassHandLock) : this._isSearchBlocked(pi, opts, pile)) return false;
     // 17.12.2026 (Vampire on Fire): „would add … to their hand. Delete those cards instead." — Gelöscht-Stapel: die Karte bleibt dort (sie ist schon gelöscht); Potion/Side Deck: wird gelöscht.
     if (!opts.ohneZugangsFenster && (this._pileArray(ps, pile) || []).includes(cardName)
         && await this.handZugangErsatz(pi, cardName, { art: pile, source: opts.source || null, ziel: { pile, owner: pi } })) {
@@ -29625,7 +29639,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const taken = await this.takeFromPile(pi, pile, cardName, opts);
     if (!taken) return false;
     ps.hand.push(taken.name);
-    if (pile === 'potionDeck' && !opts.ohneZugangsFenster) this.noteHandZugangAusStapel(pi, taken.name, { pile: 'potionDeck', source: opts.source || null });   // W72b: Potion Deck zählt als „their deck" (Control Monitors)
+    if (pile === 'potionDeck' && !opts.ohneZugangsFenster) this.noteHandZugangAusStapel(pi, taken.name, { pile: 'potionDeck', source: opts.source || null });   // Control Monitors nennt das Potion Deck
     const inst = this._trackCard(taken.name, pi, ZONES.HAND);
     this._pileFlight(pi, taken.name, pile, 'hand', { toHandIdx: ps.hand.length - 1, finalHandSize: ps.hand.length });
     this._autoRevealOnEnterHand(pi, ps.hand.length - 1, taken.name);
@@ -29638,7 +29652,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ★ W72a (Al, Control Monitors): „adds 1 or more cards from their deck or discard pile to their hand" — JEDES Hinzufügen aus dem EIGENEN Deck
    * oder der EIGENEN Ablage auf die eigene Hand ist der Auslöser (Magnetic Potion, Gate to the Armory, Boomerang, Cute Dog …). Nicht: Ziehen
    * (draw ist kein „add" — auch nicht aus dem Potion Deck), Karte vom Brett zurück auf die Hand, fremde Stapel (Infiltration, Xiong, Herbithorn Demon), Gelöscht-Stapel.
-   * W72b (Al): Potion Deck (`pile: 'potionDeck'`: Philosopher's Stone, Alchemic Journal-Suche) und Side Deck (`pile: 'sideDeck'`: Divine Gift of Edge) zählen als „their deck".
+   * Potion Deck (`pile: 'potionDeck'`: Philosopher's Stone, Alchemic Journal-Suche): Control Monitors nennt es ausdrücklich. Das Side Deck (Divine Gift of Edge) ist kein „deck" (Entscheidung 182, Spielgestalter 26.12.2026).
    *
    * Die Meldung geschieht ZENTRAL in den Hand-Zugangs-Primitiven (`handZugang` mit von:'deck'|'ablage', `actionAddCardFromDeckToHand`,
    * `addCardFromDiscardToHand`; `addFromPileToHand`/`searchDeckForNamedCard` laufen über sie) — ein neuer Tutor, der diese Primitive benutzt, braucht nichts.
@@ -29652,7 +29666,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   noteHandZugangAusStapel(pi, cardName, { pile = 'deck', source = null, fromOwner = null } = {}) {
     pi = this._resolvePi(pi);
     if (this._inMctsSim || this._fastMode || !cardName) return;
-    // W72b (Al: „Doch, das betrifft etwa Philosopher's Stone"): Potion Deck und Side Deck zählen als „their deck". Nicht: Gelöscht-Stapel, Brett, Zwischenzonen …
+    // Potion Deck: „their deck, Potion Deck or discard pile" (Control Monitors). Nicht: Side Deck, Gelöscht-Stapel, Brett, Zwischenzonen …
     // Ziehen aus dem Potion Deck (`actionDrawFromPotionDeck`) ist ein Draw und meldet nichts.
     if (!HAND_ZUGANG_STAPEL.has(pile)) return;
     if (fromOwner != null && fromOwner !== pi) return;                    // „their deck or discard pile": nur der EIGENE Stapel
@@ -38553,7 +38567,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Stand NACH dem Fenster: dort gespielte Karten (Ambush the Scout, selbst negiert) sind schon weg, die Plätze rücken auf.
     const oppStehlbar = this._handIndizesOhneAufloesende(oppPs);
     const oppHandLen = oppStehlbar.length;
-    if (oppHandLen === 0) return { stolen: [], cancelled: false, fizzled: true };
+    if (oppHandLen === 0 || (opts.genau && oppHandLen < (opts.count || 1))) return { stolen: [], cancelled: false, fizzled: true };   // `genau`: „choose 2", nicht „up to 2" (Loot the Leftovers)
     const effectiveCount = Math.min(Math.max(1, opts.count || 1), oppHandLen);
 
     // `opts.preselectedIndices`: die Karten stehen schon fest (Gather Intel: der Spieler hat sie beim Ansehen der Hand gewaehlt, der Gegner
@@ -38841,8 +38855,6 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async interceptDeckSearch(pi, cardName, opts = {}) {
     pi = this._resolvePi(pi);
-    // `opts.pile: 'potionDeck'` (Alchemic Journal, Philosopher's Stone): das Potion Deck zählt als „their deck" (Krates; Spielgestalter 23.12.2026).
-    if (opts.pile === 'potionDeck') return (this.gs.players[pi]?.potionDeck || []).includes(cardName) && await this._checkOppDeckSearchInterceptors(pi, cardName, opts);
     if (!(this.gs.players[pi]?.mainDeck || []).includes(cardName)) return false;
     if (await this.suchkarteAbgefangen(pi, cardName)) return true;
     return await this._checkOppDeckSearchInterceptors(pi, cardName, opts);
@@ -46700,7 +46712,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Leere. Das ist die sichere Richtung: lieber ein Dialog zu viel
     // als ein blockierter Garius.
     if (promptData.searchToHand !== true) return null;
-    if (promptData.searchPile === 'deck' || promptData.searchPile === 'discard' || promptData.searchPile === 'deleted') {
+    if (promptData.searchPile === 'deck' || promptData.searchPile === 'discard' || promptData.searchPile === 'deleted' || promptData.searchPile === 'potionDeck') {
       return promptData.searchPile;
     }
     // Ohne `searchPile` sagen es die Einträge selbst: liegen alle in der Ablage bzw. im Gelöscht-Stapel, ist es keine Deck-Suche (Spontaneous Reappearance unter Jenny).
@@ -67667,7 +67679,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (filteredOpp.length === 0) continue;
       sets.push([...own, ...filteredOpp]);
     }
-    if (cardData?.cardType === 'Spell') for (const z of this._kommunikationsGeraetSets(playerIdx, heroIdx)) sets.push(z);   // Communication Device: „can use any SPELLS …" — keine Attacks, Creatures oder Ability-Stufen
+    if (cardData?.cardType === 'Spell') for (const z of this._kommunikationsGeraetSets(playerIdx, heroIdx)) { z._vomGeraet = true; sets.push(z); }   // Communication Device: „can use any SPELLS …" — keine Attacks, Creatures oder Ability-Stufen
     return sets;
   }
 
@@ -69936,13 +69948,14 @@ this._deathWatch = (this._deathWatchStack || []).length
       : this._getCandidateAbilityZoneSets(playerIdx, heroIdx, _trotzNeg_w, cardData);
     let bestCost = -1; // -1 = not playable
     for (const abZones of candidates) {
+      if (abZones._vomGeraet && evalExtra?._ohneGeraet) continue;   // Frage AN den anderen Geräteträger: nur seine eigenen Mittel
       const cost = this._wisdomCostForZones(cardData, hero, rawLevel, abZones, playerIdx, heroIdx, levelSourcePi, evalExtra);
-      if (cost === 0) return 0;
+      if (cost === 0 || (cost > 0 && abZones._vomGeraet)) return 0;   // Wisdom des anderen Geräteträgers: ohne ihre Kosten (Entscheidung 187, Spielgestalter 26.12.2026)
       if (cost > 0 && (bestCost === -1 || cost < bestCost)) bestCost = cost;
     }
     for (const cost of this._geraetePartnerFragen(playerIdx, heroIdx, cardData, { ...(evalExtra || {}), levelSourcePi }, (q, lvPi) =>
       this.getWisdomDiscardCost(q.physOwner, q.heroIdx, cardData, handIdx, lvPi, { ...(evalExtra || {}), _ohneGeraet: true }))) {   // Communication Device: wie `heroMeetsLevelReq`
-      if (cost >= 0 && (bestCost === -1 || cost < bestCost)) bestCost = cost;
+      if (cost >= 0) return 0;   // was der andere dank Wisdom wirken kann, kann dieser Hero ohne Abwurf (Entscheidung 187)
     }
     return bestCost;
   }

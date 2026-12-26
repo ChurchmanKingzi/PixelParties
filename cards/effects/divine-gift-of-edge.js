@@ -44,7 +44,7 @@ async function doSideDeckPick(engine, pi, { cancellable }) {
   }
   // Spielgestalter-Entscheidung 17.11.2026 (ANG-13, Hand-Sperre): „add it to your hand" — unter der Hand-/Such-Sperre ("cannot draw or add cards to your hand", `handLocked`; Cats of the
   // Pharaoh: `searchLocked`) kommt keine Karte aus dem Side Deck auf die Hand (zweite Absicherung; die Karte ist dort schon nicht spielbar/anbietbar).
-  if (engine._isSearchBlocked(pi, {}, 'deck')) return false;
+  if (engine._isSearchBlocked(pi, {}, 'sideDeck')) return false;
 
   const cardDB = engine._getCardDB();
   const seen = new Set();
@@ -95,8 +95,7 @@ async function doSideDeckPick(engine, pi, { cancellable }) {
 
   // Add to hand and track.
   await engine.handZugangFenster(ps, chosen, { source: CARD_NAME });
-  // W72b (Al): das Side Deck zählt als „their deck" — Control Monitors darf auf dieses Hinzufügen reagieren (Fenster am Ende der Wirkung).
-  engine.noteHandZugangAusStapel(pi, chosen, { pile: 'sideDeck', source: CARD_NAME });
+  // Das Side Deck ist nicht „their deck": Control Monitors reagiert hier nicht (Entscheidung 182, Spielgestalter 26.12.2026).
 
   // Mark Divine Gift as used. Idempotent — the proactive play path's
   // engine-side `oncePerGame` consumption may also fire, but we set
@@ -132,6 +131,7 @@ async function doSideDeckPick(engine, pi, { cancellable }) {
 module.exports = {
   // Hand-Sperre/Such-Sperre: der ganze Nutzen ist ein Zugang zur Hand — Handkarte dann nicht spielbar (`engine._cardBlockedBySearchLock`).
   blockedBySearchLock: true,
+  suchtIn: 'sideDeck',   // „their deck"-Sperren (Siege, Jenny, Knight of Kings [B]) treffen das Side Deck nicht (Entscheidung 182, Spielgestalter 26.12.2026)
   leererStapelSperrt: false,   // sucht im Side Deck
   isReaction: true,
   proactivePlay: true,
@@ -160,7 +160,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     if ((ps.sideDeck || []).length === 0) return false;
-    if (engine?._isSearchBlocked?.(pi, {}, 'deck')) return false;   // Hand-/Such-Sperre: nicht anbieten (siehe `doSideDeckPick`)
+    if (engine?._isSearchBlocked?.(pi, {}, 'sideDeck')) return false;   // Hand-/Such-Sperre: nicht anbieten (siehe `doSideDeckPick`)
     if (ps._oncePerGameUsed?.has('divineGift')) return false;
     return true;
   },

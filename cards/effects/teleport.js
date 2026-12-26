@@ -343,7 +343,7 @@ module.exports = {
         id: `hero-${x.seite}-${x.heroIdx}`, type: 'hero', owner: x.seite, heroIdx: x.heroIdx, cardName: x.hero.name,
         ...(frei.some(y => y !== x && paarGueltig(engine, x, y)) ? {} : { ineligible: true }),
       }));
-      if (!hatPaar(engine, pi)) { gs._spellCancelled = true; return; }
+      if (!hatPaar(engine, pi)) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'not_enough_targets', log: true }); return; }   // „Choose two Heroes": beim Auflösen zu wenige → fizzelt (Entscheidung 176)
 
       let a = null, b = null;
       for (let versuch = 0; versuch < 6 && !a; versuch++) {

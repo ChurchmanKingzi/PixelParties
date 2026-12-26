@@ -23,7 +23,7 @@
 //      `resolve` im Gratis-Scope (`engine.kostenlosSpielen`) und landet danach in der Ablage (`_free-artifact-shared.js`).
 //    • JEDE aufgedeckte Karte, die nicht gespielt wird, legt der Spieler OBEN ODER UNTEN auf das Deck (eigene Wahl, die Karte liegt dabei in der Mitte —
 //      „Otherwise, put it on top or bottom of your deck"). Das gilt für: eine Karte, die kein Artifact ist; ein Artifact, das nicht spielbar ist (Equipment ohne
-//      freien Platz, Artifact-Sperre, Reaction/Surprise …; Smuggler's Pier und Powder Keg SIND spielbar, ohne freie Zone fizzeln sie sichtbar — Spielgestalter 22.12.2026); ein Artifact, das der Spieler ablehnt („Not now") oder dessen Zielwahl/Platzwahl er
+//      freien Platz, Artifact-Sperre, Reaction/Surprise …; Smuggler's Pier, Powder Keg und jede Artifact Creature SIND spielbar, ohne freie Zone fizzeln sie sichtbar — Spielgestalter 22.12.2026); ein Artifact, das der Spieler ablehnt („Not now") oder dessen Zielwahl/Platzwahl er
 //      abbricht. Abgelehnt wird behandelt, als wäre es unspielbar gewesen (Als Vorgabe 10.10.) — beides führt zur Oben/Unten-Wahl (Als Korrektur 10.10.: „Beim
 //      Zurücklegen eines Artifacts via ‚Not now' hat mir Archeologist keine Wahl zwischen Top oder Bottom angeboten").
 //  Aufdecken ist keine Suche (keine Such-Sperre). Ohne Karte im Deck ist der Effekt nicht aktivierbar.

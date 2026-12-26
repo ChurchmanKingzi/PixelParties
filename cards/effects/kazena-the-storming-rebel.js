@@ -98,7 +98,7 @@ module.exports = {
     await engine._delay(700);   // der Sturm (Client `app-fx-134.jsx`, 2 s) steht, dann fliegen die Karten; er weht darunter weiter
 
     // Draw cards one by one for visual feedback
-    const drawn = await engine.actionDrawCards(pi, drawCount);
+    const drawn = await engine.actionDrawCards(pi, drawCount, { bis: 7 });
     const totalDrawn = drawn.length;
 
     // "If you do" — only lock if at least one card was drawn

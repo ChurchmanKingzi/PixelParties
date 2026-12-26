@@ -84,7 +84,6 @@
 
 const { loadCardEffect } = require('./_loader');
 const { isSummonablePileCreature } = require('./_hooks');
-const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { starthelden } = require('./_potion-deck-hero-shared');
 const { eligibleSummonZones, canHeroSummon } = require('./_summon-eligibility');
 
@@ -94,7 +93,6 @@ const REVEAL_MS = 1100;    // Deck → Mitte → Umdrehen → Weiterflug (wie Ch
 
 /** Darf diese Karte ueberhaupt aus einem Stapel beschwoert werden — und erfuellt sie ihre eigenen Bedingungen? */
 function beschwoerbareKarte(engine, pi, feld, heroIdx, name) {
-  if (deckAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B]: nichts verlässt das Potion Deck (aufdecken und mischen geht)
   // Nur, was ein Effekt aus einem Stapel auf die eigene Seite beschwoeren darf (keine Artifact Creatures mit
   // festen Beschwoerungsbedingungen, kein Powder Keg) und nichts, das „nur aus der Hand" geht (Ifrit).
   if (!isSummonablePileCreature(engine._getCardDB()[name], name)) return false;

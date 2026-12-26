@@ -113,7 +113,8 @@ function drawBlockedFor(engine, playerIdx, amount) {
 
 /** Bringt ein Zug aus dem POTION Deck für `playerIdx` nichts? Hand-/Zieh-Sperre oder „you can never draw cards from your Potion Deck" (Pinta, Chaos-Diamond: `potionDrawBanned`). */
 function potionZugGesperrt(engine, playerIdx) {
-  return drawBlockedFor(engine, playerIdx) || !!engine?.gs?.players?.[playerIdx]?.potionDrawBanned;
+  const ps = engine?.gs?.players?.[playerIdx];
+  return !!(ps && (ps.handLocked || ps.drawLocked === true || ps.potionDrawBanned));   // 'deck' (Jenny: „cards from your deck") meint nur das Main Deck (Entscheidung 182)
 }
 
 /** „You may draw N cards" ausgelöst: lohnt die Frage? Nein unter Hand-/Ziehsperre, bei negiertem Zug (Tuscan Artist) und bei leerem Deck (das „Ja" verlöre nur die Partie). */

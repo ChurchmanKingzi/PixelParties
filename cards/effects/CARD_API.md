@@ -9990,7 +9990,9 @@ nur die Schwelle in `_area-shared.js` zum Parameter geworden:
 `isTutorableArea(cd, engine, pi, { maxLevel: Infinity })`. Die drei
 Altnutzer bleiben unverändert bei 3. Der Level-EXISTENZ-Riegel bleibt in
 jedem Fall stehen: „regardless of its level" setzt ein Level voraus, es
-hebt den Begriff nicht auf.
+hebt den Begriff nicht auf. **Ausnahme Orkallion (Entscheidung 180,
+Spielgestalter 26.12.2026):** er darf auch Smuggler's Pier holen, muss aber
+ihre Kosten bezahlen (`artefaktAreaPreis` im Kartenskript).
 
 **„bring it into play"** läuft exakt wie bei Reality Crack: Instanz
 anlegen, den EIGENEN `onPlay` der Area über `_onlyCard` feuern (jede Area
@@ -21141,7 +21143,7 @@ Creature (Normal, Lv 0, 10 HP, `PP MBS1`). `onTurnEnd` je Golem (nur eigener Zug
 
 ## Communication Device (Equipment)
 
-- Skript `communication-device.js` (nur Markierung). Der Effekt sitzt in `_getCandidateAbilityZoneSets` → `_kommunikationsGeraetSets`: ein Held (Brettseite, Index) mit offenem Geraet bekommt je ANDEREM, dauerhaft kontrollierten (`heroesControlledBy(…, {permanentOnly:true})`), lebenden Helden mit Geraet dessen Ability-Zonen (+ Support-Abilities) als weiteren Kandidaten fuer `heroMeetsLevelReq` und die Wisdom-Kosten. Nie summiert. Empfaenger darf auch ein geliehener Held sein (der Kontroll-Equip-Weg legt das Geraet dort an, wenn seine Support Zones frei/nicht gesperrt sind). Hilfsfunktion: `engine.heldTraegtKommunikationsGeraet(seite, heroIdx)`. Seit 25.12.2026 zählt auch, was der andere Träger nur dank Kai, Forbidden Grimoire oder eigener Fähigkeit wirken kann (`_geraetePartnerFragen`, siehe „Vierte Prüfrunde").
+- Skript `communication-device.js` (nur Markierung). Der Effekt sitzt in `_getCandidateAbilityZoneSets` → `_kommunikationsGeraetSets`: ein Held (Brettseite, Index) mit offenem Geraet bekommt je ANDEREM, dauerhaft kontrollierten (`heroesControlledBy(…, {permanentOnly:true})`), lebenden Helden mit Geraet dessen Ability-Zonen (+ Support-Abilities) als weiteren Kandidaten fuer `heroMeetsLevelReq` und die Wisdom-Kosten. Nie summiert. Empfaenger darf auch ein geliehener Held sein (der Kontroll-Equip-Weg legt das Geraet dort an, wenn seine Support Zones frei/nicht gesperrt sind). Hilfsfunktion: `engine.heldTraegtKommunikationsGeraet(seite, heroIdx)`. Seit 25.12.2026 zählt auch, was der andere Träger nur dank Kai, Forbidden Grimoire oder eigener Fähigkeit wirken kann (`_geraetePartnerFragen`, siehe „Vierte Prüfrunde"). **Entscheidung 187 (Spielgestalter 26.12.2026):** kann der andere den Spell nur dank Wisdom wirken, wirkt dieser Hero ihn OHNE deren Abwurf (`getWisdomDiscardCost` = 0).
 
 ## „The Future"-Mini-Archetyp (Startblatt-Effekte)
 
@@ -26827,6 +26829,8 @@ Fehlerbericht Al: „Die Puzzle-CPU aktiviert, trotz eines Heroes, der das könn
 
 ## Welle 72 / W72b — Potion Deck und Side Deck zählen als „their deck" (Control Monitors) (25.10.2026)
 
+**★ ÜBERHOLT (Entscheidung 182, Spielgestalter 26.12.2026): „their deck" ist NUR das Main Deck.** Control Monitors nennt das Potion Deck inzwischen im Kartentext (bleibt Auslöser); das Side Deck (Divine Gift of Edge) löst nicht mehr aus.
+
 Antworten von Al auf die offenen Fragen aus W72a: (1) **Potion Deck und Side Deck zählen als „their deck"** („Doch, das betrifft etwa Philosopher's Stone"); (2) Karten aus Deck/Ablage des **Gegners** zählen weiterhin **nicht**; (3) Zwischenzonen (Teleportal, Create Secret Room, Rha'Bi) zählen **nicht**; (4) Divine Gift of Time löst aus (tut es schon, Hauptdeck-Ablage → Hand); (5) das Fenster öffnet am **Ende der Wirkung**. Tests `docs/niche-tests/repro/W72/b-01`, Wächter `a-13`, `a-18`, `a-19` angepasst.
 
 * **Engine:** `noteHandZugangAusStapel(pi, name, { pile, source })` nimmt jetzt `pile: 'deck' | 'discard' | 'potionDeck' | 'sideDeck'` (Konstante `HAND_ZUGANG_STAPEL`); der Hook `onHandAddFromPile` liefert die Stapel in `piles[]`. `takeFromPile(pi, 'potionDeck', …, { toHand: true })` merkt die Entnahme vor wie bei Deck/Ablage, `addFromPileToHand(pi, 'potionDeck', …)` meldet selbst. Das Draw-Primitiv `actionDrawFromPotionDeck` bleibt unberührt: **Ziehen aus dem Potion Deck löst nie aus** (Potion of Greed, Alchemic Journal „draw", Mulligan-Ersatz bei Leadership/Horn in a Bottle/Staff of the Teleporter/Elana/Lunatic Cycle - Crescent Moon über `engine.actionDrawMainAndPotion(pi, haupt, trank)`, The Stormblade noch per `handZugangSync(…, { von: 'rueckgabe' })` aus `potionDeck.shift()` = Draw). Gelöscht-Stapel und Brett bleiben ohne Auslöser (`pile: 'deleted'`/`'board'` wird ignoriert).
@@ -27530,6 +27534,8 @@ Repros (lokal, `docs/niche-tests/repro/W85/`): `b-01` (Angry Cheese/Aurora), `b-
 Repros (lokal, `docs/niche-tests/repro/W85/`): `c-01` (Messpunkte: nie in der Hand, keine Hand-Hooks, Control Monitors, Analyzer; Aurora/Deepsea/Magic Lamp/DGoC/Trial/Madaga/Heart/Fiona; Kontrollen ohne Atta und bei Ablehnung), `c-02` (Chaos Magic), `c-03` (Grasp, Shanty).
 
 ## Welle 85 / W85d — Atta: Potion Deck und Side Deck; Bifab zeigt die gesuchte Karte (Al 29.10.2026)
+
+**★ Der Teil zu Atta ist ÜBERHOLT (Entscheidung 182, Spielgestalter 26.12.2026):** Potion Deck und Side Deck sind nicht „your deck", Atta reagiert auf Karten von dort nicht.
 
 * **Potion Deck und Side Deck zählen für Atta als „your deck":** `engine.aufdeckEreignis(pi, [name], { zone: 'potionDeck' | 'sideDeck', source, fenster })` (W85c-Vertrag) — Atta löscht die Karte DORT, bevor sie auf die Hand kommt (`_pileArray` kennt `'sideDeck'`; der Löschflug aus dem Side Deck startet in der Brettmitte). Angeschlossen: Alchemic Journal (Suche, +5 Gold), Philosopher's Stone, Divine Gift of Edge — Such-Fenster für den Gegner zuerst, dann Atta; gelöscht = kein Flug, kein `onCardAddedToHand`/`onHandAddFromPile`, kein Control-Monitors-Fenster. Eine gelöschte Karte verbraucht trotzdem die Karte (Edge: „Divine Gift" gilt als aktiviert; Journal: die Namenssperre bleibt).
 * **Aufdecker NUR im Potion Deck** (Chaos-Diamond, Pinta, Tuscan Mystic, Future Tech Potion Launcher „look at"): die aufgedeckten Karten gehen nie auf die Hand (sie werden gewirkt/beschworen/aufgelöst und danach gelöscht bzw. abgelegt) — kein Ereignis nötig, Atta greift dort nicht. Wer künftig eine Karte aus dem Potion Deck/Side Deck AUF DIE HAND legt und „reveal" sagt, ruft `aufdeckEreignis` mit der passenden `zone` VOR dem Verschieben.
@@ -28609,7 +28615,7 @@ Creature/Normal (Summoning Magic Lv1, 50 HP), reine Brett-Karte ohne Hooks: Skri
 * **Extra Life vor bezahlter Rückkehr:** Todes-Effekte mit Kosten (Cute Phoenix, Cute Bird) fragen nicht, wenn `ctx.card._reviveAfterDeath` schon gesetzt ist. Elixir of Immortality umgekehrt: erst die eigene Frage der Creature, dann das Elixir (`engine.nachTodZurueckgekehrt(instId)`).
 * **Handlimit am Zugende:** `onForcedDiscardBatchEnd` trägt `_handLimitRegel: true`. „When you discard …" (Cute Bunny aus der Hand) reagiert, „through an effect" (Bunny auf dem Brett, Glass of Marbles) nicht.
 * **Negierter Trial:** sperrt weitere Attacks/Spells und zählt für The Final Trial (`onFizzledPlay` → `stampTrialLock`).
-* **Kostenlos gespielte Artifacts vom Deck** (Sky Archeologist, Experimentation): auch Areas und Artifact Creatures mit `placesOnOpponentBoard`; ohne freie Zone `fizzleOhnePlatz` (sichtbar, Karte bleibt im Deck).
+* **Kostenlos gespielte Artifacts vom Deck** (Sky Archeologist, Experimentation): auch Areas und Artifact Creatures (alle, Entscheidung 179, Spielgestalter 26.12.2026; `spielweg` = `'creature'`); ohne freie Zone `fizzleOhnePlatz` (sichtbar, Karte bleibt im Deck).
 * **Trefferfenster für Surprises und Reactions:** trifft eine Surprise/Reaction des Gegners eines meiner Ziele, öffnet die Engine mein Reaktionsfenster (MOE Shield, Anti Magic Shield, Bamboo Shield …) — je Ziel und Auflösung einmal, zentral in `_rxTrefferFenster`; Kartenskripte tun nichts dafür. Wird die Karte negiert, bricht der Rest ihres `resolve` mit einem Fehler `_reaktionNegiert` ab: eigene `catch`-Blöcke um Schadens-/Statusaufrufe müssen ihn weiterreichen.
 * **Boris:** keine seiner Karten kommt auf die gegnerische Hand. Deck-Zug (`_opponent-deck-shared.js`) und Handklau (`actionStealFromHand`) prüfen das zentral; Reaktionen, die nur das tun, fragen `engine.isBorisBlocked` in `reactionCondition` (sie laufen nicht durch die Aktivierungssperre).
 * **Krates gegen Boris:** Der Boris-Spieler sucht bis zu 3 Karten, der Krates-Spieler wählt eine davon für die Hand des BORIS-Spielers, der Rest wird gelöscht.
@@ -28784,7 +28790,7 @@ Kreaturen mit Subtyp Surprise „können NUR verdeckt gesetzt und aus ihrer verd
 
 * **`schadenGenommen(engine, inst, entry, entries)`** (Creature-Skript): der Betrag steht fest (nach Negation, Immunität, Schilden, Halbierung) und wird gleich abgezogen — für „all damage this Creature takes is also dealt to …" (Deepsea Siren).
 * **`dealDamageToTargets(…, { vorTreffern })`** läuft vor dem ersten Treffer; **`engine.areaSchutzVorab(quelle)`** fragt den Area-Schutz, solange der Schützer noch liegt, Ergebnis an `removeAllAreas(…, { vorab })` (Cataclysm).
-* **`interceptDeckSearch(pi, name, { pile: 'potionDeck' })`**: auch Suchen im Potion Deck laufen über Krates.
+* **`interceptDeckSearch(pi, name)`** nur für das Main Deck: Suchen im Potion Deck baut Krates nicht um (Entscheidung 182, Spielgestalter 26.12.2026; ersetzt die frühere Fassung).
 * **„When this Creature is summoned, …" gehört in `onPlay`** (nicht in `onCardEnterZone`): nur dort greifen Jungle Moat/Wall, Soul Shard Sah und Unterdrücker von Einsatz-Effekten.
 * **`istOpfer`** am Kontext von `onCreatureDeathClaim`: geopfert heißt nicht von einem Hero besiegt. **`inst._schonZerstoert`**: die Kreatur stirbt gerade, weitere Zerstörungen verpuffen.
 * **`revealOnEnterHand`** gilt für jeden Weg auf die Hand (auch Ablage → Hand); der Abgleich läuft in `sync()`.
@@ -29706,7 +29712,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **`bypassStatusFilterOnPlay`** gilt jetzt auch für Creatures (eigenes `onPlay`): `true` = Beschwörungsregel oder Dauerstempel, läuft in jedem Zustand, die Leser prüfen die Negation selbst (Gigantisaur Chimera: Zugende, Royal Corgi, Blue-Ice Dragon, SnowItAll, Thaw Blader); `'aura'` = nur an The Creepy Clown of Heaven und seiner Nachwirkung vorbei (Beschwörungsort: Plant Golem, Stowaway, Elusive Hind, Hot Skull Potato; „unaffected by all cards": Cardinal Beasts). Steckt Ort, Regel oder Stempel einer Creature im `onPlay`, gehört eine der beiden Marken dazu; „1 per turn"-Stempel gehören in `beimEintritt`/`playLimitKey`.
 * **`ortsZonen(engine, pi, name)`** (Creature-Skript): die Zonen, in die ihr Text sie legt („any Hero" / „a Hero your opponent controls"). Ein Effekt, der eine beliebige Creature beschwört, bietet diese Zonen an und legt die Wahl als `gs._chillyWizardHint[pi]` ab (Slave Trader); sonst fragt `ortNachfragen` (`_jeder-held-shared`) im `onPlay` selbst (nur `summonCreatureWithHooks` ohne „place" und ohne `_festeZone`). `freieZonenAller(engine, name)` ebenda.
 * **`eigenerPreis: true`** (Optionen von `summonCreatureWithHooks` mit `alsZusatzaktion`, `meldeBeschwoerungAlsAktion`, `_castSpellImmediately`, `zusatzaktionVorbuchen`): die Karte hat ihre Zusatzaktion selbst bezahlt („you may <Preis> to summon/play this … as an additional Action" aus Ablage, Gelöscht-Stapel oder als Auslöser) — „Hauptaktion zuerst" greift nicht, die Hauptaktion bleibt frei (Mountain Boars aus der Ablage, Monkees, Circles of Hell).
-* **Potion Deck = Deck** (Knight of Kings [B]): `takeFromPile(Sync)` sperrt `'potionDeck'` wie `'deck'`; Tore fragen `deckAusgangGesperrt(engine, pi)`. Ziehen läuft daran vorbei (`actionDrawFromPotionDeck`; von Hand `_bypassPileLock: true`, auch fürs Umlegen INNERHALB des Potion Decks).
+* **Potion Deck ≠ Deck** (Knight of Kings [B], Siege, Jenny; Entscheidung 182, Spielgestalter 26.12.2026): `pileOutAllowed(pi, 'potionDeck')` ist immer offen; Tore für Potion-Deck-Karten fragen `deckAusgangGesperrt` nicht.
 * **„During each of your Resource Phases"**: kein Zugstempel — `onPhaseEnd` läuft je Durchlauf genau einmal, auch in jeder Wiederholung (Fun-Fun Circus Director).
 
 ### Phasenwechsel, eigene Wirkung, „original level"

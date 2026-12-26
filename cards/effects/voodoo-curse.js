@@ -152,7 +152,7 @@ module.exports = {
       if (!ps || !nutzer?.name || nutzer.hp <= 0) { gs._spellCancelled = true; return; }
 
       let gr = gruppen(engine, pi);
-      if (gr.length === 0) { gs._spellCancelled = true; return; }
+      if (gr.length === 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'not_enough_targets', log: true }); return; }   // „Choose 2 targets": beim Auflösen zu wenige → fizzelt (Entscheidung 176)
 
       const mitAuge = engine._sourceIgnoresTargetingRestrictions?.(ctx.card);
 

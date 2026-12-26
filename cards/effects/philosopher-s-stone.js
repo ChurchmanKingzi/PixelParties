@@ -21,7 +21,7 @@
 //  · Suche → die Such-Sperre greift (`blockedBySearchLock`). Nur eine Art
 //    Karte (oder gar keine) im Potion Deck → nicht angeboten (Als Vorgabe
 //    24.9.: die Suche braechte nichts gegenueber dem Zug). Danach wird das Potion Deck gemischt.
-//  · Control Monitors (W72b, Al): die Suche im Potion Deck ist ein „add … from their deck to their hand" und löst das Fenster aus (`noteHandZugangAusStapel`, pile 'potionDeck');
+//  · Control Monitors (W72b, Al): die Suche im Potion Deck ist ein „add … from their … Potion Deck … to their hand" und löst das Fenster aus (`noteHandZugangAusStapel`, pile 'potionDeck');
 //    das bloße Ziehen, das die Stone ersetzt, nicht.
 //  · Bild: die gesuchte Karte fliegt glitzernd aus dem Potion Deck auf die
 //    Hand (`flightStyle: 'glitzer'`, wie Relic in the Sky).
@@ -40,6 +40,7 @@ function galerie(ps) {
 module.exports = {
   isPotionDrawReaction: true,
   blockedBySearchLock: true,
+  suchtIn: 'potionDeck',   // „their deck"-Sperren (Siege, Jenny) treffen das Potion Deck nicht (Entscheidung 182, Spielgestalter 26.12.2026)
   leererStapelSperrt: 'potion',
   // Nur ueber das Fenster spielbar — in der Hand gedimmt.
   canActivate: () => false,
@@ -67,25 +68,18 @@ module.exports = {
     if (karten.length > 1) {
       const wahl = await engine.promptGeneric(pi, {
         type: 'cardGallery', title: CARD_NAME, source: CARD_NAME,
-        searchToHand: true,
+        searchToHand: true, searchPile: 'potionDeck',
         description: 'Search your Potion Deck for a card, reveal it and add it to your hand.',
         cards: karten, confirmLabel: '💎 Take', cancellable: false,
       });
       if (wahl?.cardName && karten.some(k => k.name === wahl.cardName)) gewaehlt = wahl.cardName;
     }
 
-    // Krates (Spielgestalter 23.12.2026, wie Alchemic Journal): die Suche im Potion Deck zählt.
-    if (await engine.interceptDeckSearch(pi, gewaehlt, { pile: 'potionDeck', source: CARD_NAME, shuffle: true })) {
-      engine.log('philosophers_stone', { player: ps.username, card: CARD_NAME, target: gewaehlt });
-      engine.sync();
-      return;
-    }
-    // W85d (Atta, Al: das Potion Deck zählt als „your deck"): das Aufdecken ist ein Ereignis VOR dem Verschieben — Such-Fenster für den Gegner zuerst, dann Atta; löscht Atta die Karte,
-    // kommt sie nie auf die Hand (kein Flug, keine Hand-Zugangs-Wirkung, kein Control-Monitors-Fenster).
+    // Das Potion Deck ist nicht „their deck": Krates, Atta und Future Tech Gear reagieren auf diese Suche nicht (Entscheidung 182, Spielgestalter 26.12.2026).
     const _oi = engine.opponentOf(pi);
     const _ereignis = await engine.aufdeckEreignis(pi, [gewaehlt], {
       source: CARD_NAME, zone: 'potionDeck',
-      fenster: () => engine.promptGeneric(_oi, { type: 'deckSearchReveal', searchToHand: true, cardName: gewaehlt, searcherName: ps.username, title: CARD_NAME, cancellable: false, _aufdeckGemeldet: true }),
+      fenster: () => engine.promptGeneric(_oi, { type: 'deckSearchReveal', searchToHand: true, searchPile: 'potionDeck', cardName: gewaehlt, searcherName: ps.username, title: CARD_NAME, cancellable: false, _aufdeckGemeldet: true }),
     });
     if (_ereignis.geloescht.includes(gewaehlt)) {
       engine.noteKnownCard?.(_oi, gewaehlt, 'hand');
@@ -109,7 +103,7 @@ module.exports = {
     await engine._delay(650);
     const inst = await engine.handZugangFenster(ps, gewaehlt, { source: CARD_NAME });
     if (!inst) { engine.sync(); return; }   // Vampire on Fire: gelöscht statt hinzugefügt
-    // W72b (Al: „Doch, das betrifft etwa Philosopher's Stone"): das Potion Deck zählt als „their deck" — Control Monitors darf auf dieses Hinzufügen reagieren
+    // W72b (Al: „Doch, das betrifft etwa Philosopher's Stone"): Control Monitors nennt das Potion Deck ausdrücklich, darf also auf dieses Hinzufügen reagieren
     // (Fenster am Ende der Wirkung; `takeFromPile(toHand)` hat die Entnahme schon vorgemerkt, die Meldung hier ist dieselbe Karte → zählt nur einmal).
     engine.noteHandZugangAusStapel(pi, gewaehlt, { pile: 'potionDeck', source: CARD_NAME });
     // „reveal it": beiden zeigen, der Gegner bekommt die Such-Aufdeckung.
@@ -118,7 +112,7 @@ module.exports = {
     engine.noteKnownCard?.(oi, gewaehlt, 'hand');
     engine.log('philosophers_stone', { player: ps.username, card: CARD_NAME, target: gewaehlt });
     await engine.runHooks('onCardAddedToHand', {
-      playerIdx: pi, card: inst, cardName: gewaehlt, _skipReactionCheck: true,
+      playerIdx: pi, card: inst, cardName: gewaehlt, vonStapel: 'potionDeck', _skipReactionCheck: true,
     });
     engine.sync();
     if (!_ereignis.fensterGezeigt) await engine.promptGeneric(oi, {

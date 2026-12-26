@@ -88,9 +88,9 @@ module.exports = {
     if (!ps) return false;
     const need = Math.max(0, HAND_TARGET - engine.handSizeWithoutResolving(pi));
     if (need <= 0) return false;
-    await engine.actionDrawCards(pi, need);
+    const gezogen = await engine.actionDrawCards(pi, need, { bis: HAND_TARGET });
     engine.log('island_turtle_draw', {
-      player: ps.username, target: HAND_TARGET, drew: need,
+      player: ps.username, target: HAND_TARGET, drew: gezogen.length,
     });
     engine.sync();
     return true;

@@ -49,7 +49,6 @@
 // ═══════════════════════════════════════════
 
 const { starthelden } = require('./_potion-deck-hero-shared');
-const { deckAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Chaos-Diamond, the Cracked Keeper';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
@@ -90,7 +89,7 @@ module.exports = {
     // „You can only activate this effect if this was one of your starting Heroes." — ein übernommener
     // Chaos-Diamond nur, wenn das Potion Deck des Übernehmers zufällig auf ihn zugeschnitten ist.
     if (!starthelden.darfAktivieren(engine, hero, pi, feld, CARD_NAME)) return false;
-    return oberste(engine, pi).length > 0 && !deckAusgangGesperrt(engine, pi);   // Knight of Kings [B]: nichts verlässt das Potion Deck
+    return oberste(engine, pi).length > 0;
   },
 
   cpuShouldUseHeroEffect(engine, pi) {
@@ -114,7 +113,7 @@ module.exports = {
     if (!starthelden.darfAktivieren(engine, hero, pi, feld, CARD_NAME)) return false;
 
     const aufgedeckt = oberste(engine, pi);
-    if (aufgedeckt.length === 0 || deckAusgangGesperrt(engine, pi)) return false;
+    if (aufgedeckt.length === 0) return false;
 
     // Der Auftritt: roter Lichtblitz auf dem Helden.
     engine._broadcastEvent('play_zone_animation', {

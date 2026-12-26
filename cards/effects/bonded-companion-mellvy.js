@@ -28,7 +28,7 @@ module.exports = companionSpell({
       const engine = ctx._engine;
       const ps = engine.gs.players[ctx.cardOwner];
       if (!ps || (ps.potionDeck || []).length === 0) return;
-      if (ps.handLocked || ps.drawLocked || ps.potionDrawBanned) return;
+      if (require('./_draw-block-shared').potionZugGesperrt(engine, ctx.cardOwner)) return;
 
       const ja = await ctx.promptConfirmEffect({
         title: CARD_NAME,

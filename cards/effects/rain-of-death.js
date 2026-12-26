@@ -35,14 +35,20 @@
 //      from Beato, the Butterfly Witch).
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens, countFreeZones } = require('./_pollution-shared');
-const { opponentOfGs } = require('./_opp');
+const { placePollutionTokens, tokenPlatzFuer, tokenFizzle } = require('./_pollution-shared');
 const { zusatzAbilities } = require('./_starting-abilities-shared');
 
 /** Abilities, die Rain of Death bei `playerIdx` löscht — „your / your opponent's Abilities" zählt nach KONTROLLE (Spielgestalter 23.12.2026): die eines übernommenen Heroes gehören seinem Kontrolleur. */
 function collectRemovableAbilities(engine, playerIdx) {
   return engine.gs.players.flatMap((ps, seite) => (ps?.heroes || []).flatMap((hero, hi) =>
     (hero?.name && engine.heroSideOf(seite, hero) === playerIdx ? zusatzAbilities(engine, seite, hi) : [])));
+}
+
+/** So viele Pollution Tokens legt Rain of Death jetzt: von der Leafagami Snake geschützte Abilities und die des Erste-Runden-Geschützten werden nicht entfernt. */
+function tokenBedarf(engine, pi) {
+  const zahl = (von) => collectRemovableAbilities(engine, von).filter(inst => !engine.laubSchlangeFuer?.(inst.owner, inst.heroIdx) && !engine.abilityZoneGeschuetzt(inst)).length;
+  const oi = engine.opponentOf(pi);
+  return Math.max(0, (engine.ersterZugGeschuetzt(oi, pi) ? 0 : zahl(oi)) - zahl(pi));
 }
 
 module.exports = {
@@ -61,13 +67,7 @@ module.exports = {
   // fizzles at runtime, which is a valid outcome for a board-wipe effect).
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true; // Can't compute without engine; permissive fallback.
-    const oppIdx = opponentOfGs(gs, pi);
-    // Von der Leafagami Snake geschützte Abilities werden nicht entfernt und brauchen keine Pollution Tokens (Stand jetzt; beim Wirken entscheiden die Engine-Prüfer).
-    const entfernbar = (inst) => !engine.laubSchlangeFuer?.(inst.owner, inst.heroIdx);
-    const oppRemovable = collectRemovableAbilities(engine, oppIdx).filter(entfernbar);
-    const excess = oppRemovable.length - collectRemovableAbilities(engine, pi).filter(entfernbar).length;
-    if (excess <= 0) return true;
-    return excess <= countFreeZones(gs, pi);
+    return tokenPlatzFuer(gs, pi, tokenBedarf(engine, pi));
   },
 
   hooks: {
@@ -76,6 +76,8 @@ module.exports = {
       const gs = ctx.gameState;
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);
+
+      if (!tokenPlatzFuer(gs, pi, tokenBedarf(engine, pi))) { await tokenFizzle(engine, pi, 'Rain of Death'); return; }   // im Kettenfenster hat sich die Rechnung geändert (Entscheidung 177)
 
       let myRemovable  = collectRemovableAbilities(engine, pi);
       let oppRemovable = engine.ersterZugGeschuetzt(oppIdx, pi) ? [] : collectRemovableAbilities(engine, oppIdx);   // Erste-Runden-Immunität
