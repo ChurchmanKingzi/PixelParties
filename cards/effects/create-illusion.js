@@ -206,6 +206,7 @@ module.exports = {
 
       const kosten = await engine.platzKosten(chosenName, feld, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'deck' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
       if (!kosten) { gs._spellCancelled = true; return; }
+      await engine.beschwoerpreisSofort(feld, destHeroIdx, chosenName);   // Santa Klaus: der Nutzer beschwört sie selbst
       const _taken_deckIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) { gs._spellCancelled = true; return; };
 

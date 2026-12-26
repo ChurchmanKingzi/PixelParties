@@ -4911,7 +4911,7 @@
 },
 "Santa Klaus": {
 "name": "Santa Klaus",
-"effect": "Immer wenn dieser Held einen Angriff oder Zauber verwendet, musst du 2 Karten aus deiner Hand der Hand deines Gegners hinzufügen."
+"effect": "Immer wenn dieser Held einen Angriff oder Zauber verwendet oder eine Kreatur beschwört, musst du 2 Karten aus deiner Hand der Hand deines Gegners hinzufügen."
 },
 "Sarcophagus of Sealed Magic": {
 "name": "Sarkophag der versiegelten Magie",

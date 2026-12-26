@@ -24,6 +24,12 @@
 //    beginnen → bereit → … → nachOnPlay → (Hook: einloesen) → ende      `doPlaySpell`, `_sofortGuss`, `innererGuss` (über `runHooks('onPlay')`)
 //    sofort                                                              Reactions, Kettenglieder, Surprises, Effekte, die als Attack zählen
 //
+//  ── PREIS EINER BESCHWÖRUNG („… or summons a Creature", Santa Klaus, Spielgestalter 26.12.2026) ──
+//  Vertrag mit `beschwoerung: true` und `zahlbar(engine, pi, ausHand)`; `waehlen`/`zahlen` bekommen `beschwoerung: true`. Er zahlt, wenn ER die Creature beschwört, übergeben vor der Landung:
+//    · jede Beschwörung mit ihm (Hand, „as an additional Action", geschenkte Action, Reaction, Necromancy)      `doPlayCreature`, `summonCreatureWithHooks`, `mitAktionspreis`
+//    · „place", das er selbst ausführt: seine Surprise-Creature, Biomancy, seine Spells/Attacks „into the user's Support Zone"   `heldPlatziert`, `beschwoerpreisSofort`
+//  NICHT, wenn ein fremder Effekt etwas in seine Zone legt und er nur die Adresse ist, und nicht bei Monster in a Bottle (`ohneHeroBeitrag`, ausdrücklich so vorgegeben).
+//
 //  ── PREIS EINER ACTION (Saint Nicolas, Spielgestalter 26.12.2026: „genauso") ──
 //  Hero-Vertrag `payHeroActionCost` / `commitHeroActionCost` / `refundHeroActionCost`; die gleichnamigen Engine-Methoden führen je Action einen Beleg
 //  (`aktionBeginnen`, `aktionFertig`, `aktionZurueck`). Übergeben wird vor der Wirkung: `engine.aktionspreisBereit` (ab jetzt mit dem ersten Schritt,
@@ -58,19 +64,25 @@ function streichen(engine, b) {
 }
 
 /** Karte gewählt: jetzt wählt der Spieler, womit er zahlt. `null` = kein Preis, `false` = abgebrochen, sonst der Beleg. */
-async function beginnen(engine, { cardName, cardType, pi, seite = pi, heroIdx, abbrechbar = false }) {
-  if (cardType !== 'Spell' && cardType !== 'Attack') return null;
+async function beginnen(engine, { cardName, cardType, pi, seite = pi, heroIdx, abbrechbar = false, beschwoerung = false }) {
+  if (cardType !== 'Spell' && cardType !== 'Attack' && !beschwoerung) return null;
   if (!Number.isInteger(heroIdx) || heroIdx < 0) return null;
   const t = vertragVon(engine, seite, heroIdx);
-  if (!t) return null;
+  if (!t || (beschwoerung && !t.v.beschwoerung)) return null;
   await jetzt(engine);   // eine äußere Karte wartet noch auf ihren ersten Schritt: das hier ist er
   for (const alt of belege(engine).filter(x => x.hero === t.hero && x.cardName === cardName && x.zustand === 'bezahlt')) streichen(engine, alt);   // nie eingelöst (ersetzte Attack)
-  const wahl = await t.v.waehlen(engine, { pi, cardName, abbrechbar });
+  const wahl = await t.v.waehlen(engine, { pi, cardName, abbrechbar, beschwoerung });
   if (wahl === false) return false;
   if (!wahl) return null;
-  const b = { cardName, pi, seite, heroIdx, hero: t.hero, name: t.name, v: t.v, wahl, zustand: 'gewaehlt', bereit: false, sim: !!engine._inMctsSim };
+  const b = { cardName, beschwoerung, pi, seite, heroIdx, hero: t.hero, name: t.name, v: t.v, wahl, zustand: 'gewaehlt', bereit: false, sim: !!engine._inMctsSim };
   belege(engine).push(b);
   return b;
+}
+
+/** Kann der Hero den Preis einer Beschwörung zahlen? `ausHand`: die Creature liegt noch auf der Hand und ist keine Reserve. Ohne Preis immer `true`. */
+function beschwoerungZahlbar(engine, seite, heroIdx, ausHand) {
+  const t = vertragVon(engine, seite, heroIdx);
+  return !t?.v.beschwoerung || t.v.zahlbar(engine, engine.kontrolleurVonHeld(seite, heroIdx), ausHand);
 }
 
 /** Ab jetzt löst die Karte auf: der nächste Schritt löst die Zahlung aus. */
@@ -80,6 +92,7 @@ function bereit(b) { if (b) b.bereit = true; }
 async function sofort(engine, info) {
   const b = await beginnen(engine, { ...info, abbrechbar: false });
   if (b) await zahlen(engine, b);
+  if (b?.beschwoerung) streichen(engine, b);   // eine Beschwörung löst kein Hook mehr ein
 }
 
 function zahlen(engine, b) {
@@ -92,7 +105,7 @@ function zahlen(engine, b) {
   lauf.versprechen = b.laeuft = inDerZahlung.run(lauf, async () => {
     try {
       if (engine.gs._pendingCardReveal?.ownerIdx === b.pi) engine._firePendingCardReveal();   // erst die Karte zeigen, dann fliegen die Handkarten
-      await b.v.zahlen(engine, { pi: b.pi, cardName: b.cardName }, b.wahl);
+      await b.v.zahlen(engine, { pi: b.pi, cardName: b.cardName, beschwoerung: b.beschwoerung }, b.wahl);
     } catch (err) {
       console.error(`[vorAufloesung] ${b.name}:`, err.message);
     } finally {
@@ -163,7 +176,7 @@ async function einloesen(engine, ctx) {
   const hero = ctx.attachedHero, l = belege(engine);
   for (let i = l.length - 1; i >= 0; i--) {
     const b = l[i];
-    if (b.hero !== hero || !imLauf(engine, b)) continue;
+    if (b.hero !== hero || b.beschwoerung || !imLauf(engine, b)) continue;
     if (b.cardName !== ctx.spellName && b.cardName !== 'Chaos Magic') continue;   // Chaos Magic IST der Spell geworden, der sich jetzt meldet
     streichen(engine, b);
     await zahlen(engine, b);
@@ -221,4 +234,4 @@ async function aktionZurueck(engine, seite, heroIdx) {
 /** Ende des Wirkwegs (immer, auch nach Fehler oder Abbruch): nichts bleibt stehen. */
 function ende(engine, b) { if (b) streichen(engine, b); }
 
-module.exports = { beginnen, bereit, sofort, jetzt, vorFrage, ereignis, nachOnPlay, einloesen, ende, laufende, aktionsBeleg, aktionBeginnen, aktionVorab, aktionFertig, aktionZurueck };
+module.exports = { beschwoerungZahlbar, zahlen, beginnen, bereit, sofort, jetzt, vorFrage, ereignis, nachOnPlay, einloesen, ende, laufende, aktionsBeleg, aktionBeginnen, aktionVorab, aktionFertig, aktionZurueck };

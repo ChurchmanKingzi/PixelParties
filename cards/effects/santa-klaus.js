@@ -2,8 +2,8 @@
 //  CARD EFFECT: „Santa Klaus"
 //  Hero — Divinity / Infiltration, 400 HP / 40 ATK
 //
-//  "Whenever this Hero uses an Attack or Spell, you must add 2 cards
-//   from your hand to your opponent's hand."
+//  "Whenever this Hero uses an Attack or Spell or summons a Creature,
+//   you must add 2 cards from your hand to your opponent's hand."
 //
 //  ── ZWEI HAELFTEN ─────────────────────────────────────────────────
 //  ① DER PREIS IST PFLICHT, ALSO MUSS ER ZAHLBAR SEIN.
@@ -42,6 +42,14 @@
 //     `afterAttackPrevented` loesen den Beleg ein und zahlen selbst nur
 //     auf Wirkwegen, die den Vertrag nicht kennen.
 //
+//     ★ BESCHWOERUNGEN (Spielgestalter 26.12.2026): „seine 2-Karten-
+//     Kosten sollen auch bei Beschwoerungen faellig werden", uebergeben
+//     vor der Landung. Auch „place" zaehlt, wenn ER es ausfuehrt (seine
+//     Surprise-Creature, Biomancy, sein Spell „into the user's Support
+//     Zone"), nicht aber ein fremder Effekt, der nur seine Zone benutzt
+//     (Monster in a Bottle). Welche Wege das sind, steht im Kopf von
+//     `_gewirkt-preis-shared.js` („PREIS EINER BESCHWÖRUNG").
+//
 //     Der Spieler waehlt selbst, welche zwei Karten gehen.
 //     `actionTransferCardToOppHand` ist der kanonische Weg (Chatty
 //     Town Guard) und traegt die Handsperren der Gegenseite mit.
@@ -50,11 +58,24 @@
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 const gewirktPreis = require('./_gewirkt-preis-shared');
 const CARD_NAME = 'Santa Klaus';
+const { hasCardType } = require('./_hooks');
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const PREIS = 2;
 const ZEIGEN_MS = 600;      // die gespielte Karte steht beim Gegner, bevor die Geschenke losfliegen
 const ABSTAND_MS = 180;     // zwischen den beiden Karten
 const FLUG_MS = 700;        // bis die letzte gelandet ist
+
+/** Kann `pi` die zwei Karten geben? `ausHand`: die gespielte Karte liegt noch auf der Hand und ist keine Reserve. */
+function zahlbar(engine, pi, ausHand, gs = engine.gs) {
+  const ps = gs.players[pi];
+  // W7b (H03-14, Al 14.10.): kann die Gegenseite die Pflicht-Karten nicht annehmen (Hand-/Such-Sperre), wuerde der „must"-Preis
+  // nie faellig - die Aktion waere gratis. Dann gesperrt (wie Saint Nicolas, Cool Presents).
+  if (engine?._isSearchBlocked && engine._isSearchBlocked(engine.opponentOf(pi), {}, 'deck')) return false;
+  if (gegnerHandGesperrt(gs, pi)) return false;   // Spielgestalter 16.12.: Sperre der Gegnerhand
+  // Eine gerade aufloesende eigene Karte (Reaction waehrend der eigenen Attack) liegt noch auf der Hand, ist aber keine Reserve mehr.
+  const reserve = engine?._handOhneAufloesendeKarte ? engine._handOhneAufloesendeKarte(ps) : (ps.hand || []);
+  return reserve.length >= (ausHand ? PREIS + 1 : PREIS);
+}
 
 /** Santa sucht `PREIS` Handkarten aus (ohne die gerade aufloesende). `false` = abgebrochen, `null` = nichts zu geben. */
 async function waehleKarten(engine, pi, { n = PREIS, abbrechbar = false } = {}) {
@@ -113,13 +134,13 @@ module.exports = {
   /**
    * ★ Kann Santa diese Karte ueberhaupt spielen? (Als Ruling 14.9.)
    *
-   * Nur Attacks und Spells sind betroffen — eine Kreatur zu beschwoeren
-   * oder eine Ability anzulegen loest den Preis nicht aus und darf
-   * deshalb auch nicht gesperrt sein.
+   * Betroffen sind Attacks, Spells und (seit 26.12.2026) beschworene
+   * Creatures — ein Place (`herkunft.platzieren`) fuehrt er nicht aus,
+   * eine Ability anzulegen loest den Preis nicht aus.
    */
   canPlayCard(gs, pi, heroIdx, cardData, engine, herkunft) {
-    const typ = cardData?.cardType;
-    if (typ !== 'Attack' && typ !== 'Spell') return true;
+    const typ = cardData?.cardType, kreatur = hasCardType(cardData, 'Creature');
+    if (typ !== 'Attack' && typ !== 'Spell' && (!kreatur || herkunft?.platzieren)) return true;
     // Z1 (H03-22): „the player" = KONTROLLEUR. Die Engine ruft mit der BRETTSEITE (`pi`) oder dem
     // Kontrolleur; die Hand gehoert immer dem Kontrolleur des Helden (Muster Saint Nicolas `heldUndHand`).
     let hero = gs.players[pi]?.heroes?.[heroIdx];
@@ -133,25 +154,20 @@ module.exports = {
     // Z6 (H03-13): ein NEGIERTER Santa wirkt nicht - sein "must"-Preis entfaellt (der Hook ist stillgelegt), also darf auch die
     // Spielbarkeits-Sperre nicht greifen (Saint Nicolas macht es ebenso).
     if (hero?.statuses?.negated) return true;   // der geprüfte Hero, nicht der eigene auf demselben Platz (geliehener Santa)
-    // W7b (H03-14, Al 14.10.): kann die Gegenseite die Pflicht-Karten nicht annehmen (Hand-/Such-Sperre), wuerde der „must"-Preis
-    // nie faellig - die Aktion waere gratis. Dann gesperrt (wie Saint Nicolas, Cool Presents).
-    if (engine?._isSearchBlocked && engine._isSearchBlocked(engine.opponentOf(gs.players.indexOf(ps)), {}, 'deck')) return false;
-    if (gegnerHandGesperrt(gs, gs.players.indexOf(ps))) return false;   // Spielgestalter 16.12.: Sperre der Gegnerhand
     // Kommt die Karte von der Hand, liegt sie zum Pruefzeitpunkt noch
     // dort und zaehlt nicht als Reserve. Ohne Herkunftsangabe (alte
     // Aufrufer) wird der Hand-Fall angenommen — das ist die sichere
     // Richtung, weil ein unbezahlbarer „must" schlimmer waere.
-    const ausHand = herkunft ? !!herkunft.fromHand : true;
-    // Eine gerade aufloesende eigene Karte (Reaction waehrend der eigenen Attack) liegt noch auf der Hand, ist aber keine Reserve mehr.
-    const reserve = engine?._handOhneAufloesendeKarte ? engine._handOhneAufloesendeKarte(ps) : (ps.hand || []);
-    return reserve.length >= (ausHand ? PREIS + 1 : PREIS);
+    return zahlbar(engine, gs.players.indexOf(ps), herkunft ? !!herkunft.fromHand : true, gs);
   },
 
   /** Preis vor der Aufloesung (`_gewirkt-preis-shared.js`). */
   vorAufloesung: {
+    beschwoerung: true,
+    zahlbar: (engine, pi, ausHand) => zahlbar(engine, pi, ausHand),
     waehlen: (engine, { pi, abbrechbar }) => waehleKarten(engine, pi, { abbrechbar }),
-    async zahlen(engine, { pi, cardName }, karten) {
-      await engine._delay(ZEIGEN_MS);
+    async zahlen(engine, { pi, cardName, beschwoerung }, karten) {
+      if (!beschwoerung) await engine._delay(ZEIGEN_MS);   // eine Creature zeigt sich mit ihrer Landung
       await uebergeben(engine, pi, cardName, karten);
       await engine._delay(FLUG_MS);
     },

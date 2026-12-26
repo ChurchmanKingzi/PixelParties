@@ -5,6 +5,7 @@
 //  Eine ganz normale Beschwörung (Stufe, Schule, handlungsfähiger Hero, eigene Bedingungen und Kosten der Creature), nur als ZUSATZAKTION: gesperrt, solange keine
 //  Aktion oder Zusatzaktion möglich ist (Overflowing Chalice, Duigno, Mission), und als Aktion gemeldet (Flashbang, Bleed …). Wirker ist jeder Hero, den der Spieler
 //  KONTROLLIERT (übernommene ja, abgegebene nein). Zonen, Kosten, Ketten-Fenster (Off Duty) und Hooks laufen über `summonFromPile`.
+//  `ohneHeroBeitrag` (Spielgestalter 26.12.2026): die Potion beschwört, der Hero trägt nichts bei — Santa Klaus zahlt dafür nicht.
 //  Die Potion wird danach wie üblich gelöscht.
 // ═══════════════════════════════════════════
 
@@ -18,7 +19,7 @@ const MAX_LEVEL = 3;
 
 /** Alle Plätze, auf die `pi` diese Creature aus `source` jetzt als Zusatzaktion beschwören kann (geteilte Alice-Zonen zuerst). */
 function zonenFuer(engine, pi, name, source) {
-  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, ...(source === 'discard' ? { levelOpts: { pileSide: 'discard' } } : {}) })
+  return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, ohneHeroBeitrag: true, ...(source === 'discard' ? { levelOpts: { pileSide: 'discard' } } : {}) })
     .filter(z => engine.isCreatureSummonable(name, z.owner ?? pi, z.heroIdx, { beschwoerer: pi }));
 }
 
@@ -100,7 +101,7 @@ module.exports = {
       const kopie = source === 'hand' ? kopieFuerHeld(engine, pi, name, ziel) : -1;   // je Handkopie eigene Stufe (Rocky Slime)
       const negiertVorher = engine._negierteBeschwoerungen || 0;
       const inst = await engine.summonFromPile(pi, source, name, ziel.heroIdx, ziel.slotIdx, {
-        source: CARD_NAME, alsZusatzaktion: true, hookExtras: { _isNormalSummon: false },
+        source: CARD_NAME, alsZusatzaktion: true, hookExtras: { _isNormalSummon: false }, summonOpts: { ohneHeroBeitrag: true },
         ...(kopie >= 0 ? { handIdx: kopie } : {}),
         ...(feld !== pi ? { heldSeite: feld } : {}),
       });

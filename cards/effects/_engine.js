@@ -22091,6 +22091,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete rest.alsZusatzaktion;
     delete rest.alsReaction;
     delete rest._teilaktion;
+    // „summons a Creature" (Santa Klaus): dieser Hero führt die Beschwörung selbst aus. `ohneHeroBeitrag` = der Effekt beschwört, der Hero trägt nichts bei (Monster in a Bottle).
+    const _heroBeschwoert = !platzieren && !rest.ohneHeroBeitrag && (alsZusatzaktion || alsReaction || !!rest._aktionspreis);
+    if (_heroBeschwoert && !this.beschwoerpreisZahlbar(playerIdx, heroIdx)) return null;
     let _negiert = false;
     this._negierteLandung = null;
     // ── REACTION-CREATURES AUS DER HAND SIND „GESPIELTE REACTIONS" (Front Soldier, Als Vorgabe 10.10.) ──────────────
@@ -22113,6 +22116,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           });
           this.handKartenBesitzerPs(_rBesitzer, cardName)?.[_weg ? 'deletedPile' : 'discardPile']?.push(cardName);   // W63c: Ablage des permanenten Besitzers
           this.sync();
+          if (_heroBeschwoert) await this.beschwoerpreisSofort(playerIdx, heroIdx, cardName);   // negiert ist trotzdem beschworen
           await this.meldeAktionVerhindert({ actionType: 'creature', playerIdx: _rBesitzer, heroIdx, heroOwner: playerIdx, cardName, isReaction: true });
           return { negated: true, inst: null };
         }
@@ -22183,6 +22187,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Aktionspreis des Heroes (Saint Nicolas): auch die Beschwörung „as an additional Action" ist eine Action mit ihm (wie `_castSpellImmediately`); übergeben vor der Landung (auch einer negierten),
     // ohne Creature zurück. Nicht bezahlt (keine Potion, abgelehnt) = nicht beschworen.
     if (alsZusatzaktion && !(await this.payHeroActionCost(playerIdx, heroIdx))) return null;
+    // Beschwörungspreis (Santa Klaus): solange noch nichts bezahlt ist, vorab wählen (Abbruch = nicht beschworen), sonst erst vor der Landung.
+    let _beschwoerBeleg = null;
+    if (_heroBeschwoert) {
+      const _abbrechbar = !alsReaction && !rest._kostenGezahlt && !rest.eigenerPreis && !summonWindow;
+      const _info = { cardName, beschwoerung: true, pi: this.kontrolleurVonHeld(playerIdx, heroIdx), seite: playerIdx, heroIdx };
+      if (_abbrechbar) _beschwoerBeleg = await gewirktPreis.beginnen(this, { ..._info, abbrechbar: true });
+      if (_beschwoerBeleg === false) { if (alsZusatzaktion) await this.refundHeroActionCost(playerIdx, heroIdx); return null; }
+      rest._beschwoerpreis = () => _abbrechbar ? _beschwoerBeleg && gewirktPreis.zahlen(this, _beschwoerBeleg) : gewirktPreis.sofort(this, _info);
+    }
     // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion der Action Phase offen, nimmt diese Beschwörung sie (Beleg `haupt`, `zusatzaktionVorbuchen`).
     const _zusatzLadung = alsZusatzaktion ? this.zusatzaktionVorbuchen(_zusatzBeschwoerer, { heroIdx, eigenerPreis: !!rest.eigenerPreis }) : null;
     let ergebnis;
@@ -22196,6 +22209,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } finally {
       ['_spellNegatedByEffect', '_negationWhole'].forEach((k, i) => { if (_negMarken[i] === undefined) delete this.gs[k]; else this.gs[k] = _negMarken[i]; });
       _bezahlungZurueck();
+      gewirktPreis.ende(this, _beschwoerBeleg);
       if (ergebnis?.inst) this.zusatzaktionFest(_zusatzLadung); else this.zusatzaktionErstatten(_zusatzLadung);
       if (alsZusatzaktion && !ergebnis?.inst && !_negiert) await this.refundHeroActionCost(playerIdx, heroIdx);
     }
@@ -22493,16 +22507,20 @@ this._deathWatch = (this._deathWatchStack || []).length
         const _selbst = _kosten._selbstGelegt;
         if (!_selbst) return null;
         this._auftrittSchrittNachKosten('summonCreatureWithHooks');
+        if (opts._beschwoerpreis) await opts._beschwoerpreis();
         if (typeof opts._vorHooks === 'function') await opts._vorHooks(_selbst, _selbst.zoneSlot);
         return { inst: _selbst, actualSlot: _selbst.zoneSlot, selbstGelegt: true };
       }
     }
-    await this._aktionspreisBeiLandung(playerIdx, heroIdx);
-    if (opts._aktionspreis && (this.gs.players[playerIdx]?.supportZones?.[heroIdx] || []).some(z => !(z || []).length)) await this.aktionspreisVorab(playerIdx, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
+    await this._aktionspreisBeiLandung(playerIdx, heroIdx, cardName);
+    const _platzFrei = (this.gs.players[playerIdx]?.supportZones?.[heroIdx] || []).some(z => !(z || []).length);
+    if (opts._beschwoerpreis && _platzFrei) await opts._beschwoerpreis();   // Santa Klaus: ebenso
+    if (opts._aktionspreis && _platzFrei) await this.aktionspreisVorab(playerIdx, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
     this._auftrittSchrittNachKosten('summonCreatureWithHooks');   // ★ W65a: Kosten sind bezahlt, ab hier kein Abbruch mehr -> Auftritt vor der Landung
 
     const result = this.summonCreature(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, skipLog: opts.skipLog });
     if (!result) return null;
+    if (opts._beschwoerpreis && !_platzFrei) await opts._beschwoerpreis();   // geteilte Zone (Alice): erst die Landung zeigt, dass es geht
 
     const { inst, actualSlot } = result;
 
@@ -30864,6 +30882,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // and let the player play Creatures their own canSummon
         // would otherwise refuse.
         if (!this.isCreatureSummonable(cardName, hs, heroIdx)) continue;
+        if (!this.beschwoerpreisZahlbar(hs, heroIdx, cardName)) continue;   // Santa Klaus
       }
       // Once-per-game cards (Divine Gift, etc.)
       const script = loadCardEffect(cardName);
@@ -40460,7 +40479,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       opts = { ...opts, hookExtras: { ...(opts.hookExtras || {}), ..._bezahlt } };
     }
-    await this._aktionspreisBeiLandung(feld, heroIdx);
+    await this._aktionspreisBeiLandung(feld, heroIdx, cardName);
 
     const source = opts.source || 'hand';
     const sourceName = opts.sourceName || 'Placement';
@@ -57895,6 +57914,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       } else if (inst) {
       // Bakhm slot: creature is already in the support zone — just stays face-up
         inst.turnPlayed = this.gs.turn || 0; // Enforce summoning sickness on flip
+        await this.beschwoerpreisSofort(playerIdx, heroIdx, cardName);
         this._broadcastEvent('summon_effect', { owner: playerIdx, heroIdx, zoneSlot: bakhmZoneSlot, cardName });
         this.log('creature_summoned', { player: this.gs.players[steuerer ?? playerIdx]?.username, card: cardName, hero: this.gs.players[playerIdx]?.heroes?.[heroIdx]?.name });   // Klang (Als Befund 3.10.)
         this._broadcastEvent('play_zone_animation', {
@@ -57955,6 +57975,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // (Herkunft Surprise Zone = nicht Hand → `fromBoard`). Die Karte
     // liegt dabei noch OFFEN in ihrer Surprise Zone (erst danach Splice).
     let _beschwoerungNegiert = null;
+    // „place this Creature into the user's Support Zone": der Hero hat sie selbst aktiviert, er beschwört sie (Santa Klaus, Spielgestalter 26.12.2026)
+    if (!surpriseNegated && !inst?._besiegtVorPlatzierung && hasCardType(cardData, 'Creature') && !isBakhmSlot
+        && (this.gs.players[playerIdx]?.supportZones?.[heroIdx] || []).some(z => !(z || []).length)) await this.beschwoerpreisSofort(playerIdx, heroIdx, cardName);
     if (!surpriseNegated && !inst?._besiegtVorPlatzierung && hasCardType(cardData, 'Creature') && !isBakhmSlot && !this._inMctsSim
         && this._placementReactorHeld(steuerer ?? playerIdx)) {
       const _aeussere = this._inReactionCheck;
@@ -68043,23 +68066,45 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Eine Karte, die ihre Creature „as an additional Action" selbst setzt und das mit `meldeBeschwoerungAlsAktion`/`meldeNegierteBeschwoerung` meldet: Preis jetzt einziehen, vor der Landung
    * (Spielgestalter 26.12.2026). Die Meldung zieht ihn dann nicht noch einmal ein. Mit abbrechbaren Beschwörungskosten in der Landung: `mitAktionspreis(seite, heroIdx, () => engine.summon…)`.
    */
-  async aktionspreisSofort(seite, heroIdx) {
+  async aktionspreisSofort(seite, heroIdx, cardName) {
     if (await this._aktionspreisEinziehen(seite, heroIdx) === 'gemerkt') await this._delay(700);   // bis die Potion gelandet ist
     this._aktionspreisSchon = { seite, heroIdx, turn: this.gs.turn };
+    await this.beschwoerpreisSofort(seite, heroIdx, cardName);
   }
 
   async mitAktionspreis(seite, heroIdx, landen) {
-    const vorher = this._aktionspreisLandung;
     this._aktionspreisSchon = null;
-    this._aktionspreisLandung = { seite, heroIdx };
+    return this._mitLandepreis({ seite, heroIdx }, landen);
+  }
+
+  /** „Place", das der Hero selbst ausführt (sein Spell legt eine Creature „into the user's Support Zone"): keine Action, aber eine Beschwörung durch ihn (Santa Klaus). Je Aufruf EINE Landung. */
+  async heldPlatziert(seite, heroIdx, landen) {
+    return this._mitLandepreis({ seite, heroIdx, place: true }, landen);
+  }
+
+  async _mitLandepreis(landung, landen) {
+    const vorher = this._aktionspreisLandung;
+    this._aktionspreisLandung = landung;
     try { return await landen(); } finally { this._aktionspreisLandung = vorher; }
   }
 
-  async _aktionspreisBeiLandung(seite, heroIdx) {
+  async _aktionspreisBeiLandung(seite, heroIdx, cardName) {
     const l = this._aktionspreisLandung;
     if (!l || l.seite !== seite || l.heroIdx !== heroIdx) return;
     this._aktionspreisLandung = null;
-    await this.aktionspreisSofort(seite, heroIdx);
+    if (l.place) await this.beschwoerpreisSofort(seite, heroIdx, cardName);
+    else await this.aktionspreisSofort(seite, heroIdx, cardName);
+  }
+
+  /** Kann der Hero seinen Beschwörungspreis zahlen (Santa Klaus)? `cardName`: die Creature — liegt sie noch auf der Hand, zählt sie nicht als Reserve. */
+  beschwoerpreisZahlbar(seite, heroIdx, cardName = null) {
+    const ps = this.gs.players[this.kontrolleurVonHeld(seite, heroIdx)];
+    return gewirktPreis.beschwoerungZahlbar(this, seite, heroIdx, !!cardName && !!ps && this._handOhneAufloesendeKarte(ps).includes(cardName));
+  }
+
+  /** Der Hero beschwört gleich `cardName` selbst: seinen Preis jetzt wählen und übergeben, ohne Abbruch. */
+  async beschwoerpreisSofort(seite, heroIdx, cardName) {
+    await gewirktPreis.sofort(this, { cardName, beschwoerung: true, pi: this.kontrolleurVonHeld(seite, heroIdx), seite, heroIdx });
   }
 
   async _aktionspreisEinziehen(seite, heroIdx) {

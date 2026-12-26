@@ -73,6 +73,7 @@ module.exports = {
 
         // Must have a free support zone — W64a (Al, 23.10.2026): bei aktiver Alice-Teilung zaehlt auch die Zone eines Biomancy Tokens GLEICHEN Namens
         if (!tokenZonePossible(engine, pi, feld, hi, ctx.potionName)) continue;
+        if (!engine.beschwoerpreisZahlbar(feld, hi)) continue;   // Santa Klaus ohne zwei Karten
 
         // Soft HOPT: check if this hero's Biomancy was already used this turn
         const hoptKey = `biomancy:${feld}:${hi}`;
@@ -142,6 +143,7 @@ module.exports = {
         // liegen seit dem 16.8. in `_biomancy-shared.js` — dieselbe
         // Stelle, aus der auch Kyli ihre Tokens erzeugt. Verhalten
         // unveraendert, nur nicht mehr doppelt gepflegt.
+        await engine.beschwoerpreisSofort(entry.feld, entry.heroIdx, ctx.potionName);   // Santa Klaus: seine Biomancy ist seine Beschwörung
         const placed = await placeBiomancyToken(
           engine, pi, entry.heroIdx, ctx.potionName, entry.level,   // stufe-ok: Biomancy-Ability-Stufe
           { sourceName: 'Biomancy', feld: entry.feld, ...(imStapel ? { vonStapel: ctx.pileOwner, onStapelGenommen: () => { imStapel = false; ctx.setFlag('imStapel', false); } } : null) },

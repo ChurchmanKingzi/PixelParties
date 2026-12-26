@@ -16746,8 +16746,8 @@ Karten und verbraucht trotzdem nur eine der drei Gelegenheiten.
 
 ```
 Hero — Divinity / Infiltration · 400 HP / 40 ATK
-Whenever this Hero uses an Attack or Spell, you must add 2 cards from
-your hand to your opponent's hand.
+Whenever this Hero uses an Attack or Spell or summons a Creature, you must
+add 2 cards from your hand to your opponent's hand.
 ```
 
 **★ EIN PFLICHT-PREIS BRAUCHT EINE SPIELBARKEITS-SPERRE** (Al 14.9.:
@@ -28918,6 +28918,7 @@ Kreaturen mit Subtyp Surprise „können NUR verdeckt gesetzt und aus ihrer verd
   * **`ctx.dropIncreases()` / `e.dropIncreases()`** (Schaden): nimmt die bisher gesammelten Erhöhungen anderer Effekte zurück — vor der eigenen Verdopplung von „doubled, but cannot be increased by other effects" (Spirit of the Ultimate Gun). Boni im Creature-Batch darum immer über `e.modifyAmount(x)`, nie `e.amount += x`.
   * **`engine.aktionsfolgeNegiert(pi, …)`**: eine negierte Action zählt weiter als Action, verbraucht aber nicht die zweite Action (Zhigao, Torchure, Duigno).
   * **Preis einer Attack/eines Spells, fällig VOR der Auflösung** (Santa Klaus, Spielgestalter 26.12.2026): Hero-Vertrag `vorAufloesung: { waehlen, zahlen }` (`_gewirkt-preis-shared.js`). Gewählt wird gleich nach der Karte (abbrechbar), gezahlt, sobald sie dem Gegner gezeigt ist; Effektschritte, Wartezeiten und Bilder der Karte warten so lange. Ein neuer Weg, der eine Attack/einen Spell wirkt, ruft `beginnen`/`bereit`/`nachOnPlay`/`ende` bzw. `sofort`; `innererGuss` macht es von selbst.
+  * **Preis einer Beschwörung** („or summons a Creature“, Santa Klaus, Spielgestalter 26.12.2026): derselbe Vertrag mit `beschwoerung: true` und `zahlbar(engine, pi, ausHand)`; übergeben vor der Landung, je Creature. Er zahlt, wenn ER beschwört: jede Beschwörung mit ihm (Hand, „as an additional Action“, geschenkte Action, Reaction, Necromancy; zentral in `doPlayCreature`, `summonCreatureWithHooks`, `mitAktionspreis`) und ein „place“, das er selbst ausführt (seine Surprise-Creature, Biomancy, seine Spells/Attacks „into the user's Support Zone“: `engine.heldPlatziert(seite, heroIdx, () => …)` um die Landung bzw. `engine.beschwoerpreisSofort(seite, heroIdx, name)` davor). Legt ein fremder Effekt etwas in seine Zone, zahlt er nicht; Monster in a Bottle meldet das mit `ohneHeroBeitrag: true` (Zonenliste und `summonOpts`). Angebot prüfen: `heroActionLocked`/`canHeroSummon` bzw. `engine.beschwoerpreisZahlbar`.
   * **Preis der Action eines Hero** (`payHeroActionCost`, Saint Nicolas): gilt auch für Sofortaktionen und von Effekten gewirkte Spells; bezahlt der Kontrolleur, mit `heroOwner` als Seite. Übergeben wird VOR der Wirkung (Spielgestalter 26.12.2026): `aktionspreisBereit` direkt vor dem abbrechbaren Rumpf, `aktionspreisVorab` vor der Landung einer Creature; eine Karte, die ihre Creature selbst setzt und `meldeBeschwoerungAlsAktion` ruft, landet sie in `engine.mitAktionspreis(seite, heroIdx, () => …)` bzw. ruft vorher `aktionspreisSofort`.
   * **`_abilityNegatedOnHero(seite, heroIdx, name, aktivierer)`**: Namenssperren (Uncool Malfunction) hängen am AKTIVIERENDEN Spieler — bei geliehenen Abilities (Charme, Lizbeth) immer mitgeben.
   * **`engine.coolnessStackSperre(pi)`**: Beschwörungssperren gelten auch für die oberste Karte des Coolness Stack.

@@ -68,6 +68,7 @@ module.exports = {
       // Fly first, commit after — keeps the card on the Stack until
       // the animation lands, then atomically Stack→empty + Support→
       // populated in a single sync.
+      await engine.beschwoerpreisSofort(hs, heroIdx, topName);   // Santa Klaus: der Nutzer beschwört sie selbst
       const popInst = engine.getCoolnessStackTopInst(pi);
       engine._broadcastEvent('attach_hero_fly', {
         ownerIdx: pi, source: 'coolnessStack', cardName: topName,

@@ -232,7 +232,7 @@ module.exports = {
       engine.log('deck_search', { player: ps.username, card: creatureName, by: 'Living Illusion' });
 
       // ── Summon the creature (full lifecycle) ──
-      const placeResult = await engine.summonCreatureWithHooks(
+      const placeResult = await engine.heldPlatziert(feld, destZone.heroIdx, () => engine.summonCreatureWithHooks(
         creatureName, feld, destZone.heroIdx, destZone.slotIdx,
         {
           ...(feld !== pi ? { controller: pi } : {}),
@@ -240,7 +240,7 @@ module.exports = {
           isPlacement: true, _kostenGezahlt: true,
           hookExtras: { _summonedBy: 'Living Illusion', ...kosten, ...engine.deckHookExtras() },
         },
-      );
+      ));
       // Apply the shared blue illusion tint to the summoned creature —
       // same `_illusionSummon` flag Create Illusion / Staff of Illusions
       // / Omikron / Xuanwu's revived creatures already use, so the
