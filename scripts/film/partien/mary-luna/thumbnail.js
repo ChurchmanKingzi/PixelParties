@@ -1,0 +1,49 @@
+'use strict';
+// Vorschaubild des Weihnachtsduells: Mary Crestmas überreicht Luna Pele ein Geschenk, aus dem Flammen schlagen. Links kalte Winternacht mit Vollmond, rechts glüht das Feuer; oben die verschneite Überschrift unter der Lichterkette.
+// Figuren und Pakete sind Originalgrafik aus dem Spiel, die Flammen kommen aus dem Drehbuch (`lohe`). Zwei Überschriften zum Vergleich bei YouTube. Die Ecke unten rechts bleibt frei von Wichtigem (dort zeigt YouTube die Länge).
+const Z = 24, E = 6;   // Bildpunkte je Pixel: Figuren, Effekte und Landschaft
+const leer = (w, h) => { const k = document.createElement('canvas'); k.width = w; k.height = h; const c = k.getContext('2d', { willReadFrequently: true }); c.imageSmoothingEnabled = false; return c; };
+const gross = (c, k, x, y, z) => c.drawImage(k, 0, 0, k.width, k.height, Math.round(x), Math.round(y), k.width * z, k.height * z);
+// harte Kontur in Bildpunkten: dasselbe Bild einfarbig ringsum versetzt
+function kontur(c, k, x, y, z, d, f) { const q = leer(k.width, k.height); q.drawImage(k, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = f; q.fillRect(0, 0, k.width, k.height); for (const a of [-d, 0, d]) for (const b of [-d, 0, d]) if (a || b) gross(c, q.canvas, x + a, y + b, z); }
+// Figur aus ihrem Sheet, ohne lose Pixelgruppen (Noten, Funken) unter `ab` Pixeln
+function figur(id, f = 0, ab = 12) { const S = SHEET[id], w = S.j.frameWidth, h = S.j.frameHeight, c = leer(w, h); c.drawImage(S.im, f * w, 0, w, h, 0, 0, w, h); const d = c.getImageData(0, 0, w, h), da = new Uint8Array(w * h); for (let s = 0; s < w * h; s++) { if (da[s] || !d.data[s * 4 + 3]) continue; const g = [s]; da[s] = 1; for (let n = 0; n < g.length; n++) { const x = g[n] % w, y = Math.floor(g[n] / w); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = x + a, Y = y + b, j = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < h && !da[j] && d.data[j * 4 + 3]) { da[j] = 1; g.push(j); } } } if (g.length < ab) for (const j of g) d.data[j * 4 + 3] = 0; } c.putImageData(d, 0, 0); return c.canvas; }
+const teil = (im, x, y, w, h) => { const c = leer(w, h); c.drawImage(im, x, y, w, h, 0, 0, w, h); return c.canvas; };
+// Mitte unten einer Figur (nur sichtbare Pixel) auf (x, y) setzen
+function stelle(c, k, x, y, z, { weiss = 14, dunkel = 8 } = {}) { const d = k.getContext('2d').getImageData(0, 0, k.width, k.height).data; let a = 1e9, b = -1, u = 0; for (let j = 0; j < k.height; j++) for (let i = 0; i < k.width; i++) if (d[(j * k.width + i) * 4 + 3] > 40) { a = Math.min(a, i); b = Math.max(b, i); u = Math.max(u, j); } const X = x - (a + b + 1) / 2 * z, Y = y - (u + 1) * z; if (weiss) kontur(c, k, X, Y, z, weiss, '#ffffff'); if (dunkel) kontur(c, k, X, Y, z, dunkel, '#000000'); gross(c, k, X, Y, z); return [X, Y]; }
+// Verschneite Schrift: rote Buchstaben mit dunklem Saum und weißem Rand (etwas gesperrt, damit jeder für sich steht); Schnee liegt nur auf der Oberkante
+function wort(c, t, mx, y, k, f, tief, { sperr = .45 } = {}) { const B_ = [...t].map(z => mask(z)), luft = sperr * k + k, br = B_.reduce((a, M, i) => a + (t[i] === ' ' ? 2.6 * k : M.w * k + luft), -luft), P_ = []; let x = mx - br / 2; B_.forEach((M, i) => { if (t[i] === ' ') { x += 2.6 * k; return; } for (const [a, b] of M.m) P_.push([Math.round(x + a * k), y + (b - 3) * k, i, a, b]); x += M.w * k + luft; });
+  const m = (dy, g, col) => { c.fillStyle = col; for (const [X, Y] of P_) c.fillRect(X - g, Y - g + dy, k + 2 * g, k + 2 * g); }; m(16, 23, '#000000'); m(0, 23, '#000000'); m(0, 17, '#ffffff'); m(4, 9, C('#2a0404')); m(0, 9, C('#2a0404')); m(6, 0, tief); m(0, 0, f);
+  // Schneehauben: je Buchstabe die oberste Reihe, unten unregelmäßig
+  SEED = 11; const H_ = []; for (const [X, Y, i, a, b] of P_) { if (b > 4 || P_.some(q => q[2] === i && q[3] === a && q[4] < b)) continue; const frei = d => !P_.some(q => q[2] === i && q[4] === b && q[3] === a + d), innen = Math.min(...[-3, -2, -1, 0, 1, 2, 3].map(d => frei(d) ? Math.abs(d) : 9)); H_.push([X - (frei(-1) ? 12 : 0), Y, k + (frei(-1) ? 12 : 0) + (frei(1) ? 12 : 0), innen > 2 ? 32 : innen > 1 ? 26 : 18, Math.round(rr(.15, .75) * k)]); }
+  for (const [X, Y, w, h] of H_) { c.fillStyle = '#000000'; c.fillRect(X - 7, Y - h - 7, w + 14, h); } for (const [X, Y, w, h, u] of H_) { c.fillStyle = C('#a5c4e8'); c.fillRect(X, Y - h, w, h + u + 6); } for (const [X, Y, w, h, u] of H_) { c.fillStyle = '#ffffff'; c.fillRect(X, Y - h, w, h + u); } }
+// Lichterkette mit großen Lampen
+function kette(c) { const Q = [RAMP.blood[2], RAMP.gold[2], C('#3fd05a'), RAMP.water[2]], g = (x, y, w, h, f) => { c.fillStyle = f; c.fillRect(x * E, y * E, w * E, h * E); }, bogen = x => 5 * Math.sin((x % 80) / 80 * 3.1416); for (let x = 0; x < 320; x++) g(x, Math.round(bogen(x)), 1, 1, C('#0f5a28')); for (let i = 0; i < 20; i++) { const x = i * 16 + 6, y = Math.round(bogen(x + 2)) + 1, f = Q[i % 4]; for (const [r, a] of [[9, .22], [6, .45]]) for (let b = -r; b <= r; b++) for (let s = -r; s <= r; s++) if (s * s + b * b <= r * r && BAY[((y + 4 + b) & 7) * 8 + ((x + 2 + s) & 7)] / 64 < a && y + 4 + b >= 0) g(x + 2 + s, y + 4 + b, 1, 1, f); g(x, y, 5, 2, '#000000'); g(x - 1, y + 2, 7, 6, '#000000'); g(x, y + 8, 5, 1, '#000000'); g(x, y + 2, 5, 6, f); g(x + 1, y + 2, 1, 3, '#ffffff'); } }
+function bild(B, zeilen) {
+  const c = B.gross(), L = leer(320, 180), BO = 150;
+  // Himmel: links Nachtblau mit Mond, nach rechts glüht er auf (Bayer-Raster, sechs Zeilen je Pixel)
+  const N = ['#04060f', '#0a1030', '#101f5c', '#1a2f7a', '#2f4f9d'].map(C), F = ['#2a0404', '#780000', '#c80000', '#ff491a', '#ff9a1a', '#ffd23a'].map(C), LX = 252, LY = 92;
+  for (let y = 0; y < 180; y++) for (let x = 0; x < 320; x++) { const q = (BAY[(y & 7) * 8 + (x & 7)] + .5) / 64, v = 1.5 - Math.hypot(x - LX, (y - LY) * 1.12) / 82, w = v * 4.6 + q - .6; box(L, x, y, 1, 1, w >= .35 ? F[Math.max(0, Math.min(5, Math.floor(w)))] : N[Math.max(0, Math.min(4, Math.floor(y / 125 * 4 + q)))]); }
+  const mond = [64, 82, 56]; disc(L, ...mond.slice(0, 2), 70, dz(C('#2f4f9d'), .5)); disc(L, ...mond.slice(0, 2), 63, dz(C('#7e7d9b'), .55)); disc(L, ...mond, RAMP.gold[1]); for (const [x, y, r] of [[40, 60, 9], [88, 52, 6], [98, 96, 10], [30, 98, 6], [58, 122, 7]]) { disc(L, x, y, r, dz(C('#dfd08a') || RAMP.gold[2], .55)); }
+  SEED = 5; for (let i = 0; i < 60; i++) { const x = ri(0, 190), y = ri(0, 120); if (Math.hypot(x - mond[0], y - mond[1]) > 74) box(L, x, y, i % 6 ? 1 : 2, i % 6 ? 1 : 2, i % 3 ? '#ffffff' : RAMP.water[1]); }
+  // Verschneite Hügel, rechts vom Feuer angeleuchtet
+  const SN = ['#40608c', '#7e7d9b', '#a5b0c0', '#dfe8f6', '#ffffff'].map(C), WA = ['#780000', '#be680e', '#ff9a1a', '#ffd23a', '#fff2a8'].map(C); for (const [y0, h, l, ph, hell] of [[126, 9, 46, .4, -.9], [BO, 5, 74, 2.4, .3]]) for (let x = 0; x < 320; x++) { const o = Math.round(y0 - Math.sin(x / l + ph) * h); for (let y = o; y < 180; y++) { const q = (BAY[(y & 7) * 8 + (x & 7)] + .5) / 64, d = y - o, v = d < 2 ? 4.4 + hell : 3.5 + hell - d / 13 + Math.sin(x / 9 + y / 4) * .25, warm = 1.25 - Math.abs(x - LX) / 62 + (hell < 0 ? .25 : 0) + (q - .5) * .8; box(L, x, y, 1, 1, (warm > .5 ? WA : SN)[Math.max(0, Math.min(4, Math.floor(v + q - .3)))]); } }
+  gross(c, L.canvas, 0, 0, E);
+  // Pakete im Schnee, dann die drei Hauptsachen
+  const pk = i => teil(GK, i * 17, 0, 17, 18); stelle(c, pk(1), 92, 1035, 11, { weiss: 0 }); stelle(c, pk(2), 700, 1052, 9, { weiss: 0 }); stelle(c, pk(3), 1290, 1060, 9, { weiss: 0 });
+  const feuer = (Z_, foot, t) => { FX.clear(); const q = leer(320, 200); lohe(Z_, foot, 4000, () => 1); FX.step(t, t); FX.draw('w', q); FX.clear(); return q.canvas; };
+  stelle(c, figur(ID.lu, 0, 40), 1520, 1014, Z);
+  // Das große Geschenk: Kiste, daraus die Flammen, der Deckel fliegt davon
+  const PX = 960, PY = 1030, PZ = 23, kiste = teil(GK, 0, 7, 17, 11), deckel = teil(GK, 0, 0, 17, 7), ky = PY - 11 * PZ;
+  SEED = 21; const zu = [[-20, 8, 36, 1.2], [-12, 10, 58, .2], [-4, 12, 80, 5.6], [5, 12, 84, 2.4], [13, 10, 60, 3.4], [21, 8, 38, 4.4]].map(([x, w, h, ph]) => ({ x: 100 + x, w, h, ph })), fl = feuer(zu, 150, 700), fx = PX - 100 * E, fy = ky + 5 * PZ / 2 - 150 * E; stelle(c, kiste, PX, PY, PZ);
+  { const q = leer(kiste.width, 5); q.drawImage(kiste, 0, 0); box(c, PX - 6.5 * PZ, ky + 2, 13 * PZ, PZ * 1.6, '#000000'); }
+  kontur(c, fl, fx, fy, E, 12, '#ffffff'); kontur(c, fl, fx, fy, E, 6, C('#5b0102')); gross(c, fl, fx, fy, E); { const v = teil(kiste, 0, 3, 17, 8); gross(c, v, PX - 8.5 * PZ, ky + 3 * PZ, PZ); }
+  { const x = PX + 6, y = 268; kontur(c, deckel, x - 8.5 * 19, y, 19, 13, '#ffffff'); kontur(c, deckel, x - 8.5 * 19, y, 19, 7, '#000000'); gross(c, deckel, x - 8.5 * 19, y, 19); }
+  stelle(c, figur(ID.ma, 12, 30), 395, 1010, Z);
+  // Noten um Mary, Funken um Luna, Schnee überall
+  const note = (i, x, y, z) => { const n = SPR.note[i]; kontur(c, n, x, y, z, 6, '#000000'); gross(c, n, x, y, z); }; note(0, 86, 330, 11); note(1, 655, 420, 11); note(2, 60, 640, 9); note(3, 690, 640, 9);
+  SEED = 33; const e = leer(320, 180); for (let i = 0; i < 70; i++) { const a = rr(0, 6.283), q = rr(50, 110), x = LX + Math.cos(a) * q, y = LY + Math.sin(a) * q * .9; box(e, x, y, ri(1, 2), ri(1, 2), pick([RAMP.fire[1], RAMP.fire[2], RAMP.fire[3]])); } for (let i = 0; i < 95; i++) { const x = rr(0, 1) ** 1.35 * 300, s = i % 9 ? ri(1, 2) : 3, y = rr(44, 178); if (y < 116 && y > 76 && (x > 38 && x < 92 || x > 230)) continue; /* Gesichter bleiben frei */ box(e, x, y, s, s, '#ffffff'); } gross(c, e.canvas, 0, 0, E);
+  kette(c); zeilen(c);
+}
+const ROT = C('#ff1a1a'), TIEF = C('#780000');
+window.THUMB = { karten: [], mal(B) { bild(B, c => { wort(c, 'WORST GIFT EVER!', 960, 122, 16, ROT, TIEF); }); }, varianten: { merry(B) { bild(B, c => { wort(c, 'MERRY CRESTMAS!', 960, 122, 16, ROT, TIEF); }); } } };
