@@ -88,10 +88,14 @@ async function runEffect(engine, pi) {
   // HOPT is BYPASSED — Burning Fuse's text overrides the once-per-
   // turn clause, so a Bomblebee that already fired this turn fires
   // again here. Sequential so prompts don't collide.
-  for (const inst of targets) {
-    if (inst.zone !== 'support') continue; // Could've left mid-resolve
-    await triggerBomblebeeAsIfDeath(engine, inst, { bypassHopt: true });
-  }
+  // `_burningFuse`: welche Bomblebees noch folgen (nur für die Zielwahl der CPU, `_leitplanke-bomblebee.js`).
+  try {
+    for (const [i, inst] of targets.entries()) {
+      if (inst.zone !== 'support') continue; // Could've left mid-resolve
+      engine._burningFuse = { pi, rest: targets.slice(i + 1).map(t => t.id) };
+      await triggerBomblebeeAsIfDeath(engine, inst, { bypassHopt: true });
+    }
+  } finally { engine._burningFuse = null; }
 
   // "Defeat all affected 'Bomblebee' Creatures afterwards." Time
   // Bomblebee mit Bomb Counters traegt _damageDestroyImmune ("cannot take

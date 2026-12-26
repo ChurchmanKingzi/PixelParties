@@ -65,6 +65,9 @@
 //    'trank'          Trank aus der Hand (Main Phase)
 //    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase)
 //    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
+//    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (nur `veto`, je Held; `placeSurprises`)
+//    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
+//                     Main Phase — ohne Vorrang legt die CPU solche Formen nicht
 //    'heldEffektZugschluss'  nur `vorrang`: Helden-Effekt, der im Zugschluss (nach Main Phase 2) noch einmal
 //                     versucht wird (`engine._cpuZugSchluss` = Runde; Vetos der Leitplanke heben sich dort auf)
 //
@@ -86,6 +89,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-deepsea'),
   require('./_leitplanke-debt-o-tron'),
   require('./_leitplanke-brand'),
+  require('./_leitplanke-bomblebee'),
 ];
 
 let _abschalter = null;
