@@ -87,7 +87,8 @@ function behalten(engine, pi, n) {
 function smNutzen(engine, pi) {
   const A = heldIdx(engine, pi, ARGOS), ps = spieler(engine, pi);
   if (A >= 0 && lebt(ps.heroes[A]) && abilityStufe(engine, pi, A, SM) < 2) return 88;
-  if ((ps.heroes || []).some((h, i) => lebt(h) && i !== A && h.name !== COOLDIN && abilityStufe(engine, pi, i, SM) < 1)) return 65;
+  // Der zweite Beschwörer: dringend, sobald Argos' Zonen knapp werden — sonst bleiben Creatures auf der Hand liegen.
+  if ((ps.heroes || []).some((h, i) => lebt(h) && i !== A && h.name !== COOLDIN && abilityStufe(engine, pi, i, SM) < 1)) return A >= 0 && lebt(ps.heroes[A]) && freieZonen(engine, pi, A) > 1 ? 65 : 96;
   return 30;
 }
 const nachWert = (engine, pi, idx) => (idx || hand(engine, pi).map((_, i) => i)).map(i => ({ i, n: hand(engine, pi)[i] })).filter(x => x.n != null).map(x => ({ ...x, w: behalten(engine, pi, x.n) })).sort((a, b) => a.w - b.w);
@@ -167,6 +168,12 @@ function antwort(engine, pi, pd) {
     // Tokens nie in Argos' letzte freie Zone und nie in die letzte freie Zone überhaupt, in der wir noch beschwören können — dann lieber zum Gegner.
     const A = heldIdx(engine, pi, ARGOS), frei = (z) => freieZonen(engine, pi, z.heroIdx);
     const ohne = (pd.zones || []).filter(z => (z.owner ?? pi) !== pi || !lebt(spieler(engine, pi).heroes[z.heroIdx]) || z.heroIdx !== A || frei(z) > 1);
+    if (process.env.PP_COSMOS_TOK) {   // Variante: Cooldins Zonen, dann blockieren die Tokens den Gegner
+      const C = heldIdx(engine, pi, COOLDIN), bei = ohne.filter(z => (z.owner ?? pi) === pi && (z.heroIdx === C || !lebt(spieler(engine, pi).heroes[z.heroIdx])));
+      const dort = ohne.filter(z => (z.owner ?? pi) !== pi && lebt(engine.gs.players[z.owner].heroes[z.heroIdx])).sort((a, b) => freieZonen(engine, a.owner, a.heroIdx) - freieZonen(engine, b.owner, b.heroIdx));
+      const w = bei[0] || dort[0];
+      if (w) return { heroIdx: w.heroIdx, slotIdx: w.slotIdx, owner: w.owner ?? pi };
+    }
     if (ohne.length) return Observer.antwort(engine, pi, { ...pd, zones: ohne });
   }
   return Observer.antwort(engine, pi, pd);
