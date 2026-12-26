@@ -5068,6 +5068,7 @@ class GameEngine {
       this._rewriteProtokoll(hookCtx);
       this._besiegtProtokoll(hookCtx);
       this._toetungsProtokoll({ creature: hookCtx.creature, source: hookCtx.source });
+      if (this.gs.soulmates) await require('./_soulmates-shared').folgeKreatur(this, hookCtx.creature);   // Hook-Up Haunting mit White Sacrificial Bull
     }
     if (hookName === HOOKS.ON_CREATURE_DEATH && !hookCtx._skipPostDefeatReaction) {
       await this._checkCreatureDefeatedHandReactions(hookCtx.creature, hookCtx.source, hookCtx.type);   // W24a (N1-05): `type` nur bei Schadenstod gesetzt
@@ -22005,7 +22006,16 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Spielgestalter 26.12.2026); reine Negierer (Cool Rescuer Monia, Priest of Tempeste) schützen sie nicht.
    */
   umleiterUnberuehrt(inst, name, pi) {
-    return !!inst && (inst.controller ?? inst.owner) === pi && this.kreaturGegnerEffektImmun(inst, { name, owner: pi, controller: pi }, { sourceOwner: pi });
+    return !!inst && (inst.controller ?? inst.owner) === pi && this.kreaturGegnerEffektImmun(inst, typeof name === 'object' ? name : { name, owner: pi, controller: pi }, { sourceOwner: pi });
+  }
+
+  /**
+   * Umleiter GANZER Effekte (Martyry, Challenge, Anti-Magnet, Alleria, Monia Bot, Laki, Winged Haressassin, Shield of Wisdom …): ist das gewählte Ziel eine von `quelle` (Name oder Karte von `pi`)
+   * unberührte Creature, wird die Umleitung gar nicht angeboten (Entscheidung 232, Spielgestalter 26.12.2026). Schadens-Umleiter bleiben bei `umleiterUnberuehrt` (Entscheidung 151).
+   */
+  umleitungEntfaellt(ziel, quelle, pi) {
+    if (ziel?.type !== 'equip') return false;
+    return this.umleiterUnberuehrt(ziel.cardInstance || ziel._cardInstance || this.kreaturAnBrett(ziel.owner, ziel.heroIdx, ziel.slotIdx), quelle, pi);
   }
 
   /** Marke am Spieler setzen (Divine Gift of the Guardian); die Anzeige-Spiegel stempelt die Karte. */
@@ -24246,8 +24256,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // „ein Crusader's-Equip kann NUR auf eine Cecilia gestohlen
     // werden"). Vorgelagerte Aufrufer sollten das schon im Auslöser
     // pruefen; hier steht der Riegel, damit kein Weg daran vorbeikommt.
-    const _anlegerSperre = opts.anleger ?? opts.sourceOwner;   // Boomerang: wer kein Artifact mehr anlegen darf, hängt auch keins um (Treasure Theft, Arms Trade …)
-    if (_anlegerSperre != null && this.artifactAnlegenGesperrt(_anlegerSperre, inst.name)) return { success: false, artifactLocked: true };
+    const _anlegerSperre = opts.anleger ?? opts.sourceOwner;   // Boomerang: wer kein Artifact mehr anlegen darf, stiehlt auch keins (Treasure Theft …); eigene hängt er frei um
+    if (_anlegerSperre != null && this.umhaengenGesperrt(_anlegerSperre, inst)) return { success: false, artifactLocked: true };
     if (!opts.ignoreEquipRestriction
         && !this.canEquipCardToHero(inst.name, toPlayerIdx, destHeroIdx, this.ausruestOpts(inst))) {
       this.log('equip_transfer_blocked', {
@@ -29124,12 +29134,20 @@ this._deathWatch = (this._deathWatchStack || []).length
     return istArtifact(inst ? (inst.counters?._effectOverride || inst.name) : karte) || !!(inst && istArtifact(inst.name));
   }
 
-  /** Darf `pi` in diesem Zug kein Artifact anlegen (s. o.)? `cardName` weglassen, wenn etwas „als Artifact" angelegt wird (Fern, ???, the Shapeshifter). */
+  /** Darf `pi` in diesem Zug kein Artifact anlegen (s. o.)? `cardName` weglassen, wenn etwas „als Artifact" angelegt wird (Fern). Umhängen: `umhaengenGesperrt`. */
   artifactAnlegenGesperrt(pi, cardName) {
     const ps = this.gs.players?.[pi];
     if (!ps || ps._artifactLockTurn !== this.gs.turn) return false;
     const cd = cardName ? this._getCardDB()[cardName] : null;
     return !cd || !hasCardType(cd, 'Spell');   // Anhängsel (Spells) sind keine Artifacts; Heroes liegen nur „as an Artifact" in einer Support Zone
+  }
+
+  /**
+   * Darf `pi` das liegende Artifact `inst` in diesem Zug nicht umhängen? Ein schon angelegtes, das er selbst führt (am Hero, den er kontrolliert), wandert auch nach Boomerang frei: „das ist kein
+   * neues Ausspielen" (Entscheidung 242, Spielgestalter 26.12.2026; Inheritance Ceremony, Arms Trade). Ein gestohlenes (Treasure Theft, Loot the Princess) legt er neu an: gesperrt.
+   */
+  umhaengenGesperrt(pi, inst) {
+    return this.artifactAnlegenGesperrt(pi, inst?.name) && this.kontrolleurVonHeld(this.physicalSide(inst), inst.heroIdx) !== pi;
   }
 
   /** Anlegen gilt als „play": Pro-Spiel-Grenze (Smug Coin) und Artifact-Sperre des Zuges (Boomerang, Blood-Soaked Coin). */
@@ -29321,9 +29339,10 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
-   * Cosmic Malfunction, „your opponent cannot ACTIVATE cards with the same name …": gilt auch für Effekte schon liegender Karten (Entscheidung 164, Spielgestalter 26.12.2026). Darf `pi` Effekte
+   * Cosmic Malfunction, „your opponent cannot ACTIVATE cards with the same name …", und Divine Gift of Creation, Cool Cheese „you cannot USE …": gilt auch für Effekte schon liegender Karten
+   * (Entscheidungen 164 und 237, Spielgestalter 26.12.2026). Darf `pi` Effekte
    * von Karten dieses Namens gerade nicht aktivieren? `ps._aktivierungsSperre` = { turn, namen (Basisnamen) }. Gefragt für Creatures (`isCreatureActiveEffectLocked`), Abilities
-   * (`abilityNameGesperrt`), Surprises (`_canHeroActivateSurprise`) und Heroes, Areas, Ausrüstungen, Permanents, Ablage-Effekte (`_ohneGesperrteAktivierung`; im Server je Aktivierungsweg).
+   * (`abilityNameGesperrt`), Surprises (`_canHeroActivateSurprise`, `surpriseAktivierbarJetzt`), Handkarten-Effekte und Heroes, Areas, Ausrüstungen, Permanents, Ablage-Effekte (`_ohneGesperrteAktivierung`; im Server je Aktivierungsweg).
    */
   aktivierungGesperrt(pi, cardName) {
     const s = this.gs.players?.[pi]?._aktivierungsSperre;
@@ -46052,6 +46071,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // v670: `sourceCard` als 7. Argument — Handkarten mit Quellenart-
       // Filter (Challenge, Martyry, Anti-Magnet) lesen die Quelle jetzt.
       if (script.canRedirect && !script.canRedirect(this.gs, targetOwnerIdx, selected, validTargets, config, this, sourceCard)) continue;
+      if (this.umleitungEntfaellt(selected, cardName, targetOwnerIdx)) continue;
 
       // Prompt the target's owner
       const attackerName = config.title || sourceCard?.name || 'an effect';
@@ -46214,6 +46234,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Kreatureneffekte um, keine Helden-, Artefakt- oder Potion-Effekte
       // (Als Befund: Lockes Heldeneffekt wurde umgeleitet).
       if (heroScript.canHeroRedirect && !heroScript.canHeroRedirect(this.gs, targetOwnerIdx, hi, selected, validTargets, config, this, sourceCard, physOwner)) continue;
+      if (this.umleitungEntfaellt(selected, hero.name, targetOwnerIdx)) continue;
 
       // Prompt the target's owner
       const attackerName = config.title || sourceCard?.name || 'an effect';
@@ -46322,6 +46343,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_reaktionZu) continue;
       if (typeof g.canBoardRedirect === 'function'
           && !g.canBoardRedirect(this.gs, targetOwnerIdx, bInst, selected, validTargets, config, sourceCard, this)) continue;
+      if (this.umleitungEntfaellt(selected, g.guardCardName || bInst, targetOwnerIdx)) continue;
 
       const guardNameB = g.guardCardName || bInst.name;
       const attackerNameB = config.title || sourceCard?.name || 'an effect';
@@ -46434,6 +46456,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
       // 29.9.: 2. Argument = Ausloeser (Kontrolleur), 10. = Brettseite.
       if (!sScript.canSurpriseRedirect(this.gs, reaktor, shi, selected, validTargets, config, sourceCard, this, seite)) continue;
+      if (!sScript.isSurpriseNegation && this.umleitungEntfaellt(selected, sName, reaktor)) continue;   // (Rolling Boulder negiert den Effekt selbst, das Ziel bleibt unberührt)
       if (!this._canHeroActivateSurprise(seite, shi, sName, { reaktor })) continue;
 
       const attackerName = config.title || sourceCard?.name || 'an effect';
@@ -54661,6 +54684,7 @@ this._deathWatch = (this._deathWatchStack || []).length
             script.surpriseCreatureEnterSupportTrigger ||
             script.surpriseSurpriseDiscardedTrigger ||   // v730
             script.surpriseHealTrigger ||   // Anti Grav Trap: eigenes Fenster (`_checkSurpriseOnHeal`), NIE „wenn ein Held gewählt wird"
+            script.nurKettenfenster ||   // Assault for Teocuilatl: antwortet nur in der Kette der Aktivierung
             script.isSurpriseRedirect ||
             script.isDefendingGate) continue;
 
@@ -57441,7 +57465,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   surpriseAktivierbarJetzt(spielerIdx, cardName) {
     const script = loadCardEffect(cardName);
-    if (this.artifactAktivierungGesperrt(spielerIdx, cardName)) return false;   // Boomerang (Shield of Wisdom)
+    if (this.artifactAktivierungGesperrt(spielerIdx, cardName) || this.aktivierungGesperrt(spielerIdx, cardName)) return false;   // Boomerang (Shield of Wisdom); Divine Gift of Creation, Cosmic Malfunction
     if (script?.isSurprise && this.surprisesLockedFor(spielerIdx)) return false;   // Arcane Eyes: Sabrina, Cute Spider würden sonst bezahlen und nichts aktivieren
     if (this.surpriseHartOPTVerbraucht(script, cardName, spielerIdx)) return false;
     return !this.surpriseOncePerGameVerbraucht(script, cardName, spielerIdx);
@@ -64917,7 +64941,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       else { script = loadCardEffect(cardName); scriptCache.set(cardName, script); }
       if (fenster === 'jederzeit' && !script?.handActivateJederzeit) continue;
       if (!script?.handActivatedEffect || (script.revealOnEnterHand && gwenRuhe())) continue;
-      if (this.artifactAktivierungGesperrt(playerIdx, cardName)) continue;   // Boomerang (Mana Absorbing Crystal)
+      if (this.artifactAktivierungGesperrt(playerIdx, cardName) || this.aktivierungGesperrt(playerIdx, cardName)) continue;   // Boomerang (Mana Absorbing Crystal); Divine Gift of Creation, Cosmic Malfunction
       if (typeof script.canHandActivate === 'function') {
         let ok;
         if (canCache.has(cardName)) ok = canCache.get(cardName);
@@ -64981,7 +65005,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (realInst.counters?._revealedThisTurn) return false;
     const script = loadCardEffect(cardName);
     if (!script?.handActivatedEffect || typeof script.onHandActivate !== 'function') return false;
-    if (this.artifactAktivierungGesperrt(playerIdx, cardName)) return false;   // Boomerang
+    if (this.artifactAktivierungGesperrt(playerIdx, cardName) || this.aktivierungGesperrt(playerIdx, cardName)) return false;   // Boomerang; Divine Gift of Creation, Cosmic Malfunction
     if (script.revealOnEnterHand && require('./_crystals-shared').selfRevealEffectsSuppressed(this, playerIdx)) return false;   // Big Gwen Guard: auch nützliche Effekte ruhen (Nr. 108)
     if (fenster === 'jederzeit' && !script.handActivateJederzeit) return false;
     if (typeof script.canHandActivate === 'function') {
@@ -72019,8 +72043,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const ownerIdx of owners) {
       if (ownerIdx == null || ownerIdx === srcOwner) continue;
       if (srcName && this.gs._boardGuardDeclined?.[`${ownerIdx}:${srcName}`] === this.gs.turn) continue;
-      const mine = list.filter(t => (t.controller ?? t.owner) === ownerIdx && !negated.has(t.id));
-      if (mine.length === 0) continue;
+      const alle = list.filter(t => (t.controller ?? t.owner) === ownerIdx && !negated.has(t.id));
+      if (alle.length === 0) continue;
       for (const gInst of this._boardGuardInstances(ownerIdx)) {
         const gScript = gInst._waechter || loadCardEffect(gInst.counters?._effectOverride || gInst.name);
         if (!gScript || gScript.waechterAmZaehler) continue;
@@ -72028,6 +72052,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         const guards = Array.isArray(gScript.boardGuards) ? gScript.boardGuards : [gScript];
         for (const g of guards) {
         if (!g?.boardEffectGuard || typeof g.onGuardEffect !== 'function') continue;
+        const mine = alle.filter(t => !this.umleiterUnberuehrt(t, g.guardCardName || gInst, ownerIdx));   // Blackport Soldier #55: Vinny schützt eine von ihm unberührte Creature nicht
+        if (mine.length === 0) continue;
         if (typeof g.canGuardEffect === 'function'
             && !g.canGuardEffect(this.gs, ownerIdx, gInst, mine, source, kind, this)) continue;
         const guardName = g.guardCardName || gInst.name;
@@ -72146,8 +72172,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const owners = [...new Set(kept.map(e => e.inst?.controller ?? e.inst?.owner))];
     for (const ownerIdx of owners) {
       if (ownerIdx == null || ownerIdx === sourcePi) continue;
-      const mine = kept.filter(e => (e.inst?.controller ?? e.inst?.owner) === ownerIdx);
-      if (mine.length === 0) continue;
+      const alle = kept.filter(e => (e.inst?.controller ?? e.inst?.owner) === ownerIdx);
+      if (alle.length === 0) continue;
       for (const gInst of this._boardGuardInstances(ownerIdx)) {
         const gScript = gInst._waechter || loadCardEffect(gInst.counters?._effectOverride || gInst.name);
         if (!gScript || gScript.waechterAmZaehler) continue;
@@ -72158,6 +72184,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         const guards = Array.isArray(gScript.boardGuards) ? gScript.boardGuards : [gScript];
         for (const g of guards) {
         if (!g?.boardAoeGuard || typeof g.onGuardAoe !== 'function') continue;
+        const mine = alle.filter(e => !this.umleiterUnberuehrt(e.inst, g.guardCardName || gInst, ownerIdx));   // wie in `_offerBoardEffectGuard`
+        if (mine.length === 0) continue;
         if (typeof g.canGuardAoe === 'function'
             && !g.canGuardAoe(this.gs, ownerIdx, gInst, mine, sourceCard, this)) continue;
         const guardName = g.guardCardName || gInst.name;

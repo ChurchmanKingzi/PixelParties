@@ -188,7 +188,7 @@ function ausloeserFuer(engine, name, { seite, heroIdx, reaktor, sourceInfo }) {
   const script = loadCardEffect(name);
   const eigener = typeof script.surpriseTrigger === 'function';
   if (eigener && script.surpriseTrigger(engine.gs, reaktor, heroIdx, sourceInfo, engine, seite)) return sourceInfo;
-  const andererAnlass = !eigener || Object.keys(script).some(k => k !== 'surpriseTrigger' && /^surprise[A-Z]\w*Trigger$/.test(k));
+  const andererAnlass = !eigener || script.nurKettenfenster || Object.keys(script).some(k => k !== 'surpriseTrigger' && /^surprise[A-Z]\w*Trigger$/.test(k));
   if ((script.isSurpriseRedirect || script.isSurpriseNegation) && isCreatureSource(engine, sourceInfo.cardInstance)) return sourceInfo;   // Rolling Boulder, Shield of Wisdom: auf Creature-Effekte
   const frei = script.canTelekinesisActivate;
   if (frei === false) return null;

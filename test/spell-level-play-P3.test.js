@@ -339,6 +339,7 @@ test('Aurora Borealis: die Galerie zeigt die AKTUELLE Stufe der Deck-Spells; der
 test('Sabrina: die Surprise-Galerie („equal or lower level than the sacrificed Creature") liest die AKTUELLE Deck-Stufe; Kristall in der Hand zählt nicht; die Opfer-Kreatur bleibt gedruckt', async () => {
   const sabrina = require('../cards/effects/sabrina-the-psychic-witch');
   const cs = raw.cards || raw;
+  require('../cards/effects/aquatic-shield').canTelekinesisActivate = () => true;   // einzige Lv2-Support-Surprise; Sabrina bietet sie sonst nicht mehr an (ohne Wirkung, Entscheidung 236), hier geht es nur um die Stufe
   const surp2 = karte('Aquatic Shield');          // Surprise Lv2, Magic Arts + Support Magic
   const surp1 = karte('Booby Trap');              // Surprise Lv1, nur Destruction Magic (Castle wirkt nicht)
   const crea = cs.find(c => c.cardType === 'Creature' && c.level === 1 && !/Artifact/.test(c.subtype || ''));

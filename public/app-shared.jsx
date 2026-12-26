@@ -10262,8 +10262,8 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   }
   // Hook-Up Haunting: „Soulmates" — der Held liegt mit dem Helden des anderen Spielers verbunden (Marke `hero._soulmate`, per Spread durchgereicht, Engine:
   // `_soulmates-shared.abgleichen`). Stirbt der Partner, stirbt auch dieser Held.
-  if (s._soulmate) {
-    const sm = s._soulmate;
+  if (s._soulmate || c._soulmate) {   // `c`: White Sacrificial Bull
+    const sm = s._soulmate || c._soulmate;
     badges.push({
       key: 'soulmates', icon: '💕', className: 'status-soulmates',
       tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,

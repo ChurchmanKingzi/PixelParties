@@ -22,7 +22,7 @@ gleich('Wowhalla legt nach dem Schutz gegen Cybug RHINOCEROS keine zweite Stack-
 gleich('Idej Sword - Onima: auch Cloak of Edge geht auf die Hand zurück', 'onimaCloak', ['', ['Alchemy', 'Cloak of Edge']]);
 gleich('Cybug BEE fängt die Suche ab: Riffels Effekt ist verbraucht, die übrigen Kopien gehen in die Ablage', 'beeRiffel', [true, 1, false]);
 gleich('Zwei Cute Spiders aktivieren dieselbe Surprise nur einmal', 'zweiSpinnen', [300, 1]);
-gleich('Cute Spider bietet Spider Silk Bridge an, Assault for Teocuilatl nicht', 'spinneAngebot', { 'Spider Silk Bridge': 1, 'Assault for Teocuilatl': 0 });
+gleich('Cute Spider bietet Spider Silk Bridge an, Assault for Teocuilatl ohne Creature des Gegners nicht', 'spinneAngebot', { 'Spider Silk Bridge': 1, 'Assault for Teocuilatl': 0 });
 gleich('Heirloom Flower Rose wirkt am übernommenen Hero für dessen Kontrolleur', 'roseApfel', [0, 400]);
 gleich('Echo: eine von Off Duty negierte Kopie verbraucht „once per turn"', 'echoOffDuty', 1);
 gleich('Rocket Sneeze: jede von zwei gleichnamigen Ausrüstungen ist ein eigener Anlass', 'sneezeZweiKatapulte', 2);

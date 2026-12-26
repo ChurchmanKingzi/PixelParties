@@ -41,7 +41,11 @@
 //      `ps._artifactAktivLockTurn`, gelesen über
 //      `engine.artifactAktivierungGesperrt`. Auch
 //      Effekte legen kein Artifact mehr an
-//      (`engine.artifactAnlegenGesperrt`).
+//      (`engine.artifactAnlegenGesperrt`). Schon
+//      angelegte eigene Artifacts dürfen aber
+//      umgehängt werden (`engine.umhaengenGesperrt`,
+//      Entscheidung 242: Inheritance Ceremony, Arms
+//      Trade), und ???, the Shapeshifter ist frei.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');

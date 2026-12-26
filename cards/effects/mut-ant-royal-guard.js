@@ -43,6 +43,9 @@ module.exports = {
   surpriseTrigger: (gs, ownerIdx, heroIdx, sourceInfo, engine) =>
     (sourceInfo?.damageAmount || 0) > 0 && eigenerMutAnt(engine, ownerIdx, sourceInfo?.damageTarget),
 
+  /** Ohne eintreffenden Schaden bleibt nur das Platzieren: Cute Spider löscht die Karte danach (nichts geschieht, Entscheidung 236, Spielgestalter 26.12.2026), sonst braucht der Nutzer eine freie Support Zone. */
+  canTelekinesisActivate: (engine, pi, nutzer, opts = {}) => !opts.ausAblage && require('./_biomancy-shared').platzFuerNutzer(engine, nutzer),
+
   onSurpriseActivate: async (ctx, sourceInfo) => {
     const engine = ctx._engine;
     const t = sourceInfo?.damageTarget;
