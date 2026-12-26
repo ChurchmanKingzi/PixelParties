@@ -1558,7 +1558,7 @@
 },
 "Ushabti of the Great Pharaoh": {
 "name": "Uschebti des Großen Pharaos",
-"effect": "Wähle eine beliebige Kreatur auf dem Spielfeld und platziere sie verdeckt in die Überraschungszone des zugehörigen Helden. \nEin Spieler darf eine durch diesen Effekt platzierte Kreatur während seines Zuges mit dem zugehörigen Helden als zusätzliche Aktion beschwören. \nDu kannst eine durch diesen Effekt platzierte Kreatur nicht vor dem Ende des Zuges beschwören."
+"effect": "Wähle eine beliebige Kreatur auf dem Spielfeld und platziere sie verdeckt in die Überraschungszone des zugehörigen Helden. \nEin Spieler darf eine durch diesen Effekt platzierte Kreatur während seiner Hauptphase mit dem zugehörigen Helden als zusätzliche Aktion beschwören. \nDu kannst eine durch diesen Effekt platzierte Kreatur nicht vor dem Ende des Zuges beschwören."
 },
 "\"Bloom\", the Continent Corruptor": {
 "name": "\"Bloom\", der Kontinentverderber",
@@ -2600,7 +2600,7 @@
 },
 "Boomerang": {
 "name": "Bumerang",
-"effect": "Wähle ein Artefakt aus deinem Ablagestapel und füge es deiner Hand hinzu. Du kannst für den Rest dieses Zuges keine Artefakte spielen."
+"effect": "Wähle ein Artefakt aus deinem Ablagestapel und füge es deiner Hand hinzu. Du kannst für den Rest des Zuges keine Artefakte aktivieren oder ausrüsten."
 },
 "Boots of Hermes": {
 "name": "Stiefel des Hermes",
@@ -2684,7 +2684,7 @@
 },
 "Butterfly Cloud": {
 "name": "Schmetterlingswolke",
-"effect": "Füge allen Zielen, die dein Gegner kontrolliert, 50 Schaden zu. Dein Gegner kann den Anwender bis zum Beginn deines nächsten Zuges nicht mit Angriffen, Zaubern oder Kreatureneffekten wählen, solange du andere Helden kontrollierst, die gewählt werden können. Du kannst \"Schmetterlingswolke\" nicht in 2 aufeinanderfolgenden Zügen spielen."
+"effect": "Füge allen Zielen, die dein Gegner kontrolliert, 50 Schaden zu. Dein Gegner kann den Anwender bis zum Beginn deines nächsten Zuges nicht mit Angriffen, Zaubern oder Kreatureneffekten wählen, solange du andere Helden kontrollierst, die gewählt werden können. Du kannst \"Schmetterlingswolke\" während deines nächsten Zuges nicht spielen."
 },
 "Call for Help": {
 "name": "Ruf nach Hilfe",
