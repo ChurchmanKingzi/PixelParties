@@ -60374,9 +60374,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const H = require('./_hooks'), q = this._rewriteSourceForCreatureCaster(quelle);
     const name = q.cardInstance?.name || q.name || q.cardName, log = this.gs._spellDamageLog;
     const rahmen = this._rxLauf?.length ? this._rxRahmenFuer(q) : null;
-    const imGuss = !rahmen && log?._karte === name;
+    const imGuss = !rahmen && !!log && log._karte === name;
     if (rahmen ? rahmen.wirkung?.length : imGuss ? (log._treffer || []).some(t => WIRK_HOOKS.has(t.art) && !t.fremd && (t.srcSide == null || t.srcSide === (q.controller ?? q.owner)))
-      : (this._currentEffectSource?.cardName === name && this._currentEffectSource._wirkung?.some(t => WIRK_HOOKS.has(t.art)))) return null;
+      : (!!name && this._currentEffectSource?.cardName === name && this._currentEffectSource._wirkung?.some(t => WIRK_HOOKS.has(t.art)))) return null;
     if (q._creatureCasterForSource || H.isCreatureSource(this, q)) {
       const inst = q._creatureCasterForSource || H.resolveSourceCreature(this, q);
       return inst ? this._wirkerAufnahme({ inst }) : null;

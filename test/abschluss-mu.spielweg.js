@@ -50,6 +50,12 @@ const SZENEN = {
     }
     return r;
   },
+  // Schaden aus einer Quelle ohne Kartennamen (Statusticks, Opfer): das Zielfenster der Fizzle-Regel darf daran nicht scheitern
+  quelleOhneName: async () => {
+    const g = await game({ heroes: [{ sup: ['Bird'] }] }, { heroes: [{}] }, { phase: 2 }); const vor = g.hp(1, 0);
+    await g.run(g.e.actionDealDamage({ owner: 0 }, g.ps[1].heroes[0], 50, 'other')); await g.run(g.e.opfereKreatur(g.inst(0, 0, 0), { owner: 0 }));
+    return [vor - g.hp(1, 0), g.sup(0)[0][0], g.ps[0].discardPile.includes('Bird'), errs.length];
+  },
 };
 
 (async () => {
