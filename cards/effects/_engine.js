@@ -22091,8 +22091,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete rest.alsZusatzaktion;
     delete rest.alsReaction;
     delete rest._teilaktion;
-    // „summons a Creature" (Santa Klaus): dieser Hero führt die Beschwörung selbst aus. `ohneHeroBeitrag` = der Effekt beschwört, der Hero trägt nichts bei (Monster in a Bottle).
-    const _heroBeschwoert = !platzieren && !rest.ohneHeroBeitrag && (alsZusatzaktion || alsReaction || !!rest._aktionspreis);
+    // „summons a Creature" (Santa Klaus): dieser Hero führt die Beschwörung selbst aus.
+    const _heroBeschwoert = !platzieren && (alsZusatzaktion || alsReaction || !!rest._aktionspreis);
     if (_heroBeschwoert && !this.beschwoerpreisZahlbar(playerIdx, heroIdx)) return null;
     let _negiert = false;
     this._negierteLandung = null;
@@ -68096,10 +68096,13 @@ this._deathWatch = (this._deathWatchStack || []).length
     else await this.aktionspreisSofort(seite, heroIdx, cardName);
   }
 
-  /** Kann der Hero seinen Beschwörungspreis zahlen (Santa Klaus)? `cardName`: die Creature — liegt sie noch auf der Hand, zählt sie nicht als Reserve. */
-  beschwoerpreisZahlbar(seite, heroIdx, cardName = null) {
+  /** Kann der Hero seinen Beschwörungspreis zahlen (Santa Klaus)? `cardName`: die Creature — liegt sie noch auf der Hand, zählt sie nicht als Reserve; `durch`: ebenso die Handkarte, die sie beschwören soll. */
+  beschwoerpreisZahlbar(seite, heroIdx, cardName = null, { durch = null } = {}) {
     const ps = this.gs.players[this.kontrolleurVonHeld(seite, heroIdx)];
-    return gewirktPreis.beschwoerungZahlbar(this, seite, heroIdx, !!cardName && !!ps && this._handOhneAufloesendeKarte(ps).includes(cardName));
+    if (!ps) return true;
+    const hand = this._handOhneAufloesendeKarte(ps);
+    const abzug = (cardName && hand.includes(cardName) ? 1 : 0) + (durch ? hand.length - require('./_hand-resolve').andereHandIndizes(ps, durch).length : 0);
+    return gewirktPreis.beschwoerungZahlbar(this, seite, heroIdx, abzug);
   }
 
   /** Der Hero beschwört gleich `cardName` selbst: seinen Preis jetzt wählen und übergeben, ohne Abbruch. */

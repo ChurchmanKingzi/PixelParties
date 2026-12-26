@@ -47,7 +47,7 @@
 //     vor der Landung. Auch „place" zaehlt, wenn ER es ausfuehrt (seine
 //     Surprise-Creature, Biomancy, sein Spell „into the user's Support
 //     Zone"), nicht aber ein fremder Effekt, der nur seine Zone benutzt
-//     (Monster in a Bottle). Welche Wege das sind, steht im Kopf von
+//     (Drill Sergeant). Welche Wege das sind, steht im Kopf von
 //     `_gewirkt-preis-shared.js` („PREIS EINER BESCHWÖRUNG").
 //
 //     Der Spieler waehlt selbst, welche zwei Karten gehen.
@@ -65,8 +65,8 @@ const ZEIGEN_MS = 600;      // die gespielte Karte steht beim Gegner, bevor die 
 const ABSTAND_MS = 180;     // zwischen den beiden Karten
 const FLUG_MS = 700;        // bis die letzte gelandet ist
 
-/** Kann `pi` die zwei Karten geben? `ausHand`: die gespielte Karte liegt noch auf der Hand und ist keine Reserve. */
-function zahlbar(engine, pi, ausHand, gs = engine.gs) {
+/** Kann `pi` die zwei Karten geben? `abzug`: so viele seiner Handkarten sind keine Reserve (die gespielte liegt noch dort). */
+function zahlbar(engine, pi, abzug, gs = engine.gs) {
   const ps = gs.players[pi];
   // W7b (H03-14, Al 14.10.): kann die Gegenseite die Pflicht-Karten nicht annehmen (Hand-/Such-Sperre), wuerde der „must"-Preis
   // nie faellig - die Aktion waere gratis. Dann gesperrt (wie Saint Nicolas, Cool Presents).
@@ -74,7 +74,7 @@ function zahlbar(engine, pi, ausHand, gs = engine.gs) {
   if (gegnerHandGesperrt(gs, pi)) return false;   // Spielgestalter 16.12.: Sperre der Gegnerhand
   // Eine gerade aufloesende eigene Karte (Reaction waehrend der eigenen Attack) liegt noch auf der Hand, ist aber keine Reserve mehr.
   const reserve = engine?._handOhneAufloesendeKarte ? engine._handOhneAufloesendeKarte(ps) : (ps.hand || []);
-  return reserve.length >= (ausHand ? PREIS + 1 : PREIS);
+  return reserve.length >= PREIS + abzug;
 }
 
 /** Santa sucht `PREIS` Handkarten aus (ohne die gerade aufloesende). `false` = abgebrochen, `null` = nichts zu geben. */
@@ -158,13 +158,13 @@ module.exports = {
     // dort und zaehlt nicht als Reserve. Ohne Herkunftsangabe (alte
     // Aufrufer) wird der Hand-Fall angenommen — das ist die sichere
     // Richtung, weil ein unbezahlbarer „must" schlimmer waere.
-    return zahlbar(engine, gs.players.indexOf(ps), herkunft ? !!herkunft.fromHand : true, gs);
+    return zahlbar(engine, gs.players.indexOf(ps), !herkunft || herkunft.fromHand ? 1 : 0, gs);
   },
 
   /** Preis vor der Aufloesung (`_gewirkt-preis-shared.js`). */
   vorAufloesung: {
     beschwoerung: true,
-    zahlbar: (engine, pi, ausHand) => zahlbar(engine, pi, ausHand),
+    zahlbar: (engine, pi, abzug) => zahlbar(engine, pi, abzug),
     waehlen: (engine, { pi, abbrechbar }) => waehleKarten(engine, pi, { abbrechbar }),
     async zahlen(engine, { pi, cardName, beschwoerung }, karten) {
       if (!beschwoerung) await engine._delay(ZEIGEN_MS);   // eine Creature zeigt sich mit ihrer Landung
