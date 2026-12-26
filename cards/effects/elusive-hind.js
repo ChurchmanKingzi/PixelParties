@@ -150,6 +150,7 @@ module.exports = {
       if (!(await bezahlen(engine, inst, ctrl, 'that effect'))) return;
       if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, inst.heroIdx, { quelle: ctx.source, sourceOwner: ctx.sourceOwner, negiert: 'effekt' })) { engine.sync(); return; }
       ctx.cancelled = true;
+      engine._merkeNegation([engine.kreaturZiel(inst)]);   // Negation, kein Abbruch: die negierte Karte (500 Piranhas …) ist gespielt und verbraucht, sie kommt nicht zurück auf die Hand (Regel 23.12.2026)
       engine.log('elusive_hind_negate', { player: engine.gs.players[ctrl]?.username, kind: 'effect' });
       engine.sync();
     },

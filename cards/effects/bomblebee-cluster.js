@@ -168,7 +168,11 @@ module.exports = {
 
       engine._broadcastEvent('card_reveal', { cardName: chosenName, playerIdx: pi });
 
-      const summonRes = await engine.summonCreatureWithHooks(
+      // Kommt danach noch eine? (nur für die CPU: Afflicted Vermin wartet auf die letzte Bomblebee, `_leitplanke-bomblebee.js`)
+      const _frei = (fps.supportZones?.[hostHeroIdx] || []).slice(0, 3).filter(z => (z || []).length === 0).length;
+      engine._bomblebeeCluster = { pi, rest: i + 1 < MAX_RESUMMONS && candidates.length > 1 && _frei > 1 ? 1 : 0 };
+      let summonRes;
+      try { summonRes = await engine.summonCreatureWithHooks(
         chosenName, feld, hostHeroIdx, slot,
         {
           fromHand: true, alsZusatzaktion: true,
@@ -178,7 +182,7 @@ module.exports = {
           // extra belt-and-suspenders to keep recursion impossible.
           hookExtras: { _skipPostSummonReaction: true, _isClusterSummon: true },
         },
-      );
+      ); } finally { engine._bomblebeeCluster = null; }
       if (!summonRes && engine.raeumtNegiert(chosenName)) {   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel, die nächste darf kommen
         usedNames.add(chosenName);
         summoned++;

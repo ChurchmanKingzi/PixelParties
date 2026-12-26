@@ -1832,6 +1832,7 @@ async function runMainPhase(engine, helpers) {
     if (cpuPastDeadline(engine)) return;
 
     cpuLog('    → activateBoardEffects');
+    await formAuflegen(engine, helpers);
     await activateBoardEffects(engine, helpers);
     cpuLog('    ← activateBoardEffects');
     if (!stillCpuTurn(engine, engine._cpuPlayerIdx)) return;
@@ -1840,6 +1841,25 @@ async function runMainPhase(engine, helpers) {
     const after = snapshotProgress(engine);
     cpuLog(`  MainPhase pass ${guard + 1} end — before=${before} after=${after}`);
     if (after === before) { cpuLog('  MainPhase: no progress, breaking'); break; }
+  }
+}
+
+/**
+ * Helden-Formen aus der Hand (`plainHeroForm`, Tri Ad): kein Aufstieg, kein Zugende, kostenlos. Ob sie JETZT etwas bringen, weiß nur der Spielplan des
+ * Decks — aufgelegt wird deshalb nur mit `vorrang` der Deck-Leitplanke (art 'form'), direkt vor den Brett-Effekten, die sie freischalten.
+ */
+async function formAuflegen(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx, ps = engine.gs.players[cpuIdx];
+  for (const cardName of new Set(ps?.hand || [])) {
+    const sc = loadCardEffect(cardName);
+    if (!sc?.plainHeroForm || typeof sc.ascensionCondition !== 'function') continue;
+    const heroIdx = (ps.heroes || []).findIndex((h, hi) => h?.name && h.hp > 0 && sc.ascensionCondition(engine.gs, cpuIdx, hi, engine));
+    if (heroIdx < 0 || !(Leitplanken.vorrang(engine, cpuIdx, { art: 'form', cardName, heroIdx }) > 0)) continue;
+    cpuLog(`      → Form "${cardName}" auf Held ${heroIdx}`);
+    await pauseAction(engine);
+    const res = await engine.performAscension(cpuIdx, heroIdx, cardName, ps.hand.indexOf(cardName), {});
+    cpuLog(`      ← Form "${cardName}" ${res?.success ? 'OK' : 'FAILED'}`);
+    if (res?.success) broadcast(helpers);
   }
 }
 
@@ -3725,6 +3745,8 @@ function pickSurprisePlacement(engine, pi, cardData) {
     // but the user's CPU spec explicitly requires placement only on Heroes that
     // CAN — so we gate on the level-requirement check used by Attacks/Spells.
     if (!engine.heroMeetsLevelReq(pi, hi, cardData)) continue;
+    // Deck-Leitplanke: „diese Surprise nicht bei diesem Helden" (Bomblebees: Vermin nie beim Haupt-Beschwörer).
+    if (Leitplanken.veto(engine, pi, { art: 'ueberraschung', cardName: cardData.name, heroIdx: hi })) continue;
 
     // Regular Surprise-Zone placement — one per Hero.
     if ((ps.surpriseZones?.[hi] || []).length === 0) {
@@ -8655,6 +8677,8 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // ★ v1302: geschenkte Zusatzaktionen (Coffee, Chalice, Junshi …) —
   // die Wahl steht EINMAL in der Engine (`_cpuWaehleSofortaktion`).
   if (type === 'heroAction' && !promptData._gerryRewritten) {
+    const lpA = Leitplanken.antwort(engine, cpuIdx, promptData);   // Deck-Leitplanke (Pavi: welche Bomblebee an welchem Helden)
+    if (lpA !== undefined) return lpA;
     return engine._cpuWaehleSofortaktion(promptData, cpuIdx);
   }
 

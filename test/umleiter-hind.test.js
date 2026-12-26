@@ -25,3 +25,4 @@ gleich("Mean Cute Cat lenkt auf eine Creature, die derselbe Schlag selbst trifft
 gleich("Elusive Hind: liegt schon eine auf dem Brett (egal auf welcher Seite), ist die Handkopie ausgegraut und unspielbar", 'hind', [["keine", false, true, 1, false], ["Gegner", true, false, 1, true], ["eigene", true, false, 1, true]]);
 gleich("Elusive Hind: erst wenn die erste weg ist, kommt die nächste", 'hindNacheinander', [true, 1, false, 1, 0, true, 1]);
 gleich("Elusive Hind: auch Effekte beschwören oder platzieren keine zweite", 'hindEffekt', [[false, 1], [false, 1]]);
+gleich("Elusive Hind: rettet der Gegner sie mit zwei Handkarten vor 500 Piranhas, sind die Piranhas verbraucht (Ablage, kein zweiter Versuch im selben Zug)", 'hindPiranhas', [["Elusive Hind", 0, 2, 1, false], ["500 Piranhas in a Monster Suit", 3, 2, 0, false]]);

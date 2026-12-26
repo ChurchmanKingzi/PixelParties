@@ -36,6 +36,18 @@ const SZENEN = {
     const i = g.e.cardInstances.find(c => c.name === E && c.zone === 'support'); await g.run(g.e.actionDestroyCard({ name: 'x', owner: 0 }, i)); await g.settle();
     return [...r, n(), !!(await zug()), n()];
   },
+  // Zahlt der Kontrolleur zwei Handkarten, ist der Effekt NEGIERT, nicht abgebrochen: 500 Piranhas gehen in die Ablage und sind für den Zug verbraucht
+  hindPiranhas: async () => {
+    const P = '500 Piranhas in a Monster Suit', r = [];
+    for (const zahlt of [true, false]) {
+      const g = await game({ hand: [P, P], heroes: [{ abil: [SM] }] }, { hand: ['Coffee', 'Tea'], heroes: [{ sup: [E] }] }, { phase: 2 });
+      g.on(/Elusive Hind/, zahlt ? (ep) => ({ handIndex: 0, cardName: g.ps[1].hand[0] }) : { cancelled: true }, { p: 1 });
+      await g.play(0, P, { hero: 0 }); await g.settle();
+      const nochmal = !!(await g.play(0, P, { hero: 0 })); await g.settle();
+      r.push([g.sup(1)[0][0], g.ps[1].hand.length, g.ps[0].hand.length, g.ps[0].discardPile.filter(c => c === P).length, nochmal]);
+    }
+    return r;
+  },
   hindEffekt: async () => {
     const r = [];
     for (const liegt of [true, false]) { const g = await game({ heroes: [{}] }, { heroes: [{ sup: liegt ? [E] : [] }] }, { phase: 3 });
