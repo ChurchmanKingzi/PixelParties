@@ -89,7 +89,7 @@ module.exports = {
         // applyCreatureStatus internally honours negative-status /
         // Cardinal immunity (returns false if blocked).
         const applied = await engine.applyCreatureStatus(srcInst, 'frozen', {
-          sourceOwner: ownerIdx, source: CARD_NAME, ...frist(engine, ownerIdx),
+          sourceOwner: ownerIdx, source: CARD_NAME, ...frist(engine, ownerIdx), renew: true,
         });
         if (applied) {
           engine.log('freeze', { target: srcInst.name, by: CARD_NAME, type: 'creature' });
@@ -104,7 +104,7 @@ module.exports = {
         });
         await engine._delay(300);
         await engine.addHeroStatus(sourceInfo.owner, sourceInfo.heroIdx, 'frozen', {
-          appliedBy: ownerIdx, ...frist(engine, ownerIdx),
+          appliedBy: ownerIdx, ...frist(engine, ownerIdx), renew: true,
           festesZiel: !ausloeser.telekinesis,   // Vergeltung trifft immer den Angreifer (Als Ruling 9.10.)
         });
         engine.log('freeze', { target: attacker.name, by: CARD_NAME, type: 'hero' });

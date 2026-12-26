@@ -165,7 +165,7 @@ module.exports = {
       // im selben Atemzug neu aufliegen. Resistance dafuer eine Ladung
       // zu verbrennen waere reine Verschwendung. Solche Status tragen
       // `noAbsorb` und werden hier uebergangen.
-      if (hero0Status(gs, pi, heroIdx, statusName)?.noAbsorb) return;
+      if (hero0Status(gs, pi, heroIdx, statusName)?.noAbsorb || ctx._paraseedGift) return;
 
       const hero = gs.players[pi]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
@@ -220,7 +220,7 @@ module.exports = {
       // unhealable Poison: Venom's "unhealable" prevents the Poison
       // from being HEALED off later, but it doesn't bar a protection
       // effect firing in the same apply window.
-      await engine.removeHeroStatus(pi, heroIdx, statusName, { bypassUnhealable: true });
+      await engine.removeHeroStatus(pi, heroIdx, statusName, { bypassUnhealable: true, nurStapel: ctx.stapelDazu });   // schon liegendes Gift bleibt
       gs._resistanceBlocks[key] = used + 1;
       engine.resistanceAbfangMerken(pi, heroIdx, ctx._abfangAufl);   // Ruling 2.12.2026 (1): EIN Block je Karte und Held
       ctx.cancel();   // der Status gilt nicht: die uebrigen Zuhoerer (und das Reaktionsfenster) dieses Statusauftrags entfallen

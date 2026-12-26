@@ -155,7 +155,7 @@ module.exports = {
       if (hero && hero.hp > 0) {
         await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
           appliedBy: ownerIdx,
-          duration: FREEZE_DURATION,
+          duration: FREEZE_DURATION, renew: true,   // schon Frozen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026)
           animationType: 'freeze',
           festesZiel: !tk,   // „the target": das getroffene Ziel steht fest (Als Ruling 9.10.); unter Telekinesis frei gewaehlt
         });
@@ -164,7 +164,7 @@ module.exports = {
       const inst = engine.cardInstances.find(c => c.id === target.inst.id);
       if (inst && inst.zone === 'support') {
         await engine.applyCreatureStatus(inst, 'frozen', {
-          duration: FREEZE_DURATION,
+          duration: FREEZE_DURATION, renew: true,   // schon Frozen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026)
           sourceOwner: ownerIdx,
           source: CARD_NAME,
           animationType: 'ice_encase',

@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 const { v4: uuidv4 } = require('uuid');
+const giftAnteile = require('./_gift-anteile');   // Paraseed-Gift und sonstiges Gift am selben Hero
 const gewirktPreis = require('./_gewirkt-preis-shared');   // Santa Klaus: Preis einer Attack/eines Spells, fällig bevor sie auflöst
 const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, istSurpriseKreatur, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, grundZonen, frostStumm, getrageneStatus } = require('./_hooks');
 /** Zonen, in denen eine Karte „auf dem Brett" liegt (nicht Hand, Deck, Ablage, gelöscht, Coolness Stack …). */
@@ -3503,7 +3504,7 @@ class GameEngine {
     // (vorher traf der Schaden den gleich nummerierten EIGENEN Helden des Spielers).
     const seite = isSeat(this, info.heroOwner) ? info.heroOwner : pi;
     const hero = this.gs.players?.[seite]?.heroes?.[hi];
-    if (!hero?.name || hero.hp <= 0 || !hero.statuses?.bleeding) return false;
+    if (!hero?.name || hero.hp <= 0 || !hero.statuses?.bleeding || this.heldVonStatusUnberuehrt(seite, hi, 'bleeding')) return false;
     const amount = await this._bleedDamageAmount({ kind: 'hero', owner: seite, heroIdx: hi });
     if (amount <= 0) return false;
     this.log('bleed_damage', { player: this.gs.players[pi]?.username, hero: hero.name, amount, after: info.actionType });
@@ -3528,7 +3529,7 @@ class GameEngine {
 
   /** Nach dem aktiven Effekt einer blutenden Creature: 50 an die Creature. */
   async _processBleedAfterCreatureEffect(inst) {
-    if (!inst || this._aborted || inst.zone !== ZONES.SUPPORT || !inst.counters?.bleeding) return false;
+    if (!inst || this._aborted || inst.zone !== ZONES.SUPPORT || !inst.counters?.bleeding || this.kreaturVonStatusUnberuehrt(inst)) return false;
     const owner = inst.controller ?? inst.owner;
     const amount = await this._bleedDamageAmount({ kind: 'creature', owner, heroIdx: inst.heroIdx, inst });
     if (amount <= 0) return false;
@@ -15166,9 +15167,9 @@ class GameEngine {
       hi = seite >= 0 ? (this.gs.players[seite].heroes || []).indexOf(hero) : -1;
     }
     if (seite < 0 || hi < 0 || this.gs.players[seite]?.heroes?.[hi] !== hero) return false;
-    if (!hero.statuses?.[statusName] || hero.statuses[statusName].noAbsorb) return false;
+    if (!hero.statuses?.[statusName] || hero.statuses[statusName].noAbsorb || hookCtx._paraseedGift) return false;
     if (!this.resistanceAbfangGemerkt(seite, hi, aufl)) return false;
-    await this.removeHeroStatus(seite, hi, statusName, { bypassUnhealable: true });
+    await this.removeHeroStatus(seite, hi, statusName, { bypassUnhealable: true, nurStapel: hookCtx.stapelDazu });
     hookCtx.cancelled = true;
     this.log('resistance_block', { hero: hero.name, status: statusName, folgeteil: true });
     this.sync();
@@ -26727,16 +26728,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts.unhealable) inst.counters[statusName + 'Unhealable'] = true;
     if (statusName === 'stunned') { if (opts.optik) inst.counters.stunOptik = opts.optik; else delete inst.counters.stunOptik; }   // nur Bild: womit das Ziel betäubt wurde (Deepsea Mummy: Bandagen, app-fx-146); am Helden steht es im Status selbst
     if (opts._petrified) inst.counters._petrified = 1;   // Petrifier: Begleitmarke des Stuns (Schaden 0), vor dem Reaktionsfenster und auch nach einer Umlenkung
+    let laengereFristLag = false;
     if (already && opts.renew === true) {   // der längere Timer gilt
       const c = inst.counters, alt = { duration: c[statusName + 'Duration'], endetMitZugVon: c[statusName + 'EndetMitZugVon'], appliedTurn: c[statusName + 'AppliedTurn'] };
       const frist = this._laengereFrist(alt, opts, this.dauerKontrolleurVon(inst));
+      laengereFristLag = frist === alt;
       if (frist.duration > 1) c[statusName + 'Duration'] = frist.duration; else delete c[statusName + 'Duration'];
       if (frist !== alt) delete c[statusName + 'EndetMitZugVon'];
     } else if (opts.duration && opts.duration > 1) {
       const prev = inst.counters[statusName + 'Duration'] || 0;
       inst.counters[statusName + 'Duration'] = Math.max(prev, opts.duration);
     }
-    if (opts.endetMitZugVon != null) inst.counters[statusName + 'EndetMitZugVon'] = opts.endetMitZugVon;   // Frost „until the end of your next turn" (`_taueMitZugende`)
+    if (opts.endetMitZugVon != null && !laengereFristLag) inst.counters[statusName + 'EndetMitZugVon'] = opts.endetMitZugVon;   // Frost „until the end of your next turn" (`_taueMitZugende`)
     // v1058 („Trunk Sand"): Ablaufform „bis zum naechsten Schaden".
     // Kreaturen-Status sind blosse Praesenz-Flaggen (`counters[name] = 1`),
     // koennen das Merkmal also nicht am Statusobjekt tragen — deshalb ein
@@ -26751,7 +26754,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       inst.counters[statusName + 'AppliedByHero'] = v.held;
       inst.counters[statusName + 'AppliedByInst'] = v.instId;
       inst.counters[statusName + 'AppliedByCard'] = v.karte;
-      inst.counters[statusName + 'AppliedTurn'] = this.gs.turn;   // Gegenstueck zu `statuses[name].appliedTurn` am Helden
+      if (!laengereFristLag) inst.counters[statusName + 'AppliedTurn'] = this.gs.turn;   // Gegenstueck zu `statuses[name].appliedTurn` am Helden
       // Alte Schluessel, die Engine-Leser noch erwarten.
       if (statusName === 'poisoned') inst.counters.poisonAppliedBy = v.spieler;
       if (statusName === 'burned') inst.counters.burnAppliedBy = v.spieler;
@@ -26793,6 +26796,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           _onCreature: true,
           opts,
           wasAlreadyActive: !!already,   // Welle 10 (Q55): Flamebathed zaehlt nur den initialen Burn
+          laengereFristLag,
           schutzAufgehoben: schutzAus,   // 23.10.: Abfänger lassen den Status stehen
           _skipReactionCheck: !!opts?._skipReactionCheck || !!stapel,
         });
@@ -70369,12 +70373,13 @@ this._deathWatch = (this._deathWatchStack || []).length
    * NICHT (ein 1-Runden-Stun wird nicht gegen einen frischen 2+-Runden-Stun getauscht, die Laufzeit beginnt nicht von vorn).
    * Ausnahme nur, wenn die Karte es ausdrücklich verlangt (`opts.renew === true`). Verlängerungen, die einen Status gezielt
    * verlängern (z. B. Frost-Verlängerung in `_frost-shared.js`), schreiben die Laufzeit selbst und laufen nicht über diesen Weg.
-   * Kreaturen erneuern ohnehin nicht (`applyCreatureStatus`: bestehender Status → `false`).
+   * Kreaturen genauso (`applyCreatureStatus`: bestehender Status → `false`, außer `renew`).
+   * Karten, die für MEHRERE Runden einfrieren, geben `renew: true` mit: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026).
    */
   _statusErneuerungGesperrt(target, statusName, opts = {}) {
     if (statusName !== 'stunned' && statusName !== 'frozen' && statusName !== 'burned') return false;
     if (opts.renew === true) return false;
-    const liegt = target?.statuses?.[statusName];
+    const liegt = getrageneStatus(target)[statusName];   // auch der bei Karian stillliegende Frost/Stun
     if (statusName === 'burned' && liegt && typeof liegt === 'object') {
       this._burnIstDauerhaft(liegt);
       if (opts.unhealable) liegt.unhealable = true;
@@ -70691,23 +70696,33 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // Poison stacking: if already poisoned, add/set stacks
     if (statusName === 'poisoned' && hero.statuses.poisoned) {
+      const gift = hero.statuses.poisoned;
+      const paraseed = gift.paraseedStacks || 0;   // der Paraseed-Anteil ist in `stacks` enthalten (`_gift-anteile.js`)
       let newStacks;
       if (opts.addStacks) {
-        newStacks = (hero.statuses.poisoned.stacks || 1) + opts.addStacks;
+        newStacks = (gift.stacks || 1) + opts.addStacks;
       } else if (opts.stacks) {
-        newStacks = opts.stacks; // Setzen (Spiegel des Chilly Wizard); Karteneffekte geben `addStacks`
+        newStacks = opts.stacks + paraseed; // Setzen (Spiegel des Chilly Wizard, nur das sonstige Gift); Karteneffekte geben `addStacks`
       } else {
-        newStacks = (hero.statuses.poisoned.stacks || 1) + 1; // Default: +1
+        newStacks = (gift.stacks || 1) + 1; // Default: +1
       }
-      hero.statuses.poisoned.stacks = newStacks;
-      // Carry over unhealable flag (once unhealable, always unhealable; new unhealable upgrades existing)
-      if (opts.unhealable) hero.statuses.poisoned.unhealable = true;
+      if (opts.paraseedStacks || paraseed) {
+        const neu = { appliedTurn: this.gs.turn, ...opts };
+        this._heldenStatusVerursacher(neu, opts);
+        if (opts.paraseedStacks) giftAnteile.paraseedDazu(gift, neu); else giftAnteile.sonstigesDazu(gift, neu);
+      } else if (opts.unhealable) gift.unhealable = true;   // once unhealable, always unhealable; new unhealable upgrades existing
+      const stapelDazu = newStacks - (gift.stacks || 1);
+      gift.stacks = newStacks;
       this.log('status_add', { target: hero.name, status: 'poisoned', stacks: newStacks, owner: playerIdx });
-      await this.runHooks(HOOKS.ON_STATUS_APPLIED, { target: hero, heroOwner: playerIdx, heroIdx, statusName, status: statusName, _skipReactionCheck: opts._skipReactionCheck });
+      await this.runHooks(HOOKS.ON_STATUS_APPLIED, { target: hero, heroOwner: playerIdx, heroIdx, statusName, status: statusName, _paraseedGift: !!opts.paraseedStacks, stapelDazu, _skipReactionCheck: opts._skipReactionCheck });
       this.sync();
       return;
     }
 
+    if (hero._karianSuspendedParalysis?.[statusName] && !hero.statuses[statusName]) {   // Karian: verglichen wird mit dem stillliegenden Frost/Stun, ihr Hook legt ihn gleich wieder still
+      hero.statuses[statusName] = hero._karianSuspendedParalysis[statusName];
+      delete hero._karianSuspendedParalysis[statusName];
+    }
     let statusOpts = { appliedTurn: this.gs.turn, ...opts };
     this._heldenStatusVerursacher(statusOpts, opts);   // v1399
     delete statusOpts._skipReactionCheck; // Internal flag, not stored on hero
@@ -70742,10 +70757,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (statusName === 'burned') this._burnIstDauerhaft(statusOpts);
     if (hero.statuses[statusName]?.unhealable) statusOpts.unhealable = true;
     if (hero.statuses[statusName]?.permanent && hero.statuses[statusName].expiresAtTurn == null) { statusOpts.permanent = true; delete statusOpts.duration; }   // `permanent` MIT Frist (Sparky Slime auf eigener Seite) endet trotzdem
+    let laengereFristLag = false;   // erneuert, aber die alte Frist reicht weiter: Verlängerer (Gon) legen nichts auf den fremden Rest drauf
     statusOpts = this._statusVereinen(hero, playerIdx, statusName, statusOpts);
     if ((statusName === 'stunned' || statusName === 'frozen') && hero.statuses[statusName] && typeof hero.statuses[statusName] === 'object' && !statusOpts.permanent) {   // nur mit `renew`: der längere Timer gilt
       const alt = hero.statuses[statusName];
-      const frist = this._laengereFrist(alt, statusOpts, this.dauerKontrolleurVonHeld(playerIdx, heroIdx));
+      const frist = this._laengereFrist(alt, { ...statusOpts, duration: opts.duration }, this.dauerKontrolleurVonHeld(playerIdx, heroIdx)) === alt ? alt : statusOpts;
+      laengereFristLag = frist === alt;
       if (frist === alt) for (const k of ['duration', 'endetMitZugVon', 'appliedTurn']) { if (alt[k] === undefined) delete statusOpts[k]; else statusOpts[k] = alt[k]; }
       for (const k of ['_petrified', '_baihuPetrify']) if (alt[k]) statusOpts[k] = alt[k];   // Schadensschutz der ersten Betäubung bleibt
     }
@@ -70766,6 +70783,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       animationType: opts.animationType || _DEFAULT_STATUS_ANIM_HERO[statusName] || null,
       opts,
       wasAlreadyActive: _warAktiv,
+      laengereFristLag,
       warStumm: _warStumm,
       schutzAufgehoben: schutzAus,   // 23.10.: Abfänger (Resistance …) lassen den Status stehen
       _skipReactionCheck: opts._skipReactionCheck || !!stapel,
@@ -70884,6 +70902,18 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     if (!hero.statuses?.[statusName]) return;   // während der Frage anderweitig gegangen
     if (this._statusBleibtDurchKreatur(playerIdx, heroIdx, statusName)) return;
+    if (statusName === 'poisoned') {
+      const gift = hero.statuses.poisoned;
+      if (opts.nurStapel > 0 && giftAnteile.sonstigeStapel(gift) > opts.nurStapel) {   // Resistance fängt nur die neuen Stapel ab, nicht das schon liegende Gift
+        gift.stacks -= opts.nurStapel;
+        this.log('status_remove', { target: hero.name, status: 'poisoned', owner: playerIdx, rest: gift.stacks });
+        return;
+      }
+      if (gift.paraseedStacks) {   // Paraseed-Gift geht nur mit seiner Paraseed (Entscheidung 184): weg kommt das sonstige Gift
+        if (giftAnteile.sonstigesWeg(gift)) this.log('status_remove', { target: hero.name, status: 'poisoned', owner: playerIdx, rest: gift.stacks });
+        return;
+      }
+    }
     const _danach = opts.natuerlichesEnde ? hero.statuses[statusName]._danach : null;
     if (_danach) {   // `_statusVereinen`: die volle Negierung ist abgelaufen, die leichtere länger laufende gilt weiter
       hero.statuses[statusName] = _danach;
@@ -70909,6 +70939,26 @@ this._deathWatch = (this._deathWatchStack || []).length
       target: hero, heroOwner: playerIdx, heroIdx,
       status: statusName, statusName,
     });
+  }
+
+  /**
+   * Entscheidung 184 (Spielgestalter 26.12.2026): das Gift, das Paraseeds an diesem Hero halten, auf `soll` Stapel bringen — getrennt vom sonstigen Gift (`_gift-anteile.js`).
+   * Mehr: der gewöhnliche Weg (`addHeroStatus`, alle Schutztore). Weniger: die Paraseed nimmt NUR ihr eigenes Gift zurück; das ist keine Heilung (weder Stinky Stables noch
+   * „cannot be removed" halten sie auf), und es endet erst dann der Status, wenn kein sonstiges Gift mehr liegt.
+   */
+  async paraseedGiftSetzen(seite, heroIdx, soll, opts = {}) {
+    const hero = this.gs.players[seite]?.heroes?.[heroIdx];
+    const gift = hero?.statuses?.poisoned;
+    const ist = gift?.paraseedStacks || 0;
+    if (!hero?.name || soll === ist) return;
+    if (soll > ist) {
+      const n = soll - ist;
+      await this.addHeroStatus(seite, heroIdx, 'poisoned', { ...opts, addStacks: n, paraseedStacks: n, unhealable: true, noAbsorb: true, permanent: true });
+      return;
+    }
+    if (giftAnteile.paraseedSenken(gift, soll)) { await this.removeHeroStatus(seite, heroIdx, 'poisoned', { bypassUnhealable: true }); return; }
+    this.log('status_remove', { target: hero.name, status: 'poisoned', owner: seite, rest: gift.stacks });
+    this.sync();
   }
 
   /** Ist der Statusablauf dieses Zugendes schon gelaufen? Was danach (`onTurnEnd`) „bis zum Ende des nächsten Zuges" gelegt wird, zählt den laufenden Zug nicht mehr mit. */
@@ -74036,6 +74086,23 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Entscheidung 210 (Spielgestalter 26.12.2026, Petrification Break): ein Hero, der von negativen Status „not affected" bzw. gegen alle immun ist, nimmt auch von schon
+   * vorhandenem Poison, Burn und Bleed keinen Schaden mehr (der Status bleibt liegen und wirkt wieder, sobald der Schutz endet). Gegenstück zu `_creatureNegStatusImmune`.
+   * Nur der Schutz vor ALLEN negativen Status; einzelne („cannot be Poisoned …", Stoneskin) halten nur neue ab.
+   */
+  heldVonStatusUnberuehrt(seite, heroIdx, statusName) {
+    const hero = this.gs.players[seite]?.heroes?.[heroIdx];
+    if (!hero?.name || !STATUS_EFFECTS[statusName]?.negative || this.statusSchutzAufgehoben(statusName, hero)) return false;
+    return !!hero.buffs?.negative_status_immune || this.heroHasStatusImmunityAttachment(seite, heroIdx)
+      || this._johannaSchuetzt(hero) || this._lightBallProtects(seite, 'hero', heroIdx);
+  }
+
+  /** Dasselbe für eine Creature (Lunatic Golem, Light Ball): schon vorhandener Poison, Burn und Bleed schadet ihr nicht. */
+  kreaturVonStatusUnberuehrt(inst) {
+    return this._creatureNegStatusImmune(inst) || (!this.istHartNegiert(inst) && this._lightBallProtects(inst.controller ?? inst.owner, 'creature'));
+  }
+
+  /**
    * Alle lebenden Helden, die `pi` KONTROLLIERT und die `status` tragen — auch übernommene in der Spalte des Gegners (Spielgestalter 22.12.2026: Gift/Burn ticken „im Zug des
    * Kontrolleurs"). `owner` = Brettseite.
    */
@@ -74044,6 +74111,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (let p = 0; p < this.gs.players.length; p++) {
       (this.gs.players[p]?.heroes || []).forEach((hero, heroIdx) => {
         if (!hero?.name || hero.hp <= 0 || !hero.statuses?.[status] || this.heroSideOf(p, hero) !== pi) return;
+        if (this.heldVonStatusUnberuehrt(p, heroIdx, status)) return;
         out.push({ owner: p, heroIdx, heroName: hero.name, hero });
       });
     }
@@ -74070,7 +74138,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!inst.counters.burned) continue;
       // Universal negative-status immunity negates the EFFECT of a
       // status it still carries — no Burn tick damage (Lunatic Golem 2+).
-      if (this._creatureNegStatusImmune(inst)) continue;
+      if (this.kreaturVonStatusUnberuehrt(inst)) continue;
       const cd = this.getEffectiveCardData(inst) || burnCardDB[inst.name];
       if (!cd || !this.isChoosableAsCreature(inst, cd)) continue;   // auch Puppet-Tokens (Schaden trifft den gemeinsamen HP-Pool)
       burnedCreatures.push(inst);
@@ -74135,7 +74203,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!inst.counters.poisoned) continue;
       // Universal negative-status immunity negates the EFFECT of a
       // status it still carries — no Poison tick damage (Lunatic Golem 2+).
-      if (this._creatureNegStatusImmune(inst)) continue;
+      if (this.kreaturVonStatusUnberuehrt(inst)) continue;
       const cd = this.getEffectiveCardData(inst) || poisonCardDB[inst.name];
       if (!cd || !this.isChoosableAsCreature(inst, cd)) continue;   // auch Puppet-Tokens (Schaden trifft den gemeinsamen HP-Pool)
       const stacks = inst.counters.poisonStacks || 1;

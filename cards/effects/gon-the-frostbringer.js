@@ -58,6 +58,7 @@ module.exports = {
       // sendeten historisch unterschiedliche Namen.
       const applied = ctx.statusName || ctx.status;
       if (applied !== 'frozen') return;
+      if (ctx.laengereFristLag) return;   // schon länger Frozen als dieser Effekt reicht: der längere Frost gilt, addiert wird nichts (Entscheidung 183)
       const engine = ctx._engine;
       const gs = engine.gs;
       // "Your effects" — massgeblich ist der VERURSACHER des Freeze (Spieler

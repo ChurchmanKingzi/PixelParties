@@ -78,16 +78,15 @@ function heroHasParaseed(engine, physOwner, heroIdx, ignoreInstId) {
   return paraseedsOnHero(engine, physOwner, heroIdx, ignoreInstId).length > 0;
 }
 
+/** Entscheidung 184: jede wirksame Paraseed am Hero hält einen eigenen Giftstapel („sein eigenes Gift"). */
+const STAPEL_JE_PARASEED = 1;
+
 /**
- * Gift-Abgleich fuer EINEN Helden. Traegt er mindestens eine
- * Paraseed, ist er vergiftet — unheilbar (Kartentext: „That Hero's
- * Poison cannot be healed\"). Traegt er keine mehr, faellt das Gift
- * ab, das die Paraseed aufgelegt hat („but it is removed when this
- * Creature leaves the Hero's Support Zone\").
- *
- * Der Stempel `_paraseed` unterscheidet unser Gift von fremdem:
- * ein Gift, das Zsos'Ssar aufgelegt hat, ueberlebt den Abgang der
- * Paraseed und bleibt heilbar.
+ * Gift-Abgleich fuer EINEN Helden (Entscheidung 184, Spielgestalter 26.12.2026): der Hero trägt so viele Paraseed-Stapel, wie
+ * wirksame Paraseeds in seinen Support Zones liegen — zusätzlich zu sonstigem Gift und getrennt davon gezählt
+ * (`statuses.poisoned.paraseedStacks`, `_gift-anteile.js`). Geht oder ruht eine, geht NUR ihr Stapel, auch unter Stinky Stables
+ * oder bei „cannot be removed" (Venom Infusion mit Decay Magic 3); sonstiges Gift bleibt liegen und ist ohne Paraseed wieder
+ * so heilbar wie vorher. Solange eine wirksame Paraseed liegt, ist das ganze Gift unheilbar („That Hero's Poison cannot be healed").
  */
 async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
   const hero = engine.gs.players[physOwner]?.heroes?.[heroIdx];
@@ -99,52 +98,15 @@ async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
   // Creature is in a Hero's Support Zone, that Hero is Poisoned" ist ein laufender Passiv — eine gefrorene, betäubte oder
   // negierte Paraseed (oder eine unter der Clown-Aura) vergiftet nicht; das Gift fällt, bis sie wieder wirksam ist.
   const liegende = paraseedsOnHero(engine, physOwner, heroIdx, ignoreInstId).filter(i => paraseedWirkt(engine, i));
-  const traegt = liegende.length > 0;
-  const gift = hero.statuses?.poisoned;
-
-  if (traegt) {
-    if (!(hero.hp > 0)) return;                      // ein besiegter Hero ist kein Ziel: er wird nicht (neu) vergiftet; kehrt er zurück, gleicht `onHeroRevive` ab
-    if (gift?._paraseed) return;                     // steht schon
-    if (gift) {
-      // Fremdes Gift liegt bereits — es wird unheilbar und uebernimmt
-      // den Stempel, damit es beim Abgang der Paraseed wieder faellt.
-      // Engine-direkt (2.12.2026): das ist eine Wirkung der Paraseed auf den Helden — erst das Tor wie beim frischen Anlegen
-      // (Kontroll-Schutz Charme Lv3/Tree/Golden Apple, Effekt-Immunität; Resistance nicht: `noAbsorb`, Ruling 4.9.), dann schreiben.
-      // Prallt sie ab, bleibt das fremde Gift, wie es ist (heilbar, ohne Stempel); der naechste Abgleich fragt erneut.
-      if (engine.heldWirkungWuerdeAbprallen?.(physOwner, heroIdx, {
-        sourceOwner: (liegende[0]?.controller ?? liegende[0]?.owner ?? physOwner), source: PARASEED_TOKEN, _wInst: liegende[0]?.id, resistance: false,
-      })) return;
-      // engine-direkt-ok: Übernahme des liegenden Gifts NACH dem Tor `heldWirkungWuerdeAbprallen` (Stempel, unheilbar, `noAbsorb`)
-      gift.unhealable = true;
-      gift._paraseed = true;
-      gift.noAbsorb = true;
-      engine.sync();
-      return;
-    }
-    await engine.addHeroStatus(physOwner, heroIdx, 'poisoned', {
-      unhealable: true, _paraseed: true, permanent: true,
-      festesZiel: true,   // „that Hero is Poisoned": der Held der Zone steht fest (Als Ruling 9.10.)
-      // v1067: Quelle ist Pflicht (siehe _affected-shared). Der Wirker
-      // ist der KONTROLLEUR der Paraseed, nicht der Besitzer des
-      // vergifteten Helden — beide koennen verschieden sein, seit die
-      // Cross-Side-Platzierung existiert.
-      appliedBy: (liegende[0]?.controller ?? liegende[0]?.owner ?? physOwner),
-      // `noAbsorb`: Abfang-Effekte (Resistance) sollen hier keine
-      // Ladung verbrennen — das Gift liegt im naechsten Abgleich
-      // ohnehin wieder auf (Als Ruling 4.9.).
-      noAbsorb: true,
-      source: PARASEED_TOKEN, _skipReactionCheck: true,
-    });
-    return;
-  }
-
-  if (gift?._paraseed) {
-    // `bypassUnhealable`: die Karte nimmt ihr eigenes Gift zurueck,
-    // das ist keine Heilung (dieselbe Ausnahme wie bei Resistance).
-    await engine.removeHeroStatus(physOwner, heroIdx, 'poisoned', {
-      bypassUnhealable: true,
-    });
-  }
+  const soll = liegende.length * STAPEL_JE_PARASEED;
+  if (soll > (hero.statuses?.poisoned?.paraseedStacks || 0) && !(hero.hp > 0)) return;   // ein besiegter Hero ist kein Ziel: er wird nicht (neu) vergiftet; kehrt er zurück, gleicht `onHeroRevive` ab
+  await engine.paraseedGiftSetzen(physOwner, heroIdx, soll, {
+    festesZiel: true,   // „that Hero is Poisoned": der Held der Zone steht fest (Als Ruling 9.10.)
+    // Der Wirker ist der KONTROLLEUR der Paraseed, nicht der Besitzer des vergifteten Helden. `noAbsorb` (setzt die Engine): Abfang-Effekte (Resistance)
+    // verbrennen hier keine Ladung — das Gift liegt im naechsten Abgleich ohnehin wieder auf (Als Ruling 4.9.).
+    appliedBy: (liegende[0]?.controller ?? liegende[0]?.owner ?? physOwner),
+    source: PARASEED_TOKEN, _skipReactionCheck: true,
+  });
 }
 
 /** Abgleich fuer das ganze Brett — nach Umzuegen und Wiederbelebungen. */

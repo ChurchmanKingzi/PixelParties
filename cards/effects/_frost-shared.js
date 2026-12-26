@@ -43,16 +43,17 @@ function gegnerZiele(engine, oi) {
 
 // `festesZiel`: das Ziel steht fest (Vergeltung gegen den Angreifer, Heart of Ice) —
 // Submerged/Stealth & Co. („solange es andere Ziele gibt") schuetzen dann nicht (Als Ruling 9.10.).
+// Mehrere Runden an einem schon Gefrorenen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026).
 async function einfrieren(engine, ziel, { dauer = 1, appliedBy = -1, source = null, festesZiel = false } = {}) {
   const gs = engine.gs;
   if (ziel.type === 'hero') {
     const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
     if (!h?.name || h.hp <= 0) return false;
-    await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'frozen', { duration: dauer, appliedBy, source, ...(festesZiel ? { festesZiel: true } : {}) });
+    await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'frozen', { duration: dauer, renew: dauer > 1, appliedBy, source, ...(festesZiel ? { festesZiel: true } : {}) });
     return !!getrageneStatus(h).frozen;
   }
   if (!ziel.inst || ziel.inst.zone !== 'support') return false;
-  const ok = await engine.applyCreatureStatus(ziel.inst, 'frozen', { sourceOwner: appliedBy, duration: dauer, source });
+  const ok = await engine.applyCreatureStatus(ziel.inst, 'frozen', { sourceOwner: appliedBy, duration: dauer, renew: dauer > 1, source });
   return ok !== false && !!ziel.inst.counters?.frozen;
 }
 

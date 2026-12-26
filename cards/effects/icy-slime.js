@@ -11,7 +11,6 @@
  */
 const frostDauer = (casterIdx) => ({ duration: 1, endetMitZugVon: casterIdx });
 
-const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
@@ -45,10 +44,7 @@ module.exports = {
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return hero && !getrageneStatus(hero).frozen && !hero.statuses?.immune;
-          }
-          if (t.type === 'equip' && t.cardInstance) {
-            return !t.cardInstance.counters?.frozen;
+            return hero && !hero.statuses?.immune;   // auch schon Frozen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026)
           }
           return true;
         },
@@ -59,7 +55,7 @@ module.exports = {
 
       if (target.type === 'hero') {
         await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
-          ...frostDauer(ctx.cardOwner),
+          ...frostDauer(ctx.cardOwner), renew: true,
           appliedBy: ctx.cardOwner, animationType: 'ice_encase' });
       } else if (target.type === 'equip') {
         const inst = target.cardInstance || engine.zielKreatur(target);
@@ -70,7 +66,7 @@ module.exports = {
           await engine.applyCreatureStatus(inst, 'frozen', {
             sourceOwner: ctx.cardOwner,
             source: 'Icy Slime',
-            ...frostDauer(ctx.cardOwner),
+            ...frostDauer(ctx.cardOwner), renew: true,
           });
         }
       }

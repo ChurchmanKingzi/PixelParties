@@ -4229,7 +4229,7 @@ function HeroAufstiegLicht() {
   );
 }
 /**
- * Dauer-Statussymbole NEBEN der animierten Figur (Brand, Gift mit Zaehler „xN“, Blutung): sie sitzen im `.hero-idle-holo` der Figur und machen deshalb jede Bewegung mit (Rammen/Dash
+ * Dauer-Statussymbole NEBEN der animierten Figur (Brand, Gift mit Zaehler „xN“, Paraseed-Gift mit eigenem Zaehler, Blutung): sie sitzen im `.hero-idle-holo` der Figur und machen deshalb jede Bewegung mit (Rammen/Dash
  * verschiebt den Platz, Treffer-Wackeln/Quetschen, Einfahren bei Hover/Zielwahl, Auftritt, Aufstiegs-Pose); verschwindet die Figur (Tod, ausgeblendet, Figuren aus), verschwinden auch sie.
  * Statische Bilder (`PpFx52.iconUrl`, ganzzahlig vergroessert), keine Dauer-Animation, zustandsgetrieben aus dem Spielzustand; keine Layout-Lesung im Takt.
  */
@@ -4246,6 +4246,7 @@ function HeroStatusSymbole({ st, links, oben, k }) {
   const arten = [];
   if (st.burn) arten.push('burn');
   if (st.poison) arten.push('poison');
+  if (st.paraseed) arten.push('paraseed');   // eigenes Symbol: geht nur mit der Paraseed (Entscheidung 184)
   if (st.bleed) arten.push('bleed');
   if (!arten.length) return null;
   return (
@@ -4253,8 +4254,8 @@ function HeroStatusSymbole({ st, links, oben, k }) {
       {arten.map(a => (
         <div key={a} {...hover(a)} style={{ display: 'flex', alignItems: 'center', gap: 1, whiteSpace: 'nowrap', pointerEvents: st.hinweis && st.hinweis[a] ? 'auto' : 'none' }}>
           <PpStatusSpr kind={a} k={k} />
-          {a === 'poison' && st.poison > 0 && (
-            <span style={{ fontFamily: 'var(--font-body), sans-serif', fontWeight: 800, fontSize: `${(6 + 3 * k)}px`, lineHeight: 1, color: '#e5f5fa', textShadow: '1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000' }}>{'x' + st.poison}</span>
+          {(a === 'poison' || a === 'paraseed') && st[a] > 0 && (
+            <span style={{ fontFamily: 'var(--font-body), sans-serif', fontWeight: 800, fontSize: `${(6 + 3 * k)}px`, lineHeight: 1, color: '#e5f5fa', textShadow: '1px 1px 0 #000, -1px 1px 0 #000, 1px -1px 0 #000, -1px -1px 0 #000' }}>{'x' + st[a]}</span>
           )}
         </div>
       ))}
@@ -4748,7 +4749,7 @@ function HeroIdleSprite({ cardName, kreatur, massstab, ohnePartikel, angehalten,
               <canvas ref={canvasRef} width={fw} height={fh} className="hero-idle-canvas" style={canvasStil} />
               {stunJetzt && wickel && !versteinert && !aufstieg && window.PpFx146Wickel && window.ppFx146Dauer() && <window.PpFx146Wickel kern={kern} mitteX={mitteX} fussY={fussY} s={s} zf={zellen} intro={stunAuslosen} />}
               {kugelnDa && <window.PpFx146Kugeln n={kugeln || 0} ebene="vorn" kern={kern} mitteX={mitteX} fussY={fussY} s={s} zf={zellen} />}
-              {statusIcons && (statusIcons.burn || statusIcons.poison || statusIcons.bleed) && (
+              {statusIcons && (statusIcons.burn || statusIcons.poison || statusIcons.paraseed || statusIcons.bleed) && (
                 <HeroStatusSymbole st={statusIcons} k={Math.max(1, Math.min(3, Math.round(s * (parseFloat(document.documentElement.style.getPropertyValue('--board-scale')) || 1) / 1.4)))}
                   links={`calc(${bs((kern.kopfX1 || kern.x1) * s + 3)})`} oben={`calc(${bs((kern.kopfY != null ? kern.kopfY - 4 : kern.y0 + ch * 0.18) * s)})`} />
               )}
@@ -60103,6 +60104,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const isBurned = hero?.statuses?.burned;
           const isBleeding = hero?.statuses?.bleeding;
           const isPoisoned = hero?.statuses?.poisoned;
+          const giftTeile = window.ppGiftAnteile(isPoisoned, p?.poisonDamagePerStack || 30);   // sonstiges Gift und Paraseed-Gift getrennt (Entscheidung 184)
           const isShielded = hero?.statuses?.shielded;
           const isHealReversed = hero?.statuses?.healReversed;
           const isUntargetable = hero?.statuses?.untargetable;
@@ -60484,8 +60486,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       isCursed ? 'cursed' : '',
                       hero.statuses?.charmed ? 'charmed' : '',
                     ].filter(Boolean).join(' ')}
-                    statusIcons={{ burn: !!isBurned, poison: isPoisoned ? (hero.statuses?.poisoned?.stacks || 1) : 0, bleed: !!isBleeding, karte: hero.name,
-                      hinweis: { burn: window.PP_BURN_TIP, bleed: window.PP_BLEED_TIP, poison: (isPoisoned && window.poisonTooltipText) ? window.poisonTooltipText(isPoisoned.stacks || 1, p?.poisonDamagePerStack || 30, isPoisoned.unhealable, !!isPoisoned.deadly) : null } }}
+                    statusIcons={{ burn: !!isBurned, poison: giftTeile.gift, paraseed: giftTeile.paraseed, bleed: !!isBleeding, karte: hero.name,
+                      hinweis: { burn: window.PP_BURN_TIP, bleed: window.PP_BLEED_TIP, poison: giftTeile.tipGift, paraseed: giftTeile.tipParaseed } }}
                     versteinert={!!(isStunned?._petrified || isStunned?._baihuPetrify || hatSteinhaut)}
                     wickel={hero.statuses?.stunned?.optik === 'bandagen'}
                     kugeln={hero.deepseaCounters || 0}
@@ -60529,7 +60531,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 {hero?.name && !figurDa && isBurned && <BurnedOverlay ticking={burnTickingHeroes.includes(`${pi}-${i}`)} />}
                 {hero?.name && !figurDa && isBleeding && <BleedingOverlay ticking={bleedTickingHeroes.includes(`${pi}-${i}`)} />}
                 {hero?.name && isPoisoned && <PoisonedOverlay stacks={isPoisoned.stacks || 1} nurZahl={figurDa}
-                  hinweis={window.poisonTooltipText ? window.poisonTooltipText(isPoisoned.stacks || 1, p?.poisonDamagePerStack || 30, isPoisoned.unhealable, !!isPoisoned.deadly) : null}
+                  hinweis={[giftTeile.tipGift, giftTeile.tipParaseed].filter(Boolean).join(' ')}
                   karte={hero.name} />}
                 {hero?.name && !figurDa && isHealReversed && <HealReversedOverlay />}
                 {hero?.name && !figurDa && isBerserked && <BerserkedOverlay />}

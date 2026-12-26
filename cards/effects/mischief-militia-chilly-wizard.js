@@ -50,6 +50,7 @@
 //    user spec.
 // ═══════════════════════════════════════════
 
+const { sonstigeStapel } = require('./_gift-anteile');
 const { jederHeldAlsAdresse, freieZonenAller, ortNachfragen } = require('./_jeder-held-shared');
 const CARD_NAME = 'Mischief Militia - Chilly Wizard';
 
@@ -123,7 +124,7 @@ async function _spiegelAbgleichen(engine, inst, weg = false) {
         const traegtNoch = !weg && inst.zone === 'support' && brett === pi && inst.heroIdx === hi && !!inst.counters?.[key];
         if (traegtNoch) continue;
         const rest = key === 'poisoned' && eintrag._wizardAnteil ? (eintrag.stacks || 1) - eintrag._wizardAnteil : 0;
-        if (rest > 0) {   // eigene Poison-Stapel des Heroes bleiben, nur der Anteil des Wizards geht
+        if (rest > (eintrag.paraseedStacks || 0)) {   // eigene Poison-Stapel des Heroes bleiben, nur der Anteil des Wizards geht (reines Paraseed-Gift: `removeHeroStatus` lässt es stehen)
           eintrag.stacks = rest;
           delete eintrag._chillyWizardId; delete eintrag._wizardAnteil;
           engine.log('chilly_wizard_mirror_end', { target: heroes[hi].name, status: key, stacks: rest });
@@ -149,7 +150,7 @@ async function _uebertrage(engine, inst, statusName, opts = {}) {
   if (!hostHero?.name || hostHero.hp <= 0) return;
   const schon = hostHero.statuses?.[statusName];
   const gift = statusName === 'poisoned';
-  const soll = gift ? (inst.counters.poisonStacks || 1) : 1, ist = schon ? (gift ? (schon.stacks || 1) : 1) : 0;
+  const soll = gift ? (inst.counters.poisonStacks || 1) : 1, ist = schon ? (gift ? sonstigeStapel(schon) : 1) : 0;   // Paraseed-Stapel gehören der Paraseed und zählen hier nicht mit
   if (ist >= soll) return;   // trägt ihn schon (mindestens so hoch); solange der Wizard ihn trägt, hält ihn die Engine (`haeltStatusAmWirt`)
 
   // Über den normalen Weg (Animation, Hooks, Immunitäten); `appliedBy` = wer dem Wizard den Status gab.
@@ -165,7 +166,7 @@ async function _uebertrage(engine, inst, statusName, opts = {}) {
   const jetzt = hostHero.statuses?.[statusName];
   if (!jetzt && hostHero.statuses?.immune) (inst._spiegelVerpasst || (inst._spiegelVerpasst = new Set())).add(statusName);
   if (jetzt && typeof jetzt === 'object') {
-    const zugelegt = gift ? (jetzt.stacks || 1) - ist : 0;
+    const zugelegt = gift ? sonstigeStapel(jetzt) - ist : 0;
     if (gift && zugelegt > 0 && (ist === 0 || !jetzt._chillyWizardId || jetzt._wizardAnteil)) jetzt._wizardAnteil = (jetzt._wizardAnteil || 0) + zugelegt;
     jetzt._chillyWizardId = inst.id;
   }

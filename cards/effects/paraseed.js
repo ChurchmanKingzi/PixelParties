@@ -21,7 +21,10 @@
 //    kehrt spaeter in die Ablage seines URSPRUENGLICHEN Besitzers
 //    zurueck, auch wenn er zwischendurch in der Gegenspalte lag.
 //  • Das Gift verwaltet `_paraseed-shared.syncParaseedPoison` — eine
-//    Stelle fuer Auflegen (unheilbar) und Abnehmen.
+//    Stelle fuer Auflegen (unheilbar) und Abnehmen. Entscheidung 184
+//    (Spielgestalter 26.12.2026): jede Paraseed haelt einen EIGENEN
+//    Stapel, getrennt vom sonstigen Gift; geht sie, geht nur dieser
+//    (auch unter Stinky Stables oder Venom Infusion mit Decay Magic 3).
 //  • Der Max-HP-Fraß haengt an `afterDamage` mit `type === 'poison'`:
 //    was das Gift dem Wirt abgezogen hat, zieht `decreaseMaxHp` ihm
 //    noch einmal von der Obergrenze ab.
@@ -69,7 +72,7 @@ module.exports = {
     onStatusRemoved: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },
     onHeroRevive: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },   // der Wirt lebt wieder: sofort wieder vergiftet
 
-    // ── Abzug: das Gift faellt mit der letzten Paraseed ──────────
+    // ── Abzug: der eigene Giftstapel faellt mit der Paraseed ─────
     onCardLeaveZone: async (ctx) => {
       const engine = ctx._engine;
       if (ctx.fromZone !== 'support') return;
