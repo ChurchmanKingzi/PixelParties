@@ -73,6 +73,7 @@ module.exports = {
           ? `Click a card to discard it and draw 1 card.${maximum > 1 ? ` You may discard up to ${maximum}.` : ''}`
           : 'Click another card to discard it and draw 1 more, or cancel.',
         cancellable: true,
+        nachziehen: { bisher: i },   // CPU: ohne mögliches Nachziehen nur Karten, die in die Ablage wollen (`_cpu.js`)
       });
       if (!wahl || wahl.cancelled) break;
       const { cardName, handIndex } = wahl;

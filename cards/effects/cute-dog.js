@@ -401,4 +401,13 @@ module.exports = {
       engine.sync();
     },
   },
+
+  cpuMeta: {
+    /** Der Abwurf beschwört ihn gratis: einmal je Zug, mit einem tauglichen Helden. Liegt schon einer in der Ablage, ist das Angebot ggf. schon unterwegs. */
+    abwurfGewollt: (engine, pi) => {
+      const ps = engine.gs.players[pi];
+      return !(ps._cuteDogDiscardSummonTurn === engine.gs.turn && ps._cuteDogDiscardSummonUsed)
+        && !(ps.discardPile || []).includes(CARD_NAME) && !ablageAusgangGesperrt(engine, pi) && getHostHeroes(engine, pi).length > 0;
+    },
+  },
 };
