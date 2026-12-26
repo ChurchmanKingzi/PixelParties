@@ -270,6 +270,6 @@ module.exports = {
     trefferHooks(traegerHeld, async (ctx, verursacher) => {
       const held = traegerHeld(ctx);
       await sturmzyklus(ctx._engine, verursacher, 'hit', held?.owner);
-    }),
+    }, { uebernahme: true }),   // auch die Übernahme durch den Gegner (Golden Apple) ist ein Treffer (Entscheidung 231, Spielgestalter 26.12.2026)
   ),
 };

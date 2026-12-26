@@ -166,9 +166,7 @@ module.exports = {
       if (ctx.cardZone !== 'hand') return;
       const engine = ctx._engine, pi = ctx.cardOwner;
       if (!engine.spielerIstVonAreasAusgenommen(pi)) {   // Energy Aura: „Negate the next time the Hero … would be affected by a Spell" — vor dem Verdoppeln fragen
-        for (const { hero, pi: s, hi } of alleHelden(engine)) {
-          if (!engine.heldIstVonAreasAusgenommen(s, hi, CARD_NAME) && await engine.spellSchildFaengtAb(hero, CARD_NAME)) (hero._areaAbgewehrt ||= []).push(ctx.card.id);
-        }
+        for (const { pi: s, hi } of alleHelden(engine)) await engine.areaSchildFaengtAb(s, hi, ctx.card);
       }
       if (await engine.placeArea(pi, ctx.card) === false) return;
       for (const { hero } of alleHelden(engine)) if (hero._atkAuraGrant > 0) await engine._meldeGegnerWirkung(hero, pi, CARD_NAME);

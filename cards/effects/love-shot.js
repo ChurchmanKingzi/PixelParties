@@ -296,6 +296,8 @@ module.exports = {
         return;
       }
 
+      await engine._meldeGegnerWirkung(targetHero, pi, CARD_NAME);   // die Übernahme meldet kein `onTakeControl`: The Stormblade, Charm of Balance, Stellan (Entscheidung 231)
+
       // ── Install temporary charm ──────────────────────
       // Preserve any pre-existing charm state (e.g. the Hero is
       // already charmed-by-us via Charme Lv3) so the `finally`

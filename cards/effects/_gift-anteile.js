@@ -8,6 +8,7 @@
 //    paraseedStacks    davon von Paraseeds (fehlt = keine); geht ausschließlich mit der jeweiligen Paraseed
 //    unhealable        solange Paraseed-Stapel liegen, ist das ganze Gift unheilbar („That Hero's Poison cannot be healed")
 //    _sonstigHeilbar   das sonstige Gift ist für sich genommen heilbar und wird es wieder, wenn die letzte Paraseed geht
+//    _paraseedSperre   eine wirksame Paraseed liegt am Hero, ihr eigenes Gift prallt aber ab (Stoneskin …): auch dann ist sonstiges Gift unheilbar (Entscheidung 245)
 //    _paraseedQuelle   Verursacher des Paraseed-Anteils (kommt zum Zug, wenn das sonstige Gift abgefangen wird)
 //  Verursacher, `appliedTurn` und Marken (`deadly`, `_torchure`, `_wizardAnteil` …) gehören sonst dem sonstigen Gift.
 //  Geschrieben wird nur von der Engine (`addHeroStatus`, `removeHeroStatus`, `paraseedGiftSetzen`).
@@ -65,4 +66,16 @@ function paraseedSenken(gift, soll) {
   return gift.stacks <= 0;
 }
 
-module.exports = { sonstigeStapel, paraseedDazu, sonstigesDazu, sonstigesWeg, paraseedSenken };
+/** Entscheidung 245 (Spielgestalter 26.12.2026): solange eine wirksame Paraseed am Hero liegt, ist KEIN Gift heilbar — auch wenn sie selbst keinen Stapel hält. */
+function sperren(gift) {
+  if (!gift || gift.paraseedStacks || gift._paraseedSperre) return;
+  gift._sonstigHeilbar = !gift.unhealable;
+  gift.unhealable = gift._paraseedSperre = true;
+}
+function entsperren(gift) {
+  if (!gift?._paraseedSperre) return;
+  if (gift._sonstigHeilbar) delete gift.unhealable;
+  delete gift._sonstigHeilbar; delete gift._paraseedSperre;
+}
+
+module.exports = { sperren, entsperren, sonstigeStapel, paraseedDazu, sonstigesDazu, sonstigesWeg, paraseedSenken };

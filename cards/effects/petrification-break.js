@@ -26,6 +26,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    werden nicht entfernt — die Karte heilt nur die Betaeubung —, aber
 //    Poison, Burn und Bleed schaden dem Hero nicht mehr (Entscheidung 210,
 //    Spielgestalter 26.12.2026; Engine: `heldVonStatusUnberuehrt`).
+//    Laufende Status, die den Hero hindern (Lockes Negierung, Bound …),
+//    enden mit dem Anlegen sofort (Entscheidung 230, `hinderndeStatusEnden`).
 //  • „any damage it would take is halved (rounded up)": `beforeDamage` des
 //    Anhaengsels, `Math.ceil(Betrag / 2)`, jeder Schadenstyp.
 // ═══════════════════════════════════════════
@@ -137,6 +139,12 @@ module.exports = {
       });
       engine.log('petrification_break', { player: ps.username, hero: user.name });
       engine.sync();
+    },
+
+    /** „cannot be affected by negative status effects": auch laufende enden sofort (Entscheidung 230). */
+    onCardEnterZone: async (ctx) => {
+      if (ctx.enteringCard?.id !== ctx.card.id || ctx.toZone !== 'support') return;
+      await ctx._engine.hinderndeStatusEnden(ctx.cardHeroOwner ?? ctx.card.owner, ctx.card.heroIdx);
     },
 
     /** Der Wirt nimmt nur den halben Schaden (aufgerundet). */

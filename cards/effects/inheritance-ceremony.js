@@ -210,6 +210,9 @@ module.exports = {
       if (kandidaten.length > 1 && gewaehlt.length === 0 && kartenWaehlbar(ziel)
         && await heldenwahlNachholen(ctx, { id: `hero-${ziel.seite}-${ziel.heroIdx}`, type: 'hero', owner: ziel.seite, heroIdx: ziel.heroIdx, cardName: ziel.hero.name }, { dealsDamage: false })) return;
 
+      // Der gewählte Hero ist „affected" (Entscheidungen 240, 253, Spielgestalter 26.12.2026): Energy Aura, Resistance, Anti Magic … an ihm fangen die ganze Zeremonie ab (Karten und HP)
+      if (await engine.heroNonDamageEffectBlocked(ziel.seite, ziel.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) { engine.sync(); return; }
+
       // ── 2b. Umhängen: still, ohne Kosten und ohne „On Play" ──
       // ★ W50a: die Zonen werden vorab in der Reihenfolge der alten Plätze vergeben. EQUIPS (Fridge-Teil) wechseln dann ALLE gleichzeitig über den gemeinsamen
       // Baustein (`fuehreUmhaengenAus`: Leave/Enter/On-Play-Haken, `_isMove`, Equip-Fenster für Afflicted Pests mit dem Wirker als Ausrüstendem); die ANHÄNGSEL

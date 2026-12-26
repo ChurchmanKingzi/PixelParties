@@ -234,7 +234,7 @@ module.exports = {
     let result;
     const negStand = engine.negationsStand();
     try {
-      result = await heroScript.onHeroEffect(heroCtx);
+      result = await engine.aktiverLauf(linkedHero.name, { inst }, () => heroScript.onHeroEffect(heroCtx));   // sie führt ihn aus: fällt sie in einem Zielfenster aus, fizzelt er (Entscheidung 192/235)
     } catch (err) {
       console.error(`[Sleeping Beauty] linked hero effect threw for ${linkedHero.name}:`, err.message);
       result = false;
