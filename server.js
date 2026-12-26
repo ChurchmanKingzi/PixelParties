@@ -12111,10 +12111,12 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     // v353: `'board'` — eine Ability liegt im Ability-Slot am Brett,
     // beide Seiten sehen den Auftritt.
     room.engine.armEffectAnnounce(abilityName, pi, 'board', { seite: borrowedFromOwner != null ? borrowerOwner : heroOwner, heroIdx: borrowedFromOwner != null ? borrowerHeroIdx : heroIdx });   // v349; Wirker fuer Blinded
+    const _aktivierer = borrowedFromOwner != null ? { seite: borrowerOwner, heroIdx: borrowerHeroIdx } : { seite: heroOwner, heroIdx };   // Entscheidung 235: fällt dieser Hero vor der Auflösung aus, fizzelt die Ability
     const chainResult = await room.engine.executeCardWithChain({
       cardName: abilityName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0,
       resolve: null, fromBoard: true,
       abilityZone: { heroOwner, heroIdx, zoneIdx, zoneKind: zoneKind === 'support' ? 'support' : 'ability', level },   // W82 (Sinister Idol)
+      beschwoerer: _aktivierer,
     });
 
     // Surprise-Fenster auf die AKTIVIERUNG — Zwilling der Stelle in
@@ -12124,7 +12126,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     // freie Ability schluepft.
     const abilitySurprise = chainResult.negated
       ? null
-      : await room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneIdx, abilityName, heroOwner, zoneKind);   // Styx 28.9.: Brettseite
+      : await room.engine.fensterDesAktivierers(abilityName, pi, _aktivierer, () => room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneIdx, abilityName, heroOwner, zoneKind));   // Styx 28.9.: Brettseite
 
     if (chainResult.negated || abilitySurprise?.negateEffect) {
       // Gefeuert und gekontert — der Auftritt gehoert trotzdem dazu,
@@ -12180,7 +12182,7 @@ async function doActivateFreeAbility(room, pi, { heroIdx, zoneIdx, zoneKind, cha
     const aufLevel = abilityStufeNachKette(room.engine, heroOwner, heroIdx, zoneKind, zoneIdx, abilityName, level);
     const idolPflicht = aufLevel < level;   // W82 (Sinister Idol, Al): die Kette hat die Stufe gesenkt → die Auflösung ist Pflicht (kein Abbrechen)
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
-    const resolved = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAkteur(ctx, () => script.onFreeActivate(ctx, aufLevel)));
+    const resolved = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAktivierung(ctx, () => script.onFreeActivate(ctx, aufLevel)));
     // ── AUFTRITT ERST HIER (12.8., Als Befund an "Trade") ────────────
     // Vorher stand der Auftritt direkt hinter dem Chain-Fenster, also
     // VOR `onFreeActivate` und damit vor jeder Abfrage der Karte. Bei
@@ -13172,10 +13174,12 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     // Karte zeigt und eine Leadership-Aktivierung nicht, war eine
     // Luecke, keine Absicht. `'board'`: beide Seiten sehen sie.
     room.engine.armEffectAnnounce(abilityName, pi, 'board', { seite: borrowedFromOwner != null ? borrowerOwner : heroOwner, heroIdx: borrowedFromOwner != null ? borrowerHeroIdx : heroIdx });   // Wirker fuer Blinded
+    const _aktivierer = borrowedFromOwner != null ? { seite: borrowerOwner, heroIdx: borrowerHeroIdx } : { seite: heroOwner, heroIdx };   // Entscheidung 235: fällt dieser Hero vor der Auflösung aus, fizzelt die Ability
     const chainResult = await room.engine.executeCardWithChain({
       cardName: abilityName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null,
       fromBoard: true,
       abilityZone: { heroOwner, heroIdx, zoneIdx, zoneKind: zoneKind === 'support' ? 'support' : 'ability', level },   // W82 (Sinister Idol)
+      beschwoerer: _aktivierer,
     });
 
     // Surprise-Fenster auf die AKTIVIERUNG (Cybug LADYBUG). Reihenfolge
@@ -13185,7 +13189,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     // Ausgang wie eine Negation aus der Kette.
     const abilitySurprise = chainResult.negated
       ? null
-      : await room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneIdx, abilityName, heroOwner, zoneKind);   // Styx 28.9.: Brettseite
+      : await room.engine.fensterDesAktivierers(abilityName, pi, _aktivierer, () => room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneIdx, abilityName, heroOwner, zoneKind));   // Styx 28.9.: Brettseite
 
     if (chainResult.negated || abilitySurprise?.negateEffect) {
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();   // W63d: gefeuert und gekontert = gespielt
@@ -13235,7 +13239,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     const idolPflicht = aufLevel < level;   // W82 (Sinister Idol, Al): gesenkte Auflösung = Pflicht, kein Abbrechen
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
     const _aktionspreis = room.engine.aktionspreisBereit(heroOwner, heroIdx);   // Saint Nicolas: die Potion geht mit dem ersten Schritt der Ability, vor ihrer Wirkung
-    let result = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAkteur(ctx, () => script.onActivate(ctx, aufLevel)));
+    let result = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAktivierung(ctx, () => script.onActivate(ctx, aufLevel)));
     if (room.engine.nimmOpferFizzle()) result = true;   // v1313: fizzelt, aber verbraucht
     // Auftritt NACH dem Handler (siehe doActivateFreeAbility) — eine
     // abgebrochene Aktivierung darf keine Karte einblenden.
@@ -13939,12 +13943,13 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   try {
     // „treated as an Ability": die Aktivierung öffnet dieselben Fenster wie die einer freien Ability (`doActivateFreeAbility`) — Kette (Ragnarock …), danach Surprises (Cybug LADYBUG).
     if (_alsAbility) {
+      const _nutzer = { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx };   // Entscheidung 235
       room.engine.armEffectAnnounce(cardName, pi, 'board', { seite: _leiher?.borrowerOwner ?? _brett, heroIdx: _leiher?.borrowerHeroIdx ?? heroIdx });
       const kette = await room.engine.executeCardWithChain({
         cardName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
-        abilityZone: { heroOwner: _brett, heroIdx, zoneIdx: zoneSlot, zoneKind: 'support', level: 1 },
+        abilityZone: { heroOwner: _brett, heroIdx, zoneIdx: zoneSlot, zoneKind: 'support', level: 1 }, beschwoerer: _nutzer,
       });
-      const surprise = kette.negated ? null : await room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneSlot, cardName, _brett, 'support');
+      const surprise = kette.negated ? null : await room.engine.fensterDesAktivierers(cardName, pi, _nutzer, () => room.engine._checkSurpriseOnAbilityActivation(pi, heroIdx, zoneSlot, cardName, _brett, 'support'));
       if (kette.negated || surprise?.negateEffect) {
         room.engine.announceActiveEffect();
         room.engine.clearEffectAnnounce();
@@ -13965,13 +13970,9 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     // ausgeloest erst danach.
     if (!_alsAbility) room.engine.armEffectAnnounce(cardName, pi, 'board', _crossInst ? undefined : { seite: _brett, heroIdx });
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
-    // Zählt die Karte in der Support Zone als Ability (Cloak of Edge), ist das eine Ability-Aktivierung: Kettenfenster (Ragnarock, Sinister Idol …) und Surprise-Fenster (Cybug LADYBUG).
-    const _abFenster = script.countsAsAbilityInZone
-      ? await room.engine.abilityAktivierungsFenster({ pi, heroIdx, heroOwner: _brett, zoneIdx: zoneSlot, zoneKind: 'support', abilityName: cardName, level: 1, inst }) : null;
-    if (_abFenster?.negated && script.hoptKeyFor) gs.hoptUsed[script.hoptKeyFor(pi)] = gs.turn;   // negiert: die Zug-Sperre (je Name) ist verbraucht
     room.engine._ausruestungsEffekt = ctx.card?.id;   // welche Kopie gerade benutzt wird (Rocket Sneeze: zwei Pocket Catapults an einem Hero sind zwei Anlässe)
     let resolved;
-    try { resolved = _abFenster?.negated ? true : await room.engine._alsAkteur(ctx, () => script.onEquipEffect(ctx)); } finally { room.engine._ausruestungsEffekt = null; }
+    try { resolved = await room.engine[_alsAbility ? '_alsAktivierung' : '_alsAkteur'](ctx, () => script.onEquipEffect(ctx)); } finally { room.engine._ausruestungsEffekt = null; }
     if (room.engine.nimmOpferFizzle()) resolved = true;   // v1313: fizzelt, aber verbraucht
     if (resolved !== false) room.engine.announceActiveEffect();
     room.engine.clearEffectAnnounce();
@@ -13983,7 +13984,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       // darf den eben vollzogenen Lauf wiederholen (ohne zweite Sperre, ohne Aktion). Ein Abbruch/Fizzle des ZWEITEN Laufs ändert am ersten nichts.
       try {
         const _zweit = room.engine.heroScript(hero);   // auch gewonnene Effekte (Pseudonia, Night …)
-        if (typeof _zweit?.zweiterEquipLauf === 'function' && !_abFenster?.negated) {
+        if (typeof _zweit?.zweiterEquipLauf === 'function') {
           await _zweit.zweiterEquipLauf({ engine: room.engine, pi, hero, heroIdx, brett: _brett, inst, script });
         }
       } catch (err) { console.error('[doActivateEquipEffect:zweiterLauf]', err.message); }

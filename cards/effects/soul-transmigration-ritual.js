@@ -78,7 +78,6 @@ function waehlbareHelden(engine, pi) {
     const h = engine.gs.players[owner]?.heroes?.[heroIdx];
     if (!h?.name || h.hp > 0) continue;
     // v1466: volle Heilung — bei 0 max HP kein Ziel (s. _revive-shared).
-    // v1467: „healing its HP completely" — nicht heilbare Helden auch nicht.
     if (!engine.canReviveHero(h, { heilt: true })) continue;
     if (engine._isHeroSpellProtected?.(h, CARD_NAME)) continue;
     out.push({ id, owner, heroIdx });

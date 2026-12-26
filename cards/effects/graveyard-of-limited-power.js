@@ -25,7 +25,7 @@
 //      flips the lead.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, schadenKommt } = require('./_hooks');
 const { isAreaImmuneHero, isAreaImmuneInst } = require('./_diver-helmet-shared');   // Diver Helmet + W82 Shipwrecked
 
 /** Player index with strictly more discard-pile cards, or -1 on tie. */
@@ -56,7 +56,7 @@ module.exports = {
     },
 
     // Hero-target damage path (actionDealDamage → BEFORE_DAMAGE).
-    beforeDamage: (ctx) => {
+    beforeDamage: async (ctx) => {
       if (ctx.cardZone !== 'area') return;
       const engine = ctx._engine;
       if (!isCreatureSource(engine, ctx.source)) return;
@@ -71,11 +71,12 @@ module.exports = {
       // Diver Helmet: equipped Hero is unaffected by Areas — no +50.
       const tgtHi = (engine.gs.players[targetOwner]?.heroes || []).indexOf(target);
       if (tgtHi >= 0 && isAreaImmuneHero(engine, targetOwner, tgtHi, ctx.card)) return;   // auch Anti Magic (Entscheidung 226)
+      if (schadenKommt(ctx) && await engine.spellSchildFaengtAb(target, ctx.card.name)) return;   // Energy Aura negiert die Erhöhung und ist verbraucht (Entscheidung 240)
       ctx.modifyAmount(50);   // flat (Punkt vor Strich)
     },
 
     // True Damage (Glasowt): „cannot be reduced or negated" verbietet nur Senken, erhöht wird.
-    beforeTrueDamage: (ctx) => { if (!ctx.spiegelschaden) module.exports.hooks.beforeDamage(ctx); },
+    beforeTrueDamage: async (ctx) => { if (!ctx.spiegelschaden) await module.exports.hooks.beforeDamage(ctx); },
 
     // Creature-target damage path (processCreatureDamageBatch).
     beforeCreatureDamageBatch: (ctx) => {

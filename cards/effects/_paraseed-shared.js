@@ -25,6 +25,7 @@
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { hasCardType, ZONES } = require('./_hooks');
+const giftAnteile = require('./_gift-anteile');
 
 const PARASEED_TOKEN = 'Paraseed';
 const BLOOM = 'Bloom, the Maniacal Botanist';
@@ -86,7 +87,8 @@ const STAPEL_JE_PARASEED = 1;
  * wirksame Paraseeds in seinen Support Zones liegen — zusätzlich zu sonstigem Gift und getrennt davon gezählt
  * (`statuses.poisoned.paraseedStacks`, `_gift-anteile.js`). Geht oder ruht eine, geht NUR ihr Stapel, auch unter Stinky Stables
  * oder bei „cannot be removed" (Venom Infusion mit Decay Magic 3); sonstiges Gift bleibt liegen und ist ohne Paraseed wieder
- * so heilbar wie vorher. Solange eine wirksame Paraseed liegt, ist das ganze Gift unheilbar („That Hero's Poison cannot be healed").
+ * so heilbar wie vorher. Solange eine wirksame Paraseed liegt, ist das ganze Gift unheilbar („That Hero's Poison cannot be healed"):
+ * durch JEDE Status-Heilung, auch wenn ihr eigenes Gift am Hero abprallt (Entscheidung 245, Spielgestalter 26.12.2026).
  */
 async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
   const hero = engine.gs.players[physOwner]?.heroes?.[heroIdx];
@@ -99,6 +101,7 @@ async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
   // negierte Paraseed (oder eine unter der Clown-Aura) vergiftet nicht; das Gift fällt, bis sie wieder wirksam ist.
   const liegende = paraseedsOnHero(engine, physOwner, heroIdx, ignoreInstId).filter(i => paraseedWirkt(engine, i));
   const soll = liegende.length * STAPEL_JE_PARASEED;
+  giftAnteile.entsperren(hero.statuses?.poisoned);
   if (soll > (hero.statuses?.poisoned?.paraseedStacks || 0) && !(hero.hp > 0)) return;   // ein besiegter Hero ist kein Ziel: er wird nicht (neu) vergiftet; kehrt er zurück, gleicht `onHeroRevive` ab
   await engine.paraseedGiftSetzen(physOwner, heroIdx, soll, {
     festesZiel: true,   // „that Hero is Poisoned": der Held der Zone steht fest (Als Ruling 9.10.)
@@ -107,6 +110,7 @@ async function syncParaseedPoison(engine, physOwner, heroIdx, ignoreInstId) {
     appliedBy: (liegende[0]?.controller ?? liegende[0]?.owner ?? physOwner),
     source: PARASEED_TOKEN, _skipReactionCheck: true,
   });
+  if (soll > 0) giftAnteile.sperren(hero.statuses?.poisoned);   // ihr eigenes Gift prallte ab: das sonstige ist trotzdem unheilbar (Entscheidung 245)
 }
 
 /** Abgleich fuer das ganze Brett — nach Umzuegen und Wiederbelebungen. */

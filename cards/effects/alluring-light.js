@@ -205,6 +205,15 @@ module.exports = {
           return;
         }
 
+        // Der gelockte Hero ist von diesem Spell „affected" (Entscheidungen 240, 253, Spielgestalter 26.12.2026): Energy Aura, Anti Magic, Resistance … an ihm fangen ihn ab, er greift nicht an.
+        // Das Opfer trifft eine Attack, kein Spell (W32a).
+        if (await engine.heroNonDamageEffectBlocked(angreiferZiel.owner, angreiferZiel.heroIdx, 'chosen', { sourceOwner: pi, source: CARD_NAME })) {
+          engine.log('alluring_light_blocked', { player: gs.players[pi]?.username, lured: angreifer.name });
+          engine.sync();
+          return;
+        }
+        await engine._meldeGegnerWirkung(angreifer, pi, CARD_NAME);
+
         // ── Animation ① das Anlock-Leuchten auf dem OPFER ─────────────
         // ★ v1173: laenger stehen lassen (Al 17.9.) — die Ebene raeumt die
         // Animation nach `duration` ab, der Guss wartet entsprechend.

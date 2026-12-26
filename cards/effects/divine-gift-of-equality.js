@@ -98,7 +98,7 @@ module.exports = {
         return;
       }
 
-      const revivePick = await engine.promptEffectTarget(pi, reviveTargets, {
+      const revivePick = await engine.promptEffectTarget(pi, engine.belebungsHinweise(reviveTargets, { heilt: false }), {
         title: 'Divine Gift of Equality',
         description: 'Choose a defeated Hero you control with no Spell School Abilities to revive.',
         confirmLabel: '⚖️ Revive!',
