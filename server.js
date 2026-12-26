@@ -11668,7 +11668,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     try {
       creatureEffectChainResult = await room.engine.executeCardWithChain({
         cardName: creatureName, owner: pi, heroIdx, cardType: room.engine.aktivEffektTyp(inst),
-        goldCost: 0, resolve: null, fromBoard: true,
+        goldCost: 0, resolve: null, fromBoard: true, kreaturInst: inst,
       });
     } finally {
       delete gs._creatureEffectActivationContext;
@@ -12643,6 +12643,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
     const chainResult = await room.engine.executeCardWithChain({
       cardName, owner: pi, heroIdx, cardType: 'Creature', goldCost: 0, isInherentAction: isInherentAction && !_heldZahlt,
+      ...(_istPlatzieren ? {} : { beschwoerer: { seite: heroOwner, heroIdx } }),   // Entscheidung 192: fällt der Hero in der Kette aus, fizzelt die Beschwörung (Ablage)
       // Kosten der Zusatzaktion sind schon bezahlt: `inherentAction` sähe jetzt ihre Folgen (Held nicht mehr bei vollen HP, Opfer weg) — Off Duty gäbe sonst eine Ersatzaktion dazu.
       ...(_bezahlteZusatzaktion ? { aktionBezahlt: false } : {}),
     });
@@ -13485,6 +13486,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     if (ok) availableEffects.push({ name: ci.name, script: eqScript, inst: ci, hoptKey });
   }
 
+  for (let i = availableEffects.length - 1; i >= 0; i--) if (room.engine.aktivierungGesperrt(pi, availableEffects[i].name)) availableEffects.splice(i, 1);   // Cosmic Malfunction
   // ★ W78 (True Form): „Transform back" steht im selben Menü wie der Effekt des verwandelten Helden (Klick auf den Helden → Wahl).
   if (trueFormRevert && heldMein) {
     const heroInst = room.engine.cardInstances.find(c => c.owner === heroOwner && c.zone === 'hero' && c.heroIdx === heroIdx);
@@ -13721,6 +13723,7 @@ async function doActivatePermanent(room, pi, { permId, ownerIdx }) {
 
   const script = loadCardEffect(perm.name);
   if (!script?.canActivatePermanent || !script?.onActivatePermanent) return false;
+  if (room.engine.aktivierungGesperrt(pi, perm.name)) return false;   // Cosmic Malfunction
   if (!script.canActivatePermanent(gs, pi, permOwner, room.engine)) return false;
 
   try {
@@ -13891,6 +13894,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   const script = loadCardEffect(inst.counters?._effectOverride || cardName);
   if (!script?.equipEffect || !script?.onEquipEffect) return false;
   if (_nurJederzeit && !script.equipEffectJederzeit) return false;
+  if (room.engine.aktivierungGesperrt(pi, inst.counters?._effectOverride || cardName)) return false;   // Cosmic Malfunction
   // W16e (F01-22): als Ability zaehlende Ausruestung (Cloak of Edge) — The Thing in the Ship sperrt ihren aktiven Effekt auch auf dem Socket-Weg.
   const _alsAbility = !!script.countsAsAbilityInZone;
   if (_alsAbility && room.engine.abilityActivationBlocked()) return false;

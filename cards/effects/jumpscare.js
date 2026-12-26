@@ -37,6 +37,7 @@ module.exports = {
     const gs = engine.gs;
     const pi = ctx.cardOwner ?? ctx.cardOriginalOwner;   // 29.9.: Ausloeser (Kontrolleur)
 
+    engine.reaktionTrifft(true);   // das Ziel wird erst nach dem Attack/Spell betäubt, getroffen wird aber eines (Firework Cannon)
     // Queue deferred effect — will execute after spell/effect resolution
     if (!gs._deferredSurprises) gs._deferredSurprises = [];
     gs._deferredSurprises.push({

@@ -39,6 +39,7 @@ async function ziehen(engine, inst, pi) {
 }
 
 module.exports = {
+  todEffektBeimAbgang: true,   // Jungle Wall / Salt Ray sperren den Abgangs-Effekt, wenn sie besiegt wird (Entscheidung 206)
   activeIn: ['support'],
   creatureEffect: true,
   cpuSkipProactive: true,                  // der Zusatzname ist für die CPU ohne Nutzen

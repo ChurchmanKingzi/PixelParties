@@ -188,6 +188,7 @@ async function anbieten(engine, pi) {
     resolve: async () => {
       // Arm the turn-scoped aura so later opponent summons are
       // caught (`spaeterGekommen`).
+      engine._rxRahmenAuf(CARD_NAME, pi, { casterIdx: wirkerPlan.casterIdx, seiten: [wirkerPlan.casterSeite] });
       gs._unwantedAudience = { player: oppIdx, owner: pi, turn: gs.turn };
 
       // Put every current opponent Creature with an active
@@ -198,6 +199,7 @@ async function anbieten(engine, pi) {
         if ((cInst.controller ?? cInst.owner) !== oppIdx) continue;
         if (!creatureHasActiveEffect(engine, cInst)) continue;
         await sleepCreature(engine, cInst, pi);
+        engine.reaktionTrifft(cInst);
       }
       require('./_monia-shared').angeboteBeenden(gs);   // Z2: Monias Schild gilt für DIESEN Effekt (alle Kreaturen), nicht darüber hinaus
       engine.log('unwanted_audience', {

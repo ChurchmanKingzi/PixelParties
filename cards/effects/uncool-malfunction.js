@@ -122,8 +122,13 @@ module.exports = {
     engine._broadcastEvent('card_reveal', { cardName: genannt }, { toPlayers: [oi] });
     await engine._delay(900);
 
-    // Qualm auf jeder Kopie beim Gegner (auch an besiegten Helden).
     const kopien = kopienBeim(engine, oi, genannt);
+    // Blessing of the Sun („1 or more of your Abilities would be affected", Entscheidung 168, Spielgestalter 26.12.2026): hat der Gegner diese Ability auf dem Brett, darf er sie schützen — die Sperre entfällt.
+    if (kopien.length && await engine.blessingAbilitySchutz(oi, { source: CARD_NAME, sourceOwner: pi }, { abilityName: genannt, owner: kopien[0].seite, heroIdx: kopien[0].heroIdx, zoneSlot: kopien[0].zoneIdx, zoneType: 'ability' })) {
+      engine.sync();
+      return true;
+    }
+    // Qualm auf jeder Kopie beim Gegner (auch an besiegten Helden).
     for (const k of kopien) {
       engine._broadcastEvent('play_zone_animation', { type: 'uncool_smoke', zoneType: 'ability', owner: k.seite, heroIdx: k.heroIdx, zoneSlot: k.zoneIdx, duration: SMOKE_MS });
     }
