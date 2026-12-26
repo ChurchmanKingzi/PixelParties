@@ -3623,7 +3623,7 @@ class GameEngine {
       if (g.cardName === hookCtx.cardName && !g.gefragt) {
         g.gefragt = true;
         g.beleg = g.wirdZurKarte ? null : await gewirktPreis.beginnen(this, { ...g, cardType: this._getCardDB()[g.cardName]?.cardType });
-        await gewirktPreis.bereit(this, g.beleg);
+        gewirktPreis.bereit(g.beleg);
         const r = await this.runHooks(hookName, hookCtx);
         await gewirktPreis.nachOnPlay(this, g.beleg);
         return r;
@@ -22180,7 +22180,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!this._inMctsSim && !this._fastMode) this.log('immediate_action_locked', { player: this.gs.players[_zusatzBeschwoerer]?.username, hero: null, by: rest.source || cardName });
       return null;
     }
-    // Aktionspreis des Heroes (Saint Nicolas): auch die Beschwörung „as an additional Action" ist eine Action mit ihm (wie `_castSpellImmediately`); übergeben nach der Landung (auch einer negierten),
+    // Aktionspreis des Heroes (Saint Nicolas): auch die Beschwörung „as an additional Action" ist eine Action mit ihm (wie `_castSpellImmediately`); übergeben vor der Landung (auch einer negierten),
     // ohne Creature zurück. Nicht bezahlt (keine Potion, abgelehnt) = nicht beschworen.
     if (alsZusatzaktion && !(await this.payHeroActionCost(playerIdx, heroIdx))) return null;
     // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion der Action Phase offen, nimmt diese Beschwörung sie (Beleg `haupt`, `zusatzaktionVorbuchen`).
@@ -22192,7 +22192,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _negMarken = [this.gs._spellNegatedByEffect, this.gs._negationWhole];
     delete this.gs._spellNegatedByEffect; delete this.gs._negationWhole;
     try {
-      ergebnis = await this._summonCreatureWithHooksKern(cardName, playerIdx, heroIdx, zoneSlot, rest);
+      ergebnis = await this._summonCreatureWithHooksKern(cardName, playerIdx, heroIdx, zoneSlot, alsZusatzaktion ? { ...rest, _aktionspreis: true } : rest);
     } finally {
       ['_spellNegatedByEffect', '_negationWhole'].forEach((k, i) => { if (_negMarken[i] === undefined) delete this.gs[k]; else this.gs[k] = _negMarken[i]; });
       _bezahlungZurueck();
@@ -22497,6 +22497,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         return { inst: _selbst, actualSlot: _selbst.zoneSlot, selbstGelegt: true };
       }
     }
+    await this._aktionspreisBeiLandung(playerIdx, heroIdx);
+    if (opts._aktionspreis && (this.gs.players[playerIdx]?.supportZones?.[heroIdx] || []).some(z => !(z || []).length)) await this.aktionspreisVorab(playerIdx, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
     this._auftrittSchrittNachKosten('summonCreatureWithHooks');   // ★ W65a: Kosten sind bezahlt, ab hier kein Abbruch mehr -> Auftritt vor der Landung
 
     const result = this.summonCreature(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, skipLog: opts.skipLog });
@@ -33071,6 +33073,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const _preisSeite = isSeat(this, config.heroOwner) ? config.heroOwner : playerIdx;
     const _zahltHier = !!(actionResult?.heroEffectActivation || actionResult?.abilityActivation) || (_typ && _typ !== 'Spell' && _typ !== 'Attack');
     if (_zahltHier && !(await this.payHeroActionCost(_preisSeite, heroIdx))) return { retry: true };
+    if (_zahltHier) this.aktionspreisBereit(_preisSeite, heroIdx);   // übergeben mit dem ersten Schritt der gewählten Aktion
     // Hauptaktion zuerst (Spielgestalter 14.12.2026): steht die Hauptaktion der Action Phase offen, nimmt die gewählte Aktion sie (Beleg `haupt`) — gemeldet als bezahlte
     // Aktion, keine Ladung; die gewährende Karte (Coffee, Junshi …) ist trotzdem benutzt.
     const ladung = config.ersatzhandlung && !this.hauptaktionZuerst(playerIdx) ? { pi: playerIdx, gebucht: false, fest: false }   // die negierte Action hat ihre Ladung schon verbraucht
@@ -33334,7 +33337,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         placeResult = await this.summonCreatureWithHooks(
           cardName, _leihSeite ?? playerIdx, heroIdx, zoneSlot,
           {
-            source: config.title, fromHand: true,
+            source: config.title, fromHand: true, _aktionspreis: true,
             hookExtras: { _isNormalSummon: true },
             // Diese Beschwörung IST eine Action (außer eine, die von sich aus Zusatzaktion ist): wird auch sie negiert, gewährt Off Duty wieder eine Ersatzaktion (Spielgestalter 23.12.2026)
             aktionBezahlt: !this.cardHasInherentAction(playerIdx, heroIdx, cardData, { heroOwner: _leihSeite ?? playerIdx, zoneSlot }),
@@ -34165,9 +34168,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_kettenNegiert) {
         // in der Kette negiert: der Rumpf läuft nie
       } else {
-        await gewirktPreis.bereit(this, _preis);
+        gewirktPreis.bereit(_preis);
+        const _aktionspreis = _mitPreis ? this.aktionspreisBereit(wirkerSeite, heroIdx) : null;   // Saint Nicolas
         await _pfeilGuss.rumpf(_onPlay);
         await gewirktPreis.nachOnPlay(this, _preis);
+        await gewirktPreis.nachOnPlay(this, _aktionspreis);
       }
       // Pfeile, die in DIESEM Kettenfenster einer Attack scharf wurden (Magic Topaz, Angelfeather Arrow …), gelten nur für sie (wie am Ende von `doPlaySpell`).
       if (cardData.cardType === 'Attack' && _pfeileVorher === 0 && ((hero._armedArrows || []).length > 0 || _pfeilGuss.neuePfeile())) await require('./_arrows-shared').clearArmedArrows(this, playerIdx);
@@ -40455,6 +40460,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       opts = { ...opts, hookExtras: { ...(opts.hookExtras || {}), ..._bezahlt } };
     }
+    await this._aktionspreisBeiLandung(feld, heroIdx);
 
     const source = opts.source || 'hand';
     const sourceName = opts.sourceName || 'Placement';
@@ -68027,8 +68033,39 @@ this._deathWatch = (this._deathWatchStack || []).length
    * übergeben, ohne Ablehnen. Ob er zahlen KANN, prüft das Angebot davor (`canPlayCard`).
    */
   async _aktionspreisNachholen(seite, heroIdx) {
+    const v = this._aktionspreisSchon;
+    this._aktionspreisSchon = null;
+    if (v && v.seite === seite && v.heroIdx === heroIdx && v.turn === this.gs.turn) return;   // schon vor der Landung übergeben (`aktionspreisSofort`)
+    await this._aktionspreisEinziehen(seite, heroIdx);
+  }
+
+  /**
+   * Eine Karte, die ihre Creature „as an additional Action" selbst setzt und das mit `meldeBeschwoerungAlsAktion`/`meldeNegierteBeschwoerung` meldet: Preis jetzt einziehen, vor der Landung
+   * (Spielgestalter 26.12.2026). Die Meldung zieht ihn dann nicht noch einmal ein. Mit abbrechbaren Beschwörungskosten in der Landung: `mitAktionspreis(seite, heroIdx, () => engine.summon…)`.
+   */
+  async aktionspreisSofort(seite, heroIdx) {
+    if (await this._aktionspreisEinziehen(seite, heroIdx) === 'gemerkt') await this._delay(700);   // bis die Potion gelandet ist
+    this._aktionspreisSchon = { seite, heroIdx, turn: this.gs.turn };
+  }
+
+  async mitAktionspreis(seite, heroIdx, landen) {
+    const vorher = this._aktionspreisLandung;
+    this._aktionspreisSchon = null;
+    this._aktionspreisLandung = { seite, heroIdx };
+    try { return await landen(); } finally { this._aktionspreisLandung = vorher; }
+  }
+
+  async _aktionspreisBeiLandung(seite, heroIdx) {
+    const l = this._aktionspreisLandung;
+    if (!l || l.seite !== seite || l.heroIdx !== heroIdx) return;
+    this._aktionspreisLandung = null;
+    await this.aktionspreisSofort(seite, heroIdx);
+  }
+
+  async _aktionspreisEinziehen(seite, heroIdx) {
     const r = await this._runHeroActionHook(seite, heroIdx, 'payHeroActionCost', { pflicht: true });
-    if (r) await this.commitHeroActionCost(seite, heroIdx);
+    if (r) await this._runHeroActionHook(seite, heroIdx, 'commitHeroActionCost');
+    return r;
   }
 
   /**
@@ -68075,15 +68112,30 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async payHeroActionCost(playerIdx, heroIdx) {
+    if (this._gewirktBelege?.length) await gewirktPreis.jetzt(this);   // eine äußere Karte wartet noch auf ihren ersten Schritt: das hier ist er
     const r = await this._runHeroActionHook(playerIdx, heroIdx, 'payHeroActionCost');
     // No method → no cost → action proceeds.
-    return r === undefined ? true : !!r;
+    if (r === undefined) return true;
+    if (r) gewirktPreis.aktionBeginnen(this, { seite: playerIdx, heroIdx, gemerkt: r === 'gemerkt', uebergeben: () => this._runHeroActionHook(playerIdx, heroIdx, 'commitHeroActionCost') });
+    return !!r;
   }
   async commitHeroActionCost(playerIdx, heroIdx) {
-    await this._runHeroActionHook(playerIdx, heroIdx, 'commitHeroActionCost');
+    await gewirktPreis.aktionFertig(this, playerIdx, heroIdx);
   }
   async refundHeroActionCost(playerIdx, heroIdx) {
-    await this._runHeroActionHook(playerIdx, heroIdx, 'refundHeroActionCost');
+    if (await gewirktPreis.aktionZurueck(this, playerIdx, heroIdx)) await this._runHeroActionHook(playerIdx, heroIdx, 'refundHeroActionCost');
+  }
+
+  /** Die Karte löst ab jetzt auf: der Aktionspreis (Saint Nicolas) wird mit ihrem ersten Schritt übergeben, davor kann sie noch abgebrochen werden. Liefert den Beleg (`gewirktPreis.nachOnPlay`). */
+  aktionspreisBereit(seite, heroIdx) {
+    const b = gewirktPreis.aktionsBeleg(this, seite, heroIdx);
+    if (b) { b.bereit = true; b.gezeigt = true; }
+    return b;
+  }
+
+  /** Den Aktionspreis JETZT übergeben, bevor die Creature landet bzw. der Effekt wirkt (kein Abbruch mehr möglich). `gezeigt`: die Karte erscheint gerade beim Gegner. */
+  async aktionspreisVorab(seite, heroIdx, { gezeigt = false } = {}) {
+    await gewirktPreis.aktionVorab(this, seite, heroIdx, gezeigt);
   }
 
   /**

@@ -454,15 +454,15 @@ module.exports = {
         const beschwoeren = async () => {
           if (c.vorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
-            const vInst = await engine.summonFromCreation(pi, c.name, chosenSlot.heroIdx, chosenSlot.slotIdx, {
+            const vInst = await engine.mitAktionspreis(chosenSlot.owner, chosenSlot.heroIdx, () => engine.summonFromCreation(pi, c.name, chosenSlot.heroIdx, chosenSlot.slotIdx, {
               source: CARD_NAME,
               hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true, _festeZone: true, ...(direkt ? { _summonedByPlayer: pi } : {}) },
               ...(chosenSlot.owner !== pi ? { heldSeite: chosenSlot.owner } : {}),
               ...(direkt ? { summonOpts: { controller: chosenSlot.owner, _stapelBesitzer: pi } } : {}),
-            });
+            }));
             summonResult = vInst ? { inst: vInst } : null;
           } else {
-            summonResult = await engine.summonCreatureWithHooks(
+            summonResult = await engine.mitAktionspreis(chosenSlot.owner, chosenSlot.heroIdx, () => engine.summonCreatureWithHooks(
               c.name, chosenSlot.owner, chosenSlot.heroIdx, chosenSlot.slotIdx,
               {
                 source: CARD_NAME,
@@ -470,7 +470,7 @@ module.exports = {
                 ...(direkt ? { _stapelBesitzer: pi } : {}),
                 hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true, _festeZone: true, ...(direkt ? { _summonedByPlayer: pi } : {}) },
               },
-            );
+            ));
           }
         };
         try {

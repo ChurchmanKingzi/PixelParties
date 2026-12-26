@@ -216,11 +216,11 @@ module.exports = {
       .some(z => z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx && (z.owner ?? pi) === seite);
     if (!frei) return true;   // Preis ist bezahlt, die Zone ist weg — verfällt
 
-    const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
+    const res = await engine.mitAktionspreis(seite, ziel.heroIdx, () => engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
       mode: 'summon', source: CARD_NAME,
       hookExtras: { _isNormalSummon: false },
       ...(seite !== pi ? { heldSeite: seite } : {}),
-    });
+    }));
     if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, seite, { eigenerPreis: true });   // der Preis ist die Area: auch in der Action Phase nie die Hauptaktion
     else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME, seite);
     engine.sync();

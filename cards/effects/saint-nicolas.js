@@ -36,19 +36,18 @@
 //          stays in the player's hand at this
 //          point — no transfer yet.
 //
-//       c. `commitHeroActionCost` (action performed,
-//          even if negated — ruling 23.12.2026)
-//          OR `refundHeroActionCost` (action
-//          cancelled): the engine
-//          calls the appropriate one from
-//          doPlaySpell / doPlayCreature /
-//          doActivateAbility after the action's
-//          outcome is known. Commit transfers the
-//          escrowed Potion to opp's hand
-//          (concurrent with the action's
-//          animations); refund just clears the
-//          escrow marker, leaving the Potion in
-//          hand.
+//       c. `commitHeroActionCost` transfers the
+//          escrowed Potion to opp's hand BEFORE the
+//          action resolves (Spielgestalter
+//          26.12.2026, like Santa Klaus): once the
+//          card is shown to the opponent and can no
+//          longer be cancelled, resp. right before a
+//          Creature lands. The engine drives this
+//          (`_gewirkt-preis-shared.js`); a negated
+//          action still pays (ruling 23.12.2026).
+//          `refundHeroActionCost` (action cancelled)
+//          just clears the escrow marker, leaving
+//          the Potion in hand.
 //
 //  Tactical loop: opp uses a Potion → my Saint
 //  Nicolas's aura redirects it to my hand → I
@@ -217,8 +216,9 @@ module.exports = {
    * (marked in hand) but not yet transferred.
    *
    * Returns false on player cancel → engine refuses the action.
-   * Returns true on commit → engine resolves the action, then calls
-   * commitHeroActionCost (success) or refundHeroActionCost (failure).
+   * Returns 'gemerkt' (true when nothing is owed) → the engine calls
+   * commitHeroActionCost before the action resolves, or
+   * refundHeroActionCost if it is cancelled first.
    */
   async payHeroActionCost(ctx) {
     const engine = ctx._engine;
@@ -275,15 +275,13 @@ module.exports = {
       vorher: ps._stNicolasEscrow || null,
     };
     engine.sync();
-    return true;
+    return 'gemerkt';   // etwas versprochen: die Engine uebergibt es vor der Wirkung (`true` = nichts zu zahlen)
   },
 
   /**
-   * Phase c-success — action resolved. Transfer the escrowed Potion
-   * to opp's hand. The transfer's pile-flight animation runs while
-   * the action's downstream hooks / animations are still finishing,
-   * so the visual reads as "Potion changes hands as the action
-   * resolves" (concurrent, not strictly atomic).
+   * Phase c — transfer the escrowed Potion to opp's hand. Called once
+   * the action is committed and BEFORE it resolves; its steps and
+   * animations wait until the Potion has arrived.
    */
   async commitHeroActionCost(ctx) {
     const engine = ctx._engine;
