@@ -1,15 +1,15 @@
 // ═══════════════════════════════════════════
 //  CPU-LEITPLANKE: Structure Deck „Depths of the Cosmos" (Blackstache, Argos, Cooldin) und jedes andere Argos-Deck ohne Alice mit Analyzer im Deck
 //
-//  Baut auf den Regeln des Kampagnen-Bosses auf (`_leitplanke-cosmic-observer.js`: Counter-Reserve, Umschichten, Tokens legen, Gerrymander,
-//  Token-Schaden) und setzt darüber, was dieses Deck anders macht. Vorgaben des Spielgestalters (26.12.2026):
+//  Spielgestalter 26.12.2026: „Die Regeln, die für das andere Cosmic-Deck schon gelten, sollten, sofern applicable, auch für das Structure Deck gelten!" — darum entscheidet überall
+//  `_leitplanke-cosmic-observer.js` (Rangliste, Counter-Reserve, Umschichten, Tokens legen, Gerrymander, Token-Schaden, Mulligan, Idol-Gold, Life-Searcher nie aus der Hand).
+//  Hier steht nur, was für dieses Deck anders vorgegeben ist oder beim Boss fehlt (alle Vorgaben 26.12.2026):
 //   · Siegplan: so früh wie möglich so viele Invader Tokens wie möglich.
-//   · Life-Searcher ist allgemein niedrige Priorität — nur, wenn sonst nichts zu legen ist (liegt er, wird er zum Invader und bringt damit zwei Tokens).
-//   · Summoning Magic 3 nebenbei: erst Argos auf 2, dann Blackstache auf 1, dann erst höher.
-//   · Cooldin legt The Cosmic Depths trotzdem immer, auch wenn der Gegner sie mitbenutzt.
-//
-//  Dazu, aus der Beobachtung (48 Partien): The Cosmic Depths jede Runde nutzen (Futter: Invader und überzählige Karten von der Hand); kein Zug ohne
-//  Beschwörung, solange eine Creature auf der Hand liegt; Argos' letzte freie Zone freihalten; Deepsea Idol und Cosmic Malfunction wirklich spielen.
+//   · Tokens zuerst in die Zonen des GEGNERS (er kann dann nichts mehr beschwören) — außer gegen Alice oder Decks, die eigene Creatures opfern können: dann Boss-Regel 7 (eigene zuerst).
+//   · Summoning Magic 3 ist erlaubt, aber nur nebenbei: erst Argos auf 2, dann Blackstache auf 1.
+//   · Cooldin legt The Cosmic Depths immer, auch wenn der Gegner sie mitbenutzt; ihr Effekt läuft jede Runde (Futter: Invader und überzählige Handkarten).
+//  Aus der Beobachtung: kein Zug ohne Beschwörung, solange eine Creature auf der Hand liegt; Argos' letzte freie Zone freihalten; Deepsea Idol und Cosmic Malfunction wirklich spielen;
+//  einen gestohlenen Analyzer/Gatherer zurückholen (mit eigenen Countern ist der Gegner gegen Tokens immun).
 // ═══════════════════════════════════════════
 
 'use strict';
@@ -20,7 +20,7 @@ const ARGOS = 'Argos, the Eye of the Cosmos', ALICE = 'Alice, the Puppeteer Girl
 const ANALYZER = 'Analyzer from the Cosmic Depths', GATHERER = 'Gatherer from the Cosmic Depths', LIFE = 'Life-Searcher from the Cosmic Depths', INVADER = 'Invader from the Cosmic Depths';
 const GERRY = 'Gerrymander', TOKEN = 'Invader Token', AREA = 'The Cosmic Depths', MALF = 'Cosmic Malfunction', DIVINE = 'Divine Gift of the Guardian', IDOL = 'Deepsea Idol';
 const SM = 'Summoning Magic', ALCHEMY = 'Alchemy', GLOVE = 'Magnetic Glove', MAGPOTION = 'Magnetic Potion', GEAR = 'Dark Gear', COFFEE = 'Coffee', RESUS = 'Resuscitation Potion';
-const LEGBAR = [ANALYZER, GATHERER, GERRY, LIFE];   // aus der Hand beschwörbar (Invader nur über Argos und Life-Searcher)
+const LEGBAR = [ANALYZER, GATHERER, GERRY];   // aus der Hand beschwören wir nur diese (Life-Searcher nie, Boss-Regel 4; Invader nur über Argos und Life-Searcher)
 
 const spieler = (engine, pi) => engine.gs.players[pi];
 const hand = (engine, pi) => spieler(engine, pi).hand || [];
@@ -45,20 +45,18 @@ function kannBeschwoeren(engine, pi, hi, name) {
 }
 const wirte = (engine, pi, name) => (spieler(engine, pi).heroes || []).map((_, i) => i).filter(i => kannBeschwoeren(engine, pi, i, name));
 
-/** Wert einer weiteren Creature dieses Namens auf unserem Brett — gemessen daran, wie schnell daraus Invader Tokens werden. */
-function rang(engine, pi, name) {
-  const n = eigene(engine, pi, name);
-  switch (name) {
-    case ANALYZER: return n === 0 ? 100 : n === 1 ? 75 : 50;                                     // legt die Tokens, sammelt selbst
-    case GATHERER: return n === 0 ? 85 : n === 1 ? 55 : 30;                                      // sammelt und schiebt auf den Analyzer
-    case INVADER: return n === 0 ? 90 : 0;                                                       // zwei Tokens sofort
-    case GERRY: return n > 0 ? 5 : tokens(engine) > 0 ? 82 : 40;                                 // zwingt den Gegner in den Token-Schaden: erst mit Tokens wichtig
-    case LIFE: return n === 0 ? 20 : 5;
-    default: return undefined;
-  }
+const rang = (engine, pi, name) => Observer.rangVon(engine, pi, name);
+
+/** Kann der Gegner beliebige eigene Creatures opfern? Nur offen Sichtbares: Heroes, Abilities, Brett, Ablage- und Löschstapel. */
+const OPFERT = /sacrific\w*\s+(?:(?:a|an|another|one or more|\d+(?: or more)?|up to \d+)\s+)?(?:other\s+)?(?:Creatures?|targets?)\b/i;
+function gegnerOpfert(engine, pi) {
+  const oi = engine.opponentOf(pi), ps = spieler(engine, oi), D = engine._getCardDB();
+  const offen = [...(ps.heroes || []).map(h => h?.name), ...(ps.abilityZones || []).flat(2), ...(ps.discardPile || []), ...(ps.deletedPile || []),
+    ...engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.originalOwner === oi).map(c => c.name)];
+  return [...new Set(offen)].some(n => n && OPFERT.test(D[n]?.effect || ''));
 }
-// Der Boss-Baustein rechnet Argos' Platzierung mit seiner eigenen Rangliste; für dieses Deck gilt die hier.
-Observer.registriereRang((engine, pi, name) => (gilt(engine, pi) ? rang(engine, pi, name) : undefined));
+/** Tokens zuerst zum Gegner? Nicht gegen eine lebende Alice (gleichnamige Creatures teilen sich dort eine Zone) und nicht, wenn er die Tokens opfern könnte. */
+const tokensZumGegner = (engine, pi) => !(spieler(engine, engine.opponentOf(pi)).heroes || []).some(h => (h?.baseName || h?.name) === ALICE && h.hp > 0) && !gegnerOpfert(engine, pi);
 
 // ── Handkarten ───────────────────────────────────────────────────────────────
 
@@ -71,12 +69,10 @@ function behalten(engine, pi, n) {
     case AREA: return areaLiegt(engine, pi) || (C >= 0 && lebt(ps.heroes[C])) ? 3 : 60;           // Cooldin holt sie selbst
     case ANALYZER: return 95 - 8 * (da - 1);
     case GATHERER: return 85 - 12 * (da - 1);
-    case GERRY: return (eigene(engine, pi, GERRY) ? 20 : 60) - 25 * (da - 1);
+    case GERRY: return (eigene(engine, pi, GERRY) ? 20 : 90) - 60 * (da - 1);
     case SM: return smNutzen(engine, pi) - 15 * (da - 1);
     case ALCHEMY: return (C >= 0 && lebt(ps.heroes[C]) && abilityStufe(engine, pi, C, ALCHEMY) < 3 ? 55 : 10) - 12 * (da - 1);
-    case MALF: return (eigene(engine, pi, INVADER) ? 50 : 30) - 18 * (da - 1);
-    case DIVINE: return 48;
-    case IDOL: return 46 - 32 * (da - 1);
+    case MALF: case DIVINE: case IDOL: return (LEGBAR.concat(TOKEN, INVADER).some(c => eigene(engine, pi, c)) ? 72 : 46) - 34 * (da - 1);   // Schutzkarten zuletzt (Boss-Regel 8), Doppelte sind Futter
     case COFFEE: return (ps.heroes || []).some(h => lebt(h) && (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.negated)) ? 60 : 12;
     case GLOVE: return (ps.gold || 0) >= 6 ? 70 : 38;
     case GEAR: return 30 - 12 * (da - 1);
@@ -96,7 +92,7 @@ const nachWert = (engine, pi, idx) => (idx || hand(engine, pi).map((_, i) => i))
 /** Wie dringend auf die Hand (Magnetic Glove, Magnetic Potion, Life-Searcher)? Nur, was von dort gespielt werden kann. */
 function bedarf(engine, pi, n) {
   const H = hand(engine, pi), db = engine._getCardDB();
-  if (LEGBAR.includes(n) && n !== LIFE) return H.includes(n) ? 20 : rang(engine, pi, n) * (wirte(engine, pi, n).length || (n === GATHERER && H.includes(SM)) ? 1 : 0.3);
+  if (LEGBAR.includes(n)) return H.includes(n) ? 20 : rang(engine, pi, n) * (wirte(engine, pi, n).length || (n === GATHERER && H.includes(SM)) ? 1 : 0.3);
   if (n === SM) return H.includes(SM) ? 10 : smNutzen(engine, pi) - (H.some(c => c === ANALYZER || c === GERRY) ? 5 : 35);
   if (n === MALF) return eigene(engine, pi, INVADER) && !H.includes(MALF) ? 45 : 15;
   if (n === LIFE || n === INVADER || n === AREA) return 1;
@@ -111,10 +107,9 @@ function veto(engine, pi, a) {
   if (!ps) return false;
   if (a.art === 'karte') {
     if (n === AREA) return heldIdx(engine, pi, COOLDIN) >= 0 && lebt(ps.heroes[heldIdx(engine, pi, COOLDIN)]);   // keine Aktion dafür: Cooldin legt sie gratis
-    if (n === LIFE && hand(engine, pi).some(c => c !== LIFE && LEGBAR.includes(c) && wirte(engine, pi, c).length)) return true;   // nur, wenn sonst nichts geht
     // Argos' letzte freie Zone gehört seiner eigenen Platzierung, solange ein anderer Hero beschwören kann.
     if (LEGBAR.includes(n) && a.heroIdx === heldIdx(engine, pi, ARGOS) && freieZonen(engine, pi, a.heroIdx) <= 1) return wirte(engine, pi, n).some(i => i !== a.heroIdx);
-    return false;
+    return Observer.veto(engine, pi, a);
   }
   if (a.art === 'faehigkeitAnlegen' && n === SM) {
     const A = heldIdx(engine, pi, ARGOS), st = abilityStufe(engine, pi, a.heroIdx, SM), argosBraucht = A >= 0 && lebt(ps.heroes[A]) && abilityStufe(engine, pi, A, SM) < 2 && !ps.abilityGivenThisTurn?.[A];
@@ -123,14 +118,12 @@ function veto(engine, pi, a) {
     return st >= 2 && smNutzen(engine, pi) > 30;                                                  // Stufe 3 nebenbei, wenn sonst nichts fehlt
   }
   if (a.art === 'faehigkeit' && n === 'Leadership') return !hand(engine, pi).some(c => behalten(engine, pi, c) < 40);
-  // Die Goldreserve für Deepsea Idol (Boss-Regel 8) erst, wenn Tokens liegen — vorher ist jede Karte mehr wert.
-  if ((a.art === 'faehigkeit' || a.art === 'artefakt') && tokens(engine) === 0) return false;
   return Observer.veto(engine, pi, a);
 }
 
 function vorrang(engine, pi, a) {
   const n = a?.cardName;
-  if (a?.art === 'karte') return LEGBAR.includes(n) ? Math.max(1, Math.round(rang(engine, pi, n) / 10)) : 0;   // immer eine Creature, die beste zuerst
+  if (a?.art === 'karte') return LEGBAR.includes(n) ? Observer.vorrang(engine, pi, a) || 1 : 0;   // Reihenfolge wie beim Boss, aber nie ein Zug ohne Beschwörung
   if (a?.art === 'areaEffekt') return n === AREA ? 1 : 0;
   if (a?.art === 'artefakt') return n === GLOVE ? 1 : 0;
   if (a?.art === 'faehigkeit') return n === 'Leadership' ? 1 : 0;                                 // das Veto oben hat schon „lohnt nicht" gesagt
@@ -154,7 +147,8 @@ function antwort(engine, pi, pd) {
   if (t === 'pickHandCard' && titel === INVADER) {   // Abwurf-Schaden 80 je Stufe: der stärkste entbehrliche Spell
     const D = engine._getCardDB(), l = nachWert(engine, pi, pd.eligibleIndices);
     const st = (x) => engine.spellStufeUeberall(D[x.n], pi, 'hand') || 0;
-    const x = l.filter(y => st(y) > 0).sort((a, b) => st(b) - st(a) || a.w - b.w)[0];
+    const x = l.filter(y => st(y) > 0 && (y.w < 72 || engine.gs.players[engine.opponentOf(pi)].heroes.some(h => lebt(h) && h.hp <= 80 * st(y))))   // die letzte Schutzkarte nur für einen Kill
+      .sort((a, b) => st(b) - st(a) || a.w - b.w)[0];
     return x ? { cardName: x.n, handIndex: x.i } : null;
   }
   if (t === 'cardGallery' && titel === AREA) return galerie(engine, pi, pd, n => rang(engine, pi, n) ?? 10);
@@ -165,16 +159,13 @@ function antwort(engine, pi, pd) {
     return z ? { heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.owner != null ? { owner: z.owner } : {}) } : undefined;
   }
   if (t === 'zonePick' && (titel === ANALYZER || titel === INVADER)) {
-    // Tokens nie in Argos' letzte freie Zone und nie in die letzte freie Zone überhaupt, in der wir noch beschwören können — dann lieber zum Gegner.
-    const A = heldIdx(engine, pi, ARGOS), frei = (z) => freieZonen(engine, pi, z.heroIdx);
-    const ohne = (pd.zones || []).filter(z => (z.owner ?? pi) !== pi || !lebt(spieler(engine, pi).heroes[z.heroIdx]) || z.heroIdx !== A || frei(z) > 1);
-    if (process.env.PP_COSMOS_TOK) {   // Variante: Cooldins Zonen, dann blockieren die Tokens den Gegner
-      const C = heldIdx(engine, pi, COOLDIN), bei = ohne.filter(z => (z.owner ?? pi) === pi && (z.heroIdx === C || !lebt(spieler(engine, pi).heroes[z.heroIdx])));
-      const dort = ohne.filter(z => (z.owner ?? pi) !== pi && lebt(engine.gs.players[z.owner].heroes[z.heroIdx])).sort((a, b) => freieZonen(engine, a.owner, a.heroIdx) - freieZonen(engine, b.owner, b.heroIdx));
-      const w = process.env.PP_COSMOS_TOK === '2' ? dort[0] || bei[0] : bei[0] || dort[0];
-      if (w) return { heroIdx: w.heroIdx, slotIdx: w.slotIdx, owner: w.owner ?? pi };
+    if (tokensZumGegner(engine, pi)) {   // erst die Heroes, die beschwören können, und dort, wo am wenigsten frei ist: so ist die Seite am schnellsten dicht
+      const oi = engine.opponentOf(pi), sm = (z) => abilityStufe(engine, oi, z.heroIdx, SM);
+      const w = (pd.zones || []).filter(z => (z.owner ?? pi) === oi && lebt(spieler(engine, oi).heroes[z.heroIdx])).sort((a, b) => sm(b) - sm(a) || freieZonen(engine, oi, a.heroIdx) - freieZonen(engine, oi, b.heroIdx))[0];
+      if (w) return { heroIdx: w.heroIdx, slotIdx: w.slotIdx, owner: oi };
+      const A = heldIdx(engine, pi, ARGOS), ohne = (pd.zones || []).filter(z => z.heroIdx !== A || (z.owner ?? pi) !== pi || !lebt(spieler(engine, pi).heroes[A]) || freieZonen(engine, pi, A) > 1);
+      if (ohne.length) return Observer.antwort(engine, pi, { ...pd, zones: ohne });
     }
-    if (ohne.length) return Observer.antwort(engine, pi, { ...pd, zones: ohne });
   }
   return Observer.antwort(engine, pi, pd);
 }
@@ -199,14 +190,6 @@ function ziel(engine, pi, { validTargets, config } = {}) {
     const x = l.filter(y => y.hp <= dmg).sort((a, b) => b.hp - a.hp)[0] || l.sort((a, b) => a.hp - b.hp)[0];
     return x ? [x.t.id] : undefined;
   }
-  if (process.env.PP_COSMOS_ZIEL && config?.title === TOKEN) {   // Variante: der wertvollste Hero, der in dieser Runde noch fällt; sonst Wert je Lebenspunkt
-    const l = (validTargets || []).filter(t => t.type === 'hero' && t.owner !== pi).map(t => {
-      let w = 0; try { w = require('./_cpu').cpuHeroWert(engine, t.owner, t.heroIdx) || 0; } catch { /* nur Rangfolge */ }
-      return { t, hp: engine.gs.players[t.owner].heroes[t.heroIdx].hp, w: Math.max(1, w) };
-    });
-    const offen = 50 * tokens(engine), x = l.filter(y => y.hp <= offen).sort((a, b) => b.w - a.w)[0] || l.sort((a, b) => b.w / b.hp - a.w / a.hp)[0];
-    if (x) return [x.t.id];
-  }
   return Observer.ziel(engine, pi, { validTargets, config });
 }
 
@@ -216,5 +199,5 @@ module.exports = {
   beansprucht: (engine, pi, pd) => antwort(engine, pi, pd) !== undefined,
   mulligan: Observer.mulligan, gerryAntwort: Observer.gerryAntwort, abwurfWert: Observer.abwurfWert,
   // Bausteine (Tests)
-  rang, behalten, bedarf, smNutzen, wirte,
+  rang, behalten, bedarf, smNutzen, wirte, gegnerOpfert, tokensZumGegner,
 };

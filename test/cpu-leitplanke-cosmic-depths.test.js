@@ -1,6 +1,6 @@
 'use strict';
-// Spielgestalter 26.12.2026 („Depths of the Cosmos"): so früh wie möglich so viele Invader Tokens wie möglich; Life-Searcher niedrige Priorität; Summoning Magic 3 nur nebenbei;
-// The Cosmic Depths spielen wir trotzdem immer.
+// Spielgestalter 26.12.2026 („Depths of the Cosmos"): so früh wie möglich so viele Invader Tokens wie möglich, zuerst in die Zonen des Gegners (außer gegen Alice und Opfer-Decks);
+// Summoning Magic 3 nur nebenbei; The Cosmic Depths immer. Sonst gelten die Regeln des Observer-Bosses.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { GameEngine } = require('../cards/effects/_engine');
@@ -38,22 +38,33 @@ test('Gilt für Argos ohne Alice; der Kampagnen-Boss behält sein Regelwerk und 
   assert.equal(Observer.gilt(boss, 0), true);
 });
 
-test('Rang: Analyzer zuerst, Life-Searcher zuletzt, Gerrymander erst mit Tokens', () => {
-  const leer = neu();
-  assert.ok(LP.rang(leer, 0, AN) > LP.rang(leer, 0, IN) && LP.rang(leer, 0, IN) > LP.rang(leer, 0, GA) && LP.rang(leer, 0, GA) > LP.rang(leer, 0, 'Gerrymander'));
-  assert.ok(LP.rang(leer, 0, 'Gerrymander') > LP.rang(leer, 0, LI));
-  const mit = neu({ brett: [[0, 0, AN], [2, 0, TOKEN]] });
-  assert.ok(LP.rang(mit, 0, 'Gerrymander') > LP.rang(mit, 0, AN), 'der zweite Analyzer wartet');
-  assert.equal(LP.rang(neu({ brett: [[0, 0, IN]] }), 0, IN), 0, 'nur einer erlaubt');
+test('Die Regeln des Bosses gelten: Rangliste, Mulligan, Life-Searcher nie aus der Hand, Token-Schaden auf den schwächsten Hero', () => {
+  const e = neu({ hand: [AN, LI] }), B = { [AN]: 100, Gerrymander: 100, [GA]: 80, [IN]: 70, [LI]: 10 };
+  for (const [n, w] of Object.entries(B)) assert.equal(LP.rang(e, 0, n), w, n);
+  assert.equal(LP.veto(neu({ hand: [LI], sm: [0, 3, 0] }), 0, { art: 'karte', cardName: LI, heroIdx: 1 }), true);
+  assert.equal(LP.mulligan(e, 0, [AN, 'Coffee']), 'keep');
+  assert.equal(LP.mulligan(e, 0, [LI, 'Coffee']), 'mulligan');
+  e.gs.players[1].heroes[1].hp = 120;
+  const ziele = [0, 1, 2].map(i => ({ id: `hero-1-${i}`, type: 'hero', owner: 1, heroIdx: i }));
+  assert.deepEqual(LP.ziel(e, 0, { validTargets: ziele, config: { title: TOKEN } }), ['hero-1-1']);
 });
 
-test('Kein Zug ohne Beschwörung: jede Creature hat Vorrang, Life-Searcher nur, wenn sonst nichts geht', () => {
-  const v = (n, o) => LP.veto(neu(o), 0, { art: 'karte', cardName: n, heroIdx: 1 });
-  assert.equal(v(LI, { hand: [LI, AN], sm: [0, 3, 0] }), true);
-  assert.equal(v(LI, { hand: [LI, IN], sm: [0, 3, 0] }), false);
-  const e = neu({ hand: [AN, GA] });
-  assert.ok(LP.vorrang(e, 0, { art: 'karte', cardName: AN }) > LP.vorrang(e, 0, { art: 'karte', cardName: GA }));
-  assert.ok(LP.vorrang(e, 0, { art: 'karte', cardName: LI }) > 0);
+test('Kein Zug ohne Beschwörung: jede legbare Creature hat Vorrang', () => {
+  const e = neu({ hand: [AN, GA, 'Gerrymander'], brett: [[0, 0, AN], [0, 1, GA], [0, 2, 'Gerrymander']] });
+  for (const n of [AN, GA, 'Gerrymander']) assert.ok(LP.vorrang(e, 0, { art: 'karte', cardName: n }) > 0, n);
+});
+
+test('Tokens zuerst zum Gegner, zum Beschwörer zuerst — nicht gegen Alice oder Opfer-Decks', () => {
+  const alle = [0, 1].flatMap(owner => [0, 1, 2].map(heroIdx => ({ owner, heroIdx, slotIdx: 0 })));
+  const wahl = (vorher = () => {}) => { const e = neu({ brett: [[1, 0, AN]] }); vorher(e.gs.players[1], e); return LP.antwort(e, 0, { type: 'zonePick', title: AN, zones: alle }); };
+  assert.equal(wahl().owner, 1);
+  assert.equal(wahl(g => { g.abilityZones[2][0] = [SM, SM]; }).heroIdx, 2, 'wer beschwören kann, wird zuerst dichtgemacht');
+  const eigene = (r) => { assert.equal(r.owner ?? 0, 0); assert.equal(r.heroIdx, 2, 'Boss-Regel 7: erst Cooldin'); };
+  eigene(wahl(g => { g.heroes[0].name = ALICE; }));
+  eigene(wahl(g => { g.heroes[0].name = 'Calamitusk, the Chaorc War Chief'; }));
+  eigene(wahl(g => { g.discardPile.push('Infected Greatmaw'); }));
+  assert.equal(wahl(g => { g.heroes[0].name = ALICE; g.heroes[0].hp = 0; }).owner, 1, 'eine besiegte Alice teilt keine Zonen mehr');
+  assert.equal(wahl(g => { g.mainDeck.push('Infected Greatmaw'); }).owner, 1, 'ins verdeckte Deck schaut die CPU nicht');
 });
 
 test('Argos behält seine letzte freie Zone, wenn ein anderer Hero beschwören kann', () => {
@@ -61,8 +72,8 @@ test('Argos behält seine letzte freie Zone, wenn ein anderer Hero beschwören k
   const v = (sm) => LP.veto(neu({ hand: [AN], brett: voll, sm }), 0, { art: 'karte', cardName: AN, heroIdx: 1 });
   assert.equal(v([1, 2, 0]), true);
   assert.equal(v([0, 2, 0]), false, 'sonst verfiele die Aktion');
-  const zonen = [{ owner: 0, heroIdx: 1, slotIdx: 2 }, { owner: 1, heroIdx: 0, slotIdx: 0 }];
-  assert.equal(LP.antwort(neu({ brett: voll }), 0, { type: 'zonePick', title: AN, zones: zonen }).owner, 1, 'lieber beim Gegner als in Argos’ letzter Zone');
+  const zonen = [{ owner: 0, heroIdx: 1, slotIdx: 2 }, { owner: 0, heroIdx: 0, slotIdx: 0 }];
+  assert.equal(LP.antwort(neu({ brett: voll }), 0, { type: 'zonePick', title: AN, zones: zonen }).heroIdx, 0);
 });
 
 test('The Cosmic Depths: immer nutzen, Futter ist der Invader; keine Aktion dafür ausgeben', () => {
@@ -82,17 +93,19 @@ test('Summoning Magic: erst Argos auf 2, dann Blackstache, Stufe 3 nur nebenbei'
   assert.equal(v(1, [1, 2, 0]), false);
 });
 
-test('Schutz wird gespielt; die Goldreserve für Deepsea Idol gilt erst mit Tokens', () => {
+test('Schutz wird gespielt; 4 Gold bleiben für Deepsea Idol, sobald zwei eigene Creatures liegen', () => {
   const e = neu({ hand: ['Deepsea Idol', MALF], gold: 4 });
   for (const title of ['Deepsea Idol', MALF]) assert.equal(LP.antwort(e, 0, { type: 'confirm', title }).confirmed, true);
   const alchemy = (brett) => { const x = neu({ hand: ['Deepsea Idol'], gold: 4, brett }); x.gs.players[0].abilityZones[2][0] = ['Alchemy', 'Alchemy']; return LP.veto(x, 0, { art: 'faehigkeit', cardName: 'Alchemy', heroIdx: 2 }); };
-  assert.equal(alchemy([[0, 0, AN], [1, 0, GA]]), false);
-  assert.equal(alchemy([[0, 0, AN], [2, 0, TOKEN]]), true);
+  assert.equal(alchemy([[0, 0, AN]]), false);
+  assert.equal(alchemy([[0, 0, AN], [1, 0, GA]]), true);
 });
 
 test('Invader wirft den stärksten Spell ab und trifft einen Hero, am liebsten tödlich', () => {
-  const e = neu({ hand: [AREA, MALF, SM], brett: [[0, 0, IN]] });
-  assert.equal(LP.antwort(e, 0, { type: 'pickHandCard', title: IN, eligibleIndices: [0, 1] }).cardName, MALF);
+  const e = neu({ hand: [AREA, MALF, SM], brett: [[0, 0, IN]] }), wurf = () => LP.antwort(e, 0, { type: 'pickHandCard', title: IN, eligibleIndices: [0, 1] }).cardName;
+  assert.equal(wurf(), AREA, 'die letzte Schutzkarte bleibt');
+  e.gs.players[1].heroes[2].hp = 150;
+  assert.equal(wurf(), MALF, 'außer für einen Kill');
   e.gs.players[1].heroes[2].hp = 150;
   const ziele = [0, 1, 2].map(i => ({ id: `hero-1-${i}`, type: 'hero', owner: 1, heroIdx: i }));
   assert.deepEqual(LP.ziel(e, 0, { validTargets: ziele, config: { title: IN, description: 'Deal 160 damage to which target?' } }), ['hero-1-2']);
