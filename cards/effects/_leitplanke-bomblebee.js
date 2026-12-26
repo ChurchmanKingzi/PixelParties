@@ -463,9 +463,14 @@ function eigeneSurprises(engine, pi) {
   }
   return out.sort((a, b) => a.wert - b.wert);
 }
+/** Freiwillig ziehen? Je voller die Hand, desto früher ist Schluss — in langen Partien verlor das Deck sonst mit 15 Karten auf der Hand am leeren Deck. */
+function deckReicht(engine, pi, grenze) {
+  const h = hand(engine, pi).filter(n => n !== BLADE).length;
+  return (spieler(engine, pi).mainDeck || []).length >= grenze + 2 * Math.max(0, h - 7);
+}
 function mizuneLohnt(engine, pi) {
-  const s = eigeneSurprises(engine, pi)[0], ps = spieler(engine, pi);
-  if (!s || (ps.mainDeck || []).length < DECK_MIZUNE) return false;
+  const s = eigeneSurprises(engine, pi)[0];
+  if (!s || !deckReicht(engine, pi, DECK_MIZUNE)) return false;
   const h = hand(engine, pi).filter(n => n !== BLADE).length;
   return s.wert < (h >= 14 ? 10 : h >= 10 ? 25 : 45);
 }
@@ -524,7 +529,7 @@ function puppenWahl(engine, pi) {
   if (nutzbar(BRAMMI) && deck > DECK_SUCHE) W[BRAMMI] = 15 + Math.max(...[...new Set(ps.mainDeck)].map(n => bedarf(engine, pi, n)));
   // Saras: vier Karten, eine weg — stark mit kleiner Hand, wertlos mit voller, tabu bei dünnem Deck.
   const h = H.filter(n => n !== BLADE).length;
-  if (nutzbar(SARAS) && deck >= DECK_SARAS) W[SARAS] = (h <= 5 ? 145 : h <= 8 ? 115 : h <= 11 ? 70 : 25) * (deck < 26 ? 0.6 : 1);
+  if (nutzbar(SARAS) && deckReicht(engine, pi, DECK_SARAS)) W[SARAS] = (h <= 5 ? 145 : h <= 8 ? 115 : h <= 11 ? 70 : 25) * (deck < 26 ? 0.6 : 1);
   // Pavi: eine Bomblebee mehr, VOR Cluster (danach ist Beschwören gesperrt) und nur, wenn für Aktion und Cluster trotzdem noch Bienen und Zonen bleiben.
   // Unter Flashbang („your turn ends after your first Action") wäre Pavis Beschwörung die Aktion und der Zug vorbei — dann lieber normal beschwören, mit Cluster.
   if (nutzbar(PAVI) && !ps.summonLocked && !ps._flashbangedDebuff) {
@@ -589,7 +594,7 @@ function veto(engine, pi, a) {
       return !w || w.token !== n || !puppeDran(engine, pi, w);
     }
     case 'faehigkeit':
-      return n === INVENTING && ((ps.mainDeck || []).length < DECK_INVENTING || !(hand(engine, pi).length && billigster(engine, pi) < 50));
+      return n === INVENTING && (!deckReicht(engine, pi, DECK_INVENTING) || !(hand(engine, pi).length && billigster(engine, pi) < 50));
     case 'faehigkeitAnlegen': {
       if (n !== SM) return false;
       const W = wirte(engine, pi), offen = W.filter(hi => smStufe(engine, pi, hi) < 2 && !ps.abilityGivenThisTurn?.[hi]);
@@ -646,6 +651,7 @@ function antwort(engine, pi, pd) {
   const t = pd?.type, titel = pd?.title;
   if (t === 'confirm') {
     if (titel === VERMIN) return verminJetzt(engine, pi, pd.showCard) ? { confirmed: true } : null;
+    if (titel === IDOL) return { confirmed: true };   // das Fenster geht nur auf, wenn mindestens zwei eigene Creatures getroffen würden
     if (titel === FUSE) return fuseJetzt(engine, pi) ? { confirmed: true } : null;
     if (titel === CLUSTER) return clusterJetzt(engine, pi, /^(.*) was summoned!/.exec(pd.message || '')?.[1]) ? { confirmed: true } : null;
     if (titel === CLOWN) {   // die Karte legt dem Gegner eine Creature derselben Stufe hin — nie Bomblebee oder Carpet Bomblebee, die schössen dann auf uns
@@ -772,5 +778,5 @@ module.exports = {
   gilt, veto, vorrang, antwort, beansprucht, ziel, mulligan,
   handwert: (engine, pi, name) => (name === BLADE ? 0 : undefined),
   // Bausteine (Tests)
-  kette, lage, puppenWahl, puppeDran, fuseJetzt, hindJetzt, golemOpfer, piranhasJetzt, verminJetzt, clusterJetzt, clusterLinie, besteLinie, bedarf, behalten, ueberraschungPasst, shishiWahl, eigeneSurprises, mizuneLohnt,
+  kette, lage, puppenWahl, puppeDran, fuseJetzt, hindJetzt, golemOpfer, piranhasJetzt, verminJetzt, clusterJetzt, clusterLinie, besteLinie, bedarf, behalten, deckReicht, ueberraschungPasst, shishiWahl, eigeneSurprises, mizuneLohnt,
 };

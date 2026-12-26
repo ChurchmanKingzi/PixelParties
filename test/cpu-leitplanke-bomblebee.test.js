@@ -177,6 +177,13 @@ test('Starthand: ohne Bomblebee neu ziehen', () => {
   assert.equal(LP.mulligan(e, 0, [BEE, SM, FUSE, BLADE, BLADE]), 'keep');
 });
 
+test('Kein Leerziehen: mit voller Hand hören Mizune, Saras und Inventing früher auf zu ziehen', () => {
+  const mit = (karten, deck) => LP.deckReicht(neu({ ich: { hand: Array(karten).fill(CARPET) }, deck: Array(deck).fill(BEE) }), 0, 13);
+  assert.equal(mit(4, 14), true);
+  assert.equal(mit(12, 14), false);
+  assert.equal(mit(12, 30), true);
+});
+
 test('Creepy Clown legt dem Gegner nie eine Bomblebee oder Carpet Bomblebee hin', () => {
   const frag = (hand, wer) => LP.antwort(neu({ ich: { hand } }), 0, { type: 'confirm', title: 'Creepy Clown in the Box', showCard: wer });
   const lv1 = Object.values(neu()._getCardDB()).find(c => c.cardType === 'Attack' && c.level === 1).name;
