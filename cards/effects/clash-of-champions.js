@@ -176,7 +176,7 @@ module.exports = {
 
       // ── „If either of their Attack stats is below 80, it becomes 80." ──
       atkAufBoden(engine, wahlA, pi);
-      atkAufBoden(engine, wahlB, pi);
+      if (atkAufBoden(engine, wahlB, pi)) await engine.meldeHeldBetroffen(wahlB.hero, { sourceOwner: pi, source: CARD_NAME });   // „affected" (Entscheidung 222)
       engine.sync();
 
       // ── Der Zweikampf — Spielende-Auswertung aufgeschoben, bis das Ergebnis feststeht; niemand darf negieren, umleiten oder senken ──

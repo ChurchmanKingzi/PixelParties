@@ -48,7 +48,7 @@ const SZENEN = {
     const r = [], LO = { heroes: ['Locke, the Unseen Saboteur'] };
     const start = async (b, deck) => { const g = await game(LO, { ...b, deck: deck || [] }, { phase: 2, active: 1 }); await g.end(); g.on(/Locke/, 'hero-1-0', { kind: 'target', p: 0 }); await g.end(); g.inv && (g.inv.length = 0); if (g.gs.activePlayer !== 1) await g.end(); return g; };
     let g = await start({ hand: ['Heal'], heroes: [{ hp: 200, maxHp: 400, abil: [['Friendship'], SU] }] }); r.push([!!g.ps[1].heroes[0].statuses.negated, await g.play(1, 'Heal', { hero: 0 }), g.gs.currentPhase]);
-    g = await start({ hand: ['Healing Potion'], heroes: [{ abil: [['Biomancy']] }] }); await g.play(1, 'Healing Potion'); r.push([zahl(g, /Biomancy/), g.sup(1)[0][0]]);
+    g = await start({ hand: ['Healing Potion'], heroes: [{ hp: 300, abil: [['Biomancy']] }] }); await g.play(1, 'Healing Potion'); r.push([zahl(g, /Biomancy/), g.sup(1)[0][0]]);
     return r;
   },
   // Ist nur sein EFFEKT negiert, kann ein Hero handeln: Muscle Training, Victory Phoenix Cannon (Folgezauber), Love Shot auf ihn
@@ -69,7 +69,7 @@ const SZENEN = {
   },
   // Saint Nicolas ersetzt nur das Löschen: Sparrow und Biomancy werden immer zuerst gefragt, egal wer links steht; lehnen sie ab, geht die Potion an den Gegner
   nicolasZuletzt: async () => {
-    const r = [], P = { name: 'Sparrow, the Bumbling Buffoon', abil: [['Alchemy']] }, B = { abil: [['Biomancy']] };
+    const r = [], P = { name: 'Sparrow, the Bumbling Buffoon', hp: 100, abil: [['Alchemy']] }, B = { hp: 100, abil: [['Biomancy']] };
     for (const [h, ja] of [[[NIC, P], 1], [[P, NIC], 1], [[NIC, B], 1], [[NIC, P], 0]]) { const g = await game({ heroes: h, hand: ['Healing Potion'] }, {}, { phase: 2 }); if (!ja) g.on(/Sparrow/, { cancelled: true }, { kind: 'confirm' });
       await g.play(0, 'Healing Potion'); r.push([zahl(g, /Sparrow|Biomancy/) > 0, g.ps[1].hand, g.ps[0].deletedPile, gesamt(g, 'Healing Potion')]); }
     return r;

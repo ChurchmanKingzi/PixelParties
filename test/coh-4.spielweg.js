@@ -66,7 +66,7 @@ const SZENEN = {
     g = await crestina(['Play Money'], ['Play Money']); r.moneyBeide = [grau(g, 'Play Money'), await ausVorrat(g, 'Play Money')];
     g = await crestina(['Shard of Chaos'], [], { discard: [BIRD] }); r.shardLeer = [grau(g, 'Shard of Chaos'), await ausVorrat(g, 'Shard of Chaos')];
     g = await crestina(['Wheels'], ['Wheels']); let platz = null; g.on(/Wheels/, (ep) => { platz = ep.eligibleIndices || null; return 'Wheels'; }, { kind: 'forceDiscardCancellable' }); g.on(/Wheels/, 'draw4', { kind: 'optionPicker' }); r.wheels = [await ausVorrat(g, 'Wheels'), g.ps[0].creationZone.length, g.ps[0].hand.length, g.ps[0].deletedPile];
-    g = await crestina(['Magic Cobalt'], [BIRD]); r.gem = [await ausVorrat(g, 'Magic Cobalt'), g.find(/keep/i).length > 0];
+    g = await crestina(['Magic Cobalt'], [BIRD], { heroes: [{ name: CR, hp: 200 }] }); r.gem = [await ausVorrat(g, 'Magic Cobalt'), g.find(/keep/i).length > 0];
     g = await crestina(['Giga Steroids'], []); r.steroids = [await ausVorrat(g, 'Giga Steroids'), g.ps[0].creationZone.length, !!g.ps[0].onSteroids];
     g = await crestina(["Smuggler's Pier"], []); r.pier = [await ausVorrat(g, "Smuggler's Pier"), g.ps[0].creationZone.length, g.gs.areaZones[0]];
     g = await crestina(['Staff of Uncontrollable Destruction'], ['Staff of Uncontrollable Destruction']); r.stab = [await ausVorrat(g, 'Staff of Uncontrollable Destruction'), g.ps[0].creationZone.length, g.ps[0].hand.length, g.ps[0].discardPile];

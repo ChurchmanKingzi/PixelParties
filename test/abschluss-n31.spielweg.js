@@ -147,7 +147,7 @@ const SZENEN = {
   jackHandkarten: async () => {
     const r = [], K = ['Quick Attack', 'Fireball', 'Heal', 'Golden Apple', 'Trunk Sand', 'Big Oopsie'];
     for (const [jack, sup] of [[false, ''], [true, ''], [true, BIRD]]) {
-      const g = await game({ hand: K, gold: 60, heroes: [{ abil: [KF, DM, SU] }, {}, {}] }, { heroes: [{ name: 'Jack, the Crooked Killer', sup: [sup] }, null, null] }, { phase: 3, mut: (g) => { if (jack) g.e.addHeroTargetBlocker(1, 0, 'Jack, the Crooked Killer', { untilTurn: 6, appliedBy: 1, alle: true }); } });
+      const g = await game({ hand: K, gold: 60, heroes: [{ abil: [KF, DM, SU] }, { hp: 300 }, {}] }, { heroes: [{ name: 'Jack, the Crooked Killer', sup: [sup] }, null, null] }, { phase: 3, mut: (g) => { if (jack) g.e.addHeroTargetBlocker(1, 0, 'Jack, the Crooked Killer', { untilTurn: 6, appliedBy: 1, alle: true }); } });
       await g.settle(); const s = g.state[0]; r.push(K.map(k => (((s.heroPlayableCards?.own || {})[0] || []).includes(k) && !(s.blockedSpells || []).includes(k)) || (k === 'Golden Apple' && !(s.unactivatableArtifacts || []).includes(k)) ? 1 : 0).join(''));
     }
     return r;

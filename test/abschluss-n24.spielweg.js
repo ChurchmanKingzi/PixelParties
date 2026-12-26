@@ -36,7 +36,7 @@ const SZENEN = {
   // Call for Help mischt das Deck, wenn der Spell aus dem Deck kommt (mit einem Spell aus der Hand nicht)
   hilferufMischt: async () => {
     const r = [], deck = [BIRD, 'Archer', 'Terror', 'Beer', 'Haste', 'Leadership', 'Trade', 'Charme', 'Diver Helmet', 'Smug Coin'];
-    for (const aus of ['deck', 'hand']) { const g = await game({ hand: ['Call for Help', ...(aus === 'hand' ? ['Heal'] : [])], deck: aus === 'deck' ? ['Heal', ...deck] : deck, heroes: [{ abil: [SU] }] }, {}, { phase: 3 });
+    for (const aus of ['deck', 'hand']) { const g = await game({ hand: ['Call for Help', ...(aus === 'hand' ? ['Heal'] : [])], deck: aus === 'deck' ? ['Heal', ...deck] : deck, heroes: [{ hp: 300, abil: [SU] }] }, {}, { phase: 3 });
       g.ps[0]._lastCreatureDefeatedTurn = g.gs.turn; const vor = g.ps[0].mainDeck.filter(n => n !== 'Heal'); g.on(/^Call for Help/, () => ({ cardName: 'Heal', source: aus })); await g.play(0, 'Call for Help', { hero: 0 });
       const nach = g.ps[0].mainDeck; r.push([JSON.stringify(vor) === JSON.stringify(nach), JSON.stringify([...vor].sort()) === JSON.stringify([...nach].sort()), g.ps[0].discardPile]); }
     return r;

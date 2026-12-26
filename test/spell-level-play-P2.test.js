@@ -30,7 +30,7 @@ const CURE = 'Cure';
 
 function neu({ held0 = 'Held A', held1 = 'Held B', held0b = null, hand = [] } = {}) {
   const leer = () => [[], [], []];
-  const held = (n, m = null) => [{ name: n, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, m ? { name: m, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} } : { name: null, hp: 0 }, { name: null, hp: 0 }];
+  const held = (n, m = null) => [{ name: n, hp: 400, maxHp: 500, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, m ? { name: m, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} } : { name: null, hp: 0 }, { name: null, hp: 0 }];   // verletzt: Heilungen brauchen ein legales Ziel (Entscheidung 178)
   const gs = { turn: 4, activePlayer: 0, currentPhase: 3, log: [], hoptUsed: {}, areaZones: [[], []], players: [
     { username: 'A', socketId: null, gold: 5, hand: [...hand], heroes: held(held0, held0b), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] },
     { username: 'B', socketId: null, gold: 5, hand: [], heroes: held(held1), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] } ] };

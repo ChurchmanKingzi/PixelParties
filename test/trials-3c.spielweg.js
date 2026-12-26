@@ -47,7 +47,7 @@ const SZENEN = {
   // Bubbles zieht nur, wenn der umgelenkte Schaden sie wirklich besiegt: nicht mit Guardian Angel, aber auch bei sofortiger Wiederbelebung (Elixir)
   bubbles: async () => {
     const B = 'Bubbles, the Bouncy Bunny', r = [], elixir = (g) => { g.ps[1].permanents.push({ name: 'Elixir of Immortality', id: 'elx' }); g.e._trackCard('Elixir of Immortality', 1, 'permanent', -1, -1); };
-    for (const [sup, mut] of [[[]], [['Guardian Angel']], [[], elixir]]) for (const spell of [1, 0]) { const g = await game({ hand: spell ? ['Fireball'] : [], heroes: [spell ? { abil: [DM] } : { sup: ['Pyraga', 'Lamenting Knight'] }] }, { hand: [BIRD], heroes: [{ name: B, hp: 50, sup }, { sup: [BIRD] }] }, { phase: spell ? 3 : 2, mut });
+    for (const [sup, mut] of [[[]], [['Guardian Angel']], [[], elixir]]) for (const spell of [1, 0]) { const g = await game({ hand: spell ? ['Fireball'] : [], heroes: [spell ? { abil: [DM] } : { sup: ['Pyraga', 'Lamenting Knight'] }, { hp: 300 }] }, { hand: [BIRD], heroes: [{ name: B, hp: 50, sup }, { sup: [BIRD] }] }, { phase: spell ? 3 : 2, mut });
       g.on(/Fireball|Pyraga/, ['equip-1-1-0'], { kind: 'target' }); g.on(/Lamenting/, ['hero-0-1'], { kind: 'target' }); if (spell) await g.play(0, 'Fireball', { hero: 0 }); else await g.creature(0, 0, 1); r.push([g.hp(1, 0) > 0, g.ps[1].hand.length]); }
     return r;
   },

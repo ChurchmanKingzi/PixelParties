@@ -70,6 +70,7 @@ module.exports = {
       const distinct = distinctCreatureNamesInDiscard(engine, pi);
       if (distinct <= 0) return;
       const healAmount = HEAL_PER_CREATURE * distinct;
+      if (!engine.heilZielLegal({ type: 'hero', owner: feld, heroIdx }, ctx.card)) return;   // volle HP: kein legales Heilziel (Entscheidung 178)
 
       // „you may heal"
       const will = await engine.promptGeneric(pi, {

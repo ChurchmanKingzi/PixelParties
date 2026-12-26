@@ -243,7 +243,7 @@ module.exports = {
           cardName: hero.name,
         }));
 
-        const selectedIds = await engine.promptEffectTarget(pi, validTargets, {
+        const selectedIds = await engine.promptEffectTarget(pi, engine.belebungsHinweise(validTargets), {
           title: 'Reincarnation — Revive Hero',
           description: 'Choose a defeated Hero to revive at full HP.',
           confirmLabel: '👼 Revive!',
@@ -275,7 +275,7 @@ module.exports = {
         await engine._delay(900);
 
         const maxHp = targetHero.maxHp || cardDB[targetHero.name]?.hp || 1;
-        await engine.actionReviveHero(chosen.owner, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true });
+        await engine.actionReviveHero(chosen.owner, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true, sourceOwner: pi });
 
         engine.log('reincarnation_revive', {
           player: ps.username, hero: targetHero.name, heroIdx: chosen.heroIdx,

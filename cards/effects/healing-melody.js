@@ -29,6 +29,8 @@ module.exports = {
   },
 
   includesHealing: true,
+  /** Grau, wenn keins der eigenen Ziele für eine Heilung legal ist (Entscheidung 178). */
+  canPlayWithHero: (gs, pi, heroIdx, _cd, engine) => !engine || engine.hatHeilZiel(engine.heilQuelleFuer('Healing Melody', pi, heroIdx), { seite: pi }),
   cpuMeta: { scalesWithSchool: 'Support Magic' },
   // ── CPU: Nutzlos-Play-Veto (cpuPlayVeto-Vertrag, Muster Heal) ──────
   // Heilt NUR eigene Ziele, ohne Overheal — bei komplett vollem Board

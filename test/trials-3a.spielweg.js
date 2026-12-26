@@ -143,7 +143,7 @@ const SZENEN = {
   // Flesh-Eating Swarm Trap: die ersetzte Karte ist gespielt, nicht negiert — Artifact-Kosten sind bezahlt, eine Potion ist gelöscht (auch eine negierte)
   schwarm: async () => {
     const r = [];
-    for (const karte of ['Cloud Pillow', 'The Sun Sword', 'Healing Potion']) for (const falle of ['Flesh-Eating Swarm Trap', "The Master's Plan"]) { const g = await game({ hand: [karte] }, { hand: [falle], heroes: [{ abil: [DE] }] });
+    for (const karte of ['Cloud Pillow', 'The Sun Sword', 'Healing Potion']) for (const falle of ['Flesh-Eating Swarm Trap', "The Master's Plan"]) { const g = await game({ hand: [karte], heroes: karte[0] === 'H' ? [{ hp: 300 }] : [] }, { hand: [falle], heroes: [{ abil: [DE] }] });
       g.on(/./, 'hero-0-0', { kind: 'target', p: 0 }); await g.play(0, karte); r.push([g.ps[0].gold, g.hp(0, 0), g.ps[0].discardPile, g.ps[0].deletedPile]); }
     return r;
   },

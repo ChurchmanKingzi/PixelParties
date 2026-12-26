@@ -90,6 +90,7 @@ module.exports = {
       }
       engine.sync();
       if (!engine._fastMode && !engine._inMctsSim) await engine._delay(LINK_MS);
+      for (const w of [wahlA, wahlB]) await engine._meldeGegnerWirkung(w.hero, pi, CARD_NAME);   // verbunden = „affected" (Entscheidung 227)
     },
   },
 

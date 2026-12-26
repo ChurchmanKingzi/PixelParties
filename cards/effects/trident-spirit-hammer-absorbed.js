@@ -327,7 +327,7 @@ module.exports = {
     if (held?.name) {
       if (warTot && held.hp <= 0) {
         await engine.actionReviveHero(owner, heroIdx, held.maxHp, {
-          source: CARD_NAME, heilt: true, animationType: ANIM, animDuration: ANIM_MS,
+          source: CARD_NAME, heilt: true, sourceOwner: pi, animationType: ANIM, animDuration: ANIM_MS,
           lebenNachMs: HEAL_MS, animDelay: ANIM_MS,
         });
       } else if (held.hp > 0) {

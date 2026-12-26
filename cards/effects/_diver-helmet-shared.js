@@ -47,10 +47,10 @@ function heroHasDiverHelmet(engine, playerIdx, heroIdx) {
 
 /**
  * Is this Hero unaffected by Areas? Diver Helmet ODER (W82, Shipwrecked) der Kontrolleur des Helden ist von Areas ausgenommen
- * ("you and all targets you control are unaffected by Areas"). Zentral: `engine.heldIstVonAreasAusgenommen`.
+ * ("you and all targets you control are unaffected by Areas"). Zentral: `engine.heldIstVonAreasAusgenommen`. `area` = die fragende Area: dann zählt auch „immune to Spells" (Anti Magic).
  */
-function isAreaImmuneHero(engine, playerIdx, heroIdx) {
-  if (engine && typeof engine.heldIstVonAreasAusgenommen === 'function') return engine.heldIstVonAreasAusgenommen(playerIdx, heroIdx);
+function isAreaImmuneHero(engine, playerIdx, heroIdx, area = null) {
+  if (engine && typeof engine.heldIstVonAreasAusgenommen === 'function') return engine.heldIstVonAreasAusgenommen(playerIdx, heroIdx, area);
   return heroHasDiverHelmet(engine, playerIdx, heroIdx);
 }
 

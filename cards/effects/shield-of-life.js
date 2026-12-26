@@ -33,6 +33,8 @@ async function wirkung(ctx) {
     confirmClass: 'btn-success',
     cancellable: false,
     noSpellCancel: true,
+    isHealing: true,
+    condition: (t) => engine.heilZielLegal(t, card, 100),   // Entscheidung 178: ohne legales Ziel keine Frage
   });
 
   if (!healTarget) return;   // kein wählbares Ziel

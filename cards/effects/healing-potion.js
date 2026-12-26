@@ -3,20 +3,14 @@
 //  Potion (Normal) — Choose any target (either
 //  player's) and heal it for HEAL_AMOUNT HP.
 //
-//  ★ Spielgestalter-Entscheidung 17.11.2026: der Trank ist
-//  IMMER spielbar (sofern es ueberhaupt ein legales Ziel gibt)
-//  und waehlt auch Ziele mit vollen HP an — der Picker warnt
-//  nur („will have no effect", Warnungsprinzip).
-//  ★ Warntext-UX (Spielgestalter-Entscheidung 17.11.2026): der
-//  Hinweis haengt NICHT mehr an der Beschreibung der Zielwahl,
-//  sondern am einzelnen Ziel (`hinweis`/`hinweisArt`); der Client
-//  zeigt ihn nur, solange dieses Ziel angewaehlt und noch nicht
-//  bestaetigt ist. Volle HP: Warnung („will have no effect").
-//  Helden mit Overheal Shock (Heilung wird zu Schaden) tragen
-//  diese Warnung NICHT, die Aktion hat Wirkung: Info „healing
-//  will deal 250 damage". Die CPU sieht weiter nur Ziele mit
-//  HP-Defizit (`cpuSicht`): sie verbrennt den Trank nicht auf
-//  volle Ziele.
+//  ★ Entscheidung 178, Spielgestalter 26.12.2026 (ersetzt
+//  17.11.2026): ein Ziel mit vollen HP ist kein legales Ziel,
+//  außer die Heilung wird dort zu Schaden (Overheal Shock,
+//  Inverted Centaur, Anti Grav Trap); ohne legales Ziel ist der
+//  Trank grau. Gemeinsame Regel: `engine.heilZielLegal`. Wo die
+//  Heilung Schaden macht, sagt es der Hinweis am Ziel
+//  (`hinweis`: „healing will deal 250 damage"). Die CPU sieht
+//  weiter nur Ziele mit HP-Defizit (`cpuSicht`).
 //
 //  Animation: red/green hearts and pluses rising
 //  from the healed target.
@@ -35,8 +29,7 @@ const { loadCardEffect } = require('./_loader');
 const HEAL_AMOUNT = 250;
 
 /**
- * CPU-Sicht (Spielgestalter-Entscheidung 17.11.2026: „nutzlose" Aktivierungen darf der Mensch, die CPU waehlt sie nicht):
- * CPU und ihre Rollouts behalten die alte Regel (nur Ziele mit HP-Defizit, sonst unspielbar).
+ * CPU-Sicht: CPU und ihre Rollouts wählen nur Ziele mit HP-Defizit (nie eigene volle, deren Heilung zu Schaden würde).
  */
 function cpuSicht(engine, pi) {
   return !!engine && !!(engine._inMctsSim || engine._fastMode || (typeof engine.isCpuPlayer === 'function' && engine.isCpuPlayer(pi)));
@@ -57,7 +50,7 @@ module.exports = {
   isTargetingArtifact: true,
 
   canActivate(gs, pi, engine) {
-    // Mensch: spielbar, sobald es ueberhaupt ein Ziel gibt (volle HP sind kein Grund mehr, den Trank zu sperren)
+    // Mensch: spielbar, sobald es ein legales Ziel gibt
     if (!cpuSicht(engine, pi)) return module.exports.getValidTargets(gs, pi, engine).length > 0;
     // CPU: Need at least one target with HP < maxHP on either side
     for (let p = 0; p < gs.players.length; p++) {
@@ -85,7 +78,7 @@ module.exports = {
     const targets = [];
     const cardDB = engine ? engine._getCardDB() : {};
 
-    // Mensch: auch volle Ziele (Warnung im Picker); CPU: nur Ziele mit HP-Defizit (s. `cpuSicht`)
+    // CPU: nur Ziele mit HP-Defizit (s. `cpuSicht`); sonst entscheidet `engine.heilZielLegal`
     const nurDefizit = cpuSicht(engine, pi);
     // Heroes from BOTH sides (CPU: with HP < maxHP)
     for (let p = 0; p < gs.players.length; p++) {
@@ -97,12 +90,7 @@ module.exports = {
         const t = {
           id: `hero-${p}-${hi}`, type: 'hero', owner: p, heroIdx: hi, cardName: hero.name,
         };
-        if (engine?.setzeZielHinweis) {
-          // Overheal Shock: die Heilung trifft als Schaden (`healReversed` → `actionHealHero`) — eine Information, keine Warnung vor Nutzlosigkeit.
-          if (hero.statuses?.healReversed) engine.setzeZielHinweis(t, `Overheal Shock: healing will deal ${HEAL_AMOUNT} damage to ${hero.name}.`, 'info');
-          else if (hero.hp >= hero.maxHp) engine.setzeZielHinweis(t, `${hero.name} is at full HP, so healing will have no effect.`, 'warnung');
-        }
-        targets.push(t);
+        if (!engine?.heilZielLegal || engine.heilZielLegal(t, null, HEAL_AMOUNT)) targets.push(t);
       }
     }
 
@@ -119,15 +107,13 @@ module.exports = {
           type: 'equip', owner: inst.owner, heroIdx: inst.heroIdx,
           slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
         };
-        if (curHp >= maxHp && engine?.setzeZielHinweis) engine.setzeZielHinweis(t, `${inst.name} is at full HP, so healing will have no effect.`, 'warnung');
-        targets.push(t);
+        if (engine.heilZielLegal(t, null, HEAL_AMOUNT)) targets.push(t);
       }
     }
 
     return targets;
   },
 
-  // Die Hinweise zu vollen Zielen und Overheal Shock stehen an den Zielen (`getValidTargets`), nicht im Beschreibungstext.
   targetingConfig() {
     return {
       description: `Choose a target to heal for ${HEAL_AMOUNT} HP.`,
