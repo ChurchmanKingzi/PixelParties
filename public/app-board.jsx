@@ -4089,6 +4089,10 @@ function HeroStatusPartikel({ effekte, kern, s, mitteX, fw, fh, saat }) {
         <HeroNetz fw={fw} fh={fh} kern={kern} mitteX={mitteX}
           stil={{ left: 0, top: 0, width: px(fw * s), height: px(fh * s) }} />
       )}
+      {effekte.includes('umrankt') && window.PpFx148Ranken && (
+        <window.PpFx148Ranken fw={fw} fh={fh} kern={kern} mitteX={mitteX} saat={saat}
+          stil={{ left: px(-window.PP_FX148.RAND * s), top: px(-window.PP_FX148.RAND * s), width: px((fw + 2 * window.PP_FX148.RAND) * s), height: px((fh + 2 * window.PP_FX148.RAND) * s) }} />
+      )}
       {teile.map((t, i) => {
         const stil = { ...lage(t.x, t.y), animationDuration: t.dauer + 's', animationDelay: t.verz + 's' };
         if (t.art === 'tropfen') return <span key={i} className="hfx hfx-tropfen" style={stil} />;
@@ -48726,6 +48730,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!el) return;
       const r = el.getBoundingClientRect();
       const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      if (window.ppFx148Schnitt && window.ppFx148Schnitt({ zoneEl: el })) return;   // Pixelart-Feuerschnitt (app-fx-148); sonst der bisherige Strich
       // Fiery slash line
       const slash = document.createElement('div');
       slash.style.cssText = `
@@ -60484,6 +60489,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                       // v1459: dieselben Bedingungen wie die Karten-Overlays
                       hero.statuses?.stunned && !isStunned?._petrified && !isStunned?._baihuPetrify ? 'stunned' : '',
                       hero.statuses?.webbed ? 'webbed' : '',
+                      p.actionBlockedHeroes?.[i] && (p.supportZones?.[i] || []).some(z => (z || []).includes('Plant Golem')) ? 'umrankt' : '',   // Plant Golem: Rankenfesseln (app-fx-148)
                       isBurned ? 'burned' : '',
                       isPoisoned ? 'poisoned' : '',
                       isBleeding ? 'bleeding' : '',

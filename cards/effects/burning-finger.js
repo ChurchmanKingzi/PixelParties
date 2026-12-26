@@ -45,13 +45,20 @@ module.exports = {
 
       if (!target) return;
 
-      // Fiery slash animation
-      const tgtOwner = target.owner === pi ? 'me' : 'opp';
+      // Der Hero stürmt bis ans Ziel und schneidet es mit dem brennenden Finger auf (Spielgestalter 26.12.2026); trifft er sich selbst, bleibt er stehen.
       const slot = target.type === 'hero' ? -1 : target.slotIdx;
+      const heldSeite = ctx.cardHeroOwner ?? pi;
+      if (!(target.type === 'hero' && target.owner === heldSeite && target.heroIdx === heroIdx)) {
+        await engine.rammeBisKontakt({
+          sourceOwner: heldSeite, sourceHeroIdx: heroIdx,
+          targetOwner: target.owner, targetHeroIdx: target.heroIdx, targetZoneSlot: target.type === 'hero' ? undefined : target.slotIdx,
+          cardName: hero.name, duration: 1100,
+        });
+      }
       engine._broadcastEvent('burning_finger_slash', {
         owner: target.owner, heroIdx: target.heroIdx, zoneSlot: slot,
       });
-      await engine._delay(500);
+      await engine._delay(300);   // der zweite Schnitt sitzt (app-fx-148, `T.TREFFER_MS`)
 
       // Deal damage
       if (target.type === 'hero') {

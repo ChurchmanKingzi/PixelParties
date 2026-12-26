@@ -174,3 +174,25 @@ test('app-fx-147: Feuersäulen und Münzfontäne gebaut und verdrahtet; der Scha
   const lauf = [], e = { gs: { players: [{ username: 'A' }] }, _broadcastEvent: (n, d) => lauf.push([n, d]), _delay: async () => {}, actionGainGold: async (p, n) => lauf.push(['gold', n]), log() {} };
   await require('../cards/effects/treasure-chest').resolve(e, 0); assert.deepEqual(lauf, [['play_gold_coins', { owner: 0, art: 'truhe' }], ['gold', 10]]);
 });
+
+// ── Trixie gegen Lilia (app-fx-148) ──
+test('app-fx-148: Rankenfesseln hängen an der Aktionssperre durch Plant Golem; Bilder im Figurenraster, nur Palettenfarben, hinter der Figur nichts', () => {
+  const c = lies('public/app-fx-148.jsx'), brett = lies('public/app-board.jsx'), palette = lies('data/palette.json').toLowerCase();
+  assert.ok(lies('scripts/build.js').includes("'app-fx-148'") && lies('public/index.html').includes('/dist/app-fx-148.js'));
+  assert.match(brett, /actionBlockedHeroes\?\.\[i\] && [^\n]*'Plant Golem'[^\n]*'umrankt'/); assert.match(brett, /effekte\.includes\('umrankt'\) && window\.PpFx148Ranken/);
+  assert.equal(require('../cards/effects/plant-golem').blocksHostHeroActions, true);
+  const w = {}; new Function('window', 'React', /\(function \(root\) \{[\s\S]*?root\.ppFx148Ranken = ranken;/.exec(c)[0] + '\n})(window);')(w, {});
+  const kern = { x0: 10, x1: 26, y0: 4, y1: 34 }, voll = w.ppFx148Ranken(kern, 18, 1, 0), klein = w.ppFx148Ranken(kern, 18, 0.1, 0);
+  assert.ok(voll.length > 40 && klein.length < voll.length / 2 && !w.ppFx148Ranken(kern, 18, 0, 0).length, 'wächst');
+  for (const [x, y, , , f] of voll) { assert.ok(palette.includes(f), f); assert.ok(x > kern.x0 - 5 && x < kern.x1 + 5 && y > kern.y0 && y <= kern.y1 + 1, `${x}|${y}`); }
+});
+
+test('app-fx-148: Burning Finger — der Hero stürmt ans Ziel, dann der Feuerschnitt, dann der Schaden; auf sich selbst ohne Ansturm', async () => {
+  const c = 'public/app-fx-148.jsx'; assert.match(lies('public/app-board.jsx'), /window\.ppFx148Schnitt && window\.ppFx148Schnitt\(\{ zoneEl: el \}\)/);
+  for (const selbst of [false, true]) {
+    const lauf = [], held = { name: 'Thorad', hp: 100 }, feind = { name: 'Mizune', hp: 300 }, players = [{ heroes: [held] }, { heroes: [feind] }];
+    const e = { wirkerBesiegt: () => false, effectiveSchoolLevelForCaster: () => 1, rammeBisKontakt: async (o) => { lauf.push(['sturm', o.sourceOwner, o.sourceHeroIdx, o.targetOwner, o.targetHeroIdx]); }, _broadcastEvent: (n) => lauf.push(n), _delay: async (ms) => lauf.push(ms), sync() {} };
+    await require('../cards/effects/burning-finger').hooks.onPlay({ _engine: e, cardOwner: 0, cardHeroIdx: 0, players, promptDamageTarget: async () => ({ type: 'hero', owner: selbst ? 0 : 1, heroIdx: 0 }), dealDamage: async (h, n) => lauf.push(['schaden', h.name, n]) });
+    assert.deepEqual(lauf, [...(selbst ? [] : [['sturm', 0, 0, 1, 0]]), 'burning_finger_slash', zahl(c, 'TREFFER_MS'), ['schaden', selbst ? 'Thorad' : 'Mizune', 100]]);
+  }
+});
