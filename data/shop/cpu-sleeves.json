@@ -244,6 +244,11 @@
       "deckId": "sample-Structure Deck Salty Wastes",
       "id": "salt-squall",
       "name": "Salt Squall"
+    },
+    {
+      "deckId": "sample-Structure Deck Bomble That Bee",
+      "id": "strings-attached",
+      "name": "Strings Attached"
     }
   ]
 }
