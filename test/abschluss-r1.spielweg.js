@@ -65,6 +65,31 @@ const SZENEN = {
     await lauf('gesperrt Stormblade', { hand: ['Archer', HP, B], heroes: [{ abil: [SM], sup: ['The Stormblade'] }] }, null, { phase: 3 }, async (g) => { g.ps[0].drawLocked = true; g.on(/Stormblade/, [HP, B], { kind: 'handPick' }); await g.play(0, 'Archer', { hero: 0, slot: 1 }); });
     return r;
   },
+  // Neben Pinta oder Chaos-Diamond als Startheld gehen zurückgemischte Potions ins Main Deck und ihr Ersatz kommt von dort (Elana, Leadership, Horn in a Bottle, Guard Duty, Start-Mulligan); eine geliehene Gestalt des Shapeshifters ändert nichts, der Gegner behält sein Potion Deck
+  trankNebenPinta: async () => {
+    const HP = 'Healing Potion', AV = 'Acid Vial', B = 'Beer', TR = [HP, AV], r = {}, PI = 'Pinta, the Singing Ship', CD = 'Chaos-Diamond, the Cracked Keeper';
+    const P = { [PI]: ['Archer', 'Bird', 'Cute Dog'], [CD]: ['Fireball', 'Burning Finger', 'Heavy Hit'] };
+    const lauf = async (k, held, a, fn, o) => {
+      const g = await game({ potions: P[held] || P[PI], ...a, heroes: [held, ...(a.heroes || [])] }, { discard: [HP], potions: [] }, { phase: 2, ...o }), p = g.ps[0], m = p.mainDeck.length;
+      if (P[held] && !p._potionBanPerm) await g.run(g.e.runHooks('onGameStart', { _skipReactionCheck: true }));
+      await fn(g); const t = (l) => l.filter(c => TR.includes(c)).length;
+      r[k] = [!!p.potionDrawBanned, `Hand ${p.hand.length}`, `Main ${p.mainDeck.length - m}`, `Potions Main+Hand ${t(p.mainDeck) + t(p.hand)}`, `Potion Deck ${p.potionDeck.length} (Potions ${t(p.potionDeck)})`, `Gegner ${g.ps[1].potionDeck.length}`, ...(g.warn.length ? [g.warn] : [])];
+    };
+    for (const held of [PI, CD]) await lauf('Elana ' + held.slice(0, 5), held, { hand: [HP, AV, B], heroes: ['Elana, the Rocky Rebel'] }, (g) => g.heroFx(0, 1));
+    await lauf('Leadership 3', PI, { hand: [HP, AV, B], heroes: [{ abil: [x3('Leadership')] }] }, async (g) => { g.on(/Leadership/, [HP, AV, B], { kind: 'handPick' }); await g.freeAbility(0, 1, 0); });
+    await lauf('Horn in a Bottle', PI, { hand: ['Horn in a Bottle', HP, AV, B] }, async (g) => { g.on(/Horn/, [HP, AV, B], { kind: 'handPick' }); await g.play(0, 'Horn in a Bottle'); });
+    await lauf('Guard Duty', PI, { hand: ['Guard Duty'], discard: [HP, AV, B], heroes: [{ abil: [SU] }] }, (g) => g.play(0, 'Guard Duty', { hero: 1 }), { phase: 3 });
+    await lauf('ohne Pinta', {}, { potions: [], hand: [HP, AV, B], heroes: ['Elana, the Rocky Rebel'] }, (g) => g.heroFx(0, 1));
+    await lauf('geliehene Sperre', {}, { potions: [], hand: [HP, AV, B], heroes: ['Elana, the Rocky Rebel'] }, async (g) => { g.ps[0]._potionBanTemp = { '0:0': true }; g.ps[0].potionDrawBanned = true; await g.heroFx(0, 1); });
+    // Start-Mulligan: läuft vor `onGameStart`, also ohne Stempel
+    const { mulliganKarteZurueck } = require('../server.js').skillTestHandlers;
+    for (const held of [PI, 'Elana, the Rocky Rebel']) {
+      const g = await game({ hand: [HP, AV, B], potions: P[PI], heroes: [held] }, {}, { turn: 1, start: false }), p = g.ps[0]; delete p._potionBanPerm; g.e.gs.mulliganPending = true;
+      let tr = 0; while (p.hand.length) if (mulliganKarteZurueck(g.room, 0, new Set())) tr++;
+      r['Start-Mulligan ' + held.slice(0, 5)] = [tr, p.potionDeck.length, p.mainDeck.filter(c => TR.includes(c)).length];
+    }
+    return r;
+  },
   // Crimson Web über Cute Spider, Telekinesis, Baby Spider und Sabrina: an jeden Hero beider Seiten mit freier Support Zone, es bleibt dort hängen, fesselt und lässt sich lösen (Karte abwerfen, Status heilen, Hero besiegt); über Cute Spider aktiviert geht es erst dann in den Gelöscht-Stapel, sonst in die Ablage. Haftet es nicht (Energy Aura), wird es gleich gelöscht
   netzHaengt: async () => {
     const r = {}, CW = 'Crimson Web', wege = {

@@ -22839,12 +22839,10 @@ io.on('connection', (socket) => {
           room.gameState.mulliganDecisions[pi] = mull;
           if (mull) {
             const ps = room.gameState.players[pi];
-            const cardDB = getCardDB();
             const handSize = ps.hand.length;
             let potionCount = 0;
             for (const card of ps.hand) {
-              const cd = cardDB[card];
-              if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
+              if (room.engine.heimDeck(card, ps) === 'potionDeck') { ps.potionDeck.push(card); potionCount++; }
               else { ps.mainDeck.push(card); }
             }
             ps.hand.length = 0;
@@ -23717,12 +23715,10 @@ async function runHeadlessTrainingGame(pinnedDeck, oppDeck, pinnedIdx, gameOpts 
           room.gameState.mulliganDecisions[pi] = mull;
           if (mull) {
             const ps = room.gameState.players[pi];
-            const cardDB = getCardDB();
             const handSize = ps.hand.length;
             let potionCount = 0;
             for (const card of ps.hand) {
-              const cd = cardDB[card];
-              if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
+              if (room.engine.heimDeck(card, ps) === 'potionDeck') { ps.potionDeck.push(card); potionCount++; }
               else { ps.mainDeck.push(card); }
             }
             ps.hand.length = 0;

@@ -21188,8 +21188,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('play_screen_shake', { intensity: 'medium', sfx: { name: 'heavy_impact', rate: 0.55, volume: 1 } });
       const deckBesitzer = o.ausAblage ?? this._handCardPileOwner(playerIdx, cardName);   // gestohlene Karten gehen ins Deck ihres Besitzers
       // Potions gehören ins POTION-Deck (wie `returnHandCardToDeck`), alles andere ins Main Deck.
-      const _istTrank = this._getCardDB()[cardName]?.cardType === 'Potion';
-      const _zielStapel = _istTrank ? 'potionDeck' : 'deck';
+      const _zielStapel = this.heimDeck(cardName, deckBesitzer);
+      const _istTrank = _zielStapel === 'potionDeck';
       if (o.ausAblage != null) {   // offener Vorgang (`withDiscardBatch`): erst an dessen Ende steht fest, dass es genau 1 Karte war
         const _abl = this.gs.players[deckBesitzer]?.discardPile || [];
         const _p = _abl.lastIndexOf(cardName);
@@ -24792,9 +24792,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     ps.hand.splice(handIdx, 1);
 
     // Route to correct deck (always the original owner's)
-    const cardDB = this._getCardDB();
-    const cd = cardDB[cardName];
-    const isPotion = cd?.cardType === 'Potion';
+    const isPotion = this.heimDeck(cardName, ownerPs) === 'potionDeck';   // `isPotion` = „kam ins Potion Deck": nur dann kommt der Ersatz von dort
     if (isPotion) {
       ownerPs.potionDeck.push(cardName);
     } else {
@@ -30273,8 +30271,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * „Back into your deck" (Entscheidung 262, Spielgestalter 26.12.2026: „Überall Potion-Deck!"): in WELCHES Deck kehrt diese Karte zurück? Potions immer ins Potion Deck, alles andere ins
    * Main Deck. Als Stapelname (`legeInStapel`, `returnToPile`) und Flugziel (`play_pile_transfer … to`). Nur für Karten, die von Hand, Ablage, Gelöscht-Stapel, Brett oder Coolness Stack
    * zurückkehren; vom Main Deck nur aufgedeckte Karten bleiben, wo sie waren.
+   * `p` = Besitzer des Decks (Index oder Zustand), immer angeben: ist sein Potion Deck das besondere eines Starthelden (Pinta, Chaos-Diamond), bleiben Potions im Main Deck (Entscheidung 270).
    */
-  heimDeck(name) { return this._istPotion(name) ? 'potionDeck' : 'deck'; }
+  heimDeck(name, p) {
+    if (!this._istPotion(name)) return 'deck';
+    return require('./_potion-deck-hero-shared').potionDeckIstBesonders(this.gs, this._spielerUndIndex(p).ps) ? 'deck' : 'potionDeck';
+  }
 
   /**
    * Karte(n) in das richtige Deck von `pi` ZURÜCKlegen (`heimDeck`), das Gegenstück zu `legeInStapel(pi, 'deck', …)`. `opts` wie dort (`oben`, `mischen`, `flug`, `still`, `quelle`);
@@ -30286,7 +30288,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const liste = (Array.isArray(namen) ? namen : [namen]).filter(Boolean);
     const zahl = { deck: 0, potionDeck: 0 };
     for (const stapel of ['deck', 'potionDeck']) {
-      const teil = liste.filter(n => this.heimDeck(n) === stapel);
+      const teil = liste.filter(n => this.heimDeck(n, pi) === stapel);
       if (!teil.length) continue;
       zahl[stapel] = this.legeInStapel(pi, stapel, teil, rest);
       if (merken) merken.add(`${this._spielerUndIndex(pi).pi}:${stapel === 'deck' ? 'main' : 'potion'}`);
@@ -39805,7 +39807,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this.insDeckZurueck(pi, name, { still: true, merken: decks });
       this.log('card_recycled', {
         player: ps.username, card: name, by: source,
-        from: 'discard', to: this.heimDeck(name),
+        from: 'discard', to: this.heimDeck(name, pi),
       });
       this.sync();
       if (stepDelay > 0) await this._delay(stepDelay);
@@ -61211,7 +61213,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (i >= 0 && pile[i] === cardName) pile.splice(i, 1);
     }
     const nachDeck = !!kette?.negatedToDeck;
-    const _insPotionDeck = nachDeck && hasCardType(this._getCardDB()[cardName], 'Potion');   // Boulder in a Bottle: „the deck" einer Potion ist das Potion Deck
+    const _insPotionDeck = nachDeck && this.heimDeck(cardName, (source === 'hand' || source === 'handGone') ? this.handKartenBesitzerPs(ps, cardName) : ps) === 'potionDeck';   // Boulder in a Bottle: „the deck" einer Potion ist das Potion Deck
     const nachGeloescht = !nachDeck && !!kette?.negatedToDeleted;
     if (von) {
       this._broadcastEvent('play_pile_transfer', {
@@ -61357,7 +61359,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (chainResult?.negatedToDeck) {
       const _fhiDeck = Number.isInteger(fromHandIdx) && fromHandIdx >= 0 ? fromHandIdx : undefined;
       this._broadcastEvent('play_pile_transfer', {
-        owner: ownerIdx, cardName, from: 'hand', to: this.heimDeck(cardName),
+        owner: ownerIdx, cardName, from: 'hand', to: this.heimDeck(cardName, pilePs),
         ...(_fhiDeck != null ? { fromHandIdx: _fhiDeck } : {}),
       });
       await this._delay(650);

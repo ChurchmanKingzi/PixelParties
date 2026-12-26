@@ -152,7 +152,7 @@ async function negiert(engine, pi, name, besitzer, source, kette, o, popInst) {
     engine._tagHandCardOrigin(dieb, name, besitzer);   // kehrt später zum Besitzer zurück
     return;
   }
-  const ziel = kette.negatedToDeck ? engine.heimDeck(name) : (kette.negatedToDeleted || o.loescheAblage) ? 'deleted' : 'discard';
+  const ziel = kette.negatedToDeck ? engine.heimDeck(name, besitzer) : (kette.negatedToDeleted || o.loescheAblage) ? 'deleted' : 'discard';
   await flug(ziel);
   engine.legeInStapel(besitzer, ziel, name, { mischen: !!kette.negatedToDeck });
   engine.sync();

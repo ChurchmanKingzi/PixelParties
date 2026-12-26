@@ -163,7 +163,7 @@ module.exports = {
         const karte = ps.discardPile[gruppenPlatz(gs, pi, name)];   // gedruckter Name
         if (!karte) break;
         engine._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName: karte, from: 'discard', to: engine.heimDeck(karte),
+          owner: pi, cardName: karte, from: 'discard', to: engine.heimDeck(karte, pi),
           sfx: 'draw',   // v1122: Woosh je Karte (Al)
         });
         await engine._delay(180);

@@ -292,7 +292,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     toOwner:     owner,
     cardName:    inst.name,
     from:        fromZone,
-    to:          heim ? 'hand' : (istToken || ankhotaVorab) ? 'deleted' : engine.heimDeck(inst.name),
+    to:          heim ? 'hand' : (istToken || ankhotaVorab) ? 'deleted' : engine.heimDeck(inst.name, ownerPs),
     ...(heim ? { toHandIdx: ownerPs.hand.length, finalHandSize: ownerPs.hand.length + 1 } : {}),
     ...(opts.flightSfx ? { sfx: opts.flightSfx } : {}), ...(opts.landSfx ? { landSfx: opts.landSfx } : {}),   // Expedition: Abflug-/Landeklang je Creature
     ...(heim ? { flightStyle: 'heimkehr' } : (opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle) ? { flightStyle: opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle } : {}),

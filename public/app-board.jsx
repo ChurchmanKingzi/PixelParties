@@ -42627,7 +42627,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const sr = storedRects[r.handIdx];
         if (!sr) continue;
         const isToOpp = oppCards.includes(r.cardName);
-        const isPotion = CARDS_BY_NAME[r.cardName]?.cardType === 'Potion';
+        // Ins Potion Deck fliegt eine Potion nur, wenn es dabei gewachsen ist: neben Pinta und Chaos-Diamond kehrt sie ins Main Deck zurück (Entscheidung 270).
+        const isPotion = CARDS_BY_NAME[r.cardName]?.cardType === 'Potion' && ((isToOpp ? opp : me).potionDeckCount || 0) > potionDeckStandRef.current[isToOpp ? 'opp' : 'me'];
         const oppPotionR = isToOpp && isPotion ? document.querySelector('[data-opp-potion-deck]')?.getBoundingClientRect() : null;   // gestohlene Potion: ins Potion Deck des Besitzers
         const target = oppPotionR ? { x: oppPotionR.left + oppPotionR.width / 2 - 32, y: oppPotionR.top + oppPotionR.height / 2 - 45 }
           : isToOpp ? (oppDeckTarget || deckTarget)
