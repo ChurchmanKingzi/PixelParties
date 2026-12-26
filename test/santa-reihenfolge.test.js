@@ -40,11 +40,11 @@ gleich("… Creature, die sich selbst beschwört (Resilient Monkee): ebenso", 's
 gleich("… Beschwörung durch eine Creature „with the corresponding Hero“ (Elven Druid): ebenso", 'sanDruid', [["gabe", "gabe", "landet"], 3, 2, ["Elven Druid", "Elven Forager"]]);
 gleich("… Necromancy: ebenso", 'sanNecromancy', [["gabe", "gabe", "landet"], 3, 2, ["Bird"]]);
 gleich("… geschenkte Action (Coffee): ebenso", 'sanCoffee', [["gabe", "gabe", "landet"], 3, 2, ["Bird"]]);
-gleich("… Tamed Primordium: jede der zwei Creatures kostet zwei Karten, Primordium selbst (Monster in a Bottle) nichts", 'sanPrimordium', [["landet", "gabe", "gabe", "landet", "gabe", "gabe", "landet"], 0, 4, ["Bird", "Archer"]]);
+gleich("… Monster in a Bottle und Tamed Primordium: jede beschworene Creature kostet zwei Karten", 'sanPrimordium', [["gabe", "gabe", "landet", "gabe", "gabe", "landet"], 1, 4, ["Tamed Primordium", "Archer"]]);
 gleich("… Biomancy: ebenso", 'sanBiomancy', [["gabe", "gabe", "landet"], 3, 2, ["Healing Potion"]]);
 gleich("… seine Surprise-Creature: zwei Karten, vor der Landung", 'sanSurprise', [["gabe", "gabe", "landet"], 3, 6, ["Pure Advantage Camel"]]);
 gleich("… Forceful Revival: zwei Karten für die Attack, zwei für die Creature", 'sanRevival', [["gabe", "gabe", "gabe", "gabe", "landet"], 3, 4, ["Bird"]]);
-gleich("… Monster in a Bottle und Drill Sergeant beschwören nur in seine Zone: kostenlos, auch ohne Karten auf der Hand", 'sanFremd', [[["landet"], 5, 0, ["Bird"]], [["landet"], 1, 0, ["Bird"]], [["landet"], 5, 0, ["Drill Sergeant", "Bird"]]]);
+gleich("… Monster in a Bottle: „summon“ kostet zwei Karten (die Potion selbst zählt nicht als Reserve), „place“ in seine Zone (Drill Sergeant) nichts", 'sanFremd', [[["gabe", "gabe", "landet"], 3, 2, ["Bird"]], [[], 3, 0, []], [["landet"], 5, 0, ["Drill Sergeant", "Bird"]]]);
 gleich("… unter zwei Karten kann er nicht beschwören; Abbruch der Karten- oder Opferwahl kostet nichts", 'sanTor', [[[], 2, 0, []], [[], 1, 0, []], [[], 1, 0, []], [[], 0, 4, []], [[], 6, 0, []], [[], 6, 0, ["Bird", "Bird"]]]);
 gleich("… Beschwörung negiert (Off Duty): die Karten gehen trotzdem", 'sanNegiert', [3, 2, []]);
 gleich("… negierter Santa: kein Preis", 'sanStill', [["landet"], 5, 0, ["Bird"]]);

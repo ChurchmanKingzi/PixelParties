@@ -25,10 +25,10 @@
 //    sofort                                                              Reactions, Kettenglieder, Surprises, Effekte, die als Attack zählen
 //
 //  ── PREIS EINER BESCHWÖRUNG („… or summons a Creature", Santa Klaus, Spielgestalter 26.12.2026) ──
-//  Vertrag mit `beschwoerung: true` und `zahlbar(engine, pi, ausHand)`; `waehlen`/`zahlen` bekommen `beschwoerung: true`. Er zahlt, wenn ER die Creature beschwört, übergeben vor der Landung:
+//  Vertrag mit `beschwoerung: true` und `zahlbar(engine, pi, abzug)`; `waehlen`/`zahlen` bekommen `beschwoerung: true`. Er zahlt, wenn ER die Creature beschwört, übergeben vor der Landung:
 //    · jede Beschwörung mit ihm (Hand, „as an additional Action", geschenkte Action, Reaction, Necromancy)      `doPlayCreature`, `summonCreatureWithHooks`, `mitAktionspreis`
 //    · „place", das er selbst ausführt: seine Surprise-Creature, Biomancy, seine Spells/Attacks „into the user's Support Zone"   `heldPlatziert`, `beschwoerpreisSofort`
-//  NICHT, wenn ein fremder Effekt etwas in seine Zone legt und er nur die Adresse ist, und nicht bei Monster in a Bottle (`ohneHeroBeitrag`, ausdrücklich so vorgegeben).
+//  NICHT, wenn ein fremder Effekt etwas in seine Zone legt („place“, z. B. Drill Sergeant) und er nur die Adresse ist. „Summon“ ist immer er (Monster in a Bottle).
 //
 //  ── PREIS EINER ACTION (Saint Nicolas, Spielgestalter 26.12.2026: „genauso") ──
 //  Hero-Vertrag `payHeroActionCost` / `commitHeroActionCost` / `refundHeroActionCost`; die gleichnamigen Engine-Methoden führen je Action einen Beleg
@@ -79,10 +79,10 @@ async function beginnen(engine, { cardName, cardType, pi, seite = pi, heroIdx, a
   return b;
 }
 
-/** Kann der Hero den Preis einer Beschwörung zahlen? `ausHand`: die Creature liegt noch auf der Hand und ist keine Reserve. Ohne Preis immer `true`. */
-function beschwoerungZahlbar(engine, seite, heroIdx, ausHand) {
+/** Kann der Hero den Preis einer Beschwörung zahlen? `abzug`: so viele Handkarten sind keine Reserve (die Creature selbst, die Karte, die sie beschwört). Ohne Preis immer `true`. */
+function beschwoerungZahlbar(engine, seite, heroIdx, abzug) {
   const t = vertragVon(engine, seite, heroIdx);
-  return !t?.v.beschwoerung || t.v.zahlbar(engine, engine.kontrolleurVonHeld(seite, heroIdx), ausHand);
+  return !t?.v.beschwoerung || t.v.zahlbar(engine, engine.kontrolleurVonHeld(seite, heroIdx), abzug);
 }
 
 /** Ab jetzt löst die Karte auf: der nächste Schritt löst die Zahlung aus. */

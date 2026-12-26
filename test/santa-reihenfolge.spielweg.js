@@ -35,7 +35,7 @@ const nic = async ({ hand, discard, deck, area, ...held }, phase, tun, geg = { h
 const F4 = ['Heal', 'Beer', 'Archer', 'Quick Attack'];
 const KAMEL = (g) => { g.on(/Camel/, true); return g.play(1, 'Elixir of Quickness'); }, GEGNER = { hand: ['Elixir of Quickness'], deck: ['Heal', 'Heal', 'Heal', 'Heal'] };
 const san = async ({ hand, discard, deck, ...held }, phase, tun, geg = { hand: [] }, opt = {}) => {
-  const g = await game({ hand, discard, deck, heroes: [{ name: 'Santa Klaus', ...held }] }, geg, { phase, ...opt }), l = [], dazu = (x) => { l.push(x); };
+  const g = await game({ hand, discard, deck, heroes: [{ name: 'Santa Klaus', ...held }, null, null] }, geg, { phase, ...opt }), l = [], dazu = (x) => { l.push(x); };
   const log = g.e.log; g.e.log = function (t, d) { if (t === 'hand_transfer') dazu('gabe'); if (t === 'creature_summoned' && l.at(-1) !== 'landet') dazu('landet'); return log.call(this, t, d); };
   const io = g.e.io, to = io.to.bind(io); io.to = (sid) => { const r = to(sid); return { ...r, emit(ev, d) { if (/^(summon_effect|play_ram_animation|biomancy_bloom)$/.test(ev) && l.at(-1) !== 'landet') dazu('landet'); return r.emit(ev, d); } }; };
   await tun(g); await g.settle(); return [l, g.ps[0].hand.length, g.ps[1].hand.length, g.sup(0)[0].filter(Boolean)];
@@ -104,10 +104,10 @@ const SZENEN = {
   // seine Surprise-Creature (sie „place"t sich in seine Zone), seine Attack/sein Spell „into the user's Support Zone": Spell UND Beschwörung
   sanSurprise: () => san({ hand: F4, sur: 'Pure Advantage Camel', abil: [SM] }, 2, KAMEL, GEGNER, { active: 1 }),
   sanRevival: () => san({ hand: ['Forceful Revival', ...F4, 'Heal', 'Heal'], discard: [BIRD], abil: [KF] }, 3, (g) => g.play(0, 'Forceful Revival', { hero: 0 })),
-  // nicht seine Beschwörung: Monster in a Bottle, Drill Sergeant („place … into a free Support Zone of the corresponding Hero"), Monami, ein Tausch (Deepsea)
+  // Monster in a Bottle („summon … as an additional Action") zählt, die Potion selbst ist keine Reserve; Drill Sergeant („place … into a free Support Zone of the corresponding Hero") zählt nicht
   sanFremd: async () => [
     await san({ hand: ['Monster in a Bottle', BIRD, ...F4], abil: [SM] }, 2, (g) => g.play(0, 'Monster in a Bottle')),
-    await san({ hand: ['Monster in a Bottle', BIRD], abil: [SM] }, 2, (g) => g.play(0, 'Monster in a Bottle')),
+    await san({ hand: ['Monster in a Bottle', BIRD], abil: [SM] }, 2, async (g) => { g.ps[0].hand = ['Monster in a Bottle', BIRD, 'Heal']; await g.play(0, 'Monster in a Bottle'); }),
     await san({ hand: [BIRD, ...F4], sup: ['Drill Sergeant'], abil: [SM] }, 2, (g) => g.creature(0, 0, 0)),
   ],
   // zu wenig Karten: er kann nicht beschwören (die Creature selbst zählt auf der Hand nicht); Abbruch der Kartenwahl oder der Opferwahl kostet nichts
