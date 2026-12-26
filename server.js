@@ -23643,6 +23643,8 @@ async function runHeadlessTrainingGame(pinnedDeck, oppDeck, pinnedIdx, gameOpts 
       // W80a: Messlauf "neue gegen alte Brettbewertung" (PP_CPU_BRETT_AB=1, Spiegel mit PP_TRAIN_AB): nur die designierte Seite rechnet Kreaturen nach Level/HP/Rest-HP
       // (`_cpu.js` OPT_KREATUR_BRETTWERT), die andere mit dem alten flachen Wert 30.
       if (process.env.PP_CPU_BRETT_AB === '1') engine._brettwertNeuSeite = pinnedIdx;
+      // Leitplanken messen (PP_LEITPLANKEN_AB=king-zi,…, Spiegel mit PP_TRAIN_AB und beiden PP_PROFILE_DIR_*): nur die designierte Seite spielt mit diesen Leitplanken.
+      if (process.env.PP_LEITPLANKEN_AB) engine._leitplankenNurSeite = { seite: pinnedIdx, namen: process.env.PP_LEITPLANKEN_AB.split(',').map(s => s.trim()) };
       // Sonden-Sink so früh wie möglich anhängen — der Burst kann schon
       // in den ersten Sekunden zuschlagen (gemessen: Spiel 2 starb, bevor
       // der zeitgesteuerte Sampler überhaupt geschrieben hatte).
