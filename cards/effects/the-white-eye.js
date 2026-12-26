@@ -47,6 +47,7 @@ const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert 
 const CARD_NAME = 'The White Eye';
 
 module.exports = {
+  trefferEffekt: true,   // auch der verzögerte Schlag von Hand of Death (`meldeNurTreffer`, Entscheidung 139)
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
@@ -58,6 +59,7 @@ module.exports = {
   equipOwnSideOnly: true,
   // ② jeder Weg in die Ablage außer dem Handabwurf: die Engine holt die Karte auf die Hand zurück (`_ablageRueckkehrPruefen`, Mill: `actionMillCards`; CARD_API).
   returnsToHandWhenSentToDiscard: true,
+  // ① „hits exactly 1 target" (`engine.einzigesSpellZiel`; Entscheidungen 143/144, Spielgestalter 26.12.2026): Dangerous Knowledge wählt genau einen Hero = Treffer; Disarm nur Artifacts und jede Area = kein Treffer.
   // CPU: confirm this card's beneficial "you may" prompt — the default brain
   // declines cancellable confirms raised outside a card-cast (afterSpell
   // trigger), which would otherwise make this discard a no-op for the CPU.

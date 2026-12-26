@@ -94,6 +94,7 @@ module.exports = {
   trefferHooks: ['onKreaturGetroffen', 'onHeldGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe
@@ -141,7 +142,7 @@ module.exports = {
 
       // Exactly 1 damage target
       const targets = ctx.damageTargets || [];
-      if (targets.length !== 1) return;
+      if (targets.length !== 1 || targets[0]._uebernommen) return;   // von Capture übernommen: die jetzt eigene Creature friert nicht ein (Entscheidung 140)
 
       const engine = ctx._engine;
       const gs = engine.gs;

@@ -126,6 +126,7 @@ function heldTauglich(engine, pi, heroIdx) {
 
 module.exports = {
   // Als Ruling (Al 28.10.): diese Attack richtet nie Schaden an — Schadens-Pfeile und Magic Topaz sind an ihr nicht ankettbar (`_arrows-shared`: `arrowTriggerCondition`).
+  // Sie ist trotzdem ein Treffer (Entscheidung 140, Spielgestalter 26.12.2026): „hits …"-Effekte des Nutzers laufen, die übernommene Creature selbst bekommt keinen Status (`_attackTrefferOhneSchaden`).
   dealsNoAttackDamage: true,
 
   requiresTarget: true,
@@ -233,6 +234,7 @@ module.exports = {
           || (((gs.players[hs]?.supportZones?.[zone.heroIdx]?.[zone.slotIdx]) || []).length > 0
               && !require('./_alice-shared').canShareInto(engine, pi, zone.heroIdx, zone.slotIdx, name, hs))) {   // W63a: belegt nur ok, wenn geteilt (Alice)
         engine.log('capture_fizzle', { player: ps.username, creature: name });
+        engine.zielVerfehlt(inst);
         engine.sync();
         return;
       }
@@ -242,6 +244,7 @@ module.exports = {
       });
       if (!res?.success) {
         engine.log('capture_fizzle', { player: ps.username, creature: name });
+        engine.zielVerfehlt(inst);
         engine.sync();
         return;
       }

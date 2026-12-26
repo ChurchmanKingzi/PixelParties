@@ -132,9 +132,8 @@ module.exports = {
         description: 'Choose a Hero. You then choose any number of Artifacts equipped to it to delete.',
         confirmLabel: '🗡️ This Hero!', confirmClass: 'btn-danger',
         maxTotal: 1, exclusiveTypes: true, maxPerType: { hero: 1 },
-        trefferWahl: true, zweitListe: () => heldenMitAusruestung(engine).map(h => ({ id: `hero-${h.seite}-${h.heroIdx}`, type: 'hero', owner: h.seite, heroIdx: h.heroIdx, cardName: h.hero.name })),
         cancellable: true,
-        nurWahl: true,   // der Hero wird gewählt (Glass Wall …), aber nicht betroffen (Castling, Divine Gift of Rain … bleiben aus, Nr. 132)
+        nurWahl: true,   // der Hero wird gewählt (Glass Wall …), aber nicht betroffen (Castling, Divine Gift of Rain … bleiben aus, Nr. 132) und kein Ziel im Sinn von „hits": Firework Cannon löst aus, The White Eye nicht (Entscheidung 143, Spielgestalter 26.12.2026)
       });
       const heldId = Array.isArray(heldWahl) ? heldWahl[0] : heldWahl;
       const gewaehlterHeld = heldId && heldZiele.find(z => z.id === heldId);

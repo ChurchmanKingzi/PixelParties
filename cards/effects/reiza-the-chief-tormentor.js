@@ -80,6 +80,7 @@ module.exports = {
   trefferHooks: ['onKreaturGetroffen', 'onHeldGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   activeIn: ['hero'],
 
   hooks: {
@@ -114,7 +115,7 @@ module.exports = {
 
       // Exactly 1 unique target was hit
       const targets = ctx.damageTargets || [];
-      if (targets.length !== 1) return;
+      if (targets.length !== 1 || targets[0]._uebernommen) return;   // von Capture übernommen: jetzt ein eigenes Ziel (Entscheidung 140)
 
       const target = targets[0];
 

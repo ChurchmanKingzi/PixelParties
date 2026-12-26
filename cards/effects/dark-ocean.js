@@ -28,6 +28,10 @@
 //    Schaden liegender Attack-/Spell-Areas
 //    (Spielgestalter 25.12.2026, Nr. 99). Gift- und Brand-Ticks fuegen KEINEN
 //    Schaden zu.
+//  • True Damage („cannot be reduced or negated": Acid
+//    Vial, Rockfall, Glasowt …) kommt durch: Dark Ocean
+//    verhindert nur den Schaden (Entscheidung 146,
+//    Spielgestalter 26.12.2026).
 //  • Auf die EIGENEN Creatures darf man weiterhin
 //    reagieren.
 //  • Die Sperre haengt am OBERSTEN Kettenglied:

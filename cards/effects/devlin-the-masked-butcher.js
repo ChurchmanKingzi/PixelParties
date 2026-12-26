@@ -83,6 +83,15 @@ module.exports = {
     await getroffen(engine, target, engine.heroSideOf(engine.physicalSide(inst), engine.gs.players[engine.physicalSide(inst)].heroes[inst.heroIdx]));
   },
 
+  /** Creature ohne Schaden besiegt oder übernommen (Midnight Assault, Capture): sie blutet nicht neu; war sie Bleeding, wirft ihr Kontrolleur ab (Entscheidung 140, Spielgestalter 26.12.2026). */
+  async trefferOhneZiel(engine, inst, source, target, kontrolleur) {
+    if (engine.isCardPassiveDormant(inst)) return;
+    if (!(target.zone === undefined ? target.statuses?.bleeding : target.counters?.bleeding)) return;
+    const pi = source.controller ?? source.owner;
+    engine.log('devlin_bleeding_hit', { player: engine.gs.players[pi]?.username, targets: 1 });
+    await forceDiscard(engine, kontrolleur, DISCARD_PER_TARGET, pi);
+  },
+
   hooks: {
     beforeDamage: stempleVorher,
     // ★ Al 16.12.2026: unreduzierbarer Angriffsschaden (True Damage: Surefire Shot, jeder Schlag von Clash of Champions/Duel mit

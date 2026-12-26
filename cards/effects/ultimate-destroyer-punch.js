@@ -157,7 +157,7 @@ module.exports = {
         });
         await engine._delay(MONTAGE_MS);
       }
-      await engine.actionDestroyCard(attackSource, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, skipPileTransfer: fliegt, heldQuelle: attackSource });
+      await engine.actionDestroyCard(attackSource, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, skipPileTransfer: fliegt, heldQuelle: attackSource, meldeTreffer: true });
       const besiegt = kreaturBesiegt(engine, inst);
       engine.sync();
       if (fliegt) await engine._delay(FLUG_MS - MONTAGE_MS);

@@ -3731,7 +3731,7 @@ class GameEngine {
     }
 
     // „can only use 1 Spell per turn" (Idej Sword - Kogarasu): jeder Held merkt sich den Zug seines letzten Spells, auch vor dem Ausrüsten (Spielgestalter 23.12.2026).
-    if ((hookName === 'afterSpellResolved' || hookName === 'afterSpellPrevented') && hookCtx.spellCardData?.cardType === 'Spell') {
+    if ((hookName === 'afterSpellResolved' || hookName === 'afterSpellPrevented') && hookCtx.spellCardData?.cardType === 'Spell' && !hookCtx._nurTreffer) {
       const _h = this.gs.players?.[hookCtx.heroOwner ?? hookCtx.casterIdx]?.heroes?.[hookCtx.heroIdx];
       if (_h?.name) _h._letzterSpellZug = this.gs.turn;
     }
@@ -3746,6 +3746,7 @@ class GameEngine {
       // Güsse, die ein Skript selbst auflöst (Archibald, Chaos Magic, Timeless King Zi …), melden die Zahl ihrer anderen Ziele wie jeder Guss (Firework Cannon).
       if (hookCtx.fremdTreffer === undefined && !hookCtx.isReaction) hookCtx.fremdTreffer = this.spellFremdeTreffer({ casterIdx: hookCtx.casterIdx, heroOwner: hookCtx.heroOwner ?? hookCtx.casterIdx, heroIdx: hookCtx.heroIdx, cardData: hookCtx.spellCardData });
     }
+    if (hookName === 'afterSpellResolved') await this._attackTrefferOhneSchaden(hookCtx);
     if (hookName === 'afterSpellResolved' && !hookCtx._nurEinzelTreffer) await this._kaltOhneSchaden(hookCtx);   // Elixir of Cold: Treffer ohne Schaden
     if (this._rxLauf?.length && (hookName === 'afterDamage' || hookName === 'afterCreatureDamageBatch')) this._rxTrefferNotieren(hookName, hookCtx);
     if (this.gs?._spellDamageLog && TREFFER_BEOBACHTER.has(hookName)) this._trefferBeobachten(hookName, hookCtx);   // Firework Cannon: „hits other targets“
@@ -3837,7 +3838,7 @@ class GameEngine {
     // (Eraser Beam: „only Spell this turn"). Frueher stempelte nur ein Hook
     // der Eraser-Beam-INSTANZ — fehlte sie in dem Moment (Karte im Deck,
     // spaeter gezogen, aufgedeckt), blieb der Stempel aus.
-    if (hookName === 'afterSpellResolved' && hookCtx?.spellCardData?.cardType === 'Attack' && Number.isInteger(hookCtx.heroIdx)) {
+    if (hookName === 'afterSpellResolved' && !hookCtx._nurTreffer && hookCtx?.spellCardData?.cardType === 'Attack' && Number.isInteger(hookCtx.heroIdx)) {
       this.naechsteAttackAtkVerbrauchen(Number.isInteger(hookCtx.heroOwner) ? hookCtx.heroOwner : hookCtx.casterIdx, hookCtx.heroIdx, hookCtx.spellName || null);   // You! Help!: auch Surprise-Attacks/Effekte, die als Attack zählen
     }
     // Chaos Magic IST zu einem anderen Spell geworden: der hat seine Benutzung schon gemeldet, ihre eigene Meldung ist dieselbe (`jeSpellEinmal`, Filter unten).
@@ -4351,6 +4352,7 @@ class GameEngine {
       if (hookName === 'beforeCreatureAffected' && this.darkOceanBlocksReaction(c.controller ?? c.owner, null)) return false;
       // ★ Definitely not Andras: Folgetreffer-Durchlauf — nur Zuhörer, die ihren Treffer-Effekt je Ziel auslösen („genau 1 Ziel": Blade of the Frostbringer & Co., Skript-Flag `einzelTrefferListener`).
       if (hookCtx._nurEinzelTreffer && !loadCardEffect(c.counters?._effectOverride || c.name)?.einzelTrefferListener) return false;
+      if (hookCtx._nurTreffer && !loadCardEffect(c.counters?._effectOverride || c.name)?.trefferEffekt) return false;   // `meldeNurTreffer`
       // ★ Darion (Equip-Stapel): die Equip-Skripte erkennen „ICH verlasse die Zone" an Held + Platz der abgehenden Karte (eine Karte je Platz war bisher Gesetz). Liegen mehrere
       // Equips im selben Platz, haelt jedes die Karte des NACHBARN fuer sich selbst und nimmt seine Boni zurueck. Darum hoert beim Abgang eines Equips nur dieses Equip selbst zu —
       // die Stapelnachbarn nicht.
@@ -8080,6 +8082,23 @@ class GameEngine {
     return oben.filter(v => v.type === type && v.source.name === source.name && v.source.heroIdx === source.heroIdx && seite(v.source) === seite(source));
   }
   /**
+   * „damage this Attack/effect deals" zählt den INSGESAMT zugefügten Schaden, auch den auf ein anderes Ziel umgeleiteten Teil (Johanna, Bubbles …; Entscheidung 214, Spielgestalter 26.12.2026):
+   * `const konto = engine.schadensKonto(quelle, tor?)` VOR dem Schaden, danach `konto.umgeleitet` zum Ergebnis des Treffers addieren. `tor(teil, rest)` = `schadensTor` für den umgeleiteten Teil
+   * (`rest` = was davon noch am gewählten Ziel ankommt); `false` = der Teil entfällt.
+   */
+  schadensKonto(quelle, tor = null) { return (quelle._schadensKonto = { umgeleitet: 0, tor }); }
+  _umgeleitetesTor(source, type) {
+    const v = this._umgeleiteteVorphasen(source, type).find(x => x.source._schadensKonto?.tor);
+    if (!v) return null;
+    const h = v.h, ziel = h.target || h.inst, hp = ziel?.zone === undefined ? ziel?.hp : ziel.counters?.currentHp;
+    const rest = h.cancelled || h._umgeleitet ? 0 : Math.max(0, Math.min(this._projectedAmount(h) ?? h.amount ?? 0, hp ?? Infinity));
+    return (teil) => v.source._schadensKonto.tor(teil, rest);
+  }
+  _umgeleitetBuchen(source, type, dealt) {
+    if (dealt > 0) for (const v of this._umgeleiteteVorphasen(source, type)) if (v.source._schadensKonto) v.source._schadensKonto.umgeleitet += dealt;
+  }
+
+  /**
    * Umgeleiteter Schaden trägt die Boni, die schon am ursprünglichen Ziel dazukamen (The Master's Sword, Warhorse …): dieselbe Karte erhöht ihn am Ersatzziel kein zweites Mal. `h` = hookCtx
    * bzw. Creature-Eintrag des neuen Treffers; liefert die Vorphasen-Angabe für `_inSchadensVorphase`. Karten, die dort noch nicht dran waren (Shrink am Ersatzziel …), erhöhen normal.
    */
@@ -8087,7 +8106,7 @@ class GameEngine {
     const schon = this._umgeleiteteVorphasen(source, type).flatMap(v => [...(v.erhoeht || [])]);
     if (schon.length) h._schonErhoeht = new Set(schon);
     h._erhoeht = new Set(schon);
-    return { source, type, erhoeht: h._erhoeht };
+    return { source, type, erhoeht: h._erhoeht, h };
   }
   /** Darf die Karte `id` diesen Betrag (noch) erhöhen? Merkt sie sich dabei. */
   _darfErhoehen(h, id) {
@@ -8102,11 +8121,15 @@ class GameEngine {
     await this._applyColdStrikeFreezeIfApplicable(source, target, type, 1);
     await require('./_arrows-shared').applyArrowsAfterDamage(this, source, target, 0, 0, type, 'status');
     if (target.zone === undefined) await this._heldTrefferZusatz(source, target, type, null);   // Null, Reiza, Blade of the Frostbringer: getroffen ist das gewählte Ziel
+    if (type === 'attack') await this._trefferSkripte(source, target);
+  }
+  /** `trefferOhneSchaden(engine, inst, source, ziel)` am Skript des schlagenden Heroes und seiner Ausrüstung bzw. `trefferOhneZiel(…, kontrolleur)`: das Ziel ist besiegt oder gehört jetzt dem Angreifer, es bekommt selbst nichts mehr ab (`kontrolleur` = wer es beim Treffer führte). */
+  async _trefferSkripte(source, target, vertrag = 'trefferOhneSchaden', extra = undefined) {
     const seite = source.heroOwner ?? source.owner ?? source.controller;
-    if (type !== 'attack' || !(source.heroIdx >= 0) || !this.quelleIstHeld(source, seite, source.heroIdx)) return;
+    if (!(source.heroIdx >= 0) || !this.quelleIstHeld(source, seite, source.heroIdx)) return;
     for (const inst of this.cardInstances.filter(c => (c.zone === ZONES.SUPPORT || c.zone === ZONES.HERO) && c.heroIdx === source.heroIdx && this.physicalSide(c) === seite && !c.faceDown)) {
       const sk = loadCardEffect(inst.name);
-      if (typeof sk?.trefferOhneSchaden === 'function') await sk.trefferOhneSchaden(this, inst, source, target);
+      if (typeof sk?.[vertrag] === 'function') await sk[vertrag](this, inst, source, target, extra);
     }
   }
 
@@ -8124,7 +8147,10 @@ class GameEngine {
 
   async actionDealDamage(source, target, amount, type, opts) {
     this._quelleStempeln(source);
-    if (this._istNurSchadenUmgeleitet(source, type)) opts = { ...(opts || {}), _nurSchadenUmgeleitet: true };
+    if (this._istNurSchadenUmgeleitet(source, type)) {
+      const tor = opts?.schadensTor || this._umgeleitetesTor(source, type);
+      opts = { ...(opts || {}), _nurSchadenUmgeleitet: true, ...(tor ? { schadensTor: tor } : {}) };
+    }
     if (opts?.nachTreffer) opts = { ...opts, _zusatzLief: { ja: false } };   // Merker je Treffer (`_heldTrefferZusatz`)
     const depth = ++this._actionRecursionDepth;
     this._actionRecursionTrace.push({
@@ -8165,6 +8191,7 @@ class GameEngine {
       const _schlag = this._schlagBeginn(source);
       let _res;
       try { _res = await this._actionDealDamageImpl(source, target, amount, type, opts); } finally { this._schlagEnde(_schlag); }
+      if (opts?._nurSchadenUmgeleitet) this._umgeleitetBuchen(source, type, _res?.realDealt ?? _res?.dealt ?? 0);
       if (opts?.nachTreffer && !_res?.cancelled) await this._heldTrefferZusatz(source, target, type, opts, { ..._res, nurKarte: true });   // nur der Schaden umgeleitet, oder der Hero wurde gerettet: die übrigen Wirkungen gelten ihm trotzdem
       if (this._schutzUmleitung) schutzRegie.nachTreffer(this, target);
       // W50a (Ricochet, Al 22.10.2026): ein abgebrochener/negierter/immuner Treffer hat Kettenbetrag 0 — alle Folgetreffer sind dann 0
@@ -12028,7 +12055,7 @@ class GameEngine {
 
     // ── Treffer ohne Zielwahl („the corresponding Hero", `ohneWahl`): das Hand-Fenster „is hit by …/any effects on that Hero" (Unreasonable Anger, Barrier of Faith …), das sonst mit der Zielwahl läuft.
     // Eine Attack öffnet es selbst (Ultimate Destroyer Punch). ──
-    if (opts?.ohneWahl && type !== 'attack' && target?.hp > 0 && amount > 0 && source) {
+    if (opts?.ohneWahl && type !== 'attack' && target?.hp > 0 && amount > 0 && source && !this._rxRahmenFuer(source)) {   // eine laufende Surprise/Reaction hat eben gefragt (`_rxTrefferFenster`)
       const owOwner = this._findHeroOwner(target);
       const owIdx = owOwner >= 0 ? (this.gs.players[owOwner]?.heroes || []).indexOf(target) : -1;
       if (owIdx >= 0) {
@@ -12991,6 +13018,7 @@ class GameEngine {
     const _schlag = this._schlagBeginn(source);
     try {
       const res = await this._actionDealTrueDamageImpl(source, target, amount, opts);
+      if (target.zone === undefined) this._umgeleitetBuchen(source, opts.type || 'other', res.dealt);   // Johanna nimmt unreduzierbaren Schaden zusätzlich; Creatures bucht ihr Stapel
       if (target.zone === undefined && this.gs?._spellDamageLog?.length) this._zielTrefferMerken(target, null, !res.dealt && !res.umgeleitet && !(target.hp > 0));   // schon vorher besiegt = kein Treffer
       return res;
     } finally { this._schlagEnde(_schlag); }
@@ -13044,6 +13072,7 @@ class GameEngine {
       // Elixir of Strength (+150), Darge (+50 je Pfeil, Hook `beforeTrueDamage` liest `ctx.angriffsBoni`). „Cannot be reduced or negated" verbietet nur Senken/Negieren.
       // Bewusst nur auf Anfrage des Aufrufers: Umleitungen (Johanna, Siren, Mean Cute Cat) reichen dieselbe Quelle weiter und duerfen die Pfeile nicht ein zweites Mal ziehen.
       const _atkBoni = type === 'attack' && opts.angriffsBoni === true && !this.istKlonQuelle(source);
+      let _hpBoden = false;
       // ★ W73b (Cheering Rabbit): „X additional damage" ERHÖHT auch True Damage („cannot be reduced or negated" schützt nur vor Senkungen). Die Hooks dürfen nur ERHÖHEN.
       {
         const bq = this._klonSicht(source);
@@ -13051,6 +13080,7 @@ class GameEngine {
         hookCtx._kBase = amount; hookCtx._kMul = 1; hookCtx._kFlat = 0;
         this._naechsterEinzelschadenVerdoppeln(hookCtx);   // The Fifth Circle of Hell: erhöhen ist erlaubt, wie im Normalweg
         await this._inSchadensVorphase([this._vorphasenEintrag(hookCtx, source, type)], () => this.runHooks(HOOKS.BEFORE_TRUE_DAMAGE, hookCtx));
+        _hpBoden = !!hookCtx.capAtHPMinus1;
         if (hookCtx.cancelled && hookCtx._umgeleitet) await this._trefferZusaetzeOhneSchaden(source, target, type);
         if (hookCtx.cancelled && hookCtx._negiertGanz) { this._flashHeroDamageZero(target); return { dealt: 0, cancelled: true }; }   // Idej Projection
         if (hookCtx.cancelled && hookCtx._umgeleitet) return { dealt: 0, cancelled: false, umgeleitet: true };   // Mean Cute Cat: umgeleitet (der Schaden liegt schon beim neuen Ziel)
@@ -13089,6 +13119,7 @@ class GameEngine {
       }
 
       { const _dk = this._attackDeckelFuer(source, type); if (_dk != null && amount > _dk) amount = _dk; }   // Definitely not Andras: „never deal more than 100 damage" gilt auch gegen „cannot be reduced" (Spielgestalter 25.12.2026, Nr. 96)
+      if ((_hpBoden || target.buffs?.immortal) && target.hp > 0) amount = Math.min(amount, target.hp - 1);   // „HP cannot drop below 1" (Ghuanjun) hält auch Surefire Shot (Entscheidung 141, Spielgestalter 26.12.2026)
       if (_atkBoni && target.hp > 0 && !this._inMctsSim && !this._fastMode) {
         await require('./_arrows-shared').pfeilSalve(this, source, target, { amount: Math.min(amount, target.hp), hpVor: target.hp, maxHp: target.maxHp });   // Pfeilsalve (nur Darstellung)
       }
@@ -13874,6 +13905,12 @@ class GameEngine {
   }
 
   async actionDefeatHero(source, target, opts = {}) {
+    const r = await this._actionDefeatHeroKern(source, target, opts);
+    if (opts.heldQuelle && target && !r?.defeated && !r?.wiederbelebt) this.zielVerfehlt(target);   // geschützt/negiert: nicht getroffen (Entscheidung 140)
+    return r;
+  }
+
+  async _actionDefeatHeroKern(source, target, opts = {}) {
     if (!target || target.hp === undefined || target.hp <= 0) return { defeated: false };
     // ★ v1293 — `opts.unaufhaltsam` (Midnight Assault): keine Immunitaet,
     // kein Spell-Schild, kein Rettungsfenster, und ein Hook, der den Tod
@@ -14039,7 +14076,8 @@ class GameEngine {
     this.log('hero_ko', { hero: this._heroLabel(target), source: source?.name || opts.reason || 'defeat' });
 
     // W39a: Treffer ohne Schaden (Kohta: „treated as hitting the target with an Attack") — wie beim Schaden VOR den KO-Hooks und dem Todesablauf (Heart of Ice sieht seinen Träger noch).
-    if (opts.meldeTreffer && opts.type === 'attack' && source) await this.meldeAttackTrefferOhneSchaden(source, target);
+    // Entscheidung 140 (Spielgestalter 26.12.2026): jede Attack, die ohne Schaden besiegt (`heldQuelle`: Midnight Assault, Off with His Head!, Decapitating Strike), ist ein Treffer.
+    if ((opts.meldeTreffer || opts.heldQuelle) && opts.type === 'attack' && source) await this.meldeAttackTrefferOhneSchaden(source, target);
     this.gs._heroKOContext = {
       hero: target, source, heroOwner: targetOwner,
       killerOwner: source?.controller ?? source?.owner ?? -1,
@@ -18470,10 +18508,12 @@ class GameEngine {
     // ueberschrieb sie, der Niederlagen-Sammler lief bei Zerstoerungen nicht
     // mehr. Jetzt wieder: Sammler → Kern, danach die Nach-Abgang-Arbeit.
     let r;
+    const stand = opts.meldeTreffer && targetCard ? this.koStand(targetCard) : null;
     try { r = await this._mitNiederlagenSammler(() => this._actionDestroyCardKern(source, targetCard, opts)); } finally { this._ersatzFensterEnde(targetCard); }
     await this._nachAbgangAbarbeiten();   // v1365
     if (targetCard) this._opferZuruecknehmen(targetCard);
     if (this._nachOpferListe && targetCard) await this._nachOpferLaufen(targetCard.id, { nurWennWeg: targetCard });
+    if (opts.meldeTreffer && targetCard) await this.meldeAttackTrefferOhneSchaden(opts.heldQuelle || source, targetCard, this.besiegtSeit(targetCard, stand));   // die Attack eines Heroes hat sie ohne Schaden besiegt
     // ★ W78: ein Opfer der Zerstoerungsschleife, das stehen blieb (Schutz, gerettet), ist nicht mehr todgeweiht.
     if (this._destroyScope?._todgeweihte?.length && targetCard?.zone === ZONES.SUPPORT && this.cardInstances.includes(targetCard)) this._markeAusKlammerLoesen(this._destroyScope, targetCard);
     return r;
@@ -43577,7 +43617,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       for (const id of ergebnis) {
         const t = validTargets.find(x => x && x.id === id);
         if (!t || typeof t.owner !== 'number') continue;
-        if (t.type === 'hero') (log._treffer || (log._treffer = [])).push({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx, srcSide: playerIdx, gewaehlt: true });   // `gewaehlt`: „chooses a target" (Invisibility)
+        if (t.type === 'hero') (log._treffer || (log._treffer = [])).push({ type: 'hero', owner: t.owner, heroIdx: t.heroIdx, srcSide: playerIdx, gewaehlt: true, ...(config.nurWahl ? { nurWahl: true } : {}) });   // `gewaehlt`: „chooses a target" (Invisibility); `nurWahl`: kein Treffer (Disarm)
         else if (this.istTarget(t)) (log._treffer || (log._treffer = [])).push({ type: 'creature', owner: t.owner, heroIdx: t.heroIdx, id: `slot${t.slotIdx}`, srcSide: playerIdx, gewaehlt: !!t.cardInstance, kontrolleur: t.cardInstance ? this.kontrolleurVon(t.cardInstance) : undefined });   // Ausrüstung/Anhängsel sind keine Targets
       }
     }
@@ -47869,8 +47909,11 @@ this._deathWatch = (this._deathWatchStack || []).length
   /**
    * Kommt dieser Schaden an einer Creature durch Dark Ocean („Creatures take no damage, except from Attacks and Spells")? Schadenstyp Attack/Spell oder Quelle = eine liegende Attack-/Spell-Area
    * (The Salt Dunes, The Seventh Circle of Hell …; Spielgestalter 25.12.2026, Nr. 99). Artifact-Areas (Smuggler's Pier) und künftige Creature-/Potion-Areas nicht; Status-Ticks nie.
+   * True Damage („cannot be reduced or negated": Acid Vial, Rockfall, Glasowt …) kommt immer durch: Dark Ocean verhindert nur den Schaden (Entscheidung 146, Spielgestalter 26.12.2026).
    */
-  darkOceanLaesstDurch({ type, source, isStatusDamage }) {
+  darkOceanLaesstDurch({ type, source, isStatusDamage, inst, trueDamage, cannotBeReduced, cannotBeNegated, canBeNegated, _senkbar }) {
+    if (trueDamage || _senkbar || (cannotBeReduced && (cannotBeNegated || canBeNegated === false))) return true;
+    if (inst && loadCardEffect(inst.counters?._effectOverride || inst.name)?.schadenUnverringerbar === true && !this.isCardPassiveDormant(inst)) return true;   // „damage this Creature would take cannot be reduced or negated" (Brachion, Test Dummy)
     if (isStatusDamage) return false;
     if (type === 'attack' || type === 'spell' || (typeof type === 'string' && type.endsWith('_spell'))) return true;
     return /\b(Attack|Spell)\b/.test(this.areaKartentyp(source) || '');
@@ -51913,6 +51956,12 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** Eine auflösende Reaction hat ihr gewähltes Ziel ohne Schaden getroffen (Rescue Mission im Kettenfenster, Entscheidung 140). */
+  rxZielMerken(name, owner, ziel) {
+    const r = [...(this._rxLauf || [])].reverse().find(x => x.name === name && x.owner === owner);
+    if (r) (r.treffer || (r.treffer = [])).push(ziel);
+  }
+
   /** `damageTargets` für das `afterSpellResolved` einer Surprise/Reaction: ihre Treffer aus dem Rahmen `name`/`owner` (noch offen oder gerade beendet). */
   _rxTreffer(name, owner) {
     const passt = (r) => r && r.name === name && r.owner === owner;
@@ -55031,6 +55080,41 @@ this._deathWatch = (this._deathWatchStack || []).length
       });
       this.log('freeze_applied', { target: target.name, by: 'Elixir of Cold' });
     }
+  }
+
+  /**
+   * Entscheidung 140 (Spielgestalter 26.12.2026): eine Attack OHNE Schaden (Capture, Alliance, Rescue Mission …) trifft ihr gewähltes Ziel wie jede andere — die „hits"-Zusätze des Heroes und
+   * seiner Ausrüstung laufen vor `afterSpellResolved` für jedes gegnerische Ziel, an dem kein Schaden ankam (besiegte meldet `meldeAttackTrefferOhneSchaden`). Hat die Attack das Ziel dabei
+   * ÜBERNOMMEN (`t._uebernommen`), gehört es jetzt dem Angreifer: es bekommt keinen Status und wird nicht besiegt; was dem Angreifer oder dem bisherigen Kontrolleur gilt, läuft trotzdem.
+   */
+  async _attackTrefferOhneSchaden(ctx) {
+    if (ctx.spellCardData?.cardType !== 'Attack' || !(ctx.heroIdx >= 0) || this.gs._spellCasterCreature || ctx._alsEffekt) return;   // `_alsEffekt` (Clash of Champions, Broghan …): der Schlag hat seine Treffer selbst gemeldet
+    const seite = ctx.heroOwner ?? ctx.casterIdx, quelle = { name: ctx.spellName, owner: ctx.casterIdx, controller: ctx.casterIdx, heroIdx: ctx.heroIdx, heroOwner: seite, cardType: 'Attack' };
+    for (const t of ctx.damageTargets || []) {
+      if (!t || t._getroffen || t._ohneSchadenGemeldet || this.zielSeiteBeiWahl(t, t.owner) === ctx.casterIdx) continue;
+      const ziel = t.type === 'hero' ? this.gs.players[t.owner]?.heroes?.[t.heroIdx] : (t.cardInstance || this.zielKreatur(t));
+      if (!ziel || (t.type === 'hero' ? !(ziel.hp > 0) : ziel.zone !== ZONES.SUPPORT)) continue;
+      t._ohneSchadenGemeldet = true;
+      if (this.zielSeite(t, t.owner) === ctx.casterIdx) {
+        t._uebernommen = true;
+        await this._trefferSkripte(quelle, ziel, 'trefferOhneZiel', t.seiteBeiWahl);
+      } else {
+        await this._trefferZusaetzeOhneSchaden(quelle, ziel, 'attack');
+        if (t.type === 'hero') await this.meldeHeldBetroffen(ziel, { sourceOwner: ctx.casterIdx, source: quelle });   // The Stormblade: „hits the equipped Hero with a card or effect"
+      }
+    }
+  }
+
+  /**
+   * Ein Treffer, der kein „performs an Attack" ist (der verzögerte Schlag von Expedition, Entscheidung 139): `afterSpellResolved` nur für Karten mit der Skript-Marke `trefferEffekt: true`
+   * („hits exactly 1 target …", „any Hero hitting the equipped Hero", Folgen eines Attack-Schadens). `ziele` = das Zielprotokoll des Schlags.
+   */
+  async meldeNurTreffer({ name, pi, heroIdx, heroOwner, ziele }) {
+    const cd = this._getCardDB()[name], einzig = [...new Map((ziele || []).map(t => [t.id, t])).values()];
+    await this.runHooks('afterSpellResolved', {
+      spellName: name, spellCardData: cd, heroIdx, heroOwner: heroOwner ?? pi, casterIdx: pi,
+      damageTargets: einzig, isSecondCast: false, _alsEffekt: true, _nurTreffer: true, _skipReactionCheck: true,
+    });
   }
 
   /**
@@ -58850,18 +58934,20 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   /**
    * ★ W39a (Al, 22.10.2026): „Treffer ohne Schaden" eines Effekts, der als Attack zählt, aber das Ziel BESIEGT statt zu verletzen (Kohta: „This is treated as this Hero hitting the target
-   * with an Attack"). Die Schadens-Leser (Held: `afterDamage`, Kreatur: `afterCreatureDamageBatch`) bekommen den Treffer mit Betrag 0, Typ `attack` und dem besiegten Ziel gemeldet — so
-   * sehen auch die Leser von „defeats a target with an Attack" (Explosivo's Sword, Skullmael's Greatsword, Wavilion, Don Quisto, Xiong, The Hands of Big Gwen …) den Kill. Der Aufrufer ruft
-   * es NACH dem Besiegen auf; `ziel` ist das Heldenobjekt bzw. die Kreaturen-Instanz (ihre Rest-HP stehen dann auf 0).
+   * with an Attack"; ebenso Midnight Assault, Off with His Head!, Decapitating Strike, Entscheidung 140). HERO: `afterDamage` mit Betrag 0, `ohneSchaden: true` und dem besiegten Ziel, noch vor den
+   * KO-Hooks (Heart of Ice, The Stormblade, The Hands of Big Gwen, Devlin). CREATURE (`actionDestroyCard(…, { heldQuelle, meldeTreffer: true })`): nur der Vertrag `trefferOhneZiel` am Angreifer. Wer
+   * „defeats a target with an Attack" liest, hört `onHeroKO`/`onCreatureDeath` mit `heldQuelle`.
    */
-  async meldeAttackTrefferOhneSchaden(quelle, ziel, sourceOwner) {
+  async meldeAttackTrefferOhneSchaden(quelle, ziel, besiegt = true) {
     if (!quelle || !ziel) return;
     try {
       if (ziel.hp !== undefined && ziel.statuses) {
         await this.runHooks(HOOKS.AFTER_DAMAGE, { source: quelle, target: ziel, amount: 0, realDealt: 0, type: 'attack', ohneSchaden: true, sourceHeroIdx: quelle.heroIdx ?? -1 });
       } else if (ziel.counters) {
-        if ((ziel.counters.currentHp ?? 1) > 0) ziel.counters.currentHp = 0;
-        await this.runHooks(HOOKS.AFTER_CREATURE_DAMAGE_BATCH, { entries: [{ inst: ziel, amount: 0, realDealt: 0, type: 'attack', source: quelle, sourceOwner: sourceOwner ?? (quelle.controller ?? quelle.owner ?? -1), canBeNegated: true, cancelled: false }], _skipReactionCheck: true });
+        if (!besiegt) return this.zielVerfehlt(ziel);   // geschützt/negiert: kein Treffer
+        // Nur die Treffer-Effekte des Angreifers: ihren Tod hat `onCreatureDeath` (`heldQuelle`) schon allen gemeldet.
+        if (this._rxLauf?.length) this._rxTrefferNotieren(HOOKS.AFTER_CREATURE_DAMAGE_BATCH, { entries: [{ inst: ziel, source: quelle }] });
+        await this._trefferSkripte(quelle, ziel, 'trefferOhneZiel', this.kontrolleurVon(ziel));
       }
     } catch (err) { console.error('[meldeAttackTrefferOhneSchaden]', err.message); }
   }
@@ -61679,6 +61765,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** Die Wirkung ohne Schaden (Capture …) ist am gewählten Ziel verpufft: kein „hit". */
+  zielVerfehlt(ziel) {
+    if (this.gs._spellDamageLog?.length) this._zielTrefferMerken(ziel.zone === undefined ? ziel : null, ziel.zone === undefined ? null : ziel, true);
+  }
+
   /** Gewähltes Ziel des Zielprotokolls, das nicht „hit" wurde. */
   _keinTreffer(t, cardData) {
     if (!t || t._getroffen) return false;
@@ -61769,6 +61860,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * mitgeschriebenen Treffern (`_trefferBeobachten`) und der Mehrziel-Klammer (≥ 2 Ziele eines Flächenschlags). `wirker` = { casterIdx, heroOwner, heroIdx }.
    */
   spellFremdeTreffer(wirker) {
+    if (wirker.cardData?.subtype === 'Area') return 0;   // mit einer Area wird nichts getroffen (Spielgestalter 7.12.2026; Barrel Home: Entscheidung 144)
     const log = this.gs._spellDamageLog;
     if (!Array.isArray(log)) return 0;
     const ichSelbst = (t) => t.type === 'hero' && t.owner === wirker.heroOwner && t.heroIdx === wirker.heroIdx;
@@ -61780,7 +61872,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       keys.add(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? t.slotIdx ?? ''}`);
     }
     for (const t of (log._treffer || [])) {
-      if (ichSelbst(t) || daneben(t)) continue;
+      if (ichSelbst(t) || daneben(t) || t.nurWahl) continue;
       if (t.srcSide != null && t.srcSide !== wirker.casterIdx) continue;   // Reaktion der Gegenseite, kein Treffer dieses Gusses
       keys.add(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? ''}`);
     }
@@ -61795,13 +61887,14 @@ this._deathWatch = (this._deathWatchStack || []).length
    * (Zusätzliche Ziele WÄHLEN — Bartas, Grisgar, Andras — bleibt an die Zielwahl gebunden.)
    */
   einzigesSpellZiel(ctx) {
+    if (ctx.spellCardData?.subtype === 'Area') return null;   // eine Area trifft nichts, auch wenn sie beim Ausspielen etwas abräumt (Barrel Home; Entscheidung 144, Spielgestalter 26.12.2026)
     const gewaehlt = ctx.damageTargets || [];
     if (gewaehlt.length === 1) return gewaehlt[0];
     const log = this.gs._spellDamageLog;
     if (gewaehlt.length > 1 || !Array.isArray(log) || log.length > 0 || log._karte !== ctx.spellName || (log._mehrziel || 0) >= 2) return null;
     const seite = ctx.heroOwner ?? ctx.casterIdx, ziele = new Map();
     for (const t of (log._treffer || []).slice(0, log._trefferEnde)) {   // nur, was bis zum Ende seiner Auflösung getroffen wurde — nicht der Stun, den Firework Cannon danach austeilt
-      if (t.innen) continue;
+      if (t.innen || t.nurWahl) continue;
       if (t.type === 'hero' && t.owner === seite && t.heroIdx === ctx.heroIdx) continue;                    // der Wirker selbst
       if (t.srcSide != null ? t.srcSide !== ctx.casterIdx : (t.type !== 'hero' && t.owner === ctx.casterIdx)) continue;   // Reaktion des Gegners; eigene Creature als Preis
       ziele.set(`${t.type}:${t.owner}:${t.heroIdx}:${t.id ?? ''}`, t);
@@ -72178,6 +72271,25 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
   }
 
+  /** IDs aller Creatures, die jetzt auf dem Brett liegen: ein Effekt „choose a Hero … and all Creatures in its Support Zones" trifft nur, was bei der Zielwahl schon lag (Entscheidung 148). */
+  kreaturenAufDemBrett() { return new Set(this.cardInstances.filter(c => c.zone === ZONES.SUPPORT).map(c => c.id)); }
+
+  /**
+   * Entscheidung 148 (Spielgestalter 26.12.2026, Cavalry gegen Man-Eater Birds): alle Ziele eines Creature-Effekts nehmen GLEICHZEITIG Schaden. Eine Surprise, die schon auf die Zielwahl antwortet und
+   * die Creature frisst, lässt den Schlag vorher laufen: `mitVorziehbaremSchlag(inst, schlag, wahl)` führt die Zielwahl aus (→ `{ ziel, gelaufen }`), `schlagVorziehen(inst, { owner, heroIdx })` ruft
+   * darin `schlag(ziel)`; `gelaufen` = der Effekt ist damit erledigt.
+   */
+  async mitVorziehbaremSchlag(inst, schlag, wahl) {
+    const aussen = this._vorziehSchlag, s = this._vorziehSchlag = { inst, schlag, gelaufen: false };
+    try { return { ziel: await wahl(), gelaufen: s.gelaufen }; } finally { this._vorziehSchlag = aussen; }
+  }
+  async schlagVorziehen(inst, ziel) {
+    const s = this._vorziehSchlag;
+    if (!s || s.gelaufen || s.inst !== inst || this._isEffectSourceNegated({ id: inst.id, name: inst.name })) return;
+    s.gelaufen = true;
+    await s.schlag(ziel);
+  }
+
   async dealDamageToTargets(quelle, targets, opts = {}) {
     const gs = this.gs;
     const config = opts;
@@ -72703,7 +72815,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this._gewirktBelege?.length) await gewirktPreis.jetzt(this);
     for (const e of (entries || [])) {
       this._quelleStempeln(e?.source);
-      if (e && this._istNurSchadenUmgeleitet(e.source, e.type)) e.nurUmgeleitet = true;   // nur der Schaden eines anderen Treffers (Mean Cute Cat, Brachion): diese Creature wurde nicht „hit"
+      if (e && this._istNurSchadenUmgeleitet(e.source, e.type)) {
+        e.nurUmgeleitet = true;   // nur der Schaden eines anderen Treffers (Mean Cute Cat, Brachion): diese Creature wurde nicht „hit"
+        if (!e.schadensTor) { const tor = this._umgeleitetesTor(e.source, e.type); if (tor) e.schadensTor = tor; }
+      }
     }
     const _schlaege = [...new Set((entries || []).map(e => e?.source))].map(q => this._schlagBeginn(q));
     try {
@@ -72712,6 +72827,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } finally {
       // Nur der SCHADEN umgeleitet (`_umgeleitet`): für den Aufrufer ein Treffer ohne Schaden, keine Negierung — die übrigen Wirkungen bleiben beim ursprünglichen Ziel (s. `actionDealDamage`).
       _schlaege.forEach(s => this._schlagEnde(s));
+      for (const e of (entries || [])) if (e?.nurUmgeleitet && !e.cancelled) this._umgeleitetBuchen(e.source, e.type, e.realDealt || 0);
       // Entscheidung 66: hat das Ziel das Brett verlassen, bevor der Schaden ankam (Chasing the Legend …), war es kein Treffer — für den Aufrufer wie negiert (keine Zusätze, kein „hits").
       for (const e of (entries || [])) if (this._zielVorherWeg(e)) e.cancelled = e._zielWeg = true;
       for (const e of (entries || [])) if (e?._umgeleitet && e.cancelled) { e.cancelled = false; e.amount = 0; await this._trefferZusaetzeOhneSchaden(e.source, e.inst, e.type); }
@@ -72885,7 +73001,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // '<school>_spell' (destruction/decay/magic_arts/support …, auch das Alias 'spell') kommen durch, dazu 'attack'. Alles andere
       // (creature, artifact, status, other) bleibt geblockt, Gift-/Brand-Ticks ebenfalls (`isStatusDamage`). Liegende Attack-/Spell-Areas kommen durch: `darkOceanLaesstDurch`.
       // W16e (F01-18): Diver Helmet — Kreaturen am Helm-Helden sind „unaffected by Areas": Dark Ocean schuetzt sie nicht.
-      const geblockt = entries.filter(e => !this.darkOceanLaesstDurch(e) && !e._senkbar && !this._isDiverHelmetProtectedTarget(e.inst));
+      const geblockt = entries.filter(e => !this.darkOceanLaesstDurch(e) && !this._isDiverHelmetProtectedTarget(e.inst));
       for (const e of geblockt) {
         this.log('dark_ocean_damage_blocked', {
           creature: e.inst?.name,

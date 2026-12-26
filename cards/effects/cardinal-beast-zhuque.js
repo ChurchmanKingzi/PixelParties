@@ -134,6 +134,7 @@ module.exports = {
 
     // Build targets: ALLE nicht brennenden Helden und Kreaturen beider Seiten (Text: „choose a target").
     const targets = sammleZiele(engine);
+    const amBrett = engine.kreaturenAufDemBrett();   // was während der Zielwahl erst landet (Man-Eater Birds, Jumper Spider), brennt nicht mit (Entscheidung 148)
     if (targets.length === 0) return false;
 
     // Unwählbares (schon brennend, tot, Ausrüstung …) bleibt ausgegraut sichtbar (CARD_API „Zielwahl graut Unwählbares aus").
@@ -163,7 +164,7 @@ module.exports = {
       const heldBrennt = !!gs.players[picked.owner]?.heroes?.[picked.heroIdx]?.statuses?.burned;   // schon verbrannt gewählt: betroffen sind nur seine Creatures
       const betroffen = [
         ...(heldBrennt ? [] : [{ type: 'hero', owner: picked.owner, heroIdx: picked.heroIdx, cardName: picked.cardName }]),
-        ...verbrennbareKreaturen(engine, picked.owner, picked.heroIdx).map(inst => ({ type: 'creature', owner: picked.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name })),
+        ...verbrennbareKreaturen(engine, picked.owner, picked.heroIdx).filter(i => amBrett.has(i.id)).map(inst => ({ type: 'creature', owner: picked.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name })),
       ];
       if (betroffen.length > 1) {
         const sr = await engine.statusHitSurpriseWindow(ctx.card, heldBrennt ? [] : [{ owner: picked.owner, heroIdx: picked.heroIdx }], 'creature', { ziele: betroffen });
@@ -178,7 +179,7 @@ module.exports = {
       // creatures stay on owner's side; cross-side-placed creatures
       // (Chilly Wizard) sit on the controller's side. Styx 28.9.:
       // `physicalSide` kennt auch seitenfremd beschworene Kreaturen.
-      for (const inst of verbrennbareKreaturen(engine, picked.owner, picked.heroIdx)) {
+      for (const inst of verbrennbareKreaturen(engine, picked.owner, picked.heroIdx).filter(i => amBrett.has(i.id))) {
         engine._broadcastEvent('play_zone_animation', {
           type: 'flame_strike', owner: inst.owner,
           heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
