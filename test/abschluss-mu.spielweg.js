@@ -39,6 +39,17 @@ const SZENEN = {
     }
     return r;
   },
+  // White Sacrificial Bull als Heilziel (Entscheidungen 152 und 178 zusammen): verletzt ist er für Lamenting Knight und Magic Cobalt ein legales Ziel, mit vollen HP nicht; allein reicht er, damit die Karte leuchtet
+  bullHeilziel: async () => {
+    const r = [], B = 'White Sacrificial Bull';
+    for (const hp of [100, 40]) {
+      const g = await game({ hand: ['Magic Cobalt'], gold: 30, heroes: [{ sup: ['Lamenting Knight', B] }] }, {}, { phase: 2 });
+      g.inst(0, 0, 1).counters.currentHp = hp; await g.settle(); const z = []; g.on(/./, (p) => { z.push(p.validTargets.filter(t => !t.ineligible).map(t => t.cardName)); return [p.validTargets.find(t => !t.ineligible).id]; }, { kind: 'target', always: true });
+      const ok = require('../cards/effects/lamenting-knight').canActivateCreatureEffect({ _engine: g.e, card: g.inst(0, 0, 0), cardOwner: 0 }); if (ok) await g.creature(0, 0, 0);
+      r.push([hp, ok, z, g.e.creatureCurrentHp(g.inst(0, 0, 1)), require('../cards/effects/magic-cobalt').getValidTargets(g.gs, 0, g.e).filter(t => t.cardName === B).length]);
+    }
+    return r;
+  },
 };
 
 (async () => {
