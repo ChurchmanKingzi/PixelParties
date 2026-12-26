@@ -313,7 +313,7 @@ function rockLohnt(engine, pi) {
     + 80 * er.filter(t => t.hp <= 100).length - 80 * offen.filter(x => x.h.hp <= 100).length;
   return vorteil >= ROCK_SCHWELLE;
 }
-const ROCK_SCHWELLE = +process.env.PP_ZI_ROCK || 0;
+const ROCK_SCHWELLE = 100;   // gemessen 26.12.2026 (je 144 Spiele gegen das Feld / 240 im Spiegel): Schwelle 0 → 116 / 182 Siege, fast immer → 120 / 178, 100 → 125 / 184
 
 // ── Vertrag ──────────────────────────────────────────────────────────────────
 
