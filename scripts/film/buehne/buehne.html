@@ -8,5 +8,8 @@ canvas{position:absolute;left:0;top:0;image-rendering:pixelated;pointer-events:n
 #wfx,#ffx{width:1920px;height:1080px}
 #vfx{image-rendering:auto}
 #sfx{width:1920px;height:1080px}
-</style></head><body><div id="view"><div id="cam"><iframe id="game"></iframe><canvas id="wfx" width="640" height="360"></canvas><canvas id="vfx" width="1920" height="1080"></canvas><canvas id="ffx" width="640" height="360"></canvas></div><canvas id="sfx" width="640" height="360"></canvas><canvas id="karte" width="1920" height="1080"></canvas></div>
+/* Hochkant (FILM_HOCH=1): 1080×1920; vom Filmbild bleibt ein Quadrat aus der Mitte, der Rahmen darum (Namen, Erklärung, Landschaft) liegt auf #hoch */
+html.hoch,.hoch body{width:1080px;height:1920px}.hoch #view{left:-420px;top:252px}
+#hoch{display:none}.hoch #hoch{display:block;width:1080px;height:1920px}
+</style><script>if (new URLSearchParams(location.search).get('hoch')) document.documentElement.className = 'hoch'</script></head><body><div id="view"><div id="cam"><iframe id="game"></iframe><canvas id="wfx" width="640" height="360"></canvas><canvas id="vfx" width="1920" height="1080"></canvas><canvas id="ffx" width="640" height="360"></canvas></div><canvas id="sfx" width="640" height="360"></canvas><canvas id="karte" width="1920" height="1080"></canvas></div><canvas id="hoch" width="360" height="640"></canvas>
 <script src="/film/fx.js"></script><script src="/film/regie.js"></script><script src="/film/hand.js"></script><script src="/film/szenen.js"></script><script src="/film/partie/drehbuch.js"></script></body></html>
