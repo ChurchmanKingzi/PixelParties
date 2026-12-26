@@ -31,6 +31,16 @@ const nic = async ({ hand, discard, deck, area, ...held }, phase, tun, geg = { h
   await tun(g); await g.settle(); return [l, g.ps[0].hand.filter(c => c === P || c === P2).length, g.ps[1].hand.length];
 };
 
+/** Santa Klaus beschwört: Reihenfolge von Gabe und Landung, seine Hand, Hand des Gegners, seine Support Zones. */
+const F4 = ['Heal', 'Beer', 'Archer', 'Quick Attack'];
+const KAMEL = (g) => { g.on(/Camel/, true); return g.play(1, 'Elixir of Quickness'); }, GEGNER = { hand: ['Elixir of Quickness'], deck: ['Heal', 'Heal', 'Heal', 'Heal'] };
+const san = async ({ hand, discard, deck, ...held }, phase, tun, geg = { hand: [] }, opt = {}) => {
+  const g = await game({ hand, discard, deck, heroes: [{ name: 'Santa Klaus', ...held }] }, geg, { phase, ...opt }), l = [], dazu = (x) => { l.push(x); };
+  const log = g.e.log; g.e.log = function (t, d) { if (t === 'hand_transfer') dazu('gabe'); if (t === 'creature_summoned' && l.at(-1) !== 'landet') dazu('landet'); return log.call(this, t, d); };
+  const io = g.e.io, to = io.to.bind(io); io.to = (sid) => { const r = to(sid); return { ...r, emit(ev, d) { if (/^(summon_effect|play_ram_animation|biomancy_bloom)$/.test(ev) && l.at(-1) !== 'landet') dazu('landet'); return r.emit(ev, d); } }; };
+  await tun(g); await g.settle(); return [l, g.ps[0].hand.length, g.ps[1].hand.length, g.sup(0)[0].filter(Boolean)];
+};
+
 const SZENEN = {
   spell: () => eigene('Fireball', [DM], true),
   attack: () => eigene('Quick Attack', [KF], true),
@@ -82,6 +92,36 @@ const SZENEN = {
     await nic({ hand: ['Blue-Ice Dragon', P, P2], abil: [SM], sup: [BIRD, BIRD] }, 3, (g) => { g.on(/Blue-Ice/, () => null, { kind: 'target', always: true }); return g.play(0, 'Blue-Ice Dragon', { hero: 0, slot: 2 }); }),
   ],
   nicNegiert: () => nic({ hand: ['Fireball', P, P2], abil: [DM] }, 3, (g) => { g.on(/Fireball/, ['hero-1-0'], { kind: 'target' }); return g.play(0, 'Fireball', { hero: 0 }); }, { hand: ["The Master's Plan"], heroes: [{ abil: [MA, SU, DE] }] }).then(r => r.slice(1)),
+
+  // ── Santa Klaus: „or summons a Creature" ── [Reihenfolge, Karten seiner Hand, Karten des Gegners, seine Support Zones]
+  sanHand: () => san({ hand: [BIRD, ...F4], abil: [SM] }, 3, (g) => g.play(0, BIRD, { hero: 0, slot: 0 })),
+  sanMonkee: () => san({ hand: F4, discard: ['Resilient Monkee'], abil: [SM] }, 2, (g) => g.run(g.e.actionGainGold(0, 6, { name: 'x', owner: 0 }))),
+  sanDruid: () => san({ hand: F4, deck: ['Elven Forager'], sup: ['Elven Druid'], abil: [SM] }, 2, (g) => g.creature(0, 0, 0)),
+  sanNecromancy: () => san({ hand: F4, discard: [BIRD], abil: [SM, ['Necromancy']] }, 2, (g) => g.freeAbility(0, 0, 1)),
+  sanCoffee: () => san({ hand: ['Coffee', BIRD, ...F4], abil: [DM, SM], st: { burned: { appliedTurn: 4, appliedBy: 1 } } }, 2, (g) => { g.on(/./, (ep) => ep.eligibleCards?.includes(BIRD) ? { cardName: BIRD, heroIdx: 0, zoneSlot: 0, handIndex: g.ps[0].hand.indexOf(BIRD) } : { cancelled: true }, { kind: 'heroAction' }); return g.play(0, 'Coffee'); }),
+  sanPrimordium: () => san({ hand: ['Monster in a Bottle', BIRD, ...F4], discard: ['Tamed Primordium'], abil: [SM] }, 2, (g) => { g.on(/^Monster/, (ep) => ({ cardName: 'Tamed Primordium', source: 'discard' }), { kind: 'cardGallery' }); g.on(/^Tamed/, true, { kind: 'confirm' }); return g.play(0, 'Monster in a Bottle'); }),
+  sanBiomancy: () => san({ hand: ['Healing Potion', ...F4], abil: [['Biomancy']] }, 2, (g) => { g.on(/Healing/, ['hero-0-0'], { kind: 'target', always: true }); g.on(/Biomancy/, true); return g.play(0, 'Healing Potion'); }),
+  // seine Surprise-Creature (sie „place"t sich in seine Zone), seine Attack/sein Spell „into the user's Support Zone": Spell UND Beschwörung
+  sanSurprise: () => san({ hand: F4, sur: 'Pure Advantage Camel', abil: [SM] }, 2, KAMEL, GEGNER, { active: 1 }),
+  sanRevival: () => san({ hand: ['Forceful Revival', ...F4, 'Heal', 'Heal'], discard: [BIRD], abil: [KF] }, 3, (g) => g.play(0, 'Forceful Revival', { hero: 0 })),
+  // nicht seine Beschwörung: Monster in a Bottle, Drill Sergeant („place … into a free Support Zone of the corresponding Hero"), Monami, ein Tausch (Deepsea)
+  sanFremd: async () => [
+    await san({ hand: ['Monster in a Bottle', BIRD, ...F4], abil: [SM] }, 2, (g) => g.play(0, 'Monster in a Bottle')),
+    await san({ hand: ['Monster in a Bottle', BIRD], abil: [SM] }, 2, (g) => g.play(0, 'Monster in a Bottle')),
+    await san({ hand: [BIRD, ...F4], sup: ['Drill Sergeant'], abil: [SM] }, 2, (g) => g.creature(0, 0, 0)),
+  ],
+  // zu wenig Karten: er kann nicht beschwören (die Creature selbst zählt auf der Hand nicht); Abbruch der Kartenwahl oder der Opferwahl kostet nichts
+  sanTor: async () => [
+    await san({ hand: [BIRD], abil: [SM] }, 3, (g) => g.play(0, BIRD, { hero: 0, slot: 0 })),
+    await san({ hand: [], discard: [BIRD], abil: [SM, ['Necromancy']] }, 2, (g) => g.freeAbility(0, 0, 1)),
+    await san({ hand: [], discard: ['Resilient Monkee'], abil: [SM] }, 2, (g) => g.run(g.e.actionGainGold(0, 6, { name: 'x', owner: 0 }))),
+    await san({ hand: [], sur: 'Pure Advantage Camel', abil: [SM] }, 2, KAMEL, GEGNER, { active: 1 }),
+    await san({ hand: [BIRD, ...F4], abil: [SM] }, 3, (g) => { g.on(/^Santa Klaus \|/, { cancelled: true }); return g.play(0, BIRD, { hero: 0, slot: 0 }); }),
+    await san({ hand: ['Blue-Ice Dragon', ...F4], abil: [SM], sup: [BIRD, BIRD] }, 3, (g) => { g.on(/Blue-Ice/, () => null, { kind: 'target', always: true }); return g.play(0, 'Blue-Ice Dragon', { hero: 0, slot: 2 }); }),
+  ],
+  // negiert ist trotzdem beschworen; ein negierter Santa zahlt nicht
+  sanNegiert: () => san({ hand: [BIRD, ...F4], abil: [SM] }, 3, (g) => g.play(0, BIRD, { hero: 0, slot: 0 }), { hand: ['Off Duty'], heroes: [{ abil: [MA, SU, DE] }] }).then(r => r.slice(1)),
+  sanStill: () => san({ hand: [BIRD, ...F4], abil: [SM], st: { negated: { appliedTurn: 4, appliedBy: 1 } } }, 3, (g) => g.play(0, BIRD, { hero: 0, slot: 0 })),
 };
 
 (async () => {

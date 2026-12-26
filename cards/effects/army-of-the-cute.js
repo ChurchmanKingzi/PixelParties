@@ -286,6 +286,7 @@ module.exports = {
         // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = diese Karte bleibt, wo sie ist.
         const kosten = await engine.platzKosten(name, hs, heroIdx, slot, pi, CARD_NAME, { quelle: src });
         if (!kosten) continue;
+        await engine.beschwoerpreisSofort(hs, heroIdx, name);   // Santa Klaus: der Nutzer beschwört sie selbst
         idx = src === 'hand' ? handIdxFuer() : (ps.discardPile || []).indexOf(name);   // die Zahlung kann die Stapel verschoben haben
         if (idx < 0) continue;
         // v1389: Ablage über die EINE Stelle (Sperre, Lethe, Signal).

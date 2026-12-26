@@ -18402,7 +18402,7 @@
     "hp": 400,
     "atk": 40,
     "cost": null,
-    "effect": "Whenever this Hero uses an Attack or Spell, you must add 2 cards from your hand to your opponent's hand.",
+    "effect": "Whenever this Hero uses an Attack or Spell or summons a Creature, you must add 2 cards from your hand to your opponent's hand.",
     "archetype": "",
     "setID": "PP CRESTMAS",
     "banned": "",

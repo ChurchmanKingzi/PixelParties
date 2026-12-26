@@ -12498,7 +12498,14 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // If the player cancels the prompt, refund every action-economy
   // mutation we performed above and bail without ever resolving.
   // ★ Spielgestalter 14.12.2026: ein „place" ist keine Aktion dieses Helden — keine Helden-Aktionskosten (Saint Nicolas' Potion).
-  const paidHeroCost = _istPlatzieren ? true : await room.engine.payHeroActionCost(heroOwner, heroIdx);
+  let paidHeroCost = _istPlatzieren ? true : await room.engine.payHeroActionCost(heroOwner, heroIdx);
+  // „… or summons a Creature, you must …" (Santa Klaus): jetzt wählen (Abbruch = Karte zurück), übergeben wird vor der Landung. Ein Place führt der Hero nicht aus.
+  let _beschwoerpreis = null;
+  if (paidHeroCost && !_istPlatzieren) {
+    _beschwoerpreis = await gewirktPreis.beginnen(room.engine, { cardName, beschwoerung: true, pi, seite: heroOwner, heroIdx, abbrechbar: true });
+    if (_beschwoerpreis === false) { await room.engine.refundHeroActionCost(heroOwner, heroIdx); paidHeroCost = false; _beschwoerpreis = null; }
+  }
+  const _beschwoerpreisZahlen = async () => { if (_beschwoerpreis) await gewirktPreis.zahlen(room.engine, _beschwoerpreis); };
   if (!paidHeroCost) {
     ps._resolvingCard = null;
     if (additionalConsumed && consumedInst) {
@@ -12640,6 +12647,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (_bezahlteZusatzaktion) _alsZusatzaktionVerbuchen();   // „Special" gewählt und bezahlt: die Aktion des Helden ist nicht verbraucht
       // Negiert ist trotzdem beschworen (Spielgestalter 23.12.2026): der Preis des Helden (Saint Nicolas) wird fällig.
       await room.engine.commitHeroActionCost(heroOwner, heroIdx);
+      await _beschwoerpreisZahlen();
       _heroCostFinalized = true;
       // `commitHandRemoval()` returns the pre-splice hand slot; the
       // client hasn't synced the splice yet, so that slot still
@@ -12733,7 +12741,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();   // W63d: committed
     } else {
       // Saint Nicolas: die Potion ist übergeben, bevor die Creature landet. (Kein freier Platz: die Beschwörung kann noch verpuffen, dann zahlt erst die Landung unten.)
-      if (!_istPlatzieren && (zonenPs.supportZones[heroIdx] || []).some(z => !(z || []).length)) await room.engine.aktionspreisVorab(heroOwner, heroIdx);
+      if (!_istPlatzieren && (zonenPs.supportZones[heroIdx] || []).some(z => !(z || []).length)) {
+        await room.engine.aktionspreisVorab(heroOwner, heroIdx);
+        await _beschwoerpreisZahlen();   // Santa Klaus: seine zwei Karten ebenso
+      }
       const _flugIdx = commitHandRemoval();
       if (!fromCreation && _flugIdx >= 0) handIndex = _flugIdx;   // eine übergebene Potion links davon ist schon weg: der Flug startet am heutigen Handplatz
       // ★ Brettseite = Heldenbesitzer, KONTROLLE = Beschwoerer (v1198).
@@ -12824,6 +12835,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Saint Nicolas transfers the marked Potion to opp's hand here so
     // the visual flight runs alongside the summon animation.
     if (!_istPlatzieren) await room.engine.commitHeroActionCost(heroOwner, heroIdx);   // Place: nichts bezahlt
+    await _beschwoerpreisZahlen();
     _heroCostFinalized = true;
 
     // ★ Spielgestalter 14.12.2026: ein Place ist keine Aktion und wird von keinem Hero ausgeführt — zählt nicht gegen Friedhelms/Sol Ryms Aktionsgrenze.
@@ -12918,6 +12930,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   } catch (err) {
     console.error('[Engine] doPlayCreature error:', err.message);
   } finally {
+    gewirktPreis.ende(room.engine, _beschwoerpreis);
     if (_hauptZuerst) { if (_hauptSpielVorher) gs._hauptaktionsSpiel = _hauptSpielVorher; else delete gs._hauptaktionsSpiel; }
     _bezahlungZurueck();
     room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht verbindlich geworden — Ladung zurück; sonst No-op
@@ -18647,7 +18660,7 @@ io.on('connection', (socket) => {
     const _zoneNach = room.engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true, ...(seite !== pi ? { seite } : {}) })[0];
     if (!_zoneNach) { _ushabtiAbbruch(); return; }
     freeSlot = _zoneNach.slotIdx;
-    await room.engine.aktionspreisSofort(seite, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
+    await room.engine.aktionspreisSofort(seite, heroIdx, cardName);   // Saint Nicolas: übergeben, bevor sie landet
     if (gs.result || inst.zone !== 'surprise') { _ushabtiAbbruch(); return; }
 
     // Remove from surprise zone

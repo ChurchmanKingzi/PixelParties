@@ -189,6 +189,7 @@ module.exports = {
       // (Opfer-/Tribut-Wahl: Archer, Warrior/Guardian of Teocuilatl, 500 Piranhas …), laeuft der Anlauf erst NACH dieser Frage — `summonFromDiscard`
       // fragt zuerst und ruft dann `nachKostenAnim`. Bricht der Spieler ab, hat der Gegner nichts gesehen (die Karte liegt wieder in der Ablage).
       const rammen = async () => {
+        await engine.beschwoerpreisSofort(hs, heroIdx, chosenName);   // Santa Klaus: der Nutzer beschwört sie selbst
         engine._broadcastEvent('play_ram_animation', {
           sourceOwner: hs, sourceHeroIdx: heroIdx,   // Als Befund 29.9.: Brettseite des Nutzers
           targetOwner: hs, targetHeroIdx: heroIdx, targetZoneSlot: freiSlot,

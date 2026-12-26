@@ -185,11 +185,11 @@ module.exports = {
       const jetzt = ziele(engine, pi, hs, heroIdx, maxLv).find(z => z.name === wahl.name);
       if (!jetzt) { engine.log('youre_alive_fizzle', { player: ps.username, creature: wahl.name }); engine.sync(); return; }
 
-      const res = await engine.summonFromDiscard(pi, pi, jetzt.index, zone.heroIdx, zone.slotIdx, {
+      const res = await engine.heldPlatziert(hs, zone.heroIdx, () => engine.summonFromDiscard(pi, pi, jetzt.index, zone.heroIdx, zone.slotIdx, {
         mode: 'place', source: CARD_NAME,
         ...(hs !== pi ? { heldSeite: hs } : {}),
         placeOpts: { flugStil: 'zickzack', flugMs: FLUG_MS },
-      });
+      }));
       engine.log('youre_alive', {
         player: ps.username, creature: wahl.name, hero: userHero.name, zone: zone.slotIdx, onlyCopy: einzige, ok: !!res?.inst,
       });

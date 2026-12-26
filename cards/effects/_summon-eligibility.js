@@ -41,7 +41,7 @@
 //    „Placed" ist keine Aktion und laeuft ohnehin nicht hierueber.
 
 /** Ist eine Aktion dieses Helden gerade gesperrt? */
-function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
+function heroActionLocked(engine, pi, heroIdx, physOwner = pi, { karte = null, ohneHeroBeitrag = false } = {}) {
   const hero = engine?.gs?.players?.[physOwner]?.heroes?.[heroIdx];
   if (!hero) return true;
   if (engine.isHeroSkillLocked?.(physOwner, heroIdx)) return true;
@@ -53,6 +53,8 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
   // Action" ist unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich — dann wird sie gar nicht erst angeboten
   // (`summonCreatureWithHooks` mit `alsZusatzaktion` sichert dahinter ab).
   if (engine.zusatzaktionGesperrt?.(pi)) return true;
+  // Santa Klaus: seine Karten für die Beschwörung müssen da sein. `karte` = die Creature, falls sie von der Hand kommen kann (dort zählt sie nicht als Reserve).
+  if (!ohneHeroBeitrag && engine.beschwoerpreisZahlbar && !engine.beschwoerpreisZahlbar(physOwner, heroIdx, karte)) return true;
   return false;
 }
 
@@ -85,7 +87,9 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   // W24a (N1-02): Berserk — "cannot … summon Creatures" gilt auch fuer Effekt-Beschwoerungen (`validateActionPlay` sperrt nur den Handweg).
   if (st.berserked && !opts.platzieren) return false;
   if (!cd) return false;
-  if (opts.alsAktion && heroActionLocked(engine, pi, heroIdx, physOwner)) return false;
+  const _ausHand = !opts.levelOpts?.pileSide && (!opts.quelle || opts.quelle === 'hand');
+  if (opts.alsAktion && heroActionLocked(engine, pi, heroIdx, physOwner, { karte: _ausHand ? cd.name : null, ohneHeroBeitrag: opts.ohneHeroBeitrag })) return false;
+  if (!opts.platzieren && !opts.ohneHeroBeitrag && engine.beschwoerpreisZahlbar && !engine.beschwoerpreisZahlbar(physOwner, heroIdx, _ausHand ? cd.name : null)) return false;   // auch Reactions ohne „additional Action"
   // Spielgestalter-Entscheidung 17.11.2026: die Helden-Voraussetzung der Beschwörung („can only be summoned by a Hero equipped with …", Spirits) gilt auf jedem Weg.
   if (!engine.beschwoerHeldBedingungOk(cd.name, physOwner, heroIdx, pi)) return false;
   return engine.heroMeetsLevelReq(physOwner, heroIdx, cd, opts.levelOpts || {});   // `levelOpts`: z. B. `{ pileSide: 'discard' }` (Lethe-Stempel der Ablage)
@@ -109,7 +113,7 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const ps = engine?.gs?.players?.[pi];
   const cd = engine?._getCardDB()?.[cardName];
   if (!ps || !cd) return [];
-  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren, platzieren: !!opts.platzieren, ...(opts.levelOpts ? { levelOpts: opts.levelOpts } : {}) };
+  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren, platzieren: !!opts.platzieren, quelle: opts.quelle, ohneHeroBeitrag: !!opts.ohneHeroBeitrag, ...(opts.levelOpts ? { levelOpts: opts.levelOpts } : {}) };
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.): mit `opts.nachKontrolle` zaehlen
   // alle Helden, die `pi` kontrolliert — die Eintraege tragen dann

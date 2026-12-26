@@ -207,10 +207,10 @@ module.exports = {
         // (summonFromDiscard → actionPlaceCreature 'discard': Sperre,
         // Lethe-Stempel, Flug, Signal). Früher: eigene Entnahme plus
         // Sentinel `source: 'deck'` und Rückbuchung von Hand.
-        const placeRes = await engine.summonFromDiscard(pi, pi, name, zone.heroIdx, zone.slotIdx, {
+        const placeRes = await engine.heldPlatziert(feld, zone.heroIdx, () => engine.summonFromDiscard(pi, pi, name, zone.heroIdx, zone.slotIdx, {
           mode: 'place', source: CARD_NAME, heldSeite: feld,
           placeOpts: { countAsSummon: true, animationType: 'summon', fireHooks: true },
-        });
+        }));
         if (!placeRes?.inst) continue;   // Zone belegt / nicht belebbar — Karte bleibt in der Ablage
         engine.log('raise_the_minions', {
           player: ps.username, placed: name,

@@ -1,6 +1,7 @@
 'use strict';
 // Spielgestalter 26.12.2026 (Santa Klaus): „Attack/Spell wählen, Handkarten wählen, Attack/Spell wird dem Gegner gezeigt, Handkarten fliegen und sind übergeben, DANN resolved der Spell/die Attack.“
 // Saint Nicolas „genauso“ (Spielgestalter 26.12.2026): seine Potion geht vor der Wirkung jeder Action.
+// Santa zahlt auch für Beschwörungen (26.12.2026), wenn ER sie ausführt.
 // Gespielt als kleine Partien (`santa-reihenfolge.spielweg.js`, eigener Prozess).
 const test = require('node:test');
 const assert = require('node:assert');
@@ -34,3 +35,16 @@ gleich("Saint Nicolas, Creatures, die sich selbst beschwören (Resilient Monkee,
 gleich("Saint Nicolas, geschenkte Action (Coffee): ebenso", 'nicCoffee', [["gabe", "wirkt"], 0, 1]);
 gleich("Saint Nicolas: Abbruch der Potionwahl, der Zielwahl oder der Opferwahl kostet nichts", 'nicAbbruch', [[[], 2, 0], [[], 2, 0], [[], 2, 0]]);
 gleich("Saint Nicolas, in der Kette negiert: die Potion geht trotzdem", 'nicNegiert', [1, 1]);
+gleich("Santa Klaus, Beschwörung von der Hand: beide Karten sind übergeben, bevor die Creature landet", 'sanHand', [["gabe", "gabe", "landet"], 3, 2, ["Bird"]]);
+gleich("… Creature, die sich selbst beschwört (Resilient Monkee): ebenso", 'sanMonkee', [["gabe", "gabe", "landet"], 3, 2, ["Resilient Monkee"]]);
+gleich("… Beschwörung durch eine Creature „with the corresponding Hero“ (Elven Druid): ebenso", 'sanDruid', [["gabe", "gabe", "landet"], 3, 2, ["Elven Druid", "Elven Forager"]]);
+gleich("… Necromancy: ebenso", 'sanNecromancy', [["gabe", "gabe", "landet"], 3, 2, ["Bird"]]);
+gleich("… geschenkte Action (Coffee): ebenso", 'sanCoffee', [["gabe", "gabe", "landet"], 3, 2, ["Bird"]]);
+gleich("… Tamed Primordium: jede der zwei Creatures kostet zwei Karten, Primordium selbst (Monster in a Bottle) nichts", 'sanPrimordium', [["landet", "gabe", "gabe", "landet", "gabe", "gabe", "landet"], 0, 4, ["Bird", "Archer"]]);
+gleich("… Biomancy: ebenso", 'sanBiomancy', [["gabe", "gabe", "landet"], 3, 2, ["Healing Potion"]]);
+gleich("… seine Surprise-Creature: zwei Karten, vor der Landung", 'sanSurprise', [["gabe", "gabe", "landet"], 3, 6, ["Pure Advantage Camel"]]);
+gleich("… Forceful Revival: zwei Karten für die Attack, zwei für die Creature", 'sanRevival', [["gabe", "gabe", "gabe", "gabe", "landet"], 3, 4, ["Bird"]]);
+gleich("… Monster in a Bottle und Drill Sergeant beschwören nur in seine Zone: kostenlos, auch ohne Karten auf der Hand", 'sanFremd', [[["landet"], 5, 0, ["Bird"]], [["landet"], 1, 0, ["Bird"]], [["landet"], 5, 0, ["Drill Sergeant", "Bird"]]]);
+gleich("… unter zwei Karten kann er nicht beschwören; Abbruch der Karten- oder Opferwahl kostet nichts", 'sanTor', [[[], 2, 0, []], [[], 1, 0, []], [[], 1, 0, []], [[], 0, 4, []], [[], 6, 0, []], [[], 6, 0, ["Bird", "Bird"]]]);
+gleich("… Beschwörung negiert (Off Duty): die Karten gehen trotzdem", 'sanNegiert', [3, 2, []]);
+gleich("… negierter Santa: kein Preis", 'sanStill', [["landet"], 5, 0, ["Bird"]]);
