@@ -160,7 +160,8 @@ async function angebot(engine, pi, catInst, info) {
   const bestaetigt = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: CARD_NAME,
-    message: `${info.fromName} is about to ${engine.drohenderSchaden(info.amount)} ${info.srcName}. Redirect that damage to `
+    ...(info.unberuehrt ? { _nutzlos: true } : {}),
+    message: `${info.fromName} is about to ${engine.drohenderSchaden(info.amount)} ${info.srcName}. ${info.unberuehrt ? 'It is unaffected by your other cards and still takes all of it. Also deal' : 'Redirect'} that damage to `
       + (einziger ? `${einziger.name} (${hpVon(engine, einziger)} HP)?` : 'a level 3 or higher Creature you control?'),
     ...(info.fromIsHero ? {} : { showCardLeft: info.fromName }),
     showCard: CARD_NAME,
@@ -374,17 +375,20 @@ module.exports = {
         if (!((e.inst.counters?.currentHp ?? 0) > 0)) continue;
 
         const betrag = e.amount;
+        const unberuehrt = engine.umleiterUnberuehrt(e.inst, CARD_NAME, pi);   // Blackport Soldier #55: sie nimmt trotzdem den vollen Schaden (Entscheidung 151, Spielgestalter 26.12.2026)
         const ziel = await angebot(engine, pi, cat, {
           amount: betrag, srcName: e.source?.name || 'an effect', fromName: e.inst.name,
-          fromHp: hpVon(engine, e.inst), fromIsHero: false, ausser: e.inst,
+          fromHp: hpVon(engine, e.inst), fromIsHero: false, ausser: e.inst, unberuehrt,
         });
         if (!ziel) continue;
 
         einsatzBuchen(cat, gs, -1);
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: e.source });
         if (await engine._passivAusloesungNegiert(CARD_NAME, pi, cat.heroIdx, { quelle: e.source, negiert: 'schaden' })) continue;   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
-        e.cancelled = true;
-        e._umgeleitet = true;
+        if (!unberuehrt) {
+          e.cancelled = true;
+          e._umgeleitet = true;
+        }
         await umleiten(engine, pi, cat, ziel, ankerKreatur(engine, e.inst),
           { amount: betrag, type: e.type, source: e.source, fromName: e.inst.name },
           { pierce: e.canBeNegated === false, cannotBeReduced: e.cannotBeReduced, isStatusDamage: e.isStatusDamage,

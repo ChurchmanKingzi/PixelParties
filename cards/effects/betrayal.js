@@ -246,7 +246,7 @@ module.exports = {
       const hs = ctx.cardHeroOwner ?? pi;                      // Brettseite des Nutzers (geliehener Held)
       const ps = gs.players[pi];
       const userHero = ctx.attachedHero || gs.players[hs]?.heroes?.[heroIdx];
-      if (!ps || !userHero?.name || userHero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !userHero?.name || engine.wirkerBesiegt(userHero)) { gs._spellCancelled = true; return; }
 
       // ── Kosten: Normalweg — `payActivationCost` hat vor der Kette bezahlt; sonst (Sofort-Weg) jetzt ──
       if (ctx.card?._kostenBezahlt) delete ctx.card._kostenBezahlt;

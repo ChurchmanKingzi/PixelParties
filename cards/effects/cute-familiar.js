@@ -450,6 +450,7 @@ module.exports = {
       engine._broadcastEvent('summon_effect', {
         owner: chosen.owner, heroIdx: chosen.heroIdx, zoneSlot: actualSlot, cardName: CARD_NAME,
       });
+      engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
       if (await engine.eigenLandungNegiert(inst, pi)) return;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
       await engine.runHooks('onPlay', {

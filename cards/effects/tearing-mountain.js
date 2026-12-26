@@ -136,7 +136,7 @@ module.exports = {
 
       if (ziel.type === 'hero') {
         const hero = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-        if (!hero?.name || hero.hp <= 0) return;
+        if (!hero?.name || engine.wirkerBesiegt(hero)) return;
         await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'burned', {
           permanent: true, appliedBy: pi, source: CARD_NAME, animationType: BURN_ANIM,
         });

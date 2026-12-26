@@ -88,6 +88,7 @@ module.exports = {
 
     engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: targetHeroIdx, zoneSlot: freeSlot, cardName: 'Mummy Token' });
 
+    engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
     engine.zaehleBeschwoerung(pi, 'Mummy Token');   // „place" ist Beschwörung
     const heroName = feldPs.heroes[targetHeroIdx]?.name || 'Hero';
     engine.log('token_placed', {

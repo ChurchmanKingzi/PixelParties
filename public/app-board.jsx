@@ -46206,7 +46206,9 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
           const needsAdditional = isMainPhase || matchingAAs.length > 0;
 
           if (needsAdditional && matchingAAs.length > 0) {
-            const allProviders = matchingAAs.flatMap(aa => aa.providers);
+            // `serverFragt` (Marianne: Gift und Negation): ob sie zahlt, fragt der Server; hier stehen nur die übrigen Geber zur Wahl.
+            const ohneFrage = matchingAAs.filter(aa => !aa.serverFragt);
+            const allProviders = (ohneFrage.length > 0 ? ohneFrage : matchingAAs).flatMap(aa => aa.providers);
             if (allProviders.length > 1) {
               setPendingAdditionalPlay({
                 cardName: prev.cardName, handIndex: prev.idx,

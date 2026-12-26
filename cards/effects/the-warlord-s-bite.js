@@ -70,7 +70,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // Determine combined Decay Magic + Performance level. Decay
       // Magic is caster-aware (Demon's Gate sets a "as if Decay Magic 3"

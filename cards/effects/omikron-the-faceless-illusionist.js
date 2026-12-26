@@ -133,10 +133,12 @@ module.exports = {
 
     const kosten = await engine.platzKosten(chosenName, feld, heroIdx, destSlot, pi, CARD_NAME, { quelle: 'omikron' });   // Pflichtkosten der Creature; Abbruch = nichts passiert
     if (!kosten) return false;
+    await engine.beschwoerpreisSofort(feld, heroIdx, chosenName);
     engine.zoneEintragen(feld, heroIdx, destSlot, chosenName, pi);
     const inst = engine._trackCard(chosenName, feld, 'support', heroIdx, destSlot);
     if (feld !== pi) engine.markiereSeitenfremd(inst, pi);   // Styx 28.9.
     inst.turnPlayed = gs.turn; // Summoning sickness
+    engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
 
     // Blue illusion filter
     inst.counters._illusionSummon = true;

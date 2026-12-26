@@ -160,6 +160,7 @@ async function legeAlsKreatur(engine, pi, feld, heroIdx, potionName, opts = {}) 
   engine.log('potion_creature_summoned', {
     player: gs.players[pi]?.username, hero: gs.players[feld]?.heroes?.[heroIdx]?.name, potion: potionName, hp: HP, by: opts.source || null,
   });
+  engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // „you may summon it … into this Hero's free Support Zone": er beschwört, ohne Aktion
   await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
   return { inst, slot: actualSlot };
 }

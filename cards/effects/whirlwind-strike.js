@@ -23,7 +23,7 @@ module.exports = {
   /** Zahl der getroffenen Ziele nach der Wahl (Golden Arrow: „hits exactly 1 target"). */
   trefferZiele: (engine, ids) => ids.reduce((n, id) => {
     const [, seite, hi] = /^hero-(\d+)-(\d+)$/.exec(id) || [];
-    return seite === undefined ? n : n + 1 + engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.heroIdx === +hi && engine.physicalSide(c) === +seite
+    return seite === undefined ? n + 1 : n + 1 + engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && c.heroIdx === +hi && engine.physicalSide(c) === +seite
       && hasCardType(c.counters?._cardDataOverride || engine._getCardDB()[c.name], 'Creature')).length;
   }, 0),
   // ^ W16f (M02-04): Blinded-Sperre (wie Quick Attack) - die Karte wählt Ziele ("Choose a target" / "Choose up to 2 Heroes").
@@ -61,7 +61,7 @@ module.exports = {
       // is offered, hiding eligible reactions like Sculpture Guards on
       // a Frozen Creature in a hit hero's support zone.
       const selectedHeroes = await ctx.promptMultiTarget({
-        types: ['hero'],
+        types: ['hero'], heldKreaturen: true,   // White Sacrificial Bull (Entscheidung 152): nur er selbst, er hat keine Support Zones
         side: 'enemy',
         max: 2,
         baseDamage: atkDamage,
@@ -95,7 +95,7 @@ module.exports = {
       // amount can ignore it.
       const cardDB = engine._getCardDB();
       /** „all Creatures in their Support Zones" eines gewählten Helden — nach BRETTSEITE, unter Toras' Deckel (`singleTargetOnly`) keine. */
-      const kreaturenBei = (tgt) => singleTargetOnly ? [] : engine.cardInstances.filter(inst => {
+      const kreaturenBei = (tgt) => tgt.cardInstance ? [tgt.cardInstance] : singleTargetOnly ? [] : engine.cardInstances.filter(inst => {
         if (inst.zone !== 'support' || inst.faceDown || inst.heroIdx !== tgt.heroIdx || engine.physicalSide(inst) !== tgt.owner) return false;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name];   // Token-Fassung (Biomancy Token)
         return !!cd && hasCardType(cd, 'Creature');
@@ -113,18 +113,19 @@ module.exports = {
       const heroDamageTargets = [];
       const allCreatureEntries = [];
 
-      for (const tgt of selectedHeroes) {
-        const tgtHero = gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
+      for (const tgt of [...selectedHeroes].sort((a, b) => !!a.cardInstance - !!b.cardInstance)) {   // der Bull zuletzt: liegt er bei einem gewählten Hero, trifft ihn der Schlag nur einmal
+        const tgtHero = tgt.cardInstance ? null : gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
         if (tgtHero && tgtHero.hp > 0) {
           heroDamageTargets.push({ hero: tgtHero, tgt });
         }
 
         for (const inst of kreaturenBei(tgt)) {
+          if (allCreatureEntries.some(e => e.inst === inst)) continue;
           allCreatureEntries.push({
             inst, amount: finalAtk, type: 'attack',
             source: attackSource, sourceOwner: pi,
             canBeNegated: true,
-            tgtHeroIdx: tgt.heroIdx,
+            tgtHeroIdx: tgt.heroIdx, bull: !!tgt.cardInstance,
           });
         }
       }
@@ -203,7 +204,7 @@ module.exports = {
         }
 
         // Creatures in this hero's support zones (one batch per hero)
-        const seine = allCreatureEntries.filter(e => e.tgtHeroIdx === tgt.heroIdx && engine.physicalSide(e.inst) === tgt.owner && e.inst.zone === 'support');
+        const seine = allCreatureEntries.filter(e => !e.bull && e.tgtHeroIdx === tgt.heroIdx && engine.physicalSide(e.inst) === tgt.owner && e.inst.zone === 'support');
         if (seine.length > 0) {
           for (const e of seine) {
             engine._broadcastEvent('play_zone_animation', {
@@ -217,6 +218,16 @@ module.exports = {
         if (ti < heroDamageTargets.length - 1) {
           await engine._delay(200);
         }
+      }
+      for (const e of allCreatureEntries.filter(x => x.bull)) {
+        if (abgebrochen || e.inst.zone !== 'support' || gs._spellNegatedByEffect || engine._isEffectSourceNegated?.(attackSource)) break;
+        const seite = engine.physicalSide(e.inst);
+        engine._broadcastEvent('play_ram_animation', {
+          sourceOwner: ctx.cardHeroOwner, sourceHeroIdx: heroIdx, targetOwner: seite, targetHeroIdx: e.inst.heroIdx, targetZoneSlot: e.inst.zoneSlot, cardName: hero.name, duration: 800,
+        });
+        await engine._delay(100);
+        engine._broadcastEvent('play_zone_animation', { type: 'explosion', owner: seite, heroIdx: e.inst.heroIdx, zoneSlot: e.inst.zoneSlot });
+        await engine.processCreatureDamageBatch([e]);
       }
       } finally {
         await engine.endMultiHit();

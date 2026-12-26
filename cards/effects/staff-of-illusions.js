@@ -242,6 +242,8 @@ module.exports = {
       hero: dps.heroes[destHeroIdx]?.name,
     });
 
+    ps.summonLocked = true;   // „You cannot summon …" gilt, sobald sie liegt: ihr Einsatz-Effekt (Deepsea Bats, Cloudy Slime …) beschwört nichts mehr (wie Old Couple, Entscheidung 201)
+
     // W25c (N3-13, Al: „place triggert On-Summon"): die platzierte Kreatur loest ihre eigenen Einsatz-Effekte aus.
     await engine.runHooks('onPlay', {
       _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
@@ -260,11 +262,6 @@ module.exports = {
       _isPlacement: true,
       ...kosten, ...(_taken_deckIdx ? engine.deckLandung(inst, _taken_deckIdx) : {}),   // v1393
     });
-
-    // Lock summoning for the rest of the turn
-    engine.lockSummons
-      ? engine.lockSummons(pi)
-      : (ps.summonLocked = true);
 
     // ── Step 4: tag this Staff instance to return the creature later ─────
     // Find this Staff's card instance (now in discard after resolution)

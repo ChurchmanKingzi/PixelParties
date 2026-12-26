@@ -474,6 +474,13 @@ async function fireReturnedBatch(engine, batch, sourceName) {
  *
  * @returns {Promise<boolean>} true = proceed with normal summon; false = consumed or cancelled
  */
+/** Infected Squirrel: die Sperre gilt, sobald die eingetauschte Creature liegt — ihr eigener Einsatz-Effekt (Deepsea Bats) beschwört nichts mehr (Entscheidung 201, Spielgestalter 26.12.2026). */
+function squirrelSperre(engine, pi, by, bouncedName) {
+  const ps = engine.gs.players[pi];
+  ps.summonLocked = true;
+  engine.log('infected_squirrel_lock', { player: ps.username, by, bouncedFrom: bouncedName });
+}
+
 async function tryBouncePlace(ctx) {
   const engine = ctx._engine;
   const gs = engine.gs;
@@ -603,9 +610,8 @@ async function tryBouncePlace(ctx) {
 
   // Infected Squirrel clause: its card text permits same-turn bouncing
   // in exchange for summon-locking the player for the rest of the
-  // turn. Flag the lock now (applied AFTER placement completes so the
-  // incoming Deepsea Creature itself isn't blocked by the very lock
-  // its bounce-place caused). The flag is consumed by the standard
+  // turn. Flag the lock now (applied as soon as the incoming Creature
+  // has landed, before its on-summon effect: `squirrelSperre`). The flag is consumed by the standard
   // ps.summonLocked gate in the server's creature-play handler.
   const lockSummonsAfter =
     !!loadCardEffect(bouncedName)?.locksSummonsWhenBouncedSameTurn &&
@@ -743,6 +749,7 @@ async function tryBouncePlace(ctx) {
   // which would swallow the new Creature's own onPlay. Deepsea swap
   // explicitly supports placing into dead-hero zones, so the on-summon
   // effect MUST still fire.
+  if (lockSummonsAfter) squirrelSperre(engine, pi, cardName, bouncedName);
   const bouncedHero = gs.players[seite]?.heroes?.[bouncedHeroIdx];   // Styx 28.9.
   const landedOnDeadHero = !bouncedHero?.name || bouncedHero.hp <= 0;
   await engine.runHooks('onPlay', {
@@ -759,17 +766,6 @@ async function tryBouncePlace(ctx) {
     enteringCard: newInst, toZone: 'support', toHeroIdx: bouncedHeroIdx,
     _bypassDeadHeroFilter: landedOnDeadHero,
   });
-
-  // Apply Infected Squirrel's summon-lock penalty AFTER the replacement
-  // has fully landed. Set on the player so every subsequent creature
-  // play/placement this turn fizzles via the standard `ps.summonLocked`
-  // check. Reset automatically at turn-start like other per-turn flags.
-  if (lockSummonsAfter) {
-    ps.summonLocked = true;
-    engine.log('infected_squirrel_lock', {
-      player: ps.username, by: cardName, bouncedFrom: bouncedName,
-    });
-  }
 
   engine.sync();
   return false;
@@ -934,6 +930,7 @@ async function landeNachBounce(ctx, data) {
   });
   engine.sync();
 
+  if (lockSummonsAfter) squirrelSperre(engine, pi, cardName, bouncedName);
   const bouncedHero = gs.players[seite]?.heroes?.[heroIdx];
   const landedOnDeadHero = !bouncedHero?.name || bouncedHero.hp <= 0;
   await engine.runHooks('onPlay', {
@@ -947,12 +944,6 @@ async function landeNachBounce(ctx, data) {
     enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
     _bypassDeadHeroFilter: landedOnDeadHero,
   });
-  if (lockSummonsAfter) {
-    ps.summonLocked = true;
-    engine.log('infected_squirrel_lock', {
-      player: ps.username, by: cardName, bouncedFrom: bouncedName,
-    });
-  }
   engine.sync();
   return false;   // wie der alte Tausch: Platzierung ist erledigt (`_placementConsumedByCard`), der Server platziert nicht selbst
 }

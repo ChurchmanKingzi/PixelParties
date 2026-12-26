@@ -212,12 +212,14 @@ module.exports = {
         // Waere er ohnehin geblockt, ist die rote Zeile eine Luege.
         const piercing = piercingOf(entry);
         const ankommend = predictedDamage(engine, hero, feld, entry, piercing);
+        const unberuehrt = engine.umleiterUnberuehrt(entry.inst, CARD_NAME, pi);   // Blackport Soldier #55: die Creature nimmt trotzdem den vollen Schaden (Entscheidung 151, Spielgestalter 26.12.2026)
         const toedlich = ankommend > 0 && ankommend >= hero.hp;
 
         const bestaetigt = await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
-          message: `${wessen} ${entry.inst.name} is about to ${engine.drohenderSchaden(amount)} ${quelle}. Redirect all ${amount >= 100000 ? '' : `${amount} `}damage to ${hero.name} (${hero.hp} HP)?`,
+          message: `${wessen} ${entry.inst.name} is about to ${engine.drohenderSchaden(amount)} ${quelle}. ${unberuehrt ? `It is unaffected by your other cards and still takes all of it. Also take the ${amount >= 100000 ? '' : `${amount} `}damage on` : `Redirect all ${amount >= 100000 ? '' : `${amount} `}damage to`} ${hero.name} (${hero.hp} HP)?`,
+          ...(unberuehrt ? { _nutzlos: true } : {}),
           // Links die betroffene Kreatur, rechts Bubbles selbst.
           showCardLeft: entry.inst.name,
           showCard: CARD_NAME,
@@ -231,8 +233,10 @@ module.exports = {
         if (!bestaetigt || bestaetigt.cancelled) continue;
         if (await engine._passivAusloesungNegiert(CARD_NAME, pi, heroIdx, { quelle: entry.source, negiert: 'schaden' })) continue;   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
 
-        entry.cancelled = true;
-        entry._umgeleitet = true;
+        if (!unberuehrt) {
+          entry.cancelled = true;
+          entry._umgeleitet = true;
+        }
 
         engine._broadcastEvent('play_zone_animation', {
           type: 'shield_bubble', owner: feld, heroIdx, zoneSlot: -1,

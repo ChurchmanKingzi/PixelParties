@@ -115,13 +115,13 @@ function isWaflavName(engine, name) {
   return !!cd && cd.archetype === ARCHETYPE;
 }
 
-/** Which Ascended forms could this Hero afford right now? */
+/** Which Ascended forms could this Hero afford right now? „on top of a "Waflav" Hero": auch dieselbe Form noch einmal (Stormkissed auf Stormkissed; Entscheidung 161, Spielgestalter 26.12.2026). */
 function affordableForms(engine, pi, heroIdx) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
   if (!isWaflavName(engine, hero.name)) return [];
   const evo = getEvo(hero);
-  return Object.keys(FORMS).filter(f => FORMS[f].cost <= evo && f !== hero.name);
+  return Object.keys(FORMS).filter(f => FORMS[f].cost <= evo);
 }
 
 /**

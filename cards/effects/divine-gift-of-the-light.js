@@ -251,7 +251,7 @@ module.exports = {
       const ps = gs.players[spellCasterIdx];
       if (!ps) return;
       const hero = gs.players[ctx.heroOwner ?? spellCasterIdx]?.heroes?.[spellHeroIdx];   // Wirker auf seiner Brettseite (geliehener Held)
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // Welle 14 (Q168, Al): „the first time every turn" = EINMAL PRO ZUG (egal welcher Held),
       // nicht einmal je Held und Zug. Der Stempel haengt an der Karte (Instanz), nicht am Helden.

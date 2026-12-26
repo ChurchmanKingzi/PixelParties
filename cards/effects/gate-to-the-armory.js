@@ -249,7 +249,7 @@ module.exports = {
       const userHero = (heroIdx >= 0) ? ups.heroes?.[heroIdx] : null;
       const canOfferEquip = (() => {
         if (!isEquipment) return false;
-        if (!userHero?.name || userHero.hp <= 0) return false;
+        if (!userHero?.name || engine.wirkerBesiegt(userHero)) return false;
         // Frozen / charmed Heroes can't accept new gear (matches the
         // server's standard equip gate in `doPlayArtifact`).
         // Als Vorgabe 29.9.: bezaubert sperrt nur ohne Recht `ausruesten`.

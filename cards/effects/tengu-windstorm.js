@@ -114,6 +114,7 @@ function _collectBoardTargets(gs, engine, pi) {
 
     if (inst.zone === 'support') {
       if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero → kein „Nicht-Held"-Ziel
+      if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
       const sa = supportAbilityZiel(engine, inst);   // 25.10.: Ability in einer Support Zone = Ability-Stapel (ein Ziel, oberste Kopie)
       if (sa !== undefined) { if (sa) targets.push(sa); continue; }
       const seite = engine.physicalSide(inst);   // Brettseite, nicht Besitzer (Crimson Web am Hero des Angreifers)

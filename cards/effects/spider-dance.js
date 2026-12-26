@@ -71,7 +71,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       const hero = ctx.attachedHero || ps.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // ── Step 1: Surprise deck-search (up to N different names) ──
       const N = countSpiderCreaturesControlled(engine, pi);

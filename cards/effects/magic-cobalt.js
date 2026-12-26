@@ -14,6 +14,7 @@
 const { canPlayMagicGem, maybeKeepGemInHand, stempelGem } = require('./_magic-gem-shared');
 
 const CARD_NAME = 'Magic Cobalt';
+const { bullen, bullVon, ort } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const HEAL_AMOUNT = 50;
 
 module.exports = {
@@ -42,6 +43,7 @@ module.exports = {
       const t = { id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name };
       if (!engine?.heilZielLegal || engine.heilZielLegal(t, null, HEAL_AMOUNT)) out.push(t);
     }
+    out.push(...bullen(engine, pi).filter(t => !engine?.heilZielLegal || engine.heilZielLegal(t, null, HEAL_AMOUNT)));
     return out;
   },
 
@@ -57,6 +59,14 @@ module.exports = {
 
   resolve: async (engine, pi, selectedIds) => {
     const id = (selectedIds || [])[0] || '';
+    const bull = bullVon(engine, id);
+    if (bull) {
+      if (engine.kontrolleurVon(bull) === pi) {
+        engine._broadcastEvent('play_zone_animation', { type: 'heal_sparkle', ...ort(engine, bull) });
+        await engine.actionHealCreature({ name: CARD_NAME, owner: pi, controller: pi }, bull, HEAL_AMOUNT);
+      }
+      return await maybeKeepGemInHand(engine, pi, CARD_NAME);
+    }
     const m = id.match(/^hero-(\d+)-(\d+)$/);
     if (!m) return { keepInHand: false };
     const tpi = parseInt(m[1]);

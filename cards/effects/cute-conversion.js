@@ -65,7 +65,7 @@ function cuteKreaturen(engine, pi) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || cd.cardType !== 'Creature') continue;
-    if (isCuteCreatureCard(cd) || isCuteCreatureInst(engine, inst)) n++;   // Name zaehlt (Al, Welle 9, Q24); N5-05: auch Kreaturen im Cute-Wings-Helden (Board-Lesart)
+    if (isCuteCreatureCard(cd) || isCuteCreatureInst(engine, inst)) n++;   // Name zaehlt (Al, Welle 9, Q24); auch Creatures, die ein Hero mit Cute Wings beschworen hat
   }
   return n;
 }

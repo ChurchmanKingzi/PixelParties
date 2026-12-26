@@ -194,10 +194,10 @@ module.exports = {
       // „delete it" — zuerst, dann nachlegen (die geloeschte Karte darf
       // wegen „different name" nicht selbst zurueckkommen).
       if (!(await engine.deleteFromPile(besitzer, 'discard', tot.name, { source: CARD_NAME }))) return;
-      await engine.placeFromPile(pi, 'deleted', wahl.cardName, heroIdx, slot, {
+      await engine.heldPlatziert(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, () => engine.placeFromPile(pi, 'deleted', wahl.cardName, heroIdx, slot, {
         source: CARD_NAME, ...(feld !== pi ? { heldSeite: feld } : {}),
         placeOpts: { hookExtras: { _festeZone: true } },   // Pflicht-Kosten (Pollution Piranha …) zahlen, „the same Support Zone" steht fest
-      });
+      }), { seite: feld, heroIdx });
       engine.sync();
     },
   },

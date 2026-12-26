@@ -25,6 +25,8 @@
 //  um den Kopf des Helden zusammen, dann greift das Gift.
 // ═══════════════════════════════════════════
 
+const { bullen } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
+
 const POISON_STACKS = 4;
 
 /**
@@ -38,6 +40,9 @@ function kannVergiftetWerden(engine, pi, seite, heroIdx) {
   return !engine.heldWirkungWuerdeAbprallen(seite, heroIdx, { source: 'Torchure' });
 }
 
+/** White Sacrificial Bull: noch nicht vergiftet und vergiftbar. */
+const bullVergiftbar = (engine, pi, inst) => !inst.counters?.poisoned && engine.canApplyCreatureStatus(inst, 'poisoned', { name: 'Torchure', owner: pi });
+
 module.exports = {
   inherentAction: true,   // v1444: Zusatz-Action, verbraucht die Action nicht
   requiresTarget: true,
@@ -50,7 +55,8 @@ module.exports = {
     if (engine) {
       // W31a (Al, 22.10.2026: „temporäre Heroes sind mögliche Ziele, auch wenn der Schaden verpufft"): ein temporär übernommener (Charme-)Gegnerheld IST ein gültiges
       // Kostenziel — das Gift verpufft dort (Charme-Schutz), die Kosten sind bezahlt (W28a hatte ihn ausgeschlossen).
-      return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => kannVergiftetWerden(engine, pi, physOwner, heroIdx));
+      return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx }) => kannVergiftetWerden(engine, pi, physOwner, heroIdx))
+        || bullen(engine, pi).some(t => bullVergiftbar(engine, pi, t.cardInstance));
     }
     const ps = gs.players[pi];
     return (ps.heroes || []).some(h => h?.name && h.hp > 0 && !h.statuses?.poisoned);
@@ -67,7 +73,7 @@ module.exports = {
       // Prompt player to pick one of their own unpoisoned heroes
       const target = await ctx.promptDamageTarget({
         side: 'my',
-        types: ['hero'],
+        types: ['hero'], heldKreaturen: true,
         damageType: 'status',
         heroChoiceIsCost: true, // „… to play this card“: die Heldenwahl ist der KOSTENPUNKT, nicht das Ziel einer Wirkung (Flesh-Eating Swarm Trap reagiert nicht)
         dealsDamage: false, // Poison only — no damage; don't wake damage-mitigation Reactions (Spectral Armor)
@@ -82,7 +88,7 @@ module.exports = {
         confirmLabel: '\u2620\uFE0F Torchure!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        condition: (t) => kannVergiftetWerden(engine, pi, t.owner, t.heroIdx),
+        condition: (t) => t.cardInstance ? bullVergiftbar(engine, pi, t.cardInstance) : kannVergiftetWerden(engine, pi, t.owner, t.heroIdx),
       });
 
       if (!target) {
@@ -92,12 +98,19 @@ module.exports = {
 
       // Torch + Torture: erst die Szene, dann das Gift.
       engine._broadcastEvent('play_zone_animation', {
-        type: 'torchure', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1,
+        type: 'torchure', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx ?? -1,
         duration: 2000,
       });
       await engine._delay(1250);
 
       // 4 Stacks, dauerhaft; die Marke reitet am Gift-Status mit.
+      if (target.cardInstance) {
+        const bull = target.cardInstance;
+        await engine.actionApplyCreaturePoison({ name: 'Torchure', owner: pi, heroIdx: ctx.cardHeroIdx }, bull, POISON_STACKS);
+        if (bull.counters?.poisoned) bull.counters._torchure = { owner: pi, turn: gs.turn };
+        engine.log('torchure_poison', { player: ps.username, hero: bull.name });
+        return;
+      }
       await engine.addHeroStatus(target.owner, target.heroIdx, 'poisoned', {
         stacks: POISON_STACKS,
         permanent: true,

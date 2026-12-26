@@ -292,7 +292,7 @@ module.exports = {
     // source was the deck, which is what Cosmic Manipulation's post-
     // summon hand-reaction window keys off of.
     // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden
-    const placeRes = await engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
+    const placeRes = await engine.heldPlatziert(feld, heroIdx, () => engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
       source: CARD_NAME,
       isPlacement: true,
       ...(feld !== pi ? { controller: pi } : {}),
@@ -300,7 +300,7 @@ module.exports = {
         _summonedBy: CARD_NAME,
         ...(source === 'deck' ? engine.deckHookExtras() : {}),   // v1393
       },
-    });
+    }));
     if (!placeRes) {   // nicht gelandet: die Karte geht dorthin zurück, wo sie herkam (negiert liegt sie schon an ihrem Ziel); die Counter sind bezahlt
       if (source === 'deck') engine.returnToPile(ps, 'deck', chosenName);
       else if (!engine.raeumtNegiert(chosenName)) engine.handkarteZurueck(pi, chosenName, argosQuelle);

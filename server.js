@@ -12312,12 +12312,33 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Als Vorgabe 29.9.: Charme („It and its Support Zones are unaffected")
   // erlaubt kein Beschwoeren ueber den uebernommenen Helden.
   if (charmedOwner != null && !room.engine.kontrollRechte(charmedOwner, heroIdx).beschwoeren) return false;
-  const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Creature'], { zoneSlot, fromCreation, charmedOwner });
+  const _pruefen = () => room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Creature'], { zoneSlot, fromCreation, charmedOwner });
+  let v = _pruefen();
   if (!v) {
     if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_creature', 'level');   // 1.12.2026 (Trixie): ueber dem Summoning-Magic-Level des Helden
     return _no('validate-nein', room.engine._validateGrund || null);
   }
   const { ps, cardData, hero, script, isActionPhase, isMainPhase } = v;
+  // Marianne: ihre vergiftete Zusatzbeschwörung oder eine andere Action, die auch bereitsteht (Entscheidung 159, Spielgestalter 26.12.2026)? Die CPU behält die Rangfolge.
+  let _gewaehrungAus = null, _gewaehrungFest = null;
+  const _wahl = v.istPlatzieren || (cardData.subtype || '').toLowerCase() === 'reaction' || room.engine._inMctsSim || room.engine.isCpuPlayer(pi) ? null
+    : room.engine.gewaehrungsWahl(pi, cardName, heroIdx, heroOwner, _pruefen);
+  if (_wahl) {
+    beginHandResolve(ps, cardName, handIndex, fromCreation);   // solange gefragt wird, ist kein zweites Spiel möglich
+    let _antwort;
+    try { _antwort = (await room.engine.promptGeneric(pi, _wahl.frage))?.optionId; } finally { ps._resolvingCard = null; }
+    if (_antwort === 'gewaehrung') {
+      _gewaehrungFest = { typeId: _wahl.typeId, anbieterId: _wahl.anbieterId };
+      v = { ...v, isInherentAction: false };
+    } else {
+      if (_antwort === 'andere') v = room.engine.ohneGewaehrung(_gewaehrungAus = _wahl.typeId, _pruefen);
+      if (_antwort !== 'andere' || !v) {
+        for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+        return _no('gewaehrung-abgebrochen');
+      }
+      if (additionalActionProvider === _wahl.anbieterId) additionalActionProvider = null;
+    }
+  }
   // ★ Spielgestalter 14.12.2026 („Nur Effekte, die ausdrücklich 'place' sagen, gelten NICHT als verbrauchte Action"): ist dieses Spiel ein PLACE über die inhärente Regel der
   // Karte (Deepsea-Tauschplatz, 500 Piranhas: `engine.inherentPlatzieren`)? Dann ist es keine Aktion: kein Zähler, kein Eintrag in der Aktionsfolge, keine Mission-Ladung.
   // ★ 14.12.2026 (Nachtrag): EINE Erkennung für alle Wege — `validateActionPlay` liefert sie (`engine.spielIstPlatzieren`) und hat damit schon alle Helden-Aktionstore übersprungen.
@@ -12333,10 +12354,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Lunatic Hawk ohne Kreaturen …) verbraucht nie eine Gewährung; in der Action Phase nimmt sie wie vor „Gewährungen zuerst" die Hauptaktion. Ausgenommen die
   // freiwillige Zusatzaktion gegen Kosten (`freiwilligeZusatzaktion`: Archer, Teocuilatl & Co.) — erst mit bezahlten Kosten frei.
   const _inhaerentFrei = !!v.isInherentAction && script?.freiwilligeZusatzaktion !== true;
-  const _engeGewaehrung = (_hauptOffen && !_inhaerentFrei)
-    ? ((additionalActionProvider != null && room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi, { anbieterId: additionalActionProvider }))
+  const _engeGewaehrung = _gewaehrungFest || ((_hauptOffen && !_inhaerentFrei)
+    ? room.engine.ohneGewaehrung(_gewaehrungAus, () => (additionalActionProvider != null && room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi, { anbieterId: additionalActionProvider }))
       || room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi))
-    : null;
+    : null);
   const _hauptZuerst = _hauptOffen && !_engeGewaehrung;
   const isInherentAction = !!v.isInherentAction && !_hauptOffen;
   // Ist es schon durch den EIGENEN Text der Karte eine Zusatzaktion (Dragonegg auf leerem Brett, White Dragoneer mit Opfer …), verbraucht es keine Gewährung des Heros (Maho).
@@ -12378,7 +12399,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const isReactionSubtype = (cardData.subtype || '').toLowerCase() === 'reaction';
   const additionalTypeId = _engeGewaehrung ? _engeGewaehrung.typeId
     : (!isInherentAction && !isReactionSubtype && !_hauptZuerst)
-      ? room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi)
+      ? room.engine.ohneGewaehrung(_gewaehrungAus, () => room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi))
       : null;
   const usingAdditional = !!additionalTypeId;
   // ★ Zusatzaktions-Typ mit `freeInActionPhase` (Cute Crown: „… ohne dabei die Action zu verbrauchen“): in der Action Phase ist so ein Zug GRATIS wie eine inhaerente

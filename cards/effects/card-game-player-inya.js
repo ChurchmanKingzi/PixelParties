@@ -232,6 +232,7 @@ module.exports = {
 
       // Fire onCardEnterZone so support-zone listeners (Pes'zet, Maya,
       // Ingo, etc.) react to the Buddy landing in Inya's zone.
+      engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // „you may summon that Spell": sie beschwört, ohne Aktion
       await engine.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
       });

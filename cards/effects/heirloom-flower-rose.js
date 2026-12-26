@@ -27,6 +27,7 @@
 const { isAttackSpellOrCreatureSource, resolveAttacker } = require('./_hooks');
 
 const CARD_NAME = 'Heirloom Flower Rose';
+const { bullen } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const SCHWELLE = 4;
 const DORN_JE_COUNTER = 40;
 const DORNEN_MS = 1000;    // = GESAMT_MS von `heirloom_thorns` (app-fx-131)
@@ -106,11 +107,15 @@ async function abschluss(engine, inst) {
     const pi = (erster + k) % n;
     if (!gs.players[pi]) continue;
     const kandidaten = engine.heroesControlledBy(pi)
-      .filter(({ hero, physOwner, heroIdx }) => hero.hp > 0 && hero.hp < (hero.maxHp ?? hero.hp) && !engine.heldUnwaehlbar(physOwner, heroIdx));   // Jack nach einem Hero-Kill (Entscheidung 170)
+      .filter(({ hero, physOwner, heroIdx }) => hero.hp > 0 && hero.hp < (hero.maxHp ?? hero.hp) && !engine.heldUnwaehlbar(physOwner, heroIdx))   // Jack nach einem Hero-Kill (Entscheidung 170)
+      .map(c => ({ ...c, id: `hero-${c.physOwner}-${c.heroIdx}`, zoneSlot: -1 }));
+    for (const t of bullen(engine, pi)) {   // zählt auch als Hero
+      if (engine.creatureCurrentHp(t.cardInstance) < engine.kreaturMaxHp(t.cardInstance)) kandidaten.push({ physOwner: t.owner, heroIdx: t.heroIdx, zoneSlot: t.slotIdx, id: t.id, ziel: t, bull: t.cardInstance });
+    }
     if (kandidaten.length === 0) continue;
     let wahl = kandidaten[0];
     if (kandidaten.length > 1) {
-      const ziele = kandidaten.map(c => ({ id: `hero-${c.physOwner}-${c.heroIdx}`, type: 'hero', owner: c.physOwner, heroIdx: c.heroIdx, cardName: c.hero.name }));
+      const ziele = kandidaten.map(c => c.ziel || { id: c.id, type: 'hero', owner: c.physOwner, heroIdx: c.heroIdx, cardName: c.hero.name });
       const ids = await engine.promptEffectTarget(pi, ziele, {
         title: CARD_NAME, source: CARD_NAME,
         description: 'Choose one of your Heroes with HP less than its max HP. Its HP are fully healed.',
@@ -119,12 +124,13 @@ async function abschluss(engine, inst) {
         previewCardName: CARD_NAME,
       });
       const id = Array.isArray(ids) ? ids[0] : ids;
-      wahl = kandidaten.find(c => `hero-${c.physOwner}-${c.heroIdx}` === id) || kandidaten[0];
+      wahl = kandidaten.find(c => c.id === id) || kandidaten[0];
     }
-    engine._broadcastEvent('play_zone_animation', { type: 'heirloom_petals', owner: wahl.physOwner, heroIdx: wahl.heroIdx, zoneSlot: -1, duration: BLAETTER_MS });
+    engine._broadcastEvent('play_zone_animation', { type: 'heirloom_petals', owner: wahl.physOwner, heroIdx: wahl.heroIdx, zoneSlot: wahl.zoneSlot, duration: BLAETTER_MS });
     await engine._delay(650);
-    const fehlt = (wahl.hero.maxHp ?? wahl.hero.hp) - wahl.hero.hp;
-    if (fehlt > 0) await engine.actionHealHero({ ...q, owner: pi, controller: pi }, wahl.hero, fehlt);
+    const fehlt = wahl.bull ? engine.kreaturMaxHp(wahl.bull) - engine.creatureCurrentHp(wahl.bull) : (wahl.hero.maxHp ?? wahl.hero.hp) - wahl.hero.hp;
+    if (wahl.bull) { if (fehlt > 0) await engine.actionHealCreature({ ...q, owner: pi, controller: pi }, wahl.bull, fehlt); }
+    else if (fehlt > 0) await engine.actionHealHero({ ...q, owner: pi, controller: pi }, wahl.hero, fehlt);
     engine.sync();
     await engine._delay(BLAETTER_MS - 650 - 200);
   }

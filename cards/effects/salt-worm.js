@@ -102,6 +102,7 @@ async function loeseAus(ctx, inst) {
   const engine = ctx._engine;
   const pi = inst.controller ?? ctx.cardOwner;
   if (inst.zone !== 'support' || engine.creatureCurrentHp(inst) <= 0) return;
+  if (engine.isCreatureEffectSuppressed(inst)) return;   // ein anderer Auslöser desselben Schlags (Salt Grappler) hat sie inzwischen betäubt/eingefroren (Entscheidung 156, Spielgestalter 26.12.2026)
   const kannKlauen = stehlbareIndizes(engine, pi).length > 0;
   const kannHeilenJetzt = kannHeilen(engine, pi, inst);
   if (!kannKlauen && !kannHeilenJetzt) return;

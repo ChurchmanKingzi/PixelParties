@@ -153,7 +153,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // geliehener Held: physische Seite
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       const spaetereWahl = (t) => zusatzZiele(engine, t).length > 0;
       const target = await ctx.promptDamageTarget({

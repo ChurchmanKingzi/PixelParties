@@ -45,7 +45,7 @@ module.exports = {
   creatureEffect: true,
 
   canActivateCreatureEffect(ctx) {
-    return ctx._engine.gegnerZielWaehlbar(ctx, ['hero']);
+    return ctx._engine.gegnerZielWaehlbar(ctx, ['hero', 'heldKreatur']);
   },
 
   async onCreatureEffect(ctx) {
@@ -89,7 +89,7 @@ module.exports = {
 
     const { ziel: target, gelaufen } = await engine.mitVorziehbaremSchlag(ctx.card, ansturm, () => ctx.promptDamageTarget({
       side: 'enemy',
-      types: ['hero'],
+      types: ['hero'], heldKreaturen: true,   // White Sacrificial Bull (Entscheidung 152)
       damageType: 'creature',
       baseDamage: DAMAGE,
       title: CARD_NAME,

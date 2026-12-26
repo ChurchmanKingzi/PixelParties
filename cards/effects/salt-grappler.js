@@ -12,6 +12,7 @@
 //  erst nach dem ganzen Treffer. „you may" → abbrechbare Zielwahl; jedes
 //  Ziel (Held oder Creature, beide Seiten, auch die eigene). Stun fuer
 //  1 Zug wie bei Firework Cannon (`addHeroStatus` / `applyCreatureStatus`).
+//  Betäubt/friert ein anderer Auslöser desselben Schlags sie vorher ein, entfällt der Effekt (Entscheidung 156, Spielgestalter 26.12.2026).
 //  Animation: `play_salt_grappler_grab` → `public/app-fx-97.jsx` (Knochenhand — der Idle-Sprite des
 //  Salt Grappler — greift von oben nach dem Ziel, die Finger schliessen sich, dann liegt der Stun).
 // ═══════════════════════════════════════════
@@ -24,6 +25,7 @@ async function loeseAus(ctx, inst) {
   const engine = ctx._engine;
   const pi = inst.controller ?? ctx.cardOwner;
   if (inst.zone !== 'support' || engine.creatureCurrentHp(inst) <= 0) return;
+  if (engine.isCreatureEffectSuppressed(inst)) return;   // ein anderer Auslöser desselben Schlags (Salt Grappler) hat sie inzwischen betäubt/eingefroren (Entscheidung 156, Spielgestalter 26.12.2026)
 
   const target = await ctx.promptDamageTarget({
     side: 'any',

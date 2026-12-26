@@ -156,6 +156,7 @@ module.exports = {
     engine.shuffleDeck(pi, 'main');
     engine._broadcastEvent('deck_search_add', { cardName: loyalName, playerIdx: pi });
 
+    engine.beschwoererSetzen(placedInst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
     if (await engine.eigenLandungNegiert(placedInst, pi, { mitOpfer: true })) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     // Entry hooks — fire onPlay + onCardEnterZone so Hountriever et al.

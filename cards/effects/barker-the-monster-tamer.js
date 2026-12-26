@@ -137,6 +137,7 @@ module.exports = {
         eng.zoneEinsetzen(psp, heroIdx, slot, opt.name, { ersetzen: true });
         const inst = eng._trackCard(opt.name, cpuIdx, 'support', heroIdx, slot);
         inst.counters.isPlacement = 1;
+        eng.beschwoererSetzen(inst, { seite: cpuIdx, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
         eng.zaehleBeschwoerung(cpuIdx, opt.name);
         await eng.runHooks('onPlay', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName: opt.name, zone: 'support', heroIdx, zoneSlot: slot, _skipReactionCheck: true });
         await eng.runHooks('onCardEnterZone', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
@@ -330,6 +331,7 @@ module.exports = {
         // Track card instance in engine with placement flag
         const inst = engine._trackCard(cardName, pi, 'support', heroIdx, zielZone.slotIdx);
         inst.counters.isPlacement = 1;
+        engine.beschwoererSetzen(inst, { seite: pi, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
 
         // Counts as a creature summon for this turn — gates like
         // Harpyformer's "no creatures summoned yet" inherent-action

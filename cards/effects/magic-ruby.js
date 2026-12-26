@@ -23,6 +23,7 @@ const { canPlayMagicGem, maybeKeepGemInHand, stempelGem } = require('./_magic-ge
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'Magic Ruby';
+const { bullen, bullVon } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const STUN_DURATION = 1;
 
 /** Helden, die der Gegner von `pi` kontrolliert (ohne Engine: dessen Spalte). */
@@ -47,7 +48,7 @@ module.exports = {
     if (!canPlayMagicGem(gs, pi, CARD_NAME)) return false;
     // Need at least one alive opponent hero. Existing immunities are
     // checked by the standard status-application gate at apply time.
-    return gegnerHelden(gs, pi, engine).some(({ hero: h }) => h?.name && h.hp > 0);
+    return gegnerHelden(gs, pi, engine).some(({ hero: h }) => h?.name && h.hp > 0) || bullen(engine, opponentOfGs(gs, pi)).length > 0;
   },
 
   getValidTargets(gs, pi, engine) {
@@ -58,6 +59,7 @@ module.exports = {
     }
     // Spielgestalter-Entscheidung 17.11.2026 (Warnungsprinzip): betäubungs-immune Helden bleiben wählbar (so war es schon), die Zielwahl warnt jetzt
     // („… is immune to stunning and will not be affected."), die CPU wählt sie nicht (`engine.markiereStatusWirkungslos`); die Karte ist verbraucht.
+    out.push(...bullen(engine, opponentOfGs(gs, pi)));
     if (engine?.markiereStatusWirkungslos) engine.markiereStatusWirkungslos(out, 'stunned', pi, CARD_NAME);
     return out;
   },
@@ -75,6 +77,11 @@ module.exports = {
 
   resolve: async (engine, pi, selectedIds) => {
     const id = (selectedIds || [])[0] || '';
+    const bull = bullVon(engine, id);
+    if (bull) {
+      if (engine.kontrolleurVon(bull) !== pi) await engine.applyCreatureStatus(bull, 'stunned', { duration: STUN_DURATION, appliedBy: pi, sourceOwner: pi, source: CARD_NAME });
+      return await maybeKeepGemInHand(engine, pi, CARD_NAME);
+    }
     const m = id.match(/^hero-(\d+)-(\d+)$/);
     if (!m) return { keepInHand: false };
     const tpi = parseInt(m[1]);

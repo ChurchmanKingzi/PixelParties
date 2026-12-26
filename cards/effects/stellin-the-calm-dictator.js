@@ -416,7 +416,7 @@ module.exports = {
       markTriggered(ctx.card, ctx._engine.gs);
       const card = ctx.card;
       ctx._engine._deferredReactionSummons.push(async () => {
-        if ((card.counters?.currentHp || 0) <= 0) {
+        if ((card.counters?.currentHp || 0) <= 0 || ctx._engine.isCreatureEffectSuppressed(card)) {   // auch: inzwischen betäubt/eingefroren (Entscheidung 156)
           refundTrigger(card);
           return;
         }
