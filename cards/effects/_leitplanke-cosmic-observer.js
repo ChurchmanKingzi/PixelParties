@@ -254,7 +254,11 @@ function verfuegbarAufLevel(engine, pi, lvl) {
   }
   return [...out];
 }
+// Andere Argos-Decks (`_leitplanke-cosmic-depths.js`) nutzen dieselben Bausteine mit eigener Rangliste: `fn(engine, pi, name) → Zahl | undefined`.
+let _eigenerRang = null;
 function rangVon(engine, pi, name) {
+  const eigen = _eigenerRang?.(engine, pi, name);
+  if (eigen !== undefined) return eigen ?? 0;
   const liegt = eigeneKreaturen(engine, pi, name).length > 0;
   return (liegt ? RANG_WEITERE : RANG_ERSTE)[name] ?? 0;
 }
@@ -703,6 +707,7 @@ module.exports = {
   mulligan,
   gerryAntwort,
   abwurfWert,
+  registriereRang: (fn) => { _eigenerRang = fn; },
   // Bausteine (Tests)
   eigeneCounter,
   reserve,

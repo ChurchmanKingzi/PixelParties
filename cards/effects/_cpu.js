@@ -2714,7 +2714,8 @@ async function activateAreaEffects(engine, helpers) {
   for (let safety = 0; safety < 6; safety++) {
     if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `aus:activateAreaEffects#2:still@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
     const areas = (engine.getActivatableAreas(cpuIdx) || [])
-      .filter(a => a.canActivate && !tried.has(`${a.areaName}|${a.areaOwner}`));
+      .filter(a => a.canActivate && !tried.has(`${a.areaName}|${a.areaOwner}`)
+        && !Leitplanken.veto(engine, cpuIdx, { art: 'areaEffekt', cardName: a.areaName }));
     const pick = areas[0];
     if (!pick) return;
     tried.add(`${pick.areaName}|${pick.areaOwner}`);
@@ -2730,7 +2731,7 @@ async function activateAreaEffects(engine, helpers) {
       script?.cpuMeta?.alwaysCommit, script?.cpuMeta?.activationDraws);
     const committed = await mctsGatedActivation(engine, helpers, `area-effect ${pick.areaName}`,
       () => engine.activateAreaEffect(cpuIdx, pick.areaOwner, pick.areaName),
-      { alwaysCommit: commitBypass,
+      { alwaysCommit: commitBypass || Leitplanken.vorrang(engine, cpuIdx, { art: 'areaEffekt', cardName: pick.areaName }) > 0,
         evaluateThroughTurnEnd: !!script?.cpuMeta?.evaluateThroughTurnEnd });
     cpuLog(`      ← area effect "${pick.areaName}" ${committed ? 'OK' : 'SKIPPED'}`);
   }

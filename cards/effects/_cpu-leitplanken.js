@@ -66,6 +66,7 @@
 //    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase); `vorrang` > 0 hebt das Wert-Gate auf
 //    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
 //    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (nur `veto`, je Held; `placeSurprises`)
+//    'areaEffekt'     Effekt einer liegenden Area (`veto`; `vorrang` > 0 hebt das Wert-Gate auf)
 //    'ausruesten'     Equipment-Artefakt an Held `heroIdx` (nur `veto`, je Held; `pickHeroForEquip`)
 //    'heldAktion'     nur `vorrang`: Helden-Effekt, der die Aktion kostet (Timeless King Zi), in der Action Phase an die Spitze
 //    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
@@ -87,6 +88,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-cute-phoenix'),
   require('./_leitplanke-elven-leader'),
   require('./_leitplanke-cosmic-observer'),
+  require('./_leitplanke-cosmic-depths'),
   require('./_leitplanke-dark-deepsea-god'),
   require('./_leitplanke-deepsea'),
   require('./_leitplanke-debt-o-tron'),
