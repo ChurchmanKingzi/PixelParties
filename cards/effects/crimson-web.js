@@ -154,11 +154,10 @@ module.exports = {
   activeIn: ['support'],
 
   /**
-   * Telekinesis & Co. (Nr. 119): das Netz hängt sich an einen frei gewählten Hero mit freier Support Zone. Nicht unter Cute Spider: sie löscht die Surprise
-   * danach („Delete the Surprise afterwards"), das Netz bliebe also nie hängen.
+   * Telekinesis & Co. (Nr. 119): das Netz hängt sich an einen frei gewählten Hero mit freier Support Zone. Auch Cute Spider bietet es an (Entscheidung 166, Spielgestalter 26.12.2026):
+   * die Aktivierung zählt, das Netz trifft den Hero und wird danach gelöscht („Delete the Surprise afterwards"), es bleibt also nicht hängen.
    */
-  canTelekinesisActivate(engine, pi, nutzer, opts = {}) {
-    if (opts.ausAblage) return false;
+  canTelekinesisActivate(engine) {
     return engine.gs.players.some((ps, o) => (ps?.heroes || []).some((h, hi) => freiFuerNetz(engine, o, hi)));
   },
   haengtSichAn: true,   // verlässt die Surprise Zone selbst (Sabrina: braucht keine echte Surprise Zone)
@@ -253,6 +252,12 @@ module.exports = {
       return negiertAusloeser(ausloeser);
     }
     if (!attackerHero || attackerHero.hp <= 0) return null;
+    if (ctx.card?.zone === 'discard') {   // Cute Spider: die Karte liegt schon in der Ablage und wird gleich gelöscht — das Netz trifft sichtbar und löst sich wieder
+      engine._broadcastEvent('play_zone_animation', { type: 'crimson_web', owner: attackerOwner, heroIdx: attackerHi, zoneSlot: -1, bleibt: false, duration: 2100 });
+      await engine._delay(1100);
+      engine.log('crimson_web_no_attach', { reason: 'deleted_afterwards', player: gs.players[ownerIdx]?.username });
+      return null;
+    }
 
     // Das Netz betrifft den Angreifer: Balloons & Co. („would be affected by an opponent's Surprise") kommen VOR dem Anlegen dran. Ist er unbeeinflusst, haftet das Netz nicht („if possible") —
     // negiert wird trotzdem, die Karte geht in die Ablage (derselbe Rückfall wie ohne freien Platz).

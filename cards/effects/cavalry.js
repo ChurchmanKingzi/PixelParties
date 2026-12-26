@@ -90,7 +90,7 @@ module.exports = {
     await engine._delay(350);
 
     const result = await ctx.aoeHit({
-      side: 'enemy',
+      side: 'both',   // die Filter unten nennen genau diesen Hero und seine Zonen; nach Shield of Wisdom kann er ein eigener sein
       types: ['hero', 'creature'],
       damage: DAMAGE,
       damageType: 'creature',

@@ -253,6 +253,7 @@ module.exports = {
 
 
     const inst = engine.abilityOrtBelegen(feld, targetHeroIdx, DIVINITY, ort);
+    engine.reaktionTrifft(engine.gs.players[feld]?.heroes?.[targetHeroIdx]);
     if (fremd) inst.originalOwner = pi;   // W28a: die Karte gehoert dem Spieler (wie `attachAbilityFromHand` bei geliehenem Helden)
 
     // Deck-source etiquette — reveal to opponent and reshuffle. Mirrors

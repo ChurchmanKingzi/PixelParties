@@ -215,6 +215,9 @@ module.exports = {
       }
 
       if (umgelenkt) { engine.sync(); return; }
+      // Blessing of the Sun (Entscheidung 168): trägt der Hero eine „Charme"-Ability, wäre sie betroffen — sie bleibt dann wirksam, der Rest des Fluchs gilt.
+      if (NEGIERT.some(a => abilityStufe(gs, res.host.owner, res.host.heroIdx, a) > 0) && res.inst?.counters
+          && await engine.blessingFuerHeld(res.host.owner, res.host.heroIdx, { source: CARD_NAME, sourceOwner: ctx.cardOwner })) res.inst.counters._abilitiesVerschont = true;
       engine._broadcastEvent('play_zone_animation', {
         type: 'silence_seal', owner: res.host.owner,
         heroIdx: res.host.heroIdx, zoneSlot: -1,

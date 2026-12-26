@@ -69,6 +69,7 @@ function summonableZones(engine, pi) {
 }
 
 module.exports = {
+  todEffektBeimAbgang: true,   // Jungle Wall / Salt Ray sperren den Abgangs-Effekt, wenn sie besiegt wird (Entscheidung 206)
   activeIn: ['hand', 'support'],
   reactFromCreation: true,   // 11.11.: Hook-Reaktion aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
 

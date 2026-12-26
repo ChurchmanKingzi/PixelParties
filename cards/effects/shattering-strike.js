@@ -98,7 +98,9 @@ module.exports = {
       const nurEinZiel = !!engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, heroIdx)?.singleTargetAttack;   // Toras: „can never hit more than 1 target with an Attack" (wie Ricochet)
       while (defeated && !nurEinZiel) {
         defeats++;
-        const rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.cardInstance.id));
+        let rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.cardInstance.id));
+        engine.markiereEinzelzielSperre(rest, pi);   // Rook of Kings [B]: nach dem ersten Treffer kein weiteres Ziel
+        rest = rest.filter(t => !t.ineligible);
         const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true, heroOwner: ctx.cardHeroOwner ?? pi });   // mit Boni wie Warhorse, wie im ersten Fenster
         if (rest.length === 0) break;                          // „if possible"
         let next = rest[0];

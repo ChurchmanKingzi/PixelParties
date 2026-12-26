@@ -31,6 +31,10 @@ module.exports = {
   isPostTargetBoardReaction: true,
   brauchtWeitereZiele: true,   // Attacks, die ihre Ziele einzeln treffen (Ricochet, Ultimate Destroyer Punch), melden sich über `engine.mehrzielFenster`
 
+  // Entscheidung 196 (Spielgestalter 26.12.2026): „Steht im Moment des Schadens/Effekts fest, dass noch ein eigenes Ziel betroffen würde, gilt der Schutz [unten]. Wurde bereits Schaden/ein
+  // Effekt zugefügt, KANN dieselbe Quelle kein weiteres Ziel mehr wählen, sie wird dazu gezwungen, single-target zu sein" (`engine.markiereEinzelzielSperre`).
+  erzwingtEinzelziel(engine, inst) { return active(engine, inst); },
+
   postTargetBoardCondition(gs, pi, engine, targets, source, inst, info) {
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;
     if (!active(engine, inst)) return false;

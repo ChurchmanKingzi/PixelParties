@@ -64,6 +64,7 @@ module.exports = {
     const ziel = chain[myIndex - 1];
     if (!ziel || ziel.negated) return;
     spyVormerken(engine, pi, ziel);
+    engine.reaktionTrifft(true);   // die beschworene Creature (Firework Cannon)
     engine.log('spy_in_the_enemys_camp', {
       player: engine.gs.players[pi]?.username, creature: ziel.cardName, opponent: engine.gs.players[ziel.owner]?.username,
     });

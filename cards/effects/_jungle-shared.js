@@ -61,8 +61,26 @@ function istDauerwirkung(c) {
 /** Wall: Soll der EIGENE Todes-Zuhörer dieser Creature entfallen? (`tod` = `hookCtx.creature` des `onCreatureDeath`.) */
 function wallSperrtTod(engine, c, tod) {
   if (!tod || tod.instId == null || tod.instId !== c.id) return false;
+  if (loadCardEffect(c.name)?.prueftTodsperreSelbst) return false;   // Piggyfied Hero: der Haken räumt auch sein Anhängsel ab, gesperrt ist nur der Schaden (`todEffekteGesperrt`)
+  return todEffekteGesperrt(engine, c, tod);
+}
+
+/** Ist der eigene Todes-Effekt dieser besiegten Creature gesperrt (Jungle Wall ihres Kontrolleurs, Salt Ray)? */
+function todEffekteGesperrt(engine, c, tod = null) {
   if (c._todEffekteGesperrt) return true;   // Salt Ray: „negate any effects that would trigger when that Creature is defeated"
-  return aktiv(engine, WALL, tod.controller ?? kontrolleur(c));
+  return aktiv(engine, WALL, tod?.controller ?? kontrolleur(c));
+}
+
+/**
+ * „When this Creature leaves the board" (Entscheidung 206, Spielgestalter 26.12.2026: „DOCH", Pollution Piranha): wird die Creature dabei BESIEGT, ist auch das ein Todes-Effekt, den die Wall (und
+ * Salt Ray) sperrt; geht sie anders vom Brett (Hand, Deck, Barrel Home), gilt er weiter. Skript-Marke `todEffektBeimAbgang: true` an Creatures, deren eigener `onCardLeaveZone` ein solcher
+ * EFFEKT ist (Pollution Piranha, Aquanian Orkallion, Chaorc Rider Warg, Shroomasaur); ein bloßes Aufräumen trägt sie nicht.
+ */
+function wallSperrtAbgang(engine, c, hookCtx) {
+  const weg = hookCtx.leavingCard || hookCtx._onlyCard;
+  if (weg !== c || hookCtx.fromZone !== 'support' || !loadCardEffect(c.counters?._effectOverride || c.name)?.todEffektBeimAbgang) return false;
+  if (!c._deathResolved && (hookCtx.ohneNiederlage || (hookCtx.toZone !== 'discard' && hookCtx.toZone !== 'deleted'))) return false;
+  return wallSperrtTod(engine, c, { instId: c.id, controller: kontrolleur(c) });
 }
 
 /** Wie wurde sie beschworen? („when summoned via an effect / from your discard pile": Tamed Hell Fox, Thep …) — die einfachen Werte des Einsatz-Kontexts, für den verschobenen Effekt. */
@@ -121,4 +139,4 @@ async function moatTodEinsatz(engine, tod) {
   }
 }
 
-module.exports = { WALL, MOAT, aktiv, wallSperrtTod, moatVerschiebtEinsatz, moatTodEinsatz };
+module.exports = { WALL, MOAT, aktiv, wallSperrtTod, wallSperrtAbgang, todEffekteGesperrt, moatVerschiebtEinsatz, moatTodEinsatz };
