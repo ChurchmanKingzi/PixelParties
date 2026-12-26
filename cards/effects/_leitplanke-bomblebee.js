@@ -97,7 +97,7 @@ function gegnerKreaturen(engine, pi) {
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
     out.push({
       id: engine.kreaturZiel(inst).id, inst, name: inst.name,
-      hp: inst.counters?.currentHp ?? cd.hp ?? 0, stufe: cd.level || 0,
+      hp: inst.counters?.currentHp ?? cd.hp ?? 0, stufe: cd.level || 0,   // stufe-ok: Kreatur auf dem Brett, nur als Wertmaß
       eigen: (inst.originalOwner ?? inst.owner) === pi,   // von uns hingelegt (Hind, Golem, Piranhas)
       puppet: PP.isPuppetToken(inst.name),
       immun: !!inst.counters?._damageDestroyImmune || !!engine.isOmniImmune?.(inst, pi),
@@ -143,14 +143,14 @@ function spiele(L, art, politik, erstesZiel) {
   const triffHeld = (t, dmg) => {
     if (t.hp <= 0 || t.immun) return false;
     r.schaden += Math.min(t.hp, dmg);
-    t.hp -= dmg;
+    t.hp -= dmg;   // engine-direkt-ok: Kopie der Kettenvorschau, kein Spielzustand
     if (t.hp > 0) return false;
     r.kos++;
     return true;
   };
   const triffKreatur = (t, dmg) => {
     if (t.hp <= 0 || !t.sicher) return false;
-    t.hp -= dmg;
+    t.hp -= dmg;   // engine-direkt-ok: Kopie der Kettenvorschau, kein Spielzustand
     if (t.hp > 0) return false;
     r.kreaturen++; if (t.name === HIND) r.hind++;
     return true;
@@ -649,9 +649,9 @@ function antwort(engine, pi, pd) {
     if (titel === FUSE) return fuseJetzt(engine, pi) ? { confirmed: true } : null;
     if (titel === CLUSTER) return clusterJetzt(engine, pi, /^(.*) was summoned!/.exec(pd.message || '')?.[1]) ? { confirmed: true } : null;
     if (titel === CLOWN) {   // die Karte legt dem Gegner eine Creature derselben Stufe hin — nie Bomblebee oder Carpet Bomblebee, die schössen dann auf uns
-      const st = db(engine)[pd.showCard]?.level, H = hand(engine, pi);
+      const D = db(engine), H = hand(engine, pi), st = D[pd.showCard] ? engine.aktuelleStufe(D[pd.showCard], engine.opponentOf(pi)) : null;
       if (st == null) return undefined;
-      return CLOWN_GAST.some(n => H.includes(n) && db(engine)[n].level === st && !(n === HIND && engine.cardInstances.some(c => c.name === HIND && c.zone === 'support'))) ? { confirmed: true } : null;
+      return CLOWN_GAST.some(n => H.includes(n) && engine.aktuelleStufe(D[n], pi, { handIdx: H.indexOf(n) }) === st && !(n === HIND && engine.cardInstances.some(c => c.name === HIND && c.zone === 'support'))) ? { confirmed: true } : null;
     }
     return undefined;
   }
