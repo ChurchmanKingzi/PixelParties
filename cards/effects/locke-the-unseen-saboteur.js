@@ -24,6 +24,9 @@
 //    nach Ablauf gilt — auch gegen Locke selbst (Entscheidung 163,
 //    Spielgestalter 26.12.2026): dieselbe Creature laesst sich, wie ein
 //    Hero, nicht in zwei aufeinanderfolgenden Zuegen negieren.
+//  · Kommt der Schutz („immune to negative status effects": Johanna, angelegte
+//    Fern, Light Ball …) erst danach, ruht die Negierung, solange er besteht
+//    (Entscheidung 263, Spielgestalter 26.12.2026; `_status-ruhe-shared.js`).
 //  · „once per turn": ein Turn-Start-Trigger feuert je Zug einmal; das
 //    HOPT ist trotzdem gestempelt, falls der Zugbeginn je doppelt laeuft.
 // ═══════════════════════════════════════════

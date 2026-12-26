@@ -58,7 +58,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
-const { getCleansableStatuses, frostStumm } = require('./_hooks');
+const { getCleansableStatuses, frostStumm, getrageneStatus } = require('./_hooks');
 
 const { istHeldenTraeger } = require('./_gained-effects-shared');   // auch der Träger eines GEWONNENEN Effekts (Dangerous Knowledge, Pseudonia, Night …)
 
@@ -123,7 +123,7 @@ async function _cleanseAllies(engine, ctrlIdx, johannaHero) {
     if (!ally?.name || ally.hp <= 0) continue;
     if (!ally.statuses) continue;
     // Quick gate: skip if the ally has nothing to cleanse.
-    const has = cleansable.some(k => ally.statuses[k]);
+    const has = cleansable.some(k => getrageneStatus(ally)[k]);
     if (!has) continue;
 
     const removed = await engine.cleanseHeroStatuses(ally, physOwner, hi, cleansable, CARD_NAME, { sourceOwner: ctrlIdx });   // Engine-direkt 1.12.2026: Quellen-Seite (Golden-Apple-Held prallt ab)

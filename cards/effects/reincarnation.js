@@ -74,8 +74,6 @@ function getReviveTargets(gs, pi, engine) {
   gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, heroIdx) => {
     if (!hero?.name || hero.hp > 0 || hero.reincarnationRevived) return;
     // v1466: volle Heilung — bei 0 max HP kein Ziel (s. _revive-shared).
-    // v1467: „fully healing its HP" — auch kein nicht heilbarer Held
-    // (Mirjam, Curse of Aging); das weiss nur die Engine.
     if (engine ? !engine.canReviveHero(hero, { heilt: true }) : !canReviveHero(hero)) return;
     out.push({ seite, heroIdx, hero });
   }));

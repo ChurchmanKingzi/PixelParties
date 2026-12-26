@@ -1,8 +1,10 @@
 {
   "cards/effects/_ability-verwahrung-shared.js": 1,
   "cards/effects/_coolness-shared.js": 2,
-  "cards/effects/_engine.js": 29,
+  "cards/effects/_engine.js": 30,
   "cards/effects/anti-magic-enchantment.js": 1,
+  "cards/effects/brainstorming.js": 1,
+  "cards/effects/crimson-web.js": 1,
   "cards/effects/divine-gift-of-the-guardian.js": 1,
   "cards/effects/divine-gift-of-time.js": 1,
   "cards/effects/gold-trap.js": 1,

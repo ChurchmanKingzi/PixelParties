@@ -148,7 +148,7 @@ function ankerKreatur(engine, inst) {
  * `info`: { amount, srcName, fromName, fromHp, fromIsHero, ausser }
  */
 async function angebot(engine, pi, catInst, info) {
-  const liste = kandidaten(engine, pi, info.ausser);
+  const liste = kandidaten(engine, pi, info.ausser).filter(k => k === catInst || !engine.umleiterUnberuehrt(k, CARD_NAME, pi));   // Blackport Soldier #55: kein Umlenkungsziel (Entscheidung 260)
   if (liste.length === 0) return null;
 
   const stirbt = info.amount >= info.fromHp;
@@ -253,6 +253,11 @@ module.exports = {
   activeIn: ['support', 'discard'],
 
   // ── CPU ────────────────────────────────────
+  cpuMeta: {
+    /** Der Abwurf beschwört sie gratis (je Kopie ein Platz; eine Kopie in der Ablage kann schon auf ihr Angebot warten). */
+    abwurfGewollt: (engine, pi) => !(engine.gs.players[pi].discardPile || []).includes(CARD_NAME) && !ablageAusgangGesperrt(engine, pi)
+      && engine.darfAusAblageAufsFeld(CARD_NAME) && eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length > 0,
+  },
   cpuResponse(engine, kind, payload) {
     if (kind === 'generic' && payload?.type === 'confirm') {
       if (payload.catKind === 'summon') return { confirmed: true };

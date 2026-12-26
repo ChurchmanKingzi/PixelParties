@@ -45,6 +45,10 @@ function eigeneMonkeeKreaturen(engine, pi) {
 }
 
 module.exports = {
+  cpuMeta: {
+    /** Wirkt aus der Ablage heraus: die erste Kopie will dort liegen. */
+    abwurfGewollt: (engine, pi) => !(engine.gs.players[pi].discardPile || []).includes(CARD_NAME),
+  },
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

@@ -121,7 +121,7 @@ module.exports = {
     if (!wirkbar(ctx, sourceInfo)) return null;
     if (sourceInfo.telekinesis && sourceInfo.defeatedHeroIdx == null) {
       const ziele = gefallene(engine, pi, { seite: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx });
-      const ids = await engine.promptEffectTarget(pi, ziele, {
+      const ids = await engine.promptEffectTarget(pi, engine.belebungsHinweise(ziele, { heilt: false }), {
         title: CARD_NAME, source: CARD_NAME, description: `Choose a defeated Hero you control and revive it with ${REVIVE_HP} HP.`,
         confirmLabel: '🪲 Revive!', confirmClass: 'btn-success', greenSelect: true, dealsDamage: false,
         minRequired: 1, maxTotal: 1, alwaysConfirmable: false, cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt und bezahlt

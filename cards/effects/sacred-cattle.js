@@ -36,15 +36,14 @@ const RAMM_PAUSE_MS = 150;      // Verschnaufen nach dem Aufprall
 const RAMM_HEIM_MS = 520;       // Rücktrab (`ende: 'heim'`)
 const RAMM_NACH_WEG_MS = 220;   // bei `ende: 'weg'` löst sich das Rind im Hintergrund auf; so lange wartet der Server noch
 
-/** Kann an diesem Ziel ein Stun haften? (Schon betäubt: keine Erneuerung; `immune`: kein Status.) */
+/** Kann an diesem Ziel ein Stun haften? (`immune`: kein Status. Schon Stunned: wählbar, der längere Stun gilt — Entscheidung 229, Spielgestalter 26.12.2026.) */
 function kannBetaeubtWerden(engine, t) {
   if (!t) return false;
   if (t.type === 'hero') {
     const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
-    return !!hero?.name && hero.hp > 0 && !hero.statuses?.stunned && !hero.statuses?.immune;
+    return !!hero?.name && hero.hp > 0 && !hero.statuses?.immune;
   }
-  const inst = t.cardInstance || t._cardInstance;
-  return !!inst && !inst.counters?.stunned;
+  return !!(t.cardInstance || t._cardInstance);
 }
 
 /** Plätze für den Client: Heldenzone = `zoneSlot` −1. */

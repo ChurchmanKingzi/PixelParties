@@ -52,10 +52,8 @@ module.exports = {
     if (!info?.letzterHeld) return false;
     // ★ v1466: „heal its HP completely" — ein Held mit 0 max HP bekaeme
     // 0 HP zurueck. Die Karte wird dann gar nicht erst angeboten
-    // (s. _revive-shared).
-    // ★ v1467: „heal its HP completely" ist eine Heilung — ein nicht
-    // heilbarer Held (Mirjam, Curse of Aging) bekommt die Karte gar nicht
-    // erst angeboten.
+    // (s. _revive-shared). Ein nicht heilbarer Held (Mirjam, Curse of Aging)
+    // kehrt mit 1 HP zurueck (Entscheidung 251).
     const held = info.hero || gs.players[pi]?.heroes?.[info.heroIdx];
     if (!engine.canReviveHero(held, { heilt: true })) return false;
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;

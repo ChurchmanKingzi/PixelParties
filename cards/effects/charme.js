@@ -420,9 +420,10 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi, t
   const kette = await engine.executeCardWithChain({
     cardName: selectedAb.abName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
     abilityZone: { heroOwner: selectedAb.seite, heroIdx: selectedAb.ownerHeroIdx, zoneIdx: selectedAb.zoneIdx, zoneKind: stapelArt, level: selectedAb.abLevel },
+    beschwoerer: { seite: feld, heroIdx },   // Entscheidung 235: fällt der Charme-Hero vor der Auflösung aus, fizzelt die geliehene Ability
   });
   const surpriseNeg = kette.negated ? null
-    : await engine._checkSurpriseOnAbilityActivation(pi, selectedAb.ownerHeroIdx, selectedAb.zoneIdx, selectedAb.abName, selectedAb.seite, stapelArt);
+    : await engine.fensterDesAktivierers(selectedAb.abName, pi, { seite: feld, heroIdx }, () => engine._checkSurpriseOnAbilityActivation(pi, selectedAb.ownerHeroIdx, selectedAb.zoneIdx, selectedAb.abName, selectedAb.seite, stapelArt));
   if (kette.negated || surpriseNeg?.negateEffect) {
     engine.log('charme_copy_negated', { player: gs.players[pi].username, ability: selectedAb.abName });
     engine.sync();
@@ -470,7 +471,7 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi, t
   // Charme), no `ability_activated` flash on Charme's slot. Anything
   // truthy / undefined / void counts as "Charme committed" — matches
   // the server's `resolved !== false` convention.
-  let result = await engine.mitPflichtAufloesung(pi, idolPflicht, () => activateFn(fakeCtx, abLevel));
+  let result = await engine.mitPflichtAufloesung(pi, idolPflicht, () => engine.aktiverLauf(selectedAb.abName, { seite: feld, heroIdx }, () => activateFn(fakeCtx, abLevel)));
   // W82: bei einer durch Idol gesenkten Pflicht-Auflösung bleibt die Aktivierung verbraucht, auch wenn die Ability nichts tut („no" / keine Wahl möglich).
   if (result === false && idolPflicht) { result = true; engine.log('sinister_idol_declined', { player: gs.players[pi].username, ability: selectedAb.abName }); }
 

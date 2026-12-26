@@ -117,7 +117,7 @@ module.exports = {
       const abCtx2 = fenster.inst && fenster.inst !== abInst ? engine._createContext(fenster.inst, {}) : abCtx;
       abCtx2._labZweitnutzung = true;
       abCtx2.kostenStufe = level;
-      let ergebnis = await engine.mitPflichtAufloesung(pi, fenster.pflicht, () => engine._alsAkteur(abCtx2, () => script.onFreeActivate(abCtx2, fenster.stufe)));
+      let ergebnis = await engine.mitPflichtAufloesung(pi, fenster.pflicht, () => engine._alsAktivierung(abCtx2, () => script.onFreeActivate(abCtx2, fenster.stufe)));
       if (ergebnis === false && fenster.pflicht) { ergebnis = true; engine.log('sinister_idol_declined', { player: gs.players[pi]?.username, ability: ABILITY }); }
       if (ergebnis === false) { stopp(); return; }             // abgebrochen: Stempel bleibt frei, weitere Labs bieten nichts an
       gs.hoptUsed[`${hoptKey}:${pi}`] = gs.turn;

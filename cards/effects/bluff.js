@@ -48,6 +48,9 @@ module.exports = {
     return zaehltAlsAttackOderSpell(engine, sourceInfo);
   },
 
+  /** Telekinesis, Cute Spider & Co.: das Ziehen ist die ganze Wirkung (Entscheidung 236, Spielgestalter 26.12.2026). */
+  canTelekinesisActivate: (engine, pi) => !require('./_draw-block-shared').drawBlockedFor(engine, pi, ZIEHEN_AKTIV),
+
   onSurpriseActivate: async (ctx) => {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;

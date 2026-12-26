@@ -10262,8 +10262,8 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   }
   // Hook-Up Haunting: „Soulmates" — der Held liegt mit dem Helden des anderen Spielers verbunden (Marke `hero._soulmate`, per Spread durchgereicht, Engine:
   // `_soulmates-shared.abgleichen`). Stirbt der Partner, stirbt auch dieser Held.
-  if (s._soulmate) {
-    const sm = s._soulmate;
+  if (s._soulmate || c._soulmate) {   // `c`: White Sacrificial Bull
+    const sm = s._soulmate || c._soulmate;
     badges.push({
       key: 'soulmates', icon: '💕', className: 'status-soulmates',
       tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,
@@ -10287,6 +10287,11 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
       key: 'sirenLinked', icon: '🎵',
       tooltip: `Linked: This target is bound to ${partner}. Damage the Siren takes is mirrored here; if an opponent defeats the Siren, this target is defeated alongside it.`,
     });
+  }
+  // Entscheidung 263: Status, die unter einem späteren Schutz ruhen (Hero: `hero._ruhendeStatus`; Creature: `_statusRuht` vom Server), bleiben sichtbar, aber grau, und der Tooltip sagt es.
+  for (const bg of badges) {
+    if (!(s._ruht && s._ruht[bg.key]) && !(Array.isArray(s._tickRuht) && s._tickRuht.includes(bg.key === 'paraseed_poison' ? 'poisoned' : bg.key)) && !(Array.isArray(c._statusRuht) && c._statusRuht.includes(bg.key))) continue;
+    bg.className = `${bg.className || ''} status-ruht`; bg.tooltip = `Suppressed while immune to negative status effects. ${bg.tooltip}`;
   }
   if (badges.length === 0) return null;
   // Karten-Tooltip waehrend des Hovers oben halten (s. `ppStatusHover`).

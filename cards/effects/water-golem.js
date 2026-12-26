@@ -41,6 +41,7 @@
 // ═══════════════════════════════════════════
 
 
+const { getrageneStatus } = require('./_hooks');
 const CARD_NAME = 'Water Golem';
 
 /** Das gestempelte Ziel eines Golems als lebendes Objekt. */
@@ -65,7 +66,7 @@ async function negationRuhen(engine, golem) {
   const ziel = zielVon(engine, golem);
   if (!ziel) return;
   if (ziel.type === 'hero') {
-    const ng = ziel.hero.statuses?.negated;
+    const ng = getrageneStatus(ziel.hero).negated;   // auch, wenn sie unter einem späteren Schutz ruht
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
       // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
       // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).
@@ -129,7 +130,7 @@ async function negationLoesen(engine, golem) {
   if (!ziel) return;
   // W16e (C05-05): nur DIE EIGENE Negierung zuruecknehmen (wie `negationRuhen`); eine fremde (Stowaway, Decisive Defeat, Null …) bleibt.
   if (ziel.type === 'hero') {
-    const ng = ziel.hero.statuses?.negated;
+    const ng = getrageneStatus(ziel.hero).negated;   // auch, wenn sie unter einem späteren Schutz ruht
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
       // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
       // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).
@@ -154,14 +155,9 @@ async function alleGolemsAbgleichen(engine) {
 module.exports = {
   /**
    * Von Telekinesis/Sabrina erzwungen: der Nutzer braucht eine freie Support Zone („into a free Support Zone of the user") — sonst käme die Creature nicht aufs Feld.
-   * `nutzer` = `{ seite, heroIdx, opfer }`; `opfer` ist eine Creature, die vorher geopfert wird (ihr Platz zählt als frei). Ohne `nutzer` wird nicht geprüft.
+   * Cute Spider (`ausAblage`) löscht sie danach, sie kommt nie aufs Feld und negiert nichts: nicht angeboten (Entscheidung 236, Spielgestalter 26.12.2026).
    */
-  canTelekinesisActivate(engine, pi, nutzer) {
-    if (!nutzer) return true;
-    const { seite, heroIdx, opfer } = nutzer;
-    if (opfer && engine.physicalSide(opfer) === seite && opfer.heroIdx === heroIdx) return true;
-    return require('./_biomancy-shared').freeSupportSlots(engine, seite, heroIdx).length > 0;
-  },
+  canTelekinesisActivate: (engine, pi, nutzer, opts = {}) => !opts.ausAblage && require('./_biomancy-shared').platzFuerNutzer(engine, nutzer),
 
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.

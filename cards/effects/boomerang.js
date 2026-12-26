@@ -41,7 +41,14 @@
 //      `ps._artifactAktivLockTurn`, gelesen über
 //      `engine.artifactAktivierungGesperrt`. Auch
 //      Effekte legen kein Artifact mehr an
-//      (`engine.artifactAnlegenGesperrt`).
+//      (`engine.artifactAnlegenGesperrt`). Schon
+//      angelegte eigene Artifacts dürfen aber
+//      umgehängt werden (`engine.umhaengenGesperrt`,
+//      Entscheidung 242: Inheritance Ceremony, Arms
+//      Trade); ???, the Shapeshifter ist gesperrt. Ein
+//      gestohlenes legt er nicht an (Treasure Theft,
+//      Loot the Princess), auf die Hand nehmen darf er
+//      es (Mine! Mine! Mine!; Entscheidung 266).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');

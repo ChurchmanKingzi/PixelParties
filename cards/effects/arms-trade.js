@@ -183,10 +183,14 @@ module.exports = {
       const cost = baseCost(engine, inst);   // vor dem Umhängen: voller Base-Wert, nie ein verringerter
 
       // Nur die Ausrüstung ist betroffen, nicht ihr bisheriger Träger: Resistance, Golden Apple & Co. halten das Abnehmen nicht auf (Nr. 132).
+      // Der Nutzer, der sie bekommt, ist es (Entscheidung 240, wie Treasure Theft): fangen Energy Aura, Resistance … das ab, bleibt sie liegen; das Gold geht an den Spieler.
+      const blockiert = await engine.heroNonDamageEffectBlocked(nutzer.seite, nutzer.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME });
 
       // ── 3. Animation: $ über dem alten Träger + Flug der Ausrüstung (gleichzeitig) ──
       engine._broadcastEvent(EVENT, { owner: quellSeite, heroIdx: srcHeroIdx, toHeroIdx: nutzer.heroIdx, amount: cost, duration: ANIM_MS });
-      if (quellSeite === nutzer.seite) {
+      if (blockiert) {
+        // liegt weiter beim alten Träger
+      } else if (quellSeite === nutzer.seite) {
         await fuehreUmhaengenAus(engine, [{ inst, owner: quellSeite, srcHeroIdx, srcSlot, destHeroIdx: nutzer.heroIdx, destSlot: platz }],
           { anleger: pi, quelle: CARD_NAME, logType: 'arms_trade_move' });
       } else {   // zwischen den Brettseiten (übernommener Hero ↔ eigener Hero)

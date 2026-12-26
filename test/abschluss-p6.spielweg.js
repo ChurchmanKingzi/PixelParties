@@ -30,7 +30,7 @@ const SZENEN = {
     }
     return r;
   },
-  // Nach Boomerang legt auch kein Effekt mehr ein Artifact an oder hängt eines um (Wight, Riffel, Lolek, Arms Trade, Treasure Theft, Loot the Princess, Overcharge, Gate to the Armory, Fern, Shapeshifter, Criminal Monkee …); das Angebot ist grau
+  // Nach Boomerang legt auch kein Effekt mehr ein Artifact an (Wight, Riffel, Lolek, Treasure Theft, Loot the Princess, Overcharge, Gate to the Armory, Fern, Shapeshifter, Criminal Monkee …), das Angebot ist grau; eigene umhängen (Arms Trade, Inheritance Ceremony) bleibt erlaubt
   boomerangAnlegen: async () => {
     const r = [], SPERRE = (g) => { g.ps[0]._artifactLockTurn = g.ps[0]._artifactAktivLockTurn = g.gs.turn; }, voll = { abil: [MA, KF, SU] };
     const { DB } = require('./partie.spielweg.js'), eq = (g) => g.ps.map(p => p.supportZones.map(h => h.flat().filter(c => DB[c].cardType !== 'Creature').join('+')).join()).join('|');

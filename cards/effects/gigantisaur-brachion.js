@@ -129,7 +129,7 @@ module.exports = {
       const engine = ctx._engine;
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support') return;
-      if (inst.counters?.negated || inst.counters?.nulled) return;
+      if (engine.kreaturNegiert(inst)) return;
       if (ctx.cancelled) return;
 
       const target = ctx.target;

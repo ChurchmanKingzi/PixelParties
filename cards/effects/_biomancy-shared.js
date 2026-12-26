@@ -239,7 +239,19 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
   return { inst, slot: actualSlot };
 }
 
+/**
+ * „Place this Creature into the user's free Support Zone" bei einer erzwungenen Surprise (`canTelekinesisActivate`): hat der Nutzer Platz? `nutzer` = `{ seite, heroIdx, opfer }`; `opfer` ist eine
+ * Creature, die vorher geopfert wird (ihr Platz zählt als frei). Ohne `nutzer` prüft der Aufrufer selbst.
+ */
+function platzFuerNutzer(engine, nutzer) {
+  if (!nutzer) return true;
+  const { seite, heroIdx, opfer } = nutzer;
+  if (opfer && engine.physicalSide(opfer) === seite && opfer.heroIdx === heroIdx) return true;
+  return freeSupportSlots(engine, seite, heroIdx).length > 0;
+}
+
 module.exports = {
+  platzFuerNutzer,
   TOKEN_STATS,
   SUPPORT_SLOTS,
   tokenStatsForLevel,

@@ -152,6 +152,7 @@ module.exports = {
     if (!paidExtra) {
       if (!ps._creationLockedNames) ps._creationLockedNames = new Set();
       ps._creationLockedNames.add(baseCardName(erhalten));   // v876
+      engine.sperreAktivierung(pi, erhalten);   // „cannot USE Attacks with that name": auch eine schon verdeckt liegende Surprise (Entscheidung 237, Spielgestalter 26.12.2026)
       engine.log('cool_cheese_lock', { player: ps.username, card: erhalten });
     }
     engine.sync();

@@ -62,7 +62,7 @@ const SZENEN = {
     }
     return r;
   },
-  // Charm of Balance und Stellan: es reicht, dass ein gegnerischer Effekt etwas an dem Hero tut — Status heilen (Juice, Cure, Pet Snake), ATK erhöhen (Chaorc Pyre Grill Master, Rioting Village), etwas anlegen (Overheal Shock), verbinden (Alliance, Hook-Up Haunting); die bloße Wahl (Dangerous Knowledge) nicht
+  // Charm of Balance und Stellan: es reicht, dass ein gegnerischer Effekt etwas an dem Hero tut — Status heilen (Juice, Cure, Pet Snake), ATK erhöhen (Chaorc Pyre Grill Master, Rioting Village), etwas anlegen (Overheal Shock), verbinden (Alliance, Hook-Up Haunting); auch die Wahl durch Dangerous Knowledge (Entscheidungen 143, 253)
   betroffen: async () => {
     const r = [], S = 'Stellan, the Calm Cat', brennt = { burned: { appliedBy: 0 } }, eis = { frozen: { duration: 3, appliedBy: 0 } };
     for (const [k, abil, st, fn] of [['Juice', [], brennt], ['Juice', [], eis], ['Cure', [SU], brennt], ['Pet Snake', [SM], { poisoned: { stacks: 1, appliedBy: 0 } }], ['Chaorc Pyre Grill Master', null], ['Rioting Village', [DM]], ['Overheal Shock', [SU]], ['Alliance', [KF]], ['Hook-Up Haunting', [SM]], ['Dangerous Knowledge', [DE, SU, MA]]]) {

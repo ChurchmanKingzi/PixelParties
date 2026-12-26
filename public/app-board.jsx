@@ -41955,6 +41955,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const prevMyDiscardLenRef = useRef((me.discardPile || []).length);
   const prevMyDeletedLenRef = useRef((me.deletedPile || []).length);
   const prevOppHandCountForDiscardRef = useRef(opp.handCount || 0);
+  // Verdeckte Handkarten gehen ins Deck zurück (Mulligan, Leadership …): so viele, wie das Potion Deck dabei gewachsen ist, fliegen dorthin, der Rest ins Main Deck.
+  const potionDeckStandRef = useRef({ me: me.potionDeckCount || 0, opp: opp.potionDeckCount || 0 });
+  const rueckgabeZiele = (seite, anzahl) => {
+    const mitte = (sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b ? { x: b.left + b.width / 2 - 32, y: b.top + b.height / 2 - 45 } : null; };
+    const v = seite === 'me' ? 'my' : 'opp', deck = mitte(`[data-${v}-deck]`), trank = mitte(`[data-${v}-potion-deck]`) || deck;
+    const neu = ((seite === 'me' ? me : opp).potionDeckCount || 0) - potionDeckStandRef.current[seite];
+    return Array.from({ length: anzahl }, (_, i) => (i < neu ? trank : deck));
+  };
   const prevOppDiscardLenRef = useRef((opp.discardPile || []).length);
   const prevOppDeletedLenRef = useRef((opp.deletedPile || []).length);
 
@@ -42376,14 +42384,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // Spectator: Mulligan / hand-return-to-deck (hand count shrinks but no pile grows)
       if (!discardGrew && !deletedGrew && newCount < prevCount && (gameState.mulliganPending || gameState.handReturnToDeck)) {
         const storedRects = myHandRectsRef.current;
-        const deckEl = document.querySelector('[data-my-deck]');
-        const deckR = deckEl?.getBoundingClientRect();
-        const deckTarget = deckR ? { x: deckR.left + deckR.width / 2 - 32, y: deckR.top + deckR.height / 2 - 45 } : null;
-        if (deckTarget) {
+        const ziele = rueckgabeZiele('me', prevCount - newCount);
+        if (ziele.some(Boolean)) {
           const returnAnims = [];
           for (let i = 0; i < prevCount - newCount; i++) {
-            const sr = storedRects[Math.max(0, prevCount - 1 - i)];
-            if (!sr) continue;
+            const sr = storedRects[Math.max(0, prevCount - 1 - i)], deckTarget = ziele[i];
+            if (!sr || !deckTarget) continue;
             returnAnims.push({ id: Date.now() + Math.random() + i, cardName: '', startX: sr.left, startY: sr.top, ausHand: true, endX: deckTarget.x, endY: deckTarget.y, dest: 'deck' });
           }
           if (returnAnims.length > 0) {
@@ -42621,8 +42627,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         const sr = storedRects[r.handIdx];
         if (!sr) continue;
         const isToOpp = oppCards.includes(r.cardName);
-        const isPotion = CARDS_BY_NAME[r.cardName]?.cardType === 'Potion';
-        const target = isToOpp ? (oppDeckTarget || deckTarget)
+        // Ins Potion Deck fliegt eine Potion nur, wenn es dabei gewachsen ist: neben Pinta und Chaos-Diamond kehrt sie ins Main Deck zurück (Entscheidung 270).
+        const isPotion = CARDS_BY_NAME[r.cardName]?.cardType === 'Potion' && ((isToOpp ? opp : me).potionDeckCount || 0) > potionDeckStandRef.current[isToOpp ? 'opp' : 'me'];
+        const oppPotionR = isToOpp && isPotion ? document.querySelector('[data-opp-potion-deck]')?.getBoundingClientRect() : null;   // gestohlene Potion: ins Potion Deck des Besitzers
+        const target = oppPotionR ? { x: oppPotionR.left + oppPotionR.width / 2 - 32, y: oppPotionR.top + oppPotionR.height / 2 - 45 }
+          : isToOpp ? (oppDeckTarget || deckTarget)
           : (isPotion && potionTarget) ? potionTarget : deckTarget;
         if (!target) continue;
         returnAnims.push({ id: Date.now() + Math.random(), cardName: r.cardName, startX: sr.left, startY: sr.top, ausHand: true, endX: target.x, endY: target.y, dest: isToOpp ? 'opp-deck' : isPotion ? 'potion' : 'deck' });
@@ -42827,14 +42836,12 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         }
       }
       const storedRects = oppHandRectsRef.current;
-      const deckEl = document.querySelector('[data-opp-deck]');
-      const deckR = deckEl?.getBoundingClientRect();
-      const deckTarget = deckR ? { x: deckR.left + deckR.width / 2 - 32, y: deckR.top + deckR.height / 2 - 45 } : null;
-      if (deckTarget) {
+      const ziele = rueckgabeZiele('opp', returnedCount);
+      if (ziele.some(Boolean)) {
         const returnAnims = [];
         for (let i = 0; i < returnedCount; i++) {
-          const sr = storedRects[Math.max(0, prevCount - 1 - i)];
-          if (!sr) continue;
+          const sr = storedRects[Math.max(0, prevCount - 1 - i)], deckTarget = ziele[i];
+          if (!sr || !deckTarget) continue;
           returnAnims.push({ id: Date.now() + Math.random() + i, cardName: '', startX: sr.left, startY: sr.top, ausHand: true, endX: deckTarget.x, endY: deckTarget.y, dest: 'deck' });
         }
         if (returnAnims.length > 0) {
@@ -42856,6 +42863,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     prevOppDiscardLenRef.current = newDiscardLen;
     prevOppDeletedLenRef.current = newDeletedLen;
   }, [opp.handCount, opp.discardPile, opp.deletedPile]);
+  useLayoutEffect(() => { potionDeckStandRef.current = { me: me.potionDeckCount || 0, opp: opp.potionDeckCount || 0 }; });   // NACH den Rückgabe-Erkennungen oben
 
   // Phase helpers
   const currentPhase = gameState.currentPhase || 0;
@@ -52463,13 +52471,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (!srcEl || !tgtEl || !cardNames || cardNames.length === 0) return;
 
       const sr = srcEl.getBoundingClientRect();
-      const tr = tgtEl.getBoundingClientRect();
       const srcX = sr.left + sr.width / 2;
       const srcY = sr.top + sr.height / 2;
-      const tgtX = tr.left + tr.width / 2;
-      const tgtY = tr.top + tr.height / 2;
-      const dx = tgtX - srcX;
-      const dy = tgtY - srcY;
+      const weg = (el) => { const tr = el.getBoundingClientRect(); return { dx: tr.left + tr.width / 2 - srcX, dy: tr.top + tr.height / 2 - srcY }; };
+      const insDeck = weg(tgtEl), trankEl = document.querySelector(isMe ? '[data-my-potion-deck]' : '[data-opp-potion-deck]');
+      const insTrankdeck = trankEl ? weg(trankEl) : insDeck;   // Potions kehren ins Potion Deck zurück
 
       // Inject keyframes once
       if (!document.getElementById('discard-to-deck-keyframes')) {
@@ -52493,6 +52499,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         card.className = 'card-flight'; // exempt from no-animations kill rule
         const imgUrl = window.cardImageUrl ? window.cardImageUrl(cardNames[i]) : null;
         const delay = i * 200;
+        const { dx, dy } = CARDS_BY_NAME[cardNames[i]]?.cardType === 'Potion' ? insTrankdeck : insDeck;
         card.style.cssText = `
           position:fixed; left:${srcX - gm.b / 2}px; top:${srcY - gm.h / 2}px;
           width:${gm.b}px; height:${gm.h}px; z-index:${10200 + (cardNames.length - i)}; pointer-events:none;
@@ -60544,7 +60551,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                     die Bedingung davor war eine zweite Liste aller Status, die
                     jeder neue Status verfehlen konnte (v1142: „Aged"; nie in
                     ihr standen auch Bleeding und Charmed). */}
-                {hero?.name && <StatusBadges statuses={{ ...(hero._karianSuspendedParalysis || {}), ...(hero.statuses || {}), _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark, _soulmate: hero._soulmate, _undeadLife: hero._undeadLife }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
+                {hero?.name && <StatusBadges statuses={{ ...(hero._ruhendeStatus || {}), ...(hero._karianSuspendedParalysis || {}), ...(hero.statuses || {}), _ruht: hero._ruhendeStatus, _tickRuht: hero._tickRuht, _extraLife: hero._extraLife, _extraLifeStack: hero._extraLifeStack, _oneShotDmgShields: hero._oneShotDmgShields, _targetBlockers: hero._targetBlockers, _pythiaMark: hero._pythiaMark, _soulmate: hero._soulmate, _undeadLife: hero._undeadLife }} buffs={hero.buffs} isHero={true} player={p} cardName={hero.name} isOpponentSide={isOpp} ohneZahl={figurDa} />}
                 {/* ★ v1342: Immune/Shielded sind STATUS — sie stehen jetzt auch beim
                     Helden in der linken Status-Spalte (wie bei Kreaturen), nicht
                     mehr als eigenes Schild oben rechts. */}

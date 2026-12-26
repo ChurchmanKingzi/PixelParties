@@ -23,7 +23,6 @@ function defeatedHeroTargets(engine) {
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       const h = ps.heroes[hi];
       // v1466: volle Heilung — bei 0 max HP kein Ziel (s. _revive-shared).
-      // v1467: „healing its HP completely" — nicht heilbare Helden auch nicht.
       if (h?.name && h.hp <= 0 && engine.canReviveHero(h, { heilt: true })) out.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name });
     }
   }

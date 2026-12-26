@@ -152,7 +152,7 @@ module.exports = {
       if (!inst || inst.zone !== 'support') return;
       if ((inst.controller ?? inst.owner) !== pi) return;
       if (!kleinGenug(engine, inst)) return;
-      if (inst.counters?.negated || inst.counters?.nulled) return;
+      if (engine.kreaturNegiert(inst)) return;
       // v751: NICHT fragen, was ohnehin nicht geht. Ein Effekt, der fuer
       // diesen Zug hart gesperrt ist („cannot be used another time in
       // any way" — Spirit of the Forbidden Grimoire), laesst sich auch

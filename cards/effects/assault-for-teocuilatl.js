@@ -24,12 +24,18 @@
 //  • Ist beim Auflösen die Aktivierung schon durch eine andere Karte negiert (Spearman, Skull …) oder die Creature nicht mehr auf dem Brett, fizzelt die Karte
 //    (wie Spearman): es gibt nichts mehr zu negieren und keine Creature mehr zu besiegen.
 //
+//  ── OHNE ECHTEN AUSLÖSER (Telekinesis, Cute Spider, Baby Spider, Sabrina) ──
+//  Wie Rolling Boulder (Nr. 119; Entscheidung 236, Spielgestalter 26.12.2026: „NUR Surprises, die auch einen Effekt hätten"): der Spieler wählt eine Creature des Gegners, zu negieren gibt
+//  es nichts, der Gegner wirft 2 Karten ab oder sie wird besiegt (`onSurpriseActivate`). Create Secret Room: hat eine Creature des Gegners den Nutzer gewählt, ist sie es, und ihr Effekt
+//  ist negiert.
+//
 //  ── CPU ─────────────────────────────────────────────────────────────────
 //  Die CPU nimmt die Aktivierung immer an (Negation + Druck ist ein klarer Gewinn). Die Wahl des Gegners (`_cpuOptionId`): Abwurf nur, wenn die Hand danach
 //  noch gut gefüllt ist und die Creature etwas wert ist; sonst lässt sie die Creature fallen.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, isCreatureSource, resolveSourceCreature } = require('./_hooks');
+const { freierAusloeser, negiertAusloeser } = require('./_freier-ausloeser-shared');
 
 const CARD_NAME = 'Assault for Teocuilatl';
 const DISCARD_COUNT = 2;
@@ -77,6 +83,7 @@ module.exports = {
   isReaction: true,
   // Bleibt für die ganze Kette aufgedeckt in ihrer Zone; das Kettenende legt sie ab (wie Lunar Eclipse, Reverse Trap).
   skipPostResolveDiscard: true,
+  nurKettenfenster: true,   // Engine: nicht im Fenster „der Hero wurde gewählt"
   // Nie ein proaktiver Zug — sie wird nur im Kettenfenster aus ihrer verdeckten Zone aktiviert.
   canActivate: () => false,
 
@@ -92,6 +99,30 @@ module.exports = {
     return countControlledCreatures(engine, pi) > countControlledCreatures(engine, gegner);
   },
 
+  /** Create Secret Room: die Wahl ist die Aktivierung einer gegnerischen Creature, und ich kontrolliere mehr Creatures. */
+  surpriseTrigger(gs, pi, heroIdx, sourceInfo, engine) {
+    const inst = isCreatureSource(engine, sourceInfo) ? resolveSourceCreature(engine, sourceInfo) : null;
+    if (!inst || inst.zone !== 'support') return false;
+    const gegner = inst.controller ?? inst.owner;
+    return gegner !== pi && countControlledCreatures(engine, pi) > countControlledCreatures(engine, gegner);
+  },
+
+  canTelekinesisActivate(engine, pi) {
+    return engine.opponentsOf(pi).some(oi => engine.getCreatureTargets(oi).some(t => t.cardInstance?.zone === 'support' && !t.cardInstance.faceDown));
+  },
+
+  async onSurpriseActivate(ctx, ausloeser) {
+    const engine = ctx._engine, pi = ctx.cardController ?? ctx.cardOwner;
+    const quelle = await freierAusloeser(ctx, ausloeser, {
+      side: 'enemy', types: ['creature'], title: CARD_NAME, confirmLabel: '🗡️ Assault!',
+      description: `Choose a Creature your opponent controls. They discard ${DISCARD_COUNT} cards or it is defeated.`,
+    });
+    const ziel = quelle ? (ausloeser?.telekinesis ? quelle.cardInstance : resolveSourceCreature(engine, quelle)) : null;
+    if (!ziel || ziel.zone !== 'support') return null;
+    await schwarm(engine, pi, { owner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx ?? 0 }, ziel);
+    return negiertAusloeser(ausloeser);
+  },
+
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {
     const gs = engine.gs;
     const idx = (chain || []).findIndex(l => l.isInitialCard);
@@ -101,27 +132,13 @@ module.exports = {
       engine.log('assault_teocuilatl_fizzle', { player: gs.players[pi]?.username });
       return false;
     }
-    const gegner = ziel.controller ?? ziel.owner;
-    const creatureName = ziel.name;
 
     // „Negate the effect."
     engine.negateChainLink(chain, idx);
     engine.sync();
 
-    // Sechs Krieger brechen aus der Surprise Zone hervor und umschwärmen die Creature, solange der Gegner wählt.
     const meinLink = chain[myIndex];
-    engine._broadcastEvent('play_assault_swarm', {
-      phase: 'start',
-      from: { owner: meinLink?.casterOwner ?? pi, heroIdx: meinLink?.casterHeroIdx ?? 0 },
-      target: { owner: engine.physicalSide(ziel), heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot },
-    });
-    try {
-      await engine._delay(SCHWARM_MS);
-      await entscheideUndFuehreAus(engine, pi, gegner, ziel, creatureName);
-    } finally {
-      engine._broadcastEvent('play_assault_swarm', { phase: 'end' });
-    }
-    engine.sync();
+    await schwarm(engine, pi, { owner: meinLink?.casterOwner ?? pi, heroIdx: meinLink?.casterHeroIdx ?? 0 }, ziel);
     return true;
   },
 
@@ -133,6 +150,21 @@ module.exports = {
     return undefined;
   },
 };
+
+/** Sechs Krieger brechen aus der Surprise Zone (`von`) hervor und umschwärmen die Creature, solange der Gegner wählt. */
+async function schwarm(engine, pi, von, ziel) {
+  engine._broadcastEvent('play_assault_swarm', {
+    phase: 'start', from: von,
+    target: { owner: engine.physicalSide(ziel), heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot },
+  });
+  try {
+    await engine._delay(SCHWARM_MS);
+    await entscheideUndFuehreAus(engine, pi, ziel.controller ?? ziel.owner, ziel, ziel.name);
+  } finally {
+    engine._broadcastEvent('play_assault_swarm', { phase: 'end' });
+  }
+  engine.sync();
+}
 
 /** „Your opponent then has to discard 2 cards or the Creature is defeated." — Wahl und Ausführung samt Bild (Krieger verschleppen die Karten). */
 async function entscheideUndFuehreAus(engine, pi, gegner, ziel, creatureName) {

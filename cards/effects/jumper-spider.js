@@ -72,6 +72,9 @@ module.exports = {
     return !!(attacker && attacker.hp > 0);
   },
 
+  /** Cute Spider löscht sie danach: ohne Ziehen geschähe nichts (Entscheidung 236, Spielgestalter 26.12.2026). */
+  canTelekinesisActivate: (engine, pi, nutzer, opts = {}) => !opts.ausAblage || !require('./_draw-block-shared').drawBlockedFor(engine, pi, DRAW_COUNT),
+
   /**
    * Effect: draw 2 cards. Placement into the host's free Support Zone
    * is automatic — the engine's `_activateSurprise` handles it for

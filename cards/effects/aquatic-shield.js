@@ -79,6 +79,9 @@ module.exports = {
     return undefined;
   },
 
+  /** Telekinesis, Cute Spider & Co.: ohne eintreffenden Schaden gibt es nichts zu senken — nicht anbieten (Entscheidung 236, Spielgestalter 26.12.2026); auch Create Secret Room öffnet vor dem Schaden. */
+  canTelekinesisActivate: false,
+
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;

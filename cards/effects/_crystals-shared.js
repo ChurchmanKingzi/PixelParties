@@ -139,12 +139,13 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
         Object.defineProperty(hero, '_wcKontrolle', { value: kontrolleur, writable: true, configurable: true, enumerable: false });
       }
       const gewechselt = vorher !== kontrolleur;
-      const cur = hero.statuses?.negated;
+      const ruht = hero._ruhendeStatus?.negated;   // unter einem späteren Schutz ruhend (Entscheidung 263)
+      const cur = hero.statuses?.negated ?? ruht;
       const meins = cur?._byWeakeningCrystal === true;
       // Aufräumen: der Kristall des bisherigen Halters gilt nicht mehr (Karte weg ODER der Held wird nicht mehr von ihm kontrolliert).
       if (meins) {
         const eigner = cur._wcFor ?? seite;   // ältere Marke ohne `_wcFor` = Halter in der Spalte
-        if (eigner !== kontrolleur || !hatKristall[eigner]) { delete hero.statuses.negated; }   // engine-direkt-ok: Abgleich — die eigene Kristall-Negierung endet mit Karte/Kontrolle
+        if (eigner !== kontrolleur || !hatKristall[eigner]) { delete hero.statuses.negated; if (ruht) delete hero._ruhendeStatus.negated; }   // engine-direkt-ok: Abgleich — die eigene Kristall-Negierung endet mit Karte/Kontrolle
       }
       if (!hatKristall[kontrolleur]) continue;
       // Anlegen nur, wenn gefordert: Kontrollwechsel (sofort) oder `reapply` (Eintritt in die Hand / Rundenbeginn / Laden / Ablauf einer Fremd-Negation).
@@ -167,7 +168,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
           || hero.statuses?.negate_immune
           || engine._lightBallProtects?.(seite, 'hero', hi)) continue;
       if (kontrolleur !== seite && engine.heroImmunGegenEigene?.(seite, hi, kontrolleur)) continue;   // W33a: Charme-Schutz gegen eigene Karten
-      const aktuell = hero.statuses?.negated;
+      const aktuell = hero.statuses?.negated ?? hero._ruhendeStatus?.negated;
       // Ein FREMDES `negated` nicht überschreiben; liegt unser Kristall-`negated` schon, bleibt es.
       if (aktuell) continue;
       if (!hero.statuses) hero.statuses = {};

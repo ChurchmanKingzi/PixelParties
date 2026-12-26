@@ -85,6 +85,10 @@ function freieZonen(engine, pi) {
 }
 
 module.exports = {
+  cpuMeta: {
+    /** Wirkt aus der Ablage heraus: die erste Kopie will dort liegen. */
+    abwurfGewollt: (engine, pi) => !(engine.gs.players[pi].discardPile || []).includes(CARD_NAME) && !kontrolliertKreaturen(engine, pi),
+  },
   // ★ 'discard' ist Pflicht — ohne sie feuert `onTurnStart` aus dem
   // Ablagestapel heraus gar nicht.
   // COST-DISCARD-CHANNEL: n/a — die Karte wirft nichts als Kosten ab; der

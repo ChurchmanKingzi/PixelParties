@@ -27,7 +27,7 @@ module.exports = {
       const engine = ctx._engine;
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support' || inst.faceDown) return;
-      if (inst.counters?.negated || inst.counters?.nulled) return;
+      if (engine.kreaturNegiert(inst)) return;
       if (engine.isCardPassiveDormant?.(inst)) return;
       const ziel = ctx.target;
       if (!ziel || ziel.hp === undefined) return;                         // nur Helden

@@ -473,5 +473,8 @@ module.exports = {
     // Death is heavily mitigated by the end-of-turn revive AND the
     // hand value of an additional discard-summon path.
     onDeathBenefit: 30,
+    /** Der Abwurf beschwört ihn gratis (nur einer je Seite; eine Kopie in der Ablage kann schon auf ihr Angebot warten). */
+    abwurfGewollt: (engine, pi) => !(engine.gs.players[pi].discardPile || []).includes(CARD_NAME) && !ablageAusgangGesperrt(engine, pi)
+      && module.exports.canSummon({ _engine: engine, cardOwner: pi, card: { id: -1 } }) && getDiscardSummonHosts(engine, pi).length > 0,
   },
 };

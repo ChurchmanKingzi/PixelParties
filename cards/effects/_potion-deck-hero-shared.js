@@ -114,6 +114,17 @@ function kontrolleur(hero, vorgabe) {
   return hero?.charmedBy ?? hero?.controlledBy ?? vorgabe;
 }
 
+/**
+ * Entscheidung 270 (Spielgestalter 26.12.2026): das Potion Deck von `ps` gehört der Klausel eines Starthelden (Pinta, Chaos-Diamond) → zurückgemischte Potions (Nicolas, Secret Spices im Main Deck)
+ * gehen ins MAIN Deck, ihr Ersatz kommt von dort. Eine nur geliehene Gestalt (`_potionBanTemp`) zählt nicht: dann liegen im Potion Deck weiter die eigenen Potions.
+ * Der Mulligan läuft VOR `onGameStart` (kein Stempel): dann entscheiden die Heroes auf dem Brett.
+ */
+function potionDeckIstBesonders(gs, ps) {
+  if (!ps) return false;
+  if (ps._potionBanPerm) return true;
+  return !!gs?.mulliganPending && (ps.heroes || []).some(h => h?.name && PotionDeckClauses.clauseOfHero(h.name));
+}
+
 /** War dieser Held ein Starthelden von Spieler `pi`? */
 function istStartheldVon(hero, pi) {
   return !!hero && hero[STARTHELD_VON] === pi;
@@ -155,4 +166,4 @@ function darfAktivieren(engine, hero, pi, feld, heroName) {
 
 const starthelden = { onGameStart, onIdentityLost, istStartheldVon, obersteKarten, darfAktivieren, potionDeckZugeschnitten, kontrolleur };
 
-module.exports = { starthelden, onGameStart, onIdentityLost, istStartheldVon, obersteKarten, darfAktivieren, potionDeckZugeschnitten, kontrolleur };
+module.exports = { starthelden, potionDeckIstBesonders, onGameStart, onIdentityLost, istStartheldVon, obersteKarten, darfAktivieren, potionDeckZugeschnitten, kontrolleur };

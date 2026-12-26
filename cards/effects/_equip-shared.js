@@ -330,10 +330,10 @@ function istAngelegtesArtefakt(engine, inst) {
 /**
  * W16e (F03-08): darf `inst` an Held `hi` (Brettseite `seite`)? Die Karte, die umgehaengt wird, zaehlt dabei nicht mit — Grenzen wie
  * "You can only have 1 X equipped to your Heroes" duerfen das Verschieben der einzigen Kopie nicht verbieten ("nur eine ANLEGE-Sperre").
- * `anleger` = wer umhaengt: unter Boomerang legt er kein Artifact mehr an, auch kein schon liegendes (Entscheidung 169, Spielgestalter 26.12.2026).
+ * `anleger` = wer umhaengt: unter Boomerang legt er kein gestohlenes Artifact an; eigene, schon angelegte wandern frei (`umhaengenGesperrt`, Entscheidung 242, Spielgestalter 26.12.2026).
  */
 function darfAn(engine, inst, seite, hi, anleger = null) {
-  if (anleger != null && engine.artifactAnlegenGesperrt(anleger, inst.name)) return false;
+  if (anleger != null && engine.umhaengenGesperrt(anleger, inst)) return false;
   const zone = inst.zone;
   inst.zone = '_umhaengen';
   try { return engine.canEquipCardToHero(inst.name, seite, hi, engine.ausruestOpts(inst)); }
@@ -407,7 +407,7 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   const gs = engine.gs;
   const anleger = opts.anleger;
   const nach = (m) => m.destOwner ?? m.owner;   // Brettseite des Zielhelden
-  if (anleger != null) plan = plan.filter(m => !engine.artifactAnlegenGesperrt(anleger, m.inst.name));   // Boomerang
+  if (anleger != null) plan = plan.filter(m => !engine.umhaengenGesperrt(anleger, m.inst));   // Boomerang
   if (plan.length === 0) return;
   // Defending the Gate / Cool Birthday Girl Monia: hängt der GEGNER die Karte um (Slippery Fridge), bleibt eine geschützte liegen; die übrigen wandern.
   {

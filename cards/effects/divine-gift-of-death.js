@@ -144,7 +144,7 @@ module.exports = {
         return;
       }
 
-      const picked = await engine.promptEffectTarget(pi, targets, {
+      const picked = await engine.promptEffectTarget(pi, engine.belebungsHinweise(targets, { heilt: false }), {
         title: 'Divine Gift of Death',
         description: minRequired === 2
           ? `Choose ${minRequired === maxPicks ? `${minRequired}` : `${minRequired}–${maxPicks}`} defeated Hero${maxPicks > 1 ? 'es' : ''} (any side) to revive at 50 HP. Max HP becomes 50 and cannot be increased.`

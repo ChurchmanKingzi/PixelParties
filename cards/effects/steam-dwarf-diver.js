@@ -26,7 +26,7 @@ module.exports = attachSteamEngine({
     const engine = ctx._engine;
     const inst = ctx.card;
     if (!inst || inst.zone !== 'support') return false;
-    if (inst.counters?.negated || inst.counters?.nulled) return false;
+    if (engine.kreaturNegiert(inst)) return false;
 
     // W17a (A03-06, Al 19.10.2026): „Der Diver sollte bei <=100 HP (current oder max) gar nicht aktivierbar sein!" - der Preis
     // (je 100 aktuelle UND maximale HP) muss voll bezahlbar sein, ohne den Diver zu toeten; ein Boden bei 1 entfaellt.

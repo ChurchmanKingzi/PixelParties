@@ -107,7 +107,7 @@ module.exports = {
   // path is responsible for handling the revive.
   // Nur solange das Elixir fuer mindestens einen toten Helden auch wirklich
   // ausloesen kann (`onHeroKO` verwirft nicht wiederbelebbare Helden, z. B.
-  // Mirjam) — sonst bliebe die Partie ohne lebenden Helden ewig offen.
+  // unter Metamorphosis of Serket) — sonst bliebe die Partie ohne lebenden Helden ewig offen.
   // Massgeblich ist, was das Elixir fuer DIESEN Tod vorgemerkt hat
   // (`perm._pendingHeroes`), nicht jeder tote Held: ein Held, der schon VOR
   // dem Ablegen des Elixirs gefallen war, ist fuer es nie vorgemerkt worden
@@ -242,8 +242,6 @@ module.exports = {
       // max HP gaebe es nichts zu heilen. Der Held wird nicht vorgemerkt,
       // das Elixir loest fuer ihn nicht aus und bleibt liegen
       // (s. _revive-shared).
-      // ★ v1467: „revive and heal" — auch nicht fuer einen nicht heilbaren
-      // Helden (Mirjam, Curse of Aging).
       if (!engine.canReviveHero(hero, { heilt: true })) return;
 
       // Match THIS card instance's perm (by permId) rather than by name —

@@ -397,7 +397,7 @@ async function performDescent(engine, pi, dyingHero, handInst) {
     hero.baseAtk = 0;   // engine-direkt-ok: wie oben
     hero.ability1 = null;
     hero.ability2 = null;
-    hero.statuses = {};
+    hero.statuses = {}; delete hero._ruhendeStatus;
   }
 
   // W31a: uebernommene Gegnerhelden gehoeren zu „all your Heroes" und werden mit ihren Zonen geloescht.

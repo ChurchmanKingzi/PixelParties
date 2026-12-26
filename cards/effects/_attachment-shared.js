@@ -755,7 +755,7 @@ function _abgleichGruppe(engine, g) {
 
 /**
  * Abgleich aller Status-Anhängsel mit der Status-Immunität ihres Wirts (siehe Kopf). Läuft in jedem `engine.sync()` — auch in Simulationen — und ist ohne
- * solche Karten auf dem Brett ein Durchlauf der Kartenliste. Sperre gegen Selbstaufruf (die Nebenwirkungen rufen `sync`).
+ * solche Karten auf dem Brett ein Durchlauf der Kartenliste und der Heroes. Sperre gegen Selbstaufruf (die Nebenwirkungen rufen `sync`).
  */
 function statusAnhaengselAbgleichen(engine) {
   if (engine._anhStatusLaeuft || engine._anhAbgleichHalt > 0) return;
@@ -770,12 +770,14 @@ function statusAnhaengselAbgleichen(engine) {
     if (!g) gruppen.set(key, g = { owner: inst.owner, heroIdx: inst.heroIdx, status: cfg.status, insts: [] });
     g.insts.push(inst);
   }
-  if (!gruppen) return;
+  gruppen = gruppen || new Map();
+  const { heldenAbgleichen } = require('./_status-ruhe-shared');   // Entscheidung 263: auch jeder andere liegende negative Status ruht unter einem späteren Schutz
   engine._anhStatusLaeuft = true;
   try {
     for (let durchgang = 0; durchgang < 3; durchgang++) {
       let geaendert = false;
       for (const g of gruppen.values()) geaendert = _abgleichGruppe(engine, g) || geaendert;
+      geaendert = heldenAbgleichen(engine) || geaendert;
       if (!geaendert) break;
     }
   } catch (err) {

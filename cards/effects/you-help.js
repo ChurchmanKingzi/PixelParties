@@ -21,6 +21,9 @@
 //  Betrag wird beim Ausspielen festgehalten.
 //
 //  Animation `help_link` (public/app-fx-88.jsx): Kraftkugeln fliegen vom Helfer zum Nutzer, am Nutzer steigen Pfeile auf; die ATK-Zahl steigt mit dem Einschlag.
+//
+//  Der Helfer ist nicht getroffen, gilt aber als „affected" (Entscheidung 253, Spielgestalter 26.12.2026): Resistance, Golden Apple, Barrier of Faith … an ihm fangen die Wahl ab, der Nutzer
+//  bekommt dann nichts.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'You! Help!';
@@ -75,7 +78,8 @@ module.exports = {
   cpuResponse(engine, kind, p) {
     if (kind !== 'effectTarget') return undefined;
     const gs = engine.gs;
-    const sorted = [...(p?.validTargets || [])].sort((a, b) => (gs.players[b.owner]?.heroes?.[b.heroIdx]?.baseAtk || 0) - (gs.players[a.owner]?.heroes?.[a.heroIdx]?.baseAtk || 0));
+    const ziele = p?.validTargets || [], frei = ziele.filter(t => !engine.heldWirkungWuerdeAbprallen(t.owner, t.heroIdx, { sourceOwner: p.playerIdx, source: CARD_NAME }));   // Resistance fängt die Wahl ab
+    const sorted = [...(frei.length ? frei : ziele)].sort((a, b) => (gs.players[b.owner]?.heroes?.[b.heroIdx]?.baseAtk || 0) - (gs.players[a.owner]?.heroes?.[a.heroIdx]?.baseAtk || 0));
     return sorted.length ? [sorted[0].id] : undefined;
   },
 
@@ -123,6 +127,7 @@ module.exports = {
 
       if (gs._pendingCardReveal) engine._firePendingCardReveal();
       const betrag = Math.max(0, helferHeld.baseAtk || 0);
+      const abgewehrt = await engine.heroNonDamageEffectBlocked(helfer.owner, helfer.heroIdx, 'chosen', { sourceOwner: pi, source: ctx.card });
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'help_link', owner: nutzerSeite, heroIdx: nutzerIdx, zoneSlot: -1, duration: ANIM_MS,
@@ -131,7 +136,7 @@ module.exports = {
       await engine._delay(EINSCHLAG_MS);
 
       // Nutzer/Helfer können in der Zwischenzeit gefallen sein: ohne lebenden Nutzer verpufft die Gabe.
-      if (nutzer.hp > 0 && betrag > 0) {
+      if (nutzer.hp > 0 && betrag > 0 && !abgewehrt) {
         engine.grantTempHeroAtk(nutzerSeite, nutzerIdx, betrag, {
           expiresAtTurn: gs.turn + 1,
           expiresForPlayer: engine.opponentOf(gs.activePlayer),
@@ -139,7 +144,7 @@ module.exports = {
           nurNaechsteAttack: true,
         });
       }
-      engine.log('you_help', { player: gs.players[pi]?.username, user: nutzer.name, helper: helferHeld.name, amount: betrag });
+      engine.log('you_help', { player: gs.players[pi]?.username, user: nutzer.name, helper: helferHeld.name, amount: abgewehrt ? 0 : betrag });
       await engine._delay(ANIM_MS - EINSCHLAG_MS);
       engine.sync();
     },

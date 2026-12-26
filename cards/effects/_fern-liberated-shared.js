@@ -87,7 +87,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
   fern.maxHp = 0;   // engine-direkt-ok: wie oben
   fern.atk = 0;   // engine-direkt-ok: wie oben
   fern.baseAtk = 0;   // engine-direkt-ok: wie oben
-  fern.statuses = {};
+  fern.statuses = {}; delete fern._ruhendeStatus;
   fern.buffs = {};
   fern._fernVakant = { snap, hostIdx };
 

@@ -215,6 +215,7 @@ const SZENEN = {
   },
   // ── Sabrina (echter Heldeneffekt, Main Phase): „Surprise des Decks mit Stufe ≤ Stufe der geopferten Kreatur" ──
   sabrina: async (mod) => {
+    require('../cards/effects/aquatic-shield').canTelekinesisActivate = () => true;   // einzige Lv2-Support-Surprise; Sabrina bietet sie sonst nicht mehr an (ohne Wirkung, Entscheidung 236), hier geht es nur um die Stufe
     const t = neu({ maxHp: 500, phase: 2, deckA: ['Aquatic Shield', 'Booby Trap'] });
     t.ps.heroes[0].name = 'Sabrina, the Psychic Witch'; t.e._trackCard('Sabrina, the Psychic Witch', 0, 'hero', 0);
     kreatur(t, 'Albrecht, the Nerd', 0);   // Stufe 1

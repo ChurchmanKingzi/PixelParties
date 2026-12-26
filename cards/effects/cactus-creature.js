@@ -23,7 +23,7 @@ function lebendeHelden(engine, pi) {
 }
 /** `selbst`: die eben aktivierte Cactus Creature — unter Bakhm liegt sie beim Auflösen schon offen in seiner Zone, sich selbst wählt sie nicht. */
 function kreaturen(engine, pi, selbst = null) {
-  return engine.getCreatureTargets(pi).filter(t => t.cardInstance && t.cardInstance.id !== selbst?.id);
+  return engine.getCreatureTargets(pi).filter(t => t.cardInstance && t.cardInstance.id !== selbst?.id && !engine.umleiterUnberuehrt(t.cardInstance, 'Cactus Creature', pi));   // Blackport Soldier #55: kein Umlenkungsziel (Entscheidung 260)
 }
 /** W16d (A08-13): ist die Kreatur an dieser Stelle das ursprüngliche Ziel (Status-Fenster einer Kreatur)? */
 function istUrsprungKreatur(statusInfo, inst) {
@@ -82,6 +82,7 @@ module.exports = {
     // Only negative statuses
     const def = STATUS_EFFECTS[statusInfo.statusName];
     if (!def?.negative) return false;
+    if (statusInfo.targetCreature && engine.umleiterUnberuehrt(statusInfo.targetCreature, 'Cactus Creature', ownerIdx)) return false;   // unberührt (Blackport Soldier #55): nicht angeboten (Entscheidung 232)
     return umlenkZiele(engine, ownerIdx, statusInfo).length > 0;
   },
 

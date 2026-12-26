@@ -27,6 +27,10 @@
 //    oder Aktionssperre, Stufe reicht (`canHeroSummon`, `alsAktion`) —
 //    gemeldet als Aktion (`alsZusatzaktion`, Madame Guillotine & Co.).
 //  · „a different name": anderer Name als die besiegte Creature.
+//  · Im selben Schlag gefallene Creatures sind wählbar, auch die danach
+//    abgewickelten (Entscheidung 233, Spielgestalter 26.12.2026, wie
+//    Undurdle): gefragt wird, wenn alle Tode des Schlags durch sind
+//    (`engine.nachNiederlagen`).
 //  · Bild: Tiefsee-Strudel auf dem Platz beim Ausloesen
 //    (`deepsea_summon_whirlpool`), danach der normale Beschwoerungsflug.
 // ═══════════════════════════════════════════
@@ -74,6 +78,97 @@ function kandidaten(engine, pi, heroIdx, ausserName, seite = pi) {
   return out;
 }
 
+/** Der Auslöser selbst, nachdem alles gefallen ist, was im selben Schlag fällt. */
+async function ruf(engine, self, tod) {
+  if (!self || self.zone !== 'support') return;
+  const gs = engine.gs;
+  const pi = self.controller ?? self.owner;
+  // In der Support Zone eines Helden, den `pi` KONTROLLIERT.
+  // Kontrolle statt Seite (Styx 28.9.): auch ein uebernommener Held
+  // der Gegenspalte; ein an den Gegner abgegebener eigener nicht.
+  const heroIdx = tod.heroIdx, slotIdx = tod.zoneSlot;
+  if (heroIdx == null || heroIdx < 0 || slotIdx == null || slotIdx < 0) return;
+  const seite = tod.owner;
+  const platzHeld = gs.players[seite]?.heroes?.[heroIdx];
+  if (!platzHeld?.name || engine.heroSideOf(seite, platzHeld) !== pi) return;
+  if (gs.hoptUsed?.[`${hoptKey(self)}:${pi}`] === gs.turn) return;
+  const ps = gs.players[pi];
+
+  // „delete it": die besiegte Karte muss in einer Ablage liegen.
+  const stapelBesitzer = inDerAblageGelandet(engine, tod);
+  if (stapelBesitzer < 0) return;
+  // „delete it" und „summon" sind EIN Paket: kann die besiegte Karte die Ablage nicht verlassen (Knight of Kings [B], Stab-Sperre des Staff of the Teleporter), wird gar nicht angeboten —
+  // früher kam die Wahl, die Kosten wurden gezahlt und das Löschen scheiterte danach (`delete_failed`).
+  if (ablageAusgangGesperrt(engine, stapelBesitzer, { sourceOwner: pi })) return;
+  // Derselbe Platz muss frei sein.
+  if (engine.supportSlotBelegt(seite, heroIdx, slotIdx)) return;
+  const karten = kandidaten(engine, pi, heroIdx, tod.name, seite);
+  if (karten.length === 0) return;
+
+  const wahl = await engine.promptGeneric(pi, {
+    type: 'cardGallery', title: CARD_NAME, source: CARD_NAME,
+    description: `${tod.name} was defeated. Delete it and summon a Creature with a different name from your hand or discard pile into the same Support Zone as an additional Action?`,
+    cards: karten, confirmLabel: '🌊 Summon!', cancellable: true, cancelLabel: 'No',
+  });
+  if (!wahl || wahl.cancelled || !wahl.cardName) return;
+  const quelle = wahl.source === 'discard' ? 'discard' : 'hand';
+  const name = wahl.cardName;
+  // Brett kann sich waehrend der Wahl gedreht haben.
+  if (!kandidaten(engine, pi, heroIdx, tod.name, seite).some(k => k.name === name && k.source === quelle)) {
+    await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });   // v1360
+    return;
+  }
+  if (engine.supportSlotBelegt(seite, heroIdx, slotIdx)) {
+    await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });   // v1360
+    return;
+  }
+  // ★ W66b (Al, 23.10.2026): „Wird einer der Effekte abgebrochen, werden dadurch alle Limits nicht verbraucht." Die Kosten-/Opfer-/Tribut-Wahl der beschworenen Kreatur ist die
+  // letzte Abbruchstelle: `summonFromPile` fragt sie ZUERST (Abbruch = Karte zurück, Einmal-Sperre unberührt, nichts gezeigt, die besiegte Karte bleibt in der Ablage).
+  // Erst HINTER ihr (`nachKostenAnim`, committed) kommen: Anspruch (HOPT), Banner, Strudel — und „delete it" (Löschen der besiegten Karte).
+  let abgesagt = null;
+  const neu = await engine.summonFromPile(pi, quelle, name, heroIdx, slotIdx, {
+    source: CARD_NAME, alsZusatzaktion: true, hookExtras: { _festeZone: true },
+    ...(seite !== pi ? { heldSeite: seite } : {}),   // Kontrolle statt Seite (Styx 28.9.)
+    nachKostenAnim: async () => {
+      if (inDerAblageGelandet(engine, tod) < 0) { abgesagt = 'delete_failed'; return false; }
+      engine.claimHOPT(hoptKey(self), pi);
+      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'deepsea_summon_whirlpool', owner: seite, heroIdx, zoneSlot: slotIdx,
+      });
+      await engine._delay(450);
+      // ① delete it
+      const geloescht = await engine.deleteFromPile(stapelBesitzer, 'discard', tod.name, { source: CARD_NAME });
+      if (!geloescht) { abgesagt = 'delete_failed'; return false; }
+      // v1359: der Platz kann waehrend des Loeschens belegt worden sein.
+      if (engine.supportSlotBelegt(seite, heroIdx, slotIdx)) { abgesagt = 'zone_taken'; return false; }
+      return true;
+    },
+  });
+  if (!neu) {
+    if (abgesagt === 'delete_failed') {
+      if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey(self)}:${pi}`];
+      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'delete_failed' });
+      return;
+    }
+    if (abgesagt === 'zone_taken') {
+      engine.log('call_of_the_deepsea_fizzle', { player: ps.username, card: name });
+      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
+      return;
+    }
+    // Kostenwahl abgebrochen / gesperrt (vor dem Commit): nichts verbraucht, nichts gezeigt — „you may" abgelehnt.
+    if (!gs.hoptUsed || gs.hoptUsed[`${hoptKey(self)}:${pi}`] !== gs.turn) return;
+    engine.log('call_of_the_deepsea_fizzle', { player: ps.username, card: name });
+    await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'summon_refused' });
+    return;
+  }
+  engine.log('call_of_the_deepsea', {
+    player: ps.username, card: CARD_NAME, deleted: tod.name, target: name, from: quelle,
+    hero: platzHeld?.name || null,
+  });
+  engine.sync();
+}
+
 module.exports = {
   requiresTarget: true,
   activeIn: ['hand', 'support'],
@@ -98,98 +193,10 @@ module.exports = {
       engine.sync();
     },
 
-    onCreatureDeath: async (ctx) => {
-      const self = ctx.card;
-      if (!self || self.zone !== 'support') return;
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = self.controller ?? self.owner;
-      const tod = ctx.creature;
-      if (!tod?.name) return;
-      // In der Support Zone eines Helden, den `pi` KONTROLLIERT.
-      // Kontrolle statt Seite (Styx 28.9.): auch ein uebernommener Held
-      // der Gegenspalte; ein an den Gegner abgegebener eigener nicht.
-      const heroIdx = tod.heroIdx, slotIdx = tod.zoneSlot;
-      if (heroIdx == null || heroIdx < 0 || slotIdx == null || slotIdx < 0) return;
-      const seite = tod.owner;
-      const platzHeld = gs.players[seite]?.heroes?.[heroIdx];
-      if (!platzHeld?.name || engine.heroSideOf(seite, platzHeld) !== pi) return;
-      if (gs.hoptUsed?.[`${hoptKey(self)}:${pi}`] === gs.turn) return;
-      const ps = gs.players[pi];
-
-      // „delete it": die besiegte Karte muss in einer Ablage liegen.
-      const stapelBesitzer = inDerAblageGelandet(engine, tod);
-      if (stapelBesitzer < 0) return;
-      // „delete it" und „summon" sind EIN Paket: kann die besiegte Karte die Ablage nicht verlassen (Knight of Kings [B], Stab-Sperre des Staff of the Teleporter), wird gar nicht angeboten —
-      // früher kam die Wahl, die Kosten wurden gezahlt und das Löschen scheiterte danach (`delete_failed`).
-      if (ablageAusgangGesperrt(engine, stapelBesitzer, { sourceOwner: pi })) return;
-      // Derselbe Platz muss frei sein.
-      if (engine.supportSlotBelegt(seite, heroIdx, slotIdx)) return;
-      const karten = kandidaten(engine, pi, heroIdx, tod.name, seite);
-      if (karten.length === 0) return;
-
-      const wahl = await engine.promptGeneric(pi, {
-        type: 'cardGallery', title: CARD_NAME, source: CARD_NAME,
-        description: `${tod.name} was defeated. Delete it and summon a Creature with a different name from your hand or discard pile into the same Support Zone as an additional Action?`,
-        cards: karten, confirmLabel: '🌊 Summon!', cancellable: true, cancelLabel: 'No',
-      });
-      if (!wahl || wahl.cancelled || !wahl.cardName) return;
-      const quelle = wahl.source === 'discard' ? 'discard' : 'hand';
-      const name = wahl.cardName;
-      // Brett kann sich waehrend der Wahl gedreht haben.
-      if (!kandidaten(engine, pi, heroIdx, tod.name, seite).some(k => k.name === name && k.source === quelle)) {
-        await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'no_target' });   // v1360
-        return;
-      }
-      if (engine.supportSlotBelegt(seite, heroIdx, slotIdx)) {
-        await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });   // v1360
-        return;
-      }
-      // ★ W66b (Al, 23.10.2026): „Wird einer der Effekte abgebrochen, werden dadurch alle Limits nicht verbraucht." Die Kosten-/Opfer-/Tribut-Wahl der beschworenen Kreatur ist die
-      // letzte Abbruchstelle: `summonFromPile` fragt sie ZUERST (Abbruch = Karte zurück, Einmal-Sperre unberührt, nichts gezeigt, die besiegte Karte bleibt in der Ablage).
-      // Erst HINTER ihr (`nachKostenAnim`, committed) kommen: Anspruch (HOPT), Banner, Strudel — und „delete it" (Löschen der besiegten Karte).
-      let abgesagt = null;
-      const neu = await engine.summonFromPile(pi, quelle, name, heroIdx, slotIdx, {
-        source: CARD_NAME, alsZusatzaktion: true, hookExtras: { _festeZone: true },
-        ...(seite !== pi ? { heldSeite: seite } : {}),   // Kontrolle statt Seite (Styx 28.9.)
-        nachKostenAnim: async () => {
-          if (inDerAblageGelandet(engine, tod) < 0) { abgesagt = 'delete_failed'; return false; }
-          engine.claimHOPT(hoptKey(self), pi);
-          await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
-          engine._broadcastEvent('play_zone_animation', {
-            type: 'deepsea_summon_whirlpool', owner: seite, heroIdx, zoneSlot: slotIdx,
-          });
-          await engine._delay(450);
-          // ① delete it
-          const geloescht = await engine.deleteFromPile(stapelBesitzer, 'discard', tod.name, { source: CARD_NAME });
-          if (!geloescht) { abgesagt = 'delete_failed'; return false; }
-          // v1359: der Platz kann waehrend des Loeschens belegt worden sein.
-          if (engine.supportSlotBelegt(seite, heroIdx, slotIdx)) { abgesagt = 'zone_taken'; return false; }
-          return true;
-        },
-      });
-      if (!neu) {
-        if (abgesagt === 'delete_failed') {
-          if (gs.hoptUsed) delete gs.hoptUsed[`${hoptKey(self)}:${pi}`];
-          await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'delete_failed' });
-          return;
-        }
-        if (abgesagt === 'zone_taken') {
-          engine.log('call_of_the_deepsea_fizzle', { player: ps.username, card: name });
-          await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' });
-          return;
-        }
-        // Kostenwahl abgebrochen / gesperrt (vor dem Commit): nichts verbraucht, nichts gezeigt — „you may" abgelehnt.
-        if (!gs.hoptUsed || gs.hoptUsed[`${hoptKey(self)}:${pi}`] !== gs.turn) return;
-        engine.log('call_of_the_deepsea_fizzle', { player: ps.username, card: name });
-        await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'summon_refused' });
-        return;
-      }
-      engine.log('call_of_the_deepsea', {
-        player: ps.username, card: CARD_NAME, deleted: tod.name, target: name, from: quelle,
-        hero: platzHeld?.name || null,
-      });
-      engine.sync();
+    onCreatureDeath: (ctx) => {
+      const self = ctx.card, tod = ctx.creature, engine = ctx._engine;
+      if (!self || self.zone !== 'support' || !tod?.name) return;
+      return engine.nachNiederlagen(() => ruf(engine, self, tod));
     },
   },
 

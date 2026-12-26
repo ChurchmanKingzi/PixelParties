@@ -205,7 +205,7 @@ const SZENEN = {
     }
     return r;
   },
-  // Cute Spider bietet auch eine abgeworfene Crimson Web an: die Aktivierung zählt, das Netz wird danach gelöscht und bleibt nicht hängen
+  // Cute Spider bietet auch eine abgeworfene Crimson Web an: das Netz bleibt am gewählten Hero hängen (Entscheidung 261)
   spinne: async () => {
     const r = [];
     for (const k of ['Crimson Web', 'Flooding']) {

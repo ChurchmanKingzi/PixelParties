@@ -111,6 +111,7 @@ module.exports = {
             eligibleIndices: eligible,
             cancellable: true,
             cancelLabel: 'Done',
+            nachziehen: { bis: 4 },   // CPU: ohne mögliches Nachziehen nur Karten, die in die Ablage wollen (`abwurfOhneNachziehen`, `_cpu.js`)
           });
           if (!result || result.cancelled || result.cardName == null) break;
           if (await borisGate(1)) break;   // W74c: Verzicht → nichts abgeworfen, danach wird bis 4 aufgefüllt

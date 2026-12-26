@@ -231,8 +231,7 @@ module.exports = {
     // ── Step 2: shuffle it in ────────────────────────────────────────
     const besitzer = engine.handKartenBesitzerPs(activator, shuffledName, handIdx);   // gestohlene Karte: ins Deck ihres Besitzers; VOR der Entnahme fragen — danach steht an dem Platz schon die nächste Karte
     engine.takeFromPileSync(ps, 'hand', handIdx);
-    engine.returnToPile(besitzer, 'deck', shuffledName);
-    engine.shuffleDeck(gs.players.indexOf(besitzer), 'main');
+    engine.insDeckZurueck(besitzer, shuffledName, { mischen: true, still: true });   // Potions ins Potion Deck (Entscheidung 262)
     engine.log('cosmic_depths_shuffle', { player: ps.username, card: shuffledName });
     if (besitzer === ps) await engine.noteShuffledBack(activator, 1, CARD_NAME);
     engine.sync();

@@ -21,7 +21,9 @@
 //     — the same canonical activation pipeline Baby Spider and
 //     Telekinesis use. The engine handles `onSurpriseActivated`,
 //     the synthetic-target activation, Wisdom cost, and the final
-//     discard→deleted disposition. No card-side duplication.
+//     discard→deleted disposition. No card-side duplication. Crimson Web
+//     bleibt am gewählten Hero hängen und wird erst gelöscht, wenn sie ihn
+//     verlässt (Entscheidung 261, Spielgestalter 26.12.2026).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -114,9 +116,9 @@ module.exports = {
       // ★ W75b (Al: „Die Karte soll für diese Effekte dann kein legales Ziel sein, statt dass die Effekte sie zwar wählen können, dann aber fizzeln"): eine in diesem Zug
       // gesperrte Surprise (Aquatic Spear, `surpriseHartOPT`) löst Cute Spider nicht aus — keine Frage, kein verbrauchtes Once-per-turn der Spinne.
       if (!engine.surpriseAktivierbarJetzt(owner, discardedCardName)) return;
-      // Dasselbe Tor wie Telekinesis, Sabrina und Baby Spider: Surprises, die unter einem frei gewählten Auslöser nicht auflösen können
-      // (`canTelekinesisActivate: false` bzw. Funktion = kein gültiges Ziel, z. B. Reflection, Magic Mirror), bietet die Spinne nicht an —
-      // vorher wurden sie aktiviert, verpufften und wurden danach gelöscht.
+      // „NUR Surprises, die auch einen Effekt hätten" (Entscheidung 236, Spielgestalter 26.12.2026). Dasselbe Tor wie Telekinesis, Sabrina und Baby Spider: Surprises, die unter einem frei
+      // gewählten Auslöser nichts bewirken (`canTelekinesisActivate: false` bzw. Funktion: Flooding, Reflection, Magic Mirror …); `ausAblage` = die Karte wird danach gelöscht, eine
+      // Creature-Surprise kommt also nie aufs Feld (Water Golem, Mut-Ant Royal Guard).
       {
         const sc = loadCardEffect(discardedCardName);
         // Spider Silk Bridge (bleibt sonst offen liegen) darf: ihr „Draw 2 cards" löst ohne Auslöser auf, danach wird sie gelöscht.

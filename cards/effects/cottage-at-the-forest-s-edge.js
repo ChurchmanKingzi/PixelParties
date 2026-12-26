@@ -136,7 +136,7 @@ module.exports = {
     // Vorgabe). Automatisches Durchreichen spart zwar einen Klick, nimmt
     // dem Spieler aber die Bestaetigung, WAS gerade wiederbelebt wird —
     // und bei dieser Karte haengt daran ein Held, der am Zugende stirbt.
-    const chosen = await engine.promptEffectTarget(activator, targets, {
+    const chosen = await engine.promptEffectTarget(activator, engine.belebungsHinweise(targets, { heilt: false }), {
       title: CARD_NAME,
       source: CARD_NAME,
       description: `Revive one of your Ascended Heroes with ${REVIVE_HP} HP. It is defeated at the end of your turn.`,

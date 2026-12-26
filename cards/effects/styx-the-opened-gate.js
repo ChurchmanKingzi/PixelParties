@@ -204,7 +204,7 @@ module.exports = {
     const ziele = wiederbelebbareHelden(engine, pi);
     if (ziele.length === 0) return false;
 
-    const wahl = await engine.promptEffectTarget(pi, ziele, {
+    const wahl = await engine.promptEffectTarget(pi, engine.belebungsHinweise(ziele, { heilt: false }), {
       title: CARD_NAME, source: CARD_NAME,
       description: 'Revive a defeated Hero either player controls for the rest of the turn with 100 HP. You control it while it is revived.',
       confirmLabel: '👻 Open the Gate!', confirmClass: 'btn-success',

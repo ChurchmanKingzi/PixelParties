@@ -393,12 +393,12 @@ function installDraws(engine) {
   };
 
   const origPotion = engine.actionDrawFromPotionDeck.bind(engine);
-  engine.actionDrawFromPotionDeck = async function (pi, count) {
-    if (!this.gs.skillTest) return origPotion(pi, count);
+  engine.actionDrawFromPotionDeck = async function (pi, count, opts = {}) {
+    if (!this.gs.skillTest) return origPotion(pi, count, opts);
     const added = stFillDeck(this, pi, 'potion', count);
     if (added > 0 && !this._inMctsSim && !this._fastMode) { this.sync(); await this._delay(250); }
     try {
-      const drawn = await origPotion(pi, count);
+      const drawn = await origPotion(pi, count, opts);
       tallyDraw(this, pi, Array.isArray(drawn) ? drawn.length : 0);
       return drawn;
     } finally { stClearDeck(this, pi, 'potion'); }
@@ -407,8 +407,8 @@ function installDraws(engine) {
   const origMulligan = engine.actionMulliganCards.bind(engine);
   engine.actionMulliganCards = async function (pi, names, handIdx) {
     const res = await origMulligan(pi, names, handIdx);              // Karten fliegen zum Deck, das Deck mischt (normale Animation)
-    // Das Nachziehen der zurückgemischten Karten (Hauptdeck: über actionDrawCards) ist kein Gewinn — Gegenrechnung; Tränke kommen am Draw vorbei zurück.
-    if (this.gs.skillTest && res) tallyDraw(this, pi, -Math.max(0, (res.totalReturned || 0) - (res.potionCount || 0)));
+    // Das Nachziehen der zurückgemischten Karten (auch der Tränke aus dem Potion Deck) ist kein Gewinn — Gegenrechnung.
+    if (this.gs.skillTest && res) tallyDraw(this, pi, -(res.totalReturned || 0));
     if (this.gs.skillTest) {
       // Neue Karten ersetzen die zurückgemischten; die alten gehen in den Pool zurück (und können wiederkommen)
       this.gs.players.forEach((p, i) => {

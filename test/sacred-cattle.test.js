@@ -91,9 +91,17 @@ test('Leere Hand: kein Abwurf, der Stun gilt trotzdem; kein stunnbares Ziel: nic
   assert.equal(t.fragen.filter(([, p]) => p.type === 'forceDiscard').length, 0);
   assert.ok(t.ps0.heroes.some(h => h.statuses?.stunned) || t.e.cardInstances.some(c => c.counters?.stunned), 'trotzdem ein Ziel betäubt');
   const k = neu({ aktiv: 0, eigeneKreatur: false });
-  k.ps0.heroes[0].statuses.stunned = { duration: 1 }; k.ps0.heroes[1].statuses.stunned = { duration: 1 };
+  k.ps0.heroes[0].statuses.immune = true; k.ps0.heroes[1].statuses.immune = true;
   await k.e.actionDestroyCard({ name: 'Test Spell', owner: 1, heroIdx: 0 }, k.inst);
   assert.equal(k.fragen.filter(([, p]) => p.type === 'effectTarget').length, 0, 'keine Wahl, wenn nichts betäubbar ist');
+});
+
+// Entscheidung 229 (Spielgestalter 26.12.2026)
+test('Schon Stunned: weiter wählbar, der längere Stun gilt', async () => {
+  const t = neu({ aktiv: 0, eigeneKreatur: false });
+  for (const h of t.ps0.heroes) if (h?.name) h.statuses.stunned = { duration: 1, appliedTurn: t.gs.turn };
+  await t.e.actionDestroyCard({ name: 'Test Spell', owner: 1, heroIdx: 0 }, t.inst);
+  assert.deepEqual(t.ps0.heroes.filter(h => h?.name).map(h => h.statuses.stunned.duration).sort(), [1, 2]);
 });
 
 test('Opfer in der EIGENEN Runde: ② gegnerisches Ziel (Dauer 1) UND ① Abwurf + eigenes Ziel (Dauer 2), ② zuerst', async () => {

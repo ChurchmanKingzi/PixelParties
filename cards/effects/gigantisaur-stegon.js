@@ -171,7 +171,7 @@ module.exports = {
      */
     beforeCreatureDamageBatch: (ctx) => {
       const inst = ctx.card;
-      if (!inst || inst.zone !== 'support' || inst.counters?.negated || inst.counters?.nulled) return;
+      if (!inst || inst.zone !== 'support' || ctx._engine.kreaturNegiert(inst)) return;
       const heroIdx = inst.heroIdx;
       ctx._engine.nachSchadenAnmelden(ctx.entries, inst, (entries) => rueckstoss(ctx, entries, heroIdx));
     },

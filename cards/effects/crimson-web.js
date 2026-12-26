@@ -45,6 +45,7 @@
 // ═══════════════════════════════════════════
 
 const { freierAusloeser, negiertAusloeser } = require('./_freier-ausloeser-shared');
+const { getrageneStatus } = require('./_hooks');
 
 const CARD_NAME = 'Crimson Web';
 
@@ -58,7 +59,7 @@ function entwirrenGesperrt(engine, inst) {
   const o = inst?.counters?._crimsonWebLockedOwner;
   const h = inst?.counters?._crimsonWebLockedHeroIdx;
   if (o == null || h == null) return false;
-  if (!engine.gs.players[o]?.heroes?.[h]?.statuses?.webbed) return false;
+  if (!getrageneStatus(engine.gs.players[o]?.heroes?.[h]).webbed) return false;
   return engine._heroStatusRemovalBlocked(o, h, 'webbed');
 }
 
@@ -102,10 +103,10 @@ async function detachCrimsonWeb(engine, inst, reason) {
     // would otherwise loop back here; the _crimsonWebDetaching flag
     // short-circuits that.
     const lockedPs = engine.gs.players[lockedOwner];
-    if (lockedPs?.heroes?.[lockedHeroIdx]?.statuses?.webbed) {
+    if (getrageneStatus(lockedPs?.heroes?.[lockedHeroIdx]).webbed) {   // auch ruhend (Entscheidung 263)
       // Die Karte nimmt ihren EIGENEN Status mit (Ende der eigenen Wirkung); ob das Entwirren unter Aging überhaupt erlaubt ist, hat der Aufrufer geprüft.
       await engine.removeHeroStatus(lockedOwner, lockedHeroIdx, 'webbed', { natuerlichesEnde: true });
-      if (lockedPs.heroes[lockedHeroIdx]?.statuses?.webbed) { delete inst.counters._crimsonWebDetaching; return; }   // Status blieb (unentfernbar): Karte bleibt auch
+      if (getrageneStatus(lockedPs.heroes[lockedHeroIdx]).webbed) { delete inst.counters._crimsonWebDetaching; return; }   // Status blieb (unentfernbar): Karte bleibt auch
     }
 
     // Send the card to its ORIGINAL OWNER's discard pile. The owner
@@ -113,10 +114,11 @@ async function detachCrimsonWeb(engine, inst, reason) {
     // points at the locked player so the card renders on their side
     // until detached.
     const sourceOwner = engine.kartenBesitzerVon(inst);   // W64c: permanenter Besitzer (eine gestohlene Handkarte gehoert nicht dem Leger)
+    const ziel = inst._swagdriRouteToDelete ? 'deleted' : 'discard';   // über Cute Spider aktiviert: jetzt gelöscht (Entscheidung 261)
     engine._broadcastEvent('play_pile_transfer', {
       owner: sourceOwner, cardName: CARD_NAME,
       fromOwner: lockedOwner, toOwner: sourceOwner,
-      from: 'support', to: 'discard',
+      from: 'support', to: ziel,
       fromHeroIdx: lockedHeroIdx, fromSlotIdx: inst.zoneSlot,
     });
 
@@ -125,7 +127,7 @@ async function detachCrimsonWeb(engine, inst, reason) {
 
     // Route to original owner's discard pile.
     engine._untrackCard(inst.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
-    engine.legeInStapel(sourceOwner, 'discard', CARD_NAME);
+    engine.legeInStapel(sourceOwner, ziel, CARD_NAME);
 
     engine.log('crimson_web_detached', {
       target: lockedPs?.username,
@@ -154,8 +156,9 @@ module.exports = {
   activeIn: ['support'],
 
   /**
-   * Telekinesis & Co. (Nr. 119): das Netz hängt sich an einen frei gewählten Hero mit freier Support Zone. Auch Cute Spider bietet es an (Entscheidung 166, Spielgestalter 26.12.2026):
-   * die Aktivierung zählt, das Netz trifft den Hero und wird danach gelöscht („Delete the Surprise afterwards"), es bleibt also nicht hängen.
+   * Telekinesis & Co. (Nr. 119): das Netz hängt sich an einen frei gewählten Hero mit freier Support Zone. Auch Cute Spider: „Eigentlich sollte das Netz an einen beliebigen Hero als ‚attacker' angelegt
+   * werden können!" (Entscheidung 261, Spielgestalter 26.12.2026, ersetzt 166) — es bleibt hängen und wirkt wie sonst. „Delete the Surprise afterwards" gilt, sobald es nicht mehr hängt:
+   * dann geht es in den Gelöscht-Stapel statt in die Ablage (Marke `_swagdriRouteToDelete`, wie jede „delete it afterwards"-Karte auf dem Brett).
    */
   canTelekinesisActivate(engine) {
     return engine.gs.players.some((ps, o) => (ps?.heroes || []).some((h, hi) => freiFuerNetz(engine, o, hi)));
@@ -252,12 +255,8 @@ module.exports = {
       return negiertAusloeser(ausloeser);
     }
     if (!attackerHero || attackerHero.hp <= 0) return null;
-    if (ctx.card?.zone === 'discard') {   // Cute Spider: die Karte liegt schon in der Ablage und wird gleich gelöscht — das Netz trifft sichtbar und löst sich wieder
-      engine._broadcastEvent('play_zone_animation', { type: 'crimson_web', owner: attackerOwner, heroIdx: attackerHi, zoneSlot: -1, bleibt: false, duration: 2100 });
-      await engine._delay(1100);
-      engine.log('crimson_web_no_attach', { reason: 'deleted_afterwards', player: gs.players[ownerIdx]?.username });
-      return null;
-    }
+    const ausAblage = ctx.card?.zone === 'discard';   // Cute Spider: die Karte liegt in der Ablage
+    const netzVon = ausAblage ? { owner: engine.kartenBesitzerVon(ctx.card), pile: 'discard' } : { owner: zonenSeite, heroIdx: wirtHi, zoneType: 'surprise' };
 
     // Das Netz betrifft den Angreifer: Balloons & Co. („would be affected by an opponent's Surprise") kommen VOR dem Anlegen dran. Ist er unbeeinflusst, haftet das Netz nicht („if possible") —
     // negiert wird trotzdem, die Karte geht in die Ablage (derselbe Rückfall wie ohne freien Platz).
@@ -274,10 +273,14 @@ module.exports = {
       // blendet dann ueber eine Sekunde aus (Als Vorgabe 26.9.).
       engine._broadcastEvent('play_zone_animation', {
         type: 'crimson_web', owner: attackerOwner, heroIdx: attackerHi, zoneSlot: -1,
-        von: { owner: zonenSeite, heroIdx: wirtHi, zoneType: 'surprise' },
+        von: netzVon,
         bleibt: false, duration: 2100,
       });
       await engine._delay(1100);
+      if (ausAblage) {   // haftet nicht: Cute Spider löscht die Karte aus der Ablage
+        engine.log('crimson_web_no_attach', { reason: haftetNicht ? 'attacker_unaffected' : 'no_free_slot_on_attacker', player: gs.players[ownerIdx]?.username });
+        return null;
+      }
       // Kein Platz zum Anlegen („if possible"): die Attack / der Spell ist trotzdem negiert, die Karte geht in die Ablage. Von Hand, weil
       // `staysFaceUpOnActivation: true` das Aufräumen der Engine abschaltet.
       if (ownerPs && !inst?._ohneZone) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });
@@ -299,14 +302,21 @@ module.exports = {
     engine._broadcastEvent('play_zone_animation', {
       type: 'crimson_web', owner: attackerOwner,
       heroIdx: attackerHi, zoneSlot: -1,
-      von: { owner: zonenSeite, heroIdx: wirtHi, zoneType: 'surprise' },
+      von: netzVon,
       bleibt: true, duration: 1500,
     });
     await engine._delay(500);
 
     // ── Move the Surprise inst from Surprise Zone → attacker's Support Zone ──
     // Splice the card name from the owner's Surprise Zone.
-    if (!inst._ohneZone) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });   // `_ohneZone`: aus dem Deck (Sabrina)
+    const ablageVon = ausAblage ? engine.kartenBesitzerVon(inst) : null;
+    if (ausAblage) {   // kein Holen aus der Ablage (Sperren gelten nicht): die Surprise löst von dort auf
+      const pile = gs.players[ablageVon]?.discardPile || [], vorher = [...engine.cardInstances];
+      engine.takeFromPileSync(ablageVon, 'discard', pile.lastIndexOf(CARD_NAME), { source: CARD_NAME, _bypassPileLock: true, _bypassDiscardLock: true, _verwahrungFreigabe: true });
+      for (const c of vorher) if (!engine.cardInstances.includes(c)) engine.cardInstances.push(c);   // DIESE Instanz zieht um: die Entnahme hat irgendeine gleichnamige der Ablage abgemeldet
+      engine._rueckkehrAustragen(CARD_NAME);
+      inst._swagdriRouteToDelete = true;   // „Delete the Surprise afterwards"
+    } else if (!inst._ohneZone) engine.zoneEntnehmen(ownerPs, wirtHi, null, CARD_NAME, { art: 'surprise' });   // `_ohneZone`: aus dem Deck (Sabrina)
     delete inst._ohneZone;
     // Push the card name into the attacker's free Support Zone slot.
     engine.zoneEinsetzen(attackerPs, attackerHi, freeSlot, CARD_NAME, { ersetzen: true });
@@ -326,10 +336,9 @@ module.exports = {
     // Animate the card's flight from Surprise Zone → Support Zone.
     engine._broadcastEvent('play_pile_transfer', {
       owner: zonenSeite, cardName: CARD_NAME,
-      fromOwner: zonenSeite, toOwner: attackerOwner,
-      from: 'surprise', to: 'support',
-      fromHeroIdx: wirtHi,
-      toHeroIdx: attackerHi, toSlotIdx: freeSlot,
+      fromOwner: ablageVon ?? zonenSeite, toOwner: attackerOwner,
+      from: ausAblage ? 'discard' : 'surprise', to: 'support', toHeroIdx: attackerHi, toSlotIdx: freeSlot,
+      ...(ausAblage ? {} : { fromHeroIdx: wirtHi }),
     });
 
     // ── Apply the dedicated `webbed` status (permanent) ──
@@ -472,7 +481,7 @@ module.exports = {
       if (inst.counters?._crimsonWebDetaching) return;
       const engine = ctx._engine;
       const ps = engine.gs.players[lockedOwner];
-      if (ps?.heroes?.[lockedHeroIdx]?.statuses?.webbed) {
+      if (getrageneStatus(ps?.heroes?.[lockedHeroIdx]).webbed) {
         inst.counters._crimsonWebDetaching = true;
         try {
           // Ruling 2.12.2026: Aufräumen beim Abgang der Netz-Karte — der Status endet mit ihr, auch unter Curse of Aging (`natuerlichesEnde`).

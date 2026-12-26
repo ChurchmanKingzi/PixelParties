@@ -4,7 +4,9 @@
 //  Action. Once per game (Divine Gift).
 //  Search deck for up to 2 cards with different
 //  names, reveal and add to hand. If 2 chosen,
-//  those names are locked for the rest of the turn.
+//  those names are locked for the rest of the turn
+//  (playing them and the effects of copies on the
+//  board, like Cosmic Malfunction).
 // ═══════════════════════════════════════════
 // v875: Namensvergleiche ueber den BASISNAMEN — „[B]"/„[W]" sind
 // Kosmetik (siehe CARD_API, „Namen vergleichen").
@@ -100,6 +102,7 @@ module.exports = {
         if (!ps._creationLockedNames) ps._creationLockedNames = new Set();
         for (const name of chosen) {
           ps._creationLockedNames.add(baseCardName(name));   // v876
+          engine.sperreAktivierung(pi, name);   // „cannot USE": auch Effekte gleichnamiger, schon liegender Karten (Entscheidung 237, Spielgestalter 26.12.2026)
         }
         engine.log('creation_lock', { player: ps.username, cards: chosen });
       }

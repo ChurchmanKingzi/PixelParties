@@ -321,7 +321,7 @@ module.exports = {
         description: `Send a card in ${bounty.hero.name}'s Support Zones to the discard pile.`,
       });
     }
-    if (!bounty.hero.statuses?.stunned) {
+    if (engine.stunReichtWeiter(bounty.hero, { duration: 1 })) {   // schon Stunned: nur, wenn dieser Stun länger hielte (Entscheidung 229)
       optionen.push({
         id: 'stun',
         label: '💫 Restrain',

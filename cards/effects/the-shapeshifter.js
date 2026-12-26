@@ -128,6 +128,7 @@ function grundname(hero) {
 
 /**
  * Alle waehlbaren Gestalten aus Hand, Deck und Ablage.
+ * Boomerang („cannot … equip any Artifacts") sperrt sie: „Heroes equipped this way count as Equipment Artifacts" (Entscheidung 242, Spielgestalter 26.12.2026).
  * Rueckgabe im Galerie-Format `{ name, source }` — die Quellen-Badges
  * HAND / DECK / DISCARD kann der Client bereits darstellen.
  * Styx 28.9.: `pi` = Kontrolleur (Quellen, „Heroes you control"),
@@ -138,7 +139,7 @@ function waehlbareGestalten(engine, pi, hero) {
   const ps = gs.players[pi];
   if (!ps) return [];
   if (!hero) return [];
-  if (engine.artifactAnlegenGesperrt(pi)) return [];   // „Heroes equipped this way count as Equipment Artifacts": nicht nach Boomerang (Entscheidung 169)
+  if (engine.artifactAnlegenGesperrt(pi)) return [];   // „Heroes equipped this way count as Equipment Artifacts": nicht nach Boomerang (Entscheidungen 169, 242)
   const cardDB = engine._getCardDB();
   const vergeben = aktuelleHeldennamen(engine, pi);
   const schonBenutzt = new Set(benutzteGestalten(hero));

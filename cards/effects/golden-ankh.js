@@ -100,7 +100,7 @@ module.exports = {
   },
 
   getValidTargets(gs, pi, engine) {
-    if (engine) return engine.getControlledHeroTargets(pi, { defeated: true }).filter(t => engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx]));   // v1466
+    if (engine) return engine.belebungsHinweise(engine.getControlledHeroTargets(pi, { defeated: true }).filter(t => engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx])), { heilt: false });   // v1466
     const ps = gs.players[pi];
     const targets = [];
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {

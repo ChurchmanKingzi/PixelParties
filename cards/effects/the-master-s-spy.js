@@ -60,7 +60,7 @@ module.exports = {
       const engine = ctx._engine;
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support' || inst.faceDown) return;
-      if (inst.counters?.negated || inst.counters?.nulled || engine.isCardPassiveDormant?.(inst)) return;
+      if (engine.kreaturNegiert(inst) || engine.isCardPassiveDormant?.(inst)) return;
       const gs = engine.gs;
       const pi = inst.controller ?? inst.owner;
       const oi = engine.opponentOf(pi);

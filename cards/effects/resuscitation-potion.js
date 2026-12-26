@@ -12,8 +12,8 @@
 const CARD_NAME = 'Resuscitation Potion';
 
 /** Eigene besiegte Heroes, die sich wiederbeleben lassen (nicht unter Metamorphosis of Serket; die max HP setzt die Potion selbst). */
-const ziele = (gs, pi, engine) => engine.getControlledHeroTargets(pi, { defeated: true, ausserImmun: true })
-  .filter(t => engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx], { maxHpCap: 50 }));
+const ziele = (gs, pi, engine) => engine.belebungsHinweise(engine.getControlledHeroTargets(pi, { defeated: true, ausserImmun: true })
+  .filter(t => engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx], { maxHpCap: 50 })), { heilt: false });
 
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Spiel"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
