@@ -1,6 +1,6 @@
 'use strict';
 // Spielgestalter 26.12.2026 („Depths of the Cosmos"): so früh wie möglich so viele Invader Tokens wie möglich, zuerst in die Zonen des Gegners (außer gegen Alice und Opfer-Decks);
-// Summoning Magic 3 nur nebenbei; The Cosmic Depths immer. Sonst gelten die Regeln des Observer-Bosses.
+// The Cosmic Depths immer. Sonst gelten die Regeln des Observer-Bosses.
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { GameEngine } = require('../cards/effects/_engine');
@@ -84,13 +84,14 @@ test('The Cosmic Depths: immer nutzen, Futter ist der Invader; keine Aktion daf�
   assert.equal(LP.veto(e, 0, { art: 'karte', cardName: AREA, heroIdx: 1 }), true, 'Cooldin legt sie gratis');
 });
 
-test('Summoning Magic: erst Argos auf 2, dann Blackstache, Stufe 3 nur nebenbei', () => {
+test('Summoning Magic: erst Argos auf 2, dann Blackstache, nie Stufe 3', () => {
   const v = (hi, sm, hand = [SM]) => LP.veto(neu({ hand, sm }), 0, { art: 'faehigkeitAnlegen', cardName: SM, heroIdx: hi });
   assert.equal(v(0, [0, 1, 0]), true);
   assert.equal(v(1, [0, 1, 0]), false);
   assert.equal(v(0, [0, 1, 0], [SM, SM]), false, 'zwei auf der Hand: beide bekommen eine');
   assert.equal(v(1, [0, 2, 0]), true);
-  assert.equal(v(1, [1, 2, 0]), false);
+  assert.equal(v(0, [1, 2, 0]), false);
+  for (const hi of [0, 1]) assert.equal(v(hi, [2, 2, 0]), true, 'nie Stufe 3 (Boss-Regel 4)');
 });
 
 test('Schutz wird gespielt; 4 Gold bleiben für Deepsea Idol, sobald zwei eigene Creatures liegen', () => {

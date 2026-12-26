@@ -6,7 +6,7 @@
 //  Hier steht nur, was für dieses Deck anders vorgegeben ist oder beim Boss fehlt (alle Vorgaben 26.12.2026):
 //   · Siegplan: so früh wie möglich so viele Invader Tokens wie möglich.
 //   · Tokens zuerst in die Zonen des GEGNERS (er kann dann nichts mehr beschwören) — außer gegen Alice oder Decks, die eigene Creatures opfern können: dann Boss-Regel 7 (eigene zuerst).
-//   · Summoning Magic 3 ist erlaubt, aber nur nebenbei: erst Argos auf 2, dann Blackstache auf 1.
+//   · Summoning Magic wie beim Boss nie auf Stufe 3; Reihenfolge: erst Argos auf 2, dann Blackstache.
 //   · Cooldin legt The Cosmic Depths immer, auch wenn der Gegner sie mitbenutzt; ihr Effekt läuft jede Runde (Futter: Invader und überzählige Handkarten).
 //  Aus der Beobachtung: kein Zug ohne Beschwörung, solange eine Creature auf der Hand liegt; Argos' letzte freie Zone freihalten; Deepsea Idol und Cosmic Malfunction wirklich spielen;
 //  einen gestohlenen Analyzer/Gatherer zurückholen (mit eigenen Countern ist der Gegner gegen Tokens immun).
@@ -112,10 +112,10 @@ function veto(engine, pi, a) {
     return Observer.veto(engine, pi, a);
   }
   if (a.art === 'faehigkeitAnlegen' && n === SM) {
-    const A = heldIdx(engine, pi, ARGOS), st = abilityStufe(engine, pi, a.heroIdx, SM), argosBraucht = A >= 0 && lebt(ps.heroes[A]) && abilityStufe(engine, pi, A, SM) < 2 && !ps.abilityGivenThisTurn?.[A];
+    const A = heldIdx(engine, pi, ARGOS), argosBraucht = A >= 0 && lebt(ps.heroes[A]) && abilityStufe(engine, pi, A, SM) < 2 && !ps.abilityGivenThisTurn?.[A];
     if (a.heroIdx !== A && argosBraucht && anzahl(hand(engine, pi), SM) < 2) return true;
     if (a.heroIdx === heldIdx(engine, pi, COOLDIN)) return smNutzen(engine, pi) > 30;
-    return st >= 2 && smNutzen(engine, pi) > 30;                                                  // Stufe 3 nebenbei, wenn sonst nichts fehlt
+    return Observer.veto(engine, pi, a);                                                          // nie Stufe 3 (Boss-Regel 4)
   }
   if (a.art === 'faehigkeit' && n === 'Leadership') return !hand(engine, pi).some(c => behalten(engine, pi, c) < 40);
   return Observer.veto(engine, pi, a);
