@@ -97,3 +97,12 @@ test('Invader wirft den stärksten Spell ab und trifft einen Hero, am liebsten t
   const ziele = [0, 1, 2].map(i => ({ id: `hero-1-${i}`, type: 'hero', owner: 1, heroIdx: i }));
   assert.deepEqual(LP.ziel(e, 0, { validTargets: ziele, config: { title: IN, description: 'Deal 160 damage to which target?' } }), ['hero-1-2']);
 });
+
+test('Ein gestohlener Analyzer macht den Gegner immun gegen Tokens: Dark Gear und Invader holen ihn sich zuerst', () => {
+  const e = neu({ hand: ['Dark Gear'], gold: 5 });
+  e.gs.players[1].supportZones[0][0] = [AN];
+  const inst = e._trackCard(AN, 1, 'support', 0, 0);
+  const ziele = [{ id: 'hero-1-0', type: 'hero', owner: 1, heroIdx: 0 }, { id: 'equip-1-0-0', type: 'equip', owner: 1, heroIdx: 0, slotIdx: 0, cardName: AN, cardInstance: inst }];
+  assert.deepEqual(LP.ziel(e, 0, { validTargets: ziele, config: { title: IN, description: 'Deal 80 damage to which target?' } }), ['equip-1-0-0']);
+  assert.deepEqual(LP.ziel(e, 0, { validTargets: ziele, config: { description: "Select an opponent's Creature to take control of." } }), ['equip-1-0-0']);
+});

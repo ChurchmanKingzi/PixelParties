@@ -171,7 +171,7 @@ function antwort(engine, pi, pd) {
     if (process.env.PP_COSMOS_TOK) {   // Variante: Cooldins Zonen, dann blockieren die Tokens den Gegner
       const C = heldIdx(engine, pi, COOLDIN), bei = ohne.filter(z => (z.owner ?? pi) === pi && (z.heroIdx === C || !lebt(spieler(engine, pi).heroes[z.heroIdx])));
       const dort = ohne.filter(z => (z.owner ?? pi) !== pi && lebt(engine.gs.players[z.owner].heroes[z.heroIdx])).sort((a, b) => freieZonen(engine, a.owner, a.heroIdx) - freieZonen(engine, b.owner, b.heroIdx));
-      const w = bei[0] || dort[0];
+      const w = process.env.PP_COSMOS_TOK === '2' ? dort[0] || bei[0] : bei[0] || dort[0];
       if (w) return { heroIdx: w.heroIdx, slotIdx: w.slotIdx, owner: w.owner ?? pi };
     }
     if (ohne.length) return Observer.antwort(engine, pi, { ...pd, zones: ohne });
@@ -184,11 +184,28 @@ function galerie(engine, pi, pd, wert) {
 }
 
 function ziel(engine, pi, { validTargets, config } = {}) {
+  // Ein Gegner mit eigenen Change Countern (gestohlener Analyzer/Gatherer) ist gegen unsere Tokens immun: erst diese Karte zurückholen oder zerstören.
+  if (config?.title === INVADER || /opponent's Creature to take control/.test(config?.description || '')) {
+    const dmg = config.title === INVADER ? +(/Deal (\d+)/.exec(config.description || '')?.[1] || 0) : Infinity;
+    const stoerer = (validTargets || []).filter(t => t.cardInstance && (t.cardInstance.controller ?? t.cardInstance.owner) !== pi
+      && ([ANALYZER, GATHERER].includes(t.cardInstance.name) || require('./_cosmic-shared').getChangeCounters(t.cardInstance) > 0)
+      && (t.cardInstance.counters?.currentHp ?? engine._getCardDB()[t.cardInstance.name]?.hp ?? 0) <= dmg)[0];
+    if (stoerer) return [stoerer.id];
+    if (config.title !== INVADER) return undefined;
+  }
   if (config?.title === INVADER) {   // Abwurf-Schaden: ein Hero, erst der Kill (mit den meisten HP), sonst der mit den wenigsten HP
     const dmg = +(/Deal (\d+)/.exec(config.description || '')?.[1] || 0);
     const l = (validTargets || []).filter(t => t.type === 'hero' && t.owner !== pi).map(t => ({ t, hp: engine.gs.players[t.owner].heroes[t.heroIdx].hp }));
     const x = l.filter(y => y.hp <= dmg).sort((a, b) => b.hp - a.hp)[0] || l.sort((a, b) => a.hp - b.hp)[0];
     return x ? [x.t.id] : undefined;
+  }
+  if (process.env.PP_COSMOS_ZIEL && config?.title === TOKEN) {   // Variante: der wertvollste Hero, der in dieser Runde noch fällt; sonst Wert je Lebenspunkt
+    const l = (validTargets || []).filter(t => t.type === 'hero' && t.owner !== pi).map(t => {
+      let w = 0; try { w = require('./_cpu').cpuHeroWert(engine, t.owner, t.heroIdx) || 0; } catch { /* nur Rangfolge */ }
+      return { t, hp: engine.gs.players[t.owner].heroes[t.heroIdx].hp, w: Math.max(1, w) };
+    });
+    const offen = 50 * tokens(engine), x = l.filter(y => y.hp <= offen).sort((a, b) => b.w - a.w)[0] || l.sort((a, b) => b.w / b.hp - a.w / a.hp)[0];
+    if (x) return [x.t.id];
   }
   return Observer.ziel(engine, pi, { validTargets, config });
 }
