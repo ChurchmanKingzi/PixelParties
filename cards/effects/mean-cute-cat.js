@@ -253,6 +253,11 @@ module.exports = {
   activeIn: ['support', 'discard'],
 
   // ── CPU ────────────────────────────────────
+  cpuMeta: {
+    /** Der Abwurf beschwört sie gratis (je Kopie ein Platz; eine Kopie in der Ablage kann schon auf ihr Angebot warten). */
+    abwurfGewollt: (engine, pi) => !(engine.gs.players[pi].discardPile || []).includes(CARD_NAME) && !ablageAusgangGesperrt(engine, pi)
+      && engine.darfAusAblageAufsFeld(CARD_NAME) && eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length > 0,
+  },
   cpuResponse(engine, kind, payload) {
     if (kind === 'generic' && payload?.type === 'confirm') {
       if (payload.catKind === 'summon') return { confirmed: true };

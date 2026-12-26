@@ -38,6 +38,10 @@ const HOPT_KEY = 'mausoleum-worm';
 const ZIEL_HAND = 8;
 
 module.exports = {
+  cpuMeta: {
+    /** Wirkt aus der Ablage heraus: die erste Kopie will dort liegen. */
+    abwurfGewollt: (engine, pi) => !(engine.gs.players[pi].discardPile || []).includes(CARD_NAME),
+  },
   /** CPU: Angebot annehmen. */
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic' || promptData?.title !== CARD_NAME) return undefined;

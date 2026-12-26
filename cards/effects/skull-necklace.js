@@ -46,6 +46,7 @@ module.exports = {
   // Karte als Discard-Futter (die wertbasierte Abwurf-Wahl wirft
   // wertlose Play-Karten bevorzugt ab — perfekte Synergie).
   cpuSkipProactive: true,
+  cpuMeta: { abwurfGewollt: true },   // 50 Schaden je Abwurf, auf der Hand sonst wirkungslos
   // Listener has to live in hand AND in destination piles, because
   // the engine flips `inst.zone` to 'discard' / 'deleted' BEFORE the
   // hook fires — so an `activeIn: ['hand']` script wouldn't even
