@@ -95,6 +95,9 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
 
+      // „Choose 2 Creatures": sind es zwischen Aktivieren und Auflösen weniger als 2 geworden, fizzelt der Spell (gespielt, nicht abgebrochen; wie Loot the Leftovers, Entscheidung 176).
+      if (!hatZweiZiele(engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi)) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'not_enough_targets', log: true }); return; }
+
       // ── 1. Der Wirker wählt zwei gegnerische Kreaturen ──
       const gewaehlt = await ctx.promptMultiTarget({
         side: 'enemy',

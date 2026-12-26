@@ -49,7 +49,7 @@ const SZENEN = {
       r.push([k, ja, zahl(g, /Tuscan Artist negates/), g.ps[0].hand.length]); }
     return r;
   },
-  // Sparkfly Queen: Architect-Gabe nur, wenn sie wirklich Karten zieht; „Potion" nimmt auch Potions aus dem Hauptdeck (Nicolas)
+  // Sparkfly Queen: Architect-Gabe nur, wenn sie wirklich Karten zieht; „Potion" nimmt nur Potions aus dem Hauptdeck (Nicolas), nie aus dem Potion Deck (Entscheidung 182)
   queenModi: async () => {
     const r = [], gabe = (g, n) => require('../cards/effects/_sparkfly-shared.js').grantInheritedAbility(g.inst(0, 0, 0), n);
     for (const [zahlG, artist] of [[1, ''], [4, ''], [4, 'Tuscan Artist'], [6, 'Tuscan Artist']]) {

@@ -300,7 +300,7 @@ module.exports = {
       });
       if (fehlend > 0) {
         await engine.showTriggeredEffect(CARD_NAME);
-        await engine.actionDrawCards(marke.pi, fehlend);
+        await engine.actionDrawCards(marke.pi, fehlend, { bis: TARGET_HAND_SIZE });
       }
       engine.sync();
     },

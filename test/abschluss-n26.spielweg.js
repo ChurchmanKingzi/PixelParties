@@ -69,7 +69,7 @@ const SZENEN = {
     const y = () => [h.state[0].players[0].creationLevels[0] ?? 2, (h.state[0].heroPlayableCards.own[1] || []).length]; r.push(y()); h.on(/Icebolt/, 'hero-1-1', { kind: 'target' }); await h.play(0, 'Icebolt', { hero: 0 }); r.push(y());
     return r;
   },
-  // Communication Device: der Partner-Hero darf auch, was der andere nur dank Kai, Forbidden Grimoire oder eigener Fähigkeit (Beato) wirken kann; das Grimoire bleibt dabei liegen, Wisdom kostet weiter
+  // Communication Device: der Partner-Hero darf auch, was der andere nur dank Kai, Forbidden Grimoire oder eigener Fähigkeit (Beato) wirken kann; das Grimoire bleibt dabei liegen, Wisdom des anderen kostet nichts (Entscheidung 187)
   geraetAlles: async () => {
     const r = [], CD = 'Communication Device', GR = 'Forbidden Grimoire of a Forgotten Sorceress', D1 = ['Destruction Magic'], hs = [{ abil: [D1], sup: [CD, '', ''] }, { abil: [D1, ['Fighting', 'Fighting']], sup: [CD, 'Kai, the Rowdy', ''] }, { abil: [D1], sup: [CD, GR, ''] }, { name: 'Beato, the Butterfly Witch', sup: [CD, '', ''] }, { abil: [D1, ['Wisdom']], sup: [CD, '', ''] }];
     for (const h of hs) {

@@ -83,9 +83,8 @@ module.exports = {
     if (!boris && engine.handZugangGesperrt(k)) return false;   // der Krates-Spieler darf keine Karten auf die Hand nehmen
 
     const cardDB = engine._getCardDB();
-    const pile = opts?.pile === 'potionDeck' ? 'potionDeck' : 'deck';   // Alchemic Journal/Philosopher's Stone: Suche im Potion Deck
-    const stapel = pile === 'potionDeck' ? ps.potionDeck : ps.mainDeck;
-    const spec = opts?.searchSpec || (pile === 'potionDeck' ? { label: 'Potion Deck card', filter: null } : artFilter(cardDB, firstName));
+    const stapel = ps.mainDeck;   // „their deck" ist nur das Main Deck: Suchen im Potion Deck (Alchemic Journal, Philosopher's Stone) baut Krates nicht um (Entscheidung 182, Spielgestalter 26.12.2026)
+    const spec = opts?.searchSpec || artFilter(cardDB, firstName);
 
     // ── Kandidaten für die Zusatzkarten: anderer Name, passende Vorgabe ──
     const gesehen = new Set([baseCardName(firstName)]);
@@ -114,11 +113,11 @@ module.exports = {
         type: 'cardGalleryMulti',
         menuSource: CARD_NAME,
         role: 'krates-search',
-        cards: kandidaten.map(name => ({ name, source: pile, count: zaehler[name] })),
+        cards: kandidaten.map(name => ({ name, source: 'deck', count: zaehler[name] })),
         selectCount: extraMax,
         minSelect: extraMax,
         title: CARD_NAME,
-        description: `${CARD_NAME} forces you to search for ${extraMax === 1 ? '1 more card' : `${extraMax} more cards`} with different names (${spec.label}) from your ${pile === 'potionDeck' ? 'Potion Deck' : 'deck'}. They will be revealed to your opponent, who picks what you get${boris ? '. The rest will be deleted' : ''}.`,
+        description: `${CARD_NAME} forces you to search for ${extraMax === 1 ? '1 more card' : `${extraMax} more cards`} with different names (${spec.label}) from your deck. They will be revealed to your opponent, who picks what you get${boris ? '. The rest will be deleted' : ''}.`,
         confirmLabel: '🔍 Reveal!',
         confirmClass: 'btn-danger',
         cancellable: false,
@@ -142,7 +141,7 @@ module.exports = {
     }
     const offen = [firstName, ...extras];
     for (const n of offen) {
-      if (pile === 'deck') engine.noteKnownCard(k, n, 'deck');   // nur Haupt-Deck: `noteKnownCard` kennt kein Potion Deck
+      engine.noteKnownCard(k, n, 'deck');
     }
 
     // ── 2. Der Krates-Spieler wählt: erst seine Karte, dann die des Suchenden ──
@@ -173,7 +172,7 @@ module.exports = {
     const geloescht = rest;   // ohne Boris höchstens eine, mit Boris bis zu zwei
 
     // ── 3. Ausführen: jede Karte fliegt einzeln aus dem Deck ──
-    const nimm = async (name) => !!(await engine.takeFromPile(pi, pile, name, { source: CARD_NAME }));
+    const nimm = async (name) => !!(await engine.takeFromPile(pi, 'deck', name, { source: CARD_NAME }));
 
     if (fuerKrates && await nimm(fuerKrates)) {
       engine._broadcastEvent('card_reveal', { cardName: fuerKrates });
@@ -190,7 +189,7 @@ module.exports = {
       engine._broadcastEvent('deck_search_add', { cardName: fuerSucher, playerIdx: pi });
       const inst = await engine.handZugangFenster(pi, fuerSucher, { source: CARD_NAME });
       if (opts) { opts.erhalten = inst ? fuerSucher : null; opts.erhaltenInst = inst || null; }   // der Tutor hängt daran seine Folgen (`engine.sucheErhalten`); null: gelöscht statt hinzugefügt (Vampire on Fire)
-      engine.noteHandZugangAusStapel(pi, fuerSucher, { pile, source: CARD_NAME });   // W72a: der Suchende bekommt eine Karte aus seinem eigenen Deck (Control Monitors)
+      engine.noteHandZugangAusStapel(pi, fuerSucher, { pile: 'deck', source: CARD_NAME });   // W72a: der Suchende bekommt eine Karte aus seinem eigenen Deck (Control Monitors)
       if (inst) await engine.runHooks(HOOKS.ON_CARD_ADDED_TO_HAND, {
         playerIdx: pi, card: inst, cardName: fuerSucher, addedCard: inst, addedCardName: fuerSucher,
       });
@@ -198,10 +197,9 @@ module.exports = {
       await engine._delay(650);
     }
     const weg = [];
-    if (pile === 'potionDeck') { for (const n of geloescht) if (await engine.deleteFromPile(pi, pile, n, { source: CARD_NAME })) weg.push(n); }
-    else for (const n of geloescht) if (await nimm(n)) weg.push(n);
-    if (weg.length && pile === 'deck') await engine.actionDeleteFromDeckAnimated(pi, weg, { source: CARD_NAME });
-    if (opts?.shuffle) engine.shuffleDeck(pi, pile === 'potionDeck' ? 'potion' : 'main');
+    for (const n of geloescht) if (await nimm(n)) weg.push(n);
+    if (weg.length) await engine.actionDeleteFromDeckAnimated(pi, weg, { source: CARD_NAME });
+    if (opts?.shuffle) engine.shuffleDeck(pi);
 
     engine.log('krates_search', {
       player: ps.username, krates: kp.username, offered: offen.slice(),

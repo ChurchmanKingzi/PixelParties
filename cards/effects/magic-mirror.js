@@ -31,7 +31,7 @@
 //  Der Zauber wird trotzdem negiert und die Pollution Tokens werden trotzdem gelegt — nur die Kopie entfällt.
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens } = require('./_pollution-shared');
+const { placePollutionTokens, tokenPlatzFuer, tokenFizzle } = require('./_pollution-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
@@ -75,6 +75,14 @@ function kopieStapelBereinigen(engine, pi, cardName, summeVorher) {
       engine.log('magic_mirror_copy_vanished', { player: ps.username, card: cardName, pile: z });
     }
   }
+}
+
+/** Stufe des negierten Spells = Zahl der Pollution Tokens. Ein Effekt, der als Spell zählt (W34a), hat das Ability-Level seines Helden (`_spellLevelAlsQuelle`), eine Spell-Karte ihre wirksame Stufe im Flug. */
+function tokenZahl(engine, ownerIdx, sourceInfo) {
+  const sourceCd = engine._getCardDB()[sourceInfo?.cardName];
+  if (!sourceCd) return 0;
+  return hasCardType(sourceCd, 'Spell') ? engine.spellStufeImFlug(sourceCd, sourceInfo, ownerIdx)   // 16.12.: Castle of the Light Brigade & Co.
+    : (engine._spellLevelAlsQuelle(sourceInfo.cardName, sourceInfo.damageType, sourceInfo.cardInstance || sourceInfo) || 0);
 }
 
 module.exports = {
@@ -127,7 +135,8 @@ module.exports = {
     if (!hasCardType(cd, 'Spell') && engine._zaehltAlsArt(sourceInfo) !== 'spell') return false;
     // Welle 9: die Kopie eines „once per game"-Zaubers braucht das EIGENE Limit des Spiegel-Besitzers frei.
     if (eigenesLimitVerbraucht(gs, ownerIdx, loadCardEffect(sourceCard), sourceCard)) return false;
-    return true;
+    // Mehr Tokens als freie Zonen: nicht aktivierbar (Entscheidung 177, Spielgestalter 26.12.2026).
+    return tokenPlatzFuer(gs, ownerIdx, tokenZahl(engine, ownerIdx, sourceInfo));
   },
 
   /**
@@ -149,9 +158,8 @@ module.exports = {
     const sourceCd = cardDB[sourceCard];
     if (!sourceCd) return null;
 
-    // W34a: ein Effekt, der als Spell zählt, hat als Stufe das Ability-Level seines Helden (`_spellLevelAlsQuelle`); eine Spell-Karte ihre gedruckte Stufe.
-    const spellLevel = hasCardType(sourceCd, 'Spell') ? engine.spellStufeImFlug(sourceCd, sourceInfo, ownerIdx)   // 16.12.: wirksame Stufe des Spells im Flug (Castle of the Light Brigade & Co.)
-      : (engine._spellLevelAlsQuelle(sourceCard, sourceInfo?.damageType, sourceInfo?.cardInstance || sourceInfo) || 0);
+    const spellLevel = tokenZahl(engine, ownerIdx, sourceInfo);
+    if (!tokenPlatzFuer(gs, ownerIdx, spellLevel)) { await tokenFizzle(engine, ownerIdx, 'Magic Mirror'); return null; }   // seit dem Aufdecken ist eine Zone belegt worden
 
     // ── Animation: Magic Mirror shimmer on host Hero ──
     // No dedicated animation yet — use plague_smoke as a placeholder for the

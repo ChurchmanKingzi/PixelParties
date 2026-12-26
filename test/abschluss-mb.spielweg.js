@@ -109,7 +109,7 @@ const SZENEN = {
     { const g = await game({ hand: ['Boomerang'], discard: ['Diver Helmet'] }, S(), { phase: 2 }); r.push([await g.play(0, 'Boomerang'), g.ps[0].hand.length]); }
     return r;
   },
-  // Future Tech Copy Device bietet Database und Lamp unter Siege und Hand-Sperre nicht an (kein Gold für nichts); Alchemic Journal darf unter Siege nur noch ziehen
+  // Future Tech Copy Device bietet Database und Lamp unter Siege und Hand-Sperre nicht an (kein Gold für nichts); Alchemic Journal darf unter Siege weiter suchen (das Potion Deck ist nicht „their deck", Entscheidung 182)
   sperren: async () => {
     const r = [];
     for (const [siege, zu] of [[1, 0], [0, 1]]) for (const c of ['Future Tech Database', 'Future Tech Lamp']) { const g = await game({ hand: ['Future Tech Copy Device'], gold: 20, discard: [c, c], deck: ['Future Tech Gun', 'Future Tech Fists', BIRD] }, siege ? { heroes: [{ sup: ['Siege'] }] } : {}, { phase: 2 }); if (zu) { g.ps[0].handLocked = true; await g.settle(); } const v = g.ps[0].gold; r.push([await g.play(0, 'Future Tech Copy Device'), v - g.ps[0].gold]); }

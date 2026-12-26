@@ -17,9 +17,12 @@
 //    Effekt-Beschwoerung).
 //
 //  • „regardless of its level" — die Eignungsregel ist die GEMEINSAME
-//    aus `_area-shared.js` (Typ Spell/Attack/Creature, Subtyp Area, und
-//    die Karte MUSS ein Level haben, sonst zoege man Smuggler's Pier),
-//    nur ohne die Schwelle 3: `{ maxLevel: Infinity }`. Vorher hatte
+//    aus `_area-shared.js` (Typ Spell/Attack/Creature, Subtyp Area),
+//    nur ohne die Schwelle 3: `{ maxLevel: Infinity }`. Dazu kommt
+//    Smuggler's Pier (Artifact ohne Level): er darf sie holen, muss
+//    aber ihre Kosten bezahlen (Entscheidung 180, Spielgestalter
+//    26.12.2026); ohne genug Gold oder unter einer Artifact-Sperre
+//    steht sie nicht in der Galerie. Vorher hatte
 //    das Modul die Schwelle fest eingebaut — sie ist jetzt beweglich,
 //    die drei Altnutzer (Planet in a Bottle, Reality Crack, Cooldin)
 //    bleiben unveraendert bei 3.
@@ -51,8 +54,17 @@
 // ═══════════════════════════════════════════
 
 const { isTutorableArea } = require('./_area-shared');
+const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Aquanian Orkallion';
+
+/** Preis einer Artifact-Area (Smuggler's Pier) für Orkallion; `null`: keine, nicht bezahlbar oder Artifacts gesperrt (Boomerang). */
+function artefaktAreaPreis(engine, pi, name) {
+  const cd = engine._getCardDB()[name];
+  if (!hasCardType(cd, 'Artifact') || (cd.subtype || '').toLowerCase() !== 'area' || engine.gs.players[pi]?._artifactLockTurn === engine.gs.turn) return null;
+  const { cost } = engine.artifactPlayCost(pi, name, -1, { ausDeck: true });
+  return engine.canAffordGold(pi, cost, name) ? cost : null;
+}
 const STRUDEL_MS = 2000;   // Laufzeit der Animation
 const STRUDEL_VORLAUF = 700;   // bis der Trichter steht
 
@@ -126,27 +138,32 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const gezaehlt = {};
       for (const n of (ps.mainDeck || [])) {
-        if (!isTutorableArea(cardDB[n], engine, pi, { maxLevel: Infinity })) continue;
+        if (!isTutorableArea(cardDB[n], engine, pi, { maxLevel: Infinity }) && artefaktAreaPreis(engine, pi, n) === null) continue;
         if (!engine.canPlaceAnotherArea(pi, n)) continue;   // Als Fix (Al 27.10.): dieselbe Area liegt schon (Spatial Crevice: nur VERSCHIEDENE) — nicht waehlbar
         gezaehlt[n] = (gezaehlt[n] || 0) + 1;
       }
       const galerie = Object.entries(gezaehlt)
-        .map(([name, count]) => ({ name, source: 'deck', count, level: engine.aktuelleStufe(cardDB[name], pi, { pileSide: 'deck' }) }))   // Stufen-Regel: AKTUELLE Stufe der Area-Spells (Anzeige/Sortierung)
-        .sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name));   // stufe-ok: Galerieeintrag (Stufe schon aktuell)
+        .map(([name, count]) => (hasCardType(cardDB[name], 'Artifact') ? { name, source: 'deck', count, cost: artefaktAreaPreis(engine, pi, name) } : { name, source: 'deck', count, level: engine.aktuelleStufe(cardDB[name], pi, { pileSide: 'deck' }) }))   // Stufen-Regel: AKTUELLE Stufe der Area-Spells (Anzeige/Sortierung)
+        .sort((a, b) => ((a.level ?? -1) - (b.level ?? -1)) || a.name.localeCompare(b.name));   // stufe-ok: Galerieeintrag (Stufe schon aktuell)
       if (galerie.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       const wahl = await engine.promptGeneric(pi, {
         type: 'cardGallery',
         cards: galerie,
         title: CARD_NAME,
-        description: 'You may bring an Area from your deck into play, regardless of its level.',
+        description: `You may bring an Area from your deck into play, regardless of its level.${galerie.some(g => g.cost > 0) ? ' You must pay the Cost of an Artifact.' : ''}`,
         cancellable: true,
       });
       if (!wahl || wahl.cancelled || !wahl.cardName) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       const name = wahl.cardName;
+      const preis = artefaktAreaPreis(engine, pi, name);
       if (!(await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME }))) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
       engine.shuffleDeck?.(pi, 'main');
+      if (preis !== null) {
+        if (preis > 0) await engine._payCardCost(pi, preis, { cardName: name });
+        engine.verbraucheArtefaktRabatt(pi);
+      }
 
       // ★ Auftritt erst NACH der bindenden Wahl (CARD_API): die Galerie
       // ist der Commit, ein Abbruch zeigt nichts.

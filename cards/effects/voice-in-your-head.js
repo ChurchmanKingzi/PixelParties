@@ -128,9 +128,9 @@ module.exports = {
       });
       await engine._delay(400);
 
-      await engine.actionDrawCards(pi, drawCount);
+      const gezogen = await engine.actionDrawCards(pi, drawCount, { bis: HAND_TARGET });
 
-      engine.log('voice_in_your_head', { player: ps.username, drawn: drawCount });
+      engine.log('voice_in_your_head', { player: ps.username, drawn: gezogen.length });
       engine.sync();
     },
   },

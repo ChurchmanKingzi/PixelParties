@@ -354,7 +354,7 @@ module.exports = {
     // cards from your deck to your hand for the rest of the turn".
     // Z6 (H02-10): der Text sperrt nur "draw or add cards FROM YOUR DECK" - also Zieh-Sperre + (schwache) Such-Sperre,
     // die den Ablagestapel offen laesst; die volle Hand-Sperre (`handLocked`, Kazena) waere breiter als der Text.
-    ps.drawLocked = true;
+    ps.drawLocked = ps.drawLocked || 'deck';   // 'deck': nur Züge aus dem Main Deck, das Potion Deck bleibt offen (Entscheidung 182, Spielgestalter 26.12.2026)
     ps.searchLocked = ps.searchLocked || 'deck';   // 'deck' statt true: nur Karten AUS DEM DECK (Cats of the Pharaoh sperrt jedes Hinzufügen — Barkeeper unterscheidet das)
     engine.log('hand_locked', { player: ps.username, by: CARD_NAME });
     engine.sync();

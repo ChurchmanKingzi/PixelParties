@@ -10,8 +10,8 @@
 //  • Die oberste Deckkarte fliegt in die Bildmitte, dreht sich um und BLEIBT dort liegen, bis der Wurf entschieden ist (beide Spieler sehen sie).
 //  • Ist sie ein Artifact und spielbar (`spielweg`), wird es SOFORT und OHNE Rückfrage gespielt („play it immediately … if possible", kein „may"): Equipment wird an einen gewählten
 //    Helden gelegt (Platzwahl nur bei mehreren Plätzen), alles andere läuft über Zielwahl, Kettenfenster und `resolve` im Gratis-Scope (`engine.kostenlosSpielen`) und landet danach in
-//    der Ablage. Die Karte kommt NICHT auf die Hand.
-//  • JEDE Karte, die nicht gespielt wurde — kein Artifact, nicht spielbar (kein Platz, Artifact-Sperre, Reaction/Surprise/Area/Artifact Creature …), vom Spieler in der Zielwahl/Platzwahl
+//    der Ablage; eine Artifact Creature wird unter einen gewählten Hero gelegt (Entscheidung 179, Spielgestalter 26.12.2026). Die Karte kommt NICHT auf die Hand.
+//  • JEDE Karte, die nicht gespielt wurde — kein Artifact, nicht spielbar (kein Platz, Artifact-Sperre, Reaction/Surprise …), vom Spieler in der Zielwahl/Platzwahl
 //    abgebrochen — legt der Spieler OBEN ODER UNTEN auf das Deck („Otherwise …"). Aufdecken ist keine Suche (keine Such-Sperre). Ohne Karte im Deck ist die Karte nicht spielbar.
 //  • „Counts as an additional Action" bei Magic Arts ≥ 1 des Nutzers: `inherentAction` als Funktion je Held (Capture-Vertrag, wie Create Secret Room / Arms Trade, inkl. Performance-
 //    Wildcards über `effectiveSchoolLevelForCaster`). Stufe 0: jeder Held darf sie wirken; ohne Magic Arts 1 kostet sie die Aktion.

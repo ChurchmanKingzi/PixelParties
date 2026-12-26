@@ -45,7 +45,6 @@
 
 
 const { loesePotionAus, potionBleibtLiegen } = require('./_potion-shared');
-const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { spieleOderLoesche, istAnderePotionDeckKarte } = require('./_potion-deck-play-shared');
 
 const CARD_NAME = 'Tuscan Mystic';
@@ -91,7 +90,7 @@ module.exports = {
 
       const deck = ps?.potionDeck || [];
       // Weniger als 2 Karten ⇒ gar nicht anbieten (Als Ruling).
-      if (deck.length < AUFDECKEN || deckAusgangGesperrt(engine, pi)) break;   // Knight of Kings [B]: die zwei Karten dürften das Potion Deck nicht verlassen (ziehen geht)
+      if (deck.length < AUFDECKEN) break;
 
       const oben = deck.slice(0, AUFDECKEN);
 

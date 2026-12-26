@@ -57,6 +57,7 @@
 'use strict';
 
 const { usesLeft, spendUse, charges } = require('./_charges');
+const { andereHandIndizes } = require('./_hand-resolve');   // ohne die gerade auflösende Karte (Experimentation)
 // Schluessel des gemeinsamen Rundenzaehlers fuer alle Debt-O-Tron-Modelle.
 const DEBT_USE_KEY = 'debtTrig';
 
@@ -179,7 +180,7 @@ function modelBase(cardName, opts = {}) {
       if (!ps) return false;
       if (!isInDebt(ps)) return false;                    // „less than 0 Gold"
       // Item Lock kostet seine eigene Handkarte ZUERST: danach muss noch eine für das Modell da sein (Spielgestalter 22.12.2026: mit nur 2 Handkarten nicht spielbar).
-      if (deletableHandIndices(ps, cardName).length < MODEL_HAND_COST + (ps.itemLocked ? 1 : 0)) return false;
+      if (andereHandIndizes(ps, cardName).length < MODEL_HAND_COST + (ps.itemLocked ? 1 : 0)) return false;
       if (oncePerTurn && gs.hoptUsed?.[hoptKey(playerIdx)] === gs.turn) return false;
       if (opts.onlyOneAtATime && engine) {
         const schonDa = (engine.cardInstances || []).some(
