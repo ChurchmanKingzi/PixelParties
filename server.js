@@ -7490,6 +7490,10 @@ function sendGameState(room, playerIdx, extra) {
           if (_zoneAura) cc[key]._zoneAura = _zoneAura;
           if (_teiltHp) cc[key]._sharesHpWithHero = true;
           if (_spellImmun) cc[key]._spellImmune = true;
+          {   // Entscheidung 263: Status, die unter einem späteren Schutz ruhen → graues Abzeichen
+            const ruht = room.engine.kreaturStatusRuhen(inst) ? RUHENDE_ABZEICHEN.filter(k => inst.counters[k]) : [];
+            if (ruht.length) cc[key]._statusRuht = ruht;
+          }
           if (hasSummoningSickness) cc[key].summoningSickness = true;
           if (isFaceDown) cc[key].faceDown = true;
           if (isStolen) cc[key]._stolenBy = inst.stolenBy;
@@ -8247,6 +8251,10 @@ function sendSpectatorGameState(room) {
           if (_zoneAura) cc[key]._zoneAura = _zoneAura;
           if (_teiltHp) cc[key]._sharesHpWithHero = true;
           if (_spellImmun) cc[key]._spellImmune = true;
+          {   // Entscheidung 263: Status, die unter einem späteren Schutz ruhen → graues Abzeichen
+            const ruht = room.engine.kreaturStatusRuhen(inst) ? RUHENDE_ABZEICHEN.filter(k => inst.counters[k]) : [];
+            if (ruht.length) cc[key]._statusRuht = ruht;
+          }
           if (hasSummoningSickness) cc[key].summoningSickness = true;
           if (isFaceDown) cc[key].faceDown = true;
           if (isStolen) cc[key]._stolenBy = inst.stolenBy;
@@ -9182,6 +9190,9 @@ function broadcastHandToBoard(room, ownerIdx, payload, forceOwnerAnim = false) {
     if (ownSid) io.to(ownSid).emit('hand_to_board_fly', { ownerIdx, ...payload, _forceOwnerAnim: true });
   }
 }
+
+/** Hindernde Status einer Creature, die unter einem Schutz ruhen können (Abzeichen im Client). */
+const RUHENDE_ABZEICHEN = ['frozen', 'stunned', 'negated', 'nulled', 'magic_silenced', 'active_locked', 'blinded', 'blinded_hit'];
 
 /**
  * Mulligan: das Mischen sichtbar machen (Rütteln auf dem Stapel + Klang, wie jedes Mischen der Engine — `deck_shuffle`, s. `shuffleDeck`). Der Mulligan mischt direkt in server.js

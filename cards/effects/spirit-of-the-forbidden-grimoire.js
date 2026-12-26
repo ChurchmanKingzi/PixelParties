@@ -90,7 +90,7 @@ function sammleKandidaten(engine, pi = null) {
     if (!script?.onCreatureEffect) continue;               // kein aktiver Effekt
 
     let grund = null;
-    if (inst.counters?.negated || inst.counters?.nulled) grund = 'negated';
+    if (engine.kreaturNegiert(inst)) grund = 'negated';
     else if (engine.isCreatureEffectSuppressed(inst)) grund = 'effects suppressed';   // Frozen, Stunned, …: `reactivateCreatureEffect` bräche ab
     else if (engine.isCreatureActiveEffectLocked(inst)) grund = 'active effects locked';   // W15a (Al, R6): Unwanted Audience sperrt auch die geliehene Aktivierung — ausgegraut statt wählbar-und-wirkungslos
     else if (inst.counters?._effectLockedTurn === engine.gs.turn) grund = 'used this turn';

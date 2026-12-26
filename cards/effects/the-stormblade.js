@@ -179,21 +179,11 @@ async function sturmzyklus(engine, pi, anlass, klingenSeite, heroIdx = -1) {
     await engine._delay(300);
 
     // „draw the same number" — gemessen an dem, was wirklich zurueckging.
-    const ausHauptdeck = totalReturned - potionCount;
-    if (ausHauptdeck > 0) {
-      await engine.actionDrawCards(pi, ausHauptdeck, {
-        source: CARD_NAME,
-        _unpreventable: true,   // ★ auch gegen drawLocked (Als Ruling)
-      });
-    }
-    for (let i = 0; i < potionCount; i++) {
-      if ((ps.potionDeck || []).length === 0) break;
-      const _trank = engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME, _bypassPileLock: true /* Ziehen */ })?.name;   // Engine-direkt: Stapel-Schicht
-      if (!_trank) break;
-      engine.handZugangSync(ps, _trank, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
-      engine.sync();
-      await engine._delay(160);
-    }
+    // Je ins Potion Deck gemischter Potion eine von dort (Entscheidung 262), als ein echter Ziehvorgang (Mellvy, Analyzer … hören ihn).
+    await engine.actionDrawMainAndPotion(pi, totalReturned - potionCount, potionCount, {
+      source: CARD_NAME,
+      _unpreventable: true,   // ★ auch gegen drawLocked (Als Ruling)
+    });
     engine.sync();
     return true;
   } finally {

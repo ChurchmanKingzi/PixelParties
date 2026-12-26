@@ -17,6 +17,7 @@
 // ═══════════════════════════════════════════
 const { KNIGHT, controlsNamed, boardOfKingsOnBoard, ofKingsCpuAnswer } = require('./_of-kings-shared');
 
+const { getrageneStatus } = require('./_hooks');
 const CARD_NAME = 'Bishop of Kings [B]';
 
 function conditionHolds(engine, inst) {
@@ -45,7 +46,7 @@ async function syncBishopNegation(engine, ignoreInstId) {
     const opp = engine.opponentOf(pi);
     for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(opp)) {
       if (!hero?.name || hero.hp <= 0) continue;
-      const st = hero.statuses?.negated;
+      const st = getrageneStatus(hero).negated;   // auch ruhende (Entscheidung 263)
       if (active) {
         if (st?._bishopOfKings) continue;
         // Eine fremde Negierung bleibt unberührt und läuft nach ihrer eigenen Frist ab; ihr Ende (`onStatusRemoved`) ruft diesen Abgleich, der dann die eigene anlegt.

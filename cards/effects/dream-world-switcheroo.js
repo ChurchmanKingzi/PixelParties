@@ -24,7 +24,7 @@ const CARD_NAME = 'Dream World Switcheroo';
 
 function freieTraeger(engine, pi, ziele) {
   const schon = new Set((ziele || []).map(t => t.cardInstance?.id).filter(Boolean));
-  return traeger(engine, pi).filter(c => !schon.has(c.id));
+  return traeger(engine, pi).filter(c => !schon.has(c.id) && !engine.umleiterUnberuehrt(c, CARD_NAME, pi));   // Blackport Soldier #55: kein Umlenkungsziel (Entscheidung 260)
 }
 
 module.exports = {

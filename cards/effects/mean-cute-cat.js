@@ -148,7 +148,7 @@ function ankerKreatur(engine, inst) {
  * `info`: { amount, srcName, fromName, fromHp, fromIsHero, ausser }
  */
 async function angebot(engine, pi, catInst, info) {
-  const liste = kandidaten(engine, pi, info.ausser);
+  const liste = kandidaten(engine, pi, info.ausser).filter(k => k === catInst || !engine.umleiterUnberuehrt(k, CARD_NAME, pi));   // Blackport Soldier #55: kein Umlenkungsziel (Entscheidung 260)
   if (liste.length === 0) return null;
 
   const stirbt = info.amount >= info.fromHp;

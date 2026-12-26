@@ -154,6 +154,7 @@ module.exports = {
       // fliegen"). Vier Fluege, leicht versetzt, damit man sie einzeln
       // sieht statt als einen Klumpen.
       let gemischt = 0;
+      const decks = new Set([`${pi}:main`]);
       for (let k = 0; k < GRUPPE; k++) {
         // ★ FLUG VOR DER UMBUCHUNG — sonst startet er an einem Platz,
         // den es nicht mehr gibt (Weathercock-Lehre; „Future Tech Copy
@@ -162,17 +163,17 @@ module.exports = {
         const karte = ps.discardPile[gruppenPlatz(gs, pi, name)];   // gedruckter Name
         if (!karte) break;
         engine._broadcastEvent('play_pile_transfer', {
-          owner: pi, cardName: karte, from: 'discard', to: 'deck',
+          owner: pi, cardName: karte, from: 'discard', to: engine.heimDeck(karte),
           sfx: 'draw',   // v1122: Woosh je Karte (Al)
         });
         await engine._delay(180);
         const genommen = await engine.takeFromPile(pi, 'discard', gruppenPlatz(gs, pi, name), { source: CARD_NAME });
         if (!genommen) break;
-        engine.legeInStapel(pi, 'deck', genommen.name, { still: true });   // Flug oben, Mischen danach
+        engine.insDeckZurueck(pi, genommen.name, { still: true, merken: decks });   // Flug oben, Mischen danach; Potions ins Potion Deck (Entscheidung 262)
         gemischt++;
       }
       await engine._delay(220);
-      engine.shuffleDeck(pi, 'main');
+      engine.gemerkteDecksMischen(decks);
 
       engine.log('brainstorming', {
         player: ps.username, searched: gesucht, shuffledBack: name,

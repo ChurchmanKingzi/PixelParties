@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN ad4cea37f83b572a — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN 5c5edda4509f52f1 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -12110,6 +12110,8 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
    "crossed-out eye" without depending on a Unicode glyph that mixes
    poorly across platforms. The ::after line uses a CSS rotation so the
    line scales naturally with --board-scale. */
+/* Entscheidung 263: liegt noch, ruht aber unter einem späteren Schutz vor negativen Status */
+.status-badge.status-ruht { filter: grayscale(1) brightness(.6); }
 .status-badge.status-blinded::after {
   content: '';
   position: absolute;

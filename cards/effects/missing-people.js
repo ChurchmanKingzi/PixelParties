@@ -153,7 +153,7 @@ module.exports = {
         engine.legeInStapel(bPs, 'deleted', inst.name, { still: true });
         engine.log('ankhota_delete', { player: bPs.username, card: inst.name, by: CARD_NAME });
       } else {
-        engine.legeInStapel(bPs, 'deck', inst.name, { still: true });   // unter das Deck
+        engine.insDeckZurueck(bPs, inst.name, { still: true });   // unter das Deck
       }
       engine._untrackCard(inst.id);
 

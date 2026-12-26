@@ -288,7 +288,7 @@ module.exports = {
     deadHero.maxHp = 0;   // engine-direkt-ok: wie oben
     deadHero.atk = 0;   // engine-direkt-ok: wie oben
     deadHero.baseAtk = 0;   // engine-direkt-ok: wie oben
-    deadHero.statuses = {};
+    deadHero.statuses = {}; delete deadHero._ruhendeStatus;
     deadHero.buffs = {};
     if (totSeite !== pi) {   // übernommener Hero: der leere Heldenplatz gehört wieder seiner Spalte
       for (const k of ['permaControlBy', 'permaControlFrom', 'permaControlHeroIdx', 'charmedBy', 'charmedFromOwner', 'charmedHeroIdx', '_kontrollRechte']) delete deadHero[k];

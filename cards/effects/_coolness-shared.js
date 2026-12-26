@@ -152,11 +152,11 @@ async function negiert(engine, pi, name, besitzer, source, kette, o, popInst) {
     engine._tagHandCardOrigin(dieb, name, besitzer);   // kehrt später zum Besitzer zurück
     return;
   }
-  const ziel = kette.negatedToDeck ? 'deck' : (kette.negatedToDeleted || o.loescheAblage) ? 'deleted' : 'discard';
+  const ziel = kette.negatedToDeck ? engine.heimDeck(name) : (kette.negatedToDeleted || o.loescheAblage) ? 'deleted' : 'discard';
   await flug(ziel);
-  engine.legeInStapel(besitzer, ziel, name, { mischen: ziel === 'deck' });
+  engine.legeInStapel(besitzer, ziel, name, { mischen: !!kette.negatedToDeck });
   engine.sync();
-  if (!o.ausDeck && ziel !== 'deck') {   // „when a card is removed from your Coolness Stack" (Hipdall)
+  if (!o.ausDeck && !kette.negatedToDeck) {   // „when a card is removed from your Coolness Stack" (Hipdall)
     await engine.runHooks('onCardLeaveZone', { card: popInst, cardName: name, leavingCardName: name, leavingOwner: besitzer, fromZone: 'coolnessStack', fromOwner: pi, toZone: ziel });
   }
 }
