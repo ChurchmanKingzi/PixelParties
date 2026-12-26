@@ -108,6 +108,8 @@ test('Kazena füllt erst auf, wenn nichts anderes mehr Karten bringt', () => {
   assert.equal(k(['Magnetic Glove'], 3), false, 'nicht bezahlbar');
   assert.equal(k(['Chain Lightning']), true, 'erst mischt Leadership sie zurück');
   assert.equal(k(['Diver Helmet']), false);
+  const knapp = neu({ ich: { hand: ['Diver Helmet', 'Diver Helmet'] }, deck: DECK.slice(0, 14) });
+  assert.equal(LP.veto(knapp, 0, { art: 'heldEffekt', cardName: KAZENA, heroIdx: 2 }), true, '14 Karten im Deck: fünf ziehen brächte den Deck-out');
 });
 
 test('Blood Rock: mit Helmen immer, nie als Selbstmord', () => {

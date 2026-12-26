@@ -224,6 +224,7 @@ function verdraengt(engine, pi, preis, rang, ausser = null) {
 function tradeLohnt(engine, pi, heroIdx) {
   const stufe = (spieler(engine, pi).abilityZones?.[heroIdx] || []).find(z => z?.[0] === TRADE)?.length || 1;
   const plus = [5, 10, 20][Math.min(stufe, 3) - 1], g = gold(engine, pi);
+  if (deckKnapp(engine, pi, 5)) return false;
   return [...new Set(hand(engine, pi))].some(n => db(engine)[n]?.cardType === 'Artifact' && kaufRang(engine, pi, n) >= 70 && n !== CHEST && kosten(engine, pi, n) > g && kosten(engine, pi, n) <= g + plus);
 }
 
@@ -297,6 +298,9 @@ function zieherOffen(engine, pi) {
   return abilityFrei(engine, pi, LEADERSHIP) && H.some(n => behalten(engine, pi, n) < 40);
 }
 
+/** Nähme `raus` Karten dem Deck die Reserve? Zi verbraucht je Aktion drei Karten, dazu der Pflichtzug: in langen Partien verlor das Deck sonst durch Deck-out (11 von 720 Spiegelpartien). */
+const deckKnapp = (engine, pi, raus) => (spieler(engine, pi).mainDeck || []).length - raus < 12;
+
 /** Lohnt Blood Rock jetzt? Sie trifft am Ende jedes Zuges die Heroes des Spielers, der gerade dran war. */
 function rockLohnt(engine, pi) {
   const ps = spieler(engine, pi), L = gegnerLage(engine, pi);
@@ -338,6 +342,7 @@ function veto(engine, pi, a) {
       return false;
     case 'faehigkeitAnlegen': return n === PERFORMANCE && !performancePasst(engine, pi, a.heroIdx);
     case 'heldEffekt':
+      if (n === KAZENA && deckKnapp(engine, pi, 7 - hand(engine, pi).length) && hand(engine, pi).length >= 2) return true;
       if (n === KAZENA) return engine._cpuZugSchluss !== engine.gs.turn && zieherOffen(engine, pi);
       if (n === COOLDIN) return !rockLohnt(engine, pi);
       return false;
