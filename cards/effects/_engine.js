@@ -29430,7 +29430,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _takeFromPileCore(pi, ps, arr, pile, idx, name, opts) {
     const _platzInst = pile === 'discard' ? this._ablageInstanzAnPlatz(pi, idx) : undefined;
     this._letheTakeAt(ps, pile, idx);   // v1443: Stempel GENAU dieses Platzes
-    if (pile === 'deck' && opts.genauDiese && this.gs._stufenMarken) Stufenmarken.weg(this, pi, 'md', idx, 1);   // die Kopie an DIESEM Platz, nicht die am stärksten gesenkte (exaktes Level: Argos, Life-Searcher)
+    if (pile === 'deck' && opts.genauDiese && this.gs._stufenMarken && !(idx === 0 && arr._skulltopSchutz)) Stufenmarken.weg(this, pi, 'md', idx, 1);   // die Kopie an DIESEM Platz, nicht die am stärksten gesenkte (exaktes Level: Argos, Life-Searcher); ganz oben meldet es der `splice` des Decks selbst, zweimal gemeldet vertauschte die Kopien
     arr.splice(idx, 1);
     if (pile === 'discard') this._rueckkehrBuchen(name);   // The White Eye: zurück in die Ablage (geplatzter Griff) ist kein neues Ablegen (`_rueckkehrBuch`)
     // ★★ v1222: Verlaesst eine Karte die HAND, wird sofort abgeglichen.

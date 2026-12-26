@@ -65,6 +65,14 @@ const SZENEN = {
     r.push([(h.state[0].activeHeroEffects || []).length, await h.heroFx(0, 0), h.inst(0, 0, 0) ? h.e.kreaturLevelJetzt(h.inst(0, 0, 0)) : null]);
     return r;
   },
+  // Dieselbe Lage mit der gesuchten Kopie ganz oben im Deck (vorher vertauschten sich dort die Stufen der beiden Kopien)
+  kopieObenImDeck: async () => {
+    const LS = 'Life-Searcher from the Cosmic Depths', g = await game({ deck: [LS], heroes: [{ sup: [LS] }] }, {}, { phase: 2 });
+    await g.run(g.e.stufeDauerhaftSenken({ inst: g.inst(0, 0, 0) }, 1, { source: 'Rocky Slime', sourceOwner: 0 })); g.e.shuffleDeck = () => {};
+    const d = g.ps[0].mainDeck; d.splice(d.indexOf(LS), 1); d.unshift(LS);
+    g.inst(0, 0, 0).counters.changeCounter = 3; await g.settle(); g.on(/Discard a card/, null); await g.creature(0, 0, 0);
+    return [g.sup(0)[0][0], g.e.kreaturLevelJetzt(g.inst(0, 0, 0)), g.e.kreaturStufeIn(0, LS, 'deck')];
+  },
   // Spider Silk Bridge: offen liegend ist sie ausgelöst — weder Brain Spider (jedes Gegnerzugende) noch Baby Spider oder Telekinesis aktivieren sie noch einmal
   bridgeNurEinmal: async () => {
     const r = [], g = await game({ heroes: [{ sup: ['Brain Spider'], sur: 'Spider Silk Bridge' }, { abil: [SU] }] }, {}, { active: 1, phase: 2 });
