@@ -234,7 +234,7 @@ module.exports = {
       await engine._delay(400);
 
       // `festesZiel`: Vergeltung trifft immer den Angreifer (Als Ruling 9.10.).
-      const heroDmgResult = await ctx.dealDamage(attacker, dmg, 'destruction_spell', { festesZiel: true });
+      const heroDmgResult = await ctx.dealDamage(attacker, dmg, 'destruction_spell', { festesZiel: true, ohneWahl: true });   // „the attacker" ist getroffen, nicht gewählt: Flooding & Co. sind nicht aktivierbar (Entscheidung 145, Spielgestalter 26.12.2026)
 
       // Burn if still alive AND the damage actually landed — Idej
       // Projection / Spectral Armor / Anti Magic void all skip the

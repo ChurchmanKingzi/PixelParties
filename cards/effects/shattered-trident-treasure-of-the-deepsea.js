@@ -48,6 +48,7 @@ async function spend(engine, inst) {
 }
 
 module.exports = {
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   activeIn: ['support'],
 
   hooks: {

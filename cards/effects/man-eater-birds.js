@@ -75,6 +75,13 @@ module.exports = {
     const inst = istUngelegteCreatureSurprise(engine, sourceInfo) ? null : resolveSourceCreature(engine, sourceInfo);
     // Die Quelle für die Immunität: die Creature selbst (Instanz-ID) bzw. — bei einer noch nicht gelegten Creature-Surprise — ihr Name.
     const quelle = inst || { name: sourceInfo.cardName, cardName: sourceInfo.cardName, instId: sourceInfo.cardInstance?.id ?? null };
+    // „Negate any effects … on the corresponding Hero": nur dieser Held ist für diese Auflösung gegen die Quelle immun (kein `effectNegated`: die anderen Ziele bleiben betroffen).
+    if (!frei) {
+      engine.grantEffectImmunity(seite, ctx.cardHeroIdx, quelle, { ueberFenster: true, nurQuelle: true });
+      engine.log('man_eater_immune', { player: engine.gs.players[pi]?.username, hero: engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx]?.name, source: sourceInfo.cardName });
+      // Trifft der Effekt noch andere Creatures (Cavalry), nehmen sie ihren Schaden jetzt, gleichzeitig mit dem abgewehrten Treffer am Helden und bevor die Vögel landen (Entscheidung 148, Spielgestalter 26.12.2026).
+      if (inst) await engine.schlagVorziehen(inst, { owner: seite, heroIdx: ctx.cardHeroIdx });
+    }
     if (inst) {
       const swarmSeite = engine.physicalSide(inst);
       engine._broadcastEvent('play_zone_animation', {
@@ -97,10 +104,6 @@ module.exports = {
       engine.sync();
       await engine._delay(NACH_MS);
     }
-    if (frei) return null;
-    // „Negate any effects … on the corresponding Hero": nur dieser Held ist für diese Auflösung gegen die Quelle immun (kein `effectNegated`: die anderen Ziele bleiben betroffen).
-    engine.grantEffectImmunity(seite, ctx.cardHeroIdx, quelle, { ueberFenster: true, nurQuelle: true });
-    engine.log('man_eater_immune', { player: engine.gs.players[pi]?.username, hero: engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx]?.name, source: sourceInfo.cardName });
     return null;
   },
 

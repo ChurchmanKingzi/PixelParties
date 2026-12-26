@@ -79,7 +79,7 @@ function getroffenVon(art, ctx, meineSeite, meinHeroIdx, ichSeite) {
   let zielOwner = null, zielHeroIdx = null, quelle = null;
 
   if (art === 'afterDamage') {
-    if (!(ctx.amount > 0) && !(ctx.realDealt > 0)) return null;
+    if (!(ctx.amount > 0) && !(ctx.realDealt > 0) && !ctx.ohneSchaden) return null;   // `ohneSchaden`: eine Attack hat ihn ohne Schaden getroffen (Kohta, Midnight Assault; Entscheidung 140)
     const platz = heldenPlatz(engine, ctx.target);
     if (!platz) return null;                    // Kreaturenschaden
     zielOwner = platz.owner; zielHeroIdx = platz.heroIdx;

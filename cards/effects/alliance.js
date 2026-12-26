@@ -273,6 +273,7 @@ module.exports = {
           description: "Choose the opponent's Hero to ally with. You two cannot choose each other with Attacks or non-Support Spells.",
           confirmLabel: '🤝 Ally',
           cancellable: false,   // pflichtwahl: „choose a Hero your opponent controls" — die Karte liegt schon an ihrem Wirt
+          trefferWahl: true,   // der gewählte Hero ist das Ziel dieser Attack (Entscheidung 140)
           sourceCard: ctx.card,
         });
         if (gs._spellNegatedByEffect) {   // die Attack wurde in der Zielwahl negiert: kein Bündnis, die Karte geht in die Ablage

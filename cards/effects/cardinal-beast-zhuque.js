@@ -122,6 +122,7 @@ module.exports = {
     // Build targets: ALLE nicht brennenden Helden und Kreaturen beider Seiten (Text: „choose a target").
     const targets = sammleZiele(engine);
     const cardDB = engine._getCardDB();
+    const amBrett = engine.kreaturenAufDemBrett();   // was während der Zielwahl erst landet (Man-Eater Birds, Jumper Spider), brennt nicht mit (Entscheidung 148)
     if (targets.length === 0) return false;
 
     // Unwählbares (schon brennend, tot, Ausrüstung …) bleibt ausgegraut sichtbar (CARD_API „Zielwahl graut Unwählbares aus").
@@ -150,7 +151,7 @@ module.exports = {
       // den Support Zones des Helden bleibt es bei der Einzelwahl (kein zweites Fenster). Negiert eine Reaktion den Effekt, ist die Nutzung verbraucht.
       const mitKreaturen = [];
       for (const inst of engine.cardInstances) {
-        if (engine.physicalSide(inst) !== picked.owner || inst.zone !== 'support' || inst.heroIdx !== picked.heroIdx || inst.faceDown) continue;
+        if (engine.physicalSide(inst) !== picked.owner || inst.zone !== 'support' || inst.heroIdx !== picked.heroIdx || inst.faceDown || !amBrett.has(inst.id)) continue;
         const cd0 = inst.counters?._cardDataOverride || cardDB[inst.name];
         if (!cd0 || !hasCardType(cd0, 'Creature')) continue;
         mitKreaturen.push({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name });
@@ -173,7 +174,7 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         const physSide = engine.physicalSide(inst);
         if (physSide !== picked.owner || inst.zone !== 'support' || inst.heroIdx !== picked.heroIdx) continue;
-        if (inst.faceDown) continue;
+        if (inst.faceDown || !amBrett.has(inst.id)) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         engine._broadcastEvent('play_zone_animation', {

@@ -89,6 +89,7 @@ async function ohneSchadenGetroffen(ctx, hero) {
 }
 
 module.exports = {
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   isEquip: true,
   equipOwnSideOnly: true,
   activeIn: ['support'],

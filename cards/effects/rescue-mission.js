@@ -156,7 +156,7 @@ async function rette(engine, pi, target, von) {
   }
   if (!umgesetzt) {
     // Ohne Umsetzen übernimmt `engine.kontrolleAmPlatz` (mit denselben Schutzfenstern wie das Umsetzen).
-    if (versucht || !(await engine.kontrolleAmPlatz(inst, pi, CARD_NAME))) { engine.log('rescue_mission_fizzle', { player: ps.username, creature: name }); engine.sync(); return; }
+    if (versucht || !(await engine.kontrolleAmPlatz(inst, pi, CARD_NAME))) { engine.log('rescue_mission_fizzle', { player: ps.username, creature: name }); engine.zielVerfehlt(inst); engine.sync(); return; }
     engine.log('control_in_place', { player: ps.username, card: name, by: CARD_NAME });
   }
   engine.log('rescue_mission', { player: ps.username, target: name, kind: 'creature', placed: umgesetzt });
@@ -230,7 +230,9 @@ module.exports = {
     const ziel = ziele.find(t => t.id === id);
     if (!ziel) return false;
     const link = chain?.[chainIdx];
-    return (await rette(engine, pi, ziel, wirkerVon(engine, link?.casterOwner ?? pi, link?.casterHeroIdx))) !== null;
+    const gerettet = await rette(engine, pi, ziel, wirkerVon(engine, link?.casterOwner ?? pi, link?.casterHeroIdx));
+    if (gerettet) engine.rxZielMerken(CARD_NAME, pi, ziel);
+    return gerettet !== null;
   },
 
   hooks: {

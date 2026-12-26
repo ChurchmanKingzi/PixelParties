@@ -38,15 +38,11 @@
 //    Slot sitzen und denselben `heroIdx` tragen — der Held soll
 //    zuschlagen, nicht sein Gefolge.
 //
-//  • EINMAL JE ANGRIFF, nicht je besiegtem Ziel. Ein Flaechenangriff,
-//    der drei Ziele umlegt, gibt +100, nicht +300. Die Engine selbst
-//    behandelt die QUELLENINSTANZ als Identitaet eines Angriffs — sie
-//    entprellt `onAttackDeclare` ueber `source._attackDeclareFired` und
-//    sammelt im Schadens-Batch die eindeutigen Quellen in einem Set.
-//    Wavilion haengt seine Marke an dieselbe Stelle, aber MIT DER
-//    EIGENEN KARTEN-ID im Schluessel: liegen zwei Wavilions beim
-//    selben Helden, gibt jeder seine 100 (der Text kennt keine
-//    Einmal-Klausel, nur die Quelle darf sich nicht doppelt zaehlen).
+//  • +100 JE BESIEGTEM ZIEL (Entscheidung 147, Spielgestalter 26.12.2026):
+//    ein Flaechenangriff, der drei Ziele umlegt, gibt +300. Zwei
+//    Wavilions beim selben Helden geben jeder seine 100 je Ziel. Eine
+//    Creature, die zwei Hooks melden (Todes-Hook UND Schadens-Stapel),
+//    zaehlt je Wavilion einmal (`gezaehlt`).
 //
 //  • Der Held bekommt seinen Zuwachs auch dann, wenn er den Angriff
 //    selbst nicht ueberlebt hat (Rueckstoss): der Wert ist dauerhaft,
@@ -83,17 +79,23 @@ function vomEntsprechendenHelden(engine, ich, quelle, typ) {
 }
 
 /**
- * Den Zuwachs geben — genau einmal je Angriff und Wavilion-Instanz.
- * Die Marke haengt an der QUELLENINSTANZ des Angriffs, weil die Engine
- * dieselbe Identitaet fuer ihre eigene Angriffs-Entprellung benutzt.
+ * Den Zuwachs geben: +100 je besiegtem Ziel. `creatures` = Instanz-IDs
+ * der gefallenen Creatures (jede zaehlt je Wavilion einmal); ohne sie
+ * ist es ein besiegter Held.
  */
-async function gibZuwachs(ctx, quelle) {
+const gezaehlt = new WeakMap();   // Wavilion → schon gezaehlte Creatures (nur Merker, kein Spielstand)
+async function gibZuwachs(ctx, creatures = null) {
   const engine = ctx._engine;
   const gs = engine.gs;
   const ich = ctx.card;
-  const marke = `_wavilionFired_${ich.id}`;
-  if (quelle[marke]) return;
-  quelle[marke] = true;
+  let n = 1;
+  if (creatures) {
+    if (!gezaehlt.has(ich)) gezaehlt.set(ich, new Set());
+    const schon = gezaehlt.get(ich), neu = [...new Set(creatures)].filter(id => !schon.has(id));
+    neu.forEach(id => schon.add(id));
+    n = neu.length;
+  }
+  if (!n) return;
 
   const pi = eigeneSeite(engine, ich);
   const hero = gs.players[pi]?.heroes?.[ich.heroIdx];
@@ -116,8 +118,8 @@ async function gibZuwachs(ctx, quelle) {
   });
   await engine._delay(620);
 
-  engine.actionPermAtk(hero, pi, ich.heroIdx, ATK_BONUS, CARD_NAME);   // W54a: DAUERHAFT — gebucht in hero.permAtkDelta, ueberlebt Aufstieg/Abstieg
-  engine.log('atk_grant', { hero: hero.name, amount: ATK_BONUS, source: CARD_NAME });
+  engine.actionPermAtk(hero, pi, ich.heroIdx, ATK_BONUS * n, CARD_NAME);   // W54a: DAUERHAFT — gebucht in hero.permAtkDelta, ueberlebt Aufstieg/Abstieg
+  engine.log('atk_grant', { hero: hero.name, amount: ATK_BONUS * n, source: CARD_NAME });
   engine.sync();
 }
 
@@ -155,13 +157,13 @@ module.exports = {
     onHeroKO: async (ctx) => {
       const s = ctx.heldQuelle ? { quelle: ctx.heldQuelle, typ: 'attack' } : heldKoDurchSchaden(ctx, { auchTot: true });
       if (!ctx.card || !s || !vomEntsprechendenHelden(ctx._engine, ctx.card, s.quelle, s.typ)) return;
-      await gibZuwachs(ctx, s.quelle);
+      await gibZuwachs(ctx);
     },
 
     /** CREATURE ohne Schaden besiegt („defeat it" einer Attack). */
     onCreatureDeath: async (ctx) => {
       if (!ctx.card || !vomEntsprechendenHelden(ctx._engine, ctx.card, ctx.heldQuelle, 'attack')) return;
-      await gibZuwachs(ctx, ctx.heldQuelle);
+      await gibZuwachs(ctx, [ctx.creature?.instId]);
     },
 
     // ── Der entsprechende Held besiegt eine CREATURE ─────────────────
@@ -170,13 +172,8 @@ module.exports = {
       const ich = ctx.card;
       if (!ich || !ctx.entries) return;
 
-      for (const e of ctx.entries) {
-        if (!vomEntsprechendenHelden(engine, ich, e.source, e.type)) continue;
-        const inst = e.inst;
-        if (!inst || (inst.counters?.currentHp ?? 1) > 0) continue;
-        await gibZuwachs(ctx, e.source);
-        return;                                       // einmal je Angriff
-      }
+      await gibZuwachs(ctx, ctx.entries.filter(e => vomEntsprechendenHelden(engine, ich, e.source, e.type)
+        && e.inst && (e.inst.counters?.currentHp ?? 1) <= 0).map(e => e.inst.id));
     },
   },
 };

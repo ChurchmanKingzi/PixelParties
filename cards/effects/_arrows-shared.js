@@ -117,6 +117,7 @@ const { hasCardType } = require('./_hooks');
  * @param {boolean} [opts.blockUnreducible] - Hydra Blood Arrow: nicht anbieten, wenn ein Elixir of Strength des Angreifers bereitsteht („müssen sich ausschließen", Ruling Al 26.10.).
  *   ★ Spielgestalter-Entscheidung 16.11.2026: ansonsten ist „nutzlos" erlaubt — gegen Quellen-seitig unreduzierbaren Attack-Schaden (Surefire Shot, Club of Gobbo …) wird Hydra
  *   Blood Arrow angeboten (Hinweis ueber `reactionUselessHint`, die CPU waehlt es nicht) und wirkt dann nicht (weder Null noch Gift).
+ * @param {boolean} [opts.beimTreffer] - Golden/Hydra Blood Arrow („when a Hero … hits"): bei einer Attack mit verzögertem Schlag (`verzoegerterSchaden`) erst dort anbieten.
  * @param {boolean} [opts.effektOhneAngriffsschaden] - Rainbow's/Bomb/Racket Arrow (Als Ruling Al 28.10.): die Karte tut auch an einer Attack
  *   ohne Schaden etwas (Karten ziehen, Gegnerkreatur treffen/zurückgeben) — sie darf dann auch an `dealsNoAttackDamage`-Attacks. Standard:
  *   an einer Attack ohne Schaden nicht ankettbar.
@@ -172,6 +173,9 @@ function arrowTriggerCondition(gs, pi, engine, chainCtx, _opts = {}) {
 
   // Als Ruling (Al 28.10.): Attack ohne Schaden (Alliance & Co.) — ein Pfeil, dessen Wirkung am Schaden hängt, hätte dort nichts zu tun: nicht ankettbar.
   if (!_opts.effektOhneAngriffsschaden && attackDealsNoDamage(chainCtx)) return false;
+
+  // Attack mit verzögertem Schlag (Expedition, Entscheidung 216): „when a Hero HITS …" (Golden, Hydra Blood) gehört zum Schlag, „when a Hero PERFORMS an Attack" zum Spielen der Karte.
+  if (require('./_loader').loadCardEffect(initial.cardName)?.verzoegerterSchaden && !!_opts.beimTreffer !== !!gs._expeditionAusloesung) return false;
 
   // Golden Arrow: „hits exactly 1 target" — trifft die Attack mit der schon bestätigten Zielwahl mehrere, ist der Pfeil nicht ankettbar.
   if (_opts.requireSingleTarget && attackTrifftMehrere(engine, initial, pi)) return false;

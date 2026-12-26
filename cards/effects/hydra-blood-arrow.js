@@ -62,7 +62,7 @@ module.exports = {
   canActivate: () => false,
 
   reactionCondition: (gs, pi, engine, chainCtx) =>
-    arrowTriggerCondition(gs, pi, engine, chainCtx, { anyHero: true, blockUnreducible: true }),
+    arrowTriggerCondition(gs, pi, engine, chainCtx, { anyHero: true, blockUnreducible: true, beimTreffer: true }),
 
   /** Quellen-seitig unreduzierbarer Attack-Schaden: die Aktivierung bleibt erlaubt, wirkt aber nicht (Hinweis fuer die Frage; die Engine laesst die CPU sie nicht waehlen). */
   reactionUselessHint: (gs, pi, engine, chainCtx) => {

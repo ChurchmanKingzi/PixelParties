@@ -178,7 +178,7 @@ module.exports = {
       // `festesZiel`: Vergeltung trifft immer den Angreifer — kein anderes Ziel
       // (Als Ruling 9.10.: Submerged/Dive Down schuetzen dann nicht).
       const stand = engine.koStand(attacker);
-      await ctx.dealDamage(attacker, SCHADEN, 'destruction_spell', { festesZiel: true });
+      await ctx.dealDamage(attacker, SCHADEN, 'destruction_spell', { festesZiel: true, ohneWahl: true });   // getroffen, nicht gewählt (Entscheidung 145)
       engine.sync();
       await engine._delay(400);
 
