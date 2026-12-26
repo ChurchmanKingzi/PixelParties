@@ -12,7 +12,7 @@
 //  verbraucht.
 //  Heilmenge: die HÄLFTE der MAXIMALEN HP des gewählten Helden, AUFGERUNDET (`Math.ceil(maxHp / 2)`: 450 → 225, 475 → 238). Maßgeblich ist der Stand der max HP zum Zeitpunkt der
 //  Heilung (Boni wie Toughness oder Arnolds +40 zählen). Geheilt wird über die normale Heilung (`ctx.healHero`): Heilungs-Modifikatoren (Healing Reversed, Doppelheilung …),
-//  Obergrenze = max HP. Ein Held, der schon voll ist, darf trotzdem gewählt werden (die Heilung bringt 0).
+//  Obergrenze = max HP. Ein Held mit vollen HP ist kein legales Ziel, außer die Heilung wird dort zu Schaden (Entscheidung 178).
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  HEILENDE TRÄNEN (24.10., Pixelart, `play_zone_animation` `lament_tears`, Quelle → Ziel wie Glasowt): am Ritter quellen zwei Tränen und rinnen die Wange hinab, dann fliegen große
@@ -25,6 +25,8 @@
 //  die CPU ab).
 // ═══════════════════════════════════════════
 
+const { bullen } = require('./_held-kreatur-shared');
+
 const CARD_NAME = 'Lamenting Knight';
 const TRAENEN_MS = 1700;       // Länge der Animation (deckt sich mit `lament_tears` im Client)
 const TRAENEN_HIT_MS = 960;    // Einschlag der Tränen: hier greift die Heilung
@@ -33,11 +35,6 @@ const TRAENEN_HIT_MS = 960;    // Einschlag der Tränen: hier greift die Heilung
 function healAmount(hero) {
   const max = Math.max(0, Number(hero?.maxHp ?? hero?.hp) || 0);
   return Math.ceil(max / 2);
-}
-
-/** Gibt es irgendeinen lebenden Helden auf dem Brett? */
-function hatHeldenZiel(engine) {
-  return (engine.gs.players || []).some(ps => (ps?.heroes || []).some(h => h?.name && h.hp > 0));
 }
 
 module.exports = {
@@ -49,7 +46,7 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
 
-  canActivateCreatureEffect(ctx) { return hatHeldenZiel(ctx._engine); },
+  canActivateCreatureEffect(ctx) { const e = ctx._engine; return e.hatHeilZiel(ctx.card, { heroes: true }) || bullen(e).some(t => e.heilZielLegal(t, ctx.card)); },   // nur mit legalem Ziel (Entscheidung 178)
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
@@ -60,9 +57,10 @@ module.exports = {
 
     const ziel = await ctx.promptDamageTarget({
       side: 'any',
-      types: ['hero'],
+      types: ['hero'], heldKreaturen: true,   // White Sacrificial Bull (Entscheidung 152)
       damageType: 'other',
       isHealing: true,
+      condition: (t) => engine.heilZielLegal(t, ctx.card, t.cardInstance ? Math.ceil(engine.kreaturMaxHp(t.cardInstance) / 2) : healAmount(engine.gs.players[t.owner]?.heroes?.[t.heroIdx])),
       title: CARD_NAME,
       description: 'Choose a Hero. Heal it for half its max HP (rounded up).',
       confirmLabel: '✨ Heal!',
@@ -71,19 +69,21 @@ module.exports = {
     });
     if (!ziel) return false;                         // Abbruch kostet nichts
 
-    const hero = engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-    if (!hero?.name || hero.hp <= 0) return false;
-    const menge = healAmount(hero);
+    const bull = ziel.cardInstance || null;
+    const hero = bull || engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
+    if (!hero?.name || (!bull && hero.hp <= 0)) return false;
+    const menge = bull ? Math.ceil(engine.kreaturMaxHp(bull) / 2) : healAmount(hero);
 
     // Der Ritter weint: Tränen quellen an ihm, fliegen im Bogen zum Helden und regnen über ihm nieder (Pixelart, `lament_tears`). Die Heilung greift beim Einschlag.
     engine._broadcastEvent('play_zone_animation', {
       type: 'lament_tears', zoneType: 'board', owner: seite, heroIdx: -1, zoneSlot: -1, duration: TRAENEN_MS,
-      targets: [{ owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1 }],
+      targets: [{ owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: bull ? ziel.slotIdx : -1 }],
       originOwner: seite, originHeroIdx: heroIdx, originZoneSlot: zoneSlot,
     });
     await engine._delay(TRAENEN_HIT_MS);
 
-    if (hero.hp > 0) await ctx.healHero(hero, menge);
+    if (bull) await engine.actionHealCreature({ name: CARD_NAME, owner: pi, controller: pi }, bull, menge);
+    else if (hero.hp > 0) await ctx.healHero(hero, menge);
     engine.log('lamenting_knight', { player: engine.gs.players[pi]?.username, target: hero.name, amount: menge });
     engine.sync();
     return true;

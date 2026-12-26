@@ -116,6 +116,7 @@ module.exports = {
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
     if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
+    if (engine.artifactAnlegenGesperrt(ctx.cardOwner, NFM)) return false;   // Boomerang: auch Effekte legen kein Artifact mehr an
     return ausruestPlatz(engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx) >= 0;
   },
 
@@ -137,7 +138,7 @@ module.exports = {
     if (!ctx._borrowedUse && investHoptUsed(gs, ctx.card)) return false;
     if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
-    if (ausruestPlatz(engine, feld, heroIdx) < 0) return false;
+    if (ausruestPlatz(engine, feld, heroIdx) < 0 || engine.artifactAnlegenGesperrt(pi, NFM)) return false;
 
     const bestaetigt = await engine.promptGeneric(pi, {
       type: 'confirm',

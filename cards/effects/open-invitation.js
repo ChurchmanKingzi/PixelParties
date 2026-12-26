@@ -99,7 +99,7 @@ function zulaessigePaare(engine, pi) {
     const wirte = [];
     // Kontrolle, nicht Besitz: übernommene Heroes gehören dazu, abgegebene nicht — wie beim normalen Aufstieg (`performAscension` mit `heroOwner`).
     for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-      if (!hero?.name || hero.hp <= 0) continue;
+      if (!hero?.name || hero.hp <= 0 || engine.heldUnwaehlbar(seite, hi)) continue;   // Jack nach einem Hero-Kill (Entscheidung 170)
       if (seite !== pi && engine.heroImmunGegenEigene(seite, hi, pi)) continue;   // Golden Apple: „unaffected by your other cards"
       // Nicht auf sich selbst — bei der Waflav-Familie greift die
       // Namensbindung sonst auch auf die eigene Form.

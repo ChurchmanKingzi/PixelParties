@@ -8,18 +8,18 @@
 //  This is a PURELY PASSIVE equip — it has no hooks / active behaviour of
 //  its own (same shape as Diver Helmet). The grant is enforced by every
 //  consumer reading the shared helper `heroHasCuteWings` in
-//  `_cute-shared.js`. Because a Hero summons Creatures into its OWN
-//  Support Zones, "Creatures that Hero summons" shows up two ways:
+//  `_cute-shared.js`. "Creatures that Hero summons" shows up two ways:
 //   • SUMMON-DECISION gates — "would a Creature summoned by THIS Hero
 //     count as Cute?" — Cute Princess Mary's "only Cute / Cute ignores
 //     level" gate and Army of the Cute's "Cute target" pick both add
 //     `|| heroHasCuteWings(engine, pi, heroIdx)`, so a Wings Hero may
 //     summon ANY Creature (Mary) / pick ANY Creature (Army caster).
-//   • BOARD membership — a Creature occupying a Wings Hero's Support
-//     Zone counts as Cute via `isCuteCreatureInst` (the board-side
-//     reading; summons land in the summoning Hero's own zone). Consumed
-//     by future "Cute Creatures you control" board effects (Cute Crown,
-//     Pink Sky).
+//   • BOARD membership — `isCuteCreatureInst` (Pink Sky, Cute
+//     Conversion): nur Creatures, die DIESER Hero mit angelegten Wings
+//     beschworen hat (Entscheidung 149, Spielgestalter 26.12.2026);
+//     ein „place" zählt, wenn es von ihm ausgeht (Entscheidung 150).
+//     Gemerkt bei der Landung (`engine.beschwoererSetzen`), gültig,
+//     solange diese Wings liegen.
 //
 //  Equipment placement is driven by the card DB subtype ('Equipment') in
 //  server.js `doPlayArtifact`, not by this module, so no placement logic

@@ -68,6 +68,7 @@ module.exports = {
       // Fly first, commit after — keeps the card on the Stack until
       // the animation lands, then atomically Stack→empty + Support→
       // populated in a single sync.
+      await engine.beschwoerpreisSofort(hs, heroIdx, topName);   // Santa Klaus: der Nutzer beschwört sie selbst
       const popInst = engine.getCoolnessStackTopInst(pi);
       engine._broadcastEvent('attach_hero_fly', {
         ownerIdx: pi, source: 'coolnessStack', cardName: topName,
@@ -80,6 +81,7 @@ module.exports = {
       const placed = engine.safePlaceInSupport(topName, hs, heroIdx, slotIdx, hs !== pi ? { controller: pi } : {});
       if (!placed?.inst) return;
       placed.inst.zone = 'support';
+      engine.beschwoererSetzen(placed.inst, { seite: hs, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
       if (hs !== pi) engine.markiereSeitenfremd(placed.inst, pi);
       if (popInst) placed.inst.originalOwner = engine.kartenBesitzerVon(popInst);   // gestohlene Karte bleibt Eigentum ihres Besitzers
 

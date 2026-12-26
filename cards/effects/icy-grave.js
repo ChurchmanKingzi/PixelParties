@@ -110,7 +110,7 @@ module.exports = {
           // there). Returns silently when blocked.
           await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
             appliedBy: pi,
-            duration: FREEZE_DURATION,
+            duration: FREEZE_DURATION, renew: true,   // schon Frozen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026)
             source: CARD_NAME,
             // No animationType — the strike animation above is the
             // visual; the engine's default `freeze` overlay would
@@ -127,7 +127,7 @@ module.exports = {
           const applied = await engine.applyCreatureStatus(inst, 'frozen', {
             sourceOwner: pi,
             source: CARD_NAME,
-            duration: FREEZE_DURATION,
+            duration: FREEZE_DURATION, renew: true,
             animationType: 'none',
           });
           if (applied) {

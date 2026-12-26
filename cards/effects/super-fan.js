@@ -56,7 +56,7 @@ function moeglicheHelden(engine, pi, name) {
   if (!cd || !hasCardType(cd, 'Ability')) return [];
   if (!engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return [];      // Deck-Entnahme gesperrt → nichts anzulegen
   return engine.heroesControlledBy(pi)
-    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0
+    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !engine.heldUnwaehlbar(physOwner, heroIdx)
       && engine.canAttachAbilityToHero(pi, name, heroIdx, physOwner !== pi ? { heroOwner: physOwner, byEffect: true } : undefined))
     .map(({ physOwner, heroIdx }) => ({ phys: physOwner, heroIdx }));
 }

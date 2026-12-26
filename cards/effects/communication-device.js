@@ -21,7 +21,9 @@
 //  • „can use any Spells": alles, was der andere Held wirken KÖNNTE — auch dank
 //    Kai neben ihm, Forbidden Grimoire oder eigener Fähigkeit (Beato); die Engine
 //    fragt dafür die ganze Stufenprüfung am anderen Helden
-//    (`_geraetePartnerFragen`), samt Wisdom-Preis. Zustände (Betaeubt, Negiert …)
+//    (`_geraetePartnerFragen`). Kann der andere den Spell nur dank Wisdom wirken,
+//    fallen deren Abwurfkosten hier NICHT an (Entscheidung 187, Spielgestalter
+//    26.12.2026). Zustände (Betaeubt, Negiert …)
 //    des Casters gelten unveraendert.
 // ═══════════════════════════════════════════
 

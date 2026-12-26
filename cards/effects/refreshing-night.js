@@ -132,7 +132,7 @@ module.exports = {
       }
 
       const hero = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-      if (!hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!hero?.name || engine.wirkerBesiegt(hero)) { gs._spellCancelled = true; return; }
 
       // Der Held schlaeft ein: Zzz ueber dem Heldenfeld.
       engine._broadcastEvent('play_zone_animation', {

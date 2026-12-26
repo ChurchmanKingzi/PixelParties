@@ -69,7 +69,7 @@ module.exports = {
       await engine.batchStatusWindow('frozen', async () => {   // EIN Reaktionsfenster nach dem ganzen Effekt (The Melting)
         for (const inst of targets) {
           const applied = await engine.applyCreatureStatus(inst, 'frozen', {
-            duration: 2,
+            duration: 2, renew: true,   // schon Frozen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026)
             sourceOwner: pi,
             source: CARD_NAME,
             animationType: 'ice_encase',

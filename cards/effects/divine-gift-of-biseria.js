@@ -50,16 +50,7 @@ module.exports = {
         confirmLabel: '❄️ Freeze!',
         confirmClass: 'btn-info',
         cancellable: true,
-        condition: (t) => {
-          if (t.type === 'hero') {
-            const h = gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return h && !h.statuses?.frozen;
-          }
-          if (t.type === 'equip' && t.cardInstance) {
-            return !t.cardInstance.counters?.frozen;
-          }
-          return true;
-        },
+        // Auch schon gefrorene Ziele (Entscheidung 183, Spielgestalter 26.12.2026): der längere Frost gilt (`renew` unten), nichts wird addiert.
       });
 
       if (!target) {
@@ -80,7 +71,7 @@ module.exports = {
         const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (tgtHero && tgtHero.hp > 0) {
           await engine.addHeroStatus(target.owner, target.heroIdx, 'frozen', {
-            duration: 3,
+            duration: 3, renew: true,
             appliedBy: pi,
           });
         }
@@ -89,7 +80,7 @@ module.exports = {
         if (inst) {
           const applied = await engine.applyCreatureStatus(inst, 'frozen', {
             sourceOwner: pi,
-            duration: 3,
+            duration: 3, renew: true,
             source: 'Divine Gift of Biseria',
           });
           if (applied) engine.log('freeze_applied', { target: inst.name, by: 'Divine Gift of Biseria', duration: 3 });

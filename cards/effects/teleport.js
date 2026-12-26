@@ -216,6 +216,7 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   for (const e of gs._zweiLeihen || []) if (e.seite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
   // Verzögerte Spells (Atta, Ghostly Warning): „this Hero" wirkt sie, egal an welchem Platz er dann steht.
   for (const e of gs._verzoegerteZauber || []) if (e.wirkerSeite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  for (const e of gs._expeditionen || []) if (e.heroOwner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;   // Expedition: der verzögerte Schlag gehört dem Hero, nicht dem Platz
   // Soulmates (Hook-Up Haunting): die Verbindung gehört dem Hero, nicht seinem Platz.
   for (const e of [gs.soulmates?.a, gs.soulmates?.b]) if (e?.owner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
   // Vengeful Attack: „a target that has defeated a target you control" ist der Hero, nicht sein alter Platz.
@@ -343,7 +344,7 @@ module.exports = {
         id: `hero-${x.seite}-${x.heroIdx}`, type: 'hero', owner: x.seite, heroIdx: x.heroIdx, cardName: x.hero.name,
         ...(frei.some(y => y !== x && paarGueltig(engine, x, y)) ? {} : { ineligible: true }),
       }));
-      if (!hatPaar(engine, pi)) { gs._spellCancelled = true; return; }
+      if (!hatPaar(engine, pi)) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'not_enough_targets', log: true }); return; }   // „Choose two Heroes": beim Auflösen zu wenige → fizzelt (Entscheidung 176)
 
       let a = null, b = null;
       for (let versuch = 0; versuch < 6 && !a; versuch++) {

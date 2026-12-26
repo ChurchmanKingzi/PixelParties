@@ -163,12 +163,12 @@ module.exports = {
     // Shard reads in its onPlay gate.
     // v1389: über die EINE Ablage-Stelle — Platzieren gilt als
     // „summoned from discard" (Als Ruling 25.9.), die Soul Shards lösen aus.
-    const placeRes = await engine.summonFromDiscard(pi, pi, ablageIdx, heroIdx, chosenSlot, {   // W13: genau dieser alte Eintrag
+    const placeRes = await engine.heldPlatziert(feld, heroIdx, () => engine.summonFromDiscard(pi, pi, ablageIdx, heroIdx, chosenSlot, {   // W13: genau dieser alte Eintrag
       source: CARD_NAME, flug: false,
       summonOpts: { isPlacement: true },
       hookExtras: { _isNormalSummon: false },
       ...(feld !== pi ? { heldSeite: feld } : {}),   // Kontrolle statt Seite (Styx 28.9.)
-    });
+    }));
     if (!placeRes) {
       // W13: scheiterte das Legen, geht die Karte an ihren Platz zurueck — dann bleibt sie ein ALTER Eintrag (sonst stempelt der Rueckweg „in diesem Zug").
       if (ps.discardPile[ablageIdx] === chosenName && Array.isArray(ps._ablageStamps) && ps._ablageStamps.length === ps.discardPile.length) ps._ablageStamps[ablageIdx] = -1;

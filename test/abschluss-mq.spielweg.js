@@ -84,7 +84,7 @@ const SZENEN = {
       g.on(/Boars \|/, ['area-0-0'], { kind: 'target' }); g.on(/Boars/, { owner: 0, heroIdx: 0, slotIdx: 0 }, { kind: 'zonePick' }); await g.discardFx(0, { instId: g.e.getActivatableDiscardCards(0)[0].instId }); await g.settle(); r.push([a, g.sup(0)[0], g.gs.currentPhase, g.gs.areaZones[0], await g.play(0, BIRD, { hero: 0, slot: 1 }), g.gs.currentPhase]); }
     return r;
   },
-  // Unter Knight of Kings [B] verlässt keine Karte das Potion Deck: Potion Juggler, Future Tech Potion Launcher, Chaos-Diamond sind gesperrt, Tuscan Mystic und Colored Snow bieten nichts an, Pinta deckt nur auf; Ziehen geht weiter
+  // Knight of Kings [B] sperrt das Potion Deck nicht („their deck" ist nur das Main Deck, Entscheidung 182): Potion Juggler, Future Tech Potion Launcher, Tuscan Mystic, Colored Snow, Pinta und Chaos-Diamond arbeiten wie ohne ihn
   trankdeck: async () => {
     const r = [], P = ['Healing Potion', 'Acid Vial', 'Healing Potion', 'Acid Vial'];
     for (const x of [{}, { area: 'Board of Kings', heroes: [{ sup: ['Knight of Kings [B]', 'Rook of Kings [B]'] }] }]) { const z = [];

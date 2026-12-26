@@ -45,6 +45,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
+const { bullen } = require('./_held-kreatur-shared');
+
 const CARD_NAME = 'Waitress';
 const ANIM_HOLD_MS = 550;
 
@@ -73,7 +75,7 @@ function getTargetCleansableStatuses(target, engine) {
 function heilbar(engine, pi, seite, hi, h, key) {
   const st = h.statuses?.[key];
   if (!st || st.unhealable) return false;
-  if (key === 'poisoned' && engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(h)) return false;
+  if (key === 'poisoned' && engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(h, engine._poisonHealLockedBy())) return false;
   return !engine._heroStatusRemovalBlocked?.(seite, hi, key);
 }
 
@@ -97,6 +99,8 @@ function buildOwnStatusedHeroes(engine, pi, alsKosten = false) {
       owner: physOwner, heroIdx: hi, cardName: h.name,
     });
   }
+  // White Sacrificial Bull zählt auch als Hero (Entscheidung 152); der aktive Effekt nennt ihn schon als Creature.
+  if (alsKosten) out.push(...bullen(engine, pi).filter(t => engine.getCleansableCreatureStatusKeys(t.cardInstance).length > 0));
   return out;
 }
 

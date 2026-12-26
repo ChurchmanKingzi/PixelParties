@@ -90,7 +90,7 @@ test('Slimes: Ereignis verdrahtet, Wartezeiten stimmen mit der Szene überein', 
 
 test('Phoenix Tackle: Schaden und Rückstoß fallen beim Aufprall, ohne Pause dazwischen', async () => {
   const lauf = [], hero = { name: 'Ida', hp: 400 }, ziel = { name: 'Ziel', hp: 400 }, players = [{ heroes: [hero] }, { heroes: [ziel] }];
-  const e = { gs: { players }, opponentOf: () => 1, effectiveSchoolLevelForCaster: () => 2, _broadcastEvent: (n, d) => lauf.push(d.type || n), async _delay() { lauf.push('warten'); }, async rammeBisKontakt(ev) { lauf.push('kontakt'); assert.ok(ev.halt > 0); }, sync() {}, async checkAllHeroesDead() {} };
+  const e = { gs: { players }, wirkerBesiegt: (h) => h.hp <= 0, opponentOf: () => 1, effectiveSchoolLevelForCaster: () => 2, _broadcastEvent: (n, d) => lauf.push(d.type || n), async _delay() { lauf.push('warten'); }, async rammeBisKontakt(ev) { lauf.push('kontakt'); assert.ok(ev.halt > 0); }, sync() {}, async checkAllHeroesDead() {} };
   await require('../cards/effects/phoenix-tackle').hooks.onPlay({ _engine: e, cardOwner: 0, cardHeroOwner: 0, cardHeroIdx: 0, players, async promptDamageTarget() { return { type: 'hero', owner: 1, heroIdx: 0 }; }, async dealDamage(h, n) { lauf.push(h.name + n); h.hp -= n; } });
   assert.deepEqual(lauf.slice(lauf.indexOf('kontakt')).filter((x) => !/^flame/.test(x)), ['kontakt', 'Ziel200', 'Ida100']);
 });
@@ -120,7 +120,7 @@ test('app-fx-139: gebaut, verdrahtet, Einschlag und Schaden auf demselben Zeitpu
 test('Phoenix Tackle: die Stufe geht mit (1 schwach, 3 stark), der Aufprall liegt bei 45 % der Dauer', async () => {
   for (const [dm, stufe] of [[0, 1], [1, 1], [2, 2], [3, 3]]) {
     let ram = null; const hero = { name: 'Ida', hp: 400 }, ziel = { name: 'Ziel', hp: 400 }, players = [{ heroes: [hero] }, { heroes: [ziel] }];
-    const e = { gs: { players }, opponentOf: () => 1, effectiveSchoolLevelForCaster: () => dm, _broadcastEvent() {}, async _delay() {}, async rammeBisKontakt(ev) { ram = ev; }, sync() {}, async checkGameOver() {}, async actionDealDamage() {} };
+    const e = { gs: { players }, wirkerBesiegt: (h) => h.hp <= 0, opponentOf: () => 1, effectiveSchoolLevelForCaster: () => dm, _broadcastEvent() {}, async _delay() {}, async rammeBisKontakt(ev) { ram = ev; }, sync() {}, async checkGameOver() {}, async actionDealDamage() {} };
     try { await require('../cards/effects/phoenix-tackle').hooks.onPlay({ _engine: e, cardOwner: 0, cardHeroOwner: 0, cardHeroIdx: 0, players, async promptDamageTarget() { return { type: 'hero', owner: 1, heroIdx: 0 }; }, async dealDamage() {} }); } catch (x) { if (!ram) throw x; }
     assert.equal(ram.trailType, 'phoenix'); assert.equal(ram.stufe, stufe);
   }

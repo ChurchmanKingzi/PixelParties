@@ -121,7 +121,12 @@ async function bieteRueckholungAn(ctx, quelle) {
   await zweiterAutoLauf(engine, ich, hoptStempel(gs, hoptKey, pi), () => bieteRueckholungAn(ctx, quelle));
 }
 
+/** Treffer ohne Schaden (verhindert, Capture, Alliance …; Entscheidung 140, Spielgestalter 26.12.2026). */
+const trefferOhneSchaden = (engine, inst, source) => bieteRueckholungAn({ _engine: engine, card: inst, cardController: engine.effektiveSeiten(inst).controller ?? inst.controller ?? inst.owner }, source);
+
 module.exports = {
+  trefferOhneSchaden,
+  trefferOhneZiel: trefferOhneSchaden,
   trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   isEquip: true,
   activeIn: ['support'],

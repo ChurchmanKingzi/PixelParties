@@ -137,7 +137,7 @@ module.exports = {
       gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
 
       const fehlt = Math.max(0, ZIEL_HAND - engine.handSizeWithoutResolving(pi));
-      if (fehlt > 0) await engine.actionDrawCards(pi, fehlt, { source: CARD_NAME });
+      if (fehlt > 0) await engine.actionDrawCards(pi, fehlt, { source: CARD_NAME, bis: ZIEL_HAND });
       engine.log('mausoleum_worm', { player: ps.username, hero: gefallen.name, drew: fehlt });
       engine.sync();
     },

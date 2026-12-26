@@ -45,6 +45,7 @@ const { loadCardEffect } = require('./_loader');
 const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature } = require('./_hooks');
 const { heldenSperreFrei, heldenSperreSetzen } = require('./_hero-hopt-shared');   // „once per turn" gilt je Spieler, auch mit zwei Trägern des Effekts (Als Ruling 22.9.)
 
+const { heldenEffektWirkt } = require('./_gained-effects-shared');
 const CARD_NAME = 'Echo, Child of the Salt Dunes';
 const REDUKTION = 40;
 const ANIM_MS = 1300;          // = GESAMT_MS in public/app-fx-100.jsx
@@ -122,6 +123,7 @@ async function loeseAus(ctx, treffer) {
   const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
   const ps = gs.players[pi];
   if (!hero?.name || hero.hp <= 0 || !ps) return;
+  if (!heldenEffektWirkt(engine, feld, heroIdx, CARD_NAME)) return;   // von einem anderen Auslöser desselben Schlags betäubt/eingefroren (Entscheidung 156)
   if (gs.activePlayer !== pi || !heldenSperreFrei(gs, CARD_NAME, pi)) return;
   const lebend = treffer.filter(i => i.zone === 'support' && engine.creatureCurrentHp(i) > 0);
   const angebot = kopienAngebot(engine, pi, feld, heroIdx, lebend);

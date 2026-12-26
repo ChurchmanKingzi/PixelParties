@@ -132,6 +132,7 @@ module.exports = {
     const pi     = ctx.cardOwner;
     const ps     = gs.players[pi];
     if (!ps) return false;
+    const laynSeite = ctx.cardHeroOwner ?? pi;
 
     const cardDB = engine._getCardDB();
 
@@ -210,6 +211,7 @@ module.exports = {
 
       const kosten = await engine.platzKosten(kopie, seite, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'discard' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
       if (!kosten) { if (placedCount === 0) return false; break; }
+      await engine.beschwoerpreisSofort(laynSeite, ctx.cardHeroIdx, kopie);
       // v1389: Entnahme über die EINE Ablage-Stelle (Sperre, Lethe).
       const ab = await engine.ablageEntnahme(pi, pi, kopie, { source: CARD_NAME });
       if (!ab) break;
@@ -219,6 +221,7 @@ module.exports = {
       const inst = engine._trackCard(kopie, seite, 'support', destHeroIdx, destSlot);
       if (seite !== pi) engine.markiereSeitenfremd(inst, pi);   // W16f: Kreatur in der Zone eines übernommenen Helden gehört dem Kontrolleur
       inst.turnPlayed = gs.turn; // Summoning sickness — placed this turn
+      engine.beschwoererSetzen(inst, { seite: laynSeite, heroIdx: ctx.cardHeroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
       const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
       engine.zaehleBeschwoerung(pi, kopie);

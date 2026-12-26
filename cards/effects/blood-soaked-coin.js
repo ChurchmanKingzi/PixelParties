@@ -187,13 +187,15 @@ module.exports = {
     // ── Apply damage; track actual-dealt for the gold formula ─────
     let dealt = 0;
     let defeated = false;
+    const quelle = { name: CARD_NAME, owner: pi };
+    const konto = engine.schadensKonto(quelle);   // „damage dealt by this effect": auch der umgeleitete Teil (Johanna …; Entscheidung 214, Spielgestalter 26.12.2026)
 
     if (target.type === 'hero') {
       const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (!hero || hero.hp <= 0) return { cancelled: true };
       const stand = engine.koStand(hero);   // auch sofort Wiederbelebte waren besiegt
       const result = await engine.actionDealDamage(
-        { name: CARD_NAME, owner: pi },
+        quelle,
         hero, damage, 'other',
       );
       dealt = result?.dealt || 0;
@@ -205,7 +207,7 @@ module.exports = {
       const stand = engine.koStand(inst);
       const voll = {};
       const treffer = await engine.actionDealCreatureDamage(
-        { name: CARD_NAME, owner: pi },
+        quelle,
         inst, damage, 'other',
         { sourceOwner: pi, canBeNegated: true, vollOut: voll },
       );
@@ -224,6 +226,8 @@ module.exports = {
         defeated = true;
       }
     }
+
+    dealt += konto.umgeleitet;
 
     // ── Award gold (zeroed on defeat) ─────────────────────────────
     let goldGained = 0;

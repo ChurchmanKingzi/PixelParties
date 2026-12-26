@@ -23,7 +23,9 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    `immuneToNegativeStatuses` (Engine: `heroHasStatusImmunityAttachment`,
 //    an beiden Status-Wegen `addHeroStatus` / `actionAddStatus`). Es
 //    verhindert NEUE negative Status; bereits liegende (Gift, Brand …)
-//    werden nicht entfernt — die Karte heilt nur die Betaeubung.
+//    werden nicht entfernt — die Karte heilt nur die Betaeubung —, aber
+//    Poison, Burn und Bleed schaden dem Hero nicht mehr (Entscheidung 210,
+//    Spielgestalter 26.12.2026; Engine: `heldVonStatusUnberuehrt`).
 //  • „any damage it would take is halved (rounded up)": `beforeDamage` des
 //    Anhaengsels, `Math.ceil(Betrag / 2)`, jeder Schadenstyp.
 // ═══════════════════════════════════════════

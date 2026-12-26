@@ -29,6 +29,16 @@
 //    • Status (`onStatusApplied`): jeder vom Gegner gesetzte
 //      Status — auch ein positiver; ohne erkennbare Quelle
 //      wie bisher nur ein negativer;
+//    • Status, den der Gegner von ihm HEILT oder entfernt
+//      (Juice), ATK oder max HP, die der Gegner ändert, auch
+//      nach oben (Chaorc Pyre Grill Master, Rioting Village),
+//      Verbindungen (Deepsea Siren, Hook-Up Haunting,
+//      Alliance): `afterHeroAffected` (Entscheidungen 221, 222,
+//      227, Spielgestalter 26.12.2026: „Wenn ein gegnerischer
+//      Effekt etwas an Stellan tut, reicht das schon");
+//    • Kontrolle: der Gegner übernimmt ihn (`onTakeControl`) —
+//      der Auslöser gehört dem Spieler, dem er genommen wird
+//      (Entscheidung 222; „affected" gilt vor dem Wechsel, wie 85);
 //    • Anhängsel/Ausrüstung, die der Gegner an Stellan
 //      anlegt oder UMHÄNGT (`onEquipGained`, Anleger =
 //      Gegner: Curse, Overheal Shock, Future Tech Control
@@ -39,15 +49,12 @@
 //    • Abilities genommen/vertauscht, ATK gesperrt durch eine
 //      Karte, die den HERO wählt (`afterHeroAffected`: Memory
 //      Wipe, Magic Amethyst …; nicht Rain of Death und Divine
-//      Gift of Forgetting, Entscheidungen 91, 131), max HP
-//      erhöht (Life Serum, Chaorc Pyre Grill Master);
-//  NICHT abgedeckt (kein Engine-Signal mit Quelle): bloße
-//  Zielwahl ohne Wirkung, die Wahl EINER Ability (kein Effekt
-//  auf den Helden), Kontrollwechsel (der Auslöser gehörte dann dem NEUEN
-//  Kontrolleur — offene Regelfrage),
-//  Statusentfernung/Reinigung durch den Gegner, vom Gegner
-//  gesetzte ATK, Kreaturen, die der Gegner in
-//  Stellans Zonen setzt (Elusive Hind, Plant Golem).
+//      Gift of Forgetting, Entscheidungen 91, 131).
+//  NICHT: bloße Zielwahl ohne Wirkung am Hero (Dangerous
+//  Knowledge), die Wahl EINER Ability (kein Effekt auf den
+//  Helden), Kreaturen, die der Gegner in Stellans Zonen
+//  setzt (Elusive Hind, Plant Golem) und die am Hero selbst
+//  nichts ändern (anders Mummy Token, Piggyfied Hero).
 //
 //  Effect — the controller picks ONE of:
 //    • "Up to 3 level-0 Creatures with DIFFERENT
@@ -96,6 +103,11 @@ function markTriggered(ctx) {
 }
 function refundTrigger(ctx) {
   heldenSperreFreigeben(ctx._engine.gs, HOPT_KEY, ctx.cardOwner);
+}
+
+/** Derselbe Hook-Kontext, gelesen für einen anderen Spieler (Hand, Deck, Einmal-Sperre). */
+function fuerSpieler(ctx, pi) {
+  return pi === ctx.cardOwner ? ctx : Object.create(ctx, { cardOwner: { value: pi } });
 }
 
 /** Free Support Zone indices on Stellan's hero slot. */
@@ -217,14 +229,14 @@ async function runStellanEffect(ctx) {
       // W63a: Zone je Karte, frisch gefragt — geteilte Zone (Alice) zuerst, dann die erste freie (eine eben belegte Zone faellt weg).
       const zielZone = zonenFuer(engine, pi, feld, heroIdx, cardName)[0];
       if (!zielZone) continue;
-      const res = await engine.actionPlaceCreature(cardName, pi, heroIdx, zielZone.slotIdx, {
+      const res = await engine.heldPlatziert(feld, heroIdx, () => engine.actionPlaceCreature(cardName, pi, heroIdx, zielZone.slotIdx, {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
         animationType: 'summon',
         beiNegation: () => { negiert = true; },   // Off Duty: der Effekt ist benutzt
         ...seitenOpt,
-      });
+      }));
       if (res?.inst) placed++;
     }
     if (placed === 0) return negiert;
@@ -246,13 +258,13 @@ async function runStellanEffect(ctx) {
     engine.shuffleDeck(pi, 'main');
     return false;
   }
-  const summonRes = await engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
+  const summonRes = await engine.heldPlatziert(feld, heroIdx, () => engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
     source: CARD_NAME,
     ...(feld !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
     countAsSummon: false,
     isPlacement: true,
     hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
-  });
+  }));
   if (!summonRes) {
     if (engine.raeumtNegiert(chosenName)) { engine.sync(); return true; }   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel, der Effekt ist benutzt
     // beforeSummon refused — put card back, shuffle, fizzle.
@@ -450,9 +462,14 @@ module.exports = {
     },
     // Der Gegner legt eine Ausruestung / ein Anhaengsel an Stellan an oder haengt eine um (`engine.fireEquipGained`; `equipOwner` = Anleger).
     onEquipGained: async (ctx) => {
-      if (ctx.hostSide !== ctx.cardOriginalOwner || ctx.equipHeroIdx !== ctx.card.heroIdx) return;
-      if (typeof ctx.equipOwner !== 'number' || ctx.equipOwner < 0 || ctx.equipOwner === ctx.cardOwner) return;
+      if (!vomGegnerGetroffen('onEquipGained', ctx)) return;
       tryFire(ctx);
+    },
+    // Der Gegner übernimmt Stellan: gemeldet wird nach dem Wechsel, betroffen war er vorher — der bisherige Kontrolleur platziert.
+    onTakeControl: async (ctx) => {
+      if (getroffenVon('onTakeControl', ctx, ctx.cardOriginalOwner, ctx.card.heroIdx) == null) return;
+      if (ctx._engine.heroZonenGeschuetzt(ctx.cardOriginalOwner, ctx.card.heroIdx)) return;   // Charme 3: auch seine Support Zones sind unberührbar
+      tryFire(fuerSpieler(ctx, ctx.originalOwnerPi));
     },
   },
 };

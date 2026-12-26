@@ -27,6 +27,101 @@ const { areaTargetId, supportAbilityZiel } = require('./_targeting-shared');
 
 const SUN_BEAM_MAX = 3;
 
+/** Wählbare Karten (`targets`, Darions Equip-Stapel ein Ziel je Platz) und wie viele davon beim Weggehen einen eigenen Tokenplatz räumen (`eigenePlaetze`). */
+function sammleZiele(engine, pi) {
+  const gs = engine.gs;
+  // ── Collect legal targets across every non-Hero board zone ──
+  // We mirror The Yeeting's `_collectBoardTargets` ID convention so the
+  // existing frontend click handlers for support/ability/permanent slots
+  // light up without any board-side changes (area targeting does need
+  // a small frontend addition — see app-board.jsx).
+  //
+  // Targets in the caster's OWN support zone are tagged ownSupport:true.
+  // The Pollution-archetype targeting rule (see below) exempts those
+  // from the "free-zone" cap because destroying them immediately opens
+  // a slot for the Pollution Token that would be placed in return.
+  const targets = [];
+  const seenInstIds = new Set();
+  let ownSupportAvailable = 0;
+  for (const inst of engine.cardInstances) {
+    if (seenInstIds.has(inst.id)) continue;
+    if (inst.zone === 'support' && engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero
+    if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
+    if (inst.counters?.immovable) continue; // can't be destroyed → don't offer
+    // Als Ruling (Al 26.10.): Pollution Tokens und verdeckte Surprises sind wählbar (früher: `inst.faceDown` / Token ausgeschlossen).
+
+    if (inst.zone === 'support') {
+      // 25.10.2026 (Xal-Runde 4): eine Ability in einer Support Zone ist eine ABILITY — ein Stapel ist EIN Ziel, getroffen wird seine oberste Kopie
+      // (`supportAbilityZiel`). Nur eine Stufe-1-Ability gibt ihren Slot frei; bei höherem Stapel bleibt er belegt und schafft keinen Platz für ein Token.
+      const sa = supportAbilityZiel(engine, inst);
+      if (sa !== undefined) {
+        if (sa) {
+          const eigen = istTokenPlatz(gs, pi, engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot);
+          const schafftPlatz = eigen && sa.level <= 1; // stufe-ok: Ability-Stapel, kein Spell
+          if (schafftPlatz) ownSupportAvailable++;
+          targets.push({ ...sa, ownSupport: schafftPlatz });
+        }
+        seenInstIds.add(inst.id);
+        continue;
+      }
+      // Zählt nur, ob die geräumte ZONE einen eigenen Pollution Token aufnehmen kann (Hero dauerhaft
+      // unter meiner Kontrolle) — nicht, wem die Karte darin gehört.
+      const seite = engine.physicalSide(inst);
+      const isOwnSupport = istTokenPlatz(gs, pi, seite, inst.heroIdx, inst.zoneSlot);
+      if (isOwnSupport) ownSupportAvailable++;
+      targets.push({
+        id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
+        type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+        cardName: inst.name, cardInstance: inst, _cardInstance: inst,
+        ownSupport: isOwnSupport,
+      });
+    } else if (inst.zone === 'ability') {
+      // Only the top card of an ability stack is targetable.
+      const slot = gs.players[inst.owner]?.abilityZones?.[inst.heroIdx]?.[inst.zoneSlot] || [];
+      if (slot.length > 0 && slot[slot.length - 1] !== inst.name) continue;
+      // Ein Stapel gleichnamiger Karten (Ability Lv 2/3) hat mehrere Instanzen im selben Platz: EIN Ziel je Stapel (eindeutige ID), und zwar die letzte (= oberste) Kopie — wie `supportAbilitySpitze`.
+      const _abId = `ability-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`;
+      const _abErst = targets.find(x => x.id === _abId);
+      if (_abErst) { _abErst.cardInstance = inst; _abErst._cardInstance = inst; continue; }
+      targets.push({
+        id: _abId,
+        type: 'ability', owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
+        cardName: inst.name, cardInstance: inst, _cardInstance: inst,
+      });
+    } else if (inst.zone === 'permanent') {
+      targets.push({
+        id: `perm-${inst.owner}-${inst.counters?.permId || inst.id}`,
+        type: 'perm', owner: inst.owner, heroIdx: -1,
+        cardName: inst.name, cardInstance: inst, _cardInstance: inst,
+      });
+    } else if (inst.zone === 'area') {
+  // ★ v1054: JEDE Area der Zone ist ihr eigenes Ziel. Der frühere
+  // Filter auf den obersten Eintrag stammt aus der Zeit, als eine
+  // Seite nur eine Area halten konnte — seit „Spatial Crevice"
+  // machte er die unteren unauswählbar, und die Wahl landete
+  // stumm auf der obersten. Die ID trägt den Stapelplatz.
+      const areaArr = gs.areaZones?.[inst.owner] || [];
+      const stapelPlatz = areaArr.indexOf(inst.name);
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
+      targets.push({
+        id: areaTargetId(inst.owner, stapelPlatz),
+        type: 'area', owner: inst.owner, heroIdx: -1,
+        cardName: inst.name, cardInstance: inst, _cardInstance: inst,
+      });
+    } else if (inst.zone === 'surprise') {
+      // Als Ruling (Al 26.10.): auch VERDECKTE Surprises (Client-ID wie die übrigen „not a Hero"-Sammler: `surprise-<Seite>-<Held>`); der Name wird dem
+      // Wähler maskiert (`potionTargetingFuer`). Eine Surprise belegt keine Support Zone — räumt also keinen Platz für ein Token frei.
+      targets.push({
+        id: `surprise-${inst.owner}-${inst.heroIdx}`,
+        type: 'surprise', owner: inst.owner, heroIdx: inst.heroIdx,
+        cardName: inst.name, cardInstance: inst, _cardInstance: inst,
+      });
+    }
+    seenInstIds.add(inst.id);
+  }
+  return { targets: require('./_equip-stack-shared').gruppiereZiele(targets), eigenePlaetze: ownSupportAvailable };   // ★ Darion: ein Equip-Stapel ist EIN Ziel je Platz (die Rueckfrage „welches Equip?" stellt die Engine); unzulaessige Karten (z. B. `immovable`) nennt sie nicht.
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -39,100 +134,20 @@ module.exports = {
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   placesPollutionTokens: true,
 
+  /** Grau ohne Ziel oder wenn kein Token Platz hätte (Entscheidung 177, Spielgestalter 26.12.2026). */
+  spellPlayCondition(gs, pi, engine) {
+    if (!engine) return true;
+    const { targets, eigenePlaetze } = sammleZiele(engine, pi);
+    return targets.length > 0 && countFreeZones(gs, pi) + eigenePlaetze > 0;
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
       const gs = ctx.gameState;
       const pi = ctx.cardOwner;
 
-      // ── Collect legal targets across every non-Hero board zone ──
-      // We mirror The Yeeting's `_collectBoardTargets` ID convention so the
-      // existing frontend click handlers for support/ability/permanent slots
-      // light up without any board-side changes (area targeting does need
-      // a small frontend addition — see app-board.jsx).
-      //
-      // Targets in the caster's OWN support zone are tagged ownSupport:true.
-      // The Pollution-archetype targeting rule (see below) exempts those
-      // from the "free-zone" cap because destroying them immediately opens
-      // a slot for the Pollution Token that would be placed in return.
-      const targets = [];
-      const seenInstIds = new Set();
-      let ownSupportAvailable = 0;
-      for (const inst of engine.cardInstances) {
-        if (seenInstIds.has(inst.id)) continue;
-        if (inst.zone === 'support' && engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero
-        if (inst.counters?.immovable) continue; // can't be destroyed → don't offer
-        // Als Ruling (Al 26.10.): Pollution Tokens und verdeckte Surprises sind wählbar (früher: `inst.faceDown` / Token ausgeschlossen).
-
-        if (inst.zone === 'support') {
-          // 25.10.2026 (Xal-Runde 4): eine Ability in einer Support Zone ist eine ABILITY — ein Stapel ist EIN Ziel, getroffen wird seine oberste Kopie
-          // (`supportAbilityZiel`). Nur eine Stufe-1-Ability gibt ihren Slot frei; bei höherem Stapel bleibt er belegt und schafft keinen Platz für ein Token.
-          const sa = supportAbilityZiel(engine, inst);
-          if (sa !== undefined) {
-            if (sa) {
-              const eigen = istTokenPlatz(gs, pi, engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot);
-              const schafftPlatz = eigen && sa.level <= 1; // stufe-ok: Ability-Stapel, kein Spell
-              if (schafftPlatz) ownSupportAvailable++;
-              targets.push({ ...sa, ownSupport: schafftPlatz });
-            }
-            seenInstIds.add(inst.id);
-            continue;
-          }
-          // Zählt nur, ob die geräumte ZONE einen eigenen Pollution Token aufnehmen kann (Hero dauerhaft
-          // unter meiner Kontrolle) — nicht, wem die Karte darin gehört.
-          const seite = engine.physicalSide(inst);
-          const isOwnSupport = istTokenPlatz(gs, pi, seite, inst.heroIdx, inst.zoneSlot);
-          if (isOwnSupport) ownSupportAvailable++;
-          targets.push({
-            id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
-            type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-            cardName: inst.name, cardInstance: inst, _cardInstance: inst,
-            ownSupport: isOwnSupport,
-          });
-        } else if (inst.zone === 'ability') {
-          // Only the top card of an ability stack is targetable.
-          const slot = gs.players[inst.owner]?.abilityZones?.[inst.heroIdx]?.[inst.zoneSlot] || [];
-          if (slot.length > 0 && slot[slot.length - 1] !== inst.name) continue;
-          // Ein Stapel gleichnamiger Karten (Ability Lv 2/3) hat mehrere Instanzen im selben Platz: EIN Ziel je Stapel (eindeutige ID), und zwar die letzte (= oberste) Kopie — wie `supportAbilitySpitze`.
-          const _abId = `ability-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`;
-          const _abErst = targets.find(x => x.id === _abId);
-          if (_abErst) { _abErst.cardInstance = inst; _abErst._cardInstance = inst; continue; }
-          targets.push({
-            id: _abId,
-            type: 'ability', owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-            cardName: inst.name, cardInstance: inst, _cardInstance: inst,
-          });
-        } else if (inst.zone === 'permanent') {
-          targets.push({
-            id: `perm-${inst.owner}-${inst.counters?.permId || inst.id}`,
-            type: 'perm', owner: inst.owner, heroIdx: -1,
-            cardName: inst.name, cardInstance: inst, _cardInstance: inst,
-          });
-        } else if (inst.zone === 'area') {
-      // ★ v1054: JEDE Area der Zone ist ihr eigenes Ziel. Der frühere
-      // Filter auf den obersten Eintrag stammt aus der Zeit, als eine
-      // Seite nur eine Area halten konnte — seit „Spatial Crevice"
-      // machte er die unteren unauswählbar, und die Wahl landete
-      // stumm auf der obersten. Die ID trägt den Stapelplatz.
-          const areaArr = gs.areaZones?.[inst.owner] || [];
-          const stapelPlatz = areaArr.indexOf(inst.name);
-          if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
-          targets.push({
-            id: areaTargetId(inst.owner, stapelPlatz),
-            type: 'area', owner: inst.owner, heroIdx: -1,
-            cardName: inst.name, cardInstance: inst, _cardInstance: inst,
-          });
-        } else if (inst.zone === 'surprise') {
-          // Als Ruling (Al 26.10.): auch VERDECKTE Surprises (Client-ID wie die übrigen „not a Hero"-Sammler: `surprise-<Seite>-<Held>`); der Name wird dem
-          // Wähler maskiert (`potionTargetingFuer`). Eine Surprise belegt keine Support Zone — räumt also keinen Platz für ein Token frei.
-          targets.push({
-            id: `surprise-${inst.owner}-${inst.heroIdx}`,
-            type: 'surprise', owner: inst.owner, heroIdx: inst.heroIdx,
-            cardName: inst.name, cardInstance: inst, _cardInstance: inst,
-          });
-        }
-        seenInstIds.add(inst.id);
-      }
+      const { targets, eigenePlaetze: ownSupportAvailable } = sammleZiele(engine, pi);
 
       // ── Pollution-cap rule ──
       // Every destroyed card places a Pollution Token into one of the
@@ -144,8 +159,7 @@ module.exports = {
       //     they're uncapped beyond the card's natural 3-target max.
       // Total selection ceiling becomes min(3, F + ownSupportAvailable).
       const freeZones = countFreeZones(gs, pi);
-      // ★ Darion: ein Equip-Stapel ist EIN Ziel je Platz (die Rueckfrage „welches Equip?" stellt die Engine); unzulaessige Karten (z. B. `immovable`) nennt sie nicht.
-      targets.splice(0, targets.length, ...require('./_equip-stack-shared').gruppiereZiele(targets));
+      if (freeZones === 0) for (const t of targets) if (!t.ownSupport) t.ineligible = true;   // kein Platz für ihren Token: nur eigene Support-Karten, die ihren Platz räumen
       // W5b-B5 (Al, Welle 5; wie die übrigen Destruction-Zauber unter Ida): Idas Held „can never hit more than 1 target
       // with a Destruction Spell" – höchstens EIN Ziel (und damit höchstens 1 Pollution Token).
       const idaEinzel = !!ctx._engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx)?.forcesSingleTarget;

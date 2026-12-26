@@ -206,7 +206,9 @@ async function doJumpCascade(engine, pi) {
       owner: pi,
       cardType: 'Attack',
       goldCost: 0,
+      beschwoerer: { seite, heroIdx: heroIdxCapture },   // fällt der Anwender in der Kette aus, fizzelt sie (Entscheidung 192)
       resolve: async () => {
+        engine._rxRahmenAuf('Jump in the River', pi, { casterIdx: heroIdxCapture, seiten: [seite] });
         // Play water splash animation
         engine._broadcastEvent('play_zone_animation', {
           type: 'water_splash', owner: seite, heroIdx: heroIdxCapture, zoneSlot: -1,
@@ -228,7 +230,7 @@ async function doJumpCascade(engine, pi) {
     // Ablage, auch negiert — außer der Negierer nimmt oder löscht sie (Reverse Trap, Lunar Eclipse)
     if (!(await engine.hookReaktionGeraubt(pi, 'Jump in the River', chainResult, q))) engine.legeInStapel(engine._rxAblagePs(ps, 'Jump in the River', q), 'discard', 'Jump in the River');   // W63c
 
-    if (chainResult.negated) {
+    if (chainResult.negated || chainResult.fizzled) {
       engine.log('jump_negated', { player: ps.username, hero: hero.name });
     } else {
       // Only record cooldown + mark used if NOT negated

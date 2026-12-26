@@ -82,6 +82,7 @@ function refundTrigger(ctx) {
 }
 
 module.exports = {
+  wirktAlsGewirkteForm: true,   // True Form: es zählt die Form beim Wirken (Entscheidung 213, `engine._formBeimWirken`)
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
@@ -138,8 +139,6 @@ module.exports = {
       // alle kontrollierten Helden, physisch adressiert.
       for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
         if (!h?.name || h.hp <= 0) continue;
-        // Only meaningful if the target isn't already at full HP — but the
-        // card text doesn't gate on that; let the player still pick.
         targets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
       }
       for (const inst of engine.cardInstances) {
@@ -154,13 +153,16 @@ module.exports = {
           cardName: inst.name, cardInstance: inst,
         });
       }
-      if (targets.length === 0) return;
+      const healSource = { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Wirkers
+      const legal = targets.filter(t => engine.heilZielLegal(t, healSource, healAmt));   // Entscheidung 178: volle HP sind kein Ziel; ohne legales Ziel keine Frage
+      if (legal.length === 0) return;
 
       // Reserve the once-per-turn slot up front so concurrent reaction
       // chains can't double-fire (refunded below if the player cancels).
       markTriggered(ctx);
 
-      const picked = await engine.promptEffectTarget(pi, targets, {
+      const picked = await engine.promptEffectTarget(pi, legal, {
+        isHealing: true,
         maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
         title: CARD_NAME,
         description: `Heal a target you control by ${healAmt}.`,
@@ -175,13 +177,11 @@ module.exports = {
         refundTrigger(ctx);
         return;
       }
-      const target = targets.find(t => t.id === picked[0]);
+      const target = legal.find(t => t.id === picked[0]);
       if (!target) {
         refundTrigger(ctx);
         return;
       }
-
-      const healSource = { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Wirkers
 
       if (target.type === 'hero') {
         const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];

@@ -10,15 +10,17 @@
 //  • Activated effect (creatureEffect, free, multi-mode):
 //
 //    – MAIN: declare a card-type bucket and make your opponent
-//      choose N cards of that type from their deck (or potion deck,
-//      for "Potion") and add them to your hand. N = number of
-//      "Sparkfly" Creatures you control.
+//      choose N cards of that type from their deck and add them to
+//      your hand. N = number of "Sparkfly" Creatures you control.
+//      „Their deck" ist NUR das Main Deck: Karten im Potion Deck zählen
+//      nicht, auch nicht für „Potion" (dort zählen nur Potions im Main
+//      Deck, Nicolas). Entscheidung 182, Spielgestalter 26.12.2026.
 //
 //      Buckets:
 //        • Attack/Spell/Creature  (combined — covers all three types)
 //        • Ability
 //        • Artifact
-//        • Potion                 (drawn from potionDeck)
+//        • Potion                 (im Main Deck)
 //        • Hero                   (covers "Hero" and "Ascended Hero")
 //
 //      Each card added this way is tagged with `originalOwner = oppIdx`
@@ -72,12 +74,11 @@ const CARD_NAME = QUEEN_NAME;
 const TYPE_BUCKETS = [
   { id: 'attack-spell-creature', label: 'Attack / Spell / Creature',
     // Artifact Creatures sind im Deck BEIDES: Artifact und Creature (Als Ruling 9.10.).
-    matches: cd => ['Attack', 'Spell', 'Creature'].includes(cd?.cardType) || isArtifactCreature(cd),
-    deck: 'main' },
-  { id: 'ability',  label: 'Ability',  matches: cd => cd?.cardType === 'Ability',  deck: 'main' },
-  { id: 'artifact', label: 'Artifact', matches: cd => cd?.cardType === 'Artifact', deck: 'main' },
-  { id: 'potion',   label: 'Potion',   matches: cd => cd?.cardType === 'Potion',   deck: 'potion' },
-  { id: 'hero',     label: 'Hero',     matches: cd => cd?.cardType === 'Hero' || cd?.cardType === 'Ascended Hero', deck: 'main' },
+    matches: cd => ['Attack', 'Spell', 'Creature'].includes(cd?.cardType) || isArtifactCreature(cd) },
+  { id: 'ability',  label: 'Ability',  matches: cd => cd?.cardType === 'Ability' },
+  { id: 'artifact', label: 'Artifact', matches: cd => cd?.cardType === 'Artifact' },
+  { id: 'potion',   label: 'Potion',   matches: cd => cd?.cardType === 'Potion' },
+  { id: 'hero',     label: 'Hero',     matches: cd => cd?.cardType === 'Hero' || cd?.cardType === 'Ascended Hero' },
 ];
 
 /**
@@ -237,7 +238,7 @@ module.exports = {
       for (const opt of options) {
         const bucket = TYPE_BUCKETS.find(b => b.id === opt.id);
         if (!bucket) continue;
-        const pile = bucket.deck === 'potion' ? (oppPs.potionDeck || []) : (oppPs.mainDeck || []);
+        const pile = oppPs.mainDeck || [];
         let n = 0;
         for (const name of pile) {
           const cd = cardDB[name];
@@ -404,13 +405,10 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   const bucket = TYPE_BUCKETS.find(b => b.id === choice.optionId);
   if (!bucket) return false;
 
-  // 2) Filter opp's deck (main vs potion) by the bucket.
+  // 2) Filter opp's main deck by the bucket.
   const cardDB = engine._getCardDB();
-  // Potions liegen im Potion Deck, bei Nicolas auch im Hauptdeck — beides ist „their deck".
-  const imPotionDeck = bucket.deck === 'potion' ? new Set(oppPs.potionDeck || []) : new Set();
-  const sourcePile = [...(bucket.deck === 'potion' ? (oppPs.potionDeck || []) : []), ...(oppPs.mainDeck || [])];
   const matchingNames = [];
-  for (const name of sourcePile) {
+  for (const name of (oppPs.mainDeck || [])) {
     const cd = cardDB[name];
     if (!cd) continue;
     if (!bucket.matches(cd)) continue;
@@ -421,7 +419,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   const pickCount = Math.min(N, matchingNames.length);
   if (pickCount === 0) {
     engine.log('sparkfly_queen_no_match', {
-      player: ps.username, type: bucket.label, deck: bucket.deck,
+      player: ps.username, type: bucket.label,
     });
     engine.sync();
     return true; // The mode still resolved (player committed) — burn the per-mode HOPT.
@@ -433,7 +431,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   for (const n of matchingNames) counts[n] = (counts[n] || 0) + 1;
   const gallery = Object.keys(counts)
     .sort((a, b) => a.localeCompare(b))
-    .map(name => ({ name, source: imPotionDeck.has(name) ? 'potion' : 'deck', count: counts[name] }));
+    .map(name => ({ name, source: 'deck', count: counts[name] }));
 
   // Reveal Queen / declared type to opponent.
   const oppSid = oppPs.socketId;
@@ -451,7 +449,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     selectCount: pickCount,
     minSelect: pickCount,
     title: CARD_NAME,
-    description: `Choose ${pickCount} ${bucket.label} card${pickCount > 1 ? 's' : ''} from your ${gallery.every(k => k.source === 'potion') ? 'Potion ' : ''}deck. They will be added to your opponent's hand.`,
+    description: `Choose ${pickCount} ${bucket.label} card${pickCount > 1 ? 's' : ''} from your deck. They will be added to your opponent's hand.`,
     confirmLabel: '📤 Hand over',
     confirmClass: 'btn-warning',
     cancellable: false,
@@ -492,16 +490,12 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
   if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
   if (!ps._handLevelOffsetHeroFilter) ps._handLevelOffsetHeroFilter = {};
   const queenHostHeroIdx = inst.heroIdx;
-  const gemischt = new Set();
   const genommen = [];
+  let entnommen = false;
 
   for (const name of accepted) {
-    const ausPotionDeck = bucket.deck === 'potion' && (oppPs.potionDeck || []).includes(name);
-    const sourceArr = ausPotionDeck ? oppPs.potionDeck : oppPs.mainDeck;
-    const srcIdx = sourceArr.indexOf(name);
-    if (srcIdx < 0) continue; // race — already gone
-    gemischt.add(ausPotionDeck ? 'potion' : 'main');
-    sourceArr.splice(srcIdx, 1);
+    if (!engine.takeFromPileSync(oppPs, 'deck', name, { source: CARD_NAME, sourceOwner: pi })) continue; // race — already gone
+    entnommen = true;
     const newInst = await engine.handZugangFenster(ps, name, { source: CARD_NAME, originalOwner: oi });
     if (!newInst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
     const newHandIdx = engine.handPlatzVon(pi, name, newInst);   // nicht das Handende: Albrecht kann beim Zugang schon gezogen haben
@@ -525,15 +519,14 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     }
 
     // Cross-player flight animation: card flies from the OPPONENT'S
-    // deck pile (main vs potion picks the pile selector) into the
-    // CASTER'S hand. `play_pile_transfer` with separate fromOwner /
+    // deck pile into the CASTER'S hand. `play_pile_transfer` with separate fromOwner /
     // toOwner is what makes this paint cross-side rather than the
     // default "from receiver's hand" auto-detect would do.
     engine._broadcastEvent('play_pile_transfer', {
       fromOwner: oi,
       toOwner: pi,
       cardName: name,
-      from: ausPotionDeck ? 'potionDeck' : 'deck',
+      from: 'deck',
       to: 'hand',
       toHandIdx: newHandIdx,
     });
@@ -549,7 +542,7 @@ async function runMainEffect(ctx, engine, gs, pi, oi, inst) {
     await engine._delay(200);
   }
 
-  for (const stapel of gemischt) engine.shuffleDeck(oi, stapel);
+  if (entnommen) engine.shuffleDeck(oi);
   // Lilly („add a card from your opponent's deck … to your hand"): je Karte, erst wenn alle liegen — ihr Zug darf die Hand nicht mitten in der Übergabe verschieben.
   for (const cardName of genommen) await engine.runHooks('onCardTakenFromOpponent', { takerPi: pi, fromZone: 'deck', cardName });
 
@@ -578,7 +571,7 @@ async function runArchitectGift(ctx, engine, gs, pi, oi) {
 
   // Draw clamped to actual deck size; actionDrawCards already handles
   // hand-lock / mill-out gracefully.
-  const drawn = await engine.actionDrawCards(pi, need, { source: CARD_NAME });
+  const drawn = await engine.actionDrawCards(pi, need, { source: CARD_NAME, bis: oppHand });
   engine.log('sparkfly_queen_architect_draw', {
     player: ps.username, drew: drawn?.length || 0, target: oppHand,
   });

@@ -26,15 +26,9 @@ const MANIFEST_HALF_MS = 1250;
 module.exports = {
   activeIn: ['support'],
 
-  // ── CPU: Confirm-Prompts pauschal bejahen (Barker-Bugklasse) ──────
-  // onTurnEnd-Confirm (plan-loser Turn-Grenzen-Kontext).
-  // Ohne Intercept declined der Brain-Default cancellable Confirms in
-  // plan-losen Kontexten und der Effekt verpufft still. Der generic-
-  // Dispatch lädt dieses Skript nur für Prompts mit dem eigenen
-  // Kartentitel — Pauschal-Confirm ist damit korrekt gescopet.
+  // CPU: die eigene Schlange trifft die Heroes.
   cpuResponse(engine, kind, promptData) {
-    if (kind !== 'generic') return undefined;
-    if (promptData?.type === 'confirm') return { confirmed: true };
+    if (kind === 'generic' && promptData?.type === 'optionPicker' && promptData.title === CARD_NAME) return { optionId: 'heroes' };
     return undefined;
   },
 
@@ -97,16 +91,19 @@ async function fireGroupChoice(ctx, damage, postPromptReveal = false) {
   const oppPs = engine.gs.players[oppIdx];
   if (!oppPs) return;
 
-  const heroesPick = await engine.promptGeneric(pi, {
-    type: 'confirm',
+  // „all Heroes … OR all Creatures …": eine Wahl zwischen zwei Effekten — die trifft Gerrymander (Entscheidung 172, Spielgestalter 26.12.2026).
+  const wahl = await engine.promptGeneric(pi, {
+    type: 'optionPicker',
     title: CARD_NAME,
-    message: `Deal ${damage} damage to all ${oppPs.username}'s Heroes? (Cancel = hit Creatures instead.)`,
-    confirmLabel: '🔥 Heroes',
-    confirmClass: 'btn-danger',
-    cancelLabel: '🔥 Creatures',
-    cancellable: true,
+    description: `Deal ${damage} damage to all Heroes OR all Creatures ${oppPs.username} controls.`,
+    options: [
+      { id: 'heroes', label: '🔥 Heroes' },
+      { id: 'creatures', label: '🔥 Creatures' },
+    ],
+    cancellable: false,
+    gerrymanderEligible: true,
   });
-  const target = heroesPick ? 'heroes' : 'creatures';
+  const target = wahl?.optionId === 'creatures' ? 'creatures' : 'heroes';
 
   // Opponent + spectator reveal AFTER the controller commits to a
   // target group — keeps the AoE direction a surprise until the

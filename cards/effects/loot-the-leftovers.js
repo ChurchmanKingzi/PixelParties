@@ -10,7 +10,8 @@
 //  hand-steal helper so all stealing effects
 //  stay in sync.
 //
-//  Condition: opponent must have 2+ cards in hand.
+//  Condition: opponent must have 2+ cards in hand. „Choose 2 random cards" heißt nicht „up to 2": sinkt die Gegnerhand zwischen Aktivieren und Auflösen
+//  (Kettenfenster, Ambush the Scout) unter 2, fizzelt die Karte sichtbar und nimmt nichts (Entscheidung 176, Spielgestalter 26.12.2026).
 // ═══════════════════════════════════════════
 
 const { opponentOfGs } = require('./_opp');
@@ -67,18 +68,24 @@ module.exports = {
     const gs = engine.gs;
     const oppIdx = engine.opponentOf(pi);
     const oppPs = gs.players[oppIdx];
-    if (!oppPs || engine._handIndizesOhneAufloesende(oppPs).length < 2) return;
+    if (!oppPs) return;
+    const fizzelt = async () => {
+      engine.log('loot_the_leftovers_fizzle', { player: gs.players[pi].username });
+      await engine.zeigeFizzle('Loot the Leftovers', { playerIdx: pi, grund: 'not_enough_cards' });
+    };
+    if (engine._handIndizesOhneAufloesende(oppPs).length < 2) return fizzelt();
 
     // Show card to both players
     engine._broadcastEvent('card_reveal', {
       cardName: 'Loot the Leftovers', playerIdx: pi,
     });
 
-    await engine.actionStealFromHand(pi, {
-      count: 2,
+    const r = await engine.actionStealFromHand(pi, {
+      count: 2, genau: true,
       title: 'Loot the Leftovers',
       sourceName: 'Loot the Leftovers', verschachtelt: true,   // mitten im Reaktionsfenster: Ambush the Scout darf antworten
       cancellable: false, // Reaction resolves once — no backing out.
     });
+    if (r?.fizzled && !r.negated && !engine.handZugangGesperrt(pi) && engine._handIndizesOhneAufloesende(oppPs).length < 2) await fizzelt();   // im Reaktionsfenster unter 2 gefallen
   },
 };

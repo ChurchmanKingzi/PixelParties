@@ -28,6 +28,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Mana Absorbing Crystal';
+const { bullen, bullVon } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const SELF_DAMAGE = 200;
 
 module.exports = {
@@ -75,7 +76,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): „a Hero you control" = `getControlledHeroTargets`.
-    if (engine) return engine.getControlledHeroTargets(pi).length > 0;
+    if (engine) return engine.getControlledHeroTargets(pi).length > 0 || bullen(engine, pi).length > 0;
     return (ps.heroes || []).some(h => h?.name && h.hp > 0);
   },
 
@@ -89,7 +90,7 @@ module.exports = {
 
     // Build target list: every alive Hero we CONTROL (W28a: abgegebener eigener Held nein, uebernommener Gegnerheld ja; `owner` = Brettseite).
     // W31a (Al, 22.10.2026: „temporäre Heroes sind mögliche Ziele, auch wenn der Schaden verpufft"): auch ein temporär übernommener (Charme-)Gegnerheld ist Ziel; der Schaden verpufft.
-    const targets = engine.getControlledHeroTargets(pi);
+    const targets = [...engine.getControlledHeroTargets(pi), ...bullen(engine, pi)];
     if (targets.length === 0) return false;
 
     const selected = await engine.promptEffectTarget(pi, targets, {
@@ -104,15 +105,17 @@ module.exports = {
     const target = targets.find(t => t.id === selected[0]);
     if (!target) return false;
 
-    const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
-    if (!hero?.name || hero.hp <= 0) return false;
+    const bull = bullVon(engine, target);
+    const hero = bull || gs.players[target.owner]?.heroes?.[target.heroIdx];
+    if (!hero?.name || (!bull && hero.hp <= 0)) return false;
 
     const source = { name: CARD_NAME, owner: pi, heroIdx: -1 };
     engine._broadcastEvent('play_zone_animation', {
-      type: 'red_cut', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1,
+      type: 'red_cut', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: bull ? bull.zoneSlot : -1,
     });
     await engine._delay(300);
-    await engine.actionDealDamage(source, hero, SELF_DAMAGE, 'other', {
+    if (bull) await engine.actionDealCreatureDamage(source, bull, SELF_DAMAGE, 'other', { sourceOwner: pi, selfInflicted: true, festesZiel: true });
+    else await engine.actionDealDamage(source, hero, SELF_DAMAGE, 'other', {
       _skipReactionCheck: true, selfInflicted: true,
       festesZiel: true,   // Selbstkosten (Als Ruling 9.10.)
     });

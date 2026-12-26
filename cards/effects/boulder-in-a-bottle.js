@@ -202,6 +202,7 @@ module.exports = {
     }
     if (uebrige.length > 0) await engine._delay(620);
 
+    engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
     // „occupies all free Support Zones of the corresponding Hero"
     const ctx = engine._createContext(inst, {});
     multizone.claimZones(ctx, 'boulder_zones_claimed');

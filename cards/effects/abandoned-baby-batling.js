@@ -95,6 +95,7 @@ async function reagiere(ctx) {
     confirmLabel: '🦇 Summon!',
     cancelLabel: 'No',
     cancellable: true,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
     _batling: { amount: betrag, hp: hero.hp },
   });
   if (!confirmed || confirmed.cancelled === true || confirmed.confirmed === false) return;

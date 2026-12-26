@@ -32,7 +32,9 @@ const CARD_NAME = 'Idej Projector';
 // Chain links the Projector may react to — opponent's Attack / Spell /
 // Creature EFFECT (Hero effects, Abilities, Artifacts, Potions are excluded.)
 // Ein aktiver Kreatureneffekt ist das Kettenglied `CreatureEffect` (server.js, _engine.js); `Creature` ist das bloße Ausspielen der Kreatur — kein Effekt, kein Angebot.
-const REACTABLE_TYPES = ['Attack', 'Spell', 'CreatureEffect'];
+// Entscheidung 165 (Spielgestalter 26.12.2026: „Ja, darf er"): auch auf Einsatz-Effekte („When you summon this Creature …": Icy Slime, Deepsea Werewolf) — Glied `SummonEffect`, nach der Zielwahl, vor
+// der Wirkung (`reactsToSummonEffect`); eine Projection, die er anlegt, kann den Schaden also noch abfangen.
+const REACTABLE_TYPES = ['Attack', 'Spell', 'CreatureEffect', 'SummonEffect'];
 /** Die Aktivierung einer Surprise-CREATURE ist ein Creature-Effekt (wie Jumper Spider sie sieht); Spell-/Attack-Surprises stehen danach noch als `Spell`/`Attack` in der Kette (nur dort fragen). */
 const istCreatureSurprise = (engine, link) => !!link.isSurpriseActivation && engine._getCardDB()[link.cardName]?.cardType === 'Creature';
 
@@ -53,7 +55,7 @@ function projectionSources(ps, engine, pi) {
  */
 function eligibleIdejHeroes(engine, pi) {
   return engine.heroesControlledBy(pi)
-    .filter(({ physOwner, heroIdx, hero }) => hero.hp > 0 && isIdejHero(hero.name, engine)
+    .filter(({ physOwner, heroIdx, hero }) => hero.hp > 0 && isIdejHero(hero.name, engine) && !engine.heldUnwaehlbar(physOwner, heroIdx)
       && (physOwner === pi || engine.kontrollRechte(physOwner, heroIdx).ausruesten)
       && freeSupportSlots(engine.gs.players[physOwner], heroIdx).length > 0)
     .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, name: hero.name }));
@@ -76,6 +78,7 @@ module.exports = {
   isTargetingArtifact: true,   // keep out of creature / equipment paths
   proactivePlay: true,         // Reaction subtype — opt into proactive play
   isReaction: true,            // …and chain-reaction eligible
+  reactsToSummonEffect: true,
   reactsToSurpriseActivation: true,   // öffnet das Fenster auch bei Surprise-Creatures (Cybug ANTS, Jumper Spider …)
 
   // Proactive gate.

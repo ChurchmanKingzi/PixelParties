@@ -21,7 +21,9 @@
 //    bei `expiresAtTurn` = jetziger Zug + 2 im Zug des Anwenders —
 //    `gs.turn` zaehlt Spielerzuege, der eigene naechste Zug ist +2).
 //    Nicht `selfInflicted`: das ist gegnerischer Zwang, die CC-Immunitaet
-//    nach Ablauf gilt.
+//    nach Ablauf gilt — auch gegen Locke selbst (Entscheidung 163,
+//    Spielgestalter 26.12.2026): dieselbe Creature laesst sich, wie ein
+//    Hero, nicht in zwei aufeinanderfolgenden Zuegen negieren.
 //  · „once per turn": ein Turn-Start-Trigger feuert je Zug einmal; das
 //    HOPT ist trotzdem gestempelt, falls der Zugbeginn je doppelt laeuft.
 // ═══════════════════════════════════════════
@@ -74,6 +76,9 @@ module.exports = {
           expiresAtTurn: gs.turn + 2, expiresForPlayer: pi, fristBeginn: true,   // W68a: „until the beginning of your next turn" (ein übersprungener Zug beendet sie nicht)
           effectOnly: true,   // W4a (Al): Text sagt nur "effects are negated" -> leichte Form, Abilities laufen weiter
         });
+      } else if (target.cardInstance && !engine.canApplyCreatureStatus(target.cardInstance, 'negated', { name: CARD_NAME, owner: pi }, { gwSourceOwner: pi })) {
+        // Entscheidung 163 (Spielgestalter 26.12.2026): war ihre Negierung gerade erst abgelaufen, ist auch eine Creature noch immun (`cc_immune`) — wie ein Hero verpufft die Wahl
+        engine.log('status_blocked', { target: target.cardInstance.name, status: 'negated', reason: 'immune' });
       } else if (target.cardInstance) {
         await engine.actionNegateCreature(target.cardInstance, CARD_NAME, {
           expiresAtTurn: gs.turn + 2, expiresForPlayer: pi, fristBeginn: true,

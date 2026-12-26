@@ -51,7 +51,7 @@ const SZENEN = {
   // Learning: ein Nein gilt nur für diesen Spell, das Einmal-Limit ist erst mit der Wahl verbraucht
   learningNein: async () => {
     const r = [], FR = x3('Friendship');
-    for (const ja of [0, 1]) { const g = await game({ hand: ['Heal', 'Burning Finger', 'Love Shot', 'Poison Pollen'], heroes: [{ name: 'Beato, the Butterfly Witch', abil: [x3('Learning'), FR] }] }, {}, { phase: 3 });
+    for (const ja of [0, 1]) { const g = await game({ hand: ['Heal', 'Burning Finger', 'Love Shot', 'Poison Pollen'], heroes: [{ name: 'Beato, the Butterfly Witch', hp: 200, abil: [x3('Learning'), FR] }] }, {}, { phase: 3 });
       await g.run(g.e.runHooks('onGameStart', { _skipReactionCheck: true })); g.on(/Learning/, 'no'); if (ja) g.on(/Learning/, (ep) => { r.gew = g.ps[0].hand[ep.eligibleIndices[0]]; return { handIndex: ep.eligibleIndices[0], cardName: r.gew }; }); g.on(/Learning/, 'no', { always: true });
       await g.play(0, 'Heal', { hero: 0 }); const a = zahl(g, /Learning/); await g.play(0, 'Burning Finger', { hero: 0 }); r.push([a, zahl(g, /Learning/) - a, !!r.gew && g.ps[0].discardPile.includes(r.gew), Object.keys(g.gs.hoptUsed || {}).some(k => k.startsWith('learning:'))]); }
     return r;

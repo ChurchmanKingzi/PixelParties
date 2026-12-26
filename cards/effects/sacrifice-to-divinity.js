@@ -66,7 +66,7 @@ function divinityWirte(engine, pi) {
   // Bypass Divinity's normal restrictedAttachment block — this card is one of the few effects that legitimately attaches it.
   // Standard placement rules (free zone OR existing Divinity stack < 3) still apply.
   return engine.getControlledHeroTargets(pi, { ausserImmun: true })
-    .filter(t => engine.canAttachAbilityToHero(pi, DIVINITY, t.heroIdx, t.owner !== pi ? { heroOwner: t.owner, byEffect: true, allowRestricted: true } : { allowRestricted: true }))
+    .filter(t => !engine.heldUnwaehlbar(t.owner, t.heroIdx) && engine.canAttachAbilityToHero(pi, DIVINITY, t.heroIdx, t.owner !== pi ? { heroOwner: t.owner, byEffect: true, allowRestricted: true } : { allowRestricted: true }))
     .map(t => ({ phys: t.owner, heroIdx: t.heroIdx }));
 }
 

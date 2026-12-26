@@ -366,7 +366,7 @@ module.exports = {
       // Z6 (H02-31): Kents Kreditrahmen zaehlt (`canAffordGold` statt rohem Goldvergleich) - "by paying its Cost" wie beim Handspiel.
       if (cost > 0 && (ps.goldLocked || !engine.canAffordGold(pi, cost, name))) return doDefeat('cant_pay');
       if (_firstFreeSupportSlot(gs.players[feld], helHeroIdx) < 0) return doDefeat('no_slot');
-      if (!_helCanUseEquip(engine, feld, helHeroIdx, name) || engine.einmalProSpielVerbraucht(pi, name)) return doDefeat('cant_equip');
+      if (!_helCanUseEquip(engine, feld, helHeroIdx, name) || engine.anlegenGesperrt(pi, name)) return doDefeat('cant_equip');
       // Als Vorgabe 29.9.: uebernommene Hel nur ausruestbar, wenn die
       // Uebernahme es erlaubt (Charme sperrt „its Support Zones") — sonst
       // „If you can't, defeat this Hero".

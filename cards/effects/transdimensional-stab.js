@@ -27,6 +27,10 @@
 //    reflects every committed-but-not-yet-finalised consumption.
 //    No special bookkeeping needed.
 //
+//  „This Attack deals": der insgesamt zugefügte Schaden, auch wenn er
+//  aufgeteilt wird (Johanna …; `engine.schadensKonto`, Entscheidung 214,
+//  Spielgestalter 26.12.2026).
+//
 //  Damage stat:
 //    Card text reads "the attacker's Attack stat", which is the
 //    current ATK (`hero.atk`) including Equipment / aura buffs —
@@ -136,13 +140,18 @@ module.exports = {
       });
       await engine._delay(380);
 
-      let dealt = 0, echt = 0, abgelehnt = false;
-      const schadensTor = (betrag) => {
-        echt = betrag;
-        if (!wirftAb) return true;
-        abgelehnt = (ops?.hand || []).length <= Math.floor(betrag / DAMAGE_PER_DISCARD);
+      // Es zählt der INSGESAMT zugefügte Schaden, auch ein umgeleiteter Teil (Johanna, Bubbles …; Entscheidung 214, Spielgestalter 26.12.2026). Der umgeleitete Teil kommt zuerst: schon er
+      // fragt mit dem Rest am gewählten Ziel, ob die Attack negiert wird; danach steht die Antwort fest.
+      let dealt = 0, echt = 0, gesamt = 0, entschieden = false, abgelehnt = false;
+      const tor = (summe) => {
+        if (!entschieden) {
+          entschieden = true; gesamt = summe;
+          abgelehnt = wirftAb && (ops?.hand || []).length <= Math.floor(summe / DAMAGE_PER_DISCARD);
+        }
         return !abgelehnt;
       };
+      const konto = engine.schadensKonto(source, (teil, rest) => tor(teil + rest));
+      const schadensTor = (betrag) => { echt = betrag; return tor(betrag + konto.umgeleitet); };
       if (target.type === 'hero') {
         const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (tgtHero && tgtHero.hp > 0) {
@@ -156,7 +165,8 @@ module.exports = {
         );
         dealt = r?.dealt ? echt : 0;
       }
-      if (abgelehnt) return negieren(Math.floor(echt / DAMAGE_PER_DISCARD));
+      if (abgelehnt) return negieren(Math.floor(gesamt / DAMAGE_PER_DISCARD));
+      dealt += konto.umgeleitet;
 
       // ── Force-discard based on ACTUAL damage dealt ──
       // Card text says "for every 50 damage this Attack deals" —

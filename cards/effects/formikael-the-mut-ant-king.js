@@ -152,9 +152,9 @@ async function platziere(engine, pi, hs, heroIdx, anzahl) {
     const zone = await pickZone(engine, pi, gewaehlt.zonen.map(z => (hs !== pi ? { ...z, owner: hs } : z)),
       CARD_NAME, `Place ${gewaehlt.name} into which Support Zone?`);
     if (!zone) return;
-    await engine.summonFromDeck(pi, gewaehlt.name, zone.heroIdx, zone.slotIdx, {
+    await engine.heldPlatziert(hs, zone.heroIdx, () => engine.summonFromDeck(pi, gewaehlt.name, zone.heroIdx, zone.slotIdx, {
       mode: 'place', source: CARD_NAME, ...(hs !== pi ? { heldSeite: hs } : {}),
-    });
+    }));
     engine.sync();
     await engine._delay(400);
   }

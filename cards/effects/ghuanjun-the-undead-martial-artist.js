@@ -7,10 +7,22 @@ const { hasCardType, baseCardName } = require('./_hooks');
 
 const CARD_NAME = 'Ghuanjun, the Undead Martial Artist';
 
-/** Aktuelle Grund-ATK des Helden (W5b-B7): `baseAtk`; unter Curse („Attack stat is always 0") ist sie 0. */
-function grundAtkJetzt(engine, hero) {
-  if (engine?._isHeroAtkSuppressed?.(hero)) return 0;
-  return hero.baseAtk || 0;
+/** Grund-ATK des Helden: ein eigener Wert, den Curse und Doomed Pirate („Attack stat is 0") nicht senken (Entscheidung 142, Spielgestalter 26.12.2026). */
+const grundAtk = (hero) => hero.baseAtk || 0;
+
+/** Der Betrag dieser Attack ist nur deshalb 0, weil ihre Formel den (gesperrten) Angriffswert nimmt. */
+function nullDurchSperre(engine, hero, cardName) {
+  return !!engine?._isHeroAtkSuppressed?.(hero) && /(?<!base )attack stat/i.test(engine._getCardDB()[cardName]?.effect || '');
+}
+
+/** HP-Boden für die Attacks dieses Heroes, auch bei Schaden, der „cannot be reduced" ist (Surefire Shot; Entscheidung 141, Spielgestalter 26.12.2026). */
+function hpBoden(ctx) {
+  if (ctx.type !== 'attack') return;
+  if (ctx.sourceHeroIdx !== ctx.cardHeroIdx) return;
+  // Styx 28.9.: Brettseite der Quelle (`heroOwner`) gegen Ghuanjuns Seite.
+  const sourceOwner = ctx.source?.heroOwner ?? ctx.source?.owner ?? ctx.source?.controller ?? -1;
+  if (sourceOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
+  if (!ctx.nurUmgeleitet) ctx.setFlag('capAtHPMinus1', true);   // nur der umgeleitete Schaden (Johanna …): dieses Ziel wurde nicht getroffen
 }
 
 /**
@@ -50,7 +62,7 @@ async function unsterblichMachen(engine, ziel, pi, instId) {
 module.exports = {
   trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /** Jede Attack dieses Heroes verursacht genau seine Grund-ATK — für die Anzeige der Zielabfrage. */
-  attackSchadenPauschal: (engine, hero) => (hero.baseAtk === undefined ? null : grundAtkJetzt(engine, hero)),
+  attackSchadenPauschal: (engine, hero) => (hero.baseAtk === undefined ? null : grundAtk(hero)),
 
   activeIn: ['hero'],
 
@@ -244,8 +256,8 @@ module.exports = {
     // (Den Text der Zielabfrage stellt `attackSchadenPauschal` richtig.)
     // W5b-B7 (Al, Welle 5; Hero-Text: "This Hero's Attacks deal damage equal to this Hero's base Attack stat"):
     // Al: "Base Attack ist ein eigener Stat. Critical Strike und Co aendern *nicht* die base atk, also kein hoeherer
-    // Schaden." => PAUSCHAL: jede Attack dieses Helden verursacht GENAU seine AKTUELLE Grund-ATK (`grundAtkJetzt`:
-    // `baseAtk` mit allen Effekten, die die Basis aendern; unter Curse 0). Die eigene Formel der Attack entfaellt
+    // Schaden." => PAUSCHAL: jede Attack dieses Helden verursacht GENAU seine AKTUELLE Grund-ATK (`baseAtk` mit
+    // allen Effekten, die die Basis aendern; auch unter Curse voll, Entscheidung 142). Die eigene Formel der Attack entfaellt
     // (Critical Strike 2x, Massacre +50 je Kreatur, Quick Attack ...); Effekte, die nur die normale ATK aendern, aendern
     // den Schaden nicht. Nebenwirkungen der Karte (Status, Zusatzaktion, Zielmuster) und Flaechenattacken (jedes Ziel
     // erhaelt die Grund-ATK) bleiben unberuehrt. Gesetzt wird im Angriffsfenster (`onAttackDeclare`, vor Animation und
@@ -257,21 +269,15 @@ module.exports = {
       if (sourceOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
       const hero = ctx.attachedHero ?? ctx.players?.[ctx.cardOriginalOwner]?.heroes?.[ctx.cardHeroIdx];
       if (!hero || hero.baseAtk === undefined) return;
-      if (!(ctx.amount > 0)) return;
-      const diff = grundAtkJetzt(ctx._engine, hero) - ctx.amount;
+      if (!(ctx.amount > 0) && !nullDurchSperre(ctx._engine, hero, q.name)) return;
+      const diff = grundAtk(hero) - ctx.amount;
       if (diff) ctx.modifyAmount(diff);
     },
 
     // Flag Ghuanjun's Attacks to cap damage at target HP - 1 (prevents kills)
     // Uses setFlag so the cap applies AFTER all other modifiers (Sacred Hammer, etc.)
-    beforeDamage: (ctx) => {
-      if (ctx.type !== 'attack') return;
-      if (ctx.sourceHeroIdx !== ctx.cardHeroIdx) return;
-      // Styx 28.9.: Brettseite der Quelle (`heroOwner`) gegen Ghuanjuns Seite.
-      const sourceOwner = ctx.source?.heroOwner ?? ctx.source?.owner ?? ctx.source?.controller ?? -1;
-      if (sourceOwner !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
-      if (!ctx.nurUmgeleitet) ctx.setFlag('capAtHPMinus1', true);   // nur der umgeleitete Schaden (Johanna …): dieses Ziel wurde nicht getroffen
-    },
+    beforeDamage: hpBoden,
+    beforeTrueDamage: hpBoden,
 
     // After Attack damage to hero: apply Immortal buff with auto-expiry
     // Expires at start of opponent's turn BEFORE burn/poison fires

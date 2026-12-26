@@ -19,7 +19,8 @@ const MAX_LEVEL = 3;
 /** Alle Plätze, auf die `pi` diese Creature aus `source` jetzt als Zusatzaktion beschwören kann (geteilte Alice-Zonen zuerst). */
 function zonenFuer(engine, pi, name, source) {
   return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, ...(source === 'discard' ? { levelOpts: { pileSide: 'discard' } } : {}) })
-    .filter(z => engine.isCreatureSummonable(name, z.owner ?? pi, z.heroIdx, { beschwoerer: pi }));
+    .filter(z => engine.isCreatureSummonable(name, z.owner ?? pi, z.heroIdx, { beschwoerer: pi })
+      && engine.beschwoerpreisZahlbar(z.owner ?? pi, z.heroIdx, source === 'hand' ? name : null, { durch: CARD_NAME }));   // Santa Klaus: die Potion selbst ist keine Reserve
 }
 
 /** Wählbare Creatures aus Hand und Ablage, je Name und Quelle ein Eintrag. */

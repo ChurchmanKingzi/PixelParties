@@ -115,6 +115,8 @@ module.exports = {
     });
     await engine._delay(500);
 
+    // Sein Effekt wird ersetzt: „affected“ (Entscheidung 222), und das gilt, bevor er stumm ist (Stellan, wie Entscheidung 85)
+    await engine._meldeGegnerWirkung(feldPs.heroes[targetHeroIdx], pi, 'Mummy Token');
     // Place the Mummy Token
     engine.zoneEinsetzen(feldPs, targetHeroIdx, freeSlot, 'Mummy Token');
 
@@ -123,6 +125,7 @@ module.exports = {
 
     engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: targetHeroIdx, zoneSlot: freeSlot, cardName: 'Mummy Token' });
 
+    engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
     engine.zaehleBeschwoerung(pi, 'Mummy Token');   // „place" ist Beschwörung
     const heroName = feldPs.heroes[targetHeroIdx]?.name || 'Hero';
     engine.log('token_placed', {

@@ -1,0 +1,26 @@
+'use strict';
+// „Trials and Tribulations": Funde der Abschlussprüfung (23.12.2026), gespielt als kleine Partien (`abschluss-p4.spielweg.js`, eigener Prozess).
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const lauf = spawnSync(process.execPath, [path.join(__dirname, 'abschluss-p4.spielweg.js')], { encoding: 'utf-8', timeout: 180000, env: { ...process.env, PP_ST_SIM: '1' } });
+const zeile = (lauf.stdout || '').split('\n').find(l => l.startsWith('ERGEBNIS '));
+const E = zeile ? JSON.parse(zeile.slice(9)) : null;
+const gleich = (name, k, soll) => test(name, () => assert.deepEqual(E[k], soll));
+
+test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
+  assert.ok(E, `kein Ergebnis: ${(lauf.stderr || '').slice(-2000)}`);
+  for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
+});
+gleich('Heal, Healing Melody, Healing Potion, Magic Cobalt und Skeleton Healer sind grau, solange es kein legales Heilziel gibt: volle HP sind keins — außer die Heilung wird dort zu Schaden (Overheal Shock, Inverted Centaur) oder Nao heilt darüber hinaus', 'heilZiele', [["voll", "grau", "grau", "grau", "grau", false], ["verletzt", ["0-1"], "spielbar", ["0-1"], ["0-1"], true], ["Overheal Shock", ["1-0"], "grau", ["1-0"], "grau", true], ["Centaur drüben", ["0-0", "0-1", "0-2"], "spielbar", ["0-0", "0-1", "0-2"], ["0-0", "0-1", "0-2"], true], ["Nao", ["1-0", "1-1", "1-2", "0-0", "0-1", "0-2"], "spielbar", "grau", "grau", false]]);
+gleich('Heal auf einen Hero mit vollen HP: unter Overheal Shock nimmt er 300 Schaden; Slimy Slime, Shield of Life, Divine Gift of The Light und Tarleinn fragen nicht mehr, wenn es kein legales Ziel gibt', 'heilungFragt', [["Overheal Shock: healing will deal 300 damage to Gon, the Frostbringer.", 100], [400, 0, 0], [300, 1, 1]]);
+gleich('Hymn of Rebirth (und jede „revive … healing its HP completely"-Karte) zählt als Heilung: war der Hero beim Besiegen Poisoned, bleibt er unter Stinky Stables bei 1 HP; Anti Grav Trap macht Schaden daraus; Tarleinn\'s Floating Island zieht', 'hymneHeilt', [["Hymn of Rebirth", "", 400, 0, null], ["Hymn of Rebirth", "Stables", 400, 0, null], ["Hymn of Rebirth", "Stables, vergiftet gefallen", 1, 0, "Stinky Stables: Zamorin, the Spice Rajah is Poisoned, so it will stay at 1 HP."], ["Hymn of Rebirth", "vergiftet gefallen, keine Stables", 400, 0, null], ["Reincarnation", "Stables, vergiftet", 1, 0, "Stinky Stables: Zamorin, the Spice Rajah is Poisoned, so it will stay at 1 HP."], ["Hymn of Rebirth", "Anti Grav Trap", 0, 0, null], ["Hymn of Rebirth", "Inverted Centaur", 0, 0, "Inverted Centaur: healing Zamorin, the Spice Rajah will deal damage to it instead."], ["Hymn of Rebirth", "Floating Island", 400, 1, null]]);
+gleich('Cheat Chair, Trial of Coolness (Extra Life) und Elixir of Immortality heilen ebenso: unter Stinky Stables kehrt ein vergiftet besiegter Hero mit 1 HP zurück, sonst mit vollen bzw. halben HP', 'rettungHeilt', [["stuhl", false, 400], ["trial", false, 400], ["elixir", false, 200], ["stuhl", true, 1], ["trial", true, 1], ["elixir", true, 1]]);
+gleich('Charm of Balance und Stellan: es reicht, dass ein gegnerischer Effekt etwas an dem Hero tut — Status heilen (Juice, Cure, Pet Snake), ATK erhöhen (Chaorc Pyre Grill Master, Rioting Village), etwas anlegen (Overheal Shock), verbinden (Alliance, Hook-Up Haunting); die bloße Wahl (Dangerous Knowledge) nicht', 'betroffen', [["Juice", 1, 1], ["Juice", 1, 1], ["Cure", 1, 1], ["Pet Snake", 1, 1], ["Chaorc Pyre Grill Master", 1, 1], ["Rioting Village", 1, 1], ["Overheal Shock", 1, 1], ["Alliance", 1, 1], ["Hook-Up Haunting", 1, 1], ["Dangerous Knowledge", 0, 0]]);
+gleich('Eigene Karten zählen nicht; Castling darf auf den ATK-Zuwachs des Grill Masters antworten; übernimmt der Gegner Stellan (Golden Apple), platziert der bisherige Kontrolleur; ein Mummy Token löst ihn aus, bevor er ihn stumm macht', 'betroffenRand', [["eigen", 0, 0], ["Castling", true, [50, 90]], ["Golden Apple", [1], ["Bird", "", ""], 1, 0], ["Mummy Token", 1, ["Mummy Token", "Bird", ""]]]);
+gleich('Rioting Village verdoppelt einen Hero mit Anti Magic (ausreichende Stufe) nicht und gibt ihm keinen Rückstoß, auch wenn Anti Magic erst später dazukommt; Energy Aura fängt die Area beim Hinlegen ab (2 Karten)', 'village', [["ohne", [120, 120], 60, 370], ["Stufe 2", [60, 60], 60, 400], ["später angelegt", 120, 60], ["Energy Aura", [60, 120], 2, ""]]);
+gleich('Andere Spell-Areas ebenso: unter Stinky Stables ist ein vergifteter Hero mit Anti Magic heilbar (HP und Poison); Graveyard of Limited Power gibt ihm keine 50 Schaden mehr', 'areasAntiMagic', [[0, 200, [], 70], [2, 300, ["poisoned"], 20]]);
+gleich('Deepsea Siren: das Verbinden zählt als „affected", und jede einzelne Schadens-Teilung noch einmal (auch zwei Treffer derselben Karte)', 'siren', [1, 3, 360, 4, 340, 1]);
+gleich('Castling und Barrier of Faith dürfen auf jede Schadens-Teilung der Deepsea Siren antworten; das Abzeichen „Linked" bleibt, wenn irgendeine andere Karte das Brett verlässt', 'sirenSchutz', [["Castling", 2, 400, true], ["Barrier of Faith", 2, 400, true]]);

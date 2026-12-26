@@ -101,7 +101,7 @@ const SZENEN = {
   },
   // Pyraga: die Rückfrage nennt die Creature, die ihren Effekt eingesetzt hat
   pyragaName: async () => {
-    const g = await game({ heroes: [{ sup: ['Pyraga', 'Lamenting Knight'] }] }, {}); g.on(/Pyraga/, 'no', { kind: 'confirm' }); await g.creature(0, 0, 1);
+    const g = await game({ heroes: [{ hp: 300, sup: ['Pyraga', 'Lamenting Knight'] }] }, {}); g.on(/Pyraga/, 'no', { kind: 'confirm' }); await g.creature(0, 0, 1);
     return g.prompts.filter(p => p.title === 'Pyraga').map(p => p.msg.split(' — ')[0]);
   },
   // Pyraga: hat die Creature ihren Effekt diesen Zug schon eingesetzt (vor Pyraga oder während Pyraga gefroren war), löst ihr zweiter Einsatz nicht aus

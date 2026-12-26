@@ -17,6 +17,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { getCardDB: _getCardDB } = require('./_card-db');
+const { bullen, bullVon } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 
 /**
  * KOSTEN: 100 Schaden an dem gewählten eigenen Helden. `false` = ungültige Wahl (nichts bezahlt).
@@ -25,6 +26,13 @@ const { getCardDB: _getCardDB } = require('./_card-db');
  */
 async function zahleKosten(engine, pi, selectedIds, validTargets) {
   const target = (validTargets || []).find(t => t.id === (selectedIds || [])[0]);
+  const bull = target && bullVon(engine, target);
+  if (bull) {
+    await engine.actionDealCreatureDamage({ name: 'Angry Cheese', owner: pi, controller: pi }, bull, 100, 'other', { sourceOwner: pi, festesZiel: true });
+    engine.sync();
+    await engine._delay(400);
+    return true;
+  }
   if (!target || target.type !== 'hero') return false;
   const hero = engine.gs.players[target.owner ?? pi]?.heroes?.[target.heroIdx];   // W16e (F01-11): Brettseite des kontrollierten Helden
   if (!hero?.name || hero.hp <= 0) return false;
@@ -56,7 +64,7 @@ module.exports = {
     const hasHero = engine?.heroesControlledBy
       ? engine.heroesControlledBy(pi).some(({ hero: h }) => h?.name && h.hp > 0)
       : (ps.heroes || []).some(h => h?.name && h.hp > 0);
-    if (!hasHero) return false;
+    if (!hasHero && bullen(engine, pi).length === 0) return false;
     // Must have at least 1 Destruction Magic Spell left in deck
     const cardDB = _getCardDB();
     return (ps.mainDeck || []).some(name => {
@@ -80,6 +88,7 @@ module.exports = {
         cardName: hero.name,
       });
     }
+    targets.push(...bullen(engine, pi));
     return targets;
   },
 
@@ -89,7 +98,7 @@ module.exports = {
     confirmClass: 'btn-danger',
     cancellable: true,
     exclusiveTypes: true,
-    maxPerType: { hero: 1 },
+    maxPerType: { hero: 1 }, maxTotal: 1,
   },
 
   validateSelection(selectedIds /*, validTargets*/) {

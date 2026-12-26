@@ -66,7 +66,7 @@ function _availableDivinitySources(ps, engine, pi) {
 function _eligibleHeroes(engine, pi) {
   const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0) continue;
+    if (!hero?.name || hero.hp <= 0 || engine.heldUnwaehlbar(physOwner, heroIdx)) continue;   // Jack nach einem Hero-Kill (Entscheidung 170)
     // `allowRestricted: true` so Divinity's normal restrictedAttachment
     // block doesn't filter us out — same pattern Sacrifice to Divinity
     // uses (sacrifice-to-divinity.js:113).
@@ -253,6 +253,7 @@ module.exports = {
 
 
     const inst = engine.abilityOrtBelegen(feld, targetHeroIdx, DIVINITY, ort);
+    engine.reaktionTrifft(engine.gs.players[feld]?.heroes?.[targetHeroIdx]);
     if (fremd) inst.originalOwner = pi;   // W28a: die Karte gehoert dem Spieler (wie `attachAbilityFromHand` bei geliehenem Helden)
 
     // Deck-source etiquette — reveal to opponent and reshuffle. Mirrors

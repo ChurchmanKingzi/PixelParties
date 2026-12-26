@@ -192,6 +192,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
       player: engine.gs.players[pi]?.username, hero: engine.gs.players[feld]?.heroes?.[heroIdx]?.name, potion: potionName,
       level: st.level, hp: st.hp, damage: st.damage, source: opts.sourceName || 'Biomancy',   // stufe-ok: Biomancy-Token-Stufe
     });
+    engine.beschwoererSetzen(tokenInst, { seite: feld, heroIdx, place: true });   // „into a free Support Zone of this Hero" durch seine Ability (Entscheidung 150)
     await engine.runHooks('onCardEnterZone', { enteringCard: tokenInst, toZone: 'support', toHeroIdx: heroIdx });
     return { inst: tokenInst, slot: actualSlot };
   }
@@ -230,6 +231,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
 
   // Eintritts-Hooks nachziehen (Pes'zet und Verwandte). Ohne `_skipReactionCheck`:
   // die Platzierung des Tokens ist eine Beschwörung und öffnet das On-Summon-Fenster.
+  engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // „into a free Support Zone of this Hero" durch seine Ability (Entscheidung 150)
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
   });

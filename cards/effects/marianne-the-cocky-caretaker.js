@@ -25,6 +25,8 @@
 //  sie fällt zu Beginn des nächsten Zuges des Gegners — dieselbe Frist wie Reunion, `expiresAtTurn: turn + 1`, `expiresForPlayer: Gegner`; kein Status: Beer/Juice und Negations-Wächter ändern daran nichts). Erkennung über den Zusatzaktions-Vertrag der Engine: `onPlaced(engine, pi, inst, anbieter)` — der Server ruft ihn
 //  nach der Landung der Kreatur und VOR `onPlay` (`engine.zusatzPlatziert`), damit die negierte Kreatur ihren eigenen Beschwörungs-Effekt gar nicht erst auslöst. Eine abgebrochene Beschwörung
 //  gibt die Ladung zurück (Server-Rollback) und verändert nichts.
+//  WAHL (Entscheidung 159, Spielgestalter 26.12.2026): steht für die Creature auch eine andere Action bereit — die Hauptaktion, eine andere Gewährung, eine von sich aus freie Beschwörung,
+//  in jeder Phase —, fragt der Server, womit sie beschworen wird (`mitNachteil`, `engine.gewaehrungsWahl`; Abbruch = Karte bleibt auf der Hand). Die CPU nimmt weiter Mariannes Gewährung zuerst.
 //  Reihenfolge: Gift (Marianne ist die Quelle, Kreatur noch wirksam), dann Negation.
 //
 //  CPU: Übernahme wird angeboten, sobald es Ziele gibt (alle wählbaren, bis zum Limit); die Zusatz-Beschwörung nutzt der gewöhnliche Beschwörungsweg.
@@ -120,6 +122,7 @@ function typAnmelden(engine, pi, heroIdx) {
     heroRestricted: true,
     expiresAtTurnEnd: true,
     freeInActionPhase: true,
+    mitNachteil: '1 Stack of Poison, effects negated until the end of the turn',   // „may": steht für die Creature auch eine andere Action bereit, wählt der Spieler (`engine.gewaehrungsWahl`)
     // „While your opponent controls no Creatures": zur Spielzeit gefragt, nicht beim Gewähren.
     filter: (cardData) => !!cardData && hasCardType(cardData, 'Creature') && !gegnerHatKreaturen(engine, pi),
     // Nach der Landung, VOR dem eigenen „On Summon" der Kreatur (server.js, `zusatzPlatziert`).

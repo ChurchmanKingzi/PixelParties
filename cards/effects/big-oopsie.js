@@ -104,7 +104,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];
-      if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !hero?.name || engine.wirkerBesiegt(hero)) { gs._spellCancelled = true; return; }
 
       // Im Skill Test mit mehreren Gegnern fragt der Mensch, WEN er wählen lässt.
       if (gs.skillTest && engine._stChooseOpponent) {

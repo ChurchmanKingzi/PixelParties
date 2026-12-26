@@ -29,7 +29,7 @@
 const { hasCardType } = require('./_hooks');
 const { isTutorableArea } = require('./_area-shared');
 const { ausGeloeschtEntnehmen } = require('./_hell-circles-shared');
-const { ziehenGesperrt } = require('./_pfad-shared');
+const { ziehenGesperrt, waehlePfad } = require('./_pfad-shared');
 
 const CARD_NAME = 'Dante, the Wanderer of Hell';
 const MAX_LEVEL = 3;
@@ -157,8 +157,22 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
     const spells = spellsInHand(engine, pi);
-    const area = geloeschteAreas(engine, pi).length > 0;     // Vorbedingung NUR des Area-Wegs (siehe canActivateHeroEffect)
+    let area = geloeschteAreas(engine, pi).length > 0;     // Vorbedingung NUR des Area-Wegs (siehe canActivateHeroEffect)
     if (!area && spells.length === 0) return false;
+
+    // „delete a Spell …, OR delete any Areas …": steht Gerrymander beim Gegner, bestimmt es den Weg (wie Entscheidung 172); die Karten wählt Dantes Spieler.
+    if (area && spells.length > 0 && engine._findActiveGerrymander(engine.opponentOf(pi))) {
+      const w = await waehlePfad(engine, pi, [
+        { id: 'spell', label: '📜 Delete a Spell and draw' },
+        { id: 'area', label: '🔥 Delete Areas and bring one back' },
+      ], { title: CARD_NAME, description: 'Choose one:', cancellable: true, gerrymanderEligible: true });
+      if (w.abgebrochen) return false;
+      if (w.id === 'area') {
+        await engine.showTriggeredEffect?.(CARD_NAME, { playerIdx: pi });
+        return await weg2(engine, pi);
+      }
+      area = false;
+    }
 
     // Weg 2 allein (keine loeschbare Handkarte): kurze Bestaetigung, dann die Areas.
     if (spells.length === 0) {

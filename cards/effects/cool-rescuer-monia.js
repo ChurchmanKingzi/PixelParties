@@ -188,7 +188,7 @@ const schadensFenster = (ctx) => regie.waehrendFrage(ctx._engine, async () => { 
   if (!ps || !kostenZahlbar(engine, pi)) return;
 
   // Find all entries that affect creatures (not cancelled, not status damage)
-  const promptable = entries.filter(e => !e.cancelled && e.amount > 0 && !e.isStatusDamage && !e._immuneCreature);   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
+  const promptable = entries.filter(e => !e.cancelled && e.amount > 0 && !e.isStatusDamage && !e._immuneCreature && !engine.umleiterUnberuehrt(e.inst, CARD_NAME, pi));   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
   if (promptable.length === 0) return;
 
   // Build prompt options (no "Cancel" — the panel has its own cancel button). W77a: EINE Option — beide Seiten auf einmal.
@@ -420,6 +420,7 @@ module.exports = {
 
       // Steht fuer DIESE Karte/diesen Effekt schon ein Schild (angenommenes Angebot, Kreatur davor — W77a: egal welche Seite), gilt er ohne neue Frage.
       if (engine.moniaSchildBlockt(creature, ctx.source, creatureSide)) { ctx.cancelled = true; return; }
+      if (engine.umleiterUnberuehrt(creature, CARD_NAME, pi)) return;   // Blackport Soldier #55: Monias Negation wirkt an ihr nicht
       // Pro Karte/Effekt nur EIN Angebot: angenommen (auch von einem anderen Kontrolleur) oder von mir abgelehnt (W77a: fuer den ganzen Effekt, beide Seiten) → keine neue Frage.
       if (angenommenesAngebot(gs, key)) return;
       if (angebotAbgelehnt(gs, key, pi)) return;

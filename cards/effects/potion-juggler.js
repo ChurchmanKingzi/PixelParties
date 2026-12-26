@@ -31,7 +31,8 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
-const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
+const { potionZugGesperrt } = require('./_draw-block-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
 
 const CARD_NAME = 'Potion Juggler';
@@ -100,10 +101,10 @@ function fuelleImSkillTest(engine, pi, n) {
   try { require('../../skilltest/engine-ext').stFillDeck(engine, pi, 'potion', n); } catch { /* ohne Modus nichts zu füllen */ }
 }
 
-/** Kann die Ziehen-Hälfte laufen? (Deck ≥ 3, Ziehen nicht gesperrt, die zwei Karten dürfen das Potion Deck verlassen: Knight of Kings [B]) */
+/** Kann die Ziehen-Hälfte laufen? (Deck ≥ 3, Ziehen nicht gesperrt) */
 function ziehenMoeglich(engine, pi) {
   const ps = engine.gs.players[pi];
-  if (!ps || ps.handLocked || ps.drawLocked || ps.potionDrawBanned || deckAusgangGesperrt(engine, pi)) return false;
+  if (!ps || potionZugGesperrt(engine, pi)) return false;
   if ((ps.potionDeck || []).length >= DELETE_TOP + 1) return true;
   if (!engine.gs.skillTest) return false;
   return !engine.deckLeer(pi, 'potion');
@@ -173,7 +174,7 @@ module.exports = {
     const inst = ctx.card;
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (ps.handLocked || ps.drawLocked || ps.potionDrawBanned || deckAusgangGesperrt(engine, pi)) return false;
+    if (potionZugGesperrt(engine, pi)) return false;
     fuelleImSkillTest(engine, pi, DELETE_TOP + 1);
     if ((ps.potionDeck || []).length < DELETE_TOP + 1) return false;
 

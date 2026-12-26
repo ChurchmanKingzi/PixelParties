@@ -113,6 +113,7 @@ module.exports = {
         wirtFuehrt: true,   // wer den Hero beherrscht (nicht: seine Brettseite), führt das Schwein
       });
       const pig = platziert?.inst || null;
+      if (pig?.zone === 'support' && await engine.blessingFuerHeld(host.owner, host.heroIdx, { source: CARD_NAME, sourceOwner: pi })) (pig.counters ||= {})._abilitiesVerschont = true;   // Blessing of the Sun (Entscheidung 168): nur die Abilities bleiben
       engine.sync();
       if (!pig || pig.zone !== 'support') {
         // Die Kreatur durfte nicht landen (Sperre, Negation …): zurück zum Helden

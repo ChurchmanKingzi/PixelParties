@@ -138,7 +138,7 @@ module.exports = {
     const toDraw = targetCount - currentCount;
 
     if (toDraw > 0) {
-      await engine.actionDrawCards(activatorIdx, toDraw);
+      await engine.actionDrawCards(activatorIdx, toDraw, { bis: targetCount });
     }
 
     engine.log('divine_gift_balance', {

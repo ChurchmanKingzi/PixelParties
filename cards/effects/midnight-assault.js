@@ -156,7 +156,7 @@ module.exports = {
         } else {
           const inst = ziel.cardInstance;
           if (!inst || inst.zone !== 'support') return;
-          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME, heldQuelle: quelle });
+          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME, heldQuelle: quelle, meldeTreffer: true });
           engine.log('midnight_assault', { player: gs.players[pi]?.username, target: inst.name, defeated: inst.zone !== 'support' });
         }
         engine.sync();

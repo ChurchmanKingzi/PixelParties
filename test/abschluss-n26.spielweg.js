@@ -69,11 +69,11 @@ const SZENEN = {
     const y = () => [h.state[0].players[0].creationLevels[0] ?? 2, (h.state[0].heroPlayableCards.own[1] || []).length]; r.push(y()); h.on(/Icebolt/, 'hero-1-1', { kind: 'target' }); await h.play(0, 'Icebolt', { hero: 0 }); r.push(y());
     return r;
   },
-  // Communication Device: der Partner-Hero darf auch, was der andere nur dank Kai, Forbidden Grimoire oder eigener Fähigkeit (Beato) wirken kann; das Grimoire bleibt dabei liegen, Wisdom kostet weiter
+  // Communication Device: der Partner-Hero darf auch, was der andere nur dank Kai, Forbidden Grimoire oder eigener Fähigkeit (Beato) wirken kann; das Grimoire bleibt dabei liegen, Wisdom des anderen kostet nichts (Entscheidung 187)
   geraetAlles: async () => {
     const r = [], CD = 'Communication Device', GR = 'Forbidden Grimoire of a Forgotten Sorceress', D1 = ['Destruction Magic'], hs = [{ abil: [D1], sup: [CD, '', ''] }, { abil: [D1, ['Fighting', 'Fighting']], sup: [CD, 'Kai, the Rowdy', ''] }, { abil: [D1], sup: [CD, GR, ''] }, { name: 'Beato, the Butterfly Witch', sup: [CD, '', ''] }, { abil: [D1, ['Wisdom']], sup: [CD, '', ''] }];
     for (const h of hs) {
-      const g = await game({ hand: ['Fireball', 'Heal', 'Bird'], heroes: [h, { name: 'Zamorin, the Spice Rajah', sup: [CD, '', ''] }, {}] }, {}, { phase: 3, mut: (x) => { const b = x.ps[0].heroes[0]; if (/Beato/.test(b.name)) b.bypassLevelReq = { maxLevel: 1, types: ['Spell', 'Creature'] }; } });   // wie Beatos Spielstart
+      const g = await game({ hand: ['Fireball', 'Heal', 'Bird'], heroes: [h, { name: 'Zamorin, the Spice Rajah', sup: [CD, '', ''] }, { hp: 300 }] }, {}, { phase: 3, mut: (x) => { const b = x.ps[0].heroes[0]; if (/Beato/.test(b.name)) b.bypassLevelReq = { maxLevel: 1, types: ['Spell', 'Creature'] }; } });   // wie Beatos Spielstart
       r.push((g.state[0].heroPlayableCards.own[1] || []).filter(n => n !== 'Bird')); g.on(/Fireball/, 'hero-1-0', { kind: 'target' });
       if (r.at(-1).includes('Fireball')) { await g.play(0, 'Fireball', { hero: 1 }); r.push(g.hp(1, 0), g.ps[0].discardPile, g.sup(0)[0]); }
     }
@@ -86,7 +86,7 @@ const SZENEN = {
     const SM = { abil: [['Summoning Magic']] };
     await mk(['500 Piranhas in a Monster Suit'], [SM, {}, {}], { sup: ['Bird', '', ''] }, (g) => g.play(0, '500 Piranhas in a Monster Suit', { hero: 0, slot: 0 }));
     await mk([], [SM, {}, {}], {}, (g) => g.run(g.e.summonCreatureWithHooks('Powder Keg', 1, 0, 0, { source: 'Powder Keg', isPlacement: true, crossSidePlacement: true, selfPlacement: true, controller: 1, hookExtras: { _equipAnleger: 0 } })).then(() => g.settle()));
-    await mk(['Healing Potion'], [{ abil: [['Summoning Magic'], ['Biomancy']] }, {}, {}], {}, (g) => { g.on(/Healing/, 'hero-0-0', { kind: 'target' }); g.on(/Biomancy/, 'yes'); return g.play(0, 'Healing Potion', { hero: 0 }); });
+    await mk(['Healing Potion'], [{ hp: 300, abil: [['Summoning Magic'], ['Biomancy']] }, {}, {}], {}, (g) => { g.on(/Healing/, 'hero-0-0', { kind: 'target' }); g.on(/Biomancy/, 'yes'); return g.play(0, 'Healing Potion', { hero: 0 }); });
     await mk([], [{ abil: [['Summoning Magic']], sup: ['Mummy Token', '', ''] }, {}, {}], {}, (g) => g.heroFx(0, 0));
     return r;
   },

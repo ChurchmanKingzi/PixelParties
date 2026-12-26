@@ -33,7 +33,7 @@ function anlegeHelden(engine, pi) {
   const deck = [...new Set(engine.gs.players[pi]?.mainDeck || [])].filter(cn => db[cn] && hasCardType(db[cn], 'Ability'));
   return engine.heroesControlledBy(pi)
     .map(h => ({ ...h, opts: h.physOwner !== pi ? { heroOwner: h.physOwner, byEffect: true } : undefined }))
-    .filter(h => h.hero.hp > 0 && engine.kannAbilityAnlegen(pi, h.heroIdx, h.physOwner)
+    .filter(h => h.hero.hp > 0 && !engine.heldUnwaehlbar(h.physOwner, h.heroIdx) && engine.kannAbilityAnlegen(pi, h.heroIdx, h.physOwner)
       && deck.some(cn => engine.canAttachAbilityToHero(pi, cn, h.heroIdx, h.opts)));
 }
 

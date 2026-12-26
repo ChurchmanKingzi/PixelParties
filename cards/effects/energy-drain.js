@@ -63,7 +63,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
       const hero = ctx.attachedHero || gs.players[pi]?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
-      if (!hero || hero.hp <= 0) return;
+      if (!hero || engine.wirkerBesiegt(hero)) return;
 
       // Heilung und Schaden sind EIN Zauber: die Reaktionsfenster des Flächenschlags (`aoeHit`) laufen VOR der Heilung (`vorTreffern`) — negiert der Gegner
       // den Zauber dort (Invisibility Cloak …), bleibt auch die Heilung aus. Angekündigt wird der erwartete Schaden, getroffen mit dem gemessenen.

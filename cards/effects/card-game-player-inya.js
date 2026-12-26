@@ -74,6 +74,7 @@ function _countBuddies(engine, pi) {
 }
 
 module.exports = {
+  wirktAlsGewirkteForm: true,   // True Form: es zählt die Form beim Wirken (Entscheidung 213, `engine._formBeimWirken`)
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /**
    * CPU-Antwort auf die "Buddy beschwoeren?"-Abfrage.
@@ -231,6 +232,7 @@ module.exports = {
 
       // Fire onCardEnterZone so support-zone listeners (Pes'zet, Maya,
       // Ingo, etc.) react to the Buddy landing in Inya's zone.
+      engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // „you may summon that Spell": sie beschwört, ohne Aktion
       await engine.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
       });

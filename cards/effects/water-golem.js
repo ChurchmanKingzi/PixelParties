@@ -112,7 +112,7 @@ async function negationAuffrischen(engine, golem) {
       effectOnly: true,   // W4a (Al): Text sagt nur "effects are negated" -> leichte Form, Abilities laufen weiter
     });
   } else {
-    if (ziel.inst.counters?.negated) return;
+    if (ziel.inst.counters?.negated || ziel.inst.counters?.cc_immune) return;   // eben erst frei geworden: noch immun, wie ein Hero (Entscheidung 163); der nächste Abgleich holt es nach
     // Engine-direkt (1.12.2026): Seite der Quelle mitgeben — sonst sahen Sparkfly Attendant („unaffected by your opponent's cards"), Board of Kings und
     // die Negations-Wächter eine Negierung ohne Besitzer.
     await engine.actionNegateCreature(ziel.inst, CARD_NAME, { selfInflicted: false, sourceOwner: golem.controller ?? golem.owner });

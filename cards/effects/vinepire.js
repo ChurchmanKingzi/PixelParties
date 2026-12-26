@@ -123,6 +123,7 @@ function _abrechnen(inst, gs, ctx) {
 }
 
 module.exports = {
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   activeIn: ['support'],
 
   /**

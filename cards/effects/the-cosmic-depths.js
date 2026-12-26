@@ -361,7 +361,7 @@ module.exports = {
     //            negate ────────────────────────────────────────────────
     if (!inst) {
       // Standard path (no self-place inside beforeSummon).
-      await engine.aktionspreisSofort(zielSeite, heroPick.heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
+      await engine.aktionspreisSofort(zielSeite, heroPick.heroIdx, chosenName);   // Saint Nicolas: übergeben, bevor sie landet
       const _taken_stillIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
       if (!_taken_stillIdx) return true; // shifted out from under us
       engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: activator });

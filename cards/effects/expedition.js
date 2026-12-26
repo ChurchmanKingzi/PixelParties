@@ -15,6 +15,10 @@
 //    abbrechbar), die Attack macht 50 × n Schaden (Typ `attack`, `_fireAttackDeclare`, genau EIN Ziel → `neverMultiTarget`), DANACH zieht er n Karten.
 //    Der Auftrag ist ein reiner Datensatz in `gs._expeditionen` (überlebt Snapshot/Restore, hängt an keiner Karteninstanz) und wird von der Engine am Zugende
 //    in `faelligAbarbeiten` abgearbeitet (eigenes Fangnetz, wie Hand of Death / Zwei).
+//  • Entscheidung 139 (Spielgestalter 26.12.2026): der verzögerte Schlag ist die Attack des Nutzers und löst ALLE seine Treffer-Effekte aus („hits …": Nieht, The Hands of Big Gwen, Heart of Ice am
+//    Ziel, Onima, Earth-Shattering Hammer …; `engine.meldeNurTreffer`), aber kein zweites Mal „performs an Attack" (Güldefaber, Attack-Zähler …).
+//  • Entscheidung 216 (Spielgestalter 26.12.2026): Pfeile und Magic Topaz („when a Hero performs an Attack") werden beim SPIELEN angekettet, nach der Wahl der Creatures; ihr Bonus liegt am Auftrag und
+//    wirkt auf den verzögerten Schlag. Golden Arrow und Hydra Blood Arrow („when a Hero hits …") fragen erst, wenn der Schlag trifft (`verzoegerterSchaden`, `_arrows-shared`).
 //  • BILD (Ansturm): am Ende rast jede zurückgeschickte Creature als Karte aus dem DECK ihres Besitzers (der Auftrag merkt Name + Deck, die Karte liegt dort längst nicht mehr oben) in schneller Folge
 //    (250 ms Takt, Salve) ins Ziel, jede mit eigenem Pixelart-Aufprall (`udp_impact`); dann erst erscheint der Schaden. Client: `play_ram_animation` mit `sourceDeck`, Klasse `.ram-deck` (style.css).
 //  • ★ Spielgestalter-Entscheidung: Ist die Expedition einmal ausgelöst und sind die Creatures im Deck, ist der Zustand des Wirkers EGAL — besiegt, Frozen/Stunned/Webbed, ersetzt: die Attacke läuft trotzdem
@@ -23,6 +27,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { bounceToDeck } = require('./tengu-windstorm');
+const { clearArmedArrows } = require('./_arrows-shared');
 
 const CARD_NAME = 'Expedition';
 const KEY = '_expeditionen';
@@ -108,6 +113,8 @@ async function ausloesen(engine, e) {
   tmp.heroIdx = heroIdx;
   if (seite !== pi) tmp.heroOwner = seite;
   const protokollZurueck = engine.eigenesZielprotokoll(CARD_NAME);   // der verzögerte Schlag ist eine eigene Attack: „hits exactly 1 target" (Warhorse …) liest das Zielprotokoll
+  const pfeile = hero?.name && e.pfeile ? e.pfeile : null;
+  const pfeilBonus = (pfeile?.mods || []).reduce((n, a) => n + (a.flatDamage || 0), 0);
   gs._expeditionAusloesung = true;   // nur WÄHREND der Auslösung: `canPlayDespiteStatuses` (unten) hebt dann Blinded & Co. auf
   try {
     const ctx = engine._createContext(tmp, { turn: gs.turn, activePlayer: gs.activePlayer });
@@ -118,10 +125,10 @@ async function ausloesen(engine, e) {
       side: 'any',
       types: ['hero', 'creature'],
       damageType: 'attack',
-      baseDamage: damage,
+      baseDamage: damage + pfeilBonus,
       title: CARD_NAME,
-      description: `Deal ${PRO_KREATUR} × ${e.n} = ${damage} damage to a target, then draw ${e.n} card${e.n === 1 ? '' : 's'}.`,
-      confirmLabel: `🧭 Expedition! (${damage})`,
+      description: `Deal ${PRO_KREATUR} × ${e.n}${pfeilBonus ? ` + ${pfeilBonus}` : ''} = ${damage + pfeilBonus} damage to a target, then draw ${e.n} card${e.n === 1 ? '' : 's'}.`,
+      confirmLabel: `🧭 Expedition! (${damage + pfeilBonus})`,
       confirmClass: 'btn-danger',
       cancellable: false,
       condition: (t) => !(t.type === 'hero' && t.owner === seite && t.heroIdx === heroIdx),
@@ -131,6 +138,10 @@ async function ausloesen(engine, e) {
 
     await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });   // der verzögerte Effekt feuert ohne Karte auf dem Brett
     const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: seite };
+    if (pfeile) { hero._armedArrows = pfeile.mods.map(a => ({ ...a })); hero._arrowsChainedCount = pfeile.zahl; }   // beim Spielen angekettet (Entscheidung 216)
+    if (hero?.name && hero.hp > 0 && !engine._inMctsSim) {   // „when a Hero hits …": Golden Arrow, Hydra Blood Arrow
+      await engine.executeCardWithChain({ cardName: CARD_NAME, owner: pi, cardType: 'Attack', goldCost: 0, heroIdx, casterOwner: seite, casterCheck: false, resolve: null, fromBoard: true, nurPfeile: true });
+    }
     const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);
 
     await ansturm(engine, e, target);
@@ -146,8 +157,11 @@ async function ausloesen(engine, e) {
     if (!gs.result && e.n > 0) await engine.actionDrawCards(pi, e.n);
     engine.log('expedition_resolved', { player: ps.username, hero: hero?.name, returned: e.n, target: target.cardName, damage: finalDmg });
     engine.sync();
+    await clearArmedArrows(engine, pi);   // Golden Arrow zahlt
+    if (!gs.result) await engine.meldeNurTreffer({ name: CARD_NAME, pi, heroIdx, heroOwner: seite, ziele: gs._spellDamageLog });
   } finally {
     delete gs._expeditionAusloesung;
+    if (hero?._armedArrows || hero?._arrowsChainedCount != null) await clearArmedArrows(engine, pi);
     protokollZurueck();
     engine._untrackCard(tmp.id);
   }
@@ -156,9 +170,8 @@ async function ausloesen(engine, e) {
 module.exports = {
   shufflesFromBoardIntoDeck: true,   // No Retreat!
   faelligAbarbeiten,
-  // Beim Ausspielen fällt kein Schaden (er kommt am Ende des nächsten Zuges, die Pfeile sind dann abgeräumt): Schadens-Pfeile und Magic Topaz sind nicht ankettbar (Als Ruling 28.10.); die übrigen
-  // Pfeile kommen nach der Wahl der Creatures.
-  dealsNoAttackDamage: true,
+  // Der Schaden kommt erst am Ende des nächsten Zuges: Pfeile und Topaz kommen beim Spielen nach der Wahl der Creatures und wirken dort (Entscheidung 216, Spielgestalter 26.12.2026).
+  verzoegerterSchaden: true,
   pfeileNachWahl: true,
   neverMultiTarget: true,   // „can never hit more than 1 target" (Text-Wächter `scripts/checks/check-never-multi-target.js`)
   // Blinded (und jeder andere Status) ist beim verzögerten Schaden EGAL — die Creatures treffen, nicht der Held (Spielgestalter-Entscheidung). Gilt NUR während der Auslösung,
@@ -214,7 +227,9 @@ module.exports = {
 
       if (n > 0) {
         if (!Array.isArray(gs[KEY])) gs[KEY] = [];
-        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, n, karten });
+        const held = gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[ctx.cardHeroIdx];
+        const pfeile = held?._armedArrows?.length || held?._arrowsChainedCount ? { mods: (held._armedArrows || []).map(a => ({ ...a })), zahl: held._arrowsChainedCount || 0 } : null;
+        gs[KEY].push({ pi, armedOnTurn: gs.turn, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi, n, karten, ...(pfeile ? { pfeile } : {}) });
       }
       engine.log('expedition_armed', { player: ps.username, returned: n, armedOnTurn: gs.turn });
       engine.sync();

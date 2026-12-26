@@ -19,7 +19,6 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { loesePotionAus } = require('./_potion-shared');
 const { spieleOderLoesche, istAnderePotionDeckKarte } = require('./_potion-deck-play-shared');
 
@@ -262,7 +261,7 @@ module.exports = {
       if (targetOwner == null || targetOwner === pi) return;
 
       const deck = engine.gs.players[pi]?.potionDeck || [];
-      if (deck.length === 0 || deckAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B] bzw. nichts zum Auflösen: nicht fragen, nichts verbrauchen
+      if (deck.length === 0) return;   // nichts zum Auflösen: nicht fragen, nichts verbrauchen
       if (engine.arePotionsLockedFor(pi) && !deck.some(n => istAnderePotionDeckKarte(engine, n))) return;   // keine Potion wirkte (gegnerischer Tuscan Mystic, Potion-Limit): kein Angebot, wie dort
 
       // Ein Nein gilt für diese Karte bzw. diesen Effekt: friert er mehrere Ziele ein (The White Army, Snowstorm …), wird nicht je Ziel erneut gefragt.

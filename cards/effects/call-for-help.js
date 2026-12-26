@@ -100,7 +100,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
       const feld = ctx.cardHeroOwner ?? pi;   // Brettseite des Wirkers (geliehener Held)
       const gescheitert = new Map();   // zu oft abgebrochene Wahlen fallen heraus (ein Automat wählte sonst endlos dieselbe)
       const grenze = engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode ? 2 : 50;

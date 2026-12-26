@@ -243,7 +243,7 @@ module.exports = {
           cardName: hero.name,
         }));
 
-        const selectedIds = await engine.promptEffectTarget(pi, validTargets, {
+        const selectedIds = await engine.promptEffectTarget(pi, engine.belebungsHinweise(validTargets), {
           title: 'Reincarnation — Revive Hero',
           description: 'Choose a defeated Hero to revive at full HP.',
           confirmLabel: '👼 Revive!',
@@ -275,7 +275,7 @@ module.exports = {
         await engine._delay(900);
 
         const maxHp = targetHero.maxHp || cardDB[targetHero.name]?.hp || 1;
-        await engine.actionReviveHero(chosen.owner, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true });
+        await engine.actionReviveHero(chosen.owner, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true, sourceOwner: pi });
 
         engine.log('reincarnation_revive', {
           player: ps.username, hero: targetHero.name, heroIdx: chosen.heroIdx,
@@ -328,6 +328,7 @@ module.exports = {
       // Engel-Animation vor der Landung bleibt.
       await engine.summonFromDiscard(pi, pi, creatureName, destZone.heroIdx, destZone.slotIdx, {
         source: 'Reincarnation', flug: false, vorAnim: { type: 'angel_revival', ms: 700 },
+        summonOpts: { _ohneHero: true },   // „place" in eine beliebige Zone, nicht „into the user's" (Entscheidung 150)
         heldSeite: destZone.owner,   // Kontrolle statt Seite (Styx 28.9.)
       });
 

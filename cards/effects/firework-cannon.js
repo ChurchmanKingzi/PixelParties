@@ -18,8 +18,12 @@
 //    getroffen wird mit einer Area, mit Effekten, die nur den Anwender selbst
 //    betreffen, und mit Effekten, die Karten milln/zurückmischen/abwerfen oder
 //    Creatures von irgendwo beschwören. Der Wirker selbst zählt nie als „anderes
-//    Ziel". Fehlt die Zahl (Reaktions-/Surprise-/Ketten-Güsse melden sie nicht),
-//    löst die Kanone nicht aus — lieber einmal zu wenig als ein falscher Stun.
+//    Ziel". Fehlt die Zahl (Simulation), löst die Kanone nicht aus.
+//  • ★ Entscheidung 192 (Spielgestalter 26.12.2026): auch REACTIONS und aktivierte
+//    SURPRISES zählen, sofern sie kein Ziel treffen (Martyry leitet nur um, Flooding
+//    negiert nur). Ihre Zahl liefert `engine._rxFremdeTreffer`. Der Stun kommt dann
+//    mitten in die Aktivierung des Gegners: trifft er den Ausführenden, fizzelt
+//    dessen Attack/Spell/Beschwörung/Creature-Effekt (`_fensterMitWirker`).
 //  • „Once per turn" ohne Zusatz = WEICH, je Instanz (v249): HOPT-Schlüssel mit der
 //    Karten-ID, beansprucht ERST nach der Zielwahl — ein abgelehntes „may" bleibt
 //    für einen späteren Guss im selben Zug nutzbar.

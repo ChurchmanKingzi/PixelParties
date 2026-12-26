@@ -1654,6 +1654,7 @@ function statusWouldStick(engine, target, statusName) {
       const h = gs.players?.[target.owner]?.heroes?.[target.heroIdx];
       if (!h) return true;
       if (h.buffs?.negative_status_immune) return false;
+      if (h.statuses?.[statusName] && (statusName === 'frozen' || statusName === 'stunned')) return false;   // trägt ihn schon: höchstens die längere Frist käme dazu
       if (h.statuses?.immune && CC_STATUSES.includes(statusName)) return false;
       if (h.statuses?.charmed) return false;
       try {
@@ -1671,6 +1672,7 @@ function statusWouldStick(engine, target, statusName) {
 
     const inst = target.cardInstance;
     if (inst?.counters?.buffs?.negative_status_immune) return false;
+    if (inst?.counters?.[statusName] && (statusName === 'frozen' || statusName === 'stunned')) return false;
     if (gs.firstTurnProtectedPlayer != null
       && (inst?.controller ?? inst?.owner) === gs.firstTurnProtectedPlayer) return false;
     return true;

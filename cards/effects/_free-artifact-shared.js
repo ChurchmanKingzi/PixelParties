@@ -6,9 +6,9 @@
 //  spielen. „Sofort" heißt (Als Korrektur 10.10.): die Karte wird NICHT erst auf die Hand gegeben, sie wirkt auf der Stelle — mit Zielwahl, Kettenfenster
 //  und allem, was dazugehört. Will der Spieler sie nicht spielen, bricht er ab oder ist sie nicht spielbar, ändert sich NICHTS: sie bleibt oben im Deck.
 //
-//    spielweg(engine, pi, name)                  → 'equip' | 'artifact' | null   (null = nicht spielbar; reine Abfrage, ändert nichts)
+//    spielweg(engine, pi, name)                  → 'equip' | 'artifact' | 'creature' | null   (null = nicht spielbar; reine Abfrage, ändert nichts)
 //    spieleKostenlos(engine, pi, name, { source, key })
-//                                                → 'equip' | 'artifact' | false
+//                                                → 'equip' | 'artifact' | 'creature' | false
 //
 //  `spieleKostenlos` setzt voraus: die Karte liegt OBEN im Deck und wird in der Bildmitte gehalten (`haltenImZentrum`, Schlüssel `key`).
 //    • Rückgabe `'equip'` / `'artifact'`: die Karte wurde gespielt und ist schon weitergeflogen (Platz bzw. Ablage / Gelöscht / Hand / Deck) — der
@@ -29,7 +29,9 @@
 //    • AREA (Smuggler's Pier) und Artifact Creatures, die sich selbst auf einen gewählten Platz legen (Powder Keg: `placesOnOpponentBoard`) → spielbar wie ein
 //                   normales Artifact (Spielgestalter 22.12.2026: „beides erlauben"). Ist der Platz dafür nicht frei (eigene Area Zone / eine Support Zone eines
 //                   gegnerischen Helden), sind sie nicht spielbar; der Aufrufer zeigt das sichtbare Fizzeln (`fizzleOhnePlatz`).
-//    • NICHT spielbar (bleiben im Deck): Reaction ohne `proactivePlay`, Surprise, die übrigen Artifact Creatures (feste Beschwörungsbedingungen), `neverPlayable`,
+//    • ARTIFACT CREATURE (Pollution Spewer, Robird, Debt-O-Trons) → Zone wie beim Handspiel, dann beschwören, „if possible": ihre eigenen Bedingungen gelten (Debt-O-Tron: weniger als
+//                   0 Gold und 1 Handkarte löschen; das ist kein Cost). Entscheidung 179, Spielgestalter 26.12.2026.
+//    • NICHT spielbar (bleiben im Deck): Reaction ohne `proactivePlay`, Surprise, `neverPlayable`,
 //      (mit `mitKosten`: auch bei fehlendem Gold) Boomerangs Artifact-Sperre, Hand-/Zieh-/Stapel-/Beschwörungs-/Such-Sperren der Karte, das kartenseitige Spielbarkeits-Tor (`canPlayWithHero`,
 //      `canActivate`), eine Zielkarte ohne gültiges Ziel, Item Lock ohne Handkarte zum Löschen.
 // ═══════════════════════════════════════════
@@ -47,6 +49,7 @@
 const { isEquipArtifact, equipArtifactToHero } = require('./_orchestra-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { spielfrageNichtAusHand } = require('./_hand-resolve');
 const { gibFrei } = require('./_deck-top-shared');
 
 /** Zielkarte? (Skript liefert Ziele und eine Zielkonfiguration.) */
@@ -97,7 +100,7 @@ function spielweg(engine, pi, name, o = {}) {
   // Item Lock: jedes Artifact kostet das Löschen einer Handkarte — ohne Handkarte kein Spiel.
   if (ps.itemLocked && (ps.hand || []).length < 1) return null;
   // Die Karte verlässt das Deck.
-  if ((stapelVon(o) === 'deck' || stapelVon(o) === 'potionDeck') && !engine.pileOutAllowed(pi, 'deck', {})) return null;
+  if (stapelVon(o) === 'deck' && !engine.pileOutAllowed(pi, 'deck', {})) return null;
   if (engine.einmalProSpielVerbraucht(pi, name)) return null;   // „You can only play 1 … per game" gilt auch gratis (Smug Coin, Perfect Disguise …)
 
   const script = loadCardEffect(name);
@@ -117,9 +120,8 @@ function spielweg(engine, pi, name, o = {}) {
   }
 
   // Alles Weitere: Normal (auch Reaction mit `proactivePlay`).
-  if (vomStack(o) && hasCardType(cd, 'Creature') && !script?.placesOnOpponentBoard) return artefaktKreaturZonen(engine, pi, name).length > 0 ? 'creature' : null;
+  if (hasCardType(cd, 'Creature') && !script?.placesOnOpponentBoard) return artefaktKreaturZonen(engine, pi, name).length > 0 ? 'creature' : null;
   if (!script) return null;
-  if (hasCardType(cd, 'Creature') && !script.placesOnOpponentBoard) return null;   // Artifact Creatures: feste Beschwörungsbedingungen (Powder Keg legt sich selbst)
   const unterarten = (cd.subtype || '').toLowerCase().split('/').map(t => t.trim());
   if (unterarten.includes('surprise')) return null;
   if (unterarten.includes('reaction') && !script.proactivePlay) return null;
@@ -153,15 +155,15 @@ function spielweg(engine, pi, name, o = {}) {
 }
 
 /**
- * Area bzw. selbst platzierte Artifact Creature, die nur am fehlenden Platz (oder einer Area-Sperre) scheitert: sichtbar fizzeln (Spielgestalter 22.12.2026). Andere unspielbare
+ * Area bzw. Artifact Creature, die nur am fehlenden Platz (oder einer Area-Sperre) scheitert: sichtbar fizzeln (Spielgestalter 22.12.2026). Andere unspielbare
  * Artifacts (Reaction …) zeigen nichts. Gibt true zurück, wenn gefizzelt wurde; die Karte bleibt oben im Deck.
  */
 async function fizzleOhnePlatz(engine, pi, name, source) {
   const cd = engine._getCardDB()[name];
   const script = loadCardEffect(name);
-  if (!cd || !script || !hasCardType(cd, 'Artifact') || spielweg(engine, pi, name)) return false;
+  if (!cd || !hasCardType(cd, 'Artifact') || spielweg(engine, pi, name)) return false;
   const area = (cd.subtype || '').toLowerCase().split('/').some(t => t.trim() === 'area');
-  if (!area && !script.placesOnOpponentBoard) return false;
+  if (!area && !hasCardType(cd, 'Creature')) return false;
   await engine.zeigeFizzle(name, { playerIdx: pi, grund: 'no_zone', log: true });
   return true;
 }
@@ -170,11 +172,12 @@ async function fizzleOhnePlatz(engine, pi, name, source) {
 function artefaktKreaturZonen(engine, pi, name) {
   if (engine.gs.players[pi]?.summonLocked || engine.getSummonBlockedFor(pi, name)) return [];
   const cd = engine._getCardDB()[name];
-  const tor = loadCardEffect(name)?.canPlayWithHero;
+  const script = loadCardEffect(name);
+  const tor = (hi) => spielfrageNichtAusHand(engine.gs.players[pi], () => script.canPlayWithHero(engine.gs, pi, hi, cd, engine));   // die Karte selbst liegt nicht auf der Hand
   const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
     if (physOwner !== pi && !engine.kontrollRechte(physOwner, heroIdx).beschwoeren) continue;
-    if (tor && !tor(engine.gs, pi, heroIdx, cd, engine)) continue;
+    if (script?.canPlayWithHero && !tor(heroIdx)) continue;
     if (!engine.isCreatureSummonable(name, physOwner, heroIdx)) continue;
     (engine.gs.players[physOwner].supportZones?.[heroIdx] || []).forEach((_, si) => {
       if (!engine.supportSlotBelegt(physOwner, heroIdx, si)) out.push({ heroIdx, slotIdx: si, owner: physOwner, label: `${hero.name} · Slot ${si + 1}` });
@@ -247,33 +250,37 @@ async function negiertWeglegen(engine, ort, name, source, kette) {
   }
 }
 
-/** Artifact Creature vom Coolness Stack: Zone wählen, Kettenfenster, beschwören (Eintritts-Haken der Beschwörung wie beim Handspiel). */
-async function spieleKreatur(engine, pi, name, source, o) {
+/** Artifact Creature vom Deck, Potion Deck oder Coolness Stack: Zone wählen, Kettenfenster, beschwören (Eintritts-Haken der Beschwörung wie beim Handspiel). */
+async function spieleKreatur(engine, pi, name, key, source, o) {
   const zonen = artefaktKreaturZonen(engine, pi, name);
   const wahl = await engine.promptGeneric(pi, {
-    type: 'zonePick', title: source || name, description: `Place ${name} into which Support Zone? (without paying its Cost)`, zones: zonen, cancellable: true, heroShortcut: false,
+    type: 'zonePick', title: source || name, description: `Place ${name} into which Support Zone?${o.mitKosten ? '' : ' (without paying its Cost)'}`, zones: zonen, cancellable: !o.pflicht, heroShortcut: false,
   });
   const platz = wahl && !wahl.cancelled && zonen.find(z => z.heroIdx === wahl.heroIdx && z.slotIdx === wahl.slotIdx && z.owner === (wahl.owner ?? pi));
   const ps = engine.gs.players[pi];
   if (!platz || !liegtOben(ps, name, o)) return false;
-  const ort = herkunft(engine, pi, name, null, source, o);
+  const ort = herkunft(engine, pi, name, key, source, o);
+  const preis = preisVon(engine, pi, name, o);
   await itemLockZahlen(engine, pi);
   if (!(await ort.nimm(true))) return false;
   engine.log('free_artifact_played', { player: ps.username, card: name, as: 'creature', by: source });
   engine._trackTerrorResolvedEffect?.(pi, name);
   const kette = await engine.executeCardWithChain({
-    cardName: name, owner: pi, cardType: 'Artifact', goldCost: 0, ohneBezahlung: true,
+    fromBoard: !alsHand(o), cardName: name, owner: pi, cardType: 'Artifact', goldCost: preis, ohneBezahlung: !o.mitKosten,
     resolve: async () => {
-      await require('./_coolness-shared').stackFlugAufsFeld(engine, pi, name, { seite: platz.owner, heroIdx: platz.heroIdx, slotIdx: platz.slotIdx });
+      if (preis > 0) await engine._payCardCost(pi, preis, { cardName: name });
+      if (vomStack(o)) await require('./_coolness-shared').stackFlugAufsFeld(engine, pi, name, { seite: platz.owner, heroIdx: platz.heroIdx, slotIdx: platz.slotIdx });
+      else await gibFrei(engine, pi, key, name, { dest: 'support', destHeroIdx: platz.heroIdx, destSlotIdx: platz.slotIdx, destSide: platz.owner });
       const besitzer = ort.besitzer();
       const gelegt = await engine.summonCreatureWithHooks(name, platz.owner, platz.heroIdx, platz.slotIdx, {
-        source, selfPlacement: true, controller: pi, syncOnPlacement: true,
+        source, selfPlacement: true, controller: pi, syncOnPlacement: true, ...(stapelVon(o) === 'deck' ? { hookExtras: engine.deckHookExtras() } : {}),   // „summon a Creature directly from your deck" (Cosmic Manipulation)
       });
       if (!gelegt) { engine.legeInStapel(besitzer, ort.ablage('discard'), name); engine.sync(); return true; }
       if (gelegt.inst) { gelegt.inst.originalOwner = besitzer; if (o.loescheAblage) gelegt.inst._swagdriRouteToDelete = true; }
       return true;
     },
   });
+  if (o.mitKosten) engine.verbraucheArtefaktRabatt(pi);
   if (kette.negated) await negiertWeglegen(engine, ort, name, source, kette);
   return 'creature';
 }
@@ -460,7 +467,7 @@ async function spieleKostenlos(engine, pi, name, opts = {}) {
   const aussen = engine.gs._spellPlacedOnBoard;
   delete engine.gs._spellPlacedOnBoard;
   const spiele = async () => {
-    if (weg === 'creature') return await spieleKreatur(engine, pi, name, source, opts);
+    if (weg === 'creature') return await spieleKreatur(engine, pi, name, key, source, opts);
     if (weg === 'equip' && vomStack(opts)) return await require('./_coolness-shared').waehleUndRuesteAus(engine, pi, name, { titel: source, source, alsHand: true, loescheAblage: opts.loescheAblage });
     return weg === 'equip'
       ? await legeAn(engine, pi, name, key, source, opts)

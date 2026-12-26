@@ -206,6 +206,7 @@ module.exports = {
 
       const kosten = await engine.platzKosten(chosenName, feld, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'deck' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
       if (!kosten) { gs._spellCancelled = true; return; }
+      await engine.beschwoerpreisSofort(feld, destHeroIdx, chosenName);   // Santa Klaus: der Nutzer beschwört sie selbst
       const _taken_deckIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) { gs._spellCancelled = true; return; };
 
@@ -218,6 +219,8 @@ module.exports = {
       const inst     = engine._trackCard(chosenName, feld, 'support', destHeroIdx, destSlot);
       if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
       inst.turnPlayed = gs.turn; // Summoning sickness
+
+      engine.beschwoererSetzen(inst, { seite: feld, heroIdx: destHeroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
 
       // Light-blue illusion visual filter
       inst.counters._illusionSummon = true;
@@ -235,6 +238,8 @@ module.exports = {
         hero: fps.heroes[destHeroIdx]?.name,
       });
 
+      ps.summonLocked = true;   // „You cannot summon …" gilt, sobald sie liegt: ihr Einsatz-Effekt (Deepsea Bats, Cloudy Slime …) beschwört nichts mehr (wie Old Couple, Entscheidung 201)
+
       // W25c (N3-13, Al: „place triggert On-Summon"): die platzierte Kreatur loest ihre eigenen Einsatz-Effekte aus (wie bei jeder Platzierung).
       await engine.runHooks('onPlay', {
         _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
@@ -245,9 +250,6 @@ module.exports = {
       await engine.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx, ...kosten, ...engine.deckLandung(inst, _taken_deckIdx),   // v1393
       });
-
-      // Lock summoning for rest of turn
-      ps.summonLocked = true;
 
       // ── Step 4: register return trigger (end of opponent's next turn) ──
 

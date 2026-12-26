@@ -71,6 +71,15 @@ module.exports = {
         const waehlbar = engine.getSacrificableCreatures(pi).filter(filter);
         if (waehlbar.length === 0) break;                                   // niemand opferbar: nichts mehr zu tun
         const n = Math.min(zuViel, waehlbar.length);
+        // Enhanced Guard Dog (Entscheidung 198, Spielgestalter 26.12.2026): genau 1 Karte ginge durch die Area des GEGNERS in die Ablage — er darf sie negieren; die Village tut dann für den Rest
+        // der Runde nichts mehr, es wird nichts geopfert.
+        const village = ctx.card.controller ?? ctx.cardOwner;
+        if (schutz === 0 && n === 1 && village !== pi) {
+          const marke = gs._spellNegatedByEffect;
+          const negiert = await engine._checkDestroyReactions(pi, 'a Creature', { name: CARD_NAME, owner: village, controller: village }, { sourceOwner: village, sourceName: CARD_NAME, victimZone: 'support' });
+          if (marke === undefined) delete gs._spellNegatedByEffect; else gs._spellNegatedByEffect = marke;   // hier löst kein Guss auf: die Marke des Dogs gälte sonst dem nächsten Spell
+          if (negiert) { engine.log('gloomy_village_negated', { player: ps.username }); break; }
+        }
         const handVorher = (ps.hand || []).length;
         const bezahlt = await engine.resolveSacrificeCost(shim, {
           minCount: n, maxCount: n,

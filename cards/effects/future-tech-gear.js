@@ -105,7 +105,7 @@ module.exports = {
   hooks: {
     onCardAddedToHand: (ctx) => ausloesen(ctx),
     onHandZugangPerEffekt: (ctx) => { if (ctx.vonStapel === 'deck') return ausloesen(ctx); },   // Birthday Present, Magic Lamp: aus dem eigenen Deck, aber ohne Such-Hook
-    onDraw: (ctx) => { if (!ctx._ausFremdemDeck) return ausloesen(ctx); },   // „from THEIR deck": Cell Escape, Love Shot, Finders Keepers ziehen aus dem Deck des anderen
+    onDraw: (ctx) => { if (!ctx._ausFremdemDeck && !ctx._isPotionDraw) return ausloesen(ctx); },   // „from THEIR deck": Cell Escape, Love Shot, Finders Keepers ziehen aus dem Deck des anderen
   },
 };
 
@@ -121,8 +121,8 @@ async function ausloesen(ctx) {
       // ★ W16b (A03-futuretech-08, Text „… via an effect"): das Pflicht-Ziehen der Ressourcen-Phase (`_isResourceDraw`) ist kein Effekt-Ziehen —
       // es mahlt nichts und verbraucht die Rundensperre nicht (Konvention wie Cute Meanie Melissa / Dirty Smuggler).
       if (ctx._isResourceDraw) return;
-      // „from their deck": eine Karte, die nachweislich woanders herkommt (Gelöscht-Stapel, Brett, Hand, Deck eines anderen), zählt nicht (`vonStapel`, CARD_API). Das Potion Deck ist „their deck".
-      if (ctx.vonStapel && ctx.vonStapel !== 'deck' && ctx.vonStapel !== 'potionDeck') return;
+      // „from their deck": eine Karte, die nachweislich woanders herkommt (Gelöscht-Stapel, Brett, Hand, Deck eines anderen), zählt nicht (`vonStapel`, CARD_API); auch nicht das Potion Deck (Entscheidung 182, Spielgestalter 26.12.2026).
+      if (ctx.vonStapel && ctx.vonStapel !== 'deck') return;
       if (!istDieVorderste(engine, ctx.card, owner)) return;
 
       // „The first time every turn" — EINE Sperre fuer beide Wege.

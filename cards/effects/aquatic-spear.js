@@ -81,7 +81,7 @@ async function strike(engine, pi, hostHeroIdx, tgt, hostSeite = pi, { festesZiel
   } else {
     const hero = engine.gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
     if (!hero || hero.hp <= 0) return false;
-    await engine.actionDealDamage(source, hero, DAMAGE, 'destruction_spell', festesZiel ? { festesZiel: true } : undefined);
+    await engine.actionDealDamage(source, hero, DAMAGE, 'destruction_spell', festesZiel ? { festesZiel: true, ohneWahl: true } : undefined);
   }
   return true;
 }

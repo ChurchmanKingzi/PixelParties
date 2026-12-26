@@ -526,6 +526,8 @@
   const ICON = {
     burn: ['...r...', '..rro..', '..roo..', '.rooyo.', '.rooyo.', 'rooyyyo', 'rooycyo', '.ooyyo.', '..rooo.'],
     poison: ['...e...', '...E...', '..EEe..', '.EEEEe.', 'EEHEEee', 'EEHEEee', 'EEEEeee', '.EEEee.', '..eee..'],
+    // Paraseed-Gift (Entscheidung 184, 26.12.2026): der rote Herzsamen mit grünem Keim, neben dem gewöhnlichen Gift
+    paraseed: ['.eE.Ee.', '..eEe..', '...e...', '.dRdRd.', 'dRhRRRd', 'dRRRRRd', '.dRRRd.', '..dRd..', '...d...'],
     // Blutung: ein Blutstropfen mit zweitem, fallendem Tropfen (Form und Farbe unterscheiden sich von Gift/Brand)
     bleed: ['..d.......', '.dRd......', '.dRd......', 'dRhRd.....', 'dRRRd..d..', 'dRRRd.dRd.', '.dRd..dRd.', '..d....d..'],
   };

@@ -116,7 +116,7 @@ function heldBeschwoertRider(engine, deathInfo, ownerIdx) {
   const hero = engine.gs.players[seite]?.heroes?.[deathInfo.heroIdx];
   // „as an additional Action“: auch die Aktionssperren (Duigno, Mission, Divine Gift of Skill …) und Berserk gelten — wie bei jeder Beschwörung (`canHeroSummon`).
   const taugt = (feld, hi, h) => se.heroAgiert(h, engine, ownerIdx)
-    && !h.statuses?.berserked && !se.heroActionLocked(engine, ownerIdx, hi, feld)
+    && !h.statuses?.berserked && !se.heroActionLocked(engine, ownerIdx, hi, feld, { karte: CARD_NAME })
     && engine.heroMeetsLevelReq(feld, hi, rider, { levelSourcePi: ownerIdx });
   // Seitenfremde Zone (A09-15, Ruling Al 14.10.2026, bestaetigt 20.10.: „Das Ruling vom 14. [gilt]"): die gestohlene Elven stand in der Zone eines Helden der
   // Gegenseite, den der Kontrolleur NICHT kontrolliert — er beschwoert den Rider trotzdem seitenfremd dorthin, aber mit einem tauglichen EIGENEN Helden
@@ -280,6 +280,7 @@ async function riderAngebot(engine, pi, riderId, death) {
     title: CARD_NAME,
     message: `An Elven Creature you controlled (${death.name}) just left the board. Summon Elven Rider into its slot?`,
     showCard: CARD_NAME,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
     confirmLabel: 'Summon!',
     cancelLabel: 'No',
     cancellable: true,

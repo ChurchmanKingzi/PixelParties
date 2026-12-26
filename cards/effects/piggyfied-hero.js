@@ -34,7 +34,7 @@ function durchKontrolleur(inst, quelle, quelleBesitzer) {
 }
 
 /** Gemeinsamer Abgang der Kreatur (einmal je Instanz): Anhängsel mitnehmen (Rück-Morph), danach — wenn der Kontrolleur sie entfernt hat — 150 Schaden an den zugehörigen Helden. */
-async function abgang(engine, gehend, seite, heroIdx, ursache) {
+async function abgang(engine, gehend, seite, heroIdx, ursache, besiegt) {
   if (gehend._piggyBehandelt) return;
   gehend._piggyBehandelt = true;
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
@@ -42,6 +42,7 @@ async function abgang(engine, gehend, seite, heroIdx, ursache) {
   const entferntVomAnhaengsel = !!gehend._piggyEntfernt;   // das Anhängsel ging zuerst und hat die Kreatur selbst abgeräumt: kein Schaden
   if (!entferntVomAnhaengsel) await piggyEntfernePartner(engine, gehend, CARD_NAME);
   if (!ursache || entferntVomAnhaengsel || !hero?.name || !(hero.hp > 0)) return;
+  if (besiegt && require('./_jungle-shared').todEffekteGesperrt(engine, gehend)) return;   // Entscheidung 206
   engine.log('piggyfied_hero_removed', { player: engine.gs.players[kontrolleur]?.username, hero: hero.name, damage: SCHADEN });
   await engine.actionDealDamage({ name: CARD_NAME, owner: kontrolleur, controller: kontrolleur, heroIdx: -1 }, hero, SCHADEN, 'other');
 }
@@ -52,6 +53,7 @@ module.exports = {
   summonOnlyViaOwnEffect: true,
   blocksHostHeroActions: true,
   piggyfiesHost: true,
+  prueftTodsperreSelbst: true,   // Jungle Wall / Salt Ray sperren nur die 150 Schaden, nicht das Abräumen des Anhängsels
   cannotChangeHeroSupport: true,
 
   hooks: {
@@ -59,7 +61,7 @@ module.exports = {
     onCreatureDeath: async (ctx) => {
       if (ctx.creature?.instId !== ctx.card.id) return;
       const ursache = durchKontrolleur(ctx.card, ctx.source, ctx.sourceOwner ?? ctx.source?.owner);
-      await abgang(ctx._engine, ctx.card, ctx.creature.seite, ctx.creature.heroIdx, ursache);
+      await abgang(ctx._engine, ctx.card, ctx.creature.seite, ctx.creature.heroIdx, ursache, true);
     },
 
     onCardLeaveZone: async (ctx) => {
@@ -67,7 +69,8 @@ module.exports = {
       const engine = ctx._engine;
       if (!gehend || gehend.id !== ctx.card.id || ctx.isTransfer || ctx.fromZone !== 'support') return;
       if ((gehend.counters?.currentHp ?? 1) <= 0) return;   // Schadenstod: `onCreatureDeath` übernimmt (kennt die Quelle)
-      await abgang(engine, gehend, ctx.fromOwner ?? engine.physicalSide(gehend), ctx.fromHeroIdx ?? gehend.heroIdx, durchKontrolleur(gehend, ctx.source, ctx.sourceOwner));
+      await abgang(engine, gehend, ctx.fromOwner ?? engine.physicalSide(gehend), ctx.fromHeroIdx ?? gehend.heroIdx, durchKontrolleur(gehend, ctx.source, ctx.sourceOwner),
+        !ctx.ohneNiederlage && (ctx.toZone === 'discard' || ctx.toZone === 'deleted'));
     },
   },
 

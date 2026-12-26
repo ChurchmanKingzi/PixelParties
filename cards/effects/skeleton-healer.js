@@ -21,7 +21,7 @@ module.exports = {
   creatureEffect: true,
   requiresTarget: true,
 
-  canActivateCreatureEffect() { return true; },
+  canActivateCreatureEffect(ctx) { return ctx._engine.hatHeilZiel(ctx.card, { ausser: ctx.card }); },   // nur mit legalem Ziel (Entscheidung 178)
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
@@ -48,7 +48,7 @@ module.exports = {
         // den handelnden Spieler `pi` (Kontrolleur; bei gestohlen/seitenfremd verschieden).
         if (t.type === 'equip' && t.owner === (ctx.cardHeroOwner ?? ctx.card.owner)
             && t.heroIdx === heroIdx && t.slotIdx === zoneSlot) return false;
-        return true;
+        return engine.heilZielLegal(t, ctx.card, HEAL);
       },
     });
     if (!target) return false;

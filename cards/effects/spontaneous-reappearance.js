@@ -20,9 +20,13 @@
 //  (server.js beendet den Zug hinter der Aufloesung;
 //  Tuscan Prisoner schuetzt davor, Ruling 16.8.).
 //  Bei Abbruch endet der Zug nicht.
+//
+//  Nur so viele Karten, wie die Tokens ganz in freie Support Zones passen
+//  (2 je freier Zone); ohne freie Zone nicht spielbar (Entscheidung 177,
+//  Spielgestalter 26.12.2026).
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens } = require('./_pollution-shared');
+const { placePollutionTokens, countFreeZones, tokenFizzle } = require('./_pollution-shared');
 
 module.exports = {
   // ★ v1070 (Als Ruling 14.9.): die Suche ist der GANZE Ertrag
@@ -39,7 +43,7 @@ module.exports = {
   spellPlayCondition(gs, pi) {
     const ps = gs.players[pi];
     // Only playable if something can actually happen — no point if discard is empty.
-    return (ps?.discardPile || []).length > 0;
+    return (ps?.discardPile || []).length > 0 && countFreeZones(gs, pi) > 0;
   },
 
   hooks: {
@@ -66,14 +70,19 @@ module.exports = {
         return;
       }
 
+      // Je 2 Karten 1 Token: mehr Tokens als freie Zonen gibt es nicht.
+      const frei = countFreeZones(gs, pi);
+      if (frei === 0) { await tokenFizzle(engine, pi, 'Spontaneous Reappearance'); return; }
+      const hoechstens = Math.min(gallery.length, frei * 2);
+
       const picked = await engine.promptGeneric(pi, {
         type: 'cardGalleryMulti',
         searchToHand: true, searchPile: 'discard',   // v1118: Suche AUF DIE HAND
         cards: gallery,
-        selectCount: gallery.length, // allow up to every card in the pile
+        selectCount: hoechstens,
         minSelect: 0, // "any number" — literally zero is also valid
         title: 'Spontaneous Reappearance',
-        description: 'Pick any number of cards from your discard to return to hand. Half that many Pollution Tokens (rounded up) will be placed.',
+        description: `Pick any number of cards from your discard to return to hand${hoechstens < gallery.length ? ` (at most ${hoechstens}: 2 per free Support Zone)` : ''}. Half that many Pollution Tokens (rounded up) will be placed.`,
         confirmLabel: '♻️ Reclaim',
         cancellable: true,
       });
@@ -83,7 +92,7 @@ module.exports = {
         return;
       }
 
-      const selected = picked.selectedCards || [];
+      const selected = (picked.selectedCards || []).slice(0, hoechstens);
 
       // ── Move selected cards from discard to hand, ONE BY ONE ──
       // Spacing each splice+sync with a short delay so the client's

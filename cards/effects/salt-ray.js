@@ -74,6 +74,7 @@ async function loeseAus(ctx, inst) {
   const ps = gs.players[pi];
   if (!ps || ps.summonLocked) return;
   if (inst.zone !== 'support' || engine.creatureCurrentHp(inst) <= 0) return;
+  if (engine.isCreatureEffectSuppressed(inst)) return;   // ein anderer Auslöser desselben Schlags (Salt Grappler) hat sie inzwischen betäubt/eingefroren (Entscheidung 156, Spielgestalter 26.12.2026)
   const namen = beschwoerbareHand(engine, pi);
   if (namen.length === 0) return;
 

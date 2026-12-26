@@ -123,9 +123,9 @@ module.exports = {
 
       const need = Math.max(0, 4 - engine.handSizeWithoutResolving(pi));
       if (need > 0) {
-        await engine.actionDrawCards(pi, need);
+        const gezogen = await engine.actionDrawCards(pi, need, { bis: 4 });
         engine.log('frolake_refill', {
-          player: ps.username, target: 4, drew: need,
+          player: ps.username, target: 4, drew: gezogen.length,
         });
       } else {
         engine.log('frolake_refill_skip', {

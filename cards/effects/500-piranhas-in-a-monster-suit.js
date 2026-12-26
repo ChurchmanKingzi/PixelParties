@@ -276,6 +276,7 @@ module.exports = {
 
     _stampHopt(gs, pi);
     ps._placementConsumedByCard = FULL_NAME;
+    engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
     // Auch „place" ist Beschwörung (Spielgestalter 15.12.2026): The Golden Gate & Co. sehen die neue Creature. Der Server überspringt seine eigenen Hooks (`_placementConsumedByCard`).
     await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: destHi });
 

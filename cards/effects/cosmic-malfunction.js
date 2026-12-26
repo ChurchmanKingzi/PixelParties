@@ -80,6 +80,7 @@ module.exports = {
     if (oppPs && source?.name) {
       if (!oppPs._creationLockedNames) oppPs._creationLockedNames = new Set();
       oppPs._creationLockedNames.add(baseCardName(source.name));   // v876
+      engine.sperreAktivierung(oppIdx, source.name);   // auch Effekte gleichnamiger, schon liegender Karten (Entscheidung 164, Spielgestalter 26.12.2026)
     }
 
     // Schutz für den Rest des Zuges: weitere CD-Kreaturen, die dieselbe Karte im selben

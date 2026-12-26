@@ -38,6 +38,10 @@
 //    eigene Seite sonst ungefiltert; der Vertrag `blocksOwnChoice` (nur
 //    fuer `_targetBlockers`-Eintraege, `heroBlocksOwnChoice`) schliesst
 //    diese Luecke.
+//  • Entscheidung 170 (Spielgestalter 26.12.2026): in „alle" ist er KOMPLETT
+//    unwaehlbar, auch fuer eigene Equips, Abilities und „Attach to a Hero"
+//    (`engine.heldUnwaehlbar`). Einzige Ausnahme: „Attach this card to the
+//    user" (und „this Hero") — das waehlt technisch kein Ziel.
 // ═══════════════════════════════════════════
 
 const { hasCardType, isCreatureSource, opferTod } = require('./_hooks');

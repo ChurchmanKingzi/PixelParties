@@ -259,7 +259,7 @@ module.exports = {
           await engine._delay(200);
           // `festesZiel`: Vergeltung trifft immer den Angreifer (Als Ruling 9.10.).
           const stand = engine.koStand(attacker);   // auch ein sofort wiederbelebter Angreifer war besiegt
-          await ctx.dealDamage(attacker, damage, 'magic_arts_spell', { festesZiel: !ausloeser.telekinesis });   // Spell-Schaden, keine Attack (wie Spike Trap): kein Elixir of Strength, kein „hits … with an Attack"
+          await ctx.dealDamage(attacker, damage, 'magic_arts_spell', { festesZiel: !ausloeser.telekinesis, ohneWahl: !ausloeser.telekinesis });   // Spell-Schaden, keine Attack (wie Spike Trap): kein Elixir of Strength, kein „hits … with an Attack"
           if (engine.besiegtSeit(attacker, stand)) attackerDefeated = true;
         }
       }

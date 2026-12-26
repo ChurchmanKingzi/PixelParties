@@ -106,7 +106,7 @@ async function handfalle(ctx, { gegnerKarte, gegnerName, art, schon, negiere }) 
     confirmLabel: '🛡️ Negate!',
     cancelLabel: 'Pass',
     cancellable: true,
-    gerrymanderEligible: true,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
   });
   if (!antwort || antwort.cancelled) return false;
   if (schon()) return false;                                        // nach der Abfrage neu prüfen

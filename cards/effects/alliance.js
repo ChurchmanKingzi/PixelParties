@@ -182,7 +182,7 @@ module.exports = {
   activeIn: ['hand', 'support'],
 
   /** Zonen fuer das Ziehen (siehe CARD_API, „Gezogene Zone gewinnt"). */
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }); },
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME, nutzer: true }); },
 
   /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
   canPlayWithHero: nutzerHatPlatz(CARD_NAME),
@@ -273,6 +273,7 @@ module.exports = {
           description: "Choose the opponent's Hero to ally with. You two cannot choose each other with Attacks or non-Support Spells.",
           confirmLabel: '🤝 Ally',
           cancellable: false,   // pflichtwahl: „choose a Hero your opponent controls" — die Karte liegt schon an ihrem Wirt
+          trefferWahl: true,   // der gewählte Hero ist das Ziel dieser Attack (Entscheidung 140)
           sourceCard: ctx.card,
         });
         if (gs._spellNegatedByEffect) {   // die Attack wurde in der Zielwahl negiert: kein Bündnis, die Karte geht in die Ablage
@@ -304,6 +305,7 @@ module.exports = {
       });
       await engine._delay(PACT_STEMPEL_MS);
       engine.sync();
+      await engine._meldeGegnerWirkung(gs.players[wahl.owner]?.heroes?.[wahl.heroIdx], waehler, CARD_NAME);   // an den Nutzer gebunden = „affected" (Entscheidungen 222, 227)
     },
 
     // „At the end of your turn, you may send this card … to the discard

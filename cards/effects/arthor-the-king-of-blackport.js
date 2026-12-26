@@ -27,6 +27,7 @@ const EYE_NAME  = 'The White Eye';
 const ARTHOR_ASCENSION_ITEMS = ['Legendary Sword of a Barbarian King', 'Summoning Circle'];
 
 module.exports = {
+  wirktAlsGewirkteForm: true,   // True Form: es zählt die Form beim Wirken (Entscheidung 213, `engine._formBeimWirken`)
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Vertrag für Träger-Schutz (Slippery Fridge & Co.): Diese Equips
   // gehören zur Ascension-Bedingung — nie vom nicht-aufgestiegenen

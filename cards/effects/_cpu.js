@@ -2380,6 +2380,7 @@ async function activateEquipEffects(engine, helpers) {
       if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
       const script = loadCardEffect(inst.name);
       if (!script?.equipEffect || !script?.onEquipEffect) continue;
+      if (engine.artifactAktivierungGesperrt(cpuIdx, inst)) continue;   // Boomerang
       if (script.canActivateEquipEffect) {
         const ctx = engine._createContext(inst, { event: 'canEquipEffectCheck' });
         if (!script.canActivateEquipEffect(ctx)) continue;
@@ -6152,7 +6153,7 @@ async function attachAbilities(engine, helpers) {
       for (let hi = 0; hi < heroes.length; hi++) {
         const hero = heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (ps.abilityGivenThisTurn[hi]) continue;
+        if (ps.abilityGivenThisTurn[hi] || engine.heldUnwaehlbar(cpuIdx, hi)) continue;   // Jack nach einem Hero-Kill
 
         // Rule exception: hero already has this ability at lvl 3 — don't
         // send another copy to THIS hero (nothing to stack onto, and the

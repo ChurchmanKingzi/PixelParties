@@ -39,6 +39,7 @@ module.exports = {
     // Auch Reaction- und Surprise-Creatures beschwört dieser Hero (Spielgestalter 23.12.2026).
     onReactionResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
     onSurpriseResolved: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),
+    onHeroPlaced: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // „place", das von ihr ausgeht (Entscheidung 150)
 
     onActionPrevented: (ctx) => module.exports.hooks.onAnyActionResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
     onAnyActionResolved: async (ctx) => {

@@ -133,7 +133,7 @@ module.exports = {
 
       // ── ② Untermenue: welche Artefakte jetzt gratis spielen? ────
       const cardDB = engine._getCardDB();
-      const offen = gezeigt.filter(n => sofortSpielbar(cardDB[n]));
+      const offen = engine.artifactAnlegenGesperrt(pi) ? [] : gezeigt.filter(n => sofortSpielbar(cardDB[n]));   // Boomerang: in diesem Zug kein Artifact mehr
       let schleifen = 0;
       while (offen.length > 0 && schleifen++ < 8) {
         // Nur, was noch auf der Hand liegt.

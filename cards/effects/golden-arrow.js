@@ -27,7 +27,7 @@ module.exports = {
   canActivate: () => false,
 
   reactionCondition: (gs, pi, engine, chainCtx) =>
-    arrowTriggerCondition(gs, pi, engine, chainCtx, { requireSingleTarget: true }),
+    arrowTriggerCondition(gs, pi, engine, chainCtx, { requireSingleTarget: true, beimTreffer: true }),
 
   resolve: async (engine, pi, _sel, _val, chain, _idx) => {
     armAttackerWithArrow(engine, pi, chain, {

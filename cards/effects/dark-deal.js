@@ -101,6 +101,7 @@ module.exports = {
     // Ab jetzt gehoert die Aktivierung mir: Zielwahl, „du" und „Gegner" des Effekts sind meine Seite.
     engine.log('dark_deal', { player: gs.players[pi]?.username, creature: inst.name });
     engine.beginneDarkDeal(inst, pi);
+    engine.reaktionTrifft(inst);
     return true;
   },
 };

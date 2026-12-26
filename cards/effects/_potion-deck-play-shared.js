@@ -75,7 +75,7 @@ async function spieleAusPotionDeck(engine, pi, name, { source, key } = {}) {
     return true;
   }
 
-  if (hasCardType(cd, 'Artifact') && !hasCardType(cd, 'Creature')) {
+  if (hasCardType(cd, 'Artifact')) {   // auch Artifact Creatures (Entscheidung 179): mit Cost, wie von der Hand
     return !!(await require('./_free-artifact-shared').spieleKostenlos(engine, pi, name, { source, key, stapel: 'potionDeck', mitKosten: true, pflicht: true }));
   }
 

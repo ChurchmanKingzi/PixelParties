@@ -591,7 +591,7 @@ async function resolveElixirPending(engine, pi, perm) {
     const maxJetzt = engine.gs.players[chosen.seite ?? pi]?.heroes?.[chosen.heroIdx]?.maxHp || chosen.maxHp;
     await engine.actionReviveHero(chosen.seite ?? pi, chosen.heroIdx, Math.ceil(maxJetzt / 2), {
       source: 'Elixir of Immortality',
-      heilt: true,   // v1467
+      heilt: true, sourceOwner: pi,   // v1467
       animDelay: 800,
     });
   } else {

@@ -72,7 +72,7 @@ module.exports = {
       // v1341: `animDuration` — ohne Angabe lebt eine Zonen-Animation im
       // Client nur 1000 ms; die Aura braucht 2,2 s.
       source: CARD_NAME, animationType: 'super_aura', animDuration: 2200, animDelay: 1500,
-      heilt: true,   // v1467
+      heilt: true, sourceOwner: pi,   // v1467
     });
     if (!ok || held.hp <= 0) return false;
 

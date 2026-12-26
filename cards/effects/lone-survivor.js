@@ -138,7 +138,7 @@ module.exports = {
     const res = await engine.placeFromPile(pi, 'discard', gewaehlt, ziel.heroIdx, ziel.slotIdx, {
       source: CARD_NAME,
       heldSeite: ziel.owner,   // Kontrolle statt Seite (Styx 28.9.)
-      placeOpts: { hookExtras, beiNegation: () => { negiert = true; } },
+      placeOpts: { hookExtras, beiNegation: () => { negiert = true; }, _vorHooks: () => { ps.summonLocked = true; } },   // „You cannot summon …" gilt, sobald sie liegt: ihr Einsatz-Effekt (Deepsea Bats, Cloudy Slime …) beschwört nichts mehr (wie Old Couple, Entscheidung 201)
     });
     if (!res && !negiert) {   // negiert (Off Duty): beschworen, also gilt die Sperre unten
       engine.log('lone_survivor_fizzle', { player: ps.username, card: gewaehlt });

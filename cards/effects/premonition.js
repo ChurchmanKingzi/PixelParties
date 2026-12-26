@@ -16,6 +16,10 @@
 //  on top of your deck „in any order": after the picks the player orders them
 //  in one scry dialog (`engine.promptDeckReorder`, drag & drop).
 //
+//  „Search your deck": wie bei jeder Suche wird danach gemischt, und zwar das
+//  RESTLICHE Deck, bevor die gewählten Karten oben liegen (Entscheidung 174,
+//  Spielgestalter 26.12.2026). Eine vorher bekannte Deckspitze ist damit weg.
+//
 //  Immediately end your turn afterwards.
 //
 //  Wiring notes:
@@ -176,6 +180,18 @@ module.exports = {
       picksTaken++;
     }
 
+    // Entscheidung 174 (Spielgestalter 26.12.2026): erst das restliche Deck mischen, darauf die gewählten Karten.
+    {
+      const gewaehlt = ps.mainDeck.slice(0, picksTaken);
+      if (ps.mainDeck.length > picksTaken) {
+        engine.shuffleDeck(pi);
+        engine.reorderDeck(pi, gewaehlt, { source: CARD_NAME });
+      }
+      ps.deckTopVisible = gewaehlt;
+      engine.sync();
+      await engine._delay(400);   // das Mischen (Rütteln + Klang) sichtbar vor dem Ablegen
+    }
+
     // „in any order": mit 2+ Karten ordnet der Spieler die abgelegten Karten in EINEM Scry-Dialog (`promptDeckReorder`);
     // die Karten sind per `deckSearchReveal` oeffentlich, die Fluege sehen beide Spieler. Position 1 = als naechstes gezogen.
     if (picksTaken > 1) {
@@ -184,9 +200,8 @@ module.exports = {
         title: CARD_NAME, publicFlights: true,
         description: `Drag the ${gestapelt.length} cards into the order you want them on top of your deck. Position 1 (left) is drawn next.`,
       });
-      const darunter = (ps.deckTopVisible || []).slice(picksTaken);
       engine.reorderDeck(pi, geordnet, { source: CARD_NAME });   // Engine-direkt: deck-innere Umsortierung (die obersten Karten SIND `gestapelt`)
-      ps.deckTopVisible = geordnet.concat(darunter);
+      ps.deckTopVisible = geordnet;
     }
 
     // "Immediately end your turn afterwards." Set the rider that

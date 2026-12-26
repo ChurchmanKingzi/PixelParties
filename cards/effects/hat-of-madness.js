@@ -15,6 +15,12 @@
 //    Ebenso Surprise-Attacks, -Spells und -Creatures: sie gelten als
 //    Attacks/Spells/Creatures DES HEROS (`onSurpriseResolved`).
 //
+//  ★ „place" (Entscheidung 150, Spielgestalter 26.12.2026): löst nur aus,
+//    wenn es eindeutig VON DEM HERO ausgeht (eigener Effekt wie Barker
+//    oder Argos, seine Biomancy, sein Spell „into the user's Support
+//    Zone": `onHeroPlaced`), nicht, wenn eine Creature nur in seiner Zone
+//    landet (Deepsea-Tausch, Drill Sergeant: `ctx.platzieren`).
+//
 //  BAUART
 //  ──────
 //  • Equipment-Konvention: die Platzierung treibt der Subtyp
@@ -64,7 +70,7 @@ async function lauf(ctx) {
   if ((ctx.heroOwner ?? ctx.playerIdx) !== brett) return;
   if (ctx.heroIdx !== ich.heroIdx) return;
 
-  if (ctx.platzieren) return;                                                       // „place" ist weder Aktion noch Beschwörung DURCH den Helden
+  if (ctx.platzieren) return;                                                       // ein „place", das nicht von ihm ausgeht (Deepsea-Tausch, 500 Piranhas)
   if (!['attack', 'spell', 'creature'].includes(String(ctx.actionType || ''))) return;   // siehe Kopf
 
   const ps = gs.players[seite];
@@ -109,5 +115,6 @@ module.exports = {
     // v1157: auch Reaktionen dieses Helden (`_action-shared.js`)
     ...handlungsHooks(lauf),
     onSurpriseResolved: lauf,
+    onHeroPlaced: lauf,
   },
 };

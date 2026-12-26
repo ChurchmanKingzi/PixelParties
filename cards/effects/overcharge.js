@@ -105,7 +105,7 @@ function istAusruestbar(engine, pi, seite, heroIdx, cardName) {
   // W16g (S03-17): EINE Stelle fuer „darf diese Karte an diesen Helden“ (`canEquipCardToHero`): `canEquipToHero` UND Q153 (Al: „Control Device
   // soll NUR an gegnerische Heroes anlegbar sein“, `placesOnOpponentBoard`) — Overcharge rüstet immer einen Helden aus, den ICH kontrolliere.
   if (!engine.canEquipCardToHero(cardName, seite, heroIdx, { kontrolleur: pi, kartenBesitzer: pi })) return false;
-  return !engine.einmalProSpielVerbraucht(pi, cardName);   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
+  return !engine.anlegenGesperrt(pi, cardName);   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
 }
 
 /**

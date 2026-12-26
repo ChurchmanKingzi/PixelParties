@@ -90,7 +90,7 @@ const SZENEN = {
     }
     return r;
   },
-  // Wolflesia: angeboten wird nur, was der Server annimmt — keine Reactions, nichts unter einem besiegten Hero
+  // Wolflesia: angeboten wird nur, was der Server annimmt — keine Reactions; auch unter einem besiegten Hero (Entscheidung 153)
   wolflesiaAngebot: async () => {
     const r = [];
     for (const hp of [400, 0]) { const g = await game({ hand: ['Ambush the Scout', 'Looting', 'Heal', 'Energy Drain'], deck: ['Rafflesia, the Poison Princess'], heroes: [{ sup: ['Wolflesia, the Canine Flower'] }, { abil: [SM] }, {}] }, {}, { phase: 2 });

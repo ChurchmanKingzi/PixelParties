@@ -29,6 +29,8 @@ module.exports = {
   },
 
   includesHealing: true,
+  /** Grau, wenn keins der eigenen Ziele für eine Heilung legal ist (Entscheidung 178). */
+  canPlayWithHero: (gs, pi, heroIdx, _cd, engine) => !engine || engine.hatHeilZiel(engine.heilQuelleFuer('Healing Melody', pi, heroIdx), { seite: pi }),
   cpuMeta: { scalesWithSchool: 'Support Magic' },
   // ── CPU: Nutzlos-Play-Veto (cpuPlayVeto-Vertrag, Muster Heal) ──────
   // Heilt NUR eigene Ziele, ohne Overheal — bei komplett vollem Board
@@ -74,7 +76,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const heroPs = gs.players[heroOwner];
       const hero = heroPs?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // Calculate Support Magic level on the caster hero's ability zones
       const smLevel = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, heroOwner);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel

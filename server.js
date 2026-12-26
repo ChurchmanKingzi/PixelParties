@@ -9331,6 +9331,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
   if (!hero || !hero.name || hero.hp <= 0) return false;
   if (loadCardEffect(cardName)?.ascendedHeroOnly
       && getCardDB()[hero.name]?.cardType !== 'Ascended Hero') return false;
+  if (room.engine.heldUnwaehlbar(pi, heroIdx)) return false;   // Jack nach einem Hero-Kill: auch keine eigene Ability (Entscheidung 170)
   // Divine Gift of Skill grants up to 4 extra ability attachments to the
   // chosen hero this turn. Standard slot is consumed first; bonuses fill
   // additional plays beyond it.
@@ -9479,7 +9480,7 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
   const ps = gs.players[pi];
   const hps = gs.players[heroOwner];
   const hero = hps?.heroes?.[heroIdx];
-  if (!hero?.name || !engine.darfFremdAbilityAnlegen(pi, heroOwner, heroIdx)) return false;
+  if (!hero?.name || !engine.darfFremdAbilityAnlegen(pi, heroOwner, heroIdx) || engine.heldUnwaehlbar(heroOwner, heroIdx)) return false;
   const script = loadCardEffect(cardName);
   if (script?.ascendedHeroOnly && getCardDB()[hero.name]?.cardType !== 'Ascended Hero') return false;
   if (script?.canAttachToHero && !script.canAttachToHero(gs, heroOwner, heroIdx, engine)) return false;
@@ -9728,6 +9729,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Karten, die per `safePlaceInSupport` direkt ausruesten, dieselbe
     // Regel lesen statt sie nachzubauen (und dabei Teile zu vergessen).
     if (!heroCanBeEquipped(hero)) return false;
+    if (room.engine.heldUnwaehlbar(placementOwner, heroIdx)) return false;   // Jack nach einem Hero-Kill (Entscheidung 170)
     // ★ 18.12.2026 (Tri Ad: „Equips … sollten dort gar nicht erst platzierbar sein"): gesperrte Support Zones (`supportZonesLocked`) nehmen kein
     // Equip an — VOR Hand-Abzug und Gold, sonst zahlte man und die Karte sprang erst danach per `_enforceSupportZoneLock` zurueck.
     if (room.engine.isSupportZoneLocked(placementOwner, heroIdx, { source: 'equip', cardName, via: 'equip' })) return false;
@@ -11666,7 +11668,7 @@ async function doActivateCreatureEffect(room, pi, { heroIdx, zoneSlot, charmedOw
     try {
       creatureEffectChainResult = await room.engine.executeCardWithChain({
         cardName: creatureName, owner: pi, heroIdx, cardType: room.engine.aktivEffektTyp(inst),
-        goldCost: 0, resolve: null, fromBoard: true,
+        goldCost: 0, resolve: null, fromBoard: true, kreaturInst: inst,
       });
     } finally {
       delete gs._creatureEffectActivationContext;
@@ -12310,12 +12312,33 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Als Vorgabe 29.9.: Charme („It and its Support Zones are unaffected")
   // erlaubt kein Beschwoeren ueber den uebernommenen Helden.
   if (charmedOwner != null && !room.engine.kontrollRechte(charmedOwner, heroIdx).beschwoeren) return false;
-  const v = room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Creature'], { zoneSlot, fromCreation, charmedOwner });
+  const _pruefen = () => room.engine.validateActionPlay(pi, cardName, handIndex, heroIdx, ['Creature'], { zoneSlot, fromCreation, charmedOwner });
+  let v = _pruefen();
   if (!v) {
     if (room.engine._validateGrund === 'level') aktionAblehnen(room, pi, 'play_creature', 'level');   // 1.12.2026 (Trixie): ueber dem Summoning-Magic-Level des Helden
     return _no('validate-nein', room.engine._validateGrund || null);
   }
   const { ps, cardData, hero, script, isActionPhase, isMainPhase } = v;
+  // Marianne: ihre vergiftete Zusatzbeschwörung oder eine andere Action, die auch bereitsteht (Entscheidung 159, Spielgestalter 26.12.2026)? Die CPU behält die Rangfolge.
+  let _gewaehrungAus = null, _gewaehrungFest = null;
+  const _wahl = v.istPlatzieren || (cardData.subtype || '').toLowerCase() === 'reaction' || room.engine._inMctsSim || room.engine.isCpuPlayer(pi) ? null
+    : room.engine.gewaehrungsWahl(pi, cardName, heroIdx, heroOwner, _pruefen);
+  if (_wahl) {
+    beginHandResolve(ps, cardName, handIndex, fromCreation);   // solange gefragt wird, ist kein zweites Spiel möglich
+    let _antwort;
+    try { _antwort = (await room.engine.promptGeneric(pi, _wahl.frage))?.optionId; } finally { ps._resolvingCard = null; }
+    if (_antwort === 'gewaehrung') {
+      _gewaehrungFest = { typeId: _wahl.typeId, anbieterId: _wahl.anbieterId };
+      v = { ...v, isInherentAction: false };
+    } else {
+      if (_antwort === 'andere') v = room.engine.ohneGewaehrung(_gewaehrungAus = _wahl.typeId, _pruefen);
+      if (_antwort !== 'andere' || !v) {
+        for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
+        return _no('gewaehrung-abgebrochen');
+      }
+      if (additionalActionProvider === _wahl.anbieterId) additionalActionProvider = null;
+    }
+  }
   // ★ Spielgestalter 14.12.2026 („Nur Effekte, die ausdrücklich 'place' sagen, gelten NICHT als verbrauchte Action"): ist dieses Spiel ein PLACE über die inhärente Regel der
   // Karte (Deepsea-Tauschplatz, 500 Piranhas: `engine.inherentPlatzieren`)? Dann ist es keine Aktion: kein Zähler, kein Eintrag in der Aktionsfolge, keine Mission-Ladung.
   // ★ 14.12.2026 (Nachtrag): EINE Erkennung für alle Wege — `validateActionPlay` liefert sie (`engine.spielIstPlatzieren`) und hat damit schon alle Helden-Aktionstore übersprungen.
@@ -12331,10 +12354,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // Lunatic Hawk ohne Kreaturen …) verbraucht nie eine Gewährung; in der Action Phase nimmt sie wie vor „Gewährungen zuerst" die Hauptaktion. Ausgenommen die
   // freiwillige Zusatzaktion gegen Kosten (`freiwilligeZusatzaktion`: Archer, Teocuilatl & Co.) — erst mit bezahlten Kosten frei.
   const _inhaerentFrei = !!v.isInherentAction && script?.freiwilligeZusatzaktion !== true;
-  const _engeGewaehrung = (_hauptOffen && !_inhaerentFrei)
-    ? ((additionalActionProvider != null && room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi, { anbieterId: additionalActionProvider }))
+  const _engeGewaehrung = _gewaehrungFest || ((_hauptOffen && !_inhaerentFrei)
+    ? room.engine.ohneGewaehrung(_gewaehrungAus, () => (additionalActionProvider != null && room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi, { anbieterId: additionalActionProvider }))
       || room.engine.engeZusatzaktionFuer(pi, cardName, heroIdx, charmedOwner ?? pi))
-    : null;
+    : null);
   const _hauptZuerst = _hauptOffen && !_engeGewaehrung;
   const isInherentAction = !!v.isInherentAction && !_hauptOffen;
   // Ist es schon durch den EIGENEN Text der Karte eine Zusatzaktion (Dragonegg auf leerem Brett, White Dragoneer mit Opfer …), verbraucht es keine Gewährung des Heros (Maho).
@@ -12376,7 +12399,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   const isReactionSubtype = (cardData.subtype || '').toLowerCase() === 'reaction';
   const additionalTypeId = _engeGewaehrung ? _engeGewaehrung.typeId
     : (!isInherentAction && !isReactionSubtype && !_hauptZuerst)
-      ? room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi)
+      ? room.engine.ohneGewaehrung(_gewaehrungAus, () => room.engine.findAdditionalActionForCard(pi, cardName, heroIdx, charmedOwner ?? pi))
       : null;
   const usingAdditional = !!additionalTypeId;
   // ★ Zusatzaktions-Typ mit `freeInActionPhase` (Cute Crown: „… ohne dabei die Action zu verbrauchen“): in der Action Phase ist so ein Zug GRATIS wie eine inhaerente
@@ -12498,7 +12521,14 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   // If the player cancels the prompt, refund every action-economy
   // mutation we performed above and bail without ever resolving.
   // ★ Spielgestalter 14.12.2026: ein „place" ist keine Aktion dieses Helden — keine Helden-Aktionskosten (Saint Nicolas' Potion).
-  const paidHeroCost = _istPlatzieren ? true : await room.engine.payHeroActionCost(heroOwner, heroIdx);
+  let paidHeroCost = _istPlatzieren ? true : await room.engine.payHeroActionCost(heroOwner, heroIdx);
+  // „… or summons a Creature, you must …" (Santa Klaus): jetzt wählen (Abbruch = Karte zurück), übergeben wird vor der Landung. Ein Place führt der Hero nicht aus.
+  let _beschwoerpreis = null;
+  if (paidHeroCost && !_istPlatzieren) {
+    _beschwoerpreis = await gewirktPreis.beginnen(room.engine, { cardName, beschwoerung: true, pi, seite: heroOwner, heroIdx, abbrechbar: true });
+    if (_beschwoerpreis === false) { await room.engine.refundHeroActionCost(heroOwner, heroIdx); paidHeroCost = false; _beschwoerpreis = null; }
+  }
+  const _beschwoerpreisZahlen = async () => { if (_beschwoerpreis) await gewirktPreis.zahlen(room.engine, _beschwoerpreis); };
   if (!paidHeroCost) {
     ps._resolvingCard = null;
     if (additionalConsumed && consumedInst) {
@@ -12613,6 +12643,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
 
     const chainResult = await room.engine.executeCardWithChain({
       cardName, owner: pi, heroIdx, cardType: 'Creature', goldCost: 0, isInherentAction: isInherentAction && !_heldZahlt,
+      ...(_istPlatzieren ? {} : { beschwoerer: { seite: heroOwner, heroIdx } }),   // Entscheidung 192: fällt der Hero in der Kette aus, fizzelt die Beschwörung (Ablage)
       // Kosten der Zusatzaktion sind schon bezahlt: `inherentAction` sähe jetzt ihre Folgen (Held nicht mehr bei vollen HP, Opfer weg) — Off Duty gäbe sonst eine Ersatzaktion dazu.
       ...(_bezahlteZusatzaktion ? { aktionBezahlt: false } : {}),
     });
@@ -12640,6 +12671,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (_bezahlteZusatzaktion) _alsZusatzaktionVerbuchen();   // „Special" gewählt und bezahlt: die Aktion des Helden ist nicht verbraucht
       // Negiert ist trotzdem beschworen (Spielgestalter 23.12.2026): der Preis des Helden (Saint Nicolas) wird fällig.
       await room.engine.commitHeroActionCost(heroOwner, heroIdx);
+      await _beschwoerpreisZahlen();
       _heroCostFinalized = true;
       // `commitHandRemoval()` returns the pre-splice hand slot; the
       // client hasn't synced the splice yet, so that slot still
@@ -12733,7 +12765,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();   // W63d: committed
     } else {
       // Saint Nicolas: die Potion ist übergeben, bevor die Creature landet. (Kein freier Platz: die Beschwörung kann noch verpuffen, dann zahlt erst die Landung unten.)
-      if (!_istPlatzieren && (zonenPs.supportZones[heroIdx] || []).some(z => !(z || []).length)) await room.engine.aktionspreisVorab(heroOwner, heroIdx);
+      if (!_istPlatzieren && (zonenPs.supportZones[heroIdx] || []).some(z => !(z || []).length)) {
+        await room.engine.aktionspreisVorab(heroOwner, heroIdx);
+        await _beschwoerpreisZahlen();   // Santa Klaus: seine zwei Karten ebenso
+      }
       const _flugIdx = commitHandRemoval();
       if (!fromCreation && _flugIdx >= 0) handIndex = _flugIdx;   // eine übergebene Potion links davon ist schon weg: der Flug startet am heutigen Handplatz
       // ★ Brettseite = Heldenbesitzer, KONTROLLE = Beschwoerer (v1198).
@@ -12824,6 +12859,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Saint Nicolas transfers the marked Potion to opp's hand here so
     // the visual flight runs alongside the summon animation.
     if (!_istPlatzieren) await room.engine.commitHeroActionCost(heroOwner, heroIdx);   // Place: nichts bezahlt
+    await _beschwoerpreisZahlen();
     _heroCostFinalized = true;
 
     // ★ Spielgestalter 14.12.2026: ein Place ist keine Aktion und wird von keinem Hero ausgeführt — zählt nicht gegen Friedhelms/Sol Ryms Aktionsgrenze.
@@ -12918,6 +12954,7 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
   } catch (err) {
     console.error('[Engine] doPlayCreature error:', err.message);
   } finally {
+    gewirktPreis.ende(room.engine, _beschwoerpreis);
     if (_hauptZuerst) { if (_hauptSpielVorher) gs._hauptaktionsSpiel = _hauptSpielVorher; else delete gs._hauptaktionsSpiel; }
     _bezahlungZurueck();
     room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht verbindlich geworden — Ladung zurück; sonst No-op
@@ -13449,6 +13486,7 @@ async function doActivateHeroEffect(room, pi, { heroIdx, charmedOwner, chosenEff
     if (ok) availableEffects.push({ name: ci.name, script: eqScript, inst: ci, hoptKey });
   }
 
+  for (let i = availableEffects.length - 1; i >= 0; i--) if (room.engine.aktivierungGesperrt(pi, availableEffects[i].name)) availableEffects.splice(i, 1);   // Cosmic Malfunction
   // ★ W78 (True Form): „Transform back" steht im selben Menü wie der Effekt des verwandelten Helden (Klick auf den Helden → Wahl).
   if (trueFormRevert && heldMein) {
     const heroInst = room.engine.cardInstances.find(c => c.owner === heroOwner && c.zone === 'hero' && c.heroIdx === heroIdx);
@@ -13685,6 +13723,7 @@ async function doActivatePermanent(room, pi, { permId, ownerIdx }) {
 
   const script = loadCardEffect(perm.name);
   if (!script?.canActivatePermanent || !script?.onActivatePermanent) return false;
+  if (room.engine.aktivierungGesperrt(pi, perm.name)) return false;   // Cosmic Malfunction
   if (!script.canActivatePermanent(gs, pi, permOwner, room.engine)) return false;
 
   try {
@@ -13855,6 +13894,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   const script = loadCardEffect(inst.counters?._effectOverride || cardName);
   if (!script?.equipEffect || !script?.onEquipEffect) return false;
   if (_nurJederzeit && !script.equipEffectJederzeit) return false;
+  if (room.engine.aktivierungGesperrt(pi, inst.counters?._effectOverride || cardName)) return false;   // Cosmic Malfunction
   // W16e (F01-22): als Ability zaehlende Ausruestung (Cloak of Edge) — The Thing in the Ship sperrt ihren aktiven Effekt auch auf dem Socket-Weg.
   const _alsAbility = !!script.countsAsAbilityInZone;
   if (_alsAbility && room.engine.abilityActivationBlocked()) return false;
@@ -13872,6 +13912,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     }
   }
 
+  if (room.engine.artifactAktivierungGesperrt(pi, inst)) return false;   // Boomerang: auch liegende Artifacts nicht aktivieren (Entscheidung 169)
   const hoptKey = `equip-effect:${inst.id}`;
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
 
@@ -18647,7 +18688,7 @@ io.on('connection', (socket) => {
     const _zoneNach = room.engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true, ...(seite !== pi ? { seite } : {}) })[0];
     if (!_zoneNach) { _ushabtiAbbruch(); return; }
     freeSlot = _zoneNach.slotIdx;
-    await room.engine.aktionspreisSofort(seite, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
+    await room.engine.aktionspreisSofort(seite, heroIdx, cardName);   // Saint Nicolas: übergeben, bevor sie landet
     if (gs.result || inst.zone !== 'surprise') { _ushabtiAbbruch(); return; }
 
     // Remove from surprise zone

@@ -165,6 +165,7 @@ async function zugEndeKreislauf(ctx, selbstName) {
   // „You can only equip this card to a "Cecilia, the Harrowing Crusader"": an der aufgestiegenen Damsel Cecilia fallen die Artefakte am Rundenende einfach ab, ein
   // Nachfolger darf nicht an sie (Spielgestalter 22.12.2026).
   if (!darfAufHeld(gs, feld, heroIdx, engine)) return;
+  if (engine.artifactAnlegenGesperrt(pi)) return;   // Boomerang: das alte Artifact geht in die Ablage, ein neues darf in diesem Zug nicht mehr angelegt werden (Entscheidung 169)
 
   const ausDeck = [...new Set((ps.mainDeck || []).filter(
     n => istCrusaderArtefakt(n) && n !== selbstName))];

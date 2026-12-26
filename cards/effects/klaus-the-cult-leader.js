@@ -135,13 +135,13 @@ module.exports = {
       // pulls the card out of hand, drops it into the slot, marks
       // `isPlacement` and stamps `turnPlayed`. `countAsSummon: false`
       // keeps the per-turn summon tally clean.
-      const res = await engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
+      const res = await engine.heldPlatziert(feld, heroIdx, () => engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
         animationType: 'summon',
         ...(feld !== pi ? { heldSeite: feld } : {}),   // Kontrolle statt Seite (Styx 28.9.)
-      });
+      }));
       if (!res?.inst) return;
 
       engine.log('klaus_place', {

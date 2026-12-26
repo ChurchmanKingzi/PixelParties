@@ -81,7 +81,7 @@ const SZENEN = {
     const r = []; for (let i = 0; i < 2; i++) { g.on(null, 'hero-1-0', { p: 0, kind: 'target', always: true }); await g.heroFx(0, 0); r.push(n); await g.end(); await g.end(); }
     return r;
   },
-  // Grisgar darf auch nach Kidnapping, Exorcism, Dangerous Knowledge, Audience with a hostile King, Disarm, Overheat und Aligning Goals ein zweites Ziel treffen — ein anderes als das erste
+  // Grisgar darf auch nach Kidnapping, Exorcism, Dangerous Knowledge, Audience with a hostile King, Overheat und Aligning Goals ein zweites Ziel treffen — ein anderes als das erste; Disarm trifft kein Ziel (Entscheidung 143)
   grisgarZweit: async () => {
     const r = [], S = (x) => [{ sup: x }, { sup: x }];
     for (const [k, h] of [['Kidnapping', S([BIRD])], ['Exorcism', S(['Stoneskin'])], ['Dangerous Knowledge', ['Gabby, the Boarding Broad', 'Null, the Mage Slayer']], ['Audience with a hostile King', ["Taio, Absorber of the Mountain's Heart", 'Sparrow, the Buffoon of the Treasure Cave']],

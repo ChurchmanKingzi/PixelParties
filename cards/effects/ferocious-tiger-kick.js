@@ -118,6 +118,7 @@ module.exports = {
       // associated effects".
       let dealt = 0;
       let damageCancelled = false;
+      const konto = engine.schadensKonto(attackSource);   // „any damage this Attack dealt": auch der umgeleitete Teil (Johanna …; Entscheidung 214)
 
       if (target.type === 'hero') {
         const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
@@ -150,6 +151,7 @@ module.exports = {
         }
       }
 
+      dealt += konto.umgeleitet;
       if (damageCancelled) {
         engine.log('tiger_kick_rider_skipped', { reason: 'damage_cancelled' });
         engine.sync();

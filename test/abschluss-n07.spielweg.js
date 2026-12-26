@@ -29,7 +29,7 @@ const SZENEN = {
       const g = await game({ hand: [a, p], gold: 30, heroes: [{ abil: [KF] }] }, { heroes: [{ sup, sur }] }, { phase: 3 }); await g.play(0, a, { hero: 0 }); r.push([zahl(g, new RegExp(p + ' \\|')), g.ps[0].hand.length, g.sup(1)[0][0]]); }
     return r;
   },
-  // You! Help!, Expedition und Blood Rock richten beim Spielen keinen Schaden an: Angelfeather Arrow wird nicht angeboten, Rainbow's Arrow erst nach der Wahl
+  // You! Help! und Blood Rock richten beim Spielen keinen Schaden an: Angelfeather Arrow wird nicht angeboten (an Expedition schon, Entscheidung 216), Rainbow's Arrow erst nach der Wahl
   pfeileOhneSchaden: async () => {
     const r = [];
     for (const a of ['You! Help!', 'Expedition', 'Blood Rock']) for (const ab of [0, 1]) { const g = await game({ hand: [a, 'Angelfeather Arrow', "Rainbow's Arrow"], gold: 30, heroes: [{ abil: [KF], sup: [BIRD] }] }, {}, { phase: 3 });

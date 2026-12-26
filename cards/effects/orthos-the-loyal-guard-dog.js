@@ -55,20 +55,14 @@ module.exports = {
       // Orthos und seine Support Zones stehen. Ohne Uebernahme gleich.
       const pi   = ctx.cardOwner;
       const feld = ctx.cardHeroOwner ?? pi;
-      // Same side — Orthos only chains off OUR summons.
-      const enteringOwner = entering.owner ?? entering.controller;
-      if (enteringOwner !== feld) return;
-      // Uebernommener Orthos: nur Beschwoerungen seines Kontrolleurs.
-      if (feld !== pi && (entering.controller ?? entering.owner) !== pi) return;
-      // Orthos's hero must have summoned the Loyal — i.e. the entering
-      // card landed in OUR heroIdx's support zones.
-      if (entering.heroIdx !== ctx.cardHeroIdx) return;
+      // Orthos selbst muss sie beschworen haben: ein „place" zählt nur, wenn es von ihm ausgeht (Entscheidung 150, Spielgestalter
+      // 26.12.2026) — Loyal Rottweiler oder ein Artifact, das eine Loyal in seine Zone legt, löst nicht aus.
+      if (!ctx._engine.durchHeldBeschworen(entering, feld, ctx.cardHeroIdx)) return;
       // Loyal-only.
       if (!anyName(entering, (n) => isLoyalCreature(n, ctx._engine))) return;
-      // Fires for ANY Loyal entering Orthos's support zones — hand
-      // summon, free additional Action, revive, illusion, bounce-place,
-      // etc. The per-Orthos-instance HOPT below caps the chain to once
-      // per turn, which is the only intended gate.
+      // Hand summon, free additional Action, Necromancy, his own Spell's
+      // "into the user's Support Zone" … The per-Orthos-instance HOPT
+      // below caps the chain to once per turn.
 
       const engine = ctx._engine;
       const gs     = engine.gs;
