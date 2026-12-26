@@ -64,6 +64,7 @@ const crypto = require('crypto');
 const zlib = require('zlib');
 const { GameEngine } = require('./cards/effects/_engine');
 const { loadCardEffect, hasCardEffect } = require('./cards/effects/_loader');
+const gewirktPreis = require('./cards/effects/_gewirkt-preis-shared');   // Santa Klaus
 const { spyZugriff } = require('./cards/effects/_spy-shared');   // Spy in the Enemy's Camp
 // ★ v1186: „This Hero gains the effects of X" — dieselbe Aufloesung wie
 // in der Engine, ohne Engine-Referenz (siehe _gained-effects-shared).
@@ -10514,6 +10515,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // Eine gewählte Zusatzaktion (Mission als Geber) ist oben schon gebucht (`consumeAdditionalAction`). Verbindlich wird die Vorbuchung am Aktions-Haken unten bzw. mit der Negation in der
   // Kette (negiert ist benutzt); jeder Ausgang davor (Abbruch der Zielwahl, Fehler) gibt sie im `finally` zurück.
   const _missionBeleg = (isInherentAction && !additionalConsumed && !isReactionSubtype) ? room.engine.zusatzaktionVorbuchen(pi) : null;
+  let _preis = null;   // `_gewirkt-preis-shared.js`: Beleg des Preises (Santa Klaus)
   // Hauptaktion zuerst: Karten mit Wahl „zusätzliche Aktion?" (Fire Bolts) fragen nicht (`engine.spielNimmtHauptaktion`).
   const _hauptSpielVorher = gs._hauptaktionsSpiel;
   if (_hauptZuerst) gs._hauptaktionsSpiel = { pi, cardName };
@@ -10551,7 +10553,12 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
     // Z7c: ein striktes `false` aus `payActivationCost` = der Spieler hat die Kostenwahl abgebrochen
     // (nichts bezahlt) → Abbruch wie in der Zielwahl: weder Kette noch `onPlay`, Karte zurück auf die Hand.
     let _kostenAbbruch = false;
-    if (script?.payActivationCost) {
+    // „Whenever this Hero uses an Attack or Spell, you must …" (Santa Klaus): jetzt wählen (Abbruch = Karte zurück), übergeben wird, sobald die Karte gezeigt ist und bevor sie auflöst.
+    if (!heroless && !_viaCreature) {
+      _preis = await gewirktPreis.beginnen(room.engine, { cardName, cardType: cardData.cardType, pi, seite: heroOwner, heroIdx: heroIdxPub, abbrechbar: true });
+      if (_preis === false) { _preis = null; _kostenAbbruch = true; }
+    }
+    if (script?.payActivationCost && !_kostenAbbruch) {
       try {
         const costCtx = room.engine._createContext(inst, {});
         if ((await script.payActivationCost(costCtx)) === false) _kostenAbbruch = true;
@@ -10739,10 +10746,12 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       } : null;
       room.engine._wisdomOffen = _wisdomOffen;
       try {
+        await gewirktPreis.bereit(room.engine, _preis);
         await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'hand', heroIdx: heroIdxPub, _skipReactionCheck: true });
       } finally {
         room.engine._wisdomOffen = _wisdomOffenVorher;
         _wisdomVorab = !!_wisdomOffen?.bezahlt;
+        await gewirktPreis.nachOnPlay(room.engine, _preis);
         if (_wirkerHook === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerHook;
       }
     }
@@ -11307,6 +11316,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   } catch (err) {
     console.error('[Engine] doPlaySpell error:', err.message, err.stack);
   } finally {
+    gewirktPreis.ende(room.engine, _preis);
     if (_hauptZuerst) { if (_hauptSpielVorher) gs._hauptaktionsSpiel = _hauptSpielVorher; else delete gs._hauptaktionsSpiel; }
     _bezahlungZurueck();
     room.engine.zusatzaktionErstatten(_missionBeleg);   // 14.12.2026: nicht verbindlich geworden (Abbruch, Negation in der Kette, Fehler) — Ladung zurück; sonst No-op

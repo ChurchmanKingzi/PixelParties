@@ -29,10 +29,18 @@
 //     Nicht-Hand-Wege um eins zu streng gesperrt.
 //
 //  ② DER PREIS SELBST. „whenever this Hero USES" — es zaehlt der
-//     Einsatz, auch ein NEGIERTER (Spielgestalter 23.12.2026):
-//     `afterSpellResolved` bei Erfolg, `afterSpellPrevented` /
-//     `afterAttackPrevented` bei Negation. Alle drei decken AUCH die
-//     Sonderwege ab (zusaetzliche, freie, sofortige, Ersatz-Aktionen).
+//     Einsatz, auch ein NEGIERTER (Spielgestalter 23.12.2026).
+//
+//     ★ REIHENFOLGE (Spielgestalter 26.12.2026): Attack/Spell waehlen,
+//     die zwei Handkarten waehlen, die Attack/der Spell wird dem Gegner
+//     gezeigt, die Handkarten fliegen und sind uebergeben, DANN loest
+//     sie/er auf. Vertrag `vorAufloesung` (`_gewirkt-preis-shared.js`):
+//     bis zur bestaetigten Zielwahl ist alles abbrechbar, dann ist nichts
+//     uebergeben. Wird die Karte in der Kette negiert, gehen die
+//     gewaehlten Karten mit der Negation.
+//     Die Hooks `afterSpellResolved` / `afterSpellPrevented` /
+//     `afterAttackPrevented` loesen den Beleg ein und zahlen selbst nur
+//     auf Wirkwegen, die den Vertrag nicht kennen.
 //
 //     Der Spieler waehlt selbst, welche zwei Karten gehen.
 //     `actionTransferCardToOppHand` ist der kanonische Weg (Chatty
@@ -40,9 +48,62 @@
 // ═══════════════════════════════════════════
 
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
+const gewirktPreis = require('./_gewirkt-preis-shared');
 const CARD_NAME = 'Santa Klaus';
 const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODER gewonnener Effekt (Night, Pseudonia …)
 const PREIS = 2;
+const ZEIGEN_MS = 600;      // die gespielte Karte steht beim Gegner, bevor die Geschenke losfliegen
+const ABSTAND_MS = 180;     // zwischen den beiden Karten
+const FLUG_MS = 700;        // bis die letzte gelandet ist
+
+/** Santa sucht `PREIS` Handkarten aus (ohne die gerade aufloesende). `false` = abgebrochen, `null` = nichts zu geben. */
+async function waehleKarten(engine, pi, { n = PREIS, abbrechbar = false } = {}) {
+  const ps = engine.gs.players[pi];
+  const eligibleIndices = engine._handIndizesOhneAufloesende(ps);
+  n = Math.min(n, eligibleIndices.length);   // weniger als noetig: es geht, was da ist
+  if (n === 0) return null;
+  let plaetze = eligibleIndices.slice(0, n);
+  if (abbrechbar || eligibleIndices.length > n) {
+    const wahl = await engine.promptGeneric(pi, {
+      type: 'handPick',
+      giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
+      title: CARD_NAME,
+      description: `Choose ${n} card${n > 1 ? 's' : ''} to give to ${engine.gs.players[engine.opponentOf(pi)]?.username}.`,
+      eligibleIndices, minSelect: n, maxSelect: n,
+      confirmLabel: '🎁 Give!',
+      cancellable: abbrechbar,   // „must": abbrechbar ist nur das Ausspielen selbst
+    });
+    if (abbrechbar && (!wahl || wahl.cancelled)) return false;
+    const gewaehlt = [...new Set((wahl?.selectedCards || []).map(c => c.handIndex))].filter(i => eligibleIndices.includes(i)).slice(0, n);
+    plaetze = [...gewaehlt, ...eligibleIndices.filter(i => !gewaehlt.includes(i))].slice(0, n);
+  }
+  return plaetze.map(i => ({ name: ps.hand[i], inst: engine._findHandInstanceAt(pi, i) }));   // die Karten selbst, ihre Plaetze ruecken bis zur Uebergabe auf
+}
+
+/** Heutiger Handplatz einer gewaehlten Karte (−1 = nicht mehr auf seiner Hand). */
+function platzVon(engine, pi, { name, inst }) {
+  if (inst && (inst.zone !== 'hand' || inst.owner !== pi)) return -1;
+  const i = inst ? engine._findHandIndexForInst(inst) : engine.gs.players[pi].hand.indexOf(name);
+  return engine._handIndizesOhneAufloesende(engine.gs.players[pi]).includes(i) ? i : -1;
+}
+
+/** Die gewaehlten Karten uebergeben. Ist eine inzwischen weg (Reaction, Abwurf), waehlt er Ersatz. */
+async function uebergeben(engine, pi, cardName, karten) {
+  const ps = engine.gs.players[pi], ops = engine.gs.players[engine.opponentOf(pi)];
+  if (!ps || !ops) return;
+  await engine.alsEineGabe(async () => {   // beide Karten EIN Vorgang (Mary Crestmas)
+    let offen = karten || [];
+    for (let gegeben = 0; gegeben < PREIS; gegeben++) {
+      offen = offen.filter(k => platzVon(engine, pi, k) >= 0);
+      if (offen.length === 0) offen = await waehleKarten(engine, pi, { n: PREIS - gegeben });
+      if (!offen) break;
+      if (gegeben > 0) await engine._delay(ABSTAND_MS);
+      if (!(await engine.actionTransferCardToOppHand(pi, platzVon(engine, pi, offen.shift()), { source: CARD_NAME }))) break;   // Gegenseite kann nicht annehmen (handLocked)
+    }
+  });
+  engine.log('santa_klaus_gift', { player: ps.username, to: ops.username, card: cardName || null });
+  engine.sync();
+}
 
 module.exports = {
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
@@ -86,6 +147,16 @@ module.exports = {
     return reserve.length >= (ausHand ? PREIS + 1 : PREIS);
   },
 
+  /** Preis vor der Aufloesung (`_gewirkt-preis-shared.js`). */
+  vorAufloesung: {
+    waehlen: (engine, { pi, abbrechbar }) => waehleKarten(engine, pi, { abbrechbar }),
+    async zahlen(engine, { pi, cardName }, karten) {
+      await engine._delay(ZEIGEN_MS);
+      await uebergeben(engine, pi, cardName, karten);
+      await engine._delay(FLUG_MS);
+    },
+  },
+
   hooks: {
     afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
     afterAttackPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),
@@ -103,45 +174,8 @@ module.exports = {
       const cd = ctx.spellCardData;
       if (!cd || (cd.cardType !== 'Spell' && cd.cardType !== 'Attack')) return;
 
-      const engine = ctx._engine;
-      const ps = engine.gs.players[pi];
-      const ops = engine.gs.players[engine.opponentOf(pi)];
-      if (!ps || !ops) return;
-
-      // „you MUST add 2 cards" — kein Ausstieg. Liegen wider Erwarten
-      // weniger auf der Hand (ein Effekt hat sie waehrend der
-      // Aufloesung geleert), wird gegeben, was da ist.
-      await engine.alsEineGabe(async () => {   // beide Karten EIN Vorgang (Mary Crestmas)
-        for (let n = 0; n < PREIS; n++) {
-          // ★ Z4 (H03-12): der soeben gewirkte Zauber liegt noch in der Hand, ist aber keine Geschenkkarte
-          // (`canPlayCard` rechnet ihn ebenfalls nicht als Reserve).
-          const eligibleIndices = engine._handIndizesOhneAufloesende(ps);
-          if (eligibleIndices.length === 0) break;
-
-          let handIndex = eligibleIndices[0];
-          if (eligibleIndices.length > 1) {
-            const wahl = await engine.promptGeneric(pi, {
-              type: 'pickHandCard',
-              giftToOpponent: true,   // CPU-Leitplanke Crystals: Lastkarten zuerst verschenken
-              title: CARD_NAME,
-              description: `Give a card to ${ops.username} (${n + 1} of ${PREIS}).`,
-              eligibleIndices,
-              cancellable: false,   // „must"
-            });
-            if (wahl && wahl.handIndex != null) handIndex = wahl.handIndex;
-          }
-
-          const ok = await engine.actionTransferCardToOppHand(pi, handIndex, {
-            source: CARD_NAME,
-          });
-          if (!ok) break;   // Gegenseite kann nicht annehmen (handLocked)
-        }
-      });
-
-      engine.log('santa_klaus_gift', {
-        player: ps.username, to: ops.username, card: ctx.spellName || null,
-      });
-      engine.sync();
+      if (await gewirktPreis.einloesen(ctx._engine, ctx)) return;   // schon vor der Aufloesung uebergeben
+      await uebergeben(ctx._engine, pi, ctx.spellName, null);
     },
   },
 
@@ -154,8 +188,9 @@ module.exports = {
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic') return undefined;
     if (promptData?.title !== CARD_NAME) return undefined;
-    if (promptData.type !== 'pickHandCard') return undefined;
-    const idx = (promptData.eligibleIndices || [])[0];
-    return idx == null ? undefined : { handIndex: idx };
+    if (promptData.type !== 'handPick') return undefined;
+    const hand = engine.gs.players[engine._cpuPlayerIdx]?.hand || [];
+    const wahl = (promptData.eligibleIndices || []).slice(0, promptData.minSelect || 0);
+    return wahl.length ? { selectedCards: wahl.map(i => ({ handIndex: i, cardName: hand[i] })) } : undefined;
   },
 };

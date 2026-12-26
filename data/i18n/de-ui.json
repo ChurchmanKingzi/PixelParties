@@ -4675,6 +4675,8 @@
 "Sandy Blob": "Sandiger Blob",
 "🌪️ Sand Tornado! ({0})": "🌪️ Sandtornado! ({0})",
 "Give a card to {0} ({1} of {2}).": "Gib {0} eine Karte ({1} von {2}).",
+"Choose {0} cards to give to {1}.": "Wähle {0} Karten, die du {1} gibst.",
+"Choose {0} card to give to {1}.": "Wähle {0} Karte, die du {1} gibst.",
 "Sarcophagus of Sealed Magic": "Sarkophag der versiegelten Magie",
 "⚱️ Unseal! ({0})": "⚱️ Entsiegeln! ({0})",
 "Add {0} back to your hand instead of your discard pile?": "{0} stattdessen zurück auf deine Hand statt auf den Ablagestapel legen?",
