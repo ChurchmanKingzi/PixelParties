@@ -100,7 +100,7 @@ const SZENEN = {
   sanNecromancy: () => san({ hand: F4, discard: [BIRD], abil: [SM, ['Necromancy']] }, 2, (g) => g.freeAbility(0, 0, 1)),
   sanCoffee: () => san({ hand: ['Coffee', BIRD, ...F4], abil: [DM, SM], st: { burned: { appliedTurn: 4, appliedBy: 1 } } }, 2, (g) => { g.on(/./, (ep) => ep.eligibleCards?.includes(BIRD) ? { cardName: BIRD, heroIdx: 0, zoneSlot: 0, handIndex: g.ps[0].hand.indexOf(BIRD) } : { cancelled: true }, { kind: 'heroAction' }); return g.play(0, 'Coffee'); }),
   sanPrimordium: () => san({ hand: ['Monster in a Bottle', BIRD, ...F4], discard: ['Tamed Primordium'], abil: [SM] }, 2, (g) => { g.on(/^Monster/, (ep) => ({ cardName: 'Tamed Primordium', source: 'discard' }), { kind: 'cardGallery' }); g.on(/^Tamed/, true, { kind: 'confirm' }); return g.play(0, 'Monster in a Bottle'); }),
-  sanBiomancy: () => san({ hand: ['Healing Potion', ...F4], abil: [['Biomancy']] }, 2, (g) => { g.on(/Healing/, ['hero-0-0'], { kind: 'target', always: true }); g.on(/Biomancy/, true); return g.play(0, 'Healing Potion'); }),
+  sanBiomancy: () => san({ hand: ['Healing Potion', ...F4], abil: [['Biomancy']] }, 2, (g) => { g.ps[0].heroes[0].hp -= 50; g.on(/Healing/, ['hero-0-0'], { kind: 'target', always: true }); g.on(/Biomancy/, true); return g.play(0, 'Healing Potion'); }),
   // seine Surprise-Creature (sie „place"t sich in seine Zone), seine Attack/sein Spell „into the user's Support Zone": Spell UND Beschwörung
   sanSurprise: () => san({ hand: F4, sur: 'Pure Advantage Camel', abil: [SM] }, 2, KAMEL, GEGNER, { active: 1 }),
   sanRevival: () => san({ hand: ['Forceful Revival', ...F4, 'Heal', 'Heal'], discard: [BIRD], abil: [KF] }, 3, (g) => g.play(0, 'Forceful Revival', { hero: 0 })),
