@@ -5281,7 +5281,7 @@ const WH_RAUCH = { x: 112, w: 48, h: 33, n: 8 };    // Rauchbild, linke Kante im
 const WH_DAMPF = [[110, 29], [54, 43], [150, 38]];   // offene Rohrenden
 const WH_GLITZER = [[98, 99], [87, 93], [91, 96], [89, 96], [80, 92], [98, 93]];   // Eisschollen
 // </gen>
-const WH_TAKT = 0.9;                 // Sekunden je Zahnteilung (für ALLE Räder gleich)
+const WH_TAKT = 1.3;                 // Sekunden je Zahnteilung (für ALLE Räder gleich)
 const WowhallaOverlay = React.memo(function WowhallaOverlay() {
   const dampf = useMemo(() => WH_DAMPF.slice(0, ppAreaN(WH_DAMPF.length)).map(() => ({
     dur: 3.2 + Math.random() * 3, delay: -Math.random() * 6,
