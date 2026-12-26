@@ -76,7 +76,7 @@
 //  Vetos und Vorränge wirken im echten Zug UND in den MCTS-Rollouts, damit
 //  die Simulation dieselbe Reihenfolge spielt wie der echte Zug. Prompt-
 //  Antworten ebenso. `PP_LEITPLANKEN_AUS=1` schaltet alles ab (A/B-Messung),
-//  `PP_LEITPLANKEN_AUS=guardian-beasts,…` einzelne Leitplanken.
+//  `PP_LEITPLANKEN_AUS=guardian-beasts,…` einzelne Leitplanken. `PP_LEITPLANKEN_AB=name` (nur Trainingsläufe, Spiegel): eine Seite mit, eine ohne.
 // ═══════════════════════════════════════════
 
 'use strict';
@@ -113,6 +113,7 @@ function aktive(engine, pi) {
   const liste = [];
   for (const lp of LEITPLANKEN) {
     if (abgeschaltet(lp.name)) continue;
+    if (engine._leitplankenNurSeite && engine._leitplankenNurSeite.seite !== pi && engine._leitplankenNurSeite.namen.includes(lp.name)) continue;   // Spiegelmessung
     let ok = false;
     try { ok = !!lp.gilt(engine, pi); } catch { ok = false; }
     if (ok) liste.push(lp);

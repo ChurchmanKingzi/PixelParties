@@ -18,7 +18,7 @@
 const { loadCardEffect } = require('./_loader');
 const { hasCardType } = require('./_hooks');
 
-const ZI = 'Timeless King Zi', COOLDIN = 'Cooldin, King of Coolness', KAZENA = 'Kazena, the Storming Rebel';
+const ZI = 'Timeless King Zi', TEMPESTE = 'Tempeste, the Weather Fairy', COOLDIN = 'Cooldin, King of Coolness', KAZENA = 'Kazena, the Storming Rebel';
 const STEROIDS = 'Giga Steroids', HELM = 'Diver Helmet', GLOVE = 'Magnetic Glove', JOURNAL = 'Alchemic Journal', CHEST = 'Treasure Chest', MONEY = 'Play Money', TEA = 'Tea';
 const ROCK = 'Blood Rock', AVALANCHE = 'Flame Avalanche', CHAIN = 'Chain Lightning', FIREBALL = 'Fireball', STORM = 'Gathering Storm', PYRO = 'Pyroblast', CHAOS = 'Chaos Magic';
 const RAY = 'Disruption Ray', TRIAL = 'Trial of Dominance', QUICKNESS = 'Elixir of Quickness', MAGPOTION = 'Magnetic Potion';
@@ -78,6 +78,8 @@ function gegnerLage(engine, pi) {
   const helden = engine.heroesControlledBy(oi).filter(x => lebt(x.hero)).map(({ physOwner, heroIdx, hero }) => ({
     id: `hero-${physOwner}-${heroIdx}`, owner: physOwner, heroIdx, hp: hero.hp, mal: hero.buffs?.disrupted ? 2 : 1, immun: !!hero.statuses?.shielded || !!hero.statuses?.immune, hero,
   }));
+  const T = helden.find(t => t.hero.name === TEMPESTE && !t.hero.statuses?.negated);
+  for (const t of helden) t.ab = T && t !== T ? 100 : 0;
   const kreaturen = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || kontrolleur(inst) !== oi) continue;
@@ -88,13 +90,15 @@ function gegnerLage(engine, pi) {
   return { helden, kreaturen };
 }
 const KILL = 180;
+/** Schaden, der bei `t` wirklich ankommt: erst das Vielfache (Disruption Ray), dann der feste Abzug (Tempeste: 100 weniger für ihre Mitstreiter). */
+const ankommt = (t, dmg) => t.immun ? 0 : Math.max(0, dmg * t.mal - t.ab);
 function treffer(t, dmg) {
   if (t.immun) return 0;
-  const d = dmg * t.mal;
+  const d = ankommt(t, dmg);
   return Math.min(t.hp, d) + (d >= t.hp ? KILL : 0);
 }
 const kreaturTreffer = (k, dmg) => 0.35 * Math.min(k.hp, dmg) + (dmg >= k.hp ? 20 + 15 * k.stufe : 0);
-const toetetAlle = (L, dmgVon) => L.helden.length > 0 && L.helden.every((t, i) => !t.immun && dmgVon(t, i) * t.mal >= t.hp);
+const toetetAlle = (L, dmgVon) => L.helden.length > 0 && L.helden.every((t, i) => ankommt(t, dmgVon(t, i)) >= t.hp);
 
 /** Liegt Blood Rock (gleich welche Seite) und trifft sie diesen Helden (kein Diver Helmet)? */
 const rockLiegt = (engine) => engine.cardInstances.some(c => c.zone === 'area' && c.name === ROCK);
@@ -106,6 +110,7 @@ function rayWert(engine, pi, t, nochEine) {
   const stuerme = engine.cardInstances.filter(c => c.name === STORM && c.zone === 'support' && kontrolleur(c) === pi).length;
   // Burst zählt voll: die zweite Aktion dieses Zuges, dann Blood Rock und Gathering Storm im Gegnerzug. Unser nächster Zug (rund 130) nur halb — bis dahin kann viel passieren.
   const sofort = (nochEine ? 170 : 0) + (rockLiegt(engine) && !helmAuf(engine, t.owner, t.heroIdx) ? 100 : 0) + 70 * stuerme;
+  if (t.ab) return 0.5 * Math.min(t.hp, 150);   // ohne Ray kommt hier kaum etwas an, mit Ray 150 × 2 − 100 je Treffer: der Abzug frisst den Burst größtenteils auf
   const rest = Math.max(0, t.hp - 2 * sofort);
   return Math.min(t.hp, 2 * sofort) - Math.min(t.hp, sofort) + (2 * sofort >= t.hp && sofort < t.hp ? KILL : 0) + 0.5 * (Math.min(rest, 260) - Math.min(rest, 130));
 }
@@ -296,7 +301,7 @@ function zieherOffen(engine, pi) {
 function rockLohnt(engine, pi) {
   const ps = spieler(engine, pi), L = gegnerLage(engine, pi);
   const wir = (ps.heroes || []).map((h, i) => ({ h, i })).filter(x => lebt(x.h));
-  const offen = wir.filter(x => !helmAuf(engine, pi, x.i)), er = L.helden.filter(t => !helmAuf(engine, t.owner, t.heroIdx));
+  const offen = wir.filter(x => !helmAuf(engine, pi, x.i)), er = L.helden.filter(t => !helmAuf(engine, t.owner, t.heroIdx) && ankommt(t, 100) >= 100);   // wen sie wirklich trifft
   if (!er.length) return false;
   if (!offen.length) return true;
   // Unser Zugende kommt zuerst: Fiele dabei Zi oder unser letzter Held, wäre es Selbstmord — außer es lebt trotzdem jemand und der Gegner steht vor dem Aus.

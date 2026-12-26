@@ -116,3 +116,12 @@ test('Blood Rock: mit Helmen immer, nie als Selbstmord', () => {
   assert.equal(LP.rockLohnt(neu({ ich: { hp: [100, 100, 100] }, er: { hp: [400, 400, 400] } }), 0), false);
   assert.equal(LP.rockLohnt(neu({ ich: { helm: [false, true, false] }, er: { hp: [150, 150, 150] } }), 0), true);
 });
+
+test('Tempeste: Blood Rock und kleine Spells kommen an ihren Mitstreitern nicht an', () => {
+  const e = neu({ ich: { helm: [false, true, false] }, er: { hp: [250, 250, 250] } });
+  assert.equal(LP.rockLohnt(e, 0), true);
+  const vorher = LP.spellWert(e, 0, 'Pyroblast', LP.gegnerLage(e, 0), false);
+  e.gs.players[1].heroes[0].name = 'Tempeste, the Weather Fairy';
+  assert.equal(LP.rockLohnt(e, 0), false, 'sie träfe nur noch Tempeste selbst');
+  assert.ok(LP.spellWert(e, 0, 'Pyroblast', LP.gegnerLage(e, 0), false) < vorher / 2);
+});
