@@ -12,7 +12,7 @@
 //  verbraucht.
 //  Heilmenge: die HÄLFTE der MAXIMALEN HP des gewählten Helden, AUFGERUNDET (`Math.ceil(maxHp / 2)`: 450 → 225, 475 → 238). Maßgeblich ist der Stand der max HP zum Zeitpunkt der
 //  Heilung (Boni wie Toughness oder Arnolds +40 zählen). Geheilt wird über die normale Heilung (`ctx.healHero`): Heilungs-Modifikatoren (Healing Reversed, Doppelheilung …),
-//  Obergrenze = max HP. Ein Held, der schon voll ist, darf trotzdem gewählt werden (die Heilung bringt 0).
+//  Obergrenze = max HP. Ein Held mit vollen HP ist kein legales Ziel, außer die Heilung wird dort zu Schaden (Entscheidung 178).
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  HEILENDE TRÄNEN (24.10., Pixelart, `play_zone_animation` `lament_tears`, Quelle → Ziel wie Glasowt): am Ritter quellen zwei Tränen und rinnen die Wange hinab, dann fliegen große
@@ -35,11 +35,6 @@ function healAmount(hero) {
   return Math.ceil(max / 2);
 }
 
-/** Gibt es irgendeinen lebenden Helden auf dem Brett? */
-function hatHeldenZiel(engine) {
-  return (engine.gs.players || []).some(ps => (ps?.heroes || []).some(h => h?.name && h.hp > 0));
-}
-
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT, läuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   spellVisual: { impact: { type: 'lament_rain' }, impactMs: 700 },
@@ -49,7 +44,7 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
 
-  canActivateCreatureEffect(ctx) { return hatHeldenZiel(ctx._engine); },
+  canActivateCreatureEffect(ctx) { return ctx._engine.hatHeilZiel(ctx.card, { heroes: true }); },   // nur mit legalem Ziel (Entscheidung 178)
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
@@ -63,6 +58,7 @@ module.exports = {
       types: ['hero'],
       damageType: 'other',
       isHealing: true,
+      condition: (t) => engine.heilZielLegal(t, ctx.card, healAmount(engine.gs.players[t.owner]?.heroes?.[t.heroIdx])),
       title: CARD_NAME,
       description: 'Choose a Hero. Heal it for half its max HP (rounded up).',
       confirmLabel: '✨ Heal!',

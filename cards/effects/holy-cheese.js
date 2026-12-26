@@ -110,7 +110,7 @@ module.exports = {
     // creatures persist past their host hero's death).
     const oppHeroes = engine.getControlledHeroTargets(oi);
     const oppCreatures = engine.getCreatureTargets(oi);
-    const healTargets = [...oppHeroes, ...oppCreatures];
+    const healTargets = [...oppHeroes, ...oppCreatures].filter(t => engine.heilZielLegal(t, null, 100));   // Entscheidung 178
 
     if (healTargets.length === 0) return;
 
@@ -120,6 +120,7 @@ module.exports = {
       confirmLabel: '💚 Heal (100)',
       confirmClass: 'btn-success',
       cancellable: true,
+      isHealing: true,
       greenSelect: true,
       exclusiveTypes: true,
       maxPerType: { hero: 1, equip: 1 },

@@ -19,7 +19,7 @@ const mitLBM = async (fn) => { const k = karte(LBM); const alt = k.level; k.leve
 
 function neu({ hand = [], deck = [], discard = [], heldA = 'Held A', heldB = 'Held B' } = {}) {
   const leer = () => [[], [], []];
-  const held = (n) => [{ name: n, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: null, hp: 0 }, { name: null, hp: 0 }];
+  const held = (n) => [{ name: n, hp: 400, maxHp: 500, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: null, hp: 0 }, { name: null, hp: 0 }];   // verletzt: Heilungen brauchen ein legales Ziel (Entscheidung 178)
   const gs = { turn: 4, activePlayer: 0, currentPhase: 3, log: [], hoptUsed: {}, areaZones: [[], []], players: [
     { username: 'A', socketId: null, gold: 5, hand: [...hand], heroes: held(heldA), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [...deck], discardPile: [...discard], deletedPile: [] },
     { username: 'B', socketId: null, gold: 5, hand: [], heroes: held(heldB), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] } ] };

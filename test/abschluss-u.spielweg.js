@@ -64,7 +64,7 @@ const SZENEN = {
       g.on(/Party Crasher/, 'yes', { p: 1, kind: 'confirm' }); g.on(/./, (ep) => ep.eligibleCards ? { cancelled: true } : [(ep.validTargets.find(t => t.owner === 0 && !t.ineligible) || ep.validTargets[0]).id], { p: 0, always: true });
       await g.play(0, k, { hero: 0 }); r.push([k, g.gs.currentPhase, zahl(g, /You may immediately perform/)]);
     }
-    const g = await game({ hand: ['Fireball', 'Heal', BIRD], heroes: [{ abil: [DM, SU, SM] }] }, { hand: ["The Master's Plan", 'Party Crasher'], heroes: [{ abil: [KF, DE] }] }, { phase: 3 });
+    const g = await game({ hand: ['Fireball', 'Heal', BIRD], heroes: [{ hp: 300, abil: [DM, SU, SM] }] }, { hand: ["The Master's Plan", 'Party Crasher'], heroes: [{ abil: [KF, DE] }] }, { phase: 3 });
     g.on(/Party Crasher|Master/, 'yes', { p: 1, kind: 'confirm', always: true }); g.on(/different Action/, { cardName: 'Heal', heroIdx: 0, handIndex: 0 }, { kind: 'heroAction' }); g.on(/additional Action/, { cancelled: true }, { kind: 'heroAction' }); g.on(/Heal/, 'hero-0-0', { p: 0, kind: 'target' });
     await g.play(0, 'Fireball', { hero: 0 }); r.push([g.ps[1].discardPile.slice(), g.prompts.filter(p => p.kind === 'heroAction').length]);
     return r;

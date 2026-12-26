@@ -73,7 +73,7 @@ function getTargetCleansableStatuses(target, engine) {
 function heilbar(engine, pi, seite, hi, h, key) {
   const st = h.statuses?.[key];
   if (!st || st.unhealable) return false;
-  if (key === 'poisoned' && engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(h)) return false;
+  if (key === 'poisoned' && engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(h, engine._poisonHealLockedBy())) return false;
   return !engine._heroStatusRemovalBlocked?.(seite, hi, key);
 }
 

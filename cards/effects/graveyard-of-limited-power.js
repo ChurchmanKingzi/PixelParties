@@ -70,7 +70,7 @@ module.exports = {
       if (engine.heroSideOf(targetOwner, target) !== losingPi) return;
       // Diver Helmet: equipped Hero is unaffected by Areas — no +50.
       const tgtHi = (engine.gs.players[targetOwner]?.heroes || []).indexOf(target);
-      if (tgtHi >= 0 && isAreaImmuneHero(engine, targetOwner, tgtHi)) return;
+      if (tgtHi >= 0 && isAreaImmuneHero(engine, targetOwner, tgtHi, ctx.card)) return;   // auch Anti Magic (Entscheidung 226)
       ctx.modifyAmount(50);   // flat (Punkt vor Strich)
     },
 

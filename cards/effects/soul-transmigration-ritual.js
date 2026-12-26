@@ -189,7 +189,7 @@ module.exports = {
         id: k.id, type: 'hero', owner: k.owner, heroIdx: k.heroIdx,
         cardName: gs.players[k.owner].heroes[k.heroIdx].name,
       }));
-      const wahl = await engine.promptEffectTarget(pi, ziele, {
+      const wahl = await engine.promptEffectTarget(pi, engine.belebungsHinweise(ziele), {
         title: CARD_NAME,
         description: 'Choose a defeated Hero you control to revive with full HP.',
         confirmLabel: '🕯️ Revive!',
@@ -217,7 +217,7 @@ module.exports = {
       }
       const ok = await engine.actionReviveHero(ziel.owner, ziel.heroIdx, held.maxHp || 0, {
         source: CARD_NAME, animationType: 'undead_revival', animDelay: 900,
-        heilt: true,   // v1467
+        heilt: true, sourceOwner: pi,   // v1467
       });
       if (!ok) {
         engine.log('soul_transmigration_fizzle', { player: ps.username, reason: 'revive_failed' });

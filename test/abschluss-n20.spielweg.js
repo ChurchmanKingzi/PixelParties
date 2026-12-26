@@ -52,12 +52,12 @@ const SZENEN = {
   // Dark Deal antwortet auf Biomancy Tokens (sie wählen ein Ziel), nicht aber auf Hammer Skeleton (Area), The Weather Orchestra (Artifact) und Super Fan; Spirit of the Forbidden Grimoire darf Tokens nutzen
   darkDealZiele: async () => {
     const r = [], D = { hand: ['Dark Deal'], heroes: [{ abil: [['Decay Magic']] }, {}, {}] };
-    const g = await game({ hand: ['Healing Potion'], heroes: [{ abil: [['Biomancy', 'Biomancy']], sup: ['Spirit of the Forbidden Grimoire', '', ''] }, {}, {}] }, D, { phase: 2 });
+    const g = await game({ hand: ['Healing Potion'], heroes: [{ hp: 300, abil: [['Biomancy', 'Biomancy']], sup: ['Spirit of the Forbidden Grimoire', '', ''] }, {}, {}] }, D, { phase: 2 });
     await g.play(0, 'Healing Potion'); await g.end(); await g.end(); g.on(/Biomancy Token/, 'hero-0-1', { p: 1, kind: 'target' }); await g.creature(0, 0, 1); r.push(g.find(/Dark Deal/).length, g.hp(0, 1));
     for (const [n, o] of [['Hammer Skeleton', { area: 'Tree of Golden Apples' }], ['The Weather Orchestra', { heroes: [{ abil: [['Decay Magic']], sup: ['Vampiric Sword', '', ''] }, {}, {}] }], ['Super Fan', {}]]) {
       const h = await game({ heroes: [{ sup: [n, '', ''] }, {}, {}] }, { ...D, ...o }, { phase: 2 }); const lief = await h.creature(0, 0, 0); r.push(lief, h.find(/Dark Deal/).length, h.ps[1].discardPile);
     }
-    const s = await game({ hand: ['Healing Potion'], heroes: [{ abil: [['Biomancy', 'Biomancy']], sup: ['Spirit of the Forbidden Grimoire', '', ''] }, {}, {}] }, {}, { phase: 2 });
+    const s = await game({ hand: ['Healing Potion'], heroes: [{ hp: 300, abil: [['Biomancy', 'Biomancy']], sup: ['Spirit of the Forbidden Grimoire', '', ''] }, {}, {}] }, {}, { phase: 2 });
     await s.play(0, 'Healing Potion'); await s.end(); await s.end(); s.on(/Spirit of the F/, ['equip-0-0-1']); s.on(/Biomancy Token/, 'hero-1-0', { kind: 'target' }); r.push(await s.creature(0, 0, 0), s.hp(1, 0));
     return r;
   },

@@ -9261,7 +9261,7 @@ class GameEngine {
       .filter(k => !this._heroStatusRemovalBlocked(pi, heroIdx, k))
       // Was die Reinigung nicht entfernen kann (`unhealable`: Venom Infusion 3, Perilous Journey; Gift unter Stinky Stables), steht nicht zur Wahl — wie bei Kreaturen.
       .filter(k => !this._statusUnentfernbar(k, st[k]))
-      .filter(k => k !== 'poisoned' || !this._isPoisonHealLocked() || this._isDiverHelmetProtectedTarget(hero))
+      .filter(k => k !== 'poisoned' || !this._isPoisonHealLocked() || this._isDiverHelmetProtectedTarget(hero, this._poisonHealLockedBy()))
       .map(k => {
         const e = { key: k, label: STATUS_EFFECTS[k].label, icon: STATUS_EFFECTS[k].icon };
         if (k === 'poisoned') e.stacks = st.poisoned.stacks || 1;
@@ -13510,6 +13510,8 @@ class GameEngine {
     // Fans in High Positions: „the user" setzt die Karte ein — war er beim Tod Frozen, Stunned oder negiert, kann er es nicht (das Aufräumen leert die Status).
     const stumm = !target._koProcessed && (frostStumm(this, target) || !!target.statuses?.stunned || !!target.statuses?.negated);
     if (stumm) target._stummBeimTod = true;
+    // Stinky Stables („Poisoned targets cannot be healed"): „revive it, healing its HP completely" heilt einen Vergifteten nicht (Entscheidung 195); das Aufräumen leert die Status.
+    if (!target._koProcessed) { if (target.statuses?.poisoned) target._vergiftetBeimTod = true; else delete target._vergiftetBeimTod; }
     try {
       const zurueck = await this._heldNiederlageAblauf(target, source, ownerIdx, opts);
       if (zurueck || target.hp > 0 || this.gs.result || !(this.gs.players[ownerIdx]?.heroes || []).includes(target)) return zurueck;
@@ -13619,9 +13621,13 @@ class GameEngine {
       if (!opts.skipDefeatWindow) await this._checkHeroDefeatWindowReactions(target, source, ownerIdx, 'nach');
     }
 
-    if (this._consumeExtraLife(target, ownerIdx)) {
+    const extraLeben = this._consumeExtraLife(target, ownerIdx);
+    if (extraLeben) {
+      const vergiftet = !!target._vergiftetBeimTod;
       delete target.diedOnTurn;
       delete target._koProcessed;
+      delete target._vergiftetBeimTod;
+      if (!(await this._belebungHeilen(target, this.reviveMaxHp(target), { quelle: extraLeben, seite: _koKontrolle, vergiftet }))) { await vermerken(); return true; }   // aus der Heilung wurde Schaden: sein neuer Tod ist schon ganz abgewickelt
       await this.amzFensterAufHeldAnwenden(ownerIdx, (this.gs.players[ownerIdx]?.heroes || []).indexOf(target));   // W18b: Anti Magic Zone
       this.sync();
       // ★ v1491: auch ein Extra Life ist eine Wiederbelebung (Hand-Fenster Triumphant Return).
@@ -13781,7 +13787,7 @@ class GameEngine {
       this.log('extra_life_fizzle', { hero: target.name, by: lifeMark?.by || 'Extra Life' });
       return false;
     }
-    target.hp = this.reviveMaxHp(target);
+    target.hp = 1;   // geheilt wird gleich danach (`_belebungHeilen`, Entscheidung 195)
     // Neues Leben: kein Zwangstod aus dem alten (s. actionReviveHero).
     delete target._forceKillAtTurnEnd;
     delete target._forceKillSource;
@@ -13796,7 +13802,7 @@ class GameEngine {
       });
     }
     this.log('extra_life_hero', { hero: target.name, by: lifeMark?.by || 'Extra Life' });
-    return true;
+    return lifeMark?.by || 'Extra Life';
   }
 
   /** „cannot be defeated while you control it“ (Deepsea Succubus, Little Lyta): trägt der Held eine Kontrolle mit Schutzmarke `nurSchadenSchutz`? */
@@ -14250,7 +14256,7 @@ class GameEngine {
     {
       const iOwner = this._findHeroOwner(target);
       const iHi = iOwner >= 0 ? (this.gs.players[iOwner].heroes || []).indexOf(target) : -1;
-      if (iOwner >= 0 && iHi >= 0 && amount > 0) await this.heroAffectWindow(iOwner, iHi);   // „Affected"-Fenster (17.11.2026): auch Heilungen ohne Zielwahl (Healing Melody …)
+      if (iOwner >= 0 && iHi >= 0 && amount > 0 && !target._belebungsHeilung) await this.heroAffectWindow(iOwner, iHi);   // „Affected"-Fenster (17.11.2026): auch Heilungen ohne Zielwahl (Healing Melody …)
       if (iOwner >= 0 && iHi >= 0 && this.hasEffectImmunity(iOwner, iHi, source)) {
         this.log('effect_immunity', { hero: this._heroLabel(target), source: source?.name || null, effect: 'heal' });
         return;
@@ -14297,8 +14303,8 @@ class GameEngine {
     // Poisoned heroes cannot be healed while any `blocksPoisonHeal`
     // Area is in play (Stinky Stables, future ones).
     {
-      const lockedBy = target.statuses?.poisoned ? this._poisonHealLockedBy() : null;
-      if (lockedBy && !this._isDiverHelmetProtectedTarget(target)) {
+      const lockedBy = target.statuses?.poisoned || target._belebungsHeilung?.vergiftet ? this._poisonHealLockedBy() : null;
+      if (lockedBy && !this._isDiverHelmetProtectedTarget(target, lockedBy)) {
         this.log('heal_blocked', { target: this._heroLabel(target), reason: lockedBy });
         return;
       }
@@ -14383,7 +14389,7 @@ class GameEngine {
     const hpBefore = target.hp;
     // Allow Resistance to cancel healing
     const healCtx = { playerIdx: targetPi, heroIdx: targetHi, hero: target, effectType: 'heal', amount, source, cancelled: false, _skipReactionCheck: true };
-    await this.runHooks(HOOKS.BEFORE_HERO_EFFECT, healCtx);
+    if (!target._belebungsHeilung) await this.runHooks(HOOKS.BEFORE_HERO_EFFECT, healCtx);   // „revive and heal": EINE Wirkung, die den besiegten Hero schon getroffen hat
     if (healCtx.cancelled) return;
     if (allowOverheal) {
       target.hp += amount;
@@ -14636,6 +14642,24 @@ class GameEngine {
     });
   }
 
+  /**
+   * Der Heil-Teil von „revive … and heal its HP completely" (Entscheidung 195: „Hymn of Rebirth ZÄHLT als Heilung"): eine echte Heilung über `actionHealHero`. Stinky Stables hält sie von einem
+   * Hero fern, der beim Besiegen Poisoned war (`vergiftet`): er bleibt bei 1 HP. Anti Grav Trap und Inverted Centaur machen Schaden daraus; Lifeforce Howitzer, Tarleinn's Floating Island &
+   * Co. hören sie. Resistance fragt nicht: Wiederbeleben und Heilen sind EINE Wirkung.
+   * @returns {Promise<boolean>} lebt er danach noch?
+   */
+  async _belebungHeilen(hero, ziel, { seite, quelle, vergiftet = false } = {}) {
+    const wer = isSeat(this, seite) ? seite : (this._laufendeWirkung()?.seite ?? this.heroSideOf(this._findHeroOwner(hero), hero));
+    const name = quelle?.name || quelle || 'Revive';
+    if (ziel > hero.hp) {
+      hero._belebungsHeilung = { vergiftet };
+      try { await this.actionHealHero({ name, owner: wer, controller: wer, heroIdx: -1 }, hero, ziel - hero.hp); }
+      finally { delete hero._belebungsHeilung; }
+      this.sync();
+    }
+    return hero.hp > 0;
+  }
+
   async actionReviveHero(playerIdx, heroIdx, hp, opts = {}) {
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
@@ -14686,7 +14710,10 @@ class GameEngine {
     const maxHp = this.reviveMaxHp(hero, opts);
     const reviveHp = opts.ueberMaxHp && !hero._hpFest && opts.maxHpCap == null && hero.maxHpCapped == null ? hp : Math.min(hp, maxHp);   // `ueberMaxHp`: „with the same amount of HP" (Rick), nie über eine feste Obergrenze (Divine Gift of Death: „cannot be increased in any way")
     if (!(reviveHp > 0)) return false;
-    hero.hp = reviveHp;
+    // „revive it, healing its HP completely" ZÄHLT als Heilung (Entscheidung 195, Spielgestalter 26.12.2026): er kehrt mit 1 HP zurück und wird dann geheilt (`_belebungHeilen`).
+    hero.hp = opts.heilt ? 1 : reviveHp;
+    const vergiftet = !!hero._vergiftetBeimTod || !!hero.statuses?.poisoned;
+    delete hero._vergiftetBeimTod;
     // ★ W57a: traegt der Besiegte (auf irgendeinem Weg) noch einen Fluch-Zustand, wird der Zwischenspeicher vor dem Leeren der Status zurueckgegeben —
     // sonst bliebe die sichtbare ATK bei 0 stehen und der Gesamtwert im toten Zwischenspeicher (der Tod loest den Fluch seit W57a selbst auf; das ist das Sicherheitsnetz).
     this._fluchAtkAufloesen(hero, playerIdx, heroIdx);
@@ -14727,7 +14754,7 @@ class GameEngine {
       hero._forceKillSource = opts.source || 'Golden Ankh';
     }
 
-    this.log('hero_revived', { hero: hero.name, player: ps.username, hp: reviveHp, by: opts.source || 'unknown' });
+    this.log('hero_revived', { hero: hero.name, player: ps.username, hp: hero.hp, by: opts.source || 'unknown' });
 
     // `opts.animDuration` (v631): laengere Auftritte (Konzert der Hymne)
     // leben laenger als die 1000-ms-Vorgabe des Clients.
@@ -14735,7 +14762,9 @@ class GameEngine {
     this.sync();
     await this._delay(Math.max(0, (opts.animDelay != null ? opts.animDelay : 1200) - vorlauf));
 
-    await this.runHooks(HOOKS.ON_HERO_REVIVE, { playerIdx, heroIdx, hero, hp: reviveHp, source: opts.source });
+    if (opts.heilt && !(await this._belebungHeilen(hero, reviveHp, { seite: opts.sourceOwner ?? opts._wSeite, quelle: opts.source, vergiftet }))) return false;
+
+    await this.runHooks(HOOKS.ON_HERO_REVIVE, { playerIdx, heroIdx, hero, hp: hero.hp, source: opts.source });
     // ★ v1491: Hand-Fenster „ein Held, den du kontrollierst, wurde wiederbelebt" (Triumphant Return) — nach den Wiederbelebungs-Haken.
     await this.amzFensterAufHeldAnwenden(playerIdx, heroIdx);   // W18b: Anti Magic Zone gilt auch fuer neu ins Spiel kommende Helden
     this._refreshWeakeningCrystalNegation({ reapply: true, onlyFor: playerIdx, onlyHero: heroIdx });   // „all your Heroes": auch der gerade wiederbelebte
@@ -15413,6 +15442,12 @@ class GameEngine {
    * Karten, die eine Ability WÄHLEN (Cybug LADYBUG …), wirken nicht auf den Helden (Entscheidung 16.11.2026) und melden nicht.
    */
   async meldeHeldBetroffen(hero, opts = {}) { await this._meldeHeldWirkung('afterHeroAffected', hero, opts); }
+  /** Zentrale Wege, die auch eigene Karten nehmen (Status heilen, Buff entfernen): nur melden, wenn die Wirkung von einem Gegner des Kontrolleurs kommt („Status heilen … ist ein Effekt, der den Hero affected", Entscheidung 221). */
+  async _meldeGegnerWirkung(hero, seite, quelle) {
+    const platz = hero?.name ? this._findHeroOwner(hero) : -1;
+    if (platz < 0 || !isSeat(this, seite) || this.heroSideOf(platz, hero) === seite) return;
+    await this.meldeHeldBetroffen(hero, { sourceOwner: seite, source: quelle?.name || quelle?.cardName || (typeof quelle === 'string' ? quelle : '') });
+  }
   async _meldeHeldWirkung(hookName, hero, opts) {
     const targetOwner = this._findHeroOwner(hero);
     if (targetOwner < 0) return;
@@ -26122,6 +26157,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete target.statuses[statusName];
     this.log('status_remove', { target: target.name || this._heroLabel(target), status: statusName });
     await this.runHooks(HOOKS.ON_STATUS_REMOVED, { target, status: statusName });
+    if (target.hp !== undefined && !opts.natuerlichesEnde && !opts.bypassUnhealable) await this._meldeGegnerWirkung(target, _rSeite, this._wQuelleAus(opts) ?? opts.source);
     return true;
   }
 
@@ -26177,7 +26213,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     const removed = [];
     const poisonLocked = this._isPoisonHealLocked()
-      && !this._isDiverHelmetProtectedTarget(hero);
+      && !this._isDiverHelmetProtectedTarget(hero, this._poisonHealLockedBy());
     // ★★ v1143: die Sperre gilt fuer den GANZEN Heilvorgang so, wie sie
     // bei seinem Beginn stand. Sonst haenge das Ergebnis an der
     // Reihenfolge der Schluessel: faellt „Aged" in der Schleife zuerst,
@@ -26222,14 +26258,16 @@ this._deathWatch = (this._deathWatchStack || []).length
     };
     // ★ Ruling 2.12.2026: würde die Reinigung den Helden betreffen (ein Status oder ein Status-Anhängsel ginge), fragt sie Resistance EINMAL.
     // Abgefangen → nichts wird entfernt, auch keine Anhängsel; der Block ist verbraucht.
-    if (!opts.natuerlichesEnde && !opts.torGeprueft) {
+    let anhWeg = false;
+    if (!opts.natuerlichesEnde) {
       const gewaehltAnh = (statusKeys || []).filter(k => String(k).startsWith('attach:'));
       const vollAnh = getCleansableStatuses().every(k => statusKeys.includes(k));
       const anhGinge = gewaehltAnh.some(k => this.cardInstances.some(c => String(c.id) === String(k).slice(7) && c.zone === ZONES.SUPPORT && !anhGesperrt.has(c.id)))
         || (vollAnh && this.cardInstances.some(c => c.zone === ZONES.SUPPORT && c.heroIdx === heroIdx && c.owner === playerIdx && !c.faceDown
           && !anhGesperrt.has(c.id) && loadCardEffect(c.name)?.countsAsNegativeStatus));
       const statusGinge = statusKeys.filter(k => !String(k).startsWith('attach:') && entfernbar(k));
-      if ((statusGinge.length > 0 || anhGinge)
+      anhWeg = anhGinge;
+      if (!opts.torGeprueft && (statusGinge.length > 0 || anhGinge)
           && await this.heldStatusEntfernenAbgefangen(playerIdx, heroIdx, { ...opts, source: opts.source ?? source, statuses: statusGinge })) {
         return abgeprallt();
       }
@@ -26336,6 +26374,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         console.error('[cleanseHeroStatuses hook fire]', err.message);
       });
     }
+    if ((removed.length > 0 || anhWeg) && !opts.natuerlichesEnde) await this._meldeGegnerWirkung(hero, opts.sourceOwner ?? opts._wSeite, opts.source ?? source);
     return removed;
   }
 
@@ -27199,6 +27238,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._broadcastEvent('play_zone_animation', { type: opts.removeAnim || buffData.removeAnim, owner: playerIdx, heroIdx, zoneSlot: -1 });
     }
     this.sync();
+    if (!opts.ablauf) await this._meldeGegnerWirkung(hero, opts.sourceOwner ?? opts._wSeite, this._wQuelleAus(opts) ?? opts.source);
   }
 
   /**
@@ -27825,7 +27865,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Faktor 1 = ATK wie ohne Dorf). Andere Quellen (kein Area) bleiben unberuehrt.
       if (inst.zone === ZONES.AREA) {
         if (ausgenommen === null) ausgenommen = this.heldIstVonAreasAusgenommen(ownerIdx, heroIdx);
-        if (ausgenommen) continue;
+        if (ausgenommen || this._areaTrifftHeldNicht(ownerIdx, heroIdx, inst)) continue;   // Anti Magic & Co. (Entscheidung 226)
       }
       let wert = 0;
       try {
@@ -42415,12 +42455,24 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ★ W59a: EINE Frage fuer „ist dieser Held von Areas ausgenommen?" (Diver Helmet: „The equipped Hero and all cards in its Support Zones are unaffected by Areas").
    * Brettseite + Heldenindex (nicht der Kontrolleur). Quellen von „unaffected by Areas" werden hier gesammelt — heute nur der Diver Helmet (die Ausruestung ruht nie
    * mit dem Traeger, Ruling W7a/W27a; sie wirkt, solange sie offen in der Support Zone des Helden liegt). Engine-Stellen fuer Areas (ATK-Aura) und Area-Skripte
-   * (Rioting-Village-Rueckstoss) fragen NUR hier.
+   * (Rioting-Village-Rueckstoss) fragen NUR hier. `area` (Name oder Instanz der Area, wenn EINE bestimmte gemeint ist): dann gilt auch „immune to Spells" am Helden.
    */
-  heldIstVonAreasAusgenommen(ownerIdx, heroIdx) {
+  heldIstVonAreasAusgenommen(ownerIdx, heroIdx, area = null) {
+    if (area && this._areaTrifftHeldNicht(ownerIdx, heroIdx, area)) return true;
     if (require('./_diver-helmet-shared').heroHasDiverHelmet(this, ownerIdx, heroIdx)) return true;
     // ★ W82 (Shipwrecked): „you and all targets you control are unaffected by Areas" — der KONTROLLEUR des Helden zaehlt, nicht die Brettseite.
     return this.spielerIstVonAreasAusgenommen(this.kontrolleurVonHeld(ownerIdx, heroIdx));
+  }
+  /**
+   * Eine Spell-Area wirkt auf einen Helden, der gegen diesen Spell immun ist, nicht (Entscheidung 226, Spielgestalter 26.12.2026: „ein Hero mit Anti Magic (auf einem ausreichend hohen Level) erhält
+   * weder die ATK-Erhöhung noch den Recoil von Village"): Anti Magic, Black-Thorn Dragon — und Energy Aura, die genau diese Instanz beim Hinlegen abgefangen hat (`hero._areaAbgewehrt`).
+   */
+  _areaTrifftHeldNicht(ownerIdx, heroIdx, area) {
+    const hero = this.gs.players[ownerIdx]?.heroes?.[heroIdx];
+    if (!hero?.name) return false;
+    const name = typeof area === 'string' ? area : area?.name;
+    if (area?.id != null && hero._areaAbgewehrt?.includes(area.id)) return true;
+    return this._isHeroSpellProtected(hero, name) || (this._spellLevelAlsQuelle(name) != null && this.heroHasSpellImmunity(ownerIdx, heroIdx));
   }
 
   /**
@@ -42488,7 +42540,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this.spielerIstVonAreasAusgenommen(inst.controller ?? inst.owner);
   }
 
-  _isDiverHelmetProtectedTarget(target) {
+  _isDiverHelmetProtectedTarget(target, area = null) {
     if (!target) return false;
     const dh = require('./_diver-helmet-shared');
     // Creature / support-zone instance: carries counters + a zone tag.
@@ -42496,6 +42548,10 @@ this._deathWatch = (this._deathWatchStack || []).length
       return dh.isAreaImmuneInst(this, target);
     }
     // Otherwise treat as a Hero object (resolved by reference).
+    if (area) {
+      const o = this._findHeroOwner(target);
+      return o >= 0 && this.heldIstVonAreasAusgenommen(o, this.gs.players[o].heroes.indexOf(target), area);
+    }
     return dh.isAreaImmuneHeroObject(this, target);
   }
 
@@ -49485,6 +49541,73 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!held || held.hp < (held.maxHp ?? held.hp)) return false;
     if (quelle && this._heiltUeberMax(quelle, held, held.hp, held.maxHp ?? held.hp)) return false;
     return !held.statuses?.healReversed && !this.healAsDamageActive(held) && !this.healInverterFuer(kontrolleur);
+  }
+
+  /** Wodurch würde eine Heilung hier zu Schaden (Name der Karte: Overheal Shock, Anti Grav Trap, Inverted Centaur)? `ziel` = Hero-Objekt oder Karteninstanz. */
+  _heilUmkehrer(ziel, kontrolleur) {
+    if (ziel?.statuses?.healReversed) return ziel.statuses.healReversed.source || 'Overheal Shock';
+    return this.healAsDamageActive(ziel) ? 'Anti Grav Trap' : this.healInverterFuer(kontrolleur)?.name || null;
+  }
+
+  /**
+   * Ist dieses Picker-Ziel für „choose a target and heal it" LEGAL? (Entscheidung 178, Spielgestalter 26.12.2026: Heilungen sind nur ausgegraut, wenn es keine legalen Ziele gibt; mit Overheal Shock
+   * „oder einer anderen Heilung-wird-Schaden-Karte sind davon betroffene Ziele auch bei vollen HP legal"; ersetzt 17.11.2026.) Volle HP sind also kein Ziel — außer dort wird die Heilung zu Schaden
+   * oder die Quelle heilt über das Maximum (Nao). Unheilbar oder immun bleibt wählbar und verpufft (Warnungsprinzip). Zielfilter UND Spielbarkeit fragen hier.
+   * `betrag`: setzt am Ziel den Hinweis „… will deal N damage", wo die Heilung zu Schaden wird.
+   */
+  heilZielLegal(t, quelle = null, betrag = null) {
+    let hero = null, inst = null, kontrolleur;
+    if (t?.type === 'hero') hero = this.gs.players[t.owner]?.heroes?.[t.heroIdx];
+    else {
+      inst = t?.cardInstance || (t && this.kreaturAnBrett(t.owner, t.heroIdx, t.slotIdx));
+      if (!inst || inst.faceDown) return false;
+      if (inst.counters?._heldKreatur) hero = require('./_hero-creature-shared').wirtVon(this, inst)?.hero;   // Hulijing, Puppets: geteilte HP
+      else if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.sharesHpWithHero && !this.isCardPassiveDormant(inst)) hero = this.gs.players[this.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+    }
+    if (hero) {
+      if (!hero.name || !(hero.hp > 0)) return false;
+      kontrolleur = this.heroSideOf(this._findHeroOwner(hero), hero);
+    } else if (!inst) return false;
+    else kontrolleur = inst.controller ?? inst.owner;
+    const ziel = hero || inst, umkehrer = this._heilUmkehrer(ziel, kontrolleur);
+    if (umkehrer) {
+      if (betrag) this.setzeZielHinweis(t, `${umkehrer}: healing will deal ${betrag} damage to ${t.cardName || ziel.name}.`, 'info');
+      return true;
+    }
+    if (hero) return !this.heilungOhneWirkung(hero, kontrolleur, quelle);
+    const max = inst.counters?.maxHp ?? (this.getEffectiveCardData(inst) || this._getCardDB()[inst.name])?.hp ?? 0, hp = inst.counters?.currentHp ?? max;
+    return max > 0 && (hp < max || (!!quelle && this._heiltUeberMax(quelle, inst, hp, max)));
+  }
+
+  /** Gibt es für diese Heilung ein legales Ziel (Spielbarkeit, Aktivierbarkeit)? `opts.seite`: nur Ziele, die dieser Spieler kontrolliert; `opts.heroes`: nur Heroes; `opts.ausser`: diese Instanz nicht. */
+  hatHeilZiel(quelle = null, { seite = null, heroes = false, ausser = null } = {}) {
+    for (let p = 0; p < this.playerCount(); p++) {
+      const ps = this.gs.players[p];
+      for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
+        if (seite != null && this.heroSideOf(p, ps.heroes[hi]) !== seite) continue;
+        if (this.heilZielLegal({ type: 'hero', owner: p, heroIdx: hi }, quelle)) return true;
+      }
+    }
+    return !heroes && this.cardInstances.some(c => c.zone === ZONES.SUPPORT && !c.faceDown && c !== ausser && (seite == null || (c.controller ?? c.owner) === seite)
+      && this.isChoosableAsCreature(c, this.getEffectiveCardData(c) || this._getCardDB()[c.name]) && this.heilZielLegal({ type: 'equip', cardInstance: c }, quelle));
+  }
+
+  /** Quelle einer Spell-Heilung für die Spielbarkeit: der wirkende Hero (Nao heilt über das Maximum), eine wirkende Creature nicht. */
+  heilQuelleFuer(cardName, pi, heroIdx) {
+    if (require('./_kreatur-wirker-shared').kreaturAlsAnwender(this) || !(heroIdx >= 0)) return null;
+    return { name: cardName, owner: pi, heroIdx, heroOwner: this.heldSeiteFuer(pi, heroIdx) };
+  }
+
+  /** „revive it, healing its HP completely" (Entscheidung 195): Hinweis an Zielen, die nicht mit vollen HP zurückkehren. */
+  belebungsHinweise(ziele) {
+    for (const t of ziele || []) {
+      const h = this.gs.players[t.owner]?.heroes?.[t.heroIdx];
+      if (!h?.name || h.hp > 0) continue;
+      const sperre = h._vergiftetBeimTod || h.statuses?.poisoned ? this._poisonHealLockedBy() : null, um = this._heilUmkehrer(h, this.heroSideOf(t.owner, h));
+      if (sperre && !this._isDiverHelmetProtectedTarget(h, sperre)) this.setzeZielHinweis(t, `${sperre}: ${h.name} is Poisoned, so it will stay at 1 HP.`, 'info');
+      else if (um) this.setzeZielHinweis(t, `${um}: healing ${h.name} will deal damage to it instead.`, 'warnung');
+    }
+    return ziele;
   }
 
   /** Nao: darf diese Quelle das Ziel (`hp` von höchstens `max`) über sein Maximum heilen? Eine Kreatur in Naos Spalte (Skeleton Healer …) ist nicht Nao. */
@@ -70990,7 +71113,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // once isn't a heal.
     if (statusName === 'poisoned' && !opts.bypassUnhealable) {
       const lockedBy = this._poisonHealLockedBy();
-      if (lockedBy && !this._isDiverHelmetProtectedTarget(hero)) {
+      if (lockedBy && !this._isDiverHelmetProtectedTarget(hero, lockedBy)) {
         this.log('poison_remove_blocked', { target: hero.name, reason: lockedBy });
         return;
       }
@@ -71040,6 +71163,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       target: hero, heroOwner: playerIdx, heroIdx,
       status: statusName, statusName,
     });
+    if (!opts.natuerlichesEnde && !opts.bypassUnhealable) await this._meldeGegnerWirkung(hero, opts.sourceOwner ?? opts._wSeite, this._wQuelleAus(opts) ?? opts.source);
   }
 
   /**

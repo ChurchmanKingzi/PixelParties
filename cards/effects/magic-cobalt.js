@@ -26,10 +26,8 @@ module.exports = {
   // W16e (F02-08): „a Hero you control" = Kontrolle (`heroesControlledBy`: eigene Spalte ohne abgegebene + uebernommene), IDs = Brettseite.
   canActivate(gs, pi, engine) {
     if (!canPlayMagicGem(gs, pi, CARD_NAME)) return false;
-    // At least one of your own heroes must be alive — the heal target
-    // doesn't have to be injured (overheal-style cards are valid in
-    // this game), but a fully dead board has no legal target.
-    if (engine?.heroesControlledBy) return engine.heroesControlledBy(pi).some(({ hero: h }) => h?.name && h.hp > 0);
+    // Nur mit legalem Heilziel: ein eigener Hero unter vollen HP oder einer, bei dem die Heilung zu Schaden wird (Entscheidung 178).
+    if (engine?.heroesControlledBy) return module.exports.getValidTargets(gs, pi, engine).length > 0;
     const ps = gs.players[pi];
     return (ps?.heroes || []).some(h => h?.name && h.hp > 0);
   },
@@ -41,7 +39,8 @@ module.exports = {
       : (gs.players[pi]?.heroes || []).map((hero, heroIdx) => ({ physOwner: pi, heroIdx, hero }));
     for (const { physOwner, heroIdx: hi, hero: h } of helden) {
       if (!h?.name || h.hp <= 0) continue;
-      out.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
+      const t = { id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name };
+      if (!engine?.heilZielLegal || engine.heilZielLegal(t, null, HEAL_AMOUNT)) out.push(t);
     }
     return out;
   },

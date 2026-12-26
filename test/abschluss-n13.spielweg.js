@@ -108,7 +108,7 @@ const SZENEN = {
   auroraDritterSpell: async () => {
     const r = [], CO = 'You are the Chosen One!!!', GM = 'Divine Gift of Magic', AU = 'Aurora Borealis';
     for (const [w, hand] of [[[CO, 'Fireball', 'Icebolt'], []], [[GM, 'Test Flight', CO], []], [[CO, 'Heal', 'Icebolt'], ['Fireball']], [[GM, 'Fireball', 'Icebolt'], ['Compulsory Body Swap']]]) {
-      const g = await game({ hand: [AU, ...hand], deck: [...w, BIRD, 'Haste'], heroes: [{ abil: [MA, DM, SU] }] }, {}, { phase: 3 }); let bietet = null, plaetze = null;
+      const g = await game({ hand: [AU, ...hand], deck: [...w, BIRD, 'Haste'], heroes: [{ hp: 300, abil: [MA, DM, SU] }] }, {}, { phase: 3 }); let bietet = null, plaetze = null;
       g.on(/Aurora/, w, { kind: 'cardGalleryMulti' }); g.on(/Aurora/, (ep) => { bietet = ep.cards.map(c => c.name); return hand.length ? { cardName: w[0], source: 'hand' } : { cancelled: true }; }, { kind: 'cardGallery' });
       g.on(/Gift/, (ep) => { plaetze = ep.eligibleIndices.map(i => g.ps[0].hand[i]); return { cardName: hand[0], handIndex: g.ps[0].hand.indexOf(hand[0]) }; }); sofort(g, 'Fireball'); g.on(/Fireball/, ['hero-1-0', 'hero-1-1'], { kind: 'target' });
       await g.play(0, AU, { hero: 0 }); r.push([bietet, plaetze, g.ps[0].deletedPile, g.hp(1, 0)]);

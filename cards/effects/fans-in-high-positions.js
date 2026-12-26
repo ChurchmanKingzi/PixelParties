@@ -65,7 +65,7 @@ module.exports = {
     if (!held?.name || held !== info.hero || held.hp > 0) return false;
 
     const ok = await engine.actionReviveHero(info.ownerIdx, info.heroIdx, held.maxHp || 400, {
-      source: CARD_NAME, animationType: 'fans_revive', animDuration: 2700, lebenNachMs: 1100, animDelay: 1900, heilt: true,
+      source: CARD_NAME, animationType: 'fans_revive', animDuration: 2700, lebenNachMs: 1100, animDelay: 1900, heilt: true, sourceOwner: pi,
     });
     if (!ok || held.hp <= 0) return false;
     engine.log('fans_in_high_positions', { player: gs.players[pi]?.username, hero: held.name, hp: held.hp });

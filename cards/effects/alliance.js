@@ -304,6 +304,7 @@ module.exports = {
       });
       await engine._delay(PACT_STEMPEL_MS);
       engine.sync();
+      await engine._meldeGegnerWirkung(gs.players[wahl.owner]?.heroes?.[wahl.heroIdx], waehler, CARD_NAME);   // an den Nutzer gebunden = „affected" (Entscheidungen 222, 227)
     },
 
     // „At the end of your turn, you may send this card … to the discard

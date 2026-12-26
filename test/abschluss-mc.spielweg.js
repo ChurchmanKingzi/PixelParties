@@ -133,7 +133,7 @@ const SZENEN = {
   // Club of Gobbo schlägt Chuck und Inya auch im Zug des Gegners durch; der 100-Deckel von Prophecy of Tempeste greift nicht gegen unreduzierbaren Schaden von Club of Gobbo und Ida, gegen gewöhnlichen schon
   club: async () => {
     const r = [], Z = 'Zamorin, the Spice Rajah', C = 'Club of Gobbo';
-    for (const h of ['Chuck, the Crazy Veteran', 'Card Game Player Inya']) { const g = await game({ hand: ['Party Crasher'], heroes: [{ name: Z, atk: 60, abil: [KF], sup: [C] }] }, { hand: ['Heal'], heroes: [{ name: h, abil: [SU], sup: h.includes('Inya') ? ['Heal'] : [] }] }, { active: 1, phase: 3 });
+    for (const h of ['Chuck, the Crazy Veteran', 'Card Game Player Inya']) { const g = await game({ hand: ['Party Crasher'], heroes: [{ name: Z, atk: 60, abil: [KF], sup: [C] }] }, { hand: ['Heal'], heroes: [{ name: h, hp: 100, abil: [SU], sup: h.includes('Inya') ? ['Heal'] : [] }] }, { active: 1, phase: 3 });
       const b = g.inst(1, 0, 0); if (b) Object.assign(b.counters, { _fantasyBuddyToken: true, currentHp: 10, maxHp: 10 }); const v = g.hp(1, 0); g.on(/./, ['hero-1-0'], { p: 1, kind: 'target', always: true }); await g.play(1, 'Heal', { hero: 0 }); r.push([h, v - g.hp(1, 0)]); }
     for (const [held, sup, karte] of [[Z, [C], 'Attack'], [Z, [], 'Attack'], ['Ida, the Adept of Destruction', [], 'Fireball']]) { const g = await game({ hand: [karte], heroes: [{ name: held, atk: 270, abil: [DM], sup }] }, { heroes: [{ name: Z, sup: ['Prophecy of Tempeste'] }] }, { phase: 3, def: 'no' });
       g.on(/./, ['hero-1-0'], { p: 0, kind: 'target' }); await g.play(0, karte, { hero: 0 }); r.push([held, sup[0] || '', 400 - g.hp(1, 0)]); }

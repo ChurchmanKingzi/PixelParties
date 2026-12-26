@@ -277,9 +277,12 @@ module.exports = {
         targets.push(...engine.getCreatureTargets(p));
       }
 
-      if (targets.length === 0) return;
+      // Heal — source is attributed to the casting Hero for Nao overheal
+      const healSource = { name: 'Divine Gift of The Light', owner: spellCasterIdx, heroIdx: spellHeroIdx, heroOwner: ctx.heroOwner ?? spellCasterIdx };
+      const legal = targets.filter(t => engine.heilZielLegal(t, healSource, 100));   // Entscheidung 178: volle HP sind kein Ziel; ohne legales Ziel keine Frage
+      if (legal.length === 0) return;
 
-      const picked = await engine.promptEffectTarget(spellCasterIdx, targets, {
+      const picked = await engine.promptEffectTarget(spellCasterIdx, legal, {
         maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
         title: 'Divine Gift of The Light',
         description: `${hero.name} played a Support Spell! Choose a target to heal for 100 HP.`,
@@ -300,7 +303,7 @@ module.exports = {
       });
 
       if (!picked || picked.length === 0) return;
-      const target = targets.find(t => t.id === picked[0]);
+      const target = legal.find(t => t.id === picked[0]);
       if (!target) return;
 
       // Play heal sparkle on target
@@ -311,9 +314,6 @@ module.exports = {
         zoneSlot: target.type === 'hero' ? -1 : target.slotIdx,
       });
       await engine._delay(300);
-
-      // Heal — source is attributed to the casting Hero for Nao overheal
-      const healSource = { name: 'Divine Gift of The Light', owner: spellCasterIdx, heroIdx: spellHeroIdx };
 
       if (target.type === 'hero') {
         const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];

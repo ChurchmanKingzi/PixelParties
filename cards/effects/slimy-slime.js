@@ -36,16 +36,7 @@ module.exports = {
         confirmLabel: 'Heal!',
         confirmClass: 'btn-success',
         cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
-        condition: (t, eng) => {
-          if (t.type === 'hero') {
-            const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return !!(hero && hero.hp > 0);
-          }
-          if (t.type === 'equip' && t.cardInstance) {
-            return !t.cardInstance.faceDown;
-          }
-          return false;
-        },
+        condition: (t) => engine.heilZielLegal(t, ctx.card, 80),   // Entscheidung 178: volle HP sind kein Ziel; ohne legales Ziel keine Frage
       });
 
       if (selected.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm

@@ -21,7 +21,7 @@ const ETHAN = 'Ethan, the Prodigy';
  */
 function neu({ db = null, heldA = null, heldenB = null, handA = [], handB = [], abilA = {}, abilB = {}, surpriseB = null, discardB = [], deckA = ['Quick Attack', 'Quick Attack'], hpB = 400, phase = 3, antwort = null } = {}) {
   const leer = () => [[], [], []];
-  const held = (name, hp = 400) => ({ name, hp, maxHp: 400, atk: 50, baseAtk: 50, statuses: {}, buffs: {} });
+  const held = (name, hp = 400) => ({ name, hp, maxHp: 500, atk: 50, baseAtk: 50, statuses: {}, buffs: {} });   // verletzt: Heilungen brauchen ein legales Ziel (Entscheidung 178)
   const faehig = (a) => [0, 1, 2].map(h => [a[h] || [], [], []]);
   const spieler = (username, hand, ab, deck, discard, hp) => ({
     username, socketId: null, hand: [...hand], heroes: [held(username + ' Held 1', hp), held(username + ' Held 2', hp), held(username + ' Held 3', hp)], heroesActedThisTurn: [],
@@ -147,7 +147,7 @@ const SZENEN = {
     return zustand(t, { gespielt, angebote, sayaAngebote: angebote.filter(a => a.typ === 'sayaAngebot').length });
   },
   tarleinn: async (mod) => {
-    const t = neu({ heldA: 'Tarleinn the Traveler', handA: ['Healing Melody'], abilA: { 0: ['Support Magic', 'Support Magic'] } });
+    const t = neu({ heldA: 'Tarleinn the Traveler', handA: ['Healing Melody'], abilA: { 0: ['Support Magic', 'Support Magic'] } }); t.ps.heroes[0].hp = 100;   // auch nach der Melodie noch verletzt
     t.ps.abilityZones[0][1] = ['Destruction Magic']; t.e._trackCard('Destruction Magic', 0, 'ability', 0, 1);
     MODS[mod](t);
     let beschr = null;

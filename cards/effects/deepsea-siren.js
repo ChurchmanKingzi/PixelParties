@@ -26,6 +26,10 @@
 //      shields and negation). Creature targets get
 //      a mirror entry in the same batch, Heroes
 //      true damage of the same amount.
+//    • „affected" (Stellan, Charm of Balance): das
+//      Verbinden zählt, und jede einzelne Schadens-
+//      Teilung noch einmal (Entscheidung 227,
+//      Spielgestalter 26.12.2026).
 //    • The defeat link runs in onCreatureDeath,
 //      only if an opponent's card or effect
 //      defeated the Siren (damage or destroy).
@@ -136,8 +140,14 @@ module.exports = {
         canBeNegated: false, cancelled: false, // true damage, bypasses gate / immunity / buffs
       });
     } else {
+      // Die Teilung „betrifft" den Hero (Entscheidung 227): „would be affected"-Reaktionen (Castling, Barrier of Faith …) dürfen sie von ihm abhalten; negiert wird der Effekt, nicht der Schaden (Nr. 133).
+      const fenster = await engine.preDamageMultiTargetWindow(selfInst, [{ type: 'hero', owner: linked.owner, heroIdx: linked.heroIdx, cardName: linked.hero.name }],
+        { damageType: 'other', nurTreffer: true, festesZiel: true, flaeche: true, schaden: amount });
+      if (fenster?.effectNegated || !(linked.hero.hp > 0)) return;
       _fireMusicNotesHero(engine, linked.owner, linked.heroIdx);
-      await engine.actionDealTrueDamage(selfInst, linked.hero, amount, { type: e.type || 'other', spiegel: true });   // `spiegel`: gleiche Höhe, Angler Angel & Co. erhöhen ihn nicht (Spielgestalter)
+      selfInst._einzelTreffer = true;   // `_affected-shared`: jede Teilung zählt für sich, nicht „je Karte einmal" (Entscheidung 227)
+      try { await engine.actionDealTrueDamage(selfInst, linked.hero, amount, { type: e.type || 'other', spiegel: true }); }   // `spiegel`: gleiche Höhe, Angler Angel & Co. erhöhen ihn nicht (Spielgestalter)
+      finally { delete selfInst._einzelTreffer; }
     }
     engine.log('siren_link_mirror', {
       siren: selfInst.name, target: linked.type === 'hero' ? linked.hero.name : linked.inst.name, amount,
@@ -196,6 +206,7 @@ module.exports = {
         if (heroObj) {
           heroObj.statuses = heroObj.statuses || {};
           heroObj.statuses.sirenLinked = { partnerName: CARD_NAME };   // engine-direkt-ok: Abzeichen der Bindung, Tor `heroNonDamageEffectBlocked` oben
+          await engine._meldeGegnerWirkung(heroObj, ctx.cardOwner, CARD_NAME);   // „Der Akt des Verbindens … gilt als affect" (Entscheidung 227)
         }
       } else if (target.cardInstance) {
         c._sirenLinkType = 'creature';
@@ -255,7 +266,7 @@ module.exports = {
     onCardLeaveZone: async (ctx) => {
       if (ctx.fromZone !== 'support') return;
       const selfInst = ctx.card;
-      if (selfInst.id !== ctx.leavingCard?.id && selfInst.id !== ctx.card?.id) return;
+      if ((ctx.leavingCard && ctx.leavingCard.id !== selfInst.id) || ctx.toZone === 'support') return;   // nur ihr eigener Abgang, nicht der irgendeiner Karte; beim Umsetzen bleibt sie verbunden
       const linked = _resolveLinkedTarget(ctx._engine, selfInst);
       if (linked) _clearLinkFlags(ctx._engine, linked);
     },

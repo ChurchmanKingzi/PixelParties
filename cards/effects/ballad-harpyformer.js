@@ -55,7 +55,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    return (ps?.hand || []).includes(ABILITY_NAME) && ctx._engine.hatHeilZiel(ctx.card, { seite: ctx.cardOwner });   // nur mit legalem Heilziel (Entscheidung 178)
   },
 
   async onCreatureEffect(ctx) {
@@ -84,6 +84,8 @@ module.exports = {
       side: 'own',
       types: ['hero', 'creature'],
       damageType: null,
+      isHealing: true,
+      condition: (t) => engine.heilZielLegal(t, ctx.card, 100),
       dealsDamage: false, // heal only — no damage; don't wake damage-mitigation Reactions (Spectral Armor)
       title: CARD_NAME,
       description: 'Choose a friendly target to heal 100 HP.',
