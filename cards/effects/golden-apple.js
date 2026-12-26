@@ -43,6 +43,7 @@ const { temporaereKontrolle, uebernehmbareHelden } = require('./_charm-shared');
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'Golden Apple';
+const { bullen, bullVon, ort } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
@@ -50,18 +51,18 @@ module.exports = {
   isTargetingArtifact: true,
   takesControlOfTargets: true,   // Boris: Kontrollübernahme gesperrt, solange der Gegner einen wirksamen Boris hat
 
-  canActivate(gs, pi) {
+  canActivate(gs, pi, engine) {
     const oi = opponentOfGs(gs, pi);
     // (Erste-Runden-Schutz: Spielgestalter-Entscheidung 16.11.2026 — Helden waehlbar, die Wahl verpufft.)
-    return uebernehmbareHelden(gs, oi).length > 0;
+    return uebernehmbareHelden(gs, oi).length > 0 || bullen(engine, oi).length > 0;
   },
 
-  getValidTargets(gs, pi) {
+  getValidTargets(gs, pi, engine) {
     const oi = opponentOfGs(gs, pi);
-    return uebernehmbareHelden(gs, oi).map(h => ({
+    return [...uebernehmbareHelden(gs, oi).map(h => ({
       id: `hero-${h.owner}-${h.heroIdx}`,
       type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.heroName,
-    }));
+    })), ...bullen(engine, oi)];
   },
 
   targetingConfig: {
@@ -71,7 +72,7 @@ module.exports = {
     cancellable: true,
     greenSelect: true,
     exclusiveTypes: true,
-    maxPerType: { hero: 1 },
+    maxPerType: { hero: 1 }, maxTotal: 1,
   },
 
   validateSelection: (selectedIds) => Array.isArray(selectedIds) && selectedIds.length === 1,
@@ -86,6 +87,15 @@ module.exports = {
     if (!ziel) return { aborted: true };
 
     const gs = engine.gs;
+    const bull = bullVon(engine, ziel);
+    if (bull) {
+      engine._broadcastEvent('play_zone_animation', { type: 'golden_apple_burst', ...ort(engine, bull), duration: 1500 });
+      await engine._delay(825);
+      await engine.actionStealCreatureGefragt(pi, bull, { sourceName: CARD_NAME, omniImmune: true });   // „unaffected by your other cards and effects while you control it"
+      engine.log('golden_apple', { player: gs.players[pi]?.username, target: bull.name, targetOwner: gs.players[opponentOfGs(gs, pi)]?.username });
+      engine.sync();
+      return true;
+    }
     const oi = ziel.owner;
     const hero = gs.players[oi]?.heroes?.[ziel.heroIdx];
     if (!hero?.name) return { aborted: true };
@@ -136,7 +146,7 @@ module.exports = {
     const pi = payload.playerIdx;
     let bestes = ziele[0], bestATK = -1;
     for (const t of ziele) {
-      const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
+      const h = t.type === 'hero' ? engine.gs.players[t.owner]?.heroes?.[t.heroIdx] : null;
       const atk = h?.atk || 0;
       if (atk > bestATK) { bestATK = atk; bestes = t; }
     }

@@ -166,13 +166,13 @@ module.exports = {
         && !require('./_alice-shared').canShareInto(engine, pi, ziel.heroIdx, ziel.slotIdx, IFRIT, feld)) return false;
 
     engine.rxNimm(ps, ifritQuelle);
-    const res = await engine.summonCreatureWithHooks(
+    const res = await engine.heldPlatziert(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, () => engine.summonCreatureWithHooks(
       IFRIT, feld, ziel.heroIdx, ziel.slotIdx,
       {
         source: CARD_NAME, fromHandIdx: idxJetzt, ...(fremd ? { controller: pi } : {}), _fromHand: true,
         hookExtras: { _isNormalSummon: false },
       },
-    );
+    ), { seite: feld, heroIdx: ziel.heroIdx });
     if (!res?.inst) { engine.handkarteZurueck(pi, IFRIT, ifritQuelle); return false; }   // v1395
 
     // SC „Back to Basics": die Platzierung ist ein freier Heldeneffekt und

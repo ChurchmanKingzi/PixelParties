@@ -155,6 +155,7 @@ module.exports = {
         const inst = engine._trackCard(cardName, feld, 'support', heroIdx, si);
         if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
         inst.counters.isPlacement = 1;
+        engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
         engine.zaehleBeschwoerung(pi, cardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
         const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 

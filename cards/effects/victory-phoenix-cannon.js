@@ -43,7 +43,7 @@ module.exports = {
       const ps = gs.players[pi];
       const heroIdx = ctx.cardHeroIdx;
       const hero = ctx.attachedHero || ps.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // ── Phase 1: Deal 200 damage to any target ──
       const target = await ctx.promptDamageTarget({

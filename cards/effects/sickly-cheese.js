@@ -13,10 +13,18 @@
 
 const { hasCardType } = require('./_hooks');
 const { getCardDB: _getCardDB } = require('./_card-db');
+const { bullen, bullVon } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 
 /** KOSTEN: 1 Stack Poison auf den gewählten eigenen Helden. `false` = ungültige Wahl (nichts bezahlt). */
 async function zahleKosten(engine, pi, selectedIds, validTargets) {
   const target = (validTargets || []).find(t => t.id === (selectedIds || [])[0]);
+  const bull = target && bullVon(engine, target);
+  if (bull) {
+    await engine.actionApplyCreaturePoison({ name: 'Sickly Cheese', owner: pi, controller: pi }, bull, 1);
+    engine.sync();
+    await engine._delay(400);
+    return true;
+  }
   if (!target || target.type !== 'hero') return false;
   const hero = engine.gs.players[target.owner ?? pi]?.heroes?.[target.heroIdx];   // W28a: Brettseite des (kontrollierten) Helden
   if (!hero?.name || hero.hp <= 0) return false;
@@ -48,6 +56,7 @@ function getValidTargets(gs, pi, engine) {
     // Resistance mit freiem Block würde den Giftstapel (die Kosten) schlucken — derselbe Grundsatz, ohne Verbrauch gefragt.
     else if (engine?.heldWirkungWuerdeAbprallen?.(t.owner, t.heroIdx, { sourceOwner: pi, source: 'Sickly Cheese' })) t.ineligible = true;
   }
+  for (const t of bullen(engine, pi)) targets.push(engine.canApplyCreatureStatus(t.cardInstance, 'poisoned', { name: 'Sickly Cheese', owner: pi }) ? t : { ...t, ineligible: true });
   return targets;
 }
 
@@ -71,7 +80,7 @@ module.exports = {
     // Must have at least 1 living hero under control
     const ps = gs.players[pi];
     const hasHero = engine ? engine.getControlledHeroTargets(pi).length > 0 : (ps.heroes || []).some(h => h?.name && h.hp > 0);   // W28a: kontrollierte Helden
-    if (!hasHero) return false;
+    if (!hasHero && bullen(engine, pi).length === 0) return false;
     // ★ W7b (F03-12, Al 14.10.): „Giftimmun macht ein Ziel ineligible" - die Karte ist nur gesperrt, wenn es GAR KEIN
     // waehlbares Ziel gibt, d. h. kein lebender Held, der den Giftstapel (die Kosten) annehmen wuerde.
     if (engine && !getValidTargets(gs, pi, engine).some(t => !t.ineligible)) return false;
@@ -96,7 +105,7 @@ module.exports = {
     cancellable: true,
     greenSelect: false,
     exclusiveTypes: true,
-    maxPerType: { hero: 1 },
+    maxPerType: { hero: 1 }, maxTotal: 1,
     // CPU hint: this is a self-poison card. The brain's target picker
     // routes through cpuStatusSelfValue so Fiona / Stellan get hit first
     // (both benefit from a negative status) and Layn gets avoided. If no

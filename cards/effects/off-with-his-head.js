@@ -74,7 +74,7 @@ module.exports = {
 
       const target = await ctx.promptDamageTarget({
         side: 'any',
-        types: ['hero'],
+        types: ['hero'], heldKreaturen: true,   // White Sacrificial Bull (Entscheidung 152)
         damageType: 'attack',
         dealsDamage: false,                                      // Insta-Kill: keine Schadensminderungs-Reaktionen wecken
         title: CARD_NAME,
@@ -82,7 +82,7 @@ module.exports = {
         confirmLabel: '🪓 Off with his head!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        condition: (t) => t.type === 'hero' && engine.opponentsOf(pi).includes(engine.kontrolleurVonHeld(t.owner, t.heroIdx)),
+        condition: (t) => t.cardInstance ? engine.kontrolleurVon(t.cardInstance) !== pi : t.type === 'hero' && engine.opponentsOf(pi).includes(engine.kontrolleurVonHeld(t.owner, t.heroIdx)),
       });
       if (!target) {
         // An der Erste-Runden-Immunität verpufft: die Karte IST gespielt — „Immediately end your turn afterwards" gilt trotzdem. Sonst (Abbruch) bleibt sie auf der Hand, kein Zugende.
@@ -90,24 +90,25 @@ module.exports = {
         return;
       }
 
-      const held = gs.players[target.owner]?.heroes?.[target.heroIdx];
+      const bull = target.cardInstance || null;
+      const held = bull || gs.players[target.owner]?.heroes?.[target.heroIdx];
       const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs, cardType: 'Attack' };
 
       if (!await require('./_heinz-laser-shared').statt(engine, quelle, target)) {   // Mecha Pilot Heinz: sein Laser statt Ansturm und Schnitt
       engine._broadcastEvent('play_ram_animation', {
         sourceOwner: hs, sourceHeroIdx: heroIdx,
-        targetOwner: target.owner, targetHeroIdx: target.heroIdx,
+        targetOwner: target.owner, targetHeroIdx: target.heroIdx, ...(bull ? { targetZoneSlot: target.slotIdx } : {}),
         cardName: ctx.attachedHero?.name || gs.players[hs]?.heroes?.[heroIdx]?.name, duration: 600,
       });
       await engine._delay(180);
       engine._broadcastEvent('play_zone_animation', {
-        type: 'decapitation', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: -1, duration: 1700,
+        type: 'decapitation', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: bull ? target.slotIdx : -1, duration: 1700,
       });
       await engine._delay(SCHNITT_MS);
       }
 
       let besiegt = false;
-      if (held && held.hp > 0) {
+      if (held && (bull || held.hp > 0)) {
         const r = await engine.actionDefeat(quelle, held, { sourceOwner: pi, reason: CARD_NAME, damageType: 'attack', wirkungsSchutz: true, type: 'attack', heldQuelle: quelle });
         besiegt = !!r?.defeated;
       }

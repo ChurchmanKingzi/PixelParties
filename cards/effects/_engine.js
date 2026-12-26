@@ -3637,7 +3637,19 @@ class GameEngine {
     if (hookName === 'onPlay' || hookName === 'onCardEnterZone') {
       this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
       const _neu = this._neuGekommen(hookName, hookCtx);
+      if (_neu && _neu._beschwoerer === undefined) this.beschwoererSetzen(_neu, hookCtx._isPlacement || hookCtx._viaBouncePlace ? null : { seite: this.physicalSide(_neu), heroIdx: _neu.heroIdx });
       if (_neu && this.gs._amzFenster?.length) await this.amzFensterAufKreaturAnwenden(_neu);   // Null Zone, Anti Magic Zone: schon ihr Einsatz-Effekt ist negiert
+    }
+    // „summons a Creature" durch ein „place" des Heroes selbst: keine Aktion, die Zuhörer (Hat of Madness, Maho) hören es nach der Landung (`beschwoererSetzen`)
+    const _bh = hookName === 'onCardEnterZone' && hookCtx.toZone === 'support' && !hookCtx._isMove ? hookCtx.enteringCard?._beschwoerer : null;
+    if (_bh?.place && !_bh.gemeldet) {
+      _bh.gemeldet = true;
+      const inst = hookCtx.enteringCard, r = await this.runHooks(hookName, hookCtx);
+      await this.runHooks('onHeroPlaced', {
+        actionType: 'creature', playerIdx: this.kontrolleurVonHeld(_bh.seite, _bh.heroIdx), heroIdx: _bh.heroIdx, heroOwner: _bh.seite,
+        cardName: inst.name, playedCardName: inst.name, playedCard: inst, _skipReactionCheck: true,
+      });
+      return r;
     }
     if (HAND_ZUGANGS_HOOKS.has(hookName) && hookCtx.effektNr === undefined) hookCtx.effektNr = this._effektStapel?.at(-1) ?? null;
     if (hookName === 'onCardTakenFromOpponent' && hookCtx.takenCardName === undefined) hookCtx.takenCardName = hookCtx.cardName;   // `cardName` ist im Kontext des Zuhörers SEIN Name
@@ -6578,6 +6590,14 @@ class GameEngine {
           else { for (const _o of engine.opponentsOf(pi)) addCreatures(_o); addCreatures(pi); }
         }
 
+        if (config.heldKreaturen && types.includes('hero') && !types.includes('creature')) {   // „choose a Hero": White Sacrificial Bull (`_held-kreatur-shared`, Entscheidung 152)
+          for (const t of require('./_held-kreatur-shared').bullen(engine)) {
+            if (!engine.kreaturPasstZurSeite(t.cardInstance, side, pi)) continue;
+            if (config.condition && !config.condition(t, engine)) { if (!config.dimUnmetCondition) continue; t.ineligible = true; }
+            targets.push(t);
+          }
+        }
+
         if (targets.length === 0) return null;
 
         // ── Untargetable filter ──
@@ -7221,6 +7241,11 @@ class GameEngine {
           // Reihenfolge wie bisher: „my" zuerst die eigene Seite, sonst zuerst die Gegner.
           if (side === 'my') { addCreatures(pi); for (const _o of engine.opponentsOf(pi)) addCreatures(_o); }
           else { for (const _o of engine.opponentsOf(pi)) addCreatures(_o); addCreatures(pi); }
+        }
+        if (config.heldKreaturen && types.includes('hero') && !types.includes('creature')) {   // wie in `promptDamageTarget`
+          for (const t of require('./_held-kreatur-shared').bullen(engine)) {
+            if (engine.kreaturPasstZurSeite(t.cardInstance, side, pi) && (!config.condition || config.condition(t, engine))) targets.push(t);
+          }
         }
 
         if (targets.length === 0) return [];
@@ -11527,7 +11552,7 @@ class GameEngine {
     for (const a of (this.gs?._moniaAngebote || [])) {
       if (a.seite == null) continue;
       if (a.key && q && a.key !== q) continue;
-      return true;
+      return !this.umleiterUnberuehrt(inst, 'Cool Rescuer Monia', a.pi);
     }
     const marke = this.gs?._moniaShieldActive;
     if (marke == null) return false;
@@ -15454,7 +15479,7 @@ class GameEngine {
     if (!c) return;
     delete c[key];
     delete c[key + 'Stacks'];
-    if (key === 'poisoned') delete c.poisonStacks;   // B2/E2: die echte Gift-Zählung heißt `poisonStacks` (nicht `poisonedStacks`) — sonst addierte ein neues Gift auf den Rest
+    if (key === 'poisoned') { delete c.poisonStacks; delete c._torchure; }   // B2/E2: die echte Gift-Zählung heißt `poisonStacks` (nicht `poisonedStacks`) — sonst addierte ein neues Gift auf den Rest
     delete c[key + 'AppliedBy'];
     delete c[key + 'AppliedTurn'];
     delete c[key + 'Duration'];
@@ -21834,6 +21859,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this.kreaturGegnerEffektImmun(inst, { name: 'Divine Gift of the Guardian', owner: pi }, { sourceOwner: pi });
   }
 
+  /**
+   * Ist diese Creature von `name` unberührt, einer Karte ihres eigenen Kontrolleurs `pi`, die ihren Schaden auf sich nimmt oder negiert (Johanna, Bubbles, Mean Cute Cat, Prophecy of Tempeste;
+   * Blackport Soldier #55 „unaffected by your other cards and effects")? Dann nimmt der Umleiter den Schaden ZUSÄTZLICH, die Creature trotzdem den vollen (Entscheidung 151,
+   * Spielgestalter 26.12.2026); reine Negierer (Cool Rescuer Monia, Priest of Tempeste) schützen sie nicht.
+   */
+  umleiterUnberuehrt(inst, name, pi) {
+    return !!inst && (inst.controller ?? inst.owner) === pi && this.kreaturGegnerEffektImmun(inst, { name, owner: pi, controller: pi }, { sourceOwner: pi });
+  }
+
   /** Marke am Spieler setzen (Divine Gift of the Guardian); die Anzeige-Spiegel stempelt die Karte. */
   _guardianSchutzSetzen(playerIdx) {
     const ps = this.gs.players[playerIdx];
@@ -22091,6 +22125,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete rest.alsZusatzaktion;
     delete rest.alsReaction;
     delete rest._teilaktion;
+    if (platzieren) rest._ohneHero = true;   // `beschwoererSetzen`: kein Hero beschwört sie
     // „summons a Creature" (Santa Klaus): dieser Hero führt die Beschwörung selbst aus.
     const _heroBeschwoert = !platzieren && (alsZusatzaktion || alsReaction || !!rest._aktionspreis);
     if (_heroBeschwoert && !this.beschwoerpreisZahlbar(playerIdx, heroIdx)) return null;
@@ -22512,7 +22547,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         return { inst: _selbst, actualSlot: _selbst.zoneSlot, selbstGelegt: true };
       }
     }
-    await this._aktionspreisBeiLandung(playerIdx, heroIdx, cardName);
+    const _durchHeld = await this._aktionspreisBeiLandung(playerIdx, heroIdx, cardName);
     const _platzFrei = (this.gs.players[playerIdx]?.supportZones?.[heroIdx] || []).some(z => !(z || []).length);
     if (opts._beschwoerpreis && _platzFrei) await opts._beschwoerpreis();   // Santa Klaus: ebenso
     if (opts._aktionspreis && _platzFrei) await this.aktionspreisVorab(playerIdx, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
@@ -22520,6 +22555,8 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     const result = this.summonCreature(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, skipLog: opts.skipLog });
     if (!result) return null;
+    this.beschwoererSetzen(result.inst, opts.wiederbelebung && opts._beschwoererHeld !== undefined ? opts._beschwoererHeld && { ...opts._beschwoererHeld, place: false }
+      : _durchHeld || opts._heldPlatz || (opts.isPlacement || opts._ohneHero || opts.selfPlacement || opts.crossSidePlacement ? null : { seite: playerIdx, heroIdx }));
     if (opts._beschwoerpreis && !_platzFrei) await opts._beschwoerpreis();   // geteilte Zone (Alice): erst die Landung zeigt, dass es geht
 
     const { inst, actualSlot } = result;
@@ -22795,7 +22832,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const heldSeite = (hookExtras && (isSeat(this, hookExtras.heldSeite))) ? hookExtras.heldSeite : playerIdx;
       if (reservedSlot >= 0) this._reservedSummonSlot = { playerIdx: heldSeite, heroIdx, zoneSlot: reservedSlot };
       const _prevBeforeSummon = this._beforeSummonInFlight;
-      this._beforeSummonInFlight = { cardName, playerIdx, turn: this.gs?.turn };
+      this._beforeSummonInFlight = { cardName, playerIdx, turn: this.gs?.turn, seite: heldSeite, heroIdx };
       try {
         const dummy = new CardInstance(cardName, playerIdx, 'hand', heroIdx);
         if (heldSeite !== playerIdx) dummy.heroOwner = heldSeite;
@@ -23005,7 +23042,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // zurueckkehrt. Belegt durch Als Log vom 8.8.: die
     // `onCardEnterZone`-Zeile kam VOR der `beforeSummon`-Zeile.
     const _prevBeforeSummon = this._beforeSummonInFlight;
-    this._beforeSummonInFlight = { cardName, playerIdx, turn: this.gs?.turn };
+    this._beforeSummonInFlight = { cardName, playerIdx, turn: this.gs?.turn, seite: heldSeite, heroIdx };
     try {
       const dummy = new CardInstance(cardName, playerIdx, 'hand', heroIdx);
       if (heldSeite !== playerIdx) dummy.heroOwner = heldSeite;
@@ -32352,8 +32389,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ★ Spielgestalter 14.12.2026 („Einschränkungen am Hero zu ignorieren ist hier korrekt, Wolflesia ist also falsch"): wirkt eine KREATUR den Spell über ihre Zusatzaktion mit
     // `bypassesCasterRequirement` (Wolflesia; `opts.kreaturWirkerId` = die gewählte Kreatur, geprüft in `kreaturWirktZauber`), gelten die Einschränkungen am Helden ihrer Spalte
     // nicht — Heldenstatus (Frost, Betäubung, Nulled, Silenced …), Nasty Prank, `canPlayCard` von Heldenskript und Ausrüstung (Kogarasu …). Wie `effektGussKartenSperre` mit `kreatur`
-    // (Skeleton Wizard/Priest, Demon's Gate, Chaorc). Ein besiegter Held bleibt eine Sperre (die Aktion wird weiter an seinem Platz gebucht).
-    const heroIncapacitated = hero.hp <= 0 || (!_kreaturWirkt && (hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound));
+    // (Skeleton Wizard/Priest, Demon's Gate, Chaorc). Auch unter einem BESIEGTEN Hero darf sie wirken (Entscheidung 153, Spielgestalter 26.12.2026).
+    const heroIncapacitated = !_kreaturWirkt && (hero.hp <= 0 || hero.statuses?.frozen || (hero.statuses?.stunned || hero.statuses?.webbed) || hero.statuses?.bound);
     if (heroIncapacitated) {
       const cardScript = loadCardEffect(cardData.name);
       let bypass = false;
@@ -35964,6 +36001,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!m || m.owner !== pi) continue;
       if (m.naechsterZug == null && m.turn < this.gs.turn) m.naechsterZug = this.gs.turn;
     }
+    for (const { counters: c } of this.cardInstances) if (c?.poisoned && c._torchure?.owner === pi && c._torchure.naechsterZug == null && c._torchure.turn < this.gs.turn) c._torchure.naechsterZug = this.gs.turn;   // White Sacrificial Bull
   }
 
   /** Beginn der Action Phase: Zusatz-Action (zweiter Platz) gewaehren. */
@@ -35972,7 +36010,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!ps) return;
     const hero = (this.gs.players || []).flatMap(p => p?.heroes || []).find(h => h?.name && h.hp > 0   // W28a: auch ein uebernommener Gegnerheld
       && h.statuses?.poisoned?._torchure?.owner === pi
-      && h.statuses.poisoned._torchure.naechsterZug === this.gs.turn);
+      && h.statuses.poisoned._torchure.naechsterZug === this.gs.turn)
+      || this.cardInstances.find(i => i.zone === 'support' && i.counters?.poisoned && i.counters._torchure?.owner === pi && i.counters._torchure.naechsterZug === this.gs.turn);
     if (!hero) return;
     ps._bonusMainActions = Math.max(1, ps._bonusMainActions || 0);
     this.log('torchure_bonus_action', { player: ps.username, hero: hero.name });
@@ -40479,7 +40518,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
       opts = { ...opts, hookExtras: { ...(opts.hookExtras || {}), ..._bezahlt } };
     }
-    await this._aktionspreisBeiLandung(feld, heroIdx, cardName);
+    const _durchHeld = await this._aktionspreisBeiLandung(feld, heroIdx, cardName)
+      // legt sich beim Bezahlen ihrer Beschwörung selbst (Black-Thorn Dragon …): der beschwörende Hero
+      || (_legtSichSelbst && !opts.selfPlacement && this._beforeSummonInFlight?.cardName === cardName ? { seite: this._beforeSummonInFlight.seite, heroIdx: this._beforeSummonInFlight.heroIdx } : null);
 
     const source = opts.source || 'hand';
     const sourceName = opts.sourceName || 'Placement';
@@ -40661,6 +40702,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Steht der Gastgeber selbst unter fremder Kontrolle, führt sein Beherrscher die Kreatur, nicht die Zonenseite; der Kartenbesitzer bleibt.
     if (opts.wirtFuehrt && wirt !== feld) { const herkunft = inst.originalOwner; this.markiereSeitenfremd(inst, wirt); inst.originalOwner = herkunft; }
     inst.counters.isPlacement = 1;
+    this.beschwoererSetzen(inst, _durchHeld);
     if (source === 'hand' && !_ausVorrat) this._drainHandIndexedPending(ps, cardName, inst);   // Elephant-Counter bleiben erhalten
     inst.turnPlayed = gs.turn || 0;
     if (_letheBonus > 0) inst.counters._letheLevelBonus = _letheBonus;
@@ -40698,6 +40740,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // wird nicht mehr gelesen (frueher zaehlte nur `true`: Vullary/Stellin/Stellan/
     // Klaus/Master's Key blieben aussen vor, Xuanwu zaehlte von Hand).
     this.zaehleBeschwoerung(playerIdx, cardName);
+    if (typeof opts._vorHooks === 'function') await opts._vorHooks(inst, slotIdx);   // wie `summonCreatureWithHooks`: zwischen Landung und Einsatz-Effekten
 
     // Landung des Hand-Flugs abwarten (v700), bevor Poof und Hooks
     // laufen — sonst feuert z.B. Monamis Draw, waehrend die Karte noch
@@ -40894,7 +40937,19 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (inst?.faceDown && inst.zone === ZONES.SUPPORT) return false;   // verdeckt: keine Identität (`platzVerdeckt`)
     if (cd && hasCardType(cd, 'Creature')) return true;
     if (!inst?.name) return false;
-    return !!loadCardEffect(inst.counters?._effectOverride || inst.name)?.choosableAsCreature;
+    return !!loadCardEffect(inst.counters?._effectOverride || inst.name)?.choosableAsCreature && !this.puppetVerwaist(inst);
+  }
+
+  /**
+   * Puppet eines BESIEGTEN Tri Fecta/Tri Ad: sie bleibt liegen (falls er wiederbelebt wird), ist aber für nichts wählbar (Entscheidung 154, Spielgestalter 26.12.2026). Ziellisten über „any
+   * card" lassen sie ebenfalls aus; das Zielfenster graut sie in jedem Fall aus. Vertrag der Tokens: `anHeldGebunden`.
+   */
+  puppetVerwaist(inst) {
+    if (!inst?.name || inst.zone !== ZONES.SUPPORT) return false;
+    const sc = loadCardEffect(inst.counters?._effectOverride || inst.name);
+    if (!sc?.choosableAsCreature || typeof sc.anHeldGebunden !== 'function') return false;
+    const hero = this.gs.players[this.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+    return !!hero?.name && hero.hp <= 0 && !!sc.anHeldGebunden(this, hero);
   }
 
   /**
@@ -41469,6 +41524,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   /** Wiederbelebungsabsicht um das ergänzen, was der Tod wegräumt: ist es ein Token, liegt eine echte Karte darunter, welche Zähler machen ihn aus? VOR dem Abgang aufrufen. */
   _wbTokenMerken(inst, rev) {
     if (!inst || !rev || rev.token !== undefined) return;
+    rev.beschwoerer = inst._beschwoerer ?? null;   // Wiederbelebung ist keine neue Beschwörung: sie bleibt „von diesem Hero beschworen"
     const roh = this._getCardDB()[inst.name];
     const ov = inst.counters?._cardDataOverride;
     rev.token = !!((ov && hasCardType(ov, 'Token')) || (roh && hasCardType(roh, 'Token')));
@@ -41512,6 +41568,11 @@ this._deathWatch = (this._deathWatchStack || []).length
    * bezahlt. `reviveAfterDeath` ist die Absicht, die der Sterbende traegt.
    */
   async _wiederbelebungNachTod(reviveAfterDeath) {
+    try { return await this._wiederbelebungNachTodKern(reviveAfterDeath); }
+    finally { if (reviveAfterDeath) await require('./_puppets-shared').nachWiederbelebung(this, reviveAfterDeath); }   // letzte Puppet eines Tri Fecta nicht zurückgekehrt: jetzt fällt er
+  }
+
+  async _wiederbelebungNachTodKern(reviveAfterDeath) {
     if (!reviveAfterDeath) return;
     // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): die zurückgestellte Wiederbelebung eines Opfers (Extra Life, `ausweichen`) findet ihren Platz oft
     // belegt (der Effekt des Opfers hat ihn genommen: Garius, Rottweiler, Tausch-Kreaturen …) — dann kehrt sie in eine andere freie Zone zurück (zuerst desselben
@@ -41597,7 +41658,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         reviveAfterDeath.owner,
         reviveAfterDeath.heroIdx,
         reviveAfterDeath.zoneSlot,
-        { skipHooks: !fireHooks, skipBeforeSummon: true, wiederbelebung: true, source: reviveAfterDeath.by, nebenSterbenden: _nebenSterbenden,
+        { skipHooks: !fireHooks, skipBeforeSummon: true, wiederbelebung: true, _beschwoererHeld: reviveAfterDeath.beschwoerer, source: reviveAfterDeath.by, nebenSterbenden: _nebenSterbenden,
           // Token: seine Zähler VOR den Eintritts-Hooks setzen (`_effectOverride` bestimmt das Skript), mit vollen HP.
           ...(reviveAfterDeath.tokenState ? { _vorHooks: (inst) => {
             const z = reviveAfterDeath.tokenState;
@@ -43596,6 +43657,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Befund 4.9. Dieser Flaschenhals ist die Stelle, an der ALLE
     // Zielwahlen zusammenlaufen. Opt-out wie ueberall:
     // `ignoreUntargetable` (Truth-Seeing Eye).
+    for (const t of validTargets) if (t && this.puppetVerwaist(t.cardInstance || t._cardInstance)) t.ineligible = true;   // Entscheidung 154
     if (!config.ignoreUntargetable) {
       // v1294: markieren statt entfernen (ausgegraut, s.o.).
       for (const t of validTargets) {
@@ -43983,6 +44045,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (ctx._infighting) return true;   // die Ziele prüft Infighting selbst
     const pi = ctx.cardOwner, gegner = this.opponentsOf(pi), db = this._getCardDB(), ziele = [];
     if (arten.includes('hero')) for (const o of gegner) ziele.push(...this.getControlledHeroTargets(o));
+    if (arten.includes('heldKreatur')) ziele.push(...require('./_held-kreatur-shared').bullen(this, gegner));
     if (arten.includes('creature')) for (const inst of this.cardInstances) {
       if (inst.zone !== ZONES.SUPPORT || inst.faceDown || !gegner.includes(inst.controller ?? inst.owner)) continue;
       if (!this.isChoosableAsCreature(inst, this.getEffectiveCardData(inst) || db[inst.name]) || (inst.counters?.currentHp ?? 1) <= 0) continue;
@@ -51255,6 +51318,15 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hookName === 'onAnyActionResolved') this._schlagStaende.splice(i, 1); else this._schlagStaende[i].fertig = true;
   }
 
+  /**
+   * Wirkung eines Todes-Auslösers, die alles sehen muss, was im SELBEN Schlag fällt (Undurdle: auch die nach ihr abgewickelten Creatures liegen dann schon in der Ablage; Entscheidung 158,
+   * Spielgestalter 26.12.2026). Läuft, sobald alle Tode dieses Schlags abgewickelt sind, vor den Meldungen „one or more targets are defeated"; ohne laufenden Schlag sofort.
+   */
+  async nachNiederlagen(fn) {
+    if (this._niederlagenTiefe > 0) (this._nachNiederlagen || (this._nachNiederlagen = [])).push(fn);
+    else await fn();
+  }
+
   async _mitNiederlagenSammler(fn) {
     // W16d (C02-03): jeder aeusserste Sammler ist ein eigenes Sterbe-Ereignis (Kennung fuer „one or more targets", Doomed Town Guard).
     if (!(this._niederlagenTiefe > 0)) this._niederlagenEreignisId = (this._niederlagenEreignisId || 0) + 1;
@@ -51263,6 +51335,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       return await fn();
     } finally {
       this._niederlagenTiefe--;
+      while (this._niederlagenTiefe === 0 && this._nachNiederlagen?.length) {   // `nachNiederlagen`
+        try { await this._nachNiederlagen.shift()(); } catch (err) { console.error('[nachNiederlagen]', err.message); }
+      }
       if (this._niederlagenTiefe === 0) this._nachhall = null;
       if (this._niederlagenTiefe === 0 && ((this._niederlagen || []).length > 0 || (this._niederlagenHelden || []).length > 0)) {
         const liste = this._niederlagen || [];
@@ -57236,7 +57311,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       cleared.push(key);
       delete inst.counters[key];
       delete inst.counters[key + 'Stacks'];
-      if (key === 'poisoned') delete inst.counters.poisonStacks;   // B2/E2: gleiche Namensfalle wie in `cleanseCreatureStatuses`
+      if (key === 'poisoned') { delete inst.counters.poisonStacks; delete inst.counters._torchure; }   // B2/E2: gleiche Namensfalle wie in `cleanseCreatureStatuses`
       delete inst.counters[key + 'AppliedBy'];
       delete inst.counters[key + 'Duration'];
       delete inst.counters[key + 'EndetMitZugVon'];
@@ -57251,6 +57326,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     delete inst.counters.maxHp;
     delete inst.counters._laynBonus;
     delete inst.counters._circleBonus;
+    delete inst.counters._cuteWings;
+    delete inst._beschwoerer;   // die nächste Beschwörung bestimmt ihn neu
     // B1/S5: die Ushabti-Marken (`ushabtiPlaced/-Turn/-Side`, gesetzt von „Ushabti of the Great Pharaoh") gehören zur Einlagerung, nicht zur frischen Surprise —
     // blieben sie nach Aktivierung + erneutem Verdecken stehen, bot `ushabtiSummonable` die Kreatur als Ushabti-Beschwörung an.
     delete inst.ushabtiPlaced;
@@ -62648,7 +62725,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // ★ Spielgestalter 14.12.2026 („Gewährungen zuerst"): `enge` > 0 — der Geber zahlt VOR der offenen Hauptaktion (`engeZusatzaktionFuer`); der Client bietet bei
         // `gameState.hauptaktionZuerst` nur diese zur Wahl an, die engsten zuerst.
         const enge = this.zusatzaktionEnge(config);
-        if (!byType[typeId]) byType[typeId] = { typeId, label: config.label, allowedCategories: config.allowedCategories || [], heroRestricted: !!config.heroRestricted, enge, vorHauptaktion: enge > 0, providers: [], eligibleHandCards: [] };
+        if (!byType[typeId]) byType[typeId] = { typeId, label: config.label, allowedCategories: config.allowedCategories || [], heroRestricted: !!config.heroRestricted, enge, vorHauptaktion: enge > 0, ...(config.mitNachteil ? { serverFragt: true } : {}), providers: [], eligibleHandCards: [] };
         byType[typeId].providers.push({ cardId: inst.id, cardName: inst.name, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
       }
     }
@@ -62864,6 +62941,14 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   /**
+   * Für den Rumpf eines Spells: kann „the user" ihn nicht mehr ausführen, weil er besiegt ist? Wirkt eine CREATURE ihn (Wolflesia, Skeleton Wizard, Demon's Gate …), ist sie der Anwender —
+   * der Hero ihrer Spalte (`hero`) ist nur die Adresse und darf besiegt sein (Entscheidung 153, Spielgestalter 26.12.2026).
+   */
+  wirkerBesiegt(hero) {
+    return hero.hp <= 0 && !this.gs._spellCasterCreature;
+  }
+
+  /**
    * Generic creature-spell-cast bypass: returns true if there's an
    * additional-action provider for `(playerIdx, cardName, heroIdx)`
    * whose type is flagged `bypassesCasterRequirement: true`. Used by
@@ -63035,6 +63120,37 @@ this._deathWatch = (this._deathWatchStack || []).length
     return enge;
   }
 
+  /**
+   * ★ GEWÄHRUNG MIT NACHTEIL (`mitNachteil` am Typ, Marianne: Gift und Negation; Entscheidung 159, Spielgestalter 26.12.2026): ihr „may" gilt gegenüber JEDER anderen Action, die für die Creature
+   * auch bereitsteht (Hauptaktion, zweite Action, andere Gewährung, von sich aus freie Beschwörung) — dann wählt der Spieler. Nur vor dem Handspiel einer Creature (server.js `doPlayCreature`).
+   * `pruefen()` = `validateActionPlay` dieses Spiels. Liefert `{ typeId, anbieterId, frage }` bzw. null, wenn es nichts zu wählen gibt.
+   */
+  gewaehrungsWahl(playerIdx, cardName, heroIdx, heroOwner, pruefen) {
+    const k = this._zusatzaktionKandidaten(playerIdx, cardName, heroIdx, heroOwner).find(x => this._additionalActionTypes[x.typeId].mitNachteil);
+    if (!k) return null;
+    const andere = this.ohneGewaehrung(k.typeId, () => {
+      const v = pruefen();
+      if (!v || v.istPlatzieren) return null;
+      const haupt = v.isActionPhase && !this.mainActionSpent(playerIdx, heroIdx);
+      if (haupt) return 'your Action';
+      return v.isInherentAction || this.findAdditionalActionForCard(playerIdx, cardName, heroIdx, heroOwner) || (v.isActionPhase && this.bonusPlatzFuer(playerIdx, heroIdx, heroOwner)) ? 'another additional Action' : null;
+    });
+    if (!andere) return null;
+    const { label, mitNachteil } = this._additionalActionTypes[k.typeId];
+    return { typeId: k.typeId, anbieterId: k.inst.id, frage: {
+      type: 'optionPicker', title: label, showCard: label,
+      description: `Summon ${cardName} with ${label}'s additional Action (${mitNachteil}) or with ${andere}?`,
+      options: [{ id: 'gewaehrung', label: `Additional Action: ${mitNachteil}` }, { id: 'andere', label: `Use ${andere}` }],
+      cancellable: true, gerrymanderEligible: false,
+    } };
+  }
+
+  /** `fn` (synchron) so ausführen, als gäbe es diesen Zusatzaktions-Typ nicht. */
+  ohneGewaehrung(typeId, fn) {
+    const alt = this._gewaehrungAus; this._gewaehrungAus = typeId;
+    try { return fn(); } finally { this._gewaehrungAus = alt; }
+  }
+
   /** Alle Geber, die diese Handkarte JETZT bezahlen könnten, die engsten zuerst (stabil). Eintrag: `{ typeId, inst, enge }`. Siehe `findAdditionalActionForCard`. */
   _zusatzaktionKandidaten(playerIdx, cardName, heroIdx, heroOwner = playerIdx, opts = {}) {
     if (this.additionalActionsLocked(playerIdx)) return [];   // v965
@@ -63053,7 +63169,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!this._zusatzAnbieterVon(inst, playerIdx)) continue;   // Styx 28.9.: nach Kontrolle
       for (const [typeId] of this._instAAEntries(inst)) {
         const config = this._additionalActionTypes[typeId];
-        if (!config) continue;
+        if (!config || typeId === this._gewaehrungAus) continue;   // `ohneGewaehrung`
         // Second-action grants are only available as the actual second
         // action of the Action Phase — see `_isSecondActionGrantAvailable`.
         if (!this._isSecondActionGrantAvailable(playerIdx, config, heroIdx)) continue;
@@ -68077,9 +68193,28 @@ this._deathWatch = (this._deathWatchStack || []).length
     return this._mitLandepreis({ seite, heroIdx }, landen);
   }
 
-  /** „Place", das der Hero selbst ausführt (sein Spell legt eine Creature „into the user's Support Zone"): keine Action, aber eine Beschwörung durch ihn (Santa Klaus). Je Aufruf EINE Landung. */
-  async heldPlatziert(seite, heroIdx, landen) {
-    return this._mitLandepreis({ seite, heroIdx, place: true }, landen);
+  /**
+   * „Place", das der Hero selbst ausführt (sein Spell legt eine Creature „into the user's Support Zone", sein eigener Effekt: Argos, Barker): keine Action, aber eine Beschwörung durch ihn
+   * (Santa Klaus, Hat of Madness, Summoning Circle, Cute Wings; Entscheidung 150, Spielgestalter 26.12.2026). Je Aufruf EINE Landung. `ziel`: Zone eines anderen Heroes (Damus, Layn).
+   */
+  async heldPlatziert(seite, heroIdx, landen, ziel = null) {
+    return this._mitLandepreis({ seite, heroIdx, place: true, ziel: ziel || { seite, heroIdx } }, landen);
+  }
+
+  /**
+   * Welcher Hero hat `inst` beschworen („this/the equipped Hero summons a Creature": Hat of Madness, Summoning Circle, Cute Wings, Orthos, Maho)? `held` = `{ seite, heroIdx, place }`, `null` =
+   * keiner (ein fremder Effekt legt sie in seine Zone: Deepsea-Tausch, Drill Sergeant, Staff of Illusions). Die zentralen Landewege setzen es selbst; ohne Angabe gilt beim ersten
+   * Eintritts-Hook: `_isPlacement` → keiner, sonst der Hero ihrer Zone. Wer eine Creature von Hand legt und „place" sagt, ruft es nach `_trackCard`.
+   */
+  beschwoererSetzen(inst, held) {
+    inst._beschwoerer = held ? { seite: held.seite, heroIdx: held.heroIdx, ...(held.place ? { place: true } : {}) } : null;
+    if (held) require('./_cute-shared').wingsStempeln(this, inst, held.seite, held.heroIdx);
+  }
+
+  /** Hat der Hero auf diesem Platz `inst` beschworen? (für ihre Eintritts-Hooks) */
+  durchHeldBeschworen(inst, seite, heroIdx) {
+    const b = inst?._beschwoerer;
+    return !!b && b.seite === seite && b.heroIdx === heroIdx;
   }
 
   async _mitLandepreis(landung, landen) {
@@ -68089,11 +68224,12 @@ this._deathWatch = (this._deathWatchStack || []).length
   }
 
   async _aktionspreisBeiLandung(seite, heroIdx, cardName) {
-    const l = this._aktionspreisLandung;
-    if (!l || l.seite !== seite || l.heroIdx !== heroIdx) return;
+    const l = this._aktionspreisLandung, ort = l?.ziel || l;
+    if (!l || ort.seite !== seite || ort.heroIdx !== heroIdx) return null;
     this._aktionspreisLandung = null;
-    if (l.place) await this.beschwoerpreisSofort(seite, heroIdx, cardName);
+    if (l.place) await this.beschwoerpreisSofort(l.seite, l.heroIdx, cardName);
     else await this.aktionspreisSofort(seite, heroIdx, cardName);
+    return { seite: l.seite, heroIdx: l.heroIdx, place: !!l.place };
   }
 
   /** Kann der Hero seinen Beschwörungspreis zahlen (Santa Klaus)? `cardName`: die Creature — liegt sie noch auf der Hand, zählt sie nicht als Reserve; `durch`: ebenso die Handkarte, die sie beschwören soll. */

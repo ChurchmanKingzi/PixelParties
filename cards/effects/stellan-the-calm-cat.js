@@ -217,14 +217,14 @@ async function runStellanEffect(ctx) {
       // W63a: Zone je Karte, frisch gefragt — geteilte Zone (Alice) zuerst, dann die erste freie (eine eben belegte Zone faellt weg).
       const zielZone = zonenFuer(engine, pi, feld, heroIdx, cardName)[0];
       if (!zielZone) continue;
-      const res = await engine.actionPlaceCreature(cardName, pi, heroIdx, zielZone.slotIdx, {
+      const res = await engine.heldPlatziert(feld, heroIdx, () => engine.actionPlaceCreature(cardName, pi, heroIdx, zielZone.slotIdx, {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
         animationType: 'summon',
         beiNegation: () => { negiert = true; },   // Off Duty: der Effekt ist benutzt
         ...seitenOpt,
-      });
+      }));
       if (res?.inst) placed++;
     }
     if (placed === 0) return negiert;
@@ -246,13 +246,13 @@ async function runStellanEffect(ctx) {
     engine.shuffleDeck(pi, 'main');
     return false;
   }
-  const summonRes = await engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
+  const summonRes = await engine.heldPlatziert(feld, heroIdx, () => engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
     source: CARD_NAME,
     ...(feld !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
     countAsSummon: false,
     isPlacement: true,
     hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
-  });
+  }));
   if (!summonRes) {
     if (engine.raeumtNegiert(chosenName)) { engine.sync(); return true; }   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel, der Effekt ist benutzt
     // beforeSummon refused — put card back, shuffle, fizzle.

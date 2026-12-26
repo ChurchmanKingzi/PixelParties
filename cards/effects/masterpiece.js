@@ -85,7 +85,7 @@ module.exports = {
       const seiteWirker = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       const wirker = ctx.attachedHero || gs.players[seiteWirker]?.heroes?.[ctx.cardHeroIdx];
-      if (!ps || !wirker?.name || wirker.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !wirker?.name || engine.wirkerBesiegt(wirker)) { gs._spellCancelled = true; return; }
       if (engine.surprisesLockedFor(pi)) { gs._spellCancelled = true; return; }                          // Arcane Eyes erst in der Auflösung wirksam geworden: nichts gesucht, nichts verbraucht
       const ziele = kandidaten(engine, pi);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }

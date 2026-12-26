@@ -300,6 +300,7 @@ module.exports = {
 
         const inst = engine._trackCard(name, hs, 'support', heroIdx, slot);
         if (hs !== pi) engine.markiereSeitenfremd(inst, pi);
+        engine.beschwoererSetzen(inst, { seite: hs, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
         const ablageExtras = ab ? engine.ablageLandung(inst, ab, 'place') : {};
         engine.zaehleBeschwoerung(pi, name);
         if (await engine.eigenLandungNegiert(inst, pi, { fromHand: src === 'hand' })) { placed++; continue; }   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)

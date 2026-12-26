@@ -145,7 +145,7 @@ module.exports = {
 
       if (target.type === 'hero') {
         const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
-        if (!hero?.name || hero.hp <= 0) return;
+        if (!hero?.name || engine.wirkerBesiegt(hero)) return;
         await engine.addHeroStatus(target.owner, target.heroIdx, 'stunned', {
           duration: DAUER, renew: true,   // auch schon Stunned Ziele (wie Cardinal Beast Baihu): der längere Timer gilt
           appliedBy: pi,

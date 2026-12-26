@@ -8,9 +8,9 @@
 //  Then place Pollution Tokens equal to the Creature's
 //  level + 1 into your free Support Zones. You cannot
 //  summon Creatures for the rest of the turn afterwards
-//  (`ps.summonLocked`, wie bei Create Illusion — erst nach
-//  gelungener Aufloesung gesetzt, die Engine loest die Sperre
-//  zum naechsten Zugbeginn).
+//  (`ps.summonLocked`, wie bei Create Illusion — gesetzt, sobald
+//  die Creature liegt, vor ihrem Einsatz-Effekt; die Engine loest
+//  die Sperre zum naechsten Zugbeginn).
 //
 //  Inherent additional Action: playable from hand in
 //  any Main Phase as well as the Action Phase, and
@@ -238,6 +238,7 @@ module.exports = {
           ...(feld !== pi ? { controller: pi } : {}),
           source: 'Living Illusion', skipReactionCheck: false,
           isPlacement: true, _kostenGezahlt: true,
+          _vorHooks: () => { ps.summonLocked = true; },   // „You cannot summon …" gilt, sobald sie liegt: ihr Einsatz-Effekt (Deepsea Bats, Cloudy Slime …) beschwört nichts mehr (wie Old Couple, Entscheidung 201)
           hookExtras: { _summonedBy: 'Living Illusion', ...kosten, ...engine.deckHookExtras() },
         },
       ));

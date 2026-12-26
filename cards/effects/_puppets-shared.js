@@ -38,6 +38,9 @@
 //      „any target"-AoE — NICHT fuer „all
 //      Creatures"
 //    • Start-Tokens sind in Zug 1 aktivierbar
+//    • Tri Fecta/Tri Ad besiegt: die Tokens bleiben liegen, sind aber
+//      nicht wählbar (Entscheidung 154, Spielgestalter 26.12.2026,
+//      `engine.puppetVerwaist`)
 // ═══════════════════════════════════════════
 
 const { hasCardType, ZONES } = require('./_hooks');
@@ -233,6 +236,7 @@ function puppetTokensInColumn(engine, pi, heroIdx, opts = {}) {
 async function checkPuppetHeroDefeat(engine, pi, heroIdx, source, excludeId) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0 || hero._puppetsGehen || !heroHasPuppetEffect(hero)) return false;
+  if (excludeId && engine.cardInstances.find(c => c.id === excludeId)?._reviveAfterDeath) return false;   // sofort wiederbelebt (Trial of Coolness): er bleibt am Leben (Entscheidung 155, Spielgestalter 26.12.2026)
   if (puppetTokensInColumn(engine, pi, heroIdx, { excludeId }).length > 0) return false;   // W16b (Text „has no Tokens in its Support Zones"): auch ein gestohlener Token steht noch da
   engine.log('puppet_hero_no_tokens', { hero: hero.name, player: engine.gs.players[pi]?.username });
   await engine.actionDefeatHero(source || { name: hero.name, owner: pi, heroIdx }, hero, {
@@ -241,6 +245,11 @@ async function checkPuppetHeroDefeat(engine, pi, heroIdx, source, excludeId) {
   purgeAlleVerwaisten(engine);
   engine.sync();
   return true;
+}
+
+/** Die versprochene Wiederbelebung einer Puppet ist abgewickelt: kam sie nicht zurück und war sie die letzte, fällt der Hero jetzt. */
+async function nachWiederbelebung(engine, rev) {
+  if (isPuppetToken(rev.name)) await checkPuppetHeroDefeat(engine, rev.owner, rev.heroIdx, { name: rev.name, owner: rev.owner, heroIdx: rev.heroIdx });
 }
 
 /**
@@ -647,7 +656,7 @@ module.exports = {
   PUPPET_TOKEN_BASE, PUPPET_TOKEN_HOOKS,
   isPuppetToken, isPuppetHero, heroHasPuppetEffect, triAdHoptFree, stampTriAdHopt,
   isPuppetActiveLocked, lockPuppetActives, canUsePuppetActive, isPuppetSwapInProgress, setPuppetSwapLock, puppetGlow,
-  puppetTokensInColumn, checkPuppetHeroDefeat, puppetSupportZonesLocked,
+  puppetTokensInColumn, checkPuppetHeroDefeat, nachWiederbelebung, puppetSupportZonesLocked,
   placePuppetToken, raeumePuppets, swapPuppetTokens,
   collectAllyTargets, isOpponentSource, instForTarget, scriptOf,
   playerControlsPuppetHero, purgePuppetCountersIfOrphaned, purgeAlleVerwaisten, removeAllLuck, removeAllPreserve,

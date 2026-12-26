@@ -159,7 +159,7 @@ module.exports = {
       const heroSeite = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
-      if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !hero?.name || engine.wirkerBesiegt(hero)) { gs._spellCancelled = true; return; }
 
       const hart = unaufhaltsam(engine, pi, heroIdx);       // Decay Magic 2: unverhinderbar + unnegierbar
       const status = mitStatus(engine, pi, heroIdx);        // Support Magic 1: auch Status entfernen

@@ -64,10 +64,10 @@ const { istHeldenTraeger } = require('./_gained-effects-shared');   // auch der 
 
 const CARD_NAME = 'Johanna, Crusader of Light';
 
-/** Text der Bestätigung: normal = Umleitung der Hälfte; unreduzierbar = Ziel nimmt alles, Johanna ZUSÄTZLICH die Hälfte. */
-function _umleitungsText(redirected, amount, fromName, additiv) {
+/** Text der Bestätigung: normal = Umleitung der Hälfte; unreduzierbar bzw. von Johanna unberührt (Blackport Soldier #55, Entscheidung 151) = Ziel nimmt alles, Johanna ZUSÄTZLICH die Hälfte. */
+function _umleitungsText(redirected, amount, fromName, additiv, unberuehrt = false) {
   return additiv
-    ? `This damage cannot be reduced: ${fromName} still takes all ${amount}. Take an additional ${redirected} damage on ${CARD_NAME}? (Once per turn — accepting locks out further redirects this turn.)`
+    ? `${unberuehrt ? `${fromName} is unaffected by your other cards` : 'This damage cannot be reduced'}: ${fromName} still takes all ${amount}. Take an additional ${redirected} damage on ${CARD_NAME}? (Once per turn — accepting locks out further redirects this turn.)`
     : `Redirect ${redirected} of ${amount} damage from ${fromName} to ${CARD_NAME}? (Once per turn — accepting locks out further redirects this turn.)`;
 }
 
@@ -336,12 +336,13 @@ module.exports = {
         // Ruling Al (Welle 2): unreduzierbarer Schaden (True Damage / `cannotBeReduced`) wird NICHT gesenkt — das Ziel nimmt alles,
         // Johanna die Hälfte ZUSÄTZLICH (bei True Damage selbst als True Damage).
         const istTrue = !!e.trueDamage;
-        const additiv = istTrue || !!e.cannotBeReduced;
+        const unberuehrt = engine.umleiterUnberuehrt(e.inst, CARD_NAME, ctrl);
+        const additiv = istTrue || !!e.cannotBeReduced || unberuehrt;
 
         const choice = await engine.promptGeneric(ctrl, {
           type:        'confirm', gerrymanderEligible: true,
           title:       CARD_NAME,
-          message:     _umleitungsText(redirected, gesamt, e.inst.name, additiv),
+          message:     _umleitungsText(redirected, gesamt, e.inst.name, additiv, unberuehrt),
           confirmLabel: additiv ? '✨ Yes, take it too!' : '✨ Yes, redirect!',
           cancelLabel:  'No',
           cancellable: true,

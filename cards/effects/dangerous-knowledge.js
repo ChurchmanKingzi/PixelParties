@@ -111,6 +111,9 @@ module.exports = {
   spellPlayCondition: (gs, pi, engine) => (engine ? kandidaten(engine, pi).length > 0 : true),
   // ^ Tor fuer Blinded — siehe `_hooks.js`.
 
+  /** „The user gains …": wirkt eine Creature (Wolflesia …), ist es der Hero ihrer Spalte — besiegt gewinnt er nichts. */
+  canPlayWithHero: (gs, pi, heroIdx, cardData, engine) => (gs.players[engine ? engine.heldSeiteFuer(pi, heroIdx) : pi]?.heroes?.[heroIdx]?.hp || 0) > 0,
+
   // „This counts as an additional Action." — die Karte verbraucht die
   // Zug-Aktion nicht (Vorbild: Aligning Goals).
   inherentAction: true,

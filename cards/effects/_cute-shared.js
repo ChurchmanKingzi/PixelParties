@@ -48,9 +48,12 @@ function isCuteCreatureCard(cd) {
 //     level bypass; Army of the Cute's "Cute" target pick) add
 //     `|| heroHasCuteWings(engine, pi, heroIdx)` for the summoning Hero,
 //     so a Wings Hero may summon / pick ANY Creature.
-//   • BOARD membership (future "Cute Creatures you control" effects)
-//     uses `isCuteCreatureInst` — a Creature in a Wings Hero's Support
-//     Zone counts as Cute (summons land in the summoning Hero's zone).
+//   • BOARD membership (Pink Sky, Cute Conversion …) uses
+//     `isCuteCreatureInst`: nur Creatures, die dieser Hero selbst mit
+//     angelegten Wings beschworen hat (Entscheidung 149, Spielgestalter
+//     26.12.2026), nicht alles in seinen Zonen (gestohlen, durch einen
+//     fremden Effekt gelegt, vor den Wings beschworen). Die Engine merkt
+//     es sich bei der Landung (`beschwoererSetzen` → `wingsStempeln`).
 //  Never read `cardData.archetype === 'Cute'` directly for these — the
 //  Wings grant would be silently ignored.
 
@@ -61,25 +64,28 @@ function isCuteCreatureCard(cd) {
  * on. Mirror of `heroHasDiverHelmet`.
  */
 function heroHasCuteWings(engine, playerIdx, heroIdx) {
-  if (!engine || playerIdx == null || playerIdx < 0) return false;
-  if (heroIdx == null || heroIdx < 0) return false;
-  for (const inst of (engine.cardInstances || [])) {
-    if (!inst || inst.name !== CUTE_WINGS) continue;
-    if (inst.zone !== 'support') continue;
-    if (inst.faceDown) continue;
-    if (inst.heroIdx !== heroIdx) continue;
-    if (inst.owner !== playerIdx && (inst.controller ?? inst.owner) !== playerIdx) continue;
-    return true;
-  }
-  return false;
+  return wingsAm(engine, playerIdx, heroIdx).length > 0;
+}
+
+const wingsLiegen = (inst) => inst?.name === CUTE_WINGS && inst.zone === 'support' && !inst.faceDown;
+
+/** Die an diesem Hero angelegten Wings. */
+function wingsAm(engine, playerIdx, heroIdx) {
+  if (!engine || playerIdx == null || playerIdx < 0 || heroIdx == null || heroIdx < 0) return [];
+  return (engine.cardInstances || []).filter(inst => wingsLiegen(inst) && inst.heroIdx === heroIdx
+    && (inst.owner === playerIdx || (inst.controller ?? inst.owner) === playerIdx));
+}
+
+/** Dieser Hero hat `inst` eben beschworen: sie zählt als „Cute", solange (eine) seine(r) heutigen Wings liegt — auch gestohlen oder in einer anderen Zone. */
+function wingsStempeln(engine, inst, seite, heroIdx) {
+  const wings = wingsAm(engine, seite, heroIdx);
+  if (wings.length) inst.counters._cuteWings = wings.map(w => w.id);
 }
 
 /**
  * Does this Creature INSTANCE count as a "Cute" Creature right now?
- * True when EITHER (a) its NAME contains the word "Cute" (Q24), OR (b) it sits
- * in the Support Zone of a Hero wearing "Cute Wings". Uses the
- * instance's PHYSICAL side (`owner`) for the zone lookup because Support
- * Zones are physical (a charmed Creature still occupies its owner's zone).
+ * True when EITHER (a) its NAME contains the word "Cute" (Q24), OR (b) a Hero
+ * wearing "Cute Wings" summoned it and those Wings are still on the board.
  * Non-Creature instances (equips, etc.) are never "Cute".
  */
 function isCuteCreatureInst(engine, inst) {
@@ -87,9 +93,8 @@ function isCuteCreatureInst(engine, inst) {
   const cd = engine._getCardDB?.()[inst.name];
   if (!cd || !hasCardType(cd, 'Creature')) return false;
   if (hasCuteInName(cd.name || inst.name) || anyName(inst, (n) => hasCuteInName(n))) return true; // Name zaehlt (Al, Welle 9, Q24); W73c: auch ein Zusatzname (Shroomasaur)
-  if (inst.zone === 'support' && inst.heroIdx != null && inst.heroIdx >= 0
-      && heroHasCuteWings(engine, inst.owner, inst.heroIdx)) return true;
-  return false;
+  const wings = inst.counters?._cuteWings;
+  return !!wings && inst.zone === 'support' && engine.cardInstances.some(w => wingsLiegen(w) && wings.includes(w.id));
 }
 
 /**
@@ -106,4 +111,4 @@ function schoolLevelMitSupport(engine, school, seite, heroIdx) {
   ]);
 }
 
-module.exports = { hasCuteInName, isCuteCreatureCard, CUTE_WINGS, heroHasCuteWings, isCuteCreatureInst, schoolLevelMitSupport };
+module.exports = { hasCuteInName, isCuteCreatureCard, CUTE_WINGS, heroHasCuteWings, wingsStempeln, isCuteCreatureInst, schoolLevelMitSupport };

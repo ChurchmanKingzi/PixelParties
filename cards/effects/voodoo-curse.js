@@ -149,7 +149,7 @@ module.exports = {
       const heroSeite = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       const nutzer = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
-      if (!ps || !nutzer?.name || nutzer.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !nutzer?.name || engine.wirkerBesiegt(nutzer)) { gs._spellCancelled = true; return; }
 
       let gr = gruppen(engine, pi);
       if (gr.length === 0) { gs._spellCancelled = true; return; }

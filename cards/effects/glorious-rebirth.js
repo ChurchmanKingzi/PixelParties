@@ -81,6 +81,7 @@ module.exports = {
       const placed = engine.safePlaceInSupport(topName, hs, heroIdx, slotIdx, hs !== pi ? { controller: pi } : {});
       if (!placed?.inst) return;
       placed.inst.zone = 'support';
+      engine.beschwoererSetzen(placed.inst, { seite: hs, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
       if (hs !== pi) engine.markiereSeitenfremd(placed.inst, pi);
       if (popInst) placed.inst.originalOwner = engine.kartenBesitzerVon(popInst);   // gestohlene Karte bleibt Eigentum ihres Besitzers
 

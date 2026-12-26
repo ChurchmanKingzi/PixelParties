@@ -521,7 +521,7 @@ module.exports = {
     const zonePick = { heroIdx: kosten.heroIdx, slotIdx: kosten.slotIdx };
     const landSeite = kosten.landSeite;
     const chosenTargetsNamen = kosten.tributed;
-    const sperren = () => { if (kosten.lockSummonsAfter) ps.summonLocked = true; };   // Infected Squirrel: erst nach der eigenen Landung
+    const sperren = () => { if (kosten.lockSummonsAfter) ps.summonLocked = true; };   // Infected Squirrel: ab der eigenen Landung (Entscheidung 201, Spielgestalter 26.12.2026)
 
     // ── Step 4: start the manifest, then wait to the midpoint ───────
     engine._broadcastEvent('dark_deepsea_god_manifest', { owner: pi });
@@ -533,7 +533,7 @@ module.exports = {
       source: 'external',
       sourceName: CARD_NAME,
       animationType: 'none',
-      fireHooks: true, heldenUnabhaengig: true,
+      fireHooks: true, heldenUnabhaengig: true, _vorHooks: sperren,
       ...(landSeite !== pi ? { heldSeite: landSeite } : {}),   // Styx 28.9.
     });
     if (!result) { sperren(); return false; }
@@ -545,7 +545,6 @@ module.exports = {
     await _fireAoEAsSource(engine, pi, result.inst, /*isCopy*/ false);
 
     // ── Step 9: server skips summonCreature ─────────────────────────
-    sperren();
     ps._placementConsumedByCard = CARD_NAME;
     engine.log('ddg_summon', {
       player: ps.username,

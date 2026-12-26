@@ -201,6 +201,7 @@ module.exports = {
     }
     // Die Marken stehen VOR dem Einsatz-Effekt: wandert die Kreatur dabei weiter (Plant Golem, Hot Skull Potato) oder geht sie sofort wieder (Cute Cat), taucht das Nest
     // genau dann auf (`_surfaceNestedUnder`) — an seinem Platz, nie hinter der Kreatur her (sein Name liegt ja noch hier, es gäbe das Nest sonst zweimal).
+    kernOpts._ohneHero = true;   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
     kernOpts._vorHooks = (neu) => decken(engine, inst, neu);
     const res = await engine.summonCreatureWithHooks(chosen, feld, heroIdx, zoneSlot, kernOpts);
 

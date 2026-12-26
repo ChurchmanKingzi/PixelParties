@@ -35,6 +35,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Luna Kiai';
+const { bullen } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const HP_PER_BURN_TICK = 60;
 
 /** Live heroes `pi` CONTROLS (`hp > 0` + has a name).
@@ -53,6 +54,9 @@ function liveOwnHeroes(gs, pi, engine) {
   }
   return out;
 }
+
+/** White Sacrificial Bull: brennt noch nicht und kann brennen. */
+const brennbarerBull = (engine, pi, t) => !t.cardInstance.counters?.burned && engine.canApplyCreatureStatus(t.cardInstance, 'burned', { name: CARD_NAME, owner: pi });
 
 /** Can this Hero currently receive a permanent Burn? Mirrors engine gates. */
 function heroCanBeBurned(hero, engine = null, quelle = null) {
@@ -158,7 +162,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     // Need at least one own Hero that can still be newly Burned.
-    return liveOwnHeroes(gs, pi, engine).some(({ hero }) => heroCanBeBurned(hero, engine, pi));
+    return liveOwnHeroes(gs, pi, engine).some(({ hero }) => heroCanBeBurned(hero, engine, pi)) || bullen(engine, pi).some(t => brennbarerBull(engine, pi, t));
   },
 
   async onHandActivate(ctx) {
@@ -182,6 +186,7 @@ module.exports = {
         heroIdx,
         cardName: hero.name,
       }));
+    burnable.push(...bullen(engine, pi).filter(t => brennbarerBull(engine, pi, t)));
     if (burnable.length === 0) return false;
 
     const stand = engine.negationsStand();
@@ -215,11 +220,12 @@ module.exports = {
       type: 'flame_strike',
       owner: chosen.owner,
       heroIdx: chosen.heroIdx,
-      zoneSlot: -1,
+      zoneSlot: chosen.slotIdx ?? -1,
     });
     await engine._delay(300);
 
-    await engine.addHeroStatus(chosen.owner, chosen.heroIdx, 'burned', {
+    if (chosen.cardInstance) await engine.applyCreatureStatus(chosen.cardInstance, 'burned', { permanent: true, appliedBy: pi, sourceOwner: pi, source: CARD_NAME });
+    else await engine.addHeroStatus(chosen.owner, chosen.heroIdx, 'burned', {
       permanent: true,
       appliedBy: pi,
       festesZiel: true,   // Selbstkosten des eigenen Helden (Als Ruling 9.10.)

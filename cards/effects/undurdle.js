@@ -23,6 +23,9 @@
 //  • Der frei gewordene Platz muss noch frei sein; der Held darf auch
 //    tot sein (Platzieren ist erlaubt, Muster der Cycling Demons).
 //  • „you may": die Galerie ist abbrechbar — Abbrechen = Verzicht.
+//  • Im selben Schlag gefallene Creatures sind wählbar, auch die nach ihr
+//    abgewickelten (Entscheidung 158, Spielgestalter 26.12.2026): der Effekt
+//    wartet, bis alle Tode des Schlags durch sind (`engine.nachNiederlagen`).
 //
 //  ── ANIMATION (Als Vorgabe 29.9.) ───────────────────────────────────
 //  Wie Necromancy: `necromancy_summon` (Schädel-Ausbruch, Klang
@@ -58,6 +61,50 @@ function kandidaten(engine, pi, feld, heroIdx, deckel) {
   return out;
 }
 
+/** Der Effekt selbst; `feld` = Brettseite der Zone, die Undurdle belegte, `deckel` = Level-Deckel, als sie fiel. */
+async function wiederbeleben(ctx, death, feld, deckel) {
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  const pi = death.controller ?? death.owner ?? ctx.cardOwner;   // wer die Kreatur kontrollierte
+  const ps = gs.players[pi];
+  if (!ps || ps.summonLocked) return;
+  const hi = death.heroIdx, slot = death.zoneSlot;
+  // Verschwindet die Zone mit Flying Island in the Sky, gibt es sie nicht mehr — gerade eben („belegt") oder schon ganz (der Effekt wartet auf das Ende des Schlags).
+  const zoneFrei = () => slot < Math.max(3, (gs.players[feld]?.supportZones?.[hi] || []).length) && !engine.supportSlotBelegt(feld, hi, slot);
+  if (!zoneFrei()) return;
+
+  if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) || !engine.zonenRechtAmHeld(pi, feld, hi)) return;   // nichts dürfte aus der Ablage bzw. in diese Zone
+
+  const liste = kandidaten(engine, pi, feld, hi, deckel);
+  if (liste.length === 0) return;
+
+  const gewaehlt = await ctx.promptCardGallery(liste, {
+    title: CARD_NAME,
+    description: `Undurdle was defeated. Choose a Lv ${deckel} or lower Creature from your discard pile to place into its Support Zone.`,
+    cancellable: true,
+  });
+  if (!gewaehlt?.cardName) return;
+  const name = gewaehlt.cardName;
+  // Nach der Wahl neu pruefen — waehrend der Abfrage kann sich das Brett aendern.
+  if (!zoneFrei() || !(ps.discardPile || []).includes(name)) return;
+
+  // Ab hier gibt es kein Zurueck: Auftritt, dann die Necromancy-Animation.
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `undurdle:${death.instId}` });
+  engine._broadcastEvent('play_zone_animation', {
+    type: 'necromancy_summon', owner: feld, heroIdx: hi, zoneSlot: slot,
+  });
+  await engine._delay(800);
+
+  const res = await engine.summonFromDiscard(pi, pi, name, hi, slot, {
+    mode: 'place', source: CARD_NAME, placeOpts: { hookExtras: { _festeZone: true } },   // Pflicht-Kosten zahlen, Zone steht fest
+    ...(feld !== pi ? { heldSeite: feld } : {}),
+  });
+  engine.log('undurdle_place', {
+    player: ps.username, placed: name, placedOk: !!res?.inst, cap: deckel,
+  });
+  engine.sync();
+}
+
 module.exports = {
   activeIn: ['support'],
   // Der Tod erwischt oft Undurdle UND seinen Helden im selben Schlag.
@@ -85,51 +132,11 @@ module.exports = {
   },
 
   hooks: {
-    onCreatureDeath: async (ctx) => {
+    onCreatureDeath: (ctx) => {
       const death = ctx.creature;
       if (!death || death.name !== CARD_NAME || death.instId !== ctx.card.id) return;
-
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = death.controller ?? death.owner ?? ctx.cardOwner;   // wer die Kreatur kontrollierte
-      const ps = gs.players[pi];
-      if (!ps || ps.summonLocked) return;
-      const feld = engine.physicalSide(ctx.card);                    // Brettseite der Zone
-      const hi = death.heroIdx, slot = death.zoneSlot;
-      const zoneFrei = () => !engine.supportSlotBelegt(feld, hi, slot);   // auch „belegt": eine Zone, die gerade mit Flying Island in the Sky verschwindet
-      if (!zoneFrei()) return;
-
-      if (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) || !engine.zonenRechtAmHeld(pi, feld, hi)) return;   // nichts dürfte aus der Ablage bzw. in diese Zone
-
-      const deckel = levelDeckel(engine, feld, hi);
-      const liste = kandidaten(engine, pi, feld, hi, deckel);
-      if (liste.length === 0) return;
-
-      const gewaehlt = await ctx.promptCardGallery(liste, {
-        title: CARD_NAME,
-        description: `Undurdle was defeated. Choose a Lv ${deckel} or lower Creature from your discard pile to place into its Support Zone.`,
-        cancellable: true,
-      });
-      if (!gewaehlt?.cardName) return;
-      const name = gewaehlt.cardName;
-      // Nach der Wahl neu pruefen — waehrend der Abfrage kann sich das Brett aendern.
-      if (!zoneFrei() || !(ps.discardPile || []).includes(name)) return;
-
-      // Ab hier gibt es kein Zurueck: Auftritt, dann die Necromancy-Animation.
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: `undurdle:${death.instId}` });
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'necromancy_summon', owner: feld, heroIdx: hi, zoneSlot: slot,
-      });
-      await engine._delay(800);
-
-      const res = await engine.summonFromDiscard(pi, pi, name, hi, slot, {
-        mode: 'place', source: CARD_NAME, placeOpts: { hookExtras: { _festeZone: true } },   // Pflicht-Kosten zahlen, Zone steht fest
-        ...(feld !== pi ? { heldSeite: feld } : {}),
-      });
-      engine.log('undurdle_place', {
-        player: ps.username, placed: name, placedOk: !!res?.inst, cap: deckel,
-      });
-      engine.sync();
+      const feld = ctx._engine.physicalSide(ctx.card), deckel = levelDeckel(ctx._engine, feld, death.heroIdx);
+      return ctx._engine.nachNiederlagen(() => wiederbeleben(ctx, death, feld, deckel));
     },
   },
 };

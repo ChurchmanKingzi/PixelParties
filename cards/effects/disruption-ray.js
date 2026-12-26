@@ -123,7 +123,7 @@ module.exports = {
 
       if (target.type === 'hero') {
         const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
-        if (!hero?.name || hero.hp <= 0) return;
+        if (!hero?.name || engine.wirkerBesiegt(hero)) return;
         await engine.actionAddBuff(hero, target.owner, target.heroIdx, 'disrupted', {
           sourceOwner: pi,   // v1067: Quelle ist Pflicht (siehe _affected-shared)
           expiresAtTurn,

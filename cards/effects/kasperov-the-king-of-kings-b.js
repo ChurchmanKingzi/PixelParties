@@ -90,7 +90,7 @@ async function wirke(ctx) {
     if (!pick) return;
     const z = gs.players[zone.seite]?.supportZones?.[zone.heroIdx]?.[zone.slotIdx];
     if (Array.isArray(z) && z.length > 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'zone_taken' }); return; }   // v1360
-    const inst = await placeFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, zone.seite);
+    const inst = await engine.heldPlatziert(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, () => placeFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, zone.seite), { seite: zone.seite, heroIdx: zone.heroIdx });
     if (!inst) await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
     engine.log('kasperov_place', { player: ps.username, sacrificed: zone.name, placed: pick.name, from: pick.source, ok: !!inst });
     engine.sync();

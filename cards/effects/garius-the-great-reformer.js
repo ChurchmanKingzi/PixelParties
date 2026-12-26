@@ -372,10 +372,10 @@ module.exports = {
       // Rubin, the Dragoneer Champion. Der Stempel aus
       // `_runBeforeSummon` greift hier nicht: das Opfer lief in
       // DIESEM Effekt, nicht in den Kosten der beschworenen Karte.
-      const summonRes = await engine.summonCreatureWithHooks(
+      const summonRes = await engine.heldPlatziert(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, () => engine.summonCreatureWithHooks(
         repName, sacSeite, sacHeroIdx, sacZoneSlot,   // Kontrolle statt Seite (Styx 28.9.)
         { source: CARD_NAME, isPlacement: true, ...(sacSeite !== pi ? { controller: pi } : {}), hookExtras: engine.deckHookExtras({ _tributePaid: true, _festeZone: true }) },   // `_festeZone`: „into the same Support Zone" gilt auch für Karten mit eigenem Platzierungsweg
-      );
+      ), { seite: sacSeite, heroIdx: sacHeroIdx });
       if (!summonRes?.inst) {
         // Placement fizzled (beforeSummon refused etc.). Refund the
         // deck card so the player isn't out a card AND a HOPT.

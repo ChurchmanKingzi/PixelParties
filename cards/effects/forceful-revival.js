@@ -206,7 +206,7 @@ module.exports = {
 
       const summonRes = await engine.summonFromDiscard(pi, pi, dpIdx, heroIdx, freiSlot, {
         source: CARD_NAME, flug: false, heldSeite: hs,   // Als Befund 29.9.: Brettseite des Nutzers
-        summonOpts: { playSummonAnim: false },   // die Landung zeigt die eigene Animation
+        summonOpts: { playSummonAnim: false, _heldPlatz: { seite: hs, heroIdx, place: true } },   // die Landung zeigt die eigene Animation
         hookExtras: { _isForcefulRevival: true },
         nachKostenAnim: rammen,
       });

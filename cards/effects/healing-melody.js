@@ -74,7 +74,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const heroPs = gs.players[heroOwner];
       const hero = heroPs?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // Calculate Support Magic level on the caster hero's ability zones
       const smLevel = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, heroOwner);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel

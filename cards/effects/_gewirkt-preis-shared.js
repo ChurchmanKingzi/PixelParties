@@ -27,7 +27,8 @@
 //  ── PREIS EINER BESCHWÖRUNG („… or summons a Creature", Santa Klaus, Spielgestalter 26.12.2026) ──
 //  Vertrag mit `beschwoerung: true` und `zahlbar(engine, pi, abzug)`; `waehlen`/`zahlen` bekommen `beschwoerung: true`. Er zahlt, wenn ER die Creature beschwört, übergeben vor der Landung:
 //    · jede Beschwörung mit ihm (Hand, „as an additional Action", geschenkte Action, Reaction, Necromancy)      `doPlayCreature`, `summonCreatureWithHooks`, `mitAktionspreis`
-//    · „place", das er selbst ausführt: seine Surprise-Creature, Biomancy, seine Spells/Attacks „into the user's Support Zone"   `heldPlatziert`, `beschwoerpreisSofort`
+//    · „place", das er selbst ausführt: seine Surprise-Creature, Biomancy, seine Spells/Attacks „into the user's Support Zone", sein eigener Effekt (Argos, Barker …)   `heldPlatziert`, `beschwoerpreisSofort`
+//      Dieselbe Unterscheidung für „the equipped Hero summons" (Hat of Madness, Summoning Circle, Cute Wings; Entscheidung 150): `engine.beschwoererSetzen`
 //  NICHT, wenn ein fremder Effekt etwas in seine Zone legt („place“, z. B. Drill Sergeant) und er nur die Adresse ist. „Summon“ ist immer er (Monster in a Bottle).
 //
 //  ── PREIS EINER ACTION (Saint Nicolas, Spielgestalter 26.12.2026: „genauso") ──

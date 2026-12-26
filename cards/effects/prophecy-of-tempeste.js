@@ -372,7 +372,7 @@ module.exports = {
 
       const entries = ctx.entries || [];
       // Jede getroffene Creature einzeln: nach einem „Nein" wird die nächste angeboten.
-      let candidate = null, unreduzierbar = false;
+      let candidate = null, unreduzierbar = false, unberuehrt = false;
       for (const e of entries) {
         if (e.cancelled || e._immuneCreature) continue;   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         if (!e.inst) continue;
@@ -387,13 +387,14 @@ module.exports = {
         if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;
         // ★ Spielgestalter-Entscheidung 17.11.2026: unreduzierbarer Schaden (True Damage / `cannotBeReduced`) wird umgeleitet, aber NICHT gedeckelt (Warnungsprinzip, s. Kopf).
         unreduzierbar = !!(e.trueDamage || e.cannotBeReduced);
+        unberuehrt = engine.umleiterUnberuehrt(e.inst, CARD_NAME, ownerIdx);   // Blackport Soldier #55: sie nimmt trotzdem den vollen Schaden (Entscheidung 151, Spielgestalter 26.12.2026)
         const frage = umleitFrage(e.inst.name, e.amount, e.source?.name || 'An effect', host.name, unreduzierbar);
         const confirmed = await engine.promptGeneric(ownerIdx, {
           type: 'confirm',
           title: CARD_NAME,
-          message: frage.message,
+          message: unberuehrt ? `${e.inst.name} is unaffected by your other cards and still takes all of the damage. ${frage.message}` : frage.message,
           showCard: CARD_NAME,
-          ...(frage.hinweis ? { _nutzlos: true } : {}),
+          ...(frage.hinweis || unberuehrt ? { _nutzlos: true } : {}),
           confirmLabel: '🌧️ Redirect!',
           cancelLabel: 'No',
           cancellable: true,
@@ -408,8 +409,10 @@ module.exports = {
       if (await engine._passivAusloesungNegiert(CARD_NAME, ownerIdx, ctx.cardHeroIdx, { quelle: candidate.source, negiert: 'schaden' })) { engine.sync(); return; }
 
       const cappedAmount = unreduzierbar ? incoming : Math.min(DAMAGE_CAP, incoming);
-      candidate.cancelled = true;
-      candidate._umgeleitet = true;
+      if (!unberuehrt) {
+        candidate.cancelled = true;
+        candidate._umgeleitet = true;
+      }
 
       engine._broadcastEvent('tempeste_redirect_strike', {
         // Animation source = PHYSICAL side (where the creature renders).

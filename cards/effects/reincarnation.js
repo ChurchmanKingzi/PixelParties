@@ -328,6 +328,7 @@ module.exports = {
       // Engel-Animation vor der Landung bleibt.
       await engine.summonFromDiscard(pi, pi, creatureName, destZone.heroIdx, destZone.slotIdx, {
         source: 'Reincarnation', flug: false, vorAnim: { type: 'angel_revival', ms: 700 },
+        summonOpts: { _ohneHero: true },   // „place" in eine beliebige Zone, nicht „into the user's" (Entscheidung 150)
         heldSeite: destZone.owner,   // Kontrolle statt Seite (Styx 28.9.)
       });
 
