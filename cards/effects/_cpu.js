@@ -8754,6 +8754,9 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // Deck-Leitplanken (`_cpu-leitplanken.js`) vor dem Karten-Override: die Regel des ganzen Decks (z. B. „Löschkosten
   // aus der eigenen Ablage zuerst") steht über der Einzelkarte. Nicht bei Gerrymander (dann wählen wir FÜR den Gegner).
   if (!promptData._gerryRewritten) {
+    // „Discard …, then draw" ohne mögliches Nachziehen: steht über Leitplanke und Bewertung (`abwurfOhneNachziehen`).
+    const oz = abwurfOhneNachziehen(engine, cpuIdx, promptData);
+    if (oz !== undefined) return oz;
     const lp = Leitplanken.antwort(engine, cpuIdx, promptData);
     // Bestätigungen wie bei den Karten-Antworten auf die duale Form bringen; ein Nein ist `null`. `{ confirmed: false }` ist ein
     // wahrheitsfähiges Objekt — Mini, Cute Dog, Cute Bunny (`if (!confirmed)`) lasen es als JA (Messung 8.12.2026: Minis
@@ -9786,6 +9789,91 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   return undefined; // Defer to default
 }
 
+// ─── Abwerfen, um nachzuziehen — aber es gibt nichts nachzuziehen ──────────────────────────────────────────────────────────
+// Spielgestalter 26.12.2026: unter „You cannot draw cards" leerte die CPU mit Frolake ihre Hand, ohne etwas dafür zu bekommen. Kann der Zug nicht
+// stattfinden, ist nur noch der Abwurf selbst übrig — er lohnt allein für Karten, die in der Ablage liegen WOLLEN (`abwurfGewollt`), sonst „Fertig".
+// Prompt-Vertrag: `nachziehen: { bis: N }` („draw until you have N"), `nachziehen: { bisher }` (ebenso viele ziehen), `kartenTausch` oder `costKind: 'draw'`.
+// Menschen bleiben unberührt (D1: der Abwurf ist ein eigener Teil des Effekts).
+
+/** null = es wird nachgezogen · 'gesperrt' = Hand-/Zieh-Sperre · 'deck' = das Deck reicht nicht (weiter abwerfen hieße Niederlage durch leeres Deck). */
+function nachziehenUnmoeglich(engine, pi, promptData) {
+  const nz = promptData.nachziehen || promptData.kartenTausch || (promptData.costKind === 'draw' ? {} : null);
+  if (!nz) return null;
+  if (drawBlockedFor(engine, pi)) return 'gesperrt';
+  const ps = engine.gs.players[pi];
+  const deck = (ps?.mainDeck || []).length;
+  const bedarf = nz.bis ? Math.max(0, nz.bis - (engine.handSizeWithoutResolving(pi) - 1)) : (Number(nz.bisher) || 0) + 1;
+  if (bedarf <= deck) return null;
+  return engine.gs.skillTest ? 'gesperrt' : 'deck';   // Skill Test: kein Deck, aber auch keine Niederlage dadurch
+}
+
+/**
+ * Will diese Handkarte JETZT in die Ablage — auch ohne Ersatz? Grund (Text) oder null.
+ *  ① `cpuMeta.abwurfGewollt: true | (engine, pi) => bool` der Karte: eigener Abwurf-Effekt (Skull Necklace, Cute Dog …) oder Nutzen aus der Ablage heraus
+ *     (Grave Worm, Cats of the Pharaoh …).
+ *  ② Die Ablage wird gebraucht: eine Karte auf dem BRETT zählt sie als Treibstoff (`pileFuel`: Cute Phoenix) oder das Deckprofil hat ihren
+ *     Ablagewert gelernt — und die Lagebewertung steigt durch den Abwurf. Eine Quelle, die nur auf der Hand liegt, reicht nicht.
+ */
+function abwurfGewollt(engine, pi, idx, promptData) {
+  const ps = engine.gs.players[pi];
+  const name = ps?.hand?.[idx];
+  const cd = engine._getCardDB()[name];
+  if (!cd || cd.cardType === 'Ascended Hero') return null;
+  const lp = Leitplanken.abwurfWert(engine, pi, name, promptData);
+  if (lp >= TAUSCH_SCHUTZ) return null;
+  const vertrag = loadCardEffect(name)?.cpuMeta?.abwurfGewollt;
+  if (vertrag) {
+    try { if (typeof vertrag !== 'function' || vertrag(engine, pi)) return 'will abgeworfen werden'; } catch { /* kein Sonderfall */ }
+  }
+  let gebraucht = false;
+  try { gebraucht = deckProfile.discardCardValue(engine, pi, name, { learnedOnly: true }) > 0; } catch { /* ohne Profil */ }
+  if (!gebraucht && !(ps.discardPile || []).includes(name)) {   // Treibstoff zählt verschiedene Namen
+    gebraucht = (engine.cardInstances || []).some(c => {
+      if (c.zone !== 'support' || c.faceDown || c.counters?.negated || c.counters?.nulled || (c.controller ?? c.owner) !== pi) return false;
+      const pf = loadCardEffect(c.name)?.cpuMeta?.pileFuel;
+      return !!(pf?.discardFilter && pf.discardValue > 0 && pf.discardFilter(cd));
+    });
+  }
+  if (!gebraucht) return null;
+  return bewertungNachAbwurf(engine, pi, idx) - Math.max(0, lp) > 1 ? 'wird in der Ablage gebraucht' : null;
+}
+
+/** Änderung der Lagebewertung, wenn die Handkarte `idx` in der Ablage läge (Was-wäre-wenn, sofort zurückgesetzt). */
+function bewertungNachAbwurf(engine, pi, idx, baseScore = null) {
+  const ps = engine.gs.players[pi];
+  const vorher = baseScore ?? evaluateState(engine, pi);
+  const weg = ps.hand[idx];
+  ps.hand.splice(idx, 1);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+  ps.discardPile.push(weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+  try { return evaluateState(engine, pi) - vorher; } finally {
+    ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+    ps.hand.splice(idx, 0, weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
+  }
+}
+
+/** Antwort der CPU auf einen freiwilligen Abwurf „für Nachziehen", wenn nichts nachkommt; `undefined` = nicht zuständig. */
+function abwurfOhneNachziehen(engine, pi, promptData) {
+  const type = promptData?.type;
+  if (type !== 'forceDiscardCancellable' && !(type === 'handPick' && promptData.cancellable)) return undefined;
+  const grund = nachziehenUnmoeglich(engine, pi, promptData);
+  if (!grund) return undefined;
+  const hand = engine.gs.players[pi]?.hand || [];
+  if (grund === 'deck') return null;
+  const erlaubt = (promptData.eligibleIndices || hand.map((_, i) => i)).filter(i => hand[i] != null);
+  let ohneAufloesende = null;
+  try { ohneAufloesende = new Set(engine._handIndizesOhneAufloesende(engine.gs.players[pi])); } catch { /* alle */ }
+  for (const i of erlaubt) {
+    if (ohneAufloesende && !ohneAufloesende.has(i)) continue;
+    const warum = abwurfGewollt(engine, pi, i, promptData);
+    if (!warum) continue;
+    cpuLog(`  [Abwurf ohne Nachziehen] ${promptData.title || ''}: wirft ${hand[i]} ab (${warum})`);
+    const karte = { cardName: hand[i], handIndex: i };
+    return type === 'handPick' ? { selectedCards: [karte] } : karte;
+  }
+  cpuLog(`  [Abwurf ohne Nachziehen] ${promptData.title || ''}: Ziehen nicht möglich — behält die Hand (${hand.length})`);
+  return null;
+}
+
 // ─── Karten tauschen („discard any number of cards and draw the same number": Slippery Snobbit) ───────────────────────────
 // Spielgestalter 11.12.2026: die CPU warf mit Snobbit fast die ganze Hand ab (allgemeiner Abwurf-Zweig: weiter, solange die billigste Karte
 // unter 150 lag). Abgeworfen wird jetzt NUR, was
@@ -9795,7 +9883,7 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
 //       steigt durch den Abwurf (Phoenix-Futter …) — oder
 //   (b) eine Karte, für die mindestens 80 % der noch im Deck liegenden Karten ein Upgrade wären (höherer Handwert in der aktuellen Lage).
 // Gibt der Tausch eine Zusatzkarte für bestimmte Karten (Snobbit: eine „Slippery"-Karte → +1), wird die erste solche Karte gegen den halben
-// Wert verglichen (sie wird durch zwei Karten ersetzt). Ohne Nachziehen (Hand-/Zieh-Sperre, leeres Deck) wird nichts abgeworfen.
+// Wert verglichen (sie wird durch zwei Karten ersetzt). Ohne Nachziehen (Hand-/Zieh-Sperre, leeres Deck) gilt vorher `abwurfOhneNachziehen`.
 // Prompt-Vertrag: `promptData.kartenTausch = { bisher: <schon abgeworfen>, bonusNamen: [<Namen, die die Zusatzkarte bringen>] }`.
 const TAUSCH_UPGRADE_ANTEIL = 0.8;
 const TAUSCH_SCHUTZ = 150;
@@ -9859,15 +9947,7 @@ function kartenTauschWahl(engine, pi, promptData, eligible) {
   const bewertungSteigt = (idx) => {
     try {
       if (baseScore == null) baseScore = evaluateState(engine, pi);
-      const weg = ps.hand[idx];
-      ps.hand.splice(idx, 1);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-      ps.discardPile.push(weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-      let ohne = baseScore;
-      try { ohne = evaluateState(engine, pi); } finally {
-        ps.discardPile.pop();   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-        ps.hand.splice(idx, 0, weg);   // engine-direkt-ok: CPU-Bewertung — Was-wäre-wenn, sofort zurückgesetzt
-      }
-      return ohne - baseScore > 1;
+      return bewertungNachAbwurf(engine, pi, idx, baseScore) > 1;
     } catch { return false; }
   };
   const bonus = new Set(Array.isArray(kt.bonusNamen) ? kt.bonusNamen : []);
@@ -15930,4 +16010,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, handStand, handGespielt, applyActionCandidate, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };
+  _test: { abwurfOhneNachziehen, attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };

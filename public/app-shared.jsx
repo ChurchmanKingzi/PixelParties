@@ -10288,6 +10288,11 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
       tooltip: `Linked: This target is bound to ${partner}. Damage the Siren takes is mirrored here; if an opponent defeats the Siren, this target is defeated alongside it.`,
     });
   }
+  // Entscheidung 263: Status, die unter einem späteren Schutz ruhen (Hero: `hero._ruhendeStatus`; Creature: `_statusRuht` vom Server), bleiben sichtbar, aber grau, und der Tooltip sagt es.
+  for (const bg of badges) {
+    if (!(s._ruht && s._ruht[bg.key]) && !(Array.isArray(s._tickRuht) && s._tickRuht.includes(bg.key === 'paraseed_poison' ? 'poisoned' : bg.key)) && !(Array.isArray(c._statusRuht) && c._statusRuht.includes(bg.key))) continue;
+    bg.className = `${bg.className || ''} status-ruht`; bg.tooltip = `Suppressed while immune to negative status effects. ${bg.tooltip}`;
+  }
   if (badges.length === 0) return null;
   // Karten-Tooltip waehrend des Hovers oben halten (s. `ppStatusHover`).
   const { showBoardTip, hideBoardTip } = ppStatusHover(cardName);

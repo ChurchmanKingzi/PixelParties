@@ -21,7 +21,9 @@
 //     — the same canonical activation pipeline Baby Spider and
 //     Telekinesis use. The engine handles `onSurpriseActivated`,
 //     the synthetic-target activation, Wisdom cost, and the final
-//     discard→deleted disposition. No card-side duplication.
+//     discard→deleted disposition. No card-side duplication. Crimson Web
+//     bleibt am gewählten Hero hängen und wird erst gelöscht, wenn sie ihn
+//     verlässt (Entscheidung 261, Spielgestalter 26.12.2026).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');

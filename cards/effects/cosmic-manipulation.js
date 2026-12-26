@@ -135,22 +135,9 @@ module.exports = {
       // „shuffle half as many cards": Pflicht — fehlende oder ungültige Plätze füllt die Hand von rechts auf.
       const wahl = [...new Set((handPick?.selectedCards || []).map(p => p?.handIndex).filter(i => eligibleIndices.includes(i)))].slice(0, cap);
       for (const i of [...eligibleIndices].reverse()) if (wahl.length < cap && !wahl.includes(i)) wahl.push(i);
-      // Splice in DESCENDING index order so earlier removals don't
-      // shift later indices.
       const idxs = wahl.sort((a, b) => b - a);
-      for (const i of idxs) {
-        if (i < 0 || i >= ps.hand.length) continue;
-        const name = ps.hand[i];
-        engine.takeFromPileSync(ps, 'hand', i);
-        engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'deck', name, { still: true });   // W3/W5a: Stapel des permanenten Besitzers
-        shuffled++;
-      }
-      if (shuffled > 0) {
-        engine.shuffleDeck(pi, 'main');
-        // Hatusbals Bonus: laeuft nicht ueber `actionMulliganCards`,
-        // meldet deshalb selbst — EINMAL mit der Gesamtzahl.
-        await engine.noteShuffledBack(pi, shuffled, CARD_NAME);
-      }
+      // Derselbe Rückweg wie Leadership & Co.: Potions ins Potion Deck (Entscheidung 262), gestohlene Karten zu ihrem Besitzer, jedes betroffene Deck gemischt, Flug, Hatusbals Bonus.
+      ({ totalReturned: shuffled } = await engine.actionMulliganCards(pi, idxs.map(i => ps.hand[i]), idxs));
     }
 
     // ── Step 3: Place 1 Change Counter per shuffled card on a self-

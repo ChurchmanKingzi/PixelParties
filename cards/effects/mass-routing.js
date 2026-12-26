@@ -142,7 +142,7 @@ async function insDeck(engine, inst, maxLevel, pi, ankhotaVorab = null, unberueh
   // Token (Boulder in a Bottle, Biomancy …): keine Karte fürs Main Deck, nur eine echte Karte darunter wird gelöscht.
   const geloescht = engine.tokenAbgang(inst) || engine.ankhotaLoeschtSonderweg(inst, heim, { source: CARD_NAME, vorab: ankhotaVorab });
   if (!geloescht) {
-    engine.legeInStapel(hps, 'deck', cardName, { still: true });   // gemischt wird am Ende je Deck
+    engine.insDeckZurueck(hps, cardName, { still: true });   // gemischt wird am Ende je Deck
   }
 
   await engine.runHooks('onCardLeaveZone', {

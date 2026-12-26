@@ -6556,7 +6556,7 @@ function sendGameState(room, playerIdx, extra) {
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, pi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, pi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
       moanaInselOffen: moanaInselOffen(room.engine, pi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
-      heroes: ps.heroes.some(h => h?._schlaegtZuEnde) ? ps.heroes.map(h => (h?._schlaegtZuEnde ? { ...h, hp: 0 } : h)) : ps.heroes, abilityZones: ps.abilityZones,
+      heroes: heldenFuerClient(room, ps), abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, pi),
       keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),   // Sparrow: Abilities dieses Helden stufen nicht durch Kopien auf (Spiegel von `engine.abilityAufstufenGesperrt`)
@@ -7490,6 +7490,10 @@ function sendGameState(room, playerIdx, extra) {
           if (_zoneAura) cc[key]._zoneAura = _zoneAura;
           if (_teiltHp) cc[key]._sharesHpWithHero = true;
           if (_spellImmun) cc[key]._spellImmune = true;
+          {   // Entscheidung 263: Status, die unter einem späteren Schutz ruhen → graues Abzeichen
+            const ruht = room.engine.kreaturStatusRuhen(inst) ? RUHENDE_ABZEICHEN.filter(k => inst.counters[k]) : [];
+            if (ruht.length) cc[key]._statusRuht = ruht;
+          }
           if (hasSummoningSickness) cc[key].summoningSickness = true;
           if (isFaceDown) cc[key].faceDown = true;
           if (isStolen) cc[key]._stolenBy = inst.stolenBy;
@@ -7956,7 +7960,7 @@ function sendSpectatorGameState(room) {
       sharesSupportZones: require('./cards/effects/_alice-shared').sharingActive(gs, spi),   // Z1: nach Kontrolle (H01-15)
       equipShareHeroes: [0, 1, 2].map(h => require('./cards/effects/_equip-stack-shared').teilenAktiv(room.engine, spi, h)),   // Darion: Helden dieser Seite, deren Equips eine Zone teilen
       moanaInselOffen: moanaInselOffen(room.engine, spi),   // Tempeste Moana: Helden, deren Inselzonen eine jetzt angelegte Ausrüstung aufnehmen
-      heroes: ps.heroes.some(h => h?._schlaegtZuEnde) ? ps.heroes.map(h => (h?._schlaegtZuEnde ? { ...h, hp: 0 } : h)) : ps.heroes, abilityZones: ps.abilityZones,
+      heroes: heldenFuerClient(room, ps), abilityZones: ps.abilityZones,
       // v1349: verwahrte/versiegelte Zonen (Madame Guillotine) — rotes Kreuz, Anlegen gesperrt.
       verwahrteZonen: require('./cards/effects/_ability-verwahrung-shared').zonenFuerAnzeige(gs, spi),
       keineKopienAufstufung: (ps.heroes || []).map(h => !!heroScriptOf(h)?.noAbilityLevelUpByCopies),
@@ -8247,6 +8251,10 @@ function sendSpectatorGameState(room) {
           if (_zoneAura) cc[key]._zoneAura = _zoneAura;
           if (_teiltHp) cc[key]._sharesHpWithHero = true;
           if (_spellImmun) cc[key]._spellImmune = true;
+          {   // Entscheidung 263: Status, die unter einem späteren Schutz ruhen → graues Abzeichen
+            const ruht = room.engine.kreaturStatusRuhen(inst) ? RUHENDE_ABZEICHEN.filter(k => inst.counters[k]) : [];
+            if (ruht.length) cc[key]._statusRuht = ruht;
+          }
           if (hasSummoningSickness) cc[key].summoningSickness = true;
           if (isFaceDown) cc[key].faceDown = true;
           if (isStolen) cc[key]._stolenBy = inst.stolenBy;
@@ -9181,6 +9189,16 @@ function broadcastHandToBoard(room, ownerIdx, payload, forceOwnerAnim = false) {
     const ownSid = room.gameState.players[ownerIdx]?.socketId;
     if (ownSid) io.to(ownSid).emit('hand_to_board_fly', { ownerIdx, ...payload, _forceOwnerAnim: true });
   }
+}
+
+/** Hindernde Status einer Creature, die unter einem Schutz ruhen können (Abzeichen im Client). */
+const RUHENDE_ABZEICHEN = ['frozen', 'stunned', 'negated', 'nulled', 'magic_silenced', 'active_locked', 'blinded', 'blinded_hit'];
+/** Heroes für den Client: mitten im Schlag Gefallene mit 0 HP; Poison, Burn und Bleed, die unter einem Schutz keinen Schaden machen, als `_tickRuht` (graues Abzeichen, Entscheidungen 210 und 263). */
+function heldenFuerClient(room, ps) {
+  const seite = (room.gameState?.players || []).indexOf(ps), e = room.engine;
+  const ruht = (h, i) => (h?.name && h.statuses && e?.heldVonStatusUnberuehrt ? ['burned', 'poisoned', 'bleeding'].filter(k => h.statuses[k] && e.heldVonStatusUnberuehrt(seite, i, k)) : []);
+  const plus = ps.heroes.map((h, i) => { const r = ruht(h, i); return h && (h._schlaegtZuEnde || r.length) ? { ...h, ...(h._schlaegtZuEnde ? { hp: 0 } : {}), ...(r.length ? { _tickRuht: r } : {}) } : h; });
+  return plus.some((h, i) => h !== ps.heroes[i]) ? plus : ps.heroes;
 }
 
 /**
@@ -22821,12 +22839,10 @@ io.on('connection', (socket) => {
           room.gameState.mulliganDecisions[pi] = mull;
           if (mull) {
             const ps = room.gameState.players[pi];
-            const cardDB = getCardDB();
             const handSize = ps.hand.length;
             let potionCount = 0;
             for (const card of ps.hand) {
-              const cd = cardDB[card];
-              if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
+              if (room.engine.heimDeck(card, ps) === 'potionDeck') { ps.potionDeck.push(card); potionCount++; }
               else { ps.mainDeck.push(card); }
             }
             ps.hand.length = 0;
@@ -23699,12 +23715,10 @@ async function runHeadlessTrainingGame(pinnedDeck, oppDeck, pinnedIdx, gameOpts 
           room.gameState.mulliganDecisions[pi] = mull;
           if (mull) {
             const ps = room.gameState.players[pi];
-            const cardDB = getCardDB();
             const handSize = ps.hand.length;
             let potionCount = 0;
             for (const card of ps.hand) {
-              const cd = cardDB[card];
-              if (cd?.cardType === 'Potion') { ps.potionDeck.push(card); potionCount++; }
+              if (room.engine.heimDeck(card, ps) === 'potionDeck') { ps.potionDeck.push(card); potionCount++; }
               else { ps.mainDeck.push(card); }
             }
             ps.hand.length = 0;

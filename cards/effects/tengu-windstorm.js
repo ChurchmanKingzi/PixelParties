@@ -232,7 +232,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
       fromZone: 'coolnessStack', fromOwner: inst.owner, toOwner: owner, toZone: 'deck',
       _skipReactionCheck: true,
     });
-    engine.legeInStapel(ownerPs, 'deck', popped.cardName, { oben: position === 'top', still: true });   // Logzeile folgt
+    engine.insDeckZurueck(ownerPs, popped.cardName, { oben: position === 'top', still: true });   // Logzeile folgt
     engine.log('tengu_windstorm_bounce', { player: ownerPs.username, card: popped.cardName, from: 'coolnessStack', position, by: sourceName });
     engine.sync();
     return true;
@@ -292,7 +292,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     toOwner:     owner,
     cardName:    inst.name,
     from:        fromZone,
-    to:          heim ? 'hand' : (istToken || ankhotaVorab) ? 'deleted' : 'deck',
+    to:          heim ? 'hand' : (istToken || ankhotaVorab) ? 'deleted' : engine.heimDeck(inst.name, ownerPs),
     ...(heim ? { toHandIdx: ownerPs.hand.length, finalHandSize: ownerPs.hand.length + 1 } : {}),
     ...(opts.flightSfx ? { sfx: opts.flightSfx } : {}), ...(opts.landSfx ? { landSfx: opts.landSfx } : {}),   // Expedition: Abflug-/Landeklang je Creature
     ...(heim ? { flightStyle: 'heimkehr' } : (opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle) ? { flightStyle: opts.flightStyle === undefined ? 'windstorm' : opts.flightStyle } : {}),
@@ -351,7 +351,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
     // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht.
     engine.tokenAbgang(inst);
   } else if (!engine.ankhotaLoeschtSonderweg(inst, owner, { source: sourceName, vorab: ankhotaVorab })) {   // Ankhota: gelöscht statt oben/unten ins Deck
-    engine.legeInStapel(ownerPs, 'deck', inst.name, { oben: position === 'top', still: true });
+    engine.insDeckZurueck(ownerPs, inst.name, { oben: position === 'top', still: true });   // Potions (Elixir of Immortality …) ins Potion Deck (Entscheidung 262)
   }
 
   engine.log('tengu_windstorm_bounce', {

@@ -80,7 +80,7 @@ const SZENEN = {
     }
     return r;
   },
-  // Blackport Soldier #55 und Umleiter: Johanna, Bubbles, Mean Cute Cat und Prophecy of Tempeste nehmen den Schaden zusätzlich, die unbeeinflusste Creature trotzdem den vollen; Cool Rescuer Monia schützt sie nicht
+  // Blackport Soldier #55 und Umleiter: Johanna, Bubbles und Prophecy of Tempeste nehmen den Schaden zusätzlich, die unbeeinflusste Creature trotzdem den vollen; Cool Rescuer Monia schützt sie nicht, Mean Cute Cat hat kein Umlenkungsziel (Entscheidung 260)
   umleiter: async () => {
     const r = {}, G = 'Dark Deepsea God';
     for (const wer of ['Johanna, Crusader of Light', 'Bubbles, the Bouncy Bunny', 'Mean Cute Cat', 'Prophecy of Tempeste', 'Cool Rescuer Monia']) for (const s of ['Blackport Soldier #55', BIRD]) {

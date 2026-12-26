@@ -41,6 +41,7 @@
 // ═══════════════════════════════════════════
 
 
+const { getrageneStatus } = require('./_hooks');
 const CARD_NAME = 'Water Golem';
 
 /** Das gestempelte Ziel eines Golems als lebendes Objekt. */
@@ -65,7 +66,7 @@ async function negationRuhen(engine, golem) {
   const ziel = zielVon(engine, golem);
   if (!ziel) return;
   if (ziel.type === 'hero') {
-    const ng = ziel.hero.statuses?.negated;
+    const ng = getrageneStatus(ziel.hero).negated;   // auch, wenn sie unter einem späteren Schutz ruht
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
       // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
       // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).
@@ -129,7 +130,7 @@ async function negationLoesen(engine, golem) {
   if (!ziel) return;
   // W16e (C05-05): nur DIE EIGENE Negierung zuruecknehmen (wie `negationRuhen`); eine fremde (Stowaway, Decisive Defeat, Null …) bleibt.
   if (ziel.type === 'hero') {
-    const ng = ziel.hero.statuses?.negated;
+    const ng = getrageneStatus(ziel.hero).negated;   // auch, wenn sie unter einem späteren Schutz ruht
     if (ng && ng.sourceBound && ng.source === CARD_NAME) {
       // Engine-direkt (1.12.2026): Quelle angeben, als ENDE der eigenen Wirkung (`natuerlichesEnde`, ungesperrt — ruhender oder gegangener
       // Golem; ein inzwischen geschützter Held behielte sonst eine Negierung ohne Quelle).

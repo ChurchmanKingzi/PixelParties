@@ -12244,6 +12244,8 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
    "crossed-out eye" without depending on a Unicode glyph that mixes
    poorly across platforms. The ::after line uses a CSS rotation so the
    line scales naturally with --board-scale. */
+/* Entscheidung 263: liegt noch, ruht aber unter einem späteren Schutz vor negativen Status */
+.status-badge.status-ruht { filter: grayscale(1) brightness(.6); }
 .status-badge.status-blinded::after {
   content: '';
   position: absolute;

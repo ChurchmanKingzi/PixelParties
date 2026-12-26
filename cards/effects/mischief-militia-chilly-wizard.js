@@ -52,6 +52,7 @@
 
 const { sonstigeStapel } = require('./_gift-anteile');
 const { jederHeldAlsAdresse, freieZonenAller, ortNachfragen } = require('./_jeder-held-shared');
+const { getrageneStatus } = require('./_hooks');
 const CARD_NAME = 'Mischief Militia - Chilly Wizard';
 
 const BASE_LEVEL = 2;
@@ -116,8 +117,7 @@ async function _spiegelAbgleichen(engine, inst, weg = false) {
   for (let pi = 0; pi < engine.playerCount(); pi++) {
     const heroes = engine.gs.players[pi]?.heroes || [];
     for (let hi = 0; hi < heroes.length; hi++) {
-      const st = heroes[hi]?.statuses;
-      if (!st) continue;
+      const st = getrageneStatus(heroes[hi]);   // auch ruhende (Entscheidung 263)
       for (const key of Object.keys(st)) {
         const eintrag = st[key];
         if (!eintrag || typeof eintrag !== 'object' || eintrag._chillyWizardId !== inst.id) continue;

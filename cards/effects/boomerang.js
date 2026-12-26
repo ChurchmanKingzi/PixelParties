@@ -45,7 +45,10 @@
 //      angelegte eigene Artifacts dürfen aber
 //      umgehängt werden (`engine.umhaengenGesperrt`,
 //      Entscheidung 242: Inheritance Ceremony, Arms
-//      Trade), und ???, the Shapeshifter ist frei.
+//      Trade); ???, the Shapeshifter ist gesperrt. Ein
+//      gestohlenes legt er nicht an (Treasure Theft,
+//      Loot the Princess), auf die Hand nehmen darf er
+//      es (Mine! Mine! Mine!; Entscheidung 266).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');

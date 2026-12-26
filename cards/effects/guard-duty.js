@@ -84,7 +84,7 @@ module.exports = {
           namen.unshift(t.name);
         }
         const moved = namen.length;
-        if (moved > 0) engine.legeInStapel(ps, 'deck', namen, { mischen: true });
+        if (moved > 0) engine.insDeckZurueck(ps, namen, { mischen: true });   // Potions ins Potion Deck (Entscheidung 262)
         engine.log('guard_duty_shuffle_self', { player: ps.username, moved });
         // Hatusbals Bonus: diese Karte geht an `actionRecycleCards`
         // vorbei (sie schiebt die GANZE Ablage in einem Rutsch), meldet
@@ -109,7 +109,7 @@ module.exports = {
           const moved = ops.discardPile.length;
           const namen = [];
           while (ops.discardPile.length > 0) { const t = engine.takeFromPileSync(ops, 'discard', ops.discardPile.length - 1, { source: 'Guard Duty', _bypassPileLock: true, _bypassDiscardLock: true }); if (!t) break; namen.unshift(t.name); }
-          engine.legeInStapel(ops, 'deck', namen, { mischen: true });   // in place (A04-cute-08)
+          engine.insDeckZurueck(ops, namen, { mischen: true });   // in place (A04-cute-08)
           engine.log('guard_duty_shuffle_opp', { player: ops.username, moved });
           await engine.noteShuffledBack(oi, moved, CARD_NAME);   // Hatusbal/Leadership des Gegners zählen sein Zurückmischen
         }

@@ -206,7 +206,7 @@ module.exports = {
     const ziel = eintragAlsZiel(engine, eintrag);
     const ownerIdx = engine.zielSeite(ziel);
     if (!passendeQuelle(engine, ctx.quelle, ownerIdx)) return null;
-    const moegliche = kandidaten.filter(e => engine.zielSeite(eintragAlsZiel(engine, e)) === ownerIdx);
+    const moegliche = kandidaten.filter(e => engine.zielSeite(eintragAlsZiel(engine, e)) === ownerIdx && !engine.umleiterUnberuehrt(e.inst, CARD_NAME, ownerIdx));   // Blackport Soldier #55: kein Umlenkungsziel (Entscheidung 260)
     if (moegliche.length === 0) return null;
     // Je Ziel ein Eintrag in der Wahl (ein schon doppelt getroffenes Ziel erscheint einmal); das Zurückmappen nimmt den ersten passenden Eintrag.
     const optionen = [];

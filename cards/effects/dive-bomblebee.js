@@ -322,7 +322,7 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     const besitzerIdx = gs.players[engine.kartenBesitzerVon(targetInst)] ? engine.kartenBesitzerVon(targetInst) : oi;
     const dps = gs.players[besitzerIdx];
     if (!engine.ankhotaLoeschtSonderweg(targetInst, besitzerIdx, { source: CARD_NAME, vorab: ankhotaVorab })) {   // Ankhota: gelöscht statt unters Deck
-      engine.legeInStapel(dps, 'deck', cardName);   // unter das Deck
+      engine.insDeckZurueck(dps, cardName);   // unter das Deck; Potions unter das Potion Deck (Entscheidung 262)
     }
   }
 

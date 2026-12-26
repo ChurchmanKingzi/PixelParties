@@ -111,7 +111,7 @@ module.exports = {
       // Instanzen aus dem Hook-Lauf bereits heraus; der Riegel steht
       // hier trotzdem, weil dieser Effekt der einzige Grund ist,
       // warum die Karte ueberhaupt negiert wird.)
-      if (self.counters?.negated || self.counters?.nulled) return;
+      if (engine.kreaturNegiert(self)) return;
       // Ein Slime pflanzt sich hoechstens einmal je Runde fort.
       if (self.counters?._slimeSpawnedTurn === gs.turn) return;
 
