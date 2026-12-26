@@ -165,11 +165,11 @@ async function summonAusfuehren(engine, activator, promptCtx, inst) {
   if (!gs.hoptUsed) gs.hoptUsed = {};
   gs.hoptUsed[summonKey(activator, inst)] = gs.turn;
 
-  const res = await engine.summonFromDiscard(activator, activator, name, ziel.heroIdx, ziel.slotIdx, {
+  const res = await engine.mitAktionspreis(seite, ziel.heroIdx, () => engine.summonFromDiscard(activator, activator, name, ziel.heroIdx, ziel.slotIdx, {
     source: CARD_NAME,
     hookExtras: { _isNormalSummon: false, _alsZusatzaktion: true },
     ...(seite !== activator ? { heldSeite: seite } : {}),
-  });
+  }));
   if (!res?.inst) {
     if (await engine.meldeNegierteBeschwoerung(activator, ziel.heroIdx, name, seite)) return true;   // negiert: benutzt
     delete gs.hoptUsed[summonKey(activator, inst)];

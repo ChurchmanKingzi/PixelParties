@@ -192,6 +192,7 @@ async function summonFromStack(engine, pi, cardName) {
   // Fly first (Stack still has card), commit after — see Modnir for
   // the timing rationale.
   const popInst = engine.getCoolnessStackTopInst(pi);
+  await engine.aktionspreisSofort(seite, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
   engine._broadcastEvent('attach_hero_fly', {
     ownerIdx: pi, source: 'coolnessStack', cardName,
     destOwner: seite, destHeroIdx: heroIdx, destZoneSlot: slotIdx,

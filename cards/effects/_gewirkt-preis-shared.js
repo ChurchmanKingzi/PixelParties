@@ -1,6 +1,7 @@
 // ═══════════════════════════════════════════
 //  PREIS EINER ATTACK / EINES SPELLS, FÄLLIG BEVOR SIE AUFLÖST
-//  („Whenever this Hero uses an Attack or Spell, you must …": Santa Klaus)
+//  („Whenever this Hero uses an Attack or Spell, you must …": Santa Klaus;
+//   „You must … to perform an Action with this Hero": Saint Nicolas)
 //
 //  Spielgestalter 26.12.2026: „Attack/Spell wählen, Handkarten wählen, Attack/Spell wird dem Gegner gezeigt, Handkarten fliegen und sind
 //  übergeben, DANN resolved der Spell/die Attack."
@@ -22,6 +23,11 @@
 //  ── AUFRUFER (Engine/Server) ──
 //    beginnen → bereit → … → nachOnPlay → (Hook: einloesen) → ende      `doPlaySpell`, `_sofortGuss`, `innererGuss` (über `runHooks('onPlay')`)
 //    sofort                                                              Reactions, Kettenglieder, Surprises, Effekte, die als Attack zählen
+//
+//  ── PREIS EINER ACTION (Saint Nicolas, Spielgestalter 26.12.2026: „genauso") ──
+//  Hero-Vertrag `payHeroActionCost` / `commitHeroActionCost` / `refundHeroActionCost`; die gleichnamigen Engine-Methoden führen je Action einen Beleg
+//  (`aktionBeginnen`, `aktionFertig`, `aktionZurueck`). Übergeben wird vor der Wirkung: `engine.aktionspreisBereit` (ab jetzt mit dem ersten Schritt,
+//  Spells/Attacks/Abilities) oder `engine.aktionspreisVorab` (jetzt, vor der Landung einer Creature). Wer beides auslässt, zahlt wie früher am Ende.
 // ═══════════════════════════════════════════
 
 'use strict';
@@ -67,12 +73,8 @@ async function beginnen(engine, { cardName, cardType, pi, seite = pi, heroIdx, a
   return b;
 }
 
-/** Ab jetzt löst die Karte auf: der nächste Schritt löst die Zahlung aus. Wer nichts zu verbergen hat (CPU, Simulation), zahlt gleich. */
-async function bereit(engine, b) {
-  if (!b) return;
-  b.bereit = true;
-  if (engine._inMctsSim || engine._fastMode || engine.isCpuPlayer(b.pi)) await zahlen(engine, b);
-}
+/** Ab jetzt löst die Karte auf: der nächste Schritt löst die Zahlung aus. */
+function bereit(b) { if (b) b.bereit = true; }
 
 /** Reactions, Kettenglieder, Surprises, Effekt-Attacks: schon gezeigt und nicht mehr abbrechbar — wählen und zahlen in einem Zug. */
 async function sofort(engine, info) {
@@ -81,8 +83,8 @@ async function sofort(engine, info) {
 }
 
 function zahlen(engine, b) {
-  if (b.zustand !== 'gewaehlt') return b.laeuft || Promise.resolve();
-  if (!heldenEffektWirkt(engine, b.seite, b.heroIdx, b.name)) { b.zustand = 'entfallen'; return Promise.resolve(); }   // seit der Wahl negiert, eingefroren …
+  if (b.zustand !== 'gewaehlt') return b.laeuft || Promise.resolve();   // auch 'leer': nichts versprochen
+  if (!b.aktion && !heldenEffektWirkt(engine, b.seite, b.heroIdx, b.name)) { b.zustand = 'entfallen'; return Promise.resolve(); }   // seit der Wahl negiert, eingefroren …
   b.zustand = 'laeuft';
   const vorher = engine._gewirktLaeuft || null;
   const lauf = { sim: b.sim, schlange: [], versprechen: null };
@@ -95,6 +97,8 @@ function zahlen(engine, b) {
       console.error(`[vorAufloesung] ${b.name}:`, err.message);
     } finally {
       b.zustand = 'bezahlt';
+      const weiterer = offener(engine);   // derselbe Hero mit beiden Preisen (gewonnene Effekte): nacheinander, dann erst die Bilder
+      if (weiterer) { weiterer.zustand = 'laeuft'; try { await weiterer.v.zahlen(engine, { pi: weiterer.pi, cardName: weiterer.cardName }, weiterer.wahl); } finally { weiterer.zustand = 'bezahlt'; } }
       engine._gewirktLaeuft = vorher;
       for (const [event, data, opts] of lauf.schlange) engine._broadcastEvent(event, data, opts);
     }
@@ -168,7 +172,53 @@ async function einloesen(engine, ctx) {
   return false;
 }
 
+// ─── Preis einer Action ───
+const ZEIGEN_MS = 600;   // die Karte steht beim Gegner, bevor die Potion losfliegt
+const FLUG_MS = 700;     // bis sie gelandet ist
+
+const aktionsBeleg = (engine, seite, heroIdx) => belege(engine).findLast(b => b.aktion && b.seite === seite && b.heroIdx === heroIdx && imLauf(engine, b)) || null;
+
+/** Die Action ist bezahlt (`gemerkt`: es ist wirklich etwas versprochen). `uebergeben()` = der eigentliche `commitHeroActionCost`. */
+function aktionBeginnen(engine, { seite, heroIdx, gemerkt, uebergeben }) {
+  const b = {
+    aktion: true, cardName: null, name: engine.gs.players[seite]?.heroes?.[heroIdx]?.name, pi: engine.kontrolleurVonHeld(seite, heroIdx), seite, heroIdx,
+    zustand: gemerkt ? 'gewaehlt' : 'leer', bereit: false, gezeigt: false, sim: !!engine._inMctsSim,
+  };
+  b.v = { zahlen: async () => {
+    if (b.bereit && b.gezeigt) await engine._delay(ZEIGEN_MS);
+    await uebergeben();
+    if (b.bereit) await engine._delay(FLUG_MS);
+  } };
+  belege(engine).push(b);
+}
+
+/** Vor der Landung einer Creature, vor dem ersten Bild eines Effekts: jetzt übergeben. Der Beleg bleibt bis zum Ende der Action stehen. */
+async function aktionVorab(engine, seite, heroIdx, gezeigt) {
+  const b = aktionsBeleg(engine, seite, heroIdx);
+  if (!b) return;
+  b.bereit = true; b.gezeigt = gezeigt;
+  await zahlen(engine, b);
+}
+
+/** Die Action ist geschehen (auch negiert): spätestens jetzt übergeben. */
+async function aktionFertig(engine, seite, heroIdx) {
+  const b = aktionsBeleg(engine, seite, heroIdx);
+  if (!b) return;
+  streichen(engine, b);
+  if (b.zustand === 'gewaehlt') b.bereit = false;   // nichts wartet mehr darauf: ohne Zeigen- und Flugpause
+  await zahlen(engine, b);
+}
+
+/** Die Action kam nicht zustande. `true` = nichts übergeben, das Versprechen fällt; schon Übergebenes bleibt weg. */
+async function aktionZurueck(engine, seite, heroIdx) {
+  const b = aktionsBeleg(engine, seite, heroIdx);
+  if (!b) return false;
+  streichen(engine, b);
+  if (b.zustand === 'laeuft') await b.laeuft;
+  return b.zustand === 'gewaehlt';
+}
+
 /** Ende des Wirkwegs (immer, auch nach Fehler oder Abbruch): nichts bleibt stehen. */
 function ende(engine, b) { if (b) streichen(engine, b); }
 
-module.exports = { beginnen, bereit, sofort, jetzt, vorFrage, ereignis, nachOnPlay, einloesen, ende, laufende };
+module.exports = { beginnen, bereit, sofort, jetzt, vorFrage, ereignis, nachOnPlay, einloesen, ende, laufende, aktionsBeleg, aktionBeginnen, aktionVorab, aktionFertig, aktionZurueck };
