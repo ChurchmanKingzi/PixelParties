@@ -81,12 +81,7 @@ function allLivingCreatureTargets(engine) {
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
-    out.push({
-      id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
-      type: 'equip',
-      owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-      cardName: inst.name, cardInstance: inst,
-    });
+    out.push(engine.kreaturZiel(inst));   // ID/owner = Brettseite: eine vom anderen Spieler hingelegte Creature (Elusive Hind, Plant Golem) trug sonst die ID der Zone gegenüber
   }
   return out;
 }
