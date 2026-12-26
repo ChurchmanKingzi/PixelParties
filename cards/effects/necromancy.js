@@ -328,6 +328,7 @@ module.exports = {
     if (!kosten.ok) { await engine.refundHeroActionCost(feld, heroIdx); return false; } // Kosten abgebrochen/nicht zahlbar — don't claim HOPT
 
     // ── Effect resolves here ──
+    await engine.aktionspreisVorab(feld, heroIdx, { gezeigt: true });   // Saint Nicolas: die Potion ist übergeben, bevor die Creature zurückkommt
 
     engine.divinityMerken(pi, feld, heroIdx, creatureName);   // Pharaoh: vor der Landung
 

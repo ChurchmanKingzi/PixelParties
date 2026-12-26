@@ -143,14 +143,14 @@ module.exports = {
         // v1389: über die EINE Ablage-Stelle (summonFromDiscard, mode
         // 'place' → actionPlaceCreature 'discard'). Das Signal
         // `_summonedFromDiscard` für Skullmael/Vacarn setzt die Engine.
-        const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
+        const res = await engine.mitAktionspreis(ziel.owner, ziel.heroIdx, () => engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
           mode: 'place', source: CARD_NAME,
           heldSeite: ziel.owner,   // Kontrolle statt Seite (Styx 28.9.)
           placeOpts: { countAsSummon: true, animationType: 'summon', fireHooks: true },
-        });
+        }));
         // v1349: „as an additional Action" — als ausgefuehrte Aktion melden.
-        if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, undefined, { eigenerPreis: true });   // der Preis ist das Gold
-        else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME);
+        if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, ziel.owner, { eigenerPreis: true });   // der Preis ist das Gold
+        else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME, ziel.owner);
         // `source: 'discard'` heisst: die Primitive nimmt die Karte SELBST
         // aus dem Ablagestapel. Vorher haendisch zu spleissen liess sie
         // dort nicht mehr finden und die Platzierung scheiterte still.

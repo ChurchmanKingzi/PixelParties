@@ -275,14 +275,14 @@ async function runStellinEffect(ctx) {
       if (!hookExtras) continue;
       if (!engine._rxQuelleFuer(ps, cardName)) continue;   // Hand oder Crestinas Vorrat
       if (!platzOk(engine, pi, seite, heroIdx, slot, cardName)) continue;   // Kosten koennen den Platz belegt haben (W63a: frei oder geteilt)
-      const res = await engine.actionPlaceCreature(cardName, pi, heroIdx, slot, {
+      const res = await engine.mitAktionspreis(seite, heroIdx, () => engine.actionPlaceCreature(cardName, pi, heroIdx, slot, {
         heldSeite: seite,   // Kontrolle statt Seite (Styx 28.9.)
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
         hookExtras,
         animationType: 'summon',
-      });
+      }));
       if (res?.inst) {
         placed++;
         await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, res.inst, seite);   // „as additional Actions" (wie Vullary)
@@ -313,12 +313,12 @@ async function runStellinEffect(ctx) {
     return false;
   }
   // Kontrolle statt Seite (Styx 28.9.): Feldseite = physische Seite des Helden.
-  const summonRes = await engine.summonCreatureWithHooks(chosenName, seite, heroIdx, slot, {
+  const summonRes = await engine.mitAktionspreis(seite, heroIdx, () => engine.summonCreatureWithHooks(chosenName, seite, heroIdx, slot, {
     ...(seite !== pi ? { controller: pi } : {}),
     source: CARD_NAME,
     countAsSummon: false,
     hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
-  });
+  }));
   if (!summonRes) {
     engine.returnToPile(ps, 'deck', chosenName);   // v1393 (mischt)
     return false;

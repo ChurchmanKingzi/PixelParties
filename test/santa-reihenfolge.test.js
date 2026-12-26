@@ -1,5 +1,6 @@
 'use strict';
 // Spielgestalter 26.12.2026 (Santa Klaus): „Attack/Spell wählen, Handkarten wählen, Attack/Spell wird dem Gegner gezeigt, Handkarten fliegen und sind übergeben, DANN resolved der Spell/die Attack.“
+// Saint Nicolas „genauso“ (Spielgestalter 26.12.2026): seine Potion geht vor der Wirkung jeder Action.
 // Gespielt als kleine Partien (`santa-reihenfolge.spielweg.js`, eigener Prozess).
 const test = require('node:test');
 const assert = require('node:assert');
@@ -24,3 +25,12 @@ gleich("In der Kette negiert: die zwei gewählten Karten gehen trotzdem", 'negie
 gleich("Reaction (Fireshield): erst übergeben, dann ihr Schaden", 'reaction', ["gabe", "gabe", "schaden"]);
 gleich("Learning: jeder der beiden Spells zahlt vor seiner eigenen Wirkung", 'learning', [["gabe", "gabe", "schaden", "gabe", "gabe", "schaden"], 4]);
 gleich("Ist eine gewählte Karte bis zur Übergabe weg, wählt er Ersatz", 'ersatz', [2, 2, false]);
+gleich("Saint Nicolas, Spell: erst geht die Potion, dann wirkt der Spell", 'nicSpell', [["gabe", "wirkt"], 1, 1]);
+gleich("Saint Nicolas, Attack: ebenso", 'nicAttack', [["gabe", "wirkt"], 1, 1]);
+gleich("Saint Nicolas, Beschwörung: die Potion ist übergeben, bevor die Creature landet", 'nicCreature', [["gabe", "wirkt"], 1, 1]);
+gleich("Saint Nicolas, Ability mit Action-Kosten (Adventurousness): ebenso", 'nicAbility', [["gabe", "wirkt"], 1, 1]);
+gleich("Saint Nicolas, Necromancy: ebenso", 'nicNecromancy', [["gabe", "wirkt"], 1, 1]);
+gleich("Saint Nicolas, Creatures, die sich selbst beschwören (Resilient Monkee, Pyramid of Schemers, Elven Druid): ebenso, eine Potion je Action", 'nicSelbst', [[["gabe", "wirkt"], 1, 1], [["gabe", "wirkt"], 1, 1], [["gabe", "wirkt"], 1, 1]]);
+gleich("Saint Nicolas, geschenkte Action (Coffee): ebenso", 'nicCoffee', [["gabe", "wirkt"], 0, 1]);
+gleich("Saint Nicolas: Abbruch der Potionwahl, der Zielwahl oder der Opferwahl kostet nichts", 'nicAbbruch', [[[], 2, 0], [[], 2, 0], [[], 2, 0]]);
+gleich("Saint Nicolas, in der Kette negiert: die Potion geht trotzdem", 'nicNegiert', [1, 1]);

@@ -172,7 +172,7 @@ module.exports = {
     // Place — `actionPlaceCreature` bypasses level/school via the
     // placement code path. Welle 10 (Q47): die Platzierung zaehlt als
     // Beschwoerung dieses Zuges (zentral in `actionPlaceCreature`).
-    const res = await engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
+    const res = await engine.mitAktionspreis(seite, heroIdx, () => engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
       ...(seite !== pi ? { heldSeite: seite } : {}),
       source: 'hand',
       sourceName: CARD_NAME,
@@ -182,7 +182,7 @@ module.exports = {
       // W16d (A07-27): „negate its effects" gilt wie bei Necromancy/The Master's Key schon für den Einsatz-Effekt
       // (Soul-Shard-Texte: „effects don't get negated when summoned by Necromancy") – Negation VOR den Eintritts-Hooks.
       negateEffects: true,
-    });
+    }));
     if (!res?.inst) return false;
 
     // Apply the negated counter and a buff that auto-clears it on the

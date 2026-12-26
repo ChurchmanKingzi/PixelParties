@@ -10515,7 +10515,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // Eine gewählte Zusatzaktion (Mission als Geber) ist oben schon gebucht (`consumeAdditionalAction`). Verbindlich wird die Vorbuchung am Aktions-Haken unten bzw. mit der Negation in der
   // Kette (negiert ist benutzt); jeder Ausgang davor (Abbruch der Zielwahl, Fehler) gibt sie im `finally` zurück.
   const _missionBeleg = (isInherentAction && !additionalConsumed && !isReactionSubtype) ? room.engine.zusatzaktionVorbuchen(pi) : null;
-  let _preis = null;   // `_gewirkt-preis-shared.js`: Beleg des Preises (Santa Klaus)
+  let _preis = null, _aktionspreis = null;   // `_gewirkt-preis-shared.js`: Belege der Preise (Santa Klaus, Saint Nicolas)
   // Hauptaktion zuerst: Karten mit Wahl „zusätzliche Aktion?" (Fire Bolts) fragen nicht (`engine.spielNimmtHauptaktion`).
   const _hauptSpielVorher = gs._hauptaktionsSpiel;
   if (_hauptZuerst) gs._hauptaktionsSpiel = { pi, cardName };
@@ -10746,12 +10746,14 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
       } : null;
       room.engine._wisdomOffen = _wisdomOffen;
       try {
-        await gewirktPreis.bereit(room.engine, _preis);
+        gewirktPreis.bereit(_preis);
+        _aktionspreis = room.engine.aktionspreisBereit(heroOwner, heroIdx);   // Saint Nicolas: die Potion geht, sobald die Karte gezeigt ist und bevor sie wirkt
         await room.engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName, zone: 'hand', heroIdx: heroIdxPub, _skipReactionCheck: true });
       } finally {
         room.engine._wisdomOffen = _wisdomOffenVorher;
         _wisdomVorab = !!_wisdomOffen?.bezahlt;
         await gewirktPreis.nachOnPlay(room.engine, _preis);
+        await gewirktPreis.nachOnPlay(room.engine, _aktionspreis);
         if (_wirkerHook === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerHook;
       }
     }
@@ -12730,7 +12732,10 @@ async function doPlayCreature(room, pi, { cardName, handIndex, heroIdx, zoneSlot
       commitHandRemoval();
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();   // W63d: committed
     } else {
-      commitHandRemoval();
+      // Saint Nicolas: die Potion ist übergeben, bevor die Creature landet. (Kein freier Platz: die Beschwörung kann noch verpuffen, dann zahlt erst die Landung unten.)
+      if (!_istPlatzieren && (zonenPs.supportZones[heroIdx] || []).some(z => !(z || []).length)) await room.engine.aktionspreisVorab(heroOwner, heroIdx);
+      const _flugIdx = commitHandRemoval();
+      if (!fromCreation && _flugIdx >= 0) handIndex = _flugIdx;   // eine übergebene Potion links davon ist schon weg: der Flug startet am heutigen Handplatz
       // ★ Brettseite = Heldenbesitzer, KONTROLLE = Beschwoerer (v1198).
       // `gegnerZone` (Elusive Hind, Plant Golem, Hot Skull Potato): der genannte eigene Platz ist belegt — die Karte legt sich direkt in die gewählte Zone eines Heroes, den der Gegner kontrolliert.
       const _gz = typeof script?.gegnerZone === 'function' && (zonenPs.supportZones[heroIdx]?.[zoneSlot] || []).length > 0
@@ -13192,6 +13197,7 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
     const aufLevel = abilityStufeNachKette(room.engine, heroOwner, heroIdx, zoneKind, zoneIdx, abilityName, level);
     const idolPflicht = aufLevel < level;   // W82 (Sinister Idol, Al): gesenkte Auflösung = Pflicht, kein Abbrechen
     const _negStand = room.engine.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
+    const _aktionspreis = room.engine.aktionspreisBereit(heroOwner, heroIdx);   // Saint Nicolas: die Potion geht mit dem ersten Schritt der Ability, vor ihrer Wirkung
     let result = await mitIdolPflicht(room.engine, pi, idolPflicht, () => room.engine._alsAkteur(ctx, () => script.onActivate(ctx, aufLevel)));
     if (room.engine.nimmOpferFizzle()) result = true;   // v1313: fizzelt, aber verbraucht
     // Auftritt NACH dem Handler (siehe doActivateFreeAbility) — eine
@@ -13213,14 +13219,15 @@ async function doActivateAbility(room, pi, { heroIdx, zoneIdx, zoneKind, charmed
       // Standard cancel rolls HOPT back. Gerrymander-vetoed "may"
       // confirms keep HOPT consumed — the activator committed; opp's
       // Gerrymander declined for them, the slot is spent.
-      if (room.engine._lastPromptGerryDeclined || idolPflicht) {
+      const _preisWeg = !!_aktionspreis && ['laeuft', 'bezahlt'].includes(_aktionspreis.zustand);   // schon übergeben: die Aktivierung ist verbraucht
+      if (room.engine._lastPromptGerryDeclined || idolPflicht || _preisWeg) {
         // Gerrymander veto — Saint Nicolas Potion still goes (the
         // activator committed). Commit the cost. W82: dito, wenn Sinister Idol die Stufe gesenkt hat (Pflicht-Auflösung: die Aktivierung ist verbraucht).
         await room.engine.commitHeroActionCost(heroOwner, heroIdx);
         _heroCostFinalized = true;
         if (room.engine._lastPromptGerryDeclined) {
           room.engine.log('gerrymander_veto', { player: gs.players[pi].username, ability: abilityName });
-        } else {
+        } else if (idolPflicht) {
           room.engine.log('sinister_idol_declined', { player: gs.players[pi].username, ability: abilityName });
         }
         room.engine._lastPromptGerryDeclined = false;
@@ -18640,6 +18647,8 @@ io.on('connection', (socket) => {
     const _zoneNach = room.engine.beschwoerZonenFuer(pi, cardName, { heroIdx, nurBasis: true, ...(seite !== pi ? { seite } : {}) })[0];
     if (!_zoneNach) { _ushabtiAbbruch(); return; }
     freeSlot = _zoneNach.slotIdx;
+    await room.engine.aktionspreisSofort(seite, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
+    if (gs.result || inst.zone !== 'surprise') { _ushabtiAbbruch(); return; }
 
     // Remove from surprise zone
     const _szV = sps.surpriseZones?.[heroIdx] || [];
