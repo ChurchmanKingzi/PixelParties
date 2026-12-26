@@ -38,6 +38,7 @@ function deckKopien(engine, pi) {
 
 /** Wie viele Kopien noch an diesen Helden passen (0 = gar keine): 3 minus Stufe des vorhandenen Stapels, wenn überhaupt anlegbar. */
 function platzAm(engine, pi, seite, heroIdx) {
+  if (engine.heldUnwaehlbar(seite, heroIdx)) return 0;   // Jack nach einem Hero-Kill (Entscheidung 170)
   if (!engine.canAttachAbilityToHero(pi, ABILITY, heroIdx, { heroOwner: seite, byEffect: true, beliebigerHeld: true })) return 0;
   const stapel = engine.abilityStapelOrtVon(seite, heroIdx, ABILITY);
   return Math.max(0, MAX_COPIES - (stapel ? stapel.level : 0)); // stufe-ok: Ability-Stapel, kein Spell

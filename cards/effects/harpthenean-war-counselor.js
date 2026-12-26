@@ -95,7 +95,7 @@ module.exports = {
       { id: 'damage', label: `🔥 Deal ${ctx.estimateDamage(damage, 'creature')} damage`,   // samt Minocrete
         description: `${DAMAGE_PER_GOLD} × your ${gold} Gold, capped at ${DAMAGE_CAP}. Your Gold is not spent.`,
         color: '#ff4444', offen: !ps.damageLocked },
-    ], { title: CARD_NAME, description: 'Choose which counsel to follow.', showCard: CARD_NAME, cancellable: true });
+    ], { title: CARD_NAME, description: 'Choose which counsel to follow.', showCard: CARD_NAME, cancellable: true, gerrymanderEligible: true });   // „gain Gold OR deal damage": die Wahl trifft Gerrymander (wie Entscheidung 172)
     if (wahl.abgebrochen || wahl.keiner) return false;
     const choice = { optionId: wahl.id };
 

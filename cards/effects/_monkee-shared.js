@@ -126,7 +126,7 @@ function investCountersOn(hero) {
 /** Heroes, die `pi` gerade KONTROLLIERT (auch übernommene, ohne abgegebene/bezauberte), mit mindestens `n` Invest Countern. */
 function heroesWithInvest(engine, pi, n) {
   return engine.heroesControlledBy(pi)
-    .filter(({ hero }) => hero?.name && hero.hp > 0 && investCountersOn(hero) >= n)
+    .filter(({ hero, physOwner, heroIdx }) => hero?.name && hero.hp > 0 && investCountersOn(hero) >= n && !engine.heldUnwaehlbar(physOwner, heroIdx))   // Jack nach einem Hero-Kill (Entscheidung 170)
     .map(({ hero, heroIdx, physOwner }) => ({ hero, heroIdx, seite: physOwner, counters: investCountersOn(hero) }));
 }
 

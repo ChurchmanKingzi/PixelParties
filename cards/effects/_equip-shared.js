@@ -75,7 +75,7 @@ function istAusruestTraeger(engine, pi, heroIdx, cardName, seite = pi, kartenBes
   const ps = engine.gs.players[seite];
   const hero = ps?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
-  if (engine.einmalProSpielVerbraucht(pi, cardName)) return false;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
+  if (engine.anlegenGesperrt(pi, cardName)) return false;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026); ebenso Boomerang (Entscheidung 169)
   if (seite !== pi) {
     if (!engine.darfFremdAusruesten?.(pi, seite, heroIdx)) return false;
   } else {
@@ -89,11 +89,11 @@ function istAusruestTraeger(engine, pi, heroIdx, cardName, seite = pi, kartenBes
 }
 
 /** Alle eigenen Helden, die `cardName` tragen koennen. */
-function ausruestTraeger(engine, pi, cardName) {
+function ausruestTraeger(engine, pi, cardName, { ohneWahl = false } = {}) {
   const ps = engine.gs.players[pi];
   const out = [];
   for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    if (istAusruestTraeger(engine, pi, hi, cardName)) out.push(hi);
+    if ((ohneWahl || !engine.heldUnwaehlbar(pi, hi)) && istAusruestTraeger(engine, pi, hi, cardName)) out.push(hi);   // Jack nach einem Hero-Kill; `ohneWahl`: der Träger steht fest (Riffel, „the user")
   }
   return out;
 }
@@ -112,6 +112,7 @@ function ausruestTraegerMitSeite(engine, pi, cardName, opts = {}) {
     // W31a (Al, 22.10.2026): Form „one of your Heroes" (`opts.ausserImmun`, Weapon Collecting Wight): ein durch die Kontrolle ausdruecklich gegen eigene Karten immuner Held
     // (Charme Lv3, Golden Apple, Sixth Circle) ist kein Traeger. Die Form „a Hero you control" (Cool Repair, Backpack …) bleibt ohne die Option.
     if (opts.ausserImmun && engine.heroImmunGegenEigene?.(physOwner, heroIdx, pi)) continue;
+    if (engine.heldUnwaehlbar(physOwner, heroIdx)) continue;
     if (istAusruestTraeger(engine, pi, heroIdx, cardName, physOwner)) out.push({ seite: physOwner, heroIdx });
   }
   return out;
@@ -150,7 +151,7 @@ async function waehleAusruestPlatz(engine, pi, cardName, cfg = {}) {
   // `nurHelden` meint eigene Helden.
   // `cfg.spielen`: die Ausrüstung wird GESPIELT (Treasure Hunter's Backpack) — Träger nach den Regeln des Handspiels, ohne Bindung auch Gegner-Heroes.
   const helden = (cfg.spielen ? spielTraeger(engine, pi, cardName)
-    : cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
+    : cfg.nurHelden ? ausruestTraeger(engine, pi, cardName, { ohneWahl: true }).map(hi => ({ seite: pi, heroIdx: hi }))
     : ausruestTraegerMitSeite(engine, pi, cardName, { ausserImmun: !!cfg.ausserImmun }))
     .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx))
     .filter(h => !cfg.filter || cfg.filter(h.seite, h.heroIdx));   // z. B. „an diesem Helden bezahlbar" (Cool Repair)
@@ -329,8 +330,10 @@ function istAngelegtesArtefakt(engine, inst) {
 /**
  * W16e (F03-08): darf `inst` an Held `hi` (Brettseite `seite`)? Die Karte, die umgehaengt wird, zaehlt dabei nicht mit — Grenzen wie
  * "You can only have 1 X equipped to your Heroes" duerfen das Verschieben der einzigen Kopie nicht verbieten ("nur eine ANLEGE-Sperre").
+ * `anleger` = wer umhaengt: unter Boomerang legt er kein Artifact mehr an, auch kein schon liegendes (Entscheidung 169, Spielgestalter 26.12.2026).
  */
-function darfAn(engine, inst, seite, hi) {
+function darfAn(engine, inst, seite, hi, anleger = null) {
+  if (anleger != null && engine.artifactAnlegenGesperrt(anleger, inst.name)) return false;
   const zone = inst.zone;
   inst.zone = '_umhaengen';
   try { return engine.canEquipCardToHero(inst.name, seite, hi, engine.ausruestOpts(inst)); }
@@ -383,8 +386,8 @@ function umhaengZielHelden(engine, inst, opts = {}) {
   for (const { physOwner: seite, heroIdx: hi, hero } of helden) {
     if (seite === heim && hi === inst.heroIdx) continue;
     if (!hero?.name || hero.hp <= 0) continue;
-    if (!heroCanBeEquipped(hero)) continue;
-    if (!darfAn(engine, inst, seite, hi)) continue;
+    if (!heroCanBeEquipped(hero) || engine.heldUnwaehlbar(seite, hi)) continue;
+    if (!darfAn(engine, inst, seite, hi, opts.anleger)) continue;
     const freie = umhaengFreieZonen(engine, seite, hi, { cardName: inst.name, instId: inst.id, wirdFrei: opts.wirdFrei, reserviert: opts.reserviert });
     if (freie.length === 0) continue;
     out.push({ seite, heroIdx: hi, hero, freie });
@@ -404,6 +407,8 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   const gs = engine.gs;
   const anleger = opts.anleger;
   const nach = (m) => m.destOwner ?? m.owner;   // Brettseite des Zielhelden
+  if (anleger != null) plan = plan.filter(m => !engine.artifactAnlegenGesperrt(anleger, m.inst.name));   // Boomerang
+  if (plan.length === 0) return;
   // Defending the Gate / Cool Birthday Girl Monia: hängt der GEGNER die Karte um (Slippery Fridge), bleibt eine geschützte liegen; die übrigen wandern.
   {
     const frei = [];

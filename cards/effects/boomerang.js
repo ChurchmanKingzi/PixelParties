@@ -3,8 +3,8 @@
 //  Artifact (Normal, Cost 3)
 //
 //  Choose an Artifact from your discard pile and
-//  add it to your hand. You cannot play any
-//  Artifacts for the rest of this turn.
+//  add it to your hand. You cannot activate or
+//  equip any Artifacts for the rest of the turn.
 //
 //  Wiring:
 //    • Routes through `doUseArtifactEffect`
@@ -31,12 +31,17 @@
 //      `ps._artifactLockTurn = gs.turn` — a
 //      self-expiring stamp the turn-rollover
 //      naturally invalidates (no per-turn
-//      cleanup needed). Enforced in three
-//      gates: server's `doPlayArtifact` and
-//      `doUseArtifactEffect`, and the engine's
-//      `_checkPreDamageHandReactions` /
-//      chain-reaction window for Artifact-type
-//      reactions.
+//      cleanup needed). Enforced in
+//      `doPlayArtifact`, `doUseArtifactEffect` and
+//      every hand-reaction window.
+//    • Entscheidung 169 (Spielgestalter 26.12.2026):
+//      „activate" schließt Artifacts ein, die schon
+//      liegen (Smuggler's Pier, Future Tech Potion
+//      Launcher …): zweiter Stempel
+//      `ps._artifactAktivLockTurn`, gelesen über
+//      `engine.artifactAktivierungGesperrt`. Auch
+//      Effekte legen kein Artifact mehr an
+//      (`engine.artifactAnlegenGesperrt`).
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -130,10 +135,9 @@ module.exports = {
 
     // Lockout: self-expiring — `ps._artifactLockTurn` holds the turn
     // number it was set on, so a turn rollover invalidates it
-    // automatically. Checked in doPlayArtifact /
-    // doUseArtifactEffect / chain reaction window /
-    // pre-damage hand reaction window.
+    // automatically.
     ps._artifactLockTurn = gs.turn;
+    ps._artifactAktivLockTurn = gs.turn;   // „activate": auch schon liegende Artifacts (Blood-Soaked Coin sperrt nur das Spielen)
 
     engine.log('boomerang_recover', {
       player: ps.username, card: chosenName,

@@ -38,7 +38,7 @@ function isEquipArtifact(cd) {
 function equipDestinations(engine, pi, cardName, opts = {}) {
   const sides = opts.sides || [pi];
   const out = [];
-  if (engine.einmalProSpielVerbraucht(pi, cardName)) return out;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
+  if (engine.anlegenGesperrt(pi, cardName)) return out;   // „You can only play 1 … per game" (Smug Coin), Boomerang: ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
   const platz = (side, hi) => {
     const ps = engine.gs.players[side];
     // Darion: bei einem Helden mit Equip-Stapel ist der Stapel der einzige Platz fuer ein Equip.
@@ -58,6 +58,7 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
       if (sides.length === 1 && side === pi && opts.uebernommene !== false && engine.heroSideOf && engine.heroSideOf(side, hero) !== pi) continue;
       // Als Vorgabe 29.9.: tot/Frozen/Uebernahme ohne `ausruesten` (Charme) sperrt.
       if (!heroCanBeEquipped(hero)) continue;
+      if (!opts.ohneWahl && engine.heldUnwaehlbar(side, hi)) continue;   // Jack nach einem Hero-Kill; `ohneWahl`: „to this Hero" (Darion) wählt keinen
       if (!engine.canEquipCardToHero(cardName, side, hi)) continue;
       platz(side, hi);
     }
@@ -66,6 +67,7 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
   // dazu uebernommene Helden der Gegenseite mit Recht `ausruesten`.
   if (sides.length === 1 && sides[0] === pi && opts.uebernommene !== false) {
     for (const { physOwner, heroIdx } of (engine.fremdAusruestHelden?.(pi) || [])) {
+      if (!opts.ohneWahl && engine.heldUnwaehlbar(physOwner, heroIdx)) continue;
       if (!engine.canEquipCardToHero(cardName, physOwner, heroIdx)) continue;
       platz(physOwner, heroIdx);
     }
@@ -114,7 +116,7 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   const gs = engine.gs;
   const ps = gs.players[pi];
   const hps = gs.players[ownerOfHero];
-  if (!ps || !hps) return null;
+  if (!ps || !hps || engine.artifactAnlegenGesperrt(pi, cardName)) return null;
   const from = opts.from || 'hand';
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): „aus der Hand“ = Hand zuerst, dann benutzbarer Vorrat.
   let vorratQ = null;

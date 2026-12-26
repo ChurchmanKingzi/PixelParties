@@ -86,6 +86,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       const heroIdx = ctx.cardHeroIdx;
+      engine._formImGuss = null;
       const hs = ctx.cardHeroOwner ?? pi;                       // Brettseite des Nutzers
       const hero = ctx.attachedHero || gs.players[hs]?.heroes?.[heroIdx];
       if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
@@ -135,6 +136,7 @@ module.exports = {
       }
 
       const vorher = hero.name;
+      const heldInst = engine.cardInstances.find(c => c.zone === 'hero' && c.heroIdx === heroIdx && engine.physicalSide(c) === hs && c.name === vorher);
       const res = await engine.performAscension(pi, heroIdx, zielName, handIndex, {
         ...(hs !== pi ? { heroOwner: hs } : {}),
         trueForm: true,             // max HP der Form (auch wenn gerade eine Creature aufliegt: Hulijing)
@@ -146,6 +148,8 @@ module.exports = {
         ...(ausVorrat ? { fromCreation: true } : {}),
       });
       if (!res?.success) { gs._spellCancelled = true; return; }
+      // „when this Hero performs a Spell" (Güldefaber, Arthor …) gilt der Form, die True Form gewirkt hat, nicht der neuen (Entscheidung 213, Spielgestalter 26.12.2026)
+      if (heldInst) engine._formImGuss = { inst: heldInst, alt: vorher, karte: CARD_NAME, zug: gs.turn };
 
       // Schicht merken: nur die oberste True-Form-Schicht darf per „Transform back" gehen.
       const held = gs.players[hs]?.heroes?.[heroIdx];

@@ -106,7 +106,7 @@ async function abschluss(engine, inst) {
     const pi = (erster + k) % n;
     if (!gs.players[pi]) continue;
     const kandidaten = engine.heroesControlledBy(pi)
-      .filter(({ hero }) => hero.hp > 0 && hero.hp < (hero.maxHp ?? hero.hp));
+      .filter(({ hero, physOwner, heroIdx }) => hero.hp > 0 && hero.hp < (hero.maxHp ?? hero.hp) && !engine.heldUnwaehlbar(physOwner, heroIdx));   // Jack nach einem Hero-Kill (Entscheidung 170)
     if (kandidaten.length === 0) continue;
     let wahl = kandidaten[0];
     if (kandidaten.length > 1) {

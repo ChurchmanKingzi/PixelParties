@@ -49,7 +49,7 @@ const sharkHoptUsed = (engine, pi) =>
  *  Kontrolle statt Seite (Styx 28.9.): `physOwner` fuer IDs/Zugriffe. */
 function livingHeroes(engine, pi) {
   return engine.heroesControlledBy(pi)
-    .filter(e => e.hero.hp > 0)
+    .filter(e => e.hero.hp > 0 && !engine.heldUnwaehlbar(e.physOwner, e.heroIdx))   // Jack nach einem Hero-Kill (Entscheidung 170)
     .map(e => ({ physOwner: e.physOwner, heroIdx: e.heroIdx, hero: e.hero }));
 }
 

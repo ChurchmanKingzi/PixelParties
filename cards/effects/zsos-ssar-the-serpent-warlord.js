@@ -95,7 +95,7 @@ module.exports = {
       // (Styx 28.9.): „one of your Heroes", IDs physisch.
       const ownHeroes = [];
       for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-        if (h?.name && h.hp > 0) {
+        if (h?.name && h.hp > 0 && !engine.heldUnwaehlbar(physOwner, hi)) {   // Jack nach einem Hero-Kill (Entscheidung 170)
           ownHeroes.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
         }
       }

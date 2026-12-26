@@ -176,7 +176,7 @@ async function holeAbility(engine, pi, inst, ergebnis) {
   const name = inst.name;
   // Leafagami Snake („don't remove them"): die Ability bleibt, wo sie ist.
   if (await engine.abilityEntfernungVerhindert(inst, 'deleted', { source: CARD_NAME, sourceName: CARD_NAME, sourceOwner: pi })) return;
-  const helden = engine.heroesControlledBy(pi).filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0
+  const helden = engine.heroesControlledBy(pi).filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !engine.heldUnwaehlbar(physOwner, heroIdx)
     && engine.canAttachAbilityToHero(pi, name, heroIdx, { heroOwner: physOwner, byEffect: true, allowRestricted: true }));
   let ziel = helden[0] || null;
   if (helden.length > 1) {

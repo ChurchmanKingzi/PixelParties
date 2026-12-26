@@ -74,6 +74,7 @@ function _countBuddies(engine, pi) {
 }
 
 module.exports = {
+  wirktAlsGewirkteForm: true,   // True Form: es zählt die Form beim Wirken (Entscheidung 213, `engine._formBeimWirken`)
   trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /**
    * CPU-Antwort auf die "Buddy beschwoeren?"-Abfrage.

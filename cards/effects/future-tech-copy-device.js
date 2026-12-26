@@ -195,7 +195,7 @@ function equipPlaetze(engine, pi, name, sk) {
   const ps = gs.players[seite];
   const out = [];
   for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    if (!heroCanBeEquipped(ps.heroes[hi]) || !offen(seite, hi)) continue;
+    if (!heroCanBeEquipped(ps.heroes[hi]) || !offen(seite, hi) || engine.heldUnwaehlbar(seite, hi)) continue;
     if (!engine.canEquipCardToHero(name, seite, hi, { kartenBesitzer: pi, kontrolleur: engine.heroSideOf(seite, ps.heroes[hi]) })) continue;
     // Darion: ein Held mit Equip-Stapel nimmt die kopierte Ausruestung NUR im Stapel auf (kein weiterer Platz, keine freie Zone noetig).
     const stapel = engine.equipPflichtPlatz(seite, hi, name);

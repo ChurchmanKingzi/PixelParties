@@ -144,6 +144,7 @@ module.exports = {
         confirmLabel: '✨ Enchant!',
         confirmClass: 'btn-success',
         cancellable: true,
+        gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
       });
       if (!confirmed || confirmed.cancelled) return;
       const wirker = await engine.hookReaktionWirkerWaehlen(pi, CARD_NAME);   // wer wirkt (bei 2+ Heroes gefragt, wie jede Hook-Reaktion)

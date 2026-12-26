@@ -3387,7 +3387,7 @@ Overrides:
 - Pass `showCard: null` to suppress the image for a prompt where it would be redundant.
 
 Notes:
-- Auto-injected images are cosmetic only: they are tagged `_autoShowCard` so they do **not** make a plain cast-confirmation gate Gerrymander-eligible. Only an **explicit** `showCard` on a cancellable confirm is the Gerrymander "you may" marker (see `gerrymander.js`).
+- Auto-injected images are cosmetic only: they are tagged `_autoShowCard` so they do **not** make a plain cast-confirmation gate Gerrymander-eligible. Only an **explicit** `showCard` on a cancellable confirm is the Gerrymander "you may" marker (see `gerrymander.js`) — never for "play this Reaction from your hand / activate this Surprise?" (`_handReactionWindow`, `gerrymanderEligible: false`; Entscheidung 171, Spielgestalter 26.12.2026).
 - Galleries (`promptCardGallery` / `promptCardGalleryMulti`) already display the choosable cards, so they're exempt from this rule.
 
 ### Hand-only pickers — ALWAYS use `handPick`, NEVER a gallery
@@ -5539,7 +5539,7 @@ everything behaves exactly as before.**
 | Contract | Lives on | Shape | What it does |
 |---|---|---|---|
 | `goldOverdraft(engine, pi, bezugsGold)` | a **Hero** | → number | How much *new debt* a single payment may take on. `bezugsGold` = Gold at the **start** of the payment. Kent returns 20 **only if `bezugsGold >= 0`**, else 0 (ruling 2.12.2026, replaces the "Korrektur 16.8."). |
-| `selfGoldOverdraft` | any **card** | `true` / number / fn | Credit that applies **only when that card is the one being paid for**. `Debt-O-Tron Damage Fees` uses `true` (unlimited). Never bleeds onto other payments. |
+| `selfGoldOverdraft` | any **card** | `true` / number / fn | Credit that applies **only when that card is the one being paid for**. `Debt-O-Tron Damage Fees` uses `true` (unlimited). Never bleeds onto other payments and never counts as Kent's credit: no Action lock for the rest of the turn, whatever the Gold was before (`goldStateRule` gets `info.selbstKredit`; Entscheidung 219, Spielgestalter 26.12.2026). |
 | `blocksActions(engine, pi)` | a **Hero** | → bool | Player-wide Action lock, as a *standing* condition. Synchronous, like `goldStateRule`. |
 
 The engine asks via `goldOverdraftLimit(pi, cardName, bezugsGold)`,
@@ -8555,7 +8555,9 @@ finally { this.endHumanWait(); }  // schiebt BEIDE Uhren um die Wartezeit nach h
 
 Der Schutzschirm des Taunts (`_applyForcesTargetingFilter`) entfernt
 normalerweise jedes andere Ziel auf der Seite des Taunters — Creatures
-UND Helden (Deepsea Horror Clown). Für Karten vom Schlag „your opponent
+UND Helden (Deepsea Horror Clown, Hardy Slime: seit Entscheidung 200, Spielgestalter 26.12.2026,
+auch die EIGENEN Ziele des Gezwungenen — eine Heilung, die den Clown wählen könnte, muss ihn
+wählen; freie Zonen und Opfer sind keine Ziele). Für Karten vom Schlag „your opponent
 cannot choose other **Creatures** you control" (Doomed Town Guard) gibt
 es die schmale Form:
 
@@ -23864,7 +23866,7 @@ Bei keiner Quelle blieb ein Zweifel über Preis oder Bedingung. **Kunagi (Code):
 
 ### 5 · Hardy Slime: der Taunt gilt auch für selbstgebaute gemischte Listen (Punkt 5)
 **Al: „Ja, die sollen abgedeckt sein. Nur, wenn *Hardy Slime selbst* kein mögliches Ziel ist, greift der Taunt nicht."** Kartentext: „When you summon this Creature, your opponent has to choose it with all Attacks and Spells they use until your next turn, if possible."
-* **Umsetzung:** `promptEffectTarget` (der Flaschenhals, durch den auch `ctx.promptTarget` läuft) wendet den Taunt jetzt selbst an (`engine.markiereTauntGesperrte` → dieselbe Auslegung wie `_applyForcesTargetingFilter`: Reichweite „Seite des Spötters", Dauer `forcesTargeting_untilTurn`, Ruhen bei Frost/Betäubung/Negation, `forcesTargeting_creaturesOnly`). Unterschied zu den drei älteren Wegen: die Liste wird **nicht beschnitten, sondern ausgegraut** (`ineligible`, v1294), und gerechnet wird nur über die **wählbaren** Ziele — „if possible": steht der Slime nicht in der Liste oder ist er selbst ausgegraut (Immunität, `untargetable_all`, Erst-Runden-Schutz, Status/Schutz), greift der Taunt nicht; bietet der Effekt nur Helden an, auch nicht. Eigene Ziele des Wählenden bleiben wählbar.
+* **Umsetzung:** `promptEffectTarget` (der Flaschenhals, durch den auch `ctx.promptTarget` läuft) wendet den Taunt jetzt selbst an (`engine.markiereTauntGesperrte` → dieselbe Auslegung wie `_applyForcesTargetingFilter`: Reichweite „Seite des Spötters" (seit Entscheidung 200, 26.12.2026, bei Hardy Slime/Horror Clown auch die eigenen Ziele), Dauer `forcesTargeting_untilTurn`, Ruhen bei Frost/Betäubung/Negation, `forcesTargeting_creaturesOnly`). Unterschied zu den drei älteren Wegen: die Liste wird **nicht beschnitten, sondern ausgegraut** (`ineligible`, v1294), und gerechnet wird nur über die **wählbaren** Ziele — „if possible": steht der Slime nicht in der Liste oder ist er selbst ausgegraut (Immunität, `untargetable_all`, Erst-Runden-Schutz, Status/Schutz), greift der Taunt nicht; bietet der Effekt nur Helden an, auch nicht. Eigene Ziele des Wählenden bleiben wählbar.
 * **Nicht doppelt:** `promptDamageTarget`/`promptMultiTarget` wenden den Taunt weiter selbst an und reichen `_tauntAngewandt: true` an `promptEffectTarget`; Truth-Seeing Eye (`_truthSeeingEye`) hebt ihn auf; in den inneren Fenstern (Umleitung `_inRedirectWindow`, Post-Target-Reaktion `_inPostTargetWindow`) greift er nicht (das Ziel des Effekts ist dort längst gewählt). Der Wählende ist der `playerIdx` — wählt der Slime-Besitzer selbst (Chain Lightning & Co.: der Gegner wählt unter seinen eigenen Zielen), gibt es keinen Taunt.
 * **Weiterer Weg:** `server.js` `doConfirmPotion` baute die Liste einer **erneut geöffneten** Zielwahl (nach `aborted`) mit `script.getValidTargets` neu auf, ohne `normalizeValidTargets` — dort wird der Taunt jetzt ebenfalls angewandt.
 * **Taunt-Umgehungen (Inventur):**
@@ -27769,6 +27771,7 @@ Neuer Text: „…whenever the equipped Hero is hit by a Spell, it heals for 100
 
 ### Jack, the Crooked Killer (4.12.2026)
 Held-Hook (`onHeroKO`/`onCreatureDeath`, Tryse-Vertrag `istDieserHeld`): nach einem Kill hängt Jack einen `_targetBlockers`-Eintrag `{ card, untilTurn, alle }` an sich (Frist = Beginn des eigenen nächsten Zuges, `gs.activePlayer === Kontrolleur ? turn + 1 : turn`). `alle: false` (Creature besiegt) sperrt nur gegnerische Creature-Effekte (`blocksTargeting`), `alle: true` (Held besiegt) jede Karte und jeden Effekt — auch die eigenen. **Neuer Vertrag `blocksOwnChoice(gs, engine, info)`** (nur für `_targetBlockers`-Skripte, Engine `heroBlocksOwnChoice`): gilt auch für den EIGENEN Wähler, den die Zielwähler (`promptDamageTarget`, `promptMultiTarget`, `promptEffectTarget`) sonst ungefiltert lassen. Beide Verträge kennen KEIN „anderes legales Ziel"-Ventil (Stealth-Gegenstück); `info.hit` (Treffen, Boiling Oil) ist nie gesperrt. Kunst nativ 76×51. Test: `test/jack-the-crooked-killer.test.js`.
+**Entscheidung 170 (Spielgestalter 26.12.2026):** im Zustand `alle` ist er auch für seinen eigenen Spieler von nichts wählbar: keine Ability, kein Equip, kein „Attach to a Hero", keine automatische Wahl bei nur einem Kandidaten — `engine.heldUnwaehlbar(seite, heroIdx)`. Weiter erlaubt ist, was nichts wählt: „Attach this card to the user", „this Hero", „the corresponding Hero".
 
 ### Loot the Princess (5.12.2026)
 Attack wie Thieving Strike (Schlag = aktuelle ATK, Ziel Held/Creature), danach optional (`cancellable`) die Beute: ein Artifact oder ein angehängter Spell eines vom Gegner kontrollierten Helden, den der Nutzer tragen kann (`istUmhaengbaresEquip`/`darfAn`/`umhaengFreieZonen`, nichts wird bezahlt) → `engine.actionTransferAttachment`. Bild: `play_zone_animation { type: 'loot_snatch', owner, heroIdx, zoneSlot, nachOwner, nachHeroIdx }` am Beute-Platz (`public/app-fx-85.jsx`: schwarzer Handschuh greift zu und trägt die Beute zum Nutzer; `onZoneAnim` löst `nachOwner/nachHeroIdx` zu `nachDx/nachDy` auf; Engine wartet 520 ms bis zum Zugriff, dann fliegt die Karte), danach `loot_stow` (Funkeln) beim Nutzer. Klänge: `ZONE_ANIM_SFX.loot_snatch`/`loot_stow`.
@@ -29787,7 +29790,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **„All damage … would take is negated"** (reiner Schadensschutz am Hero): in `beforeDamage` nur `ctx.setAmount(0)`, nie `ctx.cancel()` — `cancel` verwirft den ganzen Treffer samt Freeze/Stun (Lunatic Golem).
 * **Cybug-Treibstoff** (`cybugKosten`): liegt er auf der Hand und im Deck, wählt der Spieler (Pflichtwahl, die Surprise ist schon aufgedeckt); CPU: Hand.
 * **`remainingCharges`/`chargesPerTurn`**: jede „up to N times per turn"-Karte trägt eins davon (jetzt auch Mut-Ant Soldier, Hydra, Hammer Horse, Pyraga, Sparrow, Tryse).
-* **`goldStateRule(engine, pi, info)`**: `info.vorher` = Gold zu Beginn dieser Zahlung (mit Zahlungsanker), neben `ausgabe: true` (Kent: aus dem Minus bezahlt = kein Kents-Kredit, keine Nachwirkung).
+* **`goldStateRule(engine, pi, info)`**: `info.vorher` = Gold zu Beginn dieser Zahlung (mit Zahlungsanker), neben `ausgabe: true` (Kent: aus dem Minus bezahlt = kein Kents-Kredit, keine Nachwirkung), `info.selbstKredit` = die Karte überzieht nach eigenem Text (Damage Fees: nie Kents Kredit).
 * **Eigene Ziellisten für „target(s)"** filtern Support-Karten mit `engine.istTarget(inst)` (Puppets zählen, Pollution Tokens nicht), nie mit `hasCardType(cd, 'Creature')`; Extra Life (Trial of Coolness) greift auch bei zerstörten Puppets.
 * **Zustands-Abgleiche, die einem Hero einen Status geben** („while …, that Hero is Poisoned"), lassen besiegte Heroes aus (sonst feuert `onStatusApplied` für eine Leiche) und hören dafür `onHeroRevive`.
 * **`stufeUnerhoehbar(cardData)`** (Skript-Vertrag, Trial of Knowledge; gelesen über `_level-bump-shared.stufeUnerhoehbar(engine, link)`): „cannot be increased by other effects" — Stufen-Erhöher werden nicht angeboten und bewirken nichts.
@@ -29860,6 +29863,7 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **„Komplett nutzlos" bei Spells mit gerechneter Wirkung:** Betrag 0 = grau (Energy Drain über `engine.heilungOhneWirkung`, Memory Blast, End of the Future, Divine Gift of Fire, Great Offensive über `kreaturWiederholungMoeglich`).
 * **`istGebaut(name)`** (`_loader.js`): ist die Karte spielfertig, auch ohne eigenes Skript (Zauberschulen, Interference, Bird, Robird, Spices, Asriel, Megu, Zamorin, Greatmaw Siren)? Für „from outside the game"/„a copy of any Creature" (Chuck the Storyteller, Crestina, Omikron) nie `loadCardEffect(name)` als Filter. Neue Karte ohne Skript: in `OHNE_SKRIPT` eintragen (`test/abschluss-n23` „ausserhalb" meldet sie).
 * **`reagiertAufEigeneReaktion: true`** trägt jetzt auch Stealthy Pursuit („when one of your Heroes performs …" meint auch die eigene Reaction, die ein Zielfenster beantwortet hat).
+* **Gerrymander entscheidet nie, OB der Gegner eine Reaction aus der Hand spielt oder eine Surprise aktiviert** (Entscheidung 171, Spielgestalter 26.12.2026), auch wenn ihr Text „you may" sagt: neue Fenster tragen `_handReactionWindow: true` bzw. `gerrymanderEligible: false`. Ausnahme `reaktionOhneWirker` („you may discard this card from your hand to …"). Yolomungandr (Heroes ODER Creatures), Harpthenean War Counselor und Dante (ihre zwei Wege) entscheidet er (172), die Art der Action nie (Blue-Ice Dragon, 173).
 * **`gerrymanderEligible: true`** gehört an JEDE Wahl zwischen Effekten („choose one of the following", „… OR …", auch über `waehlePfad(…, prompt)`) und an jedes „you may"-Ja/Nein ohne `showCard`; nicht an Mengen-, Quellen- und Zielfragen, und nie an „diese Handkarte jetzt spielen?" (verrät die Hand).
 * **„heal its HP completely" beim Aufstieg** ist eine Heilung: `onAscendEffect` mit `engine.actionHealHero` (Champion, the Eye of the Storm), nie `hp = maxHp`; `performAscension` gibt auch bei `ignoreMaxHpReduction` nur den Aufstiegszuschlag.
 * **`actionReviveHero(…, { ueberMaxHp })`** überschreitet nie eine feste Obergrenze (`hero.maxHpCapped`).

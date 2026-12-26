@@ -328,7 +328,7 @@ module.exports = {
         confirmLabel: '❄️ Additional Action (no effect this turn)',
         cancelLabel: engine.spielBezahlung(pi, CARD_NAME)?.held ? '⚔️ Use this Hero\'s free summon (may use its effect this turn)' : '⚔️ Use your Action (may use its effect this turn)',
         cancellable: true,
-        gerrymanderEligible: true,
+        gerrymanderEligible: false,   // die Art der Action bestimmt immer der Beschwörer (Entscheidung 173)
         // CPU-Lernkanal: der Preis ist Tempo (kein Effekt im Beschwörungszug).
         ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'tempo' }),
       });

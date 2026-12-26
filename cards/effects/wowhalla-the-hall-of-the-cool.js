@@ -40,6 +40,9 @@ module.exports = {
   // onTurnEnd / onCardLeaveZone fire once placed.
   activeIn: ['hand', 'area'],
 
+  // Zugende: erst Wowhallas neue Karte, dann rechnet Yolomungandr mit dem Stack (Entscheidung 186, Spielgestalter 26.12.2026).
+  hookPriority: { onTurnEnd: 1 },
+
   // ── CPU: Confirm-Prompts pauschal bejahen (Barker-Bugklasse) ──────
   // onCardLeaveZone-Confirm (Coolness-Stack-Zufuhr), Gratis-Ressource.
   cpuResponse(engine, kind, promptData) {

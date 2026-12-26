@@ -57,7 +57,8 @@ function nutzerVon(ctx, engine, pi) {
 /** Andere lebende Helden, die `pi` kontrolliert. */
 function zielHelden(engine, pi, nutzer) {
   return engine.heroesControlledBy(pi)
-    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !(physOwner === nutzer.seite && heroIdx === nutzer.heroIdx))
+    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !(physOwner === nutzer.seite && heroIdx === nutzer.heroIdx)
+      && !engine.heldUnwaehlbar(physOwner, heroIdx))   // Jack nach einem Hero-Kill (Entscheidung 170)
     .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, hero }));
 }
 
@@ -89,7 +90,7 @@ function bewegbareKarten(engine, pi, nutzer, ziel) {
   return engine.cardInstances
     .filter(c => c.zone === 'support' && engine.physicalSide(c) === nutzer.seite && c.heroIdx === nutzer.heroIdx && c.zoneSlot >= 0)
     .filter(c => verschiebbar(engine, c) && (istUmhaengbaresEquip(engine, c)
-      ? darfAn(engine, c, ziel.seite, ziel.heroIdx)                                                                          // W50a: Equips wie bei der Fridge (die bewegte Karte zählt bei „1 X je Held" nicht mit)
+      ? darfAn(engine, c, ziel.seite, ziel.heroIdx, pi)                                                                          // W50a: Equips wie bei der Fridge (die bewegte Karte zählt bei „1 X je Held" nicht mit)
       : engine.canEquipCardToHero(c.name, ziel.seite, ziel.heroIdx, engine.ausruestOpts(c))))                               // W14b (Q153)
     .sort((a, b) => a.zoneSlot - b.zoneSlot);
 }

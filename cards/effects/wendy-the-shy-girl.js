@@ -46,6 +46,7 @@ async function handAngebot(ctx) {
     type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
     message: `${ctx.bewegtName} went back to your hand. Summon ${CARD_NAME} from your hand as an additional Action?`,
     confirmLabel: '🙈 Summon!', cancelLabel: 'No', cancellable: true,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
   });
   if (!engine._confirmSaidYes(ja)) return;
   const ok = await sofortAusHandBeschwoeren(engine, pi, CARD_NAME, {

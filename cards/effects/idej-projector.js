@@ -53,7 +53,7 @@ function projectionSources(ps, engine, pi) {
  */
 function eligibleIdejHeroes(engine, pi) {
   return engine.heroesControlledBy(pi)
-    .filter(({ physOwner, heroIdx, hero }) => hero.hp > 0 && isIdejHero(hero.name, engine)
+    .filter(({ physOwner, heroIdx, hero }) => hero.hp > 0 && isIdejHero(hero.name, engine) && !engine.heldUnwaehlbar(physOwner, heroIdx)
       && (physOwner === pi || engine.kontrollRechte(physOwner, heroIdx).ausruesten)
       && freeSupportSlots(engine.gs.players[physOwner], heroIdx).length > 0)
     .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, name: hero.name }));
