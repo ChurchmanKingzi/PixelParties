@@ -99,7 +99,10 @@ function buildAreaGallery(ps, cardDB, engine, pi) {
 }
 
 module.exports = {
+  // „from your deck, HAND or discard pile“: unter Knight of Kings [B] bleibt die Hand (`buildAreaGallery` lässt gesperrte Stapel weg) — keine pauschale Stapel-Sperre des Loaders.
+  blockedByPileLock: false,
   isPotion: true,
+  blockedByPileLock: false,   // holt die Area auch von der HAND; Deck und Ablage fallen unter der Stapel-Sperre schon in `buildAreaGallery` weg
 
   // Defer the card reveal until AFTER the player has picked an Area,
   // matching Monster in a Bottle. The opponent sees "Planet in a Bottle"
@@ -165,7 +168,7 @@ module.exports = {
     // ── Step 3: Remove the chosen Area from its source pile ──
     let found = false;
     if (chosenSource === 'hand') {
-      const idx = (ps.hand || []).indexOf(chosenName);
+      const idx = engine.handkopieMitStufe(pi, chosenName, { maxStufe: 3 });
       if (idx >= 0) { engine.takeFromPileSync(ps, 'hand', idx); found = true; }
     } else if (chosenSource === 'deck') {
       const _taken_idx = await engine.takeFromPile(ps, 'deck', chosenName, { source: 'planet-in-a-bottle' });   // v820: Stapel-Schicht
@@ -199,20 +202,7 @@ module.exports = {
     // Crack's approach for max compatibility with every existing Area.
     const newInst = engine._trackCard(chosenName, pi, 'hand', -1, -1);
 
-    await engine.runHooks('onPlay', {
-      _onlyCard: newInst,
-      playedCard: newInst,
-      cardName: chosenName,
-      zone: 'hand',
-      heroIdx: -1,
-      _skipReactionCheck: true,
-    });
-
-    // Safety fallback: if the Area has no self-placement onPlay hook,
-    // place it directly. Well-written Areas handle this themselves.
-    if (newInst.zone !== 'area') {
-      await engine.placeArea(pi, newInst);
-    }
+    await engine.areaInsSpielBringen(pi, newInst);
 
     engine.log('planet_in_a_bottle', {
       player: ps.username,

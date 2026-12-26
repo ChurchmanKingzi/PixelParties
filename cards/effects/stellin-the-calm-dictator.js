@@ -36,7 +36,7 @@
 //  wrong inside the chained 3-card hand path).
 // ═══════════════════════════════════════════
 
-const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, kreaturZonenZahl, jeNameEinmal } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
 
@@ -45,12 +45,13 @@ const ATTACHABLE   = 'Stellan, the Calm Cat';
 const HOPT_KEY     = '_stellinTriggeredThisTurn';
 const MAX_FROM_HAND = 3;
 
-function alreadyTriggered(card) {
-  return !!(card?.counters && card.counters[HOPT_KEY]);
+/** Zugstempel statt Löschen in `onTurnStart`: der Hook läuft bei einer eingefrorenen/negierten Stellin nicht. */
+function alreadyTriggered(card, gs) {
+  return card?.counters?.[HOPT_KEY] === gs.turn;
 }
-function markTriggered(card) {
+function markTriggered(card, gs) {
   if (!card.counters) card.counters = {};
-  card.counters[HOPT_KEY] = true;
+  card.counters[HOPT_KEY] = gs.turn;
 }
 function refundTrigger(card) {
   if (card?.counters) delete card.counters[HOPT_KEY];
@@ -70,7 +71,7 @@ function firstFreeSlot(ps, heroIdx) {
 function totalFreeSlotsOnSide(engine, pi) {
   let n = 0;
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0) continue;
+    if (!hero?.name || hero.hp <= 0 || engine.isSupportZoneLocked(physOwner, hi, { via: 'place' })) continue;
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [];
     for (let z = 0; z < kreaturZonenZahl(zones); z++) {
       if ((zones[z] || []).length === 0) n++;
@@ -99,7 +100,7 @@ function isHostable(engine, pi, heroIdx, cardData, physOwner = pi) {
   if (hero.hp <= 0) return false;
   const s = hero.statuses || {};
   // Welle 12 (Al): ein bloss Effekt-negierter Held beschwoert normal; harte Form (Abilities negiert) -> nur Stufe 0 ueber `heroMeetsLevelReq`.
-  if (s.frozen || s.stunned || s.bound || s.webbed) return false;
+  if (s.frozen || s.stunned || s.bound || s.webbed || s.berserked) return false;
   // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte): eine freie ODER — mit Alice-Teilung des Beschwoerers — die Zone einer
   // GLEICHNAMIGEN Creature (`engine.beschwoerZonenFuer`).
   if (firstFreeSlot(ps, heroIdx) < 0 && !(cardData.name && engine.hatBeschwoerZone(pi, cardData.name, { seite: physOwner, heroIdx, nurBasis: true, namedHeroesOnly: true }))) return false;
@@ -134,7 +135,7 @@ function levelZeroCreatureNames(engine, playerIdx, source) {
     if (!cd || !isSummonablePileCreature(cd, cn)) continue;
     if (engine.getSummonBlockedFor?.(playerIdx, cn)) continue;   // Grinning Cat auf der Hand, Greatmaw Remora
     const raw = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Level-0-Kreaturen)
-    if (raw === 0) { seen.add(cn); result.push(cn); continue; }
+    if (raw === 0 && source === engine.gs.players[playerIdx]?.mainDeck) { seen.add(cn); result.push(cn); continue; }   // auf der Hand kann sie höher stehen (Inconspicuous Lawn Gnome)
     const reduced = engine.kreaturStufeIn(playerIdx, cn, source === engine.gs.players[playerIdx]?.mainDeck ? 'deck' : 'hand');
     if (reduced === 0) { seen.add(cn); result.push(cn); }
   }
@@ -228,7 +229,7 @@ async function runStellinEffect(ctx) {
   // Gleiche Galerie wie bisher (Mehrfachwahl), aber mit den Karten beider Quellen und ihrem Herkunftsabzeichen (HAND / DECK). Quellensperre: wählt man eine Karte aus dem Deck,
   // ist alles andere ausgegraut (es bleibt bei EINER); wählt man eine aus der Hand, ist das Deck ausgegraut und man darf bis zu `handCap` Karten aus der Hand nehmen.
   const freeSlotsTotal = totalFreeSlotsOnSide(engine, pi);
-  const handCap = Math.min(MAX_FROM_HAND, handEligible.length, require('./_alice-shared').sharingActive(gs, pi) ? MAX_FROM_HAND : freeSlotsTotal);   // W63a: mit Alice-Teilung begrenzt die Zahl freier Zonen nicht
+  const handCap = Math.min(MAX_FROM_HAND, jeNameEinmal(handEligible).length, require('./_alice-shared').sharingActive(gs, pi) ? MAX_FROM_HAND : freeSlotsTotal);   // W63a: mit Alice-Teilung begrenzt die Zahl freier Zonen nicht
   const hostable = (cn) => { const cd = cardDB[cn]; return !!cd && anyHostHero(engine, pi, cd); };   // Kontrolle statt Seite (Styx 28.9.)
   const handWahl = handEligible.filter(hostable);
   const deckWahl = deckEligible.filter(hostable);
@@ -238,7 +239,7 @@ async function runStellinEffect(ctx) {
       ...deckWahl.slice().sort((x, y) => x.localeCompare(y)).map(cn => ({ name: cn, source: 'deck', count: countCopies(ps.mainDeck, cn) })),
     ],
     maxJeQuelle: { ...(handWahl.length > 0 ? { hand: Math.max(1, handCap) } : {}), ...(deckWahl.length > 0 ? { deck: 1 } : {}) },
-    title: CARD_NAME,
+    title: CARD_NAME, verschiedeneNamen: true,
     description: `Choose up to ${Math.max(1, handCap)} Level 0 Creature${handCap > 1 ? 's' : ''} with different names from your hand — or 1 from your deck — to summon. You'll pick a Hero for each.`,
     confirmLabel: '✨ Summon!',
     confirmClass: 'btn-success',
@@ -274,14 +275,14 @@ async function runStellinEffect(ctx) {
       if (!hookExtras) continue;
       if (!engine._rxQuelleFuer(ps, cardName)) continue;   // Hand oder Crestinas Vorrat
       if (!platzOk(engine, pi, seite, heroIdx, slot, cardName)) continue;   // Kosten koennen den Platz belegt haben (W63a: frei oder geteilt)
-      const res = await engine.actionPlaceCreature(cardName, pi, heroIdx, slot, {
+      const res = await engine.mitAktionspreis(seite, heroIdx, () => engine.actionPlaceCreature(cardName, pi, heroIdx, slot, {
         heldSeite: seite,   // Kontrolle statt Seite (Styx 28.9.)
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
         hookExtras,
         animationType: 'summon',
-      });
+      }));
       if (res?.inst) {
         placed++;
         await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, cardName, res.inst, seite);   // „as additional Actions" (wie Vullary)
@@ -312,12 +313,12 @@ async function runStellinEffect(ctx) {
     return false;
   }
   // Kontrolle statt Seite (Styx 28.9.): Feldseite = physische Seite des Helden.
-  const summonRes = await engine.summonCreatureWithHooks(chosenName, seite, heroIdx, slot, {
+  const summonRes = await engine.mitAktionspreis(seite, heroIdx, () => engine.summonCreatureWithHooks(chosenName, seite, heroIdx, slot, {
     ...(seite !== pi ? { controller: pi } : {}),
     source: CARD_NAME,
     countAsSummon: false,
     hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
-  });
+  }));
   if (!summonRes) {
     engine.returnToPile(ps, 'deck', chosenName);   // v1393 (mischt)
     return false;
@@ -381,10 +382,6 @@ module.exports = {
     // A07-05: der angelegte Held folgt der Kreatur in die Ablage, wenn sie ohne Schadens-Tod geht.
     onCardLeaveZone: heldFolgtAbgang,
 
-    onTurnStart: (ctx) => {
-      refundTrigger(ctx.card);
-    },
-
     /**
      * Trigger: THIS Stellin took damage in the just-resolved batch and
      * survived. Stellin dying is naturally suppressed because runHooks
@@ -400,7 +397,7 @@ module.exports = {
      */
     afterCreatureDamageBatch: (ctx) => {
       if (!ctx.card.counters?.attachedHero) return;
-      if (alreadyTriggered(ctx.card)) return;
+      if (alreadyTriggered(ctx.card, ctx._engine.gs)) return;
       if ((ctx.card.counters?.currentHp || 0) <= 0) return;
 
       const entries = ctx.entries || [];
@@ -416,10 +413,10 @@ module.exports = {
       // Reserve up front so a re-entrant batch can't slip a second
       // trigger through this one's prompt window. Refund on cancel
       // or if Stellin died before the deferred summon ran.
-      markTriggered(ctx.card);
+      markTriggered(ctx.card, ctx._engine.gs);
       const card = ctx.card;
       ctx._engine._deferredReactionSummons.push(async () => {
-        if ((card.counters?.currentHp || 0) <= 0) {
+        if ((card.counters?.currentHp || 0) <= 0 || ctx._engine.isCreatureEffectSuppressed(card)) {   // auch: inzwischen betäubt/eingefroren (Entscheidung 156)
           refundTrigger(card);
           return;
         }

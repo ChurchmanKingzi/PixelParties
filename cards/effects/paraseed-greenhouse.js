@@ -34,6 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { kreaturZonenZahl } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   isParaseedCreature, heroHasParaseed, syncParaseedPoison,
@@ -46,6 +47,7 @@ const CARD_NAME = 'Paraseed Greenhouse';
 
 /** ALLE freien Zonen eines Helden (place: Heldenzustand egal). */
 function freieZonen(engine, pi, heroIdx) {
+  if (engine.isSupportZoneLocked(pi, heroIdx, { via: 'place' })) return [];   // Tri Fecta & Co. nehmen nichts auf
   const slots = engine.gs.players[pi]?.supportZones?.[heroIdx] || [];
   const anzahl = Math.max(3, slots.length);
   const out = [];
@@ -60,14 +62,13 @@ function pflanzZiele(engine, pi) {
   const ziele = [];
   // Kontrolle statt Seite (Styx 28.9.): „any Hero you control" — auch
   // uebernommene Helden der Gegenspalte; `owner` = physische Seite.
-  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name) continue;
+  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi, { auchGeloeschte: true })) {   // „place“: auch die Spalte eines gelöschten Heroes (Nr. 117)
     if (isAreaImmuneHero(engine, physOwner, hi)) continue;
     if (heroHasParaseed(engine, physOwner, hi)) continue;
     for (const si of freieZonen(engine, physOwner, hi)) {
       ziele.push({
         owner: physOwner, heroIdx: hi, slotIdx: si,
-        label: `${hero.name} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}`,
+        label: `${spaltenName(hero, hi)} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}`,
       });
     }
   }
@@ -94,13 +95,12 @@ function umzugsZiele(engine, ausserHost, inst = null) {
     const ps = engine.gs.players[pi];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
-      if (!hero?.name) continue;
       if (ausserHost && ausserHost.owner === pi && ausserHost.heroIdx === hi) continue;
       if (isAreaImmuneHero(engine, pi, hi)) continue;
       for (const si of freieZonen(engine, pi, hi)) {
         ziele.push({
           owner: pi, heroIdx: hi, slotIdx: si,
-          label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${hero.name}`,
+          label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${spaltenName(hero, hi)}`,
         });
       }
       // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"): mit Alice-Teilung des Zielspielers
@@ -111,7 +111,7 @@ function umzugsZiele(engine, ausserHost, inst = null) {
           const tiefe = (ps.supportZones[hi][si] || []).length;
           ziele.unshift({
             owner: pi, heroIdx: hi, slotIdx: si, shared: true, stackDepth: tiefe,
-            label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${hero.name} (×${tiefe})`,
+            label: `${engine.gs.players[pi]?.username || 'P' + pi} — ${spaltenName(hero, hi)} (×${tiefe})`,
           });
         }
       }
@@ -129,7 +129,7 @@ function umzugsZiele(engine, ausserHost, inst = null) {
 function kannPflanzen(engine, pi) {
   const ps = engine.gs.players[pi];
   if (ps?.handLocked || deckAusgangGesperrt(engine, pi)) return false;
-  return (ps?.mainDeck || []).some(n => isParaseedCreature(n, engine))
+  return (ps?.mainDeck || []).some(n => isParaseedCreature(n, engine) && !engine.getSummonBlockedFor(pi, n))   // „place" ist Beschwörung: unter einer Sperre bleibt nur der Umzug
     && pflanzZiele(engine, pi).length > 0;
 }
 
@@ -142,7 +142,7 @@ function kannUmziehen(engine) {
 
 async function pflanzen(engine, pi) {
   const ps = engine.gs.players[pi];
-  const kandidaten = [...new Set((ps.mainDeck || []).filter(n => isParaseedCreature(n, engine)))];
+  const kandidaten = [...new Set((ps.mainDeck || []).filter(n => isParaseedCreature(n, engine) && !engine.getSummonBlockedFor(pi, n)))];
   if (kandidaten.length === 0) return true;                  // Kosten sind bezahlt
 
   const gewaehlt = kandidaten.length === 1 ? kandidaten[0]
@@ -301,7 +301,7 @@ module.exports = {
     const wahl = await waehlePfad(engine, pi, [
       { id: 'plant', label: '🌱 Search a "Paraseed" and plant it', offen: pflanzbar },
       { id: 'move', label: '🪴 Move "Paraseeds" to other Heroes', offen: umziehbar },
-    ], { title: CARD_NAME, description: 'Discard 1 card from your hand to use the Greenhouse.', cancellable: true });
+    ], { title: CARD_NAME, description: 'Discard 1 card from your hand to use the Greenhouse.', cancellable: true, gerrymanderEligible: true });
     if (wahl.abgebrochen || wahl.keiner) return false;
     const modus = wahl.id;
 

@@ -69,7 +69,7 @@ function eligibleFromDeck(engine, pi, nestInst = null) {
     if (!cd) continue;
     if (!isPileCreature(cd)) continue;
     if (isArtifactCreature(cd)) continue;
-    if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
+    if (engine.kreaturStufeIn(pi, cn, 'deck') > MAX_LEVEL) continue;
     const skript = loadCardEffect(cn);
     // W16d (C03-11): „cannot be summoned from anywhere, except your hand" (Ifrit) - das Nest beschwört aus dem Deck.
     if (skript?.summonOnlyFromHand) continue;
@@ -86,6 +86,13 @@ function eligibleFromDeck(engine, pi, nestInst = null) {
   return [...zaehler.entries()]
     .map(([name, count]) => ({ name, source: 'deck', count }))
     .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** Gegenseitige Marken: die Kreatur weiß, was unter ihr liegt (Hover im Client), das Nest, welche Instanz auf ihm liegt. Nur, wenn sie wirklich auf seinem Platz gelandet ist. */
+function decken(engine, nestInst, neu) {
+  if (!neu || neu.heroIdx !== nestInst.heroIdx || neu.zoneSlot !== nestInst.zoneSlot || engine.physicalSide(neu) !== engine.physicalSide(nestInst)) return;
+  (neu.counters = neu.counters || {})._nestedUnder = CARD_NAME;
+  nestInst.counters._nestCoverId = neu.id;
 }
 
 module.exports = {
@@ -192,6 +199,10 @@ module.exports = {
       engine.returnToPile(ps, 'deck', chosen, deckIdx);   // W66b: exakt an seine Stelle zurück
       return false;
     }
+    // Die Marken stehen VOR dem Einsatz-Effekt: wandert die Kreatur dabei weiter (Plant Golem, Hot Skull Potato) oder geht sie sofort wieder (Cute Cat), taucht das Nest
+    // genau dann auf (`_surfaceNestedUnder`) — an seinem Platz, nie hinter der Kreatur her (sein Name liegt ja noch hier, es gäbe das Nest sonst zweimal).
+    kernOpts._ohneHero = true;   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
+    kernOpts._vorHooks = (neu) => decken(engine, inst, neu);
     const res = await engine.summonCreatureWithHooks(chosen, feld, heroIdx, zoneSlot, kernOpts);
 
     if (!res?.inst) {
@@ -204,23 +215,8 @@ module.exports = {
       return false;
     }
 
-    // Landete die Kreatur wider Erwarten woanders (ein Cross-Side-Hinweis
-    // oder eine Umleitung koennte den Platz verschieben), zieht das Nest
-    // mit: es liegt per Definition unter DIESER Karte. Sonst zeigte der
-    // Abgleich sofort „nichts liegt oben" und holte das Nest wieder hoch.
-    if (res.actualSlot != null && res.actualSlot !== zoneSlot) {
-      inst.zoneSlot = res.actualSlot;
-    }
-    if (res.inst.heroIdx !== inst.heroIdx) {
-      inst.heroIdx = res.inst.heroIdx;
-      inst.zoneSlot = res.inst.zoneSlot;
-    }
-
-    // Gegenseitige Marken: die Kreatur weiss, was unter ihr liegt (der
-    // Client liest genau das fuer die Hover-Darstellung), das Nest
-    // weiss, welche Instanz auf ihm liegt.
-    res.inst.counters._nestedUnder = CARD_NAME;
-    inst.counters._nestCoverId = res.inst.id;
+    if (inst.zone === ZONES.NESTED && !inst.counters._nestCoverId) decken(engine, inst, res.inst);   // Weg ohne `_vorHooks`
+    await nest.reconcile(engine, inst);   // liegt nichts (mehr) oben, ist das Nest sofort wieder da
 
     engine.shuffleDeck(pi, 'main');
     engine._broadcastEvent('deck_search_add', { cardName: chosen, playerIdx: pi });
@@ -262,8 +258,10 @@ module.exports = {
       if (inst.zone !== ZONES.NESTED) return;
       const pi = inst.controller ?? inst.owner;
 
-      const oben = nest.coveringInstance(engine, inst);
-      if (oben) {
+      // „any Creature placed on top": von oben nach unten — auf dem aufgelegten Nest kann selbst wieder eine Kreatur liegen.
+      const stapel = [];
+      for (let c = inst, o; stapel.length < 20 && (o = nest.coveringInstance(engine, c)); c = o) stapel.unshift(o);
+      for (const oben of stapel) {
         await engine.showTriggeredEffect(CARD_NAME);
         engine.log('nest_cleared', {
           player: engine.gs.players[pi]?.username,

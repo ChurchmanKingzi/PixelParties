@@ -31,11 +31,17 @@ const { sendables, abilityCardCount, sendCardsLoop } = require('./_ability-cost-
 const CARD_NAME = 'Memory Wipe';
 const HOECHSTENS = 3;
 
+/** Ein Hero ohne abwerfbare Ability ist kein Ziel: die Karte bliebe an ihm wirkungslos. */
+const hatAbilities = (engine, t) => abilityCardCount(sendables(engine, t.owner, t.heroIdx).abilities) > 0;
+
 module.exports = {
   requiresTarget: true,
   activeIn: ['hand'],
   // ★★ ENTKOPPELTE BILDER (CARD_API): auch bei Negation sichtbar.
   spellVisual: { impact: { type: 'memory_wipe' }, impactMs: 600 },
+
+  /** Kein lebender gegnerischer Hero mit einer Ability: die Karte wäre wirkungslos. */
+  spellPlayCondition: (gs, pi, engine) => !engine || engine.getControlledHeroTargets(engine.opponentOf(pi)).some(t => hatAbilities(engine, t)),
 
   hooks: {
     onPlay: async (ctx) => {
@@ -49,6 +55,7 @@ module.exports = {
       const ziel = await ctx.promptDamageTarget({
         side: 'enemy',
         types: ['hero'],
+        condition: (t) => hatAbilities(engine, t), dimUnmetCondition: true,
         damageType: null,
         dealsDamage: false,
         title: CARD_NAME,
@@ -100,6 +107,7 @@ module.exports = {
       }); } finally { engine.endDestroyScope(); }
       engine.log('memory_wipe', { player: gs.players[pi]?.username, hero: held.name, sent: erg.abilitiesSent });
       engine.sync();
+      if (erg.abilitiesSent > 0) await engine.meldeHeldBetroffen(held, { sourceOwner: pi, source: CARD_NAME });
     },
   },
 

@@ -73,7 +73,7 @@ module.exports = {
       const n = anzahlFuer(engine, pi, heroIdx);
 
       // Der Zauber verlässt die Hand JETZT in die Ablage (sonst bietet er sich selbst an und die Landeplätze der gezogenen Karten springen).
-      const weg = await engine.aufloesenderSpellInDieAblage(pi);
+      const weg = await engine.aufloesenderSpellInDieAblage(pi, CARD_NAME);
       if (weg) await engine._delay(150);
 
       engine._broadcastEvent('play_zone_animation', {

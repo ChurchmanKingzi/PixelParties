@@ -100,12 +100,8 @@ module.exports = {
       // except other copies of Letter of Misinformations (per card
       // text). Indices are stable across the picking loop because
       // we DEFER the splice until after all picks are made.
-      const eligibleIndices = [];
-      for (const i of engine._handIndizesOhneAufloesende(ops)) {   // ohne die Karte, die er gerade spielt (At the Source of the Light …)
-        if (ops.hand[i] === CARD_NAME) continue;
-        eligibleIndices.push(i);
-      }
-      if (eligibleIndices.length === 0) return;
+      const waehlbar = () => engine._handIndizesOhneAufloesende(ops).filter(i => ops.hand[i] !== CARD_NAME);   // ohne die Karte, die er gerade spielt (At the Source of the Light …)
+      if (waehlbar().length === 0) return;
 
       // Reveal those slots on opp's side so the activator sees opp's
       // hand face-up for the duration of the picker. The client
@@ -120,11 +116,15 @@ module.exports = {
       // Wird negiert, entfaellt Ansehen UND Wegnehmen.
       if (await engine.checkHandInteractionReaction(oi, 'reveal',
             { byPi: pi, count: (ops.hand || []).length, sourceName: 'Letter of Misinformations' })) {
+        if (!gs.hoptUsed) gs.hoptUsed = {};
+        gs.hoptUsed[hoptKey] = gs.turn;   // auch negiert verbraucht („once per turn")
         engine.log('letter_of_misinformations_negated', { player: gs.players[pi]?.username });
         engine.sync();
         return;
       }
 
+      const eligibleIndices = waehlbar();   // Stand nach dem Fenster
+      if (eligibleIndices.length === 0) { engine.sync(); return; }
       if (!ops._revealedHandIndices) ops._revealedHandIndices = {};
       const revealedKeysAdded = [];
       for (const idx of eligibleIndices) {
@@ -184,14 +184,14 @@ module.exports = {
         const existing = engine._findHandInstanceAt(oi, idx);
         engine.takeFromPileSync(ops, 'hand', idx);
         if (existing) engine._untrackCard(existing.id);
-        const inst = await engine.handZugangFenster(ps, cardName, { source: CARD_NAME, originalOwner: herkunft });
-        if (!inst) continue;   // Vampire on Fire: gelöscht statt hinzugefügt
-        const newHandIdx = ps.hand.length - 1;
+        const inst = await engine.handZugangFenster(ps, cardName, { von: 'gegnerHand', source: CARD_NAME, originalOwner: herkunft });
+        if (!inst) continue;
+        const newHandIdx = Math.max(0, engine.handPlatzVon(pi, cardName, inst));   // nicht das Handende: Albrecht kann beim Zugang schon gezogen haben
         inst.originalOwner = herkunft;
         engine._broadcastEvent('play_pile_transfer', {
           fromOwner: oi, toOwner: pi, cardName,
           from: 'hand', to: 'hand',
-          toHandIdx: newHandIdx, finalHandSize: newHandIdx + 1,
+          toHandIdx: newHandIdx, finalHandSize: ps.hand.length,
         });
         genommen.push(cardName);
         engine.log('letter_take', { player: ps.username, card: cardName });

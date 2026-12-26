@@ -39,6 +39,10 @@
 //  target on the board does NOT count as targeting
 //  the host" convention.
 //
+//  „Is chosen": ein Treffer am Angreifer, der ihn nicht wählt (Firewall, Booby Trap,
+//  Tharxian Horse, Aquatic Spear: `ohneWahl` am Schaden), öffnet Flooding nicht
+//  (Entscheidung 145, Spielgestalter 26.12.2026).
+//
 //  Telekinesis can't activate Flooding — there'd
 //  be no Attack/Spell to negate (same opt-out as
 //  Frost Rune / Magic Mirror).

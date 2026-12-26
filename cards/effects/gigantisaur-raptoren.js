@@ -23,53 +23,35 @@ const {
 
 const { drawBlockedFor } = require('./_draw-block-shared');
 const { canShareInto, geteiltZuerst } = require('./_alice-shared');
+const { heroAgiert } = require('./_summon-eligibility');
 const { getResolvingHandIndex } = require('./_hand-resolve');
+const { mitEigenerAufloesung } = require('./_hand-resolve');
 const CARD_NAME = 'Gigantisaur Raptoren';
 
 /**
- * Distinct (heroIdx, slotIdx) pairs Raptoren's controller can host a
- * given Gigantisaur Creature on RIGHT NOW. Filters: alive Hero, not
- * Frozen/Stunned, meets the card's level requirement, slot is empty,
- * and the chained creature's OWN `canSummon` allows this hero.
- *
- * The per-Hero `canSummon` consult is what lets King Trex target a
- * Gigantisaur-hosting Hero through Raptoren — Trex's relaxed gate
- * permits the host (auto-sacrificing the resident Gigantisaur in
- * beforeSummon), while the rest of the archetype keeps the strict
- * "1 Gigantisaur per Hero" rule via `gigantisaursCanSummon`. Without
- * this, Raptoren's local filter hardcoded the strict rule and the
- * Trex carve-out never applied here.
+ * Plätze `{ owner, heroIdx, slotIdx, shared? }` (`owner` = Brettseite), auf die Raptorens Kontrolleur `pi` diese Gigantisaur Creature JETZT beschwören kann.
+ * Spielgestalter 24.12.2026: genau die Heroes, die denselben AKTUELLEN Kontrolleur haben wie Raptoren — auch übernommene der Gegenspalte, keine abgegebenen.
+ * `isCreatureSummonable` fragt die Regel der KREATUR („1 Gigantisaur per Hero"; King Trex darf auf einen besetzten Hero und opfert den Bewohner), nicht Raptoren.
  */
 function eligibleHostSlots(engine, pi, cardData) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return [];
   if (engine.getSummonBlockedFor(pi, cardData.name)) return [];
   if (engine.zusatzaktionGesperrt(pi)) return [];   // „as an additional Action": gesperrte Zusatzaktionen (Duigno, Mission ohne Ladung)
   const out = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const h = ps.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    // Kontrolle statt Seite (Styx 28.9.) — ein Held, den gerade der
-    // Gegner kontrolliert, ist kein „Hero you control". (Uebernommene
-    // Helden der Gegenspalte bewusst noch nicht: `beforeSummon` der
-    // nachgezogenen Gigantisaurier — Chimera-Abwurf, Trex-Opfer — liefe
-    // dort mit der Feldseite als `cardOwner`.)
-    if (engine.heroSideOf(pi, h) !== pi) continue;
-    if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
-    if (!engine.heroMeetsLevelReq(pi, hi, cardData)) continue;
-    // Per-creature canSummon check — handles the archetype's "1 per
-    // Hero" rule for most Gigantisaurs (via gigantisaursCanSummon)
-    // AND King Trex's relaxed "auto-sacrifice the resident" carve-
-    // out without Raptoren needing to know either rule itself.
-    if (!engine.isCreatureSummonable(cardData.name, pi, hi)) continue;
-    const zones = ps.supportZones?.[hi] || [[], [], []];
-    for (let z = 0; z < kreaturZonenZahl(zones); z++) {
-      if ((zones[z] || []).length === 0) out.push({ heroIdx: hi, slotIdx: z });
+  for (const { physOwner: owner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
+    if (!engine.kontrollRechte(owner, heroIdx).beschwoeren) continue;   // Charme: „It and its Support Zones are unaffected …"
+    if (!heroAgiert(hero)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound)
+    if (!engine.heroMeetsLevelReq(owner, heroIdx, cardData, owner !== pi ? { levelSourcePi: pi } : undefined)) continue;
+    if (!engine.isCreatureSummonable(cardData.name, owner, heroIdx)) continue;
+    const zones = engine.gs.players[owner].supportZones?.[heroIdx] || [[], [], []];
+    for (let slotIdx = 0; slotIdx < kreaturZonenZahl(zones); slotIdx++) {
+      if ((zones[slotIdx] || []).length === 0) out.push({ owner, heroIdx, slotIdx });
       // ★ Al 18.12.2026 (Alice-Teilung bei Effekt-Beschwörungen): auch die Zone einer GLEICHNAMIGEN Creature (Alice, the Transfer Student) zählt — VOR den freien (W63a).
-      else if (canShareInto(engine, pi, hi, z, cardData.name)) out.push({ heroIdx: hi, slotIdx: z, shared: true });
+      else if (canShareInto(engine, pi, heroIdx, slotIdx, cardData.name, owner)) out.push({ owner, heroIdx, slotIdx, shared: true });
+      // King Trex darf den Platz des Gigantisaurs einnehmen, den er opfert (Al 19.10.2026) — wie beim Spielen aus der Hand, auch bei vollem Brett.
+      else if (engine.handPlatzArt(pi, cardData.name, heroIdx, slotIdx, owner) === 'tausch') out.push({ owner, heroIdx, slotIdx, tausch: true });
     }
   }
-  return geteiltZuerst(out);
+  return [...geteiltZuerst(out.filter(h => !h.tausch)), ...out.filter(h => h.tausch)];   // Wurf auf den Hero nimmt den ersten Platz: freie vor Tauschplätzen
 }
 
 module.exports = {
@@ -155,13 +137,14 @@ module.exports = {
         // pick prompt below and round-trips `targetHeroIdx` /
         // `targetSlotIdx` directly in the prompt response. Clicking
         // (no drag) returns just `{cardName, handIndex}` — same
-        // path the click-only picker uses.
+        // path the click-only picker uses. Ziehen geht nur auf die eigene
+        // Brettseite; Zonen übernommener Heroes wählt der Klick (zonePick).
         const eligibleHostsByCardName = {};
         for (const cn of [...eligibleIndices.map(i => ps.hand[i]), ...vorratIndices.map(i => ps.creationZone[i])]) {
           if (eligibleHostsByCardName[cn]) continue;
           const cd = cardDB[cn];
           if (!cd) continue;
-          eligibleHostsByCardName[cn] = eligibleHostSlots(engine, pi, cd).map(h => ({
+          eligibleHostsByCardName[cn] = eligibleHostSlots(engine, pi, cd).filter(h => h.owner === pi).map(h => ({
             heroIdx: h.heroIdx, slotIdx: h.slotIdx,
           }));
         }
@@ -182,6 +165,8 @@ module.exports = {
         const ausVorrat = !!pick.fromCreation;
         if (ausVorrat && !vorratIndices.includes(chosenHandIdx)) return;
         const chosenName = ausVorrat ? ps.creationZone[chosenHandIdx] : ps.hand[chosenHandIdx];
+        const chosenInst = ausVorrat ? null : engine._findHandInstanceAt(pi, chosenHandIdx);   // genau die angeklickte Kopie
+        const handPlatz = () => { const i = chosenInst ? engine.handPlatzVon(pi, chosenInst.name, chosenInst) : -1; return i >= 0 ? i : ps.hand.indexOf(chosenName); };
         const chosenCd = cardDB[chosenName];
         if (!chosenCd) return;
 
@@ -197,7 +182,7 @@ module.exports = {
         }
         let slot = null;
         if (pick.targetHeroIdx != null && pick.targetSlotIdx != null) {
-          slot = hosts.find(h => h.heroIdx === pick.targetHeroIdx && h.slotIdx === pick.targetSlotIdx);
+          slot = hosts.find(h => h.owner === pi && h.heroIdx === pick.targetHeroIdx && h.slotIdx === pick.targetSlotIdx);
           if (!slot) {
             // Drop landed on a stale zone — fall back to the zone-pick.
           }
@@ -207,8 +192,8 @@ module.exports = {
             slot = hosts[0];
           } else {
             const zones = hosts.map(h => ({
-              heroIdx: h.heroIdx, slotIdx: h.slotIdx,
-              label: `${ps.heroes[h.heroIdx]?.name || 'Hero ' + (h.heroIdx + 1)} — Support ${h.slotIdx + 1}`,
+              owner: h.owner, heroIdx: h.heroIdx, slotIdx: h.slotIdx,
+              label: `${engine.gs.players[h.owner].heroes[h.heroIdx]?.name || 'Hero ' + (h.heroIdx + 1)} — Support ${h.slotIdx + 1}`,
             }));
             const zp = await engine.promptGeneric(pi, {
               type: 'zonePick',
@@ -221,7 +206,7 @@ module.exports = {
               if (anzahlWahl() >= 2) continue;
               return;
             }
-            slot = hosts.find(h => h.heroIdx === zp.heroIdx && h.slotIdx === zp.slotIdx) || hosts[0];
+            slot = hosts.find(h => h.owner === (zp.owner ?? pi) && h.heroIdx === zp.heroIdx && h.slotIdx === zp.slotIdx) || hosts[0];
           }
         }
 
@@ -233,23 +218,21 @@ module.exports = {
         // diff-detector animation bug where a rollback fired a
         // "fly in from opp's side" effect on whichever card the
         // hand-length diff happened to point at.
-        const nth = ausVorrat ? 1 : ps.hand.slice(0, chosenHandIdx + 1).filter(c => c === chosenName).length;
-        const prevResolving = ps._resolvingCard;
-        if (!ausVorrat) ps._resolvingCard = { name: chosenName, nth };
-
         let placed = null;
-        try {
+        const beschwoeren = async () => {
+          const absichtZurueck = slot.tausch ? engine.handPlatzAbsicht(pi, 'tausch', { heroIdx: slot.heroIdx, slotIdx: slot.slotIdx, heroOwner: slot.owner }) : null;
+          try {
           if (ausVorrat) {
             // 12.11.: aus Crestinas Vorrat — `summonFromCreation` uebernimmt Kosten-Abfrage, Flug und Abgang (scheitert sie, liegt die Karte wieder im Vorrat).
             placed = await engine.summonFromCreation(pi, chosenName, slot.heroIdx, slot.slotIdx, {
-              source: CARD_NAME, alsZusatzaktion: true,
+              source: CARD_NAME, alsZusatzaktion: true, ...(slot.owner !== pi ? { heldSeite: slot.owner } : {}),
               hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
             });
           } else {
             placed = await engine.summonCreatureWithHooks(
-              chosenName, pi, slot.heroIdx, slot.slotIdx,
+              chosenName, slot.owner, slot.heroIdx, slot.slotIdx,
               {
-                source: CARD_NAME, fromHand: true, alsZusatzaktion: true,
+                source: CARD_NAME, fromHand: true, alsZusatzaktion: true, ...(slot.owner !== pi ? { controller: pi } : {}),
                 hookExtras: {
                   _summonedBy: CARD_NAME,
                   _summonedAsAdditional: true,
@@ -257,16 +240,16 @@ module.exports = {
               },
             );
           }
-        } finally {
-          ps._resolvingCard = prevResolving;
-        }
+          } finally { absichtZurueck?.(); }
+        };
+        if (ausVorrat) await beschwoeren(); else await mitEigenerAufloesung(ps, chosenName, chosenHandIdx, false, beschwoeren);   // eine äußere, noch auflösende Karte bleibt daneben geschützt
 
         // Negiert (Off Duty): die Creature liegt schon an ihrem Ziel — die Handkarte (und der Effekt) sind trotzdem verbraucht.
         if (!placed && engine.raeumtNegiert(chosenName)) {
           if (!ausVorrat) {
-            const wegIdx = ps.hand.indexOf(chosenName);
+            const wegIdx = handPlatz();
             if (wegIdx >= 0) engine.takeFromPileSync(ps, 'hand', wegIdx);
-            const wegInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === chosenName);
+            const wegInst = engine.entnommeneHandinstanz(pi, chosenName);
             if (wegInst) engine._untrackCard(wegInst.id);
           }
           engine.sync();
@@ -285,11 +268,10 @@ module.exports = {
         // creature's beforeSummon discards) and untrack the hand inst.
         // Capture the post-splice hand index AS-WAS so the hand→board
         // flight animation below targets the correct source slot.
-        const realIdx = ausVorrat ? -1 : ps.hand.indexOf(chosenName);
+        const selbstGelegt = !!placed.selbstGelegt;   // King Trex im Platz des Geopferten: Handkopie, Flug und Landebild kamen mit dem Legen
+        const realIdx = ausVorrat || selbstGelegt ? -1 : handPlatz();
         if (realIdx >= 0) engine.takeFromPileSync(ps, 'hand', realIdx);
-        const handInst = ausVorrat ? null : engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'hand' && c.name === chosenName,
-        );
+        const handInst = ausVorrat || selbstGelegt ? null : engine.entnommeneHandinstanz(pi, chosenName);
         if (handInst) engine._untrackCard(handInst.id);
 
         // Visual: card flies from the hand slot to the destination
@@ -304,23 +286,23 @@ module.exports = {
         if (realIdx >= 0) {
           engine._broadcastEvent('hand_to_board_fly', {
             ownerIdx: pi, cardName: chosenName, handIndex: realIdx,
-            zoneType: 'support', heroIdx: slot.heroIdx, slotIdx: slot.slotIdx,
+            zoneType: 'support', heroIdx: slot.heroIdx, slotIdx: slot.slotIdx, ...(slot.owner !== pi ? { destOwner: slot.owner } : {}),
             _forceOwnerAnim: true,
           });
         }
-        engine._broadcastEvent('summon_effect', {
-          owner: pi, heroIdx: slot.heroIdx, zoneSlot: slot.slotIdx,
+        if (!selbstGelegt) engine._broadcastEvent('summon_effect', {
+          owner: slot.owner, heroIdx: slot.heroIdx, zoneSlot: slot.slotIdx,
           cardName: chosenName,
         });
 
         await engine.runHooks('onActionUsed', {
           actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-          cardName: chosenName, heroIdx: slot.heroIdx,
+          cardName: chosenName, heroIdx: slot.heroIdx, heroOwner: slot.owner,
           _skipReactionCheck: true,
         });
         await engine.runHooks('onAdditionalActionUsed', {
           actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-          cardName: chosenName, heroIdx: slot.heroIdx,
+          cardName: chosenName, heroIdx: slot.heroIdx, heroOwner: slot.owner,
           _skipReactionCheck: true,
         });
 

@@ -28,7 +28,9 @@
 //    etc.) compose correctly.
 //  • Per-source dedup via `gs._rsPromptedFor[pi]`
 //    so a multi-target source doesn't re-prompt
-//    per-target. Cleared at chain-resolve.
+//    per-target after a No. Cleared at chain-resolve
+//    and when a copy was played (the next target
+//    offers the next copy).
 //  • Nested damage: the engine's
 //    `_inPreDamageReaction` guard keeps the
 //    redirected hits from re-triggering further
@@ -38,7 +40,6 @@
 //    (status + arrow riders, etc.).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Rocket Sneeze';
 const MAX_TRIGGER_DAMAGE = 50;
@@ -72,10 +73,10 @@ module.exports = {
   },
 
   async oppPreDamageResolve(engine, pi, _target, _targetHeroIdx, source, amount, type) {
-    _markPrompted(engine.gs, pi, engine, source, _target);
     const gs = engine.gs;
     const oi = engine.opponentOf(pi); // target's controller side
     await _spreadDamage(engine, pi, oi, source, amount, type);
+    delete gs._rsPromptedFor?.[pi];   // gespielt: trifft dieselbe Quelle ein weiteres Ziel, darf eine zweite Kopie antworten (ein Nein gilt weiter für die ganze Quelle)
     engine.log('rocket_sneeze_redirect', {
       player: gs.players[pi]?.username, amount, type, source: source?.name,
     });
@@ -96,10 +97,10 @@ module.exports = {
   },
 
   async oppCreaturePreDamageResolve(engine, pi, creatureInst, source, amount, type) {
-    _markPrompted(engine.gs, pi, engine, source, creatureInst);
     const gs = engine.gs;
     const oi = creatureInst.controller ?? creatureInst.owner;
     await _spreadDamage(engine, pi, oi, source, amount, type);
+    delete gs._rsPromptedFor?.[pi];   // gespielt: trifft dieselbe Quelle ein weiteres Ziel, darf eine zweite Kopie antworten (ein Nein gilt weiter für die ganze Quelle)
     engine.log('rocket_sneeze_redirect_creature', {
       player: gs.players[pi]?.username, amount, type, source: source?.name,
     });
@@ -131,7 +132,7 @@ function _promptId(engine, source, ziel) {
   if (!engine?._currentEffectSource) {
     const wer = ziel ? (ziel.id ?? engine._heroLabel?.(ziel) ?? ziel.name) : '';
     const tick = q?.name === 'Poison' || q?.name === 'Burn';
-    return { key: `t:${engine?.gs?.turn}|${q?.name ?? q ?? ''}|${q?.owner ?? -1}|${q?.heroIdx ?? -1}|${q?.id ?? ''}|${tick ? wer : ''}`, ref: null };
+    return { key: `t:${engine?.gs?.turn}|${q?.name ?? q ?? ''}|${q?.owner ?? -1}|${q?.heroIdx ?? -1}|${q?.id ?? ''}|${tick ? wer : ''}|${engine?._ausruestungsEffekt ?? ''}`, ref: null };   // `_ausruestungsEffekt`: Instanz der gerade benutzten Ausrüstung (zwei Pocket Catapults an einem Hero)
   }
   const key = q == null ? '__none__'
     : typeof q === 'string' ? `n:${q}`
@@ -179,14 +180,12 @@ async function _spreadDamage(engine, pi, targetCtrlPi, source, amount, type) {
     if (h?.name && h.hp > 0) heroHits.push({ hi, po: physOwner });
   }
 
-  const cardDB = engine._getCardDB();
   const creatureHitIds = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if ((inst.controller ?? inst.owner) !== targetCtrlPi) continue;
     if (inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     creatureHitIds.push(inst.id);
   }
 

@@ -38,12 +38,12 @@ module.exports = {
   creatureEffect: true,
 
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
+  canSummon: (ctx) => !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME),   // Anzeige: die zweite Kopie ist ausgegraut
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     if ((engine.gs.players[pi]?.hand || []).length === 0) return false;
-    if (!engine.pileOutAllowed(pi, 'discard', {})) return false;
     if (ablageAusgangGesperrt(engine, pi)) return false;   // Spielgestalter-Entscheidung 18.11.2026: Stab-/Eye-Sperre & Co. (siehe Kopf)
     // Such-Template Bauform ②: Schritt 1 holt aus der Ablage auf die Hand.
     if (searchBlocked(engine, pi, 'discard')) return false;
@@ -84,7 +84,6 @@ module.exports = {
     // schon veraendert und der Rueckflug lief ins Leere; ausserdem kam
     // der Hand-Hook (Albrecht) noch VOR dem Flug. Sperren werden VOR den
     // Fluegen geprueft, damit nie eine Karte fliegt, die dann bleibt.
-    if (!engine.pileOutAllowed(pi, 'discard', {})) return false;
     if (ablageAusgangGesperrt(engine, pi)) return false;
     if (searchBlocked(engine, pi, 'discard')) return false;
     if (!(ps.discardPile || []).includes(spell)) return false;
@@ -121,13 +120,10 @@ module.exports = {
     engine.sync();
     await engine._delay(650);
 
-    const spellInst = await engine.handZugangFenster(ps, spell, { source: CARD_NAME });
+    // Marke VOR den Hooks setzen (`nachZugang`): schon das Zugangs-Fenster kann die Hand umbauen (Albrecht zieht); das Handfeld folgt der Kopie ab hier von selbst.
+    const spellInst = await engine.handZugangFenster(ps, spell, { source: CARD_NAME, nachZugang: (idx) => engine.markiereZugendeLoeschung(pi, idx, spell, CARD_NAME) });
     if (!spellInst) { engine.sync(); return true; }   // Vampire on Fire: gelöscht statt hinzugefügt
     engine.noteHandZugangAusStapel(pi, spell, { pile: 'discard', source: CARD_NAME });   // W72a: Control Monitors
-    const spellIdx = ps.hand.length - 1;
-    // Marke VOR den Hooks setzen — ein Hook (z.B. ein Abwurf) koennte die
-    // Hand umbauen; das Handfeld folgt der Kopie ab hier von selbst.
-    engine.markiereZugendeLoeschung(pi, spellIdx, spell, CARD_NAME);
     engine.sync();
     await engine.runHooks('onCardAddedFromDiscardToHand', {
       playerIdx: pi, fromOwnerIdx: pi, addedCard: spellInst, addedCardName: spell,

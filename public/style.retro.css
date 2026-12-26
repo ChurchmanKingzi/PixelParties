@@ -270,11 +270,33 @@ select optgroup { background: var(--bg); color: var(--text); }
 /* ═══ GLANZBAND-KEYFRAMES (GlanzBand/LotsenGlanz, app-shared) ═══ */
 /* ★ W86u2 (Pixelart): die Neigung steckt jetzt im Verlaufswinkel des Streifens (harte Kanten, kein gedrehtes Element), das Band blendet
    hart ein/aus (statt Deckkraft 0 → .45 → 0). Gleicher Takt wie vorher (40 % Durchlauf, 60 % Pause). */
+/* ★ Glatter Glanz (Release-Feinschliff): die Fahrt liegt schon als 30-Hz-Stufenfolge vor (`steps(N)` mit N = 40 % der Dauer × 30 Bilder/s) — die
+   Pixel-Pipeline (pixel-anim.js, `istKonform`) laesst sie dadurch UNANGETASTET. Vorher tastete sie die lineare Fahrt auf hoechstens 40 Bilder je
+   Durchlauf (`globalMaxBilder`) ab: bei 4,5 s Takt nur ~7 Positionen/s, beim Logo (7 s) ~5/s — das war das Ruckeln. Die Stufenzahl muss eine feste Zahl
+   sein (`steps(var(..))` erkennt `istKonform` nicht): eine Keyframe-Fassung je Dauer. Aendert jemand eine Dauer, die Fassung mitziehen
+   (N = round(Dauer × 0,4 × 30): 4,5 s → 54, 5,5 s → 66, 6,5 s → 78, 7 s → 84). */
 @keyframes ppGlanzFahrt {
-  0%   { transform: translateX(var(--band-from)); opacity: 0; }
-  3%   { opacity: 1; }
-  37%  { opacity: 1; }
-  40%  { transform: translateX(var(--band-to)); opacity: 0; }
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(54, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt66 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(66, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt78 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(78, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
+  100% { transform: translateX(var(--band-to)); opacity: 0; }
+}
+@keyframes ppGlanzFahrt84 {
+  0%   { transform: translateX(var(--band-from)); opacity: 1; animation-timing-function: steps(84, end); }
+  40%  { transform: translateX(var(--band-to)); opacity: 1; animation-timing-function: steps(1, end); }
+  41%  { transform: translateX(var(--band-to)); opacity: 0; animation-timing-function: steps(1, end); }
   100% { transform: translateX(var(--band-to)); opacity: 0; }
 }
 
@@ -307,7 +329,7 @@ select optgroup { background: var(--bg); color: var(--text); }
 /* Lichtschein: geht sofort auf und faellt weich ab. */
 .zone-land-glow { left: calc(var(--zfx-w) * -0.8); top: calc(var(--zfx-h) * -0.8); width: calc(var(--zfx-w) * 1.6); height: calc(var(--zfx-h) * 1.6); border-radius: 0; background: radial-gradient(ellipse, currentColor 0%, transparent 70%); opacity: 0; animation: zoneLandGlow 620ms steps(15, end) forwards; }
 /* Ring in Zonenform — der eigentliche „Einschlag". */
-.zone-land-ring { left: calc(var(--zfx-w) * -0.5); top: calc(var(--zfx-h) * -0.5); width: var(--zfx-w); height: var(--zfx-h); border: 2px solid currentColor; border-radius: 0; box-shadow: 0 0 12px currentColor, inset 0 0 10px currentColor; opacity: 0; animation: zoneLandRing 680ms steps(16, end) forwards; }
+.zone-land-ring { left: calc(var(--zfx-w) * -0.5); top: calc(var(--zfx-h) * -0.5); width: var(--zfx-w); height: var(--zfx-h); border: 2px solid currentColor; box-shadow: 0 0 12px currentColor, inset 0 0 10px currentColor; opacity: 0; animation: zoneLandRing 680ms steps(16, end) forwards; }
 /* Funke: der Aussenknoten fliegt, der Innenknoten ist der gezogene
    Strich. Zwei Knoten, weil `transform` sonst doppelt belegt waere —
    Flug UND Ausrichtung passen nicht in dieselbe Eigenschaft. */
@@ -407,7 +429,7 @@ select optgroup { background: var(--bg); color: var(--text); }
    faehrt. Der Kasten ist exakt die Karte und schneidet ab (`overflow`),
    damit der Streifen an der Kartenkante endet und nicht im Nichts
    haengt — derselbe Gedanke wie beim Foil-Band, nur einmalig. */
-.zone-summon-shine { left: calc(var(--zfx-w) * -0.5); top: calc(var(--zfx-h) * -0.5); width: var(--zfx-w); height: var(--zfx-h); overflow: hidden; border-radius: 0; mix-blend-mode: screen; }
+.zone-summon-shine { left: calc(var(--zfx-w) * -0.5); top: calc(var(--zfx-h) * -0.5); width: var(--zfx-w); height: var(--zfx-h); overflow: hidden; mix-blend-mode: screen; }
 .zone-summon-shine > b { position: absolute; top: -60%; left: 0; width: 34%; height: 220%; display: block; background: linear-gradient(to right,
     transparent 0%, currentColor 30%, #ffffff 50%, currentColor 70%, transparent 100%); filter: none; opacity: 0; animation: zoneSummonShine 620ms steps(15, end) 120ms forwards; }
 @keyframes zoneSummonShine {
@@ -1004,6 +1026,8 @@ select optgroup { background: var(--bg); color: var(--text); }
    bei Fenstern ausser 1920x1080 mischt die bilineare Skalierung die Palettenfarben und macht aus dem Dither Moire. `image-rendering` wird vererbt (Hintergrundplatte, Figuren, Katzen). */
 .anim-backdrop, .anim-cats-front, .pp-fx45-figur { image-rendering: pixelated; }
 .anim-shake { position: absolute; inset: 0; animation: ab-shake 10s steps(1, end) infinite; will-change: transform; }
+/* Ausschnitt einer Figuren-Ebene im Vordergrund (Hand/Kopf ueber dem Anmeldekasten, AnimatedTitleCatsOverlay). */
+.anim-vorn-ausschnitt { position: absolute; inset: 0; }
 /* Front cats overlay — a separate layer ABOVE the auth panel (z-index:2) so
    the cats fly over the login form. pointer-events:none keeps the form
    clickable. Shares the scene's motion knobs so floats/shake match. */
@@ -1484,7 +1508,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .hand-slot { cursor: grab; transition: transform .15s steps(4, end); position: relative; }
 .hand-slot:active { cursor: grabbing; }
 .hand-dragging { opacity: 0; width: 0; overflow: hidden; padding: 0; margin: 0; flex: 0 0 0 !important; min-width: 0 !important; }
-.hand-drop-gap { width: var(--hand-card-w); height: var(--hand-card-h); flex-shrink: 0; border: 2px dashed var(--accent); border-radius: 0; background: transparent; }
+.hand-drop-gap { width: var(--hand-card-w); height: var(--hand-card-h); flex-shrink: 0; border: 2px dashed var(--accent); background: transparent; }
 /* Card draw animation — floating card slides diagonally from deck to hand */
 .draw-anim-card { position: fixed; z-index: 10050; pointer-events: none; width: var(--hand-card-w); height: var(--hand-card-h); --dfStart: calc(var(--pile-card-scale, 1) / var(--hand-card-scale, 1)); animation: cardDrawFly .4s steps(10, end) forwards; }
 /* ★★★ v1255 (Als Befund 19.9.: „die fliegenden Karten sind nach wie vor
@@ -1532,7 +1556,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .deck-empty-slot .card-slot { border-style: dashed; }
 /* Simulated starting-hand highlight: strongly glow the first 6 main-deck
    cards after Shuffle, and veil the rest so the "hand" pops. */
-.deck-hand-highlight { position: relative; z-index: 3; border-radius: 0; outline: 3px solid #ffd61a; outline-offset: 1px; box-shadow: 0 0 0 3px #fad54a, 0 0 0 5px #fad54a, 0 0 0 9px #a87c00; animation: handHighlightPulse 2.4s steps(24, end) infinite; }
+.deck-hand-highlight { position: relative; z-index: 3; outline: 3px solid #ffd61a; outline-offset: 1px; box-shadow: 0 0 0 3px #fad54a, 0 0 0 5px #fad54a, 0 0 0 9px #a87c00; animation: handHighlightPulse 2.4s steps(24, end) infinite; }
 @keyframes handHighlightPulse {
   0%, 100% { box-shadow: 0 0 0 3px #fad54a, 0 0 0 8px #a87c00, 0 0 0 10px #3a2412; }
   50% { box-shadow: 0 0 0 3px #fad54a, 0 0 0 12px #fad54a, 0 0 0 14px #72541d; }
@@ -1670,22 +1694,18 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
    beschneidet NICHT mehr dauerhaft (`overflow: hidden`) — was unter der Standlinie hängt (Flammen, Schlangen, Glühen, Eis), bleibt
    sichtbar. Beschnitten wird nur noch beim AUFTRITT (`heroIdleKlipp`, unten): der Held steigt dabei aus der Karte empor, statt
    über dem Brett einzuschweben. */
-.hero-idle-steher { position: absolute; transform-origin: 50% 100%; transform: rotateX(calc(-1 * var(--sprite-kipp, 0deg))) scaleY(var(--sprite-streck, 1)); filter: drop-shadow(0 calc(1px * var(--board-scale)) 0 #08060c); transition: opacity .4s steps(10, end); animation: heroIdleKlipp .5667s steps(14, end) backwards; }
+.hero-idle-steher { position: absolute; transform-origin: 50% 100%; transform: rotateX(calc(-1 * var(--sprite-kipp, 0deg))) scaleY(var(--sprite-streck, 1)); transition: opacity .4s steps(10, end); animation: heroIdleKlipp .5667s steps(14, end) backwards; }
 /* Beschnitt nur für die Dauer des Auftritts (gleiche Dauer wie der Auftritt am Canvas, 17 Bilder = 567 ms, siehe app-fx-46.jsx): unten an der
    Steherkante, ringsum großzügig offen. `backwards`: danach gilt wieder der normale Stil ohne Beschnitt. `steps(1, end)` = ein gehaltenes Bild,
    also schon konform (der Laufzeit-Backer lässt es aus). */
 @keyframes heroIdleKlipp {
-  from { clip-path: inset(-400px -400px 0 -400px); animation-timing-function: steps(1, end); }
-  to   { clip-path: inset(-400px -400px 0 -400px); }
-}
-/* W86u1: der Schlagschatten liegt auf GANZEN Pixeln (die Brettskala ist gebrochen; ein Versatz von 0,68 px malt die Schattenkante weich) */
-@supports (width: round(up, 1.5px, 1px)) {
-  .hero-idle-steher { filter: drop-shadow(0 round(up, calc(1px * var(--board-scale)), 1px) 0 #08060c); }
+  from { clip-path: inset(-400px -400px var(--pp-klipp-unten, 0px) -400px); animation-timing-function: steps(1, end); }
+  to   { clip-path: inset(-400px -400px var(--pp-klipp-unten, 0px) -400px); }
 }
 /* Creature-Figuren ohne den 1-px-Schlagschatten (14.11., Leerlaufmessung): der `filter` kostet je Figur eine eigene Effekt-Ebene, die bei jedem Sprite-Bild neu
    zusammengesetzt wird — gemessen der einzige spürbare Posten einer Figur (16 Figuren, 4 s Leerlauf: PrePaint 48 → 31 ms, Paint 35 → 26 ms, Aufgaben gesamt −15 %).
    Die Helden behalten ihn. */
-.hero-idle-kreatur .hero-idle-steher { filter: none; }
+.hero-idle-kreatur .hero-idle-holo { filter: none; }
 .hero-idle-canvas { position: absolute; left: 0; top: 0; display: block; }
 /* ── Zurückziehen beim Hover (v1452, schlicht seit v1453) ──────────────
    Hovert man die Heldenkarte, zieht sich die Figur wie eine Projektion
@@ -1694,7 +1714,11 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
    demselben Weg wieder auf. Als Vorgabe 27.9.: „soll wie ein Hologramm
    aussehen, aber keines SEIN" — also nur die Bewegung, keine Tönung,
    keine Scanlines, kein Flackern. Drehpunkt sind die Füße. */
-.hero-idle-holo { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.hero-idle-holo { position: absolute; inset: 0; transform-origin: 50% 100%; filter: drop-shadow(0 calc(1px * var(--board-scale)) 0 #08060c); }
+/* W86u1: der Schlagschatten liegt auf GANZEN Pixeln (die Brettskala ist gebrochen; ein Versatz von 0,68 px malt die Schattenkante weich) */
+@supports (width: round(up, 1.5px, 1px)) {
+  .hero-idle-holo { filter: drop-shadow(0 round(up, calc(1px * var(--board-scale)), 1px) 0 #08060c); }
+}
 .hero-idle-weg .hero-idle-holo { animation: heroHoloRueckzug .32s steps(8, end) forwards; }
 .hero-idle-zurueck .hero-idle-holo { animation: heroHoloAuftauchen .36s steps(9, end) both; }
 @keyframes heroHoloRueckzug {
@@ -1842,11 +1866,11 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 /* Unsichtbare Helden: halbtransparent wie ihre Karte */
 .hero-idle-unsichtbar .hero-idle-steher { opacity: .4; }   /* der Schatten liegt im Steher und blendet mit */
 /* (`heroIdleAuftritt` / `heroIdleSchatten`: kein CSS mehr, der Auftritt von Figur und Bodenschatten läuft als Skript, `ppHeldAuftritt` in app-fx-46.jsx) */
-/* Pixel-Bodenschatten unter den Füßen.
+/* Pixel-Bodenschatten unter den Füßen: kleine Leinwand im Sprite-Raster, gemalt von app-figur-schatten.jsx (Lage je Figur aus data/figur-schatten.json).
    ★ 11.10. (Als Befund, siehe `.hero-idle-steher`): liegt jetzt IM Steher, hinter der Figur (Lage `left`/`top` inline, `HeroIdleSprite`).
    Vorher lag er flach in der Brettebene — dort durchschnitt ihn die aufrecht stehende Figur an der Standlinie, und alles, was
    darunter hing, wurde als dunkler Strich über die ganze Schattenbreite überdeckt (bei Andras quer durch beide Flammen). */
-.hero-idle-schatten { position: absolute; height: calc(3px * var(--board-scale)); background: radial-gradient(ellipse at center, #08060c 0% 70.5%, transparent 70.5% 71%); transition: opacity .3s steps(7, end); }
+.hero-idle-schatten { position: absolute; display: block; image-rendering: pixelated; transition: opacity .3s steps(7, end); }
 .hero-idle-platz.hero-idle-weg .hero-idle-schatten { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   .hero-idle-canvas, .hero-idle-schatten, .hero-idle-steher { animation: none; }
@@ -1922,7 +1946,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .status-cheat-chair-icon { width: calc(18px * var(--board-scale)); height: calc(18px * var(--board-scale)); font-size: calc(10px * var(--board-scale)); line-height: 1; display: flex; align-items: center; justify-content: center; border-radius: 0; border: 1.5px solid; animation: none; filter: none; }
 .status-action-blocked-icon { top: 2px; background: linear-gradient(135deg, #55011a 0% 75%, #8c0014 75% 100%); border-color: #c7855b; box-shadow: 0 0 0 1px #fe5154; }
 .status-stealth-icon { top: calc(2px + 20px * var(--board-scale)); background: linear-gradient(135deg, #1a1a2e 0% 50%, #3e3e51 50% 100%); border-color: #9aa3b6; box-shadow: 0 0 0 1px #2f539d; }
-.status-stealth-icon .status-stealth-lvl { position: absolute; right: -5px; bottom: -5px; font-size: calc(8px * var(--board-scale)); font-weight: 800; background: #1a1a2e; color: #ffffff; border: 2px solid #9aa3b6; border-radius: 0; padding: 0 3px; line-height: 11px; }
+.status-stealth-icon .status-stealth-lvl { position: absolute; right: -5px; bottom: -5px; font-size: calc(8px * var(--board-scale)); font-weight: 800; background: #1a1a2e; color: #ffffff; border: 2px solid #9aa3b6; padding: 0 3px; line-height: 11px; }
 .status-cheat-chair-icon { top: calc(2px + 60px * var(--board-scale)); background: linear-gradient(135deg, #72541d 0% 20%, #a87c00 20% 100%); border-color: #fff196; box-shadow: 0 0 0 1px #fad54a; }
 .status-damage-proof-icon { top: calc(2px + 40px * var(--board-scale)); background: linear-gradient(135deg, #2f539d 0% 100%); border-color: #bddcef; box-shadow: 0 0 0 1px #66b6ff; }
 .status-shielded-icon { font-size: 20px !important; filter: drop-shadow(1px 0 0 #fad54a) drop-shadow(-1px 0 0 #fad54a) drop-shadow(0 1px 0 #fad54a) drop-shadow(0 -1px 0 #fad54a) drop-shadow(1px 0 0 #72541d) drop-shadow(-1px 0 0 #72541d) drop-shadow(0 1px 0 #72541d) drop-shadow(0 -1px 0 #72541d) !important; animation: shieldedPulse 1.5s steps(24, end) infinite !important; }
@@ -2079,7 +2103,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 }
 /* Umlaufender Rahmen — zieht das Auge auch dann an, wenn der Blick
    gerade auf der eigenen Seite liegt. */
-.zone-equip-crossside::before { content: ''; position: absolute; inset: -5px; border-radius: 0; border: 2px dashed #fad54a; animation: crossSideRing 1.6s steps(24, end) infinite; pointer-events: none; }
+.zone-equip-crossside::before { content: ''; position: absolute; inset: -5px; border: 2px dashed #fad54a; animation: crossSideRing 1.6s steps(24, end) infinite; pointer-events: none; }
 @keyframes crossSideRing {
   0%   { transform: rotate(0deg) scale(1); opacity: .85; }
   50%  { opacity: .35; }
@@ -2242,7 +2266,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 /* Ram animation — hero charges to target and back */
 .ram-anim-card { position: fixed; z-index: 10120; pointer-events: none; animation: ramCharge var(--ram-dur, 1600ms) ease-in-out forwards; filter: brightness(1.3) drop-shadow(1px 0 0 #b62600) drop-shadow(-1px 0 0 #b62600) drop-shadow(0 1px 0 #b62600) drop-shadow(0 -1px 0 #b62600); }
 .ram-anim-card .board-card { width: var(--zone-w); height: var(--zone-h); }
-.ram-flame-trail { position: absolute; inset: -8px; border-radius: 0; background: radial-gradient(ellipse, transparent 0% 70%); animation: ramFlameTrail 200ms steps(5, end) infinite alternate; pointer-events: none; }
+.ram-flame-trail { position: absolute; inset: -8px; background: radial-gradient(ellipse, transparent 0% 70%); animation: ramFlameTrail 200ms steps(5, end) infinite alternate; pointer-events: none; }
 @keyframes ramFlameTrail {
   0% { opacity: 0.6; transform: scale(1); }
   100% { opacity: 1; transform: scale(1.15); }
@@ -2768,7 +2792,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 
 /* Ability activation flash — very visible to both players */
 .zone-ability-activated { border-color: #ffffff !important; box-shadow: 0 0 0 3px #fad54a, 0 0 0 3px #ffd61a !important; animation: abilityActivateFlash 0.4s steps(10, end) 3 !important; z-index: 20 !important; }
-.zone-ability-activated::before { content: ''; position: absolute; inset: -4px; border-radius: 0; border: 3px solid #d2d2db; animation: abilityActivateRing 0.6s steps(14, end) 2; pointer-events: none; }
+.zone-ability-activated::before { content: ''; position: absolute; inset: -4px; border: 3px solid #d2d2db; animation: abilityActivateRing 0.6s steps(14, end) 2; pointer-events: none; }
 @keyframes abilityActivateFlash {
   0% { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23fad54a'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23fad54a'/%3E%3C/svg%3E") 0 0 / 4px 4px; transform: scale(1.15); }
   50% { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23f7f7ad'/%3E%3C/svg%3E") 0 0 / 4px 4px; transform: scale(1.05); }
@@ -2800,7 +2824,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .tooltip-doom-counters { margin-top: 6px; padding-top: 6px; border-top: 2px solid #55011a; font-size: 12px; line-height: 1.5; color: #e5edfa; }
 .tooltip-doom-counters b { color: #c7855b; }
 
-.board-zone-badge { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); z-index: 12; padding: 1px 7px; border-radius: 0; font-size: 11px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; color: #e5edfa; background: #08060c; border: 2px solid #8c0014; box-shadow: 0 0 0 2px #8c0014; pointer-events: none; }
+.board-zone-badge { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); z-index: 12; padding: 1px 7px; font-size: 11px; font-weight: 700; letter-spacing: .3px; white-space: nowrap; color: #e5edfa; background: #08060c; border: 2px solid #8c0014; box-shadow: 0 0 0 2px #8c0014; pointer-events: none; }
 
 .zone-ability-boris-blocked { cursor: not-allowed !important; }
 /* Exakt wie eine unspielbare HANDKARTE: der Schleier liegt auf der
@@ -2812,7 +2836,7 @@ body:has(.pz-layout) .pp-bg-particles { display: none; }
 .zone-ability-boris-blocked .board-card-hp { opacity: .3; }
 
 .zone-ability-blocked { border-color: #ffffff !important; box-shadow: 0 0 0 3px #ffffff, 0 0 0 3px #e5edfa !important; animation: abilityBlockFlash 0.4s steps(10, end) 3 !important; z-index: 20 !important; }
-.zone-ability-blocked::before { content: ''; position: absolute; inset: -4px; border-radius: 0; border: 3px solid #ffffff; animation: abilityBlockRing 0.6s steps(14, end) 2; pointer-events: none; }
+.zone-ability-blocked::before { content: ''; position: absolute; inset: -4px; border: 3px solid #ffffff; animation: abilityBlockRing 0.6s steps(14, end) 2; pointer-events: none; }
 @keyframes abilityBlockFlash {
   0% { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='2' y='0' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23ffffff'/%3E%3C/svg%3E") 0 0 / 4px 4px; transform: scale(1.15); }
   50% { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23e5edfa'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23e5edfa'/%3E%3C/svg%3E") 0 0 / 4px 4px; transform: scale(1.05); }
@@ -3187,7 +3211,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 
 /* Coolness Stack slot — sits below the last permanent in the same column. */
 /* Distinct cyan/blue glow vs. the permanents' gold to read at a glance. */
-.board-coolness-slot { position: relative; border: 2px solid #59606e; border-radius: 0; box-shadow: 0 0 0 2px #59606e; padding: 2px; cursor: pointer; animation: coolnessPulse 3.2s steps(24, end) infinite; }
+.board-coolness-slot { position: relative; border: 2px solid #59606e; box-shadow: 0 0 0 2px #59606e; padding: 2px; cursor: pointer; animation: coolnessPulse 3.2s steps(24, end) infinite; }
 @keyframes coolnessPulse {
   0%, 100% { box-shadow: 0 0 0 2px #3e3e51; }
   50%      { box-shadow: 0 0 0 4px #07aec5; }
@@ -3202,7 +3226,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
   0%,100% { box-shadow: 0 0 0 4px #fad54a, inset 0 0 0 2px #3a2412; }
   50%     { box-shadow: 0 0 0 6px #ffd61a, inset 0 0 0 4px #72541d; }
 }
-.board-permanent-slot { position: relative; border: 2px solid #72541d; border-radius: 0; box-shadow: 0 0 0 2px #6e4421; padding: 2px; animation: permanentPulse 3s steps(24, end) infinite; }
+.board-permanent-slot { position: relative; border: 2px solid #72541d; box-shadow: 0 0 0 2px #6e4421; padding: 2px; animation: permanentPulse 3s steps(24, end) infinite; }
 @keyframes permanentPulse {
   0%, 100% { box-shadow: none; }
   50% { box-shadow: 0 0 0 4px #72541d; }
@@ -3408,7 +3432,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 .kassaran-flip-card { position: fixed; width: 64px; height: 90px; pointer-events: none; z-index: 10100; perspective: 800px; animation: kassaran-flight var(--kfDur, 2000ms) cubic-bezier(.4,.1,.3,1) forwards; }
 .kassaran-flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: kassaran-flip var(--kfDur, 2000ms) ease-in-out forwards; }
 .kassaran-flip-back,
-.kassaran-flip-front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0; overflow: hidden; box-shadow: 0 4px 0 0 #000000; }
+.kassaran-flip-front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; box-shadow: 0 4px 0 0 #000000; }
 .kassaran-flip-front { transform: rotateY(180deg); }
 .kassaran-flip-back img,
 .kassaran-flip-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -3500,7 +3524,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 .bday-present-reveal-card.clickable:hover .bday-present-reveal-front { filter: brightness(1.18) drop-shadow(1px 0 0 #e0c085) drop-shadow(-1px 0 0 #e0c085) drop-shadow(0 1px 0 #e0c085) drop-shadow(0 -1px 0 #e0c085); transition: filter 180ms steps(4, end); }
 .bday-present-reveal-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: bday-present-flip 600ms cubic-bezier(.3,.1,.3,1) calc(var(--delay, 0ms) + 700ms) forwards; transform: rotateY(0deg); }
 .bday-present-reveal-back,
-.bday-present-reveal-front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0; overflow: hidden; box-shadow: 0 4px 0 0 #000000; }
+.bday-present-reveal-front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; box-shadow: 0 4px 0 0 #000000; }
 .bday-present-reveal-front { transform: rotateY(180deg); }
 .bday-present-reveal-back img,
 .bday-present-reveal-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -3548,7 +3572,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
    warm time-magic glow sells the "being cast" beat. `tk-casting` is
    set only by Zi (castMode) — Birthday Present is unaffected. */
 .bday-present-reveal-card.tk-casting { animation: tk-zi-cast 1400ms steps(24, end) forwards; z-index: 10120; }
-.bday-present-reveal-card.tk-casting .bday-present-reveal-inner { box-shadow: 0 0 0 3px #bddcef, 0 0 0 3px #2f539d; border-radius: 0; }
+.bday-present-reveal-card.tk-casting .bday-present-reveal-inner { box-shadow: 0 0 0 3px #bddcef, 0 0 0 3px #2f539d; }
 @keyframes tk-zi-cast {
   0%   { transform: scale(1); opacity: 1; filter: brightness(1); }
   35%  { transform: scale(1.55); opacity: 1; filter: brightness(1.35); }
@@ -3582,7 +3606,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 }
 .colored-snow-reveal-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: colored-snow-reveal-flip 1500ms steps(24, end) forwards; }
 .colored-snow-reveal-back,
-.colored-snow-reveal-front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 0; overflow: hidden; box-shadow: 0 4px 0 0 #000000; }
+.colored-snow-reveal-front { position: absolute; inset: 0; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; box-shadow: 0 4px 0 0 #000000; }
 .colored-snow-reveal-front { transform: rotateY(180deg); }
 .colored-snow-reveal-back img,
 .colored-snow-reveal-front img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -3935,7 +3959,7 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
    eigenen Tooltip nach links, der Zeiger lag nicht mehr auf ihr, der Tooltip verschwand, sie sprang zurueck, man hoverte sie
    wieder, usw. — ein Flackern. Jetzt gibt es keine Abhaengigkeit mehr vom Tooltip. */
 .reaction-chain-label { font-size: 11px; color: var(--accent); letter-spacing: 2px; text-indent: 2px; text-transform: uppercase; text-shadow: 1px 1px 0 #1a1a2e; }
-.reaction-chain-cards { display: flex; flex-direction: column-reverse; gap: 8px; padding: 10px 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; border: 2px solid var(--bg4); border-radius: 0; backdrop-filter: none; pointer-events: auto; max-height: calc(50dvh / var(--ui-scale, 1)); overflow-y: auto; }
+.reaction-chain-cards { display: flex; flex-direction: column-reverse; gap: 8px; padding: 10px 12px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; border: 2px solid var(--bg4); backdrop-filter: none; pointer-events: auto; max-height: calc(50dvh / var(--ui-scale, 1)); overflow-y: auto; }
 .reaction-chain-card { position: relative; animation: chainSlideIn .35s steps(8, end) backwards; transition: opacity .5s steps(12, end),filter .3s steps(7, end); }
 @keyframes chainSlideIn {
   from { transform: translateY(-40px); opacity: 0; }
@@ -4034,9 +4058,9 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
 
 /* Ice negation overlay (Tool Freezer) */
 /* Diebstahl-Negation (Key, the Cursed Thief, v691) */
-.chain-thief-overlay { position: absolute; inset: 0; border-radius: 0; overflow: hidden; pointer-events: none; z-index: 5; animation: chainIceAppear .4s steps(10, end) forwards; }
+.chain-thief-overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; animation: chainIceAppear .4s steps(10, end) forwards; }
 .chain-thief-overlay::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0% 100%); }
-.chain-thief-overlay::after { content: ''; position: absolute; inset: 0; border-radius: 0; border: 2px solid #a87c00; box-shadow: inset 0 0 0 2px #72541d, 0 0 0 2px #72541d; }
+.chain-thief-overlay::after { content: ''; position: absolute; inset: 0; border: 2px solid #a87c00; box-shadow: inset 0 0 0 2px #72541d, 0 0 0 2px #72541d; }
 .chain-thief-key { position: absolute; font-size: 15px; color: #fff196; filter: drop-shadow(1px 0 0 #000000) drop-shadow(-1px 0 0 #000000) drop-shadow(0 1px 0 #000000) drop-shadow(0 -1px 0 #000000); animation: chainThiefKey 1.1s steps(24, end) infinite; }
 .chain-thief-hand { position: absolute; left: 50%; top: 100%; font-size: 34px; transform: translate(-50%, 0); filter: drop-shadow(1px 0 0 #000000) drop-shadow(-1px 0 0 #000000) drop-shadow(0 1px 0 #000000) drop-shadow(0 -1px 0 #000000); animation: chainThiefGrab .7s steps(17, end) forwards; }
 @keyframes chainThiefKey {
@@ -4054,9 +4078,9 @@ body.pp-dragging-card.pp-dragging-card.pp-dragging-card * { cursor: url("/cursor
   100% { transform: scale(1.35); opacity: 0; }
 }
 
-.chain-ice-overlay { position: absolute; inset: 0; border-radius: 0; overflow: hidden; pointer-events: none; z-index: 5; animation: chainIceAppear .4s steps(10, end) forwards; }
+.chain-ice-overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 5; animation: chainIceAppear .4s steps(10, end) forwards; }
 .chain-ice-overlay::before { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0% 100%); }
-.chain-ice-overlay::after { content: ''; position: absolute; inset: 0; border: 2px solid #bddcef; border-radius: 0; box-shadow: inset 0 0 0 2px #66b6ff, 0 0 0 2px #7e7d9b; }
+.chain-ice-overlay::after { content: ''; position: absolute; inset: 0; border: 2px solid #bddcef; box-shadow: inset 0 0 0 2px #66b6ff, 0 0 0 2px #7e7d9b; }
 .chain-ice-crystal { position: absolute; opacity: .8; filter: drop-shadow(1px 0 0 #07aec5) drop-shadow(-1px 0 0 #07aec5) drop-shadow(0 1px 0 #07aec5) drop-shadow(0 -1px 0 #07aec5); animation: chainIceCrystalPop .3s steps(7, end) backwards; }
 @keyframes chainIceAppear {
   from { opacity: 0; } to { opacity: 1; }
@@ -5873,7 +5897,7 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 
 .discard-anim-deleted { filter: brightness(.7) saturate(.5); }
 
-.delete-energy-overlay { position: absolute; inset: -6px; border-radius: 0; background: radial-gradient(ellipse at 30% 20%, transparent 0% 50%),
+.delete-energy-overlay { position: absolute; inset: -6px; background: radial-gradient(ellipse at 30% 20%, transparent 0% 50%),
     radial-gradient(ellipse at 70% 80%, transparent 0% 45%),
     radial-gradient(ellipse at 50% 50%, transparent 0% 60%); box-shadow: inset 0 0 0 2px #58238c, 0 0 0 2px #58238c; animation: deleteEnergyPulse .4s steps(10, end) infinite alternate; pointer-events: none; }
 
@@ -5904,7 +5928,7 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 .status-badge-duration { position: absolute; left: 100%; top: 50%; transform: translate(1px, -50%); font-family: var(--font-body), sans-serif; font-weight: 800; font-size: calc(11px * var(--board-scale)); line-height: 1; color: #e5edfa; text-shadow: 1px 1px 0 #1a1a2e, 1px 1px 0 #000000; pointer-events: auto; }
 
 /* Bonus action counter (Ghuanjun combo, etc.) */
-.bonus-action-counter { position: absolute; top: 2px; left: 2px; font-size: calc(11px * var(--board-scale)); font-weight: 800; font-family: var(--font-body), sans-serif; background: #f9ac20; color: #000000; padding: calc(1px * var(--board-scale)) calc(5px * var(--board-scale)); border-radius: 0; z-index: 8; pointer-events: auto; filter: drop-shadow(1px 0 0 #a87c00) drop-shadow(-1px 0 0 #a87c00) drop-shadow(0 1px 0 #a87c00) drop-shadow(0 -1px 0 #a87c00); animation: statusBadgePop .3s steps(7, end); }
+.bonus-action-counter { position: absolute; top: 2px; left: 2px; font-size: calc(11px * var(--board-scale)); font-weight: 800; font-family: var(--font-body), sans-serif; background: #f9ac20; color: #000000; padding: calc(1px * var(--board-scale)) calc(5px * var(--board-scale)); z-index: 8; pointer-events: auto; filter: drop-shadow(1px 0 0 #a87c00) drop-shadow(-1px 0 0 #a87c00) drop-shadow(0 1px 0 #a87c00) drop-shadow(0 -1px 0 #a87c00); animation: statusBadgePop .3s steps(7, end); }
 .status-badge:nth-child(2) { animation-delay: .05s; }
 .status-badge:nth-child(3) { animation-delay: .1s; }
 .status-badge:nth-child(4) { animation-delay: .15s; }
@@ -5943,40 +5967,10 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 }
 
 /* ── Ascension Drop Glow ── */
-.ascension-drop-glow { position: absolute; inset: -4px; border-radius: 0; border: 2px solid #903ae6; box-shadow: 0 0 0 2px #903ae6, inset 0 0 0 2px #58238c; z-index: 6; pointer-events: none; animation: ascendDropPulse .8s steps(19, end) infinite; }
+.ascension-drop-glow { position: absolute; inset: -4px; border: 2px solid #903ae6; box-shadow: 0 0 0 2px #903ae6, inset 0 0 0 2px #58238c; z-index: 6; pointer-events: none; animation: ascendDropPulse .8s steps(19, end) infinite; }
 @keyframes ascendDropPulse {
   0%, 100% { box-shadow: 0 0 0 4px #58238c; }
   50%      { box-shadow: 0 0 0 6px #903ae6, inset 0 0 0 4px #2b0b47; }
-}
-
-/* ── Ascension Burst Overlay ── */
-.ascension-burst { border-radius: 0; overflow: hidden; background: radial-gradient(ellipse at center, #ffffff 0% 3%, #e5edfa 3% 9%, #d6bbf1 9% 18%, #ba74ff 18% 27%, #903ae6 27% 30%, transparent 30% 80%); animation: ascensionBurstAnim 2s steps(24, end) forwards; }
-@keyframes ascensionBurstAnim {
-  0%   { opacity: 0; transform: scale(0.5); }
-  15%  { opacity: 1; transform: scale(1.3); }
-  40%  { opacity: .8; transform: scale(1.0); }
-  100% { opacity: 0; transform: scale(2.5); }
-}
-
-/* ── Ascension Particles ── */
-@keyframes ascensionParticle {
-  0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.3); }
-  20%  { opacity: 1; transform: translate(calc(-50% + var(--ap-x) * 0.3), calc(-50% + var(--ap-y) * 0.2)) scale(1.2); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--ap-x)), calc(-50% + var(--ap-y))) scale(0); }
-}
-
-/* ── Firework Sparks ── */
-@keyframes fireworkSpark {
-  0%   { opacity: 0; transform: translate(-50%,-50%) scale(0); }
-  15%  { opacity: 1; transform: translate(-50%,-50%) scale(1.5); }
-  100% { opacity: 0; transform: translate(calc(-50% + var(--fw-x)), calc(-50% + var(--fw-y))) scale(0.3); }
-}
-
-/* ── Ascension Ring ── */
-@keyframes ascensionRing {
-  0%   { width: 0; height: 0; opacity: 1; border-width: 3px; }
-  70%  { opacity: .8; border-width: 2px; }
-  100% { width: 250px; height: 250px; opacity: 0; border-width: 2px; }
 }
 
 /* ── Card Name Picker ── */
@@ -6440,7 +6434,7 @@ body:has(.modal-overlay) { --pz-tooltip-z: 10086; }
 
 /* ===== SET SCORE DISPLAY ===== */
 
-.set-score-fixed { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font-size: calc(18px * var(--board-scale)); letter-spacing: 1px; padding: calc(4px * var(--board-scale)) calc(14px * var(--board-scale)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; border: 2px solid var(--bg4); border-radius: 0; z-index: 100; pointer-events: none; }
+.set-score-fixed { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; align-items: center; justify-content: center; font-size: calc(18px * var(--board-scale)); letter-spacing: 1px; padding: calc(4px * var(--board-scale)) calc(14px * var(--board-scale)); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; border: 2px solid var(--bg4); z-index: 100; pointer-events: none; }
 /* „BoN" rechts NEBEN dem Kasten, damit der Spielstand selbst exakt in der Brettmitte sitzt. */
 .set-score-bo { position: absolute; left: calc(100% + calc(8px * var(--board-scale))); top: 50%; transform: translateY(-50%); font-size: calc(10px * var(--board-scale)); color: var(--text2); white-space: nowrap; }
 
@@ -6866,7 +6860,7 @@ html:not([data-phase-bereit]) .phase-plate-a, html:not([data-phase-bereit]) .pha
 }
 
 /* ===== CARD PING FLASH ===== */
-.ping-flash { border: 2px solid; border-radius: 0; animation: ping-flash-anim 1.2s steps(24, end) forwards; }
+.ping-flash { border: 2px solid; animation: ping-flash-anim 1.2s steps(24, end) forwards; }
 @keyframes ping-flash-anim {
   0% { opacity: 1; }
   15% { opacity: 0.3; }
@@ -7605,6 +7599,10 @@ body:has(.textbox-overlay) .tooltip { z-index: 90003 !important; }
 .textbox-highlight-clone * { border-radius: 0 !important; filter: none !important; opacity: 1 !important; visibility: visible !important; }
 .textbox-highlight-clone *::before,
 .textbox-highlight-clone *::after { display: none !important; }
+/* Hauptmenue-Knoepfe im Highlight (Monias Willkommenstext: How to Play / SIGN UP): Sockel und Kanten des Knopfs sind ::before/::after — hier wieder an. */
+.textbox-highlight-clone .menu-nav-btn::before,
+.textbox-highlight-clone .menu-nav-btn::after { display: block !important; }
+.textbox-highlight-clone .menu-nav-btn { width: 100%; height: 100%; margin: 0; }
 /* Phasenleiste im Highlight (Tutorial 1 Textbox 11, Tutorial 2 Textbox 7):
    die ganze Leiste liegt ueber dem Schleier und pulsiert, aber nur die im
    Skript genannten Kaesten sind „an" (`an: [...]`, Attribut `data-tb-an`) —
@@ -7926,7 +7924,7 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
 /* Left gutter between the screen edge and the Top Players panel's inner edge.
    The avatar is centered inside it so its left/right gaps stay equal. */
 .menu-profile-gutter { position: absolute; top: 78px; left: 0; width: var(--menu-gasse); display: flex; flex-direction: column; align-items: center; gap: 8px; z-index: 5; }
-.menu-profile-avatar { width: clamp(56px, calc(var(--menu-gasse) - 48px), 160px); aspect-ratio: 1; border-radius: 0; overflow: hidden; cursor: pointer; border: 4px solid var(--accent); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; display: flex; align-items: center; justify-content: center; transition: transform .12s steps(3, end); }
+.menu-profile-avatar { width: min(clamp(56px, calc(var(--menu-gasse) - 48px), 160px), max(32px, calc(var(--menu-gasse) - 12px))); aspect-ratio: 1; flex: none; border-radius: 0; overflow: hidden; cursor: pointer; border: 4px solid var(--accent); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; display: flex; align-items: center; justify-content: center; transition: transform .12s steps(3, end); }
 .menu-profile-avatar:hover { transform: scale(1.06); filter: brightness(1.15); box-shadow: 0 0 26px currentColor !important; }
 
 /* Clickable player name: always reads as a link (dotted underline +
@@ -8035,32 +8033,35 @@ body[data-rotate-gate] .pp-bg-particles * { animation: none !important; }
 .menu-stat-badge::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='2' height='2'%3E%3Crect width='1' height='1' fill='%23ffffff' fill-opacity='0.05'/%3E%3Crect x='1' y='1' width='1' height='1' fill='%23ffffff' fill-opacity='0.05'/%3E%3C/svg%3E"); }
 .menu-stat-label { font-size: 11px; letter-spacing: 2px; opacity: .8; }
 .menu-stat-value { font-size: 22px; font-weight: 800; text-shadow: 0 0 10px currentColor; }
-.menu-stat-coin { width: 26px; height: 26px; image-rendering: pixelated; filter: drop-shadow(1px 0 0 #a87c00) drop-shadow(-1px 0 0 #a87c00) drop-shadow(0 1px 0 #a87c00) drop-shadow(0 -1px 0 #a87c00); }
+.menu-stat-coin { width: 26px; height: 26px; image-rendering: pixelated; }   /* kein weicher Schein: Pixelart */
 /* ★ v1264: Ecken der Plaketten — dieselbe Form wie die grossen Kaesten,
    auf die 46-px-Plakette verkleinert (Arm 12, Dicke 3 statt 16/4), in
    der Farbe der Plakette (Spielerfarbe bzw. Gold). */
 .menu-stat-badge.pp-eckzier { --eck-farbe: currentColor; --eck-arm: 12px; --eck-abstand: 3px; }
-/* ★ v1264: die Muenze als Glitzerquelle. Die Schicht liegt ueber der
-   Muenze und ragt ein Stueck darueber hinaus; die Funken starten auf
-   ihr und fliegen rundum davon (`ScGlitzer`, app-screens.jsx). */
+/* ★ Muenze mit ruhigem Funkeln (`ScGlitzer`, app-screens.jsx; vorher 22 fliegende Funken): zwei Pixel-Kreuze (zwei 2-px-Balken) an festen Orten der Muenze,
+   die abwechselnd kurz aufblitzen. Nur Deckkraft 0/1 in gehaltenen Bildern (`steps(1, end)`, 30-Hz-Raster) — die Pixel-Pipeline laesst sie unangetastet. */
 .menu-stat-coin-wrap { position: relative; display: inline-flex; flex-shrink: 0; }
-.pp-sc-glitzer { position: absolute; inset: -4px; pointer-events: none; z-index: 1; }
-.pp-sc-glitzer-teil { position: absolute; width: var(--p-size, 4px); height: var(--p-size, 4px); margin: calc(var(--p-size, 4px) / -2) 0 0 calc(var(--p-size, 4px) / -2); background: none; image-rendering: pixelated; opacity: 0; animation: pp-glitzer-flug var(--p-dur, 1.8s) ease-out var(--p-delay, 0s) infinite; will-change: transform, opacity; }
-.pp-sc-glitzer-teil::before, .pp-sc-glitzer-teil::after { content: ''; position: absolute; background: var(--p-color, #fad54a); }
-.pp-sc-glitzer-teil::before { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
-.pp-sc-glitzer-teil::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
-@keyframes pp-glitzer-flug {
-  0%   { opacity: 0; transform: translate(0, 0) scale(.5); }
-  15%  { opacity: var(--p-max, .9); transform: translate(calc(var(--p-dx, 0px) * .25), calc(var(--p-dy, 0px) * .25)) scale(1.5); }
-  60%  { opacity: var(--p-max, .9); }
-  100% { opacity: 0; transform: translate(var(--p-dx, 0px), var(--p-dy, 0px)) scale(.5); }
+.pp-sc-funkeln { position: absolute; inset: 0; pointer-events: none; z-index: 1; }
+.pp-sc-funkeln i { position: absolute; width: 8px; height: 8px; opacity: 0; animation: pp-sc-funkeln 3.6s steps(24, end) infinite; }
+.pp-sc-funkeln i::before, .pp-sc-funkeln i::after { content: ''; position: absolute; background: #ffffff; }
+.pp-sc-funkeln i::before { left: 0; right: 0; top: calc(50% - 1px); height: 2px; }
+.pp-sc-funkeln i::after { top: 0; bottom: 0; left: calc(50% - 1px); width: 2px; }
+.pp-sc-funkeln i:nth-child(1) { right: -3px; top: -3px; }
+.pp-sc-funkeln i:nth-child(2) { left: -3px; bottom: -3px; animation-delay: -1.8s; }
+@keyframes pp-sc-funkeln {
+  0%   { opacity: 0; animation-timing-function: steps(1, end); }
+  66.667% { opacity: 1; animation-timing-function: steps(1, end); }
+  72.222% { opacity: 0; animation-timing-function: steps(1, end); }
+  100% { opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .pp-sc-glitzer-teil { animation: none; opacity: 0; }
+  .pp-sc-funkeln i { animation: none; opacity: 0; }
 }
 /* LOGOUT: gleiche Hoehe wie die Plaketten (10 px Polster + 26 px Zeile). */
 .menu-logout-btn--gross { padding: 10px 26px !important; font-size: 20px !important; line-height: 26px !important; }
 .menu-player-name { font-weight: 800; font-size: 22px; white-space: nowrap; }
+/* Lange Namen (z. B. „Guest Tempeste") brechen um, statt ueber den Bildschirmrand und die Spielerliste zu laufen: nie breiter als die Gasse */
+.main-menu-screen .menu-player-name { white-space: normal; max-width: calc(var(--menu-gasse) - 8px); text-align: center; overflow-wrap: anywhere; line-height: 1.15; }
 .menu-profile-avatar-fallback { font-size: 56px; opacity: .5; }
 .menu-corner { position: absolute; top: var(--kopf-oben); right: 12px; z-index: 5; display: grid; grid-template-columns: auto auto; align-items: center; column-gap: 10px; row-gap: var(--kopf-abstand); }
 .menu-corner-row { display: contents; }
@@ -9163,22 +9164,6 @@ img, .card-tooltip-img img { image-rendering: pixelated; }
 
 .waflav-devolving { animation: waflavEvoFlash 1.2s steps(24, end) reverse; z-index: 20; }
 
-@keyframes waflavEvoBeam {
-  0%   { opacity: 0; transform: translate(-50%, -50%) scaleY(0.1) scaleX(0.6); }
-  20%  { opacity: 0.95; transform: translate(-50%, -50%) scaleY(1) scaleX(1); }
-  70%  { opacity: 0.75; transform: translate(-50%, -50%) scaleY(1) scaleX(0.8); }
-  100% { opacity: 0; transform: translate(-50%, -50%) scaleY(1.2) scaleX(0.2); }
-}
-
-.waflav-evo-beam { position: fixed; width: 120px; height: 320px; pointer-events: none; z-index: 9998; background: linear-gradient(to top, transparent 0% 17.5%, #4ceb70 17.5% 31%, #6be9fa 31% 43%, #ffffff 43% 67.5%, #6be9fa 67.5% 75.83%, #4ceb70 75.83% 80%, transparent 80% 100%); filter: none; animation: waflavEvoBeam var(--evo-ms, 1600ms) ease-out forwards; }
-
-@keyframes waflavEvoRing {
-  0%   { opacity: 0.9; transform: translate(-50%, -50%) scale(0.2); border-width: 6px; }
-  100% { opacity: 0; transform: translate(-50%, -50%) scale(2.6); border-width: 2px; }
-}
-
-.waflav-evo-ring { position: fixed; width: 130px; height: 130px; margin: 0; border: 4px solid #4ceb70; border-radius: 0; pointer-events: none; z-index: 9997; box-shadow: 0 0 0 2px #4ceb70, inset 0 0 0 2px #4ceb70; animation: waflavEvoRing var(--evo-ms, 1600ms) ease-out forwards; }
-
 /* Solange ein Tutorial-Highlight steht (TextBox setzt `body[data-tb-hl]`), zoomt die echte
    Brettzone unter dem Schleier nicht beim Hovern: das Highlight ist ein Klon in Ruhegroesse,
    ein daneben hochgezoomtes Original gaebe ein Doppelbild (grafischer Glitch). Ebenso
@@ -9822,7 +9807,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Gegenstueck zur Aktivierbar-Markierung auf dem Brett, nur im
    Ablage-Dialog. Der Rahmen sagt „hier ist etwas moeglich", das
    Abzeichen sagt was. */
-.pile-card-activatable { outline: 2px solid var(--accent, #66b6ff); outline-offset: -2px; border-radius: 0; animation: pileUsablePulse 1.4s steps(24, end) infinite; }
+.pile-card-activatable { outline: 2px solid var(--accent, #66b6ff); outline-offset: -2px; animation: pileUsablePulse 1.4s steps(24, end) infinite; }
 @keyframes pileUsablePulse {
   0%, 100% { box-shadow: 0 0 0 2px #3e3e51; }
   50%      { box-shadow: 0 0 0 4px #66b6ff; }
@@ -10052,7 +10037,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Mitten-Auftritt des Mills, der sie weiterfliegen laesst.
    `--sx`/`--sy` ist der Startpunkt (Deckposition, clientseitig
    gemessen), `--tx`/`--ty` der Rasterplatz, `--delay` staffelt. */
-.deck-peek-card { position: fixed; width: 92px; height: 129px; left: var(--tx); top: var(--ty); z-index: 10100; pointer-events: auto; border-radius: 0; overflow: hidden; box-shadow: 0 3px 0 0 #000000; animation: deck-peek-in 420ms cubic-bezier(.2,.7,.3,1) var(--delay, 0ms) backwards; }
+.deck-peek-card { position: fixed; width: 92px; height: 129px; left: var(--tx); top: var(--ty); z-index: 10100; pointer-events: auto; overflow: hidden; box-shadow: 0 3px 0 0 #000000; animation: deck-peek-in 420ms cubic-bezier(.2,.7,.3,1) var(--delay, 0ms) backwards; }
 @keyframes deck-peek-in {
   0%   { transform: translate(calc(var(--sx) - var(--tx)), calc(var(--sy) - var(--ty))) scale(.55) rotateY(90deg); opacity: 0; }
   55%  { opacity: 1; }
@@ -10075,7 +10060,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
   100% { transform: translate(calc(var(--ex) - var(--tx)), calc(var(--ey) - var(--ty))) scale(.5); opacity: 0; }
 }
 .deck-peek-bar { position: fixed; left: 50%; transform: translateX(-50%); z-index: 10120; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }
-.deck-peek-bar .deck-peek-title { font-size: 12px; color: var(--text2); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; padding: 4px 12px; border-radius: 0; border: 2px solid #12101f; }
+.deck-peek-bar .deck-peek-title { font-size: 12px; color: var(--text2); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='2' y='0' width='2' height='2' fill='%23000000'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%23000000'/%3E%3C/svg%3E") 0 0 / 4px 4px; padding: 4px 12px; border: 2px solid #12101f; }
 .deck-peek-bar .btn { pointer-events: auto; }
 
 /* ── Gesperrter Heldenplatz im Deck-Editor ─────────────────────────
@@ -10084,7 +10069,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Optik bewusst identisch zur blockierten Support Zone von „Boulder in
    a Bottle" (dunkelroter Verlauf, gestrichelter roter Rand, grosses
    rotes ✕), damit „hier geht nichts" im ganzen Spiel gleich aussieht. */
-.card-slot.db-hero-slot-blocked { background: radial-gradient(ellipse at center, transparent 0% 40%, #08060c 40% 80%); border: 2px dashed #8c0014; border-radius: 0; display: flex; align-items: center; justify-content: center; }
+.card-slot.db-hero-slot-blocked { background: radial-gradient(ellipse at center, transparent 0% 40%, #08060c 40% 80%); border: 2px dashed #8c0014; display: flex; align-items: center; justify-content: center; }
 .db-hero-slot-blocked .db-hero-slot-x { font-size: 64px; line-height: 1; font-weight: 900; color: #e92f38; text-shadow: 1px 1px 0 #55011a; opacity: .9; }
 
 /* ── Karte faedet in der Hand ein (v996) ───────────────────────────
@@ -10146,7 +10131,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Zone hoch und erledigen dort die Zielwahl — nur die Aktivierung
    stoppt die Weitergabe (`stopPropagation` in `AreaStack`). */
 .board-area-stack-card.area-stack-activatable { cursor: pointer; }
-.board-area-stack-card.area-stack-activatable .board-card { outline: calc(2px * var(--board-scale)) solid #4ceb70; outline-offset: calc(-2px * var(--board-scale)); border-radius: 0; }
+.board-area-stack-card.area-stack-activatable .board-card { outline: calc(2px * var(--board-scale)) solid #4ceb70; outline-offset: calc(-2px * var(--board-scale)); }
 .board-area-stack .zone-charge-badge { z-index: 6; }
 
 /* ── Area-Stapel im PUZZLE-EDITOR (v1051) ───────────────────────────
@@ -10262,7 +10247,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Das Permanent ist nur Zwischenstation — es kommt am naechsten
    Rundenbeginn auf die Hand. Ohne Abzeichen waere es von einem
    dauerhaften Permanent nicht zu unterscheiden. */
-.perm-tohand-badge { position: absolute; top: 2px; right: 2px; z-index: 3; font-size: 11px; line-height: 1; padding: 2px 4px; border-radius: 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%231a1a2e'/%3E%3Crect x='2' y='0' width='2' height='2' fill='%231a1a2e'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%231a1a2e'/%3E%3C/svg%3E") 0 0 / 4px 4px; border: 2px solid #7e7d9b; color: #bddcef; text-shadow: 1px 1px 0 #1a1a2e; pointer-events: none; animation: permToHandPulse 1.8s steps(24, end) infinite; }
+.perm-tohand-badge { position: absolute; top: 2px; right: 2px; z-index: 3; font-size: 11px; line-height: 1; padding: 2px 4px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='0' y='0' width='2' height='2' fill='%231a1a2e'/%3E%3Crect x='2' y='0' width='2' height='2' fill='%231a1a2e'/%3E%3Crect x='0' y='2' width='2' height='2' fill='%231a1a2e'/%3E%3C/svg%3E") 0 0 / 4px 4px; border: 2px solid #7e7d9b; color: #bddcef; text-shadow: 1px 1px 0 #1a1a2e; pointer-events: none; animation: permToHandPulse 1.8s steps(24, end) infinite; }
 @keyframes permToHandPulse {
   0%, 100% { opacity: .75; }
   50%      { opacity: 1; }
@@ -10862,6 +10847,10 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .pp-cer-zeile-text { min-width: 0; flex: 1 1 auto; }
 .pp-cer-zeile-titel { display: block; font-size: 10.24px; line-height: 14px; color: #fad54a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pp-cer-zeile-beschr { display: block; font-size: 10.24px; line-height: 14px; color: #9aa3b6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Bauchbinde beim Ueberfahren (Belohnungszeile, app-fx-54.jsx): Ellipse aus, der Text laeuft (JS, ganze Pixel im 30-Hz-Takt) und wird in `.pp-cer-lauf` verschoben */
+.pp-cer-lauf { display: inline-block; white-space: nowrap; will-change: transform; }
+.pp-cer-zeile.is-laufen .pp-cer-zeile-titel, .pp-cer-zeile.is-laufen .pp-cer-zeile-beschr { text-overflow: clip; }
+.pp-cer-zeile:hover { cursor: default; }
 .pp-cer-zeile-betrag { display: flex; align-items: center; gap: 4px; flex: none; font-size: 20.48px; line-height: 28px; color: #fad54a; }
 .pp-cer-zeile-betrag img, .pp-cer-summe img { width: 24px; height: 24px; image-rendering: pixelated; }
 .pp-cer-band { display: inline-block; margin-left: 6px; padding: 0 4px; font-size: 10.24px; line-height: 12px; color: #12101f; background: #6be9fa; vertical-align: top; }
@@ -10916,11 +10905,11 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    Stellen bleiben dunkel. Nur `transform`/`opacity` animiert.
 
    Stellschrauben am Wirt oder an der Variante:
-     --glanz-breite (34 %)   --glanz-dauer (4.5 s)   --glanz-verzug (.6 s)
+     --glanz-breite (34 %)   --glanz-dauer (4.5 s)   --glanz-fahrt (Keyframe-Name passend zur Dauer)   --glanz-verzug (.6 s)
      --glanz-von / --glanz-bis (Weg in Bandbreiten; bis = 100/Breite + 1)
      --glanz-staerke (.85) */
 .pp-glanz { position: absolute; inset: 0; overflow: hidden; pointer-events: none; border-radius: 0; z-index: 1; }
-.pp-glanz-band { position: absolute; top: -70%; left: 0; width: var(--glanz-breite, 34%); height: 240%; --band-from: var(--glanz-von, -150%); --band-to: var(--glanz-bis, 400%); --band-rot: 22deg; --band-o: var(--glanz-staerke, .85); opacity: 0; animation: ppGlanzFahrt var(--glanz-dauer, 4.5s) linear infinite; animation-delay: var(--glanz-verzug, .6s); will-change: transform, opacity; }
+.pp-glanz-band { position: absolute; top: -70%; left: 0; width: var(--glanz-breite, 34%); height: 240%; --band-from: var(--glanz-von, -150%); --band-to: var(--glanz-bis, 400%); --band-rot: 22deg; --band-o: var(--glanz-staerke, .85); opacity: 0; animation: var(--glanz-fahrt, ppGlanzFahrt) var(--glanz-dauer, 4.5s) linear infinite; animation-delay: var(--glanz-verzug, .6s); will-change: transform, opacity; }
 /* ★ W86u2 (Pixelart): der Streifen besteht aus harten Stufen statt Verlauf — Kern (4 px, deckend) und beidseitig ein Schachbrett-Dither
    (4 px je Seite, jedes zweite Pixel). Die Neigung (`--band-rot`) liegt im Verlaufswinkel; Verlaeufe mit harten Stopps malt der Browser
    ohne Kantenglaettung (Treppenkante). Die Schichten ragen seitlich ueber das Band hinaus (`inset: 0 -100%`), damit die Schraege nicht
@@ -10934,7 +10923,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    logo.png — dieselbe Datei, dieselbe Streckung wie das Bild, also
    deckungsgleich). Schmaler, langsamer, laengere Pause: ein Glanz, der
    ab und zu ueber das Schild laeuft, kein Blinklicht. */
-.pp-glanz--logo { -webkit-mask: url(/data/logo.png) center / 100% 100% no-repeat; mask: url(/data/logo.png) center / 100% 100% no-repeat; image-rendering: pixelated; border-radius: 0; --glanz-breite: 16%; --glanz-von: -160%; --glanz-bis: 740%; --glanz-dauer: 7s; --glanz-verzug: 1.2s; --glanz-staerke: .9; --glanz-kern: 2px; --glanz-flanke: 7px; }
+.pp-glanz--logo { -webkit-mask: url(/data/logo.png) center / 100% 100% no-repeat; mask: url(/data/logo.png) center / 100% 100% no-repeat; image-rendering: pixelated; border-radius: 0; --glanz-breite: 16%; --glanz-von: -160%; --glanz-bis: 740%; --glanz-dauer: 7s; --glanz-fahrt: ppGlanzFahrt84; --glanz-verzug: 1.2s; --glanz-staerke: .9; --glanz-kern: 2px; --glanz-flanke: 7px; }
 
 /* Lotse: pulsierender Schein aussen um den Wirt. Fester Schatten, es
    pulsiert nur seine Deckkraft (Compositor statt Neuzeichnen). */
@@ -11013,7 +11002,6 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    kostet nichts Nennenswertes). Dieselbe Schwelle wie der Lite-Block. */
 @media (pointer: coarse) and (max-height: 600px) {
   .pp-lotse-schein { animation: none; opacity: .75; }
-  .pp-sc-glitzer-teil:nth-child(n+11) { display: none; }
   /* Glanzband: die maskierte Dither-Flanke kostet je Band eine Maskenebene (CPU-Kacheln ruckelten) — auf dem Handy nur der Kern, etwas breiter */
   .pp-glanz-band::after { display: none; }
   .pp-glanz-band { --glanz-kern: 2px; }
@@ -11310,11 +11298,11 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .pz-pile-card:active { cursor: grabbing; }
 
 /* v1308 — Handkarte wird gezeigt (`hand_card_present`) */
-.hand-present-fly { position: fixed; z-index: 10160; pointer-events: none; border-radius: 0; overflow: visible; box-shadow: 0 0 0 2px #fad54a; transition: transform 460ms steps(11, end), opacity 460ms steps(11, end); transform-origin: center center; }
-.hand-present-fly img { width: 100%; height: 100%; object-fit: cover; border-radius: 0; display: block; }
+.hand-present-fly { position: fixed; z-index: 10160; pointer-events: none; overflow: visible; box-shadow: 0 0 0 3px #fad54a, 0 0 0 5px #000000; transition: transform 460ms steps(11, end), opacity 460ms steps(11, end); transform-origin: center center; }
+.hand-present-fly img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hand-present-fly.flip img { animation: handPresentFlip 280ms steps(7, end); }
 @keyframes handPresentFlip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
-.hand-present-fly .hand-present-eye { position: absolute; top: -9px; right: -9px; width: 18px; height: 18px; border-radius: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #08060c; border: 2px solid #fad54a; opacity: 0; transform: scale(.4); transition: opacity 200ms steps(5, end), transform 240ms steps(6, end); }
+.hand-present-fly .hand-present-eye { position: absolute; top: -9px; right: -9px; width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; font-size: 11px; background: #08060c; border: 2px solid #fad54a; opacity: 0; transform: scale(.4); transition: opacity 200ms steps(5, end), transform 240ms steps(6, end); }
 .hand-present-fly.eye-on .hand-present-eye { opacity: 1; transform: scale(1); }
 .hand-present-fly.back { opacity: 0; }
 
@@ -11369,7 +11357,7 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 /* Portrait im eigenen Rahmen: schwarz, Farbring, schwarz. */
 .vscpu-bild { position: relative; line-height: 0; margin: 2px 2px 0; border: 3px solid var(--pp-kontur); box-shadow: 0 0 0 2px var(--k), 0 0 0 4px var(--pp-kontur); overflow: hidden; }
 .vscpu-bild-vignette { position: absolute; inset: 0; pointer-events: none; z-index: 1; background: var(--pp-kachel-5) 0 0 / 8px 8px; -webkit-mask: linear-gradient(180deg, transparent 0 88%, #000000 88% 100%); mask: linear-gradient(180deg, transparent 0 88%, #000000 88% 100%); }
-.vscpu-glanz { z-index: 2; --glanz-dauer: 6.5s; --glanz-staerke: .5; --glanz-breite: 26%; }
+.vscpu-glanz { z-index: 2; --glanz-dauer: 6.5s; --glanz-fahrt: ppGlanzFahrt78; --glanz-staerke: .5; --glanz-breite: 26%; }
 .vscpu-kachel:disabled .vscpu-glanz { display: none; }
 
 /* Stempel auf dem Bild (links unten): kleines Plakat in der Kachelfarbe. */
@@ -11807,7 +11795,10 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .main-menu-screen .menu-logout-frage .menu-logout-ja:hover:not(:disabled) { --kf-oben: color-mix(in srgb, var(--knopf) 40%, #ffffff); --kf-mitte: color-mix(in srgb, var(--knopf) 85%, #ffffff); --kf-fuss: color-mix(in srgb, var(--knopf) 80%, #000000); --kf-kante: #9aa3b6; --kf-schein: 0 0 34px color-mix(in srgb, var(--knopf) 70%, transparent); text-shadow: 2px 2px 0 #000000, -1px -1px 0 #000000; }
 .menu-nav-btn--primary .menu-nav-pfeil { color: #ffffff; }
 /* Glanzband ueber dem Hauptknopf: breit und gemaechlich. */
-.pp-glanz--knopf { --glanz-breite: 22%; --glanz-von: -140%; --glanz-bis: 560%; --glanz-dauer: 5.5s; --glanz-verzug: 1.5s; --glanz-staerke: .55; border-radius: 0; }
+.pp-glanz--knopf { --glanz-breite: 22%; --glanz-von: -140%; --glanz-bis: 560%; --glanz-dauer: 5.5s; --glanz-fahrt: ppGlanzFahrt66; --glanz-verzug: 1.5s; --glanz-staerke: .55; border-radius: 0; }
+
+/* Gast im Hauptmenue: Hinweis unter den Knoepfen (nichts gespeichert, Anmelden uebernimmt alles). */
+.menu-gast-hinweis { margin-top: 10px; padding: 0 6px; font-size: 11px; line-height: 1.45; text-align: center; color: var(--text2); }
 
 /* NEW-Schild am DAILY-Knopf (heute noch nicht gestartet). */
 .menu-nav-badge { position: absolute; top: -11px; right: -10px; z-index: 3; padding: 3px 7px 2px; font-size: 11px; line-height: 1.2; letter-spacing: 1px; color: #000000; text-shadow: none; background: #fad54a; border: 2px solid var(--pp-kontur, #08060c); box-shadow: 2px 2px 0 0 #000000, inset 0 2px 0 0 #fff196, inset 0 -2px 0 0 #a87c00; animation: menu-badge-wippen 1.6s steps(1, end) infinite; pointer-events: none; }
@@ -12225,6 +12216,9 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
    die negativen Raender heben Polster + Rahmen auf (Polster siehe
    `--zw-polster-*`, Rahmen 3 px). Unter 560 px Hoehe entfaellt die Vorschau ganz (s. u.). */
 .panel-zielwahl > .panel-zielwahl-vorschau-rand { flex-shrink: 0; align-self: stretch; min-height: var(--card-h); margin-right: calc(-3px - var(--zw-polster-x)); position: relative; z-index: 4; }
+/* Karte am LINKEN Rand (Zonenwahl: die Karte, die platziert wird). Auch auf dem Handy sichtbar — dort nur so hoch wie die Box. */
+.panel-zielwahl > .panel-zielwahl-vorschau-links { margin-right: 0; margin-left: calc(-3px - var(--zw-polster-x)); }
+.panel-zielwahl:has(> .panel-zielwahl-vorschau-links) > .panel-zielwahl-griff-l { display: none; }
 .panel-zielwahl-vorschau-rand .card-mini { position: absolute; top: calc(-3px - var(--zw-polster-y)); bottom: calc(-3px - var(--zw-polster-y)); left: 0; right: 0; width: auto; height: auto; aspect-ratio: auto; }
 /* Der Rahmen noch einmal UEBER der Karte: dieselbe 3-px-Linie in der Farbe,
    die das Panel inline setzt (`border-color: inherit`), mit der schwarzen
@@ -12232,13 +12226,14 @@ body[data-tb-hl] .hero-idle-platz.hero-idle-hover { scale: none; }
 .first-choice-panel.panel-zielwahl::before { content: ''; position: absolute; inset: -3px; z-index: 5; pointer-events: none; border: 3px solid; border-color: inherit; box-shadow: inset 0 0 0 2px var(--pp-kontur); }
 /* Rechts liegt jetzt die Karte — der rechte Zieh-Griff entfaellt, der
    linke bleibt. */
-.panel-zielwahl:has(> .panel-zielwahl-vorschau-rand) > .panel-zielwahl-griff-r { display: none; }
+.panel-zielwahl:has(> .panel-zielwahl-vorschau-rand:not(.panel-zielwahl-vorschau-links)) > .panel-zielwahl-griff-r { display: none; }
 /* Niedrige Fenster (Telefon quer): die Helden sind dort nur ~40 px hoch —
    noch dichter, die seitliche Vorschau entfällt (der Titel nennt die
    Karte, der Tooltip bleibt an der Handkarte). */
 @media (max-height: 560px) {
   .first-choice-panel.panel-zielwahl { --zw-polster-y: 5px; --zw-polster-x: 20px; max-width: min(620px, calc(94 * var(--vw))); }
   .panel-zielwahl .panel-zielwahl-vorschau { display: none; }
+  .panel-zielwahl > .panel-zielwahl-vorschau-links { display: block; min-height: 0; }
   .panel-zielwahl .btn { min-height: 0; padding: 4px 10px !important; font-size: 10px !important; }
   /* Als Vorgabe: Text OBEN, Knöpfe DARUNTER (nicht in einer langen Zeile) — mittig, ohne Mittellücke für die Helden (die Box steht fest und wird
      bei Bedarf weggescrollt/-geschoben, siehe unten). */
@@ -12855,10 +12850,7 @@ body.summon-pick .board-zone.board-zone-ability:not(.zone-drag-valid):not(.board
 
 /* Helden-Sprite ausgegraut, wenn seine Heldenzone ausgegraut ist (Als Vorgabe 2.10.). Filter nur auf Steher/Schatten/Effekte,
    nicht auf Ebene und Platz (sie muessen das 3D behalten). */
-.hero-idle-platz.hero-idle-abgeblendet .hero-idle-steher { filter: grayscale(.85) brightness(.5) drop-shadow(0 calc(1px * var(--board-scale)) 0 #08060c); opacity: .55; }
-@supports (width: round(up, 1.5px, 1px)) {
-  .hero-idle-platz.hero-idle-abgeblendet .hero-idle-steher { filter: grayscale(.85) brightness(.5) drop-shadow(0 round(up, calc(1px * var(--board-scale)), 1px) 0 #08060c); }
-}
+.hero-idle-platz.hero-idle-abgeblendet .hero-idle-steher { filter: grayscale(.85) brightness(.5); opacity: .55; }
 .hero-idle-platz.hero-idle-abgeblendet .hero-idle-fx { opacity: .4; }   /* der Schatten liegt im Steher und blendet mit */
 
 /* ── Surefire Shot: schneeweisser, extrem schneller Pfeil ───────────────── */
@@ -13013,6 +13005,8 @@ body.summon-pick .board-zone.board-zone-ability:not(.zone-drag-valid):not(.board
 .social-row-error { flex-basis: 100%; padding: 5px 7px; font-size: 12px; color: #ffffff; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='4' shape-rendering='crispEdges'%3E%3Crect x='2' y='0' width='2' height='2' fill='%23fe5154'/%3E%3C/svg%3E") 0 0 / 4px 4px; border: 2px solid var(--danger); }
 .social-tag { flex-shrink: 0; padding: 0 5px; font-size: 10px; letter-spacing: 1px; line-height: 16px; color: var(--text2); border: 2px solid #3e3e51; }
 .social-tag--sent { color: var(--accent4, #f9ac20); border-color: #72541d; }
+.social-tag--self { color: var(--accent); border-color: currentColor; margin-left: auto; }
+.social-row--self { cursor: default; }
 .social-tag--declined { color: var(--danger); border-color: #55011a; }
 .social-invite-hint { padding: 0 16px 6px; font-size: 11px; color: var(--text2); }
 
@@ -14211,7 +14205,7 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .wh-up-name { font-family: var(--font-display), sans-serif; font-size: 22px; color: #ffffff; text-shadow: 2px 2px 0 #12101f; }
 
 /* ═══════════════ Emotes und Titel (public/app-emotes.jsx) ═══════════════ */
-.pp-title { display: inline-block; font-family: var(--font-display), serif; font-style: italic; letter-spacing: 1px; color: #fad54a; white-space: nowrap; vertical-align: middle; font-size: .82em; text-shadow: 1px 1px 0 #6e4421, -1px 1px 0 #6e4421; }
+.pp-title { display: inline-flex; align-items: center; max-width: 100%; box-sizing: border-box; font-family: var(--font-display), serif; font-style: italic; letter-spacing: 1px; color: #fad54a; white-space: nowrap; vertical-align: middle; font-size: .82em; text-shadow: 1px 1px 0 #6e4421, -1px 1px 0 #6e4421; }
 .pp-orn { display: inline-block; width: 18px; height: 10px; margin: 0 4px; vertical-align: middle; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 9 5' shape-rendering='crispEdges'><rect x='4' y='0' width='1' height='1' fill='%238b5b04'/><rect x='3' y='1' width='1' height='1' fill='%238b5b04'/><rect x='4' y='1' width='1' height='1' fill='%23fad54a'/><rect x='5' y='1' width='1' height='1' fill='%238b5b04'/><rect x='0' y='2' width='1' height='1' fill='%238b5b04'/><rect x='1' y='2' width='1' height='1' fill='%23fad54a'/><rect x='2' y='2' width='1' height='1' fill='%23fad54a'/><rect x='3' y='2' width='1' height='1' fill='%23fad54a'/><rect x='4' y='2' width='1' height='1' fill='%23f8f8bd'/><rect x='5' y='2' width='1' height='1' fill='%23fad54a'/><rect x='6' y='2' width='1' height='1' fill='%23fad54a'/><rect x='7' y='2' width='1' height='1' fill='%23fad54a'/><rect x='8' y='2' width='1' height='1' fill='%238b5b04'/><rect x='3' y='3' width='1' height='1' fill='%238b5b04'/><rect x='4' y='3' width='1' height='1' fill='%23fad54a'/><rect x='5' y='3' width='1' height='1' fill='%238b5b04'/><rect x='4' y='4' width='1' height='1' fill='%238b5b04'/></svg>") center / 100% 100% no-repeat; image-rendering: pixelated; }
 .pp-emote { display: block; image-rendering: pixelated; flex: none; }
 .pp-emote-missing { display: inline-block; }
@@ -14255,12 +14249,16 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 
 .wh-tip-title { font-size: 22px; flex-wrap: wrap; text-align: center; }
 .wh-art-emote { display: grid; place-items: center; }
+/* Titel: Ornamente links/rechts fest, dazwischen ein Fenster, das schrumpft (min-width: 0) — der Text darin wird verkleinert oder laeuft durch (PpTitle, app-emotes.jsx) */
+.pp-orn { flex: none; }
+.pp-title-fenster { display: block; min-width: 0; overflow: hidden; }
+.pp-title-text { display: inline-block; white-space: inherit; will-change: transform; }
 .wh-titlesample { color: #fad54a; }
 .wh-cos-title { min-height: 40px; display: grid; place-items: center; font-size: 18px; }
 
 /* Titel am Namen im Duell: eigene Zeile, damit Name und Titel auf das schmale Namensschild passen */
 .game-hand-name { white-space: normal; line-height: 1.15; }
-.game-hand-name .pp-title { display: block; font-size: .6em; line-height: 1.25; margin: 0 0 1px; }
+.game-hand-name .pp-title { display: flex; font-size: .6em; line-height: 1.25; margin: 0 0 1px; }
 .game-hand-name .pp-orn { width: 14px; height: 8px; margin: 0 3px; }
 
 /* Ticket-Zettel, Emote-/Titel-Rahmen in der Preis-Leiste */

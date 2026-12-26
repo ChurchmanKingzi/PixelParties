@@ -39,6 +39,7 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 
 const { heroCanBeEquipped, hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { heroScriptsOf } = require('./_gained-effects-shared');
 const { getCardDB: _getCardDB } = require('./_card-db');
 const { anlegePlaetze, anlegeZonenZahl } = require('./_moana-shared');
 
@@ -55,7 +56,7 @@ function freieBasisZonen(ps, heroIdx, engine = null, pi = null, cardName = null,
     return anlegePlaetze(engine, pi, heroIdx, cardName, { inst });   // mit Tempeste Moana auch Zusatzzonen; `inst` = die Karte liegt schon (Umhängen)
   }
   const out = [];
-  for (let z = 0; z < 3; z++) {
+  for (let z = 0; z < require('./_hooks').grundZonen(ps, heroIdx); z++) {
     if (engine && pi != null) {
       if (!engine.supportSlotBelegt(pi, heroIdx, z)) out.push(z);
     } else if (((ps?.supportZones?.[heroIdx] || [])[z] || []).length === 0) out.push(z);
@@ -74,6 +75,7 @@ function istAusruestTraeger(engine, pi, heroIdx, cardName, seite = pi, kartenBes
   const ps = engine.gs.players[seite];
   const hero = ps?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
+  if (engine.anlegenGesperrt(pi, cardName)) return false;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026); ebenso Boomerang (Entscheidung 169)
   if (seite !== pi) {
     if (!engine.darfFremdAusruesten?.(pi, seite, heroIdx)) return false;
   } else {
@@ -87,12 +89,19 @@ function istAusruestTraeger(engine, pi, heroIdx, cardName, seite = pi, kartenBes
 }
 
 /** Alle eigenen Helden, die `cardName` tragen koennen. */
-function ausruestTraeger(engine, pi, cardName) {
+function ausruestTraeger(engine, pi, cardName, { ohneWahl = false } = {}) {
   const ps = engine.gs.players[pi];
   const out = [];
   for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    if (istAusruestTraeger(engine, pi, hi, cardName)) out.push(hi);
+    if ((ohneWahl || !engine.heldUnwaehlbar(pi, hi)) && istAusruestTraeger(engine, pi, hi, cardName)) out.push(hi);   // Jack nach einem Hero-Kill; `ohneWahl`: der Träger steht fest (Riffel, „the user")
   }
+  return out;
+}
+
+/** Träger beim SPIELEN eines Equips (`engine.handEquipPlaetze`) — [{ seite, heroIdx }]. */
+function spielTraeger(engine, pi, cardName) {
+  const out = [];
+  for (const z of engine.handEquipPlaetze(pi, cardName)) if (!out.some(h => h.seite === z.side && h.heroIdx === z.heroIdx)) out.push({ seite: z.side, heroIdx: z.heroIdx });
   return out;
 }
 
@@ -103,20 +112,31 @@ function ausruestTraegerMitSeite(engine, pi, cardName, opts = {}) {
     // W31a (Al, 22.10.2026): Form „one of your Heroes" (`opts.ausserImmun`, Weapon Collecting Wight): ein durch die Kontrolle ausdruecklich gegen eigene Karten immuner Held
     // (Charme Lv3, Golden Apple, Sixth Circle) ist kein Traeger. Die Form „a Hero you control" (Cool Repair, Backpack …) bleibt ohne die Option.
     if (opts.ausserImmun && engine.heroImmunGegenEigene?.(physOwner, heroIdx, pi)) continue;
+    if (engine.heldUnwaehlbar(physOwner, heroIdx)) continue;
     if (istAusruestTraeger(engine, pi, heroIdx, cardName, physOwner)) out.push({ seite: physOwner, heroIdx });
   }
   return out;
 }
 
 /**
- * Preis eines Equips an DIESEM Helden, wenn die Karte ihn selbst vom Traeger abhaengig macht (Idej Swords: „If you equip this Artifact to "Idej Lord …", its Cost becomes 0.");
- * fuer Effekte, die einen Teil des Preises verlangen (Cool Repair, Lolek, Darion). `preis` = der Preis ohne Traeger.
+ * Preis eines Equips an DIESEM Helden, wenn die Karte ihn selbst vom Traeger abhaengig macht (Idej Swords: „If you equip this Artifact to "Idej Lord …", its Cost becomes 0."; Possessed Blade
+ * of Sinister Vengeance: „Cost is multiplied by the number of Abilities …", `equipCostMultiplier`); fuer Effekte, die einen Teil des Preises verlangen (Cool Repair, Lolek, Darion). `preis` = der Preis ohne Traeger.
+ * `heldRabatte`: der Preis wird fuers Anlegen BEZAHLT (Lolek, Darion) — dann zaehlen auch die Rabatte der Heroes (Tsu'Ki −10, Fern halbiert), wie in `engine.artifactPlayCost`.
  */
-function preisAmTraeger(engine, pi, cd, preis, seite, heroIdx) {
+function preisAmTraeger(engine, pi, cd, preis, seite, heroIdx, { heldRabatte = false } = {}) {
+  const faktor = loadCardEffect(cd?.name)?.equipCostMultiplier?.(engine.gs, pi, seite, heroIdx, engine);
+  if (Number.isFinite(faktor)) preis *= faktor;   // wie `engine.artifactPlayCost`
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   const hs = hero?.name ? loadCardEffect(hero.name) : null;
-  if (!hs?.equipCostReductionVomEquip || typeof hs.equipCostReduction !== 'function') return preis;
-  return hs.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) > 0 ? 0 : preis;   // die Klausel macht ihn 0, nicht billiger
+  if (hs?.equipCostReductionVomEquip && typeof hs.equipCostReduction === 'function'
+      && hs.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) > 0) return 0;   // die Klausel macht ihn 0, nicht billiger
+  if (!heldRabatte || !hero?.name) return preis;
+  for (const h of heroScriptsOf(hero)) {
+    if (typeof h.equipCostReduction !== 'function' || h.equipCostReductionVomEquip || engine._isHeroEffectSilenced(seite, heroIdx)) continue;
+    preis -= h.equipCostReduction(engine.gs, pi, heroIdx, cd, engine) || 0;
+  }
+  preis = Math.max(0, preis);
+  return engine.heroSideOf(seite, hero) === pi && engine._equipCostHalvedFor(pi) ? Math.ceil(preis / 2) : preis;
 }
 
 /**
@@ -129,7 +149,9 @@ async function waehleAusruestPlatz(engine, pi, cardName, cfg = {}) {
   if (!ps) return null;
   // Als Vorgabe 29.9.: auch uebernommene Helden (Brettseite `seite`);
   // `nurHelden` meint eigene Helden.
-  const helden = (cfg.nurHelden ? ausruestTraeger(engine, pi, cardName).map(hi => ({ seite: pi, heroIdx: hi }))
+  // `cfg.spielen`: die Ausrüstung wird GESPIELT (Treasure Hunter's Backpack) — Träger nach den Regeln des Handspiels, ohne Bindung auch Gegner-Heroes.
+  const helden = (cfg.spielen ? spielTraeger(engine, pi, cardName)
+    : cfg.nurHelden ? ausruestTraeger(engine, pi, cardName, { ohneWahl: true }).map(hi => ({ seite: pi, heroIdx: hi }))
     : ausruestTraegerMitSeite(engine, pi, cardName, { ausserImmun: !!cfg.ausserImmun }))
     .filter(h => !cfg.nurHelden || cfg.nurHelden.includes(h.heroIdx))
     .filter(h => !cfg.filter || cfg.filter(h.seite, h.heroIdx));   // z. B. „an diesem Helden bezahlbar" (Cool Repair)
@@ -225,6 +247,7 @@ async function ruesteAusStapelAus(engine, pi, stapel, cardName, heroIdx, slot, o
 
   engine.zoneEinsetzen(zps, heroIdx, slot, cardName, { ersetzen: !(_stapelPlatz >= 0) });   // Darion: oben auf den Equip-Stapel, sonst frisch belegen
   const inst = engine._trackCard(cardName, seite, 'support', heroIdx, slot);
+  engine.einmalProSpielStempeln(pi, cardName);
   if (vonHand) { if (herkunft != null && herkunft !== seite) inst.originalOwner = herkunft; }
   else if (stapelBesitzer !== seite) inst.originalOwner = stapelBesitzer;
 
@@ -250,6 +273,7 @@ async function ruesteAusStapelAus(engine, pi, stapel, cardName, heroIdx, slot, o
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
     _isEffectEquip: true,   // W16e (F03-21): Anlegen per EFFEKT (nicht aus der Hand) — Summoning Instructions: X = 1 ohne Frage
+    ...(seite !== pi ? { _equipAnleger: pi } : {}),   // an einem Hero des Gegners: angelegt (= gespielt) hat sie trotzdem `pi`
   });
   engine.sync();
   return inst;
@@ -306,8 +330,10 @@ function istAngelegtesArtefakt(engine, inst) {
 /**
  * W16e (F03-08): darf `inst` an Held `hi` (Brettseite `seite`)? Die Karte, die umgehaengt wird, zaehlt dabei nicht mit — Grenzen wie
  * "You can only have 1 X equipped to your Heroes" duerfen das Verschieben der einzigen Kopie nicht verbieten ("nur eine ANLEGE-Sperre").
+ * `anleger` = wer umhaengt: unter Boomerang legt er kein gestohlenes Artifact an; eigene, schon angelegte wandern frei (`umhaengenGesperrt`, Entscheidung 242, Spielgestalter 26.12.2026).
  */
-function darfAn(engine, inst, seite, hi) {
+function darfAn(engine, inst, seite, hi, anleger = null) {
+  if (anleger != null && engine.umhaengenGesperrt(anleger, inst)) return false;
   const zone = inst.zone;
   inst.zone = '_umhaengen';
   try { return engine.canEquipCardToHero(inst.name, seite, hi, engine.ausruestOpts(inst)); }
@@ -335,7 +361,7 @@ function umhaengFreieZonen(engine, seite, hi, opts = {}) {
   }
   if (engine.isSupportZoneLocked?.(seite, hi, { cardName: opts.cardName, via: 'move', instId: opts.instId })) return out;
   const inst = opts.instId != null ? engine.cardInstances.find(c => c.id === opts.instId) : null;
-  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : 3;   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
+  const zahl = inst ? anlegeZonenZahl(engine, seite, hi, inst.name, { inst }) : require('./_hooks').grundZonen(ps, hi);   // Tempeste Moana: als Creature zählende Equips auch in Zusatzzonen
   for (let si = 0; si < zahl; si++) {
     if (opts.reserviert && opts.reserviert.has(`${seite}:${hi}:${si}`)) continue;
     const roh = (((ps?.supportZones?.[hi] || [])[si]) || []).length === 0;
@@ -360,8 +386,8 @@ function umhaengZielHelden(engine, inst, opts = {}) {
   for (const { physOwner: seite, heroIdx: hi, hero } of helden) {
     if (seite === heim && hi === inst.heroIdx) continue;
     if (!hero?.name || hero.hp <= 0) continue;
-    if (!heroCanBeEquipped(hero)) continue;
-    if (!darfAn(engine, inst, seite, hi)) continue;
+    if (!heroCanBeEquipped(hero) || engine.heldUnwaehlbar(seite, hi)) continue;
+    if (!darfAn(engine, inst, seite, hi, opts.anleger)) continue;
     const freie = umhaengFreieZonen(engine, seite, hi, { cardName: inst.name, instId: inst.id, wirdFrei: opts.wirdFrei, reserviert: opts.reserviert });
     if (freie.length === 0) continue;
     out.push({ seite, heroIdx: hi, hero, freie });
@@ -381,6 +407,8 @@ async function fuehreUmhaengenAus(engine, plan, opts = {}) {
   const gs = engine.gs;
   const anleger = opts.anleger;
   const nach = (m) => m.destOwner ?? m.owner;   // Brettseite des Zielhelden
+  if (anleger != null) plan = plan.filter(m => !engine.umhaengenGesperrt(anleger, m.inst));   // Boomerang
+  if (plan.length === 0) return;
   // Defending the Gate / Cool Birthday Girl Monia: hängt der GEGNER die Karte um (Slippery Fridge), bleibt eine geschützte liegen; die übrigen wandern.
   {
     const frei = [];
@@ -496,7 +524,7 @@ module.exports = {
   umhaengFreieZonen,
   umhaengZielHelden,
   fuehreUmhaengenAus,
-  istAusruestTraeger,
+  istAusruestTraeger, spielTraeger,
   ausruestTraeger,
   ausruestTraegerMitSeite,
   waehleAusruestPlatz,

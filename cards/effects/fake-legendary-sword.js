@@ -19,7 +19,7 @@
 //  (keine Drehung, kein Alpha). Klang `ev_card_shatter`.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { istAngelegtesArtefakt } = require('./_equip-shared');
 
 const CARD_NAME = 'Fake Legendary Sword';
 const BONUS = 40;
@@ -32,11 +32,7 @@ function ausruestung(engine) {
   const out = [];
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    if (inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
-    const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (inst.counters?.immovable || !istAngelegtesArtefakt(engine, inst)) continue;   // auch ein als Artifact angelegter Hero (Shapeshifter, Initiation Ritual, Fern)
     out.push(inst);
   }
   return out;
@@ -51,7 +47,6 @@ function eigenerHeld(engine, inst, pi) {
 
 module.exports = {
   isTargetingArtifact: true,
-  blockedByHandLock: true,
 
   canActivate(gs, pi, engine) {
     const eng = engine || gs._engineRef;
@@ -71,6 +66,7 @@ module.exports = {
       const z = {
         id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
         owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
+        _erlaubteInstanzen: insts.map(i => i.id),   // Darions Stapel: nur die Artifacts darin (Cloak of Edge zählt als Ability)
       };
       return z;
     });

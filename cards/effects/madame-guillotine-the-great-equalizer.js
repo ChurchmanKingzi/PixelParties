@@ -77,7 +77,8 @@ async function fallbeil(ctx, anlass) {
   if (gs._blessingSchild?.[opp]) return;       // Blessing of the Sun hat diese Karte schon für die Abilities des Gegners negiert: keine wirkungslose Folgefrage
   // v1375: Abilities eines temporaer gesteuerten Helden sind unberuehrbar
   // (Love-Shot-Errata) — sie stehen gar nicht erst zur Wahl.
-  const ziele = engine.getAbilityTargets(opp).filter(t =>
+  // „attached to any Hero they CONTROL": Spalten aller Heroes, die der Gegner führt — auch mein ihm überlassener, nicht aber seiner, den ich übernommen habe.
+  const ziele = engine.getControlledAbilityTargets(opp).filter(t =>
     !(t.zoneKind === 'ability' || t.type === 'ability')
     || !engine.istTemporaerGesteuert(gs.players[t.owner]?.heroes?.[t.heroIdx]));
   if (ziele.length === 0) return;                 // Leerlauf: kein Auftritt
@@ -159,8 +160,7 @@ module.exports = {
       if (!ctx._isPlacement || ctx.toZone !== 'support' || ctx._verwahrungRueckkehr) return;
       const inst = ctx.enteringCard;
       if (!inst || inst.faceDown) return;
-      const seite = inst.controller ?? inst.owner;
-      if (!gegnerHandelt(ctx, seite)) return;
+      if (!gegnerHandelt(ctx, ctx._engine.kartenSpieler(ctx))) return;   // wer sie platziert, nicht wer sie danach führt (Creepy Clown in the Box legt meine Creature auf seine Seite)
       const cd = ctx._engine.getEffectiveCardData?.(inst) || ctx._engine._getCardDB()[inst.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;
       if (karteSchonGezaehlt(ctx._engine, inst)) return;

@@ -114,10 +114,10 @@ module.exports = {
         dest = m;
       }
 
-      const placed = await engine.actionPlaceCreature(cardName, pi, dest.heroIdx, dest.slotIdx, {
+      const placed = await engine.heldPlatziert(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, () => engine.actionPlaceCreature(cardName, pi, dest.heroIdx, dest.slotIdx, {
         source: 'hand', sourceName: CARD_NAME,
         ...(seite !== pi ? { heldSeite: seite } : {}),   // Kontrolle statt Seite (Styx 28.9.)
-      });
+      }), { seite, heroIdx: dest.heroIdx });
       if (!placed?.inst) return;
 
       engine.log('monami_place', {

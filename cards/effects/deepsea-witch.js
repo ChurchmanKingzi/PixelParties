@@ -55,7 +55,7 @@ module.exports = {
       // gefragt werden, ob er suchen moechte. Die Sperre am Prompt
       // (v1117) greift erst an der GALERIE — die Ja/Nein-Frage davor
       // haette der Spieler trotzdem gesehen.
-      if (engine._isSearchBlocked(pi, {}, 'deck')) {
+      if (engine._isSearchBlocked(pi, {}, 'deck') || require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) {   // samt Knight of Kings [B]
         engine.log('search_offer_skipped', { player: ps.username, card: CARD_NAME });
         return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W24d (N4-14, W11/R4): Such-Sperre → wirkt nicht → Blob stumm
       }
@@ -68,6 +68,7 @@ module.exports = {
         seen.add(name);
         eligible.push({ name, source: 'deck' });
       }
+      eligible.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge: nach einem Abbruch wird nicht gemischt
       if (eligible.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (!(await promptOptionalOnSummon(ctx, CARD_NAME,

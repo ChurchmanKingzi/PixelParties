@@ -51,6 +51,7 @@ async function offerDraw(engine, pi, n) {
   const ps = engine.gs.players[pi];
   if (!ps) return;
   if (engine.spielerIstVonAreasAusgenommen(pi)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
+  if (require('./_draw-block-shared').drawBlockedFor(engine, pi, n) || !(ps.mainDeck || []).length) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
   const ok = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: CARD_NAME,
@@ -93,7 +94,7 @@ module.exports = {
       // Die CPU entscheidet vorher über eine Ja/Nein-Frage (Lernkanal `Temple of Sacrifice#Zusatzaktion`); Menschen sehen nur die Opferwahl.
       const wasInherent = gs._spellWasInherent === true;
       const hauptFall = !wasInherent && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME);
-      let opfern = hasFreshSacrifice(engine, pi) && (gs.currentPhase !== 3 || wasInherent || hauptFall);
+      let opfern = hasFreshSacrifice(engine, pi) && (engine.zahltEigeneZusatzaktion(pi, CARD_NAME) || hauptFall);   // zahlt eine Gewährung oder ein anderer Effekt (Coffee …), kostet Temple kein Opfer
       if (opfern && hauptFall && engine.isCpuPlayer?.(pi)) {
         opfern = await ZusatzaktionKosten.anbieten(engine, pi, ctx.cardHeroIdx, {
           karte: CARD_NAME,
@@ -164,8 +165,12 @@ module.exports = {
       if (ctx.cardZone !== 'area') return;
       if (ctx._inSacrificeBatch) return; // batch handled above — no double-draw
       const drawPlayer = ctx.source?.owner ?? ctx.creature?.controller ?? ctx.creature?.owner;
-      await offerDraw(ctx._engine, drawPlayer, 1);
-      if (ctx._engine.zaehltAlsHeld?.(ctx.creature)) await offerDraw(ctx._engine, drawPlayer, 3);   // W79: Bull zaehlt auch als geopferter Hero
+      const auchHeld = ctx._engine.zaehltAlsHeld?.(ctx.creature);   // W79: Bull zaehlt auch als geopferter Hero
+      await ctx._engine.nachOpfer(ctx.creature, async () => {   // ein gerettetes Opfer löst nichts aus
+        if (ctx.card.zone !== 'area') return;
+        await offerDraw(ctx._engine, drawPlayer, 1);
+        if (auchHeld) await offerDraw(ctx._engine, drawPlayer, 3);
+      });
     },
 
     // Heroes — draw 3 per sacrificed Hero (flagged via isSacrifice).

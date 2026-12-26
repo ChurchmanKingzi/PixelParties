@@ -45,6 +45,9 @@ module.exports = {
     return !hasGrimoire(engine, pi, hi);
   },
 
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { checkFionaAscension(engine, pi, hi, null); },
+
   // 0..1: Grimoire und angelegter Held je zur Haelfte.
   ascensionProgress(engine, pi, hi) {
     let count = 0;

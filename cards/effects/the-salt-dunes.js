@@ -109,7 +109,7 @@ async function zieleWaehlen(engine, pi, frei, anzahl, nurProbe) {
     description: `Choose ${anzahl} target${anzahl !== 1 ? 's' : ''} that take${anzahl === 1 ? 's' : ''} no damage from ${CARD_NAME} this turn.`,
     confirmLabel: 'Protect',
     confirmClass: 'btn-success',
-    cancellable: false,
+    cancellable: false,   // pflichtwahl: die Karten sind schon abgeworfen
     maxTotal: anzahl,
     minRequired: anzahl,
     ignoreFirstTurnProtection: true,
@@ -237,7 +237,7 @@ module.exports = {
       const wasInherent = gs._spellWasInherent === true;
       const hauptFall = !wasInherent && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME);
       // Keine Area in Kontrolle → die Karte wurde als zusätzliche Aktion klassifiziert; die Kosten anbieten.
-      if (kontrolliertKeineArea(engine, pi) && (gs.currentPhase !== 3 || wasInherent || hauptFall)) {
+      if (kontrolliertKeineArea(engine, pi) && (engine.zahltEigeneZusatzaktion(pi, CARD_NAME) || hauptFall)) {   // zahlt eine Gewährung oder ein anderer Effekt (Coffee …), gibt es nichts zu bezahlen
         const ja = engine._confirmSaidYes(await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
@@ -247,6 +247,7 @@ module.exports = {
             : `Deal ${KOSTEN_SCHADEN} damage to all targets you control to play ${CARD_NAME} as an additional Action?`,
           confirmLabel: `${KOSTEN_SCHADEN} Damage!`,
           cancelLabel: hauptFall ? '⚔️ Normal Action' : 'No',
+          gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
           cancellable: true,
           // CPU-Lernkanal (nur an der echten Wahl): 50 an allen eigenen Zielen.
           ...(hauptFall ? ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'schaden-alle', betrag: KOSTEN_SCHADEN, damageType: 'other' }) : {}),

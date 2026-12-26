@@ -29,9 +29,9 @@ const summonedKey = (pi) => `ofkings-summoned:${KNIGHT}:${pi}`;
 function knightSummonedThisTurn(gs, pi) {
   return gs.hoptUsed?.[summonedKey(pi)] === gs.turn;
 }
-function forced(gs, engine, pi, heroIdx) {
+function forced(gs, engine, pi, heroIdx, seite) {
   if (gs.currentPhase === 2 || gs.currentPhase === 4) return true;
-  return !mainActionSlotFree(engine, pi, heroIdx);
+  return !mainActionSlotFree(engine, pi, heroIdx, seite);
 }
 function lockHand(engine, pi) {
   const ps = engine.gs.players[pi];
@@ -61,13 +61,14 @@ module.exports = {
     // Hand (`_isNormalSummon`, Server-Pfad). Effektbeschwoerungen (Tamed
     // Primordium, Kasperov, Castling, Necromancy …) stellen keine Frage.
     if (!ctx._isNormalSummon) return true;
-    if (knightSummonedThisTurn(gs, pi)) return true;          // normale Beschwoerung
+    if (knightSummonedThisTurn(gs, pi) || engine.fremdBezahlt(pi, CARD_NAME)) return true;   // normale Beschwoerung; Coffee, Guardian Beast Hu … stellen die Action selbst
 
-    if (forced(gs, engine, pi, heroIdx)) {
+    if (forced(gs, engine, pi, heroIdx, ctx.cardHeroOwner ?? pi)) {
       const ok = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
         message: 'Summon Knight of Kings as an additional Action? If you do, you can\'t play any more cards from your hand this turn (with Board of Kings on the board, "of Kings" cards stay playable).',
         showCard: CARD_NAME, confirmLabel: '♞ Summon (hand lock)', cancelLabel: 'Cancel', cancellable: true,
+        gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       });
       if (!ok) return false;
       lockHand(engine, pi);
@@ -109,6 +110,12 @@ module.exports = {
     if (payload?.type === 'confirm') return wenigHand;
     if (payload?.type === 'optionPicker') return { optionId: wenigHand ? 'special' : 'normal' };
     return undefined;
+  },
+
+  /** „If you have not summoned a 'Knight of Kings' yet this turn": jeder Eintritt zählt, auch eine negierte Beschwörung (Engine: `zaehleBeschwoerung`). */
+  beimEintritt(engine, pi) {
+    if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
+    engine.gs.hoptUsed[summonedKey(pi)] = engine.gs.turn;
   },
 
   hooks: {

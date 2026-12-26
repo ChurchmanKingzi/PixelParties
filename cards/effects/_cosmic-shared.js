@@ -8,7 +8,9 @@
 //  Gatherer, and Argos as accumulators, and read
 //  by Cosmic Manipulation, Cosmic Malfunction,
 //  and Invader Token. Stored as:
-//    • `inst.counters.changeCounter` on Creatures
+//    • `inst.counters.changeCounter` on every other
+//      card on the board (Creatures, Equipments,
+//      Attachments, open Surprises, Areas)
 //    • `hero._changeCounters` on Heroes
 //  Both surfaces use the same `getChangeCounters`
 //  / `setChangeCounters` helpers so callers don't
@@ -120,6 +122,11 @@ function invaderLimitAllows(engine, pi, targetName) {
   return true;
 }
 
+/** Deckplatz einer Kopie von `name` mit GENAU diesem Level (-1 = keine): eine Kopie kann dauerhaft gesenkt sein (Rocky Slime). Entnahme mit `genauDiese: true`. */
+function deckPlatzMitLevel(engine, pi, name, lvl) {
+  return (engine.gs.players[pi]?.mainDeck || []).findIndex((n, i) => n === name && engine.kreaturStufeIn(pi, n, 'deck', i) === lvl);
+}
+
 /**
  * Live, non-face-down Cosmic Depths Creature instances controlled by pi.
  */
@@ -180,27 +187,9 @@ function addChangeCounters(engine, target, n, opts = {}) {
   const cur = getChangeCounters(target);
   setChangeCounters(target, cur + n);
 
-  // Animate on the target's zone. Hero targets paint at the hero zone
-  // (zoneSlot=-1); creature targets paint at the support slot.
-  const owner = targetOwner(engine, target);
-  if (owner == null) return;
-  if (target.hp !== undefined && !target.counters) {
-    // Hero
-    const heroIdx = engine.gs.players[owner].heroes.indexOf(target);
-    if (heroIdx < 0) return;
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'cosmic_counter_add',
-      owner, heroIdx, zoneSlot: -1,
-    });
-  } else {
-    // Creature inst
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'cosmic_counter_add',
-      owner: target.owner,
-      heroIdx: target.heroIdx,
-      zoneSlot: target.zoneSlot,
-    });
-  }
+  const ort = counterOrt(engine, target);
+  if (!ort) return;
+  engine._broadcastEvent('play_zone_animation', { type: 'cosmic_counter_add', ...ort });
   if (!opts.skipLog) {
     engine.log('cosmic_counter_add', {
       target: target.name, amount: n, total: cur + n,
@@ -219,23 +208,8 @@ function removeChangeCounters(engine, target, n, opts = {}) {
   if (removed <= 0) return 0;
   setChangeCounters(target, cur - removed);
 
-  const owner = targetOwner(engine, target);
-  if (owner != null) {
-    if (target.hp !== undefined && !target.counters) {
-      const heroIdx = engine.gs.players[owner].heroes.indexOf(target);
-      if (heroIdx >= 0) {
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'cosmic_counter_remove',
-          owner, heroIdx, zoneSlot: -1,
-        });
-      }
-    } else {
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'cosmic_counter_remove',
-        owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.zoneSlot,
-      });
-    }
-  }
+  const ort = counterOrt(engine, target);
+  if (ort) engine._broadcastEvent('play_zone_animation', { type: 'cosmic_counter_remove', ...ort });
   if (!opts.skipLog) {
     engine.log('cosmic_counter_remove', {
       target: target.name, amount: removed, remaining: cur - removed,
@@ -259,87 +233,60 @@ function moveChangeCounters(engine, fromTarget, toTarget, n) {
   return removed;
 }
 
-/** Player index that owns the target (hero-side for heroes, raw owner for insts). */
-function targetOwner(engine, target) {
+/** Zone einer Karte für die Zähler-Animation: Hero, Support Zone, Area-Zone oder Surprise Zone. */
+function counterOrt(engine, target) {
   if (!target) return null;
-  if (target.hp !== undefined && !target.counters) {
-    for (let pi = 0; pi < engine.playerCount(); pi++) {
-      const ps = engine.gs.players[pi];
-      if ((ps?.heroes || []).includes(target)) return pi;
-    }
-    return null;
-  }
-  return target.owner ?? null;
+  if (target.hp !== undefined && !target.counters) return engine._heldOrt(target);
+  const owner = engine.physicalSide(target);
+  if (target.zone === 'area') return { owner, heroIdx: -1, zoneSlot: -1, zoneType: 'area' };
+  if (target.zone === 'surprise') return { owner, heroIdx: target.heroIdx, zoneSlot: -1, zoneType: 'surprise' };
+  return { owner, heroIdx: target.heroIdx, zoneSlot: target.zoneSlot };
 }
 
 /**
- * All board targets that currently hold any Change Counters. Used by
- * Invader Token's end-of-turn check (specifically: filtered to a side)
- * and as a generic "where can counters be moved from?" picker source.
+ * „Another card on the board" / „a card you control" für Change Counters (Analyzer, Gatherer, Invader Token, Life-Searcher; Spielgestalter 25.12.2026, Nr. 109): Heroes und alle OFFENEN Karten in
+ * Support Zones (Creatures, Equipments, Attachments, Abilities), offene Surprises und Areas — nicht Abilities in Ability Zones, nicht verdeckte Surprises. Die Counter liegen an der Instanz
+ * (`counters.changeCounter`, Hero `_changeCounters`) und verfallen mit ihr, sobald die Karte das Brett verlässt. `owner` = BRETTSEITE: am übernommenen Hero zeigt `inst.owner` während der
+ * Aktivierung auf den Kontrolleur — die Ziel-Id passte dann nicht zur Antwort der Zielwahl.
  */
+function brettKarten(engine) {
+  const out = [];
+  for (let pi = 0; pi < engine.playerCount(); pi++) {
+    (engine.gs.players[pi]?.heroes || []).forEach((h, hi) => { if (h?.name && h.hp > 0) out.push({ kind: 'hero', owner: pi, heroIdx: hi, ref: h }); });
+  }
+  for (const inst of engine.cardInstances) {
+    if (inst.faceDown) continue;
+    const owner = engine.physicalSide(inst);
+    if (inst.zone === 'support') {
+      if (engine.istAbilityImSupport?.(inst) && engine.supportAbilitySpitze(inst) !== inst) continue;   // Ability-Stapel: die oberste Kopie
+      out.push({ kind: 'creature', owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, ref: inst });
+    } else if (inst.zone === 'surprise') {
+      out.push({ kind: 'surprise', owner, heroIdx: inst.heroIdx, ref: inst });
+    } else if (inst.zone === 'area') {
+      const platz = (engine.gs.areaZones?.[inst.owner] || []).indexOf(inst.name);
+      if (platz >= 0) out.push({ kind: 'area', owner: inst.owner, heroIdx: -1, slotIdx: platz, ref: inst });
+    }
+  }
+  return out;
+}
+
+/** Alle Karten auf dem Brett, auf denen gerade Change Counters liegen (`count`). */
 function allChangeCounterTargets(engine) {
   const out = [];
-  // Heroes
-  for (let pi = 0; pi < engine.playerCount(); pi++) {
-    const ps = engine.gs.players[pi];
-    if (!ps) continue;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name || h.hp <= 0) continue;
-      if ((h._changeCounters || 0) > 0) {
-        out.push({ kind: 'hero', owner: pi, heroIdx: hi, ref: h, count: h._changeCounters });
-      }
-    }
-  }
-  // Creatures
-  for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
-    if (inst.faceDown) continue;
-    const c = inst.counters?.changeCounter || 0;
-    if (c > 0) {
-      out.push({
-        kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx,
-        slotIdx: inst.zoneSlot, ref: inst, count: c,
-      });
-    }
-  }
+  for (const t of brettKarten(engine)) { const count = getChangeCounters(t.ref); if (count > 0) out.push({ ...t, count }); }
   return out;
 }
 
 /** All cards `pi` CONTROLS that currently hold any Change Counters.
  *  ★ Welle 9 (Al, 15.10.2026, A02-deepsea-12): „cards you control" zählt nach KONTROLLE, nicht nach Brettseite — eine per Succubus
  *  geliehene Kreatur zählt für ihren Kontrolleur (Invader-Token-Strafe entfällt, Life-Searcher/Gatherer sehen ihre Counter);
- *  eine verliehene eigene Kreatur zählt nicht mehr. Helden: unverändert nach Spalte. */
+ *  eine verliehene eigene Kreatur zählt nicht mehr. Heroes, Areas und offene Surprises ebenso nach Kontrolle. */
 function changeCounterCardsOnSide(engine, pi) {
-  return allChangeCounterTargets(engine).filter(t => (t.kind === 'creature' ? (t.ref.controller ?? t.ref.owner) : t.owner) === pi);
+  return allChangeCounterTargets(engine).filter(t => (t.kind === 'hero' ? engine.heroSideOf(t.owner, t.ref) : t.kind === 'surprise' ? engine.surpriseKontrolleur(t.owner, t.heroIdx) : engine.kontrolleurVon(t.ref)) === pi);
 }
 
-/**
- * Every BOARD CARD eligible as a counter-move target — regardless of
- * whether it currently holds counters. Both sides included. Used by
- * Analyzer's "move to another card on the board" picker.
- */
-function allBoardTargets(engine) {
-  const out = [];
-  for (let pi = 0; pi < engine.playerCount(); pi++) {
-    const ps = engine.gs.players[pi];
-    if (!ps) continue;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name || h.hp <= 0) continue;
-      out.push({ kind: 'hero', owner: pi, heroIdx: hi, ref: h });
-    }
-  }
-  for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
-    if (inst.faceDown) continue;
-    out.push({
-      kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx,
-      slotIdx: inst.zoneSlot, ref: inst,
-    });
-  }
-  return out;
-}
+/** Jede Karte, auf die Change Counters wandern dürfen (beide Seiten, auch ohne Counter): Analyzer „another card on the board". */
+const allBoardTargets = brettKarten;
 
 /** Find a target's display name for prompts/logs. */
 function targetDisplayName(engine, t) {
@@ -353,6 +300,8 @@ function targetToPromptEntry(t) {
   if (t.kind === 'hero') {
     return { id: `hero-${t.owner}-${t.heroIdx}`, type: 'hero', owner: t.owner, heroIdx: t.heroIdx, cardName: t.ref?.name };
   }
+  if (t.kind === 'area') return { id: `area-${t.owner}-${t.slotIdx}`, type: 'area', owner: t.owner, heroIdx: -1, slotIdx: t.slotIdx, cardName: t.ref?.name, cardInstance: t.ref };
+  if (t.kind === 'surprise') return { id: `surprise-${t.owner}-${t.heroIdx}`, type: 'surprise', zoneType: 'surprise', owner: t.owner, heroIdx: t.heroIdx, cardName: t.ref?.name, cardInstance: t.ref };
   return {
     id: `equip-${t.owner}-${t.heroIdx}-${t.slotIdx}`, type: 'equip',
     owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx,
@@ -372,12 +321,11 @@ function geteilteSlotsBeiderSeiten(engine, tokenName = INVADER_TOKEN_NAME) {
     const ps = engine.gs.players[pi];
     if (!ps) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name) continue;
+      const h = ps.heroes[hi];   // auch die Spalte eines gelöschten Heroes („place", Nr. 117)
       const zones = ps.supportZones?.[hi] || [[], [], []];
       for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length > 0 && canShareInto(engine, pi, hi, zi, tokenName, pi)) {
-          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name, shared: true, stackDepth: zones[zi].length });
+          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: require('./_zonen-ziele-shared').spaltenName(h, hi), shared: true, stackDepth: zones[zi].length });
         }
       }
     }
@@ -425,6 +373,7 @@ module.exports = {
   isCosmicCard,
   canSummonInvaderViaSource,
   invaderLimitAllows,
+  deckPlatzMitLevel,
   ownCosmicCreatures,
   getChangeCounters,
   setChangeCounters,

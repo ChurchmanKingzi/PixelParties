@@ -17,8 +17,10 @@ const {
   verlaesstBrett, loeschenUndSpielen, cpuBejahen,
 } = require('./_hell-circles-shared');
 const { temporaereKontrolle, uebernehmbareHelden } = require('./_charm-shared');
+const { borisBlockt } = require('./_temp-control-shared');
 
 const CARD_NAME = 'The Sixth Circle of Hell';
+const { bullen, bullVon } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 
 module.exports = {
   activeIn: ['hand', 'area'],
@@ -41,12 +43,16 @@ module.exports = {
       if (gs.firstTurnProtectedPlayer === oi) return;
       if (engine.spielerIstVonAreasAusgenommen(pi)) return;   // W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
       const kandidaten = uebernehmbareHelden(gs, oi).filter(h => !engine.heldIstVonAreasAusgenommen(h.owner, h.heroIdx));   // W82 (Shipwrecked): Helden des Gegners, die von Areas ausgenommen sind, sind kein Ziel
-      if (kandidaten.length === 0) return;
+      const stiere = bullen(engine, oi);
+      if (kandidaten.length + stiere.length === 0) return;
+
+      // Boris: „cannot activate effects that would take control of any targets you control“ — kein Angebot, er zeigt sich dabei
+      if (borisBlockt(engine, pi)) { await engine.borisGreiftEin(pi, { art: 'control', quelle: CARD_NAME }); return; }
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
-      const ziele = kandidaten.map(h => ({
+      const ziele = [...kandidaten.map(h => ({
         id: `hero-${h.owner}-${h.heroIdx}`, type: 'hero', owner: h.owner, heroIdx: h.heroIdx, cardName: h.heroName,
-      }));
+      })), ...stiere];
       const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
         maxTotal: 1,
         title: CARD_NAME,
@@ -61,8 +67,15 @@ module.exports = {
       if (!gewaehlt || gewaehlt.length === 0) return;
       const ziel = ziele.find(t => t.id === gewaehlt[0]);
       if (!ziel) return;
-      engine._broadcastEvent('play_zone_animation', { type: 'hell_charm', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1 });
+      const bull = bullVon(engine, ziel);
+      engine._broadcastEvent('play_zone_animation', { type: 'hell_charm', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: bull ? bull.zoneSlot : -1 });
       await engine._delay(600);
+      if (bull) {
+        const ok = await engine.actionStealCreatureGefragt(pi, bull, { sourceName: CARD_NAME, omniImmune: true });
+        engine.log('sixth_circle_control', { player: gs.players[pi]?.username, target: ziel.cardName, ok: !!ok });
+        engine.sync();
+        return;
+      }
       const erg = await temporaereKontrolle(engine, {
         controllerPi: pi, ownerPi: ziel.owner, heroIdx: ziel.heroIdx,
         sourceName: CARD_NAME, marker: 'onlyFromController', supportZonesLocked: false,

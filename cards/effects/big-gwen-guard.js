@@ -1,32 +1,33 @@
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Big Gwen Guard"
-//  Creature (Normal, Lv1 Summoning Magic) — Crystals
+//  Creature (Normal, Lv0) — Crystals
 //  HP 50
 //
 //  ① SPECIAL SUMMON — while you control no
 //    Creatures AND have at least one auto-revealing
 //    card in hand (`revealOnEnterHand: true`), you
 //    may pay 1 such card to summon BGG as an
-//    additional Action. The path bypasses the
-//    standard Lv1 Summoning Magic level
-//    requirement.
+//    additional Action.
 //
 //  ② SUPPRESSION AURA — while BGG sits in a
-//    Support Zone, every "while in hand" effect
-//    from auto-revealing Crystals on that
-//    controller's side is suppressed. Wired
+//    Support Zone, EVERY effect of cards revealed
+//    in that controller's hand by their own effect
+//    is suppressed, helpful ones included (Spiel-
+//    gestalter 25.12.2026, Nr. 108: Aeterna, Great
+//    Vanguard Demon, Mana Absorbing Crystal's
+//    deletion, Elephant, Bamboo Shield's rebate). Wired
 //    centrally via `_crystals-shared.js` /
 //    `selfRevealEffectsSuppressed(engine, pi)`.
 //
 //  Summon-mode policy:
 //    • Main Phase OR Action Phase without an Action
 //      slot available OR hero can't normal-summon
-//      (no Lv1 Summoning Magic coverage) → special
+//      (ihre Stufe wurde angehoben) → special
 //      path is the ONLY way; the discard cost is
 //      forced, no prompt.
 //    • Action Phase with both options live (action
-//      slot free AND hero meets Lv1 Summoning
-//      Magic) → prompt the player to pick:
+//      slot free AND hero meets her level)
+//      → prompt the player to pick:
 //        · "Special" — pay the discard, no Action.
 //        · "Normal"  — skip the discard, consume
 //          the hero's Action slot (engine's default
@@ -90,42 +91,36 @@ function _specialSummonEligible(engine, pi) {
  * (`actionAlreadyUsed = isActionPhase && heroesActedThisTurn.length
  * > 0 && !hasBonusAction`).
  */
-function _actionSlotAvailable(gs, pi, heroIdx, engine) {
+function _actionSlotAvailable(gs, pi, heroIdx, engine, seite = engine?.heldSeiteFuer(pi, heroIdx)) {
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   const actedAny = (ps.heroesActedThisTurn || []).length > 0;
   if (!actedAny) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, seite);
 }
 
 /**
- * Can the hero satisfy the Lv1 Summoning Magic requirement WITHOUT
- * BGG's bypass? Manual count via `countAbilitiesForSchool` to avoid
- * a recursion back into `canBypassLevelReq`. Lv1 SM is the only
- * level requirement BGG cares about, so a simple ≥1 check on the
- * hero's Summoning Magic stack (Performance / Wisdom not counted
- * here — they pay at cast time, but for "can the hero normal-summon
- * BGG by school alone", the pure ability count is the cleanest
- * read).
+ * Could the hero summon BGG normally, WITHOUT her own bypass? Dieselbe
+ * Stufenprüfung wie bei jeder Beschwörung (`noPlacementBypass` lässt
+ * `canBypassLevelReq` aus, keine Rekursion): sie ist Level 0, also kann es
+ * jeder Hero, solange nichts ihre Stufe anhebt.
  */
-function _heroCanNormalSummonBgg(engine, pi, heroIdx) {
-  const ps = engine.gs.players[pi];
-  const hero = ps?.heroes?.[heroIdx];
+/* `seite` = Brettseite des Beschwörers (übernommener Hero: die des Gegners) */
+function _heroCanNormalSummonBgg(engine, pi, heroIdx, seite = engine.heldSeiteFuer(pi, heroIdx)) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
-  // Welle 12 (Al, Rueckfrage 2): nur Effekt-negiert beschwoert normal; Abilities negiert (harte Form) -> Summoning Magic weg (`heroSchoolLevel` = 0).
   if (hero.statuses?.frozen || hero.statuses?.stunned) return false;
-  const smLevel = engine.heroSchoolLevel('Summoning Magic', pi, heroIdx);
-  return smLevel >= 1;
+  return engine.heroMeetsLevelReq(seite, heroIdx, engine._getCardDB()[CARD_NAME], { noPlacementBypass: true, ...(seite !== pi ? { levelSourcePi: pi } : {}) });
 }
 
 /** Forced-special context — phase / action / hero coverage. */
-function _isForcedSpecial(gs, engine, pi, heroIdx) {
+function _isForcedSpecial(gs, engine, pi, heroIdx, seite = engine.heldSeiteFuer(pi, heroIdx)) {
   const isMain = gs.currentPhase === 2 || gs.currentPhase === 4;
   if (isMain) return true;
-  if (!_actionSlotAvailable(gs, pi, heroIdx, engine)) return true;
-  if (!_heroCanNormalSummonBgg(engine, pi, heroIdx)) return true;
+  if (!_actionSlotAvailable(gs, pi, heroIdx, engine, seite)) return true;
+  if (!_heroCanNormalSummonBgg(engine, pi, heroIdx, seite)) return true;
   return false;
 }
 
@@ -207,6 +202,7 @@ module.exports = {
     const gs = engine.gs;
     const pi = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
+    const seite = ctx.cardHeroOwner ?? pi;
     if (!_specialSummonEligible(engine, pi)) return true;
 
     // Card-effect placements (Living Illusion, Barker, revive/discard-
@@ -216,8 +212,9 @@ module.exports = {
     // by the engine flags those callers carry on the ctx.
     if (ctx._summonedFromDiscard || ctx._reviveAfterDeath
         || ctx._summonedByLivingIllusion || ctx._summonedByPlacement) return true;
+    if (engine.fremdBezahlt(pi, CARD_NAME) && _heroCanNormalSummonBgg(engine, pi, heroIdx, seite)) return true;   // Coffee, Guardian Beast Hu … stellen die Action; der Abwurf ersetzt nur noch die Stufe
 
-    if (_isForcedSpecial(gs, engine, pi, heroIdx)) {
+    if (_isForcedSpecial(gs, engine, pi, heroIdx, seite)) {
       return await _payDiscardCost(engine, pi);
     }
 
@@ -232,6 +229,7 @@ module.exports = {
       message: `Choose how to summon ${CARD_NAME}:`,
       showCard: CARD_NAME,
       confirmLabel: '⚡ Special (discard 1 auto-revealed, free Action)',
+      gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
       cancellable: true,
       // CPU-Lernkanal für die Wahl selbst (welche Karte, entscheidet danach der Kosten-Abwurf-Kanal `costFor`).
@@ -248,5 +246,11 @@ module.exports = {
     // this play as if it were inherent.
     gs._summonModeUpgradedToInherent = pi;
     return true;
+  },
+  hooks: {
+    /** Gelandet: die Aura gilt sofort — der Abgleich (Weakening Crystal, eigene Stufensenkungen) steckt in `sync`; der Spielweg des Servers schickt danach nur noch den Stand. */
+    onCardEnterZone: (ctx) => {
+      if (ctx.toZone === 'support' && ctx.enteringCard?.id === ctx.card?.id) ctx._engine.sync();
+    },
   },
 };

@@ -54,8 +54,8 @@ module.exports = {
       const enteringCard = ctx.enteringCard || ctx.card;
       if (!enteringCard) return;
       // Nur Kreaturen, die in die Support Zones EIGENER Helden kommen —
-      // nach Kontrolle statt Brettseite (Styx 28.9.), wie bei Ingo.
-      if ((enteringCard.controller ?? enteringCard.owner) !== pi) return;
+      // es zählt, wer den Hero der Zone kontrolliert, wie bei Ingo.
+      if (engine.zonenHerr(enteringCard) !== pi) return;
       const cd = engine.getEffectiveCardData(enteringCard) || engine._getCardDB()[enteringCard.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;
 
@@ -81,7 +81,7 @@ module.exports = {
           if (inst.owner !== pIdx || inst.zone !== 'support') continue;
           if (inst.faceDown) continue;
           const instCd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-          if (!instCd || !hasCardType(instCd, 'Creature')) continue;
+          if (!instCd || !engine.isChoosableAsCreature(inst, instCd)) continue;   // Puppets: „can still be chosen like" eine Creature
           targets.push({
             id: `equip-${pIdx}-${inst.heroIdx}-${inst.zoneSlot}`,
             type: 'equip', owner: pIdx, heroIdx: inst.heroIdx,

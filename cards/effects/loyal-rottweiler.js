@@ -103,38 +103,10 @@ module.exports = {
     if (deckIdx < 0) return false;
 
     // ── Step 2: sacrifice Rottweiler ──
-    // Fire the dedicated sacrifice hook before the death so
-    // ON_CREATURE_SACRIFICED listeners can react with the live
-    // instance, mirroring resolveSacrificeCost's contract.
+    // Wie jedes Opfer (`isSacrifice`): der Preis öffnet kein Schutzfenster (Monia, Warrior of Teocuilatl).
     const sacrificed = ctx.card;
     const _seite = feld;   // v1360: Seite des Platzes
-    await engine.runHooks('onCreatureSacrificed', {
-      creature: sacrificed,
-      cardName: sacrificed.name,
-      owner: sacrificed.owner,
-      heroIdx: sacrificed.heroIdx,
-      zoneSlot: sacrificed.zoneSlot,
-      source: { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      _skipReactionCheck: true,
-    });
-
-    // Knife-plunge animation on Rottweiler's slot, same FX shared
-    // with Sacrifice to Divinity.
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'knife_sacrifice',
-      owner: feld, heroIdx: ownHeroIdx, zoneSlot: ownZoneSlot,
-    });
-    await engine._delay(550);
-
-    // Route through actionDestroyCard so ON_CREATURE_DEATH fires AND
-    // discard-pile routing (originalOwner-aware) is correct. The
-    // Cardinal-Beast guard inside actionDestroyCard doesn't bother us
-    // — Rottweiler isn't a Cardinal Beast.
-    await engine.actionDestroyCard(
-      { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx },
-      sacrificed,
-      { einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
-    );
+    await engine.opfereKreatur(sacrificed, { name: CARD_NAME, owner: pi, heroIdx: ownHeroIdx });
 
     // ★ v1360 (Audit „same Support Zone"): Opfer gerettet oder Platz von
     // einem Todes-Listener gefuellt → sichtbar fizzeln. Vorher sprang
@@ -159,12 +131,11 @@ module.exports = {
     }
 
     // The slot SHOULD be empty now (sacrifice cleared it) — if some
-    // other effect snuck a creature in there mid-await, fall back to
-    // the first free slot of the same hero. safePlaceInSupport's
-    // built-in relocator handles this.
+    // other effect snuck a creature in there mid-await, nothing is
+    // placed (`festeZone`: „into the same Support Zone").
     // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur.
     const placeResult = engine.safePlaceInSupport(loyalName, feld, ownHeroIdx, ownZoneSlot,
-      feld !== pi ? { controller: pi } : {});
+      { festeZone: true, source: CARD_NAME, ...(feld !== pi ? { controller: pi } : {}) });
     if (!placeResult) {
       // No free zone left at all — return the card to deck top so it
       // isn't silently lost.
@@ -185,6 +156,7 @@ module.exports = {
     engine.shuffleDeck(pi, 'main');
     engine._broadcastEvent('deck_search_add', { cardName: loyalName, playerIdx: pi });
 
+    engine.beschwoererSetzen(placedInst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
     if (await engine.eigenLandungNegiert(placedInst, pi, { mitOpfer: true })) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
     // Entry hooks — fire onPlay + onCardEnterZone so Hountriever et al.

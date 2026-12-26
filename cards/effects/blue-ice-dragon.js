@@ -107,11 +107,12 @@ function actionSlotAvailable(gs, pi, heroIdx, engine) {
   if (!ps) return false;
   if ((ps.heroesActedThisTurn || []).length === 0) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx);
 }
 
 /** Ist der GRATIS-Weg der einzig mögliche? Dann entfällt die Rückfrage. */
 function freeSummonForced(gs, pi, heroIdx, engine) {
+  if (engine.zusatzaktionVonAussen(pi, heroIdx, engine._getCardDB()[CARD_NAME], { heroOwner: engine.heldSeiteFuer(pi, heroIdx) })) return false;   // der Hero schenkt die Aktion (Maho)
   const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
   if (isMainPhase) return true;
   return !actionSlotAvailable(gs, pi, heroIdx, engine);
@@ -217,6 +218,7 @@ async function zahleOpfer(ctx, allFullDrop, req = null) {
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: true,   // Dauerstempel (Haste): negiert beschworen gilt er, sobald die Negation endet
   // ★ Spielgestalter 14.12.2026: die Wahl „Additional Action / Use your Action" bleibt auch als erste Aktion der Action Phase.
   freiwilligeZusatzaktion: true,
   // Vertrag fuer Effekte, die eine Creature mit Opferkosten in einen BELEGTEN Platz beschwoeren (Pinta): die
@@ -249,6 +251,7 @@ module.exports = {
   // obwohl das Opfern dort genau den nötigen Platz schafft.
   // Styx 28.9.: geliehene Helden der Gegenspalte — gefragt wird nur fuer
   // Helden der eigenen Spalte, also nur eigene Plaetze.
+  requiresActiveCaster: true,   // geopfert und BESCHWOREN, nicht platziert: der Hero muss handeln können (Frozen, Stunned, Bound, besiegt sperren)
   canBypassFreeZoneRequirement: (gs, pi, heroIdx, cardData, engine) =>
     occupiedDropSlots(gs, pi, engine).some(sl => sl.heroIdx === heroIdx && (sl.owner ?? pi) === pi),
 
@@ -323,9 +326,9 @@ module.exports = {
         message: `How do you want to summon ${CARD_NAME}?`,
         showCard: CARD_NAME,
         confirmLabel: '❄️ Additional Action (no effect this turn)',
-        cancelLabel: '⚔️ Use your Action (may use its effect this turn)',
+        cancelLabel: engine.spielBezahlung(pi, CARD_NAME)?.held ? '⚔️ Use this Hero\'s free summon (may use its effect this turn)' : '⚔️ Use your Action (may use its effect this turn)',
         cancellable: true,
-        gerrymanderEligible: true,
+        gerrymanderEligible: false,   // die Art der Action bestimmt immer der Beschwörer (Entscheidung 173)
         // CPU-Lernkanal: der Preis ist Tempo (kein Effekt im Beschwörungszug).
         ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'tempo' }),
       });

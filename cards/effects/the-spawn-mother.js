@@ -44,7 +44,6 @@
 //     side, so a second copy can't re-bounce.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 
 const CARD_NAME = 'The Spawn Mother';
@@ -82,7 +81,6 @@ function _allOpponentHeroTargets(gs, pi) {
 }
 
 function _allBoardCreatures(engine, excludeInstId) {
-  const cardDB = engine._getCardDB();
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
@@ -91,11 +89,8 @@ function _allBoardCreatures(engine, excludeInstId) {
     // The support zone holds Creatures, Equip Artifacts, Attachments,
     // Tokens, etc. "Targets" in card text means Heroes + Creatures
     // ONLY — Equips / Attachments / Permanents / Areas don't have HP
-    // and shouldn't be hit by board-wide damage. Filter via the
-    // engine's standard `hasCardType('Creature', cd)` check (matches
-    // `Creature/Token` hybrids correctly).
-    const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    // and shouldn't be hit by board-wide damage (`engine.istTarget`).
+    if (!engine.istTarget(inst)) continue;   // auch Puppets (Nr. 130)
     out.push(inst);
   }
   return out;
@@ -239,7 +234,7 @@ module.exports = {
         ...heroHits.map(ht => ({ type: 'hero', owner: ht.owner, heroIdx: ht.heroIdx })),
         ...creatureHits.map(inst => ({ type: 'creature', inst })),
       ], {
-        damage: AOE_DAMAGE, damageType: 'creature', sourceName: CARD_NAME, hitDelay: 0,
+        damage: AOE_DAMAGE, damageType: 'creature', sourceName: CARD_NAME, hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
         surpriseCheck: false,
       });
 
@@ -285,7 +280,7 @@ module.exports = {
     // can't re-bounce on the same turn.
     const ctrl = ctx.card.controller ?? ctx.card.owner;
     if (_bounceUsedThisTurn(ctx._engine.gs, ctrl)) return false;
-    return true;
+    return !ctx._engine.handZugangGesperrt(ctrl);   // „cannot … add cards to your hand" (Kazena, Navigation …)
   },
 
   async onCreatureEffect(ctx) {
@@ -302,13 +297,9 @@ module.exports = {
     // Stamp BEFORE the move so a chain that fires inside actionMoveCard
     // (onCardLeaveZone, etc.) sees the lock as already in effect.
     _stampHopt(gs, `${HOPT_BOUNCE_PREFIX}:${ctrl}`);
-    // actionMoveCard handles: onCardLeaveZone hook, support→hand
-    // animation broadcast, removal from support zone array, push
-    // into hand array, instance zone update. The destination hand
-    // is `inst.owner`'s (matching the engine's standard support→hand
-    // routing — see actionMoveCard's HAND case).
-    // W16e (C05-07, Vorbild Moonlight Butterfly W6): „this Creature you control … to YOUR hand" — gestohlen: Hand des Kontrolleurs (`toPlayer`).
-    await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: ctrl, toPlayer: ctrl });
+    // „this Creature you control … to YOUR hand": Ziel ist die Hand des Kontrolleurs. Kein `toPlayer`: `ctrl` ist bei einer Leihe nur für diesen Effekt (Lovely Teddy, Singing …) der Nutzer,
+    // `actionMoveCard` beendet die Leihe vor der Bewegung.
+    await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: ctrl });
     engine.log('spawn_mother_bounce', {
       owner: inst.owner, hero: engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx]?.name,
     });

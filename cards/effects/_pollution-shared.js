@@ -23,6 +23,14 @@
 //  leaving zone), we fire a custom hook named
 //  'onPollutionTokenRemoved' so downstream cards
 //  like Pollution Spewer can react generically.
+//
+//  ★ REGEL (Entscheidung 177, Spielgestalter 26.12.2026): Legt eine Karte mehr
+//  Pollution Tokens, als Zonen frei sind, ist sie NICHT spielbar; „so viele wie
+//  möglich" gibt es nicht. Wo die Zahl von einer Wahl abhängt (Pyroblast, Sun
+//  Beam, Spontaneous Reappearance, Living Illusion, Reality Crack), steht nur
+//  zur Wahl, was sich ganz bezahlen lässt (`tokenPlatzFuer`), und die Karte ist
+//  grau, wenn nichts davon übrig bleibt. Reicht der Platz erst beim Auflösen
+//  nicht mehr, fizzelt sie (`tokenFizzle`).
 // ═══════════════════════════════════════════
 
 const POLLUTION_TOKEN = 'Pollution Token';
@@ -82,7 +90,7 @@ function hasFreeZone(gs, playerIdx, opts = {}) {
 function getFreeZones(gs, playerIdx, opts = {}) {
   const zones = [];
   for (const { physOwner, heroIdx: hi, hero } of tokenHelden(gs, playerIdx, opts)) {
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').grundZonen(gs.players[physOwner], hi); si++) {
       const slot = (gs.players[physOwner].supportZones?.[hi] || [])[si] || [];
       if (slot.length === 0) {
         zones.push({ ...(physOwner !== playerIdx ? { owner: physOwner } : {}), heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
@@ -92,12 +100,24 @@ function getFreeZones(gs, playerIdx, opts = {}) {
   return zones;
 }
 
+/** Passen `n` Pollution Tokens in die freien Zonen des Spielers? `belegt`: Plätze, die dieselbe Karte vorher noch füllt (Living Illusion: die Creature). */
+function tokenPlatzFuer(gs, playerIdx, n, belegt = []) {
+  if (!(n > 0)) return true;
+  return getFreeZones(gs, playerIdx).filter(z => !belegt.some(b => gleicherPlatz(z, b, playerIdx))).length >= n;
+}
+
+/** Beim Auflösen reicht der Platz nicht mehr: die ganze Karte fizzelt sichtbar (gespielt, ohne Wirkung). */
+async function tokenFizzle(engine, playerIdx, cardName) {
+  engine.log('pollution_no_room', { player: engine.gs.players[playerIdx]?.username, card: cardName });
+  await engine.zeigeFizzle(cardName, { playerIdx, grund: 'no_free_zones' });
+}
+
 /** Derselbe Platz? (`owner` fehlt = Seite des Spielers) */
 const gleicherPlatz = (a, b, pi) => a.heroIdx === b.heroIdx && a.slotIdx === b.slotIdx && (a.owner ?? pi) === (b.owner ?? pi);
 
 /** Räumt eine Karte auf diesem Platz eine Zone für einen Token des Spielers frei? (Sun Beam) */
 function istTokenPlatz(gs, playerIdx, seite, heroIdx, slotIdx) {
-  return slotIdx >= 0 && slotIdx < 3 && tokenHelden(gs, playerIdx).some(h => h.physOwner === seite && h.heroIdx === heroIdx);
+  return slotIdx >= 0 && slotIdx < require('./_hooks').grundZonen(gs.players[seite], heroIdx) && tokenHelden(gs, playerIdx).some(h => h.physOwner === seite && h.heroIdx === heroIdx);
 }
 
 /**
@@ -116,8 +136,8 @@ function istTokenPlatz(gs, playerIdx, seite, heroIdx, slotIdx) {
  *   6. After the loop, run _checkReactiveHandLimits so the owner immediately
  *      faces any forced deletions from newly-tightened hand caps.
  *
- * If the player runs out of free zones mid-placement, the loop stops early —
- * the caller gets an accurate `placed` count and can log fizzle details.
+ * If the player runs out of free zones mid-placement, the loop stops early
+ * (nur Sicherheitsnetz: die Karten prüfen den Platz vorher, siehe Regel oben).
  *
  * @param {object} engine - Engine reference (ctx._engine)
  * @param {number} playerIdx - Who owns the tokens (usually the spell caster)
@@ -453,6 +473,8 @@ module.exports = {
   countFreeZones,
   hasFreeZone,
   getFreeZones,
+  tokenPlatzFuer,
+  tokenFizzle,
   placePollutionTokens,
   getPollutionTokens,
   countPollutionTokens,

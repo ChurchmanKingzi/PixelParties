@@ -31,6 +31,7 @@
 //  Anzeige und Server-Pruefung gemeinsam lesen.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const { heldenSperreFrei, heldenSperreSetzen } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
 const { eligibleCreationIndices } = require('./_hand-resolve');
 
@@ -41,7 +42,7 @@ const AWAKENING = 'Divine Awakening';
 /** Traegt dieser Held ein „Divine Awakening" in einer Support Zone? */
 function hatAwakening(engine, pi, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === pi && c.zone === 'support' && !c.faceDown && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && !c.faceDown && c.heroIdx === heroIdx
     && c.name === AWAKENING);
 }
 
@@ -118,7 +119,7 @@ module.exports = {
       const hero = ctx.attachedHero ?? gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return;
       const st = hero.statuses || {};
-      if (st.frozen || st.stunned || st.webbed || st.negated || st.bound) return;
+      if (frostStumm(engine, hero) || st.stunned || st.webbed || st.negated || st.bound) return;
 
       if (require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) return;   // Knight of Kings [B]: nichts verlässt das Deck, also normal ziehen
       const cardDB = engine._getCardDB();
@@ -297,7 +298,9 @@ module.exports = {
       if (weg) engine._untrackCard(weg.id);
 
       heldenSperreSetzen(gs, 'crestina-negate', pi);
-      ctx.cancelled = true;
+      // Ausgelöste Negation: der Gegner darf antworten (Unguarded Gate); die gelöschte Karte und das Einmal-Limit bleiben bezahlt.
+      if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.cardHeroIdx, { quelle: ctx.source, negiert: 'schaden' })) return;
+      if (!ctx.cannotBeNegated) ctx.setAmount(0);   // „negate that damage": nur der Schaden, Zusatzwirkungen (Freeze von Icebolt …) bleiben
       engine._broadcastEvent('play_zone_animation', {
         type: 'guardian_shield', owner: pi, heroIdx: (ps.heroes || []).indexOf(ziel),
       });

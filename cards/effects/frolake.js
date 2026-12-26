@@ -98,14 +98,16 @@ module.exports = {
       // Skull Necklace, …) wait for the entire pre-refill dump
       // before resolving.
       await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {
+        const gesperrt = require('./_draw-block-shared').drawBlockedFor(engine, pi);   // Hand-/Ziehsperre (Navigation 1/2 …): das Auffüllen entfällt
         const borisGate = engine.borisStapel(pi, { source: CARD_NAME });   // ★ W74c: Boris, einmal für den ganzen Stapel
         while ((ps.hand?.length || 0) > 0) {
           const eligible = (ps.hand || []).map((_, i) => i);
           const result = await engine.promptGeneric(pi, {
             type: 'forceDiscardCancellable',
             title: CARD_NAME,
-            description: `Discard any number of cards, then draw until you have 4. (${ps.hand.length} in hand)`,
-            instruction: 'Click a card in your hand to discard it, or Done to refill.',
+            description: gesperrt ? `You cannot draw cards right now! You may still discard any number of cards. (${ps.hand.length} in hand)`
+              : `Discard any number of cards, then draw until you have 4. (${ps.hand.length} in hand)`,
+            instruction: gesperrt ? 'Click a card in your hand to discard it, or Done.' : 'Click a card in your hand to discard it, or Done to refill.',
             eligibleIndices: eligible,
             cancellable: true,
             cancelLabel: 'Done',
@@ -119,11 +121,11 @@ module.exports = {
         }
       });
 
-      const need = Math.max(0, 4 - (ps.hand?.length || 0));
+      const need = Math.max(0, 4 - engine.handSizeWithoutResolving(pi));
       if (need > 0) {
-        await engine.actionDrawCards(pi, need);
+        const gezogen = await engine.actionDrawCards(pi, need, { bis: 4 });
         engine.log('frolake_refill', {
-          player: ps.username, target: 4, drew: need,
+          player: ps.username, target: 4, drew: gezogen.length,
         });
       } else {
         engine.log('frolake_refill_skip', {

@@ -228,21 +228,28 @@
     return out;
   }
 
-  /** Wie viele Kopien dieser Potion die Gewuerze im MAIN DECK erlauben (0–2). Das Side Deck zaehlt nicht (Spielgestalter 23.12.2026). */
-  function spiceAllowance(deck, potionName, karten) {
-    var tabelle = spiceTable(karten);
-    var spices = Object.keys(tabelle).filter(function (s) { return tabelle[s].indexOf(potionName) >= 0; });
-    if (spices.length === 0) return 0;
+  /** Plaetze, die dieses Gewuerz im MAIN DECK gibt (je 2 Kopien einer, mit Zamorin je Kopie einer). Das Side Deck zaehlt nicht (Spielgestalter 23.12.2026). */
+  function spicePool(deck, spice, karten) {
     var faktor = ((deck && deck.heroes) || []).some(function (h) {   // Zamorin, the Spice Rajah
       var c = h && h.hero && karten[h.hero];
       return !!c && c.cardType === 'Hero' && c.archetype === SPICE_ARCHETYPE;
     }) ? 2 : 1;
-    var erlaubnisse = activePermissions((deck && deck.heroes) || []);
-    var plaetze = 0;
-    spices.forEach(function (spice) {
-      var kopien = anzahl(deck.mainDeck, spice)
-        + (potionCopyCounts(erlaubnisse, karten[spice]) ? anzahl(deck.potionDeck, spice) : 0);
-      var pool = Math.floor((kopien * faktor) / 2);
+    var kopien = anzahl(deck.mainDeck, spice)
+      + (potionCopyCounts(activePermissions((deck && deck.heroes) || []), karten[spice]) ? anzahl(deck.potionDeck, spice) : 0);
+    return Math.floor((kopien * faktor) / 2);
+  }
+
+  /** Gibt ein Gewuerz im Main Deck diese Potion ueberhaupt frei (auch wenn der Platz gerade belegt ist: beim Tausch entscheidet das Deck DANACH)? */
+  function spiceOpens(deck, potionName, karten) {
+    var tabelle = spiceTable(karten);
+    return Object.keys(tabelle).some(function (s) { return tabelle[s].indexOf(potionName) >= 0 && spicePool(deck, s, karten) > 0; });
+  }
+
+  /** Wie viele Kopien dieser Potion die Gewuerze im MAIN DECK erlauben (0–2). */
+  function spiceAllowance(deck, potionName, karten) {
+    var tabelle = spiceTable(karten), plaetze = 0;
+    Object.keys(tabelle).filter(function (s) { return tabelle[s].indexOf(potionName) >= 0; }).forEach(function (spice) {
+      var pool = spicePool(deck, spice, karten);
       if (pool <= 0) return;
       var belegt = 0;
       tabelle[spice].forEach(function (andere) { if (andere !== potionName) belegt += anzahl(deck.mainDeck, andere); });
@@ -251,15 +258,15 @@
     return Math.min(POTION_BASE_MAX, plaetze);
   }
 
-  /** Potions im Main Deck, die auf einem Gewuerz-Platz liegen. */
+  /** Potions im Main Deck, die auf einem Gewuerz-Platz liegen: je Gewuerz hoechstens seine Plaetze, auch wenn (dank Nicolas) mehr passende Potions da sind. */
   function spiceExempt(deck, karten) {
-    var tabelle = spiceTable(karten), gesehen = {}, frei = 0;
+    var tabelle = spiceTable(karten), rest = {}, frei = 0;
     Object.keys(tabelle).forEach(function (s) {
+      var plaetze = spicePool(deck, s, karten);
       tabelle[s].forEach(function (p) {
-        if (gesehen[p]) return;
-        gesehen[p] = true;
-        var imMain = anzahl(deck.mainDeck, p);
-        if (imMain > 0) frei += Math.min(imMain, spiceAllowance(deck, p, karten));
+        if (rest[p] === undefined) rest[p] = anzahl(deck.mainDeck, p);
+        var n = Math.min(plaetze, rest[p]);
+        plaetze -= n; rest[p] -= n; frei += n;
       });
     });
     return frei;
@@ -482,6 +489,7 @@
     PERMISSIONS: PERMISSIONS,
     POTION_BASE_MAX: POTION_BASE_MAX,
     spiceTable: spiceTable,
+    spiceOpens: spiceOpens,
     spiceAllowance: spiceAllowance,
     spiceExempt: spiceExempt,
     uncoveredMainPotions: uncoveredMainPotions,

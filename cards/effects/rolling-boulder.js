@@ -72,6 +72,7 @@ module.exports = {
    */
   canSurpriseRedirect(gs, pi, hostHeroIdx, selected, validTargets, config, sourceCard, engine) {
     if (!isOppCreatureEffect(engine, pi, sourceCard)) return false;
+    if (config?.chooser === pi) return false;   // „when your OPPONENT chooses …": hier wähle ich selbst (Night Mare)
     // Als Vorgabe 29.9.: der Scan bietet auch Zonen geliehener Helden an
     // (`pi` = Kontrolleur der Zone) — „target you control" daher hier
     // nach Kontrolle pruefen: Held ueber `surpriseKontrolleur`, Karte
@@ -130,7 +131,7 @@ module.exports = {
         description: 'Choose a Creature your opponent controls and defeat it.',
         confirmLabel: '🪨 Crush!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       const inst = t?.cardInstance ? engine.cardInstances.find(c => c.id === t.cardInstance.id) : null;

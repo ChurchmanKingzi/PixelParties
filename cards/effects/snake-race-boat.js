@@ -134,7 +134,7 @@ module.exports = {
       const echt = ps.mainDeck.find(x => baseCardName(x) === baseCardName(name));
       if (!echt) continue;
       const ok = await engine.actionAddCardFromDeckToHand(pi, echt, {
-        source: CARD_NAME, _noKrates: true, revealDelayMs: 350,
+        source: CARD_NAME, _noKrates: true, shuffle: true, revealDelayMs: 350,
       });
       if (!ok) continue;
       hinzu.push(echt);

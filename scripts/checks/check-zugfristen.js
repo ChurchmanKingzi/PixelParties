@@ -28,7 +28,7 @@ const NACH_SLUG = new Map(KARTEN.map(k => [slug(k.name), k]));
 // Geprüfte Skripte mit Zugnummern-Frist (Audit CARD_API „Welle 68 / W68a"). Neue Datei ⇒ Kartentext lesen, Frist als ENDE/BEGINN einordnen, hier eintragen.
 const GEPRUEFT = new Set([
   // „this turn" / „for the rest of the turn" (gezählt wird der laufende, echte Zug — nie von einem Skip betroffen)
-  'animal-training', 'cloud-in-a-bottle', 'dark-gear', 'diplomacy', 'dirty-smuggler', 'elixir-of-cold', 'ghuanjun-the-undead-martial-artist', 'golden-wings', 'greatmaw-shark',
+  'animal-training', 'cloud-in-a-bottle', 'dark-gear', 'diplomacy', 'dirty-smuggler', 'echo-child-of-the-salt-dunes', 'elixir-of-cold', 'ghuanjun-the-undead-martial-artist', 'golden-wings', 'greatmaw-shark',
   'guardian-beast-niu', 'hockey-genie', 'jump-in-the-river', 'marianne-the-cocky-caretaker', 'reunion', 'soul-shard-ka', 'the-cosmic-depths', 'the-master-s-key', 'unwanted-audience',
   // ENDE eines fremden/eigenen nächsten Zuges
   'anti-magic-zone', 'disruption-ray', 'forbidden-zone', 'medusa-s-curse', 'null-the-mage-slayer', 'null-zone', 'pink-sky', 'rool-the-troll-guard',
@@ -50,6 +50,7 @@ const SPEICHER = [
   { datei: 'hardy-slime.js', stichwort: 'forcesTargeting_untilTurn', handler: 'forcesTargeting_untilTurn' },
   { datei: 'deepsea-horror-clown.js', stichwort: 'forcesTargeting_untilTurn', handler: 'forcesTargeting_untilTurn' },
   { datei: 'the-throne-robber.js', stichwort: '_identityExpiresTurn', handler: '_identityExpiresTurn' },
+  { datei: 'the-throne-robber.js', stichwort: '_thronForm', handler: '_thronForm' },
   { datei: 'open-invitation.js', stichwort: '_identityExpiresTurn', handler: '_identityExpiresTurn' },
   { datei: 'the-shapeshifter.js', stichwort: '_identityExpiresTurn', handler: '_identityExpiresTurn' },
   { datei: 'perfect-disguise.js', stichwort: 'gegnerZug', handler: 'gegnerZug' },
@@ -90,7 +91,7 @@ for (const { datei, stichwort, handler } of SPEICHER) {
 }
 
 // 3) Neue Speicher mit `gs.turn + N` in einem unbekannten Namen
-const BEKANNT = /expiresAtTurn|UntilTurn|untilTurn|_identityExpiresTurn|markiereBrettLoeschung|_handAscensionGrants|grantOnTurn|teleportalUntil|_teleportalUntil|deleteTurn|expiresTurn|expiryTurn|negatedUntilTurn|armedTurn|_hammerLockTurn|thicketTurn|_frostbringerTurn|_slimeSpawnedTurn|_willyFirstTurn|bisZug|amZug|faelligIn|meineNaechste|meinNaechster|expiresAtTurnEnd/;
+const BEKANNT = /_thronForm|expiresAtTurn|UntilTurn|untilTurn|_identityExpiresTurn|markiereBrettLoeschung|_handAscensionGrants|grantOnTurn|teleportalUntil|_teleportalUntil|deleteTurn|expiresTurn|expiryTurn|negatedUntilTurn|armedTurn|_hammerLockTurn|thicketTurn|_frostbringerTurn|_slimeSpawnedTurn|_willyFirstTurn|bisZug|amZug|faelligIn|meineNaechste|meinNaechster|expiresAtTurnEnd/;
 for (const f of fs.readdirSync(EFFEKTE)) {
   if (!f.endsWith('.js') || f.startsWith('_')) continue;
   const zeilen = fs.readFileSync(path.join(EFFEKTE, f), 'utf8').split('\n');

@@ -20,6 +20,7 @@
 //  Schwanz-Schlagbogen, Sterne). Klang in ZONE_ANIM_SFX.
 // ═══════════════════════════════════════════
 
+const { hauptwurfMerken, folgetreffer } = require('./_second-target-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Tail Slap';
@@ -68,14 +69,16 @@ module.exports = {
       // ① Der Gegner darf beliebig viele seiner Creatures besiegen.
       let besiegt = 0;
       // Spielgestalter 24.12.2026: ein Treffer auf ein weiteres Ziel (Andras) fragt den Gegner erneut, solange noch Creatures da sind.
-      const eigene = kreaturenVon(engine, opp).filter(inst => !inst.counters?._cardinalImmune);
+      // Definitely not Andras (alle Ziele, EINE Attack): gefragt wird einmal, der Schaden steht mit der ersten Antwort fest (Nr. 97).
+      const folge = gs._alleZieleLaeuft ? folgetreffer(ctx) : null;
+      const eigene = folge ? [] : kreaturenVon(engine, opp).filter(inst => !inst.counters?._cardinalImmune);
       if (eigene.length > 0) {
         const kandidaten = eigene.map(inst => {
           const s = engine.physicalSide(inst);
           return { id: `equip-${s}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: s, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst };
         });
         const gewaehlt = await engine.promptEffectTarget(opp, kandidaten, {
-          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true, gegnerWahl: true,
+          title: CARD_NAME, source: CARD_NAME, _tailSlapOpfer: true, gegnerWahl: true, klonFragtNeu: true,   // Clone: das Angebot gilt der Kopie neu
           description: `Defeat any number of your Creatures? Each Creature you keep adds ${PRO_KREATUR} damage to the Tail Slap.`,
           confirmLabel: '🐍 Defeat selected', confirmClass: 'btn-danger',
           cancellable: true, minRequired: 0, maxTotal: kandidaten.length,
@@ -95,7 +98,7 @@ module.exports = {
       }
 
       // ② Ziel — der Schaden steht schon mit der Zahl der VERBLEIBENDEN Creatures im Fenster.
-      const verbleibend = kreaturenVon(engine, opp).length;
+      const verbleibend = folge?.anzahl ?? kreaturenVon(engine, opp).length;
       const vorschau = (hero.atk || 0) + PRO_KREATUR * verbleibend;
       const target = await ctx.promptDamageTarget({
         side: 'any',
@@ -112,7 +115,8 @@ module.exports = {
       if (!target) { if (besiegt === 0) gs._spellCancelled = true; return; }
 
       // Die Zahl direkt vor dem Schlag (zwischen Wahl und Schlag kann sich etwas geändert haben).
-      const anzahl = kreaturenVon(engine, opp).length;
+      const anzahl = folge?.anzahl ?? kreaturenVon(engine, opp).length;
+      if (!folge) hauptwurfMerken(gs, { anzahl });
       const damage = (hero.atk || 0) + PRO_KREATUR * anzahl;
       const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: seite, usesHeroAtk: true };
       const finalDmg = await engine._fireAttackDeclare(attackSource, target, damage);

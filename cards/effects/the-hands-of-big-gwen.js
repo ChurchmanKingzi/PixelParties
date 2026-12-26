@@ -40,6 +40,7 @@
 // ═══════════════════════════════════════════
 
 const { zweiterAutoLauf, hoptStempel } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
+const { verlaesstSelbst } = require('./_hooks');
 const CARD_NAME = 'The Hands of Big Gwen';
 const ATK_BONUS = 10;
 
@@ -68,7 +69,7 @@ async function bieteRueckholungAn(ctx, quelle) {
   // Styx 28.9.: „your discard pile" = Kontrolleur (geliehener Held), nicht die Brettseite.
   const pi = ctx.cardController ?? ctx.cardOwner ?? engine.physicalSide(ich);
   const ps = gs.players[pi];
-  if (!ps) return;
+  if (!ps || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
 
   // Weiches Once per turn — erst NACHSEHEN, beansprucht wird beim Zugriff.
   const hoptKey = `gwen-hands:${ich.id}`;
@@ -120,7 +121,13 @@ async function bieteRueckholungAn(ctx, quelle) {
   await zweiterAutoLauf(engine, ich, hoptStempel(gs, hoptKey, pi), () => bieteRueckholungAn(ctx, quelle));
 }
 
+/** Treffer ohne Schaden (verhindert, Capture, Alliance …; Entscheidung 140, Spielgestalter 26.12.2026). */
+const trefferOhneSchaden = (engine, inst, source) => bieteRueckholungAn({ _engine: engine, card: inst, cardController: engine.effektiveSeiten(inst).controller ?? inst.controller ?? inst.owner }, source);
+
 module.exports = {
+  trefferOhneSchaden,
+  trefferOhneZiel: trefferOhneSchaden,
+  trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   isEquip: true,
   activeIn: ['support'],
 
@@ -152,9 +159,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx
-          || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 
@@ -171,7 +176,7 @@ module.exports = {
     afterCreatureDamageBatch: async (ctx) => {
       if (!ctx.card || !ctx.entries) return;
       for (const e of ctx.entries) {
-        if (!vomWirt(ctx, e.source, e.type)) continue;
+        if (e.cancelled || !vomWirt(ctx, e.source, e.type)) continue;   // negiert = kein „hit" (wie beim Hero)
         await bieteRueckholungAn(ctx, e.source);
         return;
       }

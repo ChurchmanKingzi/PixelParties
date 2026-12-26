@@ -101,6 +101,7 @@ module.exports = {
       const gs = engine.gs;
       const hero = ctx.hero;
       if (!hero?.name) return;
+      if (ctx._ohneErsatz) return;   // Midnight Assault: „ignores any effect that would … prevent the target from being defeated“ — der Engel tut nichts und fällt mit dem Hero
       // Jede Engel-Instanz entscheidet fuer SICH (der Haken laeuft je Instanz): haengen zwei Engel am selben Helden (je einer pro Spieler), verbraucht ein Tod nur EINEN —
       // der Engel, der zuerst dran ist, verhindert den Tod, der zweite sieht den lebenden Helden und bleibt liegen.
       const gaInst = ctx.card;

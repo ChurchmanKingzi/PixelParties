@@ -52,9 +52,8 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
-        const hp = inst.counters?.currentHp ?? cd.hp ?? 0;
-        if (hp <= 0) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
+        if (hasCardType(cd, 'Creature') && (inst.counters?.currentHp ?? 1) <= 0) continue;
         const seite = engine.physicalSide(inst);
         targets.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
       }
@@ -76,7 +75,7 @@ module.exports = {
           description: 'Choose 1 target to take 200 damage.',
           confirmLabel: '⚡ Accept (200)',
           confirmClass: 'btn-danger',
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: der GEGNER wählt, die Karte ist gespielt
           exclusiveTypes: true,
           maxPerType: { hero: 1, equip: 1 },
           damage: 200, damageType: 'destruction_spell', sourceOwner: pi,   // für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
@@ -110,7 +109,7 @@ module.exports = {
       // the whole Spell here — no bolts, no damage, no side effects.
       const _negR = await engine.preDamageMultiTargetWindow(
         { name: 'Chain Lightning', owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Wirkers
-        selectedTargets,
+        selectedTargets, { gewaehltVon: oppIdx },
       );
       if (_negR?.effectNegated) return;
 

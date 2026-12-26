@@ -20,6 +20,7 @@
 // ═══════════════════════════════════════════
 
 const { sendables, abilityCardCount, sendCardsLoop, cpuSendFallback } = require('./_ability-cost-shared');
+const { hauptwurfMerken, folgetreffer } = require('./_second-target-shared');
 
 const CARD_NAME = 'Weapon Storm';
 const RATE = [40, 40, 50, 60];   // Index = Fighting-Level nach dem Senden (0..3+)
@@ -65,10 +66,11 @@ module.exports = {
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
       if (!hero?.name || hero.hp <= 0) return;
-      if (!hasSendable(engine, ctx.cardHeroOwner ?? pi, heroIdx)) { gs._spellCancelled = true; return; }   // Als Befund 29.9.: Brettseite des Wirkers
+      const folge = folgetreffer(ctx);   // weiteres Ziel derselben Attack (Andras, Definitely not Andras): nichts wird erneut abgelegt
+      if (!folge && !hasSendable(engine, ctx.cardHeroOwner ?? pi, heroIdx)) { gs._spellCancelled = true; return; }   // Als Befund 29.9.: Brettseite des Wirkers
 
       // 1) Senden — mindestens eine Karte, beliebig viele.
-      const res = await sendCardsLoop(engine, pi, heroIdx, {
+      const res = folge ? { sent: folge.sent || 0 } : await sendCardsLoop(engine, pi, heroIdx, {
         cardName: CARD_NAME, kinds: ['ability', 'equip'], min: 1, amount: 0, heroOwner: ctx.cardHeroOwner ?? pi,   // Als Befund 29.9.: Brettseite des Wirkers
         // Welle 13 (Q143, Al: „Ja, sollte abbrechbar sein"): wie Breaking Strike abbrechbar,
         // SOLANGE nichts abgelegt ist — die Karte loest dann nicht auf und bleibt auf der Hand.
@@ -79,6 +81,7 @@ module.exports = {
           : `Sent ${sent} — currently ${sent * rateFor(engine, pi, heroIdx)} damage (${rateFor(engine, pi, heroIdx)} per card at Fighting ${fightingLevel(engine, pi, heroIdx)}). Click the next card, or stop here.`,
       });
       if (res.aborted || res.sent === 0) { gs._spellCancelled = true; return; }   // Q143: Abbruch = nichts verbraucht
+      if (!folge) hauptwurfMerken(gs, { sent: res.sent });
 
       // 2) Schaden nach dem Level NACH dem Senden.
       const rate = rateFor(engine, pi, heroIdx);
@@ -94,7 +97,7 @@ module.exports = {
         description: `Deal ${dmg} damage (${res.sent} × ${rate}).`,
         confirmLabel: `🌪️ Storm! (${dmg})`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Karten sind schon abgeworfen
         condition: (t) => !(t.type === 'hero' && t.owner === (ctx.cardHeroOwner ?? pi) && t.heroIdx === heroIdx),   // Als Befund 29.9.: Brettseite des Angreifers
       });
       if (!target) return;
@@ -107,7 +110,7 @@ module.exports = {
       // Waffen-Barrage vom Nutzer zum Ziel (v805, Als Vorgabe: 10-20
       // Schwerter/Speere/Aexte als Strahl).
       engine._broadcastEvent('play_weapon_barrage', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx,   // Brettseite: übernommener Hero wirft selbst
         targetOwner: target.owner, targetHeroIdx: target.heroIdx, targetZoneSlot: impactSlot,
         count: Math.min(20, Math.max(10, 8 + res.sent * 3)),
       });

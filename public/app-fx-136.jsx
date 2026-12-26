@@ -64,13 +64,15 @@
   function brettStil() { try { return root.matchMedia('(pointer: coarse)').matches || !root.ppFxBrettStil ? null : root.ppFxBrettStil(document.querySelector('.board-center')); } catch (e) { return null; } }
 
   class Buehne {
-    constructor(zone, ende) {
+    /** `feld` (Zellen um die Mitte der Zone: links, rechts, oben, unten): die Leinwand deckt nur diesen Ausschnitt statt des ganzen Fensters (Beschwörungen, app-fx-141: mehrere gleichzeitig). */
+    constructor(zone, ende, feld) {
       const r = zone.getBoundingClientRect(), ph = root.ppFxHeldPixel ? root.ppFxHeldPixel({ x: r.left + r.width / 2, y: r.top + r.height / 2 }).px : 3;
       this.S = Math.max(2, Math.round(ph)); this.anker = zone; this.a0 = r; this.ende = ende; this.k = Math.max(0.5, Math.min(1.25, r.width / this.S / 34));
-      this.W = Math.ceil(Math.max(64, root.innerWidth) / this.S); this.H = Math.ceil(Math.max(64, root.innerHeight) / this.S);
-      this.liste = []; this.teile = []; this.punkte = []; this.rucke = []; this.zeitgeber = []; this.t = 0; this.brett = brettStil(); this.SPR = sprites();
+      this.W = Math.ceil(Math.max(64, root.innerWidth) / this.S); this.H = Math.ceil(Math.max(64, root.innerHeight) / this.S); this.X0 = this.Y0 = 0;
+      if (feld) { const mx = Math.round((r.left + r.width / 2) / this.S), my = Math.round((r.top + r.height / 2) / this.S), x1 = Math.min(this.W, mx + feld.rechts), y1 = Math.min(this.H, my + feld.unten); this.X0 = Math.max(0, mx - feld.links); this.Y0 = Math.max(0, my - feld.oben); this.W = Math.max(8, x1 - this.X0); this.H = Math.max(8, y1 - this.Y0); }
+      this.liste = []; this.teile = []; this.punkte = []; this.rucke = []; this.zeitgeber = []; this.t = 0; this.brett = brettStil(); this.SPR = sprites(); this.zonen = new Set(); this.figuren = []; this.figurT = -1e9;
     }
-    ort(el) { const r = el.getBoundingClientRect(), S = this.S; return { x: (r.left + r.width / 2) / S, y: (r.top + r.height * 0.42) / S, mitte: (r.top + r.height / 2) / S, foot: (r.top + r.height * 0.74) / S, top: r.top / S, w: r.width / S, h: r.height / S }; }
+    ort(el) { this.zonen.add(el); const r = el.getBoundingClientRect(), S = this.S; return { x: (r.left + r.width / 2) / S, y: (r.top + r.height * 0.42) / S, mitte: (r.top + r.height / 2) / S, foot: (r.top + r.height * 0.74) / S, top: r.top / S, w: r.width / S, h: r.height / S }; }
     fx(dauer, malen, o) { o = o || {}; this.liste.push({ dauer, malen, t0: this.t + (o.ab || 0), z: o.z || 0 }); }
     teil(o) { if (this.teile.length < 1600) this.teile.push({ l: -(o.ab || 0), L: 600, s: 2, vx: 0, vy: 0, ...o }); }
     um(ms, fn) { this.punkte.push([ms, fn]); }
@@ -134,6 +136,15 @@
     }
 
     // ── Laufwerk ──
+    /** Kreise und Druckringe liegen auf dem Boden: wo eine Figur der beteiligten Zonen steht, werden sie ausgestanzt (die Leinwand liegt über dem Brett, ohne das lägen sie ÜBER ihr). */
+    bodenStanzen(c, t) {
+      if (t - this.figurT >= 100) {   // Lagen höchstens zehnmal je Sekunde lesen
+        this.figurT = t; const S = this.S; this.figuren = [];
+        for (const el of this.zonen) { const p = el._ppFigurPlatz, cv = p && p.isConnected && p.style.display !== 'none' && p.querySelector('canvas.hero-idle-canvas'); if (!cv || !cv.width || cv.style.visibility === 'hidden') continue; const q = cv.getBoundingClientRect(); if (q.width > 0) this.figuren.push([cv, Math.round(q.left / S), Math.round(q.top / S), Math.round(q.width / S), Math.round(q.height / S)]); }
+      }
+      if (!this.figuren.length) return;
+      c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'destination-out'; for (const [cv, x, y, w, h] of this.figuren) c.drawImage(cv, x - this.X0, y - this.Y0, w, h); c.restore();
+    }
     teileMalen(c, dt) {
       const d = dt / 1000;
       this.teile = this.teile.filter((p) => {
@@ -150,11 +161,11 @@
     bild(t, dt) {
       this.t = t; const c = this.g; c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, this.W, this.H);
       if (!this.anker.isConnected) return false;
-      const r = this.anker.getBoundingClientRect(); if (r.width > 0) c.setTransform(1, 0, 0, 1, Math.round((r.left - this.a0.left) / this.S), Math.round((r.top - this.a0.top) / this.S));   // Kamera/Scroll: die Szene wandert mit
+      const r = this.anker.getBoundingClientRect(); if (r.width > 0) c.setTransform(1, 0, 0, 1, Math.round((r.left - this.a0.left) / this.S) - this.X0, Math.round((r.top - this.a0.top) / this.S) - this.Y0);   // Kamera/Scroll: die Szene wandert mit
       this.punkte = this.punkte.filter(([ms, fn]) => { if (ms > t) return true; fn(); return false; });
       this.liste = this.liste.filter((f) => t - f.t0 < f.dauer);
       const L = this.liste.filter((f) => t >= f.t0).sort((a, b) => a.z - b.z), malen = (f) => f.malen(c, (t - f.t0) / f.dauer, t - f.t0);
-      L.forEach((f) => { if (f.z < 10) malen(f); }); this.teileMalen(c, dt); L.forEach((f) => { if (f.z >= 10) malen(f); });
+      let boden = false; L.forEach((f) => { if (f.z <= -5) { malen(f); boden = true; } }); if (boden) this.bodenStanzen(c, t); L.forEach((f) => { if (f.z > -5 && f.z < 10) malen(f); }); this.teileMalen(c, dt); L.forEach((f) => { if (f.z >= 10) malen(f); });
       if (this.brett) {
         let a = 0; for (const [ms, d, q] of this.rucke) if (t >= ms && t < ms + d) a = Math.max(a, q * (1 - (t - ms) / d));
         if (a > 0) { const j = Math.floor(t / TAKT), x = Math.round((j & 1 ? -1 : 1) * a * this.S * 0.6), y = Math.round((j & 1 ? 0.5 : -0.6) * a * this.S * 0.6); this.brett.translate = `${x}px ${y}px`; this.wackelt = true; } else if (this.wackelt) { this.brett.translate = ''; this.wackelt = false; }
@@ -165,7 +176,7 @@
     los() {
       const cvs = document.createElement('canvas'); cvs.width = this.W; cvs.height = this.H; this.cvs = cvs; this.g = cvs.getContext('2d'); this.g.imageSmoothingEnabled = false;
       cvs.setAttribute('aria-hidden', 'true'); cvs.setAttribute('data-pp-px', 'aus'); cvs.className = 'pp-fx136';
-      cvs.style.cssText = `position:fixed;left:0;top:0;width:${this.W * this.S}px;height:${this.H * this.S}px;pointer-events:none;z-index:10150;image-rendering:pixelated`;
+      cvs.style.cssText = `position:fixed;left:${this.X0 * this.S}px;top:${this.Y0 * this.S}px;width:${this.W * this.S}px;height:${this.H * this.S}px;pointer-events:none;z-index:10150;image-rendering:pixelated`;
       document.body.appendChild(cvs); this.sicher = setTimeout(() => this.weg(), this.ende + 4000);
       const t0 = performance.now(), raf = root.ppTaktRaf || root.requestAnimationFrame; let nr = -1, vor = 0;
       const schritt = () => {
@@ -178,6 +189,7 @@
   }
 
   /** Bühne für eine Szene; `zone` = Element, an dem Pixelgröße und Mitwandern hängen, `ende` = Laufzeit in ms. Erst `s.los()` hängt die Leinwand ein. */
-  root.ppFilmBuehne = function (zone, ende) { try { if (!erlaubt() || !zone) return null; const r = zone.getBoundingClientRect(); return r.width > 0 ? new Buehne(zone, ende) : null; } catch (e) { return null; } };
+  root.ppFilmErlaubt = erlaubt;
+  root.ppFilmBuehne = function (zone, ende, feld) { try { if (!erlaubt() || !zone) return null; const r = zone.getBoundingClientRect(); return r.width > 0 ? new Buehne(zone, ende, feld) : null; } catch (e) { return null; } };
   root.ppFilmStift = { RAMPE, dz, kasten, scheibe, ring, linie, flaeche, k01, lerp, rr, ri, aus, ueber };
 })(window);

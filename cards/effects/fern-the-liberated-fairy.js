@@ -33,6 +33,7 @@
 
 const { targetsFor, permanentHeroes } = require('./_ability-cost-shared');
 const shared = require('./_fern-liberated-shared');
+const { schadenKommt } = require('./_hooks');
 
 const CARD_NAME = shared.CARD_NAME;
 const BASIS_NAME = 'Fern, the Ship Slave';
@@ -83,7 +84,7 @@ module.exports = {
       cancellable: true,
       cancelLabel: '✕ Cancel',
       maxTotal: ANZAHL,
-      minRequired: ANZAHL,
+      minRequired: ANZAHL, genauNoetig: true,
       exclusiveTypes: false,
       redSelect: true,
       previewCardName: CARD_NAME,
@@ -187,8 +188,8 @@ module.exports = {
       if (!host || ctx.target !== host) return;
       const typ = String(ctx.type || '');
       if (!(typ === 'attack' || typ.includes('spell'))) return;       // „Attacks and Spells"
-      if (!(ctx.amount > 0)) return;
-      ctx.setAmount(Math.ceil(ctx.amount / 2), { kette: { mul: 0.5 } });   // Halbieren = Senkung (Ricochet-Kettenbetrag)
+      if (!schadenKommt(ctx)) return;
+      ctx.multiplyAmount(0.5);   // Punkt vor Strich: feste Boni und Abzüge anderer Karten kommen nach der Halbierung
     },
   },
 

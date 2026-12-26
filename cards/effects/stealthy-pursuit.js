@@ -87,6 +87,8 @@ function handelndeHelden(gs, pi, engine, chainCtx) {
     if (!held?.name || held.hp <= 0) continue;
     out.add(`${seite}:${hi}`);
   }
+  // Eine Kopie dieser Karte für denselben Helden liegt schon (nicht negiert) in der Kette: eine zweite verlängert nichts.
+  for (const glied of kette) if (glied?.cardName === CARD_NAME && glied.owner === pi && !glied.negated) out.delete(`${glied.casterOwner ?? pi}:${glied.casterHeroIdx ?? glied.heroIdx}`);
   return out;
 }
 
@@ -115,7 +117,7 @@ function andererWaehlbarerHeld(engine, info) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(kontrolleur)) {
     if (physOwner === info.heroOwner && hi === info.heroIdx) continue;
     if (!h?.name || h.hp <= 0) continue;
-    if (h.statuses?.untargetable || h.statuses?.invisible) continue;
+    if (engine.heldWahlGeschuetzt(kontrolleur, h, info.sourceData, info.damageType)) continue;
     if (istVerborgen(gs, h)) continue;                 // gleich geschuetzt zaehlt nicht
     // Kennt der Picker die legalen Ziele der Quelle, entscheidet die Liste.
     if (liste && !liste.some(t => t?.type === 'hero' && !t.ineligible && t.owner === physOwner && t.heroIdx === hi)) continue;
@@ -136,6 +138,7 @@ module.exports = {
   spellVisual: { impact: { type: 'mist_veil' }, impactMs: 260 },
 
   isReaction: true,
+  reagiertAufEigeneReaktion: true,   // auch die eigene Reaction dieses Heroes ist „performs a different Attack or Spell" (Martyry, Barrier of Faith, Reverse Prism: eigenes Kettenfenster)
   deleteOnUse: true,                       // „Delete this card."
   // W20c (Al 20.10.): uebernommene Helden (dauerhaft oder temporaer) wirken fuer ALLE Reaktionen — kein Karten-Schalter mehr noetig.
 
@@ -183,6 +186,13 @@ module.exports = {
     const held = gs.players?.[seite]?.heroes?.[heroIdx];
     if (!held?.name || held.hp <= 0) {
       engine.log('stealthy_pursuit_fizzle', { player: ps?.username });
+      return;
+    }
+
+    // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026)
+    if (await engine.heroNonDamageEffectBlocked(seite, heroIdx, 'untargetable', { sourceOwner: pi, source: CARD_NAME })) {
+      engine.log('stealthy_pursuit_blocked', { player: ps?.username, hero: held.name });
+      engine.sync();
       return;
     }
 

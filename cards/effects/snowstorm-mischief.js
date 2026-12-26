@@ -22,6 +22,7 @@ module.exports = {
   // also fuer Engine und CPU-Pilot keine AoE-Karte gewesen.
   // Deshalb von Hand deklariert (Waechter `check-aoe-text`).
   hitsMultipleTargets: true,
+  requiresTargetKind: 'creatureOnBoard',   // ohne eine betreffbare Creature wirkungslos → unspielbar
 
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -38,7 +39,7 @@ module.exports = {
 
       // Collect every face-up Creature in support zones on both sides.
       const targets = [];
-      for (const inst of engine.cardInstances) {
+      for (const inst of engine.instanzenNachSeiten()) {
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
@@ -68,7 +69,7 @@ module.exports = {
       await engine.batchStatusWindow('frozen', async () => {   // EIN Reaktionsfenster nach dem ganzen Effekt (The Melting)
         for (const inst of targets) {
           const applied = await engine.applyCreatureStatus(inst, 'frozen', {
-            duration: 2,
+            duration: 2, renew: true,   // schon Frozen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026)
             sourceOwner: pi,
             source: CARD_NAME,
             animationType: 'ice_encase',

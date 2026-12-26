@@ -21,7 +21,7 @@
 //
 //  ── KONTROLLE ───────────────────────────────────────────────────────────
 //  • Held: `engine.actionReturnHeroControl` — löscht ALLE Kontrollmarken samt Support-Zonen-Sperre; der Held ist danach wieder ein gewöhnlicher eigener Held (dauerhaft).
-//  • Kreatur: „take permanent control" ohne Ortsangabe. Die Kontrolle wechselt IMMER (`kontrolleInPlace`: die Karte steht weiter dort, handelt aber für mich — wie eine über einen geliehenen
+//  • Kreatur: „take permanent control" ohne Ortsangabe. Die Kontrolle wechselt, sofern kein Schutz greift (`engine.kontrolleAmPlatz`: die Karte steht weiter dort, handelt aber für mich — wie eine über einen geliehenen
 //    Helden beschworene Kreatur; ein vorübergehender Diebstahl `stolenBy` wird dauerhaft aufgehoben). Zusätzlich darf der Spieler sie in eine freie Support Zone eines eigenen Helden
 //    umsetzen (`zonePick`, abbrechbar = bleibt liegen) — Weg `actionTransferCreature` (Tor-Schutz, Flug, Hooks), wie bei Secret Spell Book. Scheitert die Übernahme (Defending the Gate, Monia …), passiert nichts.
 //
@@ -32,6 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { uebernahmeZonen } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Rescue Mission';
 const ANIM_MS = 1000;       // Dauer der Ketten-Animation (`rescue_chains`)
@@ -63,7 +64,7 @@ function istRettbareKreatur(engine, pi, inst) {
   if (ktrl === pi || !engine.opponentsOf(pi).includes(ktrl)) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd || !hasCardType(cd, 'Creature') || !engine.isChoosableAsCreature(inst, cd)) return false;
-  if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst)) return false;
+  if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst) || engine.uebernahmeUnzulaessig(inst, pi)) return false;
   return true;
 }
 
@@ -75,33 +76,8 @@ function hatZiele(engine, pi) {
   return rettbareHelden(engine, pi).length > 0 || rettbareKreaturen(engine, pi).length > 0;
 }
 
-/** Freie Zonen für die Kreatur: alle Helden, die `pi` kontrolliert (auch geliehene, Insel-Zonen) — wie Secret Spell Book. */
-function zonenFuerKreatur(engine, pi, inst) {
-  const gs = engine.gs;
-  const out = [];
-  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    const slots = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
-    const anzahl = Math.max(3, slots.length);
-    if (engine.isSupportZoneLocked(physOwner, heroIdx, { cardName: inst.name, via: 'move' })) continue;
-    for (let si = 0; si < anzahl; si++) {
-      if (engine.supportSlotBelegt(physOwner, heroIdx, si)) continue;
-      out.push({ owner: physOwner, heroIdx, slotIdx: si, label: `${hero.hp <= 0 ? hero.name + ' (KO)' : hero.name} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}` });
-    }
-  }
-  return require('./_alice-shared').mitGeteilten(engine, pi, inst.name, out, { nachKontrolle: true, livingHeroesOnly: false, nurBasis: true },
-    z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { cardName: inst.name, via: 'move' }));
-}
-
-/** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
-function kontrolleInPlace(engine, pi, inst) {
-  if (inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }       // vorübergehender Diebstahl wird dauerhaft aufgehoben
-  if (inst.owner === pi) {
-    inst.controller = pi;
-    if (inst.counters?.crossSideControlled != null) delete inst.counters.crossSideControlled;
-    return;
-  }
-  engine.markiereSeitenfremd(inst, pi);
-}
+/** Zonen für die Kreatur nach Kontrolle (auch besiegter und übernommener Heroes, geteilte unter Alice), ohne die, in die sie nicht darf (1 Gigantisaur je Hero, Platz für Mehrzonen-Kreaturen, Charme): `uebernahmeZonen`. */
+const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst);
 
 /** Zeiten des Seilschwungs (ms; Client app-fx-82 liest dieselben Werte aus dem Ereignis): Hinschwung, Greifen, Schwung mit dem Ziel, Absetzen, Heimschwung. */
 const ZEITEN = { hin: 540, fang: 180, trag: 520, abs: 200, zurueck: 560 };
@@ -179,11 +155,8 @@ async function rette(engine, pi, target, von) {
     rest = umgesetzt ? Math.max(0, ZEITEN.abs - 100) + ZEITEN.zurueck + NACHSPIEL_MS : 0;   // `actionTransferCreature` wartet selbst `trag + 100` ms
   }
   if (!umgesetzt) {
-    // Ohne Umsetzen übernimmt `kontrolleInPlace`; scheitert der Kontrollwechsel an einer Sperre, fängt die Prüfung `istRettbareKreatur` das schon vorher ab.
-    if (versucht) { engine.log('rescue_mission_fizzle', { player: ps.username, creature: name }); engine.sync(); return; }
-    const vorher = inst.controller ?? inst.owner;
-    kontrolleInPlace(engine, pi, inst);
-    await engine.meldeKontrolle(inst, pi, vorher, CARD_NAME);
+    // Ohne Umsetzen übernimmt `engine.kontrolleAmPlatz` (mit denselben Schutzfenstern wie das Umsetzen).
+    if (versucht || !(await engine.kontrolleAmPlatz(inst, pi, CARD_NAME))) { engine.log('rescue_mission_fizzle', { player: ps.username, creature: name }); engine.zielVerfehlt(inst); engine.sync(); return; }
     engine.log('control_in_place', { player: ps.username, card: name, by: CARD_NAME });
   }
   engine.log('rescue_mission', { player: ps.username, target: name, kind: 'creature', placed: umgesetzt });
@@ -251,13 +224,15 @@ module.exports = {
       title: CARD_NAME, source: CARD_NAME,
       description: 'Choose a target your opponent controls that was originally controlled by you and take permanent control of it.',
       confirmLabel: '⛓️ Rescue!', confirmClass: 'btn-success',
-      cancellable: false, maxTotal: 1, minRequired: 1,
+      cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt (der proaktive Weg unten ist abbrechbar)
     });
     const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
     const ziel = ziele.find(t => t.id === id);
     if (!ziel) return false;
     const link = chain?.[chainIdx];
-    return (await rette(engine, pi, ziel, wirkerVon(engine, link?.casterOwner ?? pi, link?.casterHeroIdx))) !== null;
+    const gerettet = await rette(engine, pi, ziel, wirkerVon(engine, link?.casterOwner ?? pi, link?.casterHeroIdx));
+    if (gerettet) engine.rxZielMerken(CARD_NAME, pi, ziel);
+    return gerettet !== null;
   },
 
   hooks: {

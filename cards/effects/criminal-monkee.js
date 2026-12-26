@@ -32,7 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { freeSlotOn, eligibleSummonZones,
-  investHoptUsed, markInvestHopt, payInvestCounters, heroesWithInvest,
+  investHoptUsed, investHoptKeys, markInvestHopt, payInvestCounters, heroesWithInvest,
 } = require('./_monkee-shared');
 
 const CARD_NAME = 'Criminal Monkee';
@@ -91,6 +91,9 @@ module.exports = {
   activeIn: ['hand', 'support'],
   reactFromCreation: true,   // 11.11.: Hook-Trigger aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
   creatureEffect: true,
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
+
+  creatureEffectHoptKeys: investHoptKeys,   // Field Standard löst diese Sperre mit
 
   /**
    * Aktiver Effekt: 4 Gold, NFM im Deck, freier Platz beim eigenen
@@ -113,6 +116,7 @@ module.exports = {
     if (!ctx._borrowedUse && investHoptUsed(engine.gs, ctx.card)) return false;   // W12 (Q5): geliehene Verwendung ignoriert das eigene Einmal-Limit
     if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
+    if (engine.artifactAnlegenGesperrt(ctx.cardOwner, NFM)) return false;   // Boomerang: auch Effekte legen kein Artifact mehr an
     return ausruestPlatz(engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx) >= 0;
   },
 
@@ -134,7 +138,7 @@ module.exports = {
     if (!ctx._borrowedUse && investHoptUsed(gs, ctx.card)) return false;
     if (heroesWithInvest(engine, ctx.cardOwner, INVEST_COST).length === 0) return false;
     if (!nfmImDeck(ps)) return false;
-    if (ausruestPlatz(engine, feld, heroIdx) < 0) return false;
+    if (ausruestPlatz(engine, feld, heroIdx) < 0 || engine.artifactAnlegenGesperrt(pi, NFM)) return false;
 
     const bestaetigt = await engine.promptGeneric(pi, {
       type: 'confirm',
@@ -274,12 +278,12 @@ module.exports = {
         const seite = ziel.owner ?? pi;   // Kontrolle statt Seite (Styx 28.9.)
         const res = await engine.summonCreatureWithHooks(
           CARD_NAME, seite, ziel.heroIdx, ziel.slotIdx,
-          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true,   // v1349: ist eine Aktion
+          { source: `${CARD_NAME} trigger`, fromHand: true, alsZusatzaktion: true, eigenerPreis: true,   // v1349: ist eine Aktion
             ...(seite !== pi ? { controller: pi } : {}) },
         );
         if (!res && engine.raeumtNegiert(CARD_NAME)) return;   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel
         if (!res) {
-          await engine.handZugangFenster(ps, CARD_NAME, { source: CARD_NAME, ohneInstanz: true });
+          engine.handkarteZurueck(pi, CARD_NAME, q);   // Rückgabe, kein „add" (Vampire on Fire); aus Crestinas Vorrat dorthin zurück
           engine.log('criminal_monkee_fizzle', { player: ps.username, reason: 'place_refused' });
           return;
         }

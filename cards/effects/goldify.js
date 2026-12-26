@@ -56,6 +56,15 @@ function hasLowLevelCreatureTarget(gs, engine) {
   return false;
 }
 
+/** Creatures mit Level, auf die Goldify wirkt (keine Pollution Tokens, keine Artifact Creatures). */
+function verwandelbare(engine, pi) {
+  return engine.cardInstances.filter(inst => {
+    if (!liegtOffen(inst)) return false;
+    const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
+    return !!cd && hasCardType(cd, 'Creature') && hasNumericCreatureLevel(cd) && engine.wirktAufKreatur(inst, pi, 'Goldify');
+  });
+}
+
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
   // NEGIERT, laeuft sein Effekt-Rumpf nie — die Engine spielt dann diese
@@ -63,7 +72,9 @@ module.exports = {
   // normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
   spellVisual: { impact: { type: 'goldify_transmute' }, impactMs: 260 },
 
+  // Blinded: nur eigene Ziele — ohne eigene Creature mit Level grau (der Token wäre umsonst gezahlt).
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => verwandelbare(engine, pi).some(i => engine.kontrolleurVon(i) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   placesPollutionTokens: true,
 
@@ -74,12 +85,7 @@ module.exports = {
     // W4b: der Token wird jetzt VOR dem Reaktionsfenster bezahlt — also nur spielbar, wenn eine echte Kreatur mit Level
     // (kein Pollution Token, keine Artifact Creature) als Ziel da ist, sonst wäre der Preis ohne Wirkung gezahlt.
     if (engine) {
-      const cardDB = engine._getCardDB();
-      return engine.cardInstances.some(inst => {
-        if (!liegtOffen(inst)) return false;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        return !!cd && hasCardType(cd, 'Creature') && hasNumericCreatureLevel(cd);
-      });
+      return verwandelbare(engine, pi).length > 0;
     }
     // Pre-check: any Creature on the board? If there isn't, the effect
     // can't resolve even after paying the token cost.
@@ -120,21 +126,17 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const _vorab = kostenSchonBezahlt(ctx);   // W4b: Token schon vor dem Fenster gelegt?
 
-      // When the cast is inherent (Main Phase + low-level Creature on board),
-      // restrict targeting to level-1-or-lower Creatures. This is ONLY the
-      // inherent path — if the spell is running in Action Phase or under a
-      // different additional-action source, any Creature is a legal target.
-      const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
-      const restrictToLowLevel = isMainPhase && hasLowLevelCreatureTarget(gs, engine);
+      // Nur wenn Goldifys eigene Zusatzaktion das Spiel trägt (Main Phase), muss es eine Creature bis Level 1 sein; zahlt eine Action oder ein anderer Effekt, ist jede wählbar.
+      const restrictToLowLevel = engine.zahltEigeneZusatzaktion(pi, 'Goldify') && hasLowLevelCreatureTarget(gs, engine);
 
       // ── Target selection: any Creature on the board ──
       const target = await ctx.promptDamageTarget({
         side: 'any',
         types: ['creature'],
         title: 'Goldify',
-        description: restrictToLowLevel
-          ? 'Place 1 Pollution Token, then defeat a level-1-or-lower Creature to gain gold equal to 5 × its level.'
-          : 'Place 1 Pollution Token, then defeat a Creature to gain gold equal to 5 × its level. Level 1 or lower → additional Action.',
+        description: (_vorab ? 'Defeat ' : 'Place 1 Pollution Token, then defeat ') + (restrictToLowLevel
+          ? 'a level-1-or-lower Creature to gain gold equal to 5 × its level.'
+          : 'a Creature to gain gold equal to 5 × its level. Level 1 or lower → additional Action.'),
         confirmLabel: '🪙 Goldify!',
         confirmClass: 'btn-success',
         cancellable: !_vorab,

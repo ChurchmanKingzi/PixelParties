@@ -51,7 +51,7 @@
 
 const { attachmentHostsFor, candidateHosts, pickAttachmentHost, placeAttachment } = require('./_attachment-shared');
 const { mainActionSlotFree } = require('./_of-kings-shared');
-const { drawWouldBeBlocked } = require('./_draw-block-shared');
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 const deckProfile = require('./_deck-profile');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase (Lernkanal bleibt `abilityLossChoice`)
 
@@ -161,7 +161,9 @@ module.exports = {
     return attachmentHostsFor(gs, pi, engine, { heroFilter: wirtsFilter(engine, false) }).length > 0;
   },
   attachmentHosts(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine, { heroFilter: wirtsFilter(engine, false) });
+    // Trägt nur die eigene Klausel das Spiel (Main Phase), leuchten nur Heroes mit Abilities, wie in der Wirtswahl von `onPlay`.
+    const mussZahlen = !!engine && !engine.irgendeinHeld(pi, (hi) => mainActionSlotFree(engine, pi, hi) || !!engine.findAdditionalActionForCard(pi, CARD_NAME, hi));
+    return attachmentHostsFor(gs, pi, engine, { heroFilter: wirtsFilter(engine, mussZahlen) });
   },
 
   // ── CPU ──
@@ -216,7 +218,7 @@ module.exports = {
 
       // Aktionsart SOFORT festhalten (Folge-Würfe überschreiben den Stempel).
       const sofort = !!gs._immediateActionContext;           // durch anderen Effekt gespielt
-      const inhaerent = !sofort && gs._spellWasInherent === true;
+      const inhaerent = !sofort && engine.zahltEigeneZusatzaktion(pi, CARD_NAME);   // von außen freigestellt (Silence, Mission …): kein Preis
       const hauptFrei = inhaerent && mainActionSlotFree(engine, pi, ctx.cardHeroIdx);
       const mussZahlen = inhaerent && !hauptFrei;            // einziger Weg = Zusatzaktion
       // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
@@ -324,7 +326,7 @@ module.exports = {
       if (inst.counters._questZugTurn !== gs.turn) { inst.counters._questZugTurn = gs.turn; inst.counters._questGezogen = 0; }
       const bisher = inst.counters._questGezogen || 0;
       if (bisher >= MAX_ZIEHEN_PRO_ZUG) return;
-      if (drawWouldBeBlocked(engine, pi, 1)) return;
+      if (!ziehFrageLohnt(engine, pi, 1)) return;   // unter Hand-/Zieh-Sperre (Tuscan Artist: 2/3 Karten) zöge man nichts: kein Angebot, nichts verbraucht
 
       const antwort = await engine.promptGeneric(pi, {
         type: 'confirm',

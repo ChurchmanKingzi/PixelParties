@@ -37,6 +37,7 @@
 //      Ausrüstung und Anhängsel wandern über `actionTransferAttachment` (Leave-/Enter-Hooks, Bonus vom alten Träger weg, Wirkung auf den neuen).
 //    • Ein Platz wird je Karte abgefragt (`zonePick`); Abbruch = die Karte BLEIBT liegen, wird aber kontrolliert (`markiereSeitenfremd`: sie steht weiter bei ihrem alten
 //      Träger, handelt aber für mich — wie eine über einen geliehenen Helden beschworene Kreatur). Gibt es keinen tauglichen Platz, entfällt die Frage.
+//    • Wehrt ein Schutz das Umsetzen einer Creature ab, bleibt sie ganz unberührt; auch der Kontrollwechsel am Platz fragt die Schutzfenster (`engine.kontrolleAmPlatz`).
 //    • Karten, die schon auf MEINER Seite liegen (vorübergehend gestohlen: `stolenBy`), bekommen die Kontrolle dauerhaft zurück, ohne Platzfrage.
 //    • Areas: wandern in meine Area Zone, wenn dort Platz ist (`areaLimitFor`); sonst bleiben sie liegen.
 //
@@ -59,9 +60,11 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, HOOKS } = require('./_hooks');
+const { uebernahmeZonen } = require('./_zonen-ziele-shared');
 const { loadCardEffect } = require('./_loader');
 const { flugVerdeckt } = require('./_secret-room-shared');
 const { istAusruestTraeger, freieBasisZonen } = require('./_equip-shared');
+const { ziehenGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Secret Spell Book';
 const SEITEN_MS = 1100;          // Länge der Animation (deckt sich mit `spellbook_pages` im Client)
@@ -98,6 +101,7 @@ function istBetroffen(engine, pi, inst) {
   if ((inst.originalOwner ?? inst.owner) !== pi) return false;
   if ((inst.controller ?? inst.owner) === pi) return false;
   if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst)) return false;
+  if (art === 'creature' && engine.uebernahmeUnzulaessig(inst, pi)) return false;   // „You can only control 1 …"
   return true;
 }
 
@@ -121,41 +125,21 @@ function betroffene(engine, pi) {
   return out;
 }
 
-/** Freie Zonen für Kreaturen: alle Helden, die `pi` kontrolliert (inkl. geliehener, KO-Helden, Insel-Zonen). */
-function zonenFuerKreatur(engine, pi, inst) {
-  const gs = engine.gs;
-  const out = [];
-  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    const slots = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
-    const anzahl = Math.max(3, slots.length);
-    if (engine.isSupportZoneLocked(physOwner, heroIdx, { cardName: inst.name, via: 'move' })) continue;
-    for (let si = 0; si < anzahl; si++) {
-      if (engine.supportSlotBelegt(physOwner, heroIdx, si)) continue;
-      out.push({ owner: physOwner, heroIdx, slotIdx: si, label: `${hero.hp <= 0 ? hero.name + ' (KO)' : hero.name} — ${si >= 3 ? 'Island ' + (si - 2) : 'Slot ' + (si + 1)}` });
-    }
-  }
-  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit Alice-Teilung des Spielers
-  // zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" fuer die uebernommene Kreatur — geteilte zuerst.
-  return require('./_alice-shared').mitGeteilten(engine, pi, inst.name, out, { nachKontrolle: true, livingHeroesOnly: false, nurBasis: true },
-    z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { cardName: inst.name, via: 'move' }));
-}
+/** Zonen für die Kreatur nach Kontrolle (auch besiegter und übernommener Heroes, geteilte unter Alice), ohne die, in die sie nicht darf (1 Gigantisaur je Hero, Platz für Mehrzonen-Kreaturen, Charme): `uebernahmeZonen`. */
+const zonenFuerKreatur = (engine, pi, inst) => uebernahmeZonen(engine, pi, inst);
 
-/** Freie Basis-Zonen für Ausrüstung bzw. Anhängsel: nur eigene Helden der eigenen Seite, mit den Regeln der Kartenart. */
+/** Freie Basis-Zonen für Ausrüstung bzw. Anhängsel: alle Heroes, die ich kontrolliere (auch übernommene), mit den Regeln der Kartenart. */
 function zonenFuerAnhang(engine, pi, inst, art) {
-  const gs = engine.gs;
-  const ps = gs.players[pi];
   const out = [];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
+  for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;                                  // tote Helden: weder Equips noch Attachments
-    if (engine.heroSideOf(pi, hero) !== pi) continue;                           // abgegebene Helden zählen nicht
     if (art === 'equip') {
-      if (!istAusruestTraeger(engine, pi, hi, inst.name, pi, engine.ausruestOpts(inst).kartenBesitzer ?? pi)) continue;             // lebend, nicht Frozen, Basis-Zone frei, Kartenbeschränkung (W14b Q153: Besitzer der liegenden Karte)
-    } else if (!engine.canEquipCardToHero(inst.name, pi, hi, engine.ausruestOpts(inst))) continue;         // Kartenbeschränkung gilt auch für Anhängsel
-    if (engine.isSupportZoneLocked(pi, hi, { cardName: inst.name, via: 'move' })) continue;
+      if (!istAusruestTraeger(engine, pi, hi, inst.name, seite, engine.ausruestOpts(inst).kartenBesitzer ?? pi)) continue;             // lebend, nicht Frozen, Basis-Zone frei, Kartenbeschränkung (W14b Q153: Besitzer der liegenden Karte)
+    } else if (!engine.canEquipCardToHero(inst.name, seite, hi, engine.ausruestOpts(inst))) continue;         // Kartenbeschränkung gilt auch für Anhängsel
+    if (engine.isSupportZoneLocked(seite, hi, { cardName: inst.name, via: 'move' })) continue;
     // Darion: eine Ausrüstung kommt bei einem Helden mit Equip-Stapel NUR in den Stapel (Pflicht-Platz).
-    for (const si of freieBasisZonen(ps, hi, engine, pi, art === 'equip' ? inst.name : null, inst)) {
-      out.push({ owner: pi, heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
+    for (const si of freieBasisZonen(engine.gs.players[seite], hi, engine, seite, art === 'equip' ? inst.name : null, inst)) {
+      out.push({ owner: seite, heroIdx: hi, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
     }
   }
   return out;
@@ -163,14 +147,6 @@ function zonenFuerAnhang(engine, pi, inst, art) {
 
 function zonenFuer(engine, pi, inst, art) {
   return art === 'creature' ? zonenFuerKreatur(engine, pi, inst) : zonenFuerAnhang(engine, pi, inst, art);
-}
-
-/** Kontrolle OHNE Umsetzen: die Karte bleibt liegen, handelt aber für `pi`. */
-function kontrolleInPlace(engine, pi, inst) {
-  if (inst.stolenBy != null) { delete inst.stolenBy; delete inst.stolenFromOwner; }       // vorübergehender Diebstahl wird dauerhaft
-  if (inst.counters) delete inst.counters.crossSideControlled;
-  if (inst.owner === pi) { inst.controller = pi; return; }                                // liegt schon bei mir
-  engine.markiereSeitenfremd(inst, pi);
 }
 
 /** Ein Platz je Karte wählen; `null` = liegen lassen. */
@@ -200,7 +176,7 @@ async function holeAbility(engine, pi, inst, ergebnis) {
   const name = inst.name;
   // Leafagami Snake („don't remove them"): die Ability bleibt, wo sie ist.
   if (await engine.abilityEntfernungVerhindert(inst, 'deleted', { source: CARD_NAME, sourceName: CARD_NAME, sourceOwner: pi })) return;
-  const helden = engine.heroesControlledBy(pi).filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0
+  const helden = engine.heroesControlledBy(pi).filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !engine.heldUnwaehlbar(physOwner, heroIdx)
     && engine.canAttachAbilityToHero(pi, name, heroIdx, { heroOwner: physOwner, byEffect: true, allowRestricted: true }));
   let ziel = helden[0] || null;
   if (helden.length > 1) {
@@ -290,7 +266,7 @@ async function uebernimm(engine, pi, inst, ergebnis) {
   const art = artVon(engine, inst);
   // W53a: Nicht-Kreatur-Tokens (W52a) und Tempelunas angehängte Fee werden nie umgesetzt (`actionTransferAttachment` lehnt sie ab) — die Platzfrage entfällt, die Kontrolle wechselt trotzdem.
   const festgesetzt = art !== 'creature' && (engine.isTokenCard(inst) || !!inst.counters?._keinEquip);
-  const auswahl = (inst.owner === pi || festgesetzt) ? null : await waehlePlatz(engine, pi, inst, zonenFuer(engine, pi, inst, art));
+  const auswahl = (engine.physicalSide(inst) === pi || festgesetzt) ? null : await waehlePlatz(engine, pi, inst, zonenFuer(engine, pi, inst, art));
   if (!istBetroffen(engine, pi, inst)) return;
   if (auswahl) {
     let ok = false;
@@ -300,6 +276,7 @@ async function uebernimm(engine, pi, inst, ergebnis) {
           || (auswahl.shared && require('./_alice-shared').canShareInto(engine, pi, auswahl.heroIdx, auswahl.slotIdx, name, auswahl.owner))) {   // W63a: belegt nur ok, wenn geteilt (Alice)
         const r = await engine.actionTransferCreature(inst, auswahl.owner, auswahl.heroIdx, auswahl.slotIdx, { sourceName: CARD_NAME, sourceOwner: pi, controller: pi });
         ok = !!r?.success;
+        if (!ok) return;   // geschützt (Cool Rescuer Monia, Elusive Hind …): auch kein Kontrollwechsel am Platz
       }
     } else if (!engine.supportSlotBelegt(auswahl.owner, auswahl.heroIdx, auswahl.slotIdx)
         || (art === 'equip' && engine.equipPflichtPlatz(auswahl.owner, auswahl.heroIdx, name) === auswahl.slotIdx)) {   // Darion: der Equip-Stapel ist „belegt" und nimmt trotzdem auf
@@ -308,9 +285,7 @@ async function uebernimm(engine, pi, inst, ergebnis) {
     }
     if (ok) { ergebnis.uebernommen.push(name); ergebnis.umgesetzt.push(name); return; }
   }
-  const vorher = inst.controller ?? inst.owner;
-  kontrolleInPlace(engine, pi, inst);
-  if (art === 'creature') await engine.meldeKontrolle(inst, pi, vorher, CARD_NAME);
+  if (!(await engine.kontrolleAmPlatz(inst, pi, CARD_NAME, { torGefragt: true }))) return;
   engine.log('control_in_place', { player: engine.gs.players[pi]?.username, card: name, by: CARD_NAME });
   ergebnis.uebernommen.push(name);
 }
@@ -323,10 +298,10 @@ module.exports = {
   // BEWUSST ohne `takesControlOfTargets: true`: die Flagge sperrt die Karte in `validateActionPlay` IMMER, wenn der Gegner einen wirksamen Boris hat — hier soll nur die
   // ÜBERNAHME gesperrt sein, der Ersatzeffekt „draw 1 card" ist keine Übernahme (siehe `boris()`).
 
-  /** Immer spielbar (ohne Betroffene zieht sie); nur eine Boris-Sperre macht die Übernahme unmöglich. */
+  /** Ohne Betroffene ist „draw 1 card" die einzige Wirkung: unter Hand-/Ziehsperre nicht spielbar. Mit Betroffenen macht nur eine Boris-Sperre die Übernahme unmöglich. */
   canActivate(gs, pi, engine) {
     if (!engine) return true;
-    if (betroffene(engine, pi).length === 0 && betroffeneHelden(engine, pi).length === 0) return true;
+    if (betroffene(engine, pi).length === 0 && betroffeneHelden(engine, pi).length === 0) return !ziehenGesperrt(engine, pi, 1);
     return !borisSperrt(engine, pi);
   },
 

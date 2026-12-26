@@ -56,7 +56,7 @@ test('Future Tech Magic Modifier: Spells mit aktueller Stufe 0 sind nicht wählb
   assert.equal(script.canActivate(t.gs, 0, t.e), true);
 });
 
-test('Invader from the Cosmic Depths: „Lv 1–4 Spell abwerfen" und 80 × Stufe nehmen die aktuelle Stufe der Handkopie', () => {
+test('Invader from the Cosmic Depths: „Lv 0–4 Spell abwerfen" und 80 × Stufe nehmen die aktuelle Stufe der Handkopie', () => {
   const script = require('../cards/effects/invader-from-the-cosmic-depths');
   const t = neu();
   const inst = t.e._trackCard('Invader from the Cosmic Depths', 0, 'support', 0, 0);
@@ -64,7 +64,9 @@ test('Invader from the Cosmic Depths: „Lv 1–4 Spell abwerfen" und 80 × Stuf
   t.gs.players[0].hand = ['Cure'];
   assert.equal(script.canActivateCreatureEffect(ctx), true, 'ohne Castle: Cure Lv1');
   t.castle(1);
-  assert.equal(script.canActivateCreatureEffect(ctx), false, 'mit Castle: Cure Lv0 — nichts zum Abwerfen');
+  assert.equal(script.canActivateCreatureEffect(ctx), true, 'mit Castle: Cure Lv0 — auch Level 0 darf abgeworfen werden (Nr. 110)');
+  t.e._cpuPlayerIdx = 0;
+  assert.equal(script.canActivateCreatureEffect(ctx), false, 'die CPU wirft nichts für 0 Schaden ab');
   t.gs.players[0].hand.push('Healing Melody');
   assert.equal(script.canActivateCreatureEffect(ctx), true);
   // Attacks bleiben bei der gedruckten Stufe

@@ -111,6 +111,9 @@ module.exports = {
   spellPlayCondition: (gs, pi, engine) => (engine ? kandidaten(engine, pi).length > 0 : true),
   // ^ Tor fuer Blinded — siehe `_hooks.js`.
 
+  /** „The user gains …": wirkt eine Creature (Wolflesia …), ist es der Hero ihrer Spalte — besiegt gewinnt er nichts. */
+  canPlayWithHero: (gs, pi, heroIdx, cardData, engine) => (gs.players[engine ? engine.heldSeiteFuer(pi, heroIdx) : pi]?.heroes?.[heroIdx]?.hp || 0) > 0,
+
   // „This counts as an additional Action." — die Karte verbraucht die
   // Zug-Aktion nicht (Vorbild: Aligning Goals).
   inherentAction: true,
@@ -123,7 +126,8 @@ module.exports = {
     if (kind !== 'effectTarget') return undefined;
     const quelle = promptData?.config?.title;
     if (quelle !== CARD_NAME) return undefined;
-    const erste = (promptData?.validTargets || [])[0];
+    const ziele = promptData?.validTargets || [];
+    const erste = ziele.find(t => !engine._isHeroSpellProtected(engine.gs.players[t.owner]?.heroes?.[t.heroIdx], CARD_NAME) && !engine.heldWirkungWuerdeAbprallen(t.owner, t.heroIdx, { sourceOwner: promptData.playerIdx, source: CARD_NAME })) || ziele[0];
     return erste ? [erste.id] : undefined;
   },
 
@@ -156,6 +160,7 @@ module.exports = {
           exclusiveTypes: true,
           maxPerType: { hero: 1 },
           maxTotal: 1,
+          trefferWahl: true, zweitListe: () => kandidaten(engine, pi),
         });
         // ★ ABBRUCH EINES ZAUBERS: `gs._spellCancelled` SETZEN (v981,
         // Als Befund 12.9. — dieselbe Fehlerklasse wie beim Difficulty
@@ -168,6 +173,21 @@ module.exports = {
         if (!pick || pick.length === 0) { gs._spellCancelled = true; return false; }
         ziel = ziele.find(t => t.id === pick[0]);
         if (!ziel) { gs._spellCancelled = true; return false; }
+      }
+
+      // Der gewählte Hero ist „affected" (Entscheidungen 143, 240, 253): Energy Aura, Anti Magic, Resistance … an ihm negieren die Wahl, der Nutzer lernt nichts
+      if (await engine.heroNonDamageEffectBlocked(ziel.owner, ziel.heroIdx, 'chosen', { sourceOwner: pi, source: CARD_NAME })) {
+        engine.log('dangerous_knowledge_blocked', { player: ps.username, hero: ziel.cardName });
+        engine.sync();
+        return true;
+      }
+      await engine._meldeGegnerWirkung(gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], pi, CARD_NAME);
+
+      // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): der Nutzer lernt nichts, „once per game" bleibt für diesen Hero frei
+      if (await engine.heroNonDamageEffectBlocked(ctx.cardHeroOwner ?? pi, heroIdx, 'gain_effect', { sourceOwner: pi, source: CARD_NAME })) {
+        engine.log('dangerous_knowledge_blocked', { player: ps.username, hero: user.name });
+        engine.sync();
+        return true;
       }
 
       // ── Das Wissen anhaengen ────────────────────────────────────────

@@ -77,12 +77,14 @@ module.exports = {
 
       // ★ W14b (Q156, Al: „Jeder Treffer zählt, auch reines Status-Zufügen") + W15a (R01-10): reine Status-Flächenzauber auf gegnerische Helden öffnen VOR dem Status
       // die „hit by"-Surprises (Booby Trap, Toxic Trap …) und die Hand-Reaktionen (Post-Target: MOE Shield, Barrier of Faith, Storm Ring …) — wie Poisoned Well und Iceage.
+      let verschont = new Set();
       const ziele = engine.heroesControlledBy(oi)
         .filter(({ hero }) => hero?.name && hero.hp > 0)
         .map(({ physOwner, heroIdx: hi, hero }) => ({ type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name }));
       if (ziele.length > 0) {
         const sr = await engine.statusHitSurpriseWindow(ctx.card, ziele, 'decay_spell', { ziele });
         if (sr?.effectNegated) return;
+        if (sr?.verschont) verschont = sr.verschont;   // Redirecting Aura
       }
 
       // Bildschirmweite Blende (v880, Als Vorgabe): kurz abdunkeln und
@@ -112,7 +114,7 @@ module.exports = {
       // W16g (S02-02): Kontrolle statt Spalte — ein Held, den der Gegner kontrolliert (auch aus MEINER Spalte), wird getroffen;
       // ein Gegnerheld unter meiner Kontrolle nicht (`heroesControlledBy` schliesst ihn aus).
       for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oi)) {
-        if (!hero?.name || hero.hp <= 0) continue;
+        if (!hero?.name || hero.hp <= 0 || verschont.has(`${physOwner}:${hi}`)) continue;
         await engine.addHeroStatus(physOwner, hi, STATUS, {
           expiresAtTurn,
           expiresForPlayer: pi,

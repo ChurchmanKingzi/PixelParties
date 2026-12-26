@@ -42,7 +42,7 @@ function oeffnen(engine, quelle, ziel, ab) {
   return (engine._heinzLaser = { von: key(von), quelle: von, offen, letzter: Math.max(...offen.values()), durch: false });
 }
 
-const BILDER = new Set(['play_zone_animation', 'play_projectile_animation', 'play_ram_animation', 'play_beam_animation', 'play_weapon_barrage', 'play_screen_shake', 'punch_impact']);
+const BILDER = new Set(['play_zone_animation', 'play_projectile_animation', 'play_ram_animation', 'play_beam_animation', 'play_weapon_barrage', 'play_screen_shake', 'punch_impact', 'play_critical_charge']);
 /** Gehört dieses Ereignis zum entfallenden Bild der Attack? Nur Bilder am Angreifer, an einem noch offenen Ziel oder vom Angreifer aus. */
 function schluckt(engine, event, data) {
   const L = engine._heinzLaser;

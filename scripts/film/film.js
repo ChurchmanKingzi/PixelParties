@@ -17,7 +17,7 @@
 //   lib/                          server-anhang.js (hängt sich per `node -r` an server.js, ändert keine Datei), aufnahme.js, uhr.js (virtuelle Uhr: jedes Bild ist
 //                                 berechnet, nicht abgefilmt), boot.js/cdp.js/render.js (Bild für Bild über chrome-headless-shell), mix.py (Ton aus public/sounds + public/music).
 //
-//   partien/<name>/thumbnail.js   Vorschaubild (Ebenen im 640×360-Raster und Karten in voller Auflösung, siehe lib/thumbnail.js).
+//   partien/<name>/thumbnail.js   Vorschaubild (Ebenen im 640×360-Raster und Karten in voller Auflösung oder Originalgrafik aus Sheets und Kartenbildern, auch mehrere Varianten, siehe lib/thumbnail.js).
 //
 // Reihenfolge: aufnahme → bilder (prüfen, Drehbuch anpassen, einzelne Stellen mit --bei) → film → thumbnail. Lange Läufe im Hintergrund starten.
 // Aufnahme nicht aufheben: sie entsteht jederzeit neu aus partie.js. Meldet `bilder` „Nie ausgelöst“, hat das Spiel ein Ereignis umbenannt oder zusammengefasst → ZERLEGE in buehne/regie.js.
@@ -49,8 +49,8 @@ async function rechnen(name, extra = [], teile = 3) {   // in Teilen parallel; j
 }
 async function rechneBilder(dir) {   // Standbilder ebenfalls in parallelen Abschnitten; der letzte Abschnitt läuft bis zum Schluss und schreibt die Filmdauer (dauer.txt) auf
   const von = +(A.von || 0), bis = +(A.bis || 1e9), ende = Math.min(bis, +(fs.existsSync(Z('dauer.txt')) && fs.readFileSync(Z('dauer.txt'), 'utf-8') || 0) || bis), n = ende < 1e9 && !A.bei ? 3 : 1, gr = i => i === n ? bis : Math.round(von + (ende - von) * i / n);
-  await Promise.all(Array.from({ length: n }, (_, i) => lauf('node', [L('render.js'), '--dir', dir, ...(A.bei ? ['--at', A.bei] : ['--stills', A.alle || '2000']), ...(A.fps ? ['--fps', A.fps] : []), ...(A.roh ? ['--raw', '1'] : []), '--from', String(gr(i)), '--to', String(gr(i + 1))], Z(`bilder-${i}.log`))));
-  const log = fs.readFileSync(Z(`bilder-${n - 1}.log`), 'utf-8'), m = /Ende ([\d.]+) s/.exec(log); if (m && bis === 1e9 && !A.bei) fs.writeFileSync(Z('dauer.txt'), String(m[1] * 1000), { encoding: 'utf-8' }); console.log(log.split('\n').filter(l => /^(Ende|Fehler|Nie)/.test(l)).join('\n'));
+  await Promise.all(Array.from({ length: n }, (_, i) => lauf('node', [L('render.js'), '--dir', dir, ...(A.bei ? ['--at', A.bei] : ['--stills', A.alle || '2000']), ...(A.fps ? ['--fps', A.fps] : []), ...(A.roh ? ['--raw', '1'] : []), ...(A.evt ? ['--evt', A.evt, '--eval', A.eval] : []) /* zum Ausprobieren: Code im Spiel zu einem Zeitpunkt (ms), z. B. ein Ereignis nachspielen */, '--from', String(gr(i)), '--to', String(gr(i + 1))], Z(`bilder-${i}.log`))));
+  const log = fs.readFileSync(Z(`bilder-${n - 1}.log`), 'utf-8'), m = /Ende ([\d.]+) s/.exec(log); if (m && bis === 1e9 && !A.bei) fs.writeFileSync(Z('dauer.txt'), String(m[1] * 1000), { encoding: 'utf-8' }); console.log(log.split('\n').filter(l => /^(Ende|Fehler|Nie|Außerhalb)/.test(l)).join('\n'));
 }
 async function fertig(name, dauer, teile) {
   await lauf('python3', [L('mix.py'), Z(`${name}-${teile - 1}.mp4.json`), Z('marken.json'), String(dauer), Z(name + '.wav')]);

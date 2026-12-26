@@ -117,7 +117,8 @@ module.exports = {
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
         const hero = ps.heroes[hi];
         if (!hero?.name) continue;
-        if (hi === billHeroIdx) continue;
+        if (hi === billHeroIdx && (ctx.cardHeroOwner ?? pi) === pi) continue;
+        if (hero.hp <= 0 || engine.heroSideOf(pi, hero) !== pi) continue;   // mitten im Spiel gewonnen: nur lebende eigene Heroes
         otherHeroes.push({ heroIdx: hi, name: hero.name });
       }
 
@@ -130,7 +131,7 @@ module.exports = {
       const stapelSlot = (hi) => (ES.teilenAktiv(engine, pi, hi) ? ES.stapelPlatz(engine, pi, hi) : -1);
       const hasFreeZone = (hi) => {
         const supZones = ps.supportZones[hi] || [[], [], []];
-        for (let s = 0; s < 3; s++) {
+        for (let s = 0; s < require('./_hooks').grundZonen(ps, hi); s++) {
           if ((supZones[s] || []).length === 0) return true;
         }
         return stapelSlot(hi) >= 0;   // Darion: der Stapel nimmt weitere Equips auf
@@ -159,6 +160,7 @@ module.exports = {
         if ((cd.cost || 0) > 20) continue;
         if (loadCardEffect(cardName)?.neverPlayable) continue;   // Modnir, Swellpnir: wirken nur aus dem Coolness Stack (wie Gate to the Armory, Overcharge)
         if (legalHeroesFor(cardName).length === 0) continue;
+        if (engine.einmalProSpielVerbraucht(pi, cardName)) continue;   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
         eligibleCards.push({ name: cardName, source: 'deck', cost: cd.cost || 0 });
       }
 
@@ -176,7 +178,7 @@ module.exports = {
       // it for isPuzzle), so the 3.8s wait is pure dead air there —
       // skip it (matches Hel / Sid).
       engine.sync();
-      if (!engine.isPuzzle) await engine._delay(3800);
+      if (!engine.isPuzzle && !ctx.gainedEffect) await engine._delay(3800);
 
       // Signal opponent that Bill's effect is resolving
       gs.heroEffectPending = { ownerIdx: pi, heroName: 'Bill, the Angry Auctioneer' };
@@ -250,7 +252,7 @@ module.exports = {
           // Free support zone targets
           const supZones = ps.supportZones[h.heroIdx] || [[], [], []];
           const _stapel = stapelSlot(h.heroIdx);   // Darion: der Stapel ist der einzige Platz
-          for (let s = 0; s < 3; s++) {
+          for (let s = 0; s < require('./_hooks').grundZonen(ps, h.heroIdx); s++) {
             if (_stapel >= 0 ? s === _stapel : (supZones[s] || []).length === 0) {
               targets.push({
                 id: `equip-${pi}-${h.heroIdx}-${s}`, type: 'equip',
@@ -274,7 +276,7 @@ module.exports = {
         // Hero click → find first free support zone
         const supZones = ps.supportZones[target.heroIdx] || [[], [], []];
         if (stapelSlot(target.heroIdx) >= 0) return { heroIdx: target.heroIdx, slotIdx: stapelSlot(target.heroIdx) };   // Darion
-        for (let s = 0; s < 3; s++) {
+        for (let s = 0; s < require('./_hooks').grundZonen(ps, target.heroIdx); s++) {
           if ((supZones[s] || []).length === 0) return { heroIdx: target.heroIdx, slotIdx: s };
         }
         return null;
@@ -299,7 +301,7 @@ module.exports = {
             confirmLabel: '⚒️ Equip!',
             confirmClass: 'btn-success',
             cancellable: false,
-            maxPerType: { hero: 1, equip: 1 },
+            maxPerType: { hero: 1, equip: 1 }, maxTotal: 1,
             previewCardName: selectedNames[0],
           });
           if (!picked || picked.length === 0) { gs.heroEffectPending = null; engine.sync(); return; }
@@ -315,7 +317,7 @@ module.exports = {
           confirmLabel: '⚒️ Equip!',
           confirmClass: 'btn-success',
           cancellable: false,
-          maxPerType: { hero: 1, equip: 1 },
+          maxPerType: { hero: 1, equip: 1 }, maxTotal: 1,
           previewCardName: selectedNames[0],
         });
         if (!picked || picked.length === 0) { gs.heroEffectPending = null; engine.sync(); return; }
@@ -353,6 +355,7 @@ module.exports = {
 
         // Track card instance
         const inst = engine._trackCard(equipName, pi, 'support', heroIdx, freeSlot);
+        engine.einmalProSpielStempeln(pi, equipName);
 
         // Emit summon effect
         engine._broadcastEvent('summon_effect', { owner: pi, heroIdx, zoneSlot: freeSlot, cardName: equipName });

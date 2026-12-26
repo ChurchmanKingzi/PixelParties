@@ -85,7 +85,7 @@ function nutzerFuer(engine, pi, e) {
     return !!engine._canHeroActivateSurprise(seite, hi, e.cardName, extra);
   };
   const out = [];
-  if (kann(e.heroIdx, e.isBakhmSlot ? { isBakhmSlot: true } : { reaktor: pi })) {
+  if (kann(e.heroIdx, { reaktor: pi, ...(e.isBakhmSlot ? { isBakhmSlot: true } : {}) })) {
     out.push({ seite, heroIdx: e.heroIdx, opts: e.isBakhmSlot ? { isBakhmSlot: true, bakhmZoneSlot: e.zoneSlot } : {} });
   }
   if (engine._controllerHasBrainSpider(pi)) {
@@ -109,8 +109,8 @@ function getEligibleTargets(engine, pi) {
     const hi = e.heroIdx;
     const cardName = e.cardName;
     const script = loadCardEffect(cardName);
-    if (!script?.isSurprise) continue;
-    if (script.canTelekinesisActivate === false) continue;
+    if (!script?.isSurprise || e.offen) continue;   // offen liegend (Spider Silk Bridge) = schon ausgelöst
+    if (script.canTelekinesisActivate === false || typeof script.onSurpriseActivate !== 'function') continue;
     if (typeof script.canTelekinesisActivate === 'function'
         && !script.canTelekinesisActivate(engine, pi)) continue;
     const nutzer = nutzerFuer(engine, pi, e);
@@ -178,6 +178,11 @@ module.exports = {
     return true;
   },
 
+  /** Negiert, bevor sie landet (Off Duty …): `beforeSummon` lief nie, die Zusatzaktion dieses Zuges ist trotzdem verbraucht. */
+  onFizzledPlay({ engine, gs, pi, cardName }) {
+    if (engine.spielBezahlung?.(pi, cardName)?.quelle === 'inhaerent' && gs.players[pi]) gs.players[pi]._babySpiderInherentUsedTurn = gs.turn;
+  },
+
   /** Active effect requires at least one eligible own face-down Surprise. */
   canActivateCreatureEffect(ctx) {
     return getEligibleTargets(ctx._engine, ctx.cardOwner).length > 0;
@@ -220,18 +225,8 @@ module.exports = {
     if (!script?.isSurprise || !script.onSurpriseActivate) return false;
 
     // Mehrere mögliche Anwender (Brain Spider): der Spieler wählt, welcher Hero sie benutzt.
-    let nutzer = target.nutzer[0];
-    if (target.nutzer.length > 1) {
-      const wahl = target.nutzer.map(n => ({ id: `hero-${n.seite}-${n.heroIdx}`, type: 'hero', owner: n.seite, heroIdx: n.heroIdx, cardName: gs.players[n.seite].heroes[n.heroIdx].name, n }));
-      const ids = await engine.promptEffectTarget(pi, wahl, {
-        title: CARD_NAME,
-        description: `Choose the Hero that activates ${surpriseCardName}.`,
-        confirmLabel: '🕷️ Activate!', confirmClass: 'btn-danger', cancellable: true, maxTotal: 1,
-      });
-      const w = wahl.find(t => t.id === ids?.[0]);
-      if (!w) return false;
-      nutzer = w.n;
-    }
+    const nutzer = await engine._surpriseAnwenderWahl(pi, surpriseSeite, surpriseCardName, target.nutzer, CARD_NAME);
+    if (!nutzer) return false;
 
     // ── Step 2: sacrifice Baby Spider ──
     // Fire ON_CREATURE_SACRIFICED before destroying so listeners can
@@ -268,6 +263,12 @@ module.exports = {
       return true;
     }
     await engine._delay(800);
+    // Das Opfer kann etwas ausgelöst haben: liegt die Surprise nicht mehr verdeckt dort, gibt es nichts zu aktivieren.
+    if (!engine._getAllSurpriseEntries(pi).some(e => e.cardName === surpriseCardName && (e.seite ?? pi) === surpriseSeite && e.heroIdx === surpriseHeroIdx
+        && !!e.isBakhmSlot === !!target.isBakhmSlot && (!e.isBakhmSlot || e.zoneSlot === target.bakhmZoneSlot))) {
+      engine.sync();
+      return true;
+    }
 
     // ── Step 3: force-activate the chosen Surprise ──
     // `sourceInfo.telekinesis: true` is the canonical "no real

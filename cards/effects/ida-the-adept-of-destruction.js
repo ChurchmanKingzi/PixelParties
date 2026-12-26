@@ -133,6 +133,7 @@ module.exports = {
         if ((e.inst.controller ?? e.inst.owner) === ctx.cardOwner) continue;
         // Mark as un-negatable
         e.canBeNegated = false;
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });   // „cannot be reduced": Psychic Scout, The Great Wall of Deri, Lunatic Golem
         // Spielgestalter-Entscheidung 16.11.2026: „ignore any effects that make a target unaffected by them" — Ida durchschlägt ALLE
         // „unaffected by (your opponent's) cards and effects" / „unaffected by [Typ]" (Black-Thorn Dragon, Golden Wings, Sparkfly Attendant,
         // Rook/Board of Kings), NICHT aber „unaffected by ALL cards and effects" (Cardinal Beasts, Stowaway, Hot Skull Potato …).
@@ -174,9 +175,10 @@ module.exports = {
       if (typeof targetOwner !== 'number' || targetOwner < 0) return;
       // „your opponent's targets" — Kontrolle statt Seite (Styx 28.9.)
       if (ctx._engine.heroSideOf(targetOwner, ctx.target) === ctx.cardOwner) return;
-      ctx.lockReduction();
+      ctx.lockReduction({ ganz: true });
       ctx.setFlag('cannotBeNegated', true);
       ctx.setFlag('_quelleUnsenkbar', true);   // von der Quelle her: Bulwark Snake senkt ihn nicht auf 80
+      ctx.setFlag('_unreduzierbar', true);   // ebenso: Prophecy of Tempeste deckelt ihn nicht
     },
 
     /**

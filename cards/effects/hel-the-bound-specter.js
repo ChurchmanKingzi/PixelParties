@@ -88,7 +88,8 @@
 //  land even under the game-start grace shield.
 // ═══════════════════════════════════════════
 
-const { hasCardType, baseCardName } = require('./_hooks');
+const { hasCardType, baseCardName, schadenKommt } = require('./_hooks');
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Hel, the Bound Specter';
@@ -151,7 +152,7 @@ function _findOwnEffectArtifact(engine, ownerIdx, helHeroIdx) {
 /** First empty Support Zone slot index on Hel (0–2), or -1 if full. */
 function _firstFreeSupportSlot(ps, helHeroIdx) {
   const zones = ps.supportZones?.[helHeroIdx] || [[], [], []];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, helHeroIdx); s++) {
     if ((zones[s] || []).length === 0) return s;
   }
   return -1;
@@ -172,6 +173,7 @@ async function _equipOnHel(engine, pi, helHeroIdx, name, feld = pi) {
   engine.zoneEinsetzen(ps, helHeroIdx, slot, name, { ersetzen: true });
 
   const inst = engine._trackCard(name, feld, 'support', helHeroIdx, slot);
+  engine.einmalProSpielStempeln(pi, name);   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
   if (inst) {
     if (feld !== pi) inst.originalOwner = pi;   // Ablage beim Kontrolleur
     if (!inst.counters) inst.counters = {};
@@ -197,6 +199,21 @@ async function _equipOnHel(engine, pi, helHeroIdx, name, feld = pi) {
 
 module.exports = {
   activeIn: ['hero'],
+
+  /** Night, the Herald of Chess löscht Hel: ihr Start-Teil ist gelaufen, das Artifact bleibt „an Artifact with the same name". */
+  startTeilErben(engine, { alt, neu }) { if (alt._helEffectArtifactName) neu._helEffectArtifactName = alt._helEffectArtifactName; },
+
+  /**
+   * Night löscht Hel (Spielgestalter 24.12.2026): das per EIGENEM Effekt angelegte Artifact geht ausnahmsweise nicht in die Ablage, sondern wandert mit zu Night — und zählt dort weiter als „equipped
+   * by its own effect" (Marke `_helEffectEquip` an der Instanz). Nur ohne freien Platz bzw. wenn das Artifact Night nicht erlaubt ist, gilt die Standardregel (Ablage). Läuft VOR dem Löschen.
+   */
+  async vorLoeschenMitnehmen(engine, { seite, von, nach, durch }) {
+    const inst = _findOwnEffectArtifact(engine, seite, von);
+    const slot = _firstFreeSupportSlot(engine.gs.players[seite], nach);
+    if (!inst || slot < 0) return false;
+    const r = await engine.actionTransferAttachment(inst, seite, nach, slot, { sourceName: durch, quiet: true, ignoreGateShield: true });
+    return r?.success === true;
+  },
 
   // CPU auto-responses for Hel's two prompts (routed here by title).
   cpuResponse(engine, kind, promptData) {
@@ -230,7 +247,8 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       const helHeroIdx = ctx.cardHeroIdx;
-      const helHero = ps.heroes?.[helHeroIdx];
+      const feld = ctx.cardHeroOwner ?? pi;   // Brettseite (gewonnen durch einen übernommenen Hero)
+      const helHero = gs.players[feld]?.heroes?.[helHeroIdx];
       if (!helHero?.name) return;
       // Defensive: never run twice (reference already locked in).
       if (helHero._helEffectArtifactName) return;
@@ -243,12 +261,12 @@ module.exports = {
         const cd = cardDB[name];
         if (!_isEquipmentArtifact(cd)) continue;
         if ((cd.cost || 0) > MAX_START_COST) continue;
-        if (!_helCanUseEquip(engine, pi, helHeroIdx, name)) continue;
+        if (!_helCanUseEquip(engine, feld, helHeroIdx, name) || engine.einmalProSpielVerbraucht(pi, name)) continue;
         seen.add(baseCardName(name));
         eligible.push({ name, source: 'deck', cost: cd.cost || 0 });
       }
 
-      if (eligible.length === 0) {
+      if (eligible.length === 0 || _firstFreeSupportSlot(gs.players[feld], helHeroIdx) < 0) {   // mitten im Spiel gewonnen: ihre Zonen können voll sein
         // No eligible Artifact → no own-effect equip established. Hel's
         // first end-of-turn upkeep will defeat her (rules as written).
         engine.log('hel_no_starting_equip', { player: ps.username });
@@ -257,7 +275,7 @@ module.exports = {
 
       // Let the GO FIRST/SECOND announcement clear (Bill / Sid pattern).
       engine.sync();
-      if (!engine.isPuzzle) await engine._delay(3800);
+      if (!engine.isPuzzle && !ctx.gainedEffect) await engine._delay(3800);
       gs.heroEffectPending = { ownerIdx: pi, heroName: CARD_NAME };
       engine.sync();
 
@@ -285,7 +303,7 @@ module.exports = {
         engine._broadcastEvent('card_reveal', { cardName: CARD_NAME });
         await engine._delay(300);
 
-        const inst = await _equipOnHel(engine, pi, helHeroIdx, chosenName);
+        const inst = await _equipOnHel(engine, pi, helHeroIdx, chosenName, feld);
         engine.log('hel_start_equip', {
           player: ps.username, hero: helHero.name,
           artifact: chosenName, placed: !!inst,
@@ -348,7 +366,7 @@ module.exports = {
       // Z6 (H02-31): Kents Kreditrahmen zaehlt (`canAffordGold` statt rohem Goldvergleich) - "by paying its Cost" wie beim Handspiel.
       if (cost > 0 && (ps.goldLocked || !engine.canAffordGold(pi, cost, name))) return doDefeat('cant_pay');
       if (_firstFreeSupportSlot(gs.players[feld], helHeroIdx) < 0) return doDefeat('no_slot');
-      if (!_helCanUseEquip(engine, feld, helHeroIdx, name)) return doDefeat('cant_equip');
+      if (!_helCanUseEquip(engine, feld, helHeroIdx, name) || engine.anlegenGesperrt(pi, name)) return doDefeat('cant_equip');
       // Als Vorgabe 29.9.: uebernommene Hel nur ausruestbar, wenn die
       // Uebernahme es erlaubt (Charme sperrt „its Support Zones") — sonst
       // „If you can't, defeat this Hero".
@@ -381,7 +399,7 @@ module.exports = {
 
       // Pay the Cost. Only now — failure here still means "can't".
       if (cost > 0) {
-        const paid = await engine.actionSpendGold(pi, cost, { cardName: name });
+        const paid = await engine.mitReservierterZone(feld, helHeroIdx, _firstFreeSupportSlot(gs.players[feld], helHeroIdx), () => engine.actionSpendGold(pi, cost, { cardName: name }));   // der Platz ist vergeben (Criminal Monkee)
         if (!paid) return doDefeat('cant_pay');
       }
 
@@ -413,8 +431,8 @@ module.exports = {
     // ── Halve any damage Hel would take (rounded up) ──
     beforeDamage: async (ctx) => {
       const helInst = ctx.card;
-      if (!helInst || helInst.zone !== 'hero') return;
-      if (!(ctx.amount > 0)) return;
+      if (!istHeldenTraeger(helInst)) return;
+      if (!schadenKommt(ctx)) return;
       const engine = ctx._engine;
       const ownerIdx = helInst.owner;
       const ps = engine.gs.players[ownerIdx];
@@ -422,9 +440,7 @@ module.exports = {
       if (!helHero || ctx.target !== helHero) return;       // only Hel
       if (!_findOwnEffectArtifact(engine, ownerIdx, helInst.heroIdx)) return;
 
-      // new = ceil(amount/2)  ⇒  reduce by floor(amount/2).
-      const reduction = Math.floor(ctx.amount / 2);
-      if (reduction > 0) ctx.modifyAmount(-reduction);
+      ctx.multiplyAmount(0.5);   // Punkt vor Strich (die Engine rundet auf): feste Boni und Abzüge anderer Karten kommen nach der Halbierung
     },
   },
 };

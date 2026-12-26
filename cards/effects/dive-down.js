@@ -40,8 +40,6 @@
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Dive Down';
-const SCHULE = 'Magic Arts';
-const STUFE = 1;
 
 /** Liegt ueberhaupt eine Area im Spiel? (Beide Seiten zaehlen.) */
 function areaImSpiel(gs) {
@@ -52,20 +50,15 @@ function areaImSpiel(gs) {
 }
 
 /**
- * Darf dieser Held die Karte wirken?
- * Lebendig, handlungsfaehig und Magic Arts auf Kartenstufe —
- * `effectiveSchoolLevelForCaster` rechnet Performance-Joker und
- * geliehene Ability-Zonen (Xal) korrekt mit.
+ * Wer darf jetzt abtauchen? Dieselbe Wirkerliste wie in den Fenstern der
+ * Engine (Null Zone, Polymorph, Stufensenkungen, Wisdom; eigene und
+ * uebernommene Helden, W20c), ohne schon getauchte.
+ * @returns {{ seite:number, hi:number, wisdomCost:number }[]}
  */
-// Als Vorgabe 29.9. (Runde 3): `seite` = Brettseite eines uebernommenen
-// Helden (Standard `pi`; W20c: dauerhaft oder temporaer).
-function heldKannWirken(engine, pi, heroIdx, seite = pi) {
-  const ps = engine.gs.players[seite];
-  const hero = ps?.heroes?.[heroIdx];
-  if (!hero?.name || hero.hp <= 0) return false;
-  if (engine._isHeroEffectSilenced(seite, heroIdx)) return false;
-  const stufe = engine.effectiveSchoolLevelForCaster(SCHULE, pi, heroIdx, seite);
-  return (stufe || 0) >= STUFE;
+function wirker(engine, ps) {
+  return (engine._rxCastKandidaten(ps, CARD_NAME, module.exports) || [])
+    .filter(k => !istGetaucht(engine.gs, engine.gs.players[k.casterSeite].heroes[k.casterIdx]))
+    .map(k => ({ seite: k.casterSeite, hi: k.casterIdx, wisdomCost: k.wisdomCost }));
 }
 
 /** Ist diese Quelle ein gegnerischer Attack, Spell oder Creature-Effekt? */
@@ -74,7 +67,7 @@ function gedeckteQuelle(info, kontrolleur = info.heroOwner) {
   if (info.chooserIdx == null || info.chooserIdx === kontrolleur) return false;
   const cd = info.sourceData;
   if (cd && (hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell')
-    || hasCardType(cd, 'Creature') || hasCardType(cd, 'Token'))) return true;
+    || hasCardType(cd, 'Creature'))) return true;   // Puppets sind keine Creatures
   // W29a (Al, 21.10.2026: „Alliance und Dive Down schützen ausdrücklich auch vor Effekten, die als Attacks/Spells *zählen*"): als Attack/Spell geltende Heldeneffekte
   // (Broghan & Co., Alice) und Gegenstandseffekte (Crusader's, Bamboo Staff, Javelin Throw, Sword in a Bottle, Sacrificial Dagger) sowie der Treffer von Infected Greatmaw
   // haben keine Attack-/Spell-Karte als Quelle; `info.treatedAsLevel` (Engine: `heroBlocksTargeting`) ist ihr Kennzeichen, wie bei Flooding.
@@ -113,7 +106,7 @@ function andereWaehlbareZiele(engine, info, kontrolleur = info.heroOwner) {
     if (inst.counters?.untargetable_all) continue;
     if (inst.counters?.untargetable_by_opponent) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !(hasCardType(cd, 'Creature') || hasCardType(cd, 'Token'))) continue;
+    if (!engine.isChoosableAsCreature(inst, cd)) continue;   // Pollution Tokens sind keine wählbaren Ziele
     if (liste && !liste.some(t => (t.type === 'equip' || t.type === 'creature') && (t.cardInstance
       ? t.cardInstance.id === inst.id
       : (t.owner === engine.physicalSide(inst) && t.heroIdx === inst.heroIdx && t.slotIdx === inst.zoneSlot)))) continue;
@@ -185,13 +178,7 @@ module.exports = {
       if (!areaImSpiel(gs)) return;
 
       while (engine._rxQuelleFuer(ps, CARD_NAME)) {   // Hand oder Crestinas Vorrat
-        // Als Vorgabe 29.9. (Runde 3) / W20c (Al 20.10.: alle Reactions): alle Helden, die ich kontrolliere — eigene und uebernommene
-        // (dauerhaft oder temporaer) — als { seite, hi }.
-        const waehlbar = [];
-        for (const { physOwner: seite, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-          if (istGetaucht(gs, h)) continue;   // schon unten
-          if (heldKannWirken(engine, pi, hi, seite)) waehlbar.push({ seite, hi });
-        }
+        const waehlbar = wirker(engine, ps);
         if (waehlbar.length === 0) break;
 
         const will = await engine.promptGeneric(pi, {
@@ -203,6 +190,7 @@ module.exports = {
           cancelLabel: 'No',
           cancellable: true,
           showCard: CARD_NAME,
+          gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
         });
         if (!will) break;
 
@@ -218,7 +206,7 @@ module.exports = {
             maxTotal: 1,
             title: CARD_NAME,
             source: CARD_NAME,
-            description: 'Select a Hero to dive down.',
+            description: `Select a Hero to dive down.${waehlbar.some(w => w.wisdomCost > 0) ? ` Wisdom: ${waehlbar.filter(w => w.wisdomCost > 0).map(w => `${gs.players[w.seite].heroes[w.hi].name} discards ${w.wisdomCost}`).join(', ')}.` : ''}`,
             confirmLabel: '🌊 Dive!',
             confirmClass: 'btn-info',
             cancellable: true,
@@ -235,6 +223,7 @@ module.exports = {
 
         const hero = gs.players[seite]?.heroes?.[heroIdx];
         if (!hero?.name) break;
+        const plan = { casterIdx: heroIdx, casterSeite: seite, wisdomCost: waehlbar.find(w => w.seite === seite && w.hi === heroIdx).wisdomCost };
 
         // ── Handkarte verbrauchen ──────────────────────────────────
         // „Delete this card\" — der Flug geht in den GELOESCHT-Stapel,
@@ -252,8 +241,7 @@ module.exports = {
           ...(_besitzer !== pi ? { fromOwner: pi, toOwner: _besitzer } : {}),
         });
         engine.rxNimm(ps, q);
-        const inst = q.ausVorrat ? null : engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
+        const inst = q.ausVorrat ? null : engine.entnommeneHandinstanz(pi, CARD_NAME);
         if (inst) engine._untrackCard(inst.id);
         // ★★ v1221 (Als Befund 18.9.): SOFORT abgleichen. Der Client
         // verdeckt den Startplatz nur, solange die Hand noch so gross
@@ -264,11 +252,20 @@ module.exports = {
 
         engine._broadcastEvent('card_reveal', { cardName: CARD_NAME, playerIdx: pi });
         await engine._delay(120);
+        await engine._rxPayWisdom(ps, plan);
+        await engine._reaktionAttackZaehlen(pi, CARD_NAME, 'Spell', heroIdx, seite);   // ein gespielter Reaction-Spell zählt, auch negiert (samt Forbidden Grimoire)
 
         const kette = await engine.executeCardWithChain({
           cardName: CARD_NAME, owner: pi, cardType: 'Spell',
           heroIdx, goldCost: 0, casterOwner: seite,
           resolve: async () => {
+            engine._rxRahmenAuf(CARD_NAME, pi, { casterIdx: heroIdx, seiten: [seite] });
+            // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026)
+            if (await engine.heroNonDamageEffectBlocked(seite, heroIdx, 'untargetable', { sourceOwner: pi, source: CARD_NAME })) {
+              engine.log('dive_down_blocked', { player: ps.username, hero: hero.name });
+              engine.sync();
+              return true;
+            }
             // ★ Der Held VERSINKT in seiner Zone — Wasser steigt, Blasen
             // perlen, die Karte sackt weg. Laufzeit und Absinken teilen
             // sich dieselbe Zahl, damit Bild und Wartezeit nicht
@@ -290,7 +287,9 @@ module.exports = {
           },
         });
 
-        engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);   // W63c
+        // „Delete this card" ist Teil des Effekts: negiert geht sie in die Ablage (Spielgestalter 25.12.2026), außer Atta löscht seine Spells.
+        const _abl = kette?.negated && !kette.negatedToDeleted && !engine.spellGoesToDeletedInstead(seite, heroIdx);
+        if (!(await engine.hookReaktionGeraubt(pi, CARD_NAME, kette, q))) engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), _abl ? 'discard' : 'deleted', CARD_NAME, _abl ? { flug: { von: 'deleted' } } : undefined);   // W63c
         if (kette?.negated) {
           engine.log('dive_down_negated', { player: ps.username, hero: hero.name });
         } else if (kette?.fizzled) {

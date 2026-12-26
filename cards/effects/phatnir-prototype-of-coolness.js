@@ -50,6 +50,8 @@ module.exports = {
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
+      damageType: 'creature',   // Kreatureneffekt, wie der gebuchte Schaden unten: Vorschau mit Zuschlägen (Spirit of the Ultimate Gun)
+      baseDamage: ZAP_DAMAGE,
       title: CARD_NAME,
       description: `Deal ${ZAP_DAMAGE} damage to any target.`,
       confirmLabel: '⚡ Blast!',

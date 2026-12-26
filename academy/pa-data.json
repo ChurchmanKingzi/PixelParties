@@ -47752,11 +47752,11 @@
       "Bishop of Kings [B]"
      ],
      [
-      3,
+      2,
       "Bishop of Kings [W]"
      ],
      [
-      3,
+      4,
       "Board of Kings"
      ],
      [
@@ -47768,7 +47768,7 @@
       "Deepsea Idol"
      ],
      [
-      2,
+      3,
       "Golden Ankh"
      ],
      [
@@ -47776,7 +47776,7 @@
       "Knight of Kings [B]"
      ],
      [
-      3,
+      2,
       "Knight of Kings [W]"
      ],
      [
@@ -47788,19 +47788,19 @@
       "Magic Arts"
      ],
      [
-      3,
+      4,
       "Pawn Chain"
      ],
      [
-      4,
+      3,
       "Pawn of Kings [B]"
      ],
      [
-      8,
+      5,
       "Pawn of Kings [W]"
      ],
      [
-      3,
+      4,
       "Pawn Sacrifice"
      ],
      [
@@ -47808,7 +47808,7 @@
       "Queen of Kings [B]"
      ],
      [
-      2,
+      3,
       "Queen of Kings [W]"
      ],
      [
@@ -47828,7 +47828,7 @@
       "Thicket"
      ],
      [
-      2,
+      3,
       "Treasure Chest"
      ]
     ],
@@ -64858,7 +64858,7 @@
     ],
     "potions": [
      [
-      3,
+      2,
       "Smoke Vial"
      ],
      [
@@ -64866,7 +64866,7 @@
       "Magic Lamp"
      ],
      [
-      1,
+      2,
       "Teleportation Powder"
      ]
     ],
@@ -90227,8 +90227,12 @@
       "Elixir of Quickness"
      ],
      [
-      1,
+      2,
       "Magnetic Potion"
+     ],
+     [
+      1,
+      "Planet in a Bottle"
      ]
     ],
     "types": {
@@ -90259,13 +90263,15 @@
      "Juice": "Artifact",
      "Wisdom": "Ability",
      "Elixir of Quickness": "Potion",
-     "Magnetic Potion": "Potion"
+     "Magnetic Potion": "Potion",
+     "Planet in a Bottle": "Potion"
     },
     "gist": {
      "The Great Clock Tower \"Big Gwen\"": "Her favorite: a clock that lets you keep everything. She says it is the only honest building in the game.",
      "Spatial Crevice": "Lets her keep three Areas at once. Three forms on the table, all in force.",
      "Feral, the Fortress Breaker": "Deals damage every time an Area is played and clears the board when she says so: the planning office.",
-     "Doom Clock": "A deadline, printed on a card."
+     "Doom Clock": "A deadline, printed on a card.",
+     "Planet in a Bottle": "Pours a level 3 or lower Area straight into play: the short way through the planning office."
     },
     "plan": "One Area after another: Spatial Crevice keeps three of them in force, Feral burns something each time a new one lands, and Big Gwen lets her keep the whole hand for later. Slow and by the book; a fast deck that hits early catches her filling in the first form.",
     "cover": "The Great Clock Tower \"Big Gwen\""
@@ -90370,8 +90376,12 @@
       "Elixir of Quickness"
      ],
      [
-      1,
+      2,
       "Healing Potion"
+     ],
+     [
+      1,
+      "Horn in a Bottle"
      ]
     ],
     "types": {
@@ -90400,13 +90410,15 @@
      "Golden Ankh": "Artifact",
      "Juice": "Artifact",
      "Elixir of Quickness": "Potion",
-     "Healing Potion": "Potion"
+     "Healing Potion": "Potion",
+     "Horn in a Bottle": "Potion"
     },
     "gist": {
      "Wheels": "Draws three, keeps the best. He has four, all worn white at the corners.",
      "Hammer Horse": "Puts a discarded card back in the deck: nothing on Wilf's cart is ever thrown away.",
      "Tarleinn the Traveler": "The traveler with somewhere else to be, every turn.",
-     "Cavalry": "Horses on the board. He says a deck without horses is a deck that walks."
+     "Cavalry": "Horses on the board. He says a deck without horses is a deck that walks.",
+     "Horn in a Bottle": "Shuffles tired cards back into the deck and draws that many and one more."
     },
     "plan": "Tarleinn and two explorers on a long road: Wheels keep the hand full, horses and boars hold the board, Expedition shuffles tired Creatures home and brings fresh ones. Patient and steady; it wins long games and loses quick ones.",
     "cover": "Tarleinn the Traveler"
@@ -90515,12 +90527,16 @@
     ],
     "potions": [
      [
-      3,
+      2,
       "Elixir of Cold"
      ],
      [
       2,
       "Elixir of Quickness"
+     ],
+     [
+      1,
+      "Petrifying Potion"
      ]
     ],
     "types": {
@@ -90551,14 +90567,16 @@
      "Golden Ankh": "Artifact",
      "Strong Shield": "Artifact (Reaction)",
      "Elixir of Cold": "Potion",
-     "Elixir of Quickness": "Potion"
+     "Elixir of Quickness": "Potion",
+     "Petrifying Potion": "Potion"
     },
     "gist": {
      "Gon, the Frostbringer": "Every Freeze lasts a turn longer: the whole deck is built around him.",
      "Icebolt": "120 damage and a Freeze; with Gon, two turns of it.",
      "Ice Sculpture Garden": "Draws a card for every Frozen target on the board; his favorite, he says it looks like the freezer at closing time.",
      "Icy Slime": "A level 0 Creature that Freezes something the moment it arrives.",
-     "Heart of Ice": "Equipment: its Hero cannot be Frozen, and whoever hits it is."
+     "Heart of Ice": "Equipment: its Hero cannot be Frozen, and whoever hits it is.",
+     "Petrifying Potion": "Stuns one Hero for three turns; nothing can hurt that Hero in the meantime."
     },
     "plan": "Freeze the board with Icebolt, Icy Slime and Snow Cannon, let Gon stretch every Freeze, then draw off Ice Sculpture Garden and break the Frozen targets with Frost Breaker. Fast and cheerful; a deck that cannot be Frozen walks straight through him.",
     "cover": "Ice Sculpture Garden"
@@ -91119,16 +91137,20 @@
     ],
     "potions": [
      [
-      3,
+      2,
       "Healing Potion"
      ],
      [
-      3,
+      2,
       "Future Tech Doping"
      ],
      [
       2,
       "Life Serum"
+     ],
+     [
+      2,
+      "Future Tech Bomb"
      ]
     ],
     "types": {
@@ -91161,7 +91183,8 @@
      "Heavy Hit": "Attack",
      "Healing Potion": "Potion",
      "Future Tech Doping": "Potion",
-     "Life Serum": "Potion"
+     "Life Serum": "Potion",
+     "Future Tech Bomb": "Potion"
     },
     "gist": {
      "Future Tech Mecha Pilot Heinz": "The win condition. Climbs onto Visionary Genius Heinz by deleting three different Equipment from him; gains 100 HP for every different Artifact on him afterwards, and every once-per-turn Equipment on him fires twice.",
@@ -91173,7 +91196,8 @@
      "Future Tech Potion Launcher": "On the Pilot: two Potions a turn from the top of the Potion Deck, which is all healing.",
      "Shield of Life": "When the equipped Hero survives a hit, heals any of his targets for 100.",
      "Healing Melody": "Heals everything he controls.",
-     "Secret Lab Entrance": "Lets Heinz use Inventing twice: digging for the third Equipment."
+     "Secret Lab Entrance": "Lets Heinz use Inventing twice: digging for the third Equipment.",
+     "Future Tech Bomb": "Late damage: 20 to every target you control for each different Future Tech card in his discard pile, 100 at most."
     },
     "plan": "A protective machine. Joey hangs three different Equipment on Visionary Genius Heinz (Lolek recycles them from the discard pile at half Cost, Mysterious Core and The Core's Awakening stock the Future Tech counts), then deletes them to bring down Future Tech Mecha Pilot Heinz, who is huge and makes every once-per-turn Equipment fire twice: Fists and Laser Cannon clear the board, the Potion Launcher heals him twice a turn. Meanwhile Johanna soaks half of every hit aimed at the others and Shields of Life and Healing Melody patch the damage, so nothing of his dies early. The weakness is the time it takes: until the Pilot lands his damage is small, and armor destroyed before the Ascension costs him the three pieces he needs.",
     "looks": {

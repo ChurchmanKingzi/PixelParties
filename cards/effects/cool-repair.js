@@ -50,7 +50,7 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
   if (engine) {
     for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
       if (!hero?.name || hero.hp <= 0) continue;
-      for (let si = 0; si < 3; si++) if (!engine.supportSlotBelegt(physOwner, heroIdx, si)) return true;
+      for (let si = 0; si < require('./_hooks').grundZonen(engine.gs.players[physOwner], heroIdx); si++) if (!engine.supportSlotBelegt(physOwner, heroIdx, si)) return true;
       if (require('./_moana-shared').neueKarteDarf(engine) && (engine.gs.players[physOwner].supportZones[heroIdx] || []).some((z, si) => si >= 3 && !engine.supportSlotBelegt(physOwner, heroIdx, si))) return true;   // Tempeste Moana: auch eine Zusatzzone
       if (require('./_equip-stack-shared').hatStapelPlatz(engine, physOwner, heroIdx)) return true;   // Darion: der Equip-Stapel nimmt weitere auf
     }
@@ -59,16 +59,16 @@ function _hasHeroWithFreeZone(ps, engine, pi) {
   for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
     const hero = ps.heroes[hi];
     if (!hero?.name || hero.hp <= 0) continue;
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) {
       if (((ps.supportZones[hi] || [])[si] || []).length === 0) return true;
     }
   }
   return false;
 }
 
-/** „This Artifact's Cost becomes half the equipped Artifact's Cost": an diesem Helden (Idej Swords kosten am passenden Lord 0). Rusting Crystal verdoppelt diesen Preis von Cool Repair. */
+/** „This Artifact's Cost becomes half the equipped Artifact's Cost": an diesem Helden (Idej Swords kosten am passenden Lord 0, Fern halbiert, Tsu'Ki −10). Rusting Crystal verdoppelt diesen Preis von Cool Repair. */
 function _halberPreis(engine, pi, cd, seite, heroIdx) {
-  const halb = Math.ceil(preisAmTraeger(engine, pi, cd, cd.cost || 0, seite, heroIdx) / 2);
+  const halb = Math.ceil(preisAmTraeger(engine, pi, cd, cd.cost || 0, seite, heroIdx, { heldRabatte: true }) / 2);
   const preis = require('./_crystals-shared').applyRustingCrystalCostMultiplier(engine.gs, pi, 'Cool Repair', halb, engine);
   return Math.max(0, preis - engine.artefaktRabatt(pi, 'Cool Repair', require('./_hand-resolve').getResolvingHandIndex(engine.gs.players[pi])));   // Play Money, Shu'Chaku …
 }
@@ -189,7 +189,7 @@ module.exports = {
     });
     if (!platz) {
       if (!engine.negiertSeit(negVorher)) return { cancelled: true };
-      if (preise[0] > 0) await engine._payCardCost(pi, preise[0]);   // in der Zielwahl negiert (Party Crasher): gespielt, der Preis bleibt bezahlt
+      if (preise[0] > 0) await engine._payCardCost(pi, preise[0], { cardName: 'Cool Repair' });   // in der Zielwahl negiert (Party Crasher): gespielt, der Preis bleibt bezahlt
       return true;
     }
     const destHeroIdx = platz.heroIdx;
@@ -204,7 +204,7 @@ module.exports = {
 
     // ── Step 4: Deduct dynamic gold cost ──
     if (repairCost > 0) {
-      await engine._payCardCost(pi, repairCost);
+      await engine.mitReservierterZone(destSeite, destHeroIdx, destSlot, () => engine._payCardCost(pi, repairCost, { cardName: 'Cool Repair' }));   // der Platz ist vergeben (Criminal Monkee)
       engine.log('gold_spend', { player: ps.username, amount: repairCost, total: ps.gold, for: 'Cool Repair' });
     }
 
@@ -226,6 +226,7 @@ module.exports = {
     // Track as card instance (W28a: auf der Brettseite des Traegers; die Karte gehoert weiter `pi`, Regel 29.9.)
     const inst = engine._trackCard(equipName, destSeite, 'support', destHeroIdx, destSlot);
     if (destSeite !== pi) inst.originalOwner = pi;
+    engine.einmalProSpielStempeln(pi, equipName);   // „You can only play 1 … per game": auch das Anlegen per Effekt (die Prüfung steht in `istAusruestTraeger`)
     // v668: Herkunftsmarke — Cool Tech Jetpack bleibt NUR liegen, wenn es
     // ueber Cool Repair kam („except with the effect of Cool Repair").
     inst.counters._viaCoolRepair = true;

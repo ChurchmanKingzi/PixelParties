@@ -94,7 +94,7 @@ async function doLadderSearch(engine, pi, sacLevel) {
   // Free Support Zone under any Hero you control (dead or alive).
   // Kontrolle statt Seite (Styx 28.9.): jede Zone traegt `owner` (physische Seite).
   // W62a: je Karte — mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
-  const zonenOpts = { nachKontrolle: true, livingHeroesOnly: false, namedHeroesOnly: true, source: CARD_NAME };
+  const zonenOpts = { nachKontrolle: true, livingHeroesOnly: false, auchGeloeschte: true, source: CARD_NAME };
   const gallery = buildLadderGallery(engine, pi, maxLevel).filter(e => engine.hatBeschwoerZone(pi, e.name, zonenOpts));
   if (gallery.length === 0) return;
 
@@ -167,7 +167,7 @@ async function doLadderSearch(engine, pi, sacLevel) {
 
 /**
  * KOSTEN: genau eine Kreatur opfern (nicht in diesem Zug beschworen, mit passendem Deck-Ersatz).
- * Rückgabe: Level des Opfers, `null` = abgebrochen / gerettet (nichts bezahlt).
+ * Rückgabe: Level des Opfers, `null` = abgebrochen (nichts bezahlt), `'gerettet'` = das Opfer überlebte (Barrier of Undying, Great Immortal Hydra): gespielt und bezahlt, ohne Wirkung.
  */
 async function zahleOpfer(engine, pi) {
   let sacLevel = 0;
@@ -183,7 +183,8 @@ async function zahleOpfer(engine, pi) {
     filter: ladderSacrificeFilter(engine, pi),
     onResolved: (_ctx, picked) => { sacLevel = picked?.[0]?._meta?.level ?? 0; },   // stufe-ok: Meta der Opferkreatur
   });
-  return paid ? sacLevel : null;
+  if (paid) return sacLevel;
+  return engine.nimmOpferFizzle() ? 'gerettet' : null;
 }
 
 module.exports = {
@@ -217,6 +218,11 @@ module.exports = {
     const sacLevel = kosten ? kosten.sacLevel : await zahleOpfer(engine, pi);
     // Cancel → card stays in hand, no Gold spent.
     if (sacLevel == null) return { cancelled: true };
+    if (sacLevel === 'gerettet') {
+      engine.log('ladder_to_sky_fizzle', { player: ps.username, reason: 'sacrifice_saved' });
+      await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'sacrifice_saved' });
+      return true;
+    }
 
     engine.log('ladder_to_sky_played', { player: ps.username, sacrificedLevel: sacLevel });
 

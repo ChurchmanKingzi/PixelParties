@@ -19,7 +19,7 @@
 //  pick. "May" wording on both clauses.
 // ═══════════════════════════════════════════
 
-const { isPileCreature, hasCardType } = require('./_hooks');
+const { isPileCreature } = require('./_hooks');
 const { onSlipperyTurnStart, slipperyOnMoveGate } = require('./_slippery-shared');
 
 const CARD_NAME = 'Slippery Narw';
@@ -71,8 +71,7 @@ module.exports = {
       const cardDB = engine._getCardDB();
 
       // ── Step 1: pick any board Creature to defeat (or cancel) ──
-      // Self-target is excluded — Narw can't defeat itself with its own
-      // move trigger. Other Creatures (own or opp) are fair game.
+      // „any Creature on the board": auch Narw selbst (opfern und suchen); Puppets „can still be chosen like one".
       const target = await ctx.promptDamageTarget({
         side: 'any',
         types: ['creature'],
@@ -84,10 +83,7 @@ module.exports = {
         condition: (t) => {
           if (t.type !== 'equip' && t.type !== 'creature') return false;
           const inst = t.cardInstance;
-          if (!inst) return false;
-          if (inst.id === ctx.card.id) return false; // not self
-          const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-          return !!(cd && hasCardType(cd, 'Creature'));
+          return !!inst && engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst) || cardDB[inst.name]);
         },
       });
       if (!target) return; // Player declined — effect ends cleanly.
@@ -95,7 +91,7 @@ module.exports = {
       const victim = target.cardInstance || engine.zielKreatur(target);
       if (!victim) return;
 
-      const wasOwnCreature = (victim.controller ?? victim.owner) === pi;
+      const wasOwnCreature = (victim.controller ?? victim.owner) === pi && engine.zaehltAlsCreature(victim);   // ein Puppet ist keine Creature: keine Suche
       const ps = engine.gs.players[pi];
 
       // Defeat via standard destroy path — fires onCreatureDeath /

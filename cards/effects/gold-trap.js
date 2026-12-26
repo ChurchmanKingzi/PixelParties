@@ -54,8 +54,34 @@ const CARD_NAME = 'Gold Trap';
 
 const { cardinalNameImmun } = require('./_cardinal-shared');
 
+/** Creatures, die `pi` auf die Hand nehmen darf; `borisGeschuetzt` = Zahl der nur durch Boris verborgenen. */
+function nehmbar(engine, pi) {
+  // BORIS-SPERRE (Klausel 1, Autor 1.12.2026): steht beim Gegner ein wirksamer Boris, sind Creatures, die URSPRÜNGLICH dem Gegner
+  // gehören (`kartenBesitzerVon`, egal wer sie gerade kontrolliert; auch Tokens), keine Ziele — nur der Bounce-Teil, das Gold bleibt.
+  // Eigene Creatures (auch auf der Gegnerseite) bleiben wählbar. Ohne gültiges Ziel entfällt die Wahl.
+  const borisGegner = engine.borisHidesOpponentSide?.(pi) === true ? engine.opponentOf(pi) : -1;
+  const targets = [];
+  let borisGeschuetzt = 0;
+  for (let p = 0; p < engine.playerCount(); p++) {
+    for (const t of engine.getCreatureTargets(p)) {
+      const inst = t.cardInstance;
+      if (!inst) continue;
+      if (inst.faceDown) continue;
+      if (inst.counters?.immovable) continue;
+      if (inst.counters?._cardinalImmune || cardinalNameImmun(engine, inst)) continue;   // „unaffected by all cards and effects“ (Cardinal Beasts, Hot Skull Potato …)
+      if (borisGegner >= 0 && engine.kartenBesitzerVon(inst) === borisGegner) { borisGeschuetzt++; continue; }
+      targets.push(t);
+    }
+  }
+  return { targets, borisGeschuetzt };
+}
+
 module.exports = {
   isSurprise: true,
+
+  /** Telekinesis, Cute Spider & Co.: es gibt kein Gold umzuleiten, übrig bleibt „add it to your hand" (Entscheidung 236, Spielgestalter 26.12.2026). */
+  canTelekinesisActivate: (engine, pi) => !engine.handZugangGesperrt(pi) && nehmbar(engine, pi).targets.length > 0,
+
   surpriseResourceGainTrigger: true,
 
   /**
@@ -94,23 +120,7 @@ module.exports = {
     }
 
     // ── 2. Optional Creature bounce ──
-    // BORIS-SPERRE (Klausel 1, Autor 1.12.2026): steht beim Gegner ein wirksamer Boris, sind Creatures, die URSPRÜNGLICH dem Gegner
-    // gehören (`kartenBesitzerVon`, egal wer sie gerade kontrolliert; auch Tokens), keine Ziele — nur der Bounce-Teil, das Gold bleibt.
-    // Eigene Creatures (auch auf der Gegnerseite) bleiben wählbar. Ohne gültiges Ziel entfällt die Wahl.
-    const borisGegner = engine.borisHidesOpponentSide?.(pi) === true ? engine.opponentOf(pi) : -1;
-    const targets = [];
-    let borisGeschuetzt = 0;
-    for (let p = 0; p < engine.playerCount(); p++) {
-      for (const t of engine.getCreatureTargets(p)) {
-        const inst = t.cardInstance;
-        if (!inst) continue;
-        if (inst.faceDown) continue;
-        if (inst.counters?.immovable) continue;
-        if (inst.counters?._cardinalImmune || cardinalNameImmun(engine, inst)) continue;   // „unaffected by all cards and effects“ (Cardinal Beasts, Hot Skull Potato …)
-        if (borisGegner >= 0 && engine.kartenBesitzerVon(inst) === borisGegner) { borisGeschuetzt++; continue; }
-        targets.push(t);
-      }
-    }
+    const { targets, borisGeschuetzt } = nehmbar(engine, pi);
     // Boris zeigt sich (2.12.2026), wenn ER den Bounce-Teil ganz entfallen lässt (es gäbe Ziele, aber alle gehören ihm). Bleiben eigene
     // Ziele, ist seine Seite nur nicht wählbar — dann keine Anzeige.
     if (targets.length === 0 && borisGeschuetzt > 0) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
@@ -129,13 +139,8 @@ module.exports = {
       if (picked && picked.length > 0) {
         const target = targets.find(t => t.id === picked[0]);
         if (target?.cardInstance) {
-          if (await engine.supportKarteGeschuetzt(target.cardInstance, CARD_NAME, pi)) {   // auch Cool Birthday Girl Monia
-            engine.log('gold_trap_bounce_blocked', {
-              card: target.cardInstance.name, reason: 'Defending the Gate',
-            });
-          } else {
-            await _bounceCreatureToHand(engine, target.cardInstance, pi);
-          }
+          if (await engine.darfVomBrett(target.cardInstance, { name: CARD_NAME, owner: pi }, 'steal')) await _bounceCreatureToHand(engine, target.cardInstance, pi);
+          else engine.log('gold_trap_bounce_blocked', { card: target.cardInstance.name });   // Defending the Gate, Cosmic Malfunction, Cool Rescuer Monia …
         }
       }
     }
@@ -174,11 +179,9 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
 
   // Fire onCardLeaveZone BEFORE the splice — Toughness / Fighting
   // and similar ability-side bonuses revoke their grants in
-  // onCardLeaveZone while the inst is still in its slot. `_onlyCard`
-  // keeps unrelated sibling copies elsewhere on the board from
-  // misfiring on this single removal.
+  // onCardLeaveZone while the inst is still in its slot. An alle
+  // Zuhörer: „leaves the board" (Non-Fungible Monkee, Elven Rider).
   await engine.runHooks('onCardLeaveZone', {
-    _onlyCard: inst,
     card: inst, leavingCard: inst,
     fromZone: 'support', fromOwner, fromHeroIdx,
     fromZoneSlot: fromSlot, toZone: 'hand',
@@ -201,12 +204,14 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   // so the flight lands ON the new slot rather than at the hand
   // container's anchor.
   const toHandIdx = (engine.gs.players[trapperIdx]?.hand?.length) ?? 0;
+  // Vampire on Fire: „would add … to their hand. Delete those cards instead" — gefragt, solange die Creature noch an ihrem Platz steht.
+  const geloescht   = !istToken && await engine.zugangVorab(trapperIdx, cardName, { source: CARD_NAME, inst, fromOwner });
   engine._broadcastEvent('play_pile_transfer', {
     cardName,
     from:        'support',
-    to:          istToken ? 'deleted' : 'hand',
+    to:          istToken || geloescht ? 'deleted' : 'hand',
     fromOwner,
-    toOwner:     istToken ? besitzer : trapperIdx,
+    toOwner:     istToken || geloescht ? besitzer : trapperIdx,
     fromHeroIdx,
     fromSlotIdx: fromSlot,
     toHandIdx,
@@ -234,7 +239,12 @@ async function _bounceCreatureToHand(engine, inst, trapperIdx) {
   // motion and lands as React commits the new hand entry).
   if (istToken) { engine.tokenAbgang(inst); engine.sync(); return; }
   if (engine.ankhotaLoeschtSonderweg(inst, besitzer, { source: CARD_NAME, vorab: ankhotaVorab })) { engine.sync(); return; }   // Ankhota: gelöscht statt auf die Hand
+  if (geloescht) { engine.legeInStapel(besitzer, 'deleted', cardName, { quelle: CARD_NAME }); engine.sync(); return; }
+  const vorher = engine.gs.players[trapperIdx]?.hand?.length ?? 0;
   engine.actionAddCardToHand(trapperIdx, cardName, CARD_NAME);
   // W5a (Al 14.10.2026, W3): die Karte bleibt Eigentum ihres permanenten Besitzers — spaeter in DESSEN Ablage/Deck/Gelöscht-Stapel.
   if (besitzer !== trapperIdx) engine._tagHandCardOrigin(trapperIdx, cardName, besitzer);
+  if ((engine.gs.players[trapperIdx]?.hand?.length ?? 0) > vorher) {   // eigene Creature zurück auf die Hand: Blood Moon under the Sea, Siphem, Wendy …
+    await engine.sonderwegAufHandMelden(trapperIdx, { inst, seite: fromOwner, heroIdx: fromHeroIdx, slot: fromSlot, zone: 'support' }, { by: CARD_NAME });
+  }
 }

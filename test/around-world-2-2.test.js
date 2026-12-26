@@ -17,7 +17,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 gleich('„as if you played it from your hand" — The Master\'s Plan antwortet', 'masterPlan', [[true, true, 1], [true, 0, "", 2]]);
 gleich('Baihu wählt auch Stunned Ziele, der längere Timer gilt', 'baihu', [[3, true], 400, [3, true]]);
 gleich('Ghuanjun nach einem Spell', 'ghuanjun', [[1, 3, true, 3], [0, 4, 4]]);
-gleich('Tushu löscht auch gegnerische Scroll Tokens', 'tushu', ["Fireball", "", [], ["Fireball"], true]);
+gleich('Tushu löscht auch gegnerische Scroll Tokens', 'tushu', ["Fireball", "", ["Fireball"], [], true]);
 gleich('Champion, the Eye of the Storm vor Smug Coin', 'auge', [[60, "Smug Coin"], [1, ""]]);
 gleich('zwei Tempestes — der Spieler wählt, welche er löscht', 'tempeluna', [["Tempeluna", "", "Tempeste"], ["Tempeluna", "Tempeste", ""]]);
 gleich('gestohlene Laki löst Luck Counter auch ohne eigenen Tri Fecta/Tri Ad ein; mit Tri fragt nur der Held (einmal)', 'laki', [[1, 0, true, false], [1, 0, true, false], [1, 0, true, false]]);
@@ -38,7 +38,7 @@ gleich('Koperniko — Suche durch ein Artifact: Zusatzkarte; durch eine Attack (
 gleich('The Sacred Jewel — „No": gespielt, ohne Wirkung in die Ablage; „Yes": beide ziehen', 'jewel', [[1, 0, ["The Sacred Jewel"]], [2, 1, ["The Sacred Jewel"]]]);
 gleich('Terror Tengu — alles auf einmal wählen, gleichzeitig beschwören (Oni zählt die Ablage VOR der Entnahme), dann Zugende; ein zweiter Tengu beendet den Zug nicht zu früh', 'tengu', [[["Terror Tengu", "Backup Bakus", "Camouflaged Kappa", "Oblivious Oni"], 4, true, 2, 1], [["Terror Tengu"], null, true, 1, 0], [["Terror Tengu", "Terror Tengu", "Backup Bakus", "Camouflaged Kappa"], 4, true, 2, 2]]);
 gleich('Pollution Piranha auf die Hand zurück: sie selbst ist nicht löschbar; ohne andere Karte entfällt das Löschen', 'piranha', [[["Pollution Piranha"], null, []], [["Pollution Piranha"], ["Bird"], ["Bird"]], [["Pollution Piranha", "Pollution Piranha"], ["Bird", "Pollution Piranha"], ["Bird"]]]);
-gleich('Off Duty auch gegen Artifact Creatures — zurück ins Deck', 'offDuty', [1, [], true, ["Off Duty"], 44]);
+gleich('Off Duty auch gegen Artifact Creatures — zurück ins Deck, ihr Preis ist bezahlt', 'offDuty', [1, [], true, ["Off Duty"], 34]);
 gleich('Elixir of Rage auch für einen gegnerischen Hero (eigener Zug des Gegners); Tool Freezer: doppelter Cost der Karte, auch wenn sie gratis gespielt wurde', 'rage', [[1, 59, 0], [300, 100, 0], [0, 0, 2]]);
 gleich('Tool Freezer kostet das Doppelte der Karte, auch wenn sie gratis gespielt wurde', 'freezer', [[34, 30, 0], [34, 30, 0]]);
 gleich('Undurdle ohne Summoning Magic: mindestens Level 1', 'undurdle', [[["Bird", "Cavalry"], ["Cavalry"]], [["Bird", "Cavalry"], ["Cavalry"]]]);

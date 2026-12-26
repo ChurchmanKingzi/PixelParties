@@ -95,8 +95,9 @@ function lies(engine, t) {
 
 /** Grundwert des Attack stat eines Helden (ohne Aura-Verdopplung; bei einem Fluch der versteckte Wert). */
 function atkBasis(engine, hero) {
-  if (engine._isHeroAtkSuppressed(hero)) return hero._cursedAtkSuppressed || 0;
-  return Math.max(0, (hero.atk || 0) - (hero._atkAuraGrant || 0));
+  // Der versteckte Wert enthält den Aura-Anteil (Rioting Village) genauso wie der sichtbare — sonst verdoppelt ihn das Dorf beim anderen Ziel noch einmal.
+  const wert = engine._isHeroAtkSuppressed(hero) ? hero._cursedAtkSuppressed : hero.atk;
+  return Math.max(0, (wert || 0) - (hero._atkAuraGrant || 0));
 }
 
 /** Schreibt HP-Paar `(hp, maxHp)` in das Ziel (Heldendeckel `maxHpCapped`, Held bleibt lebend). Über die Engine; das Tor hat `onPlay` für BEIDE Ziele vorher gefragt. */
@@ -121,6 +122,11 @@ function cpuPaarWert(engine, a, b) {
 }
 
 module.exports = {
+  /** Androphobia: 2 Ziele EINER Seite — der Nutzer mit einer eigenen Creature oder zwei Creatures derselben Seite. */
+  androphobiaKandidat: ({ engine, pi }) => {
+    const zahl = (seite) => engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && engine.kontrolleurVon(c) === seite && engine._istKreaturenInstanz(c) && !engine.kreaturWahlGesperrt(c, pi)).length;
+    return zahl(pi) >= 1 || engine.opponentsOf(pi).some(o => zahl(o) >= 2);
+  },
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte — ein geblendeter Held darf nur EIGENE Ziele waehlen; spielbar nur, wenn sein Kontrolleur mindestens zwei Ziele hat („2 targets that are controlled by the same player").
@@ -143,10 +149,10 @@ module.exports = {
       const heroSeite = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       const nutzer = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
-      if (!ps || !nutzer?.name || nutzer.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !nutzer?.name || engine.wirkerBesiegt(nutzer)) { gs._spellCancelled = true; return; }
 
       let gr = gruppen(engine, pi);
-      if (gr.length === 0) { gs._spellCancelled = true; return; }
+      if (gr.length === 0) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'not_enough_targets', log: true }); return; }   // „Choose 2 targets": beim Auflösen zu wenige → fizzelt (Entscheidung 176)
 
       const mitAuge = engine._sourceIgnoresTargetingRestrictions?.(ctx.card);
 
@@ -160,7 +166,7 @@ module.exports = {
         confirmClass: 'btn-danger',
         description: 'Choose 2 targets controlled by the same player. They swap their current and max HP (and Attack stat).',
         confirmLabel: '🪆 Swap!',
-        maxTotal: 2, minRequired: 2, sameBy: 'kontrolleur',
+        maxTotal: 2, minRequired: 2, genauNoetig: true, sameBy: 'kontrolleur',
         cancellable: true,
       });
       const ids = Array.isArray(r) ? r : (r ? [r] : []);

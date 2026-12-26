@@ -48,8 +48,20 @@ async function anbieten(ctx, opferName) {
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
 
   // Brandziel: jedes Ziel auf dem Brett, das noch nicht brennt.
+  // Der Preis fällt mit der bestätigten Zielwahl, vor den Reaktionen darauf: eine Negation lässt ihn bezahlt und „once per turn" verbraucht.
+  let namen = null;
   const ziel = await ctx.promptDamageTarget({
-    side: 'any', types: ['hero', 'creature'], damageType: 'status',
+    side: 'any', types: ['hero', 'creature'], damageType: 'status', noSpellCancel: true,
+    onTargetChosen: async () => {
+      if (namen) return true;
+      const wahl = await waehleKosten(engine, pi, KOSTEN, CARD_NAME);
+      if (!wahl) return false;
+      namen = wahl;
+      // ── Commit ──
+      if (!gs.hoptUsed) gs.hoptUsed = {};
+      gs.hoptUsed[sperre(inst)] = gs.turn;
+      return mischeZurueck(engine, pi, namen, CARD_NAME);
+    },
     title: CARD_NAME, appliesStatus: 'burned',
     description: 'Burn any target on the board for the rest of the game.',
     confirmLabel: '🔥 Burn!', confirmClass: 'btn-danger', cancellable: true,
@@ -64,13 +76,6 @@ async function anbieten(ctx, opferName) {
   });
   if (!ziel) return;
 
-  const namen = await waehleKosten(engine, pi, KOSTEN, CARD_NAME);
-  if (!namen) return;
-
-  // ── Commit ──
-  if (!gs.hoptUsed) gs.hoptUsed = {};
-  gs.hoptUsed[sperre(inst)] = gs.turn;
-  if (!(await mischeZurueck(engine, pi, namen, CARD_NAME))) return;
   if (await engine._passivAusloesungNegiert?.(CARD_NAME, pi, inst.heroIdx)) { engine.sync(); return; }   // „may shuffle … to Burn": kettbar wie Priest of Tempeste (No Retreat!); die Kosten bleiben bezahlt
 
   const anim = { owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: ziel.type === 'hero' ? -1 : ziel.slotIdx };

@@ -204,7 +204,7 @@ module.exports = {
       const placed = await engine.summonCreatureWithHooks(
         replacementName, feld, death.heroIdx, death.zoneSlot,
         {
-          source: CARD_NAME,
+          source: CARD_NAME, festeZone: true,
           controller: pi,   // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur
           alsZusatzaktion: true,   // v1360: „summon … as an additional Action"
           _vorHooks: async (inst) => {

@@ -26,6 +26,7 @@ const DAMAGE = 200;
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: true,   // Dauerstempel (Haste): negiert beschworen gilt er, sobald die Negation endet
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -34,6 +35,7 @@ module.exports = {
   },
 
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => require('./_frost-shared').alleGefrorenen(engine).some(z => engine.zielSeite(z, z.owner) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
   creatureEffect: true,
@@ -151,13 +153,13 @@ module.exports = {
         }
       }
     } else if (target.cardInstance) {
-      await engine.actionDealCreatureDamage(
+      const treffer = await engine.actionDealCreatureDamage(
         { name: CARD_NAME, owner: pi, heroIdx },
         target.cardInstance, DAMAGE, 'creature',
         { sourceOwner: pi, canBeNegated: true },
       );
       const stillAlive = engine.cardInstances.find(c => c.id === target.cardInstance.id && c.zone === 'support');
-      if (stillAlive && stillAlive.counters?.frozen) {
+      if (stillAlive && (!treffer?.cancelled || treffer.umgeleitet) && stillAlive.counters?.frozen) {   // negierter Schaden (Sculpture Guards …) taut nicht auf — wie im Hero-Zweig
         await engine.cleanseCreatureStatusesGefragt(stillAlive, ['frozen'], CARD_NAME);   // W71b: gehört zum selben Effekt wie der Schaden (ein negierter Schaden lässt auch das Auftauen weg)
       }
     }

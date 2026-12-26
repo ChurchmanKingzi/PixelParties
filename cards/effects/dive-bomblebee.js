@@ -23,7 +23,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { isOpponentTargetDeath } = require('./_bomblebee-shared');
-const { areaTargetId } = require('./_targeting-shared');
+const { areaTargetId, coolnessSpitzeZiel } = require('./_targeting-shared');
 const { bounceToDeck } = require('./tengu-windstorm');
 
 const CARD_NAME   = 'Dive Bomblebee';
@@ -54,6 +54,7 @@ function pickableOppCards(engine, listenerOwner) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero
+    if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
     // 25.10.2026 (Xal-Runde 4): eine Ability in einer Support Zone ist eine Ability — ein Stapel ist EIN Ziel (oberste Kopie), nicht eins je Karte.
     if (engine.istAbilityImSupport(inst) && engine.supportAbilitySpitze(inst) !== inst) continue;
     // W5a (Al 14.10.2026, A05-03; Praezisierung: „'Opponent's side of the board' ist einfach Nomenklatur fuer 'Creature, die der
@@ -105,8 +106,15 @@ function pickableOppCards(engine, listenerOwner) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'area' || inst.owner !== oi) continue;
     const platz = (engine.gs.areaZones?.[oi] || []).indexOf(inst.name);
-    if (platz < 0) continue;
+    if (platz < 0 || engine.areaUnentfernbar(inst)) continue;   // Gigalopolis
     out.push({ id: areaTargetId(oi, platz), type: 'area', owner: oi, heroIdx: -1, cardName: inst.name, cardInstance: inst, _cardInstance: inst, _zone: 'area' });
+  }
+
+  // Offen vor dem Gegner liegende Karten (Divine Gift of Nature, Teleportal …) und die oberste Karte seines Coolness Stacks, wie bei jeder „card on the board that is not a Hero" (`_targeting-shared`)
+  for (const inst of engine.cardInstances) {
+    if (inst.owner !== oi || inst.counters?.immovable) continue;
+    if (inst.zone === 'permanent') out.push({ id: `perm-${oi}-${inst.counters?.permId || inst.id}`, type: 'perm', owner: oi, heroIdx: -1, cardName: inst.name, cardInstance: inst, _cardInstance: inst, _zone: 'permanent' });
+    else if (inst.zone === 'coolnessStack') { const z = coolnessSpitzeZiel(engine, inst); if (z) out.push({ ...z, cardInstance: inst, _zone: 'coolnessStack' }); }
   }
 
   return out;
@@ -133,7 +141,7 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     confirmClass: 'btn-info',
     cancellable: false,   // pflichtwahl: „choose a card" ohne „may"
     exclusiveTypes: false,
-    maxPerType: { equip: 1, ability: 1, surprise: 1, area: 1 },
+    maxPerType: { equip: 1, ability: 1, surprise: 1, area: 1, perm: 1, coolnessStackTop: 1 },
   });
   if (!picked || picked.length === 0) return;
 
@@ -150,6 +158,12 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     const name = targetInst.name, quelle = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx };
     const weg = !engine.areaUnentfernbar(targetInst) && !(await engine.tryAreaProtection(targetInst, quelle, pi))
       && await bounceToDeck(engine, targetInst, 'bottom', CARD_NAME, { sourceOwner: pi });
+    engine.log(weg ? 'dive_bomblebee_strike' : 'dive_bomblebee_blocked', { player: gs.players[pi]?.username, target: name });
+    engine.sync();
+    return;
+  }
+  if (targetInst.zone === 'permanent' || targetInst.zone === 'coolnessStack') {
+    const name = targetInst.name, weg = await bounceToDeck(engine, targetInst, 'bottom', CARD_NAME, { sourceOwner: pi });
     engine.log(weg ? 'dive_bomblebee_strike' : 'dive_bomblebee_blocked', { player: gs.players[pi]?.username, target: name });
     engine.sync();
     return;
@@ -275,8 +289,8 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
   // engine's own death/move paths so equipment scripts that gate on
   // fromOwner/fromHeroIdx/fromZoneSlot run their cleanup correctly).
   await engine.runHooks('onCardLeaveZone', {
-    _onlyCard: targetInst, card: targetInst, leavingCard: targetInst,
-    fromZone,
+    ...(fromZone === 'support' ? {} : { _onlyCard: targetInst }), card: targetInst, leavingCard: targetInst,   // Karten vom Brett: „leaves the board" (Non-Fungible Monkee, Elven Rider) hören alle
+    fromZone, toZone: 'deck',
     fromOwner: targetInst.owner,
     fromHeroIdx,
     fromZoneSlot,

@@ -5,6 +5,8 @@
 //  number of cards in your Coolness Stack.
 // ═══════════════════════════════════════════
 
+const { istHeldenTraeger } = require('./_gained-effects-shared');
+
 const CARD_NAME = 'Thorad, Strength of Coolness';
 const PER_STACK = 40;
 
@@ -13,13 +15,13 @@ const attackOderSpell = (t) => t === 'attack' || t === 'spell' || /_spell$/.test
 
 /** Heldenziel: ein einzelner Treffer von Thorad (normaler Schaden und True Damage). */
 async function erhoehe(ctx) {
-  if (ctx.cardZone !== 'hero') return;
+  if (!istHeldenTraeger(ctx.card)) return;
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
   if (engine.gs._spellCasterOverride) return;
   // W16c (A04-14): "to a single target" - gleiche Auslegung wie Frog Race Boat (Al): ein Schlag auf 2+ Ziele
   // (Mehrziel-Klammer) ist kein Einzelziel - Helden- und Kreaturenzweig einheitlich.
-  if ((engine._multiHitScope?.total || 0) >= 2) return;
+  if (!engine.istEinzeltreffer()) return;
   const stackSize = engine.getCoolnessStackSize(pi);
   if (stackSize === 0) return;
   // Filter by source: must be Thorad himself.
@@ -40,6 +42,12 @@ async function erhoehe(ctx) {
 
 module.exports = {
   activeIn: ['hero'],
+
+  /** Schadensvorschau der Zielwahl. */
+  estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts) {
+    if (!opts?.isSingleTarget || !attackOderSpell(damageType) || engine.gs._spellCasterOverride) return baseDamage;
+    return baseDamage + PER_STACK * engine.getCoolnessStackSize(engine.kontrolleurVonHeld(seite, heroIdx));
+  },
 
   hooks: {
     /**
@@ -62,12 +70,12 @@ module.exports = {
      * single-target Spell that hits a creature.
      */
     beforeCreatureDamageBatch: async (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
+      if (!istHeldenTraeger(ctx.card)) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       // Same creature-cast skip as the hero-damage branch above.
       if (engine.gs._spellCasterOverride) return;
-      if ((engine._multiHitScope?.total || 0) >= 2) return;   // W16c (A04-14): Mehrziel-Schlag = kein Einzelziel
+      if (!engine.istEinzeltreffer()) return;   // W16c (A04-14): Mehrziel-Schlag = kein Einzelziel
       const stackSize = engine.getCoolnessStackSize(pi);
       if (stackSize === 0) return;
       const entries = ctx.entries || [];

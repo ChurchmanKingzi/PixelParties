@@ -1,0 +1,30 @@
+'use strict';
+// „Trials and Tribulations": Funde der Abschlussprüfung (23.12.2026), gespielt als kleine Partien (`abschluss-me.spielweg.js`, eigener Prozess).
+const test = require('node:test');
+const assert = require('node:assert');
+const path = require('node:path');
+const { spawnSync } = require('node:child_process');
+
+const lauf = spawnSync(process.execPath, [path.join(__dirname, 'abschluss-me.spielweg.js')], { encoding: 'utf-8', timeout: 180000, env: { ...process.env, PP_ST_SIM: '1' } });
+const zeile = (lauf.stdout || '').split('\n').find(l => l.startsWith('ERGEBNIS '));
+const E = zeile ? JSON.parse(zeile.slice(9)) : null;
+const gleich = (name, k, soll) => test(name, () => assert.deepEqual(E[k], soll));
+
+test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
+  assert.ok(E, `kein Ergebnis: ${(lauf.stderr || '').slice(-2000)}`);
+  for (const [k, v] of Object.entries(E)) assert.ok(!v?.fehler, `${k}: ${v?.fehler}`);
+});
+gleich('Geht der letzte unbesiegte Hero, den ein Spieler nur durch Mind Control & Co. führt, an seinen Besitzer zurück, hat der Spieler verloren', 'rueckgabeEnde', [false, ["Juice", {"w": 1, "r": "all_heroes_dead"}], ["Rescue Mission", true, {"w": 1, "r": "all_heroes_dead"}], ["Secret Spell Book", true, {"w": 1, "r": "all_heroes_dead"}], ["Memory Blast", true, {"w": 1, "r": "all_heroes_dead"}]]);
+gleich('Anti Magic Enchantment: auch das Anlegen eines gegnerischen Spells (und jede Wirkung ohne Schaden) „trifft" den Hero — einmal gefragt, bei Ja geht die Karte wirkungslos in die Ablage; eigene Anhängsel fragen nicht', 'verzaubertAnhaengsel', [["Curse", true, 1, 1, true, 400, 0, 3, null], ["Curse", true, 1, 2, false, 400, 0, 3, null], ["Spell Shackle", true, 1, 1, true, 400, 0, 3, null], ["Decisive Defeat", true, 1, 1, true, 400, 0, 3, null], ["Overheal Shock", true, 1, 1, true, 400, 0, 3, null], ["Piggyfication", true, 1, 1, true, 400, 0, 3, null], ["Regeneration", true, 1, 1, true, 400, 0, 3, null], ["Mind Control", true, 1, 1, true, 400, 0, 3, null], ["The Master's Orders", true, 1, 1, true, 400, 0, 3, null], ["Disruption Ray", true, 1, 1, true, 400, 0, 3, null], ["Memory Wipe", true, 1, 1, true, 400, 0, 3, null], ["Butterfly Cloud", true, 1, 1, true, 400, 0, 3, null], [0, ["Glass Sword", "Regeneration", ""]]]);
+gleich('Invisibility und Butterfly Cloud schützen nur vor Attacks, Spells und Creature-Effekten: Abilities, Hero-Effekte, Artifacts und Potions dürfen den Hero wählen', 'unsichtbarQuellen', [["Snow Cannon", true], ["Poison Vial", true], ["Sword in a Bottle", false], ["Occultism", true], ["Charme", true], ["Skeleton Archer", false], ["Icebolt", false], ["Attack", false], ["Snow Cannon", true], ["Poison Vial", true], ["Sword in a Bottle", false], ["Occultism", true], ["Charme", true], ["Skeleton Archer", false], ["Icebolt", false], ["Attack", false]]);
+gleich('Invisibility fällt auch ab, wenn die Attack bzw. der Spell erst nach der Zielwahl negiert wird — gewählt wurde schon; in der Kette negiert, bleibt sie', 'unsichtbarNegiert', [["Anti Magic Shield", 400, "", true], ["Invisibility Cloak", 400, "", true], ["The Master's Plan", 400, "Invisibility", false]]);
+gleich('Prophecy of Tempeste: der Träger nimmt nie mehr als 100, auch umgeleitet, mit Boni des Angreifers und Verdopplung; unreduzierbarer Schaden der Quelle geht durch (Club of Gobbo, Ida)', 'tempesteDeckel', [["The Master's Sword", 1, [100, 0, 0]], ["Warhorse", 1, [100, 0, 0]], ["The Master's Sword", 0, [100, 0, 0]], ["Zamorin, the Spice Rajah", 0, [100, 0, 0]], ["Zamorin, the Spice Rajah", 1, [60, 0, 0]], ["Club of Gobbo", 0, [150, 0, 0]], ["Ida, the Adept of Destruction", 0, [150, 0, 0]]]);
+gleich('Umgeleiteter Schaden trägt die Boni des Angreifers schon in sich: Johanna nimmt genau die Hälfte, nicht noch einmal den Bonus von The Master\'s Sword oder Warhorse', 'umleitungBonus', [["", "hero-0-1", [20, 20, 0]], ["", "equip-0-1-0", [20, 0, 0]], ["The Master's Sword", "hero-0-1", [40, 40, 0]], ["The Master's Sword", "equip-0-1-0", [40, 0, 0]], ["Warhorse", "hero-0-1", [45, 45, 0]], ["Warhorse", "equip-0-1-0", [45, 0, 0]]]);
+gleich('Lunatic Cycle - Half Moon: höchstens die halben Max-HP, egal ob Bonus oder Senkung zuerst rechnet', 'halbmond', [200, 200, 200]);
+gleich('„This damage cannot exceed …": Lifeforce Howitzer, Steam Dwarf Exterminator, Future Tech Bomb und Patty bleiben auch bei verdoppeltem Schaden unter ihrer Grenze', 'schadenGrenze', [100, 200, 200, 300]);
+gleich('Prophecy of Tempeste: treffen mehrere Creatures zugleich, wird nach einem Nein die nächste angeboten', 'tempesteZweite', [2, ["", "Cute Bird", ""], 100]);
+gleich('Royal Treasury: Gold, das ein anderer Effekt als Folge ihres Bonus bringt, bekommt wieder einen Bonus — nur ihr eigener nicht', 'schatzkammer', [18, ["Royal Treasury", "Non-Fungible Monkee", "Nimble Monkee"]]);
+gleich('Overheal Shock bei vollen HP: auch Regeneration, Cannibalism und Mana-Consuming Blade machen ihre Heilung zu Schaden; ohne Overheal Shock bleiben sie bei vollen HP still', 'heilungVoll', [220, 250, 180, 400, 400, 280]);
+gleich('„delete it / revive it" meint die besiegte Creature selbst: löscht sich Hell Fox, bleibt eine ältere Hell Fox in der Ablage unberührt (Call of the Deepsea, Diamond, Elixir of Immortality, Rewrite History)', 'eigeneKopie', [[1, 1, ["Call of the Deepsea"]], [1, 1, []], [1, 0, ["Hell Fox"]], false, [1, 1, []]]);
+gleich('Unter einer Such-Sperre (Siege) fragen Bishop of Kings [W], Tamed Hell Fox und Life-Searcher nicht nach einer Suche, die nichts brächte; Misfire und Hipdall bieten nichts an, was die Hand nicht erreicht', 'suchsperreFragen', [2, 1, 1, 1, true, 1, false, 0, 0, 0, 0, true, 0, true]);
+gleich('Toras, Taio und Mecha Pilot Heinz: erhaltene Boni je Artifact bleiben unter Decisive Defeat, Frost und Stun; neue Artifacts zählen erst danach, abgelegte nehmen ihren Bonus sofort mit', 'negierterBonus', [[120, 160, 160, 160, 120, 160, 120], [120, 160, 160, 160, 120, 160, 120], [80, 100, 100, 100, 80, 100, 80], [80, 100, 100, 100, 80, 100, 80], [600, 700, 700, 700, 600, 700, 600], [600, 700, 700, 700, 600, 700, 600]]);

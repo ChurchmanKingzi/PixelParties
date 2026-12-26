@@ -56,13 +56,16 @@ module.exports = {
 
       // Check if any entries target this player's creatures with negatable damage
       const myEntries = entries.filter(e =>
-        !e.cancelled && (e.inst.controller ?? e.inst.owner) === pi
+        !e.cancelled && e.amount > 0 && (e.inst.controller ?? e.inst.owner) === pi   // „would take damage": 0 ist keiner
       );
       if (myEntries.length === 0) return;
 
-      // Only trigger if at least one entry has negatable damage
-      const negatableEntries = myEntries.filter(e => e.canBeNegated !== false && !e.cannotBeNegated);
-      if (negatableEntries.length === 0) return;
+      // Gegen nur unnegierbaren Schaden (Rockfall, Acid Vial …) bleibt der Treffer, der Schutz bis zum naechsten Zug gilt trotzdem: angeboten wird die Karte auch dann.
+      // Creatures, die von dieser Karte unbeeinflusst sind (Blackport Soldier #55, Black-Thorn Dragon), schützt sie nicht; gibt es nur solche, wird sie nicht angeboten.
+      const spuert = (inst) => !engine.guardianUnberuehrt(inst);
+      if (!engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi && hasCardType(engine.getEffectiveCardData(c) || {}, 'Creature') && spuert(c))) return;
+      const negatableEntries = myEntries.filter(e => e.canBeNegated !== false && !e.cannotBeNegated && spuert(e.inst));
+      const nurSchutz = negatableEntries.length === 0;
 
       // Once per game check
       if (ps._oncePerGameUsed?.has('divineGift')) return;
@@ -74,11 +77,12 @@ module.exports = {
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: 'Divine Gift of the Guardian',
-        message: `${myEntries.length} of your Creature${myEntries.length > 1 ? 's' : ''} would take damage! Negate it and grant all your Creatures damage immunity?`,
+        ...(nurSchutz ? { _nutzlos: true } : {}),   // die CPU spart sie auf
+        message: `${myEntries.length} of your Creatures would take damage! ${nurSchutz ? `${engine._nutzlosHinweis({ cannotBeNegated: true })} Still grant` : 'Negate it and grant'} all your Creatures damage immunity?`,
         confirmLabel: '🛡️ Protect!',
         cancelLabel: 'No',
         cancellable: true,
-        gerrymanderEligible: true, // True "you may" — opt-in damage negation.
+        gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
       });
 
       if (!confirmed || confirmed.cancelled) return;
@@ -115,9 +119,7 @@ module.exports = {
       await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
 
       // Untrack hand instance
-      const handInst = (q && q.ausVorrat) ? null : engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'hand' && c.name === 'Divine Gift of the Guardian'
-      );
+      const handInst = (q && q.ausVorrat) ? null : engine.entnommeneHandinstanz(pi, 'Divine Gift of the Guardian');
       if (handInst) engine._untrackCard(handInst.id);
 
       // Reveal card to opponent
@@ -126,7 +128,7 @@ module.exports = {
       engine.log('card_played', { player: ps.username, card: 'Divine Gift of the Guardian', cardType: 'Spell' });
 
       // Aus der Hand gespielte Reaction: der Gegner darf antworten (Unguarded Gate, Cute Camera, Silence …). Negiert → Karte und Wisdom-Abwurf bleiben bezahlt, kein Schutz.
-      const _quelle = negatableEntries[0];
+      const _quelle = negatableEntries[0] || myEntries[0];
       if (await engine._reaktionGespielt(pi, 'Divine Gift of the Guardian', 'Spell', {
         casterIdx: wirkerPlan.casterIdx, casterSeite: wirkerPlan.casterSeite, sourceOwner: _quelle.sourceOwner ?? engine._rxQuellBesitzer(_quelle.source), quelle: _quelle.source,
       })) { engine.sync(); return; }
@@ -134,7 +136,7 @@ module.exports = {
       // Cancel all negatable damage entries targeting this player's creatures
       // True damage (canBeNegated: false) pierces guardian protection
       for (const e of myEntries) {
-        if (e.canBeNegated !== false && !e.cannotBeNegated) e.cancelled = true;
+        if (e.canBeNegated !== false && !e.cannotBeNegated && !e.cannotBeReduced && spuert(e.inst)) { if (typeof e.setAmount === 'function') e.setAmount(0); else e.amount = 0; }   // „Negate any damage": Zusatzwirkungen (Freeze …) bleiben
       }
 
       // Apply guardian immunity to ALL player's creatures
@@ -150,7 +152,7 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== pi) continue;
         if (inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten: Tokens/Artifact Creatures auf dem Brett (Als Sweep 9.10.)
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !hasCardType(cd, 'Creature') || !spuert(inst)) continue;
 
         engine._syncGuardianImmunity(inst, pi);   // Anzeige-Spiegel (Zaehler + Buff-Eintrag)
 

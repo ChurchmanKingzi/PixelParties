@@ -60,7 +60,7 @@ module.exports = {
   // anderen Helden verfaellt dort (der Hinweis muss in der gefilterten
   // Wirt-Liste liegen), `preferCaster` legt automatisch an.
   attachmentHosts(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine, {});
+    return attachmentHostsFor(gs, pi, engine, { nutzer: true });
   },
 
   /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
@@ -77,7 +77,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
       const res = await attachToHero(ctx, CARD_NAME, {
-        heroFilter: (h, hi, side) => hi === casterHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner), preferCaster: true,   // Als Vorgabe 29.9.: Seite des Nutzers
+        nutzer: true, heroFilter: (h, hi, side) => hi === casterHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner), preferCaster: true,   // Als Vorgabe 29.9.: Seite des Nutzers
         description: `Attach ${CARD_NAME} to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[casterHeroIdx]?.name || 'the user'} — pick one of its empty Support Zones.`,
         confirmLabel: '🙏 Attach!', animationType: 'equip_flash',
       });

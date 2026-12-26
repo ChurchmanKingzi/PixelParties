@@ -150,7 +150,7 @@ module.exports = {
 
       // Track damage targets via the spell-damage log so the fake
       // afterSpellResolved fire has accurate `damageTargets`.
-      gs._spellDamageLog = gs._spellDamageLog || [];
+      const protokollZurueck = engine.eigenesZielprotokoll(ctx.card.name);   // der Schlag kommt oft MITTEN in einem anderen Spell (der die Karte aus der Ablage holt): dessen Protokoll bleibt unberührt
 
       // No "Activate?" confirmation step — the target picker IS the
       // opt-in path. Cancelling it is how the player declines, same
@@ -172,14 +172,14 @@ module.exports = {
       });
       if (negiert) {
         // R-12: negierter Schlag = verbraucht (Weich-Einmal-pro-Zug bleibt gestempelt) und zählt als gespielte Attack des Trägers.
-        delete gs._spellDamageLog;
+        protokollZurueck();
         await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: CARD_NAME });
         engine.sync();
         return;
       }
       if (!target) {
         if (!wdh) delete ctx.card.counters._bambooFiredOnTurn;
-        delete gs._spellDamageLog;
+        protokollZurueck();
         return;
       }
 
@@ -220,7 +220,7 @@ module.exports = {
       return true;
       } });
 
-      delete gs._spellDamageLog;   // W39a: `afterSpellResolved` (Attack) feuert die Kette `alsAttackKette` (oben), nicht mehr der Staff selbst
+      protokollZurueck();   // W39a: `afterSpellResolved` (Attack) feuert die Kette `alsAttackKette` (oben), nicht mehr der Staff selbst
 
       engine.log('bamboo_staff_strike', {
         player: ps.username, hero: hero.name,

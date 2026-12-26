@@ -111,6 +111,14 @@ module.exports = {
 
   activeIn: ['hero'],
 
+  /** Night, the Herald of Chess löscht Sid: „This Hero may use any … cards added this way as if they were level 0" gilt jetzt für sie. */
+  startTeilErben(engine, { seite, von, nach }) {
+    for (const ps of engine.gs.players) {
+      const filter = ps?._handLevelOffsetHeroFilter || {}, seiten = ps?._handLevelOffsetHeroSide || {};
+      for (const k of Object.keys(filter)) if (filter[k] === von && seiten[k] === seite) filter[k] = nach;
+    }
+  },
+
   hooks: {
     onBeforeHandDraw: async (ctx) => {
       const engine = ctx._engine;
@@ -160,7 +168,7 @@ module.exports = {
       // doesn't pop under the announcement banner. Puzzles have no
       // such announcement; skip the wait.
       engine.sync();
-      if (!engine.isPuzzle) {
+      if (!engine.isPuzzle && !ctx.gainedEffect) {
         await engine._delay(3800);
       }
 
@@ -202,7 +210,8 @@ module.exports = {
           const _taken_deckIdx = await engine.takeFromPile(ops, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
           if (!_taken_deckIdx) continue;
           const newInst = await engine.handZugang(ps, name, { von: 'deck', vonStapel: 'gegnerDeck', source: CARD_NAME });
-          const newHandIdx = ps.hand.length - 1;
+          const newHandIdx = engine.handPlatzVon(pi, name, newInst);   // nicht das Handende: Albrecht kann beim Zugang schon gezogen haben
+          if (newHandIdx < 0) continue;                                // gelöscht statt hinzugefügt bzw. schon wieder abgeworfen
 
           // W16f (H04-12): Herkunft über die EINE Stelle (platzbasiert `_handOriginals` + Instanz) — Spielen/Abwerfen lesen zuerst den
           // Platz; ohne ihn landete die geraubte Karte in SIDS Ablage statt in der des Besitzers.
@@ -228,6 +237,7 @@ module.exports = {
           // hand for as long as it stays there. The engine's hand
           // redaction filter respects this map per-side.
           ps._permanentlyRevealedHandIndices[newHandIdx] = true;
+          (ps._vorStarthandIndices || (ps._vorStarthandIndices = {}))[newHandIdx] = true;   // hinzugefügt, nicht gezogen: keine Starthand (Glimpse of the Future, Kassaran …)
 
           // Cross-side flight from opp's deck pile into our hand,
           // staggered by the per-card 400ms delay below so two picks

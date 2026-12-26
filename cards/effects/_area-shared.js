@@ -54,7 +54,7 @@ function effectiveLevel(cd, engine, pi, pileSide = 'deck', handIdx = null) {
   }
   if (engine?.aktuelleStufe && cd?.cardType === 'Spell') return engine.aktuelleStufe(cd, pi, { pileSide });
   return engine?.effectiveCardLevel
-    ? engine.effectiveCardLevel(cd, pi)
+    ? engine.effectiveCardLevel(cd, pi, pileSide === 'hand' ? (handIdx != null ? { handIdx } : {}) : { pileSide })
     : (cd.level || 0);   // stufe-ok: Rückfall ohne Engine
 }
 
@@ -72,7 +72,8 @@ function effectiveLevel(cd, engine, pi, pileSide = 'deck', handIdx = null) {
  * sonst zoege auch er Smuggler's Pier). Deshalb ist nur die Schwelle
  * beweglich, `maxLevel: Infinity` hebt sie auf. Der Level-Riegel bleibt
  * in JEDEM Fall stehen: 》regardless of its level《 setzt ein Level
- * voraus, es hebt den Begriff nicht auf.
+ * voraus, es hebt den Begriff nicht auf. Smuggler's Pier (Artifact) lässt Orkallion in seinem eigenen
+ * Skript zu, gegen Bezahlung (Entscheidung 180, Spielgestalter 26.12.2026).
  */
 function isTutorableArea(cd, engine, pi, opts = {}) {
   if (!cd) return false;

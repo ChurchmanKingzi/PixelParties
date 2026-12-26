@@ -7,7 +7,7 @@
 //
 //  ── AUSLEGUNG ───────────────────────────────────────────────────────────
 //  • Auslöser: der eigene Tod (`onCreatureDeath`, Selbsttest über die Instanz) — gleich, wodurch der Token fällt (Schaden, Zerstörung, Opfer).
-//  • „all targets on the board": alle lebenden Helden und alle offenen Creatures beider Seiten (Tokens und der sterbende Token selbst nicht mehr — er ist schon vom Brett).
+//  • „all targets on the board": alle lebenden Helden und alle offenen Creatures und Puppets beider Seiten (Tokens und der sterbende Token selbst nicht mehr — er ist schon vom Brett).
 //    Wie bei Poisoned Well: Gift-Immunitäten wirken normal (`addHeroStatus` / `applyCreatureStatus`), „hit by"-Surprises und Post-Target-Reaktionen öffnen sich EINMAL über alle Ziele
 //    (`statusHitSurpriseWindow`, Typ `creature`); negiert eine Reaktion den Effekt, bleibt das Gift aus.
 //  • Gift-Quelle/Kontrolleur: der Spieler, der den Token kontrolliert (`appliedBy`).
@@ -16,24 +16,20 @@
 //  `poisoned_well` (Pixelart, lila Wasser + Dampf) auf allen Zielen; Banner „Leprochaun Token".
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
-
 const CARD_NAME = 'Leprochaun Token';
 const ANIM_MS = 600;
 
 /** Alle Ziele des Bretts: lebende Helden und offene Creatures beider Seiten (ohne `ausser`). */
 function alleBrettZiele(engine, ausser) {
   const ziele = [];
-  for (let side = 0; side < engine.playerCount(); side++) {
+  for (const side of engine.seitenFolge()) {
     (engine.gs.players[side]?.heroes || []).forEach((h, hi) => {
       if (h?.name && h.hp > 0) ziele.push({ type: 'hero', owner: side, heroIdx: hi, cardName: h.name });
     });
   }
-  const db = engine._getCardDB();
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.instanzenNachSeiten()) {
     if (inst.zone !== 'support' || inst.faceDown || (ausser && inst.id === ausser.id)) continue;
-    const cd = engine.getEffectiveCardData(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;   // auch Puppets (Nr. 130), wie Poisoned Well
     ziele.push({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, inst });
   }
   return ziele;

@@ -12,7 +12,7 @@
 //    target by 100 HP.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Ballad Harpyformer';
 const ABILITY_NAME = 'Support Magic';
@@ -37,7 +37,7 @@ module.exports = {
       const ps = engine.gs.players[pi];
       if (!ps) return;
 
-      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
+      if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       const confirm = await ctx.promptConfirmEffect({
@@ -55,7 +55,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
-    return (ps?.hand || []).includes(ABILITY_NAME);
+    return (ps?.hand || []).includes(ABILITY_NAME) && ctx._engine.hatHeilZiel(ctx.card, { seite: ctx.cardOwner });   // nur mit legalem Heilziel (Entscheidung 178)
   },
 
   async onCreatureEffect(ctx) {
@@ -84,12 +84,14 @@ module.exports = {
       side: 'own',
       types: ['hero', 'creature'],
       damageType: null,
+      isHealing: true,
+      condition: (t) => engine.heilZielLegal(t, ctx.card, 100),
       dealsDamage: false, // heal only — no damage; don't wake damage-mitigation Reactions (Spectral Armor)
       title: CARD_NAME,
       description: 'Choose a friendly target to heal 100 HP.',
       confirmLabel: '💚 Heal 100',
       confirmClass: 'btn-success',
-      cancellable: false, // Support Magic already discarded
+      cancellable: false, // pflichtwahl: Support Magic already discarded
     });
     if (!target) return true;
 

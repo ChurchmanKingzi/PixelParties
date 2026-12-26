@@ -34,9 +34,12 @@ function isOwnAttackSource(ctx, source) {
 module.exports = {
   activeIn: ['hero'],
 
-  canBypassLevelReqForCard(gs, playerIdx, heroIdx, cardData) {
+  canBypassLevelReqForCard(gs, playerIdx, heroIdx, cardData, engine, opts) {
     if (!cardData || cardData.cardType !== 'Attack') return false;   // Attacks sind ein eigener cardType
-    return (cardData.level || 0) <= MAX_FREE_ATTACK_LEVEL; // stufe-ok: nur Attacks (cardType Attack), kein Spell
+    // aktuelle Stufe (Kappa Sword Slash, Ultimate Destroyer Punch senken sich selbst): die der geprüften Kopie, sonst die niedrigste auf der Hand
+    const spieler = engine?.heroSideOf(playerIdx, gs.players[playerIdx]?.heroes?.[heroIdx]);
+    const stufe = opts?.level ?? (engine ? engine.aktuelleStufeFuerFilter(cardData, { playerIdx: spieler, heroIdx }) : cardData.level || 0);   // stufe-ok: opts.level = aktuelle Stufe der geprüften Kopie; Rückfall ohne Engine
+    return stufe <= MAX_FREE_ATTACK_LEVEL;
   },
 
   // Auch alles, was nicht Schaden ist (Status, Kontrolle, Zerstören, Besiegen …): Engine-Tor `angriffBeruehrtNicht`.

@@ -69,6 +69,7 @@ function summonableZones(engine, pi) {
 }
 
 module.exports = {
+  todEffektBeimAbgang: true,   // Jungle Wall / Salt Ray sperren den Abgangs-Effekt, wenn sie besiegt wird (Entscheidung 206)
   activeIn: ['hand', 'support'],
   reactFromCreation: true,   // 11.11.: Hook-Reaktion aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
 
@@ -108,6 +109,9 @@ module.exports = {
 
       const ps = gs.players[pi];
       if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;   // Hand oder Crestinas Vorrat
+      // Homecoming & Co. holten den besiegten Rider Warg selbst auf die Hand: DIESES Verlassen löst ihn nicht gleich wieder aus (Spielgestalter 24.12.2026) — eine zweite Kopie schon.
+      if (death.name === CARD_NAME && death.ziel === 'hand' && (death.originalOwner ?? death.owner) === pi
+          && [...(ps.hand || []), ...(ps.creationZone || [])].filter(n => n === CARD_NAME).length < 2) return;
       let zones = summonableZones(engine, pi);
       if (zones.length === 0) return;
 
@@ -116,6 +120,7 @@ module.exports = {
         title: CARD_NAME,
         message: `${death.name} was defeated! Summon ${CARD_NAME} from your hand as an additional Action? (The defeated Creature is treated as having been sacrificed.)`,
         showCard: CARD_NAME,
+        gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
         confirmLabel: '🐺 Summon!',
         cancelLabel: 'No',
         cancellable: true,
@@ -166,7 +171,7 @@ module.exports = {
       death._alsGeopfertVon = pi;
       if (totInst) (totInst.counters || (totInst.counters = {}))._sacrificedTurn = gs.turn;   // ein sterbender Rider Warg fragt dann nicht noch einmal
       await treatAsSacrificed(engine, {
-        name: death.name, owner: death.owner ?? pi,
+        id: death.instId, name: death.name, owner: death.owner ?? pi,   // `id`: die Tote löst ihren eigenen „when you sacrifice a Creature"-Effekt nicht für sich selbst aus (`isOwnSacrifice`)
         controller: death.controller ?? death.owner ?? pi,
         heroIdx: death.heroIdx, zoneSlot: death.zoneSlot,
       }, pi, CARD_NAME);
@@ -190,7 +195,7 @@ module.exports = {
       const pi = ctx.card.controller ?? ctx.card.owner;
       const platz = { seite: engine.physicalSide(ctx.card), heroIdx: ctx.card.heroIdx, zoneSlot: ctx.card.zoneSlot };   // vor dem Umbuchen merken
       const ps = gs.players[pi];
-      if (!ps || (ps.hand || []).length === 0) return; // need a card to discard
+      if (!ps || engine.handSizeWithoutResolving(pi) === 0) return; // need a card to discard (die gerade auflösende Karte zahlt nicht)
 
       // Die Frage erst NACH dem Abgang (`nachAbgangEinmal`): `onCardLeaveZone` läuft VOR dem Umbuchen — mit dem Warg noch in der Zone zeigte der Client ihn während der Frage
       // nach seinem Flug zur Ablage wieder (Klasse „Abgangs-Haken", scripts/checks/check-abgang-haken.js). `treatAsSacrificed` ist ohnehin für Kreaturen gebaut, die das Brett schon verlassen haben.
@@ -206,7 +211,7 @@ module.exports = {
         cancellable: true,
       });
       if (!ok) return;
-      if ((ps.hand || []).length === 0) return;
+      if (engine.handSizeWithoutResolving(pi) === 0) return;
 
       // Force-discard ONE chosen card. `ctx.discardCards` just pops the
       // end of the hand with no chooser — use the proper force-discard

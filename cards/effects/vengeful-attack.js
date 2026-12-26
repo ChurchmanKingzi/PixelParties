@@ -60,6 +60,9 @@ module.exports = {
   blindedEigeneZiele: false,
   cpuMeta: { scalesWithSchool: 'Fighting' },
 
+  /** Niehts Bonus-Attack gegen „the same target": nur ein Täter. */
+  gegenZielMoeglich: (engine, { pi, ziel }) => istRacheziel(engine, pi, ziel),
+
   /** Grau, solange die Karte diesen Zug schon gespielt wurde oder es keinen Täter zu bestrafen gibt. */
   spellPlayCondition(gs, pi, engine) {
     if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;

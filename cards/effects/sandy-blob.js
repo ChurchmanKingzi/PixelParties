@@ -157,7 +157,7 @@ module.exports = {
       // doesn't activate, Sandy Blob doesn't react. Bail here so we
       // don't burn one of the 3 uses on a creature whose effect was
       // suppressed before it could run.
-      if (entering.counters?.negated || entering.counters?.nulled) return;
+      if (engine.isCreatureEffectSuppressed(entering)) return;
       // Welle 10 (Al, Q30): „nur, wenn der On-Summon-Effekt wirklich feuert und nicht fizzelt“ — ein Effekt ohne legales Ziel/Kandidat
       // (Cloudy/Shadowy Slime) meldet sich über `engine.summonEffektFizzelt` und löst den Blob nicht aus.
       if (entering.counters?._summonFizzledTurn === gs.turn) return;

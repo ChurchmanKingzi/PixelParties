@@ -144,6 +144,7 @@ module.exports = {
       target: target.cardName,
       amount: gestiegen,
     });
+    if (target.type === 'hero' && gestiegen > 0) await engine.meldeHeldBetroffen(ziel, { sourceOwner: pi, source: CARD_NAME });   // „affected by a card" (Stellan, Charm of Balance)
     engine.sync();
   },
 };

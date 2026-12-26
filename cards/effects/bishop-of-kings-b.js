@@ -84,6 +84,9 @@ module.exports = {
       const geht = ctx.leavingCard || ctx.card;   // ohne `leavingCard`: Umzug der eigenen Karte (`_onlyCard`)
       await syncBishopNegation(ctx._engine, geht.name === CARD_NAME ? geht.id : undefined);
     },
+    // Übernahme und Rückgabe eines Heroes: „Heroes your OPPONENT controls" — der übernommene ist sofort frei, der zurückgegebene sofort negiert.
+    onTakeControl: async (ctx) => { await syncBishopNegation(ctx._engine); },
+    onControlReturned: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onHeroRevive: async (ctx) => { await syncBishopNegation(ctx._engine); },   // ein zurückgekehrter Gegner-Hero ist sofort negiert
     onTurnStart: async (ctx) => { await syncBishopNegation(ctx._engine); },
     onTurnEnd: async (ctx) => { await syncBishopNegation(ctx._engine); },

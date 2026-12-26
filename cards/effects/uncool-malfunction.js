@@ -14,7 +14,8 @@
 //    (`expiresAtTurn = Zug + 2`, `expiresForPlayer` = der Spieler; echte Züge zählen, `fristenNachSkip`). Gelesen vom EINEN Prädikat `engine._abilityNegatedOnHero` (alle Aktivierungswege:
 //    Listen, CPU, beide Server-Tore) — sie sperrt AKTIVE Effekte, passive Effekte derselben Ability laufen weiter. Nach dem Namen („that name") zählt jede Kopie der Ability, in jeder
 //    Zone und an jedem Helden, den der Gegner kontrolliert.
-//  • Der Effekt trifft nur den Gegner: gegen den durch die Erste-Runden-Immunität geschützten Spieler unspielbar (`blockedByFirstTurnProtection`).
+//  • Der Effekt trifft nur den Gegner: gegen den durch die Erste-Runden-Immunität geschützten Spieler verpufft er (`ersterZugGeschuetzt` in `resolve`; `blockedByFirstTurnProtection` ist
+//    nur ein Hinweis für die CPU).
 //
 //  ── Bild und Klang ─────────────────────────────────────────────────────
 //  `play_zone_animation` `uncool_smoke` (Client, Pixelart) auf JEDER Kopie der Ability, die der Gegner kontrolliert — auch an besiegten Helden: dicker schwarzer Qualm steigt aus der
@@ -57,7 +58,7 @@ function kopienBeim(engine, oi, name) {
 }
 
 module.exports = {
-  blockedByHandLock: true,
+  // Hand- und Zieh-Sperren gehen die Karte nichts an (sie zieht und sucht nicht).
   blockedByFirstTurnProtection: true,
   isTargetingArtifact: true,
 
@@ -121,12 +122,23 @@ module.exports = {
     engine._broadcastEvent('card_reveal', { cardName: genannt }, { toPlayers: [oi] });
     await engine._delay(900);
 
-    // Qualm auf jeder Kopie beim Gegner (auch an besiegten Helden).
     const kopien = kopienBeim(engine, oi, genannt);
+    // Blessing of the Sun („1 or more of your Abilities would be affected", Entscheidung 168, Spielgestalter 26.12.2026): hat der Gegner diese Ability auf dem Brett, darf er sie schützen — die Sperre entfällt.
+    if (kopien.length && await engine.blessingAbilitySchutz(oi, { source: CARD_NAME, sourceOwner: pi }, { abilityName: genannt, owner: kopien[0].seite, heroIdx: kopien[0].heroIdx, zoneSlot: kopien[0].zoneIdx, zoneType: 'ability' })) {
+      engine.sync();
+      return true;
+    }
+    // Qualm auf jeder Kopie beim Gegner (auch an besiegten Helden).
     for (const k of kopien) {
       engine._broadcastEvent('play_zone_animation', { type: 'uncool_smoke', zoneType: 'ability', owner: k.seite, heroIdx: k.heroIdx, zoneSlot: k.zoneIdx, duration: SMOKE_MS });
     }
     if (kopien.length) await engine._delay(520);
+
+    if (engine.ersterZugGeschuetzt(oi, pi)) {   // Erste-Runden-Immunität: die Ansage verpufft
+      engine.log('uncool_malfunction_fizzle', { player: ps.username, ability: genannt, reason: 'shielded' });
+      engine.sync();
+      return true;
+    }
 
     // Sperre: bis zum Ende des nächsten Zuges des Gegners.
     const opp = gs.players[oi];

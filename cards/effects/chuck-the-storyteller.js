@@ -51,7 +51,8 @@
 //  Jede Wahl ist abbrechbar („Done"): „bis zu drei".
 // ═══════════════════════════════════════════
 
-const { loadCardEffect } = require('./_loader');
+const { loadCardEffect, istGebaut } = require('./_loader');
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 const { hasCardType } = require('./_hooks');
 const { handlungsHooks } = require('./_action-shared');
 
@@ -86,23 +87,23 @@ function hatAndereLebende(engine, pi, hero, aufgeschobenZaehltMit = true) {
  */
 function entscheide(engine, pi, hs, heroIdx, name) {
   const script = loadCardEffect(name);
-  if (!script || AUSGESCHLOSSEN.has(name)) return null;
-  if (script.restrictedAttachment) return null;
-  if (script.canAttachToHero && !script.canAttachToHero(engine.gs, pi, heroIdx, engine)) return null;
+  if (!istGebaut(name) || AUSGESCHLOSSEN.has(name)) return null;
+  if (script?.restrictedAttachment) return null;
+  if (script?.canAttachToHero && !script.canAttachToHero(engine.gs, pi, heroIdx, engine)) return null;
 
   // 24.10.: EINE Stelle fuer den Zielort (hoechstens ein Stapel je Ability ueber echte UND Support Zonen).
   const ort = engine.abilityZielOrt(hs, heroIdx, name);
   return ort ? { kind: ort.art, slot: ort.slot } : null;
 }
 
-/** Alle Abilities der Kartendatenbank, die ueberhaupt eine Skriptdatei haben. */
+/** Alle gebauten Abilities der Kartendatenbank, auch die ohne eigenes Skript (Destruction Magic, Interference …). */
 function abilityPool(engine) {
   const db = engine._getCardDB();
   const out = [];
   for (const name of Object.keys(db)) {
     if (!hasCardType(db[name], 'Ability')) continue;
     if (AUSGESCHLOSSEN.has(name)) continue;
-    if (!loadCardEffect(name)) continue;
+    if (!istGebaut(name)) continue;
     out.push(name);
   }
   return out.sort((a, b) => a.localeCompare(b));
@@ -140,6 +141,7 @@ async function anlegen(engine, hs, heroIdx, name, ziel) {
 }
 
 module.exports = {
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // 'hand': der erzwungene Aufstieg feuert, waehrend die Karte noch auf
   // der Hand liegt. 'hero': Schaden-Schild und Zieh-Trigger wirken vom Brett.
   activeIn: ['hand', 'hero'],
@@ -307,7 +309,7 @@ module.exports = {
 
     // ── Schaden wird 0, solange noch andere Helden stehen ────────
     beforeDamage: (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
+      if (!istHeldenTraeger(ctx.card)) return;
       if (ctx.target !== ctx.attachedHero) return;
       const engine = ctx._engine;
       const pi = ctx.cardController ?? ctx.cardOwner;
@@ -317,7 +319,7 @@ module.exports = {
 
     // ── „When this Hero performs an Action, draw 2 cards." ───────
     ...handlungsHooks(async (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
+      if (!istHeldenTraeger(ctx.card)) return;
       const engine = ctx._engine;
       const seite = ctx.cardHeroOwner ?? ctx.cardOwner;
       if (ctx.heroIdx !== ctx.cardHeroIdx) return;
@@ -334,8 +336,7 @@ module.exports = {
       const zieher = ctx.cardController ?? ctx.cardOwner;
       const ps = engine.gs.players[zieher];
       if (!ps) return;
-      if (ps.handLocked || ps.drawLocked) return;
-      if ((ps.mainDeck || []).length === 0) return;   // nichts zu ziehen: kein Auftritt
+      if (ps.handLocked || ps.drawLocked) return;   // „draw 2 cards" ist Pflicht: auch aus leerem Deck (Niederlage, Nr. 103)
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: zieher });
       engine.sync();

@@ -61,7 +61,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const opp = engine.opponentOf(pi);
       const src = ctx.source;
-      const srcOwner = src?.heroOwner ?? src?.controller ?? src?.owner ?? -1;
+      const srcOwner = engine.quellSpieler(src);   // Spieler, nicht Brettseite des Handelnden
       // `isAttackSpellOrCreatureSource` liest `cardName`/`cardInstance` —
       // Quellen tragen den Namen oft nur als `name`.
       const srcInfo = src ? { ...src, cardName: src.cardName || src.name } : null;
@@ -69,7 +69,9 @@ module.exports = {
 
       if (byOpponentEffect) {
         let n = 0;
-        for (const t of collectPlayerTargets(engine, opp, { notBleeding: true })) {
+        const alle = collectPlayerTargets(engine, opp, { notBleeding: true });
+        await engine.flaecheUmleiten(ctx.card, alle, 'creature');   // Redirecting Aura
+        for (const t of alle) {
           if (await bleedTarget(engine, t, CARD_NAME, pi, { animationType: 'bloody_cut' })) n++;
         }
         engine.log('ghoul_guard_bleed_all', { player: gs.players[pi]?.username, killer: src?.name || null, bled: n });
@@ -86,7 +88,7 @@ module.exports = {
         title: CARD_NAME, source: CARD_NAME,
         description: 'Ghoul Guard was defeated — choose a target you control to Bleed.',
         confirmLabel: '🩸 Bleed!', confirmClass: 'btn-danger',
-        cancellable: false, maxTotal: 1, minRequired: 1,
+        cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: der GEGNER „must choose"
         _skipRedirectCheck: true, _skipPostTargetReactions: true, ignoreUntargetable: true,
       });
       const chosen = (pick && pick.length) ? options.find(t => t.id === pick[0]) : options[0];

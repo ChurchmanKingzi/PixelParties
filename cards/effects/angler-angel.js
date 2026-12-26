@@ -91,7 +91,7 @@
 //  kuenftige Kreatur mit einem neuen Typ nicht wieder durchs Raster.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, quellStempel, schadenKommt } = require('./_hooks');
 
 const CARD_NAME = 'Angler Angel';
 const BONUS = 50;
@@ -120,12 +120,15 @@ function quellKreatur(engine, quelle) {
   if (!quelle) return null;
   if (istInstanzObjekt(quelle)) return quelle;
   if (quelle.cardInstance?.id) return quelle.cardInstance;
+  const stempel = quellStempel(engine, quelle);   // Literal: die Kopie, deren Effekt gerade trifft (auch aus dem Jenseits)
+  if (stempel) return stempel.inst || { id: stempel.id };
   const besitzer = quelle.controller ?? quelle.owner;
   if (!Number.isInteger(besitzer)) return null;
   return (engine.cardInstances || []).find(c =>
     c.zone === 'support' && !c.faceDown && c.name === quelle.name
     && (c.controller ?? c.owner) === besitzer
     && (quelle.heroIdx == null || quelle.heroIdx < 0 || c.heroIdx === quelle.heroIdx)
+    && (quelle.heroOwner == null || engine.physicalSide(c) === quelle.heroOwner)
   ) || null;
 }
 
@@ -145,7 +148,9 @@ function budgetSchluessel(engine, quelle) {
 /** Stammt der Schaden von einer ANDEREN Kreatur unter meiner Kontrolle? */
 function vonAndererEigenerKreatur(engine, quelle, pi, selbstId) {
   if (!quelle?.name) return false;
-  const besitzer = quelle.controller ?? quelle.owner ?? -1;   // wer die Kreatur führt, nicht die Brettseite
+  // Wer die Kreatur FÜHRT, nicht die Brettseite und nicht, wer sie gelegt hat: 500 Piranhas, Powder Keg und Man-Eater Birds nennen in `owner` ihren ursprünglichen Besitzer.
+  const karte = quelle.cardInstance;
+  const besitzer = karte && (karte.zone === 'support' || quelle.controller == null) ? (karte.controller ?? karte.owner) : (quelle.controller ?? quelle.owner ?? -1);
   if (besitzer !== pi) return false;
   const cd = engine._getCardDB()[quelle.name];
   if (!cd || !hasCardType(cd, 'Creature')) return false;
@@ -200,11 +205,15 @@ function heldenTreffer(ctx) {
   const inst = ctx.card;
   if (!inst || inst.zone !== 'support') return;
   if (KEIN_EFFEKTSCHADEN.has(ctx.type)) return;
-  if (!(ctx.amount > 0)) return;                 // 0 verbraucht nichts
+  if (!schadenKommt(ctx)) return;                // 0 verbraucht nichts
+  if (ctx.spiegelschaden) return;                // Spielgestalter 23.12.2026: Deepsea Sirens Spiegelschaden wird nicht erhöht
   const engine = ctx._engine;
   const pi = ctx.cardOwner;
   if (!vonAndererEigenerKreatur(engine, ctx.source, pi, inst.id)) return;
-  if (!darfErhoehen(engine, ctx, ctx.source, pi)) return;
+  const neuEntschieden = ctx._anglerEntscheidung === undefined;
+  const erlaubt = darfErhoehen(engine, ctx, ctx.source, pi);
+  if (neuEntschieden) ctx.setFlag('_anglerEntscheidung', erlaubt);   // jeder Zuhörer bekommt einen eigenen Kontext: nur so liest der zweite Angler die Entscheidung
+  if (!erlaubt) return;
 
   // flat Bonus (Punkt vor Strich: wird NACH Multiplikatoren addiert)
   ctx.modifyAmount(BONUS);
@@ -218,6 +227,15 @@ function heldenTreffer(ctx) {
 
 module.exports = {
   activeIn: ['support'],
+
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`): +50, solange diese Creature ihren Bonus in diesem Zug noch hat. */
+  estimateCreatureDamageFlach(engine, inst, quelle) {
+    const pi = engine.kontrolleurVon(inst);
+    if (!vonAndererEigenerKreatur(engine, quelle, pi, inst.id)) return 0;
+    const schluessel = budgetSchluessel(engine, quelle);
+    const frei = engine.gs.hoptUsed?.[`${schluessel}:${pi}`] !== engine.gs.turn || [engine._multiHitScope, engine._anglerGruppe].some(k => k?._anglerGebucht?.has(schluessel));   // weitere Treffer derselben Mehrfach-Gruppe zählen mit
+    return frei ? BONUS : 0;
+  },
 
   hooks: {
     /** Heldenschaden anderer eigener Kreaturen erhoehen. */
@@ -242,7 +260,7 @@ module.exports = {
         if (e.cancelled) continue;
         if (e.isStatusDamage) continue;                // Brand-/Gift-Tick
         if (KEIN_EFFEKTSCHADEN.has(e.type)) continue;
-        if (!(e.amount > 0)) continue;
+        if (!schadenKommt(e)) continue;
         if (!vonAndererEigenerKreatur(engine, e.source, pi, inst.id)) continue;
 
         // Erster Eintrag dieser Quelle entscheidet fuer den ganzen Stapel.

@@ -153,6 +153,7 @@ module.exports = {
       type: 'birthdayPresentPick',
       cards: revealed,
       title: CARD_NAME,
+      hinweis: 'Choose 1 card to add to your hand. Your opponent gets the other 2.',   // Zeile unter den drei Karten
       cancellable: false,
     });
 
@@ -234,7 +235,7 @@ module.exports = {
 
     for (const name of playerCards) {
       if (await engine.suchkarteAbgefangen(pi, name, { entnommen: true })) continue;   // Cybug BEE
-      await engine.handZugangFenster(ps, name, { source: CARD_NAME });
+      await engine.handZugangFenster(ps, name, { source: CARD_NAME, vonStapel: 'deck' });
       engine.noteHandZugangAusStapel(pi, name, { pile: 'deck', source: CARD_NAME });   // W72a: die 2 eigenen Karten kommen aus dem eigenen Deck (Control Monitors)
       // originalOwner defaults to pi (own deck → own hand) — no override.
       engine.log('card_added_to_hand', { card: name, player: ps.username, by: CARD_NAME });

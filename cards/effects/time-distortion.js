@@ -18,7 +18,7 @@
 //    • KEIN wählbarer Spell → die Karte FIZZELT (sichtbar, `zeigeFizzle`), alle aufgedeckten Karten werden zurückgemischt. Kein Spell geht verloren, die Aktion ist verbraucht.
 //    • Genau EIN wählbarer Spell → er wird ohne Rückfrage genommen. Mehrere → Galerie mit allen aufgedeckten Karten, die nicht wählbaren abgedunkelt, NICHT abbrechbar.
 //  Ist mindestens ein Spell wählbar, MUSS einer genutzt werden: die Galerie lässt sich nicht abbrechen, und auch der Guss ist Pflicht — Abbruch in der Zielwahl ist gesperrt
-//  (`_forceNonCancellable`, wie Chaos-Diamond).
+//  (`zwangBeginnen`, wie Chaos-Diamond).
 //
 //  ── „PERFORMS THAT SPELL AS AN ADDITIONAL ACTION" ───────────────────────
 //  Über `engine._castSpellImmediately` (`fromZone: 'deck'`, `pruefen` + `pruefenZusatz`): der echte Zusatzaktions-Weg — Zielwahl, Reaktionsfenster, Wisdom-Kosten, Zählung als gespielter
@@ -142,20 +142,21 @@ module.exports = {
           const idx = 0, pool = gezogen.splice(gezogen.indexOf(name), 1);
           zurueckmischen(gezogen);   // die übrigen Karten sind schon wieder Teil des Decks
           gezogen.push(...pool);     // bleibt der Spell liegen (Fizzle), mischt ihn das `finally` zurück
-          engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+          engine.zwangBeginnen(pi);
           let r = null;
           try {
             r = await engine._castSpellImmediately(pi, heroIdx, name, {
               fromZone: 'deck',
               pool: gezogen,   // enthält jetzt nur noch den gewählten Spell
               poolIndex: idx,
-              pruefenZusatz: true,      // der Guss ist eine Zusatzaktion: Duigno, Mission … sperren ihn
+              alsZusatzaktion: true, pruefenZusatz: true,   // „as an additional Action": Duigno, Mission … sperren ihn, und er zählt als ausgeführte Action (Bleeding, Madame Guillotine)
+              ohneWisdom: true,         // „regardless of its level"
               pruefen: true,            // fällt der Spell JETZT durch (Null Zone, Eraser Beam …) → fizzelt
               by: CARD_NAME,
               ...(heroSeite !== pi ? { heroOwner: heroSeite } : {}),
             });
           } finally {
-            engine._forceNonCancellable--;
+            engine.zwangBeenden();
           }
           if (!r?.cancelled) gewirkt = name;
           else if (r?.fizzled) engine.log('time_distortion_cast_fizzled', { player: ps.username, card: name });

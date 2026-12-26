@@ -34,6 +34,8 @@ const {
   isChaorcCreature, firstFreeSupportSlot,
 } = require('./_chaorcs-shared');
 
+const { heroAgiert, heroActionLocked } = require('./_summon-eligibility');
+
 const CARD_NAME = 'Calamitusk, the Chaorc War Chief';
 
 /** Can Calamitusk (at `calaHi`) summon `name` with its level reduced by
@@ -41,36 +43,37 @@ const CARD_NAME = 'Calamitusk, the Chaorc War Chief';
  *  `canSummon`. */
 // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden —
 // `feld` = Spalte, in der Calamitusk steht (Level/Schule dort pruefen).
-function canSummonReduced(engine, feld, calaHi, name) {
+function canSummonReduced(engine, feld, calaHi, name, ausDeck = false) {
   if (!isChaorcCreature(name, engine)) return false;
   const cd = engine._getCardDB()[name];
   if (!cd) return false;
+  if (!heroAgiert(engine.gs.players[feld]?.heroes?.[calaHi])) return false;   // „summon … with this Hero" braucht einen handlungsfähigen Hero (nicht Frozen, Stunned, Webbed, Bound)
   const reduced = { ...cd, level: Math.max(0, (cd.level || 0) - 1) };   // stufe-ok: Kreatur (Chaorc), Senkung um 1 auf der Rohstufe
-  if (require('./_summon-eligibility').heroActionLocked(engine, engine.kontrolleurVonHeld(feld, calaHi), calaHi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
+  if (heroActionLocked(engine, engine.kontrolleurVonHeld(feld, calaHi), calaHi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   const ktrl = engine.kontrolleurVonHeld(feld, calaHi);
   if (engine.gs.players[ktrl]?.summonLocked || engine.getSummonBlockedFor(ktrl, name)) return false;   // „cannot summon Creatures": sonst verpufft das Opfer
-  if (!engine.heroMeetsLevelReq(feld, calaHi, reduced)) return false;
+  if (!engine.heroMeetsLevelReq(feld, calaHi, reduced, ausDeck ? { pileSide: 'deck' } : {})) return false;
   if (!engine.isCreatureSummonable(name, feld, calaHi, { _bypassBeforeSummon: true })) return false;
   return true;
 }
 
 /** Distinct summonable Chaorc replacements (name != excludeName) from
- *  hand + deck, deduped by name (hand preferred for the splice). */
+ *  hand + deck: ein Eintrag je Name UND Quelle („Mehrere Quellen = ein Picker", CARD_API). */
 function replacements(engine, pi, calaHi, excludeName, feld = pi) {
   const ps = engine.gs.players[pi];
-  const byName = new Map();
+  const byName = new Map();   // `Name|Quelle` → Eintrag
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): Hand + Vorrat.
   for (const cn of engine.handUndVorratListe(pi)) {
-    if (cn === excludeName || byName.has(cn)) continue;
-    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(cn, { name: cn, source: 'hand' });
+    if (cn === excludeName || byName.has(`${cn}|hand`)) continue;
+    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(`${cn}|hand`, { name: cn, source: 'hand' });
   }
   // Z6 (A06-09): Stapel-Sperre (Knight of Kings [B]) - aus einem gesperrten Deck gibt es keine Ersatzkreatur.
   const deckFrei = engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi });
   for (const cn of (deckFrei ? (ps?.mainDeck || []) : [])) {
-    if (cn === excludeName || byName.has(cn)) continue;
-    if (canSummonReduced(engine, feld, calaHi, cn)) byName.set(cn, { name: cn, source: 'deck' });
+    if (cn === excludeName || byName.has(`${cn}|deck`)) continue;
+    if (canSummonReduced(engine, feld, calaHi, cn, true)) byName.set(`${cn}|deck`, { name: cn, source: 'deck' });
   }
-  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name) || b.source.localeCompare(a.source));
 }
 
 /** Sacrificing this tribute must (a) have ≥1 valid replacement and (b)
@@ -93,7 +96,7 @@ function tributeViable(engine, pi, calaHi, c, feld = pi) {
   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Helden — ein
   // Tribut macht nur dann Platz, wenn er in Calamitusks Spalte steht.
   return firstFreeSupportSlot(engine, feld, calaHi) >= 0
-    || (c.inst.heroIdx === calaHi && (c.inst.owner ?? pi) === feld)
+    || (c.inst.heroIdx === calaHi && engine.physicalSide(c.inst) === feld)
     // W63a (Al): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature fuer eine der Ersatzkreaturen
     || replacementsNachOpfer(engine, pi, calaHi, c.cardName, feld).some(o => firstFreeSupportSlot(engine, feld, calaHi, o.name, pi) >= 0);
 }
@@ -149,7 +152,7 @@ module.exports = {
             confirmLabel: '⚔️ Summon!',
             cancellable: false,
           });
-          chosen = opts.find(o => o.name === res?.cardName) || opts[0];
+          chosen = opts.find(o => o.name === res?.cardName && o.source === res.source) || opts.find(o => o.name === res?.cardName) || opts[0];
         }
 
         const slot = firstFreeSupportSlot(engine, feld, calaHi, chosen.name, pi);   // W63a: geteilte Zone (Alice) zuerst, dann die erste leere

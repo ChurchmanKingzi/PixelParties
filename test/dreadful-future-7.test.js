@@ -15,7 +15,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 });
 // [erste Kopie, zweite Kopie, die einzige Kopie umhängen]
 test('„only 1" bei Laser Cannon, Gear und Stormblade gilt für jeden Ausrüst-Weg, nicht fürs Umhängen', () => assert.deepEqual(E.einmalAusruestung, { cannon: [true, false, true], gear: [true, false, true], klinge: [true, false, true] }));
-test('Deepsea Idol negiert keinen Schaden, der nicht negiert werden kann', () => assert.deepEqual(E.idol, { ohne: { gefragt: 1, dummyWeg: true, voegel: [120, 120] }, club: { gefragt: 1, dummyWeg: true, voegel: [90, 90] } }));
+test('Deepsea Idol („negate all effects“) hält auch Schaden auf, der nicht negiert werden kann', () => assert.deepEqual(E.idol, { ohne: { gefragt: 1, dummyWeg: false, voegel: [120, 120] }, club: { gefragt: 1, dummyWeg: false, voegel: [120, 120] } }));
 test('Iterative Testing: im selben Zug kein zweites Mal spielbar', () => assert.deepEqual(E.iterative, { vorher: true, nachher: false }));
 test('Dark Gear: nur gegnerische Creatures sperren die Karte', () => assert.deepEqual(E.darkGear, { equip: true, creature: false }));
 test('Ifrit kommt nur aus der Hand', () => assert.deepEqual(E.ifrit, { hand: true, ablage: false }));

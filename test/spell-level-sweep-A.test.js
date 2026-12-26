@@ -120,7 +120,6 @@ test('Anti Magic (Bubbles-Vorhersage): Spell-Schaden gegen magic_immune Lv1 — 
     let warnung = 'unbefragt';
     t.e.promptGeneric = async (pi, cfg) => { warnung = cfg.warning; return { cancelled: true }; };
     t.e._reaktionGesperrt = () => false;
-    t.e.schlagTrifftZiel = () => false;
     await bubbles.hooks.beforeCreatureDamageBatch({ _engine: t.e, gameState: t.gs, cardOwner: 0, attachedHero: hero, cardHeroIdx: 0,
       entries: [{ inst, amount: 100, type: 'spell', source: { name: 'Healing Melody', owner: 1 } }] });
     return warnung;

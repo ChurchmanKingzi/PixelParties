@@ -18,7 +18,7 @@ gleich('Potion Launcher und Tuscan Mystic spielen auch andere Karten des Potion 
 gleich('mystic', 'mystic', [["Bird", ["Acid Vial"], ["Tuscan Mystic", "Bird"], [], ["Magnetic Potion"], 1], ["Icebolt", ["Acid Vial"], ["Tuscan Mystic"], [], ["Icebolt", "Magnetic Potion"], 1], ["Fireball", ["Acid Vial"], ["Tuscan Mystic"], [], ["Fireball", "Magnetic Potion"], 1]]);
 gleich('Luck und Preserve Counter folgen der Kontrolle — übernommene Heroes und Creatures in ihrer Spalte gehören dazu, abgegebene nicht', 'zaehler', [[true, false], true, [true, "Bird", false]]);
 gleich('Pavi — die beschworene Creature bekommt 1 HP, nicht die Kopie, die sie nachlegt', 'pavi', [1, 30]);
-gleich('Puppet-Tokens sind Ziele von Arcane Lamp und Healing Potion, Burn/Poison an ihnen trifft den Pool; ohne Tokens fallen Tri Fecta/Tri Ad auch nach Wiederbelebung und True Form', 'puppets', [3, 350, ["burned", 60], ["poisoned", 30], [0, true, 0], [0, true, 0], ["Tri Fecta, the Puppet Master", 0]]);
+gleich('Puppet-Tokens sind Ziele von Arcane Lamp und Healing Potion, Burn/Poison an ihnen trifft den Pool; ohne Tokens fallen Tri Fecta/Tri Ad auch nach Wiederbelebung; True Form legt den Startsatz mit an (Spielgestalter 24.12.2026)', 'puppets', [3, 350, ["burned", 60], ["poisoned", 30], [0, true, 0], [0, true, 0], ["Tri Fecta, the Puppet Master", 400]]);
 gleich('Codumbus unter Siege — die Karte bleibt im Deck, die 2 Karten werden gezogen', 'codumbus', [[true, false, 2], [true, false, 3]]);
 gleich('Frog Race Boat verstärkt auch Schaden, der nicht gesenkt werden kann', 'frog', [40, 140]);
 gleich('Declare the Winner — ein Opfer, das Guardian Angel zurückholt, ist geopfert: seine Karten werden gelöscht', 'winner', [true, 3, 1]);
@@ -63,7 +63,8 @@ gleich('Kitsune Transformation — unter Siege nicht spielbar, sonst schon', 'ki
 gleich('Reunion — eine Artifact Creature ist eine Creature', 'reunion', [false, true]);
 gleich('Skull Necklace und Cute Dog — wer abwirft, entscheidet (auch bei gestohlenen Karten); eigene Kosten im Gegnerzug bleiben eigene', 'abwurf', [[[0], 50], [true, false], [true, 50]]);
 gleich('Orphy unter Distracting Crystal, Bill ohne Stack-Equips, Clausss opfert sich selbst, Vullary nur mit handlungsfähigem Hero', 'kleine', [false, true, false, [true, 1], true, false]);
-gleich('Koperniko — auch bei Suchen außerhalb des normalen Ausspielens (Reaction-Artifact, Brett-Effekt), nicht bei einer Creature', 'koperniko', [1, 1, 1, 1, 0]);
+// Idol of Crestina: 0 seit Entscheidung 101 (25.12.2026: „You can't … activate effects during this Resource Phase" sperrt auch freiwillige Auslöser)
+gleich('Koperniko — auch bei Suchen außerhalb des normalen Ausspielens (Brett-Effekt, Auslöser), nicht nach Idol of Crestina und nicht bei einer Creature', 'koperniko', [0, 1, 1, 1, 0]);
 gleich('Life Serum auf ein Puppet-Token hebt HP und Maximum des Heroes', 'serum', [350, 550]);
 gleich('ein von Guardian Angel gerettetes Helden-Opfer ist trotzdem ein Opfer (Thuly, Temple of Sacrifice)', 'opfer', [[true, 1, true], [true, 1, false]]);
 gleich('Dream Dust reagiert auch auf Ziele von The Yeeting und gibt die genommene Hauptaktion zurück; Dream World Switcheroo bleibt bei Flächenzaubern zu', 'dream', [true, 21, false, ["Iceage", false], ["Icebolt", true]]);

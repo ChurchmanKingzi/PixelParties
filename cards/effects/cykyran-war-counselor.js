@@ -198,7 +198,7 @@ module.exports = {
       const dmg = Math.min(DAMAGE_CAP, atk);
       options.push({
         id: `${physOwner}-${hi}`,
-        label: `⚔️ ${hero.name} — ${dmg}`,
+        label: `⚔️ ${hero.name} — ${ctx.estimateDamage(dmg, 'creature')}`,   // samt Minocrete
         description: atk > DAMAGE_CAP
           ? `Attack ${atk}, capped at ${DAMAGE_CAP}.`
           : `Attack ${atk}.`,
@@ -223,6 +223,8 @@ module.exports = {
     const [srcOwner, heroIdx] = heroKey.split('-').map(Number);
     const sourceHero = gs.players[srcOwner]?.heroes?.[heroIdx];
     if (!sourceHero?.name || !(sourceHero.hp > 0)) return false;
+    // Die Wahl eines eigenen Heroes für den Attack-Wert ist eine Heldenwahl: Party Crasher darf antworten (wie bei Infected Greatmaw, Spielgestalter 24.12.2026).
+    if (await engine._anlegeWahlNegiert(pi, srcOwner, heroIdx, ctx.card)) return false;
     const damage = Math.min(DAMAGE_CAP, sourceHero.atk || 0);
     if (!(damage > 0)) return false;
 

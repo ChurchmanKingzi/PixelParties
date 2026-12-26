@@ -41,6 +41,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { gruppiereZiele } = require('./_equip-stack-shared');
 // v685: Zeitmarke und Schwelle leben in `_turn-end-recency-shared` —
 // Heragas liest dieselbe Marke mit umgekehrtem Vorzeichen.
 const { lastTurnEndTick } = require('./_turn-end-recency-shared');
@@ -96,6 +97,7 @@ function collectTargets(engine, controllerIdx) {
 
     if (inst.zone === 'support') {
       if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero → kein „Nicht-Held"-Ziel
+      if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
       const sa = supportAbilityZiel(engine, inst);   // 25.10.: Ability in einer Support Zone = Ability-Stapel (ein Ziel, oberste Kopie)
       if (sa !== undefined) { if (sa) targets.push(sa); continue; }
       // "You cannot choose a Creature that was summoned since the end
@@ -130,7 +132,7 @@ function collectTargets(engine, controllerIdx) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({ id: areaTargetId(inst.owner, stapelPlatz), type: 'area',
         owner: inst.owner, heroIdx: -1, cardName: inst.name, _cardInstance: inst });
     } else if (inst.zone === 'surprise') {
@@ -142,7 +144,7 @@ function collectTargets(engine, controllerIdx) {
       if (spitze) targets.push(spitze);
     }
   }
-  return targets;
+  return gruppiereZiele(targets);   // Darion: ein Ziel je Stapelplatz, die Rueckfrage nennt alle Karten darin (auch Cloak of Edge)
 }
 
 /**

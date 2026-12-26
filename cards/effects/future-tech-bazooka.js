@@ -91,7 +91,6 @@ async function schiessen(ctx) {
     confirmClass: 'btn-danger',
     maxTotal: grenze,
     cancellable: true,
-    _skipPostTargetReactions: true,   // Kreaturen, kein Heldenschutz-Fenster
   });
   const ids = Array.isArray(wahl) ? wahl : (wahl ? [wahl] : []);
   if (ids.length === 0) return;                // „up to" — Ablehnen ist frei
@@ -101,7 +100,7 @@ async function schiessen(ctx) {
 
   // EIN Quellobjekt fuer alle Treffer — so erkennen Reaktionen und die
   // Effekt-Immunitaet den Schuss als EINEN Vorgang.
-  const quelle = { name: CARD_NAME, owner: pi, heroOwner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx };
+  const quelle = { name: CARD_NAME, owner: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
   let getroffen = 0;
   // ★ v1061 („Interference", Als Rulings 14.9.): EIN Einsatz, mehrere
   // Ziele — das ist ein Flaechenschlag. Die Klammer nimmt die ECHTE
@@ -110,6 +109,7 @@ async function schiessen(ctx) {
   // ★★ v1185: Klammer meldet die Kreaturen an das Anti-AoE-Fenster
   // (Deepsea Idol) — die Bazooka trifft ausschliesslich Creatures.
   await engine.beginAoeStrike(ids.length, {
+    nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
     creatures: ids
       .map(id => kandidaten.find(t => t.id === id)?.cardInstance)
       .filter(Boolean),
@@ -163,6 +163,7 @@ async function schiessen(ctx) {
 }
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe

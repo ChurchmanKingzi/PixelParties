@@ -63,6 +63,6 @@ module.exports = {
     if (!src || src.cardType !== 'Attack') return false;
 
     // Al, Welle 9 (Q18): auch bei 0 Kopien gilt „Stufe ≤ Anzahl“ (0 ≤ 0).
-    return (src.level || 0) <= kopien;   // stufe-ok: nur Attacks (cardType Attack), keine Spells
+    return engine.spellStufeImFlug(src, { owner: info.chooserIdx }) <= kopien;   // die aktuelle Stufe der Attack (Kappa Sword Slash, Ultimate Destroyer Punch)
   },
 };

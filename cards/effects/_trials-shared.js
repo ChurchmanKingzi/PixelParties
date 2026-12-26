@@ -105,13 +105,20 @@ function missingTrials(ps) {
  * Pruefung spielen? Nein, sobald diese Runde schon ein Attack oder
  * Spell gelaufen ist.
  */
-function trialTurnIsClean(gs, pi) {
+function trialTurnIsClean(gs, pi, cardName = null, engine = gs?._engineRef) {
   const ps = gs?.players?.[pi];
   if (!ps) return false;
+  // Als Folgezauber (Love Shot, You are the Chosen One!!!, Time Distortion …): die noch laufende Attack/der laufende Spell ist schon gespielt, auch wenn die Zähler erst danach steigen.
+  if (engine?.laeuftAktion?.(pi, { ausser: cardName, typen: ['Attack', 'Spell'] })) return false;
   if ((ps.attacksPlayedThisTurn || 0) > 0) return false;
-  const chaos = ps._chaosOhneSpell?.turn === gs.turn ? ps._chaosOhneSpell.n : 0;   // Chaos Magic zählt nicht als eigener Spell — es wird der gefundene (Spielgestalter 23.12.2026)
-  if ((ps.spellsPlayedThisTurn || 0) - chaos > 0) return false;
-  return true;
+  return gespielteSpells(gs, pi) === 0;
+}
+
+/** Wie viele Spells hat `pi` diesen Zug schon gespielt (auch negierte, Spielgestalter 23.12.2026)? Chaos Magic zählt nicht als eigener Spell — es wird der gefundene. */
+function gespielteSpells(gs, pi) {
+  const ps = gs?.players?.[pi];
+  const chaos = ps?._chaosOhneSpell?.turn === gs?.turn ? ps._chaosOhneSpell.n : 0;
+  return Math.max(0, (ps?.spellsPlayedThisTurn || 0) - chaos);
 }
 
 /**
@@ -133,5 +140,6 @@ module.exports = {
   hasPlayedTrial,
   missingTrials,
   trialTurnIsClean,
+  gespielteSpells,
   stampTrialLock,
 };

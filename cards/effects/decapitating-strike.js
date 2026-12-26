@@ -123,7 +123,7 @@ module.exports = {
     await engine.actionDestroyCard(
       { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) },
       inst,
-      { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, heldQuelle: { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) } },
+      { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true, meldeTreffer: true, heldQuelle: { name: CARD_NAME, owner: pi, controller: pi, ...(opts?._wirker || {}) } },
     );
     engine.log('decapitating_strike', {
       player: engine.gs.players[pi]?.username, target: inst.name,

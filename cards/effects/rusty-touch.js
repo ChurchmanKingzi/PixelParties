@@ -4,9 +4,9 @@
 //
 //  When the opponent plays an Artifact,
 //  chain this and negate it. The opponent
-//  still has to pay the Artifact's Gold cost
-//  (genau EINMAL — W19c: ein Reaktions-Artefakt hat
-//  seinen Preis beim Aktivieren schon bezahlt).
+//  still has to pay the Artifact's Gold cost —
+//  der Normalfall jeder Negation (Spielgestalter
+//  25.12.2026), den die Engine einmal bucht.
 //
 //  Animation: rust corrosion effect.
 // ═══════════════════════════════════════════
@@ -54,8 +54,6 @@ module.exports = {
 
   /**
    * Resolve: negate the Artifact below this link in the chain.
-   * Force the opponent to pay its Gold cost (normally negation
-   * skips gold deduction, but Rusty Touch overrides this).
    */
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {
     if (!chain || myIndex === undefined) return;
@@ -74,20 +72,6 @@ module.exports = {
       heroIdx: 0, zoneSlot: -1,
     });
     await engine._delay(500);
-
-    // Force-deduct the Artifact's gold cost BEFORE negating
-    const oppIdx = targetLink.owner;
-    const oppPs = gs.players[oppIdx];
-    // ★ W19c (Al: „Rusty Touch soll die Kosten nur einmal abziehen"): erzwungen wird NUR die Zahlung, die sonst ausfiele — die der
-    // Initialkarte (der Server bucht den Artefaktpreis erst NACH der Kette und nur ohne Negation). Ein Reaktions-Artefakt (Hand-/Bow-
-    // Pfeil, Arrow Slit …) hat seinen Preis beim Aktivieren schon bezahlt (`_rxPay`); ein zweiter Abzug wäre eine Doppelbuchung.
-    const goldCost = targetLink.isInitialCard ? (targetLink.goldCost || 0) : 0;
-    if (goldCost > 0 && oppPs) {
-      await engine._payCardCost(oppIdx, goldCost);
-      engine.log('rusty_touch_gold', {
-        player: oppPs.username, card: targetLink.cardName, gold: goldCost,
-      });
-    }
 
     // Negate the Artifact
     engine.negateChainLink(chain, targetIndex);

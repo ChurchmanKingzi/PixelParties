@@ -52,8 +52,7 @@ const SCHWELLE = 150;
 /** Aktuelle HP einer geopferten Kreatur — Instanz oder Schnappschuss. */
 function aktuelleHp(engine, opfer) {
   if (!opfer) return null;
-  const ausZaehler = opfer.counters?.currentHp;
-  if (Number.isFinite(ausZaehler)) return ausZaehler;
+  if (opfer.counters) return engine.creatureCurrentHp(opfer);   // auch geteilter Vorrat (Clone: die HP seines Heroes) und geänderte max HP
   // Manche Aufrufer reichen kreaturfoermige Nutzlasten durch (siehe
   // `runHooks`-Buchhaltung). Dann bleibt nur der gedruckte Wert.
   const cd = engine._getCardDB()[opfer.name];
@@ -86,18 +85,20 @@ module.exports = {
       const hp = aktuelleHp(engine, opfer);
       if (!Number.isFinite(hp) || hp <= 0) return;
       if (hp > SCHWELLE) return;
+      // Gutschrift (mit den HP von eben) erst, wenn das Opfer wirklich weg ist — ein gerettetes (Barrier of Undying, Great Immortal Hydra) löst nichts aus.
+      await engine.nachOpfer(opfer, async () => {
+        // ★ Grundregel (CARD_API): ein Effekt, der aus einem HOOK heraus
+        // feuert, streamt seine Karte an BEIDE Spieler.
+        await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
 
-      // ★ Grundregel (CARD_API): ein Effekt, der aus einem HOOK heraus
-      // feuert, streamt seine Karte an BEIDE Spieler.
-      await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
-
-      engine.actionPermAtk(hero, feld, heroIdx, hp, CARD_NAME);   // W54a: DAUERHAFT — gebucht in hero.permAtkDelta, ueberlebt Aufstieg/Abstieg
-      engine.log('atk_grant', { hero: hero.name, amount: hp, source: CARD_NAME });
-      engine.log('rakah_collect', {
-        player: gs.players[pi]?.username,
-        creature: opfer.name, amount: hp, newAtk: hero.atk,
+        engine.actionPermAtk(hero, feld, heroIdx, hp, CARD_NAME);   // W54a: DAUERHAFT — gebucht in hero.permAtkDelta, ueberlebt Aufstieg/Abstieg
+        engine.log('atk_grant', { hero: hero.name, amount: hp, source: CARD_NAME });
+        engine.log('rakah_collect', {
+          player: gs.players[pi]?.username,
+          creature: opfer.name, amount: hp, newAtk: hero.atk,
+        });
+        engine.sync();
       });
-      engine.sync();
     },
   },
 };

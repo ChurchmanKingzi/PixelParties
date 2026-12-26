@@ -21,7 +21,7 @@
 //    • „from your hand": nur Handkarten (der Filter gilt nur für die Beschwörung aus der Hand; Effekt-Beschwörungen aus Deck/Ablage laufen nicht über Zusatzaktionen).
 //    • „Cute" Creature = der Name enthält „Cute" als GANZES Wort (`_cute-shared.js`: `hasCuteInName`; „Cuteness Drone"/„Acute …" zählen nicht). Trägt der Held Cute Wings
 //      („All Creatures that Hero summons count as Cute"), zählt jede Creature, die er beschwört (`heroHasCuteWings`) — der Filter bekommt dafür den Träger als Kontext.
-//    • Mehrere Kronen: jede hat ihre eigene Ladung („once per turn" je Karte).
+//    • Mehrere Kronen: jede hat ihre eigene Ladung („once per turn" je Karte). An Future Tech Mecha Pilot Heinz zwei Ladungen je Zug (`zweiteLadung`).
 //
 //  ── ② DER NACHTEIL ──────────────────────────────────────────────────────
 //  „The equipped Hero cannot summon any Creatures except 'Cute' Creatures": Equip-Hook `canPlayCard` (wie bei Cute Princess Mary, nur an der Ausrüstung statt am Helden; die Krone
@@ -36,8 +36,9 @@
 // ═══════════════════════════════════════════
 
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
-const { hasCardType } = require('./_hooks');
+const { hasCardType, verlaesstSelbst } = require('./_hooks');
 const { hasCuteInName, heroHasCuteWings } = require('./_cute-shared');
+const { verdoppelt } = require('./_zweitlauf-shared');
 
 const CARD_NAME = 'Cute Crown';
 const ADDITIONAL_TYPE = 'cute_crown_summon';
@@ -80,13 +81,20 @@ function stempeln(ctx) {
 }
 
 /** Gewährt die Ladung, wenn der Besitzer am Zug ist und die Krone wirklich an einem Helden liegt. */
-function gewaehre(ctx) {
-  const engine = ctx._engine;
-  const inst = ctx.card;
+function gewaehre(engine, inst, pi) {
   if (!inst || inst.zone !== 'support' || inst.faceDown) return;
-  if (engine.gs.activePlayer !== ctx.cardOwner) return;
+  if (engine.gs.activePlayer !== pi) return;
   registerType(engine);
-  ctx.grantAdditionalAction(ADDITIONAL_TYPE);
+  inst.counters._kroneZug = engine.gs.turn;
+  engine.grantAdditionalAction(inst, ADDITIONAL_TYPE);
+  zweiteLadung(engine, inst);
+}
+
+/** Future Tech Mecha Pilot Heinz: „The once per turn effects of Artifacts equipped to this Hero trigger a second time." (Spielgestalter 24.12.2026) — eine zweite Ladung je Zug, auch wenn er erst mitten im Zug wirksam wird. */
+function zweiteLadung(engine, inst) {
+  if (inst.counters._kroneZweite === engine.gs.turn || !verdoppelt(engine, inst)) return;
+  inst.counters._kroneZweite = engine.gs.turn;
+  inst.counters.aaGrants[ADDITIONAL_TYPE] = (inst.counters.aaGrants[ADDITIONAL_TYPE] || 0) + 1;
 }
 
 module.exports = {
@@ -107,25 +115,35 @@ module.exports = {
     return this.canPlayCard(engine.gs, seite, heroIdx, cardData, engine);
   },
 
+  /** Der Träger ist erst mitten im Zug nutzbar geworden (Golden Apple, dauerhafte Übernahme, aufgetaut): die Ladung dieses Zuges nachreichen (`_zusatzaktionenNachgewaehren`). */
+  nachgewaehren(engine) {
+    const { gs } = engine, pi = gs.activePlayer;
+    for (const inst of engine.cardInstances) {
+      if (inst.name !== CARD_NAME || inst.zone !== 'support' || inst.faceDown) continue;
+      const schonGewaehrt = inst.counters?._kroneZug === gs.turn;
+      if (schonGewaehrt && (inst.counters._kroneZweite === gs.turn || !inst.counters.aaGrants)) continue;
+      const seite = engine.physicalSide(inst), hero = gs.players[seite]?.heroes?.[inst.heroIdx];
+      if (hero?.name && hero.hp > 0 && engine.heroSideOf(seite, hero) === pi) schonGewaehrt ? zweiteLadung(engine, inst) : gewaehre(engine, inst, pi);
+    }
+  },
+
   hooks: {
     onPlay: (ctx) => {
       if (ctx.playedCard && ctx.playedCard.id !== ctx.card.id) return;   // nur das eigene Anlegen, nicht jedes Ausspielen
       stempeln(ctx);
       registerType(ctx._engine);
-      gewaehre(ctx);
+      gewaehre(ctx._engine, ctx.card, ctx.cardOwner);
     },
-    onGameStart: (ctx) => { stempeln(ctx); registerType(ctx._engine); gewaehre(ctx); },   // schon beim Start angelegte Krone (Puzzle): Ladung für den ersten Zug
+    onGameStart: (ctx) => { stempeln(ctx); registerType(ctx._engine); gewaehre(ctx._engine, ctx.card, ctx.cardOwner); },   // schon beim Start angelegte Krone (Puzzle): Ladung für den ersten Zug
     onCardEnterZone: (ctx) => {
       if (ctx.enteringCard?.id === ctx.card?.id) stempeln(ctx);   // auch ein Platzieren/Bewegen ohne Ausspielen (Bounce, Austausch)
     },
     onTurnStart: (ctx) => {
       if (!ctx.isMyTurn) return;
-      gewaehre(ctx);
+      gewaehre(ctx._engine, ctx.card, ctx.cardOwner);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      if (!ctx.leavingCard && (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot)) return;
+      if (!verlaesstSelbst(ctx)) return;
       // Die Ladung geht mit der Krone.
       ctx.expireAdditionalAction();
     },

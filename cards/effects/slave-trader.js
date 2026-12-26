@@ -21,6 +21,9 @@
 //    • tauglicher Beschwörer (lebendig, nicht Frozen/Stunned/Webbed/Bound/Negated, Level-/Schulanforderung der Karte erfüllt, keine
 //      Beschwörungs-/Aktionssperre), eine freie Zone, die Karte darf aus einem Stapel beschworen werden (keine Artifact Creatures, nichts
 //      „nur aus der Hand") und erfüllt ihre eigenen Bedingungen (`canSummon`) — dieselbe Prüfung wie Pinta.
+//      Darf nichts das Deck verlassen (Knight of Kings [B]), scheitert es ohne Zonenfrage.
+//    • Nennt die Creature ihren Ort selbst (Skript-Feld `ortsZonen`: Stowaway, Chilly Wizard = jeder Hero; Plant Golem, Elusive Hind, Hot Skull Potato = Hero des Gegners),
+//      stehen DIESE Zonen zur Wahl; die Wahl geht als Hinweis (`gs._chillyWizardHint`, wie beim Ziehen aufs Brett) an ihr `onPlay`.
 //    • Mehrere mögliche Zonen: der Spieler wählt bei liegender Karte (Zonenwahl, nicht abbrechbar); genau eine → direkt. Dann fliegt die Karte aus der Mitte
 //      auf den Platz und wird beschworen.
 //    • Kein Platz / unbeschwörbar / Beschwörung scheitert („Otherwise") → der Spieler legt die Karte oben oder unten auf das Deck (sie liegt dabei in der
@@ -53,7 +56,7 @@ const kosten = makeDiscardCostSummon({
 /** Zonen (aller kontrollierten Helden), in die `name` JETZT als Zusatzaktion beschworen werden könnte — leer = „if possible" scheitert. */
 function moeglicheZonen(engine, pi, name) {
   const cd = engine._getCardDB()[name];
-  if (!cd || !hasCardType(cd, 'Creature')) return [];
+  if (!cd || !hasCardType(cd, 'Creature') || !engine.pileOutAllowed(pi, 'deck', { source: CARD_NAME })) return [];
   if (!isSummonablePileCreature(cd, name)) return [];
   if (loadCardEffect(name)?.summonOnlyFromHand) return [];
   return eligibleSummonZones(engine, pi, name, { nachKontrolle: true, alsAktion: true })
@@ -99,14 +102,21 @@ module.exports = {
     try {
       // „immediately summon it as an additional Action with any of your Heroes, if possible." — genau eine Zone → direkt; mehrere → der Spieler wählt.
       const zonen = moeglicheZonen(engine, pi, top);
-      let ziel = zonen.length === 1 ? zonen[0] : null;
-      if (!ziel && zonen.length > 1) {
+      const orte = zonen.length ? (loadCardEffect(top)?.ortsZonen?.(engine, pi, top) || []).map(z => ({ ...z, owner: z.ownerIdx })) : [];
+      const auswahl = orte.length ? orte : zonen;
+      let ziel = auswahl.length === 1 ? auswahl[0] : null;
+      if (auswahl.length > 1) {
         const wahl = await engine.promptGeneric(pi, {
           type: 'zonePick', title: CARD_NAME,
-          description: `Summon ${top} with which of your Heroes? (as an additional Action)`,
-          zones: zonen, cancellable: false, heroShortcut: false,
+          description: orte.length ? `Summon ${top} into which Support Zone? (as an additional Action)` : `Summon ${top} with which of your Heroes? (as an additional Action)`,
+          zones: auswahl, cancellable: false, heroShortcut: false,
+          _gegnerseite: orte.length > 0 && !!loadCardEffect(top)?.cpuMeta?.preferOpponentSupportZone,
         });
-        ziel = zonen.find(z => z.heroIdx === wahl?.heroIdx && z.slotIdx === wahl?.slotIdx && (z.owner ?? pi) === (wahl?.owner ?? pi)) || zonen[0];
+        ziel = auswahl.find(z => z.heroIdx === wahl?.heroIdx && z.slotIdx === wahl?.slotIdx && (z.owner ?? pi) === (wahl?.owner ?? pi)) || auswahl[0];
+      }
+      if (ziel && orte.length) {   // gewählt ist der Ort, beschworen wird über einen eigenen Hero
+        (engine.gs._chillyWizardHint || (engine.gs._chillyWizardHint = {}))[pi] = { ownerIdx: ziel.owner, heroIdx: ziel.heroIdx, slotIdx: ziel.slotIdx };
+        ziel = zonen.find(z => z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx && (z.owner ?? pi) === ziel.owner) || zonen[0];
       }
       if (ziel && oberste(engine, pi) === top) {
         const feld = ziel.owner ?? pi;
@@ -125,6 +135,7 @@ module.exports = {
       // „Otherwise, put it on top or bottom of your deck (your choice)."
       if (!beschworen?.inst && oberste(engine, pi) === top) lage = await obenOderUnten(engine, pi, top, { source: CARD_NAME });
     } finally {
+      if (engine.gs._chillyWizardHint) delete engine.gs._chillyWizardHint[pi];
       // Liegt die Karte noch in der Mitte (nicht beschworen, auch wenn oben etwas schiefging), fliegt sie zurück ins Deck.
       if (!freigegeben) await gibFrei(engine, pi, key, top, { dest: 'deck' });
     }
@@ -137,6 +148,10 @@ module.exports = {
   cpuResponse(engine, kind, payload) {
     const r = kosten.cpuResponse(engine, kind, payload);
     if (r !== undefined) return r;
+    if (kind === 'generic' && payload?.title === CARD_NAME && payload.type === 'zonePick' && payload._gegnerseite) {   // Stowaway & Co.: lieber zum Gegner
+      const z = (payload.zones || []).find(x => x.owner !== engine._cpuPlayerIdx);
+      return z ? { owner: z.owner, heroIdx: z.heroIdx, slotIdx: z.slotIdx } : undefined;
+    }
     if (kind !== 'generic' || !payload || payload.title !== CARD_NAME || payload.type !== 'confirm') return undefined;
     if (payload._topOrBottom) {
       const pi = engine._cpuPlayerIdx;

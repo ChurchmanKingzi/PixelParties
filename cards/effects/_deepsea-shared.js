@@ -187,34 +187,16 @@ function clearSwapInheritedStatus(inst) {
  * @param {string} [opts.excludeInstId] - Skip this instance (self-exclude when
  *   deciding if the card being placed qualifies as a bounce target).
  */
-/**
- * ★ W21a (Al, 20.10.2026, Frage 2 aus W20c): darf `pi` in die Zonen des Helden (`side`, `hi`) PLATZIEREN (Deepsea-Tausch)? Der Kontrolleur ja; der BESITZER eines
- * abgegebenen Helden bei temporaerer Kontrolle weiter ja, bei dauerhafter nicht (`engine.zonenRechtAmHeld`). Eine fremde Spalte ohne Kontrolle: nein (wie bisher).
- */
-function _darfHierPlatzieren(engine, pi, side, hi) {
-  const hero = engine.gs.players[side]?.heroes?.[hi];
-  if (engine.heroSideOf(side, hero) === pi) return true;
-  return side === pi && engine.zonenRechtAmHeld(pi, side, hi);
-}
-
 function getBounceableDeepseaCreatures(engine, playerIdx, opts = {}) {
-  const gs = engine.gs;
-  const ps = gs.players[playerIdx];
-  if (!ps) return [];
+  // ★ Spielgestalter 24.12.2026: „Deepsea-Creatures sind komplett Hero-unabhängig — derjenige, der eine gegebene Deepsea-Creature kontrolliert, darf sie austauschen!" Es zählt nur die
+  // Kontrolle der KREATUR (auch geliehen oder gestohlen), nie die des Heroes, unter dem sie liegt. `heroOwner` im Eintrag = Brettseite des Platzes. Eigene Seite zuerst.
   const out = [];
-  // Styx 28.9.: geliehene Helden der Gegenspalte. Durchsucht werden die
-  // Plaetze ALLER Helden, die `playerIdx` gerade kontrolliert (eigene
-  // Spalte ohne die vom Gegner uebernommenen, plus die uebernommenen der
-  // Gegenspalte). `heroOwner` im Eintrag = physische Seite des Platzes.
-  for (let side = 0; side < (gs.players || []).length; side++) {
-    const sps = gs.players[side];
-    if (!sps) continue;
-    for (let hi = 0; hi < (sps.heroes || []).length; hi++) {
-      if (!_darfHierPlatzieren(engine, playerIdx, side, hi)) continue;
-      for (let si = 0; si < kreaturZonenZahl(sps.supportZones?.[hi]); si++) {
+  for (const side of [playerIdx, ...engine.gs.players.map((_, i) => i).filter(i => i !== playerIdx)]) {
+    const zonen = engine.gs.players[side]?.supportZones || [];
+    for (let hi = 0; hi < zonen.length; hi++) {
+      for (let si = 0; si < kreaturZonenZahl(zonen[hi]); si++) {
         const inst = _bounceableAt(engine, playerIdx, side, hi, si);
-        if (!inst) continue;
-        if (opts.excludeInstId && inst.id === opts.excludeInstId) continue;
+        if (!inst || (opts.excludeInstId && inst.id === opts.excludeInstId)) continue;
         out.push({ inst, heroIdx: hi, slotIdx: si, cardName: inst.name, heroOwner: side });
       }
     }
@@ -222,13 +204,7 @@ function getBounceableDeepseaCreatures(engine, playerIdx, opts = {}) {
   return out;
 }
 
-/**
- * Bewohner des Platzes (side, hi, si), falls er eine bounce-bare
- * Deepsea-Kreatur ist, die `pi` kontrolliert — sonst null. Prueft NICHT,
- * wer den Helden kontrolliert (das tun die Aufrufer).
- * Styx 28.9.: geliehene Helden der Gegenspalte — `side` ist die
- * physische Seite des Platzes, die Kreatur gehoert `pi`.
- */
+/** Bewohner des Platzes (Brettseite `side`, `hi`, `si`), falls er eine tauschbare Deepsea-Kreatur ist, die `pi` kontrolliert — sonst null. */
 function _bounceableAt(engine, pi, side, hi, si) {
   const gs = engine.gs;
   const slot = (gs.players[side]?.supportZones?.[hi] || [])[si] || [];
@@ -236,14 +212,8 @@ function _bounceableAt(engine, pi, side, hi, si) {
   if (engine.handZugangGesperrt(pi)) return null;   // „cannot … add cards to your hand": keine Rücknahme, also kein Tausch
   // W17a (Al, 19.10.2026): Ersetzen nur in Zonen mit exakt EINER Karte (Alice-Stapel: die Zone wird durch eine Rueckgabe nicht frei).
   if (!engine.zoneFreiNachKostenzahlung(side, hi, si)) return null;
-  const inst = engine.cardInstances.find(c =>
-    c.owner === side &&
-    (c.controller ?? c.owner) === pi &&
-    c.zone === 'support' &&
-    c.heroIdx === hi &&
-    c.zoneSlot === si
-  );
-  if (!inst) return null;
+  const inst = engine.kreaturAnBrett(side, hi, si);
+  if (!inst || inst.faceDown || inst._deathResolved || engine.kontrolleurVon(inst) !== pi) return null;
   if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) return null;
   // Blackport Soldier #55: „unaffected by your other cards and effects" — das Zurücknehmen durch die eigene Beschwörung ist eine solche Wirkung.
   if (typeof engine._boardGuardsCreatureOwn === 'function' && engine._boardGuardsCreatureOwn(inst, pi, { owner: pi })) return null;
@@ -287,10 +257,12 @@ function hasBounceableDeepsea(gs, playerIdx) {
  *
  * @param {object} [opts] - { animationType } ueberschreibt das Bild
  *   der Ruecknahme (Standard: `deep_sea_bubbles`); `flugStil` setzt den Client-Flugstil des Rueckflugs.
- * @returns {Promise<{ returned: boolean }>}
+ * @returns {Promise<{ returned: boolean, aufHand?: boolean }>} `aufHand` = sie kam wirklich auf die Hand (false: gelöscht statt zurückgegeben — Ankhota, Bottomless Sand Hole, Vampire on Fire —
+ *   oder ein Token): daran hängt „If you do, …".
  */
 async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) {
-  if (!inst || inst.zone !== 'support') return { returned: false };
+  if (!inst || inst.zone !== 'support' || inst._deathResolved || !engine.cardInstances.includes(inst)) return { returned: false };   // inzwischen vom Brett (ausgetragen oder gerade besiegt, ihre Karte liegt schon im Stapel): kein zweites Mal
+  engine.leiheBeenden?.(inst);   // mitten in einem geliehenen Effekt (Singing …): sie geht auf die Hand ihres Kontrolleurs, nicht des Nutzers
   const gs = engine.gs;
   // Styx 28.9.: geliehene Helden der Gegenspalte. Eine ueber einen
   // uebernommenen Helden beschworene Kreatur steht physisch auf
@@ -399,11 +371,14 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
 
   // Add to hand.
   if (!ps.hand) ps.hand = [];
-  if (!engine.tokenAbgang(inst)) {   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
+  const istToken = engine.tokenAbgang(inst);
+  if (!istToken) {   // W5a: Token verschwindet (echte Karte darunter wird gelöscht), kommt nie auf die Hand
     const _besitzer = engine.kartenBesitzerVon(inst);
     // Welle 12: Handindex-Sperren (Lawn Gnome) wandern mit · W64c: bleibt Eigentum des Besitzers (Platzmarke), auch wenn der Kontrolleur nicht der Besitzer ist
     await engine.handZugangFenster(ps, cardName, { vonInst: inst, source: sourceName, quelleSeite: opts.sourceOwner, ...(_vampir ? { flugVorab: true } : {}), ...(_besitzer !== ownerIdx ? { originalOwner: _besitzer } : {}) });
   }
+
+  const aufHand = !istToken && !inst._ankhotaGeloescht;
 
   engine.log('deepsea_return_to_hand', {
     player: ps.username, card: cardName, by: sourceName,
@@ -426,7 +401,7 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
     opts.batch.push({ ownerIdx, cardName, inst, heroIdx, slotIdx, seite, returnedBy: opts.sourceOwner });
     engine.sync();
     await engine._delay(250);
-    return { returned: true };
+    return { returned: true, aufHand };
   }
 
   // Custom hook fired specifically for "cards returned to hand from board"
@@ -447,12 +422,13 @@ async function returnSupportCreatureToHand(engine, inst, sourceName, opts = {}) 
     by: sourceName, _skipReactionCheck: true,
   });
 
-  // Untrack the instance — hand uses names only.
+  // Untrack the instance — hand uses names only. `zone` mitnehmen: wer das Objekt noch als Ziel hält (die Attack, zu der Racket Arrow gespielt wurde), darf es nicht mehr auf dem Brett wähnen.
   engine._untrackCard(inst.id);
+  inst.zone = 'hand';
 
   engine.sync();
   await engine._delay(250);
-  return { returned: true };
+  return { returned: true, aufHand };
 }
 
 /**
@@ -473,7 +449,7 @@ async function fireReturnedBatch(engine, batch, sourceName) {
       by: sourceName, _skipReactionCheck: true,
     });
   }
-  for (const e of batch) engine._untrackCard(e.inst.id);
+  for (const e of batch) { engine._untrackCard(e.inst.id); e.inst.zone = 'hand'; }
 }
 
 // ─── The signature bounce-place flow ────────
@@ -498,6 +474,13 @@ async function fireReturnedBatch(engine, batch, sourceName) {
  *
  * @returns {Promise<boolean>} true = proceed with normal summon; false = consumed or cancelled
  */
+/** Infected Squirrel: die Sperre gilt, sobald die eingetauschte Creature liegt — ihr eigener Einsatz-Effekt (Deepsea Bats) beschwört nichts mehr (Entscheidung 201, Spielgestalter 26.12.2026). */
+function squirrelSperre(engine, pi, by, bouncedName) {
+  const ps = engine.gs.players[pi];
+  ps.summonLocked = true;
+  engine.log('infected_squirrel_lock', { player: ps.username, by, bouncedFrom: bouncedName });
+}
+
 async function tryBouncePlace(ctx) {
   const engine = ctx._engine;
   const gs = engine.gs;
@@ -627,9 +610,8 @@ async function tryBouncePlace(ctx) {
 
   // Infected Squirrel clause: its card text permits same-turn bouncing
   // in exchange for summon-locking the player for the rest of the
-  // turn. Flag the lock now (applied AFTER placement completes so the
-  // incoming Deepsea Creature itself isn't blocked by the very lock
-  // its bounce-place caused). The flag is consumed by the standard
+  // turn. Flag the lock now (applied as soon as the incoming Creature
+  // has landed, before its on-summon effect: `squirrelSperre`). The flag is consumed by the standard
   // ps.summonLocked gate in the server's creature-play handler.
   const lockSummonsAfter =
     !!loadCardEffect(bouncedName)?.locksSummonsWhenBouncedSameTurn &&
@@ -677,39 +659,8 @@ async function tryBouncePlace(ctx) {
   // refactor or shared-state accident can leak status across a swap.
   clearSwapInheritedStatus(newInst);
 
-  // (C) Splice the new card from the player's hand immediately. The
-  //     server's creature-play handler marked it via `_resolvingCard`
-  //     BEFORE beforeSummon ran, so we find the exact copy that was
-  //     being played and remove it. That keeps the hand count in sync
-  //     and increments the standard scTracking counter the server's
-  //     commitHandRemoval would otherwise increment. Clearing
-  //     _resolvingCard makes commitHandRemoval a no-op downstream.
-  //     Capture the hand index BEFORE splicing — used as the source
-  //     coordinate for the hand→support pile-transfer animation so the
-  //     inbound flying card originates where the card sat in hand.
-  let newCardFromHandIdx = -1;
-  if (ps._resolvingCard && ps._resolvingCard.fromCreation) {
-    // ★ 12.11.: die gespielte Kopie stammt aus Crestinas Vorrat (Extra-Hand) — dort entnehmen, nicht eine gleichnamige Handkarte.
-    const vi = require('./_hand-resolve').getResolvingHandIndex(ps);
-    if (vi >= 0 && (ps.creationZone || [])[vi] === ps._resolvingCard.name) {
-      newCardFromHandIdx = vi;
-      engine._rxAbgang(ps, { liste: ps.creationZone, ausVorrat: true, idx: vi });
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  } else if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0, handRemoveIdx = -1;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { handRemoveIdx = i; break; } }
-    }
-    if (handRemoveIdx >= 0) {
-      newCardFromHandIdx = handRemoveIdx;
-      engine.takeFromPileSync(ps, 'hand', handRemoveIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
+  // (C) Die gespielte Kopie verlässt die Hand JETZT (ihr Platz ist der Startpunkt des Flugs); in einer Sofortaktion hat der Aufrufer sie schon entnommen.
+  const newCardFromHandIdx = engine.gespielteCreatureVonDerHand(pi, cardName);
 
   // (D) Push the bounced Creature's NAME onto the hand.
   if (!ps.hand) ps.hand = [];
@@ -798,6 +749,7 @@ async function tryBouncePlace(ctx) {
   // which would swallow the new Creature's own onPlay. Deepsea swap
   // explicitly supports placing into dead-hero zones, so the on-summon
   // effect MUST still fire.
+  if (lockSummonsAfter) squirrelSperre(engine, pi, cardName, bouncedName);
   const bouncedHero = gs.players[seite]?.heroes?.[bouncedHeroIdx];   // Styx 28.9.
   const landedOnDeadHero = !bouncedHero?.name || bouncedHero.hp <= 0;
   await engine.runHooks('onPlay', {
@@ -814,17 +766,6 @@ async function tryBouncePlace(ctx) {
     enteringCard: newInst, toZone: 'support', toHeroIdx: bouncedHeroIdx,
     _bypassDeadHeroFilter: landedOnDeadHero,
   });
-
-  // Apply Infected Squirrel's summon-lock penalty AFTER the replacement
-  // has fully landed. Set on the player so every subsequent creature
-  // play/placement this turn fizzles via the standard `ps.summonLocked`
-  // check. Reset automatically at turn-start like other per-turn flags.
-  if (lockSummonsAfter) {
-    ps.summonLocked = true;
-    engine.log('infected_squirrel_lock', {
-      player: ps.username, by: cardName, bouncedFrom: bouncedName,
-    });
-  }
 
   engine.sync();
   return false;
@@ -951,9 +892,9 @@ async function landeNachBounce(ctx, data) {
   const cardName = ctx.cardName;
   const { heroIdx, seite, bouncedName, bouncedLevel, lockSummonsAfter } = data;
   const fps = gs.players[seite];
-  // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch. ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit GLEICHNAMIGER
-  // Creature (auch der gehaltene Platz selbst) ist Landeplatz, vor der ersten leeren (W63a) — und die Karte stapelt sich dort (`zoneEintragen`).
-  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, seite, heroIdx, data.slotIdx, cardName, pi);
+  // Im Fenster belegt worden: das Platzieren entfällt („into the same Support Zone", Spielgestalter 25.12.2026). ★ Al 18.12.2026 (Alice-Teilung): hält der gehaltene Platz
+  // nur GLEICHNAMIGE Creatures, ist er Landeplatz — und die Karte stapelt sich dort (`zoneEintragen`).
+  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, seite, heroIdx, data.slotIdx, cardName, pi, true);
   if (slotIdx < 0) { if (lockSummonsAfter) ps.summonLocked = true; return false; }
 
   // (B) neue Kreatur in den Platz, frische Instanz.
@@ -968,30 +909,8 @@ async function landeNachBounce(ctx, data) {
   newInst.counters._bouncedFromLevel = bouncedLevel;
   clearSwapInheritedStatus(newInst);
 
-  // (C) Entnahme der gespielten Kopie aus der Hand (`_resolvingCard`, nth-Treffer; die zurueckgegebene Karte liegt am Ende).
-  let newCardFromHandIdx = -1;
-  if (ps._resolvingCard && ps._resolvingCard.fromCreation) {
-    // ★ 12.11.: die gespielte Kopie stammt aus Crestinas Vorrat (Extra-Hand) — dort entnehmen, nicht eine gleichnamige Handkarte.
-    const vi = require('./_hand-resolve').getResolvingHandIndex(ps);
-    if (vi >= 0 && (ps.creationZone || [])[vi] === ps._resolvingCard.name) {
-      newCardFromHandIdx = vi;
-      engine._rxAbgang(ps, { liste: ps.creationZone, ausVorrat: true, idx: vi });
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  } else if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0, handRemoveIdx = -1;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { handRemoveIdx = i; break; } }
-    }
-    if (handRemoveIdx >= 0) {
-      newCardFromHandIdx = handRemoveIdx;
-      engine.takeFromPileSync(ps, 'hand', handRemoveIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
+  // (C) Entnahme der gespielten Kopie aus der Hand (die zurueckgegebene Karte liegt am Ende).
+  const newCardFromHandIdx = engine.gespielteCreatureVonDerHand(pi, cardName);
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName, from: 'hand', to: 'support',
     fromHandIdx: newCardFromHandIdx,
@@ -1011,6 +930,7 @@ async function landeNachBounce(ctx, data) {
   });
   engine.sync();
 
+  if (lockSummonsAfter) squirrelSperre(engine, pi, cardName, bouncedName);
   const bouncedHero = gs.players[seite]?.heroes?.[heroIdx];
   const landedOnDeadHero = !bouncedHero?.name || bouncedHero.hp <= 0;
   await engine.runHooks('onPlay', {
@@ -1024,12 +944,6 @@ async function landeNachBounce(ctx, data) {
     enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx,
     _bypassDeadHeroFilter: landedOnDeadHero,
   });
-  if (lockSummonsAfter) {
-    ps.summonLocked = true;
-    engine.log('infected_squirrel_lock', {
-      player: ps.username, by: cardName, bouncedFrom: bouncedName,
-    });
-  }
   engine.sync();
   return false;   // wie der alte Tausch: Platzierung ist erledigt (`_placementConsumedByCard`), der Server platziert nicht selbst
 }
@@ -1077,8 +991,11 @@ function inherentActionIfBounceable(gs, pi, heroIdx, engine, opts) {
 inherentActionIfBounceable.platzieren = true;
 
 function canBypassLevelReqIfBounceable(gs, pi, heroIdx, cardData, engine) {
+  if (engine?._leererPlatz) return false;   // Ziel ist eine leere Zone: eine gewöhnliche Beschwörung, kein Tausch
   return getBounceableDeepseaCreatures(engine, pi).length > 0;
 }
+// Die Ausnahme gilt nur auf dem Platz eines Bewohners („into the same Support Zone"); in eine leere Zone beschwört wie immer nur ein handlungsfähiger Hero mit der Stufe (`engine._nurTauschplatz`).
+canBypassLevelReqIfBounceable.nurTauschplatz = true;
 
 /**
  * Free-zone bypass: a Deepsea Creature should be listed as playable on
@@ -1088,6 +1005,7 @@ function canBypassLevelReqIfBounceable(gs, pi, heroIdx, cardData, engine) {
  * in the drag). Consulted from engine.getHeroPlayableCards.
  */
 function canBypassFreeZoneIfBounceable(gs, pi, heroIdx, cardData, engine) {
+  if (engine?._leererPlatz) return false;
   return getBounceableDeepseaCreatures(engine, pi).length > 0;
 }
 
@@ -1099,13 +1017,12 @@ function canBypassFreeZoneIfBounceable(gs, pi, heroIdx, cardData, engine) {
  */
 function canPlaceOnOccupiedSlotIfBounceable(gs, pi, heroIdx, slotIdx, engine, heroOwner = pi) {
   if (!engine) return false;
-  // Styx 28.9.: geliehene Helden der Gegenspalte. `heroOwner` = physische
-  // Seite des Zielplatzes; der Held dort muss von `pi` kontrolliert werden.
-  if (!_darfHierPlatzieren(engine, pi, heroOwner, heroIdx)) return false;   // W21a: Besitzer bei temporaerer Kontrolle ja, dauerhaft nein
+  // `heroOwner` = physische Seite des Zielplatzes (Kontrolle der KREATUR genügt).
   // "Not summoned this turn" / Infected-Squirrel-Ausnahme / Kontrolle —
   // alles in `_bounceableAt` (dieselbe Pruefung wie die Aufzaehlung).
   return !!_bounceableAt(engine, pi, heroOwner, heroIdx, slotIdx);
 }
+canPlaceOnOccupiedSlotIfBounceable.heldenUnabhaengig = true;   // `validateActionPlay`: weder Kontrolle noch Stufe des Heroes dieses Platzes zählt
 
 /**
  * Client highlight data: return the list of occupied Support slots on
@@ -1197,15 +1114,18 @@ async function promptOptionalOnSummon(ctx, title, message, opts = {}) {
  *  keine (Als Ruling 9.10.) und bleiben dann draussen.
  *  `opts.heldenZonen` (Shapeshift, Deepsea Castle, „a Creature in one of your Heroes' Support Zones"; Spielgestalter 22.12.2026): es zählt, wessen HELD die Zone hält — auch ein
  *  übernommener Gegnerheld samt der Kreaturen, die dort stehen; nicht: die Zonen eines abgetretenen eigenen oder eines fremden Helden und die von Charme Lv3
- *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris). */
+ *  („its Support Zones are unaffected", `heroZonenGeschuetzt`). Fremde Kreaturen darin nur, wenn mein Effekt sie treffen und auf meine Hand legen darf (Boris).
+ *  `opts.waehlt` (Shapeshift: „Choose a Creature …"): Thicket („cannot be chosen") schließt sie aus. Deepsea Castle („add a Creature … to their hand"), die Deepsea-Tausche und Slippery Ice/Skates
+ *  sagen nicht „choose" — dort zählt Thicket nicht (Spielgestalter 24.12.2026). */
 function ownSupportCreatures(engine, pi, opts = {}) {
   const { hasCardType, isArtifactCreature } = require('./_hooks');
   const cardDB = engine._getCardDB();
   const out = [];
   if (opts.heldenZonen && engine.handZugangGesperrt(pi)) return out;   // Shapeshift, Deepsea Castle nehmen auf die Hand zurück: unter einer Hand-Sperre geht das nicht
   for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support') continue;
+    if (inst.zone !== 'support' || inst._deathResolved) continue;   // besiegt: hängt nur bis zum Ende ihrer Todes-Zuhörer noch an der Zone (Call of the Deepsea)
     if (inst.faceDown) continue;
+    if (opts.waehlt && inst.counters?.untargetable_all && !engine.nieUnzielbar(inst)) continue;
     if (opts.heldenZonen) {
       const seite = engine.physicalSide(inst);
       if (engine.kontrolleurVonHeld(seite, inst.heroIdx) !== pi || engine.heroZonenGeschuetzt(seite, inst.heroIdx)) continue;
@@ -1294,6 +1214,41 @@ function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
 }
 
 /**
+ * Handplätze (und Plätze in Crestinas Vorrat), deren Kopie als Ersatz taugt: `replacements` nennt nur Namen, gleichnamige Kopien können verschiedene Stufen haben (Rocky Slime senkt genau eine).
+ * @returns {{hand:number[], vorrat:number[]}}
+ */
+function swapPlaetze(engine, pi, replacements, maxLevel) {
+  const ps = engine.gs.players[pi];
+  const cardDB = engine._getCardDB();
+  const namen = new Set(replacements.map(r => r.name));
+  const taugt = (n, opts) => namen.has(n) && engine.effectiveCardLevel(cardDB[n], pi, opts) <= maxLevel;
+  return {
+    hand: (ps?.hand || []).map((n, i) => (taugt(n, { handIdx: i }) ? i : -1)).filter(i => i >= 0),
+    vorrat: engine.isCreationZoneUsable(pi) ? (ps.creationZone || []).map((n, i) => (taugt(n, {}) ? i : -1)).filter(i => i >= 0) : [],
+  };
+}
+
+/** Die im Handwähler (`pickHandCard`) gewählte Kopie: `{ name, kopie }` für `atomicSwap`, `null` = keine zulässige Wahl. */
+function gewaehlteKopie(engine, pi, rpick, plaetze) {
+  const ps = engine.gs.players[pi];
+  if (!rpick || rpick.cancelled) return null;
+  if (rpick.fromCreation) {
+    return plaetze.vorrat.includes(rpick.handIndex) && ps.creationZone[rpick.handIndex] ? { name: ps.creationZone[rpick.handIndex], kopie: { ausVorrat: true } } : null;
+  }
+  const idx = plaetze.hand.includes(rpick.handIndex) && (!rpick.cardName || ps.hand[rpick.handIndex] === rpick.cardName)
+    ? rpick.handIndex : plaetze.hand.find(i => ps.hand[i] === rpick.cardName);
+  return idx == null ? null : { name: ps.hand[idx], kopie: { inst: engine._findHandInstanceAt(pi, idx) } };
+}
+
+/** Quelle der gewählten Kopie JETZT (Kosten können die Hand verschoben haben); ohne Angabe wie immer `_rxQuelleFuer`. */
+function kopieQuelle(engine, pi, name, kopie) {
+  const ps = engine.gs.players[pi];
+  if (kopie?.ausVorrat) { const vi = (ps.creationZone || []).indexOf(name); if (vi >= 0) return { liste: ps.creationZone, ausVorrat: true, idx: vi }; }
+  if (kopie?.inst) { const hi = engine.handPlatzVon(pi, name, kopie.inst); if (hi >= 0) return { liste: ps.hand, ausVorrat: false, idx: hi }; }
+  return engine._rxQuelleFuer(ps, name);
+}
+
+/**
  * Atomic creature swap. Mirrors the Deepsea bounce-place gesture:
  * bounced creature flies support → hand, new creature flies hand →
  * support in a single engine.sync() so the cards visually cross.
@@ -1301,11 +1256,13 @@ function eligibleSwapReplacements(engine, pi, bouncedInst, maxLevel) {
  * The caller has already validated the pick; this function doesn't
  * re-check level / name gates.
  *
+ * `kopie` (aus `gewaehlteKopie`): genau diese Hand- bzw. Vorratskopie wird eingetauscht.
+ *
  * `null` = nicht getauscht, nichts bezahlt (gesperrt oder Kosten der neuen Creature abgebrochen). `{ negiert: true }` = die Rücknahme wurde negiert, es bleibt alles stehen.
  * `{ platzierungNegiert: true }` = die alte Creature ist auf der Hand, die neue wurde negiert (Off Duty).
  * @returns {Promise<{newInst:object, bouncedLevel:number}|null>}
  */
-async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
+async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName, kopie = null) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps) return null;
@@ -1334,7 +1291,7 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   // Styx 28.9.: geliehene Helden der Gegenspalte. `ownSupportCreatures`
   // liefert auch Kreaturen, die `pi` auf der Gegenspalte kontrolliert —
   // Brett = `seite` (physisch), Hand/Kosten = `pi`.
-  const seite = bouncedInst.owner ?? pi;
+  const seite = engine.physicalSide(bouncedInst);
   const fps = gs.players[seite] || ps;
 
   // Pre-placement gate: run the incoming Creature's `beforeSummon` hook
@@ -1345,8 +1302,8 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   // ★ Spielgestalter 22.12.2026: „Die eingetauschte Creature soll … immer in exakt derselben Support Zone landen, in der die weggetauschte Creature war." `_festeZone`
   // sagt das Karten, die sich sonst selbst legen (Dark Deepsea God, 500 Piranhas): sie zahlen nur, gelegt wird unten. Die getauschte Creature ist kein Opfer (`mitAbgang`).
   if (typeof engine._runBeforeSummon === 'function') {
-    const ok = await mitAbgang(engine, bouncedInst, () => engine._runBeforeSummon(newCardName, pi, bouncedHeroIdx,
-      { _isSwap: true, _festeZone: true, ...(seite !== pi ? { heldSeite: seite } : {}) }));   // Styx 28.9.
+    const ok = await mitAbgang(engine, bouncedInst, () => engine.ohneEigeneHandkarte(pi, newCardName, () => engine._runBeforeSummon(newCardName, pi, bouncedHeroIdx,
+      { _isSwap: true, _festeZone: true, ...(seite !== pi ? { heldSeite: seite } : {}) })));   // Styx 28.9.
     if (!ok) {
       engine.log('swap_blocked', {
         card: newCardName, by: sourceName || 'Swap', reason: 'beforeSummon',
@@ -1367,11 +1324,11 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
     const aeussereKette = engine._inReactionCheck;
     let kette;
     try {
-      kette = await engine.executeCardWithChain({ cardName: newCardName, owner: pi, cardType: 'Creature', goldCost: 0, resolve: null, isPlacement: true });
+      kette = await engine.executeCardWithChain({ cardName: newCardName, owner: pi, cardType: 'Creature', goldCost: 0, resolve: null, isPlacement: true, mitOpfer: !engine.isTokenCard?.(bouncedInst) });   // Drowned Remains: „… by returning one or more Creatures to their hand"
     } finally { engine._inReactionCheck = aeussereKette; }
     if (bouncedInst.zone !== 'support') return { negiert: true };
     if (kette?.negated) {
-      const q = engine._rxQuelleFuer(ps, newCardName);
+      const q = kopieQuelle(engine, pi, newCardName, kopie);
       await returnSupportCreatureToHand(engine, bouncedInst, sourceName, { toPlayer: pi, sourceOwner: pi, kosten: true });   // Schutzfenster lief oben schon
       if (q) await engine._negatedPlacementRoute(newCardName, pi, 'hand', q.ausVorrat ? { _ausVorrat: true } : {}, kette);
       return { platzierungNegiert: true, bouncedLevel };
@@ -1398,9 +1355,11 @@ async function atomicSwap(engine, pi, bouncedInst, newCardName, sourceName) {
   // (C) Splice the replacement from hand. Capture its hand index
   //     BEFORE splicing so the hand→support flying-card animation
   //     anchors at the card's original hand slot.
-  const newCardQuelle = engine._rxQuelleFuer(ps, newCardName);   // Hand oder Crestinas Vorrat
+  const newCardQuelle = kopieQuelle(engine, pi, newCardName, kopie);   // Hand oder Crestinas Vorrat
   const newCardFromHandIdx = newCardQuelle ? newCardQuelle.idx : -1;
   if (newCardQuelle) engine.rxNimm(ps, newCardQuelle);
+  const handInst = newCardQuelle && !newCardQuelle.ausVorrat ? engine.entnommeneHandinstanz(pi, newCardName) : null;
+  if (Number.isInteger(handInst?.originalOwner)) newInst.originalOwner = handInst.originalOwner;   // gestohlene Handkarte: sie gehört weiter ihrem permanenten Besitzer (Ablage)
 
   // (D) Push the bounced creature to hand.
   if (!ps.hand) ps.hand = [];
@@ -1587,6 +1546,8 @@ module.exports = {
   ersatzErlaubt,
   mitAbgang,
   atomicSwap,
+  swapPlaetze,
+  gewaehlteKopie,
   resetPerTurnSummons,
   promptOptionalOnSummon,
   reTriggerOnSummon,

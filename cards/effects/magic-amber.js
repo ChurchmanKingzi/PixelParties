@@ -12,6 +12,7 @@
 // ═══════════════════════════════════════════
 
 const { canPlayMagicGem, maybeKeepGemInHand, stempelGem } = require('./_magic-gem-shared');
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
 
 const CARD_NAME = 'Magic Amber';
 
@@ -29,7 +30,7 @@ module.exports = {
   activeIn: ['hand'],
 
   canActivate(gs, pi) {
-    if (!canPlayMagicGem(gs, pi, CARD_NAME)) return false;
+    if (!canPlayMagicGem(gs, pi, CARD_NAME) || gegnerHandGesperrt(gs, pi)) return false;
     // Even with an empty opp hand, Amber's keep-in-hand recycle is still
     // valuable, so don't gate on opp hand size — the discard step just
     // fizzles harmlessly via actionPromptForceDiscard's empty-hand guard.

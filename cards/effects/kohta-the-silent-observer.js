@@ -91,6 +91,9 @@ const { ASCENSION_ITEMS, hasEquipped, checkKohtaAscension } = require('./_kohta-
 module.exports = {
   activeIn: ['hero'],
 
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { checkKohtaAscension(engine, pi, hi, null); },
+
   ascensionProgress(engine, pi, hi) {
     let n = 0;
     for (const name of ASCENSION_ITEMS) if (hasEquipped(engine, pi, hi, name)) n++;
@@ -174,7 +177,7 @@ module.exports = {
 
       // Zusage steht — ab hier gibt es keinen Rueckweg mehr: die
       // Wiederholung laeuft mit erzwungener Aufloesung
-      // (`_forceNonCancellable`, v741), der Spieler kann den Effekt der
+      // (`zwangBeginnen`), der Spieler kann den Effekt der
       // Creature also nicht doch noch abwuergen. Deshalb darf der
       // Auftritt hier stehen (Regel v736).
       await engine.showTriggeredEffect(CARD_NAME);

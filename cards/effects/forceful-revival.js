@@ -30,6 +30,7 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Forceful Revival';
 
@@ -100,7 +101,7 @@ module.exports = {
   // when no eligible target exists anywhere on the player's board.
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
-    if (!ps) return false;
+    if (!ps || ablageAusgangGesperrt(engine, pi)) return false;   // The Eye of Ren, Stäbe: nichts verlässt die Ablage
     // Need at least one alive own hero with a free support slot AND a
     // candidate creature in discard at that hero's Fighting level.
     // Z1 (M01-26): auch geliehene Helden (Charme, Love Shot ...) sind "Nutzer" - Zonen/Fighting auf ihrer Brettseite.
@@ -188,6 +189,7 @@ module.exports = {
       // (Opfer-/Tribut-Wahl: Archer, Warrior/Guardian of Teocuilatl, 500 Piranhas …), laeuft der Anlauf erst NACH dieser Frage — `summonFromDiscard`
       // fragt zuerst und ruft dann `nachKostenAnim`. Bricht der Spieler ab, hat der Gegner nichts gesehen (die Karte liegt wieder in der Ablage).
       const rammen = async () => {
+        await engine.beschwoerpreisSofort(hs, heroIdx, chosenName);   // Santa Klaus: der Nutzer beschwört sie selbst
         engine._broadcastEvent('play_ram_animation', {
           sourceOwner: hs, sourceHeroIdx: heroIdx,   // Als Befund 29.9.: Brettseite des Nutzers
           targetOwner: hs, targetHeroIdx: heroIdx, targetZoneSlot: freiSlot,
@@ -204,7 +206,7 @@ module.exports = {
 
       const summonRes = await engine.summonFromDiscard(pi, pi, dpIdx, heroIdx, freiSlot, {
         source: CARD_NAME, flug: false, heldSeite: hs,   // Als Befund 29.9.: Brettseite des Nutzers
-        summonOpts: { playSummonAnim: false },   // die Landung zeigt die eigene Animation
+        summonOpts: { playSummonAnim: false, _heldPlatz: { seite: hs, heroIdx, place: true } },   // die Landung zeigt die eigene Animation
         hookExtras: { _isForcefulRevival: true },
         nachKostenAnim: rammen,
       });
@@ -234,15 +236,10 @@ module.exports = {
       // ── Self-damage equal to the revived Creature's max HP ───────
       const maxHp = inst.counters?.maxHp ?? cd.hp ?? 0;
       if (maxHp > 0) {
-        // Pre-resolution hook (Doq's guess, future "when this Hero
-        // attacks" effects) fires BEFORE the damage. The damage is
-        // self-inflicted on the user's own hero — pass that as the
-        // target so listeners can see what's about to be hit.
-        const attackSource = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: hs };   // Als Befund 29.9.: Brettseite des Angreifers
-        const selfTarget = { type: 'hero', owner: hs, heroIdx, cardName: userHero.name };   // Als Befund 29.9.: Brettseite des Nutzers
-        const finalDmg = await engine._fireAttackDeclare(attackSource, selfTarget, maxHp);
-        // Selbstkosten des Nutzers: kein 'Ziel' unter mehreren — Submerged/Stealth & Co. schuetzen nicht (Als Ruling 9.10.).
-        await engine.actionDealDamage(attackSource, userHero, finalDmg, 'attack', { festesZiel: true });
+        // Selbstkosten des Nutzers, kein Treffer: zählt nicht als „hits exactly 1 target with an Attack" (Spielgestalter 24.12.2026) — kein Bonus (Glass Sword bleibt liegen), kein Treffer-Auslöser.
+        // Darum Rückstoß ohne Angriffsansage, wie bei Phoenix Bombardment/Victory Phoenix Cannon; Submerged/Stealth & Co. schützen davor nicht (Als Ruling 9.10.).
+        const quelle = { name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: hs };   // Als Befund 29.9.: Brettseite des Nutzers
+        await engine.actionDealDamage(quelle, userHero, maxHp, 'recoil', { festesZiel: true });
       }
 
       engine.log('forceful_revival', {

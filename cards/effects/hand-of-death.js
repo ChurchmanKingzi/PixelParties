@@ -215,6 +215,8 @@ async function auftragAusloesen(engine, ownerIdx, armed) {
 
     engine.log('hand_of_death_resolved', { player: ps.username, target: target.cardName, defeated });
     engine.sync();
+    // Der verzögerte Schlag ist ein Treffer dieses Spells (The White Eye), aber kein zweites „uses a Spell" (Entscheidung 139 zu Expedition, Spielgestalter 26.12.2026: gleiche Lage).
+    if (defeated && !kreatur && !gs.result) await engine.meldeNurTreffer({ name: CARD_NAME, pi: ownerIdx, heroIdx: userHeroIdx, heroOwner: userSeite, ziele: [{ ...target, _getroffen: true }] });
   } finally {
     engine._untrackCard(tmp.id);
   }
@@ -226,7 +228,7 @@ async function auftragAusloesen(engine, ownerIdx, armed) {
  */
 async function nachholenOhneKarte(engine) {
   const gs = engine.gs;
-  for (let pi = 0; pi < engine.playerCount(); pi++) {
+  for (const pi of engine.seitenFolge()) {
     if (gs.result) return;
     if (!imFenster(gs, pi)) continue;
     await ausloesen(engine, pi);

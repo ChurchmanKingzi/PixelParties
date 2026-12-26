@@ -33,6 +33,8 @@
 //  selbst (`_lolek-shared`), hier ist nichts zu tun.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Shattered Trident, Treasure of the Deepsea';
 const ATK_BONUS = 10;
 
@@ -46,6 +48,7 @@ async function spend(engine, inst) {
 }
 
 module.exports = {
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   activeIn: ['support'],
 
   hooks: {
@@ -57,9 +60,7 @@ module.exports = {
       ctx.grantAtk(ATK_BONUS);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      if (!ctx.leavingCard && (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot)) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
       delete ctx.card.counters._tridentSpent;
     },
@@ -85,7 +86,7 @@ module.exports = {
       if (bonus <= 0) return;
 
       const answer = await engine.promptGeneric(pi, {
-        type: 'confirm', title: CARD_NAME,
+        type: 'confirm', gerrymanderEligible: true, title: CARD_NAME,
         message: `Increase this Attack's damage by ${bonus} (the user's Attack stat)? The Trident is sent to the discard pile after the Attack resolved.`,
         confirmLabel: '🔱 Shatter!', cancelLabel: 'No', cancellable: true,
       });

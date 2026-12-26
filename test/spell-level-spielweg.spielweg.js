@@ -19,9 +19,10 @@ const ETHAN = 'Ethan, the Prodigy';
  * Spieler 0 wirkt (Hand `handA`, Fähigkeiten `abilA`), Spieler 1 reagiert (Hand `handB`, Surprise `surpriseB` auf Held 0, Fähigkeiten `abilB`).
  * `fragen` sammelt jede Frage der Engine; `antwort(pi, cfg)` entscheidet (Standard: Reaktionsfenster und Glass-Wall-Fragen mit Ja).
  */
-function neu({ db = null, heldA = null, heldenB = null, handA = [], handB = [], abilA = {}, abilB = {}, surpriseB = null, discardB = [], deckA = ['Quick Attack', 'Quick Attack'], hpB = 400, phase = 3, antwort = null } = {}) {
+/** `maxHp: 500` = verletzte Heroes (400/500): Heilungen brauchen ein legales Ziel (Entscheidung 178). */
+function neu({ maxHp = 400, db = null, heldA = null, heldenB = null, handA = [], handB = [], abilA = {}, abilB = {}, surpriseB = null, discardB = [], deckA = ['Quick Attack', 'Quick Attack'], hpB = 400, phase = 3, antwort = null } = {}) {
   const leer = () => [[], [], []];
-  const held = (name, hp = 400) => ({ name, hp, maxHp: 400, atk: 50, baseAtk: 50, statuses: {}, buffs: {} });
+  const held = (name, hp = 400) => ({ name, hp, maxHp, atk: 50, baseAtk: 50, statuses: {}, buffs: {} });
   const faehig = (a) => [0, 1, 2].map(h => [a[h] || [], [], []]);
   const spieler = (username, hand, ab, deck, discard, hp) => ({
     username, socketId: null, hand: [...hand], heroes: [held(username + ' Held 1', hp), held(username + ' Held 2', hp), held(username + ' Held 3', hp)], heroesActedThisTurn: [],
@@ -67,7 +68,7 @@ const ED = { handA: ['Energy Drain'], abilA: { 0: ['Destruction Magic', 'Destruc
 
 /** Spielt Energy Drain (Spieler 0, 50 Schaden je Gegnerheld) unter der Modulation `mod`; `einricht(t)` stellt die Reaktion des Spielers 1 auf. */
 async function energyDrain(mod, einricht, extra = {}) {
-  const t = neu({ ...ED, ...extra });
+  const t = neu({ maxHp: 500, ...ED, ...extra });
   MODS[mod](t);
   t.ps.heroes[0].hp = 100;
   einricht(t);
@@ -77,7 +78,7 @@ async function energyDrain(mod, einricht, extra = {}) {
 }
 
 async function heilen(mod, einricht) {
-  const t = neu({ db: { Heal: { level: 2 } }, handA: ['Heal'], abilA: { 0: ['Support Magic', 'Support Magic'] } });
+  const t = neu({ maxHp: 500, db: { Heal: { level: 2 } }, handA: ['Heal'], abilA: { 0: ['Support Magic', 'Support Magic'] } });
   MODS[mod](t);
   t.pb.heroes[0].hp = 100;
   einricht(t);
@@ -107,7 +108,7 @@ const antwortStandard = (angebote, t) => (pi, cfg) => {
 
 /** Zweitwurf-Helden (Bartas, Grisgar): Held 0 spielt `spell`; gezählt wird, ob der Zweitwurf angeboten wurde und wie viele Helden getroffen sind. */
 async function zweitwurf({ held, spell, schule, stufe, mod, db }) {
-  const t = neu({ db, heldenB: ['Sabrina, the Psychic Witch', 'Alex, Trainer of Heroes', 'Arnold, the Maximum Lotl'], heldA: held, handA: [spell], abilA: { 0: Array(stufe).fill(schule).concat(['Support Magic']) } });
+  const t = neu({ maxHp: 500, db, heldenB: ['Sabrina, the Psychic Witch', 'Alex, Trainer of Heroes', 'Arnold, the Maximum Lotl'], heldA: held, handA: [spell], abilA: { 0: Array(stufe).fill(schule).concat(['Support Magic']) } });
   MODS[mod](t);
   const angebote = []; t.antwort = antwortStandard(angebote, t);
   const gespielt = await H.doPlaySpell(t.room, 0, { cardName: spell, handIndex: 0, heroIdx: 0 });
@@ -126,7 +127,7 @@ function lausche(name) {
 const MISSION = 'Heal';   // im Testprozess auf Lv4 gesetzt (Normal, Support Magic): Castle macht sie zu Lv3 — Mission of the Light Brigade selbst ist nach Chaos Magic/Time Distortion nicht spielbar (nur als erste Aktion)
 
 async function wizard(mod, kristall) {
-  const t = neu({ phase: 2, handA: ['Butterfly Cloud'] });
+  const t = neu({ maxHp: 500, phase: 2, handA: ['Butterfly Cloud'] });
   kreatur(t, 'Skeleton Wizard', 0);
   MODS[mod](t); if (kristall) KRISTALL(t);   // der Kristall liegt NACH der Zielkarte (Handplatz 1): +1 nur auf Spells in der Hand
   const angebote = []; t.antwort = antwortStandard(angebote, t);
@@ -138,7 +139,7 @@ async function wizard(mod, kristall) {
 const SZENEN = {
   // ── Saya / Tarleinn (echter Guss: der Server schreibt den Merkzettel der gewirkten Stufe): Healing Melody (Support Magic, Lv2) ──
   saya: async (mod) => {
-    const t = neu({ heldA: 'Saya, the Plant Princess', handA: ['Healing Melody'], abilA: { 0: ['Support Magic', 'Support Magic'] } });
+    const t = neu({ maxHp: 500, heldA: 'Saya, the Plant Princess', handA: ['Healing Melody'], abilA: { 0: ['Support Magic', 'Support Magic'] } });
     MODS[mod](t);
     const angebote = []; t.antwort = antwortStandard(angebote, t);
     t.antwort = ((alt) => (pi, cfg) => (cfg?.type === 'confirm' && /^Saya/.test(cfg.title || '') ? (angebote.push({ typ: 'sayaAngebot' }), { confirmed: false }) : alt(pi, cfg)))(t.antwort);
@@ -147,7 +148,7 @@ const SZENEN = {
     return zustand(t, { gespielt, angebote, sayaAngebote: angebote.filter(a => a.typ === 'sayaAngebot').length });
   },
   tarleinn: async (mod) => {
-    const t = neu({ heldA: 'Tarleinn the Traveler', handA: ['Healing Melody'], abilA: { 0: ['Support Magic', 'Support Magic'] } });
+    const t = neu({ maxHp: 500, heldA: 'Tarleinn the Traveler', handA: ['Healing Melody'], abilA: { 0: ['Support Magic', 'Support Magic'] } }); t.ps.heroes[0].hp = 100;   // auch nach der Melodie noch verletzt
     t.ps.abilityZones[0][1] = ['Destruction Magic']; t.e._trackCard('Destruction Magic', 0, 'ability', 0, 1);
     MODS[mod](t);
     let beschr = null;
@@ -159,7 +160,7 @@ const SZENEN = {
   },
   // ── Chaos Magic (echter Guss): „reveal until a level-3-or-lower NORMAL Spell" — Lv4-Support-Spells im Deck qualifizieren erst mit Castle (aktuell 3) ──
   chaosMagic: async (mod) => {
-    const t = neu({ db: { Heal: { level: 4 } }, handA: ['Chaos Magic', 'Heal', 'Heal'], deckA: [MISSION, MISSION, MISSION, MISSION, MISSION, MISSION] });
+    const t = neu({ maxHp: 500, db: { Heal: { level: 4 } }, handA: ['Chaos Magic', 'Heal', 'Heal'], deckA: [MISSION, MISSION, MISSION, MISSION, MISSION, MISSION] });
     MODS[mod](t);
     const spy = lausche(MISSION);
     const angebote = []; t.antwort = antwortStandard(angebote, t);
@@ -170,7 +171,7 @@ const SZENEN = {
   },
   // ── Time Distortion (echter Guss): „choose a level 3 or lower Normal/Area/Attachment Spell among the top 3" und wirke ihn als Zusatzaktion ──
   timeDistortion: async (mod) => {
-    const t = neu({ db: { Heal: { level: 4 } }, handA: ['Time Distortion'], abilA: { 0: ['Magic Arts'] }, deckA: [MISSION, 'Memory Wipe', 'Cure', 'Cure'] });
+    const t = neu({ maxHp: 500, db: { Heal: { level: 4 } }, handA: ['Time Distortion'], abilA: { 0: ['Magic Arts'] }, deckA: [MISSION, 'Memory Wipe', 'Cure', 'Cure'] });
     MODS[mod](t);
     const spy = lausche(MISSION);
     const angebote = []; t.antwort = antwortStandard(angebote, t);
@@ -181,7 +182,7 @@ const SZENEN = {
   },
   // ── Timeless King Zi (echter Heldeneffekt): Trio mit Stufensumme ≤ 6 aus dem Deck, zwei löschen, den dritten (Wahl des Gegners) sofort wirken ──
   zi: async (mod) => {
-    const t = neu({ phase: 3, deckA: ['Castling', 'Guardian Angel', 'Heal', 'Quick Attack'] });
+    const t = neu({ maxHp: 500, phase: 3, deckA: ['Castling', 'Guardian Angel', 'Heal', 'Quick Attack'] });
     t.ps.heroes[0].name = 'Timeless King Zi'; t.e._trackCard('Timeless King Zi', 0, 'hero', 0).zone = 'hero';
     MODS[mod](t); t.ps.heroes[1].hp = 100;
     const spy = lausche('Heal');
@@ -205,7 +206,7 @@ const SZENEN = {
   grisgarDM3: (mod) => zweitwurf({ held: 'Grisgar, Emissary of the Demon Lord', spell: 'Icy Grave', schule: 'Decay Magic', stufe: 3, mod, db: { 'Icy Grave': { spellSchool2: 'Support Magic' } } }),
   // ── Aurora Borealis (echter Guss): „up to 1/2/3 Spells", der dritte als Sofort-Guss, wenn seine AKTUELLE Stufe zur Support-Magic-Stufe passt ──
   aurora: async (mod) => {
-    const t = neu({ handA: ['Aurora Borealis'], deckA: ['Healing Melody', 'Cure', 'Meditation', 'Heal'], abilA: { 0: ['Magic Arts', 'Magic Arts', 'Magic Arts', 'Support Magic'] } });
+    const t = neu({ maxHp: 500, handA: ['Aurora Borealis'], deckA: ['Healing Melody', 'Cure', 'Meditation', 'Heal'], abilA: { 0: ['Magic Arts', 'Magic Arts', 'Magic Arts', 'Support Magic'] } });
     MODS[mod](t); t.ps.heroes[0].hp = 100; t.ps.heroes[1].hp = 100;
     const angebote = []; t.antwort = antwortStandard(angebote, t);
     const gespielt = await H.doPlaySpell(t.room, 0, { cardName: 'Aurora Borealis', handIndex: 0, heroIdx: 0 });
@@ -214,7 +215,8 @@ const SZENEN = {
   },
   // ── Sabrina (echter Heldeneffekt, Main Phase): „Surprise des Decks mit Stufe ≤ Stufe der geopferten Kreatur" ──
   sabrina: async (mod) => {
-    const t = neu({ phase: 2, deckA: ['Aquatic Shield', 'Booby Trap'] });
+    require('../cards/effects/aquatic-shield').canTelekinesisActivate = () => true;   // einzige Lv2-Support-Surprise; Sabrina bietet sie sonst nicht mehr an (ohne Wirkung, Entscheidung 236), hier geht es nur um die Stufe
+    const t = neu({ maxHp: 500, phase: 2, deckA: ['Aquatic Shield', 'Booby Trap'] });
     t.ps.heroes[0].name = 'Sabrina, the Psychic Witch'; t.e._trackCard('Sabrina, the Psychic Witch', 0, 'hero', 0);
     kreatur(t, 'Albrecht, the Nerd', 0);   // Stufe 1
     MODS[mod](t);
@@ -226,7 +228,7 @@ const SZENEN = {
   },
   // ── Skeleton Priest (echter Kreatureneffekt): „level 1 or lower Normal Destruction Magic Spell from your discard pile" — Energy Drain (Lv2, Destruction/Support) in der Ablage ──
   skeletonPriest: async (mod) => {
-    const t = neu({ phase: 2 });
+    const t = neu({ maxHp: 500, phase: 2 });
     t.ps.discardPile.push('Energy Drain');
     kreatur(t, 'Skeleton Priest', 0).counters.currentHp = 1;   // der Priester ist „der Nutzer": verletzt heilt Energy Drain ihn (bis 50 HP) und trifft dann jeden Gegnerhelden mit der Hälfte
     MODS[mod](t); if (mod === 'ethan' || mod === 'beide') KRISTALL(t);   // Ethan/Kristall wirken in der Ablage nicht

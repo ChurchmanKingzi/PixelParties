@@ -3,10 +3,9 @@
 //  Artifact (Equipment, Cost 10)
 //
 //  ① Equipped Hero gains +10 ATK.
-//  ② When equipped to "Layn, Defender of Deri",
-//    marks her as ascension-ready for
-//    "Layn, Master of Deri's Relic".
-//    Cleared when the last copy is unequipped.
+//  ② Aufstieg von "Layn, Defender of Deri": sie
+//    prüft selbst, ob sie den Hammer trägt
+//    (`refreshAscensionReadiness`).
 //  ③ Whenever the equipped Hero hits exactly
 //    1 Hero with an Attack, the player may
 //    choose a card in one of that Hero's
@@ -15,39 +14,16 @@
 //    Monia, immovable) apply via actionDestroyCard.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME     = 'Earth-Shattering Hammer, Relic of Deri';
 const ATK_BONUS     = 10;
-const BASE_LAYN     = 'Layn, Defender of Deri';
-const ASCEND_TARGET = 'Layn, Master of Deri\'s Relic';
-
-/** Set ascension flags on Layn's hero object. */
-function enableAscension(hero) {
-  hero.ascensionReady  = true;
-  hero.ascensionTarget = ASCEND_TARGET;
-}
-
-/** Clear ascension flags if no other Hammer remains on this hero. */
-function maybeDisableAscension(engine, pi, heroIdx, excludeInstId) {
-  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
-  if (!hero || hero.name !== BASE_LAYN) return;
-
-  const otherHammer = engine.cardInstances.some(c =>
-    c.id !== excludeInstId &&
-    c.name === CARD_NAME &&
-    c.owner === pi &&
-    c.zone === 'support' && !c.faceDown &&
-    c.heroIdx === heroIdx,
-  );
-
-  if (!otherHammer) {
-    delete hero.ascensionReady;
-    delete hero.ascensionTarget;
-  }
-}
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe
@@ -60,32 +36,23 @@ module.exports = {
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
 
-  /** Der Träger wurde nach dem Anlegen zu Layn (???, the Shapeshifter): jetzt ist der Aufstieg möglich. */
-  traegerVerwandelt(hero) { if (hero?.name === BASE_LAYN) enableAscension(hero); },
-
   hooks: {
-    // ── Equip: grant ATK + enable ascension if on Layn ──────────────────
+    // ── Equip: grant ATK ──────────────────────────────────────────────────
 
     onPlay: (ctx) => {
       ctx.grantAtk(ATK_BONUS);
-      const hero = ctx.attachedHero;
-      if (hero?.name === BASE_LAYN) enableAscension(hero);
     },
 
     onGameStart: (ctx) => {
       if ((ctx.card.counters.atkGranted || 0) > 0) return;
       ctx.grantAtk(ATK_BONUS);
-      const hero = ctx.attachedHero;
-      if (hero?.name === BASE_LAYN) enableAscension(hero);
     },
 
-    // ── Unequip: revoke ATK + clear ascension if last Hammer ─────────────
+    // ── Unequip: revoke ATK ───────────────────────────────────────────────
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
-      maybeDisableAscension(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx.card.id);   // Styx 28.9.: Brettseite
     },
 
     // ── After an Attack resolves: offer to destroy a support zone card ────
@@ -113,20 +80,23 @@ module.exports = {
       for (let si = 0; si < supportZones.length; si++) {
         const slot = supportZones[si] || [];
         if (slot.length === 0) continue;
-        const inst = engine.cardInstances.find(c =>
-          c.owner === tgtOwner && c.zone === 'support' &&
+        const insts = engine.cardInstances.filter(c =>
+          c.zone === 'support' && engine.physicalSide(c) === tgtOwner &&
           c.heroIdx === tgtHeroIdx && c.zoneSlot === si,
         );
-        if (!inst) continue;
-        supportTargets.push({
+        if (insts.length === 0) continue;
+        const ziel = {
           id: `equip-${tgtOwner}-${tgtHeroIdx}-${si}`,
           type: 'equip',
           owner: tgtOwner,
           heroIdx: tgtHeroIdx,
           slotIdx: si,
-          cardName: slot[0],
-          cardInstance: inst,
-        });
+          cardName: insts[0].name,
+          cardInstance: insts[0],
+        };
+        // Darion: jede Karte des Stapels ist waehlbar, auch eine Cloak of Edge (sonst fragt die Engine nicht nach)
+        if (insts.length > 1) ziel._erlaubteInstanzen = insts.map(i => i.id);
+        supportTargets.push(ziel);
       }
 
       if (supportTargets.length === 0) return;

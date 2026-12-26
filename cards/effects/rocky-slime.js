@@ -40,7 +40,7 @@
 
 const { isPileCreature, hasCardType, hasNumericCreatureLevel } = require('./_hooks');
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   requiresTarget: true,
@@ -50,6 +50,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
       if (!ps) return;
@@ -73,7 +74,7 @@ module.exports = {
         const cd = cardDB[cn];
         if (!cd || !isPileCreature(cd)) continue;
         if (!hasNumericCreatureLevel(cd)) continue;
-        const effLevel = (cd.level || 0) + (handOffsets[i] || 0); // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)
+        const effLevel = Math.max((cd.level || 0) + (handOffsets[i] || 0), engine.effectiveCardLevel(cd, pi, { handIdx: i })); // auch eine gesetzte Handstufe (Inconspicuous Lawn Gnome); stufe-ok: Kreatur, kein Spell
         if (effLevel <= 0) continue;
         validTargets.push({
           id: `hand-${pi}-${i}`,
@@ -93,7 +94,7 @@ module.exports = {
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         if (!hasNumericCreatureLevel(cd)) continue;
-        const effLevel = (cd.level || 0) + (inst.counters?.level || 0); // stufe-ok: Kreatur, kein Spell (Handkreatur/Brettkreatur mit Level-Zähler)
+        const effLevel = engine.kreaturLevelJetzt(inst);
         if (effLevel <= 0) continue;
         validTargets.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,

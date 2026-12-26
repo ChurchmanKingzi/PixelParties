@@ -81,7 +81,7 @@ function placeDemonCounters(engine, insts, n, sourceName) {
     counters[COUNTER_KEY] = (counters[COUNTER_KEY] || 0) + n;
     engine._broadcastEvent('play_zone_animation', {
       type: ANIM_PLACE,
-      owner: inst.controller ?? inst.owner,
+      owner: engine.physicalSide(inst),
       heroIdx: inst.heroIdx,
       zoneSlot: inst.zoneSlot,
     });

@@ -35,6 +35,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Luna Kiai';
+const { bullen } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const HP_PER_BURN_TICK = 60;
 
 /** Live heroes `pi` CONTROLS (`hp > 0` + has a name).
@@ -54,12 +55,14 @@ function liveOwnHeroes(gs, pi, engine) {
   return out;
 }
 
+/** White Sacrificial Bull: brennt noch nicht und kann brennen. */
+const brennbarerBull = (engine, pi, t) => !t.cardInstance.counters?.burned && engine.canApplyCreatureStatus(t.cardInstance, 'burned', { name: CARD_NAME, owner: pi });
+
 /** Can this Hero currently receive a permanent Burn? Mirrors engine gates. */
 function heroCanBeBurned(hero, engine = null, quelle = null) {
   if (!hero?.name || hero.hp <= 0) return false;
   if (hero.statuses?.burned) return false;
   if (engine?.statusSchutzAufgehoben?.('burned', hero)) return true;   // 23.10. Tearing Mountain: kein Schutz verhindert Burn
-  if (hero.statuses?.immune) return false;
   // Charme schuetzt nur in seiner Auspraegung (Charme Lv3: alles, Golden
   // Apple: nur gegen den Kontrolleur, Styx: gar nicht) — `_charmBlocksFrom`.
   if (hero.statuses?.charmed && (engine?._charmBlocksFrom ? engine._charmBlocksFrom(hero, quelle) : true)) return false;
@@ -133,6 +136,14 @@ function kiaiBrandWert(engine, pi, helpers) {
   return wert - heatWaveKosten(engine, pi, ziel.heroIdx);
 }
 
+/** Big Gwen Guard („ignore the effects of all cards that are revealed in your hand by their own effects", Nr. 108): sind alle Handkopien durch sich selbst aufgedeckt, ruht auch „counts as an additional Action". */
+function ruhtUnterGwen(gs, pi, engine) {
+  const eng = engine || gs?._engineRef;
+  if (!eng || !require('./_crystals-shared').selfRevealEffectsSuppressed(eng, pi)) return false;
+  const kopien = eng.cardInstances.filter(c => c.zone === 'hand' && c.owner === pi && c.name === CARD_NAME);
+  return kopien.length > 0 && kopien.every(c => c.counters?._revealedThisTurn);
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -151,7 +162,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     // Need at least one own Hero that can still be newly Burned.
-    return liveOwnHeroes(gs, pi, engine).some(({ hero }) => heroCanBeBurned(hero, engine, pi));
+    return liveOwnHeroes(gs, pi, engine).some(({ hero }) => heroCanBeBurned(hero, engine, pi)) || bullen(engine, pi).some(t => brennbarerBull(engine, pi, t));
   },
 
   async onHandActivate(ctx) {
@@ -175,8 +186,10 @@ module.exports = {
         heroIdx,
         cardName: hero.name,
       }));
+    burnable.push(...bullen(engine, pi).filter(t => brennbarerBull(engine, pi, t)));
     if (burnable.length === 0) return false;
 
+    const stand = engine.negationsStand();
     const picked = await engine.promptEffectTarget(pi, burnable, {
       title: CARD_NAME,
       description: 'Choose one of your Heroes to Burn for the rest of the game.',
@@ -184,8 +197,9 @@ module.exports = {
       confirmClass: 'btn-danger',
       cancellable: true,
       maxTotal: 1,
+      _redirectSource: ctx.card,   // die Hand-Aktivierung steht in keiner laufenden Quelle: ohne sie sähe Party Crasher diese Wahl nicht
     });
-    if (!picked || picked.length === 0) return false;
+    if (!picked || picked.length === 0) return engine.negiertSeit(stand) !== null;   // negiert (Party Crasher): das Aufdecken ist der Preis und bleibt bezahlt
     const chosen = burnable.find(t => t.id === picked[0]);
     if (!chosen) return false;
 
@@ -206,11 +220,12 @@ module.exports = {
       type: 'flame_strike',
       owner: chosen.owner,
       heroIdx: chosen.heroIdx,
-      zoneSlot: -1,
+      zoneSlot: chosen.slotIdx ?? -1,
     });
     await engine._delay(300);
 
-    await engine.addHeroStatus(chosen.owner, chosen.heroIdx, 'burned', {
+    if (chosen.cardInstance) await engine.applyCreatureStatus(chosen.cardInstance, 'burned', { permanent: true, appliedBy: pi, sourceOwner: pi, source: CARD_NAME });
+    else await engine.addHeroStatus(chosen.owner, chosen.heroIdx, 'burned', {
       permanent: true,
       appliedBy: pi,
       festesZiel: true,   // Selbstkosten des eigenen Helden (Als Ruling 9.10.)
@@ -228,6 +243,7 @@ module.exports = {
   inherentAction: (gs, pi, heroIdx, engine) => {
     const ps = gs.players[pi];
     if (!ps) return false;
+    if (ruhtUnterGwen(gs, pi, engine)) return false;
     const live = liveOwnHeroes(gs, pi, engine);
     if (live.length === 0) return false;
     return live.every(({ hero }) => !!hero.statuses?.burned);

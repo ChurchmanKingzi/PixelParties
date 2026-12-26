@@ -20,7 +20,8 @@
 //    is in hand.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { gleichnamige } = require('./_hooks');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME = 'Shanty Harpyformer';
 const ABILITY_NAME = 'Navigation';
@@ -45,7 +46,7 @@ module.exports = {
       if (!ps) return;
 
       // Check if any Navigation Ability exists in deck
-      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
+      if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       const hasCopy = (ps.mainDeck || []).includes(ABILITY_NAME);
       if (!hasCopy) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al)
 
@@ -62,12 +63,13 @@ module.exports = {
 
   // ── ③ Once-per-turn creature effect ───────────────────────────────────────
   creatureEffect: true,
+  effektBrauchtStapel: 'deck',   // Knight of Kings [B]: nichts verlässt das Deck → ausgegraut
 
   /** Gray out the button while no Navigation Ability is in hand. */
   canActivateCreatureEffect(ctx) {
     const ps = ctx.players[ctx.cardOwner];
     // Z6 (A07-23): die Kopie kommt aus dem DECK auf die Hand - unter Hand-/Such-Sperre bliebe nur der Abwurf.
-    if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return false;
+    if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return false;
     // W5b-Z6 (Al, Welle 5: "Shanty braucht die zweite Karte unbedingt"): nach dem Abwurf der Navigation muss noch mindestens
     // eine Handkarte zum Aufdecken da sein - sonst nicht aktivierbar, nichts verbraucht.
     return (ps?.hand || []).includes(ABILITY_NAME) && (ps.hand || []).length >= 2;
@@ -133,7 +135,7 @@ module.exports = {
     await engine._delay(400);
 
     // ── Step 3: search deck for a copy and add to hand
-    const found = await engine.searchDeckForNamedCard(pi, revealedName, CARD_NAME);
+    const found = await engine.searchDeckForNamedCard(pi, gleichnamige(ps.mainDeck, revealedName)[0] || revealedName, CARD_NAME);
 
     if (!found) {
       engine.log('shanty_not_found', { player: ps.username, card: revealedName });

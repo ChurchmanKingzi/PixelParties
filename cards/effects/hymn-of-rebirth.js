@@ -23,7 +23,6 @@ function defeatedHeroTargets(engine) {
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
       const h = ps.heroes[hi];
       // v1466: volle Heilung — bei 0 max HP kein Ziel (s. _revive-shared).
-      // v1467: „healing its HP completely" — nicht heilbare Helden auch nicht.
       if (h?.name && h.hp <= 0 && engine.canReviveHero(h, { heilt: true })) out.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name });
     }
   }
@@ -39,7 +38,9 @@ module.exports = {
   },
 
   oncePerGame: true,
+  // Blinded: nur eigene Ziele — ohne eigenen besiegten Hero grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => defeatedHeroTargets(engine).some(t => engine.zielSeite(t, t.owner) === pi),
   activeIn: ['hand'],
 
   reduceCardLevel(cardData, engine, ownerIdx, inst, heroIdx) {
@@ -47,7 +48,7 @@ module.exports = {
     if (!inst || !['hand', 'creationZone'].includes(inst.zone)) return 0;   // Hand oder Crestinas Vorrat
     if (!require('./_hooks').selbstsenkungZaehlt(engine, inst, CARD_NAME, ownerIdx, { zone: 'hand' })) return 0;   // v1293
     if (typeof heroIdx !== 'number' || heroIdx < 0) return 0;
-    return engine.effectiveSchoolLevelForCaster('Singing', ownerIdx, heroIdx, ownerIdx);   // W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
+    return engine.effectiveSchoolLevelForCaster('Singing', ownerIdx, heroIdx, engine.heldSeiteFuer(ownerIdx, heroIdx));   // Brettseite des Nutzers; W4a: harte Negierung -> Stufe 0; W16g (S02-18): + Xals Support-Zonen-Stapel
   },
 
   spellPlayCondition(gs, pi, engine) {
@@ -62,7 +63,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const targets = defeatedHeroTargets(engine);
       if (targets.length === 0) return;
-      const chosen = await engine.promptEffectTarget(pi, targets, {
+      const chosen = await engine.promptEffectTarget(pi, engine.belebungsHinweise(targets), {
         title: CARD_NAME, source: CARD_NAME,
         description: 'Choose a defeated Hero either player controls and revive it with full HP.',
         confirmLabel: '🎶 Revive!', confirmClass: 'btn-success', cancellable: true,   // W16g (S02-10): Regel 23.9 — Abbruch = nichts ist passiert (Karte bleibt auf der Hand, kein Einmal-Stempel)
@@ -74,7 +75,7 @@ module.exports = {
       if (!hero) return;
       // v631: eigener Konzert-Auftritt (`concert_revival`, Notenwolke +
       // Lichtkegel + Scheinwerfer), laengerer Nachlauf als der Standard.
-      const ok = await engine.actionReviveHero(sel.owner, sel.heroIdx, hero.maxHp || 400, { source: CARD_NAME, animationType: 'concert_revival', animDelay: 1900, animDuration: 2200, heilt: true });
+      const ok = await engine.actionReviveHero(sel.owner, sel.heroIdx, hero.maxHp || 400, { source: CARD_NAME, animationType: 'concert_revival', animDelay: 1900, animDuration: 2200, heilt: true, sourceOwner: pi });
       engine.log('hymn_of_rebirth', { player: gs.players[pi]?.username, hero: hero.name, owner: gs.players[sel.owner]?.username, revived: !!ok });
       engine.sync();
     },

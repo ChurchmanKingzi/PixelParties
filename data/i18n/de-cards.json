@@ -1558,7 +1558,7 @@
 },
 "Ushabti of the Great Pharaoh": {
 "name": "Uschebti des Großen Pharaos",
-"effect": "Wähle eine beliebige Kreatur auf dem Spielfeld und platziere sie verdeckt in die Überraschungszone des zugehörigen Helden. \nEin Spieler darf eine durch diesen Effekt platzierte Kreatur während seines Zuges mit dem zugehörigen Helden als zusätzliche Aktion beschwören. \nDu kannst eine durch diesen Effekt platzierte Kreatur nicht vor dem Ende des Zuges beschwören."
+"effect": "Wähle eine beliebige Kreatur auf dem Spielfeld und platziere sie verdeckt in die Überraschungszone des zugehörigen Helden. \nEin Spieler darf eine durch diesen Effekt platzierte Kreatur während seiner Hauptphase mit dem zugehörigen Helden als zusätzliche Aktion beschwören. \nDu kannst eine durch diesen Effekt platzierte Kreatur nicht vor dem Ende des Zuges beschwören."
 },
 "\"Bloom\", the Continent Corruptor": {
 "name": "\"Bloom\", der Kontinentverderber",
@@ -2600,7 +2600,7 @@
 },
 "Boomerang": {
 "name": "Bumerang",
-"effect": "Wähle ein Artefakt aus deinem Ablagestapel und füge es deiner Hand hinzu. Du kannst für den Rest dieses Zuges keine Artefakte spielen."
+"effect": "Wähle ein Artefakt aus deinem Ablagestapel und füge es deiner Hand hinzu. Du kannst für den Rest des Zuges keine Artefakte aktivieren oder ausrüsten."
 },
 "Boots of Hermes": {
 "name": "Stiefel des Hermes",
@@ -2684,7 +2684,7 @@
 },
 "Butterfly Cloud": {
 "name": "Schmetterlingswolke",
-"effect": "Füge allen Zielen, die dein Gegner kontrolliert, 50 Schaden zu. Dein Gegner kann den Anwender bis zum Beginn deines nächsten Zuges nicht mit Angriffen, Zaubern oder Kreatureneffekten wählen, solange du andere Helden kontrollierst, die gewählt werden können. Du kannst \"Schmetterlingswolke\" nicht in 2 aufeinanderfolgenden Zügen spielen."
+"effect": "Füge allen Zielen, die dein Gegner kontrolliert, 50 Schaden zu. Dein Gegner kann den Anwender bis zum Beginn deines nächsten Zuges nicht mit Angriffen, Zaubern oder Kreatureneffekten wählen, solange du andere Helden kontrollierst, die gewählt werden können. Du kannst \"Schmetterlingswolke\" während deines nächsten Zuges nicht spielen."
 },
 "Call for Help": {
 "name": "Ruf nach Hilfe",
@@ -2837,7 +2837,7 @@
 },
 "Codumbus, the Clueless Voyager": {
 "name": "Codumbus, der ahnungslose Seefahrer",
-"effect": "Einmal pro Zug, wenn du durch einen Effekt genau 1 Karte ziehen würdest, darfst du stattdessen deinen Gegner einen Kartentyp nennen lassen (Angriff/Zauber/Kreatur, Fähigkeit, Artefakt, Trank, Held) und die Karte aufdecken. Ist sie eine Karte des genannten Typs, füge sie deiner Hand hinzu und ziehe 2 zusätzliche Karten. Andernfalls lösche sie und lege die obersten 4 Karten des Decks eines beliebigen Spielers auf den Ablagestapel."
+"effect": "Einmal pro Zug, wenn du durch einen Effekt genau 1 Karte aus deinem Deck ziehen würdest, darfst du stattdessen deinen Gegner einen Kartentyp nennen lassen (Angriff/Zauber/Kreatur, Fähigkeit, Artefakt, Trank, Held) und die Karte aufdecken. Ist sie eine Karte des genannten Typs, füge sie deiner Hand hinzu und ziehe 2 zusätzliche Karten. Andernfalls lösche sie und lege die obersten 4 Karten des Decks eines beliebigen Spielers auf den Ablagestapel."
 },
 "Coffee": {
 "name": "Kaffee",
@@ -2905,7 +2905,7 @@
 },
 "Create Illusion": {
 "name": "Illusion erschaffen",
-"effect": "Wähle eine Kreatur mit Level 1/2/3 oder niedriger aus deinem Deck und platziere sie in eine freie Unterstützungszone des Anwenders. Danach kannst du für den Rest des Zuges keine Kreaturen beschwören. Am Ende des nächsten Zuges deines Gegners mischst du die Kreatur aus deiner Unterstützungszone zurück in dein Deck, und wenn du das tust, darf dein Gegner so viele Karten ziehen, wie das Level der Kreatur beträgt. Dies zählt als zusätzliche Aktion."
+"effect": "Wähle eine Kreatur mit Level 1/2/3 oder niedriger aus deinem Deck und platziere sie in eine freie Unterstützungszone des Anwenders. Danach kannst du für den Rest des Zuges keine Kreaturen beschwören. Am Ende des nächsten Zuges deines Gegners mischst du die Kreatur vom Spielfeld zurück in dein Deck, und wenn du das tust, darf dein Gegner so viele Karten ziehen, wie das Level der Kreatur beträgt. Dies zählt als zusätzliche Aktion."
 },
 "Create Secret Room": {
 "name": "Geheimraum erschaffen",
@@ -3287,7 +3287,7 @@
 },
 "Elusive Hind": {
 "name": "Flüchtige Hirschkuh",
-"effect": "Beschwöre diese Karte in die freie Unterstützungszone eines Helden, den dein Gegner kontrolliert. Wenn diese Kreatur von einer Karte oder einem Effekt betroffen würde, darf ihr Kontrolleur 2 Karten abwerfen, um alle Effekte zu negieren, die diese Karte oder dieser Effekt auf sie hätte (auch Schaden). Wenn diese Kreatur besiegt wird, darf der Spieler, der sie beschworen hat, sein Deck nach bis zu 2 Karten mit unterschiedlichen Namen durchsuchen und sie offen seiner Hand hinzufügen. Das Beschwören dieser Kreatur zählt als zusätzliche Aktion."
+"effect": "Es kann immer nur 1 \"Flüchtige Hirschkuh\" auf dem Spielfeld sein. Beschwöre diese Karte in die freie Unterstützungszone eines Helden, den dein Gegner kontrolliert. Wenn diese Kreatur von einer Karte oder einem Effekt betroffen würde, darf ihr Kontrolleur 2 Karten abwerfen, um alle Effekte zu negieren, die diese Karte oder dieser Effekt auf sie hätte (auch Schaden). Wenn diese Kreatur besiegt wird, darf der Spieler, der sie beschworen hat, sein Deck nach bis zu 2 Karten mit unterschiedlichen Namen durchsuchen und sie offen seiner Hand hinzufügen. Das Beschwören dieser Kreatur zählt als zusätzliche Aktion."
 },
 "Embodiment of Aeterna": {
 "name": "Verkörperung von Aeterna",
@@ -4911,7 +4911,7 @@
 },
 "Santa Klaus": {
 "name": "Santa Klaus",
-"effect": "Immer wenn dieser Held einen Angriff oder Zauber verwendet, musst du 2 Karten aus deiner Hand der Hand deines Gegners hinzufügen."
+"effect": "Immer wenn dieser Held einen Angriff oder Zauber verwendet oder eine Kreatur beschwört, musst du 2 Karten aus deiner Hand der Hand deines Gegners hinzufügen."
 },
 "Sarcophagus of Sealed Magic": {
 "name": "Sarkophag der versiegelten Magie",
@@ -5545,7 +5545,7 @@
 },
 "Torchure": {
 "name": "Fackelqual",
-"effect": "Füge einem nicht Vergifteten Helden, den du kontrollierst, 4 Giftstapel zu, um diese Karte zu spielen. Ist dieser Held während deines nächsten Zuges noch durch diesen Effekt Vergiftet, darfst du während deiner Aktionsphase eine zusätzliche Aktion ausführen. Dies zählt als zusätzliche Aktion."
+"effect": "Füge einem nicht Vergifteten Helden, den du kontrollierst, 4 Giftstapel zu, um diese Karte zu spielen. Ist dieser Held während deines nächsten Zuges noch durch diesen Effekt Vergiftet, darfst du während deiner Aktionsphase eine zweite Aktion ausführen. Dies zählt als zusätzliche Aktion."
 },
 "Toughness": {
 "name": "Zähigkeit",
@@ -5867,7 +5867,40 @@
 "name": "Zwei, der glückliche Dieb",
 "effect": "Du darfst einmal pro Zug eine Fähigkeit eines Helden wählen, den dein Gegner kontrolliert. Platziere sie auf eine Fähigkeit eines deiner Helden. Sie gilt als Kopie dieser Fähigkeit. Dies zählt als Anlegen einer Fähigkeit an diesen Helden. Am Ende des nächsten Zuges deines Gegners gib die Fähigkeit dem Helden deines Gegners zurück. Wird der Held deines Gegners besiegt oder ist seine Fähigkeit bereits auf Level 3, lösche sie stattdessen."
 },
+"Mut-Ant King's Egg": {
+"name": "Mutameisen-Königsei",
+"effect": "Du kannst pro Spiel nur 1 \"Mutameisen-Königsei\" beschwören. Am Ende jedes deiner Züge lege 1 Brutmarker auf diese Kreatur. Schaden, den diese Kreatur erleiden würde, kann nicht negiert (aber immer noch verringert) werden. Diese Kreatur kann nur durch Schaden besiegt werden. Diese Kreatur ist von keinen Effekten betroffen, die sie für Karten oder Effekte deines Gegners nicht anwählbar machen würden. Werden die LP dieser Kreatur geheilt oder erhöht, verringere ihre maximalen LP dauerhaft um 50. Die Effekte dieser Kreatur können nicht negiert werden."
+},
+"Formikael, the Mut-Ant King": {
+"name": "Formikael, der Mutameisenkönig",
+"effect": "Dieser Held kann nicht einer deiner Starthelden sein. Du darfst ein \"Mutameisen-Königsei\" mit einem oder mehr Brutmarkern, das du kontrollierst, opfern, um diese Karte auf einen unbesiegten Helden zu legen, den du kontrollierst, und ihn durch diesen zu ersetzen. Tust du das, verschiebe alle Brutmarker der geopferten Kreatur auf diesen Helden. Dann darfst du für je 4 so gelegte Brutmarker sofort eine \"Mutameisen\"-Kreatur aus deinem Deck in eine der freien Unterstützungszonen dieses Helden platzieren. Die aktuellen und maximalen LP dieses Helden werden um das 50-Fache der Anzahl der auf ihn gelegten Brutmarker erhöht. Jeder Schaden, den deine \"Mutameisen\"-Kreaturen zufügen, wird um das 10-Fache der Anzahl der Brutmarker auf diesem Helden erhöht."
+},
+"Mut-Ant Amber Fossil": {
+"name": "Mutameisen-Bernsteinfossil",
+"effect": "Solange keiner deiner Helden \"Formikael, der Mutameisenkönig\" ist, wird jeder Schaden, den diese Kreatur aus beliebigen Quellen erleiden würde, zu 0, aber sie kann ihren aktiven Effekt nicht nutzen. Du darfst einmal pro Zug genau 2 Ziele wählen und ihnen je 10 Schaden zufügen."
+},
+"Mut-Ant Caregiver": {
+"name": "Mutameisen-Pflegerin",
+"effect": "Wenn du diese Kreatur beschwörst, darfst du sofort als zusätzliche Aktion ein \"Mutameisen-Königsei\" aus deiner Hand oder deinem Deck beschwören, falls möglich. Du darfst einmal pro Zug 1 Brutmarker auf ein \"Mutameisen-Königsei\" legen, das du kontrollierst."
+},
+"Mut-Ant Larva": {
+"name": "Mutameisen-Larve",
+"effect": "Zu Beginn deines Zuges opfere diese Kreatur, die du kontrollierst, und wähle dann einen dieser Effekte:\n* Wähle eine \"Mutameisen\"-Kreatur aus deinem Deck, außer \"Mutameisen-Larve\", und platziere sie in dieselbe Unterstützungszone, die diese Kreatur belegt hat.\n* Lege 2 Brutmarker auf ein \"Mutameisen-Königsei\", das du kontrollierst."
+},
+"Mut-Ant Royal Guard": {
+"name": "Mutameisen-Leibgarde",
+"effect": "Aktiviere diese Überraschung, wenn ein \"Mutameisen\"-Held oder eine \"Mutameisen\"-Kreatur, die du kontrollierst, beliebigen Schaden erleiden würde. Verringere diesen Schaden um 50 und platziere diese Kreatur in eine der freien Unterstützungszonen des Anwenders. Du darfst einmal pro Zug einem Ziel 10 Schaden zufügen."
+},
+"Mut-Ant Soldier": {
+"name": "Mutameisen-Soldat",
+"effect": "Bis zu 3-mal pro Zug, wenn ein \"Mutameisen\"-Held oder eine \"Mutameisen\"-Kreatur, die du kontrollierst, beliebigen Schaden nimmt, darfst du sofort einem beliebigen Ziel auf dem Spielfeld 10 Schaden zufügen."
+},
+"Neurotoxic Mut-Ant": {
+"name": "Neurotoxische Mutameise",
+"effect": "Du darfst einmal pro Zug einem beliebigen Ziel auf dem Spielfeld 10 Schaden zufügen und es für 1 Zug betäuben. Bis zum Beginn deines nächsten Zuges kann Schaden an Zielen, die du kontrollierst, nicht durch deine Effekte verringert oder negiert werden. Ist einer deiner Helden \"Formikael, der Mutameisenkönig\", füge dem durch diesen Effekt getroffenen Ziel außerdem 1 Giftstapel zu; statt Schaden an deinen Zielen durch deine Effekte kann dann Schaden an den Zielen deines Gegners nicht durch dessen Effekte verringert oder negiert werden."
+},
 "_archetypes": {
+"Mut-Ants": "Mutameisen",
 "Aquatic": "Aquatisch",
 "Arrows": "Pfeile",
 "Bleed": "Blutung",
@@ -5927,6 +5960,14 @@
 "War Counselors": "Kriegsberater"
 },
 "_gender": {
+"Neurotoxic Mut-Ant": "w",
+"Mut-Ant Soldier": "m",
+"Mut-Ant Royal Guard": "w",
+"Mut-Ant Larva": "w",
+"Mut-Ant Caregiver": "w",
+"Mut-Ant Amber Fossil": "n",
+"Formikael, the Mut-Ant King": "m",
+"Mut-Ant King's Egg": "n",
 "\"Bloom\", the Continent Corruptor": "n",
 "3-Headed Giant": "m",
 "500 Piranhas in a Monster Suit": "p",

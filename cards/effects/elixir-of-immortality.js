@@ -54,6 +54,19 @@ const { getResolvingHandIndex } = require('./_hand-resolve');
 const { loadCardEffect } = require('./_loader');
 
 /**
+ * „The NEXT time a target you control is defeated": gesammelt wird nur, was EIN Spell/Attack/Effekt auf einmal besiegt. Stirbt mitten darin durch einen weiteren Spell (Folgezauber von Victory Phoenix
+ * Cannon, eine Reaction) noch ein Ziel, trägt es eine andere Marke und steht nicht zur Wahl.
+ */
+let _gussSeq = 0;
+const _gussIds = new WeakMap();
+function gussMarke(engine) {
+  const log = engine.gs._spellDamageLog;
+  if (log && !_gussIds.has(log)) _gussIds.set(log, ++_gussSeq);
+  return `${log ? _gussIds.get(log) : 0}:${engine._rxLauf?.length ? engine._rxLauf[engine._rxLauf.length - 1].nr : 0}`;
+}
+const todesMarke = (engine, perm) => ({ guss: gussMarke(engine), nr: (perm._todNr = (perm._todNr || 0) + 1) });
+
+/**
  * ★ v1282 — EIN Helfer fuer alle Ausloesepunkte.
  *
  * Gesammelte Tode (`_pendingHeroes` / `_pendingCreatures`) werden an
@@ -94,7 +107,7 @@ module.exports = {
   // path is responsible for handling the revive.
   // Nur solange das Elixir fuer mindestens einen toten Helden auch wirklich
   // ausloesen kann (`onHeroKO` verwirft nicht wiederbelebbare Helden, z. B.
-  // Mirjam) — sonst bliebe die Partie ohne lebenden Helden ewig offen.
+  // unter Metamorphosis of Serket) — sonst bliebe die Partie ohne lebenden Helden ewig offen.
   // Massgeblich ist, was das Elixir fuer DIESEN Tod vorgemerkt hat
   // (`perm._pendingHeroes`), nicht jeder tote Held: ein Held, der schon VOR
   // dem Ablegen des Elixirs gefallen war, ist fuer es nie vorgemerkt worden
@@ -197,11 +210,11 @@ module.exports = {
 
   hooks: {
     /**
-     * Hero KO: collect the dead hero. Resolve immediately for single-shot
-     * sources (creature effects, abilities, hero effects) — defer for
-     * Spells / Attacks / Surprises (anything inside _spellResolutionDepth)
-     * since those may kill multiple heroes at once and the player should
-     * see a single batched revive prompt at afterSpellResolved.
+     * Hero KO: collect the dead hero. Single-shot sources (creature effects,
+     * abilities, hero effects, poison) resolve in `onHeroDefeatAbgeschlossen`
+     * below — Spells / Attacks / Surprises (anything inside
+     * _spellResolutionDepth) may kill multiple heroes at once and the player
+     * should see a single batched revive prompt at afterSpellResolved.
      */
     onHeroKO: async (ctx) => {
       // Defensive: skip if this instance has already been deleted from the
@@ -229,8 +242,6 @@ module.exports = {
       // max HP gaebe es nichts zu heilen. Der Held wird nicht vorgemerkt,
       // das Elixir loest fuer ihn nicht aus und bleibt liegen
       // (s. _revive-shared).
-      // ★ v1467: „revive and heal" — auch nicht fuer einen nicht heilbaren
-      // Helden (Mirjam, Curse of Aging).
       if (!engine.canReviveHero(hero, { heilt: true })) return;
 
       // Match THIS card instance's perm (by permId) rather than by name —
@@ -246,9 +257,17 @@ module.exports = {
 
       if (!perm._pendingHeroes) perm._pendingHeroes = [];
       if (!perm._pendingHeroes.some(ph => ph.heroIdx === heroIdx && (ph.seite ?? pi) === seite)) {
-        perm._pendingHeroes.push({ name: hero.name, heroIdx, seite, maxHp: hero.maxHp || 400 });
+        perm._pendingHeroes.push({ name: hero.name, heroIdx, seite, maxHp: hero.maxHp || 400, ...todesMarke(engine, perm) });
       }
+    },
 
+    /**
+     * „Revive" heißt, er WAR besiegt: der Tod wird erst vollständig abgewickelt (Ausrüstung und Anhängsel weg, Reaktionsfenster, Doom Clock & Co. zählen, Soul Transmigration
+     * löscht), dann belebt das Elixir — auf jedem Todesweg gleich.
+     */
+    onHeroDefeatAbgeschlossen: async (ctx) => {
+      if (ctx.card?.zone !== 'permanent') return;
+      const engine = ctx._engine;
       // Single-shot deaths: resolve right here. Spells / Attacks / Surprises
       // increment _spellResolutionDepth (server.js:doPlaySpell) so AOE-from-
       // hand stays batched and falls through to afterSpellResolved. For
@@ -264,9 +283,7 @@ module.exports = {
       // verlor, konnte nicht waehlen, welches zurueckkommt. Eingeloest
       // wird am Nachlauf-Punkt (`onAnyActionResolved` gibt es seit
       // v1284/v1285 in allen Aktionswegen).
-      if ((engine.gs._spellResolutionDepth || 0) === 0 && !engine._multiHitScope) {
-        await resolveElixirPending(engine, pi, perm);
-      }
+      if ((engine.gs._spellResolutionDepth || 0) === 0 && !engine._multiHitScope) await loeseAusstehende(ctx);
     },
 
     /**
@@ -302,13 +319,17 @@ module.exports = {
      */
     onCreatureDeath: async (ctx) => {
       if (ctx.card?.zone !== 'permanent') return;
-      if (ctx.type !== undefined) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
       const ps = engine.gs.players[pi];
       const permId = ctx.card.counters?.permId;
       const perm = (ps.permanents || []).find(p => p.id === permId || (!permId && p.name === 'Elixir of Immortality'));
       if (!perm || perm._triggered) return;
+      if (ctx.type !== undefined) {   // Schadenstod: vorgemerkt wird in `afterCreatureDamageBatch`; hier steht fest, in welchen Stapel sie ging (nicht nach dem Namen: eine ältere Kopie ist nicht gemeint)
+        const pc = perm._pendingCreatures?.find(p => p.instId === ctx.creature?.instId);
+        if (pc && ['discard', 'deleted'].includes(ctx.creature.ziel)) pc.pile = ctx.creature.ziel;
+        return;
+      }
       // Die sterbende Instanz steht während des Hooks noch auf dem Brett (`actionMoveCard`: Hooks zwischen Splice und Zonenwechsel).
       const inst = engine.cardInstances.find(c => c.id === ctx.creature?.instId);
       if (!inst) return;
@@ -374,11 +395,9 @@ module.exports = {
 // Ein Token ist kein Kartenname, sondern ein Satz Zaehler auf der
 // Instanz (siehe `_biomancy-shared.js`, "WAS EIN TOKEN AUSMACHT"):
 // `_cardDataOverride` macht die Potion zur Kreatur, `_effectOverride`
-// bestimmt das Skript, der Rest sind seine Werte. Bewusst GENERISCH
-// ueber diese Schluessel statt per Kartenname — jede kuenftige
-// Token-Bauart derselben Form wird damit automatisch richtig
-// wiederbelebt.
-const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biomancyDamage', 'biomancyLevel', '_moanaCreature'];
+// bestimmt das Skript, der Rest sind seine Werte. Die Schluessel stehen
+// in der Engine (`TOKEN_ZUSTAND`, `engine.tokenZustand`), gemeinsam mit
+// der Wiederbelebung nach dem Tod (Trial of Coolness).
 
 // ── Tempeste Moanas Equipment-/Attachment-Creatures (Spielgestalter 22.12.2026) ──
 // Ein Artefakt/Zauber, das nur durch Moanas Effekt als Creature zaehlt (`_moanaCreature`), ist ohne diesen Effekt keine Creature mehr — die Wiederbelebung
@@ -386,16 +405,6 @@ const TOKEN_STATE_KEYS = ['_cardDataOverride', '_effectOverride', 'maxHp', 'biom
 // Traeger lebt und ist nicht stumm). Pseudonias Aufnahme laeuft an denselben Einloesepunkten zuerst
 // (`hookPriority`, `beforeHeroRevive`), ein im selben Schlag aufgenommener Moana-Effekt zaehlt also schon.
 const { moanaAktiv: moanaEffektImSpiel } = require('./_moana-shared');
-
-function captureTokenState(inst) {
-  const c = inst?.counters;
-  if (!c || !c._cardDataOverride) return null;
-  const out = {};
-  for (const k of TOKEN_STATE_KEYS) {
-    if (c[k] !== undefined) out[k] = k === '_cardDataOverride' ? { ...c[k] } : c[k];
-  }
-  return out;
-}
 
 // ── Eine gefallene Kreatur fuer das Elixir vormerken (Schadens- UND Zerstoerungstod) ──────────────────────────────────────────────────────────
 // `inst` = die sterbende Instanz (Kontrolle ist beim Aufrufer geprueft). Ohne Stapel-Eintrag (Token ohne Stapel, beanspruchter Kadaver) wird nichts vorgemerkt.
@@ -422,7 +431,9 @@ function sammleKreatur(engine, pi, perm, inst) {
   // Biomancy-Token wurde deshalb nie eingesammelt und das Elixir
   // loeste gar nicht aus. Der Stapel wird jetzt mitgefuehrt, damit
   // die Wiederbelebung ihn aus dem richtigen holt.
-  let pile = bps.discardPile.includes(inst.name) ? 'discard'
+  const ziel = { discard: 'discardPile', deleted: 'deletedPile' }[inst._todesZiel];
+  let pile = ziel ? (bps[ziel].includes(inst.name) ? inst._todesZiel : null)   // dorthin ging GENAU diese Karte
+           : bps.discardPile.includes(inst.name) ? 'discard'
            : bps.deletedPile.includes(inst.name) ? 'deleted'
            : null;
   // M01-18: In einer Flächenklammer (Fireball & Co.) wird der Tod erst beim
@@ -442,6 +453,7 @@ function sammleKreatur(engine, pi, perm, inst) {
         heroIdx: inst.heroIdx,
         zoneSlot: inst.zoneSlot,
         pile: pile === 'offen' ? null : pile,
+        ...todesMarke(engine, perm),
         ...(gebunden ? { gebunden: true } : {}),
         ...(zoneEntfernt ? { zoneEntfernt: true } : {}),
         ...(inst.counters?._moanaCreature ? { moana: true } : {}),   // nur dank Moanas Effekt eine Creature (`moanaEffektImSpiel`)
@@ -449,13 +461,13 @@ function sammleKreatur(engine, pi, perm, inst) {
         // (`owner`/`originalOwner`/`controller`/`stolenBy`), die `reviveCreature` an der neuen Instanz wiederherstellt.
         ...((besitzer !== pi || seite !== pi) ? {
           besitzer, seite,
-          ident: { owner: inst.owner, originalOwner: inst.originalOwner, controller: inst.controller, stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner },
+          ident: { owner: inst.owner, originalOwner: inst.originalOwner, controller: inst.controller, stolenBy: inst.stolenBy, stolenFromOwner: inst.stolenFromOwner, quer: inst.counters?.crossSideControlled },
         } : {}),
-        // Token-Identitaet mitnehmen (siehe TOKEN_STATE_KEYS):
+        // Token-Identitaet mitnehmen (siehe `engine.tokenZustand`):
         // ohne sie kaeme die Potion als sie selbst zurueck, ohne
         // Kreatur-Kartendaten, ohne Aktiveffekt und mit den
         // 100 HP des Rueckfallwerts.
-        tokenState: captureTokenState(inst),
+        tokenState: engine.tokenZustand(inst),
       });
     }
   }
@@ -524,10 +536,12 @@ async function resolveElixirPending(engine, pi, perm) {
   if (perm._pendingCreatures) perm._pendingCreatures = perm._pendingCreatures.filter(c => !c.pile || kreaturLebensfaehig(engine, pi, c));
   const pendingHeroes = perm._pendingHeroes;
   const pendingCreatures = (perm._pendingCreatures || []).filter(c => c.pile);
-  const allDead = [
+  const alle = [
     ...pendingHeroes.map(h => ({ ...h, deathType: 'hero' })),
     ...pendingCreatures.map(c => ({ ...c, deathType: 'creature' })),
   ];
+  const erster = alle.reduce((a, b) => (!a || (b.nr || 0) < (a.nr || 0) ? b : a), null);
+  const allDead = alle.filter(d => d.guss === erster.guss);   // was der erste Schlag besiegt hat
 
   if (allDead.length === 0) return;
 
@@ -571,9 +585,11 @@ async function resolveElixirPending(engine, pi, perm) {
   await engine._delay(1000);
 
   if (chosen.deathType === 'hero') {
-    await engine.actionReviveHero(chosen.seite ?? pi, chosen.heroIdx, Math.ceil(chosen.maxHp / 2), {
+    // „half their maximum": das Maximum NACH dem Verlust der Ausrüstung (Spielgestalter 24.12.2026: Heinz mit 900 inkl. 300 aus Ausrüstung → 300), nicht das im Moment des Todes
+    const maxJetzt = engine.gs.players[chosen.seite ?? pi]?.heroes?.[chosen.heroIdx]?.maxHp || chosen.maxHp;
+    await engine.actionReviveHero(chosen.seite ?? pi, chosen.heroIdx, Math.ceil(maxJetzt / 2), {
       source: 'Elixir of Immortality',
-      heilt: true,   // v1467
+      heilt: true, sourceOwner: pi,   // v1467
       animDelay: 800,
     });
   } else {
@@ -599,7 +615,7 @@ function findeLandeplatz(engine, pi, chosen) {
   // Trex re-apply their strict per-Hero archetype rule (no Gigantisaur-
   // occupied Hero when the auto-sacrifice can't run).
   const canPlaceOn = (hi) =>
-    engine.isCreatureSummonable(chosen.name, pi, hi, { _bypassBeforeSummon: true });
+    engine.isCreatureSummonable(chosen.name, pi, hi, { _bypassBeforeSummon: true, wiederbelebung: true });
 
   // ★ Spielgestalter-Entscheidung 16.11.2026 (Insel-Zonenentfernung): ein Tod durch die Entfernung der eigenen Zone belebt NUR bei einer anderen freien Zone DESSELBEN Helden und NUR dort —
   // nie der (nicht mehr vorhandene) alte Platz, nie ein anderer Held. Ohne solche Zone: kein Landeplatz, das Elixir löst nicht aus und bleibt liegen.
@@ -688,6 +704,7 @@ async function reviveCreature(engine, pi, chosen) {
     if (id.originalOwner !== undefined) newInst.originalOwner = id.originalOwner;
     if (id.controller !== undefined) newInst.controller = id.controller;
     if (id.stolenBy != null) { newInst.stolenBy = id.stolenBy; newInst.stolenFromOwner = id.stolenFromOwner; }
+    if (id.quer != null) newInst.counters.crossSideControlled = id.quer;   // über einen übernommenen Hero beschworen: ohne die Marke läge die Instanz auf der falschen Brettseite
   }
   // Token-Zaehler VOR den Eintritts-Hooks setzen: der Loader entscheidet
   // ueber `_effectOverride`, welches Skript die Karte ueberhaupt hat.

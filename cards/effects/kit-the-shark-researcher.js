@@ -48,12 +48,13 @@
 //    matches Alex / Training / Kassaran.
 // ═══════════════════════════════════════════
 
-const { isPileCreature, hasCardType } = require('./_hooks');
+const { isPileCreature } = require('./_hooks');
 
 const CARD_NAME = 'Kit, the Shark Researcher';
 const HOPT_A = 'kit-mode-A';
 const HOPT_B = 'kit-mode-B';
 const HOPT_C = 'kit-mode-C';
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
 const MODE_B_DAMAGE = 50;
 const MODE_B_TARGET_COUNT = 2;
 
@@ -81,13 +82,11 @@ function _collectOppTargets(engine, targetPi) {
       cardName: h.name,
     });
   }
-  const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
     if ((inst.controller ?? inst.owner) !== targetPi) continue;
     if (inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     const seite = engine.physicalSide(inst);
     out.push({
       id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
@@ -155,7 +154,7 @@ module.exports = {
       const modeAFree = !_hoptUsed(gs, pi, HOPT_A) && !engine._isSearchBlocked(pi, {}, 'deck');
       const oppTgts = _collectOppTargets(engine, oppPi);
       const modeBFree = !_hoptUsed(gs, pi, HOPT_B) && oppTgts.length >= MODE_B_TARGET_COUNT;
-      const modeCFree = !_hoptUsed(gs, pi, HOPT_C) && (ops.hand?.length || 0) > 0;
+      const modeCFree = !_hoptUsed(gs, pi, HOPT_C) && !gegnerHandGesperrt(gs, pi) && (ops.hand?.length || 0) > 0;
       if (!modeAFree && !modeBFree && !modeCFree) return;
 
       // Deck must have at least one Creature to reveal. If the deck is
@@ -216,7 +215,7 @@ module.exports = {
       // is also re-evaluated.
       const oppTgtsNow = _collectOppTargets(engine, oppPi);
       const modeBNow = !_hoptUsed(gs, pi, HOPT_B) && oppTgtsNow.length >= MODE_B_TARGET_COUNT;
-      const modeCNow = !_hoptUsed(gs, pi, HOPT_C) && (ops.hand?.length || 0) > 0;
+      const modeCNow = !_hoptUsed(gs, pi, HOPT_C) && !gegnerHandGesperrt(gs, pi) && (ops.hand?.length || 0) > 0;
 
       const options = [];
       if (modeAFree) {
@@ -269,12 +268,15 @@ module.exports = {
         // engine's canonical "card enters hand" path so fire-on-add
         // hooks (any future "when X enters your hand" listener)
         // compose correctly.
-        await engine.handZugangFenster(ps, revealedName, { source: CARD_NAME, ohneInstanz: true });
-        engine.noteHandZugangAusStapel(pi, revealedName, { pile: 'deck', source: CARD_NAME });   // W72a: die aufgedeckte Karte kommt aus dem Deck (Control Monitors)
-        engine._trackCard(revealedName, pi, 'hand', -1, -1);
-        await engine.runHooks('onCardAddedToHand', {
-          playerIdx: pi, cardName: revealedName, _skipReactionCheck: true,
-        });
+        // Cybug BEE („would add a card from their deck to their hand"): die aufgedeckte Karte zählt noch als Karte aus dem Deck.
+        const abgefangen = await engine.suchkarteAbgefangen(pi, revealedName, { entnommen: true });
+        const neu = abgefangen ? null : await engine.handZugangFenster(ps, revealedName, { source: CARD_NAME });
+        if (neu) {   // null auch, wenn Vampire on Fire sie gelöscht hat: kein Zugang
+          engine.noteHandZugangAusStapel(pi, revealedName, { pile: 'deck', source: CARD_NAME });   // W72a: die aufgedeckte Karte kommt aus dem Deck (Control Monitors)
+          await engine.runHooks('onCardAddedToHand', {
+            playerIdx: pi, card: neu, cardName: revealedName, addedCard: neu, addedCardName: revealedName, _skipReactionCheck: true,
+          });
+        }
         _stampHopt(gs, pi, HOPT_A);
         engine.log('kit_mode_a', {
           player: ps.username, card: revealedName,
@@ -359,7 +361,7 @@ async function _runModeB(engine, pi, oppPi, kitHeroIdx, kitSeite = pi) {
     cancellable: false,
     exclusiveTypes: false,
     maxTotal: MODE_B_TARGET_COUNT,
-    minRequired: MODE_B_TARGET_COUNT,
+    minRequired: MODE_B_TARGET_COUNT, genauNoetig: true,
     maxPerType: { hero: MODE_B_TARGET_COUNT, equip: MODE_B_TARGET_COUNT },
     damage: MODE_B_DAMAGE,   // für die CPU-Verteilung auf eigene Ziele (`_cpu-eigenschaden.js`)
     // Der GEGNER wählt: ohne ausdrückliche Quelle kennt die Zielwahl Kit nicht (die Umgebungsquelle gilt nur für den Kontrolleur) — und die Umleiter (Anti-Magnetic Armor, Monia Bot …)
@@ -401,7 +403,7 @@ async function _runModeB(engine, pi, oppPi, kitHeroIdx, kitSeite = pi) {
       .filter(t => t && t.type !== 'hero')
       .map(t => t.cardInstance).filter(Boolean),
     heroes: picked.map(id => tgts.find(x => x.id === id)).filter(t => t && t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
-    source, amount: MODE_B_DAMAGE, type: 'other', sourceOwner: pi,
+    source, amount: MODE_B_DAMAGE, type: 'hero', sourceOwner: pi,
   });
   try {
     for (const id of picked) {
@@ -414,7 +416,7 @@ async function _runModeB(engine, pi, oppPi, kitHeroIdx, kitSeite = pi) {
         await engine.actionDealDamage(source, hero, MODE_B_DAMAGE, 'hero', { festesZiel: true });
       } else if (t.cardInstance) {
         await engine.actionDealCreatureDamage(
-          source, t.cardInstance, MODE_B_DAMAGE, 'other',
+          source, t.cardInstance, MODE_B_DAMAGE, 'hero',   // Heldeneffekt, wie am Hero
           { sourceOwner: pi, canBeNegated: true },
         );
       }

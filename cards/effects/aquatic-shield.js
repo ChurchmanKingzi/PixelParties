@@ -12,9 +12,9 @@
 //     ist der Mizune-Plan) UND Status-Ticks
 //     (Als Ruling: Burn/Poison = "any damage").
 //     Wirkung: den Schaden um 100 reduzieren
-//     (`{ damageReduced: 100 }`). Echter Schaden
-//     ("cannot be reduced") laeuft an diesem
-//     Fenster konstruktionsbedingt vorbei.
+//     (`{ damageReduced: 100 }`). „Cannot be
+//     reduced" bleibt voll (die Engine verwirft die
+//     Senkung), angeboten wird sie trotzdem.
 //
 //  2. DISCARD-RIDER (v697-Fenster): jedes Ziel
 //     unter eigener Kontrolle (lebende Helden +
@@ -26,7 +26,6 @@
 //     Aquatic-Nachschub.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { offerAquaticReplacement, cpuPickReplacement } = require('./_aquatic-shared');
 
 const CARD_NAME = 'Aquatic Shield';
@@ -80,6 +79,9 @@ module.exports = {
     return undefined;
   },
 
+  /** Telekinesis, Cute Spider & Co.: ohne eintreffenden Schaden gibt es nichts zu senken — nicht anbieten (Entscheidung 236, Spielgestalter 26.12.2026); auch Create Secret Room öffnet vor dem Schaden. */
+  canTelekinesisActivate: false,
+
   async onSurpriseActivate(ctx, sourceInfo) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
@@ -105,7 +107,6 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = engine.gs.players[pi];
     if (!ps) return;
-    const cardDB = engine._getCardDB();
 
     let vergeben = 0;
     // Kontrolle statt Seite (Styx 28.9.): „each target you control"
@@ -120,8 +121,7 @@ module.exports = {
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== pi) continue;
       if (inst.zone !== 'support' || inst.faceDown) continue;
-      const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!engine.istTarget(inst)) continue;
       engine._grantOneShotDamageShield('creature', inst, REDUCTION, CARD_NAME, pi);
       engine._broadcastEvent('play_zone_animation', {
         type: 'shield_block', owner: pi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,

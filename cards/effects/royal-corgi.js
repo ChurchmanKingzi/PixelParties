@@ -27,6 +27,7 @@ const HAND_SIZE_BONUS = 3;
 module.exports = {
   // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
   moatIgnoriert: true,
+  bypassStatusFilterOnPlay: true,   // Dauerstempel: negiert beschworen (Necromancy, The Creepy Clown of Heaven) gilt er, sobald die Negation endet (Leser: `isCardEffectActive`)
   activeIn: ['support'],
 
   hooks: {

@@ -12,7 +12,6 @@
 // ═══════════════════════════════════════════
 
 const { placePollutionTokens, countFreeZones, payTokenCost, kostenSchonBezahlt } = require('./_pollution-shared');
-const { hasCardType } = require('./_hooks');
 
 module.exports = {
   // ★★ v1186 (Als Regel 18.9.): AoE OHNE SCHADEN. Die
@@ -51,7 +50,6 @@ module.exports = {
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);
       const opp = gs.players[oppIdx];
-      const cardDB = engine._getCardDB();
 
       const _vorab = kostenSchonBezahlt(ctx);   // W4b: Kosten schon vor dem Fenster bezahlt?
       if (!opp) {
@@ -70,17 +68,14 @@ module.exports = {
       for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oppIdx)) {
         if (!hero?.name || hero.hp <= 0) continue;
         if (hero._damagedOnTurn === currentTurn) continue;
-        if (hero.statuses?.stunned) continue; // Already stunned — no-op
         heroTargets.push({ owner: physOwner, heroIdx: hi, hero });
       }
       for (const inst of engine.cardInstances) {
         if ((inst.controller ?? inst.owner) !== oppIdx) continue;   // Kontrolle statt Seite
         if (inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
-        const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         if (inst.counters?._damagedOnTurn === currentTurn) continue;
-        if (inst.counters?.stunned) continue;
         // NOTE: cardinal-immune / shielded creatures are intentionally
         // INCLUDED here so they get the petrify animation. The stun-
         // application loop below re-checks `canApplyCreatureStatus`
@@ -106,11 +101,14 @@ module.exports = {
 
       // ★ W14b (Q156, Al: „Jeder Treffer zählt, auch reines Status-Zufügen"): „hit by"-Surprises (Booby Trap, Toxic Trap) öffnen auch hier
       // (nach der Kostenzahlung, wie jede andere Abwehr der gewirkten Karte).
-      const sr = await engine.statusHitSurpriseWindow(ctx.card, heroTargets, 'decay_spell', {   // W15a (R01-10): + Hand-Reaktionen (Post-Target)
-        ziele: [...heroTargets.map(h => ({ type: 'hero', owner: h.owner, heroIdx: h.heroIdx })),
-                ...creatureTargets.map(inst => ({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name }))],
-      });
+      const ziele = [...heroTargets.map(h => ({ type: 'hero', owner: h.owner, heroIdx: h.heroIdx, hero: h.hero })),
+        ...creatureTargets.map(inst => ({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, inst }))];
+      const sr = await engine.statusHitSurpriseWindow(ctx.card, heroTargets, 'decay_spell', { ziele });   // W15a (R01-10): + Hand-Reaktionen (Post-Target)
       if (sr?.effectNegated) return;
+      if (sr?.umgeleitet) {   // Redirecting Aura: `ziele` ist schon umgebaut
+        heroTargets.splice(0, heroTargets.length, ...ziele.filter(z => z.type === 'hero'));
+        creatureTargets.splice(0, creatureTargets.length, ...ziele.filter(z => z.inst).map(z => z.inst));
+      }
 
       // ── Animation: petrify on every affected target ──
       for (const ht of heroTargets) {
@@ -138,15 +136,17 @@ module.exports = {
       // W71b (Al, 25.10.2026): das Schutzfenster der Kreaturen (Cool Rescuer Monia & Co.) öffnet VORAB für alle Kreaturen — sonst wäre Monias Held schon betäubt, bevor die erste Kreatur dran ist.
       await engine.kreaturenVorab(creatureTargets, 'status', { name: "Medusa's Curse", owner: pi }, { sourceOwner: pi, statusName: 'stunned' });
 
+      await engine.mitHeldenschutzVorab(async () => {   // alle zugleich: Johanna schützt ihre Mitstreiter auch dann, wenn sie selbst zuerst betäubt wird; Cactus Creature gilt auch für die Creatures
       for (const ht of heroTargets) {
         await engine.addHeroStatus(ht.owner, ht.heroIdx, 'stunned', {
-          appliedBy: pi,
+          appliedBy: pi, renew: true,   // schon Stunned: der längere Timer gilt, der Schadensschutz kommt dazu (wie Cardinal Beast Baihu)
           expiresAtTurn,
           expiresForPlayer,
         });
         // Parallel damage-block buff (damageMultiplier: 0 comes from BUFF_EFFECTS).
         // ★ W15a: ein per Reaktion (Barrier of Faith) geschützter Held ist von ALLEN Wirkungen der Karte ausgenommen — auch vom Schadensschutz-Buff.
         if (engine.hasEffectImmunity(ht.owner, ht.heroIdx, ctx.card)) continue;
+        if (!ht.hero.statuses?.stunned) continue;   // „Damage targets Stunned by this effect would take becomes 0": nur die Betäubten
         if (engine.ersterZugGeschuetzt(oppIdx, pi)) continue;   // Spielgestalter-Entscheidung 16.11.2026: Erste-Runden-Immunitaet — die Betaeubung verpufft, also gibt es auch den Schadensschutz-Buff nicht
         await engine.actionAddBuff(ht.hero, ht.owner, ht.heroIdx, 'medusa_petrified', {
           sourceOwner: pi,   // v1067: Quelle ist Pflicht (siehe _affected-shared)
@@ -159,8 +159,9 @@ module.exports = {
         // Re-gate at apply time: cardinal-immune / shielded creatures
         // got the visual petrify above but the actual stun + buff are
         // refused here. applyCreatureStatus handles immunity internally.
+        const warBetaeubt = !!inst.counters?.stunned;
         const applied = await engine.applyCreatureStatus(inst, 'stunned', {
-          sourceOwner: pi,
+          sourceOwner: pi, renew: true,
           source: "Medusa's Curse",
         });
         if (!applied) continue;
@@ -173,11 +174,12 @@ module.exports = {
         await engine.actionAddCreatureBuff(inst, 'medusa_petrified', {
           expiresAtTurn,
           expiresForPlayer,
-          clearCountersOnExpire: ['stunned', 'stunnedAppliedBy'],
+          ...(warBetaeubt ? {} : { clearCountersOnExpire: ['stunned', 'stunnedAppliedBy'] }),   // eine ältere, längere Betäubung läuft weiter
           source: "Medusa's Curse",
         });
         engine.log('stun_applied', { target: inst.name, by: "Medusa's Curse" });
       }
+      });
 
       engine.log('medusas_curse', {
         player: gs.players[pi].username,

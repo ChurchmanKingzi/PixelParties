@@ -22,8 +22,9 @@ const artefaktGesperrt = (engine, pi) => engine.gs.players[pi]?._artifactLockTur
 /** „one of your Heroes" (Modnir, Swellpnir): ein übernommener Held, der durch die Kontrolle immun gegen eigene Karten ist (Charme Lv3, Golden Apple), zählt nicht (W31a). */
 function ausruestPlaetze(engine, pi, name) {
   const nurEigene = loadCardEffect(name)?.playableFromCoolnessStack === true;
+  if (!nurEigene) return engine.handEquipPlaetze(pi, name);   // „immediately play it … as if it was part of your hand" (Swagdri)
   return equipDestinations(engine, pi, name).filter(z => (engine.equipPflichtPlatz(z.side, z.heroIdx, name) >= 0 || !engine.supportSlotBelegt(z.side, z.heroIdx, z.slotIdx))
-    && (!nurEigene || z.side === pi || !engine.heroImmunGegenEigene(z.side, z.heroIdx, pi)));
+    && (z.side === pi || !engine.heroImmunGegenEigene(z.side, z.heroIdx, pi)));
 }
 
 /** Zielliste der Platzwahl aus `[{ seite, heroIdx, slotIdx, … }]`: je Held seine Plätze (`equip-…`) und der Held selbst (`hero-…`, nimmt den ersten Platz der Liste). */
@@ -135,6 +136,7 @@ async function waehleUndRuesteAus(engine, pi, name, o = {}) {
     },
   });
   if (kette.negated) await negiert(engine, pi, name, besitzer, source, kette, o, genommen.inst);
+  engine.einmalProSpielStempeln(pi, name);
   engine.sync();
   return 'equip';
 }

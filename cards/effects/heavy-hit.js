@@ -36,6 +36,16 @@ module.exports = {
         side: 'any',
         types: ['hero', 'creature'],
         excludeSelf: true,
+        // Der Stun gilt VOR den Schadens-Auslösern des Ziels (Entscheidungen 71, 81) und nur, wenn der Treffer ankam und es noch steht. An Creatures läuft das Bild immer — auch wenn der Stun abprallt.
+        nachTreffer: async (kreatur) => {
+          if (kreatur.zone === undefined) {
+            const o = engine._heldOrt(kreatur);
+            if (o) await engine.addHeroStatus(o.owner, o.heroIdx, 'stunned', { appliedBy: pi, animationType: 'electric_strike' });
+            return;
+          }
+          engine._broadcastEvent('play_zone_animation', { type: 'electric_strike', owner: engine.physicalSide(kreatur), heroIdx: kreatur.heroIdx, zoneSlot: kreatur.zoneSlot });
+          if (await engine.applyCreatureStatus(kreatur, 'stunned', { sourceOwner: ctx.cardOwner, source: 'Heavy Hit' })) engine.log('stun', { target: kreatur.name, by: 'Heavy Hit', type: 'creature' });
+        },
       });
 
       if (!result) return; // Cancelled (user backed out of target prompt)
@@ -45,43 +55,7 @@ module.exports = {
       // stun apply when no damage actually landed.
       if (result.cancelled) {
         engine.log('heavy_hit_rider_skipped', { reason: 'damage_cancelled' });
-        engine.sync();
-        return;
       }
-
-      // Stun the target for 1 turn
-      if (result.target.type === 'hero') {
-        const targetHero = ctx.players[result.target.owner]?.heroes?.[result.target.heroIdx];
-        if (targetHero && targetHero.hp > 0) {
-          await engine.addHeroStatus(result.target.owner, result.target.heroIdx, 'stunned', {
-            appliedBy: pi,
-            animationType: 'electric_strike',
-          });
-        }
-      } else if (result.target.type === 'equip') {
-        // Stun creature (counter-based)
-        const inst = result.target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === result.target.owner && c.zone === 'support' &&
-          c.heroIdx === result.target.heroIdx && c.zoneSlot === result.target.slotIdx
-        );
-        // Die Kreatur kann am Schaden gestorben sein (80 > 50 HP): auf eine tote Kreatur kein Stun (Icebolt prüft ebenso `stillAlive`) — sonst öffnete sich ihr Status-Fenster
-        // (Cactus Creature) für ein Phantom-Ziel und `stun` ginge an die Ablage.
-        const stillAlive = inst && engine.cardInstances.find(c => c.id === inst.id && c.zone === 'support');
-        if (stillAlive) {
-          // Animation always plays — visual feedback for the hit even
-          // if the stun fizzles against a Cardinal-immune target.
-          engine._broadcastEvent('play_zone_animation', {
-            type: 'electric_strike', owner: result.target.owner,
-            heroIdx: result.target.heroIdx, zoneSlot: result.target.slotIdx,
-          });
-          const applied = await engine.applyCreatureStatus(stillAlive, 'stunned', {
-            sourceOwner: ctx.cardOwner,
-            source: 'Heavy Hit',
-          });
-          if (applied) engine.log('stun', { target: inst.name, by: 'Heavy Hit', type: 'creature' });
-        }
-      }
-
       engine.sync();
     },
   },

@@ -37,9 +37,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //  Gleichstand heisst ausdruecklich: DER WIRKER VERLIERT.
 //
 //  ── ③ „NO OTHER DAMAGE … THIS TURN" ──────────────────────────────
-//  `ps.damageLocked`, gesetzt NACH dem eigenen Schlag
-//  (Memory-Blast-Lehre, v1091) — sonst loeschte die Karte ihren eigenen
-//  Schaden.
+//  `ps.damageLocked` ab dem eigenen Schlag; nur er selbst ist frei
+//  (`engine.mitSchadensSperre`).
 //
 //  ── ④ „IMMEDIATELY END YOUR TURN" ────────────────────────────────
 //  Zuletzt, und nur wenn das Spiel ueberhaupt weitergeht.
@@ -87,6 +86,16 @@ function schaden(engine) {
 }
 
 /** Ist dieser Held gegen Armageddon gefeit? */
+/** `fn(name, inst)` für JEDE Karte eines Platzes: ein Alice-Stapel hält mehrere gleichnamige Creatures in einer Zone, jede zählt. */
+function jeKarte(engine, seite, hi, si, slot, fn) {
+  const insts = engine.cardInstances.filter(c => c.zone === 'support' && (engine.physicalSide?.(c) ?? c.owner) === seite && c.heroIdx === hi && c.zoneSlot === si);
+  for (const name of (slot || [])) {
+    if (!name) continue;
+    const i = insts.findIndex(c => c.name === name);
+    fn(name, i >= 0 ? insts.splice(i, 1)[0] : (insts.length === 1 && slot.length === 1 ? insts[0] : undefined));
+  }
+}
+
 /** Kreaturen, die `p` gerade kontrolliert. */
 function zaehleKreaturen(engine, p) {
   // ★ GEZAEHLT WIRD AUS DEN ZONEN, nicht aus `cardInstances`.
@@ -103,16 +112,12 @@ function zaehleKreaturen(engine, p) {
   let n = 0;
   for (let seite = 0; seite < engine.playerCount(); seite++) {
     const ps = engine.gs.players[seite];
-    (ps?.supportZones || []).forEach((zonen, hi) => (zonen || []).forEach((slot, si) => {
-      const name = (slot || [])[0];
-      if (!name) return;
-      const inst = engine.cardInstances.find(c => c.zone === 'support'
-        && c.owner === seite && c.heroIdx === hi && c.zoneSlot === si);
+    (ps?.supportZones || []).forEach((zonen, hi) => (zonen || []).forEach((slot, si) => jeKarte(engine, seite, hi, si, slot, (name, inst) => {
       if (inst?.faceDown) return;   // verdeckt: keine Identität, keine Kreatur
       const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[name] || {};   // wirksame Daten (Als Sweep 9.10.)
       if (!hasCardType(cd, 'Creature')) return;   // Puppets und Pollution Tokens zählen nicht als Creatures (wie `engine.zaehltAlsCreature`)
       if ((inst ? (inst.controller ?? inst.owner) : seite) === p) n++;
-    }));
+    })));
   }
   return n;
 }
@@ -193,11 +198,7 @@ function kreaturenNachSchlag(engine, p, dmg) {
   let n = 0;
   for (let seite = 0; seite < engine.playerCount(); seite++) {
     const ps = engine.gs.players[seite];
-    (ps?.supportZones || []).forEach((zonen, hi) => (zonen || []).forEach((slot, si) => {
-      const name = (slot || [])[0];
-      if (!name) return;
-      const inst = engine.cardInstances.find(c => c.zone === 'support'
-        && c.owner === seite && c.heroIdx === hi && c.zoneSlot === si);
+    (ps?.supportZones || []).forEach((zonen, hi) => (zonen || []).forEach((slot, si) => jeKarte(engine, seite, hi, si, slot, (name, inst) => {
       if (inst?.faceDown) return;   // verdeckt: keine Identität, keine Kreatur
       const basis = engine._getCardDB()[name] || {};
       const kreatur = inst ? engine.zaehltAlsCreature(inst) : hasCardType(basis, 'Creature');
@@ -210,7 +211,7 @@ function kreaturenNachSchlag(engine, p, dmg) {
       const hp = (inst ? engine.getEffectiveCardData(inst)?.hp : null) ?? basis.hp ?? Infinity;
       const rest = hp - (inst?.counters?.damageTaken || 0);
       if (gefeit || rest > dmg) n++;
-    }));
+    })));
   }
   return n;
 }
@@ -424,7 +425,7 @@ module.exports = {
       if (!ps) return;
 
       const dmg = schaden(engine);
-      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx };
+      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };
 
       // ── ① Alles einsammeln, BEVOR etwas faellt ───────────────────
       let { helden, kreaturen, ziele } = sammleZiele(engine);
@@ -503,12 +504,12 @@ module.exports = {
       let res;
       try {
         await feuerwelle();   // Feuerwelle VOR dem Reaktionsfenster, genau einmal
-        res = await engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
+        res = await engine.mitSchadensSperre(pi, CARD_NAME, () => engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
           damage: dmg, damageType: 'destruction_spell', sourceName: CARD_NAME,
           istFlaeche: !idaEinzel, hitDelay: 0,
           ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
           bilderGespielt: true,
-        });
+        }), (r) => !r?.cancelled);   // „any other damage": die Sperre gilt schon in den Treffer- und Todesfenstern
       } finally {
         gs._deferGameOverCheck = Math.max(0, (gs._deferGameOverCheck || 1) - 1);
       }

@@ -60,8 +60,10 @@ module.exports = {
       discardOwner: ablageBesitzer, suppressDiscard: true, duration: FLUG_MS,
     });
     await engine._delay(MONTAGE_MS);
+    inst._negiertAbgang = true;   // „Negate that Artifact": auch sein „when … is sent to the discard pile" (Rain Viola, Thunder Trumpet, Storm Piano) entfällt; Rücknahmen (ATK …) laufen weiter
     await engine.actionDestroyCard(quelle, inst, { sourceOwner: pi, sourceName: CARD_NAME, skipPileTransfer: true });
     const weg = inst.zone !== 'support';
+    if (!weg) delete inst._negiertAbgang;   // geschützt: es bleibt und wirkt
     engine.sync();
     await engine._delay(FLUG_MS - MONTAGE_MS);
     engine.log('crash_landing', { player: engine.gs.players[pi]?.username, artifact: name, host: engine.gs.players[seite]?.heroes?.[heroIdx]?.name || null, sent: weg });

@@ -67,7 +67,7 @@
 //     into discardPile, so we splice and re-push.
 // ═══════════════════════════════════════════
 
-const { kreaturZonenZahl } = require('./_hooks');
+const { andereHandIndizes } = require('./_hand-resolve');
 const { canHeroSummon } = require('./_summon-eligibility');
 const CARD_NAME = 'Cute Hydra';
 const RESCUE_HAND_THRESHOLD = 3;
@@ -75,6 +75,8 @@ const SUMMON_DISCARD_MIN = 2;
 const HOPT_DAMAGE = 100;
 /** W71a (Al): "place that many Head Counters +1 on it" - X abgeworfene Karten geben X+1 Counter. */
 const HEAD_BONUS = 1;
+/** Herkunft in der Rettungsfrage. */
+const ORT = { hand: 'your hand', deck: 'your deck', mainDeck: 'your deck', discard: 'your discard pile', coolnessStack: 'your Coolness Stack' };
 
 // ─── HELPERS ─────────────────────────────
 
@@ -114,9 +116,7 @@ function zaehleGegnerZiele(engine, pi) {
   let viableTargets = 0;
   if (opp) {
     for (const h of (opp.heroes || [])) if (h?.name && h.hp > 0) viableTargets++;
-    for (let hi = 0; hi < (opp.heroes || []).length; hi++) {
-      for (let z = 0; z < kreaturZonenZahl(opp.supportZones?.[hi]); z++) if ((opp.supportZones?.[hi]?.[z] || []).length > 0) viableTargets++;
-    }
+    viableTargets += engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === engine.opponentOf(pi) && engine.istTarget(c)).length;
   }
   return viableTargets;
 }
@@ -248,13 +248,10 @@ module.exports = {
   canSummon(ctx) {
     const ps = ctx._engine.gs.players[ctx.cardOwner];
     if (!ps) return false;
-    const hand = ps.hand || [];
     // If Hydra is in hand, she'll leave on summon — the discardable
-    // pool is hand minus 1. If she's elsewhere (deck-tutor, etc.),
-    // hand is the discardable pool as-is.
-    const hydraInHand = hand.includes(CARD_NAME);
-    const discardablePool = hydraInHand ? hand.length - 1 : hand.length;
-    return discardablePool >= SUMMON_DISCARD_MIN;
+    // pool is hand minus 1. If she's elsewhere (deck-tutor, Crestina's
+    // pool, etc.), hand is the discardable pool as-is.
+    return andereHandIndizes(ps, CARD_NAME).length >= SUMMON_DISCARD_MIN;
   },
 
   // ── 1. DELETE-RESCUE (universal) ───────────────────────────────
@@ -273,14 +270,14 @@ module.exports = {
     // at least one Hero who can host a fresh Lv5 Cute Hydra summon
     // RIGHT NOW (alive, not Frozen/Stunned, free Support slot, meets
     // school + level requirements; controller not summon-locked).
-    if ((ps.hand || []).length < RESCUE_HAND_THRESHOLD) return;
+    if (engine.handSizeWithoutResolving(pi) < RESCUE_HAND_THRESHOLD) return;
     const hosts = getHostHeroes(engine, pi);
     if (hosts.length === 0) return;
 
     const confirmed = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
-      message: `${CARD_NAME} would be deleted from ${ctx.fromZone || 'play'}! Summon her as an additional Action instead?`,
+      message: `${CARD_NAME} would be deleted from ${ORT[ctx.fromZone] || 'the board'}! Summon her as an additional Action instead?`,
       confirmLabel: '🐉 Summon!',
       cancelLabel: 'No',
       cancellable: true,
@@ -329,13 +326,14 @@ module.exports = {
     // (Signal, SC; Als Ruling 25.9.). Andere Herkunft bleibt eine
     // normale Beschwörung.
     const ausAblage = ctx.fromZone === 'discard';
-    const ab = ausAblage ? (ctx.ablage || { name: CARD_NAME, pileOwner: pi, pi, lethe: 0, idx: null }) : null;
+    const ab = ausAblage ? (ctx.ablage || { name: CARD_NAME, pileOwner: ctx.kartenBesitzer ?? pi, pi, lethe: 0, idx: null }) : null;
     const res = await engine.summonCreatureWithHooks(
       CARD_NAME, chosen.owner, chosen.heroIdx, chosen.slotIdx,
       { source: CARD_NAME, alsZusatzaktion: true, ...(chosen.owner !== pi ? { controller: pi } : {}),
         ...(ausAblage ? { hookExtras: engine.ablageHookExtras() } : {}) }
     );
     if (ab && res?.inst) engine.ablageLandung(res.inst, ab, 'summon');
+    else if (res?.inst && ctx.kartenBesitzer != null && ctx.kartenBesitzer !== pi) res.inst.originalOwner = ctx.kartenBesitzer;   // die Karte bleibt die ihres Besitzers
 
     // Stamp the rescue flag — engine reads this to skip the actual
     // pile push.
@@ -464,7 +462,7 @@ module.exports = {
       const ab = await engine.ablageEntnahme(ctx.cardOwner, ownerIdx, CARD_NAME, { source: CARD_NAME, last: true });
       if (!ab) return; // Already routed elsewhere.
       const gerettet = await engine._tryBeforeDelete(CARD_NAME, ownerIdx, {
-        fromZone: 'discard', source: CARD_NAME, ablage: ab,
+        fromZone: 'discard', source: CARD_NAME, ablage: ab, kontrolleur: ctx.cardController ?? ctx.cardOwner,   // übernommen: ihr Kontrolleur wird gefragt und behält sie
       });
       if (gerettet) {
         engine.log('delete_rescued', { card: CARD_NAME, from: 'discard', source: CARD_NAME });
@@ -508,7 +506,7 @@ module.exports = {
       baseDamage: HOPT_DAMAGE,
       title: CARD_NAME,
       description: `Choose up to ${heads} different target${heads > 1 ? 's' : ''}. Deal ${HOPT_DAMAGE} damage to each.`,
-      confirmLabel: `🐲 Strike! (${HOPT_DAMAGE} ×N)`,
+      confirmLabel: `🐲 Strike! (${HOPT_DAMAGE} each)`,
       confirmClass: 'btn-danger',
       cancellable: true,
     });
@@ -525,6 +523,7 @@ module.exports = {
     // verschiedene Ziele, HOPT_DAMAGE auf jedes" ist ein Schlag auf
     // mehrere Ziele; die Koepfe schlagen weiter nacheinander zu.
     await engine.beginAoeStrike(selected.length, {
+      nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
       creatures: selected.filter(t => t.type !== 'hero').map(t => t.cardInstance).filter(Boolean),
       heroes: selected.filter(t => t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
       source: dmgSource, amount: HOPT_DAMAGE, type: 'creature', sourceOwner: pi,

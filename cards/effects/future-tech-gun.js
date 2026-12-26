@@ -36,6 +36,7 @@
 // ═══════════════════════════════════════════
 
 const { zaehleInAblage } = require('./_future-tech-shared');
+const { verlaesstSelbst } = require('./_hooks');
 
 const CARD_NAME = 'Future Tech Gun';
 const BONUS_PER_COPY = 40;
@@ -89,11 +90,7 @@ module.exports = {
     // Standard-Rücknahme. Der strenge Slot-Vergleich stellt sicher,
     // dass nur DIESES Exemplar beim Verlassen SEINER Zone abzieht.
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      // W53a: Identitaet statt Seitenvergleich. Der strenge Vergleich `fromOwner === cardHeroOwner` scheiterte, sobald sich die Seitenlage seit dem Anlegen geaendert hatte
-      // (Charme am Wirt endet, Kontrolle wechselt): die Karte ging, der Bonus blieb am Ex-Traeger stehen. Abgezogen wird dort, wo die Buchung liegt (Stempel).
-      if (ctx.leavingCard) { if (ctx.leavingCard.id !== ctx.card.id) return; }
-      else if (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
   },

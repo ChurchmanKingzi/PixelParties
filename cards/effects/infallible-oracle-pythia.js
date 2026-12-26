@@ -64,13 +64,19 @@ function maxHpVon(engine, inst) {
   return inst.counters?.maxHp ?? cd?.hp ?? 0;
 }
 
-/** Opferbare Ziele von `pi` außer Pythia: Kreaturen (Opfer-Regeln der Engine) und lebende Helden — Picker-Einträge. */
+/** Opferbare Ziele von `pi` außer Pythia: Kreaturen über den gemeinsamen Opfer-Sammler (Regeln der Engine, Hand-Ersatz „Chosen Sacrifice") und lebende Helden — Picker-Einträge. */
 function opferZiele(engine, pi, selbst) {
   const out = [];
-  for (const c of engine.getSacrificableCreatures(pi)) {
-    const inst = c.inst;
-    if (!inst || inst.id === selbst.id || inst.zone !== 'support') continue;
-    if (engine.istTodgeweiht(inst)) continue;   // schon für den Tod bestimmt (Flächen-Besiegen, tödlicher Schaden im selben Schlag): kein Opfer (Al 26.10.)
+  const hand = engine.gs.players[pi]?.hand || [], plaetze = new Set();
+  // schon für den Tod bestimmt (Flächen-Besiegen, tödlicher Schaden im selben Schlag): kein Opfer (Al 26.10.)
+  for (const { inst, _fromHand } of engine._collectSacrificeCandidates(pi, { filter: c => c.inst.zone === 'support' && !engine.istTodgeweiht(c.inst) }, selbst.id)) {
+    if (_fromHand) {
+      const i = hand.findIndex((n, k) => n === inst.name && !plaetze.has(k));
+      if (i < 0) continue;
+      plaetze.add(i);
+      out.push({ id: `hand-${pi}-${i}`, type: 'hand', owner: pi, handIndex: i, heroIdx: -1, slotIdx: -1, cardName: inst.name, cardInstance: inst });
+      continue;
+    }
     const seite = engine.physicalSide(inst);
     out.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
   }
@@ -165,7 +171,7 @@ module.exports = {
     if (ziele.length === 0) return false;          // kein anderes Ziel: die Frage entfällt
     inst._pythiaRettet = true;                     // keine zweite Frage, solange die erste läuft
     try {
-      const wahl = await engine.promptEffectTarget(pi, [...ziele, ...ausgegrauteRestkarten(engine, ziele)], {
+      const wahl = await engine.promptEffectTarget(pi, [...ziele.map(t => ({ ...t, istOpfer: true })), ...ausgegrauteRestkarten(engine, ziele)], {
         title: CARD_NAME, source: CARD_NAME,
         description: `${CARD_NAME} would be defeated! You may sacrifice another target you control to fully heal her instead.`,
         confirmLabel: '🔥 Sacrifice!', confirmClass: 'btn-danger', cancellable: true, redSelect: true,
@@ -188,10 +194,16 @@ module.exports = {
         geopfert = !!r?.defeated;
       } else {
         const v = opfer.cardInstance;
-        if (!v || v.zone !== 'support') return false;
+        if (v?.zone === 'hand') {   // Hand-Ersatz: ohne Brettplatz, erst seine Belohnung, dann in die Ablage
+          await engine.runHooks('onCreatureSacrificed', { creature: v, cardName: v.name, owner: v.owner, heroIdx: -1, zoneSlot: -1, source: quelle, _skipReactionCheck: true });
+          engine.handErsatzAblegen(v);
+          geopfert = true;
+        } else if (!v || v.zone !== 'support') return false;
+        else {
         zeigeFlammen(engine, { kind: 'creature', inst: v }, 'burn', 1100);
         await engine._delay(800);
         geopfert = !!(await engine.opfereKreatur(v, quelle, { animation: false }));
+        }
       }
       if (!geopfert || inst.zone !== 'support' || !engine.cardInstances.includes(inst)) {
         engine.log('pythia_save_failed', { player: engine.gs.players[pi]?.username, sacrificed: opfer.cardName });
@@ -248,6 +260,16 @@ module.exports = {
         if (v && v.zone === 'support') plan = { kind: 'creature', instId: v.id, cardName: v.name };
       }
       if (!plan || inst.zone !== 'support') return engine.summonEffektFizzelt(inst, CARD_NAME, { playerIdx: pi });
+      // Die Prophezeiung ist JETZT die Wirkung auf das Ziel (wie die Bindung der Deepsea Siren): was sie beim Wählen abwehrt (Barrier of Faith, Castling, Resistance …), hebt sie auf —
+      // beim dritten Counter ist die Immunität dieser Auflösung längst vorbei.
+      const v = plan.kind === 'creature' ? engine.cardInstances.find(c => c.id === plan.instId) : null;
+      if (plan.kind === 'hero' ? await engine.heroNonDamageEffectBlocked(plan.owner, plan.heroIdx, 'prophecy', { sourceOwner: pi, source: inst })
+        : v && await engine.kreaturWertGesperrt(v, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, art: 'link', detail: 'pythia' })) {
+        engine.log('pythia_foresee_blocked', { player: engine.gs.players[pi]?.username, target: plan.cardName });
+        engine.sync();
+        return;
+      }
+      if (inst.zone !== 'support') return;
 
       inst.counters[P.PLAN] = plan;
       if (!(inst.counters[P.ZAEHLER] > 0)) inst.counters[P.ZAEHLER] = 0;

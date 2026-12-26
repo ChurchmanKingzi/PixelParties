@@ -64,6 +64,7 @@ function alleAbilities(engine) {
 
 /** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
 function wirkbar(ctx, sourceInfo) {
+  if (sourceInfo?.telekinesis) return alleAbilities(ctx._engine).length > 0;   // ohne Auslöser (Telekinesis …): nur der Abwurf
   return sourceInfo?.activatorIdx != null && sourceInfo.activatorIdx !== ctx.cardOwner;
 }
 
@@ -74,8 +75,9 @@ module.exports = {
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
-  // Kein echter Auslöser, den Telekinese nachstellen könnte.
-  canTelekinesisActivate: false,
+  // Entscheidung 136 (Spielgestalter 25.12.2026): auch ohne Auslöser aktivierbar (Telekinesis, Sabrina, Baby/Cute Spider) — negiert wird nichts, der Abwurf trifft eine beliebige
+  // Ability; die Löschkosten sind immer zu bezahlen.
+  canTelekinesisActivate: (engine, pi) => hasCybugFuel(engine, pi, FUEL_CARD) && alleAbilities(engine).length > 0,
 
   /**
    * Trigger: der GEGNER aktiviert den aktiven Effekt einer Ability und
@@ -87,10 +89,10 @@ module.exports = {
    * solange die Ability aus einer Zone kam. Der Abwurf ist unten
    * trotzdem gegen eine leere Liste abgesichert.
    */
-  surpriseAbilityActivationTrigger(gs, ownerIdx, heroIdx, info) {
+  surpriseAbilityActivationTrigger(gs, ownerIdx, heroIdx, info, engine) {
     if (!info || info.activatorIdx == null) return false;
     if (info.activatorIdx === ownerIdx) return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**
@@ -108,9 +110,10 @@ module.exports = {
 
     // Blessing of the Sun: die aktivierte Ability gehört dem Gegner und wird von DIESER Karte betroffen — er darf die Wirkung auf seine Abilities negieren.
     // Gilt dann für den ganzen Effekt: keine Negation der Aktivierung, und auch der Abwurf unten ändert keine Ability des Gegners (Gate in `abilityEntfernungVerhindert`).
-    const gesegnet = await engine.blessingAbilitySchutz(sourceInfo.activatorIdx, { source: CARD_NAME, sourceOwner: pi }, { abilityName: sourceInfo.cardName, owner: sourceInfo.heroOwner ?? sourceInfo.activatorIdx, heroIdx: sourceInfo.heroIdx, zoneSlot: sourceInfo.zoneIdx, zoneType: 'ability' });
+    const frei = !!sourceInfo.telekinesis;   // kein echter Auslöser: nichts zu negieren
+    const gesegnet = !frei && await engine.blessingAbilitySchutz(sourceInfo.activatorIdx, { source: CARD_NAME, sourceOwner: pi }, { abilityName: sourceInfo.cardName, owner: sourceInfo.heroOwner ?? sourceInfo.activatorIdx, heroIdx: sourceInfo.heroIdx, zoneSlot: sourceInfo.zoneIdx, zoneType: 'ability' });
 
-    engine.log(gesegnet ? 'cybug_ladybug_blessed' : 'cybug_ladybug_negate', {
+    if (!frei) engine.log(gesegnet ? 'cybug_ladybug_blessed' : 'cybug_ladybug_negate', {
       player: ps.username,
       ability: sourceInfo.cardName,
       from: gs.players[sourceInfo.activatorIdx]?.username,
@@ -128,7 +131,7 @@ module.exports = {
         minRequired: 1,
         maxTotal: 1,
         alwaysConfirmable: false,
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Ability ist schon negiert, die Surprise bezahlt
       });
       const id = Array.isArray(gewaehlt) ? gewaehlt[0] : gewaehlt;
       // Nach der Abfrage neu einsammeln: zwischen Anzeige und Antwort
@@ -150,7 +153,7 @@ module.exports = {
     }
 
     engine.sync();
-    return { negateEffect: !gesegnet };
+    return frei ? null : { negateEffect: !gesegnet };
   },
 
   /**

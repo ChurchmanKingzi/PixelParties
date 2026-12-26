@@ -44,52 +44,56 @@ module.exports = {
     const ps = engine.gs.players[pi];
     if (!ps) return false;
 
-    // Pre-pick the target BEFORE consuming the hand. The caster
-    // commits to the activation by choosing a target; cancelling
-    // the target prompt refunds the discard cost entirely.
-    const handCount = ps.hand.length;
+    // Erst das Ziel (abbrechbar, nichts bezahlt), dann sofort der Preis: „discard your entire hand to choose a target" — vor den Reaktionen auf die Zielwahl, eine Negation lässt ihn bezahlt.
+    const zahler = engine.aktivierungsZahler(ctx), zahlerPs = engine.gs.players[zahler];   // unter Dark Deal: die Hand dessen, der aktiviert hat
+    const handCount = zahlerPs.hand.length;
     const damagePreview = PER_CARD_DAMAGE * handCount;
+    const stand = engine.negationsStand();
+    let discarded = null;   // null = noch nicht bezahlt
+    const abwerfen = async () => {
+      if (discarded !== null) return true;
+      // ★ W74c: Boris darf den Abwurf ignorieren — einmal gefragt (vor dem ersten Abwurf), die Antwort gilt für den ganzen Stapel. Die Wirkung hängt an der
+      // ANZAHL der abgeworfenen Karten ("that many", "the same number"): bei Verzicht 0, der Effekt endet ohne Wirkung.
+      // Der Effekt ist damit aktiviert (Sperre gestempelt), richtet aber keinen Schaden an („50 times the number of cards discarded" = 0).
+      if (handCount > 0 && await engine.borisVerzicht(zahler, handCount, { source: CARD_NAME, skipVoidsEffect: true })) {
+        engine.log('spinor_boris_skipped', { player: zahlerPs.username });
+        discarded = 0;
+        return true;
+      }
+      // Discard the entire hand. Walk left-to-right and use
+      // `actionDiscardHandCard` so onDiscard hooks fire normally
+      // (Cute Cat self-mill, Skull Necklace damage, etc.). The whole
+      // hand-dump runs inside a single `withDiscardBatch` so the per-
+      // card on-discard reactors resolve AFTER every card has landed
+      // in the pile — multiple Glass of Marbles draws fire after the
+      // entire hand is discarded, not interleaved between discards.
+      const n = await engine.alsAktivierungsZahler(ctx, () => engine.withDiscardBatch(zahler, { source: CARD_NAME }, async () => {
+        let abgeworfen = 0;
+        while ((zahlerPs.hand?.length || 0) > 0) {
+          const ok = await engine.actionDiscardHandCard(zahler, zahlerPs.hand[0], 0, { source: CARD_NAME });
+          if (!ok) break;
+          abgeworfen++;
+        }
+        return abgeworfen;
+      }));
+      if (n === 0) return false;
+      discarded = n;
+      return true;
+    };
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
+      damageType: 'creature',
+      baseDamage: damagePreview,   // Vorschau mit Zuschlägen (Spirit of the Ultimate Gun)
       title: CARD_NAME,
       description: `Discard your entire hand (${handCount} card${handCount === 1 ? '' : 's'}) and deal ${damagePreview} damage to a target.`,
       confirmLabel: `🦕 Crunch! (${damagePreview})`,
       confirmClass: 'btn-danger',
       cancellable: true,
+      onTargetChosen: abwerfen,
     });
-    if (!target) return false;
-
-    // ★ W74c: Boris darf den Abwurf ignorieren — einmal gefragt (vor dem ersten Abwurf), die Antwort gilt für den ganzen Stapel. Die Wirkung hängt an der
-    // ANZAHL der abgeworfenen Karten ("that many", "the same number"): bei Verzicht 0, der Effekt endet ohne Wirkung.
-    // Der Effekt ist damit aktiviert (Sperre gestempelt), richtet aber keinen Schaden an („50 times the number of cards discarded" = 0).
-    if (handCount > 0 && await engine.borisVerzicht(pi, handCount, { source: CARD_NAME, skipVoidsEffect: true })) {
-      engine.log('spinor_boris_skipped', { player: ps.username });
-      engine.sync();
-      return true;
-    }
-
-    // Discard the entire hand. Walk left-to-right and use
-    // `actionDiscardHandCard` so onDiscard hooks fire normally
-    // (Cute Cat self-mill, Skull Necklace damage, etc.). The whole
-    // hand-dump runs inside a single `withDiscardBatch` so the per-
-    // card on-discard reactors resolve AFTER every card has landed
-    // in the pile — multiple Glass of Marbles draws fire after the
-    // entire hand is discarded, not interleaved between discards.
-    const discarded = await engine.withDiscardBatch(pi, { source: CARD_NAME }, async () => {
-      let n = 0;
-      while ((ps.hand?.length || 0) > 0) {
-        const handIdx = 0;
-        const cardName = ps.hand[handIdx];
-        const ok = await engine.actionDiscardHandCard(pi, cardName, handIdx, {
-          source: CARD_NAME,
-        });
-        if (!ok) break;
-        n++;
-      }
-      return n;
-    });
-    if (discarded === 0) return false;
+    if (!target) return engine.ohneZielBenutzt(discarded !== null, stand);
+    if (!discarded) { engine.sync(); return true; }   // Boris hat den Abwurf ignoriert
 
     const damage = PER_CARD_DAMAGE * discarded;
     if (damage <= 0) return false;

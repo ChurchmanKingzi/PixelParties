@@ -92,33 +92,26 @@ function _getOppSurprises(engine, oppIdx) {
     });
   }
 
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    // Support Zones — any card with subtype "Surprise" counts. That
-    // catches face-down Bakhm-trapped Surprises (any cardType) AND
-    // face-up summoned Surprise Creatures (Cybugs, Pure Advantage Camel,
-    // Pollution Piranha, …).
-    for (let si = 0; si < (ps.supportZones?.[hi] || []).length; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
-      if (slot.length === 0) continue;
-      const cardName = slot[0];
-      const cd = cardDB[cardName];
-      if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
-      const inst = engine.cardInstances.find(c =>
-        c.owner === oppIdx && c.zone === 'support'
-        && c.heroIdx === hi && c.zoneSlot === si && c.name === cardName
-      );
-      // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
-      if (inst?.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
-      targets.push({
-        cardName,
-        cardInstance: inst,
-        heroIdx: hi,
-        zoneType: 'support',
-        zoneSlot: si,
-        isCreature: cd.cardType === 'Creature',
-        isFaceUp: inst ? !inst.faceDown : true,
-      });
-    }
+  // Support Zones — any card with subtype "Surprise" counts. That
+  // catches face-down Bakhm-trapped Surprises (any cardType) AND
+  // face-up summoned Surprise Creatures (Cybugs, Pure Advantage Camel,
+  // Pollution Piranha, …). „Surprises your opponent CONTROLS": wo auch immer sie liegen (übernommener Hero); `seite` = Brettseite.
+  for (const inst of engine.cardInstances) {
+    if (inst.zone !== ZONES.SUPPORT || engine.kontrolleurVon(inst) !== oppIdx) continue;
+    const cd = cardDB[inst.name];
+    if (!cd || (cd.subtype || '').toLowerCase() !== 'surprise') continue;
+    // ★ Ruling 2.12.2026 („Nein, das ist nicht richtig"): verdeckt zählt nur eine Bakhm-Slot-Surprise — eine von Rha'Bi verdeckt gelegte Karte ist keine Surprise.
+    if (inst.faceDown && !engine.istBakhmSlotSurprise(inst)) continue;
+    targets.push({
+      cardName: inst.name,
+      cardInstance: inst,
+      heroIdx: inst.heroIdx,
+      seite: engine.physicalSide(inst),
+      zoneType: 'support',
+      zoneSlot: inst.zoneSlot,
+      isCreature: cd.cardType === 'Creature',
+      isFaceUp: !inst.faceDown,
+    });
   }
 
   return targets;
@@ -148,6 +141,7 @@ module.exports = {
       // etc.). If opp now has zero Surprises, fizzle back to hand.
       const surprises = _getOppSurprises(engine, oppIdx);
       if (surprises.length === 0) { gs._spellCancelled = true; return; }
+      if (engine.ersterZugGeschuetzt(oppIdx, pi)) { engine.log('detection_fizzle', { player: ps.username, reason: 'turn-1 protection' }); return; }   // Erste-Runden-Immunität: gespielt und verpufft
 
       // Defending the Gate covers Support-Zone removals; trigger once
       // up front if any of our targets live in opp Support Zones.
@@ -179,7 +173,14 @@ module.exports = {
         // the leftmost duplicate.
         const tSeite = t.seite ?? oppIdx;   // 29.9.: Brettseite der Zone
         const discardIdx = t.cardInstance?.originalOwner ?? oppIdx;
-        engine._broadcastEvent('play_pile_transfer', {
+        // „When a Creature leaves the board" (Homecoming) fragt VOR dem Flug: angenommen fliegt die Karte gleich auf die Hand (`heimkehrEinloesen` unten).
+        if (t.cardInstance && t.zoneType === 'support') {
+          await engine._checkCreatureLeftBoardHandReactions(t.cardInstance, {
+            fromOwner: tSeite, fromHeroIdx: t.heroIdx, fromZoneSlot: t.zoneSlot, toZone: 'discard', source: { name: CARD_NAME, owner: pi }, sourceOwner: pi,
+          });
+        }
+        const heimkehr = !!t.cardInstance?._returnToHand;
+        if (!heimkehr) engine._broadcastEvent('play_pile_transfer', {
           owner: tSeite,
           ...(discardIdx !== tSeite ? { fromOwner: tSeite, toOwner: discardIdx } : {}),
           cardName: t.cardName,
@@ -192,7 +193,7 @@ module.exports = {
         if (t.zoneType === 'surprise') {
           engine.zoneEntnehmen(tSeite, t.heroIdx, null, t.cardName, { art: 'surprise' });
         } else {
-          engine.zoneEntnehmen(ops, t.heroIdx, t.zoneSlot, t.cardName);
+          engine.zoneEntnehmen(tSeite, t.heroIdx, t.zoneSlot, t.cardName);
         }
 
         if (t.cardInstance) {
@@ -201,6 +202,7 @@ module.exports = {
             leavingCard: t.cardInstance,
             fromZone: t.zoneType,
             fromHeroIdx: t.heroIdx,
+            ...(heimkehr ? { toZone: 'hand' } : {}),
             _skipReactionCheck: true,
           });
 
@@ -226,9 +228,10 @@ module.exports = {
           }
         }
 
+        const heim = heimkehr && await engine.heimkehrEinloesen(t.cardInstance, { seite: tSeite, heroIdx: t.heroIdx, slot: t.zoneSlot });
         const discardPs = gs.players[t.cardInstance?.originalOwner ?? oppIdx];
-        if (discardPs) engine.legeInStapel(discardPs, 'discard', t.cardName);
-        if (t.cardInstance) engine._untrackCard(t.cardInstance.id);
+        if (t.cardInstance) engine._untrackCard(t.cardInstance.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
+        if (discardPs && !heim) engine.legeInStapel(discardPs, 'discard', t.cardName);
 
         removedCount++;
         engine.log('surprise_removed', {
@@ -238,7 +241,7 @@ module.exports = {
         engine.sync();
         // W24b N2-03: „Brett → Ablage durch Effekt" — Detection laeuft an actionMoveCard vorbei (manueller Splice + Push) und muss das
         // Fenster selbst oeffnen (wie Silent Water Mizune): Furious Anger (Hand) und Water Golem (Surprise) reagieren darauf.
-        await engine._fireBoardSentToDiscard({
+        if (!heim) await engine._fireBoardSentToDiscard({
           cardName: t.cardName,
           ownerIdx: t.cardInstance?.controller ?? t.cardInstance?.owner ?? tSeite,
           fromZone: t.zoneType, fromHeroIdx: t.heroIdx,

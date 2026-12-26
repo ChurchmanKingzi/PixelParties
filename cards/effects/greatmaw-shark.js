@@ -49,7 +49,7 @@ const sharkHoptUsed = (engine, pi) =>
  *  Kontrolle statt Seite (Styx 28.9.): `physOwner` fuer IDs/Zugriffe. */
 function livingHeroes(engine, pi) {
   return engine.heroesControlledBy(pi)
-    .filter(e => e.hero.hp > 0)
+    .filter(e => e.hero.hp > 0 && !engine.heldUnwaehlbar(e.physOwner, e.heroIdx))   // Jack nach einem Hero-Kill (Entscheidung 170)
     .map(e => ({ physOwner: e.physOwner, heroIdx: e.heroIdx, hero: e.hero }));
 }
 
@@ -90,6 +90,21 @@ module.exports = {
     const heroes = livingHeroes(engine, pi);
     if (heroes.length === 0) return false;
 
+    // ── Preis (Opfer): fällig mit der bestätigten Wahl des Heroes, vor den Reaktionen darauf (Party Crasher) — eine Negation lässt ihn bezahlt ──
+    // Cancelling the picker returns false here → HOPT stays unclaimed.
+    let paid = false;
+    const opfern = async (h) => {
+      if (!paid) paid = !!await engine.alsAktivierungsZahler(ctx, (zahler, zCtx) => engine.resolveSacrificeCost(zCtx, buildGreatmawSacSpec(engine, zahler, {
+        selbstErlaubt: true,
+        title: `${CARD_NAME} — Sacrifice`,
+        description: `Sacrifice a Creature you control to give ${h?.hero.name} +${ATK_BONUS} Attack.`,
+        confirmLabel: '🗡️ Sacrifice!',
+      })));
+      return paid;
+    };
+    const stand = engine.negationsStand();
+    const zuId = (id) => heroes.find(h => `hero-${h.physOwner}-${h.heroIdx}` === id);
+
     let chosen;
     if (heroes.length === 1) {
       chosen = heroes[0];
@@ -107,22 +122,15 @@ module.exports = {
         greenSelect: true,
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
+        nachZielwahl: (ids) => opfern(zuId(ids[0])),
       });
-      if (!picked || picked.length === 0) return false;
-      chosen = heroes.find(h => `hero-${h.physOwner}-${h.heroIdx}` === picked[0]);
-      if (!chosen) return false;
+      if (!picked || picked.length === 0) return engine.ohneZielBenutzt(paid, stand);
+      chosen = zuId(picked[0]);
+      if (!chosen) return paid;
     }
 
-    // ── Step 2: pay the sacrifice cost ──
-    // Cancelling the picker returns false here → HOPT stays unclaimed.
-    const spec = buildGreatmawSacSpec(engine, pi, {
-      selbstErlaubt: true,
-      title: `${CARD_NAME} — Sacrifice`,
-      description: `Sacrifice a Creature you control to give ${chosen.hero.name} +${ATK_BONUS} Attack.`,
-      confirmLabel: '🗡️ Sacrifice!',
-    });
-    const paid = await engine.resolveSacrificeCost(ctx, spec);
-    if (!paid) return false;
+    // ── Step 2: pay the sacrifice cost (nur ein Hero: ohne Wahl) ──
+    if (!await opfern(chosen)) return false;
 
     // ── Step 3: grant the ATK until the end of the turn ──
     // grantTempHeroAtk records the grant ON THE HERO (not on Shark),
@@ -133,7 +141,7 @@ module.exports = {
     if (!hero || hero.hp <= 0) return false;
     engine.grantTempHeroAtk(chosen.physOwner, chosen.heroIdx, ATK_BONUS, {
       expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(pi),
+      expiresForPlayer: engine.opponentOf(gs.activePlayer),
       source: CARD_NAME,
     });
 

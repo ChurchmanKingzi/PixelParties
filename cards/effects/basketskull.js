@@ -125,7 +125,7 @@ module.exports = {
         description: `Choose a target and deal ${schaden} damage to it.`,
         confirmLabel: `💀 ${schaden} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Doom Counter sind schon entfernt
       });
       if (!ziel) return;
 
@@ -135,7 +135,7 @@ module.exports = {
       // die Einschlags-Animation auf dem Zielfeld.
       const zielSlot = ziel.type === 'hero' ? -1 : ziel.slotIdx;
       engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: pi, sourceHeroIdx: ctx.cardHeroIdx,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: ctx.cardHeroIdx,
         targetOwner: ziel.owner, targetHeroIdx: ziel.heroIdx,
         targetZoneSlot: ziel.type === 'hero' ? undefined : ziel.slotIdx,
         emoji: '💀',

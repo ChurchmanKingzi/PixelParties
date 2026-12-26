@@ -29,7 +29,7 @@
 //      Effekt" an dieser Stelle war falsch und ist gestrichen; der Code filterte nie auf Immunität.)
 //    • „even if that target was already hit by the same Spell/effect": ein Ziel, das der Effekt ohnehin trifft, bleibt eine Möglichkeit. Der Effekt trifft es dann ZWEIMAL.
 //      ★ Spielgestalter-Entscheidung 17.11.2026: Das ist die EINZIGE Ausnahme. Alle anderen Umleiter (Martyry, Challenge, Anti-Magnet, Anti-Magnetic Armor, Empty Armor, Laki, Shield of Wisdom,
-//      Alleria, Monia Bot, Mean Cute Cat, Brachion …) bieten kein Ziel an, das derselbe Effekt schon gewählt/getroffen hat (Doppeltreffer ist normalerweise nicht erlaubt). Der Hub
+//      Alleria, Monia Bot …) bieten kein Ziel an, das derselbe Effekt schon gewählt/getroffen hat (Doppeltreffer ist normalerweise nicht erlaubt; die SCHADENS-Umleiter Bubbles, Johanna, Mean Cute Cat, Brachion, Prophecy of Tempeste seit 24.12.2026 ausgenommen). Der Hub
 //      (`applyRedirectWindows`) markiert solche Ziele in der Zielliste mit `_bereitsGewaehlt` (+ `ineligible`); die Aura liest das Flag und bietet sie weiter an (`moeglichkeiten`).
 //  Die neue Wahl wird ihrerseits „gewählt": die Umleiter des neuen Ziels dürfen ihrerseits reagieren (Kette, von der Engine bei 8 Stufen gedeckelt).
 //
@@ -47,8 +47,8 @@
 //  Ausrüstung treffen; die Zielliste des Effekts erzwingt das („redirect to another Hero with an Equip").
 //
 //  ── GRENZEN DES VERTRAGS ────────────────────────────────────────────────
-//  „Cannot be redirected"-Effekte (Truth-Seeing Eye, `cannotBeRedirected`) und der Erste-Runden-Schutz sperren die Umleitung wie bei allen Umleitern. Reine Statuseffekte ohne
-//  Trefferliste (die nicht über `dealDamageToTargets` laufen) lösen die Aura nicht aus.
+//  „Cannot be redirected"-Effekte (Truth-Seeing Eye, `cannotBeRedirected`) und der Erste-Runden-Schutz sperren die Umleitung wie bei allen Umleitern. Flächen ohne Schaden (Iceage,
+//  Poisoned Well, Cold-Hearted Yuki-Onna …; Spielgestalter 24.12.2026: „hit" = getroffen/betroffen) fragen über `engine.statusHitSurpriseWindow` → `flaecheUmleiten`.
 //
 //  ── Bild und Klang ──────────────────────────────────────────────────────
 //  `play_zone_animation` `redirect_aura` (Pixelart, ANIM_REGISTRY): ein Ring wirbelt um den getroffenen Helden, ein Pixel-Komet fliegt mit Schweif zum neuen Ziel und schlägt dort ein.

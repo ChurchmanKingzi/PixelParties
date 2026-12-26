@@ -46,7 +46,7 @@ function freieZonen(engine, pi) {
   // uebernommene Helden der Gegenspalte (Zone traegt `owner`), ein
   // abgegebener eigener Held dagegen nicht.
   // W62a: + Zone einer GLEICHNAMIGEN Ifrit (Alice-Teilung) — `beschwoerZonenFuer`.
-  return engine.beschwoerZonenFuer(pi, IFRIT, { nachKontrolle: true, namedHeroesOnly: true, platzAus: 'hand' });   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
+  return engine.beschwoerZonenFuer(pi, IFRIT, { nachKontrolle: true, auchGeloeschte: true, platzAus: 'hand' });   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
 }
 
 module.exports = {
@@ -166,13 +166,13 @@ module.exports = {
         && !require('./_alice-shared').canShareInto(engine, pi, ziel.heroIdx, ziel.slotIdx, IFRIT, feld)) return false;
 
     engine.rxNimm(ps, ifritQuelle);
-    const res = await engine.summonCreatureWithHooks(
+    const res = await engine.heldPlatziert(ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx, () => engine.summonCreatureWithHooks(
       IFRIT, feld, ziel.heroIdx, ziel.slotIdx,
       {
         source: CARD_NAME, fromHandIdx: idxJetzt, ...(fremd ? { controller: pi } : {}), _fromHand: true,
         hookExtras: { _isNormalSummon: false },
       },
-    );
+    ), { seite: feld, heroIdx: ziel.heroIdx });
     if (!res?.inst) { engine.handkarteZurueck(pi, IFRIT, ifritQuelle); return false; }   // v1395
 
     // SC „Back to Basics": die Platzierung ist ein freier Heldeneffekt und
@@ -182,7 +182,7 @@ module.exports = {
     engine.meldeScZusatzaktion(pi);
 
     engine._broadcastEvent('summon_effect', {
-      owner: feld, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx,
+      owner: feld, heroIdx: ziel.heroIdx, zoneSlot: ziel.slotIdx, cardName: IFRIT,
     });
     engine.log('damus_place_ifrit', {
       player: ps.username, heroIdx: ziel.heroIdx, slot: ziel.slotIdx,

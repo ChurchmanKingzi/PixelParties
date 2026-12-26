@@ -31,7 +31,7 @@
 //  re-stamp the taunt the same turn.
 // ═══════════════════════════════════════════
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★ W43a: Taunt nur für Attacks, Spells und Creature effects (s. Kopf; gelesen von `_applyForcesTargetingFilter`).
@@ -49,6 +49,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const gs = engine.gs;
       const pi = ctx.cardOwner;
       const oppIdx = engine.opponentOf(pi);
@@ -59,8 +60,9 @@ module.exports = {
       inst.counters.forcesTargeting = true;
       inst.counters.forcesTargeting_pi = oppIdx;
       inst.counters.forcesTargeting_nurAttackSpellKreatur = true;   // engine-direkt-ok: Selbstwirkung; hängt am Spott, nicht am Kartennamen (Deepsea Monstrosity kopiert ihn)
-      inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + 1;
+      inst.counters.forcesTargeting_untilTurn = (gs.turn || 0) + (gs.activePlayer === oppIdx ? 0 : 1);   // im Zug des Gegners beschworen: bis zum Ende dieses Zuges
       inst.counters.forcesTargeting_fristBeginn = true;   // engine-direkt-ok: (Selbstwirkung, s. oben) W68a: „until your next turn" — endet zu BEGINN des nächsten eigenen Zuges (ein übersprungener Zug beendet ihn nicht)
+      inst.counters.forcesTargeting_nurDabei = true;   // engine-direkt-ok: Selbstwirkung; „has to choose it": bei mehreren Zielen muss er dabei sein, die übrigen sind frei
       // Mirror as a buff entry so BuffColumn renders the standard 🎯
       // taunt icon (no bespoke overlay needed).
       if (!inst.counters.buffs) inst.counters.buffs = {};

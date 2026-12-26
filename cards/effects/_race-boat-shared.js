@@ -111,9 +111,9 @@ function schadenKommtVomTraeger(engine, t, source, type) {
   return engine.quelleIstHeld(source, t.seite, t.heroIdx);
 }
 
-/** Laeuft gerade ein Schlag auf MEHRERE Ziele (Flaechenklammer mit 2+ Zielen)? Dann ist es kein Einzelziel. */
+/** Laeuft gerade ein Schlag auf MEHRERE Ziele (Flaechenklammer mit 2+ Zielen, auch Ricochet)? Dann ist es kein Einzelziel. */
 function inFlaechenschlag(engine) {
-  return (engine._multiHitScope?.total || 0) >= 2;
+  return !engine.istEinzeltreffer();
 }
 
 /** Name des Race Boats, das der Held (`seite`, `heroIdx`) traegt; `null` ohne Boot (verdeckte Karten zaehlen nicht). */
@@ -150,7 +150,7 @@ function heldenMitVerschiedenenBooten(engine, pi, opts = {}) {
 
 // ═══════════════════════════════════════════
 //  „RACE BOAT CAPTAIN": „The Cost of "Race Boat" Artifacts in your hand and on your side of the board becomes 4."
-//  · Eine Creature auf MEINER Brettseite (physischer Ort, wie „your side of the board"), in einer Support Zone, nicht negiert/genullt, setzt den Preis jedes
+//  · Eine Creature auf MEINER Brettseite (physischer Ort, wie „your side of the board"), in einer Support Zone, nicht negiert/gefroren/betäubt, setzt den Preis jedes
 //    Race Boats — in meiner Hand UND bei mir auf dem Brett — auf 4 (festgesetzt, nicht „minus": ein billigeres Boot würde teurer; alle Boote kosten 12).
 //  · Hand: einzige Stelle ist `applyRustingCrystalCostMultiplier` (_crystals-shared) — dort wird zuerst der Preis auf 4 gesetzt, DANN doppelt Rusting Crystal
 //    (aus 4 werden 8) und danach greifen die Rabatte. Brett: `engine.getEffectiveCardData` liefert für ein Boot mit aktivem Captain `cost: 4` (alle Leser der
@@ -165,7 +165,7 @@ function kapitaenAktiv(engine, seite) {
   if (engine && Array.isArray(engine.cardInstances)) {
     for (const inst of engine.cardInstances) {
       if (inst.name !== KAPITAEN || inst.zone !== 'support' || inst.faceDown) continue;
-      if (inst.counters?.negated || inst.counters?.nulled) continue;
+      if (typeof engine.isCreatureEffectSuppressed === 'function' ? engine.isCreatureEffectSuppressed(inst) : (inst.counters?.negated || inst.counters?.nulled)) continue;   // auch Frozen/Stunned
       let side = seite;
       try { side = engine.physicalSide(inst); } catch { side = inst.owner; }
       if (side === seite) return true;

@@ -30,12 +30,14 @@
 //    eines Heldeneffekts `_heroEffectInProgress` gesetzt, das die End Phase
 //    blockiert — Muster Cooldin: den Eintrag vor `advanceToPhase` löschen.
 //
-//  Boris: `stealsOpponentCards: true` (Boris-Sperre auf die ganze Aktivierung,
-//  wie bei jedem Effekt, der Gegnerkarten auf die eigene Hand holt).
+//  Boris verbietet nur, SEINE Karten auf die Hand zu nehmen: für sie entfällt das
+//  Kaufen, das Goldstehlen bleibt (Spielgestalter 25.12.2026) — deshalb kein
+//  `stealsOpponentCards`, das die ganze Aktivierung sperrte.
 //  CPU: `heroEffectEndsTurn` (erst in Main Phase 2); `cpuResponse` beantwortet
 //  beide Fragen (Zahl nennen, Karte oder Gold).
 // ═══════════════════════════════════════════
 
+const { istVerdecktFuer } = require('./_targeting-shared');
 const { collectNonHeroBoardTargets, stealBoardCardToHand } = require('./_sparkfly-shared');
 
 const CARD_NAME = 'Bad Birthday Girl Cecilia';
@@ -61,7 +63,7 @@ async function zugBeenden(engine, pi, heroIdx) {
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
-  stealsOpponentCards: true,
+  requiresTarget: true, blindedEigeneZiele: false,   // wählt nur beim Gegner: Blinded nicht aktivierbar
   heroEffectEndsTurn: true,
 
   canActivateHeroEffect(ctx) {
@@ -103,6 +105,7 @@ module.exports = {
     const inst = ziel?._cardInstance;
     if (!inst) return false;
     const kartenName = ziel.cardName || inst.name;
+    const anzeigeName = istVerdecktFuer(engine, inst, pi) ? 'the face-down card' : kartenName;   // eine verdeckte Karte bleibt bis zum Kauf unbekannt
 
     // ③ Der Gegner nennt eine Zahl (bindend).
     const gold0 = Math.max(0, ops.gold || 0);
@@ -121,16 +124,18 @@ module.exports = {
     const N = Math.max(0, Math.min(Math.max(0, ops.gold || 0), parseInt(nennung?.optionId, 10) || 0));   // nach der Frage neu klemmen
 
     // ④ Cecilias Spieler wählt: zahlen & Karte nehmen ODER Gold stehlen.
-    const kannZahlen = (N === 0 || engine.canAffordGold(pi, N, CARD_NAME)) && !engine.goldSpendBlocked(pi) && !engine.handZugangGesperrt?.(pi);
+    const borisSperrt = engine.kartenBesitzerVon(inst) === oi && engine.isBorisBlocked({ stealsOpponentCards: true }, pi);
+    if (borisSperrt) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+    const kannZahlen = !borisSperrt && (N === 0 || (engine.canAffordGold(pi, N, CARD_NAME) && !engine.goldSpendBlocked(pi))) && !engine.handZugangGesperrt?.(pi);
     const optionen2 = [];
-    if (kannZahlen) optionen2.push({ id: 'take', label: N > 0 ? `Pay ${N} Gold — add ${kartenName} to your hand` : `Add ${kartenName} to your hand`, description: N > 0 ? `${ops.username} receives ${N} Gold.` : 'Your opponent declared 0 Gold.' });
+    if (kannZahlen) optionen2.push({ id: 'take', label: N > 0 ? `Pay ${N} Gold — add ${anzeigeName} to your hand` : `Add ${anzeigeName} to your hand`, description: N > 0 ? `${ops.username} receives ${N} Gold.` : 'Your opponent declared 0 Gold.' });
     if (N > 0) optionen2.push({ id: 'steal', label: `Steal ${N} Gold`, description: `${ops.username} loses ${N} Gold, you gain it.` });
     let wahl = optionen2.length === 1 ? optionen2[0].id : null;
     if (optionen2.length > 1) {
       const antwort = await engine.promptGeneric(pi, {
         type: 'optionPicker',
         title: CARD_NAME, source: CARD_NAME, showCard: CARD_NAME,
-        _ceciliaPhase: 'choose', _ceciliaN: N, _ceciliaCard: kartenName,
+        _ceciliaPhase: 'choose', _ceciliaN: N,
         description: `${ops.username} declared ${N} Gold.`,
         options: optionen2, cancellable: false, gerrymanderEligible: true,
       });

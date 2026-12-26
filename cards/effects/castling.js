@@ -71,7 +71,8 @@ module.exports = {
     const host = hostHeroOf(engine, inst);
     if (!host) return false;
     if (info.sourceOwner == null || info.sourceOwner === pi) return false;
-    return targets.some(t => t.owner === host.pi && t.heroIdx === host.heroIdx);
+    // „When THAT HERO would be affected“: eine Creature in seiner Spalte zählt nicht, ein verschontes Ziel (Laser Volley) auch nicht.
+    return targets.some(t => t.type === 'hero' && t.owner === host.pi && t.heroIdx === host.heroIdx);
   },
 
   async postTargetBoardResolve(engine, pi, targets, source, inst, info) {
@@ -82,7 +83,7 @@ module.exports = {
     const srcName = source?.name || 'an effect';
     const yes = await engine.promptGeneric(pi, {
       type: 'confirm', title: CARD_NAME,
-      message: `${host.hero.name} would be affected by ${srcName}. Negate its effects on ${host.hero.name} with Castling? (Castling is then sent to the discard pile; you may summon an "of Kings" Creature from your hand with ${host.hero.name} as an additional Action.)`,
+      message: `${host.hero.name} would be affected by ${srcName}. Negate its effects on ${host.hero.name} with Castling? (Castling is then sent to the discard pile; ${host.hero.name} then summons an "of Kings" Creature from your hand as an additional Action, if possible.)`,
       showCard: CARD_NAME, showCardLeft: source?.name,
       confirmLabel: '♜ Castle!', cancelLabel: 'No', cancellable: true,
     });
@@ -100,7 +101,7 @@ module.exports = {
     engine.grantEffectImmunity(host.pi, host.heroIdx, source, { ueberFenster: true });
     engine.log('castling_negate', { player: ps.username, hero: host.hero.name, source: srcName });
 
-    // Beschwoerung „if possible" — keine harte Bedingung. Direkter Weg
+    // Beschwoerung Pflicht, „if possible" (Spielgestalter 25.12.2026, Nr. 102): gewählt wird nur, welche und wohin. Direkter Weg
     // (Galerie → Zone des Wirts → `summonFromPile`) statt
     // `performImmediateAction`: den heroAction-Banner beantwortet die CPU
     // grundsaetzlich mit Abbruch (v828, Als Report) — so laeuft es fuer
@@ -113,13 +114,13 @@ module.exports = {
       && summonZonesFor(engine, pi, cd, zonenOpts).some(z => z.heroIdx === host.heroIdx), { deck: false });
     if (entries.length > 0) {
       const pick = await pickFromHandOrDeck(engine, pi, entries, {
-        title: CARD_NAME, auto: false, cancellable: true,
-        description: `Summon an "of Kings" Creature from your hand with ${host.hero.name} as an additional Action?`,
+        title: CARD_NAME, auto: true, cancellable: false,   // pflichtwahl: „If you do, summon …, if possible"
+        description: `Choose the "of Kings" Creature to summon from your hand with ${host.hero.name} as an additional Action.`,
         confirmLabel: '♟ Summon!',
-      });
+      }) || entries[0];
       if (pick) {
         const zones = summonZonesFor(engine, pi, cardDB[pick.name], zonenOpts).filter(z => z.heroIdx === host.heroIdx);
-        const zone = await pickZone(engine, pi, zones, CARD_NAME, `Summon ${pick.name} into which Support Zone of ${host.hero.name}?`);
+        const zone = await pickZone(engine, pi, zones, CARD_NAME, `Summon ${pick.name} into which Support Zone of ${host.hero.name}?`, { pflicht: true });
         if (zone) {
           await summonFromHandOrDeck(engine, pi, pick, zone.heroIdx, zone.slotIdx, CARD_NAME, {},
             { alsZusatzaktion: true, ...(host.pi !== pi ? { heldSeite: host.pi } : {}) });

@@ -70,7 +70,7 @@ test('Aufstieg: Basis-Sparrow + Greatsword + Elixir als Ability-Kopie; sonst nic
   assert.equal(S.ascensionCondition(gs, 0, 0, e), false, 'nur auf dem Basis-Sparrow');
 });
 
-test('Passiv: aufgelöste Potion → Creature (Name bleibt, 50 HP, Level 0, Beschwörungsschlaf), Ja gesagt', async () => {
+test('Passiv: aufgelöste Potion → Creature (Name bleibt, 50 HP, kein Level, Beschwörungsschlaf), Ja gesagt', async () => {
   const t = neu();
   const ctx = hookCtx(t);
   await S.hooks.afterPotionUsed(ctx);
@@ -78,7 +78,7 @@ test('Passiv: aufgelöste Potion → Creature (Name bleibt, 50 HP, Level 0, Besc
   assert.deepEqual(t.ich.supportZones[0][0], ['Poison Vial'], 'linkeste freie Zone');
   const inst = t.e.cardInstances.find(c => c.zone === 'support' && c.name === 'Poison Vial');
   const cd = t.e.getEffectiveCardData(inst);
-  assert.equal(cd.cardType, 'Creature/Token'); assert.equal(cd.hp, 50); assert.equal(cd.level, 0);
+  assert.equal(cd.cardType, 'Creature/Token'); assert.equal(cd.hp, 50); assert.equal(cd.level, null, '„with no level"');
   assert.equal(inst.counters.currentHp, 50); assert.equal(inst.counters.maxHp, 50);
   assert.equal(inst.counters._effectOverride, SH.OVERRIDE);
   assert.equal(inst.turnPlayed, 5);

@@ -2,13 +2,20 @@
 //  CARD EFFECT: "Elusive Hind"
 //  Creature (Normal, Lv0, 1 HP, Summoning Magic) — PP MS1
 //
-//  „Summon this card into the free Support Zone of a Hero your opponent
+//  „There can only be 1 "Elusive Hind" on the board at a time.
+//   Summon this card into the free Support Zone of a Hero your opponent
 //   controls. When this Creature would be affected by a card or effect,
 //   its controller may discard 2 cards to negate any effects that card or
 //   effect would have on it (including damage). When this Creature is
 //   defeated, the player who summoned it may search their deck for up to 2
 //   cards with different names, reveal them, and add them to their hand.
 //   Summoning this Creature counts as an additional Action."
+//
+//  ── „There can only be 1 … on the board at a time" (Spielgestalter 24.12.2026) ─
+//  BRETTWEIT wie Great Immortal Hydra: liegt irgendwo (beide Seiten, jede Kontrolle)
+//  eine offene Hind, ist keine zweite beschwörbar. Die eine Auslegung steht in der
+//  Engine (`nurEinerSchonKontrolliert`, liest die Klausel im Kartentext): Handkopien
+//  ausgrauen, Platzier-Effekte, Übernahmen; `canSummon`/`beforeSummon` fragen sie.
 //
 //  ── Umsetzung (Vorbilder: Plant Golem, Warrior of Teocuilatl, Divine Gift) ─
 //  • Platzierung: `playOnAnyHeroSide` + `playOnOppSideOnly` (Drag aufs
@@ -38,7 +45,7 @@ const DISCARD_COST = 2;
  */
 async function bezahlen(engine, inst, ctrl, was) {
   const ps = engine.gs.players[ctrl];
-  if (!ps || (ps.hand || []).length < DISCARD_COST) return false;
+  if (!ps || engine.handSizeWithoutResolving(ctrl) < DISCARD_COST) return false;
   // ★ Spielgestalter-Entscheidung 17.11.2026: „cannot be reacted to" (Surefire Shot, Midnight Assault: `engine._reaktionGesperrt`) — die Negation ist eine Reaktion, keine Abfrage.
   if (engine._reaktionGesperrt(ctrl)) return false;
   const vorher = ps.hand.length;
@@ -54,6 +61,7 @@ async function bezahlen(engine, inst, ctrl, was) {
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: der Beschwörungsort gilt auch unter seiner Negation
   // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Platzieren in seine Zone) — gegen den durch die Erste-Runden-Immunität
   // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
   blockedByFirstTurnProtection: true,
@@ -66,18 +74,20 @@ module.exports = {
   // ★ Al 20.12.2026: solange der Gegner durch die Erste-Runden-Immunität geschützt ist, ist die Karte UNSPIELBAR (seine Zonen sind kein Ziel) — Ausnahme von der
   // Entscheidung 16.11.2026 („nutzlose Aktivierungen erlaubt“): eine Beschwörung in eine gegnerische Zone hat dann gar keinen Platz. Der Verpuff-Zweig in `onPlay` bleibt
   // als Rückfall für Wege, die `canSummon` nicht fragen (Beschwörung durch Effekte).
-  canSummon: (ctx) => ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
-    && freieGegnerZonen(ctx._engine, ctx.cardOwner).length > 0,
+  canSummon: (ctx) => !ctx._engine.nurEinerSchonKontrolliert(ctx.cardOwner, CARD_NAME, ctx.card) && (ctx._festeZone || !ctx._engine.ersterZugGeschuetzt(ctx._engine.opponentOf(ctx.cardOwner), ctx.cardOwner)
+    && freieGegnerZonen(ctx._engine, ctx.cardOwner, CARD_NAME).length > 0),
+  /** Jede Beschwörung, auch aus Effekten. */
+  beforeSummon: async (ctx) => !ctx._engine.nurEinerSchonKontrolliert(ctx.cardOwner, CARD_NAME, ctx.card),
 
   /**
-   * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede (negierbare) Wirkung
+   * CPU-Vorabpruefung (W82b, Vertrag `cpuSchuetzt`, gelesen von `engine.kreaturGeschuetztVor`): der KONTROLLEUR der Hirschkuh kann 2 Handkarten zahlen und so jede Wirkung
    * eines ANDEREN Spielers auf sie negieren — nur fuer die Hirschkuh selbst. Nur die Hand-ANZAHL, keine Kartennamen.
    */
   cpuSchuetzt(engine, traeger, ziel, e) {
-    if (!traeger || !ziel || traeger.id !== ziel.id || e?.canBeNegated === false) return false;
+    if (!traeger || !ziel || traeger.id !== ziel.id) return false;
     const ctrl = traeger.controller ?? traeger.owner;
     if (ctrl === e?.quelleOwner) return false;
-    return (engine.gs.players[ctrl]?.hand || []).length >= DISCARD_COST;
+    return engine.handSizeWithoutResolving(ctrl) >= DISCARD_COST;
   },
 
   cpuMeta: {
@@ -118,7 +128,7 @@ module.exports = {
       const inst = ctx.card;
       if (inst?.zone !== 'support') return;
       const ctrl = inst.controller ?? inst.owner;
-      const mein = (ctx.entries || []).filter(e => !e.cancelled && e.inst && e.inst.id === inst.id);
+      const mein = (ctx.entries || []).filter(e => !e.cancelled && e.amount > 0 && !e._immuneCreature && e.inst && e.inst.id === inst.id);   // 0 Schaden: nichts zu negieren, keine Frage; „negate any effects … (including damage)" hält auch unnegierbaren Schaden auf (Nr. 92)
       if (mein.length === 0) return;
       if (!(await bezahlen(engine, inst, ctrl, 'the damage'))) return;
       if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, inst.heroIdx, { quelle: mein[0].source, sourceOwner: mein[0].sourceOwner, negiert: 'schaden' })) { engine.sync(); return; }   // „may … to negate": kettbar (Unguarded Gate)

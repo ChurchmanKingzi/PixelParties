@@ -43,6 +43,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Memory Blast';
 const PRO_KARTE = 10;
@@ -97,12 +98,16 @@ module.exports = {
 
   requiresTarget: true,
 
-  /** Unter einem wirksamen Boris des Gegners sind Ziele, die ich zurückholen würde, nicht wählbar — gibt es nur solche, ist der Spell nicht spielbar. */
+  /**
+   * Unter einem wirksamen Boris des Gegners sind Ziele, die ich zurückholen würde, nicht wählbar — gibt es nur solche, ist der Spell nicht spielbar. Ist die Ablage des Gegners leer (0 Schaden), taugt
+   * er nur zum Zurückholen: ohne ein solches Ziel wäre er komplett nutzlos.
+   */
   spellPlayCondition(gs, pi, engine) {
-    if (!engine || !borisSperrt(engine, pi)) return true;
-    const darf = waehlbar(engine, pi);
-    return (gs.players || []).some((p, seite) => (p.heroes || []).some((h, hi) => h?.name && h.hp > 0 && darf({ type: 'hero', owner: seite, heroIdx: hi })))
-      || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && hasCardType(engine.getEffectiveCardData(c), 'Creature')
+    if (!engine) return true;
+    const darf = waehlbar(engine, pi), leer = (gs.players[engine.opponentOf(pi)]?.discardPile || []).length === 0;
+    if (!leer && !borisSperrt(engine, pi)) return true;
+    return (gs.players || []).some((p, seite) => (!leer || seite === pi) && (p.heroes || []).some((h, hi) => h?.name && h.hp > 0 && darf({ type: 'hero', owner: seite, heroIdx: hi })))
+      || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && hasCardType(engine.getEffectiveCardData(c), 'Creature') && (!leer || (c.originalOwner ?? c.owner) === pi)
         && darf({ type: 'equip', owner: engine.physicalSide(c), heroIdx: c.heroIdx, slotIdx: c.zoneSlot, cardInstance: c }));
   },
   // ★ v1107: `neverMultiTarget` ENTFERNT — die Klausel steht nicht mehr
@@ -160,12 +165,19 @@ module.exports = {
       }
 
       if (warMeine) {
-        // Erste freie Zone auf meiner Seite suchen.
-        // ★ W63a (Al, 22.10.2026: „Solange der Effekt aktiv ist, kann eine Creature in eine geteilte Zone bewegt werden"; „erst die geteilte Zone, DANN die erste leere"):
-        // mit Alice-Teilung des Zaubernden ist auch die Zone einer GLEICHNAMIGEN Creature ein Ziel und kommt zuerst (`engine.ersteBeschwoerZone`).
-        let ziel = null;
-        const z0 = engine.ersteBeschwoerZone(pi, inst.name, { livingHeroesOnly: true, nurBasis: true });
-        if (z0) ziel = { hi: z0.heroIdx, zi: z0.slotIdx };
+        // Wohin sie zurückkehrt, wählt der Spieler (wie Rescue Mission, Liberation, Dark Gear): jede freie, unter Alice auch eine geteilte Zone der Heroes, die er führt, auch besiegter (`uebernahmeZonen`).
+        const zonen = uebernahmeZonen(engine, pi, inst);
+        let ziel = zonen[0];
+        if (zonen.length > 1) {
+          const wahl = await engine.promptGeneric(pi, {
+            type: 'zonePick', zones: zonen, title: CARD_NAME, heroShortcut: false,
+            description: `Place ${inst.name} into one of your free Support Zones.`,
+            showCardLeft: inst.name, previewCardName: CARD_NAME,
+            cancellable: false,   // pflichtwahl: das Ziel steht fest, die Karte ist gespielt
+          });
+          ziel = gewaehlteZone(zonen, wahl, pi) || zonen[0];
+          if (inst.zone !== 'support' || engine.kontrolleurVon(inst) === pi) { engine.sync(); return; }
+        }
         if (!ziel) {
           // Kein Platz — dann passiert schlicht nichts. „instead" laesst
           // keinen Rueckfall auf Schaden zu.
@@ -178,9 +190,7 @@ module.exports = {
           owner: pi, heroIdx: ctx.cardHeroIdx, targets: [target], power: 0.35,
         });
         await engine._delay(420);
-        await engine.actionTransferCreature(inst, pi, ziel.hi, ziel.zi, {
-          source: CARD_NAME, permanent: true,
-        });
+        await uebernahmeAblegen(engine, pi, inst, ziel, { source: CARD_NAME, permanent: true, controller: pi });
         engine.log('memory_blast', { player: ps.username, reclaimed: inst.name });
         engine.sync();
         return;
@@ -196,7 +206,7 @@ module.exports = {
       });
 
       if (schaden > 0) {
-        const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx };
+        const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };
         if (target.type === 'hero') {
           const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
           if (hero && hero.hp > 0) {

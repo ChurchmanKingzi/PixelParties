@@ -38,7 +38,7 @@ const CARD_NAME = 'Overflowing Chalice';
 function lebendeHelden(engine, pi) {
   const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (hero?.name && (hero.hp || 0) > 0) out.push({ phys: physOwner, idx: heroIdx, name: hero.name });
+    if (hero?.name && (hero.hp || 0) > 0 && !engine.heldUnwaehlbar(physOwner, heroIdx)) out.push({ phys: physOwner, idx: heroIdx, name: hero.name });
   }
   return out;
 }
@@ -62,7 +62,8 @@ module.exports = {
     // Aktionen aus einem ANDEREN Grund schon liegen (Kent im Minus) —
     // eine Karte, die eine Zusatzaktion verspricht, die niemand
     // ausfuehren darf, waere ein toter Klick.
-    if (engine?.areActionsBlocked) return !engine.areActionsBlocked(pi);
+    // Könnte KEINER der eigenen Heroes eine Aktion ausführen, ist die Karte komplett nutzlos (kann es nur einer nicht, darf der Gegner darauf spekulieren).
+    if (engine?.areActionsBlocked) return !engine.areActionsBlocked(pi) && engine.canPerformImmediateActionAnyHero(pi);
     return !gs?.players?.[pi]?.actionLocked;
   },
 

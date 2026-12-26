@@ -27,6 +27,7 @@
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { isSkeletonCreature, findSkeletonsInDiscard } = require('./_skeleton-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 
 const CARD_NAME = 'The Bonegrinder';
 const MAX_DRAWS_PER_TURN = 5;
@@ -117,7 +118,7 @@ module.exports = {
       if (_loest && _loest.name && _loest.name !== CARD_NAME) { await engine.placeArea(pi, ctx.card); return; }
 
       // Decide which path this cast took:
-      //   • Main Phase + Skeleton(s) in discard → INHERENT branch.
+      //   • Eigene Klausel zahlt (Main Phase, Skeleton in der Ablage) → INHERENT branch.
       //     server.js's `doPlaySpell` consulted `inherentAction()` and
       //     skipped the additional-action provider check — meaning the
       //     ONLY way this cast was even legal is the Skeleton deletion.
@@ -126,8 +127,7 @@ module.exports = {
       //     the deletion is optional. Player gets the same opt-in
       //     prompt as before.
       const candidates = findSkeletonsInDiscard(ps, engine);
-      const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
-      const inherentBranch = isMainPhase && candidates.length > 0;
+      const inherentBranch = engine.zahltEigeneZusatzaktion(pi, CARD_NAME) && candidates.length > 0;
 
       const consumeSkeleton = async (chosenName) => {
         const _taken_idx = await engine.takeFromPile(ps, 'discard', chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
@@ -157,19 +157,20 @@ module.exports = {
         // No `gs._spellFreeAction` here — the inherent-Action path
         // already skipped the regular Action consumption upstream
         // setting `_spellFreeAction` would refund a non-existent Action.
-      } else if (candidates.length > 0 && ZusatzaktionKosten.angebotGilt(engine, pi, ctx.cardHeroIdx, CARD_NAME)) {
+      } else if (candidates.length > 0 && ZusatzaktionKosten.hauptaktionsFall(engine, pi, ctx.cardHeroIdx, CARD_NAME)) {
         // OPTIONAL: cast went through a regular Action / external
         // provider; the deletion is a "may" — refunds the consumed
         // Action via `gs._spellFreeAction`.
         // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): in der Action
         // Phase nur, wenn die Hauptaktion bezahlt (auch als erste Aktion, „Hauptaktion zuerst": „Ja" spart sie, `freiwilligeZusatzaktion`) und
-        // Zusatzaktionen nicht gesperrt sind; bezahlt dort eine Gewährung/Bonusaktion/ein Effekt, gibt es nichts zu sparen — keine Frage.
+        // Zusatzaktionen nicht gesperrt sind; bezahlt dort eine Gewährung/Bonusaktion/ein Effekt, gibt es nichts zu sparen — keine Frage (auch nicht in der Main Phase über Guardian Beast Hu, Coffee …).
         const wantsRefund = engine._confirmSaidYes(await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,
           message: 'Delete a "Skeleton" Creature from your discard pile to make this Spell count as an additional Action?',
           showCard: CARD_NAME,
           confirmLabel: '🦴 Sacrifice + cast free!',
+          gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
           cancelLabel: 'Cast normally',
           cancellable: true,
           // CPU-Lernkanal (Schlüssel `The Bonegrinder#Zusatzaktion`): ein Skelett aus der Ablage zu löschen ist billig.
@@ -249,10 +250,8 @@ module.exports = {
       // keine Ladung kosten, Als Regel 16.8.).
       if (usesLeft(inst, engine.gs, { key: USE_KEY, max: MAX_DRAWS_PER_TURN }) <= 0) return;
 
-      // Hand-lock makes the draw worthless — silently skip rather
-      // than waste the prompt.
       const ps = engine.gs.players[myController];
-      if (!ps || ps.handLocked) return;
+      if (!ps || !ziehFrageLohnt(engine, myController, 1)) return;
 
       const confirmed = await engine.promptGeneric(myController, {
         type: 'confirm',
@@ -342,8 +341,7 @@ module.exports = {
       // keine Ladung kosten, Als Regel 16.8.).
       if (usesLeft(inst, engine.gs, { key: USE_KEY, max: MAX_DRAWS_PER_TURN }) <= 0) return;
 
-      // Hand-lock makes the draw worthless — silently skip.
-      if (ps.handLocked) return;
+      if (!ziehFrageLohnt(engine, myController, 1)) return;   // nichts zu ziehen: das Skelett wäre umsonst gelöscht
 
       const confirmed = await engine.promptGeneric(myController, {
         type: 'confirm',
@@ -415,7 +413,7 @@ module.exports = {
         // sitting in discardPile.
         const idx = ps.discardPile?.lastIndexOf(cardName);
         if (idx == null || idx < 0) continue;
-        if (ps.handLocked) continue;
+        if (!ziehFrageLohnt(engine, myController, 1)) continue;
 
         const confirmed = await engine.promptGeneric(myController, {
           type: 'confirm',

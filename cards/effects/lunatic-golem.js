@@ -28,7 +28,7 @@
 // ═══════════════════════════════════════════
 
 const { countDistinctLunaticCycle, hostHeroOf } = require('./_lunatic-shared');
-const { getNegativeStatuses } = require('./_hooks');
+const { getNegativeStatuses, schadenKommt } = require('./_hooks');
 
 const CARD_NAME = 'Lunatic Golem';
 const HARD_KEY = 'lunatic-golem-hard';   // W13 (Rueckfrage 8)
@@ -109,7 +109,7 @@ module.exports = {
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
-      damageType: 'other',
+      damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
       baseDamage: lethal ? undefined : dmg,
       // Tier-5 is a NON-damage defeat ("instead of damaging it"), so
       // pure damage-mitigation post-target reactions (Spectral Armor's
@@ -208,7 +208,7 @@ module.exports = {
       const meId = ctx.card.id;
       for (const e of (ctx.entries || [])) {
         if (e.cancelled || !e.inst || e.inst.id !== meId) continue;
-        if (!(e.amount > 0)) continue;
+        if (!schadenKommt(e)) continue;
         e.multiplyAmount(0.5);   // Punkt vor Strich
       }
     },
@@ -223,8 +223,7 @@ module.exports = {
       if (!target || target.maxHp === undefined) return; // hero targets only
       const host = hostHeroOf(engine, ctx.card);
       if (!host || target !== host.hero) return;
-      ctx.setAmount(0);
-      ctx.cancel?.();
+      ctx.setAmount(0);   // nur der Schaden: der Treffer gilt, Zusatzwirkungen (Freeze von Icebolt …) bleiben
     },
   },
 };

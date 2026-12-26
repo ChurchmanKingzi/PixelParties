@@ -94,7 +94,7 @@ module.exports = companionSpell({
       if (ctx._inSacrificeBatch) return;              // Batch hat schon gefragt
       const ausloeser = ctx.source?.owner
         ?? ctx.creature?.controller ?? ctx.creature?.owner;
-      await schlagAnbieten(ctx, ausloeser);
+      await ctx._engine.nachOpfer(ctx.creature, () => schlagAnbieten(ctx, ausloeser));   // ein gerettetes Opfer löst nichts aus
     },
   },
 });

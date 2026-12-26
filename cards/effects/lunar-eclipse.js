@@ -94,7 +94,7 @@ module.exports = {
     // W16c (A04-20): der Spieler waehlt, WELCHER Cycle geht (jede Phase hat einen anderen Nutzen; Golem/Hawk zaehlen
     // verschiedene Cycles). Nur eine Auswahl, wenn es verschiedene Namen gibt; Abbruch = Kosten nicht bezahlt = keine Aktivierung.
     let gewaehlt = insts[0];
-    if (new Set(insts.map(c => c.name)).size > 1) {
+    if (new Set(insts.map(c => `${c.name}|${engine.physicalSide(c)}|${c.heroIdx}`)).size > 1) {   // auch gleichnamige an verschiedenen Heroes: der Spieler wählt, welcher seine verliert
       const zonen = insts.map(c => ({
         owner: engine.physicalSide(c), heroIdx: c.heroIdx, slotIdx: c.zoneSlot,
         label: `${c.name} (${engine.gs.players[engine.physicalSide(c)]?.heroes?.[c.heroIdx]?.name || 'Hero'})`,
@@ -168,6 +168,7 @@ module.exports = {
     engine.queuePostChainAction(async () => {
       await engine.performImmediateActionAnyHero(oppIdx, {
         title: CARD_NAME,
+        ersatzhandlung: true,   // „a different Action" ersetzt die negierte (Mission of the Light Brigade sperrt sie nicht)
         mitUebernommenenAktionen: true,   // W36a (Al, 22.10.2026): auch Abilities/Heldeneffekte eines UEBERNOMMENEN Helden des Opfers (allgemeine Regel: Klau-Effekte hindern das Handeln nicht)
         description: 'Your card was negated and deleted. You may perform a different Action with any Hero — or skip.',
         cancellable: true,

@@ -41,7 +41,7 @@
 //    „Placed" ist keine Aktion und laeuft ohnehin nicht hierueber.
 
 /** Ist eine Aktion dieses Helden gerade gesperrt? */
-function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
+function heroActionLocked(engine, pi, heroIdx, physOwner = pi, { karte = null } = {}) {
   const hero = engine?.gs?.players?.[physOwner]?.heroes?.[heroIdx];
   if (!hero) return true;
   if (engine.isHeroSkillLocked?.(physOwner, heroIdx)) return true;
@@ -53,6 +53,8 @@ function heroActionLocked(engine, pi, heroIdx, physOwner = pi) {
   // Action" ist unter Duignos Sperre bzw. Mission of the Light Brigade ohne Ladung nicht möglich — dann wird sie gar nicht erst angeboten
   // (`summonCreatureWithHooks` mit `alsZusatzaktion` sichert dahinter ab).
   if (engine.zusatzaktionGesperrt?.(pi)) return true;
+  // Santa Klaus: seine Karten für die Beschwörung müssen da sein. `karte` = die Creature, falls sie von der Hand kommen kann (dort zählt sie nicht als Reserve).
+  if (engine.beschwoerpreisZahlbar && !engine.beschwoerpreisZahlbar(physOwner, heroIdx, karte)) return true;
   return false;
 }
 
@@ -85,7 +87,9 @@ function canHeroSummon(engine, pi, heroIdx, cd, opts = {}) {
   // W24a (N1-02): Berserk — "cannot … summon Creatures" gilt auch fuer Effekt-Beschwoerungen (`validateActionPlay` sperrt nur den Handweg).
   if (st.berserked && !opts.platzieren) return false;
   if (!cd) return false;
-  if (opts.alsAktion && heroActionLocked(engine, pi, heroIdx, physOwner)) return false;
+  const _ausHand = !opts.levelOpts?.pileSide && (!opts.quelle || opts.quelle === 'hand');
+  if (opts.alsAktion && heroActionLocked(engine, pi, heroIdx, physOwner, { karte: _ausHand ? cd.name : null })) return false;
+  if (!opts.platzieren && engine.beschwoerpreisZahlbar && !engine.beschwoerpreisZahlbar(physOwner, heroIdx, _ausHand ? cd.name : null)) return false;   // auch Reactions ohne „additional Action"
   // Spielgestalter-Entscheidung 17.11.2026: die Helden-Voraussetzung der Beschwörung („can only be summoned by a Hero equipped with …", Spirits) gilt auf jedem Weg.
   if (!engine.beschwoerHeldBedingungOk(cd.name, physOwner, heroIdx, pi)) return false;
   return engine.heroMeetsLevelReq(physOwner, heroIdx, cd, opts.levelOpts || {});   // `levelOpts`: z. B. `{ pileSide: 'discard' }` (Lethe-Stempel der Ablage)
@@ -109,7 +113,7 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   const ps = engine?.gs?.players?.[pi];
   const cd = engine?._getCardDB()?.[cardName];
   if (!ps || !cd) return [];
-  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren, platzieren: !!opts.platzieren, ...(opts.levelOpts ? { levelOpts: opts.levelOpts } : {}) };
+  const pruef = { alsAktion: opts.alsAktion !== false && !opts.platzieren, platzieren: !!opts.platzieren, quelle: opts.quelle, ...(opts.levelOpts ? { levelOpts: opts.levelOpts } : {}) };
   const out = [];
   // Kontrolle statt Seite (Styx 28.9.): mit `opts.nachKontrolle` zaehlen
   // alle Helden, die `pi` kontrolliert — die Eintraege tragen dann
@@ -125,16 +129,19 @@ function eligibleSummonZones(engine, pi, cardName, opts = {}) {
   // DANN die erste leere"): die geteilten Zonen (`shared: true`) stehen VORN, die freien dahinter (wer `[0]` nimmt, nimmt die geteilte);
   // `opts.geteilt === false` schaltet das ab (Aufrufer, die ausdruecklich einen LEEREN Platz brauchen).
   const { canShareInto } = require('./_alice-shared');
+  const { leereZoneReicht } = require('./_multizone-shared');
   const geteilt = [];
   for (const { physOwner, heroIdx: hi, hero } of helden) {
     if (!canHeroSummon(engine, pi, hi, cd, { ...pruef, physOwner })) continue;
+    if (engine.isSupportZoneLocked?.(physOwner, hi, { cardName, via: 'summon' })) continue;   // Tri Fecta, Bonded Companion …
     // Die Beschwörungs-Beschränkungen der KREATUR gelten auch hier („You can only summon 1 … per turn", „You can only control 1 …", Pflichtkosten, Sperren): dieselbe Frage wie beim Platzieren
     // (`engine.platzierbar`). Vorher legten First Contact, Slippery Polar, Pinaxolotl … daran vorbei weitere Exemplare. `opts.quelle`: 'hand' (Standard) | 'deck' | 'discard' …; `ohneBedingungen` schaltet es ab.
     if (!opts.ohneBedingungen && engine.platzierbar && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: opts.quelle || (opts.levelOpts?.pileSide === 'discard' ? 'discard' : 'hand') })) continue;
     const zones = engine.gs.players[physOwner]?.supportZones?.[hi] || [];
+    const reicht = leereZoneReicht(engine, physOwner, hi, cardName);   // Land Sharks, Turtle: ohne genug freie Zonen bleibt nur die geteilte
     for (let zi = 0; zi < zones.length; zi++) {
       // v1349: versiegelte Plaetze (Madame Guillotine) zaehlen als belegt.
-      if (!engine.supportSlotBelegt(physOwner, hi, zi)) {
+      if (reicht && !engine.supportSlotBelegt(physOwner, hi, zi)) {
         out.push({
           heroIdx: hi, slotIdx: zi,
           label: `${hero.name} — Slot ${zi + 1}`,
@@ -253,7 +260,7 @@ function heroAbgegeben(engine, pi, heroOrFeld, heroIdx) {
 /**
  * ★ Welle 11 (Al, R5): „… Reaction-Creatures können, sofern sie nichts anderes spezifizieren (der Term 'place' beinhaltet z.B., dass kein
  * aktionsfähiger Hero notwendig ist) NUR von Heroes beschworen werden, die aktionsfähig sind, dasselbe für Effekte, die spezifisch 'summon' sagen."
- * EINE Statusfrage für jedes „summon" eines Helden-Beschwörers: nicht Frozen / Stunned / Webbed / Bound (seit Welle 12 ohne Negated) — gleiche Menge wie
+ * EINE Statusfrage für jedes „summon" eines Helden-Beschwörers: nicht Frozen / Stunned / Webbed / Bound / Berserked (seit Welle 12 ohne Negated) — gleiche Menge wie
  * `canHeroSummon`, für Skripte mit eigener Zonen-/Helden-Auswahl. Bei „place" (Monster Nest, Garius, Steam Dwarf Engineer …) NICHT benutzen.
  */
 function heroAgiert(hero, engine = null, pi = null) {
@@ -267,7 +274,7 @@ function heroAgiert(hero, engine = null, pi = null) {
   // Welle 12 (Al, Rueckfrage 2): „Nein, ein effekt-negierter Held kann ganz normal Aktionen ausführen und also beschwören." — `negated` gehoert nicht
   // mehr zu den sperrenden Status (Frozen / Stunned / Webbed / Bound bleiben). Die harte Form („Abilities negiert") begrenzt nur die STUFE
   // (`beschwoerStufeOk` bzw. `heroMeetsLevelReq`).
-  return !(st.frozen || st.stunned || st.webbed || st.bound);
+  return !(st.frozen || st.stunned || st.webbed || st.bound || st.berserked);   // Berserk: „cannot … summon Creatures" (wie `canHeroSummon`)
 }
 
 /**

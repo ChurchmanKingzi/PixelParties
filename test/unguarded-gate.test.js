@@ -57,20 +57,20 @@ test('Negations-Liste: jeder Name ist eine echte Karte, Schadens-Negationen sind
   assert.equal(N.negiertSchaden('Silence'), false);
 });
 
-test('Bedingung (Kette): nur wenn der GEGNER eine EIGENE Karte negieren würde', () => {
+test('Bedingung (Kette): nur wenn eine EIGENE Karte negiert würde, vom Gegner oder von mir selbst', () => {
   const t = neu();
   assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 0)]), true, 'Silence auf meinen Spell');
   assert.equal(bed(t, [glied('Fireball', 0, { isInitialCard: true }), glied('Silence', 0)]), false, 'Silence auf seine EIGENE Karte');
-  assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 1)]), false, 'meine eigene Negation');
+  assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 1)]), true, 'meine eigene Negation: darf ich zurücknehmen (Spielgestalter 24.12.2026)');
   assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Healing Melody', 0)]), false, 'keine Negation');
   assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 0, { negated: true })]), false, 'schon negiert');
   assert.equal(bed(t, []), false);
 });
 
-test('Bedingung: Schadens-Negation des Gegners wird immer beantwortet', () => {
+test('Bedingung: Schadens-Negation wird immer beantwortet', () => {
   const t = neu();
   assert.equal(bed(t, [glied('Bamboo Shield', 0, { cardType: 'Artifact', _zentral: true, sourceOwner: 0 })]), true, 'auch gegen SEINEN eigenen Schaden-Treffer');
-  assert.equal(bed(t, [glied('Bamboo Shield', 1, { cardType: 'Artifact', _zentral: true })]), false, 'eigene Karte');
+  assert.equal(bed(t, [glied('Bamboo Shield', 1, { cardType: 'Artifact', _zentral: true })]), true, 'auch die eigene Karte (Spielgestalter 24.12.2026)');
 });
 
 test('Bedingung: Hand-Reaktion (Platzhalter) zählt nur gegen eine EIGENE Quelle', () => {

@@ -37,6 +37,8 @@
 
 const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature, kreaturPlaetze } = require('./_hooks');
 
+const { loadCardEffect } = require('./_loader');
+
 const CARD_NAME = 'Omikron, the Faceless Illusionist';
 
 module.exports = {
@@ -79,7 +81,7 @@ module.exports = {
     if (engine.heroZonenGeschuetzt(feld, heroIdx)) return false;   // Charme Lv3: s. `canActivateHeroEffect` (Spielgestalter-Entscheidung 17.11.2026)
 
     const cardDB = engine._getCardDB();
-    const { loadCardEffect } = require('./_loader');
+    const { istGebaut } = require('./_loader');
 
     // ── Per-Hero exclusion set: names this Omikron has already summoned ──
     const usedNames = new Set(hero._omikronSummoned || []);
@@ -92,7 +94,7 @@ module.exports = {
 
     const galleryCards = Object.values(cardDB)
       // Artifact Creatures (feste Beschwoerungsbedingungen) und Powder Keg (Gegnerseite) nie: Omikron platziert direkt, die Engine-Riegel greifen nicht.
-      .filter(cd => hasCardType(cd, 'Creature') && !isArtifactCreature(cd) && isOwnSideSummonableCreature(cd, cd.name) && !hasCardType(cd, 'Token') && cd.subtype !== 'Token' && !!loadCardEffect(cd.name))
+      .filter(cd => hasCardType(cd, 'Creature') && !isArtifactCreature(cd) && isOwnSideSummonableCreature(cd, cd.name) && !hasCardType(cd, 'Token') && cd.subtype !== 'Token' && istGebaut(cd.name))
       .filter(cd => !usedNames.has(cd.name))
       .filter(cd => engine.platzierbar(cd.name, pi, { seite: feld, heroIdx, quelle: 'omikron' }))
       // W62a: ohne freie Zone nur Namen, deren Zone (Alice-Teilung) die Illusion aufnimmt
@@ -131,10 +133,12 @@ module.exports = {
 
     const kosten = await engine.platzKosten(chosenName, feld, heroIdx, destSlot, pi, CARD_NAME, { quelle: 'omikron' });   // Pflichtkosten der Creature; Abbruch = nichts passiert
     if (!kosten) return false;
+    await engine.beschwoerpreisSofort(feld, heroIdx, chosenName);
     engine.zoneEintragen(feld, heroIdx, destSlot, chosenName, pi);
     const inst = engine._trackCard(chosenName, feld, 'support', heroIdx, destSlot);
     if (feld !== pi) engine.markiereSeitenfremd(inst, pi);   // Styx 28.9.
     inst.turnPlayed = gs.turn; // Summoning sickness
+    engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
 
     // Blue illusion filter
     inst.counters._illusionSummon = true;
@@ -166,6 +170,8 @@ module.exports = {
 
     if (await engine.eigenLandungNegiert(inst, pi)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
+    // Dauerstempel (Royal Corgi, Blue-Ice Dragon …) setzt ihr eigenes `onPlay` auch negiert; er gilt, sobald die Negation endet. Einsatz-Effekte bleiben stumm.
+    if (loadCardEffect(chosenName)?.bypassStatusFilterOnPlay === true) await engine.runHooks('onPlay', { _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx, zoneSlot: destSlot, _isPlacement: true, _skipReactionCheck: true });
     engine._broadcastEvent('summon_effect', {
       owner: feld, heroIdx, zoneSlot: destSlot, cardName: chosenName,
     });

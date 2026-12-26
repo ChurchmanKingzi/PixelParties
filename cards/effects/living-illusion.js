@@ -8,9 +8,9 @@
 //  Then place Pollution Tokens equal to the Creature's
 //  level + 1 into your free Support Zones. You cannot
 //  summon Creatures for the rest of the turn afterwards
-//  (`ps.summonLocked`, wie bei Create Illusion — erst nach
-//  gelungener Aufloesung gesetzt, die Engine loest die Sperre
-//  zum naechsten Zugbeginn).
+//  (`ps.summonLocked`, wie bei Create Illusion — gesetzt, sobald
+//  die Creature liegt, vor ihrem Einsatz-Effekt; die Engine loest
+//  die Sperre zum naechsten Zugbeginn).
 //
 //  Inherent additional Action: playable from hand in
 //  any Main Phase as well as the Action Phase, and
@@ -32,12 +32,17 @@
 //  hook. All handled transparently by
 //  `engine.isCreatureSummonable` + summonCreatureWithHooks.
 //
+//  Angeboten werden nur Creatures, neben denen danach alle Tokens (Level + 1) in
+//  freie Zonen passen; ohne eine solche ist die Karte grau (Entscheidung 177,
+//  Spielgestalter 26.12.2026).
+//
 //  "User" = the Hero that cast this spell, so placement
 //  is restricted to that specific Hero's free zones.
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens, countFreeZones, getFreeZones } = require('./_pollution-shared');
+const { placePollutionTokens, tokenPlatzFuer } = require('./_pollution-shared');
 const { hasCardType, isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 const { heldSeite } = require('./_hooks');   // Als Befund 29.9.: Brettseite geliehener Helden
 
 /**
@@ -67,6 +72,22 @@ function getFreeZonesForHero(gs, playerIdx, heroIdx, engine = null, name = null,
 }
 
 /**
+ * Zonen des Wirkers für `name`, neben denen danach noch alle Tokens (Level + 1) Platz haben (Entscheidung 177, Spielgestalter 26.12.2026): die Creature belegt
+ * ihre Zone(n) zuerst, außer sie teilt sich eine (Alice). Eine Mehrzonen-Creature belegt mehrere Zonen des Heroes.
+ */
+function zonenMitTokenPlatz(engine, gs, pi, heroIdx, name, physOwner = null) {
+  const seite = physOwner ?? heldSeite(gs, pi, heroIdx);
+  const zonen = getFreeZonesForHero(gs, pi, heroIdx, engine, name, physOwner);
+  const tokens = engine.kreaturStufeIn(pi, name, 'deck') + 1;
+  const braucht = Math.max(1, Number(loadCardEffect(name)?.multiZone) || 0);
+  return zonen.filter(z => {
+    if (z.shared) return tokenPlatzFuer(gs, pi, tokens);
+    const weitere = zonen.filter(x => x !== z && !x.shared).slice(0, braucht - 1);
+    return tokenPlatzFuer(gs, pi, tokens, [z, ...weitere].map(x => ({ owner: x.owner ?? seite, heroIdx: x.heroIdx, slotIdx: x.slotIdx })));
+  });
+}
+
+/**
  * ★ W63a: Namen der Level-<=3-Kreaturen im Deck, fuer die der Held `heroIdx` eine Zone hat (frei oder, mit Alice-Teilung, geteilt) und die er
  * beschwoeren darf. Quelle der Galerie UND der Spielbarkeit — die Creature steht erst nach der Deck-Wahl fest, aber SIE WIRD GEWAEHLT, also ist
  * der Zauber spielbar, sobald mindestens ein Name eine Zone findet.
@@ -81,8 +102,8 @@ function deckKandidaten(engine, gs, pi, heroIdx, physOwner = null) {
     gesehen.add(name);
     const cd = cardDB[name];
     if (!cd || !isSummonablePileCreature(cd, name)) continue;
-    if (engine.effectiveCardLevel(cd, pi) > 3) continue;
-    if (getFreeZonesForHero(gs, pi, heroIdx, engine, name, physOwner).length === 0) continue;
+    if (engine.kreaturStufeIn(pi, name, 'deck') > 3) continue;
+    if (zonenMitTokenPlatz(engine, gs, pi, heroIdx, name, physOwner).length === 0) continue;
     if (!engine.platzierbar(name, pi, { seite: physOwner ?? heldSeite(gs, pi, heroIdx), heroIdx, quelle: 'deck' })) continue;
     out.push(name);
   }
@@ -105,27 +126,20 @@ module.exports = {
   // fizzle mid-resolution. The engine calls this per hero during the
   // eligibility check and re-validates at play-time.
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    if (engine) return deckKandidaten(engine, gs, pi, heroIdx).length > 0;   // Zone für die Creature UND Platz für ihre Tokens (Entscheidung 177)
     const ps = gs.players[heldSeite(gs, pi, heroIdx)];
     const supZones = ps?.supportZones?.[heroIdx] || [];
     for (let z = 0; z < kreaturZonenZahl(supZones); z++) {
       if ((supZones[z] || []).length === 0) return true;
     }
-    // ★ W63a (Al): mit Alice-Teilung reicht auch die Zone einer GLEICHNAMIGEN Creature — spielbar, sobald eine Deck-Kreatur dort hineinpasst.
-    if (engine && require('./_alice-shared').sharingActive(gs, pi)) return deckKandidaten(engine, gs, pi, heroIdx).length > 0;
     return false;
   },
 
   spellPlayCondition(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    // Need at least one free zone total for the creature placement.
-    // (Pollution Token count depends on the creature's level, so we can't
-    // pre-validate exactly — the spell fizzles partially at runtime if
-    // there aren't enough zones for all tokens.)
-    // ★ W63a (Al): ... oder, mit Alice-Teilung, die Zone einer gleichnamigen Creature fuer eine Deck-Kreatur.
-    if (countFreeZones(gs, pi) === 0 && (!engine || !require('./_alice-shared').sharingActive(gs, pi))) return false;
     if (!engine) return (ps.mainDeck || []).length > 0;
-    // Mindestens eine Creature (Level ≤ 3) im Deck, die unter einem der eigenen Heroes landen darf.
+    // Mindestens eine Creature (Level ≤ 3) im Deck, die unter einem der eigenen Heroes landen darf und neben der alle ihre Tokens Platz haben (W63a: auch in einer geteilten Zone).
     return engine.heroesControlledBy(pi).some(({ physOwner, heroIdx: hi, hero: h }) => h.hp > 0 && deckKandidaten(engine, gs, pi, hi, physOwner).length > 0);
   },
 
@@ -147,12 +161,12 @@ module.exports = {
 
       const cardDB = engine._getCardDB();
 
-      // ── Check: does the caster's Hero have any free Support Zone? (W63a: oder, mit Alice-Teilung, eine geteilte Zone fuer eine Deck-Kreatur) ──
-      const userZones = getFreeZonesForHero(gs, pi, userHeroIdx);
-      if (userZones.length === 0 && deckKandidaten(engine, gs, pi, userHeroIdx).length === 0) {
+      // ── Check: gibt es (noch) eine Creature, für die der Wirker eine Zone hat und deren Tokens passen? ──
+      if (deckKandidaten(engine, gs, pi, userHeroIdx).length === 0) {
         engine.log('living_illusion_fizzle', {
-          player: ps.username, hero: hero.name, reason: 'no_free_zone_on_user',
+          player: ps.username, hero: hero.name, reason: 'no_eligible_creature',
         });
+        await engine.zeigeFizzle('Living Illusion', { playerIdx: pi, grund: 'no_free_zones' });
         return;
       }
 
@@ -168,10 +182,10 @@ module.exports = {
       for (const name of deck) {
         const cd = cardDB[name];
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
-        const lvl = engine.effectiveCardLevel(cd, pi);
+        const lvl = engine.kreaturStufeIn(pi, name, 'deck');
         if (lvl > 3) continue;
         if (!engine.platzierbar(name, pi, { seite: feld, heroIdx: userHeroIdx, quelle: 'deck' })) continue;
-        if (getFreeZonesForHero(gs, pi, userHeroIdx, engine, name).length === 0) continue;   // W63a: Zone je Karte (frei oder geteilt)
+        if (zonenMitTokenPlatz(engine, gs, pi, userHeroIdx, name).length === 0) continue;   // W63a: Zone je Karte (frei oder geteilt); alle Tokens müssen danach noch passen
         countMap[name] = (countMap[name] || 0) + 1;
         effLevels[name] = lvl;
       }
@@ -202,12 +216,11 @@ module.exports = {
         return;
       }
       const creatureName = picked.cardName;
-      const creatureCd = cardDB[creatureName];
-      const creatureLevel = creatureCd?.level || 0;   // stufe-ok: Kreatur (Pollution = Level der Kreatur + 1)
+      const deckLevel = engine.kreaturStufeIn(pi, creatureName, 'deck');
 
       // ── Pick which of the user's free slots to place it into ──
       // W63a: Zonen der gewaehlten Karte — geteilte Zone (Alice) zuerst, dahinter die freien.
-      const userZonesFuer = getFreeZonesForHero(gs, pi, userHeroIdx, engine, creatureName);
+      const userZonesFuer = zonenMitTokenPlatz(engine, gs, pi, userHeroIdx, creatureName);
       if (userZonesFuer.length === 0) { gs._spellCancelled = true; return; }
       let destZone;
       if (userZonesFuer.length === 1) {
@@ -233,15 +246,16 @@ module.exports = {
       engine.log('deck_search', { player: ps.username, card: creatureName, by: 'Living Illusion' });
 
       // ── Summon the creature (full lifecycle) ──
-      const placeResult = await engine.summonCreatureWithHooks(
+      const placeResult = await engine.heldPlatziert(feld, destZone.heroIdx, () => engine.summonCreatureWithHooks(
         creatureName, feld, destZone.heroIdx, destZone.slotIdx,
         {
           ...(feld !== pi ? { controller: pi } : {}),
           source: 'Living Illusion', skipReactionCheck: false,
           isPlacement: true, _kostenGezahlt: true,
+          _vorHooks: () => { ps.summonLocked = true; },   // „You cannot summon …" gilt, sobald sie liegt: ihr Einsatz-Effekt (Deepsea Bats, Cloudy Slime …) beschwört nichts mehr (wie Old Couple, Entscheidung 201)
           hookExtras: { _summonedBy: 'Living Illusion', ...kosten, ...engine.deckHookExtras() },
         },
-      );
+      ));
       // Apply the shared blue illusion tint to the summoned creature —
       // same `_illusionSummon` flag Create Illusion / Staff of Illusions
       // / Omikron / Xuanwu's revived creatures already use, so the
@@ -254,7 +268,8 @@ module.exports = {
       await engine._delay(300);
 
       // ── Place (level + 1) Pollution Tokens ──
-      const tokenCount = creatureLevel + 1;
+      const gelegt = placeResult?.inst?.zone === 'support' ? placeResult.inst : null;
+      const tokenCount = (gelegt ? engine.kreaturLevelJetzt(gelegt) : deckLevel) + 1;   // aktuelles Level der gelegten Creature
       const { placed } = await placePollutionTokens(engine, pi, tokenCount, 'Living Illusion', {
         promptCtx: ctx,
       });
@@ -274,7 +289,7 @@ module.exports = {
 
       engine.log('living_illusion', {
         player: ps.username, creature: creatureName,
-        level: creatureLevel, tokensPlaced: placed,
+        level: tokenCount - 1, tokensPlaced: placed,
       });
 
       engine.sync();

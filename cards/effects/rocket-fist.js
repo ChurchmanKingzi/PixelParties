@@ -95,7 +95,7 @@ module.exports = {
       const tgtHeroIdx = tInst ? tInst.heroIdx : target.heroIdx;
       const tgtZoneSlot = tInst ? tInst.zoneSlot : undefined;
       engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx,
         targetOwner: target.owner, targetHeroIdx: tgtHeroIdx,
         targetZoneSlot: tgtZoneSlot,
         emoji: '🤜',
@@ -127,8 +127,7 @@ module.exports = {
           source, tInst, damage, 'attack',
           { sourceOwner: pi, canBeNegated: true },
         );
-        const live = engine.cardInstances.find(c => c.id === tInst.id);
-        defeated = !live || engine.besiegtSeit(tInst, stand) || (live.counters?.currentHp ?? 1) <= 0;
+        defeated = engine.besiegtSeit(tInst, stand) || (tInst.counters?.currentHp ?? 1) <= 0;   // auf die Hand gerettet (Chasing the Legend) ist nicht besiegt
       }
 
       // If this hit defeated the target, Rocket Fist returns to hand

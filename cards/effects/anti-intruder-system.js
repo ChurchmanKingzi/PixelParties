@@ -45,7 +45,7 @@ function ziele(engine) {
   const out = [];
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || inst.counters?.treatAsEquip) continue;
-    if (!engine._istKreaturenInstanz(inst)) continue;
+    if (!engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // ohne Pollution Tokens
     const seite = engine.physicalSide(inst);
     out.push({
       id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite,
@@ -75,13 +75,16 @@ function cpuWahl(engine, pi, liste) {
   return best;
 }
 
+/** Preis wie bei jedem Reaktions-Artifact (Rusting Crystal, Rabatt der Handkopie). */
+const preis = (engine, ps, cardName) => engine._rxArtefaktPreis(ps, cardName, engine._getCardDB()[cardName]?.cost || 0);
+
 /** Ist das Ausspielen jetzt möglich („if possible")? */
 function moeglich(engine, pi, cardName) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
   if (engine._handPlayLockedFor(ps, cardName)) return false;
   if (ziele(engine).length === 0) return false;
-  const kosten = engine._getCardDB()[cardName]?.cost || 0;
+  const kosten = preis(engine, ps, cardName);
   return kosten <= 0 || engine._rxCanAfford(ps, kosten, cardName);
 }
 
@@ -164,7 +167,7 @@ async function beimZiehen(engine, pi, cardName) {
 
   const script = module.exports;
   const cardData = engine._getCardDB()[cardName];
-  const cost = cardData?.cost || 0;
+  const cost = preis(engine, ps, cardName);
   const rxCast = engine._rxCastPlan(ps, cardName, script) || { casterIdx: null, wisdomCost: 0 };
   const q = engine._rxQuelleFuer(ps, cardName);
   if (!q) return;

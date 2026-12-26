@@ -81,6 +81,7 @@ const {
   isElvenCreature,
 } = require('./_elven-shared');
 const { canShareInto } = require('./_alice-shared');
+const { anyName } = require('./_alias-name');
 
 const CARD_NAME    = 'Elven Rider';
 const EXCLUDE_NAME = 'Elven Rider';
@@ -115,7 +116,7 @@ function heldBeschwoertRider(engine, deathInfo, ownerIdx) {
   const hero = engine.gs.players[seite]?.heroes?.[deathInfo.heroIdx];
   // „as an additional Action“: auch die Aktionssperren (Duigno, Mission, Divine Gift of Skill …) und Berserk gelten — wie bei jeder Beschwörung (`canHeroSummon`).
   const taugt = (feld, hi, h) => se.heroAgiert(h, engine, ownerIdx)
-    && !h.statuses?.berserked && !se.heroActionLocked(engine, ownerIdx, hi, feld)
+    && !h.statuses?.berserked && !se.heroActionLocked(engine, ownerIdx, hi, feld, { karte: CARD_NAME })
     && engine.heroMeetsLevelReq(feld, hi, rider, { levelSourcePi: ownerIdx });
   // Seitenfremde Zone (A09-15, Ruling Al 14.10.2026, bestaetigt 20.10.: „Das Ruling vom 14. [gilt]"): die gestohlene Elven stand in der Zone eines Helden der
   // Gegenseite, den der Kontrolleur NICHT kontrolliert — er beschwoert den Rider trotzdem seitenfremd dorthin, aber mit einem tauglichen EIGENEN Helden
@@ -145,8 +146,7 @@ function isValidRiderTrigger(engine, deathInfo, ownerIdx) {
   // seitenfremd beschwoeren."): die Zone ist die der BRETTSEITE. Eine gestohlene Elven steht beim Besitzer — der Rider
   // des Kontrolleurs darf trotzdem in DIESE Zone (seitenfremd, `controller`), siehe `riderSeite`.
   const cardDB = engine._getCardDB();
-  const cd = cardDB[deathInfo.name];
-  if (!isElvenCreature(cd)) return false;
+  if (!anyName(deathInfo, n => isElvenCreature(cardDB[n]))) return false;   // Shroomasaur mit Elven-Namen zählt (der Datensatz trägt `zusatzNamen`)
   const ps = engine.gs.players[riderSeite(deathInfo, ownerIdx)];
   if (!ps) return false;
   // Der Held der Zone beschwoert den Rider: aktionsfaehig, vom Spieler kontrolliert UND mit der Schule/Stufe der Karte (W22a, s. `heldBeschwoertRider`).
@@ -280,6 +280,7 @@ async function riderAngebot(engine, pi, riderId, death) {
     title: CARD_NAME,
     message: `An Elven Creature you controlled (${death.name}) just left the board. Summon Elven Rider into its slot?`,
     showCard: CARD_NAME,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
     confirmLabel: 'Summon!',
     cancelLabel: 'No',
     cancellable: true,
@@ -325,12 +326,12 @@ async function riderAngebot(engine, pi, riderId, death) {
       // das erscheint die Kreatur ohne Bewegung im Slot — der
       // HOOK-Weg sendet den Flug nicht von selbst, anders als der
       // regulaere Spielweg im Server.
-      { source: `${CARD_NAME} reaction`, alsZusatzaktion: true, skipBeforeSummon: false, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true,
+      { source: `${CARD_NAME} reaction`, alsZusatzaktion: true, festeZone: true, skipBeforeSummon: false, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true,
         ...(seite !== pi ? { controller: pi } : {}) }   // W4: seitenfremd, vom Kontrolleur gefuehrt
     );
     if (res?.negated) return;   // Off Duty & co.: Karte ist schon geroutet
     if (!res) {
-      // Extremely unlikely (no free slot after all). Put back.
+      // Die Zone wurde inzwischen gefüllt (`festeZone`). Put back.
       engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
       engine.log('elven_rider_fizzle', { player: ps.username, reason: 'place_refused' });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360
@@ -379,7 +380,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const riderId = ctx.card.id;
       const death = {
-        name: inst.name, owner: inst.owner, originalOwner: inst.originalOwner,
+        name: inst.name, zusatzNamen: engine.zusatzNamenVon(inst), owner: inst.owner, originalOwner: inst.originalOwner,
         controller: inst.controller ?? inst.owner,
         seite: ctx.fromOwner ?? engine.physicalSide(inst),
         heroIdx: ctx.fromHeroIdx ?? inst.heroIdx, zoneSlot: ctx.fromZoneSlot ?? inst.zoneSlot,
@@ -403,7 +404,7 @@ module.exports = {
         const inst = insts[i];
         if (!inst || inst.id == null || inst.id === ctx.card.id) continue;
         const death = {
-          name: inst.name, owner: inst.owner, originalOwner: inst.originalOwner,
+          name: inst.name, zusatzNamen: engine.zusatzNamenVon(inst), owner: inst.owner, originalOwner: inst.originalOwner,
           controller: inst.controller ?? ctx.ownerIdx ?? inst.owner,
           seite: ctx.fromOwners?.[i] ?? ctx.ownerIdx ?? inst.owner,
           heroIdx: ctx.fromHeroIdxs?.[i] ?? inst.heroIdx, zoneSlot: ctx.fromZoneSlots?.[i] ?? inst.zoneSlot,

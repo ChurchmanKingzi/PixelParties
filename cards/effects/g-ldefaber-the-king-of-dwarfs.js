@@ -35,6 +35,8 @@ const ACTION_GOLD = 20;
 const TRIGGER_GOLD = 10;
 
 module.exports = {
+  wirktAlsGewirkteForm: true,   // True Form: es zählt die Form beim Wirken (Entscheidung 213, `engine._formBeimWirken`)
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
   heroEffect: true,
   heroEffectActionCost: true,
@@ -126,7 +128,7 @@ module.exports = {
       const engine = ctx._engine;
       const ps = engine.gs.players[ctx.cardOwner];
       const hero = ctx.attachedHero ?? engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // Stamp the HOPT BEFORE the gold call so a re-entrant trigger
       // (chained reaction running another spell mid-resolve) can't

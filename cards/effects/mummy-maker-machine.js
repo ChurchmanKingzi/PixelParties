@@ -42,7 +42,7 @@ function tokenZonen(engine, gegner) {
   return kontrollierteZonenZiele(engine, gegner, (ps, hi) => {
     const zonen = ps.supportZones[hi] || [];
     if (zonen.some(slot => (slot || []).includes('Mummy Token'))) return null;
-    if (!zonen.slice(0, 3).some(slot => (slot || []).length === 0)) return null;
+    if (!zonen.slice(0, require('./_hooks').grundZonen(ps, hi)).some(slot => (slot || []).length === 0)) return null;
     return kreaturPlaetze(zonen).filter(si => (zonen[si] || []).length === 0);
   });
 }
@@ -97,7 +97,7 @@ module.exports = {
         description: 'Choose a Hero (leftmost free Support Zone) or a free Support Zone to place a Mummy Token into.',
         confirmLabel: '👻 Place Token!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         ...ZONEN_CONFIG,
       });
       wahl = zonenWahl(ziele, selectedIds);
@@ -115,6 +115,8 @@ module.exports = {
     });
     await engine._delay(500);
 
+    // Sein Effekt wird ersetzt: „affected“ (Entscheidung 222), und das gilt, bevor er stumm ist (Stellan, wie Entscheidung 85)
+    await engine._meldeGegnerWirkung(feldPs.heroes[targetHeroIdx], pi, 'Mummy Token');
     // Place the Mummy Token
     engine.zoneEinsetzen(feldPs, targetHeroIdx, freeSlot, 'Mummy Token');
 
@@ -123,6 +125,8 @@ module.exports = {
 
     engine._broadcastEvent('summon_effect', { owner: feld, heroIdx: targetHeroIdx, zoneSlot: freeSlot, cardName: 'Mummy Token' });
 
+    engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
+    engine.zaehleBeschwoerung(pi, 'Mummy Token');   // „place" ist Beschwörung
     const heroName = feldPs.heroes[targetHeroIdx]?.name || 'Hero';
     engine.log('token_placed', {
       player: gs.players[pi]?.username, card: 'Mummy Token', hero: heroName,

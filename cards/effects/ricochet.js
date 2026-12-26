@@ -67,6 +67,7 @@
 // ═══════════════════════════════════════════
 
 const { opponentOfGs } = require('./_opp');
+const { nurKopien } = require('./_alice-shared');
 const CARD_NAME = 'Ricochet';
 const FLUGZEIT = 260;
 
@@ -74,7 +75,7 @@ const FLUGZEIT = 260;
 function zielSchluessel(t) {
   return t.type === 'hero'
     ? `hero:${t.owner}:${t.heroIdx}`
-    : `creature:${t.owner}:${t.heroIdx}:${t.slotIdx}`;
+    : `creature:${t.cardInstance?.id ?? `${t.owner}:${t.heroIdx}:${t.slotIdx}`}`;   // die Creature, nicht ihre Zone: unter Alice teilen sich gleichnamige eine
 }
 
 /**
@@ -89,6 +90,13 @@ function schadenAnPosition(atk, nummer) {
   return s;
 }
 
+/** Steht das Ziel noch (Hero unbesiegt bzw. Creature auf dem Brett)? */
+function nochDa(engine, ziel) {
+  if (ziel.type === 'hero') return engine.gs.players[ziel.owner]?.heroes?.[ziel.heroIdx]?.hp > 0;
+  const inst = ziel.cardInstance || engine.zielKreatur(ziel);
+  return !!inst && inst.zone === 'support' && engine.cardInstances.includes(inst) && !inst._deathResolved;
+}
+
 /** Alle waehlbaren Ziele auf der Seite `seite`. */
 function zieleAuf(engine, seite) {
   const out = [];
@@ -100,6 +108,7 @@ function zieleAuf(engine, seite) {
 }
 
 module.exports = {
+  androphobiaKandidat: 'oppCreature',   // das erste Ziel wählt der Nutzer unter denen des Gegners
   // ★ Als Ruling (Al 26.10., Flame Avalanche: „Wenn du andere Schadenskarten unspielbar machst, müssen das Vial und Rockfall auch sein!"): die Karte richtet NUR Schaden an Zielen an —
   // unter der Schadenssperre (`ps.damageLocked`) unspielbar (Karte bleibt auf der Hand, keine Aktion/Kosten; Sperr-Stutzen `engine._cardBlockedBySearchLock`).
   blockedByDamageLock: true,
@@ -114,6 +123,7 @@ module.exports = {
 
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte, aber die Wahl eines GEGNERISCHEN Ziels ist Pflicht („Both players take turns choosing targets their opponent controls") — ein geblendeter Held darf nur eigene Ziele waehlen,
   // also ist sie unter Blinded nicht spielbar (Vertrag `blindedEigeneZiele`, `engine.blindedAttackSpellGesperrt`).
+  trefferZiele: () => 2,   // mindestens zwei Ziele: kein Golden Arrow (Nr. 15)
   requiresTarget: true,
   blindedEigeneZiele: false,
 
@@ -133,6 +143,7 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
 
       const atk = hero.atk || 0;
+      const atkAnzeige = engine.attackVorschau(pi, heroIdx, ctx.cardHeroOwner ?? pi, atk);   // mit Cheering Rabbit & Co., bei Ghuanjun seine Grund-Attack
 
       // ── 1) Abwechselnd waehlen ──────────────────────────────────
       // ★★ v1150 (Al 17.9.: „Ziele, die schon getroffen wurden, koennen
@@ -160,7 +171,7 @@ module.exports = {
         for (let runde = 0; runde < 40; runde++) {
           const gegenseite = engine.opponentOf(waehler);
           const frei = zieleAuf(engine, gegenseite)
-            .filter(t => !gewaehlt.has(zielSchluessel(t)));
+            .filter(t => (t.type === 'hero' ? !gewaehlt.has(zielSchluessel(t)) : nurKopien(engine, t, i => !gewaehlt.has(`creature:${i.id}`))));
           if (frei.length === 0) break;       // „cannot choose a new target"
 
           const nummer = kette.length + 1;
@@ -172,7 +183,7 @@ module.exports = {
           // landender Schaden, Kill-Bonus); ohne sie bewertete er „Schaden
           // unbekannt" und zielte nur nach Wert. Bereits gewaehlte Ziele
           // sind gar nicht erst in `frei`.
-          const schadenHier = schadenAnPosition(atk, nummer);
+          const schadenHier = schadenAnPosition(atkAnzeige, nummer);
           const wahl = await engine.promptEffectTarget(waehler, frei, {
             title: CARD_NAME,
             source: CARD_NAME,
@@ -188,7 +199,8 @@ module.exports = {
           });
           const zielId = Array.isArray(wahl) ? wahl[0] : wahl;
           const idText = (zielId && typeof zielId === 'object') ? zielId.id : zielId;
-          const ziel = frei.find(t => t.id === idText);
+          let ziel = frei.find(t => t.id === idText);
+          if (ziel && kette.some(z => z.id === ziel.id)) ziel = { ...ziel, id: `${ziel.id}~${ziel.cardInstance?.id}` };   // zweite Kopie derselben Zone: eigene Id, sonst gälte sie beim Abfeuern als schon getroffen
           if (!ziel) break;                    // keine gueltige Antwort / Abbruch der ersten Wahl (kette leer → `_spellCancelled`)
           // Auftritt erst HINTER der letzten Abbruchstelle: die erste Wahl ist bestätigt.
           if (erstesMal) engine.commitAppearance();
@@ -214,10 +226,17 @@ module.exports = {
       }
       if (kette.length === 0) { engine.loescheZielMarken(CARD_NAME); gs._spellCancelled = true; return; }
 
+      // Nur EIN Ziel (Toras): ein gewöhnlicher Einzelziel-Schlag — Blade of the Frostbringer & Co. lesen das Ziel aus dem Zielprotokoll.
+      if (kette.length === 1 && Array.isArray(gs._spellDamageLog)) {
+        const z = kette[0];
+        gs._spellDamageLog.push({ id: z.id, type: z.type, owner: z.owner, heroIdx: z.heroIdx, ...(z.type === 'hero' ? {} : { slotIdx: z.slotIdx }), cardName: z.cardName });
+      }
+
       // ── 2) Die Kette abfeuern ───────────────────────────────────
       const attackSource = {
         name: CARD_NAME, owner: pi, heroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi, usesHeroAtk: true,   // Als Befund 29.9.: Brettseite des Angreifers
       };
+      await engine.mehrzielFenster(kette, { ...attackSource, controller: pi, zone: 'hand' }, 'attack');   // Future Tech Weathercock: jetzt steht fest, dass es mehrere Ziele sind
       // Startpunkt des ersten Fluges ist der angreifende Held.
       let vonOwner = ctx.cardHeroOwner ?? pi;
       let vonHeroIdx = heroIdx;
@@ -234,6 +253,7 @@ module.exports = {
       // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen der Kette an
       // das Anti-AoE-Fenster (Deepsea Idol).
       await engine.beginAoeStrike(kette.length, {
+        nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
         creatures: kette
           .filter(z => z.type !== 'hero')
           .map(z => z.cardInstance || engine.zielKreatur(z))
@@ -241,20 +261,25 @@ module.exports = {
         // W78 (Pythia): Helden der Kette, die der Kopf (Betrag `atk`) faellt, sind todgeweiht; die Folgeglieder (halbierter Betrag) zaehlen erst, wenn sie dran sind
         heroes: kette.slice(0, 1).filter(z => z.type === 'hero'),
         source: attackSource, amount: atk, type: 'attack', sourceOwner: pi,
-        ersterTrefferEinzel: true,   // Welle 13 (Q138): Elixir of Strength feuert am ersten Treffer (initial genau ein Ziel)
+        zielKette: true,   // mehr als ein Ziel: kein Treffer der Kette zählt als „exactly 1 target" (Spielgestalter 24.12.2026)
       });
       // Jeder Hit gilt als Wahl seines Ziels durch Ricochet (Umleiter wie Test Dummy, Empty Armor, Martyry …): `trefferAlsWahl` je Glied, der Sprung geht zum NEUEN Ziel.
       const alleZiele = [];
-      for (let p = 0; p < engine.playerCount(); p++) alleZiele.push(...zieleAuf(engine, p));
+      for (let p = 0; p < engine.playerCount(); p++) alleZiele.push(...zieleAuf(engine, p).filter(t => !kette.some(z => z.id === t.id)));
+      alleZiele.push(...kette);
       const quelleMitArt = { ...attackSource, controller: pi, zone: 'hand' };
       const getroffen = [];   // Ids der bisher getroffenen Ziele (nach Umleitung) — kein Doppeltreffer durch einen Umleiter
       try {
+        // „When this Hero hits exactly 1 target with an Attack …" (Don Quisto, Glass Sword, Shattered Trident) sieht die ganze Kette, nicht nur ihr erstes Ziel
+        schaden = await engine._fireAttackDeclare(attackSource, kette.length === 1 ? kette[0] : kette, atk, { rueckfall: true });
         for (let gliedIdx = 0; gliedIdx < kette.length; gliedIdx++) {
           let ziel = kette[gliedIdx];
           const belegt = kette.filter((z, k) => k !== gliedIdx && z && z.id).map(z => z.id).concat(getroffen);
           const neu = await engine.trefferAlsWahl(ziel, alleZiele, quelleMitArt, { title: CARD_NAME, _bereitsGewaehlt: belegt });
           if (!neu) { engine.log('ricochet_interrupted', { player: gs.players[pi]?.username, afterStep: gliedIdx }); break; }   // negiert: die Kette endet
           ziel = neu;
+          // Entscheidung 69: ist ein Ziel vor seinem Schaden verschwunden (besiegt, auf die Hand genommen …), bricht die Kette ab — die übrigen Sprünge werden weder ausgeführt noch gezeigt.
+          if (!nochDa(engine, ziel)) { engine.log('ricochet_interrupted', { player: gs.players[pi]?.username, afterStep: gliedIdx }); break; }
           if (ziel.id) getroffen.push(ziel.id);
           const zielSlot = ziel.type === 'hero' ? -1 : ziel.slotIdx;
 
@@ -287,10 +312,11 @@ module.exports = {
           } else {
             const inst = ziel.cardInstance || engine.zielKreatur(ziel);
             if (inst && inst.zone === 'support') {
-              await engine.actionDealCreatureDamage(
+              const res = await engine.actionDealCreatureDamage(
                 attackSource, inst, schaden, 'attack',
                 { sourceOwner: pi, canBeNegated: true, ...trefferOpts },
               );
+              if (res?.zielWeg) { engine.log('ricochet_interrupted', { player: gs.players[pi]?.username, afterStep: gliedIdx }); break; }   // unmittelbar vor dem Schaden weggenommen (Chasing the Legend)
             }
           }
           // W50a (Al 22.10.2026): JEDER Treffer meldet seinen Kettenbetrag (Schaden nach allen SENKUNGEN, vor Schilden/Blocks/Negation) — der

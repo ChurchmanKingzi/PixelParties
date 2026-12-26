@@ -23,7 +23,7 @@ module.exports = {
       const ps = ctx.players[pi];
       const heroIdx = ctx.cardHeroIdx;
       const hero = ctx.attachedHero || ps.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // Caster-aware Destruction Magic level — honours engine overrides
       // (Demon's Gate "as if Destruction Magic 3").

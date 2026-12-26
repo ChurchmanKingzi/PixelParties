@@ -19,9 +19,12 @@
 
 const CARD_NAME = 'Instant Cryo Stasis';
 
+/** Auch schon gefrorene Creatures (Entscheidung 183, Spielgestalter 26.12.2026: der längere Frost gilt), nur keine, die es schon für den Rest des Spiels sind. */
+const nochNichtDauerhaft = (inst) => !!inst && !(inst.counters?.frozen && inst.counters.frozenDuration >= 999);
+
 function freezbareCreatures(engine, pi) {
   const oi = engine.opponentOf(pi);
-  return engine.getCreatureTargets(oi).filter(t => t.cardInstance && !t.cardInstance.counters?.frozen);
+  return engine.getCreatureTargets(oi).filter(t => nochNichtDauerhaft(t.cardInstance));
 }
 
 module.exports = {
@@ -38,7 +41,7 @@ module.exports = {
   /** Grau, solange keine einfrierbare gegnerische Creature steht. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    return freezbareCreatures(engine, pi).length > 0;
+    return freezbareCreatures(engine, pi).some(t => engine.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));
   },
 
   hooks: {
@@ -60,7 +63,7 @@ module.exports = {
         confirmLabel: '❄️ Freeze!',
         confirmClass: 'btn-info',
         cancellable: true,
-        condition: (t) => !!t.cardInstance && !t.cardInstance.counters?.frozen,
+        condition: (t) => nochNichtDauerhaft(t.cardInstance),
       });
       if (!target) { gs._spellCancelled = true; return; }
 
@@ -72,7 +75,7 @@ module.exports = {
       const inst = target.cardInstance || engine.zielKreatur(target);
       if (inst && inst.zone === 'support') {
         const ok = await engine.applyCreatureStatus(inst, 'frozen', {
-          duration: 9999, sourceOwner: pi, source: CARD_NAME,   // Bild kommt von cold_coffin_encase (oben)
+          duration: 9999, renew: true, sourceOwner: pi, source: CARD_NAME,   // Bild kommt von cold_coffin_encase (oben)
         });
         if (ok) engine.log('freeze_applied', { target: inst.name, by: CARD_NAME, permanent: true });
       }

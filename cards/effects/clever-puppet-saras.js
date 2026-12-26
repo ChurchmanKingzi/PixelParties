@@ -67,7 +67,7 @@ module.exports = {
         await engine.actionDiscardHandCard(pi, pick.cardName || ps.hand[pick.handIndex], pick.handIndex, { source: CARD_NAME, _noGlow: true });
       }
     }
-    lockPuppetActives(engine, pi, inst.heroIdx, inst.id);
+    lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, inst.heroIdx, inst.id);
     engine.sync();
     return true;
   },

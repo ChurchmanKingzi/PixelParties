@@ -94,6 +94,7 @@ module.exports = {
       if (inst.name !== CARD_NAME) return;
       if (ctx.fromZone !== 'support') return;                 // nur vom Brett
       if (ctx.toZone !== 'discard') return;                   // nur den Ablage-Weg
+      if (ctx.ohneNiederlage) return;                         // „do not count as being defeated" (Barrel Home, Piggyfication, Moana): normale Ablage
       if (!ctx._engine._loeschtSichBeimTod(inst)) return;     // Todes-Effekt negiert (Salt Ray, Jungle Wall): normale Ablage
       inst._redirectToDeleted = true;
     },
@@ -147,7 +148,7 @@ module.exports = {
       // (siehe `actionMoveCard`) biegt das Ziel um, BEVOR die Karte
       // landet. Gesetzt wird es im `onCardLeaveZone`-Hook weiter unten;
       // hier bleibt nur der Rueckfall fuer Wege, die den Kadaver selbst in
-      // die Ablage gebucht haben (Tausch-Tribut, `feuereTributTod`: ohne
+      // die Ablage gebucht haben (ohne
       // `death.ziel`). „delete IT" meint nur diese Kopie: ist sie woanders
       // gelandet (Homecoming → Hand), bleibt ein aelterer Fuchs in der
       // Ablage unberuehrt.

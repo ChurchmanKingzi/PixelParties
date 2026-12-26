@@ -9,7 +9,6 @@
 //  affected targets.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 module.exports = {
   // ★ Welle 12 (B-06, Al: „Eine Karte, deren Effekt komplett nutzlos wäre, ist nicht spielbar."): trifft NUR den Gegner — gegen den durch die
@@ -37,11 +36,10 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       const oppIdx = engine.opponentOf(pi);
       const oppPs = gs.players[oppIdx];
-      const cardDB = engine._getCardDB();
 
       // Collect all opponent targets
       const targets = [];
@@ -56,8 +54,7 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         targets.push({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, inst });
       }
 

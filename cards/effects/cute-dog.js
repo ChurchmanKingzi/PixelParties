@@ -45,8 +45,9 @@
 //      (cost is already paid).
 // ═══════════════════════════════════════════
 
-const { isPileCreature, hasCardType, baseCardName } = require('./_hooks');
-const { heroAgiert } = require('./_summon-eligibility');
+const { isPileCreature, hasCardType, baseCardName, jeNameEinmal } = require('./_hooks');
+const { heroAgiert, heroActionLocked } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { searchBlocked } = require('./_search-shared');
 
 const CARD_NAME      = 'Cute Dog';
@@ -123,6 +124,7 @@ function getHostHeroes(engine, pi) {
   // — auch uebernommene der Gegenspalte. Eintrag: { owner, heroIdx }.
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!heroAgiert(h)) continue;   // gefallen, Frozen, Stunned, Bound, Webbed … (wie Cute Bunny)
+    if (h.statuses?.berserked || heroActionLocked(engine, pi, hi, physOwner)) continue;   // „as an additional Action": Aktionssperre, Duigno, Mission of the Light Brigade ohne Ladung
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone eines gleichnamigen Cute Dog.
     if (!engine.hatBeschwoerZone(pi, CARD_NAME, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) continue;
     if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
@@ -222,7 +224,7 @@ module.exports = {
     // Re-read state — onDiscard hooks may have shifted the deck.
     const gallery = buildTutorGallery(engine, ps);
     if (gallery.length === 0) return true; // Cost paid, no payoff. HOPT burned.
-    const tutorCount = Math.min(discarded, gallery.length);
+    const tutorCount = Math.min(discarded, distinctTutorNames(engine, ps).size);
 
     const picked = await engine.promptGeneric(pi, {
       type: 'cardGalleryMulti',
@@ -235,10 +237,11 @@ module.exports = {
         ? 'Choose a Lv3+ Spell or Creature to add to your hand.'
         : `Choose ${tutorCount} Lv3+ Spells or Creatures with different names to add to your hand.`,
       selectCount: tutorCount,
-      minSelect: tutorCount,
+      minSelect: tutorCount, distinctNames: true,
       cancellable: false,
     });
     if (!picked || !Array.isArray(picked.selectedCards) || picked.selectedCards.length === 0) return true;
+    const gewaehlt = jeNameEinmal(picked.selectedCards);   // Queen of Kings [B] und [W] sind EIN Name
 
     // ── Step 3: add the tutored cards ONE AT A TIME ──
     // `actionAddCardFromDeckToHand` is the canonical "search-and-add"
@@ -249,9 +252,9 @@ module.exports = {
     // flies in + reveals + opponent confirms, THEN card 2 flies in +
     // reveals — so it reads the same way Wheels' staggered draws do.
     // W85c (Atta, Al 29.10.): die gewählten Karten sind EIN Aufdeck-Ereignis VOR dem Verschieben; eine von Atta gelöschte Karte kommt nie auf die Hand.
-    const _ereignis = await engine.aufdeckTutorEreignis(pi, picked.selectedCards, CARD_NAME);
+    const _ereignis = await engine.aufdeckTutorEreignis(pi, gewaehlt, CARD_NAME);
     const tutored = [];
-    for (const name of picked.selectedCards) {
+    for (const name of gewaehlt) {
       if (_ereignis.geloescht.includes(name)) continue;
       const ok = await engine.actionAddCardFromDeckToHand(pi, name, {
         source: CARD_NAME,
@@ -312,6 +315,7 @@ module.exports = {
       }
       if (ps._cuteDogDiscardSummonUsed) return;
 
+      if (ablageAusgangGesperrt(engine, pileOwner)) return;   // er käme nicht aus der Ablage heraus (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
       // Need a hero that can host the summon.
       const hosts = getHostHeroes(engine, pi);
       if (hosts.length === 0) return;

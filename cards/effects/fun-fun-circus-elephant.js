@@ -48,7 +48,7 @@ module.exports = {
       const ziel = await ctx.promptDamageTarget({
         side: 'any',
         types: ['hero', 'creature'],
-        damageType: 'normal',
+        damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
         baseDamage: schaden,
         title: CARD_NAME,
         description: `Deal ${schaden} damage (10 × ${n} Applause Counters) to a target.`,

@@ -99,7 +99,7 @@ function aktuelleHeldennamen(engine, pi) {
 function freieZonen(ps, heroIdx) {
   const zonen = [];
   const sup = ps.supportZones[heroIdx] || [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, heroIdx); s++) {
     if ((sup[s] || []).length === 0) {
       zonen.push({ heroIdx, slotIdx: s, label: `Support ${s + 1}` });
     }
@@ -128,6 +128,7 @@ function grundname(hero) {
 
 /**
  * Alle waehlbaren Gestalten aus Hand, Deck und Ablage.
+ * Boomerang („cannot … equip any Artifacts") sperrt sie: „Heroes equipped this way count as Equipment Artifacts" (Entscheidung 242, Spielgestalter 26.12.2026).
  * Rueckgabe im Galerie-Format `{ name, source }` — die Quellen-Badges
  * HAND / DECK / DISCARD kann der Client bereits darstellen.
  * Styx 28.9.: `pi` = Kontrolleur (Quellen, „Heroes you control"),
@@ -138,6 +139,7 @@ function waehlbareGestalten(engine, pi, hero) {
   const ps = gs.players[pi];
   if (!ps) return [];
   if (!hero) return [];
+  if (engine.artifactAnlegenGesperrt(pi)) return [];   // „Heroes equipped this way count as Equipment Artifacts": nicht nach Boomerang (Entscheidungen 169, 242)
   const cardDB = engine._getCardDB();
   const vergeben = aktuelleHeldennamen(engine, pi);
   const schonBenutzt = new Set(benutzteGestalten(hero));
@@ -261,11 +263,7 @@ function aufstiegsbereitschaftPruefen(engine, pi, heroIdx) {
     delete hero.ascensionReady;
     delete hero.ascensionTarget;
     delete hero.ascensionTargets;
-    // Eine schon angelegte Karte kann der neuen Gestalt den Aufstieg öffnen (Earth-Shattering Hammer an „Layn, Defender of Deri").
-    for (const c of engine.cardInstances) {
-      if (c.zone !== 'support' || c.faceDown || c.heroIdx !== heroIdx || engine.physicalSide(c) !== pi) continue;
-      loadCardEffect(c.name)?.traegerVerwandelt?.(hero, engine, c);
-    }
+    // Trägt die neue Gestalt schon, was ihr eigener Aufstieg verlangt (Earth-Shattering Hammer an „Layn, Defender of Deri"), meldet sie es selbst (`refreshAscensionReadiness`).
   }
 }
 
@@ -477,10 +475,9 @@ module.exports = {
     if (heldInst) {
       heldInst.name = gestaltName;
       heldInst.script = null;   // Cache-Reset, siehe performAscension
-      // ★ v1166: die Anfangsroutine des neuen Skripts nachholen —
-      // sonst fehlen kopierten Helden ihre Startmerker (Willy) oder
-      // Freigaben (Sol Rym), und Johanna reinigt nicht.
-      Promise.resolve().then(() => engine.initGainedHeroEffect(heldInst, 'shapeshift'));
+      // ★ v1166: die Anfangsroutine des neuen Skripts (Willys Startmerker,
+      // Sol Ryms Freigaben, Johannas Reinigung, „At the start of the game"
+      // von Hel & Co.) läuft unten, wenn alles steht — sie kann fragen.
       heldInst.counters = heldInst.counters || {};
       // Ruling ②: die Rueckverwandlung am Ende der GEGNERRUNDE — oder,
       // solange der Testschalter oben steht, am eigenen Zugende.
@@ -519,6 +516,7 @@ module.exports = {
     // Verwandelt = kein Aufstiegsziel mehr; und die Gestaltenzahl ist
     // gerade gewachsen, also in beiden Richtungen neu bewerten.
     aufstiegsbereitschaftPruefen(engine, hs, heroIdx);
+    if (heldInst) { engine.sync(); await engine.initGainedHeroEffect(heldInst, 'shapeshift'); }
     engine.log('shapeshift', {
       player: ps.username, from: vorher, into: gestaltName,
       source: quelle, distinct: benutzt.length,

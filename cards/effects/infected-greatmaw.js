@@ -43,7 +43,7 @@ const CARD_NAME = 'Infected Greatmaw';
  *  Kontrolle statt Seite (Styx 28.9.): `physOwner` fuer IDs/Zugriffe. */
 function livingHeroes(engine, pi) {
   return engine.heroesControlledBy(pi)
-    .filter(e => e.hero.hp > 0)
+    .filter(e => e.hero.hp > 0 && !engine.heldUnwaehlbar(e.physOwner, e.heroIdx))   // Jack nach einem Hero-Kill (Entscheidung 170)
     // W32a (Al, 22.10.2026): „treated as that Hero hitting the target with an Attack" — nur Helden, die ANGREIFEN können (nicht Frozen/Stunned/Webbed/Negated/gesperrt).
     .filter(e => engine.heroKannAngreifen(e.physOwner, e.heroIdx, pi))
     .map(e => ({ physOwner: e.physOwner, heroIdx: e.heroIdx, hero: e.hero }));
@@ -114,6 +114,8 @@ module.exports = {
       if (!attacker) return false;
     } else if (heroes.length === 1) {
       attacker = heroes[0];
+      // „choose … one of your Heroes" mit nur einem Hero: keine Frage, aber gewählt — Party Crasher darf antworten (wie bei der Frage unten; Spielgestalter 24.12.2026)
+      if (await engine._anlegeWahlNegiert(pi, attacker.physOwner, attacker.heroIdx, ctx.card)) return false;
     } else {
       const targets = heroes.map(h => ({
         id: `hero-${h.physOwner}-${h.heroIdx}`,
@@ -128,7 +130,7 @@ module.exports = {
         greenSelect: true,
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
-        _skipRedirectCheck: true, // choosing your own Hero is not a redirectable "target"
+        _skipRedirectCheck: true, _skipSurpriseCheck: true, // dieser Hero schlägt zu, er wird nicht getroffen — seine Surprise („when the user is hit") meldet sich nicht
       });
       if (!picked || picked.length === 0) return false;
       attacker = heroes.find(h => `hero-${h.physOwner}-${h.heroIdx}` === picked[0]);
@@ -138,7 +140,7 @@ module.exports = {
     const attackerOwner = attacker.physOwner;
 
     // Sacrifice spec — paid inside `onTargetChosen` below.
-    const spec = buildGreatmawSacSpec(engine, pi, {
+    const spec = (zahler) => buildGreatmawSacSpec(engine, zahler, {
       title: `${CARD_NAME} — Sacrifice`,
       description: 'Sacrifice another Creature you control to fuel the strike.',
       confirmLabel: '🗡️ Sacrifice!',
@@ -149,7 +151,7 @@ module.exports = {
     // picked, BEFORE the reaction windows. `attackerSourceOverride`
     // makes redirect / surprise / post-target reactions (and the
     // retaliation they drive) see the chosen Hero as the attacker.
-    if (wdh && !engine.canSatisfySacrifice(pi, spec, ctx.card?.id)) return false;   // W40a: kein weiteres Opfer → keine Wiederholung, nichts bezahlt
+    if (wdh && !engine.canSatisfySacrifice(engine.aktivierungsZahler(ctx), spec(engine.aktivierungsZahler(ctx)), ctx.card?.id)) return false;   // W40a: kein weiteres Opfer → keine Wiederholung, nichts bezahlt
     let paid = false;
     const atkPreview = Math.max(0, attacker.hero.atk || 0);
     // ★ R-12 (Al 26.10.): `heldenEffektZielwahl` trennt Negierung im Zielfenster (Surprise, Hand-Reaktion, Schutz-/Redirect-Fenster) vom Abbruch des Spielers (W36a, wie Broghan & Co.).
@@ -174,7 +176,7 @@ module.exports = {
       onTargetChosen: async () => {
         // Idempotent — a dead-target retarget re-enters promptDamageTarget.
         if (paid) return true;
-        paid = await engine.resolveSacrificeCost(ctx, spec);
+        paid = await engine.alsAktivierungsZahler(ctx, (zahler, zCtx) => engine.resolveSacrificeCost(zCtx, spec(zahler)));
         return paid;
       },
     });

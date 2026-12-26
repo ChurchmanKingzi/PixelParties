@@ -17,7 +17,7 @@ async function boot() {
   const until = async (x, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(x)) return; } catch {} await sleep(150); } throw new Error('Timeout ' + x); };
   await until(`!!(${G}.socket && ${G}.socket.connected)`); await until(`[...${G}.document.querySelectorAll('.menu-nav-label')].some(x=>x.textContent==='VS CPU')`); await sleep(1500);
   await ev(`[...${G}.document.querySelectorAll('.menu-nav-label')].find(x=>x.textContent==='VS CPU').click()`); await sleep(1500);
-  await ev(`${G}.__ppBfForce='kristall'`);
+  await ev(`${G}.__ppBfForce=${JSON.stringify(P.feld || 'kristall')}`);
   B.stopPump = async () => { pumping = false; await pump; B.ticks = last + 1; };
   B.G = G; return B;
 }

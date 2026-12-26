@@ -222,7 +222,7 @@ module.exports = {
       // ('potion') und Normal-Artefakte ('artifact'), die keine Aktion sind; Heldeneffekte melden den Haken nur, wenn sie eine Aktion kosten.
       // ★ Spielgestalter 14.12.2026 (ersetzt „inklusive 'place'"): „'place' gilt nicht als Action" — ein Place (Deepsea-Tauschplatz, 500 Piranhas) erreicht diesen
       // Haken nicht mehr (`engine.runHooks` hält Meldungen mit `platzieren` zentral zurück).
-      if (!['attack', 'spell', 'creature', 'ability_activation', 'hero_effect'].includes(ctx.actionType)) return;
+      if (!['attack', 'spell', 'creature', 'ability_activation', 'hero_effect', 'creature_effect'].includes(ctx.actionType)) return;
 
       await zuenden(ctx);
     },

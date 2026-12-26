@@ -31,6 +31,8 @@
 
 const { isCreatureSource, resolveSourceCreature, istUngelegteCreatureSurprise } = require('./_hooks');
 
+const { freierAusloeser } = require('./_freier-ausloeser-shared');
+
 const CARD_NAME = 'Man-Eater Birds';
 const DAMAGE = 50;
 const FRESS_MS = 1250;     // bis die Raben die Creature gefressen haben (deckt sich mit `man_eater_swarm` im Client)
@@ -46,8 +48,6 @@ module.exports = {
   // 'surprise' für den Auslöser, 'support' für den Zugende-Effekt nach der Platzierung.
   activeIn: ['surprise', 'support'],
 
-  canTelekinesisActivate: false,
-
   /** Der Held der Surprise Zone wird von einem Creature-Effekt getroffen. */
   surpriseTrigger(gs, ownerIdx, heroIdx, sourceInfo, engine) {
     if (!sourceInfo || sourceInfo.owner == null || sourceInfo.owner < 0) return false;
@@ -62,13 +62,26 @@ module.exports = {
     return undefined;
   },
 
-  async onSurpriseActivate(ctx, sourceInfo) {
+  async onSurpriseActivate(ctx, ausloeser) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
     const seite = ctx.cardHeroOwner ?? pi;                  // Brettseite des entsprechenden Helden
+    // Telekinesis & Co. (Nr. 119): „that Creature" ist frei wählbar, am Helden gibt es nichts zu negieren. Ohne (gewünschte) Creature werden nur die Vögel beschworen.
+    const frei = !!ausloeser?.telekinesis;
+    const sourceInfo = await freierAusloeser(ctx, ausloeser, {
+      types: ['creature'], title: CARD_NAME, description: 'You may choose a Creature and defeat it.', confirmLabel: '🐦 Devour!', cancellable: true,
+    });
+    if (!sourceInfo) return null;
     const inst = istUngelegteCreatureSurprise(engine, sourceInfo) ? null : resolveSourceCreature(engine, sourceInfo);
     // Die Quelle für die Immunität: die Creature selbst (Instanz-ID) bzw. — bei einer noch nicht gelegten Creature-Surprise — ihr Name.
     const quelle = inst || { name: sourceInfo.cardName, cardName: sourceInfo.cardName, instId: sourceInfo.cardInstance?.id ?? null };
+    // „Negate any effects … on the corresponding Hero": nur dieser Held ist für diese Auflösung gegen die Quelle immun (kein `effectNegated`: die anderen Ziele bleiben betroffen).
+    if (!frei) {
+      engine.grantEffectImmunity(seite, ctx.cardHeroIdx, quelle, { ueberFenster: true, nurQuelle: true });
+      engine.log('man_eater_immune', { player: engine.gs.players[pi]?.username, hero: engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx]?.name, source: sourceInfo.cardName });
+      // Trifft der Effekt noch andere Creatures (Cavalry), nehmen sie ihren Schaden jetzt, gleichzeitig mit dem abgewehrten Treffer am Helden und bevor die Vögel landen (Entscheidung 148, Spielgestalter 26.12.2026).
+      if (inst) await engine.schlagVorziehen(inst, { owner: seite, heroIdx: ctx.cardHeroIdx });
+    }
     if (inst) {
       const swarmSeite = engine.physicalSide(inst);
       engine._broadcastEvent('play_zone_animation', {
@@ -91,9 +104,6 @@ module.exports = {
       engine.sync();
       await engine._delay(NACH_MS);
     }
-    // „Negate any effects … on the corresponding Hero": nur dieser Held ist für diese Auflösung gegen die Quelle immun (kein `effectNegated`: die anderen Ziele bleiben betroffen).
-    engine.grantEffectImmunity(seite, ctx.cardHeroIdx, quelle, { ueberFenster: true, nurQuelle: true });
-    engine.log('man_eater_immune', { player: engine.gs.players[pi]?.username, hero: engine.gs.players[seite]?.heroes?.[ctx.cardHeroIdx]?.name, source: sourceInfo.cardName });
     return null;
   },
 
@@ -112,8 +122,8 @@ module.exports = {
         type: 'man_eater_bite', owner: seite, heroIdx: inst.heroIdx, zoneSlot: -1, duration: 1700,
       });
       await engine._delay(BEISS_MS);
-      const source = { name: CARD_NAME, owner: inst.originalOwner ?? inst.owner, heroIdx: inst.heroIdx, cardInstance: inst };
-      await engine.actionDealDamage(source, host, DAMAGE, 'creature', { festesZiel: true });   // „the corresponding Hero": der Held steht fest
+      const source = { name: CARD_NAME, owner: controller, heroIdx: inst.heroIdx, cardInstance: inst };   // der Kontrolleur, nicht der Deckbesitzer (gestohlene Karte)
+      await engine.actionDealDamage(source, host, DAMAGE, 'creature', { festesZiel: true, ohneWahl: true });   // „the corresponding Hero": der Held steht fest
       engine.log('man_eater_bite', { player: engine.gs.players[controller]?.username, hero: host.name, damage: DAMAGE });
       engine.sync();
       await engine._delay(BEISS_REST_MS);

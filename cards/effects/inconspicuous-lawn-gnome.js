@@ -65,6 +65,9 @@ function gewaehlteStufe(wahl) {
   return m ? Number(m[1]) : null;
 }
 
+/** Stempel der Änderung auf dem BRETT (je Instanz). */
+const brettKey = (inst) => `gnome-level:${inst?.id}`;
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -156,8 +159,12 @@ module.exports = {
   /** Q79: im selben Zug schon in der Hand umgestellt -> keine zweite Aenderung auf dem Brett. */
   canActivateCreatureEffect(ctx) {
     const gs = ctx._engine.gs;
-    return ctx.card?.counters?._stufeGeaendertZug !== (gs.turn || 1);
+    const zug = gs.turn || 1, c = ctx.card?.counters;
+    if (c?._stufeGeaendertZug !== zug) return true;
+    return c._stufeAmBrettZug === zug && gs.hoptUsed?.[brettKey(ctx.card)] !== zug;   // auf dem Brett geändert, aber von Field Standard erneuert
   },
+  /** „You may once per turn" ist weich: Field Standard löst die Sperre der Brettnutzung (die der Hand bleibt). */
+  creatureEffectHoptKeys: (engine, inst) => [brettKey(inst)],
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
@@ -181,10 +188,9 @@ module.exports = {
     // Nur die STUFE aendern — alles andere bleibt die gedruckte Karte.
     const basis = engine._getCardDB()[CARD_NAME];
     ich.counters = ich.counters || {};
-    ich.counters._cardDataOverride = {
-      ...(ich.counters._cardDataOverride || basis || {}),
-      level: stufe,
-    };
+    ich.counters._cardDataOverride = engine.stufeUeberschrieben(ich.counters._cardDataOverride || basis, stufe);   // „original level" bleibt die gedruckte
+    ich.counters._stufeAmBrettZug = engine.gs.turn || 1;
+    (engine.gs.hoptUsed ||= {})[brettKey(ich)] = engine.gs.turn || 1;
     ich.counters._stufeGeaendertZug = engine.gs.turn || 1;   // Welle 12: die Sperre wandert bei der Rueckkehr auf die Hand mit (`beimRueckgangInHand`)
     engine.log('gnome_level', {
       player: engine.gs.players[pi]?.username, level: stufe, where: 'board',

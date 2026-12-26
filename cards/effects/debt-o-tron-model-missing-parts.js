@@ -38,11 +38,10 @@ function alleZiele(engine) {
     }
   }
   const cardDB = engine._getCardDB ? engine._getCardDB() : {};
-  const { hasCardType } = require('./_hooks');
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData ? (engine.getEffectiveCardData(inst) || cardDB[inst.name]) : cardDB[inst.name];
-    if (!hasCardType(cd, 'Creature')) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
     ziele.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip', owner: inst.owner, heroIdx: inst.heroIdx,

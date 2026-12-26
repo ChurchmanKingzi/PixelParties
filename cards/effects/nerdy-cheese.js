@@ -95,7 +95,7 @@ module.exports = {
     if (cd.spellSchool1 !== 'Magic Arts' && cd.spellSchool2 !== 'Magic Arts') return;
 
     // ── Step 1: Delete one copy from deck to the deleted pile ──
-    if (!(await engine.takeFromPile(ps, 'deck', deleteIdx, { source: 'Nerdy Cheese' }))) return;   // v820: Stapel-Schicht
+    if (!(await engine.takeFromPile(ps, 'deck', deleteIdx, { source: 'Nerdy Cheese', shuffle: true }))) return;   // v820: Stapel-Schicht
     engine.log('nerdy_cheese_delete', {
       player: ps.username, card: result.cardName,
     });
@@ -125,21 +125,15 @@ module.exports = {
       return;
     }
     if (!(await engine.takeFromPile(ps, 'deck', tutorIdx, { source: 'Nerdy Cheese', toHand: true }))) return;   // v820: Stapel-Schicht
-    const tutorInst = await engine.handZugang(ps, result.cardName, { von: 'deck' });
+    // `handZugang` feuert `onCardAddedToHand` und führt die Tutor-Strichliste selbst (v734). „a Spell with the SAME NAME" ist namensgebunden — ein Verdoppler findet damit nichts,
+    // was zugleich anders heisst. Genau so gemeint.
+    await engine.handZugang(ps, result.cardName, {
+      von: 'deck', source: 'Nerdy Cheese',
+      searchSpec: { label: `copy of ${result.cardName}`, filter: (cd, n) => baseCardName(n) === baseCardName(result.cardName) },
+    });
     engine._broadcastEvent('deck_search_add', { cardName: result.cardName, playerIdx: pi });
     engine.log('deck_search', {
       player: ps.username, card: result.cardName, by: 'Nerdy Cheese',
-    });
-    // Universal tutor signal — see actionAddCardFromDeckToHand for the
-    // canonical firing.
-    await engine.runHooks('onCardAddedToHand', {
-      playerIdx: pi, card: tutorInst, cardName: result.cardName,
-    });
-    // v734: Strichliste nachtragen (die Karte bucht von Hand). „a Spell
-    // with the SAME NAME" ist namensgebunden — ein Verdoppler findet
-    // damit nichts, was zugleich anders heisst. Genau so gemeint.
-    engine.noteDeckTutor(pi, result.cardName, 'Nerdy Cheese', {
-      label: `copy of ${result.cardName}`, filter: (cd, n) => baseCardName(n) === baseCardName(result.cardName),
     });
     engine.sync();
 

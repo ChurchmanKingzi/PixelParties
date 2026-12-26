@@ -54,7 +54,7 @@ const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 
 module.exports = {
   // „you cannot interact with your opponent's hand": unter der eigenen Sperre nicht spielbar (nicht erst stumm zurückkehren).
-  spellPlayCondition: (gs, pi) => !gegnerHandGesperrt(gs, pi),
+  spellPlayCondition: (gs, pi, engine) => !gegnerHandGesperrt(gs, pi) && (!engine || (gs.players[engine.opponentOf(pi)]?.hand || []).length > 0),   // leere Gegnerhand: wirkungslos
 
   // ★ Spielgestalter 14.12.2026: die Wahl „Zusatzaktion (Sperre) / normale Aktion" bleibt auch als erste Aktion der Action Phase (`onPlay`).
   freiwilligeZusatzaktion: true,
@@ -83,7 +83,8 @@ module.exports = {
     // sourced negation is intentionally NOT disqualifying (effect-
     // only form leaves Action capacity intact); the helper handles
     // that distinction so we don't duplicate it here.
-    if (engine?.isHeroIncapacitated?.(pi, heroIdx)) return false;
+    const seite = engine?.heldSeiteFuer?.(pi, heroIdx) ?? pi;   // übernommener Hero: seine Brettseite, nicht der eigene Hero am selben Platz
+    if (engine?.isHeroIncapacitated?.(seite, heroIdx)) return false;
 
     const phase = gs.currentPhase;
     // Main Phase 1 — Action Phase still pending; the upcoming main
@@ -97,13 +98,13 @@ module.exports = {
       const hasActed = (ps.heroesActedThisTurn || []).includes(heroIdx);
       if (!hasActed) return true;
       // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-      const hasBonus = !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
+      const hasBonus = !!engine?.bonusPlatzFuer?.(pi, heroIdx, seite);
       if (hasBonus) return true;
     }
 
     // Any phase — additional-action provider for spell-category.
     if (typeof engine?.findAdditionalActionForCard === 'function') {
-      const typeId = engine.findAdditionalActionForCard(pi, CARD_NAME, heroIdx);
+      const typeId = engine.findAdditionalActionForCard(pi, CARD_NAME, heroIdx, seite);
       if (typeId) return true;
     }
 
@@ -191,9 +192,8 @@ module.exports = {
         // könnte (Muster Pillar of Light: reguläre Aktion noch offen oder einlösbarer Zweitaktions-Zuschlag / passender Geber — `hasPayableActionFor`, am Ende der
         // Auflösung gelesen: ein Zuschlag, der diesen Guss getragen hat, ist dann schon verbraucht). Ohne solche Aktion gibt es keine Frage: normale Aktion
         // (Server zahlt sie über `gs._spellForcesActionConsume`, der Curse-Vertrag), und die Sperre greift dann NICHT — sie gilt nur, wenn man die Zusatzaktion gewählt hat.
-        // Sofort-Guss (`gs._immediateActionContext`, Chaos Diamond …): der Guss IST schon die Zusatzaktion — Sperre ohne Frage, nichts wird verbraucht.
-        const sofort = !!gs._immediateActionContext;
-        const inhaerent = !sofort && gs._spellWasInherent === true;      // von der Engine als Zusatzaktion gespielt (Skript `inherentAction`)
+        // Stellt eine Gewährung oder ein anderer Effekt die Action (Coffee, Chaos-Diamond, Time Distortion …), zählt sie nicht aus eigener Kraft als Zusatzaktion: keine Frage, keine Sperre.
+        const inhaerent = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);      // von der Engine als Zusatzaktion gespielt (Skript `inherentAction`)
         let zusatzaktion = true;
         if (inhaerent) {
           if (engine.hasPayableActionFor?.(pi, CARD_NAME, heroIdx)) {
@@ -203,6 +203,7 @@ module.exports = {
               message: `${discarded} card${discarded === 1 ? '' : 's'} discarded. Count ${CARD_NAME} as an additional Action? If you do, you cannot interact with your opponent's hand for the rest of the turn.`,
               showCard: CARD_NAME,
               confirmLabel: 'Additional Action',
+              gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
               cancelLabel: 'Normal Action',
               cancellable: true,
             });
@@ -214,7 +215,7 @@ module.exports = {
             gs._spellForcesActionConsume = true;       // normale Aktion: die nächste verfügbare wird bezahlt (server.js, wie Curse / Forbidden Curse of Aging)
             engine.log('rumor_normal_action', { player: ps.username });
           }
-        } else if (!sofort && ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) {
+        } else if (ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) {
           // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
           // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Die Wahl bleibt: „Ja" = Zusatzaktion
           // mit Sperre, die Hauptaktion bleibt frei (`_spellFreeAction`, `freiwilligeZusatzaktion`); „Nein" = Hauptaktion, keine Sperre.
@@ -224,13 +225,14 @@ module.exports = {
             message: `${discarded} card${discarded === 1 ? '' : 's'} discarded. Count ${CARD_NAME} as an additional Action? If you do, you cannot interact with your opponent's hand for the rest of the turn.`,
             showCard: CARD_NAME,
             confirmLabel: 'Additional Action',
+            gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
             cancelLabel: 'Normal Action',
             cancellable: true,
             ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'nachteil', was: 'gegnerhand' }),
           });
           zusatzaktion = engine._confirmSaidYes(ja);
           if (zusatzaktion) gs._spellFreeAction = true;
-        } else if (!sofort) {
+        } else {
           zusatzaktion = false;                          // schon als normale Aktion bezahlt (kein Zusatzaktions-Weg) — keine Sperre
         }
         if (zusatzaktion) {
@@ -249,7 +251,7 @@ module.exports = {
         // mark the main Action spent.
         // Nur, wenn die Karte auf eigene Rechnung gratis lief — ein Effekt-Guss (Demon's Gate …) kostet nie eine echte Action.
         if (!engine.gussOhneEigeneAktion() && gs._spellWasInherent !== false) gs._spreadingRumorFumbled = {
-          pi, heroIdx, cardName: CARD_NAME,
+          pi, heroIdx, cardName: CARD_NAME, heroOwner: ctx.cardHeroOwner ?? pi,
         };
         engine.log('rumor_fumbled', { player: ps.username });
       }

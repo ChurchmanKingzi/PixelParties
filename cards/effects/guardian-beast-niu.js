@@ -39,7 +39,7 @@ const {
   promptAndDeleteFromBothDiscards,
   rangeValidCounts,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
 
 const CARD_NAME = 'Guardian Beast Niu';
 const MAX_DELETE = 5;
@@ -56,12 +56,9 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 1) return false;
     // Need at least one alive own Hero to receive the buff.
     // Kontrolle statt Seite (Styx 28.9.)
@@ -74,8 +71,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (!ps) return false;
-    const total = (gs.players[0]?.discardPile?.length || 0)
-      + (gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     const cap = Math.min(MAX_DELETE, total);
     if (cap <= 0) return false;
 
@@ -104,7 +100,7 @@ module.exports = {
     // before calling actionAddBuff (which overwrites the whole entry).
     // Expire at the START of the opponent's next turn (= functional
     // "end of THIS turn" — buff doesn't survive into a fresh own turn).
-    const oi = engine.opponentOf(pi);
+    const oi = engine.opponentOf(gs.activePlayer);   // auch wenn „this turn" der Zug des Gegners ist
     let newTotal = 0, newStacks = 0;
     for (const { hero: bh, owner: bo, heroIdx: bi } of buffHeroes) {
       const existing = bh.buffs?.[BUFF_NAME];

@@ -18,6 +18,8 @@
 //  Eine Kreatur zieht in eine freie Zone um (Inselzonen zuerst, damit Grundzonen für Ausrüstung frei bleiben). Gibt es keine, MUSS der Kontrolleur des Helden eine Karte aus seinen
 //  Support Zonen in die Ablage schicken (Pflichtwahl, `promptEffectTarget`), danach zieht der Rest um. Die Karte geht OHNE Niederlage in die Ablage (`opts.ohneNiederlage` von
 //  `actionMoveCard`: keine Todes-Hooks, aber `onCardLeaveZone` & Co.). Nichts davon ist „defeated".
+//  Gezählt werden KARTEN, nicht gesperrte Zonen: eine nur gesperrte Zone (Boulder in a Bottle, die weiteren Zonen von Land Sharks/Populated Island Turtle) gilt als frei (`istFrei`).
+//  Die Mehrzonen-Kreatur bleibt liegen und belegt, was übrig ist; öffnen sich wieder Zonen, belegt sie erneut bis zu drei (`nachbelegen`, Spielgestalter 24.12.2026).
 //
 //  ── Zustand ────────────────────────────────────────────────────────────
 //  `ps._weltZonen[heldIdx] = { giga: <Zahl der von Gigalopolis angelegten Inselzonen>, siegel: [<Grundzonen-Indizes mit Fass-Platzhalter>] }`.
@@ -25,13 +27,12 @@
 //  (`engine._weltZonenLaeuft`): ein Hook, der mitten im Abgleich einen neuen Abgleich auslöst, merkt ihn nur vor.
 // ═══════════════════════════════════════════
 
-const { loadCardEffect } = require('./_loader');
-const { ZONES, hasCardType } = require('./_hooks');
+const { ZONES, hasCardType, grundZonen } = require('./_hooks');
+const { ZONE_BLOCKED, gesperrteZonen, nachbelegen } = require('./_multizone-shared');
 
 const GIGA = 'Gigalopolis, the Mega-City';
 const FASS = 'Barrel Home';
 const SIEGEL = '_ZoneBarrel';
-const BASIS = 3;
 const KAPUTT_MAX = 6;
 
 function zaehle(engine, name, ausser) {
@@ -59,14 +60,18 @@ function istKreatur(engine, inst) {
   return !!cd && hasCardType(cd, 'Creature');
 }
 
-/** Darf der Inhalt von Zone `z` umziehen? Nur ganz gewöhnliche Kreaturen (keine Mehrzonen-Kreatur, kein Platzhalter, keine Ausrüstung). */
+/** Leer — oder nur gesperrt (keine Karte: Boulder in a Bottle, Land Sharks, Populated Island Turtle). */
+function istFrei(engine, pi, hi, z) {
+  return (engine.gs.players[pi].supportZones[hi][z] || []).length === 0 || gesperrteZonen(engine, pi, hi).includes(z);
+}
+
+/** Darf der Inhalt von Zone `z` umziehen? Kreaturen (auch der Anker einer Mehrzonen-Kreatur); kein Fass, keine Ausrüstung. */
 function umziehbar(engine, pi, hi, z) {
   const slot = (engine.gs.players[pi].supportZones[hi] || [])[z] || [];
-  if (slot.length === 0) return false;
-  if (slot.some(n => n === SIEGEL || n === '_ZoneBlocked')) return false;
+  if (slot.length === 0 || slot[0] === ZONE_BLOCKED || slot.some(n => n === SIEGEL)) return false;
   const insts = instanzenIn(engine, pi, hi, z);
   if (insts.length !== slot.length) return false;
-  return insts.every(c => istKreatur(engine, c) && !(Number(loadCardEffect(c.name)?.multiZone) >= 2) && c.zone === ZONES.SUPPORT);
+  return insts.every(c => istKreatur(engine, c) && c.zone === ZONES.SUPPORT);
 }
 
 function zoneVerschieben(engine, pi, hi, von, nach) {
@@ -80,10 +85,9 @@ function zoneVerschieben(engine, pi, hi, von, nach) {
 
 /** Freie Zone ≠ `ausser`, die den Inhalt aufnehmen darf (Inselzonen nur Kreaturen — hier immer Kreaturen). Inselzonen zuerst. */
 function freieZielZone(engine, pi, hi, ausser) {
-  const sup = engine.gs.players[pi].supportZones[hi];
-  for (let z = BASIS; z < sup.length; z++) if (z !== ausser && (sup[z] || []).length === 0) return z;
-  for (let z = 0; z < Math.min(BASIS, sup.length); z++) if (z !== ausser && (sup[z] || []).length === 0) return z;
-  return null;
+  const sup = engine.gs.players[pi].supportZones[hi], BASIS = grundZonen(engine.gs.players[pi], hi);
+  const reihe = [...sup.keys()].sort((a, b) => (b >= BASIS) - (a >= BASIS) || a - b).filter(z => z !== ausser);
+  return reihe.find(z => (sup[z] || []).length === 0) ?? gesperrteZonen(engine, pi, hi).find(z => z !== ausser) ?? null;   // erst wirklich leere Zonen, dann nur gesperrte
 }
 
 /** Index-Verschiebung der Instanzen, wenn eine Zone eingefügt (+1) / entfernt (−1) wird. */
@@ -96,11 +100,22 @@ function indizesVerschieben(engine, pi, hi, ab, delta) {
 function gigaZoneAnlegen(engine, pi, hi) {
   const ps = engine.gs.players[pi];
   if (!ps.islandZoneCount) ps.islandZoneCount = [0, 0, 0];
-  const sup = ps.supportZones[hi];
+  const sup = ps.supportZones[hi], BASIS = grundZonen(ps, hi);
   sup.splice(BASIS, 0, []);   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
   ps.islandZoneCount[hi] = (ps.islandZoneCount[hi] || 0) + 1;
   indizesVerschieben(engine, pi, hi, BASIS, +1);   // die bisherige Zone 3 und alles dahinter rückt um eins nach rechts
   engine.log('zonen_welt_giga_zone', { hero: ps.heroes?.[hi]?.name, zonen: sup.length });
+}
+
+/** Vollwertige Zusatzzonen (Declare the Winner) gleich hinter den Grundzonen einfügen; Inselzonen und ihr Inhalt rücken nach rechts. */
+function vollZonenAnlegen(engine, pi, hi, anzahl) {
+  const ps = engine.gs.players[pi], ab = grundZonen(ps, hi);
+  ps.supportZones[hi].splice(ab, 0, ...Array.from({ length: anzahl }, () => []));   // engine-direkt-ok: neue leere Zonen — keine Kartenbewegung
+  indizesVerschieben(engine, pi, hi, ab, anzahl);
+  const st = zustand(ps, hi);
+  st.siegel = st.siegel.map(z => (z >= ab ? z + anzahl : z));
+  if (!Array.isArray(ps._vollZonen)) ps._vollZonen = [0, 0, 0];
+  ps._vollZonen[hi] = (ps._vollZonen[hi] || 0) + anzahl;
 }
 
 /** Wert einer Karte für die automatische Wahl (niedrig = zuerst weg): Ausrüstung vor Kreaturen, schwache Kreaturen vor starken. */
@@ -146,10 +161,11 @@ async function karteSenden(engine, pi, hi, nurZonen, grund = FASS) {
 /** Schließt die Gigalopolis-Zone (Index 3): Inhalt umziehen oder (Pflicht) eine Karte senden, dann Zone entfernen. */
 async function gigaZoneSchliessen(engine, pi, hi) {
   const ps = engine.gs.players[pi];
-  const z = BASIS;
+  const z = grundZonen(ps, hi);
   for (let versuch = 0; versuch < KAPUTT_MAX; versuch++) {
     const sup = ps.supportZones[hi];
-    if (sup.length <= z || (sup[z] || []).length === 0) break;
+    if (sup.length <= z) break;
+    if (istFrei(engine, pi, hi, z)) { sup[z] = []; break; }   // engine-direkt-ok: leer bzw. nur Sperrmarke
     const ziel = umziehbar(engine, pi, hi, z) ? freieZielZone(engine, pi, hi, z) : null;
     if (ziel != null) { zoneVerschieben(engine, pi, hi, z, ziel); engine.sync(); break; }
     if (!(await karteSenden(engine, pi, hi, null, GIGA))) return false;
@@ -173,13 +189,13 @@ async function gigaZoneSchliessen(engine, pi, hi) {
 async function siegelSetzen(engine, pi, hi) {
   const ps = engine.gs.players[pi];
   for (let versuch = 0; versuch < KAPUTT_MAX; versuch++) {
-    const sup = ps.supportZones[hi];
+    const sup = ps.supportZones[hi], BASIS = grundZonen(ps, hi);
     const offen = (z) => (sup[z] || [])[0] !== SIEGEL;
-    let kand = [2, 1, 0].filter(z => z < sup.length && offen(z));
+    let kand = [...Array(BASIS).keys()].reverse().filter(z => z < sup.length && offen(z));
     const inselRunde = kand.length === 0;
     if (inselRunde) for (let z = sup.length - 1; z >= BASIS; z--) if (offen(z)) kand.push(z);
     if (kand.length === 0) return null;
-    const leer = kand.find(z => (sup[z] || []).length === 0);
+    const leer = kand.find(z => (sup[z] || []).length === 0) ?? gesperrteZonen(engine, pi, hi).find(z => kand.includes(z));
     if (leer != null) {
       sup[leer] = [SIEGEL];   // engine-direkt-ok: Zonen-Welt baut die ZONENSTRUKTUR um (Siegel-Platzhalter, Inselzonen, Umzug ganzer Zonen samt Instanzen) — keine Kartenbewegung
       engine.log('zonen_welt_siegel', { hero: ps.heroes?.[hi]?.name, zone: leer, insel: leer >= BASIS });
@@ -187,7 +203,7 @@ async function siegelSetzen(engine, pi, hi) {
     }
     // Alle Kandidaten belegt (Grundrunde): eine Kreatur in eine freie Inselzone umsetzen …
     let frei = null;
-    if (!inselRunde) for (let z = BASIS; z < sup.length; z++) if (offen(z) && (sup[z] || []).length === 0) { frei = z; break; }
+    if (!inselRunde) for (let z = BASIS; z < sup.length; z++) if (offen(z) && istFrei(engine, pi, hi, z)) { frei = z; break; }
     if (frei != null) {
       const quelle = kand.find(z => umziehbar(engine, pi, hi, z));
       if (quelle != null) {
@@ -237,6 +253,7 @@ async function heldAbgleichen(engine, pi, hi, G, B) {
     if (z == null) break;
     st.siegel.push(z);
   }
+  nachbelegen(engine, pi, hi);   // Land Sharks, Populated Island Turtle: wieder bis zu drei freie Zonen
 }
 
 /**
@@ -259,7 +276,7 @@ async function abgleichen(engine, opts = {}) {
       engine._weltZonenNochmal = false;
       const G = zaehle(engine, GIGA, engine._weltZonenAusser);
       const B = zaehle(engine, FASS, engine._weltZonenAusser);
-      for (let pi = 0; pi < engine.gs.players.length; pi++) {
+      for (const pi of engine.seitenFolge()) {   // der Zugspieler zuerst (Entscheidung 61)
         const ps = engine.gs.players[pi];
         for (let hi = 0; hi < (ps?.heroes || []).length; hi++) await heldAbgleichen(engine, pi, hi, G, B);
       }
@@ -285,7 +302,7 @@ async function ablageNegiert(engine, pi) {
   gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, hi) => {
     const zonen = ps.supportZones?.[hi];
     if (!hero?.name || !Array.isArray(zonen) || engine.heldIstVonAreasAusgenommen(seite, hi)) return;
-    if (zonen.some(z => (z || []).length === 0) || alleKarten(engine, seite, hi).length === 0) return;
+    if (zonen.some((_z, z) => istFrei(engine, seite, hi, z)) || alleKarten(engine, seite, hi).length === 0) return;
     const wer = engine.heroSideOf(seite, hero);
     verlust.set(wer, [...(verlust.get(wer) || []), alleKarten(engine, seite, hi)]);
   }));
@@ -297,4 +314,4 @@ async function ablageNegiert(engine, pi) {
   return false;
 }
 
-module.exports = { GIGA, FASS, SIEGEL, abgleichen, zaehle, ablageNegiert };
+module.exports = { GIGA, FASS, SIEGEL, abgleichen, vollZonenAnlegen, zaehle, ablageNegiert };

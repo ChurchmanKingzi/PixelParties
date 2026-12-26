@@ -65,7 +65,7 @@ function pileArr(ps, source, engine) {
 function eligibleHeroes(engine, pi, abilityName) {
   const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0) continue;
+    if (!hero?.name || hero.hp <= 0 || engine.heldUnwaehlbar(physOwner, heroIdx)) continue;   // Jack nach einem Hero-Kill (Entscheidung 170)
     // No `allowRestricted` — restricted Abilities (Divinity) are
     // refused here, which naturally drops them from the gallery.
     const opts = physOwner !== pi ? { heroOwner: physOwner, byEffect: true } : undefined;   // W14 (Q9): Anlegen per Effekt – Kontrolle genügt

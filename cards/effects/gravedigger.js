@@ -27,7 +27,8 @@
 //    WELCHE acht, sagt der Text nicht; weil die Wahl den Wert stark
 //    aendert, waehlt der Gegner sie selbst (Mehrfach-Galerie mit
 //    `selectCount: 8`, nicht abbrechbar — die Entscheidung fuer diesen
-//    Weg ist schon gefallen).
+//    Weg ist schon gefallen). Umgekehrt (Nr. 128): hat sein Deck keine
+//    3 Karten mehr, MUSS er loeschen, sofern 8 in der Ablage liegen.
 //
 //  • Geloescht wird ueber den kanonischen Dreischritt (Muster
 //    `_rebelliokai-shared`): erst aus der Ablage nehmen (Stapel-
@@ -182,17 +183,19 @@ module.exports = {
       const ops = gs.players[oi];
       if (!ops) return;
 
+      // Nr. 128 (Spielgestalter 25.12.2026): wählbar ist nur, was er GANZ erfüllen kann — zu kleines (oder gesperrtes) Deck = löschen, unter 8 Karten in der Ablage = millen, so viel da ist.
       const kannLoeschen = (ops.discardPile || []).length >= LOESCHEN;
+      const kannMillen = (ops.mainDeck || []).length >= MILL_BEI_BESCHWOERUNG && engine.pileOutAllowed(oi, 'deck');
 
-      let weg = 'mill';
-      if (kannLoeschen) {
+      let weg = kannLoeschen && !kannMillen ? 'delete' : 'mill';
+      if (kannLoeschen && kannMillen) {
         // ★ Der GEGNER entscheidet, und zwar in einem fremden Zug.
         engine.beginHumanWait?.();
         let wahl;
         try {
           wahl = await engine.promptGeneric(oi, {
             type: 'optionPicker',
-            title: CARD_NAME,
+            title: CARD_NAME, gerrymanderEligible: true,
             message: `${gs.players[pi]?.username} dug up your graveyard — choose your loss.`,
             showCard: CARD_NAME,
             options: [

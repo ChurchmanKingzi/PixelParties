@@ -14,6 +14,26 @@
 //  `link` = das betroffene Kettenglied. Wer danach eine Zusatzaktion gewaehrt, entscheidet der Aufrufer.
 // ═══════════════════════════════════════════
 
+const { loadCardEffect } = require('./_loader');
+
+/**
+ * Benutzt eine CREATURE den Zauber (`link.kreaturWirkt`): die Stufe ihrer „as if it had <School> N" (`gs._castSchoolOverride`: Demon's Gate 3, Skeleton Priest 1) ist die Grenze,
+ * nicht die Schulen ihres Wirtshelden. `null` = sie braucht für ihn keine Stufe (Skeleton Wizard, Wolflesia …), er kann nie zu hoch werden.
+ */
+function kreaturGrenze(engine, link) {
+  const cd = engine._getCardDB()[link?.cardName], ovr = engine.gs._castSchoolOverride;
+  if (!link?.kreaturWirkt || !cd || !ovr) return null;
+  const stufen = [cd.spellSchool1, cd.spellSchool2].map(s => ovr[s]).filter(n => typeof n === 'number');
+  return stufen.length ? Math.max(...stufen) : null;
+}
+
+/** „cannot be increased by other effects" (Trial of Knowledge): die Stufe dieses Zaubers steht für den Rest des Spiels fest — Erhöhen bewirkt nichts und wird nicht angeboten. */
+function stufeUnerhoehbar(engine, link) {
+  const cd = engine._getCardDB()[link?.cardName];
+  if (!cd) return false;
+  return (engine.gs.players[link.owner]?._spielweiteSenkungen || []).some(n => !!loadCardEffect(n)?.stufeUnerhoehbar?.(cd));
+}
+
 /**
  * Was kostet der Zauber dieses Kettenglieds mit Stufe +1, und kann sein Spieler das decken? (`affordable: false` = er würde negiert.)
  * @returns {{ newCost: number, oldCost: number, affordable: boolean }}
@@ -26,6 +46,12 @@ function kostenNachErhoehung(engine, targetLink) {
   const spellName = targetLink.cardName;
   const spellCd = engine._getCardDB()[spellName];
   if (!oppPs || !spellCd || !engine.gs.players[heroSeite]?.heroes?.[castingHi]) return { newCost: 0, oldCost: 0, affordable: true };
+  if (targetLink.kreaturWirkt) {
+    const grenze = kreaturGrenze(engine, targetLink);
+    return { newCost: 0, oldCost: 0, affordable: grenze == null || engine.aktuelleStufe(spellCd, oppIdx) + 1 <= grenze };
+  }
+  // „regardless of its level": der Hero darf ihn in jeder Stufe benutzen — durch die Karte bzw. seinen Effekt (Shared Blood Tanks, Love Shot, Luna) oder den Effekt, der ihn wirkt (Time Distortion …).
+  if (targetLink.stufeEgal || engine._stufeEgal(heroSeite, castingHi, spellCd)) return { newCost: 0, oldCost: 0, affordable: true };
   // Neue Wisdom-Kosten bei Stufe +1: ein ZUSCHLAG (`_levelZuschlaege`, wie Ellie) statt eines Heldenstempels. Der Zuschlag liegt NACH allen Senkungen und Setzungen — die Stufe, die der
   // Zauber gerade WIRKLICH trägt, wird um 1 erhöht (Wisdom-Sweep 26.10.: der frühere Stempel „gedruckte Stufe + 1" sah weder Hand-Rabatte noch Chosen-One-Senkung noch den Kristall und
   // wurde von der Handkopie-Setzung überschrieben). Hand und Ermäßigungen kommen vom Kontrolleur `oppIdx`, der Held von seiner Brettseite `heroSeite`.
@@ -75,6 +101,8 @@ async function stufeErhoehen(engine, chain, targetIndex, opts = {}) {
     return { status: 'abort', link: targetLink };
   }
 
+  if (stufeUnerhoehbar(engine, targetLink)) return { status: 'survived', link: targetLink };
+
   const { newCost, oldCost, affordable } = kostenNachErhoehung(engine, targetLink);
 
   if (opts.animation !== null) {   // `animation: null` = der Aufrufer spielt sein eigenes Bild
@@ -121,7 +149,7 @@ function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
   if (!link?.isInitialCard) return false;
   if (typeof link.aktionBezahlt === 'boolean') return link.aktionBezahlt;   // „as if you played it from your hand" (Friedhelm: ja, Tushu: Zusatzaktion); Ersatz-Beschwörung (Off Duty nach Off Duty)
   if (link.isPlacement) return false;
-  if (link.cardType === 'Ability') return !!loadCardEffect(link.cardName)?.actionCost;
+  if (link.cardType === 'Ability') return !!link.fromBoard && !!loadCardEffect(link.cardName)?.actionCost;   // Aktivierung; das ANLEGEN aus der Hand kostet nie eine Action
   const cd = engine._getCardDB()[link.cardName];
   if (!cd) return false;
   if (!(hasCardType(cd, 'Spell') || hasCardType(cd, 'Attack') || hasCardType(cd, 'Creature'))) return false;
@@ -137,4 +165,19 @@ function kostetteAktion(engine, link, loadCardEffect, hasCardType) {
     && !!engine.hasPayableActionFor?.(link.owner, link.cardName, link.heroIdx ?? -1);
 }
 
-module.exports = { stufeErhoehen, kostenNachErhoehung, kostetteAktion };
+/**
+ * Dieselbe Frage aus dem Ziel-Fenster (Dream Dust, Party Crasher): war die QUELLE, die gerade gewählt hat, eine Aktion von `gegner`? Nur eine gerade aufgelöste gespielte Karte (Handzug oder
+ * Sofort-/Ersatzaktion), nie der Effekt einer liegenden Karte und keine Reaction.
+ */
+function quelleWarAktion(engine, quelle, gegner, loadCardEffect, hasCardType) {
+  const name = quelle?.name || quelle?.cardName;
+  if (!name) return false;
+  if (engine.gs.players[gegner]?._resolvingCard?.name !== name && !(engine.gs._immediateActionContext === true && engine._currentResolvingPlayName() === name)) return false;
+  const cd = engine._getCardDB()[name];
+  if (!cd || ['reaction', 'surprise'].includes(String(cd.subtype || '').toLowerCase())) return false;
+  const glied = (engine._offeneKetten || []).flat().find(l => l?.isInitialCard && l.cardName === name && l.owner === gegner)
+    || { isInitialCard: true, cardName: name, cardType: cd.cardType, owner: gegner, heroIdx: quelle?.heroIdx ?? -1 };
+  return kostetteAktion(engine, glied, loadCardEffect, hasCardType);
+}
+
+module.exports = { quelleWarAktion, kreaturGrenze, stufeUnerhoehbar, stufeErhoehen, kostenNachErhoehung, kostetteAktion };

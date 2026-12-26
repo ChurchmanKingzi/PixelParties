@@ -15,17 +15,17 @@
 //  (Als Ruling 21.8.): mit leerer Ablage ist die Reduktion 0, die Karte
 //  deckt den Zauber dann nur auf. Sie bleibt trotzdem spielbar — die
 //  erste Kopie ist die Munition der zweiten.
+//  Es gilt die Zahl der Kopien im Moment der Aktivierung; spätere Kopien
+//  in der Ablage ändern nichts mehr (Spielgestalter 25.12.2026, Nr. 107).
 //
 //  ── Zwei vorhandene Mechanismen, kein neuer ──
 //  `_magicLevelReductions` ist die Liste, aus der die Engine beim
 //  Stufenvergleich abzieht (Vorbild: Divine Gift of Magic), und sie
 //  verfällt beim nächsten Zugbeginn — exakt „until the end of the
-//  turn". Das Aufdecken läuft über `card_reveal`, dieselbe Anzeige wie
-//  überall sonst.
-//
-//  „while it stays revealed" ist damit gleichbedeutend mit „bis zum
-//  Zugende": in diesem Spiel gibt es kein Zurücknehmen einer
-//  Aufdeckung; beides endet am selben Punkt.
+//  turn". Das Aufdecken zeigt `card_reveal` einmal groß; bis zum Zugende
+//  liegt die Kopie offen (`ps._revealedHandIndices`, wandert mit ihr und
+//  endet mit dem Zug): der Gegner sieht sie, und „revealed cards in your
+//  hand" (Crystal Well, Looming Threat, Arcane Eyes) zählen sie mit.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -99,15 +99,20 @@ module.exports = {
 
     // Aufdecken gehoert zum Text und passiert auch ohne Reduktion.
     engine._broadcastEvent('card_reveal', { cardName: name, playerIdx: pi });
-    await engine.aufdeckEreignis(pi, [name], { zone: 'hand', source: CARD_NAME });   // W85c (Atta, Al 29.10.): aufgedeckt = EIN Ereignis, sofort (in Textreihenfolge); ein Zuhörer (Atta) darf die Karte löschen
+    const ereignis = await engine.aufdeckEreignis(pi, [name], { zone: 'hand', source: CARD_NAME });   // W85c (Atta, Al 29.10.): aufgedeckt = EIN Ereignis, sofort (in Textreihenfolge); ein Zuhörer (Atta) darf die Karte löschen
     await engine._delay(560);
+
+    // Atta hat DIE aufgedeckte Karte gelöscht: eine zweite gleichnamige bleibt verdeckt und behält ihre Stufe.
+    if (ereignis?.geloescht?.includes(name)) { engine.sync(); return { ok: true }; }
+
+    let handIdx = Number.isInteger(wahl.handIndex) ? wahl.handIndex : -1;
+    if (handIdx < 0 || ps.hand[handIdx] !== name) handIdx = ps.hand.indexOf(name);
+    if (handIdx >= 0) (ps._revealedHandIndices ||= {})[handIdx] = true;   // „until the end of the turn": die Kopie bleibt offen
 
     if (abzug > 0) {
       // ★ W16b (A03-futuretech-03, Muster Divine Gift of Magic / Al Q165 „Nur die eine Kopie", W15b): „That Spell's level is reduced … while it
       // stays revealed" meint die EINE aufgedeckte Kopie, nicht jede gleichnamige. Handindex-Rabatt mit Verfallsstempel statt des
       // namensweiten `_magicLevelReductions`-Eintrags (fällt am Zugbeginn, wandert bei Hand-Splices mit der Kopie).
-      let handIdx = Number.isInteger(wahl.handIndex) ? wahl.handIndex : -1;
-      if (handIdx < 0 || ps.hand[handIdx] !== name) handIdx = ps.hand.indexOf(name);
       if (handIdx >= 0) {
         if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
         if (!ps._handLevelOffsetsExpireTurn) ps._handLevelOffsetsExpireTurn = {};

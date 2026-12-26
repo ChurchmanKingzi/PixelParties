@@ -108,7 +108,7 @@ module.exports = {
         selbst: true,   // W71b: die Kreatur geht durch ihren EIGENEN Text zurück — kein Effekt auf sie von außen (kein Monia-Fenster)
         toPlayer: pi,   // W6 (Al 14.10.2026): „add this Creature YOU CONTROL back to YOUR hand" — ein gestohlener Falter kommt auf die Hand des Kontrolleurs
       });
-      if (!zurueck?.returned) return;                 // z.B. Cardinal-Immunitaet
+      if (!zurueck?.aufHand) return;                  // z.B. Cardinal-Immunitaet; gelöscht statt zurückgekehrt (Ankhota, Bottomless Sand Hole, Vampire on Fire)
 
       // ── „and if you do": der Schlag gegenueber ──────────────────
       const ziel = platz?.hero;
@@ -130,7 +130,7 @@ module.exports = {
         { name: CARD_NAME, owner: pi, heroIdx },
         ziel, SCHADEN, 'creature',
         // `festesZiel`: nur der Held in derselben Position — kein anderes Ziel.
-        { sourceOwner: pi, canBeNegated: true, festesZiel: true },
+        { sourceOwner: pi, canBeNegated: true, festesZiel: true, ohneWahl: true },
       );
 
       engine.log('moonlight_butterfly', {

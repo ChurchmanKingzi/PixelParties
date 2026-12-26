@@ -32,6 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { kreaturZonenZahl } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
 const {
   addChangeCounters, removeChangeCounters, moveChangeCounters,
   getChangeCounters, allBoardTargets, targetToPromptEntry, geteilteSlotsBeiderSeiten,
@@ -70,9 +71,7 @@ function stampHopt(gs, key, instId) {
 /**
  * All free Support Zones on either player's heroes — dead Heroes
  * included (Tokens are "placed," and "place" targets any Hero's
- * Support Zone per the universal rule, including KO'd Heroes). Only
- * an entirely-empty Hero slot (no Hero card placed at all) is
- * skipped. Mirrors `allFreeSupportSlotsBothSides` in invader-from-
+ * Support Zone per the universal rule, including KO'd Heroes). Mirrors `allFreeSupportSlotsBothSides` in invader-from-
  * the-cosmic-depths.js.
  */
 function allFreeSupportSlotsBothSides(engine) {
@@ -81,12 +80,11 @@ function allFreeSupportSlotsBothSides(engine) {
     const ps = engine.gs.players[pi];
     if (!ps) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name) continue;
+      const h = ps.heroes[hi];   // auch die Spalte eines gelöschten Heroes („place“, Nr. 117)
       const zones = ps.supportZones?.[hi] || [[], [], []];
       for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length === 0) {
-          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name });
+          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: spaltenName(h, hi) });
         }
       }
     }
@@ -179,7 +177,7 @@ async function runMove(engine, inst, ctx) {
     confirmClass: 'btn-info',
     cancellable: true,
     exclusiveTypes: false,
-    maxPerType: { hero: 1, equip: 1 },
+    maxPerType: { hero: 1, equip: 1, area: 1, surprise: 1 },
   });
   if (!picked || picked.length === 0) return false;
   const tgt = allTargets.find(t => targetToPromptEntry(t).id === picked[0]);

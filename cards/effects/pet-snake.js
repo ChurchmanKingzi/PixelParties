@@ -47,7 +47,7 @@ function giftHeilbar(engine, pi, seite, hi, hero, inst = null) {
   if (!hero?.name || !(hero.hp > 0) || !hero.statuses?.poisoned) return false;
   if (hero.statuses.poisoned.unhealable) return false;
   if (!engine) return true;
-  if (engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(hero)) return false;
+  if (engine._isPoisonHealLocked?.() && !engine._isDiverHelmetProtectedTarget?.(hero, engine._poisonHealLockedBy())) return false;
   if (engine._heroStatusRemovalBlocked?.(seite, hi, 'poisoned')) return false;
   if (engine.heldWirkungWuerdeAbprallen?.(seite, hi, { sourceOwner: pi, source: 'Pet Snake', status: 'poisoned', _wInst: inst?.id })) return false;
   return true;

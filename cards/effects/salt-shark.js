@@ -18,6 +18,7 @@
 //  erst NACH der Zielwahl gelesen; bei 1 HP bleibt es bei 0 Schaden.
 //  Normaler Schaden (Typ „creature"): Schutz, Negation und Boni greifen wie
 //  ueblich.
+//  Betäubt/friert ein anderer Auslöser desselben Schlags sie vorher ein, entfällt der Effekt (Entscheidung 156, Spielgestalter 26.12.2026).
 //  Animation: `play_salt_shark_bite` → `public/app-fx-98.jsx` (Flosse gleitet vom Hai zum Ziel, taucht ab, ein Haimaul
 //  steigt auf und schnappt zu, die Flosse schwimmt danach zur eigenen Zone zurueck). Der Schaden faellt nach BISS_NACH_MS (= BISS_MS dort), danach wartet der Server den Rest von ANIM_MS.
 // ═══════════════════════════════════════════
@@ -32,6 +33,7 @@ async function loeseAus(ctx, inst) {
   const gs = engine.gs;
   const pi = inst.controller ?? ctx.cardOwner;
   if (inst.zone !== 'support' || engine.creatureCurrentHp(inst) <= 0) return;
+  if (engine.isCreatureEffectSuppressed(inst)) return;   // ein anderer Auslöser desselben Schlags (Salt Grappler) hat sie inzwischen betäubt/eingefroren (Entscheidung 156, Spielgestalter 26.12.2026)
 
   const target = await ctx.promptDamageTarget({
     side: 'any',
@@ -42,7 +44,7 @@ async function loeseAus(ctx, inst) {
     description: `This Creature took damage and survived. Choose a target: a Hero takes ${HELD_SCHADEN} damage, a Creature takes damage equal to its current HP minus 1.`,
     confirmLabel: '🦈 Bite!',
     confirmClass: 'btn-danger',
-    cancellable: false,           // „choose" — verbindlich
+    cancellable: false,           // pflichtwahl: „choose" — verbindlich
   });
   if (!target) return;
 

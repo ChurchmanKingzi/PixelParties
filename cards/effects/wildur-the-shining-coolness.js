@@ -141,6 +141,8 @@ function _installRedirect(engine, pi) {
       const stackInst = engine._trackCard(first, pi, 'coolnessStack');
       // Marke fuer die Wiederbelebung (Cute Phoenix & Co.): diese Kopie IST der Kadaver (A04-cute-17).
       if (stackInst) stackInst._wildurKadaver = true;
+      const vor = engine._wildurVormerkung?.[pi];
+      (engine._wildurUmlenkung ||= {})[pi] = { name: first, turn: engine.gs.turn, ...(vor?.name === first && vor.turn === engine.gs.turn ? { ereignis: vor.ereignis } : {}) };   // sie kam NICHT in die Ablage (Cute Cat: `wildurUmgelenkt`)
 
       engine._broadcastEvent('coolness_stack_change', {
         owner: pi, mode: 'push', from: fromZone, card: first,
@@ -183,6 +185,23 @@ function _uninstallRedirect(engine, pi) {
   }
 }
 
+/**
+ * Hat Wildur die Karte, die dieses Ereignis meldet, auf den Coolness Stack gelegt statt in die Ablage? Für „sent to the discard pile" (Cute Cat): die erste Meldung dieses Namens nach der
+ * Umlenkung gehört zu ihr. `ereignis` = für alle Zuhörer derselben Meldung gleicher Schlüssel (Todesdatensatz, `milledCards`, Instanz-ID).
+ */
+function wildurUmgelenkt(engine, pi, name, ereignis) {
+  const ps = engine.gs.players[pi];
+  // Todes-Meldungen kommen vor dem Ablegen: die Umlenkung steht noch bevor
+  if (ps?.[INSTALLED_FLAG] && ps[TURN_FLAG] !== engine.gs.turn && _wildurWirkt(engine, pi) && _stackExists(engine, pi)) {
+    (engine._wildurVormerkung ||= {})[pi] = { name, turn: engine.gs.turn, ereignis };
+    return true;
+  }
+  const u = engine._wildurUmlenkung?.[pi];
+  if (!u || u.name !== name || u.turn !== engine.gs.turn) return false;
+  if (u.ereignis === undefined) u.ereignis = ereignis;
+  return u.ereignis === ereignis;
+}
+
 module.exports = {
   // Active in 'support' for the redirect, plus 'coolnessStack' so the
   // top-of-Stack summon UI hook can light up.
@@ -211,6 +230,11 @@ module.exports = {
       _installRedirect(ctx._engine, ctx.cardOwner);
     },
 
+    // Mitten im Zug übernommen (Cute Conversion, Molinda …): „while you control this Creature" gilt sofort
+    onTakeControl: (ctx) => {
+      if (ctx.cardZone === 'support') _installRedirect(ctx._engine, ctx._engine.kontrolleurVon(ctx.card));
+    },
+
     onCardLeaveZone: async (ctx) => {
       if (ctx.fromZone !== 'support') return;
       // Styx 28.9.: seitenfremd beschworen → verlaesst die Brettseite (cardHeroOwner).
@@ -219,3 +243,5 @@ module.exports = {
     },
   },
 };
+
+module.exports.wildurUmgelenkt = wildurUmgelenkt;

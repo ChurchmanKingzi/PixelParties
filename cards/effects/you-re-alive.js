@@ -33,7 +33,8 @@
 //  Die allgemeine Galerie-Wahl der CPU nimmt die wertvollste Karte; als Zusatzaktion läuft die Karte über die inhärente Schiene der CPU (Main Phase).
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature, hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, hasNumericCreatureLevel, gleichnamige } = require('./_hooks');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = "YOU'RE ALIVE?!";
 const SCHOOL = 'Fighting';
@@ -73,7 +74,7 @@ function ziele(engine, pi, hs, heroIdx, maxLv) {
     const level = engine.effectiveCardLevel(cd, pi, { pileSide: 'discard' });
     if (level > maxLv) continue;
     if (freieZonen(engine, pi, hs, heroIdx, e.name).length === 0) continue;
-    const kopien = (ps.discardPile || []).filter(n => n === e.name).length;
+    const kopien = gleichnamige(ps.discardPile, e.name).length;
     out.set(e.name, { name: e.name, level, kopien, einzige: kopien === 1, index: e.index });
   }
   return [...out.values()];
@@ -113,12 +114,10 @@ module.exports = {
     return zieleFuerHeld(eng, pi, heroIdx).some(z => z.einzige);
   },
 
-  /** Grau, solange kein eigener Held ein Ziel samt freier Zone hat. */
+  /** Grau, solange kein von mir geführter Held ein Ziel samt freier Zone hat. */
   spellPlayCondition(gs, pi, engine) {
-    if (!engine) return false;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (zieleFuerHeld(engine, pi, hi).length > 0) return true;
-    return false;
+    if (!engine || ablageAusgangGesperrt(engine, pi)) return false;   // The Eye of Ren, Stäbe: nichts verlässt die Ablage
+    return engine.irgendeinHeld(pi, hi => zieleFuerHeld(engine, pi, hi).length > 0);
   },
 
   /** Je Nutzer: freie Zone in SEINEN Support Zones und ein Ziel in seiner Fighting-Stufe. */
@@ -139,7 +138,7 @@ module.exports = {
       if (!ps || !userHero?.name || userHero.hp <= 0) { gs._spellCancelled = true; return; }
 
       const maxLv = maxLevelFuer(engine, hs, heroIdx);
-      const gratis = !!gs._spellWasInherent;                    // die Engine behandelt diesen Zug als Zusatzaktion
+      const gratis = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);                    // die Engine behandelt diesen Zug als Zusatzaktion
       // Gratis-Zug ohne bezahlbare Aktion (Main Phase, Hauptaktion verbraucht): nur einzige Kopien — sonst wäre es keine Zusatzaktion. Mit freier Hauptaktion darf jedes Ziel gewählt werden;
       // eine Karte mit weiteren Kopien kostet dann die Aktion (siehe unten).
       const kannBezahlen = gratis && engine.hasSpendableActionFor(pi, heroIdx, CARD_NAME);
@@ -186,11 +185,11 @@ module.exports = {
       const jetzt = ziele(engine, pi, hs, heroIdx, maxLv).find(z => z.name === wahl.name);
       if (!jetzt) { engine.log('youre_alive_fizzle', { player: ps.username, creature: wahl.name }); engine.sync(); return; }
 
-      const res = await engine.summonFromDiscard(pi, pi, jetzt.index, zone.heroIdx, zone.slotIdx, {
+      const res = await engine.heldPlatziert(hs, zone.heroIdx, () => engine.summonFromDiscard(pi, pi, jetzt.index, zone.heroIdx, zone.slotIdx, {
         mode: 'place', source: CARD_NAME,
         ...(hs !== pi ? { heldSeite: hs } : {}),
         placeOpts: { flugStil: 'zickzack', flugMs: FLUG_MS },
-      });
+      }));
       engine.log('youre_alive', {
         player: ps.username, creature: wahl.name, hero: userHero.name, zone: zone.slotIdx, onlyCopy: einzige, ok: !!res?.inst,
       });

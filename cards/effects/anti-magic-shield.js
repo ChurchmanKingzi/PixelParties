@@ -6,6 +6,25 @@
 //  Magic Arts level, negate the Spell entirely.
 // ═══════════════════════════════════════════
 
+const CARD_NAME = 'Anti Magic Shield';
+
+/** Stufe des gegnerischen Spells; null = keine Quelle, auf die die Karte antwortet. */
+function spellStufe(engine, pi, sourceCard, damageType) {
+  if ((sourceCard?.controller ?? sourceCard?.owner ?? -1) === pi) return null;   // „an opponent's Spell"
+  const srcData = engine._getCardDB()[sourceCard?.name];
+  if (srcData?.cardType === 'Spell') return engine.spellStufeImFlug(srcData, sourceCard, pi);
+  // W32a (Al, 22.10.2026): ein Heldeneffekt, der als Spell zählt (Alice), hat als Stufe das ABILITY-LEVEL seines Helden (Destruction Magic) — nicht mehr fix 0.
+  return /_spell$/.test(damageType || '') ? (engine._heldenEffektStufe?.(sourceCard?.name, damageType, sourceCard) ?? 0) : null;
+}
+
+/** Ist `t` ein getroffener Hero, den `pi` kontrolliert (auch ein uebernommener der Gegenspalte, W20c), der die Karte wirken kann und genug Magic Arts hat? */
+function heldPasst(engine, pi, t, stufe) {
+  if (t?.type !== 'hero' || engine.zielSeite(t) !== pi) return false;
+  if (!engine._canHeroActivateSurprise(t.owner, t.heroIdx, CARD_NAME, { spellInHand: true, ...(t.owner !== pi ? { reaktor: pi } : {}) })) return false;
+  // Engine-Helfer (W24a, N1-15): zaehlt auch Abilities in Support Zones (Xal) und Performance; Stufenvergleich, keine Skalierung (Spielgestalter 23.12.2026): ohne Magic Arts 0
+  return engine.effectiveSchoolLevelForCaster('Magic Arts', pi, t.heroIdx, t.owner) >= stufe;
+}
+
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —
   // Einmal-Stempel bleiben verbraucht, Spielgestalter-Entscheidung 16.11.2026). Teil-Negierungen („… on that Hero", Schaden) tragen das Flag nicht.
@@ -22,50 +41,16 @@ module.exports = {
    * the level gate degenerates to "Magic Arts ≥ 0" = always true.
    */
   postTargetCondition(gs, pi, engine, targetedHeroes, sourceCard, opts) {
-    if (!targetedHeroes || targetedHeroes.length === 0) return false;
+    const stufe = spellStufe(engine, pi, sourceCard, opts?.damageType);
+    if (stufe == null) return false;
+    return (targetedHeroes || []).some(t => heldPasst(engine, pi, t, stufe));
+  },
 
-    // Source must be an opponent's card
-    const srcOwner = sourceCard?.controller ?? sourceCard?.owner ?? -1;
-    if (srcOwner === pi) return false;
-
-    // Source must be a Spell (real card) OR Spell-typed damage from
-    // a Hero effect (Alice the Puppeteer Girl etc.).
-    const cardDB = engine._getCardDB();
-    const srcData = cardDB[sourceCard?.name];
-    const isSpellCard = srcData?.cardType === 'Spell';
-    const dmgType = opts?.damageType;
-    const isSpellDamageType = /_spell$/.test(dmgType || '');
-    if (!isSpellCard && !isSpellDamageType) return false;
-
-    // W32a (Al, 22.10.2026): ein Heldeneffekt, der als Spell zählt (Alice), hat als Stufe das ABILITY-LEVEL seines Helden (Destruction Magic) — nicht mehr fix 0.
-    const spellLevel = isSpellCard ? engine.spellStufeImFlug(srcData, sourceCard, pi) : (engine._heldenEffektStufe?.(sourceCard?.name, dmgType, sourceCard) ?? 0);
-
-    // At least one targeted hero must belong to this player
-    // AND have Magic Arts level >= spell level
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    const amsData = cardDB['Anti Magic Shield'];
-
-    for (const tgt of targetedHeroes) {
-      // W20c (Al 20.10.: alle Reactions ueber jeden kontrollierten Helden): „a Hero that can use this Spell is hit" — auch ein von `pi`
-      // uebernommener Held der Gegenspalte (Brettseite `tgt.owner`), mit SEINEN Ability Zones; Hand/Rabatte des Kontrolleurs `pi`.
-      if (tgt.type !== 'hero' || engine.zielSeite(tgt) !== pi) continue;
-      const hi = tgt.heroIdx;
-      const seite = tgt.owner;
-      const hero = gs.players[seite]?.heroes?.[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.frozen || hero.statuses?.stunned) continue;   // W13 (Al, A2): `negated` sperrt die Reaktion nicht mehr
-
-      // Must meet Shield's own level req (Magic Arts Lv1)
-      if (!engine.heroMeetsLevelReq(seite, hi, amsData, seite !== pi ? { levelSourcePi: pi } : undefined)) continue;
-
-      // Magic Arts-Stufe des Helden ueber den Engine-Helfer (W24a, N1-15): zaehlt auch Abilities in Support Zones (Xal), Performance-Joker und die
-      // Negations-Blankung — vorher eine eigene Zaehlung nur ueber die Ability Zones.
-      const maLevel = engine.effectiveSchoolLevelForCaster('Magic Arts', pi, hi, seite);   // Stufenvergleich, keine Skalierung (Spielgestalter 23.12.2026): ohne Magic Arts 0
-
-      if (maLevel >= spellLevel) return true;
-    }
-    return false;
+  /** „When a Hero that can use this Spell is hit … the user's Magic Arts level": Wirker ist nur ein GETROFFENER eigener Hero, dessen Magic-Arts-Stufe reicht. */
+  reactionCasterAllowed(gs, pi, heroIdx, engine, info, seite = pi) {
+    if (!info?.postTarget) return false;
+    const stufe = spellStufe(engine, pi, info.sourceCard, info.damageType);
+    return stufe != null && (info.targetedHeroes || []).some(t => t.owner === seite && t.heroIdx === heroIdx && heldPasst(engine, pi, t, stufe));
   },
 
   /**

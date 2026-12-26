@@ -22,6 +22,8 @@ module.exports = {
   activeIn: ['support'],
   // Passiver Ersatzeffekt: die Wirkung steckt in der Engine (`_hammerHorseErsatz`).
   replacesSingleDiscard: true,
+  /** Ladungsanzeige oben rechts (`_charges.js`): nur lesen; gezählt wird in `engine._hammerHorseErsatz`. */
+  remainingCharges: (inst, gs) => { const z = inst?.counters?._hammerHorse; return { remaining: 3 - (z?.turn === gs.turn ? z.n : 0), max: 3 }; },
   shufflesIntoDeckIf: require('./_misch-trigger-shared').nurAlsAusloesung,   // No Retreat! kann den ausgelösten Mischeffekt negieren (nicht das Ausspielen)
   hooks: {},   // keine eigenen Hooks (der Loader verwirft Skripte ganz ohne Hooks/Flags)
 };

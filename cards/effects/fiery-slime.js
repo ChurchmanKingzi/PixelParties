@@ -6,7 +6,7 @@
 //  At the start of owner's turn, gain 1 level.
 // ═══════════════════════════════════════════
 
-const { slimeLevelUpHook, slimeSzene, zielZone, KLUMPEN_MS } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene, zielZone, KLUMPEN_MS, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -21,6 +21,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
 
       // Note: Burned ignores Immune — so we do NOT filter out immune heroes
       const selected = await ctx.promptMultiTarget({
@@ -35,7 +36,7 @@ module.exports = {
         description: 'Select a target to Burn.',
         confirmLabel: 'Burn!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];

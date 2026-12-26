@@ -40,7 +40,6 @@
 //  Zustandswechsel mitbekommt, trägt sie `bypassStatusFilter` und fragt die Stilllegung selbst.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Water Golem';
 
@@ -113,7 +112,7 @@ async function negationAuffrischen(engine, golem) {
       effectOnly: true,   // W4a (Al): Text sagt nur "effects are negated" -> leichte Form, Abilities laufen weiter
     });
   } else {
-    if (ziel.inst.counters?.negated) return;
+    if (ziel.inst.counters?.negated || ziel.inst.counters?.cc_immune) return;   // eben erst frei geworden: noch immun, wie ein Hero (Entscheidung 163); der nächste Abgleich holt es nach
     // Engine-direkt (1.12.2026): Seite der Quelle mitgeben — sonst sahen Sparkfly Attendant („unaffected by your opponent's cards"), Board of Kings und
     // die Negations-Wächter eine Negierung ohne Besitzer.
     await engine.actionNegateCreature(ziel.inst, CARD_NAME, { selfInflicted: false, sourceOwner: golem.controller ?? golem.owner });
@@ -155,14 +154,9 @@ async function alleGolemsAbgleichen(engine) {
 module.exports = {
   /**
    * Von Telekinesis/Sabrina erzwungen: der Nutzer braucht eine freie Support Zone („into a free Support Zone of the user") — sonst käme die Creature nicht aufs Feld.
-   * `nutzer` = `{ seite, heroIdx, opfer }`; `opfer` ist eine Creature, die vorher geopfert wird (ihr Platz zählt als frei). Ohne `nutzer` wird nicht geprüft.
+   * Cute Spider (`ausAblage`) löscht sie danach, sie kommt nie aufs Feld und negiert nichts: nicht angeboten (Entscheidung 236, Spielgestalter 26.12.2026).
    */
-  canTelekinesisActivate(engine, pi, nutzer) {
-    if (!nutzer) return true;
-    const { seite, heroIdx, opfer } = nutzer;
-    if (opfer && engine.physicalSide(opfer) === seite && opfer.heroIdx === heroIdx) return true;
-    return require('./_biomancy-shared').freeSupportSlots(engine, seite, heroIdx).length > 0;
-  },
+  canTelekinesisActivate: (engine, pi, nutzer, opts = {}) => !opts.ausAblage && require('./_biomancy-shared').platzFuerNutzer(engine, nutzer),
 
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -240,7 +234,7 @@ module.exports = {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         if ((inst.controller ?? inst.owner) !== oppIdx) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         ziele.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
           owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
@@ -254,7 +248,7 @@ module.exports = {
         description: "Choose a target your opponent controls. Its effects are negated while the Water Golem remains on the board.",
         confirmLabel: '🌊 Smother',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise liegt schon auf dem Brett
         previewCardName: CARD_NAME,
         maxTotal: 1, minRequired: 1,
         appliesStatus: true,

@@ -32,6 +32,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
+const { hatEffekt } = require('./_gained-effects-shared');
 const W = require('./_waflav-shared');
 const { drawBlockedFor } = require('./_draw-block-shared');   // D1: Regel von Al
 const { pickAusQuellen } = require('./_source-pick-shared');   // „Mehrere Quellen = ein Picker"
@@ -136,7 +137,7 @@ async function doDeckAttach(engine, pi, heroIdx, hs = pi, vorgewaehlt = null) {
   // Flug Deck → Ability Zone (gebucht mit der Landung); das Anlegen läuft ohne zweiten Flug von der Hand.
   const _ort = await engine.abilityOrtWaehlen(pi, hs, heroIdx, picked);
   await engine.abilityFlugVonStapel(pi, 'deck', picked, hs, heroIdx, _ort);
-  const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked, { source: CARD_NAME });   // v820: Stapel-Schicht
+  const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', picked, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht; im Deck gesucht: danach gemischt (Q176)
   if (!_taken_deckIdx) return false;
 
   // Route through the hand-attach helper so placement, level caps and
@@ -240,6 +241,7 @@ async function doAttach(engine, pi, heroIdx, hs = pi) {
 const RUNNERS = { draw: doDraw, attach: doAttach };
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   // The base form starts the stack; it never Ascends "into" anything by
@@ -280,7 +282,7 @@ module.exports = {
         type: 'optionPicker',
         title: CARD_NAME,
         source: CARD_NAME,
-        description: 'Remove 1 Evolution Counter to activate:',
+        description: 'Remove 1 Evolution Counter to activate:', gerrymanderEligible: true,
         options: open.map(e => ({ id: e.id, label: e.label })),
         cancellable: true,
       });
@@ -306,7 +308,7 @@ module.exports = {
     const heroIdx = ctx.card?.heroIdx;
     if (typeof heroIdx !== 'number' || heroIdx < 0) return;
     const self = engine.gs.players[pi]?.heroes?.[heroIdx];
-    if (self?.name !== CARD_NAME || self.hp <= 0) return;
+    if (!hatEffekt(self, CARD_NAME) || self.hp <= 0) return;
     W.addEvo(engine, pi, heroIdx, 1, CARD_NAME);
     engine.sync();
   }) },

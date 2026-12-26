@@ -39,7 +39,7 @@
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { hasCardType, heldKoDurchSchaden } = require('./_hooks');
+const { hasCardType, heldKoDurchSchaden, opferTod } = require('./_hooks');
 
 const BASE_FORM = 'Waflav, the Metamorphing Monstrosity';
 const ARCHETYPE = 'Waflav';
@@ -115,13 +115,13 @@ function isWaflavName(engine, name) {
   return !!cd && cd.archetype === ARCHETYPE;
 }
 
-/** Which Ascended forms could this Hero afford right now? */
+/** Which Ascended forms could this Hero afford right now? „on top of a "Waflav" Hero": auch dieselbe Form noch einmal (Stormkissed auf Stormkissed; Entscheidung 161, Spielgestalter 26.12.2026). */
 function affordableForms(engine, pi, heroIdx) {
   const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return [];
   if (!isWaflavName(engine, hero.name)) return [];
   const evo = getEvo(hero);
-  return Object.keys(FORMS).filter(f => FORMS[f].cost <= evo && f !== hero.name);
+  return Object.keys(FORMS).filter(f => FORMS[f].cost <= evo);
 }
 
 /**
@@ -286,7 +286,7 @@ async function performWaflavDescend(engine, pi, heroIdx, gain, hs = pi) {
  *     rejected explicitly.
  */
 function isDirectDefeatByThisHero(ctx, source) {
-  if (!source) return false;
+  if (!source || opferTod(ctx)) return false;   // Opfer sind nicht „besiegt"
   if (ctx.type === 'creature') return false;
   if (source.zone === 'support') return false;
   // Styx 28.9.: „dieser Held" = Brettseite + Index. Ein uebernommener Held
@@ -424,7 +424,7 @@ function cpuShouldDescend(engine, pi, heroIdx) {
 // `onAscensionBonus`; Beato und Arthor nutzen ihn seit jeher). Er feuert
 // AUSSCHLIESSLICH beim Ascend — `performDescend` ruft ihn nicht auf.
 
-/** Jedes lebende Hero-Ziel plus jede offene Creature, beide Seiten. */
+/** Jedes lebende Hero-Ziel plus jede offene Creature/Puppet, beide Seiten. */
 function collectBoardTargets(engine) {
   const gs = engine.gs;
   const targets = [];
@@ -442,11 +442,9 @@ function collectBoardTargets(engine) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
-    // Al, Welle 10 (Q55): „any target on the board" = nur Helden und Creatures
-    // (inkl. Artifact Creatures) — Ausruestung und Nicht-Creature-Tokens
-    // (Pollution/Puppet) sind keine Ziele. Token mit Untertyp Creature zaehlen mit.
-    const _cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name];
-    if (!hasCardType(_cd, 'Creature')) continue;
+    // „any target on the board" (Entscheidungen 91/130, ersetzen Q55): Creatures samt Artifact Creatures, Creature-Tokens und Puppets;
+    // Ausruestung und Pollution Tokens sind keine Ziele.
+    if (!engine.istTarget(inst)) continue;
     targets.push({
       id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip', owner: inst.owner,
@@ -566,7 +564,7 @@ async function tutorAscendedHeroes(engine, pi, cardName, { from, max = 1 } = {})
     // Z6 (A08-14): ueber die Stapel-Schicht statt eigenem Splice - sie fragt Knight of Kings [B] (`pileOutAllowed`), die
     // Stab-/Eye-Sperre (`_discardOutAllowed`) und die Such-Sperre (`toHand`); gesperrt = null = nichts geholt.
     if (!(await engine.takeFromPile(ps, from === 'discard' ? 'discard' : 'deck', picked, { source: cardName, toHand: true }))) break;
-    await engine.handZugangFenster(ps, picked, {  });
+    await engine.handZugang(ps, picked, { von: 'ablage', source: cardName });   // meldet „added from your discard pile"
     taken++;
     engine.log('waflav_tutor', { player: ps.username, hero: cardName, card: picked, from });
     engine.sync();

@@ -120,7 +120,7 @@ const SZENEN = {
     g.on(/Meditation/, 'mischen', { kind: 'optionPicker' }); g.on(/Meditation/, () => ({ selectedCards: [] }), { kind: 'cardGalleryMulti' });
     await g.play(0, 'Time Distortion'); return [g.gs.result ?? null, g.ps[0].hand.length > 0, g.ps[0].hand.length + g.ps[0].mainDeck.length + g.ps[0].discardPile.length + g.ps[0].deletedPile.length];
   },
-  zeitNichts: async () => { const g = await game({ hand: ['Time Distortion'], rawDeck: [BIRD, BIRD, BIRD, 'Heal'], heroes: [{ abil: [MA3] }] }, {}, { phase: 3 }); await g.play(0, 'Time Distortion'); return g.ps[0].mainDeck.slice().sort(); },
+  zeitNichts: async () => { const g = await game({ hand: ['Time Distortion'], rawDeck: [BIRD, BIRD, BIRD, 'Heal'], heroes: [{ hp: 300, abil: [MA3] }] }, {}, { phase: 3 }); await g.play(0, 'Time Distortion'); return g.ps[0].mainDeck.slice().sort(); },
   // 7) Dajan: Areas und Artifact Creatures aus dem Deck; veränderliche Kosten nicht
   dajan: async () => {
     const r = {};

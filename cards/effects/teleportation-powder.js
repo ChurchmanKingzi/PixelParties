@@ -18,6 +18,13 @@
 //  per `treatAsEquip` als Ausruestung gilt, geht dagegen mit.
 //  ← LESART, Al kann sie umdrehen.
 //
+//  WHITE SACRIFICIAL BULL (Entscheidung 234, Spielgestalter 26.12.2026)
+//  zählt auch als Hero und ist wählbar: nur er selbst geht (er hat keine
+//  Abilities, und nichts ist an ihm angelegt) und kommt mit demselben
+//  Zustand auf seinen Platz zurück; ist der belegt, auf den nächsten
+//  freien Platz derselben Spalte. Solange er weg ist, verliert sein
+//  Spieler nicht.
+//
 //  ── RUECKKEHR (Als Regel 11.9.) ───────────────────────────────────
 //  · GANZ AM ANFANG des naechsten eigenen Zuges — vor Statusablauf und
 //    vor Burn/Poison. Dafuer gibt es seit v867 den Hook
@@ -78,6 +85,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
+const { bullen, bullVon, ort } = require('./_held-kreatur-shared');
 
 const CARD_NAME = 'Teleportation Powder';
 const BLENDE_MS = 1000;
@@ -91,7 +99,7 @@ const KLANG_ZURUECK = { name: 'elem_wind', rate: 1.25, volume: 1.0 };
 
 /** Zonenliste fuer die Blende — genau die, die geleert bzw. gefuellt werden. */
 function blendZonen(auftrag) {
-  const z = [{ kind: 'hero', heroIdx: auftrag.heroIdx }];
+  const z = auftrag.hero ? [{ kind: 'hero', heroIdx: auftrag.heroIdx }] : [];
   for (let zi = 0; zi < (auftrag.abilities || []).length; zi++) {
     if ((auftrag.abilities[zi] || []).length > 0) z.push({ kind: 'ability', heroIdx: auftrag.heroIdx, slotIdx: zi });
   }
@@ -131,6 +139,37 @@ function instanzenMerken(engine, oi, hi, auftrag) {
     out.push({ daten, index, aktivUeberschrieben: Object.prototype.hasOwnProperty.call(c, 'isActiveIn') });
   });
   return out;
+}
+
+/** White Sacrificial Bull: er allein verlässt das Spiel, still (kein Hook) und mit vollem Zustand; der Auftrag trägt `hero: null`. */
+async function bullEntruecken(engine, pi, bull) {
+  const gs = engine.gs, quelle = { name: CARD_NAME, owner: pi };
+  const platz = ort(engine, bull), slot = bull.zoneSlot;
+  if (!(await engine.darfVomBrett(bull, quelle, 'remove_from_game'))) {
+    engine._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', ...platz });
+    engine.sync();
+    return;
+  }
+  if (await engine.sonderwegHeimgeholt(bull, { toZone: 'removed', source: quelle, sourceOwner: pi })) { engine.sync(); return; }
+  const daten = {};
+  for (const k of Object.keys(bull)) if (k !== 'script' && k !== 'isActiveIn') daten[k] = bull[k];
+  const auftrag = {
+    besitzer: platz.owner, kontrolleur: engine.dauerKontrolleurVon(bull), heroIdx: bull.heroIdx,
+    rueckkehrBei: pi, gesetztInZug: gs.turn,
+    hero: null, name: bull.name, abilities: [], surprises: [],
+    support: [{ slot, namen: [bull.name] }],
+    instanzen: [{ daten, index: engine.cardInstances.indexOf(bull), aktivUeberschrieben: Object.prototype.hasOwnProperty.call(bull, 'isActiveIn') }],
+  };
+  engine._broadcastEvent('play_zone_animation', { type: 'gold_sparkle', ...platz });
+  engine._broadcastEvent('zone_fade', { owner: platz.owner, zones: blendZonen(auftrag), durationMs: BLENDE_MS, direction: 'out', sfx: KLANG_WEG });
+  await engine._delay(BLENDE_MS);
+  engine.zoneEntnehmen(platz.owner, bull.heroIdx, slot, bull.name);
+  engine.cardInstances = engine.cardInstances.filter(c => c !== bull);
+  const fuehrt = gs.players[auftrag.kontrolleur];
+  fuehrt._teleportedAway = (fuehrt._teleportedAway || 0) + 1;
+  (gs._teleportPending || (gs._teleportPending = [])).push(auftrag);
+  engine.log('teleport_removed', { player: gs.players[pi]?.username, hero: bull.name, owner: gs.players[platz.owner]?.username, abilities: 0, attached: 0, returnsFor: gs.players[pi]?.username });
+  engine.sync();
 }
 
 /** W53a: eine gemerkte Instanz mit EXAKT ihrem alten Zustand wieder einsetzen (kein Hook). `zoneSlot` darf abweichen (Ausweichplatz). */
@@ -187,7 +226,8 @@ module.exports = {
   // dort „any … on the board", eigene Helden waren also waehlbar.
   canActivate(gs, playerIdx) {
     // (Runde-1-Schutz: Spielgestalter-Entscheidung 16.11.2026 — aktivierbar, die Wahl verpufft.)
-    return (gs._engineRef?.getControlledHeroTargets(opponentOfGs(gs, playerIdx)) || []).length > 0;   // Kontrolle statt Spalte
+    const oi = opponentOfGs(gs, playerIdx);
+    return (gs._engineRef?.getControlledHeroTargets(oi) || []).length > 0 || bullen(gs._engineRef, oi).length > 0;   // Kontrolle statt Spalte
   },
 
   getValidTargets(gs, playerIdx, engine) {
@@ -195,7 +235,7 @@ module.exports = {
     const oi = opponentOfGs(gs, playerIdx);
     // Der Erstrunden-Schutz gilt weiterhin: in Runde 1 ist der Gegner
     // unantastbar — und damit gibt es gar kein Ziel mehr.
-    return engine.getControlledHeroTargets(oi);   // Runde-1-Schutz: waehlbar, die Wahl verpufft (Spielgestalter-Entscheidung 16.11.2026)
+    return [...engine.getControlledHeroTargets(oi), ...bullen(engine, oi)];   // Runde-1-Schutz: waehlbar, die Wahl verpufft (Spielgestalter-Entscheidung 16.11.2026)
   },
 
   targetingConfig: {
@@ -205,7 +245,7 @@ module.exports = {
     confirmClass: 'btn-info',
     cancellable: true,
     exclusiveTypes: true,
-    maxPerType: { hero: 1 },
+    maxPerType: { hero: 1 }, maxTotal: 1,
   },
 
   validateSelection(selectedIds) {
@@ -217,6 +257,8 @@ module.exports = {
   async resolve(engine, pi, selectedIds, validTargets) {
     const gs = engine.gs;
     const ziel = (validTargets || []).find(t => t.id === selectedIds?.[0]);
+    const bull = ziel && bullVon(engine, ziel);
+    if (bull) return bullEntruecken(engine, pi, bull);
     if (!ziel || ziel.type !== 'hero') return;
     const oi = ziel.owner;
     const hi = ziel.heroIdx;
@@ -259,7 +301,7 @@ module.exports = {
     };
 
     // Support Zones: Ausruestung und Anhaenge mitnehmen, Creatures nicht.
-    for (let si = 0; si < 3; si++) {
+    for (let si = 0; si < require('./_hooks').grundZonen(ops, hi); si++) {
       const slot = (ops.supportZones?.[hi] || [])[si] || [];
       if (slot.length === 0) continue;
       const inst = engine.cardInstances.find(c =>
@@ -362,7 +404,8 @@ async function zurueckstellen(engine, auftrag) {
   const neu = Array.isArray(auftrag.instanzen);   // Auftraege aus aelteren Spielstaenden haben keinen gemerkten Instanz-Zustand → alter Weg unten
 
   // Held zurueck (dasselbe Objekt: HP, Status, Buffs, Marken — der Zustand von vorher).
-  ps.heroes[hi] = auftrag.hero;
+  const bull = !auftrag.hero;   // White Sacrificial Bull: der Hero seiner Spalte bleibt unberührt
+  if (!bull) ps.heroes[hi] = auftrag.hero;
   if (!neu) engine._trackCard(auftrag.hero.name, auftrag.besitzer, 'hero', hi);
 
   // Abilities zurueck in ihre Slots.
@@ -380,9 +423,9 @@ async function zurueckstellen(engine, auftrag) {
   const platz = {};   // alter Platz → tatsaechlicher Platz (nur gesetzt, wo die Karte zurueckkehrt)
   for (const eintrag of auftrag.support) {
     let ziel = eintrag.slot;
-    if ((ps.supportZones[hi][ziel] || []).length > 0) {
+    if ((ps.supportZones[hi][ziel] || []).length > 0 || (bull && !ps.supportZones[hi][ziel])) {   // belegt bzw. (Flying Island in the Sky) nicht mehr da
       ziel = -1;
-      for (let si = 0; si < 3; si++) {
+      for (let si = 0; si < require('./_hooks').grundZonen(ps, hi); si++) {
         if ((ps.supportZones[hi][si] || []).length === 0) { ziel = si; break; }
       }
     }
@@ -438,24 +481,27 @@ async function zurueckstellen(engine, auftrag) {
 
   // W18b (Al 19.10.: „via Teleport Powder zurueckkehrende Heroes bekommen automatisch den Status/Debuff"): laeuft eine Anti Magic Zone,
   // ist der Rueckkehrer gesperrt. Keine Eintritts-Hooks (Regel 11.9.) — nur der Zonen-Status.
-  await engine.amzFensterAufHeldAnwenden(auftrag.besitzer, hi);
+  const zurueck = bull ? engine.cardInstances.find(c => c.id === auftrag.instanzen[0].daten.id) : null;
+  if (!bull) await engine.amzFensterAufHeldAnwenden(auftrag.besitzer, hi);
+  else if (zurueck && gs._amzFenster?.length) await engine.amzFensterAufKreaturAnwenden(zurueck);
 
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'gold_sparkle', owner: auftrag.besitzer, heroIdx: hi, zoneSlot: -1,
+  if (!bull || zurueck) engine._broadcastEvent('play_zone_animation', {
+    type: 'gold_sparkle', owner: auftrag.besitzer, heroIdx: hi, zoneSlot: zurueck ? zurueck.zoneSlot : -1,
   });
   // Rueckkehr: dieselbe Blende rueckwaerts. Der Spielstand steht zu
   // diesem Zeitpunkt schon, das Einblenden laeuft also auf den frisch
   // gezeichneten Zonen.
-  engine._broadcastEvent('zone_fade', {
-    owner: auftrag.besitzer, zones: blendZonen(auftrag),
+  if (!bull || zurueck) engine._broadcastEvent('zone_fade', {
+    owner: auftrag.besitzer, zones: zurueck ? [{ kind: 'support', heroIdx: hi, slotIdx: zurueck.zoneSlot }] : blendZonen(auftrag),
     durationMs: BLENDE_MS, direction: 'in', sfx: KLANG_ZURUECK,
   });
   engine.log('teleport_returned', {
-    player: ps.username, hero: auftrag.hero.name,
+    player: ps.username, hero: auftrag.hero?.name || auftrag.name,
     abilities: auftrag.abilities.flat().length,
     attached: auftrag.support.reduce((n, e) => n + e.namen.length, 0),
     lost: verloren.length ? verloren : undefined,
   });
   engine.sync();
   await engine._delay(BLENDE_MS);
+  if (bull) await engine.checkAllHeroesDead();   // hält er die Niederlage weiter auf, oder fand er keinen Platz mehr?
 }

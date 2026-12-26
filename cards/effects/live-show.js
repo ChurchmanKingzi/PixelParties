@@ -52,15 +52,10 @@ const UEBERSCHUSS = 2;           // Zusatzaktion: mindestens so viele Karten MEH
 const MINDEST_ZUSATZ = 2;        // ... also mindestens so viele weitere Karten müssen auf der Hand liegen
 
 /**
- * Handindizes der WEITEREN Karten (alles ausser der gespielten Live Show). Während der Auflösung kennt die Engine die Karte genau (`_istAufloesendeHandkarte`, gleichnamige
- * Kopien sind sonst nicht unterscheidbar); davor (Spielbarkeitsprüfung) liegt sie noch in der Hand — dann zählt eine Kopie dieses Namens als „die gespielte".
+ * Handindizes der WEITEREN Karten: ohne die gespielte Live Show und ohne jede Karte, die sie gerade spielt (`andereHandIndizes`).
  */
 function andereIndizes(engine, ps) {
-  const hand = ps?.hand || [];
-  const alle = hand.map((_, i) => i);
-  if (ps?._resolvingCard && !ps._resolvingCard.fromCreation) return alle.filter(i => !engine._istAufloesendeHandkarte(ps, i));
-  const eigene = hand.indexOf(CARD_NAME);
-  return eigene >= 0 ? alle.filter(i => i !== eigene) : alle;
+  return require('./_hand-resolve').andereHandIndizes(ps, CARD_NAME);
 }
 
 /** Kann die Karte überhaupt etwas bewirken? (Spielbarkeit UND zweite Prüfung beim Auflösen) */
@@ -109,7 +104,8 @@ async function zusatzaktionKlaeren(engine, pi, heroIdx) {
   // wurde eine zweite Aktion gebucht. Jetzt: „Additional" = Zusatzaktion mit Bedingung, die Hauptaktion bleibt frei (`_spellFreeAction`,
   // `freiwilligeZusatzaktion`); „Spend an Action" = die Hauptaktion zahlt, keine Bedingung. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno
   // Zusatzaktionen: keine Frage, keine Bedingung.
-  if ((gs.currentPhase || 0) === 3 && !gs._immediateActionContext && gs._spellWasInherent !== true) {
+  // Ebenso, wenn ein anderer Effekt sie wirkt (Coffee, Time Distortion, Friedhelm …): er stellt die Action.
+  if (!engine.zahltEigeneZusatzaktion(pi, CARD_NAME)) {
     if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) return false;
     const w = await frage();
     if (w?.optionId === 'regular') return false;
@@ -231,7 +227,7 @@ module.exports = {
       // Live Show verlässt JETZT die Hand in die Ablage (Bauform Shooting Star): sie fliegt, während die Karten zur Gegnerhand fliegen, und die Hand richtet sich schon so aus,
       // als wäre sie weg — später würde sie genau im Moment des Eintreffens der genommenen Karten aus der Hand verschwinden und deren Landeplätze verschieben. Die gewählten
       // Handplätze rücken mit (Plätze hinter der Live Show rutschen um eins).
-      const weg = await engine.aufloesenderSpellInDieAblage(pi);
+      const weg = await engine.aufloesenderSpellInDieAblage(pi, CARD_NAME);
       if (weg) {
         gewaehlt = gewaehlt.map(i => (i > weg.idx ? i - 1 : i));
         await engine._delay(WEG_VOR_MS);       // der Client richtet die Hand neu aus, bevor die Flugquellen (Handplätze) gelten
@@ -239,14 +235,17 @@ module.exports = {
 
       // Geben: EIN Fenster (`insert`) für das ganze Geben, die Karten fliegen dann von hinten nach vorn (stabile Indizes), je Karte mit eigenem Flug.
       let gegeben = 0;
+      const platzJetzt = engine.handPlaetzeHalten(pi, gewaehlt);
       if (gewaehlt.length > 0 && !(await engine.checkHandInteractionReaction(oi, 'insert',
             { byPi: pi, count: gewaehlt.length, sourceName: CARD_NAME }))) {
         // Jede Karte fliegt an IHREN neuen Platz am Ende der Gegnerhand, und die Hand rückt erst beim EINTREFFEN dieser Karte zusammen: Ziel = Platz in einer Hand, die bis dahin genau
         // diese Karte mehr hat (`finalHandSize` = Platz + 1), die früheren Karten sind dann schon gelandet.
-        for (const idx of [...gewaehlt].sort((a, b) => b - a)) {
-          if (await engine.actionTransferCardToOppHand(pi, idx, { source: CARD_NAME, windowChecked: true, finalHandSize: (ops.hand || []).length + 1 })) gegeben++;
-          if (gegeben < gewaehlt.length) await engine._delay(GEBEN_ABSTAND_MS);
-        }
+        await engine.alsEineGabe(async () => {   // alle Karten EIN Vorgang (Mary Crestmas)
+          for (const idx of platzJetzt().filter(i => i >= 0).sort((a, b) => b - a)) {   // Stand nach dem Fenster
+            if (await engine.actionTransferCardToOppHand(pi, idx, { source: CARD_NAME, windowChecked: true, finalHandSize: (ops.hand || []).length + 1 })) gegeben++;
+            if (gegeben < gewaehlt.length) await engine._delay(GEBEN_ABSTAND_MS);
+          }
+        });
       }
 
       // ── 5. Nehmen: bis zu (gegeben − 2 als Zusatzaktion) Karten aus der URSPRÜNGLICHEN Gegnerhand — die verschenkten Karten (angehängt am Ende) sind tabu ──

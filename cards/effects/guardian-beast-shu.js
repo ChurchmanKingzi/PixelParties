@@ -41,15 +41,18 @@ const {
   promptAndDeleteFromBothDiscards,
   multiplesOfK,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
+const { ablageAusgangGesperrt, deckAusgangGesperrt } = require('./_pfad-shared');
+const { gleichnamige, sameCardName } = require('./_hooks');
 const CARD_NAME = 'Guardian Beast Shu';
 
-/** Kopien des Namens in der eigenen Auswahlmenge (Deck + eigene Ablage); eine Such-Sperre nimmt ihren Stapel heraus. */
+/** Kopien der Karte in der eigenen Auswahlmenge (Deck + eigene Ablage, [B]/[W]-Fassungen zählen mit); eine Such- oder Ausgangssperre nimmt ihren Stapel heraus. `deckNamen`/`ablageNamen`: die Karten selbst. */
 function kopienZaehlen(engine, pi, name) {
   const ps = engine.gs.players[pi];
-  const deck = engine._isSearchBlocked(pi, {}, 'deck') ? 0 : (ps?.mainDeck || []).filter(n => n === name).length;
-  const ablage = engine._isSearchBlocked(pi, {}, 'discard') ? 0 : (ps?.discardPile || []).filter(n => n === name).length;
-  return { deck, ablage, summe: deck + ablage };
+  const deckNamen = engine._isSearchBlocked(pi, {}, 'deck') || deckAusgangGesperrt(engine, pi) ? [] : gleichnamige(ps?.mainDeck, name);
+  const ablageNamen = engine._isSearchBlocked(pi, {}, 'discard') || ablageAusgangGesperrt(engine, pi) ? [] : gleichnamige(ps?.discardPile, name);
+  const deck = deckNamen.length, ablage = ablageNamen.length;
+  return { deck, ablage, summe: deck + ablage, deckNamen, ablageNamen };
 }
 
 /**
@@ -81,12 +84,9 @@ module.exports = {
     // kommen auf SEINE Hand; Shu selbst ist kein Ziel. Ohne passende Karten in Deck und Ablage des Infighting-Spielers ist Shu dann nicht einsetzbar.
     const inf = ctx._infighting || null;
     const sucher = inf ? inf.waehler : pi;
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (inf ? !engine.pileOutAllowed(sucher, 'discard', { sourceOwner: sucher }) : !ablageLoeschKostenMoeglich(ctx)) return false;
     // Z6 (A07-23): die Kopien kommen aus Deck/Ablage auf die Hand - sind beide Stapel gesperrt (Hand-/Such-Sperre), waeren nur die Kosten weg.
     if (engine._isSearchBlocked(sucher, {}, 'deck') && engine._isSearchBlocked(sucher, {}, 'discard')) return false;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 4) return false;
     // Need at least one own on-board creature whose name still appears
     // in our deck — otherwise there's nothing to search up. Token
@@ -107,8 +107,7 @@ module.exports = {
     const ps = engine.gs.players[sucher];
     if (!ps) return false;
     if (engine._isSearchBlocked(sucher, {}, 'deck') && engine._isSearchBlocked(sucher, {}, 'discard')) return false;   // Z6 (A07-23)
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 4) return false;
 
     // Surface ALL own on-board Creatures so the player can see what
@@ -164,7 +163,7 @@ module.exports = {
       // Nur eine Zahlung, nach der noch genug Kopien übrig sind (Neu-Abfrage sonst).
       validatePicks: (picks) => {
         const vor = kopienZaehlen(engine, sucher, targetName);
-        const weg = picks.filter(p => p.owner === sucher && p.cardName === targetName).length;
+        const weg = picks.filter(p => p.owner === sucher && sameCardName(p.cardName, targetName)).length;
         return vor.deck + Math.max(0, vor.ablage - weg) >= picks.length / 4;
       },
       validateHinweis: ` (That selection would delete the copies of "${targetName}" you want to add - choose again.)`,
@@ -175,40 +174,54 @@ module.exports = {
     const nachLoeschen = kopienZaehlen(engine, sucher, targetName);
     const copies = Math.min(Math.floor(deleted.length / 4), nachLoeschen.summe);
 
-    // Pull copies from deck only. Stops early if the deck runs out
-    // (shouldn't happen given the cap, but defensive). The FIRST pull
-    // routes through the canonical helper so it streams the deck-
-    // search animation, opens the opp reveal, AND fires
-    // ON_CARD_ADDED_TO_HAND (Cosmic Depths Analyzer / Gatherer counter
-    // listener). Subsequent pulls of the SAME name happen silently —
-    // re-broadcasting would produce duplicate reveals, and the per-
-    // effect counter rule means Analyzer should gain only 1 counter
-    // for this single Shu activation regardless of copy count.
+    // Gibt es mehr Kopien, als Shu holt, und sind sie nicht alle gleich (Stapel, [B]/[W]-Fassung), wählt der Spieler (CARD_API „Mehrere Quellen = ein Picker"). Sonst steht es fest.
+    const kopien = [...nachLoeschen.deckNamen.map(name => ({ name, source: 'deck' })), ...nachLoeschen.ablageNamen.map(name => ({ name, source: 'discard' }))];
+    let gewaehlt = kopien.slice(0, copies);
+    if (copies > 0 && copies < kopien.length && new Set(kopien.map(k => `${k.source}:${k.name}`)).size > 1) {
+      const wahl = await engine.promptGeneric(sucher, {
+        type: 'cardGalleryMulti', cards: kopien, selectCount: copies, minSelect: copies, cancellable: false,
+        title: CARD_NAME, confirmLabel: '🐀 Search',
+        description: `Choose ${copies} cop${copies === 1 ? 'y' : 'ies'} of "${targetName}" from your deck and/or discard pile.`,
+      });
+      const plaetze = [...new Set(Array.isArray(wahl?.selectedIndices) ? wahl.selectedIndices : [])].filter(i => kopien[i]);
+      if (plaetze.length === copies) gewaehlt = plaetze.map(i => kopien[i]);
+    }
+    const deckKarten = gewaehlt.filter(k => k.source === 'deck').map(k => k.name);
+
+    // The FIRST pull from the deck routes through the canonical helper so it
+    // streams the deck-search animation AND fires ON_CARD_ADDED_TO_HAND
+    // (Cosmic Depths Analyzer / Gatherer counter listener). Subsequent pulls
+    // happen silently — the per-effect counter rule means Analyzer should
+    // gain only 1 counter for this single Shu activation regardless of copy count.
     let pulled = 0;
     let ausDeck = 0;
-    for (let i = 0; i < copies; i++) {
-      const deckNoch = nachLoeschen.deck - ausDeck > 0;
-      if (!deckNoch) {
-        // Deck-Kopien aufgebraucht: die Rest-Kopien kommen aus der eigenen Ablage (A07-09).
-        if (!(await engine.addFromPileToHand(sucher, 'discard', targetName, { source: CARD_NAME }))) break;
-      } else if (pulled === 0) {
-        const ok = await engine.actionAddCardFromDeckToHand(sucher, targetName, {
+    const gezeigt = new Set();   // je Fassung eine Aufdeckung
+    for (const name of deckKarten) {
+      if (ausDeck === 0) {
+        ausDeck++;
+        gezeigt.add(name);
+        const ok = await engine.actionAddCardFromDeckToHand(sucher, name, {
           source: CARD_NAME,
           reveal: false, // explicit deckSearchReveal at the bottom
-          searchSpec: { label: `copy of ${targetName}`, filter: (cd, n) => n === targetName },
+          searchSpec: { label: `copy of ${targetName}`, filter: (cd, n) => sameCardName(n, targetName) },
         });
-        ausDeck++;
         if (!ok) {   // von Cybug BEE abgefangen: die übrigen Kopien kommen trotzdem
-          if ((ps.mainDeck || []).filter(n => n === targetName).length > nachLoeschen.deck - ausDeck) { ausDeck--; break; }
+          if ((ps.mainDeck || []).filter(n => n === name).length >= nachLoeschen.deckNamen.filter(n => n === name).length) { ausDeck--; break; }
           continue;
         }
       } else {
-        if (await engine.suchkarteAbgefangen(sucher, targetName)) { ausDeck++; continue; }   // Cybug BEE
-        const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', targetName, { source: CARD_NAME, toHand: true });   // v820: Stapel-Schicht
+        if (await engine.suchkarteAbgefangen(sucher, name)) { ausDeck++; continue; }   // Cybug BEE
+        const _taken_deckIdx = await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME, toHand: true });   // v820: Stapel-Schicht
         if (!_taken_deckIdx) break;
-        await engine.handZugang(ps, targetName, { von: 'deck', source: CARD_NAME });   // v1395: jetzt MIT Hand-Instanz (fehlte)
+        await engine.handZugang(ps, name, { von: 'deck', source: CARD_NAME });   // v1395: jetzt MIT Hand-Instanz (fehlte)
         ausDeck++;
+        gezeigt.add(name);
       }
+      pulled++;
+    }
+    // Die übrigen Kopien kommen aus der eigenen Ablage (A07-09).
+    for (const { name } of gewaehlt.filter(k => k.source === 'discard')) {
+      if (!(await engine.addFromPileToHand(sucher, 'discard', name, { source: CARD_NAME }))) break;
       pulled++;
     }
     if (ausDeck > 0) engine.shuffleDeck(sucher, 'main');
@@ -221,13 +234,13 @@ module.exports = {
     // Show the searched name to the opponent (mirrors Angry Cheese,
     // Brilliant Idea, Argos, etc.). One reveal per activation regardless
     // of how many copies were pulled — they all share the same name.
-    if (ausDeck > 0) {
-      await engine._delay(500);
+    if (ausDeck > 0) await engine._delay(500);
+    for (const name of gezeigt) {
       const oi = engine.opponentOf(sucher);
       await engine.promptGeneric(oi, {
         type: 'deckSearchReveal',
         searchToHand: true, searchPile: 'deck',   // v1121
-        cardName: targetName,
+        cardName: name,
         searcherName: ps.username,
         title: CARD_NAME,
         cancellable: false,

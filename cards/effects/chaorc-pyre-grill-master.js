@@ -75,8 +75,9 @@ module.exports = {
     });
     const mode = result?.optionId || 'atk';
 
+    const gestaerkt = [];
     // Apply to every living Hero on BOTH sides (symmetric by design).
-    for (let p = 0; p < engine.playerCount(); p++) {
+    for (const p of engine.seitenFolge()) {
       const heroes = gs.players[p]?.heroes || [];
       for (let hi = 0; hi < heroes.length; hi++) {
         const hero = heroes[hi];
@@ -85,9 +86,12 @@ module.exports = {
         // ★ Welle 15 (Al, R1: ATK-Gewinne prallen NICHT an Resistance ab — „Nein, sollen sie nicht."): der +40-ATK-Zweig fragt den Prüfer nicht mehr (wie Nero, Toras, Taio).
         if (mode !== 'atk' && await engine.heroNonDamageEffectBlocked(p, hi, 'max_hp', { sourceOwner: pi, source: CARD_NAME, amount: 80 })) continue;
         if (mode === 'atk') {
-          engine.actionPermAtk(hero, p, hi, 40, CARD_NAME);   // W54a: DAUERHAFT — gebucht in hero.permAtkDelta, ueberlebt Aufstieg/Abstieg
+          // Auch der ATK-Zuwachs „betrifft" den Hero (Entscheidung 222): das „would be affected"-Fenster (Castling, Barrier of Faith …) geht auf.
+          await engine.heroAffectWindow(p, hi);
+          if (engine.hasEffectImmunity(p, hi, ctx.card)) continue;
+          if (engine.actionPermAtk(hero, p, hi, 40, CARD_NAME)) gestaerkt.push(hero);   // W54a: DAUERHAFT — gebucht in hero.permAtkDelta, ueberlebt Aufstieg/Abstieg
         } else {
-          engine.increaseMaxHp(hero, 80, { alsoHealCurrent: true });
+          if (engine.increaseMaxHp(hero, 80, { alsoHealCurrent: true }) > 0) gestaerkt.push(hero);
         }
       }
     }
@@ -99,6 +103,8 @@ module.exports = {
         engine.increaseMaxHp(b, 80, { alsoHealCurrent: true, source: ctx.card });
       }
     }
+
+    for (const hero of gestaerkt) await engine.meldeHeldBetroffen(hero, { sourceOwner: pi, source: CARD_NAME });   // „affected by a card" (Stellan, Charm of Balance)
 
     engine.log('pyre_grill_master', { player: ps.username, mode });
     engine.sync();

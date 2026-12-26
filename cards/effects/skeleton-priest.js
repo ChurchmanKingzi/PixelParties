@@ -151,36 +151,35 @@ module.exports = {
     // bails — the canonical signal for "the player backed out".
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
-    // Legt sich der Spell selbst aufs Brett (Divine Gift of Balance), stempelt er `gs._spellPlacedOnBoard` — der Stempel gehört DIESEM Guss (wie Demon's Gate).
-    const placedVorher = gs._spellPlacedOnBoard;
-    delete gs._spellPlacedOnBoard;
+    const rahmen = engine.innererGuss(pi, spellName, { heroOwner: feld });   // Nachbereitung wie bei jedem Guss: eine Negation bleibt nicht liegen, Einmal-Limits, Calm Diatribe … (Wirker ist die Creature: kein Hero)
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
-    let castError = null;
+    let castError = null, limitBleibt = false;
     try {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/casts" = „plays", `engine.performKettenfenster`): der von der KREATUR gewirkte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter
       // (Silence, Ghostly-Warning-artige Kettenkarten …; der Spell kommt aus der Ablage, nicht aus der Hand: kein Master's Plan); Wirker ist die Kreatur (`trotzStatus`: kein Helden-Wirker). Negiert: der Rumpf läuft nie; der Spell gilt als gespielt und geht (wie sonst) in die Ablage.
-      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: false, trotzStatus: true });   // aus der ABLAGE (nicht aus der Hand: kein Master's Plan)
+      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: false, trotzStatus: true, kreaturWirkt: true });   // aus der ABLAGE (nicht aus der Hand: kein Master's Plan)
       if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
         await script.hooks.onPlay(spellCtx);
       }
+      limitBleibt = !!_pk.kette?.negatedLimitBleibt;
+      if (gs._spellCancelled !== true) await rahmen.negiertMelden({ kette: _pk });
     } catch (err) {
       castError = err;
       console.error(`[Skeleton Priest] spell '${spellName}' onPlay threw:`, err.message);
     }
 
     const cancelled = gs._spellCancelled === true;
-    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
-    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
+    const aufsBrett = rahmen.ende({ abgebrochen: cancelled || !!castError }).aufsBrett && !cancelled && !castError;
     // Restore prior flag so we don't leak this cast's signal back
     // to whatever outer flow invoked us.
     gs._spellCancelled = prevCancelled;
     delete gs._spellCasterOverride;
     if (prevSchoolOverride === undefined) delete gs._castSchoolOverride;
     else gs._castSchoolOverride = prevSchoolOverride;
-    if (!(aufsBrett && !['hand', 'discard'].includes(spellInst.zone))) engine._untrackCard(spellInst.id);   // die Instanz kann selbst auf dem Brett liegen
+    if (!(aufsBrett && !['hand', 'discard'].includes(spellInst.zone))) rahmen.austragen(spellInst);   // die Instanz kann selbst auf dem Brett liegen
 
     // Pay the cost only on commit. Cancellations leave the spell
     // sitting in discard — the player can try again next turn (or
@@ -213,12 +212,13 @@ module.exports = {
     }
 
     // ★ 14.12.2026: der Spell ist ein benutzter Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
-    engine.effektGussVerbuchen(pi, spellName);
+    if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
     await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
     engine.log('skeleton_priest_cast', { player: ps.username, spell: spellName });
     engine.sync();
+    await rahmen.folgen();
     return true;
   },
 };

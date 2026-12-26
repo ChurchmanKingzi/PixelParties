@@ -13,8 +13,9 @@
 //     Burned, Burn it.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { verlaesstSelbst } = require('./_hooks');
 
+const CARD_NAME = 'The Sun Sword';
 const ATK_BONUS = 20;
 
 // ─── HELPERS ─────────────────────────────
@@ -60,11 +61,9 @@ function abgleichen(engine, ausserId) {
     }
   }
   // Creatures only (not Equipment Artifacts)
-  const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support') continue;
-    const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     if (!inst.counters) inst.counters = {};
     // Ruling 1.12.2026: eine per Cute Conversion / Tree of Golden Apples übernommene Kreatur („unaffected by all cards and effects") bekommt ihn ebenso wenig.
     const soll = aktiv.has(inst.controller ?? inst.owner) && !inst.counters._stealOmniImmune;
@@ -126,9 +125,31 @@ function hasSunSword(engine, pi, excludeId) {
   );
 }
 
+/** „any target hit by an Attack of the equipped Hero is Burned for the rest of the game": Hero-Objekt oder Creature-Instanz. */
+async function verbrennen(engine, ziel, pi, source) {
+  if (!ziel) return;
+  if (ziel.zone === undefined) {
+    if (!ziel.statuses || !(ziel.hp > 0) || ziel.statuses.burned) return;
+    // 23.10. Tearing Mountain: kein Schutz (`burn_immune` …) verhindert Burn.
+    if (!engine.statusSchutzAufgehoben?.('burned', ziel) && ziel.statuses.burn_immune) return;
+    const seite = engine._findHeroOwner(ziel);
+    if (seite < 0) return;
+    // Auftritt links am Feld (Als Regel 21.8.: beim Burn).
+    await engine.announceHookActivation(CARD_NAME, pi, { source });
+    await engine.addHeroStatus(seite, engine.gs.players[seite].heroes.indexOf(ziel), 'burned', { appliedBy: pi, animationType: 'flame_strike' });
+    return;
+  }
+  if (ziel.zone !== 'support' || ziel.counters?.burned) return;
+  // Animation plays unconditionally — visual feedback for the hit even when the burn fizzles on a Cardinal-immune target.
+  engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: engine.physicalSide(ziel), heroIdx: ziel.heroIdx, zoneSlot: ziel.zoneSlot });
+  await engine.announceHookActivation(CARD_NAME, pi, { source });
+  if (await engine.applyCreatureStatus(ziel, 'burned', { sourceOwner: pi, source: CARD_NAME })) engine.log('burn_applied', { target: ziel.name, by: CARD_NAME });
+}
+
 // ─── CARD MODULE ─────────────────────────
 
 module.exports = {
+  trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe
@@ -138,6 +159,11 @@ module.exports = {
    */
   equipOwnSideOnly: true,
   activeIn: ['support'],
+
+  /** Der Schaden ging ganz an ein anderes Ziel (Prophecy of Tempeste, Bubbles …): getroffen ist das gewählte Ziel (Engine `_trefferZusaetzeOhneSchaden`). */
+  async trefferOhneSchaden(engine, inst, source, target) {
+    if (!engine.isCardPassiveDormant(inst)) await verbrennen(engine, target, engine.effektiveSeiten(inst).controller ?? inst.controller ?? inst.owner, source);
+  },
 
   hooks: {
     /**
@@ -172,8 +198,7 @@ module.exports = {
      * On removal: revoke ATK, remove freeze immunity (if no other Sun Sword active).
      */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
 
@@ -208,44 +233,14 @@ module.exports = {
 
     /**
      * After the equipped Hero deals Attack damage to a target,
-     * Burn it if not already Burned and not Burn-immune.
+     * Burn it if not already Burned and not Burn-immune (auch bei 0 Schaden: getroffen ist getroffen).
+     * `zusatzZiel`: nur der Schaden umgeleitet (Johanna …) → `null`; geteilter HP-Vorrat (Clone) → die Creature.
      */
     afterDamage: async (ctx) => {
-      if (ctx.type !== 'attack') return;
-
-      // Source must be this hero
-      if (ctx.sourceHeroIdx !== ctx.cardHeroIdx) return;
+      if (ctx.type !== 'attack' || ctx.sourceHeroIdx !== ctx.cardHeroIdx) return;
       // Styx 28.9.: „dieser Held" = Brettseite + Index (geliehener Held).
       if (!ctx._engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
-
-      const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      const target = ctx.target;
-      if (!target) return; // No amount check — burn applies on any hit, even 0 damage (Ghuanjun cap)
-
-      // Target is a hero (has statuses)
-      if (target.hp !== undefined && target.statuses) {
-        // 23.10. Tearing Mountain: kein Schutz (`burn_immune`, `immune` …) verhindert Burn.
-        if (target.statuses.burned) return;
-        if (!engine.statusSchutzAufgehoben?.('burned', target) && (target.statuses.burn_immune || target.statuses.immune)) return;
-
-        // Find which player/hero this target belongs to
-        for (let tpi = 0; tpi < engine.playerCount(); tpi++) {
-          const tps = engine.gs.players[tpi];
-          for (let thi = 0; thi < (tps.heroes || []).length; thi++) {
-            if (tps.heroes[thi] === target && target.hp > 0) {
-              // Auftritt links am Feld (Als Regel 21.8.: beim Burn).
-              await engine.announceHookActivation('The Sun Sword',
-                ctx.cardOwner, { source: ctx.source });
-              await engine.addHeroStatus(tpi, thi, 'burned', {
-                appliedBy: pi,
-                animationType: 'flame_strike',
-              });
-              return;
-            }
-          }
-        }
-      }
+      await verbrennen(ctx._engine, 'zusatzZiel' in ctx ? ctx.zusatzZiel : ctx.target, ctx.cardOwner, ctx.source);
     },
 
     /**
@@ -254,39 +249,15 @@ module.exports = {
     afterCreatureDamageBatch: async (ctx) => {
       if (!ctx.entries) return;
       const engine = ctx._engine;
-      const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
-
       for (const e of ctx.entries) {
-        if (e.type !== 'attack') continue;
-        if ((e.source?.heroIdx ?? -1) !== heroIdx) continue;
+        if (e.type !== 'attack' || (e.source?.heroIdx ?? -1) !== heroIdx) continue;
         // Styx 28.9.: „dieser Held" = Brettseite + Index (geliehener Held).
-        if (!engine.quelleIstHeld(e.source, ctx.cardHeroOwner ?? pi, heroIdx)) continue;
-        // Full negation reactions (Idej Projection, Spectral Armor
-        // zero-cap, Anti Magic void, future similar) set `e.cancelled`
-        // on the entry. "Negate that damage AND all associated
-        // effects" extends to equipment-added on-hit riders — skip
-        // the burn apply when the hit didn't actually land.
-        if (e.cancelled) continue;
-
-        const inst = e.inst;
-        if (!inst || inst.zone !== 'support') continue;
-        if (inst.counters.burned) continue;
-
-        // Animation plays unconditionally — visual feedback for the
-        // hit even when the burn fizzles on a Cardinal-immune target.
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'flame_strike', owner: inst.owner,
-          heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-        });
-        // Auftritt links am Feld (Als Regel 21.8.: beim Burn).
-        await engine.announceHookActivation('The Sun Sword',
-          ctx.cardOwner, { source: ctx.source });
-        const applied = await engine.applyCreatureStatus(inst, 'burned', {
-          sourceOwner: pi,
-          source: 'The Sun Sword',
-        });
-        if (applied) engine.log('burn_applied', { target: inst.name, by: 'The Sun Sword' });
+        if (!engine.quelleIstHeld(e.source, ctx.cardHeroOwner ?? ctx.cardOwner, heroIdx)) continue;
+        // Full negation reactions (Idej Projection, Spectral Armor zero-cap, Anti Magic void …) set `e.cancelled`: „negate that
+        // damage AND all associated effects" extends to equipment-added on-hit riders. `nurUmgeleitet`: nur der Schaden kam hierher.
+        if (e.cancelled || e.nurUmgeleitet) continue;
+        await verbrennen(engine, e.inst, ctx.cardOwner, e.source);
       }
     },
   },

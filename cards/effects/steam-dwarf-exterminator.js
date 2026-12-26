@@ -19,6 +19,7 @@ const DAMAGE_CAP = 200;
 module.exports = attachSteamEngine({
   creatureEffect: true,
   requiresTarget: true,
+  damageCap: DAMAGE_CAP,   // auch Boni heben ihn nicht darüber (Engine `_attackDeckelFuer`)
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
 
   /**

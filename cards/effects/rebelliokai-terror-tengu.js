@@ -153,11 +153,10 @@ function _totalUsableSummonZones(engine, pi, eligibleNames) {
 
 /**
  * „Immediately end your turn afterwards." — erst wenn der ÄUSSERSTE Tengu fertig ist (ein mitbeschworener zweiter Tengu beendet den Zug nicht vor den übrigen Creatures).
- * Mitten in einem Spell/Attack (Unholy Combination, Forceful Revival) schluckt `advanceToPhase` den Sprung: dann über den Reiter `_spellEndsTurn`, den der Guss am Ende einlöst.
+ * Mitten in einem Spell/Attack (Unholy Combination, Forceful Revival) merkt `advanceToPhase` den Sprung vor; der Guss löst ihn am Ende ein.
  */
 async function _zugEnde(engine, pi) {
   if ((engine._tenguTiefe || 0) > 0) return;
-  if ((engine.gs._spellResolutionDepth || 0) > 0 && engine.gs.activePlayer === pi) { engine.gs._spellEndsTurn = true; return; }
   await engine.advanceToPhase(pi, PHASES.END);
 }
 
@@ -197,7 +196,7 @@ module.exports = {
       // — a Creature with no eligible host (no hero meets its level
       // requirement, or all eligible heroes are full) shouldn't even
       // appear in the gallery.
-      const allDiscardNames = getDifferentRebelliokaiInDiscard(ps, engine);
+      const allDiscardNames = require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) ? [] : getDifferentRebelliokaiInDiscard(ps, engine);   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
       const discardNames = allDiscardNames.filter(n => _eligibleDestinations(engine, pi, n).length > 0);
       if (discardNames.length === 0) {
         // No eligible summons. Als Ruling (Al 26.10.): „auch bei 0 endet der Zug" — der Zug endet trotzdem.

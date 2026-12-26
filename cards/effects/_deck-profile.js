@@ -1654,6 +1654,7 @@ function statusWouldStick(engine, target, statusName) {
       const h = gs.players?.[target.owner]?.heroes?.[target.heroIdx];
       if (!h) return true;
       if (h.buffs?.negative_status_immune) return false;
+      if (h.statuses?.[statusName] && (statusName === 'frozen' || statusName === 'stunned')) return false;   // trägt ihn schon: höchstens die längere Frist käme dazu
       if (h.statuses?.immune && CC_STATUSES.includes(statusName)) return false;
       if (h.statuses?.charmed) return false;
       try {
@@ -1671,6 +1672,7 @@ function statusWouldStick(engine, target, statusName) {
 
     const inst = target.cardInstance;
     if (inst?.counters?.buffs?.negative_status_immune) return false;
+    if (inst?.counters?.[statusName] && (statusName === 'frozen' || statusName === 'stunned')) return false;
     if (gs.firstTurnProtectedPlayer != null
       && (inst?.controller ?? inst?.owner) === gs.firstTurnProtectedPlayer) return false;
     return true;
@@ -1961,7 +1963,7 @@ function classifyBounceTags(engine, pi, victim) {
     let sacs = [];
     try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(pi) || []) : []; } catch {}
     const cnt = sacs.length;
-    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Wrapper aus getSacrificableCreatures (Kreaturenstufe wie im Opferpreis, kein Spell)
+    const sum = sacs.reduce((a, c) => a + (c.originalLevel || 0), 0);   // „original levels" (Dark Deepsea God, die einzige Karte mit minSumLevel)
     // getSacrificableCreatures liefert WRAPPER {inst, level, cardName} —
     // die Identität hängt an c.inst, nicht am Wrapper selbst.
     const inPool = sacs.some(c => {
@@ -2018,7 +2020,7 @@ function sacrificeSpecReady(engine, pi, cardName) {
     if (!(msl > 0)) return false;
     let sacs = [];
     try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(pi) || []) : []; } catch {}
-    const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Wrapper aus getSacrificableCreatures (Kreaturenstufe wie im Opferpreis, kein Spell)
+    const sum = sacs.reduce((a, c) => a + (c.originalLevel || 0), 0);   // „original levels" (Dark Deepsea God, die einzige Karte mit minSumLevel)
     if (!(sacs.length >= mcnt && sum >= msl)) return false;
     // ── Die KARTE hat das letzte Wort (Messung 30.7.) ────────────────
     // `getSacrificableCreatures` liefert die ROHE Opfer-Menge ohne die

@@ -10,7 +10,6 @@
 //  per turn (by name).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Laser Volley';
 const VOLLEY_DAMAGE = 200;
@@ -59,7 +58,6 @@ module.exports = {
 
       // Build the full target list — every alive Hero opp controls
       // and every face-up Creature in their support zones.
-      const cardDB = engine._getCardDB();
       const targets = [];
       // Kontrolle statt Seite (Styx 28.9.): alle Helden, die der Gegner
       // KONTROLLIERT — Ziel-ID/owner bleiben physisch (physOwner).
@@ -75,8 +73,7 @@ module.exports = {
         if (inst.zone !== 'support') continue;
         if ((inst.controller ?? inst.owner) !== oi) continue;
         if (inst.faceDown) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         targets.push({
           kind: 'creature', heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
           physOwner: engine.physicalSide(inst),   // geborgte Creature steht auf meiner Seite
@@ -115,7 +112,7 @@ module.exports = {
       let discardsPaid = 0;
       // Die gerade aufgelöste Karte selbst ist keine Handkarte mehr (Magic Mirror: der Gegner bekommt seine eigene Laser Volley zurück).
       const abwerfbar = () => { const aufl = require('./_hand-resolve').getResolvingHandIndex(ops); return (ops.hand || []).map((_, i) => i).filter(i => i !== aufl); };
-      const maxIter = abwerfbar().length;
+      const maxIter = engine.ersterZugGeschuetzt(oi, pi) ? 0 : abwerfbar().length;   // Erste-Runden-Immunität: es fällt kein Schaden, also nichts zu verschonen
       const borisGegner = engine.borisStapel(oi, { source: CARD_NAME, skipVoidsEffect: true });   // ★ W74c: Boris des Gegners, einmal für den ganzen Schonen-Stapel
 
       await engine.withDiscardBatch(oi, { source: CARD_NAME }, async () => {   // EIN Vorgang (Cute Bunny)
@@ -136,6 +133,8 @@ module.exports = {
           cancelLabel: 'Done',
         });
         if (!dRes || dRes.cancelled || dRes.cardName == null) break;
+        // Ambush the Scout: das Fenster öffnet einmal, sobald er sich für das Abwerfen entschieden hat (wie Spike Trap) — negiert: kein Abwurf, nichts wird verschont.
+        if (iter === 0 && await engine.checkHandInteractionReaction(oi, 'discard', { byPi: pi, count: 1, sourceName: CARD_NAME, freiwillig: true })) break;
         // ★ W74c: Boris darf den Abwurf (Kosten, „may discard any number") ignorieren. Verschont wird „that many" = so viele Ziele, wie Karten
         // abgeworfen wurden — bei Verzicht 0: es wird nichts verschont, die Wahl endet.
         if (await borisGegner(1)) break;
@@ -257,7 +256,12 @@ module.exports = {
       // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen an das
       // Anti-AoE-Fenster (Deepsea Idol) — verschonte zaehlen auch dort
       // nicht mit.
-      await engine.beginAoeStrike(targets.filter(t => !sparedIds.has(t.id)).length, {
+      // Redirecting Aura: eigene Trefferschleife, also hier fragen; das neue Ziel steht danach zweimal in der Liste.
+      const treffer = targets.filter(t => !sparedIds.has(t.id)).map(t => (t.kind === 'hero'
+        ? { type: 'hero', owner: t.physOwner, heroIdx: t.heroIdx, t }
+        : { type: 'creature', inst: engine.cardInstances.find(c => c.id === t.instId), t }));
+      if (!idaEinzel) await engine.flaecheUmleiten({ name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi }, treffer, 'destruction_spell');
+      await engine.beginAoeStrike(treffer.length, {
         creatures: targets
           .filter(t => !sparedIds.has(t.id) && t.kind === 'creature')
           .map(t => engine.cardInstances.find(c => c.id === t.instId))
@@ -267,8 +271,7 @@ module.exports = {
         amount: VOLLEY_DAMAGE, type: 'destruction_spell', sourceOwner: pi,
       });
       try {
-      for (const t of targets) {
-        if (sparedIds.has(t.id)) continue;
+      for (const { t } of treffer) {
         const source = { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner ?? pi };   // Als Befund 29.9.: Brettseite des Wirkers
         if (t.kind === 'hero') {
           const hero = gs.players[t.physOwner]?.heroes?.[t.heroIdx];

@@ -85,7 +85,7 @@ module.exports = {
         confirmLabel: '❄️ Freeze!',
         confirmClass: 'btn-info',
         cancellable: true,
-        maxTotal: upper,
+        maxTotal: upper, trefferWahl: true,
         alwaysConfirmable: true,
       });
 

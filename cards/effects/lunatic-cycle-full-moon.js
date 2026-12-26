@@ -11,6 +11,7 @@
 // ═══════════════════════════════════════════
 
 const { lunaticCycleCountByName } = require('./_lunatic-shared');
+const { verlaesstSelbst } = require('./_hooks');
 
 const ATK_BONUS = 100;
 const PREREQ = 'Lunatic Cycle - Gibbous Moon';
@@ -34,10 +35,7 @@ module.exports = {
       ctx.grantAtk(ATK_BONUS);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner)   // Styx 28.9.: Brettseite
-        || ctx.fromHeroIdx !== ctx.card.heroIdx
-        || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
   },

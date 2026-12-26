@@ -51,14 +51,14 @@ function mitPflichtkosten(name, cd) {
 
 /**
  * Freie Support Zonen von Helden, die ein Gegner von `pi` kontrolliert, in die `name` gelegt werden darf — [{ heroIdx, slotIdx, owner (Zonenseite), ownerIdx, gegner (Kontrolleur) }].
- * „Any Hero your opponent controls" zählt nach KONTROLLE (`heroesControlledBy`); lebende und gefallene Helden sind Gastgeber (Platzieren, keine Beschwörung).
+ * „Any Hero your opponent controls" zählt nach KONTROLLE (`heroesControlledBy`); auch mein ihm dauerhaft überlassener Hero (die Regel „nie in die Zonen eines abgegebenen Heroes" gilt nur für „deine Heroes");
+ * lebende und gefallene Helden sind Gastgeber (Platzieren, keine Beschwörung).
  */
 function freieZonen(engine, pi, name) {
   const gs = engine.gs, out = [];
   for (const gegner of engine.opponentsOf(pi)) {
     if (engine.nurEinerSchonKontrolliert(gegner, name)) continue;   // „You can only control 1": der Zonenbesitzer führt die Kreatur
-    for (const { physOwner, heroIdx } of engine.heroesControlledBy(gegner)) {
-      if (!engine.zonenRechtAmHeld(pi, physOwner, heroIdx)) continue;
+    for (const { physOwner, heroIdx } of engine.heroesControlledBy(gegner, { auchGeloeschte: true })) {   // „place“: auch die Spalte eines gelöschten Heroes (Nr. 117)
       if (engine.isSupportZoneLocked(physOwner, heroIdx, { source: CARD_NAME, cardName: name, via: 'place' })) continue;
       if (!engine.platzierbar(name, pi, { seite: physOwner, heroIdx })) continue;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
       const zonen = gs.players[physOwner]?.supportZones?.[heroIdx] || [];
@@ -116,7 +116,7 @@ module.exports = {
   surpriseTrigger: (gs, ownerIdx, heroIdx, sourceInfo, engine) => {
     if (!sourceInfo || sourceInfo.owner == null || sourceInfo.owner < 0) return false;
     if (!isAttackSpellOrCreatureSource(engine, sourceInfo)) return false;
-    const stufe = quellStufe(engine, sourceInfo, { aktuell: true });
+    const stufe = quellStufe(engine, sourceInfo);
     return stufe != null && kandidaten(engine, ownerIdx, stufe).length > 0;
   },
 
@@ -126,7 +126,7 @@ module.exports = {
     const pi = ctx.cardOwner;                          // wer die Surprise auslöst (Hand, Prompts)
     const kiste = { owner: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx };
     const ps = gs.players[pi];
-    const stufe = quellStufe(engine, sourceInfo, { aktuell: true });
+    const stufe = quellStufe(engine, sourceInfo);
     const verworfen = new Set();
 
     // ── Wahl: Kreatur und freie Zone — bei der Auflösung, nicht bei der Aktivierung ──

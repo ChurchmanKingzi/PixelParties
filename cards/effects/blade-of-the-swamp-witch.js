@@ -14,10 +14,13 @@
 //                     (afterCreatureDamageBatch)
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const ATK_BONUS = 10;
 const CARD_NAME = 'Blade of the Swamp Witch';
 
 module.exports = {
+  trefferHooks: ['afterDamage', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe
@@ -34,7 +37,7 @@ module.exports = {
     const seite = engine.physicalSide(inst);
     if (engine.isCardPassiveDormant?.(inst)) return;
     await engine.announceHookActivation(CARD_NAME, pi, { source });
-    if (target.statuses !== undefined) {
+    if (target.zone === undefined) {   // Heldenobjekt; auch Creature-Instanzen haben ein `statuses`
       const tpi = engine._findHeroOwner(target);
       await engine.addHeroStatus(tpi, engine.gs.players[tpi].heroes.indexOf(target), 'poisoned', { addStacks: 1, appliedBy: pi });
     } else await engine.actionApplyCreaturePoison({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, heroOwner: seite }, target);
@@ -51,8 +54,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner) || ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;   // Styx 28.9.: Brettseite
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 
@@ -121,7 +123,7 @@ module.exports = {
         // Full negation (Idej Projection, Spectral Armor zero-cap,
         // Anti Magic void, future similar) → skip the poison rider
         // per "and all associated effects".
-        if (e.cancelled) continue;
+        if (e.cancelled || e.nurUmgeleitet) continue;   // `nurUmgeleitet`: nur der Schaden kam hierher (Mean Cute Cat, Brachion)
         if (!e.inst || e.inst.zone !== 'support') continue;
 
         await engine.actionApplyCreaturePoison(

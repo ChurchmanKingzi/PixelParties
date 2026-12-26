@@ -122,6 +122,7 @@ function collectNonHeroBoardTargets(gs, engine) {
 
     if (inst.zone === 'support') {
       if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero → kein „Nicht-Held"-Ziel
+      if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
       const sa = supportAbilityZiel(engine, inst);   // 25.10.: Ability in einer Support Zone = Ability-Stapel, ein Ziel, oberste Kopie
       if (sa !== undefined) { if (sa) targets.push(sa); continue; }
       const _id = `equip-${_brettSeite(engine, inst)}-${inst.heroIdx}-${inst.zoneSlot}`;
@@ -179,7 +180,7 @@ function collectNonHeroBoardTargets(gs, engine) {
       // auseinanderhalten koennte.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;      // Instanz haengt nicht mehr in der Zone
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;      // Instanz haengt nicht mehr in der Zone
       targets.push({
         id: areaTargetId(inst.owner, stapelPlatz),
         type: 'area', owner: inst.owner, heroIdx: -1,
@@ -209,16 +210,10 @@ function collectNonHeroBoardTargets(gs, engine) {
 
 /**
  * „Target" im Sinn von Anti-Magnet, Perfect Disguise, Skeleton Archer, Zhuque (Al, 25.10.2026): nur HELDEN und KREATUREN. Ausruestung, Anhaengsel, Areas, Abilities, Surprises
- * und Permanents sind keine Ziele. `t` ist ein Zielobjekt (`type` 'hero' | 'equip' ... mit `cardInstance`/`_cardInstance`/`cardName`) ODER eine Instanz im Support.
+ * und Permanents sind keine Ziele. `t` ist ein Zielobjekt (`type` 'hero' | 'equip' ... mit `cardInstance`/`_cardInstance`) ODER eine Instanz im Support. Regel und Umsetzung: `engine.istTarget`.
  */
 function istHeldOderKreatur(engine, t) {
-  if (!t) return false;
-  if (t.type === 'hero') return true;
-  const inst = t.zone ? t : (t.cardInstance || t._cardInstance || null);
-  if (!inst && t.type !== 'equip') return false;
-  if (t.type && t.type !== 'equip' && !t.zone) return false;
-  const cd = inst ? (engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name]) : engine._getCardDB()[t.cardName];
-  return engine.isChoosableAsCreature(inst, cd);
+  return !!engine?.istTarget?.(t);
 }
 
 /**

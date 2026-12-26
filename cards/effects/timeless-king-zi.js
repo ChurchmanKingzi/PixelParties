@@ -276,7 +276,7 @@ module.exports = {
 
     // ── Step 2: remove one copy of each chosen Spell from the deck ──
     for (const name of chosen) {
-      await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME });   // v820: Stapel-Schicht
+      await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME, shuffle: name === chosen[chosen.length - 1] });   // im Deck gesucht: danach EINMAL gemischt (Q176)   // v820: Stapel-Schicht
     }
     engine.sync();
 
@@ -291,6 +291,7 @@ module.exports = {
       cards: chosen.slice(),
       menuOwnerIdx: pi,
       title: CARD_NAME,
+      hinweis: `Choose the Spell ${CARD_NAME} performs. The other Spells are deleted.`,   // Zeile unter den Karten
       cancellable: false,
     });
     let oppChoice;
@@ -345,8 +346,6 @@ module.exports = {
     const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
     // ★ Z7 (H04-17): „if possible" — ein bereits verbrauchtes „Einmal pro Spiel" (Divine Gift …)
     // lässt sich nicht noch einmal wirken; ein gewirktes stempelt (der Weg hier umgeht server.js).
-    const _opgSk = loadCardEffect(oppChoice);
-    const _opgKey = (_opgSk?.oncePerGame || _opgSk?.oncePerGameKey) ? (_opgSk.oncePerGameKey || oppChoice) : null;
     // ★ Welle 13 (Al, Q132): „Das Level wird ignoriert, alle anderen Bedingungen, etwa schon verbrauchte once-per-games oder notwendige und
     // unbezahlbare Ressourcen, führen dazu, dass der Zauber einfach fizzelt." — `kannSofortWirken` ist die EINE Prüfung des Sofort-Gusses
     // (`validateActionPlay` mit `sofortGuss`: ohne Hand und ohne Stufe, aber mit Spielbedingung `spellPlayCondition`, Einmal-Grenzen,
@@ -361,6 +360,7 @@ module.exports = {
     }
 
     let _negiertGeloescht = false;   // in der Kette negiert + „delete it" (Ghostly Warning)
+    let _rahmen = null;   // Nachbereitung wie bei jedem Guss (`engine.innererGuss`)
     if (canPerform) {
       engine.log('timeless_king_zi_perform', { player: ps.username, spell: oppChoice });
       // Direct runHooks('onPlay') sub-cast bypasses validateActionPlay,
@@ -368,15 +368,15 @@ module.exports = {
       // exactly "regardless of its level". Mirrors Chaos Magic /
       // Victory Phoenix Cannon (incl. resetting the spell-tracking
       // globals so Bartas-style second-casts compose).
-      gs._spellDamageLog = [];
-      gs._spellExcludeTargets = [];
+      _rahmen = engine.innererGuss(pi, oppChoice, { heroIdx, heroOwner: feld });
+      gs._immediateActionContext = true;
+      const protokollZurueck = engine.eigenesZielprotokoll(oppChoice);
       gs._spellCancelled = false;   // W13 (Q132/Q129): eigener Abbruchmerker für diesen Guss
       // Zi has NO subtype restriction (unlike Chaos Magic) — the chosen
       // Spell may be an Area / Attachment that PLACES ITSELF on the
       // board. `_spellPlacedOnBoard` is the engine's canonical "this
       // Spell became a board fixture" signal (set by placeArea etc.);
-      // clear it first so we only see THIS sub-cast's result.
-      delete gs._spellPlacedOnBoard;
+      // `innererGuss` keeps it (and the outer card's) apart.
       const subInst = engine._trackCard(oppChoice, pi, 'hand', heroIdx, -1);
       if (feld !== pi) subInst.heroOwner = feld;
       let placedOnBoard = false;
@@ -389,7 +389,10 @@ module.exports = {
       // den Wurf des Helden, Luck zaehlt einen sich selbst legenden Area-/Anhangs-Spell nur einmal.
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays"): Zis Spell öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, Ghostly Warning, … — nicht Master's Plan/Lunar Eclipse:
       // der Spell kommt aus dem Deck, „bereitgestellt" vom Helden). Wird er negiert, löst sein Rumpf nie auf; er zählt als benutzt und geht in die Ablage (Ghostly Warning: in den Löschstapel).
-      const _pk = await engine.performKettenfenster({ cardName: oppChoice, pi, heroIdx, heroOwner: feld, ausHand: false });
+      gs._forcedCommitPlayer = pi;   // auch die Kostenwahl ist Pflicht
+      try { await engine.zahleAktivierungskosten(subInst); }   // „… to use this Spell" (Cold Coffin, Eraser Beam): vor dem Kettenfenster, wie beim normalen Ausspielen
+      finally { if (_zwangVorher != null) gs._forcedCommitPlayer = _zwangVorher; else delete gs._forcedCommitPlayer; }
+      const _pk = await engine.performKettenfenster({ cardName: oppChoice, pi, heroIdx, heroOwner: feld, ausHand: false, stufeEgal: true });
       if (_pk.negated) gs._spellNegatedByEffect = true;
       _negiertGeloescht = !!_pk.negatedToDeleted;
       engine._pushResolvingPlay(oppChoice);
@@ -412,7 +415,7 @@ module.exports = {
         for (const t of (gs._spellDamageLog || [])) {
           if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
         }
-        if (!_pk.negated) await engine.runHooks('afterSpellResolved', {
+        if (!gs._spellNegatedByEffect && !gs._spellCancelled) await engine.runHooks('afterSpellResolved', {   // auch nach der Zielwahl negiert bzw. abgebrochen: nichts aufgelöst
           spellName: oppChoice, spellCardData: cardDB[oppChoice],
           heroIdx, heroOwner: feld, casterIdx: pi, damageTargets: uniqueTargets,
           isSecondCast: false, _skipReactionCheck: true,
@@ -422,27 +425,26 @@ module.exports = {
       } finally {
         engine._popResolvingPlay();
       }
-      placedOnBoard = !!gs._spellPlacedOnBoard;
+      placedOnBoard = _rahmen.verbleib().aufsBrett;
       // „Einmal pro Spiel" erst NACH dem Guss und nur, wenn er nicht abgebrochen wurde (allgemeine Regel Q129: Stempel erst nach dem Commit).
       const _abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect;
       // Der von Zi gewirkte Spell ist ein BENUTZTER Spell dieses Helden (W36a, wie jeder Sofort-Guss): ein Zaehlschritt je Spell, auch ganz/teil-negiert, ein Abbruch zaehlt nicht
       // (`spellsPlayedThisTurn`, `hero._wuerfeZahl`, `onEffectCountedAsArt` — Cheering Rabbit, Teleport/Teleportal/True Form/Fire Bolts „second Spell"). Gezaehlt wird NACH der Aufloesung.
       if (!_abgebrochen) await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: oppChoice, karte: true });
-      if (_opgKey && !_abgebrochen) { if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set(); ps._oncePerGameUsed.add(_opgKey); }
+      if (!_abgebrochen) {
+        await _rahmen.negiertMelden({ kette: _pk });
+        if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, oppChoice);
+      }
       delete gs._spellCancelled;
-      delete gs._spellNegatedByEffect;
-      delete gs._spellDamageLog;
-      delete gs._spellExcludeTargets;
-      delete gs._bartasSecondCast;
-      delete gs._spellPlacedOnBoard;
+      protokollZurueck();
+      _rahmen.ende({ inst: placedOnBoard && subInst.zone !== 'hand' ? null : subInst, abgebrochen: _abgebrochen });
 
       if (placedOnBoard) {
-        // Area / Attachment placed itself — it lives on the board now
-        // (subInst is its tracked instance). Don't untrack or discard.
+        // Area / Attachment placed itself — it lives on the board now.
         engine.sync();
+        await _rahmen.folgen();
         return true;
       }
-      engine._untrackCard(subInst.id);
     }
 
     // Normal performed Spell (resolved, not a board fixture) — or one
@@ -451,6 +453,7 @@ module.exports = {
     if (_negiertGeloescht) engine.legeInStapel(ps, 'deleted', oppChoice);
     else engine.legeInStapel(ps, 'discard', oppChoice);
     engine.sync();
+    await _rahmen?.folgen();   // „Immediately end your turn afterwards" (Great Offensive …)
     return true;
   },
 };

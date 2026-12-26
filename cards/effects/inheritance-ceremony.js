@@ -23,8 +23,8 @@
 //     ★ WIRKUNG WANDERT MIT (Vorgabe 12.10.): Anhängsel, die einen Status/Buff an ihrem Wirt halten, nehmen ihn am alten Helden zurück (`onCardLeaveZone`) und legen ihn am neuen
 //     wieder an — über den Karten-Vertrag `attachmentMovedToHost` (Curse, Berserk, Overheal Shock, Anti Magic, Invisibility, Prophecy of Tempeste, Crimson Web; die
 //     Status-Anhängsel mit `anhaengselStatusHooks` — Decisive Defeat, Forbidden Curse of Aging — binden über ihr eigenes Eintrittsereignis; Equips über `onPlay` mit `_isMove`).
-//     Der Zielheld muss ausrüstbar sein (lebend, nicht eingefroren, nicht Charme); nur auf der EIGENEN Brettseite (nutzt oder trifft der Zauber einen geliehenen Helden
-//     der Gegenseite, entfällt das Verschieben, der HP-Teil bleibt — Annahme).
+//     Der Zielheld muss ausrüstbar sein (lebend, nicht eingefroren, nicht Charme). Auch über die Brettseiten hinweg: Karten in den Zonen eines übernommenen Helden sind für „a Hero
+//     you control" Quelle und Ziel, außer die Kontrollkarte macht seine Zonen unberührbar (`heroZonenGeschuetzt`, Charme Lv3).
 //  3. „Then, you may decrease the user's HP by any amount to heal the target's HP by the same amount": Schieberegler 0 bis min(HP des Nutzers − 1, Fehl-HP des Ziels).
 //     Das Abziehen ist HP-VERLUST (kein Schaden: keine Schadens-Hooks, keine Reduktion), das Heilen läuft über `engine.actionHealHero` (Heilsperren, Anti Magic & Co. greifen).
 //     Abbruch des Reglers = nichts übertragen.
@@ -40,6 +40,7 @@ const { hasCardType, heroCanBeEquipped } = require('./_hooks');
 const { freieBasisZonen, istUmhaengbaresEquip, darfAn, fuehreUmhaengenAus } = require('./_equip-shared');
 
 const ES = require('./_equip-stack-shared');
+const { heldenwahlNachholen } = require('./_hero-wahl-shared');
 const CARD_NAME = 'Inheritance Ceremony';
 const HOPT_KEY = 'inheritance-ceremony';
 const FLOW_MS = 1000;        // Länge von `inheritance_flow` (deckt sich mit der Animation im Client)
@@ -56,7 +57,8 @@ function nutzerVon(ctx, engine, pi) {
 /** Andere lebende Helden, die `pi` kontrolliert. */
 function zielHelden(engine, pi, nutzer) {
   return engine.heroesControlledBy(pi)
-    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !(physOwner === nutzer.seite && heroIdx === nutzer.heroIdx))
+    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !(physOwner === nutzer.seite && heroIdx === nutzer.heroIdx)
+      && !engine.heldUnwaehlbar(physOwner, heroIdx))   // Jack nach einem Hero-Kill (Entscheidung 170)
     .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, hero }));
 }
 
@@ -76,19 +78,19 @@ function verschiebbar(engine, inst) {
   // Alle übrigen als Equip angelegten Helden (Initiation Ritual) gingen schon oben durch `istUmhaengbaresEquip`.
   if (inst.counters?.treatAsEquip || inst.counters?._keinEquip) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  if (!cd || hasCardType(cd, 'Creature')) return false;
+  if (!cd || (hasCardType(cd, 'Creature') && !inst.counters?._moanaCreature)) return false;   // von Tempeste Moana erweckte Spells bleiben angehängt
   return true;
 }
 
-/** Karten des Nutzers in seinen Basis-Support-Zonen, die zu dem Zielhelden wandern dürfen. */
+/** Karten des Nutzers in seinen Support Zones (auch Zusatzzonen: Declare the Winner), die zu dem Zielhelden wandern dürfen. */
 function bewegbareKarten(engine, pi, nutzer, ziel) {
-  if (nutzer.seite !== pi || ziel.seite !== pi) return [];                  // nur auf der eigenen Brettseite
+  if (engine.heroZonenGeschuetzt(nutzer.seite, nutzer.heroIdx)) return [];   // Charme Lv3: „its Support Zones" sind unberührbar
   if (!heroCanBeEquipped(ziel.hero)) return [];
   if (engine.isSupportZoneLocked?.(ziel.seite, ziel.heroIdx, { cardName: CARD_NAME, via: 'move' })) return [];
   return engine.cardInstances
-    .filter(c => c.zone === 'support' && engine.physicalSide(c) === nutzer.seite && c.heroIdx === nutzer.heroIdx && c.zoneSlot >= 0 && c.zoneSlot <= 2)
+    .filter(c => c.zone === 'support' && engine.physicalSide(c) === nutzer.seite && c.heroIdx === nutzer.heroIdx && c.zoneSlot >= 0)
     .filter(c => verschiebbar(engine, c) && (istUmhaengbaresEquip(engine, c)
-      ? darfAn(engine, c, ziel.seite, ziel.heroIdx)                                                                          // W50a: Equips wie bei der Fridge (die bewegte Karte zählt bei „1 X je Held" nicht mit)
+      ? darfAn(engine, c, ziel.seite, ziel.heroIdx, pi)                                                                          // W50a: Equips wie bei der Fridge (die bewegte Karte zählt bei „1 X je Held" nicht mit)
       : engine.canEquipCardToHero(c.name, ziel.seite, ziel.heroIdx, engine.ausruestOpts(c))))                               // W14b (Q153)
     .sort((a, b) => a.zoneSlot - b.zoneSlot);
 }
@@ -142,6 +144,13 @@ module.exports = {
     return helden.some(n => zielHelden(engine, pi, n).some(z => wirkt(engine, pi, n, z)));
   },
 
+  // Je Wirker: seine Karten bzw. HP müssen zu einem anderen Hero können.
+  canPlayWithHero(gs, pi, heroIdx, cd, engine) {
+    if (!engine) return true;
+    const seite = engine.heldSeiteFuer(pi, heroIdx), nutzer = { seite, heroIdx, hero: gs.players[seite]?.heroes?.[heroIdx] };
+    return !!nutzer.hero && zielHelden(engine, pi, nutzer).some(z => wirkt(engine, pi, nutzer, z));
+  },
+
   // Ohne Wert-Rechnung wäre ein Einsatz der CPU ein Zufallsgriff — sie spielt die Karte nicht von sich aus.
   cpuSkipProactive: true,
 
@@ -159,11 +168,13 @@ module.exports = {
       const kandidaten = zielHelden(engine, pi, nutzer).filter(z => wirkt(engine, pi, nutzer, z));
       if (kandidaten.length === 0) { gs._spellCancelled = true; return; }
       let ziel = kandidaten[0];
+      const kartenWaehlbar = (z) => { const k = bewegbareKarten(engine, pi, nutzer, z); return k.length > 0 && obergrenze(engine, z, k) > 0; };
       if (kandidaten.length > 1) {
         const ids = await engine.promptEffectTarget(pi, kandidaten.map(z => ({
           id: `hero-${z.seite}-${z.heroIdx}`, type: 'hero', owner: z.seite, heroIdx: z.heroIdx, cardName: z.hero.name,
         })), {
           maxTotal: 1, title: CARD_NAME, confirmLabel: '🕊️ Inherit!', greenSelect: true, cancellable: true,
+          spaetereWahl: (t) => kartenWaehlbar(kandidaten.find(z => z.seite === t.owner && z.heroIdx === t.heroIdx)),   // mitgewählte Karten: Swarm Trap und Party Crasher lösen nicht aus (Entscheidung 138)
           description: `Choose another Hero you control. ${nutzer.hero.name}'s attached and equipped cards and HP can pass to it.`,
         });
         const id = Array.isArray(ids) ? ids[0] : null;
@@ -195,6 +206,12 @@ module.exports = {
 
       // Ab hier ist die Karte gespielt: „only 1 per turn".
       engine.claimHOPT(HOPT_KEY, pi);
+      // Keine Karte mitgewählt: jetzt steht fest, dass genau dieser eine Hero gewählt wurde (Entscheidung 138)
+      if (kandidaten.length > 1 && gewaehlt.length === 0 && kartenWaehlbar(ziel)
+        && await heldenwahlNachholen(ctx, { id: `hero-${ziel.seite}-${ziel.heroIdx}`, type: 'hero', owner: ziel.seite, heroIdx: ziel.heroIdx, cardName: ziel.hero.name }, { dealsDamage: false })) return;
+
+      // Der gewählte Hero ist „affected" (Entscheidungen 240, 253, Spielgestalter 26.12.2026): Energy Aura, Resistance, Anti Magic … an ihm fangen die ganze Zeremonie ab (Karten und HP)
+      if (await engine.heroNonDamageEffectBlocked(ziel.seite, ziel.heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) { engine.sync(); return; }
 
       // ── 2b. Umhängen: still, ohne Kosten und ohne „On Play" ──
       // ★ W50a: die Zonen werden vorab in der Reihenfolge der alten Plätze vergeben. EQUIPS (Fridge-Teil) wechseln dann ALLE gleichzeitig über den gemeinsamen
@@ -220,9 +237,24 @@ module.exports = {
         if (restFrei.length === 0) continue;
         zuteilung.push({ inst, platz: restFrei.shift() });
       }
+      const wandern = async ({ inst, platz }) => {
+        const name = inst.name;
+        const r = await engine.actionTransferAttachment(inst, ziel.seite, ziel.heroIdx, platz, { sourceName: CARD_NAME, quiet: true, anleger: pi });
+        if (r?.success) {
+          bewegt++;
+          engine.log('inheritance_move', { player: ps.username, from: nutzer.hero.name, to: ziel.hero.name, card: name });
+        }
+      };
+      // Abilities in Support Zones vor den Equips: zieht Xalibur mit um, räumte sein Abgang sie sonst in die Ablage.
+      const abilities = zuteilung.filter(z => engine.istAbilityImSupport(z.inst) && !istUmhaengbaresEquip(engine, z.inst));
+      for (const z of abilities) {
+        await wandern(z);
+        // Am Ziel ohne Erlaubnis schläft sie, bis Xalibur nachkommt (unten; `syncSupportAbilities`).
+        if (engine.physicalSide(z.inst) === ziel.seite && z.inst.heroIdx === ziel.heroIdx && !engine.heroAcceptsAbilitiesInSupport(ziel.seite, ziel.heroIdx)) z.inst.counters._supportSchlief = true;
+      }
       const equips = zuteilung.filter(z => istUmhaengbaresEquip(engine, z.inst));
       if (equips.length) {
-        const plan = equips.map(({ inst, platz }) => ({ inst, owner: ziel.seite, srcHeroIdx: inst.heroIdx, srcSlot: inst.zoneSlot, destHeroIdx: ziel.heroIdx, destSlot: platz }));
+        const plan = equips.map(({ inst, platz }) => ({ inst, owner: engine.physicalSide(inst), destOwner: ziel.seite, srcHeroIdx: inst.heroIdx, srcSlot: inst.zoneSlot, destHeroIdx: ziel.heroIdx, destSlot: platz }));
         const namen = equips.map(z => z.inst.name);
         await fuehreUmhaengenAus(engine, plan, { anleger: pi, quelle: CARD_NAME });
         for (const name of namen) {
@@ -230,15 +262,12 @@ module.exports = {
           engine.log('inheritance_move', { player: ps.username, from: nutzer.hero.name, to: ziel.hero.name, card: name });
         }
       }
-      for (const { inst, platz } of zuteilung) {
-        if (istUmhaengbaresEquip(engine, inst) && inst.heroIdx === ziel.heroIdx) continue;   // schon (als Equip) umgehängt
-        const name = inst.name;
-        const r = await engine.actionTransferAttachment(inst, ziel.seite, ziel.heroIdx, platz, { sourceName: CARD_NAME, quiet: true, anleger: pi });
-        if (r?.success) {
-          bewegt++;
-          engine.log('inheritance_move', { player: ps.username, from: nutzer.hero.name, to: ziel.hero.name, card: name });
-        }
+      for (const z of zuteilung) {
+        if (abilities.includes(z)) continue;   // schon umgehängt
+        if (istUmhaengbaresEquip(engine, z.inst) && z.inst.heroIdx === ziel.heroIdx && engine.physicalSide(z.inst) === ziel.seite) continue;   // schon (als Equip) umgehängt
+        await wandern(z);
       }
+      if (abilities.length) await engine.syncSupportAbilities(ziel.seite, ziel.heroIdx);
 
       // ── 3. HP übertragen ──
       const mx = maxHp(nutzer, ziel);

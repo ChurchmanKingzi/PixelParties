@@ -26,6 +26,8 @@
 //    Creature bekommt zusaetzlich den schwarzen Nebel `root_evil_mist`; die Beschwoerung zeigt `necromancy_summon`.
 // ═══════════════════════════════════════════
 const { isSummonablePileCreature, kreaturZonenZahl } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'The Root of all Evil';
 
@@ -44,21 +46,20 @@ function kandidaten(engine, pi) {
   return [...zaehler.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, source: 'discard', count }));
 }
 
-/** Freie Plaetze kontrollierter Helden-Zonen, auf denen diese Creature liegen darf — AUCH besiegter Helden: die Root
- *  beschwoert in IRGENDEINE freie Support Zone, solange die zugehoerige Hero Zone nicht leer ist (Name vorhanden). */
+/** Freie Plaetze kontrollierter Helden-Zonen, auf denen diese Creature liegen darf — AUCH besiegter und gelöschter Helden:
+ *  „place" braucht keinen Hero (Nr. 117). */
 function zonenFuer(engine, pi, cardName) {
   const out = [];
-  for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-    if (!h?.name) continue;
+  for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi, { auchGeloeschte: true })) {
     if (engine.isSupportZoneLocked(physOwner, hi, { source: CARD_NAME, cardName, via: 'place' })) continue;
     if (cardName && !engine.platzierbar(cardName, pi, { seite: physOwner, heroIdx: hi, quelle: 'discard' })) continue;
     for (let si = 0; si < kreaturZonenZahl(engine.gs.players[physOwner]?.supportZones?.[hi]); si++) {
       if (engine.supportSlotBelegt(physOwner, hi, si)) continue;
-      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${h.name} — Slot ${si + 1}` });
+      out.push({ owner: physOwner, heroIdx: hi, slotIdx: si, label: `${spaltenName(h, hi)} — Slot ${si + 1}` });
     }
   }
   // W63a (Al, 22.10.2026): mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" — geteilte Zone zuerst, dann die erste leere.
-  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, namedHeroesOnly: true },
+  return require('./_alice-shared').mitGeteilten(engine, pi, cardName, out, { source: CARD_NAME, livingHeroesOnly: false, auchGeloeschte: true },
     z => !engine.isSupportZoneLocked(z.owner, z.heroIdx, { source: CARD_NAME, cardName, via: 'place' })
       && (!cardName || engine.platzierbar(cardName, pi, { seite: z.owner, heroIdx: z.heroIdx, quelle: 'discard' })));
 }
@@ -67,13 +68,13 @@ module.exports = {
   activeIn: ['support'],
   creatureEffect: true,   // OHNE dieses Kennzeichen listet der Server die Creature nicht als aktivierbar (nicht anklickbar!)
   hooks: {},   // rein aktiver Effekt + passive Engine-Pruefung (`_wurzelAktiv`); der Lader will ein `hooks`-Feld sehen
-  blockedByPileLock: true,
+  effektBrauchtStapel: 'discard',   // Ablage-Sperre (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B]): ausgegraut
   blockedBySummonLock: true,
 
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    if (engine.gs.players[pi]?.summonLocked) return false;
+    if (engine.gs.players[pi]?.summonLocked || ablageAusgangGesperrt(engine, pi)) return false;   // Knight of Kings [B], The Eye of Ren, Stäbe: nichts verlässt die Ablage
     return kandidaten(engine, pi).some(k => zonenFuer(engine, pi, k.name).length > 0);
   },
 

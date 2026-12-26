@@ -6,7 +6,7 @@
 //  „Both players may once per turn redistribute the HP of all targets they control however they want. A target cannot have less than 1 or more than their max HP afterwards."
 //
 //  ── Aktivierung (Area-Effekt, wie Slippery Ice) ───────────────────────
-//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an (`activateAreaEffect`); die Engine sperrt „einmal pro Zug und Spieler" (`area-effect:<Name>:<pi>`). Jeder der beiden Spieler
+//  `areaEffect: true`: im EIGENEN Zug (Main Phase) klickt der Spieler die Area an (`activateAreaEffect`); die Engine sperrt „einmal pro Zug, Spieler und Area-Karte" (`area-effect:<Name>:<pi>:<Instanz>`). Jeder der beiden Spieler
 //  darf — die Area kann bei einem von beiden liegen. `onAreaEffect` liefert `false`, solange NICHTS umverteilt wurde: dann gibt die Engine die Sperre wieder frei (Abbrechen kostet nichts).
 //
 //  ── Modus (Mensch) ─────────────────────────────────────────────────────
@@ -17,7 +17,7 @@
 //   3. Regler (optionPicker `renderAs: 'slider'`, wie Inheritance Ceremony), links der Geber, rechts der Nehmer mit HP vorher → nachher (live): wie viele HP wandern — höchstens so viele, dass der Geber
 //      mindestens 1 HP behält und der Nehmer sein Maximum nicht überschreitet.
 //  Das ist ein Umbuchen von HP, weder Schaden noch Heilung (keine Schadens-/Heil-Haken, keine Reaktionen); die Summe der HP bleibt gleich. Beliebig viele Verschiebungen, auch derselbe Geber mehrfach
-//  an verschiedene Nehmer. Gesperrte Ziele (Creature „unaffected", Held unter Fremdkontrolle mit HP-Kosten-Schutz) sind keine Ziele. Alice-geteilte Zonen: JEDE Instanz ist ein eigenes Ziel mit
+//  an verschiedene Nehmer. Gesperrte Ziele (Creature „unaffected", Held unter Fremdkontrolle mit HP-Kosten-Schutz, Held mit Anti Magic/Resistance) sind keine Ziele. Alice-geteilte Zonen: JEDE Instanz ist ein eigenes Ziel mit
 //  eigenen HP (Schlüssel `<Platz>~<Instanz>`); wählt der Spieler einen Platz mit mehreren zulässigen Kopien, fragt die Instanzwahl der Engine (`instancePick`) nur unter den zulässigen.
 //
 //  ── CPU ──────────────────────────────────────────────────────────────────
@@ -48,6 +48,8 @@ function sammleZiele(engine, pi) {
     if (!hero?.name || !(hero.hp > 0) || !(hero.maxHp > 0)) continue;
     if (engine.heldIstVonAreasAusgenommen(h.physOwner, h.heroIdx)) continue;   // Diver Helmet: „unaffected by Areas" — weder Geber noch Nehmer
     if (engine.heldHpKostenGesperrt(hero, pi, CARD_NAME)) continue;                             // Golden Apple: „unaffected by your other cards" — weder Geber noch Nehmer
+    // „immune to Spells" (Anti Magic, Black-Thorn Dragon) und Resistance gelten auch für die eigene Area (Entscheidung 53): was sie an diesem Hero bewirken würde, verpufft
+    if (engine._isHeroSpellProtected(hero, CARD_NAME) || engine.heldWirkungWuerdeAbprallen(h.physOwner, h.heroIdx, { sourceOwner: pi, source: CARD_NAME })) continue;
     out.push({ key: `hero-${h.physOwner}-${h.heroIdx}`, art: 'hero', seite: h.physOwner, heroIdx: h.heroIdx, slot: -1, obj: hero, name: hero.name, hp: hero.hp, max: hero.maxHp, gewicht: 3 });
   }
   const db = engine._getCardDB();
@@ -121,6 +123,8 @@ async function verschiebe(engine, pi, g, n, x) {
     if (t.art === 'creature' && await engine.kreaturWertGesperrt(t.obj, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, ohneFenster: true })) return false;
   }
   if (G.art === 'hero' && engine.heldHpKostenGesperrt(G.obj, pi, CARD_NAME)) return false;
+  // Energy Aura („Negate the next time the Hero … would be affected by a Spell"): sie fängt die Verschiebung ab und ist verbraucht (gezählt wie eine Verschiebung: die Area ist benutzt)
+  for (const t of [G, N]) if (t.art === 'hero' && await engine.spellSchildFaengtAb(t.obj, CARD_NAME)) return true;
   engine._broadcastEvent('play_lbc_transfer', {
     from: { owner: G.seite, heroIdx: G.heroIdx, zoneSlot: G.slot }, to: { owner: N.seite, heroIdx: N.heroIdx, zoneSlot: N.slot }, amount: x,
   });
@@ -139,7 +143,11 @@ async function verschiebe(engine, pi, g, n, x) {
 }
 function setzeHp(engine, pi, t, hp) {
   if (t.art === 'hero') engine.actionHeroHpKosten(t.obj, { hp }, { zahler: pi, quelle: CARD_NAME });
-  else t.obj.counters.currentHp = hp;   // engine-direkt-ok: Umbuchen von HP ohne Schaden/Heilung; Tor war `kreaturWertGesperrt` in `verschiebe`
+  else {
+    const max = t.obj.counters.maxHp ?? engine._getCardDB()[t.obj.name]?.hp ?? 0, vor = t.obj.counters.currentHp ?? max;
+    t.obj.counters.currentHp = hp;   // engine-direkt-ok: Umbuchen von HP ohne Schaden/Heilung; Tor war `kreaturWertGesperrt` in `verschiebe`
+    engine._kreaturHpZuwachs(t.obj, vor, max);   // „healed or increased" (Mut-Ant King's Egg)
+  }
 }
 
 /** Zielwahl-Einträge: EIN Eintrag je Platz (der Client kennt nur Plätze); `_stapelFest` — die Kopie wählt `waehleKopie`, nicht die allgemeine Rückfrage der Engine (die auch unzulässige Kopien anböte). */

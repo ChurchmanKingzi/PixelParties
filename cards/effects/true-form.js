@@ -29,11 +29,13 @@
 //  Der Aufstiegs-Morph des Clients (`hero_ascension`): blendendes weißes Licht, darunter wird die Heldenkarte zur neuen.
 // ═══════════════════════════════════════════
 
+const { baseCardName } = require('./_hooks');
+
 const CARD_NAME = 'True Form';
 
-/** Namen aller Helden, die `pi` gerade kontrolliert. */
+/** Namen aller Helden, die `pi` gerade kontrolliert ([B]/[W] gehört nicht zum Namen). */
 function kontrollierteNamen(engine, pi) {
-  return new Set(engine.heroesControlledBy(pi).map(h => h.hero.name));
+  return new Set(engine.heroesControlledBy(pi).map(h => baseCardName(h.hero.name)));
 }
 
 /** Wählbare Hero-Karten der Hand (eindeutige Namen). `vorrat`: aus Crestinas Extra-Hand statt der Hand. */
@@ -46,7 +48,7 @@ function waehlbareHelden(engine, pi, vorrat = false) {
   for (const n of quelle) {
     if (out.includes(n)) continue;
     if (db[n]?.cardType !== 'Hero' || engine.handEinsatzGesperrt(pi, n)) continue;
-    if (namen.has(n)) continue;
+    if (namen.has(baseCardName(n))) continue;
     out.push(n);
   }
   return out;
@@ -84,6 +86,7 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       const heroIdx = ctx.cardHeroIdx;
+      engine._formImGuss = null;
       const hs = ctx.cardHeroOwner ?? pi;                       // Brettseite des Nutzers
       const hero = ctx.attachedHero || gs.players[hs]?.heroes?.[heroIdx];
       if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
@@ -125,7 +128,15 @@ module.exports = {
       const handIndex = ausVorrat ? (ps.creationZone || []).indexOf(zielName) : ps.hand.indexOf(zielName);
       if (handIndex < 0) { gs._spellCancelled = true; return; }
 
+      // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): gespielt, die Hero-Karte bleibt, wo sie ist
+      if (await engine.heroNonDamageEffectBlocked(hs, heroIdx, 'form', { sourceOwner: pi, source: CARD_NAME })) {
+        engine.log('true_form_blocked', { player: ps.username, hero: hero.name });
+        engine.sync();
+        return;
+      }
+
       const vorher = hero.name;
+      const heldInst = engine.cardInstances.find(c => c.zone === 'hero' && c.heroIdx === heroIdx && engine.physicalSide(c) === hs && c.name === vorher);
       const res = await engine.performAscension(pi, heroIdx, zielName, handIndex, {
         ...(hs !== pi ? { heroOwner: hs } : {}),
         trueForm: true,             // max HP der Form (auch wenn gerade eine Creature aufliegt: Hulijing)
@@ -137,6 +148,8 @@ module.exports = {
         ...(ausVorrat ? { fromCreation: true } : {}),
       });
       if (!res?.success) { gs._spellCancelled = true; return; }
+      // „when this Hero performs a Spell" (Güldefaber, Arthor …) gilt der Form, die True Form gewirkt hat, nicht der neuen (Entscheidung 213, Spielgestalter 26.12.2026)
+      if (heldInst) engine._formImGuss = { inst: heldInst, alt: vorher, karte: CARD_NAME, zug: gs.turn };
 
       // Schicht merken: nur die oberste True-Form-Schicht darf per „Transform back" gehen.
       const held = gs.players[hs]?.heroes?.[heroIdx];

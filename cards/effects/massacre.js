@@ -36,6 +36,7 @@
 //  statt danach zu kommen.
 // ═══════════════════════════════════════════
 
+const { hauptwurfMerken, folgetreffer } = require('./_second-target-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Massacre';
@@ -80,7 +81,9 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
 
       const atk = Math.max(0, hero.atk || 0);
-      const creatures = creaturesAufDemBrett(engine);
+      const folge = folgetreffer(ctx);   // weiteres Ziel derselben Attack: derselbe Schaden, auch wenn inzwischen Creatures gefallen sind
+      const creatures = engine.gs._alleZieleLaeuft && folge?.creatures !== undefined ? folge.creatures : creaturesAufDemBrett(engine);
+      hauptwurfMerken(gs, { creatures });
       const bonus = creatures * PRO_CREATURE;
       const schaden = atk + bonus;
 

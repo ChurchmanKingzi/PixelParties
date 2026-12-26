@@ -30,7 +30,7 @@ const CURE = 'Cure';
 
 function neu({ held0 = 'Held A', held1 = 'Held B', held0b = null, hand = [] } = {}) {
   const leer = () => [[], [], []];
-  const held = (n, m = null) => [{ name: n, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, m ? { name: m, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} } : { name: null, hp: 0 }, { name: null, hp: 0 }];
+  const held = (n, m = null) => [{ name: n, hp: 400, maxHp: 500, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, m ? { name: m, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} } : { name: null, hp: 0 }, { name: null, hp: 0 }];   // verletzt: Heilungen brauchen ein legales Ziel (Entscheidung 178)
   const gs = { turn: 4, activePlayer: 0, currentPhase: 3, log: [], hoptUsed: {}, areaZones: [[], []], players: [
     { username: 'A', socketId: null, gold: 5, hand: [...hand], heroes: held(held0, held0b), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] },
     { username: 'B', socketId: null, gold: 5, hand: [], heroes: held(held1), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] } ] };
@@ -347,8 +347,9 @@ test('Wolflesia (Zusatzaktion „Decay/Support Spell Stufe ≤ 3"): Lv4-Spells s
   const wolf = require('../cards/effects/wolflesia-the-canine-flower');
   const MISSION = 'Mission of the Light Brigade';   // Support Magic Lv4
   const ANDRO = 'Androphobia';                      // Decay Magic Lv4 (Reaction) — kein Support
-  const lauf = async (mod, hand, offsets) => {
+  const lauf = async (mod, hand, offsets, reaction = false) => {
     const t = neu({ hand }); MOD[mod](t);
+    if (!reaction) t.e._getCardDB()[ANDRO].subtype = 'Normal';   // hier nur als Decay-Spell der Stufe 4 (Reactions wirkt Wolflesia nicht von der Hand, s. u.)
     if (offsets) t.gs.players[0]._handLevelOffsetsTransient = offsets;
     const inst = t.e._trackCard('Wolflesia, the Canine Flower', 0, 'support', 0, 1); inst.zone = 'support';
     inst.counters.attachedHero = 'Rafflesia, the Poison Princess'; inst.counters.currentHp = 100;
@@ -362,6 +363,7 @@ test('Wolflesia (Zusatzaktion „Decay/Support Spell Stufe ≤ 3"): Lv4-Spells s
   assert.deepEqual(await lauf('castle', hand), [HM, MISSION].sort(), 'Castle: Mission (Support) aktuell Lv3 → ja; Androphobia (Decay) bleibt Lv4');
   assert.deepEqual(await lauf('ethan', hand), [ANDRO, HM, MISSION].sort(), 'Ethan: jede Kopie in der Hand −1 → beide Lv3');
   assert.deepEqual(await lauf('beide', hand), [ANDRO, HM, MISSION].sort());
+  assert.deepEqual(await lauf('ethan', hand, null, true), [HM, MISSION].sort(), 'als Reaction nie angeboten — der Server nähme sie nicht an');
   // je Kopie: zwei Mission, nur EINE per Handrabatt gesenkt
   assert.deepEqual(await lauf('ohne', [MISSION, MISSION]), []);
   assert.deepEqual(await lauf('ohne', [MISSION, MISSION], { 1: -1 }), [MISSION], 'die rabattierte Kopie genügt');

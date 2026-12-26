@@ -46,6 +46,7 @@ async function handAngebot(ctx) {
     type: 'confirm', title: CARD_NAME, showCard: CARD_NAME,
     message: `${ctx.bewegtName} went back to your hand. Summon ${CARD_NAME} from your hand as an additional Action?`,
     confirmLabel: '🙈 Summon!', cancelLabel: 'No', cancellable: true,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
   });
   if (!engine._confirmSaidYes(ja)) return;
   const ok = await sofortAusHandBeschwoeren(engine, pi, CARD_NAME, {
@@ -88,7 +89,7 @@ module.exports = {
     const r = await returnSupportCreatureToHand(engine, inst, CARD_NAME, { sourceOwner: pi, animationType: 'summon', selbst: true });
     if (!r?.returned) { delete gs.hoptUsed[riegel(pi)]; return false; }   // nichts passiert (z. B. immun) → der Riegel bleibt frei
     // Gelöscht statt zurückgenommen (Ankhota)? Dann „add back" ist nicht geschehen → kein Rabatt.
-    if (inst._ankhotaGeloescht) return true;
+    if (!r.aufHand) return true;
     engine.spellRabattVormerken(pi, RABATT, CARD_NAME);
     engine.log('wendy_discount', { player: gs.players[pi]?.username, amount: RABATT });
     engine.sync();

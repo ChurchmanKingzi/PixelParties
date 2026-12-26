@@ -69,20 +69,19 @@
 //      Vertrag `hpCannotBeHealed` (v1467). Die
 //      Engine fragt ihn an EINER Stelle
 //      (`_heroHealBlocked`, dieselbe wie Curse
-//      of Aging): normale Heilung fizzelt,
-//      Wiederbelebungen, die heilen (Cheat Chair,
-//      Elixir of Immortality, Hymn of Rebirth,
-//      Soul Transmigration Ritual, Reincarnation,
-//      Trial of Coolness), bieten Mirjam gar
-//      nicht erst an bzw. verpuffen. Bis v1466
+//      of Aging): normale Heilung fizzelt. JEDE
+//      Wiederbelebung bringt sie mit 1 HP zurück
+//      (Entscheidung 251, Spielgestalter
+//      26.12.2026: „generelle Regel für Revival-
+//      Effekte bei Mirjam", ersetzt „wird nicht
+//      angeboten" vom 27.9.): `actionReviveHero`,
+//      `_consumeExtraLife`. Bis v1466
 //      sass die Sperre in einem eigenen
 //      `beforeHeroEffect`-Hook — der deckte nur
 //      `actionHealHero` ab, Cheat Chair kam
 //      daran vorbei (Als Befund 27.9.).
-//      Wiederbelebung MIT FESTEN HP (Resuscitation
-//      Potion, Golden Ankh …) heilt nicht und
-//      bleibt moeglich; `increaseMaxHp` erhoeht
-//      nur („they can still be increased").
+//      `increaseMaxHp` erhoeht nur („they can
+//      still be increased").
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -92,6 +91,7 @@ const { hatEffekt } = require('./_gained-effects-shared');   // eigener Name ODE
 
 module.exports = {
   activeIn: ['hero'],
+  bypassDeadHeroFilterHooks: ['afterDamage'],   // auch der tödliche Treffer erhöht ihre ATK (dauerhaft)
 
   // „This Hero's HP cannot be healed in any way" — s. Kopf, Punkt 3.
   hpCannotBeHealed: true,
@@ -154,11 +154,9 @@ module.exports = {
       if (tgtPi !== ctx.cardOriginalOwner) return;
       if (tgtHi !== ctx.cardHeroIdx) return;
 
-      const amount = ctx.amount || 0;
+      const amount = ctx.realDealt ?? ctx.amount ?? 0;   // „by the same amount": der wirklich erlittene Schaden (tödlicher Treffer: nur die Rest-HP, wie Smugness)
       if (amount <= 0) return;
-      // The runHooks filter already drops Mirjam's listener if she
-      // died from this hit; this is just a defensive double-check.
-      if (target.hp <= 0) return;
+      // Auch tödlicher Schaden zählt (Guardian Angel rettet sie, Wiederbelebung holt sie mit der höheren ATK zurück) — `bypassDeadHeroFilterHooks` oben.
 
       // W54a: DAUERHAFTER Zuwachs ueber den Baustein (Trichter: Fluch-Zwischenspeicher, ATK-Auren, Anzeige; Buchfuehrung hero.permAtkDelta ueberlebt Aufstieg/Abstieg).
       // Vorher direkt `target.atk += amount` — am Trichter vorbei (unter Fluch wuchs die sichtbare ATK trotz „always 0").

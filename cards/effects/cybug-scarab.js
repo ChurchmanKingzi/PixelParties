@@ -51,9 +51,21 @@ const CARD_NAME = 'Cybug SCARAB';
 const FUEL_CARD = 'Golden Ankh';
 const REVIVE_HP = 100;
 
+/** Eigene besiegte Heroes außer dem Nutzer, die sich wiederbeleben lassen (Wahl ohne echten Auslöser, Entscheidung 136). `nutzer` = { seite, heroIdx } oder null (noch offen). */
+function gefallene(engine, pi, nutzer) {
+  const out = [];
+  engine.gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((h, heroIdx) => {
+    if (!h?.name || h.hp > 0 || engine.heroSideOf(seite, h) !== pi || !engine.canReviveHero(h)) return;
+    if (nutzer && nutzer.seite === seite && nutzer.heroIdx === heroIdx) return;   // „except the user"
+    out.push({ id: `hero-${seite}-${heroIdx}`, type: 'hero', owner: seite, heroIdx, cardName: h.name });
+  }));
+  return out;
+}
+
 /** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
 function wirkbar(ctx, sourceInfo) {
   const pi = ctx.cardOwner;
+  if (sourceInfo?.telekinesis && sourceInfo.defeatedHeroIdx == null) return gefallene(ctx._engine, pi, { seite: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx }).length > 0;
   const zielIdx = sourceInfo?.defeatedHeroIdx;
   if (zielIdx == null || zielIdx < 0) return false;
   if ((sourceInfo.defeatedController ?? sourceInfo.defeatedOwner) !== pi) return false;
@@ -73,8 +85,9 @@ module.exports = {
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
-  // Der Auslöser ist ein konkreter Todesfall — nicht nachstellbar.
-  canTelekinesisActivate: false,
+  // Entscheidung 136 (Spielgestalter 25.12.2026): ohne Auslöser (Telekinesis, Sabrina, Baby/Cute Spider) nur, wenn ein eigener Hero besiegt ist; den wählt der Spieler. Die Löschkosten
+  // sind immer zu bezahlen.
+  canTelekinesisActivate: (engine, pi, nutzer) => hasCybugFuel(engine, pi, FUEL_CARD) && gefallene(engine, pi, nutzer).length > 0,
 
   /**
    * Trigger: ein EIGENER Held ist gefallen, und zwar nicht der Traeger.
@@ -92,7 +105,7 @@ module.exports = {
     // ★ v1466: „mit 100 HP" wird auf die max HP gedeckelt — bei 0 max HP
     // loest die Falle gar nicht erst aus (s. _revive-shared).
     if (engine ? !engine.canReviveHero(gefallen) : !canReviveHero(gefallen)) return false;   // Engine: auch Metamorphosis of Serket (Sperre)
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**
@@ -106,6 +119,17 @@ module.exports = {
     if (!ps) return null;
 
     if (!wirkbar(ctx, sourceInfo)) return null;
+    if (sourceInfo.telekinesis && sourceInfo.defeatedHeroIdx == null) {
+      const ziele = gefallene(engine, pi, { seite: ctx.cardHeroOwner ?? pi, heroIdx: ctx.cardHeroIdx });
+      const ids = await engine.promptEffectTarget(pi, engine.belebungsHinweise(ziele, { heilt: false }), {
+        title: CARD_NAME, source: CARD_NAME, description: `Choose a defeated Hero you control and revive it with ${REVIVE_HP} HP.`,
+        confirmLabel: '🪲 Revive!', confirmClass: 'btn-success', greenSelect: true, dealsDamage: false,
+        minRequired: 1, maxTotal: 1, alwaysConfirmable: false, cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt und bezahlt
+      });
+      const ziel = ziele.find(z => z.id === (Array.isArray(ids) ? ids[0] : ids));
+      if (!ziel) return null;
+      sourceInfo = { ...sourceInfo, defeatedHeroIdx: ziel.heroIdx, defeatedOwner: ziel.owner, defeatedController: pi };
+    }
     const zielIdx = sourceInfo.defeatedHeroIdx;
     const zielSeite = sourceInfo.defeatedOwner ?? pi;   // 29.9.: Brettseite
     const gefallen = gs.players[zielSeite].heroes[zielIdx];

@@ -1,5 +1,5 @@
 'use strict';
-const { anyName, zusatz } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
+const { anyName, zusatzNamen } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 // ═══════════════════════════════════════════════════════════════════
 //  GETEILT: der „of Kings"-Archetyp (Schach) — v818
@@ -78,15 +78,13 @@ function _cd(engine, inst) {
     || engine._getCardDB()[inst.name] || null;
 }
 
-/** Kreaturen (inkl. Tokens) in Support Zones, die `pi` kontrolliert. */
+/** Creatures (auch Tokens, die als Creature zählen) in Support Zones, die `pi` kontrolliert. */
 function controlledCreatures(engine, pi) {
   const out = [];
   for (const inst of engine.cardInstances || []) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
-    const cd = _cd(engine, inst);
-    if (!cd) continue;
-    if (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token')) continue;
+    if (!engine.zaehltAlsCreature(inst)) continue;   // Puppets und Pollution Tokens sind keine Creatures
     out.push(inst);
   }
   return out;
@@ -105,8 +103,7 @@ function instCountsAsName(engine, inst, baseName) {
   if (!inst?.name) return false;
   if (inst.name.includes(baseName)) return true;
   // W73c (Shroomasaur): ein ZUSATZNAME zählt als Name (die Queen-Sonderregel ist die WIRKUNG der Queen — der Zusatzname gibt sie nicht).
-  const zn = zusatz(inst);
-  if (zn && zn.includes(baseName)) return true;
+  if (zusatzNamen(inst).some(n => n.includes(baseName))) return true;
   if (!inst.name.startsWith(QUEEN)) return false;
   if (![KNIGHT, BISHOP, ROOK].includes(baseName)) return false;
   if (inst.zone !== 'support') return false;
@@ -122,12 +119,8 @@ function controlsNamed(engine, pi, baseName) {
   return controlledCreatures(engine, pi).some(i => instCountsAsName(engine, i, baseName));
 }
 
-/** Level einer Brettkarte: gedruckt + Delta. */
-function boardLevel(engine, inst) {
-  const cd = _cd(engine, inst);
-  const printed = Number(cd?.level) || 0;   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
-  return Math.max(0, printed + (Number(inst?.counters?.level) || 0));   // stufe-ok: Kreatur auf dem Brett (Level-Zähler)
-}
+/** Aktuelles Level einer Brettkarte. */
+const boardLevel = (engine, inst) => engine.kreaturLevelJetzt(inst);
 
 /**
  * Nachbarzonen in der EINEN Reihe aller Support Zones dieser Brettseite (Zusatzzonen von Flying Island in the Sky zählen mit:
@@ -168,9 +161,13 @@ function sourceOwnerOf(source, engine) {
  * Effekt-Immunitaet.
  */
 function protectorAffectable(engine, inst, source) {
-  if (engine.isOmniImmune?.(inst, source)) return false;   // W17b: Golden Wings quellenbewusst
+  // Nicht rekursiv: die Deckung durch Board of Kings zählt hier nicht mit (`isOmniImmune` fragt sie sonst über `isOppEffectImmuneFrom`).
+  const vorher = engine._ohneBoardDeckung;
+  engine._ohneBoardDeckung = true;
+  try { if (engine.isOmniImmune?.(inst, source)) return false; }   // W17b: Golden Wings quellenbewusst
+  finally { engine._ohneBoardDeckung = vorher; }
   const so = sourceOwnerOf(source, engine);
-  if (inst.name === 'Sparkfly Queen' || inst.counters?._zusatzName === 'Sparkfly Queen' || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(engine, inst.controller ?? inst.owner);   // W5b-Z3
+  if (engine.instHatName(inst, 'Sparkfly Queen') || inst.counters?._sparkflyAttendantAura) require('./_sparkfly-shared').refreshAttendantAura(engine, inst.controller ?? inst.owner);   // W5b-Z3
   if (inst.counters?._oppEffectImmune && so != null && so !== (inst.controller ?? inst.owner)) return false;
   if (inst.counters?.untargetable_by_opponent && so != null
       && inst.counters.untargetable_by_opponent_pi === so) return false;
@@ -192,7 +189,7 @@ function coveredByBoardOfKings(engine, inst, sourceOwner, source) {
   if (!inst || inst.zone !== 'support') return false;
   const controller = inst.controller ?? inst.owner;
   if (sourceOwner == null || sourceOwner === controller) return false;
-  if (!boardOfKingsOnBoard(engine)) return false;
+  if (engine._ohneBoardDeckung || !boardOfKingsOnBoard(engine)) return false;
   if (engine.karteIstVonAreasAusgenommen?.(inst)) return false;   // W82 (Shipwrecked): ein von Areas ausgenommenes Ziel bekommt die Deckung der Area nicht
   // „a lower level": Artifact Creatures haben kein Level (Als Ruling 9.10.) — weder
   // koennen sie geschuetzt sein noch als Schuetzer mit niedrigerer Stufe dienen.
@@ -202,9 +199,7 @@ function coveredByBoardOfKings(engine, inst, sourceOwner, source) {
   for (const adj of adjacentSlots(engine, seite, inst.heroIdx, inst.zoneSlot)) {
     const n = instAtSlot(engine, controller, adj.heroIdx, adj.slot, seite);
     if (!n) continue;
-    const cd = _cd(engine, n);
-    if (!cd || (!hasCardType(cd, 'Creature') && !hasCardType(cd, 'Token'))) continue;
-    if (isArtifactCreature(cd)) continue;
+    if (!engine.zaehltAlsCreature(n) || isArtifactCreature(_cd(engine, n))) continue;
     if (boardLevel(engine, n) >= myLevel) continue;
     if (!protectorAffectable(engine, n, source || { owner: sourceOwner })) continue;
     return true;
@@ -387,7 +382,7 @@ function geteiltVorn(engine, pi, zones, cardName, seite = pi) {
   return markiert.some(z => z.shared) ? [...markiert.filter(z => z.shared), ...markiert.filter(z => !z.shared)] : markiert;
 }
 
-async function pickZone(engine, pi, zones, title, description) {
+async function pickZone(engine, pi, zones, title, description, { pflicht = false } = {}) {
   if (!zones.length) return null;
   if (zones.length === 1) return zones[0];
   // Styx 28.9.: Zonen mit `owner` liegen auf dieser Brettseite.
@@ -398,9 +393,9 @@ async function pickZone(engine, pi, zones, title, description) {
       heroIdx: z.heroIdx, slotIdx: z.slotIdx, ...(z.owner != null ? { owner: z.owner } : {}),
       label: `${heroesOf(z)[z.heroIdx]?.name || `Column ${z.heroIdx + 1}`} — Slot ${z.slotIdx + 1}`,
     })),
-    cancellable: true,
+    cancellable: !pflicht,   // pflichtwahl: Castling („summon …, if possible")
   });
-  if (!pick || pick.cancelled || pick.heroIdx == null || pick.slotIdx == null) return null;
+  if (!pick || pick.cancelled || pick.heroIdx == null || pick.slotIdx == null) return pflicht ? zones[0] : null;
   const treffer = zones.find(z => z.heroIdx === pick.heroIdx && z.slotIdx === pick.slotIdx
     && (z.owner ?? pi) === (pick.owner ?? z.owner ?? pi));
   return treffer ? { ...treffer } : { heroIdx: pick.heroIdx, slotIdx: pick.slotIdx };
@@ -436,14 +431,14 @@ function ofKingsCpuAnswer(engine, kind, payload) {
 }
 
 /** Hauptaktions-Slot dieses Helden frei (Action Phase, noch keine Aktion)? */
-function mainActionSlotFree(engine, pi, heroIdx) {
+function mainActionSlotFree(engine, pi, heroIdx, seite = engine.heldSeiteFuer(pi, heroIdx)) {   // `seite` = Brettseite des Wirkers (übernommener Hero)
   const gs = engine.gs;
   const ps = gs.players[pi];
   if (!ps || gs.currentPhase !== 3) return false;
   const acted = (ps.heroesActedThisTurn || []).length > 0;
   if (!acted) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return engine.bonusPlatzFuer(pi, heroIdx, pi);
+  return engine.bonusPlatzFuer(pi, heroIdx, seite);
 }
 
 module.exports = {

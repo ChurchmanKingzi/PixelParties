@@ -125,6 +125,7 @@ module.exports = {
     const automat = engine.isCpuPlayer(pi) || engine._inMctsSim || engine._fastMode;
 
     let chosenName = null;
+    let chosenIdx = -1;   // Handplatz der gewählten Kopie (gleichnamige können verschiedene Stufen haben)
     let chosenVorrat = false;   // 12.11.: die gewaehlte Karte liegt in Crestinas Vorrat
     let dest = null;
     let rueck = 0;
@@ -147,10 +148,11 @@ module.exports = {
         });
         if (!picked || picked.cancelled || picked.handIndex == null) return false;
         chosenVorrat = !!picked.fromCreation;
-        if (chosenVorrat && !eligibleVorrat.includes(picked.handIndex)) return false;
+        if (!(chosenVorrat ? eligibleVorrat : eligible).includes(picked.handIndex)) return false;
         idx = picked.handIndex;
       }
       chosenName = chosenVorrat ? ps.creationZone[idx] : ps.hand[idx];
+      chosenIdx = idx;
       if (!chosenName) return false;
 
       const slots = freeSlots(engine, feld, heroIdx, chosenName, pi);   // W63a: Zonen der gewaehlten Karte (geteilte zuerst)
@@ -179,7 +181,7 @@ module.exports = {
     if (savedPlayLog) engine.gs._pendingPlayLog = savedPlayLog;
 
     const vorratIdx = chosenVorrat ? (ps.creationZone || []).indexOf(chosenName) : -1;
-    const handIdx = chosenVorrat ? vorratIdx : ps.hand.indexOf(chosenName);
+    const handIdx = chosenVorrat ? vorratIdx : ps.hand[chosenIdx] === chosenName ? chosenIdx : ps.hand.indexOf(chosenName);
     if (handIdx < 0) return false;
     const scoutQuelle = chosenVorrat ? { liste: ps.creationZone, ausVorrat: true, idx: vorratIdx } : null;
     if (scoutQuelle) engine.rxNimm(ps, scoutQuelle); else engine.takeFromPileSync(ps, 'hand', handIdx);

@@ -8,8 +8,9 @@
 // ═══════════════════════════════════════════
 
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
 
-const { slimeLevelUpHook, slimeSzene } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -24,6 +25,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const gs = ctx.players;
       const pi = ctx.cardOwner;
       const ps = gs[pi];
@@ -71,27 +73,26 @@ module.exports = {
       // Gegenspalte seinem Kontrolleur (Zone traegt `owner` = Brettseite; Platzierung unten seitenfremd, wie `actionPlaceCreature` mit `heldSeite`).
       const getFreeZones = (forCardName = null) => {
         const zones = [];
-        for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-          if (!hero?.name) continue;   // Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden
+        for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi, { auchGeloeschte: true })) {   // „place“ braucht keinen Hero: auch gefallene und gelöschte (Nr. 117)
+          if (engine.isSupportZoneLocked(physOwner, hi, { cardName: forCardName, via: 'place' })) continue;   // Tri Fecta & Co. nehmen nichts auf
           if (forCardName
               && !engine.platzierbar(forCardName, pi, { seite: physOwner, heroIdx: hi })) continue;
           const supZones = gs[physOwner]?.supportZones?.[hi] || [];
           for (let s = 0; s < kreaturZonenZahl(supZones); s++) { // Base zones only
             if ((supZones[s] || []).length === 0) {
-              zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, label: `${hero.name} — Support ${s + 1}` });
+              zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, label: `${spaltenName(hero, hi)} — Support ${s + 1}` });
             }
           }
         }
         // ★ W62a: mit Alice-Teilung ist auch die Zone einer GLEICHNAMIGEN Creature ein Ziel (Slime in einen Slime-Stapel); W63a (Al): geteilte Zone zuerst.
         if (forCardName) {
           const { canShareInto } = require('./_alice-shared');
-          for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
-            if (!hero?.name) continue;
+          for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi, { auchGeloeschte: true })) {
             if (!engine.platzierbar(forCardName, pi, { seite: physOwner, heroIdx: hi })) continue;
             for (let s = 0; s < kreaturZonenZahl(gs[physOwner]?.supportZones?.[hi]); s++) {
               if (!canShareInto(engine, pi, hi, s, forCardName, physOwner)) continue;
               const tiefe = ((gs[physOwner]?.supportZones?.[hi] || [])[s] || []).length;
-              zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, shared: true, label: `${hero.name} — Support ${s + 1} (×${tiefe})` });
+              zones.push({ heroIdx: hi, slotIdx: s, owner: physOwner, shared: true, label: `${spaltenName(hero, hi)} — Support ${s + 1} (×${tiefe})` });
             }
           }
         }
@@ -193,6 +194,7 @@ module.exports = {
         const inst = engine._trackCard(cardName, feld, 'support', hi, si);
         if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
         inst.counters.isPlacement = 1;
+        engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
         engine.zaehleBeschwoerung(pi, cardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
 
         engine.log('placement', { card: cardName, by: 'Cloudy Slime', from: 'hand', heroIdx: hi, zoneSlot: si });

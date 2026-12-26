@@ -126,7 +126,7 @@ function buildAbilityTargets(engine, pi) {
 
 /** Tracked instances in one of the controller's Support Zone slots. */
 function supportSlotInsts(engine, pi, heroIdx, slotIdx) {
-  return engine.cardInstances.filter(c => c.zone === 'support' && c.owner === pi
+  return engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === pi
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx);
 }
 
@@ -151,6 +151,7 @@ async function recallAbilityCopy(engine, pi, heroIdx, slotIdx, physOwner = pi, z
     .filter(c => c.zone === 'ability' && c.owner === physOwner && c.name === name
                  && c.heroIdx === heroIdx && c.zoneSlot === slotIdx)
     .pop() || null;
+  if (inst && await engine.abilityEntfernungVerhindert(inst, 'hand', { source: { name: CARD_NAME, owner: pi } })) return true;   // Leafagami Snake: bleibt liegen (kein Zug von Jenny), der Effekt ist genutzt
   // Sparrow: die oberste Kopie ist ein Trank → er wird gelöscht (als Potion), nicht auf die Hand gegeben.
   const _sparrowTk = engine.sparrowTrankInstanz(physOwner, heroIdx, slotIdx, name);
   if (_sparrowTk) return engine.sparrowKopieLoeschen(_sparrowTk, { source: CARD_NAME, sourceOwner: pi });
@@ -203,6 +204,7 @@ async function recallSupportCopy(engine, pi, heroIdx, slotIdx, zurueck = []) {
 /** Darion: genau diese Karte aus dem Equip-Stapel zurueck auf die Hand (statt der obersten des Platzes). */
 async function recallSupportInst(engine, inst, pi, zurueck = []) {
   if (!inst || inst.zone !== 'support') return false;
+  if (await engine.abilityEntfernungVerhindert(inst, 'hand', { source: { name: CARD_NAME, owner: pi } })) return true;   // wie oben
   const platz = { inst, seite: engine.physicalSide(inst), heroIdx: inst.heroIdx, slot: inst.zoneSlot, zone: 'support' };
   await engine.actionMoveCard(inst, 'hand', -1, -1, { source: CARD_NAME, sourceOwner: pi, rueckgabeStapel: true });
   if (inst.zone !== 'hand') return false; // Move blocked (immovable etc.).
@@ -221,7 +223,7 @@ module.exports = {
     const engine = ctx._engine;
     const pi     = ctx.cardOwner;
     const ps     = engine.gs.players[pi];
-    if (!ps) return false;
+    if (!ps || engine.handZugangGesperrt(pi)) return false;   // „cannot … add cards to your hand" (Kazena …): nichts kann zurück
     // No legal recall target → effect can't fire.
     return buildAbilityTargets(engine, pi).length > 0;
   },
@@ -338,8 +340,9 @@ module.exports = {
     // staggered delay; honors deck-emptiness and any other draw-batch
     // hooks. Skips if `ps.handLocked` is already set (it isn't here
     // since we haven't stamped yet).
-    if (totalRecalled > 0) {
-      await engine.actionDrawCards(pi, totalRecalled);
+    // „draw that many cards": nur, was wirklich auf die Hand kam (Vampire on Fire löscht stattdessen, ein Potion-Exemplar von Sparrow verschwindet).
+    if (zurueck.length > 0) {
+      await engine.actionDrawCards(pi, zurueck.length);
     }
 
     // ── Hand lock for the rest of the turn ────────────────────────
@@ -351,7 +354,7 @@ module.exports = {
     // cards from your deck to your hand for the rest of the turn".
     // Z6 (H02-10): der Text sperrt nur "draw or add cards FROM YOUR DECK" - also Zieh-Sperre + (schwache) Such-Sperre,
     // die den Ablagestapel offen laesst; die volle Hand-Sperre (`handLocked`, Kazena) waere breiter als der Text.
-    ps.drawLocked = true;
+    ps.drawLocked = ps.drawLocked || 'deck';   // 'deck': nur Züge aus dem Main Deck, das Potion Deck bleibt offen (Entscheidung 182, Spielgestalter 26.12.2026)
     ps.searchLocked = ps.searchLocked || 'deck';   // 'deck' statt true: nur Karten AUS DEM DECK (Cats of the Pharaoh sperrt jedes Hinzufügen — Barkeeper unterscheidet das)
     engine.log('hand_locked', { player: ps.username, by: CARD_NAME });
     engine.sync();

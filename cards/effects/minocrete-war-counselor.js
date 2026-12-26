@@ -45,6 +45,7 @@ const {
   waehlbareKreaturen,
   zahleGatheringGebuehr,
 } = require('./_war-counselor-shared');
+const { schadenKommt } = require('./_hooks');
 
 const { loadCardEffect } = require('./_loader');
 
@@ -189,12 +190,15 @@ module.exports = {
     return true;
   },
 
+  /** Vorschau in Zielwahlen (`engine.estimateDamage`): derselbe Faktor wie in den Schadens-Hooks. */
+  estimateCreatureDamageBonus: (engine, inst, quelle, damage) => (fromOtherCounselor(engine, quelle, inst.controller ?? inst.owner) ? damage * 2 : damage),
+
   hooks: {
     /** Heldenschaden anderer Ratgeber verdoppeln. */
     beforeDamage: (ctx) => {
       const inst = ctx.card;
       if (!inst || inst.zone !== 'support') return;
-      if (!(ctx.amount > 0)) return;
+      if (!schadenKommt(ctx)) return;
       if (!fromOtherCounselor(ctx._engine, ctx.source, ctx.cardOwner)) return;
       // Nicht stapeln: eine zweite Minocrete (Kopie, Mimik) verdoppelt
       // denselben Schaden nicht noch einmal.
@@ -216,7 +220,7 @@ module.exports = {
       if (!inst || inst.zone !== 'support') return;
       for (const e of (ctx.entries || [])) {
         if (e.cancelled) continue;
-        if (!(e.amount > 0)) continue;
+        if (!schadenKommt(e)) continue;
         if (!fromOtherCounselor(ctx._engine, e.source, ctx.cardOwner)) continue;
         if (e._minocreteDoubled) continue;          // nicht stapeln
         e._minocreteDoubled = true;

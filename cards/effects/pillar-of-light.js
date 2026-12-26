@@ -57,6 +57,7 @@
 const { baseCardName } = require('./_hooks');
 const { opponentOfGs } = require('./_opp');
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // ★ 16.12.2026: Sperre der Gegnerhand (Slow & Co.)
+const { ziehFrageLohnt } = require('./_draw-block-shared');
 
 const CARD_NAME = 'Pillar of Light';
 const HOPT_KEY = 'pillar-of-light';
@@ -101,8 +102,7 @@ module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: ein Einmal-Limit ist mit dem Beginn der Aktivierung verbraucht).
   onFizzledPlay: ({ engine, gs, pi }) => { engine.claimHOPT(HOPT_KEY, pi); },
 
-  // ★ Welle 11 (Q66, Al): trifft den Gegner nur mit Nicht-Schadens-Effekten (Zwangssuche) — gegen den durch die Erste-Runden-Immunität
-  // geschützten Spieler unspielbar (`engine.ersterZugGeschuetzt`, Sperr-Stutzen `_cardBlockedBySearchLock`).
+  // Trifft nur die Gegnerseite (Zwangssuche): in der ersten Runde spielbar, aber der Geschützte sucht nicht (`ersterZugGeschuetzt` in `onPlay`).
   blockedByFirstTurnProtection: true,
   requiresTarget: false,
 
@@ -179,10 +179,15 @@ module.exports = {
 
       // ── Der Gegner sucht ────────────────────────────────────────
       const trifft = (n) => baseCardName(n) === baseCardName(genannt);   // v875
-      const idx = (ops.mainDeck || []).findIndex(trifft);
+      // Erste-Runden-Immunität: der Geschützte muss nicht suchen (Zwangssuche) — wie „nicht gefunden".
+      const idx = engine.ersterZugGeschuetzt(oi, pi) ? -1 : (ops.mainDeck || []).findIndex(trifft);
       // W16g (S03-11): „if possible“ / „if they find a card“ — verweigert `takeFromPile` die Entnahme (Siege, Knight of Kings [B], Such-/Hand-
       // sperren), hat der Gegner nichts GEFUNDEN: keine Zieh-Frage, die Aktion wird wie bei „nicht gefunden“ verbraucht.
       let gefunden = idx >= 0;
+
+      // Ambush the Scout (Spielgestalter 24.12.2026): „add it to their hand" legt dem Gegner eine Karte auf die Hand und greift damit in sie ein (Kategorie `insert`). Negiert: nichts gesucht,
+      // keine Zieh-Frage, die Aktion ist verbraucht (wie „nicht gefunden").
+      if (gefunden && await engine.checkHandInteractionReaction(oi, 'insert', { byPi: pi, count: 1, sourceName: CARD_NAME })) gefunden = false;
 
       if (gefunden) {
         const name = ops.mainDeck[idx];
@@ -207,6 +212,7 @@ module.exports = {
 
       if (gefunden) {
         // ── Treffer: bleibt eine Zusatzaktion, dazu der Zug ────────
+        if (!ziehFrageLohnt(engine, pi, 1)) { engine.sync(); return; }   // es gäbe nichts zu ziehen: keine Frage
         const ja = await engine.promptGeneric(pi, {
           type: 'confirm',
           title: CARD_NAME,

@@ -96,15 +96,12 @@ test('Zusätzliche Aktion: nur wenn die negierte Karte als AKTION gespielt wurde
   assert.equal(u.gs.players[0].heroes[1].hp, 300 - 70, 'Schaden und Negation gelten trotzdem');
 });
 
-test('Mehrere gewählte eigene Helden des Gegners: der Reagierende wählt einen', async () => {
+test('Genau EIN Hero und nichts anderes: zwei Heroes, Hero plus Creature oder Karten mit weiterer Pflichtwahl lösen nicht aus (Spielgestalter 25.12.2026)', async () => {
   const t = neu();
-  let gefragt = null;
-  t.e.promptEffectTarget = async (pi, liste, cfg) => { gefragt = { pi, n: liste.length, cfg }; return [liste[1].id]; };
-  const res = await t.e._checkPostTargetHandReactions([wahl(t.gs, 0, 0), wahl(t.gs, 0, 1)], quelle('Mass Heal'), {});
-  assert.equal(res?.effectNegated, true);
-  assert.equal(gefragt.pi, 1); assert.equal(gefragt.n, 2);
-  assert.equal(t.gs.players[0].heroes[0].hp, 300);
-  assert.equal(t.gs.players[0].heroes[1].hp, 230);
+  assert.equal((await t.e._checkPostTargetHandReactions([wahl(t.gs, 0, 0), wahl(t.gs, 0, 1)], quelle('Mass Heal'), {}))?.effectNegated, undefined, 'zwei Heroes');
+  assert.equal((await t.e._checkPostTargetHandReactions([wahl(t.gs, 0, 0)], quelle('Mass Heal'), { ausZielwahl: true, anzahlGewaehlt: 2 }))?.effectNegated, undefined, 'Hero plus etwas anderes');
+  assert.equal(S.postTargetCondition(t.gs, 1, t.e, [wahl(t.gs, 0, 0)], quelle('Fire Bolts')), false, 'wählt noch ein Ziel');
+  assert.deepEqual(t.gs.players[1].hand, [CARD]);
 });
 
 // ── ① Wahl beim Spielen: Tränke/Artefakte (Coffee), Ausrüstung, Attachments, Ability-Anlegen — Kettenfenster mit `chosenHero(es)` ──
@@ -120,7 +117,7 @@ test('Kettenfenster: reactionCondition — Coffee des Gegners auf einen EIGENEN 
   assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { isPlacement: true }) }), false, 'Platzierung');
   assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, {}, 'Coffee', 1) }), false, 'eigene Karte');
   assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { chosenHero: null }) }), false, 'keine Heldenwahl');
-  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { chosenHero: null, chosenHeroes: [{ owner: 0, heroIdx: 0 }, { owner: 0, heroIdx: 1 }] }) }), true, 'Mehrfachwahl');
+  assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: kette(t, { chosenHero: null, chosenHeroes: [{ owner: 0, heroIdx: 0 }, { owner: 0, heroIdx: 1 }] }) }), false, 'Mehrfachwahl');
   assert.equal(S.reactionCondition(t.gs, 1, t.e, { chain: [] }), false);
   assert.equal(S.reactionCondition(t.gs, 1, t.e), false, 'ohne Kette (Hand-Ausgrauen)');
 });

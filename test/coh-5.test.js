@@ -16,7 +16,7 @@ test('der Hilfsprozess liefert ein Ergebnis ohne Fehler', () => {
 });
 
 gleich("Tail Slap mit Andras: der Gegner darf vor jedem der beiden Treffer Creatures besiegen", 'tailSlap', [[150, 100, 2], [150, 150, 2], [200, 200, 2], [100, 100, 1]]);
-gleich("Tail Slap gegen alle Ziele: der Gegner wird vor jedem Treffer gefragt, ein vorher besiegtes Ziel entfällt", 'tailSlapAlle', [[100, 100, 50], "", true, 3]);
+gleich("Tail Slap gegen alle Ziele (eine Attack): der Gegner wird einmal gefragt, der Schaden ist für alle gleich", 'tailSlapAlle', [[100, 100, 100], "Bird", true, 1]);
 gleich("Beer lässt sich mit 0 Zielen gratis ablegen", 'beer', [[false, true, 0, false, true], [false, true, 0, false, true]]);
 gleich("Mizune räumt unter einer Ziehsperre eine Zone, ohne zu ziehen", 'mizune', [1, true, 0, 0, ["Booby Trap"]]);
 gleich("Dajan spielt Book of Doom für den fertigen Preis minus 10", 'dajanBook', [[true, 0, [50, 50, 0], ["Book of Doom"]], [true, 2, [50, 50, 50], ["Book of Doom"]], [true, 10, [50, 50, 50], ["Book of Doom"]]]);

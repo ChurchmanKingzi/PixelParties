@@ -90,7 +90,7 @@ function crusaderArtefaktAufHeld(engine, playerIdx, heroIdx, ausserInst) {
 /** Erste freie Basis-Support-Zone (0-2) des Helden, sonst -1. */
 function freierPlatz(ps, heroIdx) {
   const zonen = ps?.supportZones?.[heroIdx] || [];
-  for (let z = 0; z < 3; z++) if ((zonen[z] || []).length === 0) return z;
+  for (let z = 0; z < require('./_hooks').grundZonen(ps, heroIdx); z++) if ((zonen[z] || []).length === 0) return z;
   return -1;
 }
 
@@ -165,6 +165,7 @@ async function zugEndeKreislauf(ctx, selbstName) {
   // „You can only equip this card to a "Cecilia, the Harrowing Crusader"": an der aufgestiegenen Damsel Cecilia fallen die Artefakte am Rundenende einfach ab, ein
   // Nachfolger darf nicht an sie (Spielgestalter 22.12.2026).
   if (!darfAufHeld(gs, feld, heroIdx, engine)) return;
+  if (engine.artifactAnlegenGesperrt(pi)) return;   // Boomerang: das alte Artifact geht in die Ablage, ein neues darf in diesem Zug nicht mehr angelegt werden (Entscheidung 169)
 
   const ausDeck = [...new Set((ps.mainDeck || []).filter(
     n => istCrusaderArtefakt(n) && n !== selbstName))];
@@ -189,7 +190,7 @@ async function zugEndeKreislauf(ctx, selbstName) {
       cancellable: false,
     });
     if (!wahl?.cardName) return;
-    gewaehlt = galerie.find(g => g.name === wahl.cardName) || null;
+    gewaehlt = galerie.find(g => g.name === wahl.cardName && g.source === wahl.source) || galerie.find(g => g.name === wahl.cardName) || null;   // dieselbe Karte in Hand UND Deck: die angeklickte Quelle
   }
   if (!gewaehlt) return;
 
@@ -243,7 +244,8 @@ async function zugEndeKreislauf(ctx, selbstName) {
  *        Angriffs-Animation. Laeuft NACH der Zielwahl und VOR dem
  *        Schaden und darf awaiten: wer bis zum Einschlag wartet, laesst
  *        den Schaden genau dort passieren (Flintlock, Arm-Cannon).
- * @param {function} spec.rider       async (ctx, info) — die eigene Klausel.
+ * @param {function} [spec.statusAmHelden] async (ctx, { engine, pi, target, hero }) — Status an einem Hero, der Schaden nahm: gilt vor dessen Schadens-Auslösern (`nachTreffer`, Hookshot).
+ * @param {function} [spec.rider]     async (ctx, info) — die eigene Klausel.
  *        `info`: { engine, pi, heroIdx, target, hero, hpVorher, hatSchaden,
  *                  besiegt, oppIdx }
  */
@@ -340,7 +342,8 @@ function makeCrusaderArtifact(spec) {
 
       if (target.type === 'hero') {
         if (hero && hero.hp > 0) {
-          angekommen = (await engine.actionDealDamage(schlagQuelle, hero, ATTACK_DAMAGE, 'attack'))?.dealt || 0;
+          angekommen = (await engine.actionDealDamage(schlagQuelle, hero, ATTACK_DAMAGE, 'attack', spec.statusAmHelden
+            ? { nachTreffer: (ziel, info) => (info.realDealt > 0 ? spec.statusAmHelden(ctx, { engine, pi, target, hero: ziel }) : undefined) } : undefined))?.dealt || 0;
         }
       } else if (target.cardInstance) {
         await engine.actionDealCreatureDamage(
@@ -356,7 +359,7 @@ function makeCrusaderArtifact(spec) {
       const hatSchaden = !!hero && angekommen > 0;
       const besiegt = !!hero && hpVorher > 0 && engine.besiegtSeit(hero, koStand);
 
-      await rider(ctx, {
+      if (rider) await rider(ctx, {
         engine, pi, heroIdx, oppIdx, target, hero,
         hpVorher, hatSchaden, besiegt,
       });

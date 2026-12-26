@@ -38,12 +38,10 @@ function allOpponentTargetsPoisoned(gs, oppIdx, engine) {
   }
 
   // Creatures in support zones — Kontrolle statt Seite (Styx 28.9.)
-  const cardDB = engine._getCardDB();
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
-    const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     hasLivingTarget = true;
     if (!inst.counters.poisoned) return false;
   }
@@ -51,9 +49,38 @@ function allOpponentTargetsPoisoned(gs, oppIdx, engine) {
   return hasLivingTarget;
 }
 
+/** Die getroffene Creature: Stun und Gift unabhängig voneinander. */
+async function kreaturQuaelen(engine, inst, hero, pi) {
+  const stunApplied = await engine.applyCreatureStatus(inst, 'stunned', { sourceOwner: pi, source: hero.name });
+  if (stunApplied) engine.log('status_add', { target: inst.name, status: 'stunned', owner: engine.physicalSide(inst) });
+  const poisonApplied = await engine.applyCreatureStatus(inst, 'poisoned', { stacks: 1, addStacks: true, sourceOwner: pi, source: hero.name });   // stacks additively
+  if (poisonApplied) engine.log('poison_applied', { target: inst.name, stacks: inst.counters.poisonStacks, by: hero.name });
+  engine.log('reiza_torment', { target: inst.name, by: hero.name });
+}
+
+/** Der getroffene Hero: ebenso. „that target": das getroffene Ziel steht fest (Als Ruling 9.10.). */
+async function heldQuaelen(engine, ort, held, hero, pi) {
+  await engine.addHeroStatus(ort.owner, ort.heroIdx, 'stunned', { duration: 1, appliedBy: pi, festesZiel: true });
+  await engine.addHeroStatus(ort.owner, ort.heroIdx, 'poisoned', { addStacks: 1, appliedBy: pi, festesZiel: true });
+  engine.log('reiza_torment', { target: held.name, by: hero.name });
+}
+
+/** Das eine Ziel der Attack: gleich beim Treffer, vor seinen eigenen Schadens-Auslösern (Entscheidungen 71, 81). */
+async function beimTreffer(ctx) {
+  const engine = ctx._engine;
+  if (!engine.quelleIstHeld(ctx.source, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
+  const ziel = engine.einzigesAttackZiel(ctx.ziel);
+  if (!ziel || ziel._reizaGewirkt || !ctx.attachedHero?.name) return;
+  ziel._reizaGewirkt = true;
+  if (ziel.type === 'hero') await heldQuaelen(engine, ziel, ctx.ziel, ctx.attachedHero, ctx.cardOwner);
+  else await kreaturQuaelen(engine, ctx.ziel, ctx.attachedHero, ctx.cardOwner);
+}
+
 module.exports = {
+  trefferHooks: ['onKreaturGetroffen', 'onHeldGetroffen', 'afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   activeIn: ['hero'],
 
   hooks: {
@@ -61,6 +88,9 @@ module.exports = {
     // onAnyActionResolved hold/fizzle, onPhaseEnd cleanup, onCardLeaveZone).
     // Reiza's own `onActionUsed` below only grants the bonus.
     ...secondActionHooks,
+
+    onKreaturGetroffen: beimTreffer,
+    onHeldGetroffen: beimTreffer,
 
     // ── Effect 1: Single-target Attack → Stun + Poison (independent) ──
     afterSpellResolved: async (ctx) => {
@@ -81,11 +111,11 @@ module.exports = {
       // Hero must still be alive
       const ps = gs.players[pi];
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // Exactly 1 unique target was hit
       const targets = ctx.damageTargets || [];
-      if (targets.length !== 1) return;
+      if (targets.length !== 1 || targets[0]._uebernommen) return;   // von Capture übernommen: jetzt ein eigenes Ziel (Entscheidung 140)
 
       const target = targets[0];
 
@@ -93,48 +123,13 @@ module.exports = {
         const tHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (!tHero || tHero.hp <= 0) return;
 
-        // Stun and Poison are INDEPENDENT — one failing doesn't block the other
-        // „that target": das getroffene Ziel steht fest (Als Ruling 9.10.).
-        await engine.addHeroStatus(target.owner, target.heroIdx, 'stunned', {
-          duration: 1, appliedBy: pi, festesZiel: true,
-        });
-        await engine.addHeroStatus(target.owner, target.heroIdx, 'poisoned', {
-          addStacks: 1, appliedBy: pi, festesZiel: true,
-        });
-
-        engine.log('reiza_torment', {
-          target: tHero.name, by: hero.name,
-        });
+        if (!target._reizaGewirkt) await heldQuaelen(engine, target, tHero, hero, pi);   // sonst schon beim Treffer (`beimTreffer`)
       } else if (target.type === 'equip') {
-        const inst = engine.cardInstances.find(c =>
-          engine.physicalSide(c) === target.owner && c.zone === 'support' &&   // `target.owner` = Brettseite, nicht der Besitzer (Plant Golem beim Gegner)
-          c.heroIdx === target.heroIdx && c.zoneSlot === target.slotIdx
-        );
-        if (!inst) return;
+        // „that target": die getroffene Karte selbst, nicht eine, die nach ihrem Tod in denselben Platz nachgerückt ist (Undurdle, Cute Bird, Pawn Chain …)
+        const inst = target.cardInstance || engine.zielKreatur(target);
+        if (!inst || engine.brettVerlassen(inst)) return;
 
-        // Stun creature (independent of poison)
-        const stunApplied = await engine.applyCreatureStatus(inst, 'stunned', {
-          sourceOwner: pi,
-          source: hero.name,
-        });
-        if (stunApplied) engine.log('status_add', {
-          target: inst.name, status: 'stunned', owner: target.owner,
-        });
-
-        // Poison creature (independent of stun) — stacks additively.
-        const poisonApplied = await engine.applyCreatureStatus(inst, 'poisoned', {
-          stacks: 1, addStacks: true,
-          sourceOwner: pi,
-          source: hero.name,
-        });
-        if (poisonApplied) engine.log('poison_applied', {
-          target: inst.name, stacks: inst.counters.poisonStacks,
-          by: hero.name,
-        });
-
-        engine.log('reiza_torment', {
-          target: inst.name, by: hero.name,
-        });
+        if (!target._reizaGewirkt) await kreaturQuaelen(engine, inst, hero, pi);   // sonst schon beim Treffer (`beimTreffer`)
       }
 
       engine.sync();

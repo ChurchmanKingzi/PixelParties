@@ -85,8 +85,7 @@ function controlsActiveGreatmawSiren(engine, pi) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst.name !== SIREN_NAME) continue;
     if (inst.faceDown) continue;
-    const c = inst.counters || {};
-    if (c.negated || c.nulled || c.frozen || c.stunned) continue;
+    if (engine.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) continue;
     return true;
   }
   return false;
@@ -111,7 +110,7 @@ function greatmawSacFilter(engine, pi) {
     if (inst.turnPlayed !== gs.turn) return true;          // not fresh
     if (sirenActive) return true;                          // Siren relaxes
     const script = loadCardEffect(inst.name);
-    return !!script?.selfSacrificeableForGreatmaw;          // Remora self-rule
+    return !!script?.selfSacrificeableForGreatmaw && !engine.isCardPassiveDormant(inst);   // Remora self-rule: ruht wie jeder Effekt, wenn sie negiert, gefroren oder betäubt ist
   };
 }
 

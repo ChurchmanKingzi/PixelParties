@@ -20,6 +20,9 @@
 //  • Flaechen-Effekte, die gar nicht WAEHLEN, sondern ueber jedes
 //    legale Ziel fahren (Heat Wave, Cataclysm), bleiben unberuehrt —
 //    dieselbe Auslegung, die Perfect Disguise seit jeher dokumentiert.
+//  • Bewegen/Umsetzen ohne „choose\" (Slippery Ice/Skates, Deepsea Castle, Deepsea-
+//    Tausche) und OPFERN bleiben erlaubt (Spielgestalter 24.12.2026;
+//    Opferziele tragen `istOpfer: true`).
 //  • „until the beginning of your next turn\": die Marke faellt im
 //    START-Durchgang des WIRKERS (Engine, neben der Perfect-Disguise-
 //    Aufraeumung). Der ganze Gegnerzug liegt dazwischen.
@@ -136,7 +139,7 @@ module.exports = {
     // `elem_biomancy` tiefer gefahren, s. ZONE_ANIM_SFX).
     engine._broadcastEvent('play_zone_animation', {
       type: 'thicket_cover',
-      owner: inst.controller ?? inst.owner,
+      owner: engine.physicalSide(inst),
       heroIdx: inst.heroIdx,
       zoneSlot: inst.zoneSlot,
     });

@@ -13,7 +13,8 @@
 //  „Whenever either player summons … from their discard pile": die Engine meldet JEDE Ankunft einer Creature aus der Ablage an alle Handkarten beider Spieler, deren
 //  Skript `beiAblageBeschwoerungInHand(engine, besitzer, inst)` anbietet (`runHooks`, Block bei `onCardEnterZone`). Maßgeblich ist das Signal `_summonedFromDiscard` /
 //  `_summonedFromPile === 'discard'` — es gilt für Beschwören (Necromancy, Forceful Revival …) UND für Platzieren aus der Ablage (Monster in a Bottle, Skeleton Necromancer,
-//  Aeternas eigener Effekt; Spielgestalter 15.12.2026: „place" ist Beschwörung). Wiederbeleben ohne Hooks (`revive`: kein Signal, keine Beschwörung) zählt NICHT.
+//  Aeternas eigener Effekt; Spielgestalter 15.12.2026: „place" ist Beschwörung). Wiederbeleben ohne Hooks (`revive`: kein Signal, keine Beschwörung) zählt NICHT, ebenso wenig eine Creature aus der Ablage des
+//  ANDEREN Spielers („from their discard pile": nur die eigene Ablage des Beschwörenden; die Engine prüft es).
 //  Je angekommene Creature −1 Stufe (mehrere zugleich = Summe), für JEDE Aeterna-Kopie auf der Hand des jeweiligen Spielers (auch in Crestinas Vorrat), gespeichert als
 //  Handindex-Feld `_handLevelOffsetsTransient` — wirkt nur in der Hand, verfällt mit der Kopie, Stufe sinkt höchstens bis 0. Animation wie Great Vanguard Demon (`hand_level_down`).
 //
@@ -25,6 +26,9 @@
 //  Eine Creature aus der gegnerischen Ablage gehört danach dem Wirker und kehrt beim Tod in die Ablage ihres Besitzers zurück (Heimkehr-Besitzer der Engine).
 //  Animation: `aeterna_summon` (app-fx-107.jsx) — die flashigere Schwester von `necromancy_summon` auf Aeternas Zone und der Zielzone.
 // ═══════════════════════════════════════════
+
+const { loadCardEffect } = require('./_loader');
+const { eigeneSenkung, selfRevealEffectsSuppressed } = require('./_crystals-shared');
 
 const CARD_NAME = 'Embodiment of Aeterna';
 const MAX_LEVEL = 3;
@@ -55,7 +59,7 @@ function kandidaten(engine, pi) {
 
 /** Freie Zonen auf Helden, die `pi` kontrolliert (Kontrolle statt Seite; Alice-Teilung je Karte). */
 function zielZonen(engine, pi, name) {
-  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, source: CARD_NAME, platzAus: 'discard' });
+  return engine.beschwoerZonenFuer(pi, name, { nachKontrolle: true, auchGeloeschte: true, source: CARD_NAME, platzAus: 'discard' });
 }
 
 module.exports = {
@@ -71,7 +75,7 @@ module.exports = {
    */
   beiAblageBeschwoerungInHand(engine, besitzer, inst) {
     const ps = engine.gs.players[besitzer];
-    if (!ps) return 0;
+    if (!ps || selfRevealEffectsSuppressed(engine, besitzer)) return 0;   // Big Gwen Guard: der Effekt der aufgedeckten Karte ruht (Nr. 108)
     const cd = engine._getCardDB()[CARD_NAME];
     const druck = (cd && cd.level) || 0;   // stufe-ok: eigene gedruckte Stufe der Kreatur
     let n = 0;
@@ -81,7 +85,7 @@ module.exports = {
         if (ps.hand[idx] !== CARD_NAME) continue;
         const alt = ps._handLevelOffsetsTransient[idx] || 0;
         if (alt <= -druck) continue;   // schon auf Stufe 0: nichts mehr zu senken (kein verstecktes Guthaben)
-        ps._handLevelOffsetsTransient[idx] = alt - 1;
+        eigeneSenkung(engine, besitzer, idx);
         engine._broadcastEvent('play_hand_card_animation', { owner: besitzer, handIdx: idx, cardName: CARD_NAME, animType: 'hand_level_down', count: 1, duration: 800 });
         engine.log('hand_level_reduced', { player: ps.username, card: CARD_NAME, by: inst?.name || 'summon from discard', offset: ps._handLevelOffsetsTransient[idx] });
         n++;
@@ -179,13 +183,21 @@ module.exports = {
 
     // Schritt 5: „That Creature may immediately use its once per turn effect."
     const inst = res.inst;
-    if (engine.kreaturEffektFremdEinsetzbar(inst)) {
+    // Kostet der Effekt eine Action („You may spend an Action to …": The Spawn Mother, Plant Golem), muss eine Zusatz-Action sie bezahlen — wie bei Singing.
+    const kostet = engine.kreaturKostetAktion(inst, loadCardEffect(inst.name));
+    const geber = kostet && !engine.areActionsBlocked(pi) ? engine.findAdditionalActionForCategory(pi, 'ability_activation', inst.heroIdx, engine.physicalSide(inst)) : null;
+    if ((!kostet || geber) && engine.kreaturEffektFremdEinsetzbar(inst)) {
       const ja = await ctx.promptConfirmEffect({
         title: CARD_NAME,
         message: `${inst.name} may immediately use its once per turn effect. Use it now?`,
         showCard: inst.name,
       });
-      if (ja) await engine.reactivateCreatureEffect(inst, pi, { stempeln: true });
+      const bezahlt = ja && kostet ? engine.consumeAdditionalAction(pi, geber) : null;
+      if (ja && (!kostet || bezahlt)) {
+        const lief = await engine.reactivateCreatureEffect(inst, pi, { stempeln: true });
+        if (bezahlt && lief === false) engine.restoreAdditionalAction(bezahlt);
+        else if (bezahlt) await engine.meldeEffektAktion({ actionType: 'creature_effect', playerIdx: pi, heroIdx: -1, cardName: inst.name, zusatz: true });
+      }
     }
     engine.sync();
     return true;

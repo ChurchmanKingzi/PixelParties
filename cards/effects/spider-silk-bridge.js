@@ -70,8 +70,8 @@ async function discardFaceUp(engine, inst, reason) {
     fromHeroIdx: inst.heroIdx,
   });
   engine.zoneEntnehmen(ps, inst.heroIdx, null, inst.name, { art: 'surprise', index: idx });
+  engine._untrackCard(inst.id);   // zuerst abmelden: bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
   engine.legeInStapel(ablage, 'discard', inst.name);
-  engine._untrackCard(inst.id);
   engine.log('spider_silk_bridge_consumed', {
     player: engine.gs.players[kontrolleur(engine, inst)]?.username ?? ps.username, reason,
   });
@@ -97,6 +97,8 @@ module.exports = {
   staysFaceUpOnActivation: true,
 
   // Erzwungen (Baby Spider, Telekinesis) erlaubt: der Effekt braucht keinen Angreifer (Spielgestalter 22.12.2026).
+  // Cute Spider löscht sie danach: ohne Ziehen geschähe nichts (Entscheidung 236, Spielgestalter 26.12.2026).
+  canTelekinesisActivate: (engine, pi, nutzer, opts = {}) => !opts.ausAblage || !require('./_draw-block-shared').drawBlockedFor(engine, pi, 2),
 
   /**
    * End-of-turn trigger. Fires when opp ends their turn without having

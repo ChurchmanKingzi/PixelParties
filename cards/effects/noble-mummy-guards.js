@@ -28,7 +28,7 @@ module.exports = {
 
   canTelekinesisActivate(engine, ownerIdx) {
     const oppIdx = engine.opponentOf(ownerIdx);
-    return engine.getControlledHeroTargets(oppIdx).some(t => engine.abilityStapelListe(t.owner, t.heroIdx).length > 0);   // 24.10.: auch Support-Stapel (Xal); Kontrolle statt Spalte
+    return engine.getControlledHeroTargets(oppIdx).some(t => engine.abilityStapelListe(t.owner, t.heroIdx, { auchGeltende: true }).length > 0);   // 24.10.: auch Support-Stapel (Xal), Cloak of Edge; Kontrolle statt Spalte
   },
 
   /**
@@ -44,7 +44,7 @@ module.exports = {
     // Check that the hero has at least 1 other ability besides the new one
     // 24.10.: echte Ability Zonen UND Support-Stapel (Xal).
     let otherAbilityCount = 0;
-    for (const eintrag of engine.abilityStapelListe(abilityInfo.zoneOwner ?? abilityInfo.attachOwner, abilityInfo.attachHeroIdx)) {
+    for (const eintrag of engine.abilityStapelListe(abilityInfo.zoneOwner ?? abilityInfo.attachOwner, abilityInfo.attachHeroIdx, { auchGeltende: true })) {
       const slot = eintrag.namen;
       // Check if this slot contains the newly attached ability
       const inst = abilityInfo.cardInstance;
@@ -72,7 +72,7 @@ module.exports = {
 
     if (sourceInfo.telekinesis) {
       // Telekinesis mode: let player pick any opponent hero with abilities
-      const heroTargets = engine.getControlledHeroTargets(oppIdx).filter(t => engine.abilityStapelListe(t.owner, t.heroIdx).length > 0);   // 24.10.: auch Support-Stapel (Xal)
+      const heroTargets = engine.getControlledHeroTargets(oppIdx).filter(t => engine.abilityStapelListe(t.owner, t.heroIdx, { auchGeltende: true }).length > 0);   // 24.10.: auch Support-Stapel (Xal), Cloak of Edge
       if (heroTargets.length === 0) return null;
 
       let gewaehlt;
@@ -84,7 +84,7 @@ module.exports = {
           description: 'Choose an opponent Hero to bounce an Ability from:',
           confirmLabel: '💨 Target',
           maxTotal: 1,
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         });
         if (!selectedIds || selectedIds.length === 0) return null;
         const target = heroTargets.find(t => t.id === selectedIds[0]);
@@ -107,7 +107,7 @@ module.exports = {
     // Build options: ability slots on the target hero, excluding the newly attached one
     // 24.10.: echte Ability Zonen UND Support-Stapel (Xal).
     const options = [];
-    for (const eintrag of engine.abilityStapelListe(attachOwner, attachHeroIdx)) {
+    for (const eintrag of engine.abilityStapelListe(attachOwner, attachHeroIdx, { auchGeltende: true })) {
       const z = eintrag.slot;
       const slot = eintrag.namen;
       // Skip the stack that contains the newly attached ability (if it's the only card there, or the top card IS the new one)
@@ -120,7 +120,8 @@ module.exports = {
       while (ai > 0 && slot[ai] === 'Performance') ai--;
       const shown = slot[ai];
       options.push({
-        id: `${eintrag.art}-${z}`,
+        id: eintrag.inst ? eintrag.inst.id : `${eintrag.art}-${z}`,
+        inst: eintrag.inst || null,
         label: `${shown} (Lv${slot.length})`,
         description: `Return ${shown} to its owner's hand.`,
         zoneIdx: z,
@@ -134,16 +135,18 @@ module.exports = {
 
     let selectedZoneIdx;
     let selectedArt = 'ability';
+    let selectedInst = null;   // Cloak of Edge: genau diese Karte (ihre Zone kann weitere Artifacts tragen)
     if (options.length === 1) {
       // Auto-select if only one option
       selectedZoneIdx = options[0].zoneIdx;
       selectedArt = options[0].art;
+      selectedInst = options[0].inst;
     } else {
       const choice = await engine.promptGeneric(pi, {
         type: 'optionPicker',
         title: 'Noble Mummy Guards',
         description: 'Choose an Ability to return to hand:',
-        options,
+        options: options.map(({ inst, ...o }) => o),
         cancellable: false,
       });
 
@@ -152,18 +155,22 @@ module.exports = {
       if (!selected) return null;
       selectedZoneIdx = selected.zoneIdx;
       selectedArt = selected.art;
+      selectedInst = selected.inst;
     }
 
     const slot = (selectedArt === 'support' ? attachPs.supportZones : attachPs.abilityZones)?.[attachHeroIdx]?.[selectedZoneIdx];
     if (!slot || slot.length === 0) return null;
-    const bouncedCardName = slot[slot.length - 1];
+    const bouncedCardName = selectedInst ? selectedInst.name : slot[slot.length - 1];
 
     // Find the card instance for the top ability
-    const bouncedInst = engine.cardInstances.find(c =>
+    const bouncedInst = selectedInst || engine.cardInstances.find(c =>
       c.owner === attachOwner && c.zone === (selectedArt === 'support' ? 'support' : 'ability') &&
       c.heroIdx === attachHeroIdx && c.zoneSlot === selectedZoneIdx &&
       c.name === bouncedCardName
     );
+
+    // Hand-Sperre des Besitzers (Navigation, Kazena … „cannot draw or add cards to your hand"): die Ability bleibt liegen, die Guards kommen trotzdem
+    if (engine.handZugangGesperrt(bouncedInst?.originalOwner ?? attachOwner)) return null;
 
     // Leafagami Snake: die Ability bleibt liegen, ihr Kontrolleur zieht (der Rückwurf auf die Hand ist ein Entfernen).
     if (bouncedInst && await engine.abilityEntfernungVerhindert(bouncedInst, 'hand', { source: { name: 'Noble Mummy Guards', owner: pi } })) return null;
@@ -183,13 +190,13 @@ module.exports = {
     await engine._delay(500);
 
     // Remove top card from ability slot
-    slot.pop();
+    slot.splice(slot.lastIndexOf(bouncedCardName), 1);
 
     // Fire onCardLeaveZone hook
     if (bouncedInst) {
       await engine.runHooks('onCardLeaveZone', {
         _onlyCard: bouncedInst, card: bouncedInst, leavingCard: bouncedInst,
-        fromZone: 'ability', fromHeroIdx: attachHeroIdx,
+        fromZone: selectedInst ? 'support' : 'ability', fromHeroIdx: attachHeroIdx,
         _skipReactionCheck: true,
       });
       engine._untrackCard(bouncedInst.id);

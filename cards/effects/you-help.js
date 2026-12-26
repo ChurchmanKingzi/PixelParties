@@ -21,6 +21,9 @@
 //  Betrag wird beim Ausspielen festgehalten.
 //
 //  Animation `help_link` (public/app-fx-88.jsx): Kraftkugeln fliegen vom Helfer zum Nutzer, am Nutzer steigen Pfeile auf; die ATK-Zahl steigt mit dem Einschlag.
+//
+//  Der Helfer ist nicht getroffen, gilt aber als „affected" (Entscheidung 253, Spielgestalter 26.12.2026): Resistance, Golden Apple, Barrier of Faith … an ihm fangen die Wahl ab, der Nutzer
+//  bekommt dann nichts.
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'You! Help!';
@@ -39,9 +42,13 @@ function helferZiele(engine, pi, nutzerSeite, nutzerIdx) {
 }
 
 module.exports = {
+  androphobiaKandidat: false,   // „another Hero"
   // Hauptwirkung ist ein Stärkungs-Effekt, keine Stapel-Bewegung.
   blockedByPileLock: false,
   inherentAction: true,
+  // Als Ruling (Al 28.10.): diese Attack richtet selbst keinen Schaden an — Schadens-Pfeile und Magic Topaz sind an ihr nicht ankettbar; die übrigen Pfeile kommen nach der Wahl.
+  dealsNoAttackDamage: true,
+  pfeileNachWahl: true,
 
   /** Spielbar, wenn es mindestens zwei kontrollierte lebende Helden gibt (Nutzer + Helfer) und ein Held darunter diesen Zug noch nicht als Helfer gewählt wurde. */
   spellPlayCondition(gs, pi, engine) {
@@ -71,7 +78,8 @@ module.exports = {
   cpuResponse(engine, kind, p) {
     if (kind !== 'effectTarget') return undefined;
     const gs = engine.gs;
-    const sorted = [...(p?.validTargets || [])].sort((a, b) => (gs.players[b.owner]?.heroes?.[b.heroIdx]?.baseAtk || 0) - (gs.players[a.owner]?.heroes?.[a.heroIdx]?.baseAtk || 0));
+    const ziele = p?.validTargets || [], frei = ziele.filter(t => !engine.heldWirkungWuerdeAbprallen(t.owner, t.heroIdx, { sourceOwner: p.playerIdx, source: CARD_NAME }));   // Resistance fängt die Wahl ab
+    const sorted = [...(frei.length ? frei : ziele)].sort((a, b) => (gs.players[b.owner]?.heroes?.[b.heroIdx]?.baseAtk || 0) - (gs.players[a.owner]?.heroes?.[a.heroIdx]?.baseAtk || 0));
     return sorted.length ? [sorted[0].id] : undefined;
   },
 
@@ -88,6 +96,17 @@ module.exports = {
       const ziele = helferZiele(engine, pi, nutzerSeite, nutzerIdx);
       if (ziele.length === 0) { gs._spellCancelled = true; return; }
 
+      // „A Hero can only be chosen by this effect once per turn": gestempelt mit der Wahl — auch wenn eine Reaktion darauf (Party Crasher) den Effekt negiert.
+      let gewaehlt = null;
+      const stempeln = (id) => {
+        if (gewaehlt) return true;
+        const h = ziele.find(t => t.id === id);
+        if (!h || schonGewaehlt(gs, h)) return false;   // (Sicherheitsnetz, falls die Auswahl veraltet war)
+        if (!gs.hoptUsed) gs.hoptUsed = {};
+        gs.hoptUsed[helferSchluessel(gs, h)] = gs.turn;
+        gewaehlt = h;
+        return true;
+      };
       const picked = await engine.promptEffectTarget(pi, ziele, {
         maxTotal: 1,
         title: CARD_NAME,
@@ -99,17 +118,16 @@ module.exports = {
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
         source: CARD_NAME,
+        nachZielwahl: (ids) => stempeln(ids[0]),
       });
       if (!picked || picked.length === 0) { gs._spellCancelled = true; return; }
       const helfer = ziele.find(t => t.id === picked[0]);
       const helferHeld = helfer ? gs.players[helfer.owner]?.heroes?.[helfer.heroIdx] : null;
-      if (!helferHeld?.name) { gs._spellCancelled = true; return; }
+      if (!helferHeld?.name || !stempeln(picked[0])) { gs._spellCancelled = true; return; }
 
-      if (schonGewaehlt(gs, helfer)) { gs._spellCancelled = true; return; }   // (Sicherheitsnetz, falls die Auswahl veraltet war)
-      if (!gs.hoptUsed) gs.hoptUsed = {};
-      gs.hoptUsed[helferSchluessel(gs, helfer)] = gs.turn;
       if (gs._pendingCardReveal) engine._firePendingCardReveal();
       const betrag = Math.max(0, helferHeld.baseAtk || 0);
+      const abgewehrt = await engine.heroNonDamageEffectBlocked(helfer.owner, helfer.heroIdx, 'chosen', { sourceOwner: pi, source: ctx.card });
 
       engine._broadcastEvent('play_zone_animation', {
         type: 'help_link', owner: nutzerSeite, heroIdx: nutzerIdx, zoneSlot: -1, duration: ANIM_MS,
@@ -118,15 +136,15 @@ module.exports = {
       await engine._delay(EINSCHLAG_MS);
 
       // Nutzer/Helfer können in der Zwischenzeit gefallen sein: ohne lebenden Nutzer verpufft die Gabe.
-      if (nutzer.hp > 0 && betrag > 0) {
+      if (nutzer.hp > 0 && betrag > 0 && !abgewehrt) {
         engine.grantTempHeroAtk(nutzerSeite, nutzerIdx, betrag, {
           expiresAtTurn: gs.turn + 1,
-          expiresForPlayer: engine.opponentOf(pi),
+          expiresForPlayer: engine.opponentOf(gs.activePlayer),
           source: CARD_NAME,
           nurNaechsteAttack: true,
         });
       }
-      engine.log('you_help', { player: gs.players[pi]?.username, user: nutzer.name, helper: helferHeld.name, amount: betrag });
+      engine.log('you_help', { player: gs.players[pi]?.username, user: nutzer.name, helper: helferHeld.name, amount: abgewehrt ? 0 : betrag });
       await engine._delay(ANIM_MS - EINSCHLAG_MS);
       engine.sync();
     },

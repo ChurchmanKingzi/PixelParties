@@ -79,6 +79,7 @@ async function kassieren(ctx, quelle, anzahl) {
 }
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   // Der Kauf ist fuer die CPU fast immer gut: 20 Gold gegen den eigenen

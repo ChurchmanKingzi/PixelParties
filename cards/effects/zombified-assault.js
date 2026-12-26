@@ -31,7 +31,7 @@
 //  den Spell gewirkt (Demon's Gate), trifft er sie — dieselbe Routung
 //  wie Spiky Armor / Fireshield.
 // ═══════════════════════════════════════════
-const { hasCardType, isArtifactCreature, isCreatureSource, resolveSourceCreature } = require('./_hooks');
+const { hasCardType, isCreatureSource, resolveSourceCreature } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
 const CARD_NAME = 'Zombified Assault';
@@ -58,7 +58,7 @@ function durchGegnerAttackOderSpell(engine, pi, d) {
 /** Kann diese Karte ueberhaupt als Creature zurueck aufs Brett? */
 function belebbar(engine, name) {
   const cd = engine._getCardDB()[name];
-  if (!cd || !hasCardType(cd, 'Creature') || isArtifactCreature(cd)) return false;
+  if (!cd || !hasCardType(cd, 'Creature')) return false;   // Artifact Creatures zählen mit („one or more of your Creatures“): auf dem Brett waren sie welche
   // v1389: zentrale Sperre (Ifrit, Gigantisaur „cannot be revived").
   if (!engine.darfAusAblageAufsFeld(name)) return false;
   return true;
@@ -74,7 +74,7 @@ function kandidaten(engine, pi, defeated) {
   const vorrat = new Map();
   const out = [];
   for (const d of defeated) {
-    if ((d.controller ?? d.owner) !== pi) continue;
+    if ((d.controller ?? d.owner) !== pi || d._zombieBelebt) continue;   // von der ersten Kopie schon wiederbelebt
     if (!durchGegnerAttackOderSpell(engine, pi, d)) continue;
     if (!belebbar(engine, d.name)) continue;
     const pileOwner = d.originalOwner ?? d.owner;
@@ -85,7 +85,7 @@ function kandidaten(engine, pi, defeated) {
     }
     if (vorrat.get(key) <= 0) continue;
     vorrat.set(key, vorrat.get(key) - 1);
-    out.push({ ...d, pileOwner });
+    out.push({ ...d, pileOwner, _eintrag: d });
   }
   return out;
 }
@@ -163,7 +163,7 @@ async function schlageZurueck(engine, pi, casterIdx, casterSeite, d, level) {
     const rc = resolveSourceCreature(engine, quelle);
     if (!rc) return { betrag: 0, ziel: null };
     engine._broadcastEvent('play_zone_animation', {
-      type: 'claw_maul', owner: rc.controller ?? rc.owner, heroIdx: rc.heroIdx, zoneSlot: rc.zoneSlot,
+      type: 'claw_maul', owner: engine.physicalSide(rc), heroIdx: rc.heroIdx, zoneSlot: rc.zoneSlot,
     });
     await engine._delay(260);
     await engine.actionDealCreatureDamage(spellQuelle, rc, betrag, 'decay_spell', { sourceOwner: pi });
@@ -218,6 +218,8 @@ module.exports = {
       engine.sync();
       return;
     }
+    if (d._eintrag) d._eintrag._zombieBelebt = true;
+    if (d.turnPlayed != null) inst.turnPlayed = d.turnPlayed;   // „not as it being summoned again": sie gilt weiter als seit damals auf dem Brett (Wall Breaker General Ralzish …)
     await engine._delay(250);
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
     const level = cd?.level == null ? 0 : engine.kreaturLevelJetzt(inst); // stufe-ok: hat sie überhaupt eine Stufe?

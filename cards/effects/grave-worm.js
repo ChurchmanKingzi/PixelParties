@@ -42,6 +42,8 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { heroActionLocked } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Grave Worm';
 const HOPT_KEY = 'grave-worm-revive';
@@ -133,13 +135,14 @@ module.exports = {
 
       // ── Path A: re-track when GRAVE WORM ITSELF dies ──
       if (death.name === CARD_NAME && death.instId === ctx.card.id) {
-        // Merken, in welchem Schlag (Schadens-Stapel) dieser Wurm gestorben ist — auf Spielebene, nicht an einer
+        // Merken, wie viele Würmer in diesem Schlag (Schadens-Stapel) in die Ablage gefallen sind — auf Spielebene, nicht an einer
         // Listener-Instanz: veraltete Listener-Kopien aus anderen Zonen duerfen es nicht umgehen. Tode im SELBEN
-        // Schlag (Flaechenschaden) geschehen gleichzeitig; der Wurm lag dabei noch nicht „in der Ablage".
-        if (death.todStapel != null) {
-          const gsw = engine.gs;
+        // Schlag (Flaechenschaden) geschehen gleichzeitig; diese Würmer lagen dabei noch nicht „in der Ablage", die älteren schon.
+        if (death.todStapel != null && (death.ziel === undefined || death.ziel === 'discard')) {
+          const gsw = engine.gs, wem = death.originalOwner ?? death.owner;
           if (!gsw._graveWormTodStapel) gsw._graveWormTodStapel = {};
-          gsw._graveWormTodStapel[death.originalOwner ?? death.owner] = death.todStapel;
+          const alt = gsw._graveWormTodStapel[wem];
+          gsw._graveWormTodStapel[wem] = { stapel: death.todStapel, anzahl: (alt?.stapel === death.todStapel ? alt.anzahl : 0) + 1 };
         }
         const ownerPs = engine.gs.players[death.originalOwner ?? death.owner];
         if (!ownerPs) return;
@@ -150,8 +153,10 @@ module.exports = {
 
       // „… except \"Grave Worm\"": stirbt ein Grave Worm (egal welcher), loest das NIE den Effekt aus.
       if (death.name === CARD_NAME) return;
-      // Gleichzeitiger Tod im selben Schlag wie der eigene (Flaechenschaden): nicht reagieren.
-      if (death.todStapel != null && engine.gs._graveWormTodStapel?.[ctx.cardOwner] === death.todStapel) return;
+      // Gleichzeitiger Tod im selben Schlag (Flaechenschaden): nur ein Wurm, der schon VORHER in der Ablage lag, reagiert.
+      const mitgefallen = engine.gs._graveWormTodStapel?.[ctx.cardOwner];
+      if (death.todStapel != null && mitgefallen?.stapel === death.todStapel
+          && (engine.gs.players[ctx.cardOwner]?.discardPile || []).filter(n => n === CARD_NAME).length <= mitgefallen.anzahl) return;
 
       // ── Path B: revive trigger ──
       // Multi-copy dedup. The first Grave Worm listener to clear the
@@ -189,7 +194,7 @@ module.exports = {
       // real check that lets us listen broadly across zones — works
       // whether the inst is tracked at zone='discard' (canonical)
       // or stale-tracked elsewhere by a non-canonical splice.
-      if ((ps.discardPile || []).indexOf(CARD_NAME) < 0) return;
+      if ((ps.discardPile || []).indexOf(CARD_NAME) < 0 || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
 
       // Per-controller HOPT — one Grave Worm summon per turn,
       // shared across every Worm in this player's discard.
@@ -219,10 +224,12 @@ module.exports = {
       // Welle 12 (Al): Negated sperrt nicht (auch die leichte Form beschwört wie vor Welle 11); die harte Form (Abilities negiert) lässt über
       // `heroMeetsLevelReq` nur Stufe 0 zu - der Grave Worm ist Stufe 0.
       if (!require('./_summon-eligibility').heroAgiert(hostHero, engine, pi)) return;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden
+      if (heroActionLocked(engine, pi, death.heroIdx, seite)) return;   // „as an additional Action": Aktionssperre (Overflowing Chalice, Backpack), Duigno, Mission of the Light Brigade ohne Ladung
+      if (ablageAusgangGesperrt(engine, pi)) return;
       if (engine.getSummonBlockedFor(pi, CARD_NAME)) return;
       const ourCardData = cardDB[CARD_NAME];
       if (!ourCardData) return;
-      if (!engine._mitWirker(pi, death.heroIdx, seite, () => engine.heroMeetsLevelReq(pi, death.heroIdx, ourCardData))) return;
+      if (!engine.heroMeetsLevelReq(seite, death.heroIdx, ourCardData, seite !== pi ? { levelSourcePi: pi } : {})) return;
 
       // Claim the dedup flag BEFORE the prompt awaits — sibling
       // listeners spawned in the same dispatch window see the flag
@@ -265,12 +272,14 @@ module.exports = {
       // zweiten Wurm auf Brett/Hand ab, dessen Instanz sonst getilgt würde (C03-06).
       const listenerId = (ctx.card?.zone === 'discard' ? ctx.card
         : engine.cardInstances.find(c => c.name === CARD_NAME && c.zone === 'discard' && (c.controller ?? c.owner) === pi))?.id;
+      const negiertVorher = engine._negierteBeschwoerungen || 0;
       const placed = await engine.summonFromDiscard(pi, pi, dpIdx, death.heroIdx, death.zoneSlot, {
-        source: CARD_NAME, flug: false, heldSeite: seite,
+        source: CARD_NAME, flug: false, heldSeite: seite, summonOpts: { alsZusatzaktion: true, festeZone: true },
         hookExtras: { _summonedBy: CARD_NAME, _summonedAsAdditional: true },
       });
       if (listenerId != null && engine.cardInstances.some(c => c.id === listenerId)) engine._untrackCard(listenerId);
       if (!placed) {
+        if ((engine._negierteBeschwoerungen || 0) !== negiertVorher) return;   // negiert (Off Duty) ist benutzt
         // Roll back if the placement failed for any defensive reason.
         if (gs.hoptUsed) delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
         await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1360

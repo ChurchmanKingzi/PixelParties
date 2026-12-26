@@ -23,12 +23,16 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    `immuneToNegativeStatuses` (Engine: `heroHasStatusImmunityAttachment`,
 //    an beiden Status-Wegen `addHeroStatus` / `actionAddStatus`). Es
 //    verhindert NEUE negative Status; bereits liegende (Gift, Brand …)
-//    werden nicht entfernt — die Karte heilt nur die Betaeubung.
+//    werden nicht entfernt — die Karte heilt nur die Betaeubung —, aber
+//    Poison, Burn und Bleed schaden dem Hero nicht mehr (Entscheidung 210,
+//    Spielgestalter 26.12.2026; Engine: `heldVonStatusUnberuehrt`).
+//    Laufende Status, die den Hero hindern (Lockes Negierung, Bound …),
+//    enden mit dem Anlegen sofort (Entscheidung 230, `hinderndeStatusEnden`).
 //  • „any damage it would take is halved (rounded up)": `beforeDamage` des
 //    Anhaengsels, `Math.ceil(Betrag / 2)`, jeder Schadenstyp.
 // ═══════════════════════════════════════════
 
-const { heldSeite } = require('./_hooks');
+const { heldSeite, schadenKommt } = require('./_hooks');
 const { placeAttachment, attachmentHostsFor, freeSlots } = require('./_attachment-shared');
 
 const CARD_NAME = 'Petrification Break';
@@ -117,8 +121,8 @@ module.exports = {
       const wunsch = gs._attachmentZoneSlot;
       const slotIdx = frei.includes(wunsch) ? wunsch : frei[0];
       const host = { owner: seite, heroIdx, slotIdx };
-      const inst0 = await placeAttachment(ctx, CARD_NAME, host, { skipMagicImmune: true, skipEnterHook: true });
-      if (!inst0) { gs._spellCancelled = true; return; }
+      const inst0 = await placeAttachment(ctx, CARD_NAME, host, { skipEnterHook: true });
+      if (!inst0) return;   // abgefangen (Anti Magic, Energy Aura, Resistance): gespielt, die Karte geht in die Ablage
       const res = { host, inst: inst0 };
       const inst = res.inst;
 
@@ -137,13 +141,19 @@ module.exports = {
       engine.sync();
     },
 
+    /** „cannot be affected by negative status effects": auch laufende enden sofort (Entscheidung 230). */
+    onCardEnterZone: async (ctx) => {
+      if (ctx.enteringCard?.id !== ctx.card.id || ctx.toZone !== 'support') return;
+      await ctx._engine.hinderndeStatusEnden(ctx.cardHeroOwner ?? ctx.card.owner, ctx.card.heroIdx);
+    },
+
     /** Der Wirt nimmt nur den halben Schaden (aufgerundet). */
     beforeDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const host = ctx.attachedHero;
       if (!host || ctx.target !== host) return;
-      if (!(ctx.amount > 0)) return;
-      ctx.setAmount(Math.ceil(ctx.amount / 2), { kette: { mul: 0.5 } });   // W50a: Halbieren = Senkung (Ricochet-Kettenbetrag)
+      if (!schadenKommt(ctx)) return;
+      ctx.multiplyAmount(0.5);   // Punkt vor Strich: feste Boni und Abzüge anderer Karten kommen nach der Halbierung
     },
   },
 };

@@ -53,6 +53,7 @@
 const {
   countDifferentRebelliokaiInDiscard,
   payRebelliokaiCost,
+  zaehltNachKosten,
 } = require('./_rebelliokai-shared');
 const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { ablagePlatz } = require('./_future-tech-shared');   // auch eine Prototypes, die gerade so heißt, bezahlt die Kosten
@@ -83,6 +84,7 @@ module.exports = {
     // Ablage-Ausgangssperre (Staff of the Teleporter, nicht bezahlte Eye-of-Ren-Sperre — beide hart): `payRebelliokaiCost` zahlt synchron — die Kosten wären unzahlbar (Spielgestalter-Entscheidung 18.11.2026:
     // ein gesperrter Weg ist nicht wählbar; hier ist es der einzige Weg → Karte nicht spielbar, statt wirkungslos auf der Hand zu bleiben).
     if (engine && ablageAusgangGesperrt(engine, pi)) return false;
+    if (engine && !zaehltNachKosten(engine, pi, COST_NAME)) return false;   // kein einziger Schlag
     return ablagePlatz(gs, pi, COST_NAME) >= 0;
   },
 
@@ -186,7 +188,7 @@ module.exports = {
             description: `Choose target for strike #${i + 1} of ${N}.`,
             confirmLabel: `🔥 Strike #${i + 1} (${STRIKE_DMG})`,
             confirmClass: 'btn-danger',
-            cancellable: false,
+            cancellable: false,   // pflichtwahl: der erste Schlag ist schon gefallen
           });
           // promptDamageTarget returns null when no targets exist (every
           // hero / creature is dead). Bail out of the remaining strikes.

@@ -23,6 +23,7 @@
 // ═══════════════════════════════════════════
 
 const { hasNumericCreatureLevel } = require('./_hooks');
+const { nurEinZiel } = require('./_einzelziel-shared');
 
 const CARD_NAME = 'Explosion Toss';
 const BLAST_MS = 1500;
@@ -57,21 +58,28 @@ module.exports = {
     const gs = engine.gs;
     const inst = info.inst;
     const casterIdx = Number.isInteger(opts.casterIdx) ? opts.casterIdx : -1;
+    const casterSeite = opts.casterSeite ?? pi;
     const nach = gs.players[info.toSeite]?.heroes?.[info.toHeroIdx];
     const lv = inst ? stufeDerKreatur(engine, inst) : 0;
     const betrag = schadenFuerStufe(lv);
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterIdx };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: casterIdx, heroOwner: casterSeite };
 
     if (inst && inst.zone === 'support') {
+      // Creature UND Hero werden getroffen (Ida nur die Creature): Rook of Kings [B] entscheidet vor dem ersten Treffer.
+      if (nach?.name && nach.hp > 0 && !nurEinZiel(engine, casterSeite, casterIdx)) {
+        await engine.mehrzielFenster([engine.kreaturZiel(inst), { type: 'hero', owner: info.toSeite, heroIdx: info.toHeroIdx, cardName: nach.name }], quelle, 'destruction_spell', { nurBrett: true });
+      }
       engine._broadcastEvent('play_zone_animation', {
         type: 'explosion_toss_blast', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, duration: BLAST_MS + 200,
       });
       await engine._delay(KNALL_MS);
       if (inst.zone === 'support') {
         await engine.actionDestroyCard(quelle, inst, { sourceOwner: pi, sourceName: CARD_NAME, fireCreatureDeath: true });
+        quelle.zielZahl = 2;   // Creature und Hero = zwei Ziele (Interference)
       }
     }
-    if (nach?.name && nach.hp > 0) {
+    // Ida trifft mit einem Destruction Spell nie mehr als ein Ziel: nur die Creature wird besiegt (Spielgestalter 25.12.2026, Nr. 95).
+    if (nach?.name && nach.hp > 0 && !(info.inst && nurEinZiel(engine, casterSeite, casterIdx))) {
       await engine.actionDealDamage(quelle, nach, betrag, 'destruction_spell');
     }
     engine.log('explosion_toss', { player: gs.players[pi]?.username, creature: info.creatureName, level: lv, damage: betrag, hero: nach?.name });

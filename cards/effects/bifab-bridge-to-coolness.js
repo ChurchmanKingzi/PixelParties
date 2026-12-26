@@ -69,17 +69,17 @@ module.exports = {
       return;
     }
 
-    // Search the deck (any card).
-    const cards = [...new Set(ps.mainDeck)].map(name => ({ name, source: 'deck' }));
-    const choice = await engine.promptGeneric(pi, {
-      type: 'cardGallery', cards,
+    // Search the deck (any card) — nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt).
+    const waehle = (cancellable) => engine.promptGeneric(pi, {
+      type: 'cardGallery', cards: [...new Set(ps.mainDeck)].sort((a, b) => a.localeCompare(b)).map(name => ({ name, source: 'deck' })),
       searchToHand: true,   // v1119: Suche AUF DIE HAND
       title: CARD_NAME,
       description: 'Choose any card from your deck to reveal and add to your hand.',
       confirmLabel: '🌉 Bridge!',
       confirmClass: 'btn-info',
-      cancellable: true,
+      cancellable,
     });
+    let choice = await waehle(true);
     if (!choice?.cardName) { engine.gs._spellCancelled = true; return; }
 
     // Commit: claim the HOPT now, pay the cost, resolve the effect.
@@ -87,6 +87,12 @@ module.exports = {
 
     // Pay the cost: delete the top-of-Stack copy of Bifab.
     await engine.stackSpellBezahlen(pi, ctx.card.vomCoolnessStack);
+    // Erst der Preis, dann die Suche: hat er die gewählte Karte aus dem Deck geholt (Hipdall legt die oberste Deckkarte auf den Stack), wird neu gewählt.
+    if (!ps.mainDeck.includes(choice.cardName)) {
+      if (ps.mainDeck.length === 0) return;
+      choice = await waehle(false);
+      if (!choice?.cardName) return;
+    }
 
     // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt.
     const kratesUmgebaut = await engine.interceptDeckSearch(pi, choice.cardName, {

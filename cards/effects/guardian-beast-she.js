@@ -26,9 +26,9 @@ const {
   inherentActionForFirstSummon,
   promptAndDeleteFromBothDiscards,
   rangeValidCounts,
-  buildAllBoardTargets,
+  buildAllBoardTargets, waehlbareBrettziele,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
 
 const CARD_NAME = 'Guardian Beast She';
 const MAX_DELETE = 3;
@@ -50,21 +50,16 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
-    const engine = ctx._engine;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 1) return false;
-    return buildAllBoardTargets(engine).length > 0;
+    return waehlbareBrettziele(ctx) > 0;
   },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
-    const cap = Math.min(MAX_DELETE, total, buildAllBoardTargets(engine).length, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
+    const total = loeschbareAblage(ctx);
+    const cap = Math.min(MAX_DELETE, total, waehlbareBrettziele(ctx), ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -92,7 +87,7 @@ module.exports = {
         : `Pick exactly ${requiredHits} target${requiredHits === 1 ? '' : 's'} to Poison. Already-Poisoned targets gain +30 Poison damage instead.`,
       confirmLabel: '☠️ Poison',
       confirmClass: 'btn-info',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karten sind schon gelöscht
       maxTotal: requiredHits,
       minRequired: requiredHits,
       exclusiveTypes: false,

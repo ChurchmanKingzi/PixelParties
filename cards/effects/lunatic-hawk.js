@@ -291,12 +291,12 @@ module.exports = {
       // (Tier 2+ — das Ziehen beim Ausruesten — liegt seit W52a im Hook `onEquipGained` unten.)
 
       // ── Tier 3+: double current & max HP of Creatures YOU summon ──
-      // Kontrolle statt Seite (Styx 28.9.): „you summon" = Kontrolleur.
+      // „you summon" = wer beschworen hat, nicht wer die Creature führt.
       // Tempeste Moana: das angelegte Equip/Attachment wird erst durch ihre eigene Meldung (`_moanaSummon`) als Creature beschworen — genau die zählt, nicht das Anlegen davor.
       const alsKreatur = hasCardType(engine.getEffectiveCardData(entering) || cd, 'Creature') && (!entering.counters?._moanaCreature || !!ctx._moanaSummon);
       if (n >= 3
         && alsKreatur
-        && (entering.controller ?? entering.owner) === pi
+        && engine.kartenSpieler(ctx) === pi
         && !ctx._isMove) {
         const curMax = entering.counters?.maxHp ?? (cd.hp || 0);
         if (curMax > 0) {

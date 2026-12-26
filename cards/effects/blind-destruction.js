@@ -43,6 +43,7 @@
 
 const { hasCardType, heldSeite } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Blind Destruction';
 const DAMAGE_JE_ARTEFAKT = 50;
@@ -69,7 +70,7 @@ function betroffeneHelden(engine, casterPi, casterHeroIdx) {
   for (let pi = 0; pi < (gs.players || []).length; pi++) {
     const ps = gs.players[pi];
     for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-      if (pi === casterPi && hi === casterHeroIdx) continue;   // „except the user\"
+      if (pi === casterPi && hi === casterHeroIdx && !kreaturAlsAnwender(engine)) continue;   // „except the user\" — wirkt eine Creature (Skeleton Priest), ist SIE der Anwender
       const hero = ps.heroes[hi];
       if (!hero?.name) continue;
       const eq = ausruestungAm(engine, pi, hi);
@@ -154,13 +155,7 @@ module.exports = {
         for (let i = betroffen.length - 1; i >= 0; i--) {
           if (engine.hasEffectImmunity(betroffen[i].pi, betroffen[i].heroIdx, ctx.card) || engine.heroHasSpellImmunity(betroffen[i].pi, betroffen[i].heroIdx)) betroffen.splice(i, 1);
         }
-        // ★ Ruling 2.12.2026 (Spielgestalter): Ausrüstung eines Helden abräumen ist ein Nicht-Schaden-Effekt auf IHN — Resistance fängt es ab (ein Block je Held,
-        // wie Exorcism/Disarm/Pressure Projectile). Abgefangen: die Ausrüstung bleibt, und da nichts „by this effect" fiel, gibt es auch keinen Schaden.
-        for (let i = betroffen.length - 1; i >= 0; i--) {
-          const e = betroffen[i];
-          if (!(gs.players[e.pi]?.heroes?.[e.heroIdx]?.hp > 0)) continue;
-          if (await engine.heroNonDamageEffectBlocked(e.pi, e.heroIdx, 'unequip', { sourceOwner: pi, source: ctx.card })) betroffen.splice(i, 1);
-        }
+        // Resistance schützt die Ausrüstung nicht: betroffen ist sie, nicht der Hero (Nr. 132, Spielgestalter 25.12.2026).
         if (betroffen.length === 0) return;
       }
 
@@ -233,7 +228,7 @@ module.exports = {
       await engine.dealDamageToTargets(
         { name: CARD_NAME, owner: pi, heroIdx: casterHeroIdx, controller: pi, heroOwner: ctx.cardHeroOwner ?? pi },   // Als Befund 29.9.: Brettseite des Angreifers
         treffer.map(e => ({ type: 'hero', owner: e.pi, heroIdx: e.heroIdx, amount: DAMAGE_JE_ARTEFAKT * e.gefallen })),
-        { damageType: 'destruction_spell', sourceName: CARD_NAME, hitDelay: 0,
+        { damageType: 'destruction_spell', sourceName: CARD_NAME, hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
           surpriseCheck: false, postTargetCheck: false },
       );
       await engine._delay(240);

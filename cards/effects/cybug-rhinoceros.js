@@ -50,13 +50,23 @@
 
 const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
 
+const { collectNonHeroBoardTargets } = require('./_targeting-shared');
+
 const CARD_NAME = 'Cybug RHINOCEROS';
 const FUEL_CARD = 'Excavator Bucket';
+const KAEFER = '';   // Nashornkäfer (U+E901): eigenes Zeichen der Pixelschrift, gezeichnet in scripts/pixel-emoji/handarbeit.json; Unicode kennt keinen
 // Standzeit des Erdrisses, bevor die Karte weggeraeumt wird.
 const ERDRISS_MS = 620;
 
+/** Alle offenen Karten in Support und Area Zones beider Seiten (Wahl ohne echten Auslöser, Entscheidung 136); ohne die Surprise selbst (Bakhm). */
+function freieZiele(engine, ich = null) {
+  return collectNonHeroBoardTargets(engine.gs, engine).filter(({ _cardInstance: i }) => i && i !== ich && !i.faceDown
+    && (i.zone === 'support' || (i.zone === 'area' && !engine.areaUnentfernbar(i))));
+}
+
 /** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
 function wirkbar(ctx, sourceInfo) {
+  if (sourceInfo?.telekinesis) return freieZiele(ctx._engine, ctx.card).length > 0;
   const inst = sourceInfo?.cardInstance;
   if (!inst || (inst.zone !== 'support' && inst.zone !== 'area')) return false;
   // Nur Gegnerkarten: entscheidend ist, wer die Karte anlegt (Al, Welle 9, Q23) —
@@ -78,14 +88,15 @@ module.exports = {
   isSurprise: true,
   activeIn: ['surprise', 'support'],
 
-  // Der Auslöser ist ein konkretes Platzieren beim Gegner.
-  canTelekinesisActivate: false,
+  // Entscheidung 136 (Spielgestalter 25.12.2026): auch ohne Auslöser aktivierbar (Telekinesis, Sabrina, Baby/Cute Spider), das Ziel ist dann eine beliebige Karte in einer Support oder
+  // Area Zone; die Löschkosten sind immer zu bezahlen.
+  canTelekinesisActivate: (engine, pi) => hasCybugFuel(engine, pi, FUEL_CARD) && freieZiele(engine).length > 0,
 
   /**
    * Trigger: der GEGNER hat eine Karte in eine Area- oder Support-Zone
    * gelegt, sie liegt noch da, und der Treibstoff ist bezahlbar.
    */
-  surprisePlacementTrigger(gs, ownerIdx, heroIdx, info) {
+  surprisePlacementTrigger(gs, ownerIdx, heroIdx, info, engine) {
     if (!info) return false;
     if (info.placerIdx == null || info.placerIdx === ownerIdx) return false;
     const inst = info.cardInstance;
@@ -94,7 +105,8 @@ module.exports = {
     // ein früheres Fenster (Afflicted Pests, ein Summon-Surprise) kann
     // sie schon abgeräumt haben.
     if (inst.zone !== 'support' && inst.zone !== 'area') return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    if (engine.areaUnentfernbar(inst)) return false;   // Gigalopolis bleibt liegen
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**
@@ -107,15 +119,26 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return null;
 
-    const inst = sourceInfo?.cardInstance;
     if (!wirkbar(ctx, sourceInfo)) return null;
+    let inst = sourceInfo.cardInstance;
+    if (sourceInfo.telekinesis) {
+      const ziele = freieZiele(engine, ctx.card);
+      const ids = await engine.promptEffectTarget(pi, ziele, {
+        title: CARD_NAME, source: CARD_NAME, description: 'Choose any card in a Support or Area Zone and send it to the discard pile.',
+        confirmLabel: `${KAEFER} Bulldoze!`, confirmClass: 'btn-danger', dealsDamage: false, allowNonCreatureEquips: true, exclusiveTypes: true,
+        minRequired: 1, maxTotal: 1, alwaysConfirmable: false, cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt und bezahlt
+      });
+      const ziel = ziele.find(z => z.id === (Array.isArray(ids) ? ids[0] : ids));
+      if (!ziel) return null;
+      inst = ziel._cardInstance;
+    }
 
-    const warKreatur = !!sourceInfo.isCreature;
+    const warKreatur = sourceInfo.telekinesis ? engine.zaehltAlsCreature(inst) : !!sourceInfo.isCreature;
     const zone = inst.zone;
 
     // Als Vorgabe 19.8.: Erdriss auf der Karte, BEVOR sie entfernt wird.
     engine._broadcastEvent('play_zone_animation', {
-      type: 'earth_rift', owner: inst.owner,
+      type: 'earth_rift', owner: engine.physicalSide(inst),
       heroIdx: zone === 'area' ? -1 : inst.heroIdx,
       zoneSlot: zone === 'area' ? -1 : inst.zoneSlot,
       zoneType: zone === 'area' ? 'area' : undefined,

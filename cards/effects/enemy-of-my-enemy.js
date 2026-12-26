@@ -10,8 +10,8 @@
 //     Wählbarkeits-Regeln greifen). Beide müssen übernehmbar sein (kein Cardinal Beast, kein „control cannot change", keine
 //     `control_immune`), sonst wären sie keine Option für „give control".
 //  2. Der GEGNER (Kontrolleur der beiden) wählt eine davon (Pflichtwahl, nicht abbrechbar). Die gewählte geht dauerhaft an den
-//     Wirker (`actionTransferCreature`, der EINE Weg aller Übernahmen) in eine freie Support Zone SEINER Helden — bei mehreren
-//     freien Zonen wählt der Wirker die Zone.
+//     Wirker (`uebernahmeZonen`/`uebernahmeAblegen`, der EINE Weg aller Übernahmen) in eine freie Support Zone der Heroes, die er
+//     kontrolliert — auch besiegter; bei mehreren freien Zonen wählt der Wirker die Zone.
 //  3. Die andere wird ins Deck ihres URSPRÜNGLICHEN Besitzers (`kartenBesitzerVon`) gemischt. Tokens haben kein Deck: sie
 //     verschwinden. Verhindert ein Effekt das Zurückmischen (Hatusbal), bleibt die Kreatur liegen.
 //
@@ -19,7 +19,9 @@
 //  Flüge der Engine (Übernahme-Flug, Flug ins Deck); kein eigenes Sprite.
 // ═══════════════════════════════════════════
 
-const { hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { hasCardType } = require('./_hooks');
+const { kopienVon, nurKopien } = require('./_alice-shared');
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');   // Zonen nach Kontrolle: auch besiegter Heroes, auch geteilte (Alice)
 
 const CARD_NAME = 'Enemy of my Enemy';
 const FLUG_MS = 650;      // Flug der Kreatur ins Deck
@@ -32,32 +34,23 @@ function istZiel(engine, pi, inst) {
   if (ktrl === pi || !engine.opponentsOf(pi).includes(ktrl)) return false;
   const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
   if (!cd || !hasCardType(cd, 'Creature') || !engine.isChoosableAsCreature(inst, cd)) return false;
-  if (engine.isOmniImmune(inst, pi) || engine.controlIsLocked(inst) || engine.isCreatureImmune(inst, 'control_immune')) return false;
+  // „unaffected by all Spells" (Black-Thorn Dragon): die Quelle steht dabei, weil die Spielbarkeit VOR der Auflösung gefragt wird.
+  if (engine.isOmniImmune(inst, { name: CARD_NAME, owner: pi }, { sourceOwner: pi })) return false;
+  if (engine.controlIsLocked(inst) || engine.isCreatureImmune(inst, 'control_immune')) return false;
   // Beide Ziele müssen übernehmbar sein: „You can only control 1 …" (Cykyran War Counselor), „1 Gigantisaur je Hero", genug freie Zonen für ALLE Zonen einer Mehrzonen-Kreatur (Land Sharks, Turtle).
   if (engine.uebernahmeUnzulaessig(inst, pi) === 'only_control_1') return false;
-  return freieZonen(engine, pi, inst).length > 0;
+  return uebernahmeZonen(engine, pi, inst).length > 0;
 }
 
-/**
- * Freie Support Zones der Helden, die `pi` kontrolliert — auch dauerhaft übernommener in der Gegenspalte (`owner` = Brettseite), nicht nur geliehener: [{ owner?, heroIdx, slotIdx, label }].
- * Mit `inst`: nur Zonen, in die DIESE Kreatur übernommen werden kann (Gigantisaur-Riegel, Platz für Mehrzonen-Kreaturen).
- */
-function freieZonen(engine, pi, inst = null) {
-  const gs = engine.gs;
-  const out = [];
-  for (const { hero, physOwner, heroIdx } of engine.heroesControlledBy(pi)) {
-    if (!hero?.name || hero.hp <= 0 || (physOwner !== pi && engine.istTemporaerGesteuert(hero))) continue;
-    if (inst && (engine.uebernahmeUnzulaessig(inst, pi, physOwner, heroIdx) || engine.mehrzonenPlatzFehlt(inst, pi, physOwner, heroIdx))) continue;
-    for (let si = 0; si < kreaturZonenZahl(gs.players[physOwner]?.supportZones?.[heroIdx]); si++) {
-      const slot = gs.players[physOwner]?.supportZones?.[heroIdx]?.[si];
-      if (Array.isArray(slot) && slot.length === 0) out.push({ ...(physOwner !== pi ? { owner: physOwner } : {}), heroIdx, slotIdx: si, label: `${hero.name} — Slot ${si + 1}` });
-    }
+/** Findet dieser Held (Brettseite `hs`) zwei wählbare Ziele? Wahlsperren wie im Zielfenster (Thicket, Board of Kings, Perfect Disguise), außer der Wirker darf jedes Ziel wählen (Truth-Seeing Eye). */
+function hatZweiZiele(engine, pi, heroIdx, hs) {
+  let zs = engine.cardInstances.filter(c => istZiel(engine, pi, c));
+  if (!engine._sourceIgnoresTargetingRestrictions({ name: CARD_NAME, owner: pi, controller: pi, heroIdx, heroOwner: hs })) {
+    zs = zs.filter(c => !engine.kreaturWahlGesperrt(c, pi));
+    const offen = zs.filter(c => !(c.counters?.softUntargetable_by_opponent && c.counters.softUntargetable_by_opponent_pi === pi && !engine.nieUnzielbar(c)));
+    if (offen.length > 0) zs = offen;
   }
-  return out;
-}
-
-function zielListe(engine, pi) {
-  return engine.cardInstances.filter(c => istZiel(engine, pi, c));
+  return engine.kreaturenNachSpott(zs, pi, CARD_NAME, { min: 2, maxTotal: 2, genauNoetig: true }).length >= 2;   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 /** Wert einer Kreatur für die CPU (Stufe + HP). */
@@ -76,7 +69,11 @@ module.exports = {
   /** Grau, solange keine zwei übernehmbaren gegnerischen Kreaturen oder keine freie eigene Zone da ist. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return false;
-    return zielListe(engine, pi).length >= 2 && freieZonen(engine, pi).length > 0;
+    return engine.irgendeinHeld(pi, (heroIdx, hs) => hatZweiZiele(engine, pi, heroIdx, hs));   // jedes Ziel hat dabei schon eine Zone
+  },
+
+  canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
+    return !!engine && hatZweiZiele(engine, pi, heroIdx, engine.heldSeiteFuer(pi, heroIdx));
   },
 
   /** CPU: als Wirker die zwei stärksten Kreaturen wählen; als Gegner die schwächere hergeben. */
@@ -97,13 +94,15 @@ module.exports = {
       const pi = ctx.cardOwner;
       const ps = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
-      if (freieZonen(engine, pi).length === 0) { gs._spellCancelled = true; return; }
+
+      // „Choose 2 Creatures": sind es zwischen Aktivieren und Auflösen weniger als 2 geworden, fizzelt der Spell (gespielt, nicht abgebrochen; wie Loot the Leftovers, Entscheidung 176).
+      if (!hatZweiZiele(engine, pi, ctx.cardHeroIdx, ctx.cardHeroOwner ?? pi)) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'not_enough_targets', log: true }); return; }
 
       // ── 1. Der Wirker wählt zwei gegnerische Kreaturen ──
       const gewaehlt = await ctx.promptMultiTarget({
         side: 'enemy',
         types: ['creature'],
-        min: 2, max: 2,
+        min: 2, max: 2, genauNoetig: true,
         dealsDamage: false,
         title: CARD_NAME,
         description: 'Choose 2 Creatures your opponent controls. Your opponent gives you one of them; the other is shuffled back into its owner\'s deck.',
@@ -111,7 +110,7 @@ module.exports = {
         confirmClass: 'btn-warning',
         cancellable: true,
         dimUnmetCondition: true,
-        condition: (t) => istZiel(engine, pi, t.cardInstance),
+        condition: (t) => kopienVon(engine, t).some(i => istZiel(engine, pi, i)),   // Alice: zwei gleichnamige Creatures in einer Zone sind zwei Ziele
       });
       if (!gewaehlt || gewaehlt.length < 2) { gs._spellCancelled = true; return; }
       const insts = gewaehlt.map(t => t.cardInstance
@@ -137,7 +136,7 @@ module.exports = {
         _skipSurpriseCheck: true,
         _skipPostTargetReactions: true,
         ignoreUntargetable: true,
-        condition: (t) => insts.some(i => i === t.cardInstance),
+        condition: (t) => nurKopien(engine, t, i => insts.includes(i)),
       });
       let geben = abgabe?.[0]?.cardInstance;
       if (!geben || !insts.includes(geben)) {
@@ -147,7 +146,7 @@ module.exports = {
       const behalten = insts.find(i => i !== geben);
 
       // ── 3. Die gewählte geht an den Wirker ──
-      const frei = freieZonen(engine, pi, geben);
+      const frei = uebernahmeZonen(engine, pi, geben);
       let zone = frei[0];
       if (frei.length > 1) {
         const z = await ctx.promptZonePick(frei, {
@@ -158,15 +157,13 @@ module.exports = {
           cancellable: false,
           heroShortcut: false,
         });
-        if (z) zone = frei.find(f => (f.owner ?? pi) === (z.owner ?? pi) && f.heroIdx === z.heroIdx && f.slotIdx === z.slotIdx) || frei[0];
+        zone = gewaehlteZone(frei, z, pi) || frei[0];
       }
       const vorher = geben.controller ?? geben.owner;
       const nameGeben = geben.name;
       let uebernommen = false;
       if (zone && geben.zone === 'support' && (geben.controller ?? geben.owner) === vorher) {
-        const res = await engine.actionTransferCreature(geben, zone.owner ?? pi, zone.heroIdx, zone.slotIdx, {
-          sourceName: CARD_NAME, sourceOwner: pi, controller: pi,
-        });
+        const res = await uebernahmeAblegen(engine, pi, geben, zone, { sourceName: CARD_NAME, sourceOwner: pi });
         uebernommen = !!res?.success;
       }
 

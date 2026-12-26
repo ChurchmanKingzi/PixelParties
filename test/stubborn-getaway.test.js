@@ -61,11 +61,11 @@ test('Register: Negationen, Umleiter und Senker zählen — Status/Bewegung nich
   for (const n of ['Fireball', 'Cure', 'Juice', 'Healing Melody', 'Nasty Prank']) assert.equal(N.vereiteltAttackSpell(n), false, n);
 });
 
-test('Bedingung (Kette): Silence auf MEINEN Spell — ja; auf seinen eigenen, eigene Negation, schon negiert — nein', () => {
+test('Bedingung (Kette): Silence auf MEINEN Spell — ja, auch meine eigene Negation; auf seinen eigenen, schon negiert — nein', () => {
   const t = neu();
   assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 0)]), true);
   assert.equal(bed(t, [glied('Fireball', 0, { isInitialCard: true }), glied('Silence', 0)]), false, 'Spell des Gegners');
-  assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 1)]), false, 'eigene Negation');
+  assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 1)]), true, 'eigene Negation: darf ich zurücknehmen (Spielgestalter 24.12.2026)');
   assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Silence', 0, { negated: true })]), false, 'schon negiert');
   assert.equal(bed(t, [glied('Fireball', 1, { isInitialCard: true }), glied('Healing Melody', 0)]), false, 'keine Negation/Umleitung/Senkung');
   assert.equal(bed(t, []), false);

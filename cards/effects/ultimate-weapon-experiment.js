@@ -57,7 +57,7 @@ function kandidaten(engine, pi) {
   if (typeof engine.pileOutAllowed === 'function' && !engine.pileOutAllowed(pi, 'deck', {})) return new Map();
   const db = engine._getCardDB();
   const out = new Map();
-  for (const name of new Set(ps.mainDeck || [])) {
+  for (const name of [...new Set(ps.mainDeck || [])].sort((a, b) => a.localeCompare(b))) {   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
     if (db[name]?.cardType !== 'Ascended Hero') continue;
     const wirte = engine.heroesControlledBy(pi)
       .filter(({ physOwner, heroIdx: hi }) => bedingungErfuellt(engine, pi, hi, name, physOwner))
@@ -130,6 +130,13 @@ module.exports = {
         // ── ZUSAGEPUNKT: ab hier sieht der Gegner die Karte ──
         gs._holdCardReveal = false;
         engine._firePendingCardReveal();
+
+        // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): kein Aufstieg, die Karte bleibt im Deck, der Zug geht weiter
+        if (await engine.heroNonDamageEffectBlocked(heroOwner, heroIdx, 'ascend', { sourceOwner: pi, source: CARD_NAME })) {
+          engine.log('ultimate_weapon_experiment', { player: ps.username, card: name, ok: false });
+          engine.sync();
+          return;
+        }
 
         const res = await engine.performAscension(pi, heroIdx, name, -1, {
           fromDeck: true, skipChain: true, source: CARD_NAME,

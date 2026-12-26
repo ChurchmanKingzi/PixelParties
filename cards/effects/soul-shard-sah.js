@@ -58,7 +58,7 @@ const {
   soulShardEffectActivates_FromNecromancy,
   markSoulShardEffectFired,
 } = require('./_soul-shards-shared');
-const { isSummonablePileCreature, hasCardType } = require('./_hooks');
+const { isSummonablePileCreature, hasCardType, jeNameEinmal } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { hatOnSummonText } = require('./_summon-eligibility');
 
@@ -159,6 +159,7 @@ module.exports = {
       // different Creatures.
       const pick = await engine.promptGeneric(pi, {
         type: 'cardGalleryMulti',
+        stapelFrei: true,   // die gewählten Creatures bleiben in der Ablage: Ablage-Sperren gelten nicht
         cards: gallery,
         title: CARD_NAME,
         description: `Choose up to ${MAX_PICKS} Creatures with different names from your discard pile. Soul Shard Sah resolves each of their on-summon effects as if they were its own.`,
@@ -166,14 +167,14 @@ module.exports = {
         cancellable: true,
         alwaysConfirmable: true,
         selectCount: MAX_PICKS,
-        minSelect: 0,
+        minSelect: 0, distinctNames: true,
         maxTotal: MAX_PICKS,
       });
       if (!pick || pick.cancelled) return;
       // `promptGeneric` returns `selectedCards` as an array of plain
       // string names for `cardGalleryMulti`. The gallery was deduped
       // by name above, so `chosenNames` is already distinct.
-      const chosenNames = (pick.selectedCards || []).filter(Boolean);
+      const chosenNames = jeNameEinmal((pick.selectedCards || []).filter(Boolean));
       if (chosenNames.length === 0) return;
 
       const inst = ctx.card;

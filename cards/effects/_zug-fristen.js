@@ -67,7 +67,7 @@ function fristenNachSkip(engine, S, Ts) {
       // Unreasonable Anger (10.11.): „The next damage the user deals to a single target during your next turn …" — `buffs.unreasonable_anger.fenster[].runde` = GENAU dieser Zug
       // (Zeitfenster des Bonus). Fällt der Zug aus, rückt das Fenster auf den nächsten echten eigenen Zug (der Ablauf des Buffs, `expiresAtTurn`, steht oben im Standard-Stempel).
       for (const f of (hero.buffs?.unreasonable_anger?.fenster || [])) wert(f, 'runde');
-      for (const s of Object.values(hero.statuses || {})) { stempel(s); if (s && typeof s === 'object') stempel(s._fremd); }
+      for (const s of Object.values(hero.statuses || {})) { stempel(s); if (s && typeof s === 'object') { stempel(s._fremd); stempel(s._danach); } }
       // Nasty Prank (24.10.): jeder gesperrte Name trägt seine eigene Frist (`statuses.pranked.names[Name]`, ENDE des nächsten gegnerischen Zuges).
       for (const e of Object.values(hero.statuses?.pranked?.names || {})) stempel(e);
       for (const g of (hero._tempAtkGrants || [])) stempel(g);
@@ -79,6 +79,7 @@ function fristenNachSkip(engine, S, Ts) {
       forcesTargeting(hero);
       // Zielregeln einer Karte, die nicht mehr auf dem Brett liegt (Stealthy Pursuit: „until the end of your next turn"; Dive Down: dieser Zug).
       for (const b of (hero._targetBlockers || [])) wert(b, 'untilTurn');
+      wert((hero._fernVakant?.snap || hero)._thronForm, 'bis');   // ???, the Throne Robber: Pflicht-Abstieg am Ende des Gegnerzugs
     }
     // MOE Shield: „you cannot draw cards until the end of your next turn" — `drawLockedUntilTurn` = Zug, an dessen ENDE die Sperre fällt.
     wert(ps, 'drawLockedUntilTurn');
@@ -87,13 +88,13 @@ function fristenNachSkip(engine, S, Ts) {
     // Perilous Journey: „During your next turn, you may Ascend …" — Fenster = GENAU dieser Zug.
     for (const g of Object.values(ps._handAscensionGrants || {})) wert(g, 'turn');
   }
-  for (const f of (gs._amzFenster || [])) stempel(f);   // Anti Magic Zone: Fenster neu beschworener Helden (gleiche Frist wie der Status)
+  for (const f of (gs._amzFenster || [])) stempel(f);   // Anti Magic Zone: Null Zone & Co.: Fenster für alles, was neu ins Spiel kommt (gleiche Frist wie der Status)
 
   /** Spott einer Kreatur/eines Helden: `forcesTargeting_untilTurn` = letzter Zug, in dem er gilt (Hardy Slime: bis zum BEGINN des nächsten eigenen Zuges). */
   function forcesTargeting(obj) {
     if (!obj || typeof obj.forcesTargeting_untilTurn !== 'number') return;
     const c = obj.forcesTargeting_fristBeginn ? obj.forcesTargeting_untilTurn + 1 : obj.forcesTargeting_untilTurn;
-    if (betrifft(c)) { obj.forcesTargeting_untilTurn += 2; n++; }   // engine-direkt-ok: Fristverschiebung eines übersprungenen Zuges (Buchhaltung)
+    if (betrifft(c)) { obj.forcesTargeting_untilTurn += 2; if (obj.forcesTargeting_abZug != null) obj.forcesTargeting_abZug += 2; n++; }   // engine-direkt-ok: Fristverschiebung eines übersprungenen Zuges (Buchhaltung)
   }
 
   for (const inst of engine.cardInstances) {
@@ -106,12 +107,6 @@ function fristenNachSkip(engine, S, Ts) {
     }
     // Geliehene Identitäten (Throne Robber, Open Invitation, ???, the Shapeshifter, Future Tech): `_identityExpiresTurn` = Zug, an dessen ENDE sie enden.
     wert(c, '_identityExpiresTurn');
-    // Anti Magic Zone: Fenster an der Ablage-Instanz (Kreaturen, die später auf das Brett kommen).
-    if (typeof c._amzExpiresAtTurn === 'number' && typeof c._amzExpiresForPlayer === 'number') {
-      const s = { expiresAtTurn: c._amzExpiresAtTurn, expiresForPlayer: c._amzExpiresForPlayer };
-      stempel(s);
-      c._amzExpiresAtTurn = s.expiresAtTurn;
-    }
     // Resilient Monkee: „Any damage … until the start of your next turn is negated" — gilt, solange gs.turn < Stempel (= Beginn des Zuges `Stempel`).
     wert(c, '_monkeeShieldUntilTurn');
   }

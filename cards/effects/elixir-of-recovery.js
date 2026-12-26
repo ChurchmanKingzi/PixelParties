@@ -84,6 +84,8 @@ function getOwnTargetsWithStatuses(gs, pi, engine) {
 }
 
 module.exports = {
+  // Unter einer Hand-Sperre bleibt das Heilen der Statuseffekte: nicht ausgrauen (der Loader hielte die Karte sonst für eine reine Zieh-Karte).
+  blockedByHandLock: false,
   isPotion: true,
 
   canActivate(gs, pi, engine) {
@@ -95,15 +97,13 @@ module.exports = {
   },
 
   targetingConfig(gs, pi) {
-    // maxTotal = number of own targets with cleansable statuses (so
-    // "any number of targets" up to all eligible ones).
     return {
       title: 'Elixir of Recovery',
       description: 'Choose any of your targets. You will pick which status effects to remove from each.',
       confirmLabel: '💧 Cleanse',
       confirmClass: 'btn-success',
       cancellable: true,
-      maxTotal: 6, // generous upper bound; UI just shows the count
+      maxTotal: 99,   // „any number of targets"
       minRequired: 1,
     };
   },

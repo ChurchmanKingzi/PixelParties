@@ -17,6 +17,9 @@ const fs = require('fs');
 const path = require('path');
 const { loadCardEffect } = require('./_loader');
 
+/** Einschlag des Phönix (`PHOENIX_MS` in public/app-fx-139.jsx): so lange wartet das Skript nach dem Abschuss. */
+const TREFFER_MS = 860;
+
 /** Untertypen, die der Folgezauber haben darf (wie Demon's Gate): Reaction/Surprise nie. */
 const ERLAUBTE_UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
 
@@ -40,7 +43,7 @@ module.exports = {
       const ps = gs.players[pi];
       const heroIdx = ctx.cardHeroIdx;
       const hero = ctx.attachedHero || ps.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // ── Phase 1: Deal 200 damage to any target ──
       const target = await ctx.promptDamageTarget({
@@ -66,23 +69,15 @@ module.exports = {
       engine._broadcastEvent('play_zone_animation', { type: 'flame_strike', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1 });
       await engine._delay(200);
 
-      // Fire phoenix projectile. The bird emoji's natural orientation
-      // faces LEFT on every major font/emoji set; `baseAngle: 180`
-      // pre-rotates the visual so the beak ends up leading along the
-      // src→tgt vector (which the renderer applies on top of the
-      // base offset).
-      engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx,
-        targetOwner: tgtOwner, targetHeroIdx: tgtHeroIdx,
-        targetZoneSlot: tgtZoneSlot,
-        emoji: '🐦‍🔥', duration: 500,
-        baseAngle: 180,
+      // Der Phönix steigt auf, dreht eine Schleife und stößt aufs Ziel (app-fx-139, aus dem Werbefilm); der Schaden fällt mit dem Einschlag.
+      engine._broadcastEvent('play_phoenix_cannon', {
+        from: { owner: ctx.cardHeroOwner ?? pi, heroIdx, zoneSlot: -1 },
+        to: { owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtZoneSlot ?? -1 },
       });
-      await engine._delay(400);
+      await engine._delay(TREFFER_MS);
 
       // Impact explosion on target
       engine._broadcastEvent('play_zone_animation', { type: 'flame_engulf', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtZoneSlot !== undefined ? tgtZoneSlot : -1 });
-      await engine._delay(200);
 
       // Deal 200 damage
       if (target.type === 'hero') {
@@ -113,7 +108,8 @@ module.exports = {
       // ── Phase 2: Bonus spell cast ──
       // Check hero is still alive and capable
       if (hero.hp <= 0) return;
-      if (hero.statuses?.frozen || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (hero.statuses?.frozen || hero.statuses?.stunned || engine.heroAbilityLevelsBlanked(ctx.cardHeroOwner ?? pi, heroIdx)) return;
+      await engine.zahleOffeneWisdom(pi);   // die Kanone selbst zahlt zuerst: eine ihrer Abwurfkarten ist sonst noch als Folgezauber spielbar
 
       // ★ W16g (S03-15): der Folgezauber IST eine Zusatzaktion („as an additional Action“) — Mission of the Light Brigade und Duigno
       // („You cannot perform any OTHER additional Actions“) sperren ihn wie jeden Sofort-Guss (`kannSofortWirken`, Chaos Diamond …).
@@ -133,7 +129,7 @@ module.exports = {
 
       const eligibleSpells = [];
       const seen = new Set();
-      for (let i = 0; i < (ps.hand || []).length; i++) {
+      for (const i of engine._handIndizesOhneAufloesende(ps)) {   // nicht die gerade auflösende(n) Kanone(n)
         const cardName = ps.hand[i];
         if (seen.has(cardName)) continue;
         if (engine.handEinsatzGesperrt(pi, cardName)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
@@ -215,7 +211,7 @@ module.exports = {
       // `_castSpellImmediately` mit `alsZusatzaktion`: Auftritt, Flug in die
       // Ablage, afterSpellResolved und die Meldung als ausgefuehrte Aktion
       // (Madame, Bleeding …) kommen von dort.
-      const handIdx = ps.hand.indexOf(bonusSpellName);
+      const handIdx = engine.handkopieMitStufe(pi, bonusSpellName, { maxStufe: 1 });   // die Kopie, die „level 1 or lower" ist (Divine Gift of Magic senkt genau eine)
       if (handIdx < 0) return;
       const bonusRes = await engine._castSpellImmediately(pi, heroIdx, bonusSpellName, {
         fromZone: 'hand', pool: ps.hand, poolIndex: handIdx,

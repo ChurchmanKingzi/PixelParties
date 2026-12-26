@@ -7,6 +7,7 @@
 // ═══════════════════════════════════════════
 
 const { drawWouldBeBlocked } = require('./_draw-block-shared');
+const { andereHandIndizes } = require('./_hand-resolve');
 
 module.exports = {
   // Z6 (S03-24): der Zug ist der EINZIGE Nutzen - unter Hand-/Zieh-Sperre nicht spielbar (Praezedenz Brilliant Idea)
@@ -14,19 +15,13 @@ module.exports = {
   blockedByHandLock: true,
   blockedByDrawLock: true,
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
-    const hand = gs.players[pi]?.hand || [];
-    const drawCount = 7 - (hand.length - (hand.includes('Supply Chain') ? 1 : 0));
-    return !drawWouldBeBlocked(engine, pi, drawCount);
+    return !drawWouldBeBlocked(engine, pi, 7 - andereHandIndizes(gs.players[pi], 'Supply Chain').length);
   },
 
-  // ★ v1288: spielbar nur, wenn danach wirklich gezogen wird. Liegt eine
-  // Supply Chain in der Hand, zaehlt sie dort mit (daher < 8). Liegt KEINE
-  // in der Hand, kann sie nur aus der Creation Zone kommen (True Fairy
-  // Crestina) — dann zaehlt sie nicht mit, und die Hand muss unter 7 sein.
-  // Vorher war sie dort mit 7 Handkarten spielbar und zog nichts.
+  // ★ v1288: spielbar nur, wenn danach wirklich gezogen wird — die Handkopie selbst zählt nicht mit; aus Crestinas Vorrat gespielt
+  // zählen alle Handkarten (auch eine zweite Supply Chain).
   spellPlayCondition(gs, pi) {
-    const hand = gs.players[pi]?.hand || [];
-    return hand.includes('Supply Chain') ? hand.length < 8 : hand.length < 7;
+    return andereHandIndizes(gs.players[pi], 'Supply Chain').length < 7;
   },
 
   hooks: {
@@ -64,9 +59,9 @@ module.exports = {
 
       // Animated multi-draw — paces each card and settles the last
       // one before Supply Chain itself heads to the discard pile.
-      await ctx.drawCardsAnimated(pi, drawCount);
+      const gezogen = await ctx.drawCardsAnimated(pi, drawCount, { bis: 7 });
 
-      engine.log('supply_chain', { player: ps.username, drawn: drawCount });
+      engine.log('supply_chain', { player: ps.username, drawn: gezogen?.length || 0 });
       engine.sync();
     },
   },

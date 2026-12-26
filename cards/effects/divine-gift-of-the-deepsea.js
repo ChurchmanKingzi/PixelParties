@@ -51,6 +51,7 @@ function getOwnControlledCreatureInsts(engine, pi) {
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
     if (isArtifactCreature(cd)) continue;   // „same or lower level": kein Level (Als Ruling 9.10.)
+    if (engine.isTokenCard(inst)) continue;   // kommt nie auf die Hand: „If you do" ist unerfüllbar, der eine Divine Gift der Partie wäre verschenkt
     out.push(inst);
   }
   return out;
@@ -67,15 +68,16 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName, bounced 
   const cardDB = engine._getCardDB();
   const seen = new Map();
   const tryAdd = (cn, source) => {
-    if (seen.has(baseCardName(cn))) return;
+    const schluessel = `${baseCardName(cn)}|${source}`;   // gleicher Name in Deck und Hand = zwei Einträge („Mehrere Quellen = ein Picker", CARD_API)
+    if (seen.has(schluessel)) return;
     if (excludeName && baseCardName(cn) === baseCardName(excludeName)) return;   // v876
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) return;
     if (hasCardType(cd, 'Token') || cd.subtype === 'Token') return;
-    const lvl = engine.effectiveCardLevel(cd, pi);
+    const lvl = engine.kreaturStufeIn(pi, cn, source);
     if (lvl > maxLevel) return;
     if (!ersatzErlaubt(engine, pi, cn, bounced, { ausDeck: source === 'deck' })) return;
-    seen.set(baseCardName(cn), { name: cn, source, level: lvl });
+    seen.set(schluessel, { name: cn, source, level: lvl });
   };
   // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): unter Knight of Kings [B] darf nichts das Deck verlassen — die Quelle „Deck" ist dann zu (früher angeboten, die Entnahme scheiterte danach).
   if (!deckAusgangGesperrt(engine, pi)) for (const cn of (ps.mainDeck || [])) tryAdd(cn, 'deck');
@@ -83,7 +85,7 @@ function buildReplacementGallery(engine, ps, pi, maxLevel, excludeName, bounced 
   for (const cn of engine.handUndVorratListe(pi)) tryAdd(cn, 'hand');
   return [...seen.values()].sort(
     (a, b) => (a.level - b.level) ||   // stufe-ok: a.level = wirksame Stufe der Kreatur
-    a.name.localeCompare(b.name)
+    a.name.localeCompare(b.name) || a.source.localeCompare(b.source)
   );
 }
 
@@ -106,6 +108,7 @@ function getValidBounceTargets(engine, pi) {
   // W20b (Al, 20.10.2026: Opfer-Zonen-Regel für jede Beschwörung/Platzierung, die über das Entfernen EINER Karte eine Zone freimacht):
   // der Ersatz kommt in die Zone der Kreatur - nur Zonen, die ihre Rückgabe leert (kein Alice-Stapel; „1 pro Spiel" nicht für ein Fizzle verbrennen).
   return getOwnControlledCreatureInsts(engine, pi)
+    .filter(inst => !inst.counters?.untargetable_all)   // Thicket: nicht wählbar — also auch nicht spielbar, wenn sie die einzige ist
     .filter(inst => engine.zoneFreiNachKostenzahlung(engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot, inst))
     .filter(inst => hasValidReplacement(engine, ps, pi, inst));
 }
@@ -185,9 +188,9 @@ module.exports = {
       const bounceRes = await returnSupportCreatureToHand(
         engine, bouncedInst, 'Divine Gift of the Deepsea', { sourceOwner: pi }
       );
-      if (!bounceRes?.returned) {
-        // Cardinal-immune or similar absolute block — refund.
-        gs._spellCancelled = true;
+      if (!bounceRes?.aufHand) {   // „If you do": auch gelöscht statt zurückgekehrt (Ankhota, Bottomless Sand Hole, Vampire on Fire)
+        // Geschützt oder im Schutzfenster negiert: gespielt und wirkungslos, kein Abbruch (die Karte ist verbraucht).
+        engine.sync();
         return;
       }
 
@@ -230,26 +233,23 @@ module.exports = {
         return;
       }
       const repCd = cardDB[repName];
-      if (!repCd || !isSummonablePileCreature(repCd)
-          || engine.effectiveCardLevel(repCd, pi) > bouncedLevel) {
+      const repOrt = (gallery.find(e => e.name === repName && e.source === replacementPick.source) || gallery.find(e => e.name === repName))?.source;   // die gewählte Kopie, nie eine andere
+      if (!repOrt || !repCd || !isSummonablePileCreature(repCd)
+          || engine.kreaturStufeIn(pi, repName, repOrt) > bouncedLevel) {
         engine.sync();
         return;
       }
 
       // Pop the chosen card from its source pile.
-      // Deck zuerst (Stapel-Schicht, mischt), sonst Hand.
-      const _taken_deckIdx = await engine.deckEntnahme(ps,  repName, { source: 'Divine Gift of the Deepsea', shuffle: true });   // v820: Stapel-Schicht
+      const _taken_deckIdx = repOrt !== 'deck' ? null : await engine.deckEntnahme(ps,  repName, { source: 'Divine Gift of the Deepsea', shuffle: true });   // v820: Stapel-Schicht
+      if (repOrt === 'deck' && !_taken_deckIdx) { engine.sync(); return; }
       if (!_taken_deckIdx) {
         const repQuelle = engine._rxQuelleFuer(ps, repName);   // Hand oder Crestinas Vorrat
         if (!repQuelle) { engine.sync(); return; }
         // Untrack the matching hand instance so the support track is clean (Vorratskarten raeumt `rxNimm` selbst ab).
-        if (!repQuelle.ausVorrat) {
-          const handInst = engine.cardInstances.find(c =>
-            c.owner === pi && c.zone === 'hand' && c.name === repName
-          );
-          if (handInst) engine._untrackCard(handInst.id);
-        }
         engine.rxNimm(ps, repQuelle);
+        const handInst = repQuelle.ausVorrat ? null : engine.entnommeneHandinstanz(pi, repName);
+        if (handInst) engine._untrackCard(handInst.id);
       }
 
       // ── Step 4: place into the bounced creature's slot ──

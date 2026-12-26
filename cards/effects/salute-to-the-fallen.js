@@ -19,10 +19,9 @@
 //    d.h. auch solche, die unterwegs in den Deleted-Stapel umgelenkt
 //    wurden: „among those cards" meint die fuenf gesendeten Karten,
 //    nicht ihren Landeplatz.
-//  · Hat das Deck weniger als 5 Karten, werden alle gesendet; ein
-//    leeres Deck ergibt 0 Kreaturen und 0 Ziehungen — der Spell ist
-//    trotzdem spielbar (kein `canPlayCard`-Gate; Al bindet Spells
-//    nicht an „muss etwas bewirken").
+//  · Hat das Deck weniger als 5 Karten, werden alle gesendet; bei
+//    LEEREM Deck kann der Spell nichts tun und ist nicht spielbar
+//    (wie Dead Guardian und die Suchkarten).
 //  · Ziehen mit `actionDrawCardsAnimated` in EINEM Zug (2 × Anzahl),
 //    Hand-Limit-Behandlung kommt von dort.
 // ═══════════════════════════════════════════
@@ -35,6 +34,7 @@ const DRAW_PER_CREATURE = 2;
 
 module.exports = {
   blockedByPileLock: true,   // Knight of Kings [B]: aus dem Deck kommt nichts → unspielbar statt wirkungslos
+  spellPlayCondition: (gs, pi) => (gs.players[pi]?.mainDeck || []).length > 0,
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;

@@ -131,11 +131,11 @@ module.exports = {
       await engine.addHeroStatus(target.owner, target.heroIdx, 'stunned', {
         // `appliedByCard` ausdruecklich: ausgeloest ueber War Council Gathering Place waere die laufende Effektquelle sonst die Area,
         // und der Schutz „Schaden = 0" (`isShielded`) griffe nicht.
-        duration: STUN_TURNS, appliedBy: pi, appliedByCard: CARD_NAME,
+        duration: STUN_TURNS, renew: true, appliedBy: pi, appliedByCard: CARD_NAME,   // schon Stunned: der längere Timer gilt, der Schadensschutz kommt dazu (wie Cardinal Beast Baihu)
       });
     } else if (target.cardInstance) {
       const applied = await engine.applyCreatureStatus(target.cardInstance, 'stunned', {
-        sourceOwner: pi, duration: STUN_TURNS, source: CARD_NAME,
+        sourceOwner: pi, duration: STUN_TURNS, renew: true, source: CARD_NAME,
       });
       if (!applied) return false;
     } else {

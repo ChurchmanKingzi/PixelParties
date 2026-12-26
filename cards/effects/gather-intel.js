@@ -98,7 +98,8 @@ async function zusatzaktionKlaeren(engine, pi, heroIdx) {
   // wurde eine zweite Aktion gebucht. Jetzt: „Additional" = Zusatzaktion mit Sperre, die Hauptaktion zahlt nicht (`_spellFreeAction`,
   // `freiwilligeZusatzaktion`); „Spend an Action" = die Hauptaktion zahlt, keine Sperre. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno
   // Zusatzaktionen: keine Frage, keine Sperre.
-  if ((gs.currentPhase || 0) === 3 && !gs._immediateActionContext && gs._spellWasInherent !== true) {
+  // Ebenso, wenn ein anderer Effekt sie wirkt (Coffee, Time Distortion, Friedhelm …): er stellt die Action.
+  if (!engine.zahltEigeneZusatzaktion(pi, CARD_NAME)) {
     if (!ZusatzaktionKosten.hauptaktionsFall(engine, pi, heroIdx, CARD_NAME)) return false;
     const w = await frage();
     if (w?.optionId === 'regular') return false;
@@ -214,7 +215,7 @@ module.exports = {
           { id: 'draw', label: 'They draw 2 cards', offen: !ziehenGesperrt(engine, pi, 2) },
         ], {
           title: CARD_NAME,
-          _giPhase: 'decide',
+          _giPhase: 'decide', gerrymanderEligible: true,
           description: `${ps.username} looked at your hand and chose ${name}. Add it to ${ps.username}'s hand, or let ${ps.username} draw 2 cards?`,
           showCard: name,
           cancellable: false,

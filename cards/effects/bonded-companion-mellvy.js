@@ -21,14 +21,14 @@ module.exports = companionSpell({
   ability: 'Alchemy',
   hooks: {
     afterDrawBatch: async (ctx) => {
-      if (ctx.deckType !== 'potion') return;
+      if (ctx.deckType !== 'potion' && !ctx.potionAnzahl) return;   // `potionAnzahl`: der Effekt zog aus beiden Decks (Leadership, Horn in a Bottle)
       if (ctx.playerIdx !== ctx.cardOwner) return;
       if (!frei(ctx, USE_KEY)) return;
 
       const engine = ctx._engine;
       const ps = engine.gs.players[ctx.cardOwner];
       if (!ps || (ps.potionDeck || []).length === 0) return;
-      if (ps.handLocked || ps.drawLocked || ps.potionDrawBanned) return;
+      if (require('./_draw-block-shared').potionZugGesperrt(engine, ctx.cardOwner)) return;
 
       const ja = await ctx.promptConfirmEffect({
         title: CARD_NAME,

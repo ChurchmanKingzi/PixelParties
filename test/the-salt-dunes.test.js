@@ -133,6 +133,7 @@ test('Ausspielen ohne Area, Kosten bezahlt: 50 Schaden an ALLEN eigenen Zielen (
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []];
   t.gs._spellWasInherent = true;   // als Zusatzaktion klassifiziert (server.js), nicht über die Hauptaktion
+  t.e.spielBezahlungSetzen(0, CARD, 'inhaerent');
   const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
   const c0 = t.e.creatureCurrentHp(t.neuC);
   const ctx = t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 });
@@ -148,6 +149,7 @@ test('Ausspielen: die Karte erscheint in der Area-Zone, sobald der Salzsturm ang
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []];
   t.gs._spellWasInherent = true;   // als Zusatzaktion klassifiziert (server.js), nicht über die Hauptaktion
+  t.e.spielBezahlungSetzen(0, CARD, 'inhaerent');
   const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
   const reihenfolge = [];
   const origPlace = t.e.placeArea.bind(t.e);
@@ -162,6 +164,7 @@ test('Ausspielen: die Karte erscheint in der Area-Zone, sobald der Salzsturm ang
 test('Ausspielen ohne Area, Kosten abgelehnt, keine freie Aktion: Spielen wird abgebrochen', async () => {
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []]; t.gs.currentPhase = 2;   // Main Phase: keine reguläre Aktion
+  t.e.spielBezahlungSetzen(0, CARD, 'inhaerent');
   t.e.promptGeneric = async () => false;
   const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
   await S.hooks.onPlay(t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 }));
@@ -174,6 +177,7 @@ test('Ausspielen ohne Area, Kosten abgelehnt, Action Phase: normale Aktion zahlt
   const t = neu({ area0: false });
   t.gs.areaZones = [[], []];
   t.gs._spellWasInherent = true;   // als Zusatzaktion klassifiziert (server.js), nicht über die Hauptaktion
+  t.e.spielBezahlungSetzen(0, CARD, 'inhaerent');
   t.e.promptGeneric = async () => false;
   const inst = t.e._trackCard(CARD, 0, 'hand', -1, -1);
   await S.hooks.onPlay(t.e._createContext(inst, { cardZone: 'hand', playedCard: inst, cardOwner: 0, cardHeroIdx: 0 }));

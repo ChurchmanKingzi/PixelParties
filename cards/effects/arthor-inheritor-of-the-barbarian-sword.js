@@ -67,7 +67,7 @@ module.exports = {
     const { clearArmedArrows } = require('./_arrows-shared');
 
     // Set up damage log (needed for afterSpellResolved target tracking)
-    gs._spellDamageLog = [];
+    const protokollZurueck = engine.eigenesZielprotokoll(ctx.card.name);
 
     // Prompt for any target
     // ★ W36a (Al, 22.10.2026): „Negierter Treffer: ja, definitiv" — wird der Treffer im Zielfenster NEGIERT (Invisibility Cloak, Schutzkarten …), ist der Effekt für die Runde verbraucht (Einmal-Stempel bleibt, Rückgabe `true`) und zählt als gespielte Attack (Muster Alice); ein Abbruch des Spielers bleibt ein Abbruch.
@@ -84,13 +84,13 @@ module.exports = {
     });
 
     if (negiert) {
-      delete gs._spellDamageLog;
+      protokollZurueck();
       await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: CARD_NAME });
       engine.sync();
       return true;
     }
     if (!target) {
-      delete gs._spellDamageLog;
+      protokollZurueck();
       return false;
     }
 
@@ -126,14 +126,16 @@ module.exports = {
         });
         await engine._delay(500);
 
+        // je Einsatz eine NEUE Quelle: an der bleibenden Heldeninstanz bliebe „Attack schon gemeldet" stehen, ab dem zweiten Einsatz hörte sie niemand mehr
+        const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx, ...(feld !== pi ? { heroOwner: feld } : {}) };
         if (target.type === 'hero') {
           const tgtHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
           if (tgtHero && tgtHero.hp > 0) {
-            await ctx.dealDamage(tgtHero, DAMAGE, 'attack');
+            await engine.actionDealDamage(quelle, tgtHero, DAMAGE, 'attack');
           }
         } else if (target.cardInstance) {
           await engine.actionDealCreatureDamage(
-            { name: CARD_NAME, owner: pi, heroIdx, ...(feld !== pi ? { heroOwner: feld } : {}) },
+            quelle,
             target.cardInstance, DAMAGE, 'attack',
             { sourceOwner: pi, canBeNegated: true },
           );
@@ -146,7 +148,7 @@ module.exports = {
     // (engine handles), but skip damage-side cleanup.
     // ★ v1328: auch gefizzelt (Arthor waehrend der Kette handlungsunfaehig).
     if (attackResult?.negated || attackResult?.fizzled) {
-      delete gs._spellDamageLog;
+      protokollZurueck();
       await clearArmedArrows(engine, pi);
       return true;
     }
@@ -157,7 +159,7 @@ module.exports = {
     for (const t of (gs._spellDamageLog || [])) {
       if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
     }
-    delete gs._spellDamageLog;
+    protokollZurueck();
 
     // Fire afterSpellResolved as an Attack so reactive equips trigger
     // (Vampiric Sword's lifesteal, Legendary Sword's summon grant, …).

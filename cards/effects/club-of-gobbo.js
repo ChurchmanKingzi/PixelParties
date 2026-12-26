@@ -33,6 +33,8 @@
 //  Erlaubnis, keine Grundregel.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Club of Gobbo';
 const ATK_BONUS = 30;
 
@@ -53,6 +55,7 @@ module.exports = {
   },
 
   activeIn: ['support'],
+  hookPriority: { beforeDamage: 1, beforeCreatureDamageBatch: 1 },   // Stempel vor den Schilden (Chuck, Inya …), egal wer am Zug ist — wie Ida
   // ★ Als Ruling (Al 26.10.): „Club of Gobbo macht Hydra Blood Arrow für seinen Träger unbenutzbar, ja" — unreduzierbarer Attack-Schaden kann Hydra Blood Arrow nicht aktivieren, auch
   // nicht die des Trägers selbst (die Engine-Sperre kennt keine Seiten). Der Träger gilt schon im Arrows-Fenster (vor der Zielwahl) als Quelle (`engine._attackSchadenUnreduzierbar`);
   // die Klammer selbst setzen weiter die Hooks unten gegen Ziele der Gegenseite (dort auch die Marke `_unreduzierbar` für den Treffer).
@@ -74,10 +77,7 @@ module.exports = {
 
     /** Abgelegt, zerstoert, umgehaengt: Bonus zurueck. */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner)   // Styx 28.9.: Brettseite
-        || ctx.fromHeroIdx !== ctx.card.heroIdx
-        || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 
@@ -100,7 +100,7 @@ module.exports = {
       // eigener Rueckstoss bleibt minderbar — „eigen" nach Kontrolle (Styx 28.9.)
       if (ctx._engine.heroSideOf(zielSeite, ctx.target) === ctx.cardOwner) return;
 
-      ctx.lockReduction();
+      ctx.lockReduction({ ganz: true });
       ctx.setFlag('cannotBeNegated', true);
       ctx.setFlag('_unreduzierbar', true);   // QUELLEN-seitig unreduzierbar (Hydra Blood Arrow nullt diesen Treffer nicht)
     },
@@ -114,7 +114,7 @@ module.exports = {
         if (!e.inst) continue;
         if ((e.inst.controller ?? e.inst.owner) === ctx.cardOwner) continue;
 
-        e.cannotBeReduced = true;
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });
         e.canBeNegated = false;
         e._unreduzierbar = true;   // QUELLEN-seitig unreduzierbar (Hydra Blood Arrow nullt diesen Treffer nicht)
       }

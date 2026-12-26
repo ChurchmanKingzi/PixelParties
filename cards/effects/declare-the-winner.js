@@ -19,8 +19,8 @@
 //  · Schon BESIEGTE Helden (Spielgestalter 2.12.) werden nicht noch einmal geopfert, sondern nur gelöscht: sie bringen WEDER Max-HP NOCH Zonen; ihre Kreaturen dürfen trotzdem umziehen.
 //  · „Additional HP equal to the combined max HP": Max-HP UND aktuelle HP des Nutzers steigen um die Summe der Max-HP der tatsächlich geopferten Helden (gelesen VOR dem Opfer;
 //    `increaseMaxHp`, Deckel `maxHpCapped` gilt).
-//  · „2 additional Support Zones per Hero sacrificed": je 2 Zonen mehr beim Nutzer (`addIslandZones`, dieselbe Engine-Mechanik wie Flying Island in the Sky: Zonen rechts/links
-//    neben den drei Grundzonen). Nach Engine-Stand nehmen diese Zusatzzonen nur Creatures auf. Entfernt eine Flying Island später ihre 2 Zonen, trifft das die rechtesten.
+//  · „2 additional Support Zones per Hero sacrificed": je 2 Zonen mehr beim Nutzer (`addIslandZones`, `voll`): vollwertige Support Zones für alles — Creatures,
+//    Ausrüstung, Attachments … (Spielgestalter 24.12.2026), anders als die Inselzonen von Flying Island. Sie liegen direkt hinter den Grundzonen; eine Flying Island nimmt nur ihre eigenen mit.
 //  · „You may then move any number of Creatures": die Kreaturen, die in den Support Zones der gelöschten Helden stehen geblieben sind, dürfen einzeln in freie Support Zones
 //    des Nutzers versetzt werden (inklusive der neuen). Auswahl je Kreatur mit Abbrechen = fertig; bei genau einer freien Zone ohne Rückfrage. Es gelten die Versetz-Sperren
 //    der Engine (`kreaturVersetzenGesperrt`, Schutzfenster `kreaturBetroffen`). Nicht Versetztes bleibt, wo es steht.
@@ -78,6 +78,7 @@ async function versetze(engine, pi, inst, hs, heroIdx, si) {
   engine._broadcastEvent('creature_zone_move', { owner: aSeite, heroIdx: sH, zoneSlot: sS });
   engine.zoneEntnehmen(ps, sH, sS, inst.name, { index: sIdx });
   engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
+  engine.mehrzonenRaeumen(inst);      // Land Sharks, Populated Island Turtle: ihre übrigen Zonen gehen mit
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: aSeite, sourceHeroIdx: sH, sourceZoneSlot: sS,
     targetOwner: hs, targetHeroIdx: heroIdx, targetZoneSlot: si,
@@ -185,7 +186,7 @@ module.exports = {
       let gewonnen = 0;
       if (geopfert > 0) {
         gewonnen = engine.increaseMaxHp(user, summeMaxHp, { sourceOwner: pi, source: CARD_NAME });
-        engine.addIslandZones(hs, heroIdx, ZONEN_JE_HELD * geopfert);
+        engine.addIslandZones(hs, heroIdx, ZONEN_JE_HELD * geopfert, { voll: true });
         engine._broadcastEvent('play_zone_animation', { type: 'declare_winner_win', owner: hs, heroIdx, zoneSlot: -1, duration: 2600 });
       }
       engine.log('declare_the_winner', { player: gs.players[pi]?.username, hero: user.name, sacrificed: geopfert, deleted: geloescht.length, hp: gewonnen, zones: ZONEN_JE_HELD * geopfert });
@@ -193,8 +194,9 @@ module.exports = {
       if (geopfert > 0) await engine._delay(PAUSE_SIEG_MS);
 
       // ── „You may then move any number of Creatures" ───────────
+      const abgewehrt = new Set();   // Versetzen negiert (Warrior of Teocuilatl, Elusive Hind): jede Creature kommt genau einmal dran
       for (let runde = 0; runde < 64; runde++) {
-        const kandidaten = zuruckgebliebene(engine, geloescht).filter(c => freieZonen(engine, pi, hs, heroIdx, c).length > 0);
+        const kandidaten = zuruckgebliebene(engine, geloescht).filter(c => !abgewehrt.has(c.id) && freieZonen(engine, pi, hs, heroIdx, c).length > 0);
         if (kandidaten.length === 0) break;
         const ziele = kandidaten.map(c => {
           const seite = engine.physicalSide(c);
@@ -218,7 +220,7 @@ module.exports = {
           if (!zw || typeof zw.slotIdx !== 'number') continue;       // abgebrochen: diese Kreatur bleibt, weitere Wahl
           z = zonen.find(x => x.heroIdx === zw.heroIdx && x.slotIdx === zw.slotIdx) || zonen[0];
         }
-        await versetze(engine, pi, inst, hs, z.heroIdx, z.slotIdx);
+        if (!(await versetze(engine, pi, inst, hs, z.heroIdx, z.slotIdx))) abgewehrt.add(inst.id);
       }
       engine.sync();
     },

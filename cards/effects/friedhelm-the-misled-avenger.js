@@ -23,7 +23,7 @@
 //     Damit landet der Spieler sofort in der Zielwahl der Karte, statt
 //     in einem zweiten Dialog, in dem er sie noch einmal ausspielen
 //     muesste (Als Vorgabe 12.9.). Die Zielwahl ist NICHT abbrechbar —
-//     `_forceNonCancellable` (v741).
+//     `zwangBeginnen` (v741).
 //
 //   • EINE AKTION JE ZUG — ZUSATZAKTIONEN ZAEHLEN MIT. `hero._maxActionsPerTurn = 1`
 //     beim Spielbeginn — vorhandener Engine-Vertrag (wie Sol Rym, the Thunder
@@ -104,7 +104,21 @@ function spielbareDeckkarten(engine, pi, heroIdx, feld = pi) {
     // die Kandidatenliste voll war. Rueckgabe ist `{ cardName }`.
     out.push({ name, source: 'deck' });
   }
-  return out;
+  return out.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
+}
+
+/**
+ * Der Aktivierungsweg hat die Action beim Aufruf von `onHeroEffect` schon verbucht — genau die, mit der die Deckkarte bezahlt wird. Karten, die nach einer offenen Action oder der ersten
+ * Action des Zuges fragen (Pillar of Light, At the Source of the Light, Mission of the Light Brigade), sehen darum den Stand DAVOR — denselben, den `canActivateHeroEffect` gefragt hat.
+ */
+function vorDerAktion(ctx, fn) {
+  const ps = ctx._engine.gs.players[ctx.cardOwner];
+  if (!ctx._aktionGebucht || !ps) return fn();
+  const phase = ps._actionsPlayedThisPhase, helden = ps.heroesActedThisTurn;
+  ps._actionsPlayedThisPhase = Math.max(0, (phase || 0) - 1);
+  ps.heroesActedThisTurn = (helden || []).filter(h => h !== ctx.cardHeroIdx);
+  try { return fn(); }
+  finally { ps._actionsPlayedThisPhase = phase; ps.heroesActedThisTurn = helden; }
 }
 
 module.exports = {
@@ -113,6 +127,7 @@ module.exports = {
 
   // „spend your Action" — ausdruecklich im Text.
   heroEffectActionCost: true,
+  aktionIstDieKarte: true,   // die Aktion IST die gewirkte Deckkarte, kein Rahmen darum (`engine.laeuftAktion`): The Final Trial aus dem Deck bleibt die erste Aktion
 
   canActivateHeroEffect(ctx) {
     const engine = ctx._engine;
@@ -166,12 +181,11 @@ module.exports = {
     // `_maxActionsPerTurn`-Vertrag ihn fuer alles Weitere.
     onAnyActionResolved: (ctx) => {
       const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      const feld = ctx.cardHeroOwner ?? pi;
+      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
       const hero = engine?.gs?.players?.[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name) return;
-      const handelnd = ctx.heroOwner ?? ctx.playerIdx;
-      if (ctx.heroIdx !== ctx.cardHeroIdx || (handelnd !== pi && handelnd !== feld)) return;
+      // „This Hero": Brettseite + Platz — übernommen ist der eigene Hero des Kontrolleurs auf demselben Platz nicht er.
+      if (ctx.heroIdx !== ctx.cardHeroIdx || (ctx.heroOwner ?? ctx.playerIdx) !== feld) return;
       if (!hero._maxActionsPerTurn) hero._maxActionsPerTurn = 1;
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },
@@ -201,7 +215,7 @@ module.exports = {
     if (!ps) return false;
     const feld = ctx.cardHeroOwner ?? pi;   // Als Vorgabe 29.9.: Brettseite des Helden
 
-    const kandidaten = spielbareDeckkarten(engine, pi, heroIdx, feld);
+    const kandidaten = vorDerAktion(ctx, () => spielbareDeckkarten(engine, pi, heroIdx, feld));
     if (kandidaten.length === 0) return false;
 
     // Die Galerie haengt am ctx (`_createContext`), nicht an der Engine.
@@ -232,13 +246,13 @@ module.exports = {
     // Auftritt.
     // Der Zeitpunkt ist hier zulaessig, obwohl die Regel „erst nach dem
     // Commit" lautet: die Galerie-Wahl IST der Commit — die folgende
-    // Zielwahl ist nicht abbrechbar (`_forceNonCancellable` unten).
+    // Zielwahl ist nicht abbrechbar (`zwangBeginnen` unten).
     await engine.showTriggeredEffect(name, { playerIdx: pi });
 
     // Die Zielwahl ist NICHT abbrechbar: die Aktion ist bezahlt und die Karte verlaesst das Deck.
-    // `_forceNonCancellable` ist der vorhandene Zaehler dafuer (v741), den auch der erzwungene Kreatureneffekt nimmt —
-    // als Zaehler, nicht als Schalter, damit verschachtelte Aufloesungen sich nicht gegenseitig freigeben.
-    engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+    engine.zwangBeginnen(pi);
+    const _bezahltVorher = engine._aktionBezahlt;
+    engine._aktionBezahlt = ctx._aktionGebucht ? { pi, heroIdx } : null;
     try {
       const r = await engine._castSpellImmediately(pi, heroIdx, name, {
         fromZone: 'deck',
@@ -249,7 +263,8 @@ module.exports = {
       });
       if (r?.cancelled) return false;
     } finally {
-      engine._forceNonCancellable--;
+      engine._aktionBezahlt = _bezahltVorher;
+      engine.zwangBeenden();
     }
 
     engine.log('friedhelm_deck_play', { player: ps.username, card: name });

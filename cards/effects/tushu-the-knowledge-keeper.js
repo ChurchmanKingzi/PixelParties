@@ -34,7 +34,7 @@ function tokenName(spellName) { return `${spellName} Scroll Token`; }
 
 /** Erste echt freie Basis-Zone (Alice-Teilen gilt für Scrolls nie). -1 = keine. */
 function freierPlatz(engine, feld, heroIdx) {
-  for (let z = 0; z < 3; z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return z;
+  for (let z = 0; z < require('./_hooks').grundZonen(engine.gs.players[feld], heroIdx); z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return z;
   return -1;
 }
 
@@ -170,6 +170,7 @@ module.exports = {
       type: 'optionPicker',
       title: CARD_NAME,
       description: 'Choose 1 effect to activate (once per turn):',
+      gerrymanderEligible: true,
       options,
       cancellable: true,
     });
@@ -218,7 +219,7 @@ module.exports = {
     if (!entnommen) { engine.log('tushu_scroll_missing', { player: ps.username, spell: spellName }); return true; }   // der Spell war schon weg (Löschfolge hat ihn bewegt): gelöscht ist gelöscht
 
     const res = await engine._castSpellImmediately(pi, heroIdx, spellName, {
-      fromZone: 'hand', pool: [spellName], poolIndex: 0, by: CARD_NAME, alsZusatzaktion: true, wieAusHand: true, heroOwner: feld,   // „as if you had played it from your hand": The Master's Plan & Co. dürfen antworten
+      fromZone: 'hand', pool: [spellName], poolIndex: 0, by: CARD_NAME, alsZusatzaktion: true, wieAusHand: true, heroOwner: feld, kartenBesitzer: besitzer,   // Ablage des permanenten Besitzers (Token des Gegners über einen geliehenen Tushu); „as if you had played it from your hand": The Master's Plan & Co. dürfen antworten
     });
     if (res?.cancelled) {
       // Abbruch heißt: nichts ist passiert — der Token liegt wieder auf seinem Platz, der Einsatz bleibt frei.
@@ -285,7 +286,7 @@ module.exports = {
       const slot = freierPlatz(engine, feld, heroIdx);
       if (slot < 0) return;
 
-      const _gespielt = engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];
+      const _gespielt = engine.aufloesendeInstanz(pi, spellName) || engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];   // DIESE Kopie, nicht eine gleichnamige (gestohlene) daneben
       const besitzer = Number.isInteger(ticket.kartenBesitzer) ? ticket.kartenBesitzer : _gespielt?.originalOwner;
       const placed = legeScrollToken(engine, pi, feld, heroIdx, slot, spellName, besitzer);
       if (!placed) return;

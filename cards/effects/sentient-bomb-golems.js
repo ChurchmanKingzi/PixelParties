@@ -26,6 +26,8 @@
 //   (zone ≠ support) steigen aus.
 // ═══════════════════════════════════════════
 
+const { hatName } = require('./_alias-name');   // Shroomasaur kann „Sentient Bomb Golems" heißen (wie bei Remote Detonator)
+
 const CARD_NAME = 'Sentient Bomb Golems';
 const SCHADEN = 999;
 const NOETIG = 3;
@@ -33,7 +35,7 @@ const NOETIG = 3;
 /** Meine Golems an diesem Platz (Brettseite + Held), offen und unter meiner Kontrolle. */
 function golemsBei(engine, pi, seite, heroIdx) {
   return engine.cardInstances.filter(c =>
-    c.zone === 'support' && c.name === CARD_NAME && !c.faceDown
+    c.zone === 'support' && hatName(c, CARD_NAME) && !c.faceDown
     && (c.controller ?? c.owner) === pi
     && engine.physicalSide(c) === seite && c.heroIdx === heroIdx);
 }
@@ -59,6 +61,9 @@ module.exports = {
     const k = (promptData.cards || [])[0];
     return k ? { cardName: k.name, source: k.source } : undefined;
   },
+
+  /** Auch eine negierte Beschwörung (The Creepy Clown of Heaven, Off Duty) ist eine: ihr eigener Hook unten schweigt dann. */
+  beimEintritt(engine, pi) { const ps = engine.gs.players[pi]; if (ps) ps._golemSummonTurn = engine.gs.turn; },
 
   hooks: {
     /** „haven't summoned … yet this turn": jeder Golem, der meine Zone betritt, zaehlt. */
@@ -120,6 +125,8 @@ module.exports = {
       if (golems.length < NOETIG) return;
       if (!host?.name || engine.heroSideOf(seite, host) !== pi) return;   // „a Hero YOU control": Golems beim gegnerischen Hero (Cute Conversion) explodieren nicht
 
+      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx };
+      if (golems.some(g => g.id !== inst.id && (!engine.wirktAufKreatur(g, pi, CARD_NAME) || engine.kreaturGegnerEffektImmun(g, quelle, { sourceOwner: pi })))) return;   // „defeat them ALL to …" nicht zahlbar (Blackport Soldier #55): keiner geht verloren
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
       // Drei riesige Explosionen, je eine auf einem Golem.
       for (const g of golems) {
@@ -129,7 +136,6 @@ module.exports = {
       }
       await engine._delay(650);
 
-      const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx };
       for (const g of golems) {
         await engine.actionDestroyCard(quelle, g, { sourceName: CARD_NAME });
       }

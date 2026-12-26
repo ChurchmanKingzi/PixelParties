@@ -41,10 +41,10 @@
 //
 //   • ★ Ruling Al (QA-Welle 1, Nr. 34): Wählbar sind Destruction- UND Decay-
 //     Magic-Spells der Untertypen Normal, ATTACHMENT und AREA (wie bisher
-//     keine Reaction/Surprise). AUSGENOMMEN sind Attachments, die an „the
-//     user" angelegt werden (Skript-Marke `attachesToUser: true` — Gathering
-//     Storm, Intrude): sie brauchen einen Helden als Wirker, hier wäre es eine
-//     Kreatur. Alle anderen Attachments suchen sich ihren Wirt selbst (Zielwahl
+//     keine Reaction/Surprise). Attachments an „the user" (Gathering Storm,
+//     Intrude) gehen an den zugehörigen Hero des Tors (Spielgestalter-
+//     Entscheidung 86, 25.12.2026, ersetzt den Ausschluss aus Nr. 34) und wirken
+//     für dessen Kontrolleur. Alle anderen suchen sich ihren Wirt selbst (Zielwahl
 //     wie bei jedem Spell, `attachToHero`), Areas legen sich per `placeArea`.
 //     Legt sich der Spell selbst aufs Brett (`gs._spellPlacedOnBoard`), verlässt
 //     die Handkarte nur die Hand — sie geht NICHT zusätzlich in die Ablage.
@@ -59,26 +59,10 @@ const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { mitEigenerAufloesung } = require('./_hand-resolve');
 
-const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
+const { rueckstossAufKreatur, rumpfAusfuehren, untertypErlaubt } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = "Demon's Gate";
 const AS_IF_SCHOOL_LEVEL = 3;
-
-/** Untertypen, die das Tor wirken darf (Ruling Al, Nr. 34): Normal + Attachment + Area; Reaction/Surprise nie. */
-const ERLAUBTE_UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
-
-/**
- * Darf das Tor diesen Spell (Kartendaten `cd`) wirken? Untertyp + Zusatzregeln der neuen Untertypen:
- * Attachments an „the user" (`attachesToUser`) scheiden aus; Attachments/Areas brauchen ein Skript mit `onPlay`.
- */
-function untertypErlaubt(cd, script) {
-  const sub = (cd.subtype || '').toLowerCase();
-  if (!ERLAUBTE_UNTERTYPEN.has(sub)) return false;
-  if (sub === 'normal') return true;
-  if (typeof script?.hooks?.onPlay !== 'function') return false;
-  if (sub === 'attachment' && script.attachesToUser) return false;
-  return true;
-}
 
 /** Spells in this player's hand eligible for Demon's Gate's cast.
  *
@@ -255,40 +239,35 @@ module.exports = {
     // inside this nested cast (Phoenix Tackle's target prompt etc.).
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
-    // Legt sich der Spell selbst aufs Brett (Area: `placeArea`, Attachment: `placeAttachment`), stempelt er `gs._spellPlacedOnBoard` —
-    // der Stempel gehört DIESEM Guss (Muster `_castSpellImmediately`): äußeren Stand retten, eigenen auswerten.
-    const placedVorher = gs._spellPlacedOnBoard;
-    delete gs._spellPlacedOnBoard;
+    const rahmen = engine.innererGuss(pi, spellName, { heroOwner: feld });   // Nachbereitung wie bei jedem Guss: eine Negation bleibt nicht liegen, Einmal-Limits, Calm Diatribe … (Wirker ist die Creature: kein Hero)
     // Ein Attachment, das das Tor wirkt, ist ein Sofort-Guss („as an additional Action"): kein Drop-Hinweis, der Wirker (die Kreatur) ist nicht der Wirt —
     // `_immediateActionContext` lässt den Spieler den Wirt wählen (`preferCaster` entfällt) und gibt Curse die weite Zielliste (Muster `_castSpellImmediately`).
     // Nur für Attachments gesetzt: die Normal-Spells des Tors (Fire Bolts …) laufen unverändert.
-    const sofortVorher = gs._immediateActionContext;
     if ((cd.subtype || '').toLowerCase() === 'attachment') gs._immediateActionContext = true;
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
-    let castError = null;
+    let castError = null, limitBleibt = false;
     let platzDanach = -1;   // Platz der gewirkten Karte nach dem Guss
     try {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs/casts" = „plays", `engine.performKettenfenster`): der von der KREATUR gewirkte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter
       // (Silence, The Master's Plan [aus der Hand], …); Wirker ist die Kreatur (`trotzStatus`: kein Helden-Wirker). Negiert: der Rumpf läuft nie; der Spell gilt als gespielt und geht (wie sonst) in die Ablage.
-      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true });
-      if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
-        // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
-        platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));
-      } else {
-        platzDanach = handIndex;
-      }
+      // Die Karte liegt noch auf der Hand, ist aber ab dem Kettenfenster keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
+      let _pk = null;
+      platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, async () => {
+        _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
+        if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') await rumpfAusfuehren(engine, script, spellCtx, { pi, heroIdx, seite: feld });
+      });
+      limitBleibt = !!_pk.kette?.negatedLimitBleibt;
+      if (gs._spellCancelled !== true) await rahmen.negiertMelden({ kette: _pk, ausHand: true });
     } catch (err) {
       castError = err;
       console.error(`[Demon's Gate] spell '${spellName}' onPlay threw:`, err.message);
     }
 
     const cancelled = gs._spellCancelled === true;
-    if (sofortVorher === undefined) delete gs._immediateActionContext; else gs._immediateActionContext = sofortVorher;
-    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
-    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
+    const aufsBrett = rahmen.ende({ abgebrochen: cancelled || !!castError }).aufsBrett && !cancelled && !castError;
     // Restore flags so we don't leak this cast's state into any outer
     // flow / next spell.
     gs._spellCancelled = prevCancelled;
@@ -299,7 +278,7 @@ module.exports = {
     if (prevSchoolOverride === undefined) delete gs._castSchoolOverride;
     else gs._castSchoolOverride = prevSchoolOverride;
     // Eine Area ist die Spell-Instanz selbst (zone 'area') — nicht abräumen, wenn sie aufs Brett gegangen ist.
-    if (!(aufsBrett && spellInst.zone === 'area')) engine._untrackCard(spellInst.id);
+    if (!(aufsBrett && spellInst.zone === 'area')) rahmen.austragen(spellInst);
 
     // Cancelled prompt or thrown cast → no cost paid, no HOPT burned.
     // Spell stays in hand at its original index (we never spliced it).
@@ -312,8 +291,7 @@ module.exports = {
     // ── Step 3: commit. Spell moves from hand → discard. ──
     // Re-find the actual index (downstream listeners might have
     // shifted the hand — paranoid lookup mirrors Skeleton Priest).
-    const finalIdx = (ausVorrat ? (ps.creationZone || []) : ps.hand)[platzDanach] === spellName ? platzDanach
-      : ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
+    const finalIdx = platzDanach;   // -1: sie hat die Hand schon selbst verlassen
     const gateQuelle = ausVorrat && finalIdx >= 0 ? { liste: ps.creationZone, ausVorrat: true, idx: finalIdx } : null;
     if (finalIdx >= 0 && aufsBrett) {
       // Area/Attachment hat sich selbst aufs Brett gelegt: die Karte verlässt nur die Hand (Flug/Landung zeigt das Brett), KEIN Ablagestapel.
@@ -351,7 +329,7 @@ module.exports = {
     }
 
     // ★ 14.12.2026: der Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt und als Aktion gemeldet.
-    engine.effektGussVerbuchen(pi, spellName);
+    if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
     await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
@@ -360,6 +338,7 @@ module.exports = {
       asIfLevel: AS_IF_SCHOOL_LEVEL,
     });
     engine.sync();
+    await rahmen.folgen();
     return true;
   },
 };

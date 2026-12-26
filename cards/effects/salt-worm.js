@@ -26,6 +26,8 @@
 //     (`public/app-fx-98.jsx`: Salzkristalle regnen, Heilblitz); die HP springen nach HEIL_NACH_MS (= HEIL_MS dort).
 // ═══════════════════════════════════════════
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
+
 const CARD_NAME = 'Salt Worm';
 const OPT_STEAL = 'steal';
 const OPT_HEAL = 'heal';
@@ -44,7 +46,7 @@ function stehlbareIndizes(engine, pi) {
   const ops = gs.players[oi];
   if (!ops) return [];
   if (gs.firstTurnProtectedPlayer === oi) return [];
-  if (engine.handZugangGesperrt(pi)) return [];
+  if (engine.handZugangGesperrt(pi) || gegnerHandGesperrt(gs, pi)) return [];
   if (engine.borisHidesOpponentSide(pi)) return [];   // Boris: seine Karten kommen nicht auf unsere Hand — es bleibt nur das Abwerfen
   return engine._handIndizesOhneAufloesende(ops);
 }
@@ -76,8 +78,10 @@ async function abwerfenUndHeilen(engine, pi, inst, heroIdx, pflicht = false) {
   });
   const pick = wahl?.selectedCards?.[0];
   if (!pick || ps.hand[pick.handIndex] !== pick.cardName) return false;
-  const ok = await engine.actionDiscardHandCard(pi, pick.cardName, pick.handIndex, { source: CARD_NAME, sourceOwner: pi });
-  if (!ok) return false;
+  // Boris: „You may once per turn ignore any effect that would force you to discard cards (including as a cost)" — die Karte bleibt, geheilt wird trotzdem.
+  if (!(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
+    if (!(await engine.actionDiscardHandCard(pi, pick.cardName, pick.handIndex, { source: CARD_NAME, sourceOwner: pi }))) return false;
+  }
   if (inst.zone === 'support' && engine.creatureCurrentHp(inst) > 0) {
     const maxHp = maxHpVon(engine, inst);
     engine._broadcastEvent('play_salt_worm_heal', {
@@ -98,6 +102,7 @@ async function loeseAus(ctx, inst) {
   const engine = ctx._engine;
   const pi = inst.controller ?? ctx.cardOwner;
   if (inst.zone !== 'support' || engine.creatureCurrentHp(inst) <= 0) return;
+  if (engine.isCreatureEffectSuppressed(inst)) return;   // ein anderer Auslöser desselben Schlags (Salt Grappler) hat sie inzwischen betäubt/eingefroren (Entscheidung 156, Spielgestalter 26.12.2026)
   const kannKlauen = stehlbareIndizes(engine, pi).length > 0;
   const kannHeilenJetzt = kannHeilen(engine, pi, inst);
   if (!kannKlauen && !kannHeilenJetzt) return;

@@ -42,9 +42,8 @@ module.exports = makeCrusaderArtifact({
     await engine._delay(180);
   },
 
-  async rider(ctx, { engine, pi, target, hatSchaden }) {
-    if (target.type !== 'hero' || !hatSchaden) return;
-
+  // Vor den Schadens-Auslösern des getroffenen Heroes (Entscheidung 81)
+  async statusAmHelden(ctx, { engine, pi, target }) {
     await engine.addHeroStatus(target.owner, target.heroIdx, 'negated', {
       appliedBy: pi,
       source: CARD_NAME,

@@ -21,8 +21,8 @@ const SPELL_SCHOOLS = new Set([
   'Decay Magic', 'Summoning Magic',
 ]);
 
-function heroHasSpellSchoolAbility(ps, heroIdx) {
-  const abZones = ps?.abilityZones?.[heroIdx] || [];
+function heroHasSpellSchoolAbility(gs, seite, heroIdx, engine) {
+  const abZones = engine ? engine.abilityStapelNamen(seite, heroIdx) : (gs.players[seite]?.abilityZones?.[heroIdx] || []);
   for (const slot of abZones) {
     if (!slot || slot.length === 0) continue;
     if (SPELL_SCHOOLS.has(slot[0])) return true;
@@ -35,7 +35,8 @@ function heroHasSpellSchoolAbility(ps, heroIdx) {
 function getDeadOwnedTargetsNoSchool(gs, pi, engine) {
   if (engine) {
     return engine.getControlledHeroTargets(pi, { defeated: true })
-      .filter(t => !heroHasSpellSchoolAbility(gs.players[t.owner], t.heroIdx));
+      .filter(t => !heroHasSpellSchoolAbility(gs, t.owner, t.heroIdx, engine)
+        && engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx], { maxHpCap: 1 }));   // nicht wiederbelebbar (Metamorphosis of Serket) = kein Ziel; die eigenen max HP zählen nicht, die Karte setzt sie
   }
   const ps = gs.players[pi];
   const targets = [];
@@ -44,7 +45,7 @@ function getDeadOwnedTargetsNoSchool(gs, pi, engine) {
     if (!hero?.name) continue;
     if (hero.hp > 0) continue;
     if (hero._originalOwner !== undefined && hero._originalOwner !== pi) continue;
-    if (heroHasSpellSchoolAbility(ps, hi)) continue;
+    if (heroHasSpellSchoolAbility(gs, pi, hi, engine)) continue;
     targets.push({
       id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi,
       cardName: hero.name,
@@ -97,7 +98,7 @@ module.exports = {
         return;
       }
 
-      const revivePick = await engine.promptEffectTarget(pi, reviveTargets, {
+      const revivePick = await engine.promptEffectTarget(pi, engine.belebungsHinweise(reviveTargets, { heilt: false }), {
         title: 'Divine Gift of Equality',
         description: 'Choose a defeated Hero you control with no Spell School Abilities to revive.',
         confirmLabel: '⚖️ Revive!',
@@ -149,13 +150,12 @@ module.exports = {
         // neither the damage path nor the new `addHeroStatus` /
         // `actionAddBuff` / `_actionHealHeroImpl` gates would catch
         // it. Mirror them here so a target Hero with `magic_immune`
-        // covering this Lv 1 Spell short-circuits the effect (revive
-        // also cancels, since no leftover HP means no resurrection).
+        // covering this Lv 1 Spell short-circuits the effect (no leftover
+        // HP means no resurrection either).
         if (engine._isHeroSpellProtected(tgtHero, 'Divine Gift of Equality')) {
           engine.log('divine_gift_equality_blocked', { target: tgtHero.name, reason: 'magic_immune' });
           engine._playAntiMagicBlockedAnim(tgtHero);
-          gs._spellCancelled = true;
-          engine.sync();
+          engine.sync();   // gespielt und wirkungslos, kein Abbruch: die Karte ist verbraucht (wie bei Effekt-Immunität und Resistance darunter)
           return;
         }
         // Spielgestalter-Entscheidung 16.11.2026: Effekt-Immunität dieser Auflösung (Future Tech Escape Device: „Negate all effects … on that Hero") — wie bei Resistance unten: nicht halbiert,
@@ -187,9 +187,7 @@ module.exports = {
       } else {
         const inst = secondT.cardInstance || engine.zielKreatur(secondT);
         if (!inst) { gs._spellCancelled = true; return; }
-        const cd = cardDB[inst.name];
-        const baseHp = inst.counters.maxHp ?? cd?.hp ?? 0;
-        const currentHp = inst.counters.currentHp ?? baseHp;
+        const currentHp = engine.creatureCurrentHp(inst);   // Puppets, Clone: der HP-Vorrat ihres Heroes
         if (currentHp <= 0) { gs._spellCancelled = true; return; }
         leftover = Math.ceil(currentHp / 2);
         engine._broadcastEvent('play_zone_animation', {
@@ -208,12 +206,10 @@ module.exports = {
       engine.sync();
 
       // Revive the chosen dead hero with current = max = leftover.
-      // `maxHpCap: leftover` sets `hero.maxHpCapped = leftover`, locking
-      // future increases to that ceiling — matches the Resuscitation /
-      // Death pattern. The revive HP is also leftover.
+      // `ohneDeckel`: anders als Divine Gift of Death oder Resuscitation Potion verbietet der Text kein späteres Erhöhen (Toughness, Life Serum …).
       if (leftover > 0) {
         await engine.actionReviveHero(reviveT.owner ?? pi, reviveT.heroIdx, leftover, {
-          maxHpCap: leftover,
+          maxHpCap: leftover, ohneDeckel: true,
           source: 'Divine Gift of Equality',
         });
       } else {

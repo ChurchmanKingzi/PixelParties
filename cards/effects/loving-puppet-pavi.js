@@ -74,7 +74,7 @@ module.exports = {
 
     const vorher = new Set(engine.cardInstances.filter(c => c.zone === ZONES.SUPPORT).map(c => c.id));
     const res = await engine.performImmediateActionAnyHero(pi, {
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: 'You may summon a Creature from your hand as an additional Action — its current and max HP become 1.',
       allowedCardTypes: ['Creature'],
       skipAbilities: true,
@@ -93,13 +93,13 @@ module.exports = {
       fresh.counters.maxHp = 1;   // engine-direkt-ok: Startwerte der frisch beschworenen Kreatur („its current and max HP become 1")
       fresh.counters.currentHp = 1;   // engine-direkt-ok: wie oben
       engine._broadcastEvent('play_zone_animation', {
-        type: 'puppet_swap_pavi', owner: pi, heroIdx: fresh.heroIdx, zoneSlot: fresh.zoneSlot,
+        type: 'puppet_swap_pavi', owner: engine.physicalSide(fresh), heroIdx: fresh.heroIdx, zoneSlot: fresh.zoneSlot,
       });
       engine.log('pavi_hp_one', { player: gs.players[pi]?.username, creature: fresh.name });
     } else {
       engine.log('pavi_hp_one_missed', { player: gs.players[pi]?.username, creature: res.cardName });
     }
-    lockPuppetActives(engine, pi, inst.heroIdx, inst.id);
+    lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, inst.heroIdx, inst.id);
     engine.sync();
     return true;
   },

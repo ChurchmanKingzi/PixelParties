@@ -11,12 +11,23 @@
 //  (Engine-Picker `markiereBlindGesperrte`; kein `blindedEigeneZiele`-Vertrag mehr nötig).
 // ═══════════════════════════════════════════
 
-const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
+const { cardinalSiegHooks, _setCardinalImmune } = require('./_cardinal-shared');
 const { hasCardType } = require('./_hooks');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 
+/** „Burn all Creatures in its Support Zones as well": die offenen Creatures bei diesem Hero, die noch nicht brennen. */
+function verbrennbareKreaturen(engine, seite, heroIdx) {
+  const cardDB = engine._getCardDB();
+  return engine.cardInstances.filter(inst => {
+    if (inst.zone !== 'support' || inst.faceDown || inst.counters?.burned || inst.heroIdx !== heroIdx || engine.physicalSide(inst) !== seite) return false;
+    const cd = inst.counters?._cardDataOverride || cardDB[inst.name];   // token-override-aware (Biomancy Token — Als AoE-Report)
+    return !!cd && hasCardType(cd, 'Creature');
+  });
+}
+
 /**
- * Alle wählbaren Ziele („a target" = Held oder Kreatur, Al 25.10.2026) beider Seiten, die noch nicht brennen. Ziel-IDs/`owner` = Brettseite
+ * Alle wählbaren Ziele („a target" = Held oder Kreatur, Al 25.10.2026) beider Seiten, die noch nicht brennen; ein brennender Hero zählt, solange eine Creature in
+ * seinen Support Zones noch nicht brennt (Entscheidung 162, Spielgestalter 26.12.2026). Ziel-IDs/`owner` = Brettseite
  * (`physicalSide`), nicht Besitz/Kontrolle (Styx 28.9.: seitenfremd beschworene Kreaturen).
  */
 function sammleZiele(engine) {
@@ -27,7 +38,8 @@ function sammleZiele(engine) {
     const heroes = gs.players[seite]?.heroes || [];
     for (let hi = 0; hi < heroes.length; hi++) {
       const hero = heroes[hi];
-      if (!hero?.name || hero.hp <= 0 || hero.statuses?.burned) continue;
+      if (!hero?.name || hero.hp <= 0) continue;
+      if (hero.statuses?.burned && !verbrennbareKreaturen(engine, seite, hi).length) continue;
       targets.push({ id: `hero-${seite}-${hi}`, type: 'hero', owner: seite, heroIdx: hi, cardName: hero.name });
     }
   }
@@ -37,7 +49,7 @@ function sammleZiele(engine) {
     // Wirksame Daten (Tokens/Biomancy Token — Als AoE-Report): Ausruestung ist kein Ziel (Al, 25.10.2026).
     const cd = engine.getEffectiveCardData?.(inst) || inst.counters?._cardDataOverride || cardDB[inst.name];
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-    if ((inst.counters?.currentHp ?? cd.hp ?? 0) <= 0) continue;
+    if ((inst.counters?.currentHp ?? 1) <= 0) continue;   // schon gefallen; Puppets und Clone haben keine eigenen HP und bleiben Ziele
     targets.push({
       id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
@@ -58,6 +70,7 @@ function istGegnerZiel(engine, t, pi) {
 module.exports = {
   // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
   moatIgnoriert: true,
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: „unaffected by all cards and effects" gilt schon beim Eintritt
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
@@ -76,7 +89,8 @@ module.exports = {
     if (vt.length === 0) return undefined;
     const pi = payload.playerIdx;
     const gegner = (t) => istGegnerZiel(engine, t, pi);
-    const pick = vt.find(t => t.type === 'hero' && gegner(t)) || vt.find(t => gegner(t));
+    const brennt = (t) => !!engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.statuses?.burned;
+    const pick = vt.find(t => t.type === 'hero' && gegner(t) && !brennt(t)) || vt.find(t => t.type === 'hero' && gegner(t)) || vt.find(t => gegner(t));
     return pick ? [pick.id] : [];
   },
 
@@ -99,9 +113,7 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => { _setCardinalImmune(ctx); },
-    onCardEnterZone: async (ctx) => {
-      if (ctx.enteringCard?.name?.startsWith('Cardinal Beast')) await _checkCardinalWin(ctx);
-    },
+    ...cardinalSiegHooks,
   },
 
   canActivateCreatureEffect(ctx) {
@@ -122,7 +134,7 @@ module.exports = {
 
     // Build targets: ALLE nicht brennenden Helden und Kreaturen beider Seiten (Text: „choose a target").
     const targets = sammleZiele(engine);
-    const cardDB = engine._getCardDB();
+    const amBrett = engine.kreaturenAufDemBrett();   // was während der Zielwahl erst landet (Man-Eater Birds, Jumper Spider), brennt nicht mit (Entscheidung 148)
     if (targets.length === 0) return false;
 
     // Unwählbares (schon brennend, tot, Ausrüstung …) bleibt ausgegraut sichtbar (CARD_API „Zielwahl graut Unwählbares aus").
@@ -149,17 +161,13 @@ module.exports = {
       // ★ Als Ruling (Al 26.10.): „Burn all Creatures in its Support Zones as well" ist eine Gruppenwirkung (Held + Kreaturen = mehr als 1 Ziel) eines Kreatureneffekts
       // ohne Schaden → Reaktionsfenster der AoE-Prinzipien (Rook of Kings [B], Divine Gift of Rain, Castling, „hit by"-Surprises) VOR dem Brennen. Ohne Kreaturen in
       // den Support Zones des Helden bleibt es bei der Einzelwahl (kein zweites Fenster). Negiert eine Reaktion den Effekt, ist die Nutzung verbraucht.
-      const mitKreaturen = [];
-      for (const inst of engine.cardInstances) {
-        if (engine.physicalSide(inst) !== picked.owner || inst.zone !== 'support' || inst.heroIdx !== picked.heroIdx || inst.faceDown) continue;
-        const cd0 = inst.counters?._cardDataOverride || cardDB[inst.name];
-        if (!cd0 || !hasCardType(cd0, 'Creature')) continue;
-        mitKreaturen.push({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name });
-      }
-      if (mitKreaturen.length > 0) {
-        const sr = await engine.statusHitSurpriseWindow(ctx.card, [{ owner: picked.owner, heroIdx: picked.heroIdx }], 'creature', {
-          ziele: [{ type: 'hero', owner: picked.owner, heroIdx: picked.heroIdx, cardName: picked.cardName }, ...mitKreaturen],
-        });
+      const heldBrennt = !!gs.players[picked.owner]?.heroes?.[picked.heroIdx]?.statuses?.burned;   // schon verbrannt gewählt: betroffen sind nur seine Creatures
+      const betroffen = [
+        ...(heldBrennt ? [] : [{ type: 'hero', owner: picked.owner, heroIdx: picked.heroIdx, cardName: picked.cardName }]),
+        ...verbrennbareKreaturen(engine, picked.owner, picked.heroIdx).filter(i => amBrett.has(i.id)).map(inst => ({ type: 'creature', owner: picked.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name })),
+      ];
+      if (betroffen.length > 1) {
+        const sr = await engine.statusHitSurpriseWindow(ctx.card, heldBrennt ? [] : [{ owner: picked.owner, heroIdx: picked.heroIdx }], 'creature', { ziele: betroffen });
         if (sr?.effectNegated) { engine.sync(); return true; }
       }
       const hero = gs.players[picked.owner]?.heroes?.[picked.heroIdx];
@@ -171,12 +179,7 @@ module.exports = {
       // creatures stay on owner's side; cross-side-placed creatures
       // (Chilly Wizard) sit on the controller's side. Styx 28.9.:
       // `physicalSide` kennt auch seitenfremd beschworene Kreaturen.
-      for (const inst of engine.cardInstances) {
-        const physSide = engine.physicalSide(inst);
-        if (physSide !== picked.owner || inst.zone !== 'support' || inst.heroIdx !== picked.heroIdx) continue;
-        if (inst.faceDown) continue;
-        const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+      for (const inst of verbrennbareKreaturen(engine, picked.owner, picked.heroIdx).filter(i => amBrett.has(i.id))) {
         engine._broadcastEvent('play_zone_animation', {
           type: 'flame_strike', owner: inst.owner,
           heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,

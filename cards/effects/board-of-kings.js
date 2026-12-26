@@ -95,7 +95,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) { gs._spellCancelled = true; return; }
 
-      const wasInherent = gs._spellWasInherent === true;
+      const wasInherent = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);   // nur dann ist das Opfer ihr Preis (nicht, wenn eine Gewährung oder ein anderer Effekt sie bringt)
       const frageOpfer = async () => !!engine._confirmSaidYes(await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
         message: 'Sacrifice an "of Kings" Creature (not summoned this turn) to make playing Board of Kings count as an additional Action? Otherwise it uses this Hero\'s normal Action.',

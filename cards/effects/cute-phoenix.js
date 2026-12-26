@@ -31,7 +31,7 @@
 //     effects don't double-fire.
 // ═══════════════════════════════════════════
 
-const { hasCardType, isOwnSideSummonableCreature, baseCardName } = require('./_hooks');
+const { hasCardType, isPileCreature, baseCardName } = require('./_hooks');
 
 const { kontrolliert } = require('./_double-shared');
 
@@ -52,7 +52,7 @@ function countCreaturesInDiscard(engine, ps) {
   for (const cn of ps.discardPile) {
     if (seen.has(baseCardName(cn))) continue;
     const cd = cardDB[cn];
-    if (cd && isOwnSideSummonableCreature(cd, cn)) seen.add(baseCardName(cn));
+    if (cd && isPileCreature(cd)) seen.add(baseCardName(cn));
   }
   return seen.size;
 }
@@ -104,7 +104,7 @@ module.exports = {
       const ursache = quelle?.controller ?? quelle?.owner ?? -1;
       if (ursache < 0 || ursache === pi) return false;
       if (['status', 'burn', 'poison'].includes(damageType)) return false;
-      return (engine.gs.players[pi]?.hand || []).length >= 2;
+      return engine.handSizeWithoutResolving(pi) >= 2;
     },
     chainSource: {
       isArmed(engine, inst) {
@@ -256,6 +256,8 @@ module.exports = {
       // Kostenloses Leben zuerst (Spielgestalter 22.12.2026): kehrt sie ohnehin zurück (Extra Life von Trial of Coolness, Loyal Bone Dog — schon gestempelt), wird nicht
       // nach dem Abwurf gefragt. Beim Elixir of Immortality ist es umgekehrt: erst diese Frage, das Elixir löst nur aus, wenn die Phoenix nicht zurückkehrte (dort geregelt).
       if (ctx.card._reviveAfterDeath) return;
+      // Schon mitgenommen (Hunting, Sas'Za) oder auf die Hand heimgeholt (Homecoming): es gibt keine Phoenix mehr, die zurückkehren könnte.
+      if (ctx.card._deathClaim || death.ziel === 'hand') return;
 
       // Must be defeated by an opponent's card / effect.
       const source = ctx.source;
@@ -280,7 +282,7 @@ module.exports = {
       if (engine.nurEinerSchonKontrolliert(pi, CARD_NAME, ctx.card)) return;
 
       // Need at least 2 cards in hand to pay the discard cost.
-      if ((ps.hand || []).length < 2) return;
+      if (engine.handSizeWithoutResolving(pi) < 2) return;
 
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',

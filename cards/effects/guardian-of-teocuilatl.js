@@ -210,6 +210,8 @@ module.exports = {
       if (ctx.cancelled) return;
 
       await T.sacrificeSelf(engine, ctx.card, pi);
+      // Ausgelöste Negation: der Gegner darf antworten (Unguarded Gate); das Opfer ist der Preis und bleibt bezahlt.
+      if (await engine._passivAusloesungNegiert(CARD_NAME, pi, ctx.card.heroIdx, { quelle: { name: ctx.source, owner: ctx.sourceOwner }, sourceOwner: ctx.sourceOwner, negiert: 'effekt' })) return;
       ctx.cancel(); // negate the effect on the Area
       engine.log('teocuilatl_protect', {
         player: engine.gs.players[pi]?.username, area: ctx.areaName, from: ctx.source,

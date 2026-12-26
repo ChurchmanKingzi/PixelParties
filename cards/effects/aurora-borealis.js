@@ -74,7 +74,7 @@ async function loescheAusHand(engine, pi, name) {
     owner: pi, cardName: name, from: 'hand', to: 'deleted', fromHandIdx: idx,
   });
   engine.takeFromPileSync(ps, 'hand', idx);
-  const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === name);
+  const inst = engine.entnommeneHandinstanz(pi, name);
   if (inst) engine._untrackCard(inst.id);
   await engine._delay(650);
   engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'deleted', name);   // W3/W5a: Stapel des permanenten Besitzers
@@ -91,11 +91,23 @@ function loescheAusHandSync(engine, pi, name) {
     owner: pi, cardName: name, from: 'hand', to: 'deleted', fromHandIdx: idx,
   });
   engine.takeFromPileSync(ps, 'hand', idx);
-  const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === name);
+  const inst = engine.entnommeneHandinstanz(pi, name);
   if (inst) engine._untrackCard(inst.id);
   engine.legeInStapel(engine.handKartenBesitzerPs(ps, name), 'deleted', name);   // W3/W5a: Stapel des permanenten Besitzers
   engine.sync();
   return true;
+}
+
+/**
+ * „delete 2 of your chosen Spells to … perform the third one": die beiden anderen sind der Preis. Ob der dritte wirkbar ist, wird geprüft, als lägen sie nicht mehr
+ * auf der Hand (You are the Chosen One!!! und Divine Gift of Magic brauchen eine weitere passende Handkarte).
+ */
+function ohneHandkarten(ps, weg, fn) {
+  const hand = ps.hand;
+  const rest = Array.from(hand);
+  for (const n of weg) { const i = rest.lastIndexOf(n); if (i >= 0) rest.splice(i, 1); }
+  ps.hand = rest;   // engine-direkt-ok: nur für die Dauer der synchronen Prüfung, danach liegt die echte Hand wieder da
+  try { return fn(); } finally { ps.hand = hand; }   // engine-direkt-ok: s. o.
 }
 
 module.exports = {
@@ -174,8 +186,7 @@ module.exports = {
         if (!(await engine.takeFromPile(ps, 'deck', name, { source: CARD_NAME, shuffle: true, toHand: true }))) continue;
         if (!_ereignis.fensterGezeigt) engine._broadcastEvent('card_reveal', { cardName: name });
         engine._broadcastEvent('deck_search_add', { cardName: name, playerIdx: pi });
-        await engine.handZugang(ps, name, { von: 'deck', source: CARD_NAME });
-        geholt.push(name);
+        if (await engine.handZugang(ps, name, { von: 'deck', source: CARD_NAME })) geholt.push(name);   // null: Vampire on Fire hat die Karte gelöscht — sie ist keine der „chosen Spells" auf der Hand mehr
         engine.sync();
         await engine._delay(320);
       }
@@ -197,7 +208,7 @@ module.exports = {
         if ((sc?.oncePerGame || sc?.oncePerGameKey) && ps._oncePerGameUsed?.has(sc.oncePerGameKey || n)) return false;
         // ★ 14.12.2026 („Prüf einmal alle separaten Spellcasting-Wege!"): auch die übrigen Tore des Spells (`kannSofortWirken`, ohne Hand/Stufe/Wisdom): `spellPlayCondition`,
         // Divine Gift of Creation, Silence/Eraser Beam, Thalia, Friendship, Nasty Prank, Heldenbeschränkungen, Duigno/Mission („as an additional Action") …
-        if (!engine.kannSofortWirken(pi, heroIdx, n, feld, { alsZusatzaktion: true, ausHand: true })) return false;
+        if (!ohneHandkarten(ps, geholt.filter(x => x !== n), () => engine.kannSofortWirken(pi, heroIdx, n, feld, { alsZusatzaktion: true, ausHand: true }))) return false;
         try { return engine.heroMeetsLevelReq(feld, heroIdx, cd, feld !== pi ? { levelSourcePi: pi } : {}); } catch { return false; }
       });
       if (wirkbar.length === 0) return;
@@ -268,6 +279,8 @@ module.exports = {
           engine._trackCard(g.name, pi, 'hand');
         }
         engine.sync();
+      } else if (geloescht.length) {   // „delete 2 of your chosen Spells": beide verlassen die Hand auf einmal (Cute Bunny)
+        await engine.mitAbwurfZaehlung(pi, { source: CARD_NAME, deleteMode: true }, async () => { for (const _ of geloescht) engine._abwurfMitzaehlen(pi); });
       }
       engine.sync();
     },

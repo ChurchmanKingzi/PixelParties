@@ -7,7 +7,7 @@
 //   Negate the effect that would negate or redirect the Attack or Spell or reduce or negate its damage."
 //
 //  ── Wann die Karte angeboten wird ──────────────────────────────────────
-//  Wie Unguarded Gate eine reine KETTENKARTE (`isReaction` + `reactionCondition`): das OBERSTE Kettenglied ist ein Effekt des GEGNERS, der einen Attack/Spell negieren, umleiten oder seinen Schaden
+//  Wie Unguarded Gate eine reine KETTENKARTE (`isReaction` + `reactionCondition`): das OBERSTE Kettenglied ist ein Effekt (auch ein eigener, Spielgestalter 24.12.2026), der einen Attack/Spell negieren, umleiten oder seinen Schaden
 //  senken/negieren würde (`_negation-shared.js` → `vereiteltAttackSpell`: Negationen, Umleiter, Senker; neue Karten dort eintragen oder im Skript `negationEffect`/`redirectEffect`/`reductionEffect`),
 //  und der Attack/Spell gehört einem Helden, den DU kontrollierst und der diesen Spell wirken kann (Destruction Magic Lv1, lebend, nicht Frozen/Stunned):
 //    • Kette (Silence, The Master's Plan, No Retreat! …): das Glied DARUNTER ist dein Attack/Spell.
@@ -16,7 +16,7 @@
 //    • Surprises (Flooding, Spike Trap, Aquatic Shield, Mischief Militia …): das Fenster ihrer Aktivierung (`reactsToSurpriseActivation` öffnet es auch für Surprises ohne „performs"-Fenster);
 //      `link.ursache` wie oben.
 //    • Freiwillig aktivierte Brett-Negationen (Castling, Future Tech Weathercock, Glass Wall offen, Cool Tech Jetpack, Winged Skeleton) und Umleiter (`isBoardRedirect`): ihre Auslösung ist kettbar
-//      (`_passivAusloesungNegiert`, Spielgestalter 22.12.2026 „Sollte sie"); Preis und Einmal-Limit sind vorher bezahlt und bleiben es.
+//      (`_passivAusloesungNegiert`, Spielgestalter 22.12.2026 „Sollte sie"), ebenso freiwillige Schadens-Umleitungen (Johanna, Bubbles, Mean Cute Cat, Gigantisaur Brachion, Prophecy of Tempeste); Preis und Einmal-Limit sind vorher bezahlt und bleiben es.
 //  Nicht erfasst (kein Fenster, keine Antwort): rein passive Dauer-Senkungen und Umleitungen ohne Aktivierung (Rüstungen, Dauer-Deckel). Reaktionen von Helden-Effekten zählen nicht.
 //
 //  ── Wirkung ───────────────────────────────────────────────────────────
@@ -36,9 +36,10 @@ const NEGATE_MS = 700;      // bis die Negation greift (Loch offen, Erde fliegt)
 const ANIM_MS = 1250;       // Länge von `getaway_burrow` im Client
 
 /** Ist das ein Attack/Spell (oder ein Effekt, der als einer zählt)? */
-function istAttackOderSpell(engine, name, cardType) {
+function istAttackOderSpell(engine, name, cardType, alsGlied = false) {
   if (!name) return false;
   if (cardType === 'Attack' || cardType === 'Spell') return true;
+  if (cardType === 'Artifact' && alsGlied) return false;   // das AUSSPIELEN eines Artifacts, dessen Effekt später als Attack zählt (Bamboo Staff), ist noch kein Attack
   return !!quelleIstAttackOderSpell(engine, { cardName: name, cardType });
 }
 
@@ -52,7 +53,7 @@ function meineWirkung(engine, pi, chain) {
   if (darunter) {
     if (darunter.negated || darunter.fromHero) return null;
     if (darunter.owner !== pi) return null;
-    if (!istAttackOderSpell(engine, darunter.cardName, darunter.cardType)) return null;
+    if (!istAttackOderSpell(engine, darunter.cardName, darunter.cardType, true)) return null;
     const heroIdx = darunter.casterHeroIdx ?? darunter.heroIdx ?? -1;
     return { name: darunter.cardName, heroIdx: Number.isInteger(heroIdx) ? heroIdx : -1, seite: darunter.casterOwner ?? darunter.owner };
   }
@@ -70,7 +71,8 @@ function darfWirken(engine, pi, w) {
     const h = gs.players[seite]?.heroes?.[hi];
     if (!h?.name || !(h.hp > 0)) return false;
     if (h.statuses?.frozen || h.statuses?.stunned) return false;
-    return !!engine.heroMeetsLevelReq(seite, hi, cd, seite !== pi ? { levelSourcePi: pi } : undefined);
+    return !!engine.heroMeetsLevelReq(seite, hi, cd, seite !== pi ? { levelSourcePi: pi } : undefined)
+      && engine._canHeroActivateSurprise(seite, hi, CARD_NAME, { spellInHand: true, ...(seite !== pi ? { reaktor: pi } : {}) });   // dieselben Sperren wie das Fenster (Null Zone, Polymorph, Wisdom-Hand …)
   };
   if (w.heroIdx >= 0) return ok(w.seite ?? pi, w.heroIdx);
   const heroes = gs.players[pi]?.heroes || [];
@@ -83,6 +85,7 @@ module.exports = {
   spellVisual: { impact: { type: 'getaway_burrow' }, impactMs: 300 },
 
   isReaction: true,
+  reagiertAufEigeneReaktion: true,   // auch die eigene Hand-Reaktion darf man zurücknehmen (Spielgestalter 24.12.2026)
   canActivate: () => false,
   // Auch gegen die Aktivierung einer Surprise öffnet die Engine das Kettenfenster, solange diese Karte auf der Hand liegt (Surprises ohne „performs"-Fenster: Creature-/Artifact-Surprises).
   reactsToSurpriseActivation: true,
@@ -93,13 +96,20 @@ module.exports = {
     const chain = chainCtx?.chain;
     if (!chain || chain.length < 1) return false;
     const oben = chain[chain.length - 1];
-    if (!oben || oben.negated || oben.owner === pi || oben.fromHero) return false;     // nur der Gegner
+    if (!oben || oben.negated || oben.fromHero) return false;
+    if (oben.owner === pi && engine.isCpuPlayer?.(pi)) return false;   // auch die eigene Umleitung/Negation darf man zurücknehmen (Spielgestalter 24.12.2026); die CPU tut es nie
     if (!vereiteltAttackSpell(oben.cardName) || !wuerdeGeradeNegieren(engine, oben, chain[chain.length - 2])) return false;
     // Eine gerade beschworene Kreatur negiert/leitet mit ihrer Beschwörung nichts um — nur Reaktions-/Surprise-Glieder.
-    if (oben.cardType === 'Creature' && oben.isInitialCard && !oben._zentral && !oben.isSurpriseActivation) return false;
+    if (oben.cardType === 'Creature' && oben.isInitialCard && !oben._zentral && !oben.isSurpriseActivation && !oben.negiertGerade) return false;
     const w = meineWirkung(engine, pi, chain);
     if (!w) return false;
     return darfWirken(engine, pi, w);
+  },
+
+  /** „a Hero you control that can use this Spell": Wirker ist der Hero, dessen Attack/Spell gerettet wird. */
+  reactionCasterAllowed(gs, pi, heroIdx, engine, chainCtx, seite = pi) {
+    const w = meineWirkung(engine, pi, chainCtx?.chain || []);
+    return !w || w.heroIdx < 0 || (heroIdx === w.heroIdx && seite === (w.seite ?? pi));
   },
 
   resolve: async (engine, pi, selectedIds, validTargets, chain, myIndex) => {

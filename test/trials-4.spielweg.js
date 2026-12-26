@@ -254,7 +254,7 @@ const SZENEN = {
       r.push([e, f, z]); }
     return r;
   },
-  // Bulwark Snake: weder Negation (Bamboo Shield, Castling, Escape Device, Damage Immune, Storm Piano …) noch Senkung (Tempeste, Dichotomy, Spectral Armor, Cloudy) hält die 80 Schaden auf
+  // Bulwark Snake: reine Schadens-Negation (Bamboo Shield, Damage Immune, Storm Piano …) und Senkung (Tempeste, Dichotomy, Spectral Armor, Cloudy) halten die 80 Schaden nicht auf, „negate all effects … on that Hero“ (Castling, Escape Device) schon
   bollwerkNegation: async () => {
     const r = [], X = 'Bulwark Snake';
     for (const [was, geg, extra] of [['nichts', {}, {}], ['Strong Shield', { hand: ['Strong Shield'] }, {}], ['Bamboo Shield', { hand: ['Bamboo Shield'] }, {}], ['Castling', { hand: ['Pawn of Kings [B]'] }, { dazu: ['Castling'], frage: /Castling/ }], ['Future Tech Escape Device', { hand: ['Future Tech Escape Device'], discard: x3('Future Tech Escape Device') }, {}], ['Spectral Armor', { hand: ['Spectral Armor'] }, {}], ['Cloud in a Bottle', { hand: ['Cloud in a Bottle'] }, {}],

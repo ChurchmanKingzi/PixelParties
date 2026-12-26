@@ -129,7 +129,7 @@ function opferZonen(engine, pi, feld, heroIdx, name) {
   const cd = engine._getCardDB()[name];
   if (!canHeroSummon(engine, pi, heroIdx, cd, { alsAktion: true, physOwner: feld })) return [];
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
-  const anzahl = Math.min(zonen.length, 3);
+  const anzahl = zonen.length;   // auch Zusatzzonen (Declare the Winner, Flying Island in the Sky)
   for (let z = 0; z < anzahl; z++) if (!engine.supportSlotBelegt(feld, heroIdx, z)) return [];   // sonst nimmt Pinta die erste freie
   const out = [];
   for (let z = 0; z < anzahl; z++) {

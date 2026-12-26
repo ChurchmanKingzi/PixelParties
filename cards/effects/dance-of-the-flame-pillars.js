@@ -145,13 +145,13 @@ module.exports = {
       const selected = await ctx.promptMultiTarget({
         side: 'any',
         types: ['hero', 'creature'],
-        min: idaEinzel ? 1 : N,
+        min: idaEinzel ? 1 : N,   // sind weniger wählbar (Stealth, Butterfly Cloud, Blinded), senkt die Engine die Pflichtzahl
         max: N,
         baseDamage: PER_TARGET_DAMAGE,
         damageType: 'destruction_spell',
         title: CARD_NAME,
-        description: `Choose ${N} different target${N > 1 ? 's' : ''}. Deal ${PER_TARGET_DAMAGE} damage to each.`,
-        confirmLabel: `🔥 Strike! (${PER_TARGET_DAMAGE} ×N)`,
+        description: `Choose ${N} different target${N > 1 ? 's' : ''} (or as many as possible). Deal ${PER_TARGET_DAMAGE} damage to each.`,
+        confirmLabel: `🔥 Strike! (${PER_TARGET_DAMAGE} each)`,
         confirmClass: 'btn-danger',
         cancellable: true,
       });
@@ -165,6 +165,7 @@ module.exports = {
       // ein Schlag auf N Ziele ist. `beginAoeStrike` setzt beides; die
       // Saeulen fallen weiter nacheinander.
       await engine.beginAoeStrike(selected.length, {
+        nacheinander: true,   // jedes Ziel hat sein eigenes Bild in der Schleife: Monia rettet je Treffer
         creatures: selected.filter(t => t.type !== 'hero').map(t => t.cardInstance).filter(Boolean),
         heroes: selected.filter(t => t.type === 'hero'),   // W78 (Pythia): Helden, die dieser Schlag faellt, sind todgeweiht
         source: dmgSource, amount: PER_TARGET_DAMAGE,

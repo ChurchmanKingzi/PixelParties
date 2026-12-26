@@ -113,6 +113,7 @@ const ENTRIES = [
   'app-fx-41',
   'app-fx-43',
   'app-fx-45',
+  'app-figur-schatten',   // Bodenschatten der Brettfiguren (Lage aus data/figur-schatten.json)
   'app-fx-46',
   'app-fx-44',
   'app-fx-47',
@@ -188,7 +189,11 @@ const ENTRIES = [
   'app-fx-117',         // Creepy Clown in the Box: der Clown schießt an einer Feder aus der Surprise Zone in den Angreifer, Aufprall mit Konfetti
   'app-fx-118',         // Experimentation: Werkzeuge bearbeiten die verdeckte Karte in der Bildmitte, weißes Aufleuchten bei einem Artifact
   'app-fx-119',         // Gloomy Village: die geopferte Creature wird grau und schlurft schwebend zum Ablagestapel
-  'app-fx-120', 'app-fx-121', 'app-fx-122', 'app-fx-123', 'app-fx-124', 'app-fx-125', 'app-fx-126', 'app-fx-127', 'app-fx-128', 'app-fx-129', 'app-fx-130', 'app-fx-131', 'app-fx-132', 'app-fx-133', 'app-fx-134', 'app-fx-135', 'app-fx-136', 'app-fx-137', 'app-fx-138',         // Homecoming: ein Häuschen mit warmer Tür saugt die abgehende Kreatur heim
+  'app-fx-120', 'app-fx-121', 'app-fx-122', 'app-fx-123', 'app-fx-124', 'app-fx-125', 'app-fx-126', 'app-fx-127', 'app-fx-128', 'app-fx-129', 'app-fx-130', 'app-fx-131', 'app-fx-132', 'app-fx-133', 'app-fx-134', 'app-fx-135', 'app-fx-136', 'app-fx-137', 'app-fx-138', 'app-fx-139', 'app-fx-140',         // Homecoming: ein Häuschen mit warmer Tür saugt die abgehende Kreatur heim
+  'app-fx-143', 'app-fx-144', 'app-fx-141', 'app-fx-142',   // Beschwörungsszene je Creature: Relief-Zeichner, Kulissen, Motive, Rollenbuch (Reihenfolge wichtig)
+  'app-fx-146',         // Tiefsee gegen Toras: Bandagen, Werwolf, Metallfedern, Tentakel, Critical Strike, Essenz, Deepsea Counter
+  'app-fx-147',         // Weihnachtsduell: Feuersäulen von Dance of the Flame Pillars, Münzfontäne von Treasure Chest
+  'app-fx-145',         // Mut-Ants: Ei, Kokon, Geburt Formikaels, Geschosse (Galle, Harz, Stachel …), Ei-Risse
   'app-campaign',
   'app-academy-tutorial', // Tutorial-Duell der Academy: Rowans Gedanken, Merkzeile, Zielmarken
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)

@@ -7,7 +7,7 @@
 //  but support/creature effects still active.
 // ═══════════════════════════════════════════
 
-const { slimeLevelUpHook, slimeSzene, zielZone, BLITZ_MS } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene, zielZone, BLITZ_MS, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -22,6 +22,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
 
       const selected = await ctx.promptMultiTarget({
         types: ['hero', 'creature'],
@@ -35,11 +36,13 @@ module.exports = {
         description: 'Select a target to Negate.',
         confirmLabel: 'Negate!',
         confirmClass: 'btn-warning',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
         condition: (t, eng) => {
           if (t.type === 'hero') {
             const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return hero && !hero.statuses?.immune && !hero.statuses?.negated;
+            // Nur im EFFEKT negiert (Null, Locke, Water Golem …): Sparky Slime nimmt ihm dazu die Abilities. Schon ganz negiert ist er kein Ziel.
+            const neg = hero?.statuses?.negated;
+            return hero && !hero.statuses?.immune && !(neg && (!(neg.effectOnly || neg._byWeakeningCrystal || neg._fromAttachment) || eng.heroAbilityLevelsBlanked(t.owner, t.heroIdx)));
           }
           if (t.type === 'equip' && t.cardInstance) {
             // Already-negated / nulled creatures don't qualify. Cardinal-
@@ -61,7 +64,7 @@ module.exports = {
         // in dessen Spalte der Held steht – ein EIGENER Held waere also schon am Ende des laufenden Zuges frei.
         // Dann: befristet bis zum Beginn des naechsten eigenen Zuges (`expiresAtTurn`, wie Locke) und vom
         // Zugende-Abbau ausgenommen (`permanent`). Gegnerische Helden enden wie bisher an SEINEM Zugende.
-        const eigeneSpalte = target.owner === ctx.cardOwner;
+        const eigeneSpalte = engine.dauerKontrolleurVonHeld(target.owner, target.heroIdx) === ctx.cardOwner;   // Status ticken in den Zügen des dauerhaften Kontrolleurs, nicht der Spalte
         await engine.addHeroStatus(target.owner, target.heroIdx, 'negated', {
           appliedBy: ctx.cardOwner, sourceName: ctx.cardName,
           animationType: 'electric_strike',

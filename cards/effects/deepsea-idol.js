@@ -68,11 +68,16 @@ module.exports = {
    */
   async creatureDamageBatchResolve(engine, pi, entries) {
     let saved = 0;
+    // „Negate ALL effects that damage source would have on Creatures you control": auch, was dieselbe Quelle danach noch täte (Yuki-Onnas verlängerter Frost).
+    const quelle = entries.find(e => e.source && typeof e.source === 'object')?.source;
+    if (quelle) for (const inst of engine.cardInstances) {
+      if (inst.zone === 'support' && !inst.faceDown && (inst.controller ?? inst.owner) === pi && engine.zaehltAlsCreature(inst)) engine.grantCreatureEffectImmunity(inst, quelle, { ueberFenster: true });
+    }
     for (const e of entries) {
       if (!e.inst) continue;
       // Controller-aware: protects "Creatures you control".
       if ((e.inst.controller ?? e.inst.owner) !== pi) continue;
-      if (e.cancelled || e.canBeNegated === false || e.cannotBeNegated) continue;   // „cannot be reduced or negated" (Club of Gobbo, Test Dummy) kommt durch, wie bei Divine Gift of the Guardian
+      if (e.cancelled) continue;   // „negate all effects that damage source would have" hält auch unnegierbaren Schaden auf (Nr. 92)
       e.cancelled = true;
       saved++;
       engine._broadcastEvent('play_zone_animation', {

@@ -49,11 +49,8 @@ function adjacentHeroIndices(heroIdx) {
 
 /**
  * Free Support Zones on adjacent Heroes for `inst`. Adjacency is by
- * column index (0↔1↔2), so a Hero Zone that is dead or empty still
- * counts as an adjacent destination — its Support Zones are valid
- * landing slots even though the column has no Hero, since Creatures
- * are independent of their Hero (rule established alongside the
- * Quetzahuitl mass-delete fix). Returns `{ heroIdx, slotIdx, label }`.
+ * column index (0↔1↔2); the columns of defeated and DELETED Heroes
+ * count too: „place"/„move" needs no Hero (Nr. 117). Returns `{ heroIdx, slotIdx, label }`.
  */
 function destinationsFor(engine, pi, inst, opts = {}) {
   // Styx 28.9.: Nachbarspalten auf der BRETTSEITE der Kreatur
@@ -68,9 +65,7 @@ function destinationsFor(engine, pi, inst, opts = {}) {
     if (engine.isSupportZoneLocked?.(seite, hi, { source: 'Slippery', cardName: inst.name, via: 'move', instId: inst.id })) continue;
     const hero = ps.heroes?.[hi];
     const zones = ps.supportZones?.[hi] || [[], [], []];
-    const heroLabel = hero?.name
-      ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
-      : `Column ${hi + 1}`;
+    const heroLabel = require('./_zonen-ziele-shared').spaltenName(hero, hi);
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
         out.push({
@@ -149,6 +144,7 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
 
   engine.zoneEntnehmen(ps, srcHeroIdx, srcSlot, inst.name, { index: srcIdx });
   engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
+  engine.mehrzonenRaeumen(inst);      // Land Sharks, Populated Island Turtle: ihre übrigen Zonen gehen mit
 
   engine._broadcastEvent('play_card_transfer', {
     sourceOwner: seite,
@@ -216,6 +212,9 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
  *
  * `opts.moveOpts` is forwarded to every `moveSlipperyCreature` call
  * (e.g. `skipSlipperyMovedMark` for Pengu's rider path).
+ *
+ * `opts.onNegiert(inst)`: das Verschieben scheiterte (negiert); der Aufrufer MUSS die Creature aus `collect` nehmen, dann geht es mit den übrigen
+ * weiter. Ohne ihn endet die Schleife.
  *
  * `opts.onLiveMove(inst)` fires once per LIVE commit (not on the
  * snapshot-applies inside rollouts) so callers can track per-activation
@@ -296,7 +295,7 @@ async function _runMctsSlipperyLoop(engine, pi, collect, opts = {}) {
     const ok = await moveSlipperyCreature(
       engine, pi, inst, best.destHeroIdx, best.destSlot, moveOpts,
     );
-    if (!ok) return;
+    if (!ok) { if (!opts.onNegiert) return; opts.onNegiert(inst); continue; }   // Verschieben negiert (Elusive Hind): der Aufrufer nimmt die Creature aus `collect`
     if (onLiveMove) onLiveMove(inst);
   }
 }
@@ -312,8 +311,7 @@ async function _runMctsSlipperyLoop(engine, pi, collect, opts = {}) {
 function _slipperyEligibleNow(engine, inst) {
   if (!inst || inst.zone !== 'support') return false;
   if (inst.faceDown) return false;
-  if (inst.counters?.negated || inst.counters?.nulled) return false;
-  if (inst.counters?.frozen || inst.counters?.stunned) return false;
+  if (engine.isCreatureEffectSuppressed(inst, { honorNegStatusImmune: false })) return false;
   if (inst._slipperyMovedTurn === engine.gs.turn) return false;
   return true;
 }
@@ -389,7 +387,7 @@ async function _runSlipperySubMode(engine, pi) {
     _collectMovableSlipperies(engine, pi).filter(e => initialIds.has(e.inst.id));
 
   if (engine.isCpuPlayer(pi)) {
-    await _runMctsSlipperyLoop(engine, pi, collect);
+    await _runMctsSlipperyLoop(engine, pi, collect, { onNegiert: (inst) => { inst._slipperyMovedTurn = engine.gs.turn; } });
     return;
   }
   for (let iter = 0; iter < 64; iter++) {

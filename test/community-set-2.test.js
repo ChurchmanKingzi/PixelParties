@@ -35,7 +35,7 @@ gleich('Inconspicuous Lawn Gnome behält die in der Hand gesetzte Stufe', 'gnome
 gleich('Baby Spider erzwingt Jumper Spider und Spider Silk Bridge', 'babyErzwingt', [true, true]);
 gleich("Rescued Damsel Cecilia: das Crusader's-Artefakt fällt am Zugende ab", 'damsel', { zonen: [], ablage: ["Crusader's Flintlock"], inv: [] });
 gleich('„revive“ zählt als besiegt, „instead“ nicht (Rocket Fist, Wanted Poster)', 'wiederbelebt', { damsel: [true, true, 2], engel: [true, false, 0], coin: [true, false, 0] });
-gleich('Fun-Fun Circus Director: der Zugspieler wird zuerst gefragt', 'director', { ja: { gefragt: [0], hand: [true, false], besitzer: 1 }, nein: { gefragt: [0, 1], hand: [false, true], besitzer: null } });
+gleich('Fun-Fun Circus Director: der Zugspieler wird zuerst gefragt', 'director', { ja: { gefragt: [0], hand: [true, false], besitzer: 1 }, nein: { gefragt: [0, 1], hand: [false, true], besitzer: 1 } });
 gleich('Charm of Balance: ein Counter je Karte, auch bei Übernahme', 'charm', { apfel: 1, zwei: 2, neu: 3 });
 gleich('Very Special Prisoner sieht Golden Apple', 'prisoner', true);
 gleich('Gift und Burn ticken im Zug des Kontrolleurs', 'gift', { besitzer: 400, kontrolleur: 310 });

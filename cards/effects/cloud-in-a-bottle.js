@@ -68,11 +68,12 @@ module.exports = {
 
   // ── Helden, gezielte Quellen (vor der Schadensberechnung) ─────────
   isPostTargetReaction: true,
+  auchGeschuetzte: true,   // halbiert den Rest des Zuges weiter: lohnt auch, wenn dieser Treffer schon abgewehrt ist (Spielgestalter 25.12.2026)
 
   postTargetCondition(gs, pi, engine, targetedTargets, sourceCard, opts) {
     // "when a target you control takes ANY DAMAGE" — never chain to
     // non-damage targeting (Disruption Ray, …). See Spectral Armor.
-    if (opts && opts.dealsDamage === false) return false;
+    if (opts && (opts.dealsDamage === false || opts.nullSchaden)) return false;
     const offen = _collectOwnedHeroTargets(gs, pi, targetedTargets, engine)
       .filter(t => !_alreadyPrompted(gs, _dedupKey(gs, t.owner, t.heroIdx, sourceCard)));
     if (offen.length === 0) return false;
@@ -192,6 +193,11 @@ module.exports = {
     onChainResolve: (ctx) => { _clear(ctx._engine.gs); },
     onAnyActionResolved: (ctx) => { _clear(ctx._engine.gs); },
     afterSpellResolved: (ctx) => { _clear(ctx._engine.gs); },
+    // Auch Creature-, Potion-, Artifact- und sonstige aktive Effekte beenden eine Quelle (zwei gleichnamige Creatures nacheinander: beide werden angeboten).
+    afterCreatureEffect: (ctx) => { _clear(ctx._engine.gs); },
+    afterPotionUsed: (ctx) => { _clear(ctx._engine.gs); },
+    afterArtifactUsed: (ctx) => { _clear(ctx._engine.gs); },
+    onActiveEffectUsed: (ctx) => { _clear(ctx._engine.gs); },
     onTurnStart: (ctx) => { _clear(ctx._engine.gs); },
   },
 };
@@ -207,6 +213,7 @@ async function _cloudyHero(engine, pi, hero, owner, heroIdx) {
     expiresAtTurn: gs.turn + 1,
     expiresForPlayer: engine.opponentOf(gs.activePlayer),
     source: CARD_NAME,
+    ohneLaufendeImmunitaet: true,   // der Schutz gegen den laufenden Treffer (Accidental Dodge …) hält nicht die eigene Cloud ab
     addAnim: 'cloud_gather',
     removeAnim: 'cloud_disperse',
   });

@@ -55,7 +55,7 @@ function eligibleHand(engine, pi) {
     const cd = cardDB[n];
     if (!cd || !(cd.cardType === 'Creature' || String(cd.cardType || '').split('/').includes('Creature'))) continue;
     if (loadCardEffect(n)?.summonOnlyViaOwnEffect) continue;   // A09-20: Elven Rider („except with its own effect")
-    if (engine.effectiveCardLevel(cd, pi) > MAX_LEVEL) continue;
+    if (engine.kreaturStufeIn(pi, n, 'hand') > MAX_LEVEL) continue;
     if (summonZonesFor(engine, pi, cd).length === 0) continue;
     out.push(n);
   }
@@ -115,15 +115,17 @@ module.exports = {
         const cd = engine._getCardDB()[res.cardName];
         const zone = await pickZone(engine, pi, summonZonesFor(engine, pi, cd), CARD_NAME, `Summon ${res.cardName} with which Hero?`);
         if (!zone) break;
-        const out = await engine.summonFromPile(pi, 'hand', res.cardName, zone.heroIdx, zone.slotIdx, {
+        const negiertVorher = engine._negierteBeschwoerungen || 0;
+        const out = await engine.mitAktionspreis(zone.owner, zone.heroIdx, () => engine.summonFromPile(pi, 'hand', res.cardName, zone.heroIdx, zone.slotIdx, {
           source: CARD_NAME, sourceOwner: pi, hookExtras: { _summonedByTamedPrimordium: true },
+          ...(summoned === 1 ? { summonOpts: { _vorHooks: () => { ps.summonLocked = true; } } } : {}),   // die zweite liegt: ab jetzt gesperrt, vor ihrem Einsatz-Effekt (wie Old Couple, Entscheidung 201)
           heldSeite: zone.owner,   // Kontrolle statt Seite (Styx 28.9.)
-        });
-        if (!out) break;
+        }));
+        if (!out && (engine._negierteBeschwoerungen || 0) === negiertVorher) break;   // negiert (Off Duty): die Creature gilt als beschworen
         summoned++;
         await engine.runHooks('onAnyActionResolved', {
-          actionType: 'creature', playerIdx: pi, cardName: res.cardName, playedCardName: res.cardName, heroIdx: zone.heroIdx,
-          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
+          actionType: 'creature', playerIdx: pi, cardName: res.cardName, playedCardName: res.cardName, heroIdx: zone.heroIdx, heroOwner: zone.owner,
+          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true, _imEffekt: true,
         });
       }
       engine.log('tamed_primordium', { player: ps.username, summoned });

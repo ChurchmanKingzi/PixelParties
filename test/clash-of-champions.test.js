@@ -72,7 +72,7 @@ test('Skript-Verträge: Marken und Zweikampf-Optionen', () => {
   assert.equal(S.fixedTargetCount, true); assert.equal(S.attackDamageCannotBeReduced, true);
   assert.equal(typeof S.spellPlayCondition, 'function'); assert.equal(typeof S.cpuResponse, 'function');
   const src = lies('cards/effects/clash-of-champions.js');
-  assert.ok(/wahrerSchaden: true/.test(src) && /MAX_RUNDEN = 3/.test(src) && /alsHeldenAngriff: true/.test(src) && /ohneAlleReaktionen/.test(src));
+  assert.ok(/wahrerSchaden: true/.test(src) && /MAX_RUNDEN = 3/.test(src) && /alsHeldenAngriff: true/.test(src) && /ohneVereitler/.test(src));
 });
 
 test('Spielbarkeit: beide brauchen einen lebenden Helden mit Artifact (Ausrüstung) — Held ohne Artifact, Toter, angelegter Held zählen nicht', () => {

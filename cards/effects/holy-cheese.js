@@ -110,7 +110,7 @@ module.exports = {
     // creatures persist past their host hero's death).
     const oppHeroes = engine.getControlledHeroTargets(oi);
     const oppCreatures = engine.getCreatureTargets(oi);
-    const healTargets = [...oppHeroes, ...oppCreatures];
+    const healTargets = [...oppHeroes, ...oppCreatures].filter(t => engine.heilZielLegal(t, null, 100));   // Entscheidung 178
 
     if (healTargets.length === 0) return;
 
@@ -120,6 +120,7 @@ module.exports = {
       confirmLabel: '💚 Heal (100)',
       confirmClass: 'btn-success',
       cancellable: true,
+      isHealing: true,
       greenSelect: true,
       exclusiveTypes: true,
       maxPerType: { hero: 1, equip: 1 },
@@ -133,7 +134,7 @@ module.exports = {
     const chosen = healTargets.find(t => t.id === picked[0]);
     if (!chosen) return;
 
-    const source = { name: 'Holy Cheese' };
+    const source = { name: 'Holy Cheese', owner: pi, controller: pi, heroIdx: -1 };   // eine Karte des Gegners heilt (Stellan, Charm of Balance)
     if (chosen.type === 'hero') {
       const opsHero = engine.gs.players[chosen.owner]?.heroes?.[chosen.heroIdx];
       if (!opsHero || opsHero.hp <= 0) return;

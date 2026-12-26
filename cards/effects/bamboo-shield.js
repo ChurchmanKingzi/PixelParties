@@ -82,8 +82,10 @@ module.exports = {
    * `_checkPostTargetHandReactions`. Drops the price to 8 iff the
    * player has at least one currently-revealed Bamboo Shield in hand.
    */
-  dynamicCost(gs, playerIdx /*, engine */) {
+  dynamicCost(gs, playerIdx, engine) {
     const ps = gs?.players?.[playerIdx];
+    const eng = engine || gs?._engineRef;
+    if (eng && require('./_crystals-shared').selfRevealEffectsSuppressed(eng, playerIdx)) return BASE_COST;   // Big Gwen Guard: der Rabatt des Aufdeckens ruht (Nr. 108)
     return hasRevealedCopy(ps) ? REVEALED_COST : BASE_COST;
   },
 
@@ -96,7 +98,7 @@ module.exports = {
   postTargetCondition(gs, pi, _engine, targetedTargets, sourceCard, opts) {
     // "when a Hero would take ANY DAMAGE" — never chain to non-damage
     // targeting (Disruption Ray, Icy Slime, …). See Spectral Armor.
-    if (opts && opts.dealsDamage === false) return false;
+    if (opts && (opts.dealsDamage === false || opts.nullSchaden)) return false;
     if (_alreadyPrompted(gs, pi)) return false;
     if (_hoptUsed(gs, pi)) return false;
     const eligible = _collectOwnedHeroTargets(_engine, pi, targetedTargets).length > 0;
@@ -150,7 +152,8 @@ module.exports = {
   // ── Per-hero fallback (direct hero damage paths) ─────────────────
   isPreDamageReaction: true,
 
-  preDamageCondition(gs, ownerIdx, _engine, _target, _heroIdx, source) {
+  preDamageCondition(gs, ownerIdx, _engine, _target, _heroIdx, source, amount) {
+    if (!(amount > 0)) return false;
     if (_alreadyPrompted(gs, ownerIdx)) return false;
     if (_hoptUsed(gs, ownerIdx)) return false;
     // Statusschaden: jeder Tick ist sein eigener Schaden — für den nächsten Hero wird wieder gefragt.

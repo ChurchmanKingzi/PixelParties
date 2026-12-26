@@ -7,7 +7,7 @@
 //   200 damage times the number of Areas sent to it. This Attack can never hit more than 1 target."
 //
 //  ── AUSLEGUNG ───────────────────────────────────────────────────────────
-//  • Spielbar nur, solange mindestens eine Area im Spiel ist (`spellPlayCondition`; eigene UND gegnerische Areas zählen, wie bei Cataclysm).
+//  • Spielbar nur, solange mindestens eine Area im Spiel ist (`spellPlayCondition`; eigene UND gegnerische Areas zählen, wie bei Cataclysm; eine unentfernbare allein genügt nicht, `engine.entfernbareAreas`).
 //  • Zuerst werden ALLE Areas des Bretts abgeräumt (`engine.removeAllAreas`, Baustein von Cataclysm: jede in die Ablage ihres Besitzers; unentfernbare Areas — Gigalopolis — bleiben liegen
 //    und zählen nicht). Gezählt wird, was WIRKLICH in die Ablage ging. DANACH wählt der Spieler ein Ziel (Pflicht, `side: 'any'`, Held oder Creature, nicht der Wirker-Held selbst)
 //    und die Attack macht 200 × Anzahl Schaden (Typ `attack`, `_fireAttackDeclare`; EIN Ziel → `neverMultiTarget`). Wird die Karte schon im Kettenfenster negiert, läuft nichts davon
@@ -22,10 +22,6 @@ const PRO_AREA = 200;
 const STURZ_BIS_EINSCHLAG_MS = 400;   // Der Sturz braucht ~400 ms (app-fx-27.jsx `PP_FX27_GOTT_STURZ`); Brett-Animationen stehen ~100 ms nach dem Ereignis, also kommt der Einschlag zeitgleich mit dem Kopf
 const EINSCHLAG_BIS_SCHADEN_MS = 250;
 const AUFSTIEG_MS = 550;              // Er steigt wieder auf, bevor die nächste Abfrage/Animation kommt
-
-function areasImSpiel(engine) {
-  return engine.cardInstances.filter(c => c.zone === 'area').length;
-}
 
 /** Quetzahuitl stürzt aufs Ziel; liefert, sobald der Einschlag gezeigt wurde (danach folgt der Schaden). */
 async function sturz(engine, target) {
@@ -42,7 +38,7 @@ module.exports = {
   requiresTarget: true,
 
   spellPlayCondition: (gs, pi, engine) => {
-    if (engine) return areasImSpiel(engine) > 0;
+    if (engine) return engine.entfernbareAreas().length > 0;   // nur Gigalopolis („cannot be removed from the board in any way"): 0 Areas, 0 Schaden — wirkungslos
     return (gs.areaZones || []).some(z => Array.isArray(z) && z.length > 0);
   },
 
@@ -56,7 +52,7 @@ module.exports = {
       const heroOwner = ctx.cardHeroOwner ?? pi;
       const hero = ctx.attachedHero || gs.players[heroOwner]?.heroes?.[heroIdx];
       if (!ps || !hero?.name || hero.hp <= 0) return;
-      if (areasImSpiel(engine) === 0) { gs._spellCancelled = true; return; }   // „only while there's at least 1 Area in play"
+      if (engine.entfernbareAreas().length === 0) { gs._spellCancelled = true; return; }   // „only while there's at least 1 Area in play"
 
       // 1) alle Areas in die Ablage — gezählt wird, was wirklich weg ist
       const n = await engine.removeAllAreas(-2, CARD_NAME, { sourceOwner: pi });
@@ -73,7 +69,7 @@ module.exports = {
         description: `Choose a target — deal ${PRO_AREA} × ${n} = ${damage} damage to it.`,
         confirmLabel: `⚡ Attack of a God! (${damage})`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Areas sind schon in der Ablage
         condition: (t) => !(t.type === 'hero' && t.owner === heroOwner && t.heroIdx === heroIdx),
       });
       if (!target) return;

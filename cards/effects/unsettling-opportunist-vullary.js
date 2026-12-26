@@ -58,21 +58,21 @@ function freeHostSlot(ps, heroIdx) {
  * ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-/Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"):
  * Vullarys Zonen fuer `name` — freie Zonen des Helden und, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature (geteilte zuerst).
  */
-function zonenFuer(engine, pi, heroIdx, name) {
-  return engine.beschwoerZonenFuer(pi, name, { heroIdx, nurBasis: true, namedHeroesOnly: true });
+function zonenFuer(engine, pi, heroIdx, name, seite = pi) {
+  return engine.beschwoerZonenFuer(pi, name, { seite, heroIdx, nurBasis: true, namedHeroesOnly: true });
 }
 
-/** „as an additional Action with the corresponding Hero": der Hero der Spalte muss leben, handeln und beschwören können (wie Psychic Scout) — nur Stufe und Schule entfallen. */
-function wirtKannBeschwoeren(engine, pi, heroIdx) {
-  const hero = engine.gs.players[pi]?.heroes?.[heroIdx];
+/** „as an additional Action with the corresponding Hero": der Hero der Spalte muss leben, handeln und beschwören können (wie Psychic Scout) — nur Stufe und Schule entfallen. `seite` = seine Brettseite (übernommener Hero: die des Gegners). */
+function wirtKannBeschwoeren(engine, pi, heroIdx, seite = pi) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0 || engine.gs.players[pi].summonLocked) return false;
   const st = hero.statuses || {};
   if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;
   const { heroAgiert, heroActionLocked } = require('./_summon-eligibility');
-  return heroAgiert(hero, engine, pi) && !heroActionLocked(engine, pi, heroIdx);
+  return heroAgiert(hero, engine, pi) && !heroActionLocked(engine, pi, heroIdx, seite);
 }
 
-function levelMaxNCreatureNames(engine, pi, hand, maxLevel, heroIdx = -1) {
+function levelMaxNCreatureNames(engine, pi, hand, maxLevel, heroIdx = -1, seite = pi) {
   const cardDB = engine._getCardDB();
   const seen = new Set();
   const out = [];
@@ -88,9 +88,9 @@ function levelMaxNCreatureNames(engine, pi, hand, maxLevel, heroIdx = -1) {
     if (lvl > maxLevel) continue;
     // „regardless of its level" — nur das LEVEL entfaellt; die kartenseitigen
     // Beschwoerungstore (`canSummon`: Gigantisaurier, Guardian Beasts …) gelten (A07-04).
-    if (heroIdx >= 0 && !engine.isCreatureSummonable(cn, pi, heroIdx)) continue;
-    if (heroIdx >= 0 && engine.heldBeschwoerSperre(pi, heroIdx, cd)) continue;   // Cute Crown/Mary: „cannot summon any Creatures except …" (nur das LEVEL entfällt)
-    if (heroIdx >= 0 && zonenFuer(engine, pi, heroIdx, cn).length === 0) continue;   // W63a: frei oder (Alice) geteilt
+    if (heroIdx >= 0 && !engine.isCreatureSummonable(cn, seite, heroIdx, seite !== pi ? { beschwoerer: pi } : {})) continue;
+    if (heroIdx >= 0 && engine.heldBeschwoerSperre(seite, heroIdx, cd)) continue;   // Cute Crown/Mary: „cannot summon any Creatures except …" (nur das LEVEL entfällt)
+    if (heroIdx >= 0 && zonenFuer(engine, pi, heroIdx, cn, seite).length === 0) continue;   // W63a: frei oder (Alice) geteilt
     out.push(cn);
   }
   return out;
@@ -115,10 +115,10 @@ module.exports = {
     }
 
     // Mode B: Mary attached — summon Lv≤3 Creature with bypass.
-    if (!wirtKannBeschwoeren(engine, ctx.cardOwner, ctx.cardHeroIdx)) return false;
+    if (!wirtKannBeschwoeren(engine, ctx.cardOwner, ctx.cardHeroIdx, engine.physicalSide(ctx.card))) return false;
     // ★ Spielgestalter 14.12.2026: „as an additional Action" — unter Duignos Sperre bzw. Mission ohne Ladung nicht möglich (Ladung bucht `meldeBeschwoerungAlsAktion`).
     if (engine.zusatzaktionGesperrt(ctx.cardOwner)) return false;
-    return levelMaxNCreatureNames(engine, ctx.cardOwner, engine.handUndVorratListe(ctx.cardOwner), 3, ctx.cardHeroIdx).length > 0;
+    return levelMaxNCreatureNames(engine, ctx.cardOwner, engine.handUndVorratListe(ctx.cardOwner), 3, ctx.cardHeroIdx, engine.physicalSide(ctx.card)).length > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -142,8 +142,9 @@ module.exports = {
     // Mode B: bypass-summon a Lv≤3 Creature with negate-until-next-turn.
     const pi = ctx.cardOwner;
     const heroIdx = ctx.cardHeroIdx;
-    if (!wirtKannBeschwoeren(engine, pi, heroIdx) || engine.zusatzaktionGesperrt(pi)) return false;   // 14.12.2026: s. `canActivateCreatureEffect`
-    const eligible = levelMaxNCreatureNames(engine, pi, engine.handUndVorratListe(pi), 3, heroIdx);   // 12.11.: Hand + Crestinas Vorrat
+    const seite = engine.physicalSide(ctx.card);   // Spalte des Wirts-Heroes (übernommen: die des Gegners)
+    if (!wirtKannBeschwoeren(engine, pi, heroIdx, seite) || engine.zusatzaktionGesperrt(pi)) return false;   // 14.12.2026: s. `canActivateCreatureEffect`
+    const eligible = levelMaxNCreatureNames(engine, pi, engine.handUndVorratListe(pi), 3, heroIdx, seite);   // 12.11.: Hand + Crestinas Vorrat
     if (eligible.length === 0) return false;
 
     const picked = await engine.promptGeneric(pi, {
@@ -158,20 +159,21 @@ module.exports = {
     const chosenName = picked.cardName;
     if (!engine._rxQuelleFuer(ps, chosenName)) return false;   // Hand oder Crestinas Vorrat
     // Re-verify free slot — async prompt could have shifted state.
-    const slotNow = zonenFuer(engine, pi, heroIdx, chosenName)[0]?.slotIdx ?? -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
+    const slotNow = zonenFuer(engine, pi, heroIdx, chosenName, seite)[0]?.slotIdx ?? -1;   // W63a: geteilte Zone (Alice) zuerst, dann die erste freie
     if (slotNow < 0) return false;
 
     // Beschwoerungskosten der Kreatur (`beforeSummon`: Opfer, Tribut …) zahlen —
     // `actionPlaceCreature` fuehrt sie nicht aus (A07-04).
-    const hookExtras = await engine.platzKosten(chosenName, pi, heroIdx, slotNow, pi, CARD_NAME);
+    const hookExtras = await engine.platzKosten(chosenName, seite, heroIdx, slotNow, pi, CARD_NAME);
     if (!hookExtras) return false;
     if (!engine._rxQuelleFuer(ps, chosenName)) return false;   // Hand oder Crestinas Vorrat
-    if ((ps.supportZones?.[heroIdx]?.[slotNow] || []).length > 0 && !require('./_alice-shared').canShareInto(engine, pi, heroIdx, slotNow, chosenName)) return false;   // Kosten koennen den Platz belegt haben (W63a: ausser geteilt)
+    if ((engine.gs.players[seite].supportZones?.[heroIdx]?.[slotNow] || []).length > 0 && !require('./_alice-shared').canShareInto(engine, pi, heroIdx, slotNow, chosenName, seite)) return false;   // Kosten koennen den Platz belegt haben (W63a: ausser geteilt)
 
     // Place — `actionPlaceCreature` bypasses level/school via the
     // placement code path. Welle 10 (Q47): die Platzierung zaehlt als
     // Beschwoerung dieses Zuges (zentral in `actionPlaceCreature`).
-    const res = await engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
+    const res = await engine.mitAktionspreis(seite, heroIdx, () => engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
+      ...(seite !== pi ? { heldSeite: seite } : {}),
       source: 'hand',
       sourceName: CARD_NAME,
       countAsSummon: false,
@@ -180,7 +182,7 @@ module.exports = {
       // W16d (A07-27): „negate its effects" gilt wie bei Necromancy/The Master's Key schon für den Einsatz-Effekt
       // (Soul-Shard-Texte: „effects don't get negated when summoned by Necromancy") – Negation VOR den Eintritts-Hooks.
       negateEffects: true,
-    });
+    }));
     if (!res?.inst) return false;
 
     // Apply the negated counter and a buff that auto-clears it on the
@@ -208,7 +210,7 @@ module.exports = {
     // the corresponding Hero": ist eine ausgefuehrte Aktion. Die Platzierung
     // oben laeuft ueber `actionPlaceCreature` (umgeht Level/Schule) und
     // meldet sie nicht von selbst — Back to Basics (SC) blieb stehen.
-    await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, chosenName, res.inst);
+    await engine.meldeBeschwoerungAlsAktion(pi, heroIdx, chosenName, res.inst, seite);
     engine.sync();
     return true;
   },

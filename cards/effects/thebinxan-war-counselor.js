@@ -43,6 +43,8 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { searchBlocked } = require('./_search-shared');
+const { deckAusgangGesperrt } = require('./_pfad-shared');
 const { makeSingletonCanSummon, zahleGatheringGebuehr } = require('./_war-counselor-shared');
 
 const CARD_NAME = 'Thebinxan War Counselor';
@@ -155,6 +157,7 @@ module.exports = {
     // W5b-Z5 (Al, Welle 5): „Thebinxan unter Handsperre ist gesperrt!" – die aufgedeckte Karte käme nicht auf die Hand;
     // nicht aktivierbar, nichts verbraucht (Vorbild Camouflaged Kappa / Timid Tanuki).
     if (ps?.handLocked) return false;
+    if (searchBlocked(ctx._engine, ctx.cardOwner) || deckAusgangGesperrt(ctx._engine, ctx.cardOwner)) return false;   // ebenso unter Siege („cannot add cards from their deck … to their hand") und Knight of Kings [B]
     return (ps?.mainDeck || []).length > 0;
   },
 
@@ -177,7 +180,7 @@ module.exports = {
     const declared = await engine.promptGeneric(oppIdx, {
       type: 'optionPicker',
       title: CARD_NAME,
-      description: `${ps.username} reveals the top card of their deck. Declare a card type — if you are wrong, all your targets take ${DAMAGE} damage.`,
+      description: `${ps.username} reveals the top card of their deck. Declare a card type — if you are wrong, all your targets take ${ctx.estimateDamage(DAMAGE, 'creature')} damage.`,   // samt Minocrete
       showCard: CARD_NAME,
       options: DECLARATIONS.map((d) => ({ id: d.id, label: d.label, color: d.color })),
       cancellable: false,
@@ -240,7 +243,9 @@ module.exports = {
     // Kartendaten (ein Moana-Equip IST dann Creature), Tokens/Puppets wie bei „any target".
     const _kreaturenDesGegners = () => engine.collectAoeCreatureTargets([oppIdx], {}, ['hero', 'creature']).map(({ inst: k }) => k);
     const _oppKreaturen = _kreaturenDesGegners();
-    let oppCreatures = [];
+    // Redirecting Aura: eigene Trefferschleife, also hier fragen; das neue Ziel steht danach zweimal in der Liste.
+    const treffer = [..._oppHelden().map(({ physOwner, heroIdx, hero }) => ({ type: 'hero', owner: physOwner, heroIdx, hero })), ..._oppKreaturen.map(k => ({ type: 'creature', inst: k }))];
+    await engine.flaecheUmleiten({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, zone: 'support' }, treffer, 'creature');
     // ★★ v1185: Klammer meldet zusaetzlich die Kreaturen an das
     // Anti-AoE-Fenster (Deepsea Idol).
     await engine.beginAoeStrike(_lebendeHelden + _oppKreaturen.length, {
@@ -250,13 +255,12 @@ module.exports = {
       amount: DAMAGE, type: 'creature', sourceOwner: pi,
     });
     try {
-    for (const { hero } of _oppHelden()) {
+    for (const { hero } of treffer) {
       if (!hero?.name || !(hero.hp > 0)) continue;
       await ctx.dealDamage(hero, DAMAGE, 'creature');
     }
-    oppCreatures = _kreaturenDesGegners();
-    for (const victim of oppCreatures) {
-      if (victim.zone !== 'support') continue;        // zwischenzeitlich weg
+    for (const { inst: victim } of treffer) {
+      if (victim?.zone !== 'support') continue;        // zwischenzeitlich weg
       await engine.actionDealCreatureDamage(
         { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx },
         victim, DAMAGE, 'creature',
@@ -270,7 +274,7 @@ module.exports = {
     engine.log('thebinxan_punish', {
       player: ps.username, damage: DAMAGE,
       heroes: _oppHelden().length,
-      creatures: oppCreatures.length,
+      creatures: _kreaturenDesGegners().length,
     });
     engine.sync();
     return true;

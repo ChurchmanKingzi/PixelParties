@@ -26,6 +26,8 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   includesHealing: true,
+  /** Grau, wenn es kein legales Ziel gibt: volle HP sind keins, außer die Heilung wird dort zu Schaden oder Nao heilt darüber hinaus (Entscheidung 178). */
+  canPlayWithHero: (gs, pi, heroIdx, _cd, engine) => !engine || engine.hatHeilZiel(engine.heilQuelleFuer('Heal', pi, heroIdx)),
   // Heal scales with the caster's Support Magic level (150/200/300).
   // The CPU's ability-stacking scoring reads `cpuMeta.scalesWithSchool`
   // to keep Support Magic worth stacking even when no card in the deck
@@ -92,7 +94,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // Calculate Support Magic level on this hero
       const smLevel = engine.effectiveSchoolLevelForCaster('Support Magic', pi, heroIdx, ctx.cardHeroOwner ?? pi);   // W16g (S02-18): + Xals Support-Zonen-Stapel   // Als Befund 29.9.: Zonen des Wirkers auf seiner Brettseite; W4a: harte Negierung -> Stufe 0
@@ -108,6 +110,7 @@ module.exports = {
         // aussortieren kann — "Gegner heilen → gewinnen" wurde sonst
         // ohne den Overheal-Shock-Kontext gelernt.
         isHealing: true,
+        condition: (t) => engine.heilZielLegal(t, ctx.card, healAmount),
         title: 'Heal',
         description: `Heal a target for ${healAmount} HP. (Support Magic Lv${smLevel})`,
         confirmLabel: `💚 Heal! (${healAmount})`,

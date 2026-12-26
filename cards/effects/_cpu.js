@@ -1600,8 +1600,10 @@ async function tryAscend(engine, helpers, opts = {}) {
   for (let handIdx = 0; handIdx < _liste.length; handIdx++) {
     const cardName = _liste[handIdx];
     const cd = cardDB[cardName];
-    if (!cd || cd.cardType !== 'Ascended Hero') continue;
+    if (!cd) continue;
     const aScript = loadCardEffect(cardName);
+    // Helden-Formen, die die CPU selbst legen darf (Formikael), laufen wie Aufstiege mit.
+    if (cd.cardType !== 'Ascended Hero' && !aScript?.cpuSpieltForm) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -1619,6 +1621,15 @@ async function tryAscend(engine, helpers, opts = {}) {
     }
   }
   if (!candidates.length) return { ascended: false, endsTurn: false };
+
+  // Formen mit freier Wirtwahl: nur der beste Wirt je Karte (`cpuWirtWert`).
+  for (let i = candidates.length - 1; i >= 0; i--) {
+    const c = candidates[i];
+    const wert = loadCardEffect(c.cardName)?.cpuWirtWert;
+    if (!wert) continue;
+    const mitWert = (x) => wert(engine, cpuIdx, x.heroIdx);
+    if (candidates.some((x, j) => j !== i && x.cardName === c.cardName && x.handIdx === c.handIdx && (mitWert(x) > mitWert(c) || (mitWert(x) === mitWert(c) && j < i)))) candidates.splice(i, 1);
+  }
 
   // ── Form choice (multi-form archetypes) ──────────────────────────
   // With several affordable forms for the same Hero the choice is a real
@@ -2369,6 +2380,7 @@ async function activateEquipEffects(engine, helpers) {
       if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
       const script = loadCardEffect(inst.name);
       if (!script?.equipEffect || !script?.onEquipEffect) continue;
+      if (engine.artifactAktivierungGesperrt(cpuIdx, inst)) continue;   // Boomerang
       if (script.canActivateEquipEffect) {
         const ctx = engine._createContext(inst, { event: 'canEquipEffectCheck' });
         if (!script.canActivateEquipEffect(ctx)) continue;
@@ -2731,7 +2743,7 @@ async function activateCreatureEffects(engine, helpers) {
         if (!inst) continue;
         if ((inst.controller ?? inst.owner) !== cpuIdx) continue;   // W33a: nur der aktuelle Kontrolleur aktiviert (gestohlene Kreatur des CPU-Brettes nicht)
         if (inst.faceDown) continue; // face-down surprises aren't actives
-        if (inst.turnPlayed === gs.turn && !inst.counters?._hasHaste) continue; // summoning sickness
+        if (engine.beschwoerungsSchlaf(inst)) continue; // summoning sickness
 
         const effectName = inst.counters?._effectOverride || cardName;
         const script = loadCardEffect(effectName);
@@ -3064,7 +3076,7 @@ async function playArtifacts(engine, helpers, opts = {}) {
           if (tried.has(cardName)) continue;
           const cd = cardDB[cardName];
           if (!cd || cd.cardType !== 'Artifact' || (cd.cost || 0) <= 0) continue;
-          if (loadCardEffect(cardName)?.manualGoldCost) continue;
+          if (!engine.hatFestenPreis(cardName)) continue;
           if (Leitplanken.veto(engine, cpuIdx, { art: 'artefakt', cardName })) continue;
           const plan = planArtifactPlay(engine, cpuIdx, cardName, handIdx, cd);
           if (plan && (!best || (cd.cost || 0) > best.cost)) best = { plan, cost: cd.cost || 0 };
@@ -3266,7 +3278,7 @@ function planArtifactPlay(engine, pi, cardName, handIdx, cardData) {
   // lehnt ab), also hier ebenfalls draussen.
   const _freiScharf = !!engine.freeArtifactArmed?.(pi);
   const _manualCost = !!loadCardEffect(cardName)?.manualGoldCost;
-  if (_freiScharf && _manualCost) return null;
+  if (_freiScharf && !engine.hatFestenPreis(cardName)) return null;
 
   const subLower = (cardData.subtype || '').toLowerCase();
   const isEquip = subLower === 'equipment';
@@ -5229,7 +5241,7 @@ function findSpendableSummonGrantPlay(engine, cpuIdx) {
         // Fallback auf den strikten Pfad, falls validateActionPlay in
         // dieser Stellung gar nicht greift (Phasen-Randfälle).
         let strict = false;
-        try { strict = !!engine.heroMeetsLevelReq(cpuIdx, heroIdx, cd, { handIdx: handIndex }); } catch { strict = false; }   // Als Ruling (Al 26.10.): genau diese Kopie
+        try { strict = !!engine.heroMeetsLevelReq(cpuIdx, heroIdx, cd, { handIdx: handIndex, noPlacementBypass: true }); } catch { strict = false; }   // Als Ruling (Al 26.10.): genau diese Kopie
         if (!strict) continue;
       }
       _legalFuer.add(cardName + '|' + heroIdx);
@@ -6141,7 +6153,7 @@ async function attachAbilities(engine, helpers) {
       for (let hi = 0; hi < heroes.length; hi++) {
         const hero = heroes[hi];
         if (!hero?.name || hero.hp <= 0) continue;
-        if (ps.abilityGivenThisTurn[hi]) continue;
+        if (ps.abilityGivenThisTurn[hi] || engine.heldUnwaehlbar(cpuIdx, hi)) continue;   // Jack nach einem Hero-Kill
 
         // Rule exception: hero already has this ability at lvl 3 — don't
         // send another copy to THIS hero (nothing to stack onto, and the
@@ -9773,6 +9785,7 @@ function tauschKarteNutzlos(engine, pi, name, eigeneWert) {
   const istKreatur = hasCardType(cd, 'Creature');
   if (istKreatur && text.includes(`You can only control 1 "${name}"`)
       && (engine.cardInstances || []).some(c => c.zone === 'support' && !c.faceDown && c.name === name && (c.controller ?? c.owner) === pi)) return 'einzigartig';
+  if (istKreatur && engine.nurEinerAufBrettText?.(cd) && engine.nurEinerSchonKontrolliert(pi, name)) return 'einzigartig';   // „nur 1 auf dem Brett" (Elusive Hind, Hydra)
   const sit = reviveCardSituation(engine, pi, name);
   if (sit && !sit.hasDead) return 'keine Wiederbelebung nötig';
   if (cd.cardType === 'Spell' || cd.cardType === 'Attack' || istKreatur) {
@@ -13687,7 +13700,7 @@ function evaluateStateRoh(engine, cpuIdx) {
       let sacs = [];
       try { sacs = engine.getSacrificableCreatures ? (engine.getSacrificableCreatures(side) || []) : []; } catch {}
       const cnt = sacs.length;
-      const sum = sacs.reduce((a, c) => a + (c.level || 0), 0);   // stufe-ok: Opferkandidat-Feld aus getSacrificableCreatures (Kreatur)
+      const sum = sacs.reduce((a, c) => a + (c.originalLevel || 0), 0);   // „original levels" (Dark Deepsea God, die einzige Karte mit minSumLevel)
       bonus += 30 * Math.min(sum, msl);
       if (cnt >= mcnt && sum >= msl) bonus += 40;
       // je Spec-Karte einmal — mehrere Kopien stapeln den Plan nicht

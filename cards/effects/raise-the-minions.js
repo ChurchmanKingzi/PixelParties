@@ -55,7 +55,7 @@ function getFreeSupportZonesForHero(ps, heroIdx) {
  * liegen („Creatures with identical names … share 1 Support Zone"). W63a (Al): GETEILTE zuerst, dann die freien. Ohne `name` nur die freien.
  */
 function zonenFuerHeld(engine, ps, pi, heroIdx, name, seite = pi) {   // `ps`/`seite` = Brettseite des Helden, `pi` = der Spieler
-  if (name && !engine.platzierbar(name, pi, { heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
+  if (name && !engine.platzierbar(name, pi, { seite, heroIdx, quelle: 'discard' })) return [];   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
   const frei = getFreeSupportZonesForHero(ps, heroIdx);
   if (!name || !ps.heroes?.[heroIdx]?.name) return frei;
   const { canShareInto } = require('./_alice-shared');
@@ -84,11 +84,8 @@ module.exports = {
     if (!ps) return false;
     const skelette = findSkeletonsInDiscard(ps, engine);
     if (skelette.length === 0) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (!engine && getFreeSupportZonesForHero(ps, hi).length > 0) return true;
-      if (engine && skelette.some(c => zonenFuerHeld(engine, ps, pi, hi, c.name).length > 0)) return true;   // W62a: geteilte Zone (Alice)
-    }
-    return false;
+    if (!engine) return (ps.heroes || []).some((_h, hi) => getFreeSupportZonesForHero(ps, hi).length > 0);
+    return engine.irgendeinHeld(pi, (hi, seite) => skelette.some(c => zonenFuerHeld(engine, gs.players[seite], pi, hi, c.name, seite).length > 0));   // W62a: geteilte Zone (Alice)
   },
 
   // Per-Hero gate. Card text restricts placement to the casting Hero's
@@ -124,7 +121,8 @@ module.exports = {
       const initialHeroZones = getFreeSupportZonesForHero(fps, heroIdx);
       // W62a: Build the gallery from discard (deduped by name with counts so the player can revive multiples of the same Skeleton).
       // Nur Skelette, fuer die der Held eine Zone hat (frei, oder — mit Alice-Teilung — die Zone einer gleichnamigen Creature).
-      const inDiscard = findSkeletonsInDiscard(ps, engine).filter(c => zonenFuerHeld(engine, fps, pi, heroIdx, c.name, feld).length > 0);
+      const inDiscard = findSkeletonsInDiscard(ps, engine).filter(c => zonenFuerHeld(engine, fps, pi, heroIdx, c.name, feld).length > 0)
+        .map(c => (engine.nurEineGleichzeitig(c.name) ? { ...c, count: 1 } : c));   // Skullmael („only control 1"): die zweite Kopie bliebe liegen
       if (inDiscard.length === 0) { gs._spellCancelled = true; return; }
       const totalAvailable = inDiscard.reduce((n, c) => n + c.count, 0);
       // Cap is bounded by THREE constraints: the card's own MAX (3),
@@ -209,10 +207,10 @@ module.exports = {
         // (summonFromDiscard → actionPlaceCreature 'discard': Sperre,
         // Lethe-Stempel, Flug, Signal). Früher: eigene Entnahme plus
         // Sentinel `source: 'deck'` und Rückbuchung von Hand.
-        const placeRes = await engine.summonFromDiscard(pi, pi, name, zone.heroIdx, zone.slotIdx, {
+        const placeRes = await engine.heldPlatziert(feld, zone.heroIdx, () => engine.summonFromDiscard(pi, pi, name, zone.heroIdx, zone.slotIdx, {
           mode: 'place', source: CARD_NAME, heldSeite: feld,
           placeOpts: { countAsSummon: true, animationType: 'summon', fireHooks: true },
-        });
+        }));
         if (!placeRes?.inst) continue;   // Zone belegt / nicht belebbar — Karte bleibt in der Ablage
         engine.log('raise_the_minions', {
           player: ps.username, placed: name,

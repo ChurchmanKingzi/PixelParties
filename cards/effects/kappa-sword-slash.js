@@ -1,3 +1,5 @@
+const { einmalJeAttack } = require('./_second-target-shared');
+const { zusatzwahlZuerst } = require('./_hero-wahl-shared');
 const { areaTargetId } = require('./_targeting-shared');
 // ═══════════════════════════════════════════
 //  CARD EFFECT: "Kappa Sword Slash"
@@ -65,6 +67,39 @@ const { ablagePlatz } = require('./_future-tech-shared');   // auch eine Prototy
 const CARD_NAME    = 'Kappa Sword Slash';
 const COST_NAME    = 'Rebelliokai Camouflaged Kappa';
 const SLASH_DMG    = 300;
+
+/** Alle entfernbaren Areas beider Seiten als Ziele. */
+function areaZiele(engine) {
+  const out = [];
+  for (let aoi = 0; aoi < engine.playerCount(); aoi++) {
+    (engine.gs.areaZones?.[aoi] || []).forEach((name, platz) => {
+      const inst = engine.cardInstances.find(c => c.owner === aoi && c.zone === 'area' && c.name === name);
+      if (!inst || engine.areaUnentfernbar(inst)) return;   // Gigalopolis bleibt immer liegen
+      out.push({ id: areaTargetId(aoi, platz), type: 'area', owner: aoi, heroIdx: -1, slotIdx: platz, cardName: name, _cardInstance: inst });
+    });
+  }
+  return out;
+}
+
+/** „Then, you may remove any number of Areas from the board." @returns {Promise<Array|null>} gewählte Areas */
+async function waehleAreas(engine, pi) {
+  const ziele = areaZiele(engine);
+  if (ziele.length === 0) return null;
+  const picked = await engine.promptEffectTarget(pi, ziele, {
+    title:        `${CARD_NAME} — Area Removal`,
+    description:  'You may remove any number of Areas from the board.',
+    confirmLabel: '🌪️ Remove!',
+    confirmClass: 'btn-info',
+    cancellable:  true,
+    alwaysConfirmable: true, // 0 picks = skip step
+    exclusiveTypes: false,    // both Areas (mine + opp) selectable in one pass
+    maxPerType:   { area: ziele.length },
+    maxTotal:     ziele.length,
+    minRequired:  0,
+  });
+  const wahl = (picked || []).map(id => ziele.find(a => a.id === id)).filter(Boolean);
+  return wahl.length ? wahl : null;
+}
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -140,6 +175,7 @@ module.exports = {
       // ── Step 1: damage target (commitment point) ──
       // Cancellable — if the player backs out here, the cost has not
       // yet been paid and Camouflaged Kappa stays in discard.
+      const spaetereWahl = () => areaZiele(engine).length > 0;
       const target = await ctx.promptDamageTarget({
         side:        'any',
         types:       ['hero', 'creature'],
@@ -150,11 +186,15 @@ module.exports = {
         confirmLabel: `⚔️ Slash! (${SLASH_DMG})`,
         confirmClass: 'btn-danger',
         cancellable: !vorab,   // W4b: Kosten schon gezahlt → nicht mehr abbrechbar
+        condition: (t) => !(t.type === 'hero' && t.owner === (ctx.cardHeroOwner ?? pi) && t.heroIdx === ctx.cardHeroIdx),   // der Angreifer ist kein Ziel seiner Attack
+        spaetereWahl,
       });
       if (!target) {
         if (!vorab) gs._spellCancelled = true;   // Kosten bezahlt: Karte ist verbraucht (negiert / kein Ziel)
         return;
       }
+      const zusatz = await zusatzwahlZuerst(ctx, target, spaetereWahl, () => (einmalJeAttack(ctx, 'areas') ? waehleAreas(engine, pi) : null), { damageType: 'attack' });
+      if (zusatz?.negiert) return;
 
       // ── Step 2: pay the cost ──
       // Re-check the cost is still in discard (defensive — a parallel
@@ -186,7 +226,7 @@ module.exports = {
       if (target.type === 'hero') {
         const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (hero && hero.hp > 0) {
-          await ctx.dealDamage(hero, finalDmg, 'attack');
+          await engine.actionDealDamage(attackSource, hero, finalDmg, 'attack');   // dieselbe Quelle wie oben: sonst meldete der Rückfall der Engine die Attack ein zweites Mal (Don Quisto, Doq)
         }
       } else if (target.cardInstance) {
         const inst = engine.cardInstances.find(c => c.id === target.cardInstance.id);
@@ -208,51 +248,16 @@ module.exports = {
       // hier stehende Kommentar „each player has at most one VISIBLE
       // area at a time" gilt seit „Spatial Crevice" nicht mehr; die
       // unteren Areas waren dadurch unauswaehlbar.
-      const areaTargets = [];
-      for (let aoi = 0; aoi < engine.playerCount(); aoi++) {
-        const arr = gs.areaZones?.[aoi] || [];
-        for (let platz = 0; platz < arr.length; platz++) {
-          const name = arr[platz];
-          const inst = engine.cardInstances.find(c =>
-            c.owner === aoi && c.zone === 'area' && c.name === name,
-          );
-          if (!inst) continue;
-          areaTargets.push({
-            id:       areaTargetId(aoi, platz),
-            type:     'area',
-            owner:    aoi,
-            heroIdx:  -1,
-            slotIdx:  platz,
-            cardName: name,
-            _cardInstance: inst,
-          });
-        }
-      }
-
-      if (areaTargets.length > 0) {
-        const picked = await engine.promptEffectTarget(pi, areaTargets, {
-          title:        `${CARD_NAME} — Area Removal`,
-          description:  'You may remove any number of Areas from the board.',
-          confirmLabel: '🌪️ Remove!',
-          confirmClass: 'btn-info',
-          cancellable:  true,
-          alwaysConfirmable: true, // 0 picks = skip step
-          exclusiveTypes: false,    // both Areas (mine + opp) selectable in one pass
-          maxPerType:   { area: areaTargets.length },
-          maxTotal:     areaTargets.length,
-          minRequired:  0,
-        });
-
+      const picked = zusatz ? zusatz.wahl : (einmalJeAttack(ctx, 'areas') ? await waehleAreas(engine, pi) : null);
+      {
         if (picked && picked.length > 0) {
           // Enhanced Guard Dog: gezählt wird je Seite; nach seiner Negation bleiben auch die übrigen Areas liegen (Gegnerseite zuerst, damit er vor dem ersten Abgang gefragt wird)
-          const reihe = picked.map(id => areaTargets.find(a => a.id === id)).filter(Boolean).sort((a, b) => (a.owner === pi ? 1 : 0) - (b.owner === pi ? 1 : 0)).map(t => t.id);
+          const reihe = [...picked].sort((a, b) => (a.owner === pi ? 1 : 0) - (b.owner === pi ? 1 : 0));
           const negiertVor = engine.zerstoerungenNegiert;
-          engine.beginDestroyScope(reihe.length, null, { jeSeite: reihe.map(id => areaTargets.find(a => a.id === id)._cardInstance) });
+          engine.beginDestroyScope(reihe.length, null, { jeSeite: reihe.map(t => t._cardInstance) });
           try {
-          for (const id of reihe) {
+          for (const t of reihe) {
             if (engine.zerstoerungenNegiert > negiertVor) break;
-            const t = areaTargets.find(a => a.id === id);
-            if (!t) continue;
             // Re-validate the tracked inst is still in the area zone —
             // a prior removal in this same loop could have shifted
             // pile state if a stacked Area surfaced between picks.

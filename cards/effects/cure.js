@@ -167,6 +167,9 @@ module.exports = {
     return false;
   },
 
+  /** „any target … except the user": nur Wirker, fuer die ein anderes Ziel da ist (Gegenstueck zu `canPlayWithHero`). */
+  reactionCasterAllowed: (gs, pi, heroIdx, engine, _info, seite = pi) => getValidTargets(gs, engine, `${seite}-${heroIdx}`).length > 0,
+
   spellPlayCondition(gs, pi, engine) {
     // Proactive: need at least 1 valid target (no engine access here, optimistic check)
     // Dieselbe Zielliste wie `onPlay` (ohne unheilbare Status); der Wirker selbst fällt je Held in `canPlayWithHero` heraus.
@@ -265,7 +268,7 @@ module.exports = {
       confirmLabel: '💚 Cure!',
       confirmClass: 'btn-success',
       isHealing: true,   // v385, Begruendung im onPlay-Zweig
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt (der proaktive Weg oben ist abbrechbar)
       greenSelect: true,
       exclusiveTypes: true,
       maxPerType: { hero: 1, equip: 1 },

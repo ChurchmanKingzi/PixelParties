@@ -32,7 +32,11 @@ const CARD_NAME = 'Idej Projector';
 // Chain links the Projector may react to — opponent's Attack / Spell /
 // Creature EFFECT (Hero effects, Abilities, Artifacts, Potions are excluded.)
 // Ein aktiver Kreatureneffekt ist das Kettenglied `CreatureEffect` (server.js, _engine.js); `Creature` ist das bloße Ausspielen der Kreatur — kein Effekt, kein Angebot.
-const REACTABLE_TYPES = ['Attack', 'Spell', 'CreatureEffect'];
+// Entscheidung 165 (Spielgestalter 26.12.2026: „Ja, darf er"): auch auf Einsatz-Effekte („When you summon this Creature …": Icy Slime, Deepsea Werewolf) — Glied `SummonEffect`, nach der Zielwahl, vor
+// der Wirkung (`reactsToSummonEffect`); eine Projection, die er anlegt, kann den Schaden also noch abfangen.
+const REACTABLE_TYPES = ['Attack', 'Spell', 'CreatureEffect', 'SummonEffect'];
+/** Die Aktivierung einer Surprise-CREATURE ist ein Creature-Effekt (wie Jumper Spider sie sieht); Spell-/Attack-Surprises stehen danach noch als `Spell`/`Attack` in der Kette (nur dort fragen). */
+const istCreatureSurprise = (engine, link) => !!link.isSurpriseActivation && engine._getCardDB()[link.cardName]?.cardType === 'Creature';
 
 /** Piles (hand / deck / discard) that hold ≥1 Idej Projection. */
 function projectionSources(ps, engine, pi) {
@@ -45,22 +49,16 @@ function projectionSources(ps, engine, pi) {
   return out;
 }
 
-/** Own "Idej" Heroes that still have a free Support Zone slot. */
+/**
+ * "Idej" Heroes `pi` controls that still have a free Support Zone slot (`seite` = Brettseite).
+ * W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein abgegebener eigener Idej-Hero zählt nicht, ein übernommener schon (außer die Übernahme erlaubt kein Anlegen).
+ */
 function eligibleIdejHeroes(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps) return [];
-  const out = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein an den Gegner abgegebener eigener Idej-Held ist kein „Idej Hero you control".
-    // (Ein uebernommener Idej-Gegnerheld bleibt ausgenommen: `attachIdejCardToHero` legt nur in die EIGENE Spalte — gemeldet, nicht umgebaut.)
-    if (engine.heroSideOf(pi, hero) !== pi) continue;
-    if (!isIdejHero(hero.name, engine)) continue;
-    if (freeSupportSlots(ps, hi).length === 0) continue;
-    out.push({ heroIdx: hi, name: hero.name });
-  }
-  return out;
+  return engine.heroesControlledBy(pi)
+    .filter(({ physOwner, heroIdx, hero }) => hero.hp > 0 && isIdejHero(hero.name, engine) && !engine.heldUnwaehlbar(physOwner, heroIdx)
+      && (physOwner === pi || engine.kontrollRechte(physOwner, heroIdx).ausruesten)
+      && freeSupportSlots(engine.gs.players[physOwner], heroIdx).length > 0)
+    .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, name: hero.name }));
 }
 
 /** Can the Projector do anything right now — a Projection to pull and
@@ -80,6 +78,8 @@ module.exports = {
   isTargetingArtifact: true,   // keep out of creature / equipment paths
   proactivePlay: true,         // Reaction subtype — opt into proactive play
   isReaction: true,            // …and chain-reaction eligible
+  reactsToSummonEffect: true,
+  reactsToSurpriseActivation: true,   // öffnet das Fenster auch bei Surprise-Creatures (Cybug ANTS, Jumper Spider …)
 
   // Proactive gate.
   canActivate(gs, pi, engine) {
@@ -95,7 +95,7 @@ module.exports = {
     if (!eng || !chainCtx?.chain || chainCtx.chain.length < 1) return false;
     const lastLink = chainCtx.chain[chainCtx.chain.length - 1];
     if (!lastLink || lastLink.owner === pi) return false;          // opponent's
-    if (!REACTABLE_TYPES.includes(lastLink.cardType)) return false; // Attack/Spell/Creature effect
+    if (!REACTABLE_TYPES.includes(lastLink.cardType) && !istCreatureSurprise(eng, lastLink)) return false; // Attack/Spell/Creature effect
     return canUseProjector(gs, pi, eng);
   },
 
@@ -140,7 +140,7 @@ module.exports = {
     let wunschSlot = null;
     if (heroes.length > 1) {
       // Held ODER freie Support Zone (Spielgestalter 18.12.2026, `_zonen-ziele-shared.js`).
-      const targets = zonenZiele(pi, heroes.map(h => ({ heroIdx: h.heroIdx, heroName: h.name, frei: freeSupportSlots(ps, h.heroIdx) })));
+      const targets = heroes.flatMap(h => zonenZiele(h.seite, [{ heroIdx: h.heroIdx, heroName: h.name, frei: freeSupportSlots(gs.players[h.seite], h.heroIdx) }]));
       const picked = await engine.promptEffectTarget(pi, targets, {
         title: CARD_NAME,
         description: 'Choose an "Idej" Hero (leftmost free Support Zone) or a free Support Zone to attach the Idej Projection to.',
@@ -153,7 +153,7 @@ module.exports = {
       if (!w) {
         if (canCancel) return { cancelled: true };
       } else {
-        dest = heroes.find(h => h.heroIdx === w.heroIdx) || heroes[0];
+        dest = heroes.find(h => h.seite === w.owner && h.heroIdx === w.heroIdx) || heroes[0];
         wunschSlot = w.slotIdx;
       }
     }
@@ -164,14 +164,14 @@ module.exports = {
     if (idx < 0) return { aborted: true };
     // ★ W16a (Al, Frage 2: „Attachments ja"): das Anlegen der Idej Projection per Effekt ist ein Nicht-Schaden-Effekt auf den Idej-Helden — Resistance fängt ihn ab (vor jeder
     // Kartenbewegung; die Projection bleibt in Hand/Deck/Ablage, der Projector ist verbraucht).
-    if (await engine.heroNonDamageEffectBlocked(pi, dest.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME })) {
+    if (await engine.heroNonDamageEffectBlocked(dest.seite, dest.heroIdx, 'attach_spell', { sourceOwner: pi, source: CARD_NAME, anhaengsel: PROJECTION_NAME })) {
       engine.log('idej_projector_blocked', { player: ps.username, hero: dest.name });
       engine.sync();
       return true;
     }
     pileArr.splice(idx, 1);
 
-    const inst = await attachIdejCardToHero(engine, pi, dest.heroIdx, PROJECTION_NAME, { fromPile: source, ...(wunschSlot != null ? { slot: wunschSlot } : {}) });
+    const inst = await attachIdejCardToHero(engine, pi, dest.heroIdx, PROJECTION_NAME, { fromPile: source, seite: dest.seite, ...(wunschSlot != null ? { slot: wunschSlot } : {}) });
     if (!inst) {
       // No free slot after all — return the Projection to its pile.
       pileArr.splice(Math.min(idx, pileArr.length), 0, PROJECTION_NAME);

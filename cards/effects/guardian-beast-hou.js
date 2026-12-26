@@ -16,9 +16,9 @@ const {
   inherentActionForFirstSummon,
   promptAndDeleteFromBothDiscards,
   rangeValidCounts,
-  buildAllBoardTargets,
+  buildAllBoardTargets, waehlbareBrettziele,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
 
 const CARD_NAME = 'Guardian Beast Hou';
 const DAMAGE_PER_HIT = 50;
@@ -40,24 +40,16 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
-    const engine = ctx._engine;
-    const targets = buildAllBoardTargets(engine);
-    if (targets.length === 0) return false;
-    const totalDiscards = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    if (waehlbareBrettziele(ctx) === 0) return false;
+    const totalDiscards = loeschbareAblage(ctx);
     return totalDiscards >= 1; // at least one card to delete is needed.
   },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const targets = buildAllBoardTargets(engine);
-    if (targets.length === 0) return false;
-    const totalDiscards = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
-    const cap = Math.min(targets.length, totalDiscards, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel (Kosten: 1 Karte)
+    const totalDiscards = loeschbareAblage(ctx);
+    const cap = Math.min(waehlbareBrettziele(ctx), totalDiscards, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel (Kosten: 1 Karte)
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -84,7 +76,7 @@ module.exports = {
         : `Pick exactly ${requiredHits} target${requiredHits === 1 ? '' : 's'} to take ${DAMAGE_PER_HIT} damage each.`,
       confirmLabel: '💥 Blow them up!',
       confirmClass: 'btn-danger',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karten sind schon gelöscht
       maxTotal: requiredHits,
       minRequired: requiredHits,
       exclusiveTypes: false,

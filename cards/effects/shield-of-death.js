@@ -57,9 +57,8 @@ async function wirkung(ctx) {
   await engine._delay(400);
 
   // Deal damage
-  // Kontrolle statt Seite (Styx 28.9.): Schaden des Kontrolleurs, der
-  // Held steht auf `heroOwner` (Bauform der Charme-Zauber).
-  const dmgSource = { name: 'Shield of Death', owner: pi, heroOwner: ctx.cardHeroOwner ?? ctx.cardOriginalOwner, heroIdx };
+  // Kontrolle statt Seite (Styx 28.9.): Schaden des Kontrolleurs.
+  const dmgSource = { name: 'Shield of Death', owner: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
   if (retaliateTarget.type === 'hero') {
     const h = gs.players[retaliateTarget.owner]?.heroes?.[retaliateTarget.heroIdx];
     if (h && h.hp > 0) await engine.actionDealDamage(dmgSource, h, 100, 'artifact');
@@ -153,8 +152,8 @@ module.exports = {
       // No status damage
       if (dmgType === 'status') return;
 
-      // Once per turn
-      if (card.counters.shieldFiredThisTurn) return;
+      // Once per turn; „the first time every turn" zählt am Hero, auch Schaden vor dem Anlegen
+      if (card.counters.shieldFiredThisTurn || ctx.ersterGegnerschaden === false) return;
 
       // Nur der ERSTE Treffer zählt, die Wahl ist Pflicht (Spielgestalter 22.12.2026).
       card.counters.shieldFiredThisTurn = true;

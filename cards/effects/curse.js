@@ -290,7 +290,7 @@ module.exports = {
       // Eng (nur grüne Helden): die Zusatzaktion ist der einzige Weg.
       // 24.12.2026: ob der Guss die Zusatzaktion IST, weiß die Engine (`_spellWasInherent`) — ein bezahlter Einsatz (zweite Aktion mit Duigno, Wolflesia …) trifft jeden Helden;
       // ist er es, bleibt die weite Wahl offen, solange noch eine Aktion bezahlbar ist (wie Forbidden Curse of Aging).
-      const inhaerent = gs._spellWasInherent === true;
+      const inhaerent = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);
       const isNormalActionMode = !inhaerent || !!engine.hasPayableActionFor?.(pi, CARD_NAME, casterHeroIdx);
       // Sofort gewirkt (Chaos-Diamond, Friedhelm …): der Guss IST schon die
       // Zusatzaktion — jeder Held mit freiem Support-Slot ist Ziel, und es

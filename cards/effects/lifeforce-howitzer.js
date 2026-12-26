@@ -16,6 +16,7 @@ const { zweiterAutoLauf } = require('./_zweitlauf-shared');   // Mecha Pilot Hei
 module.exports = {
   // Ausdrückliche Seitenbindung des Kartentexts („… a Hero you control“): CARD_API `equipOwnSideOnly`. `canEquipToHero` allein bindet nicht mehr an die eigene Seite.
   equipOwnSideOnly: true,
+  damageCap: 200,   // „This damage cannot exceed 200" (Engine `_attackDeckelFuer`)
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['support'],
@@ -144,10 +145,8 @@ module.exports = {
       await engine._delay(400);
 
       // Deal damage — Kontrolle statt Seite (Styx 28.9.): Schaden des
-      // Kontrolleurs („you may choose"), der Held steht auf `heroOwner`
-      // (Bauform der Charme-Zauber, server doPlaySpell).
-      const feld = ctx.cardHeroOwner ?? ctx.cardOriginalOwner;
-      const dmgSource = { name: 'Lifeforce Howitzer', owner: pi, heroOwner: feld, heroIdx };
+      // Kontrolleurs („you may choose").
+      const dmgSource = { name: 'Lifeforce Howitzer', owner: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
       if (target.type === 'hero') {
         const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (tgtHero && tgtHero.hp > 0) {
@@ -183,20 +182,11 @@ module.exports = {
     },
 
     /**
-     * When Howitzer leaves its zone (moved, bounced, destroyed),
-     * reset the fired flag so it can fire again if re-equipped.
-     *
-     * NOTE: `ctx.card` is the LISTENING card (this Howitzer), not the
-     * card that's actually leaving — the legacy `name === 'Lifeforce
-     * Howitzer'` check used to always pass for every Howitzer
-     * listener, so any unrelated zone movement (a spell discarding,
-     * a creature dying, …) would reset every Howitzer's flag and
-     * lift the once-per-turn cap. Compare instance ids against
-     * `ctx.leavingCard` so we only reset when THIS Howitzer is
-     * actually leaving.
+     * Verlässt der Howitzer das BRETT (Hand, Ablage …), beginnt er bei einem neuen Anlegen frisch. Umhängen (Arms Trade, Inheritance Ceremony, Slippery Fridge) ist kein Abgang: „Once per turn" gilt je Karte.
+     * `ctx.card` ist die ZUHÖRENDE Karte, darum der Vergleich mit `ctx.leavingCard`.
      */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.leavingCard?.id !== ctx.card?.id) return;
+      if (ctx.leavingCard?.id !== ctx.card?.id || ctx._isMove || ctx.toZone === 'support') return;
       ctx.card.counters.howitzerFiredThisTurn = false;
     },
   },

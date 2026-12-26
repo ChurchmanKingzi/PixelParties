@@ -16,15 +16,16 @@ const Z = require('./_zwei-shared');
 
 const CARD_NAME = 'Zwei, the Lucky Thief';
 
-/** Wählbare Quellen: alle raubbaren Abilities der lebenden Helden des Gegners. */
+/** Wählbare Quellen: alle raubbaren Abilities der lebenden Helden, die der Gegner KONTROLLIERT (nicht: seiner Spalte). */
 function quellen(engine, pi) {
   const opp = engine.opponentOf(pi);
-  return engine.getAbilityTargets(opp, { livingHeroOnly: true }).filter(t => Z.raubbar(engine, t));
+  return engine.getControlledAbilityTargets(opp, { livingHeroOnly: true }).filter(t => Z.raubbar(engine, t));
 }
 
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
+  requiresTarget: true, blindedEigeneZiele: false,   // wählt nur beim Gegner: Blinded nicht aktivierbar
   heroEffectHarmfulOnly: true,   // trifft nur die Gegnerseite: gegen den Erste-Runden-Geschützten für die CPU nutzlos (Mensch darf)
 
   canActivateHeroEffect(ctx) {

@@ -10,7 +10,7 @@
 
 const { isSummonablePileCreature, hasCardType, kreaturZonenZahl } = require('./_hooks');
 
-const { slimeLevelUpHook, slimeSzene } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeSzene, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -25,6 +25,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
       const gs = ctx.players;
       const pi = ctx.cardOwner;
       const ps = gs[pi];
@@ -42,7 +43,7 @@ module.exports = {
       if (engine.gs.hoptUsed[hoptKey] === engine.gs.turn) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }
 
       // Check summon lock
-      if (ctx.isSummonLocked()) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }
+      if (ctx.isSummonLocked() || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) { await engine.summonEffektFizzelt(ctx.card, 'Shadowy Slime', { stumm: true }); return; }
 
       // Load card database
       // v323: NICHT je Auslösung von der Platte lesen — 0,83 MB Datei,
@@ -154,6 +155,7 @@ module.exports = {
         const inst = engine._trackCard(cardName, feld, 'support', heroIdx, si);
         if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
         inst.counters.isPlacement = 1;
+        engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
         engine.zaehleBeschwoerung(pi, cardName);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
         const ablageExtras = { ...kosten, ...engine.ablageLandung(inst, ab, 'place') };   // Lethe, SC, Signal
 
@@ -161,11 +163,10 @@ module.exports = {
 
         // Mark HOPT as used — successful placement
         engine.gs.hoptUsed[hoptKey] = engine.gs.turn;
-        if (await engine.eigenLandungNegiert(inst, pi)) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
-
-        // APPLY SUMMON LOCK — no more creatures this turn
+        // APPLY SUMMON LOCK — no more creatures this turn; auch wenn Off Duty die Landung negiert (eine negierte Beschwörung hat stattgefunden)
         ctx.lockSummons();
         engine.log('summon_lock', { player: ps.username, by: 'Shadowy Slime' });
+        if (await engine.eigenLandungNegiert(inst, pi)) break;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
         // Emit summon effect glow + shadow animation
         slimeSzene(ctx, 'shadowy', { owner: feld, heroIdx, zoneSlot: si });

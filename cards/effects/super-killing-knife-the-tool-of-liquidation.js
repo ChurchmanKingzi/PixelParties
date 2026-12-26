@@ -23,10 +23,26 @@
 //    er wirkt.
 // ═══════════════════════════════════════════
 
+const { verlaesstSelbst } = require('./_hooks');
+
 const CARD_NAME = 'Super-Killing Knife, the Tool of Liquidation';
 const ATK_BONUS = 10;
 
+/** Die getroffene Creature fällt. `quelle` = Angriffs-Quelle des Heroes. */
+async function liquidieren(engine, inst, opfer, quelle) {
+  if (!opfer || opfer.zone !== 'support') return;   // schon gefallen
+  if (engine.isOmniImmune(opfer, inst)) return;   // W17b: Golden Wings quellenbewusst
+
+  // CARD_API „Jeder getriggerte passive Effekt zeigt seine Karte": das Messer löst aus dem Hook heraus aus — Auftritt für beide Spieler, einmal je Angriff (`source`).
+  await engine.showTriggeredEffect(CARD_NAME, { source: quelle });
+
+  // Welle 12 (Q101, Al: „Doch, das soll zählen."): ein Knife-Kill zählt als „der Held besiegt das Ziel (mit einem Angriff)" — `heldQuelle`
+  // nennt die Angriffs-Quelle des Helden (Wanted Poster zieht 2, Skullmael's Greatsword löst aus); Schutzprüfungen laufen weiter gegen das Knife.
+  await engine.actionDestroyCard(inst, opfer, { sourceName: CARD_NAME, heldQuelle: quelle });
+}
+
 module.exports = {
+  trefferHooks: ['afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
 
   /**
    * „Equip this card to a Hero you control." — Seitenbindung, siehe
@@ -39,6 +55,13 @@ module.exports = {
 
   cpuMeta: { dealsDamage: true },
 
+  /** Der Schaden ging ganz an ein anderes Ziel (Prophecy of Tempeste, Bubbles …): getroffen ist die gewählte Creature (Engine `_trefferZusaetzeOhneSchaden`). */
+  async trefferOhneSchaden(engine, inst, source, target) {
+    if (target.zone === undefined || engine.isCardPassiveDormant(inst)) return;
+    await liquidieren(engine, inst, target, source);
+    engine.sync();
+  },
+
   hooks: {
     onPlay: (ctx) => {
       ctx.grantAtk(ATK_BONUS);
@@ -48,9 +71,7 @@ module.exports = {
       ctx.grantAtk(ATK_BONUS);
     },
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if (ctx.leavingCard && ctx.leavingCard.id !== ctx.card.id) return;
-      if (!ctx.leavingCard && (ctx.fromHeroIdx !== ctx.card.heroIdx || ctx.fromZoneSlot !== ctx.card.zoneSlot)) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 
@@ -62,7 +83,7 @@ module.exports = {
       const pi = ctx.cardOwner;
 
       for (const e of (ctx.entries || [])) {
-        if (e.cancelled) continue;
+        if (e.cancelled || e.nurUmgeleitet) continue;       // negiert bzw. nur der Schaden eines anderen Treffers (Mean Cute Cat, Brachion): nicht „hit"
         if (e.type !== 'attack') continue;                 // nur Angriffe
         const q = e.source;
         if (!q) continue;
@@ -74,16 +95,7 @@ module.exports = {
         const gelandet = e.realDealt ?? e.amount ?? 0;
         if (!(gelandet > 0)) continue;
 
-        const opfer = e.inst;
-        if (!opfer || opfer.zone !== 'support') continue;   // schon gefallen
-        if (engine.isOmniImmune(opfer, inst)) continue;   // W17b: Golden Wings quellenbewusst
-
-        // CARD_API „Jeder getriggerte passive Effekt zeigt seine Karte": das Messer löst aus dem Hook heraus aus — Auftritt für beide Spieler, einmal je Angriff (`source`).
-        await engine.showTriggeredEffect(CARD_NAME, { source: q });
-
-        // Welle 12 (Q101, Al: „Doch, das soll zählen."): ein Knife-Kill zählt als „der Held besiegt das Ziel (mit einem Angriff)" — `heldQuelle`
-        // nennt die Angriffs-Quelle des Helden (Wanted Poster zieht 2, Skullmael's Greatsword löst aus); Schutzprüfungen laufen weiter gegen das Knife.
-        await engine.actionDestroyCard(inst, opfer, { sourceName: CARD_NAME, heldQuelle: q });
+        await liquidieren(engine, inst, e.inst, q);
       }
       engine.sync();
     },

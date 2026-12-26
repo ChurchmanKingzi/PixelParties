@@ -53,6 +53,7 @@ function otherBrachionControlled(engine, pi, selfInstId) {
 }
 
 module.exports = {
+  schadenUnverringerbar: true,   // „damage this Creature takes cannot be reduced or negated": auch nicht durch Surprises im Vor-Schaden-Fenster
   /** Vorab-Auskunft fürs Fenster von Deepsea Idol (Vertrag `schadenUnnegierbar`). */
   schadenUnnegierbar: (engine, inst, e) => e.inst.id === inst.id,
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -63,6 +64,7 @@ module.exports = {
   },
 
   activeIn: ['support'],
+  hookPriority: { beforeCreatureDamageBatch: 1 },   // „cannot be reduced or negated" steht fest, bevor Schutzkarten fragen — nicht je nach Platz
 
   /**
    * Standard archetype gate PLUS Brachion-specific "only 1 controlled
@@ -144,8 +146,6 @@ module.exports = {
       const hostHero = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
       if (!hostHero?.name || hostHero.hp <= 0) return;
       if (target !== hostHero) return;
-      // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — trifft derselbe Mehrziel-Schlag (Fireball auf Held UND Brachion, Flaechenschlag) Brachion ohnehin selbst, wird nichts umgeleitet.
-      if (engine.schlagTrifftZiel(inst)) return;
 
       // Re-entry guard — Brachion's redirect re-issues damage on
       // ITSELF (a creature damage event); without this guard, a
@@ -163,13 +163,14 @@ module.exports = {
 
       // Quelle, die laut Kartentext nicht umgeleitet werden darf (Acid Vial, Glasowt: `cannotBeRedirected`): Angebot trotzdem (nutzlose Aktivierung, s. Kopf).
       const nichtUmleitbar = engine.schadenNichtUmleitbar(ctx.source, ctx.cannotBeRedirected);
+      const gefragt = amount + (ctx.trueDamage ? 0 : engine.ausstehenderZuschlag(ctx.source, ctx.type));   // Elixir of Strength & Co. kommen erst beim Treffer dazu
       const confirmed = await engine.promptGeneric(pi, {
         type: 'confirm',
-        protMeta: { d: amount, hp: target.hp, pi },
+        protMeta: { d: gefragt, hp: target.hp, pi },
         title: CARD_NAME,
         message: nichtUmleitbar
-          ? `${hostHero.name} is about to take ${amount} damage. ${engine._nutzlosHinweis({ cannotBeRedirected: true }, 'damage')} Discard 1 card to redirect to ${CARD_NAME} anyway?`
-          : `${hostHero.name} is about to take ${amount} damage. Discard 1 card to redirect to ${CARD_NAME}?`,
+          ? `${hostHero.name} is about to take ${gefragt} damage. ${engine._nutzlosHinweis({ cannotBeRedirected: true }, 'damage')} Discard 1 card to redirect to ${CARD_NAME} anyway?`
+          : `${hostHero.name} is about to take ${gefragt} damage. Discard 1 card to redirect to ${CARD_NAME}?`,
         showCard: CARD_NAME,
         ...(nichtUmleitbar ? { _nutzlos: true } : {}),
         confirmLabel: '🦕 Redirect!',
@@ -188,6 +189,7 @@ module.exports = {
         source: CARD_NAME,
       });
       if (!kosten.bezahlt) return;
+      if (await engine._passivAusloesungNegiert(CARD_NAME, pi, inst.heroIdx, { quelle: ctx.source, negiert: 'schaden' })) { engine.sync(); return; }   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
 
       // Nutzlose Aktivierung: bezahlt, aber die Umleitung findet nicht statt — der Held nimmt den Schaden.
       if (nichtUmleitbar) {
@@ -249,7 +251,7 @@ module.exports = {
       for (const e of entries) {
         if (!e || !e.inst) continue;
         if (e.inst.id !== inst.id) continue;
-        e.cannotBeReduced = true;
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });   // auch schon gesammelte Senkungen (Psychic Scout, Lunatic Golem) fallen weg
         e.canBeNegated = false;     // Tor, Schilde und Marken lesen dieses Feld (wie Test Dummy)
         e.cannotBeNegated = true;
       }

@@ -42,7 +42,6 @@
 //  effect".
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Blood-Soaked Coin';
 const MAX_DAMAGE = 300;
@@ -96,11 +95,9 @@ module.exports = {
       if (permanentlyOwnedHero(hero, pi, physOwner)) return true;
     }
     if (engine) {
-      const cardDB = engine._getCardDB();
       for (const inst of engine.cardInstances) {
         if (!permanentlyOwnedCreature(engine, inst, pi)) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         return true;
       }
     }
@@ -123,11 +120,9 @@ module.exports = {
       });
     }
     if (engine) {
-      const cardDB = engine._getCardDB();
       for (const inst of engine.cardInstances) {
         if (!permanentlyOwnedCreature(engine, inst, pi)) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         targets.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
           type: 'equip',
@@ -146,6 +141,7 @@ module.exports = {
     cancellable: true,
     exclusiveTypes: false,
     maxPerType: { hero: 1, equip: 1 },
+    maxTotal: 1,   // „a target": der zweite Klick wechselt das Ziel
   },
 
   validateSelection(selectedIds /*, validTargets */) {
@@ -191,13 +187,15 @@ module.exports = {
     // ── Apply damage; track actual-dealt for the gold formula ─────
     let dealt = 0;
     let defeated = false;
+    const quelle = { name: CARD_NAME, owner: pi };
+    const konto = engine.schadensKonto(quelle);   // „damage dealt by this effect": auch der umgeleitete Teil (Johanna …; Entscheidung 214, Spielgestalter 26.12.2026)
 
     if (target.type === 'hero') {
       const hero = gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (!hero || hero.hp <= 0) return { cancelled: true };
       const stand = engine.koStand(hero);   // auch sofort Wiederbelebte waren besiegt
       const result = await engine.actionDealDamage(
-        { name: CARD_NAME, owner: pi },
+        quelle,
         hero, damage, 'other',
       );
       dealt = result?.dealt || 0;
@@ -209,7 +207,7 @@ module.exports = {
       const stand = engine.koStand(inst);
       const voll = {};
       const treffer = await engine.actionDealCreatureDamage(
-        { name: CARD_NAME, owner: pi },
+        quelle,
         inst, damage, 'other',
         { sourceOwner: pi, canBeNegated: true, vollOut: voll },
       );
@@ -228,6 +226,8 @@ module.exports = {
         defeated = true;
       }
     }
+
+    dealt += konto.umgeleitet;
 
     // ── Award gold (zeroed on defeat) ─────────────────────────────
     let goldGained = 0;

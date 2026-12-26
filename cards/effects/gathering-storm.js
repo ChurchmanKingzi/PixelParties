@@ -24,7 +24,6 @@
 //  order.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 const { attachmentHostsFor, attachToHero, nutzerHatPlatz } = require('./_attachment-shared');
 
 const CARD_NAME = 'Gathering Storm';
@@ -35,7 +34,7 @@ const MAX_TGTS  = 3;
 /** Find a free Support Zone slot for `heroIdx` on player `pi`, or -1. */
 function findFreeSlot(ps, heroIdx) {
   const sz = ps.supportZones?.[heroIdx] || [[], [], []];
-  for (let si = 0; si < 3; si++) {
+  for (let si = 0; si < require('./_hooks').grundZonen(ps, heroIdx); si++) {
     if (((sz[si] || []).length) === 0) return si;
   }
   return -1;
@@ -44,12 +43,12 @@ function findFreeSlot(ps, heroIdx) {
 /** Whether the attached host hero is also equipped with The White Eye. */
 function hostHasWhiteEye(engine, ownerIdx, heroIdx) {
   return engine.cardInstances.some(c =>
-    c.owner === ownerIdx && c.zone === 'support' && !c.faceDown &&
+    c.zone === 'support' && engine.physicalSide(c) === ownerIdx && !c.faceDown &&
     c.heroIdx === heroIdx && c.name === EYE_NAME);
 }
 
 module.exports = {
-  // Legt sich an „the user" (den wirkenden HELDEN) an: Demon's Gate (Kreatur als Wirker) darf diesen Spell nicht wirken (Ruling Al, QA-Welle 1 Nr. 34).
+  // Legt sich an „the user": den wirkenden Hero — wirkt eine Creature (Demon's Gate), ihren Wirts-Hero (Entscheidung 86).
   attachesToUser: true,
 
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -158,7 +157,7 @@ module.exports = {
    * free slot.)
    */
   spellPlayCondition(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine).length > 0;
+    return attachmentHostsFor(gs, pi, engine, { nutzer: true }).length > 0;
   },
   attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine); },
 
@@ -183,7 +182,7 @@ module.exports = {
       // „Attach this Spell to the user / the Hero that uses it": NUR der
       // Caster-Held (kein anderer, auch wenn er keinen Platz hat).
       const res = await attachToHero(ctx, CARD_NAME, {
-        preferCaster: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
+        preferCaster: true, nutzer: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
         description: 'Choose a Hero you control to attach Gathering Storm to.',
         confirmLabel: '⛈️ Attach!', animationType: 'electric_strike',
       });
@@ -237,7 +236,7 @@ module.exports = {
         if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;
         if (inst.faceDown) continue;
         const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         const seite = engine.physicalSide(inst);
         targets.push({
           id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
@@ -262,7 +261,7 @@ module.exports = {
         description: `${host.name}'s Gathering Storm forces you to pick ${pickCount} target${pickCount > 1 ? 's' : ''} to take ${dmg} damage.`,
         confirmLabel: `⚡ Take ${dmg} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: der GEGNER „must choose"
         exclusiveTypes: false,
         maxPerType: { hero: pickCount, equip: pickCount },
         maxTotal: pickCount,

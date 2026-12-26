@@ -6,7 +6,9 @@
 //   • `stempel` = [objekt, schlüssel]: die Einmal-pro-Zug-Marke, die für den zweiten Lauf kurz abgenommen wird (oder null). `hoptStempel(gs, key, pi)` baut sie für `claimHOPT`.
 //   • `lauf` = derselbe Effekt noch einmal; geschachtelte Aufrufe während des zweiten Laufs tun nichts.
 // Nicht dabei: harte Grenzen („This effect can only occur / You can only activate … once per turn": Explosivo's Sword, Rain Viola …), wie bei Future Tech Fists, Crocodile Race
-// Boat (danach ist keine Action mehr erlaubt) und reine Schutzreaktionen (Cool Tech Jetpack, Anti-Magnetic Armor).
+// Boat (danach ist keine Action mehr erlaubt).
+// Wirkungen, die sich nicht „noch einmal abspielen" lassen, dürfen in dem Zug ein zweites Mal genutzt werden (Spielgestalter 24.12.2026: „allgemein jede once-per-turn-Wirkung seiner Artifacts"): sie
+// fragen `verdoppelt(engine, inst)` für ihren Einmal-Stempel — Cute Crown (zweite Ladung), Bow of the Hunt Goddess, Cool Tech Jetpack, Anti-Magnetic Armor.
 const { loadCardEffect } = require('./_loader');
 
 const HEINZ = 'Future Tech Mecha Pilot Heinz';

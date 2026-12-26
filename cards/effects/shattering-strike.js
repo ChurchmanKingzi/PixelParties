@@ -40,7 +40,7 @@ async function smash(engine, attackSource, target, amount) {
   const koStand = engine.koStand(inst);
   await engine.actionDealCreatureDamage(attackSource, inst, amount, 'attack', { sourceOwner: attackSource.owner, canBeNegated: true });
   await engine._delay(300);
-  return !engine.cardInstances.includes(inst) || engine.besiegtSeit(inst, koStand);
+  return engine.besiegtSeit(inst, koStand);   // nur wirklich BESIEGT — auf die Hand gerettet (Chasing the Legend) zählt nicht
 }
 
 module.exports = {
@@ -57,6 +57,9 @@ module.exports = {
   // wirkungslos — der Kartentext verlangt sie als Ziel. Der Vertrag
   // wird zentral ausgewertet (`hasRequiredTargetKind` in _engine.js):
   // Handkarte grau UND Server-Riegel.
+  /** Niehts Bonus-Attack gegen „the same target": nur eine Creature des Gegners. */
+  gegenZielMoeglich: (engine, { pi, ziel }) => ziel.type !== 'hero' && engine.zielSeite(ziel) !== pi,
+
   requiresTargetKind: 'oppCreature',
 
   requiresTarget: true,
@@ -91,11 +94,14 @@ module.exports = {
       let hits = 0, defeats = 0;
       let defeated = await smash(engine, attackSource, target, amount);
       hits++;
-      const struck = new Set([target.id]);
-      while (defeated) {
+      const struck = new Set([(target.cardInstance || engine.zielKreatur(target))?.id]);   // Instanzen, nicht Zonen: wer neu in die Zone der Besiegten kommt, ist eine ANDERE Creature
+      const nurEinZiel = !!engine.heroFlagsLive(ctx.cardHeroOwner ?? pi, heroIdx)?.singleTargetAttack;   // Toras: „can never hit more than 1 target with an Attack" (wie Ricochet)
+      while (defeated && !nurEinZiel) {
         defeats++;
-        const rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.id));
-        const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true });   // mit Boni wie Warhorse, wie im ersten Fenster
+        let rest = oppCreatureTargets(engine, pi).filter(t => !struck.has(t.cardInstance.id));
+        engine.markiereEinzelzielSperre(rest, pi);   // Rook of Kings [B]: nach dem ersten Treffer kein weiteres Ziel
+        rest = rest.filter(t => !t.ineligible);
+        const anzeige = engine.estimateDamage(pi, heroIdx, amount, 'attack', { isSingleTarget: true, heroOwner: ctx.cardHeroOwner ?? pi });   // mit Boni wie Warhorse, wie im ersten Fenster
         if (rest.length === 0) break;                          // „if possible"
         let next = rest[0];
         if (rest.length > 1) {
@@ -104,13 +110,13 @@ module.exports = {
             description: `The Creature was defeated! Choose another opponent's Creature to deal ${anzeige} damage to.`,
             confirmLabel: `🔨 Shatter again! (${anzeige})`,
             confirmClass: 'btn-danger',
-            cancellable: false,
+            cancellable: false,   // pflichtwahl: der erste Schlag ist schon gefallen
             maxTotal: 1,
           });
           const id = Array.isArray(wahl) ? wahl[0] : wahl;
           next = rest.find(t => t.id === id) || next;
         }
-        struck.add(next.id);
+        struck.add(next.cardInstance.id);
         engine.log('shattering_strike_chain', { player: ps.username, hero: hero.name, target: next.cardName, damage: amount });
         defeated = await smash(engine, attackSource, next, amount);
         hits++;

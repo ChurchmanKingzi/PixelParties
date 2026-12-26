@@ -109,6 +109,9 @@ module.exports = {
     // Engine-direkt (1.12.2026): „take control of this Hero" ist eine Wirkung der Karte auf den Helden (kein laufender „while equipped"-Zustand) — dasselbe
     // Tor wie jede Übernahme (`actionTakeHeroPermanently`, Charme: Resistance, Effekt-Immunität/Affected-Fenster, Spell-Immunität, Kontroll-Schutz; die
     // Ausnahme „Karte in der Spalte des Helden" gilt über `source: inst`). Prallt sie ab, ist die Aktivierung verbraucht, der Held bleibt, wo er ist.
+    // „would be affected by a card or effect" (Castling, Barrier of Faith, Divine Gift of Rain): die Übernahme hat keine Zielwahl, darum hier das Fenster — wie bei Charme 3.
+    await engine.effektFensterAmHeld(oi, inst.heroIdx, { name: CARD_NAME, owner: pi, controller: pi, heroIdx: -1, zone: 'support' });
+    if (held.hp <= 0 || inst.zone !== 'support') { engine.sync(); return true; }
     if (await engine.heroNonDamageEffectBlocked(oi, inst.heroIdx, 'control', { sourceOwner: pi, source: inst })) {
       engine.log('ft_control_device_blocked', { player: gs.players[pi]?.username, hero: held.name });
       engine.sync();

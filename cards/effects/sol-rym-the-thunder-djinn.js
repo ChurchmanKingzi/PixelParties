@@ -8,18 +8,17 @@
 module.exports = {
   // W7a (H04-02, Al): der Stempel `levelOverrideCards` ist ein laufender Heldenpassiv — ruht bei Frost/Betäubung/Negation (Engine `_heroLevelOverride`)
   levelOverridesArePassive: true,
+  canBypassLevelReqForCard: (gs, pi, heroIdx, cardData) => cardData?.name === 'Chain Lightning',   // „regardless of its level" — auch nach einer Erhöhung (Shamanic Curse)
   hooks: {
     // „1 Action per turn" schliesst ZUSATZAKTIONEN ein (H04-01): jede aufgeloeste Aktion
     // DIESES Helden — auch eine zusaetzliche/inhaerente — verbraucht die eine Aktion.
     // Danach sperrt der `_maxActionsPerTurn`-Vertrag ihn fuer alles Weitere (wie Friedhelm).
     onAnyActionResolved: (ctx) => {
       const engine = ctx._engine;
-      const pi = ctx.cardOwner;
-      const feld = ctx.cardHeroOwner ?? pi;
+      const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
       const hero = engine?.gs?.players?.[feld]?.heroes?.[ctx.cardHeroIdx];
       if (!hero?.name || !hero._maxActionsPerTurn) return;
-      const handelnd = ctx.heroOwner ?? ctx.playerIdx;
-      if (ctx.heroIdx !== ctx.cardHeroIdx || (handelnd !== pi && handelnd !== feld)) return;
+      if (ctx.heroIdx !== ctx.cardHeroIdx || (ctx.heroOwner ?? ctx.playerIdx) !== feld) return;   // Brettseite + Platz (wie Friedhelm)
       hero._actionsThisTurn = Math.max(hero._actionsThisTurn || 0, 1);
     },
     // Beschwörungen „as an additional Action", die nur diesen Haken melden (Necromancy), zählen genauso.

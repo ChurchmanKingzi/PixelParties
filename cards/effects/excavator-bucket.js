@@ -61,7 +61,7 @@ function areaZiele(engine) {
       const name = arr[platz];
       const inst = engine.cardInstances.find(c =>
         c.zone === 'area' && c.owner === owner && c.name === name);
-      if (!inst) continue;
+      if (!inst || engine.areaUnentfernbar(inst)) continue;   // Gigalopolis bleibt immer liegen
       ziele.push({
         id: areaTargetId(owner, platz), type: 'area', owner, heroIdx: -1,
         slotIdx: platz,

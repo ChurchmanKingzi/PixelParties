@@ -67,7 +67,8 @@ module.exports = {
   },
 
   /** „You can only play 1 per turn": graut die Karte nach dem ersten Wurf aus. */
-  spellPlayCondition(gs, pi) {
+  spellPlayCondition(gs, pi, engine) {
+    if (engine?._gegnerUnwaehlbar?.(pi, -1, CARD_NAME, engine.opponentOf(pi))) return false;   // Jack nach einem Hero-Kill als einziges Ziel: der Gegner hat nichts zu wählen
     return gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] !== gs.turn;
   },
 
@@ -103,7 +104,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];
-      if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !hero?.name || engine.wirkerBesiegt(hero)) { gs._spellCancelled = true; return; }
 
       // Im Skill Test mit mehreren Gegnern fragt der Mensch, WEN er wählen lässt.
       if (gs.skillTest && engine._stChooseOpponent) {

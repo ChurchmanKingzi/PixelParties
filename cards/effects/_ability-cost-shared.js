@@ -31,7 +31,7 @@ function sendables(engine, pi, heroIdx) {
     if (abilityInstIds.has(t.cardInstance.id)) return false;
     if (t.cardInstance.counters?.immovable || t.cardInstance.counters?._cardinalImmune) return false;
     const cd = engine.getEffectiveCardData(t.cardInstance) || db[t.cardName];
-    return String(cd?.subtype || '').toLowerCase() === 'equipment';
+    return String(cd?.subtype || '').toLowerCase() === 'equipment' || engine.istEquipArtifact(t.cardInstance);   // auch ein als Artifact angelegter Hero
   });
   return { abilities, equips };
 }
@@ -78,7 +78,7 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
       // (sonst bezahlt ein Stapel der Höhe 2 nur einmal, und die Kosten bleiben unvollständig). Eine einzelne Karte (Cloak of Edge) ist der Sonderfall Höhe 1.
       if (a.zoneKind === 'support' && a.cardInstance && engine._laubGeschuetzt && engine._laubGeschuetzt.size) {
         const v = a.cardInstance;
-        const kopien = (engine.cardInstances || []).filter(c => c.zone === ZONES.SUPPORT && c.owner === v.owner && c.heroIdx === v.heroIdx && c.zoneSlot === v.zoneSlot && c.name === v.name);
+        const kopien = (engine.cardInstances || []).filter(c => c.zone === ZONES.SUPPORT && engine.physicalSide(c) === engine.physicalSide(v) && c.heroIdx === v.heroIdx && c.zoneSlot === v.zoneSlot && c.name === v.name);
         if (kopien.length > 0 && kopien.every(c => engine._laubGeschuetzt.has(c.id))) continue;
       }
       out.push({
@@ -93,6 +93,7 @@ function targetsFor(engine, pi, heroIdx, kinds, heroes) {
       out.push({
         id: e.id, type: 'equip', owner: e.owner, heroIdx: e.heroIdx, slotIdx: e.slotIdx,
         cardName: e.cardName, cardInstance: e.cardInstance,
+        ...(e._erlaubteInstanzen ? { _erlaubteInstanzen: e._erlaubteInstanzen } : {}),   // Darions Stapel: nur die Artifacts darin (Cloak of Edge zählt als Ability)
         _send: { kind: 'equip', inst: e.cardInstance },
       });
     }

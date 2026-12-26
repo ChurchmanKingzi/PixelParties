@@ -18,6 +18,12 @@
 //  `engine.heldIstVonAreasAusgenommen`) und ③ kein Rueckstoss (unten).
 //  ② „no more than 1 Attack per turn" betrifft den SPIELER und bleibt:
 //  auch die Attack eines Helm-Helden zaehlt.
+//  Ebenso ein Held mit ANTI MAGIC auf ausreichender Stufe (Entscheidung
+//  226, Spielgestalter 26.12.2026: „erhält weder die ATK-Erhöhung noch
+//  den Recoil") und der von Black-Thorn Dragon; ENERGY AURA fängt die
+//  Area beim Hinlegen ab: dieser Hero wird von ihr nicht verdoppelt.
+//  Legt der GEGNER sie hin, ist ein verdoppelter Held „affected"
+//  (Stellan, Charm of Balance; Entscheidung 222).
 //
 //  ── ① VERDOPPLUNG: WARUM DAS NICHT DIE UEBLICHE AURA IST ──────────
 //  ATK ist im Motor ein MUTIERTER Wert, keine Rechnung. Jede vorhandene
@@ -102,7 +108,7 @@ async function rueckstoss(engine, inst, src, gefallen) {
   const angreifer = engine.gs.players[pi]?.heroes?.[hi];
   if (!angreifer?.name || angreifer.hp <= 0) return;
   // ★ W59a (Al, 22.10.2026): ein Held mit Diver Helmet ist von Areas ausgenommen — kein Rueckstoss (und keine Verdopplung, s. `_atkAuraFaktor`).
-  if (engine.heldIstVonAreasAusgenommen(pi, hi)) return;
+  if (engine.heldIstVonAreasAusgenommen(pi, hi, CARD_NAME)) return;   // samt Anti Magic (Entscheidung 226); Energy Aura fragt `actionDealTrueDamage`
 
   // Spielgestalter 23.12.2026: ein Hero unter der Kontrolle von Little Lyta („takes no damage from any sources"; ebenso Deepsea Succubus) nimmt auch den Rueckstoss nicht.
   if (engine.heldNichtBesiegbar?.(angreifer)) return;
@@ -158,8 +164,12 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       if (ctx.cardZone !== 'hand') return;
-      const engine = ctx._engine;
-      await engine.placeArea(ctx.cardOwner, ctx.card);
+      const engine = ctx._engine, pi = ctx.cardOwner;
+      if (!engine.spielerIstVonAreasAusgenommen(pi)) {   // Energy Aura: „Negate the next time the Hero … would be affected by a Spell" — vor dem Verdoppeln fragen
+        for (const { pi: s, hi } of alleHelden(engine)) await engine.areaSchildFaengtAb(s, hi, ctx.card);
+      }
+      if (await engine.placeArea(pi, ctx.card) === false) return;
+      for (const { hero } of alleHelden(engine)) if (hero._atkAuraGrant > 0) await engine._meldeGegnerWirkung(hero, pi, CARD_NAME);
     },
 
     // ① Verdopplung: nichts zu tun — die Engine gleicht jede

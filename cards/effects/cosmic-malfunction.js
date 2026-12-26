@@ -10,7 +10,7 @@
 //  NOT trigger on damage-kills — those bypass
 //  this path by going through the damage batch's
 //  own death routing instead of actionDestroyCard
-//  / actionMoveCard.
+//  / actionMoveCard (Spielgestalter 25.12.2026, Nr. 123).
 //
 //  EFFECT (on confirm):
 //  1. Negate the triggering effect's removal of
@@ -80,6 +80,7 @@ module.exports = {
     if (oppPs && source?.name) {
       if (!oppPs._creationLockedNames) oppPs._creationLockedNames = new Set();
       oppPs._creationLockedNames.add(baseCardName(source.name));   // v876
+      engine.sperreAktivierung(oppIdx, source.name);   // auch Effekte gleichnamiger, schon liegender Karten (Entscheidung 164, Spielgestalter 26.12.2026)
     }
 
     // Schutz für den Rest des Zuges: weitere CD-Kreaturen, die dieselbe Karte im selben

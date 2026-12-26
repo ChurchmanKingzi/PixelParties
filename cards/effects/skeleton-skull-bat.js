@@ -6,6 +6,8 @@
 //  choice from their hand.
 // ═══════════════════════════════════════════
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
+
 const CARD_NAME = 'Skeleton Skull Bat';
 
 module.exports = {
@@ -15,7 +17,7 @@ module.exports = {
   canActivateCreatureEffect(ctx) {
     const oi = ctx._engine.opponentOf(ctx.cardOwner);
     const oppPs = ctx._engine.gs.players[oi];
-    return (oppPs?.hand || []).length > 0;
+    return (oppPs?.hand || []).length > 0 && !gegnerHandGesperrt(ctx._engine.gs, ctx.cardOwner);
   },
 
   async onCreatureEffect(ctx) {

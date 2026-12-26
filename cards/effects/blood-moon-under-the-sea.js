@@ -93,7 +93,7 @@ module.exports = {
           description: 'Deal 50 damage to a target.',
           confirmLabel: '🌑 50 Damage!',
           confirmClass: 'btn-danger',
-          cancellable: true,
+          cancellable: false,   // pflichtwahl: „deal 50 damage to any target on the board" (kein „may")
         });
         if (!target) continue;
 
@@ -108,14 +108,15 @@ module.exports = {
         });
         await engine._delay(900);
 
+        const quelle = { name: CARD_NAME, owner: ich, controller: ich, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" wie Book of Doom, nicht der Schaden des Trägers (Spielgestalter 25.12.2026, Nr. 112)
         if (target.type === 'hero') {
           const tHero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
           if (tHero?.name && tHero.hp > 0) {
-            await ctx.dealDamage(tHero, 50, 'artifact');
+            await engine.actionDealDamage(quelle, tHero, 50, 'artifact');
           }
         } else if (target.cardInstance) {
           await engine.actionDealCreatureDamage(
-            selfInst, target.cardInstance, 50, 'artifact',
+            quelle, target.cardInstance, 50, 'artifact',
             { sourceOwner: ich, canBeNegated: true },
           );
         }

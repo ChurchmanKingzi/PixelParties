@@ -9,7 +9,7 @@ const ETHAN = 'Ethan, the Prodigy';
 
 function neu(o = {}) {
   const leer = () => [[], [], []];
-  const held = (n, m) => [{ name: n, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: m || null, hp: m ? 400 : 0, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: null, hp: 0 }];
+  const held = (n, m) => [{ name: n, hp: 400, maxHp: 500, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: m || null, hp: m ? 400 : 0, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: null, hp: 0 }];   // verletzt: Heilungen brauchen ein legales Ziel (Entscheidung 178)
   const gs = { turn: 4, activePlayer: 0, currentPhase: 3, log: [], hoptUsed: {}, areaZones: [[], []], players: [
     { username: 'A', socketId: null, gold: 5, hand: [...(o.hand || [])], heroes: held(o.heldA || 'Held A', o.heldA2), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [...(o.deck || [])], discardPile: [...(o.discard || [])], deletedPile: [...(o.deleted || [])] },
     { username: 'B', socketId: null, gold: 5, hand: [], heroes: held('Held B'), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [...(o.oppDeck || [])], discardPile: [], deletedPile: [] } ] };
@@ -299,12 +299,12 @@ test('Invader from the Cosmic Depths: „80 × Stufe des abgeworfenen Spells" �
   const ethan = await lauf(['Boiling Oil'], t => t.ethan(1));   // Destruction Lv2: Ethan −1
   assert.equal(ethan.schaden, 80, 'Ethan: Handkopie Lv1');
   const beide = await lauf([HM], t => { t.castle(1); t.ethan(1); });
-  assert.equal(beide.kann, false, 'Castle −1 und Ethan −1: Lv2 → 0 — kein Futter');
-  // Cure (Lv1 Support): mit Castle Lv0 — kein Futter
+  assert.deepEqual([beide.kann, beide.schaden], [true, 0], 'Castle −1 und Ethan −1: Lv2 → 0 — abwerfbar für 0 Schaden (Nr. 110)');
+  // Cure (Lv1 Support): mit Castle Lv0 — ebenso
   const cure = await lauf(['Cure'], t => t.castle(0));
-  assert.equal(cure.kann, false, 'Lv0 ist kein „Lv 1–4"');
+  assert.deepEqual([cure.kann, cure.schaden], [true, 0], 'Lv0 ist „level 4 or lower"');
   const ethanCure = await lauf(['Cure'], t => t.ethan(1));
-  assert.equal(ethanCure.kann, false, 'Ethan: Cure in der Hand ist Lv0');
+  assert.deepEqual([ethanCure.kann, ethanCure.schaden], [true, 0], 'Ethan: Cure in der Hand ist Lv0');
   // Attack Lv2 bleibt Lv2 — auch mit Castle und Ethan
   const atk = await lauf([attack2.name], t => { t.castle(0); t.ethan(1); });
   assert.equal(atk.schaden, 160, 'Attack: gedruckte Stufe');
@@ -339,6 +339,7 @@ test('Aurora Borealis: die Galerie zeigt die AKTUELLE Stufe der Deck-Spells; der
 test('Sabrina: die Surprise-Galerie („equal or lower level than the sacrificed Creature") liest die AKTUELLE Deck-Stufe; Kristall in der Hand zählt nicht; die Opfer-Kreatur bleibt gedruckt', async () => {
   const sabrina = require('../cards/effects/sabrina-the-psychic-witch');
   const cs = raw.cards || raw;
+  require('../cards/effects/aquatic-shield').canTelekinesisActivate = () => true;   // einzige Lv2-Support-Surprise; Sabrina bietet sie sonst nicht mehr an (ohne Wirkung, Entscheidung 236), hier geht es nur um die Stufe
   const surp2 = karte('Aquatic Shield');          // Surprise Lv2, Magic Arts + Support Magic
   const surp1 = karte('Booby Trap');              // Surprise Lv1, nur Destruction Magic (Castle wirkt nicht)
   const crea = cs.find(c => c.cardType === 'Creature' && c.level === 1 && !/Artifact/.test(c.subtype || ''));
@@ -510,6 +511,7 @@ test('Victory Phoenix Cannon: Folgezauber „level 1 or lower Destruction Magic 
   const lauf = async (hand, mod) => {
     const t = neu({ hand });
     t.faehigkeit(0, 0, 'Destruction Magic', 1);
+    t.gs.players[0].heroes[0].hp -= 50;   // Energy Drain braucht einen verletzten Nutzer
     if (mod) mod(t);
     const { ctx } = kontext(t, 'Victory Phoenix Cannon');
     const out = { galerie: null, gefragt: 0 };
@@ -558,6 +560,7 @@ test('Skeleton Wizard: „level 1 or lower Magic Arts Spell from your hand" — 
   const wiz = require('../cards/effects/skeleton-wizard');
   const lauf = async (mod, hand = ['Sacrifice to Divinity', 'Butterfly Cloud', 'Live Show']) => {
     const t = neu({ hand });
+    t.gs.players[0].mainDeck.push('Divinity');   // Sacrifice to Divinity ohne Divinity wäre nutzlos = nicht spielbar
     // eine opferbare Kreatur (Spielbedingung von Sacrifice to Divinity)
     t.gs.players[0].supportZones[0][0] = ['Cute Dog'];
     const dog = t.e._trackCard('Cute Dog', 0, 'support', 0, 0); dog.zone = 'support';

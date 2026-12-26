@@ -39,6 +39,8 @@
 //      she's already in.
 // ═══════════════════════════════════════════
 
+const { canHeroSummon } = require('./_summon-eligibility');
+
 const CARD_NAME = 'Cute Bunny';
 const BATCH_THRESHOLD = 2;
 
@@ -65,7 +67,7 @@ function getHostHeroes(engine, pi) {
     if (!require('./_summon-eligibility').heroAgiert(h)) continue;   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated) — `heroAgiert`.
     // W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Beschwoerungs-Effekte): freie Zone ODER — mit Alice-Teilung — die Zone eines gleichnamigen Cute Bunny.
     if (!engine.hatBeschwoerZone(pi, CARD_NAME, { seite: physOwner, heroIdx: hi, nurBasis: true, namedHeroesOnly: true })) continue;
-    if (!engine.heroMeetsLevelReq(physOwner, hi, cd)) continue;
+    if (!canHeroSummon(engine, pi, hi, cd, { alsAktion: true, physOwner })) continue;   // „as an additional Action": auch Aktionssperren (Duigno, Mission ohne Ladung, Chalice, durch Cute Familiar gesperrter Hero)
     out.push({ owner: physOwner, heroIdx: hi });
   }
   return out;
@@ -176,11 +178,16 @@ module.exports = {
         engine._untrackCard(oldInst.id);
       }
 
-      await engine.summonCreatureWithHooks(
+      const res = await engine.summonCreatureWithHooks(
         CARD_NAME, chosen.owner, chosen.heroIdx, chosen.slotIdx,
         { source: CARD_NAME, fromHand: true, alsZusatzaktion: true,   // "as an additional Action" ist eine Aktion (A04-cute-24)
           ...(chosen.owner !== pi ? { controller: pi } : {}) }   // Kontrolle statt Seite (Styx 28.9.)
       );
+      if (!res) {   // nicht beschworen: zurück in die Hand (negiert durch Off Duty liegt sie schon an ihrem Ziel)
+        engine.handkarteZurueck(pi, CARD_NAME, q, { ohneInstanz: false });
+        engine.sync();
+        return;
+      }
 
       engine.log('cute_bunny_hand_summon', {
         player: ps.username, heroIdx: chosen.heroIdx, batchCount: myCount,

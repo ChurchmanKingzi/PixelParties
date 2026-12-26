@@ -31,8 +31,8 @@
 //  Equipment's `canEquipToHero` predicate (if any)
 //  passes for the caster AND the card isn't
 //  `neverPlayable` (Modnir / Swellpnir — Coolness-
-//  Stack-only) AND it doesn't violate a oncePerGame
-//  lock, prompt "Equip <name> directly to <user>?".
+//  Stack-only) AND its "1 per game" is not used up
+//  yet, prompt "Equip <name> directly to <user>?".
 //  Choosing yes places the Equipment in the caster's
 //  first free Support Zone (skipping the gold cost)
 //  and fires the onPlay + onCardEnterZone hooks so
@@ -47,7 +47,7 @@ const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebo
 
 const CARD_NAME = 'Gate to the Armory';
 
-/** Eligible Artifact card names in `pi`'s deck and discard, deduped. */
+/** Eligible Artifact card names in `pi`'s deck and discard: ein Eintrag je Name UND Quelle („Mehrere Quellen = ein Picker", CARD_API). */
 function _getEligibleArtifacts(engine, pi) {
   const ps = engine.gs.players[pi];
   if (!ps) return [];
@@ -68,6 +68,7 @@ function _getEligibleArtifacts(engine, pi) {
     out.push({ name: cardName, source: 'deck' });
   }
   // Discard
+  seen.clear();
   for (const cardName of (ablageFrei ? (ps.discardPile || []) : [])) {
     if (seen.has(cardName)) continue;
     const cd = cardDB[cardName];
@@ -75,7 +76,7 @@ function _getEligibleArtifacts(engine, pi) {
     seen.add(cardName);
     out.push({ name: cardName, source: 'discard' });
   }
-  out.sort((a, b) => a.name.localeCompare(b.name));
+  out.sort((a, b) => a.name.localeCompare(b.name) || a.source.localeCompare(b.source));   // Deck vor Ablage
   return out;
 }
 
@@ -162,7 +163,7 @@ module.exports = {
       // setzt den Stempel nicht neu, `_spellWasInherent` stammt dann vom AEUSSEREN Spiel (z. B. Detection) und gilt nicht fuer diesen Guss. Die Zusatzaktion ist
       // hier schon da — keine Rueckfrage „Zugende oder normale Aktion?", die Hauptaktion bleibt frei und der Zug endet nicht (Konvention wie Frost Breaker,
       // Divine Gift of Death, Spreading Rumor).
-      let wasInherent = !gs._immediateActionContext && gs._spellWasInherent === true;
+      let wasInherent = engine.zahltEigeneZusatzaktion(pi, CARD_NAME);   // von außen freigestellt (Silence, Mission …): keine Frage, kein Zugende
 
       // ★ Spielgestalter 14.12.2026 („das Angebot muss bleiben, solange die Kosten bezahlbar und die Bedingungen erfüllt sind"): als erste Aktion
       // der Action Phase nimmt das Spiel die Hauptaktion („Hauptaktion zuerst", `_spellWasInherent` falsch). Die Wahl bleibt: „Additional Action" =
@@ -210,11 +211,21 @@ module.exports = {
         searchToHand: true, searchPile: eligible.some(e => e.source === 'deck') ? 'deck' : 'discard',
       });
       if (!picked || !picked.cardName) { gs._spellCancelled = true; return; }
-      const pickedName = picked.cardName;
       // Re-resolve the source entry since the picker echoes only the
       // card name back. Prefer deck if both piles contain a copy.
-      const pickedEntry = eligible.find(e => e.name === pickedName);
+      const pickedEntry = eligible.find(e => e.name === picked.cardName && e.source === picked.source) || eligible.find(e => e.name === picked.cardName);
       if (!pickedEntry) { gs._spellCancelled = true; return; }
+
+      // Krates, the Smartass & Co. bauen die Suche um (nur der DECK-Zweig): die Karten sind dann schon verteilt. „the Artifact" ist das, das wirklich auf die Hand kam — es darf von dort
+      // direkt ausgerüstet werden; hat Cybug BEE es genommen, gibt es nichts mehr auszurüsten.
+      const suche = { source: CARD_NAME, searchSpec: { label: 'Artifact', filter: (cd) => hasCardType(cd, 'Artifact') } };
+      const kratesUmgebaut = pickedEntry.source === 'deck' && await engine.interceptDeckSearch(pi, picked.cardName, suche);
+      if (kratesUmgebaut) {
+        engine.shuffleDeck(pi);
+        engine.log('gate_to_armory_tutor', { player: ps.username, card: picked.cardName, source: 'deck', krates: true });
+        engine.sync();
+      }
+      const pickedName = kratesUmgebaut ? engine.sucheErhalten('krates', picked.cardName, suche) : picked.cardName;
 
       // ── Direct-equip clause — JETZT VOR dem Weg auf die Hand ──
       // (Als Vorgabe 26.9.) Die Frage haengt nur an Karte und Held, nicht
@@ -238,7 +249,7 @@ module.exports = {
       const userHero = (heroIdx >= 0) ? ups.heroes?.[heroIdx] : null;
       const canOfferEquip = (() => {
         if (!isEquipment) return false;
-        if (!userHero?.name || userHero.hp <= 0) return false;
+        if (!userHero?.name || engine.wirkerBesiegt(userHero)) return false;
         // Frozen / charmed Heroes can't accept new gear (matches the
         // server's standard equip gate in `doPlayArtifact`).
         // Als Vorgabe 29.9.: bezaubert sperrt nur ohne Recht `ausruesten`.
@@ -259,27 +270,13 @@ module.exports = {
             if (!equipScript.canEquipToHero(gs, userSeite, heroIdx, engine)) return false;
           } catch { return false; }
         }
-        // oncePerGame already-used lockout (Smug Coin, etc.).
-        if (equipScript?.oncePerGame) {
-          const opgKey = equipScript.oncePerGameKey || pickedName;
-          if (ps._oncePerGameUsed?.has(opgKey)) return false;
-        }
+        // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026) — verbraucht kommt die Karte nur auf die Hand.
+        if (engine.anlegenGesperrt(pi, pickedName)) return false;
         return true;
       })();
 
-      // Krates, the Smartass & Co.: Suche des Gegners umgebaut → Karten bereits verteilt;
-      // weder Direkt-Ausrüsten noch Hand-Zugang gibt es dann (nur für den DECK-Zweig).
-      const kratesUmgebaut = pickedEntry.source === 'deck' && await engine.interceptDeckSearch(pi, pickedName, {
-        source: CARD_NAME, searchSpec: { label: 'Artifact', filter: (cd) => hasCardType(cd, 'Artifact') },
-      });
-      if (kratesUmgebaut) {
-        engine.shuffleDeck(pi);
-        engine.log('gate_to_armory_tutor', { player: ps.username, card: pickedName, source: 'deck', krates: true });
-        engine.sync();
-      }
-
       let direkt = false;
-      if (canOfferEquip && !kratesUmgebaut) {
+      if (canOfferEquip) {
         direkt = !!(await ctx.promptConfirmEffect({
           title: CARD_NAME,
           message: `Equip ${pickedName} directly to ${userHero.name}?`,
@@ -291,7 +288,12 @@ module.exports = {
       // ★ W15a (Al, R3 und Regel W14a Q5): das Direkt-Ausrüsten ist ein Effekt auf den Nutzer — Resistance fängt ihn ab; die Karte geht dann auf die Hand (Tutor-Teil bleibt).
       if (direkt && await engine.heroNonDamageEffectBlocked(userSeite, heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) direkt = false;
 
-      if (!kratesUmgebaut) {
+      const ausHand = kratesUmgebaut && direkt && _zielPlatz(engine, userSeite, heroIdx, pickedName) >= 0 ? ps.hand.lastIndexOf(pickedName) : -1;   // die von Krates zugeteilte Karte liegt schon auf der Hand
+      if (!kratesUmgebaut || ausHand >= 0) {
+      if (ausHand >= 0) {
+        engine.takeFromPileSync(ps, 'hand', ausHand);
+        if (suche.erhaltenInst) engine._untrackCard(suche.erhaltenInst.id);
+      } else {
       // Remove the chosen copy from its source pile.
       // Z6 (S02-22): ueber die Stapel-Schicht (Stapel-/Stab-/Eye-/Such-Sperre) statt eigenem Splice.
       // (Ziel ist die HAND, keine Creature aufs Feld - der Name des Stapels steht in einer Variable, nicht als Literal.)
@@ -304,18 +306,10 @@ module.exports = {
         engine.shuffleDeck(pi);
       }
 
-      // v734: Diese Karte bucht ihren Zugriff historisch von Hand.
-      // Damit Verdoppler (Koperniko) sie sehen, wird die Strichliste
-      // nachgetragen — nur fuer den DECK-Zweig, aus der Ablage ist es
-      // kein Decksuchen.
-      if (pickedEntry.source === 'deck') {
-        engine.noteDeckTutor(pi, pickedName, 'Gate to the Armory', {
-          label: 'Artifact', filter: (cd) => hasCardType(cd, 'Artifact'),
-        });
-      }
       engine.log('gate_to_armory_tutor', {
         player: ps.username, card: pickedName, source: pickedEntry.source,
       });
+      } // !ausHand
 
       const freeSlot = direkt ? _zielPlatz(engine, userSeite, heroIdx, pickedName) : -1;
       let placed = null;
@@ -332,6 +326,7 @@ module.exports = {
         // onCardEnterZone as per the API contract.
         placed = engine.safePlaceInSupport(pickedName, userSeite, heroIdx, freeSlot);
         if (placed?.inst && userSeite !== pi) placed.inst.originalOwner = pi;
+        if (placed?.inst) engine.einmalProSpielStempeln(pi, pickedName);
       }
 
       if (placed?.inst) {
@@ -348,13 +343,8 @@ module.exports = {
           _anhaengselAnleger: pi,   // W49a: das Direkt-Ausruesten ist „equips a card into a Hero's Support Zone" — oeffnet das Equip-Fenster (Afflicted Pests, LOCUST)
         });
 
-        const equipScript = loadCardEffect(pickedName);
-        if (equipScript?.oncePerGame) {
-          const opgKey = equipScript.oncePerGameKey || pickedName;
-          if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-          ps._oncePerGameUsed.add(opgKey);
-        }
-
+        // Koperniko & Co. zählen die Deck-Suche auch, wenn die Karte die Hand nie berührt (auf die Hand bucht `handZugang` sie selbst).
+        if (pickedEntry.source === 'deck' && ausHand < 0) engine.noteDeckTutor(pi, pickedName, CARD_NAME, suche.searchSpec);
         engine.log('gate_to_armory_equip', {
           player: ps.username, equip: pickedName, hero: userHero.name,
         });
@@ -363,12 +353,12 @@ module.exports = {
       } else {
         // Auf die Hand (keine Ausruestung gewaehlt — oder der Platz war
         // im letzten Moment doch weg).
-        await engine.handZugangFenster(ps, pickedName, { source: CARD_NAME });
+        await engine.handZugang(ps, pickedName, { von: pickedEntry.source === 'deck' ? 'deck' : 'ablage', source: CARD_NAME, searchSpec: suche.searchSpec });
         engine._broadcastEvent('card_reveal', { cardName: pickedName, playerIdx: pi });
         engine.sync();
         await engine._delay(450);
       }
-      } // !kratesUmgebaut
+      } // !kratesUmgebaut || ausHand
 
       // ── End-turn clause ──
       // Only when this play actually used the inherent grant (no main

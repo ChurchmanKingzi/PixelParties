@@ -65,12 +65,12 @@ module.exports = {
     // freshly-drawn / freshly-revealed card from being chosen as the
     // pitched card later in the same activation flow.
     // ★ W74c: `zahleAbwurfKosten` — von Boris erlassene Kosten gelten als bezahlt (der Effekt läuft weiter).
-    const kosten = await engine.zahleAbwurfKosten(pi, 1, {
+    const kosten = await engine.alsAktivierungsZahler(ctx, (zahler) => engine.zahleAbwurfKosten(zahler, 1, {
       costFor: CARD_NAME,          // ★ v1041: Kosten-Abwurf-Lernkanal
       costKind: 'disrupt',
       title: CARD_NAME,
       source: CARD_NAME,
-    });
+    }));
     if (!kosten.bezahlt) {
       engine.log('ankylos_fizzle', { player: ps.username });
       engine.sync();
@@ -90,7 +90,7 @@ module.exports = {
       description: `Choose a target ${engine.gs.players[oi]?.username || 'your opponent'} controls to Stun for 1 turn.`,
       confirmLabel: '⚡ Stun!',
       confirmClass: 'btn-warning',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karte ist schon abgeworfen
     });
     if (!target) {
       engine.log('ankylos_fizzle', { player: ps.username, reason: 'no_target' });

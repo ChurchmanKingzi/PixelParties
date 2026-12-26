@@ -12,14 +12,11 @@
 //  cards with those names with this effect
 //  for the rest of the game.
 //
-//  Wiring: hooks `onPhaseStart` at phaseIndex 1
-//  (RESOURCE) on the owner's turn. Crestina's
-//  hook fires BEFORE _checkResourcePhaseReactions
-//  and BEFORE the auto-draw, so accepting the
-//  prompt sets gs._skipResourceDraw +
-//  _resourcePhaseLocked (mirroring Idol of
-//  Crestina) to replace the standard draw and
-//  freeze any sibling Resource-Phase reaction.
+//  Wiring: hook `onResourceDrawReplace` (wie Natas) —
+//  läuft in JEDEM Durchlauf der Resource Phase
+//  (Fun-Fun Circus Director wiederholt sie), nach
+//  den Handreaktionen (Idol of Crestina) und vor
+//  dem Ziehen. Zusage: `gs._skipResourceDraw`.
 //
 //  Picker: cardGalleryMulti with `searchable: true`
 //  (opt-in name-filter input). Locked names live on
@@ -33,7 +30,7 @@
 //  with a fallback to the first offered name.
 // ═══════════════════════════════════════════
 
-const { loadCardEffect } = require('./_loader');
+const { istGebaut } = require('./_loader');
 
 // v875: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName, hasCardType } = require('./_hooks');
@@ -45,7 +42,7 @@ module.exports = {
   activeIn: ['hero'],
 
   // ── CPU: Confirm-Prompts pauschal bejahen (Barker-Bugklasse) ──────
-  // onPhaseStart-Confirm (plan-loser Turn-Grenzen-Kontext).
+  // Confirm zu Zugbeginn (plan-loser Turn-Grenzen-Kontext).
   // Ohne Intercept declined der Brain-Default cancellable Confirms in
   // plan-losen Kontexten und der Effekt verpufft still. Der generic-
   // Dispatch lädt dieses Skript nur für Prompts mit dem eigenen
@@ -57,15 +54,13 @@ module.exports = {
   },
 
   hooks: {
-    onPhaseStart: async (ctx) => {
+    onResourceDrawReplace: async (ctx) => {
       const engine  = ctx._engine;
       const gs      = engine.gs;
       const pi      = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
 
-      // RESOURCE phase only, on Crestina's owner's turn.
-      if (ctx.phaseIndex !== 1) return;
-      if (gs.activePlayer !== pi) return;
+      if (ctx.playerIdx !== pi) return;   // nur MEINE Resource Phase
 
       // Another Resource-Phase reaction already replaced the draw.
       if (gs._skipResourceDraw || gs._resourcePhaseLocked) return;
@@ -87,18 +82,13 @@ module.exports = {
       if (!Array.isArray(hero._crestinaLockedNames)) hero._crestinaLockedNames = [];
       const locked = new Set(hero._crestinaLockedNames);
 
-      // Candidate pool: every card name in the DB whose effect module is
-      // actually wired up (same `loadCardEffect(name)` gate Omikron uses
-      // when offering creatures), minus Crestina's own and any name
-      // already locked by a prior activation. Filtering to implemented
-      // effects keeps Crestina from conjuring stat-only stubs the
-      // simulator can't fully resolve when the picked card is played.
+      // Jede gebaute Karte außer Crestina selbst und den schon gesperrten Namen (auch die ohne eigenes Skript: Zauberschulen, Bird …).
       const cardDB = engine._getCardDB();
       const candidates = [];
       for (const name of Object.keys(cardDB)) {
         if (name === CARD_NAME) continue;
         if (locked.has(baseCardName(name))) continue;
-        if (!loadCardEffect(name)) continue;
+        if (!istGebaut(name)) continue;
         if (hasCardType(cardDB[name], 'Token')) continue;   // Z5 (H02-18): Tokens sind keine Karten, nie auf der Hand
         candidates.push(name);
       }
@@ -135,6 +125,7 @@ module.exports = {
         cards: galleryCards,
         selectCount: PICKS,
         minSelect: PICKS,
+        distinctNames: true,   // „3 cards with different names": [B] und [W] sind dieselbe Karte
         title: CARD_NAME,
         description: 'Choose 3 cards with different names from outside the game. Your opponent will pick 1 to add to your hand; the other 2 are removed from the game.',
         confirmLabel: '✨ Reveal!',
@@ -152,8 +143,8 @@ module.exports = {
       for (const name of (result?.selectedCards || [])) {
         if (typeof name !== 'string') continue;
         if (!candidateSet.has(name) && !candidates.some(k => baseCardName(k) === baseCardName(name))) continue;
-        if (chosenSet.has(name)) continue;
-        chosenSet.add(name);
+        if (chosenSet.has(baseCardName(name))) continue;
+        chosenSet.add(baseCardName(name));
         chosenNames.push(name);
       }
       if (chosenNames.length !== PICKS) {

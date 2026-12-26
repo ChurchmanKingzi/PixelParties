@@ -80,6 +80,8 @@ function entferneElixir(engine, pi, perm) {
 
 module.exports = {
   activeIn: ['hero'],
+  /** Ladungsanzeige am Hero (`_charges.js`): nur lesen. `traeger.controller` ist dort die Brettseite. */
+  remainingCharges: (traeger, gs) => { const z = gs.sparrowEinsaetze?.[`${traeger.controller}:${traeger.heroIdx}`]; return { remaining: MAX_JE_ZUG - (z?.turn === gs.turn ? z.n : 0), max: MAX_JE_ZUG }; },
   noAbilityLevelUpByCopies: true,   // Engine: `abilityAufstufenGesperrt`
 
   hooks: {

@@ -24,7 +24,7 @@
 //
 //  ── PASSIV: POTION → CREATURE ───────────────────────────────────────────
 //  `afterPotionUsed` (jede aufgelöste Potion, auch die des Gegners; nicht, wenn Biomancy/Saint Nicolas/Elixir sie schon übernommen haben: `ctx.placed`): „you may" → Ja/Nein, dann die Zone (Alice: auch geteilte).
-//  Die Potion liegt dabei wie bei Biomancy schon sichtbar im Gelöscht-Stapel ihres Besitzers (`pileOwner`) und fliegt von dort in die Zone. Was die Kreatur ist: `_potion-creature-shared.js` (50 HP, Level 0, Name der
+//  Die Potion liegt dabei wie bei Biomancy schon sichtbar im Gelöscht-Stapel ihres Besitzers (`pileOwner`) und fliegt von dort in die Zone. Was die Kreatur ist: `_potion-creature-shared.js` (50 HP, kein Level, Name der
 //  Potion, aktiver Effekt = Trank-Effekt, Beschwörungsschlaf, beim Verlassen des Bretts → Gelöscht-Stapel des Besitzers).
 // ═══════════════════════════════════════════
 
@@ -83,10 +83,10 @@ function eigenerSparrow(ctx) {
  */
 async function bieteAn(engine, potionName, potionOwner, opts = {}) {
   const gs = engine.gs;
-  for (let pc = 0; pc < gs.players.length; pc++) {
+  for (const pc of engine.seitenFolge()) {
     for (const { physOwner: feld, heroIdx } of engine.heroesControlledBy(pc)) {
       const hero = sparrowAn(engine, feld, heroIdx);
-      if (!hero || hero.statuses?.bound) continue;   // Beschwören braucht einen handlungsfähigen Hero
+      if (!hero || hero.statuses?.bound || hero.statuses?.berserked) continue;   // Beschwören braucht einen handlungsfähigen Hero
       if (zonenFuer(engine, pc, feld, heroIdx, potionName).length === 0) continue;
       const a = await engine.promptGeneric(pc, {
         type: 'confirm', title: CARD_NAME,
@@ -111,15 +111,15 @@ async function bieteAn(engine, potionName, potionOwner, opts = {}) {
 }
 
 // ── Bonus: Karten des Trank-Decks ─────────────────────────────────────
-function kannHandeln(engine, hero) {
-  return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !hero.statuses?.negated;
+function kannHandeln(engine, hero, seite, heroIdx) {
+  return !!hero?.name && hero.hp > 0 && !frostStumm(engine, hero) && !hero.statuses?.stunned && !engine.heroAbilityLevelsBlanked(seite, heroIdx);   // nur die harte Negierung
 }
 
 /** Eigene Helden (auch geliehene), die `name` jetzt als Spell/Attack wirken können. */
 function wirker(engine, pi, name) {
   const out = [];
   for (const { physOwner: feld, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!kannHandeln(engine, hero)) continue;
+    if (!kannHandeln(engine, hero, feld, heroIdx)) continue;
     if (engine.kannSofortWirken(pi, heroIdx, name, feld)) out.push({ feld, heroIdx, hero });
   }
   return out;
@@ -130,7 +130,7 @@ function beschwoerer(engine, pi, name) {
   const { moeglicheZonen } = require('./pinta-the-singing-ship')._test;
   const out = [];
   for (const { physOwner: feld, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (!kannHandeln(engine, hero)) continue;
+    if (!kannHandeln(engine, hero, feld, heroIdx)) continue;
     const zonen = moeglicheZonen(engine, pi, feld, heroIdx, name);
     if (zonen.length) out.push({ feld, heroIdx, hero, zonen });
   }
@@ -152,7 +152,7 @@ async function waehleHeld(engine, pi, kandidaten, beschreibung) {
 /** Eine Karte unten ins Trank-Deck zurücklegen (sie liegt zuoberst; Zustand direkt über die Stapel-Schicht). */
 function nachUnten(engine, pi, name) {
   const ps = engine.gs.players[pi];
-  if ((ps.potionDeck || [])[0] === name) engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME });
+  if ((ps.potionDeck || [])[0] === name) engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME, _bypassPileLock: true });   // sie bleibt im Potion Deck
   engine.legeInStapel(ps, 'potionDeck', name, { still: true });
   engine.sync();
 }
@@ -177,7 +177,7 @@ async function bearbeite(engine, pi, feld, heroIdx, name, key) {
     }
     // „Whenever a Potion resolves …": darf der Held sie als Creature beschwören?
     const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
-    if (kannHandeln(engine, hero) && zonenFuer(engine, pi, feld, heroIdx, name).length > 0) {
+    if (kannHandeln(engine, hero, feld, heroIdx) && zonenFuer(engine, pi, feld, heroIdx, name).length > 0) {
       const a = await engine.promptGeneric(pi, {
         type: 'confirm', title: CARD_NAME,
         description: `Summon ${name} as a Creature (50 HP, once per turn: use its effect) into one of ${hero.name}'s Support Zones?`,
@@ -211,14 +211,14 @@ async function bearbeite(engine, pi, feld, heroIdx, name, key) {
     engine.legeInStapel(ps, 'discard', name, { still: true });
     engine._trackCard(name, pi, 'discard');
     engine.sync();
-    engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+    engine.zwangBeginnen(pi);
     let res = null;
     try {
       res = await engine._castSpellImmediately(pi, w.heroIdx, name, {
         fromZone: 'deck', pool: [name], poolIndex: 0, bereitsInAblage: true, pruefen: true, by: CARD_NAME,
         ...(w.feld !== pi ? { heroOwner: w.feld } : {}),
       });
-    } finally { engine._forceNonCancellable--; }
+    } finally { engine.zwangBeenden(); }
     engine.log('sparrow_treasure_cast', { player: ps.username, card: name, ok: !!(res && !res.cancelled) });
     return true;
   }
@@ -312,7 +312,7 @@ module.exports = {
     afterPotionUsed: async (ctx) => {
       if (ctx.placed) return;   // Biomancy / Saint Nicolas / das Elixir haben die Potion schon übernommen
       const s = eigenerSparrow(ctx);
-      if (!s || s.hero.statuses?.bound) return;   // Beschwören braucht einen handlungsfähigen Hero
+      if (!s || s.hero.statuses?.bound || s.hero.statuses?.berserked) return;   // Beschwören braucht einen handlungsfähigen Hero
       // Boulder in a Bottle liegt selbst als Kreatur auf dem Brett (Reihenfolge der Hooks unbestimmt: `placed` ist evtl. noch nicht gesetzt) — nicht noch einmal beschwören.
       if (ctx.potionName === 'Boulder in a Bottle' && s.gs._boulderSelbstPlatziert != null) return;
       const { engine, gs, pi, feld, heroIdx, hero } = s;

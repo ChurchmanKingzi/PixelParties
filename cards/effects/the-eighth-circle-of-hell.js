@@ -15,7 +15,8 @@ const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 //    ziehenden Spielers liegt. Der Gegner des Ziehenden ist der Fragende.
 //  • „By another card's effect": die Loeschung durch die eigene Klausel (Kosten der Ziehung) loest
 //    die Rueckhol-Klausel NICHT aus (`_geloeschtStumm`). Alle anderen Loeschungen schon.
-//  • Die Ziehung des Gegners laeuft zuerst (mit `_skipBatchHook`, kein Kettenfenster), danach die
+//  • Die Ziehung des Gegners laeuft zuerst und ist selbst ein Zug durch einen Effekt: SEIN Gegner darf mit einer weiteren Eighth
+//    (oder Cybug CENTIPEDE …) darauf antworten. Jede Area geht dabei weg, also endet die Folge von selbst. Danach laeuft die
 //    urspruengliche; es gibt keine Obergrenze je Zug, nur die eine Area.
 // ═══════════════════════════════════════════
 
@@ -44,7 +45,6 @@ module.exports = {
       const zieher = ctx.playerIdx;
       if (!isSeat(gs, zieher)) return;
       const fragender = engine.opponentOf(zieher);
-      if (gs._eighthCircleResolving) return;
       const anzahl = ctx.amount;
       if (!(anzahl > 0)) return;
       const inst = ctx.card;
@@ -55,6 +55,8 @@ module.exports = {
       if (fps.handLocked || fps.drawLocked) return;   // er koennte ohnehin nicht ziehen
 
       const deckType = ctx.deckType || 'main';
+      if (deckType === 'potion' && (fps.potionDrawBanned || !(fps.potionDeck || []).length)) return;   // aus dem eigenen Potion Deck käme keine Karte: nicht für nichts löschen lassen
+      if (deckType !== 'potion' && !require('./_draw-block-shared').ziehFrageLohnt(engine, fragender, anzahl)) return;
       const label = deckType === 'potion' ? 'Potion Deck' : 'Deck';
       const antwort = await engine.promptGeneric(fragender, {
         type: 'confirm',
@@ -68,19 +70,14 @@ module.exports = {
       });
       if (!engine._confirmSaidYes(antwort)) return;
 
-      gs._eighthCircleResolving = true;
       engine._geloeschtStumm = (engine._geloeschtStumm || 0) + 1;   // eigene Loeschung: keine Rueckhol-Klausel
       try {
         await engine.deleteArea(inst, CARD_NAME, { skipProtection: true, sourceOwner: fragender });
       } finally {
         engine._geloeschtStumm--;
       }
-      try {
-        if (deckType === 'potion') await engine.actionDrawFromPotionDeck(fragender, anzahl);
-        else await engine.actionDrawCards(fragender, anzahl, { _skipBatchHook: true, source: CARD_NAME });
-      } finally {
-        delete gs._eighthCircleResolving;
-      }
+      if (deckType === 'potion') await engine.actionDrawFromPotionDeck(fragender, anzahl);
+      else await engine.actionDrawCards(fragender, anzahl, { source: CARD_NAME });
       engine.log('eighth_circle_draw', { player: fps.username, drawn: anzahl, deckType });
       engine.sync();
     },

@@ -21,7 +21,10 @@
 //    kehrt spaeter in die Ablage seines URSPRUENGLICHEN Besitzers
 //    zurueck, auch wenn er zwischendurch in der Gegenspalte lag.
 //  • Das Gift verwaltet `_paraseed-shared.syncParaseedPoison` — eine
-//    Stelle fuer Auflegen (unheilbar) und Abnehmen.
+//    Stelle fuer Auflegen (unheilbar) und Abnehmen. Entscheidung 184
+//    (Spielgestalter 26.12.2026): jede Paraseed haelt einen EIGENEN
+//    Stapel, getrennt vom sonstigen Gift; geht sie, geht nur dieser
+//    (auch unter Stinky Stables oder Venom Infusion mit Decay Magic 3).
 //  • Der Max-HP-Fraß haengt an `afterDamage` mit `type === 'poison'`:
 //    was das Gift dem Wirt abgezogen hat, zieht `decreaseMaxHp` ihm
 //    noch einmal von der Obergrenze ab.
@@ -67,8 +70,9 @@ module.exports = {
     // W7a: Frost/Betäubung/Negation kommen und gehen — das Gift folgt dem Zustand
     onStatusApplied: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },
     onStatusRemoved: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },
+    onHeroRevive: async (ctx) => { if (ctx.card.zone === 'support') await syncAllParaseedPoison(ctx._engine); },   // der Wirt lebt wieder: sofort wieder vergiftet
 
-    // ── Abzug: das Gift faellt mit der letzten Paraseed ──────────
+    // ── Abzug: der eigene Giftstapel faellt mit der Paraseed ─────
     onCardLeaveZone: async (ctx) => {
       const engine = ctx._engine;
       if (ctx.fromZone !== 'support') return;
@@ -158,7 +162,8 @@ module.exports = {
       if (slot < 0) return;                                 // keine freie Zone → Ablage
 
       const inst = engine.cardInstances.find(c => c.id === tot.instId);
-      if (!inst) return;
+      if (!inst || engine.kehrtNachTodZurueck(inst)) return;   // Trial of Coolness holt sie in ihre alte Zone zurück
+      if (inst._deathClaim) return;                            // schon beansprucht (Hunting, Sas'Za): das Stehlen hat Vorrang (Spielgestalter 24.12.2026)
 
       inst._deathClaim = {
         to: 'support',

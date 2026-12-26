@@ -20,13 +20,12 @@
 //    Die Engine routet die negierte Karte in KEYS Hand statt in die
 //    Ablage — fuer Initialkarten via `chainResult.negatedToHandOf` →
 //    routeNegatedInitialCard, fuer Reaktions-Artefakte direkt in der
-//    Kettenauflösung (inkl. Rueckgabe des schon abgezogenen
-//    Reaktionspreises).
-//  • „Your opponent doesn't have to pay": ist bei einer negierten
-//    INITIALKARTE ohnehin so — der Server zieht den Artefaktpreis erst
-//    nach der Kette ab und nur, wenn nicht negiert (Rusty Touch muss
-//    ihn deshalb ausdruecklich erzwingen). Fuer Reaktions-Artefakte
-//    gibt die Engine den bereits abgezogenen Preis zurueck.
+//    Kettenauflösung.
+//  • „If you do, your opponent doesn't have to pay": Marke
+//    `erlaesstArtifactKosten` (Engine: `_artefaktKostenErlassen`) — nur,
+//    wenn Key die Karte wirklich nimmt; sonst zahlt ihr Besitzer wie bei
+//    jedem negierten Artifact (Spielgestalter 24./25.12.2026). Schon
+//    Gezahltes (Reaktions-Artefakt, Zusatzkosten) geht zurueck.
 //  • HOPT ueber `gs.hoptUsed['key-thief:<pi>-<hi>']`, gestempelt beim
 //    Bezahlen — bleibt auch bei Negation der Reaktion verbraucht
 //    (Spielgestalter-Entscheidung 16.11.2026).
@@ -62,6 +61,7 @@ function zielArtefakt(chain, pi) {
 module.exports = {
   activeIn: ['hero'],
   isHeroReaction: true,
+  erlaesstArtifactKosten: (opts) => Number.isInteger(opts.stealToHandOf),
 
   heroReactionCondition(gs, pi, engine, chainCtx, heroIdx) {
     if (gs.hoptUsed?.[hoptKey(pi, heroIdx)] === gs.turn) return false;
@@ -96,7 +96,7 @@ module.exports = {
   async heroReactionResolve(engine, pi, chain, myIndex, heroIdx) {
     const ziel = zielArtefakt(chain, pi);
     if (!ziel) return;
-    engine.negateChainLink(chain, ziel.index, { negationStyle: 'thief', stealToHandOf: pi });
+    await engine.negiereUndNimm(chain, ziel.index, pi, { negationStyle: 'thief', source: 'Key, the Cursed Thief' });
     engine.log('key_thief_steal', {
       player: engine.gs.players[pi]?.username, hero: heroIdx,
       artifact: ziel.link.cardName, from: engine.gs.players[ziel.link.owner]?.username,

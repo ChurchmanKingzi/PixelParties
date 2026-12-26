@@ -41,6 +41,7 @@
 // ═══════════════════════════════════════════
 
 const { hatEffekt } = require('./_gained-effects-shared');
+const { baseCardName } = require('./_hooks');
 
 const ALICE_NAME = 'Alice, the Transfer Student';
 
@@ -53,11 +54,11 @@ const FANTASY_BUDDY_TEILNAME = 'Fantasy Buddy Token';
 
 /**
  * Der Name, unter dem eine Kreatur / ein Token Zonen teilt: Instanz mit `counters._fantasyBuddyToken` → „Fantasy Buddy Token", sonst ihr Name.
- * Akzeptiert eine Instanz (bevorzugt — auch fürs Bewegen bestehender Karten) oder einen Namen (dann unverändert).
+ * Akzeptiert eine Instanz (bevorzugt — auch fürs Bewegen bestehender Karten) oder einen Namen. „[B]"/„[W]" zählen nicht zum Namen.
  */
 function teilName(x) {
-  if (x && typeof x === 'object') return x.counters && x.counters._fantasyBuddyToken ? FANTASY_BUDDY_TEILNAME : x.name;
-  return x;
+  if (x && typeof x === 'object') return x.counters && x.counters._fantasyBuddyToken ? FANTASY_BUDDY_TEILNAME : baseCardName(x.name);
+  return x ? baseCardName(x) : x;
 }
 
 /**
@@ -309,6 +310,38 @@ function kopienZieleAnbieten(engine, validTargets, waehler, config = {}) {
   return validTargets;
 }
 
+/** Alle Creatures, für die das Platzziel `t` steht: die Kopien eines Alice-Stapels, sonst nur seine eigene Instanz. */
+function kopienVon(engine, t) {
+  const inst = t?.cardInstance || t?._cardInstance;
+  if (!inst || t.type !== 'equip' || inst.zone !== 'support') return inst ? [inst] : [];
+  const seite = inst.controller ?? inst.owner;
+  const stapel = stackAt(engine, seite, t.heroIdx, t.slotIdx, t.owner ?? seite);
+  return stapel.includes(inst) ? stapel : [inst];
+}
+
+/**
+ * Schränkt ein Platzziel auf die Kopien ein, die `erlaubt(inst)` erfüllen („another Creature", „not chosen yet"): jede Kopie ist eine eigene Creature, das Ziel fällt also erst weg, wenn KEINE
+ * mehr passt (Rückgabe false). Bleiben nur einige, zeigt `cardInstance` auf die erste davon und `_erlaubteInstanzen` begrenzt die Rückfrage „welche Kopie?".
+ */
+function nurKopien(engine, t, erlaubt) {
+  const alle = kopienVon(engine, t);
+  const ok = alle.filter(erlaubt);
+  if (ok.length === 0) return false;
+  if (ok.length < alle.length) {
+    if (t.cardInstance) t.cardInstance = ok[0];
+    if (t._cardInstance || !t.cardInstance) t._cardInstance = ok[0];
+    t.cardName = ok[0].name;
+    t._erlaubteInstanzen = ok.map(i => i.id);
+  }
+  return true;
+}
+
+/** Wie viele Ziele stecken in der Liste, wenn `waehler` Kopien einzeln anklicken darf (`kopienZieleAnbieten`: nur Menschen)? */
+function zielZahlMitKopien(engine, targets, waehler) {
+  if (typeof waehler !== 'number' || engine.isCpuPlayer?.(waehler) || engine._inMctsSim || engine._fastMode) return targets.length;
+  return targets.reduce((n, t) => n + (t?.type === 'equip' && !t._erlaubteInstanzen ? Math.max(1, kopienVon(engine, t).length) : 1), 0);
+}
+
 /**
  * Gegenstueck nach der Bestaetigung: gewaehlte Kopien werden wieder „normale" Ziele. Die ERSTE Kopie eines Platzes wird zum Platz-Ziel selbst
  * (`cardInstance` = diese Kopie, gemerkt fuer `stapelWahlFuer`), damit auch Skripte, die die Ids gegen ihre EIGENE Zielliste aufloesen, den Platz
@@ -356,6 +389,7 @@ function kopienZieleAufloesen(engine, validTargets, ids) {
  */
 function ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer = feld) {
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
+  if (engine.isSupportZoneLocked(feld, heroIdx, { cardName, via: 'place' })) return -1;   // Tri Fecta, Bonded Companion …: diese Spalte nimmt die Karte nicht auf
   if (cardName) for (let si = 0; si < require('./_hooks').kreaturZonenZahl(zonen); si++) {
     if ((zonen[si] || []).length > 0 && canShareInto(engine, sharer, heroIdx, si, cardName, feld)) return si;
   }
@@ -369,12 +403,13 @@ function ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer = feld) {
  * Drachen-Opfer). Ist der gehaltene Platz frei oder hält er nur Gleichnamige, die `sharer` teilt, bleibt es dabei; sonst wie `ersterPlatzAufHeld`
  * (erst eine geteilte Zone desselben Helden, dann die erste leere). -1 = kein Platz. Eintragen danach mit `engine.zoneEintragen` (stapelt).
  */
-function ausweichPlatz(engine, feld, heroIdx, gehalten, cardName, sharer = feld) {
+function ausweichPlatz(engine, feld, heroIdx, gehalten, cardName, sharer = feld, nurHier = false) {
   const zonen = engine.gs.players[feld]?.supportZones?.[heroIdx] || [];
   if (Number.isInteger(gehalten) && gehalten >= 0) {
     if ((zonen[gehalten] || []).length === 0) return gehalten;
     if (cardName && canShareInto(engine, sharer, heroIdx, gehalten, cardName, feld)) return gehalten;
   }
+  if (nurHier) return -1;   // „into the same Support Zone": nie in eine andere (Spielgestalter 25.12.2026)
   return ersterPlatzAufHeld(engine, feld, heroIdx, cardName, sharer);
 }
 
@@ -388,6 +423,7 @@ module.exports = {
   armSharing,
   stackAt,
   kopienZieleAnbieten,
+  kopienVon, nurKopien, zielZahlMitKopien,
   kopienZieleAufloesen,
   stackDepth,
   isStacked,

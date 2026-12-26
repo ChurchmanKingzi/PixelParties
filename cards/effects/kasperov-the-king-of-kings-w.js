@@ -89,8 +89,8 @@ async function ausloeser(ctx, opt = {}) {
       engine.log('kasperov_w_summon', { player: gs.players[pi]?.username, summoned: pick.name, from: pick.source, ok: !!inst });
       if (inst) {
         await engine.runHooks('onAnyActionResolved', {
-          actionType: 'creature', playerIdx: pi, cardName: pick.name, playedCardName: pick.name, heroIdx: zone.heroIdx,
-          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true,
+          actionType: 'creature', playerIdx: pi, cardName: pick.name, playedCardName: pick.name, heroIdx: zone.heroIdx, heroOwner: zone.owner,
+          isAdditional: true, isInherent: false, isFree: false, _skipReactionCheck: true, _imEffekt: true,
         });
       }
       engine.sync();

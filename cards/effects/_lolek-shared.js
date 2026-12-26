@@ -58,7 +58,7 @@ function wirksamerPreis(engine, pi, name, cd, quelle = 'discard') {
  *  `ziel` = `{ side, heroIdx }`: Preis an diesem Helden (Idej Swords kosten am passenden Lord 0). */
 function halfCost(cd, engine, pi, ziel = null, quelle = 'discard') {
   let preis = (engine && cd?.name) ? wirksamerPreis(engine, pi, cd.name, cd, quelle) : (cd?.cost || 0);
-  if (ziel && engine) preis = preisAmTraeger(engine, pi, cd, preis, ziel.side, ziel.heroIdx);
+  if (ziel && engine) preis = preisAmTraeger(engine, pi, cd, preis, ziel.side, ziel.heroIdx, { heldRabatte: true });
   return Math.ceil(preis / 2);
 }
 
@@ -133,7 +133,7 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
   const costAt = (d) => (typeof opts.costOf === 'function' ? (opts.costOf(entry.name, cd, d, entry.source) || 0) : 0);
 
   // `opts.nurHeld` {side, heroIdx}: nur dieser Held (Darion: „equip it to this Hero").
-  const dests = equipDestinations(engine, pi, entry.name, { sides: [pi] })
+  const dests = equipDestinations(engine, pi, entry.name, { sides: [pi], ohneWahl: !!opts.nurHeld })
     .filter(d => !opts.nurHeld || (d.side === opts.nurHeld.side && d.heroIdx === opts.nurHeld.heroIdx))
     .filter(d => { const c = costAt(d); return c <= 0 || engine.canAffordGold(pi, c, entry.name); });   // nur Plätze, deren Preis bezahlbar ist
   if (dests.length === 0) return false;
@@ -163,7 +163,7 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
   const cost = costAt(dest);
   // Kosten erst, wenn der Platz steht — ein Abbruch kostet nichts.
   if (cost > 0) {
-    await engine._payCardCost(pi, cost, { cardName: entry.name });
+    await engine.mitReservierterZone(dest.side, dest.heroIdx, dest.slotIdx, () => engine._payCardCost(pi, cost, { cardName: entry.name }));   // der Platz ist vergeben (Criminal Monkee)
     engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
   }
   const eqOpts = { from: entry.source, source: opts.source || opts.title, ...(opts.animationType ? { animationType: opts.animationType } : {}) };
@@ -202,7 +202,7 @@ function findBaseLolek(engine, pi, heroIdx) {
 
 function hasEquipped(engine, owner, heroIdx, name, excludeInstId) {
   return engine.cardInstances.some(c =>
-    c.id !== excludeInstId && c.owner === owner && c.zone === 'support' && !c.faceDown   // verdeckt: keine Identität
+    c.id !== excludeInstId && c.zone === 'support' && engine.physicalSide(c) === owner && !c.faceDown   // verdeckt: keine Identität
     && c.heroIdx === heroIdx && (c.counters?._effectOverride || c.name) === name);
 }
 

@@ -8,6 +8,7 @@
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
+const { potionZugGesperrt } = require('./_draw-block-shared');
 
 const CARD_NAME = 'Alchemic Journal';
 const WAHL_KOSTEN = 5;
@@ -23,8 +24,10 @@ function grundpreis(engine, pi, handIdx) {
 /** Ist die Suche („pay 5 additional Gold") bezahlbar (samt Kents Kredit) und sinnvoll? Unter einer Zieh-Sperre genügt eine Potion im Deck, sonst wären Ziehen und Suchen dasselbe. */
 function kannWaehlen(engine, pi, handIdx) {
   const ps = engine.gs.players[pi];
+  // Cats of the Pharaoh („cannot search or add cards") sperrt auch das Potion Deck; „their deck"-Sperren (Siege, Jenny, Knight of Kings [B]) nicht (Entscheidung 182, Spielgestalter 26.12.2026)
+  if (engine._isSearchBlocked(pi, {}, 'potionDeck')) return false;
   const namen = new Set((ps.potionDeck || []).map(baseCardName));   // v876
-  return namen.size >= (ps.drawLocked ? 1 : 2) && engine.canAffordGold(pi, grundpreis(engine, pi, handIdx) + WAHL_KOSTEN, CARD_NAME);
+  return namen.size >= (potionZugGesperrt(engine, pi) ? 1 : 2) && engine.canAffordGold(pi, grundpreis(engine, pi, handIdx) + WAHL_KOSTEN, CARD_NAME);
 }
 
 module.exports = {
@@ -47,7 +50,7 @@ module.exports = {
   canActivate(gs, pi, engine) {
     if (gs.hoptUsed?.[`alchemic-journal:${pi}`] === gs.turn) return false;
     const ps = gs.players[pi];
-    if (ps?.drawLocked && !(engine && kannWaehlen(engine, pi))) return false;   // „You cannot draw": nur die Suche bleibt (Spielgestalter 22.12.2026)
+    if (engine && potionZugGesperrt(engine, pi) && !kannWaehlen(engine, pi)) return false;   // „You cannot draw" bzw. „can never draw cards from your Potion Deck" (Pinta): nur die Suche bleibt (Spielgestalter 22.12.2026)
     return (ps?.potionDeck || []).length > 0;
   },
 
@@ -63,7 +66,7 @@ module.exports = {
     const canChoose = kannWaehlen(engine, pi, require('./_hand-resolve').getResolvingHandIndex(ps));
 
     let mode = 'draw';
-    if (ps.drawLocked) {
+    if (potionZugGesperrt(engine, pi)) {
       if (!canChoose) return { cancelled: true };
       mode = 'choose';
     } else if (canChoose) {
@@ -110,17 +113,7 @@ module.exports = {
       const chosenName = result.cardName;
 
       if (ps.potionDeck.indexOf(chosenName) < 0) return;
-      // Krates (Spielgestalter 23.12.2026): auch diese Suche gilt als „search their deck for a card and add it to their hand".
-      const _krates = { pile: 'potionDeck', source: CARD_NAME, searchSpec: { label: 'Potion Deck card', filter: null } };
-      if (await engine.interceptDeckSearch(pi, chosenName, _krates)) {
-        if (!ps._creationLockedNames) ps._creationLockedNames = new Set();
-        for (const n of [chosenName, _krates.erhalten]) if (n) ps._creationLockedNames.add(baseCardName(n));
-        engine.log('alchemic_journal_choose', { player: ps.username, card: _krates.erhalten || chosenName });
-        engine.sync();
-        return true;
-      }
-      // W85d (Atta, Al: das Potion Deck zählt als „your deck"): das Aufdecken ist ein Ereignis VOR dem Verschieben — Such-Fenster für den Gegner zuerst, dann Atta; löscht Atta die Karte,
-      // kommt sie nie auf die Hand (die Namenssperre gilt trotzdem: gesucht ist gesucht).
+      // Das Potion Deck ist nicht „their deck": Krates, Atta, Cybug BEE und Future Tech Gear reagieren auf diese Suche nicht (Entscheidung 182, Spielgestalter 26.12.2026).
       const _ereignis = await engine.aufdeckEreignis(pi, [chosenName], {
         source: 'Alchemic Journal', zone: 'potionDeck',
         fenster: () => engine.revealSearchedCards(pi, [chosenName], 'Alchemic Journal', { _aufdeckGemeldet: true }),
@@ -131,7 +124,7 @@ module.exports = {
         // Engine-direkt: Entnahme über die Stapel-Schicht (Log, Herkunft) statt `splice`.
         if (!engine.takeFromPileSync(ps, 'potionDeck', chosenName, { source: 'Alchemic Journal' })) return;
         await engine.handZugangFenster(ps, chosenName, { ohneInstanz: true });
-        // W72b (Al): das Potion Deck zählt als „their deck" — die SUCHE (+5 Gold) löst Control Monitors aus; das bloße Ziehen (Modus „draw") ist ein Draw und nicht.
+        // Control Monitors nennt das Potion Deck ausdrücklich — die SUCHE (+5 Gold) löst Control Monitors aus; das bloße Ziehen (Modus „draw") ist ein Draw und nicht.
         engine.noteHandZugangAusStapel(pi, chosenName, { pile: 'potionDeck', source: 'Alchemic Journal' });
       }
 

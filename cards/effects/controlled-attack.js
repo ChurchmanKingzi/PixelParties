@@ -44,30 +44,9 @@ module.exports = {
       const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (!tgtHero) return;
 
-      // ── beforeHeroEffect gate ──
-      // Resistance (and any future "block first non-damaging effect"
-      // ability) listens on this hook and calls `ctx.cancel()`. Without
-      // the gate, the `controlledBy` mutation lands instantly and
-      // bypasses every defensive Ability — same shape the engine already
-      // uses for healing (line ~4234) and buffs (line ~7006). Cancelled
-      // → silently fizzle; the gold cost was paid by the caller path.
-      const effectCtx = {
-        playerIdx: target.owner, heroIdx: target.heroIdx, hero: tgtHero,
-        effectType: 'control', cancelled: false, _skipReactionCheck: true,
-      };
-      await engine.runHooks('beforeHeroEffect', effectCtx);
-      if (effectCtx.cancelled) {
-        engine.log('controlled_attack_blocked', {
-          player: gs.players[pi]?.username,
-          target: tgtHero.name,
-        });
-        engine.sync();
-        return;
-      }
-
-      // Spielgestalter-Entscheidung 16.11.2026: Effekt-Immunität dieser Auflösung (Future Tech Escape Device: „Negate all effects … on that Hero") — der Held wird nicht übernommen.
-      if (engine.hasEffectImmunity(target.owner, target.heroIdx, ctx.card)) {
-        engine.log('effect_immunity', { hero: tgtHero.name, source: 'Controlled Attack' });
+      // „You may use that Hero's Abilities and active effect" ist eine Wirkung auf den Hero: Anti Magic, Energy Aura, Resistance, Effekt-Immunität … wehren sie ab (Karte gespielt, keine Wirkung).
+      if (await engine.heroNonDamageEffectBlocked(target.owner, target.heroIdx, 'control', { source: ctx.card, sourceOwner: pi })) {
+        engine.log('controlled_attack_blocked', { player: gs.players[pi]?.username, target: tgtHero.name });
         engine.sync();
         return;
       }

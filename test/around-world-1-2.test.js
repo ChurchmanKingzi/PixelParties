@@ -25,6 +25,6 @@ gleich('Temple of Sacrifice: ein Opfer von drei Zielen zugleich fragt einmal', '
 gleich('True Form: der neue Beherrscher darf zurückverwandeln, die Karte kehrt zum Besitzer heim', 'trueForm', ['Kazena, the Storming Rebel', true, 'Echo, Child of the Salt Dunes', true, false]);
 gleich('Schaden an „all Heroes" trifft auch den White Sacrificial Bull', 'bullFlaeche', [[340, 340, 340], 40, null]);
 gleich('Goldify richtet sich nach dem aktuellen Level der Creature', 'goldify', [[false, 0], [false, 5], [true, 0]]);
-gleich('Warrior of Teocuilatl wird bei nicht negierbarem Schaden nicht angeboten', 'warrior', [[1, 120], [0, 90]]);
+gleich('Warrior of Teocuilatl negiert die ganze Karte auf der Creature, auch nicht negierbaren Schaden (Nr. 92)', 'warrior', [[1, 120], [1, 120]]);
 gleich('Pharaohs Pflichtopfer endet auch bei ungültigen Antworten', 'pharaoh', ['||', 0]);
 gleich('Living Illusion ist nur mit einer passenden Creature im Deck spielbar', 'illusion', [[false, true], [true, false]]);

@@ -49,8 +49,10 @@ module.exports = {
   spellVisual: { impact: { type: 'hydra_regrow' }, impactMs: 700 },
 
   activeIn: ['support'],
+  /** Ladungsanzeige oben rechts (`_charges.js`): nur lesen. */
+  remainingCharges: (inst, gs) => { const z = inst?.counters?._hydraRettung; return { remaining: RETTUNGEN_JE_ZUG - (z?.turn === gs.turn ? z.n : 0), max: RETTUNGEN_JE_ZUG }; },
 
-  /** „Only 1 … on the board at a time": jede Beschwörung prüft es. */
+  /** „Only 1 … on the board at a time" (Klausel liest `engine.nurEinerAufBrettText`): jede Beschwörung prüft es. */
   async beforeSummon(ctx) { return !andereHydraAufBrett(ctx._engine, ctx.card); },
   canSummon(ctx) { return !andereHydraAufBrett(ctx._engine, ctx.card); },
 
@@ -78,7 +80,7 @@ module.exports = {
     // Über die Heal-Funktion (Haken, Sperren, Umkehr). Wurde sie doch noch umgekehrt (z. B. Anti Grav Trap im Heilfenster), scheitert die Rettung ohne Schaden mitten im Todesfenster.
     const geheilt = await engine.rettungsHeilung({ name: CARD_NAME, owner: inst.owner, controller: inst.controller ?? inst.owner }, inst, max, { ohneSchaden: true });
     if (!geheilt) { inst.counters._hydraRettung = { turn: gs.turn, n }; return false; }
-    if ((inst.counters.currentHp ?? 0) < Math.max(1, max)) inst.counters.currentHp = 1;   // engine-direkt-ok: Selbstwirkung der Kreatur (Ersatz ihres Todes) — Heilung gesperrt (Stinky Stables u. a.): die Rettung gilt trotzdem, mit 1 HP wie bei Guardian Angel (Spielgestalter 23.12.2026)
+    if ((inst.counters.currentHp ?? max) < Math.max(1, max)) inst.counters.currentHp = 1;   // engine-direkt-ok: Selbstwirkung der Kreatur (Ersatz ihres Todes) — Heilung gesperrt (Stinky Stables u. a.): die Rettung gilt trotzdem, mit 1 HP wie bei Guardian Angel (Spielgestalter 23.12.2026)
     // 2. Level +1, 3. Max-HP und aktuelle HP +50
     await engine.actionChangeLevel(inst, 1, { selbst: true });
     engine.increaseMaxHp(inst, WACHS_HP, { source: inst });

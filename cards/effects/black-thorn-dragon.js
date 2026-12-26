@@ -221,6 +221,7 @@ module.exports = {
   },
 
   // Volle Zonen: die Opfer machen ja gerade Platz.
+  requiresActiveCaster: true,   // geopfert und BESCHWOREN, nicht platziert: der Hero muss handeln können (Frozen, Stunned, Bound, besiegt sperren)
   canBypassFreeZoneRequirement: (gs, pi, heroIdx, cardData, engine) =>
     occupiedDropSlots(gs, pi, engine).some(sl => sl.heroIdx === heroIdx && (sl.owner ?? pi) === pi),
 

@@ -340,7 +340,7 @@ function handKarteWirkbar(engine, pi, cd, handIdx, helden) {
     if (physOwner !== pi) continue;   // fremde Spalte: Stufe und Zonen gelten dort anders — grob ausgelassen
     const st = hero.statuses || {};
     if (st.frozen || st.stunned) continue;
-    if (st.negated && typ === 'Spell') continue;
+    if (typ === 'Spell' && engine.heroAbilityLevelsBlanked?.(physOwner, heroIdx)) continue;
     let stufeOk = true;
     try { if (typeof engine.heroMeetsLevelReq === 'function') stufeOk = !!engine.heroMeetsLevelReq(pi, heroIdx, cd, { handIdx }); } catch { stufeOk = true; }
     if (!stufeOk) continue;
@@ -477,14 +477,14 @@ function entscheide(engine, pi, promptData, deckProfile) {
 // ── Spielseite: Angebot in der Action Phase ──────────────────────────────────────────────────────────────────────
 
 /**
- * Darf die Karte ihr „Preis → Zusatzaktion"-Angebot jetzt machen? Außerhalb der Action Phase entscheidet die Karte wie
- * bisher selbst (true). In der Action Phase nur, wenn die Hauptaktion den Einsatz wirklich bezahlt und Zusatzaktionen
+ * Darf die Karte ihr „Preis → Zusatzaktion"-Angebot jetzt machen? Außerhalb der Action Phase entscheidet die Karte
+ * selbst (true), außer etwas anderes stellt die Action (`engine.fremdBezahlt`). In der Action Phase nur, wenn die Hauptaktion den Einsatz wirklich bezahlt und Zusatzaktionen
  * nicht gesperrt sind (`engine.zusatzaktionAngebotOffen`): bezahlt eine Gewährung, eine Missions-Ladung oder ein Effekt,
  * gibt es nichts zu sparen; unter Duignos Sperre zählt nichts als Zusatzaktion.
  */
 function angebotGilt(engine, pi, heroIdx, karte) {
   const gs = engine.gs;
-  if (gs.currentPhase !== 3) return true;
+  if (gs.currentPhase !== 3) return !engine.fremdBezahlt?.(pi, karte);   // Coffee, Guardian Beast Hu … stellen die Action: kein Preis, keine Wahl
   try { return !!engine.zusatzaktionAngebotOffen?.(pi, heroIdx, karte); } catch { return false; }
 }
 

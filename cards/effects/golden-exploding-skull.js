@@ -45,46 +45,11 @@ const CARD_NAME = 'Golden Exploding Skull';
 const SCHADEN = 50;
 const GOLD_JE_TREFFER = 5;
 
-/**
- * Alle eigenen Ziele mit ihrem HP-Stand VOR dem Schlag — Helden und
- * Support-Instanzen, ohne den sterbenden Schaedel selbst.
- *
- * ★ Gemerkt werden die INSTANZEN, nicht nur ihre Kennungen: eine
- * Creature, die am Schlag stirbt, ist beim Nachzaehlen schon aus
- * `cardInstances` entfernt — ueber die Referenz ist ihr HP-Stand
- * trotzdem lesbar, und getroffen war sie ja (Befund im Repro: zwei
- * Schaedel nebeneinander, der zweite starb am ersten und fiel aus der
- * Zaehlung).
- */
-function zieleAufnehmen(engine, pi, ausnahmeId) {
-  const out = [];
-  for (const { hero: h } of engine.heroesControlledBy(pi)) {   // Kontrolle, nicht Brettseite (übernommene Heroes)
-    if (h.hp > 0) out.push({ art: 'hero', held: h, hp: h.hp });
-  }
-  for (const inst of engine.cardInstances) {
-    if (inst.id === ausnahmeId) continue;
-    if ((inst.controller ?? inst.owner) !== pi || inst.zone !== 'support' || inst.faceDown) continue;
-    // Unversehrte Kreaturen haben noch kein `currentHp` (erst beim ersten Schaden
-    // gesetzt) — dann gilt die Basis-HP aus der Kartendatenbank (C03-05).
-    const hp = inst.counters?.currentHp ?? engine._getCardDB()[inst.name]?.hp;
-    if (!Number.isFinite(hp)) continue;
-    out.push({ art: 'creature', inst, hp });
-  }
-  return out;
-}
-
-/** Wie viele davon haben tatsaechlich Schaden genommen? */
-function trefferZaehlen(engine, pi, ziele) {
-  let treffer = 0;
-  for (const z of ziele) {
-    if (z.art === 'hero') {
-      if ((z.held.hp ?? z.hp) < z.hp) treffer++;
-    } else {
-      const jetzt = z.inst?.counters?.currentHp ?? z.hp;
-      if (jetzt < z.hp) treffer++;
-    }
-  }
-  return treffer;
+/** Kontrolliert `pi` außer dem sterbenden Schädel noch ein Ziel (Kontrolle, nicht Brettseite)? */
+function hatZiele(engine, pi, ausnahmeId) {
+  return engine.heroesControlledBy(pi).some(({ hero: h }) => h.hp > 0)
+    || engine.cardInstances.some(i => i.id !== ausnahmeId && i.zone === 'support' && !i.faceDown && (i.controller ?? i.owner) === pi
+      && engine.istTarget(i));
 }
 
 module.exports = {
@@ -140,12 +105,14 @@ module.exports = {
       if (pi == null) return;
 
       // Ohne eigene Ziele passiert nichts — kein Schlag, kein Gold.
-      const ziele = zieleAufnehmen(engine, pi, ich.id);
-      if (ziele.length === 0) return;
+      if (!hatZiele(engine, pi, ich.id)) return;
 
       await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi });
 
-      const res = await engine.actionAoeHit(ich, {
+      // „for each target hit": gezählt wird, was die Engine als Schaden dieses Schlags bucht — nicht der HP-Unterschied (Guardian Angel, Bunny Bombs mitten im Schlag).
+      const vorher = engine._schadensMitschnitt, mitschnitt = engine._schadensMitschnitt = [];
+      let res;
+      try { res = await engine.actionAoeHit(ich, {
         damage: SCHADEN,
         damageType: 'creature',
         side: 'own',
@@ -156,10 +123,10 @@ module.exports = {
         // ★ Der sterbende Schaedel selbst ist kein Ziel: sein Zonenplatz
         // ist geraeumt, `inst.zone` steht aber noch auf 'support'.
         creatureFilter: (inst) => inst.id !== ich.id,
-      });
+      }); } finally { engine._schadensMitschnitt = vorher; }
       if (res?.cancelled) return;
 
-      const treffer = trefferZaehlen(engine, pi, ziele);
+      const treffer = mitschnitt.filter(t => t.source?.name === CARD_NAME).length;
       const gold = treffer * GOLD_JE_TREFFER;
       if (gold > 0) await ctx.gainGold(gold);
 

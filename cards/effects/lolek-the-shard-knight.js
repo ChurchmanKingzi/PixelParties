@@ -56,6 +56,9 @@ module.exports = {
     if (!ASCENSION_ITEMS.includes(cardName)) return false;
     return !hasEquipped(engine, pi, hi, cardName);
   },
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { checkLolekAscension(engine, pi, hi, null); },
+
   ascensionProgress(engine, pi, hi) {
     let n = 0;
     for (const name of ASCENSION_ITEMS) if (hasEquipped(engine, pi, hi, name)) n++;
@@ -94,7 +97,7 @@ module.exports = {
         type: 'optionPicker',
         title: CARD_NAME,
         source: CARD_NAME,
-        description: 'Choose one:',
+        description: 'Choose one:', gerrymanderEligible: true,
         options: [
           { id: 'discard', label: '🗑 Discard & Draw', description: 'Send an equippable Artifact from your deck or hand to the discard pile, then draw 1 card.' },
           { id: 'equip', label: '🔱 Equip from Discard', description: 'Equip an equippable Artifact from your discard pile to a Hero you control by paying half its Cost.' },

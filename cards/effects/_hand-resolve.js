@@ -158,27 +158,63 @@ function abortHandResolve(ps) {
  * @returns {number[]} waehlbare Vorrats-Indizes
  */
 function eligibleCreationIndices(ps) {
-  const gesperrt = ps?._resolvingCard?.fromCreation ? getResolvingHandIndex(ps) : -1;
+  const gesperrt = aufloesendeIndizes(ps, true);
   const raus = [];
   for (let i = 0; i < (ps?.creationZone || []).length; i++) {
-    if (i !== gesperrt) raus.push(i);
+    if (!gesperrt.has(i)) raus.push(i);
   }
   return raus;
 }
 
+/**
+ * ★ DIE EINE STELLE: welche Plätze der Hand (`ausVorrat`: von Crestinas Vorrat) gehören Karten, die gerade AUFLÖSEN? Lösen mehrere ineinander auf (Coffee → Compulsory Body Swap → …), sind es
+ * ALLE, nicht nur die innerste oder die äußerste: `_resolvingCard` (regulär gespielt) und jeder Eintrag in `_zusatzAufloesend` (Zusatz-Guss aus der Hand). Keine davon ist noch eine Handkarte:
+ * sie bietet sich nicht selbst an, zählt nicht mit und bezahlt nichts. Alle übrigen Helfer dieses Moduls (und `engine._istAufloesendeHandkarte`) lesen hier.
+ * @returns {Set<number>}
+ */
+function aufloesendeIndizes(ps, ausVorrat = false) {
+  const raus = new Set();
+  const rc = ps?._resolvingCard;
+  if (rc && !!rc.fromCreation === !!ausVorrat) { const i = getResolvingHandIndex(ps); if (i >= 0) raus.add(i); }
+  const liste = quelleVon(ps, ausVorrat);
+  const offen = [];
+  for (const e of (ps?._zusatzAufloesend || [])) {
+    if (e.weg || !!e.vorrat !== !!ausVorrat) continue;
+    const j = zusatzPlatz(ps, e);
+    if (j >= 0) raus.add(j); else offen.push(e);
+  }
+  for (const e of offen) {   // ohne bekannten Platz: irgendeine Kopie dieses Namens
+    const j = liste.findIndex((c, k) => c === e.name && !raus.has(k));
+    if (j >= 0) raus.add(j);
+  }
+  return raus;
+}
+
+/** Handplatz genau der Kopie, die in diesem Zusatz-Guss auflöst (`_handZusatz` wandert mit der Hand mit); -1 = unbekannt. Kopien desselben Namens können verschiedene Stufen haben. */
+function zusatzPlatz(ps, eintrag) {
+  const k = eintrag.vorrat ? undefined : Object.keys(ps?._handZusatz || {}).find(x => ps._handZusatz[x]?.nr === eintrag.nr && ps.hand?.[+x] === eintrag.name);
+  return k === undefined ? -1 : +k;
+}
+
+/**
+ * Handplatz DER Kopie von `cardName`, deren Effekt gerade läuft (die innerste): der jüngste Zusatz-Guss dieses Namens, sonst die regulär gespielte Karte; -1 = sie liegt nicht (mehr) auf der Hand.
+ * Für Karten, die sich selbst suchen (früh ablegen, eigene Handkopie bewerten). `eintrag` = ihr Eintrag im Zusatz-Stapel (null: `_resolvingCard`).
+ */
+function wirkendeHandkopie(ps, cardName) {
+  const eintrag = (ps?._zusatzAufloesend || []).findLast(e => !e.vorrat && !e.weg && e.name === cardName) || null;
+  if (eintrag) {
+    const genau = zusatzPlatz(ps, eintrag);
+    if (genau >= 0) return { idx: genau, eintrag };
+    const rc = ps._resolvingCard;
+    const eigen = rc && !rc.fromCreation ? getResolvingHandIndex(ps) : -1;
+    return { idx: (ps.hand || []).findIndex((c, k) => c === cardName && k !== eigen), eintrag };
+  }
+  const rc = ps?._resolvingCard;
+  return { idx: rc?.name === cardName && !rc.fromCreation ? getResolvingHandIndex(ps) : -1, eintrag: null };
+}
+
 function eligibleIndicesWithoutResolving(ps) {
-  return () => {
-    // Loest gerade eine Karte AUS DEM VORRAT auf, ist in der Hand
-    // nichts zu sperren — ein Handabwurf kann sie gar nicht treffen
-    // (Als Ruling: Vorratskarten sind keine legalen Ziele fuer
-    // Handzugriffs-Effekte).
-    const gesperrt = ps?._resolvingCard?.fromCreation ? -1 : getResolvingHandIndex(ps);
-    const alle = [];
-    for (let i = 0; i < (ps?.hand || []).length; i++) {
-      if (i !== gesperrt) alle.push(i);
-    }
-    return alle;
-  };
+  return () => handIndicesWithoutResolving(ps);
 }
 
 /**
@@ -193,22 +229,8 @@ function eligibleIndicesWithoutResolving(ps) {
  * Supply Chain zog bis 8 (Befund 22.9.).
  */
 function handSizeWithoutResolving(ps) {
-  const hand = ps?.hand || [];
-  const rc = ps?._resolvingCard;
-  let n = hand.length;
-  if (rc && !rc.fromCreation && getResolvingHandIndex(ps) >= 0) n--;
-  // ★ v1323 (Tester-Befund 23.9.: Yukana + Supply Chain zog nur bis 6):
-  // Zusatz-Guesse, die WAEHREND eines anderen Zaubers laufen (Learning,
-  // Rubin, Yukana, Junshi, Ellie …), liegen ebenfalls noch in der Hand.
-  // Sie stehen auf einem eigenen Stapel und zaehlen genauso wenig mit —
-  // jede Kopie einmal, solange sie wirklich noch in der Hand ist.
-  const rest = hand.slice();
-  if (rc && !rc.fromCreation) { const i = getResolvingHandIndex(ps); if (i >= 0) rest[i] = undefined; }
-  for (const name of (ps?._zusatzAufloesend || [])) {
-    const j = rest.indexOf(name);
-    if (j >= 0) { rest[j] = undefined; n--; }
-  }
-  return n;
+  // v1323: auch Zusatz-Güsse, die WÄHREND eines anderen Zaubers laufen (Learning, Rubin, Yukana …), liegen noch in der Hand — `aufloesendeIndizes` kennt alle.
+  return (ps?.hand || []).length - aufloesendeIndizes(ps).size;
 }
 
 /**
@@ -226,16 +248,9 @@ function handSizeWithoutResolving(ps) {
  * @returns {number[]} aufsteigende Handindizes
  */
 function handIndicesWithoutResolving(ps) {
-  const hand = ps?.hand || [];
-  const raus = new Set();
-  const rc = ps?._resolvingCard;
-  if (rc && !rc.fromCreation) { const i = getResolvingHandIndex(ps); if (i >= 0) raus.add(i); }
-  for (const name of (ps?._zusatzAufloesend || [])) {
-    const j = hand.findIndex((c, k) => c === name && !raus.has(k));
-    if (j >= 0) raus.add(j);
-  }
+  const raus = aufloesendeIndizes(ps);
   const out = [];
-  for (let i = 0; i < hand.length; i++) if (!raus.has(i)) out.push(i);
+  for (let i = 0; i < (ps?.hand || []).length; i++) if (!raus.has(i)) out.push(i);
   return out;
 }
 
@@ -246,20 +261,29 @@ function handCardsWithoutResolving(ps) {
 }
 
 /**
- * v1323 — ein Zusatz-Guss aus der Hand laeuft: seine Karte zaehlt fuer
- * `handSizeWithoutResolving` nicht mit, bis `fn` fertig ist. Verschachtelt
- * ist erlaubt (Stapel).
+ * v1323 — ein Zusatz-Guss aus der Hand (`vorrat`: aus Crestinas Vorrat) läuft: seine Karte ist bis zum Ende keine Handkarte mehr (`aufloesendeIndizes`). Verschachteln ist erlaubt (Stapel).
+ * `zusatzEnden` ist idempotent; `eintrag.weg` sagt danach, ob die Karte die Hand schon selbst verlassen hat (`engine.aufloesenderSpellInDieAblage`) — dann nimmt der Aufrufer keine zweite
+ * Kopie von der Hand und legt nichts mehr ab.
  */
-async function mitZusatzAufloesung(ps, name, fn) {
+let _zusatzNr = 0;
+function zusatzBeginnen(ps, name, vorrat = false, platz = null) {   // `platz`: Handplatz der gewirkten Kopie
+  const eintrag = { nr: ++_zusatzNr, name, vorrat: !!vorrat, weg: false };   // `nr`: ein zurückgespielter Schnappschuss (CPU-Rollout) trägt Kopien der Einträge
+  if (ps) (ps._zusatzAufloesend = ps._zusatzAufloesend || []).push(eintrag);
+  if (ps && !vorrat && Number.isInteger(platz) && ps.hand?.[platz] === name) (ps._handZusatz = ps._handZusatz || {})[platz] = { nr: eintrag.nr, n: name };
+  return eintrag;
+}
+function zusatzEnden(ps, eintrag) {
+  if (!ps?._zusatzAufloesend) return;
+  eintrag.weg = eintrag.weg || !!ps._zusatzAufloesend.find(e => e.nr === eintrag.nr)?.weg;
+  ps._zusatzAufloesend = ps._zusatzAufloesend.filter(e => e.nr !== eintrag.nr);
+  if (ps._zusatzAufloesend.length === 0) delete ps._zusatzAufloesend;
+  for (const k of Object.keys(ps._handZusatz || {})) if (ps._handZusatz[k]?.nr === eintrag.nr) delete ps._handZusatz[k];
+}
+async function mitZusatzAufloesung(ps, name, fn, vorrat = false) {
   if (!ps) return fn();
-  if (!ps._zusatzAufloesend) ps._zusatzAufloesend = [];
-  ps._zusatzAufloesend.push(name);
+  const eintrag = zusatzBeginnen(ps, name, vorrat);
   try { return await fn(); }
-  finally {
-    const i = ps._zusatzAufloesend.lastIndexOf(name);
-    if (i >= 0) ps._zusatzAufloesend.splice(i, 1);
-    if (ps._zusatzAufloesend.length === 0) delete ps._zusatzAufloesend;
-  }
+  finally { zusatzEnden(ps, eintrag); }
 }
 
 /**
@@ -271,8 +295,8 @@ async function mitEigenerAufloesung(ps, cardName, handIndex, fromCreation, fn) {
   const vorKarte = ps._resolvingCard, vorPlatz = ps._handResolving;
   beginHandResolve(ps, cardName, handIndex, fromCreation);
   try {
-    if (vorKarte && !vorKarte.fromCreation) await mitZusatzAufloesung(ps, vorKarte.name, fn); else await fn();
-    return ps._resolvingCard ? getResolvingHandIndex(ps) : quelleVon(ps, fromCreation).indexOf(cardName);
+    if (vorKarte) await mitZusatzAufloesung(ps, vorKarte.name, fn, vorKarte.fromCreation); else await fn();
+    return getResolvingHandIndex(ps);   // -1: hat die Hand schon selbst verlassen (Live Show, Attachment …) — keine zweite Kopie nehmen
   } finally {
     ps._resolvingCard = vorKarte;
     ps._handResolving = vorPlatz;
@@ -284,10 +308,10 @@ async function mitEigenerAufloesung(ps, cardName, handIndex, fromCreation, fn) {
  * nicht mit) und WÄHREND der Auflösung (`_resolvingCard`). Kommt die Karte nicht aus der Hand (Crestinas Vorrat, Dajans Deck), zählen alle Handkarten — `spielfrageNichtAusHand` sagt es dem Tor.
  */
 function andereHandIndizes(ps, cardName) {
-  if (ps?._resolvingCard?.name === cardName) return handIndicesWithoutResolving(ps);
+  if (ps?._resolvingCard?.name === cardName || ps?._zusatzAufloesend?.some(e => e.name === cardName)) return handIndicesWithoutResolving(ps);
   const hand = ps?.hand || [];
   const eigen = ps?._spielfrageNichtAusHand ? -1 : hand.indexOf(cardName);
-  return hand.map((_, i) => i).filter(i => i !== eigen);
+  return handIndicesWithoutResolving(ps).filter(i => i !== eigen);   // auch eine andere gerade auflösende Karte (Experimentation, die diese spielt) zählt nicht
 }
 
 /** Führt ein Spielbarkeits-Tor für eine Karte aus, die NICHT auf der Hand liegt (siehe `andereHandIndizes`). */
@@ -301,6 +325,10 @@ function spielfrageNichtAusHand(ps, fn) {
 
 module.exports = {
   andereHandIndizes,
+  aufloesendeIndizes,
+  wirkendeHandkopie,
+  zusatzBeginnen,
+  zusatzEnden,
   spielfrageNichtAusHand,
   mitEigenerAufloesung,
   mitZusatzAufloesung,

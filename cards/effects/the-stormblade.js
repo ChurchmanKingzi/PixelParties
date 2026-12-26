@@ -103,7 +103,7 @@ function traegerHeld(ctx) {
   const inst = ausruestung(ctx);
   if (!inst) return null;
   // Styx 28.9.: `ich` = Kontrolleur (geliehener Held), `owner` = Brettseite.
-  return { owner: inst.controller ?? inst.owner, heroIdx: inst.heroIdx, ich: ctx.cardOwner };
+  return { owner: ctx._engine.physicalSide(inst), heroIdx: inst.heroIdx, ich: ctx.cardOwner };
 }
 
 /**
@@ -188,7 +188,7 @@ async function sturmzyklus(engine, pi, anlass, klingenSeite, heroIdx = -1) {
     }
     for (let i = 0; i < potionCount; i++) {
       if ((ps.potionDeck || []).length === 0) break;
-      const _trank = engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME })?.name;   // Engine-direkt: Stapel-Schicht
+      const _trank = engine.takeFromPileSync(ps, 'potionDeck', 0, { source: CARD_NAME, _bypassPileLock: true /* Ziehen */ })?.name;   // Engine-direkt: Stapel-Schicht
       if (!_trank) break;
       engine.handZugangSync(ps, _trank, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true });
       engine.sync();
@@ -202,6 +202,7 @@ async function sturmzyklus(engine, pi, anlass, klingenSeite, heroIdx = -1) {
 }
 
 module.exports = {
+  trefferHooks: ['onAnyActionResolved', 'onReactionResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   isEquip: true,
   equipOwnSideOnly: true,
 
@@ -269,6 +270,6 @@ module.exports = {
     trefferHooks(traegerHeld, async (ctx, verursacher) => {
       const held = traegerHeld(ctx);
       await sturmzyklus(ctx._engine, verursacher, 'hit', held?.owner);
-    }),
+    }, { uebernahme: true }),   // auch die Übernahme durch den Gegner (Golden Apple) ist ein Treffer (Entscheidung 231, Spielgestalter 26.12.2026)
   ),
 };

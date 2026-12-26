@@ -20,6 +20,7 @@
 
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
 const { deckAusgangGesperrt } = require('./_pfad-shared');
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Search for the Leader';
 const ABILITY = 'Leadership';
@@ -37,6 +38,7 @@ function deckKopien(engine, pi) {
 
 /** Wie viele Kopien noch an diesen Helden passen (0 = gar keine): 3 minus Stufe des vorhandenen Stapels, wenn überhaupt anlegbar. */
 function platzAm(engine, pi, seite, heroIdx) {
+  if (engine.heldUnwaehlbar(seite, heroIdx)) return 0;   // Jack nach einem Hero-Kill (Entscheidung 170)
   if (!engine.canAttachAbilityToHero(pi, ABILITY, heroIdx, { heroOwner: seite, byEffect: true, beliebigerHeld: true })) return 0;
   const stapel = engine.abilityStapelOrtVon(seite, heroIdx, ABILITY);
   return Math.max(0, MAX_COPIES - (stapel ? stapel.level : 0)); // stufe-ok: Ability-Stapel, kein Spell
@@ -49,7 +51,7 @@ function ziele(engine, pi, casterSeite, casterIdx) {
   engine.gs.players.forEach((ps, seite) => {
     (ps.heroes || []).forEach((hero, heroIdx) => {
       if (!hero?.name || !(hero.hp > 0)) return;
-      if (seite === casterSeite && heroIdx === casterIdx) return;   // „that is not the user"
+      if (seite === casterSeite && heroIdx === casterIdx && !kreaturAlsAnwender(engine)) return;   // „that is not the user" (Skeleton Wizard wirkt: er selbst, nicht sein Wirts-Hero)
       const platz = platzAm(engine, pi, seite, heroIdx);
       if (platz <= 0) return;
       const frozen = !!getrageneStatus(hero).frozen;
@@ -102,17 +104,10 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    const hand = handKopien(engine, pi), deck = deckKopien(engine, pi);
-    if (hand + deck <= 0) return false;
-    // mindestens ein Held, an den eine Kopie passt, und ein zweiter lebender Held (der Anwender wird erst in `onPlay` ausgenommen)
-    let kandidaten = 0, lebend = 0;
-    gs.players.forEach((ps, seite) => (ps.heroes || []).forEach((h, i) => {
-      if (!h?.name || !(h.hp > 0)) return;
-      lebend++;
-      if (platzAm(engine, pi, seite, i) > 0 && (hand > 0 || getrageneStatus(h).frozen)) kandidaten++;
-    }));
-    return kandidaten >= 1 && lebend >= 2;
+    return engine.irgendeinHeld(pi, (heroIdx, seite, hero) => hero.hp > 0 && ziele(engine, pi, seite, heroIdx).length > 0);
   },
+  // „a Hero that is not the user": der Wirker selbst zählt nicht als Ziel.
+  canPlayWithHero: (gs, pi, heroIdx, cd, engine) => !engine || ziele(engine, pi, engine.heldSeiteFuer(pi, heroIdx), heroIdx).length > 0,
 
   hooks: {
     onPlay: async (ctx) => {

@@ -6,7 +6,7 @@
 //  are controlled.
 // ═══════════════════════════════════════════
 
-const { _checkCardinalWin, _setCardinalImmune } = require('./_cardinal-shared');
+const { cardinalSiegHooks, _setCardinalImmune } = require('./_cardinal-shared');
 
 /** Alle Heroes und Creatures, die der Gegner von `pi` kontrolliert. */
 function gegnerZiele(engine, pi) {
@@ -23,8 +23,7 @@ function gegnerZiele(engine, pi) {
     if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten: Tokens/Artifact Creatures auf dem Brett (Als Sweep 9.10.)
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-    const hp = inst.counters?.currentHp ?? cd.hp ?? 0;
-    if (hp <= 0) continue;
+    if ((inst.counters?.currentHp ?? 1) <= 0) continue;   // Puppets und Clone haben keine eigenen HP und bleiben Ziele
     targets.push({
       id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
@@ -37,6 +36,7 @@ function gegnerZiele(engine, pi) {
 module.exports = {
   // Jungle Moat (`_jungle-shared.js`): das `onPlay` dieser Creature stempelt nur eine DAUERWIRKUNG und ist kein Einsatz-Effekt — Moat verschiebt es nicht auf den Tod.
   moatIgnoriert: true,
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: „unaffected by all cards and effects" gilt schon beim Eintritt
   // ── CPU: Ziel-Intercept (Shield-of-Life-Klasse) ──────────────────
   // Cancellable Utility-Ziel ohne baseDamage fällt sonst auf den
   // Engine-Decline durch. Politik: Stun auf das stärkste GEGNER-Ziel (Held bevorzugt)
@@ -63,12 +63,10 @@ module.exports = {
 
   hooks: {
     onPlay: async (ctx) => { _setCardinalImmune(ctx); },
-    onCardEnterZone: async (ctx) => {
-      if (ctx.enteringCard?.name?.startsWith('Cardinal Beast')) await _checkCardinalWin(ctx);
-    },
+    ...cardinalSiegHooks,
   },
 
-  canActivateCreatureEffect(ctx) { return gegnerZiele(ctx._engine, ctx.cardOwner).length > 0; },
+  canActivateCreatureEffect(ctx) { return gegnerZiele(ctx._engine, ctx.cardOwner).length > 0 && ctx._engine.gegnerZielWaehlbar(ctx); },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;

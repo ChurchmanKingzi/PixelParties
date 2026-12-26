@@ -288,7 +288,7 @@ module.exports = {
     engine._broadcastEvent('play_zone_animation', explEvent);
     await engine._delay(200);
 
-    const dmgSource = { name: 'The Yeeting', owner: pi, heroIdx, ...(heroSeite !== pi ? { heroOwner: heroSeite } : {}) };
+    const dmgSource = { name: 'The Yeeting', owner: pi, heroIdx: -1 };   // Artifact-Schaden „im luftleeren Raum" (Spielgestalter 25.12.2026, Nr. 112)
 
     // ── Zerstoerungs-Reaktion ZUERST (v1057, Als Regel 14.9.) ────────
     // „Negate that card or effect — die ganze Karte, ausser was schon

@@ -17,7 +17,7 @@
 //  ── Beschwören von außerhalb des Spiels ──
 //  Auslöser: `afterCreatureDamageBatch` (global für Echo, wie bei Devlin/Salt Ray), nur wenn
 //    · der Zug des KONTROLLEURS läuft (`gs.activePlayer === pi`),
-//    · Echos Effekt noch nicht in diesem Zug genutzt wurde (`gs.hoptUsed`, je Echo),
+//    · Echos Effekt noch nicht in diesem Zug genutzt wurde (`gs.hoptUsed`, je Spieler),
 //    · die Creature (egal wessen Seite) im Batch Schaden bekam (> 0) und noch lebt.
 //  Wie Salt Ray läuft die Wirkung AUFGESCHOBEN (`_deferredReactionSummons`), erst nach dem ganzen Treffer.
 //  „may": abbrechbare Galerie (Namen der überlebenden Treffer-Creatures, nur beschwörbare); Abbruch = nicht
@@ -43,15 +43,14 @@
 const { eligibleSummonZones } = require('./_summon-eligibility');
 const { loadCardEffect } = require('./_loader');
 const { hasCardType, isArtifactCreature, isOwnSideSummonableCreature } = require('./_hooks');
+const { heldenSperreFrei, heldenSperreSetzen } = require('./_hero-hopt-shared');   // „once per turn" gilt je Spieler, auch mit zwei Trägern des Effekts (Als Ruling 22.9.)
 
+const { heldenEffektWirkt } = require('./_gained-effects-shared');
 const CARD_NAME = 'Echo, Child of the Salt Dunes';
 const REDUKTION = 40;
 const ANIM_MS = 1300;          // = GESAMT_MS in public/app-fx-100.jsx
 const ECHO_NACH_MS = 800;      // = ECHO_MS dort: der Schallzug erreicht die Zone, die Kopie landet
 
-const hoptKey = (feld, hi) => `${CARD_NAME}:${feld}:${hi}`;
-const hoptBenutzt = (gs, feld, hi) => gs.hoptUsed?.[hoptKey(feld, hi)] === gs.turn;
-const hoptStempeln = (gs, feld, hi) => { if (!gs.hoptUsed) gs.hoptUsed = {}; gs.hoptUsed[hoptKey(feld, hi)] = gs.turn; };
 
 const seite = (engine, inst) => (typeof engine.physicalSide === 'function' ? engine.physicalSide(inst) : inst.owner);
 
@@ -91,7 +90,7 @@ async function beschwoereVonAussen(engine, pi, feld, heroIdx, slotIdx, name) {
     ...(feld !== pi ? { controller: pi } : {}),
     _vorHooks: (placed) => engine.actionNegateCreature(placed, CARD_NAME, {
       expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(pi),
+      expiresForPlayer: engine.opponentOf(gs.activePlayer),
       buffKey: 'echo_negated',
       selfInflicted: true,
     }),
@@ -124,7 +123,8 @@ async function loeseAus(ctx, treffer) {
   const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
   const ps = gs.players[pi];
   if (!hero?.name || hero.hp <= 0 || !ps) return;
-  if (gs.activePlayer !== pi || hoptBenutzt(gs, feld, heroIdx)) return;
+  if (!heldenEffektWirkt(engine, feld, heroIdx, CARD_NAME)) return;   // von einem anderen Auslöser desselben Schlags betäubt/eingefroren (Entscheidung 156)
+  if (gs.activePlayer !== pi || !heldenSperreFrei(gs, CARD_NAME, pi)) return;
   const lebend = treffer.filter(i => i.zone === 'support' && engine.creatureCurrentHp(i) > 0);
   const angebot = kopienAngebot(engine, pi, feld, heroIdx, lebend);
   if (angebot.length === 0) return;
@@ -149,9 +149,10 @@ async function loeseAus(ctx, treffer) {
   });
   await engine._delay(ECHO_NACH_MS);
   const neu = await beschwoereVonAussen(engine, pi, feld, zone.heroIdx, zone.slotIdx, wahl.name);
+  if (!neu && engine.raeumtNegiert(wahl.name)) heldenSperreSetzen(gs, CARD_NAME, pi);   // negiert (Off Duty) = benutzt; die Marke gilt nur bis zum nächsten Takt
   await engine._delay(Math.max(0, ANIM_MS - ECHO_NACH_MS));
   if (!neu) return;
-  hoptStempeln(gs, feld, heroIdx);
+  heldenSperreSetzen(gs, CARD_NAME, pi);
   engine.log('echo_summon', { player: ps.username, creature: wahl.name });
   engine.sync();
 }
@@ -226,7 +227,7 @@ module.exports = {
       if (gs.activePlayer !== pi) return;
       const heroIdx = ctx.cardHeroIdx;
       const feld = ctx.cardHeroOwner ?? ctx.cardOriginalOwner ?? pi;
-      if (hoptBenutzt(gs, feld, heroIdx)) return;
+      if (!heldenSperreFrei(gs, CARD_NAME, pi)) return;
       const treffer = [];
       for (const e of (ctx.entries || [])) {
         const inst = e?.inst;

@@ -34,77 +34,17 @@
 //  parked in its 'ability' zone.
 // ═══════════════════════════════════════════
 
-/**
- * For a hero object, return the card data that holds its "starting abilities".
- * Normal Heroes: own card. Ascended Heroes: parsed base form.
- */
-function getBaseCardData(hero, cardDB) {
-  if (!hero?.name) return null;
-  const cd = cardDB[hero.name];
-  if (!cd) return null;
-  if (cd.cardType !== 'Ascended Hero') return cd;
-
-  const m = (cd.effect || '').match(/(?:on top of an? |Ascend from )"([^"]+)"/);
-  if (!m) return cd;
-  const baseName = m[1];
-
-  // Waflav variants reference just "Waflav" — resolve to whichever Waflav
-  // Hero is in the card DB (matches puzzle builder's handling).
-  if (baseName === 'Waflav') {
-    for (const n of Object.keys(cardDB)) {
-      if (cardDB[n]?.cardType === 'Hero' && n.startsWith('Waflav')) return cardDB[n];
-    }
-    return cd;
-  }
-  return cardDB[baseName] || cd;
-}
-
-/** `{ abilityName: startingCount }` from the base form's startingAbility1/2. */
-function getStartingCounts(hero, cardDB) {
-  const base = getBaseCardData(hero, cardDB);
-  const counts = {};
-  if (base?.startingAbility1) counts[base.startingAbility1] = (counts[base.startingAbility1] || 0) + 1;
-  if (base?.startingAbility2) counts[base.startingAbility2] = (counts[base.startingAbility2] || 0) + 1;
-  return counts;
-}
+const { zusatzAbilities } = require('./_starting-abilities-shared');
 
 /**
- * Collect ability instances on `playerIdx` that Forgetting will shuffle
- * back. Per-hero: preserve the first N copies of each starting ability
- * in instance-creation order; everything else goes back to the deck.
+ * Abilities, die `playerIdx` zurückmischt: „Heroes THEY CONTROL" — Kontrolle statt Spalte (W16g, S01-23); die Instanzen liegen in der Spalte des Heroes (`physOwner`).
+ * Der Gegner des Wirkers mischt selbst („Your opponent shuffles …"): kontrolliert der Wirker Hatusbal, darf er nichts ins EIGENE Deck zurückmischen.
  */
 function collectRemovableAbilities(engine, playerIdx) {
-  const cardDB = engine._getCardDB();
-  const ps = engine.gs.players[playerIdx];
-  if (!ps) return [];
-
-  const result = [];
-  // Der Gegner des Wirkers mischt selbst („Your opponent shuffles …“): kontrolliert der Wirker Hatusbal, darf er nichts ins EIGENE Deck zurückmischen.
   const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(playerIdx);
-  // W16g (S01-23): „Heroes THEY CONTROL“ — Kontrolle statt Spalte (`heroesControlledBy`, v718): ein vom Gegner gestohlener Held
-  // der Wirker-Spalte zaehlt, ein vom Wirker kontrollierter Held der Gegnerspalte nicht. Die Ability-Instanzen liegen in der
-  // Spalte des Helden (`physOwner`).
-  for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(playerIdx)) {
-    if (!hero?.name) continue;
-
-    const startingCounts = getStartingCounts(hero, cardDB);
-    const preservedSoFar = {};
-
-    for (const inst of engine.cardInstances) {
-      if (inst.owner !== physOwner) continue;
-      if (!engine.istWirksameAbility(inst)) continue;   // 24.10.: echte Ability Zone ODER Support Zone (Xal)
-      if (inst.heroIdx !== hi) continue;
-
-      const limit = startingCounts[inst.name] || 0;
-      const already = preservedSoFar[inst.name] || 0;
-      if (already < limit) {
-        preservedSoFar[inst.name] = already + 1;
-      } else if (!(eigenesGesperrt && engine.kartenBesitzerVon(inst) === playerIdx)) {
-        result.push(inst);
-      }
-    }
-  }
-  return result;
+  return engine.heroesControlledBy(playerIdx)
+    .flatMap(({ physOwner, heroIdx, hero }) => (hero?.name ? zusatzAbilities(engine, physOwner, heroIdx) : []))
+    .filter(inst => !(eigenesGesperrt && engine.kartenBesitzerVon(inst) === playerIdx));
 }
 
 module.exports = {
@@ -126,11 +66,10 @@ module.exports = {
   oncePerGame: true,
   oncePerGameKey: 'divineGift',
 
-  // Eigener Hatusbal: der Gegner darf nichts zurückmischen — die Karte wäre wirkungslos und bleibt auf der Hand.
+  // Nichts zurückzumischen (nur Starting Abilities, eigener Hatusbal …): die Karte wäre wirkungslos und bleibt auf der Hand.
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    const oi = engine.opponentOf(pi);
-    return !engine.shuffleBackIntoOwnDeckBlocked(oi) || collectRemovableAbilities(engine, oi).length > 0;
+    return collectRemovableAbilities(engine, engine.opponentOf(pi)).length > 0;
   },
 
   hooks: {
@@ -142,6 +81,7 @@ module.exports = {
       const oppPs = gs.players[oi];
       if (!oppPs) return;
 
+      if (engine.ersterZugGeschuetzt(oi, pi)) { engine.log('divine_gift_forgetting_fizzle', { player: gs.players[pi].username, reason: 'turn-1 protection' }); return; }   // Erste-Runden-Immunität: gespielt und verpufft
       const removable = collectRemovableAbilities(engine, oi);
       if (removable.length === 0) {
         engine.log('divine_gift_forgetting_fizzle', {
@@ -173,17 +113,8 @@ module.exports = {
         });
       }
 
-      // Spielgestalter-Entscheidung 16.11.2026: Resistance fängt „Divine Gift of Forgetting" ab — der Effekt wirkt auf den HELDEN, nicht auf eine einzelne Ability. Je betroffenem Helden EINMAL fragen
-      // (nicht je Ability: eine Ladung der Resistance = ein Effekt), nach den Bildern und vor jeder Zustandsänderung. Ein Held mit Resistance bleibt unberührt (seine Abilities bleiben liegen, die
-      // Leafagami Snake zieht dort nichts); die übrigen Helden verlieren ihre Abilities wie gehabt. Reihenfolge: erst Resistance (Held), dann Snake (je Ability) in der Schleife unten.
-      {
-        const verschont = new Set();
-        for (const key of affectedHeroes) {
-          const [ow, hi] = key.split('-').map(Number);
-          if (await engine.heroNonDamageEffectBlocked(ow, hi, 'ability_discard', { sourceOwner: pi, source: 'Divine Gift of Forgetting' })) verschont.add(key);
-        }
-        if (verschont.size > 0) order = order.filter(inst => !verschont.has(`${inst.owner}-${inst.heroIdx}`));
-      }
+      // Resistance & Co. fragt hier niemand: die Karte trifft die Abilities, nicht die Heroes, die sie tragen (Nr. 131, Spielgestalter 25.12.2026, ersetzt 16.11.). Leafagami Snake schützt
+      // weiter je Ability (Schleife unten).
 
       // ── Flight animation: each removed ability flies one-by-one
       // from its slot into the opponent's deck. Short staggered delay
@@ -232,7 +163,7 @@ module.exports = {
         await engine.runHooks('onCardLeaveZone', {
           _onlyCard: inst,
           card: inst, leavingCard: inst,
-          fromZone: 'ability',
+          fromZone: engine.istWirksameAbility(inst) ? 'ability' : inst.zone,
           fromOwner: inst.owner,
           fromHeroIdx: inst.heroIdx,
           fromZoneSlot: inst.zoneSlot,

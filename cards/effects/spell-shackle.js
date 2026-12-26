@@ -35,7 +35,7 @@
 //    beiden Spielern, WELCHE Karte schlägt.
 // ═══════════════════════════════════════════
 
-const { candidateHosts, attachmentHostsFor, attachToHero } = require('./_attachment-shared');
+const { candidateHosts, attachmentHostsFor, attachToHero, anhaengselWirker } = require('./_attachment-shared');
 const { opponentOfGs } = require('./_opp');
 const { SPELL_SCHOOL_ABILITIES } = require('./_hooks');
 
@@ -44,7 +44,7 @@ const PER_SCHOOL_ABILITY = 50;
 
 /** Zauberschul-Ability-KARTEN am Helden (Brettseite `seite`): jede Karte eines Schulstapels zählt — auch negierte (nur die Existenz zählt). */
 function schulKarten(engine, seite, heroIdx) {
-  const zonen = engine.gs.players[seite]?.abilityZones?.[heroIdx] || [];
+  const zonen = engine.abilityStapelNamen(seite, heroIdx);
   let n = 0;
   for (const schule of SPELL_SCHOOL_ABILITIES) n += engine.countAbilitiesForSchool(schule, zonen);
   return n;
@@ -122,7 +122,7 @@ module.exports = {
         type: 'spell_shackle_chains', owner: seite, heroIdx, zoneSlot: -1,
       });
       await engine._delay(700);
-      const wirker = Number.isInteger(ctx.card.originalOwner) ? ctx.card.originalOwner : ctx.card.owner;
+      const wirker = anhaengselWirker(ctx.card);
       const quelle = { name: CARD_NAME, owner: wirker, controller: wirker, heroIdx: -1 };
       // `festesZiel`: „that Hero" — der Wirt steht durch die Karte fest (Als Ruling 9.10.); Submerged/Dive Down schlucken den Tick nicht.
       await engine.actionDealDamage(quelle, host, schaden, 'decay_spell', { _skipReactionCheck: true, festesZiel: true });

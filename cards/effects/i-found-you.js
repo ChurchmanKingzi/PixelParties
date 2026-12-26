@@ -28,6 +28,9 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { folgetreffer } = require('./_second-target-shared');
+
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
 
 const CARD_NAME = 'I Found You!';
 const SCHWELLE = 6;
@@ -53,9 +56,11 @@ module.exports = {
     return (gs.players[oi]?.hand?.length || 0) >= SCHWELLE;
   },
   cpuMeta: { optionalInherent: true },
+  // Leere Gegnerhand oder Sperre (Slow …): die ganze Karte hängt an der Gegnerhand
+  spellPlayCondition: (gs, pi, engine) => !gegnerHandGesperrt(gs, pi) && (!engine || (gs.players[engine.opponentOf(pi)]?.hand || []).length > 0),
 
-  // Boris: „cannot add any cards originally owned by you to their hand" — die Karte holt Gegnerkarten auf die eigene Seite.
-  stealsOpponentCards: true,
+  // Kein `stealsOpponentCards`: unter Boris bleibt die Karte spielbar (Abwurf, Schaden, Ability anlegen), nur ein abgeworfenes Artifact/eine Potion des Gegners bleibt in der Ablage
+  // (wie bei Bad Birthday Girl Cecilia).
 
   hooks: {
     onPlay: async (ctx) => {
@@ -70,13 +75,17 @@ module.exports = {
       const hero = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
       if (!ps || !ops || !hero?.name || hero.hp <= 0) return;
 
+      // Weiteres Ziel derselben Attack (Andras, Definitely not Andras): nur der Treffer, keine zweite Zufallskarte
+      if (folgetreffer(ctx)) return schaden(ctx, engine, pi, heroSeite, heroIdx);
+
       // ── 1. Zufällige Karte aus der Gegnerhand → Ablage ──
-      const hand = ops.hand || [];
-      if (hand.length === 0) { engine.log('i_found_you_empty', { player: ps.username }); return; }
+      if ((ops.hand || []).length === 0) { engine.log('i_found_you_empty', { player: ps.username }); return; }
+      if (await engine.fremdAbwurfEntfaellt(oi, 1, { source: CARD_NAME, sourceOwner: pi })) return;   // Ambush the Scout bzw. Boris verzichtet: nichts abgeworfen, nichts gefunden
+      const hand = ops.hand || [];   // nach dem Fenster: dort gespielte Karten sind keine Handkarten mehr
       const handIdx = Math.floor(Math.random() * hand.length);
       const name = hand[handIdx];
       if (!name) return;
-      const abgeworfen = await engine.actionDiscardHandCard(oi, name, handIdx, { source: CARD_NAME, sourceOwner: pi });
+      const abgeworfen = await engine.actionDiscardHandCard(oi, name, handIdx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true, _borisGefragt: true });
       if (!abgeworfen) return;
       engine.log('i_found_you', { player: ps.username, card: name });
       engine.sync();
@@ -98,7 +107,8 @@ module.exports = {
       // ── 2b. Artifact / Potion → Ablage → Hand ──
       if (!gerettet && (hasCardType(cd, 'Artifact') || hasCardType(cd, 'Potion'))) {
         const von = ablageBesitzer(engine, oi, pi, name);
-        if (von >= 0 && !engine.handZugangGesperrt(pi) && !engine._isSearchBlocked(pi, {}, 'discard')) {
+        if (von >= 0 && von !== pi && engine.borisHidesOpponentSide(pi)) await engine.borisGreiftEin(pi, { art: 'hand', quelle: CARD_NAME });
+        else if (von >= 0 && !engine.handZugangGesperrt(pi) && !engine._isSearchBlocked(pi, { stapelBesitzer: von }, 'discard')) {
           const toHandIdx = (ps.hand || []).length;
           engine._broadcastEvent('play_pile_transfer', {
             fromOwner: von, toOwner: pi, cardName: name, from: 'discard', to: 'hand',
@@ -135,10 +145,10 @@ async function schaden(ctx, engine, pi, heroSeite, heroIdx) {
     description: `Deal ${atk} damage (current ATK) to a target.`,
     confirmLabel: `🔍 Found you! (${atk})`,
     confirmClass: 'btn-danger',
-    cancellable: false,   // der Abwurf ist schon geschehen
+    cancellable: false,   // pflichtwahl: der Abwurf ist schon geschehen (auch ohne wählbares Ziel ist die Karte dann gespielt)
     condition: (t) => !(t.type === 'hero' && t.owner === heroSeite && t.heroIdx === heroIdx),
   });
-  if (!target) return;
+  if (!target) { delete gs._spellCancelled; return; }   // kein wählbares Ziel (Androphobia …): die Karte ist gespielt, der Abwurf gilt
 
   const tgtOwner = target.owner;
   const tgtHeroIdx = target.heroIdx;

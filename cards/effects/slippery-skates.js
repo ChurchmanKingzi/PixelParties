@@ -286,7 +286,7 @@ module.exports = {
     if (((ps.supportZones[destHeroIdx] || [])[destSlot] || []).length > 0
         && !require('./_alice-shared').canShareInto(engine, kontrolleur, destHeroIdx, destSlot, inst, pi)) return false;
     if (engine.isSupportZoneLocked?.(pi, destHeroIdx, { source: CARD_NAME, cardName: inst.name, via: 'move', instId: inst.id })) return false;   // Zonensperre der Zielspalte (s. `_getAdjacentFreeZones`)
-    if (engine.kreaturVersetzenGesperrt(inst, pi, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: pi }, sourceOwner: pi })) return false;   // Engine-direkt: Sperren wie `actionMoveCard`
+    if (engine.kreaturVersetzenGesperrt(inst, pi, destHeroIdx, destSlot, { source: { name: CARD_NAME, owner: kontrolleur }, sourceOwner: kontrolleur })) return false;   // Verursacher ist, wer die Skates nutzt, nicht die Brettseite. Engine-direkt: Sperren wie `actionMoveCard`
 
     // Fire the card reveal now
     if (savedReveal) {
@@ -295,7 +295,7 @@ module.exports = {
     }
 
     // W71b (Al, 25.10.2026): Verschieben durch eine Karte ist ein Effekt auf die Kreatur — Schutzfenster (Cool Rescuer Monia & Co.), VOR der ersten Änderung; negiert = Kreatur bleibt stehen.
-    if (!(await engine.kreaturBetroffen(inst, 'move', { name: 'Slippery Skates', owner: pi }, { sourceOwner: pi, detail: 'slide' }))) return false;
+    if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: kontrolleur }, { sourceOwner: kontrolleur, detail: 'slide' }))) return true;   // negiert: die Nutzung dieses Zugs ist verbraucht (wie Slippery Ice), kein Abbruch
 
     // Suppress damage numbers for the creature leaving its zone
     engine._broadcastEvent('creature_zone_move', { owner: pi, heroIdx, zoneSlot: srcSlot });
@@ -303,6 +303,7 @@ module.exports = {
     // Remove from source
     engine.zoneEntnehmen(ps, heroIdx, srcSlot, inst.name);
     engine._surfaceNestedUnder(inst);   // Monster Nest darunter taucht sofort wieder auf
+    engine.mehrzonenRaeumen(inst);      // Land Sharks, Populated Island Turtle: ihre übrigen Zonen gehen mit
 
     // Animate slide (reuse Slippery Fridge's play_card_transfer)
     engine._broadcastEvent('play_card_transfer', {
@@ -395,9 +396,9 @@ function _getCreaturesOnHero(ps, heroIdx, engine, kontrolleur = null) {
     if (inst._slipperySkatesMovedTurn === engine.gs.turn) continue;
     // Engine-direkt (2.12.2026): Kreaturen, die die Engine gar nicht versetzen ließe (immovable, „cannot be moved to a different Support Zone",
     // angehängte Fee, Spell-Immunität), sind nicht wählbar; die Zonensperre einer Zielspalte prüft `_getAdjacentFreeZones`/der Zug selbst.
-    const _nachbar = heroIdx > 0 ? heroIdx - 1 : heroIdx + 1;
-    const _sperre = engine.kreaturVersetzenGesperrt(inst, seite, _nachbar, 0, { source: { name: CARD_NAME, owner: kontrolleur ?? seite }, sourceOwner: kontrolleur ?? seite, still: true });
-    if (_sperre && _sperre !== 'support_zones_locked') continue;
+    // Manche Sperren hängen an der Zielspalte (Gigantisaur, Mehrzonen-Kreatur ohne Platz): gewählt werden darf, was zu WENIGSTENS EINEM Nachbarn kann.
+    const _gesperrt = (hi) => { const g = engine.kreaturVersetzenGesperrt(inst, seite, hi, 0, { source: { name: CARD_NAME, owner: kontrolleur ?? seite }, sourceOwner: kontrolleur ?? seite, still: true }); return g && g !== 'support_zones_locked'; };
+    if ([heroIdx - 1, heroIdx + 1].filter(hi => hi >= 0 && hi <= 2).every(_gesperrt)) continue;
     result.push({ name, zoneSlot: zi, inst });
   }
   return result;
@@ -412,17 +413,15 @@ function _getAdjacentFreeZones(ps, heroIdx, engine = null, creatures = null) {
   if (heroIdx > 0) adjacent.push(heroIdx - 1);
   if (heroIdx < 2) adjacent.push(heroIdx + 1);
 
-  // Adjacent columns are valid destinations even when the column's
-  // Hero slot is empty or KO'd — Slippery Skates moves a Creature
-  // to a free Support Zone, and Creatures are independent of their
-  // Hero. Matches the rule applied across the Slippery / Dark Gear
-  // / Skeleton tutor families.
+  // Auch die Spalte eines besiegten oder GELÖSCHTEN Heroes nebenan ist ein
+  // Ziel: „move" braucht keinen Hero (Nr. 117).
   const result = [];
   const geteilt = [];
   // Zonensperre der Spalte (Tri Fecta/Tri Ad, Bonded Companion): dorthin darf nichts gelegt werden — die Spalte wird nur angeboten, wenn mindestens eine der
   // beweglichen Kreaturen hinein darf (sonst nimmt `_enforceSupportZoneLock` die Kreatur nach dem Zug auf die Hand zurueck).
   const seite = engine ? engine.gs.players.indexOf(ps) : -1;
-  const gesperrt = (hi, c) => !!(engine && seite >= 0 && engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: c.name, via: 'move', instId: c.inst?.id }));
+  const gesperrt = (hi, c) => !!(engine && seite >= 0 && (engine.isSupportZoneLocked?.(seite, hi, { source: CARD_NAME, cardName: c.name, via: 'move', instId: c.inst?.id })
+    || engine.mehrzonenPlatzFehlt(c.inst, seite, seite, hi) || engine.gigantisaurJeHeldBelegt(c.inst, seite, hi)));
   for (const hi of adjacent) {
     if (creatures && creatures.length > 0 && creatures.every(c => gesperrt(hi, c))) continue;
     for (let zi = 0; zi < kreaturZonenZahl(ps.supportZones[hi]); zi++) {

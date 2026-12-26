@@ -35,16 +35,18 @@
 const { isAttackSpellOrCreatureSource } = require('./_hooks');
 const { quellStufe } = require('./_quell-stufe');   // Stufe der Quelle: geteilt mit Creepy Clown in the Box
 
+const { negiertAusloeser } = require('./_freier-ausloeser-shared');
 const CARD_NAME = 'Glass Wall';
 const MAX_STUFE = 1;            // „level 1 or lower"
 const UP_MS = 1000;             // Länge von `glass_wall_up` (deckt sich mit `ppGlasWand` im Client)
 const SPLITTER_MS = 1000;       // Länge von `glass_wall_shatter`
 const BRUCH_MS = 420;           // bis die Scheibe bricht (deckt sich mit BRUCH in `ppGlasWand`)
 
-/** Träger der offen liegenden Karte: Brettseite (`inst.owner`), Heldenindex, Held. */
+/** „the user" der offen liegenden Karte: wer sie benutzt hat — über Brain Spider ein anderer Hero als der, in dessen Surprise Zone sie liegt (`counters._glassWallNutzer`). */
 function traeger(engine, inst) {
-  const hero = engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
-  return hero?.name ? { seite: inst.owner, heroIdx: inst.heroIdx, hero } : null;
+  const heroIdx = inst.counters?._glassWallNutzer ?? inst.heroIdx;
+  const hero = engine.gs.players[inst.owner]?.heroes?.[heroIdx];
+  return hero?.name ? { seite: inst.owner, heroIdx, hero } : null;
 }
 
 /** Ist die Quelle des Zielfensters ein Attack? (Attack-Karte oder als Attack geltender Effekt) */
@@ -65,8 +67,8 @@ module.exports = {
 
   isSurprise: true,
 
-  // Ohne auslösenden Effekt gibt es nichts zu negieren (wie Frost Rune).
-  canTelekinesisActivate: false,
+  // Telekinesis & Co. (Nr. 119): zu negieren gibt es nichts, die Wand darf aber offen liegen bleiben — aus Deck oder Ablage hat sie keine Surprise Zone.
+  canTelekinesisActivate: (engine, pi, nutzer, opts = {}) => !opts.ausDeck && !opts.ausAblage,
 
   /** Der Träger wurde von einem Attack-, Spell- oder Creature-Effekt der Stufe 1 oder niedriger gewählt. */
   surpriseTrigger: (gs, ownerIdx, heroIdx, sourceInfo, engine) => {
@@ -84,24 +86,27 @@ module.exports = {
     const seite = ctx.cardHeroOwner ?? pi;             // Brettseite des Trägers
     const heroIdx = ctx.cardHeroIdx;
     const hero = gs.players[seite]?.heroes?.[heroIdx];
+    const wirt = engine.surpriseWirt(ctx.card) ?? heroIdx, zone = gs.players[seite]?.heroes?.[wirt];   // Brain Spider: die Karte liegt in der Surprise Zone eines ANDEREN Heroes
 
     engine._broadcastEvent('play_zone_animation', { type: 'glass_wall_up', owner: seite, heroIdx, zoneSlot: -1 });
     await engine._delay(UP_MS * 0.65);                 // die Scheibe steht, der Treffer prallt ab
 
-    engine.log('glass_wall_negate', { player: gs.players[pi]?.username, hero: hero?.name, negated: sourceInfo?.cardName || 'an effect' });
+    const frei = !!sourceInfo?.telekinesis;
+    if (!frei) engine.log('glass_wall_negate', { player: gs.players[pi]?.username, hero: hero?.name, negated: sourceInfo?.cardName || 'an effect' });
     const offen = await engine.promptGeneric(pi, {
       type: 'confirm',
       title: CARD_NAME,
       _gwPhase: 'stay',
-      message: `${sourceInfo?.cardName || 'The effect'} was negated. Leave ${CARD_NAME} face-up in ${hero?.name || 'the Hero'}'s Surprise Zone? `
+      message: `${frei ? '' : `${sourceInfo?.cardName || 'The effect'} was negated. `}Leave ${CARD_NAME} face-up in ${zone?.name || 'the Hero'}'s Surprise Zone? `
         + `While it lies there, it can be sent to the discard pile to negate any effect an Attack would have on ${hero?.name || 'the Hero'}.`,
       showCard: CARD_NAME,
       confirmLabel: '🪟 Leave it face-up',
       cancelLabel: 'Discard it',
       cancellable: true,
     });
+    if (offen && wirt !== heroIdx && ctx.card) { ctx.card.counters = ctx.card.counters || {}; ctx.card.counters._glassWallNutzer = heroIdx; }
     engine.sync();
-    return { effectNegated: true, stayFaceUp: !!offen };
+    return { ...negiertAusloeser(sourceInfo), stayFaceUp: !!offen };
   },
 
   // ── Zweite Aktivierung: offen in der Surprise Zone, „would be hit by an Attack" ──

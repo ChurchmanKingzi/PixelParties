@@ -37,6 +37,8 @@ const {
   SELF_COUNTERING_CARDS, addChangeCounters,
 } = require('./_cosmic-shared');
 
+const { drawBlockedFor } = require('./_draw-block-shared');
+
 const CARD_NAME = 'Cosmic Manipulation';
 const HOPT_KEY = 'cosmic-manipulation';
 
@@ -48,17 +50,12 @@ function stampHopt(gs, pi) {
   gs.hoptUsed[`${HOPT_KEY}:${pi}`] = gs.turn;
 }
 
-/** Cards on pi's side that are "self-countering" — Analyzer / Gatherer / Argos. */
+/** Cards `pi` CONTROLS that are "self-countering" — Analyzer / Gatherer / Argos (`owner` = Brettseite). */
 function selfCounteringTargetsOnSide(engine, pi) {
   const out = [];
   // Argos (hero).
-  const ps = engine.gs.players[pi];
-  for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    const h = ps.heroes[hi];
-    if (!h?.name || h.hp <= 0) continue;
-    if (SELF_COUNTERING_CARDS.has(h.name)) {
-      out.push({ kind: 'hero', owner: pi, heroIdx: hi, ref: h, cardName: h.name });
-    }
+  for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
+    if (hero.hp > 0 && SELF_COUNTERING_CARDS.has(hero.name)) out.push({ kind: 'hero', owner: physOwner, heroIdx, ref: hero, cardName: hero.name });
   }
   // Analyzer / Gatherer (creatures).
   for (const inst of engine.cardInstances) {
@@ -67,7 +64,7 @@ function selfCounteringTargetsOnSide(engine, pi) {
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (!SELF_COUNTERING_CARDS.has(inst.name)) continue;
     out.push({
-      kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx,
+      kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx,
       slotIdx: inst.zoneSlot, ref: inst, cardName: inst.name,
     });
   }
@@ -97,7 +94,9 @@ module.exports = {
   postSummonReactionCondition(gs, summoningPi, engine, summonedInst, hookCtx) {
     if (hoptUsed(gs, summoningPi)) return false;
     if (!hookCtx?._summonedFromDeck) return false;
-    return true;
+    // Komplett nutzlos = kein Angebot: Level 0 zieht und mischt nichts; ohne den Zug (Zieh-Sperre) bleibt ab Level 2 das Zurückmischen samt Countern.
+    const lvl = engine.kreaturLevelJetzt(summonedInst);
+    return lvl > 0 && (!drawBlockedFor(engine, summoningPi, lvl) || Math.floor(lvl / 2) > 0);
   },
 
   // Spielgestalter-Entscheidung 16.11.2026: „You can only play 1 per turn" gilt ab dem Ausspielen (vor dem Gegenreaktions-Fenster, auch bei Negation), nicht erst mit der Wirkung.
@@ -109,9 +108,7 @@ module.exports = {
     if (!ps) return;
     stampHopt(gs, pi);   // schon bei der Aktivierung gestempelt (`stempelBeiAktivierung`); die Bedingung hat die Sperre davor geprüft
 
-    const cardDB = engine._getCardDB();
-    const cd = cardDB[summonedInst.name];
-    const lvl = Math.max(0, cd?.level ?? 0);   // stufe-ok: Stufe der beschworenen Kreatur
+    const lvl = engine.kreaturLevelJetzt(summonedInst);   // aktuelles Level auf dem Brett
 
     // ── Step 1: Draw N (= summoned Creature's level) ──
     if (lvl > 0 && !ps.handLocked) {
@@ -121,9 +118,9 @@ module.exports = {
     // ── Step 2: Shuffle floor(N/2) cards from hand back into deck ──
     const shuffleTarget = Math.floor(lvl / 2);
     let shuffled = 0;
-    if (shuffleTarget > 0 && (ps.hand || []).length > 0) {
-      const eligibleIndices = ps.hand.map((_, i) => i);
-      const cap = Math.min(shuffleTarget, ps.hand.length);
+    const eligibleIndices = shuffleTarget > 0 ? engine.shuffleBackEligibleHandSlots(pi) : [];   // nur, was sich zurückmischen lässt (Skulltop Castle, Hatusbal)
+    if (eligibleIndices.length > 0) {
+      const cap = Math.min(shuffleTarget, eligibleIndices.length);
 
       const handPick = await engine.promptGeneric(pi, {
         type: 'handPick',   // Mehrfachwahl mit `selectedCards`; `pickHandCard` liefert nur EINE Karte ({ cardName, handIndex })
@@ -136,8 +133,8 @@ module.exports = {
         cancellable: false,
       });
       // „shuffle half as many cards": Pflicht — fehlende oder ungültige Plätze füllt die Hand von rechts auf.
-      const wahl = [...new Set((handPick?.selectedCards || []).map(p => p?.handIndex).filter(i => Number.isInteger(i) && i >= 0 && i < ps.hand.length))].slice(0, cap);
-      for (let i = ps.hand.length - 1; i >= 0 && wahl.length < cap; i--) if (!wahl.includes(i)) wahl.push(i);
+      const wahl = [...new Set((handPick?.selectedCards || []).map(p => p?.handIndex).filter(i => eligibleIndices.includes(i)))].slice(0, cap);
+      for (const i of [...eligibleIndices].reverse()) if (wahl.length < cap && !wahl.includes(i)) wahl.push(i);
       // Splice in DESCENDING index order so earlier removals don't
       // shift later indices.
       const idxs = wahl.sort((a, b) => b - a);
@@ -188,7 +185,7 @@ module.exports = {
           description: `Place Change Counter ${i + 1}/${shuffled} on which of your cards?`,
           confirmLabel: '🌌 Place',
           confirmClass: 'btn-info',
-          cancellable: false,
+          cancellable: false,   // pflichtwahl: die Reaktion ist gespielt, die Karten sind schon zurückgemischt
           exclusiveTypes: false,
           maxPerType: { hero: 1, equip: 1 },
         });

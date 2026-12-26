@@ -46,15 +46,19 @@ function stampHopt(gs, key, instId) {
   gs.hoptUsed[`${key}:${instId}`] = gs.turn;
 }
 
+/** Karten mit Countern, die sie auf eine ANDERE eigene „Cosmic Depths" Creature verschieben können (von sich auf sich selbst ist kein Verschieben). */
+function umlagerQuellen(engine, pi) {
+  const ziele = ownCosmicCreatures(engine, pi);
+  return changeCounterCardsOnSide(engine, pi).filter(q => ziele.some(z => z !== q.ref));
+}
+
 /** Welche der beiden Optionen sind gerade benutzbar (je Option eigenes Einmal-Limit, Counter, Ziele)? */
 function verfuegbareModi(ctx) {
   const inst = ctx.card;
   const engine = ctx._engine;
   const gs = engine.gs;
   const pi = inst.controller ?? inst.owner;
-  const moveAvail = (ctx._borrowedUse || !hoptUsed(gs, HOPT_MOVE, inst.id))
-    && changeCounterCardsOnSide(engine, pi).length > 0
-    && ownCosmicCreatures(engine, pi).length > 0;
+  const moveAvail = (ctx._borrowedUse || !hoptUsed(gs, HOPT_MOVE, inst.id)) && umlagerQuellen(engine, pi).length > 0;
   const drawAvail = (ctx._borrowedUse || !hoptUsed(gs, HOPT_DRAW, inst.id))
     && getChangeCounters(inst) > 0
     && !drawBlockedFor(engine, pi);
@@ -97,11 +101,8 @@ async function runMove(engine, inst, ctx) {
   const gs = engine.gs;
   const pi = inst.controller ?? inst.owner;
 
-  const sources = changeCounterCardsOnSide(engine, pi);
+  const sources = umlagerQuellen(engine, pi);
   if (sources.length === 0) return false;
-
-  const destCreatures = ownCosmicCreatures(engine, pi);
-  if (destCreatures.length === 0) return false;
 
   // Step 1: pick the source card.
   const sourceEntries = sources.map(targetToPromptEntry);
@@ -117,7 +118,7 @@ async function runMove(engine, inst, ctx) {
     confirmClass: 'btn-info',
     cancellable: true,
     exclusiveTypes: false,
-    maxPerType: { hero: 1, equip: 1 },
+    maxPerType: { hero: 1, equip: 1, area: 1, surprise: 1 },
   });
   if (!srcPicked || srcPicked.length === 0) return false;
   const src = sources.find(s => targetToPromptEntry(s).id === srcPicked[0]);
@@ -145,9 +146,9 @@ async function runMove(engine, inst, ctx) {
   if (!Number.isInteger(n) || n < 1 || n > have) return false;
 
   // Step 3: pick destination CD Creature.
-  const destEntries = destCreatures.map(c => ({
-    id: `equip-${c.owner}-${c.heroIdx}-${c.zoneSlot}`,
-    type: 'equip', owner: c.owner, heroIdx: c.heroIdx, slotIdx: c.zoneSlot,
+  const destEntries = ownCosmicCreatures(engine, pi).filter(c => c !== srcRef).map(c => ({
+    id: `equip-${engine.physicalSide(c)}-${c.heroIdx}-${c.zoneSlot}`,
+    type: 'equip', owner: engine.physicalSide(c), heroIdx: c.heroIdx, slotIdx: c.zoneSlot,
     cardName: c.name, cardInstance: c,
   }));
   const dstPicked = await engine.promptEffectTarget(pi, destEntries, {
@@ -161,7 +162,7 @@ async function runMove(engine, inst, ctx) {
     maxPerType: { equip: 1 },
   });
   if (!dstPicked || dstPicked.length === 0) return false;
-  const dst = destCreatures.find(c => `equip-${c.owner}-${c.heroIdx}-${c.zoneSlot}` === dstPicked[0]);
+  const dst = destEntries.find(e => e.id === dstPicked[0])?.cardInstance;
   if (!dst) return false;
 
   moveChangeCounters(engine, srcRef, dst, n);

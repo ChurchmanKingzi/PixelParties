@@ -6,7 +6,6 @@
 // ═══════════════════════════════════════════
 
 const { runDiscardChain } = require('./_bottled-shared');
-const { hasCardType } = require('./_hooks');
 
 module.exports = {
   isPotion: true,
@@ -17,7 +16,6 @@ module.exports = {
 
   async resolve(engine, pi) {
     const gs = engine.gs;
-    const cardDB = engine._getCardDB();
 
     // Run the discard chain — opponent goes first
     const takerIdx = await runDiscardChain(engine, pi, 'Bottled Flame');
@@ -29,32 +27,32 @@ module.exports = {
 
     engine.log('bottled_take', { player: takerPs.username, potion: 'Bottled Flame' });
 
-    // Burn all targets the taker controls
-    // Heroes
-    // Kontrolle statt Seite (Styx 28.9.) — Helden in ihrer physischen Spalte.
+    // „All targets that player controls are Burned": eine Fläche ohne Schaden — wie Smoke Vial öffnet auch dieser Trank vorher die Hand-Reaktionen (Divine Gift of Rain, Barrier of Faith).
+    // Kontrolle statt Seite; `owner` = Brettseite.
+    const ziele = [];
     for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(takerIdx)) {
-      if (!hero?.name || hero.hp <= 0 || hero.statuses?.burned) continue;
-      await engine.addHeroStatus(physOwner, hi, 'burned', { permanent: true, appliedBy: pi, _skipReactionCheck: true });
-      engine._broadcastEvent('play_zone_animation', {
-        type: 'flame_strike', owner: physOwner, heroIdx: hi, zoneSlot: -1,
-      });
+      if (hero?.name && hero.hp > 0 && !hero.statuses?.burned) ziele.push({ type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
     }
-
-    // Creatures
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== takerIdx || inst.zone !== 'support' || inst.faceDown) continue;
-      const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
-      const applied = await engine.applyCreatureStatus(inst, 'burned', {
-        sourceOwner: pi,
-        source: 'Bottled Flame',
-      });
-      if (applied) {
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'flame_strike', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-        });
-        engine.log('creature_burned', { card: inst.name, owner: inst.owner, by: 'Bottled Flame' });
+      if (!engine.istTarget(inst)) continue;
+      ziele.push({ type: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, inst });
+    }
+    if (ziele.length > 0) {
+      const sr = await engine.statusHitSurpriseWindow({ name: 'Bottled Flame', owner: pi, heroIdx: -1 }, [], 'other', { ziele });
+      if (sr?.effectNegated) { engine.sync(); return true; }
+    }
+
+    for (const z of ziele) {
+      if (z.type === 'hero') {
+        await engine.addHeroStatus(z.owner, z.heroIdx, 'burned', { permanent: true, appliedBy: pi, source: 'Bottled Flame', _skipReactionCheck: true });
+      } else {
+        if (!(await engine.applyCreatureStatus(z.inst, 'burned', { sourceOwner: pi, source: 'Bottled Flame' }))) continue;
+        engine.log('creature_burned', { card: z.inst.name, owner: z.inst.owner, by: 'Bottled Flame' });
       }
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'flame_strike', owner: z.owner, heroIdx: z.heroIdx, zoneSlot: z.type === 'hero' ? -1 : z.slotIdx,
+      });
     }
 
     engine.sync();

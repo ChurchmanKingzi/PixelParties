@@ -105,6 +105,123 @@ async function sleepCreature(engine, inst, ownerPi) {
   }
 }
 
+/**
+ * Eine Kopie anbieten und ausspielen.
+ * @returns {Promise<boolean>} true = sie wurde negiert (die nächste Kopie darf angeboten werden)
+ */
+async function anbieten(engine, pi) {
+  const gs = engine.gs;
+  const ps = gs.players[pi];
+  if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return false;   // Hand oder Crestinas Vorrat
+  // ★ W21a (Al, 20.10.2026: „ja"): Wirker-Held mit Decay Magic 1 (Magic Arts zaehlt als zweite Schule laut Kartendaten) noetig —
+  // eigener oder uebernommener; sonst kein Angebot.
+  if (!engine.hookReaktionWirkerVorhanden(pi, CARD_NAME)) return false;
+
+  const want = await engine.promptGeneric(pi, {
+    type: 'confirm',   // kein „may": Handkarte spielen entscheidet nur ihr Besitzer (nicht Gerrymander)
+    title: CARD_NAME,
+    message: "Play Unwanted Audience? Your opponent's Creatures with active effects can't use them this turn.",
+    confirmLabel: '🎭 Yes!',
+    cancelLabel: 'No',
+    cancellable: true,
+  });
+  if (!want) return false;
+
+  // Remove one copy from hand, keep its instance (it moves to discard below).
+  const q = engine._rxQuelleFuer(ps, CARD_NAME);
+  if (!q) return false;
+  const removeIdx = q.idx;
+  // ★ W21a: Wirker waehlen (vor jeder Entnahme; Abbruch = nichts passiert).
+  const wirkerPlan = await engine.hookReaktionWirkerWaehlen(pi, CARD_NAME);
+  if (!wirkerPlan) return false;
+  const q2 = engine._rxQuelleFuer(ps, CARD_NAME);
+  if (!q2 || q2.ausVorrat !== q.ausVorrat || q2.idx !== removeIdx) return false;
+
+  // Zone-anchored hand→discard flight. This card is removed from
+  // hand here and pushed to discard only AFTER executeCardWithChain
+  // — across the chain's intervening syncs the client's diff-based
+  // fly-out detector can't pair the hand-shrink with the later
+  // discard-grow, so the card would just TELEPORT into the pile.
+  // Broadcast an explicit pile-transfer BEFORE the splice (hand
+  // slot still rendered → accurate source rect). The card always
+  // ends up in discard (even if countered), so the flight is
+  // correct unconditionally. `fromHandIdx` = pre-splice slot, per
+  // the engine's canonical hand→pile pattern.
+  const stapel = engine.rxStapel(q, CARD_NAME, wirkerPlan.casterSeite ?? pi, wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
+  engine._broadcastEvent('play_pile_transfer', {
+    owner: pi, cardName: CARD_NAME,
+    from: q.ausVorrat ? 'creation' : 'hand', to: stapel,
+    fromHandIdx: removeIdx,
+    // Einsatz-Beleg: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
+    asPlay: true,
+  });
+
+  engine.rxNimm(ps, q);
+  const inst = q.ausVorrat ? null : engine.entnommeneHandinstanz(pi, CARD_NAME);
+  if (inst) engine._untrackCard(inst.id);   // spätere Creatures fängt der Motor (`spaeterGekommen`), nicht die Karte
+  // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang. Der Client verdeckt den
+  // Startplatz der abfliegenden Karte nur, solange die Hand noch so
+  // gross ist wie beim Abflug — bleibt der `sync` aus, taucht sie
+  // nach dem Flug wieder auf (Als Befund 18.9. zu „Dive Down").
+  engine.sync();
+  await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
+
+  // Reveal to opponent + spectators (same etiquette as Jump in the River).
+  const oppIdx = engine.opponentOf(pi);
+  const oppSid = gs.players[oppIdx]?.socketId;
+  if (oppSid) engine.io.to(oppSid).emit('card_reveal', { cardName: CARD_NAME });
+  if (engine.room?.spectators) {
+    for (const spec of engine.room.spectators) {
+      if (spec.socketId) engine.io.to(spec.socketId).emit('card_reveal', { cardName: CARD_NAME });
+    }
+  }
+  await engine._delay(100);
+  await engine._reaktionAttackZaehlen(pi, CARD_NAME, 'Spell', wirkerPlan.casterIdx, wirkerPlan.casterSeite);   // ein gespielter Reaction-Spell zählt, auch negiert (samt Forbidden Grimoire)
+
+  const chainResult = await engine.executeCardWithChain({
+    cardName: CARD_NAME,
+    owner: pi,
+    cardType: 'Spell',
+    heroIdx: wirkerPlan.casterIdx, casterOwner: wirkerPlan.casterSeite ?? pi,
+    goldCost: 0,
+    // Runs ONLY if the card isn't countered in the chain window.
+    resolve: async () => {
+      // Arm the turn-scoped aura so later opponent summons are
+      // caught (`spaeterGekommen`).
+      engine._rxRahmenAuf(CARD_NAME, pi, { casterIdx: wirkerPlan.casterIdx, seiten: [wirkerPlan.casterSeite] });
+      gs._unwantedAudience = { player: oppIdx, owner: pi, turn: gs.turn };
+
+      // Put every current opponent Creature with an active
+      // effect to sleep. (Snapshot the ids first — sleepCreature
+      // mutates counters; iterating cardInstances live is fine
+      // but we filter defensively.)
+      for (const cInst of [...engine.cardInstances]) {
+        if ((cInst.controller ?? cInst.owner) !== oppIdx) continue;
+        if (!creatureHasActiveEffect(engine, cInst)) continue;
+        await sleepCreature(engine, cInst, pi);
+        engine.reaktionTrifft(cInst);
+      }
+      require('./_monia-shared').angeboteBeenden(gs);   // Z2: Monias Schild gilt für DIESEN Effekt (alle Kreaturen), nicht darüber hinaus
+      engine.log('unwanted_audience', {
+        player: ps.username, target: gs.players[oppIdx]?.username,
+      });
+      return { success: true };
+    },
+  });
+
+  // Ablage (Atta: gelöscht), auch negiert — außer der Negierer nimmt oder löscht sie (Reverse Trap, Lunar Eclipse)
+  if (!(await engine.hookReaktionGeraubt(pi, CARD_NAME, chainResult, q))) engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), stapel, CARD_NAME);   // W63c: Ablage des permanenten Besitzers
+
+  if (chainResult.negated) {
+    engine.log('unwanted_audience_negated', { player: ps.username });
+  } else if (!chainResult.fizzled) {
+    // Abschluss wie jede andere Reaction (Hat of Madness, The Stormblade … — Spielgestalter 23.12.2026: bei ALLEN Reactions)
+    await engine._rxAufgeloest(ps, CARD_NAME, wirkerPlan.casterIdx, { heroOwner: wirkerPlan.casterSeite });
+  }
+  engine.sync();
+  return !!chainResult.negated;
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -164,121 +281,7 @@ module.exports = {
       if (gs._unwantedAudiencePromptDone === gs.turn) return;
       gs._unwantedAudiencePromptDone = gs.turn;
 
-      const ps = gs.players[pi];
-      if (!ps || !engine._rxQuelleFuer(ps, CARD_NAME)) return;   // Hand oder Crestinas Vorrat
-      // ★ W21a (Al, 20.10.2026: „ja"): Wirker-Held mit Decay Magic 1 (Magic Arts zaehlt als zweite Schule laut Kartendaten) noetig —
-      // eigener oder uebernommener; sonst kein Angebot.
-      if (!engine.hookReaktionWirkerVorhanden(pi, CARD_NAME)) return;
-
-      const want = await engine.promptGeneric(pi, {
-        type: 'confirm',
-        title: CARD_NAME,
-        message: "Play Unwanted Audience? Your opponent's Creatures with active effects can't use them this turn.",
-        confirmLabel: '🎭 Yes!',
-        cancelLabel: 'No',
-        cancellable: true,
-      });
-      if (!want) return;
-
-      // Remove one copy from hand, keep its instance (it moves to discard below).
-      const q = engine._rxQuelleFuer(ps, CARD_NAME);
-      if (!q) return;
-      const removeIdx = q.idx;
-      // ★ W21a: Wirker waehlen (vor jeder Entnahme; Abbruch = nichts passiert).
-      const wirkerPlan = await engine.hookReaktionWirkerWaehlen(pi, CARD_NAME);
-      if (!wirkerPlan) return;
-      const q2 = engine._rxQuelleFuer(ps, CARD_NAME);
-      if (!q2 || q2.ausVorrat !== q.ausVorrat || q2.idx !== removeIdx) return;
-
-      // Zone-anchored hand→discard flight. This card is removed from
-      // hand here and pushed to discard only AFTER executeCardWithChain
-      // — across the chain's intervening syncs the client's diff-based
-      // fly-out detector can't pair the hand-shrink with the later
-      // discard-grow, so the card would just TELEPORT into the pile.
-      // Broadcast an explicit pile-transfer BEFORE the splice (hand
-      // slot still rendered → accurate source rect). The card always
-      // ends up in discard (even if countered), so the flight is
-      // correct unconditionally. `fromHandIdx` = pre-splice slot, per
-      // the engine's canonical hand→pile pattern.
-      const stapel = engine.rxStapel(q, CARD_NAME, wirkerPlan.casterSeite ?? pi, wirkerPlan.casterIdx);   // Atta: gelöscht statt Ablage
-      engine._broadcastEvent('play_pile_transfer', {
-        owner: pi, cardName: CARD_NAME,
-        from: q.ausVorrat ? 'creation' : 'hand', to: stapel,
-        fromHandIdx: removeIdx,
-        // Einsatz-Beleg: gezählt wird über `afterSpellResolved`, das der Abschluss (`_rxAufgeloest` unten) feuert.
-        asPlay: true,
-      });
-
-      // Die Instanz BLEIBT getrackt (sie wird zum Ablage-Lauscher): aus dem Vorrat nur splicen, nicht abraeumen.
-      const _vorratInst = q.ausVorrat ? engine._findHandInstanceAt(pi, removeIdx, true) : null;
-      if (q.ausVorrat) q.liste.splice(q.idx, 1);
-      else engine.takeFromPileSync(ps, 'hand', removeIdx);
-      // ★★ v1222: Abgleich SOFORT nach dem Hand-Abgang. Der Client verdeckt den
-      // Startplatz der abfliegenden Karte nur, solange die Hand noch so
-      // gross ist wie beim Abflug — bleibt der `sync` aus, taucht sie
-      // nach dem Flug wieder auf (Als Befund 18.9. zu „Dive Down").
-      engine.sync();
-      await engine._rxPayWisdom(ps, wirkerPlan);   // W21a: Wisdom-Abwurf des Wirkers (Karte ist schon aus der Hand)
-      const inst = q.ausVorrat ? _vorratInst : engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
-
-      // Reveal to opponent + spectators (same etiquette as Jump in the River).
-      const oppIdx = engine.opponentOf(pi);
-      const oppSid = gs.players[oppIdx]?.socketId;
-      if (oppSid) engine.io.to(oppSid).emit('card_reveal', { cardName: CARD_NAME });
-      if (engine.room?.spectators) {
-        for (const spec of engine.room.spectators) {
-          if (spec.socketId) engine.io.to(spec.socketId).emit('card_reveal', { cardName: CARD_NAME });
-        }
-      }
-      await engine._delay(100);
-
-      const chainResult = await engine.executeCardWithChain({
-        cardName: CARD_NAME,
-        owner: pi,
-        cardType: 'Spell',
-        goldCost: 0,
-        // Runs ONLY if the card isn't countered in the chain window.
-        resolve: async () => {
-          // Arm the turn-scoped aura so later opponent summons are
-          // caught (`spaeterGekommen`).
-          gs._unwantedAudience = { player: oppIdx, owner: pi, turn: gs.turn };
-
-          // Put every current opponent Creature with an active
-          // effect to sleep. (Snapshot the ids first — sleepCreature
-          // mutates counters; iterating cardInstances live is fine
-          // but we filter defensively.)
-          for (const cInst of [...engine.cardInstances]) {
-            if ((cInst.controller ?? cInst.owner) !== oppIdx) continue;
-            if (!creatureHasActiveEffect(engine, cInst)) continue;
-            await sleepCreature(engine, cInst, pi);
-          }
-          require('./_monia-shared').angeboteBeenden(gs);   // Z2: Monias Schild gilt für DIESEN Effekt (alle Kreaturen), nicht darüber hinaus
-          engine.log('unwanted_audience', {
-            player: ps.username, target: gs.players[oppIdx]?.username,
-          });
-          return { success: true };
-        },
-      });
-
-      // Card always heads to discard — but KEEP its instance tracked
-      // (zone → discard) so its onCardEnterZone listener can catch
-      // Creatures summoned later this turn. (Jump in the River
-      // untracks here; this card must not, hence the manual move.)
-      if (inst) {
-        inst.zone = stapel;
-        inst.heroIdx = -1;
-        inst.zoneSlot = -1;
-      }
-      engine.legeInStapel(engine._rxAblagePs(ps, CARD_NAME, q), stapel, CARD_NAME);   // W63c: Ablage des permanenten Besitzers
-
-      if (chainResult.negated) {
-        engine.log('unwanted_audience_negated', { player: ps.username });
-      } else if (!chainResult.fizzled) {
-        // Abschluss wie jede andere Reaction (Hat of Madness, The Stormblade … — Spielgestalter 23.12.2026: bei ALLEN Reactions)
-        await engine._rxAufgeloest(ps, CARD_NAME, wirkerPlan.casterIdx, { heroOwner: wirkerPlan.casterSeite });
-      }
-      engine.sync();
+      while (await anbieten(engine, pi));   // wurde die Kopie negiert, darf die nächste folgen (wie Jump in the River, Dive Down)
     },
   },
 };

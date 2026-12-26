@@ -42,6 +42,7 @@
 //     sieht, dass sie gerade nichts kostet.
 // ═══════════════════════════════════════════
 
+const { searchBlocked } = require('./_search-shared');
 const CARD_NAME = 'Misfire';
 
 /** Der erste Held, der diese Reaktion wirken darf. */
@@ -111,10 +112,10 @@ module.exports = {
 
     // ── Nachschub fuer den Besitzer, wenn er will ──
     if (!(bps.mainDeck || []).includes(name)) { engine.sync(); return; }
-    if (bps.handLocked) { engine.sync(); return; }
+    if (searchBlocked(engine, besitzer)) { engine.sync(); return; }
 
     const frage = await engine.promptGeneric(besitzer, {
-      type: 'confirm',
+      type: 'confirm', gerrymanderEligible: true,
       title: CARD_NAME,
       message: `Your "${name}" was negated. Add a copy from your deck to your hand? Its Cost will be 0 this turn.`,
       confirmLabel: '🔁 Take it',

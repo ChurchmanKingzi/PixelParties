@@ -17,6 +17,7 @@
 //  Hipdall die LETZTE Karte, kommt die Deckkarte als Ersatz.
 // ═══════════════════════════════════════════
 
+const { searchBlocked } = require('./_search-shared');
 const CARD_NAME = 'Hipdall, Protector of Coolness';
 const HOPT_KEY  = 'hipdallRecoverThisTurn';
 
@@ -93,7 +94,7 @@ module.exports = {
       // (die Frage waere umsonst und braeuchte den Einmal-Stempel dieses Hipdall auf).
       // Eine gestohlene Karte liegt im Stapel ihres Besitzers (`leavingOwner`).
       const besitzer = engine.gs.players[ctx.leavingOwner] ? ctx.leavingOwner : pi, bps = engine.gs.players[besitzer];
-      if (toZone === 'discard' && !bps.discardPile.includes(cardName)) return;
+      if (toZone === 'discard' && (!bps.discardPile.includes(cardName) || searchBlocked(engine, pi, 'discard'))) return;   // Siege: aus der Ablage kommt nichts auf die Hand
       if (toZone === 'deleted' && !bps.deletedPile.includes(cardName)) return;
 
       const confirmed = await engine.promptGeneric(pi, {
@@ -110,6 +111,15 @@ module.exports = {
       // Commit — stamp the inst's HOPT counter now.
       if (!ctx.card.counters) ctx.card.counters = {};
       ctx.card.counters[HOPT_KEY] = engine.gs.turn;
+
+      // „would add … to their hand. Delete those cards instead" (Vampire on Fire): nichts kommt auf die Hand, also füllt Hipdall auch nicht nach
+      if (await engine.handZugangErsatz(pi, cardName, { art: 'coolnessStack', source: CARD_NAME, fromOwner: besitzer,
+        ziel: gelegt ? { owner: engine.physicalSide(gelegt), heroIdx: gelegt.heroIdx, zoneSlot: gelegt.zoneSlot } : { pile: toZone, owner: besitzer } })) {
+        if (gelegt) await engine.actionMoveCard(gelegt, 'deleted', -1, -1, { source: CARD_NAME });
+        else if (toZone === 'discard') await engine.deleteFromPile(besitzer, 'discard', cardName, { source: CARD_NAME });
+        engine.sync();
+        return;
+      }
 
       if (gelegt) {
         engine._broadcastEvent('play_pile_transfer', {
@@ -182,6 +192,7 @@ async function summonFromStack(engine, pi, cardName) {
   // Fly first (Stack still has card), commit after — see Modnir for
   // the timing rationale.
   const popInst = engine.getCoolnessStackTopInst(pi);
+  await engine.aktionspreisSofort(seite, heroIdx, cardName);   // Saint Nicolas: übergeben, bevor sie landet
   engine._broadcastEvent('attach_hero_fly', {
     ownerIdx: pi, source: 'coolnessStack', cardName,
     destOwner: seite, destHeroIdx: heroIdx, destZoneSlot: slotIdx,

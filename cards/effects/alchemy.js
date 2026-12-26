@@ -12,7 +12,7 @@
 //  highlighted but also NOT grayed out.
 // ═══════════════════════════════════════════
 
-const { drawBlockedFor } = require('./_draw-block-shared');   // D1: Regel von Al
+const { potionZugGesperrt } = require('./_draw-block-shared');   // D1: Regel von Al
 const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const ALCHEMY_VORLAUF_MS = 320;   // Kraftstrom-Kugeln Fähigkeit → Potion Deck, bevor die Potion abhebt (Client: app-fx-69)
 
@@ -51,7 +51,7 @@ module.exports = {
     const ps = gs.players?.[pi];
     if (!ps) return 0;
     if (gs.hoptUsed?.[`free-ability:Alchemy:${pi}`] === gs.turn) return 0;
-    if (engine.deckLeer(pi, 'potion')) return 0;
+    if (engine.deckLeer(pi, 'potion') || potionZugGesperrt(engine, pi)) return 0;
     const hero = ps.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return 0;
     if (frostStumm(engine, hero) || hero.statuses?.stunned) return 0;
@@ -72,7 +72,7 @@ module.exports = {
     const ps = ctx.players[ctx.cardOwner];
     // D1 (M01-23, Regel von Al): "spend N Gold in order to draw" / "draw" - der Zug ist der ganze Nutzen, das Gold nur sein Preis
     // (Smuggler's-Pier-artig). Unter Hand-/Zieh-Sperre nicht aktivierbar: weder Gold noch Einmal-Stempel gehen fuer nichts weg.
-    if (drawBlockedFor(ctx._engine, ctx.cardOwner)) return false;
+    if (potionZugGesperrt(ctx._engine, ctx.cardOwner)) return false;
     const goldCost = level >= 3 ? 0 : level >= 2 ? 4 : 8;
     if (!ctx._engine.canAffordGold(ctx.cardOwner, goldCost)) return false;   // samt Kredit (Kent) und Goldsperre
     if (ctx._engine.deckLeer(ctx.cardOwner, 'potion')) return false;

@@ -15,6 +15,7 @@
 //  dort). Platzieren nur zu lebenden Helden, regardless of level, keine
 //  Aktion. Auftritt beim Ja (v818-Grundregel).
 // ═══════════════════════════════════════════
+const { searchBlocked } = require('./_search-shared');
 const { PAWN, boardOfKingsOnBoard, freeZonesOfHero, geteiltVorn, ofKingsCpuAnswer } = require('./_of-kings-shared');
 
 const CARD_NAME = 'Bishop of Kings [W]';
@@ -32,7 +33,7 @@ module.exports = {
       if (ctx.activePlayer !== pi) return;
       if (gs.hoptUsed?.[key(pi)] === gs.turn) return;
       const ps = gs.players[pi];
-      if (!ps || ps.handLocked) return;
+      if (!ps || searchBlocked(engine, pi)) return;   // Hand- und Such-Sperre (Siege): keine Frage, die nichts bewirkt
       if (!engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) return;
       const pawns = [...new Set((ps.mainDeck || []).filter(n => n.startsWith(PAWN)))];
       if (pawns.length === 0) return;
@@ -57,8 +58,10 @@ module.exports = {
         });
         if (res?.cardName) name = res.cardName;
       }
-      const ok = await engine.actionAddCardFromDeckToHand(pi, name, { reveal: true, source: CARD_NAME, sourceOwner: pi });
-      if (!ok) return;
+      const suche = { reveal: true, source: CARD_NAME, sourceOwner: pi, searchSpec: { label: PAWN, filter: (cd, n) => n.startsWith(PAWN) } };   // Krates: ohne Galerie (nur eine Fassung im Deck) gälte sonst jede Creature
+      const erhalten = engine.sucheErhalten(await engine.actionAddCardFromDeckToHand(pi, name, suche), name, suche);   // „that Creature" = die, die wirklich auf die Hand kam (Krates; BEE/Vampire on Fire: keine)
+      if (!erhalten) return;
+      name = erhalten;
       engine.log('bishop_of_kings_search', { player: ps.username, card: name });
 
       if (!boardOfKingsOnBoard(engine)) return;

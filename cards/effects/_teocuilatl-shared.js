@@ -1,6 +1,7 @@
 const { isSeat } = require('./_opp');   // N-Spieler: gültiger Sitzindex
 const { aktionFrei } = require('./_extra-summon-shared');   // Nr. 82: „ist die Aktion des Helden noch frei?" (Action Phase)
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal „Kosten zahlen → Zusatzaktion"
+const { getResolvingHandIndex } = require('./_hand-resolve');
 // ═══════════════════════════════════════════
 //  SHARED: Sacrifice-Summon der Teocuilatl-Creatures
 //
@@ -78,7 +79,7 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
   if (!engine.zoneFreiNachKostenzahlung(heroOwner, heroIdx, slotIdx)) return null;
   if (!heroCanSummon(engine, pi, heroIdx, CARD_NAME_ARG, heroOwner)) return null;
   const inst = engine.cardInstances.find(c =>
-    c.zone === 'support' && (c.controller ?? c.owner) === pi && c.owner === heroOwner
+    c.zone === 'support' && (c.controller ?? c.owner) === pi && engine.physicalSide(c) === heroOwner
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx && !c.faceDown);
   if (!inst) return null;
   if (!tributeOk(engine, inst, CARD_NAME_ARG)) return null; // summoned this turn (Standard) bzw. Tribut-Richtlinie der Karte
@@ -94,9 +95,9 @@ function findOccupant(engine, pi, heroIdx, slotIdx, CARD_NAME_ARG, heroOwner = p
 function sacrificeableSlots(engine, pi, CARD_NAME_ARG) {
   return engine.getSacrificableCreatures(pi)
     .filter(c => c.inst.zone === 'support' && tributeOk(engine, c.inst, CARD_NAME_ARG)
-      && engine.zoneFreiNachKostenzahlung(c.inst.owner ?? pi, c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
-      && heroCanSummon(engine, pi, c.inst.heroIdx, CARD_NAME_ARG, c.inst.owner ?? pi))
-    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: c.inst.owner ?? pi, cardName: c.cardName, inst: c.inst }));
+      && engine.zoneFreiNachKostenzahlung(engine.physicalSide(c.inst), c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
+      && heroCanSummon(engine, pi, c.inst.heroIdx, CARD_NAME_ARG, engine.physicalSide(c.inst)))
+    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: engine.physicalSide(c.inst), cardName: c.cardName, inst: c.inst }));
 }
 
 /** Client-Ziele (`getBouncePlacementTargets`): `owner` nur, wenn ≠ pi. */
@@ -107,121 +108,11 @@ function bounceTargets(engine, pi, CARD_NAME_ARG) {
       : { heroIdx: s.heroIdx, slotIdx: s.slotIdx }));
 }
 
-/** Full-board sacrifice-summon: sacrifice the occupant of the dropped
- *  slot and install Guardian into that same (now-freed) slot. Returns
- *  true on success (placement consumed — server skips its own placement),
- *  false to abort. The hand removal is done here BY NAME and the
- *  hand→board flight is emitted manually, because the server's pinned
- *  `_resolvingCard` is unreliable on the click-to-place route (it's unset
- *  there, so the server's commitHandRemoval no-ops and leaves the played
- *  copy in hand). */
+/** Opfer-Tausch in einem Zug, für Wege ohne `paySummonCost`: Bewohner opfern, Platz halten, darin landen. `true` = platziert, `false` = Abbruch. */
 async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
-  const gs = engine.gs;
-  const ps = gs.players[pi];
-  // Styx 28.9.: geliehene Helden der Gegenspalte — Platz, Zone, Ablage des
-  // Bewohners und Glow auf der physischen Seite `heroOwner`; Hand, Kosten
-  // und Kontrolle bei `pi`.
-  const heroOwner = (isSeat(gs, req.heroOwner)) ? req.heroOwner : pi;
-  const fps = gs.players[heroOwner];
-  const occ = findOccupant(engine, pi, req.heroIdx, req.slotIdx, CARD_NAME_ARG, heroOwner);
-  if (!occ) return false;
-  const { heroIdx, slotIdx } = req;
-  const occName = occ.name;
-
-  // (1) Knife visual + ON_CREATURE_SACRIFICED while the tribute is still
-  //     in its slot (feeds Temple / Ruin Mourner / Corpse Cannibal). The
-  //     per-turn tally + `_sacrificedTurn` stamp are applied centrally in
-  //     runHooks — mirrors engine.resolveSacrificeCost.
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'knife_sacrifice', owner: heroOwner, heroIdx, zoneSlot: slotIdx,
-  });
-  await engine._delay(450);
-  await engine.runHooks('onCreatureSacrificed', {
-    creature: occ, cardName: occName, owner: occ.owner,
-    heroIdx, zoneSlot: slotIdx,
-    source: { name: CARD_NAME_ARG, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
-
-  // (2) Hand→board flight for Guardian — emitted BEFORE the hand splice so
-  //     the client still renders the source card at `fromHandIdx`.
-  //     `_forceOwnerAnim` makes the OWNER see it too: the click/bounce
-  //     route has no drag gesture to ride on, so this is the only flight
-  //     cue. This is the same event the server's normal summon uses
-  //     (`hand_to_board_fly`), NOT a pile-transfer — the latter rendered a
-  //     stray card from mid-hand (looked like a duplicate).
-  const fromHandIdx = ps.hand.indexOf(CARD_NAME_ARG);
-  engine._broadcastEvent('hand_to_board_fly', {
-    ownerIdx: pi, cardName: CARD_NAME_ARG,
-    handIndex: fromHandIdx >= 0 ? fromHandIdx : 0,
-    zoneType: 'support', heroIdx, slotIdx, _forceOwnerAnim: true,
-    ...(heroOwner !== pi ? { destOwner: heroOwner } : {}),
-  });
-
-  // (3) Atomic swap: remove the occupant's name, place Guardian's name +
-  //     a fresh instance into the SAME slot before the post-destroy hooks
-  //     fire, so a resummon-into-the-freed-slot reaction (Corpse Cannibal)
-  //     finds the slot taken and skips it.
-  engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
-  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME_ARG, { ersetzen: true });
-  const newInst = engine._trackCard(CARD_NAME_ARG, heroOwner, 'support', heroIdx, slotIdx);
-  newInst.counters = newInst.counters || {};
-  if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
-  newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi, CARD_NAME_ARG);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
-  newInst.turnPlayed = gs.turn || 0;
-
-  // (4) Remove Guardian from hand BY NAME (path-independent — all copies
-  //     are identical). Clear `_resolvingCard` so the server's
-  //     commitHandRemoval is a no-op, and set `_placementConsumedByCard`
-  //     so the server skips its own placement.
-  if (fromHandIdx >= 0) {
-    engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-    engine.notePlayedFromHand(pi);
-  }
-  ps._resolvingCard = null;
-  ps._placementConsumedByCard = CARD_NAME_ARG;
-
-  // (5) Summon glow, then sync (after the flight was emitted, so the
-  //     client still had the source card when the flight fired).
-  engine._broadcastEvent('summon_effect', {
-    owner: heroOwner, heroIdx, zoneSlot: slotIdx, cardName: CARD_NAME_ARG,
-  });
-  engine.log('teocuilatl_sacrifice_summon', {
-    player: ps.username, sacrificed: occName, heroIdx, slotIdx,
-  });
-  engine.sync();
-
-  // (6) Route the sacrificed occupant to discard + fire ON_CREATURE_DEATH
-  //     (sacrifice is a sub-type of dying). Slot already taken by Guardian.
-  const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
-  occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
-  // W3/W5a (Al 14.10.2026): in die Ablage des PERMANENTEN Besitzers (nicht der Brettseite/des Kontrolleurs); ein Token verschwindet.
-  // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-  { const opfPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;
-    if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) engine.legeInStapel(opfPs, 'discard', occName); }
-  await engine.runHooks('onCardLeaveZone', {
-    card: occ, leavingCard: occ, fromZone: 'support',
-    fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
-    toZone: 'discard', _skipReactionCheck: true,
-  });
-  await feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME_ARG, owner: pi, heroIdx } });
-  engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
-  engine._untrackCard(occ.id);
-
-  // (7) Guardian's own on-summon lifecycle.
-  const hostHero = fps?.heroes?.[heroIdx];
-  const onDeadHero = !hostHero?.name || hostHero.hp <= 0;
-  await engine.runHooks('onPlay', {
-    _onlyCard: newInst, playedCard: newInst, cardName: CARD_NAME_ARG,
-    zone: 'support', heroIdx, zoneSlot: slotIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
-  });
-  await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
-  });
-  engine.sync();
-  return true; // placement consumed
+  const data = await paySacrificeSwap(engine, pi, req, CARD_NAME_ARG);
+  delete engine._tauschPlatz;
+  return data ? await placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) : false;
 }
 
 /**
@@ -231,84 +122,21 @@ async function sacrificeSummonIntoSlot(engine, pi, req, CARD_NAME_ARG) {
  * (`engine.haltePlatzFuerTausch`: Corpse Cannibal und Green Dragoneer lassen ihn in Ruhe). Wird die Beschwoerung danach
  * negiert, bleibt das Opfer bezahlt und die neue Kreatur kommt nicht ins Spiel. `placeAfterSacrificeSwap` (aus
  * `beforeSummon`, nach dem Fenster) setzt die neue Kreatur in den frei gewordenen Platz (ist er trotzdem belegt, in einen
- * anderen freien Platz desselben Helden, sonst `false` = Karte bleibt auf der Hand). Der alte atomare Tausch
- * `sacrificeSummonIntoSlot` bleibt fuer Wege ohne `paySummonCost` bestehen.
+ * anderen freien Platz desselben Helden, sonst `false` = Karte bleibt auf der Hand). `sacrificeSummonIntoSlot` macht
+ * beides hintereinander (Wege ohne `paySummonCost`). Das Opfer laeuft ueber `engine.opfereKreatur` wie jedes andere:
+ * eigene Texte des Geopferten (Greatmaw Remora, Pollution Piranha), Loeschumleitungen, Homecoming, Extra Life, Drowned Remains.
  * Rueckgabe von `paySacrificeSwap`: Daten `{ heroIdx, slotIdx, heroOwner, occName }` oder `false` (Bewohner nicht mehr opferbar).
  */
 async function paySacrificeSwap(engine, pi, req, CARD_NAME_ARG) {
   const gs = engine.gs;
   const heroOwner = (isSeat(gs, req.heroOwner)) ? req.heroOwner : pi;
-  const fps = gs.players[heroOwner];
   const occ = findOccupant(engine, pi, req.heroIdx, req.slotIdx, CARD_NAME_ARG, heroOwner);
   if (!occ) return false;
   const { heroIdx, slotIdx } = req;
   const occName = occ.name;
   engine.haltePlatzFuerTausch(heroOwner, heroIdx, slotIdx);
-
-  // (1) Messer + ON_CREATURE_SACRIFICED, solange der Bewohner noch im Platz steht.
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'knife_sacrifice', owner: heroOwner, heroIdx, zoneSlot: slotIdx,
-  });
-  await engine._delay(450);
-  await engine.runHooks('onCreatureSacrificed', {
-    creature: occ, cardName: occName, owner: occ.owner,
-    heroIdx, zoneSlot: slotIdx,
-    source: { name: CARD_NAME_ARG, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
-
-  // Homecoming & Co.: „added back to its original owner's hand“ — auch beim Opfer (der Tausch umgeht den zentralen Move); besiegt ist die Creature trotzdem.
-  const heim = await engine.sonderwegHeimgeholt(occ, { toZone: 'discard', source: { name: CARD_NAME_ARG, owner: pi, heroIdx }, sourceOwner: pi });
-  if (!heim) {
-    // (2) Bewohner aus dem Platz in die Ablage, Todes-Signale.
-    engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
-    const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
-    occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
-    // W3/W5a (Al 14.10.2026): in die Ablage des PERMANENTEN Besitzers (nicht der Brettseite/des Kontrolleurs); ein Token verschwindet.
-    // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-    { const opfPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;
-      if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME_ARG, vorab: _ankhotaVorab })) engine.legeInStapel(opfPs, 'discard', occName); }
-    engine.sync();
-    await engine.runHooks('onCardLeaveZone', {
-      card: occ, leavingCard: occ, fromZone: 'support',
-      fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
-      toZone: 'discard', _skipReactionCheck: true,
-    });
-  }
-  await feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME_ARG, owner: pi, heroIdx } });
-  engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
-  if (!heim) engine._untrackCard(occ.id);
+  if (!(await engine.opfereKreatur(occ, { name: CARD_NAME_ARG, owner: pi, heroIdx }, { animDelay: 450 }))) return false;
   return { heroIdx, slotIdx, heroOwner, occName };
-}
-
-/**
- * `onCreatureDeath` des geopferten Bewohners im Tausch-Weg. Die Todes-Hooks einer Karte laufen NUR, solange sie noch als Kreatur im Brett steht
- * (`activeIn: ['support']`, so auch im zentralen Todespfad) — hier ist `occ` aber schon in die Ablage gebucht. Ohne diese Klammer verpasste ein
- * geopferter Bewohner mit Todeseffekt („When this Creature is defeated during your turn" — Dragoneggs) seinen Auftritt. Wir stellen ihn daher
- * nur fuer die Dauer der Hooks wieder auf seinen Platz (mit `_dying`/`_deathResolved` wie im zentralen Pfad) und buchen ihn danach zurueck.
- * Die Todesdaten tragen wie dort `controller` (Kontrolleur beim Tod) und `zusatzName`.
- */
-async function feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source }) {
-  const alt = { zone: occ.zone, heroIdx: occ.heroIdx, zoneSlot: occ.zoneSlot, dying: occ.counters?._dying, resolved: occ._deathResolved };
-  occ.zone = 'support'; occ.heroIdx = heroIdx; occ.zoneSlot = slotIdx;
-  occ._deathResolved = true;
-  occ.counters = occ.counters || {};
-  occ.counters._dying = 1;
-  try {
-    await engine.runHooks('onCreatureDeath', {
-      creature: {
-        name: occ.name, zusatzName: occ.counters?._zusatzName || null,
-        owner: occ.owner, originalOwner: occ.originalOwner, controller: occ.controller ?? occ.owner,
-        seite: heroOwner, heroIdx, zoneSlot: slotIdx, instId: occ.id,
-      },
-      source,
-      _skipReactionCheck: true,
-    });
-  } finally {
-    occ.zone = alt.zone; occ.heroIdx = alt.heroIdx; occ.zoneSlot = alt.zoneSlot;
-    if (alt.dying === undefined) delete occ.counters._dying; else occ.counters._dying = alt.dying;
-    occ._deathResolved = alt.resolved;
-  }
 }
 
 /** Landung nach dem Fenster (siehe `paySacrificeSwap`). `true` = Platzierung erledigt (Server ueberspringt seine eigene), `false` = Abbruch. */
@@ -323,8 +151,8 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME_ARG, pi);
   if (slotIdx < 0) return false;
 
-  // Hand→Brett-Flug (vor der Entnahme, siehe `sacrificeSummonIntoSlot`).
-  const fromHandIdx = ps.hand.indexOf(CARD_NAME_ARG);
+  // Hand→Brett-Flug VOR der Entnahme: der Client braucht die Karte noch an `fromHandIdx`. `_forceOwnerAnim`: auch der Besitzer sieht ihn (kein Ziehen).
+  const fromHandIdx = ps._resolvingCard?.name === CARD_NAME_ARG ? getResolvingHandIndex(ps) : -1;   // Sofortaktion/Effekt: der Aufrufer hat die Karte schon entnommen, eine zweite Kopie bleibt liegen
   engine._broadcastEvent('hand_to_board_fly', {
     ownerIdx: pi, cardName: CARD_NAME_ARG,
     handIndex: fromHandIdx >= 0 ? fromHandIdx : 0,
@@ -340,11 +168,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   engine.zaehleBeschwoerung(pi, CARD_NAME_ARG);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
-  if (fromHandIdx >= 0) {
-    engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-    engine.notePlayedFromHand(pi);
-  }
-  ps._resolvingCard = null;
+  engine.gespielteCreatureVonDerHand(pi, CARD_NAME_ARG);
   ps._placementConsumedByCard = CARD_NAME_ARG;
 
   engine._broadcastEvent('summon_effect', {
@@ -355,15 +179,16 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   });
   engine.sync();
 
+  const opfer = engine.takeTributeSummonExtras(CARD_NAME_ARG, pi);   // Stempel des Opfers (Rubin); Pollution Piranha entfernt nur einen Token und trägt keinen
   const hostHero = fps?.heroes?.[heroIdx];
   const onDeadHero = !hostHero?.name || hostHero.hp <= 0;
   await engine.runHooks('onPlay', {
     _onlyCard: newInst, playedCard: newInst, cardName: CARD_NAME_ARG,
     zone: 'support', heroIdx, zoneSlot: slotIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero,
+    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero,
+    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   engine.sync();
   return true; // placement consumed
@@ -383,6 +208,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
 function regulaerOffen(engine, pi, heroIdx, cardName) {
   if (aktionFrei(engine.gs, pi, heroIdx)) return true;
   const hs = typeof engine.heldSeiteFuer === 'function' ? engine.heldSeiteFuer(pi, heroIdx) : pi;
+  if (engine.zusatzaktionVonAussen?.(pi, heroIdx, engine._getCardDB()[cardName], { heroOwner: hs })) return true;   // der Hero schenkt die Aktion (Maho)
   return !!engine.findAdditionalActionForCard?.(pi, cardName, heroIdx, hs);
 }
 
@@ -416,7 +242,7 @@ async function frageSpecial(engine, pi, cardName, specialLabel, kosten = null, h
     message: `Choose how to summon ${cardName}:`,
     showCard: cardName,
     confirmLabel: specialLabel,
-    cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
+    cancelLabel: engine.spielBezahlung(pi, cardName)?.held ? '⚔️ Normal (use this Hero\'s free summon)' : '⚔️ Normal (use the Hero\'s Action)',
     cancellable: true,
     equalButtons: true,                     // zwei gleichwertige Wege: gleich breite Knöpfe
     gerrymanderEligible: false,             // zwei Wege, kein „may" (Muster Potion Juggler / `_extra-summon-shared`)
@@ -455,14 +281,13 @@ async function sacrificeSelf(engine, inst, pi) {
   } else {
     await engine.actionDestroyCard(
       { name: inst.name, owner: pi, heroIdx: inst.heroIdx }, inst,
-      { einaescherung: true },   // Opfer: verbrennt (Client: app-fx-66)
+      { isSacrifice: true },   // Opfer: kein Schutz- oder Rettungsangebot (Monia, Warrior of Teocuilatl), verbrennt (Client: app-fx-66)
     );
   }
 }
 
 
 module.exports = {
-  feuereTributTod,
   registerTribute,
   tributeOk,
   regulaerOffen,

@@ -17,12 +17,9 @@
 //       is initiated by an Attack card OWNED by
 //       `pi` (the Arrow's controller), whose
 //       casting Hero is still alive. `opts.
-//       requireSingleTarget` is accepted for
-//       Golden Arrow's extra gate (always-true
-//       in the current engine — every Attack
-//       card resolves via a single promptDamage
-//       Target call — but the gate stays in
-//       place for future multi-target Attacks).
+//       requireSingleTarget` is Golden Arrow's
+//       extra gate: not on an Attack that hits
+//       more than 1 target (`attackTrifftMehrere`).
 //
 //    2. `armAttackerWithArrow(engine, pi,
 //        modifier)` — called from an Arrow's
@@ -40,8 +37,10 @@
 //
 //    3. `applyArrowsBeforeDamage(engine, source,
 //        target, hookCtx)` — STUFE 1, invoked from
-//       `_actionDealDamageImpl` right after the
-//       `beforeDamage` hook. Applies:
+//       `_actionDealDamageImpl` right BEFORE the
+//       `beforeDamage` hook (Umleiter rechnen mit
+//       dem ganzen Betrag; umgeleiteter Schaden
+//       trägt den Bonus schon). Applies:
 //         • flat damage bumps (sum).
 //         • stashes a provisional `preZeroDamage`
 //           for the poison of Hydra Blood.
@@ -113,13 +112,12 @@ const { hasCardType } = require('./_hooks');
  * @param {object}  engine
  * @param {object}  chainCtx - { chain, eventDesc, ... }
  * @param {object}  [opts]
- * @param {boolean} [opts.requireSingleTarget] - Golden Arrow only. Currently
- *   a no-op because every PP Attack resolves with a single promptDamageTarget
- *   call, but the hook is in place for when multi-target Attacks ship.
+ * @param {boolean} [opts.requireSingleTarget] - Golden Arrow: nicht an Attacks, die mehr als 1 Ziel treffen (`attackTrifftMehrere`).
  * @param {boolean} [opts.anyHero] - Hydra Blood Arrow: auch auf die Attack eines GEGNERISCHEN Helden.
  * @param {boolean} [opts.blockUnreducible] - Hydra Blood Arrow: nicht anbieten, wenn ein Elixir of Strength des Angreifers bereitsteht („müssen sich ausschließen", Ruling Al 26.10.).
  *   ★ Spielgestalter-Entscheidung 16.11.2026: ansonsten ist „nutzlos" erlaubt — gegen Quellen-seitig unreduzierbaren Attack-Schaden (Surefire Shot, Club of Gobbo …) wird Hydra
  *   Blood Arrow angeboten (Hinweis ueber `reactionUselessHint`, die CPU waehlt es nicht) und wirkt dann nicht (weder Null noch Gift).
+ * @param {boolean} [opts.beimTreffer] - Golden/Hydra Blood Arrow („when a Hero … hits"): bei einer Attack mit verzögertem Schlag (`verzoegerterSchaden`) erst dort anbieten.
  * @param {boolean} [opts.effektOhneAngriffsschaden] - Rainbow's/Bomb/Racket Arrow (Als Ruling Al 28.10.): die Karte tut auch an einer Attack
  *   ohne Schaden etwas (Karten ziehen, Gegnerkreatur treffen/zurückgeben) — sie darf dann auch an `dealsNoAttackDamage`-Attacks. Standard:
  *   an einer Attack ohne Schaden nicht ankettbar.
@@ -130,6 +128,20 @@ function attackDealsNoDamage(chainCtx) {
   if (!initial?.cardName) return false;
   const { loadCardEffect } = require('./_loader');
   return !!loadCardEffect(initial.cardName)?.dealsNoAttackDamage;
+}
+
+/**
+ * Trifft diese Attack mit der bestätigten Zielwahl (`gs._pfeilFenster.wahl`: Ziel-IDs) mehr als ein Ziel? Ohne Fenster nach der Zielwahl gilt nur, was das Skript immer tut.
+ * Skriptvertrag `trefferZiele(engine, ids, pi)` → Zahl der getroffenen Ziele (Whirlwind Strike, Ricochet, Ultimate Destroyer Punch); ohne ihn: 1. Definitely not Andras trifft alle Ziele des Gegners.
+ */
+function attackTrifftMehrere(engine, initial, pi) {
+  const wahl = engine?.gs?._pfeilFenster;
+  const ids = wahl?.cardName === initial.cardName ? (wahl.wahl || []) : [];
+  const { loadCardEffect } = require('./_loader');
+  const zahl = loadCardEffect(initial.cardName)?.trefferZiele;
+  if (engine?.heroFlagsLive?.(initial.casterOwner ?? initial.owner, initial.heroIdx)?.singleTargetAttack) return false;   // Toras trifft nie mehr als 1 Ziel
+  if (typeof zahl === 'function' && zahl(engine, ids, pi) > 1) return true;
+  return kugelhagelHeld(engine, { owner: initial.owner, heroOwner: initial.casterOwner ?? initial.owner, heroIdx: initial.heroIdx }) && kugelhagelZiele(engine, pi).length > 1;
 }
 
 function arrowTriggerCondition(gs, pi, engine, chainCtx, _opts = {}) {
@@ -162,9 +174,11 @@ function arrowTriggerCondition(gs, pi, engine, chainCtx, _opts = {}) {
   // Als Ruling (Al 28.10.): Attack ohne Schaden (Alliance & Co.) — ein Pfeil, dessen Wirkung am Schaden hängt, hätte dort nichts zu tun: nicht ankettbar.
   if (!_opts.effektOhneAngriffsschaden && attackDealsNoDamage(chainCtx)) return false;
 
-  // Future multi-target gate for Golden Arrow. Left intentionally true —
-  // see header comment.
-  // if (_opts.requireSingleTarget && attackIsMultiTarget(initial)) return false;
+  // Attack mit verzögertem Schlag (Expedition, Entscheidung 216): „when a Hero HITS …" (Golden, Hydra Blood) gehört zum Schlag, „when a Hero PERFORMS an Attack" zum Spielen der Karte.
+  if (require('./_loader').loadCardEffect(initial.cardName)?.verzoegerterSchaden && !!_opts.beimTreffer !== !!gs._expeditionAusloesung) return false;
+
+  // Golden Arrow: „hits exactly 1 target" — trifft die Attack mit der schon bestätigten Zielwahl mehrere, ist der Pfeil nicht ankettbar.
+  if (_opts.requireSingleTarget && attackTrifftMehrere(engine, initial, pi)) return false;
 
   return true;
 }
@@ -233,8 +247,15 @@ function _findAttackerHero(engine, pi, chain, anyHero = false) {
   return hero?.name ? hero : null;
 }
 
+/**
+ * „Arrow" Artifact (Archer, Bow Sniper Darge …) = Namensregel: Magic Topaz (`isArrow`, aber kein „Arrow" im Namen) zählt nicht; Arrow Slit zählt, obwohl sie `isArrow` nicht trägt (sie schießt
+ * nicht selbst; Spielgestalter 23. und 24.12.2026). Artifacts mit „Arrow" im Namen, nicht die Spells (Magic Arrows …).
+ */
+function istPfeilArtefakt(name) {
+  return /\bArrow\b/.test(name || '') && (name === 'Arrow Slit' || !!require('./_loader').loadCardEffect(name)?.isArrow);
+}
+
 function _countArrowLinks(chain) {
-  const { loadCardEffect } = require('./_loader');
   if (!Array.isArray(chain)) return 0;
   let n = 0;
   // Darge: „each Arrow Artifact YOU play in Reaction to the Attack" — nur Pfeile des Spielers der Attack (Hydra Blood Arrow des Gegners zaehlt nicht).
@@ -243,14 +264,13 @@ function _countArrowLinks(chain) {
     if (link.isInitialCard) continue;
     if (link.negated) continue; // A negated arrow wasn't "played" in the effect sense.
     if (startOwner != null && link.owner != null && link.owner !== startOwner) continue;
-    // „Arrow" Artifact = Namensregel: Magic Topaz (`isArrow`, aber kein „Arrow" im Namen) zählt nicht, Arrow Slit zählt (Spielgestalter 24.12.2026).
-    if (/\bArrow\b/.test(link.cardName || '') && (link.cardName === 'Arrow Slit' || loadCardEffect(link.cardName)?.isArrow)) n++;
+    if (istPfeilArtefakt(link.cardName)) n++;
   }
   return n;
 }
 
 /**
- * Apply armed-arrow damage modifiers, STUFE 1 (Erhöhungen). Runs immediately after the
+ * Apply armed-arrow damage modifiers, STUFE 1 (Erhöhungen). Runs immediately before the
  * `beforeDamage` hook. Mutates `hookCtx.amount`.
  *
  *   • Addiert die `flatDamage` aller Pfeile (Angelfeather +60 …).
@@ -347,7 +367,7 @@ function applyArrowsZero(engine, source, target, hookCtx) {
  * Attack (any future multi-target attacks). `clearArmedArrows` does
  * the cleanup after the Attack fully resolves.
  */
-/** `teil`: 'status' = nur Burn/Gift (ursprüngliches Ziel eines umgeleiteten Schadens), 'gold' = nur die Goldzählung (Ersatzziel); ohne Angabe beides. */
+/** `teil`: 'status' = Burn/Gift und „getroffen" (ursprüngliches Ziel eines ganz umgeleiteten Schadens), 'gold' = nur der Schadensbetrag fürs Gold (Ersatzziel); ohne Angabe beides. */
 async function applyArrowsAfterDamage(engine, source, target, dealt, _origAmount, type, teil = null) {
   if (type !== 'attack') return;
   if (!source || !target) return;
@@ -383,10 +403,13 @@ async function applyArrowsAfterDamage(engine, source, target, dealt, _origAmount
     // Gold gain per N damage dealt (Golden Arrow).
     // W16d (A09-10): „hits EXACTLY 1 target" – ob der Angriff genau ein Ziel trifft, steht erst am Ende fest (Whirlwind Strike,
     // Ricochet & Co. treffen mehrere). Deshalb hier nur MITZÄHLEN (je Ziel); ausgezahlt wird in `clearArmedArrows`.
-    if (typeof arrow.goldRatio === 'number' && arrow.goldRatio > 0 && teil !== 'status') {
+    if (typeof arrow.goldRatio === 'number' && arrow.goldRatio > 0) {
+      // Nur umgeleiteter Schaden (Johanna, Brachion …): getroffen ist das GEWÄHLTE Ziel, das Ersatzziel ist kein zweites — sein Schaden zählt aber als Schaden dieser Attack.
+      if (teil === 'gold') { arrow._goldUmgeleitet = (arrow._goldUmgeleitet || 0) + (dealt > 0 ? dealt : 0); continue; }
       if (!arrow._goldTreffer) arrow._goldTreffer = new Map();
       const key = targetLoc.kind === 'hero' ? `h${targetLoc.owner}-${targetLoc.heroIdx}` : `c${targetLoc.inst?.id}`;
-      arrow._goldTreffer.set(key, (arrow._goldTreffer.get(key) || 0) + (dealt > 0 ? dealt : 0));
+      arrow._goldTreffer.set(key, (arrow._goldTreffer.get(key) || 0) + (dealt > 0 ? dealt : 0));   // `teil: 'status'` (Schaden ganz umgeleitet): getroffen mit 0
+      if ((source?.zielZahl || 0) >= 2) arrow._goldTreffer.set('weiteres', 0);   // Ultimate Destroyer Punch: zwei Ziele
     }
   }
 }
@@ -409,7 +432,7 @@ async function clearArmedArrows(engine, pi) {
     if (!hero?._armedArrows) continue;
     for (const arrow of hero._armedArrows) {
       if (!(arrow.goldRatio > 0) || !arrow._goldTreffer || arrow._goldTreffer.size !== 1) continue;
-      const dealt = [...arrow._goldTreffer.values()][0];
+      const dealt = [...arrow._goldTreffer.values()][0] + (arrow._goldUmgeleitet || 0);
       // Als Ruling (Al 26.10., Golden Arrow „Sperren"): die Gold-Sperre („You cannot gain or spend Gold for the rest of the turn afterwards") gilt auch bei
       // 0 Schaden / 0 Gold — NICHT hinter `dealt > 0` verstecken; Gold gibt es nur für echten Schaden.
       const gold = dealt > 0 ? Math.floor(dealt / arrow.goldRatio) : 0;
@@ -570,7 +593,7 @@ function kugelhagelZiele(engine, pi) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || !gegner.has(engine.kontrolleurVon(inst))) continue;
-    if (inst.zoneSlot < 0 || (inst.counters?.currentHp ?? 1) <= 0 || !engine._istKreaturenInstanz(inst)) continue;   // nur echte Kreaturen (auch belebte Moana-Ausrüstung), keine Equips/Anhängsel/Abilities
+    if (inst.zoneSlot < 0 || (inst.counters?.currentHp ?? 1) <= 0 || !engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // nur Ziele (auch belebte Moana-Ausrüstung), keine Equips/Anhängsel/Abilities
     ziele.push({ kind: 'creature', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
   }
   return ziele;
@@ -747,8 +770,7 @@ function pickLastUntriggeredArrowLink(pi, chain, stopIdx = null) {
     if (link.isInitialCard) continue;
     if (link.owner !== pi) continue;
     if (link._retriggeredByArrowSlit) continue;
-    const script = loadCardEffect(link.cardName);
-    if (script?.isArrow) return link;
+    if (istPfeilArtefakt(link.cardName) && loadCardEffect(link.cardName)?.isArrow) return link;   // Magic Topaz (`isArrow`) ist kein „Arrow" Artifact
   }
   return null;
 }
@@ -756,9 +778,15 @@ function pickLastUntriggeredArrowLink(pi, chain, stopIdx = null) {
 /**
  * Eine als REAKTION gespielte Attack, die Schaden macht (Epic Entrance, Party Crasher): vor dem Schlag öffnet das Pfeil-Fenster, danach werden die Pfeile abgeräumt
  * (Spielgestalter 24.12.2026: „Sofern sie Schaden zufügen, ja"). Die Reaktion löst mitten in einer Kette auf (`_inReactionCheck`), deshalb eine eigene Mini-Kette wie
- * `engine._pfeilFensterNachZielwahl`. `schlag` = der Schaden (läuft immer). Reaction-Attacks ohne Schaden (Decapitating Strike, REVENGE!!!, Escape …) rufen das nicht auf.
+ * `engine._pfeilFensterNachZielwahl`. `schlag` = der Schaden (läuft immer), `ziel` = sein Ziel als Zielobjekt (`{ id, type, owner, heroIdx, … }`). Reaction-Attacks ohne Schaden (Decapitating Strike, REVENGE!!!, Escape …) rufen das nicht auf.
  */
-async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner }, schlag) {
+async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner, ziel = null }, schlagRoh) {
+  // Eigenes Zielprotokoll mit genau diesem Ziel: „hits exactly 1 target" (Warhorse, The Master's Sword …) liest sonst das der Karte, auf die reagiert wird — oder gar keines.
+  const schlag = async () => {
+    const zurueck = engine.eigenesZielprotokoll(name);
+    if (ziel) engine.gs._spellDamageLog.push(ziel);
+    try { return await schlagRoh(); } finally { zurueck(); }
+  };
   const seite = Number.isInteger(heroOwner) ? heroOwner : pi;
   const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
   if (!hero?.name || engine._inMctsSim) return schlag();
@@ -773,10 +801,11 @@ async function reaktionsAttackSchlag(engine, { name, pi, heroIdx, heroOwner }, s
     } finally { engine._inReactionCheck = aussen; }
   }
   try { return await schlag(); }
-  finally { if (vorher === 0 && (hero._armedArrows || []).length > 0) await clearArmedArrows(engine, pi); }
+  finally { if (vorher === 0 && ((hero._armedArrows || []).length > 0 || hero._arrowsChainedCount != null)) await clearArmedArrows(engine, pi); }
 }
 
 module.exports = {
+  istPfeilArtefakt,
   reaktionsAttackSchlag,
   kugelhagel, kugelhagelZiele, kugelSchildOeffnen, kugelhagelHeld, kugelSchildFuerFolgetreffer, kugelSchildVerwerfen, KUGELHAGEL_MS,
   arrowTriggerCondition,

@@ -19,7 +19,42 @@
 // ═══════════════════════════════════════════
 
 const { getrageneStatus } = require('./_hooks');   // auch der stillgelegte Frost/Stun von Grand Inquisitor Karian
-const { hasCardType } = require('./_hooks');
+
+/** Wen die Karte trifft: Stunned → Gift, Poisoned → Stun. Ohne ein solches Ziel ist sie wirkungslos und nicht spielbar. */
+function betroffene(engine) {
+  const gs = engine.gs;
+  // Snapshot every affected unit BEFORE mutating anything. If we read
+  // statuses while applying, a hero that was only Stunned would be
+  // Poisoned by the first clause and then hit by the second clause as
+  // well — the card text "Stun all Poisoned targets" refers to the
+  // board state at cast time, not mid-resolve.
+  const toPoison = []; // currently Stunned → receive Poison
+  const toStun   = []; // currently Poisoned → receive Stun
+
+  for (const p of engine.seitenFolge()) {
+    const ps = gs.players[p];
+    if (!ps) continue;
+    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
+      const hero = ps.heroes[hi];
+      if (!hero?.name || hero.hp <= 0) continue;
+      const entry = { kind: 'hero', owner: p, heroIdx: hi, ref: hero };
+      if (getrageneStatus(hero).stunned)  toPoison.push(entry);
+      if (hero.statuses?.poisoned) toStun.push(entry);
+    }
+  }
+
+  // Creatures — pulled from engine.cardInstances so creatures on dead
+  // heroes are still targeted (same convention as the earlier
+  // dead-hero creature-targeting fixes).
+  for (const inst of engine.instanzenNachSeiten()) {
+    if (inst.zone !== 'support' || inst.faceDown) continue;
+    if (!engine.istTarget(inst)) continue;   // Creatures, verwandelte Karten, Puppets (Entscheidung 91)
+    const entry = { kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, ref: inst };
+    if (inst.counters?.stunned)  toPoison.push(entry);
+    if (inst.counters?.poisoned) toStun.push(entry);
+  }
+  return { toPoison, toStun };
+}
 
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
@@ -28,44 +63,19 @@ module.exports = {
   // normalen Weg bleibt es bei den Broadcasts im Effekt selbst.
   spellVisual: { impact: { type: 'poison_pollen_rain' }, impactMs: 260 },
 
+  spellPlayCondition(gs, pi, engine) {
+    if (!engine) return true;
+    const { toPoison, toStun } = betroffene(engine);
+    return toPoison.length + toStun.length > 0;
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
       const gs = engine.gs;
       const pi = ctx.cardOwner;
-      const cardDB = engine._getCardDB();
 
-      // Snapshot every affected unit BEFORE mutating anything. If we read
-      // statuses while applying, a hero that was only Stunned would be
-      // Poisoned by the first clause and then hit by the second clause as
-      // well — the card text "Stun all Poisoned targets" refers to the
-      // board state at cast time, not mid-resolve.
-      const toPoison = []; // currently Stunned → receive Poison
-      const toStun   = []; // currently Poisoned → receive Stun
-
-      for (let p = 0; p < engine.playerCount(); p++) {
-        const ps = gs.players[p];
-        if (!ps) continue;
-        for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-          const hero = ps.heroes[hi];
-          if (!hero?.name || hero.hp <= 0) continue;
-          const entry = { kind: 'hero', owner: p, heroIdx: hi, ref: hero };
-          if (getrageneStatus(hero).stunned)  toPoison.push(entry);
-          if (hero.statuses?.poisoned) toStun.push(entry);
-        }
-      }
-
-      // Creatures — pulled from engine.cardInstances so creatures on dead
-      // heroes are still targeted (same convention as the earlier
-      // dead-hero creature-targeting fixes).
-      for (const inst of engine.cardInstances) {
-        if (inst.zone !== 'support' || inst.faceDown) continue;
-        const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
-        const entry = { kind: 'creature', owner: inst.owner, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, ref: inst };
-        if (inst.counters?.stunned)  toPoison.push(entry);
-        if (inst.counters?.poisoned) toStun.push(entry);
-      }
+      const { toPoison, toStun } = betroffene(engine);
 
       if (toPoison.length === 0 && toStun.length === 0) {
         engine.sync();
@@ -78,6 +88,12 @@ module.exports = {
       }])).values()];
       const sr = await engine.statusHitSurpriseWindow(ctx.card, ziele.filter(z => z.type === 'hero'), 'decay_spell', { ziele });
       if (sr?.effectNegated) return;
+      for (const { von, nach } of sr?.umgeleitet || []) {   // Redirecting Aura: das neue Ziel bekommt, was der Wirt bekommen hätte
+        const ref = nach.inst || gs.players[nach.owner].heroes[nach.heroIdx];
+        const neu = { kind: nach.inst ? 'creature' : 'hero', owner: nach.owner, heroIdx: nach.heroIdx, slotIdx: nach.slotIdx, ref };
+        const weg = gs.players[von.owner].heroes[von.heroIdx];
+        for (const liste of [toPoison, toStun]) { const i = liste.findIndex(e => e.ref === weg); if (i >= 0) liste.splice(i, 1, neu); }
+      }
 
       // Visual spore rain — dedup so a target hit by both clauses doesn't
       // double up on the animation.
@@ -114,6 +130,7 @@ module.exports = {
       // hero immunity chain (immune/shielded/stun_immune/...). For
       // creatures we use the canApplyCreatureStatus gate + direct counter
       // write, matching Reiza / Medusa's Curse / Heavy Hit.
+      await engine.mitHeldenschutzVorab(async () => {   // alle zugleich (Johanna)
       for (const e of toStun) {
         if (e.kind === 'hero') {
           if (e.ref.hp <= 0) continue;
@@ -135,6 +152,7 @@ module.exports = {
           }
         }
       }
+      });
 
       engine.log('poison_pollen', {
         player: gs.players[pi]?.username,

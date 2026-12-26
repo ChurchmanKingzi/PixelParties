@@ -53,7 +53,7 @@ module.exports = {
     if (eng.shuffleBackIntoOwnDeckBlocked(pi, { fromHandOrDiscard: true })) return false;
     if (!eng.pileOutAllowed(pi, 'discard', { sourceOwner: pi })) return false;
     if (eng.isDiscardOutHardLocked?.(pi)) return false;
-    return true;
+    return (gs.players[pi]?.discardPile || []).length > 0 || (gs.players[eng.opponentOf(pi)]?.discardPile || []).length > 0;   // beide Ablagen leer: wirkungslos
   },
 
   hooks: {
@@ -78,11 +78,7 @@ module.exports = {
         // Engine-direkt: die ganze Ablage über die Stapel-Schicht (Entnahme von oben, `_bypassPileLock`/`_bypassDiscardLock` wie bisher: die
         // Freigabe `ablageMischenErlaubt` steht schon davor) und ins Deck mischen. Die Ablage bleibt dasselbe Array (Wildur, Forsaken; A04-cute-08).
         const namen = [];
-        // Spells, die gerade aus der Ablage gewirkt werden (Chaos-Diamond), liegen dort nur zur Ansicht: sie kommen erst NACH Guard Duty in die Ablage und bleiben (Spielgestalter 22.12.2026).
-        const wartend = gs._ablageWartet?.pi === pi ? [...gs._ablageWartet.namen] : [];
-        const bleibt = (n) => { const i = wartend.lastIndexOf(n); if (i < 0) return false; wartend.splice(i, 1); return true; };
         for (let i = myDp.length - 1; i >= 0; i--) {
-          if (bleibt(myDp[i])) continue;
           const t = engine.takeFromPileSync(ps, 'discard', i, { source: 'Guard Duty', _bypassPileLock: true, _bypassDiscardLock: true });
           if (!t) break;
           namen.unshift(t.name);

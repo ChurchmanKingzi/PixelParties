@@ -46,7 +46,7 @@ function targetSurvived(engine, target) {
   return !!(inst && inst.zone === 'support' && (inst.counters?.currentHp ?? 1) > 0);
 }
 
-/** Attacks ohne Angriffsziel: gegen „the same target" lassen sie sich nicht benutzen (24.12.2026). Eine Attack mit engerer Zielwahl trägt `gegenZielMoeglich` (Pusher, Capture, Alliance). */
+/** Attacks ohne Angriffsziel: gegen „the same target" lassen sie sich nicht benutzen (24.12.2026). Eine Attack mit engerer Zielwahl trägt `gegenZielMoeglich` (Pusher, Ultimate Destroyer Punch, Midnight Assault, Shattering Strike, Vengeful Attack, Capture, Alliance). */
 const OHNE_ZIEL = new Set([
   'Amazing Finding', 'Breakthrough', 'Declare the Winner', 'Divine Gift of Coolness', 'Expedition', 'Forceful Revival', 'Mine! Mine! Mine!',
   'Muscle Training', 'The Final Trial', 'Unlikely Encounter', "YOU'RE ALIVE?!", 'You! Help!',
@@ -74,7 +74,7 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, zie
     if (!gegenZiel(engine, pi, heroIdx, feld, cardName, cd, ziel)) continue;
     // Effective level (Mana Absorbing Crystal's +1 / future hand-active
     // adjusters / per-slot offsets).
-    const lvl = engine.effectiveCardLevel(cd, pi, { handIdx: i });
+    const lvl = engine._mitWirker(pi, heroIdx, feld, () => engine.effectiveCardLevel(cd, pi, { handIdx: i, heroIdx }));   // Stufe für DIESEN Nutzer (Thieving Strike)
     if (lvl > 1) continue;
     // Spell-school gating per the Attack's printed schools — caster-
     // aware so a Demon's-Gate-style override on the original Attack
@@ -95,8 +95,10 @@ function eligibleAttacks(engine, pi, heroIdx, feld = pi, { ohneTore = false, zie
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Definitely not Andras: sein Treffer-Effekt „genau 1 Ziel" läuft je Folgetreffer (Engine `_nurEinzelTreffer`, `_second-target-shared.js › alleZieleTreffen`).
   einzelTrefferListener: true,
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   // CPU: confirm this Hero's beneficial "you may" prompt — the default brain
   // declines cancellable confirms raised outside a card-cast (afterAttack/
   // afterSpell trigger), which would otherwise skip the bonus Attack. The
@@ -137,14 +139,12 @@ module.exports = {
       // Verify Nieht is still alive (he can die to retaliation /
       // recoil during his own Attack — Phoenix Tackle etc.).
       const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // ── Effect 1: Draw 1 on hit-exactly-1-opp-target ──
       const oppIdx = engine.opponentOf(pi);
       // Kontrolle statt Seite (Styx 28.9.): Helden zaehlen fuer ihren Kontrolleur.
-      const zielSeite = target.type === 'hero'
-        ? engine.heroSideOf(target.owner, gs.players[target.owner]?.heroes?.[target.heroIdx])
-        : target.owner;
+      const zielSeite = engine.zielSeiteBeiWahl(target, target.owner);   // auch eine Creature auf der Gegnerseite, die ich gerade führe (Little Lyta); Capture traf sie noch beim Gegner
       if (zielSeite === oppIdx) {
         await engine.actionDrawCards(pi, 1);
         engine.log('nieht_blitz_draw', {
@@ -160,7 +160,7 @@ module.exports = {
       // Target must have survived.
       if (!targetSurvived(engine, target)) return;
       // Nieht must still be able to act.
-      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (hero.hp <= 0 || frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
 
       // ★ Spielgestalter 14.12.2026: „Niehts erste Attack ist nicht frei, wenn diese eine zweite Attack ankettet, ist die gratis, und diese zweite Gratis-Attack soll vor allen anderen
       // additional-Quellen verrechnet werden." Die erste Attack bleibt eine normale Attack (ihre Aktion bucht der Server wie immer) und zählt VOR der Bonus-Attack; die Bonus-Attack
@@ -233,8 +233,9 @@ module.exports = {
 
       // Standard "second-cast" tracking so Bartas-style listeners see
       // a fresh damage log + the isSecondCast flag.
-      gs._spellDamageLog = [];
-      gs._spellExcludeTargets = [];
+      const rahmen = engine.innererGuss(pi, bonusName, { heroIdx, heroOwner: feld });   // Nachbereitung wie bei jedem Guss (Einmal-Limits, Negation, „additional Action" …)
+      gs._immediateActionContext = true;
+      const protokollZurueck = engine.eigenesZielprotokoll(bonusName);
 
       const bonusInst = engine._trackCard(bonusName, pi, 'hand', heroIdx, -1);
       if (feld !== pi) bonusInst.heroOwner = feld;   // Styx 28.9.: wie der Server bei Uebernahme
@@ -242,8 +243,8 @@ module.exports = {
       // (die Clone nach diesem Hook noch lesen kann) wird gesichert und danach wiederhergestellt.
       const klonAufnahmeAlt = gs._klonAufnahme;
       let kettenNegiert = false, kettenGeloescht = false;
-      // Die Marken „hat sich selbst aufs Brett gelegt" (Alliance), „zurück auf die Hand" (Rocket Fist) und „abgebrochen" gehören je EINER Karte: hier der Bonus-Attack, danach wieder der ersten.
-      const MARKEN = ['_spellPlacedOnBoard', '_spellReturnToHand', '_spellCancelled'];
+      // Der Verbleib (`innererGuss`: aufs Brett, zurück auf die Hand) und „abgebrochen" gehören je EINER Karte: hier der Bonus-Attack, danach wieder der ersten.
+      const MARKEN = ['_spellCancelled'];
       const aussen = MARKEN.map(m => gs[m]);
       for (const m of MARKEN) delete gs[m];
       const negStand = engine._negZaehler || 0;
@@ -273,13 +274,15 @@ module.exports = {
         for (const t of (gs._spellDamageLog || [])) {
           if (!seenIds.has(t.id)) { seenIds.add(t.id); uniqueTargets.push(t); }
         }
-        if (!kettenNegiert) await engine.runHooks('afterSpellResolved', {
+        if (!kettenNegiert && !gs._spellNegatedByEffect && !gs._spellCancelled) await engine.runHooks('afterSpellResolved', {
           spellName: bonusName, spellCardData: bonusCardData, heroIdx, heroOwner: feld, casterIdx: pi,
           damageTargets: uniqueTargets, isSecondCast: true,
           _skipReactionCheck: true,
         });
         // v1364: „as an additional Action" — als ausgefuehrte Aktion melden.
         if (!gs._spellCancelled) {
+          await rahmen.negiertMelden({ kette: _pk, ausHand: true });
+          if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, bonusName);
           await engine.zaehleAlsArt('attack', { pi, heroIdx, heroOwner: feld, name: bonusName, karte: true });   // W35a (Al, Frage 4): die Bonus-Attack zaehlt als gespielte Attack
           await engine.meldeGussAlsAktion(pi, heroIdx, bonusName, { heroOwner: feld, ohneMissionLadung: true });   // 14.12.2026: gratis, Niehts eigene Quelle zuerst — keine Mission-Ladung
         }
@@ -289,26 +292,26 @@ module.exports = {
 
       // Cleanup tracking.
       if (klonAufnahmeAlt === undefined) delete gs._klonAufnahme; else gs._klonAufnahme = klonAufnahmeAlt;
-      delete gs._spellDamageLog;
-      delete gs._spellExcludeTargets;
+      protokollZurueck();
       // Defensive: clear forced-target in case the bonus Attack
       // never called `promptDamageTarget` (it should — but a future
       // off-path Attack that builds its own picker shouldn't leak
       // the flag into the next unrelated play).
       delete gs._forcedDamageTarget;
-      const aufsBrett = !!gs._spellPlacedOnBoard, zurueck = !!gs._spellReturnToHand;
+      const { aufsBrett, zurueck } = rahmen.verbleib();
       const abgebrochen = !!gs._spellCancelled && !gs._spellNegatedByEffect && !kettenNegiert && !engine.abbruchWarNegation(negStand);
+      rahmen.ende({ abgebrochen: abgebrochen && !aufsBrett });
       MARKEN.forEach((m, i) => { if (aussen[i] === undefined) delete gs[m]; else gs[m] = aussen[i]; });
 
-      if (!(aufsBrett && bonusInst.zone !== 'hand')) engine._untrackCard(bonusInst.id);
+      if (!(aufsBrett && bonusInst.zone !== 'hand')) rahmen.austragen(bonusInst);
       if (abgebrochen && !aufsBrett) {   // Zielwahl abgebrochen: die Karte war nie gespielt (Q129) — zurück an ihren Platz, das Einmal-Limit bleibt frei
-        ps.hand.splice(Math.min(handIdx, ps.hand.length), 0, bonusName);   // engine-direkt-ok: Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
+        engine.returnToPile(pi, 'hand', bonusName, handIdx);   // Rücknahme der eben entnommenen Karte (Abbruch), kein Zugang
         delete gs.hoptUsed[`${HOPT_KEY}:${pi}`];
         engine.sync();
         return;
       }
       const _bonusPs = engine.handKartenBesitzerPs(ps, bonusName);   // W63c: Ablage des permanenten Besitzers
-      const _rueck = zurueck && !kettenNegiert && !aufsBrett ? await engine.spielkarteKehrtZurueck(pi, bonusName) : null;
+      const _rueck = zurueck && !kettenNegiert && !aufsBrett ? await engine.spielkarteKehrtZurueck(pi, bonusName, { ohneMeldung: true }) : null;
       if (aufsBrett) { /* liegt schon auf dem Brett */ }
       else if (_rueck === 'hand') await engine.handZugang(pi, bonusName, { source: bonusName, ohneZugangsFenster: true });
       else if (kettenGeloescht || _rueck === 'geloescht') engine.legeInStapel(_bonusPs, 'deleted', bonusName);   // in der Kette negiert + „delete it" (Lunar Eclipse)

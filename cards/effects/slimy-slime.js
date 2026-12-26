@@ -6,7 +6,7 @@
 //  level.
 // ═══════════════════════════════════════════
 
-const { slimeLevelUpHook } = require('./_slime-shared');
+const { slimeLevelUpHook, slimeGelandet } = require('./_slime-shared');
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -21,6 +21,7 @@ module.exports = {
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
+      await slimeGelandet(ctx);   // erst steht der Slime samt Figur auf dem Brett, dann wirkt er
 
       const selected = await ctx.promptMultiTarget({
         types: ['hero', 'creature'],
@@ -34,17 +35,8 @@ module.exports = {
         description: 'Select a target to heal for 80 HP.',
         confirmLabel: 'Heal!',
         confirmClass: 'btn-success',
-        cancellable: false,
-        condition: (t, eng) => {
-          if (t.type === 'hero') {
-            const hero = eng.gs.players[t.owner]?.heroes?.[t.heroIdx];
-            return !!(hero && hero.hp > 0);
-          }
-          if (t.type === 'equip' && t.cardInstance) {
-            return !t.cardInstance.faceDown;
-          }
-          return false;
-        },
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
+        condition: (t) => engine.heilZielLegal(t, ctx.card, 80),   // Entscheidung 178: volle HP sind kein Ziel; ohne legales Ziel keine Frage
       });
 
       if (selected.length === 0) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm

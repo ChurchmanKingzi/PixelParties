@@ -58,7 +58,7 @@ module.exports = {
       // ★ Spielgestalter 16.12.2026 (Castle of the Light Brigade): „level lower than its Support Magic level" liest die WIRKSAME Stufe des gewirkten Spells (alle
       // Senkungen wie Castle, Handrabatte, Heldenpassive; nie unter 0), nicht die gedruckte. Der Server merkt sie vor der Entnahme aus der Hand (`gs._gewirkteStufe`).
       const spellLevel = engine.gewirkteSpellStufe(ctx.spellName, spellData, pi, heroIdx);
-      const smLevel = engine.countAbilitiesForSchool(SCHOOL, gs.players[feld]?.abilityZones?.[heroIdx] || []);
+      const smLevel = engine.countAbilitiesForSchool(SCHOOL, engine.abilityStapelNamen(feld, heroIdx));
       if (spellLevel >= smLevel) return;
       const spellScript = loadCardEffect(ctx.spellName);
       if (!spellScript?.hooks?.onPlay) return;
@@ -91,11 +91,12 @@ module.exports = {
 
       engine.log('saya_second_cast', { player: ps.username, hero: hero.name, spell: ctx.spellName });
       await engine.announceHookActivation(CARD_NAME, pi);
-      gs._spellDamageLog = [];
+      const rahmen = engine.innererGuss(pi, ctx.spellName, { heroIdx, heroOwner: feld });   // Marken des Erstgusses (auch seine Negation) beiseite
+      const protokollZurueck = engine.eigenesZielprotokoll(ctx.spellName);
       require('./_monia-shared').neuerGuss(gs);   // W83a (Al 28.10.): der Zweitguss ist für Cool Rescuer Monia ein EIGENER Effekt (eigenes Angebot, 2 Karten)
       gs._bartasSecondCast = true;
       // Wurde der Erstguss negiert, wirkt der Zweitguss für sich: die Negations-Marken gehören dem Erstguss (danach zurückgestellt).
-      const _negMarken = ['_spellNegatedByEffect', '_negationWhole', '_spellCancelled', '_surpriseCheckedHeroes'].map(k => [k, gs[k]]);
+      const _negMarken = ['_spellCancelled', '_surpriseCheckedHeroes'].map(k => [k, gs[k]]);
       if (ctx.wurdeNegiert) for (const [k] of _negMarken) delete gs[k];
       const tempInst = engine._trackCard(ctx.spellName, pi, 'hand', heroIdx, -1);
       if (feld !== pi) tempInst.heroOwner = feld;   // Styx 28.9.: wie der Server bei Uebernahme
@@ -119,8 +120,8 @@ module.exports = {
       } catch (err) {
         console.error(`[Engine] Saya second cast error for "${ctx.spellName}":`, err.message);
       }
-      engine._untrackCard(tempInst.id);
-      delete gs._bartasSecondCast;
+      protokollZurueck();
+      rahmen.ende({ inst: tempInst });
       if (ctx.wurdeNegiert) for (const [k, v] of _negMarken) { if (v === undefined) delete gs[k]; else gs[k] = v; }
       engine.sync();
     },

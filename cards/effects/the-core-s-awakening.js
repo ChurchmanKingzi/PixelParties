@@ -38,10 +38,7 @@ const SCHULE = 'Support Magic';
 
 /** Wie viele Kopien darf der Wirker holen? Schulstufe, 1..3. */
 function maximum(gs, pi, engine, heroIdx) {
-  const ps = gs.players[pi];
-  const zonen = ps?.abilityZones?.[heroIdx];
-  if (!zonen) return 1;
-  const stufe = engine.heroSchoolLevel(SCHULE, pi, heroIdx);   // W4a: harte Negierung -> Stufe 0
+  const stufe = engine.heroSchoolLevel(SCHULE, engine.heldSeiteFuer(pi, heroIdx), heroIdx);   // W4a: harte Negierung -> Stufe 0
   return Math.max(1, Math.min(stufe, 3));
 }
 

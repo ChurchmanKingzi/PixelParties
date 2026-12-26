@@ -25,28 +25,26 @@
 //    `beforeCreatureDamageBatch`, nur Batch mit EINEM Eintrag), teilen sich aber
 //    EINEN Zaehler.
 //  · „first … each turn": der erste qualifizierende Treffer JEDER Runde (auch der
-//    des Gegners, `_charges`-Einheitszaehler: frisch je Spielerzug). Der Bonus
-//    wird dann verbraucht, auch wenn gerade keine Creature steht (+0).
+//    des Gegners: frisch je Spielerzug). Gezaehlt wird am HERO
+//    (`hero._einzelschadenZug`, Engine): auch Schaden vor dem Anlegen und
+//    Schaden ohne Creature (+0) verbraucht den Bonus; negierter nicht.
 //  · Nur Schaden > 0 zaehlt als Treffer. Der Bonus wird vor den uebrigen
 //    Rechnungen aufgeschlagen (`modifyAmount`, wie Thorad).
 // ═══════════════════════════════════════════
 
 const RB = require('./_race-boat-shared');
-const { usesLeft, spendUse } = require('./_charges');
 
 const CARD_NAME = 'Frog Race Boat';
 const PRO_KREATUR = 50;
-const ZAEHLER = { key: 'FrogRaceBoat', max: 1 };
 
-/** Der Bonus dieses Treffers, falls er qualifiziert (und verbraucht ihn); sonst 0. */
+/** Der Bonus dieses Treffers, falls er qualifiziert; sonst 0. */
 function bonusFuerEinzeltreffer(ctx, t, source, type, amount) {
   const engine = ctx._engine;
   if (!(amount > 0)) return 0;
   if (RB.inFlaechenschlag(engine)) return 0;
   if (engine.gs._spellCasterOverride) return 0;               // eine Creature wirkt den Zauber, nicht der Held
   if (!RB.schadenKommtVomTraeger(engine, t, source, type)) return 0;
-  if (usesLeft(t.inst, engine.gs, ZAEHLER) <= 0) return 0;
-  spendUse(t.inst, engine.gs, ZAEHLER);
+  if (t.hero._einzelschadenZug === engine.gs.turn) return 0;   // verbraucht ist der Bonus mit dem ersten wirklich gemachten Schaden, auch vor dem Anlegen (`engine._ersterSchadenMerken`)
   const n = RB.kreaturenAmHeld(engine, t.seite, t.heroIdx, t.inst.id);   // „other": unter Tempeste Moana ist das Boot selbst eine Creature
   engine.log('frog_race_boat', { hero: t.hero.name, creatures: n, bonus: PRO_KREATUR * n });
   return PRO_KREATUR * n;
@@ -54,6 +52,12 @@ function bonusFuerEinzeltreffer(ctx, t, source, type, amount) {
 
 module.exports = {
   activeIn: ['support'],
+
+  /** Schadensvorschau der Zielwahl: der erste Einzelschaden des Heroes in diesem Zug. */
+  estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts, inst) {
+    if (!opts?.isSingleTarget || !inst || damageType === 'creature' || engine.gs._spellCasterOverride || engine.gs.players[seite]?.heroes?.[heroIdx]?._einzelschadenZug === engine.gs.turn) return baseDamage;
+    return baseDamage + PRO_KREATUR * RB.kreaturenAmHeld(engine, seite, heroIdx, inst.id);
+  },
 
   /** „A Hero can only have 1 "Race Boat" Artifact equipped to it." */
   canEquipToHero: RB.canEquipToHero,

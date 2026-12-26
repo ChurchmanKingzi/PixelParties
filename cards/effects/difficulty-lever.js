@@ -47,8 +47,8 @@
 //        spielerweite Riegel, den `areActionsBlocked` liest (Kents
 //        Vorbild). Er haelt auch dann, wenn der wirkende Held
 //        anschliessend faellt.
-//    Ein `_spellFreeAction`, das der Zauber selbst setzt, wird
-//    abgeraeumt: eine Gratisaktion darf diese Klammer nicht aufbrechen.
+//    Ein `_spellFreeAction`, das der Zauber selbst setzt, zaehlt hier
+//    nicht (`gussMarkenBeiseite`): keine Gratisaktion bricht die Klammer auf.
 //
 //  • ★ ABBRECHBAR, MIT RUECKWEG (Als Vorgabe 12.9.): die Zauber-Galerie
 //    laesst sich abbrechen (Knopf oder Escape) — dann passiert nichts.
@@ -76,7 +76,7 @@ function schulenDerPartei(engine, pi) {
   const raus = new Set();
   for (const { physOwner, heroIdx: hi } of engine.heroesControlledBy(pi)) {
     if (engine.heroAbilityLevelsBlanked(physOwner, hi)) continue;   // W4a (Al): negierte Abilities zaehlen nicht als "hat die Schule"
-    const zonen = engine.gs.players[physOwner]?.abilityZones?.[hi];
+    const zonen = engine.abilityStapelNamen(physOwner, hi);
     for (const s of spellSchoolAbilitiesOn(zonen, SPELL_SCHOOL_ABILITIES)) raus.add(s);
   }
   return raus;
@@ -125,7 +125,7 @@ function faehigeHelden(engine, pi, zauber = null) {
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;
     const s = hero.statuses || {};
-    if (s.frozen || s.stunned || s.webbed || s.negated) continue;
+    if (s.frozen || s.stunned || s.webbed || engine.heroAbilityLevelsBlanked(physOwner, hi)) continue;
     if (hero._actionLockedTurn === engine.gs.turn) continue;
     if (zauber && !engine.kannSofortWirken(pi, hi, zauber, physOwner, { alsZusatzaktion: true, ausHand: true })) continue;
     out.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
@@ -274,6 +274,7 @@ module.exports = {
         cast = await engine._castSpellImmediately(pi, held.heroIdx, zauber, {
           fromZone: 'hand', pool: ps.hand, poolIndex: handIdx, by: CARD_NAME,
           alsZusatzaktion: true,   // v1352
+          ohneWisdom: true,        // „regardless of its level"
           ...(held.owner !== pi ? { heroOwner: held.owner } : {}),
         });
       } finally {
@@ -297,9 +298,6 @@ module.exports = {
     engine.sync();
 
     // ── „This must be the only Action to perform this turn" ─────────
-    // Eine vom Zauber selbst gewaehrte Gratisaktion darf die Klammer
-    // nicht aufbrechen.
-    delete gs._spellFreeAction;
     ps._playerActionLockedTurn = gs.turn;
     engine.sync();
     return true;

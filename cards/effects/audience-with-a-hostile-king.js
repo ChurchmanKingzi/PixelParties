@@ -74,6 +74,7 @@ module.exports = {
         confirmClass: 'btn-danger',
         cancellable: true,
         maxTotal: 1,
+        trefferWahl: true, zweitListe: () => zulaessigeZiele(engine, pi),
       });
       if (!selectedIds || selectedIds.length === 0) {
         gs._spellCancelled = true;
@@ -118,6 +119,12 @@ module.exports = {
         return;
       }
 
+      // Enhanced Guard Dog: genau 1 Karte (die oberste Form) ginge durch die Karte des Gegners vom Brett in die Ablage.
+      if (await engine._checkDestroyReactions(engine.kontrolleurVonHeld(ziel.owner, ziel.heroIdx), obersteForm, { name: CARD_NAME, owner: pi }, { sourceOwner: pi, sourceName: CARD_NAME, victimZone: 'hero' })) {
+        engine.sync();
+        return;
+      }
+
       // Der eigentliche Abstieg: Ein-Ebenen-Pop, oberste Form in die
       // Ablage (Standardweg), HP-Regel v674 (Boden bei 1, kein Revive,
       // kein Schutz). KEIN `notADescend` — das hier IST ein Descend.
@@ -140,6 +147,7 @@ module.exports = {
         now: zielHeld.name,
       });
       engine.sync();
+      await engine.meldeHeldBetroffen(zielHeld, { sourceOwner: pi, source: CARD_NAME });
     },
   },
 

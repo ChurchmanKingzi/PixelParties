@@ -40,8 +40,8 @@ test('Abwerfen aus der Hand: die markierte Karte wird im Gelöscht-Stapel des BE
 });
 
 test('Auf dem Brett: die Marke reist mit; Zerstören, Schadenstod und Heldentod (Ausrüstung) löschen statt abzulegen — Flug gleich zum Gelöscht-Stapel', () => {
-  const b = ok('brett'); assert.equal(b.gespielt, true); assert.equal(b.marke, true); assert.deepEqual(b.flug, ['support>deleted']); assert.deepEqual(b.geloeschtB, ['Afflicted Pests']); assert.deepEqual(b.ablageA, []);
-  const t = ok('tod'); assert.deepEqual(t.geloeschtB.sort(), ['Afflicted Pests', 'Communication Device']); assert.deepEqual(t.ablageA, []);
+  const b = ok('brett'); assert.equal(b.gespielt, true); assert.equal(b.marke, true); assert.deepEqual(b.flug, ['support>deleted']); assert.deepEqual(b.geloeschtB, ['Bird']); assert.deepEqual(b.ablageA, []);
+  const t = ok('tod'); assert.deepEqual(t.geloeschtB.sort(), ['Bird', 'Communication Device']); assert.deepEqual(t.ablageA, []);
 });
 
 test('Nicht ins Deck mischbar: Hand-Plätze mit Marke, Namensliste, Rückgabe aus der Hand und Brett-Bounce lassen die markierte Karte aus', () => {
@@ -61,7 +61,7 @@ test('Das Deck-Tor: egal wie eine markierte Karte ins Deck soll (legeInStapel, r
   for (const k of ['legeInStapel', 'push', 'unshift', 'splice']) { assert.deepEqual(d[k].hand, ['Heal', 'Heal'], k); assert.deepEqual(d[k].marke, { 1: true }, k + ': Marke bleibt'); assert.equal(d[k].deckPlus, 0, k + ': nichts im Deck'); }
   assert.equal(d.eigene.deckPlus, 1, 'die EIGENE, unmarkierte Kopie darf ins Deck'); assert.deepEqual(d.eigene.hand, ['Heal']);
   assert.deepEqual(d.mulligan.hand, ['Heal'], 'Mulligan lässt die markierte Karte auf der Hand (kein Verlust)'); assert.deepEqual(d.mulligan.marke, { 0: true }); assert.equal(d.mulligan.deckPlus, 1, 'nur die eigene Kopie von vorhin'); assert.deepEqual(d.mulligan.deckB, ['Quick Attack', 'Quick Attack'], 'auch nicht ins Deck des Besitzers');
-  const b = ok('deckTorBrett'); assert.equal(b.marke, true); assert.deepEqual(b.hand, ['Afflicted Pests']); assert.deepEqual(b.markeHand, { 0: true }); assert.equal(b.deckPlus, 0);
+  const b = ok('deckTorBrett'); assert.equal(b.marke, true); assert.deepEqual(b.hand, ['Bird']); assert.deepEqual(b.markeHand, { 0: true }); assert.equal(b.deckPlus, 0);
 });
 
 test('Client: Flugstil „arkan" (blaue Partikel, Klang), Area-Hintergrund, Ebenen', () => {

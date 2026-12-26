@@ -30,6 +30,7 @@
 const CARD_NAME = 'Kassaran, Seer of Everything';
 const ANZAHL = 3;
 const { baseCardName } = require('./_hooks');
+const { istHeldenTraeger } = require('./_gained-effects-shared');
 
 /** Der Held, dem dieser Hook gehoert (Brettseite), und seine Deklarationen. */
 function deklariert(hero) {
@@ -79,6 +80,9 @@ async function bearbeiteZug(ctx, kartenName) {
 
 module.exports = {
   activeIn: ['hero'],
+
+  /** Night, the Herald of Chess löscht Kassaran: die angesagten Namen gelten für sie weiter. */
+  startTeilErben(engine, { alt, neu }) { if (deklariert(alt).length) neu._kassaranDeclared = [...deklariert(alt)]; },
 
   /** CPU: die drei haeufigsten Kartennamen des eigenen Decks ansagen, Angebote annehmen. */
   cpuResponse(engine, kind, promptData) {
@@ -137,7 +141,7 @@ module.exports = {
 
     /** Zug- und Effekt-Ziehungen: die hinzugefuegte Karte zaehlt als Starthand. */
     onDraw: async (ctx) => {
-      if (ctx.cardZone !== 'hero') return;
+      if (!istHeldenTraeger(ctx.card)) return;
       const engine = ctx._engine;
       if (ctx.playerIdx !== ctx.cardOwner) return;
       if ((engine._startingHandDepth || 0) > 0) return;       // Starthand-Ziehungen laufen im Fenster

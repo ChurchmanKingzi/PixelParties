@@ -18,7 +18,7 @@
 // ═══════════════════════════════════════════
 
 const { lunaticCycleCountByName } = require('./_lunatic-shared');
-const { getNegativeStatuses } = require('./_hooks');
+const { getNegativeStatuses, verlaesstSelbst } = require('./_hooks');
 
 const CARD_NAME = 'Lunatic Cycle - Gibbous Moon';
 const PREREQ = 'Lunatic Cycle - Half Moon';
@@ -55,10 +55,7 @@ module.exports = {
     onPlay: (ctx) => grant(ctx),
     onGameStart: (ctx) => grant(ctx),
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner)   // Styx 28.9.: Brettseite
-        || ctx.fromHeroIdx !== ctx.card.heroIdx
-        || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       const engine = ctx._engine;
       const pi = ctx.cardHeroOwner ?? ctx.cardOwner;   // Styx 28.9.: Brettseite des Helden
       const hi = ctx.card.heroIdx;

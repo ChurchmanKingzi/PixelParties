@@ -33,6 +33,13 @@ module.exports = {
   oncePerGame: true,
   oncePerGameKey: 'divineGift',
 
+  /** Brennt schon jedes Ziel auf dem Brett, wäre die Karte komplett nutzlos. */
+  spellPlayCondition(gs, _pi, engine) {
+    if (!engine) return true;
+    return gs.players.some(p => (p?.heroes || []).some(h => h?.name && h.hp > 0 && !h.statuses?.burned))
+      || engine.cardInstances.some(c => c.zone === 'support' && !c.faceDown && !c.counters?.burned && engine.istTarget(c));
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;

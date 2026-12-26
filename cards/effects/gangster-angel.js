@@ -143,7 +143,7 @@ module.exports = {
     await engine.dealDamageToTargets(quelle, ziele.map(t => t.type === 'hero'
       ? { type: 'hero', owner: t.owner, heroIdx: t.heroIdx }
       : { type: 'creature', inst: t.cardInstance, owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx }), {
-      damage: DAMAGE, damageType: 'creature', sourceName: CARD_NAME, hitDelay: 0,
+      damage: DAMAGE, damageType: 'creature', sourceName: CARD_NAME, hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
     });
 
     engine.log('gangster_barrage', {

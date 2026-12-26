@@ -25,12 +25,12 @@
 //  it. Detected as: any prompt routed to opp with
 //  `type === 'confirm'`, `cancellable === true`,
 //  AND EITHER `gerrymanderEligible: true` opt-in
-//  OR `showCard: <cardName>` set (the engine's
-//  standard reaction-confirm marker — covers all
-//  "Activate <reaction> in response to <event>?"
-//  prompts: target redirects, Surprise / hand
-//  reactions, pre-defeat saves, post-summon
-//  triggers, Anti Magic Enchantment, etc.). Plain
+//  OR an explicit `showCard: <cardName>` set
+//  (guards, triggers …). NIE dagegen (Entscheidung
+//  171, Spielgestalter 26.12.2026): OB der Gegner
+//  eine Reaction aus der Hand spielt oder eine
+//  Surprise aktiviert — `_handReactionWindow` bzw.
+//  `gerrymanderEligible: false` am Prompt. Plain
 //  "are you sure you want to play this card?"
 //  gates (Brilliant Idea / Haste / Healing Melody
 //  / Supply Chain / Magnetic Glove) have neither

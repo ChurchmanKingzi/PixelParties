@@ -47,6 +47,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, heldSeite } = require('./_hooks');
+const { istAngelegtesArtefakt } = require('./_equip-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 const CARD_NAME = 'Spirit of the Shattered Trident';
@@ -55,7 +56,7 @@ const TRIDENT = 'Shattered Trident, Treasure of the Deepsea';
 /** Traegt dieser Held den Dreizack? (Nach EFFEKTIVER Identitaet.) */
 function hatDreizack(engine, pi, heroIdx) {
   return (engine.cardInstances || []).some(c =>
-    c.zone === 'support' && c.owner === pi && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === heroIdx
     && !c.faceDown && (c.counters?._effectOverride || c.name) === TRIDENT);
 }
 
@@ -65,11 +66,7 @@ function ausruestungAm(engine, pi, heroIdx) {
   for (const inst of (engine.cardInstances || [])) {
     if (inst.zone !== 'support') continue;
     if (inst.owner !== pi || inst.heroIdx !== heroIdx) continue;
-    if (inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-    if (!cd || !hasCardType(cd, 'Artifact')) continue;
-    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
-    if (!engine.isEquipInZone(inst.name, inst)) continue;
+    if (!istAngelegtesArtefakt(engine, inst)) continue;   // auch ein als Artifact angelegter Hero (Shapeshifter, Initiation Ritual, Fern)
     out.push(inst);
   }
   return out;
@@ -80,7 +77,7 @@ function spiritSteht(engine, pi) {
   return (engine.cardInstances || []).some(c =>
     c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
     && (c.controller ?? c.owner) === pi
-    && !c.counters?.negated && !c.counters?.nulled);
+    && !engine.isCreatureEffectSuppressed(c));   // negiert, gefroren, betäubt …
 }
 
 /** Ist `weg` ein Artefakt an einem Helden, den `pi` kontrolliert? */
@@ -161,6 +158,7 @@ async function zahleKosten(ctx) {
       message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
       showCard: CARD_NAME,
       confirmLabel: '🔱 Delete one',
+      gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       cancelLabel: 'Use the Action',
       cancellable: true,
       ...ZusatzaktionKosten.promptFelder(engine, pi, { karte: CARD_NAME, art: 'karten', quelle: 'brett' }),
@@ -176,7 +174,7 @@ async function zahleKosten(ctx) {
   // W16e (C04-04): die Aktionsphase kennt EINE Aktion je Spieler (nicht je Held) — hat ein anderer Held
   // sie verbraucht, ist die Loeschung PFLICHT (Bauform Potion Juggler `aktionFrei`; Bonus-Aktion zaehlt als frei).
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, pi);
+  const bonusFrei = engine.bonusPlatzFuer(pi, heroIdx, ctx.cardHeroOwner ?? pi);
   const hatteAktion = gs.currentPhase === 3
     && ((ps.heroesActedThisTurn || []).length === 0 || bonusFrei);
 
@@ -186,6 +184,7 @@ async function zahleKosten(ctx) {
       message: `Delete an Artifact equipped to ${gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx]?.name || 'this Hero'} to summon this as an additional Action? Otherwise it costs the Hero's Action as usual.`,
       showCard: CARD_NAME,
       confirmLabel: '🔱 Delete one',
+      gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
       cancelLabel: 'Use the Action',
       cancellable: true,
     });
@@ -300,7 +299,10 @@ module.exports = {
       // Ab hier laeuft es: Umleitung setzen und Gold gutschreiben.
       weg._returnToHand = true;
       if (ctx._ersatzFenster) weg._heimkehrFlug = weg._heimkehrFlug || 'ersatz';   // Fenster vor dem Flug: kein Vorab-Flug zur Ablage, der Flug geht gleich vom Brett auf die Hand (ohne Funken)
-      if (gold > 0) await engine.actionGainGold(pi, gold, CARD_NAME);
+      // „and if you do, gain Gold": kann der Gegner die Rückkehr noch ersetzen (Vampire on Fire löscht die Karte), erst nach ihr und nur, wenn sie wirklich auf die Hand kam.
+      const buchen = () => engine.actionGainGold(pi, gold, CARD_NAME);
+      if (gold > 0 && engine._zugangsErsatzHoerer?.(pi)) engine.queuePostChainAction(async () => { if (weg.zone !== 'deleted' && !weg._ankhotaGeloescht) await buchen(); }, { gleichDanach: true });
+      else if (gold > 0) await buchen();
       engine.log('trident_reclaim', {
         player: ps.username, card: weg.name, gold,
       });

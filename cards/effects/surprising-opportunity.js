@@ -68,9 +68,12 @@ function waehlbar(engine, pi, inst) {
 
 /** Alle wählbaren Karten in den Support Zones des fallenden Helden, in Zonenreihenfolge. */
 function kandidaten(engine, pi, info) {
+  if (engine.handZugangGesperrt(pi)) return [];   // „add them to your hand": unter der Hand-Sperre (Kazena, Rain of Spores …) kein Angebot
   const seite = info.heroOwner, hi = info.heroIdx;
+  // Boris: Karten, die ursprünglich dem Boris-Spieler gehören, kommen nicht auf die Hand des Gegners — nicht wählbar.
+  const boris = engine.borisHidesOpponentSide(pi);
   return engine.cardInstances
-    .filter(c => c.zone === 'support' && c.heroIdx === hi && engine.physicalSide(c) === seite && waehlbar(engine, pi, c))
+    .filter(c => !(boris && engine.kartenBesitzerVon(c) !== pi) && c.zone === 'support' && c.heroIdx === hi && engine.physicalSide(c) === seite && waehlbar(engine, pi, c))
     .sort((a, b) => (a.zoneSlot ?? 0) - (b.zoneSlot ?? 0));
 }
 
@@ -119,6 +122,17 @@ async function waehle(engine, pi, info, liste) {
     const z = ziele.find(t => t.id === id);
     for (const inst of engine.gewaehlteInstanzen(z)) if (!gewaehlt.includes(inst)) gewaehlt.push(inst);
   }
+  // Ability-Stapel in einer Support Zone (Xal, Xalibur): jede Kopie ist eine Karte, der Platz lässt sich aber nur einmal anklicken — die zweite nachfragen.
+  const eine = gewaehlt.length === 1 && engine.istAbilityImSupport(gewaehlt[0]) ? gewaehlt[0] : null;
+  const zweite = eine && liste.find(c => c !== eine && c.zoneSlot === eine.zoneSlot && c.name === eine.name && !c._sparrowTrank);
+  if (zweite) {
+    const auch = await engine.promptGeneric(pi, {
+      type: 'confirm', title: CARD_NAME, showCard: eine.name,
+      message: `Add a second copy of ${eine.name} from the same Support Zone to your hand?`,
+      confirmLabel: '✨ Take both!', cancelLabel: 'Only one', cancellable: true,
+    });
+    if (engine._confirmSaidYes(auch)) gewaehlt.push(zweite);
+  }
   return gewaehlt.slice(0, MAX_KARTEN);
 }
 
@@ -147,6 +161,9 @@ module.exports = {
 
     const gewaehlt = await waehle(engine, pi, info, liste);
     if (gewaehlt.length === 0) return;
+
+    // Beide Karten verlassen die Zone auf einmal: Abilities zuerst, sonst räumt der Abgang von Xalibur sie in die Ablage, bevor sie an der Reihe sind.
+    gewaehlt.sort((a, b) => engine.istAbilityImSupport(b) - engine.istAbilityImSupport(a));
 
     const namen = [], insts = [], heroIdxs = [], slots = [];
     for (const inst of gewaehlt) {

@@ -8,8 +8,11 @@
 //  can't choose it with Attacks, Spells, or
 //  Creature effects while other Heroes are valid).
 //
-//  Cooldown: cannot be played on 2 consecutive
-//  turns. Multiple can be played in a single turn.
+//  „You cannot play "Butterfly Cloud" during your
+//  next turn." (Entscheidung 212, Spielgestalter
+//  26.12.2026): gesperrt ist die eigene nächste Runde,
+//  auch wenn die Wolke im Zug des Gegners kam (Atta).
+//  Multiple can be played in a single turn.
 //
 //  Animation: golden butterflies swarm from caster
 //  to all enemy targets before damage resolves.
@@ -23,7 +26,7 @@ module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: ein Einmal-Limit ist mit dem Beginn der Aktivierung verbraucht).
   onFizzledPlay: ({ engine, gs, pi }) => { gs.players[pi]._butterflyCloudUsedThisTurn = true; },
 
-  // Cooldown: blocked if any Butterfly Cloud was played last turn
+  // Gesperrt, wenn seit dem Beginn der letzten eigenen Runde eine gespielt wurde (Stempelwechsel zu Beginn der eigenen Runde, Engine)
   spellPlayCondition: (gs, playerIdx) => {
     const ps = gs.players[playerIdx];
     return !ps._butterflyCooldown;
@@ -37,7 +40,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || ps?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       const oppIdx = engine.opponentOf(pi);
 
@@ -57,7 +60,7 @@ module.exports = {
       }
 
       engine._broadcastEvent('butterfly_cloud_animation', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx, targets: animTargets,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx, targets: animTargets,
       });
       await engine._delay(1400);
 

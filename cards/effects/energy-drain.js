@@ -28,6 +28,9 @@
 //  Vorgabe 5.8.), Effekttext unveraendert.
 // ═══════════════════════════════════════════
 
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
+const { heldSeite } = require('./_hooks');
+
 const CARD_NAME = 'Energy Drain';
 const HEAL_AMOUNT = 100;
 
@@ -40,6 +43,19 @@ module.exports = {
     stagger: 110, flightMs: 330,
   },
 
+  /** Heilt der Spell den Nutzer nicht (volle HP, unheilbar), macht er auch keinen Schaden: komplett nutzlos, also nicht spielbar. */
+  canPlayWithHero(gs, pi, heroIdx, _cd, engine) {
+    if (!engine) return true;
+    const kreatur = kreaturAlsAnwender(engine);
+    if (kreatur) {
+      const s = kreatur.inst && anwenderHp({ _engine: engine }, {});
+      return !s || s.hp < s.max;
+    }
+    const seite = heldSeite(gs, pi, heroIdx), hero = gs.players[seite]?.heroes?.[heroIdx];
+    if (!hero?.name) return false;
+    return !engine._heroHealBlockedObj(hero) && !engine.heilungOhneWirkung(hero, pi, { name: CARD_NAME, owner: pi, heroIdx, heroOwner: seite });
+  },
+
   hooks: {
     onPlay: async (ctx) => {
       const engine = ctx._engine;
@@ -47,11 +63,12 @@ module.exports = {
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
       const hero = ctx.attachedHero || gs.players[pi]?.heroes?.[heroIdx];   // v1364: geliehener Held (Love Shot, Charme) — physische Seite
-      if (!hero || hero.hp <= 0) return;
+      if (!hero || engine.wirkerBesiegt(hero)) return;
 
       // Heilung und Schaden sind EIN Zauber: die Reaktionsfenster des Flächenschlags (`aoeHit`) laufen VOR der Heilung (`vorTreffern`) — negiert der Gegner
       // den Zauber dort (Invisibility Cloak …), bleibt auch die Heilung aus. Angekündigt wird der erwartete Schaden, getroffen mit dem gemessenen.
-      const erwartet = Math.ceil(Math.max(0, Math.min(HEAL_AMOUNT, (hero.maxHp || 0) - hero.hp)) / 2);
+      const s = anwenderHp(ctx, hero);
+      const erwartet = Math.ceil(Math.max(0, Math.min(HEAL_AMOUNT, s.max - s.hp)) / 2);
       let schon = false;
       const schlag = (damage, vorTreffern) => ctx.aoeHit({
         damage, vorTreffern,
@@ -76,6 +93,14 @@ module.exports = {
   },
 };
 
+/** HP des Anwenders: der Hero, oder die Creature, die den Spell wirkt (Demon's Gate) — ihre Heilung lenkt `rueckstossAufKreatur` auf sie um. */
+function anwenderHp(ctx, hero) {
+  const inst = kreaturAlsAnwender(ctx._engine)?.inst;
+  if (!inst) return { hp: hero.hp || 0, max: hero.maxHp || 0 };
+  const druck = (ctx._engine.getEffectiveCardData(inst) || {}).hp || 0;
+  return { hp: inst.counters.currentHp ?? druck, max: inst.counters.maxHp ?? druck };
+}
+
 /** Heilt den Wirker, misst den Zuwachs und zeigt den Blasenstrom; liefert den Schaden (die Hälfte, aufgerundet; 0 = nichts geheilt). */
 async function heilen(ctx, hero) {
       const engine = ctx._engine;
@@ -83,9 +108,9 @@ async function heilen(ctx, hero) {
       const pi = ctx.cardOwner;
       const heroIdx = ctx.cardHeroIdx;
       // 1) Heilen — und den ECHTEN Zuwachs messen.
-      const vorher = hero.hp;
+      const vorher = anwenderHp(ctx, hero).hp;
       await ctx.healHero(hero, HEAL_AMOUNT);
-      const geheilt = Math.max(0, (hero.hp || 0) - vorher);
+      const geheilt = Math.max(0, anwenderHp(ctx, hero).hp - vorher);
 
       // 2) Schaden = die Haelfte davon, aufgerundet.
       const schaden = Math.ceil(geheilt / 2);
@@ -97,9 +122,7 @@ async function heilen(ctx, hero) {
         damage: schaden,
       });
 
-      // Nichts geheilt -> nichts zu verteilen. Der Zauber ist damit
-      // wirkungslos, aber nicht ungueltig: der Kartentext verbietet
-      // das Spielen bei vollen HP nicht.
+      // Nichts geheilt (die Heilung wurde unterwegs verhindert) -> nichts zu verteilen.
       if (schaden <= 0) {
         engine.sync();
         return 0;
@@ -132,9 +155,9 @@ async function heilen(ctx, hero) {
         quellen.push({ owner: physOwner, heroIdx: hi, zoneSlot: undefined });
       }
       for (const inst of engine.cardInstances) {
-        if (inst.zone !== 'support') continue;
+        if (inst.zone !== 'support' || !engine.istTarget(inst)) continue;
         if ((inst.controller ?? inst.owner) !== oi) continue;
-        quellen.push({ owner: oi, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+        quellen.push({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
       }
 
       if (quellen.length) {

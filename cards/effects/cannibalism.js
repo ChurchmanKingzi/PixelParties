@@ -45,8 +45,7 @@ async function tryEat(ctx, deadName, deadOwnerSide) {
   const ourHero = gs.players[feld]?.heroes?.[ourHi];
   if (!ourHero?.name || ourHero.hp <= 0) return;
   // Wounded gate — Cannibalism only offers when there's HP to fill.
-  const maxHp = ourHero.maxHp ?? ourHero.hp;
-  if (ourHero.hp >= maxHp) return;
+  if (engine.heilungOhneWirkung(ourHero, ourPi, { name: 'Cannibalism', owner: ourPi, heroOwner: feld, heroIdx: ourHi })) return;
 
   // Ally gate: the dying entity must have been on OUR effective side.
   // `cardOwner` already accounts for charm/steal redirects via

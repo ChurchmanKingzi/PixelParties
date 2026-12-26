@@ -8,6 +8,7 @@
 // ═══════════════════════════════════════════
 
 const { opponentOfGs } = require('./_opp');
+const { szene, kartenZone, DOOM_MS } = require('./_film-szenen-shared');
 const CARD_NAME = 'Book of Doom';
 const DAMAGE_PER_TARGET = 50;
 
@@ -88,7 +89,7 @@ module.exports = {
     if (!engine.claimHOPT('book-of-doom', pi)) return;
 
     // Deduct gold
-    await engine._payCardCost(pi, totalCost);
+    await engine._payCardCost(pi, totalCost, { cardName: CARD_NAME });
     engine.log('gold_spend', { player: ps.username, amount: totalCost, total: ps.gold });
 
     // Map selected IDs to targets
@@ -110,8 +111,11 @@ module.exports = {
         : { type: 'creature', inst: t.cardInstance, owner: t.owner, heroIdx: t.heroIdx, slotIdx: t.slotIdx }),
       {
         damage: DAMAGE_PER_TARGET, damageType: 'other', sourceName: CARD_NAME,
-        animationType: 'explosion', animDelay: 400, hitDelay: 0,
-        surpriseCheck: false, attrappenQuelle: true,
+        hitDelay: 0, surpriseCheck: false, attrappenQuelle: true,
+        // Explosion an jedem Ziel zugleich (app-fx-146), nach allen Reaktionsfenstern; der Schaden fällt mit ihr
+        vorTreffer: ({ heroes, creatures }) => szene(engine, 'play_doom_explosions', {
+          targets: [...heroes.map(h => ({ owner: h.owner, heroIdx: h.heroIdx, zoneSlot: -1 })), ...creatures.map(c => kartenZone(engine, c)).filter(Boolean)],
+        }, DOOM_MS),
       },
     );
 

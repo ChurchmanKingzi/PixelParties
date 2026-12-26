@@ -14,7 +14,7 @@
 /**
  * @param {object} engine
  * @param {number} pi
- * @param {object} o  { cards:[{name, source, count?}], maxJeQuelle:{[quelle]:n}, minSelect=1, title, description, confirmLabel, confirmClass, cancellable=true, extra:{} }
+ * @param {object} o  { cards:[{name, source, count?}], maxJeQuelle:{[quelle]:n}, minSelect=1, verschiedeneNamen?, title, description, confirmLabel, confirmClass, cancellable=true, extra:{} }
  */
 async function pickAusQuellen(engine, pi, o) {
   let cards = o.cards || [];
@@ -45,6 +45,7 @@ async function pickAusQuellen(engine, pi, o) {
     minSelect: o.minSelect ?? 1,
     sourceMax: maxJeQuelle,
     exclusiveSources: true,
+    ...(o.verschiedeneNamen ? { distinctNames: true } : {}),
     title: o.title,
     description: o.description,
     confirmLabel: o.confirmLabel,
@@ -64,7 +65,9 @@ async function pickAusQuellen(engine, pi, o) {
   }
   if (idx.length === 0) return null;
   const quelle = cards[idx[0]].source;
-  idx = [...new Set(idx)].filter(i => cards[i].source === quelle).slice(0, maxJeQuelle[quelle] ?? 1);
+  idx = [...new Set(idx)].filter(i => cards[i].source === quelle);
+  if (o.verschiedeneNamen) idx = require('./_hooks').jeNameEinmal(idx, i => cards[i].name);   // „with different names"
+  idx = idx.slice(0, maxJeQuelle[quelle] ?? 1);
   return { source: quelle, names: idx.map(i => cards[i].name), indices: idx };
 }
 

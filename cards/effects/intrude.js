@@ -20,7 +20,7 @@ const { ziehenGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Intrude';
 
 module.exports = {
-  // Legt sich an „the user" (den wirkenden HELDEN) an: Demon's Gate (Kreatur als Wirker) darf diesen Spell nicht wirken (Ruling Al, QA-Welle 1 Nr. 34).
+  // Legt sich an „the user": den wirkenden Hero — wirkt eine Creature (Demon's Gate), ihren Wirts-Hero (Entscheidung 86).
   attachesToUser: true,
 
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -59,7 +59,7 @@ module.exports = {
     }
 
     // Must have at least 1 alive hero with a free support zone (Zusatzzonen von Flying Island nur mit Tempeste Moana)
-    if (engine) return attachmentHostsFor(gs, playerIdx, engine).length > 0;
+    if (engine) return attachmentHostsFor(gs, playerIdx, engine, { nutzer: true }).length > 0;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const hero = ps.heroes[hi];
       if (!hero?.name || hero.hp <= 0) continue;
@@ -93,7 +93,7 @@ module.exports = {
       // „Attach this Spell to the user / the Hero that uses it": NUR der
       // Caster-Held (kein anderer, auch wenn er keinen Platz hat).
       const res = await attachToHero(ctx, CARD_NAME, {
-        preferCaster: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
+        preferCaster: true, nutzer: true, heroFilter: (h, hi, side) => hi === ctx.cardHeroIdx && side === (ctx.cardHeroOwner ?? ctx.cardOwner),   // Als Vorgabe 29.9.: Seite des Nutzers
         description: 'Choose a Hero you control to attach Intrude to.',
         confirmLabel: '🕵️ Attach!', animationType: 'gold_sparkle',
       });
@@ -143,7 +143,8 @@ module.exports = {
       const deckType = ctx.deckType || 'main';
       const ps = gs.players[intrudeOwner];
       // Gesperrt ist das Mitziehen auch bei leerem eigenem Deck derselben Art.
-      const keinMitziehen = ziehenGesperrt(engine, intrudeOwner, drawCount) || !(deckType === 'potion' ? ps.potionDeck : ps.mainDeck)?.length;
+      const keinMitziehen = ziehenGesperrt(engine, intrudeOwner, drawCount) || !(deckType === 'potion' ? ps.potionDeck : ps.mainDeck)?.length
+        || (deckType === 'potion' && !!ps.potionDrawBanned);   // Pinta, Chaos-Diamond: „can never draw cards from your Potion Deck"
       if (nurZiehen && keinMitziehen) return;
 
       // Pre-check HOPT without claiming — claim only after the
@@ -187,6 +188,8 @@ module.exports = {
       });
 
       if (result.confirmed && !nurZiehen) {
+        // „you may … negate that effect": kettbar (Unguarded Gate, Stubborn Getaway) — negiert zieht der Gegner wie gewohnt, der Einsatz ist verbraucht
+        if (await engine._passivAusloesungNegiert('Intrude', intrudeOwner, ctx.cardHeroIdx, { quelle: ctx.ausloeserName ? { name: ctx.ausloeserName, owner: ctx.ausloeserBesitzer ?? drawingPlayer } : null, sourceOwner: ctx.ausloeserBesitzer ?? drawingPlayer, negiert: 'effekt' })) { engine.sync(); return; }
         // „negate that effect": der GANZE ziehende Effekt entfällt, nicht nur das Ziehen (Spielgestalter 23.12.2026; Wheels: auch der Abwurf)
         ctx.effektNegieren();
 
@@ -207,7 +210,7 @@ module.exports = {
           if (deckType === 'potion') {
             await engine.actionDrawFromPotionDeck(intrudeOwner, drawCount);
           } else {
-            await engine.actionDrawCards(intrudeOwner, drawCount, { _skipBatchHook: true });
+            await engine.actionDrawCards(intrudeOwner, drawCount);   // selbst ein Zug durch einen Effekt (The Eighth Circle of Hell …)
           }
         } finally {
           delete gs._intrudeResolving;

@@ -49,7 +49,7 @@
 //  level-/lock-check gates the bad cases.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { kreaturAlsAnwender } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Heat Wave';
 const DAMAGE    = 150;
@@ -89,7 +89,7 @@ function targetIsBurned(engine, t) {
  * actual Burn application fizzles silently inside the resolve loop
  * via `applyCreatureStatus` (which gates on `canApplyCreatureStatus`).
  * Mirrors the hero-side gates that `addHeroStatus` would hit
- * (immune / charmed / burn_immune).
+ * (charmed / burn_immune; `immune` nach Freeze/Stun hält Burn nicht ab).
  */
 function targetCanBeBurned(engine, t, quelle = null) {
   if (t.type === 'hero') {
@@ -97,7 +97,6 @@ function targetCanBeBurned(engine, t, quelle = null) {
     if (!hero?.name || hero.hp <= 0) return false;
     if (hero.statuses?.burned) return false; // Already — not "can-be-newly".
     if (engine.statusSchutzAufgehoben?.('burned', hero)) return true;   // 23.10. Tearing Mountain: kein Schutz verhindert Burn
-    if (hero.statuses?.immune) return false;
     // Charme schuetzt nur in seiner Auspraegung (Styx: gar nicht).
     if (hero.statuses?.charmed && engine._charmBlocksFrom(hero, quelle)) return false;
     if (hero.statuses?.burn_immune) return false;
@@ -116,25 +115,24 @@ function targetCanBeBurned(engine, t, quelle = null) {
  */
 function collectTargets(engine, pi, casterHeroIdx) {
   const gs = engine.gs;
-  const cardDB = engine._getCardDB();
   const targets = [];
-  for (let tpi = 0; tpi < engine.playerCount(); tpi++) {
+  const kreatur = casterHeroIdx >= 0 ? kreaturAlsAnwender(engine) : null;   // Demon's Gate wirkt: ausgenommen ist sie, nicht ihr Wirts-Hero
+  for (const tpi of engine.seitenFolge()) {
     const ps = gs.players[tpi];
     if (!ps) continue;
     // Heroes
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
       const h = ps.heroes[hi];
       if (!h?.name || h.hp <= 0) continue;
-      if (tpi === pi && hi === casterHeroIdx) continue; // Skip caster
+      if (tpi === pi && hi === casterHeroIdx && !kreatur) continue; // Skip caster
       targets.push({ type: 'hero', owner: tpi, heroIdx: hi });
     }
     // Creatures — je Kontrolleur genau einmal (Styx 28.9.: das alte
     // Oder-Muster zaehlte gestohlene/seitenfremde doppelt).
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== tpi || inst.zone !== 'support') continue;
-      if (inst.faceDown) continue;
-      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (inst.faceDown || (kreatur && inst === kreatur.inst)) continue;
+      if (!engine.istTarget(inst)) continue;
       targets.push({
         type: 'creature',
         owner: engine.physicalSide(inst),
@@ -334,11 +332,19 @@ module.exports = {
       await engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
         damage: DAMAGE, damageType: 'destruction_spell', sourceName: CARD_NAME,
         istFlaeche: !idaEinzel, hitDelay: 0, bilderGespielt: true,
+        // Redirecting Aura (Spielgestalter 24.12.2026): der umgelenkte Treffer richtet sich nach dem NEUEN Ziel — war es vor diesem Zauber schon verbrannt, nimmt es dafür 150.
+        umgeleiteterBetrag: (neu) => {
+          const i = targets.findIndex(t => (neu.hero ? t.type === 'hero' && t.owner === neu.owner && t.heroIdx === neu.heroIdx : t.type !== 'hero' && t.inst.id === neu.inst?.id));
+          return i >= 0 ? ziele[i].amount : 0;
+        },
         ...(idaEinzel ? { surpriseCheck: false, postTargetCheck: false } : {}),
-        wirkung: async () => {
+        wirkung: async ({ heroes, creatures }) => {
+          // Redirecting Aura: wer nicht mehr in der Trefferliste steht (umgelenkt), brennt nicht.
+          const trifft = (t) => t.type !== 'hero' ? creatures.some(c => c.id === t.inst.id)
+            : (heroes.some(h => h.owner === t.owner && h.heroIdx === t.heroIdx) || !!gs.players[t.owner]?.heroes?.[t.heroIdx]?.statuses?.shielded);
           for (let i = 0; i < targets.length; i++) {
             const t = targets[i];
-            if (preBurned[i] || !targetCanBeBurned(engine, t, pi)) continue;
+            if (preBurned[i] || !trifft(t) || !targetCanBeBurned(engine, t, pi)) continue;
             if (t.type === 'hero') {
               await engine.addHeroStatus(t.owner, t.heroIdx, 'burned', {
                 permanent: true, appliedBy: pi, _skipReactionCheck: true,

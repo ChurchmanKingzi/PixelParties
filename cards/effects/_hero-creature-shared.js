@@ -320,19 +320,20 @@ async function entfernen(engine, seite, heroIdx, opts = {}) {
   const besitzer = inst ? (inst.originalOwner ?? inst.owner) : seite;
   if (inst) {
     await engine.runHooks('onCardLeaveZone', {
-      _onlyCard: inst, leavingCard: inst, fromZone: 'support', toZone: 'deleted', fromOwner: seite, fromHeroIdx: heroIdx, fromZoneSlot: -1, _skipReactionCheck: true,
+      card: inst, leavingCard: inst, fromZone: 'support', toZone: 'deleted', fromOwner: seite, fromHeroIdx: heroIdx, fromZoneSlot: -1, _skipReactionCheck: true,   // an alle Zuhörer: „leaves the board" (Non-Fungible Monkee)
     });
   }
-  if (inst) engine._untrackCard(inst.id);
   maxHpZurueck(engine, hero);
   delete hero.heldKreatur;
   engine._broadcastEvent('play_zone_animation', { type: 'hero_creature_off', owner: seite, heroIdx, zoneSlot: -1, duration: 900 });
+  const heim = !!inst && await engine.heimkehrEinloesen(inst, { seite, heroIdx, slot: -1, von: 'hero' });   // Homecoming: auf die Hand statt gelöscht
+  if (inst) engine._untrackCard(inst.id);
   const bps = gs.players[besitzer];
-  if (bps) {
+  if (bps && !heim) {
     engine.legeInStapel(bps, 'deleted', name);
     engine._pileFlight(besitzer, name, 'hero', 'deleted', { fromHeroIdx: heroIdx, ...(seite !== besitzer ? { fromOwner: seite } : {}) });
   }
-  engine.log('hero_creature_deleted', { hero: hero.name, creature: name, reason: opts.grund || 'turn_end' });
+  if (!heim) engine.log('hero_creature_deleted', { hero: hero.name, creature: name, reason: opts.grund || 'turn_end' });
   engine.sync();
   return true;
 }
@@ -346,8 +347,9 @@ async function zugendeAufraeumen(engine) {
     const wirt = gs.players[m.seite]?.heroes?.[m.heroIdx];
     if (wirt?.heldKreatur?.instId === inst.id) continue;
     try {
-      await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, leavingCard: inst, fromZone: 'support', toZone: 'deleted', fromOwner: m.seite, fromHeroIdx: m.heroIdx, fromZoneSlot: -1, _skipReactionCheck: true });
+      await engine.runHooks('onCardLeaveZone', { card: inst, leavingCard: inst, fromZone: 'support', toZone: 'deleted', fromOwner: m.seite, fromHeroIdx: m.heroIdx, fromZoneSlot: -1, _skipReactionCheck: true });
     } catch (err) { console.error('[HeldKreatur] Waise:', err && err.message); }
+    if (await engine.heimkehrEinloesen(inst, { seite: m.seite, heroIdx: m.heroIdx, slot: -1, von: 'hero' })) continue;
     engine._untrackCard(inst.id);
     const besitzer = gs.players[inst.originalOwner ?? inst.owner];
     if (besitzer) engine.legeInStapel(besitzer, 'deleted', inst.name);

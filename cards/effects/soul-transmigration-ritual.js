@@ -78,17 +78,11 @@ function waehlbareHelden(engine, pi) {
     const h = engine.gs.players[owner]?.heroes?.[heroIdx];
     if (!h?.name || h.hp > 0) continue;
     // v1466: volle Heilung — bei 0 max HP kein Ziel (s. _revive-shared).
-    // v1467: „healing its HP completely" — nicht heilbare Helden auch nicht.
     if (!engine.canReviveHero(h, { heilt: true })) continue;
     if (engine._isHeroSpellProtected?.(h, CARD_NAME)) continue;
     out.push({ id, owner, heroIdx });
   }
   return out;
-}
-
-/** Aktuelles Level eines Opferkandidaten (Grundlevel + Aenderungen). */
-function aktuellesLevel(c) {
-  return (c?.level || 0) + (c?.inst?.counters?.level || 0); // stufe-ok: Kreatur, kein Spell (Opfer-Kreaturen)
 }
 
 const FADEN_MS = 1500;
@@ -116,7 +110,7 @@ async function faedenZiehen(engine, heldSeite, heroIdx, gewaehlt) {
 function opferSpec(ziel) {
   return {
     minCount: OPFER, maxCount: OPFER,
-    filter: c => c.hasLevel && aktuellesLevel(c) === 0,   // Artifact Creatures haben kein Level (Als Ruling 9.10.)
+    filter: c => c.hasLevel && c.level === 0,   // aktuelle Stufe (`getSacrificableCreatures`); Artifact Creatures haben kein Level (Als Ruling 9.10.)   // stufe-ok: Kreatur (Opferkandidat)
     showFilteredAsIneligible: true,
     title: `${CARD_NAME} — Sacrifice`,
     description: `Sacrifice ${OPFER} level 0 Creatures you control to perform the ritual.`,
@@ -194,7 +188,7 @@ module.exports = {
         id: k.id, type: 'hero', owner: k.owner, heroIdx: k.heroIdx,
         cardName: gs.players[k.owner].heroes[k.heroIdx].name,
       }));
-      const wahl = await engine.promptEffectTarget(pi, ziele, {
+      const wahl = await engine.promptEffectTarget(pi, engine.belebungsHinweise(ziele), {
         title: CARD_NAME,
         description: 'Choose a defeated Hero you control to revive with full HP.',
         confirmLabel: '🕯️ Revive!',
@@ -222,7 +216,7 @@ module.exports = {
       }
       const ok = await engine.actionReviveHero(ziel.owner, ziel.heroIdx, held.maxHp || 0, {
         source: CARD_NAME, animationType: 'undead_revival', animDelay: 900,
-        heilt: true,   // v1467
+        heilt: true, sourceOwner: pi,   // v1467
       });
       if (!ok) {
         engine.log('soul_transmigration_fizzle', { player: ps.username, reason: 'revive_failed' });

@@ -47,6 +47,7 @@ module.exports = {
   // normale Beschwörung ohne Aufdecken. Bezahlt eine Gewährung/Bonusaktion oder sperrt Duigno Zusatzaktionen: keine Frage.
   freiwilligeZusatzaktion: true,
   kostenVorFenster: true,   // W4b: der Preis fällt vor dem Reaktionsfenster und bleibt bezahlt, wenn die Beschwörung negiert wird
+  canSummon: (ctx) => !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME),   // Anzeige: die zweite Kopie ist ausgegraut
   async beforeSummon(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;

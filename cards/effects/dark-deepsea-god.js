@@ -65,8 +65,9 @@
 //      no valid tribute set is available.
 // ═══════════════════════════════════════════
 
-const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
+const { hasNumericCreatureLevel } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
+const { szene, kartenZone, TENTAKEL_MS } = require('./_film-szenen-shared');
 const { returnSupportCreatureToHand, fireReturnedBatch } = require('./_deepsea-shared');
 
 const CARD_NAME = 'Dark Deepsea God';
@@ -85,6 +86,7 @@ const MANIFEST_HALF_MS = 1250;
 const SACRIFICE_SPEC = {
   minCount: 2,
   minSumLevel: 4,
+  originalLevels: true,  // „combined ORIGINAL levels": die Engine zählt die gedruckte Stufe, nicht die aktuelle
   returnsToHand: true,   // W16b: Tribut = Rückgabe auf die Hand, kein Besiegen — geliehene (`_stealImmortal`) Kreaturen bleiben zulässig
 };
 
@@ -96,7 +98,7 @@ const _tributZugOk = (inst, turn) => (inst?.turnPlayed || 0) !== turn || !!loadC
 
 function _collectTributeCandidates(engine, playerIdx, selfId) {
   if (engine.handZugangGesperrt(playerIdx)) return [];   // „returning … to your hand": unter einer Hand-Sperre nicht bezahlbar
-  let cs = engine.getSacrificableCreatures(playerIdx);
+  let cs = engine.getSacrificableCreatures(playerIdx, { auchUnbesiegbare: true });
   if (selfId != null) cs = cs.filter(c => c.inst.id !== selfId);
   // W5a (A02-37, Al 14.10.2026: „Auch geliehene Creatures sollen sogar möglich sein!"): eine GELIEHENE Kreatur (Succubus & Co.)
   // darf als Tribut dienen; sie geht auf die Hand des Spielers („returning … to your hand"), bleibt aber Eigentum ihres Besitzers.
@@ -108,14 +110,12 @@ function _collectTributeCandidates(engine, playerIdx, selfId) {
   cs = cs.filter(c => _tributZugOk(c.inst, currentTurn));
   // Der Tribut zaehlt Levels zusammen — Artifact Creatures haben keins (Als Ruling 9.10.).
   cs = cs.filter(c => hasNumericCreatureLevel(engine.getEffectiveCardData(c.inst) || engine._getCardDB()[c.inst.name]));
-  return cs;
+  return cs.map(c => ({ ...c, level: c.originalLevel }));   // „combined ORIGINAL levels": die gedruckte Stufe, nicht die aktuelle   // stufe-ok: Kreatur (Tribut)
 }
 
 /**
- * Styx 28.9.: geliehene Helden der Gegenspalte. Darf DDG im Platz dieses
- * Tributs landen? Eigene Spalte: immer (wie bisher). Gegenspalte: nur,
- * wenn `pi` den Helden dort gerade kontrolliert — sonst wuerde DDG ueber
- * einen fremden Helden beschworen.
+ * Darf DDG im Platz dieses Tributs landen? Spielgestalter 24.12.2026: Deepsea-Creatures sind Hero-unabhängig — jede Zone, die der Tribut leert,
+ * egal wer den Hero dort führt (hebt W22a „nur der aktuelle Kontrolleur" für ihn auf).
  */
 function _landingAllowed(engine, pi, inst, verfuegbar) {
   if (!inst) return false;
@@ -126,15 +126,11 @@ function _landingAllowed(engine, pi, inst, verfuegbar) {
   // zurück: eine Zone ist Landeplatz, wenn ALLE ihre Insassen zurückgegeben werden — `verfuegbar` = Set der Instanz-IDs, die zurückgegeben
   // werden können (alle Tribut-Kandidaten) bzw. werden (die gewählten).
   // Das Zonen-Array zählt (wie bisher): so viele zurückgebbare Kreaturen wie Karten in der Zone müssen dort stehen.
-  const zonenKarten = engine.gs?.players?.[inst.owner]?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
+  const zonenKarten = engine.gs?.players?.[engine.physicalSide(inst)]?.supportZones?.[inst.heroIdx]?.[inst.zoneSlot];
   if (!Array.isArray(zonenKarten) || zonenKarten.length === 0) return false;
-  const gedeckt = engine.zoneInsassen(inst.owner, inst.heroIdx, inst.zoneSlot).filter(c => verfuegbar.has(c.id)).length;
+  const gedeckt = engine.zoneInsassen(engine.physicalSide(inst), inst.heroIdx, inst.zoneSlot).filter(c => verfuegbar.has(c.id)).length;
   if (gedeckt < zonenKarten.length) return false;
-  // ★ W22a (Al, 20.10.2026, „Hero you control": „Nur der aktuelle Kontrolleur, inklusive eines temporären Kontrolleurs"): der Landeplatz gehört einem Helden, den `pi`
-  // KONTROLLIERT — auch in der eigenen Spalte (`heroSideOf` ≠ `pi` bei einem an den Gegner abgegebenen eigenen Helden, temporär wie dauerhaft: dem Besitzer wird die
-  // Zone nicht angeboten; vorher bot sie DDG an und bei dauerhafter Abgabe verwarf `actionPlaceCreature` die Landung, nachdem die Tribute schon zurückgegeben waren).
-  const hero = engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
-  return engine.heroSideOf(inst.owner, hero) === pi;
+  return true;
 }
 
 /**
@@ -164,7 +160,6 @@ async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
   const oi = engine.opponentOf(pi);
   const ops = gs.players[oi];
   if (!ops) return;
-  const cardDB = engine._getCardDB();
 
   // Collect all targets up front so the post-target hand-reaction
   // window can fire ONCE with the full hero+creature list (Sculpture
@@ -180,8 +175,7 @@ async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
     if ((inst.controller ?? inst.owner) !== oi) continue;
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
-    const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     creatureEntries.push({
       inst, amount: DAMAGE, type: 'creature',
       source: sourceInst, sourceOwner: pi, canBeNegated: true,
@@ -194,9 +188,14 @@ async function _fireAoEAsSource(engine, pi, sourceInst, isCopy) {
     ...heroTargetsList.map(ht => ({ type: 'hero', owner: ht.owner, heroIdx: ht.heroIdx })),
     ...creatureEntries.map(e => ({ type: 'creature', inst: e.inst })),
   ], {
-    damage: DAMAGE, damageType: 'creature', sourceName: 'Dark Deepsea God', hitDelay: 0,
+    damage: DAMAGE, damageType: 'creature', sourceName: 'Dark Deepsea God', hitDelay: 0, istFlaeche: true,   // Fläche ohne Zielwahl: Redirecting Aura darf je Treffer fragen
     surpriseCheck: false,
     trefferOpts: { sourceOwner: pi, canBeNegated: true },
+    // Grüne Tentakel neben jedem Ziel (app-fx-146), nach allen Reaktionsfenstern; der Schaden fällt mit ihrem Schlag
+    vorTreffer: ({ heroes, creatures }) => szene(engine, 'play_god_tentacles', {
+      from: kartenZone(engine, sourceInst),
+      targets: [...heroes.map(h => ({ owner: h.owner, heroIdx: h.heroIdx, zoneSlot: -1 })), ...creatures.map(c => kartenZone(engine, c)).filter(Boolean)],
+    }, TENTAKEL_MS),
   });
 
   engine.log('dark_deepsea_god_awakened', {
@@ -277,7 +276,7 @@ async function _zahleTribut(ctx) {
   // ── Step 1: pick the tribute set ─────────
   const targets = [];
   for (const c of candidates) {
-    const id = `equip-${c.inst.owner}-${c.inst.heroIdx}-${c.inst.zoneSlot}`;
+    const id = `equip-${engine.physicalSide(c.inst)}-${c.inst.heroIdx}-${c.inst.zoneSlot}`;
     const da = targets.find(t => t.id === id);
     if (da) {
       // W19a: ein Alice-Stapel (mehrere Karten in EINER Zone) ist EIN Ziel (der Client klickt Zonen): Anklicken gibt alle seine Kreaturen zurück.
@@ -287,7 +286,7 @@ async function _zahleTribut(ctx) {
     }
     targets.push({
       id,
-      type: 'equip', owner: c.inst.owner,
+      type: 'equip', owner: engine.physicalSide(c.inst),
       heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot,
       cardName: c.cardName, cardInstance: c.inst, _insts: [c.inst],
       _meta: { level: c.level || 0, maxHp: c.maxHp || 0 },   // stufe-ok: Kreatur (Tribut), Anzeige
@@ -306,9 +305,10 @@ async function _zahleTribut(ctx) {
       confirmLabel: '🌊 Confirm Tribute',
       confirmClass: 'btn-danger',
       cancellable: true, cpuZahlt: feste,
+      ignoreUntargetable: true,   // „by returning …", kein „choose": Thicket nimmt die Creature nicht aus (Spielgestalter 24.12.2026)
       maxTotal: targets.length,
       minRequired: hatStapel ? 1 : SACRIFICE_SPEC.minCount,   // W19a: ein Stapel-Ziel zaehlt fuer mehrere Kreaturen (unten nachgeprueft)
-      minSumLevel: SACRIFICE_SPEC.minSumLevel,
+      minSumLevel: SACRIFICE_SPEC.minSumLevel, genauNoetig: true,
     });
     if (!picked || picked.length < 1) return false;
 
@@ -334,8 +334,6 @@ async function _zahleTribut(ctx) {
   }
 
   // ── Step 2: pick DDG's placement slot (one of the tribute slots) ──
-  // Styx 28.9.: geliehene Helden der Gegenspalte — Landeplatz auf der
-  // Gegenspalte nur ueber einen Helden, den `pi` kontrolliert.
   // W19a: eine Zone mit mehreren Karten (Alice) ist Landeplatz, wenn alle ihre Insassen gewaehlt sind (einmal je Zone anbieten).
   const gewaehlteIds = new Set(chosenInsts.map(i => i.id));
   const zones = [];
@@ -433,6 +431,7 @@ module.exports = {
   // evaluateState liest minCount/minSumLevel jeder Handkarte und belohnt
   // Board-Zustände Richtung Erfüllung. Jede künftige Opfer-Karte, die
   // ihre Spec so exportiert, wird automatisch mitgeplant.
+  waehltPlatzSelbst: true,   // „placing it into one of their Support Zones": wer ihn legt (Reincarnation), fragt nicht nach einer Zone
   sacrificeSpec: SACRIFICE_SPEC,
 
   // DDG's text is "tribute 2+ Creatures NOT summoned this turn (sum-
@@ -447,7 +446,7 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(ctx.cardOwner, {
       ...SACRIFICE_SPEC,
-      filter: (c) => _tributZugOk(c.inst, turn),
+      filter: (c) => c.hasLevel && _tributZugOk(c.inst, turn),
     }, ctx.card?.id);
   },
 
@@ -455,28 +454,26 @@ module.exports = {
     const turn = engine.gs?.turn || 0;
     return engine.canSatisfySacrifice(pi, {
       ...SACRIFICE_SPEC,
-      filter: (c) => _tributZugOk(c.inst, turn),
+      filter: (c) => c.hasLevel && _tributZugOk(c.inst, turn),
     }, null)
       && (() => { const cs = _collectTributeCandidates(engine, pi, null); const ids = new Set(cs.map(c => c.inst.id)); return cs.some(c => _landingAllowed(engine, pi, c.inst, ids)); })();   // W17a/W19a: es muss eine freiwerdende Zone geben
   },
 
-  // Styx 28.9.: geliehene Helden der Gegenspalte. `heroOwner` = physische
-  // Seite des Zielplatzes; ein Platz auf der Gegenspalte zaehlt nur, wenn
-  // `pi` den Helden dort kontrolliert (`_landingAllowed`).
-  canPlaceOnOccupiedSlot: (gs, pi, heroIdx, slotIdx, engine, heroOwner = pi) => {
+  // `heroOwner` = physische Seite des Zielplatzes; heldenunabhängig wie der Tausch der übrigen Deepseas.
+  canPlaceOnOccupiedSlot: Object.assign((gs, pi, heroIdx, slotIdx, engine, heroOwner = pi) => {
     const cands = _collectTributeCandidates(engine, pi, null);
     const ids = new Set(cands.map(c => c.inst.id));
-    return cands.some(c => c.inst.owner === heroOwner
+    return cands.some(c => engine.physicalSide(c.inst) === heroOwner
       && c.inst.heroIdx === heroIdx && c.inst.zoneSlot === slotIdx
       && _landingAllowed(engine, pi, c.inst, ids));
-  },
+  }, { heldenUnabhaengig: true }),
   getBouncePlacementTargets: (gs, pi, engine) => {
     const cands = _collectTributeCandidates(engine, pi, null);
     const ids = new Set(cands.map(c => c.inst.id));
     const out = [];
     for (const c of cands) {
       if (!_landingAllowed(engine, pi, c.inst, ids)) continue;
-      const z = { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, ...(c.inst.owner !== pi ? { owner: c.inst.owner } : {}) };
+      const z = { heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, ...(engine.physicalSide(c.inst) !== pi ? { owner: engine.physicalSide(c.inst) } : {}) };
       if (!out.some(o => o.heroIdx === z.heroIdx && o.slotIdx === z.slotIdx && (o.owner ?? pi) === (z.owner ?? pi))) out.push(z);   // W19a: ein Alice-Stapel nur einmal
     }
     return out;
@@ -524,7 +521,7 @@ module.exports = {
     const zonePick = { heroIdx: kosten.heroIdx, slotIdx: kosten.slotIdx };
     const landSeite = kosten.landSeite;
     const chosenTargetsNamen = kosten.tributed;
-    const sperren = () => { if (kosten.lockSummonsAfter) ps.summonLocked = true; };   // Infected Squirrel: erst nach der eigenen Landung
+    const sperren = () => { if (kosten.lockSummonsAfter) ps.summonLocked = true; };   // Infected Squirrel: ab der eigenen Landung (Entscheidung 201, Spielgestalter 26.12.2026)
 
     // ── Step 4: start the manifest, then wait to the midpoint ───────
     engine._broadcastEvent('dark_deepsea_god_manifest', { owner: pi });
@@ -536,7 +533,7 @@ module.exports = {
       source: 'external',
       sourceName: CARD_NAME,
       animationType: 'none',
-      fireHooks: true,
+      fireHooks: true, heldenUnabhaengig: true, _vorHooks: sperren,
       ...(landSeite !== pi ? { heldSeite: landSeite } : {}),   // Styx 28.9.
     });
     if (!result) { sperren(); return false; }
@@ -548,7 +545,6 @@ module.exports = {
     await _fireAoEAsSource(engine, pi, result.inst, /*isCopy*/ false);
 
     // ── Step 9: server skips summonCreature ─────────────────────────
-    sperren();
     ps._placementConsumedByCard = CARD_NAME;
     engine.log('ddg_summon', {
       player: ps.username,

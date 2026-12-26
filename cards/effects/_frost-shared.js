@@ -35,26 +35,25 @@ function gegnerZiele(engine, oi) {
     if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // "all targets": Tokens/Artifact Creatures zaehlen (Als Sweep 9.10.)
-    // `owner` = physische Seite (fuer Animationen): gestohlene Kreaturen
-    // bleiben beim Besitzer stehen, dauerhaft versetzte beim Kontrolleur.
-    const seite = inst.stolenBy != null ? inst.owner : (inst.controller ?? inst.owner);
-    out.push({ type: 'creature', owner: seite, inst, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, name: inst.name });
+    out.push({ type: 'creature', owner: engine.physicalSide(inst),   // Brettseite (Animationen, Reaktionsfenster)
+      inst, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, name: inst.name });
   }
   return out;
 }
 
 // `festesZiel`: das Ziel steht fest (Vergeltung gegen den Angreifer, Heart of Ice) —
 // Submerged/Stealth & Co. („solange es andere Ziele gibt") schuetzen dann nicht (Als Ruling 9.10.).
+// Mehrere Runden an einem schon Gefrorenen: der längere Frost gilt (Entscheidung 183, Spielgestalter 26.12.2026).
 async function einfrieren(engine, ziel, { dauer = 1, appliedBy = -1, source = null, festesZiel = false } = {}) {
   const gs = engine.gs;
   if (ziel.type === 'hero') {
     const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
     if (!h?.name || h.hp <= 0) return false;
-    await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'frozen', { duration: dauer, appliedBy, source, ...(festesZiel ? { festesZiel: true } : {}) });
+    await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'frozen', { duration: dauer, renew: dauer > 1, appliedBy, source, ...(festesZiel ? { festesZiel: true } : {}) });
     return !!getrageneStatus(h).frozen;
   }
   if (!ziel.inst || ziel.inst.zone !== 'support') return false;
-  const ok = await engine.applyCreatureStatus(ziel.inst, 'frozen', { sourceOwner: appliedBy, duration: dauer, source });
+  const ok = await engine.applyCreatureStatus(ziel.inst, 'frozen', { sourceOwner: appliedBy, duration: dauer, renew: dauer > 1, source });
   return ok !== false && !!ziel.inst.counters?.frozen;
 }
 
@@ -81,14 +80,14 @@ async function frostVerlaengern(engine, ziel, plus, { sourceOwner, source } = {}
 function alleGefrorenen(engine) {
   const gs = engine.gs;
   const out = [];
-  for (let p = 0; p < (gs.players || []).length; p++) {
+  for (const p of engine.seitenFolge()) {
     const helden = gs.players[p]?.heroes || [];
     for (let hi = 0; hi < helden.length; hi++) {
       const h = helden[hi];
       if (h?.name && h.hp > 0 && getrageneStatus(h).frozen) out.push({ type: 'hero', owner: p, heroIdx: hi, slotIdx: -1, obj: h, name: h.name });
     }
   }
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.instanzenNachSeiten()) {
     if (inst.zone !== 'support' || inst.faceDown || !inst.counters?.frozen) continue;
     if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);

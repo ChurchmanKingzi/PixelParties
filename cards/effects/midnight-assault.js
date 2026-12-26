@@ -60,18 +60,14 @@ function ziele(engine, wirker = null) {
     heroes.forEach((h, hi) => {
       if (!h?.name || h.hp <= 0) return;
       const t = { id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: h.name };
-      if ((h.hp > HELD_HP_GRENZE && !h.heldKreatur) || !erreicht(h)) t.ineligible = true;   // „any Creature": Hulijing, solange sie eine Creature ist, ohne HP-Grenze
+      if ((wirker && wirker.seite === pi && wirker.heroIdx === hi)   // der Angreifer ist kein Ziel seiner Attack
+        || (h.hp > HELD_HP_GRENZE && !h.heldKreatur) || !erreicht(h)) t.ineligible = true;   // „any Creature": Hulijing, solange sie eine Creature ist, ohne HP-Grenze
       out.push(t);
     });
   }
   for (const inst of engine.cardInstances) {
-    if (!istKreatur(engine, inst)) continue;
-    const seite = inst.controller ?? inst.owner;
-    out.push({
-      id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
-      owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot,
-      cardName: inst.name, cardInstance: inst, ...(erreicht(inst) ? {} : { ineligible: true }),
-    });
+    if (inst.zone !== 'support' || inst.faceDown || !engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // Puppets: „can still be chosen like" eine Creature
+    out.push({ ...engine.kreaturZiel(inst), ...(erreicht(inst) ? {} : { ineligible: true }) });   // Adresse = Brettseite, auch unter übernommenen Heroes
   }
   return out;
 }
@@ -89,9 +85,13 @@ function hoechstesKreaturLevel(engine, pi) {
 module.exports = {
   // Als Ruling (Al 28.10.): diese Attack richtet nie Schaden an (besiegt statt Schaden) — Schadens-Pfeile und Magic Topaz sind an ihr nicht ankettbar (`_arrows-shared`: `arrowTriggerCondition`).
   dealsNoAttackDamage: true,
+  zielwahlIstTreffer: true,   // die eine Wahl dieser Attack IST ihr Ziel (Definitely not Andras, Niehts „same target")
+  gegenZielMoeglich: (engine, { heroIdx, feld, ziel }) => ziele(engine, { seite: feld, heroIdx }).some(t => t.id === ziel.id && !t.ineligible),
 
   activeIn: ['hand'],
+  // Blinded: nur eigene Ziele — ohne eigenes besiegbares Ziel grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi, seite, heroIdx }) => ziele(engine, { seite, heroIdx }).some(t => !t.ineligible && engine.zielSeite(t, t.owner) === pi),
   opponentCannotReact: true,   // Kettenfenster der Karte selbst (Engine)
   cannotBeNegated: true,       // Brett-Waechter / Spell-Schilde (Engine); auch Future Tech Doomsday Bomb am eigenen Helden zündet nicht (Spielgestalter 22.12.2026: „Assault gewinnt hier")
 
@@ -104,12 +104,13 @@ module.exports = {
 
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
-    return !eng || ziele(eng).some(t => !t.ineligible);
+    return !eng || ziele(eng).some(t => !t.ineligible && (!t.cardInstance || eng.kreaturWaehlbarMit(t.cardInstance, pi, CARD_NAME)));   // Thicket & Co.: nicht wählbar
   },
 
   canPlayWithHero(gs, pi, heroIdx, cardData, engine) {
     const eng = engine || gs._engineRef;
-    return !eng || ziele(eng, { seite: eng.heldSeiteFuer(pi, heroIdx), heroIdx }).some(t => !t.ineligible);
+    const seite = eng?.heldSeiteFuer(pi, heroIdx);
+    return !eng || ziele(eng, { seite, heroIdx }).some(t => !t.ineligible && (!t.cardInstance || eng.kreaturWaehlbarMit(t.cardInstance, pi, CARD_NAME, heroIdx, seite)));
   },
 
   hooks: {
@@ -131,6 +132,7 @@ module.exports = {
           // Abbruch legt die Karte zurueck auf die Hand (`_spellCancelled`,
           // Wächter check-spell-cancel). Vor der Wahl ist nichts sichtbar.
           cancellable: true, maxTotal: 1, minRequired: 1,
+          trefferWahl: true, zweitListe: () => ziele(engine, { seite: ctx.cardHeroOwner ?? pi, heroIdx }),
         });
         if (!gewaehlt || gewaehlt.length === 0) { gs._spellCancelled = true; return; }
         const ziel = kandidaten.find(t => t.id === gewaehlt[0] && !t.ineligible);
@@ -154,7 +156,7 @@ module.exports = {
         } else {
           const inst = ziel.cardInstance;
           if (!inst || inst.zone !== 'support') return;
-          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME, heldQuelle: quelle });
+          await engine.actionDestroyCard(quelle, inst, { unaufhaltsam: true, sourceOwner: pi, sourceName: CARD_NAME, heldQuelle: quelle, meldeTreffer: true });
           engine.log('midnight_assault', { player: gs.players[pi]?.username, target: inst.name, defeated: inst.zone !== 'support' });
         }
         engine.sync();

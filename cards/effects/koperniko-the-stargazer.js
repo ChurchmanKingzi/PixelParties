@@ -39,7 +39,7 @@
 //  angefasst, solange keine Karte gewaehlt wurde.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
+const { hasCardType, sameCardName } = require('./_hooks');
 
 const CARD_NAME = 'Koperniko, the Stargazer';
 const HOPT_KEY = 'koperniko-stargazer';
@@ -72,7 +72,7 @@ async function zusatzSuche(engine, pi, heroIdx, tally, feld = pi) {
   // Kandidaten: anderer Name, passende Spezifikation.
   const zaehler = {};
   for (const n of ps.mainDeck) {
-    if (n === schon) continue;                          // „different name\"
+    if (sameCardName(n, schon)) continue;                          // „different name\"
     const cd = cardDB[n];
     if (!cd) continue;
     if (spec.filter && !spec.filter(cd, n)) continue;
@@ -130,6 +130,7 @@ async function pruefeUndBiete(ctx) {
 
   const tally = engine._deckAddTally;
   if (!tally || tally.pi !== pi) return;
+  if (tally.gesperrt) { engine._deckAddTally = null; return; }   // Idol of Crestina: in dieser Resource Phase keine Effekte (Nr. 101) — auch nicht nachgeholt, wenn die Meldung erst danach kommt
   // W16f (H02-30): „when an Artifact or Spell allows you…" — eine Buchung aus einem früheren Zug oder von einer Quelle, die weder
   // Spell/Attack noch Artifact ist (Kreatur, Held, Ability: Hell Fox …), gehört nicht zum gerade aufgelösten Zauber/Artefakt.
   {

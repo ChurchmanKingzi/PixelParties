@@ -29,7 +29,18 @@ module.exports = {
     onPlay: async (ctx) => {
       if (ctx.cardZone !== 'hand') return;
       if (ctx.playedCard?.id !== ctx.card.id) return;
-      await ctx._engine.placeArea(ctx.cardOwner, ctx.card);
+      const engine = ctx._engine;
+      // Energy Aura: ein Vergifteter wäre ab jetzt betroffen („cannot be healed") — sie fängt das ab, für ihn gelten diese Stables nicht (Entscheidung 240, Spielgestalter 26.12.2026)
+      if (!engine.spielerIstVonAreasAusgenommen(ctx.cardOwner)) {
+        for (const [seite, ps] of engine.gs.players.entries()) for (const [hi, h] of (ps.heroes || []).entries()) if (h?.statuses?.poisoned) await engine.areaSchildFaengtAb(seite, hi, ctx.card);
+      }
+      await engine.placeArea(ctx.cardOwner, ctx.card);
+    },
+
+    // … ebenso, wer erst später Poisoned wird
+    onStatusApplied: async (ctx) => {
+      if (ctx.cardZone !== 'area' || (ctx.statusName || ctx.status) !== 'poisoned' || ctx.heroOwner == null || !ctx.target?.statuses?.poisoned) return;
+      await ctx._engine.areaSchildFaengtAb(ctx.heroOwner, ctx.heroIdx, ctx.card);
     },
   },
 };

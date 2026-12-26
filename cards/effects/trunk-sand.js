@@ -18,9 +18,11 @@
 //     alle drei Schadenswege durchlaufen, und nur bei Schaden > 0.
 //     Ein weggedrueckter Treffer loest die Blendung also NICHT.
 //
-//     ★ Die Reihenfolge hier ist entscheidend: erst Schaden, DANN
-//     blenden. Andersherum haette der eigene Treffer die Blendung im
-//     selben Atemzug wieder abgeraeumt.
+//     ★ Die Reihenfolge hier ist entscheidend: erst der HP-Abzug, DANN
+//     blenden (`nachTreffer`) — sonst raeumte der eigene Treffer die
+//     Blendung im selben Atemzug wieder ab. Und beides VOR den „takes
+//     damage"-Ausloesern des Ziels: Salt Shark waehlt schon geblendet
+//     (Spielgestalter-Entscheidung 82).
 //
 //  ③ EIGENER STATUS `blinded_hit`, nicht `blinded` (Als Befund 14.9.).
 //     Ein Statusobjekt kann nur EINE Endbedingung tragen — die zweite
@@ -121,12 +123,17 @@ module.exports = {
       });
       await engine._delay(300);
 
-      // ── Schaden ZUERST ─────────────────────────────────────────────
+      const blenden = async (ziel) => {
+        const opts = { source: CARD_NAME, untilDamaged: true };
+        if (ziel.zone === undefined) await engine.addHeroStatus(tgtOwner, tgtHeroIdx, 'blinded_hit', { ...opts, appliedBy: pi, animationType: 'sand_burst' });
+        else if (await engine.applyCreatureStatus(ziel, 'blinded_hit', { ...opts, sourceOwner: pi })) engine.log('blind', { target: ziel.name, by: CARD_NAME, type: 'creature' });
+      };
+
       let dealt = 0, damageCancelled = false;
       if (target.type === 'hero') {
         const th = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
         if (th && th.hp > 0) {
-          const r = await engine.actionDealDamage(attackSource, th, finalDmg, 'attack');
+          const r = await engine.actionDealDamage(attackSource, th, finalDmg, 'attack', { nachTreffer: blenden });
           dealt = r?.dealt || 0;
           damageCancelled = !!r?.cancelled;
         }
@@ -137,7 +144,7 @@ module.exports = {
         if (inst) {
           const r = await engine.actionDealCreatureDamage(
             attackSource, inst, finalDmg, 'attack',
-            { sourceOwner: pi, canBeNegated: true },
+            { sourceOwner: pi, canBeNegated: true, nachTreffer: blenden },
           );
           dealt = r?.dealt || 0;
           damageCancelled = !!r?.cancelled;
@@ -151,31 +158,6 @@ module.exports = {
         engine.log('trunk_sand_rider_skipped', { reason: 'damage_cancelled' });
         engine.sync();
         return;
-      }
-
-      // ── DANN blenden ───────────────────────────────────────────────
-      if (target.type === 'hero') {
-        const th = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
-        if (th && th.hp > 0) {
-          await engine.addHeroStatus(tgtOwner, tgtHeroIdx, 'blinded_hit', {
-            appliedBy: pi,
-            source: CARD_NAME,
-            untilDamaged: true,
-            animationType: 'sand_burst',
-          });
-        }
-      } else {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === tgtOwner && c.zone === 'support'
-          && c.heroIdx === tgtHeroIdx && c.zoneSlot === target.slotIdx);
-        if (inst && inst.zone === 'support') {
-          const applied = await engine.applyCreatureStatus(inst, 'blinded_hit', {
-            sourceOwner: pi,
-            source: CARD_NAME,
-            untilDamaged: true,
-          });
-          if (applied) engine.log('blind', { target: inst.name, by: CARD_NAME, type: 'creature' });
-        }
       }
 
       engine.log('trunk_sand', {

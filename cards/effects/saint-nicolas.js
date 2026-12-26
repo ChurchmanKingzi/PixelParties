@@ -36,19 +36,18 @@
 //          stays in the player's hand at this
 //          point — no transfer yet.
 //
-//       c. `commitHeroActionCost` (action performed,
-//          even if negated — ruling 23.12.2026)
-//          OR `refundHeroActionCost` (action
-//          cancelled): the engine
-//          calls the appropriate one from
-//          doPlaySpell / doPlayCreature /
-//          doActivateAbility after the action's
-//          outcome is known. Commit transfers the
-//          escrowed Potion to opp's hand
-//          (concurrent with the action's
-//          animations); refund just clears the
-//          escrow marker, leaving the Potion in
-//          hand.
+//       c. `commitHeroActionCost` transfers the
+//          escrowed Potion to opp's hand BEFORE the
+//          action resolves (Spielgestalter
+//          26.12.2026, like Santa Klaus): once the
+//          card is shown to the opponent and can no
+//          longer be cancelled, resp. right before a
+//          Creature lands. The engine drives this
+//          (`_gewirkt-preis-shared.js`); a negated
+//          action still pays (ruling 23.12.2026).
+//          `refundHeroActionCost` (action cancelled)
+//          just clears the escrow marker, leaving
+//          the Potion in hand.
 //
 //  Tactical loop: opp uses a Potion → my Saint
 //  Nicolas's aura redirects it to my hand → I
@@ -97,11 +96,11 @@ function _gegnerKannAnnehmen(engine, gs, ps) {
  * `canPerformAction` gate (zero-length → block Actions) and the
  * pay-cost picker (one entry → auto-mark, multiple → prompt).
  */
-function _potionIndicesInHand(ps, cardDB) {
+function _potionIndicesInHand(ps, cardDB, engine) {
   const out = [];
   for (let i = 0; i < (ps.hand || []).length; i++) {
     const cd = cardDB[ps.hand[i]];
-    if (cd?.cardType === 'Potion') out.push(i);
+    if (cd?.cardType === 'Potion' && !engine?._istAufloesendeHandkarte?.(ps, i)) out.push(i);   // die gerade gespielte Potion (Monster in a Bottle) ist keine Handkarte mehr
   }
   // Schon versprochene Potions (Aktion in einer Aktion: Coffee, Learning …) zählen nicht noch einmal.
   for (let e = ps._stNicolasEscrow; e; e = e.vorher) {
@@ -161,6 +160,8 @@ function _einsZurueck(ps) {
 
 module.exports = {
   activeIn: ['hero'],
+  // Zuletzt: er ersetzt nur das LÖSCHEN („instead of being deleted") — wer die Potion vorher nehmen darf (Sparrow, Biomancy), wird immer erst gefragt, egal wer links steht.
+  hookPriority: { afterPotionUsed: -100 },
   potionsToOpponentHand: true,   // Fahne fuer `engine._potionAuraAktiv` (Gegnerhand-Sperre: keine Traenke, solange die Aura steht)
 
   /**
@@ -187,7 +188,7 @@ module.exports = {
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();
-    return _potionIndicesInHand(ps, db).length > 0;
+    return _potionIndicesInHand(ps, db, engine).length > 0;
   },
 
   /**
@@ -205,7 +206,7 @@ module.exports = {
     if (!ps) return true;
     if (!_gegnerKannAnnehmen(engine, gs, ps)) return false;   // W7b (H03-14)
     const db = engine._getCardDB();
-    return _potionIndicesInHand(ps, db).length > 0;
+    return _potionIndicesInHand(ps, db, engine).length > 0;
   },
 
   /**
@@ -215,8 +216,9 @@ module.exports = {
    * (marked in hand) but not yet transferred.
    *
    * Returns false on player cancel → engine refuses the action.
-   * Returns true on commit → engine resolves the action, then calls
-   * commitHeroActionCost (success) or refundHeroActionCost (failure).
+   * Returns 'gemerkt' (true when nothing is owed) → the engine calls
+   * commitHeroActionCost before the action resolves, or
+   * refundHeroActionCost if it is cancelled first.
    */
   async payHeroActionCost(ctx) {
     const engine = ctx._engine;
@@ -228,7 +230,7 @@ module.exports = {
     // Stale escrow from an earlier turn — wipe it. One of THIS turn belongs
     // to the outer action still resolving (`vorher`) and stays committed.
     while (ps._stNicolasEscrow && ps._stNicolasEscrow.turn !== engine.gs.turn) _clearEscrow(engine, pi);
-    const indices = _potionIndicesInHand(ps, cardDB);
+    const indices = _potionIndicesInHand(ps, cardDB, engine);
     if (indices.length === 0) return false; // shouldn't reach here past canPerformAction
 
     let chosenIdx;
@@ -246,7 +248,7 @@ module.exports = {
         // action's success to it, so the eligible Potions glow and
         // pulse to draw the eye. Client reads the flag in app-board.
         highlightStyle: 'urgent',
-        cancellable: true,
+        cancellable: !ctx.pflicht,   // `pflicht`: die Action ist schon geschehen (Beschwörung per Effekt), nur noch die Wahl der Potion
         cancelLabel: 'Cancel Action',
       });
       if (!result || result.cancelled || result.handIndex == null) return false;
@@ -273,15 +275,13 @@ module.exports = {
       vorher: ps._stNicolasEscrow || null,
     };
     engine.sync();
-    return true;
+    return 'gemerkt';   // etwas versprochen: die Engine uebergibt es vor der Wirkung (`true` = nichts zu zahlen)
   },
 
   /**
-   * Phase c-success — action resolved. Transfer the escrowed Potion
-   * to opp's hand. The transfer's pile-flight animation runs while
-   * the action's downstream hooks / animations are still finishing,
-   * so the visual reads as "Potion changes hands as the action
-   * resolves" (concurrent, not strictly atomic).
+   * Phase c — transfer the escrowed Potion to opp's hand. Called once
+   * the action is committed and BEFORE it resolves; its steps and
+   * animations wait until the Potion has arrived.
    */
   async commitHeroActionCost(ctx) {
     const engine = ctx._engine;
@@ -365,7 +365,7 @@ module.exports = {
       if (!tgtPs) return;
       if (tgtPs.handLocked) return;
 
-      const ausStapel = !!ctx._reaktion || ctx.fromHandIndex === -1;   // als Reaktion gespielt bzw. selbst-räumend (Elixir of Quickness): die Potion liegt schon im Gelöscht-Stapel
+      const ausStapel = !!ctx._reaktion || !!ctx.imStapel || ctx.fromHandIndex === -1;   // Sparrow/Biomancy haben sie für ihre Frage schon sichtbar abgelegt, als Reaktion gespielt bzw. selbst-räumend (Elixir of Quickness): die Potion liegt schon im Gelöscht-Stapel
       const handIdx = tgtPs.hand.length;
       await engine.handZugangFenster(tgtPs, ctx.potionName, { source: CARD_NAME, ohneInstanz: true });
       try { engine._autoRevealOnEnterHand?.(tgtPi, handIdx, ctx.potionName); } catch {}

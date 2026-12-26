@@ -11,7 +11,7 @@
 //  (`casterIsTarget`): er muss die Karte wirken können (Magic Arts Lv3, lebend, nicht Frozen/Stunned/Negated). Die Quelle muss ein Attack oder Spell sein (oder als einer zählen). Keine Abwurfkosten.
 //
 //  ── Wirkung ───────────────────────────────────────────────────────────
-//  1. `{ negated: true }` — der Treffer entfällt (wie bei Escape; „cannot be negated"-Schaden geht trotzdem durch, die Karte ist dann verbraucht).
+//  1. `{ negated: true }` — der Treffer entfällt (wie bei Escape), auch „cannot be negated"-Schaden (Nr. 92).
 //  2. „Then": ALLE Karten in den Support Zones des Helden (Creatures, Equips/Artifacts, Attachments, Abilities in Support Zones — alles, auch Karten der anderen Seite) verlassen das Brett über den
 //     Baustein `bounceToDeck` (Tengu Windstorm/Expedition): kein Tod, `onCardLeaveZone` feuert (Equip-Verlust, Homecoming-Fenster …), jede Karte kehrt in das Deck ihres BESITZERS zurück (gestohlene
 //     Karten zum Eigentümer). TOKENS können im Deck nicht existieren: sie verschwinden aus dem Spiel (`tokenAbgang`, Puppet Tokens …). Karten, die nicht bewegt werden dürfen (`immovable`), bleiben.
@@ -36,6 +36,9 @@ module.exports = {
   isPreDamageReaction: true,
   firesOnDefeat: true,        // „would be defeated": auch Insta-Kills (Hand of Death & Co.)
   casterIsTarget: true,       // der gefährdete Held wirkt
+  /** No Retreat!: mischt Karten der eigenen Brettseite ins Deck, solange in den Support Zones des Wirkers etwas liegt, das ins Deck kann (Tokens und Unbewegliches nicht). */
+  shufflesIntoDeckIf: (gs, seite, engine, glied) => engine.cardInstances.some(c => c.zone === 'support' && c.heroIdx === glied.casterHeroIdx && engine.physicalSide(c) === seite
+    && !c.counters?.immovable && !engine.isTokenCard(c) && !engine.isOmniImmune?.(c, glied.owner)),
 
   preDamageCondition(gs, ownerIdx, engine, target, heroIdx, source, amount, type) {
     if (!(amount > 0)) return false;
@@ -50,6 +53,8 @@ module.exports = {
     if (!engine.heroMeetsLevelReq(seite, heroIdx, eigen, seite !== ownerIdx ? { levelSourcePi: ownerIdx } : undefined)) return false;
     return true;
   },
+
+  negiertKarteAmZiel: true,   // „negate all effects … on that Hero (including damage)": auch unnegierbarer Schaden (Nr. 92)
 
   async preDamageResolve(engine, ownerIdx, target, heroIdx, source) {
     const seite = engine._findHeroOwner(target);
@@ -66,7 +71,8 @@ module.exports = {
       if (c.counters?.immovable || engine.isOmniImmune?.(c, ownerIdx)) continue;
       insts.push(c);
     }
-    insts.sort((a, b) => a.zoneSlot - b.zoneSlot);
+    // Abilities zuerst: der Abgang von Xalibur räumte sie sonst in die Ablage, bevor sie an der Reihe sind.
+    insts.sort((a, b) => engine.istAbilityImSupport(b) - engine.istAbilityImSupport(a) || a.zoneSlot - b.zoneSlot);
     const eigenesGesperrt = engine.shuffleBackIntoOwnDeckBlocked(ownerIdx);   // Hatusbal beim Gegner: Karten des Wirkers bleiben liegen, die Negation gilt trotzdem
     let zurueck = 0;                                                          // ins eigene Deck gemischt (Hatusbals Bonus)
     // „Negate all effects that Attack or Spell would have on that Hero": gilt für die GANZE Auflösung, auch für weitere Treffer derselben Karte (Future Tech Barrage, Kirin Firebreath …)
@@ -80,6 +86,7 @@ module.exports = {
       const besitzer = engine.kartenBesitzerVon(inst);
       const token = engine.isTokenCard(inst);
       if (eigenesGesperrt && !token && besitzer === ownerIdx) continue;
+      if (await engine._checkCdMovementHandReactions(inst, { name: CARD_NAME, owner: ownerIdx }, 'move')) continue;   // Cosmic Malfunction
       if (!(await engine.kreaturBetroffen(inst, 'move', { name: CARD_NAME, owner: ownerIdx }, { sourceOwner: ownerIdx, detail: 'to_deck' }))) continue;   // Cool Rescuer Monia & Co. (Equips u. Ä. fragen nicht)
       if (inst.zone !== 'support') continue;
       const ok = await bounceToDeck(engine, inst, 'top', CARD_NAME, { flightStyle: null, delayMs: 150, flightSfx: 'draw', landSfx: 'placement', sourceOwner: ownerIdx });

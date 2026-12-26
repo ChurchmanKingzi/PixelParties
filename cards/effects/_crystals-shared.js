@@ -171,6 +171,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
       // Ein FREMDES `negated` nicht überschreiben; liegt unser Kristall-`negated` schon, bleibt es.
       if (aktuell) continue;
       if (!hero.statuses) hero.statuses = {};
+      const warStumm = !!engine._isHeroEffectSilenced?.(seite, hi);
       // engine-direkt-ok: Dauer-Abgleich der Hand-Karte (`sourceBound`); Tore oben (Karian, Status-Immunitäten, Light Ball, Kontroll-Schutz)
       hero.statuses.negated = {
         _byWeakeningCrystal: true,
@@ -182,6 +183,7 @@ function refreshWeakeningCrystalNegation(engine, opts = {}) {
         appliedTurn: engine.gs?.turn ?? 0,
       };
       engine._heldenStatusVerursacher(hero.statuses.negated, { appliedBy: kontrolleur, source: 'Weakening Crystal' });   // v1399: eigene Hand → selbst verursacht
+      engine.statusMelden?.(seite, hi, 'negated', { source: 'Weakening Crystal', appliedBy: kontrolleur, warStumm });   // „counts as a negative status effect" (Fiona)
       neuAngelegt[kontrolleur]++;
     }
   }
@@ -258,7 +260,8 @@ function applyRustingCrystalCostMultiplier(gs, pi, cardName, baseCost, engine, o
 /**
  * Treacherous Crystal eligibility gate. True iff `victimPi` currently
  * holds a Treacherous Crystal in hand AND Big Gwen Guard isn't
- * suppressing self-reveal Crystal effects on the victim's side. Used
+ * suppressing self-reveal Crystal effects on the victim's side AND no
+ * Boris on the victim's side forbids taking control. Used
  * by the client-side pulse + click affordance and by the server-side
  * trigger handler to validate the click.
  */
@@ -268,6 +271,7 @@ function isTreacherousLent(engine, activatorPi, victimPi) {
   if (!ps) return false;
   if (!(ps.hand || []).includes(TREACHEROUS_CRYSTAL)) return false;
   if (selfRevealEffectsSuppressed(engine, victimPi)) return false;
+  if (engine.isBorisBlocked({ takesControlOfTargets: true }, activatorPi)) return false;   // Boris: „cannot activate effects that would take control of any targets you control"
   return true;
 }
 
@@ -287,7 +291,37 @@ function manaAbsorbingHandSpellLevelOffset(engine, pi) {
   return kopien;
 }
 
+/**
+ * Spielgestalter 25.12.2026 (Nr. 108): unter Big Gwen Guard ruhen ALLE Effekte der durch sich selbst aufgedeckten Handkarten, auch nützliche. Senkt eine solche Karte ihre EIGENE Handstufe
+ * (Embodiment of Aeterna, Great Vanguard Demon), bucht sie das hier: der Betrag steht zusätzlich in `ps._handEigenSenkung` und wird, solange Big Gwen Guard liegt, aus dem Handrabatt genommen
+ * (`eigeneSenkungenAbgleichen`, bei jedem `sync`). @returns false = der Effekt ruht gerade, nichts gesenkt.
+ */
+function eigeneSenkung(engine, pi, idx, um = 1) {
+  if (selfRevealEffectsSuppressed(engine, pi)) return false;
+  const ps = engine.gs.players[pi];
+  for (const f of ['_handLevelOffsetsTransient', '_handEigenSenkung']) if (!ps[f]) ps[f] = {};
+  ps._handLevelOffsetsTransient[idx] = (ps._handLevelOffsetsTransient[idx] || 0) - um;
+  ps._handEigenSenkung[idx] = (ps._handEigenSenkung[idx] || 0) + um;
+  return true;
+}
+function eigeneSenkungenAbgleichen(engine) {
+  (engine?.gs?.players || []).forEach((ps, pi) => {
+    const map = ps?._handEigenSenkung;
+    if (!map || Object.keys(map).length === 0) return;
+    const ruht = selfRevealEffectsSuppressed(engine, pi);
+    if (!ps._handEigenRuht) ps._handEigenRuht = {};
+    if (!ps._handLevelOffsetsTransient) ps._handLevelOffsetsTransient = {};
+    for (const k of Object.keys(map)) {
+      if (!!ps._handEigenRuht[k] === ruht) continue;
+      ps._handLevelOffsetsTransient[k] = (ps._handLevelOffsetsTransient[k] || 0) + (ruht ? map[k] : -map[k]);
+      if (ruht) ps._handEigenRuht[k] = true; else delete ps._handEigenRuht[k];
+    }
+  });
+}
+
 module.exports = {
+  eigeneSenkung,
+  eigeneSenkungenAbgleichen,
   BIG_GWEN_GUARD,
   WEAKENING_CRYSTAL,
   DISTRACTING_CRYSTAL,

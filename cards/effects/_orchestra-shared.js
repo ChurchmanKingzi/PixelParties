@@ -38,6 +38,7 @@ function isEquipArtifact(cd) {
 function equipDestinations(engine, pi, cardName, opts = {}) {
   const sides = opts.sides || [pi];
   const out = [];
+  if (engine.anlegenGesperrt(pi, cardName)) return out;   // „You can only play 1 … per game" (Smug Coin), Boomerang: ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
   const platz = (side, hi) => {
     const ps = engine.gs.players[side];
     // Darion: bei einem Helden mit Equip-Stapel ist der Stapel der einzige Platz fuer ein Equip.
@@ -57,6 +58,7 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
       if (sides.length === 1 && side === pi && opts.uebernommene !== false && engine.heroSideOf && engine.heroSideOf(side, hero) !== pi) continue;
       // Als Vorgabe 29.9.: tot/Frozen/Uebernahme ohne `ausruesten` (Charme) sperrt.
       if (!heroCanBeEquipped(hero)) continue;
+      if (!opts.ohneWahl && engine.heldUnwaehlbar(side, hi)) continue;   // Jack nach einem Hero-Kill; `ohneWahl`: „to this Hero" (Darion) wählt keinen
       if (!engine.canEquipCardToHero(cardName, side, hi)) continue;
       platz(side, hi);
     }
@@ -65,6 +67,7 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
   // dazu uebernommene Helden der Gegenseite mit Recht `ausruesten`.
   if (sides.length === 1 && sides[0] === pi && opts.uebernommene !== false) {
     for (const { physOwner, heroIdx } of (engine.fremdAusruestHelden?.(pi) || [])) {
+      if (!opts.ohneWahl && engine.heldUnwaehlbar(physOwner, heroIdx)) continue;
       if (!engine.canEquipCardToHero(cardName, physOwner, heroIdx)) continue;
       platz(physOwner, heroIdx);
     }
@@ -72,11 +75,48 @@ function equipDestinations(engine, pi, cardName, opts = {}) {
   return out;
 }
 
+/** `fn()` mit dem Stand, als läge `cardName` schon auf `platz` — für Fragen nach dem Platz weiterer Equips (Einmal-Grenzen je Hero, Darions Stapel). Synchron, danach alles wie vorher. */
+function alsLaegeEs(engine, cardName, platz, fn) {
+  const ps = engine.gs.players[platz.side], muster = engine.cardInstances[0];
+  const zone = ps.supportZones[platz.heroIdx]?.[platz.slotIdx];
+  if (!zone || !muster) return fn();
+  const probe = new muster.constructor(cardName, platz.side, 'support', platz.heroIdx, platz.slotIdx);
+  zone.push(cardName);   // engine-direkt-ok: reine Probe, im finally zurückgesetzt
+  engine.cardInstances.push(probe);
+  try { return fn(); }
+  finally { zone.pop(); engine.cardInstances = engine.cardInstances.filter(c => c !== probe); }   // engine-direkt-ok: Rücksetzen der Probe
+}
+
+/** Je Hero ein Platz: gleichwertige freie Zonen desselben Heroes unterscheiden sich für die Zuordnung nicht. */
+const jeHeld = (plaetze) => plaetze.filter((p, i) => plaetze.findIndex(q => q.side === p.side && q.heroIdx === p.heroIdx) === i);
+
+/**
+ * Kommen ALLE diese (verschieden benannten) Equips unter, jedes dort, wo es normalerweise angelegt werden darf (`engine.handEquipPlaetze`: „a Hero you control", Gegner-Heroes, gesperrte
+ * Zonen, Zusatzzonen, Darions Stapel)? Sucht eine Zuordnung samt Reihenfolge — die Karten schließen sich über Einmal-Grenzen und den Platz gegenseitig aus.
+ */
+function kommenAlleUnter(engine, pi, namen) {
+  if (namen.length === 0) return true;
+  const wo = namen.map(n => jeHeld(engine.handEquipPlaetze(pi, n)));
+  if (wo.some(p => p.length === 0)) return false;
+  return namen.some((n, i) => {
+    const rest = namen.filter((_, j) => j !== i);
+    return rest.length === 0 || wo[i].some(p => alsLaegeEs(engine, n, p, () => kommenAlleUnter(engine, pi, rest)));
+  });
+}
+
+/** Die Plätze für `cardName`, nach denen auch alle in `rest` noch unterkommen. */
+function plaetzeMitRest(engine, pi, cardName, rest) {
+  const alle = engine.handEquipPlaetze(pi, cardName);
+  if (rest.length === 0) return alle;
+  const gut = jeHeld(alle).filter(p => alsLaegeEs(engine, cardName, p, () => kommenAlleUnter(engine, pi, rest)));
+  return alle.filter(p => gut.some(g => g.side === p.side && g.heroIdx === p.heroIdx));
+}
+
 async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, slotIdx, opts = {}) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const hps = gs.players[ownerOfHero];
-  if (!ps || !hps) return null;
+  if (!ps || !hps || engine.artifactAnlegenGesperrt(pi, cardName)) return null;
   const from = opts.from || 'hand';
   // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): „aus der Hand“ = Hand zuerst, dann benutzbarer Vorrat.
   let vorratQ = null;
@@ -99,16 +139,18 @@ async function equipArtifactToHero(engine, pi, cardName, ownerOfHero, heroIdx, s
   if (!opts.resistanzGeprueft && await engine.heroNonDamageEffectBlocked(ownerOfHero, heroIdx, 'equip', { sourceOwner: pi, source: opts.source })) { opts.blockiert = true; return null; }
   if (from === 'discard' && !(await engine._discardOutAllowed(pi, opts))) return null;
   if (vorratQ) engine._rxAbgang(ps, vorratQ); else if (from !== 'genommen') pool.splice(idx, 1);
-  if (from === 'deck') engine._broadcastEvent('deck_search_add', { cardName, playerIdx: pi });
+  if (from === 'deck') { engine.shuffleDeck(pi, 'main'); engine._broadcastEvent('deck_search_add', { cardName, playerIdx: pi }); }   // im Deck gesucht: danach gemischt (Q176)
   engine.zoneEinsetzen(hps, heroIdx, slotIdx, cardName);
   // Als Vorgabe 29.9.: an einen UEBERNOMMENEN Helden wie beim Handweg —
   // Instanz auf der Brettseite, Karte gehoert `pi` (dient dem Kontrolleur).
   // Sonst (Orchester an einen echten Gegnerhelden) das alte Modell.
-  const _kontrolliert = ownerOfHero !== pi && !!engine.darfFremdAusruesten?.(pi, ownerOfHero, heroIdx);
+  // Ebenso, wenn die Karte GESPIELT wird (`opts.alsSpiel`: Experimentation, Sky Archeologist …): dann liegt sie wie von der Hand beim Gastgeber.
+  const _kontrolliert = ownerOfHero !== pi && (!!opts.alsSpiel || !!engine.darfFremdAusruesten?.(pi, ownerOfHero, heroIdx));
   const inst = engine._trackCard(cardName, _kontrolliert ? ownerOfHero : pi, 'support', heroIdx, slotIdx);
   if (_kontrolliert) inst.originalOwner = pi;
   else if (ownerOfHero !== pi) inst.controller = ownerOfHero;
   inst.turnPlayed = gs.turn || 0;
+  engine.einmalProSpielStempeln(pi, cardName);
   engine.log('equip_placed', {
     card: cardName, player: ps.username, hero: hps.heroes[heroIdx]?.name, from, source: opts.source || null,
   });
@@ -142,9 +184,10 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   const leaving = ctx.leavingCard || ctx.card;
   if (!inst || !leaving || leaving.id !== inst.id) return null;   // nur die EIGENE Instanz
   if (ctx.fromZone !== 'support') return null;
-  if (ctx.toZone && ctx.toZone !== 'discard') return null;   // Heldentod-Abbau traegt kein toZone → Discard
-  if (inst.faceDown) return null;
+  if ((ctx.toZone && ctx.toZone !== 'discard') || inst._returnToHand) return null;   // Heldentod-Abbau traegt kein toZone → Discard; auf die Hand umgeleitet: nie in der Ablage
+  if (inst.faceDown || inst._negiertAbgang) return null;   // `_negiertAbgang`: Crash Landing hat das Artifact negiert
   const engine = ctx._engine;
+  if (require('./wildur-the-shining-coolness').wildurUmgelenkt(engine, engine.kartenBesitzerVon(inst), inst.name, inst.id)) return null;   // auf den Coolness Stack gelegt, nicht „sent to the discard pile"
   const heroIdx = ctx.fromHeroIdx ?? inst.heroIdx;
   // Unter Moana ist das Instrument eine Creature: es gilt der Kontrolleur der CREATURE, auch wenn ihr Held inzwischen jemand anderem gehört (Spielgestalter 23.12.2026).
   const alsCreature = !!inst.counters?._moanaCreature;
@@ -158,4 +201,4 @@ function instrumentDiscardTrigger(ctx, cardName, hoptKey) {
   return { pi: du, heroIdx, heroOwner };
 }
 
-module.exports = { isEquipArtifact, equipDestinations, equipArtifactToHero, instrumentDiscardTrigger };
+module.exports = { isEquipArtifact, equipDestinations, equipArtifactToHero, kommenAlleUnter, plaetzeMitRest, instrumentDiscardTrigger };

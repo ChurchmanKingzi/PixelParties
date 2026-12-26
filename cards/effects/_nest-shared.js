@@ -92,7 +92,7 @@ function coveringInstance(engine, nestInst) {
   const id = nestInst?.counters?._nestCoverId;
   if (!id) return null;
   const inst = engine.cardInstances.find(c => c.id === id);
-  if (!inst || inst.zone !== ZONES.SUPPORT) return null;
+  if (!inst || (inst.zone !== ZONES.SUPPORT && inst.zone !== ZONES.NESTED)) return null;   // NESTED: das aufgelegte Nest ist selbst wieder verdeckt
   if (inst.heroIdx !== nestInst.heroIdx || inst.zoneSlot !== nestInst.zoneSlot) return null;
   // Brettseite, nicht Kontrolleur: ein geliehenes/gestohlenes Nest liegt auf der Seite seines Besitzers (C03-04).
   if (engine.physicalSide(inst) !== engine.physicalSide(nestInst)) return null;
@@ -222,6 +222,7 @@ function surfaceOnDeparture(engine, departingInst) {
   const nestInst = engine.cardInstances.find(c =>
     c.zone === ZONES.NESTED && c.counters?._nestCoverId === departingInst.id);
   if (!nestInst) return false;
+  if (departingInst.counters) delete departingInst.counters._nestedUnder;   // sie nimmt die Marke nicht an ihren neuen Platz mit
   return surface(engine, nestInst, { by: 'departure' });
 }
 
@@ -269,7 +270,12 @@ async function deleteWithoutDefeat(engine, inst, opts = {}) {
   // Fluges ein leeres Feld zu zeigen.
   surfaceOnDeparture(engine, inst);
 
-  engine._broadcastEvent('play_pile_transfer', {
+  // Homecoming fragt VOR dem Flug: angenommen fliegt die Karte gleich auf die Hand (`heimkehrEinloesen` unten).
+  await engine._checkCreatureLeftBoardHandReactions(inst, {
+    fromOwner: pi, fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot, toZone: 'deleted',
+    ...(typeof opts.sourceOwner === 'number' ? { source: { name: opts.source, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),
+  });
+  if (!inst._returnToHand) engine._broadcastEvent('play_pile_transfer', {
     owner: inst.originalOwner ?? inst.owner,
     fromOwner: pi, toOwner: inst.originalOwner ?? inst.owner,
     cardName: name, from: 'support', to: 'deleted',
@@ -277,19 +283,20 @@ async function deleteWithoutDefeat(engine, inst, opts = {}) {
   });
 
   await engine.runHooks('onCardLeaveZone', {
-    _onlyCard: inst, card: inst, leavingCard: inst,
+    card: inst, leavingCard: inst,   // an alle Zuhörer: „leaves the board" (Non-Fungible Monkee, Elven Rider)
     fromZone: 'support', fromOwner: pi,
     fromHeroIdx: heroIdx, fromZoneSlot: zoneSlot,
-    toZone: 'deleted',
+    toZone: inst._returnToHand ? 'hand' : 'deleted',
     ...(typeof opts.sourceOwner === 'number' ? { source: { name: opts.source, owner: opts.sourceOwner }, sourceOwner: opts.sourceOwner } : {}),   // Verursacher (`entferntVon`: Shroomasaur, Bluff)
     _skipReactionCheck: true,
   });
 
+  const heim = await engine.heimkehrEinloesen(inst, { seite: pi, heroIdx, slot: zoneSlot });
   engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
 
   // Rettungsfenster ZWISCHEN Quellentfernung und Stapel — so schreibt
   // es `_tryBeforeDelete` vor.
-  const gerettet = await engine._tryBeforeDelete(name, inst.originalOwner ?? inst.owner, {
+  const gerettet = heim || await engine._tryBeforeDelete(name, inst.originalOwner ?? inst.owner, {
     fromZone: 'support', fromInstance: inst, source: opts.source || null,
   });
   if (!gerettet) {

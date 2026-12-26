@@ -45,9 +45,8 @@ module.exports = {
     impact: { type: 'heal_sparkle' }, impactMs: 260,
   },
 
-  // BORIS-SPERRE (Klausel 2): uebernimmt die Kontrolle ueber ein gegnerisches Ziel
-  // Solange der Gegner einen wirksamen Boris hat, ist diese Karte
-  // gar nicht erst aktivierbar. Siehe engine.borisBlockIdx.
+  // BORIS (Klausel 2): uebernimmt die Kontrolle ueber ein gegnerisches Ziel. Gesperrt ist nur der Einsatz-Effekt (`onPlay` fragt selbst), nie die
+  // Beschwörung der Creature („cannot activate effects that would take control").
   takesControlOfTargets: true,
 
   requiresTarget: true,
@@ -68,6 +67,11 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
 
+      if (engine.isBorisBlocked({ takesControlOfTargets: true }, pi)) {
+        await engine.borisGreiftEin(pi, { art: 'control', quelle: CARD_NAME });
+        return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
+      }
+
       const target = await ctx.promptDamageTarget({
         side: 'enemy', types: ['hero', 'creature'],
         title: CARD_NAME,
@@ -82,7 +86,7 @@ module.exports = {
       if (!target) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
       if (target.type === 'hero') {
-        const ok = engine.actionStealHero(pi, target.owner, target.heroIdx, { sourceName: CARD_NAME });
+        const ok = await engine.actionStealHeroGefragt(pi, target.owner, target.heroIdx, { sourceName: CARD_NAME });
         if (ok) {
           // Al, QA-Welle 1 Nr. 18: Succubus schützt vor Schaden/Besiegen (Text), NICHT vor negativen Status
           // (der `charmed`-Status trug bisher die Status-Immunität von Charme Lv3 mit) — Marke `nurSchadenSchutz`.

@@ -91,6 +91,7 @@ module.exports = {
 async function fireSkullDamage(ctx, deleted) {
   // Only fire from hand-driven removals.
   if (!ctx._fromHand) return;
+  if (ctx._handLimitRegel) return;   // „through an effect": der Regel-Abwurf des Handlimits am Zugende ist keiner (wie Glass of Marbles)
   // Identify the JUST-removed inst (sibling Skull Necklaces already
   // in the destination pile would otherwise fire too, since this
   // listener's `activeIn` includes 'discard' / 'deleted').
@@ -161,14 +162,13 @@ async function fireSkullDamage(ctx, deleted) {
         const slot = (tps.supportZones[hi] || [])[si] || [];
         if (slot.length === 0) continue;
         const inst = engine.cardInstances.find(c =>
-          c.owner === pIdx && c.zone === 'support'
+          c.zone === 'support' && engine.physicalSide(c) === pIdx
           && c.heroIdx === hi && c.zoneSlot === si,
         );
         if (!inst || inst.faceDown) continue;
         const cardDB = engine._getCardDB();
         const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-        const { hasCardType } = require('./_hooks');
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         targets.push({
           id: `equip-${pIdx}-${hi}-${si}`, type: 'equip',
           owner: pIdx, heroIdx: hi, slotIdx: si,

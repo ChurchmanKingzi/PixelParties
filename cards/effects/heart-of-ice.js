@@ -18,6 +18,8 @@
 //  ③ „any Creature hitting it with its effect": Schaden am Traeger, dessen
 //     Quelle eine Creature auf dem Brett ist (`afterDamage`) — diese
 //     Creature friert ein. Attacks laufen ueber ②, nicht doppelt.
+//     Auch ohne Schaden: ein Status ihres Effekts (Burning Skeleton) zählt als
+//     Treffer (Spielgestalter 25.12.2026).
 //  Einfrieren ueber `_frost-shared` (Immunitaeten greifen), 1 Zug.
 //  ④ Welle 12 (Q99, Al: „Auch tödliche Gegentreffer sollten einfrieren"):
 //     auch wenn der Treffer den Träger TÖTET, friert der Angreifer
@@ -35,7 +37,7 @@ const CARD_NAME = 'Heart of Ice';
 
 function traeger(engine, inst) {
   if (!inst || inst.zone !== 'support') return null;
-  const pi = inst.controller ?? inst.owner;
+  const pi = engine.physicalSide(inst);   // Brettseite des Trägers, nicht der Besitzer der Karte (Secret Spell Book lässt sie seitenfremd liegen)
   const hero = engine.gs.players[pi]?.heroes?.[inst.heroIdx];
   return hero?.name ? { pi, hi: inst.heroIdx, hero } : null;
 }
@@ -52,7 +54,7 @@ function immunSetzen(hero) {
 
 function immunEntfernen(engine, pi, hi, ausserId) {
   const nochEins = engine.cardInstances.some(c => c.id !== ausserId && c.name === CARD_NAME
-    && c.zone === 'support' && !c.faceDown && (c.controller ?? c.owner) === pi && c.heroIdx === hi);
+    && c.zone === 'support' && !c.faceDown && engine.physicalSide(c) === pi && c.heroIdx === hi);
   if (nochEins) return;
   const hero = engine.gs.players[pi]?.heroes?.[hi];
   // engine-direkt-ok: Aufräumen — der eigene Stempel fällt mit der letzten Ausrüstung
@@ -72,7 +74,22 @@ async function vergelten(engine, heart, ziel) {
   engine.sync();
 }
 
+/** ③ Diese Creature hat den Träger mit ihrem Effekt getroffen. */
+async function kreaturVergelten(engine, heart, inst) {
+  if (!inst || inst.zone !== 'support' || inst.counters?.frozen) return;   // schon eingefroren (Schaden UND Status desselben Effekts: einmal)
+  const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
+  if (!cd || !hasCardType(cd, 'Creature')) return;
+  await vergelten(engine, heart, { type: 'creature', owner: inst.controller ?? inst.owner, inst, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, name: inst.name });
+}
+
+/** Treffer ohne Schaden (Status, HP gesetzt, Abilities genommen …). */
+async function ohneSchadenGetroffen(ctx, hero) {
+  const t = traeger(ctx._engine, ctx.card);
+  if (t && hero === t.hero) await kreaturVergelten(ctx._engine, ctx.card, ctx._engine.kreaturHinterHook());
+}
+
 module.exports = {
+  trefferEffekt: true,   // auch der verzögerte Schlag von Expedition (`meldeNurTreffer`, Entscheidung 139)
   isEquip: true,
   equipOwnSideOnly: true,
   activeIn: ['support'],
@@ -137,10 +154,10 @@ module.exports = {
           && (q.heroIdx == null || c.heroIdx === q.heroIdx)
           && (q.zoneSlot == null || c.zoneSlot === q.zoneSlot));
       }
-      if (!inst || inst.zone !== 'support') return;
-      const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) return;
-      await vergelten(engine, ctx.card, { type: 'creature', owner: inst.controller ?? inst.owner, inst, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, name: inst.name });
+      await kreaturVergelten(engine, ctx.card, inst);
     },
+    onStatusApplied: (ctx) => ohneSchadenGetroffen(ctx, ctx.target),
+    afterHeroHpSet: (ctx) => ohneSchadenGetroffen(ctx, ctx._engine.gs.players[ctx.targetOwner]?.heroes?.[ctx.targetHeroIdx]),
+    afterHeroAffected: (ctx) => ohneSchadenGetroffen(ctx, ctx._engine.gs.players[ctx.targetOwner]?.heroes?.[ctx.targetHeroIdx]),
   },
 };

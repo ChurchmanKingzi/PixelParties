@@ -51,6 +51,8 @@
 
 const { placePollutionTokens, countFreeZones } = require('./_pollution-shared');
 
+const { gespielteSpells } = require('./_trials-shared');
+
 const CARD_NAME = 'Eraser Beam';
 
 module.exports = {
@@ -76,6 +78,7 @@ module.exports = {
     if (!ps) return false;
     if (ps._eraserBeamPriorSpellTurn === gs.turn) return false;
     if (ps._spellResolvedTurn === gs.turn) return false;   // zentral gestempelt (Engine.runHooks)
+    if (gespielteSpells(gs, pi) > 0) return false;         // auch ein negierter Spell ist gespielt (er löst nie auf, stempelt also oben nichts)
     if (ps._spellLockTurn === gs.turn) return false;
     // Folgezauber eines noch laufenden EIGENEN Spells (Mana Beacon): der ist schon gespielt, auch wenn er erst nach seiner Auflösung stempelt.
     if (engine?.eigenerSpellLaeuft?.(pi, CARD_NAME)) return false;
@@ -90,6 +93,9 @@ module.exports = {
   async payActivationCost(ctx) {
     await placePollutionTokens(ctx._engine, ctx.cardOwner, 3, CARD_NAME, { promptCtx: ctx });
   },
+
+  /** Negiert (Kette, handlungsunfähiger Wirker): `onPlay` lief nie — „the only Spell you play this turn" gilt trotzdem (wie Knife Throw, die Trials). */
+  onFizzledPlay: ({ gs, pi }) => { if (gs.players[pi]) gs.players[pi]._spellLockTurn = gs.turn; },
 
   hooks: {
     /**
@@ -150,7 +156,7 @@ module.exports = {
         description: 'Erase a target your opponent controls. Nothing survives — unless it\'s protected.',
         confirmLabel: '🩸 Erase!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Pollution Tokens liegen schon
       });
 
       if (!target) {

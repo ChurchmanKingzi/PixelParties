@@ -111,7 +111,7 @@ async function doJumpCascade(engine, pi) {
 
     // ── Prompt: "Evade danger this turn?" ──
     const wantsJump = await engine.promptGeneric(pi, {
-      type: 'confirm',
+      type: 'confirm',   // kein „may": Handkarte spielen entscheidet nur ihr Besitzer (nicht Gerrymander)
       title: 'Jump in the River',
       message: 'Evade danger this turn?',
       confirmLabel: '🌊 Yes!',
@@ -184,9 +184,7 @@ async function doJumpCascade(engine, pi) {
     engine.sync();
 
     // Untrack the consumed card instance
-    const inst = q.ausVorrat ? null : engine.cardInstances.find(c =>
-      c.owner === pi && c.zone === 'hand' && c.name === 'Jump in the River'
-    );
+    const inst = q.ausVorrat ? null : engine.entnommeneHandinstanz(pi, 'Jump in the River');
     if (inst) engine._untrackCard(inst.id);
 
     // Reveal card to opponent + spectators
@@ -208,7 +206,9 @@ async function doJumpCascade(engine, pi) {
       owner: pi,
       cardType: 'Attack',
       goldCost: 0,
+      beschwoerer: { seite, heroIdx: heroIdxCapture },   // fällt der Anwender in der Kette aus, fizzelt sie (Entscheidung 192)
       resolve: async () => {
+        engine._rxRahmenAuf('Jump in the River', pi, { casterIdx: heroIdxCapture, seiten: [seite] });
         // Play water splash animation
         engine._broadcastEvent('play_zone_animation', {
           type: 'water_splash', owner: seite, heroIdx: heroIdxCapture, zoneSlot: -1,
@@ -227,10 +227,10 @@ async function doJumpCascade(engine, pi) {
       },
     });
 
-    // Card always goes to discard (whether negated or not)
-    engine.legeInStapel(engine._rxAblagePs(ps, 'Jump in the River', q), 'discard', 'Jump in the River');   // W63c
+    // Ablage, auch negiert — außer der Negierer nimmt oder löscht sie (Reverse Trap, Lunar Eclipse)
+    if (!(await engine.hookReaktionGeraubt(pi, 'Jump in the River', chainResult, q))) engine.legeInStapel(engine._rxAblagePs(ps, 'Jump in the River', q), 'discard', 'Jump in the River');   // W63c
 
-    if (chainResult.negated) {
+    if (chainResult.negated || chainResult.fizzled) {
       engine.log('jump_negated', { player: ps.username, hero: hero.name });
     } else {
       // Only record cooldown + mark used if NOT negated

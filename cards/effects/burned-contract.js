@@ -56,7 +56,7 @@ module.exports = {
     // before this canActivate fires. We just need at least one legal
     // Creature target somewhere on the board.
     const eng = engine || gs._engineRef;
-    return !eng || _allCreatureTargets(eng).length > 0;
+    return !eng || _allCreatureTargets(eng).some(t => t.type === 'hero' || eng.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));
   },
 
   getValidTargets(gs, pi, engine) {

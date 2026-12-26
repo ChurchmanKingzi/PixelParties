@@ -17,6 +17,8 @@
 // single source of truth and never diverges between retaliation cards.
 const { resolveSourceCreature, isCreatureSource, isAttackSpellOrCreatureSource } = require('./_hooks');
 
+const SCHADEN = 100;
+
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —
   // Einmal-Stempel bleiben verbraucht, Spielgestalter-Entscheidung 16.11.2026). Teil-Negierungen („… on that Hero", Schaden) tragen das Flag nicht.
@@ -30,6 +32,23 @@ module.exports = {
   },
 
   isSurprise: true,
+
+  /**
+   * „If this damage defeats the attacker, negate …": sonst ist sie keine Negation (Unguarded Gate, Stubborn Getaway; `_negation-shared.js`). Ohne bekannten Angreifer: ja.
+   */
+  wuerdeNegieren: (engine, ziel, glied) => {
+    const q = glied?._ausloeser;
+    if (!q) return true;
+    const quelle = { name: 'Booby Trap', owner: glied.owner };
+    const faktor = (buffs) => Object.values(buffs || {}).reduce((f, b) => f * (b?.damageMultiplier ?? 1), 1);
+    if (isCreatureSource(engine, q)) {
+      const inst = resolveSourceCreature(engine, q);
+      return !!inst && !engine.isOppDamageImmuneFrom(inst, glied.owner, quelle) && engine.creatureCurrentHp(inst) <= SCHADEN * faktor(inst.counters?.buffs);
+    }
+    const held = engine.gs.players[q.owner]?.heroes?.[q.heroIdx];
+    if (!held) return true;
+    return held.hp > 0 && !engine._wouldHeroDamageBeVoided(held, quelle, 'destruction_spell') && held.hp <= SCHADEN * faktor(held.buffs);
+  },
 
   /**
    * Trigger condition: fires whenever the host hero is targeted
@@ -75,7 +94,7 @@ module.exports = {
         description: 'Deal 100 damage to any target.',
         confirmLabel: '💥 100 Damage!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         noSpellCancel: true,
       });
       if (!target) return null;
@@ -90,12 +109,12 @@ module.exports = {
       if (target.type === 'hero') {
         const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];
         if (tgtHero && tgtHero.hp > 0) {
-          await ctx.dealDamage(tgtHero, 100, 'destruction_spell');
+          await ctx.dealDamage(tgtHero, SCHADEN, 'destruction_spell');
         }
       } else if (target.cardInstance) {
         await engine.actionDealCreatureDamage(
           { name: 'Booby Trap', owner: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner },
-          target.cardInstance, 100, 'destruction_spell',
+          target.cardInstance, SCHADEN, 'destruction_spell',
           { sourceOwner: ctx.cardOwner, canBeNegated: true }
         );
       }
@@ -127,7 +146,7 @@ module.exports = {
       // Deal 100 damage to the creature
       await engine.actionDealCreatureDamage(
         { name: 'Booby Trap', owner: ctx.cardOwner, heroIdx: ctx.cardHeroIdx, heroOwner: ctx.cardHeroOwner },
-        srcInst, 100, 'destruction_spell',
+        srcInst, SCHADEN, 'destruction_spell',
         { sourceOwner: ctx.cardOwner, canBeNegated: true }
       );
       engine.sync();
@@ -159,7 +178,7 @@ module.exports = {
       // `festesZiel`: Vergeltung trifft immer den Angreifer — kein anderes Ziel
       // (Als Ruling 9.10.: Submerged/Dive Down schuetzen dann nicht).
       const stand = engine.koStand(attacker);
-      await ctx.dealDamage(attacker, 100, 'destruction_spell', { festesZiel: true });
+      await ctx.dealDamage(attacker, SCHADEN, 'destruction_spell', { festesZiel: true, ohneWahl: true });   // getroffen, nicht gewählt (Entscheidung 145)
       engine.sync();
       await engine._delay(400);
 

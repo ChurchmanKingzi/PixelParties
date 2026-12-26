@@ -74,6 +74,8 @@ function _countBuddies(engine, pi) {
 }
 
 module.exports = {
+  wirktAlsGewirkteForm: true,   // True Form: es zählt die Form beim Wirken (Entscheidung 213, `engine._formBeimWirken`)
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /**
    * CPU-Antwort auf die "Buddy beschwoeren?"-Abfrage.
    *
@@ -135,6 +137,7 @@ module.exports = {
       // `heroOwner` (falls gemeldet) = Reihe, in die `heroIdx` zeigt.
       const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
       if (ctx.heroOwner != null && ctx.heroOwner !== feld) return;
+      if (!(ctx.attachedHero?.hp > 0)) return;   // durch den eigenen Treffer gefallen: keine freie Zone mehr „of this Hero"
       // Must be Inya's controller's turn — excludes opp-turn reactions
       // / surprises Inya casts.
       if (gs.activePlayer !== ctx.cardOwner) return;
@@ -190,7 +193,7 @@ module.exports = {
 
       // W64a (Al, 23.10.2026: „der Spell wandert in den Discard Pile"; Besitzer-Regel: Karten gehen IMMER in die Stapel ihres permanenten Besitzers):
       // gehört der gespielte Zauber einem anderen als dem Wirker (gestohlen/geschenkt), gehört die Karte unter dem Buddy weiter ihrem Besitzer.
-      const _gespielt = engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];
+      const _gespielt = engine.aufloesendeInstanz(pi, spellName) || engine.findCards({ owner: pi, zone: 'hand', name: spellName })[0];   // DIESE Kopie, nicht eine gleichnamige (gestohlene) daneben
       const _besitzer = Number.isInteger(ticket.kartenBesitzer) ? ticket.kartenBesitzer : _gespielt?.originalOwner;
       if (Number.isInteger(_besitzer) && _besitzer !== inst.originalOwner) inst.originalOwner = _besitzer;
 
@@ -224,9 +227,12 @@ module.exports = {
         type: 'gold_sparkle', owner: feld,
         heroIdx, zoneSlot: actualSlot,
       });
+      // Beschwörungsglanz samt Klang — der Buddy landete stumm (er loggt kein `creature_summoned`).
+      engine._broadcastEvent('summon_effect', { owner: feld, heroIdx, zoneSlot: actualSlot, cardName: 'Fantasy Buddy Token' });
 
       // Fire onCardEnterZone so support-zone listeners (Pes'zet, Maya,
       // Ingo, etc.) react to the Buddy landing in Inya's zone.
+      engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // „you may summon that Spell": sie beschwört, ohne Aktion
       await engine.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
       });

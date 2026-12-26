@@ -174,7 +174,7 @@ function refreshAttendantAura(engine, playerIdx, opts = {}) {
     inst.zone === 'support'
     && inst.name === 'Sparkfly Attendant'
     && inst.id !== opts.ausserId
-    && !inst.counters?.negated && !inst.counters?.nulled   // W5b-Z3 (Al): ein negierter Attendant gibt keinen Schutz mehr
+    && !engine.isCreatureEffectSuppressed(inst)   // negiert, gefroren, betäubt …: der Attendant gibt keinen Schutz mehr
     && (inst.controller ?? inst.owner) === playerIdx,
   );
 
@@ -235,12 +235,16 @@ function collectNonHeroBoardTargets(gs, engine) {
 
     if (inst.zone === 'support') {
       if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero → kein „Nicht-Held"-Ziel
+      if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
       const sa = supportAbilityZiel(engine, inst);   // 25.10.: Ability in einer Support Zone = Ability-Stapel (ein Ziel, oberste Kopie)
       if (sa !== undefined) { if (sa) targets.push(sa); continue; }
       // ★ Darion: mehrere Equips im selben Platz = EIN Ziel je Platz (wie `_targeting-shared`); welche Karte gemeint ist, fragt `engine._disambiguateStackedTargets`.
       const _id = `equip-${_brettSeite(engine, inst)}-${inst.heroIdx}-${inst.zoneSlot}`;
       const _erstes = targets.find(x => x.id === _id);
-      if (_erstes && engine.istEquipArtifact && engine.istEquipArtifact(inst) && engine.istEquipArtifact(_erstes._cardInstance)) continue;
+      if (_erstes && engine.istEquipArtifact && engine.istEquipArtifact(inst) && engine.istEquipArtifact(_erstes._cardInstance)) {
+        (_erstes._erlaubteInstanzen ||= [_erstes._cardInstance.id]).push(inst.id);   // jede Karte des Stapels ist wählbar, auch eine Cloak of Edge
+        continue;
+      }
       targets.push({
         // ★ 26.9. (Als Befund, Crimson Web): ID und `owner` nennen die Seite, auf
         // der die Zone LIEGT — sonst findet der Client sie nicht. Eine an
@@ -276,7 +280,7 @@ function collectNonHeroBoardTargets(gs, engine) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({
         id: areaTargetId(inst.owner, stapelPlatz),
         type: 'area', owner: inst.owner, heroIdx: -1,
@@ -390,6 +394,8 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // ein Permanent. Ohne diese Zone-Prüfung konnte der Gegner das Tor auch gegen Bad Birthday Girl Cecilia („Divinity" in der Ability Zone) auslösen (Spielgestalter 20.12.2026).
   // 22.12.2026: dieselbe Frage deckt Cool Birthday Girl Monia ab (Schutz der einzelnen Karte).
   if (zone === 'support' && await engine.supportKarteGeschuetzt(targetInst, sourceName, pi)) return false;
+  // Cosmic Malfunction: „would be moved from your side of the board to anywhere else by an opponent's card or effect" (Kidnapping, Capture Net).
+  if (zone === 'support' && await engine._checkCdMovementHandReactions(targetInst, { name: sourceName, owner: pi }, 'move')) { engine.sync(); return false; }
 
   // Abgangs-Fenster VOR dem Flug (Spirit of the Shattered Trident, Homecoming): angenommen liegt die Karte schon auf der Hand ihres Besitzers und wird nicht mehr genommen.
   if (zone === 'support') {
@@ -409,8 +415,10 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   const handPlatz = handBasis;
   const zoneBekannt = ['support', 'ability', 'permanent', 'area', 'surprise'].includes(zone);   // sonst bricht es unten ohne Wirkung ab
   if (zone === 'support') engine._broadcastEvent('creature_zone_move', { owner, heroIdx, zoneSlot });
+  // Ankhota/Bottomless Sand Hole: feststellen, solange die Karte noch auf dem Brett steht — wird Ankhota selbst genommen, zählt sie mit (wie Missing People, Mass Routing).
+  const _ankhota = zone === 'support' && !istTokenKarte && engine.ankhotaLoeschtVomBrett(targetInst);
   // Vampire on Fire: das Tor VOR dem Flug fragen (die Karte steht noch an ihrem Platz); ersetzt, fliegt sie in den Gelöscht-Stapel ihres Besitzers statt auf die Hand.
-  const _vampir = zoneBekannt && !istTokenKarte && (zone === 'support' || zone === 'ability') && await engine.zugangVorab(pi, cardName, { platz: { seite: owner, heroIdx, slot: zoneSlot, art: zone } });
+  const _vampir = !_ankhota && zoneBekannt && !istTokenKarte && (zone === 'support' || zone === 'ability') && await engine.zugangVorab(pi, cardName, { platz: { seite: owner, heroIdx, slot: zoneSlot, art: zone } });
   if (_vampir) {
     const _bes = engine.kartenBesitzerVon(targetInst);
     engine._broadcastEvent('play_pile_transfer', { owner: _bes, cardName, from: zone, to: 'deleted', ...(owner !== _bes ? { fromOwner: owner, toOwner: _bes } : {}), fromHeroIdx: heroIdx, fromSlotIdx: zoneSlot });
@@ -447,6 +455,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
       else if (Array.isArray(arr) && !_supAbility && arr.length > 1 && arr.includes(cardName)) engine.entferneNameAmPlatz(arr, targetInst);   // Darion: nur die Karte, nicht den ganzen Platz
       else engine.zoneLeeren(ownerPs, heroIdx, zoneSlot);
     }
+    engine._surfaceNestedUnder(targetInst);   // Monster Nest darunter taucht sofort wieder auf (wie beim zentralen Abgang)
   } else if (zone === 'ability') {
     engine.zoneEntnehmen(ownerPs, heroIdx, zoneSlot, cardName, { art: 'ability', letzte: true });
   } else if (zone === 'permanent') {
@@ -481,6 +490,7 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   // Untrack the original board instance, then re-track in hand under pi
   // with originalOwner pinned to the source side.
   engine._untrackCard(targetInst.id);
+  targetInst.zone = 'hand';   // wer das Objekt noch als Ziel hält, wähnt es sonst auf dem Brett
   // W5a (Al 14.10.2026): ein Token ist ein legales Ziel, verschwindet aber vollstaendig (kommt nie auf die Hand);
   // eine echte Karte darunter (Biomancy-/Boulder-Token) wird gelöscht. Der Effekt gilt als ausgefuehrt.
   if (engine.tokenAbgang(targetInst)) {
@@ -490,7 +500,8 @@ async function stealBoardCardToHand(engine, pi, targetInst, sourceName) {
   }
   // W16c (A05-13): die Herkunft wird auch als Hand-PLATZ-Marke gesetzt (`originalOwner`-Option) - der Abwurf/Spielweg liest zuerst den Platz,
   // erst danach die Instanz; ohne die Platzmarke landete eine dauerhaft uebernommene Fremdkreatur in der Ablage des Uebernehmers.
-  const newInst = await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: (zone === 'support' || zone === 'ability') ? { seite: owner, heroIdx, slot: zoneSlot, art: zone } : undefined });
+  if (_ankhota) engine.ankhotaLoeschtSonderweg(targetInst, engine.kartenBesitzerVon(targetInst), { source: sourceName, vorab: true });
+  const newInst = _ankhota ? null : await engine.handZugangFenster(ps, cardName, { von: 'brett', originalOwner: engine.kartenBesitzerVon(targetInst), ...(_vampir ? { flugVorab: true } : {}), brettPlatz: (zone === 'support' || zone === 'ability') ? { seite: owner, heroIdx, slot: zoneSlot, art: zone } : undefined });
   // W3 (Al 14.10.2026): die Karte bleibt Eigentum ihres PERMANENTEN Besitzers (nicht der Brettseite, auf der sie gerade liegt).
   if (newInst) newInst.originalOwner = engine.kartenBesitzerVon(targetInst);
 

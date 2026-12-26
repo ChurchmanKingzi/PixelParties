@@ -142,7 +142,7 @@ function heldKannSpielen(engine, pi, cd) {
       const h = heroes[hi];
       if (!h?.name || (h.hp || 0) <= 0) continue;
       if (h.statuses?.frozen || h.statuses?.stunned) continue;
-      if (h.statuses?.negated && cd.cardType === 'Spell') continue;
+      if (cd.cardType === 'Spell' && engine.heroAbilityLevelsBlanked(pi, hi)) continue;
       if (engine.heroMeetsLevelReq(pi, hi, cd)) return true;
     }
   } catch { /* Beiwerk */ }

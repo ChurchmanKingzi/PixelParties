@@ -137,6 +137,7 @@ module.exports = {
         eng.zoneEinsetzen(psp, heroIdx, slot, opt.name, { ersetzen: true });
         const inst = eng._trackCard(opt.name, cpuIdx, 'support', heroIdx, slot);
         inst.counters.isPlacement = 1;
+        eng.beschwoererSetzen(inst, { seite: cpuIdx, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
         eng.zaehleBeschwoerung(cpuIdx, opt.name);
         await eng.runHooks('onPlay', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), _onlyCard: inst, playedCard: inst, cardName: opt.name, zone: 'support', heroIdx, zoneSlot: slot, _skipReactionCheck: true });
         await eng.runHooks('onCardEnterZone', { ...kosten, ...(opt.source === 'hand' ? {} : eng.deckHookExtras()), enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
@@ -190,12 +191,12 @@ module.exports = {
       // Effective level — Whoolmoth-style hand-active reducers
       // collapse the printed level, so the Lv≤1 gate uses the live
       // number rather than the static DB row.
-      const effLvl = (cd) => engine.effectiveCardLevel(cd, pi);
+      const effLvl = (name, ort) => engine.kreaturStufeIn(pi, name, ort);
       let eligibleCards = [];
       // ★ 12.11. (Al: „Effekte, die Karten aus der Hand benutzen, auch aus der Extra-Hand“): Hand + Crestinas Vorrat.
       for (const name of engine.handUndVorratListe(pi)) {
         const c = cardDB[name];
-        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name, 'hand')) {
+        if (c && isSummonablePileCreature(c) && effLvl(name, 'hand') <= 1 && canPlaceOnHere(name, 'hand')) {
           if (!eligibleCards.some(e => e.name === name && e.source === 'hand')) {
             eligibleCards.push({ name, source: 'hand' });
           }
@@ -203,7 +204,7 @@ module.exports = {
       }
       for (const name of (ps.mainDeck || [])) {
         const c = cardDB[name];
-        if (c && isSummonablePileCreature(c) && effLvl(c) <= 1 && canPlaceOnHere(name, 'deck')) {
+        if (c && isSummonablePileCreature(c) && effLvl(name, 'deck') <= 1 && canPlaceOnHere(name, 'deck')) {
           if (!eligibleCards.some(e => e.name === name && e.source === 'deck')) {
             eligibleCards.push({ name, source: 'deck' });
           }
@@ -321,7 +322,7 @@ module.exports = {
           const handQuelle = engine._rxQuelleFuer(ps, cardName);   // Hand oder Crestinas Vorrat
           if (handQuelle) engine.rxNimm(ps, handQuelle);
         } else {
-          await engine.deckEntnahme(ps,  cardName, { source: 'barker-the-monster-tamer' });   // v820: Stapel-Schicht
+          await engine.deckEntnahme(ps,  cardName, { source: 'barker-the-monster-tamer', shuffle: true });   // v820: Stapel-Schicht
         }
 
         // Place into support zone — eine gleichnamige Creature (Alice) bekommt die Kopie dazugelegt statt überschrieben
@@ -330,6 +331,7 @@ module.exports = {
         // Track card instance in engine with placement flag
         const inst = engine._trackCard(cardName, pi, 'support', heroIdx, zielZone.slotIdx);
         inst.counters.isPlacement = 1;
+        engine.beschwoererSetzen(inst, { seite: pi, heroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
 
         // Counts as a creature summon for this turn — gates like
         // Harpyformer's "no creatures summoned yet" inherent-action

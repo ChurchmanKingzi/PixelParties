@@ -11,7 +11,7 @@
 //  der GEGNER KONTROLLIERT (Kontrolle, nicht Brettseite: `kontrolleurVonHeld` — ein vom Gegner übernommener Held meiner Spalte zählt, ein von mir übernommener Gegnerheld nicht).
 //  Zielwahl (`promptEffectTarget`, abbrechbar — dann bleibt die Karte auf der Hand); Schutz vor Auswahl (Untargetable, Stealth, Great Wall of Deri …) macht der Zielwähler selbst, das
 //  Truth-Seeing Eye des Wirkers hebt die Auswahlsperren auf. Alles Übrige steht ausgegraut in der Liste (`ausgegrauteRestkarten`). Wird die Karte in der Zielwahl negiert, ist sie
-//  verbraucht. Resistance des Trägerhelden fängt das Abnehmen ab (Nicht-Schadens-Effekt auf den Helden, `heroNonDamageEffectBlocked` 'unequip'): das Artefakt bleibt liegen, die Karte ist gewirkt.
+//  verbraucht. Resistance & Co. des Trägerhelden schützen das Artefakt nicht: betroffen ist es, nicht der Hero (Nr. 132).
 //
 //  ── „ADD IT TO YOUR HAND" ───────────────────────────────────────────────
 //  `_sparkfly-shared.stealBoardCardToHand`: Hand-Sperre (`handZugangGesperrt`), Omni-Immunität, Defending the Gate, `onCardLeaveZone` (ein Equip nimmt seinen Bonus vom Träger), Flug
@@ -30,6 +30,7 @@ const { hasCardType, heroAbilityLevel } = require('./_hooks');
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
 const { stealBoardCardToHand } = require('./_sparkfly-shared');
 const { istAngelegtesArtefakt, istAusruestTraeger, freieBasisZonen, waehleAusruestPlatz, ruesteAusStapelAus } = require('./_equip-shared');
+const { gruppiereZiele } = require('./_equip-stack-shared');
 
 const CARD_NAME = 'Mine! Mine! Mine!';
 const CHARME = 'Charme';
@@ -120,7 +121,7 @@ module.exports = {
       if (alle.length === 0) { gs._spellCancelled = true; return; }
 
       // ── 1. Zielwahl ──
-      const ziele = alle.map(i => ausruestungsZiel(engine, i));
+      const ziele = gruppiereZiele(alle.map(i => ausruestungsZiel(engine, i)));   // Darion: ein Ziel je Stapelplatz, gefragt wird nur unter den Artifacts darin
       const mitAuge = engine._sourceIgnoresTargetingRestrictions?.(ctx.card);
       delete gs._zielNegiertDurchSchutz;
       const wahl = await engine.promptEffectTarget(pi, [...ziele, ...ausgegrauteRestkarten(engine, ziele)], {
@@ -155,13 +156,7 @@ module.exports = {
       const name = inst.name;
       const tragerHeld = gs.players[seite]?.heroes?.[inst.heroIdx];
 
-      // Resistance des Trägers fängt das Abnehmen ab (Nicht-Schadens-Effekt auf den Helden).
-      if (await engine.heroNonDamageEffectBlocked(seite, inst.heroIdx, 'unequip', { sourceOwner: pi, source: CARD_NAME })) {
-        engine.log('mine_blocked', { player: ps.username, card: name, hero: tragerHeld?.name, reason: 'resistance' });
-        engine.sync();
-        return;
-      }
-
+      // Nur die Ausrüstung ist betroffen, nicht ihr Träger: Resistance, Stellan … melden sich nicht (Nr. 132).
       // ── 2. Aufs Brett schauen: noch dort? Dann auf die Hand ──
       const noch = engine.cardInstances.find(c => c.id === inst.id && c.zone === 'support');
       if (!noch) { engine.log('mine_fizzle', { player: ps.username, card: name }); engine.sync(); return; }
@@ -177,9 +172,8 @@ module.exports = {
       // ── 3. Charme 1+: gleich beim Nutzer anlegen (optional, ohne Kosten) ──
       if (!hatCharme(engine, heroSeite, heroIdx)) return;
       if (!hasCardType(engine._getCardDB()[name], 'Artifact')) return;   // ein gestohlener Hero ist auf der Hand wieder ein Hero, kein Artifact mehr
-      const hand = ps.hand || [];
-      const handIdx = hand.length - 1;
-      if (handIdx < 0 || hand[handIdx] !== name) return;                       // die Karte liegt nicht (mehr) zuoberst — nichts anlegen
+      const handIdx = engine.handPlatzVon(pi, name);
+      if (handIdx < 0) return;                       // die Karte liegt nicht (mehr) auf der Hand — nichts anlegen
       const herkunft = engine._handOriginAt(ps, handIdx) ?? oi;
       if (!istAusruestTraeger(engine, pi, heroIdx, name, heroSeite, herkunft)) {
         engine.log('mine_equip_impossible', { player: ps.username, card: name });

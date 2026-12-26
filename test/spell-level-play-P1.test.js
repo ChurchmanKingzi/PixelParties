@@ -19,7 +19,7 @@ const mitLBM = async (fn) => { const k = karte(LBM); const alt = k.level; k.leve
 
 function neu({ hand = [], deck = [], discard = [], heldA = 'Held A', heldB = 'Held B' } = {}) {
   const leer = () => [[], [], []];
-  const held = (n) => [{ name: n, hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: null, hp: 0 }, { name: null, hp: 0 }];
+  const held = (n) => [{ name: n, hp: 400, maxHp: 500, atk: 40, baseAtk: 40, statuses: {}, buffs: {} }, { name: null, hp: 0 }, { name: null, hp: 0 }];   // verletzt: Heilungen brauchen ein legales Ziel (Entscheidung 178)
   const gs = { turn: 4, activePlayer: 0, currentPhase: 3, log: [], hoptUsed: {}, areaZones: [[], []], players: [
     { username: 'A', socketId: null, gold: 5, hand: [...hand], heroes: held(heldA), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [...deck], discardPile: [...discard], deletedPile: [] },
     { username: 'B', socketId: null, gold: 5, hand: [], heroes: held(heldB), abilityZones: [leer(), leer(), leer()], supportZones: [leer(), leer(), leer()], surpriseZones: [[], [], []], mainDeck: [], discardPile: [], deletedPile: [] } ] };
@@ -29,6 +29,7 @@ function neu({ hand = [], deck = [], discard = [], heldA = 'Held A', heldB = 'He
   e.isPuzzle = true; e._cpuPlayerIdx = -1;
   if (lbmHoch) Object.assign(e._getCardDB()[LBM], { level: 2 });   // wie oben (jede Engine liest ihre eigene Kopie)
   e._trackCard(heldA, 0, 'hero', 0); e._trackCard(heldB, 1, 'hero', 0);
+  gs.players[1].abilityZones[0][2] = ['Fighting']; e._trackCard('Fighting', 1, 'ability', 0, 2);   // Memory Wipe braucht eine Ability beim Gegner, sonst ist er nicht spielbar
   const t = { e, gs };
   // Castle liegt als Area bei Seite `seite` (senkt Support-Magic-Spells überall um 1, beide Seiten)
   t.castle = (seite = 1) => { gs.areaZones[seite].push(CASTLE); const i = e._trackCard(CASTLE, seite, 'area', -1, -1); i.zone = 'area'; return i; };
@@ -773,7 +774,7 @@ async function bubbles(t, { quelle = 'Healing Melody', quelleOwner = 1, merkzett
   if (merkzettelHand != null) t.gs._gewirkteStufe = { cardName: quelle, turn: t.gs.turn, level: e.effectiveCardLevel(karte(quelle), quelleOwner, { handIdx: merkzettelHand }) };
   let warnung = 'unbefragt';
   e.promptGeneric = async (pi, cfg) => { warnung = cfg.warning; return { cancelled: true }; };
-  e._reaktionGesperrt = () => false; e.schlagTrifftZiel = () => false;
+  e._reaktionGesperrt = () => false;
   await script.hooks.beforeCreatureDamageBatch({ _engine: e, gameState: t.gs, cardOwner: 0, attachedHero: hero, cardHeroIdx: 0,
     entries: [{ inst, amount: 100, type: 'spell', source: { name: quelle, owner: quelleOwner } }] });
   return warnung;

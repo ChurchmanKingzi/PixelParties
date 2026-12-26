@@ -6,7 +6,7 @@
 //   summoned this way have 50 HP and may once per turn use their effect."
 //
 //  WAS EINE POTION-KREATUR IST (alles in `inst.counters`, wie beim Biomancy-Token, `_biomancy-shared.js`):
-//    `_cardDataOverride`  Potion-Datensatz mit cardType 'Creature/Token', hp 50, level 0 (wirft die Karte „kein Level" — nie `null`, das liest die Engine nicht),
+//    `_cardDataOverride`  Potion-Datensatz mit cardType 'Creature/Token', hp 50, `level: null` („with no level": wie Artifact Creatures und Fantasy Buddy Tokens nie eine „level 0/1 or lower Creature", kein Preis nach Level),
 //                         Name UNVERÄNDERT (Alice, Maya, Ingo … sehen den Potion-Namen; Alices Teilung gilt für gleichnamige Potion-Kreaturen).
 //    `_effectOverride`    'Sparrow Potion Creature' → der Loader zieht den aktiven Effekt aus `sparrow-potion-creature.js`.
 //    `currentHp`/`maxHp`  50.
@@ -33,7 +33,7 @@ function potionCreatureCounters(potionData, potionName) {
       ...(potionData || {}),
       cardType: 'Creature/Token',
       hp: HP,
-      level: 0,
+      level: null,
       effect: `Once per turn: ${String(potionData?.effect || '').replace(/\s+/g, ' ').trim()}`,
     },
     _effectOverride: OVERRIDE,
@@ -131,7 +131,7 @@ async function waehleZone(engine, pi, feld, heroIdx, name, titel, opts = {}) {
  */
 async function legeAlsKreatur(engine, pi, feld, heroIdx, potionName, opts = {}) {
   const gs = engine.gs;
-  const ctrl = feld !== pi ? { controller: pi } : {};
+  const ctrl = { alsCreature: true, ...(feld !== pi ? { controller: pi } : {}) };
   const slot = opts.slot ?? -1;
   let weg = null;
   if (opts.vonStapel != null) {
@@ -160,6 +160,7 @@ async function legeAlsKreatur(engine, pi, feld, heroIdx, potionName, opts = {}) 
   engine.log('potion_creature_summoned', {
     player: gs.players[pi]?.username, hero: gs.players[feld]?.heroes?.[heroIdx]?.name, potion: potionName, hp: HP, by: opts.source || null,
   });
+  engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // „you may summon it … into this Hero's free Support Zone": er beschwört, ohne Aktion
   await engine.runHooks('onCardEnterZone', { enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx });
   return { inst, slot: actualSlot };
 }

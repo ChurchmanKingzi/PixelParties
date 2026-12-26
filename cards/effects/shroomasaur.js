@@ -9,7 +9,7 @@
 //  ── ZUSATZNAME ──────────────────────────────────────────────────────────
 //  Aktiver Effekt (einmal pro Zug, die Engine sperrt je Instanz): der Spieler nennt über denselben Kartennamen-Wähler wie Luck (`cardNamePicker`) irgendeinen Kartennamen außer „Shroomasaur"
 //  selbst (Tokens gibt es als Karten nicht). Abbruch verbraucht nichts. Der Name wird als `counters._zusatzName` an die Instanz gehängt und gilt nur in diesem Zug (`_zusatzNameZug`);
-//  ein zweiter Einsatz im selben Zug gibt es nicht (Sperre je Instanz). Er kommt NEBEN den eigenen Namen: die Karte heißt „Shroomasaur" UND „<Name>".
+//  ein zweiter Einsatz im selben Zug (Field Standard, Megu) gibt einen weiteren Namen dazu (`_zusatzNamenFrueher`). Er kommt NEBEN den eigenen Namen: die Karte heißt „Shroomasaur" UND „<Name>".
 //  Wo Kartennamen verglichen werden, zählt der Zusatzname dort, wo die Engine es zentral regelt (`instHatName`):
 //   • „You can only control 1 X" (Hand-Ausgrauen, Beschwörung, Platzieren): trägt Shroomasaur den Namen X, kann der Spieler kein weiteres X mehr bringen (`zusatzNameSperrt`, `nurEinerSchonKontrolliert`,
 //     der gemeinsame Zähler `kontrolliert`) — Clone, Cute Phoenix & Co.;
@@ -39,6 +39,7 @@ async function ziehen(engine, inst, pi) {
 }
 
 module.exports = {
+  todEffektBeimAbgang: true,   // Jungle Wall / Salt Ray sperren den Abgangs-Effekt, wenn sie besiegt wird (Entscheidung 206)
   activeIn: ['support'],
   creatureEffect: true,
   cpuSkipProactive: true,                  // der Zusatzname ist für die CPU ohne Nutzen
@@ -74,10 +75,11 @@ module.exports = {
     if (!wahl || wahl.cancelled || !wahl.cardName || !db[wahl.cardName] || wahl.cardName === CARD_NAME) return false;
 
     const { HOOKS } = require('./_hooks');
-    const alterName = inst.counters._zusatzName || null;
+    // Ein früherer Name dieses Zuges bleibt daneben bestehen („for the rest of the turn").
+    if (inst.counters._zusatzName && inst.counters._zusatzNameZug === gs.turn) inst.counters._zusatzNamenFrueher = engine.zusatzNamenVon(inst).filter(n => n !== wahl.cardName);
     inst.counters._zusatzName = wahl.cardName;
     inst.counters._zusatzNameZug = gs.turn;
-    await engine.runHooks(HOOKS.ON_NAME_CHANGED, { inst, name: wahl.cardName, oldName: alterName, _skipReactionCheck: true });   // Buchungen an Namensfamilien (Censpartan, Cykyran) neu rechnen
+    await engine.runHooks(HOOKS.ON_NAME_CHANGED, { inst, name: wahl.cardName, oldName: null, _skipReactionCheck: true });   // Buchungen an Namensfamilien (Censpartan, Cykyran) neu rechnen
     engine._broadcastEvent('play_zone_animation', { type: 'shroomasaur_spores', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
     engine.log('shroomasaur_name', { player: gs.players[pi]?.username, name: wahl.cardName });
     await engine._delay(ANIM_MS * 0.6);

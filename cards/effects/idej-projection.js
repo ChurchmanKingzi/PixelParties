@@ -70,7 +70,7 @@ module.exports = {
   },
 
   hooks: {
-    /** True Damage (Rockfall, Pressure Projectile, Acid Vial): dieselbe Funktion — Angebot ja, Wirkung nein (s. unten). */
+    /** True Damage (Rockfall, Pressure Projectile, Acid Vial): dieselbe Funktion. */
     beforeTrueDamage: async (ctx) => (ctx._engine._reaktionGesperrt?.(ctx.cardController ?? ctx.cardOwner) ? undefined : module.exports.hooks.beforeDamage(ctx)),   // „cannot be reacted to" (Surefire Shot): kein Angebot
     beforeDamage: async (ctx) => {
       if (ctx.cancelled) return;
@@ -80,10 +80,7 @@ module.exports = {
       if (ctx.target !== hero) return;              // the host Hero must be the target
       if (!(ctx.amount > 0)) return;                // "would take any damage"
 
-      // ★ Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt. Gegen durchschlagenden Schaden (Ida's Destruction Spells, True Damage: Rockfall, Pressure
-      // Projectile, `cannotBeNegated`) wird die Projection trotzdem angeboten (Hinweis in der Frage, die CPU waehlt es nicht): bezahlt/abgeworfen wird wie immer, der Schaden geht durch
-      // (die Engine nimmt das Abbrechen bei `cannotBeNegated` zurueck, `piercing_override`).
-      const unnegierbar = !!ctx.cannotBeNegated;
+      // Spielgestalter 25.12.2026 (Nr. 92): „negate that damage and all associated effects to that Hero" negiert die ganze Karte auf diesem Hero — auch Schaden, der „cannot be negated" ist.
 
       // Already-voided incoming damage (Anti Magic's `magic_immune`
       // covers this Spell, future similar voids) — bail without
@@ -108,16 +105,13 @@ module.exports = {
       const srcName = ctx.source?.name || ctx.source?.cardInstance?.name || null;
       const sourceIsCard = !!(srcName && engine._getCardDB()[srcName]);
       const showCardName = sourceIsCard ? srcName : CARD_NAME;
-      const fromText = sourceIsCard ? ` from ${srcName}` : '';
 
       const ok = await engine.promptGeneric(pi, {
         type: 'confirm',
         title: CARD_NAME,
-        message: `${hero.name || 'Your Hero'} would take ${ctx.amount} damage${fromText}. `
-          + (unnegierbar ? `${engine._nutzlosHinweis({ cannotBeNegated: true, cannotBeReduced: ctx.cannotBeReduced }, 'damage')} Discard Idej Projection from it to negate that damage and all associated effects anyway?`
-            : 'Discard Idej Projection from it to negate that damage and all associated effects?'),
+        message: `${hero.name || 'Your Hero'} would ${sourceIsCard ? `${engine.drohenderSchaden(ctx.amount)} ${srcName}` : `take ${ctx.amount} damage`}. `
+          + 'Discard Idej Projection from it to negate that damage and all associated effects?',
         showCard: showCardName,
-        ...(unnegierbar ? { _nutzlos: true } : {}),
         protMeta: { d: ctx.amount, hp: hero.hp, pi },
         confirmLabel: '🛡️ Negate!',
         cancelLabel: 'No',
@@ -143,6 +137,7 @@ module.exports = {
       // Negate the damage AND its associated effects on this Hero —
       // cancelling the damage event in beforeDamage is the engine's
       // full-negation lever (Homerun! / Sculpture Guards pattern).
+      ctx.setFlag('_negiertGanz', true);
       ctx.cancelled = true;
       engine.log('idej_projection_negate', {
         player: engine.gs.players[pi]?.username,

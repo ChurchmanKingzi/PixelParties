@@ -10,7 +10,8 @@
 //    from hand to deal 50 damage to any target.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { szene, kartenZone, HARPYIE_MS } = require('./_film-szenen-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Metal Harpyformer';
 const ABILITY_NAME = 'Fighting';
@@ -36,7 +37,7 @@ module.exports = {
       if (!ps) return;
 
       // N5-02: unter Such-/Hand-Sperre kann die Suche nichts finden → gar nicht erst fragen, Effekt wirkt nicht → Blob stumm
-      if (engine._isSearchBlocked(pi, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
+      if (sucheGesperrt(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       const confirm = await ctx.promptConfirmEffect({
@@ -79,13 +80,13 @@ module.exports = {
     const target = await ctx.promptDamageTarget({
       side: 'any',
       types: ['hero', 'creature'],
-      damageType: 'other',
+      damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
       baseDamage: 50,
       title: CARD_NAME,
       description: 'Deal 50 damage to any target.',
       confirmLabel: '⚔️ 50 Damage!',
       confirmClass: 'btn-danger',
-      cancellable: false, // Fighting already discarded
+      cancellable: false, // pflichtwahl: Fighting already discarded
     });
     if (!target) return true;
 
@@ -93,10 +94,10 @@ module.exports = {
     const tgtHeroIdx = target.heroIdx;
     const tgtSlot    = target.type === 'hero' ? -1 : target.slotIdx;
 
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'explosion', owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtSlot,
-    });
-    await engine._delay(400);
+    // Salve aus Metallfedern (app-fx-146), der Schaden fällt mit der Explosion am Ende
+    const ziel = { owner: tgtOwner, heroIdx: tgtHeroIdx, zoneSlot: tgtSlot }, von = kartenZone(engine, ctx.card);
+    if (von) await szene(engine, 'play_harpy_feathers', { from: von, to: ziel }, HARPYIE_MS);
+    else await szene(engine, 'play_zone_animation', { type: 'explosion', ...ziel }, 400);
 
     // ★ v1038: Fuer den Kosten-Lernkanal zaehlt nicht nur die LAGE vor
     // der Zahlung, sondern auch, was dabei herauskam — „hat der Schaden

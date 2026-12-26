@@ -15,6 +15,7 @@ const SPELL_SCHOOL_ABILITY_NAMES = new Set([
 ]);
 
 const { hasCardType, isPileCreature } = require('./_hooks');
+const { hatEffekt } = require('./_gained-effects-shared');
 
 module.exports = {
   activeIn: ['hero'],
@@ -90,7 +91,7 @@ module.exports = {
       searchToHand: true, searchPile: 'deck',   // v1121
       cards: galleryCards,
       selectCount: maxPicks,
-      minSelect: 1,
+      minSelect: 0,   // „up to 2"
       title: 'Ascension Bonus — Eternal Butterfly',
       description: `Choose up to ${maxPicks} different Spell${maxPicks > 1 ? 's' : ''}/Creature${maxPicks > 1 ? 's' : ''} from your deck to add to your hand.`,
       confirmLabel: '🦋 Claim!',
@@ -146,7 +147,7 @@ module.exports = {
      */
     onHeroRevive: (ctx) => {
       const hero = ctx.hero;
-      if (!hero || hero.name !== 'Beato, the Eternal Butterfly') return;
+      if (!hatEffekt(hero, 'Beato, the Eternal Butterfly')) return;
       hero.bypassLevelReq = { maxLevel: 99, types: ['Spell', 'Creature'] };
     },
   },

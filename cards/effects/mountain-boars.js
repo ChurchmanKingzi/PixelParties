@@ -40,10 +40,11 @@
 //  ── AUS DER ABLAGE ────────────────────────────────────────────────
 //  Nur über den Area-Weg: Ablage-Dialog → Karte anklicken
 //  (`discardEffect`, auch in der Action Phase). Area wählen, Zone wählen,
-//  Area löschen, dann `summonFromDiscard` als Zusatzaktion.
+//  Area löschen, dann `summonFromDiscard` als Zusatzaktion; die Hauptaktion bleibt frei (`eigenerPreis`).
 // ═══════════════════════════════════════════
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { areaTargetId } = require('./_targeting-shared');
 const { mainActionSlotFree } = require('./_of-kings-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
@@ -62,7 +63,7 @@ function areaZiele(engine) {
       const inst = engine.cardInstances.find(c =>
         c.zone === 'area' && c.owner === owner && c.name === name
         && c.counters?._areaPlacedTurn !== gs.turn);
-      if (!inst) continue;
+      if (!inst || engine.areaUnentfernbar(inst)) continue;   // Gigalopolis lässt sich nicht löschen: kein Preis
       ziele.push({
         id: areaTargetId(owner, platz), type: 'area', owner, heroIdx: -1,
         slotIdx: platz, cardName: name, cardInstance: inst, _cardInstance: inst,
@@ -176,6 +177,7 @@ module.exports = {
   // ── Aus der Ablage ───────────────────────────────────────────────
   canActivateDiscardEffect(gs, pi, engine, inst) {
     if (!inst || inst.zone !== 'discard') return false;
+    if (ablageAusgangGesperrt(engine, pi)) return false;   // sie käme nicht aus der Ablage heraus — das Löschen der Area wäre umsonst
     if (areaZiele(engine).length === 0) return false;
     return eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length > 0;
   },
@@ -214,12 +216,12 @@ module.exports = {
       .some(z => z.heroIdx === ziel.heroIdx && z.slotIdx === ziel.slotIdx && (z.owner ?? pi) === seite);
     if (!frei) return true;   // Preis ist bezahlt, die Zone ist weg — verfällt
 
-    const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
+    const res = await engine.mitAktionspreis(seite, ziel.heroIdx, () => engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
       mode: 'summon', source: CARD_NAME,
       hookExtras: { _isNormalSummon: false },
       ...(seite !== pi ? { heldSeite: seite } : {}),
-    });
-    if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, seite);
+    }));
+    if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, seite, { eigenerPreis: true });   // der Preis ist die Area: auch in der Action Phase nie die Hauptaktion
     else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME, seite);
     engine.sync();
     return true;

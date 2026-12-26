@@ -95,7 +95,7 @@ function eigeneLeader(engine, pi) {
 /** Kann dieser Leader in diesem Zug noch feuern (keine Beschwörungskrankheit, Effekt frei)? */
 function leaderBereit(engine, inst) {
   const gs = engine.gs;
-  if (inst.turnPlayed === gs.turn && !inst.counters?._hasHaste) return false;
+  if (engine.beschwoerungsSchlaf?.(inst) ?? (inst.turnPlayed === gs.turn && !inst.counters?._hasHaste)) return false;
   try { if (typeof engine.creatureEffectStillAvailable === 'function') return !!engine.creatureEffectStillAvailable(inst); } catch { return false; }
   return true;
 }

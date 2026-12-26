@@ -60,7 +60,7 @@ function getCreatureZones(engine, gs, pi, bezahlt, name = null) {
   // W4b: sind die 2 Tokens schon bezahlt (vor dem Reaktionsfenster), zaehlt nur noch, was FREI geblieben ist.
   // W63a: mit `name` kommt die Alice-Teilung dazu (`engine.beschwoerZonenFuer`): die Zone einer GLEICHNAMIGEN Creature braucht keine freie Zone —
   // vor dem Bezahlen genuegen die 2 freien Zonen fuer die Tokens; geteilte Zonen stehen vorn.
-  const opts = { nachKontrolle: true, namedHeroesOnly: true };   // auch Zonen gefallener Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
+  const opts = { nachKontrolle: true, auchGeloeschte: true };   // auch Zonen gefallener Helden (Spielgestalter 22.12.2026: „place“ braucht keinen lebenden Helden)
   const alle = () => (name ? engine.beschwoerZonenFuer(pi, name, { ...opts, platzAus: 'discard' }) : engine.getFreeSupportZones(pi, opts));
   if (bezahlt) return alle();
   if (ownFree < FREE_ZONES_FOR_REVIVE) return [];
@@ -74,8 +74,6 @@ function getReviveTargets(gs, pi, engine) {
   gs.players.forEach((ps, seite) => (ps?.heroes || []).forEach((hero, heroIdx) => {
     if (!hero?.name || hero.hp > 0 || hero.reincarnationRevived) return;
     // v1466: volle Heilung — bei 0 max HP kein Ziel (s. _revive-shared).
-    // v1467: „fully healing its HP" — auch kein nicht heilbarer Held
-    // (Mirjam, Curse of Aging); das weiss nur die Engine.
     if (engine ? !engine.canReviveHero(hero, { heilt: true }) : !canReviveHero(hero)) return;
     out.push({ seite, heroIdx, hero });
   }));
@@ -215,7 +213,7 @@ module.exports = {
         const pick = await engine.promptGeneric(pi, {
           type: 'optionPicker',
           title: 'Reincarnation',
-          description: 'Place 2 Pollution Tokens, then choose how to reincarnate.',
+          description: vorab ? 'Choose how to reincarnate.' : 'Place 2 Pollution Tokens, then choose how to reincarnate.',
           options: [
             { id: 'revive',  label: '👼 Revive Hero',     description: 'Bring a defeated Hero back at full HP.' },
             { id: 'restore', label: '🔮 Revive Creature', description: 'Return a Level 4 or lower Creature from your discard pile.' },
@@ -243,7 +241,7 @@ module.exports = {
           cardName: hero.name,
         }));
 
-        const selectedIds = await engine.promptEffectTarget(pi, validTargets, {
+        const selectedIds = await engine.promptEffectTarget(pi, engine.belebungsHinweise(validTargets), {
           title: 'Reincarnation — Revive Hero',
           description: 'Choose a defeated Hero to revive at full HP.',
           confirmLabel: '👼 Revive!',
@@ -275,7 +273,7 @@ module.exports = {
         await engine._delay(900);
 
         const maxHp = targetHero.maxHp || cardDB[targetHero.name]?.hp || 1;
-        await engine.actionReviveHero(chosen.owner, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true });
+        await engine.actionReviveHero(chosen.owner, chosen.heroIdx, maxHp, { source: 'Reincarnation', heilt: true, sourceOwner: pi });
 
         engine.log('reincarnation_revive', {
           player: ps.username, hero: targetHero.name, heroIdx: chosen.heroIdx,
@@ -311,7 +309,7 @@ module.exports = {
         // between the pre-check and here, but guard anyway.
         abbruch();
         return;
-      } else if (placementZones.length === 1) {
+      } else if (placementZones.length === 1 || require('./_loader').loadCardEffect(creatureName)?.waehltPlatzSelbst) {   // Dark Deepsea God legt sich in die Zone eines Tributs: keine zweite Zonenfrage
         destZone = placementZones[0];
       } else {
         const zonePick = await ctx.promptZonePick(placementZones, {
@@ -328,6 +326,7 @@ module.exports = {
       // Engel-Animation vor der Landung bleibt.
       await engine.summonFromDiscard(pi, pi, creatureName, destZone.heroIdx, destZone.slotIdx, {
         source: 'Reincarnation', flug: false, vorAnim: { type: 'angel_revival', ms: 700 },
+        summonOpts: { _ohneHero: true },   // „place" in eine beliebige Zone, nicht „into the user's" (Entscheidung 150)
         heldSeite: destZone.owner,   // Kontrolle statt Seite (Styx 28.9.)
       });
 

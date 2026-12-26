@@ -59,6 +59,31 @@ function zweitwurfSchlaege(gs, n) {
 }
 
 /**
+ * Folgetreffer DERSELBEN Attack / desselben Spells (zweites Ziel von Andras, Bartas, Grisgar; alle Ziele von Definitely not Andras): der Skript-Rumpf läuft erneut, aber was VOR der Zielwahl geschah
+ * (Abwerfen, Zählen, Zufallskarte), gehört dem Hauptwurf. Der Hauptwurf legt sein Ergebnis mit `hauptwurfMerken(gs, daten)` am Zielprotokoll ab, der Folgetreffer liest es mit `folgetreffer(ctx)`
+ * (null = Hauptwurf) und überspringt den Teil (Breaking Strike, Weapon Storm, I Found You!).
+ */
+function hauptwurfMerken(gs, daten) {
+  if (Array.isArray(gs?._spellDamageLog)) Object.defineProperty(gs._spellDamageLog, '_hauptwurf', { value: daten, enumerable: false, configurable: true });
+}
+function folgetreffer(ctx) { return ctx.card?._hauptwurf || null; }
+
+/**
+ * Spielgestalter 25.12.2026 (Nr. 97): Definitely not Andras trifft alle Ziele mit EINER Attack — ihre Zusatzwirkungen (abwerfen, klauen, Beute, Areas entfernen) geschehen EINMAL je Attack, nicht je
+ * getroffenem Ziel. `einmalJeAttack(ctx, marke)`: true = die Wirkung darf jetzt geschehen (und gilt als geschehen), false = ein früherer Treffer dieser Attack hat sie schon gehabt; `{ nurFragen: true }`
+ * verbraucht sie nicht. Das zweite Ziel von Andras, Bartas und Grisgar ist dagegen ein eigener zweiter Schlag (Nr. 83) und hat sie wieder. Wirkungen AM getroffenen Ziel (Gift, Stun, Blind) laufen je Ziel.
+ */
+function einmalJeAttack(ctx, marke, { nurFragen = false } = {}) {
+  const gs = ctx._engine.gs;
+  if (!gs._alleZieleLaeuft && !gs._spellDamageLog?._hauptwurf) hauptwurfMerken(gs, {});
+  const haupt = gs._alleZieleLaeuft ? ctx.card?._hauptwurf : gs._spellDamageLog?._hauptwurf;
+  if (!haupt) return true;
+  const frei = !haupt[`_einmal_${marke}`];
+  if (frei && !nurFragen) haupt[`_einmal_${marke}`] = true;
+  return frei;
+}
+
+/**
  * Das Merkmal-Gate: darf dieser Spell/diese Attack überhaupt einen Zweitwurf bekommen? (deklarativ gelesen)
  * @returns {boolean}
  */
@@ -98,7 +123,8 @@ async function zweitzielAngebot(ctx, cfg) {
 
   const ps = gs.players[pi];
   const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[heroIdx];
-  const heldHandlungsfaehig = () => !!hero?.name && hero.hp > 0
+  // Entscheidungen 65 und 83: Frozen/Stunned/Negated durch den ersten Treffer halten den zweiten Schlag nicht auf (Treffer-Effekt derselben Attack), sein Tod (Rückschaden) schon.
+  const heldHandlungsfaehig = () => ctx.schlagStand ? !!hero?.name && hero.hp > 0 && !gs.result : !!hero?.name && hero.hp > 0
     && !hero.statuses?.frozen && !hero.statuses?.stunned && !hero.statuses?.negated;
   if (!heldHandlungsfaehig()) return;
 
@@ -125,10 +151,11 @@ async function zweitzielAngebot(ctx, cfg) {
   const spellLevel = cfg.stufe === 'original'
     ? engine.originalStufe(spellData)
     : engine.gewirkteSpellStufe(ctx.spellName, spellData, pi, heroIdx);
-  const faehigkeitsStufe = engine.countAbilitiesForSchool(cfg.faehigkeit, gs.players[feld]?.abilityZones?.[heroIdx] || []);
+  const faehigkeitsStufe = engine.countAbilitiesForSchool(cfg.faehigkeit, engine.abilityStapelNamen(feld, heroIdx));
   if (spellLevel >= faehigkeitsStufe) return;
 
-  // Mindestens 1 ANDERES Ziel auf der Gegnerseite (Altprüfung) …
+  // ③ Ein LEGALES zweites Ziel (Trockenlauf der Zielsammlung des Spells, W75b) — auf jeder Seite, die der Spell wählen darf: Bartas & Co. nennen keine (Petrifier auf den letzten gegnerischen Hero, dann
+  // auf einen eigenen). `null` = unbekannt → Altprüfung: mindestens 1 ANDERES Ziel auf der Gegnerseite. Die CPU nimmt nie das eigene Ziel.
   const oppIdx = engine.opponentOf(pi);
   const firstTargetId = targets[0].id;
   let hasOtherTarget = false;
@@ -144,10 +171,9 @@ async function zweitzielAngebot(ctx, cfg) {
       if (cId !== firstTargetId) { hasOtherTarget = true; break; }
     }
   }
-  if (!hasOtherTarget) return;
-
-  // ③ … und ein LEGALES zweites Ziel (Trockenlauf der Zielsammlung des Spells, W75b); `null` = unbekannt → Altprüfung allein.
-  if (await engine.zweitwurfHatLegalesZiel(firstTargetId) === false) return;
+  if (!hasOtherTarget && engine.isCpuPlayer(pi)) return;
+  const legal = await engine.zweitwurfHatLegalesZiel(firstTargetId);
+  if (legal === false || (legal === null && !hasOtherTarget)) return;
   // Der Spell kann im Zweitwurf nicht wirken (Pyroblast: keine freie Support Zone für den Token)?
   if (typeof spellModul?.zweitwurfMoeglich === 'function' && !spellModul.zweitwurfMoeglich(engine, gs, pi, ctx)) return;
 
@@ -167,8 +193,9 @@ async function zweitzielAngebot(ctx, cfg) {
   zweitwurfFortsetzen(gs);
 
   // Zweitwurf vorbereiten: frisches Protokoll, erstes Ziel ausgeschlossen, Zweitwurf-Marker
-  gs._spellDamageLog = [];
-  gs._spellExcludeTargets = [firstTargetId];
+  const markenZurueck = engine.gussMarkenBeiseite();   // Negation und Aktions-Marken des Zweitwurfs gelten nicht für den Hauptwurf
+  const hauptwurf = gs._spellDamageLog?._hauptwurf || {};
+  const protokollZurueck = engine.eigenesZielprotokoll(ctx.spellName, [firstTargetId]);
   gs._bartasSecondCast = true;
   gs._zweitzielWurf = true;
   delete gs._zweitzielId;
@@ -176,17 +203,17 @@ async function zweitzielAngebot(ctx, cfg) {
   // Das Skript neu laufen lassen (eine Wegwerf-Instanz; „skips costs")
   const spellScript = loadCardEffect(ctx.spellName);
   if (!spellScript?.hooks?.onPlay) {
-    delete gs._spellDamageLog; delete gs._spellExcludeTargets; delete gs._bartasSecondCast; delete gs._zweitzielWurf; delete gs._zweitzielId;
+    protokollZurueck(); markenZurueck();
     return;
   }
   const tempInst = engine._trackCard(ctx.spellName, pi, 'hand', heroIdx, -1);
   if (feld !== pi) tempInst.heroOwner = feld;   // Styx 28.9.: wie der Server bei Übernahme
   // W16f (H02-08): „Re-cast skips costs" — Token-/Zusatzkosten im `onPlay` (Goldify: `kostenSchonBezahlt`) gelten als schon bezahlt.
   tempInst._kostenBezahlt = true;
+  tempInst._hauptwurf = hauptwurf;
 
-  const flagsVorher = {};
-  for (const k of AKTIONS_FLAGS) flagsVorher[k] = gs[k];
   const abbruchVorher = gs._spellCancelled;
+  const weiter = ctx.schlagStand ? engine.schlagFortsetzen(hero) : null;
 
   try {
     // ★ Spielgestalter-Entscheidung 18.11.2026 („Kopien/Wiederholungen eines gespielten Zaubers öffnen Kettenfenster"): der Zweitwurf ist wie jedes „performs" ein Spielen (`engine.performKettenfenster`) —
@@ -199,24 +226,18 @@ async function zweitzielAngebot(ctx, cfg) {
       cardName: ctx.spellName, zone: 'hand', heroIdx,
       _skipReactionCheck: true,
     });
-    if (hasCardType(spellData, 'Attack') && _pfeileVorher === 0 && (hero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile, die erst in DIESEM Fenster scharf wurden, gelten nur für den Zweitwurf
+    if (hasCardType(spellData, 'Attack') && _pfeileVorher === 0 && ((hero._armedArrows || []).length > 0 || hero._arrowsChainedCount != null)) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile, die erst in DIESEM Fenster scharf wurden, gelten nur für den Zweitwurf
   } catch (err) {
     console.error(`[Engine] ${cfg.heldName} second cast error for "${ctx.spellName}":`, err.message);
   } finally {
-    for (const k of AKTIONS_FLAGS) {
-      if (flagsVorher[k] === undefined) delete gs[k];
-      else gs[k] = flagsVorher[k];
-    }
+      weiter?.();
     // Ein Abbruch der Zielwahl im Zweitwurf (Abbrechen-Knopf) ist KEIN Abbruch des bereits aufgelösten Hauptwurfs.
     if (abbruchVorher === undefined) delete gs._spellCancelled; else gs._spellCancelled = abbruchVorher;
   }
 
   engine._untrackCard(tempInst.id);
-  delete gs._spellDamageLog;
-  delete gs._spellExcludeTargets;
-  delete gs._bartasSecondCast;
-  delete gs._zweitzielWurf;
-  delete gs._zweitzielId;
+  protokollZurueck();
+  markenZurueck();
 
   engine.sync();
 }
@@ -231,6 +252,13 @@ async function zweitzielAngebot(ctx, cfg) {
  * @param {object} cfg { heldName, logTyp }
  */
 async function alleZieleTreffen(ctx, cfg) {
+  try { await alleZieleTreffenKern(ctx, cfg); }
+  finally {   // dieselbe Attack ist jetzt durch: Explosivo's Sword & Co. (nicht nach dem Abschluss eines einzelnen Folgetreffers)
+    if (!ctx._engine.gs._alleZieleLaeuft && ctx.casterIdx === ctx.cardOwner && ctx.heroIdx === ctx.cardHeroIdx
+      && (ctx.heroOwner ?? ctx.casterIdx) === (ctx.cardHeroOwner ?? ctx.cardOwner)) await ctx._engine.nachAllenZielenAbschliessen();
+  }
+}
+async function alleZieleTreffenKern(ctx, cfg) {
   const engine = ctx._engine;
   const gs = engine.gs;
   if (!ctx.spellCardData || ctx.spellCardData.cardType !== 'Attack') return;
@@ -240,7 +268,10 @@ async function alleZieleTreffen(ctx, cfg) {
   if ((ctx.heroOwner ?? ctx.casterIdx) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
   const feld = ctx.cardHeroOwner ?? pi;
   const hero = ctx.attachedHero ?? gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
-  if (!hero?.name || hero.hp <= 0 || engine._isHeroEffectSilenced(feld, ctx.cardHeroIdx)) return;
+  // „hit ALL targets": alle Ziele gehören zu EINEM Schlag. Hat die Vergeltung des ersten Treffers ihn eingefroren oder besiegt, treffen die übrigen trotzdem (Stand vor dem ersten Treffer).
+  const stand = engine._trefferAlleStand?.hero === hero && gs._spellDamageLog && engine._trefferAlleStand.log === gs._spellDamageLog ? engine._trefferAlleStand : null;
+  if (!hero?.name || gs.result) return;
+  if (!stand && (hero.hp <= 0 || engine._isHeroEffectSilenced(feld, ctx.cardHeroIdx))) return;
   const spellScript = loadCardEffect(ctx.spellName);
   if (!spellScript?.hooks?.onPlay || !spellErlaubtZweitziel(spellScript)) return;
   const getroffen = ctx.damageTargets || [];
@@ -256,7 +287,7 @@ async function alleZieleTreffen(ctx, cfg) {
   }
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown || !gegner.has(engine.kontrolleurVon(inst)) || inst.zoneSlot < 0) continue;
-    if ((inst.counters?.currentHp ?? 1) <= 0 || !engine._istKreaturenInstanz(inst)) continue;   // nur echte Kreaturen
+    if ((inst.counters?.currentHp ?? 1) <= 0 || !engine.isChoosableAsCreature(inst, engine.getEffectiveCardData(inst))) continue;   // nur Ziele (keine Pollution Tokens)
     alle.push(`equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`);
   }
   const getroffenIds = new Set([...getroffen.map(t => t.id), ...gewaehlt]);
@@ -264,21 +295,29 @@ async function alleZieleTreffen(ctx, cfg) {
   if (rest.length === 0) return;
 
   const logVorher = gs._spellDamageLog, exVorher = gs._spellExcludeTargets;
+  const haupt = logVorher?._hauptwurf || {};   // ein Stand für alle Folgetreffer (`folgetreffer`, `einmalJeAttack`)
   gs._alleZieleLaeuft = true;
   const schild = require('./_arrows-shared').kugelSchildFuerFolgetreffer(engine);
   engine.log(cfg.logTyp || 'alle_ziele', { player: gs.players[pi]?.username, hero: hero.name, attack: ctx.spellName, targets: rest.length });
   const abbruchVorher = gs._spellCancelled;
+  const besiegt = hero.hp <= 0, atkVerlust = besiegt && stand ? (stand.atk || 0) - (hero.atk || 0) : 0;   // mit ihm ging seine Ausrüstung: dieselbe Attack trifft weiter mit dem Wert von vorher
+  const neu = {};   // Status aus der Vergeltung: ruhen, bis alle Ziele getroffen sind
+  const statusRuhen = () => { for (const k of Object.keys(hero.statuses || {})) if (stand && !(k in stand.statuses)) { neu[k] = hero.statuses[k]; delete hero.statuses[k]; } };   // engine-direkt-ok: nur für die Dauer dieses Schlags, danach zurück
+  if (besiegt) { hero._schlaegtZuEnde = true; hero.hp = 1; engine._applyHeroAtkDelta(hero, feld, ctx.cardHeroIdx, atkVerlust); }   // engine-direkt-ok: Buchwert für die Rümpfe der Folgetreffer; der Client sieht weiter 0 HP, Schaden an ihm zählt nicht
   try {
     for (const id of rest) {
+      if (gs.result) break;
+      statusRuhen();
       const flagsVorher = {};
       for (const k of AKTIONS_FLAGS) flagsVorher[k] = gs[k];
-      gs._spellDamageLog = [];
+      gs._spellDamageLog = engine.neuesZielprotokoll(ctx.spellName);
       gs._spellExcludeTargets = alle.filter(x => x !== id);
       gs._bartasSecondCast = true; gs._zweitzielWurf = true; gs._zweitzielId = id; gs._zielAutomatik = true;
       delete gs._spellCancelled;
       const tempInst = engine._trackCard(ctx.spellName, pi, 'hand', ctx.cardHeroIdx, -1);
       if (feld !== pi) tempInst.heroOwner = feld;
       tempInst._kostenBezahlt = true;
+      tempInst._hauptwurf = haupt;
       try {
         await engine.runHooks('onPlay', { _onlyCard: tempInst, playedCard: tempInst, cardName: ctx.spellName, zone: 'hand', heroIdx: ctx.cardHeroIdx, _skipReactionCheck: true });
       } catch (err) {
@@ -300,6 +339,9 @@ async function alleZieleTreffen(ctx, cfg) {
       }
     }
   } finally {
+    if (hero.statuses) Object.assign(hero.statuses, neu);   // engine-direkt-ok: Gegenstück zu `statusRuhen`
+    if (besiegt) { delete hero._schlaegtZuEnde; hero.hp = 0; engine._applyHeroAtkDelta(hero, feld, ctx.cardHeroIdx, -atkVerlust); }   // engine-direkt-ok: Gegenstück zum Buchwert oben
+    delete engine._trefferAlleStand;
     require('./_arrows-shared').kugelSchildVerwerfen(engine, schild);
     delete gs._alleZieleLaeuft; delete gs._alleZielGewaehlt; delete gs._alleMehrziel;
     if (logVorher === undefined) delete gs._spellDamageLog; else gs._spellDamageLog = logVorher;
@@ -309,4 +351,4 @@ async function alleZieleTreffen(ctx, cfg) {
   engine.sync();
 }
 
-module.exports = { zweitzielAngebot, alleZieleTreffen, spellErlaubtZweitziel, zweitwurfSchlaege };
+module.exports = { zweitzielAngebot, alleZieleTreffen, spellErlaubtZweitziel, zweitwurfSchlaege, hauptwurfMerken, folgetreffer, einmalJeAttack };

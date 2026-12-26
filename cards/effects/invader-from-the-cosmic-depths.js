@@ -41,16 +41,19 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType, kreaturZonenZahl } = require('./_hooks');
+const { spaltenName } = require('./_zonen-ziele-shared');
 const { isCosmicCard, geteilteSlotsBeiderSeiten } = require('./_cosmic-shared');
 
 /**
- * Stufe der abgeworfenen Handkarte („80 times the discarded card's level"). Stufen-Regel (16.12.2026): bei einem SPELL die AKTUELLE Stufe dieser Handkopie
- * (Castle of the Light Brigade & Co.); ein Attack hat keine modulierte Stufe, er zählt mit der gedruckten.
+ * Stufe der abgeworfenen Handkarte („80 times the discarded card's level"): die AKTUELLE Stufe dieser Handkopie, bei Spells (Castle of the Light Brigade & Co.) wie bei
+ * Attacks (Kappa Sword Slash, Midnight Assault, Ultimate Destroyer Punch senken sich selbst).
  */
 function abwurfStufe(engine, pi, cd, handIdx) {
-  if (hasCardType(cd, 'Spell')) return engine.aktuelleStufe(cd, pi, { handIdx });
-  return cd.level || 0;   // stufe-ok: Attack (kein Spell)
+  return engine.aktuelleStufe(cd, pi, { handIdx });
 }
+
+/** „a level 4 or lower Attack or Spell": auch Level 0 (0 Schaden), z. B. um eine Karte loszuwerden (Spielgestalter 25.12.2026, Nr. 110). Die CPU wirft nichts für 0 Schaden ab. */
+const mindestStufe = (engine, pi) => (engine.isCpuPlayer(pi) ? 1 : 0);
 
 const CARD_NAME = 'Invader from the Cosmic Depths';
 const INVADER_TOKEN = 'Invader Token';
@@ -80,12 +83,11 @@ function allFreeSupportSlotsBothSides(engine) {
     const ps = engine.gs.players[pi];
     if (!ps) continue;
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const h = ps.heroes[hi];
-      if (!h?.name) continue;
+      const h = ps.heroes[hi];   // auch die Spalte eines gelöschten Heroes („place“, Nr. 117)
       const zones = ps.supportZones?.[hi] || [[], [], []];
       for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
         if ((zones[zi] || []).length === 0) {
-          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: h.name });
+          out.push({ owner: pi, heroIdx: hi, slotIdx: zi, heroName: spaltenName(h, hi) });
         }
       }
     }
@@ -112,7 +114,7 @@ function platzKapazitaet(slots, max) {
 async function placeInvaderTokens(engine, pi, reservedSlot = null) {
   const gs = engine.gs;
   const ps = gs.players[pi];
-  if (!ps) return;
+  if (!ps) return 0;
 
   const slotsAvailable = () => {
     const all = allFreeSupportSlotsBothSides(engine);
@@ -122,7 +124,7 @@ async function placeInvaderTokens(engine, pi, reservedSlot = null) {
       && s.slotIdx === reservedSlot.slotIdx));
   };
   let freeSlots = slotsAvailable();
-  if (freeSlots.length === 0) return;
+  if (freeSlots.length === 0) return 0;
 
   const initialCap = platzKapazitaet(freeSlots, MAX_TOKEN_PLACES_ON_SUMMON);
   const opts = [{ id: '0', label: 'Place 0 (skip)' }];
@@ -137,7 +139,7 @@ async function placeInvaderTokens(engine, pi, reservedSlot = null) {
     cancellable: false,
   });
   const requested = parseInt(pick?.optionId || '0', 10);
-  if (!Number.isFinite(requested) || requested <= 0) return;
+  if (!Number.isFinite(requested) || requested <= 0) return 0;
 
   // Synthetic ctx for promptZonePick — Invader isn't on the board yet
   // (we're inside beforeSummon, before placement), so we build a
@@ -193,6 +195,7 @@ async function placeInvaderTokens(engine, pi, reservedSlot = null) {
 
   engine.log('invader_tokens_placed', { player: ps.username, placed });
   engine.sync();
+  return placed;
 }
 
 module.exports = {
@@ -262,7 +265,8 @@ module.exports = {
         heroIdx: ctx.card.heroIdx,
         slotIdx: ctx.card.zoneSlot,
       };
-      await placeInvaderTokens(ctx._engine, ctx.cardOwner, reservedSlot);
+      const gelegt = await placeInvaderTokens(ctx._engine, ctx.cardOwner, reservedSlot);
+      if (!gelegt) await ctx._engine.summonEffektFizzelt(ctx.card, CARD_NAME, { stumm: true });   // W11/R4: abgelehntes „you may" → Blob stumm
     },
   },
 
@@ -279,7 +283,7 @@ module.exports = {
       if (!cd) return false;
       if (cd.cardType !== 'Attack' && cd.cardType !== 'Spell') return false;
       const lvl = abwurfStufe(engine, pi, cd, hi);
-      return lvl >= 1 && lvl <= 4;
+      return lvl >= mindestStufe(engine, pi) && lvl <= 4;
     });
     return hasFood;
   },
@@ -293,28 +297,29 @@ module.exports = {
     if (!ps) return false;
 
     const cardDB = engine._getCardDB();
+    const zahler = engine.aktivierungsZahler(ctx), zahlerPs = gs.players[zahler];   // unter Dark Deal: die Hand dessen, der aktiviert hat
 
-    // Step 1: pick the discard from hand (Lv1-4 Attack/Spell).
+    // Step 1: pick the discard from hand (Lv0-4 Attack/Spell).
     const eligibleIndices = [];
-    for (let i = 0; i < ps.hand.length; i++) {
-      const cn = ps.hand[i];
+    for (let i = 0; i < zahlerPs.hand.length; i++) {
+      const cn = zahlerPs.hand[i];
       const cd = cardDB[cn];
       if (!cd) continue;
       if (cd.cardType !== 'Attack' && cd.cardType !== 'Spell') continue;
-      const lvl = abwurfStufe(engine, pi, cd, i);
-      if (lvl < 1 || lvl > 4) continue;
+      const lvl = abwurfStufe(engine, zahler, cd, i);
+      if (lvl < mindestStufe(engine, zahler) || lvl > 4) continue;
       eligibleIndices.push(i);
     }
     if (eligibleIndices.length === 0) return false;
 
-    const handPick = await engine.promptGeneric(pi, {
+    const handPick = await engine.alsAktivierungsZahler(ctx, () => engine.promptGeneric(zahler, {
       type: 'pickHandCard',
       title: CARD_NAME,
-      description: `Discard a Lv1-4 Attack or Spell to deal ${DAMAGE_PER_LEVEL}×lvl damage to a target.`,
+      description: `Discard a level 4 or lower Attack or Spell to deal ${DAMAGE_PER_LEVEL}×lvl damage to a target.`,
       eligibleIndices,
       confirmLabel: '🌌 Discard',
       cancellable: true,
-    });
+    }));
     // pickHandCard returns `{ cardName, handIndex }` on confirm, or
     // `{ cancelled: true }` on cancel — NOT a `selectedCards` array
     // (that's the cardGalleryMulti shape). Read both fields directly.
@@ -322,8 +327,8 @@ module.exports = {
     const discardName = handPick.cardName;
     const discardCd = cardDB[discardName];
     if (!discardCd) return false;
-    const pickIdx = Number.isInteger(handPick.handIndex) && ps.hand[handPick.handIndex] === discardName ? handPick.handIndex : ps.hand.indexOf(discardName);
-    const lvl = abwurfStufe(engine, pi, discardCd, pickIdx);
+    const pickIdx = Number.isInteger(handPick.handIndex) && zahlerPs.hand[handPick.handIndex] === discardName ? handPick.handIndex : zahlerPs.hand.indexOf(discardName);
+    const lvl = abwurfStufe(engine, zahler, discardCd, pickIdx);
     const damage = DAMAGE_PER_LEVEL * lvl;
 
     // Step 2: pick the target.
@@ -340,7 +345,7 @@ module.exports = {
       if (cInst.zone !== 'support') continue;
       if (cInst.faceDown) continue;
       const cd = engine.getEffectiveCardData(cInst) || cardDB[cInst.name];
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
+      if (!cd || !engine.isChoosableAsCreature(cInst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
       targets.push({
         id: `equip-${cInst.owner}-${cInst.heroIdx}-${cInst.zoneSlot}`, type: 'equip',
         owner: cInst.owner, heroIdx: cInst.heroIdx, slotIdx: cInst.zoneSlot,
@@ -348,6 +353,29 @@ module.exports = {
       });
     }
     if (targets.length === 0) return false;
+
+    // „discard … to choose a target": bezahlt mit der bestätigten Zielwahl, vor den Reaktionen darauf (eine Negation lässt den Abwurf bezahlt).
+    // Pay the discard cost — splice the EXACT copy the player clicked
+    // (handIndex), not the first matching name. Multiple copies of the
+    // same name in hand would otherwise route the wrong physical copy.
+    const handIdx = handPick.handIndex != null
+      ? handPick.handIndex
+      : zahlerPs.hand.indexOf(discardName);
+    // v1394: Abwurf über die zentrale Funktion — bis v1393 lief dieser
+    // Kosten-Abwurf ohne onDiscard (Cute Dog, Cute Familiar & Co. sahen ihn nicht).
+    // ★ W74c: Boris darf diese Abwurf-KOSTEN ignorieren — wie bei Zira Racer bleibt die Karte auf der Hand, der Schaden richtet sich weiter nach ihrem Level.
+    let bezahlt = false;
+    const abwerfen = async () => {
+      if (bezahlt) return true;
+      bezahlt = true;
+      await engine.alsAktivierungsZahler(ctx, async () => {
+        if (handIdx < 0 || zahlerPs.hand[handIdx] !== discardName || await engine.borisVerzicht(zahler, 1, { source: CARD_NAME })) return;
+        await engine.actionDiscardHandCard(zahler, discardName, handIdx, { source: CARD_NAME, _noGlow: true });
+        engine.log('invader_discard', { player: zahlerPs.username, discarded: discardName, lvl });
+      });
+      return true;
+    };
+    const stand = engine.negationsStand();
 
     const tgtPicked = await engine.promptEffectTarget(pi, targets, {
       maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
@@ -358,24 +386,11 @@ module.exports = {
       cancellable: true,
       exclusiveTypes: false,
       maxPerType: { hero: 1, equip: 1 },
+      nachZielwahl: abwerfen,
     });
-    if (!tgtPicked || tgtPicked.length === 0) return false;
+    if (!tgtPicked || tgtPicked.length === 0) return engine.ohneZielBenutzt(bezahlt, stand);
     const tgt = targets.find(t => t.id === tgtPicked[0]);
     if (!tgt) return false;
-
-    // Pay the discard cost — splice the EXACT copy the player clicked
-    // (handIndex), not the first matching name. Multiple copies of the
-    // same name in hand would otherwise route the wrong physical copy.
-    const handIdx = handPick.handIndex != null
-      ? handPick.handIndex
-      : ps.hand.indexOf(discardName);
-    // v1394: Abwurf über die zentrale Funktion — bis v1393 lief dieser
-    // Kosten-Abwurf ohne onDiscard (Cute Dog, Cute Familiar & Co. sahen ihn nicht).
-    // ★ W74c: Boris darf diese Abwurf-KOSTEN ignorieren — wie bei Zira Racer bleibt die Karte auf der Hand, der Schaden richtet sich weiter nach ihrem Level.
-    if (handIdx >= 0 && ps.hand[handIdx] === discardName && !(await engine.borisVerzicht(pi, 1, { source: CARD_NAME }))) {
-      await engine.actionDiscardHandCard(pi, discardName, handIdx, { source: CARD_NAME, _noGlow: true });
-      engine.log('invader_discard', { player: ps.username, discarded: discardName, lvl });
-    }
 
     const source = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, cardInstance: inst };
 

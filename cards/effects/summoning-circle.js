@@ -9,6 +9,11 @@
 //  A Hero can only be equipped with 1 Summoning
 //  Circle at a time.
 //
+//  „the equipped Hero summons" (Entscheidung 150, Spielgestalter 26.12.2026): auch ein „place",
+//  aber nur, wenn es eindeutig von diesem Hero ausgeht (Barkers Effekt, sein eigener Spell); eine Creature,
+//  die ein fremder Effekt in seine Zone legt (Deepsea-Tausch, Drill Sergeant), zählt nicht
+//  (`engine.durchHeldBeschworen`).
+//
 //  Implementation note:
 //  "Double the base HP" = increase by +baseHp.
 //  Using ctx.increaseMaxHp makes this order-
@@ -18,7 +23,7 @@
 //  as inst.counters._circleBonus for cleanup.
 // ═══════════════════════════════════════════
 
-const { hasCardType, offeneSupportNamen } = require('./_hooks');
+const { hasCardType, offeneSupportNamen, verlaesstSelbst } = require('./_hooks');
 const { checkArthorAscension } = require('./_arthor-shared');
 
 const CARD_NAME = 'Summoning Circle';
@@ -43,29 +48,24 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
+      if (!verlaesstSelbst(ctx)) return;   // sonst zählte er sich beim Abgang JEDER anderen Karte selbst nicht mit und Arthors Aufstieg fiel aus
       checkArthorAscension(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, ctx.card.id);   // Styx 28.9.: Brettseite
     },
 
     /**
-     * When a Creature enters any Support Zone of the equipped Hero,
+     * When the equipped Hero summons a Creature,
      * double its HP (= add baseHp as a bonus once).
      */
     onCardEnterZone: (ctx) => {
       if (ctx.toZone !== 'support') return;
       if (ctx._isMove) return;   // Umsetzen/Übernehmen ist keine Beschwörung
-      if (ctx.toHeroIdx !== ctx.cardHeroIdx) return;
 
       const entering = ctx.enteringCard;
       if (!entering) return;
 
       const engine = ctx._engine;
 
-      // Kontrolle statt Seite (Styx 28.9.): beschworen hat der Kontrolleur
-      // des Kreises; die Zone muss auf der Brettseite des ausgeruesteten
-      // Helden liegen (sonst zaehlte ein gleicher Heldenindex der Gegenseite).
-      if ((entering.controller ?? entering.owner) !== ctx.cardOwner) return;
-      if (engine.physicalSide(entering) !== (ctx.cardHeroOwner ?? ctx.cardOwner)) return;
+      if (!engine.durchHeldBeschworen(entering, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx)) return;
       const cardDB = engine._getCardDB();
       const cd = engine.getEffectiveCardData(entering) || cardDB[entering.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;

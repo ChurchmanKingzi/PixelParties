@@ -134,12 +134,13 @@ module.exports = {
 
     // ③ Platzieren ueber die Stapel-Schicht (Flug aus der Ablage, Sperren,
     // Lethe-Stempel, On-Summon-Hooks mit `_isPlacement`).
+    let negiert = false;
     const res = await engine.placeFromPile(pi, 'discard', gewaehlt, ziel.heroIdx, ziel.slotIdx, {
       source: CARD_NAME,
       heldSeite: ziel.owner,   // Kontrolle statt Seite (Styx 28.9.)
-      placeOpts: { hookExtras },
+      placeOpts: { hookExtras, beiNegation: () => { negiert = true; }, _vorHooks: () => { ps.summonLocked = true; } },   // „You cannot summon …" gilt, sobald sie liegt: ihr Einsatz-Effekt (Deepsea Bats, Cloudy Slime …) beschwört nichts mehr (wie Old Couple, Entscheidung 201)
     });
-    if (!res) {
+    if (!res && !negiert) {   // negiert (Off Duty): beschworen, also gilt die Sperre unten
       engine.log('lone_survivor_fizzle', { player: ps.username, card: gewaehlt });
       await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'place_refused' });   // v1359
       return true;   // gespielt, aber verpufft (Sperre zwischen Pruefung und Platz)

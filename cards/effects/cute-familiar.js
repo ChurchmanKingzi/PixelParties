@@ -37,6 +37,7 @@ const { kreaturZonenZahl } = require('./_hooks');
 const { kontrolliert } = require('./_double-shared');
 const { schoolLevelMitSupport } = require('./_cute-shared');   // W16c (A04-29)
 
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const CARD_NAME = 'Cute Familiar';
 const REQUIRED_CHARME = 2;
 
@@ -75,7 +76,7 @@ function eligibleCharmeHeroes(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
     if (!h?.name || h.hp <= 0) continue;
     if (h.statuses?.frozen || h.statuses?.stunned || h.statuses?.bound || !engine.canHeroPerformAction(physOwner, hi)) continue;   // auch Webbed, Plant Golem …
-    if (h._actionLockedTurn === gs.turn) continue;
+    if (h._actionLockedTurn === gs.turn || engine.heldUnwaehlbar(physOwner, hi)) continue;   // Jack nach einem Hero-Kill (Entscheidung 170)
     if (schoolLevelMitSupport(engine, 'Charme', physOwner, hi) < REQUIRED_CHARME) continue;   // W4a: harte Negierung -> Stufe 0
     if (!engine.canPerformImmediateActionAnyHero(pi, { nurHeld: { seite: physOwner, heroIdx: hi } })) continue;   // nichts Spielbares: die Zusatzaktion fände nicht statt
     out.push({ owner: physOwner, heroIdx: hi });
@@ -214,7 +215,7 @@ module.exports = {
     // player cancelled — in either case we DON'T lock the Hero
     // (the "if you do" rider didn't trigger).
     const result = await engine.performImmediateAction(pi, targetHi, {
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: `${targetHero.name} may perform an additional Action — but cannot perform any other Actions this turn.`,
       ...(target.owner !== pi ? { heroOwner: target.owner } : {}),   // W33a: übernommener Gegnerheld (Brettseite)
     });
@@ -257,6 +258,7 @@ module.exports = {
       const dummyCtx = { _engine: engine, cardOwner: pi, card: { id: -1 } };
       if (!module.exports.canSummon(dummyCtx)) return;
 
+      if (ablageAusgangGesperrt(engine, pileOwner)) return;   // sie käme nicht aus der Ablage heraus (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
       const hosts = getDiscardSummonHosts(engine, pi);
       if (hosts.length === 0) return;
 
@@ -328,6 +330,7 @@ module.exports = {
     onCreatureDeath: async (ctx) => {
       const death = ctx.creature;
       if (!death || death.instId !== ctx.card.id) return;
+      if (death.ziel !== undefined && death.ziel !== 'discard') return;   // gelöscht, beansprucht oder gerettet: sie liegt nicht in der Ablage — nie eine andere Kopie zurückholen
 
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
@@ -447,6 +450,7 @@ module.exports = {
       engine._broadcastEvent('summon_effect', {
         owner: chosen.owner, heroIdx: chosen.heroIdx, zoneSlot: actualSlot, cardName: CARD_NAME,
       });
+      engine.beschwoererSetzen(inst, null);   // „place" durch einen fremden Effekt: kein Hero beschwört sie (Entscheidung 150)
       if (await engine.eigenLandungNegiert(inst, pi)) return;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
 
       await engine.runHooks('onPlay', {

@@ -80,7 +80,7 @@ module.exports = {
       if (!ctx._summonedFromDiscard) return;
 
       const ps = gs.players[pi];
-      if (!ps?.discardPile?.length) return;
+      if (!ps?.discardPile?.length || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
 
       // Step 1: build a gallery of distinct Creature names in the
       // own discard pile that can ALSO be summoned by at least one
@@ -163,7 +163,7 @@ module.exports = {
       });
       await engine.runHooks('onAdditionalActionUsed', {
         actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-        cardName: chosenName, heroIdx: chosenHost.heroIdx,
+        cardName: chosenName, heroIdx: chosenHost.heroIdx, heroOwner: chosenHost.owner,
         _skipReactionCheck: true,
       });
       // Effect fully committed — Sandy Blob marker.

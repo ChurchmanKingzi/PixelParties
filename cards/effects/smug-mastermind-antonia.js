@@ -82,6 +82,7 @@ function collectNonHeroBoardTargets(gs, engine) {
 
     if (inst.zone === 'support') {
       if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero → kein „Nicht-Held"-Ziel
+      if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
       const sa = supportAbilityZiel(engine, inst);   // 25.10.: Ability in einer Support Zone = Ability-Stapel (ein Ziel, oberste Kopie)
       if (sa !== undefined) { if (sa) targets.push(sa); continue; }
       targets.push({
@@ -119,7 +120,7 @@ function collectNonHeroBoardTargets(gs, engine) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({
         id: areaTargetId(inst.owner, stapelPlatz),
         type: 'area', owner: inst.owner, heroIdx: -1,
@@ -139,7 +140,7 @@ function collectNonHeroBoardTargets(gs, engine) {
     }
   }
 
-  return targets;
+  return require('./_equip-stack-shared').gruppiereZiele(targets);   // Darion: ein Ziel je Stapelplatz, alle Karten darin wählbar
 }
 
 /**
@@ -155,8 +156,8 @@ async function runAntoniaEffect(ctx) {
   if (!ps) return false;
 
   // No card to discard → effect can't pay its cost; bail without using
-  // up the trigger.
-  if ((ps.hand || []).length === 0) return false;
+  // up the trigger. Die gerade auflösende Karte liegt noch in `ps.hand`, zahlt aber nicht.
+  if (engine.handSizeWithoutResolving(pi) === 0) return false;
 
   const boardTargets = collectNonHeroBoardTargets(gs, engine);
   if (boardTargets.length === 0) return false;
@@ -164,7 +165,29 @@ async function runAntoniaEffect(ctx) {
   // Pick a board target first (cancellable). The discard cost is taken
   // only after the player commits to a target, so a cancel doesn't burn
   // a card.
+  // Danach sofort der Preis („discard a card to choose any card"), vor den Reaktionen auf die Wahl: eine Negation lässt ihn bezahlt.
+  let bezahlt = false;
+  const abwerfen = async () => {
+    if (bezahlt) return true;
+    // Race: prompt was open long enough for hand to empty (e.g. an
+    // interleaved discard-everything from another hook). Refund silently.
+    if (engine.handSizeWithoutResolving(pi) === 0) return false;
+    bezahlt = true;
+    // Ihr Kartenbild an den GEGNER streamen, sobald der Effekt wirklich
+    // ausgeloest wird (Ziel bestaetigt) — sonst ist fuer ihn unklar, was
+    // gerade seine Karte entfernt hat (Als Vorgabe).
+    await engine.showTriggeredEffect('Smug Mastermind Antonia', { playerIdx: pi });
+    await engine.actionPromptForceDiscard(pi, 1, {
+      costFor: 'Smug Mastermind Antonia',          // ★ v1041: Kosten-Abwurf-Lernkanal
+      costKind: 'disrupt',
+      title: 'Smug Mastermind Antonia — Discard 1',
+      source: 'Smug Mastermind Antonia',
+      selfInflicted: true,
+    });
+    return true;
+  };
   const pick = await engine.promptEffectTarget(pi, boardTargets, {
+    nachZielwahl: abwerfen,
     maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
     title: 'Smug Mastermind Antonia',
     description: 'Discard a card to destroy any non-Hero card on the board.',
@@ -174,28 +197,11 @@ async function runAntoniaEffect(ctx) {
     exclusiveTypes: true,
     maxPerType: { equip: 1, ability: 1, perm: 1, area: 1, surprise: 1, coolnessStackTop: 1 },
   });
-  if (!pick || pick.length === 0) return false;
+  if (!pick || pick.length === 0) return bezahlt;
 
   const sel = boardTargets.find(t => t.id === pick[0]);
-  if (!sel?._cardInstance) return false;
+  if (!sel?._cardInstance) return bezahlt;
   const targetInst = sel._cardInstance;
-
-  // Race: prompt was open long enough for hand to empty (e.g. an
-  // interleaved discard-everything from another hook). Refund silently.
-  if ((ps.hand || []).length === 0) return false;
-
-  // Ihr Kartenbild an den GEGNER streamen, sobald der Effekt wirklich
-  // ausgeloest wird (Ziel bestaetigt) — sonst ist fuer ihn unklar, was
-  // gerade seine Karte entfernt hat (Als Vorgabe).
-  await engine.showTriggeredEffect('Smug Mastermind Antonia', { playerIdx: pi });
-
-  await engine.actionPromptForceDiscard(pi, 1, {
-      costFor: 'Smug Mastermind Antonia',          // ★ v1041: Kosten-Abwurf-Lernkanal
-      costKind: 'disrupt',
-    title: 'Smug Mastermind Antonia — Discard 1',
-    source: 'Smug Mastermind Antonia',
-    selfInflicted: true,
-  });
 
   const dmgSource = { name: 'Smug Mastermind Antonia', owner: pi };
   await engine.actionDestroyCard(dmgSource, targetInst);

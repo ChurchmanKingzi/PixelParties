@@ -20,8 +20,8 @@
 //    besiegt, Ausrüstung/Anhängsel liegen in den Ablagen) und vor der Spielende-Prüfung: ist
 //    es der letzte Held, verhindert die Wiederbelebung die Niederlage.
 //  • Animation `fans_revive` (app-fx-74): Der Held bleibt bis zum Knall (1100 ms, `lebenNachMs`) sichtbar tot — Herzmonitor-Nulllinie, Fans, riesiges Herz —, dann kehrt er zurück.
-//  • „heal its HP completely": volle Max-HP; ein nicht heilbarer Held (Heilsperre) oder ohne
-//    max HP bekommt die Karte gar nicht erst angeboten (`canReviveHero`).
+//  • „heal its HP completely": volle Max-HP; ein nicht heilbarer Held (Mirjam) kehrt mit 1 HP
+//    zurück (Entscheidung 251), einer ohne max HP bekommt die Karte nicht angeboten (`canReviveHero`).
 // ═══════════════════════════════════════════
 
 const { schoolLevelMitSupport } = require('./_cute-shared');
@@ -65,7 +65,7 @@ module.exports = {
     if (!held?.name || held !== info.hero || held.hp > 0) return false;
 
     const ok = await engine.actionReviveHero(info.ownerIdx, info.heroIdx, held.maxHp || 400, {
-      source: CARD_NAME, animationType: 'fans_revive', animDuration: 2700, lebenNachMs: 1100, animDelay: 1900, heilt: true,
+      source: CARD_NAME, animationType: 'fans_revive', animDuration: 2700, lebenNachMs: 1100, animDelay: 1900, heilt: true, sourceOwner: pi,
     });
     if (!ok || held.hp <= 0) return false;
     engine.log('fans_in_high_positions', { player: gs.players[pi]?.username, hero: held.name, hp: held.hp });

@@ -89,7 +89,7 @@ function lizbethActiveBorrower(ctx, { ohneStatus, auchTot } = {}) {
   const hero = ctx.attachedHero;
   if (!hero?.name || (hero.hp <= 0 && !auchTot)) return false;
   const s = hero.statuses || {};
-  if (['frozen', 'stunned', 'negated', 'bound'].some(k => s[k] && k !== ohneStatus)) return false;
+  if (['frozen', 'stunned', 'negated', 'bound'].some(k => s[k] && k !== ohneStatus && !(k === 'frozen' && !frostStumm(engine, hero)))) return false;
   if ((engine.gs.activePlayer ?? -1) !== ctx.cardOwner) return false;
   return true;
 }
@@ -105,7 +105,7 @@ function maxOpponentAbilityLevel(engine, pi, abilityName) {
   // KONTROLLIERT; ihre Ability-Zonen liegen physisch beim Besitzer.
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(oi)) {
     if (!hero?.name || hero.hp <= 0) continue;
-    if (frostStumm(engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) continue;
+    if (engine._isHeroAbilityPassiveSilenced(physOwner, hi)) continue;   // nur sein EFFEKT negiert (Locke …): die Abilities bleiben ausleihbar
     // 24.10.: auch die Stapel in den Support Zonen des Gegners (Xal, Xalibur).
     for (const e of engine.abilityStapelListe(physOwner, hi)) {
       if (e.namen[0] === abilityName && e.namen.length > max) max = e.namen.length;
@@ -143,7 +143,7 @@ function recomputeFighting(ctx) {
 
   const isMyTurn = (engine.gs.activePlayer ?? -1) === pi;
   const canAct = hero.hp > 0
-    && !hero.statuses?.frozen
+    && !frostStumm(engine, hero)
     && !hero.statuses?.stunned
     && !hero.statuses?.negated
     && !hero.statuses?.bound;
@@ -371,7 +371,7 @@ function setupBorrowedFriendship(ctx) {
   if (level <= 0 || !lizbethActiveBorrower(ctx)) {
     // Drop any previously-granted action if borrow no longer applies.
     const lizbethInst = engine.cardInstances.find(c =>
-      c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx && c.name === CARD_NAME);
+      c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx);   // Platz statt Name (gewonnener Effekt)
     if (lizbethInst?.counters?.aaGrants?.[FRIENDSHIP_TYPE_ID] != null) {
       engine.expireAdditionalActionType(lizbethInst, FRIENDSHIP_TYPE_ID);
     }
@@ -406,7 +406,7 @@ function setupBorrowedFriendship(ctx) {
   });
 
   const lizbethInst = engine.cardInstances.find(c =>
-    c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx && c.name === CARD_NAME);
+    c.zone === 'hero' && c.owner === feld && c.heroIdx === heroIdx);   // Platz statt Name (gewonnener Effekt)
   // Einmal je Zug: eine schon genutzte Zusatzaktion kommt nicht wieder, wenn mitten im Zug neu gerechnet wird (Hero besiegt, Friendship angelegt …).
   if (lizbethInst && lizbethInst.counters._leihFriendshipZug !== gs.turn) {
     engine.grantAdditionalAction(lizbethInst, FRIENDSHIP_TYPE_ID);
@@ -490,7 +490,7 @@ module.exports = {
   /** Der als geliehene Friendship-Zusatzaktion gespielte Spell wurde in der Kette negiert: verbraucht, Lv1 sperrt, Lv2/3 zieht (wie `friendship.js`). */
   async zusatzaktionNachKettennegation(engine, provider, info) {
     const stufe = module.exports.friendshipStufeDerZusatzaktion(engine, provider);
-    if (stufe <= 0) { engine.restoreAdditionalAction(provider); return; }
+    if (stufe <= 0) return;   // ein anderer Geber: verbraucht wie bei jeder negierten Karte
     const ctx = engine._createContext(provider, { spellName: info.spellName, spellCardData: info.spellCardData, viaAdditionalProvider: provider,
       casterIdx: provider.controller ?? provider.owner, heroIdx: provider.heroIdx, heroOwner: provider.owner });
     if (stufe === 1) loadCardEffect('Friendship').sperreNachStufe1(engine, ctx.cardOwner);
@@ -536,6 +536,10 @@ module.exports = {
     },
 
     onCardEnterZone: (ctx) => {
+      if (ctx.toZone === 'support' && loadCardEffect(ctx.enteringCard?.name)?.liftsFrozenSilenceForOwnSide) {   // Chilly Dog kommt: gefrorene Heroes wirken wieder
+        recomputeFighting(ctx);
+        setupBorrowedFriendship(ctx);
+      }
       // Fighting recompute when any Fighting joins any ability zone.
       if (ctx.toZone === 'ability' && ctx.enteringCard?.name === 'Fighting') {
         recomputeFighting(ctx);

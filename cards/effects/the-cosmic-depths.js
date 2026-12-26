@@ -12,7 +12,7 @@
 //  NEGATED for the rest of the turn.
 //
 //  Per-player HOPT: the engine keys the Area gate
-//  as `area-effect:The Cosmic Depths:<pi>`, so
+//  as `area-effect:The Cosmic Depths:<pi>:<instId>`, so
 //  each player has their own independent once-per-
 //  turn allowance.
 //
@@ -40,6 +40,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
+const { canHeroSummon: beschwoererOk } = require('./_summon-eligibility');
 
 /** Kann `pi` die Area gerade nicht benutzen? Mischsperren (Hatusbal, Distracting Crystal), Decksperre (Knight of Kings [B]), gesperrte (zusätzliche) Aktionen (Kent …). */
 function gesperrt(engine, pi) {
@@ -76,12 +77,8 @@ function getOwnedCreatureLevels(engine, pi) {
  * Hero's normal-summon gate, then negates the resulting Creature.
  */
 function canHeroSummon(engine, pi, heroIdx, cd, physOwner = pi) {
-  const ps = engine.gs.players[physOwner];   // Kontrolle statt Seite (Styx 28.9.): physische Adresse
-  const hero = ps?.heroes?.[heroIdx];
-  if (!hero?.name) return false;
-  if (hero.hp <= 0) return false;
-  if (!require('./_summon-eligibility').heroAgiert(hero, engine, pi)) return false;   // W20c (Al 20.10.): nur der aktuelle Kontrolleur beschwoert mit dem Helden   // Welle 11 (Al, R5): „summon" erfordert einen aktionsfähigen Beschwörer (nicht Frozen/Stunned/Webbed/Bound/Negated)
-  return engine.heroMeetsLevelReq(physOwner, heroIdx, cd);
+  // Gemeinsame Prüfung: Kontrolle, handlungsfähiger Hero, Beschwörungssperren (auch Teil-Sperren wie Grinning Cat auf der Hand), Aktionssperren des Heroes, Level/Schule.
+  return beschwoererOk(engine, pi, heroIdx, cd, { physOwner, alsAktion: true });
 }
 
 /**
@@ -110,18 +107,14 @@ function getEligibleHeroesForCreature(engine, pi, cd) {
 
 /**
  * Deck Creatures whose level is NOT in `ownedLevels` AND that at
- * least one of `pi`'s Heroes can normally summon. Optional
- * `excludeName` excludes the card just shuffled back ("the card
- * it shuffled back" cannot be the search payoff). Name-based
- * exclusion: with multiple copies, none of them are searchable
- * this activation.
+ * least one of `pi`'s Heroes can normally summon. `namen`: other
+ * candidates than the deck (hand cards that could be shuffled back).
  */
-function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
+function getEligibleDeckCreatures(engine, pi, ownedLevels, namen = null) {
   const cardDB = engine._getCardDB();
   const ps = engine.gs.players[pi];
   const eligible = [];
-  for (const cn of (ps?.mainDeck || [])) {
-    if (excludeName && cn === excludeName) continue;
+  for (const cn of (namen || ps?.mainDeck || [])) {
     const cd = cardDB[cn];
     if (!cd || !isSummonablePileCreature(cd)) continue;
     if (loadCardEffect(cn)?.summonOnlyFromHand) continue;   // Ifrit
@@ -150,6 +143,19 @@ function getEligibleDeckCreatures(engine, pi, ownedLevels, excludeName) {
     eligible.push(cn);
   }
   return eligible;
+}
+
+/**
+ * Handplätze, die `pi` zurückmischen kann, sodass er danach eine Creature suchen darf: jede mischbare Karte (ohne Skulltop-Castle-Karten und die auflösende), wenn das Deck schon eine passende
+ * hat — sonst nur die Handkarten, die selbst passen (sie liegen dann im eigenen Deck und sind suchbar).
+ */
+function mischPlaetze(engine, pi) {
+  const ps = engine.gs.players[pi];
+  const plaetze = engine.shuffleBackEligibleHandSlots(pi);
+  if (plaetze.length === 0) return [];
+  const stufen = getOwnedCreatureLevels(engine, pi);
+  if (getEligibleDeckCreatures(engine, pi, stufen).length > 0) return plaetze;
+  return plaetze.filter(i => (engine._handOriginAt(ps, i) ?? pi) === pi && getEligibleDeckCreatures(engine, pi, stufen, [ps.hand[i]]).length > 0);
 }
 
 module.exports = {
@@ -191,9 +197,7 @@ module.exports = {
     // No need to pre-check "any free slot" separately — the eligible-
     // creatures helper now requires at least one capable hero with a
     // free slot, which subsumes the bare slot check.
-    const ownedLevels = getOwnedCreatureLevels(engine, activator);
-    const eligible = getEligibleDeckCreatures(engine, activator, ownedLevels);
-    return eligible.length > 0;
+    return mischPlaetze(engine, activator).length > 0;
   },
 
   async onAreaEffect(ctx) {
@@ -205,7 +209,8 @@ module.exports = {
     if (!ps || gesperrt(engine, activator)) return false;
 
     // ── Step 1: pick the hand card to shuffle back ───────────────────
-    const eligibleHandIndices = ps.hand.map((_, i) => i);
+    const eligibleHandIndices = mischPlaetze(engine, activator);
+    if (eligibleHandIndices.length === 0) return false;
     const pick = await engine.promptGeneric(activator, {
       type: 'handPick',
       title: CARD_NAME,
@@ -221,11 +226,11 @@ module.exports = {
     // Die ANGEKLICKTE Kopie (bei gleichen Karten kann eine aufgedeckt oder gestohlen sein)
     const klick = pick.selectedCards[0].handIndex;
     const handIdx = Number.isInteger(klick) && ps.hand[klick] === shuffledName ? klick : ps.hand.indexOf(shuffledName);
-    if (handIdx < 0) return false;
+    if (handIdx < 0 || !eligibleHandIndices.includes(handIdx)) return false;
 
     // ── Step 2: shuffle it in ────────────────────────────────────────
+    const besitzer = engine.handKartenBesitzerPs(activator, shuffledName, handIdx);   // gestohlene Karte: ins Deck ihres Besitzers; VOR der Entnahme fragen — danach steht an dem Platz schon die nächste Karte
     engine.takeFromPileSync(ps, 'hand', handIdx);
-    const besitzer = engine.handKartenBesitzerPs(activator, shuffledName, handIdx);   // gestohlene Karte: ins Deck ihres Besitzers
     engine.returnToPile(besitzer, 'deck', shuffledName);
     engine.shuffleDeck(gs.players.indexOf(besitzer), 'main');
     engine.log('cosmic_depths_shuffle', { player: ps.username, card: shuffledName });
@@ -338,7 +343,7 @@ module.exports = {
         delete ps._placementConsumedByCard;
         // Die NEUE Instanz (500 Piranhas liegt beim Gegner). Die Karte kommt aus dem Deck, also muss sie dort auch weg.
         inst = engine.cardInstances.filter(i => !vorher.has(i.id) && i.name === chosenName && i.zone === 'support').pop() || null;
-        await engine.deckEntnahme(ps, chosenName, { source: CARD_NAME });
+        await engine.deckEntnahme(ps, chosenName, { source: CARD_NAME, shuffle: true });
         engine.sync();
         if (!inst) return true;   // Karte verbraucht, aber nicht gelandet
         selbstGelegt = true;
@@ -356,7 +361,8 @@ module.exports = {
     //            negate ────────────────────────────────────────────────
     if (!inst) {
       // Standard path (no self-place inside beforeSummon).
-      const _taken_stillIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
+      await engine.aktionspreisSofort(zielSeite, heroPick.heroIdx, chosenName);   // Saint Nicolas: übergeben, bevor sie landet
+      const _taken_stillIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
       if (!_taken_stillIdx) return true; // shifted out from under us
       engine._broadcastEvent('deck_search_add', { cardName: chosenName, playerIdx: activator });
       engine.sync();
@@ -381,15 +387,18 @@ module.exports = {
         source: CARD_NAME,
         ...(zielSeite !== activator ? { controller: activator } : {}),   // Kontrolle statt Seite (Styx 28.9.)
       });
-      if (!summonRes) return true;
+      if (!summonRes) { engine.returnToPile(ps, 'deck', chosenName); engine.sync(); return true; }   // nicht gelandet: zurück ins Deck
       inst = summonRes.inst;
     }
     if (!inst) return true;
-    if (!selbstGelegt && await engine.eigenLandungNegiert(inst, activator)) return true;   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+    if (!selbstGelegt && await engine.eigenLandungNegiert(inst, activator)) {   // Off Duty & Co. (Spielgestalter 22.12.2026: auch Effekt-Beschwörungen)
+      await engine.meldeNegierteBeschwoerung(activator, heroPick.heroIdx, chosenName, zielSeite);   // die Aktion ist trotzdem ausgeführt
+      return true;
+    }
 
     await engine.actionNegateCreature(inst, CARD_NAME, {
       expiresAtTurn: gs.turn + 1,
-      expiresForPlayer: engine.opponentOf(activator),
+      expiresForPlayer: engine.opponentOf(gs.activePlayer),
       selfInflicted: true,
       vonArea: true,   // Diver Helmet (und Shipwrecked) schützt davor; kommt der Helm später, endet die Negation (Spielgestalter 22.12.2026)
     });
@@ -429,6 +438,7 @@ module.exports = {
       hero: gs.players[zielSeite]?.heroes?.[heroPick.heroIdx]?.name,
       heroIdx: heroPick.heroIdx,
     });
+    await engine.meldeBeschwoerungAlsAktion(activator, heroPick.heroIdx, chosenName, inst, zielSeite);   // „as an additional Action"
     engine.sync();
     return true;
   },

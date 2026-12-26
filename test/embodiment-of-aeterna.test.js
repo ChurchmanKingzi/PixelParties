@@ -95,11 +95,11 @@ test('Stufensenkung: JEDER Spieler zählt — beide Spieler beschwören aus ihre
   assert.equal(stufe(t, 0), 7); assert.equal(stufe(t, 1), 7);
 });
 
-test('Stufensenkung: aus der ABLAGE DES GEGNERS beschworen zählt ebenfalls (Wirker ≠ Ablagebesitzer)', async () => {
+test('Stufensenkung: aus der ABLAGE DES GEGNERS beschworen zählt nicht („from their discard pile")', async () => {
   const t = neu({ ablage0: [], ablage1: [KREATUR] });
   const r = await t.e.summonFromDiscard(0, 1, KREATUR, 0, 0, { mode: 'place', source: 'Test', placeOpts: { countAsSummon: true, animationType: 'summon', fireHooks: true } });
   assert.ok(r?.inst);
-  assert.equal(stufe(t), 8);
+  assert.equal(stufe(t), 9);
 });
 
 test('Stufensenkung: mehrere Creatures nacheinander = Summe; mehrere Kopien sinken zugleich; höchstens bis Stufe 0', async () => {
@@ -201,7 +201,7 @@ test('Aktiver Effekt: nur aktivierbar mit Stufe-≤3-Creature in irgendeiner Abl
   assert.equal(S.canActivateCreatureEffect(fremde.ctx), true, 'gegnerische Ablage');
 });
 
-test('Aktiver Effekt: Creature aus der GEGNERISCHEN Ablage → in meine Zone, Stufe der Handkopie sinkt, Effekt darf sofort genutzt werden', async () => {
+test('Aktiver Effekt: Creature aus der GEGNERISCHEN Ablage → in meine Zone, Stufe der Handkopie bleibt (nicht MEINE Ablage), Effekt darf sofort genutzt werden', async () => {
   const t = mitAeternaAufDemBrett({ ablage0: [], ablage1: [KREATUR] });
   const gesehen = [];
   t.e.promptGeneric = async (_pi, d) => {
@@ -221,7 +221,7 @@ test('Aktiver Effekt: Creature aus der GEGNERISCHEN Ablage → in meine Zone, St
   const steht = t.e.cardInstances.find(i => i.name === KREATUR && i.zone === 'support');
   assert.ok(steht, 'Kreatur steht auf dem Brett');
   assert.equal(steht.controller ?? steht.owner, 0, 'gehört dem Wirker');
-  assert.equal(stufe(t), 8, 'Platzieren aus der Ablage senkt Aeternas Handkopie');
+  assert.equal(stufe(t), 9, 'aus der gegnerischen Ablage: „from their discard pile" trifft nicht zu');
   assert.equal(reakt.length, 1); assert.equal(reakt[0].name, KREATUR); assert.equal(reakt[0].o.stempeln, true);
   assert.ok(t.ereignisse.some(([n, d]) => n === 'play_zone_animation' && d.type === 'aeterna_summon'), 'Beschwörungs-Animation');
 });

@@ -94,7 +94,9 @@ function ausruestungsZiel(inst) {
 }
 
 module.exports = {
+  // Blinded: nur eigene Ziele — ohne eigenen Hero mit löschbarem Artifact grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => heldenMitAusruestung(engine).some(e => engine.heroSideOf(e.seite, e.hero) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
 
   // „This counts as an additional Action" — immer.
@@ -115,7 +117,7 @@ module.exports = {
       const heroSeite = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
-      if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !hero?.name || engine.wirkerBesiegt(hero)) { gs._spellCancelled = true; return; }
 
       // ── 1. Der Held ──
       const helden = heldenMitAusruestung(engine);
@@ -131,6 +133,7 @@ module.exports = {
         confirmLabel: '🗡️ This Hero!', confirmClass: 'btn-danger',
         maxTotal: 1, exclusiveTypes: true, maxPerType: { hero: 1 },
         cancellable: true,
+        nurWahl: true,   // der Hero wird gewählt (Glass Wall …), aber nicht betroffen (Castling, Divine Gift of Rain … bleiben aus, Nr. 132) und kein Ziel im Sinn von „hits": Firework Cannon löst aus, The White Eye nicht (Entscheidung 143, Spielgestalter 26.12.2026)
       });
       const heldId = Array.isArray(heldWahl) ? heldWahl[0] : heldWahl;
       const gewaehlterHeld = heldId && heldZiele.find(z => z.id === heldId);
@@ -157,14 +160,7 @@ module.exports = {
       let treffer = ids.map(id => frisch.find(z => z.id === id)).filter(z => z?.cardInstance);
       if (treffer.length === 0) { gs._spellCancelled = true; return; }
 
-      // ★ W16a (Al, 19.10.2026, Frage 2: „Attachments ja"): Disarm wählt einen HELDEN und löscht dessen Ausrüstung — ein Nicht-Schaden-Effekt auf den Helden, den Resistance abfängt
-      // (auch gegen den eigenen Helden, Regel W14a Q5). Die Artefakte bleiben liegen, der Zauber ist gewirkt (Karte in der Ablage, Zusatzaktion bleibt). Effekte, die die Artefakte
-      // selbst wählen (Fire Bomb, Overheat …), zielen nicht auf den Helden und fragen nicht.
-      if (await engine.heroNonDamageEffectBlocked(wahl.seite, wahl.heroIdx, 'unequip', { sourceOwner: pi, source: CARD_NAME })) {
-        engine.log('disarm_blocked', { player: ps.username, hero: wahl.hero.name });
-        engine.sync();
-        return;
-      }
+      // Betroffen sind nur die Artifacts, nicht ihr Träger: Resistance fängt nichts ab, Stellan und Charm of Balance lösen nicht aus (Nr. 132, Spielgestalter 25.12.2026).
 
       // Darion: ein gewaehlter Equip-Stapel ist EIN Platz — „any number" gilt auch darin: Karte fuer Karte waehlen (die erste ist Pflicht, danach „Done").
       const einzelne = [];

@@ -46,7 +46,7 @@ module.exports = {
 
   canActivateCreatureEffect(ctx) {
     const inst = ctx.card;
-    return !!inst && inst.zone === 'support' && !inst.faceDown;
+    return !!inst && inst.zone === 'support' && !inst.faceDown && ctx._engine.gegnerZielWaehlbar(ctx);
   },
 
   async onCreatureEffect(ctx) {
@@ -79,6 +79,7 @@ module.exports = {
 
     const vorher = trefferpunkte(engine, ziel);
     const quelle = { name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx };
+    const konto = engine.schadensKonto(quelle);   // „the amount of damage dealt": auch der umgeleitete Teil (Johanna …; Entscheidung 214, Spielgestalter 26.12.2026)
     let treffer = null;
     if (ziel.type === 'hero') {
       const h = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
@@ -87,7 +88,7 @@ module.exports = {
       treffer = await engine.actionDealCreatureDamage(quelle, ziel.cardInstance, DAMAGE, 'creature', { sourceOwner: pi, canBeNegated: true });
     }
     // WIRKLICH angerichtet: der HP-Verlust des Ziels, wie ihn der Treffer meldet (Guardian Angel heilt danach wieder voll); ohne Meldung (geteilter HP-Pool) der Vergleich vorher/nachher.
-    const verloren = treffer?.realDealt > 0 ? treffer.realDealt : Math.max(0, vorher - trefferpunkte(engine, ziel));
+    const verloren = konto.umgeleitet + (treffer?.realDealt > 0 ? treffer.realDealt : Math.max(0, vorher - trefferpunkte(engine, ziel)));
 
     await engine._delay(FLUG_MS);
     if (verloren > 0 && inst.zone === 'support') await engine.actionHealCreature(inst, inst, verloren);

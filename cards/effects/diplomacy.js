@@ -34,6 +34,7 @@
 
 const { hasCardType, hasNumericCreatureLevel } = require('./_hooks');
 const { heroScriptOf } = require('./_gained-effects-shared');
+const { uebernahmeZonen, gewaehlteZone, uebernahmeAblegen } = require('./_zonen-ziele-shared');   // Zielzonen nach Kontrolle, samt Gigantisaur-, Mehrzonen- und Alice-Regel
 
 const MAX_LEVEL = [1, 2, 3];   // index 0 = Lv1, etc.
 const GOLD_COST = [20, 10, 5]; // index 0 = Lv1, etc.
@@ -72,34 +73,6 @@ function getMaxCreatureLevel(level) {
 }
 
 /**
- * Get all free support zones across the player's columns — empty /
- * dead Hero columns are eligible too, since the placement effect
- * doesn't care which specific Hero hosts the stolen Creature
- * (Creatures are independent of their Hero).
- */
-function getFreeZones(ps, engine = null, pi = null, name = null) {
-  const zones = [];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    const heroLabel = hero?.name
-      ? (hero.hp <= 0 ? `${hero.name} (KO)` : hero.name)
-      : `Column ${hi + 1}`;
-    for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
-      if (slot.length === 0) {
-        zones.push({ heroIdx: hi, slotIdx: si, label: `${heroLabel} — Slot ${si + 1}` });
-      }
-    }
-  }
-  // ★ W63a (Al, 22.10.2026: Alices Effekt gilt fuer ALLE Platzierungs-Effekte; „erst die geteilte Zone, DANN die erste leere"): mit Alice-Teilung des Spielers
-  // zaehlt auch die Zone einer GLEICHNAMIGEN Creature als „free" fuer die uebernommene Kreatur (`name`) — geteilte zuerst.
-  if (engine && name) {
-    return require('./_alice-shared').mitGeteilten(engine, pi, name, zones, { nachKontrolle: false, livingHeroesOnly: false, nurBasis: true });
-  }
-  return zones;
-}
-
-/**
  * Get eligible opponent creatures that can be targeted by Diplomacy.
  * Filters by: level ≤ maxLevel, not targeting_immune, not control_immune.
  */
@@ -118,7 +91,7 @@ function getEligibleCreatures(engine, pi, maxCreatureLevel) {
     if (engine.isCreatureImmune(inst, 'targeting_immune')) continue;
     if (engine.isCreatureImmune(inst, 'control_immune')) continue;
     if (engine.controlIsLocked(inst)) continue;   // Als Ruling (Al 26.10.): „Control of this Creature cannot change" (Creepy Villager) — nicht waehlbar, kein Verbrauch
-    if (engine.mehrzonenPlatzFehlt(inst, pi)) continue;   // Mehrzonen-Kreatur (Land Sharks, Turtle): ohne Held mit genug freien Zonen nicht uebernehmbar — nicht waehlbar, kein Verbrauch
+    if (uebernahmeZonen(engine, pi, inst).length === 0) continue;   // kein Platz fuer DIESE Creature (Mehrzonen-Kreatur, zweiter Gigantisaur, alles voll): nicht waehlbar, kein Verbrauch
     if (engine.uebernahmeUnzulaessig(inst, pi) === 'only_control_1') continue;   // „You can only control 1" (Cykyran War Counselor, Brachion …)
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
     if (!cd || !hasCardType(cd, 'Creature')) continue;
@@ -141,15 +114,6 @@ function getEligibleCreatures(engine, pi, maxCreatureLevel) {
   return targets;
 }
 
-/**
- * Zielzonen für DIESE Creature: freie Zonen, mit Alice-Teilung auch die einer gleichnamigen Creature (geteilte zuerst); Mehrzonen-Kreaturen nur bei
- * Helden mit genug Platz, Gigantisaurs nicht bei einem Helden, der schon einen hat.
- */
-function zonenFuerZiel(engine, ps, pi, t) {
-  return getFreeZones(ps, engine, pi, t.cardName)
-    .filter(z => !engine.mehrzonenPlatzFehlt(t.cardInstance, pi, pi, z.heroIdx)
-      && !engine.uebernahmeUnzulaessig(t.cardInstance, pi, pi, z.heroIdx));
-}
 
 // ─── CARD MODULE ─────────────────────────
 
@@ -179,9 +143,7 @@ module.exports = {
     if (!engine.canAffordGold(pi, cost)) return false;   // samt Kredit (Kent) und Goldsperre
 
     const maxLv = getMaxCreatureLevel(level);
-    const ziele = getEligibleCreatures(engine, pi, maxLv);
-    if (ziele.length === 0) return false;
-    return ziele.some(t => zonenFuerZiel(engine, ps, pi, t).length > 0);
+    return getEligibleCreatures(engine, pi, maxLv).length > 0;
   },
 
   /**
@@ -202,7 +164,7 @@ module.exports = {
     const maxLv = getMaxCreatureLevel(level);
 
     // Build eligible targets
-    const eligible = getEligibleCreatures(engine, pi, maxLv).filter(t => zonenFuerZiel(engine, ps, pi, t).length > 0);
+    const eligible = getEligibleCreatures(engine, pi, maxLv);
     if (eligible.length === 0) return false;
 
     // Step 1: Select an opponent's creature
@@ -221,7 +183,7 @@ module.exports = {
     if (!target) return false;
 
     // Step 2: Select a free support zone
-    const currentFreeZones = zonenFuerZiel(engine, ps, pi, target);
+    const currentFreeZones = uebernahmeZonen(engine, pi, target.cardInstance);
     if (currentFreeZones.length === 0) return false;
 
     let chosenZone;
@@ -234,7 +196,7 @@ module.exports = {
         cancellable: true,
       });
       if (!picked) return false;
-      chosenZone = currentFreeZones.find(z => z.heroIdx === picked.heroIdx && z.slotIdx === picked.slotIdx) || currentFreeZones[0];
+      chosenZone = gewaehlteZone(currentFreeZones, picked, pi) || currentFreeZones[0];
     }
 
     // ── Effect resolves ──
@@ -258,7 +220,7 @@ module.exports = {
     await engine._delay(1560);
 
     // Pay gold
-    await engine._payCardCost(pi, cost);
+    await engine.mitReservierterZone(chosenZone.owner, chosenZone.heroIdx, chosenZone.slotIdx, () => engine._payCardCost(pi, cost));   // der Platz ist vergeben (Criminal Monkee)
     engine.log('gold_spent', { player: ps.username, amount: cost, reason: 'Diplomacy' });
     engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
     await engine._delay(290);
@@ -271,19 +233,18 @@ module.exports = {
     const destSi = chosenZone.slotIdx;
 
     // Transfer creature to player's control (handles zone move, animation, hooks, guardian sync)
-    const transferResult = await engine.actionTransferCreature(inst, pi, destHi, destSi,
-      { sourceName: 'Diplomacy', sourceOwner: pi, animDuration: 700 });
+    const transferResult = await uebernahmeAblegen(engine, pi, inst, chosenZone, { sourceName: 'Diplomacy', sourceOwner: pi, animDuration: 700 });
     if (!transferResult.success) return true;   // bezahlt ist benutzt (Defending the Gate, Schutzfenster …): „once per turn" ist verbraucht
     // Ankunft am neuen Platz: Tauben stossen herab, Kranz blitzt (app-fx-75); nicht abgewartet — die Negation/Buchfuehrung unten laeuft dabei weiter.
     engine._broadcastEvent('play_zone_animation', {
-      type: 'diplomacy_ankunft', owner: pi, heroIdx: destHi, zoneSlot: destSi, koenig: !!mods?.koenig, duration: 1100,
+      type: 'diplomacy_ankunft', owner: chosenZone.owner, heroIdx: destHi, zoneSlot: destSi, koenig: !!mods?.koenig, duration: 1100,
     });
 
     // Apply negation until end of turn (same as Dark Gear) — George (`keineNegation`): die Creature behaelt ihre Effekte
     if (!mods?.keineNegation) {
       await engine.actionNegateCreature(inst, 'Diplomacy', {
         expiresAtTurn: gs.turn + 1,
-        expiresForPlayer: engine.opponentOf(pi),
+        expiresForPlayer: engine.opponentOf(gs.activePlayer),
         selfInflicted: true,
         unpreventable: true,   // v1444: kann NICHT verhindert werden
       });
@@ -294,7 +255,7 @@ module.exports = {
       creature: target.cardName,
       cost,
       fromHero: gs.players[oppIdx]?.heroes[target.heroIdx]?.name,
-      toHero: ps.heroes[destHi]?.name,
+      toHero: gs.players[chosenZone.owner].heroes[destHi]?.name,
     });
 
     engine.sync();

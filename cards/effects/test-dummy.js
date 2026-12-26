@@ -116,18 +116,21 @@ function ausgeruesteteArtefakte(engine, pi) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if (!helden.has(`${engine.physicalSide(inst)}:${inst.heroIdx}`)) continue;
     const cd = db[inst.name];
-    if (cd && hasCardType(cd, 'Artifact') && !hasCardType(cd, 'Creature')) n++;
+    if (engine.countsAsAbilityInZone(inst.name, inst)) continue;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
+    if ((cd && hasCardType(cd, 'Artifact') && !hasCardType(cd, 'Creature')) || engine.istEquipArtifact(inst)) n++;   // auch ein als Artifact angelegter Hero
   }
   return n;
 }
 
 module.exports = {
+  schadenUnverringerbar: true,   // „damage this Creature takes cannot be reduced or negated": auch nicht durch Surprises im Vor-Schaden-Fenster
   /** Vorab-Auskunft fürs Fenster von Deepsea Idol (Vertrag `schadenUnnegierbar`). */
   schadenUnnegierbar: (engine, inst, e) => e.inst.id === inst.id,
   // ★★ v1182 — ENTKOPPELTE BILDER: wird die Karte NEGIERT, läuft ihr Effekt-Rumpf nie.
   spellVisual: { impact: { type: ANIM }, impactMs: 400 },
 
   activeIn: ['support'],
+  hookPriority: { beforeCreatureDamageBatch: 1 },   // „cannot be reduced or negated" steht fest, bevor Schutzkarten fragen — nicht je nach Platz
 
   // ── CPU ────────────────────────────────────
   // Rückfrage der Umleitung: nur, wenn die Quelle dem GEGNER gehört (eigene Effekte auf den eigenen Helden lässt sie laufen).
@@ -200,7 +203,7 @@ module.exports = {
       const gs = ctx._engine.gs;
       for (const e of (ctx.entries || [])) {
         if (!e || !e.inst || e.inst.id !== inst.id) continue;
-        e.cannotBeReduced = true;          // „cannot be reduced or negated" — jeder Schaden an der Kreatur
+        e.cannotBeReduced = true; e.lockReduction?.({ ganz: true });   // „cannot be reduced or negated" — jeder Schaden an der Kreatur
         e.canBeNegated = false;
         e.cannotBeNegated = true;
         if (e.cancelled) continue;

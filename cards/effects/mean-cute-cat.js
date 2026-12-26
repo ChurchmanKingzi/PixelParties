@@ -72,6 +72,7 @@
 // ═══════════════════════════════════════════
 
 const { eligibleSummonZones } = require('./_summon-eligibility');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 const { hasCardType } = require('./_hooks');
 
 const { ausgegrauteRestkarten } = require('./_target-dim-shared');
@@ -115,8 +116,6 @@ function kandidaten(engine, pi, ausser) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== pi) continue;
     if (inst === ausser) continue;
-    // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — eine Kreatur, die derselbe Mehrziel-Schlag (Fireball auf Held UND Kreatur, Flaechenschlag) ohnehin selbst trifft, ist kein Umleitungsziel.
-    if (engine.schlagTrifftZiel(inst)) continue;
     if (inst._deathResolved) continue;
     if (!((inst.counters?.currentHp ?? 1) > 0)) continue;
     const cd = engine.getEffectiveCardData(inst) || db[inst.name];
@@ -161,7 +160,8 @@ async function angebot(engine, pi, catInst, info) {
   const bestaetigt = await engine.promptGeneric(pi, {
     type: 'confirm',
     title: CARD_NAME,
-    message: `${info.fromName} is about to take ${info.amount} damage from ${info.srcName}. Redirect that damage to `
+    ...(info.unberuehrt ? { _nutzlos: true } : {}),
+    message: `${info.fromName} is about to ${engine.drohenderSchaden(info.amount)} ${info.srcName}. ${info.unberuehrt ? 'It is unaffected by your other cards and still takes all of it. Also deal' : 'Redirect'} that damage to `
       + (einziger ? `${einziger.name} (${hpVon(engine, einziger)} HP)?` : 'a level 3 or higher Creature you control?'),
     ...(info.fromIsHero ? {} : { showCardLeft: info.fromName }),
     showCard: CARD_NAME,
@@ -303,7 +303,7 @@ module.exports = {
       if (!ps) return;
       const pileOwner = engine.kartenBesitzerVon(ctx.card);
       if (!(gs.players[pileOwner]?.discardPile || []).includes(CARD_NAME)) return;   // z. B. von Wildur umgeleitet
-      if (!engine.darfAusAblageAufsFeld(CARD_NAME)) return;
+      if (!engine.darfAusAblageAufsFeld(CARD_NAME) || ablageAusgangGesperrt(engine, pileOwner)) return;   // auch unter einer Ablage-Sperre (Staff of the Teleporter, The Eye of Ren, Knight of Kings [B])
 
       const zonen = eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true });
       if (zonen.length === 0) return;                        // kein tauglicher Beschwoerer/Platz: entfaellt
@@ -375,16 +375,20 @@ module.exports = {
         if (!((e.inst.counters?.currentHp ?? 0) > 0)) continue;
 
         const betrag = e.amount;
+        const unberuehrt = engine.umleiterUnberuehrt(e.inst, CARD_NAME, pi);   // Blackport Soldier #55: sie nimmt trotzdem den vollen Schaden (Entscheidung 151, Spielgestalter 26.12.2026)
         const ziel = await angebot(engine, pi, cat, {
           amount: betrag, srcName: e.source?.name || 'an effect', fromName: e.inst.name,
-          fromHp: hpVon(engine, e.inst), fromIsHero: false, ausser: e.inst,
+          fromHp: hpVon(engine, e.inst), fromIsHero: false, ausser: e.inst, unberuehrt,
         });
         if (!ziel) continue;
 
         einsatzBuchen(cat, gs, -1);
         await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: e.source });
-        e.cancelled = true;
-        e._umgeleitet = true;
+        if (await engine._passivAusloesungNegiert(CARD_NAME, pi, cat.heroIdx, { quelle: e.source, negiert: 'schaden' })) continue;   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
+        if (!unberuehrt) {
+          e.cancelled = true;
+          e._umgeleitet = true;
+        }
         await umleiten(engine, pi, cat, ziel, ankerKreatur(engine, e.inst),
           { amount: betrag, type: e.type, source: e.source, fromName: e.inst.name },
           { pierce: e.canBeNegated === false, cannotBeReduced: e.cannotBeReduced, isStatusDamage: e.isStatusDamage,
@@ -422,6 +426,7 @@ async function umleitungHeld(ctx, istTrue) {
 
   einsatzBuchen(cat, gs, -1);
   await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: ctx.source });
+  if (await engine._passivAusloesungNegiert(CARD_NAME, pi, cat.heroIdx, { quelle: ctx.source, negiert: 'schaden' })) return;
   // Der Treffer am Helden entfaellt. `_umgeleitet`: die Engine soll das Abbrechen als UMLEITUNG werten und es nicht
   // wie eine Negierung bei „cannot be negated"-Schaden zuruecknehmen (sonst nimmt auch der Held den Treffer).
   ctx.cancelled = true;

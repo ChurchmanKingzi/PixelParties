@@ -41,8 +41,8 @@ module.exports = {
   cpuMeta: { handValueAsGoldGain: 10, evaluateThroughTurnEnd: true, activationGateThreshold: 0 },
 
   resolve: async (engine, pi) => {
-    // Coin shower animation on the gold counter
-    engine._broadcastEvent('play_gold_coins', { owner: pi });
+    // Münzfontäne vor den eigenen Heroes (app-fx-147, `art: 'truhe'`) und Glitzern an der Goldanzeige
+    engine._broadcastEvent('play_gold_coins', { owner: pi, art: 'truhe' });
     await engine._delay(300);
 
     // Gain 10 gold (triggers +10 floating text + sparkle automatically)

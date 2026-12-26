@@ -40,7 +40,7 @@
 // ═══════════════════════════════════════════
 
 const { candidateHosts, attachToHero, anhaengselStatusHooks, anhaengselUmgelenkt, statusErgebnisBuchen } = require('./_attachment-shared');
-const { isAttackSpellOrCreatureSource } = require('./_hooks');
+const { isAttackSpellOrCreatureSource, schadenKommt } = require('./_hooks');
 
 const CARD_NAME = 'Shrink';
 const STATUS_NAME = 'shrunk';
@@ -147,7 +147,7 @@ module.exports = {
       if (ctx.cardZone !== 'support') return;
       const host = ctx.attachedHero;
       if (!host || !host.statuses?.[STATUS_NAME]) return;
-      if (!(ctx.amount > 0)) return;
+      if (!schadenKommt(ctx)) return;
       const engine = ctx._engine;
       const quelle = { ...(ctx.source || {}), cardName: ctx.source?.name, damageType: ctx.type };
       if (!isAttackSpellOrCreatureSource(engine, quelle, { kinds: ['attack'] })) return;
@@ -158,6 +158,9 @@ module.exports = {
       }
       if (ctx.target === host) ctx.multiplyAmount(2);
     },
+
+    /** True Damage (Surefire Shot): die Verdopplung am Wirt gilt, „becomes 1" prallt als Senkung ab (`cannotBeReduced`). */
+    beforeTrueDamage: (ctx) => module.exports.hooks.beforeDamage(ctx),
 
     /** Kreaturenziele: nur der „becomes 1"-Teil (der Wirt selbst ist ein Held). */
     beforeCreatureDamageBatch: (ctx) => {

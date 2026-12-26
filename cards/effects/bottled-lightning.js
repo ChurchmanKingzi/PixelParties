@@ -41,9 +41,8 @@ module.exports = {
     for (const inst of engine.cardInstances) {
       if ((inst.controller ?? inst.owner) !== takerIdx || inst.zone !== 'support' || inst.faceDown) continue;
       const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-      if (!cd || !hasCardType(cd, 'Creature')) continue;
-      const hp = inst.counters?.currentHp ?? cd.hp ?? 0;
-      if (hp <= 0) continue;
+      if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
+      if (hasCardType(cd, 'Creature') && (inst.counters?.currentHp ?? 1) <= 0) continue;
       const seite = engine.physicalSide(inst);
       targets.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
     }

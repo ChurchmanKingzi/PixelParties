@@ -34,11 +34,12 @@
 // ═══════════════════════════════════════════
 
 /**
- * Walk both players' Hero rows and return all dead Heroes as
+ * Walk both players' Hero rows and return all dead Heroes that can be revived
+ * (not under Metamorphosis of Serket; the card sets max HP 50 itself) as
  * promptEffectTarget-shaped entries. Targets are scoped by their actual
  * owner (so reviving routes through the correct player's side).
  */
-function getDeadHeroes(gs) {
+function getDeadHeroes(gs, engine) {
   const targets = [];
   for (let pIdx = 0; pIdx < (gs.players || []).length; pIdx++) {
     const ps = gs.players[pIdx];
@@ -46,6 +47,7 @@ function getDeadHeroes(gs) {
       const hero = ps.heroes[hi];
       if (!hero?.name) continue;
       if (hero.hp > 0) continue;
+      if (engine && !engine.canReviveHero(hero, { maxHpCap: 50 })) continue;
       targets.push({
         id: `hero-${pIdx}-${hi}`, type: 'hero',
         owner: pIdx, heroIdx: hi,
@@ -56,13 +58,18 @@ function getDeadHeroes(gs) {
   return targets;
 }
 
+/** Die davon, die `pi` führt (mehr darf ein geblendeter Nutzer nicht wählen). */
+const eigeneTote = (gs, engine, pi) => getDeadHeroes(gs, engine).filter(t => engine.zielSeite(t, t.owner) === pi);
+
 /** Casting Hero's Support Magic count from their own ability zones. */
 function supportMagicLevelOfHero(engine, ps, heroIdx) {
   return engine.skalierStufe('Support Magic', engine.gs.players.indexOf(ps), heroIdx, engine.gs.players.indexOf(ps));   // W4a: harte Negierung -> Stufe 0; W16g (S01-20): + Xals Support-Zonen-Stapel
 }
 
 module.exports = {
+  // Blinded: nur eigene Ziele — ohne eigenen besiegten Hero grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ gs, engine, pi }) => eigeneTote(gs, engine, pi).length > 0,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   oncePerGame: true,
   oncePerGameKey: 'divineGift',
@@ -86,8 +93,9 @@ module.exports = {
    */
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
-    if (getDeadHeroes(gs).length < 2) return false;
-    return supportMagicLevelOfHero(engine, gs.players[engine.heldSeiteFuer(pi, heroIdx)], heroIdx) >= 2;   // Zonen des Wirkers auf seiner Brettseite (geliehener Held)
+    const seite = engine.heldSeiteFuer(pi, heroIdx);
+    if ((engine._isHeroBlinded(seite, heroIdx) ? eigeneTote(gs, engine, pi) : getDeadHeroes(gs, engine)).length < 2) return false;
+    return supportMagicLevelOfHero(engine, gs.players[seite], heroIdx) >= 2;   // Zonen des Wirkers auf seiner Brettseite (geliehener Held)
   },
 
   /**
@@ -96,8 +104,8 @@ module.exports = {
    * Magic requirements are handled by the engine's standard spell
    * play gate plus `inherentAction` above.
    */
-  spellPlayCondition(gs, pi) {
-    return getDeadHeroes(gs).length >= 1;
+  spellPlayCondition(gs, pi, engine) {
+    return getDeadHeroes(gs, engine).length >= 1;
   },
 
   hooks: {
@@ -109,7 +117,7 @@ module.exports = {
       const heroIdx = ctx.cardHeroIdx;
       if (!ps) return;
 
-      const targets = getDeadHeroes(gs);
+      const targets = getDeadHeroes(gs, engine);
       if (targets.length === 0) {
         gs._spellCancelled = true;
         return;
@@ -120,16 +128,13 @@ module.exports = {
       // and the available dead-Hero count.
       const supportMagic = supportMagicLevelOfHero(engine, gs.players[ctx.cardHeroOwner ?? pi] || ps, heroIdx);   // Als Befund 29.9.: Zonen des Wirkers auf seiner Brettseite
       const maxPicks = Math.min(supportMagic, 3, targets.length);
-      // Main Phase = inherent-additional path (commit to 2+).
-      // Action Phase = regular Action (1+).
-      const isMainPhase = gs.currentPhase === 2 || gs.currentPhase === 4;
       // W16g (S01-21): „If at least 2 Heroes are revived by this effect, this counts as an additional Action.“ `inherentAction` wertet
       // VOR der Wahl aus; die Zusatzaktion traegt diesen Einsatz nur, wenn wirklich 2+ erweckt werden. Steht ein Rueckfall bereit
       // (Grund-/Bonus-/Geber-Aktion), reicht 1 Held — der Einsatz kostet dann die Aktion (`gs._spellForcesActionConsume`, s. unten);
-      // sonst (Main Phase, Aktion schon verbraucht) gilt wie bisher: mindestens 2 (Muster Frost Breaker).
-      const inhaerent = !gs._immediateActionContext && gs._spellWasInherent === true;
+      // sonst (Main Phase, Aktion schon verbraucht) mindestens 2 (Muster Frost Breaker). Zahlt eine Gewährung oder ein anderer Effekt (Guardian Beast Hu, Coffee, Zi …), reicht 1.
+      const inhaerent = engine.zahltEigeneZusatzaktion(pi, 'Divine Gift of Death');
       const rueckfall = inhaerent && !!engine.hasPayableActionFor?.(pi, 'Divine Gift of Death', heroIdx);
-      const minRequired = (isMainPhase || (inhaerent && !rueckfall)) ? 2 : 1;
+      const minRequired = (inhaerent && !rueckfall) ? 2 : 1;
 
       // Defensive: if maxPicks < minRequired (only possible if state
       // shifted between hand-grayout and resolve, e.g. a dead hero was
@@ -139,9 +144,9 @@ module.exports = {
         return;
       }
 
-      const picked = await engine.promptEffectTarget(pi, targets, {
+      const picked = await engine.promptEffectTarget(pi, engine.belebungsHinweise(targets, { heilt: false }), {
         title: 'Divine Gift of Death',
-        description: isMainPhase
+        description: minRequired === 2
           ? `Choose ${minRequired === maxPicks ? `${minRequired}` : `${minRequired}–${maxPicks}`} defeated Hero${maxPicks > 1 ? 'es' : ''} (any side) to revive at 50 HP. Max HP becomes 50 and cannot be increased.`
           : `Choose 1${maxPicks > 1 ? `–${maxPicks}` : ''} defeated Hero${maxPicks > 1 ? 'es' : ''} (any side) to revive at 50 HP. Max HP becomes 50 and cannot be increased.`,
         confirmLabel: '✨ Revive!',
@@ -151,7 +156,7 @@ module.exports = {
         exclusiveTypes: true,
         maxPerType: { hero: maxPicks },
         maxTotal: maxPicks,
-        minRequired,
+        minRequired, genauNoetig: true,
       });
 
       if (!picked || picked.length === 0 || picked.length < minRequired) {
@@ -185,7 +190,7 @@ module.exports = {
       // Defensive: Main-Phase inherent-additional mode requires 2+.
       // The prompt's minRequired = 2 should prevent shortfall, but a
       // race between pick and resolve could re-kill a target. Log it.
-      if (isMainPhase && revived < 2) {
+      if (minRequired === 2 && revived < 2) {
         engine.log('divine_gift_death_race', { revived, expected: '2+' });
       }
 
@@ -194,7 +199,7 @@ module.exports = {
 
       engine.log('divine_gift_death', {
         player: ps.username, revived,
-        mode: isMainPhase ? 'inherent_additional' : 'regular_action',
+        mode: inhaerent ? 'inherent_additional' : 'regular_action',
       });
       engine.sync();
     },

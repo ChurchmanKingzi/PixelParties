@@ -47,6 +47,29 @@ function opferSpec() {
   };
 }
 
+/** Woher eine "Divinity" jetzt kommen kann, je Quelle ein Galerie-Eintrag. */
+function divinityQuellen(engine, pi) {
+  const ps = engine.gs.players[pi];
+  const zahl = (liste) => (liste || []).filter(n => n === DIVINITY).length;
+  // ★ 12.11. (Al: „Effekte, die Abilities von der Hand anlegen, auch aus der Extra-Hand“): „from your hand“ = Hand + Crestinas Vorrat.
+  const handCount = zahl(engine.handUndVorratListe(pi)), deckCount = zahl(ps?.mainDeck), discardCount = zahl(ps?.discardPile);
+  const sources = [];
+  if (handCount > 0) sources.push({ name: DIVINITY, source: 'hand', count: handCount });
+  // Z6 (S03-03): Deck/Ablage nur, wenn die Karte sie verlassen darf (Knight of Kings [B], Stab-/Eye-Sperre).
+  if (deckCount > 0 && engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) sources.push({ name: DIVINITY, source: 'deck', count: deckCount });
+  if (discardCount > 0 && engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi }) && !engine.isDiscardOutHardLocked(pi)) sources.push({ name: DIVINITY, source: 'discard', count: discardCount });
+  return sources;
+}
+
+/** Heroes, denen eine "Divinity" jetzt angelegt werden kann: `{ phys, heroIdx }`. */
+function divinityWirte(engine, pi) {
+  // Bypass Divinity's normal restrictedAttachment block — this card is one of the few effects that legitimately attaches it.
+  // Standard placement rules (free zone OR existing Divinity stack < 3) still apply.
+  return engine.getControlledHeroTargets(pi, { ausserImmun: true })
+    .filter(t => !engine.heldUnwaehlbar(t.owner, t.heroIdx) && engine.canAttachAbilityToHero(pi, DIVINITY, t.heroIdx, t.owner !== pi ? { heroOwner: t.owner, byEffect: true, allowRestricted: true } : { allowRestricted: true }))
+    .map(t => ({ phys: t.owner, heroIdx: t.heroIdx }));
+}
+
 module.exports = {
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Karte — ein geblendeter Held darf nur EIGENE Ziele waehlen (Picker-Filter der Engine); spielbar, wenn es einen legalen eigenen Kandidaten gibt. Hier: „attach it to one of your Heroes".
   requiresTarget: true,
@@ -55,13 +78,13 @@ module.exports = {
 
   /**
    * Pre-condition: the player must control at least one Creature
-   * that's eligible to be sacrificed (not summoned this turn). If
-   * not, the card can't be cast.
+   * that's eligible to be sacrificed. If not, the card can't be cast.
+   * Ohne eine erreichbare "Divinity" oder ohne Hero, der sie aufnehmen kann, wäre das Opfer umsonst: ebenfalls nicht spielbar.
    */
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true; // Optimistic if engine missing.
     const candidates = engine.getSacrificableCreatures(playerIdx);
-    return candidates.length > 0;
+    return candidates.length > 0 && divinityQuellen(engine, playerIdx).length > 0 && divinityWirte(engine, playerIdx).length > 0;
   },
 
   /**
@@ -107,15 +130,7 @@ module.exports = {
       // ── Step 2: pick a Divinity from hand / deck / discard ──
       // Build a gallery of all available "Divinity" copies, tagged by
       // source so the player sees where each one is coming from.
-      const sources = [];
-      // ★ 12.11. (Al: „Effekte, die Abilities von der Hand anlegen, auch aus der Extra-Hand“): „from your hand“ = Hand + Crestinas Vorrat.
-      const handCount    = engine.handUndVorratListe(pi).filter(n => n === DIVINITY).length;
-      const deckCount    = (ps.mainDeck    || []).filter(n => n === DIVINITY).length;
-      const discardCount = (ps.discardPile || []).filter(n => n === DIVINITY).length;
-      if (handCount    > 0) sources.push({ name: DIVINITY, source: 'hand',    count: handCount });
-      // Z6 (S03-03): Deck/Ablage nur, wenn die Karte sie verlassen darf (Knight of Kings [B], Stab-/Eye-Sperre).
-      if (deckCount    > 0 && engine.pileOutAllowed(pi, 'deck', { sourceOwner: pi })) sources.push({ name: DIVINITY, source: 'deck',    count: deckCount });
-      if (discardCount > 0 && engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi }) && !engine.isDiscardOutHardLocked(pi)) sources.push({ name: DIVINITY, source: 'discard', count: discardCount });
+      const sources = divinityQuellen(engine, pi);
 
       if (sources.length === 0) {
         // Sacrifice is paid (matches Wisdom contract — costs always
@@ -147,15 +162,7 @@ module.exports = {
       // gegen eigene Karten/Effekte"): Wirte = die Helden, die `pi` KONTROLLIERT (`getControlledHeroTargets(…, { ausserImmun })`) — ein abgegebener eigener Held nicht,
       // ein uebernommener Gegnerheld (dauerhaft/temporaer) ja, ausser Charme Lv3 / Golden Apple / Sixth Circle (immun gegen eigene Karten). Anlegen PER EFFEKT
       // (`byEffect`: es genuegt die Kontrolle, Recht `abilities` entfaellt); die Divinity liegt in den Ability Zones der BRETTSEITE `feld`, `originalOwner = pi`.
-      const wirte = [];   // { phys, heroIdx }
-      for (const t of engine.getControlledHeroTargets(pi, { ausserImmun: true })) {
-        // Bypass Divinity's normal restrictedAttachment block — this
-        // card is one of the few effects that legitimately attaches
-        // it. Standard placement rules (free zone OR existing
-        // Divinity stack < 3) still apply.
-        const opts = t.owner !== pi ? { heroOwner: t.owner, byEffect: true, allowRestricted: true } : { allowRestricted: true };
-        if (engine.canAttachAbilityToHero(pi, DIVINITY, t.heroIdx, opts)) wirte.push({ phys: t.owner, heroIdx: t.heroIdx });
-      }
+      const wirte = divinityWirte(engine, pi);   // { phys, heroIdx }
       if (wirte.length === 0) {
         engine.log('sacrifice_to_divinity_no_hero', { player: ps.username });
         engine.sync();

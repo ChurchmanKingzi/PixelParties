@@ -43,25 +43,29 @@ function inFlightSpellMultiset(engine) {
 /**
  * ★ 15.12.2026 (Rubin, Rückwirkung): hat dieser Spieler in DIESEM Zug schon einen Spell der Schule `school` gewirkt?
  * Dieselbe Log-Auswertung wie Fire Bolts („first Destruction Magic Spell"): gespielte Spell-Karten (`spell_played`), Sofort-Güsse (`immediate_action`)
- * und Effekte, die als Spell zählen (`effect_counted_as_spell`, Alice) — der Zauber, der GERADE aufgelöst wird (in-flight), zählt nicht als „früher".
+ * Effekte, die als Spell zählen (`effect_counted_as_spell`: Alice, aktivierte Surprises — Schulen aus der Kartendatenbank, das Log nennt bei zwei Schulen nur eine) und Reaction-Spells aus der
+ * Hand (`ps._reaktionsSpells`, `zaehleAlsArt`) — der Zauber, der GERADE aufgelöst wird (in-flight), zählt nicht als „früher".
  */
 function schoolSpellSeenThisTurn(engine, playerIdx, school) {
   const currentTurn = engine.gs.turn;
   const playerName = engine.gs.players[playerIdx]?.username;
   const cardDB = engine._getCardDB();
   const inFlight = inFlightSpellMultiset(engine);
+  const hatSchule = (n) => { const cd = cardDB[n]; return !!cd && (cd.spellSchool1 === school || cd.spellSchool2 === school); };
+  const rx = engine.gs.players[playerIdx]?._reaktionsSpells;
+  const laeuft = !!engine.gs.players[playerIdx]?._resolvingCard || (engine.gs._resolvingSpellStack || []).length > 0;
+  if (rx?.turn === currentTurn && rx.liste.some(r => hatSchule(r.name) && !(laeuft && r.neben))) return true;
   const entries = engine.actionLog || [];
   for (let i = entries.length - 1; i >= 0; i--) {
     const entry = entries[i];
     if (entry.turn !== currentTurn) continue;
     if (entry.type === 'effect_counted_as_spell') {
-      if (entry.player === playerName && entry.school === school) return true;
+      if (entry.player === playerName && (entry.school === school || hatSchule(entry.card))) return true;
       continue;
     }
     if (entry.type !== 'spell_played' && entry.type !== 'immediate_action') continue;
     if (entry.player !== playerName) continue;
-    const cd = cardDB[entry.card];
-    if (!cd || (cd.spellSchool1 !== school && cd.spellSchool2 !== school)) continue;
+    if (!hatSchule(entry.card)) continue;
     if (inFlight[entry.card] > 0) { inFlight[entry.card]--; continue; }
     return true;
   }

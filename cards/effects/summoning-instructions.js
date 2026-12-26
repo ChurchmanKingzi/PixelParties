@@ -39,7 +39,7 @@ const MAX_CREATURE_LEVEL = 3;
 
 /** Fragt X ab und legt es auf der Instanz ab. */
 async function frageX(engine, inst, festesX = null) {
-  const pi = inst.controller ?? inst.owner;
+  const pi = engine.effektiveSeiten(inst).controller;   // wer sie anlegt: an einem übernommenen Hero dessen Kontrolleur, nicht die Brettseite
   // ★ v1263 (Als Vorgabe 21.9.): wird die Karte durch einen EFFEKT
   // angelegt (Bill, Treasure Hunter's Backpack — Placement/Verschiebung
   // statt Ausspielen), gibt es keine Wahl: X = 1, also Kosten 10.
@@ -62,7 +62,7 @@ async function frageX(engine, inst, festesX = null) {
 
   engine.log('summoning_instructions_x', {
     player: engine.gs.players[pi]?.username,
-    hero: engine.gs.players[pi]?.heroes?.[inst.heroIdx]?.name,
+    hero: engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx]?.name,
     x,
   });
   engine.sync();
@@ -95,12 +95,12 @@ module.exports = {
    * Levelluecken-Deckung (Vertrag wie Divinity/Wisdom). `staerke` ist
    * das gewaehlte X, das die Engine aus dem Zaehler durchreicht.
    */
-  coverLevelGap(cardData, staerke, engine, gap) {
+  coverLevelGap(cardData, staerke, engine, gap, stufe = null) {
     // „can SUMMON … Creatures" — der Kartentyp entscheidet, nicht die
     // Schule. Eine Artifact-Creature zaehlt beim Beschwoeren als
     // Creature, deshalb `hasCardType` statt eines Gleichheitstests.
     if (!cardData || !hasCardType(cardData, 'Creature')) return { coverable: false, discardCost: 0 };
-    if ((cardData.level ?? 0) > MAX_CREATURE_LEVEL) return { coverable: false, discardCost: 0 }; // stufe-ok: Kreatur, kein Spell (Creature-Filter davor)
+    if ((stufe ?? cardData.level ?? 0) > MAX_CREATURE_LEVEL) return { coverable: false, discardCost: 0 }; // „level 3 or lower" = aktuelle Stufe dieser Kopie (Phatnir, Rocky Slime); stufe-ok: Rückfall ohne sie
     if (gap <= 0) return { coverable: true, discardCost: 0 };
     if (staerke >= gap) return { coverable: true, discardCost: 0 };
     return { coverable: false, discardCost: 0 };

@@ -39,6 +39,7 @@
 
 const { loadCardEffect } = require('./_loader');
 const { hasCardType } = require('./_hooks');
+const { applyRustingCrystalCostMultiplier } = require('./_crystals-shared');
 
 const { verdoppelt } = require('./_zweitlauf-shared');   // Mecha Pilot Heinz: „once per turn"-Effekt ein zweites Mal
 const CARD_NAME = 'Bow of the Hunt Goddess';
@@ -50,7 +51,10 @@ function freierStempel(engine, inst, pi) {
   return engine.gs.hoptUsed?.[key] === engine.gs.turn && verdoppelt(engine, inst) ? `${key}:heinz` : key;
 }
 
-/** Spielbare Pfeile im Deck: [{ name, cost, count }] (je Name einmal, in Deckreihenfolge). */
+/** „You still need to pay its Cost": der Preis einer Reaktionskarte (Rusting Crystal verdoppelt „the Costs of all your other Artifacts"); Rabatte einer Handkopie gelten für die Karte aus dem Deck nicht. */
+const deckKartenPreis = (engine, pi, name, basis) => (basis > 0 ? applyRustingCrystalCostMultiplier(engine.gs, pi, name, basis, engine, { nichtAusHand: true }) : basis);
+
+/** Spielbare Pfeile im Deck: [{ name, cost, count }] (je Name einmal, nach Namen). */
 function kandidaten(engine, pi, chainCtx) {
   const gs = engine.gs;
   const ps = gs.players[pi];
@@ -74,11 +78,11 @@ function kandidaten(engine, pi, chainCtx) {
     if (sc.oncePerGame || sc.oncePerGameKey) {
       if (ps._oncePerGameUsed?.has(sc.oncePerGameKey || name)) continue;
     }
-    const cost = sc.dynamicCost ? sc.dynamicCost(gs, pi, engine, chainCtx) : (cd.cost || 0);
+    const cost = deckKartenPreis(engine, pi, name, sc.dynamicCost ? sc.dynamicCost(gs, pi, engine, chainCtx) : (cd.cost || 0));
     if (!engine._rxCanAfford(ps, cost, name)) continue;
     out.set(name, { name, cost, count: 1 });
   }
-  return [...out.values()];
+  return [...out.values()].sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
 }
 
 module.exports = {

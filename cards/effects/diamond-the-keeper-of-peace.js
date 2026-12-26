@@ -47,6 +47,9 @@ function meldeAufstieg(hero) {
 }
 
 module.exports = {
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { meldeAufstieg(engine.gs.players[pi]?.heroes?.[hi]); },
+
   // CPU: confirm Diamond's "protect your Creatures?" prompt — the default
   // brain declines cancellable confirms outside a card-cast (damage trigger),
   // so without this Diamond never shields. Shielding (Diamond self-tanks) is
@@ -103,6 +106,8 @@ module.exports = {
       const oppIdx = engine.opponentOf(pi);
       const opponentEntries = entries.filter(e =>
         !e.cancelled &&
+        e.amount > 0 &&          // „would take damage": 0 ist keiner
+        !e._immuneCreature &&   // nimmt ohnehin keinen Schaden (Wowkyrie, The Egg of God, Cardinal Beasts …)
         (e.inst.controller ?? e.inst.owner) === pi &&
         e.sourceOwner === oppIdx &&
         e.originalLevel === 0
@@ -158,9 +163,9 @@ module.exports = {
 
       // Cancel negatable entries — un-negatable ones still proceed
       for (const e of opponentEntries) {
-        if (e.canBeNegated !== false) {
-          e.cancelled = true;
+        if (e.canBeNegated !== false && !e.cannotBeNegated && !e.cannotBeReduced) {
           engine.log('diamond_protect', { creature: e.inst.name, amount: e.amount, negated: true });
+          if (typeof e.setAmount === 'function') e.setAmount(0); else e.amount = 0;   // „negate that damage": nur der Schaden, Zusatzwirkungen (Freeze von Icebolt …) bleiben
         } else {
           engine.log('diamond_protect_failed', { creature: e.inst.name, amount: e.amount, reason: 'cannot_be_negated' });
         }

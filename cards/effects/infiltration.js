@@ -89,12 +89,13 @@ async function _activateLv1(engine, gs, pi, oi, ps, ops) {
   // `onCardTakenFromOpponent`-Hook, an dem Lilly haengt. Der Block
   // stand frueher hier ausgeschrieben; als die zweite Karte ihn
   // brauchte, war eine Kopie die naheliegende und falsche Antwort.
-  const cardName = await takeTopFromOpponentDeck(engine, pi, { source: 'Infiltration' });
+  const out = {};
+  const cardName = await takeTopFromOpponentDeck(engine, pi, { source: 'Infiltration', out });
   if (!cardName) return false;
   engine.log('infiltration_take', { player: ps.username, card: cardName, level: 1 });
 
-  // Lv1 cost: opp draws 1.
-  await engine.actionDrawCards(oi, 1);
+  // „If you do, your opponent draws 1 card": nicht, wenn Vampire on Fire die Karte gelöscht hat.
+  if (out.genommen !== false) await engine.actionDrawCards(oi, 1);
 
   engine.sync();
   return true;
@@ -157,8 +158,8 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
   engine.legeInStapel(ops, 'deck', unten, { still: true });   // unten anlegen, in der gewählten Reihenfolge
 
   // Add the picked card to our hand.
-  await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
-  engine._tagHandCardOrigin(pi, pickedName, oi);   // v693: kehrt zum Besitzer zurueck
+  const genommen = await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
+  if (genommen) engine._tagHandCardOrigin(pi, pickedName, oi);   // v693: kehrt zum Besitzer zurueck
   engine.log('infiltration_take', { player: ps.username, card: pickedName, level });
 
   // Reveal to OUR side only — same rationale as Lv1.
@@ -166,12 +167,12 @@ async function _activateLv2or3(engine, gs, pi, oi, ps, ops, level) {
   if (mySid && engine.io) engine.io.to(mySid).emit('card_reveal', { cardName: pickedName });
 
   // Fire the steal hook so Lilly et al. can react.
-  await engine.runHooks('onCardTakenFromOpponent', {
+  if (genommen) await engine.runHooks('onCardTakenFromOpponent', {   // null: Vampire on Fire hat sie gelöscht
     takerPi: pi, fromZone: 'deck', cardName: pickedName,
   });
 
   // Lv2 cost: opp draws 1. Lv3: free.
-  if (level === 2) {
+  if (level === 2 && genommen) {   // „If you do"
     await engine.actionDrawCards(oi, 1);
   }
 

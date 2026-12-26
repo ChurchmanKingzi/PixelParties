@@ -69,8 +69,9 @@ const FLUG_MS = 620;             // Held → Deck, wie die anderen Stapelfluege
 // ─── HELPERS ─────────────────────────────
 
 /**
- * Welche Ascended Heroes auf der Hand koennen auf welche eigenen
- * Helden? Liefert `[{ name, wirte: [heroIdx] }]`.
+ * Welche Ascended Heroes auf der Hand koennen auf welche Helden, die
+ * `pi` KONTROLLIERT („an appropriate Hero you control", auch übernommene)?
+ * Liefert `[{ name, wirte: [{ seite, hi }] }]` (`seite` = Brettseite).
  *
  * Die Liste wird bei JEDEM Aufruf frisch erhoben — sie ist zugleich
  * das Spielbarkeits-Gate der Karte und die Auswahl im Dialog, und
@@ -96,19 +97,16 @@ function zulaessigePaare(engine, pi) {
     if (engine.isAscensionConditionUnskippable(name)) continue;
 
     const wirte = [];
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): ein an den Gegner abgegebener eigener Held (Charme-Marke / dauerhafte Uebernahme —
-      // Spiegel von `engine.heroSideOf`) ist kein „Hero you control". (Ein uebernommener Gegnerheld bleibt ausgenommen: Identitaetstausch + Rueckweg laufen
-      // ueber die EIGENE Spalte — gemeldet, nicht umgebaut.)
-      if ((hero.charmedBy ?? hero.permaControlBy ?? pi) !== pi) continue;
+    // Kontrolle, nicht Besitz: übernommene Heroes gehören dazu, abgegebene nicht — wie beim normalen Aufstieg (`performAscension` mit `heroOwner`).
+    for (const { physOwner: seite, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
+      if (!hero?.name || hero.hp <= 0 || engine.heldUnwaehlbar(seite, hi)) continue;   // Jack nach einem Hero-Kill (Entscheidung 170)
+      if (seite !== pi && engine.heroImmunGegenEigene(seite, hi, pi)) continue;   // Golden Apple: „unaffected by your other cards"
       // Nicht auf sich selbst — bei der Waflav-Familie greift die
       // Namensbindung sonst auch auf die eigene Form.
       if (hero.name === name) continue;
       // Ruling ③: die gedruckte Namensbindung, nichts sonst.
       if (!engine.getAscendedFormsFor(hero.name).includes(name)) continue;
-      wirte.push(hi);
+      wirte.push({ seite, hi });
     }
     if (wirte.length > 0) raus.push({ name, wirte });
   }
@@ -163,7 +161,7 @@ module.exports = {
     const eligibleIndices = [];
     const eligibleHostsByCardName = {};
     paare.forEach(pa => {
-      eligibleHostsByCardName[pa.name] = pa.wirte.map(hi => ({ heroIdx: hi, slotIdx: -1 }));
+      eligibleHostsByCardName[pa.name] = pa.wirte.filter(w => w.seite === pi).map(w => ({ heroIdx: w.hi, slotIdx: -1 }));   // Ziehen geht nur auf die eigene Brettseite; einen übernommenen Hero nennt die Zielwahl nach dem Klick
     });
     (ps.hand || []).forEach((cn, i) => {
       if (eligibleHostsByCardName[cn]) eligibleIndices.push(i);
@@ -208,16 +206,13 @@ module.exports = {
     // Drag-Abkuerzung: hat der Spieler auf einen Helden gezogen, traegt
     // die Antwort `targetHeroIdx`. Gegengeprueft, weil sich der Zustand
     // zwischen Abfrage und Antwort verschoben haben kann.
-    let heroIdx = -1;
-    if (pick.targetHeroIdx != null && eintrag.wirte.includes(pick.targetHeroIdx)) {
-      heroIdx = pick.targetHeroIdx;
-    } else if (eintrag.wirte.length === 1) {
-      heroIdx = eintrag.wirte[0];
-    } else {
+    let wirt = pick.targetHeroIdx != null ? eintrag.wirte.find(w => w.seite === pi && w.hi === pick.targetHeroIdx) : null;
+    if (!wirt && eintrag.wirte.length === 1) wirt = eintrag.wirte[0];
+    if (!wirt) {
       // Geklickt statt gezogen, und mehrere Wirte passen — dann muss
       // der Held noch benannt werden. Ueber die normale Zielwahl auf
       // dem Brett, nicht ueber ein weiteres Menue.
-      const ziele = engine.getHeroTargets(pi).filter(t => eintrag.wirte.includes(t.heroIdx));
+      const ziele = engine.getControlledHeroTargets(pi).filter(t => eintrag.wirte.some(w => w.seite === t.owner && w.hi === t.heroIdx));
       const ids = await engine.promptEffectTarget(pi, ziele, {
         title: CARD_NAME, source: CARD_NAME,
         previewCardName: zielName,
@@ -233,15 +228,15 @@ module.exports = {
       if (!ids || ids.length === 0) return { cancelled: true };
       const t = ziele.find(z => z.id === ids[0]);
       if (!t) return { cancelled: true };
-      heroIdx = t.heroIdx;
+      wirt = { seite: t.owner, hi: t.heroIdx };
     }
-    if (heroIdx < 0) return { cancelled: true };
+    const { seite, hi: heroIdx } = wirt;
 
     // Index frisch suchen: der Picker liefert den Index vom Zeitpunkt
     // der Abfrage, und dazwischen liegt eine Spielerantwort.
     const handIndex = ausVorrat ? (ps.creationZone || []).indexOf(zielName) : ps.hand.indexOf(zielName);
     if (handIndex < 0) return { cancelled: true };
-    const basisForm = ps.heroes?.[heroIdx]?.name || null;
+    const basisForm = gs.players[seite]?.heroes?.[heroIdx]?.name || null;
 
     // ── ③ Platzieren ──────────────────────────────────────────────
     const res = await engine.performAscension(pi, heroIdx, zielName, handIndex, {
@@ -258,11 +253,12 @@ module.exports = {
       // Zielkarten fuehren `formsAscensionStack` nicht.
       forceFormStack: true,
       ...(ausVorrat ? { fromCreation: true } : {}),
+      ...(seite !== pi ? { heroOwner: seite } : {}),
     });
     if (!res?.success) return { cancelled: true };
 
     // ── ④ Rueckgabe vormerken ─────────────────────────────────────
-    const inst = heldeninstanz(engine, pi, heroIdx);
+    const inst = heldeninstanz(engine, seite, heroIdx);
     if (inst) {
       inst.counters = inst.counters || {};
       inst.counters._identityExpiresTurn = gs.turn + RUECKGABE_IN_ZUEGEN;
@@ -271,6 +267,8 @@ module.exports = {
       // ihn auf DIESE Datei.
       inst.counters._identityCleanupCard = CARD_NAME;
       inst.counters._openInvitationCard = zielName;
+      if (seite !== pi) inst.counters._identityFormOwner = pi;   // „back to YOUR deck": die Karte gehört dem Spieler, nicht dem Besitzer des übernommenen Heroes
+      else delete inst.counters._identityFormOwner;
     }
 
     // ── ⑤ „ending your turn" ──────────────────────────────────────
@@ -299,19 +297,22 @@ module.exports = {
     const inst = ctx.card;
     if (!inst) return;
 
-    const pi = inst.owner;
+    const seite = inst.owner;   // Brettseite des Heroes
+    const pi = inst.counters?._identityFormOwner ?? seite;   // Spieler der gelegten Karte
     const heroIdx = inst.heroIdx;
     const platziert = inst.counters?._openInvitationCard || null;
     // Eigener Merker, eigenes Aufraeumen — der Sweep raeumt nur seine
     // beiden Felder ab.
-    if (inst.counters) delete inst.counters._openInvitationCard;
+    if (inst.counters) { delete inst.counters._openInvitationCard; delete inst.counters._identityFormOwner; }
 
     const ps = gs.players?.[pi];
     if (!ps || !platziert) return;
-    const hero = ps.heroes?.[heroIdx];
+    const hero = gs.players[seite]?.heroes?.[heroIdx];
+    // Fern, the Liberated Fairy liegt als Artifact an einem anderen Hero: sie geht trotzdem zurück ins Deck, egal wo sie auf dem Brett liegt (wie Create Illusion, Entscheidung 106).
+    const alsArtifact = !hero?.name && hero?._fernVakant?.snap?.name === platziert;
 
     // Ruling ⑤: Identitaet gewechselt → der Effekt fizzelt.
-    if (!hero || hero.name !== platziert) {
+    if (!hero || (hero.name !== platziert && !alsArtifact)) {
       engine.log('open_invitation_fizzle', {
         player: ps.username, card: platziert, hero: hero?.name || null,
       });
@@ -324,11 +325,13 @@ module.exports = {
       return;
     }
 
+    if (alsArtifact) await require('./_fern-liberated-shared').heimholen(engine, seite, heroIdx);
+
     // Flug Held → Deck VOR der Umbuchung, damit der Client die Karte
     // noch dort findet, wo sie startet.
     engine._broadcastEvent('play_pile_transfer', {
       owner: pi, cardName: platziert,
-      from: 'hero', to: 'deck', fromHeroIdx: heroIdx,
+      from: 'hero', to: 'deck', fromHeroIdx: heroIdx, ...(seite !== pi ? { fromOwner: seite, toOwner: pi } : {}),
     });
     await engine._delay(FLUG_MS);
 
@@ -339,6 +342,7 @@ module.exports = {
       evenIfDefeated: true,
       // Ruling ④.
       notADescend: true,
+      ...(seite !== pi ? { heroOwner: seite } : {}),
     });
     if (!res?.success) {
       engine.log('open_invitation_fizzle', {

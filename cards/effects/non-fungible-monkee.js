@@ -23,8 +23,9 @@
 //  Archetyps. Begrenzt wird die Kette allein durch deren
 //  Once-per-turn-Klauseln.
 //
-//  Ein Zonenwechsel (`_isMove`) ist weder ein Platzieren noch ein
-//  Verlassen des Bretts — die Kreatur war vorher da und ist es danach.
+//  Ein Zonenwechsel (`_isMove`) zwischen eigenen Zonen ist weder ein
+//  Platzieren noch ein Verlassen des Bretts. Ein übernommener Monkee, der
+//  in eine meiner Zonen kommt, zählt als platziert (Nr. 113).
 // ═══════════════════════════════════════════
 
 const { isMonkeeCreature } = require('./_monkee-shared');
@@ -53,6 +54,19 @@ async function zahleAus(engine, ownerIdx, anlass, monkee) {
   });
 }
 
+/**
+ * „leaves the board": ausgezahlt wird erst, wenn die Monkee wirklich weg ist und im Stapel liegt. Sonst schoss eine sterbende Cheeky Monkee mit dem Gold ihres eigenen Todes, und
+ * Resilient Monkee lag noch nicht in der Ablage, aus der sie auf dieses Gold kommen darf. Bleibt sie doch stehen (gerettet), wartet der Eintrag auf ihren wirklichen Abgang.
+ */
+function nachAbgang(ctx, inst) {
+  const engine = ctx._engine, ich = ctx.card, besitzer = ctx.cardOwner, zug = engine.gs.turn;
+  engine.nachAbgangEinmal(inst, `nfm:${ich.id}`, async () => {
+    const liegt = engine.cardInstances.includes(ich) && ich.zone === 'support';
+    if (!liegt && engine.gs.turn !== zug) return;
+    await zahleAus(engine, liegt ? engine.kontrolleurVon(ich) : besitzer, 'left_board', inst.name);
+  });
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -61,13 +75,13 @@ module.exports = {
     onCardEnterZone: async (ctx) => {
       const engine = ctx._engine;
       if (ctx.toZone !== 'support') return;
-      if (ctx._isMove) return;
+      // Umzug: zählt nur, wenn die Creature aus einer Zone des Gegners kommt (Betrayal, Capture, Animal Training: übernommen; Spielgestalter 25.12.2026, Nr. 113).
+      if (ctx._isMove && (ctx._vonHerr == null || ctx._vonHerr === ctx.cardOwner)) return;
       const inst = ctx.enteringCard;
       if (!inst) return;
       if (!isMonkeeCreature(engine, inst)) return;
-      // "one of YOUR Heroes' Support Zones" — nur die eigene Seite.
-      const seite = inst.controller ?? inst.owner;
-      if (seite !== ctx.cardOwner) return;
+      // "one of YOUR Heroes' Support Zones" — wer den Hero der Zone kontrolliert.
+      if (engine.zonenHerr(inst) !== ctx.cardOwner) return;
       await zahleAus(engine, ctx.cardOwner, 'placed', inst.name);
     },
 
@@ -79,7 +93,7 @@ module.exports = {
       const inst = ctx.leavingCard || ctx.card;
       if (!inst) return;
       if (!isMonkeeCreature(engine, inst)) return;
-      await zahleAus(engine, ctx.cardOwner, 'left_board', inst.name);
+      nachAbgang(ctx, inst);
     },
 
     /**
@@ -96,7 +110,7 @@ module.exports = {
       const inst = (engine.cardInstances || []).find(c => c.id === tod.instId);
       if (!inst) return;
       if (!isMonkeeCreature(engine, inst)) return;
-      await zahleAus(engine, ctx.cardOwner, 'left_board', inst.name);
+      nachAbgang(ctx, inst);
     },
   },
 };

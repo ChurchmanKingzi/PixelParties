@@ -25,11 +25,11 @@ const ZUSCHLAG = 40;
 /** Darf der Held (physische Adresse `feld`/`hi`, Kontrolleur `pi`) die Karte beschwören? Wie bei Doomed Town Guard: lebend, nicht Frozen/Stunned/Webbed/Bound, Stufe. */
 function darfUeberHeld(engine, pi, feld, hi) {
   if (feld === pi) return engine._canHeroActivateSurprise(pi, hi, CARD_NAME) && !engine.gs.players[pi]?.heroes?.[hi]?.statuses?.bound;
-  if (engine._reaktionGesperrt(pi)) return false;
+  if (engine._reaktionGesperrt(pi, CARD_NAME)) return false;
   const hero = engine.gs.players[feld]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return false;
   const st = hero.statuses || {};
-  if (st.frozen || st.stunned || st.webbed || st.bound) return false;
+  if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;
   return engine.heroMeetsLevelReq(feld, hi, engine._getCardDB()[CARD_NAME], { levelSourcePi: pi });
 }
 
@@ -95,6 +95,7 @@ async function reagiere(ctx) {
     confirmLabel: '🦇 Summon!',
     cancelLabel: 'No',
     cancellable: true,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
     _batling: { amount: betrag, hp: hero.hp },
   });
   if (!confirmed || confirmed.cancelled === true || confirmed.confirmed === false) return;

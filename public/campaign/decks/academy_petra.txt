@@ -34,6 +34,7 @@ Nomu, Wanderer of Worlds
 
 == POTION DECK ==
 2x Elixir of Quickness
-1x Magnetic Potion
+2x Magnetic Potion
+1x Planet in a Bottle
 
 == SIDE DECK ==

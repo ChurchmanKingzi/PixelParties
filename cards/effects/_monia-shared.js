@@ -30,7 +30,7 @@ function findBaseMonia(engine, pi, heroIdx) {
 /** Nach EFFEKTIVER Identitaet (Copy Device legt fremde Namen als Override). */
 function hasEquipped(engine, owner, heroIdx, name, excludeInstId) {
   return engine.cardInstances.some(c =>
-    c.id !== excludeInstId && c.owner === owner && c.zone === 'support'
+    c.id !== excludeInstId && c.zone === 'support' && engine.physicalSide(c) === owner
     && c.heroIdx === heroIdx && (c.counters?._effectOverride || c.name) === name);
 }
 

@@ -22,7 +22,7 @@
 
 const { getCardDB: _getCardDB } = require('./_card-db');
 const { loadCardEffect } = require('./_loader');
-const { waehleAusruestPlatz, ausruestTraegerMitSeite } = require('./_equip-shared');
+const { waehleAusruestPlatz, spielTraeger } = require('./_equip-shared');
 
 const CARD_NAME = "Treasure Hunter's Backpack";
 const MAX_EQUIP_COST = 50;
@@ -60,10 +60,8 @@ function buildEligibleGallery(gs, pi, engine) {
     // insgesamt nicht aktivierbar (siehe `canActivate` unten).
     // Ohne Engine (aeltere Aufrufer) bleibt es bei der alten,
     // ungefilterten Liste statt faelschlich alles zu sperren.
-    // v1268: dieselbe Traegerpruefung wie die Wahl danach
-    // (`_equip-shared`), sonst stuende eine Ausruestung zur Wahl, fuer
-    // die es dann keinen Helden gibt (gefroren / gecharmt).
-    if (engine && ausruestTraegerMitSeite(engine, pi, cardName).length === 0) continue;   // Als Vorgabe 29.9.: inkl. uebernommener Helden
+    // Dieselbe Traegerpruefung wie die Wahl danach: das Backpack SPIELT die Ausruestung, also gelten die Regeln des Handspiels.
+    if (engine && !engine.handEquipHatZiel(pi, cardName)) continue;
     seen.add(cardName);
     out.push({
       name: cardName, source: 'deck', cost,
@@ -71,20 +69,6 @@ function buildEligibleGallery(gs, pi, engine) {
     });
   }
   return out.sort((a, b) => a.name.localeCompare(b.name));
-}
-
-/** True if this player has at least one alive hero with a free Support Zone (Darion: oder einem Equip-Stapel, der weitere Equips aufnimmt). */
-function hasHeroWithFreeZone(ps, engine = null, pi = null) {
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    for (let si = 0; si < 3; si++) {
-      if (((ps.supportZones[hi] || [])[si] || []).length === 0) return true;
-    }
-    if (engine && pi != null && require('./_moana-shared').neueKarteDarf(engine) && (ps.supportZones[hi] || []).some(z => (z || []).length === 0)) return true;   // Tempeste Moana: auch eine Zusatzzone
-    if (engine && pi != null && require('./_equip-stack-shared').hatStapelPlatz(engine, pi, hi)) return true;
-  }
-  return false;
 }
 
 /**
@@ -112,7 +96,7 @@ async function waehleAusruestungUndPlatz(engine, pi) {
   const platz = await waehleAusruestPlatz(engine, pi, equipName, {
     title: `${CARD_NAME} — Equip ${equipName}`,
     description: `Select a Support Zone to equip ${equipName} to. The chosen Hero cannot perform an Action this turn.`,
-    confirmLabel: '🎒 Equip!',
+    confirmLabel: '🎒 Equip!', spielen: true,
   });
   if (!platz) return null;
   return { equipName, heroIdx: platz.heroIdx, slot: platz.slot, seite: platz.seite ?? pi };
@@ -126,7 +110,6 @@ module.exports = {
   canActivate(gs, pi, engine) {
     const ps = gs.players[pi];
     if (!ps) return false;
-    if (!hasHeroWithFreeZone(ps, engine, pi)) return false;
     return buildEligibleGallery(gs, pi, engine).length > 0;
   },
 
@@ -164,7 +147,7 @@ module.exports = {
       const _zs = gs.players[wahl.seite];
       const _frei = _zs && ((((_zs.supportZones[wahl.heroIdx] || [])[wahl.slot] || []).length === 0) || engine.equipPflichtPlatz(wahl.seite, wahl.heroIdx, wahl.equipName) === wahl.slot);   // Darion: der Equip-Stapel nimmt auf
       const _imDeck = ps.mainDeck.indexOf(wahl.equipName) >= 0;
-      const _traeger = ausruestTraegerMitSeite(engine, pi, wahl.equipName).some(t => t.heroIdx === wahl.heroIdx && t.seite === wahl.seite);
+      const _traeger = spielTraeger(engine, pi, wahl.equipName).some(t => t.heroIdx === wahl.heroIdx && t.seite === wahl.seite);
       if (!_frei || !_imDeck || !_traeger) wahl = null;
     }
     if (!wahl) wahl = await waehleAusruestungUndPlatz(engine, pi);
@@ -235,20 +218,14 @@ module.exports = {
           zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
         });
         await engine.runHooks('onCardEnterZone', {
-          enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx,
+          enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx, _equipAnleger: pi,
           _isEffectEquip: true,   // W16e (F03-21): per Effekt angelegt — Summoning Instructions: X = 1 ohne Frage
         });
         return true;
       },
     });
     // ★ Z7 (F03-06): … und die gespielte Ausrüstung verbraucht ihre Partie-Grenze.
-    {
-      const _es = loadCardEffect(equipName);
-      if (_es?.oncePerGame || _es?.oncePerGameKey) {
-        if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-        ps._oncePerGameUsed.add(_es.oncePerGameKey || equipName);
-      }
-    }
+    engine.einmalProSpielStempeln(pi, equipName);
 
     if (kette.negated) {
       const dieb = kette.negatedToHandOf;

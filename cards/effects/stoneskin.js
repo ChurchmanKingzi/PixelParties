@@ -18,8 +18,7 @@
 //  • „cannot be Poisoned, Burned or Stunned": Skript-Vertrag
 //    `immuneToStatuses` (Engine: `heroHasStatusImmunityAttachment` mit
 //    Statusname, an `addHeroStatus`/`actionAddStatus`/`heroBlocksStatusNow`).
-//    Verhindert NEUE Status; bereits liegende bleiben (wie Petrification
-//    Break). Ein gegen Gift/Brand/Betäubung immuner Held ist damit auch
+//    Verhindert NEUE Status; bereits liegende bleiben und wirken weiter. Ein gegen Gift/Brand/Betäubung immuner Held ist damit auch
 //    kein wählbares Kostenziel (Sickly Cheese & Co.).
 //  • Animation beim Anlegen: `modifier_sparkle` am Helden (vorhanden).
 // ═══════════════════════════════════════════

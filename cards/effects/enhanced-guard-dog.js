@@ -68,14 +68,14 @@ function summonableZones(engine, pi) {
 // `_canHeroActivateSurprise` kennt nur die eigene Spalte — fuer den
 // uebernommenen Helden dieselben Kernpruefungen an der physischen Adresse.
 function darfUeberHeld(engine, pi, feld, hi) {
-  if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, feld)) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
+  if (require('./_summon-eligibility').heroActionLocked(engine, pi, hi, feld, { karte: CARD_NAME })) return false;   // „as an additional Action": Aktionssperren, Duigno, Mission ohne Ladung
   // W13 (Al, A2): dieselbe Prüfung wie jede Beschwörung (`canHeroSummon`): Frozen/Stunned/Webbed/Bound sperren, `negated` nicht.
   if (feld === pi) return engine._canHeroActivateSurprise(pi, hi, CARD_NAME) && !engine.gs.players[pi]?.heroes?.[hi]?.statuses?.bound;
   if (engine._reaktionGesperrt(pi)) return false;
   const hero = engine.gs.players[feld]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return false;
   const st = hero.statuses || {};
-  if (st.frozen || st.stunned || st.webbed || st.bound) return false;   // W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
+  if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;   // W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
   return engine.heroMeetsLevelReq(feld, hi, engine._getCardDB()[CARD_NAME], { levelSourcePi: pi });
 }
 
@@ -118,6 +118,7 @@ module.exports = {
       title: CARD_NAME,
       message: `${quelle} would send ${opfer} to your discard pile! Summon ${CARD_NAME} and negate it?`,
       showCard: CARD_NAME,
+      gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
       confirmLabel: '🐕 Summon & Negate!',
       cancelLabel: 'No',
       cancellable: true,
@@ -163,7 +164,7 @@ module.exports = {
     else engine.takeFromPileSync(ps, 'hand', handIdx);
     const res = await engine.summonCreatureWithHooks(
       CARD_NAME, feld, dest.heroIdx, dest.slotIdx,
-      { source: CARD_NAME, alsZusatzaktion: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, ...(feld !== pi ? { controller: pi } : {}) },
+      { source: CARD_NAME, alsZusatzaktion: true, ...(q.ausVorrat ? {} : { fromHandIdx: handIdx }), summonWindow: true, negiertGerade: { quelle: { name: lage?.sourceName, owner: lage?.sourceOwner }, sourceOwner: lage?.sourceOwner }, ...(feld !== pi ? { controller: pi } : {}) },
     );
     if (res?.negated) return false;   // Off Duty & co.: Karte ist schon geroutet, der Schutz greift nicht
     if (!res?.inst) { engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', ohneInstanz: true }); return false; }   // v1395

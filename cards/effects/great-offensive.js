@@ -76,12 +76,12 @@ function eigeneAktivKreaturen(engine, pi) {
     // Identitaet (`_cardDataOverride`, Copy Device) also deren Stufe.
     // `_cardDataOverride` ist ein DATENOBJEKT (kein DB-Schluessel) — Lawn Gnome,
     // Copy Device und Biomancy-Token fielen frueher ueber `cardDB[objekt]` raus.
-    // Aktuelle Stufe = Grundstufe + `counters.level` (Slimes, Rocky Slime & Co.).
+    // Aktuelle Stufe über `kreaturLevelJetzt` (Slimes, Rocky Slime, Phatnirs laufende Senkung).
     // Artifact Creatures haben kein Level (Als Ruling 9.10.) — nie dabei.
     const cd = inst.counters?._cardDataOverride
       || engine._getCardDB()[inst.counters?._effectOverride || inst.name];
     if (!hasNumericCreatureLevel(cd)) continue;
-    if (Math.max(0, cd.level + (inst.counters?.level || 0)) > 2) continue;   // stufe-ok: Kreatur (Grundstufe + counters.level)
+    if (engine.kreaturLevelJetzt(inst) > 2) continue;
     out.push(inst);
   }
   out.sort((a, b) => (a.heroIdx - b.heroIdx) || (a.zoneSlot - b.zoneSlot));
@@ -120,7 +120,7 @@ module.exports = {
    */
   spellPlayCondition(gs, playerIdx, engine) {
     if (!engine) return true;   // ohne Engine keine Aussage → nicht sperren
-    return eigeneAktivKreaturen(engine, playerIdx).length > 0;
+    return eigeneAktivKreaturen(engine, playerIdx).some(i => engine.kreaturWiederholungMoeglich(i));   // Frozen, kein gültiges Ziel …: sie könnte nichts wiederholen
   },
 
   hooks: {
@@ -146,11 +146,8 @@ module.exports = {
         const kandidaten = [...offen]
           .map(id => engine.cardInstances.find(c => c.id === id))
           .filter(i => i && i.zone === 'support' && (i.controller ?? i.owner) === pi)
+          .filter(i => engine.kreaturWiederholungMoeglich(i))   // wer gerade nichts tun kann, wird nicht angeboten (er kommt wieder, sobald ein Effekt davor das ändert)
           .sort((a, b) => (a.heroIdx - b.heroIdx) || (a.zoneSlot - b.zoneSlot));
-        // Verschwundene aus der Warteliste nehmen, damit die Schleife
-        // endet, auch wenn niemand mehr uebrig ist.
-        const nochDa = new Set(kandidaten.map(i => i.id));
-        for (const id of [...offen]) if (!nochDa.has(id)) offen.delete(id);
         if (kandidaten.length === 0) break;
 
         let inst = kandidaten[0];
@@ -180,7 +177,7 @@ module.exports = {
         // Bild, und ein neuer Name ohne Komponente waere ein stiller
         // Ausfall.
         engine._broadcastEvent('play_zone_animation', {
-          type: 'field_standard_rally', owner: pi,
+          type: 'field_standard_rally', owner: engine.physicalSide(inst),
           heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
         });
         await engine._delay(200);

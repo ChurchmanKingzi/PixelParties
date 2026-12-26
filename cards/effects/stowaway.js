@@ -29,6 +29,7 @@
 // ═══════════════════════════════════════════
 
 const { anhaengselStatusHooks, setzeOderRuhe } = require('./_attachment-shared');
+const { jederHeldAlsAdresse, freieZonenAller, ortNachfragen } = require('./_jeder-held-shared');
 
 const CARD_NAME = 'Stowaway';
 const BASE_LEVEL = 1;
@@ -39,8 +40,7 @@ const SCHOOLS = ['Decay Magic', 'Summoning Magic'];
  * zones (Performance copies on a school base count as that school).
  */
 function _combinedSchoolLevel(engine, pi, heroIdx) {
-  const ps = engine.gs.players[pi];
-  const abZones = ps?.abilityZones?.[heroIdx] || [];
+  const abZones = engine.abilityStapelNamen(pi, heroIdx);
   let total = 0;
   for (const s of SCHOOLS) total += engine.countAbilitiesForSchool(s, abZones);
   return total;
@@ -66,7 +66,7 @@ function _consumeCrossSideHint(engine, casterPi, inst) {
   if (typeof hint.ownerIdx !== 'number'
       || typeof hint.heroIdx !== 'number'
       || typeof hint.slotIdx !== 'number') return null;
-  const currentOwner = inst.controller ?? inst.owner;
+  const currentOwner = engine.physicalSide(inst);
   if (hint.ownerIdx === currentOwner
       && hint.heroIdx === inst.heroIdx
       && hint.slotIdx === inst.zoneSlot) return null;
@@ -101,6 +101,7 @@ function tentakel(engine, inst) {
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
+  bypassStatusFilterOnPlay: 'aura',   // The Creepy Clown of Heaven: der Beschwörungsort gilt auch unter seiner Negation
   playOnAnyHeroSide: true,
   activeIn: ['support'],
 
@@ -123,28 +124,14 @@ module.exports = {
     },
   },
 
-  /** Jede Hero Zone ist nur eine Adresse (auch besiegte): Platz frei genuegt. */
-  canBypassFreeZoneRequirement() { return true; },
+  /** Der Hero der Zone ist nur eine Adresse (auch besiegt, gefroren …) — beschwören muss trotzdem ein handlungsfähiger eigener Hero mit der Stufe: `_jeder-held-shared.js`. */
+  ...jederHeldAlsAdresse((engine, seite, heroIdx) => _combinedSchoolLevel(engine, seite, heroIdx) >= BASE_LEVEL),
+
+  ortsZonen: (engine) => freieZonenAller(engine, CARD_NAME),   // wo sie hin darf (Slave Trader)
 
   cpuMeta: {
     onDeathBenefit: 0,
     preferOpponentSupportZone: true,
-  },
-
-  /** Level: irgendein EIGENER lebender Held mit Decay + Summoning >= 1 genuegt. */
-  canBypassLevelReq(gs, pi, heroIdx, cardData, engine) {
-    if (!engine) return false;
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (hi === heroIdx) continue;
-      const sibling = ps.heroes[hi];
-      if (!sibling?.name || sibling.hp <= 0) continue;
-      if (sibling.statuses?.frozen || sibling.statuses?.stunned
-          || sibling.statuses?.negated || sibling.statuses?.bound) continue;
-      if (_combinedSchoolLevel(engine, pi, hi) >= BASE_LEVEL) return true;
-    }
-    return false;
   },
 
   cpuResponse() { return undefined; },
@@ -189,9 +176,10 @@ module.exports = {
       const pi = ctx.cardOwner;
 
       // Zielzone: Hinweis des Spielers (Drop auf eine fremde/andere Zone) verschiebt die Creature dorthin.
+      await ortNachfragen(ctx, CARD_NAME);   // von einem Effekt beschworen
       const rohHint = engine.gs._chillyWizardHint?.[pi];
       const hint = _consumeCrossSideHint(engine, pi, inst);
-      const schonDort = rohHint && rohHint.ownerIdx === (inst.controller ?? inst.owner)
+      const schonDort = rohHint && rohHint.ownerIdx === engine.physicalSide(inst)
         && rohHint.heroIdx === inst.heroIdx && rohHint.slotIdx === inst.zoneSlot;
       if (rohHint && !hint && !schonDort) {
         // Zielzone ungueltig (besiegter/fehlender Held): es gibt keinen Helden zu negieren — der Passagier faellt weg,
@@ -200,8 +188,7 @@ module.exports = {
         return;
       }
       if (hint) {
-        const fromOwner = inst.controller ?? inst.owner;
-        const fromPs = engine.gs.players[fromOwner];
+        const fromPs = engine.gs.players[engine.physicalSide(inst)];
         const toPi = hint.ownerIdx;
         const toPs = engine.gs.players[toPi];
         engine.zoneEntnehmen(fromPs, inst.heroIdx, inst.zoneSlot, CARD_NAME);
@@ -211,6 +198,7 @@ module.exports = {
         inst.zoneSlot = hint.slotIdx;
         inst.controller = toPi;
         inst.owner = toPi;
+        delete inst.counters?.crossSideControlled;   // über einen übernommenen Hero beschworen
         engine._broadcastEvent('summon_effect', { owner: toPi, heroIdx: hint.heroIdx, zoneSlot: hint.slotIdx, cardName: CARD_NAME });
         await engine._delay(200);
       }
@@ -224,6 +212,7 @@ module.exports = {
       const ok = setzeOderRuhe(engine, inst, 'negated', HARTE_NEGIERUNG);
       if (!ok) { await loeschen(engine, inst, 'no_host'); return; }   // Hero Zone ohne lebenden Helden: nichts zu negieren
       if (ok === 'ruht') { engine.sync(); return; }
+      await engine.statusMeldungenAbgeben();
       tentakel(engine, inst);   // rosa Tentakel umklammern den Wirt
       engine.log('stowaway_negates', {
         hero: engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx]?.name,

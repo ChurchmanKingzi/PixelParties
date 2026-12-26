@@ -58,11 +58,17 @@ function allTrialsPlayed(ps) {
   return TRIAL_NAMES.every(n => hasPlayedTrial(ps, n));
 }
 
-/** Noch keine Aktion diesen Zug — auch keine Zusatzaktion? */
-function isFirstActionOfTurn(ps, turn) {
+/**
+ * Noch keine Aktion diesen Zug — auch keine Zusatzaktion und keine, die sich gerade noch auflöst (als Folgekarte von Love Shot, You are the Chosen One!!!, Compulsory Body Swap …)?
+ * Friedhelm: seine schon verbuchte Action IST dieses Ausspielen („as if you played it from your hand", `engine._aktionBezahlt`).
+ */
+function isFirstActionOfTurn(gs, pi, engine = gs?._engineRef) {
+  const ps = gs?.players?.[pi], turn = gs?.turn;
+  if (engine?.laeuftAktion?.(pi, { ausser: CARD_NAME })) return false;
+  const eigene = engine?._aktionBezahlt?.pi === pi ? engine._aktionBezahlt.heroIdx : null;
   // Necromancy beschwoert „as an additional Action", meldet das aber nicht ueber `onAnyActionResolved` — daher ihr eigener Zugstempel.
   if (ps?._necromancyLockedToHero && ps._necromancyLockedToHero.turn === turn) return false;
-  return (ps?.heroesActedThisTurn || []).length === 0 && (ps?._actionsPlayedThisTurn || 0) === 0;
+  return (ps?.heroesActedThisTurn || []).filter(h => h !== eigene).length === 0 && (ps?._actionsPlayedThisTurn || 0) === 0;
 }
 
 module.exports = {
@@ -78,10 +84,10 @@ module.exports = {
   // Beide Bedingungen VOR dem Spielen. Ohne sie waere die Karte eine
   // dauerhaft tote Handkarte, die der Pilot trotzdem als Option
   // bewertet.
-  spellPlayCondition(gs, pi) {
+  spellPlayCondition(gs, pi, engine) {
     const ps = gs?.players?.[pi];
     if (!ps) return false;
-    if (!isFirstActionOfTurn(ps, gs.turn)) return false;
+    if (!isFirstActionOfTurn(gs, pi, engine)) return false;
     return allTrialsPlayed(ps);
   },
 
@@ -96,7 +102,7 @@ module.exports = {
       // Zweite Pruefung bei der Aufloesung — „has no effect unless".
       // Kein `_spellCancelled`: die Karte fizzelt und wird abgelegt,
       // sie wird nicht zurueckgenommen.
-      if (!isFirstActionOfTurn(ps, gs.turn)) {
+      if (!isFirstActionOfTurn(gs, pi, engine)) {
         engine.log('final_trial_fizzle', { player: ps.username, reason: 'not_first_action' });
         return;
       }

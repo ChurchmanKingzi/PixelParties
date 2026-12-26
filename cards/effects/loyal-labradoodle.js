@@ -62,7 +62,7 @@ module.exports = {
         // "Cannot be reduced/negated" damage (e.g. Tempeste's redirect,
         // Acid Vial true damage) bypasses Cloudy & friends; honor that
         // here too — Labradoodle is a soft reduction, same family.
-        if (e.canBeNegated === false) continue;
+        if (e.canBeNegated === false && !e._senkbar) continue;   // `_senkbar`: nur nicht NEGIERBAR (Mut-Ant King's Egg), Senkungen wirken
 
         const before = e.amount || 0;
         e.modifyAmount(-reduction);   // flat (Punkt vor Strich), UNGEKÜRZT: die Projektion klemmt am Ende bei 0 — ein Pfeil-Bonus (kommt nach der Hook-Runde) darf die Senkung nicht umgehen (Al 28.10.)

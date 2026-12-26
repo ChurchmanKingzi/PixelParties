@@ -114,14 +114,18 @@ module.exports = {
       // ★ W75b (Al: „Die Karte soll für diese Effekte dann kein legales Ziel sein, statt dass die Effekte sie zwar wählen können, dann aber fizzeln"): eine in diesem Zug
       // gesperrte Surprise (Aquatic Spear, `surpriseHartOPT`) löst Cute Spider nicht aus — keine Frage, kein verbrauchtes Once-per-turn der Spinne.
       if (!engine.surpriseAktivierbarJetzt(owner, discardedCardName)) return;
-      // Dasselbe Tor wie Telekinesis, Sabrina und Baby Spider: Surprises, die unter einem frei gewählten Auslöser nicht auflösen können
-      // (`canTelekinesisActivate: false` bzw. Funktion = kein gültiges Ziel, z. B. Reflection, Frost Rune, Magic Mirror), bietet die Spinne nicht an —
-      // vorher wurden sie aktiviert, verpufften und wurden danach gelöscht.
+      // „NUR Surprises, die auch einen Effekt hätten" (Entscheidung 236, Spielgestalter 26.12.2026). Dasselbe Tor wie Telekinesis, Sabrina und Baby Spider: Surprises, die unter einem frei
+      // gewählten Auslöser nichts bewirken (`canTelekinesisActivate: false` bzw. Funktion: Flooding, Reflection, Magic Mirror …); `ausAblage` = die Karte wird danach gelöscht, eine
+      // Creature-Surprise kommt also nie aufs Feld (Water Golem, Mut-Ant Royal Guard).
       {
         const sc = loadCardEffect(discardedCardName);
-        if (sc?.canTelekinesisActivate === false || sc?.staysFaceUpOnActivation) return;
-        if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner)) return;
+        // Spider Silk Bridge (bleibt sonst offen liegen) darf: ihr „Draw 2 cards" löst ohne Auslöser auf, danach wird sie gelöscht.
+        if (sc?.canTelekinesisActivate === false || typeof sc?.onSurpriseActivate !== 'function') return;
+        if (typeof sc?.canTelekinesisActivate === 'function' && !sc.canTelekinesisActivate(engine, owner, null, { ausAblage: true })) return;
       }
+
+      // Eine zweite Cute Spider hat diese Karte schon aktiviert (danach gelöscht): nichts mehr da.
+      if (ctx.discardedInstId != null ? !engine.cardInstances.some(c => c.id === ctx.discardedInstId && c.zone === 'discard') : !(gs.players[owner]?.discardPile || []).includes(discardedCardName)) return;
 
       // Soft HOPT per Cute Spider instance.
       if (!gs.hoptUsed) gs.hoptUsed = {};
@@ -162,7 +166,7 @@ module.exports = {
         // pflichtwahl: die Aktivierung ist schon bestätigt
         const ids = await engine.promptEffectTarget(owner, wahl, {
           title: CARD_NAME, description: `Choose the Hero that activates ${discardedCardName}.`,
-          confirmLabel: '🕷️ Activate!', cancellable: false, maxTotal: 1, previewCardName: discardedCardName,
+          confirmLabel: '🕷️ Activate!', cancellable: false, maxTotal: 1, previewCardName: discardedCardName, anwenderWahl: true,
         });
         wirker = wahl.find(w => w.id === ids?.[0])?.h || wirker;
       }

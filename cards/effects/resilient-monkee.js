@@ -23,8 +23,9 @@
 // ═══════════════════════════════════════════
 
 const { monkeeGoldTrigger, eligibleSummonZones, goldSourceVerbraucht, verbraucheGoldSource,
-  investHoptUsed, markInvestHopt, payInvestCounters, heroesWithInvest,
+  investHoptUsed, investHoptKeys, markInvestHopt, payInvestCounters, heroesWithInvest,
 } = require('./_monkee-shared');
+const { ablageAusgangGesperrt } = require('./_pfad-shared');
 
 const CARD_NAME = 'Resilient Monkee';
 const HOPT_KEY = (pi) => `monkee-summon:${CARD_NAME}:${pi}`;
@@ -88,9 +89,10 @@ module.exports = {
       // Listener und wuerden sonst nacheinander fragen, obwohl nur eine
       // Beschwoerung erlaubt ist.
       if (gs[RESOLVING]?.[pi]) return;
-      if (!(ps.discardPile || []).includes(CARD_NAME)) return;
+      if (!(ps.discardPile || []).includes(CARD_NAME) || require('./_pfad-shared').ablageAusgangGesperrt(engine, pi)) return;   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
       if (!engine.canAffordGold(pi, betrag) || engine.goldSpendBlocked(pi) || engine.zahlungSperrtAktionen(pi, betrag)) return;   // G1 (A09-11): Goldsperre - "pay N Gold"
 
+      if (ablageAusgangGesperrt(engine, pi)) return;   // käme nicht aus der Ablage heraus: kein Angebot, kein Gold
       if (engine.getSummonBlockedFor?.(pi, CARD_NAME)) return;   // Beschwörungssperre (Remora, Grinning Cat …): kein Angebot, sonst wäre das Gold umsonst bezahlt
       if (eligibleSummonZones(engine, pi, CARD_NAME, { nachKontrolle: true }).length === 0) return;   // Kontrolle statt Seite (Styx 28.9.)
 
@@ -141,14 +143,14 @@ module.exports = {
         // v1389: über die EINE Ablage-Stelle (summonFromDiscard, mode
         // 'place' → actionPlaceCreature 'discard'). Das Signal
         // `_summonedFromDiscard` für Skullmael/Vacarn setzt die Engine.
-        const res = await engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
+        const res = await engine.mitAktionspreis(ziel.owner, ziel.heroIdx, () => engine.summonFromDiscard(pi, pi, CARD_NAME, ziel.heroIdx, ziel.slotIdx, {
           mode: 'place', source: CARD_NAME,
           heldSeite: ziel.owner,   // Kontrolle statt Seite (Styx 28.9.)
           placeOpts: { countAsSummon: true, animationType: 'summon', fireHooks: true },
-        });
+        }));
         // v1349: „as an additional Action" — als ausgefuehrte Aktion melden.
-        if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst);
-        else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME);
+        if (res?.inst) await engine.meldeBeschwoerungAlsAktion(pi, ziel.heroIdx, CARD_NAME, res.inst, ziel.owner, { eigenerPreis: true });   // der Preis ist das Gold
+        else await engine.meldeNegierteBeschwoerung(pi, ziel.heroIdx, CARD_NAME, ziel.owner);
         // `source: 'discard'` heisst: die Primitive nimmt die Karte SELBST
         // aus dem Ablagestapel. Vorher haendisch zu spleissen liess sie
         // dort nicht mehr finden und die Platzierung scheiterte still.
@@ -172,6 +174,8 @@ module.exports = {
   // Klammer, die ihn in den Archetyp einbindet. Alles Gemeinsame
   // (Kandidatensuche, Auswahl, Abbuchen, Einmal-pro-Zug je Instanz)
   // steht in `_monkee-shared.js`.
+  creatureEffectHoptKeys: investHoptKeys,   // Field Standard löst diese Sperre mit
+
   canActivateCreatureEffect(ctx) {
     const engine = ctx._engine;
     if (ctx.card?.zone !== 'support') return false;
@@ -206,7 +210,16 @@ module.exports = {
       cardName: inst.name,
       cardInstance: inst,
     }));
+    // „remove 10 Invest Counters … to …": bezahlt mit der bestätigten Zielwahl, vor den Reaktionen darauf (eine Negation lässt sie bezahlt).
+    const stand = engine.negationsStand();
+    let bezahlt = false;
     const wahl = await engine.promptEffectTarget(pi, ziele, {
+      nachZielwahl: async () => {
+        if (bezahlt) return true;
+        bezahlt = !!await engine.alsAktivierungsZahler(ctx, (zahler) => payInvestCounters(engine, zahler, 10, CARD_NAME));
+        if (bezahlt && !ctx._borrowedUse) markInvestHopt(engine.gs, ctx.card);   // W13 (Al, Rueckfrage 9): geliehene Verwendung verbraucht den Stempel NICHT
+        return bezahlt;
+      },
       title: CARD_NAME,
       description: 'Choose a "Monkee" Creature you control to shield from damage.',
       confirmLabel: '🛡️ Shield!',
@@ -216,12 +229,10 @@ module.exports = {
       minSelect: 1,
     });
     const id = Array.isArray(wahl) ? wahl[0] : wahl;
-    if (!id) return false;                       // abgebrochen — nichts bezahlt
+    if (!id) return engine.ohneZielBenutzt(bezahlt, stand);                       // abgebrochen — nichts bezahlt
     const ziel = ziele.find(t => t.id === id)?.cardInstance;
-    if (!ziel) return false;
+    if (!ziel) return true;
 
-    if (!await payInvestCounters(engine, pi, 10, CARD_NAME)) return false;
-    if (!ctx._borrowedUse) markInvestHopt(engine.gs, ctx.card);   // W13 (Al, Rueckfrage 9)
     // v349: Auftritt erst nach bestaetigter Zielwahl (Muster Book of Doom).
     engine.announceActiveEffect();
     // Selbst ablaufender Marker: die Engine wertet ihn in der
@@ -229,10 +240,10 @@ module.exports = {
     // Deshalb haelt der Schutz auch, wenn Resilient Monkee das Brett
     // verlaesst — und braucht keinen Aufraeum-Hook.
     // `gs.turn` zaehlt je HALBZUG hoch, der naechste eigene Zug ist
-    // also turn + 2.
+    // also turn + 2 (im Gegnerzug + 1).
     // Engine-direkt (1.12.2026): der Schild ist eine Wirkung auf die gewählte Kreatur — `actionKreaturWirkung` fragt „unaffected by …"
     // und das Schutzfenster (Cool Rescuer Monia & Co.); prallt er ab, ist der Effekt verbraucht (Kosten bezahlt), die Kreatur unverändert.
-    const gewirkt = await engine.actionKreaturWirkung(ziel, { _monkeeShieldUntilTurn: engine.gs.turn + 2 },
+    const gewirkt = await engine.actionKreaturWirkung(ziel, { _monkeeShieldUntilTurn: engine.gs.turn + (engine.gs.activePlayer === pi ? 2 : 1) },
       ctx.card || { name: CARD_NAME, owner: pi }, { sourceOwner: pi, art: 'buff', detail: 'damage_shield' });
     if (!gewirkt) { engine.sync(); return true; }
     // v347: Schild-Animation am Ziel. Der KLANG haengt am Log-Ereignis

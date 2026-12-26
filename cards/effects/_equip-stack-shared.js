@@ -58,7 +58,7 @@ function equipsAt(engine, seite, heroIdx, slot) {
 
 /** Der Platz, in dem dieser Held schon Equips liegen hat (Basis-Zonen 0–2), sonst -1. */
 function stapelPlatz(engine, seite, heroIdx) {
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(engine.gs.players[seite], heroIdx); s++) {
     if (equipsAt(engine, seite, heroIdx, s).length > 0) return s;
   }
   return -1;
@@ -147,7 +147,7 @@ async function waehleMehrere(engine, pi, insts, { title, description, mindestens
 /**
  * ★ Skripte, die ihre Zielliste JE KARTE aufbauen (eine Zeile pro Instanz, eigene Filter wie `immovable`, `darfAn`, Preis …), liefern fuer einen Equip-Stapel mehrere Ziele mit DERSELBEN ID.
  * Die Engine fragt dann bei der Wahl nach „welches Equip?" (`_disambiguateStackedTargets`) und kennt die Filter des Skripts nicht — sie bot alle Karten des Platzes an.
- * Diese Funktion fasst Ziele mit gleicher ID zu EINEM zusammen (das erste) und vermerkt die vom Skript zugelassenen Karten in `_erlaubteInstanzen`; Einzelkarten bleiben unveraendert.
+ * Diese Funktion fasst Ziele mit gleicher ID zu EINEM zusammen (das erste) und vermerkt die vom Skript zugelassenen Karten in `_erlaubteInstanzen`; auch dann, wenn nur EINE der Karten des Platzes zugelassen ist.
  */
 function gruppiereZiele(ziele) {
   const proId = new Map();
@@ -161,7 +161,7 @@ function gruppiereZiele(ziele) {
     if (!g) { proId.set(schluessel, { ziel: z, ids: [inst.id] }); out.push(z); }
     else g.ids.push(inst.id);
   }
-  for (const g of proId.values()) if (g.ids.length > 1) g.ziel._erlaubteInstanzen = g.ids;
+  for (const g of proId.values()) g.ziel._erlaubteInstanzen = g.ids;   // auch bei EINER zugelassenen Karte: die übrigen des Stapels (Cloak of Edge zählt als Ability) stehen nicht zur Wahl
   return out;
 }
 
@@ -181,11 +181,11 @@ function zusammenfuehrenBedarf(engine) {
       const zonen = ps.supportZones?.[hi];
       if (!zonen) continue;
       let belegt = 0;
-      for (let s = 0; s < 3; s++) if ((zonen[s] || []).length > 0) belegt++;
+      for (let s = 0; s < require('./_hooks').grundZonen(ps, hi); s++) if ((zonen[s] || []).length > 0) belegt++;
       if (belegt < 2) continue;
       if (!teilenAktiv(engine, seite, hi)) continue;
       let mitEquips = 0;
-      for (let s = 0; s < 3; s++) if (equipsAt(engine, seite, hi, s).length > 0) mitEquips++;
+      for (let s = 0; s < require('./_hooks').grundZonen(ps, hi); s++) if (equipsAt(engine, seite, hi, s).length > 0) mitEquips++;
       if (mitEquips >= 2) out.push({ seite, heroIdx: hi });
     }
   }
@@ -206,7 +206,7 @@ async function zusammenfuehren(engine, seite, heroIdx) {
   if (!teilenAktiv(engine, seite, heroIdx)) return false;
   const ps = engine.gs.players[seite];
   const plaetze = [];
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < require('./_hooks').grundZonen(ps, heroIdx); s++) {
     const insts = equipsAt(engine, seite, heroIdx, s);
     if (insts.length > 0) plaetze.push({ s, insts, alter: platzAlter(engine, insts) });
   }

@@ -93,7 +93,7 @@ function buildFilter(engine, pi, heroIdx0, feld = pi) {
     if (spellLevel > 0) {
       const hero = hps.heroes?.[heroIdx];
       if (!hero?.name || hero.hp <= 0) return false;
-      if (hero.statuses?.negated || hero.statuses?.frozen || hero.statuses?.stunned) return false;
+      if (engine.heroAbilityLevelsBlanked(feld, heroIdx) || hero.statuses?.frozen || hero.statuses?.stunned) return false;   // nur die harte Negierung (samt Abilities), nicht „that Hero's effect" (Locke, Decisive Defeat)
       if (!engine.heroMeetsLevelReq(feld, heroIdx, cardData, { levelSourcePi: pi })) return false;
     }
 
@@ -179,7 +179,6 @@ module.exports = {
    */
   nachgewaehren(engine) {
     const gs = engine.gs;
-    if (!(gs.currentPhase >= 2) || !(gs.activePlayer >= 0)) return;
     for (const inst of engine.cardInstances) {
       if (inst.name !== 'Friendship' || inst.counters?._fsZug === gs.turn || inst.faceDown || !engine.istWirksameAbility(inst)) continue;
       const hero = gs.players[inst.owner]?.heroes?.[inst.heroIdx];
@@ -345,7 +344,7 @@ module.exports = {
    * The Master's Plan, Rusty Touch … — `executeCardWithChain` negiert die Karte, ihr Rumpf läuft nie), ist die Zusatzaktion trotzdem VERBRAUCHT (M1: der Beginn der Aktivierung verbraucht;
    * Friendships eigenes Once-per-turn gilt als genutzt) und der Spieler zieht trotzdem (Lv2: 1, Lv3: 3) — die Negation trifft nur den Spell, nicht Friendship. Lv1 setzt wie beim
    * aufgelösten Spell die Sperre „keine weiteren Support Magic Spells in diesem Zug" (server.js setzt sie nur im Pfad ohne Kettennegation).
-   * Aufruf: server.js `doPlaySpell` im Zweig `chainResult.negated` anstelle von `restoreAdditionalAction` (Geber ohne diese Funktion bekommen die Zusatzaktion weiter zurück).
+   * Aufruf: server.js `doPlaySpell` im Zweig `chainResult.negated` (auch jeder andere Geber bleibt dort verbraucht).
    * @param {object} provider  die verbrauchte Friendship-Instanz (`consumedInst`)
    * @param {{spellName:string, spellCardData:object}} info
    */

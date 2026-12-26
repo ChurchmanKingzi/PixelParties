@@ -120,10 +120,7 @@ function waehlbareKreaturen(engine, chooserPi, ownerIdx) {
   return engine.getCreatureTargets(ownerIdx).filter((t) => {
     const inst = t.cardInstance;
     if (!inst || inst.faceDown) return false;
-    if (inst.counters?.untargetable_all) return false;
-    if (inst.counters?.untargetable_by_opponent && inst.counters.untargetable_by_opponent_pi === chooserPi) return false;
-    if (typeof engine._boardGuardsCreatureChoice === 'function' && engine._boardGuardsCreatureChoice(inst, chooserPi)) return false;
-    return true;
+    return !engine.kreaturWahlGesperrt(inst, chooserPi);
   });
 }
 

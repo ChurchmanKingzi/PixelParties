@@ -31,7 +31,7 @@
 //  Der Zauber wird trotzdem negiert und die Pollution Tokens werden trotzdem gelegt — nur die Kopie entfällt.
 // ═══════════════════════════════════════════
 
-const { placePollutionTokens } = require('./_pollution-shared');
+const { placePollutionTokens, tokenPlatzFuer, tokenFizzle } = require('./_pollution-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
@@ -46,22 +46,24 @@ function eigenesLimitVerbraucht(gs, ownerIdx, script, cardName) {
 
 const KOPIE_STAPEL = ['discardPile', 'deletedPile', 'hand', 'mainDeck'];
 
-/** Summe der Einträge `cardName` in Ablage, Gelöscht-Stapel, Hand und Deck des Spielers (die Kopie erzeugt Einträge, ein Zug/Ziehen verschiebt sie nur). */
-function kopieStapelSumme(gs, pi, cardName) {
-  const ps = gs.players[pi];
+/**
+ * Summe der Einträge `cardName` in den Stapeln und Händen ALLER Spieler: die Kopie erzeugt Einträge, Ziehen/Nehmen verschiebt sie nur — auch aus dem Deck des Gegners
+ * (Love Shot, Finders Keepers). Nur die Stapel des Spiegel-Besitzers zu zählen, hielte eine gezogene echte Karte für die Kopie.
+ */
+function kopieStapelSumme(gs, cardName) {
   let n = 0;
-  for (const z of KOPIE_STAPEL) for (const c of (ps?.[z] || [])) if (c === cardName) n++;
+  for (const ps of gs.players) for (const z of KOPIE_STAPEL) for (const c of (ps?.[z] || [])) if (c === cardName) n++;
   return n;
 }
 
 /**
  * Spielgestalter-Entscheidung 16.11.2026: die Kopie ist keine Karte. Hat das Wirken (ein Zauber, der „this card" selbst ablegt/löscht/zurücklegt) zusätzliche Einträge
- * `cardName` im Stapelstand des Spiegel-Besitzers hinterlassen, werden genau so viele wieder entfernt (Ablage, Gelöscht-Stapel, Hand, Deck — in dieser Reihenfolge, von hinten).
+ * `cardName` hinterlassen, werden beim Spiegel-Besitzer genau so viele wieder entfernt (Ablage, Gelöscht-Stapel, Hand, Deck — in dieser Reihenfolge, von hinten).
  */
 function kopieStapelBereinigen(engine, pi, cardName, summeVorher) {
   const gs = engine.gs;
   const ps = gs.players[pi];
-  let ueberschuss = kopieStapelSumme(gs, pi, cardName) - summeVorher;
+  let ueberschuss = kopieStapelSumme(gs, cardName) - summeVorher;
   if (!ps || ueberschuss <= 0) return;
   for (const z of KOPIE_STAPEL) {
     const arr = ps[z];
@@ -73,6 +75,14 @@ function kopieStapelBereinigen(engine, pi, cardName, summeVorher) {
       engine.log('magic_mirror_copy_vanished', { player: ps.username, card: cardName, pile: z });
     }
   }
+}
+
+/** Stufe des negierten Spells = Zahl der Pollution Tokens. Ein Effekt, der als Spell zählt (W34a), hat das Ability-Level seines Helden (`_spellLevelAlsQuelle`), eine Spell-Karte ihre wirksame Stufe im Flug. */
+function tokenZahl(engine, ownerIdx, sourceInfo) {
+  const sourceCd = engine._getCardDB()[sourceInfo?.cardName];
+  if (!sourceCd) return 0;
+  return hasCardType(sourceCd, 'Spell') ? engine.spellStufeImFlug(sourceCd, sourceInfo, ownerIdx)   // 16.12.: Castle of the Light Brigade & Co.
+    : (engine._spellLevelAlsQuelle(sourceInfo.cardName, sourceInfo.damageType, sourceInfo.cardInstance || sourceInfo) || 0);
 }
 
 module.exports = {
@@ -125,7 +135,8 @@ module.exports = {
     if (!hasCardType(cd, 'Spell') && engine._zaehltAlsArt(sourceInfo) !== 'spell') return false;
     // Welle 9: die Kopie eines „once per game"-Zaubers braucht das EIGENE Limit des Spiegel-Besitzers frei.
     if (eigenesLimitVerbraucht(gs, ownerIdx, loadCardEffect(sourceCard), sourceCard)) return false;
-    return true;
+    // Mehr Tokens als freie Zonen: nicht aktivierbar (Entscheidung 177, Spielgestalter 26.12.2026).
+    return tokenPlatzFuer(gs, ownerIdx, tokenZahl(engine, ownerIdx, sourceInfo));
   },
 
   /**
@@ -147,9 +158,8 @@ module.exports = {
     const sourceCd = cardDB[sourceCard];
     if (!sourceCd) return null;
 
-    // W34a: ein Effekt, der als Spell zählt, hat als Stufe das Ability-Level seines Helden (`_spellLevelAlsQuelle`); eine Spell-Karte ihre gedruckte Stufe.
-    const spellLevel = hasCardType(sourceCd, 'Spell') ? engine.spellStufeImFlug(sourceCd, sourceInfo, ownerIdx)   // 16.12.: wirksame Stufe des Spells im Flug (Castle of the Light Brigade & Co.)
-      : (engine._spellLevelAlsQuelle(sourceCard, sourceInfo?.damageType, sourceInfo?.cardInstance || sourceInfo) || 0);
+    const spellLevel = tokenZahl(engine, ownerIdx, sourceInfo);
+    if (!tokenPlatzFuer(gs, ownerIdx, spellLevel)) { await tokenFizzle(engine, ownerIdx, 'Magic Mirror'); return null; }   // seit dem Aufdecken ist eine Zone belegt worden
 
     // ── Animation: Magic Mirror shimmer on host Hero ──
     // No dedicated animation yet — use plague_smoke as a placeholder for the
@@ -233,17 +243,19 @@ module.exports = {
       // Mark this as an immediate/copied play so nested systems know to
       // skip certain once-per-turn restrictions that would otherwise lock
       // the original caster out.
+      const rahmen = engine.innererGuss(ownerIdx, sourceCard, { heroIdx: hostHeroIdx, heroOwner: ctx.cardHeroOwner ?? ownerIdx });   // Marken des (negierten) Originals beiseite
       gs._immediateActionContext = true;
       gs._magicMirrorBypassLevel = true; // Advisory flag for future use
       const _kopieVorher = engine._spiegelKopieName;
-      const _stapelVorher = kopieStapelSumme(gs, ownerIdx, sourceCard);
+      const _stapelVorher = kopieStapelSumme(gs, sourceCard);
+      const protokollZurueck = engine.eigenesZielprotokoll(sourceCard);   // die Kopie wählt ihre eigenen Ziele, nicht die des (negierten) Originals
       engine._spiegelKopieName = sourceCard;   // `_trackCard` stempelt die beim Wirken entstehende Brettinstanz (Anhängsel) als Kopie
 
       try {
         // ★ Spielgestalter-Entscheidung 18.11.2026 („Kopien/Wiederholungen eines gespielten Zaubers öffnen Kettenfenster"): „the user performs a copy of it" ist ein Spielen der Kopie
         // (`engine.performKettenfenster`): Silence, Anti-Magic-Reaktionen usw. kommen zum Zug; Master's Plan/Lunar Eclipse nicht (Herkunft nicht Hand). Kosten/Limit sind oben schon bezahlt/verbraucht,
         // Tokens liegen schon. Wird die Kopie in der Kette negiert, löst ihr Rumpf nie auf (die Instanz verschwindet unten wie sonst; das Original bleibt negiert).
-        const _pk = await engine.performKettenfenster({ cardName: sourceCard, pi: ownerIdx, heroIdx: hostHeroIdx, heroOwner: ctx.cardHeroOwner ?? ownerIdx, ausHand: false });
+        const _pk = await engine.performKettenfenster({ cardName: sourceCard, pi: ownerIdx, heroIdx: hostHeroIdx, heroOwner: ctx.cardHeroOwner ?? ownerIdx, ausHand: false, stufeEgal: true });
         // Fire the Spell's onPlay hook scoped to this instance.
         if (!_pk.negated) await engine.runHooks('onPlay', {
           _onlyCard: synthInst, playedCard: synthInst,
@@ -251,20 +263,17 @@ module.exports = {
           heroIdx: hostHeroIdx,
           _skipReactionCheck: true,
         });
+        await rahmen.negiertMelden({ kette: _pk });
       } finally {
         engine._spiegelKopieName = _kopieVorher;
-        delete gs._immediateActionContext;
+        protokollZurueck();
         delete gs._magicMirrorBypassLevel;
         kopieStapelBereinigen(engine, ownerIdx, sourceCard, _stapelVorher);   // Selbst-Ablage/-Löschen der Kopie (Forbidden Zone …) hinterlässt keine Karte
         // Die synthetische Instanz ist eine KOPIE, keine Karte: sie verschwindet nach der Ausführung.
         // ★ W16b (A01-pollution-15, Text „performs a copy of it"): sie landet NICHT in der Ablage des Spiegel-Besitzers
         // (sonst Kartenvermehrung + Rückholfutter); das Original liegt in der Ablage seines Spielers. Auf dem Brett
         // platzierte Kopien (`_spellPlacedOnBoard`) kümmern sich selbst um sich.
-        if (!gs._spellPlacedOnBoard) {
-          engine._untrackCard(synthInst.id);
-        } else {
-          delete gs._spellPlacedOnBoard;
-        }
+        if (!rahmen.ende().aufsBrett) rahmen.austragen(synthInst);
       }
     }
 

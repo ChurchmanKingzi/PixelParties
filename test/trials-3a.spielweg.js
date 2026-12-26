@@ -140,10 +140,10 @@ const SZENEN = {
     g.on(/^Castling/, 'equip-0-0-0', { kind: 'target' }); await g.play(0, 'Castling', { hero: 0 }); await g.end(); await g.phase(3); g.on(/Exor/, 'hero-0-0', { p: 1 }); g.on(/Exor/, 'equip-0-0-0', { p: 1 });
     await g.play(1, 'Exorcism', { hero: 0 }); return [g.ps[1].discardPile, g.ps[1].hand.includes('Exorcism'), g.gs.currentPhase, g.ps[0].discardPile];
   },
-  // Flesh-Eating Swarm Trap: die ersetzte Karte ist gespielt, nicht negiert — Artifact-Kosten sind bezahlt, eine Potion ist gelöscht
+  // Flesh-Eating Swarm Trap: die ersetzte Karte ist gespielt, nicht negiert — Artifact-Kosten sind bezahlt, eine Potion ist gelöscht (auch eine negierte)
   schwarm: async () => {
     const r = [];
-    for (const karte of ['Cloud Pillow', 'The Sun Sword', 'Healing Potion']) for (const falle of ['Flesh-Eating Swarm Trap', "The Master's Plan"]) { const g = await game({ hand: [karte] }, { hand: [falle], heroes: [{ abil: [DE] }] });
+    for (const karte of ['Cloud Pillow', 'The Sun Sword', 'Healing Potion']) for (const falle of ['Flesh-Eating Swarm Trap', "The Master's Plan"]) { const g = await game({ hand: [karte], heroes: karte[0] === 'H' ? [{ hp: 300 }] : [] }, { hand: [falle], heroes: [{ abil: [DE] }] });
       g.on(/./, 'hero-0-0', { kind: 'target', p: 0 }); await g.play(0, karte); r.push([g.ps[0].gold, g.hp(0, 0), g.ps[0].discardPile, g.ps[0].deletedPile]); }
     return r;
   },
@@ -159,7 +159,7 @@ const SZENEN = {
     const g = await game({ heroes: [{ sup: ['Mummy Token', 'Pollution Token', 'Lucky Puppet Laki'] }] }, { heroes: [{ sup: ['Cyclson', 'Bird', 'Pollution Token'] }] });
     g.on(/Cyclson/, { optionId: 'defeat' }, { p: 0 }); await g.end(); await g.end(); return [g.sup(0)[0], g.sup(1)[0], g.hp(0, 1), g.hp(1, 1)];
   },
-  // Bulwark Snake: Accidental Dodge, Barrier of Faith und Test Flight verhindern die 80 Schaden nicht — ohne die Schlange schon; andere Effekte (Burn) bleiben aus
+  // Bulwark Snake: Accidental Dodge, Barrier of Faith und Test Flight negieren die ganze Karte auf dem Hero, auch die 80 Schaden (Nr. 92)
   bollwerk: async () => {
     const r = [];
     for (const [karte, schutz, abil] of [['Quick Attack', 'Accidental Dodge', 'Luck'], ['Quick Attack', 'Barrier of Faith', 'Support Magic'], ['Fireball', 'Test Flight', 'Magic Arts'], ['Burning Finger', 'Barrier of Faith', 'Support Magic']]) { const z = [];

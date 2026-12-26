@@ -80,7 +80,9 @@ function beideSchulen(engine, pi, heroIdx) {
 }
 
 module.exports = {
+  // Blinded: nur eigene Ziele — ohne Artifact an einem eigenen Hero grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => ausruestung(engine).some(i => engine.kontrolleurVonHeld(engine.physicalSide(i), i.heroIdx) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
 
   // CPU: auch ohne beide Schulen spielbar (dann als normale Aktion).
@@ -107,7 +109,7 @@ module.exports = {
       const heroSeite = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
-      if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !hero?.name || engine.wirkerBesiegt(hero)) { gs._spellCancelled = true; return; }
 
       // ── 1. Das Artefakt ──
       const ziele = require('./_equip-stack-shared').gruppiereZiele(ausruestung(engine).map(i => artefaktZiel(engine, i)));   // Darion: ein Ziel je Stapelplatz, die Rueckfrage nennt nur die zulaessigen Karten
@@ -120,6 +122,9 @@ module.exports = {
         exclusiveTypes: true, maxPerType: { equip: 1 },
         alwaysConfirmable: false,
         hitsBearer: true,       // die Wahl des Artefakts trifft seinen Träger (Redirecting Aura: Umleitung nur auf ein Artefakt eines anderen Helden)
+        // getroffen wird der Träger des Artefakts, nicht das Artefakt
+        trefferWahl: (t) => ({ id: `hero-${t.owner}-${t.heroIdx}`, type: 'hero', owner: t.owner, heroIdx: t.heroIdx, cardName: gs.players[t.owner]?.heroes?.[t.heroIdx]?.name }),
+        zweitListe: () => ausruestung(engine).map(i => artefaktZiel(engine, i)),
         cancellable: true,
       });
       // ── In der Zielwahl NEGIERT (Frost Rune, Magic Mirror …) oder der Wirker dort besiegt (Booby Trap): der Zauber tut nichts — das Artefakt bleibt ausgerüstet, kein Schaden.

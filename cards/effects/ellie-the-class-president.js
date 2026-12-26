@@ -51,6 +51,7 @@ module.exports = {
   creatureEffect: true,
 
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
+  canSummon: (ctx) => !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME),   // Anzeige: die zweite Kopie ist ausgegraut
 
   hooks: {
     afterSpellPrevented: (ctx) => module.exports.hooks.afterSpellResolved(ctx),   // negiert ist benutzt (`_action-shared.js`)
@@ -120,7 +121,7 @@ module.exports = {
     const heldName = gs.players[hs]?.heroes?.[hi]?.name;
     const res = await engine.mitLevelZuschlag(zuschlag(hs, hi), () => engine.performImmediateAction(pi, hi, {
       ...(hs !== pi ? { heroOwner: hs } : {}),
-      title: CARD_NAME,
+      title: CARD_NAME, erzwingbar: true,
       description: `${heldName} uses a Double Spell from your hand — its level is increased by 1!`,
       allowedCardTypes: ['Spell'],
       cardNameFilter: (n) => istDoppelSpell(db[n]),

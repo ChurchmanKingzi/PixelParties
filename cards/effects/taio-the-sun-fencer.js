@@ -66,7 +66,14 @@ const SUN_SWORD     = 'The Sun Sword';
 const KILL_FLAG     = '_taioKilledOppHero';
 
 module.exports = {
+  /** Auch ohne Zonenbewegung: der Hero wird mit den passenden Karten erst (wieder) zu dieser Form (True Form, Abstieg). */
+  refreshAscensionReadiness(engine, pi, hi) { _refreshAscension({ _engine: engine, attachedHero: engine.gs.players[pi]?.heroes?.[hi], cardHeroOwner: pi, cardHeroIdx: hi }); },
+
   activeIn: ['hero'],
+
+  // Negiert, Frozen oder Stunned: die erhaltenen +20 bleiben (Spielgestalter 23.12.2026), neue Artifacts zählen erst danach; abgelegte nehmen ihren Bonus immer mit.
+  passivRuht: (engine, inst, ruht) => { if (!ruht) _grantForExistingEquipment(engine._createContext(inst, {})); },
+  bypassStatusFilterHooks: ['onCardLeaveZone', 'onEquipLost'],
 
   /**
    * Engine-queried level-reduction hook. `heroIdx` (5th arg) is the
@@ -90,10 +97,7 @@ module.exports = {
     // Conditional gate: at least one Artifact (cost ≥ 10) equipped.
     if (!_hasHighCostArtifactEquipped(engine, seite, heroIdx)) return 0;
     // Reduction amount = Taio's Fighting level.
-    const ps = engine.gs.players[seite];
-    if (!ps) return 0;
-    const abZones = ps.abilityZones?.[heroIdx] || [];
-    return engine.countAbilitiesForSchool('Fighting', abZones);
+    return engine.countAbilitiesForSchool('Fighting', engine.abilityStapelNamen(seite, heroIdx));
   },
 
   hooks: equipZustandHooks({
@@ -283,6 +287,7 @@ function _hasHighCostArtifactEquipped(engine, ownerIdx, heroIdx) {
  */
 function _grantForExistingEquipment(ctx) {
   const engine = ctx._engine;
+  if (engine.isCardPassiveDormant(ctx.card)) return;
   const ownerIdx = ctx.cardHeroOwner ?? ctx.cardOwner;   // Styx 28.9.: Brettseite
   const heroIdx  = ctx.cardHeroIdx;
   for (const inst of engine.cardInstances) {
@@ -301,6 +306,8 @@ function _grantForExistingEquipment(ctx) {
 function _grantAura(ctx, equipInst) {
   const hero = ctx.attachedHero;
   if (!hero || !hero.name) return;
+  // Umhängen ohne `quiet` (Loot the Princess, Treasure Theft, LOCUST) meldet die Ankunft zweimal: `onCardEnterZone` UND `onEquipGained` — gebucht wird einmal je Ausrüstung.
+  if (equipInst.counters?._taioAtkGranted && equipInst.counters._taioAtkGrantedBy === ctx.card?.id) return;
   const engine = ctx._engine;
   // Canonical engine ATK delta helper — routes through Curse's
   // suppression accumulator when Taio is cursed.

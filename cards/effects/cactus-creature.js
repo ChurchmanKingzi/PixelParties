@@ -14,102 +14,46 @@
 //  Surprise Zone (re-set).
 // ═══════════════════════════════════════════
 
-const { hasCardType, STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
+const { STATUS_EFFECTS, getCleansableStatuses } = require('./_hooks');
 const { anhaengselQuelle, wirtErlaubt, anhaengselUmlenken } = require('./_attachment-shared');
 
-// Kontrolle statt Seite (Styx 28.9.): „target you control" — Helden
-// zaehlen fuer den, der sie KONTROLLIERT (Charme, Paraseed, Styx).
-// Kreaturen bleiben wie bisher in den Zonen der eigenen Spalte.
-function kontrolliert(engine, pi, hero) {
-  return engine.heroSideOf(pi, hero) === pi;
+/** „target you control": lebende Helden und Kreaturen nach KONTROLLE, auf welcher Brettseite sie auch stehen (`owner`/`physOwner` = Brettseite). */
+function lebendeHelden(engine, pi) {
+  return engine.heroesControlledBy(pi).filter(e => e.hero.hp > 0);
 }
-/** Lebende Helden der Gegenspalte, die `pi` gerade kontrolliert. */
-function uebernommeneHelden(engine, pi) {
-  return engine.heroesControlledBy(pi).filter(e => e.physOwner !== pi && e.hero?.name && e.hero.hp > 0);
+/** `selbst`: die eben aktivierte Cactus Creature — unter Bakhm liegt sie beim Auflösen schon offen in seiner Zone, sich selbst wählt sie nicht. */
+function kreaturen(engine, pi, selbst = null) {
+  return engine.getCreatureTargets(pi).filter(t => t.cardInstance && t.cardInstance.id !== selbst?.id);
 }
 /** W16d (A08-13): ist die Kreatur an dieser Stelle das ursprüngliche Ziel (Status-Fenster einer Kreatur)? */
 function istUrsprungKreatur(statusInfo, inst) {
   return !!(statusInfo.targetCreature && inst && statusInfo.targetCreature.id === inst.id);
 }
-/** Kann der Held diesen Status (noch) bekommen? Gift nur mit mehr Stapeln. */
-function heldKannEmpfangen(hero, sName, newStacks) {
-  if (!hero.statuses?.[sName]) return true;
-  return sName === 'poisoned' && newStacks > (hero.statuses.poisoned?.stacks || 1);
+/** Kann der Held diesen Status (noch) bekommen? Gift immer: Stapel kommen dazu. */
+function heldKannEmpfangen(hero, sName) {
+  return sName === 'poisoned' || !hero.statuses?.[sName];
 }
 
 /** Alle anderen Ziele, die `pi` kontrolliert und die den Status bekommen könnten (Helden und Kreaturen; ein Anhängsel nur zu Helden mit freier Zone). */
-function umlenkZiele(engine, pi, sourceInfo) {
-  const gs = engine.gs;
-  const cardDB = engine._getCardDB();
+function umlenkZiele(engine, pi, sourceInfo, selbst = null) {
   const origOwner = sourceInfo.targetOwner;
   const origHeroIdx = sourceInfo.targetHeroIdx;
   const statusName = sourceInfo.statusName;
-  const statusOpts = sourceInfo.opts || {};
-  const newPoisonStacks = statusOpts.addStacks || statusOpts.stacks || 1;
 
   // Build targets: only targets controlled by the Cactus owner, excluding original target
-  // Filter out targets that already have the status (except poison with fewer stacks)
+  // Filter out targets that already have the status (Gift stapelt sich: immer möglich)
   const targets = [];
-  const ps = gs.players[pi];
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-    const hero = ps.heroes[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    // Exclude original target (bei einer Kreatur als Ursprung: nur diese Kreatur, W16d A08-13)
-    if (!sourceInfo.targetCreature && pi === origOwner && hi === origHeroIdx) continue;
-    const heldMeiner = kontrolliert(engine, pi, hero);
-    // Check if hero can receive this status
-    if (heldMeiner && hero.statuses?.[statusName]) {
-      // Already has this status — only allow poison if new stacks would be higher
-      if (statusName === 'poisoned') {
-        const currentStacks = hero.statuses.poisoned?.stacks || 1;
-        if (newPoisonStacks <= currentStacks) continue;
-      } else {
-        continue; // Already has this non-stackable status
-      }
-    }
-    if (heldMeiner) targets.push({
-      id: `hero-${pi}-${hi}`,
-      type: 'hero',
-      owner: pi,
-      heroIdx: hi,
-      cardName: hero.name,
-    });
-    // Add creatures on this hero
-    for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-      const slot = (ps.supportZones[hi] || [])[si] || [];
-      if (slot.length === 0) continue;
-      const cardName = slot[0];
-      const inst = engine.cardInstances.find(c =>
-        c.owner === pi && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
-      );
-      const cd = (inst ? engine.getEffectiveCardData(inst) : null) || cardDB[cardName];   // wirksame Daten (Als Sweep 9.10.)
-      if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-      if (istUrsprungKreatur(sourceInfo, inst)) continue;   // W16d: die betroffene Kreatur selbst ausnehmen
-      if (inst?.faceDown) continue; // Face-down surprises are not targetable
-      // Check if creature already has this status
-      if (inst?.counters?.[statusName]) {
-        if (statusName === 'poisoned') {
-          const currentStacks = inst.counters.poisonStacks || 1;
-          if (newPoisonStacks <= currentStacks) continue;
-        } else {
-          continue;
-        }
-      }
-      targets.push({
-        id: `equip-${pi}-${hi}-${si}`,
-        type: 'equip',
-        owner: pi,
-        heroIdx: hi,
-        slotIdx: si,
-        cardName,
-        cardInstance: inst,
-      });
-    }
-  }
-  for (const { physOwner, heroIdx: hi, hero } of uebernommeneHelden(engine, pi)) {
+  // Exclude original target (bei einer Kreatur als Ursprung: nur diese Kreatur, W16d A08-13)
+  for (const { physOwner, heroIdx: hi, hero } of lebendeHelden(engine, pi)) {
     if (!sourceInfo.targetCreature && physOwner === origOwner && hi === origHeroIdx) continue;
-    if (!heldKannEmpfangen(hero, statusName, newPoisonStacks)) continue;
+    if (!heldKannEmpfangen(hero, statusName)) continue;
     targets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
+  }
+  for (const t of kreaturen(engine, pi, selbst)) {
+    const inst = t.cardInstance;
+    if (istUrsprungKreatur(sourceInfo, inst)) continue;   // W16d: die betroffene Kreatur selbst ausnehmen
+    if (inst.counters?.[statusName] && statusName !== 'poisoned') continue;
+    targets.push(t);
   }
   // Kommt der Status von einem Anhängsel am ursprünglichen Ziel (Curse, Decisive Defeat …), zieht die KARTE mit um (wie bei Reflection): nur Helden mit freier Zone.
   const anh = anhaengselQuelle(engine, sourceInfo);
@@ -149,48 +93,27 @@ module.exports = {
     const engine = ctx._engine;
     const gs = engine.gs;
     const pi = ctx.cardOwner;
-    const cardDB = engine._getCardDB();
 
     if (sourceInfo.telekinesis) {
       // ── Telekinesis mode: pick a status-afflicted own target, bounce statuses to another ──
       const negStatuses = getCleansableStatuses();
-      const ps = gs.players[pi];
 
       // Step 1: find all own targets with negative statuses
       const sources = [];
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const hero = ps.heroes[hi];
-        if (!hero?.name || hero.hp <= 0) continue;
-        const heroStatuses = negStatuses.filter(s => hero.statuses?.[s]);
-        if (heroStatuses.length > 0 && kontrolliert(engine, pi, hero)) {
-          sources.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: hero.name, statuses: heroStatuses, isHero: true });
-        }
-        for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-          const slot = (ps.supportZones[hi] || [])[si] || [];
-          if (slot.length === 0) continue;
-          const cn = slot[0];
-          const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si);
-          if (!inst || inst.faceDown) continue;
-          const cd = engine.getEffectiveCardData(inst) || cardDB[cn];   // wirksame Daten (Als Sweep 9.10.)
-          if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-          const creatureStatuses = negStatuses.filter(s => inst.counters?.[s]);
-          if (creatureStatuses.length > 0) {
-            sources.push({ id: `equip-${pi}-${hi}-${si}`, type: 'equip', owner: pi, heroIdx: hi, slotIdx: si, cardName: cn, cardInstance: inst, statuses: creatureStatuses, isHero: false });
-          }
-        }
+      for (const { physOwner, heroIdx: hi, hero } of lebendeHelden(engine, pi)) {
+        const statuses = negStatuses.filter(s => hero.statuses?.[s]);
+        if (statuses.length > 0) sources.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name, statuses, isHero: true });
       }
-      for (const { physOwner, heroIdx: hi, hero } of uebernommeneHelden(engine, pi)) {
-        const heroStatuses = negStatuses.filter(s => hero.statuses?.[s]);
-        if (heroStatuses.length > 0) {
-          sources.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name, statuses: heroStatuses, isHero: true });
-        }
+      for (const t of kreaturen(engine, pi, ctx.card)) {
+        const statuses = negStatuses.filter(s => t.cardInstance.counters?.[s]);
+        if (statuses.length > 0) sources.push({ ...t, statuses, isHero: false });
       }
       if (sources.length === 0) return null;
 
       // Step 2: pick source
       const srcIds = await engine.promptEffectTarget(pi, sources, {
         title: 'Cactus Creature', description: 'Choose a target to move statuses FROM:',
-        confirmLabel: '🌵 Select Source', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,
+        confirmLabel: '🌵 Select Source', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,   // pflichtwahl: die Surprise ist schon aufgedeckt
       });
       if (!srcIds || srcIds.length === 0) return null;
       const src = sources.find(t => t.id === srcIds[0]);
@@ -198,41 +121,20 @@ module.exports = {
 
       // Step 3: find eligible redirect targets (can receive at least 1 of the statuses)
       const redirectTargets = [];
-      for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-        const hero = ps.heroes[hi];
-        if (!hero?.name || hero.hp <= 0) continue;
-        if (src.isHero && src.owner === pi && src.heroIdx === hi) continue; // Exclude source
-        const canReceive = src.statuses.some(s => !hero.statuses?.[s] || (s === 'poisoned'));
-        if (canReceive && kontrolliert(engine, pi, hero)) {
-          redirectTargets.push({ id: `hero-${pi}-${hi}`, type: 'hero', owner: pi, heroIdx: hi, cardName: hero.name });
-        }
-        for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-          const slot = (ps.supportZones[hi] || [])[si] || [];
-          if (slot.length === 0) continue;
-          const cn = slot[0];
-          const inst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si);
-          if (!inst || inst.faceDown) continue;
-          const cd = engine.getEffectiveCardData(inst) || cardDB[cn];   // wirksame Daten (Als Sweep 9.10.)
-          if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-          if (!src.isHero && src.heroIdx === hi && src.slotIdx === si) continue; // Exclude source
-          const canReceiveC = src.statuses.some(s => !inst.counters?.[s] || (s === 'poisoned'));
-          if (canReceiveC) {
-            redirectTargets.push({ id: `equip-${pi}-${hi}-${si}`, type: 'equip', owner: pi, heroIdx: hi, slotIdx: si, cardName: cn, cardInstance: inst });
-          }
-        }
-      }
-      for (const { physOwner, heroIdx: hi, hero } of uebernommeneHelden(engine, pi)) {
+      for (const { physOwner, heroIdx: hi, hero } of lebendeHelden(engine, pi)) {
         if (src.isHero && src.owner === physOwner && src.heroIdx === hi) continue; // Exclude source
-        if (src.statuses.some(s => !hero.statuses?.[s] || (s === 'poisoned'))) {
-          redirectTargets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
-        }
+        if (src.statuses.some(s => !hero.statuses?.[s] || (s === 'poisoned'))) redirectTargets.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: hero.name });
+      }
+      for (const t of kreaturen(engine, pi, ctx.card)) {
+        if (t.cardInstance === src.cardInstance) continue; // Exclude source
+        if (src.statuses.some(s => !t.cardInstance.counters?.[s] || (s === 'poisoned'))) redirectTargets.push(t);
       }
       if (redirectTargets.length === 0) return null;
 
       // Step 4: pick redirect target
       const tgtIds = await engine.promptEffectTarget(pi, redirectTargets, {
         title: 'Cactus Creature', description: `Move statuses to which target?`,
-        confirmLabel: '🌵 Redirect!', confirmClass: 'btn-success', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,
+        confirmLabel: '🌵 Redirect!', confirmClass: 'btn-success', cancellable: false, allowNonCreatureEquips: true, maxTotal: 1,   // pflichtwahl: die Surprise ist schon aufgedeckt
       });
       if (!tgtIds || tgtIds.length === 0) return null;
       const tgt = redirectTargets.find(t => t.id === tgtIds[0]);
@@ -246,6 +148,7 @@ module.exports = {
       await engine._delay(400);
 
       // Step 6: move statuses
+      const stapel = src.isHero ? (gs.players[src.owner]?.heroes?.[src.heroIdx]?.statuses?.poisoned?.stacks || 1) : (src.cardInstance.counters?.poisonStacks || 1);   // vor dem Abnehmen: ALLE Gift-Stapel gehen mit
       for (const sName of src.statuses) {
         // Remove from source (respects unhealable)
         if (src.isHero) {
@@ -263,7 +166,7 @@ module.exports = {
         if (tgt.type === 'hero') {
           const hero = gs.players[tgt.owner]?.heroes?.[tgt.heroIdx];
           if (hero && (!hero.statuses?.[sName] || sName === 'poisoned')) {
-            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { _skipReactionCheck: true, appliedBy: pi, source: 'Cactus Creature', _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
+            await engine.addHeroStatus(tgt.owner, tgt.heroIdx, sName, { ...(sName === 'poisoned' ? { addStacks: stapel } : {}), _skipReactionCheck: true, appliedBy: pi, source: 'Cactus Creature', _wInst: ctx.card?.id });   // Engine-direkt 1.12.2026: Quelle
           }
         } else {
           const inst = tgt.cardInstance;
@@ -272,7 +175,7 @@ module.exports = {
           if (inst && (!inst.counters?.[sName] || sName === 'poisoned')) {
             await engine.applyCreatureStatus(inst, sName, {
               source: { name: 'Cactus Creature', owner: pi }, sourceOwner: pi,
-              addStacks: sName === 'poisoned', _fromSurpriseRedirect: true, _skipReactionCheck: true,
+              ...(sName === 'poisoned' ? { addStacks: true, stacks: stapel } : {}), _fromSurpriseRedirect: true, _skipReactionCheck: true,
             });
           }
         }
@@ -290,7 +193,7 @@ module.exports = {
     const statusLabel = STATUS_EFFECTS[sourceInfo.statusName]?.label || sourceInfo.statusName;
 
     const statusName = sourceInfo.statusName;
-    const targets = umlenkZiele(engine, pi, sourceInfo);
+    const targets = umlenkZiele(engine, pi, sourceInfo, ctx.card);
     if (targets.length === 0) return null;
 
     const selectedIds = await engine.promptEffectTarget(pi, targets, {
@@ -298,7 +201,7 @@ module.exports = {
       description: `Redirect ${statusLabel} to which target you control?`,
       confirmLabel: '🌵 Redirect!',
       confirmClass: 'btn-success',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
       allowNonCreatureEquips: true,
       maxTotal: 1,
     });
@@ -360,25 +263,9 @@ module.exports = {
 
   // Telekinesis: check if any own target has a negative status
   canTelekinesisActivate(engine, ownerIdx) {
-    const gs = engine.gs;
-    const ps = gs.players[ownerIdx];
-    if (!ps) return false;
     const negStatuses = getCleansableStatuses();
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      const hero = ps.heroes[hi];
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (kontrolliert(engine, ownerIdx, hero) && negStatuses.some(s => hero.statuses?.[s])) return true;
-      for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
-        const slot = (ps.supportZones[hi] || [])[si] || [];
-        if (slot.length === 0) continue;
-        const inst = engine.cardInstances.find(c =>
-          c.owner === ownerIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
-        );
-        if (inst && !inst.faceDown && negStatuses.some(s => inst.counters?.[s])) return true;
-      }
-    }
-    if (uebernommeneHelden(engine, ownerIdx).some(({ hero }) => negStatuses.some(s => hero.statuses?.[s]))) return true;
-    return false;
+    return lebendeHelden(engine, ownerIdx).some(({ hero }) => negStatuses.some(s => hero.statuses?.[s]))
+      || kreaturen(engine, ownerIdx).some(t => negStatuses.some(s => t.cardInstance.counters?.[s]));
   },
 
   async onCreatureEffect(ctx) {

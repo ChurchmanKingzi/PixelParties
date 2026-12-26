@@ -49,7 +49,7 @@ module.exports = {
 
   canActivate(gs, pi, engine) {
     const eng = engine || gs._engineRef;
-    return !!eng && meatTargets(eng, pi).length > 0;
+    return !!eng && meatTargets(eng, pi).some(t => eng.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));
   },
   getValidTargets(gs, pi, engine) {
     const eng = engine || gs._engineRef;
@@ -77,7 +77,7 @@ module.exports = {
     const ps = gs.players[pi];
 
     engine._broadcastEvent('play_zone_animation', {
-      type: ANIM, owner: inst.controller ?? inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
+      type: ANIM, owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
     });
     await engine._delay(500);
 

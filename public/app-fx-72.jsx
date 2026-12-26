@@ -247,6 +247,17 @@ const ppFx72ChimeraTeile = (sz) => {
     flammen: Array.from({ length: 12 }, (_, i) => ({ x: (i / 11 - 0.5) * 0.9, ph: Math.random(), h: ppFx72Zufall(4, 9) })),
     tropfen: Array.from({ length: 7 }, (_, i) => ({ x: (i / 6 - 0.5) * 0.8, ph: Math.random(), v: ppFx72Zufall(20, 40) })) };
 };
+/** Gezackter Blitz von (x0,y0) nach (x1,y1): Knicke alle ~4 Zellen, je Bildtakt (~66 ms) neu gewürfelt aus dem festen Zufallsfeld `jit` (-1…1). */
+const ppFx72Zacken = (g, x0, y0, x1, y1, dicke, farbe, a, jit, t) => {
+  const L = Math.hypot(x1 - x0, y1 - y0), n = Math.max(2, Math.round(L / 4)), nx = -(y1 - y0) / (L || 1), ny = (x1 - x0) / (L || 1), takt = Math.floor(t / 66) * 7;
+  let vx = x0, vy = y0;
+  for (let k = 1; k <= n; k++) {
+    const f = k / n, aus = k === n ? 0 : jit[(takt + k) % jit.length] * 4;
+    const x = x0 + (x1 - x0) * f + nx * aus, y = y0 + (y1 - y0) * f + ny * aus;
+    g.line(vx, vy, x, y, farbe, a, dicke);
+    vx = x; vy = y;
+  }
+};
 const ppFx72ChimeraMalen = (g, t, sz, te) => {
   const C = PP_FX72_C, cx = sz.cx, cy = sz.cy, E = PP_FX72_CH_EINSCHLAG, Wj = te.Wj, zl = Math.max(4, Math.round(Wj * 0.2)), G0 = Wj * 0.95;
   const ende = E + 520;

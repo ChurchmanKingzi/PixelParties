@@ -148,18 +148,20 @@ module.exports = {
     // physical copy through hand mutations via the engine's
     // hand-indexed-field remap.
     const cardDB = engine._getCardDB();
-    const baseCost = cardDB[chosen]?.cost || 0;
+    const erhalten = _out.umgeleitet ? _out.erhalten : chosen;   // Krates: „that card" ist die Karte, die wirklich auf die Hand kam
+    const baseCost = cardDB[erhalten]?.cost || 0;
     const reduction = _out.geloescht ? 0 : Math.max(0, baseCost - 4);   // gelöscht: keine Kopie auf der Hand, die verbilligt werden könnte
     if (reduction > 0) {
-      const idx = ps.hand.lastIndexOf(chosen); // the freshly-added copy
+      const idx = ps.hand.lastIndexOf(erhalten); // the freshly-added copy
       if (idx >= 0) {
         if (!ps._handCostReductions) ps._handCostReductions = {};
         ps._handCostReductions[idx] =
           Math.max(ps._handCostReductions[idx] || 0, reduction);
+        (ps._handCostBecomes = ps._handCostBecomes || {})[idx] = 4;   // Rusting Crystal verdoppelt den festgesetzten Preis: 8
       }
     }
 
-    engine.log('lunatic_new_moon_search', { player: ps.username, card: chosen, costNow: Math.max(0, baseCost - reduction) });
+    engine.log('lunatic_new_moon_search', { player: ps.username, card: erhalten || chosen, costNow: Math.max(0, baseCost - reduction) });
     engine.sync();
     return true;
   },

@@ -97,7 +97,7 @@ module.exports = {
         description: `${anzahl} demon${anzahl === 1 ? ' pours' : 's pour'} out of the rift! Choose a target and deal ${damage} damage to it.`,
         confirmLabel: `😈 ${damage} Damage!`,
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: Kettenglied — die Karte ist schon gespielt
       });
       if (!target) { engine.sync(); return false; }
 

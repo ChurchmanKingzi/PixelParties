@@ -62,7 +62,7 @@ module.exports = {
 
     const cd = engine._getCardDB()[name];
     const trifft = !!cd && (hasCardType(cd, 'Attack') || hasCardType(cd, 'Spell') || hasCardType(cd, 'Creature'));
-    const level = trifft ? (Number(engine.spellStufeUeberall(cd, pi, 'deck')) || 0) : 0;   // 16.12.: bei Spells die wirksame Stufe (Castle of the Light Brigade & Co.)
+    const level = trifft ? engine.kreaturStufeIn(pi, name, 'deck', 0) : 0;   // aktuelle Stufe GENAU der obersten Karte (Castle of the Light Brigade, Elven Forager, Rocky Slime)
     const schaden = trifft ? Math.min(MAX_DAMAGE, DAMAGE_PER_LEVEL * level) : 0;
 
     // ① Aufdecken — die Karte bleibt in der Bildmitte, bis entschieden ist, wohin sie geht.

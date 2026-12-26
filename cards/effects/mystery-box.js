@@ -42,6 +42,8 @@
 const CARD_NAME = 'Mystery Box';
 
 module.exports = {
+  // Von der Hand gespielt zieht die Karte nichts (nur `onMill`): keine Hand-/Zieh-Sperre graut sie aus. Ausdrücklich, weil der Loader sie sonst als reine Zieh-Karte markiert.
+  blockedByHandLock: false,
   // Must be active in multiple zones because the triggering
   // card (the milled copy) is in the deck, not this instance.
   // activeIn broadly so the hook registers for the player.
@@ -85,6 +87,7 @@ module.exports = {
       // Must include a Mystery Box among the milled cards
       const milledBoxes = (ctx.milledCards || []).filter(cn => cn === CARD_NAME);
       if (milledBoxes.length === 0) return;
+      if (!ctx.deleteMode && milledBoxes.length === 1 && require('./wildur-the-shining-coolness').wildurUmgelenkt(ctx._engine, ctx.cardOwner, CARD_NAME, ctx.milledCards)) return;   // auf den Coolness Stack gelegt, nicht „sent to the discard pile"
 
       const engine = ctx._engine;
       const gs     = engine.gs;

@@ -10,7 +10,9 @@
 //  the turn afterwards.
 //
 //  At the end of your opponent's next turn,
-//  the Creature is shuffled back into your deck,
+//  the Creature is shuffled back into your deck
+//  „from the board", also auch, wenn der Gegner
+//  sie inzwischen kontrolliert (Nr. 106),
 //  and your opponent may immediately draw as many
 //  cards as the Creature's level.
 //
@@ -43,7 +45,7 @@ function deckHatIllusion(engine, pi, heroIdx, feld = pi) {
   const maxLevel = Math.max(1, Math.min(engine.effectiveSchoolLevelForCaster('Magic Arts', pi, heroIdx, feld), 3));
   return [...new Set(engine.gs.players[pi]?.mainDeck || [])].some(cn => {
     const cd = cardDB[cn];
-    return !!cd && isSummonablePileCreature(cd) && engine.effectiveCardLevel(cd, pi) <= maxLevel
+    return !!cd && isSummonablePileCreature(cd) && engine.kreaturStufeIn(pi, cn, 'deck') <= maxLevel
       && engine.platzierbar(cn, pi, { seite: feld, heroIdx, quelle: 'deck' });
   });
 }
@@ -103,8 +105,7 @@ module.exports = {
       // — Whoolmoth-style `reduceCardLevel` hooks and any future
       // reducer that fires from the board side can push a printed Lv5
       // Creature down to ≤ maxLevel, and the cap should respect that.
-      // Deck reads don't get Lethe stamps (those only apply to discard /
-      // deleted piles), so no `pileSide` here.
+      // `kreaturStufeIn` liest die Deckkopie samt dauerhafter Stufenmarke (Rocky Slime).
       // Brettseite des Wirkers: bei einem geliehenen Helden die des Gegners. Die Creature landet dort, beherrscht (und besessen) vom Spieler des Zaubers (`markiereSeitenfremd`).
       const feld = Number.isInteger(heroIdx) && heroIdx >= 0 ? (ctx.cardHeroOwner ?? pi) : pi;
       const fps = gs.players[feld];
@@ -115,7 +116,7 @@ module.exports = {
         if (seen.has(cn)) continue;
         const cd = cardDB[cn];
         if (!cd || !isSummonablePileCreature(cd)) continue;
-        if (engine.effectiveCardLevel(cd, pi) > maxLevel) continue;
+        if (engine.kreaturStufeIn(pi, cn, 'deck') > maxLevel) continue;
         if (!wirte.some(hi => engine.platzierbar(cn, pi, { seite: feld, heroIdx: hi, quelle: 'deck' }))) continue;   // Platzier-Regel (`engine.platzierbar`): Beschränkungen und Pflichtkosten der Creature gelten
         seen.add(cn);
         galleryCards.push({ name: cn, source: 'deck' });
@@ -149,7 +150,7 @@ module.exports = {
       // Effective level — matches what the gallery cap allowed AND what
       // the opp will draw on return ("draw cards equal to the Creature's
       // level"). A rebated Whoolmoth (Lv 0) yields 0 opp draws.
-      const level      = chosenCd ? engine.effectiveCardLevel(chosenCd, pi) : 0;
+      const level      = chosenCd ? engine.kreaturStufeIn(pi, chosenName, 'deck') : 0;
 
       // ── Step 2: pick a free support zone ────────────────────────────
       //
@@ -205,6 +206,7 @@ module.exports = {
 
       const kosten = await engine.platzKosten(chosenName, feld, destHeroIdx, destSlot, pi, CARD_NAME, { quelle: 'deck' });   // Platzier-Regel: Pflichtkosten der Creature VOR der Entnahme; Abbruch = nichts verändert
       if (!kosten) { gs._spellCancelled = true; return; }
+      await engine.beschwoerpreisSofort(feld, destHeroIdx, chosenName);   // Santa Klaus: der Nutzer beschwört sie selbst
       const _taken_deckIdx = await engine.deckEntnahme(ps,  chosenName, { source: CARD_NAME });   // v820: Stapel-Schicht
       if (!_taken_deckIdx) { gs._spellCancelled = true; return; };
 
@@ -217,6 +219,8 @@ module.exports = {
       const inst     = engine._trackCard(chosenName, feld, 'support', destHeroIdx, destSlot);
       if (feld !== pi) engine.markiereSeitenfremd(inst, pi);
       inst.turnPlayed = gs.turn; // Summoning sickness
+
+      engine.beschwoererSetzen(inst, { seite: feld, heroIdx: destHeroIdx, place: true });   // sein „place" ist seine Beschwörung (Entscheidung 150)
 
       // Light-blue illusion visual filter
       inst.counters._illusionSummon = true;
@@ -234,6 +238,8 @@ module.exports = {
         hero: fps.heroes[destHeroIdx]?.name,
       });
 
+      ps.summonLocked = true;   // „You cannot summon …" gilt, sobald sie liegt: ihr Einsatz-Effekt (Deepsea Bats, Cloudy Slime …) beschwört nichts mehr (wie Old Couple, Entscheidung 201)
+
       // W25c (N3-13, Al: „place triggert On-Summon"): die platzierte Kreatur loest ihre eigenen Einsatz-Effekte aus (wie bei jeder Platzierung).
       await engine.runHooks('onPlay', {
         _onlyCard: inst, playedCard: inst, cardName: chosenName, zone: 'support', heroIdx: destHeroIdx, zoneSlot: destSlot,
@@ -244,9 +250,6 @@ module.exports = {
       await engine.runHooks('onCardEnterZone', {
         enteringCard: inst, toZone: 'support', toHeroIdx: destHeroIdx, ...kosten, ...engine.deckLandung(inst, _taken_deckIdx),   // v1393
       });
-
-      // Lock summoning for rest of turn
-      ps.summonLocked = true;
 
       // ── Step 4: register return trigger (end of opponent's next turn) ──
 
@@ -259,7 +262,7 @@ module.exports = {
         heroIdx:        destHeroIdx,
         slotIdx:        destSlot,
         oppTurnPending: true,
-        oppDrawCount:   level, // Create Illusion: opponent draws = creature's level
+        oppDrawCount:   level, // Zieh-Angebot des Gegners; gezogen wird das Level, das die Creature bei der Rückkehr hat
         turn:           gs.turn || 0,        // v1364: faellig am Ende des naechsten Gegnerzugs
         quelle:         CARD_NAME,
       });

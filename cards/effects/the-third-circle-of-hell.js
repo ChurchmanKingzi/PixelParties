@@ -12,9 +12,9 @@
 //    Loeschung (auch Kosten, auch vom Brett) loest es aus. Einmal je Zug und Spieler
 //    (`ps._thirdCircleTurn`, beim Bestaetigen gesetzt).
 //  • Ablauf: oberste 6 Karten vom Deck nehmen und in der Mitte zeigen (beide Seiten sehen sie);
-//    alle eigenen Areas loeschen; unter den gezeigten Area-Zaubern einen waehlen (Pflicht, wenn es
-//    einen gibt) und ihn ueber die echte Zusatzaktions-Abfrage spielen („if possible": bricht der
-//    Spieler ab oder kann kein Held ihn wirken, entfaellt er); alle uebrigen gezeigten Karten —
+//    alle eigenen Areas loeschen; unter den gezeigten Area-Zaubern einen waehlen, den ein Hero jetzt
+//    wirken kann (Pflicht, wenn es einen gibt: „if possible"), und ihn sofort aus dem Aufgedeckten
+//    wirken — nie ueber die Hand (kein Handzugang fuer Skeleton Demon & Co.); alle uebrigen gezeigten Karten —
 //    auch ein nicht gespielter Area-Zauber — werden geloescht (mit Loesch-Rettung). Der Flug zum
 //    Geloescht-Stapel ist die Aufdeck-Animation selbst (`deleteMode`); danach kommt KEIN zweiter Flug.
 //  • Der gespielte Area-Zauber kommt aus dem DECK, nicht aus dem Geloescht-Stapel: er zaehlt nicht
@@ -23,7 +23,7 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
-const { alleEigenenAreasLoeschen, cpuBejahen, sperreHinweis } = require('./_hell-circles-shared');
+const { alleEigenenAreasLoeschen, cpuBejahen, sperreHinweis, moeglicheWirker, wirkerWaehlen, ohneHandWirken } = require('./_hell-circles-shared');
 
 const CARD_NAME = 'The Third Circle of Hell';
 const ANZAHL = 6;
@@ -111,7 +111,8 @@ module.exports = {
 
     // ③ Area-Zauber waehlen und als Zusatzaktion spielen.
     // Als Ruling (Al 27.10.): „play it … if possible" — unter der Reality-Crack-Sperre („You cannot play another Area for the rest of the turn") ist es nicht möglich: keine Wahl, die Karten fallen in den Rest (④).
-    const kandidaten = engine.areaSpielGesperrt(pi) ? [] : [...new Set(gezeigt.filter(n => istAreaZauber(db[n])))];
+    const kandidaten = engine.areaSpielGesperrt(pi) ? [] : [...new Set(gezeigt.filter(n => istAreaZauber(db[n])))]
+      .filter(n => engine.canPlaceAnotherArea(pi, n) && moeglicheWirker(engine, pi, n).length > 0);   // „if possible": nur, was ein Hero jetzt wirken kann
     let gespielt = null;
     if (kandidaten.length > 0) {
       let wahl = kandidaten[0];
@@ -127,29 +128,11 @@ module.exports = {
         });
         if (a?.cardName && kandidaten.includes(a.cardName)) wahl = a.cardName;
       }
-      // Gewaehlte Karte kurz auf die Hand legen, damit die echte Zusatzaktions-Abfrage sie spielen kann.
-      const gi = gezeigt.indexOf(wahl);
-      gezeigt = gezeigt.filter((_, i) => i !== gi);
-      await engine.handZugangFenster(pi, wahl, { source: CARD_NAME, von: 'deck' });
-      const res = await engine.performImmediateActionAnyHero(pi, {
-        title: CARD_NAME,
-        description: `Play "${wahl}" as an additional Action (if possible). If you cancel, it is deleted.`,
-        allowedCardTypes: ['Spell'],
-        cardNameFilter: (n) => n === wahl,
-        skipAbilities: true, skipHeroEffects: true,
-        cancellable: true,
-      });
-      if (res?.played) {
+      // Direkt aus dem Aufgedeckten wirken, nie ueber die Hand („immediately play it"); kommt der Guss nicht zustande, gehoert die Karte zu „the remaining cards".
+      const held = await wirkerWaehlen(engine, pi, wahl, moeglicheWirker(engine, pi, wahl), { cancellable: false });
+      if (held && await ohneHandWirken(engine, pi, wahl, held, { by: CARD_NAME, vonStapel: 'deleted' })) {   // dorthin ist sie beim Aufdecken geflogen
+        gezeigt.splice(gezeigt.indexOf(wahl), 1);
         gespielt = wahl;
-      } else {
-        // Nicht gespielt → gehoert zu „the remaining cards": aus der Hand zurueck in den Rest.
-        const hi = ps.hand.lastIndexOf(wahl);
-        if (hi >= 0) {
-          const inst = [...engine.cardInstances].reverse().find(c => c.name === wahl && c.zone === 'hand' && c.owner === pi);
-          engine.takeFromPileSync(pi, 'hand', hi, { source: CARD_NAME });
-          if (inst) engine._untrackCard(inst.id);
-        }
-        gezeigt.push(wahl);
       }
     }
 

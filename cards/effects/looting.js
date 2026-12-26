@@ -46,14 +46,14 @@ function istEquip(engine, name) {
 }
 
 /**
- * Alle wählbaren Ausrüstungen für den Wirker (seite, heroIdx): je Name EINMAL, mit der Ablage, aus der sie genommen wird (gegnerische zuerst).
+ * Alle wählbaren Ausrüstungen für den Wirker (seite, heroIdx): je Ablage und Name einmal (gegnerische zuerst) — liegt sie in beiden, wählt der Spieler die Ablage.
  * @returns {Array<{ name: string, besitzer: number }>}
  */
 function kandidaten(engine, pi, seite, heroIdx) {
   const out = [];
-  const gesehen = new Set();
   const piles = [engine.opponentOf(pi), pi];
   for (const besitzer of piles) {
+    const gesehen = new Set();
     // Spielgestalter-Entscheidung 18.11.2026 (ein gesperrter Weg ist nicht wählbar, `_pfad-shared.js`): „from either discard pile" sind zwei Quellen — eine gesperrte Ablage (Stab-Sperre des
     // Staff of the Teleporter, Knight of Kings [B]) taucht nicht auf, die andere bleibt (früher stand die Ausrüstung der gesperrten Ablage in der Galerie und die Wahl lief ins Leere).
     if (ablageAusgangGesperrt(engine, besitzer, { sourceOwner: pi })) continue;
@@ -96,22 +96,29 @@ module.exports = {
     const liste = kandidaten(engine, pi, seite, casterIdx);
     if (liste.length === 0) return;
 
+    // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): die Ausrüstung bleibt in ihrer Ablage
+    if (await engine.heroNonDamageEffectBlocked(seite, casterIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+      engine.log('looting_blocked', { player: gs.players[pi]?.username, hero: hero.name });
+      engine.sync();
+      return;
+    }
+
     // ── 1. Auswahl: die Ablagen beider Seiten (Karte schon gespielt: keine Abbruchmöglichkeit) ──
-    const herkunft = new Map(liste.map(k => [k.name, k.besitzer]));
     const wahl = await engine.promptGeneric(pi, {
       type: 'cardGallery',
       title: CARD_NAME,
       description: `Choose an Equip Artifact from either discard pile to equip to ${hero.name} without paying its Cost.`,
       cards: liste.map(k => ({
-        name: k.name, source: 'discard',
+        name: k.name, source: k.besitzer === pi ? 'discard' : 'discard_opp',   // eindeutig, auch wenn beide Ablagen dieselbe Karte enthalten
         label: k.besitzer === pi ? 'YOURS' : 'OPPONENT', labelSide: k.besitzer === pi ? 'me' : 'opp',
       })),
       // pflichtwahl: die Reaktionskarte ist mit dem Bestätigen schon aus der Hand genommen und bezahlt
       cancellable: false,
     });
-    let name = wahl?.cardName;
-    if (!name || !herkunft.has(name)) name = liste[0].name;             // defensiv: nie ohne Ergebnis aufhören
-    let besitzer = herkunft.get(name);
+    const k = liste.find(x => x.name === wahl?.cardName && (x.besitzer === pi ? 'discard' : 'discard_opp') === wahl?.source)
+      || liste.find(x => x.name === wahl?.cardName) || liste[0];        // defensiv: nie ohne Ergebnis aufhören
+    const name = k.name;
+    let besitzer = k.besitzer;
     if (!(gs.players[besitzer]?.discardPile || []).includes(name)) {    // inzwischen weg (Kette)
       besitzer = [engine.opponentOf(pi), pi].find(b => (gs.players[b]?.discardPile || []).includes(name));
       if (besitzer == null) return;

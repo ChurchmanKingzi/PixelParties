@@ -73,7 +73,7 @@ module.exports = {
       if (engine.darkOceanBlocksReaction(pi, null)) return;
       if (engine._handPlayLockedFor(ps, CARD_NAME)) return;
       const script = module.exports;
-      const cost = engine._getCardDB()[CARD_NAME]?.cost || 0;
+      const cost = engine._rxArtefaktPreis(ps, CARD_NAME, engine._getCardDB()[CARD_NAME]?.cost || 0);   // derselbe Preis, den `_rxHandkarteEinsetzen` bucht (Rusting Crystal)
       if (!engine._rxCanAfford(ps, cost, CARD_NAME)) return;
 
       const antwort = await engine.promptGeneric(pi, {
@@ -86,7 +86,6 @@ module.exports = {
         confirmLabel: '📸 Negate!',
         cancelLabel: 'No',
         cancellable: true,
-        gerrymanderEligible: true,
       });
       if (!engine._confirmSaidYes(antwort)) return;
       if (ctx._reactionNegated) return;                                     // nach der Abfrage neu prüfen

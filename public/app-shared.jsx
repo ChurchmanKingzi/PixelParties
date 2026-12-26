@@ -2232,6 +2232,7 @@ const SFX_NAMES = [
   'doom_tick',   // v1421: Uhrzeiger-Tick der Doom Clock (synthetisiert)
   // Shop-Pull-Inszenierung (synthetisiert, scripts/sfx/pull-sounds.py)
   'pull_circle', 'pull_crack', 'pull_note', 'pull_swell', 'pull_shatter', 'pull_reveal', 'pull_sparkle',
+  'phoenix_cry', 'explosion_big',   // Phönix-Schrei und große Explosion (synthetisiert, scripts/sfx/phoenix-sounds.py; app-fx-139.jsx)
   'footstep',    // Schritte in der Kampagne (synthetisiert, scripts/sfx/footstep.py; academy/src/engine.js)
 ];
 
@@ -2413,6 +2414,19 @@ const SFX_KATEGORIE_FENSTER_MS = 120;
 // 400-ms-Faltung wie zuvor ueber die Kategorie.
 const _AUTO_DEDUPE_SFX = { ui_cancel: 250, ui_click: 60, spell_cast: 400 };
 
+// Wann ein Klang zuletzt WIRKLICH lief (auch ohne `dedupe`), für `ppSummonNachklang`.
+const _sfxZuletzt = {};
+/** Klang zum `summon_effect` (Goldglanz auf dem Platz): eine von einem EFFEKT gelegte Karte (Layn, Army of the Cute, Necromancy …) loggt kein `creature_summoned` und
+ *  landete stumm. Kam in diesem Augenblick schon ein Beschwörungs- oder Ablegeklang aus dem Log, bleibt es bei dem. */
+function ppSummonNachklang() {
+  setTimeout(() => {
+    const t = performance.now();
+    if (t - (_sfxZuletzt.summon || -1e9) < 260 || t - (_sfxZuletzt.placement || -1e9) < 260) return;
+    playSFX('summon', { category: null });
+  }, 90);
+}
+window.ppSummonNachklang = ppSummonNachklang;
+
 function playSFX(name, opts = {}) {
   if (!name) return;
   // ── Verzoegerte Klaenge werden VERZOEGERT beurteilt (v702) ────────
@@ -2430,6 +2444,8 @@ function playSFX(name, opts = {}) {
     return;
   }
   const now = performance.now();
+  // `nurStille: ms` — Begleitklang: entfällt, wenn in den letzten `ms` schon ein Spielklang lief (Klicks und Fenster der Oberfläche zählen nicht).
+  if (opts.nurStille && Object.keys(_sfxZuletzt).some(n => !n.startsWith('ui_') && now - _sfxZuletzt[n] < opts.nurStille)) return;
   // Zeitpunkt des letzten `draw` (auch eines abgewiesenen Aufrufs): der Puzzle-Editor spielt beim Loslassen einer gezogenen Karte den Klang der
   // Handkarten (`draw`) — hat die Ablage (Hand, Stapel, Umsortieren) waehrenddessen schon eines gespielt, entfaellt er (sonst zweimal).
   if (name === 'draw') window._ppDrawT = now;
@@ -2456,6 +2472,7 @@ function playSFX(name, opts = {}) {
     _sfxCategoryPlays[opts.category] = now;
   }
   if (dedupe) _sfxRecentPlays[name] = now;
+  _sfxZuletzt[name] = now;
   const intrinsic = SFX_VOLUME_OVERRIDES[name] != null ? SFX_VOLUME_OVERRIDES[name] : 1;
   const delaySec = opts.delay && opts.delay > 0 ? opts.delay / 1000 : 0;
   // Fanfare branch (victory / defeat) — same buffer pipeline as every
@@ -2739,6 +2756,7 @@ function playSFXForLog(entry) {
     // Setzen aus dem Log.
     case 'surprise_reset':
     case 'artifact_equipped':
+    case 'equip_placed':   // Ausrüstung, die ein Effekt anlegt (Lolek, The Weather Orchestra, Coolness-Stack)
     case 'artifact_creature_placed':
       playSFX('placement');
       return;
@@ -4517,6 +4535,72 @@ const ZONE_ANIM_SFX = {
     { name: 'placement', opts: { rate: 0.7, volume: 0.6, delay: 320, category: null, dedupe: 400 } },
     { name: 'negate', opts: { rate: 1.0, volume: 0.8, delay: 700, category: null, dedupe: 400 } },
   ],
+  // ── Mut-Ants (app-fx-145.jsx) ──
+  // Brutmarker: zwei dumpfe Herzschläge und ein leises Funkeln.
+  mut_brut: [
+    { name: 'heavy_impact', opts: { rate: 0.55, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.28, delay: 250, category: null, dedupe: 0 } },
+    { name: 'pull_sparkle', opts: { rate: 0.9, volume: 0.25, delay: 60, category: null, dedupe: 200 } },
+  ],
+  mut_schale: [
+    { name: 'pull_crack', opts: { rate: 1.3, volume: 0.45, category: null, dedupe: 100 } },
+    { name: 'pull_shatter', opts: { rate: 1.6, volume: 0.25, delay: 90, category: null, dedupe: 100 } },
+  ],
+  mut_bernstein: [
+    { name: 'ping', opts: { rate: 1.9, volume: 0.35, category: null, dedupe: 80 } },
+    { name: 'pull_shatter', opts: { rate: 2.1, volume: 0.15, delay: 60, category: null, dedupe: 80 } },
+  ],
+  // Kokon: Fäden spinnen (leises Rascheln), bei 820 ms platzt er.
+  mut_kokon: [
+    { name: 'elem_biomancy', opts: { rate: 1.4, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'draw', opts: { rate: 0.7, volume: 0.35, delay: 300, category: null, dedupe: 0 } },
+    { name: 'pull_crack', opts: { rate: 0.8, volume: 0.6, delay: 820, category: null, dedupe: 0 } },
+    { name: 'placement', opts: { rate: 1.3, volume: 0.45, delay: 900, category: null, dedupe: 0 } },
+  ],
+  // Geburt: das Anschwellen, das Aufplatzen (520 ms), der König steigt heraus (dunkler Donner).
+  mut_geburt: [
+    { name: 'pull_swell', opts: { rate: 1.3, volume: 0.45, category: null, dedupe: 0 } },
+    { name: 'pull_crack', opts: { rate: 0.6, volume: 0.8, delay: 520, category: null, dedupe: 0 } },
+    { name: 'explosion_big', opts: { rate: 0.9, volume: 0.4, delay: 530, category: null, dedupe: 0 } },
+    { name: 'elem_dark', opts: { rate: 0.75, volume: 0.65, delay: 620, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 0.6, volume: 0.6, delay: 1250, category: null, dedupe: 0 } },
+  ],
+  mut_kugeln: [
+    { name: 'pull_sparkle', opts: { rate: 1.3, volume: 0.35, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 1.2, volume: 0.3, delay: 630, category: null, dedupe: 0 } },
+  ],
+  mut_honig: [
+    { name: 'elem_water', opts: { rate: 1.7, volume: 0.3, delay: 80, category: null, dedupe: 0 } },
+    { name: 'buff', opts: { rate: 1.3, volume: 0.35, delay: 540, category: null, dedupe: 0 } },
+  ],
+  mut_harz: [
+    { name: 'elem_acid', opts: { rate: 0.75, volume: 0.45, delay: 60, category: null, dedupe: 0 } },
+    { name: 'pull_crack', opts: { rate: 1.5, volume: 0.35, delay: 560, category: null, dedupe: 0 } },
+    { name: 'ping', opts: { rate: 0.8, volume: 0.25, delay: 640, category: null, dedupe: 0 } },
+  ],
+  mut_schild: [
+    { name: 'attack_ram', opts: { rate: 1.2, volume: 0.45, delay: 40, category: null, dedupe: 0 } },
+    { name: 'negate', opts: { rate: 0.9, volume: 0.6, delay: 450, category: null, dedupe: 0 } },
+    { name: 'heavy_impact', opts: { rate: 1.3, volume: 0.35, delay: 455, category: null, dedupe: 0 } },
+  ],
+  mut_klaue: [
+    { name: 'slash', opts: { rate: 1.2, volume: 0.5, delay: 270, category: null, dedupe: 0 } },
+    { name: 'damage', opts: { rate: 1.3, volume: 0.25, delay: 320, category: null, dedupe: 0 } },
+  ],
+  mut_stachel: [
+    { name: 'projectile', opts: { rate: 1.9, volume: 0.35, delay: 30, category: null, dedupe: 0 } },
+    { name: 'slash', opts: { rate: 1.9, volume: 0.3, delay: 290, category: null, dedupe: 0 } },
+  ],
+  mut_galle: [
+    { name: 'elem_acid', opts: { rate: 1.2, volume: 0.5, delay: 80, category: null, dedupe: 0 } },
+    { name: 'elem_water', opts: { rate: 0.6, volume: 0.35, delay: 590, category: null, dedupe: 0 } },
+  ],
+  mut_galle_gift: [
+    { name: 'elem_acid', opts: { rate: 1.1, volume: 0.5, delay: 80, category: null, dedupe: 0 } },
+    { name: 'elem_water', opts: { rate: 0.6, volume: 0.35, delay: 590, category: null, dedupe: 0 } },
+    { name: 'poison', opts: { rate: 1.0, volume: 0.6, delay: 700, category: null, dedupe: 0 } },
+  ],
+
   // Bulwark Snake — die Steinschicht um den Helden bricht auf (Stein-Klänge des Bestands: tiefer heavy_impact).
   bulwark_shatter: [
     // Stein-Idiom des Bestands (`rolling_boulder`, `stone_break`, `falling_boulder`: `heavy_impact`, tief gestimmt): leises Knacken beim Rissblitz (~110 ms), der Bruch selbst (~200 ms) tief und schwer
@@ -4804,7 +4888,8 @@ const ZONE_ANIM_SFX = {
   // yet; if one is added later, swap `name` here.
   field_standard_rally:    { name: 'buff' },
   // Silent — redundant with a log or purely decorative
-  gold_sparkle:            null,
+  // Goldschimmer: begleitet meist einen eigenen Klang (Log, Beschwörung …) — `nurStille` lässt ihn nur dann leise glitzern, wenn sonst nichts zu hören ist (Fern, Mission of the Light Brigade …).
+  gold_sparkle:            { name: 'pull_sparkle', opts: { rate: 1.2, volume: 0.5, delay: 20, category: null, dedupe: 250, nurStille: 330 } },
   // Alliance (28.10.): Bündnisvertrag — Seil zischt von Held zu Held (~0–520 ms), Pergament rollt sich aus (~300 ms), Band zieht sich zu (~560 ms), beim Stempeln (~760 ms)
   // dumpfer Schlag + heller Siegel-Ton, danach goldener Dreiklang. Nur der erste Teil übernimmt die Sammelkategorie 'effect'.
   alliance_pact: [
@@ -5110,7 +5195,7 @@ const ZONE_ANIM_SFX = {
   healing_hearts:          null,
   slimy_heal_goo:          null,
   heart_burst:             null,
-  steam_puff:              null,
+  steam_puff:              { name: 'elem_wind', opts: { rate: 1.6, volume: 0.45, category: null, dedupe: 300 } },
   // ★★ v1188 „Tempeluna, the Convergence Fairy": ZISCHENDER DAMPF.
   // Einen eigenen Dampf-Klang gibt es im 52er-Katalog nicht. Flamme
   // trifft Wasser, also zwei Schichten: `elem_water` deutlich HOEHER
@@ -5206,7 +5291,7 @@ const ZONE_ANIM_SFX = {
   juice_bubbles:           null,
   tea_steam:               null,
   coffee_steam:            null,
-  pollution_evaporate:     null,
+  pollution_evaporate:     { name: 'elem_wind', opts: { rate: 1.45, volume: 0.45, category: null, dedupe: 400 } },   // das Entfernen selbst hat keinen Log-Klang
   laser_burst:             { name: 'laser' },
   // Erdriss (Cybug RHINOCEROS) — schwerer Einschlag, leicht tiefer,
   // damit er nach aufbrechendem Boden klingt statt nach Aufprall.
@@ -6703,6 +6788,17 @@ function isDeckLegal(deck, opts) {
   // Plaetze im Main Deck ausgenommen (Als Vorgabe 12.9.).
   const gezaehltePotions = countedPotions(deck);
   if (gezaehltePotions > 15) reasons.push('Combined Potions in Main + Potion Deck cannot exceed 15 (' + gezaehltePotions + '/15)');
+  // Kopiengrenzen (4 je Karte; Sacred Blade/Jewel, Cecilia … heben sie) — ein Deck, dem eine solche Karte abhandenkam, ist nicht mehr legal.
+  // Gedraftete Decks (`opts.heroCount`, `mode: 'drafted'`) begrenzt allein ihr Pool.
+  if (!(opts && opts.heroCount != null) && deck.mode !== 'drafted') {
+    const geprueft = new Set();
+    for (const n of [...(deck.mainDeck || []), ...(deck.potionDeck || []), ...(deck.sideDeck || [])]) {
+      if (geprueft.has(copyFamilyKey(n))) continue;
+      geprueft.add(copyFamilyKey(n));
+      const max = getCardMax(deck, n), k = countInDeck(deck, n);
+      if (window.CARDS_BY_NAME[n] && k > max) reasons.push('At most ' + max + ' copies of "' + n + '" (' + k + '/' + max + ')');
+    }
+  }
   return { legal: reasons.length === 0, reasons };
 }
 
@@ -6844,12 +6940,9 @@ function potionAllowedInMainDeck(deck, potionName) {
  * Vorgabe 12.9.). Mit Zamorin und 16 Gewuerz-Artefakten duerfen also 16
  * Potions im Main Deck liegen UND weiterhin 5-15 im Potion Deck.
  *
- * Befreit sind je Name so viele Main-Deck-Kopien, wie die Gewuerze
- * hergeben — der Rest (also alles, was nur ueber Nicolas dort liegt)
- * zaehlt normal mit. Die Rechnung ist in sich schluessig, weil
- * `spiceMainDeckAllowance` die Main-Deck-Kopien der ANDEREN Potions
- * derselben Liste bereits abzieht: die Summe der Befreiungen kann den
- * Vorrat des Gewuerzes nie ueberschreiten.
+ * Befreit sind je Gewuerz hoechstens so viele passende Main-Deck-
+ * Potions, wie es Plaetze gibt — der Rest (also alles, was nur ueber
+ * Nicolas dort liegt) zaehlt normal mit.
  */
 function spiceExemptMainPotions(deck) {
   return PDC.spiceExempt(deck, window.CARDS_BY_NAME || {});
@@ -8278,7 +8371,10 @@ function spawnZoneLandFx(el, opts) {
   if (opts.variant === 'summon') {
     // ★ app-fx-69 (Trailer-Look): Beschwörungskreis in der Brettebene, gedithertes Kartenerscheinen, Lichtsäule, Kraftstrom vom Helden — Pixelart-Leinwand. Läuft der Look, entfällt der CSS-Kreis unten;
     // Rückfall (Retro, reduzierte Bewegung, Schalter `__ppFx69Aus`, Zone nicht messbar): false → der alte Kreis.
-    if (window.ppFx69Beschwoerung && window.ppFx69Beschwoerung(el, { color: farbe })) return;
+    // Hat die Creature eine eigene Szene (app-fx-142), ersetzt diese Kreis, Säule und Strahlen; hier erscheint dann nur die Karte (`leise`).
+    const leise = !!(window.ppFx142Hat && window.ppFx142Hat(opts.name));
+    if (window.ppFx69Beschwoerung && window.ppFx69Beschwoerung(el, { color: farbe, leise })) return;
+    if (leise) return;
     const wirt = el.closest('.board-plane-clip') || el.closest('.pz-plane-clip');
     const ebene = wirt && wirt.querySelector(':scope > .board-plane, :scope > .pz-board-plane');
 
@@ -9313,7 +9409,7 @@ function canCardTypeEnterSection(deck, cardName, section) {
   if (ct === 'Token') return false;
   if (section === 'main') {
     if (ct === 'Hero') return false;
-    if (ct === 'Potion') return hasNicolasHero(deck) || spiceMainDeckAllowance(deck, cardName) > 0;   // Nicolas oder ein Gewuerz-Platz
+    if (ct === 'Potion') return hasNicolasHero(deck) || PDC.spiceOpens(deck, cardName, window.CARDS_BY_NAME || {});   // Nicolas oder ein Gewürz; ob ein Platz frei ist, entscheidet das Deck nach dem Tausch
     return true;
   }
   if (section === 'potion') {
@@ -9645,6 +9741,20 @@ function poisonTooltipText(stacks, perStack, isUnhealable, deadly) {
   return `${isUnhealable ? 'Unhealable ' : ''}Poisoned: Takes ${perStack * stacks} damage at the start of each of its owner's turns.${isUnhealable ? ' Cannot be removed.' : ''}`;
 }
 window.poisonTooltipText = poisonTooltipText;
+/**
+ * Das Gift eines Heroes in seinen zwei Anteilen (Entscheidung 184, 26.12.2026; Server: `cards/effects/_gift-anteile.js`): sonstiges Gift und die Stapel, die Paraseeds halten.
+ * Liefert `{ gift, paraseed, giftUnheilbar, tipGift, tipParaseed }` (Zahl der Stapel bzw. Hover-Text, 0/null = kein Anteil).
+ */
+function ppGiftAnteile(st, perStack) {
+  if (!st) return { gift: 0, paraseed: 0, giftUnheilbar: false, tipGift: null, tipParaseed: null };
+  const paraseed = st.paraseedStacks || 0, gift = Math.max(0, (st.stacks || 1) - paraseed), giftUnheilbar = !!st.unhealable && !st._sonstigHeilbar;
+  return {
+    gift, paraseed, giftUnheilbar,
+    tipGift: gift ? poisonTooltipText(gift, perStack, giftUnheilbar, !!st.deadly) + (paraseed && !giftUnheilbar ? ' Cannot be healed while a Paraseed is in its Support Zones.' : '') : null,
+    tipParaseed: paraseed ? `Paraseed Poison: ${st.deadly ? 'Heals' : 'Takes'} ${perStack * paraseed} ${st.deadly ? 'HP' : 'damage'} at the start of each of its owner's turns. Poison damage also reduces its max HP. Cannot be healed, but is removed when the Paraseed leaves its Support Zones.` : null,
+  };
+}
+window.ppGiftAnteile = ppGiftAnteile;
 // Texte der Brand-/Blutungs-Abzeichen — eine Quelle für die Abzeichenreihe (`StatusBadges`) und die Statussymbole neben der animierten Figur (`HeroStatusSymbole`).
 const PP_BURN_TIP = 'Burned: Takes 60 damage at the start of each of its owner\'s turns.';
 const PP_BLEED_TIP = 'Bleeding: takes 50 damage after each of its own actions or active effects. Permanent until cleansed.';
@@ -9788,10 +9898,12 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   if (s.burned || c.burned) badges.push({ key: 'burned', icon: '🔥', px: 'burn', tooltip: PP_BURN_TIP });
   if (s.bleeding || c.bleeding) badges.push({ key: 'bleeding', icon: '🩸', px: 'bleed', tooltip: PP_BLEED_TIP });
   if (s.poisoned || c.poisoned) {
-    const stacks = s.poisoned?.stacks || c.poisonStacks || c.poisoned || 1;
     const perStack = player?.poisonDamagePerStack || 30;
-    const isUnhealable = s.poisoned?.unhealable || c.poisonedUnhealable;
-    badges.push({ key: 'poisoned', icon: isUnhealable ? '💀' : '☠️', px: isUnhealable ? undefined : 'poison', zaehler: isUnhealable ? undefined : 'x' + stacks, tooltip: poisonTooltipText(stacks, perStack, isUnhealable, !!s.poisoned?.deadly), className: isUnhealable ? 'status-unhealable' : '' });
+    const teile = s.poisoned ? ppGiftAnteile(s.poisoned, perStack) : null;   // Hero: sonstiges Gift und Paraseed-Gift getrennt
+    const stacks = teile ? teile.gift : c.poisonStacks || c.poisoned || 1;
+    const isUnhealable = teile ? teile.giftUnheilbar : c.poisonedUnhealable;
+    if (stacks) badges.push({ key: 'poisoned', icon: isUnhealable ? '💀' : '☠️', px: isUnhealable ? undefined : 'poison', zaehler: isUnhealable ? undefined : 'x' + stacks, tooltip: teile ? teile.tipGift : poisonTooltipText(stacks, perStack, isUnhealable, false), className: isUnhealable ? 'status-unhealable' : '' });
+    if (teile?.paraseed) badges.push({ key: 'paraseed_poison', icon: '🌱', px: 'paraseed', zaehler: 'x' + teile.paraseed, tooltip: teile.tipParaseed });
   }
   if (s.negated || c.negated) {
     // Skeleton Death Knight applies negated with a `_dkSilenced`
@@ -10150,8 +10262,8 @@ function StatusBadges({ statuses, counters, buffs, isHero, player, cardName, isO
   }
   // Hook-Up Haunting: „Soulmates" — der Held liegt mit dem Helden des anderen Spielers verbunden (Marke `hero._soulmate`, per Spread durchgereicht, Engine:
   // `_soulmates-shared.abgleichen`). Stirbt der Partner, stirbt auch dieser Held.
-  if (s._soulmate) {
-    const sm = s._soulmate;
+  if (s._soulmate || c._soulmate) {   // `c`: White Sacrificial Bull
+    const sm = s._soulmate || c._soulmate;
     badges.push({
       key: 'soulmates', icon: '💕', className: 'status-soulmates',
       tooltip: `Soulmates: Cannot live without ${sm.partnerName || 'its Soulmate'}.`,
@@ -10224,7 +10336,7 @@ function BuffColumn({ buffs, cardName, statuses }) {
     let txt = `Blessed: This Hero can have up to ${remaining} more additional Abilities attached to it this turn!`;
     if (data?.locked) txt += ' But it cannot act this turn.';
     return txt;
-  } }, cloudy: { icon: '☁️', tooltip: 'Takes half damage from all sources!' }, doomed: { icon: '☠️', tooltip: 'Doomed: This Hero\'s Attack stat is 0 and cannot be increased in any way (Doomed Pirate).' }, marianne_the_cocky_caretaker_negated: { icon: '🚫', tooltip: 'Negated by Marianne' }, dark_gear_negated: { icon: '⚙️', tooltip: 'Effects negated by Dark Gear!' }, diplomacy_negated: { icon: '🕊️', tooltip: 'Effects negated due to Diplomacy!' }, necromancy_negated: { icon: '💀', tooltip: 'Effects negated due to Necromancy!' }, animal_training_negated: { icon: '🪢', tooltip: 'Effects negated due to Animal Training until the end of the turn!' }, mao_negated: { icon: '🐈', tooltip: 'Mao-negated: This Creature\'s effects were re-fired by Mao and are now suppressed until the start of the activator\'s next turn.' }, freeze_immune: { icon: '🔥', tooltip: 'Cannot be Frozen!' }, immortal: { icon: '✨', tooltip: 'Cannot have its HP dropped below 1.' }, combo_locked: { icon: '🔒', tooltip: 'Cannot perform Actions this turn.' }, submerged: { icon: '🌊', tooltip: 'Unaffected by all cards and effects while other possible targets exist!' }, negative_status_immune: { icon: '😎', tooltip: 'Immune to all negative status effects!' }, charmed: { icon: '💕', tooltip: 'Charmed! Under opponent control and immune to all effects.' }, golden_wings: { icon: '🪽', tooltip: 'Golden Wings: Fully immune to opponent effects until end of this turn.' }, anti_magic_enchanted: { icon: '🛡️', tooltip: 'Anti Magic Enchantment: Once per turn, the controlling player may negate a Spell that hits this Artifact\'s equipped Hero.' }, forcesTargeting: { icon: '🎯', tooltip: 'Taunt: The opponent must target this with Attacks, Spells, and Creature effects if possible. When multiple targets have Taunt, the opponent may pick any.' }, forcesTargeting_creaturesOnly: { icon: '🛡️', tooltip: "Guarding: Your opponent cannot choose your other Creatures while this Creature stands. Your Heroes can still be chosen." }, niu_enhanced: { icon: '🐃', tooltip: (data) => `This Hero's next Attack will deal ${data?.totalDamage || 0} additional damage.` }, gou_protected: { icon: '🐕', tooltip: (data) => `Protected by Guardian Beast Gou — takes no damage from any source until the start of the activator's next turn.${(data?.grants?.length || 0) > 1 ? ` (${data.grants.length}× layered)` : ''}` }, calm: { icon: '🌙', tooltip: 'Calm: Next turn, this Hero may perform a second Action during its controller\'s Action Phase (counts as an additional Action). Stays even if the Hero is defeated.' }, calm_ready: { icon: '🕊️', tooltip: 'Calm: This Hero may perform a second Action during THIS Action Phase (counts as an additional Action). Fades at the end of the Action Phase if unused — even if the Hero is defeated.' }, second_action_grant: { icon: '🌑', tooltip: 'Second Action: This Hero may perform a second Action during the Action Phase this turn. The bonus is wasted if a different Hero performs the second Action first.' }, cold_strike: { icon: '❄️', tooltip: "Cold Strike: This Hero's Attacks and Spells Freeze each target they hit for 1 turn. Wears off at the end of this turn." }, empowered_strike: { icon: '💪', tooltip: "Empowered Strike: The next time this Hero hits exactly 1 target with an Attack, that Attack's damage is increased by 150 and cannot be reduced or negated." }, unreasonable_anger: { icon: '💢', tooltip: 'Unreasonable Anger: The next damage this Hero deals to a single target during its controller\'s next turn is increased by 100.' }, sparkfly_gift_architect: { icon: '📐', tooltip: "Architect's Gift: You may once per turn draw cards until you have the same number of cards in your hand as your opponent." }, sparkfly_gift_attendant: { icon: '🪶', tooltip: "Attendant's Gift: This Creature is unaffected by your opponent's cards and effects, except damage." }, sparkfly_gift_worker: { icon: '🪲', tooltip: "Worker's Gift: You may once per turn make your opponent choose any card on their side of the board that is not a Hero and add it to your hand." }, damage_immune: { icon: '💠', tooltip: 'Takes no damage from any sources.' }, disrupted: { icon: '☢️', tooltip: 'Disrupted: Takes double damage from all sources.' }, magic_immune: { icon: '🛡️', tooltip: (data) => `The Hero is immune to Spells up to level ${data?.level ?? '?'}.` }, // v886 (Summoning Instructions): zeigt das beim Ausruesten gewaehlte X.
+  } }, cloudy: { icon: '☁️', tooltip: 'Takes half damage from all sources!' }, cc_immune_post: { icon: '🛡️', tooltip: 'Immune: Cannot be Frozen, Stunned or negated. Wears off at the start of its controller\'s turn.' }, doomed: { icon: '☠️', tooltip: 'Doomed: This Hero\'s Attack stat is 0 and cannot be increased in any way (Doomed Pirate).' }, marianne_the_cocky_caretaker_negated: { icon: '🚫', tooltip: 'Negated by Marianne' }, dark_gear_negated: { icon: '⚙️', tooltip: 'Effects negated by Dark Gear!' }, diplomacy_negated: { icon: '🕊️', tooltip: 'Effects negated due to Diplomacy!' }, necromancy_negated: { icon: '💀', tooltip: 'Effects negated due to Necromancy!' }, animal_training_negated: { icon: '🪢', tooltip: 'Effects negated due to Animal Training until the end of the turn!' }, mao_negated: { icon: '🐈', tooltip: 'Mao-negated: This Creature\'s effects were re-fired by Mao and are now suppressed until the start of the activator\'s next turn.' }, freeze_immune: { icon: '🔥', tooltip: 'Cannot be Frozen!' }, immortal: { icon: '✨', tooltip: 'Cannot have its HP dropped below 1.' }, combo_locked: { icon: '🔒', tooltip: 'Cannot perform Actions this turn.' }, submerged: { icon: '🌊', tooltip: 'Unaffected by all cards and effects while other possible targets exist!' }, negative_status_immune: { icon: '😎', tooltip: 'Immune to all negative status effects!' }, charmed: { icon: '💕', tooltip: 'Charmed! Under opponent control and immune to all effects.' }, golden_wings: { icon: '🪽', tooltip: 'Golden Wings: Fully immune to opponent effects until end of this turn.' }, anti_magic_enchanted: { icon: '🛡️', tooltip: 'Anti Magic Enchantment: Once per turn, the controlling player may negate a Spell that hits this Artifact\'s equipped Hero.' }, forcesTargeting: { icon: '🎯', tooltip: 'Taunt: The opponent must target this with Attacks, Spells, and Creature effects if possible. When multiple targets have Taunt, the opponent may pick any.' }, forcesTargeting_creaturesOnly: { icon: '🛡️', tooltip: "Guarding: Your opponent cannot choose your other Creatures while this Creature stands. Your Heroes can still be chosen." }, niu_enhanced: { icon: '🐃', tooltip: (data) => `This Hero's next Attack will deal ${data?.totalDamage || 0} additional damage.` }, gou_protected: { icon: '🐕', tooltip: (data) => `Protected by Guardian Beast Gou — takes no damage from any source until the start of the activator's next turn.${(data?.grants?.length || 0) > 1 ? ` (${data.grants.length}× layered)` : ''}` }, calm: { icon: '🌙', tooltip: 'Calm: Next turn, this Hero may perform a second Action during its controller\'s Action Phase (counts as an additional Action). Stays even if the Hero is defeated.' }, calm_ready: { icon: '🕊️', tooltip: 'Calm: This Hero may perform a second Action during THIS Action Phase (counts as an additional Action). Fades at the end of the Action Phase if unused — even if the Hero is defeated.' }, second_action_grant: { icon: '🌑', tooltip: 'Second Action: This Hero may perform a second Action during the Action Phase this turn. The bonus is wasted if a different Hero performs the second Action first.' }, cold_strike: { icon: '❄️', tooltip: "Cold Strike: This Hero's Attacks and Spells Freeze each target they hit for 1 turn. Wears off at the end of this turn." }, empowered_strike: { icon: '💪', tooltip: "Empowered Strike: The next time this Hero hits exactly 1 target with an Attack, that Attack's damage is increased by 150 and cannot be reduced or negated." }, unreasonable_anger: { icon: '💢', tooltip: 'Unreasonable Anger: The next damage this Hero deals to a single target during its controller\'s next turn is increased by 100.' }, sparkfly_gift_architect: { icon: '📐', tooltip: "Architect's Gift: You may once per turn draw cards until you have the same number of cards in your hand as your opponent." }, sparkfly_gift_attendant: { icon: '🪶', tooltip: "Attendant's Gift: This Creature is unaffected by your opponent's cards and effects, except damage." }, sparkfly_gift_worker: { icon: '🪲', tooltip: "Worker's Gift: You may once per turn make your opponent choose any card on their side of the board that is not a Hero and add it to your hand." }, damage_immune: { icon: '💠', tooltip: 'Takes no damage from any sources.' }, disrupted: { icon: '☢️', tooltip: 'Disrupted: Takes double damage from all sources.' }, magic_immune: { icon: '🛡️', tooltip: (data) => `The Hero is immune to Spells up to level ${data?.level ?? '?'}.` }, // v886 (Summoning Instructions): zeigt das beim Ausruesten gewaehlte X.
   summoningInstructionsX: { icon: '📘', tooltip: (data) => `Summoning Instructions: X = ${data?.level ?? '?'} — the equipped Hero may summon Creatures up to ${data?.level ?? '?'} levels above its Summoning Magic level (level 3 Creatures at most).` } };
   // medusa_petrified is surfaced through the Stunned status badge (as the
   // "Petrified" variant), so don't also render it as a separate buff icon —
@@ -12856,7 +12968,7 @@ function PPDropdown({ value, options, onChange, style, className = 'select', min
   return (
     <>
       <button type="button" ref={knopf} className={className} onClick={auf} aria-haspopup="listbox" aria-expanded={offen} disabled={disabled} title={title}
-        style={{ textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth, ...style }}>
+        style={{ textAlign: 'left', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth, fontFamily: 'inherit', ...style }}>
         {aktuell ? aktuell.label : ''}
       </button>
       {offen && pos && ReactDOM.createPortal(
@@ -12864,7 +12976,7 @@ function PPDropdown({ value, options, onChange, style, className = 'select', min
           {(options || []).map((o, i) => o.disabled
             ? <div key={'t' + i} style={{ padding: '4px 10px', fontSize: 11, color: 'var(--text2)', whiteSpace: 'nowrap' }}>{o.label}</div>
             : <button type="button" key={o.value} role="option" aria-selected={o.value === value} onClick={() => { setOffen(false); if (o.value !== value) onChange(o.value); }}
-                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', fontSize: 12, whiteSpace: 'nowrap', border: 'none', borderBottom: '1px solid var(--bg4)', background: o.value === value ? 'var(--bg4)' : 'transparent', color: o.value === value ? 'var(--player-color)' : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit' }}>
+                style={{ display: 'block', width: '100%', textAlign: 'left', padding: '8px 10px', fontSize: 12, fontFamily: 'inherit', whiteSpace: 'nowrap', border: 'none', borderBottom: '1px solid var(--bg4)', background: o.value === value ? 'var(--bg4)' : 'transparent', color: o.value === value ? 'var(--player-color)' : 'var(--text)', cursor: 'pointer', fontFamily: 'inherit' }}>
                 {o.label}
               </button>)}
         </div>, document.body)}

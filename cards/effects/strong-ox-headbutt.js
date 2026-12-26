@@ -15,11 +15,48 @@
 
 // Zeiten (ms) der Zonen-Animation `ox_headbutt` (app-fx-62.jsx, 30 Hz, Bild 0 = Kontakt, Beginn bei Bild −19). `VORLAUF`: Mount-Vorlauf der Animation im Client (ZONE_ANIM_MOUNT_DELAY_MS 100 + Aufbau,
 // gemessen im Spiel) — die Engine-Wartezeiten sind Animationszeit + Vorlauf (wie bei Blow of the Venom Snake / Flame Avalanche), damit HP-Zahl im Schadensbild (2) und der Rider nach dem Ende (38) kommen.
+const { einmalJeAttack } = require('./_second-target-shared');
+const { zusatzwahlZuerst } = require('./_hero-wahl-shared');
 const BILD_MS = 1000 / 30;
 const ANLAUF_BILDER = 19;
 const VORLAUF_MS = 125;
 const SCHADEN_MS = Math.round((ANLAUF_BILDER + 2) * BILD_MS) + VORLAUF_MS;       // Bild 2 = nach dem Hit-Stop
 const ENDE_MS = Math.round((ANLAUF_BILDER + 38) * BILD_MS) + VORLAUF_MS;         // Bild 38 = Ziel gefedert, Anwender zurück am Platz
+
+const abilityEintraege = (engine, t) => (t.type === 'hero' ? engine.getAbilityTargets(t.owner, { heroIdx: t.heroIdx }) : []);
+
+/** Dritte Attack: „you may also choose an Ability attached to the target". @returns {Promise<object|null>} Eintrag aus `getAbilityTargets` */
+async function waehleAbility(engine, pi, target) {
+  const held = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
+  const ziele = abilityEintraege(engine, target).map(e => ({
+    id: e.id, type: e.type, owner: e.owner, heroIdx: e.heroIdx, slotIdx: e.slotIdx,
+    cardName: e.zoneKind === 'support' ? e.cardName : (engine.gs.players[target.owner].abilityZones[target.heroIdx]?.[e.slotIdx] || []).slice(-1)[0] || e.cardName,   // oberste Kopie
+    cardInstance: e.cardInstance || undefined,
+  }));
+  if (ziele.length === 0) return null;
+  const will = await engine.promptGeneric(pi, {
+    type: 'confirm',
+    title: 'Strong Ox Headbutt',
+    message: `Remove an Ability from ${held?.name}?`,
+    confirmLabel: '⚒️ Yes, remove!',
+    cancelLabel: 'No',
+    cancellable: true,
+    gerrymanderEligible: true, // True "you may" — opt-in ability removal.
+  });
+  if (!will) return null;
+  const picked = await engine.promptEffectTarget(pi, ziele, {
+    maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
+    title: 'Strong Ox Headbutt',
+    description: `Select an Ability on ${held?.name} to remove.`,
+    confirmLabel: '⚒️ Remove!',
+    confirmClass: 'btn-danger',
+    cancellable: true,
+    exclusiveTypes: false,                       // Ability Zonen (`ability`) und Support Zonen (`equip`) in einer Wahl
+    maxPerType: { ability: 1, equip: 1 },
+  });
+  // Nach der Abfrage neu einsammeln: das Brett kann sich bewegt haben, und die Primitive arbeitet auf Slot-Indizes.
+  return (picked && picked.length > 0 && abilityEintraege(engine, target).find(e => e.id === picked[0])) || null;
+}
 
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
@@ -50,6 +87,7 @@ module.exports = {
       let desc = `Deal ${baseAtk} base ATK damage. Opponent discards ${is2nd ? 2 : 1}.`;
       if (is3rd) desc += '\n🌟 3rd Attack: May remove an Ability from target!';
 
+      const spaetereWahl = (t) => is3rd && abilityEintraege(engine, t).length > 0;
       // Prompt for target
       const target = await ctx.promptDamageTarget({
         side: 'any',
@@ -62,9 +100,12 @@ module.exports = {
         confirmClass: 'btn-danger',
         cancellable: true,
         condition: (t) => !(t.type === 'hero' && t.owner === (ctx.cardHeroOwner ?? pi) && t.heroIdx === heroIdx),   // Als Befund 29.9.: Brettseite des Angreifers
+        spaetereWahl,
       });
 
       if (!target) return;
+      const zusatz = await zusatzwahlZuerst(ctx, target, spaetereWahl, () => (einmalJeAttack(ctx, 'ability') ? waehleAbility(engine, pi, target) : null), { damageType: 'attack' });
+      if (zusatz?.negiert) return;
 
       const tgtOwner = target.owner;
       const tgtHeroIdx = target.heroIdx;
@@ -113,7 +154,7 @@ module.exports = {
       // Force opponent to discard (1 normally, 2 if 2nd Attack)
       const discardCount = is2nd ? 2 : 1;
       const oppPs = gs.players[oppIdx];
-      if (oppPs && (oppPs.hand || []).length > 0) {
+      if (oppPs && (oppPs.hand || []).length > 0 && einmalJeAttack(ctx, 'abwurf')) {
         await engine.actionPromptForceDiscard(oppIdx, discardCount, {
           title: 'Strong Ox Headbutt',
           source: 'Strong Ox Headbutt',
@@ -128,49 +169,12 @@ module.exports = {
       if (is3rd && target.type === 'hero') {
         const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
         if (targetHero && targetHero.hp > 0) {
-          const sammeln = () => engine.getAbilityTargets(tgtOwner, { heroIdx: tgtHeroIdx });
-          const abilityTargets = sammeln().map(e => ({
-            id: e.id, type: e.type, owner: e.owner, heroIdx: e.heroIdx, slotIdx: e.slotIdx,
-            cardName: e.zoneKind === 'support' ? e.cardName : (gs.players[tgtOwner].abilityZones[tgtHeroIdx]?.[e.slotIdx] || []).slice(-1)[0] || e.cardName,   // oberste Kopie
-            cardInstance: e.cardInstance || undefined,
-          }));
-
-          if (abilityTargets.length > 0) {
-            // Ask player if they want to remove an ability
-            const wantsRemove = await engine.promptGeneric(pi, {
-              type: 'confirm',
-              title: 'Strong Ox Headbutt',
-              message: `Remove an Ability from ${targetHero.name}?`,
-              confirmLabel: '⚒️ Yes, remove!',
-              cancelLabel: 'No',
-              cancellable: true,
-              gerrymanderEligible: true, // True "you may" — opt-in ability removal.
-            });
-
-            if (wantsRemove) {
-              // Highlight abilities and let player pick one
-              const picked = await engine.promptEffectTarget(pi, abilityTargets, {
-                maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
-                title: 'Strong Ox Headbutt',
-                description: `Select an Ability on ${targetHero.name} to remove.`,
-                confirmLabel: '⚒️ Remove!',
-                confirmClass: 'btn-danger',
-                cancellable: true,
-                exclusiveTypes: false,                       // Ability Zonen (`ability`) und Support Zonen (`equip`) in einer Wahl
-                maxPerType: { ability: 1, equip: 1 },
-              });
-
-              if (picked && picked.length > 0) {
-                // Nach der Abfrage neu einsammeln: das Brett kann sich bewegt haben, und die Primitive arbeitet auf Slot-Indizes.
-                const eintrag = sammeln().find(e => e.id === picked[0]);
-                if (eintrag) {
-                  // Spielgestalter-Entscheidung 16.11.2026: „choose an Ability attached to the target“ — die Karte WÄHLT eine Ability → Resistance blockt NICHT (kein `effectOnHero`;
-                  // frühere Regel W13/Q144 ersetzt). Der Attack-Schaden auf den Helden bleibt ein Schaden (Resistance schützt nie vor Schaden). Leafagami Snake schützt weiter.
-                  const abgeworfen = await engine.discardAbilityTopCopy(eintrag, { source: 'Strong Ox Headbutt', sourceOwner: pi });
-                  if (abgeworfen) engine.log('ability_removed', { card: eintrag.cardName, by: 'Strong Ox Headbutt', from: targetHero.name });
-                }
-              }
-            }
+          const eintrag = zusatz ? zusatz.wahl : (einmalJeAttack(ctx, 'ability') ? await waehleAbility(engine, pi, target) : null);
+          if (eintrag) {
+            // Spielgestalter-Entscheidung 16.11.2026: „choose an Ability attached to the target“ — die Karte WÄHLT eine Ability → Resistance blockt NICHT (kein `effectOnHero`;
+            // frühere Regel W13/Q144 ersetzt). Der Attack-Schaden auf den Helden bleibt ein Schaden (Resistance schützt nie vor Schaden). Leafagami Snake schützt weiter.
+            const abgeworfen = await engine.discardAbilityTopCopy(eintrag, { source: 'Strong Ox Headbutt', sourceOwner: pi });
+            if (abgeworfen) engine.log('ability_removed', { card: eintrag.cardName, by: 'Strong Ox Headbutt', from: targetHero.name });
           }
         }
       }

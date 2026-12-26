@@ -49,6 +49,7 @@ test('Stealth: ein Spell im Flug zählt mit seiner AKTUELLEN Stufe (Castle −1)
 
 test('Sabrina: die Stufe der Surprise im Deck ist die aktuelle (Castle −1) — ein Lv1-Opfer reicht jetzt für eine Lv2-Support-Surprise', () => {
   const t = neu();
+  require('../cards/effects/aquatic-shield').canTelekinesisActivate = () => true;   // einzige Lv2-Support-Surprise; Sabrina bietet sie sonst nicht mehr an (ohne Wirkung, Entscheidung 236), hier geht es nur um die Stufe
   const surprise = (raw.cards || raw).find(c => c.cardType === 'Spell' && (c.subtype || '').toLowerCase() === 'surprise' && c.level === 2 && c.spellSchool1 === 'Support Magic')
     || karte('Aquatic Shield');
   assert.ok(surprise);

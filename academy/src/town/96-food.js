@@ -72,7 +72,7 @@ const CG = STORY.cardGift || {}, DP = STORY.duelPrize || {};
 const DECKS = {
   xavi: { h: ["Gon, the Frostbringer", "Broghan, the Frozen Guardian of the North", "Fiedel, the Mercenary Mage"], a: ["Magic Arts", "Resistance", "Toughness", "Decay Magic", "Destruction Magic", "Summoning Magic"],
     m: ["Icebolt", "Frost Breaker", "Instant Cryo Stasis", "Icy Grave", "Iceage", "Cold Coffin", "Ice Sculpture Garden", "Slippery Ice", "Icy Slime", "Slippery Snowman", "Cold-Hearted Yuki-Onna", "Snow Cannon", "Heart of Ice", "Blade of the Frostbringer", "Juice", "Treasure Chest", "Golden Ankh", "Strong Shield"],
-    p: ["Elixir of Cold", "Elixir of Quickness"], k: ["Gon, the Frostbringer", "Ice Sculpture Garden", "Icebolt", "Icy Slime"] },
+    p: ["Elixir of Cold", "Elixir of Quickness", "Petrifying Potion"], k: ["Gon, the Frostbringer", "Ice Sculpture Garden", "Icebolt", "Icy Slime"] },
   ansel: { h: ["Güldefaber, the King of Dwarfs", "Layn, Defender of Deri", "Diamond, the Keeper of Peace"], a: ["Toughness", "Wealth", "Leadership", "Fighting", "Summoning Magic", "Support Magic"],
     m: ["Heavy Hit", "Attack", "Quick Attack", "Steam Dwarf Miner", "Steam Dwarf Engineer", "Steam Dwarf Brewer", "Stoneskin", "Wheels", "Future Tech Gear", "Future Tech Weathercock", "Earth-Shattering Hammer, Relic of Deri", "Strong Shield", "Cloud Pillow", "Treasure Chest", "Golden Ankh"],
     p: ["Elixir of Strength", "Healing Potion", "Elixir of Quickness"], k: ["Güldefaber, the King of Dwarfs", "Stoneskin", "Future Tech Weathercock", "Earth-Shattering Hammer, Relic of Deri"] },

@@ -40,7 +40,7 @@ const KNIFE = 'Super-Killing Knife, the Tool of Liquidation';
 /** Traegt dieser Held das Messer? (Nach EFFEKTIVER Identitaet.) */
 function hatMesser(engine, pi, heroIdx) {
   return (engine.cardInstances || []).some(c =>
-    c.zone === 'support' && c.owner === pi && c.heroIdx === heroIdx
+    c.zone === 'support' && engine.physicalSide(c) === pi && c.heroIdx === heroIdx
     && !c.faceDown && (c.counters?._effectOverride || c.name) === KNIFE);
 }
 
@@ -48,7 +48,7 @@ function hatMesser(engine, pi, heroIdx) {
 function spiritSteht(engine) {
   return (engine.cardInstances || []).some(c =>
     c.zone === 'support' && !c.faceDown && c.name === CARD_NAME
-    && !c.counters?.negated && !c.counters?.nulled);
+    && !engine.isCreatureEffectSuppressed(c));   // negiert, gefroren, betäubt …
 }
 
 module.exports = {
@@ -78,7 +78,7 @@ module.exports = {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         if (inst.id === spirit.id) continue;              // „any OTHER Creature\"
         const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         if (engine.isOmniImmune(inst, spirit)) continue;
         ziele.push({
           id: `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
@@ -112,6 +112,7 @@ module.exports = {
       if (!weg) return;
       if (ctx.fromZone !== 'support') return;
       if (ctx.toZone !== 'discard') return;               // nur der Weg in die Ablage
+      if (ctx.ohneNiederlage) return;                     // „do not count as being defeated" (Barrel Home, Piggyfication, Moana)
       if (!spiritSteht(engine)) return;
       const cd = engine.getEffectiveCardData(weg) || engine._getCardDB()[weg.name];
       if (!cd || !hasCardType(cd, 'Creature')) return;

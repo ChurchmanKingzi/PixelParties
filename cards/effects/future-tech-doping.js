@@ -23,6 +23,7 @@
 const { verschiedeneFutureTechInAblage } = require('./_future-tech-shared');
 
 const CARD_NAME = 'Future Tech Doping';
+const { bullen, bullVon } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const JE_NAME = 30;
 /** Bis die Nadel steht — danach erst die Heilanzeige. */
 const SPRITZE_MS = 480;
@@ -36,12 +37,12 @@ module.exports = {
   // W28a (Al, 21.10.2026: „'you control' = aktuelle Kontrolle, nicht Besitzer"): „a Hero you control" = `getControlledHeroTargets`.
   canActivate(gs, playerIdx, engine) {
     const ps = gs.players[playerIdx];
-    if (engine) return engine.getControlledHeroTargets(playerIdx).length > 0;
+    if (engine) return engine.getControlledHeroTargets(playerIdx).length > 0 || bullen(engine, playerIdx).length > 0;
     return !!ps && (ps.heroes || []).some(h => h?.name && h.hp > 0);
   },
 
   getValidTargets(gs, playerIdx, engine) {
-    return engine.getControlledHeroTargets(playerIdx);
+    return [...engine.getControlledHeroTargets(playerIdx), ...bullen(engine, playerIdx)];
   },
 
   // ★ OHNE DIESEN BLOCK PASSIERT GAR NICHTS (Als Befund 21.8.: „lässt
@@ -67,8 +68,9 @@ module.exports = {
 
     const ziel = (validTargets || []).find(t => t.id === (selectedIds || [])[0]);
     if (!ziel) return;
-    const held = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
-    if (!held || held.hp <= 0) return;
+    const bull = bullVon(engine, ziel);
+    const held = bull || gs.players[ziel.owner]?.heroes?.[ziel.heroIdx], zoneSlot = bull ? bull.zoneSlot : -1;
+    if (!held || (!bull && held.hp <= 0)) return;
 
     const namen = verschiedeneFutureTechInAblage(gs, pi);
     const bonus = JE_NAME * namen;
@@ -92,7 +94,7 @@ module.exports = {
     // Klangeintrag. Sie faehrt von schraeg oben ins Ziel und rammt;
     // erst wenn die Nadel steht, laeuft die Heilanzeige an.
     engine._broadcastEvent('play_zone_animation', {
-      type: 'syringe_stab', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1,
+      type: 'syringe_stab', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot,
     });
     await engine._delay(SPRITZE_MS);
 
@@ -100,7 +102,7 @@ module.exports = {
       // `healing_hearts` statt des naheliegenden `niu_powerup`: beide
       // zeigen ein Aufpumpen, aber nur dieses hier hat einen
       // Klangeintrag.
-      type: 'healing_hearts', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot: -1,
+      type: 'healing_hearts', owner: ziel.owner, heroIdx: ziel.heroIdx, zoneSlot,
     });
     await engine._delay(320);
 

@@ -252,14 +252,14 @@ async function forceActivateSurprise(engine, playerIdx, heroIdx, surpriseCardNam
 // ═══════════════════════════════════════════
 
 /** Is the Action-Phase Action slot still available right now? */
-function _actionSlotAvailable(gs, pi, heroIdx, engine) {
+function _actionSlotAvailable(gs, pi, heroIdx, engine, seite = engine?.heldSeiteFuer(pi, heroIdx)) {   // `seite` = Brettseite des Beschwörers (übernommener Hero)
   if (gs.currentPhase !== 3) return false;
   const ps = gs.players[pi];
   if (!ps) return false;
   const actedAny = (ps.heroesActedThisTurn || []).length > 0;
   if (!actedAny) return true;
   // ★ Spielgestalter 14.12.2026 („second Action"): Bonus-Platz nur über `engine.bonusPlatzFuer` (zweite Aktion offen, nicht unter Duigno/Mission gesperrt).
-  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, pi);
+  return !!engine?.bonusPlatzFuer?.(pi, heroIdx, seite);
 }
 
 /** Hero satisfies Lv1 Summoning Magic without any bypass. */
@@ -310,10 +310,10 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
   // already rejects them at `heroMeetsLevelReq`. The mixin's
   // `inherentAction` is only consulted for Heroes that have already
   // cleared the level gate.
-  function isForcedSpecial(gs, engine, pi, heroIdx) {
+  function isForcedSpecial(gs, engine, pi, heroIdx, seite) {
     const isMain = gs.currentPhase === 2 || gs.currentPhase === 4;
     if (isMain) return true;
-    if (!_actionSlotAvailable(gs, pi, heroIdx, engine)) return true;
+    if (!_actionSlotAvailable(gs, pi, heroIdx, engine, seite)) return true;
     return false;
   }
   return {
@@ -335,8 +335,9 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
       // action-economy summon path only (Living Illusion, revives, etc.).
       if (ctx._summonedFromDiscard || ctx._reviveAfterDeath
           || ctx._summonedByLivingIllusion || ctx._summonedByPlacement) return true;
+      if (engine.fremdBezahlt(pi, cardName)) return true;   // Coffee, Guardian Beast Hu … stellen die Action selbst
 
-      if (isForcedSpecial(gs, engine, pi, heroIdx)) {
+      if (isForcedSpecial(gs, engine, pi, heroIdx, ctx.cardHeroOwner ?? pi)) {
         return await paySurpriseCostToSummon(engine, pi, surpriseCost, cardName, heroIdx);
       }
 
@@ -351,6 +352,7 @@ function makeSurpriseCostSummon(surpriseCost, cardName) {
         title: cardName,
         message: `Choose how to summon ${cardName}:`,
         showCard: cardName,
+        gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
         confirmLabel: `🕷️ Special (send ${costLabel}, free Action)`,
         cancelLabel: '⚔️ Normal (use the Hero\'s Action)',
         cancellable: true,

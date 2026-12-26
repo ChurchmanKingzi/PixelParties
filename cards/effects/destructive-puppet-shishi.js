@@ -26,8 +26,8 @@
 //  • Brettkarten inkl. VERDECKTER Surprises (Als
 //    Ruling 5, wie The Yeeting) aus
 //    `collectNonHeroBoardTargets`; drei Ziele
-//    mit verschiedenen Namen (Nachpruefung, ein
-//    zweiter Versuch), dann waehlt der GEGNER
+//    mit verschiedenen Namen (`uniqueBy`, Client und
+//    Server sperren gleiche Namen), dann waehlt der GEGNER
 //    eines davon (nicht abbrechbar).
 //  • Ablage ueber `actionDestroyCard` — Creature
 //    stirbt dort regulaer (Todespfad), Tokens
@@ -45,9 +45,9 @@ const { collectNonHeroBoardTargets } = require('./_targeting-shared');
 const { baseCardName } = require('./_hooks');
 const CARD_NAME = SHISHI;
 
-function distinctNames(sel, targets) {
-  const names = sel.map(id => targets.find(t => t.id === id)?.cardName).filter(Boolean);
-  return names.length === sel.length && new Set(names.map(baseCardName)).size === names.length;   // v876
+/** Verschiedene Namen unter den Karten, die `pi` gerade wählen darf. */
+function waehlbareNamen(engine, pi) {
+  return new Set(engine.waehlbareZiele(pi, collectNonHeroBoardTargets(engine.gs, engine), { title: CARD_NAME, source: CARD_NAME }).map(t => baseCardName(t.cardName)));
 }
 
 module.exports = {
@@ -89,8 +89,7 @@ module.exports = {
     const engine = ctx._engine;
     const ps = engine.gs.players[ctx.cardOwner];
     if (!ps || (ps.hand || []).length < 1) return false;
-    const names = new Set(collectNonHeroBoardTargets(engine.gs, engine).map(t => t.cardName));
-    return names.size >= 3;
+    return waehlbareNamen(engine, ctx.cardOwner).size >= 3;
   },
 
   onCreatureEffect: async (ctx) => {
@@ -99,7 +98,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const opp = engine.opponentOf(pi);
     const ps = gs.players[pi];
-    const inst = ctx.card;
+    const inst = ctx.card, heldIdx = inst.heroIdx;   // Platz merken: Shishi kann selbst das gewählte Opfer sein, dann zeigt `inst` nicht mehr auf ihn
     // Glanz VOR dem Prompt, ohne Wartezeit (v705/v707).
     puppetGlow(engine, pi, inst);   // v707: ohne Wartezeit
 
@@ -120,22 +119,15 @@ module.exports = {
     if (!ok) return false;
 
     // ── 3 Nicht-Helden-Karten mit verschiedenen Namen ──
-    const targets = collectNonHeroBoardTargets(gs, engine);
-    let sel = null;
-    for (let versuch = 0; versuch < 2 && !sel; versuch++) {
-      const r = await engine.promptEffectTarget(pi, targets, {
-        title: CARD_NAME, source: CARD_NAME,
-        description: versuch === 0
-          ? 'Choose 3 non-Hero cards on the board with DIFFERENT names.'
-          : 'The 3 cards must have DIFFERENT names — choose again.',
-        confirmLabel: '💥 Choose!', confirmClass: 'btn-danger',
-        cancellable: false, maxTotal: 3, minRequired: 3,
-        _skipRedirectCheck: true, _skipPostTargetReactions: true,
-      });
-      if (!r || r.length !== 3) continue;
-      if (distinctNames(r, targets)) sel = r;
-    }
-    if (!sel) { engine.sync(); return true; }   // Kosten bezahlt, Effekt fizzelt
+    const targets = collectNonHeroBoardTargets(gs, engine).map(t => ({ ...t, grundname: baseCardName(t.cardName) }));
+    // pflichtwahl: der Preis ist bezahlt; `uniqueBy` nimmt nur drei verschiedene Namen an. Eine gewöhnliche Wahl des Effekts: Winged Skeleton und Luck Counter antworten darauf.
+    const sel = await engine.promptEffectTarget(pi, targets, {
+      title: CARD_NAME, source: CARD_NAME,
+      description: 'Choose 3 non-Hero cards on the board with DIFFERENT names.',
+      confirmLabel: '💥 Choose!', confirmClass: 'btn-danger',
+      cancellable: false, maxTotal: 3, minRequired: 3, genauNoetig: true, uniqueBy: 'grundname',
+    });
+    if (!sel || sel.length !== 3) { lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, heldIdx, inst.id); engine.sync(); return true; }   // Kosten bezahlt, Wahl negiert
 
     // ── Gegner waehlt eines davon ──
     const three = sel.map(id => targets.find(t => t.id === id)).filter(Boolean);
@@ -145,15 +137,15 @@ module.exports = {
       description: `${ps.username} offers 3 cards — choose one to send to the discard pile.`,
       confirmLabel: '🗑️ Send!', confirmClass: 'btn-danger',
       cancellable: false, maxTotal: 1, minRequired: 1,
-      _skipRedirectCheck: true, _skipPostTargetReactions: true,
+      _skipRedirectCheck: true, _skipPostTargetReactions: true,   // der Gegner wählt selbst unter den schon gewählten Karten
     });
-    const chosen = (oppPick && oppPick.length) ? three.find(t => t.id === oppPick[0]) : three[0];
+    const chosen = three.find(t => t.id === oppPick?.[0]) || three[0];
     const victim = chosen?._cardInstance;
     if (victim) {
       await engine.actionDestroyCard({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, cardInstance: inst }, victim);
       engine.log('shishi_destroy', { player: ps.username, card: chosen.cardName, zone: victim.zone });
     }
-    lockPuppetActives(engine, pi, inst.heroIdx, inst.id);
+    lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, heldIdx, inst.id);
     engine.sync();
     return true;
   },

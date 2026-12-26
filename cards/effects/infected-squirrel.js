@@ -49,8 +49,10 @@ module.exports = {
   isDeepseaBounceableSameTurn: true,
 
   // ── "…but if you do, you cannot summon or place other Creatures" ──
-  // Der Preis, gesetzt NACH der Platzierung (sonst blockierte der Lock
-  // die eintauschende Deepsea-Kreatur selbst). Greift nur, wenn die
+  // Der Preis, gesetzt, sobald die eintauschende Deepsea-Kreatur liegt
+  // (sonst blockierte der Lock sie selbst) und VOR ihrem Einsatz-Effekt:
+  // Deepsea Bats beschwört dann nichts mehr (Entscheidung 201,
+  // Spielgestalter 26.12.2026). Greift nur, wenn die
   // Ausnahme oben tatsächlich genutzt wurde, also beim Bounce in der
   // Beschwörungsrunde — ein späterer Bounce ist regulär und kostenlos.
   locksSummonsWhenBouncedSameTurn: true,

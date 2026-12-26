@@ -25,7 +25,8 @@
 //
 //  ② RESOURCE PHASE (Hook `onPhaseEnd`, Phase RESOURCE, activeIn 'support')
 //     • Laeuft NACH dem normalen Zug und Einkommen, noch innerhalb der
-//       Resource Phase. Je Ladybug-Instanz und Zug einmal.
+//       Resource Phase. Je Ladybug-Instanz einmal in JEDER Resource Phase, auch in
+//       jeder Wiederholung (Fun-Fun Circus Director): `onPhaseEnd` läuft je Durchlauf genau einmal.
 //     • Als Ruling 24.9.: die Karte (und ebenso das Gold) kommt DURCH
 //       EINEN EFFEKT — kein „Draw for turn", kein Rundeneinkommen. Also
 //       eigener `actionDrawCards`/`actionGainGold` mit Quelle, OHNE
@@ -55,11 +56,11 @@ const ZIEH_BONUS = 1;
 
 // ─── ① Beschwoerung beim Aktivieren einer Surprise ─────────────────
 
-/** Freie Basiszonen (0-2) eines Helden, unabhaengig von Beschwoerungsrechten. */
+/** Freie Support Zones eines Helden (auch Zusatzzonen: beide Karten sind Creatures), unabhaengig von Beschwoerungsrechten. */
 function freieZonen(ps, heroIdx) {
   const zonen = ps?.supportZones?.[heroIdx] || [];
   let n = 0;
-  for (let zi = 0; zi < Math.min(zonen.length, 3); zi++) if ((zonen[zi] || []).length === 0) n++;
+  for (let zi = 0; zi < zonen.length; zi++) if ((zonen[zi] || []).length === 0) n++;
   return n;
 }
 
@@ -138,10 +139,7 @@ async function resourceBonus(ctx) {
   const inst = ctx.card;
   const pi = inst.controller ?? inst.owner;
   if (gs.activePlayer !== pi) return;
-  if (!engine.isCardEffectActive(inst)) return;
-
-  const sperre = `golden-ladybug-resource:${inst.id}`;
-  if (gs.hoptUsed?.[sperre] === gs.turn) return;
+  if (!engine.isCardEffectActive(inst) || engine.ressourcenSperre(pi)) return;   // Idol of Crestina
 
   const optionen = [];
   if (kannGoldGewinnen(engine, pi)) {
@@ -151,9 +149,6 @@ async function resourceBonus(ctx) {
     optionen.push({ id: 'draw', label: `🃏 Draw ${ZIEH_BONUS} card`, description: `Draw ${ZIEH_BONUS} additional card.`, color: '#4488ff' });
   }
   if (optionen.length === 0) return;               // Leerlauf: kein Auftritt
-
-  if (!gs.hoptUsed) gs.hoptUsed = {};
-  gs.hoptUsed[sperre] = gs.turn;
 
   let wahl = optionen[0].id;
   if (optionen.length > 1) {

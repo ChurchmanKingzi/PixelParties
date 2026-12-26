@@ -24,9 +24,7 @@
 //  Beim Heilen wird er mit der Restdauer wiederhergestellt, die er ohne
 //  die Potion noch haette: eine Runde des Besitzers, die seit dem Auflegen
 //  TATSAECHLICH zu Ende gespielt wurde (W69a: `engine.echteEigeneZuegeBis`;
-//  ein uebersprungener Zug laesst ihn nicht ticken). Heute ist dieser Zweig
-//  nur ueber die Engine-Sperre „keine Erneuerung eines laufenden Stuns"
-//  (`_statusErneuerungGesperrt`) abgeschnitten.
+//  ein uebersprungener Zug laesst ihn nicht ticken).
 //  Kommt spaeter ein FREMDER Stun dazu, ersetzt er unseren — dann ist
 //  nichts mehr „by this effect" gestunnt, und die Klick-Option
 //  verschwindet mit dem Marker. Genau so soll es sein.
@@ -42,6 +40,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Petrifying Potion';
+const { bullen, bullVon, ort } = require('./_held-kreatur-shared');   // White Sacrificial Bull (Entscheidung 152)
 const DAUER = 3;
 
 module.exports = {
@@ -65,6 +64,7 @@ module.exports = {
       targets.push(...engine.getHeroTargets(seite));
     }
     // Warnungsprinzip (Spielgestalter-Entscheidung 17.11.2026): betäubungs-immune Helden bleiben wählbar, die Zielwahl warnt („… is immune to stunning and will not be affected."), die CPU wählt sie nicht.
+    targets.push(...bullen(engine));
     engine.markiereStatusWirkungslos?.(targets, 'stunned', pi, CARD_NAME);
     return targets;
   },
@@ -74,7 +74,7 @@ module.exports = {
     description: `Stun any Hero for ${DAUER} turns. While Stunned this way, all damage it would take becomes 0 — and you may break the petrification at any time during your turn by clicking the Hero.`,
     confirmLabel: '🗿 Petrify!',
     cancellable: true,
-    maxPerType: { hero: 1 },
+    maxPerType: { hero: 1 }, maxTotal: 1,
   },
 
   validateSelection(selectedIds) {
@@ -86,6 +86,15 @@ module.exports = {
   async resolve(engine, pi, selectedIds, validTargets) {
     if (!selectedIds?.length) return;
     const ziel = (validTargets || []).find(t => t.id === selectedIds[0]);
+    const bull = ziel && bullVon(engine, ziel);
+    if (bull) {   // wie bei Petrifier: 3 Züge betäubt, solange nimmt er keinen Schaden
+      engine._broadcastEvent('play_zone_animation', { type: 'petrify', ...ort(engine, bull) });
+      await engine._delay(420);
+      await engine.applyCreatureStatus(bull, 'stunned', { duration: DAUER, renew: true, appliedBy: pi, sourceOwner: pi, source: CARD_NAME, _petrified: true });
+      engine.log('petrifying_potion', { player: engine.gs.players[pi]?.username, target: bull.name, dauer: DAUER });
+      engine.sync();
+      return;
+    }
     if (!ziel || ziel.type !== 'hero') return;
     const gs = engine.gs;
     const hero = gs.players[ziel.owner]?.heroes?.[ziel.heroIdx];
@@ -102,7 +111,7 @@ module.exports = {
     await engine._delay(420);
 
     await engine.addHeroStatus(ziel.owner, ziel.heroIdx, 'stunned', {
-      duration: DAUER,
+      duration: DAUER, renew: true,   // auch schon Stunned Ziele (wie Cardinal Beast Baihu): der längere Timer gilt
       appliedBy: pi,
       source: CARD_NAME,
       _petrified: true,                       // Schadensnull + Steinoptik
@@ -158,7 +167,7 @@ module.exports = {
     if (fremd?.obj) {
       // W69a (Al, 23.10.2026: nur 'echte' Zuege zaehlen): der fremde Stun tickt am Ende jedes TATSAECHLICH gespielten Zuges seines Traegers
       // (`processStatusExpiry('END')`) — verstrichen sind genau die echten Zuege des Traegers seit dem Auflegen, die schon zu Ende sind.
-      const vergangen = fremd.seit == null ? 0 : engine.echteEigeneZuegeBis(heroOwner, gs.turn - 1, fremd.seit);
+      const vergangen = fremd.seit == null ? 0 : engine.echteEigeneZuegeBis(engine.dauerKontrolleurVonHeld(heroOwner, heroIdx), gs.turn - 1, fremd.seit);
       const rest = (fremd.obj.duration || 1) - vergangen;
       if (rest > 0) {
         // engine-direkt-ok: der darunterliegende fremde Stun liegt wieder frei (er galt die ganze Zeit, kein neuer Effekt)

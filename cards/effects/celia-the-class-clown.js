@@ -14,8 +14,8 @@
 //  ── Auslegung ─────────────────────────────────────────────────────
 //  • „during your opponent's turn": der Zugspieler ist ein Gegner von Celias Kontrolleur.
 //  • „when your opponent activates a Spell": das oberste Kettenglied ist ein Spell eines Gegners (aus der Hand gespielt ODER als Reaktion), nicht
-//    negiert, kein bloss als Spell ZAEHLENDER Effekt (Alice: keine Karte, die in die Ablage ginge — wie bei Shamanic Curse) und von einem HELDEN
-//    gewirkt (eine Kreatur, die einen Zauber wirkt, hat keine „Stufe, die ihr Benutzer erreichen muss").
+//    negiert, kein bloss als Spell ZAEHLENDER Effekt (Alice: keine Karte, die in die Ablage ginge — wie bei Shamanic Curse). „Its user" ist ein Hero ODER eine
+//    Creature mit „as if it had <School> N" (Demon's Gate, Skeleton Priest); eine Creature, die gar keine Stufe braucht (Skeleton Wizard …), loest nichts aus.
 //  • „once per turn": je Exemplar (`inst.counters._celiaTurn`), gestempelt beim Aktivieren; wird Celias Reaktion selbst negiert, bleibt der Stempel
 //    verbraucht (Spielgestalter-Entscheidung 16.11.2026). Zweite Celia gibt es nicht („You can only control 1": `beforeSummon`, Platzieren/Uebernehmen sperrt die Engine).
 //  • „If this was your opponent's Action": hat der Zauber seinem Spieler eine Aktion gekostet (Initialglied, kein `inherentAction`; Reaktionen
@@ -25,7 +25,7 @@
 //  • Hat der erhoehte Level noch gespielt werden koennen, passiert nichts weiter (der Zauber laeuft mit Stufe+1; Wisdom-Helden zahlen den Zusatz).
 // ═══════════════════════════════════════════
 
-const { stufeErhoehen, kostenNachErhoehung, kostetteAktion } = require('./_level-bump-shared');
+const { kreaturGrenze, stufeUnerhoehbar, stufeErhoehen, kostenNachErhoehung, kostetteAktion } = require('./_level-bump-shared');
 const { kontrolliert } = require('./_double-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
@@ -37,6 +37,7 @@ module.exports = {
 
   // „You can only control 1 …" — die Hand-Beschwoerung verweigert die zweite Kopie.
   async beforeSummon(ctx) { return !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME); },
+  canSummon: (ctx) => !kontrolliert(ctx._engine, ctx.cardOwner, CARD_NAME),   // Anzeige: die zweite Kopie ist ausgegraut
 
   // ── Engine-Vertrag: Board-Creature-Reaktion im Kettenfenster ──
   isCreatureReaction: true,
@@ -54,9 +55,10 @@ module.exports = {
     if (last.cardType !== 'Spell') return false;
     if (!engine.opponentsOf(pi).includes(last.owner)) return false;
     if (last.zaehltAlsArt) return false;                 // Alice & Co.: kein echter Spell, keine Karte fuer die Ablage
-    if (last.casterCheck === false && !last._zentral) return false;   // von einer Kreatur gewirkt: kein Held als Benutzer (`_zentral` = aus der Hand gespielte Reaction: ihr Wirker steht am Glied)
+    if (last.kreaturWirkt ? kreaturGrenze(engine, last) == null : (last.casterCheck === false && !last._zentral)) return false;   // kein Benutzer mit einer Stufe (`_zentral` = aus der Hand gespielte Reaction: ihr Wirker steht am Glied)
     const hi = last.isInitialCard ? last.heroIdx : (last.casterHeroIdx ?? last.heroIdx);
     if (hi == null || hi < 0) return false;
+    if (stufeUnerhoehbar(engine, last)) return false;    // Trial of Knowledge: „cannot be increased by other effects"
     return true;
   },
 
@@ -88,7 +90,7 @@ module.exports = {
     if (status !== 'negated') return true;
 
     // „If this was your opponent's Action, they may immediately perform an additional Action."
-    if (kostetteAktion(engine, link, loadCardEffect, hasCardType)) {
+    if (!link.kreaturWirkt && kostetteAktion(engine, link, loadCardEffect, hasCardType)) {
       const user = link.owner;
       engine.queuePostChainAction(async () => {
         await engine.performImmediateActionAnyHero(user, {

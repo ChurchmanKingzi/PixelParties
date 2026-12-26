@@ -52,7 +52,7 @@
 const { hasCardType, kreaturZonenZahl } = require('./_hooks');
 const {
   COSMIC_DEPTHS_CREATURES, isCosmicCard,
-  canSummonInvaderViaSource,
+  canSummonInvaderViaSource, deckPlatzMitLevel,
 } = require('./_cosmic-shared');
 const { opponentOfGs } = require('./_opp');
 const { deckAusgangGesperrt } = require('./_pfad-shared');
@@ -78,15 +78,15 @@ function stampHopt(gs, pi) {
  * second copy survives the first-pick splice and could itself be a
  * lvl+1 candidate. We re-tally per check.
  */
-function deckCdCreaturesByLevel(engine, pi) {
+function deckCdCreaturesByLevel(engine, pi, jeKopie = false) {
   const cardDB = engine._getCardDB();
   const ps = engine.gs.players[pi];
   const byLevel = {};
-  for (const cn of (ps?.mainDeck || [])) {
+  for (const [i, cn] of (ps?.mainDeck || []).entries()) {
     if (!COSMIC_DEPTHS_CREATURES.has(cn)) continue;
     const cd = cardDB[cn];
     if (!cd) continue;
-    const lvl = engine.kreaturStufeIn(pi, cn, 'deck');
+    const lvl = engine.kreaturStufeIn(pi, cn, 'deck', jeKopie ? i : null);   // `jeKopie`: eine Kopie kann dauerhaft gesenkt sein (Rocky Slime)
     if (!byLevel[lvl]) byLevel[lvl] = [];
     byLevel[lvl].push(cn);
   }
@@ -135,6 +135,7 @@ function isCdSummonableForArrival(engine, pi, name) {
   const cd = cardDB[name];
   if (!cd) return false;
   if (!canSummonInvaderViaSource(name, CARD_NAME)) return false;
+  if (engine.getSummonBlockedFor(pi, name)) return false;   // Beschwörungssperre (Shadowy Slime, Grinning Cat auf der Hand …)
   if (eligibleOwnSlotsFor(engine, pi, cd).length === 0) return false;
   if (!engine.isCreatureSummonable(name, pi, -1, {
     _summonedByCosmic: true,
@@ -147,11 +148,11 @@ function isCdSummonableForArrival(engine, pi, name) {
  *  at least one of your Heroes can NORMALLY summon. Without an eligible
  *  Hero for the second half the card itself grays out. */
 function firstPickCandidates(engine, pi) {
-  const byLevel = deckCdCreaturesByLevel(engine, pi);
+  const byLevel = deckCdCreaturesByLevel(engine, pi), kopien = deckCdCreaturesByLevel(engine, pi, true);
   const out = new Set();
   for (const [lvlStr, names] of Object.entries(byLevel)) {
     const lvl = parseInt(lvlStr, 10);
-    const upgrades = byLevel[lvl + 1];
+    const upgrades = kopien[lvl + 1];
     if (!upgrades || upgrades.length === 0) continue;
     // Restrict to upgrades that can ACTUALLY be summoned: hero level/
     // status check + per-card canSummon gate. A spell can't fizzle on
@@ -159,6 +160,7 @@ function firstPickCandidates(engine, pi) {
     const summonableUpgrades = upgrades.filter(u => isCdSummonableForArrival(engine, pi, u));
     if (summonableUpgrades.length === 0) continue;
     for (const name of names) {
+      if (engine.getSummonBlockedFor(pi, name)) continue;   // auch das Platzieren beim Gegner ist eine Beschwörung durch `pi`
       // For names that have only ONE copy in deck, ensure the upgrade
       // pool isn't exclusively that name (defensive — same name in
       // adjacent level slots is impossible per the data, but kept for
@@ -174,12 +176,12 @@ function firstPickCandidates(engine, pi) {
 function oppFreeSlots(engine, oppIdx) {
   const out = [];
   // „a Hero your opponent controls": Kontrolle statt Spalte (auch der eigene Held, den er gestohlen hat); `owner` = Brettseite.
-  const helden = engine.heroesControlledBy(oppIdx).sort((a, b) => (a.physOwner === oppIdx ? 0 : 1) - (b.physOwner === oppIdx ? 0 : 1));
-  for (const { physOwner, heroIdx: hi, hero: h } of helden) {
+  const helden = engine.heroesControlledBy(oppIdx, { auchGeloeschte: true }).sort((a, b) => (a.physOwner === oppIdx ? 0 : 1) - (b.physOwner === oppIdx ? 0 : 1));
+  for (const { physOwner, heroIdx: hi } of helden) {
     // The first-half is a "place" — any Hero's Support Zone qualifies,
-    // including dead / Frozen / Stunned / negated Heroes. Only an
-    // empty Hero slot (no Hero card at all) is skipped.
-    if (!h?.name) continue;
+    // including dead / Frozen / Stunned / negated Heroes and the column
+    // of a deleted Hero (Nr. 117).
+    if (engine.isSupportZoneLocked(physOwner, hi, { via: 'place' })) continue;   // Tri Fecta & Co. nehmen nichts auf
     const zones = engine.gs.players[physOwner].supportZones?.[hi] || [[], [], []];
     for (let zi = 0; zi < kreaturZonenZahl(zones); zi++) {
       if ((zones[zi] || []).length === 0) {
@@ -293,6 +295,8 @@ module.exports = {
 
       // Splice the chosen copy out of the deck. Match by exact name —
       // any copy is equivalent for placement purposes.
+      // Erste-Runden-Immunität: beim Geschützten wird nichts platziert — die Karte ist gespielt und verpufft (die Creature bleibt im Deck, ohne sie entfällt auch die zweite).
+      if (engine.ersterZugGeschuetzt(oi, pi)) { engine.log('arrival_fizzle', { player: ps.username, reason: 'turn-1 protection' }); return; }
       const _taken_firstDeckIdx = await engine.deckEntnahme(ps,  firstName, { source: CARD_NAME, shuffle: true });   // v820: Stapel-Schicht
       if (!_taken_firstDeckIdx) return; // Shouldn't happen post-prompt
 
@@ -323,6 +327,7 @@ module.exports = {
         },
       });
       if (!placeRes) {
+        engine.returnToPile(ps, 'deck', firstName);   // nicht gelandet: zurück ins Deck (negiert liegt sie schon an ihrem Ziel)
         engine.log('arrival_fizzle', { player: ps.username, reason: 'opp_place_failed' });
         return;
       }
@@ -337,10 +342,10 @@ module.exports = {
       // Cosmic Depths creature triggering a passive that froze a Hero),
       // so we re-check rather than trust the play-time filter.
       const upgradeLvl = firstLvl + 1;
-      const upgradeNames = (ps.mainDeck || []).filter(cn => {
+      const upgradeNames = (ps.mainDeck || []).filter((cn, i) => {
         if (!COSMIC_DEPTHS_CREATURES.has(cn)) return false;
         const cd = cardDB[cn];
-        if (!cd || engine.kreaturStufeIn(pi, cn, 'deck') !== upgradeLvl) return false;
+        if (!cd || engine.kreaturStufeIn(pi, cn, 'deck', i) !== upgradeLvl) return false;
         return isCdSummonableForArrival(engine, pi, cn);
       });
       if (upgradeNames.length === 0) {
@@ -405,7 +410,7 @@ module.exports = {
       if (!ownZiel) return;
       const ownSeite = ownZiel.owner;
 
-      if (!(await engine.deckEntnahme(ps,  secondName, { source: CARD_NAME, shuffle: true }))) return;   // v820: Stapel-Schicht
+      if (!(await engine.deckEntnahme(ps, deckPlatzMitLevel(engine, pi, secondName, upgradeLvl), { source: CARD_NAME, shuffle: true, genauDiese: true }))) return;   // v820: Stapel-Schicht
 
       engine._broadcastEvent('play_zone_animation', {
         type: ANIM_PORTAL,
@@ -415,7 +420,7 @@ module.exports = {
 
       // REAL SUMMON — fires onPlay / onCardEnterZone with the cosmic
       // flags so Life-Searcher / Invader / Cosmic Manipulation react.
-      await engine.summonCreatureWithHooks(secondName, ownSeite, ownPick.heroIdx, ownPick.slotIdx, {
+      const zweite = await engine.summonCreatureWithHooks(secondName, ownSeite, ownPick.heroIdx, ownPick.slotIdx, {
         source: CARD_NAME, alsZusatzaktion: true,
         ...(ownSeite !== pi ? { controller: pi } : {}),
         hookExtras: {
@@ -424,6 +429,8 @@ module.exports = {
           ...engine.deckHookExtras(),
         },
       });
+
+      if (!zweite) engine.returnToPile(ps, 'deck', secondName);
 
       engine.log('arrival_summon', {
         player: ps.username,

@@ -33,9 +33,8 @@
 //  is NEVER offered through the generic hero-target
 //  Surprise window — it fires ONLY via the redirect
 //  path above (single-target Creature effects;
-//  multi-target Creature effects don't enter the
-//  redirect system — the same long-standing scope
-//  Challenge / Martyry / Anti-Magnet share).
+//  bei mehreren gewählten Zielen je Ziel einzeln:
+//  umgeleitet wird nur der eine Hit, Entscheidung 167).
 //
 //  ── Trigger ──
 //  Fires iff ALL hold:
@@ -58,7 +57,6 @@
 //  the attacking Creature itself.
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 // v701: Pruefung „gegnerischer Creature-Effekt" ist ins geteilte Modul
 // gewandert — Rolling Boulder nutzt dieselbe Auslegung.
 const { isOppCreatureEffect } = require('./_targeting-shared');
@@ -76,7 +74,6 @@ function buildOpponentTargets(engine, sourceOwner, attackingInst) {
   const gs = engine.gs;
   const ps = gs.players[sourceOwner];
   if (!ps) return [];
-  const cardDB = engine._getCardDB();
   const out = [];
 
   // Kontrolle statt Seite (Styx 28.9.): Ziel-IDs bleiben physisch.
@@ -93,8 +90,7 @@ function buildOpponentTargets(engine, sourceOwner, attackingInst) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     // "except the attacking Creature itself"
     if (attackingInst && inst.id === attackingInst.id) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     const seite = engine.physicalSide(inst);   // Ziel-IDs bleiben physisch: eine übernommene Creature steht auf der anderen Brettseite
     out.push({
       id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
@@ -110,8 +106,15 @@ function buildOpponentTargets(engine, sourceOwner, attackingInst) {
  * Engine verwirft ein Umleitungsziel, das nicht in der Zielliste des Effekts steht (`applyRedirectWindows`), der Schild wäre verbraucht und der Effekt träfe das ursprüngliche Ziel.
  * Der Pool beschränkt sich deshalb auf Ziele, die der Effekt überhaupt wählen konnte (`validTargets`); ohne Liste bleibt es beim bisherigen Pool.
  */
-function legalPool(pool, validTargets) {
+function legalPool(pool, validTargets, engine, sourceCard) {
   if (!Array.isArray(validTargets) || validTargets.length === 0) return pool;
+  // Entscheidung 167 (Spielgestalter 26.12.2026): auch Effekte wie Mr. Jiggles („targets your opponent controls") sind umleitbar, obwohl kein Ziel des Angreifers in ihrer Liste steht. Umgeleitet wird
+  // nur dieser eine Hit; weitere gewählte Ziele treffen normal. Nur dieselbe Art von Ziel (ein Creature-Effekt trifft keinen Hero).
+  const text = engine?._getCardDB()[sourceCard?.counters?._effectOverride || sourceCard?.cardInstance?.name || sourceCard?.name]?.effect || '';
+  if (/\b(?:targets?|Creatures?|Hero(?:es)?)\b[^.]{0,40}\byour opponent controls\b/i.test(text) && !pool.some(t => validTargets.some(v => v?.id === t.id))) {
+    const arten = new Set(validTargets.filter(v => v && engine.istTarget(v)).map(v => (v.type === 'hero' ? 'hero' : 'equip')));
+    return pool.filter(t => arten.has(t.type)).map(t => ({ ...t, _ausserhalbDerListe: true }));
+  }
   const ids = new Set(validTargets.map(v => v && v.id));
   // ★ Spielgestalter-Entscheidung 17.11.2026: kein Ziel, das derselbe Effekt schon gewählt/getroffen hat (`_bereitsGewaehlt`, vom Umleitungs-Hub markiert; kein Doppeltreffer).
   const belegt = new Set(validTargets.filter(v => v && (v._bereitsGewaehlt || v.ineligible)).map(v => v.id));
@@ -153,9 +156,10 @@ function telekineseKreaturen(engine, pi) {
     for (const t of engine.getCreatureTargets(oi)) {
       const inst = t.cardInstance;
       if (!inst || inst.zone !== 'support' || inst.faceDown) continue;
-      const sc = loadCardEffect(inst.name);
+      const effekt = inst.counters?._effectOverride || inst.name;   // Biomancy Token & Co.
+      const sc = loadCardEffect(effekt);
       if (!sc?.creatureEffect || typeof sc.onCreatureEffect !== 'function') continue;
-      if (!waehltZiel(inst.name, sc)) continue;
+      if (!waehltZiel(effekt, sc)) continue;
       if (!engine.kreaturEffektFremdEinsetzbar(inst)) continue;   // Einmal-Limit, Sperren, Voraussetzung — aus Sicht des Besitzers
       out.push(t);
     }
@@ -195,7 +199,7 @@ module.exports = {
     // A legal redirect target must exist (else the Surprise cannot
     // activate and the effect proceeds on the original target).
     const sourceOwner = sourceCard.controller ?? sourceCard.owner ?? -1;
-    return legalPool(buildOpponentTargets(engine, sourceOwner, sourceCard), validTargets).length > 0;
+    return legalPool(buildOpponentTargets(engine, sourceOwner, sourceCard), validTargets, engine, sourceCard).length > 0;
   },
 
   /**
@@ -243,7 +247,7 @@ module.exports = {
     const sourceOwner = sourceCard?.controller ?? sourceCard?.owner ?? sourceInfo.owner ?? -1;
     if (sourceOwner < 0) return null;
 
-    const pool = legalPool(buildOpponentTargets(engine, sourceOwner, sourceCard), sourceInfo.validTargets);
+    const pool = legalPool(buildOpponentTargets(engine, sourceOwner, sourceCard), sourceInfo.validTargets, engine, sourceCard);
     if (pool.length === 0) return null; // Guarded by canSurpriseRedirect; belt-and-suspenders.
 
     // ── Shield's controller picks the new target ──

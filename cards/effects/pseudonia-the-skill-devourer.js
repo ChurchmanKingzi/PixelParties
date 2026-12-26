@@ -214,6 +214,7 @@ function cpuSollAufnehmen(engine, d) {
 }
 
 module.exports = {
+  aufgenommenesRuht: true,   // Engine `_gewonneneRuhen`: unter einer aufgelegten Form (True Form …) wirkt nichts Aufgenommenes; ohne sie ist alles wieder da (Spielgestalter 24.12.2026)
   activeIn: ['hero'],
 
   /**

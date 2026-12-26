@@ -34,6 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { nurEinZiel, eineCreature } = require('./_einzelziel-shared');
 const { offerAquaticReplacement, cpuPickReplacement } = require('./_aquatic-shared');
 
 const CARD_NAME = 'Aquatic Arrows';
@@ -60,7 +61,7 @@ function allBoardCreatures(engine) {
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     const cd = engine.getEffectiveCardData?.(inst) || cardDB[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
     const owner = engine.physicalSide(inst);   // IDs = Brettseite (Styx 28.9.)
     out.push({
       id: `equip-${owner}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip',
@@ -110,7 +111,7 @@ module.exports = {
     // Gegenspalte, den ich gerade kontrolliere, zaehlt nicht.
     const held = gs.players[info.zoneOwner]?.heroes?.[info.heroIdx];
     if (held?.name && engine?.heroSideOf && engine.heroSideOf(info.zoneOwner, held) === ownerIdx) return false;
-    return true;
+    return creaturesUnderHero(engine, info.zoneOwner, info.heroIdx).length > 0;   // die eingetretene Creature kann schon wieder weg sein (Cute Cat …): dann gibt es kein Ziel mehr
   },
 
   // ── Telekinesis / Sabrina / Cute Spider: nur mit einem gegnerischen Helden, unter dem eine offene Creature steht ──
@@ -154,7 +155,7 @@ module.exports = {
         description: `Choose an opponent's Hero. Deal ${AOE_DAMAGE} damage to all Creatures in its Support Zones.`,
         confirmLabel: '🌊 Volley!',
         confirmClass: 'btn-danger',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Surprise ist schon aufgedeckt
         maxTotal: 1,
         minRequired: 1,
       });
@@ -164,7 +165,7 @@ module.exports = {
     }
     if (heroIdx < 0) return null;
 
-    const ziele = creaturesUnderHero(engine, zoneOwner, heroIdx);
+    let ziele = creaturesUnderHero(engine, zoneOwner, heroIdx);
     if (ziele.length === 0) {
       engine.log('aquatic_arrows_no_targets', { player: engine.gs.players[pi]?.username });
       return null;
@@ -176,6 +177,12 @@ module.exports = {
     // die Burn-Ticks. Der Klang laeuft ueber ZONE_ANIM_SFX mit
     // dedupe (eine Salve, nicht drei uebereinander).
     const source = { name: CARD_NAME, owner: pi, heroIdx: ctx.cardHeroIdx ?? -1, heroOwner: ctx.cardHeroOwner };
+    // Ida trifft nur EINE dieser Creatures; ihre Wahl öffnet die Reaktionsfenster selbst.
+    const idaWahl = ziele.length > 1 && nurEinZiel(engine, ctx.cardHeroOwner ?? pi, ctx.cardHeroIdx ?? -1);
+    if (idaWahl) {
+      ziele = await eineCreature(engine, pi, ziele, { title: CARD_NAME, description: `Deal ${AOE_DAMAGE} damage to 1 of these Creatures.`, confirmLabel: '🌊 Volley!' });
+      if (ziele.length === 0) { engine.sync(); return { activated: true }; }
+    }
     // ★★ v1185: Flaechenklammer ergaenzt („Interference"). Das
     // Anti-AoE-Fenster (Deepsea Idol) oeffnet der Batch selbst —
     // alle Kreaturen liegen in EINEM Aufruf.
@@ -183,7 +190,8 @@ module.exports = {
     await engine.dealDamageToTargets(source, ziele.map(inst => ({ type: 'creature', inst })), {
       damage: AOE_DAMAGE, damageType: 'destruction_spell', sourceName: CARD_NAME,
       animationType: 'aquatic_arrow_rain', animDelay: 0, hitDelay: 0,
-          });
+      ...(idaWahl ? { surpriseCheck: false, postTargetCheck: false } : {}),
+    });
 
     engine.log('aquatic_arrows_volley', {
       player: engine.gs.players[pi]?.username,

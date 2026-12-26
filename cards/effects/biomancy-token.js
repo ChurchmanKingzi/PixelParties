@@ -10,7 +10,6 @@
 //  (handled by Token card type logic).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 module.exports = {
   requiresTarget: true,
@@ -45,7 +44,7 @@ module.exports = {
         if (ci.owner !== pIdx || ci.zone !== 'support') continue;
         if (ci.faceDown) continue;
         const cd = engine.getEffectiveCardData(ci) || cardDB[ci.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!cd || !engine.isChoosableAsCreature(ci, cd)) continue;   // Puppets: „can still be chosen like" eine Creature
         targets.push({
           id: `equip-${pIdx}-${ci.heroIdx}-${ci.zoneSlot}`,
           type: 'equip', owner: pIdx, heroIdx: ci.heroIdx,

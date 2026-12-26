@@ -45,6 +45,7 @@
 const { isCreatureSource } = require('./_hooks');
 
 const CARD_NAME = 'Tryse, the Shadow Slayer';
+const { usesLeft, spendUse } = require('./_charges');
 const MAX_PER_TURN = 2;
 const DISCARD_COUNT = 2;
 
@@ -77,17 +78,9 @@ function istDieserHeld(ctx) {
   return true;
 }
 
-/** Zwei Ausloesungen je Zug, gezaehlt auf dieser Heldeninstanz. */
-function darfNochAusloesen(engine, inst) {
-  const c = inst.counters || (inst.counters = {});
-  const turn = engine.gs?.turn ?? 0;
-  if (c._tryseTurn !== turn) { c._tryseTurn = turn; c._tryseUsed = 0; }
-  return (c._tryseUsed || 0) < MAX_PER_TURN;
-}
-function verbrauche(engine, inst) {
-  const c = inst.counters || (inst.counters = {});
-  c._tryseUsed = (c._tryseUsed || 0) + 1;
-}
+/** Zwei Auslösungen je Zug, gezählt am Hero (Ladungsanzeige `_charges.js`). */
+const LADUNG = { key: 'tryse', max: MAX_PER_TURN };
+const traegerVon = (ctx) => ctx.attachedHero ?? ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
 
 /**
  * Der eigentliche Effekt. `opferName` dient nur dem Protokoll.
@@ -100,13 +93,13 @@ async function schattenschlag(ctx, opferName) {
   const oppPs = gs.players[oppIdx];
   if (!oppPs || !(oppPs.hand || []).length) return;
 
-  const inst = ctx.card;
-  if (!inst || !darfNochAusloesen(engine, inst)) return;
+  const held = traegerVon(ctx);
+  if (!held || usesLeft(held, gs, LADUNG) <= 0) return;
 
   // Hand-Interaktions-Fenster EINMAL fuer den ganzen Abwurf (siehe
   // Kopfkommentar). Negiert der Gegner, ist der Effekt erledigt — die
   // Ausloesung zaehlt trotzdem als verbraucht, sie hat stattgefunden.
-  verbrauche(engine, inst);
+  spendUse(held, gs, LADUNG);
   if (await engine.checkHandInteractionReaction(oppIdx, 'discard', {
     byPi: pi, count: DISCARD_COUNT, sourceName: CARD_NAME,
   })) {
@@ -152,6 +145,8 @@ async function schattenschlag(ctx, opferName) {
 }
 
 module.exports = {
+  chargesPerTurn: MAX_PER_TURN, chargeKey: LADUNG.key,
+  trefferHooks: ['onHeroKO', 'onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   hooks: {

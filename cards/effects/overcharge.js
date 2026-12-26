@@ -60,8 +60,8 @@
 //    zurueckgenommen. Passiert erst NACH der Bestaetigung.
 //  • Aufwerten: derselbe Ausruest-Ablauf wie in „Gate to the Armory" —
 //    `safePlaceInSupport`, danach onPlay + onCardEnterZone von Hand
-//    feuern (Vertrag: wer platziert, feuert die Hooks selbst) und den
-//    oncePerGame-Riegel stempeln.
+//    feuern (Vertrag: wer platziert, feuert die Hooks selbst). „1 per
+//    game" (Smug Coin) wird geprueft und gestempelt: Anlegen ist „play".
 //  • Neue Ausruestung kommt in den GERADE FREI GEWORDENEN Platz —
 //    „equip it to the same Hero", und der Platz ist der natuerliche.
 //
@@ -77,8 +77,7 @@
 //  ── „equippable" ───────────────────────────────────────────────────
 //  Dieselbe Definition wie bei Gate to the Armory: Subtype Equipment,
 //  kein `neverPlayable` (Modnir, Swellpnir — nur aus dem
-//  Coolness-Stack), `canEquipToHero` erfuellt, oncePerGame nicht
-//  verbraucht.
+//  Coolness-Stack), `canEquipToHero` erfuellt.
 // ═══════════════════════════════════════════
 
 const { hasCardType, heroAbilityLevel, heroCanBeEquipped, heldSeite } = require('./_hooks');
@@ -106,11 +105,7 @@ function istAusruestbar(engine, pi, seite, heroIdx, cardName) {
   // W16g (S03-17): EINE Stelle fuer „darf diese Karte an diesen Helden“ (`canEquipCardToHero`): `canEquipToHero` UND Q153 (Al: „Control Device
   // soll NUR an gegnerische Heroes anlegbar sein“, `placesOnOpponentBoard`) — Overcharge rüstet immer einen Helden aus, den ICH kontrolliere.
   if (!engine.canEquipCardToHero(cardName, seite, heroIdx, { kontrolleur: pi, kartenBesitzer: pi })) return false;
-  if (script?.oncePerGame) {
-    const key = script.oncePerGameKey || cardName;
-    if (engine.gs.players[pi]?._oncePerGameUsed?.has(key)) return false;
-  }
-  return true;
+  return !engine.anlegenGesperrt(pi, cardName);   // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026)
 }
 
 /**
@@ -158,11 +153,11 @@ function zulaessigeZiele(engine, pi) {
       // ★ Darion: ein Platz kann MEHRERE Equips halten (ein Name je Karte) — jede Karte des Platzes ist ein eigenes Ziel (frueher zaehlte nur `zonen[si][0]`).
       for (const name of new Set(zonen[si] || [])) {
         const cd = cardDB[name];
-        if (!cd || !hasCardType(cd, 'Artifact') || cd.subtype !== 'Equipment') continue;
+        if (!cd) continue;
         for (const inst of engine.cardInstances.filter(c =>
           c.zone === 'support' && c.name === name
           && c.heroIdx === hi && c.zoneSlot === si
-          && !c.faceDown && engine.physicalSide(c) === seite)) {
+          && !c.faceDown && engine.physicalSide(c) === seite && engine.istEquipArtifact(c) && !engine.countsAsAbilityInZone(c.name, c))) {   // auch ein als Artifact angelegter Hero (Kosten 0); Cloak of Edge ist dort eine Ability
           const kandidaten = aufwertungenImDeck(engine, pi, seite, hi, kosten(engine.getEffectiveCardData(inst) || cd));   // Race Boat Captain: 4 statt 12
           if (kandidaten.length === 0) continue;     // ★ Als Vorgabe
           out.push({ seite, heroIdx: hi, slotIdx: si, cardName: name, inst, hero, kandidaten });
@@ -300,6 +295,13 @@ module.exports = {
         await engine.actionMoveCard(altInst, 'discard', -1, -1, { source: ctx.card });
         engine.sync();
 
+        // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): das Ablegen trifft die Ausrüstung, das Ausrüsten den Hero — die neue bleibt im Deck
+        if (await engine.heroNonDamageEffectBlocked(seite, heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+          engine.log('overcharge_blocked', { player: ps.username, hero: hero.name });
+          engine.sync();
+          return true;
+        }
+
         // ── 3b) Neue Ausruestung aus dem Deck in denselben Platz ───
         if (!(await engine.takeFromPile(ps, 'deck', neuName, { source: CARD_NAME }))) return;   // v820: Stapel-Schicht; per NAME, nicht per Index — Ablege-Ausloeser (Rain Viola) koennen das Deck davor umbauen (S03-18)
         engine._broadcastEvent('play_card_transfer', {
@@ -319,6 +321,7 @@ module.exports = {
           engine.sync();
           return true;
         }
+        engine.einmalProSpielStempeln(pi, neuName);
         if (seite !== pi) placed.inst.originalOwner = pi;   // liegt beim uebernommenen Helden, gehoert mir (wie `ruesteAusStapelAus`)
 
         engine._broadcastEvent('summon_effect', {
@@ -336,13 +339,6 @@ module.exports = {
           toHeroIdx: heroIdx, _skipReactionCheck: true,
           _anhaengselAnleger: pi,   // W49a: das Ausruesten des Nachfolgers oeffnet das Equip-Fenster (Afflicted Pests, LOCUST)
         });
-
-        const neuScript = loadCardEffect(neuName);
-        if (neuScript?.oncePerGame) {
-          const key = neuScript.oncePerGameKey || neuName;
-          if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-          ps._oncePerGameUsed.add(key);
-        }
 
         engine.shuffleDeck(pi, 'main');
         engine._broadcastEvent('deck_search_add', { cardName: neuName, playerIdx: pi });

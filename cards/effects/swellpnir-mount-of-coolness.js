@@ -84,6 +84,12 @@ module.exports = {
         allowedCategories: ALLOWED,
       });
     },
+
+    // Der Träger kann erst in Main Phase 1 übernommen worden sein (Golden Apple, Charme …): der Zuschlag gilt für den, der ihn in der Action Phase führt (wie Zhigao; doppelt vergeben ist harmlos).
+    onPhaseStart: async (ctx) => {
+      if (ctx.phaseIndex !== 3 || ctx.activePlayer !== ctx.cardOwner || ctx.card.counters?.ohneWirkung) return;
+      await secondActionGrant(ctx, { sourceLabel: CARD_NAME, allowedCategories: ALLOWED });
+    },
   },
 
   async resolveFromCoolnessStack(ctx) {

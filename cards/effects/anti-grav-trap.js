@@ -21,23 +21,29 @@
 //  als Schaden ein. Der Schaden fällt, wenn die Figur nach Flug, Kopfstand und Aufprall wieder steht (`WARTE_MS`, `T_FREI` in app-fx-114.jsx), der Rest der Animation (`TOTAL_MS` = 2200) klingt währenddessen aus. Logs `anti_grav_trap`, `heal_reversed`.
 // ═══════════════════════════════════════════
 
+const { freierAusloeser } = require('./_freier-ausloeser-shared');
+
 const CARD_NAME = 'Anti Grav Trap';
 const WARTE_MS = 1960;   // Figur ist wieder aufgerichtet und freigegeben (`T_FREI` = 1940 in app-fx-114.jsx); danach läuft der Schaden und die Animation klingt aus
 
 module.exports = {
   isSurprise: true,
-  // Ohne ein heilendes Ereignis gibt es nichts umzukehren (wie Frost Rune).
-  canTelekinesisActivate: false,
-
   /** Das Ziel wird um mehr als 0 HP geheilt und ist für diesen Zug noch nicht gekippt. */
   surpriseHealTrigger(gs, ownerIdx, heroIdx, info, engine) {
     if (!info || !info.target || !(info.amount > 0)) return false;
     return !engine.healAsDamageActive(info.target);
   },
 
-  async onSurpriseActivate(ctx, info) {
+  async onSurpriseActivate(ctx, ausloeser) {
     const engine = ctx._engine;
     const gs = engine.gs;
+    let info = ausloeser;
+    if (ausloeser?.telekinesis) {   // Telekinesis & Co. (Nr. 119): „any target" frei wählbar; nur der zweite Satz bleibt übrig
+      const t = await freierAusloeser(ctx, ausloeser, { damageType: 'status', title: CARD_NAME, description: 'Choose any target. Any healing it would receive this turn is applied as damage.', confirmLabel: '🧲 Reverse!' });
+      if (!t) return null;
+      const inst = t.cardInstance;
+      info = { kind: inst ? 'creature' : 'hero', target: inst || gs.players[t.owner]?.heroes?.[t.heroIdx], targetSeite: t.owner, heroIdx: t.heroIdx };
+    }
     const ziel = info?.target;
     if (!ziel) return null;
     // Ziel inzwischen gefallen/weg (Antwort auf das Fenster, Ketten): nichts mehr umzukehren.

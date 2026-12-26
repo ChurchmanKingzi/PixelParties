@@ -56,7 +56,7 @@ function findOccupant(engine, pi, heroIdx, slotIdx, heroOwner = pi) {
   // Host Hero (this slot's Hero) must itself be able to summon this card.
   if (!heroCanSummon(engine, pi, heroIdx, heroOwner)) return null;
   const inst = engine.cardInstances.find(c =>
-    c.zone === 'support' && (c.controller ?? c.owner) === pi && c.owner === heroOwner
+    c.zone === 'support' && (c.controller ?? c.owner) === pi && engine.physicalSide(c) === heroOwner
     && c.heroIdx === heroIdx && c.zoneSlot === slotIdx && !c.faceDown);
   if (!inst) return null;
   if ((inst.turnPlayed || 0) >= (gs.turn || 0)) return null; // summoned this turn
@@ -71,10 +71,10 @@ function sacrificeableSlots(engine, pi) {
   const turn = engine.gs.turn;
   return engine.getSacrificableCreatures(pi)
     .filter(c => c.inst.zone === 'support' && c.inst.turnPlayed !== turn
-      && engine.zoneFreiNachKostenzahlung(c.inst.owner ?? pi, c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
-      && heroCanSummon(engine, pi, c.inst.heroIdx, c.inst.owner ?? pi))
+      && engine.zoneFreiNachKostenzahlung(engine.physicalSide(c.inst), c.inst.heroIdx, c.inst.zoneSlot)   // W17a: nur Zonen mit exakt einer Karte
+      && heroCanSummon(engine, pi, c.inst.heroIdx, engine.physicalSide(c.inst)))
     // Styx 28.9.: `owner` = physische Seite des Platzes.
-    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: c.inst.owner ?? pi, cardName: c.cardName, inst: c.inst }));
+    .map(c => ({ heroIdx: c.inst.heroIdx, slotIdx: c.inst.zoneSlot, owner: engine.physicalSide(c.inst), cardName: c.cardName, inst: c.inst }));
 }
 
 /**
@@ -123,10 +123,10 @@ async function landeNachTausch(engine, pi, data) {
   const gs = engine.gs;
   const ps = gs.players[pi];
   const { heroIdx, heroOwner, occName } = data;
-  // Im Fenster belegt worden: anderer Platz desselben Helden, sonst Abbruch. ★ Al 18.12.2026 (Alice-Teilung): eine Zone mit einem anderen
-  // Suspicious Monster (auch der gehaltene Platz) ist Landeplatz, vor der ersten leeren (W63a); eingetragen wird gestapelt (`zoneEintragen`).
+  // Im Fenster belegt worden: das Beschwören entfällt („into the same Support Zone", Spielgestalter 25.12.2026). ★ Al 18.12.2026 (Alice-Teilung): liegt dort nur ein anderes
+  // Suspicious Monster, ist der gehaltene Platz Landeplatz; eingetragen wird gestapelt (`zoneEintragen`).
   const fps = gs.players[heroOwner];
-  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME, pi);
+  const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME, pi, true);
   if (slotIdx < 0) return false;
   engine.zoneEintragen(heroOwner, heroIdx, slotIdx, CARD_NAME, pi);
   const newInst = engine._trackCard(CARD_NAME, heroOwner, 'support', heroIdx, slotIdx);
@@ -136,20 +136,8 @@ async function landeNachTausch(engine, pi, data) {
   engine.zaehleBeschwoerung(pi, CARD_NAME);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
   newInst.turnPlayed = gs.turn || 0;
 
-  // Hand-Entnahme (der Server hat die Kopie ueber `_resolvingCard` gemerkt), Flug + Glanz.
-  let fromHandIdx = -1;
-  if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { fromHandIdx = i; break; } }
-    }
-    if (fromHandIdx >= 0) {
-      engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
+  // Hand-Entnahme, Flug + Glanz.
+  const fromHandIdx = engine.gespielteCreatureVonDerHand(pi, CARD_NAME);
   engine._broadcastEvent('play_pile_transfer', {
     owner: pi, cardName: CARD_NAME, from: 'hand', to: 'support',
     fromHandIdx, toHeroIdx: heroIdx, toSlotIdx: slotIdx,
@@ -176,155 +164,6 @@ async function landeNachTausch(engine, pi, data) {
     enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero, ...opfer,
   });
   engine.sync();
-  return false; // placement consumed (`_placementConsumedByCard`) — wie bei den Deepsea-Tauschen `false`: der Server platziert nicht selbst, und Wege mit `summonCreatureWithHooks` (Sofort-Aktion aus der Hand) legen nicht ein zweites Mal (N3-06, W24).
-}
-
-/** Alter atomarer Tausch (Platzierung VOR den Todes-Signalen) — Fallback fuer Wege ohne `paySummonCost` (Effekt-Beschwoerungen u. ä.). */
-async function sacrificeSwapAtomar(ctx) {
-  const engine = ctx._engine;
-  const gs = engine.gs;
-  const pi = ctx.cardOwner;
-  const ps = gs.players[pi];
-
-  // Free-slot drop → normal Action summon (no sacrifice); let the
-  // engine place it.
-  if (ps._requestedNormalSummonSlot) {
-    delete ps._requestedNormalSummonSlot;
-    return true;
-  }
-
-  // Resolve the target occupied slot — the drop slot if provided,
-  // otherwise prompt.
-  let target = null;
-  if (ps._requestedBouncePlaceSlot) {
-    const req = ps._requestedBouncePlaceSlot;
-    delete ps._requestedBouncePlaceSlot;
-    // Styx 28.9.: geliehene Helden der Gegenspalte — `heroOwner` der Marke.
-    const side = (isSeat(gs, req.heroOwner)) ? req.heroOwner : pi;
-    const occ = findOccupant(engine, pi, req.heroIdx, req.slotIdx, side);
-    if (occ) target = { heroIdx: req.heroIdx, slotIdx: req.slotIdx, owner: side, inst: occ };
-  }
-  if (!target) {
-    const slots = sacrificeableSlots(engine, pi);
-    if (slots.length === 0) return false; // nothing to sacrifice → abort
-    const zones = slots.map(s => ({
-      heroIdx: s.heroIdx, slotIdx: s.slotIdx,
-      ...(s.owner !== pi ? { owner: s.owner } : {}),
-      label: `${gs.players[s.owner]?.heroes?.[s.heroIdx]?.name || 'Hero'} — ${s.cardName} (Slot ${s.slotIdx + 1})`,
-    }));
-    const picked = await ctx.promptZonePick(zones, {
-      title: CARD_NAME,
-      description: `Sacrifice a Creature (not summoned this turn) to summon ${CARD_NAME} into its Support Zone?`,
-      confirmLabel: '🗡️ Sacrifice & Summon',
-      cancellable: true,
-      // Es wird eine KARTE gewaehlt, nicht ein Platz: ein Klick auf den Helden
-      // darf nicht stillschweigend dessen linkeste waehlen (s. promptZonePick).
-      heroShortcut: false,
-    });
-    if (!picked) return false; // cancel → abort (card back to hand, Action kept)
-    const pickSide = (isSeat(gs, picked.owner)) ? picked.owner : pi;
-    const occ = findOccupant(engine, pi, picked.heroIdx, picked.slotIdx, pickSide);
-    if (!occ) return false;
-    target = { heroIdx: picked.heroIdx, slotIdx: picked.slotIdx, owner: pickSide, inst: occ };
-  }
-
-  const { heroIdx, slotIdx, inst: occ } = target;
-  const occName = occ.name;
-  // Styx 28.9.: geliehene Helden der Gegenspalte — Platz, Zone und Ablage
-  // des Bewohners auf der physischen Seite; Hand und Kontrolle bei `pi`.
-  const heroOwner = target.owner ?? pi;
-  const fps = gs.players[heroOwner];
-
-  // (1) Fire ON_CREATURE_SACRIFICED while the occupant is still in its
-  //     slot — feeds Temple / Ruin Mourner / Corpse Cannibal / etc. The
-  //     per-turn tally and the `_sacrificedTurn` stamp are applied
-  //     centrally in runHooks(onCreatureSacrificed) — don't do them here.
-  engine._broadcastEvent('play_zone_animation', {
-    type: 'knife_sacrifice', owner: heroOwner, heroIdx, zoneSlot: slotIdx,
-  });
-  await engine.runHooks('onCreatureSacrificed', {
-    creature: occ, cardName: occName, owner: occ.owner,
-    heroIdx, zoneSlot: slotIdx,
-    source: { name: CARD_NAME, owner: pi, heroIdx },
-    _skipReactionCheck: true,
-  });
-
-  // (2) Atomic swap: remove the occupant's name, place Suspicious
-  //     Monster's name + a fresh instance into the SAME slot.
-  engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
-  engine.zoneEinsetzen(fps, heroIdx, slotIdx, CARD_NAME, { ersetzen: true });
-  const newInst = engine._trackCard(CARD_NAME, heroOwner, 'support', heroIdx, slotIdx);
-  newInst.counters = newInst.counters || {};
-  if (heroOwner !== pi) engine.markiereSeitenfremd(newInst, pi);   // wie `safePlaceInSupport(…, { controller: pi })`
-  newInst.counters.isPlacement = 1;
-  engine.zaehleBeschwoerung(pi, CARD_NAME);   // Welle 10 (Q47): Platzierung zaehlt als Beschwoerung
-  newInst.turnPlayed = gs.turn || 0;
-
-  // (3) Splice Suspicious Monster from hand (server pinned the copy via
-  //     `_resolvingCard`); clearing it makes the server's commitHandRemoval
-  //     a no-op, and `_placementConsumedByCard` skips its placement.
-  let fromHandIdx = -1;
-  if (ps._resolvingCard) {
-    const { name, nth } = ps._resolvingCard;
-    let seen = 0;
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (ps.hand[i] === name) { seen++; if (seen === nth) { fromHandIdx = i; break; } }
-    }
-    if (fromHandIdx >= 0) {
-      engine.takeFromPileSync(ps, 'hand', fromHandIdx);
-      engine.notePlayedFromHand(pi);
-    }
-    ps._resolvingCard = null;
-  }
-
-  // (4) Hand→support flight + summon glow.
-  engine._broadcastEvent('play_pile_transfer', {
-    owner: pi, cardName: CARD_NAME, from: 'hand', to: 'support',
-    fromHandIdx, toHeroIdx: heroIdx, toSlotIdx: slotIdx,
-    ...(heroOwner !== pi ? { toOwner: heroOwner } : {}),
-  });
-  engine._broadcastEvent('summon_effect', {
-    owner: heroOwner, heroIdx, zoneSlot: slotIdx, cardName: CARD_NAME,
-  });
-  ps._placementConsumedByCard = CARD_NAME;
-  engine.log('suspicious_monster_sacrifice_summon', {
-    player: ps.username, sacrificed: occName, heroIdx, slotIdx,
-  });
-  engine.sync();
-
-  // (5) Route the sacrificed occupant to discard + fire ON_CREATURE_DEATH
-  //     (sacrifice is a sub-type of dying). The slot is already taken by
-  //     Suspicious Monster, so a resummon-into-the-freed-slot reaction
-  //     (Corpse Cannibal) correctly finds it occupied and skips.
-  const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
-  occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
-  const _occPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;   // W63c: Ablage des permanenten Besitzers des Geopferten
-  if (!_occPs.discardPile) _occPs.discardPile = [];
-  // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-  if (!engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) engine.legeInStapel(_occPs, 'discard', occName);
-  await engine.runHooks('onCardLeaveZone', {
-    card: occ, leavingCard: occ, fromZone: 'support',
-    fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
-    toZone: 'discard', _skipReactionCheck: true,
-  });
-  await require('./_teocuilatl-shared').feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME, owner: pi, heroIdx } });
-  engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
-  engine._untrackCard(occ.id);
-
-  // (6) Suspicious Monster's own on-summon lifecycle.
-  const opfer = engine.takeTributeSummonExtras(CARD_NAME, pi, { _tributePaid: true });   // der Tausch IST eine Beschwörung durch ein Opfer (Rubin, the Dragoneer Champion)
-  const hostHero = fps?.heroes?.[heroIdx];
-  const onDeadHero = !hostHero?.name || hostHero.hp <= 0;
-  await engine.runHooks('onPlay', {
-    _onlyCard: newInst, playedCard: newInst, cardName: CARD_NAME,
-    zone: 'support', heroIdx, zoneSlot: slotIdx,
-    _skipReactionCheck: true, _bypassDeadHeroFilter: onDeadHero, ...opfer,
-  });
-  await engine.runHooks('onCardEnterZone', {
-    enteringCard: newInst, toZone: 'support', toHeroIdx: heroIdx, _bypassDeadHeroFilter: onDeadHero, ...opfer,
-  });
-  engine.sync();
-
   return false; // placement consumed (`_placementConsumedByCard`) — wie bei den Deepsea-Tauschen `false`: der Server platziert nicht selbst, und Wege mit `summonCreatureWithHooks` (Sofort-Aktion aus der Hand) legen nicht ein zweites Mal (N3-06, W24).
 }
 
@@ -384,8 +223,7 @@ module.exports = {
   // (`paySummonCost`, Engine `_payCreatureSummonCost`): Messer, `onCreatureSacrificed`, Ablage, Todes-Signale; der frei
   // gewordene Platz bleibt gehalten (`engine.haltePlatzFuerTausch`: Corpse Cannibal, Green Dragoneer). Wird die Beschwörung
   // danach komplett negiert (Off Duty …), bleibt der Bewohner geopfert und Suspicious Monster kommt nicht ins Spiel.
-  // `beforeSummon` setzt die neue Kreatur nach dem Fenster in den Platz (`ctx._summonKosten`); ohne `paySummonCost`-Lauf
-  // (Effekt-Beschwörung o. ä.) läuft der alte atomare Tausch (`sacrificeSwapAtomar`).
+  // `beforeSummon` setzt die neue Kreatur nach dem Fenster in den Platz (`ctx._summonKosten`).
   async paySummonCost(ctx) {
     const engine = ctx._engine;
     const gs = engine.gs;
@@ -397,38 +235,8 @@ module.exports = {
     const { heroIdx, slotIdx, inst: occ } = target;
     const occName = occ.name;
     const heroOwner = target.owner ?? pi;
-    const fps = gs.players[heroOwner];
     engine.haltePlatzFuerTausch(heroOwner, heroIdx, slotIdx);
-
-    engine._broadcastEvent('play_zone_animation', {
-      type: 'knife_sacrifice', owner: heroOwner, heroIdx, zoneSlot: slotIdx,
-    });
-    await engine.runHooks('onCreatureSacrificed', {
-      creature: occ, cardName: occName, owner: occ.owner,
-      heroIdx, zoneSlot: slotIdx,
-      source: { name: CARD_NAME, owner: pi, heroIdx },
-      _skipReactionCheck: true,
-    });
-    // Homecoming & Co.: „added back to its original owner's hand“ — auch beim Opfer (der Tausch umgeht den zentralen Move); besiegt ist die Creature trotzdem.
-    const heim = await engine.sonderwegHeimgeholt(occ, { toZone: 'discard', source: { name: CARD_NAME, owner: pi, heroIdx }, sourceOwner: pi });
-    if (!heim) {
-      engine.zoneEntnehmen(fps, heroIdx, slotIdx, occName);
-      const _ankhotaVorab = engine.ankhotaLoeschtVomBrett(occ);   // Ankhota: vor dem Zonenwechsel auswerten (Ankhota selbst zählt mit)
-      occ.zone = 'discard'; occ.heroIdx = -1; occ.zoneSlot = -1;
-      const _occPs = gs.players[engine.kartenBesitzerVon(occ)] || fps;   // W63c: Ablage des permanenten Besitzers des Geopferten
-      if (!_occPs.discardPile) _occPs.discardPile = [];
-      // Ankhota: „Delete all Creatures that are moved from the board to anywhere else" — der Opfer-Tausch umgeht den zentralen Move: gelöscht statt abgelegt.
-      if (!engine.tokenAbgang(occ) && !engine.ankhotaLoeschtSonderweg(occ, gs.players[engine.kartenBesitzerVon(occ)] ? engine.kartenBesitzerVon(occ) : heroOwner, { source: CARD_NAME, vorab: _ankhotaVorab })) engine.legeInStapel(_occPs, 'discard', occName);
-      engine.sync();
-      await engine.runHooks('onCardLeaveZone', {
-        card: occ, leavingCard: occ, fromZone: 'support',
-        fromOwner: heroOwner, fromHeroIdx: heroIdx, fromZoneSlot: slotIdx,
-        toZone: 'discard', _skipReactionCheck: true,
-      });
-    }
-    await require('./_teocuilatl-shared').feuereTributTod(engine, occ, { heroIdx, slotIdx, heroOwner, source: { name: CARD_NAME, owner: pi, heroIdx } });
-    engine.opferExtraLebenVormerken(occ, { heroIdx, zoneSlot: slotIdx });   // Spielgestalter-Entscheidung 16.11.2026 („Opfern gilt als defeat"): Extra Life des Geopferten
-    if (!heim) engine._untrackCard(occ.id);
+    if (!(await engine.opfereKreatur(occ, { name: CARD_NAME, owner: pi, heroIdx }, { animDelay: 450 }))) return false;   // wie jedes Opfer: eigene Texte des Geopferten, Umleitungen, Extra Life
     return { kind: 'swap', heroIdx, slotIdx, heroOwner, occName };
   },
 
@@ -456,7 +264,13 @@ module.exports = {
     // zahlen kein Opfer — der Tausch ist ein Wahlweg der Hand-Beschwoerung (`_isNormalSummon`). Ohne diese Pruefung lief der
     // Fallback zusaetzlich zur Engine-Platzierung (zwei Kopien, Opfer in der Ablage, Kartenbilanz +1).
     if (ctx._isNormalSummon !== true) return true;
-    return await sacrificeSwapAtomar(ctx);
+    // Ohne vorab bezahlte Kosten: hier zahlen und gleich landen.
+    const data = await module.exports.paySummonCost(ctx);
+    delete engine._tauschPlatz;
+    delete ps._requestedBouncePlaceSlot;
+    delete ps._requestedNormalSummonSlot;
+    if (!data) return false;
+    return data.kind === 'swap' ? await landeNachTausch(engine, pi, data) : true;
   },
 
   // ── Part 2: once per turn, 100 damage to any target. ──

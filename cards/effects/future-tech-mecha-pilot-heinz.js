@@ -52,7 +52,9 @@ function zahlbar(engine, seite, heroIdx) {
   return targetsFor(engine, seite, heroIdx, ['equip']).filter(t => t.cardInstance?.zone === ZONES.SUPPORT);
 }
 
-const verschiedeneNamen = (ziele) => new Set(ziele.map(t => t.cardName));
+/** Wie die Ausrüstung gerade HEISST: eine Future Tech Copy Device, die eine Gun ist, ist keine weitere „verschiedene" Karte neben einer Gun (wie Riffels `hasEquipped`). */
+const nameVon = (inst, sonst) => inst?.counters?._effectOverride || inst?.name || sonst;
+const verschiedeneNamen = (ziele) => new Set(ziele.map(t => nameVon(t.cardInstance, t.cardName)));
 
 /** Namen aller am Helden ausgerüsteten Ausrüstungen (für die HP): jede Instanz in den Support Zones, Subtype Equipment, ohne die Karte `ausser`. */
 function ausgeruesteteNamen(engine, seite, heroIdx, ausser) {
@@ -64,7 +66,7 @@ function ausgeruesteteNamen(engine, seite, heroIdx, ausser) {
     if (engine.countsAsAbilityInZone && engine.countsAsAbilityInZone(c.name, c)) continue;
     const cd = engine.getEffectiveCardData(c) || db[c.name];
     if (!cd || !hasCardType(cd, 'Artifact') || String(cd.subtype || '').toLowerCase() !== 'equipment') continue;
-    namen.add(c.name);
+    namen.add(nameVon(c));
   }
   return namen;
 }
@@ -78,11 +80,14 @@ function ausgeruesteteNamen(engine, seite, heroIdx, ausser) {
 function hpAbgleich(engine, seite, heroIdx, ausser) {
   const gs = engine.gs;
   const hero = gs.players[seite]?.heroes?.[heroIdx];
-  if (!hatEffekt(hero, CARD_NAME) || hero.hp <= 0) return 0;
-  const soll = HP_JE_ARTEFAKT * ausgeruesteteNamen(engine, seite, heroIdx, ausser).size;
+  if (!hatEffekt(hero, CARD_NAME)) return 0;
+  let namen = [...ausgeruesteteNamen(engine, seite, heroIdx, ausser)];
+  if (engine.isHeroPassiveDormant(seite, heroIdx)) namen = namen.filter(n => (hero._heinzNamen || []).includes(n));   // negiert/Frozen/Stunned: Erhaltenes bleibt (Spielgestalter 23.12.2026), Neues kommt erst danach
+  hero._heinzNamen = namen;
+  const soll = HP_JE_ARTEFAKT * namen.length;
   const ist = hero._heinzHp || 0;
   const diff = soll - ist;
-  if (diff === 0) return 0;
+  if (diff === 0 || (hero.hp <= 0 && diff > 0)) return 0;   // besiegt: fällt die Ausrüstung mit ihm, sinkt nur noch das Maximum (Elixir of Immortality heilt die Hälfte DAVON)
   let gebucht = 0;
   if (ausser === 'wiederbelebt' && diff < 0) {
     // Die Ausrüstungen fielen mit dem Helden: nur das Maximum sinkt, die HP der Wiederbelebung werden darauf begrenzt.
@@ -128,6 +133,8 @@ function bonusKandidaten(engine, pi) {
 
 module.exports = {
   activeIn: ['hero'],
+  bypassStatusFilterHooks: ['onCardLeaveZone', 'onEquipLost'],   // abgelegte Artifacts nehmen ihren Zuschlag auch dann mit
+  passivRuht: (engine, inst) => hpAbgleich(engine, engine.physicalSide(inst), inst.heroIdx, null),
 
   // ── AUFSTIEG ─────────────────────────────────────────────────────
   ascensionConditionLive: true,
@@ -156,7 +163,7 @@ module.exports = {
         cancellable: true,
         cancelLabel: '✕ Cancel',
         maxTotal: ANZAHL,
-        minRequired: ANZAHL,
+        minRequired: ANZAHL, genauNoetig: true,
         exclusiveTypes: false,
         redSelect: true,
         previewCardName: CARD_NAME,
@@ -274,6 +281,12 @@ module.exports = {
   // ── LAUFENDER HP-ZUSCHLAG ───────────────────────────────────────────
   hooks: equipZustandHooks({
     // Effekt gewonnen (Pseudonia, Shapeshifter …): schon angelegte Ausrüstungen zählen sofort.
+    // „This Hero's …": der Zuschlag gehört Heinz, nicht der Form darunter — beim Abstieg (Audience with a hostile King, Throne Robber) geht er mit ihm.
+    onIdentityLost: (ctx) => {
+      const hero = ctx._engine.gs.players[ctx.cardHeroOwner ?? ctx.cardOwner]?.heroes?.[ctx.cardHeroIdx];
+      if (hero?._heinzHp > 0) ctx._engine.decreaseMaxHp(hero, hero._heinzHp, { alsoReduceCurrent: true, source: CARD_NAME });
+      if (hero) { delete hero._heinzHp; delete hero._heinzNamen; }
+    },
     onIdentityGained: (ctx) => { hpAbgleich(ctx._engine, ctx.cardHeroOwner ?? ctx.cardOwner, ctx.cardHeroIdx, null); },
     onCardEnterZone: (ctx) => {
       if (ctx.toZone !== ZONES.SUPPORT) return;
@@ -300,8 +313,9 @@ module.exports = {
       const gesehen = new Set();
       const ids = [];
       for (const t of (payload.validTargets || [])) {
-        if (t.ineligible || gesehen.has(t.cardName)) continue;
-        gesehen.add(t.cardName); ids.push(t.id);
+        const name = nameVon(t.cardInstance, t.cardName);
+        if (t.ineligible || gesehen.has(name)) continue;
+        gesehen.add(name); ids.push(t.id);
         if (ids.length === ANZAHL) break;
       }
       return ids;

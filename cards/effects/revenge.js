@@ -35,6 +35,7 @@ module.exports = {
   targetsDefeatedCondition(gs, pi, engine, info) {
     const z = info?.zaehlerGegner?.[pi];
     if (!z) return false;
+    if (gs._terrorForceEndTurn != null) return false;                                       // der Zug endet schon (erste Kopie): eine zweite Karte wäre verschenkt
     if (gs.activePlayer === pi || !Number.isInteger(gs.activePlayer)) return false;       // nur im Zug des Gegners
     return z.vorher <= 1 && z.nachher >= 2;                                                 // genau der Vorgang, der das ZWEITE vom Gegner besiegte Ziel enthält
   },

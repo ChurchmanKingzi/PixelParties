@@ -114,12 +114,14 @@ function _collectBoardTargets(gs, engine, pi) {
 
     if (inst.zone === 'support') {
       if (engine.zaehltAlsHeld && engine.zaehltAlsHeld(inst)) continue;   // W79 (White Sacrificial Bull): zählt auch als Hero → kein „Nicht-Held"-Ziel
+      if (engine.puppetVerwaist(inst)) continue;   // Puppet eines besiegten Heroes (Entscheidung 154)
       const sa = supportAbilityZiel(engine, inst);   // 25.10.: Ability in einer Support Zone = Ability-Stapel (ein Ziel, oberste Kopie)
       if (sa !== undefined) { if (sa) targets.push(sa); continue; }
+      const seite = engine.physicalSide(inst);   // Brettseite, nicht Besitzer (Crimson Web am Hero des Angreifers)
       targets.push({
-        id:       `equip-${inst.owner}-${inst.heroIdx}-${inst.zoneSlot}`,
+        id:       `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`,
         type:     'equip',
-        owner:    inst.owner,
+        owner:    seite,
         heroIdx:  inst.heroIdx,
         slotIdx:  inst.zoneSlot,
         cardName: inst.name,
@@ -161,7 +163,7 @@ function _collectBoardTargets(gs, engine, pi) {
       // stumm auf der obersten. Die ID trägt den Stapelplatz.
       const areaArr = gs.areaZones?.[inst.owner] || [];
       const stapelPlatz = areaArr.indexOf(inst.name);
-      if (stapelPlatz < 0) continue;
+      if (stapelPlatz < 0 || engine.areaUnentfernbar(inst)) continue;
       targets.push({
         id:       areaTargetId(inst.owner, stapelPlatz),
         type:     'area',
@@ -203,6 +205,7 @@ function _collectBoardTargets(gs, engine, pi) {
 async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sourceName, opts = {}) {   // `opts.flightStyle` (Standard 'windstorm'; `null` = Standardflug) / `opts.delayMs` (Standard 1200) — Expedition nutzt den Baustein
   const gs = engine.gs;
   if (inst.counters?._skulltop) return false;   // Skulltop Castle: markierte Karten können nicht ins Deck gemischt werden
+  if (inst.zone === 'support' && !engine.cardInstances.includes(inst)) return false;   // inzwischen vom Brett (Träger im Zielfenster gefallen): kein zweites Mal
   // „Unaffected by all cards and effects" (Cardinal Beasts, Golden Wings gegen den Gegner): bleibt liegen, wie bei `actionMoveCard`.
   if (inst.zone === 'support' && engine.isOmniImmune?.(inst, opts.sourceOwner)) {
     engine.log('cardinal_immune_block', { card: inst.name, by: sourceName, action: 'return_to_deck' });
@@ -389,6 +392,7 @@ async function _bounceToDeck(engine, inst, position /* 'top' | 'bottom' */, sour
  * of-onPlay, so the scan correctly excludes the current play.
  */
 function isFirstActionThisTurn(engine, playerIdx) {
+  if ((engine.gs?.players?.[playerIdx]?._actionsPlayedThisTurn || 0) > 0) return false;   // auch negierte Aktionen und Beschwörungen per Effekt, die im Log anders heißen
   // Always-an-Action types — playing a card from hand of these
   // categories ALWAYS consumes the Action resource (or an additional-
   // action provider, which is still "performing an Action").

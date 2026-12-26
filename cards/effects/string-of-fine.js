@@ -18,7 +18,7 @@ function erlaubt(engine, pi, t) {
     if (engine.heroSideOf(t.owner, h) !== pi) return false;   // Kontrolle statt Seite (Styx 28.9.)
     return h && !h._stringOfFineUsed;
   }
-  if (t.owner !== pi) return false;
+  if (engine.zielSeite(t) !== pi) return false;   // Kontrolle statt Seite
   if (t.cardInstance) return !t.cardInstance._stringOfFineUsed;
   return true;
 }
@@ -87,7 +87,7 @@ module.exports = {
     // expiresAtTurn = controller's next turn (turn+2 in turn-tick units
     // since the opponent's turn falls between). expiresForPlayer set so
     // the cleanup fires at the start of OUR next turn.
-    const expiryTurn = (engine.gs.turn || 0) + 2;
+    const expiryTurn = (engine.gs.turn || 0) + (engine.gs.activePlayer === pi ? 2 : 1);
     if (target.type === 'hero') {
       const h = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
       if (h) {

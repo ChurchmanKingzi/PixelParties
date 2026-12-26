@@ -75,6 +75,8 @@ function buchhaltung(engine, ich) {
 }
 
 module.exports = {
+  /** Ladungsanzeige oben rechts (`_charges.js`): nur lesen. */
+  remainingCharges: (inst, gs) => ({ remaining: MAX_PRO_ZUG - (inst?._pyragaTurn === gs.turn ? (inst._pyragaUses || 0) : 0), max: MAX_PRO_ZUG }),
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

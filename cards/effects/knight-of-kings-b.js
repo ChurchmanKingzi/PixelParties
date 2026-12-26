@@ -28,9 +28,15 @@ module.exports = {
 
   blocksOpponentPileOut(engine, pileOwner, pile, inst) {
     const pi = inst.controller ?? inst.owner;
-    if (pileOwner === pi) return false;
+    if (pileOwner === pi || (pile !== 'deck' && pile !== 'discard')) return false;   // „their deck or discard pile": das Potion Deck zählt nicht (Entscheidung 182, Spielgestalter 26.12.2026)
     if (!boardOfKingsOnBoard(engine)) return false;
     return controlsNamed(engine, pi, ROOK);
+  },
+
+  /** „If you have not summoned a 'Knight of Kings' yet this turn": jeder Eintritt zählt, auch eine negierte Beschwörung (Engine: `zaehleBeschwoerung`). */
+  beimEintritt(engine, pi) {
+    if (!engine.gs.hoptUsed) engine.gs.hoptUsed = {};
+    engine.gs.hoptUsed[summonedKey(pi)] = engine.gs.turn;
   },
 
   hooks: {

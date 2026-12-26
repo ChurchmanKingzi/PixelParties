@@ -28,23 +28,23 @@
 //  • "When this Creature is sacrificed, delete it" → `onCreatureSacrificed`
 //    flags the instance, `onCardLeaveZone` flips the discard-bound move
 //    to the deleted pile via the engine's `_redirectToDeleted` hook.
-//    `bypassStatusFilter` keeps these hooks firing even if Remora is
-//    CC'd when sacrificed.
+//    Negiert, gefroren oder betäubt ruht auch dieser Satz (der Text sagt
+//    nicht „cannot be negated"): die Remora geht dann in die Ablage.
 // ═══════════════════════════════════════════
 
 const { controlsNonRemoraGreatmaw, isGreatmawCreature } = require('./_greatmaw-shared');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
-/** Bezahlungsquellen der Action Phase, bei denen die Sperre NICHT anfällt, außer der Spieler wählt die Zusatzaktion. */
-const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung']);
+/** Bezahlungsquellen, bei denen die Sperre NICHT anfällt, außer der Spieler wählt die Zusatzaktion. */
+const OHNE_KOSTEN_QUELLEN = new Set(['haupt', 'bonus', 'gewaehrung', 'effekt']);
 
 const CARD_NAME = 'Greatmaw Remora';
 
 module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   activeIn: ['support'],
-  bypassStatusFilter: true,            // self-delete hooks fire even when CC'd
   selfSacrificeableForGreatmaw: true,  // read by _greatmaw-shared's sac filter
+  bypassStatusFilterOnPlay: true,      // die Beschwörungssperre ist der Preis der Zusatzaktion: sie fällt auch unter The Creepy Clown of Heaven an
 
   cpuMeta: {
     // ── Der onPlay-Prompt KOSTET, wenn man ihn bejaht ───────────────
@@ -101,7 +101,7 @@ module.exports = {
     const pi = ctx.cardOwner;
     const ps = gs.players[pi];
     if (ps) delete ps._remoraWahl;
-    if (!ps || ctx.isInherentAction || ctx._isNormalSummon !== true || gs.currentPhase !== 3) return true;
+    if (!ps || ctx.isInherentAction || ctx._isNormalSummon !== true || (gs.currentPhase !== 3 && !engine.fremdBezahlt(pi, CARD_NAME))) return true;
     const b = engine.spielBezahlung?.(pi, CARD_NAME);
     if (!b || !OHNE_KOSTEN_QUELLEN.has(b.quelle)) return true;
     if (!controlsNonRemoraGreatmaw(engine, pi)) return true;
@@ -174,6 +174,7 @@ module.exports = {
           + 'non-"Greatmaw" Creatures for the rest of this turn.\n\n'
           + 'Spend one of your Actions on it instead to avoid that lock?',
         showCard: CARD_NAME,
+        gerrymanderEligible: false,   // Aktionsart bzw. Rückfrage vor dem eigenen Spiel, kein „may"-Effekt (Als Vorgabe 5.10.)
         confirmLabel: '✋ Spend an Action',
         cancelLabel: '🦈 Free (lock non-Greatmaw)',
         cancellable: true,
@@ -205,7 +206,7 @@ module.exports = {
       const leaving = ctx.leavingCard;
       if (!leaving || !ctx.card || leaving.id !== ctx.card.id) return;
       if (ctx.fromZone !== 'support') return;
-      if (leaving.counters?._greatmawRemoraSacrificed) {
+      if (leaving.counters?._greatmawRemoraSacrificed && leaving.counters._sacrificedTurn != null) {   // der Opfer-Stempel fehlt, wenn das Opfer gerettet wurde
         leaving._redirectToDeleted = true;
       }
     },

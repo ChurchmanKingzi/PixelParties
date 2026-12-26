@@ -129,7 +129,7 @@ module.exports = {
         const cd = cardDB[name];
         if (!cd || !isSummonablePileCreature(cd, name)) continue;
         if (loadCardEffect(name)?.summonOnlyFromHand) continue;   // Ifrit
-        if (engine.effectiveCardLevel(cd, pi) > levelCap) continue;
+        if (engine.kreaturStufeIn(pi, name, 'deck') > levelCap) continue;
         // `_bypassBeforeSummon: true` — Ka summons via direct splice
         // + _trackCard, not summonCreatureWithHooks, so beforeSummon
         // never runs. Cards whose canSummon depends on a cost paid in
@@ -140,6 +140,7 @@ module.exports = {
         seen.add(name);
         gallery.push({ name, source: 'deck', count });
       }
+      gallery.sort((a, b) => a.name.localeCompare(b.name));   // nie in Deckreihenfolge zeigen (nach einem Abbruch wird nicht gemischt)
       if (gallery.length === 0) return;
 
       const pick = await engine.promptGeneric(pi, {
@@ -200,7 +201,7 @@ module.exports = {
           // Sleeping Beauty: Verknüpfung …) unterbleibt.
           _vorHooks: (placed) => engine.actionNegateCreature(placed, CARD_NAME, {
             expiresAtTurn: gs.turn + 1,
-            expiresForPlayer: engine.opponentOf(pi),
+            expiresForPlayer: engine.opponentOf(gs.activePlayer),   // Ende des LAUFENDEN Zuges: Ka kommt auch im Gegnerzug (Undurdle)
             buffKey: 'soul_shard_ka_negated',
             selfInflicted: true,
           }),
@@ -236,7 +237,7 @@ module.exports = {
       });
       await engine.runHooks('onAdditionalActionUsed', {
         actionType: 'creature', source: CARD_NAME, playerIdx: pi,
-        cardName: chosenName, heroIdx: chosenHost.heroIdx,
+        cardName: chosenName, heroIdx: chosenHost.heroIdx, heroOwner: chosenHost.owner,
         _skipReactionCheck: true,
       });
 

@@ -145,7 +145,7 @@ async function duell(engine, cfg) {
         // (Possessed Blade, Warhorse, Zsos'Ssar, Vinepire). Danach steht wieder das leere Protokoll der Karte da.
         const treffer = async (quelle, ziel, betrag) => {
           const logKarte = gs._spellDamageLog;
-          if (cfg.meldeAttacken) gs._spellDamageLog = [zielVon(ziel.owner === b.side && ziel.heroIdx === b.heroIdx ? b : a)];
+          if (cfg.meldeAttacken) gs._spellDamageLog = engine.neuesZielprotokoll(name, [zielVon(ziel.owner === b.side && ziel.heroIdx === b.heroIdx ? b : a)]);
           engine._schlagOhneZielwahl = (engine._schlagOhneZielwahl || 0) + 1;
           try {
             return await (cfg.wahrerSchaden

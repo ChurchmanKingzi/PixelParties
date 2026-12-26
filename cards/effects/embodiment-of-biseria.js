@@ -47,8 +47,7 @@ function brettStufen(engine) {
     if (engine.isEquipInZone(inst.name, inst) && !inst.counters?._moanaCreature) continue;
     const cd = engine.getEffectiveCardData(inst);
     if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;
-    const lvl = Number(cd.level);   // stufe-ok: Kreaturen, Kartentext „original levels“
-    if (Number.isFinite(lvl) && lvl > 0) summe += lvl;
+    summe += Math.max(0, engine.originalStufe(cd));   // Kartentext „original levels“
   }
   return summe;
 }

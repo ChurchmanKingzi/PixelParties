@@ -14,7 +14,7 @@
 //      discard pile back into your deck" — beide ueber `waehleUndMischen`.
 // ═══════════════════════════════════════════
 
-const { isSummonablePileCreature } = require('./_hooks');
+const { isPileCreature, sameCardName, jeNameEinmal } = require('./_hooks');   // gemischt, nicht beschworen: auch Artifact und Surprise Creatures zahlen
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');   // Angebot in der Action Phase + CPU-Lernkanal
 
 /** Creatures der Ablage, entdoppelt nach Namen (Galerie-Form). */
@@ -23,9 +23,9 @@ function ablageKreaturen(engine, pi, ausser = []) {
   const db = engine._getCardDB();
   const zaehler = new Map();
   for (const n of (ps?.discardPile || [])) {
-    if (ausser.includes(n)) continue;
+    if (ausser.some(a => sameCardName(a, n))) continue;   // Queen of Kings [B] und [W] sind EIN Name
     const cd = db[n];
-    if (!cd || !isSummonablePileCreature(cd)) continue;
+    if (!isPileCreature(cd)) continue;
     zaehler.set(n, (zaehler.get(n) || 0) + 1);
   }
   return [...zaehler.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([name, count]) => ({ name, source: 'discard', count }));
@@ -37,7 +37,7 @@ function kannBezahlen(engine, pi, n) {
   // Z6 (A09-06, A08-09): das Zurueckmischen ist die Kostenzahlung - Hatusbal (gegnerischer Held) und Distracting Crystal (auf der
   // eigenen Hand; Ablage-Herkunft) sperren es, dann ist die Zahlung nicht moeglich.
   if (engine.shuffleBackIntoOwnDeckBlocked?.(pi, { fromHandOrDiscard: true })) return false;
-  return ablageKreaturen(engine, pi).length >= n;
+  return jeNameEinmal(ablageKreaturen(engine, pi), k => k.name).length >= n;
 }
 
 /**

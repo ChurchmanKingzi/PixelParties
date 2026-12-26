@@ -105,11 +105,11 @@ const SZENEN = {
     for (const abil of [SU, ['Support Magic']]) { const g = await game({ hand: [D], heroes: [{}, { hp: 0 }, { hp: 0 }] }, { heroes: [{ abil: [abil] }] }, {}); await klau(g, 0, 1, 0); g.on(/Death/, ['hero-0-1', 'hero-0-2'], { kind: 'target' }); r.push([await g.play(0, D, fremd(1)), g.hp(0, 1), g.hp(0, 2)]); }
     return r;
   },
-  // Icy Slime: im Gegnerzug beschworen endet der Frost auf beiden Seiten genau mit meinem nächsten Zug; im eigenen Zug wie bisher
+  // Icy Slime: im Gegnerzug beschworen endet der Frost auf beiden Seiten genau mit meinem nächsten Zug, ebenso im eigenen Zug
   eisschleim: async () => {
     const r = [];
     for (const [ziel, wann] of [['hero-1-0', 'Gegnerzug'], ['hero-0-1', 'Gegnerzug'], ['equip-1-1-0', 'Gegnerzug'], ['equip-0-1-0', 'Gegnerzug'], ['hero-1-0', 'mein Zug'], ['hero-0-1', 'mein Zug']]) {
-      const mein = wann === 'mein Zug', g = await game({ hand: mein ? ['Icy Slime'] : [], heroes: [{ name: 'Santa Klaus', abil: [SM] }, { sup: ['Bird'] }] }, { heroes: ['Santa Klaus', { sup: ['Bird'] }] }, { phase: mein ? 3 : 2 }); g.on(/Icy Slime/, [ziel], { kind: 'target' });
+      const mein = wann === 'mein Zug', g = await game({ hand: mein ? ['Icy Slime', 'Heal', 'Heal'] : [] /* zwei Karten: Santa Klaus' Preis */, heroes: [{ name: 'Santa Klaus', abil: [SM] }, { sup: ['Bird'] }] }, { heroes: ['Santa Klaus', { sup: ['Bird'] }] }, { phase: mein ? 3 : 2 }); g.on(/Icy Slime/, [ziel], { kind: 'target' });
       if (mein) await g.play(0, 'Icy Slime'); else { await g.end(); await g.run(g.e.actionPlaceCreature('Icy Slime', 0, 0, 0, { source: 'x' })); await g.settle(); }
       const [, p, h, s] = ziel.split('-').map(Number), an = () => !!(s === undefined ? g.ps[p].heroes[h].statuses?.frozen : g.inst(p, h, s)?.counters.frozen), folge = []; for (let i = 0; i < 5; i++) { folge.push([g.gs.activePlayer === 0 ? 'ich' : 'er', an()]); await g.end(); } r.push([ziel, wann, folge.map(f => f.join(':')).join(' ')]); }
     return r;

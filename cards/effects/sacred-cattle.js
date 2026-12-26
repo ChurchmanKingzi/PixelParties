@@ -12,7 +12,7 @@
 //   ① „defeated" → `onCreatureDeath` (eigene Instanz). Es entscheidet die Runde, nicht der Besitzer: Wer am Zug ist
 //      (`gs.activePlayer`), wirft 1 Handkarte ab (soweit er eine hat — der Stun gilt auch bei leerer Hand) und wählt ein
 //      eigenes Ziel (Held oder Creature, nicht abbrechbar, nur Ziele, an denen ein Stun haften kann) für den Stun „bis zum
-//      Ende seines nächsten Zuges". Das ist die Dauer 2: Stun und Frost ticken nur am Zugende des KONTROLLEURS (`processStatusExpiry`);
+//      Ende seines nächsten Zuges". Das ist die Dauer 2 (nach dem Statusablauf dieses Zugendes: 1): Stun und Frost ticken nur am Zugende des KONTROLLEURS (`processStatusExpiry`);
 //      der erste Tick fällt noch in diesen Zug, der zweite ans Ende seines nächsten.
 //   ② „sacrificed" → `onCreatureSacrificed` (feuert VOR der Zerstörung, das Rind steht noch auf dem Brett). „you may": abbrechbare
 //      Wahl eines gegnerischen Ziels, Stun für 1 Zug (Dauer 1).
@@ -36,15 +36,14 @@ const RAMM_PAUSE_MS = 150;      // Verschnaufen nach dem Aufprall
 const RAMM_HEIM_MS = 520;       // Rücktrab (`ende: 'heim'`)
 const RAMM_NACH_WEG_MS = 220;   // bei `ende: 'weg'` löst sich das Rind im Hintergrund auf; so lange wartet der Server noch
 
-/** Kann an diesem Ziel ein Stun haften? (Schon betäubt: keine Erneuerung; `immune`: kein Status.) */
+/** Kann an diesem Ziel ein Stun haften? (`immune`: kein Status. Schon Stunned: wählbar, der längere Stun gilt — Entscheidung 229, Spielgestalter 26.12.2026.) */
 function kannBetaeubtWerden(engine, t) {
   if (!t) return false;
   if (t.type === 'hero') {
     const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
-    return !!hero?.name && hero.hp > 0 && !hero.statuses?.stunned && !hero.statuses?.immune;
+    return !!hero?.name && hero.hp > 0 && !hero.statuses?.immune;
   }
-  const inst = t.cardInstance || t._cardInstance;
-  return !!inst && !inst.counters?.stunned;
+  return !!(t.cardInstance || t._cardInstance);
 }
 
 /** Plätze für den Client: Heldenzone = `zoneSlot` −1. */
@@ -74,6 +73,29 @@ async function betaeube(engine, t, wirker, dauer) {
   if (angelegt) engine.log('status_add', { target: inst.name, status: 'stunned', owner: t.owner });
 }
 
+/** ② Opfer: „you may choose a target your opponent controls and Stun it for 1 turn"; `von` = Platz des Rindes. */
+async function opferStun(ctx, von) {
+  const engine = ctx._engine;
+  const pi = ctx.cardController ?? ctx.cardOwner;
+  const ziel = await ctx.promptDamageTarget({
+    side: 'enemy',
+    types: ['hero', 'creature'],
+    title: CARD_NAME,
+    description: 'Choose a target your opponent controls to Stun for 1 turn.',
+    confirmLabel: '💫 Stun!',
+    confirmClass: 'btn-warning',
+    appliesStatus: 'stunned',                                           // CPU-Ziel-Gate: welcher Status wird gelegt
+    cancellable: true,                                                  // „you may"
+    condition: (t, eng) => kannBetaeubtWerden(eng || engine, t),
+  });
+  if (!ziel) return;
+  await rammeBisAufprall(engine, von, ziel, 'heim');
+  await betaeube(engine, ziel, pi, 1);
+  engine.log('sacred_cattle_stun', { player: engine.gs.players[pi]?.username, target: ziel.cardName, by: 'sacrifice' });
+  engine.sync();
+  await rammeAusklingen(engine, 'heim');
+}
+
 module.exports = {
   activeIn: ['support'],
 
@@ -90,34 +112,11 @@ module.exports = {
   },
 
   hooks: {
-    // ② Opfer: „you may choose a target your opponent controls and Stun it for 1 turn" (das Rind steht noch auf dem Brett).
+    // Vom Rider Warg „als geopfert behandelt": es ist schon tot, `onCreatureDeath` sah noch kein Opfer. Ein echtes Opfer läuft unten beim Tod.
     onCreatureSacrificed: async (ctx) => {
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const inst = ctx.creature;
-      if (!inst || inst.id !== ctx.card.id) return;                          // nur das eigene Opfer
-      const pi = ctx.cardController ?? ctx.cardOwner;
-      if (!engine.cardInstances.includes(inst)) return;
-
-      const ziel = await ctx.promptDamageTarget({
-        side: 'enemy',
-        types: ['hero', 'creature'],
-        title: CARD_NAME,
-        description: 'Choose a target your opponent controls to Stun for 1 turn.',
-        confirmLabel: '💫 Stun!',
-        confirmClass: 'btn-warning',
-        appliesStatus: 'stunned',                                           // CPU-Ziel-Gate: welcher Status wird gelegt
-        cancellable: true,                                                  // „you may"
-        condition: (t, eng) => kannBetaeubtWerden(eng || engine, t),
-      });
-      if (!ziel) return;
-
-      const von = { owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot };
-      await rammeBisAufprall(engine, von, ziel, 'heim');
-      await betaeube(engine, ziel, pi, 1);
-      engine.log('sacred_cattle_stun', { player: gs.players[pi]?.username, target: ziel.cardName, by: 'sacrifice' });
-      engine.sync();
-      await rammeAusklingen(engine, 'heim');
+      if (!ctx._treatedAsSacrifice || ctx.creature?.id !== ctx.card.id) return;   // nur das eigene Opfer
+      const p = ctx.opferPlatz;
+      if (p) await opferStun(ctx, { owner: p.seite, heroIdx: p.heroIdx, zoneSlot: p.zoneSlot });
     },
 
     // ① Tod: „the player whose turn it is must immediately discard 1 card and choose a target they control and Stun it until the end of their next turn"
@@ -130,6 +129,9 @@ module.exports = {
       const tp = gs.activePlayer;                                            // wessen Zug es ist, trifft es
       const ps = gs.players[tp];
       if (!ps) return;
+
+      // ② zuerst: „When this Creature is sacrificed" — erst hier steht fest, dass das Opfer nicht gerettet wurde (Barrier of Undying nimmt den Opfer-Stempel zurück).
+      if (ctx.card.counters?._sacrificedTurn === gs.turn) await opferStun(ctx, { owner: death.seite ?? death.owner, heroIdx: death.heroIdx, zoneSlot: death.zoneSlot });
 
       if ((ps.hand || []).length > 0) {
         await engine.actionPromptForceDiscard(tp, 1, {
@@ -151,7 +153,7 @@ module.exports = {
         title: CARD_NAME, source: CARD_NAME,
         description: 'Sacred Cattle was defeated — choose a target you control to Stun until the end of your next turn.',
         confirmLabel: '💫 Stun!', confirmClass: 'btn-warning',
-        cancellable: false, maxTotal: 1, minRequired: 1,
+        cancellable: false, maxTotal: 1, minRequired: 1,   // pflichtwahl: „must … choose" — der Zugspieler hat schon abgeworfen
         _skipRedirectCheck: true, _skipPostTargetReactions: true, ignoreUntargetable: true,
       });
       const gewaehlt = (pick && pick.length) ? (optionen.find(t => t.id === pick[0]) || optionen[0]) : optionen[0];
@@ -159,7 +161,8 @@ module.exports = {
 
       const von = { owner: death.seite ?? death.owner, heroIdx: death.heroIdx, zoneSlot: death.zoneSlot };
       await rammeBisAufprall(engine, von, gewaehlt, 'weg');
-      await betaeube(engine, gewaehlt, tp, 2);                              // „bis zum Ende seines nächsten Zuges" = Dauer 2 (eigenes Ziel, eigener Zug)
+      // „bis zum Ende seines nächsten Zuges": zwei Zugenden des Zugspielers. Fällt das Rind erst am Zugende (Gloomy Village), ist der Ablauf dieses Zuges schon gelaufen — dann eines.
+      await betaeube(engine, gewaehlt, tp, engine.statusAblaufVorbei() ? 1 : 2);
       engine.log('sacred_cattle_stun', { player: ps.username, target: gewaehlt.cardName, by: 'defeat' });
       engine.sync();
       await rammeAusklingen(engine, 'weg');

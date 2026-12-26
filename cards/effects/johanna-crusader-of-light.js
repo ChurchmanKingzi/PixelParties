@@ -58,16 +58,16 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreKey } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
-const { getCleansableStatuses } = require('./_hooks');
+const { getCleansableStatuses, frostStumm } = require('./_hooks');
 
 const { istHeldenTraeger } = require('./_gained-effects-shared');   // auch der Träger eines GEWONNENEN Effekts (Dangerous Knowledge, Pseudonia, Night …)
 
 const CARD_NAME = 'Johanna, Crusader of Light';
 
-/** Text der Bestätigung: normal = Umleitung der Hälfte; unreduzierbar = Ziel nimmt alles, Johanna ZUSÄTZLICH die Hälfte. */
-function _umleitungsText(redirected, amount, fromName, additiv) {
+/** Text der Bestätigung: normal = Umleitung der Hälfte; unreduzierbar bzw. von Johanna unberührt (Blackport Soldier #55, Entscheidung 151) = Ziel nimmt alles, Johanna ZUSÄTZLICH die Hälfte. */
+function _umleitungsText(redirected, amount, fromName, additiv, unberuehrt = false) {
   return additiv
-    ? `This damage cannot be reduced: ${fromName} still takes all ${amount}. Take an additional ${redirected} damage on ${CARD_NAME}? (Once per turn — accepting locks out further redirects this turn.)`
+    ? `${unberuehrt ? `${fromName} is unaffected by your other cards` : 'This damage cannot be reduced'}: ${fromName} still takes all ${amount}. Take an additional ${redirected} damage on ${CARD_NAME}? (Once per turn — accepting locks out further redirects this turn.)`
     : `Redirect ${redirected} of ${amount} damage from ${fromName} to ${CARD_NAME}? (Once per turn — accepting locks out further redirects this turn.)`;
 }
 
@@ -76,10 +76,10 @@ function _umleitungsText(redirected, amount, fromName, additiv) {
  * / negated. The status-immunity gate (in `_engine.js`'s
  * `actionAddStatus`) and the redirect hooks below all key off this.
  */
-function _johannaActive(johannaHero) {
+function _johannaActive(engine, johannaHero) {
   if (!johannaHero || johannaHero.hp <= 0) return false;
   const s = johannaHero.statuses;
-  if (s?.frozen || s?.stunned || s?.negated) return false;
+  if (frostStumm(engine, johannaHero) || s?.stunned || s?.negated) return false;
   return true;
 }
 
@@ -168,10 +168,8 @@ async function _heldUmleitung(ctx, istTrue) {
   const ownerPs = gs.players[ownerIdx];
   if (!ownerPs) return;
   const johannaHero = ownerPs.heroes?.[johannaInst.heroIdx];
-  if (!_johannaActive(johannaHero)) return;
+  if (!_johannaActive(engine, johannaHero)) return;
   if (johannaHero === target) return; // self-target — no redirect
-  // ★ Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer — trifft derselbe Mehrziel-Schlag Johanna ohnehin selbst (Fireball auf Johanna UND einen anderen Helden), wird nichts auf sie umgeleitet.
-  if (engine.schlagTrifftZiel(johannaHero)) return;
 
   // Target must be another Hero Johanna's CONTROLLER controls.
   // Kontrolle statt Seite (Styx 28.9.): physische Seite des Ziels
@@ -184,7 +182,8 @@ async function _heldUmleitung(ctx, istTrue) {
   const hoptKey = heldenSperreKey('johanna_redirect', ctrl);   // Styx 28.9.: Sperre beim Kontrolleur
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
 
-  const redirected = Math.ceil(ctx.amount / 2);
+  const gesamt = ctx.amount + (istTrue ? 0 : engine.ausstehenderZuschlag(ctx.source, ctx.type));   // Elixir of Strength, Unreasonable Anger kommen erst nach der Hook-Runde dazu
+  const redirected = Math.ceil(gesamt / 2);
   if (redirected <= 0) return;
   const additiv = !!(istTrue || ctx.trueDamage || ctx.cannotBeReduced);
 
@@ -192,9 +191,9 @@ async function _heldUmleitung(ctx, istTrue) {
   // DON'T mark HOPT, so a later damage instance this turn can still
   // be redirected.
   const choice = await engine.promptGeneric(ctrl, {
-    type:        'confirm',
+    type:        'confirm', gerrymanderEligible: true,
     title:       CARD_NAME,
-    message:     _umleitungsText(redirected, ctx.amount, target.name || 'your Hero', additiv),
+    message:     _umleitungsText(redirected, gesamt, target.name || 'your Hero', additiv),
     confirmLabel: additiv ? '✨ Yes, take it too!' : '✨ Yes, redirect!',
     cancelLabel:  'No',
     cancellable: true,
@@ -206,6 +205,7 @@ async function _heldUmleitung(ctx, istTrue) {
   // Commit the redirect.
   if (!gs.hoptUsed) gs.hoptUsed = {};
   gs.hoptUsed[hoptKey] = gs.turn;
+  if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, johannaInst.heroIdx, { quelle: ctx.source, negiert: 'schaden' })) { engine.sync(); return; }   // „you may redirect": freiwillig, also kettbar (Stubborn Getaway, Unguarded Gate; Spielgestalter 24.12.2026)
   // `ctx.amount` is a COPY of `hookCtx.amount` (the engine spreads
   // hookCtx into ctx, which clones primitives by value). Writing
   // through `ctx.modifyAmount` is the canonical path — it updates
@@ -223,7 +223,7 @@ async function _heldUmleitung(ctx, istTrue) {
   // immediately, and the HOPT lockout above is the belt-and-
   // suspenders backstop.
   if (istTrue) await engine.actionDealTrueDamage(ctx.source, johannaHero, redirected, { type: ctx.type || 'other' });
-  else await engine.actionDealDamage(ctx.source, johannaHero, redirected, ctx.type || 'normal');
+  else await engine.actionDealDamage(ctx.source, johannaHero, redirected, ctx.type || 'normal', { ohneZuschlag: true });
 }
 
 module.exports = {
@@ -312,7 +312,7 @@ module.exports = {
       const ownerPs = gs.players[ownerIdx];
       if (!ownerPs) return;
       const johannaHero = ownerPs.heroes?.[johannaInst.heroIdx];
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
 
       // Kontrolle statt Seite (Styx 28.9.): „target you control" meint
       // Johannas Kontrolleur; auch die Einmal-Sperre liegt bei ihm.
@@ -320,7 +320,6 @@ module.exports = {
       if (engine._reaktionGesperrt(ctrl)) return;   // „cannot be reacted to" (Surefire Shot): kein Angebot (Spielgestalter-Entscheidung 17.11.2026)
       const hoptKey = heldenSperreKey('johanna_redirect', ctrl);
       if (gs.hoptUsed?.[hoptKey] === gs.turn) return;
-      if (engine.schlagTrifftZiel(johannaHero)) return;   // Spielgestalter-Entscheidung 17.11.2026: kein Doppeltreffer (derselbe Mehrziel-Schlag trifft Johanna ohnehin selbst)
       const entries = ctx.entries || [];
       for (const e of entries) {
         if (gs.hoptUsed?.[hoptKey] === gs.turn) break; // accepted earlier
@@ -331,17 +330,19 @@ module.exports = {
         if (targetCtrl !== ctrl) continue;
         if (engine.schadenNichtUmleitbar(e.source, e.cannotBeRedirected)) continue;   // Acid Vial / Glasowt: „cannot be … redirected"
 
-        const redirected = Math.ceil(e.amount / 2);
+        const gesamt = e.amount + (e.trueDamage ? 0 : engine.ausstehenderZuschlag(e.source, e.type));
+        const redirected = Math.ceil(gesamt / 2);
         if (redirected <= 0) continue;
         // Ruling Al (Welle 2): unreduzierbarer Schaden (True Damage / `cannotBeReduced`) wird NICHT gesenkt — das Ziel nimmt alles,
         // Johanna die Hälfte ZUSÄTZLICH (bei True Damage selbst als True Damage).
         const istTrue = !!e.trueDamage;
-        const additiv = istTrue || !!e.cannotBeReduced;
+        const unberuehrt = engine.umleiterUnberuehrt(e.inst, CARD_NAME, ctrl);
+        const additiv = istTrue || !!e.cannotBeReduced || unberuehrt;
 
         const choice = await engine.promptGeneric(ctrl, {
-          type:        'confirm',
+          type:        'confirm', gerrymanderEligible: true,
           title:       CARD_NAME,
-          message:     _umleitungsText(redirected, e.amount, e.inst.name, additiv),
+          message:     _umleitungsText(redirected, gesamt, e.inst.name, additiv, unberuehrt),
           confirmLabel: additiv ? '✨ Yes, take it too!' : '✨ Yes, redirect!',
           cancelLabel:  'No',
           cancellable: true,
@@ -352,6 +353,7 @@ module.exports = {
 
         if (!gs.hoptUsed) gs.hoptUsed = {};
         gs.hoptUsed[hoptKey] = gs.turn;
+        if (await engine._passivAusloesungNegiert(CARD_NAME, ctrl, johannaInst.heroIdx, { quelle: e.source, negiert: 'schaden' })) { engine.sync(); break; }
         if (!additiv) {
           if (typeof e.setAmount === 'function') e.setAmount(e.amount - redirected, { kette: { flat: -redirected } }); else e.amount -= redirected;   // W50a: Umleitung der Haelfte = Senkung am Ursprungsziel (Ricochet-Kettenbetrag)
         }
@@ -359,7 +361,7 @@ module.exports = {
           engine.physicalSide(e.inst));   // Styx 28.9.: Zeichen-Seite, nicht Kontrolleur
 
         if (istTrue) await engine.actionDealTrueDamage(e.source, johannaHero, redirected, { type: e.type || 'other' });
-        else await engine.actionDealDamage(e.source, johannaHero, redirected, e.type || 'normal');
+        else await engine.actionDealDamage(e.source, johannaHero, redirected, e.type || 'normal', { ohneZuschlag: true });
         break;
       }
     },
@@ -381,7 +383,7 @@ module.exports = {
       if (!inst) return;
       const ownerPs = engine.gs.players[inst.owner];
       const johannaHero = ctx.attachedHero ?? ownerPs?.heroes?.[inst.heroIdx];
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -398,7 +400,7 @@ module.exports = {
       // removals don't change her active/inactive state).
       if (ctx.target !== johannaHero) return;
       if (!['frozen', 'stunned', 'negated'].includes(ctx.status)) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -416,7 +418,7 @@ module.exports = {
       const johannaHero = ctx.attachedHero ?? ownerPs?.heroes?.[inst.heroIdx];
       if (!johannaHero) return;
       if (ctx.target !== johannaHero) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -435,7 +437,7 @@ module.exports = {
       // Kontrolle wechselt mit der Wiederbelebung — gereinigt wird erst in
       // `onTakeControl`, fuer den neuen Kontrolleur.
       if (johannaHero._uebernahmeNachWiederbelebung != null) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, ctx.cardOwner, johannaHero);
     },
 
@@ -450,7 +452,7 @@ module.exports = {
       if (!inst || !istHeldenTraeger(inst)) return;
       const johannaHero = ctx.attachedHero ?? engine.gs.players[inst.owner]?.heroes?.[inst.heroIdx];
       if (!johannaHero || ctx.targetHero !== johannaHero) return;
-      if (!_johannaActive(johannaHero)) return;
+      if (!_johannaActive(engine, johannaHero)) return;
       await _cleanseAllies(engine, engine.heroSideOf(inst.owner, johannaHero), johannaHero);
     },
   },

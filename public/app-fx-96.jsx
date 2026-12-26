@@ -100,6 +100,8 @@
     applaus: ['Y.....Y', '.Y.H.Y.', '..HHH..', '.HHHHH.', '.HHHHh.', '..HhH..', '...h...'],
     // rote Blüte mit gelber Mitte auf grünem Stiel (Bloom Counter der Heirloom Flowers)
     bluete: ['.RR.RR.', 'RhRRRRR', 'RRRyRRd', 'RRRRRdd', '.RRRdd.', '...G...', '..GG...'],
+    // Ameisenei mit Glanz (Brutmarker der Mut-Ants)
+    brut: ['..WWW..', '.WhYYd.', '.hYYYd.', 'hYYoYYd', 'YYoYoYd', '.YYYYd.', '..ddd..'],
   };
   const P_BOMBE = { Y: '#ffdd00', W: '#ffffff', o: '#c5b7a0', h: '#ff8566' };
   /** Zählerarten: Symbol, Farbpalette des Symbols, Artfarben (d dunkel / b Grund / h hell), Modus, Schwelle, Klang-Akzent, eigene Animation */
@@ -135,16 +137,18 @@
     applaus: { sym: 'applaus', pal: { Y: '#ffdd00', H: '#ffb91a', h: '#be680e' }, f: { d: '#aa5300', b: '#ffb91a', h: '#fbe181' }, eigeneFx: true },
     bluete: { sym: 'bluete', pal: { R: '#e73b41', h: '#f0bfbc', d: '#c0141c', y: '#ffe469', G: '#5b9438' }, f: { d: '#780014', b: '#e73b41', h: '#f0bfbc' }, modus: 'schwelle', schwelle: 4,
       akzent: [['pull_sparkle', { rate: 1.2, volume: 0.3, delay: 20 }]] },
+    brut: { sym: 'brut', pal: { W: '#fff8e8', h: '#fff196', Y: '#fad54a', d: '#c68206', o: '#8b5b04' }, f: { d: '#8b5b04', b: '#fad54a', h: '#fff196' },
+      akzent: [['pull_sparkle', { rate: 1.0, volume: 0.3, delay: 20 }]] },
     doom: { sym: 'schaedel', pal: { W: '#fff8e8', w: '#c5b7a0', o: '#ff1a1a' }, f: { d: '#b21a29', b: '#ff1a1a', h: '#ff8566' }, modus: 'schwelle', schwelle: 20, keinTick: true },
   };
   /** Zählerfelder an Kreaturen/Equips (`creatureCounters[cKey]`) bzw. Helden → Art */
   const FELDER_KREATUR = {
     bunnyBombCounter: 'bunny', bombCounters: 'bombe', skullCounter: 'schaedel', demonCounter: 'daemon', headCounter: 'hydra',
-    pythiaCounters: 'kugel', changeCounter: 'stern', balance: 'waage', luck: 'klee', preserve: 'schloss', applause: 'applaus', bloomCounter: 'bluete',
+    pythiaCounters: 'kugel', changeCounter: 'stern', balance: 'waage', luck: 'klee', preserve: 'schloss', applause: 'applaus', bloomCounter: 'bluete', incubationCounter: 'brut',
   };
   const FELDER_HELD = {
     _luckCounter: 'klee', deepseaCounters: 'tropfen', _timeCounters: 'sanduhr', _divinityCounters: 'anch', _pseudoniaAbsorbiert: 'zahn',
-    _evolutionCounters: 'helix', _investCounters: 'muenze', _preyCounters: 'skorpion', _changeCounters: 'stern', _moniaLadungen: 'schutz',
+    _evolutionCounters: 'helix', _investCounters: 'muenze', _preyCounters: 'skorpion', _changeCounters: 'stern', _moniaLadungen: 'schutz', _incubationCounters: 'brut',
   };
 
   // ── Pixelschriften ──
@@ -393,6 +397,11 @@
           out['h:' + pi + ':' + i + ':' + feld] = { art: FELDER_HELD[feld], feld, n: Math.max(0, v), traeger: pi + '-' + i + '|' + h.name };
         }
       }));
+      // Change Counters auf Areas (`a:<seite>-<platz>`) und offenen Surprises (`x:<seite>-<held>`)
+      for (const z of (gs && gs.zonenZaehler) || []) {
+        const ort = z.zone === 'area' ? 'a:' + z.seite + '-' + z.platz : 'x:' + z.seite + '-' + z.heroIdx;
+        out[ort + ':changeCounter'] = { art: 'stern', feld: 'changeCounter', n: z.n, traeger: ort };
+      }
       const sx = gs && gs.styxReviveCounter;
       if (sx && typeof sx.count === 'number') out.styx = { art: 'geist', feld: 'styx', n: sx.count, traeger: 'styx' };
     } catch (e) { /* leer */ }

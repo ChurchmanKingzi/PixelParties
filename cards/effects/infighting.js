@@ -43,6 +43,7 @@
 const { loadCardEffect } = require('./_loader');
 const { hasCardType, getCleansableStatuses } = require('./_hooks');
 const { anyName } = require('./_alias-name');
+const { kopienVon, nurKopien } = require('./_alice-shared');
 
 const CARD_NAME = 'Infighting';
 
@@ -68,6 +69,7 @@ const WIRKUNGEN = {
   'Metal Harpyformer': ALLE, 'Phatnir, Prototype of Coolness': ALLE, 'Pollution Piranha': ALLE, 'Rap Harpyformer': ALLE, 'Red Dragoneer': ALLE,
   'Sarcophagus of Sealed Magic': ALLE, 'Skeleton Archer': ALLE, 'Steam Dwarf Exterminator': ALLE, 'Suspicious Monster': ALLE, 'Zira Racer': ALLE,
   // ── „choose a different target / a target you control / another Creature you control" ──
+  'Mut-Ant Royal Guard': ALLE, 'Neurotoxic Mut-Ant': ALLE,   // „a target" / „any target on the board"
   'Skeleton Healer': ALLE, 'Ballad Harpyformer': ALLE, 'Steam Dwarf Brewer': ALLE,
   // ── eigentlich nur gegnerische Ziele: Seitenbeschränkung ausgesetzt (s. Kopf) ──
   'Fruit Bat, Nosferapple': ALLE, 'Gigantisaur Ankylos': ALLE, 'Skeleton Reaper': ALLE,
@@ -128,8 +130,7 @@ function kandidaten(engine, inst, pi) {
   if (!pred) return [];
   const besitzer = engine.kontrolleurVon(inst);
   const out = [];
-  for (const t of engine.getCreatureTargets(besitzer)) {
-    const k = t.cardInstance;
+  for (const { t, k } of engine.getCreatureTargets(besitzer).flatMap(t => kopienVon(engine, t).map(k => ({ t, k })))) {   // je Kopie: auch eine gleichnamige Creature in derselben Zone (Alice) ist eine andere
     if (!k || k.id === inst.id || k.zone !== 'support' || k.faceDown) continue;
     try { if (engine.isOmniImmune(k, besitzer)) continue; } catch { /* ignore */ }
     let ok = false;
@@ -156,9 +157,9 @@ function geeignet(engine, pi, inst) {
 function geeigneteKreaturen(engine, pi) {
   const out = [];
   for (const oi of engine.opponentsOf(pi)) {
-    for (const t of engine.getCreatureTargets(oi)) if (geeignet(engine, pi, t.cardInstance)) out.push(t.cardInstance);
+    for (const t of engine.getCreatureTargets(oi)) for (const k of kopienVon(engine, t)) if (geeignet(engine, pi, k)) out.push(k);
   }
-  return out;
+  return engine.kreaturenNachSpott(out, pi, CARD_NAME);   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 module.exports = {
@@ -170,7 +171,7 @@ module.exports = {
   /** Grau, solange keine gegnerische Creature einen aktiven Effekt hat, der eine andere Creature desselben Spielers wählen kann. */
   spellPlayCondition(gs, pi, engine) {
     if (!engine) return true;
-    return geeigneteKreaturen(engine, pi).length > 0;
+    return geeigneteKreaturen(engine, pi).some(k => !engine.isOmniImmune(k, { name: CARD_NAME, owner: pi }, { sourceOwner: pi }) && engine.kreaturWaehlbarMit(k, pi, CARD_NAME));   // „unaffected by all Spells", Thicket & Co.
   },
 
   hooks: {
@@ -192,7 +193,7 @@ module.exports = {
         confirmLabel: '⚔️ Infight!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        condition: (t) => geeignet(engine, pi, t.cardInstance),
+        condition: (t) => nurKopien(engine, t, i => geeignet(engine, pi, i)),
       });
       if (!target) { gs._spellCancelled = true; return; }
       const inst = target.cardInstance || engine.cardInstances.find(c =>

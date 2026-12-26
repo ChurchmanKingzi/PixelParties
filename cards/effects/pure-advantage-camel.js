@@ -25,12 +25,15 @@ module.exports = {
   surpriseTrigger: (gs, ownerIdx, heroIdx, drawInfo, engine) => {
     // Only trigger on opponent draws
     if (drawInfo.drawingPlayer === ownerIdx) return false;
-    // Not during resource phase
-    if (drawInfo.phase === 1) return false; // PHASES.RESOURCE = 1
+    // „outside THEIR Resource Phase": nur die des Ziehenden zählt nicht (zieht er in meiner mit, löst das Kamel aus)
+    if (engine.inEigenerResourcePhase(drawInfo.drawingPlayer)) return false;
     // Must have drawn at least 1 card
     if ((drawInfo.count || 0) < 1) return false;
     return true;
   },
+
+  /** Cute Spider löscht es danach: ohne Ziehen geschähe nichts (Entscheidung 236, Spielgestalter 26.12.2026). */
+  canTelekinesisActivate: (engine, pi, nutzer, opts = {}) => !opts.ausAblage || !require('./_draw-block-shared').drawBlockedFor(engine, pi, 1),
 
   /**
    * On activation: draw a card for the owner (NOT an onSummon — this is

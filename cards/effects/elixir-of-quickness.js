@@ -85,9 +85,7 @@ module.exports = {
       } else {
         engine.takeFromPileSync(ps, 'hand', handIdx);
         // Untrack the hand inst so post-splice scans don't re-find it.
-        const inst = engine.cardInstances.find(c =>
-          c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME
-        );
+        const inst = engine.entnommeneHandinstanz(pi, CARD_NAME);
         if (inst) engine._untrackCard(inst.id);
         engine.legeInStapel(engine.handKartenBesitzerPs(ps, CARD_NAME), 'deleted', CARD_NAME);   // W3/W5a: Stapel des permanenten Besitzers
       }

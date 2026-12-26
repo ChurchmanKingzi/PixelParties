@@ -9,7 +9,7 @@
 //  Umsetzung
 //  ─────────
 //  • On-Summon (`onPlay`; auch beim Platzieren, „place" ist eine Form von „summon"). BEIDE Spieler wählen einen LEBENDEN Helden, den sie kontrollieren (auch einen
-//    geliehenen). Keine Abbrechbarkeit (die Karte ist beschworen). Hat ein Spieler nur einen Kandidaten, entfällt seine Frage.
+//    geliehenen; auch White Sacrificial Bull, Entscheidung 234, Spielgestalter 26.12.2026). Keine Abbrechbarkeit (die Karte ist beschworen). Hat ein Spieler nur einen Kandidaten, entfällt seine Frage.
 //  • „Simultaneously" = GEHEIME Wahl: beide Zielwahlen laufen mit `geheimeWahl` (der Server gibt die Markierung nicht weiter, kein Spieler sieht die Wahl des anderen),
 //    erst danach wird aufgedeckt. Der Beschwörer wählt zuerst, die Reihenfolge ist wegen der Verdecktheit nicht beobachtbar. Es gibt (noch) keine echte parallele
 //    Doppel-Abfrage in der Engine (`gs.effectPrompt` ist einzeln).
@@ -25,26 +25,28 @@
 
 const { CARD_NAME, eingesetzt, kandidaten, verknuepfe } = require('./_soulmates-shared');
 
+const { ort } = require('./_held-kreatur-shared');
+
 const LINK_MS = 1500;   // Länge von `pink_hearts` (Little Lytas Herzen, app-board.jsx) — der Effekt wartet, bis sie verflogen sind
 
 /** Heldenwahl eines Spielers (geheim); ein einziger Kandidat wird ohne Frage genommen. */
 async function waehle(engine, chooser, liste, beschreibung) {
   if (liste.length === 1) return liste[0];
-  const ziele = liste.map(k => ({ id: `hero-${k.side}-${k.heroIdx}`, type: 'hero', owner: k.side, heroIdx: k.heroIdx, cardName: k.hero.name }));
+  const ziele = liste.map(k => k.inst ? engine.kreaturZiel(k.inst) : ({ id: `hero-${k.side}-${k.heroIdx}`, type: 'hero', owner: k.side, heroIdx: k.heroIdx, cardName: k.hero.name }));
   const picked = await engine.promptEffectTarget(chooser, ziele, {
     maxTotal: 1,
     title: CARD_NAME,
     description: beschreibung,
     confirmLabel: '💕 Soulmates!',
     confirmClass: 'btn-danger',
-    cancellable: false,          // die Karte ist beschworen; ein Abbruch nach der Wahl des anderen wäre ein Blick auf sie
+    cancellable: false,          // pflichtwahl: die Karte ist beschworen; ein Abbruch nach der Wahl des anderen wäre ein Blick auf sie
     exclusiveTypes: true,
     maxPerType: { hero: 1 },
     geheimeWahl: true,           // „simultaneously": der andere Spieler sieht nichts (keine Zielmarken)
     _soulmates: true,
   });
   const id = Array.isArray(picked) ? picked[0] : null;
-  return liste.find(k => `hero-${k.side}-${k.heroIdx}` === id) || liste[0];
+  return liste[Math.max(0, ziele.findIndex(z => z.id === id))];
 }
 
 module.exports = {
@@ -74,7 +76,8 @@ module.exports = {
       const wahlB = await waehle(engine, oi, seine,
         `${ps.username} summoned Hook-Up Haunting. Choose a Hero you control. It will be the Soulmate of the Hero ${ps.username} chooses at the same time — neither of you sees the other's choice.`);
       // Zwischen Wahl und Aufdecken kann sich etwas geändert haben (Reaktion): beide müssen noch leben.
-      if ((wahlA.hero.hp || 0) <= 0 || (wahlB.hero.hp || 0) <= 0 || eingesetzt(gs)
+      const weg = (w) => w.inst ? w.inst.zone !== 'support' || engine.kreaturImAbgang(w.inst) : (w.hero.hp || 0) <= 0;
+      if (weg(wahlA) || weg(wahlB) || eingesetzt(gs)
           || gs.firstTurnProtectedPlayer === pi || gs.firstTurnProtectedPlayer === oi) {
         engine.log('hook_up_haunting_fizzle', { player: ps.username, reason: 'hero_gone' });
         return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { playerIdx: pi, grund: 'no_target' });
@@ -82,14 +85,14 @@ module.exports = {
 
       verknuepfe(engine, wahlA, wahlB, pi);
       engine.log('soulmates_linked', {
-        player: ps.username, hero: wahlA.hero.name, opponent: ops.username, opponentHero: wahlB.hero.name,
+        player: ps.username, hero: (wahlA.hero || wahlA.inst).name, opponent: ops.username, opponentHero: (wahlB.hero || wahlB.inst).name,
       });
       if (!engine._fastMode && !engine._inMctsSim) {
-        engine._broadcastEvent('play_zone_animation', { type: 'pink_hearts', owner: wahlA.side, heroIdx: wahlA.heroIdx, zoneSlot: -1 });
-        engine._broadcastEvent('play_zone_animation', { type: 'pink_hearts', owner: wahlB.side, heroIdx: wahlB.heroIdx, zoneSlot: -1 });
+        for (const w of [wahlA, wahlB]) engine._broadcastEvent('play_zone_animation', { type: 'pink_hearts', ...(w.inst ? ort(engine, w.inst) : { owner: w.side, heroIdx: w.heroIdx, zoneSlot: -1 }) });
       }
       engine.sync();
       if (!engine._fastMode && !engine._inMctsSim) await engine._delay(LINK_MS);
+      for (const w of [wahlA, wahlB]) if (w.hero) await engine._meldeGegnerWirkung(w.hero, pi, CARD_NAME);   // verbunden = „affected" (Entscheidung 227)
     },
   },
 
@@ -106,6 +109,7 @@ module.exports = {
     let heroWert = null;
     try { heroWert = require('./_cpu').cpuHeroWert; } catch { /* Rückfall unten */ }
     const wert = (t) => {
+      if (t.type !== 'hero') return (t.cardInstance ? engine.creatureCurrentHp(t.cardInstance) : 0) / 100;   // White Sacrificial Bull
       const v = heroWert ? heroWert(engine, t.owner, t.heroIdx) : null;
       if (v != null) return v;
       const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];

@@ -61,11 +61,11 @@ function summonableZones(engine, pi) {
 function darfUeberHeld(engine, pi, feld, hi) {
   // W13 (Al, A2): dieselbe Prüfung wie jede Beschwörung (`canHeroSummon`): Frozen/Stunned/Webbed/Bound sperren, `negated` nicht.
   if (feld === pi) return engine._canHeroActivateSurprise(pi, hi, CARD_NAME) && !engine.gs.players[pi]?.heroes?.[hi]?.statuses?.bound;
-  if (engine._reaktionGesperrt(pi)) return false;
+  if (engine._reaktionGesperrt(pi, CARD_NAME)) return false;
   const hero = engine.gs.players[feld]?.heroes?.[hi];
   if (!hero?.name || hero.hp <= 0) return false;
   const st = hero.statuses || {};
-  if (st.frozen || st.stunned || st.webbed || st.bound) return false;   // W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
+  if (st.frozen || st.stunned || st.webbed || st.bound || st.berserked) return false;   // W13 (Al, A2): `negated` sperrt nicht mehr (harte Form: Stufe über `heroMeetsLevelReq`)
   return engine.heroMeetsLevelReq(feld, hi, engine._getCardDB()[CARD_NAME], { levelSourcePi: pi });
 }
 
@@ -105,6 +105,7 @@ async function reagiereAufTod(ctx, opferName) {
     title: CARD_NAME,
     message: `${opferName} was defeated! Summon ${CARD_NAME} from your hand? Your opponent can't choose your other Creatures while it stands.`,
     showCard: CARD_NAME,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
     confirmLabel: '🛡️ Summon!',
     cancelLabel: 'No',
     cancellable: true,
@@ -177,6 +178,7 @@ function setzeSchutzschirm(engine, inst) {
 
 module.exports = {
   activeIn: ['hand', 'support'],
+  bypassStatusFilterOnPlay: true,   // Dauerstempel, siehe `onPlay`
   reactFromCreation: true,   // 11.11.: Hook-Reaktion aus der Hand gilt auch aus Crestinas Vorrat (Extra-Hand)
 
   // ★ v1292: Wiederbelebung OHNE Hooks (Zombified Assault, Extra Life,
@@ -244,6 +246,10 @@ module.exports = {
       if (ctx.enteringCard?.id !== ctx.card.id) return;
       if (ctx.toZone !== 'support') return;
       setzeSchutzschirm(ctx._engine, ctx.card);
+    },
+    // Negiert gelegt (Omikron, Necromancy) fällt `onCardEnterZone` aus: der Dauerstempel kommt hier, der Leser (`isCardPassiveDormant`) lässt ihn bis zum Ende der Negation ruhen.
+    onPlay: (ctx) => {
+      if (ctx.playedCard?.id === ctx.card.id && ctx.card.zone === 'support') setzeSchutzschirm(ctx._engine, ctx.card);
     },
 
     // ── Ablauf: am Ende des EIGENEN Zuges besiegt ────────────────────

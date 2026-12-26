@@ -28,11 +28,16 @@
 //  Mehrere Kaninchen am selben Helden wirken einzeln (+50 je Kaninchen). Steht das Kaninchen still (Frost/Betäubung/Negation), ruht der Bonus (Hook-Filter).
 // ═══════════════════════════════════════════
 
+const { schadenKommt } = require('./_hooks');
+const { loadCardEffect } = require('./_loader');
 const { companionGlow } = require('./_bonded-companions-shared');
 
 const CARD_NAME = 'Cheering Rabbit';
 const BONUS = 50;
 const KEIN_WURF_SCHADEN = new Set(['status', 'burn', 'poison', 'recoil', 'bleed']);
+
+/** Fällt der Hero im selben Schlag (Cataclysm), zählt er für dessen restliche Schadensberechnung noch: alle Ziele werden gleichzeitig getroffen. */
+const imSpiel = (ctx, hero) => !!hero?.name && (hero.hp > 0 || ctx._engine.heldTodAufgeschoben(hero));
 
 /** Das Kaninchen leuchtet einmal je Wurf auf (nicht je Treffer). */
 function anzeigen(ctx, wurf) {
@@ -66,11 +71,24 @@ function ersterWurf(ctx, quelle, typ, hero) {
 module.exports = {
   activeIn: ['support'],
 
+  /** Schadensvorschau der Zielwahl: läuft gerade der erste Attack/Spell-Wurf des Heroes in diesem Zug? */
+  estimateDamageBonus(engine, seite, heroIdx, baseDamage, damageType, opts, inst) {
+    const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+    const wurf = engine.laufenderWurf(seite, heroIdx);
+    if (!hero?.name || damageType === 'creature') return baseDamage;
+    // Effekt, der als Attack/Spell ZÄHLT (Bamboo Staff, Broghan, Alice …): sein Wurf beginnt erst nach der Zielwahl — er wird der erste, wenn der Hero diesen Zug noch keinen hatte und keiner läuft.
+    const sk = opts?.quelle && loadCardEffect(opts.quelle.name || opts.quelle);
+    if (sk?.treatedAsAttack || sk?.treatedAsSpell) return baseDamage + (!wurf && engine.heldWuerfeDiesenZug(hero) === 0 ? BONUS : 0);
+    if (!wurf) return baseDamage;
+    const quelle = { name: wurf.name, owner: seite, heroIdx, _heroAttackSource: true };
+    return baseDamage + (ersterWurf({ _engine: engine, card: inst, cardHeroOwner: seite, cardHeroIdx: heroIdx }, quelle, damageType, hero) ? BONUS : 0);
+  },
+
   hooks: {
     beforeDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!hero?.name || !(hero.hp > 0) || !(ctx.amount > 0)) return;
+      if (!imSpiel(ctx, hero) || !schadenKommt(ctx)) return;
       if (ctx.target === hero) return;                                  // Rückstoß/Selbstschaden: kein Schaden, „den der Held austeilt"
       const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
       if (!wurf) return;
@@ -82,7 +100,7 @@ module.exports = {
     beforeTrueDamage: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!hero?.name || !(hero.hp > 0) || !(ctx.amount > 0)) return;
+      if (!imSpiel(ctx, hero) || !schadenKommt(ctx)) return;
       if (ctx.target === hero) return;
       const wurf = ersterWurf(ctx, ctx.source, ctx.type, hero);
       if (!wurf) return;
@@ -93,9 +111,9 @@ module.exports = {
     beforeCreatureDamageBatch: (ctx) => {
       if (ctx.cardZone !== 'support') return;
       const hero = ctx.attachedHero;
-      if (!hero?.name || !(hero.hp > 0)) return;
+      if (!imSpiel(ctx, hero)) return;
       for (const e of (ctx.entries || [])) {
-        if (e.cancelled || !(e.amount > 0)) continue;
+        if (e.cancelled || !schadenKommt(e)) continue;
         const wurf = ersterWurf(ctx, e.source, e.type, hero);
         if (!wurf) continue;
         e.modifyAmount(BONUS);

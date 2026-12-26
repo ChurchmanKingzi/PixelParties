@@ -41,12 +41,12 @@ function checkArthorAscension(engine, pi, heroIdx, excludeInstId) {
 
   const hasSword = engine.cardInstances.some(c =>
     c.id !== excludeInstId &&
-    c.owner === actualOwner && c.zone === 'support' && !c.faceDown &&
+    c.zone === 'support' && engine.physicalSide(c) === actualOwner && !c.faceDown &&
     c.heroIdx === heroIdx && c.name === SWORD_NAME,
   );
   const hasCircle = engine.cardInstances.some(c =>
     c.id !== excludeInstId &&
-    c.owner === actualOwner && c.zone === 'support' && !c.faceDown &&
+    c.zone === 'support' && engine.physicalSide(c) === actualOwner && !c.faceDown &&
     c.heroIdx === heroIdx && c.name === CIRCLE_NAME,
   );
 

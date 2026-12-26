@@ -111,12 +111,20 @@ function canSummonDemon(ctx) {
 // Hydrogen Demon — Freeze an opponent Hero for 1 turn.
 async function bonusFreezeOppHero(ctx, engine, pi) {
   const target = await ctx.promptDamageTarget({
-    side: 'enemy', types: ['hero'], damageType: 'status',
+    side: 'enemy', types: ['hero'], heldKreaturen: true, damageType: 'status',   // White Sacrificial Bull (Entscheidung 152)
     title: 'Hydrogen Demon',
     description: 'Freeze an opponent Hero for 1 turn.',
     confirmLabel: '❄️ Freeze!', confirmClass: 'btn-info', cancellable: true,
   });
-  if (!target || target.type !== 'hero') return;
+  if (!target) return;
+  if (target.cardInstance) {
+    engine._broadcastEvent('play_zone_animation', { type: 'freeze', owner: target.owner, heroIdx: target.heroIdx, zoneSlot: target.slotIdx });
+    await engine._delay(300);
+    await engine.applyCreatureStatus(target.cardInstance, 'frozen', { duration: 1, appliedBy: pi, sourceOwner: pi, source: 'Hydrogen Demon' });
+    engine.log('hydrogen_demon_freeze', { target: target.cardName });
+    return;
+  }
+  if (target.type !== 'hero') return;
   const hero = engine.gs.players[target.owner]?.heroes?.[target.heroIdx];
   if (!hero?.name || hero.hp <= 0) return;
   if (hero.statuses?.immune || hero.statuses?.freeze_immune) return;
@@ -458,7 +466,7 @@ function buildDemonHooks(cardName) {
           successor, seite, death.heroIdx, death.zoneSlot,
           {
             source: cardName,
-            isPlacement: true,
+            isPlacement: true, festeZone: true,
             ...(seite !== pi ? { controller: pi } : {}),
             hookExtras: engine.deckHookExtras({ _summonedByDemon: cardName, _placedByCyclingDemon: true }),   // v1393
           },

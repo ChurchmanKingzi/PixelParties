@@ -53,7 +53,6 @@
 //    (`forbidden_zone_overlay`).
 // ═══════════════════════════════════════════
 
-const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Forbidden Zone';
 const DAMAGE    = 50;
@@ -86,7 +85,6 @@ module.exports = {
 
       // ── Step 2: snapshot opp targets BEFORE any damage so on-death
       //         cascades don't shorten the list mid-iteration. ──
-      const cardDB = engine._getCardDB();
       const heroTargets = [];
       // Kontrolle statt Seite (Styx 28.9.) — „all targets your opponent
       // controls"; `owner` = physische Spalte des Helden.
@@ -98,8 +96,7 @@ module.exports = {
       for (const inst of engine.cardInstances) {
         if ((inst.controller ?? inst.owner) !== oppIdx || inst.zone !== 'support') continue;   // Kontrolle statt Seite
         if (inst.faceDown) continue;
-        const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-        if (!cd || !hasCardType(cd, 'Creature')) continue;
+        if (!engine.istTarget(inst)) continue;
         creatureTargetIds.push(inst.id);
       }
 
@@ -124,15 +121,6 @@ module.exports = {
         const inst = engine.cardInstances.find(c => c.id === id);
         if (inst && inst.zone === 'support') ziele.push({ type: 'creature', inst });
       }
-      // „…and all associated effects": wo der Schaden vollständig verpufft (Spectral Armor,
-      // Anti Magic …), entfällt auch der Zusatz — erkannt am unveränderten HP-Stand.
-      // Nie getroffene Kreaturen haben noch kein `currentHp` — Rueckfall auf die gedruckten HP (S02-09)
-      const kreaturHp = (inst) => inst.counters?.currentHp ?? (engine.getEffectiveCardData(inst) || cardDB[inst.name])?.hp ?? 0;
-      const hpVorher = new Map();
-      for (const z of ziele) {
-        if (z.type === 'hero') hpVorher.set(`h${z.owner}-${z.heroIdx}`, gs.players[z.owner]?.heroes?.[z.heroIdx]?.hp);
-        else hpVorher.set(`c${z.inst.id}`, kreaturHp(z.inst));
-      }
       const res = await engine.dealDamageToTargets({ ...quelle, cardInstance: ctx.card }, ziele, {
         damage: DAMAGE, damageType: 'decay_spell', sourceName: CARD_NAME,
         istFlaeche: true, hitDelay: 0,
@@ -150,24 +138,16 @@ module.exports = {
           });
           await engine._delay(ANIM_TREFFER_MS);
         },
-        wirkung: async () => {
-          for (const z of ziele) {
-            if (z.type === 'hero') {
-              const hero = gs.players[z.owner]?.heroes?.[z.heroIdx];
-              if (!hero || hero.hp <= 0) continue;
-              if (!(hero.hp < hpVorher.get(`h${z.owner}-${z.heroIdx}`))) continue;   // Schaden verpufft
-              await engine.addHeroStatus(z.owner, z.heroIdx, 'bound', {
-                appliedBy: pi, expiresAtTurn, expiresForPlayer, _skipReactionCheck: true,
-              });
-            } else {
-              const stillOn = engine.cardInstances.find(c => c.id === z.inst.id);
-              const hpJetzt = stillOn ? kreaturHp(stillOn) : 0;
-              if (!stillOn || stillOn.zone !== 'support' || hpJetzt <= 0) continue;
-              if (!(hpJetzt < hpVorher.get(`c${z.inst.id}`))) continue;           // Schaden verpufft
-              if (!engine.canApplyCreatureStatus(stillOn, 'negated')) continue;
-              await engine.actionNegateCreature(stillOn, CARD_NAME, { expiresAtTurn, expiresForPlayer, cleansable: true });   // „This counts as a negative status effect."
-            }
+        // Die Sperre gilt VOR den Schadens-Auslösern des Ziels (Entscheidungen 71, 81); „… and all associated effects": wo der Schaden verpufft (Spectral Armor, Anti Magic …), entfällt auch sie.
+        nachTreffer: async (inst, eintrag) => {
+          if (!(eintrag.realDealt > 0)) return;
+          if (inst.zone === undefined) {
+            const o = engine._heldOrt(inst);
+            if (o) await engine.addHeroStatus(o.owner, o.heroIdx, 'bound', { appliedBy: pi, expiresAtTurn, expiresForPlayer, _skipReactionCheck: true });
+            return;
           }
+          if (!engine.canApplyCreatureStatus(inst, 'negated')) return;
+          await engine.actionNegateCreature(inst, CARD_NAME, { expiresAtTurn, expiresForPlayer, cleansable: true });   // „This counts as a negative status effect."
         },
       });
       if (res?.cancelled) return;

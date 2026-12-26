@@ -195,7 +195,7 @@ function equipPlaetze(engine, pi, name, sk) {
   const ps = gs.players[seite];
   const out = [];
   for (let hi = 0; hi < (ps?.heroes || []).length; hi++) {
-    if (!heroCanBeEquipped(ps.heroes[hi]) || !offen(seite, hi)) continue;
+    if (!heroCanBeEquipped(ps.heroes[hi]) || !offen(seite, hi) || engine.heldUnwaehlbar(seite, hi)) continue;
     if (!engine.canEquipCardToHero(name, seite, hi, { kartenBesitzer: pi, kontrolleur: engine.heroSideOf(seite, ps.heroes[hi]) })) continue;
     // Darion: ein Held mit Equip-Stapel nimmt die kopierte Ausruestung NUR im Stapel auf (kein weiterer Platz, keine freie Zone noetig).
     const stapel = engine.equipPflichtPlatz(seite, hi, name);
@@ -267,6 +267,7 @@ function pruefeKandidat(engine, gs, ps, pi, cardDB, n) {
     if (!cd || !hasCardType(cd, 'Artifact')) return false;
     const sk = loadCardEffect(n);
     if (!sk) return false;
+    const sub = String(cd.subtype || '').toLowerCase();
 
     // Einmal pro Spiel bereits verbraucht (Doomsday Bomb).
     if (sk.oncePerGame && ps._oncePerGameUsed?.has(sk.oncePerGameKey || n)) return false;
@@ -276,9 +277,11 @@ function pruefeKandidat(engine, gs, ps, pi, cardDB, n) {
     // in eine unbezahlbare Kopie laufen zu lassen. (Im Archetyp
     // derzeit keine.)
     if (sk.manualGoldCost) return false;
+    // Dieselben Sperren wie beim Ausspielen der kopierten Karte selbst (Siege, Hand-, Zieh- und Stapelsperre): ihr Preis fiele an, ohne dass etwas kommt
+    if ((sk.blockedByHandLock && ps.handLocked) || (sk.blockedByDrawLock && ps.drawLocked) || (sk.blockedByPileLock && engine.isPileLockedFor(pi))
+        || engine._cardBlockedBySearchLock(sk, cd, ps, pi) || engine.zurueckmischAktivierungGesperrt(pi, sub === 'equipment' ? null : sk)) return false;
     if (!engine.canAffordGold(pi, kopierKosten(engine, pi, n), n)) return false;
 
-    const sub = String(cd.subtype || '').toLowerCase();
     if (sub === 'equipment') return equipPlaetze(engine, pi, n, sk).length > 0;
 
     // Reaktionen lösen sich nicht von selbst aus (Escape Device).
@@ -431,6 +434,7 @@ module.exports = {
     try {
       // „You can only play 1 … per turn" — harte Sperre je Spieler.
       if (gs.hoptUsed?.[`${HOPT_KEY}:${pi}`] === gs.turn) return false;
+      if (engine.zurueckmischAktivierungGesperrt(pi, module.exports)) return false;   // Distracting Crystal: kein Zurückmischen aus der Ablage
       // ★ Und Als Filterregel: gibt es nichts sinnvoll Kopierbares, ist
       //   die Karte nicht aktivierbar.
       return kopierbareNamen(engine, pi).length > 0;
@@ -515,7 +519,11 @@ module.exports = {
     gs._forcedCommitPlayer = pi;
     let boardInst = null;
     try {
-      if (kosten > 0) await engine._payCardCost(pi, kosten, { cardName: gewaehlt });
+      if (kosten > 0) {
+        const plaetze = istEquip ? equipPlaetze(engine, pi, gewaehlt, sk) : [];   // die Zone wählt der Spieler erst nach dem Bezahlen: gibt es nur eine, ist sie schon vergeben (Criminal Monkee)
+        const zahlen = () => engine._payCardCost(pi, kosten, { cardName: gewaehlt });
+        await (plaetze.length === 1 ? engine.mitReservierterZone(plaetze[0].owner, plaetze[0].heroIdx, plaetze[0].slotIdx, zahlen) : zahlen());
+      }
 
       if (istEquip) {
         boardInst = await legeAlsAusruestungAn(engine, pi, gewaehlt, sk);
@@ -539,16 +547,9 @@ module.exports = {
     // `nimmIdentitaetAn` schon eingetragen; wirksam wird er in dem
     // Moment, in dem der Server den Namen in die Ablage schiebt.
     if (!boardInst) {
-      const inst = handInstanz(engine, pi);
-      if (inst) {
-        // Wie Ladder to the Sky: der Server schiebt den Namen in die
-        // Ablage, die INSTANZ muss man selbst umzonen, sonst fällt sie
-        // aus dem Hook-Filter.
-        inst.zone = 'discard';
-        inst.heroIdx = -1;
-        inst.zoneSlot = -1;
-        nimmIdentitaetAn(engine, inst, gewaehlt, false);
-      }
+      // Der Server schiebt nur den NAMEN in die Ablage; die INSTANZ dieser Kopie (nicht einer gleichnamigen, evtl. gestohlenen) geht mit der Identität dorthin.
+      const inst = engine.aufloesendeInstanzInDieAblage(pi, CARD_NAME) || handInstanz(engine, pi);
+      if (inst) nimmIdentitaetAn(engine, inst, gewaehlt, false);
     }
 
     engine.sync();

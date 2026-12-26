@@ -73,7 +73,7 @@ async function handLauf(weg, herkunft) {
   const NAME = weg === 'spielen' ? 'Heal' : 'Quick Attack';
   const t = neu({ handA: [], phase: 3, abilA: { 0: ['Support Magic', 'Support Magic'] } }); t.gs.currentPhase = 3; t.gs.activePlayer = 0;
   for (let i = 0; i < 2; i++) { t.e._installHandRevealInterceptor(i); t.e._geloeschtVerfolgen(i); t.e._ablageVerfolgen?.(i); }
-  const ps = t.gs.players[0];
+  const ps = t.gs.players[0]; ps.heroes[0].hp -= 50;   // Heal braucht ein legales Ziel (Entscheidung 178)
   if (herkunft === 'eigen') { ps.hand.push(NAME); t.e._trackCard(NAME, 0, 'hand', -1, -1); }
   else { t.gs.players[1].discardPile.push(NAME); await t.e.addCardFromDiscardToHand(0, NAME, 1, { source: 'Test' }); if (herkunft === 'markiert') t.e.skulltopMarkieren(0, ps.hand.length - 1); }
   const vorher = stapel(t); echt(t);

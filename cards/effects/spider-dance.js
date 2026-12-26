@@ -33,6 +33,8 @@ const {
   isSpiderCreature,
 } = require('./_spider-shared');
 
+const { deckAusgangGesperrt } = require('./_pfad-shared');
+
 const CARD_NAME = 'Spider Dance';
 
 /** Die geschenkte Beschwörung: ein "Spider" aus der Hand mit einem beliebigen Hero. */
@@ -42,12 +44,19 @@ const beschwoerung = (engine) => ({
   skipAbilities: true,
 });
 
+/** Such-Sperre (Siege, Hand-Sperre) oder Deck-Ausgangssperre (Knight of Kings [B]). */
+const sucheGesperrt = (engine, pi) => engine._isSearchBlocked(pi) || deckAusgangGesperrt(engine, pi);
+
 module.exports = {
   // Unter einer Such-Sperre entfällt nur die Suche: spielbar ist die Karte dann, wenn die Beschwörung eines "Spider" möglich ist (Spielgestalter 22.12.2026).
+  // Ebenso, wenn die Suche nichts bringen kann (kein "Spider" auf dem Brett, keine Surprise im Deck): eine komplett nutzlose Karte ist nicht spielbar.
   blockedBySearchLock: false,
 
   spellPlayCondition(gs, pi, engine) {
-    if (!engine || !engine._isSearchBlocked(pi)) return true;
+    if (!engine) return true;
+    const db = engine._getCardDB();
+    if (!sucheGesperrt(engine, pi) && countSpiderCreaturesControlled(engine, pi) > 0
+      && (gs.players[pi]?.mainDeck || []).some(n => (db[n]?.subtype || '').toLowerCase() === 'surprise')) return true;
     if (engine._spiderDancePrueft) return false;   // die Handprüfung unten fragt jede Karte, auch Spider Dance selbst
     engine._spiderDancePrueft = true;
     try { return engine.canPerformImmediateActionAnyHero(pi, beschwoerung(engine)); } finally { engine._spiderDancePrueft = false; }
@@ -62,7 +71,7 @@ module.exports = {
       const ps = gs.players[pi];
       if (!ps) return;
       const hero = ctx.attachedHero || ps.heroes?.[heroIdx];   // Als Befund 29.9.: Brettseite des Wirkers
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || engine.wirkerBesiegt(hero)) return;
 
       // ── Step 1: Surprise deck-search (up to N different names) ──
       const N = countSpiderCreaturesControlled(engine, pi);
@@ -79,7 +88,7 @@ module.exports = {
         .sort(([a], [b]) => a.localeCompare(b))
         .map(([name, count]) => ({ name, source: 'deck', count }));
 
-      if (N > 0 && surpriseGallery.length > 0 && !engine._isSearchBlocked(pi) && !require('./_pfad-shared').deckAusgangGesperrt(engine, pi)) {
+      if (N > 0 && surpriseGallery.length > 0 && !sucheGesperrt(engine, pi)) {
         const cap = Math.min(N, surpriseGallery.length);
         const pickResult = await engine.promptGeneric(pi, {
           type: 'cardGalleryMulti',

@@ -50,6 +50,8 @@
 //    user spec.
 // ═══════════════════════════════════════════
 
+const { sonstigeStapel } = require('./_gift-anteile');
+const { jederHeldAlsAdresse, freieZonenAller, ortNachfragen } = require('./_jeder-held-shared');
 const CARD_NAME = 'Mischief Militia - Chilly Wizard';
 
 const BASE_LEVEL = 2;
@@ -60,8 +62,7 @@ const SCHOOLS = ['Decay Magic', 'Summoning Magic'];
  * zones (Performance copies on a school base count as that school).
  */
 function _combinedSchoolLevel(engine, pi, heroIdx) {
-  const ps = engine.gs.players[pi];
-  const abZones = ps?.abilityZones?.[heroIdx] || [];
+  const abZones = engine.abilityStapelNamen(pi, heroIdx);
   let total = 0;
   for (const s of SCHOOLS) total += engine.countAbilitiesForSchool(s, abZones);
   return total;
@@ -87,7 +88,7 @@ function _consumeCrossSideHint(engine, casterPi, inst) {
   if (typeof hint.ownerIdx !== 'number'
       || typeof hint.heroIdx !== 'number'
       || typeof hint.slotIdx !== 'number') return null;
-  const currentOwner = inst.controller ?? inst.owner;
+  const currentOwner = engine.physicalSide(inst);
   if (hint.ownerIdx === currentOwner
       && hint.heroIdx === inst.heroIdx
       && hint.slotIdx === inst.zoneSlot) return null;
@@ -99,6 +100,7 @@ function _consumeCrossSideHint(engine, casterPi, inst) {
   if (hint.slotIdx < 0 || hint.slotIdx >= Math.max(zones.length, 3)) return null;
   const slot = zones[hint.slotIdx];
   if (slot && slot.length > 0) return null;
+  if (engine.isSupportZoneLocked(hint.ownerIdx, hint.heroIdx, { cardName: CARD_NAME, via: 'place' })) return null;   // Tri Fecta & Co. nehmen nichts auf
   return hint;
 }
 
@@ -122,7 +124,7 @@ async function _spiegelAbgleichen(engine, inst, weg = false) {
         const traegtNoch = !weg && inst.zone === 'support' && brett === pi && inst.heroIdx === hi && !!inst.counters?.[key];
         if (traegtNoch) continue;
         const rest = key === 'poisoned' && eintrag._wizardAnteil ? (eintrag.stacks || 1) - eintrag._wizardAnteil : 0;
-        if (rest > 0) {   // eigene Poison-Stapel des Heroes bleiben, nur der Anteil des Wizards geht
+        if (rest > (eintrag.paraseedStacks || 0)) {   // eigene Poison-Stapel des Heroes bleiben, nur der Anteil des Wizards geht (reines Paraseed-Gift: `removeHeroStatus` lässt es stehen)
           eintrag.stacks = rest;
           delete eintrag._chillyWizardId; delete eintrag._wizardAnteil;
           engine.log('chilly_wizard_mirror_end', { target: heroes[hi].name, status: key, stacks: rest });
@@ -148,7 +150,7 @@ async function _uebertrage(engine, inst, statusName, opts = {}) {
   if (!hostHero?.name || hostHero.hp <= 0) return;
   const schon = hostHero.statuses?.[statusName];
   const gift = statusName === 'poisoned';
-  const soll = gift ? (inst.counters.poisonStacks || 1) : 1, ist = schon ? (gift ? (schon.stacks || 1) : 1) : 0;
+  const soll = gift ? (inst.counters.poisonStacks || 1) : 1, ist = schon ? (gift ? sonstigeStapel(schon) : 1) : 0;   // Paraseed-Stapel gehören der Paraseed und zählen hier nicht mit
   if (ist >= soll) return;   // trägt ihn schon (mindestens so hoch); solange der Wizard ihn trägt, hält ihn die Engine (`haeltStatusAmWirt`)
 
   // Über den normalen Weg (Animation, Hooks, Immunitäten); `appliedBy` = wer dem Wizard den Status gab.
@@ -162,30 +164,47 @@ async function _uebertrage(engine, inst, statusName, opts = {}) {
   });
   // Welle 10 (Q41): Spiegel an diesen Wizard binden (siehe `_spiegelAbgleichen`); eigene Poison-Stapel des Heroes bleiben seine (`_wizardAnteil` = was vom Wizard kommt).
   const jetzt = hostHero.statuses?.[statusName];
+  if (!jetzt && hostHero.statuses?.immune) (inst._spiegelVerpasst || (inst._spiegelVerpasst = new Set())).add(statusName);
   if (jetzt && typeof jetzt === 'object') {
-    const zugelegt = gift ? (jetzt.stacks || 1) - ist : 0;
+    const zugelegt = gift ? sonstigeStapel(jetzt) - ist : 0;
     if (gift && zugelegt > 0 && (ist === 0 || !jetzt._chillyWizardId || jetzt._wizardAnteil)) jetzt._wizardAnteil = (jetzt._wizardAnteil || 0) + zugelegt;
     jetzt._chillyWizardId = inst.id;
   }
   engine.log('chilly_wizard_mirror', { target: hostHero.name, status: statusName, ...(gift ? { stacks: jetzt?.stacks } : {}) });
 }
 
-/** Freie Support Zones aller lebenden Heroes beider Seiten. */
-function freieZonenAller(engine) {
-  const out = [];
-  for (let pi = 0; pi < engine.playerCount(); pi++) {
-    const ps = engine.gs.players[pi];
-    (ps?.heroes || []).forEach((h, hi) => {
-      if (!h?.name || h.hp <= 0) return;
-      for (let si = 0; si < 3; si++) if (((ps.supportZones?.[hi] || [])[si] || []).length === 0) out.push({ ownerIdx: pi, heroIdx: hi, slotIdx: si });
-    });
-  }
+/** Negative Status, die eine Creature unabhängig von ihrer Quelle als Status trägt; `negated` geht nur mit, wenn es schon übertragen war (Kosten einer eigenen Karte sind keiner). */
+const ECHTE_STATUS = ['frozen', 'stunned', 'burned', 'poisoned', 'bleeding', 'bound', 'blinded', 'webbed'];
+
+/** Status, die gerade von diesem Wizard auf einem Hero liegen. */
+function _uebertragene(engine, inst) {
+  const out = new Set();
+  for (const ps of engine.gs.players) for (const h of ps?.heroes || []) for (const [k, st] of Object.entries(h?.statuses || {})) if (st?._chillyWizardId === inst.id) out.add(k);
   return out;
+}
+
+/** Der Wizard liegt jetzt bei einem anderen Hero (Slippery Ice, Guard Change, Teleport …): „the corresponding Hero" ist der neue — der alte verliert, was vom Wizard kam. */
+async function _wirtGewechselt(engine, inst) {
+  if (!inst || inst.zone !== 'support') return;
+  const trug = inst._spiegelTrug || _uebertragene(engine, inst);
+  delete inst._spiegelTrug;
+  await _spiegelAbgleichen(engine, inst);
+  for (const k of new Set([...trug, ...ECHTE_STATUS])) if (inst.counters?.[k]) await _uebertrage(engine, inst, k, { duration: inst.counters[`${k}Duration`] });
+}
+
+/** Ein Hero, der beim Übertragen noch kurz immun war (eben erst aufgetaut …), bekommt den Status, sobald das vorbei ist und der Wizard ihn noch trägt. */
+async function _verpasstesNachholen(engine, inst) {
+  const offen = inst._spiegelVerpasst;
+  if (!offen?.size || inst.zone !== 'support') return;
+  const host = engine.gs.players[engine.physicalSide(inst)]?.heroes?.[inst.heroIdx];
+  if (host?.statuses?.immune) return;
+  delete inst._spiegelVerpasst;
+  for (const k of offen) if (inst.counters?.[k]) await _uebertrage(engine, inst, k, { duration: inst.counters[`${k}Duration`] });
 }
 
 /** Zone für eine Beschwörung ohne freien Platz beim Beschwörer: die gezogene (Server-Hinweis), sonst Abfrage. `kontrolle`: die Creature gehorcht der Seite der Zone. */
 async function direktZone(engine, pi) {
-  const frei = freieZonenAller(engine);
+  const frei = freieZonenAller(engine, CARD_NAME);
   const gleich = (a, b) => a.ownerIdx === (b.ownerIdx ?? b.owner) && a.heroIdx === b.heroIdx && a.slotIdx === b.slotIdx;
   const hint = engine.gs._chillyWizardHint?.[pi];
   if (hint) delete engine.gs._chillyWizardHint[pi];
@@ -206,6 +225,10 @@ module.exports = {
   moatIgnoriert: true,   // Jungle Moat: `onPlay` ist hier kein Einsatz-Effekt (Beschwörungsort, Beschränkung oder Dauerwirkung)
   inherentAction: true,
   bypassStatusFilter: true,
+  /** Teleport tauscht die Heroes, der Wizard bleibt liegen: er gehört jetzt zum anderen Hero. */
+  teleportSpaltenAbgleich: async (engine, { seite, cols }) => {
+    for (const inst of engine.cardInstances.filter(c => c.name === CARD_NAME && c.zone === 'support' && !c.faceDown && engine.physicalSide(c) === seite && cols.includes(c.heroIdx))) await _wirtGewechselt(engine, inst);
+  },
   haeltStatusAmWirt: true,   // Engine: solange die Creature einen Status trägt, verliert ihn der Hero ihrer Zone nicht (`_statusVonKreaturGehalten`)
   // ^ Lets the onStatusApplied hook fire even when Chilly Wizard is
   //   Frozen / Stunned / Negated — required by "this effect cannot be
@@ -220,24 +243,16 @@ module.exports = {
   playOnAnyHeroSide: true,
   activeIn: ['support'],
 
-  /**
-   * "Any Hero on the board is just an address" — Chilly Wizard doesn't
-   * care whether the host Hero is alive, frozen, stunned, bound, or has
-   * empty Support Zones available specifically. The engine consults
-   * this hook in two places:
-   *   • `getHeroPlayableCards` — the dead/paralysed-hero gate AND the
-   *     "Hero needs a free zone" gate.
-   *   • `validateActionPlay` — the incapacitation gate.
-   * Returning `true` flat-out lets the player drag Chilly Wizard onto
-   * ANY Hero's Support Zone, mirroring his text ("any Hero").
-   */
-  canBypassFreeZoneRequirement() {
-    return true;
-  },
+  /** Der Hero der Zone ist nur eine Adresse (auch besiegt, gefroren …) — beschwören muss trotzdem ein handlungsfähiger eigener Hero mit der Stufe: `_jeder-held-shared.js`. */
+  ...jederHeldAlsAdresse((engine, seite, heroIdx) => _combinedSchoolLevel(engine, seite, heroIdx) >= BASE_LEVEL),
 
   // Sind die Support Zones des Beschwörers voll, legt `doPlayCreature` die Karte direkt in die gewählte Zone (`gegnerZone`; der Client liest `platziertSelbst`).
   platziertSelbst: true,
   gegnerZone: direktZone,
+  ortsZonen: (engine) => freieZonenAller(engine, CARD_NAME),
+  /** Ohne eine Zone, die ihn aufnimmt (Brett voll, oder nur Tri Fectas Zonen sind frei), ist er nicht spielbar. */
+  canSummon: (ctx) => !!ctx._festeZone || freieZonenAller(ctx._engine, CARD_NAME).length > 0
+    || ctx._engine.beschwoerZonenFuer(ctx.cardOwner, CARD_NAME, { nachKontrolle: true }).length > 0,
 
   cpuMeta: {
     onDeathBenefit: 0,
@@ -246,26 +261,6 @@ module.exports = {
     // negative statuses to whoever owns the zone). Future CPU bot reads
     // this flag from the script to pick the cross-side destination.
     preferOpponentSupportZone: true,
-  },
-
-  /**
-   * Engine consults this inside `_testLevelReqForZones`. Returns true
-   * if any OWN alive Hero meets Decay+Summoning Lv2 — the dragged-
-   * target Hero gets a pass.
-   */
-  canBypassLevelReq(gs, pi, heroIdx, cardData, engine) {
-    if (!engine) return false;
-    const ps = gs.players[pi];
-    if (!ps) return false;
-    for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
-      if (hi === heroIdx) continue;
-      const sibling = ps.heroes[hi];
-      if (!sibling?.name || sibling.hp <= 0) continue;
-      if (sibling.statuses?.frozen || sibling.statuses?.stunned
-          || sibling.statuses?.negated || sibling.statuses?.bound) continue;
-      if (_combinedSchoolLevel(engine, pi, hi) >= BASE_LEVEL) return true;
-    }
-    return false;
   },
 
   hooks: {
@@ -285,11 +280,11 @@ module.exports = {
       const engine = ctx._engine;
       const pi = ctx.cardOwner;
 
+      await ortNachfragen(ctx, CARD_NAME);   // von einem Effekt beschworen
       const hint = _consumeCrossSideHint(engine, pi, inst);
       if (!hint) return; // no relocation needed — placement IS the destination
 
-      const fromOwner = inst.controller ?? inst.owner;
-      const fromPs = engine.gs.players[fromOwner];
+      const fromPs = engine.gs.players[engine.physicalSide(inst)];
       const toPi = hint.ownerIdx;
       const toPs = engine.gs.players[toPi];
 
@@ -319,6 +314,7 @@ module.exports = {
       inst.zoneSlot = hint.slotIdx;
       inst.controller = toPi;
       inst.owner = toPi;
+      delete inst.counters?.crossSideControlled;   // über einen übernommenen Hero beschworen
 
       // Visual: replay the summon glow on the new slot so the player
       // sees Chilly Wizard "land" on the destination.
@@ -337,6 +333,7 @@ module.exports = {
     // Welle 10 (Q41): gebundener Spiegel endet mit dem Status des Wizards bzw. seinem Abgang.
     onCardLeaveZone: async (ctx) => {
       if (!ctx.leavingCard || ctx.leavingCard.id !== ctx.card.id) return;
+      if (ctx.toZone === 'support') ctx.card._spiegelTrug = _uebertragene(ctx._engine, ctx.card);   // Umzug: `onCardEnterZone` überträgt sie auf den neuen Hero
       await _spiegelAbgleichen(ctx._engine, ctx.card, true);
     },
     onStatusRemoved: async (ctx) => {
@@ -344,8 +341,13 @@ module.exports = {
       await _spiegelAbgleichen(ctx._engine, ctx.card, false);
     },
     // Auffangnetz für Wege, die einen Kreaturenstatus ohne Hook entfernen (direktes Löschen des Zählers).
-    onTurnStart: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); },
-    onTurnEnd: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); },
+    onTurnStart: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); await _verpasstesNachholen(ctx._engine, ctx.card); },
+    onTurnEnd: async (ctx) => { await _spiegelAbgleichen(ctx._engine, ctx.card, false); await _verpasstesNachholen(ctx._engine, ctx.card); },
+    // Umzug auf dem Brett: der Status gehört jetzt dem Hero der neuen Zone.
+    onCardEnterZone: async (ctx) => {
+      if (!ctx._isMove || ctx.toZone !== 'support' || ctx.enteringCard?.id !== ctx.card.id) return;
+      await _wirtGewechselt(ctx._engine, ctx.card);
+    },
 
     // ── Status mirror ──
     // Fires when ANY status is applied to this Creature. Bypass-status-

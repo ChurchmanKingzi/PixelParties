@@ -127,8 +127,7 @@ function _isEligible(engine, inst, pi) {
   const merk = keys.map(k => [k, Object.prototype.hasOwnProperty.call(gs.hoptUsed, k), gs.hoptUsed[k]]);
   try {
     for (const k of keys) delete gs.hoptUsed[k];
-    const probeCtx = engine._createContext(inst, { event: 'canCreatureEffectCheck' });
-    return !!script.canActivateCreatureEffect(probeCtx);
+    return engine.kreaturPruefung(inst, () => !!script.canActivateCreatureEffect(engine._createContext(inst, { event: 'canCreatureEffectCheck' })));
   } catch {
     return true;   // Prüfung wirft → wie bisher zulassen
   } finally {
@@ -303,7 +302,7 @@ module.exports = {
       // — generisch, damit eine weitere Karte mit eigener Sperre keine
       // Änderung hier braucht.
       try {
-        const sc = require('./_loader').loadCardEffect(inst.name);
+        const sc = require('./_loader').loadCardEffect(inst.counters?._effectOverride || inst.name);
         const extra = typeof sc?.creatureEffectHoptKeys === 'function'
           ? sc.creatureEffectHoptKeys(engine, inst, pi) : null;
         for (const k of (extra || [])) {

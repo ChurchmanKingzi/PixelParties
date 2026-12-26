@@ -34,6 +34,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { nurEinZiel, eineCreature } = require('./_einzelziel-shared');
 
 const CARD_NAME = 'Point-Blank Annihilation';
 const BLAST_MS = 2100;       // Laenge der Animation (deckt sich mit `point_blank_blast` im Client)
@@ -93,8 +94,12 @@ module.exports = {
     const gs = engine.gs;
     const ps = gs.players[targetOwner];
     const oi = engine.opponentOf(targetOwner);
-    const opfer = gegnerKreaturen(engine, oi);
+    let opfer = gegnerKreaturen(engine, oi);
     const heroOwner = engine._findHeroOwner(target);
+    if (nurEinZiel(engine, heroOwner, targetHeroIdx)) {   // Ida: höchstens 1 Ziel
+      opfer = await eineCreature(engine, targetOwner, opfer, { title: CARD_NAME, description: 'Choose 1 Creature your opponent controls and defeat it.', confirmLabel: '💥 Defeat!' });
+      if (opfer.length === 0) return {};
+    }
     engine._broadcastEvent('play_zone_animation', {
       type: 'point_blank_blast', zoneType: 'board', owner: heroOwner, heroIdx: -1, zoneSlot: -1,
       duration: BLAST_MS, regionAll: true,
@@ -105,16 +110,19 @@ module.exports = {
 
     let besiegt = 0;
     engine.beginDestroyScope(opfer.length, opfer);   // W78: die Opfer sind todgeweiht (Infallible Oracle Pythia darf keines opfern)
+    const quelle = { name: CARD_NAME, owner: targetOwner, heroIdx: targetHeroIdx, ...(heroOwner !== targetOwner ? { heroOwner } : {}) };   // W20c: Brettseite des Nutzers
     try {
+      await engine.mitSchutzVorab(opfer, quelle, async () => {   // Queen of Kings [B], Board of Kings: alle zugleich — es gilt der Schutz vor dem Schlag
       for (const inst of opfer) {
         if (inst.zone !== 'support') continue;                      // zwischenzeitlich weg
         await engine.actionDestroyCard(
-          { name: CARD_NAME, owner: targetOwner, heroIdx: targetHeroIdx, ...(heroOwner !== targetOwner ? { heroOwner } : {}) },   // W20c: Brettseite des Nutzers
+          quelle,
           inst,
           { sourceOwner: targetOwner, sourceName: CARD_NAME },
         );
         if (inst.zone !== 'support') besiegt++;                     // Schutzeffekte koennen eine Kreatur stehen lassen
       }
+      });
     } finally { engine.endDestroyScope(); }
     engine.log('point_blank_annihilation', {
       player: ps?.username, hero: target.name, defeated: besiegt, of: opfer.length,

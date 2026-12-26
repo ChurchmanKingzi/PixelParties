@@ -49,10 +49,9 @@ module.exports = {
       const engine = ctx._engine;
       const cardDB = engine._getCardDB();
 
-      const creatures = [];
+      const creatures = [];   // „any Creature on the board" schließt ihn selbst ein (Spielgestalter 25.12.2026)
       for (const inst of engine.cardInstances) {
         if (inst.zone !== 'support') continue;
-        if (inst.id === ctx.card.id) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;
         if (inst.faceDown) continue;
@@ -71,7 +70,6 @@ module.exports = {
         confirmLabel: '💀 Defeat!',
         confirmClass: 'btn-danger',
         cancellable: true,
-        excludeSelf: true,
       });
       if (!target || !target.cardInstance) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4: wirkt nicht → Blob stumm
 
@@ -79,7 +77,7 @@ module.exports = {
       // player sees the blade that killed the creature.
       const victim = target.cardInstance;
       engine._broadcastEvent('play_zone_animation', {
-        type: 'scythe_cut', owner: victim.controller ?? victim.owner,
+        type: 'scythe_cut', owner: engine.physicalSide(victim),
         heroIdx: victim.heroIdx, zoneSlot: victim.zoneSlot,
       });
       await engine._delay(550);

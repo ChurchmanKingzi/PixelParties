@@ -36,12 +36,11 @@
 const {
   ownSupportCreatures,
   eligibleSwapReplacements,
-  atomicSwap,
+  atomicSwap, swapPlaetze, gewaehlteKopie,
 } = require('./_deepsea-shared');
 const { isAreaImmuneInst } = require('./_diver-helmet-shared');
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
-const { baseCardName } = require('./_hooks');
 const CARD_NAME = 'Deepsea Castle';
 
 // Creatures the activator controls that Deepsea Castle may bounce —
@@ -107,9 +106,6 @@ module.exports = {
     // already hide the button, but the server's activate_area_effect
     // socket handler still reaches this path directly.
     if (ps.summonLocked) return false;
-    const cardDB = engine._getCardDB();
-    // ^ kept for places we need raw card-DB lookups (animation labels
-    // etc.) — every level read flows through `_instLevel` now.
 
     // Synthetic ctx so prompts route to the activator (which may not be
     // the Castle's owner — Castle is activatable from both sides).
@@ -167,47 +163,27 @@ module.exports = {
     const replacements = eligibleSwapReplacements(engine, activator, chosenInst, chosenLevel);
     if (replacements.length === 0) return false;
 
-    const eligibleNames = new Set(replacements.map(r => r.name));
-    const eligibleIndices = [];
-    for (let i = 0; i < (ps.hand || []).length; i++) {
-      if (eligibleNames.has(ps.hand[i])) eligibleIndices.push(i);
-    }
     // ★ 12.11. (Vorgabe: Effekte, die Karten aus der Hand BENUTZEN, greifen auch auf Crestinas Extra-Hand zu): auch Plaetze in Crestinas Vorrat (`creationEligibleIndices`).
-    const vorratIndices = [];
-    if (engine.isCreationZoneUsable(activator)) {
-      (ps.creationZone || []).forEach((n, i) => { if (eligibleNames.has(n)) vorratIndices.push(i); });
-    }
-
+    const plaetze = swapPlaetze(engine, activator, replacements, chosenLevel);
     const rpick = await engine.promptGeneric(activator, {
       type: 'pickHandCard',
       title: `${CARD_NAME} — Swap In`,
       description: `Pick a different-named Creature with level ${chosenLevel} or lower to take ${chosenName}'s place.`,
       instruction: 'Click a highlighted card in your hand.',
-      eligibleIndices,
-      creationEligibleIndices: vorratIndices,
+      eligibleIndices: plaetze.hand,
+      creationEligibleIndices: plaetze.vorrat,
       cancellable: true,
     });
-    if (!rpick || rpick.cancelled) return false;
-    if (rpick.fromCreation && !vorratIndices.includes(rpick.handIndex)) return false;
-    const newName = rpick.cardName;
-    if (!newName) return false;
-
-    // Sanity re-verify the replacement's level + name gate (guards
-    // against stale state if anything raced in between prompts).
-    // Effective level via hand index so per-slot offsets are respected.
-    const newHandIdx = rpick.fromCreation ? -1 : (ps.hand || []).indexOf(newName);
-    const newLevel = engine.effectiveCardLevel(
-      cardDB[newName], activator,
-      newHandIdx >= 0 ? { handIdx: newHandIdx } : {},
-    );
-    if (newLevel > chosenLevel) return false;
-    if (baseCardName(newName) === baseCardName(chosenName)) return false;   // v876
+    const wahl = gewaehlteKopie(engine, activator, rpick, plaetze);   // GENAU die angeklickte Kopie, ihre Stufe hat `swapPlaetze` geprüft
+    if (!wahl) return false;
+    const newName = wahl.name;
+    const newLevel = replacements.find(r => r.name === newName)?.cost;
 
     // ── Step 3: atomic swap ─────────────────────────────────────
     // atomicSwap runs the replacement Creature's beforeSummon hook. If
     // it aborts (sacrifice/tribute cancelled), return false so Castle
     // doesn't log a swap that didn't happen.
-    const swap = await atomicSwap(engine, activator, chosenInst, newName, CARD_NAME);
+    const swap = await atomicSwap(engine, activator, chosenInst, newName, CARD_NAME, wahl.kopie);
     if (!swap) return false;
     if (swap.negiert || swap.platzierungNegiert) return true;   // Cool Rescuer Monia & Co.: Effekt ist benutzt, getauscht wird nicht
     engine.log('deepsea_castle_swap', {

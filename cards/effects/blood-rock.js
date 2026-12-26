@@ -38,6 +38,7 @@ const { isAreaImmuneHero } = require('./_diver-helmet-shared');   // Diver Helme
 const CARD_NAME = 'Blood Rock';
 
 module.exports = {
+  dealsNoAttackDamage: true,   // beim Spielen fällt kein Schaden (erst am Zugende, durch die Area): Schadens-Pfeile und Magic Topaz sind nicht ankettbar (Als Ruling 28.10.)
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
   // Im normalen Weg bleibt es bei den Broadcasts im Effekt selbst.

@@ -56,7 +56,8 @@ module.exports = {
       const cardDB = engine._getCardDB();
       const seen = new Set();
       const eligible = [];
-      for (const name of (ps.discardPile || [])) {
+      if (ps.summonLocked) return engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Infected Squirrel sperrt sofort (Entscheidung 201)
+      for (const name of (require('./_pfad-shared').ablageAusgangGesperrt(engine, pi) ? [] : ps.discardPile || [])) {   // The Eye of Ren, Stäbe, Knight of Kings [B]: nichts verlässt die Ablage
         if (!engine.darfAusAblageAufsFeld(name)) continue;   // v1389: Gigantisaur, Ifrit
         if (seen.has(name)) continue;
         const cd = cardDB[name];
@@ -72,7 +73,7 @@ module.exports = {
       // Any free support zone on any hero we control (living OR dead).
       // Kontrolle statt Seite (Styx 28.9.) — Zonen tragen `owner`.
       // W62a: je Karte — mit Alice-Teilung zaehlt auch die Zone einer GLEICHNAMIGEN Creature (`beschwoerZonenFuer`).
-      const zonenOpts = { nachKontrolle: true, platzAus: 'discard' };   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
+      const zonenOpts = { nachKontrolle: true, auchGeloeschte: true, platzAus: 'discard' };   // PLATZIER-REGEL (engine.platzierbar): Pflichtkosten und Beschränkungen der Creature gelten
       for (let i = eligible.length - 1; i >= 0; i--) {
         if (!engine.hatBeschwoerZone(pi, eligible[i].name, zonenOpts)) eligible.splice(i, 1);
       }

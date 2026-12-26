@@ -23,7 +23,7 @@ function buildReplacementGallery(engine, pi, heroIdx, maxLevel, excludeName, sei
     if (!cd || !isOwnSideSummonableCreature(cd, cn)) continue;
     if (!isSummonablePileCreature(cd)) continue;
     if (hasCardType(cd, 'Token') || cd.subtype === 'Token') continue;
-    const level = engine.effectiveCardLevel(cd, pi);
+    const level = engine.kreaturStufeIn(pi, cn, 'deck');
     if (level > maxLevel) continue;
     if (!ersatzErlaubt(engine, pi, cn, opfer, { seite, heroIdx, ausDeck: true })) continue;
     seen.set(baseCardName(cn), { name: cn, source: 'deck', level });

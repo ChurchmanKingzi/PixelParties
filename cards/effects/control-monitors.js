@@ -3,7 +3,7 @@
 //  Spell (Reaction) — Decay Magic + Magic Arts, Lv1
 //
 //  „Play this card immediately when your opponent adds 1 or more cards from
-//   their deck or discard pile to their hand by discarding the same number of
+//   their deck, Potion Deck or discard pile to their hand by discarding the same number of
 //   cards from your hand. Delete the cards your opponent added. Your opponent
 //   may delete all other cards in their hand instead."
 //
@@ -13,8 +13,8 @@
 //    Armory, Boomerang, Cute Dog …) — NICHT erst ein Tutor mit Abwurf. (Bis W72a las das Skript „by discarding the same number of cards from your hand"
 //    als Preis des HINZUFÜGENDEN; nur die Abwurf-Tutoren öffneten ein Fenster.) Nicht ausgelöst wird durch: Ziehen (draw ist kein „add" — auch nicht aus dem Potion Deck),
 //    Karte vom Brett zurück auf die Hand, Karten aus FREMDEN Stapeln (Infiltration, Xiong …), Gelöscht-Stapel, Zwischenzonen (Teleportal, Create Secret Room, Rha'Bi).
-//  • W72b (Al: „Doch, das betrifft etwa Philosopher's Stone"): Potion Deck UND Side Deck zählen als „their deck" — Philosopher's Stone, die Suche des Alchemic Journal
-//    (5 Gold) und Divine Gift of Edge (Side Deck) lösen das Fenster aus (`noteHandZugangAusStapel(…, { pile: 'potionDeck' | 'sideDeck' })`, `piles` im Hook).
+//  • W72b (Al: „Doch, das betrifft etwa Philosopher's Stone"): das Potion Deck steht im Text — Philosopher's Stone und die Suche des Alchemic Journal (5 Gold) lösen das Fenster aus
+//    (`noteHandZugangAusStapel(…, { pile: 'potionDeck' })`, `piles` im Hook). Das Side Deck (Divine Gift of Edge) nicht: „their deck" ist nur das Main Deck (Entscheidung 182, Spielgestalter 26.12.2026).
 //  • „by discarding the same number of cards from your hand" ist der PREIS DES REAKTIONSSPIELERS („your hand" = die Hand dessen, der Control Monitors spielt):
 //    er wirft so viele Handkarten ab, wie der Gegner hinzugefügt hat, ZUSÄTZLICH zu Control Monitors selbst. Gewählt wird bei der Aktivierung
 //    (`reactionKostenWahl`, abbrechbar → nichts passiert), bezahlt erst danach (`reactionKostenZahlen`; Regel „Kosten erst nach dem Commit", W66b). Boris darf den Abwurf
@@ -161,7 +161,7 @@ module.exports = {
     if (andere.length > 0) {
       const res = await engine.promptGeneric(adder, {
         type: 'optionPicker',
-        title: CARD_NAME,
+        title: CARD_NAME, gerrymanderEligible: true,
         description: `${gs.players[pi]?.username || 'Your opponent'} activated Control Monitors. Delete the ${added.length === 1 ? 'card' : added.length + ' cards'} you added — or delete all your other cards instead.`,
         options: [
           { id: 'added', label: `🗑️ Delete the added card${added.length === 1 ? '' : 's'}: ${[...new Set(added)].join(', ')}` },
@@ -172,7 +172,7 @@ module.exports = {
       wahl = res?.optionId === 'rest' ? 'rest' : 'added';
     }
 
-    const zielIdx = wahl === 'rest' ? andereIdx : [...hinzu];
+    let zielIdx = wahl === 'rest' ? andereIdx : [...hinzu];
     // Bild: drei rote Monitore flackern ueber der Seite des Hinzufuegenden (Vorlage: das Kartenbild), danach fliegen die Karten in den Geloescht-Stapel.
     const heroAnker = Math.max(0, (adderPs.heroes || []).findIndex(h => h?.name && h.hp > 0));
     engine._broadcastEvent('play_zone_animation', {
@@ -183,10 +183,12 @@ module.exports = {
     await engine._delay(900);
     // Das Loeschen fasst die Hand des Gegners an → Hand-Interaktion (Ambush the Scout darf den Effekt negieren). Verschachteltes Fenster,
     // weil wir mitten in der aufloesenden Reaktionskette stehen.
+    const platzJetzt = engine.handPlaetzeHalten(adder, zielIdx);
     if (await engine.checkHandInteractionReaction(adder, 'discard', { byPi: pi, count: zielIdx.length, sourceName: CARD_NAME, verschachtelt: true })) {
       engine.log('control_monitors_negated', { player: gs.players[pi]?.username, opponent: adderPs.username });
       return;
     }
+    zielIdx = platzJetzt().filter(i => i >= 0);   // das Fenster kann die Hand verschoben haben (dort gespielte, selbst negierte Karte)
     // Eine nach der anderen (wie Staff of Uncontrollable Destruction: von hinten nach vorn, damit die niedrigeren Plaetze stabil bleiben), jede fliegt aus ihrem Handplatz
     // und bleibt bis dahin sichtbar auf der Hand; zwischen zwei Karten der uebliche Abwurf-Takt.
     let geloescht = 0;

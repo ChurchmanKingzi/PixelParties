@@ -35,7 +35,7 @@ function rueckstossAufKreatur(engine, spellCtx, o) {
   };
   const { dealDamage, dealTrueDamage, healHero } = spellCtx;
   spellCtx.dealDamage = async (target, amount, type, opts) => (umlenken(target)
-    ? engine.actionDealCreatureDamage(spellInst, kreatur, amount, type || 'other', { sourceOwner: pi, canBeNegated: false })
+    ? engine.actionDealCreatureDamage(spellInst, kreatur, amount, type || 'other', { sourceOwner: pi })
     : dealDamage(target, amount, type, opts));   // opts (festesZiel …) durchreichen
   spellCtx.dealTrueDamage = async (target, amount, type, opts) => (umlenken(target)
     ? engine.actionDealTrueDamage(spellInst, kreatur, amount, { ...(opts || {}), type: type || 'other' })
@@ -45,4 +45,40 @@ function rueckstossAufKreatur(engine, spellCtx, o) {
     : healHero(target, amount));
 }
 
-module.exports = { rueckstossAufKreatur };
+/**
+ * „the user" (Spielgestalter 24.12.2026, Skeleton Priest mit Blind Destruction): benutzt eine CREATURE den laufenden Spell (Skeleton Priest/Wizard, Demon's Gate, Wolflesia), ist SIE der Anwender —
+ * „except the user" nimmt dann sie aus, nicht ihren Wirts-Hero. Gibt `{ inst }` (während der Spielbarkeitsprüfung `inst: null`) oder null, wenn ein Hero wirkt. Die Kopie des Clone trifft
+ * dieselben Ziele wie das Original und zählt darum nicht.
+ */
+function kreaturAlsAnwender(engine) {
+  if (engine._gussPruefungKreatur) return { inst: null };
+  const o = engine.gs._spellCasterOverride;
+  if (!o || engine.gs._klonKopie) return null;
+  return { inst: engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === o.heroIdx && c.zoneSlot === o.zoneSlot && (c.owner === o.owner || engine.physicalSide(c) === o.owner)) || null };
+}
+
+/** Untertypen, die eine Creature wirken kann: Normal, Attachment, Area; Reactions werden nicht aktiv gespielt, Surprises gesetzt. */
+const UNTERTYPEN = new Set(['normal', 'attachment', 'area']);
+
+/**
+ * Darf eine Creature diesen Spell (Kartendaten `cd`, Skript `script`) wirken, was seinen Untertyp angeht? Areas/Attachments brauchen ein Skript mit `onPlay` (sonst verpufften sie).
+ * „Attach this card to the user" (Skript-Marke `attachesToUser`) legt sich an ihren Wirts-Hero (Entscheidungen 37, 86); Platz und Sperren prüft `canPlayWithHero` der Karte.
+ */
+function untertypErlaubt(cd, script) {
+  const sub = (cd.subtype || '').toLowerCase();
+  return UNTERTYPEN.has(sub) && (sub === 'normal' || typeof script?.hooks?.onPlay === 'function');
+}
+
+/**
+ * Führt den Rumpf des Spells aus. „Attach this card to the user" (`attachesToUser`) an einer Creature, die unter einem fremden Hero liegt: der Wirts-Hero ist „the user" (`gs._wirkerSeite`, von
+ * `candidateHosts({ nutzer: true })` gelesen) — die Karte geht an ihn und wirkt für seinen Kontrolleur (Entscheidung 86).
+ */
+async function rumpfAusfuehren(engine, script, spellCtx, { pi, heroIdx, seite }) {
+  if (!script.attachesToUser || seite === pi) return script.hooks.onPlay(spellCtx);
+  const gs = engine.gs, vorher = gs._wirkerSeite;
+  gs._wirkerSeite = { pi, heroIdx, heroOwner: seite };
+  try { return await script.hooks.onPlay(spellCtx); }
+  finally { if (vorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = vorher; }
+}
+
+module.exports = { untertypErlaubt, rumpfAusfuehren, rueckstossAufKreatur, kreaturAlsAnwender };

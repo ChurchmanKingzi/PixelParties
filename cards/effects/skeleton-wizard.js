@@ -41,8 +41,11 @@
 //     kleine Magic-Arts-Spells ohne Magic-Arts-Ability.
 //     Die EIGENE Spielbedingung des Spells (`spellPlayCondition`)
 //     bleibt dagegen bestehen — sie ist keine Schulhuerde.
-//   • Nur Subtyp „Normal". Reactions lassen sich nicht aktiv spielen,
-//     Area/Surprise/Attachment sind eigene Spielwege.
+//   • Untertypen Normal, ATTACHMENT und AREA (Spielgestalter-Entscheidung 77, 25.12.2026: „jeden Magic-Arts-Spell
+//     bis Stufe 1"); keine Reactions (nicht aktiv spielbar) und keine Surprises (werden gesetzt). Ein Attachment
+//     sucht sich seinen Wirt wie jeder Spell, „Attach this card to the user" geht an den Wirts-Hero des Wizards
+//     (Entscheidung 37); eine Area liegt unter der Kontrolle des Spielers und braucht dort
+//     Platz. Beide liegen danach auf dem Brett, nicht in der Ablage.
 //   • Zaubernden-Identitaet ist der Wizard selbst:
 //     `_spellCasterOverride` verankert die Animationen an seinem
 //     Support-Platz, `_spellCasterCreature` leitet Rueckstoss und
@@ -64,15 +67,15 @@ const { hasCardType, hasSpellSchool } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 const { mitEigenerAufloesung } = require('./_hand-resolve');
 
-const { rueckstossAufKreatur } = require('./_kreatur-wirker-shared');
+const { rueckstossAufKreatur, rumpfAusfuehren, untertypErlaubt } = require('./_kreatur-wirker-shared');
 
 const CARD_NAME = 'Skeleton Wizard';
 const SCHOOL = 'Magic Arts';
 const MAX_SPELL_LEVEL = 1;
 
 /**
- * Handplaetze, die der Wizard wirken darf: Normal-Spells der Schule
- * Magic Arts mit effektiver Stufe <= 1, deren eigene Spielbedingung
+ * Handplaetze, die der Wizard wirken darf: Spells (Normal, Attachment,
+ * Area) der Schule Magic Arts mit effektiver Stufe <= 1, deren eigene Spielbedingung
  * erfuellt ist.
  *
  * Gibt INDIZES zurueck, keine Namen — `handPick` arbeitet auf
@@ -90,13 +93,14 @@ function eligibleHandIndices(engine, ps, pi, vorrat = false, wirker = null) {
     if (!cd) continue;
     if (engine.handEinsatzGesperrt(pi, name)) continue;   // Hand-Spielsperre (Knight of Kings [W], You are the Chosen One!!!)
     if (!hasCardType(cd, 'Spell')) continue;
-    if ((cd.subtype || '').toLowerCase() !== 'normal') continue;
+    if (engine.areaKarteGesperrt(cd, pi, { kapazitaet: true })) continue;   // Reality Crack, Shipwrecked, kein Platz für eine (weitere) Area
     if (!hasSpellSchool(cd, SCHOOL)) continue;
     if (engine.effectiveCardLevel(cd, pi, vorrat ? {} : { handIdx: i }) > MAX_SPELL_LEVEL) continue;
     // Die Schulhuerde faellt (der Wizard castet), die EIGENE
     // Spielbedingung des Spells nicht. Defensiv gekapselt — eine
     // fehlerhafte Bedingung darf den Waehler nicht zerreissen.
     const script = loadCardEffect(name);
+    if (!untertypErlaubt(cd, script)) continue;
     if (typeof script?.spellPlayCondition === 'function') {
       let ok = false;
       try { ok = engine.spielbedingungErfuellt(script, pi, true); }
@@ -156,7 +160,7 @@ module.exports = {
     const result = await engine.promptGeneric(pi, {
       type: 'handPick',
       title: CARD_NAME,
-      description: 'Choose a Lv1-or-lower Normal Magic Arts Spell for Skeleton Wizard to cast.',
+      description: 'Choose a Lv1-or-lower Magic Arts Spell for Skeleton Wizard to cast.',
       eligibleIndices: eligibleIdx,
       creationEligibleIndices: eligibleVorrat,
       minSelect: 1,
@@ -188,7 +192,7 @@ module.exports = {
     const cardDB = engine._getCardDB();
     const cd = cardDB[spellName];
     if (!cd || !hasCardType(cd, 'Spell')) return false;
-    if ((cd.subtype || '').toLowerCase() !== 'normal') return false;
+    if (!untertypErlaubt(cd, loadCardEffect(spellName))) return false;
     if (!hasSpellSchool(cd, SCHOOL)) return false;
     if (engine.effectiveCardLevel(cd, pi, ausVorrat ? {} : { handIdx: handIndex }) > MAX_SPELL_LEVEL) return false;
 
@@ -210,6 +214,8 @@ module.exports = {
     const spellInst = engine._trackCard(spellName, pi, 'hand', heroIdx, -1);
     spellInst.turnPlayed = gs.turn || 0;
     if (feld !== pi) spellInst.heroOwner = feld;
+    // Gestohlene Handkarte: Area/Attachment bleibt Eigentum ihres Besitzers (Ablage dort) — wie Demon's Gate, `doPlaySpell`.
+    if (!ausVorrat) { const _hk = engine._handCardPileOwner(pi, spellName, handIndex); if (_hk !== pi) spellInst.originalOwner = _hk; }
 
     const spellCtx = engine._createContext(spellInst, {
       playedCard: spellInst, cardName: spellName, zone: 'hand',
@@ -225,34 +231,34 @@ module.exports = {
     // diesem verschachtelten Cast sehen.
     const prevCancelled = gs._spellCancelled;
     gs._spellCancelled = false;
-    // Legt sich der Spell selbst aufs Brett (Divine Gift of Balance), stempelt er `gs._spellPlacedOnBoard` — der Stempel gehört DIESEM Guss (wie Demon's Gate).
-    const placedVorher = gs._spellPlacedOnBoard;
-    delete gs._spellPlacedOnBoard;
+    const rahmen = engine.innererGuss(pi, spellName, { heroOwner: feld });   // Nachbereitung wie bei jedem Guss: eine Negation bleibt nicht liegen, Einmal-Limits, Calm Diatribe … (Wirker ist die Creature: kein Hero)
+
+    if ((cd.subtype || '').toLowerCase() === 'attachment') gs._immediateActionContext = true;   // Sofort-Guss: kein Drop-Ziel, der Spieler wählt den Wirt (wie Demon's Gate)
 
     // ★ Spielgestalter 14.12.2026 („schon am Start verbuchen"): unter Mission of the Light Brigade geht die Ladung dieses Gusses JETZT (vor Kette und Wirkung); ein Abbruch gibt sie zurück.
     const _ladung = engine.zusatzaktionVorbuchen(pi);
-    let castError = null;
+    let castError = null, limitBleibt = false;
     let platzDanach = -1;   // Platz der gewirkten Karte nach dem Guss
     try {
       const script = loadCardEffect(spellName);
       // ★ Spielgestalter-Entscheidung 17.11.2026 („performs" = „plays", `engine.performKettenfenster`): der performte Spell öffnet dasselbe Kettenfenster wie ein normal gespielter (Silence, The Master's
       // Plan [aus der Hand], …). Wirker ist die KREATUR (`trotzStatus`: kein Helden-Wirker — Ghostly Warning/Celia lesen das wie beim normalen Kreaturenzauber). Negiert: der Rumpf läuft nie; der Spell
       // gilt als gespielt und geht (wie sonst) in die Ablage.
-      const _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true });
-      if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') {
-        // Die Karte liegt noch auf der Hand, ist aber keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
-        platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, () => script.hooks.onPlay(spellCtx));
-      } else {
-        platzDanach = handIndex;
-      }
+      // Die Karte liegt noch auf der Hand, ist aber ab dem Kettenfenster keine wählbare Handkarte mehr (sonst zahlt Kitsune Transformation sich selbst).
+      let _pk = null;
+      platzDanach = await mitEigenerAufloesung(ps, spellName, handIndex, ausVorrat, async () => {
+        _pk = await engine.performKettenfenster({ cardName: spellName, pi, heroIdx, heroOwner: feld, ausHand: true, trotzStatus: true, kreaturWirkt: true });
+        if (!_pk.negated && typeof script?.hooks?.onPlay === 'function') await rumpfAusfuehren(engine, script, spellCtx, { pi, heroIdx, seite: feld });
+      });
+      limitBleibt = !!_pk.kette?.negatedLimitBleibt;
+      if (gs._spellCancelled !== true) await rahmen.negiertMelden({ kette: _pk, ausHand: true });
     } catch (err) {
       castError = err;
       console.error(`[Skeleton Wizard] spell '${spellName}' onPlay threw:`, err.message);
     }
 
     const cancelled = gs._spellCancelled === true;
-    const aufsBrett = !!gs._spellPlacedOnBoard && !cancelled && !castError;
-    if (placedVorher) gs._spellPlacedOnBoard = true; else delete gs._spellPlacedOnBoard;
+    const aufsBrett = rahmen.ende({ abgebrochen: cancelled || !!castError }).aufsBrett && !cancelled && !castError;
     // Aufraeumen in umgekehrter Reihenfolge, damit nichts in einen
     // aeusseren Ablauf durchsickert.
     gs._spellCancelled = prevCancelled;
@@ -260,7 +266,7 @@ module.exports = {
     else gs._spellCasterOverride = prevCasterOverride;
     if (prevCasterCreature === undefined) delete gs._spellCasterCreature;
     else gs._spellCasterCreature = prevCasterCreature;
-    if (!(aufsBrett && !['hand', 'discard'].includes(spellInst.zone))) engine._untrackCard(spellInst.id);   // die Instanz kann selbst auf dem Brett liegen
+    if (!(aufsBrett && !['hand', 'discard'].includes(spellInst.zone))) rahmen.austragen(spellInst);   // die Instanz kann selbst auf dem Brett liegen
 
     // Abgebrochen oder abgestuerzt → keine Kosten, keine Rundensperre.
     // Der Spell liegt unveraendert auf der Hand (nie gespliced).
@@ -273,8 +279,7 @@ module.exports = {
     // ── Schritt 3: verbindlich. Spell wandert Hand → Discard. ──
     // Index neu suchen: nachgelagerte Effekte koennen die Hand
     // verschoben haben.
-    const finalIdx = (ausVorrat ? (ps.creationZone || []) : ps.hand)[platzDanach] === spellName ? platzDanach
-      : ausVorrat ? (ps.creationZone || []).indexOf(spellName) : ps.hand.indexOf(spellName);
+    const finalIdx = platzDanach;   // -1: sie hat die Hand schon selbst verlassen
     if (finalIdx >= 0 && aufsBrett) {   // die Karte liegt schon auf dem Brett: sie verlässt nur die Hand
       if (ausVorrat) engine.rxNimm(ps, { liste: ps.creationZone, ausVorrat: true, idx: finalIdx });
       else {
@@ -302,12 +307,13 @@ module.exports = {
 
     // ★ 14.12.2026: der performte Spell ist ein GESPIELTER Spell als Zusatzaktion (wie Chaorc Friendly Fireballer, W36a): Einmal pro Spiel/Thalia verbraucht, gezaehlt
     // (`spellsPlayedThisTurn`, Teleportal, Eraser Beam …) und als Aktion gemeldet (Madame Guillotine, Bleeding). Vorher blieb ein so gewirktes Divine Gift wiederholbar.
-    engine.effektGussVerbuchen(pi, spellName);
+    if (!limitBleibt) engine.effektGussVerbuchen(pi, spellName);
     await engine.zaehleAlsArt('spell', { pi, heroIdx, heroOwner: feld, name: spellName, karte: true });
     await engine.meldeGussAlsAktion(pi, heroIdx, spellName, { ...(feld !== pi ? { heroOwner: feld } : {}), ladung: _ladung });
 
     engine.log('skeleton_wizard_cast', { player: ps.username, spell: spellName });
     engine.sync();
+    await rahmen.folgen();
     return true;
   },
 };

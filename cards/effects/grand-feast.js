@@ -33,8 +33,10 @@ module.exports = {
 
   targetsDefeatedCondition(gs, pi, engine, info) {
     const hooks = require('./_hooks');
+    // Nur, wenn mindestens ein eigenes Ziel für eine Heilung legal ist (Entscheidung 178); Nao als möglicher Wirker heilt über das Maximum
+    if (!engine.heroesControlledBy(pi).some(h => engine.hatHeilZiel({ name: CARD_NAME, owner: pi, heroIdx: h.heroIdx, heroOwner: h.physOwner }, { seite: pi }))) return false;
     return (info?.defeated || []).some(e => {
-      if (e.hero) return false;                                         // „defeats a CREATURE"
+      if (e.hero || hooks.opferTod(e)) return false;                    // „defeats a CREATURE"; ein Opfer (Kosten eines Spells) ist nicht „besiegt"
       const q = e.source;
       if (!q || (q.controller ?? q.owner) !== pi) return false;         // „one of YOUR Heroes"
       if (hooks.isCreatureSource(engine, q)) return false;              // ein Held, kein Kreatureneffekt

@@ -47,11 +47,8 @@
 //  associated with it on that Hero". Gefragt wird die Hand des Spielers,
 //  dem der getroffene Held gehoert („a Hero you control").
 //
-//  Spielgestalter-Entscheidung 16.11.2026: „Nutzlose" Aktivierungen sind erlaubt.
-//  Auch durchschlagender Schaden (`cannotBeNegated`, Ida & Co., True Damage) wird
-//  angeboten (Hinweis in der Frage); die Karte wird bezahlt und verbraucht, die
-//  Engine verwirft die Aufhebung aber (der Treffer geht durch). Die CPU waehlt das nicht
-//  (`preDamageUseless`).
+//  Spielgestalter 25.12.2026 (Nr. 92): sie negiert die ganze Karte auf diesem Hero, also auch
+//  Schaden, der „cannot be reduced or negated" ist (Ida & Co., True Damage).
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Homerun!';
@@ -64,8 +61,7 @@ module.exports = {
   // Auch im Vor-Niederlage-Fenster der Insta-Kills anbieten (s. Kopf).
   firesOnDefeat: true,
 
-  /** Die Aufhebung wuerde verworfen (`cannotBeNegated`): Angebot erlaubt, aber nutzlos — nur fuer die CPU-Sperre und den Hinweis in der Frage. */
-  preDamageUseless(opts) { return !!opts?.cannotBeNegated; },
+  negiertKarteAmZiel: true,   // „negate that damage or effect and any effects associated with it to that Hero": auch unnegierbarer Schaden (Nr. 92)
 
   preDamageCondition(gs, pi, _engine, target, _heroIdx, _source, amount, type, opts = {}) {
     if (opts?.isSacrifice) return false;   // Spielgestalter-Entscheidung 16.11.2026: ein Opfer ist keine Niederlage „by an effect" (s. Kopf)

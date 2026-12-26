@@ -88,8 +88,9 @@ function biomancyLevelOf(engine, pi, heroIdx) {
   catch { return 0; }
 }
 
-/** Indizes der freien Support Zones eines Helden. */
+/** Indizes der freien Support Zones eines Helden (keine, wenn sie nichts aufnehmen dürfen: Tri Fecta). */
 function freeSupportSlots(engine, pi, heroIdx) {
+  if (engine?.isSupportZoneLocked?.(pi, heroIdx, { via: 'place' })) return [];
   const zones = engine?.gs?.players?.[pi]?.supportZones?.[heroIdx] || [[], [], []];
   const out = [];
   for (let z = 0; z < slotZahl(engine, pi, heroIdx); z++) {
@@ -191,6 +192,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
       player: engine.gs.players[pi]?.username, hero: engine.gs.players[feld]?.heroes?.[heroIdx]?.name, potion: potionName,
       level: st.level, hp: st.hp, damage: st.damage, source: opts.sourceName || 'Biomancy',   // stufe-ok: Biomancy-Token-Stufe
     });
+    engine.beschwoererSetzen(tokenInst, { seite: feld, heroIdx, place: true });   // „into a free Support Zone of this Hero" durch seine Ability (Entscheidung 150)
     await engine.runHooks('onCardEnterZone', { enteringCard: tokenInst, toZone: 'support', toHeroIdx: heroIdx });
     return { inst: tokenInst, slot: actualSlot };
   }
@@ -229,6 +231,7 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
 
   // Eintritts-Hooks nachziehen (Pes'zet und Verwandte). Ohne `_skipReactionCheck`:
   // die Platzierung des Tokens ist eine Beschwörung und öffnet das On-Summon-Fenster.
+  engine.beschwoererSetzen(inst, { seite: feld, heroIdx, place: true });   // „into a free Support Zone of this Hero" durch seine Ability (Entscheidung 150)
   await engine.runHooks('onCardEnterZone', {
     enteringCard: inst, toZone: 'support', toHeroIdx: heroIdx,
   });
@@ -236,7 +239,19 @@ async function placeBiomancyToken(engine, pi, heroIdx, potionName, level, opts =
   return { inst, slot: actualSlot };
 }
 
+/**
+ * „Place this Creature into the user's free Support Zone" bei einer erzwungenen Surprise (`canTelekinesisActivate`): hat der Nutzer Platz? `nutzer` = `{ seite, heroIdx, opfer }`; `opfer` ist eine
+ * Creature, die vorher geopfert wird (ihr Platz zählt als frei). Ohne `nutzer` prüft der Aufrufer selbst.
+ */
+function platzFuerNutzer(engine, nutzer) {
+  if (!nutzer) return true;
+  const { seite, heroIdx, opfer } = nutzer;
+  if (opfer && engine.physicalSide(opfer) === seite && opfer.heroIdx === heroIdx) return true;
+  return freeSupportSlots(engine, seite, heroIdx).length > 0;
+}
+
 module.exports = {
+  platzFuerNutzer,
   TOKEN_STATS,
   SUPPORT_SLOTS,
   tokenStatsForLevel,

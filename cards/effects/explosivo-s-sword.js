@@ -182,9 +182,10 @@ async function _ausloesen(ctx, excludeKey) {
   await _explode(ctx, excludeKey);
 }
 
-const { heldKoDurchSchaden } = require('./_hooks');
+const { heldKoDurchSchaden, verlaesstSelbst } = require('./_hooks');
 
 module.exports = {
+  trefferHooks: ['onHeroKO', 'onCreatureDeath', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // Equipment-artifact convention (Blade of the Swamp Witch / Wanted
   // Poster): placement is driven by the cards.json "Equipment" subtype;
   // the script only handles the ATK grant + the triggered effect, and
@@ -208,10 +209,7 @@ module.exports = {
     },
 
     onCardLeaveZone: (ctx) => {
-      if (ctx.fromZone !== 'support') return;
-      if ((ctx.fromOwner !== ctx.cardOwner && ctx.fromOwner !== ctx.cardHeroOwner)   // Styx 28.9.: Brettseite
-          || ctx.fromHeroIdx !== ctx.card.heroIdx
-          || ctx.fromZoneSlot !== ctx.card.zoneSlot) return;
+      if (!verlaesstSelbst(ctx)) return;
       ctx.revokeAtk();
     },
 

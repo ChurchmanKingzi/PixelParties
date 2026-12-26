@@ -17,9 +17,9 @@ const {
   inherentActionForFirstSummon,
   promptAndDeleteFromBothDiscards,
   rangeValidCounts,
-  buildAllBoardTargets,
+  buildAllBoardTargets, waehlbareBrettziele,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Guardian Beast Long';
@@ -45,6 +45,14 @@ function countBurnedTargets(engine) {
   return n;
 }
 
+/** Ziele, die noch nicht brennen (ein schon brennendes noch einmal zu verbrennen, bewirkt nichts). */
+function brennbareZiele(engine) {
+  return buildAllBoardTargets(engine).filter(t => {
+    if (t.type === 'hero') return !engine.gs.players[t.owner]?.heroes?.[t.heroIdx]?.statuses?.burned;
+    return !t.cardInstance?.counters?.burned;
+  });
+}
+
 module.exports = {
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.
@@ -62,23 +70,19 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 1) return false;
     if (countBurnedTargets(engine) >= GLOBAL_BURN_CAP) return false;
-    return buildAllBoardTargets(engine).length > 0;
+    return waehlbareBrettziele(ctx, brennbareZiele(engine)) > 0;
   },
 
   async onCreatureEffect(ctx) {
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     const remaining = GLOBAL_BURN_CAP - countBurnedTargets(engine);
-    const cap = Math.min(MAX_DELETE, total, remaining, buildAllBoardTargets(engine).length, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
+    const cap = Math.min(MAX_DELETE, total, remaining, waehlbareBrettziele(ctx, brennbareZiele(engine)), ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -93,13 +97,7 @@ module.exports = {
 
     // Build target pool excluding ALREADY-Burned targets — burning them
     // again is a wasted pick (they're already burned permanently).
-    const allTargets = buildAllBoardTargets(engine).filter(t => {
-      if (t.type === 'hero') {
-        const h = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
-        return !h?.statuses?.burned;
-      }
-      return !t.cardInstance?.counters?.burned;
-    });
+    const allTargets = brennbareZiele(engine);
     if (allTargets.length === 0) return true;
 
     // Player must commit to exactly `requiredHits` targets — or all
@@ -116,7 +114,7 @@ module.exports = {
         : `Pick exactly ${requiredHits} target${requiredHits === 1 ? '' : 's'} to Burn for the rest of the game.`,
       confirmLabel: '🔥 Burn',
       confirmClass: 'btn-danger',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karten sind schon gelöscht
       maxTotal: requiredHits,
       minRequired: requiredHits,
       exclusiveTypes: false,

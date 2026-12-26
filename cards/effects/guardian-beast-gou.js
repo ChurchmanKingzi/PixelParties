@@ -51,9 +51,9 @@ const {
   inherentActionForFirstSummon,
   promptAndDeleteFromBothDiscards,
   rangeValidCounts,
-  buildAllBoardTargets,
+  buildAllBoardTargets, waehlbareBrettziele,
 } = require('./_guardian-beasts-shared');
-const { ablageLoeschKostenMoeglich } = require('./_guardian-beasts-shared');   // v1398
+const { loeschbareAblage } = require('./_guardian-beasts-shared');
 const { hatName } = require('./_alias-name');
 
 const CARD_NAME = 'Guardian Beast Gou';
@@ -153,16 +153,13 @@ module.exports = {
   inherentAction: (gs, pi) => inherentActionForFirstSummon(gs, pi),
 
   canActivateCreatureEffect(ctx) {
-    // v1398 (Als Ruling 25.9.): Löschkosten aus der Ablage unter Knight-[B]-Lockdown → nicht aktivierbar.
-    if (!ablageLoeschKostenMoeglich(ctx)) return false;
     const engine = ctx._engine;
     const pi = ctx.cardOwner;
-    const total = (engine.gs.players[0]?.discardPile?.length || 0)
-      + (engine.gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     if (total < 1) return false;
     const cap = countEligibleOwnTargets(engine, pi, ctx.card?.id);
     if (cap < 1) return false;
-    return buildProtectableTargets(engine).length > 0;
+    return waehlbareBrettziele(ctx, buildProtectableTargets(engine)) > 0;
   },
 
   async onCreatureEffect(ctx) {
@@ -170,10 +167,9 @@ module.exports = {
     const gs = engine.gs;
     const pi = ctx.cardOwner;
     const selfId = ctx.card?.id;
-    const total = (gs.players[0]?.discardPile?.length || 0)
-      + (gs.players[1]?.discardPile?.length || 0);
+    const total = loeschbareAblage(ctx);
     const ownCap = countEligibleOwnTargets(engine, pi, selfId);
-    const cap = Math.min(total, ownCap, ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
+    const cap = Math.min(total, ownCap, waehlbareBrettziele(ctx, buildProtectableTargets(engine)), ctx._infighting ? 1 : Infinity);   // Infighting: genau EIN Ziel
     if (cap <= 0) return false;
 
     const deleted = await promptAndDeleteFromBothDiscards(ctx, {
@@ -200,7 +196,7 @@ module.exports = {
         ? `Pick all ${requiredSelect} eligible target${requiredSelect === 1 ? '' : 's'} to protect.`
         : `Pick exactly ${requiredSelect} target${requiredSelect === 1 ? '' : 's'} to protect from damage until your next turn.`,
       confirmLabel: '🛡️ Protect',
-      cancellable: false,
+      cancellable: false,   // pflichtwahl: die Karten sind schon gelöscht
       maxTotal: requiredSelect,
       minRequired: requiredSelect,
       exclusiveTypes: false,

@@ -7,7 +7,7 @@
 //  Kartenart meldet sich ein anderer (Stand 23.10.):
 //
 //    Spell / Attack      `afterSpellResolved`   (Name `ctx.spellName`, Spieler `ctx.casterIdx`)
-//    Creature, Ability,  `onCardEnterZone`      (Name `ctx.enteringCard.name`, Spieler = Kontrolleur)
+//    Creature, Ability,  `onCardEnterZone`      (Name `ctx.enteringCard.name`, Spieler = `engine.kartenSpieler(ctx)`)
 //      Equipment, Surprise, Area, Attachment
 //    Potion              `afterPotionUsed`      (`ctx.potionName`, `ctx.potionOwner`)
 //    Normal-Artifact     `afterArtifactUsed`    (`ctx.artifactName`, `ctx.playerIdx`)
@@ -20,6 +20,7 @@
 //   · Ein Effekt, der nur als Attack/Spell ZÄHLT (`_alsEffekt`, Sword in a
 //     Bottle, Heldeneffekte), ist kein gespieltes Exemplar — die Karte
 //     meldet sich selbst.
+//   · Eine Potion, die sich selbst aufs Brett legt (Boulder in a Bottle), zählt einmal.
 //   · Die Rückkehr einer verwahrten Ability (Madame Guillotine) ist kein
 //     Ausspielen (`_verwahrungRueckkehr`).
 //   · Eine NEGIERTE Karte (jeder Art) zählt als gespielt (Spielgestalter 23.12.2026) — sie meldet sich über `onPlayedCardNegated`
@@ -73,12 +74,13 @@ function kartenSpielBeobachter(trigger) {
       if (!entering) return;
       if (ctx._verwahrungRueckkehr) return;
       if (ctx._isMove) return;   // verschoben oder übernommen, nicht gespielt
-      // Kontrolle statt Seite (Styx 28.9.): gespielt hat der Kontrolleur.
-      const spieler = ctx._engine.effektiveSeiten(entering).controller ?? entering.owner;
+      const spieler = ctx._engine.kartenSpieler(ctx);   // wer sie gespielt hat — nicht der Kontrolleur (Plant Golem, Powder Keg … landen beim Gegner)
       if (entering.name === ctx._engine._currentResolvingPlayName()) return;
       // Al 23.10.: bei Surprises zählt die AKTIVIERUNG, nicht das verdeckte Setzen (`onSurpriseActivated` unten bzw. `afterSpellResolved`).
       if (ctx.toZone === 'surprise') return;
       if (ctx._vonSurpriseAktivierung) return;   // die Landung einer aktivierten Kreatur-Surprise: gezählt wurde die Aktivierung
+      // Eine Potion, die sich beim Auflösen selbst aufs Brett legt (Boulder in a Bottle), ist EINE gespielte Karte: aus der Hand meldet sie sich danach über `afterPotionUsed`.
+      if (ctx._engine._getCardDB()[entering.name]?.cardType === 'Potion' && ctx._engine.gs.players[spieler]?._resolvingCard?.name === entering.name) return;
       // Artifact-Area (Smuggler's Pier): das Ausspielen meldet sich danach noch über `afterArtifactUsed` — dort einmal überspringen.
       if (ctx.toZone === 'area' && ctx.card?.counters && ctx._engine._getCardDB()[entering.name]?.cardType === 'Artifact') ctx.card.counters._areaGezaehlt = `${entering.name}|${spieler}`;
       await trigger(ctx, entering.name, spieler);

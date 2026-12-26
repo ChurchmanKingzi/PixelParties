@@ -73,13 +73,11 @@ function gegnerZiele(engine, oppIdx) {
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(oppIdx)) {
     if (hero.hp > 0) out.push({ owner: physOwner, heroIdx, zoneSlot: -1 });
   }
-  const db = engine._getCardDB();
   for (const inst of engine.cardInstances) {
     if (inst.zone !== 'support' || inst.faceDown) continue;
     if ((inst.controller ?? inst.owner) !== oppIdx) continue;
-    const cd = engine.getEffectiveCardData(inst) || db[inst.name];
-    if (!cd || !String(cd.cardType || '').includes('Creature')) continue;
-    out.push({ owner: inst.owner, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
+    if (!engine.istTarget(inst)) continue;
+    out.push({ owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot });
   }
   return out;
 }
@@ -107,7 +105,7 @@ module.exports = {
     return schadenFuer(levelVon(engine, deathInfo)) > 0;
   },
 
-  async creatureDefeatedResolve(engine, pi, deathInfo, source, { casterIdx } = {}) {
+  async creatureDefeatedResolve(engine, pi, deathInfo, source, { casterIdx, casterSeite } = {}) {
     const gs = engine.gs;
     if (!gs.hoptUsed) gs.hoptUsed = {};
     gs.hoptUsed[sperre(pi)] = gs.turn;
@@ -135,7 +133,7 @@ module.exports = {
     }
 
     // ── Flaechenschlag ──
-    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: wirker, zone: 'hand', counters: {} };
+    const quelle = { name: CARD_NAME, owner: pi, controller: pi, heroIdx: wirker, zone: 'hand', counters: {}, ...(casterSeite != null && casterSeite !== pi ? { heroOwner: casterSeite } : {}) };   // Brettseite des Wirkers (übernommene Ida)
     const erg = await engine.actionAoeHit(quelle, {
       damage: schaden,
       damageType: 'destruction_spell',

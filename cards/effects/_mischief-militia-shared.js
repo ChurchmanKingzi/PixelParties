@@ -258,7 +258,7 @@ function countOwnLv0Creatures(engine, pi) {
     // W16c (A06-04): "level 0 Creatures" = aktuelles Level (gedrucktes Level + Aenderungen, z. B. Calamitusk -1), wie `kreaturLevelJetzt`;
     // Kreaturen ohne numerisches Level (Subtyp-Kreaturen) zaehlen weiter nicht.
     if (cd.level == null) continue;   // stufe-ok: Kreatur (Brett) / Bear Rider
-    if (Math.max(0, cd.level + (inst.counters?.level || 0)) !== 0) continue;   // stufe-ok: Kreatur (Brett) / Bear Rider
+    if (engine.kreaturLevelJetzt(inst) !== 0) continue;
     n++;
   }
   return n;
@@ -309,6 +309,15 @@ function recomputeBearRiderHandLevel(engine, pi) {
     } else {
       ps._handLevelOffsetsTransient[i] = desired;
     }
+  }
+  // Crestinas Vorrat zählt wie die Hand: dort hängt die Senkung an der Instanz (`_vorratStufe`); `_frostAbzug` = unser Anteil daran.
+  for (const vi of engine.cardInstances) {
+    if (vi.zone !== 'creationZone' || vi.owner !== pi || vi.name !== BEAR_RIDER_NAME) continue;
+    const alt = vi.counters?._frostAbzug || 0;
+    if (alt === desired) continue;
+    vi.counters = vi.counters || {};
+    vi.counters._vorratStufe = (vi.counters._vorratStufe || 0) + desired - alt;
+    vi.counters._frostAbzug = desired;
   }
 }
 

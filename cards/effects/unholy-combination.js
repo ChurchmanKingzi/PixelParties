@@ -216,7 +216,7 @@ module.exports = {
       const res = await engine.summonFromDeck(pi, rep.name, v.heroIdx, v.zoneSlot, {
         mode: 'place', source: CARD_NAME, flug: false,
         hookExtras: { _tributePaid: true, _festeZone: true },   // „into the same Support Zone": auch Plant Golem & Co. bleiben dort
-        placeOpts: { sourceName: CARD_NAME, animationType: 'none' },   // Pflicht-Kosten der Creature (Blue-Ice Dragon …) kommen dazu
+        placeOpts: { sourceName: CARD_NAME, animationType: 'none', auftritt: false },   // die Verwandlung IST der Auftritt (keine Beschwörungsszene); Pflicht-Kosten der Creature (Blue-Ice Dragon …) kommen dazu
         ...(v.seite !== pi ? { heldSeite: v.seite } : {}),
       });
       if (!res?.inst) {

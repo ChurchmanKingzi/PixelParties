@@ -31,6 +31,7 @@ const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert 
 const CARD_NAME = 'Klaus, the Cult Leader';
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   /**
    * Held-Vertrag (wie Rafflesia): Klaus zieht Decay + Summoning Magic
    * zu sich — sein Platzierungs-Trigger (Decay-Cast → Kreatur aus der
@@ -84,7 +85,7 @@ module.exports = {
       // Frozen / Stunned / Negated Klaus can't trigger his own bonus.
       // Bound is fine — bound only blocks Actions, this is a passive
       // trigger off a Spell's resolution.
-      if (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated) return;
+      if (!ctx.schlagStand && (frostStumm(ctx._engine, hero) || hero.statuses?.stunned || hero.statuses?.negated)) return;
 
       // Need a free Support Zone on Klaus — W63a (Al, 22.10.2026): oder, mit Alice-Teilung, die Zone einer GLEICHNAMIGEN Creature (je Karte unten geprueft;
       // geteilte Zone zuerst, dann die erste leere: `engine.beschwoerZonenFuer`).
@@ -134,13 +135,13 @@ module.exports = {
       // pulls the card out of hand, drops it into the slot, marks
       // `isPlacement` and stamps `turnPlayed`. `countAsSummon: false`
       // keeps the per-turn summon tally clean.
-      const res = await engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
+      const res = await engine.heldPlatziert(feld, heroIdx, () => engine.actionPlaceCreature(chosenName, pi, heroIdx, slotNow, {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
         animationType: 'summon',
         ...(feld !== pi ? { heldSeite: feld } : {}),   // Kontrolle statt Seite (Styx 28.9.)
-      });
+      }));
       if (!res?.inst) return;
 
       engine.log('klaus_place', {

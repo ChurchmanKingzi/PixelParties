@@ -21,10 +21,9 @@
 //  noch). Jeder Schlag läuft als gewöhnlicher Angriff (Angriffsfenster, Surprises, Hand-Reaktionen, Immunitäten, Schadensminderung — die Karte verbietet nichts davon).
 //  Höchstens 3 Runden; fällt vorher mindestens einer der beiden, endet das Duell sofort.
 //
-//  ── „DRAW" — ANNAHME ────────────────────────────────────────────────────
+//  ── „DRAW" — entschieden (Spielgestalter 25.12.2026, Nr. 105) ───────────
 //  Ein Unentschieden ist: BEIDE Duell-Helden sind danach besiegt (im selben Schlag — wie bei „Clash of Champions", das denselben Satz trägt). Überleben beide die drei
-//  Runden, gibt es keinen Sieger und keinen Verlierer, aber auch kein „draw" im Sinne der Karte; fällt nur einer, ist das einfach ein Sieg bzw. eine Niederlage des
-//  Helden. Wer stattdessen jedes nicht entschiedene Duell als Unentschieden lesen will, ändert nur `unentschieden` in `_hero-duel-shared.js`.
+//  Runden, ist das KEIN „draw": das Spiel geht normal weiter. Fällt nur einer, ist das einfach ein Sieg bzw. eine Niederlage des Helden.
 //  „You win the game": das Spiel endet sofort mit dem Spieler als Sieger (`onGameOver`, Grund `duel_draw`; im Schnelllauf/MCTS nur `gs.result`, wie bei The Final Trial).
 //  Solange das Duell läuft, ist die Spielende-Auswertung der Engine aufgeschoben (`_deferGameOverCheck`), damit der erste Tod nicht schon die Partie entscheidet; nach dem
 //  Duell wertet die Karte selbst aus — Unentschieden → der Spieler gewinnt; sonst läuft die normale Auswertung (`checkAllHeroesDead`) mit dem Ergebnis. Fällt dabei
@@ -114,6 +113,7 @@ module.exports = {
   // ★ W76a: die Zahl der Beteiligten legt der Kartentext fest („Both players choose a Hero …", ein Zweikampf zweier Duellanten) — Zusatzziel-Helden (Andras mit Fighting 4) bieten keinen
   // Zweitschlag an: eine Wiederholung ließe dieselben Duellanten ein zweites Mal gegeneinander antreten (statt „ein zweites Ziel zu treffen").
   fixedTargetCount: true,
+  klonBrauchtAlleZiele: true,   // Clone: dieselben zwei Duellanten oder keine Kopie
 
   // Ohne zwei Duellanten und bei Erstrunden-Schutz des Gegners ausgegraut.
   spellPlayCondition(gs, pi, engine) {

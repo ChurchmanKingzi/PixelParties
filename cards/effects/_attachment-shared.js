@@ -50,7 +50,7 @@ const ANHAENGSEL_BELIEBIG = 'Light Ball';
 function freeSlots(ps, heroIdx, engine = null, seite = null, cardName = null) {
   const slots = ps?.supportZones?.[heroIdx] || [];
   const out = [];
-  const n = (engine && seite != null && cardName) ? require('./_moana-shared').anlegeZonenZahl(engine, seite, heroIdx, cardName) : 3;
+  const n = (engine && seite != null && cardName) ? require('./_moana-shared').anlegeZonenZahl(engine, seite, heroIdx, cardName) : require('./_hooks').grundZonen(ps, heroIdx);
   for (let si = 0; si < n; si++) if (!slots[si] || slots[si].length === 0) out.push(si);
   return out;
 }
@@ -65,6 +65,9 @@ function freeSlots(ps, heroIdx, engine = null, seite = null, cardName = null) {
  * `heroFilter` bekommt die Seite als drittes Argument und muss sie
  * pruefen, wenn er nur Indizes vergleicht. `opts.nurEigene` schaltet das ab.
  *
+ * `opts.nutzer`: „Attach this card to THE USER" — der übernommene Hero, der die Karte gerade wirkt (`gs._wirkerSeite`), ist immer ein Wirt, auch wenn die Übernahme sonst kein Anlegen
+ * erlaubt (Love Shot, Spielgestalter 24.12.2026); nur „unaffected by your cards" (Golden Apple …) und gesperrte Zonen (Charme Lv3) halten ihn heraus.
+ *
  * `opts.anhaengsel` = Kartenname. Nur Karten OHNE Subtyp Attachment muessen ihn nennen (Alliance …): fuer sie oeffnet Tempeste Moana die
  * Zusatzzonen von Flying Island nicht (`_moana-shared.js`).
  */
@@ -78,6 +81,7 @@ function candidateHosts(gs, pi, engine, opts = {}) {
     // ATT-14: Charme Lv3 („It and its Support Zones are unaffected by other cards and effects"): der uebernommene Held ist kein Wirt — sonst liefen die Karten-eigenen Schritte
     // VOR dem Anlegen (Anti Magic loest die Spells des Wirts ab) trotz Sperre. `placeAttachment` hat denselben Riegel fuer Wege ohne Wirtswahl.
     if (engine?.heroZonenGeschuetzt?.(side, hi)) return;
+    if (!opts.nutzer && engine?.heldUnwaehlbar?.(side, hi)) return;   // Jack nach einem Hero-Kill: nur „Attach this card to THE USER" geht noch (Entscheidung 170)
     // W25a (N1-11, Al 21.10.2026: „geht immer nach aktueller Kontrolle"): „Attach … to a Hero you control" — ein an den Gegner (dauerhaft oder
     // zeitweise) abgegebener eigener Held in der eigenen Spalte ist kein Wirt; uebernommene Gegnerhelden kommen ueber `fremdAusruestHelden` hinzu.
     if (!opts.sides && side === pi && typeof engine?.heroSideOf === 'function' && engine.heroSideOf(side, h) !== pi) return;
@@ -97,6 +101,9 @@ function candidateHosts(gs, pi, engine, opts = {}) {
   if (!opts.sides && !opts.nurEigene && typeof engine?.fremdAusruestHelden === 'function') {
     for (const { physOwner, heroIdx } of engine.fremdAusruestHelden(pi)) nimm(physOwner, heroIdx);
   }
+  const w = opts.nutzer && !opts.sides && engine ? gs._wirkerSeite : null;
+  if (w && w.pi === pi && isSeat(gs, w.heroOwner) && w.heroOwner !== pi && !out.some(h => h.side === w.heroOwner && h.heroIdx === w.heroIdx)
+    && !engine.heroImmunGegenEigene(w.heroOwner, w.heroIdx, pi)) nimm(w.heroOwner, w.heroIdx);
   return out;
 }
 
@@ -121,7 +128,7 @@ function nutzerHatPlatz(cardName) {
   return (gs, pi, heroIdx, cardData, engine) => {
     if (!engine) return true;
     const seite = require('./_hooks').heldSeite(gs, pi, heroIdx);   // geliehener Wirker: seine Brettseite
-    return candidateHosts(gs, pi, engine, { anhaengsel: cardName, heroFilter: (h, hi, side) => hi === heroIdx && side === seite }).length > 0;
+    return candidateHosts(gs, pi, engine, { anhaengsel: cardName, nutzer: true, heroFilter: (h, hi, side) => hi === heroIdx && side === seite }).length > 0;
   };
 }
 
@@ -174,7 +181,8 @@ async function _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts = {}) {
   const pi = ctx.cardOwner;
   const quelle = ctx.card;
   // Eigener Wirt: „your opponent chooses one of their own Heroes" (Party Crasher). Kein zweites Fenster, wenn der Held schon beim Spielen genannt war (Kettenfenster `chosenHero`).
-  if (host.owner === pi) {
+  const eigener = (h) => h.owner === pi || engine.heroSideOf(h.owner, gs.players[h.owner]?.heroes?.[h.heroIdx]) === pi;   // auch der übernommene Hero, der sie wirkt (Love Shot)
+  if (eigener(host)) {
     const beimSpielen = !opts.ignoreDropHints && Number.isInteger(gs._attachmentHeroIdx) && gs._attachmentHeroIdx >= 0;
     if (beimSpielen || engine._inPostTargetWindow) return host;
     const ziel = [{ type: 'hero', owner: host.owner, heroIdx: host.heroIdx, cardName: gs.players[host.owner]?.heroes?.[host.heroIdx]?.name }];
@@ -239,10 +247,25 @@ async function _pickAttachmentHostMitFenstern(ctx, CARD_NAME, opts = {}) {
       engine.log('attachment_redirected', { card: CARD_NAME, to: neu.cardName });
       host = { owner: neu.owner, heroIdx: neu.heroIdx, slotIdx: neu._autoSlot };
       // Der neue Held wird seinerseits „getroffen" (nur gegnerische Helden).
-      if (host.owner !== pi && await trefferFenster(host)) return null;
+      if (!eigener(host) && await trefferFenster(host)) return null;
     }
   }
   return host;
+}
+
+/**
+ * Wirte, deren Hero `pi` mit dieser Karte nicht WÄHLEN darf (Stealth, Dive Down, Perfect Disguise, Invisibility …) → Set `seite-heroIdx`. Gilt auch für seine freien Zonen, den Drop-Hinweis und
+ * die Automatik, die den Ziel-Prompt umgehen.
+ */
+function gesperrteWirte(engine, pi, hosts, cardName, casterHeroIdx = -1) {
+  if (!engine?.gesperrteHeldenZiele || !cardName) return new Set();
+  const ziele = [];
+  for (const h of hosts) {
+    const id = `hero-${h.side}-${h.heroIdx}`;
+    if (!ziele.some(z => z.id === id)) ziele.push({ id, type: 'hero', owner: h.side, heroIdx: h.heroIdx, cardName: engine.gs.players[h.side]?.heroes?.[h.heroIdx]?.name });
+  }
+  const g = engine.gesperrteHeldenZiele(pi, ziele, { srcData: engine._getCardDB()[cardName] || null, cardName, chooserHeroIdx: casterHeroIdx });
+  return new Set(ziele.filter(z => g.has(z.id)).map(z => `${z.owner}-${z.heroIdx}`));
 }
 
 async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
@@ -259,7 +282,10 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   //     Zusatz-Aktion").
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): der Wirt eines Anhaengsels ist ein gewaehltes Ziel — ein geblendeter Wirker darf nur Helden waehlen, die sein Kontrolleur
   // kontrolliert. Hier (vor Drop-Hinweis, Caster-Standard und Automatik, die den Picker umgehen) ausgegraut; der Picker markiert dasselbe noch einmal.
+  const unwaehlbar = gesperrteWirte(engine, pi, alle, CARD_NAME, ctx.cardHeroIdx);
+  if (opts.nutzer) unwaehlbar.delete(`${ctx.cardHeroOwner ?? pi}-${ctx.cardHeroIdx}`);   // „Attach this card to the user" wählt niemanden: „cannot be chosen by any cards" (Jack) hält sie nicht auf
   const gedimmt = (h) => !!opts.heroDim?.(gs.players[h.side]?.heroes?.[h.heroIdx], h.heroIdx, h.side, engine)
+    || unwaehlbar.has(`${h.side}-${h.heroIdx}`)
     || !!engine.blindWirtGesperrt?.(ctx.card, h.side, h.heroIdx);
   const hosts = alle.filter(h => !gedimmt(h));
   if (hosts.length === 0) { gs._spellCancelled = true; return null; }
@@ -278,6 +304,8 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
     const hit = exact || any;
     if (hit) return { owner: hit.side, heroIdx: hit.heroIdx, slotIdx: hit.slotIdx };
   }
+  // Auf einen Hero gezogen, der sie gerade nicht tragen darf: nachfragen, nie still einen anderen nehmen (Quest of the Chosen One warf sonst die Abilities des Wirkers ab).
+  const hinweisDaneben = hintHero != null && hintHero >= 0;
   // ★ SLOT-HINWEIS OHNE HELDEN-HINWEIS (v856, Als Befund zu Intrude) ──
   // Der Client schickt `attachHeroIdx` NUR fuer Karten, die den Vertrag
   // `attachmentHosts` deklarieren — `attachmentZoneSlot` dagegen immer.
@@ -299,14 +327,14 @@ async function _pickAttachmentHostRaw(ctx, CARD_NAME, opts = {}) {
   // (`_immediateActionContext` — Sticky Wand, Yukana, Coffee …). Dort gibt
   // es keinen Drop, der den Wirt ausdrueckt; der Caster als stiller
   // Standard nahm dem Spieler die Wahl. Dann fragt Schritt 4.
-  if (opts.preferCaster && !gs._immediateActionContext) {
+  if (opts.preferCaster && !gs._immediateActionContext && !hinweisDaneben) {
     const hit = hosts.find(h => h.side === casterSide && h.heroIdx === ctx.cardHeroIdx);
     if (hit) return { owner: hit.side, heroIdx: hit.heroIdx, slotIdx: hit.slotIdx };
   }
   // 3) Genau ein Held mit genau einem Platz → automatisch
   const byHero = new Map();
   for (const h of hosts) { const k = `${h.side}-${h.heroIdx}`; if (!byHero.has(k)) byHero.set(k, []); byHero.get(k).push(h); }
-  if (byHero.size === 1 && hosts.length === 1 && alle.length === hosts.length) return { owner: hosts[0].side, heroIdx: hosts[0].heroIdx, slotIdx: hosts[0].slotIdx };
+  if (!hinweisDaneben && byHero.size === 1 && hosts.length === 1 && alle.length === hosts.length) return { owner: hosts[0].side, heroIdx: hosts[0].heroIdx, slotIdx: hosts[0].slotIdx };
   // Ausgegraute Helden kommen fuer die ANZEIGE dazu (hinter die waehlbaren).
   for (const h of alle) {
     if (!gedimmt(h)) continue;
@@ -393,27 +421,15 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
     slot = free[0];
   }
   engine.zoneEinsetzen(hps, host.heroIdx, slot, CARD_NAME);
-  const oldInst = engine.cardInstances.find(c => c.owner === pi && c.zone === 'hand' && c.name === CARD_NAME);
-  if (oldInst) engine._untrackCard(oldInst.id);
+  const oldInst = engine.aufloesendeKarteVonDerHand(pi, CARD_NAME);
   // W63c: die Spell-Instanz einer GESTOHLENEN Karte (Herkunft fremd) darf nicht als Geister-Handkarte zurueckbleiben - eine spaetere eigene Kopie
   // gleichen Namens wuerde sonst ueber den Namens-Notnagel in die Ablage des fremden Besitzers laufen.
   if (ctx.card && ctx.card !== oldInst && ctx.card.zone === 'hand' && Number.isInteger(ctx.card.originalOwner) && ctx.card.originalOwner !== ctx.card.owner) engine._untrackCard(ctx.card.id);
   const inst = engine._trackCard(CARD_NAME, host.owner, 'support', host.heroIdx, slot);
   inst.originalOwner = (ctx.card && Number.isInteger(ctx.card.originalOwner)) ? ctx.card.originalOwner : pi;   // W63c: gestohlene Handkarte bleibt Eigentum ihres Besitzers
+  if (inst.originalOwner !== pi) inst.counters._gewirktVon = pi;   // siehe `anhaengselWirker`
   inst.turnPlayed = gs.turn || 0;
   gs._spellPlacedOnBoard = true;
-  // v651 (Als Befund): die Karte verlaesst die Hand JETZT — nicht erst,
-  // wenn der Server nach `onPlay` aufraeumt (die Handkopie blieb sonst bis
-  // zum Ende des Auftritts sichtbar). Der Server findet danach keine
-  // aufzuloesende Handkarte mehr (`_resolvingCard` geloescht) und laesst
-  // den Slot in Ruhe.
-  const ps = gs.players[pi];
-  if (ps?._resolvingCard?.name === CARD_NAME) {
-    const pool = ps._resolvingCard.fromCreation ? ps.creationZone : ps.hand;
-    const hi = (pool || []).indexOf(CARD_NAME);
-    if (hi >= 0) { pool.splice(hi, 1); engine.notePlayedFromHand?.(pi); }
-    ps._resolvingCard = null;
-  }
   // 18.11.2026 (Light Ball): die Karte liegt in der Zone, der Status-Abgleich (`engine.sync`) ist noch nicht gelaufen — `opts.nachPlatzierung(inst)` darf ihn anhalten (`abgleichHalten`),
   // damit eine Anlege-Heilung die in diesem Moment AKTIVEN Status-Anhängsel noch sieht, bevor die neue Immunität sie ruhen lässt.
   if (typeof opts.nachPlatzierung === 'function') opts.nachPlatzierung(inst);
@@ -429,9 +445,16 @@ async function placeAttachment(ctx, CARD_NAME, host, opts = {}) {
   return inst;
 }
 
+/** Wer hat dieses Anhängsel GEWIRKT („you" / „an opponent's card")? Nicht der Deckbesitzer (`originalOwner`): eine erhaltene oder gestohlene Karte wirkt für den, der sie spielt. */
+function anhaengselWirker(inst) {
+  return inst.counters?._gewirktVon ?? (Number.isInteger(inst.originalOwner) ? inst.originalOwner : inst.owner);
+}
+
 async function attachToHero(ctx, CARD_NAME, opts = {}) {
   const host = await pickAttachmentHost(ctx, CARD_NAME, opts);
   if (!host) return null;
+  // `opts.wirtIstWahl` (Divine Gift of Coolness): der Wirt ist die einzige Wahl dieser Attack — die Pfeile folgen wie bei jeder Attack nach ihr; ihr Fenster öffnet hier, weil der Wirt kein Attack-Ziel ist.
+  if (opts.wirtIstWahl && ctx._engine.gs._pfeilFenster?.cardName === CARD_NAME) await ctx._engine._pfeilFensterNachZielwahl();
   const inst = await placeAttachment(ctx, CARD_NAME, host, opts);
   return inst ? { host, inst } : null;
 }
@@ -468,7 +491,7 @@ function setzeAnhaengselStatus(engine, owner, heroIdx, CARD_NAME, STATUS_NAME, e
   // W12 (Al, Q114): Karian wird NIE durch Negation (oder Frost/Betaeubung) am Handeln gehindert — der Anhaengsel-Status wird bei ihr nicht angelegt.
   if (STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(owner, heroIdx)) return false;
   if (!wirt.statuses) wirt.statuses = {};
-  const alt = wirt.statuses[STATUS_NAME];
+  const alt = wirt.statuses[STATUS_NAME], warStumm = !!engine._isHeroEffectSilenced?.(owner, heroIdx);
   // engine-direkt-ok: Status-Spiegel eines Anhängsels („counts as a negative status") — das Anlegen prüft `placeAttachment`/`canAttach…`, Immunität `statusFolgtImmunitaet`
   wirt.statuses[STATUS_NAME] = {
     permanent: true,
@@ -478,6 +501,8 @@ function setzeAnhaengselStatus(engine, owner, heroIdx, CARD_NAME, STATUS_NAME, e
   };
   if (STATUS_NAME === 'negated' && alt && !alt._fromAttachment) wirt.statuses[STATUS_NAME]._fremd = alt;   // W24a (N1-09): laufende fremde Negierung bleibt darunter erhalten
   engine._heldenStatusVerursacher(wirt.statuses[STATUS_NAME], { source: CARD_NAME, ...(Number.isInteger(appliedBy) ? { appliedBy } : {}) });   // v1399 (`appliedBy`: der Spieler, der die Karte gespielt hat — beim Nachholen nach einer Immunität)
+  // „afflicted by a negative status effect" (Fiona …): die Meldung folgt mit dem nächsten Hook bzw. gleich über `statusMeldungenAbgeben`.
+  if (alt?._fromAttachment !== CARD_NAME) engine.statusMelden?.(owner, heroIdx, STATUS_NAME, { source: CARD_NAME, appliedBy: wirt.statuses[STATUS_NAME].appliedBy, warStumm, warAktiv: !!alt });
   return true;
 }
 
@@ -532,7 +557,7 @@ async function anhaengselUmlenken(engine, anh, ziel, statusInfo, opts) {
 function kopienAmWirt(engine, CARD_NAME, owner, heroIdx, ausser) {
   return (engine.cardInstances || []).filter(c =>
     c !== ausser && c.name === CARD_NAME && c.zone === 'support'
-    && c.owner === owner && c.heroIdx === heroIdx && !c.faceDown);
+    && engine.physicalSide(c) === owner && c.heroIdx === heroIdx && !c.faceDown);
 }
 
 function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
@@ -550,8 +575,9 @@ function anhaengselStatusHooks(CARD_NAME, STATUS_NAME, optionen = {}) {
       if (optionen.statusFenster && !wirtStatusImmun(engine, inst.owner, inst.heroIdx, STATUS_NAME, [inst])
           && !(STATUS_NAME === 'negated' && engine.heroIgnoresHaltStatuses?.(inst.owner, inst.heroIdx))
           && await engine.anhaengselStatusFenster?.(inst, STATUS_NAME)) { engine.sync(); return; }
-      if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras);   // 17.11.2026: Status-Immunität des Wirts → Status ruht
-      else setzeAnhaengselStatus(engine, inst.owner, inst.heroIdx, CARD_NAME, STATUS_NAME, optionen.statusExtras);
+      if (loadCardEffect(CARD_NAME)?.statusFolgtImmunitaet) setzeOderRuhe(engine, inst, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? anhaengselWirker(inst));   // 17.11.2026: Status-Immunität des Wirts → Status ruht
+      else setzeAnhaengselStatus(engine, inst.owner, inst.heroIdx, CARD_NAME, STATUS_NAME, optionen.statusExtras, ctx._anhaengselAnleger ?? anhaengselWirker(inst));
+      await engine.statusMeldungenAbgeben?.();
       engine.sync();
     },
 
@@ -673,7 +699,7 @@ function statusErgebnisBuchen(engine, inst, gesetzt, owner, heroIdx, statusName)
  * Status am Wirt anlegen — oder ruhen lassen, wenn der Wirt gerade status-immun ist.
  * @returns {'gesetzt'|'ruht'|false}  false = kein negierbarer Wirt (tot, Karian)
  */
-function setzeOderRuhe(engine, inst, statusName, extras) {
+function setzeOderRuhe(engine, inst, statusName, extras, appliedBy = anhaengselWirker(inst)) {
   const owner = inst.owner, heroIdx = inst.heroIdx;
   const wirt = engine.gs.players[owner]?.heroes?.[heroIdx];
   if (!wirt?.name || wirt.hp <= 0) return false;
@@ -683,7 +709,7 @@ function setzeOderRuhe(engine, inst, statusName, extras) {
     engine.log('status_blocked', { target: wirt.name, status: statusName, reason: 'status immunity — takes effect when it ends' });
     return 'ruht';
   }
-  const ok = setzeAnhaengselStatus(engine, owner, heroIdx, inst.name, statusName, extras);
+  const ok = setzeAnhaengselStatus(engine, owner, heroIdx, inst.name, statusName, extras, appliedBy);
   statusErgebnisBuchen(engine, inst, ok, owner, heroIdx, statusName);
   return ok ? 'gesetzt' : false;
 }
@@ -709,7 +735,7 @@ function _abgleichGruppe(engine, g) {
     // Karten mit Zusatzfeldern (Stowaway: harte Negierung) bestimmen den Eintrag.
     const erste = ruhende.find(i => loadCardEffect(i.name).statusFolgtImmunitaet.extras) || ruhende[0];
     const extras = Object.assign({}, ...ruhende.map(i => loadCardEffect(i.name).statusFolgtImmunitaet.extras || {}));
-    if (!setzeAnhaengselStatus(engine, owner, heroIdx, erste.name, status, extras, erste.originalOwner)) return false;   // z. B. Karian: bleibt ruhend
+    if (!setzeAnhaengselStatus(engine, owner, heroIdx, erste.name, status, extras, anhaengselWirker(erste))) return false;   // z. B. Karian: bleibt ruhend
     for (const i of ruhende) delete i.counters[RUHT];
     engine.log('status_add', { target: hero.name, status, owner, source: erste.name });   // Immunität beendet: der Status greift jetzt
     for (const i of insts) loadCardEffect(i.name).statusFolgtImmunitaet.einsetzen?.(engine, i, hero, owner, heroIdx);
@@ -793,7 +819,7 @@ function heldenFuerImmunitaet(engine, pi) {
 }
 
 module.exports = {
-  freeSlots, candidateHosts, attachmentHostsFor, nutzerHatPlatz, pickAttachmentHost, placeAttachment, attachToHero,
+  freeSlots, candidateHosts, attachmentHostsFor, nutzerHatPlatz, pickAttachmentHost, placeAttachment, attachToHero, anhaengselWirker,
   setzeAnhaengselStatus, anhaengselStatusHooks, anhaengselUmgelenkt, anhaengselQuelle, wirtErlaubt, anhaengselUmlenken,
   setzeOderRuhe, statusErgebnisBuchen, statusAnhaengselAbgleichen, wirtStatusImmun,
   abgleichHalten, heldenFuerImmunitaet,

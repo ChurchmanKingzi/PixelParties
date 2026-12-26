@@ -17,7 +17,7 @@
 //    Reaktionen sehen keinen Handzugang).
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
 
@@ -33,7 +33,7 @@ function anlegeHelden(engine, pi) {
   const deck = [...new Set(engine.gs.players[pi]?.mainDeck || [])].filter(cn => db[cn] && hasCardType(db[cn], 'Ability'));
   return engine.heroesControlledBy(pi)
     .map(h => ({ ...h, opts: h.physOwner !== pi ? { heroOwner: h.physOwner, byEffect: true } : undefined }))
-    .filter(h => h.hero.hp > 0 && engine.kannAbilityAnlegen(pi, h.heroIdx, h.physOwner)
+    .filter(h => h.hero.hp > 0 && !engine.heldUnwaehlbar(h.physOwner, h.heroIdx) && engine.kannAbilityAnlegen(pi, h.heroIdx, h.physOwner)
       && deck.some(cn => engine.canAttachAbilityToHero(pi, cn, h.heroIdx, h.opts)));
 }
 
@@ -207,7 +207,7 @@ module.exports = {
       const hero = gs.players[ctx.cardHeroOwner ?? pi]?.heroes?.[heroIdx];   // Styx 28.9.: Brettseite
       if (!ps || !hero?.name || hero.hp <= 0) return;
 
-      if (ctx._engine._isSearchBlocked(ctx.cardOwner, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
+      if (sucheGesperrt(ctx._engine, ctx.cardOwner)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // Suchsperre: nicht erst fragen
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       // Offer the 50-damage trade

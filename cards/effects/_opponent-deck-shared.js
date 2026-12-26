@@ -53,6 +53,7 @@ function flugDeckZuHand(engine, pi, daten) {
  * @param {object} [opts]
  * @param {string}  [opts.source]   Kartenname fuers Log
  * @param {number}  [opts.delay]    Flugdauer (Standard 700 ms)
+ * @param {object}  [opts.out]      bekommt `genommen` (false: Vampire on Fire hat die Karte gelöscht) — für „If you do, …"
  * @param {boolean} [opts.asDraw]   ★ zaehlt als ZIEHEN (siehe unten)
  * @returns {Promise<string|null>} der genommene Kartenname, oder null
  */
@@ -88,10 +89,13 @@ async function takeTopFromOpponentDeck(engine, pi, opts = {}) {
   // v1396: Entnahme über die Stapel-Schicht (Deckkopf-Sicht, Log), Zugang
   // über die Hand-Stelle — mit Instanz und Herkunfts-Merker.
   if (!engine.takeFromPileSync(ops, 'deck', 0, { source: opts.source || null, sourceOwner: pi })) return null;
-  const inst = await engine.handZugangFenster(ps, cardName, { von: 'fremdesDeck', source: opts.source || null, originalOwner: oi });
+  const inst = await engine.handZugangFenster(ps, cardName, { von: 'fremdesDeck', source: opts.source || null, originalOwner: oi, ohneZugangsFenster: !!opts.asDraw });   // Ziehen ist kein Hinzufügen (Vampire on Fire); den Zug melden `beforeDrawBatch`/`afterDrawBatch`
   engine.log('take_from_opp_deck', {
     player: ps.username, card: cardName, source: opts.source || null,
   });
+
+  if (opts.out) opts.out.genommen = !!inst;
+  if (!inst) { engine.sync(); return cardName; }   // Vampire on Fire: gelöscht statt hinzugefügt — nichts wurde genommen
 
   // ④ Nur der eigenen Seite zeigen.
   const mySid = ps.socketId;
@@ -122,6 +126,7 @@ async function takeTopFromOpponentDeck(engine, pi, opts = {}) {
     await engine.runHooks('onDraw', {
       playerIdx: pi, card: null, cardName, drawnCard: inst || null, drawnCardName: cardName,   // v1307
       _isResourceDraw: false,
+      _ausFremdemDeck: true,   // nicht „from their deck" (Future Tech Gear)
       // Cell Escape (W78): ein Ziehvorgang MIT mehreren Karten reicht Kennung/Menge/Platz durch (`opts.drawBatch/drawCount/drawIndex`, vergeben von
       // `zieheAusGegnerDeck`) — Melissa/Dirty Smuggler entprellen daran, Smuggler liest `_drawCount`. Ohne Angabe (Love Shot): ein Vorgang mit einer Karte.
       _drawBatch: opts.drawBatch ?? `oppdeck-${Date.now()}-${Math.random()}`,
@@ -172,6 +177,8 @@ async function zieheAusGegnerDeck(engine, pi, count, opts = {}) {
   const vorher = await engine._checkSurpriseBeforeOppDraw(pi, count);
   if (vorher?.drawRedirected) return gezogen;
 
+  const nomu = engine._nomuZusatzFaellig(pi, count);
+  const ausloeser = engine._ausloeserJetzt();
   engine._drawBatchSeq = (engine._drawBatchSeq || 0) + 1;                   // dieselbe Zaehlung wie `actionDrawCards` — keine Kennungs-Kollision
   const batchId = engine._drawBatchSeq;
   for (let i = 0; i < count; i++) {
@@ -185,12 +192,18 @@ async function zieheAusGegnerDeck(engine, pi, count, opts = {}) {
   }
 
   if (gezogen.length > 0) {
+    const zusatz = nomu ? await engine._nomuZusatzZug(pi, { source: opts.source || null }) : null;   // Nomu: aus dem EIGENEN Deck; nicht Teil der Rückgabe („from among those cards")
+    const alle = zusatz ? [...gezogen, zusatz.name] : gezogen;
     await engine._checkReactiveHandLimits(pi);
-    if (gs.currentPhase !== PHASES.RESOURCE) {
+    if (!engine.inEigenerResourcePhase(pi)) {
       if (!engine._pendingSurpriseDraws) engine._pendingSurpriseDraws = {};
-      engine._pendingSurpriseDraws[pi] = (engine._pendingSurpriseDraws[pi] || 0) + gezogen.length;
+      engine._pendingSurpriseDraws[pi] = (engine._pendingSurpriseDraws[pi] || 0) + alle.length;
       await engine._delay(opts.trailing ?? 250);                            // die letzte Karte landet, bevor der Aufrufer weitermacht
     }
+    // Ein Effekt-Zug wie jeder andere (Bonded Companion Orphy, Skeleton Demon).
+    await engine.runHooks('afterDrawBatch', {
+      playerIdx: pi, deckType: 'main', deckOwner: oi, amount: alle.length, drawn: [...alle], ...ausloeser, source: opts.source || null, _skipReactionCheck: true,
+    });
   }
   return gezogen;
 }

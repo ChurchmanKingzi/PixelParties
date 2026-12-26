@@ -218,14 +218,13 @@ module.exports = {
       // Heart of Ice …) — `meldeTreffer` feuert ihn NACH hp = 0, VOR den KO-Hooks (wie der Schadenspfad).
       // W66a (Al, 23.10.2026: Effekt-Schutz gegen JEDE Form von „defeat"): Zielschutz „or HIT", Charmed, Submerged, Versteinerung, Quellen-Immunität … (`wirkungsSchutz`),
       // Schadens-Schutz gilt nicht (kein Schaden). Typ `attack`: Anti Magic (Spell-Schutz) greift hier nicht, Attack-Schutz („cannot be hit by Attacks") schon.
-      await engine.actionDefeat(quelle, opfer, { sourceName: CARD_NAME, type: 'attack', meldeTreffer: true, damageType: 'attack', wirkungsSchutz: true });
+      await engine.actionDefeat(quelle, opfer, { sourceName: CARD_NAME, type: 'attack', meldeTreffer: true, damageType: 'attack', wirkungsSchutz: true, heldQuelle: quelle });   // `heldQuelle`: der Hero besiegt das Ziel mit einer Attack (Explosivo's Sword, Skullmael's Greatsword)
     } else {
       const opfer = ziel.cardInstance
         || engine.findCards({ controller: ziel.owner, zone: 'support', heroIdx: ziel.heroIdx })
              .find(c => c.zoneSlot === ziel.slotIdx);
       if (!opfer) { engine.sync(); return true; }
-      await engine.actionDestroyCard(quelle, opfer, { sourceName: CARD_NAME, heldQuelle: quelle });   // W39a: der Held besiegt das Ziel mit einer Attack (Death-Leser: Skullmael's Greatsword, Wanted Poster, Future Tech Bazooka, Xiong)
-      await engine.meldeAttackTrefferOhneSchaden(quelle, opfer, pi);
+      await engine.actionDestroyCard(quelle, opfer, { sourceName: CARD_NAME, sourceOwner: pi, heldQuelle: quelle, meldeTreffer: true });   // W39a: der Held besiegt das Ziel mit einer Attack (Death-Leser: Skullmael's Greatsword, Wanted Poster, Future Tech Bazooka, Xiong)
     }
 
     engine.log('kohta_super_kill', {

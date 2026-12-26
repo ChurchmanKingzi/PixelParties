@@ -36,11 +36,7 @@ const ANZAHL = [1, 2, 3];
 
 /** Handindizes der WEITEREN eigenen Karten (alles außer der gespielten Secret Entrance). Vor der Auflösung zählt eine Kopie dieses Namens als „die gespielte". */
 function andereIndizes(engine, ps) {
-  const hand = ps?.hand || [];
-  const alle = hand.map((_, i) => i);
-  if (ps?._resolvingCard && !ps._resolvingCard.fromCreation) return alle.filter(i => !engine._istAufloesendeHandkarte(ps, i));
-  const eigene = hand.indexOf(CARD_NAME);
-  return eigene >= 0 ? alle.filter(i => i !== eigene) : alle;
+  return require('./_hand-resolve').andereHandIndizes(ps, CARD_NAME);
 }
 
 /** Stehlbare Handkarten des Gegners (ohne eine Karte, die er gerade auflöst). */

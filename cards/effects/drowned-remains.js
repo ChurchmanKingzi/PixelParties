@@ -16,7 +16,8 @@
 //    (`_zaehleTribut`: geopferte Creatures in `actionDestroyCard`, zurückgegebene in
 //    `returnSupportCreatureToHand`) und legt die Zahl in `_summonKostenBezahlt.tribut`.
 //    Die Karte reagiert nur, wenn diese Zahl > 0 ist — eine Beschwörung ohne Opfer/Rückgabe
-//    Beschwört ein EFFEKT durch ein Opfer (Hive's Crown, Loyal Rottweiler, Hockey Genie, Calamitusk …: `hookExtras._tributePaid`), trägt das Kettenglied `mitOpfer`.
+//    Beschwört ein EFFEKT durch ein Opfer (Hive's Crown, Loyal Rottweiler, Hockey Genie, Calamitusk …: `hookExtras._tributePaid`), trägt das Kettenglied `mitOpfer`;
+//    ebenso, wenn er dafür eine Creature auf die Hand zurücknimmt (Creepy Villager `mitRueckgabe`, Deepsea Castle/Shapeshift/Encounter über `atomicSwap`).
 //    (Normalbeschwörung, Opfer anderer Art wie Zurückmischen) löst sie nicht aus.
 //
 //  • WIRKUNG: Die Kosten bleiben bezahlt (Opfer tot / Creatures auf der Hand, Deck-

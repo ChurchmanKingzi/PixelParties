@@ -74,44 +74,37 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return { cancelled: true };
 
-    // ── Locate the resolving staff copy in hand (server's
-    //    getResolvingHandIndex bookkeeping). _resolvingCard.nth is the
-    //    1-based index of the activating copy.
-    const resolvingNth = ps._resolvingCard?.nth || 1;
-    let nameCount = 0, staffIdx = -1;
-    for (let i = 0; i < ps.hand.length && !ps._resolvingCard?.fromCreation; i++) {   // aus Crestinas Vorrat gespielt: jede Handkarte ist eine andere
-      if (ps.hand[i] === CARD_NAME) {
-        nameCount++;
-        if (nameCount === resolvingNth) { staffIdx = i; break; }
-      }
-    }
-
-    // ── Eligible indices: every hand slot EXCEPT the resolving staff
-    //    itself. Empty hand (or hand of just the staff) → no shuffle
+    // ── Eligible indices: every hand slot EXCEPT the resolving card (the staff
+    //    itself, or Experimentation playing it). Empty hand (or hand of just the staff) → no shuffle
     //    options, but the player can still confirm with 0 picks (which
     //    triggers the "shuffled the entire hand = 0 cards = +1 bonus"
     //    edge of the rules text — a free draw for 4 gold + lock).
-    const eligibleIndices = [];
-    for (let i = 0; i < ps.hand.length; i++) {
-      if (i === staffIdx) continue;
-      eligibleIndices.push(i);
-    }
+    // Nur mischbare Plätze (`shuffleBackEligibleHandSlots`: ohne Skulltop-Castle-Karten); „your entire hand" bleibt die ganze übrige Hand.
+    const ganzeHand = () => require('./_hand-resolve').handIndicesWithoutResolving(ps).length;
+    const eligibleIndices = engine.shuffleBackEligibleHandSlots(pi);
 
     // Warnungsprinzip (D1): unter Hand-/Zieh-Sperre bleibt der Stab aktivierbar, nur das Nachziehen entfaellt — der Hinweis sagt es vorher.
-    const ziehGesperrt = require('./_draw-block-shared').drawBlockedFor(engine, pi);
-    const result = await engine.promptGeneric(pi, {
-      type: 'handPick',
-      title: CARD_NAME,
-      description: 'Click cards in your hand to mark them. They will be shuffled into your deck and you will draw the same number — +1 if you commit your entire hand.'
-        + (ziehGesperrt ? ' You cannot draw cards right now, so nothing will replace the shuffled cards.' : ''),
-      eligibleIndices,
-      maxSelect: eligibleIndices.length,
-      minSelect: 0,
-      confirmLabel: '🌀 Teleport!',
-      cancellable: true,
-    });
+    const { drawBlockedFor, trotzTuscanArtist, nochmalWaehlen } = require('./_draw-block-shared');
+    const ziehGesperrt = drawBlockedFor(engine, pi);
+    let result;
+    for (;;) {
+      result = await engine.promptGeneric(pi, {
+        type: 'handPick',
+        title: CARD_NAME,
+        description: 'Click cards in your hand to mark them. They will be shuffled into your deck and you will draw the same number — +1 if you commit your entire hand.'
+          + (ziehGesperrt ? ' You cannot draw cards right now, so nothing will replace the shuffled cards.' : ''),
+        eligibleIndices,
+        maxSelect: eligibleIndices.length,
+        minSelect: 0,
+        confirmLabel: '🌀 Teleport!',
+        cancellable: true,
+      });
 
-    if (!result || result.cancelled) return { cancelled: true };
+      if (!result || result.cancelled) return { cancelled: true };
+      const zahl = (result.selectedCards || []).length;
+      if (ziehGesperrt || await trotzTuscanArtist(engine, pi, zahl + (zahl === ganzeHand() ? 1 : 0), CARD_NAME)) break;   // Tuscan Artist: genau 2 oder 3 Karten werden nicht nachgezogen
+      if (!nochmalWaehlen(engine, pi)) return { cancelled: true };
+    }
 
     // selectedCards is `[{ handIndex, cardName }, ...]` per the
     // handPick prompt contract. Defensive validation: drop any entries
@@ -127,8 +120,6 @@ module.exports = {
     if (engine.gs._itemLockOffen?.pi === pi) {
       const gemerkt = selected.map(s => ps.hand[s.handIndex]);
       await engine.itemLockFordern(pi);
-      eligibleIndices.length = 0;
-      for (let i = 0; i < ps.hand.length; i++) if (!engine._istAufloesendeHandkarte(ps, i, false)) eligibleIndices.push(i);
       const benutzt = new Set();
       selected = gemerkt.map(n => {
         const i = ps.hand.findIndex((c, j) => c === n && !benutzt.has(j) && !engine._istAufloesendeHandkarte(ps, j, false));
@@ -140,7 +131,7 @@ module.exports = {
     const count = selected.length;
     // Spielgestalter-Entscheidung 17.11.2026: liegt ausser dem Stab nichts auf der Hand, gelten 0 Karten als GANZE Hand — wer dann ohne Wahl
     // bestaetigt, zieht 1 Karte (+1-Bonus). Frueher verlangte die Pruefung `eligibleIndices.length > 0`, der Bonus entfiel bei leerer Rest-Hand.
-    const isAllHand = count === eligibleIndices.length;
+    const isAllHand = count === ganzeHand();
 
     // Sort by descending hand index — actionMulliganCards iterates by
     // name and re-resolves the index each iteration, so technically

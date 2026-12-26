@@ -133,7 +133,6 @@ module.exports = {
         return;
       }
 
-      const eigenerIdx = (ps.hand || []).indexOf(CARD_NAME);
       const endGroesse = (ops.hand || []).length + 1;
       engine._broadcastEvent('play_pile_transfer', {
         fromOwner: pi, toOwner: oi, cardName: gewaehlt, from: 'discard', to: 'hand',
@@ -141,7 +140,7 @@ module.exports = {
       });
       engine.sync();
       // Transmission selbst fliegt jetzt in die Ablage — gleichzeitig mit dem Abflug der gewählten Karte (nur aus der Hand; aus Crestinas Vorrat bleibt der Normalweg).
-      if (eigenerIdx >= 0 && !ps._resolvingCard?.fromCreation) await engine.aufloesenderSpellInDieAblage(pi);
+      await engine.aufloesenderSpellInDieAblage(pi, CARD_NAME);
       await engine._delay(FLUG_MS);
 
       // ── 4. Landung in der Gegnerhand ──

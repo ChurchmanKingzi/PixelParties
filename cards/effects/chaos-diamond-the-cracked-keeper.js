@@ -41,7 +41,7 @@
 //     ueber `_castSpellImmediately` gewirkt (`bereitsInAblage`; der echte
 //     Zusatzaktions-Weg: Zielwahl, Reaktionsfenster, Wisdom-Kosten wie bei
 //     Friedhelm; Stufen gelten ausdruecklich NICHT). Nach dem Aufdecken ist es Pflicht: Abbruch in der Zielwahl
-//     ist gesperrt (`_forceNonCancellable`). Ist der Held zwischendurch
+//     ist gesperrt (`zwangBeginnen`). Ist der Held zwischendurch
 //     handlungsunfaehig (gefallen, Frozen, Stunned, Negated), bleiben die
 //     noch nicht gewirkten Spells einfach in der Ablage. Die Aktion ist in
 //     jedem Fall verbraucht. Beim Aktivieren zeigt der Held einen roten
@@ -68,7 +68,7 @@ function kannHandeln(engine, feld, heroIdx) {
   const hero = engine.gs.players[feld]?.heroes?.[heroIdx];
   if (!hero?.name || hero.hp <= 0) return false;
   const st = hero.statuses || {};
-  return !st.frozen && !st.stunned && !st.negated;
+  return !st.frozen && !st.stunned && !engine.heroAbilityLevelsBlanked(feld, heroIdx);   // nur die harte Negierung hindert am Wirken
 }
 
 module.exports = {
@@ -144,31 +144,32 @@ module.exports = {
     // gewirkt werden. Kann der Held nicht mehr handeln (gefallen, Frozen,
     // Stunned, Negated), werden die uebrigen nicht gewirkt.
     let gewirkt = 0;
+    // Alle ausstehenden Spells liegen nur zur Ansicht in der Ablage (Spielgestalter 22.12.2026): kein Effekt dazwischen kann sie wählen, zählen oder zurückmischen.
+    for (const k of aufgedeckt) if (k.istSpell) k.verdeckt = engine.ablageVerdecken(pi, k.name);
     for (const k of aufgedeckt) {
       if (!k.istSpell) continue;                      // Nicht-Spells bleiben liegen
+      if (k.verdeckt) engine.ablageAufdecken(pi, k.name);
       if (!kannHandeln(engine, feld, heroIdx)) continue;
       // Der Spell BLEIBT in der Ablage liegen und wird dort gewirkt
       // (`bereitsInAblage`): sichtbar im Stapel, kein Heraus-und-Zurueck.
       if (!(ps.discardPile || []).includes(k.name)) continue;
 
-      engine._forceNonCancellable = (engine._forceNonCancellable || 0) + 1;
+      engine.zwangBeginnen(pi);
       let r = null;
-      // Dieser und die noch ausstehenden Spells liegen nur zur Ansicht in der Ablage: Guard Duty mischt sie nicht mit zurück (Spielgestalter 22.12.2026).
-      gs._ablageWartet = { pi, namen: aufgedeckt.slice(aufgedeckt.indexOf(k)).filter(x => x.istSpell).map(x => x.name) };
       try {
         r = await engine._castSpellImmediately(pi, heroIdx, k.name, {
           fromZone: 'deck',
           pool: [k.name],
           poolIndex: 0,
           bereitsInAblage: true,
-          pruefenZusatz: true,   // die Casts sind Zusatzaktionen: Duigno, Mission … sperren sie
+          alsZusatzaktion: true, pruefenZusatz: true,   // „as additional Actions": Duigno, Mission … sperren sie, und sie zählen als ausgeführte Actions
+          ohneWisdom: true,   // „regardless of their levels"
           pruefen: true,    // faellt der Spell JETZT durch (Null Zone, Eraser Beam …) → fizzelt
           by: CARD_NAME,
           ...(feld !== pi ? { heroOwner: feld } : {}),
         });
       } finally {
-        delete gs._ablageWartet;
-        engine._forceNonCancellable--;
+        engine.zwangBeenden();
       }
       if (!r?.cancelled) gewirkt++;
       else if (r?.fizzled) engine.log('chaos_diamond_fizzle', { player: ps.username, card: k.name });

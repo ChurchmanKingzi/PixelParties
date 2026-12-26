@@ -12,7 +12,7 @@
 //    Zeitmarke aus `_turn-end-recency-shared` — Ralzish liest sie mit
 //    umgekehrtem Vorzeichen. `turnPlayed <= tick` ist erlaubt;
 //    vorplatzierte Creatures (turnPlayed 0) sind immer erlaubt.
-//  • „deal damage equal to its max HP": `counters.maxHp ?? cd.hp` —
+//  • „deal damage equal to its max HP": `engine.kreaturMaxHp` (Clone: das Maximum des geteilten Vorrats) —
 //    dieselbe Lesart wie der Overkill-Wächter im Schadens-Batch.
 //  • „treated as an Attack": Schadenstyp `'attack'` mit der
 //    Heldenquelle `{ name, owner, heroIdx }` (Brackle-Bauart). Damit
@@ -37,11 +37,6 @@ const { summonedBeforeLastTurnEnd } = require('./_turn-end-recency-shared');
 
 const CARD_NAME = 'Heragas, the Monster Slayer';
 
-function maxHpOf(engine, inst) {
-  const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];
-  return inst.counters?.maxHp ?? cd?.hp ?? 0;
-}
-
 /** Alle waehlbaren Creatures (Brett, aufgedeckt, alt genug). */
 function eligibleCreatures(engine, pi) {
   const gs = engine.gs;
@@ -60,11 +55,14 @@ function eligibleCreatures(engine, pi) {
 }
 
 module.exports = {
+  trefferHooks: ['onCreatureDeath'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   // W26a (Al, Welle 26): als Attack geltender Heldeneffekt ohne Karte — Stufen-Bedingungen ("level X or lower": Glass Wall, Test Flight, Future Tech Escape Device …) lesen die Quellstufe.
   // W32a (Al, 22.10.2026): „Zählt als Attack/Spell eines Helden = Ability-Level dieses Helden": die Quellstufe ist das FIGHTING-LEVEL Heragas' (nicht mehr fix 0) — Engine: `_heldenEffektStufe`.
   treatedAsAttack: { ability: 'Fighting' },
   activeIn: ['hero'],
   heroEffect: true,
+  requiresTarget: true,   // Blinded: nur eigene Creatures wählbar — ohne eine passende ist der Effekt nicht aktivierbar
+  blindedEigeneZiele: ({ engine, pi }) => eligibleCreatures(engine, pi).some(i => engine.kontrolleurVon(i) === pi),
   // Nur die Zeitmarken-Buchfuehrung im onTurnEnd laeuft auch durch
   // Frozen / Stunned / Negated — keine Macht, nur die richtige Marke.
   // (Der Server sperrt das Aktivieren des Effekts unter CC ohnehin;
@@ -130,7 +128,7 @@ module.exports = {
 
     // Betrag JETZT einfrieren — der Kartentext meint die max HP im
     // Moment des Angriffs.
-    const betrag = maxHpOf(engine, inst);
+    const betrag = engine.kreaturMaxHp(inst);
     if (betrag <= 0) return false;
 
     // Angriffsstoss des Helden auf die Zone (Ralzish-Bauart), dann
@@ -166,12 +164,13 @@ module.exports = {
       const pi = ctx.cardOwner;
       const hi = ctx.cardHeroIdx;
       const quelle = ctx.source;
+      if (require('./_hooks').opferTod(ctx)) return;   // Opfer sind nicht „besiegt"
       // Styx 28.9.: Quelle = dieser Held (Brettseite `heroOwner` + Index).
       if (!quelle || (quelle.heroOwner ?? quelle.owner) !== (ctx.cardHeroOwner ?? pi) || quelle.heroIdx !== hi) return;
       // „this Hero defeats": ein Kreatureneffekt aus seiner Spalte (Quelle mit dem `heroIdx` der Spalte: Haressassin, Mr. Jiggles …) ist nicht der Held.
       if (require('./_hooks').isCreatureSource(engine, quelle)) return;
       // W7a (H02-20, Al): `bypassStatusFilter` gilt nur der Zeitmarke im onTurnEnd — das Ziehen ist ein Heldeneffekt und ruht bei Frost/Betäubung/Negation.
-      if (engine._isHeroEffectSilenced(ctx.cardHeroOwner ?? pi, hi)) return;
+      if (!ctx.schlagStand && engine._isHeroEffectSilenced(ctx.cardHeroOwner ?? pi, hi)) return;
       await engine.showTriggeredEffect(CARD_NAME);   // Regel: aktivierter Effekt zeigt seine Karte
       await engine.actionDrawCards(pi, 1, { source: CARD_NAME });
       engine.log('heragas_draw', {

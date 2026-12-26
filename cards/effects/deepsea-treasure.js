@@ -47,7 +47,7 @@
 //                             sauber nachbauen.
 // ═══════════════════════════════════════════
 
-const { isEquipArtifact, equipDestinations, equipArtifactToHero } = require('./_orchestra-shared');
+const { isEquipArtifact, equipArtifactToHero } = require('./_orchestra-shared');
 const { hasCardType } = require('./_hooks');
 
 const CARD_NAME = 'Deepsea Treasure';
@@ -62,7 +62,8 @@ const ZUR_HAND_MS  = 620;
 const FLUG_MS      = ZUR_MITTE_MS + HALT_MS + ZUR_HAND_MS;
 const VERSATZ_MS   = 560;   // Abstand zwischen den drei Karten
 
-function istArtefakt(cd) { return !!cd && hasCardType(cd, 'Artifact'); }
+/** „play … immediately": Reactions haben ihren eigenen Zeitpunkt und stehen nicht zur Wahl (sie bleiben auf der Hand). */
+function sofortSpielbar(cd) { return !!cd && hasCardType(cd, 'Artifact') && cd.subtype !== 'Reaction'; }
 
 module.exports = {
   requiresTarget: false,
@@ -132,7 +133,7 @@ module.exports = {
 
       // ── ② Untermenue: welche Artefakte jetzt gratis spielen? ────
       const cardDB = engine._getCardDB();
-      const offen = gezeigt.filter(n => istArtefakt(cardDB[n]));
+      const offen = engine.artifactAnlegenGesperrt(pi) ? [] : gezeigt.filter(n => sofortSpielbar(cardDB[n]));   // Boomerang: in diesem Zug kein Artifact mehr
       let schleifen = 0;
       while (offen.length > 0 && schleifen++ < 8) {
         // Nur, was noch auf der Hand liegt.
@@ -159,7 +160,7 @@ module.exports = {
 
         // ── Equipment: sofort an einen Helden ────────────────────
         if (isEquipArtifact(cd)) {
-          const ziele = equipDestinations(engine, pi, name);
+          const ziele = engine.handEquipPlaetze(pi, name);   // gespielt: Einschränkungen wie von der Hand
           if (ziele.length === 0) {
             engine.log('deepsea_treasure_skip', { card: name, reason: 'kein_platz' });
             continue;
@@ -181,10 +182,11 @@ module.exports = {
             fromBoard: true, cardName: name, owner: pi, cardType: 'Artifact', goldCost: 0, ohneBezahlung: true,
             chosenHero: { owner: platz.owner ?? pi, heroIdx: platz.heroIdx },
             resolve: async () => {
-              _ausgeruestet = await equipArtifactToHero(engine, pi, name, platz.owner ?? pi, platz.heroIdx, platz.slotIdx, { from: 'hand', source: CARD_NAME });
+              _ausgeruestet = await equipArtifactToHero(engine, pi, name, platz.owner ?? pi, platz.heroIdx, platz.slotIdx, { from: 'hand', source: CARD_NAME, alsSpiel: true });
               return true;
             },
           });
+          engine.einmalProSpielStempeln(pi, name);   // „You can only play 1 … per game": auch negiert gespielt
           if (kette.negated && (await engine.takeFromPile(pi, 'hand', name, { source: CARD_NAME }))) {
             const dieb = kette.negatedToHandOf;
             if (kette.negatedToDeck) engine.legeInStapel(pi, 'deck', name, { mischen: true });

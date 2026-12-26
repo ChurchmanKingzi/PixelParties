@@ -81,10 +81,8 @@ module.exports = {
 
       const surpriseName = ctx.surpriseCardName || 'that Surprise';
 
-      // "You may" — opt-in. cancellable + gerrymanderEligible so the
-      // engine treats it like every other genuine "you may" choice
-      // (the opponent's Gerrymander, if any, may choose for you —
-      // identical handling to cute-bunny.js's hand-summon prompt).
+      // Eine Reaction aus der Hand: ob sie gespielt wird, entscheidet
+      // nur ihr Besitzer, nie Gerrymander (Entscheidung 171).
       // `showCard` renders the just-activated Surprise's image in the
       // pop-up (frontend looks it up in CARDS_BY_NAME — pass the real
       // card name, not the 'that Surprise' fallback).
@@ -96,7 +94,7 @@ module.exports = {
         confirmLabel: '👟 Negate!',
         cancelLabel: 'Pass',
         cancellable: true,
-        gerrymanderEligible: true,
+        gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
       });
       if (!confirmed) return;
 

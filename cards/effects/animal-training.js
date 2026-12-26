@@ -47,6 +47,7 @@
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
+const { uebernahmeZonenAmHeld } = require('./_zonen-ziele-shared');
 
 const CARD_NAME = 'Animal Training';
 const ANIM_MS = 1000;          // Länge von `animal_training_whip` im Client (ENDE)
@@ -80,11 +81,7 @@ function uebernehmbar(engine, pi, inst, { ohneBoris = false } = {}) {
  * W63a Alice-Teilung (auch die Zone einer GLEICHNAMIGEN Creature des Kontrolleurs `pi`, geteilte zuerst); Gigantisaur-Riegel und Mehrzonen-Kreaturen wie bei Betrayal.
  */
 function freieZonen(engine, pi, hs, heroIdx, inst) {
-  let zonen = engine.beschwoerZonenFuer(pi, inst.name, { seite: hs, heroIdx, nurBasis: true, namedHeroesOnly: true })
-    .map(z => ({ heroIdx, slotIdx: z.slotIdx, label: z.label, ...(z.shared ? { shared: true, stackDepth: z.stackDepth } : {}) }));
-  if (engine.uebernahmeUnzulaessig(inst, pi, hs, heroIdx) === 'gigantisaur_per_hero') zonen = [];
-  if (engine.mehrzonenPlatzFehlt(inst, pi, hs, heroIdx)) zonen = [];
-  return zonen;
+  return uebernahmeZonenAmHeld(engine, pi, inst, hs, heroIdx);
 }
 
 /** Bild der Peitsche: Ursprung = der Angreifer, Ziel = Held oder Creature. */

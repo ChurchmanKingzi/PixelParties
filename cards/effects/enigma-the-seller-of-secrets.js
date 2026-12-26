@@ -111,6 +111,7 @@ module.exports = {
         type: 'cardGallery',
         cards: remainingPeeked.map(name => ({ name, source: 'deck' })),
         stapelFrei: true,   // Stapel des Gegners bzw. keine Bewegung: Knight of Kings [B] sperrt das nicht
+        deckReihenfolge: true,   // die obersten Karten werden gerade angesehen: in ihrer Reihenfolge zeigen
         title: CARD_NAME,
         description: `Choose a card from the top ${peekCount} of ${ops.username}'s deck to add to your Hand. (${p + 1}/${maxPicks})`,
         confirmLabel: '🎯 Take',
@@ -138,10 +139,10 @@ module.exports = {
       // opp's deck — duplicates within the peeked window are
       // interchangeable (cards are name-only in mainDeck).
       await engine.takeFromPile(ops, 'deck', pickedName, { source: CARD_NAME });   // v820: Stapel-Schicht
-      await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
+      const genommen = await engine.handZugang(ps, pickedName, { von: 'fremdesDeck', source: CARD_NAME });   // v1396: aus dem GEGNERISCHEN Deck — keine Suche, nicht „from your deck“ (Als Ruling 25.9.)
       // v693: getrackt MIT Herkunft (ersetzt das nackte _trackCard) —
       // die Karte kehrt in Ablage/Deck des Besitzers zurueck.
-      engine._tagHandCardOrigin(pi, pickedName, oi);
+      if (genommen) engine._tagHandCardOrigin(pi, pickedName, oi);
       picksTaken++;
 
       engine.log('enigma_take', {
@@ -150,7 +151,7 @@ module.exports = {
 
       // Steal hook so Lilly et al. can react to cards taken from opp's
       // deck — same surface Infiltration uses.
-      await engine.runHooks('onCardTakenFromOpponent', {
+      if (genommen) await engine.runHooks('onCardTakenFromOpponent', {   // null: Vampire on Fire hat sie gelöscht
         takerPi: pi, fromZone: 'deck', cardName: pickedName,
       });
 

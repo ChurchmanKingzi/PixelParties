@@ -131,9 +131,10 @@ module.exports = {
     if (cardData?.name !== CARD_NAME) return false;
     // W4a (Al, Welle 4): unter Ability-Negation (harte Form / Stowaway) hat der Held keinen Zugriff auf Charme.
     // Forbidden Curse of Aging negiert genau Charme (`abilityStufeNegiert`).
-    if ((engine || gs._engineRef)?.abilityStufeNegiert?.(pi, heroIdx, 'Charme')) return false;
-    const zonen = gs.players[pi]?.abilityZones?.[heroIdx] || [];
-    return zonen.some(slot => Array.isArray(slot) && slot[0] === 'Charme');
+    const eng = engine || gs._engineRef;
+    // `heroSchoolLevel`: eigene Abilities samt Support Zones (Xal) UND die geliehenen von Lizbeth („as if they were attached to it").
+    if (eng) return eng.heroSchoolLevel('Charme', pi, heroIdx) > 0;
+    return (gs.players[pi]?.abilityZones?.[heroIdx] || []).some(slot => Array.isArray(slot) && slot[0] === 'Charme');
   },
   // ^ Blinded gating — Blinded Heroes can't play targeting cards.
   activeIn: ['hand'],
@@ -193,7 +194,7 @@ module.exports = {
         };
         // W8: `heroActionCapReached` ruht bei Frost/Betäubung/Negation
         const nichtWaehlbar = !!(h.statuses?.frozen || h.statuses?.stunned || h.statuses?.webbed
-            || h.statuses?.bound || h.statuses?.negated)
+            || h.statuses?.bound || engine.heroAbilityLevelsBlanked(physOwner, hi))   // ist nur sein EFFEKT negiert, kann er handeln
           || engine.isHeroSkillLocked(physOwner, hi)
           || engine.heroActionCapReached(physOwner, hi)
           || h._actionLockedTurn === gs.turn;
@@ -218,7 +219,7 @@ module.exports = {
         description: "Choose an opponent's Hero. You will perform a Spell or Attack from your hand with it.",
         confirmLabel: '💘 Choose!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: die Karte aus dem Deck des Gegners ist schon gezogen
         exclusiveTypes: true,
         maxPerType: { hero: 1 },
         maxTotal: 1,
@@ -250,7 +251,7 @@ module.exports = {
       // `.projectile-love-trail`).
       const PROJECTILE_MS = 1100;
       engine._broadcastEvent('play_projectile_animation', {
-        sourceOwner: pi,
+        sourceOwner: ctx.cardHeroOwner ?? pi,
         sourceHeroIdx: ctx.cardHeroIdx,
         targetOwner: heroSeite,
         targetHeroIdx: sel.heroIdx,
@@ -288,43 +289,20 @@ module.exports = {
       // handled by the standard `executeCardWithChain` window that
       // wraps every Spell cast and runs BEFORE this `onPlay`, so
       // we don't re-check it here.
-      if (engine._isHeroSpellProtected(targetHero, CARD_NAME)) {
-        engine._broadcastEvent('play_zone_animation', {
-          type: 'anti_magic_block', owner: heroSeite, heroIdx: sel.heroIdx, zoneSlot: -1,
-        });
-        engine.log('love_shot_blocked', {
-          player: ps.username, target: targetHero.name, reason: 'anti_magic',
-        });
+      // (Dasselbe Tor wie jede Kontrolle: Anti Magic, Energy Aura, Resistance, Effekt-Immunität …)
+      if (await engine.heroNonDamageEffectBlocked(heroSeite, sel.heroIdx, 'love_shot', { source: ctx.card, sourceOwner: pi })) {
+        engine.log('love_shot_blocked', { player: ps.username, target: targetHero.name });
         engine.sync();
         return;
       }
-      const beforeEffectCtx = {
-        playerIdx: heroSeite, heroIdx: sel.heroIdx, hero: targetHero,
-        effectType: 'love_shot', cancelled: false, _skipReactionCheck: true,
-      };
-      await engine.runHooks('beforeHeroEffect', beforeEffectCtx);
-      if (beforeEffectCtx.cancelled) {
-        engine.log('love_shot_blocked', {
-          player: ps.username, target: targetHero.name, reason: 'resistance',
-        });
-        engine.sync();
-        return;
-      }
+
+      await engine._meldeGegnerWirkung(targetHero, pi, CARD_NAME);   // die Übernahme meldet kein `onTakeControl`: The Stormblade, Charm of Balance, Stellan (Entscheidung 231)
 
       // ── Install temporary charm ──────────────────────
       // Preserve any pre-existing charm state (e.g. the Hero is
       // already charmed-by-us via Charme Lv3) so the `finally`
       // restores it instead of stripping it. delete-via-undefined
       // is significant: a real `{...}` value must come back.
-      // ★ Effekt-Immunitaet respektieren (Als Vorgabe 21.8.) — wie bei
-      // Charme steht der Riegel hier von Hand, weil `charmed` kein
-      // Katalogstatus ist und nicht ueber `addHeroStatus` laeuft.
-      if (engine.hasEffectImmunity?.(heroSeite, sel.heroIdx, null)) {
-        engine.log('effect_immunity', { hero: targetHero.name, status: 'charmed' });
-        engine.sync();
-        return;
-      }
-
       const prev = {
         charmedBy: targetHero.charmedBy,
         charmedFromOwner: targetHero.charmedFromOwner,
@@ -337,12 +315,15 @@ module.exports = {
       targetHero.charmedHeroIdx = sel.heroIdx;
       if (!targetHero.statuses) targetHero.statuses = {};
       targetHero.statuses.charmed = { controller: pi, appliedTurn: gs.turn, _loveShot: true };   // engine-direkt-ok: Kontroll-Zustand für eine Handlung (Kontrollmechanik)
-      // Nur die eine Attacke/der eine Zauber — kein Beschwoeren/Ausruesten (29.9.).
-      targetHero._kontrollRechte = { beschwoeren: false, ausruesten: false, abilities: false };
+      // Spielgestalter 25.12.2026 (Nr. 100): „the user" ist der geliehene Hero — was diese eine Attack/dieser eine Spell an ihn legt (Gate to the Armory, Treasure Theft …) oder in seine Zonen
+      // beschwört (Surprise Party, Army of the Cute …), geht dorthin; die Creature bleibt danach dauerhaft unter der Kontrolle des Spielers (`markiereSeitenfremd`). Gilt nur bis zum `finally`.
+      targetHero._kontrollRechte = { beschwoeren: true, ausruesten: true, abilities: false };
       engine._heldenStatusVerursacher(targetHero.statuses.charmed, { appliedBy: pi, source: ctx.card });   // v1399
       engine.sync();
+      const fernAbgleichen = () => require('./_fern-liberated-shared').abgleichen(engine);   // Kontrollwechsel ohne `onTakeControl` (Nr. 120)
 
       try {
+        await fernAbgleichen();
         // ── Build eligible Spell/Attack list ───────────
         // getHeroPlayableCards's `charmed` branch already honors
         // school/level, Wisdom hand-size, status gates (nulled /
@@ -356,6 +337,7 @@ module.exports = {
         // Action"). Sonst faellt die ganze Liste weg, sobald Love Shot
         // seinerseits als Zusatzaktion gespielt wurde (Learning Lv1) —
         // und die Abfrage wird kommentarlos uebersprungen.
+        await engine.zahleOffeneWisdom(pi);   // Love Shot selbst zahlt zuerst, sonst wäre eine seiner Abwurfkarten noch spielbar
         const playableMap = engine.getHeroPlayableCards(pi, { charmedIgnoresActionCost: true });
         // W17d: Held der Gegnerspalte = geliehener Held (`charmed`); Held meiner eigenen Spalte (vom Gegner kontrolliert) = Liste `own`
         // (Hand/Spalte/Schulen sind meine; `charmedIgnoresActionCost` gilt dort ebenfalls, der Guss ist eine Zusatzaktion).
@@ -385,7 +367,7 @@ module.exports = {
         const eligibleIndices = [];
         // W19c: wirkt in der Hand ein Kopien-Rabatt (`kopien`, W16a), ist nur die rabattierte Kopie spielbar (nicht die Namensliste).
         const kopienListe = heroSeite === pi ? playableMap.kopien?.own : playableMap.kopien?.charmed;
-        for (let i = 0; i < ps.hand.length; i++) {
+        for (const i of require('./_hand-resolve').handIndicesWithoutResolving(ps)) {   // ohne die Karte, die Love Shot gerade spielt (Time Distortion, Call for Help)
           if (!eligibleNames.has(ps.hand[i])) continue;
           if (kopienListe && Array.isArray(kopienListe[i]) && !kopienListe[i].includes(sel.heroIdx)) continue;
           eligibleIndices.push(i);
@@ -439,7 +421,7 @@ module.exports = {
         // W19c (Al: „Hand des aktuellen Kontrolleurs"): Wisdom-Abwurfkosten nach den Schulen/Stufen des HELDEN (`heroSeite`), aber Hand, Rabatte
         // und Ermäßigungen vom KONTROLLEUR (`pi`, `levelSourcePi`) und der konkreten Kopie (`handIndex`). Gerechnet VOR dem Entnehmen der Karte
         // (danach fehlt die rabattierte Kopie in der Hand); bezahlt wird wie bisher erst nach dem Guss.
-        const wisdomCostVorab = chosenCd.cardType === 'Spell'
+        let wisdomCostVorab = chosenCd.cardType === 'Spell'
           ? engine.getWisdomDiscardCost(heroSeite, sel.heroIdx, chosenCd, ausVorrat ? undefined : handIndex, heroSeite !== pi ? pi : undefined)
           : 0;
 
@@ -454,16 +436,12 @@ module.exports = {
         const inst = engine._trackCard(chosenName, pi, 'hand', sel.heroIdx, -1);
         if (heroSeite !== pi) inst.heroOwner = heroSeite;   // W17d: eigene Spalte = ganz normaler eigener Guss (wie in doPlaySpell)
 
-
+        const rahmen = engine.innererGuss(pi, chosenName, { heroIdx: sel.heroIdx, heroOwner: heroSeite });   // Nachbereitung wie bei jedem Guss (Calm Diatribe, „end your turn", Negation …)
         gs._immediateActionContext = true;
         gs._spellCancelled = false;
-        // Der Stempel `_spellPlacedOnBoard` („diese Karte hat ihren Weg selbst erledigt": Löschstapel, Area …) gehört dem NACHGUSS, nicht Love Shot:
-        // den Stempel des äußeren Wegs retten, den eigenen auswerten (Muster `performImmediateAction`, v1364). Sonst blieb er stehen — Love Shot
-        // selbst verschwand aus Hand und Ablage, und der Nachguss lag zugleich im Löschstapel UND in der Ablage.
-        const _placedVorher = gs._spellPlacedOnBoard;
+        // Der Verbleib („aufs Brett", „zurück auf die Hand") gehört dem NACHGUSS, nicht Love Shot; ihn wirkt der geliehene Hero (`engine.innererGuss`).
         let _nachgussSelbstEntsorgt = false;
         let _nachgussKehrtZurueck = false;
-        delete gs._spellPlacedOnBoard;
         // Wirker-Seite für Stufenabfragen (`effectiveSchoolLevelForCaster` ohne Seitenargument, `heldSeiteFuer`): der Nachguss läuft mit dem GELIEHENEN Helden,
         // dessen Schulen zählen — nicht die des gleich nummerierten eigenen Helden (wie `performImmediateAction`/`doPlaySpell`).
         const _wirkerVorher = gs._wirkerSeite;
@@ -472,7 +450,7 @@ module.exports = {
         // `_castSpellImmediately`) — sonst saehe `afterSpellResolved` auch die
         // Ziele des aeusseren Zaubers (Bartas' „exactly 1 target“) und umgekehrt.
         const _aeussererLog = gs._spellDamageLog;
-        gs._spellDamageLog = [];
+        gs._spellDamageLog = engine.neuesZielprotokoll(chosenName);
         gs._spellResolutionDepth = (gs._spellResolutionDepth || 0) + 1;
         if (chosenCd.cardType === 'Spell') engine._pushResolvingSpell(chosenName);
 
@@ -488,22 +466,25 @@ module.exports = {
           // gespielter — Silence, Ghostly Warning, The Master's Plan (die Karte kommt aus der HAND), Hand-Reaktionen auf Attacks … Wirker der Kette ist der geliehene Held. Negiert: der Rumpf läuft nie;
           // der Guss zählt als gespielte Zusatzaktion, die Karte geht in die Ablage (Ghostly Warning/Lunar Eclipse: Löschstapel), keine Wisdom-Kosten.
           const _pfeileVorher = (targetHero._armedArrows || []).length;
-          const _pk = await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true });
+          // Aktivierungskosten („Place 2 Pollution Tokens … to use this Spell", „Pay any amount of Gold when you play this card") vor dem Kettenfenster, wie beim normalen Ausspielen.
+          const _bezahlt = await engine.zahleAktivierungskosten(inst);
+          if (!_bezahlt) gs._spellCancelled = true;   // Kostenwahl abgebrochen: nichts bezahlt, nichts gewirkt — die Karte geht zurück
+          const _pfeilGuss = engine.pfeilGuss({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite });
+          const _pk = !_bezahlt ? {} : await engine.performKettenfenster({ cardName: chosenName, pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, ausHand: true, pfeileNachZielwahl: _pfeilGuss.nachZiel });
           if (_pk.negated) { kettenNegiert = true; kettenGeloescht = !!_pk.negatedToDeleted; gs._spellNegatedByEffect = true; }
           // ★ Befund 30.11.: der performte Spell/die performte Attack liegt während der Auflösung als Wurf des GELIEHENEN Helden im Auflösungsstapel (wie `_castSpellImmediately`) —
           // sonst sah Cheering Rabbit („first Attack or Spell it uses") beim Kaninchen dieses Helden nur Love Shot und gab nie den Bonus (`engine.laufenderWurf`).
-          if (!kettenNegiert) {
-            delete gs._spellReturnToHand;
+          if (!kettenNegiert && _bezahlt) {
             engine._pushResolvingPlay(chosenName, { seite: heroSeite, heroIdx: sel.heroIdx });
             try {
-              await engine.runHooks('onPlay', {
+              wisdomCostVorab = await engine.mitOffenerWisdom(pi, wisdomCostVorab, () => _pfeilGuss.rumpf(() => engine.runHooks('onPlay', {
                 _onlyCard: inst, playedCard: inst,
                 cardName: chosenName, zone: 'hand',
                 heroIdx: sel.heroIdx, _skipReactionCheck: true,
-              });
+              })));
             } finally { engine._popResolvingPlay(); }
           }
-          if (chosenCd.cardType === 'Attack' && _pfeileVorher === 0 && (targetHero._armedArrows || []).length > 0) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diese Attack
+          if (chosenCd.cardType === 'Attack' && _pfeileVorher === 0 && ((targetHero._armedArrows || []).length > 0 || _pfeilGuss.neuePfeile())) await require('./_arrows-shared').clearArmedArrows(engine, pi);   // Pfeile aus diesem Kettenfenster gelten nur für diese Attack
           delete gs._immediateActionContext;
 
           if (gs._spellCancelled && !gs._spellNegatedByEffect) {
@@ -527,23 +508,19 @@ module.exports = {
               _skipReactionCheck: true,
             });
           }
+          if (!innerCancelled) await rahmen.negiertMelden({ kette: _pk, ausHand: true });
           delete gs._spellNegatedByEffect;
           // v1364: „counts as an additional Action" — als Aktion melden.
           if (!innerCancelled && !gs._spellCancelled) {
-            engine.effektGussVerbuchen(pi, chosenName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht — vorher blieb ein so gewirktes Divine Gift wiederholbar
+            if (!_pk.kette?.negatedLimitBleibt) engine.effektGussVerbuchen(pi, chosenName);   // ★ 14.12.2026: Einmal pro Spiel (Divine Gift) und Thalia verbraucht — vorher blieb ein so gewirktes Divine Gift wiederholbar
             // W35a (Al, Frage 4): eine so gespielte Attack zaehlt wie jede gespielte Attack (Mirjam, Rioting Village, Quick Attack …).
             if (chosenCd.cardType === 'Attack') await engine.zaehleAlsArt('attack', { pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, name: chosenName, karte: true });
             else if (chosenCd.cardType === 'Spell') await engine.zaehleAlsArt('spell', { pi, heroIdx: sel.heroIdx, heroOwner: heroSeite, name: chosenName, karte: true });   // W36a (Al): auch der Spell zaehlt als gespielter Spell
             await engine.meldeGussAlsAktion(pi, sel.heroIdx, chosenName, { heroOwner: heroSeite, ladung: _ladung });
           }
         } finally {
+          ({ aufsBrett: _nachgussSelbstEntsorgt, zurueck: _nachgussKehrtZurueck } = rahmen.ende({ abgebrochen: innerCancelled }));
           engine.zusatzaktionErstatten(_ladung);   // nicht gemeldet (Abbruch, Fehler): die Mission-Ladung zurück
-          // Stempel des Nachgusses auswerten, den des äußeren Wegs wiederherstellen (s. o.).
-          _nachgussSelbstEntsorgt = !!gs._spellPlacedOnBoard;
-          _nachgussKehrtZurueck = !!gs._spellReturnToHand && !_nachgussSelbstEntsorgt;   // „add this card back to your hand instead …" (Rocket Fist) gehört dem Nachguss, nicht Love Shot
-          delete gs._spellReturnToHand;
-          if (_placedVorher) gs._spellPlacedOnBoard = true;
-          else delete gs._spellPlacedOnBoard;
           if (_wirkerVorher === undefined) delete gs._wirkerSeite; else gs._wirkerSeite = _wirkerVorher;
           // v1476: aeusseres Protokoll zurueck (auch bei Fehler/Abbruch).
           if (_aeussererLog === undefined) delete gs._spellDamageLog;
@@ -582,14 +559,14 @@ module.exports = {
           if (inst.zone === 'hand') {
             // „Delete this card" (Forbidden Zone, Meditation, Liberation): das Kartenskript hat die Karte schon in den Löschstapel des Besitzers gelegt
             // und `_spellPlacedOnBoard` gestempelt — dann nicht zusätzlich in die Ablage (Dublette), nur die Instanz austragen.
-            const _wohin = _nachgussKehrtZurueck && !kettenNegiert ? await engine.spielkarteKehrtZurueck(pi, chosenName) : 'ablage';   // Vampire on Fire löscht sie stattdessen
+            const _wohin = _nachgussKehrtZurueck && !kettenNegiert ? await engine.spielkarteKehrtZurueck(pi, chosenName, { ohneMeldung: true }) : 'ablage';   // Vampire on Fire löscht sie stattdessen
             if (_wohin === 'hand') await engine.handZugang(pi, chosenName, { source: chosenName, ohneZugangsFenster: true });
             else if (!_nachgussSelbstEntsorgt) {
               const _besitzerPs = engine.handKartenBesitzerPs(ps, chosenName);   // W63c: Ablage des permanenten Besitzers
               if (kettenGeloescht || _wohin === 'geloescht') engine.legeInStapel(_besitzerPs, 'deleted', chosenName);   // in der Kette negiert + „delete it" (Ghostly Warning)
               else engine.legeInStapel(_besitzerPs, 'discard', chosenName);
             }
-            engine._untrackCard(inst.id);
+            rahmen.austragen(inst);
           }
           engine.log('love_shot_action', {
             player: ps.username, target: targetHero.name,
@@ -617,6 +594,7 @@ module.exports = {
           targetHero.statuses.charmed = prev.statusCharmed;   // engine-direkt-ok: voriger Kontroll-Zustand zurück
         }
         engine.sync();
+        await fernAbgleichen();
       }
     },
   },

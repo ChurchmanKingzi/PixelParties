@@ -46,6 +46,7 @@ module.exports = {
   // also fuer Engine und CPU-Pilot keine AoE-Karte gewesen.
   // Deshalb von Hand deklariert (Waechter `check-aoe-text`).
   hitsMultipleTargets: true,
+  requiresTargetKind: 'creatureOnBoard',   // ohne eine betreffbare Creature wirkungslos → unspielbar
 
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
   // NEGIERT, laeuft sein Effekt-Rumpf nie — die Engine spielt dann diese
@@ -69,7 +70,7 @@ module.exports = {
 
       // Collect every face-up Creature instance on the board.
       const creatureInsts = [];
-      for (const inst of engine.cardInstances) {
+      for (const inst of engine.instanzenNachSeiten()) {
         if (inst.zone !== 'support' || inst.faceDown) continue;
         const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
         if (!cd || !hasCardType(cd, 'Creature')) continue;

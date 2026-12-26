@@ -13,7 +13,7 @@
 //    Poisoned, adds 1 more stack instead.
 // ═══════════════════════════════════════════
 
-const { harpyformerInherentAction, harpyformerDiscardCost } = require('./_harpyformer-shared');
+const { harpyformerInherentAction, harpyformerDiscardCost, sucheGesperrt } = require('./_harpyformer-shared');
 
 const CARD_NAME    = 'Rap Harpyformer';
 const ABILITY_NAME = 'Decay Magic';
@@ -39,7 +39,7 @@ module.exports = {
       if (!ps) return;
 
       // N5-02: unter Such-/Hand-Sperre kann die Suche nichts finden → gar nicht erst fragen, Effekt wirkt nicht → Blob stumm
-      if (engine._isSearchBlocked(pi, {}, 'deck')) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
+      if (sucheGesperrt(engine, pi)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });
       if (!(ps.mainDeck || []).includes(ABILITY_NAME)) return ctx._engine.summonEffektFizzelt(ctx.card, ctx.cardName, { stumm: true });   // W11/R4 (Al): kein Treffer → wirkt nicht → Blob stumm
 
       const confirm = await ctx.promptConfirmEffect({
@@ -95,7 +95,7 @@ module.exports = {
       description: 'Choose a target to inflict 1 Poison Stack.',
       confirmLabel: '☠️ Poison! (+1 Stack)',
       confirmClass: 'btn-danger',
-      cancellable: false, // Decay Magic already discarded
+      cancellable: false, // pflichtwahl: Decay Magic already discarded
     });
     if (!target) return true;
 

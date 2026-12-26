@@ -80,11 +80,11 @@ function _leihen(engine, inst, pi) {
   inst.stolenBy = pi;
   inst.stolenFromOwner = alt.controller ?? alt.owner;
   inst.controller = pi;
-  return () => {
+  return engine.leiheMerken(inst, () => {
     for (const k of ['stolenBy', 'stolenFromOwner']) { if (alt[k] === undefined) delete inst[k]; else inst[k] = alt[k]; }
     inst.owner = alt.owner;
     inst.controller = alt.controller;
-  };
+  });
 }
 
 /** Zusatzaktion, mit der der singende Held einen Effekt mit Aktionskosten bezahlt (Singing wirkt nur in der Main Phase) — `null`, wenn es keine gibt. */
@@ -154,7 +154,9 @@ function _isMeguHosted(engine, seite, heroIdx) {
 
 function _getAllSingableCreatures(engine, gs, pi, heroIdx, level, feld = pi) {
   const held = { heroIdx, heroOwner: feld };
-  const opponents = _benutzbareKreaturen(engine, gs, pi, engine.opponentOf(pi), level, held, false);
+  const alle = _benutzbareKreaturen(engine, gs, pi, engine.opponentOf(pi), level, held, false);
+  const waehlbar = new Set(engine.kreaturenNachSpott(alle.map(c => c.inst), pi, CARD_NAME));   // Doomed Town Guard: „can't choose other Creatures"
+  const opponents = alle.filter(c => waehlbar.has(c.inst));
   if (!_isMeguHosted(engine, feld, heroIdx)) return opponents;
   return opponents.concat(_benutzbareKreaturen(engine, gs, pi, pi, level, held, true));
 }
@@ -311,6 +313,7 @@ module.exports = {
       },
     };
     engine._broadcastEvent('summon_effect', {
+      nurGlanz: true,   // die Creature liegt schon: nur der Schein, kein Klang und keine Beschwörungsszene
       owner: engine.physicalSide(realInst),
       heroIdx: realInst.heroIdx,
       zoneSlot: realInst.zoneSlot,
@@ -324,7 +327,7 @@ module.exports = {
     //   • `borrowed`: das eigene Einmal-Limit der Kreatur wird weder verlangt noch verbraucht („an additional time"; Singing hat sein eigenes).
     //   • `abbrechbar`: der Spieler darf die Zielwahl des Effekts noch abbrechen — dann nimmt der Server auch Singing zurück.
     // Davor das Reaktionsfenster auf die Aktivierung — dasselbe wie bei der regulären (server.js `doActivateCreatureEffect`): Spearman, Dark Deal, Gigantisaur Skull ….
-    // Wird sie negiert, ist Singing verbraucht; das Einmal-Limit der geliehenen Kreatur bleibt unberührt, ein bezahlter Aktions-Geber kommt zurück.
+    // Wird sie negiert, ist Singing verbraucht; das Einmal-Limit der geliehenen Kreatur bleibt unberührt, ein bezahlter Aktions-Geber ist verbraucht.
     let result;
     let negiert = false;
     const zurueck = _leihen(engine, realInst, pi);
@@ -344,8 +347,10 @@ module.exports = {
     } finally {
       engine.beendeDarkDeal(realInst);   // Dark Deal: die Kontrolle „für diesen Moment" endet mit dem Effekt
       zurueck();
-      if ((result === false || negiert) && aktionInst) engine.restoreAdditionalAction(aktionInst);
+      if (result === false && aktionInst) engine.restoreAdditionalAction(aktionInst);   // nur Abbruch: ein negierter Effekt hat seine Action verbraucht (Spielgestalter 25.12.2026)
     }
+    // „You may spend an Action …": die Zusatzaktion ist ausgeführt (Flashbang, Zugzähler) — wie bei der regulären Aktivierung.
+    if (result !== false && aktionInst) await engine.meldeEffektAktion({ actionType: 'creature_effect', playerIdx: pi, heroIdx: -1, cardName: realInst.name, zusatz: true, negiert });
 
     engine.sync();
     // Final flush: if the borrowed effect didn't raise any prompts

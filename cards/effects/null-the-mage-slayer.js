@@ -59,19 +59,41 @@ function fristCreature(engine, inst, pi) {
   return { expiresAtTurn: letzter + 1, expiresForPlayer: engine.opponentOf(ktrl) };
 }
 
+/** Eine getroffene Creature negieren (einmal je Eintrag). */
+async function kreaturNegieren(ctx, eintrag) {
+  const engine = ctx._engine;
+  const pi = ctx.cardOwner;
+  const inst = eintrag.inst;
+  if (!inst || inst.zone !== 'support') return;
+  eintrag._nullNegiert = true;
+  // Einmal je Schlag, nicht je Kreatur — `source` entprellt.
+  await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: 'null-batch', windowMs: 1200 });
+  // ★ Kreaturen: `applyCreatureStatus(…, 'negated', { duration })` legt `negatedDuration` an, aber der Zugende-Abbau zaehlt nur Frost und Betaeubung herunter — die Negation lief nie ab
+  // (H03-heroes-15). Deshalb der Weg mit Ablaufzug: „for 2 turns" = bis zum Ende des zweiten Zuges ihres Kontrolleurs, wie beim Helden unten. Die Status-Sperren (Immunitaeten, Light Ball …)
+  // prueft vorab `canApplyCreatureStatus`; `cleansable`: „counts as a status effect".
+  if (!engine.canApplyCreatureStatus(inst, 'negated', { name: CARD_NAME, owner: pi })) return;
+  await engine.actionNegateCreature(inst, CARD_NAME, {
+    ...fristCreature(engine, inst, pi),
+    buffKey: 'null_negated', removeAnim: 'status_remove', cleansable: true,
+  });
+  engine.log('null_silence', { player: engine.gs.players[pi]?.username, target: inst.name, turns: DAUER });
+}
+
 module.exports = {
+  trefferHooks: ['onHeldGetroffen', 'onKreaturGetroffen', 'afterCreatureDamageBatch'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   hooks: {
     // ── Getroffene HELDEN ────────────────────────────────────────
-    afterDamage: async (ctx) => {
+    // Gleich nach dem HP-Abzug: sein Effekt schweigt schon, bevor er auf den Schaden antworten könnte (Entscheidung 81: Gabby zieht nicht).
+    onHeldGetroffen: async (ctx) => {
       if (!vonDiesemHelden(ctx, ctx.source, ctx.type)) return;
-      const ziel = ctx.target;
+      const ziel = ctx.ziel;
       if (!ziel || ziel.hp === undefined) return;
       // ★ EIN TREFFER MIT 0 SCHADEN IST TROTZDEM EIN TREFFER (Als
       // Korrektur 12.9.). Wer den Schaden nur wegdrueckt — Spectral
       // Armor, „Interference", ein Schild — wird trotzdem zum
       // Schweigen gebracht. Nur ein NEGIERTER oder ausgewichener
       // Angriff (Invisibility Cloak) bringt gar nichts: solche Wege
-      // kehren im Schadenspfad VOR `afterDamage` zurueck
+      // kehren im Schadenspfad VOR diesem Haken zurueck
       // (`return { dealt: 0, cancelled: true }`), dieser Haken laeuft
       // dort also nie an. Deshalb steht hier KEINE Betragspruefung.
       const engine = ctx._engine;
@@ -110,37 +132,21 @@ module.exports = {
     },
 
     // ── Getroffene KREATUREN ─────────────────────────────────────
+    // Gleich nach dem HP-Abzug (`onKreaturGetroffen`): eine dadurch negierte Creature löst ihren Schadens-Auslöser nicht mehr aus (Entscheidung 71).
+    onKreaturGetroffen: async (ctx) => {
+      if (vonDiesemHelden(ctx, ctx.source, ctx.type)) await kreaturNegieren(ctx, ctx.eintrag);
+    },
+
+    // Rest: Treffer, an denen kein Schaden ankam und die trotzdem Treffer sind (Immunität).
     afterCreatureDamageBatch: async (ctx) => {
       if (!Array.isArray(ctx.entries)) return;
-      const engine = ctx._engine;
-      const gs = engine.gs;
-      const pi = ctx.cardOwner;
       for (const e of ctx.entries) {
         // ★ `cancelled` ist die Trennlinie: negiert/ausgewichen → nichts.
         // Ein Treffer mit 0 Schaden zaehlt dagegen (s. Helden-Haken).
-        if (e.cancelled) continue;
-        if (!vonDiesemHelden(ctx, e.source, e.type)) continue;
-        const inst = e.inst;
-        if (!inst || inst.zone !== 'support') continue;
-        // Einmal je Schlag, nicht je Kreatur — `source` entprellt.
-        await engine.showTriggeredEffect(CARD_NAME, { playerIdx: pi, source: 'null-batch', windowMs: 1200 });
-        // ★ Kreaturen: `applyCreatureStatus(…, 'negated', { duration })` legt
-        // `negatedDuration` an, aber der Zugende-Abbau zaehlt nur Frost und
-        // Betaeubung herunter — die Negation lief nie ab (H03-heroes-15).
-        // Deshalb der Weg mit Ablaufzug: „for 2 turns" = bis zum Ende des
-        // zweiten Zuges ihres Kontrolleurs, wie beim Helden oben.
-        // Die Status-Sperren (Immunitaeten, Light Ball …) prueft vorab
-        // `canApplyCreatureStatus`; `cleansable`: „counts as a status effect".
-        if (!engine.canApplyCreatureStatus(inst, 'negated', { name: CARD_NAME, owner: pi })) continue;
-        await engine.actionNegateCreature(inst, CARD_NAME, {
-          ...fristCreature(engine, inst, pi),
-          buffKey: 'null_negated', removeAnim: 'status_remove', cleansable: true,
-        });
-        engine.log('null_silence', {
-          player: gs.players[pi]?.username, target: inst.name, turns: DAUER,
-        });
+        if (e.cancelled || e._nullNegiert || !vonDiesemHelden(ctx, e.source, e.type)) continue;
+        await kreaturNegieren(ctx, e);
       }
-      engine.sync();
+      ctx._engine.sync();
     },
   },
 };

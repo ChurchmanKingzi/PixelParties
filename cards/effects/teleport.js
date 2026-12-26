@@ -32,7 +32,8 @@
 //    Bonus bleibt beim Helden).
 //  ③ INDEX-GEBUNDENER ZUSTAND tauscht mit: `gs.heroFlags` (Ida & Co.),
 //    `ps.abilityGivenThisTurn`, `ps._bonusAbilityAttachments`,
-//    `heroesAttackedThisTurn`, `comboLockHeroIdx`, Lizbeth-Rundenstempel
+//    `heroesAttackedThisTurn`, `comboLockHeroIdx`, `bonusActions`, die „once per turn"-Stempel
+//    des Heroes (`HELDEN_STEMPEL`), Sids Handkarten-Marken
 //    sowie die Heldeninstanzen und Ability-Instanzen (`heroIdx`).
 //    `heroesActedThisTurn` tauscht NACH dem Spielweg (`afterSpellResolved`):
 //    der Server trägt den Wirker erst nach der Auflösung mit seinem
@@ -59,7 +60,10 @@
 //    in der Mitte.
 // ═══════════════════════════════════════════
 
+const { hatEffekt } = require('./_gained-effects-shared');
+
 const CARD_NAME = 'Teleport';
+const SID = 'Sid, the King of Thieves';
 const ANIM_MS = 1100;
 
 /** Lebende Helden, die `pi` kontrolliert: [{ seite (Brettseite), heroIdx, hero }]. */
@@ -95,11 +99,13 @@ function mitwandererDerSpalte(engine, seite, col) {
  * Wohin wandern die Puppets UND die Support-Zonen-Abilities beim Tausch von Spalte `a` und `b`? { ok, moves: [{ mover, nach }] }.
  * Plätze der Zielspalte: leer, oder von einer Karte belegt, die selbst auszieht. Alle anderen Karten bleiben liegen und blockieren.
  * Gleicher Slot-Index, wenn frei, sonst der niedrigste freie.
+ * Karten, die nur als Ability GELTEN (Cloak of Edge), wandern mit, WENN drüben Platz ist, sonst bleiben sie liegen (Spielgestalter 24.12.2026) — sie verhindern den Tausch nie.
  */
 function puppetPlan(engine, seite, a, b) {
-  return SM.planeVerlagerung(engine,
-    { seite, col: a, movers: mitwandererDerSpalte(engine, seite, a) },
-    { seite, col: b, movers: mitwandererDerSpalte(engine, seite, b) });
+  const plan = (mitGeltenden) => SM.planeVerlagerung(engine, ...[a, b].map(col => ({ seite, col,
+    movers: [...mitwandererDerSpalte(engine, seite, col), ...(mitGeltenden ? SM.geltendeAbilities(engine, seite, col) : [])] })));
+  const ganz = plan(true);
+  return ganz.ok ? ganz : plan(false);
 }
 
 /** Darf dieses Paar tauschen? (zwei lebende Helden derselben Brettseite, Puppets finden Platz) */
@@ -144,6 +150,31 @@ function tauscheIndexInListe(liste, a, b) {
 }
 
 /**
+ * „Once per turn"-Stempel, die den HERO (samt seinen Abilities) über seinen Platz benennen: Lizbeth, Echo, Hunting, Cannibalism, Biomancy, Creativity, Learning, Gigantisaur Stomp.
+ * Neue Schlüssel dieser Art hier eintragen, sonst wirkt der Hero nach einem Teleport ein zweites Mal. Gruppen: Brettseite und Heldenplatz.
+ */
+const HELDEN_STEMPEL = [
+  /^(?:_lizbeth[A-Za-z]+|biomancy|creativity-draw|Echo, Child of the Salt Dunes):(?<seite>\d+):(?<hi>\d+)$/d,
+  /^(?:hunting|cannibalism_eat):(?<seite>\d+)-(?<hi>\d+)$/d,
+  /^gigantisaur-stomp:\d+:(?<seite>\d+):(?<hi>\d+)$/d,
+  /^learning:(?<pi>\d+):(?:s(?<seite>\d+)-)?(?<hi>\d+):\d+$/d,   // ohne `s…-`: Brettseite = Spieler
+];
+function tauscheHeldenStempel(gs, seite, a, b) {
+  const alt = Object.entries(gs.hoptUsed || {});
+  const neu = [];
+  for (const [key, zug] of alt) {
+    const m = HELDEN_STEMPEL.map(re => re.exec(key)).find(Boolean);
+    if (!m || Number(m.groups.seite ?? m.groups.pi) !== seite) continue;
+    const hi = Number(m.groups.hi);
+    if (hi !== a && hi !== b) continue;
+    const [von, bis] = m.indices.groups.hi;
+    delete gs.hoptUsed[key];
+    neu.push([key.slice(0, von) + (hi === a ? b : a) + key.slice(bis), zug]);
+  }
+  for (const [key, zug] of neu) gs.hoptUsed[key] = zug;
+}
+
+/**
  * ★ Der Tausch selbst (Spieler- und Skriptunabhängig, damit Tests ihn direkt rufen können).
  * `seite` = Brettseite beider Helden, `a`/`b` = Spaltenindizes, `wirker` = der ausführende Spieler (nur fürs Protokoll).
  */
@@ -153,7 +184,8 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   const plan = puppetPlan(engine, seite, a, b);
   if (!plan.ok) return false;   // Puppets fänden keinen Platz: kein Tausch (die Zielwahl lässt so ein Paar gar nicht zu)
   const traeger = engine.cardInstances.filter(c => c.zone === 'support' && engine.physicalSide(c) === seite
-    && (c.heroIdx === a || c.heroIdx === b) && traegtWirtsbonus(engine, c));
+    && (c.heroIdx === a || c.heroIdx === b) && traegtWirtsbonus(engine, c)
+    && !plan.moves.some(m => m.mover.insts.includes(c)));   // Cloak of Edge zieht mit ihrem Hero: für sie wechselt der Wirt nicht
 
   // ── ① Abgang der Ausrüstung/Anhängsel vom ALTEN Wirt (Boni zurück) ──
   for (const inst of traeger) {
@@ -163,7 +195,7 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
       fromOwner: inst.owner, toZone: 'support',
       _skipReactionCheck: true,
       _equipLostGemeldet: true,
-      _teleportBewegung: true,   // 24.10.: nur ein Platzwechsel der Spalten — Xalibur räumt hier NICHT ab (die Erlaubnis wird NACH dem Tausch geprüft, siehe `raeumeNachTausch`)
+      _teleportBewegung: true,   // 24.10.: nur ein Platzwechsel der Spalten — die Karte LIEGT weiter in ihrer Spalte (Flying Island: Extra-Zonen bleiben; Diver Helmet, Shipwrecked: Area-Schutz bleibt); Xalibur räumt hier NICHT ab (die Erlaubnis wird NACH dem Tausch geprüft, siehe `raeumeNachTausch`)
     });
     if (inst.counters?._atkTraeger) engine.actionRevokeAtkAmTraeger(inst);
     await engine.fireEquipLost(inst, {
@@ -184,21 +216,25 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   for (const e of gs._zweiLeihen || []) if (e.seite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
   // Verzögerte Spells (Atta, Ghostly Warning): „this Hero" wirkt sie, egal an welchem Platz er dann steht.
   for (const e of gs._verzoegerteZauber || []) if (e.wirkerSeite === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
+  for (const e of gs._expeditionen || []) if (e.heroOwner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;   // Expedition: der verzögerte Schlag gehört dem Hero, nicht dem Platz
   // Soulmates (Hook-Up Haunting): die Verbindung gehört dem Hero, nicht seinem Platz.
   for (const e of [gs.soulmates?.a, gs.soulmates?.b]) if (e?.owner === seite) e.heroIdx = e.heroIdx === a ? b : e.heroIdx === b ? a : e.heroIdx;
   // Vengeful Attack: „a target that has defeated a target you control" ist der Hero, nicht sein alter Platz.
   for (const { taeter: t } of gs._toetungen || []) if (t?.art === 'hero' && t.seite === seite) t.heroIdx = t.heroIdx === a ? b : t.heroIdx === b ? a : t.heroIdx;
-  if (ps.comboLockHeroIdx === a) ps.comboLockHeroIdx = b; else if (ps.comboLockHeroIdx === b) ps.comboLockHeroIdx = a;
-  tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
-  if (gs.hoptUsed) {
-    for (const key of Object.keys(gs.hoptUsed)) {
-      const m = /^(_lizbeth[A-Za-z]+):(\d+):(\d+)$/.exec(key);
-      if (m && Number(m[2]) === seite && (Number(m[3]) === a || Number(m[3]) === b)) {
-        const neu = `${m[1]}:${m[2]}:${Number(m[3]) === a ? b : a}`;
-        const v = gs.hoptUsed[key]; delete gs.hoptUsed[key]; gs.hoptUsed[neu] = v;
-      }
+  const umgezogen = (e, feld = 'heroIdx') => { if (e?.[feld] === a) e[feld] = b; else if (e?.[feld] === b) e[feld] = a; };
+  gs.players.forEach((sp, pi) => {
+    if ((sp.comboLockHeroOwner ?? pi) === seite) umgezogen(sp, 'comboLockHeroIdx');
+    if (sp.bonusActions && (sp.bonusActions.heroOwner ?? pi) === seite) umgezogen(sp.bonusActions);   // „this Hero may perform … additional Actions" (Ghuanjun, Zhigao …)
+    if (sp._tushuScroll?.feld === seite) umgezogen(sp._tushuScroll);
+    // Sid: „THIS Hero may use any … cards added this way as if they were level 0" — die Marken seiner Beute folgen ihm. (Sparkfly Queen meint „the corresponding Hero": ihre bleiben bei der Spalte.)
+    const wer = sp._handLevelOffsetHeroFilter || {};
+    for (const k of Object.keys(wer)) {
+      const neu = wer[k] === a ? b : wer[k] === b ? a : null;
+      if (neu != null && (sp._handLevelOffsetHeroSide?.[k] ?? pi) === seite && hatEffekt(ps.heroes[neu], SID)) wer[k] = neu;
     }
-  }
+  });
+  tauscheSchluessel(gs.heroFlags, `${seite}-${a}`, `${seite}-${b}`);
+  tauscheHeldenStempel(gs, seite, a, b);
   for (const inst of engine.cardInstances) {
     // `heroOverlay`: die Kreatur, die ein Held trägt (Hulijing, „Held als Kreatur") — sie liegt auf dem HELDEN und zieht mit ihm; Schaden an ihr wird über den Wirt-Index (`_heldKreatur.heroIdx`) gebucht.
     if ((inst.zone !== 'hero' && inst.zone !== 'ability' && inst.zone !== 'heroOverlay') || engine.physicalSide(inst) !== seite) continue;
@@ -226,12 +262,12 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
     if (inst.zone !== 'support') continue;
     await engine.runHooks('onCardEnterZone', {
       _onlyCard: inst, enteringCard: inst, toZone: 'support', toHeroIdx: inst.heroIdx,
-      _skipReactionCheck: true, _isMove: true, _fromOwner: seite, _fromHeroIdx: inst.heroIdx,
+      _skipReactionCheck: true, _isMove: true, _fromOwner: seite, _fromHeroIdx: inst.heroIdx, _teleportBewegung: true,
     });
     await engine.runHooks('onPlay', {
       _onlyCard: inst, playedCard: inst, card: inst, cardName: inst.name, zone: 'support',
       heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
-      _skipReactionCheck: true, _isMove: true,
+      _skipReactionCheck: true, _isMove: true, _teleportBewegung: true,
     });
     const sk = require('./_loader').loadCardEffect(inst.name);
     if (typeof sk?.attachmentMovedToHost === 'function') {
@@ -253,6 +289,8 @@ async function tauscheHeldenplaetze(engine, seite, a, b, wirker) {
   // Hat ein Held dadurch seine Erlaubnis für Abilities in Support Zones verloren (Xalibur blieb in der alten Spalte liegen), gehen diese Abilities
   // NACH dem Tausch (auch nach dem Wechsel der Ausrüstung) in die Ablage; die übrigen Spalten gleichen ihre Abilities ab.
   await SM.raeumeNachTausch(engine, verlagert, CARD_NAME);
+  // Schutz vor Areas (Shipwrecked hängt am KONTROLLEUR des Heros, nicht an der Spalte): Barrel Home / Gigalopolis einmal am fertigen Brett abgleichen.
+  await require('./_zonen-welt-shared').abgleichen(engine);
   if (typeof engine._refreshAscensionReadiness === 'function') { try { engine._refreshAscensionReadiness(); } catch { /* Beiwerk */ } }
   engine.log('teleport', {
     player: gs.players[wirker]?.username,
@@ -306,7 +344,7 @@ module.exports = {
         id: `hero-${x.seite}-${x.heroIdx}`, type: 'hero', owner: x.seite, heroIdx: x.heroIdx, cardName: x.hero.name,
         ...(frei.some(y => y !== x && paarGueltig(engine, x, y)) ? {} : { ineligible: true }),
       }));
-      if (!hatPaar(engine, pi)) { gs._spellCancelled = true; return; }
+      if (!hatPaar(engine, pi)) { await engine.zeigeFizzle(CARD_NAME, { playerIdx: pi, grund: 'not_enough_targets', log: true }); return; }   // „Choose two Heroes": beim Auflösen zu wenige → fizzelt (Entscheidung 176)
 
       let a = null, b = null;
       for (let versuch = 0; versuch < 6 && !a; versuch++) {
@@ -320,7 +358,7 @@ module.exports = {
           cancellable: true,                 // zielende Karten sind immer abbrechbar (Als Regel 23.9.)
           casterHeroIdx: ctx.cardHeroIdx,
           exclusiveTypes: false,
-          minRequired: 2,
+          minRequired: 2, genauNoetig: true,
           maxTotal: 2,
         });
         if (!picked || picked.length < 2) { gs._spellCancelled = true; return; }

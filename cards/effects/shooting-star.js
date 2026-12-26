@@ -21,6 +21,7 @@
 //    ausdruecklich, damit sie nicht an einer Heuristik haengt.
 // ═══════════════════════════════════════════
 
+const { wirkendeHandkopie } = require('./_hand-resolve');
 const CARD_NAME = 'Shooting Star';
 
 /** Entduplizierte Galerie der eigenen Ablage, mit Stueckzahl. */
@@ -84,25 +85,18 @@ module.exports = {
       // (seit v1225 sendet der Zauber-Weg seinen Abflug selbst).
       const genommen = await engine.takeFromPile(ps, 'discard', gewaehlt, { source: CARD_NAME, toHand: true });
       if (!genommen) return;
-      const eigenerIdx = (ps.hand || []).indexOf(CARD_NAME);
-      const bleibtInHand = eigenerIdx >= 0 && !ps._resolvingCard?.fromCreation;
+      const bleibtInHand = wirkendeHandkopie(ps, CARD_NAME).idx >= 0;
       const endGroesse = bleibtInHand ? ps.hand.length : ps.hand.length + 1;
       engine._broadcastEvent('play_pile_transfer', {
         owner: pi, cardName: gewaehlt, from: 'discard', to: 'hand',
         toHandIdx: endGroesse - 1, finalHandSize: endGroesse,
       });
       engine.sync();
-      await engine.aufloesenderSpellInDieAblage(pi);
+      await engine.aufloesenderSpellInDieAblage(pi, CARD_NAME);
       await engine._delay(650);
 
       await engine.handZugang(ps, gewaehlt, { von: 'ablage', source: CARD_NAME });
       engine._broadcastEvent('card_reveal', { cardName: gewaehlt, playerIdx: pi });
-      await engine.runHooks('onCardAddedFromDiscardToHand', {
-        playerIdx: pi, cardName: gewaehlt,
-        addedCardName: gewaehlt,
-        _skipReactionCheck: true,
-      });
-
       engine.log('shooting_star', { player: ps.username, card: gewaehlt });
       engine.sync();
     },

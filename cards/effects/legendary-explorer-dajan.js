@@ -48,7 +48,6 @@
 
 const { hasCardType } = require('./_hooks');
 const { loadCardEffect } = require('./_loader');
-const { anlegeZonenZahl } = require('./_moana-shared');
 const { artefaktKreaturZonen } = require('./_free-artifact-shared');
 const { spielfrageNichtAusHand } = require('./_hand-resolve');
 
@@ -83,12 +82,19 @@ function _countCopies(arr, cardName) {
 /**
  * Dajans Preis: dieselbe Rechnung wie beim Handspiel (`engine.artifactPlayCost`: Rusting Crystal, Selbstrabatt der Karte wie
  * Future Tech Laser Cannon, Shu'Chaku, Misfire …) und davon 10 abgezogen, Boden 0. Kein Handindex (Handrabatte gelten der
- * Handkarte) und kein Gratis-Kauf des Conquerors (`ausDeck`: der gilt nur fuer Karten aus der Hand).
+ * Handkarte) und kein Gratis-Kauf des Conquerors (`ausDeck`: der gilt nur fuer Karten aus der Hand). `traeger` = `{ side, heroIdx }`: Preis an diesem Hero
+ * (Idej Swords 0 am eigenen Lord, Possessed Blade × Abilities, Tsu'Ki −10, Fern halbiert).
  */
-function _artifactCost(engine, pi, cardName) {
+function _artifactCost(engine, pi, cardName, traeger = null) {
   if (loadCardEffect(cardName)?.manualGoldCost) return 0;   // rechnet selbst (`_imDeckSpiel`): der Preis steht erst mit den gewählten Zielen fest
-  const pc = engine.artifactPlayCost(pi, cardName, -1, { ausDeck: true });
-  return Math.max(0, pc.cost - COST_REDUCTION);
+  return engine.artifactPlayCost(pi, cardName, -1, { ausDeck: true, abzug: COST_REDUCTION, ...(traeger ? { heroIdx: traeger.heroIdx, heroOwner: traeger.side } : {}) }).cost;
+}
+
+/** Plätze für ein Equip, an denen der Preis bezahlbar ist: `[{ side, heroIdx, slotIdx, preis }]` (Kents Kredit zählt mit, Goldsperre auch). */
+function _bezahlbarePlaetze(engine, pi, cardName) {
+  return engine.handEquipPlaetze(pi, cardName)
+    .map(p => ({ ...p, preis: _artifactCost(engine, pi, cardName, p) }))
+    .filter(p => engine.canAffordGold(pi, p.preis, cardName));
 }
 
 /**
@@ -109,17 +115,10 @@ function _rabatteEinloesen(engine, pi, cardName) {
   engine.verbraucheArtefaktRabatt(pi);
 }
 
-/** „You can only play 1 X per game" (`oncePerGame` / `oncePerGameKey`): ist diese Karte fuer die Partie schon verbraucht? */
-function _oncePerGameVerbraucht(ps, script, cardName) {
-  if (!script?.oncePerGame && !script?.oncePerGameKey) return false;
-  return !!ps?._oncePerGameUsed?.has(script.oncePerGameKey || cardName);
-}
-
-/** Der Partie-Stempel einer gespielten (nicht negierten) Karte — wie `_markOncePerGamePotion` / der Equip-Weg im Server. */
-function _oncePerGameStempeln(ps, script, cardName) {
-  if (!ps || (!script?.oncePerGame && !script?.oncePerGameKey)) return;
-  if (!ps._oncePerGameUsed) ps._oncePerGameUsed = new Set();
-  ps._oncePerGameUsed.add(script.oncePerGameKey || cardName);
+/** Negiert ist gespielt und bezahlt (der Preis über die Engine): die Rabatte sind eingelöst; was die negierende Karte neu gewährt (Misfire), bleibt. */
+function _rabatteNachNegation(engine, pi, cardName, stand) {
+  engine.nullpreisNachNegation(pi, cardName, stand);
+  engine.verbraucheArtefaktRabatt(pi);
 }
 
 /** Spielbarkeit jenseits von Kosten/Sperr-Marken — dieselben Tore wie der Handweg. Ein Tor, das wirft, sperrt nicht (wie `_free-artifact-shared`). */
@@ -175,17 +174,22 @@ function _buildEligibleGallery(engine, pi) {
     if (engine._cardBlockedBySearchLock?.(script, cd, ps, pi)) continue;
     if (script?.blockedByPileLock && engine.isPileLockedFor(pi)) continue;
     if (script?.blockedBySummonLock && ps.summonLocked) continue;
-    if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.hasLegalEquipHero(cardName, pi)) continue;
+    if (cd.subtype && cd.subtype.toLowerCase() === 'equipment' && !engine.handEquipHatZiel(pi, cardName)) continue;
     if (_istKreatur(cd, script) && artefaktKreaturZonen(engine, pi, cardName).length === 0) continue;
     // Ein Artifact ohne Ausrüsten/Beschwören braucht eine Wirkung beim Spielen (Secret … Spice wirkt nur in der Hand).
     if (!_istUnterart(cd, 'equipment') && !_istKreatur(cd, script) && typeof script?.resolve !== 'function') continue;
-    if (_oncePerGameVerbraucht(ps, script, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
+    if (engine.einmalProSpielVerbraucht(pi, cardName)) continue;   // „only 1 per game": ein verbrauchtes Exemplar wird nicht angeboten (wie beim Handspiel)
     // Nur anbieten, was jetzt auch spielbar ist (wie das Ausgrauen der Hand, `getUnactivatableArtifacts`): das kartenseitige Tor
     // (Golden Ankh ohne besiegten Helden), Boris beim Gegner, Distracting Crystal und eine Zielkarte ohne waehlbares Ziel.
     if (!_jetztSpielbar(engine, pi, cardName, script)) continue;
-    const reducedCost = _artifactCost(engine, pi, cardName);
+    let reducedCost = _artifactCost(engine, pi, cardName);
+    if ((cd.subtype || '').toLowerCase() === 'equipment') {
+      const preise = _bezahlbarePlaetze(engine, pi, cardName).map(p => p.preis);
+      if (preise.length === 0) continue;
+      reducedCost = Math.max(...preise);   // Anzeige: der übliche Preis; an welchem Hero er kleiner ist, sagt die Platzwahl
+    }
     // Kents Kredit zaehlt mit (`canAffordGold`, inkl. Goldsperre G1/A09-11) — nicht das rohe Gold.
-    if (!engine.canAffordGold(pi, reducedCost, cardName)) continue;
+    else if (!engine.canAffordGold(pi, reducedCost, cardName)) continue;
     seen.add(cardName);
     out.push({
       name: cardName, source: 'deck', ...(script?.manualGoldCost ? {} : { cost: reducedCost }),
@@ -205,46 +209,22 @@ function _buildEligibleGallery(engine, pi) {
  * Returns true on a successful (or chain-negated) play, false if the
  * player cancelled before commitment so the action is refunded.
  */
-async function _playEquip(engine, pi, cardName, cd, cost) {
+async function _playEquip(engine, pi, cardName) {
   const ps = engine.gs.players[pi];
   if (!ps) return false;
 
-  // Build destination targets: free zones under each alive Hero.
-  // Als Vorgabe 29.9.: dazu uebernommene Helden der Gegenseite, deren
-  // Uebernahme `ausruesten` erlaubt (Styx, Golden Apple …; Charme nicht)
-  // — Ziel-ID und `owner` tragen die Brettseite.
-  const kandidaten = [];
-  // Z6 (H02-26): auch die EIGENEN Helden fragen die Ausruest-Regel der Karte (`canEquipToHero`, z. B. "A Hero can only have 1 Race Boat").
-  for (let hi = 0; hi < (ps.heroes || []).length; hi++) if (engine.canEquipCardToHero(cardName, pi, hi)) kandidaten.push({ seite: pi, hi });
-  for (const { physOwner, heroIdx } of (engine.fremdAusruestHelden?.(pi) || [])) {
-    if (engine.canEquipCardToHero(cardName, physOwner, heroIdx)) kandidaten.push({ seite: physOwner, hi: heroIdx });
-  }
-  const destTargets = [];
-  for (const { seite, hi } of kandidaten) {
-    const zps = engine.gs.players[seite];
-    const hero = zps?.heroes?.[hi];
-    if (!hero?.name || hero.hp <= 0) continue;
-    if (hero.statuses?.frozen) continue;
-    // Kontrolle statt Seite (Styx 28.9.): ein an den Gegner abgegebener
-    // Held der eigenen Spalte ist kein Ausruestungswirt.
-    if (seite === pi && engine.heroSideOf(pi, hero) !== pi) continue;
-    let firstFree = -1;
-    const _stapelDajan = engine.equipPflichtPlatz(seite, hi, cardName);   // Darion: der Equip-Stapel ist der einzige Platz
-    for (let si = 0; si < anlegeZonenZahl(engine, seite, hi, cardName); si++) {   // mit Tempeste Moana auch Zusatzzonen
-      if (_stapelDajan >= 0 ? si === _stapelDajan : ((zps.supportZones[hi] || [])[si] || []).length === 0) {
-        if (firstFree === -1) firstFree = si;
-        destTargets.push({
-          id: `equip-${seite}-${hi}-${si}`, type: 'equip',
-          owner: seite, heroIdx: hi, slotIdx: si, cardName: '',
-          _eigeneStapelWahl: true,   // Darion: ein Zielplatz, keine Karte — die Engine soll im Equip-Stapel nicht „welches Equip?" fragen
-        });
-      }
-    }
-    if (firstFree >= 0) {
-      destTargets.push({
-        id: `hero-${seite}-${hi}`, type: 'hero',
-        owner: seite, heroIdx: hi, cardName: hero.name,
-      });
+  // Zielplätze wie beim Handspiel (`engine.handEquipPlaetze`): eigene und übernommene Heroes, ohne Bindung der Karte auch gegnerische. Ziel-ID und `owner` tragen die Brettseite.
+  // Der Preis hängt am Träger: nur bezahlbare Plätze.
+  const destTargets = [], plaetze = _bezahlbarePlaetze(engine, pi, cardName);
+  const preise = [...new Set(plaetze.map(p => p.preis))].sort((a, b) => a - b);
+  for (const { side: seite, heroIdx: hi, slotIdx: si } of plaetze) {
+    destTargets.push({
+      id: `equip-${seite}-${hi}-${si}`, type: 'equip',
+      owner: seite, heroIdx: hi, slotIdx: si, cardName: '',
+      _eigeneStapelWahl: true,   // Darion: ein Zielplatz, keine Karte — die Engine soll im Equip-Stapel nicht „welches Equip?" fragen
+    });
+    if (!destTargets.some(t => t.id === `hero-${seite}-${hi}`)) {
+      destTargets.push({ id: `hero-${seite}-${hi}`, type: 'hero', owner: seite, heroIdx: hi, cardName: engine.gs.players[seite].heroes[hi].name });
     }
   }
   if (destTargets.length === 0) return false;
@@ -252,7 +232,7 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   const destIds = await engine.promptEffectTarget(pi, destTargets, {
     maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
     title: `${CARD_NAME} — Equip ${cardName}`,
-    description: `Select a Support Zone to equip ${cardName} to (Cost ${cost}).`,
+    description: `Select a Support Zone to equip ${cardName} to (Cost ${preise.join(' or ')}${preise.length > 1 ? ', depending on the Hero' : ''}).`,
     confirmLabel: '🗺️ Equip!',
     confirmClass: 'btn-info',
     cancellable: true,
@@ -267,17 +247,13 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
 
   let destHeroIdx = dest.heroIdx;
   const destSeite = dest.owner;                   // Brettseite (Als Vorgabe 29.9.)
+  const cost = _artifactCost(engine, pi, cardName, { side: destSeite, heroIdx: destHeroIdx });
   const dps = engine.gs.players[destSeite];
   let destSlot;
   if (dest.type === 'equip') {
     destSlot = dest.slotIdx;
   } else {
-    for (let si = 0; si < anlegeZonenZahl(engine, destSeite, destHeroIdx, cardName); si++) {
-      if (((dps.supportZones[destHeroIdx] || [])[si] || []).length === 0) {
-        destSlot = si; break;
-      }
-    }
-    if (destSlot === undefined) return false;
+    destSlot = destTargets.find(t => t.type === 'equip' && t.owner === destSeite && t.heroIdx === destHeroIdx).slotIdx;
   }
   if (engine.equipPflichtPlatz(destSeite, destHeroIdx, cardName) >= 0) destSlot = engine.equipPflichtPlatz(destSeite, destHeroIdx, cardName);   // Darion: Pflicht-Platz im Equip-Stapel
   else if (((dps.supportZones[destHeroIdx] || [])[destSlot] || []).length > 0) return false;
@@ -297,16 +273,16 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
   if (!_taken_deckIdx) return false;
 
   let placedInst = null;
-  const equipScript = loadCardEffect(cardName);
   // Item Lock (Hammer Throw): wie beim Handspiel erst vormerken, nach der Aufloesung einfordern (`itemLockFordern`).
   engine.itemLockVormerken(pi);
+  const stand = engine.nullpreisStand(pi, cardName);
   const chainResult = await engine.executeCardWithChain({
     fromBoard: true,   // v1323: aus dem DECK gespielt — kein Hand-Spiel (The Master's Plan)
     cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
     resolve: async () => {
       _rabatteEinloesen(engine, pi, cardName);
       if (cost > 0) {
-        await engine._payCardCost(pi, cost);
+        await engine.mitReservierterZone(destSeite, destHeroIdx, destSlot, () => engine._payCardCost(pi, cost, { cardName }));   // der Platz ist vergeben (Criminal Monkee)
         engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
       }
       const result = engine.safePlaceInSupport(cardName, destSeite, destHeroIdx, destSlot);
@@ -324,17 +300,16 @@ async function _playEquip(engine, pi, cardName, cd, cost) {
         zone: 'support', heroIdx: destHeroIdx, zoneSlot: actualSlot,
       });
       await engine.runHooks('onCardEnterZone', {
-        enteringCard: placedInst, toZone: 'support', toHeroIdx: destHeroIdx,
+        enteringCard: placedInst, toZone: 'support', toHeroIdx: destHeroIdx, _equipAnleger: pi,
       });
-      _oncePerGameStempeln(ps, equipScript, cardName);   // „only 1 per game": erst jetzt verbraucht (eine ganz negierte Karte stempelt nicht)
       return true;
     },
   });
 
   await engine.itemLockFordern(pi);
+  engine.einmalProSpielStempeln(pi, cardName);   // auch negiert verbraucht
   if (chainResult.negated) {
-    // Chain-negated → card flows to discard, gold not paid (engine
-    // restored). Mirrors doPlayArtifact's negation handling.
+    _rabatteNachNegation(engine, pi, cardName, stand);
     // Immer ablegen: die Kette legt sie nicht selbst ab, und eine gleichnamige Karte, die schon in der Ablage liegt, ist eine ANDERE Kopie
     // (frueher `includes`-Pruefung: die negierte Karte ging dann verloren).
     engine.rueckkehrNegiertAblegen?.(cardName);   // The White Eye: negiert → bleibt in der Ablage (auch aus dem Deck gespielt)
@@ -359,17 +334,18 @@ async function _playCreature(engine, pi, cardName, cost) {
   if (!(await engine.takeFromPile(ps, 'deck', cardName, { source: CARD_NAME }))) return false;
 
   engine.itemLockVormerken(pi);
+  const stand = engine.nullpreisStand(pi, cardName);
   const kette = await engine.executeCardWithChain({
     fromBoard: true, cardName, owner: pi, cardType: 'Artifact', goldCost: cost,
     resolve: async () => {
       const gelegt = await engine.summonCreatureWithHooks(cardName, platz.owner, platz.heroIdx, platz.slotIdx, {
-        source: CARD_NAME, selfPlacement: true, controller: pi, syncOnPlacement: true,
+        source: CARD_NAME, selfPlacement: true, controller: pi, syncOnPlacement: true, hookExtras: engine.deckHookExtras(),   // „summon a Creature directly from your deck" (Cosmic Manipulation)
       });
       if (!gelegt) return { cancelled: true };
       if (gelegt.inst) gelegt.inst.originalOwner = pi;
       _rabatteEinloesen(engine, pi, cardName);
       if (cost > 0) {
-        await engine._payCardCost(pi, cost);
+        await engine._payCardCost(pi, cost, { cardName });
         engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
       }
       return true;
@@ -381,7 +357,9 @@ async function _playCreature(engine, pi, cardName, cost) {
     return false;
   }
   await engine.itemLockFordern(pi);
+  engine.einmalProSpielStempeln(pi, cardName);   // auch negiert verbraucht
   if (kette.negated) {
+    _rabatteNachNegation(engine, pi, cardName, stand);
     engine.rueckkehrNegiertAblegen?.(cardName);
     engine.legeInStapel(ps, 'discard', cardName);
   }
@@ -414,6 +392,7 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn, ketten
     try { return await resolveFn(...args); }
     finally { engine._deckSpielScope = vorher; if (areaInst) engine._gratisArtifactInst = null; }
   };
+  const stand = engine.nullpreisStand(pi, cardName);
   const chainResult = await engine.executeCardWithChain({
     fromBoard: true,   // v1323: aus dem DECK gespielt — kein Hand-Spiel (The Master's Plan)
     cardName, owner: pi, cardType: 'Artifact', goldCost: kettenPreis,
@@ -439,15 +418,14 @@ async function _runArtifactResolve(engine, pi, cardName, cost, resolveFn, ketten
   }
 
   await engine.itemLockFordern(pi);   // aufgeloest oder negiert: die Kosten sind faellig
+  engine.einmalProSpielStempeln(pi, cardName);   // „You can only play 1 … per game": auch negiert gespielt (Spielgestalter 16.11.2026)
 
   const script = loadCardEffect(cardName);
-  if (!chainResult.negated) {
-    _oncePerGameStempeln(ps, script, cardName);   // „only 1 per game": eine ganz negierte Karte stempelt nicht
-    _rabatteEinloesen(engine, pi, cardName);
-  }
+  if (chainResult.negated) _rabatteNachNegation(engine, pi, cardName, stand);
+  else _rabatteEinloesen(engine, pi, cardName);
 
   if (cost > 0 && !chainResult.negated) {
-    await engine._payCardCost(pi, cost);
+    await engine._payCardCost(pi, cost, { cardName });
     engine._broadcastEvent('gold_change', { owner: pi, amount: -cost });
   }
 
@@ -550,9 +528,10 @@ module.exports = {
     if (!_isPlayableArtifact(cd, script)) return false;
 
     const rawCost = cd.cost || 0;
-    const cost = _artifactCost(engine, pi, chosenName);
-    if (_oncePerGameVerbraucht(ps, script, chosenName)) return false;   // Stempel kann sich waehrend der Auswahl geaendert haben
-    if (!engine.canAffordGold(pi, cost, chosenName)) return false;   // Kents Kredit zaehlt mit; Goldsperre G1 (A09-11) steckt in `canAffordGold`
+    const istEquip = (cd.subtype || '').toLowerCase() === 'equipment';
+    const cost = _artifactCost(engine, pi, chosenName);   // Equips: je Träger, erst mit dem Platz (`_playEquip`)
+    if (engine.einmalProSpielVerbraucht(pi, chosenName)) return false;   // Stempel kann sich waehrend der Auswahl geaendert haben
+    if (!istEquip && !engine.canAffordGold(pi, cost, chosenName)) return false;   // Kents Kredit zaehlt mit; Goldsperre G1 (A09-11) steckt in `canAffordGold`
 
     // Re-verify deck membership; a mid-prompt mill could have removed it.
     if (!ps.mainDeck.includes(chosenName)) return false;
@@ -560,8 +539,7 @@ module.exports = {
     // Per-script gating that doUseArtifactEffect normally honours.
     if (!_jetztSpielbar(engine, pi, chosenName, script)) return false;
 
-    const subLower = (cd.subtype || '').toLowerCase();
-    const isEquip = subLower === 'equipment';
+
     const isTargeting = !!(script?.isTargetingArtifact
       && typeof script.getValidTargets === 'function'
       && script.targetingConfig);
@@ -569,8 +547,8 @@ module.exports = {
     // ── Step 2: subtype dispatch ──
     let success = false;
     const goldVorher = ps.gold || 0;
-    if (isEquip) {
-      success = await _playEquip(engine, pi, chosenName, cd, cost);
+    if (istEquip) {
+      success = await _playEquip(engine, pi, chosenName);
       if (!success) return false; // Cancelled before commitment.
       if (success === 'blocked') return true;   // Resistance des Trägers fing das Ausrüsten ab (siehe `_playEquip`): Effekt verbraucht, Karte bleibt im Deck, kein Mischen/Aufdecken
     } else if (_istKreatur(cd, script)) {
@@ -663,7 +641,7 @@ module.exports = {
 
     engine.log('dajan_play_from_deck', {
       player: ps.username, artifact: chosenName,
-      rawCost, paid: script?.manualGoldCost ? Math.max(0, goldVorher - (ps.gold || 0)) : cost, reduction: COST_REDUCTION,
+      rawCost, paid: script?.manualGoldCost || istEquip ? Math.max(0, goldVorher - (ps.gold || 0)) : cost, reduction: COST_REDUCTION,
     });
     engine.sync();
     return success;

@@ -45,13 +45,13 @@
 //    • „Add to hand": die Karte geht auf die Hand des Einsetzenden (Flug Surprise Zone → Hand, für alle anderen verdeckt). Immer möglich.
 //    • „Activate now" (nur bei einer SURPRISE, die der Held auch nutzen kann — `_canHeroActivateSurprise`: Stufe, Schule, Zustand, freier Platz bei Creatures):
 //      die Karte dreht sich um und wird über den NORMALEN Aktivierungsweg (`_activateSurprise`) ausgelöst, als wäre ihr Auslöser erfüllt: ohne
-//      `surpriseTrigger`-Prüfung, aber mit der echten Quelle (`sourceInfo`) des wählenden Effekts. Danach gilt das Übliche (Ablage bzw. Creature ins Feld).
+//      `surpriseTrigger`-Prüfung, aber mit der echten Quelle (`sourceInfo`) des wählenden Effekts — oder, wenn sie auf etwas anderes wartet, wie bei Telekinesis (`ausloeserFuer`). Danach gilt das Übliche (Ablage bzw. Creature ins Feld).
 //    • „No": die Karte bleibt liegen und kann beim nächsten Anvisieren erneut genutzt werden.
 //  Die Karte kann dabei NICHT zusätzlich nach ihrem eigenen Auslöser angeboten werden: das Fenster hat sie schon behandelt.
 // ═══════════════════════════════════════════
 
 const { loadCardEffect } = require('./_loader');
-const { ZONES } = require('./_hooks');
+const { ZONES, isCreatureSource } = require('./_hooks');
 
 const CARD_NAME = 'Create Secret Room';
 const MARKE = 'secretRoom';
@@ -180,8 +180,26 @@ async function aufDieHand(engine, inst, placer) {
 }
 
 /**
+ * „… as if its activation condition was fulfilled": mit welchem Auslöser löst `name` auf, wenn sie jetzt aktiviert wird? `null` = sie könnte nichts bewirken, „Activate now" wird nicht angeboten.
+ *  • Die Wahl des Nutzers IST ihre Bedingung, oder sie antwortet überhaupt auf „chosen/hit by": die echte Quelle (Angreifer, zu negierender Effekt).
+ *  • Sie wartet auf etwas ganz anderes (Heilung, Status, Suche, Ability …): wie bei Telekinesis frei gewähltes Ziel, Kosten bezahlt, nichts zu negieren (Spielgestalter 25.12.2026, Nr. 119 und 136).
+ */
+function ausloeserFuer(engine, name, { seite, heroIdx, reaktor, sourceInfo }) {
+  const script = loadCardEffect(name);
+  const eigener = typeof script.surpriseTrigger === 'function';
+  if (eigener && script.surpriseTrigger(engine.gs, reaktor, heroIdx, sourceInfo, engine, seite)) return sourceInfo;
+  const andererAnlass = !eigener || script.nurKettenfenster || Object.keys(script).some(k => k !== 'surpriseTrigger' && /^surprise[A-Z]\w*Trigger$/.test(k));
+  if ((script.isSurpriseRedirect || script.isSurpriseNegation) && isCreatureSource(engine, sourceInfo.cardInstance)) return sourceInfo;   // Rolling Boulder, Shield of Wisdom: auf Creature-Effekte
+  const frei = script.canTelekinesisActivate;
+  if (frei === false) return null;
+  if (!andererAnlass) return sourceInfo;
+  if (typeof frei === 'function' && !frei(engine, reaktor, { seite, heroIdx })) return null;
+  return { telekinesis: true, activatorIdx: engine.opponentOf(reaktor) };
+}
+
+/**
  * Das Fenster „der Held wurde gewählt". Wird von `_checkSurpriseWindow` je Kandidat der Surprise Zone gerufen.
- * @returns {Promise<{handled:boolean, effectNegated?:boolean}>} `handled` = die Karte war eine Geheimraum-Karte UND das Angebot wurde gemacht
+ * @returns {Promise<{handled:boolean, effectNegated?:boolean, liegtNoch?:boolean}>} `handled` = die Karte war eine Geheimraum-Karte UND das Angebot wurde gemacht
  *          (egal wie entschieden) — der Aufrufer bietet sie dann nicht noch einmal gewöhnlich an.
  */
 async function onHeroChosen(engine, o) {
@@ -204,9 +222,12 @@ async function onHeroChosen(engine, o) {
 
   const name = inst.name;
   const heroName = engine.gs.players[tOwner].heroes[tHeroIdx].name;
-  const kannAktivieren = istAktivierbareSurprise(engine, name)
-    && engine._canHeroActivateSurprise(tOwner, tHeroIdx, name, { reaktor });
-  const options = [
+  const ausloeser = istAktivierbareSurprise(engine, name) && engine._canHeroActivateSurprise(tOwner, tHeroIdx, name, { reaktor })
+    ? ausloeserFuer(engine, name, { seite: tOwner, heroIdx: tHeroIdx, reaktor, sourceInfo }) : null;
+  const kannAktivieren = !!ausloeser;
+  const kannNehmen = !engine.handZugangGesperrt(placer);   // Kazena, Navigation …: „cannot … add cards to your hand"
+  if (!kannNehmen && !kannAktivieren) return { handled: false };
+  const options = !kannNehmen ? [] : [
     { id: 'hand', label: '✋ Add to hand', description: `Take ${name} into your hand.`, color: '#44aaff' },
   ];
   if (kannAktivieren) options.push({ id: 'activate', label: '💥 Activate now', description: `Flip ${name} face-up and activate it as if its activation condition was fulfilled.`, color: '#ff6644' });
@@ -214,7 +235,7 @@ async function onHeroChosen(engine, o) {
   const srcName = sourceInfo?.cardName || 'An effect';
   const wahl = await engine.promptGeneric(reaktor, {
     type: 'optionPicker', title: CARD_NAME, showCard: name, _privat: true,        // `_privat`: Inhalt nur für den Besitzer (effectPromptFuer)
-    description: `${srcName} is choosing ${heroName}! ${kannAktivieren ? 'Add the hidden card to your hand or activate it now?' : 'Add the hidden card to your hand?'}`,
+    description: `${srcName} is choosing ${heroName}! ${!kannNehmen ? 'Activate the hidden card now?' : kannAktivieren ? 'Add the hidden card to your hand or activate it now?' : 'Add the hidden card to your hand?'}`,
     options, cancellable: true, _hostSeite: tOwner,
   });
   const id = wahl && !wahl.cancelled ? (wahl.optionId || wahl.id || wahl.selected || wahl.option) : 'no';
@@ -229,7 +250,7 @@ async function onHeroChosen(engine, o) {
     await engine._delay(OEFFNEN_MS);
   }
 
-  if (id === 'hand') {
+  if (id === 'hand' && kannNehmen) {
     await aufDieHand(engine, inst, placer);
     engine.log('secret_room_hand', { player: engine.gs.players[placer]?.username, hero: heroName, by: srcName });      // KEIN Kartenname
     return { handled: true };
@@ -240,12 +261,12 @@ async function onHeroChosen(engine, o) {
     engine.log('secret_room_activate', { player: engine.gs.players[placer]?.username, hero: heroName, card: name, by: srcName });
     const script = loadCardEffect(name);
     const res = await engine._activateSurprise(
-      tOwner, tHeroIdx, name, sourceInfo, script,
+      tOwner, tHeroIdx, name, ausloeser, script,
       hostHeroIdx !== tHeroIdx ? { hostHeroIdx } : {},
     );
     return { handled: true, effectNegated: !!res?.effectNegated };
   }
-  return { handled: true };
+  return { handled: true, liegtNoch: true };
 }
 
 module.exports = { CARD_NAME, MARKE, halter, istGeheimraumKarte, zonenInstanz, istAktivierbareSurprise, place, heldDarfReagieren, aufDieHand, onHeroChosen, flugVerdeckt };

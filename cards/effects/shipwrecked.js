@@ -244,7 +244,7 @@ module.exports = {
 
     /** Austritt (Zerstörung, Bounce, Wirt besiegt …): die Wirkung endet — Abgleich ohne diese Karte. */
     onCardLeaveZone: async (ctx) => {
-      if (ctx.cardZone !== 'support') return;
+      if (ctx.cardZone !== 'support' || ctx._teleportBewegung) return;   // Teleport: sie bleibt liegen (der Abgleich kommt nach dem Tausch)
       if (ctx.leavingCard?.id !== ctx.card?.id) return;
       if (ctx.fromZone && ctx.fromZone !== 'support') return;
       await abgleichenNachWechsel(ctx._engine, ctx.card);
@@ -259,7 +259,7 @@ async function abgleichenNachWechsel(engine, ausser) {
     const liegt = engine.cardInstances.some(c => c.zone === 'area' && (c.name === welt.GIGA || c.name === welt.FASS));
     if (liegt) await welt.abgleichen(engine, ausser ? { ausserSchiff: ausser } : {});
     if (!ausser) {
-      for (let pi = 0; pi < (engine.gs.players || []).length; pi++) {
+      for (const pi of engine.seitenFolge()) {   // der Zugspieler zuerst (Entscheidung 61)
         if (engine.spielerIstVonAreasAusgenommen(pi)) await engine._checkReactiveHandLimits(pi);
       }
     }

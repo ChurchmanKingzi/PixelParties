@@ -177,6 +177,7 @@ function setCreatureHp(engine, inst, newHp) {
   if (!inst.counters) inst.counters = {};
   const curMax = inst.counters.maxHp ?? cd?.hp ?? 0;
   const delta = newHp - curMax;
+  const curHp = inst.counters.currentHp ?? curMax;
   if (delta > 0) {
     engine.increaseMaxHp(inst, delta);
   } else if (delta < 0) {
@@ -187,6 +188,8 @@ function setCreatureHp(engine, inst, newHp) {
     // Same max — at least top off current HP to match.
     inst.counters.currentHp = newHp;   // engine-direkt-ok: Brewer fragt das Tor (`kreaturWertGesperrt`) vor diesem Aufruf
   }
+  // `increaseMaxHp` meldet seinen Zuwachs selbst; hier nur die aktuellen HP der anderen beiden Wege (Mut-Ant King's Egg).
+  if (delta <= 0) engine._kreaturHpZuwachs(inst, curHp, curMax);
   return delta;
 }
 

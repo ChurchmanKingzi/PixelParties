@@ -21,24 +21,40 @@
 //  Quelle ist Pflicht), jeder Weg, auf dem eine
 //  GEGNER-Quelle erkennbar ist:
 //    • Schaden (jeder Quelle, s. (a));
+//    • „defeat it" des Gegners (`onHeroDefeatedWithoutDamage`:
+//      Off with His Head!, Kohta, Hand of Death);
 //    • Heilung (`afterHeal`) und Buff (`afterBuff`) des Gegners;
 //    • HP-Setzen durch den Gegner (`afterHeroHpSet`: Voodoo
 //      Curse, Phoenix Bombardment, Paraseed Zombie …);
 //    • Status (`onStatusApplied`): jeder vom Gegner gesetzte
 //      Status — auch ein positiver; ohne erkennbare Quelle
 //      wie bisher nur ein negativer;
+//    • Status, den der Gegner von ihm HEILT oder entfernt
+//      (Juice), ATK oder max HP, die der Gegner ändert, auch
+//      nach oben (Chaorc Pyre Grill Master, Rioting Village),
+//      Verbindungen (Deepsea Siren, Hook-Up Haunting,
+//      Alliance): `afterHeroAffected` (Entscheidungen 221, 222,
+//      227, Spielgestalter 26.12.2026: „Wenn ein gegnerischer
+//      Effekt etwas an Stellan tut, reicht das schon");
+//    • Kontrolle: der Gegner übernimmt ihn (`onTakeControl`) —
+//      der Auslöser gehört dem Spieler, dem er genommen wird
+//      (Entscheidung 222; „affected" gilt vor dem Wechsel, wie 85);
 //    • Anhängsel/Ausrüstung, die der Gegner an Stellan
 //      anlegt oder UMHÄNGT (`onEquipGained`, Anleger =
 //      Gegner: Curse, Overheal Shock, Future Tech Control
-//      Device …) bzw. ihm wegnimmt (`onEquipLost` mit
-//      bekanntem Gegner als Verursacher: Treasure Theft);
-//  NICHT abgedeckt (kein Engine-Signal mit Quelle): bloße
-//  Zielwahl ohne Wirkung, Fähigkeits-Entfernen/-Verschieben,
-//  Kontrollwechsel (der Auslöser gehörte dann dem NEUEN
-//  Kontrolleur — offene Regelfrage),
-//  Statusentfernung/Reinigung durch den Gegner, vom Gegner
-//  gesetzte ATK, Kreaturen, die der Gegner in
-//  Stellans Zonen setzt (Elusive Hind, Plant Golem).
+//      Device …). NICHT, was ihm nur eine Ausrüstung oder
+//      ein Anhängsel WEGNIMMT (Mine! Mine! Mine!, Sun Beam,
+//      Disarm …): dann ist die Karte betroffen, nicht der
+//      Hero (Nr. 132, Spielgestalter 25.12.2026);
+//    • Abilities genommen/vertauscht, ATK gesperrt durch eine
+//      Karte, die den HERO wählt (`afterHeroAffected`: Memory
+//      Wipe, Magic Amethyst …; nicht Rain of Death und Divine
+//      Gift of Forgetting, Entscheidungen 91, 131).
+//  NICHT: bloße Zielwahl ohne Wirkung am Hero (Dangerous
+//  Knowledge), die Wahl EINER Ability (kein Effekt auf den
+//  Helden), Kreaturen, die der Gegner in Stellans Zonen
+//  setzt (Elusive Hind, Plant Golem) und die am Hero selbst
+//  nichts ändern (anders Mummy Token, Piggyfied Hero).
 //
 //  Effect — the controller picks ONE of:
 //    • "Up to 3 level-0 Creatures with DIFFERENT
@@ -61,7 +77,7 @@
 // ═══════════════════════════════════════════
 
 const { heldenSperreFrei, heldenSperreFreigeben, heldenSperreSetzen } = require('./_hero-hopt-shared');   // v1275: Heldensperre pro Spieler (Ruling 22.9.)
-const { hasCardType, isSummonablePileCreature, STATUS_EFFECTS, kreaturZonenZahl } = require('./_hooks');
+const { hasCardType, isSummonablePileCreature, STATUS_EFFECTS, kreaturZonenZahl, jeNameEinmal } = require('./_hooks');
 const { pickAusQuellen } = require('./_source-pick-shared');
 const { getroffenVon } = require('./_affected-shared');   // Als Ruling (Al 26.10.): „affected by an opponent's card or effect" — gemeinsamer Helfer (Quelle ist Pflicht)
 
@@ -87,6 +103,11 @@ function markTriggered(ctx) {
 }
 function refundTrigger(ctx) {
   heldenSperreFreigeben(ctx._engine.gs, HOPT_KEY, ctx.cardOwner);
+}
+
+/** Derselbe Hook-Kontext, gelesen für einen anderen Spieler (Hand, Deck, Einmal-Sperre). */
+function fuerSpieler(ctx, pi) {
+  return pi === ctx.cardOwner ? ctx : Object.create(ctx, { cardOwner: { value: pi } });
 }
 
 /** Free Support Zone indices on Stellan's hero slot. */
@@ -129,7 +150,7 @@ function levelZeroCreatureNames(engine, playerIdx, source) {
     if (!cd || !isSummonablePileCreature(cd, cn)) continue;   // Pool zum Beschwoeren: keine Artifact Creatures (Als Ruling 9.10.)
     const raw = cd.level || 0; // stufe-ok: Kreatur, kein Spell (Level-0-Kreaturen)
     // Fast path: already Lv0 on the card face, no walk needed.
-    if (raw === 0) { seen.add(cn); result.push(cn); continue; }
+    if (raw === 0 && source === engine.gs.players[playerIdx]?.mainDeck) { seen.add(cn); result.push(cn); continue; }   // auf der Hand kann sie höher stehen (Inconspicuous Lawn Gnome)
     const reduced = engine.kreaturStufeIn(playerIdx, cn, source === engine.gs.players[playerIdx]?.mainDeck ? 'deck' : 'hand');
     if (reduced === 0) { seen.add(cn); result.push(cn); }
   }
@@ -174,14 +195,14 @@ async function runStellanEffect(ctx) {
   // ── EIN Picker für Hand UND Deck (CARD_API „Mehrere Quellen = ein Picker") ──
   // Gleiche Galerie wie bisher (Mehrfachwahl), aber mit den Karten beider Quellen und ihrem Herkunfts-Abzeichen (HAND / DECK). Quellensperre: wählt man eine Karte aus dem Deck,
   // ist alles andere ausgegraut (es bleibt bei EINER); wählt man eine aus der Hand, ist das Deck ausgegraut und man darf bis zu `handCap` Karten aus der Hand nehmen.
-  const handCap = Math.min(MAX_FROM_HAND, teilt ? MAX_FROM_HAND : freeSlots.length, handEligible.length);
+  const handCap = Math.min(MAX_FROM_HAND, teilt ? MAX_FROM_HAND : freeSlots.length, jeNameEinmal(handEligible).length);
   const wahl = await pickAusQuellen(engine, pi, {
     cards: [
       ...handEligible.map(cn => ({ name: cn, source: 'hand' })),
       ...deckEligible.slice().sort((x, y) => x.localeCompare(y)).map(cn => ({ name: cn, source: 'deck', count: countCopies(ps.mainDeck, cn) })),
     ],
     maxJeQuelle: { ...(handEligible.length > 0 ? { hand: handCap } : {}), ...(deckEligible.length > 0 ? { deck: 1 } : {}) },
-    title: CARD_NAME,
+    title: CARD_NAME, verschiedeneNamen: true,
     description: `${[
       handCap > 1 ? `Choose up to ${handCap} Level 0 Creatures with different names from your hand` : handCap === 1 ? 'Choose 1 Level 0 Creature from your hand' : '',
       deckEligible.length === 0 ? '' : handCap > 0 ? ' — or 1 from your deck —' : 'Choose 1 Level 0 Creature from your deck',
@@ -208,14 +229,14 @@ async function runStellanEffect(ctx) {
       // W63a: Zone je Karte, frisch gefragt — geteilte Zone (Alice) zuerst, dann die erste freie (eine eben belegte Zone faellt weg).
       const zielZone = zonenFuer(engine, pi, feld, heroIdx, cardName)[0];
       if (!zielZone) continue;
-      const res = await engine.actionPlaceCreature(cardName, pi, heroIdx, zielZone.slotIdx, {
+      const res = await engine.heldPlatziert(feld, heroIdx, () => engine.actionPlaceCreature(cardName, pi, heroIdx, zielZone.slotIdx, {
         source: 'hand',
         sourceName: CARD_NAME,
         countAsSummon: false,
         animationType: 'summon',
         beiNegation: () => { negiert = true; },   // Off Duty: der Effekt ist benutzt
         ...seitenOpt,
-      });
+      }));
       if (res?.inst) placed++;
     }
     if (placed === 0) return negiert;
@@ -237,13 +258,13 @@ async function runStellanEffect(ctx) {
     engine.shuffleDeck(pi, 'main');
     return false;
   }
-  const summonRes = await engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
+  const summonRes = await engine.heldPlatziert(feld, heroIdx, () => engine.summonCreatureWithHooks(chosenName, feld, heroIdx, slot, {
     source: CARD_NAME,
     ...(feld !== pi ? { controller: pi } : {}),   // Kontrolle statt Seite (Styx 28.9.)
     countAsSummon: false,
     isPlacement: true,
     hookExtras: { _summonedBy: CARD_NAME, ...engine.deckHookExtras() },
-  });
+  }));
   if (!summonRes) {
     if (engine.raeumtNegiert(chosenName)) { engine.sync(); return true; }   // negiert (Off Duty): die Karte liegt schon an ihrem Ziel, der Effekt ist benutzt
     // beforeSummon refused — put card back, shuffle, fizzle.
@@ -387,6 +408,8 @@ module.exports = {
       if (ctx.heroOwner !== ctx.cardOriginalOwner) return;
       if (ctx.heroIdx !== ctx.card.heroIdx) return;
       if (ctx.warStumm ?? ctx._engine._isHeroEffectSilenced(ctx.cardOriginalOwner, ctx.card.heroIdx)) return;   // im Vorfeld eingefroren/betäubt/negiert
+      // Auch „Schaden + Freeze/Stun/Negate" des Gegners (Icebolt …) löst hier aus, einmal je Treffer: „affected by an opponent's card or effect" gilt vor dem Status (Spielgestalter-Entscheidung 85).
+      // Der Schaden desselben Treffers meldet sich danach nicht mehr — er liegt dann schon still (Entscheidung 81), bzw. `alreadyTriggered` (Blind, Bound).
       // Card text is "affected by an OPPONENT's card or effect" —
       // self-inflicted statuses (Sickly Cheese self-poison, Zsos'Ssar
       // Decay-cost self-poison, any Pollution / Biomancy friendly-fire,
@@ -424,19 +447,29 @@ module.exports = {
       if (!vomGegnerGetroffen('afterHeroHpSet', ctx)) return;
       tryFire(ctx);
     },
-    // Der Gegner legt eine Ausruestung / ein Anhaengsel an Stellan an oder haengt eine um (`engine.fireEquipGained`; `equipOwner` = Anleger).
-    onEquipGained: async (ctx) => {
-      if (ctx.hostSide !== ctx.cardOriginalOwner || ctx.equipHeroIdx !== ctx.card.heroIdx) return;
-      if (typeof ctx.equipOwner !== 'number' || ctx.equipOwner < 0 || ctx.equipOwner === ctx.cardOwner) return;
+    // Abilities genommen oder vertauscht (Memory Wipe, Magic Amethyst, Compulsory Body Swap), ATK gesperrt …
+    afterHeroAffected: async (ctx) => {
+      if (!vomGegnerGetroffen('afterHeroAffected', ctx)) return;
       tryFire(ctx);
     },
-    // Der Gegner nimmt Stellan eine Ausruestung / ein Anhaengsel weg bzw. haengt sie um (`engine.fireEquipLost`; nur mit bekanntem gegnerischem Verursacher,
-    // nicht beim Aufraeumen nach dem Tod/Entfernen des Wirts).
-    onEquipLost: async (ctx) => {
-      if (ctx.fromOwner !== ctx.cardOriginalOwner || ctx.fromHeroIdx !== ctx.card.heroIdx) return;
-      if (ctx.reason === 'hostDefeated' || ctx.reason === 'hostRemoved') return;
-      if (typeof ctx.equipOwner !== 'number' || ctx.equipOwner < 0 || ctx.equipOwner === ctx.cardOwner) return;
+    // „defeat it" ohne Schaden (Off with His Head!, Kohta, Hand of Death): wie beim tödlichen Schaden gehört die Platzierung noch zum Ereignis, das ihn besiegt hat.
+    onHeroDefeatedWithoutDamage: async (ctx) => {
+      const pi = ctx.cardOriginalOwner;
+      if (ctx.target !== ctx._engine.gs.players[pi]?.heroes?.[ctx.card.heroIdx]) return;
+      const seite = ctx.source?.controller ?? ctx.source?.owner;
+      if (typeof seite !== 'number' || seite < 0 || seite === ctx.cardOwner) return;
+      tryFire(ctx, { allowDead: true });
+    },
+    // Der Gegner legt eine Ausruestung / ein Anhaengsel an Stellan an oder haengt eine um (`engine.fireEquipGained`; `equipOwner` = Anleger).
+    onEquipGained: async (ctx) => {
+      if (!vomGegnerGetroffen('onEquipGained', ctx)) return;
       tryFire(ctx);
+    },
+    // Der Gegner übernimmt Stellan: gemeldet wird nach dem Wechsel, betroffen war er vorher — der bisherige Kontrolleur platziert.
+    onTakeControl: async (ctx) => {
+      if (getroffenVon('onTakeControl', ctx, ctx.cardOriginalOwner, ctx.card.heroIdx) == null) return;
+      if (ctx._engine.heroZonenGeschuetzt(ctx.cardOriginalOwner, ctx.card.heroIdx)) return;   // Charme 3: auch seine Support Zones sind unberührbar
+      tryFire(fuerSpieler(ctx, ctx.originalOwnerPi));
     },
   },
 };

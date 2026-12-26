@@ -156,7 +156,7 @@ const SZENEN = {
     for (const i of [a, b]) await t.e.actionNegateCreature(i, 'Pink Sky', { sourceOwner: 0 });
     return { eigen: !!a.counters.negated, geschuetzt: !!b.counters.negated };
   },
-  // Trial of Knowledge: „cannot be increased by other effects" — Shamanic Curse kostet nichts.
+  // Trial of Knowledge: „cannot be increased by other effects" — Shamanic Curse kann nichts bewirken und bleibt auf der Hand.
   knowledgeCurse: async () => {
     const t = szene({ handA: ['Trial of Dominance', R, R], handB: ['Shamanic Curse'], abilB: { 0: n('Decay Magic', 3).concat(n('Magic Arts', 3)) } });
     t.ps._spielweiteSenkungen = ['Trial of Knowledge']; galerie(t);

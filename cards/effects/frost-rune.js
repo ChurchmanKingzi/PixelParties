@@ -11,20 +11,17 @@
 //    or Creature effect (the engine's pre-resolution Surprise window);
 //    `onSurpriseActivate` returning `{ effectNegated: true }` aborts the
 //    triggering effect entirely.
-//  • The attacker is Frozen for 2 turns (`duration: 2` — the engine's
-//    `processStatusExpiry` freeze tick counts down one per the frozen
-//    unit's own turn).
-//  • Telekinesis is disallowed (like Magic Mirror) — Frost Rune needs a
-//    real triggering effect to negate and a real attacker to Freeze.
+//  • „until the end of your opponent's NEXT turn": endet am Ende des nächsten Gegnerzugs (`endetMitZugVon`, Engine `_taueMitZugende`), egal in wessen Zug
+//    die Rune auslöst — nicht nach einer festen Zahl von Zügen des Gefrorenen.
+//  • Telekinesis & Co. (Nr. 119): frei gewähltes Ziel wird Frozen, zu negieren gibt es nichts.
 // ═══════════════════════════════════════════
 
 const { resolveSourceCreature, isCreatureSource, isAttackSpellOrCreatureSource } = require('./_hooks');
+const { freierAusloeser, negiertAusloeser } = require('./_freier-ausloeser-shared');
 
 const CARD_NAME = 'Frost Rune';
 
-// "Freeze for 2 turns" — `duration: N` keeps the attacker frozen
-// through N of its own turns.
-const FREEZE_DURATION = 2;
+const frist = (engine, ownerIdx) => ({ duration: 1, endetMitZugVon: engine.opponentOf(ownerIdx) });
 
 module.exports = {
   // „Negate that Spell/Attack/effect" = die gewirkte Karte löst NIE auf (`negatesWholeCard`, Engine: `_merkeGanzeNegation`; nur Hammer Throws Item Lock liest es noch —
@@ -39,10 +36,6 @@ module.exports = {
   },
 
   isSurprise: true,
-
-  // No triggering effect under Telekinesis → nothing to negate, no
-  // attacker to Freeze. Disallow it (Magic Mirror does the same).
-  canTelekinesisActivate: false,
 
   /**
    * Trigger: the host Hero has been chosen by an Attack, Spell or
@@ -67,7 +60,7 @@ module.exports = {
    * On activation: Freeze the attacker, then negate the triggering
    * effect by returning `{ effectNegated: true }`.
    */
-  onSurpriseActivate: async (ctx, sourceInfo) => {
+  onSurpriseActivate: async (ctx, ausloeser) => {
     const engine = ctx._engine;
     const gs = engine.gs;
     const ownerIdx = ctx.cardOwner;        // who set the Surprise
@@ -78,6 +71,11 @@ module.exports = {
       type: 'ice_encase', owner: ctx.cardHeroOwner ?? ownerIdx, heroIdx: hostHeroIdx, zoneSlot: -1,
     });
     await engine._delay(450);
+
+    const sourceInfo = await freierAusloeser(ctx, ausloeser, {
+      damageType: 'status', title: CARD_NAME, description: 'Choose any target and Freeze it until the end of your opponent\'s next turn.', confirmLabel: '❄️ Freeze!',
+    });
+    if (!sourceInfo) return null;
 
     // ── Freeze the attacker ──
     if (isCreatureSource(engine, sourceInfo)) {
@@ -91,7 +89,7 @@ module.exports = {
         // applyCreatureStatus internally honours negative-status /
         // Cardinal immunity (returns false if blocked).
         const applied = await engine.applyCreatureStatus(srcInst, 'frozen', {
-          sourceOwner: ownerIdx, source: CARD_NAME, duration: FREEZE_DURATION,
+          sourceOwner: ownerIdx, source: CARD_NAME, ...frist(engine, ownerIdx), renew: true,
         });
         if (applied) {
           engine.log('freeze', { target: srcInst.name, by: CARD_NAME, type: 'creature' });
@@ -106,8 +104,8 @@ module.exports = {
         });
         await engine._delay(300);
         await engine.addHeroStatus(sourceInfo.owner, sourceInfo.heroIdx, 'frozen', {
-          appliedBy: ownerIdx, duration: FREEZE_DURATION,
-          festesZiel: true,   // Vergeltung trifft immer den Angreifer (Als Ruling 9.10.)
+          appliedBy: ownerIdx, ...frist(engine, ownerIdx), renew: true,
+          festesZiel: !ausloeser.telekinesis,   // Vergeltung trifft immer den Angreifer (Als Ruling 9.10.)
         });
         engine.log('freeze', { target: attacker.name, by: CARD_NAME, type: 'hero' });
       }
@@ -115,11 +113,11 @@ module.exports = {
 
     engine.log('frost_rune', {
       player: gs.players[ownerIdx]?.username,
-      negated: sourceInfo.cardName || '?',
+      negated: ausloeser.telekinesis ? null : (sourceInfo.cardName || '?'),
     });
     engine.sync();
 
     // Negate the Attack, Spell or Creature effect entirely.
-    return { effectNegated: true };
+    return negiertAusloeser(ausloeser);
   },
 };

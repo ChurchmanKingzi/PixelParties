@@ -143,6 +143,27 @@ const SZENEN = {
     await u.e.actionChangeLevel(b, 1, { source: { name: 'Rocky Slime', owner: 0, controller: 0 }, sourceOwner: 0 });
     return { je, stufe: angebote(u) };
   },
+  // Cool Rescuer Monia, angenommen (Schaden und Zerstörung): ihr Kartenbild erscheint, danach der Dash; die Kreatur bleibt.
+  moniaAuftritt: async () => {
+    const lauf = async (art) => {
+      const t = szene({ handB: n('Tea', 4) });
+      held(t, 1, 0, MONIA); const b = stelle(t, 'Bird', 1, 0, 0);
+      const alt = t.antwort;
+      t.antwort = (pi, cfg) => {
+        if (cfg?.type === 'optionPicker') return { optionId: 'save-all' };
+        if (cfg?.type === 'handPick') return { selectedCards: [0, 1].map(handIndex => ({ handIndex, cardName: 'Tea' })) };
+        return alt(pi, cfg);
+      };
+      const folge = []; const senden = t.e._broadcastEvent;
+      t.e._broadcastEvent = function (name, d, ...r) { if ((name === 'card_reveal' || name === 'play_schutz_dash') && d.cardName === MONIA) folge.push(name); return senden.call(this, name, d, ...r); };
+      await t.e.runHooks('onGameStart', {});
+      const q = { name: 'Icebolt', owner: 0, controller: 0, heroIdx: 0 };
+      if (art === 'destroy') await t.e.actionDestroyCard(q, b, { sourceOwner: 0 });
+      else await t.e.processCreatureDamageBatch([{ inst: b, amount: 500, type: 'spell', source: q, sourceOwner: 0, canBeNegated: true }]);
+      return [folge, (t.gs.players[1].supportZones[0][0] || []).length, t.gs.players[1].hand.length];
+    };
+    return { schaden: await lauf('damage'), zerstoeren: await lauf('destroy') };
+  },
   // MOE Shield gegen Kidnapping.
   kidnapping: async () => {
     const t = szene({ handA: ['Kidnapping'], abilA: { 0: n('Decay Magic', 3) }, handB: ['MOE Shield'], abilB: { 0: n('Support Magic', 3) } });

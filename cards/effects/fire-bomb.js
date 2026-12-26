@@ -133,7 +133,7 @@ module.exports = {
     const equipInsts = (t) => (t.cardInstance && t.cardInstance.zone === 'support' && t.cardInstance.heroIdx === t.heroIdx && t.cardInstance.zoneSlot === t.slotIdx && t.cardInstance.name === t.cardName)
       ? engine.gewaehlteInstanzen(t)
       : [engine.cardInstances.find(c =>
-        c.owner === t.owner && c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
+        c.zone === 'support' && engine.physicalSide(c) === t.owner && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && c.name === t.cardName
       )].filter(Boolean);
     const opfer = new Map(targets.filter(t => t.type === 'equip').map(t => [t, equipInsts(t)]));
 
@@ -174,13 +174,13 @@ module.exports = {
           // und bekommt ihn dort geschenkt; dieser Zweig entfernt die
           // Ability weiterhin von Hand, also hier ausdruecklich.
           engine._broadcastEvent('play_pile_transfer', {
-            owner: inst?.originalOwner ?? t.owner,
+            owner: t.owner, fromOwner: t.owner, toOwner: inst?.originalOwner ?? t.owner,   // vom Platz der Ability zum Stapel ihres Besitzers
             cardName: removed, from: 'ability', to: 'discard',
             fromHeroIdx: t.heroIdx, fromSlotIdx: t.slotIdx,
           });
           if (inst) {
             await engine.runHooks('onCardLeaveZone', { _onlyCard: inst, card: inst, fromZone: 'ability', fromHeroIdx: t.heroIdx });
-            engine.cardInstances = engine.cardInstances.filter(c => c.id !== inst.id);
+            engine._untrackCard(inst.id);   // bucht die Skulltop-Castle-Marke (dann gelöscht statt Ablage)
             const fbDiscardPs = engine.gs.players[inst.originalOwner];
             if (fbDiscardPs) engine.legeInStapel(fbDiscardPs, 'discard', removed);
           } else {

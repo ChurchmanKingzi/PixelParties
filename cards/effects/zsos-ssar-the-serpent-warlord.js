@@ -40,6 +40,7 @@ function countPoisonedTargets(gs, engine) {
 }
 
 module.exports = {
+  trefferHooks: ['afterSpellResolved'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   activeIn: ['hero'],
@@ -48,8 +49,9 @@ module.exports = {
    * Damage preview estimation for targeting prompts.
    * Adds 40 × poisoned targets on the board to the base damage.
    */
-  estimateDamageBonus(engine, playerIdx, heroIdx, baseDamage, damageType) {
-    const skipTypes = new Set(['burn', 'poison', 'recoil', 'status', 'other']);
+  estimateDamageBonus(engine, playerIdx, heroIdx, baseDamage, damageType, opts) {
+    if (opts?.isSingleTarget === false) return baseDamage;   // „against a single target"
+    const skipTypes = new Set(['burn', 'poison', 'recoil', 'status', 'other', 'creature']);
     if (skipTypes.has(damageType)) return baseDamage;
     const poisonedCount = countPoisonedTargets(engine.gs, engine);
     if (poisonedCount <= 0) return baseDamage;
@@ -87,13 +89,13 @@ module.exports = {
       // Hero must still be alive
       const ps = gs.players[pi];
       const hero = hero0;
-      if (!hero?.name || hero.hp <= 0) return;
+      if (!hero?.name || (hero.hp <= 0 && !ctx.schlagStand)) return;
 
       // Collect own alive heroes as targets — Kontrolle statt Seite
       // (Styx 28.9.): „one of your Heroes", IDs physisch.
       const ownHeroes = [];
       for (const { physOwner, heroIdx: hi, hero: h } of engine.heroesControlledBy(pi)) {
-        if (h?.name && h.hp > 0) {
+        if (h?.name && h.hp > 0 && !engine.heldUnwaehlbar(physOwner, hi)) {   // Jack nach einem Hero-Kill (Entscheidung 170)
           ownHeroes.push({ id: `hero-${physOwner}-${hi}`, type: 'hero', owner: physOwner, heroIdx: hi, cardName: h.name });
         }
       }
@@ -156,8 +158,7 @@ module.exports = {
       if (!source || (source.heroOwner ?? source.owner) !== (ctx.cardHeroOwner ?? pi) || source.heroIdx !== heroIdx) return;
 
       // Only during spell/attack resolution (spellDamageLog exists)
-      const log = gs._spellDamageLog;
-      if (!log || log.length !== 1) return;
+      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ nachWahl: true })) return;
 
       // Skip status/self damage types. 'hero' (v905) kommt dazu:
       // Heldeneffekt-Schaden lief bis dahin als 'other' und war damit
@@ -179,6 +180,11 @@ module.exports = {
       });
     },
 
+    // True Damage gegen einen Helden (Rockfall, Piercer of Heavens, Surefire Shot …): „cannot be reduced or negated" verbietet nur Senken. Ein bloß umgeleiteter Treffer zählt nicht noch einmal.
+    beforeTrueDamage: async (ctx) => {
+      if (!ctx.nurUmgeleitet) await module.exports.hooks.beforeDamage(ctx);
+    },
+
     // ★ W39a (Al, 22.10.2026: alle Attack-Leser): „Any direct damage this Hero deals with Attacks and Spells against a single target" gilt auch für Kreaturen als Ziel
     // (bisher nur der Heldenpfad `beforeDamage`).
     beforeCreatureDamageBatch: async (ctx) => {
@@ -186,8 +192,7 @@ module.exports = {
       const gs = engine.gs;
       const entries = ctx.entries || [];
       if (entries.length !== 1) return;
-      const log = gs._spellDamageLog;
-      if (!log || log.length !== 1) return;
+      if (!gs._spellDamageLog || !engine.istEinzeltreffer({ nachWahl: true })) return;
       const skipTypes = new Set(['burn', 'poison', 'recoil', 'status', 'other', 'hero']);
       const e = entries[0];
       if (e.cancelled || e.isStatusDamage || skipTypes.has(e.type)) return;

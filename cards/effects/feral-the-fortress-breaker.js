@@ -93,7 +93,7 @@ module.exports = {
     const feld = ctx.cardHeroOwner ?? ctx.cardOwner;
     const hero = engine.gs.players[feld]?.heroes?.[ctx.cardHeroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    return engine.getAreas().length > 0;
+    return engine.entfernbareAreas().length > 0;
   },
 
   async onHeroEffect(ctx) {
@@ -104,10 +104,10 @@ module.exports = {
     const heroIdx = ctx.cardHeroIdx;
     const hero = gs.players[feld]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
-    if (engine.getAreas().length === 0) return false;
+    if (engine.entfernbareAreas().length === 0) return false;
 
     // Riesige Welle (`tidal_wave`, dieselbe wie Whale Race Boat) rollt von Feral über das ganze Brett; wo sie die Areas erreicht, zerplatzen sie (`pressure_shatter`).
-    const areas = engine.getAreas();
+    const areas = engine.entfernbareAreas();
     engine._broadcastEvent('play_zone_animation', {
       type: 'tidal_wave', zoneType: 'board', owner: feld, heroIdx: -1, zoneSlot: -1,
       duration: WELLE_MS, regionAll: true, originOwner: feld, originHeroIdx: heroIdx,

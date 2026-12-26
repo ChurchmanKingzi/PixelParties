@@ -55,12 +55,7 @@ module.exports = {
 
     // Any opp hero alive + not already bound + not post-cleanse immune?
     // Kontrolle statt Seite (Styx 28.9.)
-    for (const { hero } of engine.heroesControlledBy(oi)) {
-      if (!hero?.name || hero.hp <= 0) continue;
-      if (hero.statuses?.bound) continue;
-      if (hero.statuses?.immune) continue;
-      return true;
-    }
+    if (engine.gegnerZielWaehlbar(ctx, ['hero'], t => { const s = engine.gs.players[t.owner].heroes[t.heroIdx].statuses; return !s?.bound && !s?.immune; })) return true;   // Jack nach einem Kill zählt nicht
     // Any opp creature able to receive negated?
     for (const inst of engine.cardInstances) {
       if (inst.zone !== 'support') continue;
@@ -90,7 +85,7 @@ module.exports = {
         // `stat:blocked`, damit `targetPriors` je Karte lernt, wie stark
         // das Haften die Schadens-Rangfolge verschiebt.
         appliesStatus: 'bound',
-      description: 'Silence an opponent — Heroes cannot perform Actions, Creatures have their effects negated — until the end of their next turn.',
+      description: 'Choose a target your opponent controls. Until the end of their next turn, that Hero cannot perform Actions; a Creature has its effects negated instead.',
       confirmLabel: '🤐 Silence!',
       confirmClass: 'btn-warning',
       cancellable: true,
@@ -133,6 +128,7 @@ module.exports = {
       await engine.addHeroStatus(target.owner, target.heroIdx, 'bound', {
         appliedBy: pi,
         source: CARD_NAME,
+        ...(gs.activePlayer === pi ? {} : { duration: 2 }),   // im Zug des Gegners benutzt: sein NÄCHSTER Zug ist erst der übernächste
       });
       engine.log('skeleton_death_knight_silence', {
         player: gs.players[pi]?.username,
@@ -154,7 +150,7 @@ module.exports = {
         await engine.actionNegateCreature(inst, CARD_NAME, {
           gwSourceOwner: pi,   // W17b: eigene Kosten – Golden Wings schützt nur gegen den Gegner
           sourceOwner: pi,     // Engine-direkt (1.12.2026): Seite der Quelle — Sparkfly Attendant, Board of Kings, Negations-Wächter
-          expiresAtTurn: gs.turn + (gs.activePlayer === pi ? 2 : 1),
+          expiresAtTurn: gs.turn + (gs.activePlayer === pi ? 2 : 3),   // Beginn meines Zuges nach dem nächsten Gegnerzug
           expiresForPlayer: pi,
           cleansable: true,   // „This counts as a negative status effect."
         });

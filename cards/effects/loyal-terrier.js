@@ -132,11 +132,7 @@ module.exports = {
       const hasOppTarget = (() => {
         // Kontrolle statt Seite (Styx 28.9.): Helden, die der Gegner kontrolliert.
         if (engine.heroesControlledBy(oi).some(({ hero: h }) => h?.name && h.hp > 0)) return true;
-        for (let hi = 0; hi < (oppPs.heroes || []).length; hi++) {
-          const sz = oppPs.supportZones?.[hi] || [];
-          for (const slot of sz) if ((slot || []).length > 0) return true;
-        }
-        return false;
+        return engine.cardInstances.some(c => c.zone === 'support' && engine.kontrolleurVon(c) === oi && engine.istTarget(c));
       })();
       if (!hasOppTarget) return;
 
@@ -145,7 +141,7 @@ module.exports = {
       const target = await ctx.promptDamageTarget({
         side: 'enemy',
         types: ['hero', 'creature'],
-        damageType: 'normal',
+        damageType: 'creature',   // wie der Treffer unten: Boni des Heroes gelten nicht, die für Creature-Effekte schon
         baseDamage: FOLLOW_DMG,
         title: CARD_NAME,
         description: `${death.name} was defeated! Choose an opponent's target to take ${FOLLOW_DMG} damage.`,

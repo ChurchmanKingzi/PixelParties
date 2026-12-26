@@ -27,6 +27,7 @@
 // ═══════════════════════════════════════════
 
 const { baseCardName } = require('./_hooks');
+const { hatOnSummonText } = require('./_summon-eligibility');
 const { anyName } = require('./_alias-name');   // Shroomasaur: Zusatzname zählt für Namensfamilien
 const {
   inherentActionIfBounceable,
@@ -64,7 +65,6 @@ module.exports = {
   playLimitKey: `deepsea-summon:${CARD_NAME}`,   // „You can only summon 1 … per turn": jeder Eintritt zählt, auch negiert
 
   hooks: {
-    beforeCreatureDamageBatch: _sirenDurchreichen('beforeCreatureDamageBatch'),
     onCreatureDeath: _sirenDurchreichen('onCreatureDeath'),
     onCardLeaveZone: _sirenDurchreichen('onCardLeaveZone'),
     onPlay: async (ctx) => {
@@ -83,7 +83,7 @@ module.exports = {
       // Enumerate OTHER Deepsea creatures we control (excluding this one).
       const candidates = [];
       for (const inst of engine.cardInstances) {
-        if (inst.zone !== 'support') continue;
+        if (inst.zone !== 'support' || inst._deathResolved) continue;   // die gerade besiegte Creature (Call of the Deepsea) liegt schon in der Ablage: nicht noch einmal auf die Hand
         if ((inst.controller ?? inst.owner) !== pi) continue;
         if (inst.id === selfInst.id) continue;
         if (!anyName(inst, (n) => isDeepseaCreature(n, engine, inst))) continue;
@@ -141,23 +141,20 @@ module.exports = {
       // shared `tryBouncePlace` no-ops) can branch. Cards whose effect
       // is purely in `onPlay` see no change from this addition.
       const copiedScript = loadCardEffect(copiedName);
-      const hasOnPlay = !!copiedScript?.hooks?.onPlay;
-      const hasBeforeSummon = typeof copiedScript?.beforeSummon === 'function';
+      // „activates that Creature's ON-SUMMON effect": unter Deepsea Spores kann es jede Creature sein — ohne einen solchen Text (Royal Corgi: Dauerstempel im `onPlay`) gibt es nichts zu kopieren.
+      const cd = engine._getCardDB()[copiedName];
+      const einsatz = cd?.archetype === 'Deepsea' || hatOnSummonText(cd);
+      const hasOnPlay = einsatz && !!copiedScript?.hooks?.onPlay;
+      const hasBeforeSummon = einsatz && typeof copiedScript?.beforeSummon === 'function';
       if (!hasOnPlay && !hasBeforeSummon) {
         engine.log('monstrosity_copy_noeffect', { copied: copiedName });
         return;
       }
 
-      // Temporarily re-label the instance so the copied effect's hooks
-      // (which often read ctx.cardName / inst.name) see the copied name.
-      // CardInstance caches its script in `this.script` — we MUST null
-      // it before and after the rename, otherwise getHook() returns the
-      // Monstrosity hooks even after the name swap and the copied
-      // creature's on-summon never fires.
-      const origName = selfInst.name;
-      const origScript = selfInst.script;
-      selfInst.name = copiedName;
-      selfInst.script = null;
+      // Die Instanz behält ihren NAMEN: früher wurde sie für die Dauer der Kopie umbenannt; starb sie dabei (Booby Trap, Firewall, Man-Eater Birds …), lag die KOPIERTE Karte
+      // in der Ablage und ihr Platz blieb besetzt. `_kopierteKarte` sagt `runHooks`, wessen Hook läuft; `_kopiertName` ordnet Quell-Literale `{ name: '<kopierte Karte>' }` dieser Instanz zu.
+      const vorher = selfInst._kopiertName;
+      selfInst._kopiertName = copiedName;
       try {
         // (b) beforeSummon copy — invoked directly since it isn't
         // dispatched via runHooks. `_createContext` spreads the hookCtx
@@ -169,14 +166,14 @@ module.exports = {
             _monstrosityCopy: true,
             _skipReactionCheck: true,
           });
+          beforeCtx.cardName = copiedName;
           try {
             await copiedScript.beforeSummon(beforeCtx);
           } catch (err) {
             engine.log('monstrosity_copy_beforesummon_error', { copied: copiedName, err: err.message });
           }
         }
-        // (a) onPlay copy via runHooks — the instance is already
-        // renamed, so the iterator loads the copied creature's script.
+        // (a) onPlay copy via runHooks (`_kopierteKarte`)
         if (hasOnPlay) {
           const fakeHookCtx = {
             _onlyCard: selfInst, playedCard: selfInst,
@@ -185,14 +182,14 @@ module.exports = {
             heroIdx: selfInst.heroIdx, zoneSlot: selfInst.zoneSlot,
             _skipReactionCheck: true,
             _monstrosityCopy: true,
+            _kopierteKarte: copiedName,
           };
           await engine.runHooks('onPlay', fakeHookCtx);
         }
       } catch (err) {
         engine.log('monstrosity_copy_error', { copied: copiedName, err: err.message });
       } finally {
-        selfInst.name = origName;
-        selfInst.script = origScript;
+        if (vorher === undefined) delete selfInst._kopiertName; else selfInst._kopiertName = vorher;
       }
 
       engine.log('monstrosity_copied', {

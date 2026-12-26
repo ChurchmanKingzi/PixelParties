@@ -10,8 +10,8 @@
 //
 //  Wiring:
 //    • "both players may once per turn" — `areaEffect`. The
-//      engine's HOPT key is `area-effect:<name>:<activator>`,
-//      i.e. per PLAYER, so the opponent gets their own use of
+//      engine's HOPT key is `area-effect:<name>:<activator>:<instId>`,
+//      i.e. per PLAYER and Area card, so the opponent gets their own use of
 //      an Area the other player owns. Activation is gated to
 //      the active player's Main Phase, which is also why
 //      "end of its owner's turn" collapses to "end of the
@@ -124,8 +124,6 @@ module.exports = {
     const candidates = revivableHeroes(engine, activator);
     if (candidates.length === 0) return false;
 
-    // "choose ONE of their Ascended Heroes" — mandatory once activated,
-    // the text has no "you may" on the choice itself.
     const targets = candidates.map(c => ({
       id: `hero-${c.physOwner}-${c.heroIdx}`,
       type: 'hero',
@@ -138,13 +136,13 @@ module.exports = {
     // Vorgabe). Automatisches Durchreichen spart zwar einen Klick, nimmt
     // dem Spieler aber die Bestaetigung, WAS gerade wiederbelebt wird —
     // und bei dieser Karte haengt daran ein Held, der am Zugende stirbt.
-    const chosen = await engine.promptEffectTarget(activator, targets, {
+    const chosen = await engine.promptEffectTarget(activator, engine.belebungsHinweise(targets, { heilt: false }), {
       title: CARD_NAME,
       source: CARD_NAME,
       description: `Revive one of your Ascended Heroes with ${REVIVE_HP} HP. It is defeated at the end of your turn.`,
       confirmLabel: '🏚️ Revive!',
       confirmClass: 'btn-success',
-      cancellable: false,
+      cancellable: true,   // noch nichts geschehen: `false` lässt „once per turn" frei
       maxTotal: 1,
       minRequired: 1,
       allowDeadHeroes: true,

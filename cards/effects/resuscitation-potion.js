@@ -11,6 +11,10 @@
 
 const CARD_NAME = 'Resuscitation Potion';
 
+/** Eigene besiegte Heroes, die sich wiederbeleben lassen (nicht unter Metamorphosis of Serket; die max HP setzt die Potion selbst). */
+const ziele = (gs, pi, engine) => engine.belebungsHinweise(engine.getControlledHeroTargets(pi, { defeated: true, ausserImmun: true })
+  .filter(t => engine.canReviveHero(gs.players[t.owner].heroes[t.heroIdx], { maxHpCap: 50 })), { heilt: false });
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Spiel"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
   // Als Pro-Spiel-Limit (`ps._oncePerGameUsed`) stempelt die Engine es auch bei einer negierten Karte selbst.
@@ -30,13 +34,13 @@ module.exports = {
     // Must have at least one dead hero
     // W31a (Al, 22.10.2026: „one of your Heroes" gilt nach aktueller KONTROLLE, auch temporaer uebernommene Helden, ausser durch die Kontrolle immune):
     // „one of your defeated Heroes" = `getControlledHeroTargets(pi, { defeated: true, ausserImmun: true })` (`owner` = Brettseite).
-    if (engine) return engine.getControlledHeroTargets(pi, { defeated: true, ausserImmun: true }).length > 0;
+    if (engine) return ziele(gs, pi, engine).length > 0;
     const ps = gs.players[pi];
     return (ps.heroes || []).some(h => h?.name && h.hp <= 0);
   },
 
   getValidTargets(gs, pi, engine) {
-    if (engine) return engine.getControlledHeroTargets(pi, { defeated: true, ausserImmun: true });
+    if (engine) return ziele(gs, pi, engine);
     const ps = gs.players[pi];
     const targets = [];
     for (let hi = 0; hi < (ps.heroes || []).length; hi++) {

@@ -38,6 +38,8 @@
 //     animation (same fix shape as Triceras).
 // ═══════════════════════════════════════════
 
+const { sameCardName } = require('./_hooks');   // [B]/[W] sind Kopien derselben Karte
+
 const CARD_NAME = 'Visionary Genius Heinz';
 const MAX_DISCARDS = 4;
 
@@ -80,7 +82,7 @@ module.exports = {
       minSelect: 1,
       maxSelect: MAX_DISCARDS,
       // Engages the client's name-lock UX: after the first click,
-      // only same-name copies are clickable, and the confirm button
+      // only same-name copies ([B]/[W] ignored) are clickable, and the confirm button
       // becomes "Discard X" where X = current marked count.
       nameLockOnFirstSelect: true,
       cancellable: true,
@@ -95,7 +97,7 @@ module.exports = {
     // Defensive — every selected card should share the same name
     // (the client enforced the lock), but verify.
     const targetName = result.selectedCards[0].cardName;
-    const picked = result.selectedCards.filter(s => s.cardName === targetName).slice(0, MAX_DISCARDS);
+    const picked = result.selectedCards.filter(s => sameCardName(s.cardName, targetName)).slice(0, MAX_DISCARDS);
     if (picked.length === 0) return false;
 
     // Sort descending so each splice doesn't shift remaining indices.

@@ -95,7 +95,7 @@ function freieZonen(engine, seite, heroIdx) {
 function wirkbar(ctx, sourceInfo) {
   const engine = ctx._engine, pi = ctx.cardOwner;
   const inst = sourceInfo?.cardInstance;
-  if (!inst || inst.zone !== 'support') return false;
+  if (!inst || inst.zone !== 'support' || inst.counters?.immovable) return false;   // „cannot be removed … in any way“ (Divine Gift of Coolness)
   if ((inst.controller ?? inst.owner) === pi) return false;   // liegt schon bei uns
   const seite = ctx.cardHeroOwner ?? pi;   // 29.9.: geliehener Held
   // Zwischen Auslöser und jetzt kann sich das Brett bewegt haben. Ohne zwei Zonen bliebe die Kreatur ohne Platz.
@@ -123,7 +123,7 @@ module.exports = {
     // (Control Device, Powder Keg) an einen Helden des Surprise-Besitzers loest LOCUST nicht aus.
     if (info.heroController != null && info.heroController !== info.equipOwner) return false;
     const inst = info.cardInstance;
-    if (!inst || inst.zone !== 'support') return false;
+    if (!inst || inst.zone !== 'support' || inst.counters?.immovable) return false;
     const cd = engine?._getCardDB?.()[info.cardName];
     // W52a (Al, 22.10.2026): ein als Equip angelegter Held („treated as an equippable Artifact", Initiation Ritual) ist ein Artifact und damit umleitbar.
     if (!cd || (!UMLEITBARE_SUBTYPEN.has(cd.subtype) && !engine?.istEquipArtifact?.(inst))) return false;
@@ -135,7 +135,7 @@ module.exports = {
     if (!engine?.canEquipCardToHero?.(info.cardName, seite, heroIdx)) return false;
     // Als Vorgabe: zwei freie Zonen, sonst gar nicht erst anbieten.
     if (platzFuer(engine, seite, heroIdx, info.cardName) < 0) return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**

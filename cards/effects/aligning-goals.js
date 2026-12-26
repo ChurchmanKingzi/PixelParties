@@ -44,13 +44,13 @@ const GOLD_COST = 5;
  */
 function _getEligibleTargets(engine, pi) {
   const oppIdx = engine.opponentOf(pi);
-  return engine.getCreatureTargets(oppIdx).filter(t => {
+  return engine.applyForcedTargetingFilter(engine.getCreatureTargets(oppIdx).filter(t => {
     const inst = t.cardInstance;
     if (inst && inst.stolenBy != null) return false;
     const effectName = inst?.counters?._effectOverride || t.cardName;
     const script = loadCardEffect(effectName);
     return !!script?.creatureEffect;
-  });
+  }), pi, CARD_NAME);   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 module.exports = {
@@ -69,7 +69,7 @@ module.exports = {
     const ps = gs.players[pi];
     if (!ps) return false;
     if (!engine.canAffordGold(pi, GOLD_COST)) return false;   // samt Kredit (Kent) und Goldsperre
-    return _getEligibleTargets(engine, pi).length > 0;
+    return _getEligibleTargets(engine, pi).some(t => engine.wirktAufKreatur(t.cardInstance, pi, CARD_NAME));   // nur ein Cardinal Beast: nichts zu nutzen
   },
 
   hooks: {
@@ -102,6 +102,7 @@ module.exports = {
         exclusiveTypes: true,
         maxPerType: { equip: 1 },
         maxTotal: 1,
+        trefferWahl: true, zweitListe: () => (engine.canAffordGold(pi, GOLD_COST) ? _getEligibleTargets(engine, pi) : []),
       });
       if (!selectedIds || selectedIds.length === 0) {
         gs._spellCancelled = true;

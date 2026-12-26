@@ -16,7 +16,7 @@
 //  perform an additional Action afterwards.
 // ═══════════════════════════════════════════
 
-const { stufeErhoehen, kostenNachErhoehung } = require('./_level-bump-shared');
+const { stufeErhoehen, kostenNachErhoehung, stufeUnerhoehbar } = require('./_level-bump-shared');
 
 module.exports = {
   // ★★ v1181 — ENTKOPPELTE ZAUBERBILDER (Al 17.9.): Wird der Zauber
@@ -40,10 +40,12 @@ module.exports = {
     // ★ W34a (Al, 22.10.2026, Punkt 2): „Shamanic Curse nicht, da der Spell nicht zum Discard geschickt werden könnte" — ein Effekt, der nur als Spell ZÄHLT (Alice; virtuelle
     // Kette `alsSpellKette`), ist kein gespielter Spell und hat keine Karte, die in die Ablage ginge: keine Reaktion. Gegenprobe: ein echter Spell (Kette ohne Marke) → reagiert.
     if (lastLink.zaehltAlsArt) return false;
+    if (lastLink.kreaturWirkt) return false;   // „an opponent's HERO uses a Spell": Demon's Gate, Wolflesia & Co. benutzen ihn selbst
     // „an opponent's HERO uses a Spell": ohne bekannten Benutzer (Glied ohne Wirker) gibt es keine Stufe zu prüfen — `stufeErhoehen` bräche ab, die Karte
     // wäre umsonst verbraucht. Initialglied: `heroIdx`; Reaktionsglied (auch eine aus der Hand gespielte Reaction, `_zentralesKettenfenster`): `casterHeroIdx`.
     const wirkerIdx = lastLink.isInitialCard ? lastLink.heroIdx : (lastLink.casterHeroIdx ?? lastLink.heroIdx);
     if (!Number.isInteger(wirkerIdx) || wirkerIdx < 0) return false;
+    if (stufeUnerhoehbar(engine, lastLink)) return false;   // Trial of Knowledge: „cannot be increased by other effects"
 
     const ps = gs.players[pi];
     if (!ps) return false;

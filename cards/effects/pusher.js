@@ -19,24 +19,12 @@
 //  then dies → discard, and its copies are swept).
 // ═══════════════════════════════════════════
 
-const { hasCardType, sameCardName } = require('./_hooks');
+const { sameCardName } = require('./_hooks');
 
 const CARD_NAME = 'Pusher';
 const RAM_DUR    = 1200; // Hero charge-and-return round trip.
 const REACH_MS   = 170;  // Hero reaches the Creature (~14% of RAM_DUR).
 const FLING_DUR  = 720;  // Creature launch → hold → plop back.
-
-/** Is there any Creature on the board to target? */
-function anyCreatureOnBoard(engine) {
-  const cardDB = engine._getCardDB();
-  for (const inst of engine.cardInstances) {
-    if (inst.zone !== 'support' || inst.faceDown) continue;
-    if (inst.counters?.treatAsEquip) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];
-    if (cd && hasCardType(cd, 'Creature')) return true;
-  }
-  return false;
-}
 
 module.exports = {
   // ★ Als Ruling (Al 26.10., Flame Avalanche: „Wenn du andere Schadenskarten unspielbar machst, müssen das Vial und Rockfall auch sein!"): die Karte richtet NUR Schaden an Zielen an (die Abwurf-Folge hängt nur am Besiegen durch diesen Schaden) —
@@ -45,10 +33,10 @@ module.exports = {
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js.
 
-  spellPlayCondition: (gs, pi, engine) => {
-    if (!engine) return true; // optimistic without engine
-    return anyCreatureOnBoard(engine);
-  },
+  /** Niehts Bonus-Attack gegen „the same target": nur eine Creature. */
+  gegenZielMoeglich: (engine, { ziel }) => ziel.type !== 'hero',
+
+  requiresTargetKind: 'anyCreature',   // zentral (`hasRequiredTargetKind`): eine WÄHLBARE Creature, Thicket zählt nicht
 
   hooks: {
     onPlay: async (ctx) => {
@@ -143,6 +131,7 @@ module.exports = {
       // ERST das Ambush-Fenster („interact with your hand"), DANN Boris (`fremdAbwurfEntfaellt`); die Deck-Kopien unten sind davon unberührt.
       const _anzahl = (oppPs.hand || []).filter(n => sameCardName(n, name)).length;   // [B]/[W] gehören nicht zum Namen
       if (_anzahl > 0 && await engine.fremdAbwurfEntfaellt(oppIdx, _anzahl, { source: CARD_NAME, sourceOwner: pi })) guard = 99;
+      await engine.abwurfStapel(oppIdx, guard === 99 ? 0 : _anzahl, { source: CARD_NAME }, async () => {   // alle Kopien sind EIN Abwurfvorgang
       while (guard++ < 40) {
         const idx = (oppPs.hand || []).findIndex(n => sameCardName(n, name));
         if (idx < 0) break;
@@ -150,6 +139,7 @@ module.exports = {
         await engine.actionDiscardHandCard(oppIdx, oppPs.hand[idx], idx, { source: CARD_NAME, sourceOwner: pi, _skipHandInteractionCheck: true });
         sent++;
       }
+      });
 
       // ── Deck copies → discard ──
       // ★ Ruling 2.12.2026 (Spielgestalter): „send all copies … from their deck to the discard pile" IST ein Mill — über `actionMillCards`

@@ -133,7 +133,7 @@ function einsetzbarVon(engine, pi, name) {
 }
 
 /** Aktiver Effekt einer eigenen Kreatur in diesem Zug noch frei (ohne das Karten-Gate: ein Heiler ohne brennendes Ziel zählt mit)? */
-const effektFrei = (engine, inst) => !(inst.turnPlayed === engine.gs.turn && !inst.counters?._hasHaste)
+const effektFrei = (engine, inst) => !engine.beschwoerungsSchlaf(inst)
   && engine.gs.hoptUsed?.[`creature-effect:${inst.id}`] !== engine.gs.turn;
 
 /** Wie viele eigene Brände kann `pi` in DIESEM Zug noch heilen (Kreaturen aus der Hand mit Gratis-Beschwörung + Kreatur-Effekte; Artefakte zählen nicht, Coffee heilt nur alte Brände)? */
@@ -168,7 +168,7 @@ function verbrennbareGegner(engine, pi, seite) {
   const ps = gs.players[seite];
   const helden = (ps?.heroes || []).filter(h => h?.name && h.hp > 0);
   if (!ps || gs.firstTurnProtectedPlayer === seite) return { helden: 0, kreaturen: 0, lebend: helden.length };
-  const frei = helden.filter(h => !h.statuses?.burned && !h.statuses?.immune && !h.statuses?.burn_immune).length;
+  const frei = helden.filter(h => !h.statuses?.burned && !h.statuses?.burn_immune).length;
   const db = engine._getCardDB();
   const kreaturen = (engine.cardInstances || []).filter(i => offen(i) && kontrolle(i) === seite && !i.counters?.burned && db[i.name]?.cardType === 'Creature'
     && (typeof engine.canApplyCreatureStatus !== 'function' || engine.canApplyCreatureStatus(i, 'burned'))).length;

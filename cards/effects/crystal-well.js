@@ -20,13 +20,12 @@
 //     each player gets their own once-per-turn
 //     window on their respective turns).
 //   • `onAreaEffect`: prompts the activator to
-//     pick one of THEIR hand cards (filtered to
-//     `inst.originalOwner === pi`), routes
+//     pick one of THEIR hand cards (filtered by
+//     the slot's origin mark), routes
 //     through `actionTransferCardToOppHand`, and
 //     draws 1.
 // ═══════════════════════════════════════════
 
-const { loadCardEffect } = require('./_loader');
 const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');
 
 const CARD_NAME = 'Crystal Well';
@@ -155,10 +154,8 @@ module.exports = {
     });
     if (!result || result.cancelled || result.handIndex == null) return false;
 
-    const ok = await engine.actionTransferCardToOppHand(pi, result.handIndex, {
-      source: CARD_NAME,
-    });
-    if (!ok) return false;
+    const gabe = { source: CARD_NAME };
+    if (!(await engine.actionTransferCardToOppHand(pi, result.handIndex, gabe))) return !!gabe.verpufft;   // negiert (Ambush the Scout): kein Ziehen, „once per turn" ist verbraucht
 
     await engine.actionDrawCards(pi, 1);
     engine.log('crystal_well_use', {
@@ -180,34 +177,8 @@ function _hasOriginallyOwnedHandCard(engine, pi) {
   return false;
 }
 
-/**
- * "Originally owned by them" — walks tracked instances at the given
- * hand slot and checks `inst.originalOwner === pi`. If no inst is
- * found (foreign card slipped in via a race), defaults to TRUE so
- * the player isn't silently locked out of their own hand. Most cards
- * have a canonical inst.
- */
+/** „Originally owned by them": die Herkunftsmarke des Handplatzes (wie Mary Crestmas) — sie wandert beim Umsortieren mit der Kopie; ohne Marke gehört die Karte dem Halter. */
 function _isOriginallyOwnedHandSlot(engine, pi, handIdx) {
   const ps = engine.gs.players[pi];
-  if (!ps) return false;
-  const cardName = ps.hand?.[handIdx];
-  if (!cardName) return false;
-  // Walk instances and pick the Nth match by name (FIFO mapping the
-  // splice interceptor maintains).
-  let rank = 0;
-  for (let i = 0; i < handIdx; i++) {
-    if (ps.hand[i] === cardName) rank++;
-  }
-  let seen = 0;
-  for (const inst of (engine.cardInstances || [])) {
-    if (inst.owner !== pi) continue;
-    if (inst.zone !== 'hand') continue;
-    if (inst.name !== cardName) continue;
-    if (seen === rank) {
-      const orig = inst.originalOwner ?? pi;
-      return orig === pi;
-    }
-    seen++;
-  }
-  return true; // No matching inst found — default to allowing the pick.
+  return !!ps?.hand?.[handIdx] && (engine._handOriginAt(ps, handIdx) ?? pi) === pi;
 }

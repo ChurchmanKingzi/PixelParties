@@ -48,13 +48,12 @@ const SHIELD = 'Shield of Wisdom';
 const ANIM_MS = 1150;        // Länge von `reflection_mirror` im Client
 const HIT_MS = 780;          // bis der Strahl eingeschlagen ist — dann landet der Status
 
-/** Gift trägt Stapel: ein Ziel mit Gift ist nur dann ein Ziel, wenn der neue Status MEHR Stapel hätte. */
-function heldKannEmpfangen(hero, sName, newStacks) {
-  if (!hero.statuses?.[sName]) return true;
-  return sName === 'poisoned' && newStacks > (hero.statuses.poisoned?.stacks || 1);
+/** Gift stapelt sich: auch ein schon vergiftetes Ziel bekommt die Stapel dazu; jeden anderen Status trägt ein Ziel nur einmal. */
+function heldKannEmpfangen(hero, sName) {
+  return sName === 'poisoned' || !hero.statuses?.[sName];
 }
-function kreaturKannEmpfangen(engine, inst, sName, newStacks) {
-  if (inst.counters?.[sName]) return sName === 'poisoned' && newStacks > (inst.counters.poisonStacks || 1);
+function kreaturKannEmpfangen(engine, inst, sName) {
+  if (inst.counters?.[sName] && sName !== 'poisoned') return false;
   return engine.canTargetForStatus(inst, sName);
 }
 
@@ -64,8 +63,6 @@ function kreaturKannEmpfangen(engine, inst, sName, newStacks) {
  */
 function moeglichkeiten(engine, pi, statusInfo, opts = {}) {
   const sName = statusInfo.statusName;
-  const sOpts = statusInfo.opts || {};
-  const newStacks = sOpts.addStacks || sOpts.stacks || 1;
   const anh = anhaengselQuelle(engine, statusInfo);
   const out = [];
   for (const oi of engine.opponentsOf(pi)) {
@@ -73,7 +70,7 @@ function moeglichkeiten(engine, pi, statusInfo, opts = {}) {
       const hero = engine.gs.players[t.owner]?.heroes?.[t.heroIdx];
       if (!hero?.name || hero.hp <= 0) continue;
       if (t.owner === statusInfo.targetOwner && t.heroIdx === statusInfo.targetHeroIdx) continue;   // der Nutzer selbst ist nie sein eigenes Ziel
-      if (!heldKannEmpfangen(hero, sName, newStacks)) continue;
+      if (!heldKannEmpfangen(hero, sName)) continue;
       if (anh) {
         if (!wirtErlaubt(engine, anh, t.owner, t.heroIdx)) continue;
         if (!engine.hatFreienSupportPlatz(t.owner, t.heroIdx)) {   // ein Ziel ohne freie Zone ist kein legitimes Ziel (die Karte hätte keinen Platz)
@@ -87,7 +84,7 @@ function moeglichkeiten(engine, pi, statusInfo, opts = {}) {
     for (const t of engine.getCreatureTargets(oi)) {
       const inst = t.cardInstance;
       if (!inst || inst.faceDown || inst.zone !== 'support') continue;
-      if (!kreaturKannEmpfangen(engine, inst, sName, newStacks)) continue;
+      if (!kreaturKannEmpfangen(engine, inst, sName)) continue;
       out.push(t);
     }
   }
@@ -152,7 +149,7 @@ module.exports = {
       const basis = anh ? moeglichkeiten(engine, pi, sourceInfo, { mitGesperrten: true }) : ziele;
       const mitZonen = anh && !engine.isCpuPlayer(pi)
         ? basis.flatMap(t => (t.type === 'hero' && !t.ineligible)
-          ? [t, ...freieZonenZiele(t.owner, t.heroIdx, [0, 1, 2].filter(si => ((engine.gs.players[t.owner]?.supportZones?.[t.heroIdx] || [])[si] || []).length === 0))]
+          ? [t, ...freieZonenZiele(t.owner, t.heroIdx, [...Array(require('./_hooks').grundZonen(engine.gs.players[t.owner], t.heroIdx)).keys()].filter(si => ((engine.gs.players[t.owner]?.supportZones?.[t.heroIdx] || [])[si] || []).length === 0))]
           : [t])
         : basis;
       const ids = await engine.promptEffectTarget(pi, mitZonen, {

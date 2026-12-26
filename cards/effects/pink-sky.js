@@ -15,9 +15,10 @@
 //      `expiresAtTurn = gs.turn + 2`, `expiresForPlayer = Wirker`.
 //      Aufgeraeumt wird zu Beginn des UEBERNAECHSTEN eigenen Zuges,
 //      und das IST das Ende des gegnerischen naechsten Zuges.
-//    · `selfInflicted: true` — die Karte ist ein globaler Effekt, kein
-//      gezieltes Eingreifen auf dem Gegnerbrett; „Defending the Gate"
-//      soll deshalb nicht ausloesen (gleiche Begruendung wie dort).
+//    · `selfInflicted: true` nur, damit nach dem Ablauf keine Immunität
+//      entsteht. „Defending the Gate" und „Cool Birthday Girl Monia"
+//      gelten trotzdem („would be affected by an opponent's card"):
+//      `fensterTrotzdem`, wie Null Zone.
 //
 //  ── „EXCEPT 'CUTE' CREATURES" ─────────────────────────────────────
 //  Geprueft ueber `isCuteCreatureInst` (_cute-shared), NICHT ueber den
@@ -42,7 +43,7 @@ const CARD_NAME = 'Pink Sky';
 /** Alle offen liegenden Kreaturen beider Seiten, in Brettreihenfolge. */
 function alleKreaturen(engine) {
   const raus = [];
-  for (const inst of engine.cardInstances) {
+  for (const inst of engine.instanzenNachSeiten()) {
     if (inst.zone !== 'support') continue;
     if (inst.faceDown) continue;
     const cd = engine.getEffectiveCardData(inst) || engine._getCardDB()[inst.name];   // wirksame Daten: Tokens/Artifact Creatures auf dem Brett (Als Sweep 9.10.)
@@ -81,7 +82,7 @@ module.exports = {
    */
   canActivate(gs, pi, engine) {
     if (!engine) return true;
-    return alleKreaturen(engine).some(inst => !isCuteCreatureInst(engine, inst));
+    return alleKreaturen(engine).some(inst => !isCuteCreatureInst(engine, inst) && engine.wirktAufKreatur(inst, pi, CARD_NAME));
   },
 
   async resolve(engine, pi /*, selectedIds, validTargets */) {
@@ -119,7 +120,10 @@ module.exports = {
 
     let getroffen = 0;
     let verschont = 0;
-    for (const inst of alleKreaturen(engine)) {
+    const alle = alleKreaturen(engine);
+    await engine.mitSchutzVorab(alle, CARD_NAME, async () => {   // Queen of Kings [B], Board of Kings: alle zugleich — es gilt der Schutz vor dem Schlag
+    for (const inst of alle) {
+      if (inst.zone !== 'support') continue;
       if (isCuteCreatureInst(engine, inst)) {
         verschont++;
         // Die verschonten Kreaturen bekommen ein eigenes kleines Bild —
@@ -143,6 +147,7 @@ module.exports = {
       });
       getroffen++;
     }
+    });
 
     engine.log('pink_sky', {
       player: ps.username, negated: getroffen, spared: verschont,

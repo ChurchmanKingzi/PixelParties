@@ -50,7 +50,9 @@
 //          Action for the rest of the turn afterwards". Der zweite
 //          Ausloeser ist NICHT ueberfluessig: „Debt-O-Tron Model Loan
 //          Shredder" setzt das Gold auf 0 zurueck, die Sperre muss
-//          die Runde trotzdem ueberdauern.
+//          die Runde trotzdem ueberdauern. „Debt-O-Tron Damage Fees"
+//          loest ihn NIE aus (Entscheidung 219): sie ueberzieht nach
+//          eigenem Text, nicht mit Kents Kredit.
 //      GELTUNGSBEREICH (Als Ruling 16.8.): normale UND Zusatz-
 //      Aktionen; Helden-Effekte und Abilities nur, wenn sie
 //      ausdruecklich eine Aktion kosten. Das erledigt die Engine —
@@ -133,6 +135,9 @@ module.exports = {
     if (!ps || !kentAlive(engine, playerIdx)) return;
     // „If you do" = beim AUSGEBEN überzogen. Altschulden (Einkommen zu Zugbeginn, das noch im Minus endet) sperren nicht den ganzen Zug.
     if (!info.ausgabe || (ps.gold || 0) >= 0) return;
+    // „If you spend Gold … while you have 0 or more Gold": wer schon im Minus war, hat Kents Kredit nicht genutzt (Debt-O-Tron Damage Fees bezahlt sich selbst) — keine Nachwirkung.
+    if (Number.isFinite(info.vorher) && info.vorher < 0) return;
+    if (info.selbstKredit) return;   // Entscheidung 219 (Spielgestalter 26.12.2026): Damage Fees überzieht nach eigenem Text, nie mit Kents Kredit — auch nicht aus 0 oder mehr Gold
     const turn = engine.gs?.turn || 0;
     if (ps[OVERDREW] === turn) return;
     ps[OVERDREW] = turn;

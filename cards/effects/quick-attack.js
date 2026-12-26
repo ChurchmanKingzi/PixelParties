@@ -69,7 +69,7 @@ module.exports = {
 
       // Fast ram animation
       engine._broadcastEvent('play_ram_animation', {
-        sourceOwner: pi, sourceHeroIdx: heroIdx,
+        sourceOwner: ctx.cardHeroOwner ?? pi, sourceHeroIdx: heroIdx,
         targetOwner: tgtOwner, targetHeroIdx: tgtHeroIdx,
         targetZoneSlot: tgtZoneSlot,
         cardName: hero.name, duration: 600,

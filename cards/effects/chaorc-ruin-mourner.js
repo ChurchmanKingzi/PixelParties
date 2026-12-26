@@ -78,7 +78,8 @@ module.exports = {
       // allowing a separate copy's sacrifice to trigger the burn.
       if (!isOwnSacrifice(ctx, pi)) return;
 
-      await burn(ctx, pi, ctx.creature?.id);
+      // Erst wenn das Opfer wirklich weg ist — ein gerettetes (Barrier of Undying, Great Immortal Hydra) löst nichts aus.
+      await engine.nachOpfer(ctx.creature, async () => { if (ctx.card.zone === 'support') await burn(ctx, pi, ctx.creature?.id); });
     },
 
     // Als Ruling (Al 26.10.): „Sie sollten zählen" — ein geopferter HELD ist ebenfalls „a target you sacrifice" (Divine Gift of Sacrifice, Teocuilatl, Pharaoh …; Hook

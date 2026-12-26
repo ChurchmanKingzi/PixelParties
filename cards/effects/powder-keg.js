@@ -90,6 +90,7 @@ function getOppPlacementTargets(gs, pi) {
       if (!hero?.name) continue; // empty Hero slot has no Support Zones to use
       const kontrolle = hero.charmedBy ?? hero.permaControlBy ?? side;   // = engine.heroSideOf(side, hero)
       if (kontrolle !== oppIdx) continue;
+      if (gs._engineRef?.isSupportZoneLocked(side, hi, { source: CARD_NAME, cardName: CARD_NAME, via: 'place' })) continue;   // Tri Fecta & Co. nehmen nichts auf
       const supZones = sidePs.supportZones?.[hi] || [];
       const freeSlots = [];
       for (let si = 0; si < kreaturZonenZahl(supZones); si++) {

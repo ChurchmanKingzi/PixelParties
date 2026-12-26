@@ -65,7 +65,9 @@ function istGefroren(t, obj) {
 }
 
 module.exports = {
+  // Blinded: nur eigene Ziele — ohne eigenes Frozen Ziel grau.
   requiresTarget: true,
+  blindedEigeneZiele: ({ engine, pi }) => alleGefrorenen(engine).some(z => engine.zielSeite(z, z.owner) === pi),
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
 
   // CPU: auch gegen ein jüngeres Eis als NORMALE Aktion spielbar (Vertrag `optionalInherent`) — die Frage entscheidet `onPlay`.
@@ -80,7 +82,8 @@ module.exports = {
   /** „If the target was already Frozen during your last turn, this counts as an additional Action" — irgendein solches Ziel genügt. */
   inherentAction(gs, pi, heroIdx, engine) {
     if (!engine) return false;
-    return alleGefrorenen(engine).some(z => altGenug(engine, pi, z.obj));
+    const nurEigene = engine._isHeroBlinded(engine.heldSeiteFuer(pi, heroIdx), heroIdx);
+    return alleGefrorenen(engine).some(z => altGenug(engine, pi, z.obj) && (!nurEigene || engine.zielSeite(z, z.owner) === pi));
   },
 
   /** Grau, solange nichts gefroren ist. */
@@ -98,13 +101,13 @@ module.exports = {
       const heroSeite = ctx.cardHeroOwner ?? pi;
       const ps = gs.players[pi];
       const hero = ctx.attachedHero || gs.players[heroSeite]?.heroes?.[heroIdx];
-      if (!ps || !hero?.name || hero.hp <= 0) { gs._spellCancelled = true; return; }
+      if (!ps || !hero?.name || engine.wirkerBesiegt(hero)) { gs._spellCancelled = true; return; }
 
       // ── Welcher Weg? ──
       //   inhaerent: die Zusatzaktion trägt diesen Einsatz (Engine-Stempel vor `onPlay`); sofort: Sofort-Guss (schon die Zusatzaktion);
       //   sonst bezahlt der Einsatz selbst (normale Aktion oder externer Geber) — dann ist jedes gefrorene Ziel in Ordnung.
       const sofort = !!gs._immediateActionContext;
-      const inhaerent = !sofort && gs._spellWasInherent === true;
+      const inhaerent = !sofort && engine.zahltEigeneZusatzaktion(pi, CARD_NAME);
       const rueckfall = inhaerent && !!engine.hasPayableActionFor?.(pi, CARD_NAME, heroIdx);
       const alleWaehlbar = !inhaerent || rueckfall;
 

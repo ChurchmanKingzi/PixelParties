@@ -54,7 +54,7 @@ function istZiel(engine, pi, inst, hs, hi) {
   if (!nutzer?.name || nutzer.hp <= 0 || !heroCanBeEquipped(nutzer)) return false;
   if (seite === hs && inst.heroIdx === hi) return false;
   if (umhaengFreieZonen(engine, hs, hi, { cardName: inst.name, instId: inst.id }).length === 0) return false;
-  return darfAn(engine, inst, hs, hi);
+  return darfAn(engine, inst, hs, hi, pi);
 }
 
 function zielInstanzen(engine, pi, hs, hi) {
@@ -100,9 +100,7 @@ module.exports = {
   spellPlayCondition(gs, pi, engine) {
     const eng = engine || gs._engineRef;
     if (!eng) return true;
-    const heroes = gs.players[pi]?.heroes || [];
-    for (let hi = 0; hi < heroes.length; hi++) if (heldTauglich(eng, pi, hi)) return true;
-    return false;
+    return eng.irgendeinHeld(pi, hi => heldTauglich(eng, pi, hi));
   },
 
   /** Je Nutzer: freie Support Zone und eine Ausrüstung, die er tragen kann. */
@@ -150,6 +148,13 @@ module.exports = {
       const name = inst.name;
       const vonSeite = engine.physicalSide(inst);
       const vonHeld = gs.players[vonSeite]?.heroes?.[inst.heroIdx];
+
+      // Anti Magic, Energy Aura, Resistance … schützen den Hero auch vor eigenen Spells (Spielgestalter 24.12.2026): der Artifact bleibt an seinem Träger
+      if (await engine.heroNonDamageEffectBlocked(hs, heroIdx, 'equip', { sourceOwner: pi, source: CARD_NAME })) {
+        engine.log('treasure_theft_blocked', { player: ps.username, card: name, toHero: nutzer.name });
+        engine.sync();
+        return;
+      }
 
       // ── 2. Zone des Nutzers ──
       const frei = umhaengFreieZonen(engine, hs, heroIdx, { cardName: name, instId: inst.id });

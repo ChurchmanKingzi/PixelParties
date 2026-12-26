@@ -164,6 +164,8 @@ module.exports = {
       const tps = gs.players[targetOwner];
       const targetHero = tps.heroes[targetHeroIdx];
       if (!targetHero?.name || targetHero.hp <= 0) return;
+      // Energy Aura des Wirts negiert das Anlegen (und bleibt darum auch beim Ablösen liegen): vor dem Ablösen fragen.
+      if (engine.heroSpellWardBlocks(targetHero, CARD_NAME)) return;
       const X = computeLevel(engine, pi, casterHeroIdx);
 
       // ── Detach OTHER Spells of level ≤ X already attached ──
@@ -184,7 +186,7 @@ module.exports = {
         const cd = cardDB[slotTop];
         if (!cd || cd.cardType !== 'Spell' || engine.platzVerdeckt(targetOwner, targetHeroIdx, si)) continue;
         const inst = engine.cardInstances.find(c =>
-          c.zone === 'support' && c.owner === targetOwner
+          c.zone === 'support' && engine.physicalSide(c) === targetOwner
           && c.heroIdx === targetHeroIdx && c.zoneSlot === si
           && c.name === slotTop
         );
@@ -215,7 +217,7 @@ module.exports = {
       // Anti Magic ist selbst immun gegen den Anti-Magic-Schutz des Wirts
       // (es ERZEUGT ihn) — `skipMagicImmune`.
       const inst = await placeAttachment(ctx, CARD_NAME, { owner: targetOwner, heroIdx: targetHeroIdx, slotIdx: targetSlot }, { skipMagicImmune: true, skipEnterHook: true });
-      if (!inst) { gs._spellCancelled = true; return; }
+      if (!inst) return;   // abgefangen (Resistance …): gespielt, die Karte geht in die Ablage
       inst.counters = inst.counters || {};
       inst.counters.antiMagicLevel = X;
       inst.counters.antiMagicCastBy = pi;

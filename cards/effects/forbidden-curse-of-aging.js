@@ -80,7 +80,7 @@ const statusHooks = anhaengselStatusHooks(CARD_NAME, STATUS_NAME, { heilenWirftA
 
 /** Wieviele Stufen `ability` liegen an diesem Helden? */
 function abilityStufe(gs, pi, heroIdx, ability) {
-  const zonen = gs.players[pi]?.abilityZones?.[heroIdx] || [];
+  const zonen = gs._engineRef?.abilityStapelNamen(pi, heroIdx) || gs.players[pi]?.abilityZones?.[heroIdx] || [];   // samt Support Zones (Xal)
   for (const slot of zonen) {
     if (Array.isArray(slot) && slot[0] === ability) return slot.length;
   }
@@ -206,7 +206,7 @@ module.exports = {
       }
 
       // Regel ③ — jetzt steht der Wirt fest.
-      if (!module.exports.zaehltAlsZusatzAktion(
+      if (engine.zahltEigeneZusatzaktion(ctx.cardOwner, CARD_NAME) && !module.exports.zaehltAlsZusatzAktion(
             gs, ctx.cardOwner, ctx.cardHeroIdx, res.host.owner, res.host.heroIdx)) {
         gs._spellForcesActionConsume = true;
         engine.log('curse_of_aging_no_free_action', {
@@ -215,6 +215,9 @@ module.exports = {
       }
 
       if (umgelenkt) { engine.sync(); return; }
+      // Blessing of the Sun (Entscheidung 168): trägt der Hero eine „Charme"-Ability, wäre sie betroffen — sie bleibt dann wirksam, der Rest des Fluchs gilt.
+      if (NEGIERT.some(a => abilityStufe(gs, res.host.owner, res.host.heroIdx, a) > 0) && res.inst?.counters
+          && await engine.blessingFuerHeld(res.host.owner, res.host.heroIdx, { source: CARD_NAME, sourceOwner: ctx.cardOwner })) res.inst.counters._abilitiesVerschont = true;
       engine._broadcastEvent('play_zone_animation', {
         type: 'silence_seal', owner: res.host.owner,
         heroIdx: res.host.heroIdx, zoneSlot: -1,

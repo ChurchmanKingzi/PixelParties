@@ -48,15 +48,15 @@
 // ═══════════════════════════════════════════
 
 const { cybugKosten, recoverCybugFuel, hasCybugFuel } = require('./_cybug-shared');
+const { drawBlockedFor } = require('./_draw-block-shared');
 
 const CARD_NAME = 'Cybug CENTIPEDE';
 const FUEL_CARD = 'Wheels';
 
 /** Greift der Effekt in dieser Lage noch? Vor dem Bezahlen und noch einmal beim Auflösen gefragt. */
 function wirkbar(ctx, sourceInfo) {
-  // Hand-lock guard: a race could lock the hand after the trigger;
-  // no Wheels is wasted on a draw that can't land.
-  return !ctx._engine.gs.players[ctx.cardOwner].handLocked;
+  // Zieh-/Hand-Sperre oder Tuscan Artist (genau 2/3 Karten): no Wheels is wasted on a draw that can't land.
+  return !drawBlockedFor(ctx._engine, ctx.cardOwner, sourceInfo?.count);
 }
 
 module.exports = {
@@ -81,13 +81,13 @@ module.exports = {
     if (!drawInfo || drawInfo.drawingPlayer === ownerIdx) return false;
     if (!drawInfo.count || drawInfo.count <= 0) return false;
     // Hand-locked controllers can't draw at all (`actionDrawCards`
-    // steigt bei `handLocked` sofort aus) — refuse to even prompt,
-    // sonst kostet die Aktivierung ein Wheels und bringt nur noch
+    // steigt bei `handLocked` sofort aus), ebenso unter Tuscan Artist
+    // genau 2/3 Karten — refuse to even prompt, sonst kostet die Aktivierung ein Wheels und bringt nur noch
     // den 10-HP-Koerper. Bewusst beibehalten aus v516; wenn Al den
     // Koerper auch ohne Ziehung haben will, faellt genau diese
     // Zeile weg.
-    if (gs.players[ownerIdx]?.handLocked) return false;
-    return hasCybugFuel(gs, ownerIdx, FUEL_CARD);
+    if (drawBlockedFor(engine, ownerIdx, drawInfo.count)) return false;
+    return hasCybugFuel(engine, ownerIdx, FUEL_CARD);
   },
 
   /**
@@ -106,16 +106,9 @@ module.exports = {
 
     const count = sourceInfo?.count || 0;
     if (count > 0) {
-      // Der Beherrscher zieht dieselbe Anzahl. `_skipBatchHook`
-      // bleibt gesetzt: diese Ziehung ist die FOLGE der gegnerischen,
-      // kein eigener Effekt-Draw. Ohne den Riegel liefe sie erneut
-      // durch `BEFORE_DRAW_BATCH` (Intrude & Co. wuerden die Kopie
-      // kopieren) und oeffnete ein weiteres Vor-Zieh-Fenster —
-      // Centipede koennte sich selbst hochschaukeln.
-      await engine.actionDrawCards(pi, count, {
-        source: CARD_NAME,
-        _skipBatchHook: true,
-      });
+      // Der Beherrscher zieht dieselbe Anzahl — ein gewöhnlicher Zug durch einen Effekt (Tuscan Artist, The Eighth Circle of Hell … greifen).
+      // Hochschaukeln kann es nicht: mitten in einer Surprise öffnet kein weiteres Surprise-Fenster (`_surpriseNestingBlocked`).
+      await engine.actionDrawCards(pi, count, { source: CARD_NAME });
     }
 
     engine.log('cybug_centipede_draw', {

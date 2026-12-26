@@ -35,6 +35,7 @@
 //     dead or never linked.
 // ═══════════════════════════════════════════
 
+const { frostStumm } = require('./_hooks');   // Frost unter Chilly Dog negiert nicht
 const CARD_NAME = 'Sleeping Beauty';
 const ON_DEFEAT_DAMAGE = 300;
 const BAND_MS = 1400;
@@ -92,7 +93,7 @@ module.exports = {
         description: 'Choose one of your Heroes to link with Sleeping Beauty.',
         confirmLabel: '🌹 Link!',
         confirmClass: 'btn-info',
-        cancellable: false,
+        cancellable: false,   // pflichtwahl: „When you summon this Creature, choose …" ohne „may"
         maxPerType: { hero: 1 },
         maxTotal: 1,
         minRequired: 1,
@@ -172,7 +173,7 @@ module.exports = {
     if (!linkedHero?.name || linkedHero.hp <= 0) return false;
     // Silenced heroes (frozen / stunned / negated) can't transfer their
     // effect — it's negated at the source.
-    if (linkedHero.statuses?.frozen
+    if (frostStumm(ctx._engine, linkedHero)
         || linkedHero.statuses?.stunned
         || linkedHero.statuses?.negated) return false;
 
@@ -194,6 +195,12 @@ module.exports = {
         if (!heroScript.canActivateHeroEffect(probeCtx)) return false;
       } catch { return false; }
     }
+    return true;
+  },
+
+  /** „You can only activate the effect of "Sleeping Beauty" once per turn": auch eine NEGIERTE Aktivierung verbraucht das gemeinsame Limit. `true` = zusätzlich die Rundensperre der Kopie. */
+  stempelNegierteAktivierung(engine, inst, { pi } = {}) {
+    engine.claimHOPT(HARD_KEY, pi ?? inst.controller ?? inst.owner);
     return true;
   },
 
@@ -225,14 +232,15 @@ module.exports = {
     const heroCtx = engine._createContext(heroInst, {});
     if (!engine.claimHOPT(HARD_KEY, ctx.cardOwner)) return false;   // W13 (Rueckfrage 8): vor dem Lauf stempeln (verschachtelte Ketten sehen die Sperre)
     let result;
+    const negStand = engine.negationsStand();
     try {
-      result = await heroScript.onHeroEffect(heroCtx);
+      result = await engine.aktiverLauf(linkedHero.name, { inst }, () => heroScript.onHeroEffect(heroCtx));   // sie führt ihn aus: fällt sie in einem Zielfenster aus, fizzelt er (Entscheidung 192/235)
     } catch (err) {
       console.error(`[Sleeping Beauty] linked hero effect threw for ${linkedHero.name}:`, err.message);
       result = false;
     }
 
-    if (result === false && gs.hoptUsed) delete gs.hoptUsed[`${HARD_KEY}:${ctx.cardOwner}`];   // W13: Fehlschlag verbraucht nichts
+    if (result === false && gs.hoptUsed && !engine.negiertSeit(negStand)) delete gs.hoptUsed[`${HARD_KEY}:${ctx.cardOwner}`];   // W13: Fehlschlag verbraucht nichts (eine Negation schon)
     engine.log('sleeping_beauty_borrow', {
       owner: linkedOwner, hero: linkedHero.name,
     });

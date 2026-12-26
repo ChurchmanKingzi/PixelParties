@@ -23,7 +23,7 @@
 
 const { equipDestinations } = require('./_orchestra-shared');
 const { equippableEntries, chooseAndEquip, halfCost } = require('./_lolek-shared');
-const { isCreatureSource } = require('./_hooks');
+const { isCreatureSource, opferTod } = require('./_hooks');
 
 const CARD_NAME = 'Darion, the Blood-Crazy Groundskeeper';
 
@@ -39,6 +39,7 @@ function istDieserHeld(ctx, src) {
 }
 
 module.exports = {
+  trefferHooks: ['onTargetsDefeated'],   // gelten mit dem Stand VOR dem Treffer (Entscheidung 65, `engine._schlagBeginn`)
   activeIn: ['hero'],
 
   // Teil 1: „All Artifacts equipped to this Hero share 1 Support Zone." (`_equip-stack-shared.teilenAktiv`)
@@ -55,14 +56,14 @@ module.exports = {
       if (!hero?.name || hero.hp <= 0) return;
       if (gs.result) return;
       const defeated = ctx.defeated || [];
-      if (!defeated.some(d => istDieserHeld(ctx, d.source))) return;
+      if (!defeated.some(d => !opferTod(d) && istDieserHeld(ctx, d.source))) return;   // Opfer sind nicht „besiegt"
 
       const darion = { side: feld, heroIdx };
       // Equip-Artifacts aus Hand/Deck, die Darion tragen kann (Platz: sein Stapel/freie Zone) und deren halber Preis bezahlbar ist.
       const entries = equippableEntries(engine, pi, ['hand', 'deck'], (name, cd, quelle) => {
         if (!engine.canEquipCardToHero(name, feld, heroIdx, { kartenBesitzer: pi, kontrolleur: pi })) return false;
         // Platz bei Darion (sein Equip-Stapel oder eine freie Zone)
-        if (!equipDestinations(engine, pi, name, { sides: [pi] }).some(d => d.side === feld && d.heroIdx === heroIdx)) return false;
+        if (!equipDestinations(engine, pi, name, { sides: [pi], ohneWahl: true }).some(d => d.side === feld && d.heroIdx === heroIdx)) return false;
         return engine.canAffordGold(pi, halfCost(cd, engine, pi, darion, quelle), name);
       });
       if (entries.length === 0) return;

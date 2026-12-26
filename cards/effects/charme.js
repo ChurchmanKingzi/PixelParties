@@ -20,6 +20,7 @@ const { loadCardEffect } = require('./_loader');
 const { temporaereKontrolle, uebernehmbareHelden } = require('./_charm-shared');
 const { opponentOfGs } = require('./_opp');
 
+const { gegnerHandGesperrt } = require('./_gegnerhand-sperre');   // Slow, Spreading Rumor, At the Source of the Light
 const luck = require('./luck');
 
 module.exports = {
@@ -29,6 +30,7 @@ module.exports = {
   // Solange der Gegner einen wirksamen Boris hat, ist diese Karte
   // gar nicht erst aktivierbar. Siehe engine.borisBlockIdx.
   stealsOpponentCards: true,
+  borisAusnahme: (engine, pi, stufe) => stufe === 1,   // Stufe 1 benutzt nur eine gegnerische Ability: nichts kommt auf die Hand, nichts wechselt die Kontrolle
 
   // Blinded (Spielgestalter-Entscheidung 16.11.2026): Zielwahl-Ability — Lv1 („Ability attached to an opponent's Hero") und Lv3 („a Hero your opponent controls") brauchen ein gegnerisches Ziel,
   // Lv2 („make your opponent add a card from their hand to yours") waehlt nichts und ignoriert Blinded (`blindedEigeneZiele`, `level` = Stapelhoehe).
@@ -175,7 +177,7 @@ module.exports = {
       // Lv2: opponent must have 1+ cards in hand (Main Phase only)
       if (!isMainPhase) return false;
       // Spielgestalter-Entscheidung 17.11.2026 (ANG-13): der ganze Nutzen ist ein Hand-Zugang — unter der Hand-Sperre (`handLocked`) nicht aktivierbar (wie Secret Entrance & Kidnapping).
-      if (engine.handZugangGesperrt(pi)) return false;
+      if (engine.handZugangGesperrt(pi) || gegnerHandGesperrt(gs, pi)) return false;
       return (ops.hand || []).length > 0;
     } else {
       // Lv1: opponent must have activatable abilities
@@ -271,6 +273,7 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
       if (engine._abilityNegatedOnHero(seite, hi, abName, pi)) continue;
       // Cannot copy another Charme
       if (abName === 'Charme') continue;
+      if (engine.isBorisBlocked(script, pi, slot.length)) continue;   // Boris beim Gegner (Infiltration): auch geliehen gesperrt
       // Distracting Crystal / Hatusbal-Vollsperre beim AUSLEIHER: dieselbe Sperre wie fuer die eigene Ability (`getActivatableAbilities`,
       // `getFreeActivatableAbilities`) — sonst lief eine geliehene Leadership trotz Kristall und mischte ihn sogar mit ins Deck.
       if (zurueckmischGesperrt(engine, pi, script)) continue;
@@ -417,9 +420,10 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi, t
   const kette = await engine.executeCardWithChain({
     cardName: selectedAb.abName, owner: pi, heroIdx, cardType: 'Ability', goldCost: 0, resolve: null, fromBoard: true,
     abilityZone: { heroOwner: selectedAb.seite, heroIdx: selectedAb.ownerHeroIdx, zoneIdx: selectedAb.zoneIdx, zoneKind: stapelArt, level: selectedAb.abLevel },
+    beschwoerer: { seite: feld, heroIdx },   // Entscheidung 235: fällt der Charme-Hero vor der Auflösung aus, fizzelt die geliehene Ability
   });
   const surpriseNeg = kette.negated ? null
-    : await engine._checkSurpriseOnAbilityActivation(pi, selectedAb.ownerHeroIdx, selectedAb.zoneIdx, selectedAb.abName, selectedAb.seite, stapelArt);
+    : await engine.fensterDesAktivierers(selectedAb.abName, pi, { seite: feld, heroIdx }, () => engine._checkSurpriseOnAbilityActivation(pi, selectedAb.ownerHeroIdx, selectedAb.zoneIdx, selectedAb.abName, selectedAb.seite, stapelArt));
   if (kette.negated || surpriseNeg?.negateEffect) {
     engine.log('charme_copy_negated', { player: gs.players[pi].username, ability: selectedAb.abName });
     engine.sync();
@@ -467,7 +471,7 @@ async function _activateLv1(engine, gs, pi, heroIdx, hero, oi, ops, feld = pi, t
   // Charme), no `ability_activated` flash on Charme's slot. Anything
   // truthy / undefined / void counts as "Charme committed" — matches
   // the server's `resolved !== false` convention.
-  let result = await engine.mitPflichtAufloesung(pi, idolPflicht, () => activateFn(fakeCtx, abLevel));
+  let result = await engine.mitPflichtAufloesung(pi, idolPflicht, () => engine.aktiverLauf(selectedAb.abName, { seite: feld, heroIdx }, () => activateFn(fakeCtx, abLevel)));
   // W82: bei einer durch Idol gesenkten Pflicht-Auflösung bleibt die Aktivierung verbraucht, auch wenn die Ability nichts tut („no" / keine Wahl möglich).
   if (result === false && idolPflicht) { result = true; engine.log('sinister_idol_declined', { player: gs.players[pi].username, ability: selectedAb.abName }); }
 
@@ -561,12 +565,15 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     // und sie kommt danach wieder zurueck. Charme baut den Griff in
     // die fremde Hand selbst statt ueber actionStealFromHand, deshalb
     // steht der Aufruf hier von Hand.
+    const platzJetzt = engine.handPlaetzeHalten(oi, [stealHandIdx]);
     if (await engine.checkHandInteractionReaction(oi, 'steal',
           { byPi: pi, count: 1, sourceName: 'Charme' })) {
       engine.log('charme_steal_negated', { player: gs.players[pi]?.username, from: ops.username });
       engine.sync();
       return;
     }
+    [stealHandIdx] = platzJetzt();   // im Fenster gespielte Karten (Ambush the Scout, selbst negiert) haben die Hand verschoben
+    if (stealHandIdx < 0) { engine.sync(); return; }
     // Broadcast the hand-rip flight FIRST so the client highlights
     // the source slot, hides it, and animates a face-up clone from
     // opp's hand into ours BEFORE the state sync arrives. Without
@@ -601,7 +608,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
     const _besitzer = engine._handCardPileOwner(oi, cardName, stealHandIdx);
     const _instVor = engine._findHandInstanceAt(oi, stealHandIdx);
     engine.takeFromPileSync(ops, 'hand', stealHandIdx);
-    await engine.handZugangFenster(gs.players[pi], cardName, { ohneInstanz: true });
+    await engine.handZugangFenster(gs.players[pi], cardName, { von: 'gegnerHand', ohneInstanz: true });
     // Instanz mitziehen (siehe _moveHandInstanceOwner): `owner` folgt
     // dem physischen Besitz, `originalOwner` bleibt — damit geht die
     // Karte beim Abwerfen/Löschen zurück in die richtige Ablage.
@@ -630,6 +637,7 @@ async function _activateLv2(engine, gs, pi, heroIdx, hero, oi, ops) {
       fromPi: oi, toPi: pi, cardName, transferredCardName: cardName, originalOwner: _besitzer,
       fromHandIdx: stealHandIdx, toHandIdx: _neuerPlatz, transferredInstId: _gestInst?.id, source: 'Charme', _skipReactionCheck: true,
     });
+    await engine.meldeGabe(oi, pi, cardName);
   }
 
   engine.sync();

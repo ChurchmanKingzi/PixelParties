@@ -104,7 +104,7 @@ async function inOpferzoneBeschwoeren(ctx, platz, opferName) {
   // summonCreatureWithHooks places the card and emits the
   // `summon_effect` shine/particles on the destination slot.
   const res = await engine.summonCreatureWithHooks(
-    CARD_NAME, feld, heroIdx, slot, { source: CARD_NAME, alsZusatzaktion: true, fromHand: true, ...(feld !== pi ? { controller: pi } : {}) },
+    CARD_NAME, feld, heroIdx, slot, { source: CARD_NAME, alsZusatzaktion: true, fromHand: true, festeZone: true, ...(feld !== pi ? { controller: pi } : {}) },
   );
   if (!res?.inst) {
     engine.handZugangSync(ps, CARD_NAME, { von: 'rueckgabe', source: CARD_NAME, ohneInstanz: true }); // placement fizzled — refund
@@ -113,6 +113,35 @@ async function inOpferzoneBeschwoeren(ctx, platz, opferName) {
   engine.log('corpse_cannibal_resummon', {
     player: ps.username, slot: { heroIdx, slot }, replaced: opferName,
   });
+  engine.sync();
+}
+
+/** „Once per turn, when you sacrifice a Creature, you may draw 1 card." */
+async function ziehenAnbieten(ctx, pi) {
+  if (ctx.card.zone !== 'support') return;
+  const engine = ctx._engine;
+  const gs = engine.gs;
+  if (!require('./_draw-block-shared').ziehFrageLohnt(engine, pi, 1)) return;
+  if (!engine.claimHOPT(`corpse_cannibal_draw:${ctx.card.id}`, pi)) return;
+
+  const ps = gs.players[pi];
+  const ok = await engine.promptGeneric(pi, {
+    type: 'confirm',
+    title: CARD_NAME,
+    message: 'Draw 1 card?',
+    showCard: CARD_NAME,
+    confirmLabel: '🃏 Draw!',
+    cancelLabel: 'No',
+    cancellable: true,
+  });
+  if (!ok) {
+    // Refund the HOPT — declining keeps it usable on a later
+    // sacrifice this turn.
+    if (gs.hoptUsed) delete gs.hoptUsed[`corpse_cannibal_draw:${ctx.card.id}:${pi}`];
+    return;
+  }
+  await engine.actionDrawCards(pi, 1);
+  engine.log('corpse_cannibal_draw', { player: ps.username });
   engine.sync();
 }
 
@@ -139,31 +168,9 @@ module.exports = {
       }
       if (ctx.cardZone !== 'support') return;
       const engine = ctx._engine;
-      const gs = engine.gs;
       const pi = ctx.cardController ?? ctx.cardOwner;
       if (!isOwnSacrifice(ctx, pi)) return;
-
-      if (!engine.claimHOPT(`corpse_cannibal_draw:${ctx.card.id}`, pi)) return;
-
-      const ps = gs.players[pi];
-      const ok = await engine.promptGeneric(pi, {
-        type: 'confirm',
-        title: CARD_NAME,
-        message: 'Draw 1 card?',
-        showCard: CARD_NAME,
-        confirmLabel: '🃏 Draw!',
-        cancelLabel: 'No',
-        cancellable: true,
-      });
-      if (!ok) {
-        // Refund the HOPT — declining keeps it usable on a later
-        // sacrifice this turn.
-        if (gs.hoptUsed) delete gs.hoptUsed[`corpse_cannibal_draw:${ctx.card.id}:${pi}`];
-        return;
-      }
-      await engine.actionDrawCards(pi, 1);
-      engine.log('corpse_cannibal_draw', { player: ps.username });
-      engine.sync();
+      await engine.nachOpfer(ctx.creature, () => ziehenAnbieten(ctx, pi));   // erst wenn das Opfer wirklich weg ist — ein gerettetes löst nichts aus
     },
 
     // ── Same-slot resummon — hand copy, reacts after the destroy. ──

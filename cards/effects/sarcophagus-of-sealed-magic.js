@@ -65,7 +65,7 @@ function schulenZaehlen(engine, pi) {
   for (const { physOwner, heroIdx: hi, hero } of engine.heroesControlledBy(pi)) {
     if (!hero?.name || hero.hp <= 0) continue;               // „undefeated"
     if (engine.heroAbilityLevelsBlanked(physOwner, hi)) continue;    // W4a (Al): Abilities negiert -> zaehlen nicht (Skalierung 0)
-    for (const s of spellSchoolAbilitiesOn(engine.gs.players[physOwner]?.abilityZones?.[hi], SPELL_SCHOOL_ABILITIES)) {
+    for (const s of spellSchoolAbilitiesOn(engine.abilityStapelNamen(physOwner, hi), SPELL_SCHOOL_ABILITIES)) {
       namen.add(s);
     }
   }

@@ -63,11 +63,9 @@ function ziele(engine, pi) {
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
     if (hero?.name && hero.hp > 0) out.push({ id: `hero-${physOwner}-${heroIdx}`, type: 'hero', owner: physOwner, heroIdx, cardName: hero.name });
   }
-  const db = engine._getCardDB();
   for (const inst of engine.cardInstances || []) {
     if (inst.zone !== 'support' || inst.faceDown || (inst.controller ?? inst.owner) !== pi) continue;
-    const cd = engine.getEffectiveCardData(inst) || db[inst.name];
-    if (!cd || !hasCardType(cd, 'Creature')) continue;
+    if (!engine.istTarget(inst)) continue;
     const seite = engine.physicalSide(inst);
     out.push({ id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
   }
@@ -123,7 +121,7 @@ module.exports = {
       if (moegliche.length > 0) {
         const res = await engine.promptGeneric(dran, {
           type: 'optionPicker',
-          title: CARD_NAME,
+          title: CARD_NAME, gerrymanderEligible: true,
           showCard: CARD_NAME,
           description: `${gs.players[pi]?.username || 'Your opponent'}'s ${CARD_NAME}: choose one of the following effects.`,
           options: [
