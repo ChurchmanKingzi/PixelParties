@@ -119,6 +119,7 @@ module.exports = {
         title: CARD_NAME,
         message: `${death.name} was defeated! Summon ${CARD_NAME} from your hand as an additional Action? (The defeated Creature is treated as having been sacrificed.)`,
         showCard: CARD_NAME,
+        gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
         confirmLabel: '🐺 Summon!',
         cancelLabel: 'No',
         cancellable: true,

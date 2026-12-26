@@ -66,7 +66,7 @@ function kandidaten(engine, pi, nutzer) {
     if (!quelle?.name || !(quelle.hp > 0)) continue;
     if (engine.kontrolleurVonHeld(quellSeite, inst.heroIdx) !== pi || kontrolle !== pi) continue;   // „a Hero you control"
     if (engine.heroZonenGeschuetzt(quellSeite, inst.heroIdx)) continue;   // Charme Lv3: „It and its Support Zones are unaffected"
-    if (!darfAn(engine, inst, nutzer.seite, nutzer.heroIdx)) continue;
+    if (!darfAn(engine, inst, nutzer.seite, nutzer.heroIdx, pi)) continue;
     const freie = freieZonen(engine, nutzer, inst);
     if (freie.length === 0) continue;
     out.push({ inst, freie, kosten: baseCost(engine, inst) });

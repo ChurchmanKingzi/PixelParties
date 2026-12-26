@@ -50,7 +50,7 @@ function hatZweiZiele(engine, pi, heroIdx, hs) {
     const offen = zs.filter(c => !(c.counters?.softUntargetable_by_opponent && c.counters.softUntargetable_by_opponent_pi === pi && !engine.nieUnzielbar(c)));
     if (offen.length > 0) zs = offen;
   }
-  return engine.kreaturenNachSpott(zs, pi, CARD_NAME).length >= 2;   // Doomed Town Guard: „can't choose other Creatures"
+  return engine.kreaturenNachSpott(zs, pi, CARD_NAME, { min: 2, maxTotal: 2, genauNoetig: true }).length >= 2;   // Doomed Town Guard: „can't choose other Creatures"
 }
 
 /** Wert einer Kreatur für die CPU (Stufe + HP). */

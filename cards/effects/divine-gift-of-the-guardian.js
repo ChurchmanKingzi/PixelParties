@@ -82,7 +82,7 @@ module.exports = {
         confirmLabel: '🛡️ Protect!',
         cancelLabel: 'No',
         cancellable: true,
-        gerrymanderEligible: true, // True "you may" — opt-in damage negation.
+        gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
       });
 
       if (!confirmed || confirmed.cancelled) return;

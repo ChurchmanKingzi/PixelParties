@@ -133,7 +133,7 @@ async function chooseAndEquip(engine, pi, entries, opts = {}) {
   const costAt = (d) => (typeof opts.costOf === 'function' ? (opts.costOf(entry.name, cd, d, entry.source) || 0) : 0);
 
   // `opts.nurHeld` {side, heroIdx}: nur dieser Held (Darion: „equip it to this Hero").
-  const dests = equipDestinations(engine, pi, entry.name, { sides: [pi] })
+  const dests = equipDestinations(engine, pi, entry.name, { sides: [pi], ohneWahl: !!opts.nurHeld })
     .filter(d => !opts.nurHeld || (d.side === opts.nurHeld.side && d.heroIdx === opts.nurHeld.heroIdx))
     .filter(d => { const c = costAt(d); return c <= 0 || engine.canAffordGold(pi, c, entry.name); });   // nur Plätze, deren Preis bezahlbar ist
   if (dests.length === 0) return false;

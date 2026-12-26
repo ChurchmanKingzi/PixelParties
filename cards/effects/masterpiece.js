@@ -51,7 +51,7 @@ function surprisesImDeck(engine, pi) {
 function kandidaten(engine, pi) {
   const gs = engine.gs;
   return engine.heroesControlledBy(pi)
-    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && ((gs.players[physOwner]?.surpriseZones || [])[heroIdx] || []).length === 0)
+    .filter(({ physOwner, heroIdx, hero }) => hero?.name && hero.hp > 0 && !engine.heldUnwaehlbar(physOwner, heroIdx) && ((gs.players[physOwner]?.surpriseZones || [])[heroIdx] || []).length === 0)
     .map(({ physOwner, heroIdx, hero }) => ({ seite: physOwner, heroIdx, hero }));
 }
 

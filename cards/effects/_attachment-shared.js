@@ -81,6 +81,7 @@ function candidateHosts(gs, pi, engine, opts = {}) {
     // ATT-14: Charme Lv3 („It and its Support Zones are unaffected by other cards and effects"): der uebernommene Held ist kein Wirt — sonst liefen die Karten-eigenen Schritte
     // VOR dem Anlegen (Anti Magic loest die Spells des Wirts ab) trotz Sperre. `placeAttachment` hat denselben Riegel fuer Wege ohne Wirtswahl.
     if (engine?.heroZonenGeschuetzt?.(side, hi)) return;
+    if (!opts.nutzer && engine?.heldUnwaehlbar?.(side, hi)) return;   // Jack nach einem Hero-Kill: nur „Attach this card to THE USER" geht noch (Entscheidung 170)
     // W25a (N1-11, Al 21.10.2026: „geht immer nach aktueller Kontrolle"): „Attach … to a Hero you control" — ein an den Gegner (dauerhaft oder
     // zeitweise) abgegebener eigener Held in der eigenen Spalte ist kein Wirt; uebernommene Gegnerhelden kommen ueber `fremdAusruestHelden` hinzu.
     if (!opts.sides && side === pi && typeof engine?.heroSideOf === 'function' && engine.heroSideOf(side, h) !== pi) return;

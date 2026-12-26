@@ -86,7 +86,6 @@ module.exports = {
         confirmLabel: '📸 Negate!',
         cancelLabel: 'No',
         cancellable: true,
-        gerrymanderEligible: true,
       });
       if (!engine._confirmSaidYes(antwort)) return;
       if (ctx._reactionNegated) return;                                     // nach der Abfrage neu prüfen

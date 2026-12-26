@@ -60,7 +60,7 @@ module.exports = {
   // anderen Helden verfaellt dort (der Hinweis muss in der gefilterten
   // Wirt-Liste liegen), `preferCaster` legt automatisch an.
   attachmentHosts(gs, pi, engine) {
-    return attachmentHostsFor(gs, pi, engine, {});
+    return attachmentHostsFor(gs, pi, engine, { nutzer: true });
   },
 
   /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */

@@ -63,7 +63,7 @@ module.exports = {
       const entries = equippableEntries(engine, pi, ['hand', 'deck'], (name, cd, quelle) => {
         if (!engine.canEquipCardToHero(name, feld, heroIdx, { kartenBesitzer: pi, kontrolleur: pi })) return false;
         // Platz bei Darion (sein Equip-Stapel oder eine freie Zone)
-        if (!equipDestinations(engine, pi, name, { sides: [pi] }).some(d => d.side === feld && d.heroIdx === heroIdx)) return false;
+        if (!equipDestinations(engine, pi, name, { sides: [pi], ohneWahl: true }).some(d => d.side === feld && d.heroIdx === heroIdx)) return false;
         return engine.canAffordGold(pi, halfCost(cd, engine, pi, darion, quelle), name);
       });
       if (entries.length === 0) return;

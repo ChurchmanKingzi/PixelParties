@@ -205,6 +205,7 @@ module.exports = {
       const andere = [];   // { phys, heroIdx }
       for (const t of engine.getControlledHeroTargets(pi, { ausserImmun: true })) {
         if (t.heroIdx === ctx.cardHeroIdx && t.owner === feld) continue;   // Alex selbst
+        if (engine.heldUnwaehlbar(t.owner, t.heroIdx)) continue;   // Jack nach einem Hero-Kill (Entscheidung 170)
         andere.push({ phys: t.owner, heroIdx: t.heroIdx });
       }
       if (andere.length === 0) return;

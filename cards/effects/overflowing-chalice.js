@@ -38,7 +38,7 @@ const CARD_NAME = 'Overflowing Chalice';
 function lebendeHelden(engine, pi) {
   const out = [];
   for (const { physOwner, heroIdx, hero } of engine.heroesControlledBy(pi)) {
-    if (hero?.name && (hero.hp || 0) > 0) out.push({ phys: physOwner, idx: heroIdx, name: hero.name });
+    if (hero?.name && (hero.hp || 0) > 0 && !engine.heldUnwaehlbar(physOwner, heroIdx)) out.push({ phys: physOwner, idx: heroIdx, name: hero.name });
   }
   return out;
 }

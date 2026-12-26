@@ -61,7 +61,7 @@ function freieZonen(ps, hi, engine, pi, deadName) {
 function getLivingHeroesWithFreeZone(gs, pi, engine = null, deadName = null) {
   const result = [];
   for (const { seite, heroIdx, hero } of kontrollierteHelden(gs, pi)) {
-    if (hero.hp <= 0) continue;
+    if (hero.hp <= 0 || engine?.heldUnwaehlbar(seite, heroIdx)) continue;   // Jack nach einem Hero-Kill (Entscheidung 170)
     if (seite !== pi && !kontrollRechteVon(hero).ausruesten) continue;   // an diesen übernommenen Helden wird nichts angelegt (Golden Apple …)
     const frei = freieZonen(gs.players[seite], heroIdx, engine, seite, deadName);
     if (frei.length > 0) result.push({ seite, heroIdx, heroName: hero.name, freeSlot: frei[0] });

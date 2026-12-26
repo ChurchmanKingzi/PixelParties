@@ -182,7 +182,7 @@ module.exports = {
   activeIn: ['hand', 'support'],
 
   /** Zonen fuer das Ziehen (siehe CARD_API, „Gezogene Zone gewinnt"). */
-  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME }); },
+  attachmentHosts(gs, pi, engine) { return attachmentHostsFor(gs, pi, engine, { anhaengsel: CARD_NAME, nutzer: true }); },
 
   /** „the user": nur ein Hero, der selbst eine freie Support Zone hat. */
   canPlayWithHero: nutzerHatPlatz(CARD_NAME),

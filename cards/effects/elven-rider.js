@@ -280,6 +280,7 @@ async function riderAngebot(engine, pi, riderId, death) {
     title: CARD_NAME,
     message: `An Elven Creature you controlled (${death.name}) just left the board. Summon Elven Rider into its slot?`,
     showCard: CARD_NAME,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
     confirmLabel: 'Summon!',
     cancelLabel: 'No',
     cancellable: true,

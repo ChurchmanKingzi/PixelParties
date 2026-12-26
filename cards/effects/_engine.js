@@ -434,6 +434,9 @@ function _zielWahlMax(c = {}) {
   return c.exclusiveTypes && jeArt.length > 0 ? Math.min(max, Math.max(...jeArt)) : max;
 }
 
+/** Wahl, die nur mit der vollen Zahl Sinn ergibt (Voodoo Curse, Sword in a Bottle): `{ zahl, sameBy }`, sonst null. */
+const _zielWahlGenau = (c = {}) => (c.genauNoetig || c.paarwahl ? { zahl: c.minRequired ?? c.min ?? c.minSelect ?? 0, sameBy: c.sameBy } : null);
+
 /** Ist dieses Support-Zonen-Ziel (`type: 'equip'`) eine Creature — keine Ausrüstung, kein Attachment, keine freie Zone? */
 function istKreaturZiel(engine, t) {
   if (t.type !== 'equip') return false;
@@ -444,8 +447,11 @@ function istKreaturZiel(engine, t) {
 /**
  * `max` = Höchstzahl der Ziele dieser Wahl. Ein Spötter mit `counters.forcesTargeting_nurDabei` („has to choose it", Hardy Slime) muss bei einer Mehrfachwahl nur UNTER den gewählten
  * Zielen sein: die übrigen bleiben wählbar, sein Ziel trägt `pflichtZiel` (Server `zielAuswahlRegelverstoss`, Client `canConfirmPotion`). Ohne die Marke (Horror Clown: „as THE target") bleibt nur er.
+ * `genau.zahl` = Zahl der Ziele, ohne die diese Wahl nicht zustande kommt (`_zielWahlGenau`): reichen die Spötter dafür nicht, müssen sie nur dabei sein.
+ * Entscheidung 200 (Spielgestalter 26.12.2026): „must choose it … with all Attacks, Spells and Creature effects, if possible" (Horror Clown, Hardy Slime) sperrt auch die EIGENEN Ziele des Gezwungenen —
+ * könnte eine Heilung den Clown wählen, muss sie es tun. „can't choose other Creatures you control" (Doomed Town Guard) gilt weiter nur für seine Seite.
  */
-function _applyForcesTargetingFilter(engine, targets, casterPi, quelle, max = 1) {
+function _applyForcesTargetingFilter(engine, targets, casterPi, quelle, max = 1, genau = null) {
   if (!targets || targets.length === 0) return;
   const gs = engine.gs;
   const turn = gs.turn || 0;
@@ -532,11 +538,17 @@ function _applyForcesTargetingFilter(engine, targets, casterPi, quelle, max = 1)
       || forcer.counters?.buffs?.forcesTargeting_creaturesOnly);
     if (!forcerZiel && !nurCreatures) continue;
     if (forcerZiel) delete forcerZiel.pflichtZiel;
-    if (forcerZiel && max > 1 && forcer.counters?.forcesTargeting_nurDabei) { forcerZiel.pflichtZiel = true; continue; }
+    if (forcerZiel && max > 1 && (forcer.counters?.forcesTargeting_nurDabei || (!nurCreatures && genau?.zahl > targets.filter(t => forcerIds.has(t.id)).length))) {
+      forcerZiel.pflichtZiel = true;
+      if (genau?.sameBy) for (let i = targets.length - 1; i >= 0; i--) if (targets[i][genau.sameBy] !== forcerZiel[genau.sameBy]) targets.splice(i, 1);   // Voodoo Curse: beide vom selben Spieler, also von seinem
+      continue;
+    }
+    const alleSeiten = !nurCreatures && !!(forcer.counters?.forcesTargeting_nurAttackSpellKreatur || loadCardEffect(forcer.name)?.tauntNurAttackSpellKreatur);   // Entscheidung 200
     for (let i = targets.length - 1; i >= 0; i--) {
       const t = targets[i];
       if (forcerIds.has(t.id)) continue;
-      if (engine.zielSeite(t, t.owner) !== forcerSide) continue;   // W24d (N4-07): Kontrolle statt Brettseite
+      if (engine.zielSeite(t, t.owner) !== forcerSide   // W24d (N4-07): Kontrolle statt Brettseite
+        && !(alleSeiten && !t.istOpfer && (t.type === 'hero' || t.cardInstance || t.cardName))) continue;   // freie Zonen und Opfer sind keine Ziele
       // Remove creatures AND heroes on the forcer's side.
       if (t.type !== 'equip' && t.type !== 'hero') continue;
       if (t.type === 'equip' && engine.nieUnzielbar(t.cardInstance)) continue;   // Mut-Ant King's Egg
@@ -3617,6 +3629,24 @@ class GameEngine {
     }
   }
 
+  /**
+   * Entscheidung 213 (Spielgestalter 26.12.2026): „when this Hero performs/uses a Spell" gilt der Form, die den Spell GEWIRKT hat. Nutzt Güldefaber True Form, bekommt er das Gold; wird ein Hero
+   * durch True Form erst zu Güldefaber, nicht. True Form setzt `engine._formImGuss = { inst, alt, karte, zug }`; Hero-Skripte mit der Marke `wirktAlsGewirkteForm: true` hören dann in den Nach-Guss-Haken
+   * dieser Karte mit der alten statt der neuen Form zu. Ändert `listeners`; Rückgabe: Hook-Funktion je Instanz oder `null`.
+   */
+  _formBeimWirken(hookName, hookCtx, listeners) {
+    const fw = this._formImGuss;
+    if (!fw || (hookName !== 'afterSpellResolved' && hookName !== 'onAnyActionResolved')) return null;
+    if (fw.zug !== this.gs.turn || (hookCtx?.spellName ?? hookCtx?.playedCardName ?? hookCtx?.cardName) !== fw.karte) return null;
+    const i = listeners.indexOf(fw.inst);
+    if (i >= 0 && loadCardEffect(fw.inst.name)?.wirktAlsGewirkteForm) listeners.splice(i, 1);
+    const alt = loadCardEffect(fw.alt);
+    const fn = alt?.wirktAlsGewirkteForm ? alt.hooks?.[hookName] : null;
+    if (!fn || !this.cardInstances.includes(fw.inst)) return null;
+    if (!listeners.includes(fw.inst)) listeners.push(fw.inst);
+    return new Map([[fw.inst, fn]]);
+  }
+
   async runHooks(hookName, hookCtx = {}) {
     if (this._gewirktLaeuft) await gewirktPreis.laufende(this);   // Santa Klaus übergibt gerade: die Karte wartet
     if (hookName === 'onPlay' && this._innereGuesse?.length) {     // Learning, Chaos Magic, Magic Mirror …: Preis des inneren Spells
@@ -4488,6 +4518,8 @@ class GameEngine {
 
     if (zeugen) for (const [inst, sicht] of zeugen) if (!this._schlagZeugeDa(inst, sicht) && !listeners.includes(inst) && inst.getHook(hookName)) listeners.push(inst);   // mit dem Hero gefallene Ausrüstung
 
+    const _formFn = this._formBeimWirken(hookName, hookCtx, listeners);   // True Form: der Wirker hört noch mit seiner alten Form zu (Entscheidung 213)
+
     // Sort: turn player's cards first, then opponent's
     //
     // ★ v1288 — `hookPriority` (Kartenvertrag, `{ [hookName]: Zahl }`):
@@ -4543,7 +4575,7 @@ class GameEngine {
       if (_ausHand && _handNein.has(_ausHand)) continue;
       if (_ausHand) this._handFrage = null;
 
-      const hookFn = kopie ? kopie.fn : card.getHook(hookName);
+      const hookFn = kopie ? kopie.fn : (_formFn?.get(card) || card.getHook(hookName));
       // Die Identität einer Instanz kann sich ZWISCHEN dem Sammeln der
       // Listener (oben, mit `if (!hookFn) return false`) und diesem
       // Aufruf ändern — Ascension benennt die Hero-Instanz in place um
@@ -7426,7 +7458,7 @@ class GameEngine {
         // full documentation. Truth-Seeing Eye negates it for its
         // Hero's Attacks / Spells (same as the single-target path).
         if (!config._truthSeeingEye) {
-          _applyForcesTargetingFilter(engine, targets, pi, config.attackerSourceOverride || cardInstance, config.max || Infinity);   // W43a: Quelle = Attack/Spell/Kreatur?
+          _applyForcesTargetingFilter(engine, targets, pi, config.attackerSourceOverride || cardInstance, config.max || Infinity, _zielWahlGenau(config));   // W43a: Quelle = Attack/Spell/Kreatur?
           if (targets.length === 0) return [];
         }
 
@@ -7488,7 +7520,7 @@ class GameEngine {
           : (config.max || targets.length);
         const max = Math.min(maxCap, require('./_alice-shared').zielZahlMitKopien(engine, targets, pi));   // jede Kopie eines Alice-Stapels ist ein eigenes Ziel (Enemy of my Enemy: 2 Creatures in EINER Zone)
         const min = (imGuss && gs._zweitzielWurf) ? Math.min(config.min || 1, Math.max(1, max)) : (config.min || 1);
-        if (!config._truthSeeingEye) _applyForcesTargetingFilter(engine, targets, pi, config.attackerSourceOverride || cardInstance, max);   // jetzt steht die Höchstzahl fest (Ida, Toras: 1)
+        if (!config._truthSeeingEye) _applyForcesTargetingFilter(engine, targets, pi, config.attackerSourceOverride || cardInstance, max, _zielWahlGenau(config));   // jetzt steht die Höchstzahl fest (Ida, Toras: 1)
 
         const einZiel = maxCap === 1 && config.max !== 1;   // Ida, zweiter Treffer …: die Frage der Karte („up to 3 targets … each") nennt die wirkliche Zahl
         const selectedIds = await engine.promptEffectTarget(pi, targets, {
@@ -9578,7 +9610,7 @@ class GameEngine {
    */
   applyForcedTargetingFilter(targets, casterPi, quelle, config = null) {   // W43a: optional die Quelle (Karte/Name) der Zielwahl — für Spötter mit `tauntNurAttackSpellKreatur`; `config` = Zielwahl (Höchstzahl)
     if (!Array.isArray(targets) || typeof casterPi !== 'number') return targets;
-    _applyForcesTargetingFilter(this, targets, casterPi, quelle, config ? _zielWahlMax(config) : 1);
+    _applyForcesTargetingFilter(this, targets, casterPi, quelle, config ? _zielWahlMax(config) : 1, config ? _zielWahlGenau(config) : null);
     return targets;
   }
 
@@ -9622,9 +9654,9 @@ class GameEngine {
   }
 
   /** Welche dieser Creatures darf `casterPi` jetzt wählen (Spott, Doomed Town Guard)? Für Angebotslisten von Karten, die ihre Kandidaten selbst sammeln. */
-  kreaturenNachSpott(insts, casterPi, quelle) {
+  kreaturenNachSpott(insts, casterPi, quelle, config = null) {
     const ziele = insts.map(inst => ({ id: `equip-${this.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: this.physicalSide(inst), heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardInstance: inst }));
-    return this.applyForcedTargetingFilter(ziele, casterPi, quelle).map(t => t.cardInstance);
+    return this.applyForcedTargetingFilter(ziele, casterPi, quelle, config).map(t => t.cardInstance);
   }
 
   /**
@@ -9636,7 +9668,7 @@ class GameEngine {
     if (!Array.isArray(targets) || typeof casterPi !== 'number') return targets;
     const frei = targets.filter(t => t && !t.ineligible);
     const rest = frei.slice();
-    _applyForcesTargetingFilter(this, rest, casterPi, quelle, config ? _zielWahlMax(config) : 1);
+    _applyForcesTargetingFilter(this, rest, casterPi, quelle, config ? _zielWahlMax(config) : 1, config ? _zielWahlGenau(config) : null);
     if (rest.length === frei.length) return targets;
     const bleibt = new Set(rest);
     for (const t of frei) if (!bleibt.has(t)) t.ineligible = true;
@@ -10894,7 +10926,8 @@ class GameEngine {
       if (inst && (imZug || imZugAktion)) {
         const script = loadCardEffect(inst.counters?._effectOverride || cardName);
         if (script?.discardEffect && typeof script.onDiscardEffect === 'function'
-            && (imZug || script.discardEffectInActionPhase)) {
+            && (imZug || script.discardEffectInActionPhase)
+            && !this.artifactAktivierungGesperrt(playerIdx, inst)) {   // Boomerang (Future Tech Prototypes)
           usable = true;
           if (typeof script.canActivateDiscardEffect === 'function') {
             try {
@@ -11270,6 +11303,13 @@ class GameEngine {
     }
     return false;
   }
+
+  /**
+   * Kann dieser Hero von GAR NICHTS gewählt werden (Jack nach einem Hero-Kill)? Entscheidung 170 (Spielgestalter 26.12.2026): auch nicht zum Ausrüsten, Ability-Anlegen oder „Attach to a Hero",
+   * weder von der eigenen noch von der gegnerischen Seite. Listen, die ohne `promptEffectTarget` einen Hero nehmen (Handspiel, automatische Wahl bei nur einem Kandidaten), filtern damit.
+   * NICHT fragen, wo nichts gewählt wird: „the user", „this Hero", „the corresponding/equipped Hero".
+   */
+  heldUnwaehlbar(heroOwner, heroIdx) { return this.heroBlocksOwnChoice(heroOwner, heroIdx); }
 
   /**
    * Eine Zielregel an einen Helden haengen, die von einer Karte stammt,
@@ -24001,7 +24041,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     try { script = loadCardEffect(cardName); } catch { script = null; }
     const gegner = !!script?.placesOnOpponentBoard;
     const freiSeitig = !gegner && script?.equipOwnSideOnly !== true;   // 3.12.2026: `canEquipToHero` allein bindet nicht an die eigene Seite (nur die Klausel „a Hero you control“ = `equipOwnSideOnly`)
-    if (this.einmalProSpielVerbraucht(pi, cardName)) return out;   // „You can only play 1 … per game" (Smug Coin): auch jedes ANLEGEN per Effekt gilt als „play"
+    if (this.anlegenGesperrt(pi, cardName)) return out;   // „You can only play 1 … per game" (Smug Coin), Boomerang: auch jedes ANLEGEN per Effekt gilt als „play"
     const kandidaten = [];   // { seite, hi, kontroll }
     for (const seite of [pi, ...gs.players.map((_, i) => i).filter(i => i !== pi)]) {
       const heroes = gs.players[seite]?.heroes || [];
@@ -24016,7 +24056,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     for (const { seite, hi, kontroll } of kandidaten) {
       const hero = gs.players[seite].heroes[hi];
-      if (!heroCanBeEquipped(hero)) continue;
+      if (!heroCanBeEquipped(hero) || this.heldUnwaehlbar(seite, hi)) continue;   // Jack nach einem Hero-Kill
       if (this.isSupportZoneLocked(seite, hi, { source: 'equip', cardName, via: 'equip' })) continue;   // Tri Ad & Co.: gesperrte Spalte nimmt kein Equip an
       try {
         if (script?.canPlayWithHero && !script.canPlayWithHero(gs, pi, hi, cd, this)) continue;
@@ -24069,6 +24109,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // „ein Crusader's-Equip kann NUR auf eine Cecilia gestohlen
     // werden"). Vorgelagerte Aufrufer sollten das schon im Auslöser
     // pruefen; hier steht der Riegel, damit kein Weg daran vorbeikommt.
+    const _anlegerSperre = opts.anleger ?? opts.sourceOwner;   // Boomerang: wer kein Artifact mehr anlegen darf, hängt auch keins um (Treasure Theft, Arms Trade …)
+    if (_anlegerSperre != null && this.artifactAnlegenGesperrt(_anlegerSperre, inst.name)) return { success: false, artifactLocked: true };
     if (!opts.ignoreEquipRestriction
         && !this.canEquipCardToHero(inst.name, toPlayerIdx, destHeroIdx, this.ausruestOpts(inst))) {
       this.log('equip_transfer_blocked', {
@@ -28918,8 +28960,37 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Lunatic-Immunität (`negative_status_immune`) hebt ihn auf, wie bei jedem anderen.
    */
   isCreatureActiveEffectLocked(inst) {
+    if (inst && this.artifactAktivierungGesperrt(this.kontrolleurVon(inst), inst)) return true;   // Artifact Creatures nach Boomerang (Entscheidung 169)
     if (!inst?.counters?.active_locked) return false;
     return !this._creatureNegStatusImmune(inst);
+  }
+
+  /**
+   * Boomerang: „You cannot activate or equip any Artifacts for the rest of the turn" (Entscheidung 169, Spielgestalter 26.12.2026). Zwei Zug-Stempel am Spieler:
+   *   `_artifactLockTurn`      spielen UND anlegen, auch per Effekt (Boomerang; Blood-Soaked Coin „cannot play other Artifacts": Anlegen gilt als „play", Nr. 90)
+   *   `_artifactAktivLockTurn` Effekte schon liegender Artifacts aktivieren (nur Boomerang): Equip, Area, Artifact Creature, Surprise, Hand- und Ablage-Effekt
+   * Passives und von selbst Auslösendes läuft weiter. `karte` = Name oder Instanz; angelegt als Ability zählende Artifacts (Cloak of Edge) sind keine.
+   */
+  artifactAktivierungGesperrt(pi, karte) {
+    const ps = this.gs.players?.[pi];
+    if (!karte || ps?._artifactAktivLockTurn !== this.gs.turn) return false;
+    const inst = typeof karte === 'string' ? null : karte;
+    const istArtifact = (name) => hasCardType(this._getCardDB()[name], 'Artifact');
+    if (inst && inst.zone === ZONES.SUPPORT && this.countsAsAbilityInZone(inst.name, inst)) return false;
+    return istArtifact(inst ? (inst.counters?._effectOverride || inst.name) : karte) || !!(inst && istArtifact(inst.name));
+  }
+
+  /** Darf `pi` in diesem Zug kein Artifact anlegen (s. o.)? `cardName` weglassen, wenn etwas „als Artifact" angelegt wird (Fern, ???, the Shapeshifter). */
+  artifactAnlegenGesperrt(pi, cardName) {
+    const ps = this.gs.players?.[pi];
+    if (!ps || ps._artifactLockTurn !== this.gs.turn) return false;
+    const cd = cardName ? this._getCardDB()[cardName] : null;
+    return !cd || !hasCardType(cd, 'Spell');   // Anhängsel (Spells) sind keine Artifacts; Heroes liegen nur „as an Artifact" in einer Support Zone
+  }
+
+  /** Anlegen gilt als „play": Pro-Spiel-Grenze (Smug Coin) und Artifact-Sperre des Zuges (Boomerang, Blood-Soaked Coin). */
+  anlegenGesperrt(pi, cardName) {
+    return this.einmalProSpielVerbraucht(pi, cardName) || this.artifactAnlegenGesperrt(pi, cardName);
   }
 
   /** Kostet der aktive Effekt dieser Creature eine Action? Fest (`creatureActionCost`) oder je Instanz (`creatureActionCostFuer(engine, inst)`: Sleeping Beauty — wie der geliehene Hero-Effekt). */
@@ -32054,7 +32125,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // nur dann in der Liste, wenn mindestens eine Spalte gesperrt ist — sonst bleibt fuer gewoehnliche Ausruestung alles wie bisher.
       const istEquip = (cd.subtype || '').toLowerCase() === 'equipment';
       const gesperrt = (hi) => istEquip && !!ps.heroes[hi]?.name
-        && this.isSupportZoneLocked(playerIdx, hi, { source: 'equip', cardName, via: 'equip' });
+        && (this.isSupportZoneLocked(playerIdx, hi, { source: 'equip', cardName, via: 'equip' }) || this.heldUnwaehlbar(playerIdx, hi));
       const eigeneRegel = typeof script?.canEquipToHero === 'function';
       if (!eigeneRegel && !(ps.heroes || []).some((_, hi) => gesperrt(hi))) continue;
       const erlaubt = [];
@@ -32092,7 +32163,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       const script = loadCardEffect(cardName);
       if (script?.equipOwnSideOnly === true || script?.placesOnOpponentBoard === true || script?.isTargetingArtifact === true) continue;
       // ★ 18.12.2026 (Tri Ad): gesperrte Spalten des Gegners ausgrauen; ohne eigene Regel nur, wenn dort eine Spalte gesperrt ist.
-      const gesperrt = (hi) => !!opp?.heroes?.[hi]?.name && this.isSupportZoneLocked(oppIdx, hi, { source: 'equip', cardName, via: 'equip' });
+      const gesperrt = (hi) => !!opp?.heroes?.[hi]?.name && (this.isSupportZoneLocked(oppIdx, hi, { source: 'equip', cardName, via: 'equip' }) || this.heldUnwaehlbar(oppIdx, hi));
       const eigeneRegel = typeof script?.canEquipToHero === 'function';
       if (!eigeneRegel && !(opp?.heroes || []).some((_, hi) => gesperrt(hi))) continue;
       const erlaubt = [];
@@ -37989,7 +38060,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `sync()` rufen — aber nichts awaiten.
    *
    * @param {number} playerIdx
-   * @param {object} [info]  `ausgabe: true` = die Änderung war eine Zahlung (Kent: „If you SPEND Gold …"), `vorher` = Gold zu Beginn dieser Zahlung; geht als 3. Argument an `goldStateRule`
+   * @param {object} [info]  `ausgabe: true` = die Änderung war eine Zahlung (Kent: „If you SPEND Gold …"), `vorher` = Gold zu Beginn dieser Zahlung, `selbstKredit` = die Karte überzieht nach eigenem Text (Damage Fees); geht als 3. Argument an `goldStateRule`
    */
   _checkGoldStateRules(playerIdx, info = {}) {
     const ps = this.gs?.players?.[playerIdx];
@@ -38120,7 +38191,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     } catch (err) {
       console.error('[Engine] afterResourceSpend nach Kostenzahlung warf:', err?.message || err);
     }
-    this._checkGoldStateRules(playerIdx, { ausgabe: true, vorher: bezug });
+    this._checkGoldStateRules(playerIdx, { ausgabe: true, vorher: bezug, selbstKredit: !!(karte && loadCardEffect(karte)?.selfGoldOverdraft) });
     return gezahlt;
   }
 
@@ -45746,7 +45817,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         confirmLabel: `↪️ ${cardName}!`,   // v673: Pfeil zur Seite statt Waffen-/Netz-Symbolik (Al 31.8.)
         cancelLabel: 'No',
         cancellable: true,
-        gerrymanderEligible: true, // True "you may" — opt-in target redirect.
+        gerrymanderEligible: false,   // OB er sie aktiviert, entscheidet nur ihr Besitzer (Entscheidung 171)
       });
 
       if (!this._confirmSaidYes(confirmed)) continue; // Declined — check next redirect card
@@ -46118,7 +46189,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         confirmLabel: `🛡️ ${sName}!`,
         cancelLabel: 'No',
         cancellable: true,
-        gerrymanderEligible: true, // True "you may" — opt-in redirect.
+        gerrymanderEligible: false,   // OB er sie aktiviert, entscheidet nur ihr Besitzer (Entscheidung 171)
       });
       if (!this._confirmSaidYes(confirmed)) continue;
 
@@ -47194,12 +47265,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     //     amount) intentionally omit the flag. Requires explicit
     //     `gerrymanderEligible: true` opt-in.
     //   • confirm: "you may" effects. Either an explicit
-    //     `gerrymanderEligible: true` opt-in, OR `showCard: <name>`
-    //     (the engine's standard reaction-confirm marker — every
-    //     "Activate <reaction card> in response to <event>?" prompt
-    //     sets it, so all hand-reaction windows / target-redirect /
-    //     surprise / anti-magic / pre-defeat etc. confirms qualify
-    //     automatically). Plain "are you sure you want to cast this
+    //     `gerrymanderEligible: true` opt-in, OR an explicit
+    //     `showCard: <name>` (guards, triggers). „Play this Reaction /
+    //     activate this Surprise?" never qualifies (Entscheidung 171).
+    //     Plain "are you sure you want to cast this
     //     spell?" gates (Brilliant Idea, Haste, Healing Melody,
     //     Supply Chain) have neither flag — they're not a player
     //     choice between effect paths, just an undo button on the
@@ -47212,6 +47281,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     // ausdrueckliches `showCard` am Prompt stand (die zweite Bedingung unten
     // machte den Confirm trotzdem zulaessig).
     if (promptData.gerrymanderEligible === false) return null;
+    // Entscheidung 171 (Spielgestalter 26.12.2026): OB der Gegner eine Reaction aus der Hand spielt (oder eine Surprise aktiviert), entscheidet Gerrymander NICHT. Ausnahme: der Text
+    // selbst sagt „you may discard this card from your hand to …" (`reaktionOhneWirker`, Loyal Bone Dog).
+    if (promptData.type === 'confirm' && promptData._handReactionWindow && !loadCardEffect(promptData.title)?.reaktionOhneWirker) return null;
     let mode = null;
     if (promptData.type === 'optionPicker'
         && Array.isArray(promptData.options) && promptData.options.length >= 2
@@ -48110,6 +48182,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         confirmLabel: '🛡️ Defend!',
         cancelLabel: 'No',
         cancellable: true,
+        gerrymanderEligible: false,   // OB er sie aktiviert, entscheidet nur ihr Besitzer (Entscheidung 171)
       });
       
       if (!this._confirmSaidYes(confirmed)) {
@@ -48798,6 +48871,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         confirmLabel: promptConfig.confirmLabel || '💥 Activate Surprise!',
         cancelLabel: 'No',
         cancellable: true,
+        gerrymanderEligible: false,   // OB er sie aktiviert, entscheidet nur ihr Besitzer (Entscheidung 171)
         // v697: Traeger-Position als nackte Zahl mitsenden, damit ein
         // Karten-`cpuResponse` seinen Aktivierungswert lagebezogen
         // schaetzen kann (Aquatic Arrows: "same position"). Bewusst nur
@@ -54301,6 +54375,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           confirmLabel: '💥 Activate Surprise!',
           cancelLabel: 'No',
           cancellable: true,
+          gerrymanderEligible: false,   // OB er sie aktiviert, entscheidet nur ihr Besitzer (Entscheidung 171)
           _hostSeite: tOwner,   // Als Vorgabe 29.9.: Brettseite der Zone
         });
 
@@ -54519,6 +54594,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         confirmLabel: '💥 Activate Surprise!',
         cancelLabel: 'No',
         cancellable: true,
+        gerrymanderEligible: false,   // OB er sie aktiviert, entscheidet nur ihr Besitzer (Entscheidung 171)
         // v697: nackte Skalare fuer Karten-`cpuResponse` (Aquatic
         // Shield schaetzt seinen Wert am anrollenden Betrag).
         _hostHeroIdx: anwender[0].heroIdx,
@@ -56942,6 +57018,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   surpriseAktivierbarJetzt(spielerIdx, cardName) {
     const script = loadCardEffect(cardName);
+    if (this.artifactAktivierungGesperrt(spielerIdx, cardName)) return false;   // Boomerang (Shield of Wisdom)
     if (script?.isSurprise && this.surprisesLockedFor(spielerIdx)) return false;   // Arcane Eyes: Sabrina, Cute Spider würden sonst bezahlen und nichts aktivieren
     if (this.surpriseHartOPTVerbraucht(script, cardName, spielerIdx)) return false;
     return !this.surpriseOncePerGameVerbraucht(script, cardName, spielerIdx);
@@ -57420,6 +57497,10 @@ this._deathWatch = (this._deathWatchStack || []).length
     }
     if (this.surprisesLockedFor(this.surpriseKontrolleur ? this.surpriseKontrolleur(playerIdx, heroIdx) : playerIdx)) {   // Arcane Eyes (Welle 72): „cannot activate Surprises" gilt auch fuer erzwungene Aktivierungen
       this.log('surprise_blocked_arcane_eyes', { card: cardName });
+      return null;
+    }
+    if (this.artifactAktivierungGesperrt((opts.fromDiscard || opts.fromDeck) ? (opts.steuerer ?? playerIdx) : this.surpriseKontrolleur(playerIdx, heroIdx), cardName)) {   // Boomerang
+      this.log('surprise_blocked_artifact_lock', { card: cardName });
       return null;
     }
     // ★ W75a: auch die erzwungenen Wege (Cute Spider, Sabrina, Telekinesis …) respektieren das harte Once-per-turn der Aktivierung.
@@ -59285,9 +59366,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       let chosenName = null;
       if (eligibleByName.size === 1) {
         const [onlyName] = [...eligibleByName.keys()];
+        const _vomBrett = eligibleByName.get(onlyName)?.fromCreature || eligibleByName.get(onlyName)?.fromEquip;
         const confirmed = await this.promptGeneric(pi, {
           type: 'confirm',
           title: onlyName,
+          ...(_vomBrett ? {} : { gerrymanderEligible: false }),   // Handkarte: OB er sie spielt, entscheidet nur ihr Besitzer (Entscheidung 171); „you may" liegender Karten bleibt bei Gerrymander
           message: _nutzlosHinweise.has(onlyName)
             ? `${eventDesc}. ${_nutzlosHinweise.get(onlyName)} Activate ${onlyName} anyway?`
             : `${eventDesc}. Activate ${onlyName}?`,
@@ -64226,6 +64309,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       else { script = loadCardEffect(cardName); scriptCache.set(cardName, script); }
       if (fenster === 'jederzeit' && !script?.handActivateJederzeit) continue;
       if (!script?.handActivatedEffect || (script.revealOnEnterHand && gwenRuhe())) continue;
+      if (this.artifactAktivierungGesperrt(playerIdx, cardName)) continue;   // Boomerang (Mana Absorbing Crystal)
       if (typeof script.canHandActivate === 'function') {
         let ok;
         if (canCache.has(cardName)) ok = canCache.get(cardName);
@@ -64289,6 +64373,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (realInst.counters?._revealedThisTurn) return false;
     const script = loadCardEffect(cardName);
     if (!script?.handActivatedEffect || typeof script.onHandActivate !== 'function') return false;
+    if (this.artifactAktivierungGesperrt(playerIdx, cardName)) return false;   // Boomerang
     if (script.revealOnEnterHand && require('./_crystals-shared').selfRevealEffectsSuppressed(this, playerIdx)) return false;   // Big Gwen Guard: auch nützliche Effekte ruhen (Nr. 108)
     if (fenster === 'jederzeit' && !script.handActivateJederzeit) return false;
     if (typeof script.canHandActivate === 'function') {
@@ -66230,6 +66315,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const exhausted = !script.areaEffectOwnHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
         // ★ W82 (Shipwrecked): „you cannot activate the effects of … Areas" — die Area bleibt sichtbar, ist aber ausgegraut.
         let canActivate = !exhausted && !this.spielerIstVonAreasAusgenommen(playerIdx);
+        if (canActivate && this.artifactAktivierungGesperrt(playerIdx, areaName)) canActivate = false;   // Boomerang (Smuggler's Pier)
         if (canActivate && this.zurueckmischAktivierungGesperrt(playerIdx, script)) canActivate = false;   // Distracting Crystal (The Cosmic Depths)
         if (canActivate && typeof script.canActivateAreaEffect === 'function') {
           try {
@@ -66260,6 +66346,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!script?.areaEffect || typeof script.onAreaEffect !== 'function') return false;
     if (!isMainPhase && !(Array.isArray(script.areaEffectPhases) && script.areaEffectPhases.includes(gs.currentPhase))) return false;
     if (this.spielerIstVonAreasAusgenommen(activatorPi)) return false;   // ★ W82 (Shipwrecked): Area-Effekte aktivieren ist gesperrt
+    if (this.artifactAktivierungGesperrt(activatorPi, areaName)) return false;   // Boomerang (Smuggler's Pier)
     if (this.zurueckmischAktivierungGesperrt(activatorPi, script)) return false;   // Distracting Crystal (The Cosmic Depths)
     const inst = this.cardInstances.find(c =>
       c.name === areaName && c.zone === 'area' && c.owner === areaOwnerPi
@@ -66395,6 +66482,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           if (this._anlegerEinerSupportKarte(inst) !== playerIdx) continue;
           if (inst.faceDown) continue;
           if (this.gs.hoptUsed?.[`equip-effect:${inst.id}`] === this.gs.turn) continue;
+          if (this.artifactAktivierungGesperrt(playerIdx, inst)) continue;   // Boomerang
           if (typeof script.canActivateEquipEffect === 'function') {
             try {
               if (!script.canActivateEquipEffect(this._createContext(inst, {}))) continue;
@@ -66491,7 +66579,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Soft HOPT per equip instance
         const hoptKey = `equip-effect:${inst.id}`;
         const exhausted = this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
-        let canActivate = !exhausted;
+        let canActivate = !exhausted && !this.artifactAktivierungGesperrt(playerIdx, inst);   // Boomerang
 
         // Check script's activation condition
         if (canActivate && script.canActivateEquipEffect) {

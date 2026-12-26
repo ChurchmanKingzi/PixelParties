@@ -190,6 +190,7 @@ module.exports = {
           cancelLabel: 'No',
           cancellable: true,
           showCard: CARD_NAME,
+          gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
         });
         if (!will) break;
 

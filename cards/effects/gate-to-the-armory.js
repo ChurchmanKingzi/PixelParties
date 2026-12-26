@@ -271,7 +271,7 @@ module.exports = {
           } catch { return false; }
         }
         // „You can only play 1 … per game" (Smug Coin): ANLEGEN gilt als „play" (Spielgestalter 25.12.2026) — verbraucht kommt die Karte nur auf die Hand.
-        if (engine.einmalProSpielVerbraucht(pi, pickedName)) return false;
+        if (engine.anlegenGesperrt(pi, pickedName)) return false;
         return true;
       })();
 

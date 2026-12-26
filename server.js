@@ -9331,6 +9331,7 @@ async function doPlayAbility(room, pi, { cardName, handIndex, heroIdx, zoneSlot,
   if (!hero || !hero.name || hero.hp <= 0) return false;
   if (loadCardEffect(cardName)?.ascendedHeroOnly
       && getCardDB()[hero.name]?.cardType !== 'Ascended Hero') return false;
+  if (room.engine.heldUnwaehlbar(pi, heroIdx)) return false;   // Jack nach einem Hero-Kill: auch keine eigene Ability (Entscheidung 170)
   // Divine Gift of Skill grants up to 4 extra ability attachments to the
   // chosen hero this turn. Standard slot is consumed first; bonuses fill
   // additional plays beyond it.
@@ -9479,7 +9480,7 @@ async function doPlayAbilityFremd(room, pi, { cardName, handIndex, heroIdx, zone
   const ps = gs.players[pi];
   const hps = gs.players[heroOwner];
   const hero = hps?.heroes?.[heroIdx];
-  if (!hero?.name || !engine.darfFremdAbilityAnlegen(pi, heroOwner, heroIdx)) return false;
+  if (!hero?.name || !engine.darfFremdAbilityAnlegen(pi, heroOwner, heroIdx) || engine.heldUnwaehlbar(heroOwner, heroIdx)) return false;
   const script = loadCardEffect(cardName);
   if (script?.ascendedHeroOnly && getCardDB()[hero.name]?.cardType !== 'Ascended Hero') return false;
   if (script?.canAttachToHero && !script.canAttachToHero(gs, heroOwner, heroIdx, engine)) return false;
@@ -9728,6 +9729,7 @@ async function doPlayArtifact(room, pi, { cardName, handIndex, heroIdx, zoneSlot
     // Karten, die per `safePlaceInSupport` direkt ausruesten, dieselbe
     // Regel lesen statt sie nachzubauen (und dabei Teile zu vergessen).
     if (!heroCanBeEquipped(hero)) return false;
+    if (room.engine.heldUnwaehlbar(placementOwner, heroIdx)) return false;   // Jack nach einem Hero-Kill (Entscheidung 170)
     // ★ 18.12.2026 (Tri Ad: „Equips … sollten dort gar nicht erst platzierbar sein"): gesperrte Support Zones (`supportZonesLocked`) nehmen kein
     // Equip an — VOR Hand-Abzug und Gold, sonst zahlte man und die Karte sprang erst danach per `_enforceSupportZoneLock` zurueck.
     if (room.engine.isSupportZoneLocked(placementOwner, heroIdx, { source: 'equip', cardName, via: 'equip' })) return false;
@@ -13885,6 +13887,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     }
   }
 
+  if (room.engine.artifactAktivierungGesperrt(pi, inst)) return false;   // Boomerang: auch liegende Artifacts nicht aktivieren (Entscheidung 169)
   const hoptKey = `equip-effect:${inst.id}`;
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
 

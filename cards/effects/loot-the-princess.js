@@ -75,7 +75,7 @@ function istZiel(engine, pi, inst, hs, hi) {
   if (engine.physicalSide(inst) === hs && inst.heroIdx === hi) return false;
   if (umhaengFreieZonen(engine, hs, hi, { cardName: inst.name, instId: inst.id }).length === 0) return false;
   return istUmhaengbaresEquip(engine, inst)
-    ? darfAn(engine, inst, hs, hi)
+    ? darfAn(engine, inst, hs, hi, pi)
     : engine.canEquipCardToHero(inst.name, hs, hi, engine.ausruestOpts(inst));
 }
 

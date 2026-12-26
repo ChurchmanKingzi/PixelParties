@@ -86,6 +86,7 @@ async function reagiereAufTod(ctx, opferName) {
     title: CARD_NAME,
     message: `${opferName} was defeated! Summon ${CARD_NAME} from your hand as an additional Action?`,
     showCard: CARD_NAME,
+    gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
     confirmLabel: '🛩️ Summon!',
     cancelLabel: 'No',
     cancellable: true,

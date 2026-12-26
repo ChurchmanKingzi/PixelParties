@@ -138,6 +138,7 @@ function waehlbareGestalten(engine, pi, hero) {
   const ps = gs.players[pi];
   if (!ps) return [];
   if (!hero) return [];
+  if (engine.artifactAnlegenGesperrt(pi)) return [];   // „Heroes equipped this way count as Equipment Artifacts": nicht nach Boomerang (Entscheidung 169)
   const cardDB = engine._getCardDB();
   const vergeben = aktuelleHeldennamen(engine, pi);
   const schonBenutzt = new Set(benutzteGestalten(hero));

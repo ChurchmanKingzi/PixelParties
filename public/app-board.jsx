@@ -43754,6 +43754,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   const canHeroReceiveAbility = (playerData, heroIdx, abilityName, opts = {}) => {
     const hero = playerData.heroes[heroIdx];
     if (!hero || !hero.name || hero.hp <= 0) return false;
+    if (!opts.skipAbilityGiven && ppJackDurchsicht(hero, gameState.turn) === 2) return false;   // Jack nach einem Hero-Kill: von nichts wählbar (Effekte „to this Hero" kommen mit `skipAbilityGiven`)
     // Standard slot is consumed once per hero per turn. Divine Gift of
     // Skill grants up to N bonus attachments — surfaced to the client as
     // `hero.buffs.blessed_skill.remaining`. The server-side gate
@@ -43831,7 +43832,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
   // (`engine.darfFremdAbilityAnlegen`).
   const canForeignHeroReceiveAbility = (heroIdx, abilityName) => {
     const h = opp?.heroes?.[heroIdx];
-    if (!h?.name || h.hp <= 0 || h.charmedBy !== myIdx) return false;
+    if (!h?.name || h.hp <= 0 || h.charmedBy !== myIdx || ppJackDurchsicht(h, gameState.turn) === 2) return false;
     const ch = h.statuses?.charmed;
     if (!ch?.abilitiesErlaubt || ch.abilityZug === gameState.turn) return false;
     return canHeroReceiveAbility(opp, heroIdx, abilityName, { skipAbilityGiven: true, supportHeroes: (gameState.abilitySupportHeroesBySeat || [])[oppIdx] || [] });

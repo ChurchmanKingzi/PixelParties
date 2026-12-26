@@ -196,7 +196,7 @@ function aufstiegsKarten(engine, pi) {
 /** Helden, die ich kontrolliere und die aufsteigen duerfen: lebende, und besiegte, die wiederbelebbar sind. */
 function aufstiegsHelden(engine, pi) {
   return engine.heroesControlledBy(pi)
-    .filter(({ hero }) => hero?.name && (hero.hp > 0 || engine.canReviveHero(hero, { heilt: true })))
+    .filter(({ hero, physOwner, heroIdx }) => hero?.name && !engine.heldUnwaehlbar(physOwner, heroIdx) && (hero.hp > 0 || engine.canReviveHero(hero, { heilt: true })))
     .map(({ physOwner, heroIdx, hero }) => ({ owner: physOwner, heroIdx, hero }));
 }
 

@@ -54,7 +54,7 @@ function istZiel(engine, pi, inst, hs, hi) {
   if (!nutzer?.name || nutzer.hp <= 0 || !heroCanBeEquipped(nutzer)) return false;
   if (seite === hs && inst.heroIdx === hi) return false;
   if (umhaengFreieZonen(engine, hs, hi, { cardName: inst.name, instId: inst.id }).length === 0) return false;
-  return darfAn(engine, inst, hs, hi);
+  return darfAn(engine, inst, hs, hi, pi);
 }
 
 function zielInstanzen(engine, pi, hs, hi) {

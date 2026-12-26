@@ -118,6 +118,7 @@ module.exports = {
       title: CARD_NAME,
       message: `${quelle} would send ${opfer} to your discard pile! Summon ${CARD_NAME} and negate it?`,
       showCard: CARD_NAME,
+      gerrymanderEligible: false,   // OB er die Handkarte spielt, entscheidet nur ihr Besitzer (Entscheidung 171)
       confirmLabel: '🐕 Summon & Negate!',
       cancelLabel: 'No',
       cancellable: true,
