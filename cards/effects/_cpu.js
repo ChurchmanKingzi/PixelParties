@@ -1350,7 +1350,8 @@ async function runActionPhase(engine, helpers) {
     const rest = [];
     for (const c of candidates) {
       const prio = (c.cardType === 'Spell' || c.cardType === 'Attack' || c.cardType === 'Creature')
-        ? await cpuForcePlay(engine, cpuIdx, c.cardName, c.heroIdx) : 0;
+        ? await cpuForcePlay(engine, cpuIdx, c.cardName, c.heroIdx)
+        : c.cardType === 'HeroEffectAction' ? Leitplanken.vorrang(engine, cpuIdx, { art: 'heldAktion', cardName: c.cardName, heroIdx: c.heroIdx }) : 0;
       if (prio > 0) forced.push({ c, prio }); else rest.push(c);
     }
     if (forced.length > 0) {
@@ -2682,7 +2683,7 @@ async function activateFreeAbilities(engine, helpers) {
       !!pickAbilityScript?.blockedByHandLock || !!pickAbilityScript?.cpuMeta?.activationDraws);
     const committed = await mctsGatedActivation(engine, helpers, `free-ability ${pick.abilityName}`,
       () => helpers.doActivateFreeAbility(helpers.room, cpuIdx, abilityNutzlast(pick)),
-      { alwaysCommit: pickAbilityAlwaysCommit });
+      { alwaysCommit: pickAbilityAlwaysCommit || Leitplanken.vorrang(engine, cpuIdx, { art: 'faehigkeit', cardName: pick.abilityName, heroIdx: pick.heroIdx }) > 0 });   // Deck-Leitplanke: „jetzt unbedingt"
     const nowClaimed = gs.hoptUsed?.[hoptKey] === gs.turn;
     // Karten, die den Engine-Schlüssel nach erfolgreicher Auflösung
     // wieder freigeben, weil sie mehrere Nutzungen pro Runde haben
@@ -3424,6 +3425,7 @@ function pickHeroForEquip(engine, pi, cardName, cardData, nurHelden = null) {
     if (hero.statuses?.frozen) continue;
     if (hero.statuses?.charmed) continue;
     if (script?.canEquipToHero && !script.canEquipToHero(gs, pi, hi, engine)) continue;
+    if (Leitplanken.veto(engine, pi, { art: 'ausruesten', cardName, heroIdx: hi })) continue;   // Deck-Leitplanke: „nicht an diesen Helden"
     // Nur mit Zielheld-Rabatt bezahlbar → nur diese Helden (planArtifactPlay).
     if (Array.isArray(nurHelden) && !nurHelden.includes(hi)) continue;
     // Grundzonen; mit Tempeste Moana (die Karte zählt dann als Creature) auch Inselzonen — der Server nimmt mit `zoneSlot: -1` den ersten dieser Plätze.

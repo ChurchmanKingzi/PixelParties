@@ -63,9 +63,11 @@
 //    'kreaturEffekt'  aktiver Effekt einer eigenen Kreatur (`inst`)
 //    'heldEffekt'     Helden-Effekt (`heroIdx`)
 //    'trank'          Trank aus der Hand (Main Phase)
-//    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase)
+//    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase); `vorrang` > 0 hebt das Wert-Gate auf
 //    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
 //    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (nur `veto`, je Held; `placeSurprises`)
+//    'ausruesten'     Equipment-Artefakt an Held `heroIdx` (nur `veto`, je Held; `pickHeroForEquip`)
+//    'heldAktion'     nur `vorrang`: Helden-Effekt, der die Aktion kostet (Timeless King Zi), in der Action Phase an die Spitze
 //    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
 //                     Main Phase — ohne Vorrang legt die CPU solche Formen nicht
 //    'heldEffektZugschluss'  nur `vorrang`: Helden-Effekt, der im Zugschluss (nach Main Phase 2) noch einmal
@@ -90,6 +92,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-debt-o-tron'),
   require('./_leitplanke-brand'),
   require('./_leitplanke-bomblebee'),
+  require('./_leitplanke-king-zi'),
 ];
 
 let _abschalter = null;
