@@ -137,6 +137,9 @@ test('Puppets: genau eine je Zug, je nach Lage — und Pavi nie, wenn schon Besc
   const wahl = (o) => LP.puppenWahl(neu(o), 0);
   // Summoning Magic fehlt: Brammi holt sie
   assert.equal(wahl({ ich: { hand: [BEE], sm: [1, 0, 0] } }).token, BRAMMI);
+  // Mizune ist voll, Nomu hat Platz, aber keine Summoning Magic
+  const voll = neu({ ich: { hand: [BEE, CARPET], sm: [2, 0, 0], sup: [[BEE, CARPET, DIVE], PUPPETS, []] } });
+  assert.ok(LP.bedarf(voll, 0, SM) > LP.bedarf(voll, 0, CLUSTER));
   // Tri Ad auf der Hand, Hand fast leer: Saras zieht vier
   const leer = wahl({ ich: { hand: [AD, CLUSTER], sm: [2, 0, 2], sup: [[BEE, BEE, CARPET], PUPPETS, []] }, phase: 4 });
   assert.equal(leer.token, SARAS);
@@ -148,6 +151,9 @@ test('Puppets: genau eine je Zug, je nach Lage — und Pavi nie, wenn schon Besc
   const e = neu({ ich: { hand, sm: [2, 0, 2] } });
   assert.equal(LP.puppenWahl(e, 0).token, PAVI);
   assert.equal(LP.vorrang(e, 0, { art: 'form', cardName: AD, heroIdx: 1 }), 1, 'dafür kommt Tri Ad aufs Feld');
+  e.gs.players[0]._flashbangedDebuff = true;
+  assert.notEqual(LP.puppenWahl(e, 0)?.token, PAVI, 'Flashbang: Pavis Beschwörung beendete den Zug');
+  delete e.gs.players[0]._flashbangedDebuff;
   e.gs.players[0].summonLocked = true;
   assert.notEqual(LP.puppenWahl(e, 0)?.token, PAVI);
   // Volles Brett und nichts Dringendes: Vinny schützt es — nach den Beschwörungen

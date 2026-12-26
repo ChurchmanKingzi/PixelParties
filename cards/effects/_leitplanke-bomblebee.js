@@ -317,11 +317,11 @@ function golemOpfer(engine, pi) {
 }
 
 function hindJetzt(engine, pi) {
-  const bienen = findOwnBomblebees(engine, pi), linie = besteLinie(engine, pi);
+  const ps = spieler(engine, pi), bienen = findOwnBomblebees(engine, pi), linie = besteLinie(engine, pi);
   const kommt = aktionBringtBiene(engine, pi) ? 1 + linie.n : 0;
   if (kannPiranhas(engine, pi) && gegnerKreaturen(engine, pi).length === 0 && !hindRettbar(engine, pi) && entfernenLohnt(engine, pi, { opfer: { wert: 120, eigen: true, stufe: 0 }, spaeterBesser: kommt > 0 && linie.n === 0 })) return true;
   const gesamt = bienen.length + kommt;
-  if (gesamt === 0) return false;
+  if (gesamt === 0 || (ps._flashbangedDebuff && aktionFrei(engine, pi))) return false;   // Flashbang: auch die Gratis-Beschwörung beendete den Zug
   if (verminLiegt(engine, pi) || bienen.some(i => i.name === TIME && i.counters?.bombCounters > 0)) return true;
   // Vor Cluster hinlegen (danach geht es nicht mehr) — das Opfer wartet dann auf das nächste Mittel.
   return gesamt >= 2;
@@ -395,6 +395,8 @@ function bedarf(engine, pi, name) {
     case SM: {
       const fehlt = W.reduce((s, _, i) => s + Math.max(0, 2 - sm[i]), 0) - smHand;
       if (bestSm < 2 && smHand === 0) return 130;
+      // Alle Zonen des Beschwörers voll, der andere hat Platz, aber keine Summoning Magic: ohne sie bliebe die Aktion ungenutzt.
+      if (smHand === 0 && bienenHand > 0 && !W.some((hi, i) => sm[i] > 0 && freieZonen(engine, pi, hi) > 0) && W.some((hi, i) => sm[i] === 0 && freieZonen(engine, pi, hi) > 0)) return 115;
       return fehlt > 0 ? 45 : (triLebt ? 12 : 2);
     }
     case CLUSTER: return da ? 15 : (bienenHand >= 2 ? 105 : 60) - (bestSm + smHand < 2 ? 30 : 0);
@@ -514,7 +516,7 @@ function puppenWahl(engine, pi) {
   const bienen = findOwnBomblebees(engine, pi).length;
   const nutzbar = (t) => {
     const heim = t === SHISHI || t === BRAMMI || t === VINNY ? 'fecta' : 'ad';
-    if (heim === P.form) return P.tokens.has(t);
+    if (heim === P.form) return PP.puppetTokensInColumn(engine, pi, P.heroIdx).some(c => c.name === t && (c.controller ?? c.owner) === pi && engine.creatureEffectStillAvailable(c));   // eingefroren, gesperrt …: dann eine andere
     return P.wechsel && P.tokens.has(heim === 'ad' ? PP.TO_FECTA[t] : PP.TO_AD[t]);
   };
   const W = {};
@@ -524,7 +526,8 @@ function puppenWahl(engine, pi) {
   const h = H.filter(n => n !== BLADE).length;
   if (nutzbar(SARAS) && deck >= DECK_SARAS) W[SARAS] = (h <= 5 ? 145 : h <= 8 ? 115 : h <= 11 ? 70 : 25) * (deck < 26 ? 0.6 : 1);
   // Pavi: eine Bomblebee mehr, VOR Cluster (danach ist Beschwören gesperrt) und nur, wenn für Aktion und Cluster trotzdem noch Bienen und Zonen bleiben.
-  if (nutzbar(PAVI) && !ps.summonLocked) {
+  // Unter Flashbang („your turn ends after your first Action") wäre Pavis Beschwörung die Aktion und der Zug vorbei — dann lieber normal beschwören, mit Cluster.
+  if (nutzbar(PAVI) && !ps.summonLocked && !ps._flashbangedDebuff) {
     const beschwoerbar = H.filter(n => BOMBLEBEE_NAMES.has(n) && wirte(engine, pi).some(hi => kannBeschwoeren(engine, pi, hi, n))).length;
     const platz = wirte(engine, pi).reduce((s, hi) => s + freieZonen(engine, pi, hi), 0);
     if (beschwoerbar >= kommt + 1 && platz >= kommt + 1) W[PAVI] = 115 + (H.includes(FUSE) ? 35 : 0) + (bienen + kommt >= 3 ? 15 : 0);
