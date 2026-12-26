@@ -12891,6 +12891,17 @@ ein Upgrade wäre (Deckwert je Karte über `estimateHandCardValueFor`; eine Bonu
 oder ③ deren Abwurf die Lagebewertung hebt. Leitplanken-Schutz (`abwurfWert` ≥ 150) und Ascended Hero bleiben;
 leeres/gesperrtes Deck → kein Tausch. Andere Tausch-Karten können denselben Vertrag setzen.
 
+### Abwerfen, um nachzuziehen — aber das Ziehen geht nicht (Spielgestalter 26.12.2026)
+
+Ein freiwilliger Abwurf, dessen Lohn ein Draw ist, sagt das am Prompt: `nachziehen: { bis: N }` („draw until you have N",
+Frolake), `nachziehen: { bisher }` (ebenso viele ziehen, Future Tech Drone), `kartenTausch` oder `costKind: 'draw'` (Heinz,
+Inventing). Unter Hand-/Zieh-Sperre behält die CPU dann ihre Hand (`abwurfOhneNachziehen` in `_cpu.js`, vor Leitplanken und
+Bewertung). Ausnahme sind Karten, die in der Ablage liegen WOLLEN:
+`cpuMeta.abwurfGewollt: true | (engine, pi) => bool` (Abwurf-Effekt wie Skull Necklace, Cute Dog; wirkt aus der Ablage
+wie Grave Worm, Cats of the Pharaoh) oder Treibstoff für eine eigene Karte auf dem Brett (`pileFuel`, Cute Phoenix) bzw.
+gelernter Ablagewert, wenn die Lagebewertung dadurch steigt. Reicht das Deck nicht für den Draw, wirft sie gar nicht ab
+(Niederlage durch leeres Deck). Menschen sind nicht betroffen. **Neue Karte „discard …, then draw": eine der Marken setzen.**
+
 
 ## ★ Kosten-Lernkanal: die Lage hängt vom EFFEKT ab (v1038, Als Präzisierung 12.9.)
 
