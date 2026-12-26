@@ -11,7 +11,7 @@ async function boot() {
   let tick = Number(process.hrtime.bigint() / 1000n) / 1000; let pumping = true, last = tick;
   B.frame = async (opts = {}) => { return S('HeadlessExperimental.beginFrame', { ...opts }); };
   const pump = (async () => { while (pumping) { last = Number(process.hrtime.bigint() / 1000n) / 1000; await S('HeadlessExperimental.beginFrame', { frameTimeTicks: last, interval: 16 }).catch(e => console.log('bf', e.message.slice(0, 200))); await sleep(12); } })();
-  await S('Page.navigate', { url: BASE + '/film/buehne.html' }); await sleep(800);
+  await S('Page.navigate', { url: BASE + '/film/buehne.html' + (process.env.FILM_HOCH ? '?hoch=1' : '') }); await sleep(800);
   await ev(`document.getElementById('game').src='/'`);
   const G = `document.getElementById('game').contentWindow`;
   const until = async (x, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(x)) return; } catch {} await sleep(150); } throw new Error('Timeout ' + x); };
