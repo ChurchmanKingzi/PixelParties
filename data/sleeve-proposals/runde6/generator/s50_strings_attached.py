@@ -14,8 +14,9 @@ die Fäden auf.
 Quellen:
   Tri Fecta:  scripts/hero-animations/src/tri-fecta-the-puppet-master.png (24×24, Originalpixel des Nutzers, Base;
               entspricht MotiveIndia.xcf Ebene 344 „TriFecta“ der Kartenszene „Sichtbar“ 263, Lage 371,69 – das
-              Nutzer-Sprite ist die neuere Fassung und hat Vorrang). Hände/Fadenpunkte aus
-              scripts/hero-animations/india.py ('trifecta': hands (6,21), (14,20), (16,20)); Fadenfarben wie dort
+              Nutzer-Sprite ist die neuere Fassung und hat Vorrang). Fäden beginnen an
+              den Handpixeln (links Spalten 6–7, Zeile 19; rechts 15–16, Zeile 18), je Biene zwei; Fadenfarben wie in
+              scripts/hero-animations/india.py
               (c4c4cc / 8a8a94, hell/dunkel abwechselnd).
   Bienen:     scripts/creature-animations/src/bomblebee.png (64×33), carpet-bomblebee.png (47×24, Komposit),
               dive-bomblebee.png (39×16, gespiegelt) – Originalpixel des Nutzers (nicht in den xcf-Dateien außer Dive
@@ -181,8 +182,10 @@ M2.paste(dive_l, *DIV)
 F6 = Plane(42, 59, 6, ox=5)
 TX, TY = 8, 4
 F6.paste(tri, TX, TY)
-# Hände mit den Puppenfäden wie in seiner Idle-Animation (scripts/hero-animations/india.py, 'trifecta': hands)
-HANDS = [(6, 21), (8, 21), (14, 20), (16, 20)]
+# Hände: die hautfarbenen Pixel links (Sprite-Spalten 6–7, Zeilen 17–19) und rechts (15–16, Zeilen 17–18). Die Fäden
+# beginnen an der Unterkante dieser Handpixel (Nutzer-Feedback: vorher endeten sie unter den Händen auf Höhe der Beine,
+# weil die Handpunkte aus india.py im aufgepolsterten Animationsraster stehen, pads 2/2). Jede Biene hängt an zwei Fäden.
+HANDS = {'L0': (6, 19), 'L1': (7, 19), 'R0': (15, 18), 'R1': (16, 18)}
 
 
 def seg(pl, p0, p1):
@@ -199,25 +202,28 @@ def seg(pl, p0, p1):
             pl.px(q[0], q[1], STR[j % 2]); j += 1; last = q
 
 
-def hand(i):
-    hx, hy = HANDS[i]
-    return (F6.ox + 6 * (TX + hx) + 3, 6 * (TY + hy) + 3)
+def hand(h):
+    hx, hy = HANDS[h]
+    return (F6.ox + 6 * (TX + hx) + 3, 6 * (TY + hy) + 5)     # Unterkante des Handpixels
 
 
 def on2(sx, sy):
     return (2 * sx + 1, 2 * sy + 1)
 
 
-# Fäden: linke Hand außen → Carpet Bomblebee (Kopf der Hummel auf dem Teppich), rechte Hand innen → Bomblebee
-# (Rücken, unter der mittleren Lunte), rechte Hand außen → Dive Bomblebee (Kopf). Die innere linke Hand bleibt frei:
-# ein Faden von dort liefe hinter dem Teppich durch. Die Fäden beginnen an den Handpixeln (über dem Helden) und enden im
-# Körper der Biene (die Fadenebene liegt hinter den Bienen).
-FADEN = [(0, on2(CAR[0] + 23, CAR[1] + 10)), (2, on2(BOM[0] + 31, BOM[1] + 7)), (3, on2(DIV[0] + 3, DIV[1] + 6))]
+# (Hand, Biene, Anknüpfpunkt im Bienen-Sprite): linke Hand führt die Carpet Bomblebee (linke Bombe, Hummelkopf) und
+# die Bomblebee (Rücken), rechte Hand die Bomblebee (Rücken) und die Dive Bomblebee (Kopf, Flügel). Kein Faden läuft
+# hinter einer fremden Biene durch (Prüfung: CHECK=1).
+BEES = {'car': (carpet, CAR), 'bom': (bee, BOM), 'div': (dive_l, DIV)}
+FADEN = [('L0', 'car', (8, 3)), ('L1', 'car', (24, 10)), ('L1', 'bom', (34, 3)),
+         ('R0', 'bom', (38, 6)), ('R1', 'div', (5, 7)), ('R1', 'div', (22, 2))]
 SF = Plane(125, 175, 2)          # Fadenstücke über dem Helden (Hand bis Sprite-Unterkante)
 HERO_BOTTOM = 6 * (TY + 24)
-for i, tgt in FADEN:
-    seg(S2, hand(i), tgt)
-    seg(SF, hand(i), tgt)
+for h, b, (lx, ly) in FADEN:
+    bx, by = BEES[b][1]
+    tgt = on2(bx + lx, by + ly)
+    seg(S2, hand(h), tgt)
+    seg(SF, hand(h), tgt)
 SF.a[HERO_BOTTOM // 2:, :, 3] = 0   # unterhalb des Helden reicht die Fadenebene hinter den Bienen
 
 cv = compose_planes([B, M3, S2, M2, F6, SF])
@@ -227,11 +233,10 @@ if os.path.isdir(SCR50):
 
 if os.environ.get('CHECK'):
     # Prüfung: Fäden laufen nicht hinter fremden Bienen durch
-    bees = {'car': (carpet, CAR), 'bom': (bee, BOM), 'div': (dive_l, DIV)}
-    own = ['car', 'bom', 'div']
-    for (i, tgt), o in zip(FADEN, own):
-        t = Plane(125, 175, 2); seg(t, hand(i), tgt)
-        for name, (sp, (bx, by)) in bees.items():
+    for h, o, (lx, ly) in FADEN:
+        bx, by = BEES[o][1]
+        t = Plane(125, 175, 2); seg(t, hand(h), on2(bx + lx, by + ly))
+        for name, (sp, (qx, qy)) in BEES.items():
             if name == o: continue
-            m = np.zeros((175, 125), bool); m[by:by + sp.shape[0], bx:bx + sp.shape[1]] = sp[..., 3] > 0
-            print('Faden', i, 'hinter', name, int((m & (t.a[..., 3] > 0)).sum()))
+            m = np.zeros((175, 125), bool); m[qy:qy + sp.shape[0], qx:qx + sp.shape[1]] = sp[..., 3] > 0
+            print('Faden', h, o, 'hinter', name, int((m & (t.a[..., 3] > 0)).sum()))
