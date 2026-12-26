@@ -1,0 +1,174 @@
+// ═══════════════════════════════════════════
+//  PREIS EINER ATTACK / EINES SPELLS, FÄLLIG BEVOR SIE AUFLÖST
+//  („Whenever this Hero uses an Attack or Spell, you must …": Santa Klaus)
+//
+//  Spielgestalter 26.12.2026: „Attack/Spell wählen, Handkarten wählen, Attack/Spell wird dem Gegner gezeigt, Handkarten fliegen und sind
+//  übergeben, DANN resolved der Spell/die Attack."
+//
+//  ── VERTRAG DES HEROES ──
+//    vorAufloesung: {
+//      async waehlen(engine, { pi, cardName, abbrechbar })  → Wahl | null (nichts zu zahlen) | false (abgebrochen: die Karte ist nicht gespielt)
+//      async zahlen(engine, { pi, cardName }, wahl)         → übergeben; läuft, bevor irgendetwas von der Karte geschieht
+//    }
+//  Sein Hook auf `afterSpellResolved` / `afterSpellPrevented` / `afterAttackPrevented` ruft zuerst `einloesen(engine, ctx)`: `true` = über diesen
+//  Weg erledigt (eine negierte Karte zahlt dort, sie ist trotzdem benutzt), `false` = der Wirkweg kannte den Preis nicht, der Hook zahlt selbst.
+//
+//  ── WANN GEZAHLT WIRD ──
+//  Bis zur bestätigten Zielwahl kann der Spieler abbrechen, der Gegner hat die Karte noch nicht gesehen. Gezahlt wird darum an der Stelle, an der
+//  die Engine den Auftritt zeigt (W63d/W64b `_firePendingCardReveal`): erster Effektschritt (`engine.action…`), erstes sichtbares Ereignis,
+//  Pflichtfrage, Frage an den anderen Spieler. Solange gezahlt wird, warten Effektschritte, Wartezeiten und Hooks der Karte, ihre Bilder liegen in
+//  der Schlange. Was INNERHALB der Zahlung geschieht (Mary Crestmas, Ambush the Scout), erkennt der `AsyncLocalStorage` und lässt es durch.
+//
+//  ── AUFRUFER (Engine/Server) ──
+//    beginnen → bereit → … → nachOnPlay → (Hook: einloesen) → ende      `doPlaySpell`, `_sofortGuss`, `innererGuss` (über `runHooks('onPlay')`)
+//    sofort                                                              Reactions, Kettenglieder, Surprises, Effekte, die als Attack zählen
+// ═══════════════════════════════════════════
+
+'use strict';
+
+const { AsyncLocalStorage } = require('async_hooks');
+const { loadCardEffect } = require('./_loader');
+const { gainedNames, heldenEffektWirkt } = require('./_gained-effects-shared');
+
+const inDerZahlung = new AsyncLocalStorage();
+
+/** Der Vertrag dieses Heroes (eigener oder gewonnener Effekt), solange sein Effekt wirkt. */
+function vertragVon(engine, seite, heroIdx) {
+  const hero = engine.gs.players[seite]?.heroes?.[heroIdx];
+  if (!hero?.name) return null;
+  for (const name of [hero.name, ...gainedNames(hero)]) {
+    const v = loadCardEffect(name)?.vorAufloesung;
+    if (v) return heldenEffektWirkt(engine, seite, heroIdx, name) ? { name, v, hero } : null;
+  }
+  return null;
+}
+
+const belege = (engine) => engine._gewirktBelege || (engine._gewirktBelege = []);
+const imLauf = (engine, b) => b.sim === !!engine._inMctsSim;   // eine Simulation zahlt nie für den echten Zug (und umgekehrt)
+
+function streichen(engine, b) {
+  const i = belege(engine).indexOf(b);
+  if (i >= 0) belege(engine).splice(i, 1);
+}
+
+/** Karte gewählt: jetzt wählt der Spieler, womit er zahlt. `null` = kein Preis, `false` = abgebrochen, sonst der Beleg. */
+async function beginnen(engine, { cardName, cardType, pi, seite = pi, heroIdx, abbrechbar = false }) {
+  if (cardType !== 'Spell' && cardType !== 'Attack') return null;
+  if (!Number.isInteger(heroIdx) || heroIdx < 0) return null;
+  const t = vertragVon(engine, seite, heroIdx);
+  if (!t) return null;
+  await jetzt(engine);   // eine äußere Karte wartet noch auf ihren ersten Schritt: das hier ist er
+  for (const alt of belege(engine).filter(x => x.hero === t.hero && x.cardName === cardName && x.zustand === 'bezahlt')) streichen(engine, alt);   // nie eingelöst (ersetzte Attack)
+  const wahl = await t.v.waehlen(engine, { pi, cardName, abbrechbar });
+  if (wahl === false) return false;
+  if (!wahl) return null;
+  const b = { cardName, pi, seite, heroIdx, hero: t.hero, name: t.name, v: t.v, wahl, zustand: 'gewaehlt', bereit: false, sim: !!engine._inMctsSim };
+  belege(engine).push(b);
+  return b;
+}
+
+/** Ab jetzt löst die Karte auf: der nächste Schritt löst die Zahlung aus. Wer nichts zu verbergen hat (CPU, Simulation), zahlt gleich. */
+async function bereit(engine, b) {
+  if (!b) return;
+  b.bereit = true;
+  if (engine._inMctsSim || engine._fastMode || engine.isCpuPlayer(b.pi)) await zahlen(engine, b);
+}
+
+/** Reactions, Kettenglieder, Surprises, Effekt-Attacks: schon gezeigt und nicht mehr abbrechbar — wählen und zahlen in einem Zug. */
+async function sofort(engine, info) {
+  const b = await beginnen(engine, { ...info, abbrechbar: false });
+  if (b) await zahlen(engine, b);
+}
+
+function zahlen(engine, b) {
+  if (b.zustand !== 'gewaehlt') return b.laeuft || Promise.resolve();
+  if (!heldenEffektWirkt(engine, b.seite, b.heroIdx, b.name)) { b.zustand = 'entfallen'; return Promise.resolve(); }   // seit der Wahl negiert, eingefroren …
+  b.zustand = 'laeuft';
+  const vorher = engine._gewirktLaeuft || null;
+  const lauf = { sim: b.sim, schlange: [], versprechen: null };
+  engine._gewirktLaeuft = lauf;
+  lauf.versprechen = b.laeuft = inDerZahlung.run(lauf, async () => {
+    try {
+      if (engine.gs._pendingCardReveal?.ownerIdx === b.pi) engine._firePendingCardReveal();   // erst die Karte zeigen, dann fliegen die Handkarten
+      await b.v.zahlen(engine, { pi: b.pi, cardName: b.cardName }, b.wahl);
+    } catch (err) {
+      console.error(`[vorAufloesung] ${b.name}:`, err.message);
+    } finally {
+      b.zustand = 'bezahlt';
+      engine._gewirktLaeuft = vorher;
+      for (const [event, data, opts] of lauf.schlange) engine._broadcastEvent(event, data, opts);
+    }
+  });
+  return b.laeuft;
+}
+
+/** Ein offener Beleg, der auf den ersten Schritt seiner Karte wartet (der innerste). */
+function offener(engine) {
+  const l = engine._gewirktBelege;
+  if (!l) return null;
+  for (let i = l.length - 1; i >= 0; i--) if (l[i].bereit && l[i].zustand === 'gewaehlt' && imLauf(engine, l[i])) return l[i];
+  return null;
+}
+
+/** Läuft gerade eine Zahlung, auf die der Aufrufer warten muss? Dann ihr Versprechen. */
+function laufende(engine) {
+  const l = engine._gewirktLaeuft;
+  return l && l.sim === !!engine._inMctsSim && !inDerZahlung.getStore() ? l.versprechen : null;
+}
+
+/** Darf ein Schritt die Zahlung auslösen? Wie beim Auftritt: nicht, solange der Spieler noch abbrechen kann oder die Karte ihren Auftritt hält. */
+const darf = (engine, b) => !engine.gs._holdCardReveal && !(engine._auftrittSchrittAus > 0) && !engine._auftrittFrageOffen(b.pi);
+
+/** Beginn eines Effektschritts: offene Zahlung auslösen und abwarten. */
+async function jetzt(engine) {
+  if (inDerZahlung.getStore()) return;
+  const l = laufende(engine);
+  if (l) return l;
+  const b = offener(engine);
+  if (b && darf(engine, b)) await zahlen(engine, b);
+}
+
+/** Frage an `playerIdx`: eine Pflichtfrage an den Wirker oder eine Frage an jemand anderen gehört schon zum Effekt. */
+async function vorFrage(engine, playerIdx, abbrechbar) {
+  const b = offener(engine);
+  if (!b || playerIdx !== b.pi || !abbrechbar) await jetzt(engine);
+}
+
+/** Bild oder Ereignis der Karte: `true` = in die Schlange gelegt (kommt nach der Zahlung). `zeigt` = false: Ereignis, das noch nichts verrät. */
+function ereignis(engine, event, data, opts, zeigt) {
+  if (inDerZahlung.getStore()) return false;
+  if (!laufende(engine)) {
+    const b = zeigt ? offener(engine) : null;
+    if (!b || !darf(engine, b)) return false;
+    zahlen(engine, b);
+  }
+  if (!laufende(engine)) return false;
+  engine._gewirktLaeuft.schlange.push([event, data, opts]);
+  return true;
+}
+
+/** Nach dem `onPlay`: wer bezahlt hat, kann die Karte nicht mehr zurücknehmen — ein später Abbruch lässt nur den restlichen Effekt aus. */
+async function nachOnPlay(engine, b) {
+  if (!b) return;
+  if (b.zustand === 'laeuft') await b.laeuft;
+  if (b.zustand === 'bezahlt' && engine.gs._spellCancelled && !engine.gs._spellNegatedByEffect) engine.gs._spellCancelled = false;
+}
+
+/** Hook des Heroes (Karte aufgelöst oder verhindert): `true` = der Preis ist über seinen Beleg bezahlt. */
+async function einloesen(engine, ctx) {
+  const hero = ctx.attachedHero, l = belege(engine);
+  for (let i = l.length - 1; i >= 0; i--) {
+    const b = l[i];
+    if (b.hero !== hero || !imLauf(engine, b)) continue;
+    if (b.cardName !== ctx.spellName && b.cardName !== 'Chaos Magic') continue;   // Chaos Magic IST der Spell geworden, der sich jetzt meldet
+    streichen(engine, b);
+    await zahlen(engine, b);
+    return b.zustand === 'bezahlt';
+  }
+  return false;
+}
+
+/** Ende des Wirkwegs (immer, auch nach Fehler oder Abbruch): nichts bleibt stehen. */
+function ende(engine, b) { if (b) streichen(engine, b); }
+
+module.exports = { beginnen, bereit, sofort, jetzt, vorFrage, ereignis, nachOnPlay, einloesen, ende, laufende };

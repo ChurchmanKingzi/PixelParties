@@ -5,6 +5,7 @@
 // ═══════════════════════════════════════════════════════════════════
 
 const { v4: uuidv4 } = require('uuid');
+const gewirktPreis = require('./_gewirkt-preis-shared');   // Santa Klaus: Preis einer Attack/eines Spells, fällig bevor sie auflöst
 const { SPEED, HOOKS, PHASES, PHASE_NAMES, ZONES, STATUS_EFFECTS, getNegativeStatuses, BUFF_EFFECTS, hasCardType, hasSpellSchool, isArtifactCreature, istSurpriseKreatur, hasNumericCreatureLevel, POISON_BASE_DAMAGE, BURN_BASE_DAMAGE, baseCardName, BLIND_STATUSES, getCleansableStatuses, kontrollRechteVon, zeitweiseUebernommen, KONTROLL_RECHTE, heroCanBeEquipped, grundZonen, frostStumm, getrageneStatus } = require('./_hooks');
 /** Zonen, in denen eine Karte „auf dem Brett" liegt (nicht Hand, Deck, Ablage, gelöscht, Coolness Stack …). */
 const ZONES_AUF_DEM_BRETT = new Set([ZONES.ABILITY, ZONES.SUPPORT, ZONES.SURPRISE, ZONES.AREA, ZONES.HERO, ZONES.HERO_OVERLAY, ZONES.PERMANENT]);
@@ -3616,6 +3617,18 @@ class GameEngine {
   }
 
   async runHooks(hookName, hookCtx = {}) {
+    if (this._gewirktLaeuft) await gewirktPreis.laufende(this);   // Santa Klaus übergibt gerade: die Karte wartet
+    if (hookName === 'onPlay' && this._innereGuesse?.length) {     // Learning, Chaos Magic, Magic Mirror …: Preis des inneren Spells
+      const g = this._innereGuesse.at(-1);
+      if (g.cardName === hookCtx.cardName && !g.gefragt) {
+        g.gefragt = true;
+        g.beleg = g.wirdZurKarte ? null : await gewirktPreis.beginnen(this, { ...g, cardType: this._getCardDB()[g.cardName]?.cardType });
+        await gewirktPreis.bereit(this, g.beleg);
+        const r = await this.runHooks(hookName, hookCtx);
+        await gewirktPreis.nachOnPlay(this, g.beleg);
+        return r;
+      }
+    }
     if (hookName === 'onCardLeaveZone' && !hookCtx._isMove && hookCtx.leavingCard) delete hookCtx.leavingCard._angekommen;   // `_neuGekommen`
     if (hookName === 'onTakeControl' || hookName === 'onControlReturned') {
       this.gebundeneAbgleichen();   // Puppets und Bakhms verdeckte Surprises wechseln mit ihrem Hero, bevor jemand zuhört
@@ -34109,6 +34122,7 @@ this._deathWatch = (this._deathWatchStack || []).length
           divinityNoetig: !opts.ohneWisdom && this.divinityNoetig(playerIdx, wirkerSeite, heroIdx, cardData, fromZone === 'hand' && pool === ps.hand ? { handIdx: poolIndex } : {}) };   // Pharaoh; `ohneWisdom` = regardless of its level
       } catch { /* ohne Merkzettel: Fallback über effectiveCardLevel */ }
     }
+    let _preis = null;   // `_gewirkt-preis-shared.js`
     const _rabattBeleg = this.verbrauchNaechsterSpellRabatt(playerIdx, cardData);   // Wendy: auch ein Sofort-Guss ist „the next Spell you use" (Abbruch gibt ihn unten zurück)
     try {
       // ★ v1323 (Tester-Befund 23.9.: Yukana + Supply Chain zog nur bis 6):
@@ -34118,6 +34132,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // (Learning im Zweitguss) wird danach wiederhergestellt.
       // Aktivierungskosten (Eraser Beam: 3 Pollution Tokens) — wie im
       // regulaeren Zauber-Weg VOR der Aufloesung.
+      _preis = await gewirktPreis.beginnen(this, { cardName, cardType: cardData.cardType, pi: playerIdx, seite: wirkerSeite, heroIdx });   // Santa Klaus: seine zwei Handkarten wählen
       if (cardData.cardType === 'Spell') {
         const _kostenScript = loadCardEffect(cardName);
         if (_kostenScript?.payActivationCost) {
@@ -34150,7 +34165,9 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (_kettenNegiert) {
         // in der Kette negiert: der Rumpf läuft nie
       } else {
+        await gewirktPreis.bereit(this, _preis);
         await _pfeilGuss.rumpf(_onPlay);
+        await gewirktPreis.nachOnPlay(this, _preis);
       }
       // Pfeile, die in DIESEM Kettenfenster einer Attack scharf wurden (Magic Topaz, Angelfeather Arrow …), gelten nur für sie (wie am Ende von `doPlaySpell`).
       if (cardData.cardType === 'Attack' && _pfeileVorher === 0 && ((hero._armedArrows || []).length > 0 || _pfeilGuss.neuePfeile())) await require('./_arrows-shared').clearArmedArrows(this, playerIdx);
@@ -34203,6 +34220,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       delete this.gs._spellNegatedByEffect;
       delete this.gs._negationWhole;
     } finally {
+      gewirktPreis.ende(this, _preis);
       if (_gewirkteVorher === undefined) delete this.gs._gewirkteStufe; else this.gs._gewirkteStufe = _gewirkteVorher;
       _bezahlungZurueck();
       if (_wirkerVorher === undefined) delete this.gs._wirkerSeite; else this.gs._wirkerSeite = _wirkerVorher;
@@ -34445,6 +34463,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gestaltVorher = gs._kartenGestalt;   // „becomes the revealed Spell": der laufende Wurf heißt jetzt so (`laufenderWurf`, Cheering Rabbit)
     if (wirdZurKarte) gs._kartenGestalt = { tiefe: (gs._resolvingPlayStack || []).length, name: cardName };
     let offen = true, behalten = false;
+    const guss = { cardName, pi: playerIdx, seite: heroOwner, heroIdx, wirdZurKarte, gefragt: false, beleg: null };   // Preis des Heroes (Santa Klaus), gefragt vor dem `onPlay`
+    (this._innereGuesse || (this._innereGuesse = [])).push(guss);
     const austragen = (inst) => { if (behalten) this.zauberWirktAusDerAblage(inst); else this._untrackCard(inst.id); };
     return {
       austragen,
@@ -34460,6 +34480,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         const verbleib = verbleibRahmen.ende();
         if (!offen) return verbleib;
         offen = false;
+        this._innereGuesse.splice(this._innereGuesse.lastIndexOf(guss), 1);
+        gewirktPreis.ende(this, guss.beleg);
         if (gestaltVorher) gs._kartenGestalt = gestaltVorher; else delete gs._kartenGestalt;
         behalten = !abgebrochen && !!gs._spellKeepInstance;
         if (!zugendeVorher && (abgebrochen || gs.activePlayer !== playerIdx)) delete gs._spellEndsTurn;   // „end YOUR turn": im Zug des Gegners endet nichts
@@ -35646,6 +35668,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   _delay(ms) {
     if (this._aborted) return Promise.resolve();
     if (this._fastMode) return Promise.resolve();
+    const _zahlung = this._gewirktLaeuft && gewirktPreis.laufende(this);
+    if (_zahlung) return _zahlung.then(() => this._delay(ms));
     if (this._heinzLaser) ms = heinzLaser.wartezeit(this, ms);
     // Aufladen vor dem Dash (app-fx-68): das Ramm-Ereignis desselben Atemzugs hat dem Client `lade` ms Vorlauf gegeben, der Kontakt liegt also `lade` ms spaeter — die
     // naechste Wartezeit des Skripts (`_delay`, `rammeBisKontakt`) verlaengert sich um genau diese Zeit, damit Zonen-Animationen und Schaden weiter im Kontakt-Moment landen.
@@ -43717,6 +43741,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.gs._pendingCardReveal && playerIdx !== this.gs._pendingCardReveal.ownerIdx && !this._inMctsSim && !this._fastMode) this._firePendingCardReveal();
     // ★ W64b: Pflicht-Zielwahl (`cancellable: false`) des Besitzers = der Effekt hat begonnen → Auftritt VOR der Frage (s. `promptGeneric`).
     else if (this.gs._pendingCardReveal && playerIdx === this.gs._pendingCardReveal.ownerIdx && config.cancellable === false) this._auftrittSchritt('promptEffectTarget');
+    if (this._gewirktBelege?.length) await gewirktPreis.vorFrage(this, playerIdx, config.cancellable !== false);
     if (this.isCpuPlayer(playerIdx) || this._inMctsSim || this._fastMode) {
       await this._delay(50);
       const cpuPicked = await this._getCpuTargetResponse(_waehlbar, config, playerIdx);
@@ -47052,6 +47077,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (this.gs._pendingCardReveal && playerIdx !== this.gs._pendingCardReveal.ownerIdx && !this._inMctsSim && !this._fastMode) this._firePendingCardReveal();
     // ★ W64b: eine PFLICHTFRAGE an den Besitzer (ohne Abbruchknopf) gehört schon zum Effekt — hinter ihr gibt es keinen Rückweg mehr: der Auftritt kommt VOR der Frage.
     else if (this.gs._pendingCardReveal && playerIdx === this.gs._pendingCardReveal.ownerIdx && !promptData?.cancellable) this._auftrittSchritt('promptGeneric');
+    if (this._gewirktBelege?.length) await gewirktPreis.vorFrage(this, playerIdx, !!promptData?.cancellable);
     // CPU auto-response: resolve immediately without socket round-trip.
     // ALSO auto-resolve for non-CPU players during MCTS rollouts — the
     // socket is nulled out in fast mode, so the Promise path below would
@@ -51742,6 +51768,7 @@ this._deathWatch = (this._deathWatchStack || []).length
 
   async _reaktionGespielt(ownerIdx, cardName, cardType, extra = {}) {
     const negiert = await this._reaktionGespieltKern(ownerIdx, cardName, cardType, extra);
+    if (!negiert) await gewirktPreis.sofort(this, { cardName, cardType, pi: ownerIdx, seite: extra.casterSeite ?? ownerIdx, heroIdx: extra.casterIdx });   // Santa Klaus: übergeben, bevor sie auflöst
     // Ab hier löst die Reaction auf (Ende: `_rxAufgeloest` bzw. `_rxRahmenZu` des Fensters). Reaction-Creatures beschwören sich nur.
     if (!negiert && cardType !== 'Creature') {
       this._rxRahmenAuf(cardName, ownerIdx, { casterIdx: extra.casterIdx, seiten: [extra.casterSeite] });
@@ -57722,6 +57749,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Execute the surprise's effect (unless negated)
     let result = null;
     if (!surpriseNegated && !kostenOffen && script.onSurpriseActivate && inst) {
+      if (!isBakhmSlot) await gewirktPreis.sofort(this, { cardName, cardType: cardDataForCost?.cardType, pi: steuerer, seite: playerIdx, heroIdx });   // Santa Klaus
       // Brain Spider aus einem Bakhm-Slot: der Effekt sieht die Karte beim Anwender (`_leihSicht`), die Instanz bleibt an ihrem echten Platz.
       const _sicht = bakhmWirt ? this._leihSicht(inst, playerIdx, heroIdx) : inst;
       const ctx = this._createContext(_sicht, { sourceInfo });
@@ -58442,7 +58470,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (hatZiele) gs._spellDamageLog = this.neuesZielprotokoll(name, ziele.filter(Boolean).map(z => ({ ...z })));
     if (hatZiele && resolve) {   // für die gewählten Ziele lief das Zielfenster schon: der Status des Treffers (Hookshot, Elixir of Cold …) öffnet kein zweites
       const innen = resolve;
-      resolve = () => { for (const z of ziele) if (z?.type === 'hero') this._affectGesehen(z.owner, z.heroIdx, true); return innen(); };
+      resolve = async () => {
+        await gewirktPreis.sofort(this, { cardName: wirkName || name, cardType: 'Attack', pi, seite: Number.isInteger(heroOwner) ? heroOwner : pi, heroIdx });   // Santa Klaus
+        for (const z of ziele) if (z?.type === 'hero') this._affectGesehen(z.owner, z.heroIdx, true);
+        return innen();
+      };
     }
     let res;
     return this.mitAlsArtWurf({ name, pi, heroIdx, heroOwner }, async () => {   // Befund 30.11.: der laufende Wurf (`laufenderWurf`, Cheering Rabbit)
@@ -59930,6 +59962,9 @@ this._deathWatch = (this._deathWatchStack || []).length
 
         if (link.resolve) {
           try {
+            if (!link.isInitialCard && !link._zentral && !link.fromHero && !link.fromCreature) {
+              await gewirktPreis.sofort(this, { cardName: link.cardName, cardType: link.cardType, pi: link.owner, seite: link.heroOwner ?? link.owner, heroIdx: link.casterHeroIdx });
+            }
             // Wer gerade aufloest, ist der Negierer, falls das Glied
             // ein anderes negiert (`negateChainLink` liest das).
             const _vorherAufloeser = this._rxResolvingOwner;
@@ -72290,6 +72325,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Creatures are defeated" (siehe `_mitNiederlagenSammler`).
    */
   async processCreatureDamageBatch(entries) {
+    if (this._gewirktBelege?.length) await gewirktPreis.jetzt(this);
     for (const e of (entries || [])) {
       this._quelleStempeln(e?.source);
       if (e && this._istNurSchadenUmgeleitet(e.source, e.type)) e.nurUmgeleitet = true;   // nur der Schaden eines anderen Treffers (Mean Cute Cat, Brachion): diese Creature wurde nicht „hit"
@@ -75828,6 +75864,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   _broadcastEvent(event, data, opts) {
     if (this._aborted) return;
     if (this._fastMode) return; // Silent during MCTS simulations.
+    if (this._gewirktBelege?.length && gewirktPreis.ereignis(this, event, data, opts, !AUFTRITT_HALTE_EREIGNISSE.has(event))) return;   // erst der Preis (Santa Klaus), dann die Bilder der Karte
     if (event === 'summon_effect') data = this._auftrittStempeln(data);
     if (this._heinzLaser && heinzLaser.schluckt(this, event, data)) return;   // Bilder der Attack entfallen, Mecha Pilot Heinz schießt seinen Laser
     data = this._rarityMitEreignis(event, data);   // Rarity der fliegenden/aufgedeckten Karte mitgeben (Identitaetsverfolgung, _rarity-track.js)
@@ -77707,8 +77744,10 @@ const AUFTRITT_SCHRITT_PRIMITIVE = new Set(['addHeroStatus', 'removeHeroStatus',
 for (const _name of Object.getOwnPropertyNames(GameEngine.prototype)) {
   const _orig = GameEngine.prototype[_name];
   if (!(/^action[A-Z]/.test(_name) || AUFTRITT_SCHRITT_PRIMITIVE.has(_name)) || typeof _orig !== 'function') continue;
+  const _wartet = _orig.constructor.name === 'AsyncFunction';   // Santa Klaus: der Schritt wartet, bis der Preis übergeben ist (synchrone Primitive können nicht warten)
   GameEngine.prototype[_name] = { [_name](...args) {
     if (this.gs && this.gs._pendingCardReveal) this._auftrittSchritt(_name);
+    if (_wartet && this._gewirktBelege?.length) return gewirktPreis.jetzt(this).then(() => _orig.apply(this, args));
     return _orig.apply(this, args);
   } }[_name];
 }
