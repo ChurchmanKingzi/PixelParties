@@ -17,8 +17,19 @@ def add(b,a,t,g):
     n=min(len(a),N-i); b[i:i+n]+=a[:n]*g
 def boom(f0=95,f1=32,d=1.3):
     t=np.arange(int(d*SR))/SR; f=f1+(f0-f1)*np.exp(-t*9); s=np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t*3.6); s=np.round(s*20)/20; return np.repeat(s[:,None],2,1).astype('f4')
+# Stimmen der Kampagnenfiguren (public/academy/voices.js, `play`): kurze Chiptune-Blips je Silbe; `summen` = Biene (Sägezahn mit Flattern, an- und abschwellend)
+LEVEL={'sq50':.075,'sq25':.125,'sq12':.19,'tri':.13,'saw':.125}
+def blip(s):
+    f=s['f']*2**(s['semi']/12); d=s['d']/1000; t=np.arange(int((d+.01)*SR))/SR; fr=f*2**(np.minimum(t/d,1)*s['g']/12); ph=np.cumsum(fr)/SR; duty={'sq50':.5,'sq25':.25,'sq12':.125}.get(s['w'])
+    if duty: a=sum(2/(k*np.pi)*np.sin(np.pi*k*duty)*np.sin(2*np.pi*k*ph) for k in range(1,48) if k*f<16000)
+    elif s['w']=='tri': a=2*np.abs(2*(ph%1)-1)-1
+    else: a=2*(ph%1)-1
+    e=np.interp(t,[0,.004,d*.55,d],[0,1,1,0]); return np.repeat((a*e*LEVEL.get(s['w'],.1)*s['v']*s['loud']*max(.85,min(1.4,(200/f)**.3)))[:,None],2,1).astype('f4')
+def summen(s):
+    d=s['dur']/1000; t=np.arange(int(d*SR))/SR; f=205*s['rate']*(1+.035*np.sin(2*np.pi*5.3*t)+.02*np.sin(2*np.pi*11*t)); ph=np.cumsum(f)/SR; a=np.round((2*(ph%1)-1)*7)/7*(.72+.28*np.sin(2*np.pi*27*t)); a=np.convolve(a,np.ones(9)/9,'same'); return np.repeat((a*.1*np.sin(np.pi*np.minimum(t/d,1))**.6)[:,None],2,1).astype('f4')
 last={}; miss=set(); k=0; B=boom(); bl=-9
 for s in sorted(snd,key=lambda s:s['t']):
+    if s['src'] in('stimme','summen'): add(fx,blip(s) if s['src']=='stimme' else summen(s),s['t']/1000,s['vol']*(1.5 if s['src']=='stimme' else 1)); k+=1; continue
     if s['src']=='spiel' and s['n'] in('ui_click','ui_prompt_open','turn_start'): continue
     if s['n']=='doom_tick': s['vol']*=.4
     if s['n'] in('draw','discard') and s['src']=='spiel': s['vol']*=.7
