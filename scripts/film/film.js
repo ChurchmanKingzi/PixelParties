@@ -7,6 +7,8 @@
 //   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (3½ min Film auf 4 Kernen: ~50 min)
 //   node scripts/film/film.js fertig [--nurweb 1]     nur Ton neu mischen und MP4 schreiben (Bilder vom letzten Lauf); --nurweb: nur die 95-MB-Fassung; --crf 21: große Fassung kleiner
 //   node scripts/film/film.js thumbnail                Vorschaubild 1920×1080 (thumbnail.png) nach partien/<name>/thumbnail.js, z. B. für YouTube (unter 2 MB; Ecke unten rechts frei lassen)
+//   FILM_HOCH=1 node scripts/film/film.js bilder|film  Hochkant-Fassung (1080×1920, TikTok/Reels) aus derselben Aufnahme und demselben Drehbuch, eigener FILM_DIR nötig. Quadratisches Spielfenster, darüber Namen/Gold/Zug, darunter die Erklärung
+//                                                      (`hochBild` in buehne/regie.js). Im Drehbuch zählt dann SL…SR statt 0…W als sichtbare Breite; `HOCH_DEKO` und `T.voll` malen Landschaft und Abspann (Vorlage: partien/mary-luna)
 //   node scripts/film/film.js roh                      dieselbe Partie ohne Regie: das Spiel, wie es im Browser aussieht
 //
 // Aufbau

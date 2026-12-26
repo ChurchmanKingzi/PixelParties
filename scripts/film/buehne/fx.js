@@ -1,6 +1,7 @@
 'use strict';
 // Pixel-FX-Bibliothek des Films. Alles auf 640×360-Zellen (3 px), Palette des Spiels, Dithering statt Alpha.
-const W = 640, H = 360, BAR = 36;
+const HOCH = document.documentElement.className === 'hoch';   // Hochkant-Fassung: sichtbar sind nur die Spalten SL bis SR des 640×360-Bilds, dafür ohne Balken über die volle Höhe
+const W = 640, H = 360, BAR = HOCH ? 0 : 36, SL = HOCH ? 140 : 0, SR = HOCH ? 500 : 640, HB = HOCH ? 540 : 960 /* halbe Bildbreite in Bildpunkten */;
 let PAL = [], SEED = 77;
 const R = () => { SEED |= 0; SEED = SEED + 0x6D2B79F5 | 0; let t = Math.imul(SEED ^ SEED >>> 15, 1 | SEED); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const rr = (a, b) => a + (b - a) * R(), ri = (a, b) => Math.floor(rr(a, b + 1)), pick = a => a[Math.floor(R() * a.length)], cl = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), lerp = (a, b, t) => a + (b - a) * t;
