@@ -44,6 +44,16 @@ function cardinalNameImmun(engine, inst) {
 }
 
 /**
+ * Spielgestalter-Entscheidung 27.12.2026: Slippery Skates und Slippery Ice dürfen Cardinal Beasts trotz „unaffected by all cards and effects" verschieben — nur so
+ * verteilt eine Beato ihre vier Beasts auf mehrere Heroes (sie hat drei Support Zones). Gilt nur für das EIGENE Beast; jede andere Immunität bleibt, auch gegen
+ * andere Versetzer (Guard Change, Slippery Pengu …).
+ */
+const RUTSCHEN = new Set(['Slippery Skates', 'Slippery Ice']);
+function beastDarfRutschen(engine, inst, quelle, quellBesitzer) {
+  return RUTSCHEN.has(quelle) && isCardinalBeastByName(inst?.name) && quellBesitzer != null && quellBesitzer === (inst.controller ?? inst.owner);
+}
+
+/**
  * Set immune flag on the Cardinal Beast creature instance.
  */
 function _setCardinalImmune(ctx) {
@@ -125,4 +135,4 @@ async function _checkCardinalWin(ctx) {
   }
 }
 
-module.exports = { _setCardinalImmune, _checkCardinalWin, cardinalSiegHooks, CARDINAL_NAMES, CARDINAL_NAMES_SET, isCardinalBeastByName, cardinalNameImmun };
+module.exports = { _setCardinalImmune, _checkCardinalWin, cardinalSiegHooks, CARDINAL_NAMES, CARDINAL_NAMES_SET, isCardinalBeastByName, cardinalNameImmun, beastDarfRutschen };

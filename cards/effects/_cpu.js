@@ -2406,16 +2406,18 @@ async function activateEquipEffects(engine, helpers) {
         const ctx = engine._createContext(inst, { event: 'canEquipEffectCheck' });
         if (!script.canActivateEquipEffect(ctx)) continue;
       }
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'ausruestungsEffekt', cardName: inst.name, heroIdx: inst.heroIdx, inst })) continue;
       pick = { instId: inst.id, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, name: inst.name };
       break;
     }
     if (!pick) return;
+    const lpEquip = Leitplanken.vorrang(engine, cpuIdx, { art: 'ausruestungsEffekt', cardName: pick.name, heroIdx: pick.heroIdx }) > 0;
     // Per-card CPU activation guard: lets the card itself defer proactive
     // activation based on current board context (e.g. Skates declining to
     // clog up summoner zones during MP1 / Action Phase). Guarded with try
     // so a buggy script can't hang the turn.
     const pickScript = loadCardEffect(pick.name);
-    if (typeof pickScript?.cpuCanActivateEquip === 'function') {
+    if (!lpEquip && typeof pickScript?.cpuCanActivateEquip === 'function') {
       let ok = true;
       try { ok = !!pickScript.cpuCanActivateEquip(engine, cpuIdx, pick.heroIdx, pick.zoneSlot); }
       catch { ok = true; }
@@ -2432,7 +2434,7 @@ async function activateEquipEffects(engine, helpers) {
     // an eval-invisible delta; `evaluateThroughTurnEnd` opts the gate
     // into a rest-of-turn rollout for cards whose value only manifests
     // later this turn.
-    const equipAlwaysCommit = !!pickScript?.cpuMeta?.alwaysCommit;
+    const equipAlwaysCommit = lpEquip || !!pickScript?.cpuMeta?.alwaysCommit;
     const equipEvalThroughTurnEnd = !!pickScript?.cpuMeta?.evaluateThroughTurnEnd;
     const committed = await mctsGatedActivation(engine, helpers, `equip-effect ${pick.name}`,
       () => helpers.doActivateEquipEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot, heroOwner: pick.owner }),

@@ -19028,6 +19028,10 @@ wessen Effekt sie sind."
   `_heroStatusRemovalBlocked`.
 * **Guard Change / Slippery Ice:** Kreaturen mit „unaffected by all
   Spells" lassen sich nicht versetzen (bestätigt, seit PR 932).
+* **Cardinal Beasts (Spielgestalter 27.12.2026):** Slippery Skates und Slippery Ice
+  dürfen das EIGENE Cardinal Beast trotz „unaffected by all cards and effects"
+  verschieben (`beastDarfRutschen`, `_cardinal-shared.js`) — die einzige Ausnahme;
+  Guard Change, Slippery Pengu und alle anderen prallen weiter ab.
 * **Mystery Box: jedes Löschen aus dem eigenen Deck** zählt.
   `engine.meldeDeckGeloescht(pi, namen, { source })` meldet es als
   `onMill` mit `deleteMode: true` — automatisch in
