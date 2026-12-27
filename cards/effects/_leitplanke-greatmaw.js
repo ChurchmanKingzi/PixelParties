@@ -258,7 +258,7 @@ function antwort(engine, pi, pd) {
     const x = nachWert(engine, pi, pd.eligibleIndices)[0];
     return x && x.w < TAUSCH ? { cardName: x.n, handIndex: x.i } : { cancelled: true };
   }
-  if (t === 'forceDiscard' && (/^Wheels/.test(titel) || /^Hand/.test(titel))) {
+  if (t === 'forceDiscard') {
     const x = nachWert(engine, pi, pd.eligibleIndices)[0];
     return x ? { cardName: x.n, handIndex: x.i } : undefined;
   }

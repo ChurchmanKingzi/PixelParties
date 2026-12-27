@@ -100,3 +100,8 @@ test('Ein gerade gelegter Shark schläft noch: Infected wartet nicht auf ihn', (
   e.gs.players[0].heroes[Z].statuses.stunned = { duration: 1 };
   assert.equal(effekt(e, INF), true, 'für 40 Attack wird nichts geopfert');
 });
+
+test('Erzwungener Abwurf trifft Reservekarten, nicht Wheels', () => {
+  const hand = ['Wheels', INF, 'Tea'];
+  assert.equal(LP.antwort(neu({ hand }), 0, { type: 'forceDiscard', title: 'Strong Ox Headbutt', eligibleIndices: [0, 1, 2] }).cardName, 'Tea');
+});
