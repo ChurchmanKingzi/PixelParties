@@ -104,7 +104,7 @@ function schadenWert(s, i, d) {
   if (g.hp <= d) return g.w * (eff * 0.6 + 95) + (s.g.filter(x => x.hp > 0).length === 1 ? 5000 : 0);
   return g.w * eff * (0.5 + 0.2 * (1 - Math.min(1, (g.hp - eff) / 400)));
 }
-function schaden(s, i, d) { s.v += schadenWert(s, i, d); if (!s.g[i].zu) s.g[i].hp = Math.max(0, s.g[i].hp - d); }
+function schaden(s, i, d) { s.v += schadenWert(s, i, d); if (!s.g[i].zu) s.g[i].hp = Math.max(0, s.g[i].hp - d); }   // engine-direkt-ok: Rechnung am Abbild des Planers, kein Hero des Spiels
 
 /** Whoolmoth: der Hero gegenüber oder eine Creature in dessen Spalte. → { v, oc? } */
 function whoolWahl(s, i) {
