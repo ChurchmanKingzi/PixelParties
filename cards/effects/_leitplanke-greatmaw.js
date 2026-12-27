@@ -18,7 +18,7 @@ const { hasCardType } = require('./_hooks');
 
 const ZIRA = 'Nero Zira, the Mastermind';
 const INFECTED = 'Infected Greatmaw', SHARK = 'Greatmaw Shark', REMORA = 'Greatmaw Remora', CHOIR = 'Harpyformer Choir', SKA = 'Ska Harpyformer', CAMEL = 'Pure Advantage Camel';
-const DAGGER = 'Sacrificial Dagger', STANDARD = 'Field Standard', ANKH = 'Golden Ankh', FIST = 'Rocket Fist', CHEESE = 'Cute Cheese', WHEELS = 'Wheels', MAGPOTION = 'Magnetic Potion', QUICKNESS = 'Elixir of Quickness';
+const DAGGER = 'Sacrificial Dagger', STANDARD = 'Field Standard', ANKH = 'Golden Ankh', FIST = 'Rocket Fist', CHEESE = 'Cute Cheese', WHEELS = 'Wheels', MAGPOTION = 'Magnetic Potion', QUICKNESS = 'Elixir of Quickness', GLOVE = 'Magnetic Glove', JOURNAL = 'Alchemic Journal';
 const SM = 'Summoning Magic', PERF = 'Performance', LEAD = 'Leadership', INVENTING = 'Inventing', RESUS = 'Resuscitation Potion', YEET = 'The Yeeting', TEA = 'Tea', IDOL = 'Deepsea Idol', GIFT = 'Divine Gift of the Guardian';
 const MAIN1 = 2, MAIN2 = 4;
 const DECK_RESERVE = 10;
@@ -153,6 +153,7 @@ function behalten(engine, pi, n) {
     case CHEESE: return 72 - 30 * (da - 1);
     case QUICKNESS: return 90;
     case MAGPOTION: return 80;
+    case GLOVE: case JOURNAL: return 76 - 30 * (da - 1);
     case SM: return 48 - 14 * (da - 1);
     case LEAD: return 50 - 16 * (da - 1);
     case PERF: return 44 - 14 * (da - 1);
@@ -233,7 +234,7 @@ function vorrang(engine, pi, a) {
     }
     case 'artefakt':
       if (n === DAGGER) return lebt(zira(engine, pi)) ? 9 : 0;
-      if (n === CHEESE) return 8;
+      if (n === CHEESE || n === GLOVE || n === JOURNAL) return 8;
       if (n === WHEELS) return 7;
       if (n === ANKH) return ankhLohnt(engine, pi) ? 6 : 0;
       return n === STANDARD && standardLohnt(engine, pi) ? 5 : 0;
@@ -245,7 +246,7 @@ function vorrang(engine, pi, a) {
 
 function antwort(engine, pi, pd) {
   const t = pd?.type, titel = pd?.title || '';
-  if (t === 'cardGallery' && (titel === CHEESE || titel === MAGPOTION)) {
+  if (t === 'cardGallery' && [CHEESE, GLOVE, MAGPOTION].includes(titel)) {
     const c = [...(pd.cards || [])].sort((x, y) => bedarf(engine, pi, y.name) - bedarf(engine, pi, x.name))[0];
     return c ? { cardName: c.name, ...(c.source ? { source: c.source } : {}) } : undefined;
   }
