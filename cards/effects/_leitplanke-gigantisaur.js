@@ -206,6 +206,11 @@ function veto(engine, pi, a) {
       if (n === PIER) return (engine.gs.areaZones?.[pi] || []).length > 0;
       if (n === STEROIDS) return !steroidsLohnt(engine, pi);
       return false;
+    case 'faehigkeit': {   // Training an einem angeschlagenen Hero, wenn nur noch Performance zu holen wäre
+      if (n !== TRAINING || vertraegtPerf(engine, pi, a.heroIdx)) return false;
+      const quelle = stufe(engine, pi, a.heroIdx, TRAINING) >= 2 ? [...H, ...deck(engine, pi)] : H;
+      return !quelle.some(c => c !== PERF && istAbility(engine, c) && kannAnlegen(engine, pi, c, a.heroIdx));
+    }
     case 'areaEffekt': return n === PIER && (zieherOffen(engine, pi) || pierKarten(engine, pi) < 1);
     case 'kreaturEffekt':
       if (n === SPINOR) return !(engine.gs.players[engine.opponentOf(pi)].heroes || []).some(h => lebt(h) && h.hp <= 50 * H.length);

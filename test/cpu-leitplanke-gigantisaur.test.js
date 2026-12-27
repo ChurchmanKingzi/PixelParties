@@ -108,3 +108,12 @@ test('Abwerfen: Doppelte und schon Entbehrliches zuerst, Trex und die erste Chim
   assert.equal(LP.mulligan(e, 0, [TRI, CHI, 'Juice']), 'mulligan');
   assert.equal(LP.mulligan(e, 0, [TRI, SM]), undefined);
 });
+
+test('Training besiegt den eigenen Hero nicht mit Performance (für jedes Deck)', () => {
+  const T = require('../cards/effects/training');
+  const e = neu({ hp: [550, 400, 50] }), pd = (karten) => ({ type: 'abilityAttach', title: 'Training', ownerIdx: 0, heroIdx: A, eligibleCards: karten, canFinish: true });
+  assert.deepEqual(T.cpuResponse(e, 'generic', pd(['Performance'])), { finished: true });
+  assert.equal(T.cpuResponse(e, 'generic', pd(['Performance', 'Fighting'])).cardName, 'Fighting');
+  assert.equal(T.cpuResponse(neu(), 'generic', pd(['Performance'])).cardName, 'Performance');
+  assert.equal(LP.veto(neu({ hp: [550, 400, 50], hand: ['Performance'] }), 0, { art: 'faehigkeit', cardName: 'Training', heroIdx: A }), true);
+});
