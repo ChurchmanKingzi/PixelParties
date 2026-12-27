@@ -74,6 +74,7 @@ function triff(hps, d, ausser = -1) {
 
 // ── Opfer-Planer ─────────────────────────────────────────────────────────────
 
+/** Das Abbild des Planers: `vorrat` = Handkarten je Name (reine Zählung, nie die echte Hand). */
 function lage(engine, pi) {
   const gs = engine.gs, ps = spieler(engine, pi), t = gs.turn, u = gs.hoptUsed || {}, geschuetzt = gs.firstTurnProtectedPlayer === engine.opponentOf(pi);
   let darf = null; try { darf = new Set(engine.getSacrificableCreatures(pi).map(c => c.inst.id)); } catch { /* alle */ }
@@ -86,14 +87,14 @@ function lage(engine, pi) {
   const arrived = new Set([...CYCLING_DEMON_NAMES].filter(n => { try { return !!engine._eintrittsLimitErreicht?.(n, pi); } catch { return false; } }));
   const occ = u[`free-ability:${OCC}:${pi}`] === t ? { l: 0, h: -1, a: false } : [0, 1, 2].filter(i => handelt(ps.heroes?.[i])).map(i => ({ l: stufe(engine, pi, i, OCC), h: i, a: ps.heroes[i].name === ASRIEL })).sort((a, b) => b.l * 10 + b.a - a.l * 10 - a.a)[0] || { l: 0, h: -1, a: false };
   return {
-    cr, hand: zaehle(hand(engine, pi)), dk: zaehle(deck(engine, pi)), fbAblage: anzahl(ps.discardPile, FIREBALL), opfer: ps._creaturesSacrificedThisTurn || 0, arrived, occ,
+    cr, vorrat: zaehle(hand(engine, pi)), dk: zaehle(deck(engine, pi)), fbAblage: anzahl(ps.discardPile, FIREBALL), opfer: ps._creaturesSacrificedThisTurn || 0, arrived, occ,
     cala: heldFrei(engine, pi, CALA) ? idx(engine, pi, CALA) : -1, sm: [0, 1, 2].map(i => (handelt(ps.heroes?.[i]) && !ps.heroes[i].statuses?.bound ? stufe(engine, pi, i, SM) : -1)), frei: [0, 1, 2].map(i => freie(engine, pi, i)),
     temple: templeLiegt(engine, pi), akt: aktionFrei(engine, pi), hps: engine.heroesControlledBy(engine.opponentOf(pi)).map(x => (geschuetzt || !lebt(x.hero) || x.hero.statuses?.immune ? 0 : x.hero.hp)), v: 0, erst: null,
   };
 }
 /** Restliche Schüsse eines Ruin Mourners in diesem Zug (höchstens vier). */
 const mournerRest = (engine, inst) => { try { return usesLeft(inst, engine.gs, { key: 'ruinBurn', max: 4 }); } catch { return 4; } };
-const klon = (s) => ({ ...s, cr: s.cr.map(c => ({ ...c })), hand: { ...s.hand }, dk: { ...s.dk }, arrived: new Set(s.arrived), occ: { ...s.occ }, sm: s.sm, frei: s.frei.slice(), hps: s.hps.slice() });
+const klon = (s) => ({ ...s, cr: s.cr.map(c => ({ ...c })), vorrat: { ...s.vorrat }, dk: { ...s.dk }, arrived: new Set(s.arrived), occ: { ...s.occ }, sm: s.sm, frei: s.frei.slice(), hps: s.hps.slice() });
 const lege = (s, n, h, mehr = {}) => { s.frei[h]--; s.cr.push({ id: `neu${s.cr.length}`, n, h, alt: false, opferbar: true, stumm: false, wach: false, schuss: n === MOURNER ? 4 : 0, zieht: n === CANNIBAL, ...mehr }); };
 
 /** Darf `c` für `quelle` geopfert werden? Frisches nur mit Asriels Occultism; Cannon Fodder für jeden Chaorc. */
@@ -104,9 +105,9 @@ function opfere(s, c, q) {
   s.opfer++;
   if (s.temple) s.v += 21;
   if (s.hps.some(h => h > 0)) for (const m of s.cr) if (m.schuss > 0 && m !== c) { m.schuss--; s.v += triff(s.hps, 80).v; }
-  for (const f of s.cr) if (f.n === FBALLER && !f.stumm && f !== c && !(q.q === 'fb' && q.id === f.id) && ((s.dk[FIREBALL] || 0) + s.fbAblage) > 0) { if (s.dk[FIREBALL]) s.dk[FIREBALL]--; else s.fbAblage--; s.hand[FIREBALL] = (s.hand[FIREBALL] || 0) + 1; s.v += 14; }
+  for (const f of s.cr) if (f.n === FBALLER && !f.stumm && f !== c && !(q.q === 'fb' && q.id === f.id) && ((s.dk[FIREBALL] || 0) + s.fbAblage) > 0) { if (s.dk[FIREBALL]) s.dk[FIREBALL]--; else s.fbAblage--; s.vorrat[FIREBALL] = (s.vorrat[FIREBALL] || 0) + 1; s.v += 14; }
   for (const k of s.cr) if (k.zieht && k !== c) { k.zieht = false; s.v += 18; }
-  if (!c) { s.hand[CHOSEN]--; s.v += 5; return; }                                                            // die Karte ist weg, die neue gezogen
+  if (!c) { s.vorrat[CHOSEN]--; s.v += 5; return; }                                                            // die Karte ist weg, die neue gezogen
   if (c.n === CHOSEN) s.v += 20;
   s.v -= koerper(c.n);
   s.cr = s.cr.filter(x => x !== c); s.frei[c.h]++;
@@ -114,12 +115,12 @@ function opfere(s, c, q) {
   if (nach && s.dk[nach] > 0 && !s.arrived.has(nach)) {
     s.dk[nach]--; s.arrived.add(nach); lege(s, nach, c.h); s.v += koerper(nach) + (BONUS[nach] || 0);
     if (nach === INFERNOUS && s.hps.some(h => h > 0)) s.v += triff(s.hps, 150).v;
-  } else if (s.hand[CANNIBAL] > 0 && s.sm[c.h] >= 1 && q.q !== 'susp') { s.hand[CANNIBAL]--; lege(s, CANNIBAL, c.h); s.v += 14; }
+  } else if (s.vorrat[CANNIBAL] > 0 && s.sm[c.h] >= 1 && q.q !== 'susp') { s.vorrat[CANNIBAL]--; lege(s, CANNIBAL, c.h); s.v += 14; }
 }
 /** Welche Chaorcs holt Calamitusk? Die drei besten Möglichkeiten. */
 function calaWahl(s, engine, ohne) {
   const l = [];
-  for (const [q, abzug] of [['dk', 0], ['hand', 14]]) for (const n of Object.keys(s[q])) {
+  for (const [q, abzug] of [['dk', 0], ['vorrat', 14]]) for (const n of Object.keys(s[q])) {
     if (!(s[q][n] > 0) || n === ohne || !istChaorc(engine, n) || !istCreature(engine, n)) continue;
     const st = n === MOURNER ? 4 - s.opfer : n === WARG ? 2 : 1;
     if (st - 1 > Math.max(0, s.sm[s.calaH])) continue;
@@ -134,15 +135,15 @@ function folgen(s, engine) {
   const lebtZiel = s.hps.some(h => h > 0);
   if (s.occ.l > 0 && lebtZiel) quellen.push({ q: 'occ' });
   if (s.cala >= 0) quellen.push({ q: 'cala' });
-  for (const c of s.cr) { if (c.wach && c.n === FBALLER && s.hand[FIREBALL] > 0 && lebtZiel) quellen.push({ q: 'fb', id: c.id }); if (c.wach && c.n === GRILL) quellen.push({ q: 'grill', id: c.id }); }
+  for (const c of s.cr) { if (c.wach && c.n === FBALLER && s.vorrat[FIREBALL] > 0 && lebtZiel) quellen.push({ q: 'fb', id: c.id }); if (c.wach && c.n === GRILL) quellen.push({ q: 'grill', id: c.id }); }
   const beschwoerer = s.sm.some(x => x >= 1);
-  if (s.hand[GUARD] > 0 && beschwoerer) quellen.push({ q: 'guard' });
-  if (s.hand[SUSP] > 0) quellen.push({ q: 'susp' });
-  if (s.hand[TEMPLE] > 0 && !s.temple && beschwoerer) quellen.push({ q: 'temple' });
+  if (s.vorrat[GUARD] > 0 && beschwoerer) quellen.push({ q: 'guard' });
+  if (s.vorrat[SUSP] > 0) quellen.push({ q: 'susp' });
+  if (s.vorrat[TEMPLE] > 0 && !s.temple && beschwoerer) quellen.push({ q: 'temple' });
   for (const q of quellen) {
     const l = s.cr.filter(c => taugt(s, c, q) && c.id !== (q.q === 'fb' ? q.id : null)), gesehen = new Set();
     const wahl = l.filter(c => { const k = `${c.n}|${c.h}|${c.alt}|${c.wach}`; if (gesehen.has(k)) return false; gesehen.add(k); return true; });
-    if (l.length && s.hand[CHOSEN] > 0 && q.q !== 'susp') wahl.push(null);
+    if (l.length && s.vorrat[CHOSEN] > 0 && q.q !== 'susp') wahl.push(null);
     for (const c of wahl) {
       const basis = () => { const k = klon(s); k.calaH = s.cala; return [k, c && k.cr.find(x => x.id === c.id)]; };
       const fertig = (k, mehr = {}) => { if (!k.erst) k.erst = { q: q.q, id: q.id, opfer: c ? c.id : 'hand', ...mehr }; out.push(k); };
@@ -153,13 +154,13 @@ function folgen(s, engine) {
         continue;
       }
       const [k, kc] = basis();
-      if (q.q === 'susp') { if (k.sm[c.h] < 1) continue; k.hand[SUSP]--; opfere(k, kc, q); if (k.frei[c.h] < 1) continue; lege(k, SUSP, c.h); k.v += 40; }
+      if (q.q === 'susp') { if (k.sm[c.h] < 1) continue; k.vorrat[SUSP]--; opfere(k, kc, q); if (k.frei[c.h] < 1) continue; lege(k, SUSP, c.h); k.v += 40; }
       else {
-        if (q.q === 'guard') k.hand[GUARD]--;
-        if (q.q === 'temple') k.hand[TEMPLE]--;
+        if (q.q === 'guard') k.vorrat[GUARD]--;
+        if (q.q === 'temple') k.vorrat[TEMPLE]--;
         opfere(k, kc, q);
         if (q.q === 'occ') { const l2 = k.occ.l; k.occ.l = 0; k.v += triff(k.hps, 50 * l2).v; }
-        if (q.q === 'fb') { k.hand[FIREBALL]--; const f = k.cr.find(x => x.id === q.id); if (f) f.wach = false; const a = triff(k.hps, 150); k.v += a.v + triff(k.hps, 150, a.i).v - 8; }
+        if (q.q === 'fb') { k.vorrat[FIREBALL]--; const f = k.cr.find(x => x.id === q.id); if (f) f.wach = false; const a = triff(k.hps, 150); k.v += a.v + triff(k.hps, 150, a.i).v - 8; }
         if (q.q === 'grill') { const f = k.cr.find(x => x.id === q.id); if (f) f.wach = false; k.v += 3; }
         if (q.q === 'temple') { k.temple = true; k.v += 34; }
         if (q.q === 'guard') { const h = [0, 1, 2].find(i => k.sm[i] >= 1 && k.frei[i] > 0); if (h == null) continue; lege(k, GUARD, h); k.v += 14; }
@@ -167,10 +168,10 @@ function folgen(s, engine) {
       fertig(k);
     }
   }
-  if (s.akt) for (const n of Object.keys(s.hand)) {
-    if (!(s.hand[n] > 0)) continue;
+  if (s.akt) for (const n of Object.keys(s.vorrat)) {
+    if (!(s.vorrat[n] > 0)) continue;
     if (n === TEMPLE ? s.temple || !beschwoerer : !istCreature(engine, n)) continue;
-    const k = klon(s); k.akt = false; k.hand[n]--;
+    const k = klon(s); k.akt = false; k.vorrat[n]--;
     if (n === TEMPLE) { k.temple = true; k.v += 34; } else {
       const st = n === MOURNER ? 4 - s.opfer : n === WARG ? 2 : n === CHOSEN || n === CHOIR ? 0 : 1, h = [0, 1, 2].filter(i => s.sm[i] >= Math.max(0, st) && s.frei[i] > 0).sort((a, b) => s.frei[b] - s.frei[a])[0];
       if (h == null || (CYCLING_DEMON_NAMES.has(n) && s.arrived.has(n))) continue;
@@ -191,7 +192,7 @@ function plane(engine, pi, { erste = null, id = null, ohneAktion = false } = {})
     const neu = new Map();
     for (const s of strahl) for (const f of folgen(s, engine)) {
       if (i === 0 && erste && (f.erst.q !== erste || (id != null && f.erst.id !== id))) continue;
-      const k = `${f.cr.map(c => `${c.n}${c.h}${c.alt ? 'a' : ''}${c.wach ? 'w' : ''}${c.schuss}`).sort().join()}|${f.occ.l}|${f.cala}|${f.akt}|${f.opfer}|${f.hps.join()}|${f.hand[FIREBALL] || 0}`, a = neu.get(k);
+      const k = `${f.cr.map(c => `${c.n}${c.h}${c.alt ? 'a' : ''}${c.wach ? 'w' : ''}${c.schuss}`).sort().join()}|${f.occ.l}|${f.cala}|${f.akt}|${f.opfer}|${f.hps.join()}|${f.vorrat[FIREBALL] || 0}`, a = neu.get(k);
       if (!a || f.v > a.v) neu.set(k, f);
     }
     strahl = [...neu.values()].sort((a, b) => b.v - a.v).slice(0, breite);

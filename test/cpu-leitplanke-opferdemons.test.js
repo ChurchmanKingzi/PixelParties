@@ -87,3 +87,13 @@ test('Main Phase: Legen, Suchen und Opfern mit gleicher Handgröße gilt nicht a
   p.hand = [SM]; p.mainDeck.pop(); p.discardPile.push(CHOIR); e.gs.hoptUsed[OCC_WEG] = 5;
   assert.notEqual(snapshotProgress(e), vorher);
 });
+
+test('Der Planer verbraucht jede Handkarte im Abbild nur einmal und lässt den Ausgangsstand unberührt', () => {
+  const e = neu({ hand: [GUARD, CHOSEN], brett: [[E, 0, CHOIR], [E, 1, SERPENTOUS], [C, 0, WARG]], verbraucht: [OCC_WEG, CALA_WEG], occ: 0 });
+  const eine = LP.plane(e, 0).wert, hand = [...e.gs.players[0].hand];
+  e.gs.players[0].hand.push(GUARD);
+  assert.ok(LP.plane(e, 0).wert > eine, 'der zweite Guardian bringt noch ein Opfer');
+  e.gs.players[0].hand.pop();
+  assert.equal(LP.plane(e, 0).wert, eine);
+  assert.deepEqual(e.gs.players[0].hand, hand);
+});
