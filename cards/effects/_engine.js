@@ -30425,6 +30425,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (typeof q === 'object' && q && (q === inst || (q.id != null && q.id === inst.id)) ) return false;   // ihr eigener Effekt
     const name = typeof q === 'string' ? q : (q?.name || null);
     if (!name || name === inst.name) return false;   // ohne benannte fremde Quelle: Eigenbewegung/Buchung
+    if (require('./_cardinal-shared').beastDarfRutschen(this, inst, name, opts.sourceOwner ?? (typeof q === 'object' ? q?.owner : null))) return false;   // Slippery Skates/Ice (Spielgestalter 27.12.2026)
     return this.isOmniImmune(inst, q, opts);
   }
 

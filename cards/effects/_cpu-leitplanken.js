@@ -68,6 +68,7 @@
 //    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (nur `veto`, je Held; `placeSurprises`)
 //    'areaEffekt'     Effekt einer liegenden Area (`veto`; `vorrang` > 0 hebt das Wert-Gate auf)
 //    'ausruesten'     Equipment-Artefakt an Held `heroIdx` (nur `veto`, je Held; `pickHeroForEquip`)
+//    'ausruestungsEffekt'  aktiver Effekt eines Equipments auf Held `heroIdx` (`veto`; `vorrang` > 0 geht auch an `cpuCanActivateEquip` der Karte vorbei)
 //    'heldAktion'     nur `vorrang`: Helden-Effekt, der die Aktion kostet (Timeless King Zi), in der Action Phase an die Spitze
 //    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
 //                     Main Phase — ohne Vorrang legt die CPU solche Formen nicht
@@ -95,6 +96,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-brand'),
   require('./_leitplanke-bomblebee'),
   require('./_leitplanke-king-zi'),
+  require('./_leitplanke-beato'),
 ];
 
 let _abschalter = null;
