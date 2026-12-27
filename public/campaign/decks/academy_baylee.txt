@@ -9,9 +9,8 @@ Alex, Trainer of Heroes
 
 == MAIN DECK ==
 3x Alchemic Journal
-2x Cute Cheese
+4x Cute Cheese
 1x Divine Gift of the Deepsea
-3x Field Standard
 3x Fighting
 4x Giga Steroids
 1x Gigantisaur Ankylos
@@ -24,13 +23,13 @@ Alex, Trainer of Heroes
 1x Gigantisaur Stegon
 2x Gigantisaur Stomp
 2x Gigantisaur Triceras
-2x Golden Ankh
+4x Golden Ankh
 2x Juice
+2x Magnetic Glove
 4x Performance
 2x Rocket Sneeze
 4x Smuggler's Pier
 6x Summoning Magic
-3x The Great Wall of Deri
 3x Training
 
 == POTION DECK ==

@@ -53952,16 +53952,12 @@
       "Alchemic Journal"
      ],
      [
-      2,
+      4,
       "Cute Cheese"
      ],
      [
       1,
       "Divine Gift of the Deepsea"
-     ],
-     [
-      3,
-      "Field Standard"
      ],
      [
       3,
@@ -54012,12 +54008,16 @@
       "Gigantisaur Triceras"
      ],
      [
-      2,
+      4,
       "Golden Ankh"
      ],
      [
       2,
       "Juice"
+     ],
+     [
+      2,
+      "Magnetic Glove"
      ],
      [
       4,
@@ -54034,10 +54034,6 @@
      [
       6,
       "Summoning Magic"
-     ],
-     [
-      3,
-      "The Great Wall of Deri"
      ],
      [
       3,
@@ -54065,7 +54061,6 @@
      "Alchemic Journal": "Artifact",
      "Cute Cheese": "Artifact",
      "Divine Gift of the Deepsea": "Spell (Summoning Magic)",
-     "Field Standard": "Artifact",
      "Fighting": "Ability",
      "Giga Steroids": "Artifact",
      "Gigantisaur Ankylos": "Creature L3",
@@ -54084,11 +54079,11 @@
      "Rocket Sneeze": "Artifact (Reaction)",
      "Smuggler's Pier": "Artifact (Area)",
      "Summoning Magic": "Ability",
-     "The Great Wall of Deri": "Artifact (Equipment)",
      "Training": "Ability",
      "Elixir of Quickness": "Potion",
      "Magic Lamp": "Potion",
-     "Magnetic Potion": "Potion"
+     "Magnetic Potion": "Potion",
+     "Magnetic Glove": "Artifact"
     },
     "gist": {
      "Gigantisaur Chimera": "The boss: enormous health, summoned by discarding three different Gigantisaurs from hand (which ends his turn). Each turn it hits one target harder for every different Gigantisaur in his discard pile.",
@@ -54105,8 +54100,7 @@
      "Güldefaber, the King of Dwarfs": "Very tough, makes extra gold.",
      "Performance": "Ability that copies the one beneath it and raises it a level, for a little self-damage.",
      "Smuggler's Pier": "Area: either player may buy cards for gold on their turn.",
-     "Giga Steroids": "A second action this turn, usable only for an effect (a Stomp-turn enabler).",
-     "The Great Wall of Deri": "Shaves a little off every hit his Creatures take."
+     "Giga Steroids": "A second action this turn, usable only for an effect (a Stomp-turn enabler)."
     },
     "plan": "Baylee spends the first turns doing nothing visible: Alex, Kit, Training and Performance pile up Summoning Magic until one Hero can call a Gigantisaur. Then the board fills with one giant per Hero, Triceras, Pteranos and the Pier keep his hand full while feeding the discard pile, every Hero beside a giant gets a free Stomp each turn, and the Chimera closes. Stegon makes hitting the dinosaurs painful, Brachion shields a Hero. The deck is honest and slow: the Heroes are exposed for several turns, each Hero holds only one Gigantisaur, and every defensive trick costs a discard.",
     "looks": {
