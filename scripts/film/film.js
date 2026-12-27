@@ -4,6 +4,7 @@
 //
 //   node scripts/film/film.js aufnahme                 Partie im echten Server + Client spielen und alle Ereignisse mitschreiben (~2 min)
 //   node scripts/film/film.js bilder --alle 2000       Standbilder des Films alle N ms (oder --bei 12000,31500), dazu ein Übersichtsbogen; --fps 12 = schneller Probelauf, --roh 1 = ohne Regie (Kontrolle der Animationen im Spiel)
+//   FILM_SZENE=<name> …                                Nur eine Szene rechnen (kommt als ?szene=<name> im Drehbuch an, z. B. „schluss“ in trixie-lilia)
 //   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (3½ min Film auf 4 Kernen: ~50 min); --ohnemp4 1: ohne MP4 (danach `fertig`)
 //   node scripts/film/film.js fertig [--nurweb 1]     nur Ton neu mischen und MP4 schreiben (Bilder vom letzten Lauf); --nurweb: nur die 95-MB-Fassung; --crf 21: große Fassung kleiner
 //   node scripts/film/film.js thumbnail                Vorschaubild 1920×1080 (thumbnail.png) nach partien/<name>/thumbnail.js, z. B. für YouTube (unter 2 MB; Ecke unten rechts frei lassen)
