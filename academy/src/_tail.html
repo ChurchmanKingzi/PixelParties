@@ -163,8 +163,8 @@ function bgUrl(name){
       if (curBg === name && bgShown === 'none') { $('conv').style.backgroundImage = bgShown = 'url("' + mapPics[id] + '")'; try { convTint(); } catch (e3) {} } }); }
     return 'none'; }
 }
-const PN = () => (S && S.vars && S.vars.pn) || 'Roman';
-const LN = () => (S && S.vars && S.vars.pl) || 'Carter';
+const PN = () => (S && S.vars && S.vars.pn) || 'Dexter';
+const LN = () => (S && S.vars && S.vars.pl) || 'Firstdraw';
 // [[id|Beschreibung]] in Texten und Antworten: der Name, sobald Rowan die Figur kennt (met_id), sonst die Beschreibung
 function knownRef(s){ return String(s).replace(/\[\[([a-z_]+)\|([^\]]+)\]\]/g, (m, id, d) => named(id) ? (STAFF_TITLE.test(castName(id) || '') ? tagName(id) : callName(id)) : d); }
 // Rufname: der Spitzname in Anführungszeichen, falls der volle Name einen hat (Winifred "Freddie" Camara → Freddie), sonst der Vorname
@@ -1623,7 +1623,7 @@ function askName(){
       const step = () => { if (!card.isConnected) return; k -= 1; if (k <= 0) { card.style.webkitMaskImage = card.style.maskImage = ''; return; } setM(k); setTimeout(step, 66); };
       let go = false; askName.fadeIn = () => { if (go) return; go = true; setTimeout(step, 66); }; setTimeout(askName.fadeIn, 4000); }
     const clean = (v, d) => (v || '').replace(/[<>&]/g, '').trim().slice(0, 14) || d;
-    const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Roman'); S.vars.pl = clean($('plIn').value, 'Carter'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
+    const go = () => { S.vars = S.vars || {}; S.vars.pn = clean($('pnIn').value, 'Dexter'); S.vars.pl = clean($('plIn').value, 'Firstdraw'); S.flags.pn_set = true; save(); renderTop(); unlockAudio(); sfx('reveal', .5); o.hidden = true; o.innerHTML = ''; o.style.background = ''; res(); };
     $('pnOk').onclick = go; for (const id of ['pnIn', 'plIn']) $(id).addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
     setTimeout(() => { try { $('pnIn').focus(); $('pnIn').select(); } catch (e) {} }, 50);
   });

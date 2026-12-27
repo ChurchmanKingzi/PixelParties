@@ -159,7 +159,7 @@
   document.head.append(st);
   const btn = document.createElement('button'); btn.className = 'sm'; btn.id = 'bMe'; btn.onclick = openProfile;
   const people = $('bPeople'); people.parentNode.insertBefore(btn, people);
-  const label = () => { btn.textContent = (S && PN()) || 'Roman'; };
+  const label = () => { btn.textContent = (S && PN()) || 'Dexter'; };
   // der Knopf trägt den Vornamen: bei jedem Neuzeichnen der Kopfleiste nachziehen (auch gleich nach dem Brief mit der Namenswahl)
   const baseTop = window.renderTop;
   window.renderTop = function () { const r = baseTop.apply(this, arguments); label(); return r; };
