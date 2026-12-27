@@ -310,7 +310,7 @@ const ALPHA = (s) => {
   const others = ['Whisper', 'Halvorsen', 'Venture', 'Santa', 'Hale', 'Lund', 'Yamaguchi', 'Sunflower', 'Düsterwald', 'Pryce', 'Bell', 'Reyes', 'Brandt',
     'Prospero', 'Al-Sayed', 'Thana', 'Park', 'Lafayette', 'Montclair', 'Beaumont-Lyle', 'Capulet', 'Abernathy', 'Aldane', 'Solberg', 'Camara', 'Okonjo',
     'Marika', 'Fullington', 'Njord', 'Nordlicht', 'Hollis', 'Voltage', 'Blackwood', 'Helical', 'Counts', 'Crowe', 'Volkov'];
-  const me = String((s && s.vars && s.vars.pl) || 'Carter').trim() || 'Carter';
+  const me = String((s && s.vars && s.vars.pl) || 'Firstdraw').trim() || 'Firstdraw';
   const pos = 1 + others.filter(n => n.localeCompare(me, 'en', { sensitivity: 'base' }) < 0).length, of = others.length + 1;
   const where = pos === 1 ? 'first' : pos === of ? 'last' : pos <= 10 ? 'front' : pos <= 28 ? 'middle' : 'end';
   return { pos, of, letter: me.charAt(0).toUpperCase(), where };
@@ -318,11 +318,11 @@ const ALPHA = (s) => {
 // SPIELERNAME (Spielgestalter 9.12.2026): Vor- und Nachname wählt der Spieler (s.vars.pn / s.vars.pl). Texte schreiben „Rowan“ und
 //   „Vance“ wörtlich — die Anzeige ersetzt genau diese Wörter (auch ROWAN/VANCE, „Row-Row“, „Vance, R.“; sub() in _tail.html).
 //   NIE fest verdrahten: Initialen, Buchstabieren, Namensraten, Reime oder Spitznamen aus dem Namen. Dafür diese Helfer:
-//   PNAME(s) / LNAME(s) Vor-/Nachname (ohne gewählten Namen der Standardname Roman Carter wie W.player.def, PN/LN in _tail.html,
+//   PNAME(s) / LNAME(s) Vor-/Nachname (ohne gewählten Namen der Standardname Dexter Firstdraw wie W.player.def, PN/LN in _tail.html,
 //   save-ui.js, game-bridge.js und server.js; O-232), INIT(s) Initiale des Vornamens ("R"), NAMEGUESS(s) drei Vornamen mit derselben Initiale.
 //   Antwort-Optionen sind feste Strings: dort keine Ableitung. Prüfen: node tools/names.js
-const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Roman').trim() || 'Roman';
-const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Carter').trim() || 'Carter';
+const PNAME = (s) => String((s && s.vars && s.vars.pn) || 'Dexter').trim() || 'Dexter';
+const LNAME = (s) => String((s && s.vars && s.vars.pl) || 'Firstdraw').trim() || 'Firstdraw';
 const INIT = (s) => PNAME(s).charAt(0).toUpperCase();
 const NAMEGUESS = (s) => {
   const t = { A: ['Arthur', 'Alice', 'Ambrose'], B: ['Bernard', 'Bella', 'Barnaby'], C: ['Charles', 'Clara', 'Cuthbert'], D: ['David', 'Dora', 'Desmond'],
