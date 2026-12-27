@@ -4,7 +4,7 @@
 //
 //   node scripts/film/film.js aufnahme                 Partie im echten Server + Client spielen und alle Ereignisse mitschreiben (~2 min)
 //   node scripts/film/film.js bilder --alle 2000       Standbilder des Films alle N ms (oder --bei 12000,31500), dazu ein Übersichtsbogen; --fps 12 = schneller Probelauf, --roh 1 = ohne Regie (Kontrolle der Animationen im Spiel)
-//   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (3½ min Film auf 4 Kernen: ~50 min)
+//   node scripts/film/film.js film [--teile 3]         Film in parallelen Teilen rechnen, Ton mischen, fertige MP4 schreiben (3½ min Film auf 4 Kernen: ~50 min); --ohnemp4 1: ohne MP4 (danach `fertig`)
 //   node scripts/film/film.js fertig [--nurweb 1]     nur Ton neu mischen und MP4 schreiben (Bilder vom letzten Lauf); --nurweb: nur die 95-MB-Fassung; --crf 21: große Fassung kleiner
 //   node scripts/film/film.js thumbnail                Vorschaubild 1920×1080 (thumbnail.png) nach partien/<name>/thumbnail.js, z. B. für YouTube (unter 2 MB; Ecke unten rechts frei lassen)
 //   FILM_HOCH=1 node scripts/film/film.js bilder|film  Hochkant-Fassung (1080×1920, TikTok/Reels) aus derselben Aufnahme und demselben Drehbuch, eigener FILM_DIR nötig. Quadratisches Spielfenster, darüber Namen/Gold/Zug, darunter die Erklärung
@@ -56,6 +56,7 @@ async function rechneBilder(dir) {   // Standbilder ebenfalls in parallelen Absc
 }
 async function fertig(name, dauer, teile) {
   await lauf('python3', [L('mix.py'), Z(`${name}-${teile - 1}.mp4.json`), Z('marken.json'), String(dauer), Z(name + '.wav')]);
+  if (A.ohnemp4) { console.log('Bilder und Ton fertig (liste.txt, ' + name + '.wav), MP4 später mit `fertig`'); return; }   // sehr lange Filme: Rechnen und Kodieren getrennt starten
   const web = Math.floor(95 * 8e3 / dauer - 160) + 'k';   // Web-Fassung: in zwei Durchgängen auf höchstens 95 MB
   const kodiere = (guete, ziel, ton) => lauf('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', Z('liste.txt'), '-i', Z(name + '.wav'), '-c:v', 'libx264', '-preset', 'medium', ...guete, '-pix_fmt', 'yuv420p', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-colorspace', 'bt709', '-vf', 'scale=out_color_matrix=bt709', ...(ton ? ['-af', 'loudnorm=I=-14:TP=-1.5:LRA=11', '-ar', '48000', '-c:a', 'aac', '-b:a', ton, '-movflags', '+faststart'] : ['-an', '-f', 'null']), ziel]);
   const pass = n => ['-b:v', web, '-pass', String(n), '-passlogfile', Z(name + '-pass')];
