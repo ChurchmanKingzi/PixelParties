@@ -99,6 +99,8 @@ const treffer = (z, d) => (z.held ? trifft(z.hp, d) : z.hp <= d ? z.w * 0.9 : z.
 const letzter = (l, d, filter = () => true) => { const G = l.filter(z => z.held && !z.eigen); return G.length > 0 && G.every(z => z.hp <= d && filter(z)); };
 const danceZahl = (engine, pi) => new Set((spieler(engine, pi).discardPile || []).filter(n => istDestrSpell(engine, n))).size;
 
+const zieht = (engine, pi) => { try { return BC.brandZiehenRest(engine, pi); } catch { return 0; } };
+
 /** Wert, Karte `n` jetzt mit Hero `hi` als Aktion einzusetzen. */
 function aktionsWert(engine, pi, n, hi) {
   const L = ziele(engine, pi), G = L.filter(z => !z.eigen), E = L.filter(z => z.eigen), halb = BC.eigenBrandSchaden(engine, pi), neutral = BC.eigenerBrandNeutral(engine, pi), faktor = BC.gegnerBrandFaktor(engine, pi);
@@ -109,8 +111,7 @@ function aktionsWert(engine, pi, n, hi) {
       let v = 0, neu = 0;
       for (const z of G) if (z.brennt) v += treffer(z, 150); else { neu++; v += z.held ? 44 * faktor : 15 * faktor; }
       for (const z of E) { if (z.held && z.s === pi && z.hi === hi) continue; if (z.brennt) v -= treffer(z, 150 * halb) * 1.1; else { neu++; v -= z.held ? (neutral ? 3 : z.hp <= 60 ? 120 : 20) : 7; } }
-      let zieht = 0; try { zieht = BC.brandZiehenRest(engine, pi); } catch { zieht = 0; }
-      return v + 15 * Math.min(neu, zieht);
+      return v + 15 * (Math.min(neu, zieht(engine, pi)) - Math.min(neu, zieht(engine, engine.opponentOf(pi))));   // eine gegnerische Pele zieht an jedem Brand mit
     }
     case DANCE: {
       const N = danceZahl(engine, pi);
