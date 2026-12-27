@@ -17,8 +17,9 @@
 
 const { isGreatmawCreature, controlsNonRemoraGreatmaw, buildGreatmawSacSpec } = require('./_greatmaw-shared');
 const { hasCardType } = require('./_hooks');
+const P = require('./_greatmaw-plan');
 
-const ZIRA = 'Nero Zira, the Mastermind';
+const ZIRA = 'Nero Zira, the Mastermind', ZIRA_KEY = 'neroZiraAtk';
 const INFECTED = 'Infected Greatmaw', SHARK = 'Greatmaw Shark', REMORA = 'Greatmaw Remora', CHOIR = 'Harpyformer Choir', SKA = 'Ska Harpyformer', CAMEL = 'Pure Advantage Camel';
 const DAGGER = 'Sacrificial Dagger', STANDARD = 'Field Standard', ANKH = 'Golden Ankh', FIST = 'Rocket Fist', CHEESE = 'Cute Cheese', WHEELS = 'Wheels', MAGPOTION = 'Magnetic Potion', COOLNESS = 'Trial of Coolness', QUICKNESS = 'Elixir of Quickness', GLOVE = 'Magnetic Glove', JOURNAL = 'Alchemic Journal';
 const SM = 'Summoning Magic', PERF = 'Performance', LEAD = 'Leadership', INVENTING = 'Inventing', RESUS = 'Resuscitation Potion', YEET = 'The Yeeting', TEA = 'Tea', IDOL = 'Deepsea Idol', GIFT = 'Divine Gift of the Guardian';
@@ -193,11 +194,55 @@ function behalten(engine, pi, n) {
 }
 const nachWert = (engine, pi, ix) => (ix || hand(engine, pi).map((_, i) => i)).map(i => ({ i, n: hand(engine, pi)[i] })).filter(x => x.n != null).map(x => ({ ...x, w: behalten(engine, pi, x.n) })).sort((a, b) => a.w - b.w);
 
+// ── Opfer-Planer (`_greatmaw-plan.js`) ───────────────────────────────────────
+
+/** Das Abbild des Planers zum jetzigen Stand. */
+function lage(engine, pi) {
+  const gs = engine.gs, ps = spieler(engine, pi), Z = ziraIdx(engine, pi), z = ps.heroes?.[Z], vorrat = {};
+  for (const n of hand(engine, pi)) if (istCreature(engine, n) || [DAGGER, STANDARD, ANKH, FIST].includes(n)) vorrat[n] = (vorrat[n] || 0) + 1;
+  const kann = {};
+  for (const n of Object.keys(vorrat)) if (istCreature(engine, n)) { const cd = engine._getCardDB()[n]; kann[n] = [0, 1, 2].map(i => { if (!handelt(ps.heroes?.[i]) || ps.heroes[i].statuses?.bound) return false; try { return !!engine.heroMeetsLevelReq(pi, i, cd); } catch { return false; } }); }
+  const opferbar = new Set(opfer(engine, pi).map(c => c.id)), steht = handelt(z), stark = schlaeger(engine, pi);
+  const cr = engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && engine.physicalSide(c) === pi && (c.controller ?? c.owner) === pi && (() => { const cd = engine.getEffectiveCardData(c) || engine._getCardDB()[c.name]; return !!cd && hasCardType(cd, 'Creature'); })())
+    .map(c => ({ id: c.id, n: c.name, h: c.heroIdx, alt: opferbar.has(c.id) && c.name !== REMORA, wach: (c.name === INFECTED || c.name === SHARK) && bereit(engine, c), benutzt: c.name === INFECTED && gs.hoptUsed?.[`creature-effect:${c.id}`] === gs.turn }));
+  let boni = 0; try { boni = require('./_charges').usesLeft(z, gs, { key: ZIRA_KEY, max: 5 }); } catch { boni = 5; }
+  return {
+    cr, hand: vorrat, kann, frei: [0, 1, 2].map(i => freie(engine, pi, i)), z: Z, zira: lebt(z), atk: steht ? z.atk || 0 : stark?.h.atk || 0, ziraAtk: z?.atk || 0, boni, ingo: (ps.heroes || []).some(h => lebt(h) && /^Ingo/.test(h.name)),
+    gold: ps.gold || 0, dagger: steht ? daggers(engine, pi).length : 0, akt: aktionFrei(engine, pi), gelegt: ps._creaturesSummonedThisTurn || 0, nurGreatmaw: !!ps.summonLockExceptGreatmaw, fist: steht,
+    belebbar: !!z && !lebt(z) && engine.canReviveHero(z), nurHeute: !!z?._forceKillAtTurnEnd, sharkWeg: gs.hoptUsed?.[`greatmaw_shark_effect:${pi}`] === gs.turn, standard: gs.hoptUsed?.[`field-standard:${pi}`] === gs.turn,
+    hps: gegner(engine, pi).map(h => (geschuetzt(engine, pi) || !lebt(h) || h.statuses?.immune ? 0 : h.hp)), v: 0, erst: null,
+  };
+}
+const plane = (engine, pi, opts = {}) => P.plane(lage(engine, pi), { breite: engine._inMctsSim ? 8 : 80, ...opts });
+/** Der erste Schritt des besten Zuges, je Brettstand gemerkt. */
+function schritt(engine, pi) {
+  const gs = engine.gs, key = `${gs.turn}|${gs.currentPhase}|${pi}|${hand(engine, pi).join()}|${spieler(engine, pi).gold}|${Object.keys(gs.hoptUsed || {}).length}|${engine.cardInstances.filter(c => c.zone === 'support').map(c => c.id).join()}|${gs.players.map(p => (p.heroes || []).map(h => `${h?.hp || 0}/${h?.atk || 0}`).join('.')).join('|')}|${aktionFrei(engine, pi) ? 1 : 0}`;
+  if (engine._lpGmPlan?.key !== key) engine._lpGmPlan = { key, erst: plane(engine, pi).erst };
+  return engine._lpGmPlan.erst;
+}
+/** Spielt diese Seite nach dem Planer? (`PP_LEITPLANKEN_AUS/_AB=greatmaw-plan` schaltet nur ihn ab.) */
+const planer = (engine, pi) => require('./_cpu-leitplanken').aktive(engine, pi).some(l => l.name === 'greatmaw-plan');
+
 // ── Vertrag ──────────────────────────────────────────────────────────────────
+
+/** Veto des Planers: true/false, `undefined` = dafür hat er keine Meinung. */
+function planVeto(engine, pi, a) {
+  const n = a.cardName, e = schritt(engine, pi);
+  switch (a.art) {
+    case 'karte':
+      if (n === FIST) return e?.q !== 'fist';
+      if (!istCreature(engine, n)) return undefined;
+      return !(e && (e.q === 'gratis' || e.q === 'akt') && e.karte === n && (e.q === 'gratis') === !!a.zusatz && (a.heroIdx == null || a.heroIdx === e.h));
+    case 'artefakt': return n === DAGGER ? e?.q !== 'dagger' : n === ANKH && !lebt(zira(engine, pi)) ? e?.q !== 'ankh' : n === STANDARD ? e?.q !== 'standard' : undefined;
+    case 'kreaturEffekt': return n === INFECTED ? e?.q !== 'inf' : n === SHARK ? e?.q !== 'shark' : undefined;
+    default: return undefined;
+  }
+}
 
 function veto(engine, pi, a) {
   const n = a?.cardName, ps = spieler(engine, pi);
   if (!ps || !n) return false;
+  if (planer(engine, pi)) { const p = planVeto(engine, pi, a); if (p !== undefined) return p; }
   const Z = ziraIdx(engine, pi), H = hand(engine, pi);
   switch (a.art) {
     case 'karte': {
@@ -251,6 +296,11 @@ function veto(engine, pi, a) {
 
 function vorrang(engine, pi, a) {
   const n = a?.cardName;
+  if (planer(engine, pi)) {
+    const e = schritt(engine, pi), q = e?.q;
+    if (a?.art === 'karte' && (n === FIST || istCreature(engine, n))) return (n === FIST ? q === 'fist' : (q === 'akt' || q === 'gratis') && e.karte === n) ? 20 : 0;
+    if (a?.art === 'artefakt' && (n === DAGGER || n === ANKH || n === STANDARD)) return q === { [DAGGER]: 'dagger', [ANKH]: 'ankh', [STANDARD]: 'standard' }[n] ? 6 : 0;
+  }
   switch (a?.art) {
     case 'karte': {
       if (n === FIST) return fistLohnt(engine, pi, a.heroIdx) ? 20 : 0;
@@ -301,6 +351,11 @@ function ziel(engine, pi, { validTargets, config } = {}) {
   const inst = (t) => t.cardInstance || engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === t.heroIdx && c.zoneSlot === t.slotIdx && engine.physicalSide(c) === t.owner);
   if (titel === `${INFECTED} — Sacrifice` || titel === `${SHARK} — Sacrifice`) {
     engine._lpOpferVon = titel.startsWith(SHARK) ? SHARK : INFECTED;
+    engine._lpGmDagger = undefined;
+    if (planer(engine, pi)) {
+      const e = plane(engine, pi, { erste: titel.startsWith(SHARK) ? 'shark' : 'inf' }).erst, p = e && l.find(x => inst(x)?.id === e.opfer);
+      if (p) { engine._lpGmDagger = e.dag; return [p.id]; }
+    }
     // Das Infected, das gleich noch zuschlagen soll, opfert Shark nie.
     const t = [...l].sort((x, y) => rang(inst(x)?.name) + (bereit(engine, inst(x)) ? 0.5 : 0) - rang(inst(y)?.name) - (bereit(engine, inst(y)) ? 0.5 : 0))[0];
     return t ? [t.id] : undefined;
@@ -310,6 +365,7 @@ function ziel(engine, pi, { validTargets, config } = {}) {
     const t = [...l].filter(x => handelt(engine.gs.players[x.owner].heroes[x.heroIdx])).sort((x, y) => (engine.gs.players[y.owner].heroes[y.heroIdx].atk || 0) - (engine.gs.players[x.owner].heroes[x.heroIdx].atk || 0))[0];
     return t ? [t.id] : undefined;
   }
+  if (titel === DAGGER && planer(engine, pi) && engine._lpGmDagger !== undefined) return engine._lpGmDagger ? undefined : [];   // der Planer lässt sie warten oder schlagen
   if (titel === DAGGER && engine._lpOpferVon === SHARK && schlagbereit(engine, pi).some(c => opfer(engine, pi, c.id).length)) return [];   // warten: gleich opfert Infected, dann mit +100
   if (titel === ANKH || titel === COOLNESS) {
     const t = l.find(x => x.owner === pi && x.heroIdx === ziraIdx(engine, pi));
@@ -323,5 +379,7 @@ module.exports = {
   gilt, veto, vorrang, antwort, ziel,
   beansprucht: (engine, pi, pd) => antwort(engine, pi, pd) !== undefined,
   // Bausteine (Tests)
-  opfer, lohnend, schlagMoeglich, schlagbereit, daggers, sharkLohnt, fistLohnt, ankhLohnt, standardLohnt, legtNoch, bedarf, behalten,
+  lage, plane, schritt, opfer, lohnend, schlagMoeglich, schlagbereit, daggers, sharkLohnt, fistLohnt, ankhLohnt, standardLohnt, legtNoch, bedarf, behalten,
 };
+/** Marke im Verteiler: solange sie gilt, plant `_greatmaw-plan.js` die Züge (einzeln abschaltbar, für Messungen). */
+module.exports.planMarke = { name: 'greatmaw-plan', gilt };
