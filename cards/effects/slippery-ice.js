@@ -250,6 +250,7 @@ module.exports = {
         return out;
       };
       await _runMctsSlipperyLoop(engine, activator, collectIce, {
+        phase: 'ice', offen: () => beweglicheKreaturen(engine, activator).filter(i => !movedInstIds.has(i.id) && !isAreaImmuneInst(engine, i)).map(i => i.id),
         // Slippery Ice runs in main phase (after the Start Phase
         // auto-slide has already locked in this turn's archetype
         // moves), so stamping `_slipperyMovedTurn` here is a no-op —

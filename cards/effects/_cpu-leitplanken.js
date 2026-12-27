@@ -49,6 +49,9 @@
 //    mulligan(engine, pi, hand) → 'mulligan' | 'keep' | undefined
 //                                       Starthand-Entscheidung (`shouldMulliganStartingHand`), vor dem
 //                                       Helden-Rat (`cpuMulliganAdvice`) und dem Profil-Score.
+//    rutschen(engine, pi, { phase, offen }) → { instId, heroIdx } | undefined
+//                                       Nächste Bewegung der Slippery Creatures (Zugbeginn, Slippery Ice): welche
+//                                       Creature in welche Spalte (`_slippery-shared.js`, vor der MCTS-Wahl).
 //    gerryAntwort(engine, pi, promptData)
 //                                       Antwort auf einen per Gerrymander umgeleiteten Prompt (wir wählen
 //                                       FÜR den Gegner), vor dem `cpuGerrymanderResponse` der Karte.
@@ -99,6 +102,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-beato'),
   require('./_leitplanke-gigantisaur'),
   require('./_leitplanke-greatmaw'),
+  require('./_leitplanke-slippery'),
 ];
 
 let _abschalter = null;
@@ -258,4 +262,16 @@ function gerryAntwort(engine, pi, promptData) {
   return undefined;
 }
 
-module.exports = { aktive, antwort, mulligan, gerryAntwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };
+/** Nächste Rutsch-Bewegung einer Leitplanke ({ instId, heroIdx }), sonst `undefined`. */
+function rutschen(engine, pi, info) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.rutschen !== 'function') continue;
+    try {
+      const r = lp.rutschen(engine, pi, info);
+      if (r) return r;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] rutschen:`, err.message); }
+  }
+  return undefined;
+}
+
+module.exports = { rutschen, aktive, antwort, mulligan, gerryAntwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };

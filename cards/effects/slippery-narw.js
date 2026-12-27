@@ -20,7 +20,7 @@
 // ═══════════════════════════════════════════
 
 const { isPileCreature } = require('./_hooks');
-const { onSlipperyTurnStart, slipperyOnMoveGate } = require('./_slippery-shared');
+const { onSlipperyTurnStart, slipperyOnMoveGate, isSlipperyCard } = require('./_slippery-shared');
 
 const CARD_NAME = 'Slippery Narw';
 
@@ -49,13 +49,19 @@ function buildTutorGallery(engine, pi) {
 module.exports = {
   // ── CPU: Ziel-Intercept (Shield-of-Life-Klasse) ──────────────────
   // Cancellable Utility-Ziel ohne baseDamage fällt sonst auf den
-  // Engine-Decline durch. Politik: irgendein Slide ist besser als kein Slide (erstes legales Ziel); Optimierung ist Trainings-Thema
+  // Engine-Decline durch. Die Leitplanke `_leitplanke-slippery.js` antwortet für ihr Deck vorher.
   cpuResponse(engine, kind, payload) {
     if (kind !== 'effectTarget') return undefined;
     const vt = payload?.validTargets || [];
     if (vt.length === 0) return undefined;
-    const pick = vt[0];
-    return [typeof pick === 'object' ? pick.id : pick];
+    // Die wertvollste GEGNERISCHE Creature; eine eigene nur, wenn sie kaum etwas wert ist (dafür darf gesucht werden). Sonst ablehnen („you may").
+    const pi = payload.playerIdx ?? engine._cpuPlayerIdx;
+    const wert = (t) => { try { return engine.kreaturWert(t.cardInstance); } catch { return 40; } };
+    const l = vt.filter(t => t.cardInstance && t.cardInstance.name !== CARD_NAME), eigen = (t) => (t.cardInstance.controller ?? t.cardInstance.owner) === pi;
+    const feind = l.filter(t => !eigen(t)).sort((a, b) => wert(b) - wert(a))[0];
+    if (feind) return [feind.id];
+    const schwach = l.filter(t => eigen(t) && wert(t) <= 25 && !isSlipperyCard(t.cardInstance.name, engine)).sort((a, b) => wert(a) - wert(b))[0];
+    return schwach ? [schwach.id] : [];
   },
 
 
