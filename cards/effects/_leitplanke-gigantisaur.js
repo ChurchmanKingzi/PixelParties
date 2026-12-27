@@ -62,14 +62,15 @@ function futter(engine, pi, ohne = null) {
   if (ohne && H.includes(ohne)) H.splice(H.indexOf(ohne), 1);
   return new Set(H.filter(n => istG(engine, n))).size;
 }
-const chimeraBereit = (engine, pi) => hand(engine, pi).includes(CHIMERA) && futter(engine, pi) >= 3 && wirte(engine, pi, CHIMERA).length > 0;
 /** Ein eigener Gigantisaur, den Trex opfern darf und soll (nie Chimera). */
 const opferbar = (engine, pi) => eigeneG(engine, pi).filter(c => c.name !== TREX && c.name !== CHIMERA);
 const kitFertig = (engine, pi) => !lebt(held(engine, pi, KIT)) || stufe(engine, pi, idx(engine, pi, KIT), SM) >= 3;
 const trexKommt = (engine, pi) => !trexLiegt(engine, pi) && hand(engine, pi).includes(TREX);
 /** Kits Platz ist für Trex bestimmt, solange er noch kommen kann. */
-const kitFuerTrex = (engine, pi) => !trexLiegt(engine, pi) && lebt(held(engine, pi, KIT)) && (hand(engine, pi).includes(TREX) || (STRENG && deck(engine, pi).includes(TREX)));
-const STRENG = process.env.PP_STOMP_KIT === '1';
+const kitFuerTrex = (engine, pi) => !trexLiegt(engine, pi) && lebt(held(engine, pi, KIT)) && [...hand(engine, pi), ...deck(engine, pi)].includes(TREX);   // gemessen 27.12.2026 (je 192 Spiele): nur bei Trex auf der Hand 76 Siege, immer 83
+/** Heroes, an die Chimera wirklich darf — ohne Kit, solange sein Platz Trex gehört. */
+const chimeraWirte = (engine, pi) => wirte(engine, pi, CHIMERA).filter(i => !(i === idx(engine, pi, KIT) && kitFuerTrex(engine, pi)));
+const chimeraBereit = (engine, pi) => hand(engine, pi).includes(CHIMERA) && futter(engine, pi) >= 3 && chimeraWirte(engine, pi).length > 0;
 const aktionFrei = (engine, pi) => { try { return engine.gs.currentPhase < MAIN2 && !engine.mainActionSpent(pi); } catch { return engine.gs.currentPhase < MAIN2; } };
 
 // ── Abilities: Alex, Kit, zweiter Beschwörer ─────────────────────────────────
@@ -77,13 +78,15 @@ const aktionFrei = (engine, pi) => { try { return engine.gs.currentPhase < MAIN2
 const kannAnlegen = (engine, pi, n, hi) => { try { return lebt(spieler(engine, pi).heroes[hi]) && !!engine.canAttachAbilityToHero(pi, n, hi); } catch { return false; } };
 const offenFuer = (engine, pi, n, hi) => hi >= 0 && !spieler(engine, pi).abilityGivenThisTurn?.[hi] && kannAnlegen(engine, pi, n, hi)
   && !require('./_cpu')._test.isAbilityStackSaturated(engine, pi, hi, n);
+/** Performance kostet den Träger 50 HP — nie an einen, den das (fast) umbringt; das Anlegen aus dem Deck prüft es sonst niemand. */
+const vertraegtPerf = (engine, pi, hi) => (spieler(engine, pi).heroes?.[hi]?.hp || 0) > 120;
 const kitModus = (engine, pi, m) => engine.gs.hoptUsed?.[`kit-mode-${m}:${pi}`] !== engine.gs.turn;
 /** Fehlt noch ein zweiter Hero, der Gigantisaurs beschwören kann? */
 const zweiterFehlt = (engine, pi) => kitFertig(engine, pi) && !trexLiegt(engine, pi) && !(spieler(engine, pi).heroes || []).some((h, i) => lebt(h) && h.name !== KIT && stufe(engine, pi, i, SM) >= 3);
 
 /** Alex' Suche: { cardName, heroIdx, zoneSlot? } */
 function alexWahl(engine, pi, namen) {
-  const K = idx(engine, pi, KIT), ps = spieler(engine, pi), da = (n, hi) => namen.includes(n) && hi >= 0 && kannAnlegen(engine, pi, n, hi);
+  const K = idx(engine, pi, KIT), ps = spieler(engine, pi), da = (n, hi) => namen.includes(n) && hi >= 0 && kannAnlegen(engine, pi, n, hi) && (n !== PERF || vertraegtPerf(engine, pi, hi));
   const platz = (hi, name) => (ps.abilityZones?.[hi] || []).findIndex(z => z?.[0] === name && z.length < 3);
   if (!kitFertig(engine, pi)) {
     if (da(SM, K)) return { cardName: SM, heroIdx: K };
@@ -109,7 +112,7 @@ function bedarf(engine, pi, n) {
   const H = hand(engine, pi), ps = spieler(engine, pi), vorbereitet = opferbar(engine, pi).length > 0 || H.some(c => istG(engine, c) && c !== TREX && c !== CHIMERA);
   if (istAbility(engine, n)) return kitFertig(engine, pi) ? 30 : H.some(c => istAbility(engine, c)) ? 55 : n === SM ? 130 : n === PERF ? 125 : 90;
   if (n === TREX) return trexLiegt(engine, pi) || H.includes(TREX) ? 6 : vorbereitet ? 112 : 104;
-  if (n === CHIMERA) return H.includes(CHIMERA) ? 12 : trexLiegt(engine, pi) || wirte(engine, pi, CHIMERA).length ? 108 : 84;
+  if (n === CHIMERA) return H.includes(CHIMERA) ? 12 : trexLiegt(engine, pi) || chimeraWirte(engine, pi).length ? 108 : 84;
   if (istG(engine, n)) {
     if (!vorbereitet && !trexLiegt(engine, pi)) return 106 + RANG[n] / 10;                                    // etwas, das Trex opfern kann
     if (H.includes(n)) return 5;
@@ -129,7 +132,7 @@ function behalten(engine, pi, n) {
     if (da > 1) return neu ? 10 : 18;
     const starter = !trexLiegt(engine, pi) && !opferbar(engine, pi).length && H.filter(c => istG(engine, c) && c !== TREX && c !== CHIMERA).length < 2;
     if (starter) return 88;
-    if (H.includes(CHIMERA) && futter(engine, pi) <= 3 && wirte(engine, pi, CHIMERA).length) return 74 + (RANG[n] || 0) / 10;
+    if (H.includes(CHIMERA) && futter(engine, pi) <= 3 && chimeraWirte(engine, pi).length) return 74 + (RANG[n] || 0) / 10;
     return (neu ? 28 : 38) + (RANG[n] || 0);
   }
   if (istAbility(engine, n)) return kitFertig(engine, pi) ? 52 : 86;
@@ -174,6 +177,7 @@ function veto(engine, pi, a) {
   const K = idx(engine, pi, KIT), A = idx(engine, pi, ALEX);
   switch (a.art) {
     case 'faehigkeitAnlegen': {
+      if (n === PERF && !vertraegtPerf(engine, pi, a.heroIdx)) return true;
       const uebrig = H.filter(c => istAbility(engine, c)).length;
       if (a.heroIdx !== A && offenFuer(engine, pi, n, A) && uebrig < 2) return true;                          // erst Alex: er sucht die nächste
       if (a.heroIdx !== A && a.heroIdx !== K) return offenFuer(engine, pi, n, A) || offenFuer(engine, pi, n, K);
@@ -193,8 +197,8 @@ function veto(engine, pi, a) {
       if (n === GIFT) return !giftPlan(engine, pi);
       if (istG(engine, n)) {
         if (chimeraBereit(engine, pi) && futter(engine, pi, n) < 3) return true;                               // sie braucht genau diese drei
-        const W = wirte(engine, pi, CHIMERA).filter(i => !(i === K && kitFuerTrex(engine, pi)));
-        return W.length === 1 && W[0] === a.heroIdx && [...H, ...deck(engine, pi)].includes(CHIMERA) && !(a.heroIdx === K && !trexLiegt(engine, pi) && [...H, ...deck(engine, pi)].includes(TREX));
+        const W = chimeraWirte(engine, pi);
+        return W.length === 1 && W[0] === a.heroIdx && [...H, ...deck(engine, pi)].includes(CHIMERA);          // der letzte mögliche Hero für Chimera
       }
       return false;
     }
@@ -244,6 +248,17 @@ function antwort(engine, pi, pd) {
   if (titel === ALEX && t === 'abilityAttachTarget') {
     const w = engine._lpAlex?.cardName === pd.cardName ? engine._lpAlex : alexWahl(engine, pi, [pd.cardName]);
     return w && (pd.eligibleHeroIdxs || []).includes(w.heroIdx) ? { heroIdx: w.heroIdx, ...(w.zoneSlot != null ? { zoneSlot: w.zoneSlot } : {}) } : undefined;
+  }
+  if (titel === TRAINING && t === 'abilityAttach' && !vertraegtPerf(engine, pi, pd.heroIdx)) {
+    const n = (pd.eligibleCards || []).find(c => c !== PERF);
+    return n ? { cardName: n } : pd.canFinish ? { finished: true } : null;
+  }
+  if (titel === TRAINING && (t === 'cardGallery' || t === 'handPick')) {   // an Alex selbst: Beschwörer-Stufe vor dem Rest, Performance nur bei genug HP
+    const A = idx(engine, pi, ALEX), wert = (n) => (n === SM ? (stufe(engine, pi, A, SM) < 3 ? 5 : 0) : n === TRAINING ? 4 : n === FIGHTING ? 3 : n === PERF ? (vertraegtPerf(engine, pi, A) ? 2 : -9) : 1);
+    const l = (t === 'handPick' ? (pd.eligibleIndices || []).map(i => ({ n: H[i], i })) : (pd.cards || []).map(c => ({ n: c.name, source: c.source }))).sort((x, y) => wert(y.n) - wert(x.n))[0];
+    if (!l) return undefined;
+    if (t === 'handPick') return wert(l.n) < 0 ? { cancelled: true } : { selectedCards: [{ cardName: l.n, handIndex: l.i }] };
+    return { cardName: l.n, ...(l.source ? { source: l.source } : {}) };
   }
   if (titel === KIT && t === 'cardGallery') {
     const namen = (pd.cards || []).map(c => c.name), top = [...namen].sort((x, y) => bedarf(engine, pi, y) - bedarf(engine, pi, x))[0];

@@ -60,6 +60,20 @@ test('Für Chimera bleibt immer ein Hero frei, und sie kommt erst nach der Aktio
   assert.equal(karte(zwei, CHI, A), false);
 });
 
+test('Kits Platz ist für Trex reserviert und zählt nicht als Platz für Chimera — sonst bliebe alles auf der Hand', () => {
+  const e = neu({ hand: [CHI, TREX, TRI, RAP], sm: [0, 3, 0] });
+  assert.equal(karte(e, TRI, K), false, 'erst ein kleiner, dann Trex');
+  e.gs.currentPhase = 4;
+  assert.equal(karte(e, CHI, K), true);
+});
+
+test('Performance (50 Schaden) nie an einen angeschlagenen Hero, auch nicht aus dem Deck', () => {
+  const e = neu({ hand: ['Performance'], hp: [90, 90, 90], sm: [1, 2, 0] });
+  assert.equal(anlegen(e, 'Performance', A), true);
+  assert.notEqual(LP.alexWahl(e, 0, ['Performance', 'Fighting']).cardName, 'Performance');
+  assert.equal(LP.antwort(e, 0, { type: 'cardGallery', title: 'Training', cards: ['Fighting', 'Performance', 'Training'].map(name => ({ name })) }).cardName, 'Training');
+});
+
 test('Kit: erst holt er, was fehlt; danach ein Name, der noch nicht in der Ablage liegt', () => {
   const e = neu({ hand: [TRI], sm: [0, 3, 0], ablage: [CHI] }), karten = [...new Set(DECK.filter(n => n.startsWith('Gigantisaur') && n !== G('Stomp')))].map(name => ({ name }));
   assert.equal(LP.antwort(e, 0, { type: 'cardGallery', title: KIT, cards: karten }).cardName, TREX);
