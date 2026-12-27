@@ -17,6 +17,7 @@ const CARD_NAME   = 'Carpet Bomblebee';
 const DAMAGE      = 80;
 const ANIM_TYPE   = 'bomblebee_carpet';
 const HOPT_PREFIX = 'carpet-bomblebee';
+const teppichMs   = (n) => 620 + (n - 1) * 170;   // die Biene zieht über alle Ziele (app-fx-149: AB_MS + FLUG_MS, je Ziel FOLGE_MS), der Schaden fällt mit der letzten Bombe
 
 async function runOpponentDeathPayload(engine, inst, opts = {}) {
   const gs = engine.gs;
@@ -54,15 +55,11 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
   // Per-hero animation broadcast (the carpet-style cascade is emitted as
   // a sequence of small bursts walking across the opp's side; the client
   // animation component renders the cascade itself).
-  for (const { owner, hi } of heroHits) {
-    engine._broadcastEvent('play_zone_animation', {
-      type: ANIM_TYPE, owner, heroIdx: hi, zoneSlot: -1,
-    });
-  }
-  for (const b of bullen) {
-    engine._broadcastEvent('play_zone_animation', { type: ANIM_TYPE, owner: engine.physicalSide(b), heroIdx: b.heroIdx, zoneSlot: b.zoneSlot });
-  }
-  await engine._delay(550);
+  const felder = [...heroHits.map(({ owner, hi }) => ({ owner, heroIdx: hi, zoneSlot: -1 })), ...bullen.map((b) => ({ owner: engine.physicalSide(b), heroIdx: b.heroIdx, zoneSlot: b.zoneSlot }))];
+  const von = { owner: engine.physicalSide(inst), heroIdx, zoneSlot: inst.zoneSlot };
+  // Das erste Ereignis trägt die ganze Strecke (ein Flug für alle), die übrigen sind nur der Rückfall je Ziel.
+  felder.forEach((f, i) => engine._broadcastEvent('play_zone_animation', { type: ANIM_TYPE, ...f, von, folge: i, ...(i ? {} : { strecke: felder }) }));
+  await engine._delay(teppichMs(felder.length));
 
   // ★ v1392: über die EINE Stelle für Mehrfachtreffer (Hand-Reaktionen,
   // Interference-Klammer, Heldentreffer) — vorher alles von Hand.

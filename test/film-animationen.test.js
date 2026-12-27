@@ -196,3 +196,16 @@ test('app-fx-148: Burning Finger — der Hero stürmt ans Ziel, dann der Feuersc
     assert.deepEqual(lauf, [...(selbst ? [] : [['sturm', 0, 0, 1, 0]]), 'burning_finger_slash', zahl(c, 'TREFFER_MS'), ['schaden', selbst ? 'Thorad' : 'Mizune', 100]]);
   }
 });
+
+test('app-fx-149: Bomblebee und Carpet Bomblebee — die Biene fliegt ab ihrer eigenen Zone, der Schaden fällt mit dem Einschlag', async () => {
+  const c = 'public/app-fx-149.jsx', brett = lies('public/app-board.jsx'), hin = zahl(c, 'AB_MS') + zahl(c, 'FLUG_MS');
+  assert.ok(lies('scripts/build.js').includes("'app-fx-149'") && lies('public/index.html').includes('/dist/app-fx-149.js')); assert.match(brett, /window\.ppFx149Biene\(\{ vonEl: filmZone\(rest\.von\)/);
+  for (const [karte, n] of [['bomblebee', 1], ['carpet-bomblebee', 3], ['carpet-bomblebee', 1]]) {
+    const lauf = [], heroes = Array.from({ length: n }, (_, i) => ({ name: 'H' + i, hp: 400 })), inst = { id: 7, controller: 0, owner: 0, heroIdx: 2, zoneSlot: 1 };
+    const e = { gs: { turn: 3, players: [{ username: 'A' }, { heroes }] }, cardInstances: [], opponentOf: () => 1, physicalSide: () => 0, heroesControlledBy: () => heroes.map((hero, heroIdx) => ({ physOwner: 1, heroIdx, hero })), heldKreaturenZiele: () => [], _getCardDB: () => ({}),
+      promptEffectTarget: async () => ['hero-1-0'], _broadcastEvent: (n_, d) => lauf.push(d), _delay: async (ms) => lauf.push(ms), actionDealDamage: async () => lauf.push('schaden'), dealDamageToTargets: async () => lauf.push('schaden'), log() {}, sync() {} };
+    await require('../cards/effects/' + karte).runOpponentDeathPayload(e, inst);
+    const bilder = lauf.slice(0, n); assert.ok(bilder.every((d) => d.type.startsWith('bomblebee_') && d.von.heroIdx === 2 && d.von.zoneSlot === 1)); assert.deepEqual(lauf.slice(n), [hin + (n - 1) * zahl(c, 'FOLGE_MS'), 'schaden']);
+    if (karte === 'carpet-bomblebee') assert.deepEqual(bilder.map((d) => [d.folge, (d.strecke || []).length]), Array.from({ length: n }, (_, i) => [i, i ? 0 : n]));
+  }
+});
