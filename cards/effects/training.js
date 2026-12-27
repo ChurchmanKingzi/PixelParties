@@ -430,13 +430,18 @@ module.exports = {
     const promptData = payload;
     if (!promptData || promptData.type !== 'abilityAttach') return undefined;
 
-    const eligible = promptData.eligibleCards || [];
+    const pi = promptData.ownerIdx;
+    const heroIdx = promptData.heroIdx;
+    // Anlegeschaden (`cpuMeta.attachDamage`, Performance: 50): nie eine Ability, die den eigenen Hero besiegt — aus der Hand prüft das `attachAbilities`, hier niemand.
+    const traegerHp = engine.gs.players[pi]?.heroes?.[heroIdx]?.hp ?? 0;
+    const eligible = (promptData.eligibleCards || []).filter(n => {
+      const s = require('./_loader').loadCardEffect(n)?.cpuMeta?.attachDamage;
+      return !((typeof s === 'function' ? s(engine, pi, heroIdx) : s) >= traegerHp);
+    });
     if (eligible.length === 0) {
       return promptData.canFinish ? { finished: true } : null;
     }
 
-    const pi = promptData.ownerIdx;
-    const heroIdx = promptData.heroIdx;
     const ps = engine.gs.players[pi];
     if (!ps) return null;
 
