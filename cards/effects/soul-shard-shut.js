@@ -37,12 +37,13 @@ module.exports = {
   // Soul-Shard pileFuel-armed board, milling 5 cards into discard is
   // strictly value-positive (chance to land more Shards, fuel
   // future revives). The default cancellable-confirm policy declines,
-  // which would silently turn Shut into a vanilla 50-HP body. Always
-  // confirm; the engine still runs Gerrymander redirects on top.
+  // which would silently turn Shut into a vanilla 50-HP body.
+  // Ausnahme (Spielgestalter 27.12.2026): aufhören, wenn das Deck dadurch unter 10 Karten fiele UND der Gegner noch mehr als 10 hat.
   cpuResponse(engine, kind, promptData) {
     if (kind !== 'generic') return undefined;
     if (promptData?.type === 'confirm' && promptData?.title === CARD_NAME) {
-      return true;
+      const pi = promptData.controllerIdx ?? engine._cpuPlayerIdx, n = (i) => (engine.gs.players[i]?.mainDeck || []).length;
+      return !(n(pi) - MILL_COUNT < 10 && n(engine.opponentOf(pi)) > 10);
     }
     return undefined;
   },
