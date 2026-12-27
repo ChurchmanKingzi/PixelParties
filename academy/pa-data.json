@@ -44784,20 +44784,7 @@
       "Waitress"
      ]
     ],
-    "potions": [
-     [
-      1,
-      "Elixir of Quickness"
-     ],
-     [
-      2,
-      "Magnetic Potion"
-     ],
-     [
-      2,
-      "Resuscitation Potion"
-     ]
-    ],
+    "potions": [],
     "types": {
      "Alex, Trainer of Heroes": "Hero",
      "Luna Pele, the Flame Dancer": "Hero",
@@ -44822,10 +44809,7 @@
      "Outbreak": "Spell (Destruction Magic)",
      "Summoning Magic": "Ability",
      "Treasure Chest": "Artifact",
-     "Waitress": "Creature L1",
-     "Elixir of Quickness": "Potion",
-     "Magnetic Potion": "Potion",
-     "Resuscitation Potion": "Potion"
+     "Waitress": "Creature L1"
     },
     "gist": {
      "Luna Pele, the Flame Dancer": "The center of the deck. Every time something is set on fire she draws him a card, up to four a turn; anything poisoned burns for the rest of the game as well.",
@@ -45076,19 +45060,19 @@
        ]
       },
       {
-       "board": "Resuscitation Potion: Luna Pele stands again at fifty health, for good.",
+       "board": "Luna Kiai on the board, his last Heroes burning and getting bigger every turn.",
        "options": [
         {
          "stance": "RUSH",
-         "text": "Fifty health: one Burning Finger"
+         "text": "Big hits now, before they outgrow them"
         },
         {
          "stance": "CONTROL",
-         "text": "Sweep the board first"
+         "text": "Sweep Luna Kiai first"
         },
         {
          "stance": "SETUP",
-         "text": "Let the burn take her"
+         "text": "Wait it out"
         }
        ]
       }

@@ -31,8 +31,5 @@ Barker, the Monster Tamer
 2x Waitress
 
 == POTION DECK ==
-1x Elixir of Quickness
-2x Magnetic Potion
-2x Resuscitation Potion
 
 == SIDE DECK ==
