@@ -97,6 +97,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-bomblebee'),
   require('./_leitplanke-king-zi'),
   require('./_leitplanke-beato'),
+  require('./_leitplanke-gigantisaur'),
 ];
 
 let _abschalter = null;
