@@ -19,6 +19,7 @@ const N = (n) => `Slippery ${n}`;
 const [SPIKE, WHOOL, SNOWMAN, NARW, SNOBBIT, POLAR, PENGU] = ['Spikeblock', 'Whoolmoth', 'Snowman', 'Narw', 'Snobbit', 'Polar', 'Pengu'].map(N);
 const ICE = N('Ice'), SKATES = N('Skates'), INGO = 'Ingo, Investor of Evil';
 const NACHBARN = [[1], [0, 2], [1]];
+const LIVE = 600;   // Strahlbreite im echten Zug (rund 10–60 ms; findet praktisch immer die beste Folge)
 
 const lebt = (h) => !!h?.name && h.hp > 0;
 
@@ -212,6 +213,20 @@ function folgen(s) {
   return out;
 }
 
+/** Was die noch ausstehenden Bewegungen hergeben könnten — nur für die Rangfolge im Strahl, damit eine Folge, die erst Platz schafft, nicht vorschnell herausfällt. */
+function aussicht(s) {
+  let w = 0;
+  for (const c of s.c) {
+    if (c.stumm || c.fest) continue;
+    const mal = (c.s ? 0.55 : 0) + (c.i && (s.ice || s.phase === 'ice') ? 0.45 : 0) + (c.k && s.skates[c.h] > 0 ? 0.25 : 0);
+    if (!mal) continue;
+    let m = 0;
+    for (const z of NACHBARN[c.h]) m = Math.max(m, c.n === SPIKE ? schadenWert(s, z, 80) : c.n === WHOOL ? schadenWert(s, z, 120) : c.n === SNOWMAN ? (s.gefroren ? 0 : 40) : c.n === NARW ? (s.oc.length ? 50 : 0) : c.n === SNOBBIT ? s.snob : 30);
+    w += mal * Math.min(170, m);
+  }
+  return w;
+}
+
 /** Beste Folge ab Abbild `s`: { wert, erst } — `erst` = der erste Schritt ({ q, id, von, nach }) oder `null`, wenn Stillstehen am besten ist. */
 function plane(s, breite = 60) {
   let strahl = [s], best = null;
@@ -219,7 +234,7 @@ function plane(s, breite = 60) {
     const neu = new Map();
     for (const z of strahl) {
       if (z.phase === 'frei') { const w = z.v + stellung(z); if (!best || w > best.wert) best = { wert: w, erst: z.erst }; }
-      for (const f of folgen(z)) { f.rang = f.v + stellung(f); const k = schluessel(f), a = neu.get(k); if (!a || f.rang > a.rang) neu.set(k, f); }
+      for (const f of folgen(z)) { f.rang = f.v + stellung(f) + aussicht(f); const k = schluessel(f), a = neu.get(k); if (!a || f.rang > a.rang) neu.set(k, f); }
     }
     strahl = [...neu.values()].sort((a, b) => b.rang - a.rang).slice(0, breite);
   }
@@ -228,7 +243,7 @@ function plane(s, breite = 60) {
 
 /** Der nächste Schritt im echten Brett (in Rollouts mit schmalem Strahl). */
 function naechster(engine, pi, opts = {}) {
-  return plane(abbild(engine, pi, opts), opts.breite ?? (engine._inMctsSim ? 8 : 60));
+  return plane(abbild(engine, pi, opts), opts.breite ?? (engine._inMctsSim ? 12 : LIVE));
 }
 
 module.exports = { abbild, plane, naechster, bewege, stellung, penguWahl, narwWahl, whoolWahl, schadenWert, SPIKE, WHOOL, SNOWMAN, NARW, SNOBBIT, POLAR, PENGU, ICE, SKATES };

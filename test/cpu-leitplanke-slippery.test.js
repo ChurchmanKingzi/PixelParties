@@ -55,7 +55,7 @@ test('Volle Mitte: der Planer verschiebt abwechselnd, bis alle gerutscht sind', 
 test('Fast volles Brett: die Suche mit schmalem Strahl findet fast den Wert der erschöpfenden Suche', () => {
   const e = neu({ ice: true, brett: [[C, 0, SPIKE], [C, 1, SPIKE], [H, 0, SKATES], [H, 1, SNOWMAN], [H, 2, WHOOL], [I, 0, SPIKE], [I, 1, PENGU]] });
   const s = P.abbild(e, 0, { phase: 'start' }), voll = P.plane(s, 20000).wert;
-  assert.ok(P.plane(s, 120).wert >= voll * 0.93, `${P.plane(s, 120).wert} gegen ${voll}`);
+  assert.ok(P.plane(s, 600).wert >= voll * 0.99, `${P.plane(s, 600).wert} gegen ${voll}`);
 });
 
 test('Wert vor Menge: Spikeblock rutscht dorthin, wo er besiegt', () => {

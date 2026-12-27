@@ -215,7 +215,7 @@ function vorrang(engine, pi, a) {
 
 /** Haken der Rutsch-Schleife (`_slippery-shared.js`): welche Creature rutscht als Nächstes in welche Spalte? */
 function rutschen(engine, pi, { phase, offen }) {
-  const e = P.naechster(engine, pi, { phase, offen, ...(engine._inMctsSim ? {} : { breite: 120 }) }).erst;
+  const e = P.naechster(engine, pi, { phase, offen }).erst;
   return e?.id != null ? { instId: e.id, heroIdx: e.nach } : undefined;
 }
 
