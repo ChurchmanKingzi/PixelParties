@@ -48,5 +48,6 @@ module.exports = {
     if (t === CLOWN && d.type === 'confirm') return { beat: 't6.clown', antwort: ja };
   },
   karten: ['Silent Water Mizune', 'Tri Fecta, the Puppet Master', 'Nomu, Wanderer of Worlds', 'Cooldin, King of Coolness', 'Thorad, Strength of Coolness', 'Freshya, Beauty of Coolness', SM, BEE, CARPET, DIVE, CLUSTER, VERMIN, HIND, CLOWN, GOLEM, FUSE, WOW, PROPH, SWELL, OVER, FINGER, QUICK, HEAVY, THIEF, 'Fighting', 'Alchemy', 'Elixir of Quickness', 'Golden Ankh', 'Juice', TRAP, 'Creative Puppet Brammi', 'Toughness', 'Fireshield', 'Divine Gift of Coolness', 'Hammer Throw', 'Ragnarock'],
-  figuren: ['silent-water-mizune', 'tri-fecta-the-puppet-master', 'nomu-wanderer-of-worlds', 'cooldin-king-of-coolness', 'thorad-strength-of-coolness', 'freshya-beauty-of-coolness', 'bomblebee', 'carpet-bomblebee', 'dive-bomblebee', 'elusive-hind', 'afflicted-vermin', 'plant-golem', 'destructive-puppet-shishi', 'creative-puppet-brammi', 'preserving-puppet-vinny'],
+  figuren: ['silent-water-mizune', 'tri-fecta-the-puppet-master', 'nomu-wanderer-of-worlds', 'cooldin-king-of-coolness', 'thorad-strength-of-coolness', 'freshya-beauty-of-coolness', 'bomblebee', 'carpet-bomblebee', 'dive-bomblebee', 'elusive-hind', 'afflicted-vermin', 'plant-golem', 'destructive-puppet-shishi', 'creative-puppet-brammi', 'preserving-puppet-vinny',
+    /* Silhouetten in der Einführung */ 'maya-the-nature-fairy', 'boris-the-guardian-of-blackport', 'bakhm-the-desert-digger', 'thep-the-court-scribe', 'ghuanjun-the-undead-martial-artist', 'rubin-the-dragoneer-champion'],
 };
