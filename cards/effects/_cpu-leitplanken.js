@@ -103,6 +103,8 @@ const LEITPLANKEN = [
   require('./_leitplanke-gigantisaur'),
   require('./_leitplanke-greatmaw'),
   require('./_leitplanke-slippery'),
+  require('./_leitplanke-soulshards'),
+  require('./_leitplanke-opferdemons'),
 ];
 
 let _abschalter = null;
