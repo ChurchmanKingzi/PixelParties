@@ -102,7 +102,6 @@ const LEITPLANKEN = [
   require('./_leitplanke-beato'),
   require('./_leitplanke-gigantisaur'),
   require('./_leitplanke-greatmaw'),
-  require('./_leitplanke-greatmaw').planMarke,
   require('./_leitplanke-slippery'),
   require('./_leitplanke-soulshards'),
   require('./_leitplanke-opferdemons'),
