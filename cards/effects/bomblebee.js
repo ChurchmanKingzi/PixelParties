@@ -22,6 +22,7 @@ const CARD_NAME   = 'Bomblebee';
 const DAMAGE      = 150;
 const ANIM_TYPE   = 'bomblebee_blast';
 const HOPT_PREFIX = 'bomblebee';
+const BIENE_MS    = 620;   // die Biene fliegt selbst zum Ziel (app-fx-149: AB_MS + FLUG_MS), der Schaden fällt mit dem Einschlag
 
 // Build the list of legal targets — every live opp Hero plus every
 // face-up opp creature in a support zone. Cardinal-immune creatures stay
@@ -115,8 +116,9 @@ async function runOpponentDeathPayload(engine, inst, opts = {}) {
     owner: target.owner,
     heroIdx: target.heroIdx,
     zoneSlot: target.type === 'hero' ? -1 : target.slotIdx,
+    von: { owner: engine.physicalSide(inst), heroIdx, zoneSlot: inst.zoneSlot },
   });
-  await engine._delay(350);
+  await engine._delay(BIENE_MS);
 
   if (target.type === 'hero') {
     const tgtHero = gs.players[target.owner]?.heroes?.[target.heroIdx];

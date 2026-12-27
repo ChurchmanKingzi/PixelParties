@@ -47125,6 +47125,14 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       if (type === 'critical_slash' && rest.wucht && window.ppFx146Kreuzhieb) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx146Kreuzhieb({ zoneEl })) return; }
       // ★ Dance of the Flame Pillars (app-fx-147): drei Feuersäulen je Ziel; false = der bisherige Strahl.
       if (type === 'flame_pillars' && window.ppFx147Saeulen) { const zoneEl = filmZone({ owner, heroIdx, zoneSlot }); if (zoneEl && window.ppFx147Saeulen({ zoneEl })) { filmKamera(zoneEl); return; } }
+      // ★ Bomblebee, Carpet Bomblebee (app-fx-149): die Biene fliegt selbst los; false = die bisherige Explosion am Ziel. Der Teppich ist EIN Flug (Ereignis `folge` 0), die übrigen Ereignisse schluckt er.
+      if ((type === 'bomblebee_blast' || type === 'bomblebee_carpet') && rest.von && window.ppFx149Biene) {
+        if (rest.folge > 0 && window.__ppFx149Teppich > performance.now()) return;
+        if (!rest.folge) {
+          const ziele = (rest.strecke || [{ owner, heroIdx, zoneSlot }]).map((z) => filmZone(z)).filter(Boolean);
+          if (window.ppFx149Biene({ vonEl: filmZone(rest.von), zielEls: ziele, teppich: type === 'bomblebee_carpet' })) { window.__ppFx149Teppich = performance.now() + 400; if (ziele[0]) filmKamera(ziele[0]); return; }
+        }
+      }
       // ★ Strong Ox Headbutt (app-fx-62): der Client entscheidet über den Rückfall. Geht der neue Sprung-Kopfstoß nicht (Retro, reduzierte Bewegung, Quelle ohne Figur …), spielt er die alte Kombination
       // (Ramm-Anlauf + Explosion + Ochsen-Symbol) selbst — so, dass der Einschlag auf den Schadenszeitpunkt der Engine fällt (SCHADEN_MS 825 ms nach dem Ereignis: Anlauf 470 ms vorher + 150 ms Kontakt + 200 ms).
       if (type === 'ox_headbutt' && window.ppFx62Pruefe && rest.von && (rest.von.owner === 0 || rest.von.owner === 1)) {
