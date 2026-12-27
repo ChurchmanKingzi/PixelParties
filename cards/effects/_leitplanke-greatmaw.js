@@ -8,6 +8,8 @@
 //   · Field Standard, sobald Infected zugeschlagen hat und noch etwas zu opfern da ist.
 //   · Ein Harpyformer ist nur als ERSTE Creature des Zuges gratis; Greatmaw Remora zuletzt (sperrt danach alles außer Greatmaws).
 //   · Rocket Fist geht nur mit einem Kill vor eine Creature — und auch dann nicht blind (nicht, wenn Infected oder ein Dagger ihn ohnehin schafft).
+//   · Mit Zira steht und fällt das Deck; Golden Ankh ist seine Sicherheitsleine (Spielgestalter 27.12.2026): Im Tod behält er Attack und Creatures, nur die Daggers gehen verloren.
+//     Ein Ankh bleibt darum immer auf der Hand und das Gold dafür da; ist Zira besiegt, kommt der Ankh VOR dem Legen (sonst gibt es keine +30), dann schlägt Zira zu.
 //   · Tränke sind ein Bonus: nur erreichbar, wenn Charme beim Gegner Alchemy leihen kann.
 // ═══════════════════════════════════════════
 
@@ -18,7 +20,7 @@ const { hasCardType } = require('./_hooks');
 
 const ZIRA = 'Nero Zira, the Mastermind';
 const INFECTED = 'Infected Greatmaw', SHARK = 'Greatmaw Shark', REMORA = 'Greatmaw Remora', CHOIR = 'Harpyformer Choir', SKA = 'Ska Harpyformer', CAMEL = 'Pure Advantage Camel';
-const DAGGER = 'Sacrificial Dagger', STANDARD = 'Field Standard', ANKH = 'Golden Ankh', FIST = 'Rocket Fist', CHEESE = 'Cute Cheese', WHEELS = 'Wheels', MAGPOTION = 'Magnetic Potion', QUICKNESS = 'Elixir of Quickness', GLOVE = 'Magnetic Glove', JOURNAL = 'Alchemic Journal';
+const DAGGER = 'Sacrificial Dagger', STANDARD = 'Field Standard', ANKH = 'Golden Ankh', FIST = 'Rocket Fist', CHEESE = 'Cute Cheese', WHEELS = 'Wheels', MAGPOTION = 'Magnetic Potion', COOLNESS = 'Trial of Coolness', QUICKNESS = 'Elixir of Quickness', GLOVE = 'Magnetic Glove', JOURNAL = 'Alchemic Journal';
 const SM = 'Summoning Magic', PERF = 'Performance', LEAD = 'Leadership', INVENTING = 'Inventing', RESUS = 'Resuscitation Potion', YEET = 'The Yeeting', TEA = 'Tea', IDOL = 'Deepsea Idol', GIFT = 'Divine Gift of the Guardian';
 const MAIN1 = 2, MAIN2 = 4;
 const DECK_RESERVE = 10;
@@ -66,14 +68,15 @@ function opfer(engine, pi, ohneId = null) {
   try { l = engine.getSacrificableCreatures(pi); } catch { return []; }
   return l.filter(c => spec.filter(c)).map(c => c.inst || c.cardInstance).filter(c => c && c.id !== ohneId).sort((a, b) => rang(a.name) - rang(b.name));
 }
-/** Darf diese Creature ihren Effekt diesen Zug noch nutzen? Frisch gelegte schlafen bis zum nächsten Zug. */
-const bereit = (engine, c) => { try { return !engine.beschwoerungsSchlaf(c) && !!engine.creatureEffectStillAvailable(c); } catch { return false; } };
+/** Darf diese Creature ihren Effekt diesen Zug noch nutzen? Frisch gelegte schlafen bis zum nächsten Zug, gelähmte und negierte zählen nicht. */
+const bereit = (engine, c) => { try { return !engine.beschwoerungsSchlaf(c) && !engine.isCreatureEffectSuppressed(c) && !!engine.creatureEffectStillAvailable(c); } catch { return false; } };
 /** Infecteds, die diesen Zug noch zuschlagen können. */
 const schlagbereit = (engine, pi) => eigene(engine, pi, INFECTED).filter(c => bereit(engine, c));
 /** Daggers an lebenden Heroes, die diesen Zug noch nicht zugeschlagen haben. */
 const daggers = (engine, pi) => eigene(engine, pi, DAGGER).filter(c => lebt(engine.gs.players[engine.physicalSide(c)]?.heroes?.[c.heroIdx]) && engine.gs.hoptUsed?.[`sacrificial_dagger:${c.id}:${pi}`] !== engine.gs.turn);
 const geschuetzt = (engine, pi) => engine.gs.firstTurnProtectedPlayer === engine.opponentOf(pi);
-const gegner = (engine, pi) => engine.gs.players[engine.opponentOf(pi)].heroes || [];
+/** Heroes, die der Gegner gerade führt (ein per Charme übernommener ist keiner). */
+const gegner = (engine, pi) => engine.heroesControlledBy(engine.opponentOf(pi)).map(x => x.hero);
 /** Stärkster eigener Hero, der zuschlagen kann. */
 function schlaeger(engine, pi) {
   const l = (spieler(engine, pi).heroes || []).map((h, i) => ({ h, i })).filter(x => handelt(x.h)).sort((a, b) => (b.h.atk || 0) - (a.h.atk || 0));
@@ -83,8 +86,10 @@ const besiegbar = (engine, pi, atk) => gegner(engine, pi).filter(h => lebt(h) &&
 /** Welche Opfer lohnen sich für einen Schlag? Harpyformers und Co. immer, Shark nur mit Dagger oder Kill, ein anderes Infected nur für einen Kill. */
 function lohnend(engine, pi, ohneId) {
   const atk = schlaeger(engine, pi)?.h.atk || 0, kill = besiegbar(engine, pi, atk).length > 0;
-  if (atk < 100 && !kill && lebt(zira(engine, pi))) return [];                                                // Zira ist gelähmt: für 40 Schaden opfert niemand
-  return opfer(engine, pi, ohneId).filter(c => c.name === INFECTED ? kill && !bereit(engine, c) : c.name === SHARK ? kill || daggers(engine, pi).length > 0 : true);
+  if (atk < 100 && !kill && (lebt(zira(engine, pi)) || opfer(engine, pi, ohneId).length < 3)) return [];     // Zira ist gelähmt oder besiegt: für 40 Schaden opfert niemand, der Vorrat wartet auf den Ankh
+  if (!gegner(engine, pi).some(lebt)) return [];
+  const nurHeute = !!zira(engine, pi)?._forceKillAtTurnEnd;                                                 // per Ankh zurück: jeder Schlag zählt
+  return opfer(engine, pi, ohneId).filter(c => c.name === INFECTED ? (kill || nurHeute) && !bereit(engine, c) : c.name === SHARK ? kill || nurHeute || daggers(engine, pi).length > 0 : true);
 }
 function sharkLohnt(engine, pi) {
   const s = eigene(engine, pi, SHARK).find(c => bereit(engine, c));
@@ -113,13 +118,29 @@ function fistLohnt(engine, pi, hi) {
   return !(!eigene(engine, pi, INFECTED).length && legbar(engine, pi, INFECTED) && uebrig > 2);              // erst der Motor, dann der erste Kill
 }
 const actionCreature = (engine, pi) => hand(engine, pi).some(n => istCreature(engine, n) && legbar(engine, pi, n));
-/** Zira ist besiegt, kann mit Golden Ankh aber diesen Zug noch einmal mit voller Attack zuschlagen lassen. */
+/** Könnte Zira diesen Zug zuschlagen, wenn er lebte? Ein waches Infected samt Opfer, oder Rocket Fist als Aktion. */
+function schlagMoeglich(engine, pi) {
+  const Z = ziraIdx(engine, pi), H = hand(engine, pi);
+  const wach = eigene(engine, pi, INFECTED).filter(c => bereit(engine, c) && (c.heroIdx === Z || lebt(spieler(engine, pi).heroes[c.heroIdx])));
+  if (gegner(engine, pi).some(lebt) && wach.some(c => opfer(engine, pi, c.id).length || legbar(engine, pi, REMORA))) return true;            // Remora darf noch im selben Zug geopfert werden
+  return aktionFrei(engine, pi) && H.includes(FIST) && (!actionCreature(engine, pi) || besiegbar(engine, pi, spieler(engine, pi).heroes[Z].atk || 0).length > 0);
+}
+/** Nur Zira könnte Infected noch tragen: ein Ankh legt ihn (Creatures überleben seinen Tod), der zweite lässt ihn im nächsten Zug zuschlagen. */
+function ankhFuerInfected(engine, pi) {
+  const H = hand(engine, pi), Z = ziraIdx(engine, pi);
+  return aktionFrei(engine, pi) && anzahl(H, ANKH) > 1 && (spieler(engine, pi).gold || 0) >= 14 && H.includes(INFECTED) && !eigene(engine, pi, INFECTED).length && !wirte(engine, pi, INFECTED).length
+    && freie(engine, pi, Z) > 0 && (spieler(engine, pi).abilityZones?.[Z] || []).some(z => z?.[0] === SM);
+}
+/** Zira ist besiegt, kann mit Golden Ankh aber diesen Zug noch einmal mit voller Attack zuschlagen. */
 function ankhLohnt(engine, pi) {
   const z = zira(engine, pi);
-  if (!z || lebt(z) || (z.atk || 0) < 130 || geschuetzt(engine, pi)) return false;
-  if (schlagbereit(engine, pi).some(c => opfer(engine, pi, c.id).length)) return !legtNoch(engine, pi) || !!hand(engine, pi).includes(FIST);
-  return aktionFrei(engine, pi) && hand(engine, pi).includes(FIST);
+  if (!z || lebt(z) || (z.atk || 0) < 100 || geschuetzt(engine, pi) || !engine.canReviveHero(z)) return false;
+  return schlagMoeglich(engine, pi) || ankhFuerInfected(engine, pi);
 }
+/** Der Ankh ist bezahlbar und steht jetzt an — alles andere wartet. */
+const ankhJetzt = (engine, pi) => hand(engine, pi).includes(ANKH) && (spieler(engine, pi).gold || 0) >= 10 && ankhLohnt(engine, pi);
+/** Bliebe nach einem Kauf für `preis` genug Gold für den Ankh, den Zira diesen Zug braucht? */
+const goldFuerAnkh = (engine, pi, preis) => !(hand(engine, pi).includes(ANKH) && ankhLohnt(engine, pi) && (spieler(engine, pi).gold || 0) - preis < 10);
 function standardLohnt(engine, pi) {
   const inf = eigene(engine, pi, INFECTED).filter(c => lebt(engine.gs.players[engine.physicalSide(c)]?.heroes?.[c.heroIdx]) && engine.gs.hoptUsed?.[`creature-effect:${c.id}`] === engine.gs.turn);
   return !geschuetzt(engine, pi) && inf.some(c => lohnend(engine, pi, c.id).length > schlagbereit(engine, pi).length);
@@ -135,6 +156,7 @@ function bedarf(engine, pi, n) {
   if (n === CHOIR || n === SKA) return H.includes(CHOIR) || H.includes(SKA) ? 28 : n === CHOIR ? 82 : 80;     // die erste Creature jedes Zuges ist gratis
   if (n === CAMEL) return H.includes(n) ? 30 : 74;
   if (H.includes(n)) return 6;
+  if (n === ANKH) return lebt(zira(engine, pi)) ? 40 : (zira(engine, pi)?.atk || 0) >= 100 ? 125 : 30;        // ohne Zira kein Schaden
   if (n === DAGGER) return motor || H.includes(INFECTED) ? 90 : 60;
   if (n === FIST) return besiegbar(engine, pi, schlaeger(engine, pi)?.h.atk || 0).length ? 100 : 26;
   return n === WHEELS ? 84 : n === CHEESE ? 70 : n === QUICKNESS ? 88 : 12;
@@ -159,7 +181,8 @@ function behalten(engine, pi, n) {
     case PERF: return 44 - 14 * (da - 1);
     case FIST: return (besiegbar(engine, pi, schlaeger(engine, pi)?.h.atk || 0).length ? 82 : 42) - 20 * (da - 1);
     case STANDARD: return motor ? 52 - 30 * (da - 1) : 18;
-    case ANKH: return tot && (zira(engine, pi)?.hp || 0) <= 0 ? 60 - 35 * (da - 1) : 16 - 6 * (da - 1);
+    case ANKH: return lebt(zira(engine, pi)) ? 64 - 34 * (da - 1) : 94 - 14 * (da - 1);                       // die Sicherheitsleine: einer bleibt immer
+    case COOLNESS: return lebt(zira(engine, pi)) ? 86 - 60 * (da - 1) : 20;
     case RESUS: return tot ? 85 : 40;
     case GIFT: return 26 - 14 * (da - 1);
     case IDOL: return 24;
@@ -179,7 +202,9 @@ function veto(engine, pi, a) {
   switch (a.art) {
     case 'karte': {
       if (n === FIST) return actionCreature(engine, pi) && !fistLohnt(engine, pi, a.heroIdx);
+      if (n === COOLNESS) return !lebt(ps.heroes[Z]) || a.heroIdx === Z || (!eigene(engine, pi, INFECTED).length && legbar(engine, pi, INFECTED));   // für Zira, nach dem Motor
       if (!istCreature(engine, n)) return false;
+      if (engine.gs.currentPhase === MAIN1 && ankhJetzt(engine, pi)) return true;                            // erst Zira wiederbeleben, dann zählt jede Creature
       const harpy = H.includes(CHOIR) || H.includes(SKA), erste = !(ps._creaturesSummonedThisTurn || 0);
       if (erste && harpy && n !== CHOIR && n !== SKA && (legbar(engine, pi, CHOIR) || legbar(engine, pi, SKA)) && freieGesamt(engine, pi) > 1) return true;   // die Gratis-Beschwörung zuerst
       if (n !== INFECTED && freieGesamt(engine, pi) <= 1 && !eigene(engine, pi, INFECTED).length && legbar(engine, pi, INFECTED)) return true;             // der letzte Platz gehört dem Motor
@@ -195,8 +220,13 @@ function veto(engine, pi, a) {
     case 'ausruesten': return n === DAGGER && a.heroIdx !== Z && lebt(ps.heroes[Z]);
     case 'artefakt':
       if (n === STANDARD) return !standardLohnt(engine, pi);
-      if (n === DAGGER) return lebt(ps.heroes[Z]) && !freie(engine, pi, Z);
-      if (n === ANKH && !lebt(ps.heroes[Z]) && legtNoch(engine, pi) && !H.includes(FIST)) return true;       // sie schlägt erst nach dem Legen
+      if (n === ANKH) return !ankhLohnt(engine, pi) && !(anzahl(H, ANKH) > 1 && lebt(ps.heroes[Z]));          // der letzte bleibt für Zira
+      if (n !== CHEESE && !goldFuerAnkh(engine, pi, engine._getCardDB()[n]?.cost || 0)) return true;
+      if (n === DAGGER) {
+        if (!lebt(ps.heroes[Z])) return !(ps.heroes || []).some(h => lebt(h) && (h.atk || 0) >= 100);        // an 40 Attack ist er verschenkt
+        if (ps.heroes[Z]._forceKillAtTurnEnd) return !schlagMoeglich(engine, pi);                            // nur für diesen Zug zurück
+        return !freie(engine, pi, Z);
+      }
       if (n === WHEELS) return deck(engine, pi).length < DECK_RESERVE;
       if (n === YEET) {   // die 150 Schaden trägt der gesündeste Hero — das darf nie Zira sein
         const l = ps.heroes.map((h, i) => ({ h, i })).filter(x => lebt(x.h)).sort((x, y) => y.h.hp - x.h.hp);
@@ -224,6 +254,7 @@ function vorrang(engine, pi, a) {
   switch (a?.art) {
     case 'karte': {
       if (n === FIST) return fistLohnt(engine, pi, a.heroIdx) ? 20 : 0;
+      if (n === COOLNESS) return lebt(zira(engine, pi)) ? 14 : 0;
       if (!istCreature(engine, n)) return 0;
       const motor = eigene(engine, pi, INFECTED).length;
       if (a.zusatz && (n === CHOIR || n === SKA)) return n === CHOIR ? 18 : 17;
@@ -236,7 +267,7 @@ function vorrang(engine, pi, a) {
       if (n === DAGGER) return lebt(zira(engine, pi)) ? 9 : 0;
       if (n === CHEESE || n === GLOVE || n === JOURNAL) return 8;
       if (n === WHEELS) return 7;
-      if (n === ANKH) return ankhLohnt(engine, pi) ? 6 : 0;
+      if (n === ANKH) return ankhLohnt(engine, pi) ? 20 : 0;
       return n === STANDARD && standardLohnt(engine, pi) ? 5 : 0;
     case 'kreaturEffekt': return n === INFECTED ? 5 : n === SHARK ? 6 : 0;
     case 'faehigkeit': return n === LEAD ? 1 : 0;
@@ -280,7 +311,7 @@ function ziel(engine, pi, { validTargets, config } = {}) {
     return t ? [t.id] : undefined;
   }
   if (titel === DAGGER && engine._lpOpferVon === SHARK && schlagbereit(engine, pi).some(c => opfer(engine, pi, c.id).length)) return [];   // warten: gleich opfert Infected, dann mit +100
-  if (titel === ANKH) {
+  if (titel === ANKH || titel === COOLNESS) {
     const t = l.find(x => x.owner === pi && x.heroIdx === ziraIdx(engine, pi));
     return t ? [t.id] : undefined;
   }
@@ -292,5 +323,5 @@ module.exports = {
   gilt, veto, vorrang, antwort, ziel,
   beansprucht: (engine, pi, pd) => antwort(engine, pi, pd) !== undefined,
   // Bausteine (Tests)
-  opfer, lohnend, schlagbereit, daggers, sharkLohnt, fistLohnt, ankhLohnt, standardLohnt, legtNoch, bedarf, behalten,
+  opfer, lohnend, schlagMoeglich, schlagbereit, daggers, sharkLohnt, fistLohnt, ankhLohnt, standardLohnt, legtNoch, bedarf, behalten,
 };

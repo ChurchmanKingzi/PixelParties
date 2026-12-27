@@ -105,3 +105,30 @@ test('Erzwungener Abwurf trifft Reservekarten, nicht Wheels', () => {
   const hand = ['Wheels', INF, 'Tea'];
   assert.equal(LP.antwort(neu({ hand }), 0, { type: 'forceDiscard', title: 'Strong Ox Headbutt', eligibleIndices: [0, 1, 2] }).cardName, 'Tea');
 });
+
+test('Golden Ankh ist Ziras Sicherheitsleine: behalten, bezahlen können, vor dem Legen spielen', () => {
+  const tausch = (hp) => LP.antwort(neu({ hand: [ANKH, 'Tea'], hp }), 0, { type: 'handPick', title: 'Leadership Lv2', eligibleIndices: [0, 1], maxSelect: 3 }).selectedCards.map(c => c.cardName);
+  assert.deepEqual(tausch([400, 450, 400]), ['Tea'], 'auch solange Zira lebt');
+  const tot = (o) => neu({ hp: [400, 0, 400], hand: [ANKH, SHARK], brett: [[Z, 0, INF], [M, 0, CHOIR]], ...o });
+  const kauf = (e, n) => ({ veto: !!LP.veto(e, 0, { art: 'artefakt', cardName: n }), vorrang: LP.vorrang(e, 0, { art: 'artefakt', cardName: n }) });
+  assert.deepEqual(kauf(tot(), ANKH), { veto: false, vorrang: 20 });
+  assert.equal(karte(tot(), SHARK, I), true, 'erst Zira, dann zählt jede Creature +30');
+  assert.equal(kauf(tot({ brett: [[M, 0, CHOIR]] }), ANKH).veto, true, 'nichts, womit er zuschlagen könnte');
+  assert.equal(kauf(neu({ hp: [0, 450, 400], hand: [ANKH], brett: [[M, 0, INF]] }), ANKH).veto, true, 'nicht für Ingo');
+  const arm = tot({ hand: [ANKH, 'Wheels'] }); arm.gs.players[0].gold = 12;
+  assert.equal(kauf(arm, 'Wheels').veto, true, 'das Gold ist für den Ankh');
+  assert.equal(LP.bedarf(tot({ hand: [] }), 0, ANKH) > LP.bedarf(tot({ hand: [] }), 0, REM), true);
+});
+
+test('Ein gelähmtes Infected ist kein Grund für den Ankh', () => {
+  const e = neu({ hp: [400, 0, 400], hand: [ANKH], brett: [[I, 0, INF], [M, 0, CHOIR]] });
+  assert.equal(LP.ankhLohnt(e, 0), true);
+  inst(e, INF).counters.stunned = 1;
+  assert.equal(LP.ankhLohnt(e, 0), false);
+});
+
+test('Zwei Ankhs: der erste legt Infected zu Zira, wenn kein anderer Hero ihn tragen kann', () => {
+  const bau = (hand) => { const e = neu({ hp: [0, 0, 400], hand }); e.gs.players[0].abilityZones[Z][1] = [SM]; return LP.ankhLohnt(e, 0); };
+  assert.equal(bau([ANKH, ANKH, INF]), true);
+  assert.equal(bau([ANKH, INF]), false);
+});
