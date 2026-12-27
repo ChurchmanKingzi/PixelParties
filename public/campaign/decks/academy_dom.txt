@@ -5,7 +5,7 @@ Cover: Junshi, the Tactical Genius
 == HEROES ==
 Junshi, the Tactical Genius
 Kasperov, the King of Kings [B]
-Tharx, the Never-Losing General
+Von Pixmarck, the Iron Chancellor
 
 == MAIN DECK ==
 2x Bishop of Kings [B]
