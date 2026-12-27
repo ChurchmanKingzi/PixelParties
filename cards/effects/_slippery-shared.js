@@ -216,6 +216,9 @@ async function moveSlipperyCreature(engine, pi, inst, destHeroIdx, destSlot, opt
  * `opts.onNegiert(inst)`: das Verschieben scheiterte (negiert); der Aufrufer MUSS die Creature aus `collect` nehmen, dann geht es mit den übrigen
  * weiter. Ohne ihn endet die Schleife.
  *
+ * `opts.phase` ('start' | 'ice') und `opts.offen()` (Ids der Creatures, die noch rutschen dürfen, auch gerade blockierte) fragen zuerst den
+ * Rutsch-Planer der Deck-Leitplanke (`_cpu-leitplanken.js` › `rutschen`).
+ *
  * `opts.onLiveMove(inst)` fires once per LIVE commit (not on the
  * snapshot-applies inside rollouts) so callers can track per-activation
  * state — Slippery Ice uses this to enforce "each Creature moves at
@@ -246,8 +249,11 @@ async function _runMctsSlipperyLoop(engine, pi, collect, opts = {}) {
     }
     if (options.length === 0) return;
 
-    let best;
-    if (options.length === 1 || engine._inMctsSim || typeof mctsPick !== 'function') {
+    // Deck-Leitplanke mit Rutsch-Planer (`_slippery-plan.js`): die wertvollste Bewegungsfolge, nach jeder Bewegung neu geplant.
+    const plan = opts.phase && options.length > 1
+      ? require('./_cpu-leitplanken').rutschen(engine, pi, { phase: opts.phase, offen: opts.offen ? opts.offen() : list.map(e => e.inst.id) }) : undefined;
+    let best = plan && options.find(o => o.instId === plan.instId && o.destHeroIdx === plan.heroIdx);
+    if (best) { /* geplant */ } else if (options.length === 1 || engine._inMctsSim || typeof mctsPick !== 'function') {
       // Nested rollout (mctsPickFromOptions würde ohnehin no-open) oder
       // _cpu nicht verfügbar. Verschachteltes MCTS bleibt hier bewusst
       // unterdrückt (exponentielle Suchzeiten, "nested sim must stay
@@ -387,7 +393,8 @@ async function _runSlipperySubMode(engine, pi) {
     _collectMovableSlipperies(engine, pi).filter(e => initialIds.has(e.inst.id));
 
   if (engine.isCpuPlayer(pi)) {
-    await _runMctsSlipperyLoop(engine, pi, collect, { onNegiert: (inst) => { inst._slipperyMovedTurn = engine.gs.turn; } });
+    const offen = () => engine.cardInstances.filter(c => initialIds.has(c.id) && _slipperyEligibleNow(engine, c)).map(c => c.id);
+    await _runMctsSlipperyLoop(engine, pi, collect, { phase: 'start', offen, onNegiert: (inst) => { inst._slipperyMovedTurn = engine.gs.turn; } });
     return;
   }
   for (let iter = 0; iter < 64; iter++) {
