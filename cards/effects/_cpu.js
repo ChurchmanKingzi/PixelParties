@@ -1248,6 +1248,7 @@ async function runActionPhase(engine, helpers) {
         continue;
       }
     }
+    if (Leitplanken.veto(engine, cpuIdx, { art: 'heldAktion', cardName: hero.name, heroIdx: hi })) continue;   // z. B. Chaos-Diamond unter Null Zone: beide Spells verpufften
     candidates.push({
       cardType: 'HeroEffectAction',
       cardName: hero.name,

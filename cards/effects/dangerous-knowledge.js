@@ -52,6 +52,7 @@
 const { baseCardName } = require('./_hooks');
 
 const CARD_NAME = 'Dangerous Knowledge';
+const { bestesWissen } = require('./_helden-wissen');
 
 /** Namen aller eigenen Helden — besiegte eingeschlossen. */
 function eigeneHeldennamen(engine, pi) {
@@ -90,6 +91,18 @@ function kandidaten(engine, pi) {
   return out;
 }
 
+/** CPU: ab hier lohnt sich der Effekt (die Karte selbst, meist noch eine für Wisdom). */
+const WISSEN_AB = 34;
+/** CPU: welcher eigene Hero kann sie wirken und hat am meisten davon? */
+function nutzer(engine, pi) {
+  const cd = engine._getCardDB()[CARD_NAME];
+  const l = (engine.gs.players[pi]?.heroes || []).map((h, i) => ({ i, h })).filter(({ h, i }) => { try { return h?.name && h.hp > 0 && engine.heroMeetsLevelReq(pi, i, cd); } catch { return false; } });
+  return l.map(({ i }) => ({ i, w: bestesWissen(engine, pi, i)?.w ?? -1 })).sort((a, b) => b.w - a.w)[0]?.i ?? -1;
+}
+function wissenLohnt(engine, pi, heroIdx) {
+  return (bestesWissen(engine, pi, heroIdx)?.w ?? 0) >= WISSEN_AB && nutzer(engine, pi) === heroIdx;
+}
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -118,17 +131,17 @@ module.exports = {
   // Zug-Aktion nicht (Vorbild: Aligning Goals).
   inherentAction: true,
 
-  // Der Ziel-Prompt ist abbrechbar; ohne Antwort bricht die Engine ihn
-  // fuer die CPU pauschal ab (Befund v828). Genommen wird der erste
-  // Kandidat — eine feinere Bewertung fremder Heldeneffekte gibt es
-  // nicht, und jeder Zugewinn ist einer.
+  // CPU (Spielgestalter 28.12.2026: „lohnt sich für viele gegnerische Heroes … SEHR case-by-case"): `_helden-wissen.js` bewertet jeden gegnerischen Hero für den Nutzer.
+  // Lohnt keiner die Karte (und den Wisdom-Abwurf), bleibt sie auf der Hand; ein anderer eigener Hero, der mehr davon hätte und sie wirken kann, geht vor.
+  cpuMeta: {
+    forcePlay(engine, pi, heroIdx) { return wissenLohnt(engine, pi, heroIdx) ? 12 : 0; },
+  },
+  cpuPlayVeto(engine, pi, heroIdx) { return !wissenLohnt(engine, pi, heroIdx); },
   cpuResponse(engine, kind, promptData) {
-    if (kind !== 'effectTarget') return undefined;
-    const quelle = promptData?.config?.title;
-    if (quelle !== CARD_NAME) return undefined;
-    const ziele = promptData?.validTargets || [];
-    const erste = ziele.find(t => !engine._isHeroSpellProtected(engine.gs.players[t.owner]?.heroes?.[t.heroIdx], CARD_NAME) && !engine.heldWirkungWuerdeAbprallen(t.owner, t.heroIdx, { sourceOwner: promptData.playerIdx, source: CARD_NAME })) || ziele[0];
-    return erste ? [erste.id] : undefined;
+    if (kind !== 'effectTarget' || promptData?.config?.title !== CARD_NAME) return undefined;
+    const pi = promptData.playerIdx ?? engine._cpuPlayerIdx, ziele = promptData.validTargets || [];
+    const best = bestesWissen(engine, pi, nutzer(engine, pi), ziele.filter(t => !engine.heldWirkungWuerdeAbprallen(t.owner, t.heroIdx, { sourceOwner: pi, source: CARD_NAME })));
+    return best ? [best.t.id] : (ziele[0] ? [ziele[0].id] : undefined);
   },
 
   hooks: {

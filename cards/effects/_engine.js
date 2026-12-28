@@ -34884,6 +34884,9 @@ this._deathWatch = (this._deathWatchStack || []).length
   async _zugendeEinloesen(playerIdx, vorher) {
     const gs = this.gs;
     if (vorher || !gs._spellEndsTurn || (gs._spellResolutionDepth || 0) > 0) return;
+    // Mitten in einem Heldeneffekt (Chaos-Diamond, Zi, Yukana …) nur vormerken: `resolveHeroEffectActivation` löst es ein, wenn Einmal-Stempel, Aktion und Haken gebucht sind. Vorher lief der
+    // Zugwechsel (samt Zug der CPU) IM Effekt, der Rest wurde im falschen Zug gebucht und der Spieler konnte danach keine Hauptaktion mehr spielen (28.12.2026).
+    if (this._zugendeAufschub?.includes(gs.turn)) return;   // Rundenzahl: ein Effekt, der den Zug selbst beendet (Cooldin), umschließt schon den nächsten Zug
     const grundmechanik = gs._spellEndsTurn === 'baseMechanic';
     delete gs._spellEndsTurn;
     if (!gs.result && [2, 3, 4].includes(gs.currentPhase)) await this.advanceToPhase(playerIdx, 5, grundmechanik ? { baseMechanic: true } : undefined);
@@ -66029,11 +66032,14 @@ this._deathWatch = (this._deathWatchStack || []).length
     this.gs._heroEffectZusatzInst = opts.zusatzInst || null;
     let resolved, _rahmen = null;
     const negStand = this.negationsStand();   // Negation nach der Zielwahl ≠ Abbruch (unten, `negiertSeit`)
+    const zugendeVorher = this.gs._spellEndsTurn;
+    (this._zugendeAufschub || (this._zugendeAufschub = [])).push(this.gs.turn);   // „Immediately end your turn" eines gewirkten Spells (Chaos-Diamond + Spontaneous Reappearance): erst nach der ganzen Aktivierung, s. unten
     try {
       ctx._aktionGebucht = isActionCost && hauptSlotVerbraucht && !istZusatzaktion;   // „spend your Action“: der Hauptplatz ist beim Aufruf schon verbraucht (Friedhelm rechnet ihn für seine Kandidaten zurück)
       if (isActionCost && !chosen.script.aktionIstDieKarte) _rahmen = this.aktionBeginnt(pi, chosen.name);   // `aktionIstDieKarte` (Friedhelm): die Aktion IST die gewirkte Karte
       resolved = await this._alsAktivierung(ctx, () => chosen.script.onHeroEffect(ctx), chosen.name);
     } finally {
+      this._zugendeAufschub.pop();
       this.aktionEndet(_rahmen);
       if (_zusatzVorher === undefined) delete this.gs._heroEffectZusatzInst; else this.gs._heroEffectZusatzInst = _zusatzVorher;
     }
@@ -66141,7 +66147,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       // doPlayCreature when the main Action slot was the resource.
       // Stays in Action Phase only when a second-action grant is alive
       // (matches the auto-advance gate over there).
-      if (isActionCost && isActionPhase && hauptSlotVerbraucht && !this.gs._preventPhaseAdvance) {
+      if (this.gs._spellEndsTurn && !zugendeVorher) {   // der Effekt hat einen Spell mit „Immediately end your turn afterwards" gewirkt: jetzt ist alles gebucht
+        if (this.gs._heroEffectInProgress) delete this.gs._heroEffectInProgress[`${pi}:${heroIdx}`];   // Doppelklick-Sperre des Servers (wie Cooldin): der Zugwechsel umschließt in Partien CPU gegen CPU alle weiteren Züge
+        await this._zugendeEinloesen(pi, false);
+      }
+      else if (isActionCost && isActionPhase && hauptSlotVerbraucht && !this.gs._preventPhaseAdvance) {
         await this.advanceToPhase(pi, 4);
       }
     } else {

@@ -67,6 +67,7 @@ function tokenPlaetze(engine, pi) {
 }
 
 module.exports = {
+  cpuMeta: { forcePlay: () => 1 },   // CPU: immer, sobald ein Token liegt (Spielgestalter 28.12.2026): Zusatzaktion, räumt den Token, beißt jede Runde
   todEffektBeimAbgang: true,   // Jungle Wall / Salt Ray sperren den Abgangs-Effekt, wenn sie besiegt wird (Entscheidung 206)
   // ★★ v1182 — ENTKOPPELTE BILDER (CARD_API): wird die Karte NEGIERT,
   // laeuft ihr Effekt-Rumpf nie — die Engine spielt dann diese Bilder.

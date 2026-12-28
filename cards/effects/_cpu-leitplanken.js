@@ -83,7 +83,7 @@
 //    'heldEffektPflicht'  nur `vorrang`: wie 'heldEffekt', geht aber auch an `cpuShouldUseHeroEffect` und dem Zähler-Lernkanal vorbei (Waflav: Abstieg, 3 Karten)
 //    'handEffekt'     Effekt einer Handkarte (`handActivatedEffect`, Stormkissed Waflav abwerfen): `veto`; `vorrang` > 0 hebt `cpuShouldHandActivate` und das Wert-Gate auf
 //    'aufstieg'       Ascended Hero `cardName` auf Held `heroIdx`: `vorrang` > 0 steigt schon in der laufenden Main Phase auf (nur Formen, die den Zug nicht beenden); `veto` auch am Zugende
-//    'heldAktion'     nur `vorrang`: Helden-Effekt, der die Aktion kostet (Timeless King Zi), in der Action Phase an die Spitze
+//    'heldAktion'     Helden-Effekt, der die Aktion kostet (Timeless King Zi): `vorrang` > 0 in der Action Phase an die Spitze, `veto` nimmt ihn aus der Auswahl
 //    'kreaturAktion'  nur `vorrang`: Creature-Effekt, der die AKTION kostet (The Spawn Mother zurück auf die Hand, `inst`) — ohne Vorrang bietet die CPU ihn nicht an
 //    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
 //                     Main Phase — ohne Vorrang legt die CPU solche Formen nicht
@@ -114,6 +114,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-blackport'),
   require('./_leitplanke-waflav'),
   require('./_leitplanke-rebelliokai'),
+  require('./_leitplanke-chaosdiamond'),
   require('./_leitplanke-bomblebee'),
   require('./_leitplanke-king-zi'),
   require('./_leitplanke-beato'),

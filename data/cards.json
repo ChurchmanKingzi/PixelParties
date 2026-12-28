@@ -15536,7 +15536,7 @@
     "hp": null,
     "atk": null,
     "cost": null,
-    "effect": "Place 2 Pollution Tokens into your free Support Zones to use this Spell. Until the end of your next turn, negate the effects of all Creatures and Heroes cannot use any Spells. This counts as a negative status effect. This counts as an additional Action.",
+    "effect": "Place 2 Pollution Tokens into your free Support Zones to use this Spell. Until the end of your next turn, negate the effects of all Creatures, and Heroes cannot use any Spells. This counts as a negative status effect. This counts as an additional Action.",
     "archetype": "Pollution",
     "setID": "PP MSGB",
     "banned": "",
