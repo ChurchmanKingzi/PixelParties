@@ -72,6 +72,9 @@
 //    'areaEffekt'     Effekt einer liegenden Area (`veto`; `vorrang` > 0 hebt das Wert-Gate auf)
 //    'ausruesten'     Equipment-Artefakt an Held `heroIdx` (nur `veto`, je Held; `pickHeroForEquip`)
 //    'ausruestungsEffekt'  aktiver Effekt eines Equipments auf Held `heroIdx` (`veto`; `vorrang` > 0 geht auch an `cpuCanActivateEquip` der Karte vorbei)
+//    'heldEffektPflicht'  nur `vorrang`: wie 'heldEffekt', geht aber auch an `cpuShouldUseHeroEffect` und dem Zähler-Lernkanal vorbei (Waflav: Abstieg, 3 Karten)
+//    'handEffekt'     Effekt einer Handkarte (`handActivatedEffect`, Stormkissed Waflav abwerfen): `veto`; `vorrang` > 0 hebt `cpuShouldHandActivate` und das Wert-Gate auf
+//    'aufstieg'       Ascended Hero `cardName` auf Held `heroIdx`: `vorrang` > 0 steigt schon in der laufenden Main Phase auf (nur Formen, die den Zug nicht beenden); `veto` auch am Zugende
 //    'heldAktion'     nur `vorrang`: Helden-Effekt, der die Aktion kostet (Timeless King Zi), in der Action Phase an die Spitze
 //    'kreaturAktion'  nur `vorrang`: Creature-Effekt, der die AKTION kostet (The Spawn Mother zurück auf die Hand, `inst`) — ohne Vorrang bietet die CPU ihn nicht an
 //    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
@@ -101,6 +104,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-brand'),
   require('./_leitplanke-inferno'),
   require('./_leitplanke-blackport'),
+  require('./_leitplanke-waflav'),
   require('./_leitplanke-bomblebee'),
   require('./_leitplanke-king-zi'),
   require('./_leitplanke-beato'),

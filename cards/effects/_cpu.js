@@ -1625,6 +1625,7 @@ async function tryAscend(engine, helpers, opts = {}) {
       } else if (!hero.ascensionReady) {
         continue;
       }
+      if (Leitplanken.veto(engine, cpuIdx, { art: 'aufstieg', cardName, heroIdx: hi })) continue;
       candidates.push({ cardName, handIdx, fromCreation: ausVorrat, heroIdx: hi });
     }
   }
@@ -1853,10 +1854,39 @@ async function runMainPhase(engine, helpers) {
 }
 
 /**
+ * Aufstiege, die den Zug NICHT beenden (`blockEndPhaseOnAscend`, Waflav), schon während einer Main Phase — `tryAscend` läuft erst am Ende von Main Phase 2, dann ist der Angriff vorbei und alles,
+ * was einen Ascended Hero braucht (Disgruntled Forest Warden, Voice in your Head), kam zu spät. Nur mit `vorrang` der Deck-Leitplanke (art 'aufstieg').
+ */
+async function aufstiegImZug(engine, helpers) {
+  const cpuIdx = engine._cpuPlayerIdx, ps = engine.gs.players[cpuIdx];
+  for (let k = 0; k < 6; k++) {
+    if (!stillCpuTurn(engine, cpuIdx)) return;
+    let wahl = null;
+    for (const cardName of new Set(ps?.hand || [])) {
+      const sc = loadCardEffect(cardName);
+      if (!sc?.blockEndPhaseOnAscend || typeof sc.ascensionCondition !== 'function') continue;
+      (ps.heroes || []).forEach((h, heroIdx) => {
+        if (!h?.name || h.hp <= 0) return;
+        const v = Leitplanken.vorrang(engine, cpuIdx, { art: 'aufstieg', cardName, heroIdx });
+        if (v > 0 && (!wahl || v > wahl.v) && sc.ascensionCondition(engine.gs, cpuIdx, heroIdx, engine)) wahl = { cardName, heroIdx, v };
+      });
+    }
+    if (!wahl) return;
+    cpuLog(`      → Aufstieg "${wahl.cardName}" auf Held ${wahl.heroIdx} (Spielplan)`);
+    await pauseAction(engine);
+    const res = await engine.performAscension(cpuIdx, wahl.heroIdx, wahl.cardName, ps.hand.indexOf(wahl.cardName), {});
+    if (!res?.success) return;
+    engine._trackTerrorResolvedEffect(cpuIdx, wahl.cardName);
+    broadcast(helpers);
+  }
+}
+
+/**
  * Helden-Formen aus der Hand (`plainHeroForm`, Tri Ad): kein Aufstieg, kein Zugende, kostenlos. Ob sie JETZT etwas bringen, weiß nur der Spielplan des
  * Decks — aufgelegt wird deshalb nur mit `vorrang` der Deck-Leitplanke (art 'form'), direkt vor den Brett-Effekten, die sie freischalten.
  */
 async function formAuflegen(engine, helpers) {
+  await aufstiegImZug(engine, helpers);
   const cpuIdx = engine._cpuPlayerIdx, ps = engine.gs.players[cpuIdx];
   for (const cardName of new Set(ps?.hand || [])) {
     const sc = loadCardEffect(cardName);
@@ -1923,6 +1953,9 @@ async function fireHandActivations(engine, helpers) {
     for (const cand of list) {
       if (!cand || tried.has(cand.cardName)) continue;
       const script = loadCardEffect(cand.cardName);
+      const lpHand = { art: 'handEffekt', cardName: cand.cardName };   // Deck-Leitplanke: Veto bzw. „jetzt unbedingt" vor dem Soft-Gate der Karte
+      if (Leitplanken.veto(engine, cpuIdx, lpHand)) continue;
+      if (Leitplanken.vorrang(engine, cpuIdx, lpHand) > 0) { pick = { ...cand, script, lpVorrang: true }; break; }
       if (typeof script?.cpuShouldHandActivate === 'function') {
         let ok = true;
         try { ok = !!script.cpuShouldHandActivate(engine, cpuIdx, cand.handIndex); }
@@ -1942,7 +1975,7 @@ async function fireHandActivations(engine, helpers) {
     tried.add(pick.cardName);
     swapDiag(engine, `handact:kandidat:${pick.cardName}`);
 
-    const alwaysCommit = (typeof pick.script?.cpuMeta?.alwaysCommit === 'function'
+    const alwaysCommit = pick.lpVorrang || (typeof pick.script?.cpuMeta?.alwaysCommit === 'function'
       ? (() => {
           try { return !!pick.script.cpuMeta.alwaysCommit(engine, cpuIdx, CPU_META_HELPERS); }
           catch { return false; }
@@ -2138,7 +2171,8 @@ async function activateHeroEffects(engine, helpers) {
       // Kazena (Draw-to-7 überspringen, wenn der Refill das Deck leeren
       // würde — harte Suizid-Bremse; die weiche Regulierung übernimmt
       // der Deck-Nähe-Term in evaluateState über die MCTS-Arme).
-      if (available && typeof script?.cpuShouldUseHeroEffect === 'function') {
+      const lpPflicht = available && Leitplanken.vorrang(engine, cpuIdx, { art: 'heldEffektPflicht', cardName: hero.name, heroIdx: hi }) > 0;   // Spielplan des Decks steht fest (Waflav-Formen)
+      if (available && !lpPflicht && typeof script?.cpuShouldUseHeroEffect === 'function') {
         try {
           available = !!script.cpuShouldUseHeroEffect(engine, cpuIdx, hi);
         } catch (err) {
@@ -2154,7 +2188,7 @@ async function activateHeroEffects(engine, helpers) {
       // Deck selbst an. Getrieben vom Vertrag `cpuMeta.counterSpend`,
       // kein Archetyp-Wissen im Piloten.
       let csTags = null;
-      if (available && script?.cpuMeta?.counterSpend) {
+      if (available && !lpPflicht && script?.cpuMeta?.counterSpend) {
         csTags = deckProfile.classifyCounterSpendTags(engine, cpuIdx, hi);
         if (csTags && csTags.length > 0) {
           const csDec = deckProfile.counterSpendDecision(engine, cpuIdx, hero.name, csTags);
