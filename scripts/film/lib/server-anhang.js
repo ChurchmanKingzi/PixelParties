@@ -31,6 +31,7 @@ Module._extensions['.js'] = function (m, f) {
     rep('academyFirstPlayer(campaign) : (Math.random() < 0.5 ? 0 : 1);', `academyFirstPlayer(campaign) : ${PARTIE.beginnt};`);
     rep('return shouldMulliganStartingHand(room.engine, 1);', 'return false;');
     rep("if (!unlocked.has(cpuDeckId)) { socket.emit('cpu_battle_error', 'Opponent not unlocked yet'); return; }", '');
+    if (/^campaign-/.test(PARTIE.gegnerDeck)) rep('cpuDeck = await fetchDeck(cpuDeckId, {', "cpuDeck = /^campaign-/.test(cpuDeckId) ? loadCampaignDeck(cpuDeckId.slice(9)) : await fetchDeck(cpuDeckId, {");   // Gegner mit einem Kampagnendeck: `campaign-academy_dom`
     rep('room.engine._cpuDriver = makeCpuDriver(room);', 'global.__film.attach(room);');
     rep('await startGameEngine(room, roomId, firstPlayer, (engine) => {\n      engine.onGameOver = (r, winnerIdx, reason) => (campaign', 'global.__film.setup(room); await startGameEngine(room, roomId, firstPlayer, (engine) => {\n      engine.onGameOver = (r, winnerIdx, reason) => (campaign');
     if (PARTIE.blick || PARTIE.offen) rep('const DEBUG_REVEAL_NPC_HAND = false;', 'const DEBUG_REVEAL_NPC_HAND = true;');   // Film von der anderen Seite: beide Hände werden gebraucht
@@ -77,7 +78,7 @@ global.__film = {
       Q: (hi, s, nm, a) => step(t() + `nutze.${nm}`, a, () => F.doActivateEquipEffect(room, pi, { heroIdx: hi, zoneSlot: s })),
       S: (k, hi, s, a) => step(t() + `kreatur.${k}`, a, () => F.doPlayCreature(room, pi, { cardName: k, handIndex: H(pi, k), heroIdx: hi, zoneSlot: s })),
       SP: (k, hi, a) => step(t() + `spell.${k}`, a, () => F.doPlaySpell(room, pi, { cardName: k, handIndex: H(pi, k), heroIdx: hi })),
-      CR: (hi, s, nm, a) => step(t() + `effekt.${nm}`, a, () => F.doActivateCreatureEffect(room, pi, { heroIdx: hi, zoneSlot: s })),
+      CR: (hi, s, nm, a, seite) => step(t() + `effekt.${nm}`, a, () => F.doActivateCreatureEffect(room, pi, { heroIdx: hi, zoneSlot: s, ...(seite == null ? {} : { charmedOwner: seite }) })),   // seite: Feld des Gegners (für die Runde übernommene Kreatur)
       PO: (k, ids, a) => step(t() + `trank.${k}`, a, async () => { const r = await F.doUsePotion(room, pi, { cardName: k, handIndex: H(pi, k) }); if (!ids || !gs.potionTargeting) return r; send('film_prompt', { pi, title: k, answer: ids }); await wait(150); return F.doConfirmPotion(room, pi, { selectedIds: ids }); }),
       K: (k, a) => step(t() + `zeigt.${k}`, a, () => engine.doHandActivate(pi, k, H(pi, k))),
       AR: (k, a) => step(t() + `area.${k}`, a, () => F.doActivateAreaEffect(room, pi, { areaOwner: gs.players.findIndex((p, i) => (gs.areaZones?.[i] || []).includes(k)), areaName: k })),

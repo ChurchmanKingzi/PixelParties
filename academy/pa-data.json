@@ -47728,7 +47728,7 @@
     "heroes": [
      "Junshi, the Tactical Genius",
      "Kasperov, the King of Kings [B]",
-     "Tharx, the Never-Losing General"
+     "Von Pixmarck, the Iron Chancellor"
     ],
     "main": [
      [
@@ -47820,7 +47820,7 @@
     "types": {
      "Junshi, the Tactical Genius": "Hero",
      "Kasperov, the King of Kings [B]": "Hero",
-     "Tharx, the Never-Losing General": "Hero",
+     "Von Pixmarck, the Iron Chancellor": "Hero",
      "Bishop of Kings [B]": "Creature L2",
      "Bishop of Kings [W]": "Creature L2",
      "Board of Kings": "Area (Magic Arts)",
@@ -47858,9 +47858,10 @@
      "Pawn Chain": "Reaction: a dead Creature is replaced by a pawn from hand or deck.",
      "Pawn Sacrifice": "Trades a pawn for three cards.",
      "Castling": "Once per game: cancels something aimed at a Hero and summons a piece.",
+     "Von Pixmarck, the Iron Chancellor": "At the end of a turn in which a player dealt no damage, that player may keep two of the other side's Creatures for good or fire one shot of 50 damage per Creature they control. A deck that never attacks collects every single turn.",
      "Junshi, the Tactical Genius": "His Magic Arts Spells get cheaper per Creature; may act out of turn when a Creature dies."
     },
-    "plan": "Dom assembles a position. Every chess piece has a single point of health, so the pieces themselves are nothing; the Board of Kings is what matters, because under it a piece cannot be touched while a lower-ranked piece stands beside it. Behind a front of pawns he promotes: the black Knight, Bishop and Rook in the right pairs switch off your Hero effects, forbid searching your deck and make his side immune to anything that hits more than one target. Then pawns and Tharx grind you out. Before the Board arrives the whole army dies to a breeze, and afterwards it can still be taken apart from the lowest piece upward, one single-target hit at a time.",
+    "plan": "Dom assembles a position. Every chess piece has a single point of health, so the pieces themselves are nothing; the Board of Kings is what matters, because under it a piece cannot be touched while a lower-ranked piece stands beside it. Behind a front of pawns he promotes: the black Knight, Bishop and Rook in the right pairs switch off your Hero effects, forbid searching your deck and make his side immune to anything that hits more than one target. None of the pieces does any damage, and that is the point: Von Pixmarck pays out at the end of every turn in which nobody was hurt, with two of your Creatures, kept for good, or with a single shot of 50 damage per Creature he controls. Before the Board arrives the whole army dies to a breeze, and afterwards it can still be taken apart from the lowest piece upward, one single-target hit at a time.",
     "looks": {
      "early": "A scatter of one-health pawns and a Knight; no Board yet.",
      "mid": "The Board of Kings laid out, pawns flanking a Bishop and a Rook, your sweepers suddenly doing nothing.",
@@ -48092,11 +48093,11 @@
        ]
       },
       {
-       "board": "Tharx draws off five surviving pieces and he begins to rebuild.",
+       "board": "He has dealt no damage all turn, five pieces are standing, and Von Pixmarck takes aim.",
        "options": [
         {
          "stance": "RUSH",
-         "text": "Tharx is low, end it"
+         "text": "Von Pixmarck is low, end it"
         },
         {
          "stance": "CONTROL",
