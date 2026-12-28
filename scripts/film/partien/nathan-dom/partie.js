@@ -6,7 +6,7 @@ const PW = 'Pawn of Kings [W]', PB = 'Pawn of Kings [B]', NW = 'Knight of Kings 
 const PIX = 'Von Pixmarck, the Iron Chancellor';
 const ja = { confirmed: true }, nein = { confirmed: false }, hol = (cardName, source = 'deck') => ({ cardName, source });
 module.exports = {
-  spieler: 'Nathan', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', gegnerDeck: 'campaign-academy_dom', tausch: [[1, 'Thicket', CUTE], [1, 'Thicket', CUTE]],
+  spieler: 'Nathan', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', gegnerDeck: 'campaign-academy_dom',
   deck: {
     helden: [{ hero: 'Tharx, the Never-Losing General', ability1: 'Leadership', ability2: 'Leadership' }, { hero: 'Layn, Defender of Deri', ability1: 'Leadership', ability2: 'Toughness' }, { hero: 'Silent Water Mizune', ability1: MA, ability2: SM }],
     main: { [CENS]: 4, 'Cute Cheese': 3, [CYK]: 4, 'Deepsea Idol': 3, [ANKH]: 2, [GOR]: 4, [HARP]: 4, [CHOR]: 4, Leadership: 3, [MA]: 2, 'Magnetic Glove': 2, [MINO]: 4, [SM]: 10, [THEB]: 4, [CHEST]: 4, 'War Council Gathering Place': 3 },
