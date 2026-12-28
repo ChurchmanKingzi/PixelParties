@@ -1864,6 +1864,8 @@ async function aufstiegImZug(engine, helpers) {
     let wahl = null;
     for (const cardName of new Set(ps?.hand || [])) {
       const sc = loadCardEffect(cardName);
+      // ★ Spielgestalter 30.12.2026: ein normaler Aufstieg BEENDET den Zug — darum steigen alle anderen Ascended Heroes nur in `tryAscend` auf, ganz am Ende. Diese Flagge
+      // („Ascending this Hero does not end your turn") ist Pflicht, auch wenn eine Leitplanke etwas anderes verlangt (Wächter: `test/cpu-aufstieg-im-zug.test.js`).
       if (!sc?.blockEndPhaseOnAscend || typeof sc.ascensionCondition !== 'function') continue;
       (ps.heroes || []).forEach((h, heroIdx) => {
         if (!h?.name || h.hp <= 0) return;
@@ -16084,4 +16086,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, handStand, handGespielt, applyActionCandidate, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { snapshotProgress, abwurfOhneNachziehen, attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };
+  _test: { aufstiegImZug, snapshotProgress, abwurfOhneNachziehen, attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };
