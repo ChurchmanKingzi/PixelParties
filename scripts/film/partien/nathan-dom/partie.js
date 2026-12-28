@@ -37,5 +37,5 @@ module.exports = {
   },
   karten: ['Summoning Magic'],
   figuren: ['tharx-the-never-losing-general', 'layn-defender-of-deri', 'silent-water-mizune', 'junshi-the-tactical-genius', 'kasperov-the-king-of-kings-b', 'von-pixmarck-the-iron-chancellor',
-    /* Vorstellungskarten */ 'ghuanjun-the-undead-martial-artist', 'mao-the-vengeful-guardian', 'mary-crestmas', 'klaus-the-cult-leader', 'baaliel-the-demon-general', 'nicolas-the-hidden-alchemist', 'cute-annoyance-mini', 'bubbles-the-bouncy-bunny', 'alleria-the-queen-of-spiders'],
+    /* Vorstellungskarten */ 'ghuanjun-the-undead-martial-artist', 'mao-the-vengeful-guardian', 'mary-crestmas', 'klaus-the-cult-leader', 'tarleinn-the-traveler', 'tri-fecta-the-puppet-master', 'cute-annoyance-mini', 'alice-the-puppeteer-girl', 'alleria-the-queen-of-spiders'],
 };
