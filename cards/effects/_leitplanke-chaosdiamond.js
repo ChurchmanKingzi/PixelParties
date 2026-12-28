@@ -7,6 +7,7 @@
 //   · Null Zone erst, wenn die eigenen Spells dieses Zuges gewirkt sind, stark bevorzugt mit Beer, und VOR neuen Piranhas (die räumen dann gleich ihre Tokens; negiert wären sie in jeder Reihenfolge, Null Zone trifft auch später Beschworenes). Davor nur mit Beer in Reichweite und nur gegen Verteidigung, die sie ausschaltet. Beer nicht verschwenden, wenn die
 //     Reihenfolge schon reicht: es heilt Chaos-Diamond, wenn er in diesem Zug noch wirken soll (Null Zone hält bis zum Ende des EIGENEN nächsten Zuges, sperrt dort also auch ihn).
 //   · Fighting auf Tryse, Wisdom auf Victorica (Dangerous Knowledge), Leadership auf Chaos-Diamond; Performance auf Fighting oder Leadership, Stealth 3 nur gegen hochstufige Einzelziel-Karten.
+//   · Wheels, sobald 10 Gold da sind und die Hand nicht voll ist: dem Deck gehen die Karten aus, Gold hat es genug.
 //   · Victoricas Effekt und Pollution Piranha immer (`cpuMeta.forcePlay` der Karten), Dangerous Knowledge nach `_helden-wissen.js`.
 // ═══════════════════════════════════════════
 
@@ -17,7 +18,7 @@ const { countFreeZones, countPollutionTokens } = require('./_pollution-shared');
 const { bestesWissen } = require('./_helden-wissen');
 
 const CHAOS = 'Chaos-Diamond, the Cracked Keeper', VICTORICA = 'Victorica, the Eternal Empress', TRYSE = 'Tryse, the Shadow Slayer';
-const NULLZONE = 'Null Zone', BEER = 'Beer', STEROIDS = 'Giga Steroids', DK = 'Dangerous Knowledge', QUICK = 'Quick Attack', HEAVY = 'Heavy Hit', SKA = 'Ska Harpyformer', GUARD = 'Aggressive Town Guard', PIRANHA = 'Pollution Piranha', CHEST = 'Treasure Chest', CHAIN = 'Chain Lightning';
+const NULLZONE = 'Null Zone', BEER = 'Beer', STEROIDS = 'Giga Steroids', DK = 'Dangerous Knowledge', QUICK = 'Quick Attack', HEAVY = 'Heavy Hit', SKA = 'Ska Harpyformer', GUARD = 'Aggressive Town Guard', PIRANHA = 'Pollution Piranha', CHEST = 'Treasure Chest', WHEELS = 'Wheels', CHAIN = 'Chain Lightning';
 const FIGHTING = 'Fighting', WISDOM = 'Wisdom', LEADERSHIP = 'Leadership', PERFORMANCE = 'Performance', STEALTH = 'Stealth', REAPPEARANCE = 'Spontaneous Reappearance';
 const MAIN1 = 2, MAIN2 = 4;
 
@@ -147,6 +148,7 @@ function behalten(engine, pi, n) {
     case WISDOM: { const V = idx(engine, pi, VICTORICA); return V >= 0 && !stufe(engine, pi, V, WISDOM) ? 50 : 9; }
     case SKA: return 60 - 18 * (k - 1); case GUARD: return 56 - 16 * (k - 1); case PIRANHA: return countPollutionTokens(engine, pi) || H.includes(NULLZONE) ? 54 - 14 * (k - 1) : 34;
     case STEROIDS: return chaos && schlag ? 46 - 20 * (k - 1) : 12; case BEER: return chaos ? 34 - 16 * (k - 1) : 14; case CHEST: return 22; case CHAIN: return [0, 1, 2].some(i => lebt(spieler(engine, pi).heroes?.[i]) && stufe(engine, pi, i, 'Destruction Magic') + stufe(engine, pi, i, WISDOM) >= 3) ? 60 : 9;
+    case WHEELS: return ((spieler(engine, pi).gold || 0) >= 6 ? 66 : 48) - 20 * (k - 1);
     default: return 38;
   }
 }
@@ -191,7 +193,7 @@ function vorrang(engine, pi, a) {
       if (a.zusatz) return 0;
       if ((n === HEAVY || n === QUICK) && steroideAktiv(engine, pi) && chaosBereit(engine, pi)) return n === HEAVY ? 40 : 30;          // zuerst zuschlagen, Chaos-Diamond ist die zweite Aktion
       return 0;
-    case 'artefakt': return n === CHEST ? 9 : n === BEER ? (beerZiele(engine, pi)[0]?.w >= 50 ? 8 : 0) : n === STEROIDS ? 5 : 0;
+    case 'artefakt': return n === CHEST ? 9 : n === WHEELS ? (hand(engine, pi).length <= 5 ? 7 : 0) : n === BEER ? (beerZiele(engine, pi)[0]?.w >= 50 ? 8 : 0) : n === STEROIDS ? 5 : 0;
     case 'faehigkeit': return n === LEADERSHIP ? 2 : 0;
     default: return 0;
   }

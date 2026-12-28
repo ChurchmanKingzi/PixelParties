@@ -113,6 +113,15 @@ test('Curse (jede CPU): nie auf einen eigenen Hero, solange ein gegnerischer wä
   assert.deepEqual(C.cpuResponse(e, 'effectTarget', { validTargets: [platz(0, 0), platz(0, 2)], config: { title: 'Curse', cancellable: true }, playerIdx: 0 }), []);
 });
 
+test('Wheels: bei leerer Hand zuerst, bei voller Hand nicht vorgezogen; das Structure Deck bleibt bei 60 Karten', () => {
+  const v = (hand) => LP.vorrang(lage({ phase: 2, gold: 10, hand }), 0, { art: 'artefakt', cardName: 'Wheels' });
+  assert.ok(v(['Wheels', QUICK]) > 0);
+  assert.equal(v(['Wheels', QUICK, HEAVY, DK, NZ, BEER, GUARD]), 0);
+  const t = require('fs').readFileSync(require('path').join(__dirname, '../data/SampleDecks/Structure Deck Spellbound Chaos.txt'), 'utf8').split('== MAIN DECK ==')[1].split('==')[0];
+  assert.equal([...t.matchAll(/^(\d+)x/gm)].reduce((k, m) => k + +m[1], 0), 60);
+  assert.match(t, /3x Wheels/);
+});
+
 test('Victorica und Pollution Piranha: jede CPU nutzt sie immer', () => {
   assert.ok(karte('victorica-the-eternal-empress').cpuMeta.forcePlay() > 0);
   assert.ok(karte('pollution-piranha').cpuMeta.forcePlay() > 0);
