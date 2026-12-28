@@ -172,7 +172,7 @@ function barkerWahl(engine, pi, namen) {
   if (da(GRUNGE) && !H.some(n => n === DM || n === SM) && !H.includes(GRUNGE)) return GRUNGE;
   if (da(SQUIRE) && brandAufHand(engine, pi)) return SQUIRE;
   if (da(GOFF) && !gegnerSchnell(engine, pi)) return GOFF;
-  return [SQUIRE, KIAI, GRUNGE, WAITRESS, GOFF].find(da) || null;
+  return null;   // schneller Gegner, keine Burn-Quelle: das Gelernte entscheidet (Squire ohne Brand als Ersatz verlor im Spiegel 6:16, mit Brand 19:12)
 }
 
 // ── Hand ─────────────────────────────────────────────────────────────────────

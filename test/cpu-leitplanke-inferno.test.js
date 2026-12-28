@@ -63,7 +63,8 @@ test('Dance wird mit der Ablage stärker, Boiling Oil mit einem breiten Creature
 test('Barkers Start: Goff gegen langsame Decks, Squire mit Burn-Quelle, Grunge ohne Ability', () => {
   const alle = [GOFF, SQUIRE, GRUNGE, KIAI];
   assert.equal(LP.barkerWahl(neu({ hand: [DM, OIL] }), 0, alle), GOFF);
-  assert.equal(LP.barkerWahl(neu({ hand: [DM, OIL], gegner: SCHNELL }), 0, alle), SQUIRE);
+  assert.equal(LP.barkerWahl(neu({ hand: [DM, OIL], gegner: SCHNELL }), 0, alle), null, 'ohne Burn-Quelle kein Squire: das Gelernte entscheidet');
+  assert.equal(LP.barkerWahl(neu({ hand: [DM, KIAI], gegner: SCHNELL }), 0, alle), SQUIRE);
   assert.equal(LP.barkerWahl(neu({ hand: [DM, 'Divine Gift of Fire'] }), 0, alle), SQUIRE);
   assert.equal(LP.barkerWahl(neu({ hand: [OIL, HEAT] }), 0, alle), GRUNGE);
 });
