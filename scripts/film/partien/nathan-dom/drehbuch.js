@@ -42,7 +42,7 @@ window.SCRIPT = function* () {
   SPIELER.dom.seite = 1; filmHaken(); T.bars = 1; T.black = 1; T.bg = T.bgT = .3; T.cards = T.cardsT = 0; deckeBild(); streamBild(); SPIELER_AN = false; AR.an = true; AR.licht = 1;
   if (SZENE === 'schluss') { decke(1); decke(0, 600); yield* nachspiel(); FAHRT++; film.over = true; yield 50; return; }
   if (SZENE !== 'duell') { yield* kaltstart(); yield* debatte(); yield* fremder(); } else { black(0, 1); AR.an = false; musik('bgm_theme_warcounselors', { fi: .05, g: .5 }); }
-  if (SZENE !== 'anfang') { decke(0); yield* vorstellung(); yield* zug1(); yield* zug2(); yield* zug3(); yield* zug4(); yield* zug5(); yield* zug6(); yield* zug7(); yield* zug8(); yield* zug9(); yield* zug10(); if (!SZENE) yield* nachspiel(); }
+  if (SZENE !== 'anfang') { decke(0); yield* vorstellung(); yield* zug1(); yield* zug2(); yield* zug3(); yield* zug4(); yield* zug5(); yield* zug6(); yield* zug7(); yield* zug8(); yield* zug9(); yield* zug10(); if (SZENE !== 'duell') yield* nachspiel(); }
   FAHRT++; film.over = true; yield 50;
 };
 // ═══ 1 · Bex wartet auf Regeln und fragt herum ═══
