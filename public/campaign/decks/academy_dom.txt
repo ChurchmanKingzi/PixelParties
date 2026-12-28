@@ -12,6 +12,7 @@ Von Pixmarck, the Iron Chancellor
 2x Bishop of Kings [W]
 4x Board of Kings
 1x Castling
+2x Cute Conversion
 3x Deepsea Idol
 3x Golden Ankh
 2x Knight of Kings [B]
@@ -27,7 +28,6 @@ Von Pixmarck, the Iron Chancellor
 2x Rook of Kings [B]
 2x Rook of Kings [W]
 6x Summoning Magic
-2x Thicket
 3x Treasure Chest
 
 == POTION DECK ==

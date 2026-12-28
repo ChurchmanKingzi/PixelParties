@@ -6,7 +6,7 @@ const PW = 'Pawn of Kings [W]', PB = 'Pawn of Kings [B]', NW = 'Knight of Kings 
 const PIX = 'Von Pixmarck, the Iron Chancellor';
 const ja = { confirmed: true }, nein = { confirmed: false }, hol = (cardName, source = 'deck') => ({ cardName, source });
 module.exports = {
-  spieler: 'Nathan', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', gegnerDeck: 'campaign-academy_dom', tausch: [[1, 'Thicket', CUTE], [1, 'Thicket', CUTE]],
+  spieler: 'Nathan', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', serie: true, gegnerDeck: 'campaign-academy_dom',
   deck: {
     helden: [{ hero: 'Tharx, the Never-Losing General', ability1: 'Leadership', ability2: 'Leadership' }, { hero: 'Layn, Defender of Deri', ability1: 'Leadership', ability2: 'Toughness' }, { hero: 'Silent Water Mizune', ability1: MA, ability2: SM }],
     main: { [CENS]: 4, 'Cute Cheese': 3, [CYK]: 4, 'Deepsea Idol': 3, [ANKH]: 2, [GOR]: 4, [HARP]: 4, [CHOR]: 4, Leadership: 3, [MA]: 2, 'Magnetic Glove': 2, [MINO]: 4, [SM]: 10, [THEB]: 4, [CHEST]: 4, 'War Council Gathering Place': 3 },
@@ -22,18 +22,21 @@ module.exports = {
     async 3(z) { await z.H(TX, 'Tharx', [ja]); await z.A(SM, LA, 2); await z.PH(3); await z.S(MINO, MZ, 1); await z.PH(4); await z.N(CHEST); await z.CR(MZ, 0, HARP); },
     async 4(z) { await z.N(TRUHE); await z.N(TRUHE); await z.N(ANKH, ['hero-1-1']); await z.A(SM, KA, 1); await z.A(MA, JU, 2); await z.PH(3); await z.S(PW, PX, 0); await z.S(QW, KA, 0); },
     async 5(z) { await z.H(TX, 'Tharx', [ja]); await z.A(SM, LA, 2); await z.S(CHOR, LA, 1, [nein]); await z.PH(3); await z.S(CYK, MZ, 0); },
-    async 6(z) { await z.PH(3); await z.SP(CUTE, PX); await z.PH(4); await z.CR(JU, 0, HARP); await z.CR(JU, 1, MINO); await z.CR(MZ, 0, CYK, null, 0); },
+    async 6(z) { await z.PH(3); await z.SP(CUTE, PX); await z.PH(4); await z.CR(TX, 1, HARP, null, 0); await z.CR(JU, 1, MINO); await z.CR(MZ, 0, CYK, null, 0); },
     async 7(z) { await z.H(TX, 'Tharx', [ja]); await z.PH(3); await z.S(THEB, LA, 2); },
     async 8(z) { await z.PH(3); await z.SP(CUTE, JU); await z.PH(4); await z.CR(LA, 2, THEB, null, 0); await z.CR(MZ, 0, CYK, null, 0); await z.CR(TX, 1, HARP, null, 0); await z.CR(TX, 2, MINO, null, 0); },
   },
-  // Pixmarck am Zugende: 2 Dom lehnt ab · 4 Dom nimmt Harpthenean und Minocrete · 5 Nathan nimmt lieber die Queen · 7 Nathan holt seine beiden zurück
+  // Pixmarck am Zugende: 2 Dom lehnt ab · 4 Dom nimmt Harpthenean und Minocrete · 5 Nathan nimmt die Queen und nur Harpthenean zurück · 7 Nathan holt Minocrete und lässt den Pawn stehen (genau der macht Doms zweite Cute Conversion möglich: Junshi senkt ihr Level je Creature)
   frage: (gs, pi, d, art) => { const t = d?.title || '', N = gs.turn;
-    if (t === PIX && art === 'ziel') return { antwort: { 2: null, 4: ['equip-0-2-0', 'equip-0-2-1'], 5: ['equip-1-1-0'], 7: ['equip-1-0-0', 'equip-1-0-1'] }[N] };
-    if (t === PIX && d.type === 'zonePick') { const n = [HARP, MINO, QW].find(k => (d.message || d.description || '').includes(k)), P = { 4: { [HARP]: [JU, 0], [MINO]: [JU, 1] }, 5: { [QW]: [TX, 0] }, 7: { [HARP]: [TX, 1], [MINO]: [TX, 2] } }[N][n]; return { antwort: { heroIdx: P[0], slotIdx: P[1], owner: pi } }; }
+    if (t === PIX && art === 'ziel') return { antwort: { 2: null, 4: ['equip-0-2-0', 'equip-0-2-1'], 5: ['equip-1-1-0', 'equip-1-0-0'], 7: ['equip-1-0-1'] }[N] };
+    if (t === PIX && d.type === 'zonePick') { const n = [HARP, MINO, QW].find(k => (d.message || d.description || '').includes(k)), P = { 4: { [HARP]: [JU, 0], [MINO]: [JU, 1] }, 5: { [QW]: [TX, 0], [HARP]: [TX, 1] }, 7: { [MINO]: [TX, 2] } }[N][n]; return { antwort: { heroIdx: P[0], slotIdx: P[1], owner: pi } }; }
     if (t === HARP && d.type === 'optionPicker') return { antwort: { optionId: 'damage' } };
     if (t === CYK && d.type === 'optionPicker') return { antwort: { optionId: '1-2' } };   // Pixmarcks Angriff, verdoppelt
     if (t === THEB && d.type === 'optionPicker') return { antwort: { optionId: 'artifact' } };   // Nathan rät falsch: es ist ein Rook
     if (art === 'ziel' && [HARP, MINO, CYK].includes(t)) return { antwort: [{ [HARP]: { 3: 'hero-1-1', 6: 'hero-0-2', 8: 'hero-0-1' }, [MINO]: { 6: 'hero-0-2', 8: 'hero-0-1' }, [CYK]: { 6: 'hero-0-0', 8: 'hero-0-0' } }[t][N]] };
   },
-  karten: [], figuren: [],
+  karten: [SM, MA, CHOR, HARP, MINO, CYK, THEB, CHEST, PW, QW, RB, ANKH, TRUHE, CUTE],
+  figuren: ['tharx-the-never-losing-general', 'layn-defender-of-deri', 'silent-water-mizune', 'junshi-the-tactical-genius', 'kasperov-the-king-of-kings-b', 'von-pixmarck-the-iron-chancellor',
+    /* Vorstellungskarten */ 'ghuanjun-the-undead-martial-artist', 'mao-the-vengeful-guardian', 'mary-crestmas', 'klaus-the-cult-leader', 'baaliel-the-demon-general', 'tarleinn-the-traveler', 'tri-fecta-the-puppet-master', 'cute-annoyance-mini', 'bubbles-the-bouncy-bunny', 'alleria-the-queen-of-spiders',
+    /* Schlagbilder */ 'harpthenean-war-counselor', 'minocrete-war-counselor', 'cykyran-war-counselor'],
 };

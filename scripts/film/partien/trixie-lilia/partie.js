@@ -10,7 +10,7 @@ const ja = { confirmed: true }, nein = { confirmed: false };
 const hol = (cardName, source = 'deck') => ({ cardName, source }), platz = (heroIdx, slotIdx, owner) => ({ heroIdx, slotIdx, ...(owner == null ? {} : { owner }) });
 const aus = (pi, n) => gs => ({ cardName: n, handIndex: gs.players[pi].hand.indexOf(n) });
 module.exports = {
-  spieler: 'Trixie', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'holoarena', gegnerDeck: 'sample-Structure Deck Cool Gang',
+  spieler: 'Trixie', beginnt: 0, blick: 0, offen: true, ohneSkins: true, feld: 'holoarena', serie: true, gegnerDeck: 'sample-Structure Deck Cool Gang',
   deck: {
     helden: [{ hero: 'Silent Water Mizune', ability1: 'Magic Arts', ability2: SM }, { hero: 'Tri Fecta, the Puppet Master', ability1: 'Creativity', ability2: 'Inventing' }, { hero: 'Nomu, Wanderer of Worlds', ability1: 'Magic Arts', ability2: 'Training' }],
     main: { '500 Piranhas in a Monster Suit': 2, [VERMIN]: 3, [BEE]: 5, [CLUSTER]: 5, [FUSE]: 3, [CARPET]: 5, [CLOWN]: 2, 'Deepsea Idol': 3, 'Defending the Gate': 4, [DIVE]: 3, [HIND]: 5, 'Golden Ankh': 2, [GOLEM]: 2, [SM]: 8, 'The Sacred Blade': 4, 'Time Bomblebee': 3, 'Tri Ad, the Puppet Mistress': 1 },

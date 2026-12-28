@@ -4,8 +4,8 @@ Cover: Sabrina, the Psychic Witch
 
 == HEROES ==
 Sabrina, the Psychic Witch
-Silent Water Mizune
 Baaliel, the Demon General
+Silent Water Mizune
 
 == MAIN DECK ==
 4x Archer of Teocuilatl

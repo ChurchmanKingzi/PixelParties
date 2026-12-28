@@ -20,6 +20,7 @@ function buehne(app, express) {
   app.get('/film/ereignisse.json', (req, res) => res.set(KEIN_SPEICHER).sendFile(path.join(O.ARBEIT, 'ereignisse.json')));
   for (const d of ['card-art', 'hero-animations', 'creature-animations']) app.use('/film/quelle/' + d, express.static(path.join(O.WURZEL, 'data', d)));
   app.get('/film/quelle/logo.png', (req, res) => res.sendFile(path.join(O.WURZEL, 'data/logo.png')));
+  app.get('/film/serie-oder-leer.js', (req, res) => { res.set(KEIN_SPEICHER).type('js'); if (PARTIE.serie) res.sendFile(path.join(O.BUEHNE, 'serie.js')); else res.send(''); });   // gemeinsame Bausteine der Serie „Pixel Academy“
   app.use('/film/partie', express.static(O.PARTIE_DIR, { setHeaders: r => r.set(KEIN_SPEICHER) })); app.use('/film', express.static(O.BUEHNE, { setHeaders: r => r.set(KEIN_SPEICHER) }));
 }
 const orig = Module._extensions['.js'];
