@@ -118,6 +118,6 @@ def mauer(plaetze):   # Backsteinwand mit Licht von oben, Schatten der Plakate; 
         d=np.maximum(np.maximum(x-X,X-x-230),np.maximum(y-Y,Y-y-256)); m=(d<13)&(X>x-2)&(Y>y+2); b=np.tile(BAY,(46,81))[:H,:W]; aus[m&(b<.95-np.clip(d,0,13)/15)]=[18,10,8]
     f=aus.reshape(-1,3); u,inv=np.unique(f,axis=0,return_inverse=True); n=PAL[((u[:,None]-PAL[None])**2).sum(2).argmin(1)]; return Image.fromarray(n[inv.reshape(-1)].reshape(H,W,3).astype('uint8'))
 if __name__=='__main__':
-    P_=[(-92,46),(205,46),(502,46)]; pudding().save(HIER+'/pudding.png'); q=plakat(); m=mauer(P_)
+    P_=[(-92,46),(205,46),(502,46)]; pudding().save(R+'scripts/film/buehne/pudding.png'); q=plakat(); m=mauer(P_)
     for o in P_: m.paste(q,o)
     m.save(HIER+'/plakatwand.png'); plakat(640,360,22,54,360,True).save(HIER+'/plakat-nah.png')
