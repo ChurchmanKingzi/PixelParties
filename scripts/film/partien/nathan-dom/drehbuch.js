@@ -30,7 +30,7 @@ const terrasse = (fig, o) => runde('duel_terraces', [DOMHINTEN(), ...fig], o);
 
 window.SCRIPT = function* () {
   hooks(); arena(); spielerLeiste(); T.bars = 1; T.black = 1; T.bg = T.bgT = .3; T.cards = T.cardsT = 0; deckeBild(); streamBild(); SPIELER_AN = false; AR.an = true; AR.licht = 1;
-  yield* kaltstart(); yield* debatte(); yield* fremder(); film.over = true; yield 50;
+  yield* kaltstart(); yield* debatte(); yield* fremder(); FAHRT++; film.over = true; yield 50;
 };
 // ═══ 1 · Bex wartet auf Regeln und fragt herum ═══
 // Bauchbinde: BREAKING, durchgestrichen
