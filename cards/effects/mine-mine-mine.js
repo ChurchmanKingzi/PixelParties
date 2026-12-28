@@ -75,8 +75,7 @@ function ausruestungsZiel(engine, inst) {
 
 /** Grober Wert eines Artefakts für die CPU (Kosten, dazu ein Aufschlag für Skriptwirkung). */
 function artefaktWert(engine, inst) {
-  const cd = engine.getEffectiveCardData?.(inst) || engine._getCardDB()[inst.name] || {};
-  return (cd.cost || 0);
+  return require('./_ertragsbuch').verlust(engine, inst);   // Ertragsbuch: Preis und bisheriger Ertrag
 }
 
 module.exports = {

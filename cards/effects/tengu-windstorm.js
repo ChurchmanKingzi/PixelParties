@@ -435,6 +435,13 @@ function isFirstActionThisTurn(engine, playerIdx) {
 
 module.exports = {
   bounceToDeck: _bounceToDeck,   // Expedition: Brett → Deck (Token verschwinden, Ankhota, Leave-Hooks)
+  /** CPU: das Ziel, von dem der Gegner laut Ertragsbuch am meisten hat (`_ertragsbuch.js`: Creature, Ability, Attachment, Area …; Spielgestalter 28.12.2026). */
+  cpuResponse(engine, kind, payload) {
+    if (kind === 'generic') return payload?.type === 'optionPicker' && (payload.options || []).some(o => o.id === 'bottom') ? { optionId: 'bottom' } : undefined;   // oben zöge der Gegner sie gleich wieder
+    if (kind !== 'effectTarget') return undefined;
+    const b = require('./_ertragsbuch').bestesZiel(engine, engine._cpuPlayerIdx, payload?.validTargets);
+    return b ? [b.t.id] : undefined;
+  },
   requiresTarget: true,
   // ^ Tagged for Blinded gating — see cards/effects/_hooks.js (blinded status).
   /**

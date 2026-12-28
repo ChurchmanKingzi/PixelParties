@@ -69,6 +69,13 @@ function _stormCap(gs, pi) {
   return Math.max(0, Math.min(MAX_DISCARDS, myHand));
 }
 
+/** Nützt der CPU der eigene Abwurf, auch wenn der Gegner noch geschützt ist: ein neuer „Rebelliokai" Name für die Ablage oder Glass of Marbles? (Spielgestalter 28.12.2026: „Champion früh lohnt sich fast immer, solange mehrere Rebelliokai in den Discard kommen"; in Zug 1 verfiele die Aktion sonst oft.) */
+function eigenerAbwurfLohnt(engine, pi) {
+  const { isRebelliokaiCreature } = require('./_rebelliokai-shared');
+  const ps = engine.gs.players[pi];
+  return (ps?.hand || []).some(n => n === 'Glass of Marbles' || (isRebelliokaiCreature(n, engine) && !(ps.discardPile || []).includes(n)));
+}
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: trifft nur die Gegnerseite. Der Erste-Runden-Schutz des Gegners sperrt die Karte NICHT mehr (aktivierbar, die Wirkung verpufft) — die Markierung dient nur noch der CPU (`engine.nutzlosErsteRunde`: sie aktiviert sie nicht gegen den Geschuetzten).
   blockedByFirstTurnProtection: true,
@@ -101,7 +108,7 @@ module.exports = {
     // letting the player burn their Action on a fizzle, gate the
     // activation entirely while turn-1 shielding is up.
     // ★ Spielgestalter-Entscheidung 16.11.2026: ÜBERHOLT — aktivierbar, der Teil am Gegner (Abwurf/Zug) verpufft, die eigene Seite wirkt wie gedruckt.
-    if (engine.cpuMeidetErsteRunde(pi)) return false;   // CPU (Spielgestalter-Entscheidung 16.11.2026): der Mensch darf die nutzlose Aktivierung gegen den Erste-Runden-Geschuetzten wählen, die CPU nicht
+    if (engine.cpuMeidetErsteRunde(pi) && !eigenerAbwurfLohnt(engine, pi)) return false;   // CPU (Spielgestalter-Entscheidung 16.11.2026): der Mensch darf die nutzlose Aktivierung gegen den Erste-Runden-Geschützten wählen, die CPU nur, wenn ihr der eigene Abwurf nützt (28.12.2026)
     return _stormCap(gs, pi) >= 1;
   },
 

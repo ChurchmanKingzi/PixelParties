@@ -60,10 +60,7 @@ function kidnapZiele(engine, oi) {
 
 /** Grober Wert einer Kreatur für die CPU. */
 function kreaturWert(engine, t) {
-  const inst = t.cardInstance;
-  const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[t.cardName] || {};
-  const stufe = inst ? engine.aktuelleStufe(cd, engine.kontrolleurVon(inst), { inst }) : engine.originalStufe(cd);   // aktuelle Stufe der Brettkreatur
-  return stufe * 2 + (cd.hp || 0) / 60 + (cd.atk || 0) / 40;
+  return t.cardInstance ? require('./_ertragsbuch').verlust(engine, t.cardInstance) : 0;   // Ertragsbuch: von welcher Creature hat der Gegner am meisten?
 }
 
 module.exports = {

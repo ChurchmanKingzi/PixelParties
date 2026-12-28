@@ -10,6 +10,9 @@
 //  (cancel_potion) keeps card in hand.
 // ═══════════════════════════════════════════
 
+const Buch = require('./_ertragsbuch');
+const LOHNT_AB = 55;   // CPU: so viel muss die Karte wert sein (eine kleine Creature ~40) — der eigene Hero nimmt dafür 150 Schaden
+
 module.exports = {
   // Spielgestalter-Entscheidung 16.11.2026: wird die gespielte Karte in der Kette NEGIERT, läuft ihr `resolve` nie — das „1 pro Zug"-Limit ist trotzdem verbraucht (Engine: `_noteFizzledPlay`).
   onFizzledPlay: ({ engine, pi }) => { engine.claimHOPT('the-yeeting', pi); },
@@ -28,15 +31,7 @@ module.exports = {
   //     150 self-damage (HP ≥ 151). If none would survive, pick the
   //     highest HP anyway (rare; better than abstaining).
   //
-  //   • Destroy pick: per-type value table. Areas use cost×10 (×0.25
-  //     when opp has Cooldin alive — he tutors Areas cheaply, so
-  //     denial is much less valuable). Abilities use level×100 but
-  //     are EXCLUDED entirely when another living enemy Hero has the
-  //     same Ability at equal-or-higher level (redundant). Creatures
-  //     prefer `_cpuStats.damageLastTurn` (true performance signal)
-  //     and fall back to HP+ATK*2 when no track record exists. Other
-  //     types use cost-scaled fallbacks. Cancellable prompt declines
-  //     when no positive-value target exists.
+  //   • Destroy pick: `_ertragsbuch.js` (was hat der Gegner von der Karte?), dieselbe Rechnung in `cpuShouldPlay`.
   cpuResponse(engine, kind, payload) {
     // Die Engine sendet für Ziel-Prompts ausschließlich 'effectTarget'
     // (_engine.js `_getCpuTargetResponse`, _cpu.js Zeile ~5349) — 'target'
@@ -78,15 +73,9 @@ module.exports = {
     });
     if (viable.length === 0) return undefined;
 
-    let bestScore = -Infinity, pickedId = null;
-    for (const t of viable) {
-      const score = _scoreEnemyCard(engine, t);
-      if (score > bestScore) { bestScore = score; pickedId = t.id; }
-    }
-    // Nothing scored positively → decline the cancellable prompt rather
-    // than waste the 150 self-damage destroying a worthless card.
-    if (pickedId == null || bestScore <= 0) return undefined;
-    return [pickedId];
+    // Ertragsbuch (Spielgestalter 28.12.2026): die Karte, von der der Gegner am meisten hat. Lohnt keine die 150 Eigenschaden, wird die abbrechbare Wahl abgelehnt.
+    const best = Buch.bestesZiel(engine, cpuIdx, viable);
+    return best && best.w >= LOHNT_AB ? [best.t.id] : [];
   },
 
   // ── CPU-Gate ──────────────────────────────────────────────────────
@@ -101,13 +90,7 @@ module.exports = {
   // funktion, damit Gate und Entscheidung nicht auseinanderlaufen
   // können.
   cpuShouldPlay(engine, pi) {
-    const targets = _collectBoardTargets(engine.gs, engine);
-    for (const t of targets) {
-      if (t.owner === pi) continue;
-      if (t._cardInstance?.counters?.immovable) continue;
-      if (_scoreEnemyCard(engine, t) > 0) return true;
-    }
-    return false;
+    return (Buch.bestesZiel(engine, pi, _collectBoardTargets(engine.gs, engine))?.w || 0) >= LOHNT_AB;
   },
 
   canActivate(gs, pi) {
@@ -373,102 +356,6 @@ module.exports = {
 };
 
 // ── HELPERS ──
-
-const COOLDIN_NAME = 'Cooldin, King of Coolness';
-
-/**
- * Per-type value score for an enemy board card. Used by the Yeeting
- * heuristic to pick the highest-value destroy target. Returns a
- * non-negative number; 0 means "don't bother" (the cancellable prompt
- * declines if nothing scores positive).
- *
- * Type weights are calibrated against the existing eval scale (1 hp
- * damage ≈ 1 score unit) so future destroy effects (Dark Gear et al.)
- * can reuse the same numbers without divergence.
- */
-function _scoreEnemyCard(engine, target) {
-  const inst = target._cardInstance;
-  if (!inst) return 0;
-  const cardDB = engine._getCardDB();
-  const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten (Als Sweep 9.10.)
-  if (!cd) return 0;
-  const gs = engine.gs;
-  const oppIdx = inst.owner;
-  const opp = gs.players[oppIdx];
-  if (!opp) return 0;
-  const cost = cd.cost || 0;
-
-  // Areas — high value normally; gutted to 0.25× when opp has Cooldin
-  // alive (he tutors Areas for ~free, so removal is easily replaced).
-  if (target.type === 'area') {
-    const cooldinAlive = (opp.heroes || []).some(h =>
-      h?.name === COOLDIN_NAME && h.hp > 0);
-    const base = Math.max(60, cost * 10);
-    return cooldinAlive ? base * 0.25 : base;
-  }
-
-  // Surprises — face-down, unknown contents. Treat as flat moderate
-  // value: typical Surprises cause 200–400 swing (Booby Trap = 100 +
-  // burn-all, Bear Trap = bind, etc.). 200 is a conservative midpoint.
-  if ((target.type === 'surprise' || target.type === 'equip') && inst.zone === 'surprise') return 200;
-
-  // Abilities — REDUNDANCY GATE: if another living enemy Hero already
-  // has the same Ability at equal-or-higher level, removing this copy
-  // is wasted (the team's effective level is unchanged). Skip entirely.
-  // 25.10.2026 (Xal-Runde 5): ein Ability-Stapel in einer Support Zone (`istAbilityStapel`) ist eine Ability — gleiche Bewertung, Stufe = Stapelhöhe,
-  // und die Redundanzprüfung liest die Stapel beider Zonenarten (`abilityStapelListe`).
-  if (target.type === 'ability' || target.istAbilityStapel) {
-    const heroIdx = inst.heroIdx;
-    const slotIdx = inst.zoneSlot;
-    const level = target.istAbilityStapel
-      ? (target.level || 0) // stufe-ok: Ability-Stapel, kein Spell / CPU-Bewertung
-      : (opp.abilityZones?.[heroIdx]?.[slotIdx] || []).length;
-    if (level <= 0) return 0;
-    const abilityName = inst.name;
-    for (let h = 0; h < (opp.heroes || []).length; h++) {
-      if (h === heroIdx) continue;
-      const otherHero = opp.heroes[h];
-      if (!otherHero?.name || otherHero.hp <= 0) continue;
-      for (const e of engine.abilityStapelListe(oppIdx, h)) {
-        if ((e.namen || [])[0] !== abilityName) continue;
-        if ((e.namen.length || 0) >= level) return 0; // redundant copy
-      }
-    }
-    return level * 100;
-  }
-
-  // Support-zone cards: Creatures vs. Equipment.
-  if (target.type === 'equip' && inst.zone === 'support') {
-    // HINWEIS (Als Klarstellung 5.8.): The Yeeting zielt auf JEDE
-    // Nicht-Hero-Karte — die Unterscheidung Artifact/Ability ist hier
-    // gar nicht noetig, Cloak of Edge ist ohnehin waehlbar.
-    const isCreature = engine.isChoosableAsCreature(inst, cd);   // Creature, Token, Artifact Creature auf dem Brett
-    if (isCreature) {
-      // Prefer the real damage-dealt ledger from the CPU stats system
-      // (creature instance counters, updated by recordDamageDealt).
-      const stats = inst.counters?._cpuStats;
-      const dmgLast = stats?.damageLastTurn || 0;
-      if (dmgLast > 0) return 100 + dmgLast;
-      // No track record yet — use HP+ATK as a static threat proxy.
-      const hp = inst.hp ?? cd.hp ?? 0;
-      const atk = inst.atk ?? cd.atk ?? 0;
-      return 30 + hp + atk * 2;
-    }
-    // Equipment — cost is the best static proxy ("opp paid N gold to
-    // get this benefit, denying it is ≈ N gold of tempo"). The +30
-    // baseline keeps cost-0 equips from scoring zero.
-    return 30 + cost * 5;
-  }
-
-  // Permanents — global persistent effects, generally meaningful.
-  if (target.type === 'perm') return 50 + cost * 5;
-
-  // Coolness-stack top — small but non-zero.
-  if (target.type === 'coolnessStackTop') return 20;
-
-  // Fallback: cost proxy.
-  return cost || 10;
-}
 
 function _hasNonHeroCards(gs) {
   for (let p = 0; p < gs.players.length; p++) {

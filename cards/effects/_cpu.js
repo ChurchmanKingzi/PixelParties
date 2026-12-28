@@ -33,6 +33,7 @@ const KreaturenBilanz = require('./_kreaturen-bilanz');
 const { drawBlockedFor } = require('./_draw-block-shared');
 // Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
 const Leitplanken = require('./_cpu-leitplanken');
+const Ertragsbuch = require('./_ertragsbuch');
 const EigenSchaden = require('./_cpu-eigenschaden');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 
@@ -7302,6 +7303,7 @@ function installCpuBrain(engine) {
             u.activations = (u.activations || 0) + 1;
           }
         }
+        Ertragsbuch.ausLog(engine, type, data);
       } catch { /* Beobachter darf nie stören */ }
       return origLog(type, data);
     };
@@ -7712,6 +7714,11 @@ function installCpuBrain(engine) {
           if (_r !== undefined) cardPick = _r;
         }
       }
+      // Entfernungs-Karten ohne eigene Wahl (Sun Beam, Ralzish, Fire Bomb, Deepsea Reaper …): die gegnerische Karte, von der der Gegner laut Ertragsbuch am meisten hat.
+      if (cardPick === undefined) {
+        const _eb = entfernungsWahl(engine, playerIdx, validTargets, config);
+        if (_eb !== undefined) cardPick = _eb;
+      }
       if (config._abilityCost && !_acHandled && cardPick !== undefined) {
         deckProfile.noteAbilityCostChoice(engine, validTargets, config, playerIdx,
           Array.isArray(cardPick) && cardPick.length > 0 ? cardPick[0] : null);
@@ -8050,6 +8057,12 @@ function negativOhneEigeneZiele(engine, playerIdx, validTargets, config) {
 // Brand-Deck-Verträge (`_brand-cpu.js`): eigener Tick neutral (Luna Kiai), Faktor für Gegner-Brand (Goff mit Gon). Nur gefragt, wenn etwas brennt.
 const { eigenerBrandNeutral, gegnerBrandFaktor } = require('./_brand-cpu');
 
+/** Zielwahl der Entfernungs-Karten (`_ertragsbuch.js`), abgesichert: ein Fehler dort darf nie eine Wahl verhindern. */
+function entfernungsWahl(engine, pi, validTargets, config) {
+  try { return Ertragsbuch.entfernungsWahl(engine, pi, validTargets, config || {}); }
+  catch (err) { console.error('[CPU] Entfernungs-Wahl:', err.message); return undefined; }
+}
+
 function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
   // Schaden auf eigene Ziele (auch im Rollout für den Gegner-Spieler): die allgemeine Rangfolge (`_cpu-eigenschaden.js`).
   {
@@ -8356,6 +8369,10 @@ function cpuPickTargets(engine, validTargets, config, promptedPlayerIdx) {
     const picks = pickBuffTargetsMulti(engine, ownTargets, cardName, maxSelect);
     if (picks.length) return picks.map(p => p.id);
   }
+
+  // Entfernen statt Schaden: Ertragsbuch (hier für Wege ohne `promptEffectTarget`, z. B. Fire Bomb als Trank).
+  const _entf = entfernungsWahl(engine, cpuIdx, validTargets, config);
+  if (_entf !== undefined) return _entf;
 
   // Enemy-side damage targeting (or ambiguous — default to enemy side).
   if (enemyTargets.length > 0) {
@@ -11351,6 +11368,7 @@ function recordDamageDealt(engine, source, dealt, targetSide) {
   const srcOwner = source.owner ?? source.controller ?? -1;
   if (srcOwner < 0) return;
   if (targetSide === srcOwner) return; // own-side damage doesn't count as offense
+  Ertragsbuch.ausSchaden(engine, source, dealt, targetSide);
 
   // Source is a creature instance on the support zone — credit goes to the
   // creature itself (the host hero shouldn't double-collect for what its

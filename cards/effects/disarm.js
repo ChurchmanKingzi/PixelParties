@@ -215,10 +215,10 @@ module.exports = {
     if (config?.title !== CARD_NAME || !Array.isArray(validTargets)) return undefined;
     const frei = validTargets.filter(t => !t.ineligible);
     const fremd = (t) => engine.gs.players[t.owner] && t.owner !== playerIdx;
-    // Heldenwahl: der Gegnerheld mit den meisten Artefakten.
+    // Heldenwahl: der Gegnerheld mit den wertvollsten Artefakten.
     const helden = frei.filter(t => t.type === 'hero');
     if (helden.length > 0) {
-      const anzahl = (t) => ausruestungAm(engine, t.owner, t.heroIdx).length;
+      const anzahl = (t) => ausruestungAm(engine, t.owner, t.heroIdx).reduce((k, x) => k + require('./_ertragsbuch').verlust(engine, x), 0);   // Ertragsbuch
       const feind = helden.filter(fremd).sort((a, b) => anzahl(b) - anzahl(a));
       return feind.length > 0 ? [feind[0].id] : [];   // nur eigene Helden zur Wahl: abbrechen
     }

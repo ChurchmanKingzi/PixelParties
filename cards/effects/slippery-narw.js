@@ -56,9 +56,9 @@ module.exports = {
     if (vt.length === 0) return undefined;
     // Die wertvollste GEGNERISCHE Creature; eine eigene nur, wenn sie kaum etwas wert ist (dafür darf gesucht werden). Sonst ablehnen („you may").
     const pi = payload.playerIdx ?? engine._cpuPlayerIdx;
-    const wert = (t) => { try { return engine.kreaturWert(t.cardInstance); } catch { return 40; } };
+    const wert = (t) => { try { return engine.kreaturWert(t.cardInstance); } catch { return 40; } }, ertrag = (t) => require('./_ertragsbuch').verlust(engine, t.cardInstance);
     const l = vt.filter(t => t.cardInstance && t.cardInstance.name !== CARD_NAME), eigen = (t) => (t.cardInstance.controller ?? t.cardInstance.owner) === pi;
-    const feind = l.filter(t => !eigen(t)).sort((a, b) => wert(b) - wert(a))[0];
+    const feind = l.filter(t => !eigen(t)).sort((a, b) => ertrag(b) - ertrag(a))[0];
     if (feind) return [feind.id];
     const schwach = l.filter(t => eigen(t) && wert(t) <= 25 && !isSlipperyCard(t.cardInstance.name, engine)).sort((a, b) => wert(a) - wert(b))[0];
     return schwach ? [schwach.id] : [];
