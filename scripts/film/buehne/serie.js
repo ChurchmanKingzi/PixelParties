@@ -209,7 +209,7 @@ const MIKRO = { '21,0': '#a5b0c0', '22,0': '#808898', '20,1': '#a5b0c0', '21,1':
 const mikro = (c, f) => { const S = SPIELER[f.id], redet = REDE.wer === f.id && T.film < REDE.spricht, X = Math.round(f.x - S.w * f.s / 2), Y = Math.round(f.y - S.h * f.s) - (redet && S.hupf ? Math.round(Math.abs(Math.sin(T.film / 95)) * S.hupf) : 0); for (const q in MIKRO) { const [a, b] = q.split(',').map(Number); box(c, X + a * f.s, Y + b * f.s, f.s, f.s, MIKRO[q]); } };
 // ── Weltbühne: alle Figuren einer Szene stehen die ganze Zeit an ihrem Platz, die Kamera geht mitsamt der Kulisse von Gruppe zu Gruppe (keine ausgewechselten Figuren). Zoom nur ganzzahlig, darum als Schnitt ──
 let KAM = 0, FOKUS = null;   // FOKUS = Figuren, um die es gerade geht (die anderen sind abgedunkelt), null = alle
-const schnitt = (x, y, z) => { KAM++; AR.cx = x; AR.cy = y; AR.z = z; };
+const schnitt = (x, y, z) => { KAM++; AR.cx = x; AR.cy = y; AR.z = z; AR.vx = Math.round(cl(x - W / z / 2, 0, W - W / z)); AR.vy = Math.round(cl(y - H / z / 2, 0, H - H / z)); /* sofort, nicht erst im nächsten Bild: Sprechblasen richten sich danach */ };
 const fahre = (x, y, ms = 1100) => { const nr = ++KAM, x0 = AR.cx, y0 = AR.cy, t0 = T.film; snd('booster_slide', .25, .8); go(function* () { while (nr === KAM) { const q = cl((T.film - t0) / ms), e = E_.s(q); AR.cx = lerp(x0, x, e); AR.cy = lerp(y0, y, e); if (q >= 1) return; yield 0; } }); };
 const fokus = (...ids) => { FOKUS = ids.length ? ids : null; };
 function weltbuehne(bg, fig, [x, y, z]) { runde(bg, fig); AR.welt = true; FOKUS = null; schnitt(x, y, z); const nr = ++FAHRT, dran = () => AR.fig.find(f => f.id && f.id === REDE.wer && T.film < REDE.ende);
