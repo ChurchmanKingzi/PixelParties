@@ -4,7 +4,9 @@
 //  Draw as many cards as you control Creatures
 //  that were not summoned this turn. Draws are blocked
 //  by handLocked (generic actionDrawCards).
-//  Animation: gold sparkle on Tharx.
+//  Animation: Tharx blows his war horn (`war_horn`,
+//  app-fx-150), the counted Creatures light up, then
+//  the cards are drawn.
 // ═══════════════════════════════════════════
 
 const { hasCardType } = require('./_hooks');
@@ -59,11 +61,17 @@ module.exports = {
     });
     if (!confirmed) return false;
 
-    // Gold sparkle animation on Tharx
+    // Er bläst das Kriegshorn, dann leuchten genau die Creatures auf, für die er zieht
     engine._broadcastEvent('play_zone_animation', {
-      type: 'gold_sparkle', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1,
+      type: 'war_horn', owner: ctx.cardHeroOwner, heroIdx, zoneSlot: -1, duration: 1450,
     });
-    await engine._delay(400);
+    await engine._delay(650);
+    for (const inst of _stayedCreatures(engine, pi)) {
+      engine._broadcastEvent('play_zone_animation', {
+        type: 'gold_sparkle', owner: engine.physicalSide(inst), heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot,
+      });
+    }
+    await engine._delay(300);
 
     // Draw cards
     await engine.actionDrawCards(pi, drawCount);
@@ -76,15 +84,18 @@ module.exports = {
 
 /** Creatures, die der Spieler kontrolliert und die NICHT in diesem Zug beschworen wurden. */
 function _countCreatures(engine, pi) {
+  return _stayedCreatures(engine, pi).length;
+}
+function _stayedCreatures(engine, pi) {
   const turn = engine.gs?.turn || 0;
   const cardDB = engine._getCardDB();
-  let count = 0;
+  const liste = [];
   for (const inst of engine.cardInstances) {
     if ((inst.controller ?? inst.owner) !== pi || inst.zone !== 'support') continue;
     if (inst.faceDown) continue;   // verdeckt: keine Creature (Rha'Bi, Bakhms Surprises)
     if ((inst.turnPlayed || 0) === turn) continue;   // diesen Zug beschworen → zaehlt nicht
     const cd = inst.counters?._cardDataOverride || cardDB[inst.name]; // token-override-aware (Biomancy Token — Als AoE-Report)
-    if (cd && hasCardType(cd, 'Creature')) count++;
+    if (cd && hasCardType(cd, 'Creature')) liste.push(inst);
   }
-  return count;
+  return liste;
 }

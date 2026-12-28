@@ -209,3 +209,10 @@ test('app-fx-149: Bomblebee und Carpet Bomblebee — die Biene fliegt ab ihrer e
     if (karte === 'carpet-bomblebee') assert.deepEqual(bilder.map((d) => [d.folge, (d.strecke || []).length]), Array.from({ length: n }, (_, i) => [i, i ? 0 : n]));
   }
 });
+
+test('app-fx-150: Tharx — das Kriegshorn erklingt vor dem Ziehen, dann leuchten genau die mitgezählten Creatures auf', () => {
+  const karte = lies('cards/effects/tharx-the-never-losing-general.js'), fx = lies('public/app-fx-150.jsx');
+  assert.ok(lies('scripts/build.js').includes("'app-fx-150'") && lies('public/index.html').includes('/dist/app-fx-150.js')); assert.match(fx, /ANIM_REGISTRY\.war_horn = /);
+  assert.ok(fs.existsSync(path.join(__dirname, '../public/sounds/war_horn.ogg'))); assert.match(lies('public/app-shared.jsx'), /war_horn: \[/);
+  const horn = karte.indexOf("type: 'war_horn'"), licht = karte.indexOf("type: 'gold_sparkle'"), zieht = karte.indexOf('actionDrawCards(pi, drawCount)'); assert.ok(horn > 0 && horn < licht && licht < zieht);
+});

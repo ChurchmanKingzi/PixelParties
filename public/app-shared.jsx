@@ -2233,6 +2233,7 @@ const SFX_NAMES = [
   // Shop-Pull-Inszenierung (synthetisiert, scripts/sfx/pull-sounds.py)
   'pull_circle', 'pull_crack', 'pull_note', 'pull_swell', 'pull_shatter', 'pull_reveal', 'pull_sparkle',
   'phoenix_cry', 'explosion_big',   // Phönix-Schrei und große Explosion (synthetisiert, scripts/sfx/phoenix-sounds.py; app-fx-139.jsx)
+  'war_horn',    // Kriegshorn von Tharx (synthetisiert, scripts/sfx/war-horn.py)
   'footstep',    // Schritte in der Kampagne (synthetisiert, scripts/sfx/footstep.py; academy/src/engine.js)
 ];
 
@@ -5423,6 +5424,11 @@ const ZONE_ANIM_SFX = {
     { name: 'slash', opts: { rate: 0.55, volume: 0.9, delay: 340, category: null, dedupe: 250 } },
     { name: 'heavy_impact', opts: { rate: 0.55, volume: 1.0, delay: 400, category: null, dedupe: 250 } },
     { name: 'elem_lightning', opts: { rate: 0.9, volume: 0.6, delay: 410, category: null, dedupe: 250 } },
+  ],
+  // Tharx (app-fx-150) — das Horn erklingt, sobald er bläst (180 ms).
+  war_horn: [
+    { name: 'elem_wind', opts: { rate: 1.3, volume: 0.35, delay: 0, category: null, dedupe: 250 } },
+    { name: 'war_horn',  opts: { rate: 1.0, volume: 0.9, delay: 180, category: null, dedupe: 250 } },
   ],
   // Declare the Winner (app-fx-73) — die Zielflagge stürzt (Rauschen), bohrt sich ein (dumpfer Schlag ~330 ms), der goldene Schein der Opfergabe schimmert (ab ~420 ms).
   declare_winner_loss: [

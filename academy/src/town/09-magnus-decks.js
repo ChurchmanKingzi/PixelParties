@@ -61,7 +61,7 @@
       "fifty-seven point six", "Yes, it's a Starter Deck. The numbers don't know what a starter is.", true),
     P("magnus_steamdwarf", "Steam Dwarf Mines", ["Cute Nerd Magenta", "Layn, Defender of Deri", "Alice, the Puppeteer Girl"],
       [["Cute Nerd Magenta", "Discards a card once a turn to send exactly the card she wants from the deck to the discard pile."],
-       ["Layn, Defender of Deri", "Every Creature he summons gets a hundred more HP."],
+       ["Layn, Defender of Deri", "Every Creature she summons gets a hundred more HP."],
        ["Alice, the Puppeteer Girl", "Deals fifty damage for every Creature of his that has survived a turn."]],
       "fifty-eight point three", "An engine. You can chart an engine."),
     P("magnus_morph", "Morph and Kill", ["Alice, the Puppeteer Girl", "Waflav, the Metamorphing Monstrosity", "Cooldin, King of Coolness"],

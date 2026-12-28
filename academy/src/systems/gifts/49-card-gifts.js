@@ -706,7 +706,7 @@ CGL["nathan"] = {
     "Harpthenean War Counselor": "\"Harpthenean! Gold or a shot, every turn, your pick. I always pick the shot. Don't tell me that's wrong. I know it's wrong.\"",
     "War Chest": "\"War Chest! I've wanted another one since forever. You don't know what this means. Actually, you do. That's why you brought it.\"" },
   hero: { "Tharx, the Never-Losing General": "\"Tharx! The Never-Losing General! He loses all the time with me. That's on me, not him. Thanks, Rowan, seriously.\"",
-    "Layn, Defender of Deri": "\"Layn! He holds the line while the counselors turn up. Somebody has to. Thank you!\"",
+    "Layn, Defender of Deri": "\"Layn! She holds the line while the counselors turn up. Somebody has to. Thank you!\"",
     "Silent Water Mizune": "\"Mizune! Everybody runs him. I run him louder.\"" },
 };
 CGL["baylee"] = {

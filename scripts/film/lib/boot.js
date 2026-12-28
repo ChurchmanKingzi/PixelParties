@@ -18,7 +18,9 @@ async function boot() {
   await until(`!!(${G}.socket && ${G}.socket.connected)`); await until(`[...${G}.document.querySelectorAll('.menu-nav-label')].some(x=>x.textContent==='VS CPU')`); await sleep(1500);
   await ev(`[...${G}.document.querySelectorAll('.menu-nav-label')].find(x=>x.textContent==='VS CPU').click()`); await sleep(1500);
   await ev(`${G}.__ppBfForce=${JSON.stringify(P.feld || 'kristall')}`);
-  B.stopPump = async () => { pumping = false; await pump; B.ticks = last + 1; };
+  // Die Filmuhr muss der echten Uhr immer VORAUS sein: Liest Skript zwischen zwei Bildern eine CSS-Animation aus, schiebt Chrome die Zeitleiste sonst auf die echte Uhr nach. Weil ein Filmbild viel länger rechnet als es dauert, liefen
+  // die Dauer-Animationen (Area-Hintergründe) dann um ein Vielfaches zu schnell (Spielgestalter 28.12.2026). Zwölf Stunden reichen für jeden Lauf.
+  B.stopPump = async () => { pumping = false; await pump; B.ticks = last + 12 * 3600e3; };
   B.G = G; return B;
 }
 module.exports = { boot, sleep, BASE };

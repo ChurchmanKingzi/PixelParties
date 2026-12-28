@@ -153,7 +153,7 @@ CARDS("dunstan", {
   tiers: { low: ["\"Noted.\" He knocks on it. \"Bit thin.\""], mid: ["\"That's a sound card. Seasoned.\""],
     high: ["\"Too good.\" He slides it into his apron, next to the order slip. \"Thank you, apprentice.\""], top: ["He knocks on it twice and listens. \"Rings like a bell.\""] },
   key: { "Steam Dwarf Engineer": "\"An Engineer. Stands a turn, then steps aside for something bigger out of the deck. Like an apprentice.\"", "Mystery Box": "\"A crate from the yard. Does nothing on the slip. Throw it out, though, and there's two cards in the bottom.\"", "Steam Dwarf Dragon Pilot": "\"Figurehead. Every time I throw out a card, she spits a hundred at you. Three times a turn, if the wood's good.\"", "Field Cannon": "\"A cannon. Every ship wants one. She gets hers when the Engineer's ready, not before.\"" },
-  hero: { "Layn, Defender of Deri": "\"Layn. Every Dwarf comes on a hundred heavier. Seasoned. Good man.\"", "Visionary Genius Heinz": "\"Heinz. Throws away a plan a day, and the Dwarves eat the shavings.\"" },
+  hero: { "Layn, Defender of Deri": "\"Layn. Every Dwarf comes on a hundred heavier. Seasoned. Good woman.\"", "Visionary Genius Heinz": "\"Heinz. Throws away a plan a day, and the Dwarves eat the shavings.\"" },
 });
 DUEL("dunstan", { need: 1, yes: "\"Sit. It'll look like a pile of planks for a while.\"", no: "\"Not now. She's drying.\"",
   win: "\"Sunk on the slip.\" He nods. \"Fair. It's the start that's weak.\"", lose: "\"See? A ship.\"" });
