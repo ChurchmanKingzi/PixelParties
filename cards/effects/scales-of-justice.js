@@ -124,9 +124,8 @@ module.exports = {
     await T.zeige(engine, 'scales', { from: T.ort(engine, inst), pl: pi, art: 'play' }, 800);
     const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME, sourceOwner: pi });
     if (!genommen) return true;
-    engine._broadcastEvent('play_pile_transfer', { owner: pi, cardName: name, from: 'discard', to: 'hand' });
-    engine.handZugangSync(pi, name, {
-      source: CARD_NAME,
+    // Kein Karten-Zugang, nur Durchgang: „play it from there as if it was part of your hand". Den Flug Ablage → Hand zeichnet der Client selbst.
+    engine.handZugangSync(pi, name, { von: 'transit', source: CARD_NAME,
       nachZugang: (idx) => { (ps._waageLeihe || (ps._waageLeihe = {}))[idx] = { name, turn: gs.turn }; },
     });
     engine.log('talisman', { player: ps.username, card: CARD_NAME, what: `borrowed ${name} from the discard pile` });

@@ -246,6 +246,9 @@ test('Rings: bei 6 Handkarten benutzt ein Hero die Spells des Partners ohne Wisd
   assert.equal(t.e.heroMeetsLevelReq(0, 0, spell, {}), true);
   assert.equal(t.e.heroMeetsLevelReq(0, 1, spell, {}), true, 'der Partner kann es');
   assert.equal(t.e.getWisdomDiscardCost(0, 1, spell), 0);
+  t.gs.currentPhase = 3;
+  assert.ok(t.e.getHeroPlayableCards(0).own[1].includes(spell.name), 'auch in der Spielbarkeitsliste des Clients');
+  t.gs.currentPhase = 2;
   t.ich.heroes[0].statuses.frozen = true;
   assert.equal(t.e.heroMeetsLevelReq(0, 1, spell, {}), false, 'gefrorener Partner');
   delete t.ich.heroes[0].statuses.frozen;

@@ -314,3 +314,22 @@ test('Neue Karten gehen nicht verloren, wenn die anderen Feeds gleichzeitig neu 
     assert.equal(neue(), 2);
   }
 });
+
+test('Neue Karten: Platzhalterkarten werden erst mit echtem Bild gemeldet', async () => {
+  const renderer = require('../lib/card-renderer');
+  config.repoRoot = path.resolve(__dirname, '..', '..');
+  const index = require('../../data/card-art/index.json');
+  const karte = Object.keys(index).find(n => index[n].platzhalter);
+  if (!karte) return;   // zurzeit gibt es keine Platzhalter
+  const { ctx, db } = await setup();
+  const g = guild(); const sent = [];
+  g.channels.cache.set('NC', { isTextBased: () => true, send: async p => { sent.push(p); } });
+  config.channels.newCards = 'NC';
+  await ctx.cardsReload();
+  assert.ok(renderer.canRender(karte), 'der Platzhalter wird gezeichnet');
+  await db.kvSet('reset_welle_2026_10_24b', 'schon erledigt');
+  await db.kvSet('known_cards', renderer.allCards().filter(c => renderer.canRender(c.name) && c.name !== karte).map(c => c.name));
+  await ctx._feeds.pollCards(true);
+  assert.equal(sent.length, 0, 'kein Post für die Platzhalterkarte');
+  assert.ok(!(await db.kvGet('known_cards')).includes(karte), 'und nicht als gezeigt vermerkt — mit echtem Bild erscheint sie');
+});
