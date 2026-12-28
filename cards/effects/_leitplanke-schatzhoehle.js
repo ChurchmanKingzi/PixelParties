@@ -108,7 +108,7 @@ function bestieWert(engine, pi, n) {
   const doppelt = da.filter(c => c.name === n).length;
   let w;
   switch (n) {
-    case TU: w = (H.length <= 4 ? 62 : 46) + (F >= 5 ? 8 : F < 2 ? -8 : 0); break;
+    case TU: w = (H.length <= 4 ? 62 : 46) + (F >= 5 ? 8 : 0); break;
     case HU: w = 28 + (F >= 4 ? 16 : 0) + (H.some(c => c !== HU && (isGuardianBeastCreature(c) || c === RAIN)) ? 8 : 0); break;
     case MA: w = 50 + (F < 6 ? 8 : 0) + (da.some(c => c.name === TU) || H.includes(TU) ? 6 : 0) - (doppelt ? 20 : 0); break;
     case HOU: w = 38 + Math.min(18, 5 * creatures(engine, pi, false).filter(c => restHp(engine, c) <= 50).length) + Math.min(10, F); break;
