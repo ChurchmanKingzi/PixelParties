@@ -48208,6 +48208,27 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('bleed_tick', onBleedTick);
     socket.on('play_zone_animation', onZoneAnim);
 
+    // Talismans of Fate (app-fx-151): ein Bild je aktivierbarem Effekt.
+    const onTalismanFx = (d) => {
+      if (window._playAnimations === false || !window.ppTalismanFx) return;
+      const zone = (o) => {
+        const lbl = ownerLbl(o.owner, myIdx);
+        if (o.zoneType === 'area') return document.querySelector(`[data-area-zone][data-area-owner="${lbl}"]`);
+        if (o.zoneType === 'perm' || o.zoneType === 'coolnessStackTop') return document.querySelector(lbl === 'me' ? '.board-permanents-me' : '.board-permanents-opp');
+        if (o.zoneType === 'ability') return document.querySelector(`[data-ability-zone][data-ability-owner="${lbl}"][data-ability-hero="${o.heroIdx}"][data-ability-slot="${o.zoneSlot}"]`);
+        if (o.zoneSlot >= 0 && o.zoneType !== 'hero') return document.querySelector(`[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${o.heroIdx}"][data-support-slot="${o.zoneSlot}"]`);
+        return document.querySelector(`[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${o.heroIdx}"]`);
+      };
+      const hand = (sitz, idx) => {
+        const eigen = ownerLbl(sitz, myIdx) === 'me';
+        const reihe = document.querySelector(eigen ? '.game-hand-me' : '.game-hand-opp');
+        if (!reihe || idx == null) return reihe;
+        return reihe.querySelector(eigen ? `.hand-slot[data-hand-idx="${idx}"]` : `.hand-card:nth-of-type(${idx + 1})`) || reihe;
+      };
+      window.ppTalismanFx(d, { zone, hand });
+    };
+    socket.on('play_talisman_fx', onTalismanFx);
+
     // ── GROSSER KARTEN-AUFTRITT (1.8.) ──────────────────────────────
     // Der Server meldet `play_card_showcase`, wenn eine Karte einen
     // Auftritt verdient (aktuell Terror beim erzwungenen Zug-Ende).
@@ -56667,7 +56688,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('reaction_chain_link_negated', onChainLinkNegated); socket.off('reaction_chain_done', onChainDone);
       socket.off('camera_flash', onCameraFlash); socket.off('toughness_hp_change', onToughnessHp); socket.off('kiai_hp_split', onKiaiHpSplit); socket.off('creature_zone_move', onCreatureZoneMove); socket.off('fighting_atk_change', onFightingAtk); socket.off('zhu_skip_turn_animation', onZhuSkipTurn);
       socket.off('summon_effect', onSummon); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
-      socket.off('play_zone_animation', onZoneAnim); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
+      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
       socket.off('play_card_showcase', onCardShowcase);
       socket.off('deepsea_spores_activated', onDeepseaSporesActivated);
       socket.off('rain_of_spores_activated', onRainOfSporesActivated);
@@ -63795,7 +63816,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (manaCrystalBoost) handNotes.push({ color: '#fe5154', text: `Mana Absorbing Crystal in your hand: Spells read +${manaCrystalBoost} level${manaCrystalBoost > 1 ? 's' : ''}.` });
                 }
                 // Ancient Guardian Statue: die Karte zählt als zusätzliche Aktion, solange die Statue wirkt und die Stufe 0 ist.
-                if ((me.handLeihe || {})[item.origIdx]) handNotes.push({ color: '#f0d858', text: 'Borrowed by Scales of Justice: level and/or Cost doubled. Returns to the discard pile at the end of the turn.' });
+                if ((me.handLeihe || {})[item.origIdx]) handNotes.push({ color: '#ffe469', text: 'Borrowed by Scales of Justice: level and/or Cost doubled. Returns to the discard pile at the end of the turn.' });
                 if ((me.handZusatzaktion || {})[item.origIdx]) handNotes.push({ color: '#75f091', text: 'Counts as an additional Action while Ancient Guardian Statue stays on the board (Level 0).' });
                 if (handEffectiveCost != null) {
                   const kFarbe = handEffectiveCost > handCardData.cost ? '#fe5154' : '#75f091';
