@@ -225,11 +225,7 @@ module.exports = {
     const fremd = frei.filter(t => t.owner !== playerIdx);
     const pool = fremd.length ? fremd : [];
     if (pool.length === 0) return [];   // nie das eigene Artefakt ohne Not
-    const preis = (t) => {
-      const cd = engine._getCardDB()[t.cardName];
-      return Number(cd?.cost) || 0;
-    };
-    pool.sort((a, b) => preis(b) - preis(a));
-    return [pool[0].id];
+    const best = require('./_ertragsbuch').bestesZiel(engine, playerIdx, pool);   // Ertragsbuch: Preis und bisheriger Ertrag
+    return [(best?.t || pool[0]).id];
   },
 };

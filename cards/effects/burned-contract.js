@@ -91,6 +91,8 @@ module.exports = {
     if (!Array.isArray(validTargets) || validTargets.length === 0) return undefined;
     const cpuIdx = engine._cpuPlayerIdx;
     if (typeof cpuIdx !== 'number' || cpuIdx < 0) return undefined;
+    const feind = require('./_ertragsbuch').bestesZiel(engine, cpuIdx, validTargets);   // Ertragsbuch: die Creature, von der der Gegner am meisten hat
+    if (feind) return [feind.t.id];
     const cardDB = engine._getCardDB();
     const scored = validTargets.map(t => {
       const inst = t.cardInstance;

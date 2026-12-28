@@ -57,9 +57,7 @@ function ziele(engine) {
 
 /** Grober Wert einer Creature (CPU). */
 function kreaturWert(engine, t) {
-  const inst = t.cardInstance;
-  const cd = (inst ? engine.getEffectiveCardData(inst) : null) || engine._getCardDB()[t.cardName] || {};
-  return (cd.level || 0) * 2 + (cd.hp || 0) / 60 + (cd.atk || 0) / 40;   // stufe-ok: CPU-Wert einer Kreatur
+  return t.cardInstance ? require('./_ertragsbuch').verlust(engine, t.cardInstance) : 0;   // Ertragsbuch: von welcher Creature hat ihr Kontrolleur am meisten?
 }
 
 /** CPU-Wahl: wertvollste Gegner-Creature; nur ohne Gegner-Ziel die wertloseste eigene. */

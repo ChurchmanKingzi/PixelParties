@@ -254,6 +254,9 @@ module.exports = {
     } catch { ar = null; }
 
     if (ar && (ar.explored || (ar.ids.length && ar.score >= 8))) return ar.ids;
+    // Ohne gelernte Regel: alles am Ziel oder eine Area — was davon dem Gegner mehr bringt (Ertragsbuch).
+    const Buch = require('./_ertragsbuch'), anhang = Buch.rangliste(engine, playerIdx, equips).reduce((k, x) => k + x.w, 0), beste = Buch.bestesZiel(engine, playerIdx, areas);
+    if (beste && beste.w > anhang) return [beste.t.id];
     if (equips.length > 0) return equips.map(t => t.id);
     if (ar) return ar.ids;
     const area = areas.find(fremd);
