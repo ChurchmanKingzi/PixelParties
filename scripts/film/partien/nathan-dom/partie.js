@@ -40,7 +40,7 @@ module.exports = {
     if (t === CYK && d.type === 'optionPicker') return { antwort: { optionId: '1-2' } };   // Pixmarcks Angriff, verdoppelt
     if (art === 'ziel' && [HARP, MINO, CYK].includes(t)) return { antwort: [{ [HARP]: { 3: 'hero-1-1', 8: 'hero-0-0', 10: 'hero-0-1' }, [MINO]: { 8: 'hero-0-0', 10: 'hero-0-1' }, [CYK]: { 8: 'hero-0-2', 10: 'hero-0-2' } }[t][N]] };
   },
-  karten: [SM, MA, CHOR, HARP, MINO, CYK, THEB, CHEST, PW, TRUHE, CUTE, BRETT, 'Diplomacy'],
+  karten: [SM, MA, CHOR, HARP, MINO, CYK, THEB, CHEST, PW, TRUHE, CUTE, BRETT, 'Diplomacy', /* End-Card */ 'Layn, Defender of Deri', 'Kasperov, the King of Kings [B]'],
   figuren: ['tharx-the-never-losing-general', 'layn-defender-of-deri', 'silent-water-mizune', 'junshi-the-tactical-genius', 'kasperov-the-king-of-kings-b', 'von-pixmarck-the-iron-chancellor',
     /* Vorstellungskarten */ 'ghuanjun-the-undead-martial-artist', 'mao-the-vengeful-guardian', 'mary-crestmas', 'klaus-the-cult-leader', 'baaliel-the-demon-general', 'tarleinn-the-traveler', 'tri-fecta-the-puppet-master', 'cute-annoyance-mini', 'bubbles-the-bouncy-bunny', 'alleria-the-queen-of-spiders',
     /* Schlagbilder */ 'harpthenean-war-counselor', 'minocrete-war-counselor', 'cykyran-war-counselor', 'thebinxan-war-counselor'],
