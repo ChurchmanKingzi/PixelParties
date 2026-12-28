@@ -102,3 +102,13 @@ test('Zweite Bestie für die Aktion: Cheese wartet bis nach der Action Phase, Le
   assert.equal(mischt({}), 3);
   assert.ok(mischt({ hand: ['Cute Cheese', RAIN, IDOL, B('Tu')] }) < 3, 'mit Bestie auf der Hand nicht');
 });
+
+test('Breiter Aufbau: Aggressive Town Guard zuerst (nur dann gratis), danach die Gratis-Bestie', () => {
+  const GUARD = 'Aggressive Town Guard', e = lage({ hand: [GUARD, B('Tu')], phase: 2, turn: 1 });
+  const karte = (a) => ({ art: 'karte', zusatz: true, heroIdx: 0, ...a });
+  assert.equal(!!LP.veto(e, 0, karte({ cardName: B('Tu') })), true);
+  assert.ok(LP.vorrang(e, 0, karte({ cardName: GUARD })) > 0);
+  e.gs.players[0]._creaturesSummonedThisTurn = 1;
+  assert.equal(!!LP.veto(e, 0, karte({ cardName: B('Tu') })), false);
+  assert.equal(LP.vorrang(e, 0, karte({ cardName: GUARD })), 0, 'nicht mehr gratis');
+});

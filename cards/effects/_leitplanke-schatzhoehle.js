@@ -49,6 +49,20 @@ function druck(engine, pi) {
   return Math.min(1, weg / (160 * Math.max(1, Math.ceil((engine.gs.turn || 1) / 2))));
 }
 
+// ── Breiter Aufbau ───────────────────────────────────────────────────────────
+
+/** „If this is the first Creature you summon …, additional Action" (Aggressive Town Guard, Harpyformer): gratis nur VOR allen anderen; die erste Bestie ist danach trotzdem gratis (sie zählt nur Bestien). */
+const istOeffner = (engine, n) => !isGuardianBeastCreature(n) && /first Creature you summon/i.test(engine._getCardDB()[n]?.effect || '');
+const ersteCreature = (engine, pi) => !(spieler(engine, pi)._creaturesSummonedThisTurn || 0);
+/** Liegt ein Öffner auf der Hand, der jetzt noch gratis kommt? Dann wartet die Gratis-Bestie. */
+function oeffnerZuerst(engine, pi) {
+  if (!ersteCreature(engine, pi)) return false;
+  const ps = spieler(engine, pi);
+  return [...new Set(hand(engine, pi))].filter(n => istOeffner(engine, n)).some(n => (ps.heroes || []).some((h, i) => {
+    try { return handelt(h) && engine.isCreatureSummonable(n, pi, i) && !!engine.hatBeschwoerZone(pi, n, { heroIdx: i }); } catch { return false; }
+  }));
+}
+
 // ── Deepsea Idol ─────────────────────────────────────────────────────────────
 
 const idolNuetzt = (engine, pi) => { const g = flaechenGefahr(engine, pi); return g.kopien >= 2 || g.dichte >= 0.03; };
@@ -127,6 +141,7 @@ function bestieWert(engine, pi, n) {
 function sucheWahl(engine, pi, namen) {
   const H = hand(engine, pi), da = creatures(engine, pi, true).length;
   const w = (n) => {
+    if (istOeffner(engine, n)) return H.some(c => istOeffner(engine, c)) ? 16 : da < 6 ? 60 : 34;
     if (isGuardianBeastCreature(n)) return bestieWert(engine, pi, n) - 22 * anzahl(H, n) - (H.filter(isGuardianBeastCreature).length >= 3 ? 18 : 0);
     if (n === RAIN) return H.includes(RAIN) || !rainWirker(engine, pi) ? 5 : Math.min(120, rainWert(engine, pi) * 0.7);
     if (n === IDOL) return !H.includes(IDOL) && da >= 3 && idolNuetzt(engine, pi) ? 58 : 2;
@@ -173,6 +188,7 @@ function zhuNah(engine, pi, fast = false) {
 function behalten(engine, pi, n) {
   const H = hand(engine, pi), da = anzahl(H, n), N = creatures(engine, pi, true).length;
   if (isGuardianBeastCreature(n)) return bestieWert(engine, pi, n) + 6 - 12 * (da - 1);
+  if (istOeffner(engine, n)) return 60 - 24 * (H.filter(c => istOeffner(engine, c)).length - 1);                               // je Zug nur einer gratis
   switch (n) {
     case RAIN: return !rainWirker(engine, pi) ? 14 : (da > 1 ? 28 : 40 + 8 * Math.min(5, N));
     case IDOL: return !idolNuetzt(engine, pi) ? 1 : da > 1 ? 24 : 44 + 5 * Math.min(4, N);
@@ -214,7 +230,9 @@ function veto(engine, pi, a) {
     }
     case 'kreaturEffekt': return isGuardianBeastCreature(n) && ![MA, YANG, ZHU].includes(n) && zhuNah(engine, pi);                // Zhu zuerst: die anderen zehrten seine Kosten auf
     case 'heldEffekt': return n === MAO && zhuNah(engine, pi);
-    case 'karte': return n === RAIN && a.zusatz === false && rainWert(engine, pi) + rainParitaet(engine, pi) <= 0;               // kippte nur die Parität
+    case 'karte':
+      if (a.zusatz && isGuardianBeastCreature(n)) return oeffnerZuerst(engine, pi);
+      return n === RAIN && a.zusatz === false && rainWert(engine, pi) + rainParitaet(engine, pi) <= 0;               // kippte nur die Parität
     default: return false;
   }
 }
@@ -223,7 +241,8 @@ function vorrang(engine, pi, a) {
   const n = a?.cardName;
   switch (a?.art) {
     case 'karte': {
-      if (a.zusatz !== false && a.zusatz !== undefined) return 0;
+      if (a.zusatz !== false && a.zusatz !== undefined) return istOeffner(engine, n) && ersteCreature(engine, pi) ? 20 : 0;
+      if (istOeffner(engine, n)) return 1.2;                                                                                    // geht auch mit voller Ablage; Bestien zuerst
       if (n === RAIN) { const w = rainWert(engine, pi); return w >= 5000 ? 1000 : w && w + rainParitaet(engine, pi) > bestienAktion(engine, pi) ? 5 : 0; }
       return isGuardianBeastCreature(n) && !(spieler(engine, pi).discardPile || []).length ? 1 + bestieWert(engine, pi, n) / 100 : 0;
     }
@@ -285,5 +304,5 @@ module.exports = {
   gilt, veto, vorrang, antwort, ziel,
   beansprucht: (engine, pi, pd) => antwort(engine, pi, pd) !== undefined,
   // Bausteine (Tests)
-  druck, bestieFehlt, ablageOffen, idolNuetzt, idolSparen, rainWert, rainParitaet, bestienAktion, bestieWert, sucheWahl, maoWert, zhuNah, behalten, eineKarteFehlt,
+  druck, istOeffner, oeffnerZuerst, bestieFehlt, ablageOffen, idolNuetzt, idolSparen, rainWert, rainParitaet, bestienAktion, bestieWert, sucheWahl, maoWert, zhuNah, behalten, eineKarteFehlt,
 };
