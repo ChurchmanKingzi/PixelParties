@@ -47,6 +47,9 @@ function kandidaten(engine, pi, selbst) {
 }
 
 module.exports = {
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Welchen Effekt sie ein zweites Mal auslöst, wählt die CPU mit der allgemeinen Zielwahl — ohne Bewertung des Effekts.',
+
   ...T.aktivierbar(3),
   ...T.nurEinmal(CARD_NAME),
 

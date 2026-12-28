@@ -62,7 +62,7 @@ const vonHand = (o) => stapelVon(o) === 'hand';
 const liegtOben = (ps, name, o) => (vonHand(o) ? ps?.hand?.[o.handIdx] === name : vomStack(o) ? ps?.coolnessStack?.at(-1) === name : (ps?.[FELD[stapelVon(o)]] || [])[0] === name);
 /** Zählt wie von der Hand gespielt (Kettenglied, Einmal-Limits). */
 const alsHand = (o) => !!o.mitKosten || vomStack(o);
-const preisVon = (engine, pi, name, o) => (o?.mitKosten ? (engine.artifactPlayCost(pi, name).cost || 0) : 0);
+const preisVon = (engine, pi, name, o) => (o?.mitKosten ? (engine.artifactPlayCost(pi, name, vonHand(o) ? o.handIdx : undefined).cost || 0) : 0);   // aus der Hand zählt die konkrete Kopie (Scales-Leihgabe: doppelt)
 
 function zielKonfig(engine, pi, script, name, o = {}) {
   const config = typeof script.targetingConfig === 'function'

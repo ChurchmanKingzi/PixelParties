@@ -79,6 +79,9 @@ module.exports = {
     return true;
   },
 
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Die CPU aktiviert die Karte NIE: welche Karten aus Ability-/Support-Zonen entbehrlich sind und was sie dafür holt, muss eine Leitplanke entscheiden.',
+
   // CPU: nur wirklich Entbehrliches — nichts schicken.
   cpuCanActivateEquip() { return false; },
 };

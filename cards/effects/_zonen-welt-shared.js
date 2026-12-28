@@ -36,7 +36,7 @@ const SIEGEL = '_ZoneBarrel';
 const KAPUTT_MAX = 6;
 
 function zaehle(engine, name, ausser) {
-  return engine.cardInstances.filter(c => c.zone === 'area' && c.name === name && c !== ausser).length;
+  return engine.cardInstances.filter(c => c.zone === 'area' && c.name === name && c !== ausser && !engine.istKroneNegiert?.(c)).length;   // Crown of The Emperor: negiert = ohne Wirkung
 }
 
 function zustand(ps, hi) {

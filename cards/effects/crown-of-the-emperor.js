@@ -40,6 +40,7 @@ function ziele(engine, pi) {
     if (t.owner === pi) continue;
     const inst = t.cardInstance || t._cardInstance;
     if (!inst || inst.faceDown || t.type === 'surprise' || unnegierbar(inst.name)) continue;
+    if (inst.zone === ZONES.AREA && engine.areaUnentfernbar(inst)) continue;   // „unaffected by all other cards and effects" (Gigalopolis)
     if (inst.counters?._kroneNegiert === turn || (istCreature(engine, inst) && inst.counters?.negated)) continue;
     out.push(t);
   }
@@ -71,6 +72,7 @@ async function negiere(engine, pi, z) {
     const p = (gs.players[z.owner]?.permanents || []).find(x => x.id === (inst.counters?.permId || inst.id) || x.instId === inst.id);
     if (p) p._kroneNegiert = gs.turn;
   }
+  if (inst.zone === ZONES.AREA) await T.areaWirkungGeaendert(engine, inst.owner, true);
 }
 
 module.exports = {
@@ -98,6 +100,9 @@ module.exports = {
     engine.sync();
     return true;
   },
+
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Die CPU negiert nach festem Rang (Creature > Hero > Area …), nicht nach Gefährlichkeit oder Zeitpunkt.',
 
   // CPU: am liebsten Creatures, dann Heroes, dann Areas/Equips.
   cpuResponse(engine, art, daten) {

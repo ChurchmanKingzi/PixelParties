@@ -63816,7 +63816,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (manaCrystalBoost) handNotes.push({ color: '#fe5154', text: `Mana Absorbing Crystal in your hand: Spells read +${manaCrystalBoost} level${manaCrystalBoost > 1 ? 's' : ''}.` });
                 }
                 // Ancient Guardian Statue: die Karte zählt als zusätzliche Aktion, solange die Statue wirkt und die Stufe 0 ist.
-                if ((me.handLeihe || {})[item.origIdx]) handNotes.push({ color: '#ffe469', text: 'Borrowed by Scales of Justice: level and/or Cost doubled. Returns to the discard pile at the end of the turn.' });
+                if ((me.handLeihe || {})[item.origIdx]) handNotes.push({ color: '#ffe469', text: 'Played from the discard pile by Scales of Justice: level and/or Cost doubled.' });
                 if ((me.handZusatzaktion || {})[item.origIdx]) handNotes.push({ color: '#75f091', text: 'Counts as an additional Action while Ancient Guardian Statue stays on the board (Level 0).' });
                 if (handEffectiveCost != null) {
                   const kFarbe = handEffectiveCost > handCardData.cost ? '#fe5154' : '#75f091';

@@ -339,36 +339,54 @@ test('The Wheel of Fortune: alle angelegten Artifacts (auch das Rad) in die Abla
   assert.equal(t.gegner.heroes[0].hp, 250);
 });
 
-test('Scales: ungleiche Hände → ziehen/abwerfen lassen (eigene Sperre); gleiche Hände → Leihgabe aus der Ablage mit doppelter Stufe, zählt nicht, geht am Zugende zurück', async () => {
+test('Scales: ungleiche Hände → ziehen/abwerfen lassen (eigene Sperre); gleiche Hände → Galerie nur spielbarer Ablagekarten, Wahl geht direkt zum Ausspielen', async () => {
+  const angebot = [];
   const t = neu({
     antwort: (p) => {
-      if (p.type === 'optionPicker') return { optionId: p.options.find(o => o.id === 'draw-0').id };
-      if (p.type === 'cardGallery') return { cardName: p.cards[0].name };
+      if (p.type === 'optionPicker') return { optionId: p.options.find(o => o.id === 'draw-0')?.id || p.options[0].id };
+      if (p.type === 'cardGallery') { angebot.push(p.cards.map(c => c.name)); return { cardName: 'Heal' }; }
       return null;
     },
   });
   const scales = t.leg(0, 0, 0, SCALES);
   t.ich.mainDeck.push(FUELL, FUELL);
-  t.ich.abilityZones[0] = [['Destruction Magic', 'Destruction Magic'], ['Support Magic', 'Support Magic'], []];
-  for (const [n, z] of [['Destruction Magic', 0], ['Support Magic', 1]]) for (let i = 0; i < 2; i++) t.e._trackCard(n, 0, 'ability', 0, z);
+  t.ich.abilityZones[0] = [['Support Magic', 'Support Magic'], [], []];
+  for (let i = 0; i < 2; i++) t.e._trackCard('Support Magic', 0, 'ability', 0, 0);
   t.fuell(1, 1);
-  t.ich.discardPile.push('Heal');
-  assert.equal(kann(t, scales), true, 'ungleich: 0 gegen 1');
-  assert.equal(await aktiviere(t, scales), true);
+  t.ich.discardPile.push('Heal', 'Flame Avalanche');
+  t.ich.heroes[1].hp = 100;   // Heal braucht ein verletztes Ziel
+  assert.equal(await aktiviere(t, scales), true, 'ungleich: ziehen');
   assert.equal(t.ich.hand.length, 1);
   assert.equal(t.gs.hoptUsed[`scales-wahl:${scales.id}`], t.gs.turn);
   // jetzt gleich viele: der zweite Teil ist noch frei
   assert.equal(kann(t, scales), true);
   assert.equal(await aktiviere(t, scales), true);
-  const heal = karte('Heal');
-  const idx = t.ich.hand.indexOf('Heal');
-  assert.ok(idx >= 0, 'Leihgabe auf der Hand');
-  assert.equal(handSizeWithoutResolving(t.ich), 1, 'zählt nicht');
-  assert.equal(t.e.effectiveCardLevel(heal, 0, { handIdx: idx }), heal.level * 2);
-  assert.equal(kann(t, scales), false, 'beide Teile verbraucht');
-  T.leiheZurueck(t.e);
-  assert.deepEqual(t.ich.hand, [FUELL]);
-  assert.ok(t.ich.discardPile.includes('Heal'));
+  assert.deepEqual(angebot[0], ['Heal'], 'Flame Avalanche ist nicht spielbar und steht nicht zur Wahl');
+  assert.deepEqual(t.ich.hand, [FUELL], 'die Probe hinterlässt nichts auf der Hand');
+  assert.equal(t.ich._waageLeihe, undefined);
+  const [auftrag] = t.gs._waageSpiele;
+  assert.deepEqual([auftrag.name, auftrag.art, auftrag.aktion], ['Heal', 'spell', true], 'aus der Main Phase kostet der Spell die Action');
+  assert.equal(t.gs.currentPhase, 2, 'die Probe lässt die Phase stehen');
+  assert.equal(t.gs.hoptUsed[`scales-ablage:${scales.id}`], t.gs.turn);
+});
+
+test('Scales-Wege: ohne freie Action keine Action-Karten; doppelte Stufe und doppelte Kosten zählen', () => {
+  const S = require('../cards/effects/_scales-spiel-shared');
+  const t = neu();
+  t.ich.abilityZones[0] = [['Support Magic'], [], []];
+  t.e._trackCard('Support Magic', 0, 'ability', 0, 0);
+  t.ich.discardPile.push('Heal', STAFF);
+  t.ich.heroes[1].hp = 100;
+  assert.equal(karte('Heal').level, 1);
+  assert.deepEqual(S.kandidaten(t.e, 0), [], 'Heal bräuchte Stufe 2; kein Gold für das Artifact');
+  t.ich.abilityZones[0] = [['Support Magic', 'Support Magic'], [], []];
+  t.ich.gold = 7;
+  assert.deepEqual(S.kandidaten(t.e, 0), ['Heal'], 'Staff kostet 8');
+  t.ich.gold = 8;
+  assert.deepEqual(S.kandidaten(t.e, 0), ['Heal', STAFF]);
+  assert.ok(S.wege(t.e, 0, STAFF).every(w => w.art === 'equip' && !w.aktion), 'Artifacts kosten keine Action');
+  t.gs.currentPhase = 4;
+  assert.deepEqual(S.kandidaten(t.e, 0), [STAFF], 'Main Phase 2: die Action ist nicht mehr zu haben');
 });
 
 test('Scales: geliehene Artifacts kosten das Doppelte', () => {
@@ -376,4 +394,63 @@ test('Scales: geliehene Artifacts kosten das Doppelte', () => {
   t.hand(0, STAFF);
   t.ich._waageLeihe = { 0: { name: STAFF, turn: t.gs.turn } };
   assert.equal(t.e.artifactPlayCost(0, STAFF, 0).cost, 8);
+});
+
+// „Passive Area-Effekte MÜSSEN komplett negiert werden" (Spielgestalter 28.12.2026)
+test('Crown: eine negierte Area wirkt in keiner Weise mehr (Namensabfragen, Auren, Sperren, Aktivierung)', async () => {
+  const t = neu();
+  t.gs.turn = 5;
+  const lege = (pi, name) => { t.gs.areaZones[pi].push(name); return t.e._trackCard(name, pi, 'area'); };
+  const negiert = (inst, ja) => { if (ja) inst.counters._kroneNegiert = t.gs.turn; else delete inst.counters._kroneNegiert; };
+  const beide = (name, pruefe, wirkt) => {
+    const t0 = t.gs.areaZones[1].length;
+    const inst = lege(1, name);
+    assert.deepEqual(pruefe(inst), wirkt, name + ' wirkt');
+    negiert(inst, true);
+    assert.notDeepEqual(pruefe(inst), wirkt, name + ' negiert');
+    t.gs.areaZones[1].length = t0;
+    t.e.cardInstances = t.e.cardInstances.filter(c => c !== inst);
+  };
+  beide('Dark Ocean', () => t.e.isDarkOceanActive(), true);
+  t.gegner.coolnessStack = [];
+  beide('Wowhalla, the Hall of the Cool', () => t.e.hasCoolnessStack(1), true);
+  beide('Spatial Crevice', () => t.e.areaLimitFor(1), 3);
+  beide('Smuggler\'s Pier', () => t.e.getActivatableAreas(0).some(a => a.areaName === 'Smuggler\'s Pier'), true);
+  t.leg(1, 0, 0, 'Pollution Token');
+  beide('The Great Clock Tower "Big Gwen"', () => t.e._shouldBypassHandLimit(1), true);
+  const pier = lege(1, 'Smuggler\'s Pier');
+  negiert(pier, true);
+  assert.equal(await t.e.activateAreaEffect(0, 1, 'Smuggler\'s Pier'), false, 'nicht aktivierbar');
+});
+
+test('Crown: Barrel Home und Rioting Village ruhen und kommen wieder; Spatial Crevice wirft nichts ab', async () => {
+  const t = neu();
+  const lege = (pi, name) => { t.gs.areaZones[pi].push(name); return t.e._trackCard(name, pi, 'area'); };
+  const welt = require('../cards/effects/_zonen-welt-shared');
+  const fass = lege(1, 'Barrel Home');
+  await welt.abgleichen(t.e);
+  const versiegelt = () => t.ich.supportZones[0].filter(z => z[0] === welt.SIEGEL).length;
+  assert.equal(versiegelt(), 1);
+  fass.counters._kroneNegiert = t.gs.turn;
+  await T.areaWirkungGeaendert(t.e, 1, true);
+  assert.equal(versiegelt(), 0, 'Fass negiert: keine Zone fehlt');
+  const dorf = lege(1, 'Rioting Village');
+  t.e.syncAlleAtkAuren();
+  assert.equal(t.ich.heroes[0].atk, 80);
+  dorf.counters._kroneNegiert = t.gs.turn;
+  await T.areaWirkungGeaendert(t.e, 1, true);
+  assert.equal(t.ich.heroes[0].atk, 40, 'Dorf negiert: keine Verdopplung');
+  assert.equal(t.e.brettSperrtKarte?.(0, ALLE.find(c => c.cardType === 'Attack')) || false, false, 'keine Attack-Sperre');
+  t.gs.turn += 1;
+  await T.wecken(t.e);
+  assert.equal(versiegelt(), 1, 'Fass wirkt wieder');
+  assert.equal(t.ich.heroes[0].atk, 80, 'Dorf wirkt wieder');
+
+  const riss = lege(0, 'Spatial Crevice');
+  lege(0, 'Blood Rock');
+  riss.counters._kroneNegiert = t.gs.turn;
+  assert.equal(t.e.areaLimitFor(0), 1);
+  assert.equal(t.e.canPlaceAnotherArea(0, 'Dark Ocean'), false);
+  await t.e.enforceAreaLimit(0, 'area limit');
+  assert.equal(t.gs.areaZones[0].length, 2, 'liegende Areas bleiben');
 });

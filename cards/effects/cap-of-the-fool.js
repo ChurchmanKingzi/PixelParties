@@ -58,6 +58,9 @@ module.exports = {
     return true;
   },
 
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Reine Daumenregel (höchstens 2 Karten): welche Artifacts sie opfern darf und wann viele Karten lohnen, muss eine Leitplanke sagen.',
+
   // CPU: höchstens 2 ziehen, solange weniger als 5 Artifacts liegen (sonst kostet das Ziehen mehr als es bringt).
   cpuResponse(engine, art, daten) {
     if (art !== 'generic' || daten?.type !== 'optionPicker') return undefined;

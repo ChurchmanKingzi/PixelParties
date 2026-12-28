@@ -9,13 +9,13 @@
 //
 //  Spielgestalter 28.12.2026: beide Teile haben ihre EIGENE Einmal-Sperre (`eigeneSperren`); der Abwerfende wählt die Karte; spielbar
 //  ist alles, was man von sich aus spielt (keine Reactions ohne `proactivePlay`); Stufe 0 bleibt 0.
-//  Die gewählte Ablagekarte kommt als LEIHGABE auf die Hand (`_waageLeihe`): sie zählt nicht zur Handzahl, lässt sich nicht abwerfen,
-//  Stufe/Kosten doppelt (`_talisman-shared.stufe`, `artifactPlayCost`), und geht zum Zugende zurück, wenn sie nicht gespielt wurde.
+//  Aus der Ablage: Galerie nur der jetzt spielbaren Karten, die Wahl wird DIREKT ausgespielt (Spielgestalter 28.12.2026). Attack/Spell/Creature kosten dabei
+//  die Action des Zuges wie aus der Hand. Für den Moment des Ausspielens ist die Karte eine Leihgabe (`_waageLeihe`: zählt nicht zur Handzahl,
+//  Stufe/Kosten doppelt); wird sie nicht gespielt, geht sie sofort zurück. Wege und Prüfungen: `_scales-spiel-shared.js`.
 // ═══════════════════════════════════════════
 
 const T = require('./_talisman-shared');
-const { loadCardEffect } = require('./_loader');
-const { getCardDB } = require('./_card-db');
+const S = require('./_scales-spiel-shared');
 
 const CARD_NAME = 'Scales of Justice';
 
@@ -49,35 +49,29 @@ function wahlen(engine, pi) {
 
 // ─────────────────────────── Aus der Ablage spielen ───────────────────────────
 
-/** Könnte `pi` diese Ablagekarte als Leihgabe JETZT überhaupt spielen (mit doppelter Stufe / doppelten Kosten)? Probe, ohne Zustand zu ändern. */
-function spielbar(engine, pi, name) {
-  const cd = getCardDB()[name];
-  if (!cd) return false;
-  const script = loadCardEffect(name);
-  if (script?.neverPlayable) return false;
-  if (String(cd.subtype || '').toLowerCase() === 'reaction' && !script?.proactivePlay) return false;
-  if (cd.cardType === 'Hero' || cd.cardType === 'Token') return false;
-  const ps = engine.gs.players[pi];
-  const idx = ps.hand.length;
-  const alt = ps._waageLeihe;
-  ps.hand.push(name);   // engine-direkt-ok: reine Probe, wird sofort zurückgenommen (kein sync, keine Haken)
-  ps._waageLeihe = { ...(alt || {}), [idx]: { name, turn: engine.gs.turn } };
-  try {
-    if (cd.cardType === 'Artifact') return (ps.gold || 0) >= engine.artifactPlayCost(pi, name, idx).cost;
-    if (cd.cardType === 'Attack' || cd.cardType === 'Spell' || cd.cardType === 'Creature') {
-      return engine.heroesControlledBy(pi).some(h => h.hero.hp > 0 && engine.heroMeetsLevelReq(h.physOwner, h.heroIdx, cd, { handIdx: idx }));
-    }
-    return true;
-  } catch { return false; } finally {
-    ps.hand.pop();   // engine-direkt-ok: siehe oben
-    if (alt) ps._waageLeihe = alt; else delete ps._waageLeihe;
-  }
-}
+const heldName = (engine, w) => engine.gs.players[w.seite]?.heroes?.[w.heroIdx]?.name || 'Hero';
+/** Wege mit Support Zone (Creature, Ausrüstung) wählt man auf dem Brett, alle anderen nach Held. */
+const aufDemBrett = (w) => w.art === 'creature' || w.art === 'equip';
 
-function ablageKandidaten(engine, pi) {
-  const ps = engine.gs.players[pi];
-  if (!ps || engine.isDiscardOutHardLocked(pi) || !engine.pileOutAllowed(pi, 'discard', { sourceOwner: pi })) return [];
-  return [...new Set(ps.discardPile || [])].filter(n => spielbar(engine, pi, n));
+/** Wohin? Ein Weg: sofort. Mehrere: Zonen- bzw. Heldenwahl. `null` = abgebrochen. */
+async function waehleWeg(engine, pi, name, wege) {
+  if (wege.length === 1) return wege[0];
+  const aktion = (w) => (w.aktion ? ' Uses your Action.' : '');
+  if (wege.every(aufDemBrett)) {
+    const antwort = await engine.promptGeneric(pi, {
+      type: 'zonePick', title: CARD_NAME, description: `Play ${name} into which zone?${wege.every(w => w.aktion) ? ' Uses your Action.' : ''}`,
+      zones: wege.map(w => ({ owner: w.seite, heroIdx: w.heroIdx, slotIdx: w.zoneSlot, label: `${heldName(engine, w)} · Slot ${w.zoneSlot + 1}` })),
+      cancellable: true, heroShortcut: false,
+    });
+    if (!antwort || antwort.cancelled) return null;
+    return wege.find(w => w.heroIdx === antwort.heroIdx && w.zoneSlot === antwort.slotIdx && w.seite === (antwort.owner ?? pi)) || null;
+  }
+  const antwort = await engine.promptGeneric(pi, {
+    type: 'optionPicker', title: CARD_NAME, message: `Which Hero plays ${name}?`,
+    options: wege.map((w, i) => ({ id: `weg-${i}`, label: heldName(engine, w), description: `${name}.${aktion(w)}`, color: '#e8c060' })), cancellable: true,
+  });
+  const m = /^weg-(\d+)$/.exec(antwort?.optionId || '');
+  return m ? wege[Number(m[1])] || null : null;
 }
 
 module.exports = {
@@ -87,7 +81,7 @@ module.exports = {
   canActivateEquipEffect(ctx) {
     const engine = ctx._engine, pi = ctx.cardOwner;
     return gleichviele(engine, pi)
-      ? frei(ctx, 'ablage') && ablageKandidaten(engine, pi).length > 0
+      ? frei(ctx, 'ablage') && S.etwasSpielbar(engine, pi)
       : frei(ctx, 'wahl') && wahlen(engine, pi).length > 0;
   },
 
@@ -111,25 +105,23 @@ module.exports = {
       return true;
     }
 
+    // Galerie nur der Ablagekarten, die JETZT wirklich spielbar sind; die Wahl wird direkt ausgespielt.
     if (!frei(ctx, 'ablage')) return false;
-    const liste = ablageKandidaten(engine, pi);
+    const liste = S.kandidaten(engine, pi);
     if (!liste.length) return false;
     const gewaehlt = await engine.promptGeneric(pi, {
       type: 'cardGallery', searchPile: 'discard', title: CARD_NAME, cards: liste.map(name => ({ name, source: 'discard' })),
-      description: 'Choose a card to play from your discard pile. Its level and/or Cost is doubled for this turn.', cancellable: true,
+      description: 'Choose a card to play from your discard pile. Its level and/or Cost is doubled.', cancellable: true,
     });
     const name = gewaehlt?.cardName;
     if (!liste.includes(name)) return false;
+    const weg = await waehleWeg(engine, pi, name, S.wege(engine, pi, name));
+    if (!weg) return false;
     stempeln(ctx, 'ablage');
     await T.zeige(engine, 'scales', { from: T.ort(engine, inst), pl: pi, art: 'play' }, 800);
-    const genommen = await engine.takeFromPile(pi, 'discard', name, { source: CARD_NAME, sourceOwner: pi });
-    if (!genommen) return true;
-    // Kein Karten-Zugang, nur Durchgang: „play it from there as if it was part of your hand". Den Flug Ablage → Hand zeichnet der Client selbst.
-    engine.handZugangSync(pi, name, { von: 'transit', source: CARD_NAME,
-      nachZugang: (idx) => { (ps._waageLeihe || (ps._waageLeihe = {}))[idx] = { name, turn: gs.turn }; },
-    });
-    engine.log('talisman', { player: ps.username, card: CARD_NAME, what: `borrowed ${name} from the discard pile` });
-    engine.sync();
+    // Ausgespielt wird NACH dieser Aktivierung über den normalen Spielweg (server.js `waageSpieleAusfuehren`).
+    (gs._waageSpiele || (gs._waageSpiele = [])).push({ ...weg, pi, name, sperre: ctx.zweitesMal ? null : sperre(inst, 'ablage') });
+    engine.log('talisman', { player: ps.username, card: CARD_NAME, what: `plays ${name} from the discard pile` });
     return true;
   },
 
@@ -144,6 +136,8 @@ module.exports = {
     return id ? { optionId: id } : undefined;
   },
 
-  // CPU: die Leihgabe aus der Ablage lässt sie liegen (sie wüsste nicht, was sie damit tun soll).
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Die CPU spielt NIE aus der Ablage (Kartenwahl: `_scales-spiel-shared.kandidaten`, Ziel: `wege`); Ziehen/Abwerfen wählt sie nach Daumenregel und hält nicht bewusst gleich viele Handkarten.',
+
   cpuCanActivateEquip(engine, cpuIdx) { return !gleichviele(engine, cpuIdx); },
 };

@@ -11,6 +11,14 @@
 //  steht unten in LEITPLANKEN. Das Gehirn (`_cpu.js`) fragt nur diesen
 //  Verteiler; es kennt weder Deck- noch Kartennamen.
 //
+//  ★ OFFENE CPU-LÜCKEN — VOR DEM BAUEN LESEN: Karten, die die CPU noch nicht (richtig)
+//  bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (Liste: `grep -l cpuLuecke
+//  cards/effects/*.js`). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke
+//  behandeln und die Karte in `behandelt: ['<Kartenname>']` eintragen —
+//  `test/cpu-luecken.test.js` schlägt sonst fehl und nennt, was fehlt.
+//  Talismans of Fate: die CPU plant außerdem ihre HANDKARTENZAHL nicht (jeder Talisman
+//  wirkt nur bei einer bestimmten Zahl) — das ist Sache der Deck-Leitplanke.
+//
 //  Vertrag einer Leitplanke (alle Funktionen außer `name`/`gilt` optional):
 //    name                               Kurzname (Log, Abschalter)
 //    gilt(engine, pi) → bool            Spielt Spieler `pi` dieses Deck? Wird

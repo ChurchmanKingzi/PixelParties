@@ -106,6 +106,9 @@ module.exports = {
     return true;
   },
 
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Die CPU aktiviert die Karte NIE: welche Handkarten sie löscht und welche sie dafür aus der Ablage holt, braucht Deckwissen.',
+
   // CPU: Karten tauschen lohnt sich kaum ohne Kartenwissen.
   cpuCanActivateEquip() { return false; },
 };

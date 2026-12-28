@@ -634,6 +634,9 @@ class CardInstance {
    * Override; hier fehlte nur das passende Tor davor.
    */
   isActiveIn(zone) {
+    // Crown of The Emperor: eine negierte Brettkarte (Ability, Equip, Area, Permanent) wirkt nicht — auch nicht als Dauerwirkung, die nach Skript-Eigenschaften
+    // gesucht wird (`blocksCardPlay`, ATK-Auren, Stufensenker …). Die Marke räumt der nächste Zugbeginn (`_talisman-shared.wecken`).
+    if (this.counters?._kroneNegiert != null && ZONES_AUF_DEM_BRETT.has(zone || this.zone)) return false;
     const override = this.counters?._effectOverride;
     const script = override ? loadCardEffect(override) : this.loadScript();
     if (!script) return false;
@@ -4394,7 +4397,9 @@ class GameEngine {
       // Ability Zone, solange der Held Abilities in Support Zonen nimmt (`supportAbilityLebt`). `_supportSync`: das Abgleichen beim Wegfall der
       // Erlaubnis (`syncSupportAbilities`) darf die Wirkung noch zurücknehmen. `_hz` = die Zone, nach der unten gefiltert wird.
       let _hz = c.zone;
-      if (!c.isActiveIn(_hz)) {
+      // Crown of The Emperor: eine negierte Karte wirkt nicht — nur reine Buchführung beim eigenen Abgang (`raeumtAuchNegiert`, Wowhallas Coolness Stack) läuft weiter.
+      const _buchfuehrung = hookName === 'onCardLeaveZone' && hookCtx.leavingCard === c && this.istKroneNegiert(c) && !!loadCardEffect(c.name)?.raeumtAuchNegiert;
+      if (!_buchfuehrung && !c.isActiveIn(_hz)) {
         if (_hz !== ZONES.SUPPORT || !(c.heroIdx >= 0) || !c.isActiveIn(ZONES.ABILITY) || !this.istAbilityImSupport(c)) return false;
         if (!hookCtx._supportSync && !this.supportAbilityLebt(c)) return false;
         _hz = ZONES.ABILITY;
@@ -28939,7 +28944,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const g of this.cardInstances) {
       if (g.zone !== 'area' && g.zone !== 'support') continue;
       if (g.zone === 'support' && (g.controller ?? g.owner) !== side) continue;
-      if (g.faceDown) continue;
+      if (g.faceDown || this.istKroneNegiert(g)) continue;
       const script = loadCardEffect(g.name);
       if (typeof script?.guardsCreatureFromOpp !== 'function') continue;
       if (g.zone === 'support' && this.isCreatureEffectSuppressed(g)) continue;
@@ -28998,7 +29003,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (!inst || this.nieUnzielbar(inst)) return false;
     for (const g of this.cardInstances) {
       if (g.zone !== 'area' && g.zone !== 'support') continue;
-      if (g.faceDown) continue;
+      if (g.faceDown || this.istKroneNegiert(g)) continue;
       const script = loadCardEffect(g.name);
       if (typeof script?.guardsCreatureChoice !== 'function') continue;
       if (g.zone === 'support' && this.isCreatureEffectSuppressed(g)) continue;
@@ -33064,7 +33069,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // die Karte noch auf der Hand liegt (Handindex-Rabatte sind nach dem
     // Splice weg). Forbidden Grimoire misst hier, ob der Spell OHNE sie
     // spielbar gewesen waere. Rein synchron, kein Reaktionsfenster.
-    if (!opts.sofortGuss) this._notifyPlayValidated(heroOwner, heroIdx, cardData, handIndex, _lvOpts);
+    if (!opts.sofortGuss && !opts.probe) this._notifyPlayValidated(heroOwner, heroIdx, cardData, handIndex, _lvOpts);   // `probe`: reine Abfrage (Scales of Justice), niemand spielt etwas
 
     return { ps, cardData, hero, script, isActionPhase, isMainPhase, isInherentAction, wasBerserkGranted, istPlatzieren: _platz };
   }
@@ -42837,9 +42842,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    * nicht 5 — der Kartentext nennt eine Obergrenze, keinen Zuschlag.
    * Der Vertrag ist generisch; kein Kartenname steht in der Engine.
    */
-  areaLimitFor(playerIdx) {
+  areaLimitFor(playerIdx, { auchNegierte = false } = {}) {
     let limit = 1;
-    for (const name of (this.gs.areaZones?.[playerIdx] || [])) {
+    for (const name of (auchNegierte ? this.gs.areaZones?.[playerIdx] || [] : this.areaNamenWirksam(playerIdx))) {
       const l = loadCardEffect(name)?.areaLimit;
       if (typeof l === 'number' && l > limit) limit = l;
     }
@@ -42899,7 +42904,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   async enforceAreaLimit(playerIdx, sourceName = 'area limit') {
     for (let schutz = 0; schutz < 8; schutz++) {
       const namen = this.gs.areaZones?.[playerIdx] || [];
-      const limit = this.areaLimitFor(playerIdx);
+      const limit = this.areaLimitFor(playerIdx, { auchNegierte: true });   // eine nur NEGIERTE Spatial Crevice sperrt neue Areas, wirft die liegenden aber nicht ab
       // Als Fix (Al 27.10.): auch zwei Kopien DERSELBEN Area sind Überhang („up to 3 DIFFERENT Areas" — z. B. eine zweite Doom Clock per Doom Prophecy mit Spatial Crevice): ohne diese Prüfung
       // blieb das Paar bei Limit > 1 liegen. Passt die Zahl, kommt nur ein doppelter Name als Wahl in Frage (er geht wie beim Limit 1: die zuerst gefundene Kopie).
       const doppelt = namen.filter((n, i) => namen.indexOf(n) !== i);
@@ -45579,7 +45584,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // to control a Pollution Token).
     for (const inst of this.cardInstances) {
       if (inst.zone !== 'area') continue;
-      if (inst.owner !== playerIdx) continue;
+      if (inst.owner !== playerIdx || this.istKroneNegiert(inst)) continue;
       const script = loadCardEffect(inst.name);
       if (!script?.bypassHandLimit) continue;
       if (typeof script.bypassHandLimit === 'function') {
@@ -67134,7 +67139,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const inst = this.cardInstances.find(c =>
       c.name === areaName && c.zone === 'area' && c.owner === areaOwnerPi
     );
-    if (!inst) return false;
+    if (!inst || this.istKroneNegiert(inst)) return false;   // Crown of The Emperor
     const hoptKey = `area-effect:${areaName}:${activatorPi}:${inst.id}`;   // je Area-Karte (wie in `getActivatableAreas`)
     const eigenesHopt = !!script.areaEffectOwnHopt;   // Pyramid of Schemers: das Skript verwaltet sein Einmal-pro-Zug selbst
     if (!eigenesHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn) return false;
@@ -75737,7 +75742,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     if (!Array.isArray(ps?.coolnessStack)) return false;
     if (ps.coolnessStack.length > 0) return true;
-    return !this._coolnessStackVergeht?.has(playerIdx) && (this.gs.areaZones?.[playerIdx] || []).includes('Wowhalla, the Hall of the Cool');
+    return !this._coolnessStackVergeht?.has(playerIdx) && this.areaNamenWirksam(playerIdx).includes('Wowhalla, the Hall of the Cool');
   }
 
   getCoolnessStackTop(playerIdx) {

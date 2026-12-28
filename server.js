@@ -17528,6 +17528,104 @@ doUseArtifactEffect = mitAktionsMarke(doUseArtifactEffect);
 doConfirmPotion = mitAktionsMarke(doConfirmPotion, { zugEndeSperre: false, antwort: true });   // bestaetigt eine schon begonnene Potion
 /* eslint-enable no-func-assign */
 
+/** Aufstieg samt Nachlauf (Socket `ascend_hero` und Scales of Justice aus der Ablage). */
+async function steigeAuf(room, pi, { heroIdx, cardName, handIndex, fromCreation, heroOwner }) {
+  const gs = room.gameState;
+  if (gs._aufstiegLaeuft) return false;
+  // Perform ascension via engine
+  gs._aufstiegLaeuft = true;
+  try {
+    const result = await room.engine.performAscension(pi, heroIdx, cardName, handIndex, { fromCreation, heroOwner });
+    if (!result.success) return false;
+    await effektgrenzeNachAktion(room);
+    room.engine._trackTerrorResolvedEffect(pi, cardName);   // Terror (Spielgestalter 22.12.2026): auch ein ausgespielter Ascended Hero zählt
+    try { await room.engine._runPostChainActions(); } catch (err) { console.error('[ascend_hero] Nach-Ketten-Aktionen:', err.message); }   // W72a: Aufstiegsbonus „add … from your deck" (Beato, Waflav) → Control-Monitors-Fenster VOR dem Zugende
+    // Skip to End Phase if required
+    if (result.skipEndPhase) {
+      // GRUNDMECHANIK, kein Karteneffekt (Als Ruling 16.8.): der
+      // Aufstieg beendet den Zug von Regels wegen. Zug-Ende-Immunitaet
+      // (Tuscan Prisoner) greift hier ausdruecklich NICHT.
+      await room.engine.advanceToPhase(pi, 5, { baseMechanic: true }); // PHASES.END = 5
+    }
+    return true;
+  } catch (err) {
+    console.error('[Engine] ascend_hero error:', err.message, err.stack);
+    return false;
+  } finally {
+    gs._aufstiegLaeuft = false;
+  }
+}
+
+// ★ SCALES OF JUSTICE: „choose a card from your discard pile and play it from there as if it was part of your hand". Das Skript legt die Wahl in
+// `gs._waageSpiele` (Wege: `_scales-spiel-shared.js`); hier läuft sie NACH der Aktivierung durch denselben Spielweg wie eine Handkarte.
+async function waageSpiel(room, w) {
+  const engine = room.engine, gs = room.gameState, ps = gs.players[w.pi];
+  const genommen = await engine.takeFromPile(w.pi, 'discard', w.name, { source: 'Scales of Justice', sourceOwner: w.pi });
+  if (!genommen) return;
+  let idx = -1;
+  // Kein Karten-Zugang, nur Durchgang (die Leihgabe zählt nicht zur Hand). Den Flug Ablage → Hand zeichnet der Client selbst.
+  engine.handZugangSync(w.pi, w.name, { von: 'transit', source: 'Scales of Justice',
+    nachZugang: (i) => { idx = i; (ps._waageLeihe || (ps._waageLeihe = {}))[i] = { name: w.name, turn: gs.turn }; },
+  });
+  if (idx < 0) return;
+  engine.sync();
+  await engine._delay(450);
+  if (w.aktion && gs.currentPhase === 2) await engine.advanceToPhase(w.pi, 3);   // kostet die Action des Zuges
+  const basis = { cardName: w.name, handIndex: idx, heroIdx: w.heroIdx };
+  const fremd = w.seite != null && w.seite !== w.pi ? w.seite : undefined;
+  if (w.art === 'creature') await doPlayCreature(room, w.pi, { ...basis, zoneSlot: w.zoneSlot, charmedOwner: fremd });
+  else if (w.art === 'spell') await doPlaySpell(room, w.pi, { ...basis, charmedOwner: fremd });
+  else if (w.art === 'surprise') await doPlaySurprise(room, w.pi, basis);
+  else if (w.art === 'ability') await doPlayAbility(room, w.pi, { ...basis, zoneSlot: w.zoneSlot });
+  else if (w.art === 'potion') await doUsePotion(room, w.pi, basis);
+  else if (w.art === 'artifact') await doUseArtifactEffect(room, w.pi, basis);
+  else if (w.art === 'equip') await doPlayArtifact(room, w.pi, { ...basis, zoneSlot: w.zoneSlot, heroOwner: w.seite });
+  else if (w.art === 'ascend') await steigeAuf(room, w.pi, { heroIdx: w.heroIdx, cardName: w.name, handIndex: idx, heroOwner: w.seite });
+}
+
+/** Nach dem Spielversuch: eine liegengebliebene Leihgabe geht zurück — dann zählt auch die Aktivierung nicht. Wartet noch eine Zielwahl, bleibt alles. */
+function waageAbschluss(room) {
+  const engine = room.engine, gs = room.gameState, offen = gs?._waageOffen;
+  if (!engine || !gs || gs.potionTargeting) return;
+  if (gs.players.some(p => p?._waageLeihe)) {
+    const liegt = offen && gs.players[offen.pi]?._waageLeihe && Object.entries(gs.players[offen.pi]._waageLeihe)
+      .some(([i, l]) => gs.players[offen.pi].hand?.[+i] === l.name && !gs.players[offen.pi]._resolvingCard);
+    require('./cards/effects/_talisman-shared').leiheZurueck(engine);
+    if (liegt && offen.sperre) delete gs.hoptUsed?.[offen.sperre];
+  }
+  delete gs._waageOffen;
+}
+
+async function waageSpieleAusfuehren(room) {
+  const engine = room?.engine, gs = room?.gameState;
+  if (!engine || !gs || (!gs._waageSpiele?.length && !gs._waageOffen)) return;
+  if (gs._waageLaeuft || gs.potionTargeting) return;
+  gs._waageLaeuft = true;
+  try {
+    waageAbschluss(room);
+    while (!gs.result && !gs.potionTargeting && gs._waageSpiele?.length) {
+      gs._waageOffen = gs._waageSpiele.shift();
+      try { await waageSpiel(room, gs._waageOffen); }
+      catch (err) { console.error('[Scales of Justice]', err.message, err.stack); }
+      waageAbschluss(room);
+    }
+  } finally { gs._waageLaeuft = false; }
+  for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
+  sendSpectatorGameState(room);
+}
+
+const _equipOhneWaage = doActivateEquipEffect, _potionOhneWaage = doConfirmPotion;
+doActivateEquipEffect = async function doActivateEquipEffect(room, pi, ...rest) {   // eslint-disable-line no-func-assign
+  const r = await _equipOhneWaage(room, pi, ...rest);
+  await waageSpieleAusfuehren(room);
+  return r;
+};
+doConfirmPotion = async function doConfirmPotion(room, pi, ...rest) {   // eslint-disable-line no-func-assign
+  const r = await _potionOhneWaage(room, pi, ...rest);
+  await waageSpieleAusfuehren(room);
+  return r;
+};
+
 // ───────────────────────────────────────────────────────────────
 //  VERBINDUNGS-/EREIGNIS-LIMITS (Sicherheitsaudit 25.11.)
 //  Gemessen: 3000 Sockets einer IP = +623 MB RSS und 1,4 s Loop-Stillstand; 5000 `get_rooms` = 1,9 s CPU; ein Client erzeugte 500
@@ -19297,6 +19395,7 @@ io.on('connection', (socket) => {
     room.gameState.potionTargeting = null;
     // Resolve the engine's pending prompt so the play_spell handler can reach its cancel path
     if (room.engine) room.engine.resolveEffectPrompt(null, { cancelled: true });
+    if (room.gameState._waageOffen) setImmediate(() => waageSpieleAusfuehren(room).catch(err => console.error('[Scales of Justice]', err.message)));   // abgebrochene Zielwahl: Leihgabe zurück
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i); sendSpectatorGameState(room);
   });
 
@@ -19608,26 +19707,7 @@ io.on('connection', (socket) => {
     const hs = (isSeat(gs, heroOwner)) ? heroOwner : pi;
     const _aufHeld = gs.players[hs]?.heroes?.[heroIdx];
     if (!_aufHeld?.name || room.engine.heroSideOf(hs, _aufHeld) !== pi) return;
-    // Perform ascension via engine
-    gs._aufstiegLaeuft = true;
-    try {
-      const result = await room.engine.performAscension(pi, heroIdx, cardName, handIndex, { fromCreation, heroOwner: hs });
-      if (!result.success) return;
-      await effektgrenzeNachAktion(room);
-      room.engine._trackTerrorResolvedEffect(pi, cardName);   // Terror (Spielgestalter 22.12.2026): auch ein ausgespielter Ascended Hero zählt
-      try { await room.engine._runPostChainActions(); } catch (err) { console.error('[ascend_hero] Nach-Ketten-Aktionen:', err.message); }   // W72a: Aufstiegsbonus „add … from your deck" (Beato, Waflav) → Control-Monitors-Fenster VOR dem Zugende
-      // Skip to End Phase if required
-      if (result.skipEndPhase) {
-        // GRUNDMECHANIK, kein Karteneffekt (Als Ruling 16.8.): der
-        // Aufstieg beendet den Zug von Regels wegen. Zug-Ende-Immunitaet
-        // (Tuscan Prisoner) greift hier ausdruecklich NICHT.
-        await room.engine.advanceToPhase(pi, 5, { baseMechanic: true }); // PHASES.END = 5
-      }
-    } catch (err) {
-      console.error('[Engine] ascend_hero error:', err.message, err.stack);
-    } finally {
-      gs._aufstiegLaeuft = false;
-    }
+    await steigeAuf(room, pi, { heroIdx, cardName, handIndex, fromCreation, heroOwner: hs });
     for (let i = 0; i < roomPlayerCount(room); i++) sendGameState(room, i);
     sendSpectatorGameState(room);
   });

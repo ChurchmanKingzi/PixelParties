@@ -186,19 +186,33 @@ async function ruhenLassen(engine, inst) {
   inst.counters._kroneRuht = true;
 }
 
-/** Zu Beginn des nächsten Zuges: Boni wieder geben (Einsatz-Haken mit `_isMove`, also ohne „when you play this"-Effekte). */
+/**
+ * Dauerwirkungen, die nicht per Haken laufen, neu abgleichen, wenn eine Area negiert wird oder wieder gilt: Zonen-Welt (Barrel Home), ATK-Auren (Rioting Village)
+ * und das Handlimit (Big Gwen: ohne ihre Ausnahme muss sofort abgeworfen werden).
+ */
+async function areaWirkungGeaendert(engine, besitzer, negiert) {
+  await require('./_zonen-welt-shared').abgleichen(engine);
+  engine.syncAlleAtkAuren();
+  if (negiert && Number.isInteger(besitzer)) await engine._checkReactiveHandLimits(besitzer);
+}
+
+/** Zu Beginn des nächsten Zuges: Marken räumen und Boni wieder geben (Einsatz-Haken mit `_isMove`, also ohne „when you play this"-Effekte). */
 async function wecken(engine) {
+  let area = false;
   for (const inst of [...engine.cardInstances]) {
     const c = inst.counters;
-    if (!c?._kroneRuht || engine.istKroneNegiert(inst)) continue;
-    delete c._kroneRuht;
+    if (c?._kroneNegiert == null || engine.istKroneNegiert(inst)) continue;
     delete c._kroneNegiert;
+    if (inst.zone === ZONES.AREA) area = true;
+    if (!c._kroneRuht) continue;
+    delete c._kroneRuht;
     if (inst.zone !== ZONES.SUPPORT && inst.zone !== ZONES.ABILITY) continue;
     const daten = { _onlyCard: inst, playedCard: inst, enteringCard: inst, card: inst, cardName: inst.name, zone: inst.zone, toZone: inst.zone,
       heroIdx: inst.heroIdx, toHeroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, _skipReactionCheck: true, _isMove: true, isMove: true };
     await engine.runHooks('onPlay', { ...daten });
     if (inst.zone === ZONES.SUPPORT) await engine.runHooks('onEquipGained', { ...daten, equipCard: inst, equipHeroIdx: inst.heroIdx });
   }
+  if (area) await areaWirkungGeaendert(engine, null, false);
 }
 
 // ─────────────────────────── Scales-Leihgabe ───────────────────────────
@@ -327,5 +341,5 @@ module.exports = {
   istActionKarte, herr, handZahl, handBedingung, wirksam, liegende,
   stufe, senkungen, istLeihe, aktiveGirlanden,
   ringeAktiv, ringeErlauben, ringeKartenBedingung, heldBeschraenkt,
-  ruhenLassen, wecken, leiheZurueck,
+  ruhenLassen, wecken, leiheZurueck, areaWirkungGeaendert,
 };

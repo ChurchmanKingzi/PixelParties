@@ -38,6 +38,9 @@ function legitim(engine, pi) {
 }
 
 module.exports = {
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Zahl und gesuchtes Artifact wählt die CPU allgemein — ohne Plan, welches Equipment das Deck gerade braucht.',
+
   ...T.aktivierbar(2),
   hartEinmalProZug: true,
 

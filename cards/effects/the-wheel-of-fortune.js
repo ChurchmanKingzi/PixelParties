@@ -54,6 +54,9 @@ module.exports = {
     return true;
   },
 
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Reine Daumenregel (ab 4 angelegten Artifacts): ob der Schaden den Verlust der Ausrüstung wert ist oder die Karten aus der Ablage wiederkommen sollen, entscheidet niemand.',
+
   // CPU: erst ab 4 Artifacts (200 Schaden) das eigene Feld räumen.
   cpuCanActivateEquip(engine, cpuIdx) {
     return T.angelegteArtefakte(engine, cpuIdx).length >= 4;

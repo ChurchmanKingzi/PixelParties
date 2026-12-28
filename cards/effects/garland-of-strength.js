@@ -93,6 +93,9 @@ module.exports = {
     return true;
   },
 
+  // ★ CPU-Lücke (siehe `_cpu-leitplanken.js`): wer Rails für ein Deck mit dieser Karte baut, muss sie behandeln.
+  cpuLuecke: 'Die CPU senkt nur, wenn dadurch eine sonst unspielbare Karte spielbar wird; das bewusste Halten von 8 Handkarten, die Girlande des Gegners und wann die 100 Schaden lohnen, kennt sie nicht.',
+
   // CPU: nur, wenn die Senkung eine sonst unspielbare Karte spielbar macht (sonst sind die 100 Schaden verschenkt).
   cpuCanActivateEquip(engine, cpuIdx) {
     const db = getCardDB();
