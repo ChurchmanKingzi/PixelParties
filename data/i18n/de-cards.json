@@ -5899,7 +5899,56 @@
 "name": "Neurotoxische Mutameise",
 "effect": "Du darfst einmal pro Zug einem beliebigen Ziel auf dem Spielfeld 10 Schaden zufügen und es für 1 Zug betäuben. Bis zum Beginn deines nächsten Zuges kann Schaden an Zielen, die du kontrollierst, nicht durch deine Effekte verringert oder negiert werden. Ist einer deiner Helden \"Formikael, der Mutameisenkönig\", füge dem durch diesen Effekt getroffenen Ziel außerdem 1 Giftstapel zu; statt Schaden an deinen Zielen durch deine Effekte kann dann Schaden an den Zielen deines Gegners nicht durch dessen Effekte verringert oder negiert werden."
 },
+"Cap of The Fool": {
+"name": "Kappe des Narren",
+"effect": "Einmal pro Zug: Hast du keine Karten auf der Hand, darfst du bis zu halb so viele Karten ziehen, wie Artefakte an Helden ausgerüstet sind, die du kontrollierst (aufgerundet). Ziehst du mit diesem Effekt mehr als 2 Karten, musst du bis zu 2 an deinen Helden ausgerüstete Artefakte (so viele wie möglich) wählen und auf den Ablagestapel legen. Du kannst immer nur 1 \"Kappe des Narren\" kontrollieren."
+},
+"Staff of The Magician": {
+"name": "Stab des Magiers",
+"effect": "Solange du genau 1 Karte auf der Hand hast, lässt dich jeder Effekt, der dich 1 oder mehr Karten ziehen lassen würde, stattdessen so viele Karten +1 ziehen."
+},
+"Mask of The High Priestess": {
+"name": "Maske der Hohepriesterin",
+"effect": "Solange du genau 2 Karten auf der Hand hast, darfst du einmal pro Zug beliebig viele an deinen Helden ausgerüstete Artefakte auf den Ablagestapel legen, um danach ein Ausrüstungs-Artefakt mit bis zu doppelt so hohen Kosten aus deinem Deck zu wählen, es vorzuzeigen und auf die Hand zu nehmen. Du kannst diesen Effekt von \"Maske der Hohepriesterin\" nur einmal pro Zug aktivieren."
+},
+"Scepter of The Empress": {
+"name": "Zepter der Herrscherin",
+"effect": "Solange du genau 3 Karten auf der Hand hast, darfst du einmal pro Zug den Einmal-pro-Zug-Effekt eines anderen an einem deiner Helden ausgerüsteten Artefakts mit Kosten von X oder weniger ein zusätzliches Mal aktivieren. X ist die Anzahl verschiedennamiger Artefakte, die an deinen Helden ausgerüstet sind. Nur für diese Aktivierung wird jede Einschränkung ignoriert, die eine bestimmte Anzahl Karten auf deiner Hand verlangt. Du kannst immer nur 1 \"Zepter der Herrscherin\" kontrollieren."
+},
+"Crown of The Emperor": {
+"name": "Krone des Herrschers",
+"effect": "Solange du genau 4 Karten auf der Hand hast, darfst du einmal pro Zug eine Karte auf der Spielfeldseite deines Gegners wählen. Negiere diese Karte für den Rest des Zuges. Das zählt als negativer Statuseffekt."
+},
+"Keys of The Hierophant": {
+"name": "Schlüssel des Hierophanten",
+"effect": "Solange du genau 5 Karten auf der Hand hast, darfst du einmal pro Zug Gold in Höhe von 2 mal der Anzahl anderer an deinen Helden ausgerüsteter Artefakte erhalten."
+},
+"Rings of The Lovers": {
+"name": "Ringe der Liebenden",
+"effect": "Solange du genau 6 Karten auf der Hand hast, dürfen alle Helden, die du kontrollierst, alle Angriffe und Zauber benutzen und alle Kreaturen beschwören, die mindestens 1 anderer unbesiegter Held, den du kontrollierst, benutzen oder beschwören könnte."
+},
+"Reins of The Chariot": {
+"name": "Zügel des Wagens",
+"effect": "Solange du genau 7 Karten auf der Hand hast, darfst du einmal pro Zug bis zu 3 verschiedennamige Karten aus Fähigkeits- und/oder Unterstützungszonen von Helden, die du dauerhaft kontrollierst, auf den Ablagestapel legen, um so viele Karten zu ziehen."
+},
+"Garland of Strength": {
+"name": "Girlande der Kraft",
+"effect": "Die Effekte dieser Karte gelten nur, solange du genau 8 Karten auf der Hand hast. Die Stufen aller Angriffe, Zauber und Kreaturen auf den Händen beider Spieler sind um 1 erhöht. Jeder Spieler darf einmal pro Zug einem Ziel, das er kontrolliert, 100 Schaden zufügen, um die Stufe eines Angriffs, Zaubers oder einer Kreatur auf seiner Hand für den Rest des Zuges oder bis diese Karte das Spielfeld verlässt um 1 zu senken. Du kannst immer nur 1 \"Girlande der Kraft\" kontrollieren."
+},
+"Lantern of The Hermit": {
+"name": "Laterne des Eremiten",
+"effect": "Solange du genau 9 Karten auf der Hand hast, darfst du einmal pro Zug bis zu 3 Karten von deiner Hand löschen, um gleich viele Karten desselben Typs (Held/Aufgestiegener Held, Fähigkeit, Angriff/Zauber/Kreatur, Artefakt, Trank) aus deinem Ablagestapel zu wählen und auf die Hand zu nehmen."
+},
+"The Wheel of Fortune": {
+"name": "Das Rad des Schicksals",
+"effect": "Solange du genau 10 Karten auf der Hand hast, darfst du einmal pro Zug alle an deinen Helden ausgerüsteten Artefakte auf den Ablagestapel legen, um ein beliebiges Ziel auf dem Spielfeld zu wählen und ihm Schaden in Höhe des 50-fachen der so abgelegten Artefakte zuzufügen."
+},
+"Scales of Justice": {
+"name": "Waage der Gerechtigkeit",
+"effect": "Solange sich die Anzahl deiner Handkarten von der deines Gegners unterscheidet, darfst du einmal pro Zug einen Spieler wählen, der entweder 1 Karte zieht oder 1 Karte abwirft (deine Wahl). Solange du gleich viele Handkarten wie dein Gegner hast, darfst du einmal pro Zug eine Karte aus deinem Ablagestapel wählen und sie von dort spielen, als wäre sie auf deiner Hand, aber ihre Stufe und/oder ihre Kosten sind für diese Aktivierung verdoppelt."
+},
 "_archetypes": {
+"Talismans of Fate": "Talismane des Schicksals",
 "Mut-Ants": "Mutameisen",
 "Aquatic": "Aquatisch",
 "Arrows": "Pfeile",
@@ -5960,6 +6009,18 @@
 "War Counselors": "Kriegsberater"
 },
 "_gender": {
+"Cap of The Fool": "f",
+"Staff of The Magician": "m",
+"Mask of The High Priestess": "f",
+"Scepter of The Empress": "n",
+"Crown of The Emperor": "f",
+"Keys of The Hierophant": "p",
+"Rings of The Lovers": "p",
+"Reins of The Chariot": "p",
+"Garland of Strength": "f",
+"Lantern of The Hermit": "f",
+"The Wheel of Fortune": "n",
+"Scales of Justice": "f",
 "Neurotoxic Mut-Ant": "w",
 "Mut-Ant Soldier": "m",
 "Mut-Ant Royal Guard": "w",

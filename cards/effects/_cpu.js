@@ -2437,20 +2437,20 @@ async function activateEquipEffects(engine, helpers) {
     if (!stillCpuTurn(engine, cpuIdx)) return marke(engine, `aus:activateEquipEffects#1:still@zug${engine.gs.turn}p${engine.gs.activePlayer}ph${engine.gs.currentPhase}`);
     let pick = null;
     for (const inst of engine.cardInstances) {
-      if (inst.owner !== cpuIdx || inst.zone !== 'support') continue;
+      if (inst.zone !== 'support') continue;
       const key = inst.id;
       if (tried.has(key)) continue;
-      const hoptKey = `equip-effect:${inst.id}`;
-      if (gs.hoptUsed?.[hoptKey] === gs.turn) continue;
       const script = loadCardEffect(inst.name);
       if (!script?.equipEffect || !script?.onEquipEffect) continue;
+      if (inst.owner !== cpuIdx && !script.equipEffectByAnyPlayer) continue;   // „Either player may …" auch an fremden Helden
+      if (gs.hoptUsed?.[engine.equipHoptKey(inst, cpuIdx, script)] === gs.turn) continue;
       if (engine.artifactAktivierungGesperrt(cpuIdx, inst)) continue;   // Boomerang
       if (script.canActivateEquipEffect) {
-        const ctx = engine._createContext(inst, { event: 'canEquipEffectCheck' });
+        const ctx = engine._createContext(inst, { event: 'canEquipEffectCheck', aktivierender: cpuIdx });
         if (!script.canActivateEquipEffect(ctx)) continue;
       }
       if (Leitplanken.veto(engine, cpuIdx, { art: 'ausruestungsEffekt', cardName: inst.name, heroIdx: inst.heroIdx, inst })) continue;
-      pick = { instId: inst.id, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, name: inst.name };
+      pick = { instId: inst.id, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, name: inst.name, ...(script.equipEffectByAnyPlayer ? { owner: engine.physicalSide(inst) } : {}) };
       break;
     }
     if (!pick) return;

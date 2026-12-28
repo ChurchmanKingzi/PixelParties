@@ -44081,6 +44081,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         if (v < bestOffset) bestOffset = v;
       }
       if (bestOffset < 0) level = Math.max(0, level + bestOffset);
+      // Talismans of Fate (±): die günstigste (bzw. die gezogene) Kopie zählt.
+      const talisman = me.handLevelTalisman || {};
+      const kopien = handArr.map((n, i) => (n === card.name && (nurKopie == null || i === nurKopie) ? (talisman[i] || 0) : null)).filter(v => v != null);
+      if (kopien.length) level = Math.max(0, level + Math.min(...kopien));
     }
     if (level <= 0 && !card.spellSchool1) return true;
     // Negated heroes contribute no abilities for level-req purposes — only
@@ -59100,6 +59104,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // ende auf `return null`). Al fiel es an Smuggler's Pier auf.
       if (t === 'area_effect_activated') { const p = playerByName(entry.player || entry.activator); return <span>{pName(p.name, p.color)} activated {cName(entry.area)}!</span>; }
       if (t === 'equip_effect_activated') { const p = playerByName(entry.player); return <span>{pName(p.name, p.color)}'s {cName(entry.card)} activated its effect!</span>; }
+      if (t === 'talisman') { const p = playerByName(entry.player); return <span>{pName(p.name, p.color)}'s {cName(entry.card)}: {entry.what}.</span>; }
       if (t === 'surprise_set') { const p = playerByName(entry.player); return <span>🎭 {pName(p.name, p.color)} set a Surprise on {entry.hero}.</span>; }
       if (t === 'surprise_activated') { const p = playerByName(entry.player); return <span>💥 {pName(p.name, p.color)} activated {cName(entry.card)} on {entry.hero}!</span>; }
       if (t === 'surprise_reset') { const p = playerByName(entry.player); return <span>🎭 {cName(entry.card)} returned to Surprise position.</span>; }
@@ -63740,9 +63745,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // should track that semantic.
                 // 23.10.: absolut gesetzte Stufe dieser Kopie (Puzzle-Creator, Inconspicuous Lawn Gnome) ist die Basis, auf der die Senkungen weiterwirken.
                 const handLevelGesetzt = (me.handLevelSet || {})[item.origIdx];
-                const handEffectiveLevel = (handLevelOffset !== 0 || manaCrystalBoost !== 0 || handLevelGesetzt != null)
+                const handLevelTalisman = (me.handLevelTalisman || {})[item.origIdx] || 0;   // Garland of Strength / Scales of Justice (±)
+                const handEffectiveLevel = (handLevelOffset !== 0 || manaCrystalBoost !== 0 || handLevelTalisman !== 0 || handLevelGesetzt != null)
                   && handCardData?.level != null
-                  ? Math.max(0, (handLevelGesetzt ?? handCardData.level) + handLevelOffset + manaCrystalBoost)
+                  ? Math.max(0, (handLevelGesetzt ?? handCardData.level) + handLevelOffset + manaCrystalBoost + handLevelTalisman)
                   : null;
                 const handLevelHostHeroIdx = (me.handLevelOffsetHeroFilter || {})[item.origIdx];
                 const handLevelIsHeroFiltered = handLevelHostHeroIdx != null;
@@ -63775,7 +63781,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 const handEffectiveCost = handBaseCostAfterCrystal != null
                   && !handKostenNurX
                   && !(handKostenVariabel && handCostReduction > 0)
-                  && (handCostReduction > 0 || handBaseCostAfterCrystal !== handCardData.cost)
+                  && (handCostReduction !== 0 || handBaseCostAfterCrystal !== handCardData.cost)
                   ? Math.max(0, handBaseCostAfterCrystal - handCostReduction)
                   : null;
                 const handKostenSuffix = handKostenLabel ? String(handKostenLabel).replace(/^\d+/, '') : '';
@@ -63789,6 +63795,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (manaCrystalBoost) handNotes.push({ color: '#fe5154', text: `Mana Absorbing Crystal in your hand: Spells read +${manaCrystalBoost} level${manaCrystalBoost > 1 ? 's' : ''}.` });
                 }
                 // Ancient Guardian Statue: die Karte zählt als zusätzliche Aktion, solange die Statue wirkt und die Stufe 0 ist.
+                if ((me.handLeihe || {})[item.origIdx]) handNotes.push({ color: '#f0d858', text: 'Borrowed by Scales of Justice: level and/or Cost doubled. Returns to the discard pile at the end of the turn.' });
                 if ((me.handZusatzaktion || {})[item.origIdx]) handNotes.push({ color: '#75f091', text: 'Counts as an additional Action while Ancient Guardian Statue stays on the board (Level 0).' });
                 if (handEffectiveCost != null) {
                   const kFarbe = handEffectiveCost > handCardData.cost ? '#fe5154' : '#75f091';

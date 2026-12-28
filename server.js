@@ -7030,6 +7030,23 @@ function sendGameState(room, playerIdx, extra) {
       // the opponent shouldn't see which copies are reduced. Maps
       // hand-index → numeric offset (currently always negative).
       handLevelOffsets: pi === playerIdx ? senkbareAbzuege(room.engine, ps, ps._handLevelOffsets) : {},
+      // Talismans of Fate (Garland of Strength +1/−1, Scales-Leihgabe doppelt): Aufschlag (±) je Handkopie auf die übrige Stufe. Nur der Besitzer.
+      handLevelTalisman: pi === playerIdx && room.engine ? (() => {
+        const out = {};
+        const cardDB = getCardDB();
+        for (let i = 0; i < (ps.hand || []).length; i++) {
+          const cd = cardDB[ps.hand[i]];
+          if (!cd || cd.level == null) continue;
+          try {
+            const gesetzt = room.engine._handLevelSetFor?.(pi, ps.hand[i], i);
+            const basis = Math.max(0, (typeof gesetzt === 'number' ? gesetzt : cd.level)
+              + Math.min(0, ((ps._handLevelOffsets || {})[i] || 0) + ((ps._handLevelOffsetsTransient || {})[i] || 0)));
+            const neu = require('./cards/effects/_talisman-shared').stufe(room.engine, pi, cd, i, basis);
+            if (neu !== basis) out[i] = neu - basis;
+          } catch { /* ohne Anzeige weiter */ }
+        }
+        return out;
+      })() : {},
       // 23.10.: absolut gesetzte Stufe je Handkopie (Index → Stufe; Puzzle-Creator, Inconspicuous Lawn Gnome). Nur der Besitzer; der Client malt sie als Basis,
       // auf die die Senkungen darüber weiterwirken.
       handLevelSet: pi === playerIdx && room.engine ? (() => {
@@ -7056,6 +7073,8 @@ function sendGameState(room, playerIdx, extra) {
       // by 3" rebate). Same hand-index keying; the offset evaporates
       // when the card leaves the hand.
       handLevelOffsetsTransient: pi === playerIdx ? senkbareAbzuege(room.engine, ps, ps._handLevelOffsetsTransient) : {},
+      // Scales of Justice: geliehene Handkopien (nur der Besitzer; Tooltip-Hinweis).
+      handLeihe: pi === playerIdx ? Object.fromEntries(Object.keys(ps._waageLeihe || {}).filter(k => ps.hand?.[+k] === ps._waageLeihe[k]?.name).map(k => [k, true])) : {},
       // Ancient Guardian Statue: Handplätze, deren Spell JETZT als zusätzliche Aktion zählt (Marke gilt: Statue wirkt, Stufe 0) — nur für die eigene Hand (Tooltip-Hinweis).
       handZusatzaktion: pi === playerIdx && room.engine && ps._handZusatzaktion
         ? Object.fromEntries(Object.keys(ps._handZusatzaktion).filter(k => room.engine.handKopieZusatzaktion(pi, +k)).map(k => [k, true])) : {},
@@ -7136,6 +7155,7 @@ function sendGameState(room, playerIdx, extra) {
         (ps.hand || []).forEach((n, i) => {
           const fest = room.engine._festpreisRabatt(ps, i, n);   // New Moon („becomes 4") unter Rusting Crystal
           if (fest > 0) merged[i] = (merged[i] || 0) + fest;
+          if (ps._waageLeihe?.[i]?.name === n && db[n]?.cost) merged[i] = (merged[i] || 0) - db[n].cost;   // Scales of Justice: Kosten doppelt
           if (frei[n]) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
           // v656: scharfgestellter Gratis-Kauf — jedes Artefakt zeigt 0.
           if (armed && db[n]?.cardType === 'Artifact' && room.engine.hatFestenPreis(n)) merged[i] = Math.max(merged[i] || 0, db[n]?.cost || 0);
@@ -13742,6 +13762,7 @@ async function doActivatePermanent(room, pi, { permId, ownerIdx }) {
   const perm = (ownerPs.permanents || []).find(p => p.id === permId);
   if (!perm) return false;
   if (perm.teleportalUntil != null) return false;   // Teleportal: die wartende Karte ist inert, bis sie auf der Hand liegt und gespielt wird
+  if (perm._kroneNegiert === gs.turn) return false;   // Crown of The Emperor
 
   const script = loadCardEffect(perm.name);
   if (!script?.canActivatePermanent || !script?.onActivatePermanent) return false;
@@ -13874,8 +13895,10 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
       const fremd = room.engine.heroesControlledBy(pi).find(e => e.physOwner !== pi && e.heroIdx === heroIdx && _hatKarte(e.physOwner));
       if (fremd) _brett = fremd.physOwner;
     }
-    // Wer den Helden nicht kontrolliert, aktiviert nichts an ihm — außer ein eigener Hero leiht seine Abilities.
-    if (!_meinHeld(_brett)) {
+    // Wer den Helden nicht kontrolliert, aktiviert nichts an ihm — außer ein eigener Hero leiht seine Abilities oder „Either player may …" (`equipEffectByAnyPlayer`).
+    const _fuerAlle = !_meinHeld(_brett) && room.engine.cardInstances.some(c => c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
+      && (instId == null || c.id === instId) && room.engine.physicalSide(c) === _brett && !c.faceDown && loadCardEffect(c.counters?._effectOverride || c.name)?.equipEffectByAnyPlayer);
+    if (!_meinHeld(_brett) && !_fuerAlle) {
       const geliehen = room.engine.cardInstances.find(c => c.zone === 'support' && c.heroIdx === heroIdx && c.zoneSlot === zoneSlot
         && (instId == null || c.id === instId) && room.engine.physicalSide(c) === _brett && room.engine.countsAsAbilityInZone(c.name, c));
       _leiher = room.engine.equipAlsAbilityLeiher(pi, geliehen);
@@ -13935,11 +13958,12 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
   }
 
   if (room.engine.artifactAktivierungGesperrt(pi, inst)) return false;   // Boomerang: auch liegende Artifacts nicht aktivieren (Entscheidung 169)
-  const hoptKey = `equip-effect:${inst.id}`;
+  if (room.engine.istKroneNegiert(inst)) return false;   // Crown of The Emperor
+  const hoptKey = room.engine.equipHoptKey(inst, pi, script);
   if (gs.hoptUsed?.[hoptKey] === gs.turn) return false;
 
   if (script.canActivateEquipEffect) {
-    const checkCtx = room.engine._createContext(_wirkInst, { event: 'canEquipEffectCheck' });
+    const checkCtx = room.engine._createContext(_wirkInst, { event: 'canEquipEffectCheck', aktivierender: pi });
     if (!script.canActivateEquipEffect(checkCtx)) return false;
   }
 
@@ -13982,7 +14006,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     // Live CPU: stream the equip before its effect resolves
     // (no-op for humans / PvP / MCTS sim; idempotent below).
     room.engine.maybeFireCpuRevealEarly();
-    const ctx = room.engine._createContext(_wirkInst, {});
+    const ctx = room.engine._createContext(_wirkInst, { aktivierender: pi });
     // v353: Auftritt — das Artefakt liegt ausgeruestet am Brett
     // (`'board'`), NICHT in der Hand. Angemeldet vor dem Handler,
     // ausgeloest erst danach.
@@ -13996,6 +14020,7 @@ async function doActivateEquipEffect(room, pi, { heroIdx, zoneSlot, heroOwner: h
     room.engine.clearEffectAnnounce();
     if (resolved !== false) {
       hoptReserved = false; // reservation becomes the final consumption
+      if (script.eigeneSperren) delete gs.hoptUsed[hoptKey];   // Scales of Justice: zwei Effekte mit je eigener Sperre — das Skript führt sie selbst
       if (gs._pendingCardReveal) room.engine._firePendingCardReveal();
       else room.engine._firePendingPlayLog();
       // Future Tech Mecha Pilot Heinz: „The once per turn effects of Artifacts equipped to this Hero trigger a second time" — der Träger-Held

@@ -71,7 +71,7 @@ const OPFER_REVIVE_HALTEPUNKTE = new Set(['afterAllStatusDamage', 'afterSpellRes
 // vor ihnen gleicht `statusAnhaengselAbgleichen` die Status der Anhängsel (Stowaway, Curse …) sofort ab, statt erst im nächsten `sync()`. Bewusst NICHT bei `onStatusRemoved`/`onStatusApplied`:
 // Johannas Heilung der Verbündeten (Auftauen) läuft über diese Meldung und soll VOR dem Ruhen laufen (geheilte Anhängsel gehen in die Ablage); den Rest holt das nächste `sync()`.
 const STATUS_ABGLEICH_HOOKS = new Set(['onHeroKO', 'onCardEnterZone', 'onCardLeaveZone', 'onTurnStart']);
-const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAusHand, getResolvingHandIndex: aufloesenderIndex, aufloesendeIndizes, wirkendeHandkopie } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
+const { handSizeWithoutResolving, handIndicesWithoutResolving, spielfrageNichtAusHand, getResolvingHandIndex: aufloesenderIndex, aufloesendeIndizes, nichtHandIndizes, wirkendeHandkopie } = require('./_hand-resolve');   // v1288 (+ Z4: Handindizes ohne aufloesende Karte)
 // Wohin die gerade auflösende KARTE geht (aufs Brett, zurück auf die Hand, schon früh abgelegt): gehört genau EINER Auflösung, verschachtelt über `engine.innererGuss`.
 const VERBLEIB_MARKEN = ['_spellPlacedOnBoard', '_spellReturnToHand', '_spellFruehAbgelegt'];
 const { loadCardEffect, nameToFile } = require('./_loader');
@@ -1116,6 +1116,10 @@ class GameEngine {
     // Cleared at turn start by the per-turn cleanup block alongside
     // Luna Kiai's `_revealedHandIndices`.
     this.registerHandIndexedField('_handCostReductions', { kind: 'value' });
+    // Talismans of Fate: Leihgabe der Scales of Justice (`{name, turn}`: Stufe/Kosten doppelt, zählt nicht zur Hand, geht zum Zugende zurück) und
+    // Stufen-Senkungen der Garland of Strength (`{name, turn, quellen}`) — beide an DER physischen Kopie.
+    this.registerHandIndexedField('_waageLeihe', { kind: 'value' });
+    this.registerHandIndexedField('_girlandeSenk', { kind: 'value' });
     // „that card's Cost BECOMES 4 for the rest of the turn" (Lunatic Cycle - New Moon): der festgesetzte Preis zum Rabatt oben — Rusting Crystal verdoppelt IHN, nicht den gedruckten (`_festpreisRabatt`).
     this.registerHandIndexedField('_handCostBecomes', { kind: 'value' });
     // PERMANENT per-instance cost reductions (frueher Lunatic Cycle -
@@ -4365,6 +4369,7 @@ class GameEngine {
     const hoertZu = (c) => {
       // If _onlyCard is set, only that specific card fires this hook
       if (hookCtx._onlyCard && c.id !== hookCtx._onlyCard.id) return false;
+      if (this.istKroneNegiert(c)) return false;   // Crown of The Emperor: negiert für den Rest des Zuges
       // Dark Ocean („neither player can react to or negate the effects of their opponent's Creatures"): das Schutzfenster NEGIERT — zu für den Gegner der wirkenden Creature (Elusive Hind, Cool Rescuer Monia, Warrior of Teocuilatl).
       if (hookName === 'beforeCreatureAffected' && this.darkOceanBlocksReaction(c.controller ?? c.owner, null)) return false;
       // ★ Definitely not Andras: Folgetreffer-Durchlauf — nur Zuhörer, die ihren Treffer-Effekt je Ziel auslösen („genau 1 Ziel": Blade of the Frostbringer & Co., Skript-Flag `einzelTrefferListener`).
@@ -9173,6 +9178,7 @@ class GameEngine {
     return this._scoped('negierteAbilities', pi + '|' + heroIdx, () => {
       const namen = [];
       for (const inst of this.cardInstances) {
+        if (inst.zone === ZONES.ABILITY && inst.heroIdx === heroIdx && inst.owner === pi && this.istKroneNegiert(inst)) { namen.push(inst.name); continue; }   // Crown of The Emperor
         if (inst.zone !== ZONES.SUPPORT || inst.heroIdx !== heroIdx || inst.owner !== pi || inst.faceDown) continue;
         const script = loadCardEffect(inst.name);
         if (Array.isArray(script?.negatesHostAbilities) && !inst.counters?._abilitiesVerschont && this._attachmentStatusHaelt(inst, script)) namen.push(...script.negatesHostAbilities);
@@ -16343,6 +16349,7 @@ class GameEngine {
     // Tutoren/Adds (searchDeckForNamedCard, actionAddCardFromDeckToHand
     // …) — dort wird drawLocked bewusst NICHT geprüft.
     if ((ps.handLocked || ps.drawLocked) && !opts._unpreventable) return [];
+    let bisBonus = 0;
 
     // Fire batch-level draw hook (Intrude, etc.) — only for effect draws.
     // ★ v1344 (Als Ruling 24.9., Golden Ladybug): ausgenommen ist nur das
@@ -16356,6 +16363,7 @@ class GameEngine {
       const batchCtx = { playerIdx, amount: count, deckType: 'main', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}), unnegierbar: !!opts.unnegierbar };   // „This effect cannot be negated" (Pharaoh)
       count = await this.vorZiehFenster(batchCtx);
       if (count === 0) return [];
+      bisBonus = batchCtx.bisBonus || 0;   // Staff of The Magician: „that many cards +1" auch bei „draw until"
 
       // Pre-draw Surprise window. Offers any of opp's face-down
       // Surprises exporting `surpriseBeforeOppDrawTrigger` for
@@ -16393,7 +16401,7 @@ class GameEngine {
     const drawDelay = count > 1 || opts.bis ? (opts.drawDelay ?? 300) : 0;
     // `opts.bis` („draw until you have N cards", Entscheidung 175, Spielgestalter 26.12.2026): verlässt eine Karte mitten im Ziehen die Hand (Anti Intruder System), wird nachgezogen, bis N Handkarten da sind.
     // `offen`: vom Zieh-Fenster gestrichene oder einzeln verhinderte Züge, die nicht nachgeholt werden.
-    const fehlt = () => opts.bis - this.handSizeWithoutResolving(playerIdx);
+    const fehlt = () => opts.bis + bisBonus - this.handSizeWithoutResolving(playerIdx);
     let offen = opts.bis ? Math.max(0, fehlt() - count) : 0, leerlauf = 0;
     for (let i = 0; i < count; i++) {
       if (opts.bis && i > 0 && (fehlt() <= 0 || this.gs.result || (!opts._unpreventable && (ps.handLocked || ps.drawLocked)))) break;
@@ -17101,7 +17109,7 @@ class GameEngine {
     // Regel wie v1344 fuer den Hauptdeck-Weg: nur `_isResourceDraw`
     // ueberspringt das Fenster).
     if (!unaufhaltsam) {
-      const batchCtx = { playerIdx, amount: count, deckType: 'potion', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}), unnegierbar: !!opts.unnegierbar };   // „This effect cannot be negated" (Pharaoh)
+      const batchCtx = { playerIdx, amount: count, deckType: 'potion', _skipReactionCheck: true, ...(Number.isFinite(opts.effektGesamt) ? { effektGesamt: opts.effektGesamt } : {}), unnegierbar: !!opts.unnegierbar, ...(opts._vorgang?.ab > 0 ? { zweiterTeil: true } : {}) };   // „This effect cannot be negated" (Pharaoh)
       count = await this.vorZiehFenster(batchCtx);
       if (count === 0) return [];
     }
@@ -23351,7 +23359,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ktrl = beschwoerer ?? this.heroSideOf(feldSeite, hero);
     try {
       return !!this._mitWirker(ktrl, heroIdx, feldSeite !== ktrl ? feldSeite : null,
-        () => script.canPlayWithHero(this.gs, ktrl, heroIdx, cd, this));
+        () => script.canPlayWithHero(this.gs, ktrl, heroIdx, cd, this))
+        || require('./_talisman-shared').ringeKartenBedingung(this, feldSeite, heroIdx, cd);   // Rings of The Lovers: die Voraussetzung eines Partners zählt mit
     } catch (err) {
       console.error(`[canPlayWithHero/summon] ${cardName} threw:`, err.message);
       return false;
@@ -29200,8 +29209,21 @@ this._deathWatch = (this._deathWatchStack || []).length
    * `bypassStatusFilter` am Skript gewinnt wie im Verteiler. Zugende-/Zugbeginn-Trigger NACH Abklingen des Zustands sind
    * davon unberührt (Welle 3: gewollt).
    */
+  /** Crown of The Emperor: ist diese Karte für den Rest des Zuges negiert? (Heroes und Creatures tragen stattdessen den Status `negated`.) */
+  istKroneNegiert(inst) {
+    return !!inst?.counters && inst.counters._kroneNegiert === this.gs.turn;
+  }
+
+  /** Areas von `pi`, deren Effekte gelten (Namensliste ohne die von der Crown negierten). Für Stellen, die Areas nach Namen lesen. */
+  areaNamenWirksam(pi) {
+    const namen = this.gs?.areaZones?.[pi] || [];
+    if (!namen.length) return namen;
+    return namen.filter(n => !this.cardInstances.some(c => c.zone === ZONES.AREA && c.owner === pi && c.name === n && this.istKroneNegiert(c)));
+  }
+
   isCardPassiveDormant(inst) {
     if (!inst) return false;
+    if (this.istKroneNegiert(inst)) return true;
     if (loadCardEffect(inst.counters?._effectOverride || inst.name)?.bypassStatusFilter) return false;
     const seite = inst.heroOwner ?? this.physicalSide(inst);   // Brettseite des Wirts, auch während der Aktivierung eines übernommenen Heroes
     if (inst.zone === ZONES.HERO) return this._isHeroEffectSilenced(seite, inst.heroIdx);
@@ -31002,9 +31024,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   _wahlOhneAufloesende(playerIdx, pd) {
     const ps = this.gs.players[playerIdx];
-    if (!pd || !ps || !(ps._resolvingCard || ps._zusatzAufloesend)) return pd;
+    if (!pd || !ps || !(ps._resolvingCard || ps._zusatzAufloesend || ps._waageLeihe)) return pd;
     if (pd.type === 'handPick' || pd.type === 'pickHandCard' || pd.type === 'forceDiscard' || pd.type === 'forceDiscardCancellable') {
-      const raus = aufloesendeIndizes(ps);
+      const raus = nichtHandIndizes(ps);
       const vorher = Array.isArray(pd.eligibleIndices) ? pd.eligibleIndices : (ps.hand || []).map((_, i) => i);
       const eligibleIndices = vorher.filter(i => !raus.has(i));
       if (eligibleIndices.length === vorher.length) return pd;
@@ -31221,7 +31243,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (this.areaKarteGesperrt(cd, playerIdx, { kapazitaet: !opts.ohneAreaKapazitaet })) continue;   // Als Ruling (Al 27.10.): Reality Crack („cannot play another Area") und W82 (Shipwrecked) — EINE Frage; Als Fix (Al 27.10.): plus Fassungsvermögen/Dublette
       // Per-Hero-Gate der KARTE (Lesson in the Arts, Living Illusion) gilt auch fuer geschenkte Zusatzaktionen.
       if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? hs : null,
-          () => this._jeHerkunft(playerIdx, cardName, () => script.canPlayWithHero(this.gs, playerIdx, heroIdx, cd, this)))) continue;
+          () => this._jeHerkunft(playerIdx, cardName, () => script.canPlayWithHero(this.gs, playerIdx, heroIdx, cd, this)))
+          && !require('./_talisman-shared').ringeKartenBedingung(this, fremd ? hs : playerIdx, heroIdx, cd)) continue;
       // ★ 14.12.2026: die übrigen Karten-/Spielersperren von `validateActionPlay` (Divine Gift of Creation, Friendship, Trial of Coolness, Knife Throw, Nasty Prank,
       // Rioting Village, Heldenbeschränkungen, Nulled/Silenced …) — EINE Stelle für alle Zusatzaktions-Güsse, siehe `effektGussKartenSperre`.
       if (this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner: hs,
@@ -31934,7 +31957,8 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Hero specifically, and by any future card with similar per-hero
         // constraints that aren't expressible via generic checks.
         const cdScript = loadCardEffect(cd.name);
-        if (cdScript?.canPlayWithHero && !this._jeHerkunft(playerIdx, cd.name, () => cdScript.canPlayWithHero(gs, playerIdx, hi, cd, this))) continue;
+        if (cdScript?.canPlayWithHero && !this._jeHerkunft(playerIdx, cd.name, () => cdScript.canPlayWithHero(gs, playerIdx, hi, cd, this))
+            && !require('./_talisman-shared').ringeKartenBedingung(this, playerIdx, hi, cd)) continue;
 
         // ── Phase-aware action economy (single source of truth) ──
 
@@ -32074,7 +32098,8 @@ this._deathWatch = (this._deathWatchStack || []).length
           {
             const _cs = loadCardEffect(cd.name);
             if (_cs?.canPlayWithHero && !this._mitWirker(playerIdx, hi, oppIdx,
-                () => this._jeHerkunft(playerIdx, cd.name, () => _cs.canPlayWithHero(gs, playerIdx, hi, cd, this)))) continue;
+                () => this._jeHerkunft(playerIdx, cd.name, () => _cs.canPlayWithHero(gs, playerIdx, hi, cd, this)))
+                && !require('./_talisman-shared').ringeKartenBedingung(this, oppIdx, hi, cd)) continue;
           }
           let equipBlocked = false;
           for (const es of equipScripts) {
@@ -32924,7 +32949,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // to filter the client-side eligible list, re-checked here so direct
     // socket plays can't bypass it.
     if (script?.canPlayWithHero && !this._mitWirker(pi, heroIdx, opts.charmedOwner,
-        () => this._mitKreaturAlsWirker(_kreaturWirkt ? opts.kreaturWirkerId : null, () => script.canPlayWithHero(gs, pi, heroIdx, cardData, this)))) return null;
+        () => this._mitKreaturAlsWirker(_kreaturWirkt ? opts.kreaturWirkerId : null, () => script.canPlayWithHero(gs, pi, heroIdx, cardData, this)))
+        && (_kreaturWirkt || !require('./_talisman-shared').ringeKartenBedingung(this, heroOwner, heroIdx, cardData))) return null;
 
     // Generic draw/search lock: cards with blockedByHandLock cannot be
     // played while hand is locked. Creatures are exempt — the lock
@@ -34223,7 +34249,8 @@ this._deathWatch = (this._deathWatchStack || []).length
       this._gussPruefungKreatur = !!kreatur;   // „the user" ist die Creature, nicht ihr Wirts-Hero (`_kreatur-wirker-shared.kreaturAlsAnwender`)
       try {
         if (script?.canPlayWithHero && !this._mitWirker(playerIdx, heroIdx, fremd ? heroOwner : null,
-            () => script.canPlayWithHero(gs, playerIdx, heroIdx, cd, this))) return false;
+            () => script.canPlayWithHero(gs, playerIdx, heroIdx, cd, this))
+            && !require('./_talisman-shared').ringeKartenBedingung(this, fremd ? heroOwner : playerIdx, heroIdx, cd)) return false;
       } finally { this._gussPruefungKreatur = vorKreatur; }
       return !this.effektGussKartenSperre(playerIdx, heroIdx, cardName, { heroOwner, ohneStatus, kreatur });
     } catch (err) {
@@ -35696,6 +35723,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     // Status-Ticks (die Ticks des neuen Zuges sind nicht mehr gedeckt).
     this._einmalSchildeVerfallen();
     this._schutzAufhebungVerfallen();   // Neurotoxic Mut-Ant: „until the start of your next turn"
+    await require('./_talisman-shared').wecken(this);   // Crown of The Emperor: gestempelte Boni kommen zurück
 
     // ★ ALLERERSTER SCHRITT DES ZUGES (v867) ─────────────────────────
     // Vor Statusablauf und vor Burn/Poison. Gedacht fuer Effekte, die
@@ -35933,6 +35961,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         await this._flushSurpriseDrawChecks();
         // Process forced kills (Golden Ankh, etc.) — un-negatable
         await this._processForceKills();
+        require('./_talisman-shared').leiheZurueck(this);   // Scales of Justice: nicht gespielte Leihgaben gehen zurück — vor dem Handlimit
         await this._handStufenZaehler(this.gs.activePlayer);   // Looming Threat: Stufe -1 am Zugende
         await this._delay(300);
         // Enforce hand size limit — regulärer Rundenende-Check; Big Gwens
@@ -37911,7 +37940,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = gs.players[playerIdx] || {};
     const cardData = this._getCardDB()[cardName] || {};
     const { applyRustingCrystalCostMultiplier } = require('./_crystals-shared');
-    const rawCost = applyRustingCrystalCostMultiplier(gs, playerIdx, cardName, cardData.cost || 0, this, { nichtAusHand: !!opts.ausDeck });
+    let rawCost = applyRustingCrystalCostMultiplier(gs, playerIdx, cardName, cardData.cost || 0, this, { nichtAusHand: !!opts.ausDeck });
+    if (handIdx >= 0 && !opts.ausDeck && ps._waageLeihe?.[handIdx]?.name === cardName) rawCost *= 2;   // Scales of Justice: „its Cost is doubled for that activation"
     // Shu'Chaku: Rabatt aufs naechste Artefakt, egal welches.
     const playerReduction = (ps._nextArtifactCostReduction || 0) + (opts.abzug || 0);   // `abzug`: Nachlass des spielenden Effekts (Legendary Explorer Dajan −10)
     let sk = null;
@@ -42632,8 +42662,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gs = this.gs;
     if (!statusName || !gs?.areaZones) return false;
     let aktiv = false;
-    for (const zone of gs.areaZones) {
-      for (const name of (zone || [])) {
+    for (let zi = 0; zi < gs.areaZones.length; zi++) {
+      for (const name of this.areaNamenWirksam(zi)) {
         const liste = loadCardEffect(name)?.negatesStatusPrevention;
         if (Array.isArray(liste) && liste.includes(statusName)) { aktiv = true; break; }
       }
@@ -42647,8 +42677,8 @@ this._deathWatch = (this._deathWatchStack || []).length
   _poisonHealLockedBy() {
     const gs = this.gs;
     if (!gs?.areaZones) return null;
-    for (const zone of gs.areaZones) {
-      for (const name of (zone || [])) {
+    for (let zi = 0; zi < gs.areaZones.length; zi++) {
+      for (const name of this.areaNamenWirksam(zi)) {
         const script = loadCardEffect(name);
         if (script?.blocksPoisonHeal) return name;
       }
@@ -48148,7 +48178,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   isDarkOceanActive() {
     const z = this.gs?.areaZones;
     if (!z) return false;
-    return z.some(a => (a || []).includes('Dark Ocean'));   // alle Sitze (Skill Test: 2–8)
+    return z.some((_, pi) => this.areaNamenWirksam(pi).includes('Dark Ocean'));   // alle Sitze (Skill Test: 2–8)
   }
 
   /** Kartentypen der Area hinter einer Quelle ('Spell', 'Attack', 'Artifact' …), sonst null. Maßgeblich ist der gedruckte Typ der Area: 44 Spell-Areas, Blood Rock (Attack), Smuggler's Pier (Artifact). */
@@ -67061,7 +67091,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         const inst = this.cardInstances.find(c =>
           c.name === areaName && c.zone === 'area' && c.owner === ownerPi
         );
-        if (!inst) continue;
+        if (!inst || this.istKroneNegiert(inst)) continue;
         const hoptKey = `area-effect:${areaName}:${playerIdx}:${inst.id}`;   // „Both players may once per turn" = weich, je Area-Karte: liegt dieselbe Area auf beiden Seiten, erlaubt jede Kopie eine Nutzung
         // `areaEffectOwnHopt`: das Skript verwaltet sein Einmal-pro-Zug selbst (Pyramid: Summon einmal je Zug, „Pay Up" jederzeit) — die Engine sperrt und stempelt nichts.
         const exhausted = !script.areaEffectOwnHopt && this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
@@ -67330,14 +67360,14 @@ this._deathWatch = (this._deathWatchStack || []).length
             && !this._istSpellAnhaengsel(inst)) continue;
 
         // Soft HOPT per equip instance
-        const hoptKey = `equip-effect:${inst.id}`;
+        const hoptKey = this.equipHoptKey(inst, playerIdx, script);
         const exhausted = this.gs.hoptUsed?.[hoptKey] === this.gs.turn;
-        let canActivate = !exhausted && !this.artifactAktivierungGesperrt(playerIdx, inst);   // Boomerang
+        let canActivate = !exhausted && !this.artifactAktivierungGesperrt(playerIdx, inst) && !this.istKroneNegiert(inst);   // Boomerang / Crown of The Emperor
 
         // Check script's activation condition
         if (canActivate && script.canActivateEquipEffect) {
           try {
-            const ctx = this._createContext(inst, { event: 'canEquipEffectCheck' });
+            const ctx = this._createContext(inst, { event: 'canEquipEffectCheck', aktivierender: playerIdx });
             canActivate = !!script.canActivateEquipEffect(ctx);
           } catch { canActivate = false; }
         }
@@ -67354,6 +67384,22 @@ this._deathWatch = (this._deathWatchStack || []).length
     // liegt (Future Tech Control Device). `owner: oi` sagt der
     // Oberflaeche, in WESSEN Zonen die Karte steht.
     if (jederzeit) return result;
+    // „Either player may once per turn …" (`equipEffectByAnyPlayer`: Garland of Strength): auch die Ausrüstung an fremden Helden, je Spieler 1×/Zug.
+    for (const inst of this.cardInstances) {
+      if (inst.zone !== ZONES.SUPPORT || inst.faceDown) continue;
+      const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
+      if (!script?.equipEffect || !script.equipEffectByAnyPlayer) continue;
+      const seite = this.physicalSide(inst);
+      const hero = this.gs.players[seite]?.heroes?.[inst.heroIdx];
+      if (!hero?.name || hero.hp <= 0 || this.heroSideOf(seite, hero) === playerIdx) continue;
+      if (frostStumm(this, hero) || hero.statuses?.stunned || hero.statuses?.webbed || this.istKroneNegiert(inst) || inst.counters?.negated) continue;
+      const exhausted = this.gs.hoptUsed?.[this.equipHoptKey(inst, playerIdx, script)] === this.gs.turn;
+      let canActivate = !exhausted && !this.artifactAktivierungGesperrt(playerIdx, inst);
+      if (canActivate && script.canActivateEquipEffect) {
+        try { canActivate = !!script.canActivateEquipEffect(this._createContext(inst, { event: 'canEquipEffectCheck', aktivierender: playerIdx })); } catch { canActivate = false; }
+      }
+      result.push({ owner: seite, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, cardName: inst.name, canActivate, exhausted, instId: inst.id, anyPlayer: true });
+    }
     // Lizbeth/Smugbeth: eine als Ability zählende Ausrüstung (Cloak of Edge) an einem gegnerischen Hero lässt sich leihen wie dessen freie Abilities.
     if (this._anyBorrowerActive(playerIdx)) {
       for (const inst of this.cardInstances) {
@@ -67384,6 +67430,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     return result;
   }
 
+  /** HOPT-Schlüssel eines Ausrüstungs-Effekts: je Instanz; bei „Either player may once per turn" zusätzlich je Spieler. */
+  equipHoptKey(inst, playerIdx, script) {
+    return script?.equipEffectByAnyPlayer ? `equip-effect:${inst.id}:${playerIdx}` : `equip-effect:${inst.id}`;
+  }
+
   // ─── PERMANENT ACTIVATION ─────────────
   /**
    * Get all permanents on the board that can be activated by the given player.
@@ -67403,6 +67454,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!ps) continue;
       for (const perm of (ps.permanents || [])) {
         if (perm.teleportalUntil != null) continue;   // Teleportal: die wartende Karte ist noch nicht gespielt, nur „openly in front of you" — nicht aktivierbar
+        if (perm._kroneNegiert === this.gs.turn) continue;   // Crown of The Emperor
         const script = loadCardEffect(perm.name);
         if (!script?.canActivatePermanent) continue;
         if (script.canActivatePermanent(this.gs, playerIdx, pOwner, this)) {
@@ -69415,6 +69467,8 @@ this._deathWatch = (this._deathWatchStack || []).length
     // walk below — same as if the printed level were higher, so
     // Divinity / Wisdom can still pay it off.
     if (opts.pileSide && cardData.name) rawLevel = Math.max(0, rawLevel + this._stapelStufenAenderung(playerIdx, cardData, opts.pileSide));
+    // Talismans of Fate (Scales-Leihgabe doppelt, Garland of Strength +1/−1) — nur Karten in der Hand.
+    if (!opts.pileSide && !opts.surpriseAufBrett) rawLevel = require('./_talisman-shared').stufe(this, lvlPi, cardData, opts.handIdx, rawLevel);
     return rawLevel;
   }
 
@@ -69577,8 +69631,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     for (const abZones of candidates) {
       if (this._testLevelReqForZones(playerIdx, heroIdx, cardData, hero, rawLevel, abZones, opts)) return true;
     }
-    return this._geraetePartnerFragen(playerIdx, heroIdx, cardData, opts, (q, levelSourcePi) =>
-      this._heroMeetsLevelReqRoh(q.physOwner, q.heroIdx, cardData, { ...opts, levelSourcePi, castHeroSide: undefined, _ohneGeraet: true })).includes(true);   // Communication Device
+    if (this._geraetePartnerFragen(playerIdx, heroIdx, cardData, opts, (q, levelSourcePi) =>
+      this._heroMeetsLevelReqRoh(q.physOwner, q.heroIdx, cardData, { ...opts, levelSourcePi, castHeroSide: undefined, _ohneGeraet: true })).includes(true)) return true;   // Communication Device
+    return !opts._ohneRinge && require('./_talisman-shared').ringeErlauben(this, playerIdx, heroIdx, cardData, opts);   // Rings of The Lovers
   }
 
   /**
@@ -70214,7 +70269,10 @@ this._deathWatch = (this._deathWatchStack || []).length
 
     // (5) Generic per-instance reducer hooks. Forward `opts` so per-zone
     // reducers (e.g. "level in your hand" only) can skip pile evaluations.
-    return this._applyCardLevelReductions(cardData, raw, playerIdx, heroIdx, opts);
+    const gesenkt = this._applyCardLevelReductions(cardData, raw, playerIdx, heroIdx, opts);
+    // (6) Talismans of Fate: nur für Karten IN DER HAND (Scales-Leihgabe, Garland of Strength).
+    if (pileSide || (opts.inst && opts.inst.zone !== 'hand')) return gesenkt;
+    return require('./_talisman-shared').stufe(this, playerIdx, cardData, handIdx, gesenkt);
   }
 
   // ─── LETHE PILE LEVEL STAMPS ─────────────────
@@ -70780,6 +70838,9 @@ this._deathWatch = (this._deathWatchStack || []).length
     const ps = this.gs.players[playerIdx];
     const hero = ps?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return 0;
+
+    // Rings of The Lovers: ein anderer Held könnte die Karte nutzen — der Nutzer zahlt dann keine Wisdom-Kosten.
+    if (!evalExtra?._ohneRinge && require('./_talisman-shared').ringeErlauben(this, playerIdx, heroIdx, cardData, { ...(handIdx != null ? { handIdx } : {}), ...(levelSourcePi != null ? { levelSourcePi } : {}) })) return 0;
 
     // EINE Stufenrechnung mit `heroMeetsLevelReq` (`_spielRohStufe`): Heldenstempel, Handkopie-Setzung, Hand-Offsets (Rabatt „nur die eine Kopie", Kontrolleur-Hand bei geliehenen
     // Helden), Stufe je Nutzer, Mana Absorbing Crystal, Zuschläge (Ellie, Celia, Shamanic Curse). Wisdom zahlt die Lücke zur ECHTEN Stufe, nie zu einer gedruckten oder halb gerechneten.
@@ -76791,6 +76852,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async vorZiehFenster(batchCtx) {
     batchCtx.effektNegieren = () => { if (batchCtx.unnegierbar) return; batchCtx.amount = 0; batchCtx.effektNegiert = true; };
+    batchCtx.drawBonus = (n) => { batchCtx.amount += n; batchCtx.bisBonus = (batchCtx.bisBonus || 0) + n; };   // Staff of The Magician: „+1", auch für „draw until"
     await this.runHooks(HOOKS.BEFORE_DRAW_BATCH, batchCtx);
     if (batchCtx.effektNegiert) this.laufendenEffektAbbrechen();
     return Math.max(0, batchCtx.amount);

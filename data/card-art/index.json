@@ -6098,5 +6098,17 @@
   "Mut-Ant Larva": { "id": "Mut_Ant_Larva", "kind": "b", "platzhalter": true },
   "Mut-Ant Royal Guard": { "id": "Mut_Ant_Royal_Guard", "kind": "b", "platzhalter": true },
   "Mut-Ant Soldier": { "id": "Mut_Ant_Soldier", "kind": "b", "platzhalter": true },
-  "Neurotoxic Mut-Ant": { "id": "Neurotoxic_Mut_Ant", "kind": "b", "platzhalter": true }
+  "Neurotoxic Mut-Ant": { "id": "Neurotoxic_Mut_Ant", "kind": "b", "platzhalter": true },
+  "Cap of The Fool": { "id": "Cap_of_The_Fool", "kind": "a", "platzhalter": true },
+  "Staff of The Magician": { "id": "Staff_of_The_Magician", "kind": "a", "platzhalter": true },
+  "Mask of The High Priestess": { "id": "Mask_of_The_High_Priestess", "kind": "a", "platzhalter": true },
+  "Scepter of The Empress": { "id": "Scepter_of_The_Empress", "kind": "a", "platzhalter": true },
+  "Crown of The Emperor": { "id": "Crown_of_The_Emperor", "kind": "a", "platzhalter": true },
+  "Keys of The Hierophant": { "id": "Keys_of_The_Hierophant", "kind": "a", "platzhalter": true },
+  "Rings of The Lovers": { "id": "Rings_of_The_Lovers", "kind": "a", "platzhalter": true },
+  "Reins of The Chariot": { "id": "Reins_of_The_Chariot", "kind": "a", "platzhalter": true },
+  "Garland of Strength": { "id": "Garland_of_Strength", "kind": "a", "platzhalter": true },
+  "Lantern of The Hermit": { "id": "Lantern_of_The_Hermit", "kind": "a", "platzhalter": true },
+  "The Wheel of Fortune": { "id": "The_Wheel_of_Fortune", "kind": "a", "platzhalter": true },
+  "Scales of Justice": { "id": "Scales_of_Justice", "kind": "a", "platzhalter": true }
 }
