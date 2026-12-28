@@ -1,10 +1,9 @@
 // ═══════════════════════════════════════════
 //  CPU-LEITPLANKE: Weg zum Heat Wave (Structure Deck „Burning Inferno": Alex, Luna Pele, Barker; gilt für jedes Deck mit Luna Pele und mindestens zwei Heat Wave)
 //
-//  Ergänzt `_leitplanke-brand.js` (verbrennen → ernten → heilen) um den Aufbau und die Wahl der Aktion. Mit dem Spielgestalter abgestimmt, 28.12.2026:
+//  Ergänzt `_leitplanke-brand.js` (verbrennen → ernten → heilen) um den Aufbau. Mit dem Spielgestalter abgestimmt, 28.12.2026:
 //   · Abilities zuerst an Alex (bis zu zweimal je Zug, auch über Training): er sucht Destruction Magic für Pele, bis sie Stufe 3 hat (Heat Wave), danach einen zweiten Wirker.
-//   · Heat Wave ist meist die stärkste Aktion, wenn deutlich mehr Gegner als Eigene getroffen werden; Dance of the Flame Pillars wird mit der Ablage mindestens so gut;
-//     Boiling Oil lohnt gegen breite Creature-Bretter; Dichotomy halbiert jeden Schaden an eigenen Brennenden (auch Angry Cheese) und ist viel wert.
+//   · Welche Aktion am meisten bringt, entscheidet weiter die Suche; die Leitplanke greift nur ein, wenn ein Spell die Partie gewinnt (`gewinnt`).
 //   · Barkers Start: Goff ist am stärksten, fällt aber gegen schnelle und Entfernungs-Decks, bevor er zählt; Squire, wenn schon Burn-Quellen auf der Hand sind;
 //     Grunge im Notfall, wenn keine Ability da ist.
 //   · Angry Cheese nur für etwas, das fehlt (Heat Wave, später Dance), und nie auf Pele.
@@ -75,66 +74,21 @@ const trainingFrei = (engine, pi, hi) => hi >= 0 && handelt(spieler(engine, pi).
 
 // ── Aktionen ─────────────────────────────────────────────────────────────────
 
-const trifft = (hp, d) => (hp <= 0 ? 0 : hp <= d ? hp * 0.4 + 100 : d * (0.42 + 0.14 * (1 - Math.min(1, (hp - d) / 400))));
-/** Alles, was Destruction-Schaden nehmen könnte: { hp, brennt, eigen, held, hi, w }. */
-function ziele(engine, pi) {
-  const gs = engine.gs, out = [];
-  gs.players.forEach((ps, s) => (ps.heroes || []).forEach((h, hi) => {
-    if (!lebt(h)) return;
-    const eigen = engine.heroSideOf(s, h) === pi;
-    if (!eigen && gs.firstTurnProtectedPlayer === s) return;
-    if (h.statuses?.immune) return;
-    out.push({ hp: h.hp, brennt: !!h.statuses?.burned, eigen, held: true, s, hi });
-  }));
-  for (const c of engine.cardInstances) {
-    if (c.zone !== 'support' || c.faceDown) continue;
-    const cd = engine.getEffectiveCardData(c) || db(engine, c.name); if (!cd || !hasCardType(cd, 'Creature')) continue;
-    const eigen = (c.controller ?? c.owner) === pi; if (!eigen && gs.firstTurnProtectedPlayer === (c.controller ?? c.owner)) continue;
-    let w = 40; try { w = engine.kreaturWert(c); } catch { /* Mittelwert */ }
-    out.push({ hp: c.counters?.currentHp ?? cd.hp ?? 50, brennt: !!c.counters?.burned, eigen, held: false, w });
-  }
-  return out;
-}
-const treffer = (z, d) => (z.held ? trifft(z.hp, d) : z.hp <= d ? z.w * 0.9 : z.w * 0.3 * d / z.hp);
-const letzter = (l, d, filter = () => true) => { const G = l.filter(z => z.held && !z.eigen); return G.length > 0 && G.every(z => z.hp <= d && filter(z)); };
 const danceZahl = (engine, pi) => new Set((spieler(engine, pi).discardPile || []).filter(n => istDestrSpell(engine, n))).size;
-
-const zieht = (engine, pi) => { try { return BC.brandZiehenRest(engine, pi); } catch { return 0; } };
-
-/** Wert, Karte `n` jetzt mit Hero `hi` als Aktion einzusetzen. */
-function aktionsWert(engine, pi, n, hi) {
-  const L = ziele(engine, pi), G = L.filter(z => !z.eigen), E = L.filter(z => z.eigen), halb = BC.eigenBrandSchaden(engine, pi), neutral = BC.eigenerBrandNeutral(engine, pi), faktor = BC.gegnerBrandFaktor(engine, pi);
-  const ps = spieler(engine, pi);
-  switch (n) {
-    case HEAT: {
-      if (letzter(L, 150, z => z.brennt)) return 5000;
-      let v = 0, neu = 0;
-      for (const z of G) if (z.brennt) v += treffer(z, 150); else { neu++; v += z.held ? 44 * faktor : 15 * faktor; }
-      for (const z of E) { if (z.held && z.s === pi && z.hi === hi) continue; if (z.brennt) v -= treffer(z, 150 * halb) * 1.1; else { neu++; v -= z.held ? (neutral ? 3 : z.hp <= 60 ? 120 : 20) : 7; } }
-      return v + 15 * (Math.min(neu, zieht(engine, pi)) - Math.min(neu, zieht(engine, engine.opponentOf(pi))));   // eine gegnerische Pele zieht an jedem Brand mit
-    }
-    case DANCE: {
-      const N = danceZahl(engine, pi);
-      if (!N) return 0;
-      if (N > L.length) return letzter(L, 150) ? 5000 : G.reduce((k, z) => k + treffer(z, 150), 0) - E.reduce((k, z) => k + treffer(z, z.brennt ? 150 * halb : 150) * 1.1, 0);
-      const t = G.map(z => treffer(z, 100)).sort((a, b) => b - a), H = G.filter(z => z.held);
-      if (H.length && H.length <= N && H.every(z => z.hp <= 100)) return 5000;
-      return t.slice(0, N).reduce((a, b) => a + b, 0) - (N > G.length ? 45 * (N - G.length) : 0);            // „as many as": überzählige träfen eigene
-    }
-    case OIL: return letzter(L, 80) ? 5000 : G.reduce((k, z) => k + treffer(z, 80), 0);
-    case OUTBREAK: { const best = Math.max(0, ...G.map(z => treffer(z, 100))); return best + 12 + (G.some(z => z.hp <= 100) ? 40 : 0); }
-    case DICHO: {
-      if (liegt(engine, pi, DICHO)) return 0;
-      const brennend = E.filter(z => z.held && z.brennt).length;
-      return 46 + 16 * brennend + (brennend && !neutral ? 0 : 4);
-    }
-    case GOFF: return liegt(engine, pi, GOFF) ? 12 : [...hand(engine, pi), ...deck(engine, pi)].includes(GON) ? 40 + 9 * G.filter(z => z.brennt).length : 18;
-    case KIAI: return neutral ? 22 : 32 + 9 * E.filter(z => z.held && z.brennt).length;
-    case SQUIRE: return 20 + 9 * Math.min(4, L.filter(z => z.brennt).length);
-    case WAITRESS: return 18 + (neutral ? 2 : 8) * E.filter(z => z.held && z.brennt).length;
-    case GRUNGE: return hand(engine, pi).includes(DM) ? 22 : 34;
-    default: return istCreature(engine, n) ? 16 : (ps ? 10 : 0);
-  }
+/**
+ * Fällt mit `n` jetzt der letzte gegnerische Hero? Nur dann greift die Leitplanke in die Aktion ein. Eine feste Rangfolge (Heat Wave nach Gegner- gegen Eigentreffern,
+ * Dance nach Ablage, Boiling Oil nach Brettbreite) war gebaut und brachte nichts: Feld 99 gegen 102 von 240 Siegen ohne sie, Spiegel 180 gegen 217 von 432.
+ */
+function gewinnt(engine, pi, n) {
+  const gs = engine.gs, G = [], E = [];
+  gs.players.forEach((ps, s) => (ps.heroes || []).forEach(h => { if (lebt(h)) (engine.heroSideOf(s, h) === pi ? E : G).push({ h, tabu: gs.firstTurnProtectedPlayer === s || !!h.statuses?.immune || !!h.statuses?.shielded }); }));
+  if (!G.length || spieler(engine, pi).damageLocked) return false;
+  const alle = (d, dazu = () => true) => G.every(({ h, tabu }) => !tabu && h.hp <= d && dazu(h));
+  if (n === HEAT) return alle(150, h => !!h.statuses?.burned);
+  if (n === OIL) return alle(80);
+  if (n !== DANCE) return false;
+  const N = danceZahl(engine, pi), ziele = G.length + E.length + engine.cardInstances.filter(c => c.zone === 'support' && !c.faceDown && istCreature(engine, c.name)).length;
+  return N > ziele ? alle(150) && E.some(({ h }) => h.hp > 150) : N >= G.length && alle(100);
 }
 
 // ── Angry Cheese ─────────────────────────────────────────────────────────────
@@ -235,8 +189,7 @@ function vorrang(engine, pi, a) {
     case 'karte': {
       if (a.zusatz) return n === GRUNGE ? 20 : 0;
       if (engine.gs.currentPhase >= MAIN2 && a.zusatz !== false) return 0;
-      const w = aktionsWert(engine, pi, n, a.heroIdx);
-      return w > 8 ? 1 + w / 5 : 0;
+      return gewinnt(engine, pi, n) ? 1000 : 0;
     }
     case 'artefakt': return n === CHEST ? 9 : n === CHEESE ? 6 : 0;
     case 'faehigkeit': return n === TRAINING ? 4 : 0;
@@ -280,5 +233,5 @@ module.exports = {
   gilt, veto, vorrang, antwort, ziel,
   beansprucht: (engine, pi, pd) => antwort(engine, pi, pd) !== undefined,
   // Bausteine (Tests)
-  anlegeWert, alexOffen, aktionsWert, cheeseWahl, cheeseZahler, barkerWahl, brandAufHand, gegnerSchnell, danceZahl, behalten,
+  anlegeWert, alexOffen, gewinnt, cheeseWahl, cheeseZahler, barkerWahl, brandAufHand, gegnerSchnell, danceZahl, behalten,
 };

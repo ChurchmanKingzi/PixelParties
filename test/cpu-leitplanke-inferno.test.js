@@ -45,19 +45,16 @@ test('Alex sucht Destruction Magic für Pele, dann für einen zweiten Wirker', (
   assert.deepEqual(alexSucht(neu({ hp: [500, 0, 450] })), [DM, B]);
 });
 
-test('Heat Wave zählt, was beim Gegner brennt, gegen das, was bei uns brennt', () => {
-  const w = (o) => LP.aktionsWert(neu({ dm: [0, 3, 0], ...o }), 0, HEAT, P);
-  assert.ok(w({ gegBrand: [0, 1, 2] }) > w({}));
-  assert.ok(w({ gegBrand: [0, 1, 2], brand: [A, B] }) < w({ gegBrand: [0, 1, 2] }));
-  assert.equal(w({ geg: [100, 0, 0], gegBrand: [0] }), 5000, 'gewinnt die Partie');
-});
-
-test('Dance wird mit der Ablage stärker, Boiling Oil mit einem breiten Creature-Brett', () => {
-  const dance = (ablage) => LP.aktionsWert(neu({ ablage }), 0, DANCE, P);
-  assert.ok(dance([HEAT, OIL, 'Outbreak']) > dance([HEAT]));
-  assert.equal(dance([]), 0);
-  const oil = (feind) => LP.aktionsWert(neu({ feind }), 0, OIL, P);
-  assert.ok(oil([[0, 0, SQUIRE], [1, 0, SQUIRE], [2, 0, GRUNGE], [2, 1, GRUNGE]]) > oil([]) + 60);
+test('Aktion: nur ein Spell, der die Partie gewinnt, bekommt Vorrang', () => {
+  const v = (n, o) => LP.vorrang(neu({ dm: [0, 3, 0], phase: 3, ...o }), 0, { art: 'karte', cardName: n, heroIdx: P, zusatz: false });
+  assert.ok(v(HEAT, { geg: [150, 0, 0], gegBrand: [0] }) > 0);
+  assert.equal(v(HEAT, { geg: [150, 0, 0] }), 0, 'brennt noch nicht');
+  assert.equal(v(HEAT, { geg: [150, 40, 0], gegBrand: [0] }), 0, 'einer bleibt stehen');
+  assert.ok(v(OIL, { geg: [80, 80, 0] }) > 0);
+  assert.ok(v(DANCE, { geg: [100, 100, 0], ablage: [HEAT, OIL] }) > 0);
+  assert.equal(v(DANCE, { geg: [100, 100, 0], ablage: [HEAT] }), 0, 'nur ein Ziel');
+  assert.equal(v(DANCE, { geg: [140, 0, 0], hp: [100, 100, 100], ablage: [HEAT, OIL, 'Outbreak', DICHO, 'Fireshield'] }), 0, 'träfe auch alle eigenen tödlich');
+  assert.equal(v(HEAT, { gegBrand: [0, 1, 2] }), 0);
 });
 
 test('Barkers Start: Goff gegen langsame Decks, Squire mit Burn-Quelle, Grunge ohne Ability', () => {
