@@ -141,7 +141,7 @@ function* schlag(sheet, name, sub, id, { ramp, dir, s = 3, dy = 6, ziel, wer = n
 
 function* vorstellung() {
   lookAt(960, 540, 1.18, 0); T.bg = 0; black(0, 1); mode(1, 1, 900); snd('ddg_manifest', .7, 1); snd('booster_buildup', .6, 1.2); FX.add('s', 1100, (c, p, t) => { const y = lerp(0, H, E_.s(p)); box(c, 0, y, W, H - y, '#000000'); for (const [h, f] of [[30, dz(RAMP.gold[3], .4)], [12, dz(RAMP.gold[2], .8)], [3, '#ffffff']]) box(c, 0, y - h / 2, W, h, f); for (let i = 0; i < 40; i++) box(c, (i * 37 + t) % W, y - ri(0, 50), 1, ri(2, 9), RAMP.gold[1]); }, { ui: true, z: 6 }); yield 1300;
-  SPIELER_AN = true; heldenSchild(TX, 'THARX', RAMP.gold); yield* N2('*Tharx*, the *Never-Losing* General!'); yield 1500; heldenSchild(LA, 'LAYN', RAMP.gold); yield* N2("*Layn!* He makes everybody TOUGHER!"); yield 1500; heldenSchild(MZ, 'MIZUNE', RAMP.gold); yield* N2("And *Mizune!* Same as Trixie's! Only *LOUDER!*"); yield* gelesen();
+  SPIELER_AN = true; heldenSchild(TX, 'THARX', RAMP.gold); yield* N2('*Tharx*, the *Never-Losing* General!'); yield* gelesen(); heldenSchild(LA, 'LAYN', RAMP.gold); yield* N2("*Layn!* He makes everybody TOUGHER!"); yield* gelesen(); heldenSchild(MZ, 'MIZUNE', RAMP.gold); yield* N2("And *Mizune!* Same as Trixie's! Only *LOUDER!*"); yield* gelesen();
   heldenSchild(JU, 'JUNSHI', RAMP.stone, 1); yield* D2('*Junshi.* *Kasperov.* Von Pixmarck.'); yield 1200; heldenSchild(KA, 'KASPEROV', RAMP.stone, 1); yield 1300; heldenSchild(PX, 'VON PIXMARCK', RAMP.stone, 1); yield* D2('They do not say very much.'); yield* gelesen(); yield* N2("Don't worry! Mine say *PLENTY!*"); yield* gelesen(); still(); wide(500); yield 300;
 }
 // ── Zug 1: der Kriegsrat ──
