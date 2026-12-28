@@ -35,5 +35,7 @@ module.exports = {
     if (t === THEB && d.type === 'optionPicker') return { antwort: { optionId: 'artifact' } };   // Nathan rät falsch: es ist ein Rook
     if (art === 'ziel' && [HARP, MINO, CYK].includes(t)) return { antwort: [{ [HARP]: { 3: 'hero-1-1', 6: 'hero-0-2', 8: 'hero-0-1' }, [MINO]: { 6: 'hero-0-2', 8: 'hero-0-1' }, [CYK]: { 6: 'hero-0-0', 8: 'hero-0-0' } }[t][N]] };
   },
-  karten: [], figuren: [],
+  karten: ['Summoning Magic'],
+  figuren: ['tharx-the-never-losing-general', 'layn-defender-of-deri', 'silent-water-mizune', 'junshi-the-tactical-genius', 'kasperov-the-king-of-kings-b', 'von-pixmarck-the-iron-chancellor',
+    /* Vorstellungskarten */ 'ghuanjun-the-undead-martial-artist', 'mao-the-vengeful-guardian', 'mary-crestmas', 'klaus-the-cult-leader', 'baaliel-the-demon-general', 'nicolas-the-hidden-alchemist', 'cute-annoyance-mini', 'bubbles-the-bouncy-bunny', 'alleria-the-queen-of-spiders'],
 };
