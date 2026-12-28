@@ -91,3 +91,14 @@ test('Zhu: bezahlbar → die anderen Zahler warten', () => {
   assert.ok(LP.vorrang(e, 0, { art: 'kreaturEffekt', cardName: B('Zhu') }) > 0);
   assert.equal(LP.zhuNah(lage({ brett: [[0, 0, B('Zhu')]], abl: acht.slice(0, 4) }), 0), false);
 });
+
+test('Zweite Bestie für die Aktion: Cheese wartet bis nach der Action Phase, Leadership gräbt', () => {
+  const e = (o) => lage({ hand: ['Cute Cheese', RAIN, IDOL], brett: [[1, 0, B('Hou')]], phase: 2, turn: 1, gegDeck: FLAECHE, kreis: false, ...o });
+  const cheese = (o) => !!LP.veto(e(o), 0, { art: 'artefakt', cardName: 'Cute Cheese' });
+  assert.equal(cheese({}), true);
+  assert.equal(cheese({ phase: 4 }), false);
+  assert.equal(cheese({ abl: ['Juice'] }), false, 'Ablage ist ohnehin voll');
+  const mischt = (o) => LP.antwort(e(o), 0, { type: 'handPick', title: 'Leadership Lv2', maxSelect: 3 }).selectedCards?.length || 0;
+  assert.equal(mischt({}), 3);
+  assert.ok(mischt({ hand: ['Cute Cheese', RAIN, IDOL, B('Tu')] }) < 3, 'mit Bestie auf der Hand nicht');
+});

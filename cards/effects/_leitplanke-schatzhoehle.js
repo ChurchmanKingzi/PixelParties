@@ -52,8 +52,15 @@ function druck(engine, pi) {
 // ── Deepsea Idol ─────────────────────────────────────────────────────────────
 
 const idolNuetzt = (engine, pi) => { const g = flaechenGefahr(engine, pi); return g.kopien >= 2 || g.dichte >= 0.03; };
-/** Sollen 4 Gold für Deepsea Idol liegen bleiben? `ab`: ab wie vielen eigenen Creatures. */
-const idolSparen = (engine, pi, ab) => hand(engine, pi).includes(IDOL) && creatures(engine, pi, true).length >= ab && idolNuetzt(engine, pi);
+/** Sollen 4 Gold für Deepsea Idol liegen bleiben? Je mehr Bestien zu verlieren und je dichter die Flächenkarten beim Gegner, desto eher; `ab`: ab wie vielen eigenen Creatures. */
+const idolSparen = (engine, pi, ab) => { const n = creatures(engine, pi, true).length; return hand(engine, pi).includes(IDOL) && n >= ab && flaechenGefahr(engine, pi).dichte * n >= 0.13; };
+/** Fehlt für die Aktion dieses Zuges noch die zweite Bestie (Ablage leer, Aktion offen)? Dann graben, ohne etwas abzulegen. */
+function bestieFehlt(engine, pi) {
+  const ps = spieler(engine, pi);
+  return ablageOffen(engine, pi) && !hand(engine, pi).some(isGuardianBeastCreature) && (ps.heroes || []).some((h, i) => handelt(h) && (ps.supportZones?.[i] || []).slice(0, 3).some(z => !(z || []).length));
+}
+/** Main Phase 1, Aktion offen, eigene Ablage leer: jede abgelegte Karte (Cute Cheese, Magnetic Glove) kostet die Beschwörung der Action Phase. */
+const ablageOffen = (engine, pi) => engine.gs.currentPhase === MAIN1 && engine.gs.activePlayer === pi && !(spieler(engine, pi).heroesActedThisTurn || []).length && !(spieler(engine, pi).discardPile || []).length;
 
 // ── Rain of Arrows gegen eine Bestie ─────────────────────────────────────────
 
@@ -73,7 +80,7 @@ function rainWert(engine, pi, dazu = 0) {
   return w;
 }
 /** Wert einer weiteren Bestie als Aktion: jede stärkt Alice und den nächsten Rain; am Anfang mehr als später. */
-const bestienAktion = (engine, pi) => { const n = creatures(engine, pi, true).length; return n < 4 ? 88 : n < 6 ? 62 : 44; };
+const bestienAktion = (engine, pi) => { const n = creatures(engine, pi, true).length; return n < 4 ? 80 : n < 6 ? 50 : 36; };
 const rainWirker = (engine, pi) => (spieler(engine, pi).heroes || []).some((h, i) => handelt(h) && stufe(engine, pi, i, DM) >= 1);
 
 /**
@@ -91,6 +98,10 @@ const nochZahler = (engine, pi) => creatures(engine, pi, true).some(c => isGuard
 
 // ── Welche Bestie passt zur Lage? ────────────────────────────────────────────
 
+/**
+ * Gewichte nach 480 gemessenen Partien (Siegquote, wenn die Bestie in den ersten beiden Zügen lag): Ma 46 %, Tu 44 %, Long 44 %, Ji 40 %, Zhu 38 %, Yang 37 %, She 35 %, Hou 32 %, Gou 31 %, Hu 31 % —
+ * der Nachschub (Tu, von Ma bezahlt) und Longs dauerhafter Brand tragen den Aufbau; Hu hat am Anfang nichts zu bezahlen.
+ */
 function bestieWert(engine, pi, n) {
   const { D, Do, Eo } = stapel(engine, pi), F = D + Do, da = creatures(engine, pi, true), dr = druck(engine, pi), H = hand(engine, pi);
   const feind = gegnerHelden(engine, pi).length + creatures(engine, pi, false).length;
@@ -98,13 +109,13 @@ function bestieWert(engine, pi, n) {
   let w;
   switch (n) {
     case TU: w = (H.length <= 4 ? 62 : 46) + (F >= 5 ? 8 : F < 2 ? -8 : 0); break;
-    case HU: w = 44 + (F >= 4 ? 14 : 0) + (H.some(c => c !== HU && (isGuardianBeastCreature(c) || c === RAIN)) ? 8 : 0); break;
-    case MA: w = 46 + (F < 6 ? 8 : 0) - (doppelt ? 14 : 0); break;
+    case HU: w = 28 + (F >= 4 ? 16 : 0) + (H.some(c => c !== HU && (isGuardianBeastCreature(c) || c === RAIN)) ? 8 : 0); break;
+    case MA: w = 50 + (F < 6 ? 8 : 0) + (da.some(c => c.name === TU) || H.includes(TU) ? 6 : 0) - (doppelt ? 20 : 0); break;
     case HOU: w = 38 + Math.min(18, 5 * creatures(engine, pi, false).filter(c => restHp(engine, c) <= 50).length) + Math.min(10, F); break;
-    case LONG: w = 50 - 16 * doppelt + (feind >= 3 ? 4 : -6); break;
+    case LONG: w = 55 - 18 * doppelt + (feind >= 3 ? 4 : -6); break;
     case SHE: w = 38 - 8 * doppelt; break;
-    case JI: w = 40 + 24 * dr; break;
-    case GOU: w = 36 + 18 * dr + Math.min(12, 3 * da.length); break;
+    case JI: w = 42 + 24 * dr; break;
+    case GOU: w = 28 + 18 * dr + Math.min(15, 3 * da.length); break;
     case YANG: w = Eo >= 3 ? 42 : 24; break;
     case ZHU: w = 30 + (zhuNah(engine, pi, true) ? 30 : 0) - 14 * doppelt; break;
     default: w = 30;
@@ -165,7 +176,7 @@ function behalten(engine, pi, n) {
   switch (n) {
     case RAIN: return !rainWirker(engine, pi) ? 14 : (da > 1 ? 28 : 40 + 8 * Math.min(5, N));
     case IDOL: return !idolNuetzt(engine, pi) ? 1 : da > 1 ? 24 : 44 + 5 * Math.min(4, N);
-    case GIFT: return spieler(engine, pi)._oncePerGameUsed?.has('divineGift') ? 1 : idolNuetzt(engine, pi) ? 62 : 38;
+    case GIFT: return spieler(engine, pi)._oncePerGameUsed?.has('divineGift') ? 1 : idolNuetzt(engine, pi) ? 78 : 38;
     case CHEESE: return da > 1 ? 34 : 52;
     case GLOVE: return (spieler(engine, pi).gold || 0) >= 6 ? 46 : 27;
     case ALCHEMY: case LEADERSHIP: return Math.max(...[0, 1, 2].map(i => (lebt(spieler(engine, pi).heroes?.[i]) && stufe(engine, pi, i, n) < 3 ? 40 : 10))) - 14 * (da - 1);
@@ -197,6 +208,7 @@ function veto(engine, pi, a) {
     }
     case 'artefakt': {
       if (n !== CHEESE && n !== GLOVE) return false;
+      if (ablageOffen(engine, pi)) return true;                                                                                 // erst die Bestie der Action Phase, in Main Phase 2 suchen
       const k = engine._getCardDB()[n]?.cost || 0;
       return gold - k < IDOL_KOSTEN && idolSparen(engine, pi, 3);
     }
@@ -247,7 +259,7 @@ function antwort(engine, pi, pd) {
   }
   if (t === 'handPick' && titel.startsWith('Leadership')) {
     const H = hand(engine, pi), l = (pd.eligibleIndices || H.map((_, i) => i)).map(i => ({ i, w: behalten(engine, pi, H[i]) })).sort((a, b) => a.w - b.w);
-    const max = pd.maxSelect || 1, weg = l.filter(x => x.w < SCHWELLE).slice(0, max);
+    const max = pd.maxSelect || 1, graben = bestieFehlt(engine, pi), weg = l.filter(x => x.w < (graben ? 75 : SCHWELLE)).slice(0, max);   // ohne Bestie für die Aktion: so tief wie möglich
     if (!weg.length && stufe3(titel) && l.length) weg.push(l[0]);                                                                  // Lv3 zieht eine Karte mehr
     return weg.length ? { selectedCards: weg.map(x => ({ cardName: H[x.i], handIndex: x.i })) } : { cancelled: true };
   }
@@ -273,5 +285,5 @@ module.exports = {
   gilt, veto, vorrang, antwort, ziel,
   beansprucht: (engine, pi, pd) => antwort(engine, pi, pd) !== undefined,
   // Bausteine (Tests)
-  druck, idolNuetzt, idolSparen, rainWert, rainParitaet, bestienAktion, bestieWert, sucheWahl, maoWert, zhuNah, behalten, eineKarteFehlt,
+  druck, bestieFehlt, ablageOffen, idolNuetzt, idolSparen, rainWert, rainParitaet, bestienAktion, bestieWert, sucheWahl, maoWert, zhuNah, behalten, eineKarteFehlt,
 };
