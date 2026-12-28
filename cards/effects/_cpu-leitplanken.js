@@ -88,6 +88,7 @@
 'use strict';
 
 const LEITPLANKEN = [
+  require('./_leitplanke-schatzhoehle'),
   require('./_leitplanke-guardian-beasts'),
   require('./_leitplanke-kristalle'),
   require('./_leitplanke-cute-phoenix'),

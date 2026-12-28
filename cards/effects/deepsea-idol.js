@@ -35,6 +35,7 @@
 // ═══════════════════════════════════════════
 
 const CARD_NAME = 'Deepsea Idol';
+const schlag = new WeakMap();   // engine → Schadenseinträge des offenen Fensters (nur für die CPU-Antwort)
 
 module.exports = {
   // Custom flag — engine helper picks this up.
@@ -53,7 +54,21 @@ module.exports = {
    */
   creatureDamageBatchCondition(gs, pi, engine, entries) {
     if (!Array.isArray(entries) || entries.length === 0) return false;
+    schlag.set(engine, entries.filter(e => e?.inst && !e.cancelled && (e.inst.controller ?? e.inst.owner) === pi));
     return true;
+  },
+
+  /**
+   * CPU: „Deepsea Idol spielen?" direkt nach der Bedingung oben. Ohne eigene Antwort entschied der allgemeine Bestätiger und lehnte über die Hälfte der Fälle ab, auch
+   * Flame Avalanche und Dark Deepsea God (150 auf jede Creature) — Befund 29.12.2026. Nein nur bei Kleinschaden, an dem niemand stirbt.
+   */
+  cpuResponse(engine, kind, promptData) {
+    if (kind !== 'generic' || promptData?.type !== 'confirm') return undefined;
+    const treffer = schlag.get(engine) || [];
+    if (!treffer.length) return { confirmed: true };
+    const rest = (inst) => inst.counters?.currentHp ?? engine.getEffectiveCardData?.(inst)?.hp ?? 50;
+    const stirbt = treffer.some(e => (e.amount || 0) >= rest(e.inst));
+    return stirbt || treffer.reduce((k, e) => k + (e.amount || 0), 0) >= 60 ? { confirmed: true } : null;
   },
 
   /**
