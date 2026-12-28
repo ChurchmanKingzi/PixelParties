@@ -189,7 +189,8 @@ function coveredByBoardOfKings(engine, inst, sourceOwner, source) {
   if (!inst || inst.zone !== 'support') return false;
   const controller = inst.controller ?? inst.owner;
   if (sourceOwner == null || sourceOwner === controller) return false;
-  if (engine._ohneBoardDeckung || !boardOfKingsOnBoard(engine)) return false;
+  // Die Deckung ist die eigene Wirkung des Boards — ein negiertes (Crown of The Emperor) deckt nicht. „Board of Kings is on the board" anderer Karten bleibt erfüllt.
+  if (engine._ohneBoardDeckung || !boardOfKingsInstances(engine).some(i => !engine.istKroneNegiert?.(i))) return false;
   if (engine.karteIstVonAreasAusgenommen?.(inst)) return false;   // W82 (Shipwrecked): ein von Areas ausgenommenes Ziel bekommt die Deckung der Area nicht
   // „a lower level": Artifact Creatures haben kein Level (Als Ruling 9.10.) — weder
   // koennen sie geschuetzt sein noch als Schuetzer mit niedrigerer Stufe dienen.

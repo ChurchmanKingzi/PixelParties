@@ -238,6 +238,23 @@ module.exports = {
   // gesetzt. `attachmentStatus` sagt dem Puzzle-Aufbau, welcher Status
   // dazugehoert; er legt ihn beim Start an.
   attachmentStatus: 'cursed',
+
+  /**
+   * CPU: der Gegner-Hero mit dem höchsten Attack-Wert, der noch nicht verflucht ist. NIE ein eigener Hero, solange ein Gegner wählbar ist — auch nicht, wenn alle Gegner geschützt sind (dann verpufft
+   * der Fluch; Spielgestalter 28.12.2026: „das fizzelt besser, als ein eigenes Ziel zu schwächen"). Bleiben nur eigene Plätze und ist die Wahl Pflicht (Chaos-Diamond): der schwächste Angreifer.
+   */
+  cpuResponse(engine, kind, promptData) {
+    if (kind !== 'effectTarget') return undefined;
+    const pi = promptData?.playerIdx ?? engine._cpuPlayerIdx, l = (promptData?.validTargets || []).filter(t => t && !t.ineligible && t.heroIdx != null);
+    const held = (t) => engine.gs.players[t.owner]?.heroes?.[t.heroIdx], eigen = (t) => engine.heroSideOf(t.owner, held(t)) === pi, atk = (t) => (held(t)?.statuses?.cursed ? 0 : held(t)?.atk || 0);
+    const feind = l.filter(t => held(t)?.name && !eigen(t)).sort((a, b) => atk(b) - atk(a))[0];
+    const schutzlos = (t) => engine.gs.firstTurnProtectedPlayer !== t.owner && !held(t)?.statuses?.shielded;
+    if (feind && promptData?.config?.cancellable && !l.some(t => !eigen(t) && schutzlos(t))) return [];                       // abbrechbar und alle geschützt: Karte behalten
+    if (feind) return [feind.id];
+    if (promptData?.config?.cancellable && !engine._abbruchGesperrt(pi)) return [];
+    const eigenes = l.filter(t => held(t)?.name).sort((a, b) => atk(a) - atk(b))[0];
+    return eigenes ? [eigenes.id] : undefined;
+  },
   // Spielgestalter-Entscheidung 18.11.2026: auch die RUHENDE Karte steht in den Heil-Listen (`attach:`-Eintrag, s. Kopf).
   countsAsNegativeStatus: true,
   negativeStatusLabel: 'Cursed (Curse)',

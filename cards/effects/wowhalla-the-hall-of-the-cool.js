@@ -38,6 +38,9 @@ const CARD_NAME = 'Wowhalla, the Hall of the Cool';
 module.exports = {
   // Live in 'hand' so the self-cast onPlay fires; live in 'area' so
   // onTurnEnd / onCardLeaveZone fire once placed.
+  // Ohne liegende Wowhalla gibt es keinen Stack — er wird auch gelöscht, wenn sie negiert das Brett verlässt.
+  raeumtAuchNegiert: true,
+
   activeIn: ['hand', 'area'],
 
   // Zugende: erst Wowhallas neue Karte, dann rechnet Yolomungandr mit dem Stack (Entscheidung 186, Spielgestalter 26.12.2026).
@@ -141,7 +144,7 @@ module.exports = {
      * shape varies; only REJECT when a field is explicitly present
      * and mismatches.
      */
-    onCardLeaveZone: async (ctx) => {
+    onCardLeaveZone: async (ctx) => {   // läuft auch negiert (`raeumtAuchNegiert`)
       if (ctx.fromZone !== 'area') return;
       if (ctx.fromOwner !== undefined && ctx.fromOwner !== ctx.cardOwner) return;
       // Nur der eigene Abgang loescht den Stack – nicht jede andere

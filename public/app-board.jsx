@@ -44081,6 +44081,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         if (v < bestOffset) bestOffset = v;
       }
       if (bestOffset < 0) level = Math.max(0, level + bestOffset);
+      // Talismans of Fate (±): die günstigste (bzw. die gezogene) Kopie zählt.
+      const talisman = me.handLevelTalisman || {};
+      const kopien = handArr.map((n, i) => (n === card.name && (nurKopie == null || i === nurKopie) ? (talisman[i] || 0) : null)).filter(v => v != null);
+      if (kopien.length) level = Math.max(0, level + Math.min(...kopien));
     }
     if (level <= 0 && !card.spellSchool1) return true;
     // Negated heroes contribute no abilities for level-req purposes — only
@@ -48203,6 +48207,27 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('burn_tick', onBurnTick);
     socket.on('bleed_tick', onBleedTick);
     socket.on('play_zone_animation', onZoneAnim);
+
+    // Talismans of Fate (app-fx-151): ein Bild je aktivierbarem Effekt.
+    const onTalismanFx = (d) => {
+      if (window._playAnimations === false || !window.ppTalismanFx) return;
+      const zone = (o) => {
+        const lbl = ownerLbl(o.owner, myIdx);
+        if (o.zoneType === 'area') return document.querySelector(`[data-area-zone][data-area-owner="${lbl}"]`);
+        if (o.zoneType === 'perm' || o.zoneType === 'coolnessStackTop') return document.querySelector(lbl === 'me' ? '.board-permanents-me' : '.board-permanents-opp');
+        if (o.zoneType === 'ability') return document.querySelector(`[data-ability-zone][data-ability-owner="${lbl}"][data-ability-hero="${o.heroIdx}"][data-ability-slot="${o.zoneSlot}"]`);
+        if (o.zoneSlot >= 0 && o.zoneType !== 'hero') return document.querySelector(`[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${o.heroIdx}"][data-support-slot="${o.zoneSlot}"]`);
+        return document.querySelector(`[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${o.heroIdx}"]`);
+      };
+      const hand = (sitz, idx) => {
+        const eigen = ownerLbl(sitz, myIdx) === 'me';
+        const reihe = document.querySelector(eigen ? '.game-hand-me' : '.game-hand-opp');
+        if (!reihe || idx == null) return reihe;
+        return reihe.querySelector(eigen ? `.hand-slot[data-hand-idx="${idx}"]` : `.hand-card:nth-of-type(${idx + 1})`) || reihe;
+      };
+      window.ppTalismanFx(d, { zone, hand });
+    };
+    socket.on('play_talisman_fx', onTalismanFx);
 
     // ── GROSSER KARTEN-AUFTRITT (1.8.) ──────────────────────────────
     // Der Server meldet `play_card_showcase`, wenn eine Karte einen
@@ -56663,7 +56688,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('reaction_chain_link_negated', onChainLinkNegated); socket.off('reaction_chain_done', onChainDone);
       socket.off('camera_flash', onCameraFlash); socket.off('toughness_hp_change', onToughnessHp); socket.off('kiai_hp_split', onKiaiHpSplit); socket.off('creature_zone_move', onCreatureZoneMove); socket.off('fighting_atk_change', onFightingAtk); socket.off('zhu_skip_turn_animation', onZhuSkipTurn);
       socket.off('summon_effect', onSummon); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
-      socket.off('play_zone_animation', onZoneAnim); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
+      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
       socket.off('play_card_showcase', onCardShowcase);
       socket.off('deepsea_spores_activated', onDeepseaSporesActivated);
       socket.off('rain_of_spores_activated', onRainOfSporesActivated);
@@ -59100,6 +59125,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       // ende auf `return null`). Al fiel es an Smuggler's Pier auf.
       if (t === 'area_effect_activated') { const p = playerByName(entry.player || entry.activator); return <span>{pName(p.name, p.color)} activated {cName(entry.area)}!</span>; }
       if (t === 'equip_effect_activated') { const p = playerByName(entry.player); return <span>{pName(p.name, p.color)}'s {cName(entry.card)} activated its effect!</span>; }
+      if (t === 'talisman') { const p = playerByName(entry.player); return <span>{pName(p.name, p.color)}'s {cName(entry.card)}: {entry.what}.</span>; }
       if (t === 'surprise_set') { const p = playerByName(entry.player); return <span>🎭 {pName(p.name, p.color)} set a Surprise on {entry.hero}.</span>; }
       if (t === 'surprise_activated') { const p = playerByName(entry.player); return <span>💥 {pName(p.name, p.color)} activated {cName(entry.card)} on {entry.hero}!</span>; }
       if (t === 'surprise_reset') { const p = playerByName(entry.player); return <span>🎭 {cName(entry.card)} returned to Surprise position.</span>; }
@@ -63740,9 +63766,10 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 // should track that semantic.
                 // 23.10.: absolut gesetzte Stufe dieser Kopie (Puzzle-Creator, Inconspicuous Lawn Gnome) ist die Basis, auf der die Senkungen weiterwirken.
                 const handLevelGesetzt = (me.handLevelSet || {})[item.origIdx];
-                const handEffectiveLevel = (handLevelOffset !== 0 || manaCrystalBoost !== 0 || handLevelGesetzt != null)
+                const handLevelTalisman = (me.handLevelTalisman || {})[item.origIdx] || 0;   // Garland of Strength / Scales of Justice (±)
+                const handEffectiveLevel = (handLevelOffset !== 0 || manaCrystalBoost !== 0 || handLevelTalisman !== 0 || handLevelGesetzt != null)
                   && handCardData?.level != null
-                  ? Math.max(0, (handLevelGesetzt ?? handCardData.level) + handLevelOffset + manaCrystalBoost)
+                  ? Math.max(0, (handLevelGesetzt ?? handCardData.level) + handLevelOffset + manaCrystalBoost + handLevelTalisman)
                   : null;
                 const handLevelHostHeroIdx = (me.handLevelOffsetHeroFilter || {})[item.origIdx];
                 const handLevelIsHeroFiltered = handLevelHostHeroIdx != null;
@@ -63775,7 +63802,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                 const handEffectiveCost = handBaseCostAfterCrystal != null
                   && !handKostenNurX
                   && !(handKostenVariabel && handCostReduction > 0)
-                  && (handCostReduction > 0 || handBaseCostAfterCrystal !== handCardData.cost)
+                  && (handCostReduction !== 0 || handBaseCostAfterCrystal !== handCardData.cost)
                   ? Math.max(0, handBaseCostAfterCrystal - handCostReduction)
                   : null;
                 const handKostenSuffix = handKostenLabel ? String(handKostenLabel).replace(/^\d+/, '') : '';
@@ -63789,6 +63816,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
                   if (manaCrystalBoost) handNotes.push({ color: '#fe5154', text: `Mana Absorbing Crystal in your hand: Spells read +${manaCrystalBoost} level${manaCrystalBoost > 1 ? 's' : ''}.` });
                 }
                 // Ancient Guardian Statue: die Karte zählt als zusätzliche Aktion, solange die Statue wirkt und die Stufe 0 ist.
+                if ((me.handLeihe || {})[item.origIdx]) handNotes.push({ color: '#ffe469', text: 'Played from the discard pile by Scales of Justice: level and/or Cost doubled.' });
                 if ((me.handZusatzaktion || {})[item.origIdx]) handNotes.push({ color: '#75f091', text: 'Counts as an additional Action while Ancient Guardian Statue stays on the board (Level 0).' });
                 if (handEffectiveCost != null) {
                   const kFarbe = handEffectiveCost > handCardData.cost ? '#fe5154' : '#75f091';

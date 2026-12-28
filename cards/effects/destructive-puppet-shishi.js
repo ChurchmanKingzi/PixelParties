@@ -56,32 +56,30 @@ module.exports = {
   requiresTarget: true,
 
   cpuResponse(engine, kind, promptData) {
-    if (kind === 'effectTarget' && promptData?.source === CARD_NAME) {
-      const targets = promptData.validTargets || [];
-      const pi = promptData.playerIdx;
-      // Opferwahl (1 Ziel): eigene, billigste Karte; sonst irgendeine.
-      if (promptData.maxTotal === 1) {
-        const cardDB = engine._getCardDB();
-        const mine = targets.filter(t => t.owner === pi);
-        const pool = mine.length ? mine : targets;
-        pool.sort((a, b) => (cardDB[a.cardName]?.cost || 0) - (cardDB[b.cardName]?.cost || 0));
-        return pool.length ? { selectedIds: [pool[0].id] } : null;
+    if (kind === 'effectTarget' && (promptData?.config?.source || promptData?.config?.title) === CARD_NAME) {   // die Nutzlast trägt die Quelle in `config` — vorher lief dieser Zweig nie
+      const Buch = require('./_ertragsbuch');
+      const targets = (promptData.validTargets || []).filter(t => !t.ineligible), pi = promptData.playerIdx, wert = (t) => { const x = Buch.zielInst(engine, t); return x ? Buch.verlust(engine, x) : 0; };
+      const meins = (t) => { const x = Buch.zielInst(engine, t); return (x ? x.controller ?? x.owner : t.owner) === pi; };
+      // Opferwahl des Gegners (1 Ziel): lieber eine Karte des Anbieters, sonst die eigene, von der er am wenigsten hat (Ertragsbuch).
+      if (promptData.config.maxTotal === 1) {
+        const fremd = targets.filter(t => !meins(t)).sort((a, b) => wert(b) - wert(a)), eigen = targets.filter(meins).sort((a, b) => wert(a) - wert(b));
+        const t = fremd[0] || eigen[0];
+        return t ? [t.id] : undefined;
       }
-      // Dreierwahl: drei gegnerische Karten mit verschiedenen Namen.
-      const seen = new Set(); const out = [];
-      const order = [...targets.filter(t => t.owner !== pi), ...targets.filter(t => t.owner === pi)];
-      for (const t of order) {
+      // Dreierwahl: die drei wertvollsten gegnerischen Karten mit verschiedenen Namen (notfalls die billigsten eigenen dazu) — der Gegner gibt die billigste her.
+      const seen = new Set(), out = [];
+      for (const t of [...targets.filter(t => !meins(t)).sort((a, b) => wert(b) - wert(a)), ...targets.filter(meins).sort((a, b) => wert(a) - wert(b))]) {
         if (seen.has(baseCardName(t.cardName))) continue;
         seen.add(baseCardName(t.cardName)); out.push(t.id);
         if (out.length === 3) break;
       }
-      return out.length === 3 ? { selectedIds: out } : null;
+      return out.length === 3 ? out : undefined;
     }
     if (kind === 'generic' && promptData?.type === 'forceDiscard') {
       const idx = promptData.eligibleIndices?.[0];
       return idx != null ? { handIndex: idx } : null;
     }
-    return null;
+    return undefined;
   },
 
   canActivateCreatureEffect(ctx) {

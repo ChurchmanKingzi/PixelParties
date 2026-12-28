@@ -746,16 +746,13 @@ function ziel(engine, pi, { validTargets, config }) {
     if (best.w <= -500) return config.cancellable ? [] : undefined;
     return [best.t.id];
   }
-  if (titel === DIVE) {   // unter das Deck: nie die eigenen Gastgeschenke, lieber Kreaturen, Areas und hohe Ability-Stapel
+  if (titel === DIVE) {   // unter das Deck: nie die eigenen Gastgeschenke, sonst die Karte, von der der Gegner am meisten hat
     const K = new Map(gegnerKreaturen(engine, pi).map(k => [k.inst.id, k]));
     const wert = (t) => {
       const inst = t.cardInstance || t._cardInstance, k = inst && K.get(inst.id);
       if (inst && (inst.originalOwner ?? inst.owner) === pi) return -100;
-      if (k) return k.immun ? -50 : 55 + 25 * k.stufe;
-      if (t.type === 'area') return 90;
-      if (t.type === 'surprise') return 50;
-      if (t.type === 'ability') return 35 + 15 * (spieler(engine, t.owner).abilityZones?.[t.heroIdx]?.[t.slotIdx] || []).length + (spieler(engine, t.owner).heroes?.[t.heroIdx]?.hp > 0 ? 0 : -60);
-      return 65;
+      if (k?.immun) return -50;
+      return inst ? require('./_ertragsbuch').verlust(engine, inst) : 0;                 // Ertragsbuch: wovon hat der Gegner am meisten?
     };
     return [T.map(t => ({ t, w: wert(t) })).sort((a, b) => b.w - a.w)[0].t.id];
   }

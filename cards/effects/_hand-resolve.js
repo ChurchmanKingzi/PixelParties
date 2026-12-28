@@ -230,7 +230,14 @@ function eligibleIndicesWithoutResolving(ps) {
  */
 function handSizeWithoutResolving(ps) {
   // v1323: auch Zusatz-Güsse, die WÄHREND eines anderen Zaubers laufen (Learning, Rubin, Yukana …), liegen noch in der Hand — `aufloesendeIndizes` kennt alle.
-  return (ps?.hand || []).length - aufloesendeIndizes(ps).size;
+  return (ps?.hand || []).length - nichtHandIndizes(ps).size;
+}
+
+/** Plätze, die zwar in `ps.hand` liegen, aber keine Handkarten sind: auflösende Karten und die Leihgabe der Scales of Justice (spielbar, sonst unsichtbar für Zählen und Abwurf). */
+function nichtHandIndizes(ps) {
+  const raus = aufloesendeIndizes(ps);
+  for (const [k, l] of Object.entries(ps?._waageLeihe || {})) if (ps.hand?.[+k] === l?.name) raus.add(+k);
+  return raus;
 }
 
 /**
@@ -248,7 +255,7 @@ function handSizeWithoutResolving(ps) {
  * @returns {number[]} aufsteigende Handindizes
  */
 function handIndicesWithoutResolving(ps) {
-  const raus = aufloesendeIndizes(ps);
+  const raus = nichtHandIndizes(ps);
   const out = [];
   for (let i = 0; i < (ps?.hand || []).length; i++) if (!raus.has(i)) out.push(i);
   return out;
@@ -324,6 +331,7 @@ function spielfrageNichtAusHand(ps, fn) {
 }
 
 module.exports = {
+  nichtHandIndizes,
   andereHandIndizes,
   aufloesendeIndizes,
   wirkendeHandkopie,

@@ -26,6 +26,7 @@ const { removePollutionTokens, getPollutionTokens } = require('./_pollution-shar
 module.exports = {
   activeIn: ['hero'],
   heroEffect: true,
+  cpuMeta: { forcePlay: () => 1 },   // CPU: immer (Spielgestalter 28.12.2026) — ein Token weniger ist nie schlecht, das Wert-Gate sah darin nichts
 
   /**
    * Activatable only when at least one Pollution Token on our side

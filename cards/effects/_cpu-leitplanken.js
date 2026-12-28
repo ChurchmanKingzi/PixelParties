@@ -11,6 +11,14 @@
 //  steht unten in LEITPLANKEN. Das Gehirn (`_cpu.js`) fragt nur diesen
 //  Verteiler; es kennt weder Deck- noch Kartennamen.
 //
+//  ★ OFFENE CPU-LÜCKEN — VOR DEM BAUEN LESEN: Karten, die die CPU noch nicht (richtig)
+//  bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (Liste: `grep -l cpuLuecke
+//  cards/effects/*.js`). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke
+//  behandeln und die Karte in `behandelt: ['<Kartenname>']` eintragen —
+//  `test/cpu-luecken.test.js` schlägt sonst fehl und nennt, was fehlt.
+//  Talismans of Fate: die CPU plant außerdem ihre HANDKARTENZAHL nicht (jeder Talisman
+//  wirkt nur bei einer bestimmten Zahl) — das ist Sache der Deck-Leitplanke.
+//
 //  Vertrag einer Leitplanke (alle Funktionen außer `name`/`gilt` optional):
 //    name                               Kurzname (Log, Abschalter)
 //    gilt(engine, pi) → bool            Spielt Spieler `pi` dieses Deck? Wird
@@ -75,7 +83,7 @@
 //    'heldEffektPflicht'  nur `vorrang`: wie 'heldEffekt', geht aber auch an `cpuShouldUseHeroEffect` und dem Zähler-Lernkanal vorbei (Waflav: Abstieg, 3 Karten)
 //    'handEffekt'     Effekt einer Handkarte (`handActivatedEffect`, Stormkissed Waflav abwerfen): `veto`; `vorrang` > 0 hebt `cpuShouldHandActivate` und das Wert-Gate auf
 //    'aufstieg'       Ascended Hero `cardName` auf Held `heroIdx`: `vorrang` > 0 steigt schon in der laufenden Main Phase auf (nur Formen, die den Zug nicht beenden); `veto` auch am Zugende
-//    'heldAktion'     nur `vorrang`: Helden-Effekt, der die Aktion kostet (Timeless King Zi), in der Action Phase an die Spitze
+//    'heldAktion'     Helden-Effekt, der die Aktion kostet (Timeless King Zi): `vorrang` > 0 in der Action Phase an die Spitze, `veto` nimmt ihn aus der Auswahl
 //    'kreaturAktion'  nur `vorrang`: Creature-Effekt, der die AKTION kostet (The Spawn Mother zurück auf die Hand, `inst`) — ohne Vorrang bietet die CPU ihn nicht an
 //    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
 //                     Main Phase — ohne Vorrang legt die CPU solche Formen nicht
@@ -105,6 +113,8 @@ const LEITPLANKEN = [
   require('./_leitplanke-inferno'),
   require('./_leitplanke-blackport'),
   require('./_leitplanke-waflav'),
+  require('./_leitplanke-rebelliokai'),
+  require('./_leitplanke-chaosdiamond'),
   require('./_leitplanke-bomblebee'),
   require('./_leitplanke-king-zi'),
   require('./_leitplanke-beato'),

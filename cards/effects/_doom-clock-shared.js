@@ -100,7 +100,7 @@ async function placeCounter(engine, clock, byPi, opts = {}) {
   // Der 20. Counter AUF DIESER UHR beendet das Spiel — SOFORT, noch bevor Zuhoerer laufen („The player that places the 20th Doom Counter … loses
   // the game"). Frueher liefen die Zuhoerer zuerst: ein Archer-Pfeil auf den 20. Counter konnte ein Ziel besiegen, der Gegner legte verschachtelt den
   // 21. Counter, dessen Pruefung zuerst griff — der Gegner verlor statt des Legers; nach dem 20. fragte der Archer zudem noch einen Pfeil ab.
-  if (clock.counters.doom >= DOOM_LIMIT) {
+  if (clock.counters.doom >= DOOM_LIMIT && !engine.istKroneNegiert(clock)) {   // negiert (Crown of The Emperor): der Counter liegt, aber niemand verliert
     // ★ Welle 9 (Al, 15.10.2026, A01-pollution-38): „Generell gewinnt zuerst ‚alle Gegner getötet', ehe man durch Doom Clock
     // verliert." Sind im selben Ereignis (z. B. die Besiegung, die selbst den 20. Counter legen lässt) die letzten Helden aller Gegner gefallen,
     // entscheidet das Heldensterben: erst die Auswertung „alle Helden besiegt" (nachholen, falls ausstehend), danach — nur wenn das

@@ -29,7 +29,16 @@ const WELLE_ZURUECK = {
 module.exports = function register(ctx) {
   const { client, config, db } = ctx;
   const cardsFile = path.join(config.repoRoot, 'data', 'cards.json');
-  let lastMtime = 0;
+  const artFile = path.join(config.repoRoot, 'data', 'card-art', 'index.json');
+  let lastMtime = 0, lastArtMtime = 0;
+
+  /** Karten, die bisher nur ein Platzhalterbild haben (`platzhalter: true` in data/card-art/index.json): sie werden erst gemeldet, wenn ihr echtes Bild da ist. */
+  function platzhalter() {
+    try {
+      const index = JSON.parse(fs.readFileSync(artFile, 'utf-8'));
+      return new Set(Object.keys(index).filter(n => index[n]?.platzhalter));
+    } catch { return new Set(); }
+  }
 
   async function channel(id) {
     if (!id) return null;
@@ -135,9 +144,10 @@ module.exports = function register(ctx) {
   let neueKartenOffen = false;                     // es gibt Karten, die noch nicht gepostet werden konnten → nächster Lauf versucht es erneut, auch ohne Dateiänderung
 
   async function pollCards(force = false) {
-    let stat;
+    let stat, artMtime = 0;
     try { stat = fs.statSync(cardsFile); } catch { return; }
-    if (!force && stat.mtimeMs === lastMtime && !neueKartenOffen) return;
+    try { artMtime = fs.statSync(artFile).mtimeMs; } catch { /* ohne Index zählt nur cards.json */ }
+    if (!force && stat.mtimeMs === lastMtime && artMtime === lastArtMtime && !neueKartenOffen) return;
 
     await ctx.cardsReload();                       // neue Karten + neue Kunst einlesen
     let known = await db.kvGet('known_cards');
@@ -149,8 +159,10 @@ module.exports = function register(ctx) {
       await db.kvSet(WELLE_ZURUECK.key, new Date().toISOString());
       console.log('[feeds] Karten der Welle als „noch nicht gezeigt“ zurückgesetzt:', WELLE_ZURUECK.karten.length);
     }
-    const withArt = renderer.allCards().filter(c => renderer.canRender(c.name));
+    const nurPlatzhalter = platzhalter();
+    const withArt = renderer.allCards().filter(c => renderer.canRender(c.name) && !nurPlatzhalter.has(c.name));
     if (!withArt.length) { console.error('[feeds] Keine Karten geladen — neuer Versuch beim nächsten Lauf.'); return; }
+    lastArtMtime = artMtime;
     lastMtime = stat.mtimeMs;                      // erst jetzt gilt dieser Dateistand als gelesen; nach einem Fehler davor wird er erneut versucht
     if (!known) {                                  // erster Lauf: nur merken
       await db.kvSet('known_cards', withArt.map(c => c.name));

@@ -55,8 +55,7 @@ function hatZweiZiele(engine, pi, heroIdx, hs) {
 
 /** Wert einer Kreatur für die CPU (Stufe + HP). */
 function wert(engine, inst) {
-  const cd = engine.getEffectiveCardData(inst) || {};
-  return (cd.level || 0) * 100 + (cd.hp || 0);   // stufe-ok: CPU-Bewertung einer Kreatur
+  return require('./_ertragsbuch').verlust(engine, inst);   // Ertragsbuch: was hat ihr Kontrolleur von ihr?
 }
 
 module.exports = {

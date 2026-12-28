@@ -196,6 +196,7 @@ const ENTRIES = [
   'app-fx-149',         // Bomblebee und Carpet Bomblebee: die Biene fliegt selbst zum Ziel
   'app-fx-148',         // Plant Golem: Rankenfesseln an der Figur des gesperrten Hero
   'app-fx-147',         // Weihnachtsduell: Feuersäulen von Dance of the Flame Pillars, Münzfontäne von Treasure Chest
+  'app-fx-151',         // Talismans of Fate: ein Bild je aktivierbarem Effekt
   'app-fx-145',         // Mut-Ants: Ei, Kokon, Geburt Formikaels, Geschosse (Galle, Harz, Stachel …), Ei-Risse
   'app-campaign',
   'app-academy-tutorial', // Tutorial-Duell der Academy: Rowans Gedanken, Merkzeile, Zielmarken

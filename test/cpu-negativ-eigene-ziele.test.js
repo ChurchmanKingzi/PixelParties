@@ -64,22 +64,37 @@ test('CPU-Wrapper: auch ein MCTS-Plan mit eigenem Ziel kommt nicht durch', async
   }
 });
 
+const ANDERE = 'Forbidden Curse of Aging';   // eine rein negative Karte ohne eigene Zielregel
 test('Gelernt: bevorzugt der Ziel-Prior der CPU ein eigenes Ziel, gewinnt das über Sperre und MCTS-Plan', async () => {
   const alt = process.env.PP_TRAIN;
   delete process.env.PP_TRAIN;
   try {
     const e = neu();
     cpu.installCpuBrain(e);
-    e._deckProfileCache = [null, { targetPriors: { Curse: { 'side:own': 8, 'side:opp': -6, 'pos:1': 6 } } }];
+    e._deckProfileCache = [null, { targetPriors: { [ANDERE]: { 'side:own': 8, 'side:opp': -6, 'pos:1': 6 } } }];
     for (let i = 0; i < 10; i++) {
       e._mctsTargetPlan = [{ kind: 'target', ids: ['hero-0-1'] }];
-      const a = await e.promptEffectTarget(1, curseZiele(e), cfg({ cancellable: false }));
+      const a = await e.promptEffectTarget(1, curseZiele(e), cfg({ cancellable: false, title: ANDERE }));
       assert.deepEqual(a, ['hero-1-1'], `gelerntes eigenes Ziel verworfen: ${a}`);
     }
     // Gelernt „Gegner": der Plan behält Vorrang wie bisher.
-    e._deckProfileCache = [null, { targetPriors: { Curse: { 'side:own': -12, 'side:opp': 6 } } }];
+    e._deckProfileCache = [null, { targetPriors: { [ANDERE]: { 'side:own': -12, 'side:opp': 6 } } }];
     e._mctsTargetPlan = [{ kind: 'target', ids: ['hero-0-1'] }];
-    assert.deepEqual(await e.promptEffectTarget(1, curseZiele(e), cfg({ cancellable: false })), ['hero-0-1']);
+    assert.deepEqual(await e.promptEffectTarget(1, curseZiele(e), cfg({ cancellable: false, title: ANDERE })), ['hero-0-1']);
+  } finally { if (alt != null) process.env.PP_TRAIN = alt; }
+});
+
+test('Curse selbst: nie auf einen eigenen Hero, auch wenn ein gelernter Prior oder der MCTS-Plan es will (Spielgestalter 28.12.2026)', async () => {
+  const alt = process.env.PP_TRAIN;
+  delete process.env.PP_TRAIN;
+  try {
+    const e = neu();
+    cpu.installCpuBrain(e);
+    e._deckProfileCache = [null, { targetPriors: { Curse: { 'side:own': 8, 'side:opp': -6, 'pos:1': 6 } } }];
+    e._mctsTargetPlan = [{ kind: 'target', ids: ['hero-1-1'] }];
+    const vt = curseZiele(e);
+    assert.deepEqual(seite(vt, await e.promptEffectTarget(1, vt, cfg({ cancellable: false }))), [0]);
+    assert.deepEqual(await e.promptEffectTarget(1, vt, cfg()), [], 'abbrechbar und alle geschützt: die Karte bleibt');
   } finally { if (alt != null) process.env.PP_TRAIN = alt; }
 });
 

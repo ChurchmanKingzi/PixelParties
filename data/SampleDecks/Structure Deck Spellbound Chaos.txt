@@ -10,7 +10,7 @@ Tryse, the Shadow Slayer
 == MAIN DECK ==
 4x Aggressive Town Guard
 4x Beer
-2x Chain Lightning
+1x Chain Lightning
 4x Dangerous Knowledge
 6x Fighting
 4x Giga Steroids
@@ -22,7 +22,8 @@ Tryse, the Shadow Slayer
 4x Quick Attack
 3x Ska Harpyformer
 4x Treasure Chest
-4x Wisdom
+3x Wheels
+2x Wisdom
 
 == POTION DECK ==
 1x Chaos Magic

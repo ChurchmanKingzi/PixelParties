@@ -2795,6 +2795,8 @@ Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihen
 Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name>.js` und werden in `LEITPLANKEN` von
 `_cpu-leitplanken.js` eingetragen. Das Gehirn fragt nur den Verteiler (keine Deck- oder Kartennamen in `_cpu.js`):
 
+**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
+
 | Funktion | Wirkung |
 | --- | --- |
 | `gilt(engine, pi)` | Spielt `pi` dieses Deck? Je Partie und Spieler gemerkt. |
@@ -30035,3 +30037,15 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Liegende negative Status ruhen unter späterem Schutz (Entscheidung 263):** `_status-ruhe-shared.js`. Hero: der Eintrag liegt so lange in `hero._ruhendeStatus` statt in `hero.statuses` (Abgleich in jedem `sync()`), zählt weiter herunter, ist heilbar und wirkt wieder, sobald der Schutz endet. Wer seinen EIGENEN Status zurücknimmt oder „ist er Stunned/Negated?" fragt, liest `getrageneStatus(hero)`; „kann er handeln?" liest weiter `hero.statuses`. Creature: `engine.kreaturStatusRuhen(inst)` (in `isCreatureEffectSuppressed` eingebaut, gilt auch für Passive und Auslöser); eigene Prüfungen `counters.negated || counters.nulled` heißen `engine.kreaturNegiert(inst)`.
 * **`engine.umlenkListe(validTargets, selected, quelle, pi, selbst)`** (Entscheidung 260): eigene, vom Umleiter unberührte Creatures (Blackport Soldier #55) sind als Umlenkungsziel gesperrt; Hand- und Brett-Umleiter bekommen diese Liste vom Hub, eigene Zielsammlungen filtern mit `umleiterUnberuehrt` (Redirecting Aura, Mean Cute Cat, Cactus Creature, Dream World Switcheroo).
 * **Surprise, die sich aus der Ablage selbst anlegt** (Crimson Web über Cute Spider, Entscheidung 261): steht ihre Instanz nach `onSurpriseActivate` in einer Support Zone, lässt `_activateSurprise({ fromDiscard })` sie liegen; „Delete the Surprise afterwards" trägt die Marke `_swagdriRouteToDelete` (gelöscht statt Ablage, sobald sie das Brett verlässt).
+
+## Talismans of Fate (PP MBS1, `_talisman-shared.js`)
+
+* **★ CPU noch nicht fertig:** kein Talisman-Deck ist getestet. Die CPU plant ihre Handkartenzahl nicht; Reins, Lantern und das Ausspielen aus der Ablage (Scales) nutzt sie nie; Cap, Crown, Garland, Wheel, Scepter und Mask nur grob. Einzelheiten je Karte: `cpuLuecke` im Skript; wer Rails für ein solches Deck baut, muss sie behandeln (s. „CPU-Leitplanken").
+* „While you have exactly N cards in your hand": `T.handBedingung(ctx, N)` (zählt `handSizeWithoutResolving`; `ctx.ohneHandZahl` = Scepter of The Empress hebt nur diese Bedingung auf).
+* **Aktivierbare Ausrüstung:** `equipEffectByAnyPlayer: true` („Either player may once per turn" — Garland; `ctx.aktivierender` ist der Nutzende, Sperre je Spieler: `engine.equipHoptKey`). `eigeneSperren: true` (Scales: zwei Effekte, die Instanz-Sperre wird nach dem Lauf freigegeben, das Skript führt eigene).
+* **Stufen:** `T.stufe` läuft in `_spielRohStufe` und `effectiveCardLevel` (nur Handkarten): Garland +1/−1 (`ps._girlandeSenk`), Scales-Leihgabe doppelt (`ps._waageLeihe`, auch Kosten in `artifactPlayCost`; zählt nicht zur Hand, `nichtHandIndizes`).
+* **Scales aus der Ablage:** Galerie nur der jetzt spielbaren Karten (`_scales-spiel-shared.js`: `kandidaten`/`wege`, Probe mit `validateActionPlay({ probe: true })`), Wahl in `gs._waageSpiele`, server.js `waageSpieleAusfuehren` spielt sie nach der Aktivierung über den normalen Handler (Attack/Spell/Creature kosten die Action; aus der Main Phase 1 geht es dafür in die Action Phase). Wer einen neuen Spielweg für Handkarten baut, ergänzt ihn dort.
+* **Crown-Negierung** (`counters._kroneNegiert = Zug`): Haken, Passiv (`isCardPassiveDormant`), Aktivierungen, Ability-Stufen und Areas ruhen komplett (`isActiveIn` ist für negierte Brettkarten falsch; wer Areas nach NAMEN liest, nimmt `areaNamenWirksam`, wer Instanzen selbst durchsucht, fragt `istKroneNegiert`; `raeumtAuchNegiert` = reine Buchführung beim Abgang); gestempelte ATK-/HP-Boni ruhen (`T.ruhenLassen` / `T.wecken`). Heroes/Creatures tragen stattdessen den Status `negated`.
+* **Rings:** `T.ringeErlauben` (in `heroMeetsLevelReq` und `getWisdomDiscardCost`) und `T.ringeKartenBedingung` (überall, wo `canPlayWithHero` gefragt wird).
+* **Ziehen +N:** ein `beforeDrawBatch`-Zuhörer ruft `ctx.drawBonus(n)` (auch bei „draw until"); `ctx.zweiterTeil` = Potion-Hälfte eines kombinierten Zuges.
+* Bild/Ton: `T.zeige(engine, typ, …)` → `play_talisman_fx` → `public/app-fx-151.jsx`.
