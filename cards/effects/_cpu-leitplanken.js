@@ -73,6 +73,7 @@
 //    'ausruesten'     Equipment-Artefakt an Held `heroIdx` (nur `veto`, je Held; `pickHeroForEquip`)
 //    'ausruestungsEffekt'  aktiver Effekt eines Equipments auf Held `heroIdx` (`veto`; `vorrang` > 0 geht auch an `cpuCanActivateEquip` der Karte vorbei)
 //    'heldAktion'     nur `vorrang`: Helden-Effekt, der die Aktion kostet (Timeless King Zi), in der Action Phase an die Spitze
+//    'kreaturAktion'  nur `vorrang`: Creature-Effekt, der die AKTION kostet (The Spawn Mother zurück auf die Hand, `inst`) — ohne Vorrang bietet die CPU ihn nicht an
 //    'form'           nur `vorrang`: Helden-Form aus der Hand auflegen (`plainHeroForm`, z. B. Tri Ad auf Tri Fecta), VOR den Brett-Effekten der
 //                     Main Phase — ohne Vorrang legt die CPU solche Formen nicht
 //    'heldEffektZugschluss'  nur `vorrang`: Helden-Effekt, der im Zugschluss (nach Main Phase 2) noch einmal
@@ -98,6 +99,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-debt-o-tron'),
   require('./_leitplanke-brand'),
   require('./_leitplanke-inferno'),
+  require('./_leitplanke-blackport'),
   require('./_leitplanke-bomblebee'),
   require('./_leitplanke-king-zi'),
   require('./_leitplanke-beato'),
