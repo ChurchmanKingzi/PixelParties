@@ -105,6 +105,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-inferno'),
   require('./_leitplanke-blackport'),
   require('./_leitplanke-waflav'),
+  require('./_leitplanke-rebelliokai'),
   require('./_leitplanke-bomblebee'),
   require('./_leitplanke-king-zi'),
   require('./_leitplanke-beato'),

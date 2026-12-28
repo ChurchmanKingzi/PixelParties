@@ -273,6 +273,8 @@ function _getOpponentActivatableAbilities(gs, pi, engine, host = null) {
       if (engine._abilityNegatedOnHero(seite, hi, abName, pi)) continue;
       // Cannot copy another Charme
       if (abName === 'Charme') continue;
+      // CPU: „jetzt noch nicht" der geliehenen Ability gilt auch hier (`cpuMeta.shouldActivateNow`) — Premonition beendet den Zug; die CPU verschenkte so in Main Phase 1 ihre ganze Action Phase (28.12.2026).
+      if (engine?.isCpuPlayer?.(pi) && typeof script.cpuMeta?.shouldActivateNow === 'function' && !script.cpuMeta.shouldActivateNow(engine, pi)) continue;
       if (engine.isBorisBlocked(script, pi, slot.length)) continue;   // Boris beim Gegner (Infiltration): auch geliehen gesperrt
       // Distracting Crystal / Hatusbal-Vollsperre beim AUSLEIHER: dieselbe Sperre wie fuer die eigene Ability (`getActivatableAbilities`,
       // `getFreeActivatableAbilities`) — sonst lief eine geliehene Leadership trotz Kristall und mischte ihn sogar mit ins Deck.

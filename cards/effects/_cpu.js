@@ -33,6 +33,7 @@ const KreaturenBilanz = require('./_kreaturen-bilanz');
 const { drawBlockedFor } = require('./_draw-block-shared');
 // Deck-/Archetyp-Leitplanken (harte Spielplan-Regeln ganzer Decks, z. B. Guardian Beasts) — siehe `_cpu-leitplanken.js`.
 const Leitplanken = require('./_cpu-leitplanken');
+const Ertragsbuch = require('./_ertragsbuch');
 const EigenSchaden = require('./_cpu-eigenschaden');
 const ZusatzaktionKosten = require('./_zusatzaktion-kosten-shared');
 
@@ -7302,6 +7303,7 @@ function installCpuBrain(engine) {
             u.activations = (u.activations || 0) + 1;
           }
         }
+        Ertragsbuch.ausLog(engine, type, data);
       } catch { /* Beobachter darf nie stören */ }
       return origLog(type, data);
     };
@@ -11351,6 +11353,7 @@ function recordDamageDealt(engine, source, dealt, targetSide) {
   const srcOwner = source.owner ?? source.controller ?? -1;
   if (srcOwner < 0) return;
   if (targetSide === srcOwner) return; // own-side damage doesn't count as offense
+  Ertragsbuch.ausSchaden(engine, source, dealt, targetSide);
 
   // Source is a creature instance on the support zone — credit goes to the
   // creature itself (the host hero shouldn't double-collect for what its
