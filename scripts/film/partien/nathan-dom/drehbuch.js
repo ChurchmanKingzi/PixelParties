@@ -17,7 +17,7 @@ const KARTEN = {   // immer der mittlere Hero des Decks; true = schon im Spiel g
   dexter: ['tarleinn-the-traveler', 'water', 'TOP TEN ON THE ONLINE LADDER', 'GATHER THAT STORM!', ['Like *what?*']],
   trixie: ['tri-fecta-the-puppet-master', 'gold', 'NEARLY BEAT LILIA MANN', 'BOMBLE THAT BEE', ['What if you could win by being *nice?*', 'Everybody says something lovely, and the *loveliest* one wins.'], true],
   marit: ['cute-annoyance-mini', 'fire', 'THEATER DUELIST\nEXTRAORDINAIRE', 'PHOENIX ENCORE', ['No, no, NO! A tournament in *three acts!*', 'With a chorus! With a *CURTAIN!*']],
-  inya: ['alice-the-puppeteer-girl', 'acid', 'DO NOT LET HER WIN', 'HOP & POP', ["You're all thinking too small. *Survival game.*", 'Whole island. Everybody at once. Last one standing.', 'Like in that one *card anime.*']],
+  inya: ['bubbles-the-bouncy-bunny', 'acid', 'DO NOT LET HER WIN', 'HOP & POP', ["You're all thinking too small. *Survival game.*", 'Whole island. Everybody at once. Last one standing.', 'Like in that one *card anime.*']],
   tomi: [null, 'gold', 'RUNS THE BETTING POOL', 'NONE. HE JUST SELLS THEM.', ["Place your bets, friends! Friend price! Who's going *all the way?*"]],
   rana: ['alleria-the-queen-of-spiders', 'blood', 'FIRST-YEAR. AGAIN.', 'DEBUG MODE', ["Nathan. *Don't.*"]],
   dom: ['kasperov-the-king-of-kings-b', 'stone', 'VICE-CAPTAIN, BATTLE TEAM', 'ENDGAME STUDY', ['I am her *vice-captain.*']],

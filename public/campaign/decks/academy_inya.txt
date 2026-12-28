@@ -3,8 +3,8 @@ Name: Hop & Pop
 Cover: Bubbles, the Bouncy Bunny
 
 == HEROES ==
-Bubbles, the Bouncy Bunny
 Alice, the Puppeteer Girl
+Bubbles, the Bouncy Bunny
 Maya, the Nature Fairy
 
 == MAIN DECK ==
