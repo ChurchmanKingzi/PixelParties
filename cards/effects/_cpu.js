@@ -1256,6 +1256,8 @@ async function runActionPhase(engine, helpers) {
     });
   }
 
+  candidates.push(...kreaturAktionsKandidaten(engine, cpuIdx));
+
   cpuLog(`  Action Phase candidates: ${candidates.length}`);
   if (candidates.length === 0) {
     const picked = await tryActionCostingAbility(engine, helpers);
@@ -1277,7 +1279,7 @@ async function runActionPhase(engine, helpers) {
   // eine verfügbare Action wird genutzt), und ohne eigenen Prompt gibt
   // es auch keinen Zielplan zu finden. Der eine Recon-Rollout (Rest des
   // Zuges + Horizont) war hier reine Wartezeit.
-  const nurActionAbility = candidates.length === 1 && candidates[0].cardType === 'AbilityAction';
+  const nurActionAbility = candidates.length === 1 && (candidates[0].cardType === 'AbilityAction' || candidates[0].cardType === 'KreaturEffektAktion');
   if (nurActionAbility) {
     cpuLog(`  [MCTS] einzige Option "${candidates[0].cardName}" (Action-Ability) — Ranking übersprungen`);
   }
@@ -1351,7 +1353,8 @@ async function runActionPhase(engine, helpers) {
     for (const c of candidates) {
       const prio = (c.cardType === 'Spell' || c.cardType === 'Attack' || c.cardType === 'Creature')
         ? await cpuForcePlay(engine, cpuIdx, c.cardName, c.heroIdx)
-        : c.cardType === 'HeroEffectAction' ? Leitplanken.vorrang(engine, cpuIdx, { art: 'heldAktion', cardName: c.cardName, heroIdx: c.heroIdx }) : 0;
+        : c.cardType === 'HeroEffectAction' ? Leitplanken.vorrang(engine, cpuIdx, { art: 'heldAktion', cardName: c.cardName, heroIdx: c.heroIdx })
+          : c.cardType === 'KreaturEffektAktion' ? c.vorrang : 0;
       if (prio > 0) forced.push({ c, prio }); else rest.push(c);
     }
     if (forced.length > 0) {
@@ -1392,6 +1395,8 @@ async function runActionPhase(engine, helpers) {
       abilityHoptKey = `ability-action:${pick.abilityName}:${cpuIdx}`;
     } else if (pick.cardType === 'HeroEffectAction') {
       abilityHoptKey = `hero-effect:${pick.cardName}:${cpuIdx}:${pick.heroIdx}`;
+    } else if (pick.cardType === 'KreaturEffektAktion') {
+      abilityHoptKey = `creature-effect:${pick.instId}`;
     }
     const hoptBefore = abilityHoptKey ? gs.hoptUsed?.[abilityHoptKey] : null;
     cpuLog(`    → Action Phase try: ${pick.cardType} "${pick.cardName}" (lvl ${pick.level}) hero=${pick.heroIdx}${pick.scriptedTargetPlan ? ' [scripted targets]' : ''}`);   // stufe-ok: Kandidatenfeld, bereits aktuelle Stufe (oben per aktuelleStufe gesetzt)
@@ -1414,6 +1419,8 @@ async function runActionPhase(engine, helpers) {
         await helpers.doActivateHeroEffect(helpers.room, cpuIdx, {
           heroIdx: pick.heroIdx,
         });
+      } else if (pick.cardType === 'KreaturEffektAktion') {
+        await helpers.doActivateCreatureEffect(helpers.room, cpuIdx, { heroIdx: pick.heroIdx, zoneSlot: pick.zoneSlot });
       } else if (pick.cardType === 'Creature') {
         let zoneSlot = pick.zoneSlot;
         const ps3 = engine.gs.players[cpuIdx];
@@ -3954,7 +3961,7 @@ function cardIsAscensionCriticalForAnyHero(engine, pi, cardName, cardData) {
 // this check, but the same per-hero rule applies.
 function candidateProgressesAscension(engine, pi, candidate, cardDB) {
   if (!candidate || candidate.cardType === 'AbilityAction'
-      || candidate.cardType === 'HeroEffectAction') return false;
+      || candidate.cardType === 'HeroEffectAction' || candidate.cardType === 'KreaturEffektAktion') return false;
   const hi = candidate.heroIdx;
   if (hi == null) return false;
   const cd = cardDB[candidate.cardName];
@@ -8755,6 +8762,8 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   if (type === 'confirm' && promptData._cpuAutoConfirm) return { confirmed: true };
   // W71a: ein optionPicker kann der CPU seine Wahl selbst vorschlagen (`_cpuOptionId` - Aufstiegsbonus
   // "Choose one": die Engine kennt die anlegbaren Kopien), VOR den Karten-Overrides.
+  const _lpOption = type === 'optionPicker' && promptData._cpuOptionId != null ? Leitplanken.antwort(engine, cpuIdx, promptData) : undefined;   // Deck-Leitplanke vor dem Vorschlag
+  if (_lpOption !== undefined) return _lpOption;
   if (type === 'optionPicker' && promptData._cpuOptionId != null
       && (promptData.options || []).some(o => String(o.id) === String(promptData._cpuOptionId))) {
     return { optionId: String(promptData._cpuOptionId) };
@@ -14149,6 +14158,24 @@ function evaluateStateRoh(engine, cpuIdx) {
   return score;
 }
 
+/**
+ * Creature-Effekte, die die AKTION kosten (The Spawn Mother: zurück auf die Hand), als Kandidaten der Action Phase. Bis 28.12.2026 kannte die CPU sie gar nicht: der Brett-Effekte-Pass
+ * läuft nur in den Main Phases, dort weist der Server sie ohne Zusatzaktion ab. Angeboten nur, wenn eine Deck-Leitplanke sie verlangt (`vorrang` 'kreaturAktion' > 0) — eine Pflicht
+ * „irgendeine Aktion nutzen" soll keinen Körper vom Brett nehmen.
+ */
+function kreaturAktionsKandidaten(engine, pi) {
+  const out = [];
+  for (const inst of engine.cardInstances || []) {
+    if (inst.zone !== 'support' || inst.faceDown || inst.owner !== pi || (inst.controller ?? inst.owner) !== pi || engine.beschwoerungsSchlaf(inst)) continue;
+    const script = loadCardEffect(inst.counters?._effectOverride || inst.name);
+    if (!script?.creatureEffect || !script.onCreatureEffect || !engine.kreaturKostetAktion(inst, script)) continue;
+    const vorrang = Leitplanken.vorrang(engine, pi, { art: 'kreaturAktion', cardName: inst.name, heroIdx: inst.heroIdx, inst });
+    if (!(vorrang > 0) || !engine.creatureEffectStillAvailable(inst)) continue;
+    out.push({ cardType: 'KreaturEffektAktion', cardName: inst.name, heroIdx: inst.heroIdx, zoneSlot: inst.zoneSlot, instId: inst.id, vorrang, level: 0, typeScore: 0 });
+  }
+  return out;
+}
+
 // Dispatches an Action-Phase candidate to the right helper. Returns true
 // if a card really left the CPU's hand as a play (`handGespielt`).
 async function applyActionCandidate(engine, helpers, candidate) {
@@ -14173,6 +14200,10 @@ async function applyActionCandidate(engine, helpers, candidate) {
     const hoptBefore = engine.gs.hoptUsed?.[hoptKey];
     await helpers.doActivateHeroEffect(helpers.room, cpuIdx, { heroIdx });
     return engine.gs.hoptUsed?.[hoptKey] === engine.gs.turn && hoptBefore !== engine.gs.turn;
+  }
+  if (cardType === 'KreaturEffektAktion') {
+    await helpers.doActivateCreatureEffect(helpers.room, cpuIdx, { heroIdx, zoneSlot: candidate.zoneSlot });
+    return engine.didActivationFire(`creature-effect:${candidate.instId}`);
   }
   if (cardType === 'Creature') {
     // Prefer the pre-chosen zone from candidate enumeration; fall back to
