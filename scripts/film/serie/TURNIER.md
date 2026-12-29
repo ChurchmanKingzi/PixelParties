@@ -1,6 +1,6 @@
 # Pixel Academy (Videoserie) · Das Turnier
 
-> Konzept des Spielgestalters vom 29.12.2026 („Hunger Games meets Duelist Kingdom“). **Abschnitt 1 ist festgelegt**, Abschnitt 2 steht so in den fertigen Folgen, Abschnitt 3 ist nachgerechnet. **Abschnitt 4 sind nur Vorschläge**: erst verwenden, wenn der Spielgestalter zugestimmt hat, dann nach Abschnitt 1 verschieben.
+> Konzept des Spielgestalters vom 29.12.2026 („Hunger Games meets Duelist Kingdom“), am selben Tag um seine Antworten ergänzt. **Abschnitt 1 ist festgelegt**, Abschnitt 2 steht so in den fertigen Folgen, Abschnitt 3 ist nachgerechnet. **Abschnitt 4 ist offen**: erst verwenden, wenn der Spielgestalter entschieden hat, dann nach Abschnitt 1 verschieben.
 > Gilt für die Videoserie (`scripts/film/partien/`), nicht für die Kampagne (`academy/`).
 > In Folge 4 („Coolest Tournament Ever!“) wählen die Erstis dieses Turnier mit der grünen Murmel. Was sie damit gewählt haben, wissen sie noch nicht.
 
@@ -11,49 +11,63 @@
 ### Phase 1: die Jagd nach den Murmeln
 - **Fünf Farben.** Jeder Ersti bekommt eine bunte Murmel. Viele haben also dieselbe Farbe und nützen einander nichts.
 - **Ziel:** mit **drei Murmeln in drei verschiedenen Farben** bei der großen Arena auftauchen, spätestens am Mittag des nächsten Tages. Das ist die einzige Siegbedingung.
-- **Start:** am Morgen des Turniertags, mit je zehn Minuten Versatz, irgendwohin auf die Insel: Campus, Stadt, Hafen, Wildnis, auch der Vulkan. Dort bezieht man Stellung oder versteckt sich.
-- **Duelle unter Erstis:** immer um gleich viele Murmeln auf beiden Seiten. Vorher muss genau geklärt sein, welche Farbe jede Seite setzt.
+- **Start:** am Morgen des Turniertags, irgendwohin auf die Insel: Campus, Stadt, Hafen, Wildnis, auch der Vulkan. Dort bezieht man Stellung oder versteckt sich. Alle mit **derselben Farbe starten zusammen**, versetzt zu den anderen Farben und von mehreren Startpunkten, damit es insgesamt schnell geht (einzeln im Zehn-Minuten-Takt wären es über sechs Stunden). Die **Jäger starten zuletzt**.
+- **Duelle unter Erstis:** eins gegen eins, immer um gleich viele Murmeln auf beiden Seiten. Vorher muss genau geklärt sein, welche Farbe jede Seite setzt.
 - **Ablehnen ist erlaubt.** Ausnahme: Wer den anderen beim Herausfordern **berührt**, dem darf er nicht ablehnen. Daraus entsteht die echte körperliche Jagd.
-- **Stehlen** von Murmeln ist ausdrücklich erlaubt.
+- **Schonfrist:** In den zehn Minuten nach einem Duell darf niemand die Beteiligten durch Berühren zwingen. Jäger haben selbst keine Schonfrist.
+- **Raus ist, wer nach einer Niederlage null Murmeln übrig hat,** auch gegen einen anderen Ersti.
+- **Eine Murmel muss man immer bei sich tragen.** Weitere darf man verstecken oder vergraben, es hilft nur nicht: Wer die letzte bei sich verliert, ist trotzdem sofort raus.
+- **Stehlen, Verschenken und Tauschen** sind ausdrücklich erlaubt, Tauschen auch gegen Geld.
 - **Verboten** sind Gewalt, Drohungen und Ähnliches: Ausschluss, eventuell mit Akteneintrag.
 
-### Die Jäger: das Battle Team
-- Jeder Jäger trägt **fünf Murmeln**, eine in jeder Farbe, und spielt immer **alles oder nichts**.
-- Sie fordern jeden, den sie sehen, und jagen Leute, die ablehnen, zu Fuß. Jeder auf seine Weise: Dom mit Fallen, Saoirse rennend oder schwimmend und mit manischem Lachen.
-- **Wer gegen einen Jäger verliert,** verliert alle Murmeln und scheidet aus.
-- **Wer einen Jäger schlägt,** bekommt alle fünf Murmeln und nimmt ihn aus dem Turnier: Er jagt nicht weiter und fehlt in Phase 2.
+### Wer ausscheidet
+- verlässt das Gelände sofort,
+- fordert niemanden mehr heraus,
+- nimmt keine Murmeln an sich,
+- sagt niemandem, was er gesehen hat.
+
+### Die Jäger: das Battle Team ohne Lilia
+- **Lilia spielt nicht mit.** Sie will den Kleinen zusehen, wer etwas taugt, und dann gegen die Besten spielen.
+- Jeder Jäger trägt **fünf Murmeln**, eine in jeder Farbe, und spielt immer **alles oder nichts**. Er darf nie ablehnen.
+- Sie fordern jeden, den sie sehen, und jagen Leute, die ablehnen, zu Fuß. Jeder auf seine Weise und in seinem Revier. Vor der Arena lauern sie nicht:
+  - **Saoirse:** am Wasser, rennend oder schwimmend, mit manischem Lachen.
+  - **Dom:** im Wald, mit Fallen.
+  - **Willas:** am Vulkan, überblickt von oben alles und sucht sich Beute.
+  - **Kenji:** in der Stadt.
+  - **Priya:** noch offen.
+- **Wer gegen einen Jäger verliert,** scheidet aus. Seine Murmeln nimmt der Jäger nicht mit, **sie bleiben am Ort des Duells liegen** und sind damit noch im Spiel. Das wird vorher **nicht** erklärt. Man kann es beobachten oder, wie Leona, herleiten.
+- **Wer gegen einen Jäger gewinnt,** bekommt dessen fünf Murmeln und nimmt ihn aus dem Turnier: Er jagt nicht weiter und fehlt in Phase 2.
 - Fünf Murmeln reichen theoretisch, um sich **und einen Zweiten** in den Turnierbaum zu bringen. Das soll Diplomatie und gemeinsame Hinterhalte auslösen.
-- All das wird vorher deutlich angesagt. Manche Figuren setzen darum von Anfang an auf Verstecken und Heimlichkeit.
+- Bis auf die liegen gebliebenen Murmeln wird all das vorher deutlich angesagt. Manche Figuren setzen darum von Anfang an auf Verstecken und Heimlichkeit.
 
 ### Plätze und Ende
 - Höchstens **16 Plätze**, minus einen für jeden Jäger, der noch im Turnier ist.
 - Sind alle Plätze belegt, endet die Phase sofort mit einer großen Ansage. Alle unbesiegten Jäger rücken automatisch in Phase 2 auf.
+- Sind es am Ende zu wenige, bleibt es dabei. Dann gibt es Byes.
 - Die Jäger gehen selbstverständlich davon aus, dass sie alle weiterkommen.
+
+### Figuren
+- Nathan, Dexter, Inya und Baylee laufen **nicht** von Anfang an zusammen herum. Alle starten getrennt.
+- **Inya** würde einer Gruppenstrategie niemals zustimmen.
+- **Leona** merkt, dass Folge 3 die Generalprobe war: drei Murmeln in drei Farben auf der Insel finden.
 
 ## 2 · Steht schon in den Folgen
 - **38 Erstis** (Rowan gibt es in der Serie nicht, Dexter ist dabei), Teilnahme für alle, ohne Anmeldung (Folge 1).
 - **Fünf Jäger:** Priya, Kenji, Saoirse, Willas, Dom („Thirty-eight first-years, five gatekeepers“, Folge 1; „Thirty-eight of us. Five of them“, Folge 2). Dom erwartet, dass zwei Erstis durchkommen („That is the generous figure“).
-- **Lilia spielt nicht mit:** Der Sieger tritt in der Arena gegen sie an. Erstis im Finale kommen ins Battle Team, beide (Folge 1).
+- Der Sieger tritt in der Arena gegen Lilia an. Erstis im Finale kommen ins Battle Team, beide (Folge 1).
 - Lilia hat ein Auge auf Georgie, die amtierende Meisterin unter 16. Trixie steht auf Platz 26 (Folge 1).
 - Die drei Murmeln aus Folge 3 sind rot, blau und mintgrün.
 
 ## 3 · Nachgerechnet
 - **Plätze:** 16 − 5 = **11** für Erstis, solange kein Jäger fällt. Jeder besiegte Jäger öffnet einen weiteren.
-- **Murmeln:** 38 bei den Erstis, 25 bei den Jägern, zusammen 63. Farben bei den Erstis: 8/8/8/7/7.
-- **Die Grenze liegt bei fünf Opfern:** Elf Plätze brauchen 33 der 38 Erstis-Murmeln. Nehmen die Jäger mehr als fünf davon aus dem Spiel, lassen sich die Plätze nicht mehr füllen, ohne einen Jäger zu schlagen.
-- **Nach einem Sieg über einen Jäger:** 1 eigene + 5 gewonnene = 6 Murmeln, das sind genau zwei Plätze. Zu dritt sind es 8, eine zu wenig für drei Plätze. **Zu viert sind es 9, also drei Plätze für vier Leute.** (Das klappt nur, wenn von keiner Farbe mehr als drei dabei sind.)
-- **Startzeit:** 38 Erstis einzeln im Zehn-Minuten-Takt dauern gut sechs Stunden.
+- **Murmeln:** 38 bei den Erstis (Farben 8/8/8/7/7), 25 bei den Jägern, zusammen 63.
+- **Elf Plätze brauchen 33 der 38 Erstis-Murmeln.** Fünf Murmeln Luft: Liegt mehr als das unentdeckt herum, ist vergraben oder wird gehortet, werden ohne einen besiegten Jäger nicht alle Plätze voll.
+- **Nach einem Sieg über einen Jäger:** 1 eigene + 5 gewonnene = 6 Murmeln, genau zwei Plätze. Zu dritt sind es 8, eine zu wenig für drei Plätze.
+- **Hinterhalt zu zweit:** Wer den Jäger zuerst fordert und verliert, ist endgültig raus und darf auch nicht erzählen, was er gesehen hat. Der Zweite muss also heimlich **zusehen**, wenn ihm das Opfer etwas nützen soll. Dafür liegt danach die Murmel des Ersten da.
 
-## 4 · Vorschläge und offene Fragen (nicht festgelegt)
-1. **Start in Wellen:** alle zehn Minuten fünf Leute, je eine Farbe. Acht Wellen, gut eine Stunde. Danach das Signal, und die Jäger starten als Letzte.
-2. **Belagerung der Arena:** Ohne Regel warten die Jäger am besten einfach vor dem Tor. Vorschlag: Jäger dürfen nicht auf den Vorplatz, Erstis schon.
-3. **Murmeln der Besiegten:** Was gewinnt, wer einen Jäger schlägt, der schon Beute hat? Vorschlag: seine ganze Beute. Je erfolgreicher ein Jäger, desto wertvoller ist er.
-4. **Null Murmeln nach einem Duell unter Erstis:** draußen oder nicht? Vorschlag: noch drin. Man kann nicht mehr herausfordern, aber stehlen, helfen und beschenkt werden. Endgültig raus ist man nur durch einen Jäger.
-5. **Verstecken von Murmeln:** Vorschlag: Murmeln trägt man immer bei sich. Sonst vergräbt man zwei und riskiert nur eine.
-6. **Schonfrist nach einem Duell:** Vorschlag: zehn Minuten, in denen niemand den anderen durch Berühren zwingen darf. Sonst warten die Nächsten schon hinter dem Busch.
-7. **Farben nach einer Berührung:** Vorschlag: Jeder nennt die Farbe, die er vom anderen haben will.
-8. **Hinterhalte gegen Jäger:** Ein Duell bleibt eins gegen eins. Vorschlag: Jäger dürfen nie ablehnen und haben keine Schonfrist. Der Erste opfert sich und deckt das Deck auf, der Zweite nutzt es.
-9. **Verschenken, tauschen, verkaufen:** Verschenken muss erlaubt sein, sonst funktionieren Bündnisse nicht. Offen ist, ob Geld verboten ist.
-10. **Wer drin ist, bleibt drin:** Überzählige Murmeln muss man vor dem Tor verteilen.
-11. **Übertragung:** Bex' Stream zeigt den Stand (freie Plätze, gefallene Jäger) und ersetzt lange Erklärungen. Vorschlag: Bilder nur mit Verzögerung, damit er keine Verstecke verrät.
-12. **Bezug zu Folge 3:** Drei Murmeln in drei Farben auf der Insel finden, genau das haben die Erstis dort schon getan. Die Suche war die Generalprobe.
+## 4 · Offen (nicht festgelegt)
+1. **Priyas Revier.** Vorschlag: der Campus. Sie versteckt sich nicht und stellt keine Fallen, sie kommt offen auf einen zu.
+2. **Letzte Murmel gestohlen oder verschenkt:** raus wie nach einer Niederlage, oder noch im Spiel? Vorschlag: raus. Dann ist Stehlen eine echte Waffe und Verschenken ein echtes Opfer.
+3. **Farben nach einer Berührung:** Vorschlag: Jeder nennt die Farbe, die er vom anderen haben will.
+4. **Wer die Arena erreicht hat, bleibt drin,** überzählige Murmeln muss man vorher verteilen (Vorschlag).
+5. **Bex' Stream** zeigt den Stand (freie Plätze, gefallene Jäger) und ersetzt lange Erklärungen (Vorschlag). Bilder nur mit Verzögerung, damit er keine Verstecke verrät.
