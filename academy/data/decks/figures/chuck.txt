@@ -1,9 +1,9 @@
 === PIXEL PARTIES DECK ===
-Name: Cute Biseria
+Name: Kaboom's Toy Box
 
 == HEROES ==
-Barker, the Monster Tamer
 Cute Princess Mary
+Chuck, the Crazy Veteran
 Kazena, the Storming Rebel
 
 == MAIN DECK ==

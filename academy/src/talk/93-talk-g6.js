@@ -140,7 +140,7 @@ if (typeof DATA !== "undefined") {
     lucas: P("Lucas Brennan", "Lucas", "Bamboo Warrior", ["Cute Nerd Magenta", "Xiong, the Bamboo Guardian", "Nicolas, the Hidden Alchemist"]),
     tariq: P("Tariq Aziz", "Tariq", "Grand Rebellion!", ["Johanna, Crusader of Light", "Champion, the Stormbringer", "Cute Nerd Magenta"]),
     brant: P("Brant Kessler", "Brant", "Pyre", ["Rakah, the Loan Shark", "Serket, Dread of the Desert", "Calamitusk, the Chaorc War Chief"]),
-    chuck: P("Chuck Kaboom", "Chuck", "Cute Biseria", ["Barker, the Monster Tamer", "Cute Princess Mary", "Kazena, the Storming Rebel"]),
+    chuck: P("Chuck Kaboom", "Chuck", "Kaboom's Toy Box", ["Cute Princess Mary", "Chuck, the Crazy Veteran", "Kazena, the Storming Rebel"]),
   };
   if (DATA.people) for (const [k, v] of Object.entries(add)) if (!DATA.people[k]) DATA.people[k] = v;
   Object.assign(DATA.alias = DATA.alias || {}, Object.assign({

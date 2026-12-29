@@ -60,7 +60,7 @@
 //   CHUCK — kann als Gegner duelliert werden, aber NICHT an Tag 1 (weder auf der Fähre noch in der Reihe). Erste geeignete
 //     Stelle: The Founder's Story Hour in seiner Werkstatt (Tag 15, danach fast jeden Montag 15:00–16:45, „games against the
 //     Founder“), später auch auf Einladung (chuck_e2). Nur zum Spaß oder um einen albernen Einsatz, nie um etwas Echtes.
-//     Deck „Cute Biseria“ (decks.DECKS.chuck; Gist, Typen, Profil und Situationen dort beschreiben noch den alten Alpha-Stapel).
+//     Deck „Kaboom's Toy Box“ (decks.DECKS.chuck; bis 29.12.2026 „Cute Biseria“ mit Barker): mittlerer Hero ist er selbst, Chuck, the Crazy Veteran.
 //   BRANDEN & GEORGIE — einseitige Rivalität (Nebenstrang vom Autor freigegeben; NUR mit Georgie, nie mit Rowan — Rowans Rivale
 //     ist Magnus; Rowan ist Zeuge und Freund in Brandens Ecke): Branden (zehn, Spectral) war zweimal
 //     nationaler Meister „ten and under“; ab nächstem Jahr muss er in der U16 spielen, der Kategorie, die Georgie (vierzehn) komplett

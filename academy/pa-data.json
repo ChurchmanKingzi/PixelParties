@@ -538,7 +538,7 @@
      "wren",
      "inya"
     ],
-    "gm": "First chance to meet Chuck up close. He tells a story 'from when I knew them' with total conviction; plays anyone who asks against his deck, Cute Biseria (decks.DECKS.chuck), for nothing or a silly ante. This is the first point in the campaign at which Rowan can duel him. Inya sits at the back pretending to be an ordinary fan and he pretends not to know her — badly, both of them. The oldest sketches on the wall are worth a look. Recurs most Mondays.",
+    "gm": "First chance to meet Chuck up close. He tells a story 'from when I knew them' with total conviction; plays anyone who asks against his deck, Kaboom's Toy Box (decks.DECKS.chuck), for nothing or a silly ante. This is the first point in the campaign at which Rowan can duel him. Inya sits at the back pretending to be an ordinary fan and he pretends not to know her — badly, both of them. The oldest sketches on the wall are worth a look. Recurs most Mondays.",
     "kind": "social"
    },
    {
@@ -12097,7 +12097,7 @@
     "dorm": null,
     "room": "A hammock in his workshop",
     "romance": false,
-    "deck": "Cute Biseria (cute Creatures under Barker, Cute Princess Mary and Kazena, with an Embodiment of Biseria at the end)",
+    "deck": "Kaboom's Toy Box (cute Creatures under Cute Princess Mary, Kazena and his own card, Chuck, the Crazy Veteran, with an Embodiment of Biseria at the end)",
     "look": "Wiry, sun-browned and bald, with a liver spot on his crown, a fringe of white hair at the temples, bushy white eyebrows over small bright eyes, and a huge white mustache that runs into a short white beard and parts when he laughs, which is often. An olive-green field jacket that has been to sea more often than most sailors, dark trousers and oxblood shoes — the loud floral shirts come out for warm days and grand occasions — and a mug of coffee in his fist. His hands are a sailor's hands: scarred, quick, never still, and one of them is usually up in the air in the middle of a story.",
     "voice": "Big, warm and wandering: he starts in the middle of a story, loses the thread on purpose and arrives somewhere better. A showman's volume, a sailor's plain words, and a habit of answering a different question from the one asked. When he is serious the voice drops by half and the sentences get short. RARE habit (once in a scene at most; most scenes go without it): a first-person memory of something that only ever happened on a card.",
     "lines": [
@@ -12326,7 +12326,7 @@
     },
     "duel": {
      "skill": 6,
-     "style": "Plays Cute Biseria (decks.DECKS.chuck): a toy box of Cute Creatures that looks harmless and is not, played with a frightening instinct and a story between turns. Never plays for stakes; a silly ante (a biscuit, a story told back) is the most he will accept.",
+     "style": "Plays Kaboom's Toy Box (decks.DECKS.chuck): a toy box of Cute Creatures that looks harmless and is not, played with a frightening instinct and a story between turns. Never plays for stakes; a silly ante (a biscuit, a story told back) is the most he will accept.",
      "tilt": "Any formal ante. The moment a duel is 'for something' he plays like a man holding hot coals and usually concedes.",
      "available": "NOT on Day 1 (he is neither on the ferry nor on the row). First suitable place: The Founder's Story Hour in his workshop (Day 15, then most Mondays 15:00–16:45, 'games against the Founder'); later also on invitation to the workshop (chuck_e2). Casual games only."
     },
@@ -50030,11 +50030,11 @@
     }
    },
    "chuck": {
-    "name": "Cute Biseria",
+    "name": "Kaboom's Toy Box",
     "owner": "chuck",
     "heroes": [
-     "Barker, the Monster Tamer",
      "Cute Princess Mary",
+     "Chuck, the Crazy Veteran",
      "Kazena, the Storming Rebel"
     ],
     "main": [
@@ -50118,7 +50118,7 @@
      ]
     ],
     "types": {
-     "Barker, the Monster Tamer": "Hero",
+     "Chuck, the Crazy Veteran": "Hero",
      "Cute Princess Mary": "Hero",
      "Kazena, the Storming Rebel": "Hero",
      "Beer": "Artifact",
@@ -50145,7 +50145,7 @@
      "Cute Princess Mary": "A frail little princess who can summon Cute Creatures of any level, but no other Creatures. In this deck that means a Cute Hydra from her very first turn.",
      "Cute Hydra": "Chuck discards two or more cards when it arrives and it gets that many heads plus one; once per turn it hits as many different targets as it has heads. When defeated it is deleted, and if he still controls a Hero who can summon it and holds three cards, it comes straight back.",
      "Kazena, the Storming Rebel": "Once per turn draws Chuck back up to seven cards; after that he cannot draw or add cards to his hand that turn.",
-     "Barker, the Monster Tamer": "At the start of his first turn he places a level-one-or-lower Creature from hand or deck into his row for free; Training lets him stack Summoning Magic quickly.",
+     "Chuck, the Crazy Veteran": "Chuck put himself on a card: only 150 health, but he takes no damage as long as another of his Heroes can still be hurt. Training lets him stack Summoning Magic quickly.",
      "Embodiment of Biseria": "A level-nine giant whose level in hand drops by the original levels of every other Creature on the board. Cannot be frozen; once per turn it deals 300 damage to one target or freezes all your Creatures.",
      "Cute Crown": "Equipment: once per turn its Hero may summon a Cute Creature from hand as an additional Action, but may then summon only Cute Creatures. Mary loses nothing by wearing it.",
      "Cute Cheese": "Searches any Creature, once per turn.",
@@ -50160,9 +50160,9 @@
      "Leadership": "Shuffles cards from hand back into the deck for new ones.",
      "Golden Bananas": "Twelve gold; with Treasure Chest it pays for the Crown and the Ankh."
     },
-    "plan": "Chuck's toy box holds one very serious toy. Cute Princess Mary summons the Cute Hydra on her first turn whatever its level; Chuck discards cards into it for heads, and every turn each head hits a different target. Kazena draws him back up to seven, Cute Cheese finds more Hydras, and gold from Treasure Chest and Golden Bananas buys a Cute Crown so Mary can summon a second one as an extra Action. A defeated Hydra is deleted and, while Mary stands and he holds three cards, comes straight back; later Barker brings down a cheap Embodiment of Biseria. The weak spot is Mary: very little health, and the only reason anything comes back.",
+    "plan": "Chuck's toy box holds one very serious toy. Cute Princess Mary summons the Cute Hydra on her first turn whatever its level; Chuck discards cards into it for heads, and every turn each head hits a different target. Kazena draws him back up to seven, Cute Cheese finds more Hydras, and gold from Treasure Chest and Golden Bananas buys a Cute Crown so Mary can summon a second one as an extra Action. A defeated Hydra is deleted and, while Mary stands and he holds three cards, comes straight back; later Chuck himself, the Hero nobody can hit, brings down a cheap Embodiment of Biseria. The weak spot is Mary: very little health, and the only reason anything comes back.",
     "looks": {
-     "early": "A free Harpyformer Choir in Barker's row, a three-headed Cute Hydra on Mary's first turn, Kazena drawing Chuck straight back up to seven.",
+     "early": "A free Harpyformer Choir in Chuck's own row, a three-headed Cute Hydra on Mary's first turn, Kazena drawing Chuck straight back up to seven.",
      "mid": "Two Hydras under a Cute Crown, heads nibbling at every Hero you have, a face-down card waiting for you to draw; Chuck calls each Hydra by name.",
      "late": "An Embodiment of Biseria that cost next to nothing, a Hydra that will not stay dead, and little Mary still standing, which is why."
     },
@@ -50192,14 +50192,14 @@
       "best": "RUSH",
       "good": "CONTROL",
       "trap": "DISRUPT",
-      "tell": "Mary has fallen; a Hydra that dies now stays dead, and Barker and Kazena stand in the open.",
-      "why": "Nothing returns any more and his Heroes were never protected; only a Golden Ankh or a Resuscitation Potion brings Mary back, so finish before he draws one."
+      "tell": "Mary has fallen; a Hydra that dies now stays dead, and Kazena stands in the open; Chuck himself still cannot be hurt while she can.",
+      "why": "Nothing returns any more. Kazena has to go first, then nothing protects Chuck either; only a Golden Ankh or a Resuscitation Potion brings Mary back, so finish before he draws one."
      }
     },
     "situations": {
      "opening": [
       {
-       "board": "Barker opens with a free Harpyformer Choir; Mary summons a Cute Hydra on the very first turn and Chuck discards two cards to give it three heads.",
+       "board": "Chuck opens with a free Harpyformer Choir; Mary summons a Cute Hydra on the very first turn and Chuck discards two cards to give it three heads.",
        "options": [
         {
          "stance": "DISRUPT",
@@ -50305,7 +50305,7 @@
      ],
      "crisis": [
       {
-       "board": "With two Hydras out Embodiment of Biseria drops to level one in Chuck's hand; Barker summons it and it shoots 300 at your Storm caster.",
+       "board": "With two Hydras out Embodiment of Biseria drops to level one in Chuck's hand; the Crazy Veteran summons it and it shoots 300 at your Storm caster.",
        "options": [
         {
          "stance": "BALANCE",
@@ -50362,7 +50362,7 @@
        "options": [
         {
          "stance": "RUSH",
-         "text": "Everything at Barker and Kazena"
+         "text": "Everything at Kazena, then at Chuck"
         },
         {
          "stance": "CONTROL",

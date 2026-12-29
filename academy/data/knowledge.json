@@ -851,7 +851,7 @@
   "chuck_deck": {
    "who": "chuck",
    "cat": "deck",
-   "text": "Plays Cute Biseria (cute Creatures under Barker, Cute Princess Mary and Kazena, with an Embodiment of Biseria at the end).",
+   "text": "Plays Kaboom's Toy Box (cute Creatures under Cute Princess Mary, Kazena and his own card, Chuck, the Crazy Veteran, with an Embodiment of Biseria at the end).",
    "deep": false,
    "how": "Deck talk (flag deck_known_chuck).",
    "sources": []
