@@ -60,6 +60,8 @@
 //    rutschen(engine, pi, { phase, offen }) → { instId, heroIdx } | undefined
 //                                       Nächste Bewegung der Slippery Creatures (Zugbeginn, Slippery Ice): welche
 //                                       Creature in welche Spalte (`_slippery-shared.js`, vor der MCTS-Wahl).
+//    jokerPlatz(engine, pi, { cardName, heroIdx, kandidaten }) → Kandidat | undefined
+//                                       Welche Ability verstärkt eine Joker-Ability (Performance) auf diesem Helden? (`resolveAbilityPlace`)
 //    gerryAntwort(engine, pi, promptData)
 //                                       Antwort auf einen per Gerrymander umgeleiteten Prompt (wir wählen
 //                                       FÜR den Gegner), vor dem `cpuGerrymanderResponse` der Karte.
@@ -126,6 +128,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-opferdemons'),
   require('./_leitplanke-loyals'),
   require('./_leitplanke-skeletons'),
+  require('./_leitplanke-divinity'),
 ];
 
 let _abschalter = null;
@@ -236,6 +239,18 @@ function abwurfWert(engine, pi, cardName, promptData) {
   return summe;
 }
 
+/** Stapel, auf den eine Joker-Ability (Performance) bei diesem Helden gehört: einer der `kandidaten` ({ zoneSlot, supportSlot }) oder `undefined`. */
+function jokerPlatz(engine, pi, info) {
+  for (const lp of aktive(engine, pi)) {
+    if (typeof lp.jokerPlatz !== 'function') continue;
+    try {
+      const k = lp.jokerPlatz(engine, pi, info);
+      if (k && info.kandidaten.includes(k)) return k;
+    } catch (err) { console.error(`[leitplanke ${lp.name}] jokerPlatz:`, err.message); }
+  }
+  return undefined;
+}
+
 /** Korrigierte Zielwahl einer Leitplanke, sonst `undefined` (Wahl bleibt). */
 function zielAnpassen(engine, pi, payload, picked) {
   for (const lp of aktive(engine, pi)) {
@@ -297,4 +312,4 @@ function rutschen(engine, pi, info) {
   return undefined;
 }
 
-module.exports = { rutschen, aktive, antwort, mulligan, gerryAntwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };
+module.exports = { jokerPlatz, rutschen, aktive, antwort, mulligan, gerryAntwort, beansprucht, veto, vorrang, handwert, ziel, abwurfWert, zielAnpassen, bewertung, LEITPLANKEN };

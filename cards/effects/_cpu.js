@@ -6403,7 +6403,7 @@ function resolveAbilityPlace(engine, pi, hi, cardName) {
       }
     }
     if (!candidates.length) return null;
-    if (script.isWildcardAbility) return besterJokerStapel(engine, pi, hi, cardName, candidates) || candidates[0];
+    if (script.isWildcardAbility) return Leitplanken.jokerPlatz(engine, pi, { cardName, heroIdx: hi, kandidaten: candidates }) || besterJokerStapel(engine, pi, hi, cardName, candidates) || candidates[0];
     return candidates[Math.floor(Math.random() * candidates.length)];
   }
 
