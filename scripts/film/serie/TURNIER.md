@@ -12,11 +12,11 @@
 - **Fünf Farben.** Jeder Ersti bekommt eine bunte Murmel. Viele haben also dieselbe Farbe und nützen einander nichts.
 - **Ziel:** mit **drei Murmeln in drei verschiedenen Farben** bei der großen Arena auftauchen, spätestens am Mittag des nächsten Tages. Das ist die einzige Siegbedingung.
 - **Start:** am Morgen des Turniertags, irgendwohin auf die Insel: Campus, Stadt, Hafen, Wildnis, auch der Vulkan. Dort bezieht man Stellung oder versteckt sich. Alle mit **derselben Farbe starten zusammen**, versetzt zu den anderen Farben und von mehreren Startpunkten, damit es insgesamt schnell geht (einzeln im Zehn-Minuten-Takt wären es über sechs Stunden). Die **Jäger starten zuletzt**.
-- **Duelle unter Erstis:** eins gegen eins, immer um gleich viele Murmeln auf beiden Seiten. Vorher muss genau geklärt sein, welche Farbe jede Seite setzt.
+- **Duelle unter Erstis:** eins gegen eins, immer um gleich viele Murmeln auf beiden Seiten. Vorher nennt jeder die Farben, **die er bei sich trägt**. Hat einer nichts, was der andere braucht, kommt kein Duell zustande. Sonst sagt jeder, welche Farbe er vom anderen haben will.
 - **Ablehnen ist erlaubt.** Ausnahme: Wer den anderen beim Herausfordern **berührt**, dem darf er nicht ablehnen. Daraus entsteht die echte körperliche Jagd.
-- **Schonfrist:** In den zehn Minuten nach einem Duell darf niemand die Beteiligten durch Berühren zwingen. Jäger haben selbst keine Schonfrist.
-- **Raus ist, wer nach einer Niederlage null Murmeln übrig hat,** auch gegen einen anderen Ersti.
-- **Eine Murmel muss man immer bei sich tragen.** Weitere darf man verstecken oder vergraben, es hilft nur nicht: Wer die letzte bei sich verliert, ist trotzdem sofort raus.
+- **Schonfrist:** In den zehn Minuten nach einem Duell darf **kein anderer Ersti** die Beteiligten durch Berühren zwingen. **Vor Jägern schützt sie nicht**, und Jäger haben selbst keine. Sonst könnten zwei Leute alle zehn Minuten eine Scheinpartie spielen und wären dauerhaft geschützt. Clevere Figuren wie Gideon dürfen genau das glauben und versuchen, bis ihnen Dom freundlich auf die Schulter klopft.
+- **Raus ist, wer null Murmeln übrig hat:** nach einer Niederlage, auch gegen einen anderen Ersti, und ebenso, wenn ihm die letzte gestohlen wird oder er sie verschenkt.
+- **Eine Murmel muss man immer bei sich tragen.** Weitere darf man verstecken oder vergraben. Das kann nützen, weil man nur nennen muss, was man bei sich trägt. Es rettet aber nicht: Wer die letzte bei sich verliert, ist sofort raus.
 - **Stehlen, Verschenken und Tauschen** sind ausdrücklich erlaubt, Tauschen auch gegen Geld.
 - **Verboten** sind Gewalt, Drohungen und Ähnliches: Ausschluss, eventuell mit Akteneintrag.
 
@@ -34,7 +34,7 @@
   - **Dom:** im Wald, mit Fallen.
   - **Willas:** am Vulkan, überblickt von oben alles und sucht sich Beute.
   - **Kenji:** in der Stadt.
-  - **Priya:** noch offen.
+  - **Priya:** auf dem Campus. Sehr offen, sehr korrekt. Als Einzige *rennt* sie nie, dafür hat sie sich **alle Schlüssel** besorgt und kann jede Tür öffnen.
 - **Wer gegen einen Jäger verliert,** scheidet aus. Seine Murmeln nimmt der Jäger nicht mit, **sie bleiben am Ort des Duells liegen** und sind damit noch im Spiel. Das wird vorher **nicht** erklärt. Man kann es beobachten oder, wie Leona, herleiten.
 - **Wer gegen einen Jäger gewinnt,** bekommt dessen fünf Murmeln und nimmt ihn aus dem Turnier: Er jagt nicht weiter und fehlt in Phase 2.
 - Fünf Murmeln reichen theoretisch, um sich **und einen Zweiten** in den Turnierbaum zu bringen. Das soll Diplomatie und gemeinsame Hinterhalte auslösen.
@@ -66,8 +66,12 @@
 - **Hinterhalt zu zweit:** Wer den Jäger zuerst fordert und verliert, ist endgültig raus und darf auch nicht erzählen, was er gesehen hat. Der Zweite muss also heimlich **zusehen**, wenn ihm das Opfer etwas nützen soll. Dafür liegt danach die Murmel des Ersten da.
 
 ## 4 · Offen (nicht festgelegt)
-1. **Priyas Revier.** Vorschlag: der Campus. Sie versteckt sich nicht und stellt keine Fallen, sie kommt offen auf einen zu.
-2. **Letzte Murmel gestohlen oder verschenkt:** raus wie nach einer Niederlage, oder noch im Spiel? Vorschlag: raus. Dann ist Stehlen eine echte Waffe und Verschenken ein echtes Opfer.
-3. **Farben nach einer Berührung:** Vorschlag: Jeder nennt die Farbe, die er vom anderen haben will.
-4. **Wer die Arena erreicht hat, bleibt drin,** überzählige Murmeln muss man vorher verteilen (Vorschlag).
-5. **Bex' Stream** zeigt den Stand (freie Plätze, gefallene Jäger) und ersetzt lange Erklärungen (Vorschlag). Bilder nur mit Verzögerung, damit er keine Verstecke verrät.
+1. **Wer die Arena erreicht hat, bleibt drin,** überzählige Murmeln muss man vorher verteilen (Vorschlag).
+2. **Bex' Stream** zeigt den Stand (freie Plätze, gefallene Jäger) und ersetzt lange Erklärungen (Vorschlag). Bilder nur mit Verzögerung, damit er keine Verstecke verrät.
+
+## 5 · Schreibregeln der Serie (Spielgestalter, gesammelt)
+- **Zeit nehmen.** Eine Folge ist so lang, wie sie sein muss. Spielzüge werden in der Rolle erklärt.
+- **Figuren gehen auf das Geschehen und aufeinander ein,** auch Randfiguren. Kein Satz, der nur den Beruf oder das Hobby abruft (Rafa ist nicht „der Koch-Typ“ und fragt nicht mitten im Streit nach dem Essen). Charakter*eigenschaften* zeigen.
+- Bis zum Turnier soll der Zuschauer viele der 38 schon „kennen“.
+- Szenen gehen nahtlos ineinander über. Figuren sind durchgehend da, sehen den Sprecher an, kommen und gehen sichtbar.
+- Keine Geheimnisse aus der Kampagne nebenbei verraten.
