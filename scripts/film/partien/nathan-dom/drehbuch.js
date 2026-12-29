@@ -299,7 +299,6 @@ function* urteil() {
   fokus('nathan'); yield 1700; decke(1, 1100); yield 1500; ruhe(); FOKUS = null;
 }
 // ── 6 · Danach: Abendlicht, die meisten sind schon zum Essen gegangen ──
-const PUD = (() => { const Z = ['...kkkkk...', '..kcCCCdk..', '..kcCCddk..', '.kyCyyCook.', '.kyyyyyook.', '.kyyyyyook.', 'kwwwwwwwwWk', '.kWWWWWWWk.', '..kkkkkkk..'], F = { k: '#27180c', c: '#ca874e', C: '#aa5300', d: '#6e4421', y: '#fbe181', o: '#d1a148', w: '#ffffff', W: '#a5b0c0' }, k = document.createElement('canvas'); k.width = 11; k.height = 9; const c = k.getContext('2d'); Z.forEach((z, y) => [...z].forEach((q, x) => { if (F[q]) { c.fillStyle = F[q]; c.fillRect(x, y, 1, 1); } })); return k; })();
 // Was jemand trägt: folgt seinem Träger, `hoehe` = Unterkante über den Füßen in Figurenpixeln, `dx` = Versatz je Blickrichtung (an der vorderen Hand)
 const HAND = { nathan: { 0: -6, 1: 5, 2: 3, 6: -5, 7: -6 }, baylee: { 0: -6, 1: 9, 2: 6 } };
 const traegt = (bild, id, hoehe, dx = null) => { const q = { bild, wer: id, hoehe, dx, x: 0, y: 0, s: 1, mal: c => { if (!q.wer) return; const f = fig_(q.wer); if (!f) return; const v = sicht(f), k = v.s; q.x = f.x; q.y = f.y + .2; c.imageSmoothingEnabled = false; c.drawImage(q.bild, Math.round(v.x + (q.dx == null ? HAND[q.wer][f.r] || 0 : q.dx) * k - q.bild.width / 2 * k), Math.round(v.y - v.h - (q.hoehe + q.bild.height) * k), q.bild.width * k, q.bild.height * k); } }; return q; };
