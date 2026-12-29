@@ -124,6 +124,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-slippery'),
   require('./_leitplanke-soulshards'),
   require('./_leitplanke-opferdemons'),
+  require('./_leitplanke-loyals'),
 ];
 
 let _abschalter = null;
