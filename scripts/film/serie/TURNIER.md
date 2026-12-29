@@ -41,7 +41,7 @@
 - **Plätze:** 16 − 5 = **11** für Erstis, solange kein Jäger fällt. Jeder besiegte Jäger öffnet einen weiteren.
 - **Murmeln:** 38 bei den Erstis, 25 bei den Jägern, zusammen 63. Farben bei den Erstis: 8/8/8/7/7.
 - **Die Grenze liegt bei fünf Opfern:** Elf Plätze brauchen 33 der 38 Erstis-Murmeln. Nehmen die Jäger mehr als fünf davon aus dem Spiel, lassen sich die Plätze nicht mehr füllen, ohne einen Jäger zu schlagen.
-- **Nach einem Sieg über einen Jäger:** 1 eigene + 5 gewonnene = 6 Murmeln, das sind genau zwei Plätze. Zu dritt sind es 8, eine zu wenig für drei Plätze. **Zu viert sind es 9, also drei Plätze für vier Leute.**
+- **Nach einem Sieg über einen Jäger:** 1 eigene + 5 gewonnene = 6 Murmeln, das sind genau zwei Plätze. Zu dritt sind es 8, eine zu wenig für drei Plätze. **Zu viert sind es 9, also drei Plätze für vier Leute.** (Das klappt nur, wenn von keiner Farbe mehr als drei dabei sind.)
 - **Startzeit:** 38 Erstis einzeln im Zehn-Minuten-Takt dauern gut sechs Stunden.
 
 ## 4 · Vorschläge und offene Fragen (nicht festgelegt)
