@@ -75,3 +75,4 @@
 - Bis zum Turnier soll der Zuschauer viele der 38 schon „kennen“.
 - Szenen gehen nahtlos ineinander über. Figuren sind durchgehend da, sehen den Sprecher an, kommen und gehen sichtbar.
 - Keine Geheimnisse aus der Kampagne nebenbei verraten.
+- **Vorstellungskarten** (`mitglied` in `buehne/serie.js`: Figur, Name, kleiner Titel, Deck, mittlerer Hero als schwarze Silhouette) bekommt jede Figur, die in einer Folge erstmals einen eigenen Moment hat, auch wenn sie früher schon etwas gesagt hat. Nur einmal je Figur. Bisher: Battle Team, Trixie, Magnus, Gideon, Livvie, Freya, Noor, Nathan, Dexter, Marit, Inya, Tomi, Rana, Dom, Chuck (Folgen 1–3); Viktor, Fiona, Tobias, Mikoto, Ed, Anni, Dmitri, Teobalt, Leona, Baylee (Folge 4).
