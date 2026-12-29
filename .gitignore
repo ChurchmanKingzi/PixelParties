@@ -62,6 +62,8 @@ bot/data/moniabot.db-*
 !/academy/writing/
 !/academy/writing/**/
 !/academy/writing/**/*.md
+# Konzepte der Videoserie „Pixel Academy“ (Spielgestalter 29.12.2026: ausdrücklich im Repo)
+!/scripts/film/serie/*.md
 *.trail.json
 *_report.csv
 electron/dist/
