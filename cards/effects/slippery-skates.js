@@ -276,11 +276,11 @@ module.exports = {
     // Verify source creature still exists
     const srcCards = (ps.supportZones[heroIdx] || [])[srcSlot] || [];
     if (srcCards.length === 0) return false;
-    const inst = engine.cardInstances.find(ci =>
-      engine.physicalSide(ci) === pi && ci.zone === 'support' && ci.heroIdx === heroIdx && ci.zoneSlot === srcSlot
-    );
+    const hier = creatures.filter(c => c.zoneSlot === srcSlot && c.inst.zone === 'support' && c.inst.zoneSlot === srcSlot).map(c => c.inst);   // nur angebotene Kreaturen
+    const inst = new Set(hier.map(i => i.name)).size > 1
+      ? (await require('./_equip-stack-shared').waehleMehrere(engine, kontrolleur, hier, { title: CARD_NAME, description: 'Choose which Creature to move.', hoechstens: 1 }))[0]
+      : hier[0];
     if (!inst) return false;
-    if (!creatures.some(c => c.inst === inst)) return false;   // nur angebotene Kreaturen
 
     // Verify destination is still free (W63a: oder von einer GLEICHNAMIGEN Creature belegt und per Alice-Teilung geteilt)
     if (((ps.supportZones[destHeroIdx] || [])[destSlot] || []).length > 0
@@ -377,29 +377,29 @@ function _getCreaturesOnHero(ps, heroIdx, engine, kontrolleur = null) {
   for (let zi = 0; zi < (ps.supportZones[heroIdx] || []).length; zi++) {
     const slot = (ps.supportZones[heroIdx] || [])[zi] || [];
     if (slot.length === 0) continue;
-    const name = slot[0];
-    const inst = engine.cardInstances.find(c =>
-      c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx && c.zoneSlot === zi && c.name === name
-    );
-    if (!inst || inst.faceDown) continue;
-    const cd = engine.getEffectiveCardData(inst) || cardDB[name];   // wirksame Daten (Als Sweep 9.10.)
-    if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // "move a Creature": Tokens/Artifact Creatures zaehlen
-    // Styx 28.9.: verschiebbar ist nur, was der Nutzer der Skates
-    // kontrolliert (Kreaturen gehen bei Uebernahme nicht mit).
-    if (kontrolleur != null && (engine.effektiveSeiten(inst).controller ?? inst.owner) !== kontrolleur) continue;
-    // Balancing rule: a Creature already moved by a "Slippery Skates"
-    // effect THIS turn is ineligible for ANY Skates copy's move this
-    // turn. The marker self-expires when gs.turn advances, so no reset
-    // is needed. Filtering here covers every consumer in one place:
-    // canActivateEquipEffect (gray-out / gate), the activation prompt's
-    // creature list, and the CPU's cpuCanActivateEquip check.
-    if (inst._slipperySkatesMovedTurn === engine.gs.turn) continue;
-    // Engine-direkt (2.12.2026): Kreaturen, die die Engine gar nicht versetzen ließe (immovable, „cannot be moved to a different Support Zone",
-    // angehängte Fee, Spell-Immunität), sind nicht wählbar; die Zonensperre einer Zielspalte prüft `_getAdjacentFreeZones`/der Zug selbst.
-    // Manche Sperren hängen an der Zielspalte (Gigantisaur, Mehrzonen-Kreatur ohne Platz): gewählt werden darf, was zu WENIGSTENS EINEM Nachbarn kann.
-    const _gesperrt = (hi) => { const g = engine.kreaturVersetzenGesperrt(inst, seite, hi, 0, { source: { name: CARD_NAME, owner: kontrolleur ?? seite }, sourceOwner: kontrolleur ?? seite, still: true }); return g && g !== 'support_zones_locked'; };
-    if ([heroIdx - 1, heroIdx + 1].filter(hi => hi >= 0 && hi <= 2).every(_gesperrt)) continue;
-    result.push({ name, zoneSlot: zi, inst });
+    // je Karte: unter Tempeste Moana kann eine Creature mitten in Darions gemeinsamer Zone liegen
+    for (const inst of engine.cardInstances) {
+      if (inst.zone !== 'support' || inst.heroIdx !== heroIdx || inst.zoneSlot !== zi || engine.physicalSide(inst) !== seite) continue;
+      if (inst.faceDown) continue;
+      const cd = engine.getEffectiveCardData(inst) || cardDB[inst.name];   // wirksame Daten (Als Sweep 9.10.)
+      if (!cd || !engine.isChoosableAsCreature(inst, cd)) continue;   // "move a Creature": Tokens/Artifact Creatures zaehlen
+      // Styx 28.9.: verschiebbar ist nur, was der Nutzer der Skates
+      // kontrolliert (Kreaturen gehen bei Uebernahme nicht mit).
+      if (kontrolleur != null && (engine.effektiveSeiten(inst).controller ?? inst.owner) !== kontrolleur) continue;
+      // Balancing rule: a Creature already moved by a "Slippery Skates"
+      // effect THIS turn is ineligible for ANY Skates copy's move this
+      // turn. The marker self-expires when gs.turn advances, so no reset
+      // is needed. Filtering here covers every consumer in one place:
+      // canActivateEquipEffect (gray-out / gate), the activation prompt's
+      // creature list, and the CPU's cpuCanActivateEquip check.
+      if (inst._slipperySkatesMovedTurn === engine.gs.turn) continue;
+      // Engine-direkt (2.12.2026): Kreaturen, die die Engine gar nicht versetzen ließe (immovable, „cannot be moved to a different Support Zone",
+      // angehängte Fee, Spell-Immunität), sind nicht wählbar; die Zonensperre einer Zielspalte prüft `_getAdjacentFreeZones`/der Zug selbst.
+      // Manche Sperren hängen an der Zielspalte (Gigantisaur, Mehrzonen-Kreatur ohne Platz): gewählt werden darf, was zu WENIGSTENS EINEM Nachbarn kann.
+      const _gesperrt = (hi) => { const g = engine.kreaturVersetzenGesperrt(inst, seite, hi, 0, { source: { name: CARD_NAME, owner: kontrolleur ?? seite }, sourceOwner: kontrolleur ?? seite, still: true }); return g && g !== 'support_zones_locked'; };
+      if ([heroIdx - 1, heroIdx + 1].filter(hi => hi >= 0 && hi <= 2).every(_gesperrt)) continue;
+      result.push({ name: inst.name, zoneSlot: zi, inst });
+    }
   }
   return result;
 }

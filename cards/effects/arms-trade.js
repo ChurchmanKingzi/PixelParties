@@ -135,15 +135,9 @@ module.exports = {
         return;
       }
       let wahl = liste[0];
-      const ziele = [];
-      const gesehen = new Set();
-      for (const k of liste) {
-        const id = zielId(engine, k.inst);
-        if (gesehen.has(id)) continue;   // Darion: ein Stapel = ein Klick (die Auswahl im Stapel fragt die Engine)
-        gesehen.add(id);
-        ziele.push({ id, type: 'equip', owner: engine.physicalSide(k.inst), heroIdx: k.inst.heroIdx, slotIdx: k.inst.zoneSlot, cardName: k.inst.name, cardInstance: k.inst });
-      }
-      if (ziele.length > 1) {
+      const ziele = require('./_equip-stack-shared').gruppiereZiele(liste.map(k => (   // Darion: ein Stapel = ein Klick; welche seiner umhängbaren Karten, fragt die Engine
+        { id: zielId(engine, k.inst), type: 'equip', owner: engine.physicalSide(k.inst), heroIdx: k.inst.heroIdx, slotIdx: k.inst.zoneSlot, cardName: k.inst.name, cardInstance: k.inst })));
+      if (liste.length > 1) {   // Karten, nicht Plätze: hat nur Darion Artifacts, liegen sie alle in EINER Zone
         const ids = await engine.promptEffectTarget(pi, ziele, {
           maxTotal: 1, maxPerType: { equip: 1 }, title: CARD_NAME, greenSelect: true, cancellable: true,
           confirmLabel: '💰 Trade!',

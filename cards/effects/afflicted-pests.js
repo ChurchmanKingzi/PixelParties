@@ -50,7 +50,7 @@ module.exports = {
     const cardDB = engine._getCardDB();
 
     // Build targets: all non-Creature, non-Token cards in ANY support zone (both sides)
-    const targets = [];
+    const karten = [];
     for (let pIdx = 0; pIdx < engine.playerCount(); pIdx++) {
       const ps = gs.players[pIdx];
       for (let hi = 0; hi < (ps.heroes || []).length; hi++) {
@@ -58,29 +58,28 @@ module.exports = {
         for (let si = 0; si < (ps.supportZones[hi] || []).length; si++) {
           const slot = (ps.supportZones[hi] || [])[si] || [];
           if (slot.length === 0) continue;
-          const cardName = slot[0];
-          const cd = cardDB[cardName];
-          if (!cd) continue;
-          // Exclude immovable cards (Divine Gift, etc.)
-          const inst = engine.cardInstances.find(c =>
-            engine.physicalSide(c) === pIdx && c.zone === 'support' && c.heroIdx === hi && c.zoneSlot === si
-          );
-          if (inst?.counters?.immovable) continue;
-          if (inst?.faceDown) continue; // Face-down surprises are not targetable
-          if (inst && inst.id === ctx.card?.id) continue;   // unter Bakhm liegt sie beim Auflösen schon offen: sich selbst wählt sie nicht (wie Afflicted Vermin)
+          // jede Karte des Platzes einzeln (Darions Artifacts teilen sich einen)
+          for (const inst of engine.cardInstances) {
+            if (inst.zone !== 'support' || inst.heroIdx !== hi || inst.zoneSlot !== si || engine.physicalSide(inst) !== pIdx || !cardDB[inst.name]) continue;
+            // Exclude immovable cards (Divine Gift, etc.)
+            if (inst.counters?.immovable) continue;
+            if (inst.faceDown) continue; // Face-down surprises are not targetable
+            if (inst.id === ctx.card?.id) continue;   // unter Bakhm liegt sie beim Auflösen schon offen: sich selbst wählt sie nicht (wie Afflicted Vermin)
 
-          targets.push({
-            id: `equip-${pIdx}-${hi}-${si}`,
-            type: 'equip',
-            owner: pIdx,
-            heroIdx: hi,
-            slotIdx: si,
-            cardName,
-            cardInstance: inst,
-          });
+            karten.push({
+              id: `equip-${pIdx}-${hi}-${si}`,
+              type: 'equip',
+              owner: pIdx,
+              heroIdx: hi,
+              slotIdx: si,
+              cardName: inst.name,
+              cardInstance: inst,
+            });
+          }
         }
       }
     }
+    const targets = require('./_equip-stack-shared').gruppiereZiele(karten);
 
     if (targets.length === 0) return null; // No valid targets
 

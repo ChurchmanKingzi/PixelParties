@@ -209,7 +209,7 @@ module.exports = {
     const eligible = _findEligibleEquips(gs, engine);
     if (eligible.length === 0) return { cancelled: true }; // Fizzle — no valid targets
 
-    const equipTargets = eligible.map(inst => ({
+    const equipTargets = require('./_equip-stack-shared').gruppiereZiele(eligible.map(inst => ({
       id: `equip-${engine.physicalSide(inst)}-${inst.heroIdx}-${inst.zoneSlot}`,
       type: 'equip',
       owner: engine.physicalSide(inst),
@@ -217,18 +217,18 @@ module.exports = {
       slotIdx: inst.zoneSlot,
       cardName: inst.name,
       cardInstance: inst,
-    }));
+    })));   // Darions Stapel: ein Ziel, wählbar nur die umhängbaren Karten darin
 
     // ── Step 2: Select the equips to move (cancellable — only here, before the first choice) ──
     const pickedIds = await engine.promptEffectTarget(pi, equipTargets, {
-      maxTotal: equipTargets.length,   // „any number of Artifacts"
+      maxTotal: eligible.length,   // „any number of Artifacts"
       title: 'Slippery Fridge',
       description: 'Select any number of equipped Artifacts to move.',
       confirmLabel: '🧊 Select!',
       confirmClass: 'btn-info',
       cancellable: true,
       exclusiveTypes: true,
-      maxPerType: { equip: equipTargets.length },
+      maxPerType: { equip: eligible.length },
     });
 
     if (!pickedIds || pickedIds.length === 0) return { cancelled: true };

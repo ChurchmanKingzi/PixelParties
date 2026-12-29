@@ -28,3 +28,11 @@ gleich("… aus dem Stapel zu wenig genommen: der Rest wird nachgefragt", 'aufRe
 gleich("… Abbruch kostet nichts", 'aufAbbruch', [true, "Fern, the Ship Slave", [], ["Vampiric Sword+Slippery Skates+Cap of The Fool"]]);
 gleich("… zwei Artifacts reichen nicht", 'aufZwei', [false, "Fern, the Ship Slave", [], ["Vampiric Sword+Slippery Skates"]]);
 gleich("… ohne Darion unverändert", 'aufNormal', [true, "Fern, the Liberated Fairy", ["Cap of The Fool", "Slippery Skates", "Vampiric Sword"], []]);
+gleich("Arms Trade: hat nur Darion Artifacts, wählt der Spieler trotzdem, welches (nicht einfach das unterste)", 'armsTrade', [["Slippery Skates", "Vampiric Sword", "Staff of The Magician"], "Slippery Skates+Staff of The Magician"]);
+gleich("Slippery Fridge: im Stapel stehen nur umhängbare Artifacts zur Wahl (nicht Cloak of Edge)", 'fridge', [["Slippery Skates", "Staff of The Magician"], "Slippery Skates+Cloak of Edge"]);
+gleich("Javelin Throw: wirft das gewählte Artifact aus dem Stapel", 'javelin', [["Slippery Skates", "Vampiric Sword", "Staff of The Magician"], "Slippery Skates+Staff of The Magician"]);
+gleich("Lunar Eclipse: der Spieler wählt, welche Lunatic-Cycle-Karte aus dem Stapel geht", 'lunarEclipse', [["Lunatic Cycle - Half Moon", "Lunatic Cycle - Full Moon", "Lunatic Cycle - New Moon"], "Lunatic Cycle - Half Moon+Lunatic Cycle - New Moon"]);
+gleich("Afflicted Pests: jede Karte des Stapels ist wählbar", 'pests', [["Slippery Skates", "Vampiric Sword", "Staff of The Magician"], "Slippery Skates+Staff of The Magician"]);
+gleich("Reins of The Chariot: drei Karten aus demselben Stapel", 'reins', [["Reins of The Chariot", "", ""], 10]);
+gleich("Destructive Puppet Shishi: drei Karten aus einem Stapel; der Gegner wählt nur unter den drei angebotenen", 'shishi', [["Slippery Skates", "Vampiric Sword", "Staff of The Magician"], "Slippery Skates+Cloak of Edge+Staff of The Magician+Cap of The Fool"]);
+gleich("Slippery Skates mit Tempeste Moana: das Artifact, das als Creature zählt, wird aus dem Stapel verschoben", 'skatesMoana', [["Staff of The Magician"], "Staff of The Magician", "Cap of The Fool+Slippery Skates"]);

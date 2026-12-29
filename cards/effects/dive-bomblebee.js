@@ -117,7 +117,7 @@ function pickableOppCards(engine, listenerOwner) {
     else if (inst.zone === 'coolnessStack') { const z = coolnessSpitzeZiel(engine, inst); if (z) out.push({ ...z, cardInstance: inst, _zone: 'coolnessStack' }); }
   }
 
-  return out;
+  return require('./_equip-stack-shared').gruppiereZiele(out);   // Darions Stapel: ein Ziel, wählbar nur die gelisteten Karten
 }
 
 async function runOpponentDeathPayload(engine, inst, opts = {}) {

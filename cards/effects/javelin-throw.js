@@ -144,10 +144,10 @@ module.exports = {
     if (equips.length === 0) return { aborted: true };
     let thrown = equips[0];
     if (equips.length > 1) {
-      const equipTargets = equips.map(inst => ({
-        id: `equip-${heroOwner}-${hi}-${inst.zoneSlot}-${inst.id}`, type: 'equip',
+      const equipTargets = require('./_equip-stack-shared').gruppiereZiele(equips.map(inst => ({
+        id: `equip-${heroOwner}-${hi}-${inst.zoneSlot}`, type: 'equip',
         owner: heroOwner, heroIdx: hi, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst,
-      }));
+      })));
       const picked = await engine.promptEffectTarget(pi, equipTargets, {
         maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel
         title: CARD_NAME,
