@@ -51,8 +51,9 @@ function heroHasEquipment(ps, heroIdx, cardDB, engine) {
     if (slot.length === 0 || engine?.platzVerdeckt?.(seite, heroIdx, si)) continue;   // verdeckt: keine Identität
     if (engine) {
       // Use centralized equip detection (handles treatAsEquip, Hero-in-support, etc.)
-      const inst = engine.cardInstances.find(c => c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx && c.zoneSlot === si);
-      if (engine.isEquipInZone(slot[0], inst) && !engine.countsAsAbilityInZone(slot[0], inst)) return true;   // Cloak of Edge: auf dem Brett nur Ability, kein Artifact
+      // Cloak of Edge: auf dem Brett nur Ability, kein Artifact. Jede Karte des Platzes zählt (Darions Artifacts teilen sich einen).
+      if (engine.cardInstances.some(c => c.zone === 'support' && engine.physicalSide(c) === seite && c.heroIdx === heroIdx && c.zoneSlot === si
+        && engine.isEquipInZone(c.name, c) && !engine.countsAsAbilityInZone(c.name, c))) return true;
     } else {
       const cd = cardDB[slot[0]];
       if (cd && (cd.subtype || '').toLowerCase() === 'equipment') return true;

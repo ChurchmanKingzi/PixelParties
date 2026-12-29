@@ -17,9 +17,9 @@ const { permanentHeroes } = require('./_ability-cost-shared');
 const CARD_NAME = 'Reins of The Chariot';
 const HOECHSTENS = 3;
 
-/** Alle sendbaren Karten (ein Eintrag je Platz), ohne die schon gewählten Namen. */
+/** Alle sendbaren Karten (ein Eintrag je Platz; bei Darions Stapel stehen dahinter alle seine sendbaren Karten), ohne die schon gewählten Namen. */
 function ziele(engine, pi, ohne = new Set()) {
-  const out = [];
+  const out = [], artefakte = [];
   const db = getCardDB();
   for (const { physOwner: s, heroIdx: hi } of permanentHeroes(engine, pi)) {
     for (const a of engine.getAbilityTargets(s, { heroIdx: hi })) if (!ohne.has(a.cardName)) out.push({ ...a, _ability: true });
@@ -28,11 +28,11 @@ function ziele(engine, pi, ohne = new Set()) {
       const cd = engine.getEffectiveCardData(inst) || db[inst.name];
       if (!cd || hasCardType(cd, 'Token') || inst.counters?.immovable || inst.counters?._cardinalImmune) continue;
       if (engine.countsAsAbilityInZone(inst.name, inst) || engine.istAbilityImSupport(inst)) continue;   // schon als Ability gelistet
-      if (ohne.has(inst.name) || out.some(t => t.id === `equip-${s}-${hi}-${inst.zoneSlot}`)) continue;
-      out.push({ id: `equip-${s}-${hi}-${inst.zoneSlot}`, type: 'equip', owner: s, heroIdx: hi, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
+      if (ohne.has(inst.name)) continue;
+      artefakte.push({ id: `equip-${s}-${hi}-${inst.zoneSlot}`, type: 'equip', owner: s, heroIdx: hi, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
     }
   }
-  return out;
+  return [...out, ...require('./_equip-stack-shared').gruppiereZiele(artefakte)];
 }
 
 const kannZiehen = (ps) => !!ps && (ps.mainDeck || []).length > 0 && !ps.handLocked && !ps.drawLocked;
@@ -50,7 +50,7 @@ module.exports = {
     const namen = new Set();
     const gewaehlt = [];
     while (gewaehlt.length < HOECHSTENS) {
-      const liste = ziele(engine, pi, namen).filter(t => !gewaehlt.some(g => g.id === t.id));
+      const liste = ziele(engine, pi, namen).filter(t => !t._ability || !gewaehlt.some(g => g.id === t.id));   // Artifacts: die schon gewählten schließt ihr Name aus, der Rest des Stapels bleibt wählbar
       if (!liste.length) break;
       const wahl = await engine.promptEffectTarget(pi, liste, {
         title: CARD_NAME, description: `Choose a card to send to the discard pile (${gewaehlt.length}/${HOECHSTENS}, different names).`,

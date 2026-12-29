@@ -43,11 +43,13 @@ const { collectNonHeroBoardTargets } = require('./_targeting-shared');
 
 // v876: Namensvergleiche ueber den BASISNAMEN (siehe CARD_API).
 const { baseCardName } = require('./_hooks');
+const ES = require('./_equip-stack-shared');
 const CARD_NAME = SHISHI;
 
 /** Verschiedene Namen unter den Karten, die `pi` gerade wählen darf. */
 function waehlbareNamen(engine, pi) {
-  return new Set(engine.waehlbareZiele(pi, collectNonHeroBoardTargets(engine.gs, engine), { title: CARD_NAME, source: CARD_NAME }).map(t => baseCardName(t.cardName)));
+  return new Set(engine.waehlbareZiele(pi, collectNonHeroBoardTargets(engine.gs, engine), { title: CARD_NAME, source: CARD_NAME })
+    .flatMap(t => (t._erlaubteInstanzen ? ES.zielInstanzen(engine, t).map(i => i.name) : [t.cardName])).map(baseCardName));
 }
 
 module.exports = {
@@ -117,28 +119,37 @@ module.exports = {
     if (!ok) return false;
 
     // ── 3 Nicht-Helden-Karten mit verschiedenen Namen ──
-    const targets = collectNonHeroBoardTargets(gs, engine).map(t => ({ ...t, grundname: baseCardName(t.cardName) }));
-    // pflichtwahl: der Preis ist bezahlt; `uniqueBy` nimmt nur drei verschiedene Namen an. Eine gewöhnliche Wahl des Effekts: Winged Skeleton und Luck Counter antworten darauf.
-    const sel = await engine.promptEffectTarget(pi, targets, {
-      title: CARD_NAME, source: CARD_NAME,
-      description: 'Choose 3 non-Hero cards on the board with DIFFERENT names.',
-      confirmLabel: '💥 Choose!', confirmClass: 'btn-danger',
-      cancellable: false, maxTotal: 3, minRequired: 3, genauNoetig: true, uniqueBy: 'grundname',
-    });
-    if (!sel || sel.length !== 3) { lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, heldIdx, inst.id); engine.sync(); return true; }   // Kosten bezahlt, Wahl negiert
-
-    // ── Gegner waehlt eines davon ──
-    const three = sel.map(id => targets.find(t => t.id === id)).filter(Boolean);
+    // Darions Artifacts teilen sich einen Platz, sind aber einzelne Karten: dann Runde für Runde wählen, bis drei verschiedene Namen beisammen sind (`three`: je Karte ein Eintrag).
+    const alle = collectNonHeroBoardTargets(gs, engine), stapel = alle.some(t => t._erlaubteInstanzen?.length > 1);
+    const three = [];
+    do {
+      const namen = new Set(three.map(t => t.grundname));
+      const targets = alle.flatMap(t => (t._erlaubteInstanzen ? ES.siebeZiele(engine, [t], i => !namen.has(baseCardName(i.name))) : namen.has(baseCardName(t.cardName)) ? [] : [t]))
+        .map(t => ({ ...t, grundname: baseCardName(t.cardName) }));
+      const rest = 3 - three.length;
+      const sel = await engine.promptEffectTarget(pi, targets, {
+        title: CARD_NAME, source: CARD_NAME,
+        description: stapel ? `Choose 3 non-Hero cards on the board with DIFFERENT names (${three.length}/3).` : 'Choose 3 non-Hero cards on the board with DIFFERENT names.',
+        confirmLabel: '💥 Choose!', confirmClass: 'btn-danger',
+        cancellable: false, maxTotal: rest, ...(stapel ? { minRequired: 1 } : { minRequired: 3, genauNoetig: true, uniqueBy: 'grundname' }),
+      });
+      const neu = (sel || []).map(id => targets.find(t => t.id === id)).filter(Boolean)
+        .flatMap(t => (t._erlaubteInstanzen ? engine.gewaehlteInstanzen(t).map(i => ({ ...t, cardInstance: i, _cardInstance: i, cardName: i.name, grundname: baseCardName(i.name), _erlaubteInstanzen: [i.id], _zusatzInstanzen: undefined })) : [t]))
+        .filter((t, k, l) => l.findIndex(x => x.grundname === t.grundname) === k);
+      if (!neu.length || (!stapel && neu.length !== 3)) { lockPuppetActives(engine, ctx.cardHeroOwner ?? pi, heldIdx, inst.id); engine.sync(); return true; }   // Kosten bezahlt, Wahl negiert
+      three.push(...neu.slice(0, rest));
+    } while (three.length < 3);
     engine.log('shishi_offer', { player: ps.username, cards: three.map(t => t.cardName) });
-    const oppPick = await engine.promptEffectTarget(opp, three, {
+    const angebot = ES.gruppiereZiele(three.map(t => ({ ...t, cardInstance: t._cardInstance })));   // zwei Karten desselben Stapels: ein Platz, der Gegner wählt unter genau diesen
+    const oppPick = await engine.promptEffectTarget(opp, angebot, {
       title: CARD_NAME, source: CARD_NAME,
       description: `${ps.username} offers 3 cards — choose one to send to the discard pile.`,
       confirmLabel: '🗑️ Send!', confirmClass: 'btn-danger',
       cancellable: false, maxTotal: 1, minRequired: 1,
       _skipRedirectCheck: true, _skipPostTargetReactions: true,   // der Gegner wählt selbst unter den schon gewählten Karten
     });
-    const chosen = three.find(t => t.id === oppPick?.[0]) || three[0];
-    const victim = chosen?._cardInstance;
+    const chosen = angebot.find(t => t.id === oppPick?.[0]) || angebot[0];
+    const victim = chosen?.cardInstance;
     if (victim) {
       await engine.actionDestroyCard({ name: CARD_NAME, owner: pi, heroIdx: inst.heroIdx, cardInstance: inst }, victim);
       engine.log('shishi_destroy', { player: ps.username, card: chosen.cardName, zone: victim.zone });

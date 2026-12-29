@@ -70,8 +70,7 @@ async function angebotsRunde(engine, pi, runde) {
       zones: zonen, cancellable: true, heroShortcut: false,
     });
     if (!wahl || wahl.cancelled) return false;
-    quelle = traeger.find(i => i.heroIdx === wahl.heroIdx && i.zoneSlot === wahl.slotIdx
-      && engine.physicalSide(i) === (wahl.owner ?? engine.physicalSide(i))) || null;
+    quelle = await require('./_equip-stack-shared').karteAmPlatz(engine, pi, traeger, wahl, { title: CARD_NAME, description: 'Choose the card to remove 1 Applause Counter from.' });
     if (!quelle) return false;
   }
 

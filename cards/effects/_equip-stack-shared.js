@@ -167,7 +167,8 @@ function gruppiereZiele(ziele) {
 
 /** Die Karten, die ein Ziel aus `getArtifactTargets` meint: alle zugelassenen des Stapels, sonst die eine. */
 function zielInstanzen(engine, z) {
-  if (!z._erlaubteInstanzen) return z.cardInstance ? [z.cardInstance] : [];
+  const eine = z.cardInstance || z._cardInstance;
+  if (!z._erlaubteInstanzen) return eine ? [eine] : [];
   return z._erlaubteInstanzen.map(id => engine.cardInstances.find(c => c.id === id)).filter(Boolean);
 }
 
@@ -179,8 +180,18 @@ function siebeZiele(engine, ziele, pruef) {
   return ziele.flatMap(z => {
     const insts = zielInstanzen(engine, z).filter(pruef);
     if (!insts.length) return [];
-    return [{ ...z, cardInstance: insts[0], cardName: insts[0].name, ...(z._erlaubteInstanzen ? { _erlaubteInstanzen: insts.map(i => i.id) } : {}) }];
+    return [{ ...z, cardInstance: insts[0], ...(z._cardInstance ? { _cardInstance: insts[0] } : {}), cardName: insts[0].name, ...(z._erlaubteInstanzen ? { _erlaubteInstanzen: insts.map(i => i.id) } : {}) }];
   });
+}
+
+/**
+ * Eine Karte per ZONENWAHL (`zonePick`) aussuchen: `insts` = die möglichen Karten, `wahl` = Antwort mit heroIdx/slotIdx/owner. Liegen am gewählten Platz mehrere davon (Darions Stapel), wird
+ * nachgefragt — nie einfach die erste nehmen. @returns Instanz oder null
+ */
+async function karteAmPlatz(engine, pi, insts, wahl, { title, description } = {}) {
+  const dort = insts.filter(i => i.heroIdx === wahl.heroIdx && i.zoneSlot === wahl.slotIdx && engine.physicalSide(i) === (wahl.owner ?? engine.physicalSide(i)));
+  if (dort.length < 2) return dort[0] || null;
+  return (await waehleMehrere(engine, pi, dort, { title, description, mindestens: 1, hoechstens: 1 }))[0] || null;
 }
 
 /** Zahl der KARTEN hinter diesen Zielen (ein Stapel zählt jede). */
@@ -277,4 +288,4 @@ async function zusammenfuehren(engine, seite, heroIdx) {
   return true;
 }
 
-module.exports = { zielInstanzen, siebeZiele, kartenZahl, waehleGenau, zusammenfuehrenBedarf, zusammenfuehren, gruppiereZiele, waehleMehrere, teilenAktiv, equipsAt, stapelPlatz, pflichtPlatzFuer, stapelTiefe, beschreibe, hatStapelPlatz, freieEquipZonen };
+module.exports = { karteAmPlatz, zielInstanzen, siebeZiele, kartenZahl, waehleGenau, zusammenfuehrenBedarf, zusammenfuehren, gruppiereZiele, waehleMehrere, teilenAktiv, equipsAt, stapelPlatz, pflichtPlatzFuer, stapelTiefe, beschreibe, hatStapelPlatz, freieEquipZonen };

@@ -385,11 +385,11 @@ module.exports = {
       if (karten.length === 0) return true;   // Gold ist bezahlt, der Griff ging ins Leere
       let gewaehlt = karten[0];
       if (karten.length > 1) {
-        const ziele = karten.map(k => ({
+        const ziele = require('./_equip-stack-shared').gruppiereZiele(karten.map(k => ({
           id: `equip-${nochDa.owner}-${nochDa.heroIdx}-${k.slot}`,
           type: 'equip', owner: nochDa.owner, heroIdx: nochDa.heroIdx,
           slotIdx: k.slot, cardName: k.inst.name, cardInstance: k.inst,
-        }));
+        })));
         const pick = await engine.promptEffectTarget(pi, ziele, {
           title: CARD_NAME,
           source: CARD_NAME,

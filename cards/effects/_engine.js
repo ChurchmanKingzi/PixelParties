@@ -44889,6 +44889,11 @@ this._deathWatch = (this._deathWatchStack || []).length
       const heroIdx = t.heroIdx;
       const slotIdx = t.slotIdx ?? t.cardInstance?.zoneSlot;
       if (side == null || heroIdx == null || slotIdx == null) continue;
+      // Listet das Skript denselben Platz je Karte einmal (gleiche ID, eigene Instanzen), sind genau diese Karten gemeint — nie der ganze Stapel.
+      if (!t._erlaubteInstanzen) {
+        const gleiche = validTargets.filter(v => v && v.id === id && (v.cardInstance || v._cardInstance)).map(v => (v.cardInstance || v._cardInstance).id);
+        if (new Set(gleiche).size > 1) t._erlaubteInstanzen = gleiche;
+      }
       const _roh = alice.stackAt(this, side, heroIdx, slotIdx);
       const stack = _roh.length > 1 && t._erlaubteInstanzen ? _roh.filter(i => t._erlaubteInstanzen.includes(i.id)) : _roh;   // nur die Kopien, die das Skript zulässt (`_alice-shared.nurKopien`)
       if (_roh.length > 1 && stack.length === 1) { t.cardInstance = stack[0]; t._cardInstance = stack[0]; t.cardName = stack[0].name; this._merkeStapelWahl(t); continue; }

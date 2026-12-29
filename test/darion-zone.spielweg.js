@@ -21,6 +21,15 @@ const aufstieg = async (heroes, regeln) => {
   return [geht, g.ps[0].heroes[0].name, [...g.ps[0].discardPile].sort(), g.sup(0).flat().filter(Boolean)];
 };
 
+const A9 = ['Fighting', 'Destruction Magic', 'Magic Arts'].map(x => [x, x, x]), EDGE = 'Cloak of Edge', REINS = 'Reins of The Chariot', LU = ['Lunatic Cycle - Half Moon', 'Lunatic Cycle - Full Moon', 'Lunatic Cycle - New Moon'];
+/** Eine Karte wählt aus Darions Zone (Seite `s`, Hero `h`): die gemeinte ist `ziel`. */
+const wahl = async (a, b, phase, tun, ziel, s, h) => {
+  const g = await game(a, b, { phase }); let bot = null; const platz = `equip-${s}-${h}-0`;
+  g.on(/./, (pt) => (pt.validTargets.some(t => t.id === platz && !t.ineligible && t.cardName) ? [platz] : undefined) || [pt.validTargets.find(t => !t.ineligible).id], { kind: 'target', always: true });
+  g.on(/./, (ep) => { bot = bot || ep.instances.map(i => i.name); return waehle(ziel)(ep); }, { kind: 'instancePick', always: true });
+  await tun(g); await g.settle(); return [bot, g.sup(s)[h][0]];
+};
+
 const SZENEN = {
   scepterVorn: () => scepter([SC, CAP, ST, VS]),
   scepterMitte: () => scepter([VS, SC, CAP, ST]),
@@ -40,6 +49,25 @@ const SZENEN = {
   aufZwei: () => aufstieg([{ name: D, sup: [[VS, SK]] }], () => {}),
   // ohne Darion unverändert
   aufNormal: () => aufstieg([{ sup: [VS, SK, CAP] }], (g) => g.on(/^Fern/, ['equip-0-1-0', 'equip-0-1-1', 'equip-0-1-2'], { kind: 'target' })),
+
+  // ── Sweep über alle Artifacts und alle Karten, die welche wählen (29.12.2026) ── [gefragt, angebotene Karten des Stapels, was von Darions Zone übrig ist]
+  armsTrade: () => wahl({ hand: ['Arms Trade'], heroes: [{ abil: A9 }, { name: D, sup: [[SK, VS, ST]] }, null] }, {}, 3, (g) => g.play(0, 'Arms Trade', { hero: 0 }), VS, 0, 1),
+  fridge: () => wahl({ hand: ['Slippery Fridge'], heroes: [{ name: D, sup: [[SK, EDGE, ST]] }, {}, null] }, {}, 2, (g) => g.play(0, 'Slippery Fridge'), ST, 0, 0),
+  javelin: () => wahl({ hand: ['Javelin Throw'], heroes: [{ name: D, sup: [[SK, VS, ST]] }, null, null] }, {}, 2, (g) => g.play(0, 'Javelin Throw'), VS, 0, 0),
+  lunarEclipse: () => wahl({ hand: ['Fireball'], heroes: [{ abil: A9 }, null, null] }, { heroes: [{ name: D, sup: [LU], abil: A9, sur: 'Lunar Eclipse' }, null, null] }, 3, (g) => g.play(0, 'Fireball', { hero: 0 }), LU[1], 1, 0),
+  pests: () => wahl({ hand: [CAP], heroes: [{ name: D, sup: [[SK, VS, ST]] }, {}, null] }, { heroes: [{ sur: 'Afflicted Pests', abil: [['Summoning Magic']] }, null, null] }, 2, (g) => g.play(0, CAP, { hero: 1, slot: 0 }), VS, 0, 0),
+  // Reins of The Chariot: drei verschiedene Karten aus derselben Zone
+  reins: async () => { const g = await game({ deck: Array(5).fill('Bird'), heroes: [{ name: D, sup: [[REINS, SK, ST, VS]] }, null, null] }, {}, { phase: 2 }); g.ps[0].hand = Array(7).fill('Heal');
+    g.on(/Reins/, ['equip-0-0-0'], { kind: 'target', always: true }); g.on(/./, waehle(SK, ST, VS), { kind: 'instancePick', always: true });
+    const e = g.e.getActivatableEquips(0).find(x => x.cardName === REINS); await g.equip(0, 0, 0, { instId: e.instId }); return [g.sup(0)[0], g.ps[0].hand.length]; },
+  // Shishi: drei Karten aus EINER Zone anbieten; der Gegner wählt unter genau diesen dreien
+  shishi: async () => { const g = await game({ hand: ['Heal'], heroes: [{ name: 'Tri Fecta, the Puppet Master', sup: ['Destructive Puppet Shishi'] }, null, null] }, { heroes: [{ name: D, sup: [[SK, EDGE, VS, ST, CAP]] }, null, null] }, { phase: 2 }); const bot = [];
+    g.on(/Shishi/, ['equip-1-0-0'], { kind: 'target', always: true }); const w = waehle(SK, VS, ST, VS); g.on(/./, (ep) => { bot.push(ep.instances.map(i => i.name)); return w(ep); }, { kind: 'instancePick', always: true });
+    await g.creature(0, 0, 0); return [bot.at(-1), g.sup(1)[0][0]]; },
+  // Tempeste Moana: ein Artifact, das als Creature zählt, liegt mitten in Darions Zone — die Skates verschieben genau dieses
+  skatesMoana: async () => { const g = await game({ hand: [ST], heroes: [{ name: 'Tempeste Moana, the Rain Singer' }, { name: D, sup: [[CAP, SK]] }, {}] }, {}, { phase: 2 }); await g.play(0, ST, { hero: 1, slot: 0 });
+    let bot = null; g.on(/Skates/, (ep) => { bot = ep.creatures.map(c => c.name); const z = ep.destZones[0]; return { creatureSlot: 0, destHeroIdx: z.heroIdx, destSlot: z.slotIdx }; }, { kind: 'skatesMove' });
+    const e = g.e.getActivatableEquips(0).find(x => x.cardName === SK); await g.equip(0, 1, 0, { instId: e.instId }); return [bot, g.sup(0)[0][0], g.sup(0)[1][0]]; },
 };
 
 (async () => {
