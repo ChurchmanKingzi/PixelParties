@@ -102,6 +102,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-schatzhoehle'),
   require('./_leitplanke-guardian-beasts'),
   require('./_leitplanke-kristalle'),
+  require('./_leitplanke-cute-aufbau'),   // vor cute-phoenix: Monia nie für Bird, Zonen, Forceful Revival
   require('./_leitplanke-cute-phoenix'),
   require('./_leitplanke-elven-leader'),
   require('./_leitplanke-cosmic-observer'),
