@@ -1,6 +1,6 @@
 'use strict';
 // Folge 4 „Coolest Tournament Ever!“: Leona (Spieler 0, unten: Borrowed Brilliance) gegen Ed (Spieler 1, oben, beginnt: Monkee Rodeo). Beide Seiten spielen regelgerecht; Zahlen rechnet die Engine.
-const EN = 0, LI = 1, GA = 2, LO = 0, GU = 1, RO = 2;   // Heldenplätze
+const EN = 0, LI = 1, GA = 2, GU = 0, LO = 1, RO = 2;   // Heldenplätze
 // Rechnung am Schluss: Ed hält in Zug 7 zwölf Gold zurück. Hätte er alles gesetzt (11 Counters, beide Cheekys zweimal, Logan), wären es 335 Schaden gegen Lillys 330 HP gewesen (in der Engine gegengeprüft); in Zug 9 hätte zusätzlich Trade gereicht
 const SM = 'Summoning Magic', TRUHE = 'Treasure Chest', BAN = 'Golden Bananas', CHEEKY = 'Cheeky Monkee', NIM = 'Nimble Monkee', MIMIC = 'Mimic', COIN = 'Smug Coin', KAT = 'Pocket Catapult', ANKH = 'Golden Ankh', APFEL = 'Golden Apple', HARE = 'Haressassin', FI = 'Fighting', QUICK = 'Quick Attack', MINE = 'Mine! Mine! Mine!';
 const ja = { confirmed: true }, hol = (cardName, source = 'deck') => ({ cardName, source }), alles = rest => gs => ({ optionId: String(gs.players[1].gold - rest) }), H = (p, h) => [`hero-${p}-${h}`];

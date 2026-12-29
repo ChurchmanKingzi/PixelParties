@@ -62257,9 +62257,10 @@
    "ed": {
     "name": "Monkee Rodeo",
     "owner": "ed",
+    "cover": "Logan, the Investment Monkee",
     "heroes": [
-     "Logan, the Investment Monkee",
      "Güldefaber, the King of Dwarfs",
+     "Logan, the Investment Monkee",
      "Rool, the Troll Guard"
     ],
     "main": [

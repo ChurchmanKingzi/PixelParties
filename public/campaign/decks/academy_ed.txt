@@ -3,8 +3,8 @@ Name: Monkee Rodeo
 Cover: Logan, the Investment Monkee
 
 == HEROES ==
-Logan, the Investment Monkee
 Güldefaber, the King of Dwarfs
+Logan, the Investment Monkee
 Rool, the Troll Guard
 
 == MAIN DECK ==
