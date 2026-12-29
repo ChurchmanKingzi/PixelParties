@@ -167,7 +167,7 @@ async function runMove(engine, inst, ctx) {
   // Pick destination — any board card except this Analyzer.
   const allTargets = allBoardTargets(engine).filter(t => !(t.kind === 'creature' && t.ref?.id === inst.id));
   if (allTargets.length === 0) return false;
-  const targetEntries = allTargets.map(targetToPromptEntry);
+  const targetEntries = require('./_equip-stack-shared').gruppiereZiele(allTargets.map(targetToPromptEntry));
 
   const picked = await engine.promptEffectTarget(pi, targetEntries, {
     maxTotal: 1,   // Einfachauswahl: ein Klick TAUSCHT das Ziel

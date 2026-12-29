@@ -26,12 +26,11 @@ function sendables(engine, pi, heroIdx) {
   const db = engine._getCardDB();
   const abilities = engine.getAbilityTargets(pi, { heroIdx });
   const abilityInstIds = new Set(abilities.map(a => a.cardInstance?.id).filter(Boolean));
-  const equips = engine.getArtifactTargets(pi, { heroIdx }).filter(t => {
-    if (!t.cardInstance || t.cardInstance.zone !== ZONES.SUPPORT) return false;
-    if (abilityInstIds.has(t.cardInstance.id)) return false;
-    if (t.cardInstance.counters?.immovable || t.cardInstance.counters?._cardinalImmune) return false;
-    const cd = engine.getEffectiveCardData(t.cardInstance) || db[t.cardName];
-    return String(cd?.subtype || '').toLowerCase() === 'equipment' || engine.istEquipArtifact(t.cardInstance);   // auch ein als Artifact angelegter Hero
+  const equips = require('./_equip-stack-shared').siebeZiele(engine, engine.getArtifactTargets(pi, { heroIdx }), inst => {   // je Karte (Darions Stapel)
+    if (inst.zone !== ZONES.SUPPORT || abilityInstIds.has(inst.id)) return false;
+    if (inst.counters?.immovable || inst.counters?._cardinalImmune) return false;
+    const cd = engine.getEffectiveCardData(inst) || db[inst.name];
+    return String(cd?.subtype || '').toLowerCase() === 'equipment' || engine.istEquipArtifact(inst);   // auch ein als Artifact angelegter Hero
   });
   return { abilities, equips };
 }

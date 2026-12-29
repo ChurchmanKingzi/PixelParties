@@ -62,7 +62,7 @@ module.exports = {
     const liste = kandidaten(engine, pi, inst);
     if (!liste.length) return false;
     const ids = new Set(liste.map(i => i.id));
-    const ziele = T.artefaktZiele(engine, pi).filter(z => ids.has(z.cardInstance.id));
+    const ziele = require('./_equip-stack-shared').siebeZiele(engine, T.artefaktZiele(engine, pi), i => ids.has(i.id));   // je Karte: bei Darion teilen sie sich eine Zone
     const wahl = await engine.promptEffectTarget(pi, ziele, {
       title: CARD_NAME, description: 'Activate the once per turn effect of which Artifact an additional time?', confirmLabel: '👑 Activate',
       confirmClass: 'btn-success', maxTotal: 1, minRequired: 1, cancellable: true, autoConfirm: true, _skipSurpriseCheck: true,

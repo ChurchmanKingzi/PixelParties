@@ -91,7 +91,7 @@ async function ausruesten(engine, pi, heimIdx, hostIdx, slot, hostSeite = pi, he
   fern.buffs = {};
   fern._fernVakant = { snap, hostIdx };
 
-  engine.zoneEinsetzen(hps, hostIdx, slot, CARD_NAME, { ersetzen: true });
+  engine.zoneEinsetzen(hps, hostIdx, slot, CARD_NAME);   // dazulegen: bei Darion liegen dort schon seine Artifacts
   engine.sync();
   const inst = engine._trackCard(CARD_NAME, hostSeite, 'support', hostIdx, slot);
   inst.counters = inst.counters || {};

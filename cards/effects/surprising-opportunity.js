@@ -97,13 +97,10 @@ async function waehle(engine, pi, info, liste) {
     return [...liste].sort((a, b) => kartenWert(engine, pi, b) - kartenWert(engine, pi, a)).slice(0, MAX_KARTEN);
   }
   // Ein Ziel je PLATZ (Darion: ein Equip-Stapel ist ein Platz; welche seiner Karten gemeint sind, fragt die Engine nach — bei „up to 2" auch zwei aus demselben Stapel).
-  const ziele = [];
-  for (const inst of liste) {
+  const ziele = require('./_equip-stack-shared').gruppiereZiele(liste.map(inst => {
     const seite = engine.physicalSide(inst);
-    const id = `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`;
-    if (ziele.some(z => z.id === id)) continue;
-    ziele.push({ id, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst });
-  }
+    return { id: `equip-${seite}-${inst.heroIdx}-${inst.zoneSlot}`, type: 'equip', owner: seite, heroIdx: inst.heroIdx, slotIdx: inst.zoneSlot, cardName: inst.name, cardInstance: inst };
+  }));
   const ids = await engine.promptEffectTarget(pi, ziele, {
     title: CARD_NAME,
     description: `Click up to ${MAX_KARTEN} cards in ${info.hero?.name || 'the Hero'}'s Support Zones to add them to your hand.`,

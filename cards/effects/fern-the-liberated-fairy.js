@@ -33,6 +33,7 @@
 
 const { targetsFor, permanentHeroes } = require('./_ability-cost-shared');
 const shared = require('./_fern-liberated-shared');
+const { siebeZiele, kartenZahl, waehleGenau } = require('./_equip-stack-shared');
 const { schadenKommt } = require('./_hooks');
 
 const CARD_NAME = shared.CARD_NAME;
@@ -48,8 +49,7 @@ function andereHelden(engine, pi, heroIdx, hs) {
 
 /** Zahlbare Ausrüstungen („Artifacts equipped to your other Heroes"). */
 function zahlbar(engine, pi, heroIdx, hs) {
-  return targetsFor(engine, pi, heroIdx, ['equip'], andereHelden(engine, pi, heroIdx, hs))
-    .filter(t => !t.cardInstance?.counters?._fernAusgeruestet);
+  return siebeZiele(engine, targetsFor(engine, pi, heroIdx, ['equip'], andereHelden(engine, pi, heroIdx, hs)), i => !i.counters?._fernAusgeruestet);
 }
 
 const { ZONEN_CONFIG, zonenZiele, zonenWahl } = require('./_zonen-ziele-shared');
@@ -64,7 +64,7 @@ module.exports = {
   ascensionCondition(gs, pi, heroIdx, engine, hs) {
     const seite = hs ?? pi;
     if (gs.players[seite]?.heroes?.[heroIdx]?.name !== BASIS_NAME) return false;
-    return zahlbar(engine, pi, heroIdx, seite).length >= ANZAHL;
+    return kartenZahl(engine, zahlbar(engine, pi, heroIdx, seite)) >= ANZAHL;   // Karten, nicht Plätze: Darions Artifacts teilen sich einen
   },
 
   /**
@@ -75,16 +75,14 @@ module.exports = {
   async chooseAscensionCost(engine, pi, heroIdx, hs) {
     const seite = hs ?? pi;
     const ziele = zahlbar(engine, pi, heroIdx, seite);
-    if (ziele.length < ANZAHL) return [];   // Bedingung erlassen (Divine Awakening, the Throne Robber): nichts zu zahlen (wie Heinz)
-    const gewaehlt = await engine.promptEffectTarget(pi, ziele, {
+    if (kartenZahl(engine, ziele) < ANZAHL) return [];   // Bedingung erlassen (Divine Awakening, the Throne Robber): nichts zu zahlen (wie Heinz)
+    return waehleGenau(engine, pi, ziele, ANZAHL, {
       title: CARD_NAME,
       description: `Choose ${ANZAHL} Artifacts equipped to your other Heroes to send to the discard pile.`,
       confirmLabel: '📤 Send',
       confirmClass: 'btn-danger',
       cancellable: true,
       cancelLabel: '✕ Cancel',
-      maxTotal: ANZAHL,
-      minRequired: ANZAHL, genauNoetig: true,
       exclusiveTypes: false,
       redSelect: true,
       previewCardName: CARD_NAME,
@@ -92,9 +90,6 @@ module.exports = {
       source: CARD_NAME,
       _fernKosten: true,
     });
-    if (!Array.isArray(gewaehlt) || gewaehlt.length < ANZAHL) return null;
-    const insts = gewaehlt.map(id => ziele.find(t => t.id === id)?.cardInstance).filter(Boolean);
-    return insts.length === ANZAHL ? insts : null;
   },
 
   /** Der Preis, Teil 2: die drei gewählten Ausrüstungen gehen GLEICHZEITIG in die Ablage. */

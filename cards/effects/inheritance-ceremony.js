@@ -191,9 +191,9 @@ module.exports = {
       const cap = obergrenze(engine, ziel, karten);
       if (cap > 0 && karten.length > 0) {
         const zielId = (c) => `equip-${engine.physicalSide(c)}-${c.heroIdx}-${c.zoneSlot}`;     // die Seite, auf der die Karte LIEGT (Crimson Web: nicht ihr Besitzer)
-        const ids = await engine.promptEffectTarget(pi, karten.map(c => ({
+        const ids = await engine.promptEffectTarget(pi, ES.gruppiereZiele(karten.map(c => ({
           id: zielId(c), type: 'equip', owner: engine.physicalSide(c), heroIdx: c.heroIdx, slotIdx: c.zoneSlot, cardName: c.name, cardInstance: c,
-        })), {
+        }))), {
           maxTotal: cap, maxPerType: { equip: cap }, minRequired: 0, alwaysConfirmable: true, cancellable: true, greenSelect: true,
           title: CARD_NAME, confirmLabel: '🕊️ Move!',
           description: `Move any number of cards attached or equipped to ${nutzer.hero.name} to ${ziel.hero.name}'s free Support Zones (up to ${cap}). Nothing is played or paid.`,

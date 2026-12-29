@@ -105,8 +105,7 @@ module.exports = {
         cancellable: true, heroShortcut: false, previewCardName: CARD_NAME,
       });
       if (!wahl || wahl.cancelled) return false;
-      gewaehlt = insts.find(c => c.heroIdx === wahl.heroIdx && c.zoneSlot === wahl.slotIdx
-        && engine.physicalSide(c) === (wahl.owner ?? engine.physicalSide(c)));
+      gewaehlt = await require('./_equip-stack-shared').karteAmPlatz(engine, pi, insts, wahl, { title: CARD_NAME, description: 'Choose the "Lunatic Cycle" card to send to the discard pile.' });
       if (!gewaehlt) return false;
     }
     await engine.actionMoveCard(gewaehlt, 'discard');

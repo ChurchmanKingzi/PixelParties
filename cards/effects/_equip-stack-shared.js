@@ -165,6 +165,58 @@ function gruppiereZiele(ziele) {
   return out;
 }
 
+/** Die Karten, die ein Ziel aus `getArtifactTargets` meint: alle zugelassenen des Stapels, sonst die eine. */
+function zielInstanzen(engine, z) {
+  const eine = z.cardInstance || z._cardInstance;
+  if (!z._erlaubteInstanzen) return eine ? [eine] : [];
+  return z._erlaubteInstanzen.map(id => engine.cardInstances.find(c => c.id === id)).filter(Boolean);
+}
+
+/**
+ * ★ Ziele aus `getArtifactTargets` nach einer Bedingung JE KARTE sieben (`pruef(inst)`). Nie nur `z.cardInstance` prüfen: das ist bei einem Stapel bloß die unterste Karte —
+ * Scepter of The Empress warf so mit sich selbst den ganzen Platz aus der Wahl.
+ */
+function siebeZiele(engine, ziele, pruef) {
+  return ziele.flatMap(z => {
+    const insts = zielInstanzen(engine, z).filter(pruef);
+    if (!insts.length) return [];
+    return [{ ...z, cardInstance: insts[0], ...(z._cardInstance ? { _cardInstance: insts[0] } : {}), cardName: insts[0].name, ...(z._erlaubteInstanzen ? { _erlaubteInstanzen: insts.map(i => i.id) } : {}) }];
+  });
+}
+
+/**
+ * Eine Karte per ZONENWAHL (`zonePick`) aussuchen: `insts` = die möglichen Karten, `wahl` = Antwort mit heroIdx/slotIdx/owner. Liegen am gewählten Platz mehrere davon (Darions Stapel), wird
+ * nachgefragt — nie einfach die erste nehmen. @returns Instanz oder null
+ */
+async function karteAmPlatz(engine, pi, insts, wahl, { title, description } = {}) {
+  const dort = insts.filter(i => i.heroIdx === wahl.heroIdx && i.zoneSlot === wahl.slotIdx && engine.physicalSide(i) === (wahl.owner ?? engine.physicalSide(i)));
+  if (dort.length < 2) return dort[0] || null;
+  return (await waehleMehrere(engine, pi, dort, { title, description, mindestens: 1, hoechstens: 1 }))[0] || null;
+}
+
+/** Zahl der KARTEN hinter diesen Zielen (ein Stapel zählt jede). */
+const kartenZahl = (engine, ziele) => ziele.reduce((n, z) => n + zielInstanzen(engine, z).length, 0);
+
+/**
+ * „Choose exactly N Artifacts" (Preis): genau `anzahl` Karten, auch mehrere aus einem Stapel. Bleibt nach der Wahl etwas offen (aus dem Stapel weniger genommen als nötig), wird
+ * für den Rest noch einmal gefragt. `config`: Einstellungen der Zielwahl ohne Zahlen. @returns Instanzen; `null` = abgebrochen
+ */
+async function waehleGenau(engine, pi, ziele, anzahl, config) {
+  const gewaehlt = [];
+  while (gewaehlt.length < anzahl) {
+    const offen = siebeZiele(engine, ziele, i => !gewaehlt.includes(i)), rest = anzahl - gewaehlt.length;
+    let plaetze = 0, summe = 0;   // so wenige Plätze können reichen
+    for (const n of offen.map(z => zielInstanzen(engine, z).length).sort((a, b) => b - a)) if (summe < rest) { summe += n; plaetze++; }
+    if (summe < rest) return null;
+    const wahl = await engine.promptEffectTarget(pi, offen, { ...config, maxTotal: rest, minRequired: plaetze, genauNoetig: true });
+    if (!Array.isArray(wahl) || !wahl.length) return null;
+    const neu = wahl.map(id => offen.find(z => z.id === id)).flatMap(z => engine.gewaehlteInstanzen(z)).filter(i => !gewaehlt.includes(i));
+    if (!neu.length) return null;
+    gewaehlt.push(...neu.slice(0, rest));
+  }
+  return gewaehlt;
+}
+
 /**
  * ★ ZUSAMMENFUEHREN (Al, 25.10.2026): Verliert Darion seinen Effekt (Frozen/Stunned/Negated, Rueckverwandlung ...), behaelt er seinen Stapel, neue Equips landen aber in anderen Zonen.
  * Sobald das Teilen wieder gilt, kommen ALLE Equips des Helden in den GROESSTEN Stapel (bei Gleichstand den AELTESTEN: den, dessen aelteste Karte frueher gelegt wurde) —
@@ -236,4 +288,4 @@ async function zusammenfuehren(engine, seite, heroIdx) {
   return true;
 }
 
-module.exports = { zusammenfuehrenBedarf, zusammenfuehren, gruppiereZiele, waehleMehrere, teilenAktiv, equipsAt, stapelPlatz, pflichtPlatzFuer, stapelTiefe, beschreibe, hatStapelPlatz, freieEquipZonen };
+module.exports = { karteAmPlatz, zielInstanzen, siebeZiele, kartenZahl, waehleGenau, zusammenfuehrenBedarf, zusammenfuehren, gruppiereZiele, waehleMehrere, teilenAktiv, equipsAt, stapelPlatz, pflichtPlatzFuer, stapelTiefe, beschreibe, hatStapelPlatz, freieEquipZonen };
