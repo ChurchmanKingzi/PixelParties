@@ -101,17 +101,51 @@ module.exports = {
       });
       await engine._delay(SCHADEN_MS);
 
-      // Deal base ATK damage. Capture cancellation so the poison
-      // rider below skips when the hit was fully negated (Idej
-      // Projection discard, Spectral Armor zero-cap, Anti Magic
-      // magic_immune void, Spider Silk Bridge redirect-to-nowhere,
-      // etc.). The "and all associated effects" clause on full-
-      // negation reactions covers riders attached to the same Attack.
+      // „If the target is not Poisoned, inflict …" gehört zur Attack selbst: gleich beim Treffer (`nachTreffer`), also VOR den Treffer-Effekten des Heroes. Früher lief es danach — Reiza hatte dann schon
+      // vergiftet, und Blow legte nie eigenes Poison an (Fehlermeldung 29.12.2026, Status-Tutorial nicht mehr lösbar). Nie nach einer Negation, nie an einem besiegten Ziel (die Engine).
+      const vergiften = async () => {
+        // Rider erst nach dem Ende der Zonen-Animation (Bild 36): Rest der Animationszeit abwarten (Schaden-Verarbeitung zählt mit).
+        await engine._delay(require('./_heinz-laser-shared').nachlauf(engine, _zoneT0, Math.max(0, ENDE_MS - (Date.now() - _zoneT0))));
+        if (target.type === 'hero') {
+          const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
+          if (targetHero && targetHero.hp > 0 && !targetHero.statuses?.poisoned) {
+            await engine.addHeroStatus(tgtOwner, tgtHeroIdx, 'poisoned', {
+              appliedBy: pi,
+              stacks: poisonStacks,
+              animationType: 'poison_splash',
+            });
+          }
+        } else if (target.type === 'equip') {
+          const inst = target.cardInstance || engine.cardInstances.find(c =>
+            c.owner === tgtOwner && c.zone === 'support' &&
+            c.heroIdx === tgtHeroIdx && c.zoneSlot === target.slotIdx
+          );
+          if (inst && !inst.counters.poisoned) {
+            // Animation plays unconditionally — visible splash on
+            // Cardinal-immune / shielded targets even when the status
+            // application fizzles in the gate below.
+            engine._broadcastEvent('play_zone_animation', {
+              type: 'poison_splash', owner: tgtOwner,
+              heroIdx: tgtHeroIdx, zoneSlot: target.slotIdx,
+            });
+            const applied = await engine.applyCreatureStatus(inst, 'poisoned', {
+              stacks: poisonStacks,
+              sourceOwner: pi,
+              source: 'Blow of the Venom Snake',
+            });
+            if (applied) engine.log('poison_applied', { target: inst.name, by: 'Blow of the Venom Snake', stacks: poisonStacks });
+          }
+        }
+      };
+
+      // Deal base ATK damage. Capture cancellation: a fully negated hit (Idej
+      // Projection discard, Spectral Armor zero-cap, Anti Magic magic_immune void,
+      // Spider Silk Bridge redirect-to-nowhere, etc.) carries no poison either.
       let damageCancelled = false;
       if (target.type === 'hero') {
         const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
         if (targetHero && targetHero.hp > 0) {
-          const r = await engine.actionDealDamage(attackSource, targetHero, finalDmg, 'attack');
+          const r = await engine.actionDealDamage(attackSource, targetHero, finalDmg, 'attack', { nachTreffer: vergiften });
           damageCancelled = !!r?.cancelled;
         }
       } else if (target.type === 'equip') {
@@ -122,53 +156,16 @@ module.exports = {
         if (inst) {
           const r = await engine.actionDealCreatureDamage(
             attackSource, inst, finalDmg, 'attack',
-            { sourceOwner: pi, canBeNegated: true },
+            { sourceOwner: pi, canBeNegated: true, nachTreffer: vergiften },
           );
           damageCancelled = !!r?.cancelled;
         }
       }
 
-      // Poison-Rider erst nach dem Ende der Zonen-Animation (Bild 36): Rest der Animationszeit abwarten (Schaden-Verarbeitung zählt mit).
-      await engine._delay(require('./_heinz-laser-shared').nachlauf(engine, _zoneT0, Math.max(0, ENDE_MS - (Date.now() - _zoneT0))));
-
-      // Skip the poison rider when the damage was fully negated by a
-      // reaction — "negate that damage AND all associated effects".
       if (damageCancelled) {
         engine.log('venom_snake_rider_skipped', { reason: 'damage_cancelled' });
         engine.sync();
         return;
-      }
-
-      // Poison the target if not already Poisoned
-      if (target.type === 'hero') {
-        const targetHero = gs.players[tgtOwner]?.heroes?.[tgtHeroIdx];
-        if (targetHero && targetHero.hp > 0 && !targetHero.statuses?.poisoned) {
-          await engine.addHeroStatus(tgtOwner, tgtHeroIdx, 'poisoned', {
-            appliedBy: pi,
-            stacks: poisonStacks,
-            animationType: 'poison_splash',
-          });
-        }
-      } else if (target.type === 'equip') {
-        const inst = target.cardInstance || engine.cardInstances.find(c =>
-          c.owner === tgtOwner && c.zone === 'support' &&
-          c.heroIdx === tgtHeroIdx && c.zoneSlot === target.slotIdx
-        );
-        if (inst && !inst.counters.poisoned) {
-          // Animation plays unconditionally — visible splash on
-          // Cardinal-immune / shielded targets even when the status
-          // application fizzles in the gate below.
-          engine._broadcastEvent('play_zone_animation', {
-            type: 'poison_splash', owner: tgtOwner,
-            heroIdx: tgtHeroIdx, zoneSlot: target.slotIdx,
-          });
-          const applied = await engine.applyCreatureStatus(inst, 'poisoned', {
-            stacks: poisonStacks,
-            sourceOwner: pi,
-            source: 'Blow of the Venom Snake',
-          });
-          if (applied) engine.log('poison_applied', { target: inst.name, by: 'Blow of the Venom Snake', stacks: poisonStacks });
-        }
       }
 
       engine.log('venom_snake', { player: ps.username, target: target.cardName, baseAtk, attackNumber, poisonStacks });
