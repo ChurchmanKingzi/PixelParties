@@ -11,7 +11,8 @@ const held = (name, hp = 300) => ({ name, hp, maxHp: hp, statuses: {} });
 let naechsteId = 1;
 function attrappe({ hand = ['Fighting', 'Summoning Magic', 'Frolake'], deck = [PHOENIX, PHOENIX, BIRD, 'Frolake'], ablage = [], phoenixStufe = false } = {}) {
   const players = [
-    { username: 'CPU', heroes: [held('Visionary Genius Heinz'), held('Cute Annoyance Mini'), held('Cool Rescuer Monia')], hand: [...hand], mainDeck: [...deck], discardPile: [...ablage] },
+    { username: 'CPU', heroes: [held('Visionary Genius Heinz'), held('Cute Annoyance Mini'), held('Cool Rescuer Monia')], hand: [...hand], mainDeck: [...deck], discardPile: [...ablage],
+      supportZones: [[[], [], []], [[], [], []], [[], [], []]] },
     { username: 'Gegner', heroes: [held('Gegner A', 400)], hand: [], mainDeck: ['Leadership'], discardPile: [] },
   ];
   const engine = {
@@ -64,7 +65,7 @@ test('Kein Phoenix, kein Bird: Bird beschwören (nur, wenn danach 2 Karten für 
 });
 
 test('Bird draußen: eigener Schaden tötet ihn, wenn danach ein Phoenix kommt', () => {
-  const e = attrappe();
+  const e = attrappe({ hand: ['Fighting', 'Summoning Magic', 'Inventing', 'Charme'] });
   const bird = kreatur(e, 0, BIRD, 1, 0);
   assert.deepEqual(Leitplanken.ziel(e, 0, zielwahl(e, bird, 300)), [`equip-0-1-0`]);
   assert.equal(Leitplanken.vorrang(e, 0, { art: 'kreaturEffekt', cardName: 'Field Cannon' }), 2);
@@ -96,7 +97,7 @@ test('Bird nicht töten, wenn kein Phoenix käme', () => {
 });
 
 test('Gravedigger Slap: Vorrang nur, wenn er den Bird wirklich tötet', () => {
-  const e = attrappe({ hand: ['Gravedigger Slap', 'Frolake', 'Fighting'] });
+  const e = attrappe({ hand: ['Gravedigger Slap', 'Inventing', 'Charme', 'Fighting', 'Fighting'] });
   kreatur(e, 0, BIRD);
   assert.equal(Leitplanken.vorrang(e, 0, { art: 'karte', cardName: 'Gravedigger Slap' }), 0, 'keine Kreatur in der Ablage → 0 Schaden');
   e.gs.players[0].discardPile.push('Cute Cat');
@@ -132,13 +133,15 @@ test('Mini hat ab dem ersten Zug Vorrang, solange sie Bird holen und sofort besc
 test('Skull Necklace: tötet den Bird (sofort oder als Zusatz-Kosten von Mini), sonst wird er für ihn aufgehoben', () => {
   const e = attrappe({ hand: ['Skull Necklace', 'Frolake', 'Fighting', 'Summoning Magic'] });
   assert.ok(Leitplanken.abwurfWert(e, 0, 'Skull Necklace', { type: 'forceDiscard' }) > 0, 'kein Bird draußen → aufheben');
+  e.gs.players[0].hand.push('Inventing', 'Charme');   // danach bleiben 2 Karten für Phoenix
   // Minis Zusatz-Abwurf: der gesuchte Bird liegt zuletzt auf der Hand und ist nicht wählbar.
   e.gs.players[0].hand.push(BIRD);
-  const zusatz = { type: 'forceDiscard', costFor: 'Cute Annoyance Mini', costKind: 'tutor', eligibleIndices: [0, 1, 2, 3] };
+  const zusatz = { type: 'forceDiscard', costFor: 'Cute Annoyance Mini', costKind: 'tutor', eligibleIndices: [0, 1, 2, 3, 4, 5] };
   assert.ok(Leitplanken.abwurfWert(e, 0, 'Skull Necklace', zusatz) < -50, 'trifft den gerade beschworenen Bird');
-  const mitBird = attrappe({ hand: ['Skull Necklace', 'Frolake', 'Fighting'] });
+  const mitBird = attrappe({ hand: ['Skull Necklace', 'Frolake', 'Fighting', 'Inventing', 'Charme'] });
   kreatur(mitBird, 0, BIRD);
   assert.ok(Leitplanken.abwurfWert(mitBird, 0, 'Skull Necklace', { type: 'forceDiscard' }) < -50);
+  kreatur(mitBird, 0, 'Frolake', 0, 1);   // eine Frolake liegt schon: weitere sind Futter
   // Karten mit Abwurf-Effekt und neue Kreaturen-Namen zuerst
   assert.ok(Leitplanken.abwurfWert(mitBird, 0, 'Glass of Marbles', {}) < 0);
   assert.ok(Leitplanken.abwurfWert(mitBird, 0, 'Frolake', {}) < 0, 'noch keine Frolake in der Ablage');
@@ -154,11 +157,13 @@ test('Cute Dog nimmt dem Phoenix nicht die Zone des besiegten Birds', () => {
   assert.equal(Leitplanken.antwort(e, 0, dog), null);
   assert.ok(Leitplanken.beansprucht(e, 0, dog));
   delete e._phoenixPlatz;
+  kreatur(e, 0, BIRD, 1, 0);
+  kreatur(e, 0, 'Frolake', 1, 1);   // die Schlüsselkarten haben ihren Platz schon
   assert.equal(Leitplanken.antwort(e, 0, dog), undefined);
 });
 
 test('Freiwilliger Eigenschaden: Bird nur, wenn derselbe Treffer keinen Gegnerhelden besiegt', () => {
-  const e = attrappe();
+  const e = attrappe({ hand: ['Fighting', 'Summoning Magic', 'Inventing', 'Charme'] });
   const bird = kreatur(e, 0, BIRD, 1, 0);
   const wahl = zielwahl(e, bird, 300);
   e.gs.players[1].heroes[0].hp = 250;
@@ -233,8 +238,8 @@ test('Deck ≤ 25: Zieh-Effekte ruhen, Ausdünn-Abwürfe nur für Phoenix-Futter
   assert.equal(Leitplanken.antwort(voll, 0, inventing), undefined);
 });
 
-test('Bird wird proaktiv nur getötet, wenn danach 2 Handkarten bleiben', () => {
-  const e = attrappe({ hand: ['Frolake', 'Fighting'] });
+test('Bird wird proaktiv nur getötet, wenn nach dem Bezahlen noch 2 Handkarten bleiben', () => {
+  const e = attrappe({ hand: ['Fighting', 'Summoning Magic', 'Inventing', 'Charme'] });
   const bird = kreatur(e, 0, BIRD, 1, 0);
   assert.deepEqual(Leitplanken.ziel(e, 0, zielwahl(e, bird, 300)), ['equip-0-1-0']);
   e.gs.players[0].hand.pop();
@@ -318,10 +323,10 @@ test('Abwurf-Kosten nie mit dem einzigen beschwörbaren Phoenix oder einem trink
   assert.ok(!Leitplanken.veto(p, 0, { art: 'karte', cardName: 'Training' }), 'Karte nicht auf der Hand, Cute Dog bezahlt');
 });
 
-test('Monia schützt fremde Ziele nicht mit dem einzigen beschwörbaren Phoenix', () => {
+test('Monia schützt andere Creatures nicht mit dem einzigen beschwörbaren Phoenix', () => {
   const e = attrappe({ hand: [PHOENIX, 'Frolake'], phoenixStufe: true });
   e.gs.players[0].supportZones = [[[], [], []], [[], [], []], [[], [], []]];
-  const pd = { type: 'optionPicker', options: [{ id: 'save-all' }], _moniaInfo: { pi: 0, quelleOwner: 1, posten: [{ name: BIRD, eigen: true, gewinn: 30 }] } };
+  const pd = { type: 'optionPicker', options: [{ id: 'save-all' }], _moniaInfo: { pi: 0, quelleOwner: 1, posten: [{ name: 'Cute Dog', eigen: true, gewinn: 30 }] } };
   assert.equal(Leitplanken.antwort(e, 0, pd), null, 'ablehnen');
   assert.ok(Leitplanken.beansprucht(e, 0, pd));
   e.gs.players[0].hand = [PHOENIX, 'Frolake', 'Fighting'];

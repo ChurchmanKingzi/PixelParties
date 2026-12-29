@@ -76,6 +76,7 @@
 'use strict';
 
 const EigenSchaden = require('./_cpu-eigenschaden');
+const Aufbau = require('./_leitplanke-cute-aufbau');   // Handreserve: Bird stirbt nur, wenn danach 2 Karten für Phoenix bleiben
 
 const BIRD = 'Cute Bird';
 const PHOENIX = 'Cute Phoenix';
@@ -175,6 +176,10 @@ function zuToetenderBird(engine, pi, opts) {
   const kandidaten = eigene(engine, pi, BIRD).filter(b => vogelTodLohnt(engine, pi, b, opts));
   kandidaten.sort((a, b) => restHp(engine, a) - restHp(engine, b));
   return kandidaten[0] || null;
+}
+/** Wie `zuToetenderBird`, aber freiwillig: nur, wenn im Zug des Gegners noch 2 Karten für die Wiederbelebung bleiben (oder Frolake auffüllt). */
+function birdOpfer(engine, pi, { handAb = 0, aktion = false } = {}) {
+  return Aufbau.toetenErlaubt(engine, pi, { handAb, aktion }) ? zuToetenderBird(engine, pi, { handAb }) : null;
 }
 
 /** Kann ein lebender eigener Held Cute Phoenix (Stufe) beschwören? */
@@ -332,12 +337,12 @@ function vorrang(engine, pi, aktion) {
         && eigene(engine, pi, BIRD).length === 0
         && handOhneAufloesende(engine, pi) - 1 >= BIRD_KOSTEN) return VORRANG_BIRD;   // Bird selbst verlässt die Hand
     if (name === GRAVEDIGGER) {
-      const bird = zuToetenderBird(engine, pi, { handAb: 1 });   // der Slap selbst verlässt die Hand
+      const bird = birdOpfer(engine, pi, { handAb: 1, aktion: true });   // der Slap selbst verlässt die Hand
       if (bird && gravediggerSchaden(engine, pi) >= restHp(engine, bird)) return VORRANG_TOETEN;
     }
     return 0;
   }
-  if (aktion?.art === 'kreaturEffekt' && name === FIELD_CANNON && zuToetenderBird(engine, pi)) return VORRANG_TOETEN;
+  if (aktion?.art === 'kreaturEffekt' && name === FIELD_CANNON && birdOpfer(engine, pi)) return VORRANG_TOETEN;
   return 0;
 }
 
@@ -413,7 +418,7 @@ function ziel(engine, pi, { validTargets, config } = {}) {
   if (schaden <= 0) return undefined;
   const titel = config?.title || config?.source;
   // Die Karte, die gerade aufgelöst wird, liegt evtl. noch in der Hand (`_handIndizesOhneAufloesende` rechnet sie heraus).
-  const bird = zuToetenderBird(engine, pi);
+  const bird = birdOpfer(engine, pi, { aktion: titel === GRAVEDIGGER });
   if (!bird || schaden < restHp(engine, bird)) return undefined;
   const t = zielVon(validTargets, bird);
   if (!t || t.owner !== pi) return undefined;
@@ -513,8 +518,8 @@ function abwurfWert(engine, pi, name, pd) {
   if (name === SKULL) {
     if (offen && !birdKosten) {
       // Als Zusatz-Kosten von Mini trifft der Halsschmuck den gerade beschworenen Bird (der Abwurf-Effekt löst nach der Beschwörung aus).
-      if (istMiniBirdZusatz(engine, pi, pd) && handOhneAufloesende(engine, pi) - 2 >= BIRD_KOSTEN) return ABWURF_BIRD_TOETEN;
-      if (zuToetenderBird(engine, pi, { handAb: 1 })) return ABWURF_BIRD_TOETEN;
+      if (istMiniBirdZusatz(engine, pi, pd) && handOhneAufloesende(engine, pi) - 2 >= BIRD_KOSTEN && Aufbau.toetenErlaubt(engine, pi, { handAb: 2 })) return ABWURF_BIRD_TOETEN;
+      if (birdOpfer(engine, pi, { handAb: 1 })) return ABWURF_BIRD_TOETEN;
       if (birdErreichbar(engine, pi)) return ABWURF_AUFHEBEN;
     }
     return ABWURF_EFFEKT;
