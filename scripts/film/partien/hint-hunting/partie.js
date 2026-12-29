@@ -4,5 +4,5 @@
 module.exports = {
   ...require('../nathan-dom/partie.js'),
   karten: ['Silent Water Mizune'],
-  figuren: ['cute-princess-mary'],
+  figuren: ['chuck-the-crazy-veteran'],
 };
