@@ -43551,7 +43551,7 @@
       "Bunny Bombs"
      ],
      [
-      2,
+      1,
       "Cannon Tower"
      ],
      [
@@ -43559,7 +43559,7 @@
       "Cheering Rabbit"
      ],
      [
-      2,
+      1,
       "Cloud Pillow"
      ],
      [
@@ -43593,6 +43593,10 @@
      [
       2,
       "Juice"
+     ],
+     [
+      2,
+      "Mr. Jiggles"
      ],
      [
       3,
@@ -43644,6 +43648,7 @@
      "Harpyformer Choir": "Creature L0",
      "Heal": "Spell (Support Magic)",
      "Juice": "Artifact (Reaction)",
+     "Mr. Jiggles": "Creature L2",
      "Skull Necklace": "Artifact",
      "Summoning Magic": "Ability",
      "Support Magic": "Ability",
@@ -43658,6 +43663,7 @@
      "Bubbles, the Bouncy Bunny": "A very tough Hero who can take any damage aimed at Inya's Creatures herself. If she goes down that way, Inya refills her hand.",
      "Bunny Bombs": "A tiny Creature that collects a Bomb Counter at the end of every turn (both players'). When it dies it blasts every target on the board, harder for each counter. If that blast would end the game in a draw, its controller loses.",
      "Haressassin": "Fragile Creature armed with swords: once per turn it strikes one target hard, starting the turn after it arrives.",
+     "Mr. Jiggles": "The heavy bunny: once per turn it hits up to two of your targets at the same time, starting the turn after it arrives.",
      "Winged Haressassin": "Once per turn Inya may discard a card to pull a hit aimed at one of her other targets onto this Creature; if it dies that way it strikes back hard at any target.",
      "Cute Bunny": "Hops onto the board for free whenever Inya discards two cards at once, and draws her a card each time that happens.",
      "Maya, the Nature Fairy": "Every Creature that enters makes one of Inya's targets a bit sturdier.",
