@@ -58,6 +58,21 @@
 - Lilia hat ein Auge auf Georgie, die amtierende Meisterin unter 16. Trixie steht auf Platz 26 (Folge 1).
 - Die drei Murmeln aus Folge 3 sind rot, blau und mintgrün.
 
+### Folge 5 („Marbles“, 30.12.2026)
+- **Der Brief** (alle Erstis, wortgleich): Start am Samstag um 8 Uhr in der **Great Arena**; „The *first phase* will last until Sunday at noon, or until *all seats are filled*“; die Murmel ist das **Ticket**; Tauschen ist erlaubt; wer den Start verpasst, ist sofort **prey**; „Bring boots. And *beware of the hunters*“. Mehr wissen die Erstis noch nicht.
+- Verteilt hat Briefe und Murmeln Dom, der dabei wieder alle Betten gemacht hat.
+- **Fünf Farben:** Rot, Blau, Grün, Gelb, Lila. Nathan (rot) und Dexter (blau) haben getauscht: Nathan hält Blau für die „Haifischprüfung“, Dexter hat jetzt **dieselbe Farbe wie Georgie**. Alle vermuten Teams, Turnierbäume oder verschiedene Prüfungen. Dexter hält Rot für Pech; dass gleiche Farben einander nichts nützen, weiß noch niemand.
+- **Wer welche Farbe hat** (Stand am Freitagabend, nur teilweise im Bild genannt):
+
+| Rot (8) | Blau (8) | Grün (8) | Gelb (7) | Lila (7) |
+|---|---|---|---|---|
+| Dexter, Georgie, Magnus, Trixie, Hedda, Sammy, Eloise, Junho | Nathan, Gideon, Rana, Fiona, Sunny, Maisie, Victoria, Cas | Inya, Leona, Ed, Branden, Freya, Pippa, Teobalt, Rafa | Baylee, Viktor, Tomi, Marit, Tobias, Jessica, Freddie | Livvie, Mikoto, Noor, Anni, Dmitri, Ashton, Eberhart |
+
+- **Slot drei:** Nathan leiht sich für das ganze Event einen Hero von Tomi. Es ist **Ralzish**; das erfahren Dexter und der Zuschauer erst in Folge 6. Mizune bleibt in der Brusttasche.
+- Branden hat versucht, Dexters Murmel zu stehlen, und Georgie herausgefordert. Georgie gewinnt mit dem Structure Deck **The Hatchery** (Elana, Rubin, Maho), ohne einen Hero zu verlieren. Gideon hat Inya geschlagen.
+- **Georgies rote Augen** sind mehrmals kurz zu sehen und werden nie angesprochen.
+- Folge 6 heißt **„Phase 1: Start!“**.
+
 ## 3 · Nachgerechnet
 - **Plätze:** 16 − 5 = **11** für Erstis, solange kein Jäger fällt. Jeder besiegte Jäger öffnet einen weiteren.
 - **Murmeln:** 38 bei den Erstis (Farben 8/8/8/7/7), 25 bei den Jägern, zusammen 63.
@@ -75,7 +90,7 @@
 - Bis zum Turnier soll der Zuschauer viele der 38 schon „kennen“.
 - Szenen gehen nahtlos ineinander über. Figuren sind durchgehend da, sehen den Sprecher an, kommen und gehen sichtbar.
 - Keine Geheimnisse aus der Kampagne nebenbei verraten.
-- **Vorstellungskarten** (`mitglied` in `buehne/serie.js`: Figur, Name, kleiner Titel, Deck, mittlerer Hero als schwarze Silhouette) bekommt jede Figur, die in einer Folge erstmals einen eigenen Moment hat, auch wenn sie früher schon etwas gesagt hat. Nur einmal je Figur. Bisher: Battle Team, Trixie, Magnus, Gideon, Livvie, Freya, Noor, Nathan, Dexter, Marit, Inya, Tomi, Rana, Dom, Chuck (Folgen 1–3); Viktor, Fiona, Tobias, Mikoto, Ed, Anni, Dmitri, Teobalt, Leona, Baylee (Folge 4). **Auf der Karte spricht niemand** (30.12.2026): kein Satz, der mit dem laufenden Gespräch nichts zu tun hat. Die Silhouette füllt ihre Hälfte, sie darf nicht verloren wirken.
+- **Vorstellungskarten** (`mitglied` in `buehne/serie.js`: Figur, Name, kleiner Titel, Deck, mittlerer Hero als schwarze Silhouette) bekommt jede Figur, die in einer Folge erstmals einen eigenen Moment hat, auch wenn sie früher schon etwas gesagt hat. Nur einmal je Figur. Bisher: Battle Team, Trixie, Magnus, Gideon, Livvie, Freya, Noor, Nathan, Dexter, Marit, Inya, Tomi, Rana, Dom, Chuck (Folgen 1–3); Viktor, Fiona, Tobias, Mikoto, Ed, Anni, Dmitri, Teobalt, Leona, Baylee (Folge 4); Sammy, Hedda, Maisie, Branden, Freddie, Cas, Jessica, Georgie (Folge 5). **Auf der Karte spricht niemand** (30.12.2026): kein Satz, der mit dem laufenden Gespräch nichts zu tun hat. Die Silhouette füllt ihre Hälfte, sie darf nicht verloren wirken.
 - **Kluge Figuren spielen klug.** Magnus ist einer der besten Spieler und ruft nie vorschnell „vorbei“. Magnus, Gideon, Inya, Dexter, Anni, Baylee und Viktor sehen eine Kombination kommen, sobald sie angelegt ist. Überraschung und Unglaube gehören den anderen (Nathan, Victoria, Trixie, Branden, Freddie, Mikoto …).
 - **Was Figuren voneinander wissen, wissen sie.** Dexter kennt Inya und ihr Deck; Anspielungen dürfen das voraussetzen. Einen Spruch hat nur eine Figur („the best game I ever lost“ gehört Trixie, Folge 1).
 - **Duelle müssen aufgehen.** Vor dem Drehbuch in der Engine prüfen, was beide Seiten jede Runde *könnten*. Der Verlierer macht höchstens einen verständlichen Fehler, der zu seiner Figur passt, nie einen, bei dem ein anderer Zug bei gleichem Ergebnis einfach besser gewesen wäre. Rechnet jemand etwas vor, stehen alle Möglichkeiten in der Rechnung (auch Trade).
@@ -94,4 +109,4 @@
 - **Karten sind Karten, keine Gegenstände:** Smug Coin ist eine Karte und wird über den Tisch geschoben, nicht als Münze geworfen.
 - **Bleiben Karten in der Hand liegen, bewegen sie sich nur so weit, wie sie nachrücken** (bei mehreren Kopien fliegt genau die, die das Spiel nimmt: `fehlt` in `buehne/regie.js`).
 - **Im Saal:** Wer angesprochen wird, den sehen alle an (`alleBlick(id, true)` = im Profil). Wer gegen etwas ist, jubelt nicht mit (`chor(n, ohne)`). Spricht jemand außerhalb des Bildes, zeigt der Zipfel der Sprechblase dorthin (`rufe` mit `'links'`/`'rechts'`).
-- Folge 5 heißt **„Marbles“**.
+- **Dexter wird hin und wieder unterbrochen,** obwohl er kluge Dinge sagt. Ein Running Gag, kein Dauerzustand: höchstens ein- bis zweimal je Folge.

@@ -6,7 +6,7 @@ const EN = 0, LI = 1, GA = 2, GU = 0, LO = 1, RO = 2;   // Heldenplätze
 const SM = 'Summoning Magic', TRUHE = 'Treasure Chest', BAN = 'Golden Bananas', CHEEKY = 'Cheeky Monkee', NIM = 'Nimble Monkee', MIMIC = 'Mimic', COIN = 'Smug Coin', KAT = 'Pocket Catapult', ANKH = 'Golden Ankh', APFEL = 'Golden Apple', HARE = 'Haressassin', FI = 'Fighting', QUICK = 'Quick Attack', MINE = 'Mine! Mine! Mine!';
 const ja = { confirmed: true }, hol = (cardName, source = 'deck') => ({ cardName, source }), alles = rest => gs => ({ optionId: String(gs.players[1].gold - rest) }), H = (p, h) => [`hero-${p}-${h}`];
 module.exports = {
-  spieler: 'Leona', beginnt: 1, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', serie: true, gegnerDeck: 'campaign-academy_ed',
+  spieler: 'Leona', beginnt: 1, blick: 0, offen: true, ohneSkins: true, feld: 'dueltisch', serie: 2, gegnerDeck: 'campaign-academy_ed',
   deck: {
     helden: [{ hero: 'Enigma, the Seller of Secrets', ability1: 'Premonition', ability2: 'Trade' }, { hero: 'Lilly, the Charming Infiltrator', ability1: 'Charme', ability2: 'Infiltration' }, { hero: 'Gabby, the Boarding Broad', ability1: 'Charme', ability2: 'Thieving' }],
     main: { 'Cell Escape': 3, Charme: 5, 'Decay Magic': 3, [FI]: 3, 'Gather Intel': 3, [ANKH]: 2, [APFEL]: 3, [HARE]: 3, Infiltration: 5, Informant: 3, 'Live Show': 3, 'Love Shot': 4, 'Magic Arts': 2, [MINE]: 3, [QUICK]: 3, 'Secret Entrance': 3, [SM]: 3, 'Thieving Strike': 3, [TRUHE]: 3 },
