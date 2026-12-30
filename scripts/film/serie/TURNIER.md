@@ -75,4 +75,16 @@
 - Bis zum Turnier soll der Zuschauer viele der 38 schon „kennen“.
 - Szenen gehen nahtlos ineinander über. Figuren sind durchgehend da, sehen den Sprecher an, kommen und gehen sichtbar.
 - Keine Geheimnisse aus der Kampagne nebenbei verraten.
-- **Vorstellungskarten** (`mitglied` in `buehne/serie.js`: Figur, Name, kleiner Titel, Deck, mittlerer Hero als schwarze Silhouette) bekommt jede Figur, die in einer Folge erstmals einen eigenen Moment hat, auch wenn sie früher schon etwas gesagt hat. Nur einmal je Figur. Bisher: Battle Team, Trixie, Magnus, Gideon, Livvie, Freya, Noor, Nathan, Dexter, Marit, Inya, Tomi, Rana, Dom, Chuck (Folgen 1–3); Viktor, Fiona, Tobias, Mikoto, Ed, Anni, Dmitri, Teobalt, Leona, Baylee (Folge 4).
+- **Vorstellungskarten** (`mitglied` in `buehne/serie.js`: Figur, Name, kleiner Titel, Deck, mittlerer Hero als schwarze Silhouette) bekommt jede Figur, die in einer Folge erstmals einen eigenen Moment hat, auch wenn sie früher schon etwas gesagt hat. Nur einmal je Figur. Bisher: Battle Team, Trixie, Magnus, Gideon, Livvie, Freya, Noor, Nathan, Dexter, Marit, Inya, Tomi, Rana, Dom, Chuck (Folgen 1–3); Viktor, Fiona, Tobias, Mikoto, Ed, Anni, Dmitri, Teobalt, Leona, Baylee (Folge 4). **Auf der Karte spricht niemand** (30.12.2026): kein Satz, der mit dem laufenden Gespräch nichts zu tun hat. Die Silhouette füllt ihre Hälfte, sie darf nicht verloren wirken.
+- **Kluge Figuren spielen klug.** Magnus ist einer der besten Spieler und ruft nie vorschnell „vorbei“. Magnus, Gideon, Inya, Dexter, Anni, Baylee und Viktor sehen eine Kombination kommen, sobald sie angelegt ist. Überraschung und Unglaube gehören den anderen (Nathan, Victoria, Trixie, Branden, Freddie, Mikoto …).
+- **Was Figuren voneinander wissen, wissen sie.** Dexter kennt Inya und ihr Deck; Anspielungen dürfen das voraussetzen. Einen Spruch hat nur eine Figur („the best game I ever lost“ gehört Trixie, Folge 1).
+- **Duelle müssen aufgehen.** Vor dem Drehbuch in der Engine prüfen, was beide Seiten jede Runde *könnten*. Der Verlierer macht höchstens einen verständlichen Fehler, der zu seiner Figur passt, nie einen, bei dem ein anderer Zug bei gleichem Ergebnis einfach besser gewesen wäre. Rechnet jemand etwas vor, stehen alle Möglichkeiten in der Rechnung (auch Trade).
+
+## 6 · Duelle im Bild (Spielgestalter 30.12.2026)
+- **Die Kamera begleitet jede Bewegung von Anfang bis Ende:** Karten vom Deck in die Hand (auch über Kreuz: vom Deck des einen in die Hand des anderen), von der Hand aufs Feld, Angreifer vom Absprung bis zum Treffer, Geschosse. Bausteine: `hand.verfolgt` (`buehne/hand.js`), `folge`, `angriff`, `wurf` (`partien/leona-ed/drehbuch.js`).
+- **Karten fliegen von genau dort in die Hand, wo sie gerade zu sehen sind** (`hand.ankunft` mit `ort` und `da`), nichts verschwindet und taucht woanders auf.
+- **Über den Zielen stehen nur Schadenszahlen,** nie die restlichen HP.
+- **Jeder Effekt wird beim ersten Mal erklärt und gezeigt,** auch Nebenwirkungen (Rools doppelter Schaden) und Kosten (Cheeky nimmt Gold oder Counters).
+- **Logan und Cheeky Monkee werfen goldene Bananen,** keine Explosionen.
+- **Ein Duelltisch im Bild** zeigt die Zonen richtig: in der Mitte zwischen den Spielern Lila (Hero) und Rot (Surprise), weiter außen Blau (Ability), ganz außen Gelb (Support), alle hochkant.
+- Folge 5 heißt **„Marbles“**.

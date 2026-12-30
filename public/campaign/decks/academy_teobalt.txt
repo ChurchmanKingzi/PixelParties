@@ -3,8 +3,8 @@ Name: Order of Tusca
 Cover: Hatusbal, the Leader of Tusca
 
 == HEROES ==
-Hatusbal, the Leader of Tusca
 Klaus, the Cult Leader
+Hatusbal, the Leader of Tusca
 Natas, the Master of Hell
 
 == MAIN DECK ==

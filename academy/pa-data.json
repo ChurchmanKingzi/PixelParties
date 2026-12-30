@@ -46214,9 +46214,10 @@
    "teobalt": {
     "name": "Order of Tusca",
     "owner": "teobalt",
+    "cover": "Hatusbal, the Leader of Tusca",
     "heroes": [
-     "Hatusbal, the Leader of Tusca",
      "Klaus, the Cult Leader",
+     "Hatusbal, the Leader of Tusca",
      "Natas, the Master of Hell"
     ],
     "main": [
