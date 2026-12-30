@@ -5947,7 +5947,44 @@
 "name": "Waage der Gerechtigkeit",
 "effect": "Solange sich die Anzahl deiner Handkarten von der deines Gegners unterscheidet, darfst du einmal pro Zug einen Spieler wählen, der entweder 1 Karte zieht oder 1 Karte abwirft (deine Wahl). Solange du gleich viele Handkarten wie dein Gegner hast, darfst du einmal pro Zug eine Karte aus deinem Ablagestapel wählen und sie von dort spielen, als wäre sie auf deiner Hand, aber ihre Stufe und/oder ihre Kosten sind für diese Aktivierung verdoppelt."
 },
+"Tier 1 - Spark": {
+"name": "Stufe 1 - Funke",
+"effect": "Füge einem beliebigen Ziel auf dem Spielfeld 50 Schaden zu. Für den Rest des Spiels fügen alle \"Stufe 2 - Auflodern\"-Zauber Zielen, die dein Gegner kontrolliert, 30 zusätzlichen Schaden zu. Ist dies der erste \"Stufe\"-Zauber, den du seit Spielbeginn benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann niemals als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+},
+"Tier 2 - Flare": {
+"name": "Stufe 2 - Auflodern",
+"effect": "Wähle 4 Ziele und füge ihnen 80 Schaden zu. Danach kannst du für den Rest des Zuges keinen Schaden mehr zufügen. Für den Rest des Spiels fügen alle \"Stufe 3 - Inferno\"-Zauber 50 zusätzlichen Schaden zu. Dieser Zauber kann niemals als zusätzliche Aktion benutzt werden."
+},
+"Tier 3 - Inferno": {
+"name": "Stufe 3 - Inferno",
+"effect": "Du kannst diesen Zauber nur benutzen, wenn du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt hast. Füge 150 Schaden zu, beliebig auf beliebig viele Ziele auf dem Spielfeld verteilt. Jedes getroffene Ziel muss ein Vielfaches von 10 Schaden erhalten. Ist dies der erste Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+},
+"Tier 1 - Mend": {
+"name": "Stufe 1 - Linderung",
+"effect": "Heile ein Ziel um 50 LP. Für den Rest des Spiels heilen alle \"Stufe 2 - Heilende Berührung\"-Zauber zusätzlich jedes Ziel, von dem sie mindestens 1 negativen Statuseffekt entfernen, um 80 LP. Ist dies der erste \"Stufe\"-Zauber, den du seit Spielbeginn benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann niemals als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+},
+"Tier 2 - Healing Touch": {
+"name": "Stufe 2 - Heilende Berührung",
+"effect": "Wähle einen Helden, den du kontrollierst, und entferne beliebig viele negative Statuseffekte von ihm. Danach darf dein Gegner dasselbe tun. Für den Rest des Spiels beleben alle \"Stufe 3 - Wiederbelebung\"-Zauber ihr Ziel mit 40 zusätzlichen aktuellen und maximalen LP wieder. Dieser Zauber kann niemals als zusätzliche Aktion benutzt werden."
+},
+"Tier 3 - Revivification": {
+"name": "Stufe 3 - Wiederbelebung",
+"effect": "Du kannst diesen Zauber nur benutzen, wenn du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt hast. Dein Gegner muss einen deiner besiegten Helden wählen. Dieser Held wird mit 150 aktuellen und maximalen LP wiederbelebt. Wenn er das nächste Mal besiegt wird, werden er und alle Karten in seinen Fähigkeitszonen gelöscht. Ist dies der erste Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+},
+"Tier 1 - Virus": {
+"name": "Stufe 1 - Virus",
+"effect": "Vergifte ein Ziel mit 1 Stapel Gift. Für den Rest des Spiels lassen alle \"Stufe 2 - Siechtum\"-Zauber deinen Gegner 1 zusätzliche Karte aus seiner Hand abwerfen. Ist dies der erste \"Stufe\"-Zauber, den du seit Spielbeginn benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann niemals als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+},
+"Tier 2 - Sickness": {
+"name": "Stufe 2 - Siechtum",
+"effect": "Dein Gegner muss 1 Karte aus seiner Hand abwerfen, falls möglich. Kann er das nicht, muss er stattdessen die oberste Karte seines Decks abwerfen. Danach darf dein Gegner so viele Karten ziehen, wie er aus seiner Hand abgeworfen hat. Für den Rest des Spiels vergiften alle \"Stufe 3 - Seuche\"-Zauber alle betroffenen Ziele mit einem Stapel Gift, bevor sie ihren eigentlichen Effekt ausführen. Dieser Zauber kann niemals als zusätzliche Aktion benutzt werden."
+},
+"Tier 3 - Plague": {
+"name": "Stufe 3 - Seuche",
+"effect": "Du kannst diesen Zauber nur benutzen, wenn du in diesem Spiel schon mindestens 1 \"Stufe 1\"- und 1 \"Stufe 2\"-Zauber benutzt hast. Alle Ziele, die dein Gegner kontrolliert, erleiden Schaden durch ihre negativen Statuseffekte, als wäre es die Startphase deines Gegners. Ist dies der erste Zauber, den du in diesem Zug benutzt, zählt er als zusätzliche Aktion. Dieser Zauber kann nicht als zusätzliche Aktion benutzt werden, außer durch seinen eigenen Effekt."
+},
 "_archetypes": {
+"Tiered Spells": "Stufenzauber",
 "Talismans of Fate": "Talismane des Schicksals",
 "Mut-Ants": "Mutameisen",
 "Aquatic": "Aquatisch",
@@ -6009,6 +6046,15 @@
 "War Counselors": "Kriegsberater"
 },
 "_gender": {
+"Tier 1 - Spark": "m",
+"Tier 2 - Flare": "n",
+"Tier 3 - Inferno": "n",
+"Tier 1 - Mend": "f",
+"Tier 2 - Healing Touch": "f",
+"Tier 3 - Revivification": "f",
+"Tier 1 - Virus": "n",
+"Tier 2 - Sickness": "n",
+"Tier 3 - Plague": "f",
 "Cap of The Fool": "f",
 "Staff of The Magician": "m",
 "Mask of The High Priestess": "f",

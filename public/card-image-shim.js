@@ -117,17 +117,19 @@
     try { rel = decodeURIComponent(path.slice(7)); } catch (e) { return null; }
     if (!/\.(png|webp|jpe?g)$/i.test(rel)) return null;
     const stem = rel.replace(/\.[a-z]+$/i, '');
-    const sfx = variantKey({ ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, anh });
+    // Tiered Spells: der aktuelle Bonusstand gehoert zur Variante (gruene Werte im Text, tier-text.js)
+    const tier = (window.PPTier && window.PPTier.dateiZahl(stem.startsWith('skins/') ? '' : stem)) || 0;
+    const sfx = variantKey({ ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, anh, tier });
     if (stem.startsWith('skins/')) {
       const file = stem.replace(/^skins\/(?:unlockable\/)?/, '');
       return { kind: 'skin', stem: file, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, anh, id: 'skin:' + file + sfx };
     }
     if (stem.includes('/')) return null;
-    return { kind: 'card', stem, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, anh, id: 'card:' + stem + sfx };
+    return { kind: 'card', stem, ohne, lv, lvh, kost, stufe, rahmen, rar, stempel, scroll, anh, tier, id: 'card:' + stem + sfx };
   }
   /** Die Variante als Anhang der Karten-ID: `|o=hp,atk|l=2|k=3` (leer ohne Variante). */
   function variantKey(v) {
-    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.lvh ? '|u=1' : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '') + (v.scroll ? '|c=1' : '') + (v.anh ? '|a=1' : '');
+    return (v.ohne ? '|o=' + v.ohne : '') + (v.lv != null ? '|l=' + v.lv : '') + (v.lvh ? '|u=1' : '') + (v.kost != null ? '|k=' + v.kost : '') + (v.stufe != null ? '|s=' + v.stufe : '') + (v.rahmen != null ? '|r=' + v.rahmen : '') + (v.rar ? '|q=' + v.rar : '') + (v.stempel ? '|t=1' : '') + (v.scroll ? '|c=1' : '') + (v.anh ? '|a=1' : '') + (v.tier ? '|b=' + v.tier : '');
   }
   /** Karten-ID (`card:Stem` / `skin:Stem`, optional mit Variante) -> wie `parse`; fuer das Vorwaermen aus der gemerkten Liste. */
   function fromId(id) {
@@ -144,6 +146,7 @@
       else if (t === 't=1') m.stempel = true;
       else if (t === 'c=1') m.scroll = true;
       else if (t === 'a=1') m.anh = true;
+      else if (t.startsWith('b=')) m.tier = parseInt(t.slice(2), 10);
     }
     return m;
   }
@@ -194,6 +197,7 @@
       if (m.rar) { opts.rarity = m.rar; if (!m.stempel) opts.noStamp = true; }
       if (m.scroll) opts.scroll = true;
       if (m.anh) opts.anh = true;
+      if (window.PPTier && window.PPTier.KARTEN.includes(r.card.name)) opts.tier = m.tier || 0;   // genau der Stand der ID, nie der spaetere
       let cv = await CardRender.renderCard(r.card, Object.keys(opts).length ? opts : null);
       if (!cv) return null;
       // Rang-Rahmen (Duplikate): fest in die Karte einbacken (public/rank-frames.js); ohne den Generator bleibt die Karte rahmenlos
@@ -562,6 +566,15 @@
   // Für Hintergrund-Aufwärmer: Kunstindex und Rahmen schon vor den ersten Karten holen
   // Skin -> Basiskarte (fuer das Skin-Holo: es braucht den Kartentyp des Helden). Wartet auf boot().
   async function skinBase(skin) { await boot(); return (window.__cardShimSkinBase && window.__cardShimSkinBase[skin]) || null; }
-  window.CardImageShim = { boot, skinBase, parse, warmCards, warmDrip, cacheSize: () => cache.size, stats, cacheStats: () => CardRender.cacheStats(), queued: () => queues.reduce((n, q) => n + q.length, 0) };
+  /** Tiered Spells: der Bonusstand hat sich geaendert — alle Kartenbilder der Seite, deren Variante sich damit aendert, neu anfordern (die alten bleiben bis dahin stehen). */
+  function refreshTier() {
+    for (const img of document.querySelectorAll('img')) {
+      if (img.__cardOrig == null) continue;
+      const m = parse(img.__cardOrig);
+      if (m && m.kind === 'card' && window.PPTier && window.PPTier.KARTEN.some(n => strippedKey(n) === strippedKey(m.stem))) handle(img, img.__cardOrig);
+    }
+  }
+
+  window.CardImageShim = { refreshTier, boot, skinBase, parse, warmCards, warmDrip, cacheSize: () => cache.size, stats, cacheStats: () => CardRender.cacheStats(), queued: () => queues.reduce((n, q) => n + q.length, 0) };
   boot();
 })();
