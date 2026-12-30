@@ -10,7 +10,7 @@ Tharx, the Never-Losing General
 == MAIN DECK ==
 4x Aggressive Town Guard
 1x Beer
-2x Boots of Hermes
+2x Cute Cheese
 2x Deepsea Idol
 4x Elven Archer
 4x Elven Druid
@@ -19,10 +19,10 @@ Tharx, the Never-Losing General
 3x Elven Rider
 3x Golden Ankh
 2x Juice
+3x Harpyformer Choir
 3x Magnetic Glove
 6x Necromancy
 4x Performance
-3x Psychic Scout
 1x Snow Cannon
 4x Summoning Magic
 2x Toughness
