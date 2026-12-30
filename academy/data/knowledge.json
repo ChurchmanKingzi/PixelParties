@@ -66960,7 +66960,7 @@
   "georgie_x_dad_says": {
    "who": "georgie",
    "cat": "family",
-   "text": "Her dad talks her games through with her; he too says Asriel is why her dragons come so early.",
+   "text": "Her dad talks her games through with her; he too says the White Dragoneers are why her dragons come so early.",
    "deep": false,
    "how": "",
    "sources": [
@@ -66982,7 +66982,7 @@
      "to": "23:59",
      "how": "told",
      "learner": "rowan",
-     "cond": "Erste Gabe der Karte Asriel, the Sapling Sacrificer (Option „Give … a card.“)",
+     "cond": "Erste Gabe der Karte White Dragoneer (Option „Give … a card.“)",
      "note": "Kartengeschenk"
     }
    ],

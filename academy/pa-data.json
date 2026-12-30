@@ -14160,7 +14160,7 @@
     },
     "duel": {
      "skill": 8,
-     "style": "Textbook-perfect Drago: eggs set early, hatched as Reactions in response to whatever you commit to, Rubin closing the game on the exact turn she announced to herself five turns ago. Calculates lethal faster than judges.",
+     "style": "Textbook-perfect Drago: eggs set early and hatched on her own turn, a White Dragoneer in their place and a dragon in its, Rubin closing the game on the exact turn she announced to herself five turns ago. Calculates lethal faster than judges.",
      "tilt": "Opponents who are unkind or shout — she does not play worse, she plays faster and apologizes more, and is miserable afterwards. A truly unfamiliar card makes her stop and stare for a full minute."
     },
     "anime": [
@@ -44322,14 +44322,19 @@
    "georgie": {
     "name": "Hatchery",
     "owner": "georgie",
+    "cover": "Black-Thorn Dragon",
     "heroes": [
+     "Elana, the Rocky Rebel",
      "Rubin, the Dragoneer Champion",
-     "Asriel, the Sapling Sacrificer",
-     "Luna Pele, the Flame Dancer"
+     "Maho, the Cute Magical Girl"
     ],
     "main": [
      [
-      3,
+      6,
+      "Alchemy"
+     ],
+     [
+      2,
       "Black-Thorn Dragon"
      ],
      [
@@ -44337,28 +44342,40 @@
       "Blue-Ice Dragon"
      ],
      [
+      1,
+      "Boiling Oil"
+     ],
+     [
       4,
-      "Burning Finger"
+      "Chain Lightning"
      ],
      [
-      2,
-      "Chosen Sacrifice"
-     ],
-     [
-      2,
+      3,
       "Deepsea Idol"
      ],
      [
-      6,
+      9,
       "Destruction Magic"
      ],
      [
       1,
-      "Dragolfin"
+      "Divine Gift of Fire"
      ],
      [
-      3,
+      1,
+      "Energy Drain"
+     ],
+     [
+      1,
+      "Eraser Beam"
+     ],
+     [
+      1,
       "Fireball"
+     ],
+     [
+      1,
+      "Fireshield"
      ],
      [
       4,
@@ -44369,87 +44386,108 @@
       "Golden Ankh"
      ],
      [
-      4,
+      2,
       "Green Dragoneer"
+     ],
+     [
+      4,
+      "Grunge Harpyformer"
      ],
      [
       4,
       "Icy Dragonegg"
      ],
      [
-      4,
-      "Red Dragoneer"
-     ],
-     [
-      4,
-      "Shimmering Dragonegg"
-     ],
-     [
       2,
-      "Sorbereus, the Adapting Dragon"
+      "Juice"
      ],
      [
-      10,
-      "Summoning Magic"
+      4,
+      "Laser Volley"
      ],
      [
       1,
-      "Treasure Chest"
+      "Red Dragoneer"
+     ],
+     [
+      1,
+      "Shimmering Dragonegg"
+     ],
+     [
+      4,
+      "White Dragoneer"
+     ]
+    ],
+    "potions": [
+     [
+      2,
+      "Elixir of Quickness"
      ],
      [
       2,
-      "Victory Phoenix Cannon"
+      "Monster in a Bottle"
+     ],
+     [
+      1,
+      "Resuscitation Potion"
      ]
     ],
-    "potions": [],
     "types": {
+     "Elana, the Rocky Rebel": "Hero",
      "Rubin, the Dragoneer Champion": "Hero",
-     "Asriel, the Sapling Sacrificer": "Hero",
-     "Luna Pele, the Flame Dancer": "Hero",
+     "Maho, the Cute Magical Girl": "Hero",
+     "Alchemy": "Ability",
      "Black-Thorn Dragon": "Creature L3",
      "Blue-Ice Dragon": "Creature L3",
-     "Burning Finger": "Spell (Destruction Magic)",
-     "Chosen Sacrifice": "Creature L0",
+     "Boiling Oil": "Spell (Destruction Magic)",
+     "Chain Lightning": "Spell (Destruction Magic)",
      "Deepsea Idol": "Artifact (Reaction)",
      "Destruction Magic": "Ability",
-     "Dragolfin": "Creature L3",
+     "Divine Gift of Fire": "Spell (Destruction Magic)",
+     "Energy Drain": "Spell (Destruction Magic, Support Magic)",
+     "Eraser Beam": "Spell (Destruction Magic)",
      "Fireball": "Spell (Destruction Magic)",
+     "Fireshield": "Spell (Destruction Magic, Reaction)",
      "Flaming Dragonegg": "Creature L0",
      "Golden Ankh": "Artifact",
      "Green Dragoneer": "Creature L2",
+     "Grunge Harpyformer": "Creature L0",
      "Icy Dragonegg": "Creature L0",
+     "Juice": "Artifact (Reaction)",
+     "Laser Volley": "Spell (Destruction Magic)",
      "Red Dragoneer": "Creature L1",
      "Shimmering Dragonegg": "Creature L0",
-     "Sorbereus, the Adapting Dragon": "Creature L1",
-     "Summoning Magic": "Ability",
-     "Treasure Chest": "Artifact",
-     "Victory Phoenix Cannon": "Spell (Destruction Magic)"
+     "White Dragoneer": "Creature L1",
+     "Elixir of Quickness": "Potion",
+     "Monster in a Bottle": "Potion",
+     "Resuscitation Potion": "Potion"
     },
     "gist": {
-     "Rubin, the Dragoneer Champion": "Whenever she summons a Creature by sacrificing another, Rubin may immediately cast a Destruction Spell from hand for free. Hard to affect with anything but damage.",
+     "Rubin, the Dragoneer Champion": "Once a turn, when she summons a Creature by sacrificing another, Rubin may immediately cast a Destruction Spell from hand for free. Hard to affect with anything but damage.",
      "Icy Dragonegg": "One-health egg, free to summon onto an empty board. If it breaks during her own turn, it freezes any target for a turn.",
      "Flaming Dragonegg": "Same egg; breaking on her turn it sets any target on fire for good.",
-     "Shimmering Dragonegg": "Same egg; breaking on her turn it pays her gold.",
+     "White Dragoneer": "Comes down as an additional Action by sacrificing a Dragonegg, even one summoned the same turn: the egg breaks on her own turn at once, and a different egg comes from the deck to her hand. Sacrificed for a dragon later, it draws her a card.",
+     "Shimmering Dragonegg": "The third kind of egg; breaking on her turn it pays her gold.",
+     "Black-Thorn Dragon": "The cover card. Needs one older Drago Creature or any two of them sacrificed to appear. Heavy shot every turn, and both the dragon and the Hero it stands beside ignore all Spells.",
+     "Blue-Ice Dragon": "Enters by sacrificing two older Creatures. Each turn it either freezes a target for two turns or, if the target is already frozen, hits it enormously hard.",
      "Red Dragoneer": "Fetches any Drago Creature from the deck when summoned; each turn shoots harder for every other Drago Creature she controls.",
      "Green Dragoneer": "Jumps from hand into the slot of a Drago Creature that just died; can sacrifice an older Creature for a solid shot at anything.",
-     "Black-Thorn Dragon": "Needs Drago Creatures sacrificed to appear. Heavy shot every turn, and both the dragon and the Hero it stands beside ignore all Spells.",
-     "Blue-Ice Dragon": "Enters by sacrificing two older Creatures. Each turn it either freezes a target for two turns or, if the target is already frozen, hits it enormously hard.",
-     "Dragolfin": "Big dragon whose shot is stronger the more cards remain in her deck.",
-     "Sorbereus, the Adapting Dragon": "Hits a Hero with that Hero's own Attack stat.",
-     "Luna Pele, the Flame Dancer": "Draws a card each time something is set on fire, several times a turn.",
-     "Asriel, the Sapling Sacrificer": "Lets her sacrifice a Creature with Occultism the very turn it is summoned: an egg comes down, is sacrificed for a 100-damage shot and breaks on her own turn at once.",
-     "Burning Finger": "Cheap single-target burn; Rubin's usual free follow-up.",
+     "Elana, the Rocky Rebel": "Once a turn she shuffles the whole hand back into the deck and draws the same number of cards plus one.",
+     "Maho, the Cute Magical Girl": "Starts with Charme and Adventurousness: once a turn she uses an Ability attached to one of your Heroes as if it were her own, or turns an Action into gold.",
+     "Chain Lightning": "Two hundred, a hundred and fifty and a hundred damage to three targets; you choose them, but your Heroes have to come first. Rubin's best free Spell.",
+     "Laser Volley": "Two hundred damage to everything on your side; every card you discard shields one target.",
      "Fireball": "Hits up to two targets.",
-     "Victory Phoenix Cannon": "Heavy shot that chains into a cheap Destruction Spell.",
-     "Chosen Sacrifice": "Can be sacrificed from hand in place of a Creature on the board, and replaces itself.",
-     "Deepsea Idol": "Cancels a sweep that would hit two or more of her Creatures.",
-     "Summoning Magic": "Ten copies, because none of her Heroes starts with it: the dragons need a Hero with enough levels before they can come down."
+     "Grunge Harpyformer": "Free as the first Creature of the turn; fetches a Destruction Magic when summoned and can discard one to set any target on fire for good.",
+     "Destruction Magic": "Nine copies, the only levels in the deck: they carry the dragons as well as the Spells.",
+     "Alchemy": "Draws from the Potion Deck once a turn; the more copies on one Hero, the less gold it costs.",
+     "Monster in a Bottle": "Summons a Creature up to level three from hand or discard pile as an additional Action.",
+     "Deepsea Idol": "Cancels a sweep that would hit two or more of her Creatures."
     },
-    "plan": "Eggs first: free, one-health, and worthless unless they break on Georgie's own turn, when they freeze, burn or pay. Asriel lets her sacrifice an egg with Occultism the very turn it is summoned, for a shot of damage and the egg's trigger at once; she also breaks them by feeding them to Green Dragoneer shots and the Black-Thorn Dragon, and every sacrifice-summon lets Rubin fire a Destruction Spell on top. None of her Heroes starts with Summoning Magic, so she runs ten copies to bring the dragons down. Red Dragoneer finds the pieces, Luna Pele turns burns into cards. Once a Black-Thorn Dragon stands beside a Hero, neither can be touched by Spells at all. She plays tight and never wastes a trigger. The weak points are the opening turns, when the eggs can be swept on your turn for nothing, and Asriel himself: kill or freeze him and the eggs go back to waiting a turn before they can be sacrificed.",
+    "plan": "Hatchery is Structure Deck: The Hatchery, card for card, with Rubin in the middle. Eggs first: free onto an empty board, one-health, and worthless unless they break on Georgie's own turn, when they freeze, burn or pay. White Dragoneer sacrifices an egg the very turn it is summoned, as an additional Action, and fetches a different one, so the next egg is already in her hand; once a turn a Creature summoned by sacrifice lets Rubin fire a Destruction Spell on top, usually Chain Lightning, Laser Volley or Fireball. The Dragoneers then become the dragons: one older Drago Creature is enough for a Black-Thorn Dragon, and a White Dragoneer pays a card for being sacrificed. Destruction Magic is the only school she needs, because it carries the dragons as well as the Spells, and the Grunge Harpyformers fetch it. Elana trades a bad hand for a fresh one with a card more, Alchemy draws Potions, and Green Dragoneer jumps into the gap when a Drago Creature falls. Once a Black-Thorn Dragon stands beside a Hero, neither can be touched by Spells at all. She plays tight and never wastes a trigger. The weak points are the opening turns, when eggs and fifty-health Dragoneers can be swept on your turn for nothing, and the White Dragoneers themselves: without one on the board the dragons come a turn or two later.",
     "looks": {
-     "early": "Two or three one-health eggs and a Red Dragoneer; Georgie arranging them in a neat row.",
+     "early": "One or two one-health eggs and a White Dragoneer; Georgie arranging them in a neat row.",
      "mid": "Eggs cracking on her own turn, a Green Dragoneer in the gap, Rubin casting out of turn order; one of your Heroes frozen, another burning.",
-     "late": "A Black-Thorn Dragon beside Rubin with Spells sliding off both, a Dragolfin next door, and exactly the cards she needs in hand."
+     "late": "A Black-Thorn Dragon beside Rubin with Spells sliding off both, a Blue-Ice Dragon next door, and exactly the cards she needs in hand."
     },
     "profile": {
      "opening": {
@@ -44457,7 +44495,7 @@
       "good": "DISRUPT",
       "trap": "SETUP",
       "tell": "She has a row of one-health Dragoneggs; they only do anything if they break during her own turn.",
-      "why": "Swept on your turn the eggs are simply gone, while an early Gathering Storm ticks at the start of HER turn and lets her feed eggs to it for a free freeze and burn."
+      "why": "Swept on your turn the eggs are simply gone, and so is the fifty-health White Dragoneer that would have become a dragon, while an early Gathering Storm ticks at the start of HER turn and lets her feed eggs to it for a free freeze and burn."
      },
      "midgame": {
       "best": "DISRUPT",
@@ -44470,7 +44508,7 @@
       "best": "BALANCE",
       "good": "DISRUPT",
       "trap": "SETUP",
-      "tell": "Only the Hero next to the dragon is Spell-proof; Asriel and Luna Pele stand in the open, already scorched.",
+      "tell": "Only the Hero next to the dragon is Spell-proof; Elana and Maho stand in the open, already scorched.",
       "why": "Freeze the dragon for the turn it would kill and put every real Spell into the two unshielded Heroes; there is no time left to build anything."
      },
      "endgame": {
@@ -44484,15 +44522,15 @@
     "situations": {
      "opening": [
       {
-       "board": "Georgie lays an Icy Dragonegg and a Flaming Dragonegg side by side and summons a Red Dragoneer, who fetches something from her deck; Asriel is already eyeing the eggs.",
+       "board": "Georgie lays a Flaming Dragonegg and sacrifices it at once for a White Dragoneer: the egg sets your caster on fire, and an Icy Dragonegg comes from her deck to her hand.",
        "options": [
         {
          "stance": "CONTROL",
-         "text": "Sweep the eggs on your own turn so they do nothing"
+         "text": "Boiling Oil on your own turn: the Dragoneer has fifty health"
         },
         {
          "stance": "DISRUPT",
-         "text": "Yeet the Red Dragoneer"
+         "text": "Yeet the White Dragoneer before it becomes a dragon"
         },
         {
          "stance": "SETUP",
@@ -44509,7 +44547,7 @@
         },
         {
          "stance": "RUSH",
-         "text": "Go at Luna Pele while the board is harmless"
+         "text": "Go at Elana while the board is harmless"
         },
         {
          "stance": "SETUP",
@@ -44518,15 +44556,15 @@
        ]
       },
       {
-       "board": "She sacrifices an egg to a Green Dragoneer shot; the egg freezes your caster and Rubin adds a Burning Finger for free.",
+       "board": "A second White Dragoneer comes down for a sacrificed egg; the egg freezes your caster and Rubin adds a Fireball for free.",
        "options": [
         {
          "stance": "DISRUPT",
-         "text": "Dark Gear the Green Dragoneer"
+         "text": "Dark Gear a White Dragoneer"
         },
         {
          "stance": "CONTROL",
-         "text": "Clear the remaining eggs now"
+         "text": "Clear both Dragoneers now, before a dragon needs them"
         },
         {
          "stance": "BALANCE",
@@ -44537,7 +44575,7 @@
      ],
      "midgame": [
       {
-       "board": "A Black-Thorn Dragon rises from two sacrificed eggs next to Rubin; your next Spell at Rubin simply fizzles.",
+       "board": "A Black-Thorn Dragon rises from a sacrificed White Dragoneer next to Rubin, and she draws a card for it; your next Spell at Rubin simply fizzles.",
        "options": [
         {
          "stance": "DISRUPT",
@@ -44545,7 +44583,7 @@
         },
         {
          "stance": "BALANCE",
-         "text": "Freeze it and aim Spells at Asriel"
+         "text": "Freeze it and aim Spells at Elana"
         },
         {
          "stance": "CONTROL",
@@ -44571,15 +44609,15 @@
        ]
       },
       {
-       "board": "Luna Pele draws two cards off a pair of fresh burns on your side.",
+       "board": "Elana shuffles a hand of five back into the deck and draws six; Georgie looks at one of them for a moment longer than the others.",
        "options": [
         {
          "stance": "BALANCE",
-         "text": "Tea a burn across to Luna Pele and keep hitting her"
+         "text": "Keep hitting Elana, whom no dragon protects"
         },
         {
          "stance": "DISRUPT",
-         "text": "Snow Cannon Luna Pele, the card engine"
+         "text": "Snow Cannon Elana, the card engine"
         },
         {
          "stance": "RUSH",
@@ -44590,11 +44628,11 @@
      ],
      "crisis": [
       {
-       "board": "The dragon takes a chunk out of a Hero every turn and Rubin follows each sacrifice with a Spell; Asriel and Luna Pele are both hurt.",
+       "board": "The dragon takes a chunk out of a Hero every turn and Rubin follows a sacrifice with a Spell; Elana and Maho are both hurt.",
        "options": [
         {
          "stance": "BALANCE",
-         "text": "Snow Cannon the dragon, Spells into Asriel and Luna Pele"
+         "text": "Snow Cannon the dragon, Spells into Elana and Maho"
         },
         {
          "stance": "DISRUPT",
@@ -44607,15 +44645,15 @@
        ]
       },
       {
-       "board": "A Dragolfin joins the dragon; her deck is still thick, so it hits hard.",
+       "board": "A Blue-Ice Dragon joins the Black-Thorn Dragon; the target it froze last turn takes three hundred this turn.",
        "options": [
         {
          "stance": "DISRUPT",
-         "text": "Steal the Dragolfin, its strength comes with it"
+         "text": "Steal the Blue-Ice Dragon, its effect comes with it"
         },
         {
          "stance": "BALANCE",
-         "text": "Homerun! ready, finish Asriel"
+         "text": "Tea the freeze away, Homerun! ready, finish Elana"
         },
         {
          "stance": "CONTROL",
@@ -44677,7 +44715,7 @@
        ]
       },
       {
-       "board": "Golden Ankh returns Asriel for a turn; a Green Dragoneer waits in her hand for the next Creature to fall.",
+       "board": "Golden Ankh returns Rubin for a turn; a Green Dragoneer waits in her hand for the next Creature to fall.",
        "options": [
         {
          "stance": "BALANCE",
@@ -91383,7 +91421,7 @@
    },
    "georgie": {
     "score": -1,
-    "reason": "The Black-Thorn Dragon and its Hero ignore Spells entirely, the Storm feeds her eggs on her own turn, and she rarely misplays; only the Artifact answers and Potions keep it close."
+    "reason": "The Black-Thorn Dragon and its Hero ignore Spells entirely, the Storm feeds her eggs on her own turn, Rubin adds a free Spell to a sacrifice every turn, and she rarely misplays; only the Artifact answers and Potions keep it close."
    },
    "branden": {
     "score": 0,
