@@ -27,8 +27,19 @@ def blip(s):
     e=np.interp(t,[0,.004,d*.55,d],[0,1,1,0]); return np.repeat((a*e*LEVEL.get(s['w'],.1)*s['v']*s['loud']*max(.85,min(1.4,(200/f)**.3)))[:,None],2,1).astype('f4')
 def summen(s):
     d=s['dur']/1000; t=np.arange(int(d*SR))/SR; f=205*s['rate']*(1+.035*np.sin(2*np.pi*5.3*t)+.02*np.sin(2*np.pi*11*t)); ph=np.cumsum(f)/SR; a=np.round((2*(ph%1)-1)*7)/7*(.72+.28*np.sin(2*np.pi*27*t)); a=np.convolve(a,np.ones(9)/9,'same'); return np.repeat((a*.1*np.sin(np.pi*np.minimum(t/d,1))**.6)[:,None],2,1).astype('f4')
+# Beifall: jede Person klatscht in ihrem eigenen Takt; ein Klatscher ist ein kurzer Rauschstoß mit eigener Klangfarbe (hohle Hand bis flache Hand), dazu etwas Raum
+def klatschen(s):
+    z=np.random.default_rng(int(s['t'])%2**31); D_=s['dur']/1000; o=np.zeros((int((D_+.5)*SR),2),'f4'); m=int(.09*SR); tt=np.arange(m)/SR; fr=np.fft.rfftfreq(m,1/SR)
+    for p in range(int(s['leute'])):
+        f0=z.uniform(750,1900); br=z.uniform(.45,.75); takt=z.uniform(.19,.3); links=z.uniform(.35,.65); laut=z.uniform(.5,1); t=z.uniform(0,.22+.02*s['leute']); ende=D_*z.uniform(.68,1); H_=np.exp(-(np.log2(np.maximum(fr,1)/f0)/br)**2)+.28*np.exp(-(np.log2(np.maximum(fr,1)/(f0*2.7))/.6)**2)
+        while t<ende:
+            r=z.standard_normal(m); huelle=np.exp(-tt/z.uniform(.004,.008))+.16*np.exp(-tt/.026); huelle[:int(.0007*SR)]*=np.linspace(0,1,int(.0007*SR)); a=np.fft.irfft(np.fft.rfft(r)*H_,m)*huelle; a/=np.abs(a).max()+1e-9; g=laut*z.uniform(.7,1)*(1 if t<ende-.6 else .55); i=int(t*SR); o[i:i+m,0]+=(a*g*(1-links)*2)[:len(o)-i]; o[i:i+m,1]+=(a*g*links*2)[:len(o)-i]; t+=takt*z.uniform(.9,1.12)
+    hall=np.zeros_like(o)
+    for d,g in ((.023,.22),(.041,.16),(.067,.11),(.103,.07)): q=int(d*SR); hall[q:]+=o[:-q,::-1]*g
+    o+=hall; return (np.tanh(o*(2.6/(np.abs(o).max()+1e-9)))*.3).astype('f4')
 last={}; miss=set(); k=0; B=boom(); bl=-9
 for s in sorted(snd,key=lambda s:s['t']):
+    if s['src']=='klatschen': add(fx,klatschen(s),s['t']/1000,s['vol']); k+=1; continue
     if s['src'] in('stimme','summen'): add(fx,blip(s) if s['src']=='stimme' else summen(s),s['t']/1000,s['vol']*(1.5 if s['src']=='stimme' else 1)); k+=1; continue
     if s['src']=='spiel' and s['n'] in('ui_click','ui_prompt_open','turn_start'): continue
     if s['n']=='doom_tick': s['vol']*=.4
