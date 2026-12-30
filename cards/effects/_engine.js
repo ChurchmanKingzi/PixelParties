@@ -46365,6 +46365,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         type: 'confirm',
         title: hero.name,
         protMeta: { d: Number(config?.baseDamage) || 0, hp: _redirHpH, pi: targetOwnerIdx },
+        umleitung: { quelle: sourceCard?.name || null, ziel: { type: selected?.type || null, heroIdx: selected?.heroIdx ?? -1, instId: (selected?.cardInstance || selected?._cardInstance)?.id ?? null } },   // CPU: worum geht es (Deck-Leitplanke)
         message: _umlHinweis ? `${_umlHinweis} Redirect ${attackerName} anyway?` : `Redirect ${attackerName}?`,
         showCard: sourceCard?.name || null,
         ...(_nurNegation ? { _nutzlos: true } : {}),
@@ -50030,10 +50031,11 @@ this._deathWatch = (this._deathWatchStack || []).length
     // scan would dominate the brain's deliberation budget and bloat
     // every rollout with prompt-resolution machinery the brain doesn't
     // need to faithfully model to make a reasonable move. Skip the
-    // pre-draw window entirely in MCTS / fast-mode simulations — the
+    // pre-draw window entirely in MCTS simulations — the
     // worst case is the brain undervalues a future Cybug-CENTIPEDE
     // Mitzieher, which is preferable to the brain hanging.
-    if (this._inMctsSim || this._fastMode) return null;
+    // Nur in der Vorausberechnung: ganze CPU-Partien (`_fastMode` ohne `_inMctsSim`, Training und Messung) spielen das Fenster wie eine echte Partie.
+    if (this._inMctsSim) return null;
     const opponentIdx = this.opponentOf(drawingPlayerIdx);
     const drawerName = this.gs.players[drawingPlayerIdx]?.username || 'Opponent';
     const drawInfo = {
@@ -50059,9 +50061,9 @@ this._deathWatch = (this._deathWatchStack || []).length
    */
   async _checkSurpriseBeforeOppDeckSearch(searcherIdx, cardName) {
     if (this._surpriseNestingBlocked()) return null;
-    // Same MCTS / fast-mode skip as `_checkSurpriseBeforeOppDraw` —
+    // Same MCTS skip as `_checkSurpriseBeforeOppDraw` —
     // see that helper for the rationale.
-    if (this._inMctsSim || this._fastMode) return null;
+    if (this._inMctsSim) return null;
     const opponentIdx = this.opponentOf(searcherIdx);
     const searcherName = this.gs.players[searcherIdx]?.username || 'Opponent';
     const searchInfo = {

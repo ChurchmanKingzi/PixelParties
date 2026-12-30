@@ -11,11 +11,11 @@ Alice, the Puppeteer Girl
 4x Alchemy
 3x Baby Spider
 4x Booby Trap
-3x Box Spider
-4x Crimson Skull Spider
+4x Box Spider
+3x Crimson Skull Spider
 2x Cybug BEE
 2x Cybug CENTIPEDE
-2x Diamond Spider
+4x Diamond Spider
 1x Divine Gift of Fire
 2x Golden Ankh
 2x Jumper Spider
@@ -28,7 +28,6 @@ Alice, the Puppeteer Girl
 4x Summoning Magic
 2x Tea
 1x Tharxian Horse
-2x The Yeeting
 3x Wheels
 
 == POTION DECK ==
