@@ -2,10 +2,10 @@
 //  CARD EFFECT: "Tier 3 - Plague"
 //  Spell (Decay Magic / Magic Arts Lv3, Normal) — „Tiered Spells" (PP MBS1), Regeln: `_tier-shared.js`
 //
-//  "You cannot use this Spell unless you have already used at least 1 "Tier 1" and 1 "Tier 2" Spell this game. All
-//  targets your opponent controls take damage from their negative status effects as if it was your opponent's Start
-//  Phase. If this is the first Spell you use this turn, this counts as an additional Action. This Spell cannot be
-//  used as an additional Action, except by its own effect."
+//  "All targets your opponent controls take damage from their negative status effects as if it was your opponent's
+//  Start Phase. If you have already used at least 1 "Tier 1" and 1 "Tier 2" Spell this game and this is the first
+//  "Tier" Spell you use this turn, this counts as an additional Action. This Spell cannot be used as an additional
+//  Action, except by its own effect."
 //
 //  Der Sickness-Bonus legt vorher je Sickness 1 Gift-Stapel auf jedes nicht giftimmune Ziel des Gegners. Danach
 //  nehmen alle Ziele des Gegners Schaden durch Poison und Burn wie in dessen Startphase
@@ -35,9 +35,9 @@ module.exports = {
 
   blockedByFirstTurnProtection: true,
   nurEigeneZusatzaktion: true,
-  inherentAction: (gs, pi) => T.erstesMalImZug(gs, pi),
+  inherentAction: (gs, pi) => T.zusatzTier3(gs, pi),
 
-  spellPlayCondition: (gs, pi, engine) => T.darfTier3(gs, pi) && (!engine || lohnt(engine, pi)),
+  spellPlayCondition: (gs, pi, engine) => !engine || lohnt(engine, pi),
 
   hooks: {
     onPlay: async (ctx) => {

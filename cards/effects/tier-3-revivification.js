@@ -2,11 +2,10 @@
 //  CARD EFFECT: "Tier 3 - Revivification"
 //  Spell (Magic Arts / Support Magic Lv3, Normal) — „Tiered Spells" (PP MBS1), Regeln: `_tier-shared.js`
 //
-//  "You cannot use this Spell unless you have already used at least 1 "Tier 1" and 1 "Tier 2" Spell this game. Your
-//  opponent has to choose one of your defeated Heroes. That Hero is revived with 150 current and max HP. The next
-//  time it is defeated, it and all cards in its Ability Zones are deleted. If this is the first Spell you use this
-//  turn, this counts as an additional Action. This Spell cannot be used as an additional Action, except by its own
-//  effect."
+//  "Your opponent has to choose one of your defeated Heroes. That Hero is revived with 150 current and max HP. The
+//  next time it is defeated, it and all cards in its Ability Zones are deleted. If you have already used at least 1
+//  "Tier 1" and 1 "Tier 2" Spell this game and this is the first "Tier" Spell you use this turn, this counts as an
+//  additional Action. This Spell cannot be used as an additional Action, except by its own effect."
 //
 //  Der Gegner wählt den besiegten Hero. Der Healing-Touch-Bonus erhöht aktuelle und max. HP um 40 je Touch. Danach
 //  trägt der Hero `_tierDoomed`: beim nächsten Besiegen wird er samt Abilities gelöscht
@@ -34,9 +33,9 @@ module.exports = {
   cpuLuecke: 'Die CPU spielt die Karte ohne Plan für den Lösch-Fluch (welcher Hero sich lohnt, entscheidet der Gegner).',
 
   nurEigeneZusatzaktion: true,
-  inherentAction: (gs, pi) => T.erstesMalImZug(gs, pi),
+  inherentAction: (gs, pi) => T.zusatzTier3(gs, pi),
 
-  spellPlayCondition: (gs, pi, engine) => T.darfTier3(gs, pi) && (!engine || tote(engine, pi).length > 0),
+  spellPlayCondition: (gs, pi, engine) => !engine || tote(engine, pi).length > 0,
 
   hooks: {
     onPlay: async (ctx) => {
