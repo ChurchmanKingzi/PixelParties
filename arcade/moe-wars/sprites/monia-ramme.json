@@ -1,0 +1,21 @@
+{
+  "sheet": "monia-ramme.png",
+  "frameWidth": 54,
+  "frameHeight": 54,
+  "frames": 8,
+  "frameMs": 60,
+  "loop": true,
+  "layout": "horizontal",
+  "reihen": [
+    "r0",
+    "r1",
+    "r2",
+    "r3",
+    "r4",
+    "r5",
+    "r6",
+    "r7"
+  ],
+  "hero": "Cool Rescuer Monia",
+  "richtungen": 8
+}

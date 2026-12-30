@@ -1,0 +1,13 @@
+{
+ "sheet": "warnung.png",
+ "frameWidth": 20,
+ "frameHeight": 24,
+ "frames": 4,
+ "frameMs": 110,
+ "loop": true,
+ "layout": "horizontal",
+ "reihen": [
+  "ausruf",
+  "spur"
+ ]
+}

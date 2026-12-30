@@ -203,6 +203,7 @@ const ENTRIES = [
   'app-campaign',
   'app-academy-tutorial', // Tutorial-Duell der Academy: Rowans Gedanken, Merkzeile, Zielmarken
   'app-academy',          // Pixel Academy (Story-Kampagne im iframe, public/academy/)
+  'app-arcade',           // Singleplayer-Auswahl und Arcade-Spiele (eigene Ordner unter arcade/, im iframe)
   'app-skilltest',        // Modus „Skill Test" (Lobby, Vorbereitung, Kampfanzeige)
   'app-main',
 ];

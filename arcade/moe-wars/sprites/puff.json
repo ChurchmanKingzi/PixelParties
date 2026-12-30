@@ -1,0 +1,12 @@
+{
+ "sheet": "puff.png",
+ "frameWidth": 64,
+ "frameHeight": 64,
+ "frames": 8,
+ "frameMs": 55,
+ "loop": false,
+ "layout": "horizontal",
+ "reihen": [
+  "puff"
+ ]
+}

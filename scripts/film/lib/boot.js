@@ -15,8 +15,9 @@ async function boot() {
   await ev(`document.getElementById('game').src='/'`);
   const G = `document.getElementById('game').contentWindow`;
   const until = async (x, ms = 40000) => { const t = Date.now(); while (Date.now() - t < ms) { try { if (await ev(x)) return; } catch {} await sleep(150); } throw new Error('Timeout ' + x); };
-  await until(`!!(${G}.socket && ${G}.socket.connected)`); await until(`[...${G}.document.querySelectorAll('.menu-nav-label')].some(x=>x.textContent==='VS CPU')`); await sleep(1500);
-  await ev(`[...${G}.document.querySelectorAll('.menu-nav-label')].find(x=>x.textContent==='VS CPU').click()`); await sleep(1500);
+  await until(`!!(${G}.socket && ${G}.socket.connected)`); await until(`!!${G}.document.querySelector('[data-menu="singleplayer"]')`); await sleep(1500);
+  await ev(`${G}.document.querySelector('[data-menu="singleplayer"]').click()`); await until(`!!${G}.document.querySelector('[data-sp="cpu"]')`);   // Singleplayer › VS CPU
+  await ev(`${G}.document.querySelector('[data-sp="cpu"]').click()`); await sleep(1500);
   await ev(`${G}.__ppBfForce=${JSON.stringify(P.feld || 'kristall')}`);
   // Die Filmuhr muss der echten Uhr immer VORAUS sein: Liest Skript zwischen zwei Bildern eine CSS-Animation aus, schiebt Chrome die Zeitleiste sonst auf die echte Uhr nach. Weil ein Filmbild viel länger rechnet als es dauert, liefen
   // die Dauer-Animationen (Area-Hintergründe) dann um ein Vielfaches zu schnell (Spielgestalter 28.12.2026). Zwölf Stunden reichen für jeden Lauf.

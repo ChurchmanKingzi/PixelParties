@@ -898,9 +898,20 @@ app.use((req, res, next) => {
 //  repeat visits are not regressed vs express.static.
 //  `/cards/effects/` ist durch den Riegel darueber ausgenommen.
 // ───────────────────────────────────────────────────────────────
+// Arcade-Spiele (`arcade/`, je Spiel ein Ordner; Menü: Singleplayer › Arcade Games): Seiten, Module und Sprites sind öffentlich, die Bauwerkzeuge
+// (`arcade/<spiel>/tools/`) nicht. Riegel VOR den beiden Auslieferungsschichten, geprüft am aufgelösten Pfad (vgl. /data).
+app.use((req, res, next) => {
+  if (!/^\/arcade(\/|$)/i.test(req.path)) return next();
+  let rel; try { rel = decodeURIComponent(req.path); } catch { rel = null; }
+  const teile = rel && !rel.includes('\0') ? path.posix.normalize(rel.replace(/\\/g, '/')).split('/').filter(Boolean) : [];
+  if (!teile.length || teile.some(t => t.toLowerCase() === 'tools' || t.startsWith('.')) || teile[0] !== 'arcade') return res.status(404).type('text/plain').send('Not Found');
+  next();
+});
+
 const GZIP_ROOTS = [
   ['/data/', path.join(__dirname, 'data')],
   ['/cards/', path.join(__dirname, 'cards')],
+  ['/arcade/', path.join(__dirname, 'arcade')],
   ['/', path.join(__dirname, 'public')],
 ];
 const GZIP_MIME = {
@@ -1132,6 +1143,7 @@ app.get('/wheel.js', (req, res) => {
   res.sendFile(path.join(__dirname, 'wheel.js'), { etag: true, lastModified: true });
 });
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: 0, etag: true }));
+app.use('/arcade', express.static(path.join(__dirname, 'arcade'), { maxAge: 0, etag: true }));   // Riegel für tools/ weiter oben
 // Creature-Sheets: die URL trägt den Zeitstempel der Datei (`?v=`, `/api/creature-animations`) — lange zwischenspeichern, damit das Vorladen aller Sheets zu Spielbeginn
 // nach dem ersten Mal ohne Netzanfragen auskommt.
 app.use('/data/creature-animations', express.static(path.join(__dirname, 'data', 'creature-animations'), { maxAge: '30d', immutable: true }));

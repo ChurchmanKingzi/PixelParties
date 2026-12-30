@@ -1,0 +1,12 @@
+{
+ "sheet": "moe-blitz.png",
+ "frameWidth": 96,
+ "frameHeight": 96,
+ "frames": 6,
+ "frameMs": 50,
+ "loop": false,
+ "layout": "horizontal",
+ "reihen": [
+  "blitz"
+ ]
+}

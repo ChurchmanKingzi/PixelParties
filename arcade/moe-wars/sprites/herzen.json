@@ -1,0 +1,33 @@
+{
+ "sheet": "herzen.png",
+ "frameWidth": 45,
+ "frameHeight": 45,
+ "frames": 15,
+ "frameMs": 34,
+ "layout": "horizontal",
+ "reihen": [
+  "molinda",
+  "weiss",
+  "rosa",
+  "gelb",
+  "lila",
+  "tiefrot",
+  "violett",
+  "pink",
+  "feuer",
+  "gold",
+  "leer"
+ ],
+ "groessen": [
+  7,
+  9,
+  11,
+  13,
+  17,
+  23
+ ],
+ "bluehen": [
+  6,
+  9
+ ]
+}

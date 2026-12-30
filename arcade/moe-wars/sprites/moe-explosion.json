@@ -1,0 +1,12 @@
+{
+ "sheet": "moe-explosion.png",
+ "frameWidth": 640,
+ "frameHeight": 360,
+ "frames": 12,
+ "frameMs": 50,
+ "loop": false,
+ "layout": "horizontal",
+ "reihen": [
+  "herz"
+ ]
+}

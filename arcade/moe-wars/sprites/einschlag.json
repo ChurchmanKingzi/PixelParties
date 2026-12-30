@@ -1,0 +1,12 @@
+{
+ "sheet": "einschlag.png",
+ "frameWidth": 64,
+ "frameHeight": 32,
+ "frames": 7,
+ "frameMs": 50,
+ "loop": false,
+ "layout": "horizontal",
+ "reihen": [
+  "einschlag"
+ ]
+}
