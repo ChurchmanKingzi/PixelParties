@@ -3,8 +3,8 @@ Name: Overdraft Mk. III
 Cover: Debt-O-Tron Model Money Printer
 
 == HEROES ==
-Kent, the Indebted Apprentice
 Kazena, the Storming Rebel
+Kent, the Indebted Apprentice
 Vena, the Bounty Huntress
 
 == MAIN DECK ==

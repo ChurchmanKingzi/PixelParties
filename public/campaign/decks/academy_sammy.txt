@@ -1,10 +1,10 @@
 === PIXEL PARTIES DECK ===
 Name: Denied
-Cover: Natas, the Master of Hell
+Cover: Fiedel, the Mercenary Mage
 
 == HEROES ==
-Natas, the Master of Hell
 Fiedel, the Mercenary Mage
+Natas, the Master of Hell
 Sabrina, the Psychic Witch
 
 == MAIN DECK ==
