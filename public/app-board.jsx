@@ -464,6 +464,7 @@ function ppKreaturStufe(cc, cardName) {
 const PP_ALS_ANHAENGSEL_AUF_BRETT = { 'Androphobia': true };
 window.PP_ALS_ANHAENGSEL_AUF_BRETT = PP_ALS_ANHAENGSEL_AUF_BRETT;
 function BoardCard({ cardName, scroll, alsAnhaengsel, faceDown, flipped, label, hp, maxHp, atk, hpPosition, style, noTooltip, skins, tooltipCardOverride, tooltipDarunter, tooltipDarunterTitel, tooltipDarunterOben, inheritedEffects, copiedHeroes, revealTooltipWhenFaceDown, abilities, orbs, effectiveLevel, stampBonus, showLevelBadge, boardLevel, handLevel, handCost, handNotes, abilityLevel, liveCounters, rarity: rarityProp, children }) {
+  if (hp < 0) hp = 0;   // eine besiegte Creature steht noch kurz mit z. B. -130 im Zustand: angezeigt wird nie weniger als 0 (Spielgestalter 30.12.2026)
   const card = faceDown ? null : CARDS_BY_NAME[cardName];
   // Rarity der Karteninstanz (Prop vor card.rarity; Test-Schalter ?rarity=… vor beidem). Auf dem Brett und in der Hand nur als Standbild (CardFoil, FoilBrettContext).
   const rar = faceDown ? 'common' : ppRarityOf(card, rarityProp);

@@ -87,4 +87,11 @@
 - **Jeder Effekt wird beim ersten Mal erklärt und gezeigt,** auch Nebenwirkungen (Rools doppelter Schaden) und Kosten (Cheeky nimmt Gold oder Counters).
 - **Logan und Cheeky Monkee werfen goldene Bananen,** keine Explosionen.
 - **Ein Duelltisch im Bild** zeigt die Zonen richtig: in der Mitte zwischen den Spielern Lila (Hero) und Rot (Surprise), weiter außen Blau (Ability), ganz außen Gelb (Support), alle hochkant.
+- **Jeder Auslöser wird jedes Mal gezeigt, nicht nur beim ersten Mal:** Rools Zorn (`rools`, danach kurz mit `kurz: true`), das „x2“ steht über dem Ziel, solange der Doppelschaden gilt. Auch gezogene Karten durch Effekte (Gabby bei Schaden) werden erklärt und ihr Flug gezeigt.
+- **Worüber jemand spricht, das leuchtet:** Eine Ability auf dem Brett bekommt beim Erklären den Rahmen `leuchten` und wird groß gezeigt.
+- **HP-Anzeigen zeigen nie weniger als 0.**
+- **Niemand kennt das Deck des Gegners.** Wer rechnet, darf nur benutzen, was offen liegt oder schon gespielt wurde („You have played three Treasure Chests. A fourth one beats me.“).
+- **Karten sind Karten, keine Gegenstände:** Smug Coin ist eine Karte und wird über den Tisch geschoben, nicht als Münze geworfen.
+- **Bleiben Karten in der Hand liegen, bewegen sie sich nur so weit, wie sie nachrücken** (bei mehreren Kopien fliegt genau die, die das Spiel nimmt: `fehlt` in `buehne/regie.js`).
+- **Im Saal:** Wer angesprochen wird, den sehen alle an (`alleBlick(id, true)` = im Profil). Wer gegen etwas ist, jubelt nicht mit (`chor(n, ohne)`). Spricht jemand außerhalb des Bildes, zeigt der Zipfel der Sprechblase dorthin (`rufe` mit `'links'`/`'rechts'`).
 - Folge 5 heißt **„Marbles“**.

@@ -2,7 +2,7 @@
 // Folge 4 „Coolest Tournament Ever!“: Leona (Spieler 0, unten: Borrowed Brilliance) gegen Ed (Spieler 1, oben, beginnt: Monkee Rodeo). Beide Seiten spielen regelgerecht; Zahlen rechnet die Engine.
 const EN = 0, LI = 1, GA = 2, GU = 0, LO = 1, RO = 2;   // Heldenplätze
 // Rechnung: Ed ist nach Zug 6 pleite und müsste in Zug 7 angreifen: 11 Counters, beide Cheekys je zweimal und Logan wären 335 Schaden gegen Lillys 330 HP. Er ist vorsichtig und lässt sich das Gold von Logan zurückzahlen (11 Counters bleiben liegen).
-// Zug 8: Leona erschießt beide Cheekys. Damit reicht es für Ed auch mit Trade nicht mehr (120 bzw. 145 gegen 170 HP), außer er zieht nach: Treasure Chest mit Trade genau 170, Golden Bananas ohne Trade 160, mit Trade 185. Er zieht die Bananas und wirft trotzdem niemanden weg
+// Zug 8: Leona erschießt beide Cheekys. Damit reicht es für Ed auch mit Trade nicht mehr (120 bzw. 145 gegen 170 HP), außer er zieht nach: Treasure Chest allein genau 170, Golden Bananas ohne Trade 160, mit Trade 185. Er zieht die Bananas und wirft trotzdem niemanden weg
 const SM = 'Summoning Magic', TRUHE = 'Treasure Chest', BAN = 'Golden Bananas', CHEEKY = 'Cheeky Monkee', NIM = 'Nimble Monkee', MIMIC = 'Mimic', COIN = 'Smug Coin', KAT = 'Pocket Catapult', ANKH = 'Golden Ankh', APFEL = 'Golden Apple', HARE = 'Haressassin', FI = 'Fighting', QUICK = 'Quick Attack', MINE = 'Mine! Mine! Mine!';
 const ja = { confirmed: true }, hol = (cardName, source = 'deck') => ({ cardName, source }), alles = rest => gs => ({ optionId: String(gs.players[1].gold - rest) }), H = (p, h) => [`hero-${p}-${h}`];
 module.exports = {
@@ -38,7 +38,7 @@ module.exports = {
     if (t === NIM && d.type === 'confirm') return { antwort: null };
     if (t === CHEEKY && art === 'ziel' && N === 7) return { antwort: H(0, LI) };
   },
-  karten: [SM, FI, TRUHE, BAN, CHEEKY, NIM, MIMIC, COIN, KAT, ANKH, APFEL, HARE, QUICK, MINE, 'Juice', 'Infiltration', 'Thieving', /* Leonas Akte */ 'Heat Wave', 'Mummy Maker Machine', /* End-Card */ 'Enigma, the Seller of Secrets', 'Logan, the Investment Monkee'],
+  karten: [SM, FI, TRUHE, BAN, CHEEKY, NIM, MIMIC, COIN, KAT, ANKH, APFEL, HARE, QUICK, MINE, 'Juice', 'Love Shot', 'Charme', 'Live Show', 'Informant', 'Infiltration', 'Thieving', /* Leonas Akte */ 'Heat Wave', 'Mummy Maker Machine', /* End-Card */ 'Enigma, the Seller of Secrets', 'Logan, the Investment Monkee'],
   figuren: ['enigma-the-seller-of-secrets', 'lilly-the-charming-infiltrator', 'gabby-the-boarding-broad', 'logan-the-investment-monkee', 'g-ldefaber-the-king-of-dwarfs', 'rool-the-troll-guard', 'haressassin', 'cheeky-monkee', 'nimble-monkee', 'mimic',
     /* Vorstellungskarten */ 'orthos-the-loyal-guard-dog', 'hatusbal-the-leader-of-tusca', 'bakhm-the-desert-digger', 'calamitusk-the-chaorc-war-chief', 'sid-the-king-of-thieves', 'vacarn-the-dark-goblin-necromancer', 'shu-chaku-the-blood-moon-projection', 'kit-the-shark-researcher'],
 };
