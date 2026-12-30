@@ -5247,7 +5247,7 @@ function pickHeroForActionCard(engine, pi, cardData, cardName, handIdx) {   // A
     // Trainings-Exploration: zufälliger eligible Held liefert die
     // Kontrast-Arme, aus denen der Trainer die Slack-Regeln lernt.
     const placeEps = parseFloat(process.env.PP_PLACE_EXPLORE || '0.25');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && scored.length > 1 && Math.random() < placeEps) {
+    if (deckProfile.isCollecting() && !engine._inMctsSim && scored.length > 1 && Math.random() < placeEps) {
       const e = scored[Math.floor(Math.random() * scored.length)];
       _logPlacement(e, deckProfile.classifyPlacementTags(engine, pi, cardData, e.schoolLvl));
       return e.hi;
@@ -5695,7 +5695,7 @@ function pickBouncePlacementSlot(engine, pi, heroIdx, cardName) {
     // Trainer die Regeln überhaupt erst lernen kann (gleiches Muster
     // wie PP_PLACE_EXPLORE beim Platzierungs-Kanal).
     const eps = parseFloat(process.env.PP_BOUNCE_EXPLORE || '0.25');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && slots.length > 1 && Math.random() < eps) {
+    if (deckProfile.isCollecting() && !engine._inMctsSim && slots.length > 1 && Math.random() < eps) {
       const z = slots[Math.floor(Math.random() * slots.length)];
       _logBounce(deckProfile.classifyBounceTags(engine, pi, _victimAt(z)));
       return z;
@@ -7061,7 +7061,7 @@ function cpuRankUsePickCandidates(engine, promptData, pi) {
   // Trainings-ε — dieselbe Begruendung wie bei der Galerie: ohne
   // Exploration unterdrueckt eine negative Regel genau die Picks, die
   // Gegenevidenz erzeugen wuerden. Nur in LIVE-Trainingsspielen.
-  if (process.env.PP_TRAIN && !engine._inMctsSim && out.length > 1) {
+  if (deckProfile.isCollecting() && !engine._inMctsSim && out.length > 1) {
     const eps = parseFloat(process.env.PP_GALLERY_EXPLORE || '0.1');
     if (eps > 0 && Math.random() < eps) {
       const c = out[Math.floor(Math.random() * out.length)];
@@ -8657,7 +8657,7 @@ function gerryMayGate(engine, promptData, besitzerPi, opferPi) {
     // Trainer nur die Halbzuege, in denen die Heuristik ausgegeben hat —
     // die Huerde GERRY_NEGATE_BASE waere dann nicht lernbar, sondern auf
     // ewig geraten. Live bleibt es bei 0, dort wird nicht experimentiert.
-    const eps = process.env.PP_TRAIN
+    const eps = deckProfile.isCollecting()
       ? (parseFloat(process.env.PP_GERRY_EXPLORE || '0.25') || 0)
       : (parseFloat(process.env.PP_GERRY_EXPLORE || '0') || 0);
     let explored = false;
@@ -9183,7 +9183,7 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
     // Kontrastgruppe und der ordinale Kanal bliebe fuer immer leer.
     // Gleiche Begruendung und gleiche Groessenordnung wie
     // PP_MENU_EXPLORE / PP_GALLERY_EXPLORE.
-    if (process.env.PP_TRAIN && !engine._inMctsSim) {
+    if (deckProfile.isCollecting() && !engine._inMctsSim) {
       const oeps = parseFloat(process.env.PP_OPTION_EXPLORE || '0.2');
       if (oeps > 0 && Math.random() < oeps) {
         return { optionId: options[Math.floor(Math.random() * options.length)].id };
@@ -9344,7 +9344,7 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
           : null)
         || cpuBestGalleryCombo(cards, plan.need, plan.costKey, plan.maxBudget, scoreOf)
         || cpuCheapestGalleryCombo(cards, plan.need, plan.costKey, plan.maxBudget);
-      if (combo && process.env.PP_TRAIN && !engine._inMctsSim && cards.length > plan.need) {
+      if (combo && deckProfile.isCollecting() && !engine._inMctsSim && cards.length > plan.need) {
         const eps = parseFloat(process.env.PP_MENU_EXPLORE || '0.15');
         if (eps > 0 && Math.random() < eps) {
           const outsiders = cards.filter(c => !combo.includes(c.name));
@@ -11967,7 +11967,7 @@ function pickBestGalleryCard(engine, pi, cards, quelle = null) {
   // Auswahl UND die MCTS-Prior-Sortierung (PUCT darf per Evidenz
   // weiterhin überstimmen — "weiche" Exploration, die katastrophale
   // Picks nicht erzwingt). Nur in LIVE-Trainingsspielen.
-  if (process.env.PP_TRAIN && !engine._inMctsSim && cards.length > 1) {
+  if (deckProfile.isCollecting() && !engine._inMctsSim && cards.length > 1) {
     const galleryEps = parseFloat(process.env.PP_GALLERY_EXPLORE || '0.1');
     if (galleryEps > 0 && Math.random() < galleryEps) {
       const c = cards[Math.floor(Math.random() * cards.length)];

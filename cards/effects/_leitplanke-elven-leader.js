@@ -212,6 +212,8 @@ function zielVon(validTargets, inst) {
 }
 function ziel(engine, pi, { validTargets, config } = {}) {
   if (!Array.isArray(validTargets) || validTargets.length === 0) return undefined;
+  // Die Schüsse selbst verteilt der gemeinsame Trefferplan (erst was besiegt werden kann, dann nach Gefahr).
+  if ((config?.title || config?.source) === LEADER) { const m = /(\d+) hits? remaining/i.exec(config.description || ''); return require('./_treffer-plan').naechstes(engine, pi, validTargets, m ? +m[1] : 1); }
   if ((config?.title || config?.source) !== MAYA) return undefined;
   const kandidaten = eigeneLeader(engine, pi)
     .map(l => ({ l, hp: leaderHp(engine, l), t: zielVon(validTargets, l) }))

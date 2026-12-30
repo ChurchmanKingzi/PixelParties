@@ -693,7 +693,7 @@ function costDiscardDecision(engine, pi, sourceCard, tags) {
     const prof = profileFor(engine, pi);
     const rules = prof?.costDiscardRules;
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       let score = 0, gesehen = false;
       if (sourceCard && typeof rules[sourceCard] === 'number') {
@@ -716,7 +716,7 @@ function costDiscardDecision(engine, pi, sourceCard, tags) {
       return null;
     }
     // Trainingslauf ohne (oder trotz) Regeln: beide Arme erzeugen.
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < 0.4) {
+    if (isCollecting() && !engine._inMctsSim && Math.random() < 0.4) {
       return Math.random() < 0.5 ? 'pay' : 'refuse';
     }
   } catch { /* defensiv */ }
@@ -884,14 +884,14 @@ function discardVsMillDecision(engine, pi, tags) {
     const prof = profileFor(engine, pi);
     const rules = prof?.discardVsMillRules;
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       const score = (tags || []).reduce((sum, g) => sum + (rules[g] || 0), 0);
       if (score >= 4) return 'delete';
       if (score <= -4) return 'mill';
       return null;
     }
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < 0.4) {
+    if (isCollecting() && !engine._inMctsSim && Math.random() < 0.4) {
       return Math.random() < 0.5 ? 'delete' : 'mill';      // beide Arme erzeugen
     }
   } catch { /* defensiv */ }
@@ -1112,6 +1112,8 @@ function profileForHeroes(heroNames) {
  * Exploration nur im DATENSAMMELMODUS — in EVAL/AB-Läufen ist
  * PP_TRAIN ebenfalls gesetzt, dort sollen aber die gelernten Regeln
  * bzw. Live-Defaults gezeigt werden, nicht der Zufalls-Arm.
+ * JEDER Zufalls-Arm (hier und in `_cpu.js`) fragt diese Funktion, nie `process.env.PP_TRAIN` direkt: bis 30.12.2026 wuerfelten Messlaeufe deshalb 35 %
+ * der Ziele ohne gelernte Regel aus — Elven Leader schoss auf die eigenen Creatures (Waechter: `test/cpu-messlauf-ohne-zufall.test.js`).
  */
 function isCollecting() {
   return process.env.PP_TRAIN === '1'
@@ -1257,7 +1259,7 @@ function statusHealDecision(engine, pi, cardName, tags) {
     // Coffee in Iteration 3 KOMPLETT erstickt (0 neue Plays) → keine
     // frischen fired-Arme → Regeln lernen nur noch aus altem Bestand.
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       const score = (tags || []).reduce((s, g) => s + (rules[g] || 0), 0);
       if (score >= 4) return 'play';
@@ -1267,7 +1269,7 @@ function statusHealDecision(engine, pi, cardName, tags) {
     // Explorations-Rate env-steuerbar (Debug: PP_HEAL_EXPLORE=1 erzwingt
     // jeden Pick als 'play' — deterministischer End-to-End-Test).
     const explore = parseFloat(process.env.PP_HEAL_EXPLORE || '0.4');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < explore) return 'play';
+    if (isCollecting() && !engine._inMctsSim && Math.random() < explore) return 'play';
   } catch { /* defensiv */ }
   return null;
 }
@@ -1402,7 +1404,7 @@ function marketCrashDecision(engine, pi, cardName, tags) {
     // keine frischen "gespielt"-Arme nach und die Regeln lernten nur
     // noch aus altem Bestand.
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       const score = (tags || []).reduce((s, g) => s + (rules[g] || 0), 0);
       if (score >= 4) return 'play';
@@ -1413,7 +1415,7 @@ function marketCrashDecision(engine, pi, cardName, tags) {
     // Arme entstehen. PP_CRASH_EXPLORE=1 erzwingt jeden Play — der
     // deterministische End-zu-End-Test.
     const explore = parseFloat(process.env.PP_CRASH_EXPLORE || '0.4');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < explore) return 'play';
+    if (isCollecting() && !engine._inMctsSim && Math.random() < explore) return 'play';
   } catch { /* defensiv */ }
   return null;
 }
@@ -1477,13 +1479,13 @@ function surpriseFireDecision(engine, pi, cardName) {
     // deshalb mit p=PP_RULE_EXPLORE (default 0.15) ignoriert und
     // frisch gewürfelt.
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (typeof delta === 'number' && !epsRoll) {
       if (delta >= 4) return 'fire';
       if (delta <= -4) return 'hold';
       return null;
     }
-    if (process.env.PP_TRAIN && !engine._inMctsSim) {
+    if (isCollecting() && !engine._inMctsSim) {
       return Math.random() < 0.5 ? 'fire' : 'hold';
     }
   } catch { /* defensiv */ }
@@ -1605,13 +1607,13 @@ function reactionFireDecision(engine, pi, cardName, bucket) {
     const prof = profileFor(engine, pi);
     const delta = prof?.reactionRules?.[cardName]?.[bucket];
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (typeof delta === 'number' && !epsRoll) {
       if (delta >= 4) return 'fire';
       if (delta <= -4) return 'hold';
       return null;
     }
-    if (process.env.PP_TRAIN && !engine._inMctsSim) {
+    if (isCollecting() && !engine._inMctsSim) {
       return Math.random() < 0.5 ? 'fire' : 'hold';
     }
   } catch { /* defensiv */ }
@@ -1859,7 +1861,7 @@ function targetPickDecision(engine, pi, cardName, validTargets, config = {}) {
     // Dasselbe Mittel wie im Heil- und Counter-Kanal: mit p=ruleEps die
     // Regel bewusst ignorieren und zufaellig ziehen.
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     // FORM 2: der Absichts-Kanal traegt auch OHNE kartenspezifische
     // Prioren — 》Heilung geht auf niedrige HP《 gilt kartenuebergreifend.
     // Deshalb reicht EINE der beiden Quellen, damit gewaehlt wird.
@@ -1876,7 +1878,7 @@ function targetPickDecision(engine, pi, cardName, validTargets, config = {}) {
       if (best && bestScore - second >= 4) return [best.id];
       return null;
     }
-    if (process.env.PP_TRAIN && Math.random() < 0.35) {
+    if (isCollecting() && Math.random() < 0.35) {
       const t = validTargets[Math.floor(Math.random() * validTargets.length)];
       return t ? [t.id] : null;
     }
@@ -2425,7 +2427,7 @@ function counterSpendDecision(engine, pi, heroName, tags) {
     if (!tags || tags.length === 0) return null;
     const rules = profileFor(engine, pi)?.counterSpendRules?.[heroName];
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       const score = counterSpendPrior(engine, pi, heroName, tags);
       if (score >= 4) return 'play';
@@ -2433,7 +2435,7 @@ function counterSpendDecision(engine, pi, heroName, tags) {
       return null;
     }
     const explore = parseFloat(process.env.PP_COUNTER_EXPLORE || '0.3');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < explore) {
+    if (isCollecting() && !engine._inMctsSim && Math.random() < explore) {
       return Math.random() < 0.5 ? 'skip' : 'play';
     }
   } catch { /* defensiv */ }
@@ -2657,7 +2659,7 @@ function descendDecision(engine, pi, heroName, tags) {
     if (!tags || tags.length === 0) return null;
     const rules = profileFor(engine, pi)?.descendRules?.[heroName];
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       const score = descendPrior(engine, pi, heroName, tags);
       if (score >= 4) return 'play';
@@ -2665,7 +2667,7 @@ function descendDecision(engine, pi, heroName, tags) {
       return null;
     }
     const explore = parseFloat(process.env.PP_DESCEND_EXPLORE || '0.3');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < explore) {
+    if (isCollecting() && !engine._inMctsSim && Math.random() < explore) {
       return Math.random() < 0.5 ? 'skip' : 'play';
     }
   } catch { /* defensiv */ }
@@ -2786,7 +2788,7 @@ function optInDecision(engine, pi, cardName, extraTags) {
     if (!cardName) return null;
     const regel = profileFor(engine, pi)?.optInRules?.[cardName];
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (regel && !epsRoll) {
       const score = optInScore(engine, pi, cardName, extraTags) || 0;
       if (score >= 3) return 'play';
@@ -2796,7 +2798,7 @@ function optInDecision(engine, pi, cardName, extraTags) {
     // Ohne Regel: im Training beide Arme bedienen, sonst gaebe es nie
     // eine Kontrastgruppe. Live bleibt alles beim Alten.
     const explore = parseFloat(process.env.PP_OPTIN_EXPLORE || '0.25');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < explore) {
+    if (isCollecting() && !engine._inMctsSim && Math.random() < explore) {
       return Math.random() < 0.5 ? 'skip' : 'play';
     }
   } catch { /* defensiv */ }
@@ -3389,7 +3391,7 @@ function abilityCostDecision(engine, pi, cardName, tags) {
     if (!tags || tags.length === 0) return null;
     const rules = profileFor(engine, pi)?.abilityCostRules?.[cardName];
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       const score = abilityCostPrior(engine, pi, cardName, tags);
       if (score >= 4) return 'send';
@@ -3397,7 +3399,7 @@ function abilityCostDecision(engine, pi, cardName, tags) {
       return null;
     }
     const explore = parseFloat(process.env.PP_ABILITYCOST_EXPLORE || '0.25');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < explore) {
+    if (isCollecting() && !engine._inMctsSim && Math.random() < explore) {
       return Math.random() < 0.5 ? 'stop' : 'send';
     }
   } catch { /* defensiv */ }
@@ -3621,7 +3623,7 @@ function drawDecision(engine, pi, cardName, tags) {
     if (!tags || tags.length === 0) return null;
     const rules = profileFor(engine, pi)?.drawDecisionRules?.[cardName];
     const ruleEps = parseFloat(process.env.PP_RULE_EXPLORE || '0.15');
-    const epsRoll = process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < ruleEps;
+    const epsRoll = isCollecting() && !engine._inMctsSim && Math.random() < ruleEps;
     if (rules && !epsRoll) {
       const score = drawDecisionPrior(engine, pi, cardName, tags);
       if (score >= 4) return 'draw';
@@ -3629,7 +3631,7 @@ function drawDecision(engine, pi, cardName, tags) {
       return null;
     }
     const explore = parseFloat(process.env.PP_DRAW_EXPLORE || '0.2');
-    if (process.env.PP_TRAIN && !engine._inMctsSim && Math.random() < explore) {
+    if (isCollecting() && !engine._inMctsSim && Math.random() < explore) {
       return Math.random() < 0.5 ? 'hold' : 'draw';
     }
   } catch { /* defensiv */ }
