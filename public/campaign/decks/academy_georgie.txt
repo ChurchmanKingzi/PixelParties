@@ -1,32 +1,39 @@
 === PIXEL PARTIES DECK ===
 Name: Hatchery
-Cover: Rubin, the Dragoneer Champion
+Cover: Black-Thorn Dragon
 
 == HEROES ==
+Elana, the Rocky Rebel
 Rubin, the Dragoneer Champion
-Asriel, the Sapling Sacrificer
-Luna Pele, the Flame Dancer
+Maho, the Cute Magical Girl
 
 == MAIN DECK ==
-3x Black-Thorn Dragon
+6x Alchemy
+2x Black-Thorn Dragon
 2x Blue-Ice Dragon
-4x Burning Finger
-2x Chosen Sacrifice
-2x Deepsea Idol
-6x Destruction Magic
-1x Dragolfin
-3x Fireball
+1x Boiling Oil
+4x Chain Lightning
+3x Deepsea Idol
+9x Destruction Magic
+1x Divine Gift of Fire
+1x Energy Drain
+1x Eraser Beam
+1x Fireball
+1x Fireshield
 4x Flaming Dragonegg
 2x Golden Ankh
-4x Green Dragoneer
+2x Green Dragoneer
+4x Grunge Harpyformer
 4x Icy Dragonegg
-4x Red Dragoneer
-4x Shimmering Dragonegg
-2x Sorbereus, the Adapting Dragon
-10x Summoning Magic
-1x Treasure Chest
-2x Victory Phoenix Cannon
+2x Juice
+4x Laser Volley
+1x Red Dragoneer
+1x Shimmering Dragonegg
+4x White Dragoneer
 
 == POTION DECK ==
+2x Elixir of Quickness
+2x Monster in a Bottle
+1x Resuscitation Potion
 
 == SIDE DECK ==

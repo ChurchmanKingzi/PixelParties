@@ -106,6 +106,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-kristalle'),
   require('./_leitplanke-cute-aufbau'),   // vor cute-phoenix: Monia nie für Bird, Zonen, Forceful Revival
   require('./_leitplanke-cute-phoenix'),
+  require('./_leitplanke-elven'),   // vor elven-leader: Mayas HP nach Lage
   require('./_leitplanke-elven-leader'),
   require('./_leitplanke-cosmic-observer'),
   require('./_leitplanke-cosmic-depths'),

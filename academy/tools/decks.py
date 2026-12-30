@@ -10,8 +10,8 @@
 #        rally/      Rallye-Decks (rally_<figur>, rl_race; systems/rally/)
 #        singleton/  Swap Night der Stammgäste (single_<id>, 96-lanes.js)
 #   2. decks.DECKS der Bibel (heroes, main, potions) für alle übrigen Figuren. Figuren mit „nodeck“ in cast.CAST (ein Satz, warum
-#      sie nicht spielen) bekommen keine Deckdatei (OHNE_DECK). Branden spielt „Structure Deck Burning Inferno“ unverändert (steht
-#      als decks.DECKS.branden in der Bibel; optional „cover“ = Titelkarte, sonst der erste Held).
+#      sie nicht spielen) bekommen keine Deckdatei (OHNE_DECK). Branden spielt „Structure Deck Burning Inferno“ unverändert, Georgie
+#      „Structure Deck The Hatchery“ (data/SampleDecks/; stehen als decks.DECKS.branden/georgie in der Bibel; optional „cover“ = Titelkarte, sonst der erste Held).
 # Dazu: academy-buddies.json (Buddy-Deck-Regal) und academy-lines.json (Duell-Sprüche, Kopie von academy/data/duel-lines.json —
 # dort ändern, nie in public/). Die Kartenprofile fürs Karten-Schenken (STORY.cardGift.addDeck in den Stadt-Dateien, CG_DECKS in
 # 49-card-gifts.js) prüft test/academy-decks.test.js gegen die geschriebenen Dateien. Jede Karte wird gegen data/cards.json geprüft.
