@@ -2795,7 +2795,7 @@ Regeln, die am Spielplan eines ganzen Decks hängen statt an einer Karte (Reihen
 Paritäten über mehrere Karten), stehen als eigener Baustein `_leitplanke-<name>.js` und werden in `LEITPLANKEN` von
 `_cpu-leitplanken.js` eingetragen. Das Gehirn fragt nur den Verteiler (keine Deck- oder Kartennamen in `_cpu.js`):
 
-**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
+**★ Offene CPU-Lücken — vor dem Bauen lesen:** Karten, die die CPU noch nicht (richtig) bedient, tragen im Skript `cpuLuecke: '<was fehlt>'` (`grep -l cpuLuecke cards/effects/*.js`; zurzeit die Talismans of Fate und die Tiered Spells). Nennt eine Leitplanke eine solche Karte, muss sie die Lücke behandeln und die Karte in `behandelt: [...]` eintragen (`test/cpu-luecken.test.js`).
 
 | Funktion | Wirkung |
 | --- | --- |
@@ -30050,3 +30050,15 @@ Entscheidungen des Spielgestalters; sie gehen allen früheren Stellen dieser Dat
 * **Rings:** `T.ringeErlauben` (in `heroMeetsLevelReq` und `getWisdomDiscardCost`) und `T.ringeKartenBedingung` (überall, wo `canPlayWithHero` gefragt wird).
 * **Ziehen +N:** ein `beforeDrawBatch`-Zuhörer ruft `ctx.drawBonus(n)` (auch bei „draw until"); `ctx.zweiterTeil` = Potion-Hälfte eines kombinierten Zuges.
 * Bild/Ton: `T.zeige(engine, typ, …)` → `play_talisman_fx` → `public/app-fx-151.jsx`.
+
+## Tiered Spells (PP MBS1, `_tier-shared.js`)
+
+* **Boni gelten für BEIDE Spieler, stapeln und gelten erst nach gelungener Auflösung:** `gs.tierBoni` = `{ flare, inferno, touch, reviv, sickness, plague }` (Schlüssel = verstärkte Karte), `T.gibBonus(engine, pi, schluessel, quelle)`.
+* **Benutzt** (Tier-3-Bedingung, „erster Tier-Spell"): `ps._tierSpells`, gezählt zentral in `zaehleAlsArt` — auch ein negierter Spell zählt.
+* **„can never be used as an additional Action (except by its own effect)":** Skript-Flag `nurEigeneZusatzaktion` — keine Gewährungen, kein Bonus-Platz, keine Hand-/Helden-Vorteile, kein Silence-Bonus, nicht in den Zusatzaktions-Güssen (`getHeroEligibleActionCards`).
+* **Grüne Werte im Kartentext:** `public/tier-text.js` markiert mit `{+ … +}`; Kartenmaler (`card-render.js`), Bild-Zwischenspeicher (`card-image-shim.js`, Variante `|b=n`) und Tooltips (`ttQuoted`) färben. Ändert sich der Wortlaut in `cards.json`/`de-cards.json`, dort die Ersetzung mitziehen (`test/tiered-spells.test.js`).
+* **Flare:** `ps._keinSchaden` = gar kein Schaden mehr in diesem Zug (auch an eigene Ziele).
+* **Inferno:** Prompt `damageSplit` (`{ total, step, targets }` → `{ alloc }`), Fenster in `app-board.jsx`.
+* **Revivification:** `hero._tierDoomed` → beim nächsten Besiegen Löschen (`_loeschErsatzBeimBesiegen`).
+* **Plague:** `processBurnDamage(pi)` / `processPoisonDamage(pi)` — Startphasen-Schaden für eine beliebige Seite.
+* Bild/Ton: `play_tier_fx` → `public/app-fx-152.jsx`.

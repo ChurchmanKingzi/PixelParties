@@ -6834,6 +6834,7 @@ function sendGameState(room, playerIdx, extra) {
       // gar nichts aus, weil dessen Sperre nie beim Client ankam.
       actionLocked: room.engine ? room.engine.areActionsBlocked(pi) : (ps.actionLocked || false),
       damageLocked: ps.damageLocked || false,
+      keinSchaden: ps._keinSchaden || false,   // Tier 2 - Flare
       oppHandLocked: ps.oppHandLocked || false,
       itemLocked: ps.itemLocked || false,
       // Boomerang's "no Artifacts for the rest of this turn" lockout —
@@ -7250,6 +7251,7 @@ function sendGameState(room, playerIdx, extra) {
       poisonDmgPerStack: room.engine ? room.engine.getPoisonDamagePerStack(pi) : 30,
     })),
     areaZones: gs.areaZones,
+    tierBoni: gs.tierBoni || null,   // Tiered Spells: grün gedruckte Boni auf allen Kopien
     // Doom Counter leben auf der Karten-INSTANZ, die nicht mit
     // geschickt wird — `_doom-clock-shared.syncDisplay` spiegelt den
     // Stand hierher, damit die Zone ihn anzeigen kann (Als Befund
@@ -8048,6 +8050,7 @@ function sendSpectatorGameState(room) {
       // Berechnet, siehe Begruendung im Gegenstueck in sendGameState.
       actionLocked: room.engine ? room.engine.areActionsBlocked(spi) : (ps.actionLocked || false),
       damageLocked: ps.damageLocked || false,
+      keinSchaden: ps._keinSchaden || false,   // Tier 2 - Flare
       oppHandLocked: ps.oppHandLocked || false,
       itemLocked: ps.itemLocked || false,
       // Boomerang lockout — see the matching block in sendGameState
@@ -8144,6 +8147,7 @@ function sendSpectatorGameState(room) {
       goldSelfOverdraftCards: [],
     })),
     areaZones: gs.areaZones,
+    tierBoni: gs.tierBoni || null,   // Tiered Spells: grün gedruckte Boni auf allen Kopien
     // Doom Counter leben auf der Karten-INSTANZ, die nicht mit
     // geschickt wird — `_doom-clock-shared.syncDisplay` spiegelt den
     // Stand hierher, damit die Zone ihn anzeigen kann (Als Befund
@@ -10297,7 +10301,7 @@ async function doPlaySpell(room, pi, { cardName, handIndex, heroIdx, charmedOwne
   // Wirkt eine KREATUR (Wolflesia „as if this Creature were a Hero"), zahlt nicht der Held ihrer Zone mit seiner Wisdom.
   const wisdomDiscardCost = _viaCreature ? 0 : room.engine.getWisdomDiscardCost(heroOwner, heroIdx, cardData, !fromCreation ? handIndex : undefined, heroOwner !== pi ? pi : undefined);
 
-  const hasBonusAction = isActionPhase && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission
+  const hasBonusAction = isActionPhase && !script?.nurEigeneZusatzaktion && room.engine.bonusPlatzFuer(pi, heroIdx, charmedOwner ?? pi);   // ★ Spielgestalter 14.12.2026: Bonus-Platz nur als zweite Aktion nach der bezahlten Hauptaktion (`zweiteAktionOffen`), gesperrt unter Duigno/Mission; „never used as an additional Action" (Tiered Spells)
   const actionAlreadyUsed = isActionPhase && room.engine.mainActionSpent(pi, heroIdx) && !hasBonusAction;
   // Reaction-subtype Spells / Attacks / Creatures are exempt from the
   // action-economy machinery — they never consume an action slot, never

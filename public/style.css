@@ -27382,3 +27382,6 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
   46%  { transform: translate(0, 0); visibility: hidden; }
   100% { transform: translate(0, 0); visibility: hidden; }
 }
+
+/* Tiered Spells: erhöhter/neuer Wert im Kartentext (tier-text.js) */
+.tt-boost { color: #4ceb70; font-weight: 700; text-shadow: 0 1px 0 rgba(0, 0, 0, .75), 1px 0 0 rgba(0, 0, 0, .75), -1px 0 0 rgba(0, 0, 0, .75), 0 -1px 0 rgba(0, 0, 0, .75); }

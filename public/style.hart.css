@@ -1,4 +1,4 @@
-/* PP-HART-GEBACKEN 0ab5dda7e51f7b3e — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
+/* PP-HART-GEBACKEN fc677b0519a5e046 — ERZEUGT von scripts/hart/build-css.js aus style.css (pixel-hart.js vorab angewandt) — nicht von Hand ändern. */
 .pp-hart-gebacken { --pp-hart: 1; }
 @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&display=swap');
 
@@ -27130,3 +27130,6 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
   46%  { transform: translate(0, 0); visibility: hidden; }
   100% { transform: translate(0, 0); visibility: hidden; }
 }
+
+/* Tiered Spells: erhöhter/neuer Wert im Kartentext (tier-text.js) */
+.tt-boost { color: #4ceb70; font-weight: 700; text-shadow: 0 1px 0 rgba(0, 0, 0, .75), 1px 0 0 rgba(0, 0, 0, .75), -1px 0 0 rgba(0, 0, 0, .75), 0 -1px 0 rgba(0, 0, 0, .75); }

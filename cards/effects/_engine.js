@@ -12666,6 +12666,10 @@ class GameEngine {
     // Flame Avalanche lock: if source player's damageLocked is true,
     // ALL damage to opponent's targets becomes 0 (ABSOLUTE — overrides everything)
     const srcOwner = source?.controller ?? source?.owner ?? -1;
+    if (srcOwner >= 0 && this.gs.players[srcOwner]?._keinSchaden) {   // Tier 2 - Flare: „You cannot deal any more damage" — auch nicht an eigene Ziele
+      hookCtx.amount = 0;
+      if (opts?.vollOut) opts.vollOut.wert = 0;
+    }
     if (srcOwner >= 0 && this.schadenGesperrt(srcOwner, source)) {
       // ★ W15b (Al, C3/S02-05: „prüfe nach aktuellem Kontrolleur!"): „targets your opponent controls" — gesperrt ist, was der GEGNER
       // gerade kontrolliert (Charme/Übernahme beachtet, `kontrolleurVonHeld`), nicht was in seiner Spalte steht: ein vom Gegner
@@ -13098,6 +13102,11 @@ class GameEngine {
       // im Normalweg (`actionDealDamage`) nach aktuellem KONTROLLEUR: gesperrt ist, was der Gegner gerade kontrolliert, eigene Ziele
       // bleiben treffbar. Ganz am Anfang — eine gesperrte Quelle loest auch keine Umlenkung/Aufschlaege (`beforeTrueDamage`) aus. Die
       // Kreaturen-Seite sperrt `processCreatureDamageBatch` laengst fuer alle Eintraege (auch `canBeNegated: false`).
+      if (targetOwner >= 0 && sourceOwner >= 0 && this.gs.players[sourceOwner]?._keinSchaden) {   // Tier 2 - Flare: gar kein Schaden mehr
+        this.log('damage_blocked', { target: this._heroLabel(target), reason: 'damage_locked' });
+        this._flashHeroDamageZero(target);
+        return { dealt: 0 };
+      }
       if (targetOwner >= 0 && sourceOwner >= 0 && this.schadenGesperrt(sourceOwner, source)) {
         const _lockHi = (this.gs.players[targetOwner]?.heroes || []).indexOf(target);
         if (_lockHi >= 0 && this.kontrolleurVonHeld(targetOwner, _lockHi) !== sourceOwner) {
@@ -13782,6 +13791,8 @@ class GameEngine {
     const owner = Number.isInteger(ownerIdx) ? ownerIdx : this._findHeroOwner(target);
     const hi = (this.gs.players[owner]?.heroes || []).indexOf(target);
     if (hi < 0 || !target?.name) return null;
+    // Tier 3 - Revivification: „The next time it is defeated, it and all cards in its Ability Zones are deleted."
+    if (target._tierDoomed) return { cardName: 'Tier 3 - Revivification', owner, supportPile: 'discard', zeigtFuer: owner };
     for (const [key, daten] of Object.entries(target.statuses || {})) {
       const vertrag = STATUS_EFFECTS[key]?.deletesHeroOnDefeat;
       if (!vertrag || !daten) continue;
@@ -31176,6 +31187,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       if (!cd || !ACTION_TYPES.includes(cd.cardType)) continue;
       if (statusSperrt(cd, cardName)) continue;
       if (!opts.beliebigerHeld && loadCardEffect(cardName)?.playsWithoutHero) continue;   // Backstab: keine Aktion DIESES Heroes (nur, wenn irgendein Hero handeln darf)
+      if (loadCardEffect(cardName)?.nurEigeneZusatzaktion) continue;   // Tiered Spells: „can never be used as an additional Action, except by its own effect" — diese Liste sind geschenkte Zusatzaktionen
       // Reaction subtype: never proactively playable. Fireshield, Bamboo
       // Shield, etc. should NOT appear in additional-action prompts
       // (Coffee, Fortify, performImmediateAction, …) — they're reactive
@@ -31970,11 +31982,11 @@ this._deathWatch = (this._deathWatchStack || []).length
         // Action Phase: after a hero has already acted, cards need bonus action, inherent action, or additional action coverage
         // W17d (S02-15): `charmedIgnoresActionCost` (nur Love Shot) gilt auch für einen vom Gegner kontrollierten Helden MEINER Spalte — der Guss ist eine Zusatzaktion.
         if (isActionPhase && !charmedFrei && (heroActed || this.mainActionSpent(playerIdx, hi))) {
-          if (hasBonusMainAction) {
+          if (hasBonusMainAction && !loadCardEffect(cd.name)?.nurEigeneZusatzaktion) {
             // Generic bonus main action (Torchure, Dragon Pilot Lv1 sacrifice, etc.):
             // no hero restriction, no type restriction — any action card is playable.
             // Consumption happens in advanceToPhase, not here.
-          } else if (hasBonusAction) {
+          } else if (hasBonusAction && !loadCardEffect(cd.name)?.nurEigeneZusatzaktion) {
             // Hero-specific bonus actions (Ghuanjun combo, etc.): only the allowed card types
             const allowed = ps.bonusActions.allowedTypes || [];
             if (allowed.length > 0 && !allowed.includes(cd.cardType)) continue;
@@ -32148,9 +32160,9 @@ this._deathWatch = (this._deathWatchStack || []).length
           // Heldenvertraege (`cardHasInherentAction`) werden gegen die
           // Seite gelesen, auf der der Held physisch steht.
           if (isActionPhase && heroActed) {
-            if (hasBonusMainAction) {
+            if (hasBonusMainAction && !loadCardEffect(cd.name)?.nurEigeneZusatzaktion) {
               // Torchure-Gnadenslot: ohne Helden-/Typbindung.
-            } else if (hasBonusAction) {
+            } else if (hasBonusAction && !loadCardEffect(cd.name)?.nurEigeneZusatzaktion) {
               const allowed = ps.bonusActions.allowedTypes || [];
               if (allowed.length > 0 && !allowed.includes(cd.cardType)) continue;
             } else if (!charmedFrei) {
@@ -33029,6 +33041,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       && ps._silenceBonusSpell === gs.turn;
     // v601: Karten- UND Heldenvertrag an einer Stelle (Baaliel) —
     // `zoneSlot` geht weiterhin an den Kartenvertrag.
+    if (usingSilenceBonus && loadCardEffect(cardName)?.nurEigeneZusatzaktion) return null;   // „can never be used as an additional Action, except by its own effect"
     let isInherentAction = usingSilenceBonus
       || this.cardHasInherentAction(pi, heroIdx, cardData, { zoneSlot: opts.zoneSlot,
            // Als Ruling (Al 26.10.): die konkrete Handkopie (Stufe „in der Hand" je Kopie, Bear Rider: „level 0 ⇒ Zusatzaktion").
@@ -35563,6 +35576,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         ps.searchLocked = false;              // v1068: reiner Such-Lock (Cats of the Pharaoh)
         ps.searchLockedIncludesDiscard = false;
         ps.damageLocked = false;
+        ps._keinSchaden = false;   // Tier 2 - Flare
         ps.goldLocked = false;
         ps.dealtDamageToOpponent = false;
         ps.dealtDamageAnyTarget = false;   // v1271
@@ -59396,6 +59410,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       }
     } else {
       ps.spellsPlayedThisTurn = (ps.spellsPlayedThisTurn || 0) + 1;
+      require('./_tier-shared').merke(this, pi, name);   // Tiered Spells: „already used … this game" (auch negiert)
       // Friendship 1: jeder gespielte Support Magic Spell gilt als benutzt — auch negiert (Spielgestalter 24.12.2026) und auch über Sofort-Aktionen (Coffee & Co.), nicht nur über `doPlaySpell`.
       if ((karte || surprise) && hasSpellSchool(this._getCardDB()[name], 'Support Magic')) ps.supportSpellUsedThisTurn = true;
       if (karte || surprise) this.verbrauchNaechsterSpellRabatt(pi, { cardType: 'Spell' });   // Wendy: Wege ohne eigenen Verbrauch vor der Auflösung (Love Shot, Zi, Surprises …)
@@ -63930,6 +63945,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const typeToCategory = { Creature: 'creature', Spell: 'spell', Attack: 'attack' };
     const category = typeToCategory[cardData.cardType];
     if (!category) return [];
+    if (loadCardEffect(cardName)?.nurEigeneZusatzaktion) return [];   // „can never be used as an additional Action"
 
     const out = [];
     for (const inst of this.cardInstances) {
@@ -69306,6 +69322,7 @@ this._deathWatch = (this._deathWatchStack || []).length
   zusatzaktionVonAussen(playerIdx, heroIdx, cardData, { handIndex, fromCreation = false, heroOwner = playerIdx } = {}) {
     const ps = this.gs.players[playerIdx];
     if (!ps || !cardData || this.zusatzaktionGesperrt(playerIdx)) return false;
+    if (loadCardEffect(cardData.name)?.nurEigeneZusatzaktion) return false;
     if (cardData.cardType === 'Spell' && ps._spellLockTurn === this.gs.turn && ps._silenceBonusSpell === this.gs.turn) return true;
     if (cardData.cardType === 'Spell' && !fromCreation && Number.isInteger(handIndex) && this.handKopieZusatzaktion(playerIdx, handIndex)) return true;
     const heroScript = this.heroScript(this.gs.players[heroOwner]?.heroes?.[heroIdx]);
@@ -69351,7 +69368,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     const gesperrt = this.zusatzaktionGesperrt(playerIdx);
     if (gesperrt && !this.inherentIstPlatzieren(script)) return false;
     // Zusatzaktions-Marke der Handkopie (Ancient Guardian Statue): mit `opts.handIndex` zählt genau diese Kopie, ohne Index (Namenslisten) irgendeine Kopie dieses Namens.
-    if (!gesperrt && cardData.cardType === 'Spell' && !opts?.fromCreation) {
+    if (!gesperrt && cardData.cardType === 'Spell' && !opts?.fromCreation && !script?.nurEigeneZusatzaktion) {
       const hand = gs.players[playerIdx]?.hand || [];
       if (Number.isInteger(opts?.handIndex)) {
         if (hand[opts.handIndex] === cardData.name && this.handKopieZusatzaktion(playerIdx, opts.handIndex)) return true;
@@ -69369,7 +69386,7 @@ this._deathWatch = (this._deathWatchStack || []).length
         console.error(`[inherentAction] ${cardData.name} threw:`, err.message);
       }
     }
-    if (gesperrt || opts?.ohneHeld) return false;
+    if (gesperrt || opts?.ohneHeld || script?.nurEigeneZusatzaktion) return false;
     const hero = gs.players[hs]?.heroes?.[heroIdx];
     if (!hero?.name || hero.hp <= 0) return false;
     const heroScript = this.heroScript(hero);
@@ -74151,6 +74168,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // it AFTER the multiplier so halving / doubling can't touch it.
       if (e._flatBonus && !e.kettenFolge) e.amount += e._flatBonus;
       if (e.vollOut) e.vollOut.wert = (_eNachSenkung <= 0 && !e._flatBonus) ? 0 : Math.max(0, _eRef - _eShieldSumme) + (e.kettenFolge ? 0 : (e._flatBonus || 0));
+      if (e.sourceOwner >= 0 && this.gs.players[e.sourceOwner]?._keinSchaden) e.amount = 0;   // Tier 2 - Flare
       if (e.sourceOwner >= 0 && this.schadenGesperrt(e.sourceOwner, e.source)) {
         // ★ W15b (Al, C3/S02-05): nach aktuellem KONTROLLEUR (gestohlene Kreatur = Gegnerziel; meine Kreatur auf der Gegnerseite nicht).
         if (this.kontrolleurVon(e.inst) !== e.sourceOwner) {
@@ -75150,8 +75168,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * All Burned heroes the active player controls take 60 damage each.
    * Broadcasts 'burn_tick' to frontend for visual escalation.
    */
-  async processBurnDamage() {
-    const ap = this.gs.activePlayer;
+  async processBurnDamage(ap = this.gs.activePlayer) {   // `ap`: wessen Startphasen-Schaden (Tier 3 - Plague: der Gegner)
     if (!this.gs.players[ap]) return;
 
     const burnedHeroes = this._heldenMitTick(ap, 'burned');
@@ -75215,8 +75232,7 @@ this._deathWatch = (this._deathWatchStack || []).length
    * Deal poison damage to all poisoned heroes/creatures of the active player.
    * Damage = POISON_BASE_DAMAGE × poison stacks (modified by hooks). Called at start of turn before hooks.
    */
-  async processPoisonDamage() {
-    const ap = this.gs.activePlayer;
+  async processPoisonDamage(ap = this.gs.activePlayer) {
     if (!this.gs.players[ap]) return;
 
     // Poisoned heroes

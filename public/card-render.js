@@ -421,9 +421,28 @@
       return w;
     });
   }
-  // Absatz -> Woerter { s, u, st }; `st` (Stil je Zeichen, Statusbegriffe) nur an Woertern mit Treffer
-  function wordsOf(p) {
-    const st = statusStyles(p), out = [], re = / +/g;
+  // ★ `{+ … +}` = erhoehter/neuer Wert, GRUEN gedruckt (Tiered Spells, tier-text.js). Liefert den Text ohne Marken und je Zeichen „gruen?".
+  function gruenTeilen(p) {
+    if (p.indexOf('{+') < 0) return { t: p, g: null };
+    let t = '', an = false;
+    const g = [];
+    for (let i = 0; i < p.length;) {
+      if (p.startsWith('{+', i)) { an = true; i += 2; continue; }
+      if (p.startsWith('+}', i)) { an = false; i += 2; continue; }
+      t += p[i]; g.push(an); i++;
+    }
+    return { t, g };
+  }
+  const GRUEN_STIL = STATUS_TERMS.length + 1;
+  // Absatz -> Woerter { s, u, st }; `st` (Stil je Zeichen: Statusbegriffe, gruene Werte) nur an Woertern mit Treffer
+  function wordsOf(roh) {
+    const { t: p, g } = gruenTeilen(roh);
+    let st = statusStyles(p);
+    if (g) {
+      st = st || new Array(p.length).fill(0);
+      for (let i = 0; i < p.length; i++) if (g[i] && !st[i]) st[i] = GRUEN_STIL;
+    }
+    const out = [], re = / +/g;
     let a = 0, m;
     const push = b => {
       if (b <= a) return;
@@ -480,6 +499,7 @@
     // Statusbegriffe: Darstellung je Begriff nach der echten Farbe dieser Textbox (vor dem ersten Buchstaben gemessen)
     const bgBox = lines.some(l => l.words.some(w => w.st)) ? boxHintergrund(ctx, o) : null;
     const darst = STATUS_TERMS.map(t => statusDarstellung(t, bgBox, o.light));
+    darst.push(o.light ? { color: 'rgb(22,121,39)', outline: null } : { color: OVER_GREEN, outline: OUT_DARK });   // GRUEN_STIL
     root.CardRender.last.bg = bgBox; root.CardRender.last.darst = darst;
     const k = em / UPM;
     const base = em * ASC / UPM;
@@ -1065,6 +1085,7 @@
   /** Abweichende Werte, die statt der gedruckten aufs Bild kommen (HP im Tooltip, Stufe/Kosten in der Hand, weggelassene Zahlen auf dem Brett).
    *  Gemeinsam fuer das Kartenbild (`renderCard`) und die Textmasken der Rarity-Effekte (`textMasks`) — sonst glänzt der Effekt auf dem gedruckten Wert. */
   function applyOverrides(spec, card, o) {
+    if (typeof window !== 'undefined' && window.ppTierText) spec.text = window.ppTierText(card.tierName || card.name, spec.text, o.tier);   // Tiered Spells: Boni gruen im Text
     if (o.hp != null) spec.hp = o.hp;
     if (o.noHp) spec.noHp = true;
     if (o.stufe >= 1 && o.stufe <= 3) spec.stufe = o.stufe;
@@ -1087,6 +1108,7 @@
     const de = !!(window.PP_I18N && window.PP_I18N.get && window.PP_I18N.get() === 'de');
     const anzeige = c.displayName || c.name;
     return Object.assign({}, c, {
+      tierName: c.name,
       name: anzeige + (de ? ' Schriftrollen-Token' : ' Scroll Token'), displayName: anzeige + (de ? ' Schriftrollen-Token' : ' Scroll Token'),
       cardType: 'Token', subtype: 'Normal', hp: null, atk: null, level: null, cost: null, costLabel: null,
       effect: (de ? 'Schriftrollen-Token, zählt nicht als Kreatur. Tushu darf ihn löschen, um diesen Zauber zu verwenden:\n' : 'Scroll Token, does not count as a Creature. Tushu may delete it to use this Spell:\n') + (c.effect || ''),

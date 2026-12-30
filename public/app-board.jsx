@@ -39123,6 +39123,52 @@ function StatusSelectPrompt({ ep, onRespond }) {
   );
 }
 
+// Tier 3 - Inferno: Schaden in Zehnern auf beliebig viele Ziele verteilen. Antwort `{ alloc: { zielId: betrag } }`, erst wenn alles verteilt ist.
+function DamageSplitPrompt({ ep, onRespond }) {
+  const [alloc, setAlloc] = useState({});
+  const schritt = ep.step || 10;
+  const verteilt = Object.values(alloc).reduce((s, n) => s + n, 0);
+  const rest = (ep.total || 0) - verteilt;
+  const aendere = (id, um) => setAlloc(prev => {
+    const frei = (ep.total || 0) - Object.values(prev).reduce((s, n) => s + n, 0);
+    const neu = Math.max(0, (prev[id] || 0) + Math.min(um, frei));
+    const out = { ...prev, [id]: neu };
+    if (!neu) delete out[id];
+    return out;
+  });
+  const feld = (t) => {
+    const n = alloc[t.id] || 0;
+    const toedlich = n > 0 && t.hp > 0 && n >= t.hp;
+    return (
+      <div key={t.id} style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '4px 8px',
+        background: n ? 'rgba(255,155,58,.14)' : 'rgba(255,255,255,.03)', border: n ? '1px solid rgba(255,155,58,.55)' : '1px solid rgba(255,255,255,.08)' }}>
+        <span style={{ fontSize: 10, width: 34, color: t.seite === 'own' ? '#1ca9fd' : '#ff6666' }}>{t.seite === 'own' ? 'You' : 'Opp'}</span>
+        <span style={{ fontSize: 12, flex: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.cardName}</span>
+        <span style={{ fontSize: 11, color: toedlich ? '#ff6666' : 'var(--text2)' }}>♥ {t.hp}</span>
+        <button className="btn" style={{ padding: '2px 9px', fontSize: 12 }} disabled={!n} onClick={() => aendere(t.id, -schritt)}>-</button>
+        <span style={{ fontSize: 13, width: 34, textAlign: 'center', color: n ? '#ff9b3a' : 'var(--text2)' }}>{n}</span>
+        <button className="btn" style={{ padding: '2px 8px', fontSize: 12 }} disabled={!rest} onClick={() => aendere(t.id, schritt)}>+</button>
+        <button className="btn" style={{ padding: '2px 6px', fontSize: 10 }} disabled={!rest} onClick={() => aendere(t.id, rest)}>All</button>
+      </div>
+    );
+  };
+  return (
+    <DraggablePanel className="first-choice-panel fcp-begrenzt animate-in" style={{ borderColor: '#ff9b3a', minWidth: 340, display: 'flex', flexDirection: 'column' }}>
+      <div className="orbit-font" style={{ fontSize: 13, color: '#ff9b3a', marginBottom: 4 }}>{ep.title}</div>
+      <div className="fcp-text" style={{ fontSize: 12, color: 'var(--text2)', marginBottom: 8 }}>{ep.description}</div>
+      <div style={{ fontSize: 13, marginBottom: 8, color: rest ? '#ff9b3a' : '#3ddc57' }}>{rest ? `${rest} damage left to assign` : 'All damage assigned'}</div>
+      <div className="fcp-liste" style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
+        {(ep.targets || []).map(feld)}
+      </div>
+      <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 12 }}>
+        <button className="btn btn-danger" style={{ padding: '6px 20px', fontSize: 11 }} disabled={rest !== 0} onClick={() => onRespond({ alloc })}>🔥 Inferno!</button>
+        <button className="btn" style={{ padding: '6px 14px', fontSize: 11 }} disabled={!verteilt} onClick={() => setAlloc({})}>Reset</button>
+        {ep.cancellable !== false && <button className="btn" style={{ padding: '6px 16px', fontSize: 11 }} onClick={() => onRespond({ cancelled: true })}>← Back</button>}
+      </div>
+    </DraggablePanel>
+  );
+}
+
 // Render the side-deck "card just appeared in hand" sparkle/shine
 // overlay over a hand-card DOM node. Called from the me-side and
 // opp-side hand-grew watchers AFTER React has committed the new hand
@@ -40012,6 +40058,10 @@ function ansageToene(farbe) {
 
 function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck, setSelectedDeck, cubeMatchInfo }) {
   useHoverDurchSchleier();   // v1270: Tooltips durch den Dialog-Schleier
+  // Tiered Spells: Bonusstand an Kartenbilder und Tooltips weitergeben (grün gedruckte Werte, tier-text.js); ohne Spiel zurücksetzen.
+  const tierStand = JSON.stringify(gameState?.tierBoni || null);
+  React.useLayoutEffect(() => { if (window.ppSetTierBoni) window.ppSetTierBoni(JSON.parse(tierStand)); }, [tierStand]);
+  useEffect(() => () => { if (window.ppSetTierBoni) window.ppSetTierBoni(null); }, []);
   const { user, setUser, notify, setBgmMode } = useContext(AppContext);
   // v1462: sobald die Liste der Helden-Animationen da ist, neu zeichnen —
   // davon hängt ab, ob die Karten ihre Status-Overlays noch selbst zeigen.
@@ -48229,6 +48279,19 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       window.ppTalismanFx(d, { zone, hand });
     };
     socket.on('play_talisman_fx', onTalismanFx);
+
+    // Tiered Spells (app-fx-152): neun Zauberbilder.
+    const onTierFx = (d) => {
+      if (window._playAnimations === false || !window.ppTierFx) return;
+      const zone = (o) => {
+        const lbl = ownerLbl(o.owner, myIdx);
+        if (o.zoneSlot >= 0) return document.querySelector(`[data-support-zone][data-support-owner="${lbl}"][data-support-hero="${o.heroIdx}"][data-support-slot="${o.zoneSlot}"]`);
+        return document.querySelector(`[data-hero-zone][data-hero-owner="${lbl}"][data-hero-idx="${o.heroIdx}"]`);
+      };
+      const hand = (sitz) => document.querySelector(ownerLbl(sitz, myIdx) === 'me' ? '.game-hand-me' : '.game-hand-opp');
+      window.ppTierFx(d, { zone, hand });
+    };
+    socket.on('play_tier_fx', onTierFx);
 
     // ── GROSSER KARTEN-AUFTRITT (1.8.) ──────────────────────────────
     // Der Server meldet `play_card_showcase`, wenn eine Karte einen
@@ -56689,7 +56752,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('reaction_chain_link_negated', onChainLinkNegated); socket.off('reaction_chain_done', onChainDone);
       socket.off('camera_flash', onCameraFlash); socket.off('toughness_hp_change', onToughnessHp); socket.off('kiai_hp_split', onKiaiHpSplit); socket.off('creature_zone_move', onCreatureZoneMove); socket.off('fighting_atk_change', onFightingAtk); socket.off('zhu_skip_turn_animation', onZhuSkipTurn);
       socket.off('summon_effect', onSummon); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
-      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
+      socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
       socket.off('play_card_showcase', onCardShowcase);
       socket.off('deepsea_spores_activated', onDeepseaSporesActivated);
       socket.off('rain_of_spores_activated', onRainOfSporesActivated);
@@ -62749,8 +62812,8 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
             if (opp.actionLocked) debuffs.push({ key: 'action-opp', icon: '⛔', text: `${anzeigeName(opp)} cannot perform any more Actions this turn!`, color: '#ae264c' });
             if (me.summonLocked) debuffs.push({ key: 'summon-me', text: 'You cannot summon any more Creatures this turn!', color: '#e92f38' });
             if (opp.summonLocked) debuffs.push({ key: 'summon-opp', text: `${anzeigeName(opp)} cannot summon any more Creatures this turn!`, color: '#c68206' });
-            if (me.damageLocked) debuffs.push({ key: 'damage-me', icon: '🔥', text: 'You cannot deal any more damage to your opponent this turn!', color: '#f03232' });
-            if (opp.damageLocked) debuffs.push({ key: 'damage-opp', icon: '🛡️', text: `${anzeigeName(opp)} cannot deal any more damage to your targets this turn!`, color: '#e37435' });
+            if (me.damageLocked) debuffs.push({ key: 'damage-me', icon: '🔥', text: me.keinSchaden ? 'You cannot deal any more damage this turn!' : 'You cannot deal any more damage to your opponent this turn!', color: '#f03232' });
+            if (opp.damageLocked) debuffs.push({ key: 'damage-opp', icon: '🛡️', text: opp.keinSchaden ? `${anzeigeName(opp)} cannot deal any more damage this turn!` : `${anzeigeName(opp)} cannot deal any more damage to your targets this turn!`, color: '#e37435' });
             if (me.oppHandLocked) debuffs.push({ key: 'opphand-me', icon: '🫲', text: 'You cannot interact with your opponent\'s hand for the rest of this turn!', color: '#a040ff' });
             if (opp.oppHandLocked) debuffs.push({ key: 'opphand-opp', icon: '🫲', text: `${anzeigeName(opp)} cannot interact with your hand for the rest of this turn!`, color: '#9544d5' });
             if (me.potionLocked) debuffs.push({ key: 'potion-me', icon: '🧪', text: 'You cannot play any more Potions this turn!', color: '#a040ff' });
@@ -64713,7 +64776,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
               <div style={{ fontSize: 14, color: 'var(--text2)', marginBottom: 8 }}>
                 {card.cardType}{card.subtype ? ' · ' + card.subtype : ''}{card.archetype ? ' · ' + card.archetype : ''}
               </div>
-              {card.effect && <div style={{ fontSize: 14, marginTop: 4, lineHeight: 1.5 }}>{card.effect}</div>}
+              {card.effect && <div style={{ fontSize: 14, marginTop: 4, lineHeight: 1.5 }}>{window.ppTierText && window.ppGruenText ? window.ppGruenText(window.ppTierText(card.name, card.effect)) : card.effect}</div>}
               <div style={{ fontSize: 13, color: 'var(--text2)', marginTop: 8, display: 'flex', gap: 12 }}>
                 {card.hp != null && <span style={{ color: '#ff6666' }}>♥ HP {card.hp}</span>}
                 {card.atk != null && <span style={{ color: '#ff9b3a' }}>⚔ ATK {card.atk}</span>}
@@ -65916,6 +65979,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
         <StatusSelectPrompt key={ep.title} ep={ep} onRespond={respondToPrompt} />
       )}
 
+      {/* ── Effect Prompt: Damage Split (Tier 3 - Inferno) ── */}
+      {isMyEffectPrompt && ep.type === 'damageSplit' && (
+        <DamageSplitPrompt key={ep.promptId} ep={ep} onRespond={respondToPrompt} />
+      )}
+
       {/* ── Effect Prompt: Hero Action (Coffee) ── */}
       {/* ── Effect Prompt: Hero Action (Zusatzaktion) ──
           `!gameState.potionTargeting`: waehrend einer Zielwahl ist das
@@ -66045,6 +66113,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
              ep.type === 'optionPicker' ? 'Waiting for opponent to choose an option...' :
              ep.type === 'playerPicker' ? 'Waiting for opponent to pick a player...' :
              ep.type === 'statusSelect' ? 'Waiting for opponent to choose a status...' :
+             ep.type === 'damageSplit' ? 'Waiting for opponent to split damage...' :
              ep.type === 'abilityAttach' ? 'Waiting for opponent to attach an ability...' :
              ep.type === 'blindHandPick' ? 'Opponent is choosing cards from your hand...' :
              ep.type === 'deckSearchReveal' ? 'Waiting for opponent to dismiss search result...' :

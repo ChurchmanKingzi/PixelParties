@@ -6110,5 +6110,14 @@
   "Garland of Strength": { "id": "Garland_of_Strength", "kind": "a", "platzhalter": true },
   "Lantern of The Hermit": { "id": "Lantern_of_The_Hermit", "kind": "a", "platzhalter": true },
   "The Wheel of Fortune": { "id": "The_Wheel_of_Fortune", "kind": "a", "platzhalter": true },
-  "Scales of Justice": { "id": "Scales_of_Justice", "kind": "a", "platzhalter": true }
+  "Scales of Justice": { "id": "Scales_of_Justice", "kind": "a", "platzhalter": true },
+  "Tier 1 - Spark": { "id": "Tier_1_Spark", "kind": "a", "platzhalter": true },
+  "Tier 2 - Flare": { "id": "Tier_2_Flare", "kind": "a", "platzhalter": true },
+  "Tier 3 - Inferno": { "id": "Tier_3_Inferno", "kind": "a", "platzhalter": true },
+  "Tier 1 - Mend": { "id": "Tier_1_Mend", "kind": "a", "platzhalter": true },
+  "Tier 2 - Healing Touch": { "id": "Tier_2_Healing_Touch", "kind": "a", "platzhalter": true },
+  "Tier 3 - Revivification": { "id": "Tier_3_Revivification", "kind": "a", "platzhalter": true },
+  "Tier 1 - Virus": { "id": "Tier_1_Virus", "kind": "a", "platzhalter": true },
+  "Tier 2 - Sickness": { "id": "Tier_2_Sickness", "kind": "a", "platzhalter": true },
+  "Tier 3 - Plague": { "id": "Tier_3_Plague", "kind": "a", "platzhalter": true }
 }
