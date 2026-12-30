@@ -3784,6 +3784,18 @@ async function placeSurprises(engine, helpers) {
   }   // Ende des zweiten Quellen-Durchgangs
 }
 
+/** Verdeckte eigene Surprises, die entbehrlichste zuerst: erst die, die ihr Hero gerade nicht aktivieren kann, sonst nach gelerntem Kartenwert. */
+function ueberraschungenNachVerzicht(engine, pi, liste) {
+  const wert = (x) => {
+    const inst = engine.cardInstances.find(c => c.id === x.instId);
+    if (!inst) return 0;
+    let kann = true;
+    try { kann = inst.faceDown !== false && engine._canHeroActivateSurprise(x.owner ?? pi, inst.heroIdx, inst.name, { reaktor: pi, ...(x.zoneSlot != null ? { isBakhmSlot: true } : {}) }); } catch { /* unbekannt: brauchbar */ }
+    return (kann ? 1000 : 0) + (Number(deckProfile.profileFor?.(engine, pi)?.cardValues?.[inst.name]) || 0);
+  };
+  return liste.map(x => ({ x, w: wert(x) })).sort((a, b) => a.w - b.w).map(e => e.x);
+}
+
 // Returns { heroIdx, bakhmSlot } describing where to place the Surprise, or
 // null if no Hero can both host AND activate it. bakhmSlot is -1 for a normal
 // Surprise-Zone placement and 0..2 for a Bakhm Support-Zone slot.
@@ -3798,7 +3810,9 @@ function pickSurprisePlacement(engine, pi, cardData) {
     // The rules allow preparing Surprises with Heroes that can't activate them,
     // but the user's CPU spec explicitly requires placement only on Heroes that
     // CAN — so we gate on the level-requirement check used by Attacks/Spells.
-    if (!engine.heroMeetsLevelReq(pi, hi, cardData)) continue;
+    // Gemessen wird die Stufe, die sie VERDECKT AUF DEM BRETT hat (wie `_canHeroActivateSurprise`): Spider Hive senkt sie erst dort.
+    if (!engine.heroMeetsLevelReq(pi, hi, cardData, { surpriseAufBrett: true, ...(cardData.cardType === 'Spell' ? { pileSide: 'flug' } : {}) })
+      && !(Leitplanken.vorrang(engine, pi, { art: 'ueberraschung', cardName: cardData.name, heroIdx: hi }) > 0)) continue;   // Spider Hive kommt erst am Zugende, oder sie soll geopfert werden
     // Deck-Leitplanke: „diese Surprise nicht bei diesem Helden" (Bomblebees: Vermin nie beim Haupt-Beschwörer).
     if (Leitplanken.veto(engine, pi, { art: 'ueberraschung', cardName: cardData.name, heroIdx: hi })) continue;
 
@@ -8946,6 +8960,17 @@ function cpuGenericChoice(engine, promptData, promptedPlayerIdx) {
   // Shield's "🛡️ Defend!", etc. Any cancellable card-effect confirm
   // with `showCard` is a reaction opt-in; route through the smarter
   // decision-maker rather than the blanket-decline branch below.
+  // ── pickSurprise (Kosten „send N Surprises you control to the discard pile": Box, Brain, Crimson Skull, Diamond Spider) ──
+  // Ohne diesen Zweig brach die CPU die Zahlung immer ab: die Gratis-Beschwörung der Spiders fand nie statt, und ein in der Action Phase
+  // zugesagtes „Special" ließ die ganze Beschwörung verpuffen. OB sie zahlt, entscheiden Veto/Lernkanal davor — hier nur noch WOMIT.
+  if (type === 'pickSurprise') {
+    const lp = Leitplanken.antwort(engine, cpuIdx, promptData);
+    if (lp !== undefined) return lp;
+    const n = Math.max(1, promptData.selectCount || promptData.minSelect || 1);
+    const liste = promptData.surprises || [];
+    if (liste.length < n) return null;
+    return { selectedSurprises: ueberraschungenNachVerzicht(engine, cpuIdx, liste).slice(0, n).map(x => ({ ...x })) };
+  }
   // ── statusSelect (Coffee/Tea/Beer-Familie) ──
   // Status-Auswahl-Galerie: Die CPU wählt ALLE angebotenen Status —
   // bei Heilung/Übertragung strikt korrekt (mehr entfernen ist besser).
@@ -16105,4 +16130,4 @@ function cpuHeroWert(engine, pi, hi) {
 }
 
 module.exports = { cpuHeroWert, kreaturAusZonenPrompt, CPU_META_HELPERS, runCpuTurn, installCpuBrain, runTurbo, shouldMulliganStartingHand, setCpuVerbose, getCpuVerbose, setCpuTranscribeFn, setRolloutHorizon, getRolloutHorizon, setRolloutBrain, getRolloutBrain, mctsValueGoldVsDraw, mctsPickFromOptions, rolloutRestOfTurn, handStand, handGespielt, applyActionCandidate, seedExploreAttempts, computeGoldDemand, mctsOpponentGoldEconomy,
-  _test: { aufstiegImZug, snapshotProgress, abwurfOhneNachziehen, attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };
+  _test: { pickSurprisePlacement, aufstiegImZug, snapshotProgress, abwurfOhneNachziehen, attachAbilities, evaluateState, pickEnemyTargets, pickHeroForEquip, activateCreatureEffects, activateHeroEffects, cpuGenericChoice, heroCheatBonusByName, heroEffectGateCheatBonus, candidateCheatBonus, heuristicCandidateCmp, ACTION_CHEAT_BONUS, pickCreatureZoneSlot, listEligibleHeroesForActionCard, resolveAbilityPlace, alleAbilityStapel, scoreAbilityPlacement, isAbilityStackSaturated, activateFreeAbilities, tryActionCostingAbility, estimateHandCardValueFor, kartenvorteilHandwert, kartenTauschWahl, tauschKarteNutzlos, aktionsPhasePruefPlatz, runActionPhase, runMainPhase, fireCreatureCasts, pickHeroForActionCard, kreaturPlatzNeutral, beschwoerLevel, platzRegelFiltern, zonenNachPlatzRegel, kreaturAusZonenPrompt, cpuPickTargets, negativOhneEigeneZiele, eigenerBrandNeutral, CPU_META_HELPERS } };

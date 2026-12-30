@@ -78,7 +78,7 @@
 //    'trank'          Trank aus der Hand (Main Phase)
 //    'faehigkeit'     frei aktivierbare Fähigkeit (`heroIdx`, Main Phase); `vorrang` > 0 hebt das Wert-Gate auf
 //    'faehigkeitAnlegen'  Ability aus der Hand an Held `heroIdx` anlegen (Main Phase)
-//    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (nur `veto`, je Held; `placeSurprises`)
+//    'ueberraschung'  verdeckte Surprise bei Held `heroIdx` setzen (je Held; `placeSurprises`); `vorrang` > 0 legt sie auch zu einem Helden, der sie noch nicht benutzen kann
 //    'areaEffekt'     Effekt einer liegenden Area (`veto`; `vorrang` > 0 hebt das Wert-Gate auf)
 //    'ausruesten'     Equipment-Artefakt an Held `heroIdx` (nur `veto`, je Held; `pickHeroForEquip`)
 //    'ausruestungsEffekt'  aktiver Effekt eines Equipments auf Held `heroIdx` (`veto`; `vorrang` > 0 geht auch an `cpuCanActivateEquip` der Karte vorbei)
@@ -129,6 +129,7 @@ const LEITPLANKEN = [
   require('./_leitplanke-loyals'),
   require('./_leitplanke-skeletons'),
   require('./_leitplanke-divinity'),
+  require('./_leitplanke-spiders'),
 ];
 
 let _abschalter = null;
