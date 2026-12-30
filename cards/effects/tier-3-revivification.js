@@ -48,10 +48,15 @@ module.exports = {
       let ziel = liste[0];
       if (liste.length > 1) {
         const gi = engine.opponentOf(pi);
-        const ids = await engine.promptEffectTarget(gi, liste, {
-          title: CARD_NAME, source: CARD_NAME, description: 'Your opponent is reviving a Hero — you choose which one.', confirmLabel: '🕊️ This one', confirmClass: 'btn-success',
-          cancellable: false, maxSelect: 1, maxTotal: 1,
-        });
+        // Pflichtwahl („Your opponent has to choose"): kein Abbrechen — der Zwang lässt auch den Server eine Abbruch-Nachricht abweisen.
+        let ids;
+        engine.zwangBeginnen(gi);
+        try {
+          ids = await engine.promptEffectTarget(gi, liste, {
+            title: CARD_NAME, source: CARD_NAME, description: 'Your opponent is reviving a Hero — you choose which one.', confirmLabel: '🕊️ This one', confirmClass: 'btn-success',
+            cancellable: false, minRequired: 1, maxSelect: 1, maxTotal: 1,
+          });
+        } finally { engine.zwangBeenden(); }
         ziel = liste.find(t => t.id === ids?.[0]) || liste[0];
       }
       await T.zeige(engine, 'reviv', { to: [T.ortZiel(ziel)] }, 1200);

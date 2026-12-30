@@ -164,7 +164,15 @@ test('Mend und Healing Touch: Statusentfernung beider Seiten, je Mend 80 Heilung
 });
 
 test('Revivification: der Gegner wählt, 150 + 40 je Touch; beim nächsten Besiegen samt Abilities gelöscht', async () => {
-  const t = neu({ ziel: (z, cfg, pi) => { assert.equal(pi, 1, 'der Gegner wählt'); return [z[1].id]; } });
+  let gesperrt = null;
+  const t = neu({ ziel: (z, cfg, pi) => {
+    assert.equal(pi, 1, 'der Gegner wählt');
+    // so, wie der Server die offene Frage sieht: `cancel_potion` fragt `_abbruchGesperrt`
+    t.gs.potionTargeting = { ownerIdx: pi, config: cfg };
+    gesperrt = t.e._abbruchGesperrt(pi) && cfg.minRequired === 1;
+    t.gs.potionTargeting = null;
+    return [z[1].id];
+  } });
   for (const hi of [0, 1]) { t.ich.heroes[hi].hp = 0; t.ich.heroes[hi]._koProcessed = true; }
   t.ich.heroes.push();
   t.ich.heroes[2] = { name: 'H2', hp: 400, maxHp: 400, atk: 40, baseAtk: 40, statuses: {} };
@@ -178,6 +186,8 @@ test('Revivification: der Gegner wählt, 150 + 40 je Touch; beim nächsten Besie
   const inst = t.e._trackCard(REVIV, 0, 'hand', 2);
   await s.hooks.onPlay(t.e._createContext(inst, {}));
   const h = t.ich.heroes[1];
+  assert.equal(gesperrt, true, 'Pflichtwahl: kein Abbruch');
+  assert.equal(t.e._zwangGilt(1), false, 'der Zwang endet mit der Wahl');
   assert.deepEqual([h.hp, h.maxHp, h._tierDoomed], [190, 190, true]);
   await t.e.actionDealDamage({ name: 'Fireball', owner: 1 }, h, 999, 'destruction_spell');
   assert.equal(t.ich.heroes[1].name, null, 'gelöscht');
