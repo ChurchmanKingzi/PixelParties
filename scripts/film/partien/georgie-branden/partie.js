@@ -40,7 +40,7 @@ module.exports = {
   },
   karten: [SM, DM, SHIM, ICY, FLAM, RED, GRN, WHI, BLK, IDOL, SAFT, FB, CL, TRUHE, ANKH, SQ, HW, HOM, KIAI, HARP, DANCE, GIFT, OIL, OUT, MTR, SHIELD, CAFE, GOFF, 'Gon, the Frostbringer', 'Laser Volley', 'Charme', 'Singing',
     /* Slot drei */ 'Wall Breaker General Ralzish', 'Ingo, Investor of Evil', 'Alice, the Puppeteer Girl', 'Kazena, the Storming Rebel', 'Natas, the Master of Hell', 'Silent Water Mizune'],
-  figuren: ['elana-the-rocky-rebel', 'rubin-the-dragoneer-champion', 'maho-the-cute-magical-girl', 'alex-trainer-of-heroes', 'luna-pele-the-flame-dancer', 'barker-the-monster-tamer',
+  figuren: ['natas-the-master-of-hell', 'kent-the-indebted-apprentice', 'elana-the-rocky-rebel', 'rubin-the-dragoneer-champion', 'maho-the-cute-magical-girl', 'alex-trainer-of-heroes', 'luna-pele-the-flame-dancer', 'barker-the-monster-tamer',
     'shimmering-dragonegg', 'icy-dragonegg', 'white-dragoneer', 'green-dragoneer', 'black-thorn-dragon', 'candlestick-squire', 'luna-kiai', 'grunge-harpyformer', 'goff-the-burnbringer',
     /* Vorstellungskarten */ 'fiedel-the-mercenary-mage', 'maya-the-nature-fairy', 'kazena-the-storming-rebel', 'kit-the-shark-researcher', 'codumbus-the-clueless-voyager', 'boris-the-guardian-of-blackport'],
 };

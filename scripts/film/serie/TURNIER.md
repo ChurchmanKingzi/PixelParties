@@ -71,6 +71,8 @@
 - **Slot drei:** Nathan leiht sich für das ganze Event einen Hero von Tomi. Es ist **Ralzish**; das erfahren Dexter und der Zuschauer erst in Folge 6. Mizune bleibt in der Brusttasche.
 - Branden hat versucht, Dexters Murmel zu stehlen, und Georgie herausgefordert. Georgie gewinnt mit dem Structure Deck **The Hatchery** (Elana, Rubin, Maho), ohne einen Hero zu verlieren. Gideon hat Inya geschlagen.
 - **Georgies rote Augen** sind mehrmals kurz zu sehen und werden nie angesprochen.
+- **Aus der Sichtung von Folge 5 (Spielgestalter 30.12.2026):** Georgies rote Augen nur an ihrem kleinen Porträt, während sie in einem großen Moment spricht: keine Nahaufnahme, kein Klang. Jeder Effekt wird beim ersten Mal erklärt (auch auf Nachfrage oder aus dem Publikum), und Ursache steht im Bild vor Wirkung. Eine Figur liegt oder schläft mit ihrem normalen Bild (Augen zu), gedreht nach dem Bett, nie als halbes Bild unter einer gemalten Decke. Das Satzmuster „I had an X. It was a good X.“ ist verbraucht. In Georgies Duellen läuft Rubins Thema durchgehend.
+- Sammys mittlerer Hero ist Natas, Maisies mittlerer Hero ist Kent (auch in der Kampagne).
 - Folge 6 heißt **„Phase 1: Start!“**.
 
 ## 3 · Nachgerechnet
