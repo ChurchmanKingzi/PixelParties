@@ -149,16 +149,21 @@
     });
   }
 
-  /** Flammenzunge: Hitze je Zelle (unten/Mitte weiß-gelb, außen rot), Fuß bei (x, y), Höhe h, Halbbreite w. */
+  /** Flammensäule: Hitze je Zelle (unten/Mitte weiß-gelb, außen rot), Zungen am Kopf, die Glut steigt auf. Fuß bei (x, y), Höhe h, Halbbreite w. */
   function flamme(c, x, y, h, w, t, phase) {
+    w = Math.round(w); if (h < 2 || w < 1) return;
     const p = pinsel(c); x = Math.round(x); y = Math.round(y);
-    const hoehen = []; for (let i = -w - 1; i <= w + 1; i++) { const u = 1 - Math.abs(i) / (w + 1); hoehen[i + w + 1] = Math.abs(i) > w ? 0 : Math.max(0, Math.round(h * u * (0.72 + 0.28 * Math.sin(t / 55 + i * 1.7 + phase)))); }
+    const hoehen = [];
+    for (let i = -w - 1; i <= w + 1; i++) {
+      const u = 1 - (Math.abs(i) / (w + 1)) ** 1.5, zunge = 0.74 + 0.18 * Math.sin(t / 70 + i * 0.55 + phase) + 0.12 * Math.sin(t / 41 - i * 1.3 + phase * 2);
+      hoehen[i + w + 1] = Math.abs(i) > w ? 0 : Math.max(0, Math.round(h * u * zunge));
+    }
     for (let i = -w; i <= w; i++) {
       const u = 1 - Math.abs(i) / (w + 1), hh = hoehen[i + w + 1], links = hoehen[i + w], rechts = hoehen[i + w + 2];
       for (let j = 0; j < hh; j++) {
         const X = x + i, Y = y - 1 - j;
         if (j >= hh - 1 || j >= links || j >= rechts) { p(schwelle(X, Y) < 0.5 ? FEUER[6] : FEUER[5], X, Y); continue; }
-        const hitze = (1 - j / hh) * (0.3 + 0.85 * u) + 0.12 * Math.sin((j + t / 16) * 0.55 + i * 0.8) - (i > 0 ? 0.07 : 0);
+        const hitze = (1 - j / hh) * (0.3 + 0.85 * u) + 0.17 * Math.sin(j * 0.34 - t / 45 + i * 0.5 + Math.sin(i * 0.9) * 2) - (i > 0 ? 0.07 : 0);
         p(ton(FEUER, hitze, X, Y), X, Y);
       }
     }
@@ -203,25 +208,52 @@
       });
       s.ruck(730, 260, 3);
     },
-    // Inferno: je Ziel eine Feuersäule, Höhe nach dem Anteil am Schaden.
+    // Inferno: eine Sonne wächst beim Wirker, Feuerbälle schlagen ein, unter jedem Ziel bricht eine Säule aus. Größe nach dem Schaden
+    // des Ziels (schon 150 füllt das Feld), Bonus-Schaden macht sie noch größer.
     inferno(s, v, d, Z) {
-      const { k01 } = stift(); const roh = d.to || []; const total = d.total || 150;
-      s.ton(0, 'elem_fire', 0.7, 0.8); s.ton(200, 'booster_buildup', 0.4, 0.7); s.ton(650, 'explosion_big', 0.75, 0.85); s.ton(900, 'burn', 0.6, 0.7);
-      s.kreis(v.x, v.foot, { r: 30, d: 800, ramp: FEUER });
+      const { lerp, k01, aus } = stift(); const roh = d.to || [];
+      s.ton(0, 'elem_fire', 0.7, 0.8); s.ton(0, 'booster_buildup', 0.45, 0.8); s.ton(330, 'projectile', 0.7, 0.55); s.ton(640, 'explosion_big', 0.9, 0.75); s.ton(720, 'explosion_big', 0.5, 0.5); s.ton(900, 'elem_fire', 0.7, 0.6); s.ton(1150, 'burn', 0.6, 0.7);
+      const sonne = [v.x, v.mitte - 30 * s.k];
+      s.kreis(v.x, v.foot, { r: 42, d: 900, ramp: FEUER });
+      s.ladung(sonne[0], sonne[1], { n: 70, d: 340, ramp: FEUER, r: 70 });
+      s.fx(380, (c, p, t) => {
+        const r = (3 + 11 * aus(k01(t / 320))) * s.k + Math.sin(t / 30) * 1.2;
+        schein(c, sonne[0], sonne[1], r * 2.3, FEUER[3], FEUER[5], 0.8);
+        kugel(c, sonne[0], sonne[1], r, FEUER.slice(0, 6), FEUER[6], true);
+      }, { z: 12 });
       Z.forEach((z, i) => {
-        const anteil = Math.min(1, ((roh[i] && roh[i].n) || total) / total);
-        const hoehe = (18 + 46 * Math.sqrt(anteil)) * s.k, breit = Math.round((6 + 8 * anteil) * s.k);
-        s.fx(1150, (c, p, t) => {
-          const g = k01((t - 420) / 220), ab = p > 0.8 ? (1 - p) * 5 : 1;
-          schein(c, z.x, z.foot, breit + 11, FEUER[3], FEUER[5], k01(t / 300) * ab, 0.42);
-          if (g <= 0) return;
-          flamme(c, z.x - breit, z.foot, hoehe * 0.5 * g * ab, Math.max(2, breit >> 1), t + 200, i + 2);
-          flamme(c, z.x + breit, z.foot, hoehe * 0.55 * g * ab, Math.max(2, breit >> 1), t + 400, i + 4);
-          flamme(c, z.x, z.foot, hoehe * g * ab, breit, t, i);
-        }, { z: 12 });
-        s.burst(z.x, z.mitte, { n: 24, ramp: FEUER, v: [30, 150], auf: 80, ab: 640 + i * 30, s: [1, 2] });
+        const n = (roh[i] && roh[i].n) || d.total || 150, m = Math.sqrt(Math.min(2, n / 150));
+        const hoehe = (40 + 88 * m) * s.k, breit = (9 + 13 * m) * s.k, ein = 640 + i * 25;
+        // Feuerball vom Wirker zum Ziel
+        s.fx(ein - 340, (c, p) => {
+          const q = p * p, x = lerp(sonne[0], z.x, q), y = lerp(sonne[1], z.foot - 6, q) - Math.sin(q * Math.PI) * 34 * s.k, r = (4 + 4 * m) * s.k;
+          for (let j = 4; j >= 1; j--) { const o = k01(q - j * 0.06); wolke(c, lerp(sonne[0], z.x, o), lerp(sonne[1], z.foot - 6, o) - Math.sin(o * Math.PI) * 34 * s.k, r + 1 - j, FEUER.slice(2), 1 - j * 0.16, i + j); }
+          schein(c, x, y, r * 2.2, FEUER[3], FEUER[5], 0.7);
+          kugel(c, x, y, r, FEUER.slice(0, 6), FEUER[6], true);
+        }, { ab: 340, z: 13 });
+        // Ausbruch: die Säule schießt hoch, lodert und fällt zusammen
+        s.fx(1180, (c, p, t) => {
+          const g = aus(k01(t / 170)), ab = t > 760 ? k01(1 - (t - 760) / 420) : 1, puls = 1 + 0.06 * Math.sin(t / 60 + i);
+          schein(c, z.x, z.foot, breit * 2.4, FEUER[3], FEUER[5], 0.95 * ab, 0.38);
+          for (const [dx, hf, wf, ph] of [[-1.15, 0.42, 0.45, 2], [1.15, 0.5, 0.45, 4], [-0.6, 0.66, 0.55, 1], [0.6, 0.72, 0.55, 5]]) flamme(c, z.x + dx * breit, z.foot, hoehe * hf * g * ab, breit * wf, t + ph * 90, i + ph);
+          flamme(c, z.x, z.foot + 1, hoehe * g * ab * puls, breit * (0.55 + 0.45 * ab) * puls, t, i);
+          // Bodenfeuer rund um den Fuß
+          for (let j = 0; j < 9; j++) { const w = (j + 0.5) / 9 * Math.PI; flamme(c, z.x + Math.cos(w) * breit * 1.9, z.foot + Math.sin(w) * breit * 0.45, (9 + (j % 3) * 4) * s.k * g * k01(ab * 1.6), 3 * s.k, t + j * 130, j); }
+        }, { ab: ein, z: 12 });
+        // Einschlagblitz
+        s.fx(220, (c, p) => {
+          const r = breit * (0.8 + 1.1 * aus(p));
+          schein(c, z.x, z.foot - 8, r * 1.7, FEUER[1], FEUER[3], 1 - p * 0.7);
+          if (p < 0.6) kugel(c, z.x, z.foot - 8, r * (1 - p) * 0.9, FEUER.slice(0, 5), null, true);
+        }, { ab: ein, z: 14 });
+        // Rauch steigt aus der Säule
+        s.fx(720, (c, p) => { for (let j = 0; j < 6; j++) wolke(c, z.x + ((j % 3) - 1) * breit * 0.8 + Math.sin(p * 6 + j) * 3, z.foot - hoehe * (0.35 + 0.1 * j) - p * 34 * s.k, (6 + (j % 3) * 3) * s.k * (0.6 + p), ['#7f7f7f', '#535353', '#323232', '#222222'], (1 - p) * 0.9, i + j); }, { ab: ein + 700, z: 9 });
+        s.shock(z.x, z.foot, { r: 62, ramp: FEUER, th: 11, d: 520, ab: ein });
+        s.shock(z.x, z.foot, { r: 40, ramp: FEUER, th: 7, d: 420, ab: ein + 130 });
+        s.burst(z.x, z.foot - 10, { n: 56, ramp: FEUER, v: [60, 260], auf: 130, g: 260, ab: ein, s: [1, 3], L: [350, 900] });
+        s.burst(z.x, z.foot - hoehe * 0.6, { n: 22, ramp: FEUER, v: [10, 70], auf: 150, g: 0, ab: ein + 250, s: [1, 2], L: [400, 800] });
       });
-      s.ruck(640, 450, 5);
+      s.ruck(640, 650, 9);
     },
     // Mend: eine Wunde über dem Ziel, grüne Stiche schließen sie nacheinander.
     mend(s, v, d, Z) {
@@ -338,7 +370,7 @@
     },
   };
 
-  const DAUER = { spark: 1000, flare: 1500, inferno: 1800, mend: 1300, touch: 1400, reviv: 1900, virus: 1300, sickness: 1600, plague: 1900 };
+  const DAUER = { spark: 1000, flare: 1500, inferno: 2300, mend: 1300, touch: 1400, reviv: 1900, virus: 1300, sickness: 1600, plague: 1900 };
 
   root.ppTierFx = function (d, el) {
     try {
