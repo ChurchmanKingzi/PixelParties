@@ -1,0 +1,136 @@
+'use strict';
+// Arcade-Spiele (arcade/): Liste, Ordner, Sprite-Blätter (Format, Palette, Alpha), Einbindung ins Hauptmenü und ein vollständiger Durchlauf von MOE Wars mit
+// einem Bot (der Spielkern läuft ohne Browser).
+const test = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs');
+const path = require('path');
+const zlib = require('zlib');
+const { pathToFileURL } = require('url');
+const R = path.join(__dirname, '..'), A = path.join(R, 'arcade'), M = path.join(A, 'moe-wars');
+const lies = (p) => fs.readFileSync(path.join(R, p), 'utf8');
+const lade = (d) => import(pathToFileURL(path.join(M, 'js', d)).href);
+
+/** PNG (8 Bit, Farbtyp 2/3/6, ohne Interlace) → { w, h, rgba }. */
+function png(datei) {
+  const b = fs.readFileSync(datei); let p = 8, w, h, typ, tiefe, plte, trns; const idat = [];
+  while (p < b.length) { const n = b.readUInt32BE(p), t = b.toString('latin1', p + 4, p + 8), d = b.subarray(p + 8, p + 8 + n); if (t === 'IHDR') { w = d.readUInt32BE(0); h = d.readUInt32BE(4); tiefe = d[8]; typ = d[9]; assert.strictEqual(d[12], 0); } else if (t === 'PLTE') plte = d; else if (t === 'tRNS') trns = d; else if (t === 'IDAT') idat.push(d); p += 12 + n; }
+  const k = { 2: 3, 3: 1, 6: 4, 0: 1 }[typ], bpp = Math.max(1, k * tiefe / 8), z = Math.ceil(w * k * tiefe / 8), roh = zlib.inflateSync(Buffer.concat(idat)), o = Buffer.alloc(w * h * 4);
+  let alt = Buffer.alloc(z);
+  for (let y = 0; y < h; y++) {
+    const f = roh[y * (z + 1)], l = Buffer.from(roh.subarray(y * (z + 1) + 1, (y + 1) * (z + 1)));
+    for (let i = 0; i < z; i++) { const a = i >= bpp ? l[i - bpp] : 0, c = alt[i], q = i >= bpp ? alt[i - bpp] : 0; let v = 0; if (f === 1) v = a; else if (f === 2) v = c; else if (f === 3) v = (a + c) >> 1; else if (f === 4) { const s = a + c - q, pa = Math.abs(s - a), pb = Math.abs(s - c), pc = Math.abs(s - q); v = pa <= pb && pa <= pc ? a : pb <= pc ? c : q; } l[i] = (l[i] + v) & 255; }
+    for (let x = 0; x < w; x++) {
+      const i = (y * w + x) * 4;
+      if (typ === 3) { const n = tiefe === 8 ? l[x] : (l[(x * tiefe) >> 3] >> (8 - tiefe - ((x * tiefe) & 7))) & ((1 << tiefe) - 1); o[i] = plte[n * 3]; o[i + 1] = plte[n * 3 + 1]; o[i + 2] = plte[n * 3 + 2]; o[i + 3] = trns && n < trns.length ? trns[n] : 255; }
+      else { o[i] = l[x * k]; o[i + 1] = l[x * k + 1]; o[i + 2] = l[x * k + 2]; o[i + 3] = typ === 6 ? l[x * k + 3] : 255; }
+    }
+    alt = l;
+  }
+  return { w, h, rgba: o };
+}
+
+test('Liste: fünf Einträge, oben MOE Wars, vier geheim; jedes Spiel hat seinen Ordner', () => {
+  const l = JSON.parse(lies('arcade/spiele.json')).spiele;
+  assert.strictEqual(l.length, 5); assert.strictEqual(l[0].id, 'moe-wars'); assert.strictEqual(l[0].name, 'MOE Wars');
+  assert.strictEqual(l.filter(s => s.geheim && !s.id).length, 4);
+  for (const s of l.filter(q => q.id)) { assert.ok(fs.existsSync(path.join(A, s.id, 'index.html')), s.id); assert.ok(fs.existsSync(path.join(R, s.bild.slice(1))), s.bild); }
+});
+
+test('Menü: Singleplayer öffnet VS CPU und Arcade; Daily hat überall die normale Schriftgröße außer im Deutschen', () => {
+  const m = lies('public/app-screens.jsx'); assert.match(m, /data-menu="singleplayer"/); assert.match(m, /<span className="menu-nav-label">SINGLEPLAYER</);
+  assert.match(lies('public/app-main.jsx'), /screen === 'arcade' \? <ArcadeScreen \/>/); assert.match(lies('public/index.html'), /dist\/app-arcade\.js/);
+  for (const r of lies('public/style.css').matchAll(/^(.*)\.menu-nav-btn--daily \.menu-nav-label \{/gm)) assert.match(r[1], /html\[lang="de"\]/);
+});
+
+test('Server: /arcade ist öffentlich, die Bauwerkzeuge nicht', () => {
+  const s = lies('server.js'); assert.match(s, /app\.use\('\/arcade', express\.static/); assert.match(s, /toLowerCase\(\) === 'tools'/);
+  assert.ok(s.indexOf("=== 'tools'") < s.indexOf("const GZIP_ROOTS"), 'Riegel vor der gzip-Schicht');
+});
+
+test('Sprites: Blattmaße stimmen, Alpha nur 0/255, acht Richtungen vollständig, Kulisse und Effekte in Palettenfarben', () => {
+  const D = path.join(M, 'sprites'), pal = new Set(JSON.parse(lies('data/palette.json')).farben.map(f => parseInt(f.hex.slice(1), 16)));
+  const FIGUR = /^(cute-|molinda|monami|monia|moe-bomb)/;       // Figuren tragen die Originalfarben der Karten
+  for (const d of fs.readdirSync(D).filter(f => f.endsWith('.png'))) {
+    const n = d.slice(0, -4), b = png(path.join(D, d)), j = path.join(D, n + '.json');
+    if (fs.existsSync(j)) {
+      const m = JSON.parse(fs.readFileSync(j, 'utf8')); assert.strictEqual(m.sheet, d);
+      assert.ok(b.w === m.frameWidth * m.frames && b.h === m.frameHeight * m.reihen.length, n + ': ' + b.w + '×' + b.h);
+      if (m.richtungen) assert.deepStrictEqual(m.reihen, ['r0', 'r1', 'r2', 'r3', 'r4', 'r5', 'r6', 'r7']);
+    }
+    const fremd = new Set();
+    for (let i = 0; i < b.rgba.length; i += 4) { const a = b.rgba[i + 3]; assert.ok(a === 0 || a === 255, n + ': halbdurchsichtig'); if (a && !FIGUR.test(n)) { const c = (b.rgba[i] << 16) | (b.rgba[i + 1] << 8) | b.rgba[i + 2]; if (!pal.has(c)) fremd.add(c.toString(16)); } }
+    assert.deepStrictEqual([...fremd].slice(0, 5), [], n + ': Farben außerhalb der Palette');
+  }
+});
+
+test('Klänge, Musik und Bilder, die MOE Wars benutzt, gibt es', async () => {
+  const main = lies('arcade/moe-wars/js/main.js');
+  const ton = main.slice(main.indexOf('const TON'), main.indexOf('function spieleToene'));
+  const namen = [...ton.matchAll(/\['([a-z0-9_]+)'/g), ...main.matchAll(/klang\('([a-z0-9_]+)'/g)].map(m => m[1]); assert.ok(namen.length > 25);
+  for (const n of namen) assert.ok(fs.existsSync(path.join(R, 'public/sounds', n + '.ogg')), 'Klang ' + n);
+  const { BOSSE } = await lade('bosse.js'), { STUFEN } = await lade('level.js'), { FIGUREN } = await lade('story.js');
+  for (const m of [...Object.values(BOSSE).map(b => b.musik), ...STUFEN.map(s => s.musik), 'win', 'defeat', 'score_rare']) assert.ok(fs.existsSync(path.join(R, 'public/music/bgm_' + m + '.ogg')), 'Musik ' + m);
+  for (const f of Object.values(FIGUREN)) assert.ok(fs.existsSync(path.join(R, f.bild.slice(1))), f.bild);
+  assert.deepStrictEqual(STUFEN.map(s => s.boss), ['melissa', 'monami', 'mini', 'magenta', 'mary']);
+  const erlaubt = new Set([...ton.matchAll(/(\w+): \[/g)].map(m => m[1]));
+  for (const d of ['spiel.js', 'gegner.js', 'bosse.js', 'level.js', 'ablauf.js']) for (const m of lies('arcade/moe-wars/js/' + d).matchAll(/melde\('(\w+)'/g)) assert.ok(erlaubt.has(m[1]), d + ': Ereignis ohne Klang: ' + m[1]);
+});
+
+const leer = { x: 0, y: 0, schuss: null, bombe: false };
+test('Spielregeln: 3 Herzen, 2 Schuss je Sekunde, Bomben 3 bis 9, Bombe räumt Gegner und trifft Bosse wie 3 Schüsse', async () => {
+  const { Spiel, DT, MAX_BOMBEN } = await lade('spiel.js');
+  const s = new Spiel({}); assert.strictEqual(s.spieler.herzen, 3); assert.strictEqual(s.spieler.bomben, 3); assert.strictEqual(MAX_BOMBEN, 9);
+  let n = 0; for (let i = 0; i < 240; i++) { s.schritt({ ...leer, schuss: 0 }); n += s.ereignisse.filter(e => e.name === 'schuss').length; s.ereignisse.length = 0; } assert.strictEqual(n, 8, 'Schüsse in 4 s');
+  for (let i = 0; i < 9; i++) s.beute.push({ x: s.spieler.x, y: s.spieler.y, alter: 0 }); s.schritt(leer); assert.strictEqual(s.spieler.bomben, 9);
+  const b = s.boss('mini', { x: 320, y: 60 }); b.wecke(); b.lauf = (function* () { for (;;) yield 1; })();
+  s.spawn('hund', { x: 100, y: 60 }); s.spawn('phoenix', { x: 560, y: 80 }); s.spieler.schutz = 99;
+  s.schritt({ ...leer, bombe: true }); assert.strictEqual(s.spieler.bomben, 8);
+  for (let i = 0; i < 1.4 / DT; i++) s.schritt(leer);
+  assert.strictEqual(s.gegner.length, 0); assert.strictEqual(b.lpMax - b.lp, 3 * s.werte.schaden);
+});
+test('Schaden: jeder Kontakt kostet genau ein Herz, danach kurzer Schutz', async () => {
+  const { Spiel } = await lade('spiel.js');
+  const s = new Spiel({}), p = s.spieler;
+  s.herz(p.x, p.y, 0, 0); s.herz(p.x, p.y, 0, 0); s.schritt(leer); assert.strictEqual(p.herzen, 2); s.schritt(leer); assert.strictEqual(p.herzen, 2);
+  for (const tu of [() => s.spawn('vogel', { x: p.x, y: p.y, winkel: 0 }), () => { s.flamme(p.x, p.y); s.flammen[s.flammen.length - 1].alter = .2; }]) { p.schutz = 0; s.gegner = []; s.feind = []; tu(); s.schritt(leer); }
+  assert.strictEqual(p.herzen, 0); assert.ok(p.tot);
+});
+test('Gegner: Katze schießt nur in Flugrichtung, Hund 3× gerade und 3× schräg, Hase bleibt am Einschlagsort', async () => {
+  const { Spiel, DT } = await lade('spiel.js');
+  const s = new Spiel({ unverwundbar: true }), p = s.spieler; p.x = 400; p.y = 200;
+  s.spawn('katze', { x: 60, y: 60, dir: 0 }); for (let i = 0; i < 60; i++) s.schritt(leer); assert.strictEqual(s.feind.length, 0, 'nicht in einer Linie');
+  s.gegner = []; s.spawn('katze', { x: 60, y: 200, dir: 0 }); for (let i = 0; i < 30; i++) s.schritt(leer); assert.ok(s.feind.length >= 1 && s.feind.every(h => h.vx > 0 && Math.abs(h.vy) < 1e-3 && h.farbe === 'rosa'));
+  s.gegner = []; s.feind = []; s.spawn('hund', { x: 200, y: 60, dir: 0 });
+  const orig = s.herz.bind(s), schuesse = []; s.herz = (...a) => { const h = orig(...a); schuesse.push(h.vx && h.vy ? 'x' : '+'); return h; };
+  for (let i = 0; i < 4.2 / DT; i++) s.schritt(leer);
+  assert.strictEqual(schuesse.join(''), '+'.repeat(12) + 'x'.repeat(12));
+  s.gegner = []; const h = s.spawn('hase', { x: 500, y: -20, zielY: 120 }); for (let i = 0; i < 6 / DT; i++) s.schritt(leer); assert.ok(h.x === 500 && h.y === 120);
+});
+test('Monia wird mit jedem Treffer schneller, nie langsamer, und zieht Flammen nach', async () => {
+  const { Spiel, DT } = await lade('spiel.js'); let alt = 0;
+  for (const anteil of [1, .7, .4, .1]) {
+    const s = new Spiel({ unverwundbar: true }), m = s.boss('monia', { x: 60, y: 60 }); m.wecke(); m.lp = m.lpMax * anteil;
+    let tempo = 0; for (let i = 0; i < 2 / DT; i++) { const x = m.x, y = m.y; s.schritt(leer); const v = Math.hypot(m.x - x, m.y - y) / DT; if (m.x > 40 && m.x < 600 && m.y > 45 && m.y < 320) tempo = Math.max(tempo, v); }
+    assert.ok(tempo > alt + 40, 'Tempo ' + tempo + ' nach ' + alt); alt = tempo; assert.ok(s.flammen.length > 5);
+  }
+});
+test('Bosse: Mary holt Mini und Magenta (weniger LP), Monami hilft nach ihrer Niederlage; der ganze Ablauf endet mit dem Sieg', async () => {
+  const { Spiel, DT, B, H } = await lade('spiel.js'), { ablauf } = await lade('ablauf.js'), { SZENEN } = await lade('story.js'), { BOSSE } = await lade('bosse.js');
+  const s = new Spiel({ saat: 5, unverwundbar: true }), f = ablauf(s), dialoge = [], gaeste = new Map(), bosse = []; let a = f.next(), t = 0, sieg = false;
+  const bot = () => { const p = s.spieler, z = s.naechstes(p.x, p.y); return { x: z ? Math.sign(Math.round((z.x - p.x) / 12)) : 0, y: Math.sign(Math.round((H * .72 - p.y) / 12)), schuss: z ? (Math.round(Math.atan2(z.y - p.y, z.x - p.x) / (Math.PI / 4)) + 8) % 8 : null, bombe: false }; };
+  const takt = (ruhe) => { s.schritt(bot(), ruhe); s.ereignisse.length = 0; t += DT; assert.ok(s.feind.length < 400 && s.gegner.length < 80, 'Feld läuft voll'); for (const b of s.bosse) { if (b.gast) gaeste.set(b.id, b.lpMax); else if (!bosse.includes(b.id)) bosse.push(b.id); } if (dialoge.includes('himmel_pink')) assert.strictEqual(s.himmel, 1); };
+  while (!a.done) {
+    const w = a.value; let antwort; assert.ok(t < 2400, 'Durchlauf hängt');
+    if (typeof w === 'number') for (let r = 0; r < w; r += DT) takt();
+    else if (w.bis) while (!w.bis()) { takt(); assert.ok(t < 2400, 'Kampf hängt'); }
+    else if (w.ruhe) for (let r = 0; r < w.ruhe; r += DT) { if (w.je) w.je(r); takt(true); }
+    else if (w.dialog) { assert.ok(SZENEN[w.dialog], 'Szene fehlt: ' + w.dialog); dialoge.push(w.dialog); if (w.dialog === 'vor_mini') assert.ok(s.helferin); if (w.dialog === 'vor_monami') assert.ok(!s.helferin); }
+    else if (w.wahl) { assert.strictEqual(new Set(w.wahl).size, w.wahl.length); antwort = w.wahl[0]; }
+    else if (w.sieg) { sieg = true; break; }
+    a = f.next(antwort);
+  }
+  assert.ok(sieg); assert.deepStrictEqual(bosse, ['melissa', 'monami', 'mini', 'magenta', 'monia', 'mary']);
+  assert.ok(gaeste.get('mini') < BOSSE.mini.lp && gaeste.get('magenta') < BOSSE.magenta.lp);
+  assert.deepStrictEqual([...dialoge].sort(), Object.keys(SZENEN).sort(), 'jede Szene kommt genau einmal vor');
+});

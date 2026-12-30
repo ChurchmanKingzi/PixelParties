@@ -150,6 +150,15 @@ Abgänge: Wer in einer Szene geht, verschwindet von der Bühne (Porträt weg) �
 
 Kartentypen werden in Kampagnentexten immer großgeschrieben, wenn die Spielkarten gemeint sind: Hero/Heroes, Creature(s), Spell(s), Artifact(s), Ability/Abilities, Potion(s), Attack(s) (als Kartentyp; das Verb „attack“ bleibt klein). Nicht gemeint sind z. B. der Held eines Films oder eine „sea creature“.
 
+## Arcade-Spiele (`arcade/`): jedes Spiel in seinem eigenen Ordner
+
+Spielgestalter 30.12.2026: Jedes Arcade-Spiel (Hauptmenü › SINGLEPLAYER › ARCADE GAMES) liegt vollständig in `arcade/<id>/` und müllt Pixel Parties nicht voll. Es darf alle Sprites von Pixel Parties nutzen; eigene neue Sprites stehen umgekehrt allen anderen Spielen offen.
+
+* `arcade/spiele.json` ist die Liste des Menüs (Einträge ohne `id` = geheim, „?????“). Neues Spiel: Ordner mit `index.html` anlegen und einen Eintrag eintragen. Menü und iframe: `public/app-arcade.jsx`; Auslieferung `/arcade/…` in `server.js` (Ordner `tools/` sind gesperrt).
+* `arcade/shared/` sind die Bausteine aller Spiele: `sprites.js` (Blätter laden: `hero:…`, `creature:…`, `arcade:<spiel>/<blatt>`), `schrift.js` (Pixel Intv als echte Pixel), `kasten.js` (Tafeln, Balken, Bayer-Raster), `dialog.js`, `eingabe.js`, `bruecke.js` (Klang, Musik, Verlassen).
+* Sprite-Format: PNG + JSON wie `data/hero-animations/`, dazu `reihen` (Zeilen) und `richtungen: 8` (`r0` = rechts, im Uhrzeigersinn, `r2` = zum Betrachter, `r6` = Rücken). Sprites werden **gebacken**, nie von Hand geändert; Skripte und Originalvorlagen in `arcade/<id>/tools/`. Neue Figuren zuerst im Repo `PixelPartiesSprites` suchen (Originalposen) und streng an deren Stil halten.
+* **MOE Wars** (`arcade/moe-wars/`): Aufbau im Kopf von `js/main.js`. Der Spielkern (`js/spiel.js`, `gegner.js`, `bosse.js`, `level.js`, `upgrades.js`, `ablauf.js`) zeichnet nicht und läuft in Node; `test/arcade.test.js` spielt ihn mit einem Bot ganz durch. Dialoge in `js/story.js` sind Platzhalter, bis der Spielgestalter die Texte liefert. Testhilfe: `/arcade/moe-wars/index.html?stage=1…5&god`. Die Stufenwahl im Titelmenü ist eine Hilfe für den Prototyp und fällt später weg.
+
 ## Grafik-Regel: Jede Animation und jedes Highlight ist Pixelart
 
 Alles, was neu gezeichnet oder animiert wird (Karten-Flüge, Effekte, Zielmarkierungen, Highlights, Symbole), muss **Pixelart** sein – kein weicher Look:

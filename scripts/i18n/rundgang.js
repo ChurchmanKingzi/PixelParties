@@ -3,7 +3,7 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 const SCREENS = [
-  ['ONLINE SPIELEN', 'play'], ['GEGEN CPU', 'cpu'], ['TÄGLICHE HERAUSFORDERUNG', 'daily'], ['RÄTSEL ERSTELLEN', 'puzzle-create'], ['RÄTSEL VERSUCHEN', 'puzzle-browse'],
+  ['ONLINE SPIELEN', 'play'], ['EINZELSPIELER', 'singleplayer'], ['TÄGLICHE HERAUSFORDERUNG', 'daily'], ['RÄTSEL ERSTELLEN', 'puzzle-create'], ['RÄTSEL VERSUCHEN', 'puzzle-browse'],
   ['DECK-EDITOR', 'deck'], ['SHOP', 'shop'], ['PROFIL', 'profile'], ['SPIELANLEITUNG', 'tutorials'],
 ];
 const ENG = /\b(the|of|to|you|your|and|with|for|from|this|that|is|are|will|can|cannot|all|any|each|when|after|before|choose|select|click|play|pack|deck|card|hero|win|lose|gold|level|more|less|no|not|new|back|save|cancel|confirm|delete|buy|open|close|loading|error|failed|please|try|again|empty|none|your|own|owned|equip|equipped|preview|price|free|daily|weekly|reward|rewards|claim|claimed|friends?|chat|online|offline|rank|ranked|settings|profile|name|color|avatar|sleeve|board|skin|skins|shop|search|filter|sort|all)\b/i;
