@@ -128,6 +128,7 @@ async function landeNachTausch(engine, pi, data) {
   const fps = gs.players[heroOwner];
   const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME, pi, true);
   if (slotIdx < 0) return false;
+  await require('./_opfer-auftritt').zeigen(engine, CARD_NAME, pi, { _tributePaid: true, _opferNamen: [occName] });   // Comic-Tafel vor der Landung
   engine.zoneEintragen(heroOwner, heroIdx, slotIdx, CARD_NAME, pi);
   const newInst = engine._trackCard(CARD_NAME, heroOwner, 'support', heroIdx, slotIdx);
   newInst.counters = newInst.counters || {};

@@ -151,6 +151,7 @@ async function placeAfterSacrificeSwap(engine, pi, data, CARD_NAME_ARG) {
   const slotIdx = require('./_alice-shared').ausweichPlatz(engine, heroOwner, heroIdx, data.slotIdx, CARD_NAME_ARG, pi);
   if (slotIdx < 0) return false;
 
+  await require('./_opfer-auftritt').zeigen(engine, CARD_NAME_ARG, pi);   // Comic-Tafel vor der Landung (nur mit Tribut-Stempel)
   // Hand→Brett-Flug VOR der Entnahme: der Client braucht die Karte noch an `fromHandIdx`. `_forceOwnerAnim`: auch der Besitzer sieht ihn (kein Ziehen).
   const fromHandIdx = ps._resolvingCard?.name === CARD_NAME_ARG ? getResolvingHandIndex(ps) : -1;   // Sofortaktion/Effekt: der Aufrufer hat die Karte schon entnommen, eine zweite Kopie bleibt liegen
   engine._broadcastEvent('hand_to_board_fly', {

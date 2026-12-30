@@ -47157,6 +47157,11 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       const rest = (zone()?._ppLandungUm || 0) - performance.now();
       if (rest > 30) setTimeout(spiel, rest); else spiel();
     };
+    // Opfer-Auftritt (app-fx-153): die Comic-Tafel, bevor eine mit Opfern bezahlte Creature landet. Eigene Seite stürmt von links herein, die Gegenseite von rechts.
+    const onOpferAuftritt = ({ owner, cardName, opfer }) => {
+      if (window._playAnimations === false || !window.ppFx153Opfer) return;
+      window.ppFx153Opfer({ cardName, opfer, rechts: owner !== myIdx, zoneEl: document.querySelector('[data-hero-zone]') });
+    };
     const onBurnTick = ({ heroes }) => {
       const keys = heroes.map(h => `${h.owner}-${h.heroIdx}`);
       setBurnTickingHeroes(keys);
@@ -48265,6 +48270,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
     socket.on('creature_zone_move', onCreatureZoneMove);
     socket.on('fighting_atk_change', onFightingAtk);
     socket.on('summon_effect', onSummon);
+    socket.on('play_sacrifice_summon', onOpferAuftritt);
     socket.on('burn_tick', onBurnTick);
     socket.on('bleed_tick', onBleedTick);
     socket.on('play_zone_animation', onZoneAnim);
@@ -56761,7 +56767,7 @@ function GameBoard({ gameState, lobby, onLeave, decks, sampleDecks, selectedDeck
       socket.off('reaction_chain_link_resolving', onChainLinkResolving); socket.off('reaction_chain_link_resolved', onChainLinkResolved);
       socket.off('reaction_chain_link_negated', onChainLinkNegated); socket.off('reaction_chain_done', onChainDone);
       socket.off('camera_flash', onCameraFlash); socket.off('toughness_hp_change', onToughnessHp); socket.off('kiai_hp_split', onKiaiHpSplit); socket.off('creature_zone_move', onCreatureZoneMove); socket.off('fighting_atk_change', onFightingAtk); socket.off('zhu_skip_turn_animation', onZhuSkipTurn);
-      socket.off('summon_effect', onSummon); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
+      socket.off('summon_effect', onSummon); socket.off('play_sacrifice_summon', onOpferAuftritt); socket.off('burn_tick', onBurnTick); socket.off('bleed_tick', onBleedTick);
       socket.off('play_zone_animation', onZoneAnim); socket.off('play_talisman_fx', onTalismanFx); socket.off('play_tier_fx', onTierFx); socket.off('level_change', onLevelChange); socket.off('applause_gain', onApplauseGain);
       socket.off('play_card_showcase', onCardShowcase);
       socket.off('deepsea_spores_activated', onDeepseaSporesActivated);

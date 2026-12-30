@@ -84,6 +84,7 @@ const { charges: ladungenLesen } = require('./_charges');
 const ScTracking = require('./_sc-tracking');   // v1381
 const SpyShared = require('./_spy-shared');   // Spy in the Enemy's Camp: Spionage-Marke an der Kreatur
 const schutzRegie = require('./_schutz-regie');   // Rettungs-Dash der Monias, Martyry und Challenge (nur Darstellung)
+const opferAuftritt = require('./_opfer-auftritt');   // Comic-Tafel vor Beschwörungen, für die geopfert wurde
 const heinzLaser = require('./_heinz-laser-shared');   // Angriffsbild von Mecha Pilot Heinz (nur Darstellung)
 const ZugFristen = require('./_zug-fristen');   // W68a: „nur echte Züge zählen"
 // ★ W63d: Ereignisse, die den Beginn einer Aktion ANKÜNDIGEN, aber noch keine sichtbare Wirkung sind: sie lösen den Commit des Auftritts nicht aus (nur Protokoll + Flug/Aktivierungsschein).
@@ -3677,6 +3678,7 @@ class GameEngine {
     }
     if (hookName === 'onPlay' || hookName === 'onCardEnterZone') {
       this._auftrittNachholen(hookName, hookCtx);   // Beschwörungsszene der Creature
+      if (hookCtx._tributePaid) await opferAuftritt.nachholen(this, hookName, hookCtx);
       const _neu = this._neuGekommen(hookName, hookCtx);
       if (_neu && _neu._beschwoerer === undefined) this.beschwoererSetzen(_neu, hookCtx._isPlacement || hookCtx._viaBouncePlace ? null : { seite: this.physicalSide(_neu), heroIdx: _neu.heroIdx });
       if (_neu && this.gs._amzFenster?.length) await this.amzFensterAufKreaturAnwenden(_neu);   // Null Zone, Anti Magic Zone: schon ihr Einsatz-Effekt ist negiert
@@ -4198,7 +4200,7 @@ class GameEngine {
       // Stempel erst NACH `beforeSummon`, und Karten, die sich dort selbst
       // platzieren, hatten ihre Eintritts-Hooks da laengst gefeuert.
       const _bsf = this._beforeSummonInFlight;
-      if (_bsf) this._tributStempeln(_bsf);
+      if (_bsf) this._tributStempeln(_bsf, hookCtx.creature?.name || hookCtx.cardName);
     }
     // Inline heap check every 50 hook invocations (was 500 — tightened
     // after overnight OOMs kept slipping through). setInterval-based
@@ -22745,6 +22747,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (opts._beschwoerpreis && _platzFrei) await opts._beschwoerpreis();   // Santa Klaus: ebenso
     if (opts._aktionspreis && _platzFrei) await this.aktionspreisVorab(playerIdx, heroIdx);   // Saint Nicolas: übergeben, bevor sie landet
     this._auftrittSchrittNachKosten('summonCreatureWithHooks');   // ★ W65a: Kosten sind bezahlt, ab hier kein Abbruch mehr -> Auftritt vor der Landung
+    await opferAuftritt.zeigen(this, cardName, playerIdx, opts.hookExtras);
 
     const result = this.summonCreature(cardName, playerIdx, heroIdx, zoneSlot, { ...opts, skipLog: opts.skipLog });
     if (!result) return null;
@@ -22922,11 +22925,12 @@ this._deathWatch = (this._deathWatchStack || []).length
    * ein aelterer derselben Beschwoerung (Rest einer abgebrochenen) wird
    * ersetzt, Stempel anderer Zuege verfallen.
    */
-  _tributStempeln(frame) {
+  _tributStempeln(frame, opferName = null) {
+    if (opferName) (frame.opfer || (frame.opfer = [])).push(opferName);   // Namen für den Opfer-Auftritt (`_opfer-auftritt.js`)
     const turn = this.gs?.turn;
     const liste = (this._pendingTributeSummons || [])
       .filter(s => s.turn === turn && !(s.cardName === frame.cardName && s.playerIdx === frame.playerIdx));
-    liste.push({ cardName: frame.cardName, playerIdx: frame.playerIdx, turn: frame.turn });
+    liste.push({ cardName: frame.cardName, playerIdx: frame.playerIdx, turn: frame.turn, opfer: frame.opfer });
     this._pendingTributeSummons = liste;
   }
 
@@ -23206,6 +23210,7 @@ this._deathWatch = (this._deathWatchStack || []).length
     if (_bezahlt?.data?.beforeSummonErledigt) {   // `kostenVorFenster`: schon gelaufen
       if (_bezahlt.data.special) this.gs._summonModeUpgradedToInherent = playerIdx;
       await _bezahlt.data.danach?.();
+      await opferAuftritt.zeigen(this, cardName, playerIdx);
       return true;
     }
     if (_bezahlt) hookExtras = { ...(hookExtras || {}), _summonKosten: _bezahlt.data };
@@ -23249,6 +23254,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       // Der Stempel wird beim OPFER gesetzt (siehe runHooks); wurde die
       // Beschwoerung anschliessend doch abgeblasen, gehoert er weg.
       if (res === false) this._tributStempelVerwerfen(cardName, playerIdx);
+      else await opferAuftritt.zeigen(this, cardName, playerIdx);
       return res !== false;
     } catch (err) {
       console.error(`[beforeSummon] ${cardName} threw:`, err.message);
@@ -40901,6 +40907,7 @@ this._deathWatch = (this._deathWatchStack || []).length
       return null;
     }
 
+    await opferAuftritt.zeigen(this, cardName, playerIdx, opts.hookExtras);
     // ★ Flug-Zeitpunkt (Serket 6.12.): Der Flug einer Stapel-Karte in die Zone darf erst starten, WENN das Platzierungs-Fenster des Gegners (oben) zu ist und die Platzierung
     // feststeht. Vorher startete ihn der Aufrufer (`summonFromDeck`, `placeFromPile`) schon vor dem Fenster: war eine Reaktionskarte (Off Duty …) im Spiel, landete die Karte
     // sichtbar auf einer noch LEEREN Zone, und der Zustand kam erst nach dem Fenster („Karte verschwindet, taucht nach einer Sekunde auf"). Neu:

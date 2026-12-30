@@ -134,6 +134,7 @@ module.exports = {
     // other effect snuck a creature in there mid-await, nothing is
     // placed (`festeZone`: „into the same Support Zone").
     // Kontrolle statt Seite (Styx 28.9.): Feldseite + Kontrolleur.
+    await require('./_opfer-auftritt').zeigen(engine, loyalName, pi, { _tributePaid: true, _opferNamen: [CARD_NAME] });   // Comic-Tafel vor der Landung
     const placeResult = engine.safePlaceInSupport(loyalName, feld, ownHeroIdx, ownZoneSlot,
       { festeZone: true, source: CARD_NAME, ...(feld !== pi ? { controller: pi } : {}) });
     if (!placeResult) {

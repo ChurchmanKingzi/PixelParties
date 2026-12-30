@@ -198,6 +198,7 @@ const ENTRIES = [
   'app-fx-147',         // Weihnachtsduell: Feuersäulen von Dance of the Flame Pillars, Münzfontäne von Treasure Chest
   'app-fx-151',         // Talismans of Fate: ein Bild je aktivierbarem Effekt
   'app-fx-152',         // Tiered Spells: neun Zauberbilder
+  'app-fx-153',         // Opfer-Auftritt: Comic-Tafel vor Beschwörungen, für die geopfert wurde
   'app-fx-145',         // Mut-Ants: Ei, Kokon, Geburt Formikaels, Geschosse (Galle, Harz, Stachel …), Ei-Risse
   'app-campaign',
   'app-academy-tutorial', // Tutorial-Duell der Academy: Rowans Gedanken, Merkzeile, Zielmarken
